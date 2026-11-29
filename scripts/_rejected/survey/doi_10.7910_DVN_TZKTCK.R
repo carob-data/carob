@@ -1,8 +1,9 @@
 # R script for "carob"
 
-## ISSUES
-
-## NO LON/LAT
+## REJECTED
+# Already included in scripts/survey/doi_10.7910_DVN_WS38SA.R (harmonized RHoMIS compilation,
+#   records prefixed et_ari_2018_*, which also include rounded GPS coordinates).
+# This standalone deposit lacks lon/lat and is gated behind Harvard Dataverse guestbook #186.
 
 
 carob_script <- function(path) { 
