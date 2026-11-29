@@ -39,10 +39,6 @@
 # harvest_date (and exact planting_date month/day): only Year is reported; drought-stress planting was delayed
 #   0-26 days relative to control (Table 1).
 
-## NEW
-# soil_penetration_resistance_: soil mechanical resistance to penetration measured by cone penetrometer (kPa)
-#   at depth (cm), from penetrometer.csv.
-
 ## NOT PROCESSED
 # all data for PCA w imputed.xlsx (sheet "Imputed"): MICE-imputed values; ignored (measured data only).
 # all data for PCA summary columns ("% yield reduction", "Rainfall 60-100 DAS", "ave tensiom 60-100",
@@ -225,7 +221,7 @@ Drought is the major constraint to rainfed rice productivity in South Asia, but 
 	pen_long <- data.frame(
 		location = rp$Location,
 		depth = rp$Depth,
-		soil_penetration_resistance_ = rp$Penetrometer
+		soil_penetration_resistance = rp$Penetrometer
 	)
 	pen_long <- merge(pen_long, stress_key, by="location")
 	pen_long$location <- NULL
