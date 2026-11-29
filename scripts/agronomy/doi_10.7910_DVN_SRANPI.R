@@ -30,11 +30,10 @@ This dataset contains 86 field-level observations from on-farm rice trials condu
 		response_vars = "yield", 
 		carob_contributor = "Blessing Dzuda",
 		carob_completion = 100,	
-		notes = NA)
+		notes = NA
+	)
 	
-
 	f <- ff[basename(ff) == "data.xls"]
-
 	r <- carobiner::read.excel(f)
 
 	d <- data.frame(
@@ -61,7 +60,7 @@ This dataset contains 86 field-level observations from on-farm rice trials condu
 	  "Sahel 108 + NP"="NP",
 	  "Sahel 108 + NPK"="NPK",
 	  "Saltol + Zinc"="ZnCl2", #in dataset, only zinc is mentioned, so had to look in carob to see which fert type adds zinc only, which is ZnCl2
-	  "Saltol + NPK + Gyps"="NPK;gypsum",
+	  "Saltol + NPK + Gyps"="NPK;gypsum",	
 	  "Salto + NPK + Gyps"="NPK;gypsum",
 	  "ISRIZ10 + NPK +Gyps"="NPK;gypsum",
 	  "ISRIZ10 +NPK + Gyps"="NPK;gypsum",
@@ -74,14 +73,13 @@ This dataset contains 86 field-level observations from on-farm rice trials condu
 	d$fertilizer_type <- fert_type[d$treatment]
 	d$fertilizer_used <- !(d$K_fertilizer == 0 & d$N_fertilizer == 0 & d$P_fertilizer == 0) #No application of fertilizer for experiments with K_fertilizer = N_fertilizer = P_fertilizer == 0
 	d$season <- ifelse(d$season=="DS","dry","wet")
-	est <- is.na(d$latitude) | is.na(d$longitude)
+	d$geo_from_source <- !(is.na(d$latitude) | is.na(d$longitude))
 	d$latitude[is.na(d$latitude) & d$location == "Thilène"] <- 16.2712
 	d$longitude[is.na(d$longitude) & d$location == "Thilène"] <- -16.1629
 	
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 	d$irrigated <- ifelse(d$season == "dry", TRUE, NA)
-	d$geo_from_source <- !est
 	d$yield_part <- "grain"
 	d$yield_moisture <- NA_real_
 	d$yield_isfresh <- NA
