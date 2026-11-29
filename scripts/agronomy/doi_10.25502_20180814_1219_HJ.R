@@ -16,6 +16,7 @@ carob_script <- function(path) {
 		data_type="on-farm experiment",
 		response_vars = "yield",
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;Ca_fertilizer;Mg_fertilizer;S_fertilizer;Zn_fertilizer;lime;OM_amount",
+		related_to = "soil:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.7910_DVN_C6DIIC",
 		carob_contributor = "Cedric Ngakou",
 		carob_effort = NA,
 		carob_date="2023-02-15",

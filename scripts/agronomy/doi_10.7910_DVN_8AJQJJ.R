@@ -22,13 +22,16 @@ carob_script <- function(path) {
 		data_type="compilation",
 		response_vars = "yield",
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;S_fertilizer;Zn_fertilizer",
+		related_to = "overlaps:doi_10.7910_DVN_C6DIIC",
 		notes = "LLM-review: [medium, invented] trial_id varies by treatment. rep is a row index. Missing N, P, and K are set to 0 where the compiled sources say nothing. inoculated is FALSE for a 40-paper compilation."
  	)
 
 
 
 	f <- ff[basename(ff) == "02. Micronutrients_SSA_Publication data.xlsx"]
-	r <- carobiner::read.excel(f) 
+	r <- carobiner::read.excel(f)
+	# Exclude AfSIS rows already covered by primary AfSIS trial datasets (20180814_*_HJ and C6DIIC)
+	r <- r[r[["DATA SOURCE"]] != "AfSIS", ]
 	
 	# Wide to long, since yield for different treatments is spread wide
 	rr <- reshape(r, direction='long', 

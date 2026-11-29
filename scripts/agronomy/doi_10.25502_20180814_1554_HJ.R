@@ -23,7 +23,8 @@ carob_script <- function(path) {
 		carob_date="2023-02-15",
 		data_type="experiment",
 		response_vars = "yield",
-		treatment_vars = "N_fertilizer;K_fertilizer;P_fertilizer;Zn_fertilizer;S_fertilizer;lime_used"
+		treatment_vars = "N_fertilizer;K_fertilizer;P_fertilizer;Zn_fertilizer;S_fertilizer;lime_used",
+		related_to = "soil:doi_10.7910_DVN_C6DIIC;season:doi_10.25502_20180814_1514_HJ;overlaps:doi_10.7910_DVN_C6DIIC"
 	)
     
 	f1 <- ff[tolower(basename(ff)) == "tuchila_s2_field.csv"] ## get Field dataset 

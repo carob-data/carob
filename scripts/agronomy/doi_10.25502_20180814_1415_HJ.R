@@ -40,6 +40,7 @@ to NPK (no lime treatment at Pampaida)."
       data_type = "on-farm experiment",
       treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;OM_used",
       response_vars = "yield;dmy_residue;dmy_total",
+      related_to = "soil:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.7910_DVN_C6DIIC",
       notes = "Fertilizer N/P/K/Ca/Mg/S/Zn rates and manure amount per treatment code 
       were not in the raw data; they were taken from the associated publication (Kihara et al. 2016, Table 2) for maize. 
       Grain yield is on a 12.5% moisture basis per the publication. 

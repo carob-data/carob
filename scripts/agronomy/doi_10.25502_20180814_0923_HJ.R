@@ -18,6 +18,7 @@ carob_script <- function(path) {
 		data_type="experiment",
 		response_vars = "yield",
 		treatment_vars = "N_fertilizer;K_fertilizer;P_fertilizer;Zn_fertilizer;S_fertilizer;lime",
+		related_to = "soil:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.7910_DVN_C6DIIC",
 		notes = "LLM-review: [medium, dates] Planting 2015-12-29 and harvest 2016-06-01 are hard-coded for the Kasungu trial."
     )
 
@@ -29,8 +30,8 @@ carob_script <- function(path) {
 #	r3 <- read.csv(f3)
 		
 	## process file(s)
-	d1 <- r1[, c("Site", "Cluster", "Field", "Flat", "Flong", "Village", "Season", "Soil.texture.class", "TCrop", "PCrop1", "FType1", "MType1")]
-	colnames(d1) <- c("site", "cluster", "field", "latitude", "longitude", "location", "season", "soil_type", "crop", "previous_crop", "fertilizer_type", "OM_type")
+	d1 <- r1[, c("FieldID", "Site", "Cluster", "Field", "Flat", "Flong", "Village", "Season", "Soil.texture.class", "TCrop", "PCrop1", "FType1", "MType1")]
+	colnames(d1) <- c("trial_id", "site", "cluster", "field", "latitude", "longitude", "location", "season", "soil_type", "crop", "previous_crop", "fertilizer_type", "OM_type")
 
 	d2 <- r2[, c("Cluster", "Field", 'Rep', 'TrtDesc', 'Adj.StoverYld', 'Grn.yld.adj')]
 	colnames(d2) <- c("cluster", "field", "rep", "treatment", "fwy_residue", "yield")
@@ -38,7 +39,7 @@ carob_script <- function(path) {
 	#merge d1 and d2
 	d2 <- d2[!is.na(d2$yield), ]
 	d <- merge(d1, d2, by=c("cluster", "field"))
-	d$trial_id <- paste0(d$location, "-", d$cluster)
+	d$trial_id <- trimws(d$trial_id)
 	d$cluster <- d$field <- NULL
 	
 	# fix fertilizer_type name

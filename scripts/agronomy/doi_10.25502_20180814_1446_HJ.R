@@ -22,7 +22,8 @@ carob_script <- function(path) {
 		carob_effort = NA,
 		carob_date="2024-02-28",
 		response_vars = "yield",
-		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;lime;Ca_fertilizer;Zn_fertilizer;S_fertilizer;Mg_fertilizer;OM_amount;lime"
+		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;lime;Ca_fertilizer;Zn_fertilizer;S_fertilizer;Mg_fertilizer;OM_amount;lime",
+		related_to = "soil:doi_10.7910_DVN_C6DIIC;season:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.7910_DVN_C6DIIC"
 	)
 	
 	ffield <- ff[tolower(basename(ff)) == "sidindi_lr2010_field.csv"]
@@ -53,7 +54,7 @@ carob_script <- function(path) {
 		geo_from_source = TRUE,
 		crop = trimws(tolower(r$TCrop)),
 		variety = r$TCVariety,
-		trial_id = gsub("Sidi2010a", "", r$FieldID),
+		trial_id = trimws(r$FieldID),
 		yield_part = "grain",
 		plant_height = r$Plant.height..cm.,
 		yield = r$Grn_yld_adj * 1000 # Grn_yld_adj is already t/ha

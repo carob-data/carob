@@ -19,6 +19,7 @@ carob_script <- function(path) {
 		project=NA,
 		response_vars = "yield",
 		treatment_vars = "N_fertilizer;K_fertilizer;P_fertilizer;Zn_fertilizer;S_fertilizer;Ca_fertilizer;Mg_fertilizer",
+		related_to = "soil:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.7910_DVN_C6DIIC",
 		notes = "LLM-review: [low, metadata] trial_id is one id per village."
 	)
 	
