@@ -22,6 +22,7 @@ run.R
 *.knit.md
 .Renviron
 *.Rproj
+!carob.Rproj
 .Rprofile
 update_carob.R
 harvester/
