@@ -36,8 +36,6 @@ Soil sampling with 1x1 km grid in the agricultural area of the Region Mixteca at
   d <- data.frame(
     country = "Mexico",
     adm1 = r$Estado,
-    longitude = r$Longitud,
-    latitude = r$Latitud,
     soil_sand =as.numeric(r$Arena),
     soil_clay =as.numeric(r$Arcilla),
     soil_silt =as.numeric(r$Limo),
@@ -88,5 +86,15 @@ Soil sampling with 1x1 km grid in the agricultural area of the Region Mixteca at
      method = c("Potassium Chloride","Ammonium Acetate","Ammonium Acetate","DTPA+Sorbitol pH 7","Ammonium Acetate","Ammonium Acetate","DTPA+Sorbitol pH 7","Ammonium Acetate","Turbidimetric","DTPA+Sorbitol pH 7","DTPA+Sorbitol pH 7","Salicylic Acid Nitration")
    )
    
+   #location data
+   geo <- data.frame(
+     adm1 = c("Oaxaca"),
+     longitude = c(-96.4489),
+     latitude = c(16.9698),
+     geo_uncertainty = c(288087),
+     geo_source = c("GADM 4.1, adm1")
+   )
+   
+   d <- merge(d,geo,by="adm1", all.x = TRUE)
   carobiner::write_files(path, meta, d)
 }
