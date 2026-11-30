@@ -25,20 +25,23 @@ carob_script <- function(path) {
 	f <- ff[basename(ff) == "02 soil_samples-data.xlsx"]
 	r <- data.frame(carobiner::read.excel(f))
 
-	d <- carobiner::change_names(r[, -c(2:3)], c("Lab_id", "bd_020","TC_020", "clay_020", "sand_020"), 
-			c('trial_id', 'soil_bd','soil_total_carbon', 'soil_clay', 'soil_sand'))
-					
 	v <- terra::vect(as.matrix(r[, c("POINT_X_utm36N", "POINT_Y_utm36N")]), 
 							crs="+proj=utm +zone=36")
 	v <- terra::project(v, "+proj=longlat") |> terra::crds()
-	# Extract latitude and longitude values
-	d$latitude <- v[,2]
-	d$longitude <- v[,1]
-	d$geo_from_source <- TRUE
-	d$country <- "Kenya"
-	
-	r$depth_top <- 0
-	r$depth_bottom <- 20
+
+	d <- data.frame(
+		trial_id = r$Lab_id,
+		soil_bd = r$bd_020,
+		soil_total_carbon = r$TC_020,
+		soil_clay = r$clay_020,
+		soil_sand = r$sand_020,
+		latitude = v[, 2],
+		longitude = v[, 1],
+		geo_from_source = TRUE,
+		country = "Kenya",
+		depth_top = 0,
+		depth_bottom = 20
+	)
 	
 	carobiner::write_files(meta, d, path=path)
 }

@@ -29,41 +29,59 @@ carob_script <- function(path) {
     r1 <- read.csv(ff[tolower(basename(ff))==tolower("Agro2014_1stSeason_All_Locations_Cas_Datafile_Rft.csv")])
     r2 <- read.csv(ff[tolower(basename(ff))==tolower("Agro2014_2ndSeason_All_Locations_Cas_Datafile_Rft.csv")])
     
-    sel <- c('UniqueID', 'Season', 'Loc', 'Site', 'Rep', 'Tillage', 'cropSystem', 'Fertilizer', 'Variety', 'Density', 'YLDOKfr_kgm2', 'Lat', 'Long', 'Date_Planted_Cas', 'Date_Harvested_Cas')
-    d1 <- r1[,sel]
-    d1 <- carobiner::change_names(d1, sel,
-         c("uid", "season", "location", "site", "rep", "land_prep_method", "crop", "treatment", "variety","plant_density","yield", "latitude", "longitude", "planting_date", "harvest_date"))
-      
-      # soil information
-    d1$soil_pH <- (r1$pH_d10 + r1$pH_d20)/2
-    d1$soil_SOC <- (r1$OC_d10 + r1$OC_d20)/2
-      #P_d10	Phosphorus (ppm) @ Soil Depth: 0-10 cm	
-    d1$soil_P <- (r1$P_d10 + r1$P_d20)/2
-     
-    d1$soil_N <- (r1$N_d10 + r1$N_d20)/2
-    d1$soil_K <- (r1$K_d10 + r1$K_d20)/2
-    d1$soil_Ca <- (r1$Ca_d10 + r1$Ca_d20)/2
-    d1$soil_Mg <- (r1$Mg_d10 + r1$Mg_d20)/2
     weeds1 <- r1[, c("biomass_04WAP_gm2", "biomass_08WAP_gm2", "biomass_12WAP_gm2", "biomass_24WAP_gm2")]
-      # mean weed biomass in kg/ha	
-    d1$weed_biomass <- rowMeans(weeds1) * 10
-      
-      # to convert Nitrogen in mg/kg (PPm) we use: 1g of soil contain n% of Nitrogen 
-    d1$soil_N <- (d1$soil_N/100)*1000000 # mg/kg
-    # #K_d10	Potassium (C mol/kg),#Mg_d10	Magnesium (C mol/kg) #Ca_d10	,Calcium (C mol/kg) 
-    ## to convert in mg/kg (ppm) we use molar atomic mass of each element
-    d1$soil_K <- d1$soil_K*10*39.1 
-    d1$soil_Ca <- d1$soil_Ca*10*40
-    d1$soil_Mg <- d1$soil_Mg*10*24
-      
-    sel <- c('UniqueID', 'Season', 'Loc', 'Site', 'Rep', 'Tillage', 'cropSystem', 'Fertilizer', 'Variety', 'Density', "YLDOKfr_kgm2", 'Lat', 'Long', 'Date_Planted_Cas', 'Date_Harvested_Cas')
-    d2 <- r2[,sel]
-    d2 <- carobiner::change_names(d2, sel,
-        c("uid", "season", "location", "site", "rep", "land_prep_method", "crop", "treatment", "variety","plant_density","yield", "latitude", "longitude", "planting_date", "harvest_date"))
-      
+    d1 <- data.frame(
+        uid = r1$UniqueID,
+        season = r1$Season,
+        location = r1$Loc,
+        site = r1$Site,
+        rep = r1$Rep,
+        land_prep_method = r1$Tillage,
+        crop = r1$cropSystem,
+        treatment = r1$Fertilizer,
+        variety = r1$Variety,
+        plant_density = r1$Density,
+        yield = r1$YLDOKfr_kgm2,
+        latitude = r1$Lat,
+        longitude = r1$Long,
+        planting_date = r1$Date_Planted_Cas,
+        harvest_date = r1$Date_Harvested_Cas,
+        # soil information
+        soil_pH = (r1$pH_d10 + r1$pH_d20) / 2,
+        soil_SOC = (r1$OC_d10 + r1$OC_d20) / 2,
+        # P_d10 Phosphorus (ppm) @ Soil Depth: 0-10 cm
+        soil_P = (r1$P_d10 + r1$P_d20) / 2,
+        # to convert Nitrogen in mg/kg (PPm) we use: 1g of soil contain n% of Nitrogen
+        soil_N = ((r1$N_d10 + r1$N_d20) / 2 / 100) * 1000000, # mg/kg
+        # K_d10 Potassium (C mol/kg), Mg_d10 Magnesium (C mol/kg), Ca_d10 Calcium (C mol/kg)
+        # to convert in mg/kg (ppm) we use molar atomic mass of each element
+        soil_K = ((r1$K_d10 + r1$K_d20) / 2) * 10 * 39.1,
+        soil_Ca = ((r1$Ca_d10 + r1$Ca_d20) / 2) * 10 * 40,
+        soil_Mg = ((r1$Mg_d10 + r1$Mg_d20) / 2) * 10 * 24,
+        # mean weed biomass in kg/ha
+        weed_biomass = rowMeans(weeds1) * 10
+    )
+
     weeds2 <- r2[, c("biomass_04WAP_gm2", "biomass_08WAP_gm2", "biomass_12WAP_gm2", "biomass_24WAP_gm2")]
-    # mean weed biomass in kg/ha	
-    d2$weed_biomass <- rowMeans(weeds2) * 10 
+    d2 <- data.frame(
+        uid = r2$UniqueID,
+        season = r2$Season,
+        location = r2$Loc,
+        site = r2$Site,
+        rep = r2$Rep,
+        land_prep_method = r2$Tillage,
+        crop = r2$cropSystem,
+        treatment = r2$Fertilizer,
+        variety = r2$Variety,
+        plant_density = r2$Density,
+        yield = r2$YLDOKfr_kgm2,
+        latitude = r2$Lat,
+        longitude = r2$Long,
+        planting_date = r2$Date_Planted_Cas,
+        harvest_date = r2$Date_Harvested_Cas,
+        # mean weed biomass in kg/ha
+        weed_biomass = rowMeans(weeds2) * 10
+    )
       
     # fill soil information for second season base on $site.
     # I assume that soil information is the same for the same long and lat position

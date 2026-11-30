@@ -143,8 +143,9 @@ carob_script <- function(path) {
 	d$soil_SOC <- as.numeric(rr$SOC)
 	d$soil_sand <- as.numeric(rr$Sand)
 	d$soil_clay <- as.numeric(rr$Clay)
-	# Seems to be in mg/kg, but the range of values in carob do not fit the observations here
-	d$soil_P <- rr$`Avail P` 
+	# Nesgea et al. 2012 (Imla, Gambella): 650 is a missing-decimal typo for 65.00 mg/kg
+	d$soil_P <- rr$`Avail P`
+	d$soil_P[rr$`DATA SOURCE` == "Nesgea et al. 2012" & !is.na(d$soil_P) & d$soil_P == 650] <- 65
 	
 	#### OTHER ######
 	# Some Error cells are study codes rather than a numeric error.

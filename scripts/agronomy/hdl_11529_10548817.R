@@ -27,15 +27,20 @@ carob_script <- function(path) {
   r <- read.csv(f, fileEncoding = "latin1", check.names = FALSE)
   names(r) <- trimws(names(r))
   
-  ## use a subset 
-  from <- c("Village","District","State","Block","PreviousCrop","Variety","SowingDate","HarvestDate","BiomassYield","SowingSchedule","Latitude", "Longitude")
-  
-  d <- carobiner::change_names(r[,from], from, c("adm3","adm2","adm1", "location", "previous_crop","variety","planting_date","harvest_date","dmy_total","treatment", "latitude", "longitude"))
-  d$planting_date <- as.character(format(as.Date(d$planting_date, format = "%Y.%m.%d"), format = "%Y-%m-%d"))
-  d$harvest_date <- as.character(format(as.Date(d$harvest_date, format = "%Y.%m.%d"), format = "%Y-%m-%d"))
-  d$dmy_total <- (d$dmy_total)*1000 #to convert to kg/ha
-  d$longitude <- gsub(" ", "", d$longitude)
-  d$longitude <- as.numeric(d$longitude)
+  d <- data.frame(
+    adm3 = r$Village,
+    adm2 = r$District,
+    adm1 = r$State,
+    location = r$Block,
+    previous_crop = r$PreviousCrop,
+    variety = r$Variety,
+    planting_date = as.character(format(as.Date(r$SowingDate, format = "%Y.%m.%d"), format = "%Y-%m-%d")),
+    harvest_date = as.character(format(as.Date(r$HarvestDate, format = "%Y.%m.%d"), format = "%Y-%m-%d")),
+    dmy_total = r$BiomassYield * 1000, # to convert to kg/ha
+    treatment = r$SowingSchedule,
+    latitude = r$Latitude,
+    longitude = as.numeric(gsub("\u00a0", "", r$Longitude))
+  )
   d$country <- "India"
   d$crop <- "wheat"
   

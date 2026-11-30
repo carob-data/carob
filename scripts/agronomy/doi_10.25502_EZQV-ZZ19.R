@@ -122,20 +122,21 @@ carob_script <- function(path){
 	d0 <- d0[, c("trial_id","treatment","fertilizer_type","inoculated","N_fertilizer","P_fertilizer","K_fertilizer","crop","yield","yield_part","fwy_residue")]
   
 	#the next dataset 
-	d1 <- carobiner::change_names(r1,c("district","sector_ward","village"),c("adm1","adm2","location"))
-	d1$country <- carobiner::fix_name(d1$country, "title")
+	d1 <- data.frame(
+		trial_id = r1$farm_id,
+		country = carobiner::fix_name(r1$country, "title"),
+		latitude = r1$gps_latitude_hh.decimal_degrees,
+		longitude = r1$gps_longitude_hh.decimal_degrees,
+		adm1 = r1$district,
+		adm2 = r1$sector_ward,
+		location = r1$village,
+		date = as.character(as.Date(paste(r1$date_hhsurvey_dd.days, r1$date_hhsurvey_mm.months, r1$date_hhsurvey_yyyy.years, sep = "-"), format = "%d-%B-%Y")),
+		harvest_date = as.character(as.Date(paste(r1$date_harvest_dd_technician_1, r1$date_harvest_mm_technician_1, r1$date_harvest_yyyy_technician_1, sep = "-"), format = "%d-%B-%Y")),
+		is_survey = FALSE,
+		on_farm = TRUE
+	)
 	d1$adm1[ d1$adm1 %in% c("Kaduna State", "Kaduna", "KADUNA", "KADUNA per  ZANGON AYA") ] <- "Kaduna"
 	d1$adm1 <- carobiner::replace_values(d1$adm1,c("Kano State","Niger State"), c("Kano","Niger"))
-	d1$is_survey <- FALSE
-	d1$on_farm <- TRUE
-	d1$trial_id <- r1$farm_id
-	d1$date <- as.character(as.Date(paste(r1$date_hhsurvey_dd.days, r1$date_hhsurvey_mm.months, r1$date_hhsurvey_yyyy.years, sep = "-"), format = "%d-%B-%Y"))
-	d1$harvest_date <- as.character(as.Date(paste(r1$date_harvest_dd_technician_1, r1$date_harvest_mm_technician_1, r1$date_harvest_yyyy_technician_1, sep = "-"), format = "%d-%B-%Y"))
-	d1$latitude <- r1$gps_latitude_hh.decimal_degrees
-	d1$longitude <- r1$gps_longitude_hh.decimal_degrees
-	
-	
-	d1 <- d1[,c("trial_id","country","latitude","longitude","adm1","adm2","location","date","harvest_date","is_survey","on_farm")]	
 	
 	d <- merge(d1, d0, by = "trial_id", all = TRUE)
 	

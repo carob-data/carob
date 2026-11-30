@@ -149,11 +149,25 @@ carob_script <- function(path) {
   tdates <- merge(pdates, hdates, by = "trial_id", all = TRUE)
   tdates <- unique(tdates)
   del <- merge(d, tdates, by = "trial_id", all.x = TRUE)
-  dd <- del[,c("trial_id","on_farm","is_survey",
-              "country","location","longitude","latitude",
-              "crop","pdate.y","hdate.y","yield","fertilizer_type",
-              "N_fertilizer","P_fertilizer","K_fertilizer","yield_part","irrigated")]
-  dd <- carobiner::change_names(dd, c("pdate.y","hdate.y"), c("planting_date", "harvest_date"))
+  dd <- data.frame(
+      trial_id = del$trial_id,
+      on_farm = del$on_farm,
+      is_survey = del$is_survey,
+      country = del$country,
+      location = del$location,
+      longitude = del$longitude,
+      latitude = del$latitude,
+      crop = del$crop,
+      planting_date = del$pdate.y,
+      harvest_date = del$hdate.y,
+      yield = del$yield,
+      fertilizer_type = del$fertilizer_type,
+      N_fertilizer = del$N_fertilizer,
+      P_fertilizer = del$P_fertilizer,
+      K_fertilizer = del$K_fertilizer,
+      yield_part = del$yield_part,
+      irrigated = del$irrigated
+  )
 
   dd$geo_from_source <- TRUE
   

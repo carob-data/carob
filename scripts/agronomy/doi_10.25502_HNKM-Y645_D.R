@@ -27,35 +27,49 @@ carob_script <- function(path) {
 	f <- ff[grep("Biomass.Analysis.csv", basename(ff), ignore.case=TRUE)]
 	r2 <- read.csv(f)
 		
-	from1 <- c("Country", "Loc", "Treatment", "Variety", "pH_value", "Nitrogen", "Rep", "Yld_FW_kg_ha", "Harvested_Biomass_kg_ha", "Days_to_Flowering_R1", "Days_to_Full_Maturity_R8", "Days_to_Harvest", "Season")
-	d1 <- carobiner::change_names(r1[,from1], from1,
-		c("country", "location", "treatment", "variety", "P_fertilizer", "N_fertilizer", "rep", "yield", "fwy_residue", "flowering_days", "maturity_days", "harvest_days", "season"))
-	
-	#d1$inoculated <- ifelse(d1$Inoculant == "Yes", TRUE, FALSE)
-	d1$inoculated <- r1$Inoculant == "Yes"
-
+	## note that P-fertilizer was labeled as pH_value
+	d1 <- data.frame(
+		country = r1$Country,
+		location = r1$Loc,
+		treatment = r1$Treatment,
+		variety = r1$Variety,
+		P_fertilizer = r1$pH_value,
+		N_fertilizer = r1$Nitrogen,
+		rep = r1$Rep,
+		yield = r1$Yld_FW_kg_ha,
+		fwy_residue = r1$Harvested_Biomass_kg_ha,
+		flowering_days = r1$Days_to_Flowering_R1,
+		maturity_days = r1$Days_to_Full_Maturity_R8,
+		harvest_days = r1$Days_to_Harvest,
+		season = r1$Season,
+		inoculated = r1$Inoculant == "Yes",
+		seed_weight = 1000 * r1$Seed_Weiht_sqm_g / r1$Seeds_sqm, # for 1000 seeds
+		plant_density = 10000 * r1$PLST, # to get plant population/ha
+		plant_height = r1$Avg_plant_height_cm, # EGB: correcting back to cm
+		trial_id = paste(r1$Loc, r1$Season, sep = "_")
+	)
 	d1$harvest_days[d1$harvest_days == 0] <- NA
-	
-	d1$seed_weight <- 1000 * r1$Seed_Weiht_sqm_g / r1$Seeds_sqm # for 1000 seeds
-	d1$plant_density <- 10000 * r1$PLST #to get plant population/ha
-	d1$plant_height <- r1$Avg_plant_height_cm # EGB: correcting back to cm
-	
-	d1$trial_id <- paste(d1$location, d1$season, sep = "_")
 	
 	# second data set
 	## note that P-fertilizer was labeled as pH_value
-	from2 <- c("Country", "Loc", "Treatment", "Variety", "pH_value", "Nitrogen", "Rep", "Yld_FW_kg_ha", "Harvested_Biomass_kg_ha", "NOD_WT", "Season")
-	d2 <- carobiner::change_names(r2[ from2], from2, 
-		c("country", "location", "treatment", "variety", "P_fertilizer", "N_fertilizer", "rep", "yield", "fwy_residue", "nodule_weight", "season"))
-	d2$plant_density <- 10000 * r2$PLST
-	d2$trial_id <- paste(d2$location, d2$season, sep = "_")
+	d2 <- data.frame(
+		country = r2$Country,
+		location = r2$Loc,
+		treatment = r2$Treatment,
+		variety = r2$Variety,
+		P_fertilizer = r2$pH_value,
+		N_fertilizer = r2$Nitrogen,
+		rep = r2$Rep,
+		yield = r2$Yld_FW_kg_ha,
+		fwy_residue = r2$Harvested_Biomass_kg_ha,
+		nodule_weight = r2$NOD_WT,
+		season = r2$Season,
+		plant_density = 10000 * r2$PLST,
+		trial_id = paste(r2$Loc, r2$Season, sep = "_"),
+		inoculated = grepl("Inoc", r2$Treatment)
+	)
 
-	d2$inoculated <- grepl("Inoc", d2$treatment)
-
-	d1$nodule_weight <- NA
-	d2$flowering_days <- d2$seed_weight <- d2$plant_height <- d2$maturity_days <- d2$harvest_days <- NA
-	
-	dd <- rbind(d1, d2)		
+	dd <- carobiner::bindr(d1, d2)
 	
 	# Loc holds research stations and towns, not GADM admin units
 	geo <- data.frame(

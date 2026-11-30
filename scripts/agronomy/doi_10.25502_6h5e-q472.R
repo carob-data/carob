@@ -151,20 +151,16 @@ carob_script <- function(path) {
 
   
   #collecting grain yield per plots and converting it to yield per hectar for each treatment
-#  colnames(d)[c(461,476,491,506,513,520)]
-	froms <- paste0("grain_weight_crop_1_plot_", 1:6, ".kg")
-	tos <- paste0("yield_plot", 1:6)
-	d <- carobiner::change_names(d, froms, tos, TRUE)
-  
-	dy <- d[,c("SN", "yield_plot1","yield_plot2","yield_plot3","yield_plot4","yield_plot5","yield_plot6")] 
-	dy1 <- data.frame(dy[1], stack(dy[2:ncol(dy)]))
-	# reference reports the area of the plot is 36 meter square 
-	dy1$yield <- dy1$values*(10000/36) 
-	colnames(dy1)[3] <- "plot_number"
-	d3 <- cbind(d3,dy1$plot_number,dy1$yield)
-	d3[c('other', 'plot_n')] <- stringr::str_split_fixed(d3$`dy1$plot_number`,'_',2)             
-	d3 <- subset( d3, select = -c(other,`dy1$plot_number`))
-	colnames(d3)[68] <- "yield"
+	dy <- data.frame(
+		yield_plot1 = d$grain_weight_crop_1_plot_1.kg,
+		yield_plot2 = d$grain_weight_crop_1_plot_2.kg,
+		yield_plot3 = d$grain_weight_crop_1_plot_3.kg,
+		yield_plot4 = d$grain_weight_crop_1_plot_4.kg,
+		yield_plot5 = d$grain_weight_crop_1_plot_5.kg,
+		yield_plot6 = d$grain_weight_crop_1_plot_6.kg
+	)
+	# reference reports the area of the plot is 36 meter square
+	d3$yield <- stack(dy)$values * (10000 / 36)
   
   # # EGB: Fixing and adding
 	  d3$on_farm <- TRUE

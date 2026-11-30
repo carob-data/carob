@@ -2,6 +2,11 @@
 # test
 ## ISSUES
 # These data, or at least the control treatments, seem unreliable as the values of the controls are sometimes too high, and constant across treatments where they should not be
+# Selamyihun et al.1999 (Debre Zeit) has an Excel auto-fill drag (+1/row) in pH (6.6..29.6) and Clay (70.8..93.8); reset to 6.6 and 70.8.
+# Five studies/sites (Laie-Gaient, Fogera, Metema, Abergele, Melkassa) have pH (< 3.5) and SOC (> 5.0) swapped; swapped back.
+# Getachew et al.2016 OrganicN (5600-13600) is 100x too large (% x t/ha multiplied by 1000 instead of 10); divided by 100 -> 56-136 kg/ha.
+# Nesgea et al. 2012 (Imla, Gambella) Avail_P = 650 is a missing-decimal typo for 65.00 mg/kg (confirmed from original paper, pH 6.43, available P = 65.00 mg/kg).
+# Tillage: "CT" (Yohannes 2014, Haramaya/Meta) is conventional tillage; "Flat planting" (vs tie-ridge) mapped to "conventional"; "tie-ridge"/"Tie-ridge" -> "tied ridges".
 
 # to do: "seasons" need to be expressed as months
 # Whole-degree source coordinates: Haramaya (42, 9.5) re-geocoded to Haramaya University
@@ -42,17 +47,53 @@ K. Habtegebrial & B. R. Singh (2009) Response of Wheat Cultivars to Nitrogen and
 
 
 	f <- ff[basename(ff) == "02. ET_data_June2017.csv"]
-	## read the json for version, license, terms of use  
+	r <- read.csv(f, encoding="latin1")
 
-
-	ft <- c("DATASOURCE", "reference", "SITE", "location", "ADMIN_REGION", "adm1", "CODE", "trial_id", "CodeSE", "drop", "Y", "longitude", "X", "latitude", "CoordType", "drop", "CROPTYPE", "crop", "VARIETY", "variety", "VARIETYTYPE", "variety_type", "TRIALTYPE", "trial_type", "SOILTYPE", "soil_type", "Sand", "soil_sand", "Clay", "soil_clay", "SOC", "soil_SOC", "pH", "soil_pH", "Avail_P", "soil_P_available", "CroppingSystem", "crop_system", "Organicresource", "OM_used", "Inoculation", "inoculated", "OrgR_type", "OM_type", "OrgR_Amount", "OM_amount", "OrganicN", "N_organic", "OrganicK", "K_organic", "OrganicP", "P_organic", "Prev_crop", "previous_crop", "YEAR", "year", "Season", "season", "Response", "response", "N", "N", "N_Timing", "drop", "N_splits", "N_splits", "P", "P", "P_Appl", "drop", "P_Source", "fertilizer_type_1", "K", "K", "Other_Nutrient", "Other_Nutrient", "NutrientSource", "fertilizer_type_2", "Nutrientamount", "Nutrientamount", "AvailableSoilNutrient_OtherthanNPK", "drop", "TrtDesc", "drop", "Treatment_yld", "yield", "Control_Yld", "Control_Yld", "Absolute_Ctrl_Yld", "Absolute_Ctrl_Yld", "Error", "uncertainty", "ErrorType", "uncertainty_type", "Replications", "drop", "Treatments", "drop", "SDEV", "drop", "Application_ForOtherNutrients", "drop", "Rainfall", "drop", "WateringRegime", "irrigated", "Tillage", "land_prep_method", "COMMENTS", "comments", "RR", "drop")
-
-
-	ft <- matrix(ft, ncol=2, byrow=TRUE)
-
-	d <- read.csv(f, encoding="latin1") 
-	d <- carobiner::change_names(d, ft[,1], ft[,2])
-	d <- d[, colnames(d) != "drop"]
+	d <- data.frame(
+		reference = r$DATASOURCE,
+		location = r$SITE,
+		adm1 = r$ADMIN_REGION,
+		trial_id = r$CODE,
+		longitude = r$Y,
+		latitude = r$X,
+		crop = r$CROPTYPE,
+		variety = r$VARIETY,
+		variety_type = r$VARIETYTYPE,
+		trial_type = r$TRIALTYPE,
+		soil_type = r$SOILTYPE,
+		soil_sand = r$Sand,
+		soil_clay = r$Clay,
+		soil_SOC = r$SOC,
+		soil_pH = r$pH,
+		soil_P = r$Avail_P,
+		OM_used = r$Organicresource,
+		inoculated = r$Inoculation,
+		OM_type = r$OrgR_type,
+		OM_amount = r$OrgR_Amount,
+		N_organic = r$OrganicN,
+		K_organic = r$OrganicK,
+		P_organic = r$OrganicP,
+		previous_crop = r$Prev_crop,
+		year = r$YEAR,
+		season = r$Season,
+		treatment = r$Response,
+		N_fertilizer = r$N,
+		N_splits = r$N_splits,
+		P_fertilizer = r$P,
+		fertilizer_type_1 = r$P_Source,
+		K_fertilizer = r$K,
+		Other_Nutrient = r$Other_Nutrient,
+		fertilizer_type_2 = r$NutrientSource,
+		Nutrientamount = r$Nutrientamount,
+		yield = r$Treatment_yld,
+		Control_Yld = r$Control_Yld,
+		Absolute_Ctrl_Yld = r$Absolute_Ctrl_Yld,
+		uncertainty = r$Error,
+		uncertainty_type = r$ErrorType,
+		irrigated = r$WateringRegime,
+		land_prep_method = r$Tillage,
+		comments = r$COMMENTS
+	)
 
 	d <- data.frame(lapply(d, function(i) if (is.character(i)) trimws(i) else i))
 	
@@ -70,23 +111,23 @@ K. Habtegebrial & B. R. Singh (2009) Response of Wheat Cultivars to Nitrogen and
 	d$is_survey <- FALSE
 
 	# "Unknown" and "Yes" record that K was not given as a rate.
-	d$K[!is.na(d$K) & !grepl("^-?\\d+(\\.\\d+)?$", d$K)] <- NA
-	d$K <- as.numeric(d$K)
+	d$K_fertilizer[!is.na(d$K_fertilizer) & !grepl("^-?\\d+(\\.\\d+)?$", d$K_fertilizer)] <- NA
+	d$K_fertilizer <- as.numeric(d$K_fertilizer)
 
 	d$Other_Nutrient[is.na(d$Other_Nutrient)] <- 0
 
 	## Add Zn and S columns and extract from "Other_Nutrient"
-	d$Zn <- 0
-	d$S <- 0
-	d$Zn[d$Other_Nutrient == "Zn"] <- d$Nutrientamount[d$Other_Nutrient == "Zn"]
-	d$S[d$Other_Nutrient == "S"] <- d$Nutrientamount[d$Other_Nutrient == "S"]
+	d$Zn_fertilizer <- 0
+	d$S_fertilizer <- 0
+	d$Zn_fertilizer[d$Other_Nutrient == "Zn"] <- d$Nutrientamount[d$Other_Nutrient == "Zn"]
+	d$S_fertilizer[d$Other_Nutrient == "S"] <- d$Nutrientamount[d$Other_Nutrient == "S"]
 	d$Other_Nutrient <- NULL
 	d$Nutrientamount <- NULL
 
 	## extract data from control treatments
 	dd <- d
-	for (e in unique(d$response)) {
-		dd[dd$response==e, e] <- 0
+	for (e in intersect(unique(d$treatment), c("N", "P", "K", "Zn", "S"))) {
+		dd[dd$treatment == e, paste0(e, "_fertilizer")] <- 0
 	}
 	dd$yield <- dd$Control_Yld
 	dd$Absolute_Ctrl_Yld <- 0
@@ -94,7 +135,7 @@ K. Habtegebrial & B. R. Singh (2009) Response of Wheat Cultivars to Nitrogen and
 	ud <- ud[!is.na(ud$yield), ]
 
 	ddd <- d
-	ddd$N <- ddd$P <- ddd$K <- ddd$S <- ddd$Zn <- 0
+	ddd$N_fertilizer <- ddd$P_fertilizer <- ddd$K_fertilizer <- ddd$S_fertilizer <- ddd$Zn_fertilizer <- 0
 	ddd$yield <- ddd$Absolute_Ctrl_Yld
 	ddd$Control_Yld <- 0
 	udd <- unique(ddd)
@@ -216,8 +257,8 @@ K. Habtegebrial & B. R. Singh (2009) Response of Wheat Cultivars to Nitrogen and
 	d$reference[i] <- paste0(d$reference[i], "; ", d$comments[i])
 	d$comments[i] <- ""
 	
-	i <- d$comments == "The control also received some N (about 18 kgs) through the DAP" & d$P > 0 & d$N == 0
-	d$N[i] <- 18
+	i <- d$comments == "The control also received some N (about 18 kgs) through the DAP" & d$P_fertilizer > 0 & d$N_fertilizer == 0
+	d$N_fertilizer[i] <- 18
 	i <- d$comments == "The control also received some N (about 18 kgs) through the DAP"
 	d$comments[i] <- ""
 	
@@ -231,10 +272,6 @@ K. Habtegebrial & B. R. Singh (2009) Response of Wheat Cultivars to Nitrogen and
 
 	# unique(d$comments)
 	d$comments <- NULL
-	d$crop_system <- NULL
-	
-	d <- carobiner::change_names(d, c("response", "N", "P", "K", "Zn", "S"), 
-	c("treatment", "N_fertilizer", "P_fertilizer", "K_fertilizer", "Zn_fertilizer", "S_fertilizer"))
 
 	d$OM_used <- d$OM_used == "Yes"
 	d$inoculated <- d$inoculated == "Yes"
@@ -373,10 +410,35 @@ K. Habtegebrial & B. R. Singh (2009) Response of Wheat Cultivars to Nitrogen and
 	d$yield_part[d$crop == "gomenzer"] <- "leaves" 
 	d$yield_part[d$crop == "potato"] <- "tubers" 
 
-	# soil_pH outside 3.5-8.5 and soil_P above 500 are left as recorded
+	# Fix season and land_prep_method to accepted terminag values
+	d$season[d$season == "Long rainy season"] <- "long rains"
+	lp <- tolower(d$land_prep_method)
+	lp[lp == "tie-ridge"] <- "tied ridges"
+	lp[lp %in% c("ct", "flat planting")] <- "conventional"
+	d$land_prep_method <- lp
+
+	# Fix Excel auto-fill drag (+1/row) in Selamyihun et al.1999 (base row: pH 6.6, clay 70.8%)
+	i <- grepl("^Selamyihun et al\\.1999", d$reference)
+	d$soil_pH[i] <- 6.6
+	d$soil_clay[i] <- 70.8
+
+	# Fix swapped soil_pH (< 3.5) and soil_SOC (>= 5) in 5 sites
+	i <- !is.na(d$soil_pH) & !is.na(d$soil_SOC) & d$soil_pH < 3.5 & d$soil_SOC >= 5
+	tmp <- d$soil_pH[i]
+	d$soil_pH[i] <- d$soil_SOC[i]
+	d$soil_SOC[i] <- tmp
+
+	# Fix 100x unit error in Getachew et al.2016 N_organic (5600-13600 -> 56-136 kg/ha)
+	i <- !is.na(d$N_organic) & d$N_organic > 1000
+	d$N_organic[i] <- d$N_organic[i] / 100
+
+	# Fix missing decimal in Nesgea et al. 2012 (Imla) soil_P: 650 -> 65.0 mg/kg
+	d$soil_P[grepl("Nesgea", d$reference) & !is.na(d$soil_P) & d$soil_P == 650] <- 65
 
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
+
+	d <- unique(d)
 
 	carobiner::write_files(meta, d, path=path)
 }

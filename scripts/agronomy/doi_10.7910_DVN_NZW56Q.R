@@ -47,10 +47,6 @@ carob_script <- function(path) {
 		harvest_date=as.character(r$Harvest.Year), 
 		fwy_residue=r$Biomassyield
 	)
-  
-#  d <- carobiner::change_names(d,
-# note error in district/village c("No","Country","District","Village","Treat","Variety","crop.grown","Plantpopulation","Grain.yield")
-#    ,c("trial_id","country","location","adm1","treatment","variety","crop","plant_density","yield"))
  
   d$trial_id <- as.numeric(d$trial_id)
   

@@ -330,15 +330,16 @@ carob_script <- function(path) {
 	colnames(b)[6] <- "B"
 	nut <- rbind(n, p, k, z, kk, zz)
 	nut <- carobiner::bindr(nut, b)
-	nut <- carobiner::change_names(nut, 
-			c("N", "P2O5", "K2O", "ZNSO4", "YLD", "B"),
-			c(paste0(c("N", "P", "K", "Zn"), "_fertilizer"), "yield", "B_fertilizer"))
-	nut$P_fertilizer <- nut$P_fertilizer / 2.29
-	nut$K_fertilizer <- nut$K_fertilizer / 1.2051
-	nut$Zn_fertilizer <- nut$Zn_fertilizer * 0.15
-	# nut$B_fertilizer <- nut$B_fertilizer / ??
-	nut$yield <- nut$yield * 1000
-	nut$B_fertilizer[is.na(	nut$B_fertilizer )] <- 0 
+	nut <- data.frame(
+		id = nut$id,
+		N_fertilizer = nut$N,
+		P_fertilizer = nut$P2O5 / 2.29,
+		K_fertilizer = nut$K2O / 1.2051,
+		Zn_fertilizer = nut$ZNSO4 * 0.15,
+		# B_fertilizer <- nut$B / ??
+		B_fertilizer = ifelse(is.na(nut$B), 0, nut$B),
+		yield = nut$YLD * 1000
+	)
 
 	d <- cbind(d[nut$id, ], nut[,-1])
 	d <- d[!is.na(d$yield), ]
