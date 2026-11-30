@@ -1,6 +1,7 @@
 # R script for "carob"
-
-
+# ISSUE
+# 5 stations have 0 minutes in latitude or longitude in the Loc_data file, giving whole-degree coordinates.
+# Giza Res. Inst. (Egypt; source 31N 30E, apparently lat/lon swapped) was re-geocoded to Giza city (link inline). 
 carob_script <- function(path) {
   
 "The WYCYT international nurseries are the result of research conducted to raise the yield potential of spring wheat through the strategic crossing of physiological traits related to source and sink potential in wheat. These trials have been phenotyped in the major wheat-growing mega environments through the International Wheat Improvement Network (IWIN) and the Cereal System Initiative for South Asia (CSISA) network, which included a total of 136 environments (site-year combinations) in major spring wheat-growing countries such as Bangladesh, China, Egypt, India, Iran, Mexico, Nepal, and Pakistan. (2018)"
@@ -24,7 +25,18 @@ carob_script <- function(path) {
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
 	d <- proc_wheat(ff)
 	d$wide$soil_pH <- as.numeric(NA)
+  
+	# coordinates with 0 minutes in source become whole degrees; may be missing minutes (up to ~1 degree ~ 111 km)
+	d$wide$geo_uncertainty <- as.numeric(NA)
+	i <- which(d$wide$latitude %% 1 == 0 | d$wide$longitude %% 1 == 0)
+	d$wide$geo_uncertainty[i] <- 111000
 	
+	i <- d$wide$country == "Egypt" & d$wide$location == "Giza Res. Inst."
+	d$wide$latitude[i] <- 30.00944 # https://www.geonames.org/360995
+	d$wide$longitude[i] <- 31.20861
+	d$wide$geo_from_source[i] <- FALSE
+	d$wide$geo_uncertainty[i] <- 5000 # Giza city centre; institute location within Giza not known
+		
 	carobiner::write_files(path, meta, d$wide, d$long)
 }
 
