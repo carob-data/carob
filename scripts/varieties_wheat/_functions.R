@@ -276,7 +276,7 @@ proc_wheat <- function(ff) {
 		"crototeria (abono verde)", "crotalaria", 		
 		"crototeria", "crotalaria",
 		"dehneha", NA,
-		"durum wheat", "durum wheat",
+		"durum whea", "durum wheat",
 		"t.aestivum", "wheat",
 		"bread wheat", "wheat",
 		"trigo hari", "wheat",

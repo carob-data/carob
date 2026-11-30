@@ -25,8 +25,8 @@
 #    records from 2005-07-21 to 2005-10-19 (during the trial). The sheet also has records for
 #    2006 (the 2006 trial, doi:10.21223/1G3G6P); these are not included. The hourly
 #    "Weather_Original" sheet is not used.
-# 6. Some parent codes in the material list are stored as numbers (e.g. 88.052) and are read
-#    with floating point noise; they are rounded to 3 decimals.
+# 6. Some clone and parent codes in the material list are stored as numbers (e.g. 317.6, 88.052)
+#    and are read with floating point noise; they are rounded to 3 decimals.
 
 carob_script <- function(path) {
 
@@ -73,13 +73,14 @@ An evaluation of 24 potato clones was carried out at Mugerero (Bubanza, 801 m), 
 	d$variety[d$variety == "KP90116.89"] <- "Rukuzi"
 	d$variety[d$variety == "REICHE"] <- "Reiche"
 
-	## parent codes stored as numbers in Excel are read with floating point
-	## noise (e.g. "88.052000000000007" for 88.052; NOTES 6)
+	## clone and parent codes stored as numbers in Excel are read with floating point
+	## noise (e.g. "317.60000000000002" for 317.6, "88.052000000000007" for 88.052; NOTES 6)
 	fixnum <- function(x) {
 		i <- which(grepl("^[0-9]+\\.[0-9]{8,}$", x))
 		x[i] <- as.character(round(as.numeric(x[i]), 3))
 		x
 	}
+	d$variety <- fixnum(d$variety)
 	d$female_parent <- fixnum(d$female_parent)
 	d$male_parent <- fixnum(d$male_parent)
 	i <- !is.na(d$female_parent) & !is.na(d$male_parent)

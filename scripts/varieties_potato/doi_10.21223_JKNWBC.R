@@ -8,57 +8,39 @@ carob_script <- function(path) {
 
 	uri <- "doi:10.21223/JKNWBC"
 	group <- "varieties_potato"
-	ff  <- carobiner::get_data(uri, path, group)
+	ff <- carobiner::get_data(uri, path, group)
 
-	meta <- 	   carobiner::get_metadata(uri, path, group, major=1, minor=2,
-	   data_organization = "CIP",
-	   publication= NA,
-	   project=NA,
-	   data_type= "experiment",
-	   response_vars = "yield",
-	   treatment_vars = "variety",
-	   carob_contributor= "Cedric Ngakou",
-	   carob_effort = NA,
-	   carob_date="2024-06-16"
+	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=2,
+		data_organization = "CIP",
+		publication = NA,
+		project = NA,
+		design = "RCBD",
+		data_type = "experiment",
+		response_vars = "yield;yield_marketable",
+		treatment_vars = "variety",
+		carob_contributor = "Cedric Ngakou",
+		carob_effort = NA,
+		carob_date = "2024-06-16"
 	)
 
-	r <- carobiner::read.excel(ff[basename(ff)=="PTYield2019-2020_Combinado_CIP395123.6_exp.xlsx"], sheet = "Fieldbook")
+	process <- carobiner::get_function("process_cip_lbvars", path, group)
 
-	d <- data.frame(
-		country="Peru",
-		crop="potato",
-		variety= r$INSTN,
-		rep= as.integer(r$REP),
-		yield=r$MTYNA*1000, # to kg/ha
-		location=r$LOC,
-		on_farm= TRUE,
-		irrigated= FALSE,
-		inoculated= FALSE,
-		yield_part= "tubers",
-		trial_id= "1",
-		season="2019-2020",
-		is_survey = FALSE
-	)
+	# Process the 6 individual location fieldbooks (exclude the combined summary file)
+	f <- ff[grepl("^PTYield", basename(ff)) & !grepl("Combinado", basename(ff))]
+	d <- lapply(f, process)
+	d <- do.call(carobiner::bindr, d)
 
+	# PTYield122019_HCO_exp2 has NA Locality; adm2/adm3 is Chinchao
+	d$location[is.na(d$location)] <- d$adm3[is.na(d$location)]
 
-	## Get planting and harvest date from data description of each file 
-	dta <- data.frame(
-	   location=c("Uñigan","Licame","Majes2", "Chinchao", "Quilcas","Majes1"),
-	   latitude=c(-6.5516594, -7.7667731, -16.3242988, -9.6146422, -11.9374892, -16.3242988),
-	   longitude=c(-78.3891572, -77.834892, -72.2878298, -76.1287916, -75.2592954, -72.2878298),
-	   planting_date=c( "2019-12-18", "2020-01-15", "2020-08-20", "2020-01-24", "2019-12-17", "2020-01-28"),
-	   harvest_date=c("2020-06-03", "2020-06-29", "2021-01-20", "2020-06-16","2020-06-23", "2020-06-01"),
-	   geo_from_source = FALSE
-	)  
+	d$on_farm <- TRUE
+	d$inoculated <- FALSE
+	d$season <- "2019-2020"
 
-	d <- merge(d, dta, by="location", all.x = TRUE)
-
-	## From data description 
-	d$N_fertilizer <- 200   
-	d$P_fertilizer <- 220/2.29
-	d$K_fertilizer <- 180/1.2051
-
+	## From data description: 200-220-180 kg/ha NPK
+	d$N_fertilizer <- 200
+	d$P_fertilizer <- 220 / 2.29
+	d$K_fertilizer <- 180 / 1.2051
 
 	carobiner::write_files(path, meta, d)
 }
-

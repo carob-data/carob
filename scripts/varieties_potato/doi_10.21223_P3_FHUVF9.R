@@ -13,86 +13,56 @@ carob_script <- function(path) {
 	ff <- carobiner::get_data(uri, path, group)
   
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=4,
-		publication= NA,
+		publication = NA,
 		data_organization = "CIP;Yanapai",
-		carob_contributor="Cedric Ngakou",
-		data_type="experiment",
-		response_vars = "yield",
+		carob_contributor = "Cedric Ngakou",
+		design = "RCBD",
+		data_type = "experiment",
+		response_vars = "yield;yield_marketable",
 		treatment_vars = "variety",
-		project=NA,
+		project = NA,
 		carob_effort = NA,
-		carob_date="2023-12-12"
-	)  
-   
-   ff <- ff[grep("PTYL", basename(ff))]
+		carob_date = "2023-12-12"
+	)
 
-   process <- function(f) {
-      r <- carobiner::read.excel(f, sheet="Fieldbook")
-      r <- r[, c("REP", "INSTN", "TTYNA")]
-      colnames(r) <- c("rep", "variety", "yield")
+	process <- carobiner::get_function("process_cip_lbvars", path, group)
+	ff <- ff[grep("PTYL", basename(ff))]
 
-      m <- carobiner::read.excel(f, sheet="Minimal")
-      n <- as.list(m$Value)
-      names(n) <- m$Factor
-      r$adm1 <- n$Admin1
-      r$adm2 <- n$Admin2
-      r$adm3 <- n$Admin3
-	  r$location <- n$Locality
+	proc_fun <- function(f) {
+		r <- process(f)
+		k <- carobiner::read.excel(f, sheet="Soil_analysis")
+		k <- k[, c("Abbreviture", "Unit", "Data1")]
+		kk <- as.list(k$Data1)
+		names(kk) <- k$Abbreviture
+		r$soil_pH <- as.numeric(kk$SOILPH)
+		r$soil_EC <- as.numeric(kk$SOILEC)
+		r$soil_SOM <- as.numeric(kk$ORGM)
+		r$soil_P <- as.numeric(kk$PHOS)
+		r$soil_sand <- as.numeric(kk$SAND)
+		r$soil_clay <- as.numeric(kk$CLAY)
+		r$soil_silt <- as.numeric(kk$LIME)
+		r$soil_CEC <- as.numeric(kk$SCEC)
+		r$soil_Ca_exch <- as.numeric(kk$EXCA2)
+		r$soil_Mg_exch <- as.numeric(kk$EXMG2)
+		r$soil_K_exch <- as.numeric(kk$EXK)
+		r$soil_Na_exch <- as.numeric(kk$EXNA)
+		r$soil_ex_acidity <- as.numeric(kk$AL3H)
+		r$soil_Zn <- as.numeric(kk$SOILZN)
+		r$soil_B <- as.numeric(kk$SOILB)
+		r$soil_S <- as.numeric(kk$SOILSULFATE)
+		r$soil_N <- as.numeric(kk$SOILNITRATE)
+		r$soil_Fe <- as.numeric(kk$SOILFE)
+		r$soil_Ca <- as.numeric(kk$SOILCA)
+		r
+	}
 
-      r$latitude <- as.numeric(n$Latitude)  
-      r$longitude <- as.numeric(n$Longitude)
-	  r$geo_from_source <- TRUE
-      r$planting_date <- n$`Begin date` 
-      r$harvest_date <- n$`End date`
+	d <- lapply(ff, proc_fun)
+	d <- do.call(carobiner::bindr, d)
 
-      k <- carobiner::read.excel(f, sheet="Soil_analysis")
-      k <- k[,c("Abbreviture","Unit","Data1")]
-      kk <- as.list(k$Data1)
-      names(kk) <- k$Abbreviture
-      r$soil_pH <- as.numeric(kk$SOILPH)
-      r$soil_EC <- as.numeric(kk$SOILEC)
-      r$soil_SOM <- as.numeric(kk$ORGM)
-      r$soil_P <- as.numeric(kk$PHOS)
-      r$soil_sand <- as.numeric(kk$SAND)
-      r$soil_clay <- as.numeric(kk$CLAY)
-      r$soil_silt <- as.numeric(kk$LIME)
-      r$soil_CEC <- as.numeric(kk$SCEC)
-      r$soil_Ca_exch <- as.numeric(kk$EXCA2)
-      r$soil_Mg_exch <- as.numeric(kk$EXMG2)
-      r$soil_K_exch <- as.numeric(kk$EXK)
-      r$soil_Na_exch <- as.numeric(kk$EXNA)
-      r$soil_ex_acidity <- as.numeric(kk$AL3H)
-      r$soil_Zn <- as.numeric(kk$SOILZN)
-      r$soil_B  <- as.numeric(kk$SOILB)
-      r$soil_S  <- as.numeric(kk$SOILSULFATE)
-      r$soil_N <- as.numeric(kk$SOILNITRATE)
-      r$soil_Fe <- as.numeric(kk$SOILFE)
-      r$soil_Ca <- as.numeric(kk$SOILCA)
-      r
-   }
-   
-   d <- lapply(ff, process) 
-   d <- do.call(rbind, d)
-   d$rep <- as.integer(d$rep)
-   d$yield <- d$yield * 1000 ## kg/ha
-   d <- d[!is.na(d$yield),] ## remove NA in yield
-    
-   d$country <- "Peru"
-   d$trial_id <- as.character(as.integer(as.factor(d$adm3)))
-   d$irrigated <- FALSE
-   d$inoculated <- FALSE
-   d$is_survey <- FALSE
-   d$on_farm <- TRUE
-   d$crop <- "potato"
-   d$yield_part <- "tubers"
-   d$yield_isfresh <- TRUE
-   # fix lon coordinate
-   d$longitude[d$longitude==-14.75289] <- -74.75289
-   
-   d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
-   
-   carobiner::write_files(meta, d, path=path)
-   
+	d$on_farm <- TRUE
+	d$inoculated <- FALSE
+	# fix longitude typo in Minimal sheet (-14.75289 -> -74.75289)
+	d$longitude[d$longitude == -14.75289] <- -74.75289
+
+	carobiner::write_files(path, meta, d)
 }
-
-
