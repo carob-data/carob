@@ -23,9 +23,6 @@ carob_script <- function(path) {
 
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
 	d <- proc_wheat(ff)
-  
-	i <- d$wide$location == "Gangapur Ryd Center"
-	d$wide$longitude[i] <- 75.0822
 
 	d$wide$planting_date[d$wide$planting_date=="2011-11-16"] <- "2012-11-16"
 

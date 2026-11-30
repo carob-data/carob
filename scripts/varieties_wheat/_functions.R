@@ -702,8 +702,9 @@ proc_wheat <- function(ff) {
 
 	d$geo_from_source <- TRUE
 	d$geo_from_source[is.na(d$latitude)|is.na(d$longitude)] <- NA
+	d <- fill_missing_geo(d)
 	
-	i <- which(d$location == "Aurangabad, Gangapur, Ajeet Seeds LTD")
+	i <- which(d$location %in% c("Aurangabad, Gangapur, Ajeet Seeds LTD", "Gangapur Ryd Center"))
 	d$longitude[i] <- 75.0822
 	d$latitude[i] <- 19.6927
 	d$geo_from_source[i] <- FALSE
@@ -740,41 +741,98 @@ proc_wheat <- function(ff) {
 	d$latitude[i] <- 35.802
 	d$geo_from_source[i] <- FALSE
 
-	i <- (d$location == "Giza Res. Inst." & d$latitude == 31.00) |
-			(d$location == "Cairo-Kalobia-Giza" & round(d$latitude,2) == 30.03)	
-	
-	d$latitude[i] <- 31.1922
-	d$longitude[i] <- 30.0247 
-	d$geo_from_source[i] <- FALSE
-	
-	i <- d$country == "Turkey" & d$location == "Ankara Universty Haymana" & d$longitude == 33
-	d$latitude[i] <- 39.43111 # https://en.wikipedia.org/wiki/Haymana
-	d$longitude[i] <- 32.49556
+	# Sign error: Spain "Juan Luis" has +6.2833 E (Mediterranean Sea) instead of -6.2833 W (Cadiz)
+	i <- which(d$country == "Spain" & d$location == "Juan Luis" & d$longitude > 0)
+	d$longitude[i] <- -d$longitude[i]
 	d$geo_from_source[i] <- FALSE
 
-	i <- d$country == "Iraq" & d$location == "Al-Tuwaitha" & d$longitude == 45
-	d$latitude[i] <- 33.1995 # https://bamwor.com/en/countries/iraq/cities/qaryatattuwaythah
-	d$longitude[i] <- 44.5119
-	d$geo_from_source[i] <- FALSE
-	
-	i <- d$country == "Iran" & d$location == "Kelardasht Cereal Res." & d$longitude == 50
-	d$latitude[i] <- 36.4833 # google
-	d$longitude[i] <- 51.1
-	d$geo_from_source[i] <- FALSE
-	
-	i <- d$country == "Zambia" & d$location == "Malashi-Mpika" & d$longitude == 31
-	d$latitude[i] <- -11.78333 # from other records in this group
-	d$longitude[i] <- 31.45 
+	# Resolve inconsistent coordinates across Loc_no where one coordinate is clearly superior
+	# (done prior to whole-degree fixes; pairs representing genuinely distinct stations are left as-is)
+	i <- which(d$country == "Ethiopia" & d$location == "Adet" & d$longitude > 37.6)
+	d$longitude[i] <- 37 + 28/60 # Adet ARC (11.27N, 37.47E); Loc_no 12219 (37.82E, 11.45N) is ~43 km NE
+	d$latitude[i] <- 11 + 16/60
 	d$geo_from_source[i] <- FALSE
 
-# other stations with 0 minutes in latitude or longitude 
-# Wheat Testing Station, BARI (Bangladesh; 25N 89E), Kulumsa, Misurata, Ain Nzagh and Gachsaran (Gachsaran longitude 50E may be ~80 km west of the actual station).
+	i <- which(d$country == "Ethiopia" & d$location == "Debre Zeit" & d$latitude > 8.85)
+	d$longitude[i] <- 39.0 # Debre Zeit ARC, Bishoftu (8.75N, 38.99E); Loc_no 12206 (8.92N) is ~17 km N
+	d$latitude[i] <- 8 + 46/60
+	d$geo_from_source[i] <- FALSE
 
+	i <- which(d$country == "Ethiopia" & d$location == "Melkassa" & d$longitude < 39.25)
+	d$longitude[i] <- 39 + 20/60 # Melkassa ARC (8.40N, 39.35E); Loc_no 12220 (39.20E) is ~15 km W
+	d$latitude[i] <- 8 + 23/60
+	d$geo_from_source[i] <- FALSE
 
-  # coordinates with 0 minutes in source become whole degrees; may be missing minutes (up to ~1 degree ~ 111 km)
-  #d$geo_uncertainty <- as.numeric(NA)
-  #i <- which(d$latitude %% 1 == 0 | d$longitude %% 1 == 0)
-  #d$geo_uncertainty[i] <- 111000
+	i <- which(d$country == "Mexico" & d$location == "Ciano" & d$latitude < 27.36)
+	d$longitude[i] <- -(109 + 56/60) # CENEB/CIANO Norman Borlaug (27.37N, -109.93W)
+	d$latitude[i] <- 27 + 23/60
+	d$geo_from_source[i] <- FALSE
+
+	# Fix rough whole-degree (0' or invalid 60') coordinates from Loc_data
+	# Columns: country, location, latitude, longitude, geo_uncertainty (m, or NA)
+	gfix <- matrix(byrow=TRUE, ncol=5, c(
+		# Both lat and lon whole in source
+		"Egypt", "Giza Res. Inst.", 30.0247, 31.1922, NA, # Giza ARC (source 31N 30E had lat/lon swapped)
+		"Egypt", "Qualubiya, Fcri", 30.1333, 31.2667, NA, # Bahtim FCRI/ARC (matches Bahtim, Fcri; source 30N 27E is 400 km W in desert)
+		"Turkey", "Ankara Universty Haymana", 39.43111, 32.49556, 10000, # https://en.wikipedia.org/wiki/Haymana (source 39d60'N 32d60'E)
+		"Iraq", "Al-Tuwaitha", 33.1995, 44.5119, NA, # https://bamwor.com/en/countries/iraq/cities/qaryatattuwaythah
+		"Iran", "Kelardasht Cereal Res.", 36.4833, 51.1, NA, # google (matches Kelardasht, Spii)
+		"Zambia", "Malashi-Mpika", -11.78333, 31.45, NA, # from other records in this group (source 9S 31E is ~300 km N)
+		"Norway", "Staur Exp. Stn.", 60.71804, 11.19414, 7000, # https://en.wikipedia.org/wiki/Stangebyen; Staur farm ~7 km W (https://snl.no/Staur)
+		"Libya", "Kufra Production Project", 24.183, 23.283, NA, # Kufra center-pivot project (source 25N 23E is ~94 km N)
+		"Indonesia", "Sulawesi-Malino", -5.2489, 119.8567, NA, # Malino, Gowa, South Sulawesi (alt ~1300 m)
+		"Cameroon", "Ira-Bambui/upper Farm", 6.066, 10.266, NA, # IRAD Bambui Upper Farm (alt ~2000 m)
+		"India", "Rrs, Faridkot", 30.6763, 74.7504, NA, # PAU RRS Faridkot (source 30d60'N 74d60'E)
+		"Spain", "Cida \"\"las Torres\"\"", 37.5167, -5.9667, NA, # IFAPA Centro Las Torres, Alcala del Rio (matches Cida-Las Torres; alt 8 m)
+		"Spain", "Cida Las Torres", 37.5167, -5.9667, NA, # IFAPA Centro Las Torres, Alcala del Rio (alt 8 m)
+		# Single axis whole in source and clearly off (>= ~17 km or invalid 60')
+		"Iran", "Gachsaran -Agric. Res. Stn, Dari", 30.3333, 50.8333, NA, # DARI Gachsaran is 30d20'N 50d50'E (source 50E is ~80 km W)
+		"Iran", "Gachsaran", 30.3333, 50.8333, NA, # DARI Gachsaran is 30d20'N 50d50'E (source 50E is ~80 km W)
+		"Argentina", "Criadero Buck", -38.3333, -59.6667, NA, # matches Jose Buck in this group (source 59W missing 40' W, ~58 km E)
+		"Italy", "S. Michele", 39.397, 9.088, NA, # AGRIS Sardegna Azienda San Michele, Ussana (source 39d10'N 9E is in sea/Cagliari)
+		"India", "Rars Shillangami Nagaon", 26.3547, 92.6303, NA, # AAU RARS Shillongani, Nagaon, Assam (source 26N 90d45'E is ~190 km W)
+		"Bangladesh", "Ishurdi Reg. A.R.S.", 24.150, 89.067, NA, # BARI RARS Ishurdi, Pabna (source 24d25'N 89E is ~30 km N)
+		"Nigeria", "Kadawa", 11.65, 8.43, NA, # IAR/ABU Kadawa Irrigation Res. Stn., Kano (source 12N 8d36'E is ~43 km N)
+		"Thailand", "Maejo University", 18.8953, 99.0136, NA, # Maejo University, Chiang Mai (source 18d39'N 99E is ~28 km S)
+		"China", "Cheng De Inst. of Agric. Sci.", 40.954, 117.963, NA, # Chengde, Hebei (source 41d57'N has 1-deg lat typo, ~113 km N)
+		"Canada", "Univ. of Guelph", 43.533, -80.226, NA, # University of Guelph, Ontario (source 43N 80d25'W is ~60 km S)
+		"China", "Zhang Bei", 41.150, 114.700, NA, # Zhangbei County, Hebei, alt ~1400 m (source 41d8'N 113E is ~142 km W)
+		"Italy", "Ottava (sassari)", 40.733, 8.517, NA, # Univ. di Sassari experimental farm, Ottava, alt 80 m (source 9E is ~43 km E)
+		"Nepal", "Nepal Arc Hill Crops", 27.6391, 86.1409, NA, # NARC HCRP Kabre, Dolakha, alt 1750 m (source 86d60'E is ~85 km E)
+		"Brazil", "Est. Exp. Rio Paranaiba-Saogotardo", -19.31, -46.05, NA, # Sao Gotardo / Rio Paranaiba, MG (alt ~1100 m)
+		"Germany", "Saatzuchtstation Langenstein", 51.85, 10.99, NA, # Langenstein, Halberstadt (source 51d42'N is ~17 km S)
+		"Egypt", "El-Kasr", 31.367, 27.150, NA, # Al-Qasr, Marsa Matrouh, FCRI/ARC (source 31d14'N 27E is ~25 km SW)
+		"Tanzania", "Hai", -3.2333, 37.21, NA, # SARI Hai/Lyamungo area (source 37E is ~23 km W)
+		"France", "Ferme De Loudes", 43.325, 2.000, NA # Limagrain Ferme de Loudes, Castelnaudary (source 43d30'N is ~19 km N)
+
+		# Borderline cases needing verification before enabling:
+		# ,"Bangladesh", "Wheat Testing Station", 25.6333, 88.6500, NA # BARI/BWMRI alt 28 m (source 25N 89E); likely WRC Nashipur/Dinajpur (matches Dinajpur, Wrc, Bari) or Rangpur/Bogra
+		# ,"France", "Verneuil L'etang", 48.644, 2.838, NA # Verneuil-l'Etang near Paris; source 43d20'N 2E alt 165 m matches Limagrain Castelnaudary - verify actual trial site
+		# ,"Algeria", "Zakaria", 35.40, 1.57, NA # ITGC alt 980 m; source 34d36'N 1E is in desert ~100 km SW of ITGC Tiaret - verify
+		# ,"Egypt", "Tag El-Ezz", 30.95, 31.53, NA # ARC Tag El-Ezz, Temay El-Amdid, Dakahlia (source 31d1'N 31E is ~50 km W) - verify exact station pin
+	))
+
+	is_whole <- !is.na(d$latitude) & !is.na(d$longitude) &
+		(d$latitude %% 1 == 0 | d$longitude %% 1 == 0)
+	for (k in seq_len(nrow(gfix))) {
+		i <- which(is_whole & d$country == gfix[k, 1] & d$location == gfix[k, 2])
+		if (length(i) > 0) {
+			d$latitude[i] <- as.numeric(gfix[k, 3])
+			d$longitude[i] <- as.numeric(gfix[k, 4])
+			d$geo_from_source[i] <- FALSE
+			if (!is.na(gfix[k, 5])) {
+				if (is.null(d$geo_uncertainty)) d$geo_uncertainty <- as.numeric(NA)
+				d$geo_uncertainty[i] <- as.numeric(gfix[k, 5])
+			}
+		}
+	}
+
+	# Other stations with whole-degree coordinates in Loc_data whose exact farm pin could not be verified:
+	# Criadero Thomas (Argentina, -36, -60), Pannar (South Africa, -26.33, 29), Unsan (North Korea, 39.38, 126),
+	# Plant Immunology Lab. (Kazakhstan, 43.5, 75), Anguthi Kaveri Seed (India, 27d16'N 77d60'E),
+	# Nadirogullari Farm (Turkey, 38.13, 41), Junhu (China, 43d60'N 87d1'E), Oldafo (Zimbabwe, -19.75, 30).
+	# Note: ~31 other single-whole-degree stations (e.g. Kulumsa, Pantnagar, Zamorano, Chokwe, Miramar, Volcani)
+	# genuinely lie within ~1-14 km of a whole-degree meridian/parallel, so blanket 111 km uncertainty is not applied.
   
 	tolow <- function(x) if (is.null(x)) NULL else tolower(x)
 
@@ -841,5 +899,55 @@ proc_wheat <- function(ff) {
 	}
 	
 	list(wide=unique(d), long=unique(x))
+}
+
+
+fill_missing_geo <- function(d) {
+	miss <- is.na(d$longitude) | is.na(d$latitude)
+	if (!any(miss)) return(d)
+
+	# Coordinates from other varieties_wheat datasets for stations missing lon/lat in some Loc_data files
+	# Columns: country, location, longitude, latitude
+	gmiss <- matrix(byrow=TRUE, ncol=4, c(
+		"Afghanistan", "Shesham Bagh", 70.45, 34.41667,
+		"Argentina", "Criadero Cereales Aca", -61.96667, -38.58333,
+		"Argentina", "El Recuerdo", -61.15, -33.73333,
+		"Argentina", "Marcos Juarez, Eea, Inta", -62.11667, -32.7,
+		"Azerbaijan", "Res. Inst.", 48.08333, 40.08333,
+		"Bangladesh", "Jamalpur", 89.91667, 24.93333,
+		"Brazil", "C. Exp. Pesquisa Fundacep Feco", -53.6, -28.63333,
+		"Brazil", "Cnp-Soja", -51.18333, -23.2,
+		"Brazil", "E.E. Tatui", -47.85, -23.36667,
+		"Brazil", "Londrina", -51.16667, -23.36667,
+		"Brazil", "Ocepar-Palotina", -53.83333, -24.28333,
+		"China", "Hubei Academy of Agricultural Sciences", 114.33333, 31.08333,
+		"China", "Laomancheng", 87.58333, 43.76667,
+		"China", "Xindu County Dafong Sit", 103.81667, 30.93333,
+		"China", "Xinjiang Academy of Agricultural", 86.03333, 44.31667,
+		"France", "Lochow Petkus", 1.13333, 48.83333,
+		"Georgia", "Tserovani", 44.65, 41.86667,
+		"India", "Karnal, Iiwbr", 77.03333, 29.66667,
+		"India", "Ugar Sugar Factory Res. Farm", 75.11667, 15.43333,
+		"Iran", "Moghan Cereal Res.", 48.3, 38.25,
+		"Mexico", "Ciano Stn.", -109.93333, 27.35,
+		"North Korea", "Unsan Exp. Stn, Ifc", 126, 39.38333,
+		"Romania", "Iccpt-Fundulea", 26.53333, 44.4,
+		"Spain", "Gimenells", 0.53333, 41.58333,
+		"Switzerland", "Chang Ins", 6.23333, 46.4,
+		"Turkey", "Diyarbakir, Southe.Anatolian -A.R.I.", 40.2, 37.91667,
+		"Turkey", "Harran Univ., Fac. of Agric.", 38.93333, 36.7,
+		"United States", "Oklahoma State Univ.", -97.06667, 36.1,
+		"Uruguay", "Erro", -58.08333, -33.71667
+	))
+
+	for (k in seq_len(nrow(gmiss))) {
+		i <- which(miss & d$country == gmiss[k, 1] & d$location == gmiss[k, 2])
+		if (length(i) > 0) {
+			d$longitude[i] <- as.numeric(gmiss[k, 3])
+			d$latitude[i] <- as.numeric(gmiss[k, 4])
+			d$geo_from_source[i] <- FALSE
+		}
+	}
+	d
 }
 
