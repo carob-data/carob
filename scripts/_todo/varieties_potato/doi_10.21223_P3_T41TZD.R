@@ -47,25 +47,23 @@ Eight CIP-bred potato clones (V1 = 392745.7, V2 = 392780.1, V3 = 397006.18, V4 =
 
 	proc <- carobiner::get_function("process_cip_lbvars", path, group)
 	f <- ff[basename(ff) == "PTDrought012012_JODHPUR.xlsx"]
-	d <- proc(f)
-	r <- carobiner::read.excel(f, sheet="Fieldbook")
+	fb_vars <- c("FACTOR", "NPH", "TTYNA", "PLAHE_EV1", "PPE", "LEAF_NUMBER_AT_60_DAYS", "SNPP_EV1", "TNTPL")
+	d <- proc(f, addvars=fb_vars)
 
-	factor <- trimws(gsub("\u00a0", " ", as.character(r$FACTOR), fixed=TRUE))
-	nph <- as.numeric(r$NPH)
 	plot_area <- 6
-
-	d$treatment <- paste(d$variety, factor)
-	d$irrigation_number <- ifelse(factor == "normal irrigation", 8L, 5L)
+	d$treatment <- paste(d$variety, d$FACTOR)
+	d$irrigation_number <- ifelse(d$FACTOR == "normal irrigation", 8L, 5L)
 	d$irrigated <- TRUE
-	d$yield <- as.numeric(r$TTYNA) * 1000
+	d$yield <- d$TTYNA * 1000
 	d$yield_part <- "tubers"
 	d$yield_isfresh <- TRUE
-	d$plant_height <- as.numeric(r$PLAHE_EV1)
-	d$plants_emerged_ <- as.numeric(r$PPE)
-	d$leaf_number_ <- as.numeric(r$LEAF_NUMBER_AT_60_DAYS)
-	d$plant_density <- nph / plot_area * 10000
-	d$stem_density <- as.numeric(r$SNPP_EV1) * nph / plot_area * 10000
-	d$tuber_density <- as.numeric(r$TNTPL) * nph / plot_area * 10000
+	d$plant_height <- d$PLAHE_EV1
+	d$plants_emerged_ <- d$PPE
+	d$leaf_number_ <- d$LEAF_NUMBER_AT_60_DAYS
+	d$plant_density <- d$NPH / plot_area * 10000
+	d$stem_density <- d$SNPP_EV1 * d$NPH / plot_area * 10000
+	d$tuber_density <- d$TNTPL * d$NPH / plot_area * 10000
+	d[, fb_vars] <- NULL
 	d$adm1 <- carobiner::fix_name(d$adm1, "title")
 	d$adm2 <- carobiner::fix_name(d$adm2, "title")
 	d$location <- "Jodhpur"

@@ -51,8 +51,7 @@ The purpose of this study was to estimate the genetic gains of three cycles of r
 	proc <- carobiner::get_function("process_cip_lbvars", path, group)
 
 	one <- function(f) {
-		d <- proc(f)
-		r <- carobiner::read.excel(f, sheet="Fieldbook")
+		d <- proc(f, addvars=c("ASC_DW", "ASC_FW", "OBS"))
 		r1 <- carobiner::read.excel(f, sheet="Material_List")
 		r3 <- carobiner::read.excel(f, sheet="Soil_analysis")
 		r4 <- carobiner::read.excel(f, sheet="Crop_management")
@@ -81,13 +80,13 @@ The purpose of this study was to estimate the genetic gains of three cycles of r
 
 		cyc <- setNames(blank(r1$Cycle), trimws(as.character(r1$Accession_Number)))
 		cycle <- unname(cyc[d$variety_code])
-		obs <- blank(r$OBS)
-		cycle[is.na(cycle)] <- obs[is.na(cycle)]
+		cycle[is.na(cycle)] <- d$OBS[is.na(cycle)]
 
 		d$treatment <- d$variety
 		d$selection_cycle_ <- cycle
-		d$tuber_ascorbate_dw_ <- as.numeric(r$ASC_DW)
-		d$vitamin_C <- as.numeric(r$ASC_FW)
+		d$tuber_ascorbate_dw_ <- d$ASC_DW
+		d$vitamin_C <- d$ASC_FW
+		d$ASC_DW <- d$ASC_FW <- d$OBS <- NULL
 		d$adm1 <- carobiner::fix_name(d$adm1, "title")
 		d$adm2 <- carobiner::fix_name(d$adm2, "title")
 		d$adm3 <- carobiner::fix_name(d$adm3, "title")

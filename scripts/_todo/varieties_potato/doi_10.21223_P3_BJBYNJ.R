@@ -54,8 +54,7 @@ The purpose of this study was to estimate the genetic gains of three cycles of r
 	proc <- carobiner::get_function("process_cip_lbvars", path, group)
 
 	one <- function(f) {
-		d <- proc(f)
-		r <- carobiner::read.excel(f, sheet="Fieldbook")
+		d <- proc(f, addvars=c("FeFW", "ZnFW"))
 		r1 <- carobiner::read.excel(f, sheet="Material_List")
 		r3 <- carobiner::read.excel(f, sheet="Soil_analysis")
 		r4 <- carobiner::read.excel(f, sheet="Crop_management")
@@ -67,11 +66,9 @@ The purpose of this study was to estimate the genetic gains of three cycles of r
 
 		d$treatment <- d$variety
 		d$selection_cycle_ <- unname(cyc[d$variety_code])
-		# FeDW and ZnDW in mg/kg DW -> mg/g DW (terminag standard)
-		d$tuber_Fe <- as.numeric(r$FeDW) / 1000
-		d$tuber_Fe_fw_ <- as.numeric(r$FeFW)
-		d$tuber_Zn <- as.numeric(r$ZnDW) / 1000
-		d$tuber_Zn_fw_ <- as.numeric(r$ZnFW)
+		d$tuber_Fe_fw_ <- d$FeFW
+		d$tuber_Zn_fw_ <- d$ZnFW
+		d$FeFW <- d$ZnFW <- NULL
 		d$adm1 <- carobiner::fix_name(d$adm1, "title")
 		d$adm2 <- carobiner::fix_name(d$adm2, "title")
 		d$adm3 <- carobiner::fix_name(d$adm3, "title")

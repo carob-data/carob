@@ -34,9 +34,9 @@ process_cip_lbvars <- function(filename, addvars=NULL) {
 		as.numeric(x)
 	}
 
-	mapped <- c("ttwp", "mtwp", "npe", "pph", "tntp", "nmtp", "avdm",
+	mapped <- c("ttwp", "mtwp", "npe", "pph", "tntp", "nmtp", "avdm", "dm",
 		"audpc", "raudpc", "saudpc", "ffr", "chip_color", "texfr",
-		"sg", "ph", "pc", "ttya")
+		"sg", "ph", "pc", "fedw", "zndw", "ttya")
 	if (!is.null(addvars)) {
 		for (v in tolower(addvars)) if (is.null(r[[v]])) r[[v]] <- NA
 	}
@@ -114,6 +114,8 @@ process_cip_lbvars <- function(filename, addvars=NULL) {
 
 	if (!is.null(r$avdm)) {
 		d$yield_moisture <- 100 - as_num(r$avdm)
+	} else if (!is.null(r$dm)) {
+		d$yield_moisture <- 100 - as_num(r$dm)
 	} else {
 		d$yield_moisture <- NA
 	}
@@ -148,6 +150,14 @@ process_cip_lbvars <- function(filename, addvars=NULL) {
 	if (!is.null(r$pc)) {
 		d$ground_cover <- as_num(r$pc)
 	}
+	if (!is.null(r$fedw)) {
+		# mg/kg DW -> mg/g DW
+		d$tuber_Fe <- as_num(r$fedw) / 1000
+	}
+	if (!is.null(r$zndw)) {
+		# mg/kg DW -> mg/g DW
+		d$tuber_Zn <- as_num(r$zndw) / 1000
+	}
 	if (!is.null(addvars)) {
 		for (v in addvars) {
 			vl <- tolower(v)
@@ -158,7 +168,13 @@ process_cip_lbvars <- function(filename, addvars=NULL) {
 				} else if (is.numeric(vals) || grepl("^lb[0-9]+$", vl)) {
 					d[[v]] <- as_num(vals)
 				} else {
-					d[[v]] <- vals
+					z <- trimws(gsub("\u00a0", " ", as.character(vals), fixed=TRUE))
+					z[z %in% c("", ".", "-", "#N/A", "NA")] <- NA_character_
+					if (all(is.na(z) | grepl("^-?[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]+)?$", z))) {
+						d[[v]] <- as.numeric(z)
+					} else {
+						d[[v]] <- z
+					}
 				}
 			}
 		}

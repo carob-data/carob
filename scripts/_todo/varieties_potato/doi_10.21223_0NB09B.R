@@ -48,18 +48,17 @@ Dataset for: Field Evaluation and Nutritional Analysis of Stenotomum and Gonioca
 
 	proc <- carobiner::get_function("process_cip_lbvars", path, group)
 	f <- ff[basename(ff) == "TVIT200711_QUISCH_Ayacucho_Gon_Stn_Field.xls"]
-	d <- proc(f)
+	d <- proc(f, addvars=c("ASC_DW", "ASC_FW"))
 	r3 <- carobiner::read.excel(f, sheet="Material List")
-	r4 <- carobiner::read.excel(f, sheet="Fieldbook")
 	r5 <- carobiner::read.excel(f, sheet="Crop_management")
 
 	sp_map <- setNames(trimws(as.character(r3[["Species acronym"]])), trimws(as.character(r3[["Institutional number"]])))
 	d$variety_type <- unname(sp_map[d$variety_code])
 	d$variety <- trimws(gsub("\u00a0", " ", d$variety, fixed=TRUE))
 	d$treatment <- d$variety
-	d$tuber_ascorbate_dw_ <- as.numeric(r4$ASC_DW)
-	d$tuber_ascorbate_fw_ <- as.numeric(r4$ASC_FW)
-	d$yield_moisture <- 100 - as.numeric(r4$DM)
+	d$tuber_ascorbate_dw_ <- d$ASC_DW
+	d$tuber_ascorbate_fw_ <- d$ASC_FW
+	d$ASC_DW <- d$ASC_FW <- NULL
 
 	harvest_row <- r5$Date[trimws(as.character(r5[["Intervention type"]])) == "Harvest"]
 	if (length(harvest_row) > 0 && !is.na(harvest_row[1])) {
