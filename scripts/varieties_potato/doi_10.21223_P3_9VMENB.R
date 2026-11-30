@@ -20,7 +20,7 @@ B3C2 is the second cycle of recombination of advanced B3C1 potato clones. These 
 		design = "RCBD",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;yield_marketable;AUDPC;rAUDPC;disease_severity;fries_color;chip_color_",
+		response_vars = "yield;yield_marketable;AUDPC;rAUDPC;disease_severity;fries_color;chipping_color;fries_texture;specific_gravity",
 		notes = NA,
 		carob_contributor = "Maryam Yahya",
 		carob_date = "2026-09-28",
@@ -32,20 +32,7 @@ B3C2 is the second cycle of recombination of advanced B3C1 potato clones. These 
 	xls_files <- ff[grepl("\\.xls$", basename(ff))]
 	LBvars <- c("LB1", "LB2", "LB3", "LB4", "LB5", "LB6", "LB7")
 
-	proc <- function(f) {
-		x <- process(f)
-		fb <- carobiner::read.excel(f, sheet = "Fieldbook", na = c("", "."))
-		names(fb) <- trimws(toupper(names(fb)))
-		for (v in LBvars) {
-			if (v %in% names(fb)) x[[v]] <- as.numeric(fb[[v]])
-		}
-		if ("FFR" %in% names(fb)) x$fries_color <- as.numeric(fb$FFR)
-		if ("CHIP_COLOR" %in% names(fb)) x$chip_color_ <- as.numeric(fb$CHIP_COLOR)
-		if ("TEXFR" %in% names(fb)) x$texture_fries_ <- as.numeric(fb$TEXFR)
-		x
-	}
-
-	d <- lapply(xls_files, proc)
+	d <- lapply(xls_files, process, addvars = LBvars)
 	d <- do.call(carobiner::bindr, d)
 
 	# Soil texture is recorded in the companion _processed.xlsx files

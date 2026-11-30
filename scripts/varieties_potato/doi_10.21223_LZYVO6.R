@@ -63,14 +63,8 @@ An evaluation of 8 potato clones was carried out in the cities of Ryansoro, Giso
 	process <- carobiner::get_function("process_cip_lbvars", path, group)
 	
 	f <- ff[grep("^PTYL", basename(ff))]
-	d <- lapply(f, function(x) {
-		out <- process(x)
-		## AVDM: average dry matter (%) per clone and site, repeated for each plot (NOTES 1)
-		fb <- carobiner::read.excel(x, sheet="Fieldbook", na=c("", "#N/A"))
-		out$yield_moisture <- 100 - as.numeric(fb$AVDM)
-		out
-	})
-	d <- do.call(rbind, d)
+	d <- lapply(f, process)
+	d <- do.call(carobiner::bindr, d)
 
 	## Variety names, codes and parents are set from 04_Material_list.xlsx by
 	## process_cip_lbvars. In the Gisozi fieldbook, clone "CIP395611.22" is not in

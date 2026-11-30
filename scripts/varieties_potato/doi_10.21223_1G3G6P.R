@@ -63,14 +63,8 @@ An evaluation of 11 potato clones was carried out at Mparambo (Cibitoke, 892 m) 
 	process <- carobiner::get_function("process_cip_lbvars", path, group)
 
 	f <- ff[grep("^PTYL", basename(ff))]
-	d <- lapply(f, function(x) {
-		out <- process(x)
-		## AVDM: average dry matter (%) per clone and site, repeated for each plot (NOTES 2)
-		fb <- carobiner::read.excel(x, sheet="Fieldbook", na=c("", "#N/A"))
-		out$yield_moisture <- 100 - as.numeric(fb$AVDM)
-		out
-	})
-	d <- do.call(rbind, d)
+	d <- lapply(f, process)
+	d <- do.call(carobiner::bindr, d)
 
 	d$variety[d$variety == "REICHE"] <- "Reiche"
 

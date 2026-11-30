@@ -64,10 +64,6 @@ An evaluation of 24 potato clones was carried out at Mugerero (Bubanza, 801 m), 
 	f <- ff[grep("^PTYL", basename(ff))]
 	d <- process(f)
 
-	## AVDM: average dry matter (%) per clone, repeated for each plot (NOTES 2)
-	fb <- carobiner::read.excel(f, sheet="Fieldbook", na=c("", "#N/A"))
-	d$yield_moisture <- 100 - as.numeric(fb$AVDM)
-
 	## names not matched because of non-breaking spaces in the material list (NOTES 4)
 	d$variety[d$variety == "CIP720097"] <- "Uganda11"
 	d$variety[d$variety == "KP90116.89"] <- "Rukuzi"

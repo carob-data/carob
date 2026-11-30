@@ -54,22 +54,8 @@ The evaluation of 10 potato clones was conducted in the Tajikistan region, speci
 	process <- carobiner::get_function("process_cip_lbvars", path, group)
 
 	f <- ff[grep("^PTYL", basename(ff))]
-	d <- lapply(f, function(x) {
-		d <- process(x)
-		r <- carobiner::read.excel(x, sheet="Fieldbook")
-		harvest_area <- 7
-
-		## other plot measurements (NEW VARIABLES); per-plot values per ha of harvested area
-		## yield adjusted for missing plants: tuber weight per harvested plant x plants planted per ha
-		#d$yield_adj_ <- as.numeric(r$TTWP) / as.numeric(r$NPH) * d$seed_density
-		#d$yield_marketable_c1_ <- as.numeric(r$MTWCI) * 10000 / harvest_area
-		#d$yield_marketable_c2_ <- as.numeric(r$MTWCII) * 10000 / harvest_area
-		d$tuber_density_marketable <- as.numeric(r$NMTP) * 10000 / harvest_area
-		#d$tuber_density_c1_ <- as.numeric(r$NMTCI) * 10000 / harvest_area
-		#d$tuber_density_c2_ <- as.numeric(r$NMTCII) * 10000 / harvest_area
-		d
-	})
-	d <- do.call(rbind, d)
+	d <- lapply(f, process)
+	d <- do.call(carobiner::bindr, d)
 	d$plot_area <- 7
 
 	## variety names in upper case in the material list

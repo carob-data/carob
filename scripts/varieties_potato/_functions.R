@@ -5,17 +5,18 @@ process_cip_lbvars <- function(filename, addvars=NULL) {
 	minimal <- carobiner::read.excel(filename, sheet="Minimal")
 	installation <- carobiner::read.excel(filename, sheet="Installation")
 
+	na_vals <- c("", ".", "#N/A")
 	if ("Fieldbook" %in% sheets) {
-		r <- carobiner::read.excel(filename, sheet="Fieldbook")		  
+		r <- carobiner::read.excel(filename, sheet="Fieldbook", na=na_vals)		  
 		n <- as.list(installation$Value)
 	} else if ("F4_Harvest_Mother" %in% sheets) {
-		r <- carobiner::read.excel(filename, sheet="F4_Harvest_Mother")
+		r <- carobiner::read.excel(filename, sheet="F4_Harvest_Mother", na=na_vals)
 		n <- as.list(installation$Mother)
 	} else if ("F4_harvest_mother" %in% sheets) {
-		r <- carobiner::read.excel(filename, sheet="F4_harvest_mother")
+		r <- carobiner::read.excel(filename, sheet="F4_harvest_mother", na=na_vals)
 		n <- as.list(installation$Mother)
 	} else if ("F4_ Harvest_Mother" %in% sheets) {
-		r <- carobiner::read.excel(filename, sheet="F4_ Harvest_Mother")
+		r <- carobiner::read.excel(filename, sheet="F4_ Harvest_Mother", na=na_vals)
 		n <- as.list(installation$Mother)
 	} else {
 		stop("not clear which sheet should be used")
@@ -24,10 +25,20 @@ process_cip_lbvars <- function(filename, addvars=NULL) {
 	names(m) <- tolower(gsub(" ", "_", trimws(minimal$Factor)))
 	names(n) <- tolower(gsub(" ", "_", trimws(installation$Factor)))
 	names(r) <- trimws(tolower(names(r)))
-	
+
+	as_num <- function(x) {
+		if (is.character(x)) {
+			x <- trimws(x)
+			x[x %in% c("", ".", "-", "#N/A", "NA")] <- NA_character_
+		}
+		as.numeric(x)
+	}
+
+	mapped <- c("ttwp", "mtwp", "npe", "pph", "tntp", "nmtp", "avdm",
+		"audpc", "raudpc", "saudpc", "ffr", "chip_color", "texfr",
+		"sg", "ph", "pc", "ttya")
 	if (!is.null(addvars)) {
-		addvars <- tolower(addvars)
-		for (v in addvars) if (is.null(r[[v]])) r[v] <- NA
+		for (v in tolower(addvars)) if (is.null(r[[v]])) r[[v]] <- NA
 	}
 	
 	plot_size <- as.numeric(n$`plot_size_(m2)`)
@@ -81,43 +92,76 @@ process_cip_lbvars <- function(filename, addvars=NULL) {
 		d$plot_area <- plot_size
 	}
 	if (!is.null(r$ttwp)) {
-		d$yield <- as.numeric(r$ttwp) * plot_adj
+		d$yield <- as_num(r$ttwp) * plot_adj
 	}
 	if (!is.null(r$mtwp)) {
-		d$yield_marketable <- as.numeric(r$mtwp) * plot_adj
+		d$yield_marketable <- as_num(r$mtwp) * plot_adj
 	}
 	if (!is.null(r$npe)) {
 		# number of plants emerged
-		d$plant_density <- as.numeric(r$npe) * plot_adj
+		d$plant_density <- as_num(r$npe) * plot_adj
 	} else if (!is.null(r$pph)) {
 		# PPH (CO_330:0000290) is the proportion of plants harvested,
 		# in percent (NPH * 100 / NTP)
-		d$plant_density <- as.numeric(n$`planting_density_(plants/ha)`) * as.numeric(r$pph) / 100
+		d$plant_density <- as.numeric(n$`planting_density_(plants/ha)`) * as_num(r$pph) / 100
 	}
 	if (!is.null(r$tntp)) {
-		d$tuber_density <- as.numeric(r$tntp) * plot_adj	
+		d$tuber_density <- as_num(r$tntp) * plot_adj	
+	}
+	if (!is.null(r$nmtp)) {
+		d$tuber_density_marketable <- as_num(r$nmtp) * plot_adj
 	}
 
 	if (!is.null(r$avdm)) {
-		avdm <- r$avdm
-		# "-" is used for missing values in some fieldbooks
-		avdm[avdm %in% c("-", "")] <- NA
-		d$yield_moisture <- 100 - as.numeric(avdm)
+		d$yield_moisture <- 100 - as_num(r$avdm)
 	} else {
 		d$yield_moisture <- NA
 	}
 	
 	if (!is.null(r$audpc)) {
-		d$AUDPC <- as.numeric(r$audpc) / 100
-	    d$pathogen <- "Phytophthora infestans"
+		d$AUDPC <- as_num(r$audpc) / 100
+		d$pathogen <- "Phytophthora infestans"
 	}
 	if (!is.null(r$raudpc)) {
-		d$rAUDPC <- as.numeric(r$raudpc)
-	    d$pathogen <- "Phytophthora infestans"
+		d$rAUDPC <- as_num(r$raudpc)
+		d$pathogen <- "Phytophthora infestans"
 	}
 	if (!is.null(r$saudpc)) {
-		d$sAUDPC <- as.numeric(r$saudpc)
-	    d$pathogen <- "Phytophthora infestans"
+		d$sAUDPC <- as_num(r$saudpc)
+		d$pathogen <- "Phytophthora infestans"
+	}
+	if (!is.null(r$ffr)) {
+		d$fries_color <- as_num(r$ffr)
+	}
+	if (!is.null(r$chip_color)) {
+		d$chipping_color <- as_num(r$chip_color)
+	}
+	if (!is.null(r$texfr)) {
+		d$fries_texture <- as_num(r$texfr)
+	}
+	if (!is.null(r$sg)) {
+		d$specific_gravity <- as_num(r$sg)
+	}
+	if (!is.null(r$ph)) {
+		d$plant_height <- as_num(r$ph)
+	}
+	if (!is.null(r$pc)) {
+		d$ground_cover <- as_num(r$pc)
+	}
+	if (!is.null(addvars)) {
+		for (v in addvars) {
+			vl <- tolower(v)
+			if (!(vl %in% mapped)) {
+				vals <- r[[vl]]
+				if (all(is.na(vals))) {
+					d[[v]] <- NA_real_
+				} else if (is.numeric(vals) || grepl("^lb[0-9]+$", vl)) {
+					d[[v]] <- as_num(vals)
+				} else {
+					d[[v]] <- vals
+				}
+			}
+		}
 	}
 
 	if (!is.null(r$plot)) {

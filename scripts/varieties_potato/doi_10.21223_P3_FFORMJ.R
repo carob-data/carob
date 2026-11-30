@@ -26,10 +26,7 @@ carob_script <- function(path) {
   f <- ff[grep("PTLate", basename(ff))]
   f <- f[grep("^0._|_Data_dictionary", basename(f), invert=TRUE)]
   d <- lapply(f, process, addvars=c("AUDPC","rAUDPC","TTWP","MTWP"))
-  d <- do.call(rbind, d)
-  
-  d$planting_date <- as.Date(as.numeric(d$planting_date), origin="1899-12-30") |> as.character()
-  d$harvest_date <- as.Date(as.numeric(d$harvest_date), origin="1899-12-30") |> as.character()
+  d <- do.call(carobiner::bindr, d)
   
   d$on_farm <- TRUE
   d$is_survey <- FALSE

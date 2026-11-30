@@ -32,18 +32,7 @@ carob_script <- function(path) {
 	raw_files <- ff[grepl("^PT.*\\.xlsx$", basename(ff)) & !grepl("_processed", basename(ff))]
 	lb_cols <- c("LB1", "LB2", "LB3", "LB4", "LB5", "LB6")
 
-	proc <- function(f) {
-		x <- process(f)
-		fb <- carobiner::read.excel(f, sheet = "Fieldbook", na = c("", "."))
-		names(fb) <- trimws(toupper(names(fb)))
-		for (v in lb_cols) {
-			if (v %in% names(fb)) x[[v]] <- as.numeric(fb[[v]])
-		}
-		if ("SAUDPC" %in% names(fb)) x$sAUDPC <- as.numeric(fb$SAUDPC)
-		x
-	}
-
-	d <- lapply(raw_files, proc)
+	d <- lapply(raw_files, process, addvars = lb_cols)
 	d <- do.call(carobiner::bindr, d)
 
 	# Soil texture and maturity date are recorded in the companion _processed.xlsx files

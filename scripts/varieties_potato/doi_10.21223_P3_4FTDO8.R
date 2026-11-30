@@ -28,7 +28,7 @@ carob_script <- function(path) {
   f <- f[grep("^0._|_Data_dictionary", basename(f), invert=TRUE)]
   
   d <- lapply(f, process)
-  d <- do.call(rbind, d)
+  d <- do.call(carobiner::bindr, d)
   
   d$on_farm <- NA
 
