@@ -20,7 +20,7 @@ carob_script <- function(path) {
 		design = "RCBD",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;yield_marketable;AUDPC;rAUDPC;sAUDPC_;disease_severity",
+		response_vars = "yield;yield_marketable;AUDPC;rAUDPC;sAUDPC;disease_severity",
 		notes = NA,
 		carob_contributor = "Maryam Yahya",
 		carob_date = "2026-09-16",
@@ -39,7 +39,7 @@ carob_script <- function(path) {
 		for (v in lb_cols) {
 			if (v %in% names(fb)) x[[v]] <- as.numeric(fb[[v]])
 		}
-		if ("SAUDPC" %in% names(fb)) x$sAUDPC_ <- as.numeric(fb$SAUDPC)
+		if ("SAUDPC" %in% names(fb)) x$sAUDPC <- as.numeric(fb$SAUDPC)
 		x
 	}
 

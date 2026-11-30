@@ -39,7 +39,6 @@ B3C2 is the second cycle of recombination of advanced B3C1 potato clones. These 
 		for (v in LBvars) {
 			if (v %in% names(fb)) x[[v]] <- as.numeric(fb[[v]])
 		}
-		if ("SAUDPC" %in% names(fb)) x$sAUDPC_ <- as.numeric(fb$SAUDPC)
 		if ("FFR" %in% names(fb)) x$fries_color <- as.numeric(fb$FFR)
 		if ("CHIP_COLOR" %in% names(fb)) x$chip_color_ <- as.numeric(fb$CHIP_COLOR)
 		if ("TEXFR" %in% names(fb)) x$texture_fries_ <- as.numeric(fb$TEXFR)

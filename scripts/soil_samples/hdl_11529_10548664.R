@@ -9,6 +9,7 @@
 # Carbonatos are percent CaCO3, stored as g/kg.
 # CE (Extracto) is dS/m, the same scale as mS/cm.
 # Exchangeable cations are meq/100g, stored as cmol/kg.
+# Coordinates are reported only in whole degrees and are therefore very imprecise (geo_uncertainty = 111000 m). We are not improving them because approximate locations are not very useful for soil samples.
 
 ## ISSUES
 # write_files: out of bounds: soil_silt (-34, 64), soil_Na (17.857, 1915.978). duplicate coordinates: fewer coordinates than locations.
@@ -149,7 +150,7 @@ Soil sampling with 1x1 km grid in the agricultural area of the Purisima del Rinc
 		soil_CEC = num("(CIC)"),
 		soil_EC = num("CE (Extracto)"),
 		geo_from_source = TRUE,
-		geo_uncertainty = 55000
+		geo_uncertainty = 111000
 	)
 
 	d$is_survey <- TRUE

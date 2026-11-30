@@ -11,6 +11,7 @@
 # CEC is meq/100g, equal to cmol/kg.
 # Bray-1 is the P method when that column is filled. Olsen is used only on rows where Bray-1 is empty.
 # "." in the sheet is a missing value.
+# Coordinates are reported only in whole degrees and are therefore very imprecise (geo_uncertainty = 111000 m). We are not improving them because approximate locations are not very useful for soil samples.
 
 ## ISSUES
 # meq/100g cation columns and saturation percentages are calculated from the ppm values and are not stored.
@@ -144,7 +145,7 @@ Soil sampling with 1x1 km grid in the agricultural area of the Temoac Municipali
 		soil_CEC = as.numeric(r$`(CIC)`),
 		soil_EC = as.numeric(r$`CE (Extracto)`),
 		geo_from_source = TRUE,
-		geo_uncertainty = 55000,
+		geo_uncertainty = 111000,
 		is_survey = TRUE,
 		on_farm = TRUE
 	)

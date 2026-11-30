@@ -7,6 +7,7 @@
 # Nitrate is the N-NO3 column, in ppm. Electric conductivity is dS/m, equal to mS/cm.
 # Where both Bray and Olsen phosphorus are filled, Bray is kept.
 # Geographic coverage is empty. The state column is Morelos. Country is Mexico.
+# Coordinates are reported only in whole degrees and are therefore very imprecise (geo_uncertainty = 111000 m). We are not improving them because approximate locations are not very useful for soil samples.
 
 ## NOT PROCESSED
 # Carbonates, exchangeable cations in meq/100 g, and saturation percentages.
@@ -98,7 +99,7 @@ Soil sampling with 1x1 km grid in the agricultural area of the Jonacatepec Munic
 		soil_CEC = as.numeric(r$`(CIC)`),
 		soil_EC = as.numeric(r$`CE (Extracto)`),
 		geo_from_source = TRUE,
-		geo_uncertainty = 55000
+		geo_uncertainty = 111000
 	)
 	d <- d[!is.na(d$latitude) & !is.na(d$longitude), ]
 	d$is_survey <- TRUE

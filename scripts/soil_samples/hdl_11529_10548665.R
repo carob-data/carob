@@ -1,6 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## NOTES
+# Coordinates are reported only in whole degrees and are therefore very imprecise (geo_uncertainty = 111000 m). We are not improving them because approximate locations are not very useful for soil samples.
 
 carob_script <- function(path) {
   
@@ -62,7 +64,8 @@ Soil sampling with 1x1 km grid in the agricultural area of the Coroneo Municipal
     soil_S =as.numeric(r$`Azufre (S)`),
     soil_CEC=as.numeric(r$`(CIC)`),
     soil_EC =as.numeric(r$`CE (Extracto)`),
-    geo_from_source = TRUE
+    geo_from_source = TRUE,
+    geo_uncertainty = 111000
   )
   
    d$soil_P <- as.numeric(r$`Fosforo Bray 1`)

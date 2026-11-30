@@ -9,6 +9,7 @@
 # Geographic coverage is empty. Country is Mexico from the state.
 # The Celaya workbook is the same 288 samples as Guanajuato, Celaya in doi:10.71682/10549439, which has the coordinates. It is not read.
 # 60 of the 104 Huanimaro rows match Huanímaro in that compilation. 41 do not, so the Huanimaro sheet is kept.
+# Coordinates are reported only in whole degrees and are therefore very imprecise (geo_uncertainty = 111000 m). We are not improving them because approximate locations are not very useful for soil samples.
 
 ## ISSUES
 # write_files: out of bounds: soil_P (3.02, 699.07), soil_Ca (897.733, 12346.848), soil_Na (7.494, 3902.701).
@@ -124,7 +125,7 @@ Soil sampling with 1x1 km grid in the agricultural area of the Huanimaro and Cel
 			soil_CEC = num(c("(CIC)", "CIC")),
 			soil_EC = num("CE (Extracto)"),
 			geo_from_source = TRUE,
-			geo_uncertainty = 55000
+			geo_uncertainty = 111000
 		)
 	}
 

@@ -115,6 +115,11 @@ process_cip_lbvars <- function(filename, addvars=NULL) {
 		d$rAUDPC <- as.numeric(r$raudpc)
 	    d$pathogen <- "Phytophthora infestans"
 	}
+	if (!is.null(r$saudpc)) {
+		d$sAUDPC <- as.numeric(r$saudpc)
+	    d$pathogen <- "Phytophthora infestans"
+	}
+
 	if (!is.null(r$plot)) {
 		d$plot_id = as.character(r$plot)
 	} else {

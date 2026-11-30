@@ -3,7 +3,8 @@
 
 ## NOTES
 # 1 km soil grid for the agricultural area of Ixtlahuaca. The first sheet row is the unit line and is not data.
-# Latitude and longitude are in the sheet, so geo_from_source is TRUE. Several coordinates are whole degrees.
+# Latitude and longitude are in the sheet, so geo_from_source is TRUE.
+# Coordinates are reported only in whole degrees and are therefore very imprecise (geo_uncertainty = 111000 m). We are not improving them because approximate locations are not very useful for soil samples.
 # Estado is "Estado de Mexico", the state. Country is Mexico. There is no country column and geographicCoverage is empty.
 # Nitrate-N, P, and the other nutrients are ppm, stored as mg/kg. Electrical conductivity is dS/m, equal to mS/cm.
 # CEC is meq/100g, equal to cmol/kg. Punto de saturación is the gravimetric saturation percentage.
@@ -113,7 +114,7 @@ Soil sampling with 1x1 km grid in the agricultural area of the Ixtlahuaca Munici
 		soil_CEC = as.numeric(r$`(CIC)`),
 		soil_EC = as.numeric(r$`CE (Extracto)`),
 		geo_from_source = TRUE,
-		geo_uncertainty = 55000,
+		geo_uncertainty = 111000,
 		is_survey = TRUE,
 		on_farm = TRUE
 	)

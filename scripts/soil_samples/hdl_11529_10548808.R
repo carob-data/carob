@@ -7,6 +7,7 @@
 # Nitrate is the N-NO3 column, in ppm. Electric conductivity is dS/m, equal to mS/cm.
 # Where both Bray and Olsen phosphorus are filled, Bray is kept.
 # Geographic coverage is empty. Country is Mexico from the state.
+# Coordinates are reported only in whole degrees and are therefore very imprecise (geo_uncertainty = 111000 m). We are not improving them because approximate locations are not very useful for soil samples.
 
 ## ISSUES
 # write_files: out of bounds: soil_silt (-2, 46).
@@ -121,7 +122,7 @@ Soil sampling with 1x1 km grid in the agricultural area of the Villacorzo and Co
 			soil_CEC = num(c("(CIC)", "CIC")),
 			soil_EC = num("CE (Extracto)"),
 			geo_from_source = TRUE,
-			geo_uncertainty = 55000
+			geo_uncertainty = 111000
 		)
 	}
 
