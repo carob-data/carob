@@ -38,28 +38,32 @@ carob_script <- function(path) {
    ### yield data 
 	r1 <- carobiner::read.excel(ff[basename(ff)=="03_Gross Margins_Trial_2_Data_2019.xlsx"], fix_names=TRUE)
 
-	r1 <- r1[, c("Ecozone", "Trial.type", "Rep", "Trt", "Trt_Descr", "Mz.Grain_Yld.t.ha", "Mz.Stover_Yld.t.ha", "Bn.Grain.Yld.t.ha", "Bn.Haulm.Yld.t.ha", "PP.Grain_Yld.t.ha", "PP.Stalks_Yld.t.ha")]
-
-	r1 <- carobiner::change_names(r1, names(r1), c("location", "trial", "rep", "Trt", "treatment", "yield_M", "fwy_residue_M", "yield_B", "fwy_residue_B", "yield_P", "fwy_residue_P"))
-
-	# these are the treatments, not the trials d0$trial_id <- paste(d0$trial, d0$Trt, sep ="_")
-	## create a long data set 	
-	d1 <- lapply(c("_M", "_B", "_P"), \(i) {
-			new_name <- gsub(i, "", names(r1), fixed=TRUE) 
-			d <- carobiner::change_names(r1, names(r1), new_name)
-			d$crop <- i
-			d[, c("crop", "location", "rep", "treatment", "yield", "fwy_residue")]
-		}
-	) 
-	d1 <- do.call(rbind, d1)
-	
-	d1$yield <- d1$yield*1000 # in kg/ha
-	d1$fwy_residue <- d1$fwy_residue*1000 # in kg/ha
-	d1$rep <- as.integer(d1$rep)
-   
-	d1$crop <- gsub("_M", "maize", d1$crop )
-	d1$crop <- gsub("_B", "common bean", d1$crop)
-	d1$crop <- gsub("_P", "pigeon pea", d1$crop)
+	d1 <- rbind(
+		data.frame(
+			crop = "maize",
+			location = r1$Ecozone,
+			rep = as.integer(r1$Rep),
+			treatment = r1$Trt_Descr,
+			yield = r1$Mz.Grain_Yld.t.ha * 1000, # in kg/ha
+			fwy_residue = r1$Mz.Stover_Yld.t.ha * 1000 # in kg/ha
+		),
+		data.frame(
+			crop = "common bean",
+			location = r1$Ecozone,
+			rep = as.integer(r1$Rep),
+			treatment = r1$Trt_Descr,
+			yield = r1$Bn.Grain.Yld.t.ha * 1000, # in kg/ha
+			fwy_residue = r1$Bn.Haulm.Yld.t.ha * 1000 # in kg/ha
+		),
+		data.frame(
+			crop = "pigeon pea",
+			location = r1$Ecozone,
+			rep = as.integer(r1$Rep),
+			treatment = r1$Trt_Descr,
+			yield = r1$PP.Grain_Yld.t.ha * 1000, # in kg/ha
+			fwy_residue = r1$PP.Stalks_Yld.t.ha * 1000 # in kg/ha
+		)
+	)
 
 	d1$country <- "Tanzania"
 	d1$on_farm <- TRUE

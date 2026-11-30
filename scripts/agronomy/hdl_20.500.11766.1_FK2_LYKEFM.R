@@ -27,13 +27,24 @@ carob_script <- function(path) {
     r1 <- read.csv(ff[basename(ff)=="Mandie_s_Farm.csv"],sep = ";")
     r2 <- read.csv(ff[basename(ff)=="Worku_s_Farm.csv"],sep = ";") 
 
-    newname <- c("year", "treatment", "rep", "plant_height", "dmy_total", "yield")
-    oldname <- c("Year", "Treatment", "Replicate", "Plant_Height", "Biomass", "Yield")
-    d1 <- carobiner::change_names(r1[, oldname], oldname, newname)
-    d2 <- carobiner::change_names(r2[, oldname], oldname, newname)
-    d1$site <- "Mandie"
-    d2$site <- "Worku"
-    d1$dmy_total <- d1$dmy_total / 1000
+    d1 <- data.frame(
+        year = r1$Year,
+        treatment = r1$Treatment,
+        rep = r1$Replicate,
+        plant_height = r1$Plant_Height,
+        dmy_total = r1$Biomass / 1000,
+        yield = r1$Yield,
+        site = "Mandie"
+    )
+    d2 <- data.frame(
+        year = r2$Year,
+        treatment = r2$Treatment,
+        rep = r2$Replicate,
+        plant_height = r2$Plant_Height,
+        dmy_total = r2$Biomass,
+        yield = r2$Yield,
+        site = "Worku"
+    )
 	
     # append d1 and d2
     d <- rbind(d1, d2)
@@ -42,12 +53,12 @@ carob_script <- function(path) {
     r3 <- read.csv(ff[basename(ff)=="Treatment.csv"], sep = ";") 
 	r3 <- r3[!is.na(r3$Treatment), ]
 	
-	r3$N_splits <- rowSums(r3[, c("N_Planting", "N_Tillering", "N_Booting")] > 0) - 1
-	r3$N_splits <- as.integer(pmax(0, r3$N_splits))
-    r3$Treatment1 <- paste("plant_till_boot", r3$N_Planting, r3$N_Tillering, r3$N_Booting, sep = "_")
-
-    d3 <- r3[,c("Treatment", "Nitrogen_Rate", "Treatment1", "N_splits")]
-    colnames(d3) <- c("treatment", "N_fertilizer", "Treatment1", "N_splits")
+    d3 <- data.frame(
+        treatment = r3$Treatment,
+        N_fertilizer = r3$Nitrogen_Rate,
+        Treatment1 = paste("plant_till_boot", r3$N_Planting, r3$N_Tillering, r3$N_Booting, sep = "_"),
+        N_splits = as.integer(pmax(0, rowSums(r3[, c("N_Planting", "N_Tillering", "N_Booting")] > 0) - 1))
+    )
     
     # merge d3 with d
     d <- merge(d, d3, by="treatment", all.x = TRUE)

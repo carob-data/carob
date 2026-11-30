@@ -118,42 +118,90 @@ AFSIS has data for five countries, each with one or two sites. Sites have subsit
 # 'trialid', 'country', 'zone', 'site', 'year', 'season', 'trial', 'nid', 'ycontrol_abs', 'yield', 'pcontrol', 'n control', 'n', 'p2o5', 'p', 'nae', 'pae', 'k2o', 'design', 'fym', 'classes', 'lat', 'long', 'soiltype', 'planting_date', 'harvest_date'
 
 	z$k <- z$k2o * 0.8301
-	sel <- c('country', 'zone', 'site', 'year', 'season', 'nid', 'ycontrol_abs', 'yield', 'pcontrol', 'n control', 'n', 'p', 'k', 'fym', 'lat', 'long', 'soiltype', 'planting_date', 'harvest_date')
-	z <- z[, sel]
-	z <- carobiner::change_names(z, c("nid", "site"), c("trial_id", "location"))
-	
-	fcontrol <- c('country', 'zone', 'location', 'year', 'season', "trial_id", 'ycontrol_abs', 'fym', 'lat', 'long', 'soiltype', 'planting_date', 'harvest_date')
-	ctr <- unique(z[, fcontrol])
-	ctr <- carobiner::change_names(ctr, "ycontrol_abs", "yield")
-	ctr$n <- 0
-	ctr$p <- 0
-	ctr$k <- 0
 
-	pcontrol <- c('country', 'zone', 'location', 'year', 'season', "trial_id", 'pcontrol', 'n', 'k', 'fym', 'lat', 'long', 'soiltype', 'planting_date', 'harvest_date')
-	pctr <- unique(z[, pcontrol])
-	pctr <- carobiner::change_names(pctr, "pcontrol", "yield")
-	pctr$p <- 0
+	d <- data.frame(
+		country = z$country,
+		adm1 = z$zone,
+		location = z$site,
+		year = z$year,
+		season = z$season,
+		trial_id = z$nid,
+		yield = z$yield,
+		N_fertilizer = z$n,
+		P_fertilizer = z$p,
+		K_fertilizer = z$k,
+		OM_used = z$fym,
+		latitude = z$lat,
+		longitude = z$long,
+		soil_type = z$soiltype,
+		planting_date = z$planting_date,
+		harvest_date = z$harvest_date
+	)
+	d <- d[!is.na(d$yield), ]
 
-	ncontrol <- c('country', 'zone', 'location', 'year', 'season', "trial_id", 'n control', 'p', 'k', 'fym', 'lat', 'long', 'soiltype', 'planting_date', 'harvest_date')
-	nctr <- unique(z[, ncontrol])
-	nctr <- carobiner::change_names(nctr, "n control", "yield")
+	ctr <- unique(data.frame(
+		country = z$country,
+		adm1 = z$zone,
+		location = z$site,
+		year = z$year,
+		season = z$season,
+		trial_id = z$nid,
+		yield = z$ycontrol_abs,
+		N_fertilizer = 0,
+		P_fertilizer = 0,
+		K_fertilizer = 0,
+		OM_used = z$fym,
+		latitude = z$lat,
+		longitude = z$long,
+		soil_type = z$soiltype,
+		planting_date = z$planting_date,
+		harvest_date = z$harvest_date
+	))
+
+	pctr <- unique(data.frame(
+		country = z$country,
+		adm1 = z$zone,
+		location = z$site,
+		year = z$year,
+		season = z$season,
+		trial_id = z$nid,
+		yield = z$pcontrol,
+		N_fertilizer = z$n,
+		P_fertilizer = 0,
+		K_fertilizer = z$k,
+		OM_used = z$fym,
+		latitude = z$lat,
+		longitude = z$long,
+		soil_type = z$soiltype,
+		planting_date = z$planting_date,
+		harvest_date = z$harvest_date
+	))
+
+	nctr <- unique(data.frame(
+		country = z$country,
+		adm1 = z$zone,
+		location = z$site,
+		year = z$year,
+		season = z$season,
+		trial_id = z$nid,
+		yield = z[["n control"]],
+		N_fertilizer = 0,
+		P_fertilizer = z$p,
+		K_fertilizer = z$k,
+		OM_used = z$fym,
+		latitude = z$lat,
+		longitude = z$long,
+		soil_type = z$soiltype,
+		planting_date = z$planting_date,
+		harvest_date = z$harvest_date
+	))
 	nctr <- nctr[!is.na(nctr$yield), ]
-	nctr$n <- 0
-	
+
 	zctr <- unique(rbind(ctr, nctr, pctr))
 
-	z$"pcontrol" <- NULL
-	z$"n control" <- NULL
-	z$ycontrol_abs <- NULL
-	z <- z[!is.na(z$yield), ]
-
-	zz <- unique(rbind(z, zctr))
-	zz <- zz[order(zz$trial_id, zz$n, zz$p, zz$k), ]
+	zz <- unique(rbind(d, zctr))
+	zz <- zz[order(zz$trial_id, zz$N_fertilizer, zz$P_fertilizer, zz$K_fertilizer), ]
 	zz$year <- NULL
-
-	zz <- carobiner::change_names(zz, 
-	c("zone", "n", "p", "k", "fym", "lat", "long", "soiltype"), 
-	c("adm1", "N_fertilizer", "P_fertilizer", "K_fertilizer", "OM_used", "latitude", "longitude", "soil_type"))
 	zz$yield_part <- "grain"
 
 #	dataset_id <- paste0(cleanuri, "-fao")
