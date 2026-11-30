@@ -535,6 +535,7 @@ proc_wheat <- function(ff) {
 		"soy bean", "soybean",
 		"soybean (glycine max)", "soybean",
 		"soy been", "soybean",
+		"soya- oilseed", "soybean;oilseed",
 		"soyabeans", "soybean",
 		"sugar cane", "sugarcane",
 		"sugar came", "sugarcane",
@@ -739,7 +740,42 @@ proc_wheat <- function(ff) {
 	d$latitude[i] <- 35.802
 	d$geo_from_source[i] <- FALSE
 
+	i <- (d$location == "Giza Res. Inst." & d$latitude == 31.00) |
+			(d$location == "Cairo-Kalobia-Giza" & round(d$latitude,2) == 30.03)	
+	
+	d$latitude[i] <- 31.1922
+	d$longitude[i] <- 30.0247 
+	d$geo_from_source[i] <- FALSE
+	
+	i <- d$country == "Turkey" & d$location == "Ankara Universty Haymana" & d$longitude == 33
+	d$latitude[i] <- 39.43111 # https://en.wikipedia.org/wiki/Haymana
+	d$longitude[i] <- 32.49556
+	d$geo_from_source[i] <- FALSE
 
+	i <- d$country == "Iraq" & d$location == "Al-Tuwaitha" & d$longitude == 45
+	d$latitude[i] <- 33.1995 # https://bamwor.com/en/countries/iraq/cities/qaryatattuwaythah
+	d$longitude[i] <- 44.5119
+	d$geo_from_source[i] <- FALSE
+	
+	i <- d$country == "Iran" & d$location == "Kelardasht Cereal Res." & d$longitude == 50
+	d$latitude[i] <- 36.4833 # google
+	d$longitude[i] <- 51.1
+	d$geo_from_source[i] <- FALSE
+	
+	i <- d$country == "Zambia" & d$location == "Malashi-Mpika" & d$longitude == 31
+	d$latitude[i] <- -11.78333 # from other records in this group
+	d$longitude[i] <- 31.45 
+	d$geo_from_source[i] <- FALSE
+
+# other stations with 0 minutes in latitude or longitude 
+# Wheat Testing Station, BARI (Bangladesh; 25N 89E), Kulumsa, Misurata, Ain Nzagh and Gachsaran (Gachsaran longitude 50E may be ~80 km west of the actual station).
+
+
+  # coordinates with 0 minutes in source become whole degrees; may be missing minutes (up to ~1 degree ~ 111 km)
+  #d$geo_uncertainty <- as.numeric(NA)
+  #i <- which(d$latitude %% 1 == 0 | d$longitude %% 1 == 0)
+  #d$geo_uncertainty[i] <- 111000
+  
 	tolow <- function(x) if (is.null(x)) NULL else tolower(x)
 
 	d$plant_height <- r$plant_height

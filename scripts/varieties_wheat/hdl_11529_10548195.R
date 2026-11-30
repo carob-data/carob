@@ -1,8 +1,5 @@
 # R script for "carob"
 
-# ISSUE
-# 14 stations have 0 minutes in latitude or longitude in the Loc_data files, giving whole-degree coordinates. Al-Tuwaitha (Iraq) and Kelardasht (Iran) had both axes whole and were re-geocoded to town level (links inline).
-
 
 carob_script <- function(path) {
   
@@ -49,22 +46,6 @@ carob_script <- function(path) {
 	d$wide$planting_date[d$wide$planting_date == "00-01"] <- "2000"
 
 	d$wide$soil_pH[d$wide$soil_pH==60] <- 6.0
-	
-	# coordinates with 0 minutes in source become whole degrees; may be missing minutes (up to ~1 degree ~ 111 km)
-	d$wide$geo_uncertainty <- as.numeric(NA)
-	i <- which(d$wide$latitude %% 1 == 0 | d$wide$longitude %% 1 == 0)
-	d$wide$geo_uncertainty[i] <- 111000
-	
-	i <- d$wide$country == "Iraq" & d$wide$location == "Al-Tuwaitha"
-	d$wide$latitude[i] <- 33.1995 # https://bamwor.com/en/countries/iraq/cities/qaryatattuwaythah
-	d$wide$longitude[i] <- 44.5119
-	d$wide$geo_from_source[i] <- FALSE
-	d$wide$geo_uncertainty[i] <- NA
-	i <- d$wide$country == "Iran" & d$wide$location == "Kelardasht Cereal Res."
-	d$wide$latitude[i] <- 36.51094 # https://www.geonames.org/8781/
-	d$wide$longitude[i] <- 51.17343
-	d$wide$geo_from_source[i] <- FALSE
-	d$wide$geo_uncertainty[i] <- NA
 	
 	carobiner::write_files(path, meta, d$wide, d$long)
 }
