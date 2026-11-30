@@ -1,6 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+# ISSUES
+# 1. The dataset description mentions "Cadereyta Municipality", but all samples are from Amealco. 
+# 2. All source coordinates are whole degrees (Latitud 20 or 19, Longitud -100);
+#  Two samples have latitude 19, which is outside Amealco (20°00'-20°22'N). 
+#  All samples were set to the Amealco de Bonfil municipality centre (20.1603, -100.1096) with geo_uncertainty = 30 km. 
 
 carob_script <- function(path) {
   
@@ -80,5 +85,14 @@ Soil sampling with 1x1 km grid in the agricultural area of the Cadereyta Municip
      method = c("Pottasium Chloride","DTPA+Sorbitol pH 7","Ammonium Acetate","DTPA+Sorbitol pH 7","Ammonium Acetate","ammonium Acetate","DTPA+Sorbitol pH 7","Ammonium Acetate","Turbidimetric","DTPA+Sorbitol pH 7","DTPA+Sorbitol pH 7","Salicyclic Acid Nitration","Bray1")
    )
 	
+   # source coordinates are whole degrees for all samples (20, -100; two at 19, outside the municipality); 1x1 km grid positions are lost
+   # extent of Amealco de Bonfil: 20°00'-20°22'N, 99°55'-100°19'W
+   # https://www.inegi.org.mx/contenidos/app/mexicocifras/datos_geograficos/22/22001.pdf
+   # replaced with municipality centre: https://en.wikipedia.org/wiki/Amealco_de_Bonfil_Municipality
+   d$latitude <- 20.1603
+   d$longitude <- -100.1096
+   d$geo_from_source <- FALSE
+   d$geo_uncertainty <- 30000 # max distance from centre to municipality boundary
+   
   carobiner::write_files(path, meta, d)
 }
