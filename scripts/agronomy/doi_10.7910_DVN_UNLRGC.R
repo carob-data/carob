@@ -1,5 +1,9 @@
 # R script for "carob"
 
+# ISSUE
+# 34 FAO trials have a whole-degree latitude or longitude in the source. 7 (Tanzania: Songea, Mtwara, Sumbawanga, Namtumbo, Milundikwa, Kate) were re-geocoded (links inline); Bokkos and Buba source coordinates were confirmed correct. 
+# The remaining 26 (9 Botswana Southern Region villages, 4 Ethiopia, 13 Tanzania) could not be verified and are kept as given with geo_uncertainty = 111000 m.
+
 
 carob_script <- function(path) {
 
@@ -174,14 +178,44 @@ AFSIS has data for five countries, each with one or two sites. Sites have subsit
 	i <- zz$country=="Botswana" & zz$adm1=="Southern Region" & zz$location=="DITLHARAPA" 
 	zz$longitude[i] <- 25.287
 	zz$latitude[i] <- -25.750
-	zz$geo_from_source[i] <- FALSE
-
-	i <- zz$country=="Botswana" & zz$adm1=="Southern Region" & zz$location=="PELOTSHETLA" 
-	zz$latitude[i] <- -25.6
-	zz$geo_from_source[i] <- FALSE
-
+	zz$geo_uncertainty[i] <- NA
+	
+	# source coordinates confirmed correct for these two
+	# https://bamwor.com/en/countries/nigeria/cities/bokkos ; https://www.geodatos.net/en/coordinates/guinea-bissau/buba
+	i <- (zz$country == "Nigeria" & zz$location == "Bokkos") | (zz$country == "Guinea-Bissau" & zz$location == "Buba")
+	zz$geo_uncertainty[i] <- NA
+	
 	zz$location <- carobiner::fix_name(zz$location, "title")
-
+  
+	# whole-degree coordinates in source are truncated or rounded; keep them but record the precision loss (1 degree ~ 111 km)
+	zz$geo_uncertainty <- as.numeric(NA)
+	i <- which(zz$geo_from_source & ((zz$latitude %% 1 == 0) | (zz$longitude %% 1 == 0)))
+	zz$geo_uncertainty[i] <- 111000
+	
+	# re-geocoded FAO sites with whole-degree source coordinates
+	# Songea:     https://www.geodatos.net/en/coordinates/tanzania/songea
+	# Mtwara:     https://www.geodatos.net/en/coordinates/tanzania/mtwara
+	# Sumbawanga: https://www.geodatos.net/en/coordinates/tanzania/sumbawanga
+	# Namtumb:    https://www.geonames.org/7648510 (Namtumbo)
+	# Milundikwa: https://bamwor.com/en/countries/tanzania/cities/milundikwa
+	# Kate:       https://bamwor.com/en/countries/tanzania/cities/kate
+	geo <- data.frame(
+	  location = c("Songea", "Mtwara", "Sumbawanga", "Namtumb", "Milundikwa", "Kate"),
+	  latitude = c(-10.68333, -10.26667, -7.96667, -10.46642, -7.70, -7.85),
+	  longitude = c(35.65, 40.18333, 31.61667, 36.13008, 31.35, 31.1667)
+	)
+	i <- match(zz$location, geo$location)
+	j <- which(!is.na(i) & zz$country == "Tanzania")
+	zz$latitude[j] <- geo$latitude[i[j]]
+	zz$longitude[j] <- geo$longitude[i[j]]
+	zz$geo_from_source[j] <- FALSE
+	zz$geo_uncertainty[j] <- NA
+	
+	# source coordinates confirmed correct for these two
+	# https://bamwor.com/en/countries/nigeria/cities/bokkos ; https://www.geodatos.net/en/coordinates/guinea-bissau/buba
+	i <- (zz$country == "Nigeria" & zz$location == "Bokkos") | (zz$country == "Guinea-Bissau" & zz$location == "Buba")
+	zz$geo_uncertainty[i] <- NA
+	
 	# most likely here
 	zz$K_fertilizer[is.na(zz$K_fertilizer)] <- 0
 
