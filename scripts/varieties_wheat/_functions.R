@@ -268,6 +268,7 @@ proc_wheat <- function(ff) {
 		"sugar  beet-maize", "sugar beet; maize",	
 		"cotton/vegetable", "cotton; vegetable",
 		"cotlon", "cotton",
+		"coton", "cotton",
 		"cottan", "cotton",
 		"cottoon", "cotton",
 		"cowpeas", "cowpea",
@@ -546,6 +547,7 @@ proc_wheat <- function(ff) {
 		"sugarr beets", "sugar beet",
 		"sugar beat", "sugar beet",
 		"sugor beet", "sugar beet",
+		"sugorbeet", "sugar beet",
 		"sugar beattrefoil", "sugar beet",			
 		"sija", "soybean",
 		"soja", "soybean",
@@ -623,6 +625,7 @@ proc_wheat <- function(ff) {
 		"beza", "vetch",
 		"veza", "vetch",
 		"vegetable", "vegetable",
+		"vegetabls", "vegetable",
 		"vegateables", "vegetable",
 		"water melon", "watermelon",
 		"spring wheat", "wheat",			
@@ -844,8 +847,14 @@ proc_wheat <- function(ff) {
 	if (!is.null(r$soil_aluminium_toxicity)) d$soil_aluminium_toxicity <- tolower(r$soil_aluminium_toxicity) == "yes"
 
 	d$sterility_index <- r$sterility_index
-	d$grain_Fe <- r$feconcentration
-	d$grain_Zn <- r$znconcentration
+	if (!is.null(r$feconcentration)) {
+		d$grain_Fe <- r$feconcentration / 1000
+		d$grain_Fe[d$grain_Fe == 0] <- NA
+	}
+	if (!is.null(r$znconcentration)) {
+		d$grain_Zn <- r$znconcentration / 1000
+		d$grain_Zn[d$grain_Zn == 0] <- NA
+	}
 	d$weed_species <- tolow(r$major_weed_species)
 
 	if (!is.null(r$fungicide)) d$fungicide_used <- tolower(r$fungicide) == "yes"
