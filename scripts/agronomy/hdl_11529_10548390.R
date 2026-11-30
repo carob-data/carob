@@ -178,22 +178,38 @@ Performance trials (N=52) in two zones (West Shewa and Jimma) in Ethiopia. Trial
 	d$soil_texture <- gsub("Clayey|Cleyey", "clay", d$soil_texture)
 	d$soil_texture <- gsub("Loamy", "loam", d$soil_texture)
 	
-	## Adding missing long and lat coordinate
-	
+	## Adding missing long and lat coordinate using location
 	geo <- data.frame(
-	  adm3 = c("Ilu Galen", "Kersa", "Tiro Afeta", "Bako Tibe","Sekoru", "Gobu Sayo" ,"Omo Nada" ),
-	  lon = c(37.0223, 38.984, 37.330, 37.1542, 37.423, 36.9683,  37.254),
-	  lat = c(8.7477, 7.530, 7.918, 9.131, 7.918, 9.2080, 7.502),
-	  geo_from = FALSE
+	  location = c("Gambela Tare", "Ongobo Bakanisa", "Sombo Kejo", "Bari abbo", "Tulu Sangota", "Saden Kite", "cheka dimtu", "Oda Haro", "Babo", "Tikur Balto", "Goro Seden", "Soyoadami", "Waktola", "Kejelo", "Bechera, wayu"),
+	  long = c(37.0167, 36.9925, 36.9820, 37.08, 38.6500, 37.14, 37.0333, 35.16667, 37.0158, 37.244861,37.210083 , 37.1940, 37.033, 36.7949, 39.1167 ),
+	  lat = c(9.0667, 9.0992, 9.1700, 9.12,  9.3167, 9.12, 9.0667, 9.56667, 7.7197, 7.669250, 7.67665, 7.7260, 8.2500, 7.7060, 9.0167)
 	)
 	
-	d <- merge(d, geo, by= "adm3", all.x = TRUE)
+	d <- merge(d, geo, by= "location", all.x = TRUE)
+	i <- is.na(d$longitude)| is.na(d$latitude)
+	d$longitude[i] <- d$long[i]
+	d$latitude[i] <- d$lat[i]
+	d$geo_source[i] <- "Google Maps"
+	d$geo_from_source[i] <- FALSE
+	d$lat  <- d$long  <- NULL
 	
-	d$longitude[is.na(d$longitude)] <- d$lon[is.na(d$longitude)]
-	d$latitude[is.na(d$latitude)] <- d$lat[is.na(d$latitude)]
-	d$geo_from_source[is.na(d$geo_from_source)] <- d$geo_from[is.na(d$geo_from_source)]
-  
-	d$lon <- d$lat <- d$geo_from <- NULL
+	## use adm3 to fill geo coordinates for unknown location 
+	geo1 <- data.frame(
+	  adm3 = c("Kersa", "Omo Nada", "Sekoru", "Tiro Afeta","Bako Tibe" , "Ilu Galen", "Gobu Sayo"),
+	  lon = c(37.0021, 37.2238, 37.4460, 37.2628, 37.1510, 37.3303, 36.982),
+	  lat = c(7.7676, 7.5385, 8.0053, 7.9720, 9.0841, 8.9975, 9.170),
+	  geo_uncertainty = c(25576, 29464, 44137, 25579, 18615, NA, NA),
+	  geo_s = c(rep("GADM 4.1, adm3", 5), rep("Google Maps", 2))
+	)
+	
+	d <- merge(d, geo1, by= "adm3", all.x = TRUE)
+	i <- is.na(d$longitude)| is.na(d$latitude)
+	d$longitude[i] <- d$lon[i]
+	d$latitude[i] <- d$lat[i]
+	d$geo_source[i] <- d$geo_s[i]
+	d$geo_from_source[i] <- FALSE
+	d$lat  <- d$lon  <-  d$geo_s <- NULL
+	
 	
 		carobiner::write_files(path, meta, d)
 }
