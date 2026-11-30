@@ -4,7 +4,8 @@
 # These data, or at least the control treatments, seem unreliable as the values of the controls are sometimes too high, and constant across treatments where they should not be
 
 # to do: "seasons" need to be expressed as months
-
+# Whole-degree source coordinates: Haramaya (42, 9.5) re-geocoded to Haramaya University
+# Sinana (40, 7) set to the Sinana woreda point used by other Sinana records; Robe (40, 7.12) confirmed correct (Bale Robe). Kellem Wollega (35, 8.86) and West Wellega (37, 9.33) are zone-level and kept with geo_uncertainty = 111000 m; West Wellega longitude 37E appears to be east of the zone.
 
 carob_script <- function(path) {
 
@@ -339,7 +340,31 @@ K. Habtegebrial & B. R. Singh (2009) Response of Wheat Cultivars to Nitrogen and
 	d$geo_from_source[i] <- FALSE
 
 	d$location <- gsub("La’elay", "La'elay", d$location) 
-
+  
+	# whole-degree source coordinates; may be rounded (up to ~1 degree ~ 111 km)
+	d$geo_uncertainty <- as.numeric(NA)
+	i <- which(d$geo_from_source & (d$latitude %% 1 == 0 | d$longitude %% 1 == 0))
+	d$geo_uncertainty[i] <- 111000
+	
+	# Haramaya 42.00, 9.50 -> Haramaya University: https://en.wikipedia.org/wiki/Haramaya_University
+	i <- which(d$location == "Haramaya" & d$longitude == 42 & d$latitude == 9.5)
+	d$longitude[i] <- 42.0372
+	d$latitude[i] <- 9.4233
+	d$geo_from_source[i] <- FALSE
+	d$geo_uncertainty[i] <- 3000
+	
+	# Sinana 40.00, 7.00 -> Sinana woreda point, as in the other Sinana records (40.2, 7.08)
+	# https://strauss.tacc.utexas.edu/ccaps/armedConflictLocation/show/5594147
+	i <- which(d$location == "Sinana" & d$longitude == 40 & d$latitude == 7)
+	d$longitude[i] <- 40.2
+	d$latitude[i] <- 7.08333
+	d$geo_from_source[i] <- FALSE
+	d$geo_uncertainty[i] <- 10000 # woreda-level
+	
+	# Robe 40.00, 7.12 is correct (Bale Robe 7.117N 40.000E): https://en.wikipedia.org/wiki/Bale_Robe
+	i <- which(d$location == "Robe" & d$longitude == 40)
+	d$geo_uncertainty[i] <- NA
+	
 #	uxy <- unique(d[,c("country", "adm1", "location", "longitude", "latitude")])
 #	xy <- uxy[is.na(uxy$longitude),]
 
