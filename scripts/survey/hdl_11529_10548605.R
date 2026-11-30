@@ -1,7 +1,7 @@
 # R script for "carob"
 
 ## ISSUES
-
+#  One record (Jasauli, Kotwa, East Champaran) has coordinates 10.31, 79.15 (Tamil Nadu); replaced with the Jasauli village location from the Bihar wetland inventory (26.45932, 84.80918; link inline), geo_from_source = FALSE, geo_uncertainty = 3000 m.
 
 carob_script <- function(path) { 
   
@@ -30,7 +30,17 @@ Landscape Diagnostic Survey (LDS) for rice contains farmer's data on current pro
 
 	do_LCAS <- carobiner::get_function("do_LCAS", path, group)
 	d <- do_LCAS(r)
-
-    carobiner::write_files(path, meta, d)
+  
+	# Jasauli, Kotwa, East Champaran (Bihar) has 10.31, 79.15 in source (Tamil Nadu); replaced with village location
+	# Bihar wetland inventory, Jasauli village, Kotwa block: https://betastate.bihar.gov.in/forest/ImagesNew/East%20Champaran.pdf
+	# consistent with the 6 other Jasauli farms in the survey (26.46-26.48, 84.79-84.83)
+	if (is.null(d$geo_from_source)) d$geo_from_source <- TRUE
+	i <- which(d$latitude == 10.31 & d$longitude == 79.15)
+	d$latitude[i] <- 26.45932
+	d$longitude[i] <- 84.80918
+	d$geo_from_source[i] <- FALSE
+	d$geo_uncertainty[i] <- 3000 # village-level point; Jasauli covers ~13.5 km2 and survey farms spread ~4 km
+	
+  carobiner::write_files(path, meta, d)
 }
 
