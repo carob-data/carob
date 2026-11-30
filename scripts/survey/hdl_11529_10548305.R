@@ -86,7 +86,7 @@ Tamasa APS Ethiopia  2016 Agronomy Panel Survey
 		soil_EC= r1$EC.S.dS.m/100,
 		soil_S= r1$S.mg.kg.1,
 		soil_Mn= r1$Mn.mg.kg.1,
-		soil_P_available= r1$P.mg.kg.1,
+		soil_P= r1$P.mg.kg.1,
 		soil_Zn= r1$Zn.mg.kg.1,
 		soil_K= r1$K.mg.kg.1,
 		soil_Mg= r1$Mg.mg.kg.1,
@@ -119,7 +119,7 @@ Tamasa APS Ethiopia  2016 Agronomy Panel Survey
 	   soil_EC= r2$EC.S.dS.m/100,
 	   soil_S= r2$S.mg.kg,
 	   soil_Mn= r2$Mn.mg.kg,
-	   soil_P_available=  r2$P.mg.kg,
+	   soil_P=  r2$P.mg.kg,
 	   soil_Zn= r2$Zn.mg.kg,
 	   soil_Mg= r2$Mg.mg.kg,
 	   soil_K= r2$K.mg.kg,
@@ -151,7 +151,7 @@ Tamasa APS Ethiopia  2016 Agronomy Panel Survey
 	   soil_EC= r3$EC.S.dS.m/100,
 	   soil_S= r3$S.mg.kg,
 	   soil_Mn= r3$Mn.mg.kg,
-	   soil_P_available= r3$P.mg.kg,
+	   soil_P= r3$P.mg.kg,
 	   soil_Zn= r3$Zn.mg.kg,
 	   soil_K= r3$K.mg.kg,
 	   soil_Mg= r3$Mg.mg.kg,
@@ -306,31 +306,38 @@ Tamasa APS Ethiopia  2016 Agronomy Panel Survey
    
    
 ### Fixing longitude and latitude
+   d$location <- gsub("Tullu Sangota", "Tulu Sangota", d$location)
+   geo <- data.frame(
+     location = c("Gambela Tare", "Ongobo Bakanisa", "Sombo Kejo", "Bari abbo", "Tulu Sangota", "Saden Kite", "cheka dimtu", "Oda Haro", "Babo", "Tikur Balto", "Goro Seden", "Soyoadami", "Waktola", "Kejelo", "Bechera, wayu"),
+     long = c(37.0167, 36.9925, 36.9820, 37.08, 38.6500, 37.14, 37.0333, 35.16667, 37.0158, 37.244861,37.210083 , 37.1940, 37.033, 36.7949, 39.1167 ),
+     lat = c(9.0667, 9.0992, 9.1700, 9.12,  9.3167, 9.12, 9.0667, 9.56667, 7.7197, 7.669250, 7.67665, 7.7260, 8.2500, 7.7060, 9.0167)
+   )
    
-   i <- grepl("East Wollega", d$adm2) 
-   d$latitude[i] <- 9.643
-   d$longitude[i] <- 39.4940       
-   d$geo_from_source[i] <- FALSE 
+   d <- merge(d, geo, by= "location", all.x = TRUE)
+   i <- is.na(d$longitude)| is.na(d$latitude)
+   d$longitude[i] <- d$long[i]
+   d$latitude[i] <- d$lat[i]
+   d$geo_source[i] <- "Google Maps"
+   d$geo_from_source[i] <- FALSE
+   d$lat  <- d$long  <- NULL
    
-   i <- grepl("West shewa", d$adm2) 
-   d$latitude[i] <- 8.6270
-   d$longitude[i] <- 37.4585       
-   d$geo_from_source[i] <- FALSE 
+   ## use adm3 to fill geo coordinates for unknown location 
+   geo1 <- data.frame(
+     adm3 = c("Kersa", "Omo Nada", "Sekoru", "Tiro Afeta","Bako Tibe" ),
+     lon = c(37.0021, 37.2238, 37.4460, 37.2628, 37.1510),
+     lat = c(7.7676, 7.5385, 8.0053, 7.9720, 9.0841),
+     geo_uncertainty = c(25576, 29464, 44137, 25579, 18615),
+     geo_s = "GADM 4.1, adm3"
+   )
    
-   i <- grepl("Jimma", d$adm2) 
-   d$latitude[i] <- 7.6758
-   d$longitude[i] <- 36.8378      
-   d$geo_from_source[i] <- FALSE 
+   d <- merge(d, geo1, by= "adm3", all.x = TRUE)
+   i <- is.na(d$longitude)| is.na(d$latitude)
+   d$longitude[i] <- d$lon[i]
+   d$latitude[i] <- d$lat[i]
+   d$geo_source[i] <- d$geo_s[i]
+   d$geo_from_source[i] <- FALSE
+   d$lat  <- d$lon  <-  d$geo_s <- NULL
    
-   i <- grepl("wayu", d$location) 
-   d$latitude[i] <-  9.0196
-   d$longitude[i] <- 39.118
-   d$geo_from_source[i] <- FALSE 
-   
-   i <- grepl("Tullu sa'a", d$location) 
-   d$latitude[i] <-  6.9883 
-   d$longitude[i] <- 38.687
-   d$geo_from_source[i] <- FALSE 
    
 ### remove one row with missing value in location, adm1, adm2 and adm3
    d <- d[!is.na(d$latitude), ] 
@@ -338,6 +345,7 @@ Tamasa APS Ethiopia  2016 Agronomy Panel Survey
    
 d <- unique(d)
    
+
 carobiner::write_files(path, meta, d)
 
 }
