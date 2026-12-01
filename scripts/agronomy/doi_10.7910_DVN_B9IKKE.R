@@ -152,9 +152,9 @@ Harvest index is an important component of grain yield and is typically reduced 
 		stem_dw_anthesis = r2[["stem dry wt anthesis"]],
 		stem_dw_maturity = r2[["stem dry wt maturity"]],
 		stem_length_anthesis = r2[["stem length anthesis"]],
-		stem_length_maturity = r2[["stem length maturity"]]
-		#ssw_anthesis = r2[["SSW anthesis"]],
-		#ssw_maturity = r2[["SSW maturity"]],
+		stem_length_maturity = r2[["stem length maturity"]],
+		ssw_anthesis = r2[["SSW anthesis"]],
+		ssw_maturity = r2[["SSW maturity"]]
 		#stem_reserve_mob = r2$SRM, # 
 		#mobilization_eff = r2$ME
 	)
@@ -172,28 +172,32 @@ Harvest index is an important component of grain yield and is typically reduced 
 	d$plot <- NULL
 	d$record_id <- seq_len(nrow(d))
  
-	### Keep plant_height, dw_stems, stem_sugar, stem_starch and stem_length as long variable
+	### Keep plant_height, dw_stems, stem_sugar, stem_starch, stem_length and ssw as long variables
 	dlong <- data.frame(
 		record_id = rep(d[["record_id"]], 5),
 		growth_stage = rep(c("flowering", "maturity", "anthesis", "flowering", "maturity"), each = nrow(d)),
-		DAP = rep(c(NA, NA,NA, 90L, 111L), each = nrow(d)),
-		plant_height = c(d[["plant_height_flowering"]],d[["plant_height"]], rep(c(NA,NA, NA), each = nrow(d)) ),
-		dw_stems = c(d[["stem_dw_flowering"]],d[["stem_dw_maturity"]], d[["stem_dw_anthesis"]], rep(c(NA,NA), each = nrow(d))),
-		stem_sugar = c(rep(c(NA, NA, NA), each = nrow(d)), d[["stem_sugar_flowering"]],d[["stem_sugar_maturity"]] ), 
-		stem_starch = c(rep(c(NA, NA, NA), each = nrow(d)), d[["stem_starch_flowering"]],d[["stem_starch_maturity"]]), 
-		stem_length = c(rep(NA, nrow(d)), d[["stem_length_maturity"]], d[["stem_length_anthesis"]], rep(c(NA, NA), each = nrow(d)) )
+		DAP = rep(c(NA, NA, NA, 90L, 111L), each = nrow(d)),
+		plant_height = c(d[["plant_height_flowering"]], d[["plant_height"]], rep(c(NA, NA, NA), each = nrow(d))),
+		dw_stems = c(d[["stem_dw_flowering"]], d[["stem_dw_maturity"]], d[["stem_dw_anthesis"]], rep(c(NA, NA), each = nrow(d))),
+		stem_sugar = c(rep(c(NA, NA, NA), each = nrow(d)), d[["stem_sugar_flowering"]], d[["stem_sugar_maturity"]]),
+		stem_starch = c(rep(c(NA, NA, NA), each = nrow(d)), d[["stem_starch_flowering"]], d[["stem_starch_maturity"]]),
+		stem_length = c(rep(NA, nrow(d)), d[["stem_length_maturity"]], d[["stem_length_anthesis"]], rep(c(NA, NA), each = nrow(d))),
+		ssw = c(rep(NA, nrow(d)), d[["ssw_maturity"]], d[["ssw_anthesis"]], rep(c(NA, NA), each = nrow(d)))
 	)
-	
-	keep_Name <- names(d)[!grepl("plant_height|stem_dw|stem_length|stem_sugar|stem_starch", names(d))]
+	val_cols <- c("plant_height", "dw_stems", "stem_sugar", "stem_starch", "stem_length", "ssw")
+	dlong <- dlong[rowSums(!is.na(dlong[, val_cols])) > 0, ]
+
+	keep_Name <- names(d)[!grepl("plant_height|stem_dw|stem_length|stem_sugar|stem_starch|ssw_", names(d))]
 	d <- d[, keep_Name]
 	d$crop <- "rice"
 	d$yield_part <- "grain"
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 	d$irrigated <- TRUE
-	d$K_fertilizer <- ifelse(d$location== "ICAR-RCER, Patna", 60/2.29, 14)
-	d$N_fertilizer <- ifelse(d$location== "ICAR-RCER, Patna", 120, 100)
-	d$P_fertilizer <- ifelse(d$location== "ICAR-RCER, Patna", 40/1.2051, 14)
+	# Patna (doi:10.1186/s12284-023-00631-6): 120-60-40 kg/ha N-P2O5-K2O
+	d$N_fertilizer <- ifelse(d$location == "ICAR-RCER, Patna", 120, 100)
+	d$P_fertilizer <- ifelse(d$location == "ICAR-RCER, Patna", 60 / 2.29, 14)
+	d$K_fertilizer <- ifelse(d$location == "ICAR-RCER, Patna", 40 / 1.2051, 14)
 	d$harvest_date <- NA
 	d$plant_spacing <- (15+20)/2
 	d$row_spacing <- (20+25)/2
