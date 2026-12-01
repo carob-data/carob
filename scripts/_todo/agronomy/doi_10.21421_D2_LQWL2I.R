@@ -19,15 +19,11 @@
 # Antagonistic potential of the seven actinomycetes.xlsx: in vitro dual-culture ratings.
 # Effect of temperature of seven actinomycetes.xlsx: in vitro temperature/pH/salinity/fungicide/metabolite assays.
 # Metadata docx files: unit notes used above.
+# Field agronomic and glasshouse sheets: Seed weight (g/plant), Leaf weight (g/plant), Shoot weight (g/plant), Root weight (g/plant), Pod weight (g/plant) — per-plant weights without plant density cannot be converted to weight per unit land area (kg/ha).
 
 ## NEW VARIABLES
 # leaf_area_cm2_: leaf area (cm2/plant).
-# leaf_weight_g_: leaf weight (g/plant).
-# shoot_weight_g_plant_: shoot weight (g/plant).
-# root_weight_g_plant_: root weight (g/plant).
 # pod_number_plant_: pods per plant.
-# pod_weight_g_plant_: pod weight (g/plant).
-# seed_weight_g_plant_: seed weight per plant (g/plant).
 # seed_number_plant_: seeds per plant.
 # root_length_cm_: scanned total root length (cm/plant).
 # root_volume_cm2_: root volume as labeled in source (cm2/plant).
@@ -84,7 +80,6 @@ This dataset shows the seven most promising isolates of Streptomyces (BCA-546,BC
 		rep = as.integer(r[["Replication number"]]),
 		planting_date = "2012",
 		season = "rabi",
-		seed_weight_g_plant_ = as.numeric(r[["Seed weight"]]),
 		seed_number_plant_ = as.numeric(r[["Seed number"]]),
 		yield = as.numeric(r[["Grain weight"]]) * 1000,
 		dmy_residue = as.numeric(r[["Stover weight"]]) * 1000,
@@ -135,11 +130,7 @@ This dataset shows the seven most promising isolates of Streptomyces (BCA-546,BC
 		DAP = 60L,
 		nodule_plant = as.numeric(r[["Nodule no plant"]]),
 		leaf_area_cm2_ = as.numeric(r[["Leaf area"]]),
-		leaf_weight_g_ = as.numeric(r[["Leaf weight"]]),
-		pod_number_plant_ = as.numeric(r[["Pod number"]]),
-		pod_weight_g_plant_ = as.numeric(r[["Pod weight"]]),
-		shoot_weight_g_plant_ = as.numeric(r[["Shoot weight"]]),
-		root_weight_g_plant_ = as.numeric(r[["Root weight"]])
+		pod_number_plant_ = as.numeric(r[["Pod number"]])
 	)
 	# Glasshouse 45 and 90 DAS plant observations in long
 	lgh <- data.frame(
@@ -148,12 +139,8 @@ This dataset shows the seven most promising isolates of Streptomyces (BCA-546,BC
 		root_length_cm_ = as.numeric(r1[["Root length"]]),
 		root_volume_cm2_ = as.numeric(r1[["Root volume"]]),
 		leaf_area_cm2_ = as.numeric(r1[["Leaf area"]]),
-		leaf_weight_g_ = as.numeric(r1[["Leaf weight"]]),
-		root_weight_g_plant_ = as.numeric(r1[["Root weight"]]),
-		shoot_weight_g_plant_ = as.numeric(r1[["Shoot weight"]]),
 		nodule_plant = as.numeric(r1[["Nodule no plant"]]),
-		pod_number_plant_ = as.numeric(r1[["Pod number"]]),
-		pod_weight_g_plant_ = as.numeric(r1[["Pod weight"]])
+		pod_number_plant_ = as.numeric(r1[["Pod number"]])
 	)
 	# Field rhizosphere soil (60 and 100 DAS, 0-15 cm) in long
 	f2 <- ff[basename(ff) == "Effect of the seven actinomycetes on the rhizosphere.xlsx"]

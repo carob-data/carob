@@ -29,9 +29,9 @@
 # tillers_plant_: number of tillers per plant at maturity
 # canopy_temperature_: canopy temperature (C), drought plots only
 # maturity_group_: E (early) or L (late) maturity group, which determined the timing of the drought treatment
-# root_length_density_0_30_ and root_length_density_30_60_: root length density (cm/cm3) at 0-30 and 30-60 cm
-# fine_root_0_30_ and fine_root_30_60_: fine roots (%), 0-30 and 30-60 cm
-# root_length_0_30_ and root_length_30_60_: root length (cm) per soil core, 0-30 and 30-60 cm
+# root_length_density_: root length density (cm/cm3) by depth layer in long table
+# fine_root_: fine roots (%) by depth layer in long table
+# root_length_: root length (cm) per soil core by depth layer in long table
 # root_shallow_ and root_deep_: % of root length at 0-30 and 30-60 cm
 
 
@@ -73,6 +73,7 @@ water use related traits, flowering time and root system architecture in the fie
 	r <- carobiner::read.excel(f, sheet="All")
 
 	d <- data.frame(
+		record_id = seq_len(nrow(r)),
 		trial_id = paste0(r$Season, "_", r$Trt),
 		season = ifelse(grepl("DS", r$Season), "dry", "wet"),
 		planting_date = paste0("20", substr(r$Season, 1, 2)),
@@ -86,15 +87,20 @@ water use related traits, flowering time and root system architecture in the fie
 		canopy_temperature_ = r$CT,
 		flowering_days = r$DTF,
 		dmy_residue = r$SDW * 10,
-		root_length_density_0_30_ = r$RLD_0_30,
-		root_length_density_30_60_ = r$RLD_30_60,
-		fine_root_0_30_ = r$Fine_0_30,
-		fine_root_30_60_ = r$Fine_30_60,
-		root_length_0_30_ = r[["Length 0-30"]],
-		root_length_30_60_ = r[["Length 30-60"]],
 		root_shallow_ = r[["%shallow root"]],
 		root_deep_ = r[["%deep roots"]]
 	)
+
+	dlong <- data.frame(
+		record_id = rep(d$record_id, 2),
+		depth_top = rep(c(0, 30), each = nrow(r)),
+		depth_bottom = rep(c(30, 60), each = nrow(r)),
+		root_length_density_ = c(r$RLD_0_30, r$RLD_30_60),
+		fine_root_ = c(r$Fine_0_30, r$Fine_30_60),
+		root_length_ = c(r[["Length 0-30"]], r[["Length 30-60"]])
+	)
+	val_cols <- c("root_length_density_", "fine_root_", "root_length_")
+	dlong <- dlong[rowSums(!is.na(dlong[, val_cols])) > 0, ]
 
 	d$crop <- "rice"
 	d$yield_part <- "grain"
@@ -123,5 +129,5 @@ water use related traits, flowering time and root system architecture in the fie
 	d$longitude <- 121.25
 	d$geo_from_source <- TRUE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, long = dlong)
 }

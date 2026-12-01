@@ -19,15 +19,12 @@
 # Plant growth promoting and biocontrol traits of bacterial isolates.xlsx: in vitro biochemical ratings (siderophore, cellulase, lipase, protease, HCN, IAA, glucanase).
 # Soil column Time ("At flowering" / "At harvesting") duplicates Days after sowing (60 / 100).
 # Metadata docx files: documentation used to verify units.
+# Agronomic/glasshouse sheet: Nodule weight (mg/plant), Leaf weight (g/plant), Stem weight (g/plant), Pod dry weight (g/plant) — per-plant weights without plant density cannot be converted to weight per unit land area (kg/ha).
 
 ## NEW VARIABLES
-# nodule_weight_mg_plant_: nodule dry weight (mg/plant).
 # leaf_area_cm2_: leaf area (cm2/plant).
-# leaf_weight_g_: leaf weight (g/plant).
-# stem_weight_g_plant_: stem weight (g/plant).
 # root_length_cm_: scanned total root length (cm/plant).
 # root_volume_cm2_: root volume as labeled in source (cm2/plant).
-# pod_weight_g_: pod dry weight (g/plant).
 # pod_number_plant_: pods per plant (count).
 # dehydrogenase_: soil dehydrogenase activity (ug TPF g-1 soil 24 h-1).
 
@@ -134,14 +131,10 @@ This data set contains replicated observations of selected bacterial isolates (V
 		record_id = d$record_id[match(paste(ptrial, rp$Treatment, rp$rep, sep="|"), dkey)],
 		DAP = rp$dap,
 		nodule_plant = as.numeric(rp[["Nodule number plant"]]),
-		nodule_weight_mg_plant_ = as.numeric(rp[["Nodule weight"]]),
 		leaf_area_cm2_ = as.numeric(rp[["Leaf area"]]),
-		leaf_weight_g_ = as.numeric(rp[["Leaf weight"]]),
-		stem_weight_g_plant_ = as.numeric(rp[["Stem weight"]]),
 		plant_height = as.numeric(rp[["Plant height"]]),
 		root_length_cm_ = as.numeric(rp[["Root length"]]),
 		root_volume_cm2_ = as.numeric(rp[["Root volume"]]),
-		pod_weight_g_ = as.numeric(rp[["Pod dry weight"]]),
 		pod_number_plant_ = as.numeric(rp[["Pod number"]])
 	)
 

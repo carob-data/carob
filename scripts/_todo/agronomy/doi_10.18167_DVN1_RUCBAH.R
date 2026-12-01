@@ -17,8 +17,7 @@
 # farming_: plantation management system ("organic" or "conventional")
 # mesh_: litter-bag mesh size ("small" or "large")
 # glyphosate_: TRUE when banana leaf litter was glyphosate-contaminated (G+), FALSE for G-
-# litter_mass_initial_: initial ash-free dry litter mass per bag (g)
-# litter_mass_final_: final ash-free dry litter mass per bag (g)
+# litter_mass_: ash-free dry litter mass per bag (g), recorded at initial and final timing in long table
 # litter_mass_loss_: ash-free dry litter mass loss over 3 months (g)
 # decomposition_: proportion of initial ash-free litter mass decomposed (0-1)
 # faunal_contribution_: macrofaunal contribution to decomposition (large-mesh minus plot mean small-mesh decomposition)
@@ -95,8 +94,6 @@ Data from a field experiment in the banana agroecosystems of Martinique (Lesser 
 		mesh_ = ifelse(r$mesh_size == "S", "small", ifelse(r$mesh_size == "L", "large", trimws(as.character(r$mesh_size)))),
 		glyphosate_ = trimws(as.character(r$litter_glypho)) == "G+",
 		soil_type = soil_std,
-		litter_mass_initial_ = as.numeric(r$mass_i),
-		litter_mass_final_ = as.numeric(r$mass_f),
 		litter_mass_loss_ = as.numeric(r$mass_loss),
 		decomposition_ = as.numeric(r$decomp),
 		faunal_contribution_ = as.numeric(r$faunal_contrib),
@@ -105,6 +102,15 @@ Data from a field experiment in the banana agroecosystems of Martinique (Lesser 
 		is_survey = FALSE
 	)
 	d$treatment <- paste(d$farming_, d$mesh_, ifelse(d$glyphosate_, "glyphosate", "no glyphosate"))
+
+	# Long 0: initial and final ash-free dry litter mass per bag
+	long_lit <- data.frame(
+		trial_id = rep(d$trial_id, 2),
+		plot_id = rep(d$plot_id, 2),
+		timing = rep(c("initial", "final"), each = nrow(r)),
+		litter_mass_ = c(as.numeric(r$mass_i), as.numeric(r$mass_f))
+	)
+	long_lit <- long_lit[!is.na(long_lit$litter_mass_), ]
 
 	# Long 1: Plant cover & canopy shade (Plant variables.csv; normalize C-EX1..3 -> C-EXC1..3 to match Decomposition.csv)
 	rp <- read.csv(f_plt, sep=";", na.strings=c("NA", ""), check.names=FALSE)
@@ -143,7 +149,7 @@ Data from a field experiment in the banana agroecosystems of Martinique (Lesser 
 		fauna_abundance_ = as.integer(rma$abundance)
 	)
 
-	dlong <- carobiner::bindr(long_plt, long_ew, long_ma)
+	dlong <- carobiner::bindr(long_lit, long_plt, long_ew, long_ma)
 
 	# Daily microclimate weather (Dec 2020 - Mar 2021)
 	rw <- read.csv(f_wth, sep=";", na.strings=c("NA", ""), check.names=FALSE)

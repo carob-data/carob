@@ -34,10 +34,7 @@
 # SRL_: specific root length (m/g)
 # RLD_: root length density (cm/cm3)
 # RWD_: root weight density (g/cm3)
-# RID_0_20_: root impact density in 0-20 cm soil layer (/dm2)
-# RID_20_40_: root impact density in 20-40 cm soil layer (/dm2)
-# RID_40_60_: root impact density in 40-60 cm soil layer (/dm2)
-# RID_60_80_: root impact density in 60-80 cm soil layer (/dm2)
+# root_impact_density_: root impact density by soil depth layer (/dm2), in long table with depth_top and depth_bottom
 
 ## NOT PROCESSED
 # data_CC_indiv_plant.txt: subsample leaf weights (DWb_we, DWp_we, DWleaf_we) and derived ratios (PBR, LMFab, LMFa, LDMCps, SLAb, SLAb_ps, SLAps, LARab_ps, LARaps, LARab, LARa) recoverable from primary weights/areas.
@@ -104,6 +101,7 @@ This dataset describes 21 species of cover crops (17 sp.), wild plant species (2
 	block <- trimws(r$block)
 
 	d <- data.frame(
+		record_id = seq_len(nrow(r)),
 		trial_id = "Neufchateau_2013",
 		plot_id = paste(r$esp, block, sep="_"),
 		rep = as.integer(sub("^B", "", block)),
@@ -148,10 +146,6 @@ This dataset describes 21 species of cover crops (17 sp.), wild plant species (2
 		SRL_ = as.numeric(r$SRL),
 		RLD_ = as.numeric(r$RLD),
 		RWD_ = as.numeric(r$RWD),
-		RID_0_20_ = as.numeric(r[["RID0-20"]]),
-		RID_20_40_ = as.numeric(r[["RID20-40"]]),
-		RID_40_60_ = as.numeric(r[["RID40-60"]]),
-		RID_60_80_ = as.numeric(r[["RID60-80"]]),
 		# 50 g urea (46% N) per plant on 16 m2 plot; no P or K applied
 		fertilizer_used = TRUE,
 		fertilizer_type = "urea",
@@ -163,5 +157,18 @@ This dataset describes 21 species of cover crops (17 sp.), wild plant species (2
 		is_survey = FALSE
 	)
 
-	carobiner::write_files(path, meta, d)
+	dlong <- data.frame(
+		record_id = rep(d$record_id, 4),
+		depth_top = rep(c(0, 20, 40, 60), each = nrow(r)),
+		depth_bottom = rep(c(20, 40, 60, 80), each = nrow(r)),
+		root_impact_density_ = c(
+			as.numeric(r[["RID0-20"]]),
+			as.numeric(r[["RID20-40"]]),
+			as.numeric(r[["RID40-60"]]),
+			as.numeric(r[["RID60-80"]])
+		)
+	)
+	dlong <- dlong[!is.na(dlong$root_impact_density_), ]
+
+	carobiner::write_files(path, meta, d, long = dlong)
 }

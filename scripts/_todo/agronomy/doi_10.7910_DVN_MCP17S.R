@@ -33,7 +33,7 @@
 
 ## NEW VARIABLES
 # canopy_temperature_: average canopy temperature (C), drought plots
-# root_dw_0_15_, root_dw_15_30_, root_dw_0_30_: root dry weight (g per 4-cm soil core) at that depth (cm)
+# root_dw_: root dry weight (g per 4-cm soil core) by soil depth layer in long table with depth_top and depth_bottom
 # root_deep_: root dry weight at 15-30 cm as % of 0-30 cm
 # biomass_: 2018DS "Biomass" (kg/ha), definition unclear
 # NP_treatment_: 2018DS nutrient treatment (+N+P, +N+0P, 0N+0P)
@@ -155,6 +155,16 @@ The aus rice variety group originated in stress‐prone regions and is a promisi
 	)
 
 	d <- carobiner::bindr(d1s, d1c, d2s, d2c, d3c, d3e, d3m, d3l, d4, d5)
+	d$record_id <- seq_len(nrow(d))
+
+	dlong <- data.frame(
+		record_id = rep(d$record_id, 3),
+		depth_top = rep(c(0, 15, 0), each = nrow(d)),
+		depth_bottom = rep(c(15, 30, 30), each = nrow(d)),
+		root_dw_ = c(d$root_dw_0_15_, d$root_dw_15_30_, d$root_dw_0_30_)
+	)
+	dlong <- dlong[!is.na(dlong$root_dw_), ]
+	d$root_dw_0_15_ <- d$root_dw_15_30_ <- d$root_dw_0_30_ <- NULL
 
 	d$season <- ifelse(grepl("WS", d$trial_id), "wet", "dry")
 	d$planting_date <- ifelse(grepl("18DS", d$trial_id), "2018", substr(d$trial_id, 1, 4))
@@ -183,5 +193,5 @@ The aus rice variety group originated in stress‐prone regions and is a promisi
 	d$longitude <- 121.2536
 	d$geo_from_source <- FALSE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, long = dlong)
 }

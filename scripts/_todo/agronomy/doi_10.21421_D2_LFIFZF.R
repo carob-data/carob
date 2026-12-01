@@ -19,21 +19,12 @@
 # All sheets, Treatment no: numeric code for treatment already stored in treatment.
 # 30 DAS, 60 DAS, and soil sheets, Plot no: inconsistent with harvest plot numbers.
 # Soil sheets, Code no: laboratory sample number.
+# Harvest sheet: Pod weight (g/plant) and Seed weight (g/plant); 30 DAS sheet: Nodules dry weight (mg/plant), Root dry weight (mg/plant), shoot dry weight (g/plant); 60 DAS sheet: Nodule dry weight (mg/plant), Root weight (g/plant), Stem weight (g/plant), Pod weight (g/plant), Leaf weight (g/plant) — per-plant weights without plant density cannot be converted to weight per unit land area (kg/ha).
 
 ## NEW VARIABLES
-# pod_weight_harvest_g_plant_: pod weight at harvest (g/plant).
-# pod_number_harvest_: filled pods per plant at harvest.
-# seed_mass_g_plant_: seed weight per plant at harvest (g/plant; distinct from 1000-seed weight).
 # seed_number_plant_: seeds per plant at harvest.
 # branch_number_: branches per plant (at 30 and 60 DAS in long).
-# nodule_dry_mg_: nodule dry weight (mg/plant, at 30 and 60 DAS in long).
-# root_dry_mg_: root dry weight at 30 DAS (mg/plant).
-# shoot_weight_g_plant_: shoot dry weight at 30 DAS (g/plant).
-# root_weight_g_plant_: root weight at 60 DAS (g/plant).
-# stem_weight_g_plant_: stem weight at 60 DAS (g/plant).
-# pod_number_plant_: pods per plant at 60 DAS.
-# pod_weight_g_plant_: pod weight at 60 DAS (g/plant).
-# leaf_weight_g_: leaf weight at 60 DAS (g/plant).
+# pod_number_plant_: pods per plant (at 60 DAS and harvest in long).
 # leaf_area_cm2_: leaf area at 60 DAS (cm2/plant).
 # dehydrogenase_: soil dehydrogenase activity (ug TPF/g soil/24 h).
 
@@ -90,9 +81,6 @@ This data set contain replicated observations on PGP capabilities of five strain
 		dmy_residue = as.numeric(r1[["Stover yield"]]) * 1000,
 		dmy_total = as.numeric(r1[["Dry matter"]]) * 1000,
 		seed_weight = as.numeric(r1[["Thousand seed weight"]]),
-		pod_weight_harvest_g_plant_ = as.numeric(r1[["Pod weight"]]),
-		pod_number_harvest_ = as.numeric(r1[["Filled pod number"]]),
-		seed_mass_g_plant_ = as.numeric(r1[["Seed weight"]]),
 		seed_number_plant_ = as.numeric(r1[["Seed number"]]),
 		inoculated = trt != "Control",
 		inoculant = ifelse(trt == "Control", NA_character_, trt),
@@ -125,10 +113,7 @@ This data set contain replicated observations on PGP capabilities of five strain
 		DAP = 30L,
 		plant_height = as.numeric(r6[["Plant height"]]),
 		branch_number_ = as.numeric(r6[["No of branches"]]),
-		nodule_plant = as.numeric(r6[["No of nodules"]]),
-		nodule_dry_mg_ = as.numeric(r6[["Nodules dry weight"]]),
-		root_dry_mg_ = as.numeric(r6[["Root dry weight"]]),
-		shoot_weight_g_plant_ = as.numeric(r6[["shoot dry weight"]])
+		nodule_plant = as.numeric(r6[["No of nodules"]])
 	)
 	l60 <- data.frame(
 		record_id = rid(r5$Treatment, r5[["Replication number"]]),
@@ -136,14 +121,15 @@ This data set contain replicated observations on PGP capabilities of five strain
 		plant_height = as.numeric(r5[["Plant height"]]),
 		branch_number_ = as.numeric(r5[["No of branches"]]),
 		nodule_plant = as.numeric(r5[["Nodule number per plant"]]),
-		nodule_dry_mg_ = as.numeric(r5[["Nodule dry weight"]]),
-		root_weight_g_plant_ = as.numeric(r5[["Root weight"]]),
-		stem_weight_g_plant_ = as.numeric(r5[["Stem weight"]]),
 		pod_number_plant_ = as.numeric(r5[["Pod number"]]),
-		pod_weight_g_plant_ = as.numeric(r5[["Pod weight"]]),
-		leaf_weight_g_ = as.numeric(r5[["Leaf weight"]]),
 		leaf_area_cm2_ = as.numeric(r5[["Leaf area"]])
 	)
+	l_har <- data.frame(
+		record_id = d$record_id,
+		growth_stage = "harvest",
+		pod_number_plant_ = as.numeric(r1[["Filled pod number"]])
+	)
+	l_har <- l_har[!is.na(l_har$pod_number_plant_), ]
 	l_sf <- data.frame(
 		record_id = rid(r3$Treatment, r3[["Replication number"]]),
 		growth_stage = "flowering",
@@ -172,7 +158,7 @@ This data set contain replicated observations on PGP capabilities of five strain
 	)
 	l_sh_all <- merge(l_sh, l_bio, by=c("record_id", "growth_stage", "depth_top", "depth_bottom"), all=TRUE)
 
-	dlong <- carobiner::bindr(l30, l60, l_sf, l_sh_all)
+	dlong <- carobiner::bindr(l30, l60, l_har, l_sf, l_sh_all)
 
 	carobiner::write_files(path, meta, d, long=dlong)
 }

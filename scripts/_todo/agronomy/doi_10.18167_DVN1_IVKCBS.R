@@ -34,7 +34,7 @@
 # soil_NH4_se_: standard error of soil ammonium-N stock (kg N/ha)
 # soil_NO3_kg_ha_: soil nitrate-N stock (kg N/ha)
 # soil_NO3_se_: standard error of soil nitrate-N stock (kg N/ha)
-# soil_moisture_init_: pre-sowing gravimetric/relative soil moisture by depth layer (%)
+# soil_moisture_: gravimetric/relative soil moisture by depth layer (%), with timing = "before planting" in long table
 
 ## NOT PROCESSED
 # Fertilization: manure Ca (%), Mg (%), C (%), OM (%), and %DM columns (N/P/K_organic already extracted).
@@ -256,7 +256,7 @@ This dataset provide data for calibration and evaluation of the model Stics in t
 		Fertilization = trimws(as.character(r_mi$Fertilization)),
 		depth_top = d_mi$depth_top,
 		depth_bottom = d_mi$depth_bottom,
-		soil_moisture_init_ = as.numeric(r_mi[["Relative moisture (%)"]])
+		soil_moisture_ = as.numeric(r_mi[["Relative moisture (%)"]])
 	)
 	d_ni <- parse_depth(r_ni$Depth)
 	ni_df <- data.frame(
@@ -270,9 +270,10 @@ This dataset provide data for calibration and evaluation of the model Stics in t
 	)
 	init_df <- merge(mi_df, ni_df, by = c("Year", "Treatment", "Fertilization", "depth_top", "depth_bottom"), all = TRUE)
 	init_df <- merge(init_df, key_d, by = c("Year", "Treatment", "Fertilization"), all.x = TRUE)
+	init_df$timing <- "before planting"
 	long_init <- init_df[!is.na(init_df$record_id),
-		c("record_id", "trial_id", "plot_id", "depth_top", "depth_bottom",
-		  "soil_moisture_init_", "soil_NO3_kg_ha_", "soil_NH4_kg_ha_")]
+		c("record_id", "trial_id", "plot_id", "timing", "depth_top", "depth_bottom",
+		  "soil_moisture_", "soil_NO3_kg_ha_", "soil_NH4_kg_ha_")]
 
 	dlong <- carobiner::bindr(long_veg, long_swn, long_init)
 

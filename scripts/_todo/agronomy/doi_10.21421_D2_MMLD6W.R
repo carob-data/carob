@@ -17,17 +17,11 @@
 
 ## NOT PROCESSED
 # 30 DAS and 60 DAS columns that are structurally empty at that sampling date.
+# Agronomic sheet: Pod weight (g/plant) and Seed weight (g/plant); 30 DAS / 60 DAS sheet: Nodule weight (mg/plant), Root weight (mg/plant), Shoot weight (g/plant), Stem weight (g/plant), Leaf weight (g/plant) — per-plant weights without plant density cannot be converted to weight per unit land area (kg/ha).
 
 ## NEW VARIABLES
-# pod_weight_harvest_g_plant_: pod weight at harvest (g/plant).
 # seed_number_plant_: seeds per plant at harvest.
-# seed_mass_g_plant_: seed weight per plant at harvest (g/plant; distinct from 1000-seed weight).
-# nodule_dry_mg_: nodule dry weight at 30 DAS (mg/plant).
-# root_dry_mg_: root dry weight at 30 DAS (mg/plant).
-# shoot_weight_g_plant_: shoot dry weight at 30 DAS (g/plant).
-# stem_weight_g_plant_: stem weight at 60 DAS (g/plant).
 # leaf_area_cm2_: leaf area at 60 DAS (cm2/plant).
-# leaf_weight_g_: leaf weight at 60 DAS (g/plant).
 # pod_number_plant_: pods per plant at 60 DAS.
 # dehydrogenase_: soil dehydrogenase activity at harvest (ug TPF/g soil/24 h).
 
@@ -80,9 +74,7 @@ This dataset contains, field trials were conducted for two cropping seasons in 2
 		dmy_residue = as.numeric(r3[["Stover yield"]]) * 1000,
 		dmy_total = as.numeric(r3[["Dry matter"]]) * 1000,
 		seed_weight = as.numeric(r3[["Thousand seed weight"]]),
-		pod_weight_harvest_g_plant_ = as.numeric(r3[["Pod weight"]]),
 		seed_number_plant_ = as.numeric(r3[["Seed number"]]),
-		seed_mass_g_plant_ = as.numeric(r3[["Seed weight"]]),
 		inoculated = trt != "Control",
 		inoculant = ifelse(trt == "Control", NA_character_, trt),
 		planting_date = ifelse(yr == "2012/13", "2012-10", "2013-11"),
@@ -127,19 +119,14 @@ This dataset contains, field trials were conducted for two cropping seasons in 2
 	l30 <- data.frame(
 		record_id = rid(g30),
 		DAP = 30L,
-		nodule_plant = as.numeric(g30[["Nodule number"]]),
-		nodule_dry_mg_ = as.numeric(g30[["Nodule weight"]]),
-		root_dry_mg_ = as.numeric(g30[["Root weight"]]),
-		shoot_weight_g_plant_ = as.numeric(g30[["Shoot weight"]])
+		nodule_plant = as.numeric(g30[["Nodule number"]])
 	)
 	g60 <- r1[r1$DAS == 60, ]
 	l60 <- data.frame(
 		record_id = rid(g60),
 		DAP = 60L,
 		plant_height = as.numeric(g60[["Plant height"]]),
-		stem_weight_g_plant_ = as.numeric(g60[["Stem weight"]]),
 		leaf_area_cm2_ = as.numeric(g60[["Leaf area"]]),
-		leaf_weight_g_ = as.numeric(g60[["Leaf weight"]]),
 		pod_number_plant_ = as.numeric(g60[["Pod number"]])
 	)
 	dlong <- carobiner::bindr(l30, l60)

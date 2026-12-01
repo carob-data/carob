@@ -34,7 +34,6 @@
 # fv_fm_: light-saturated PSII photochemical efficiency (Fv'/Fm').
 # PRI_: photochemical reflectance index.
 # sample_material_: plant organ sampled for isotope analysis (leaf, tuber).
-# sampling_moment_: sampling timing relative to rewatering (BI = before irrigation, AI = after irrigation).
 # d13C_discrimination_: carbon-13 isotopic discrimination D13 (per mil).
 
 
@@ -173,7 +172,8 @@ Field experiment to compare physiological performance and crop yield among diffe
 		record_id = rid(r_rec$plot),
 		DAP = as.integer(r_rec$dap),
 		sample_material_ = tolower(trimws(as.character(r_rec$tm))),
-		sampling_moment_ = trimws(as.character(r_rec$ms)),
+		# BI = before irrigation, AI = after irrigation
+		timing = trimws(as.character(r_rec$ms)),
 		d13C_discrimination_ = as.numeric(r_rec$D13)
 	)
 

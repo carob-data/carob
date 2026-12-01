@@ -15,37 +15,17 @@
 
 ## NEW VARIABLES
 # cropping_system_: cropping system named on the data sheet.
-# season_label_: season label such as 2013-14.
-# kharif_mey_kg_ha_: kharif maize-equivalent yield, t/ha times 1000.
-# rabi_mey_kg_ha_: rabi maize-equivalent yield, t/ha times 1000.
-# system_mey_kg_ha_: system maize-equivalent yield, t/ha times 1000.
-# kharif_rainfall_mm_: rainfall received in kharif, mm.
-# rabi_rainfall_mm_: rainfall received in rabi, mm.
-# system_rainfall_mm_: rainfall received by the system, mm.
-# kharif_input_water_mm_: rainfall plus irrigation in kharif, mm.
-# rabi_input_water_mm_: rainfall plus irrigation in rabi, mm.
-# system_input_water_mm_: rainfall plus irrigation for the system, mm.
-# kharif_labour_days_: kharif labour, mandays.
-# rabi_labour_days_: rabi labour, mandays.
-# system_labour_days_: system labour, mandays.
-# kharif_cost_usd_ha_: kharif cost of production, USD/ha (labeled Rs/ha in sheet header; confirmed USD/ha in Table 5 of Dutta et al. 2023).
-# rabi_cost_usd_ha_: rabi cost of production, USD/ha.
-# system_cost_usd_ha_: system cost of production, USD/ha.
-# kharif_gross_return_usd_ha_: kharif gross return, USD/ha.
-# rabi_gross_return_usd_ha_: rabi gross return, USD/ha.
-# system_gross_return_usd_ha_: system gross return, USD/ha.
-# kharif_net_return_usd_ha_: kharif net return, USD/ha.
-# rabi_net_return_usd_ha_: rabi net return, USD/ha.
-# system_net_return_usd_ha_: system net return, USD/ha.
-# kharif_bc_ratio_: kharif benefit-cost ratio.
-# rabi_bc_ratio_: rabi benefit-cost ratio.
-# system_bc_ratio_: system benefit-cost ratio.
-# kharif_iwp_kg_m3_: kharif irrigation-water productivity, kg/m3.
-# rabi_iwp_kg_m3_: rabi irrigation-water productivity, kg/m3.
-# system_iwp_kg_m3_: system irrigation-water productivity, kg/m3.
-# kharif_protein_t_ha_: kharif protein, t/ha as printed.
-# rabi_protein_t_ha_: rabi protein, t/ha as printed.
-# system_protein_t_ha_: system protein, t/ha as printed.
+# season_label_: cropping year label such as 2013-14.
+# maize_equivalent_yield_: maize-equivalent yield (kg/ha; t/ha times 1000), by timing (kharif, rabi, system) in long table.
+# rainfall_: rainfall received (mm), by timing in long table.
+# input_water_: rainfall plus irrigation (mm), by timing in long table.
+# labour_days_: labour (mandays/ha), by timing in long table.
+# cost_: cost of production (USD/ha; labeled Rs/ha in sheet header, confirmed USD/ha in Table 5 of Dutta et al. 2023), by timing in long table.
+# gross_return_: gross return (USD/ha), by timing in long table.
+# net_return_: net return (USD/ha), by timing in long table.
+# bc_ratio_: benefit-cost ratio, by timing in long table.
+# iwp_: irrigation-water productivity (kg/m3), by timing in long table.
+# protein_yield_: protein yield (kg/ha; t/ha times 1000), by timing in long table.
 
 ## NOT PROCESSED
 # The code column CS, because the cropping-system name is stored.
@@ -73,7 +53,7 @@ Intensive rice-wheat under conventional tillage is the main system of the Easter
 		design = "RCBD",
 		data_type = "experiment",
 		treatment_vars = "land_prep_method",
-		response_vars = "kharif_mey_kg_ha_;rabi_mey_kg_ha_;system_mey_kg_ha_",
+		response_vars = "maize_equivalent_yield_",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -102,7 +82,14 @@ Intensive rice-wheat under conventional tillage is the main system of the Easter
 	sys <- tolower(trimws(as.character(col("^Cropping System$"))))
 	season <- trimws(as.character(col("^Year1$")))
 
+	keep <- !is.na(land) & !is.na(sys)
+	r <- r[keep, , drop = FALSE]
+	land <- land[keep]
+	sys <- sys[keep]
+	season <- season[keep]
+
 	d <- data.frame(
+		record_id = seq_len(nrow(r)),
 		country = "India",
 		adm1 = "Bihar",
 		adm2 = "Bhagalpur",
@@ -118,41 +105,34 @@ Intensive rice-wheat under conventional tillage is the main system of the Easter
 		land_prep_method = land,
 		cropping_system_ = sys,
 		season_label_ = season,
-		kharif_mey_kg_ha_ = num(col("^Kharif Maize Equivalent")) * 1000,
-		rabi_mey_kg_ha_ = num(col("^Rabi Maize Equivalent")) * 1000,
-		system_mey_kg_ha_ = num(col("^System Maize Equivalent")) * 1000,
-		kharif_rainfall_mm_ = num(col("^Rainfall received Kharif$")),
-		rabi_rainfall_mm_ = num(col("^Rainfall received Rabi$")),
-		system_rainfall_mm_ = num(col("^Rainfall received System$")),
-		kharif_labour_days_ = num(col("^Kharif labour")),
-		rabi_labour_days_ = num(col("^Rabi labour")),
-		system_labour_days_ = num(col("^System labour")),
-		kharif_cost_usd_ha_ = num(col("^Kharif Cost")),
-		rabi_cost_usd_ha_ = num(col("^Rabi Cost")),
-		system_cost_usd_ha_ = num(col("^System Cost")),
-		kharif_gross_return_usd_ha_ = num(col("^Kharif Gross")),
-		rabi_gross_return_usd_ha_ = num(col("^Rabi Gross")),
-		system_gross_return_usd_ha_ = num(col("^System Gross")),
-		kharif_net_return_usd_ha_ = num(col("^Kharif Net")),
-		rabi_net_return_usd_ha_ = num(col("^Rabi Net")),
-		system_net_return_usd_ha_ = num(col("^System Net")),
-		kharif_bc_ratio_ = num(col("^Kharif B:C")),
-		rabi_bc_ratio_ = num(col("^Rabi B:C")),
-		system_bc_ratio_ = num(col("^System B:C")),
-		kharif_input_water_mm_ = num(col("^Input water .* Kharif$")),
-		rabi_input_water_mm_ = num(col("^Input water .* Rabi$")),
-		system_input_water_mm_ = num(col("^Input water .* System$")),
-		kharif_iwp_kg_m3_ = num(col("^Iwp .* Kharif$")),
-		rabi_iwp_kg_m3_ = num(col("^Iwp .* Rabi$")),
-		system_iwp_kg_m3_ = num(col("^Iwp .* System$")),
-		kharif_protein_t_ha_ = num(col("^Kharif Protein")),
-		rabi_protein_t_ha_ = num(col("^Rabi Protein")),
-		system_protein_t_ha_ = num(col("^System Protein")),
 		on_farm = FALSE,
 		is_survey = FALSE,
 		geo_from_source = TRUE
 	)
-	d <- d[!is.na(d$land_prep_method) & !is.na(d$cropping_system_), ]
 
-	carobiner::write_files(path, meta, d)
+	mk_season <- function(lbl, key) {
+		data.frame(
+			record_id = d$record_id,
+			timing = lbl,
+			maize_equivalent_yield_ = num(col(paste0("^", key, " Maize Equivalent"))) * 1000,
+			rainfall_ = num(col(paste0("^Rainfall received ", key, "$"))),
+			labour_days_ = num(col(paste0("^", key, " labour"))),
+			cost_ = num(col(paste0("^", key, " Cost"))),
+			gross_return_ = num(col(paste0("^", key, " Gross"))),
+			net_return_ = num(col(paste0("^", key, " Net"))),
+			bc_ratio_ = num(col(paste0("^", key, " B:C"))),
+			input_water_ = num(col(paste0("^Input water .* ", key, "$"))),
+			iwp_ = num(col(paste0("^Iwp .* ", key, "$"))),
+			protein_yield_ = num(col(paste0("^", key, " Protein"))) * 1000
+		)
+	}
+	dlong <- rbind(
+		mk_season("kharif", "Kharif"),
+		mk_season("rabi", "Rabi"),
+		mk_season("system", "System")
+	)
+	val_cols <- setdiff(names(dlong), c("record_id", "timing"))
+	dlong <- dlong[rowSums(!is.na(dlong[, val_cols])) > 0, ]
+
+	carobiner::write_files(path, meta, d, long = dlong)
 }

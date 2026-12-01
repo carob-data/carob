@@ -28,11 +28,10 @@
 # Harvest dates not given. write_files: missing harvest_date; NA yield (plots without harvest record); new variables.
 
 ## NEW VARIABLES
-# rld_0_15_, rld_15_30_, rld_30_45_, rld_45_60_: root length density at the given soil depth (cm) (units probably cm/cm3)
+# root_length_density_: root length density by soil depth layer (units probably cm/cm3), long table with depth_top and depth_bottom
 # leaf_osmotic_potential_: flag-leaf osmotic potential (MPa)
 # canopy_temp_: canopy temperature (degrees C), long table
 # variety_set_: genotype group as given in the data (e.g. other breeding lines)
-# DAS_: days after sowing (long table; for PTR not equal to days after transplanting)
 
 
 
@@ -88,11 +87,7 @@ By responding to the variable soil environments in which they are grown, the roo
 		variety_set_ = r1$Set2,
 		yield = r1$GY * 10,
 		dmy_total = r1$Biomass * 10,
-		harvest_index = r1$HI * 100,
-		rld_0_15_ = r1$RLD_A,
-		rld_15_30_ = r1$RLD_B,
-		rld_30_45_ = r1$RLD_C,
-		rld_45_60_ = r1$RLD_D
+		harvest_index = r1$HI * 100
 	)
 
 	# some plots have NDVI/CT observations but no harvest data
@@ -156,11 +151,12 @@ By responding to the variable soil environments in which they are grown, the roo
 	d$record_id <- 1:nrow(d)
 
 	# dates are "dd-Mon" without year; the year is taken from the experiment code
+	# DAS in source = days after sowing (for PTR, nursery sowing, matching planting_date)
 	ndvi <- data.frame(
 		trial_id = r3$Experiment,
 		plot_id = as.character(r3$Plot),
 		date = as.character(as.Date(paste0("20", substr(r3$Experiment, 1, 2), "-", r3$Date), "%Y-%d-%b")),
-		DAS_ = r3$DAS,
+		DAP = as.integer(r3$DAS),
 		NDVI = r3$NDVI
 	)
 	ct <- data.frame(
@@ -169,7 +165,15 @@ By responding to the variable soil environments in which they are grown, the roo
 		date = as.character(as.Date(paste0("20", substr(r4$Experiment, 1, 2), "-", r4$Date), "%Y-%d-%b")),
 		canopy_temp_ = r4$CT
 	)
-	dlong <- carobiner::bindr(ndvi, ct)
+	rld <- data.frame(
+		trial_id = rep(r1$Expt1, 4),
+		plot_id = rep(as.character(r1$Plot), 4),
+		depth_top = rep(c(0, 15, 30, 45), each = nrow(r1)),
+		depth_bottom = rep(c(15, 30, 45, 60), each = nrow(r1)),
+		root_length_density_ = c(r1$RLD_A, r1$RLD_B, r1$RLD_C, r1$RLD_D)
+	)
+	rld <- rld[!is.na(rld$root_length_density_), ]
+	dlong <- carobiner::bindr(ndvi, ct, rld)
 	dlong <- merge(dlong, d[, c("trial_id", "plot_id", "record_id")], by=c("trial_id", "plot_id"))
 	dlong$trial_id <- dlong$plot_id <- NULL
 

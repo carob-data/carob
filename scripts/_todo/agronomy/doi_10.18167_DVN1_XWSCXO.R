@@ -36,14 +36,13 @@
 # bunch_emergence_date_: date banana bunch fully emerged from pseudostem, date (YYYY-MM-DD).
 # hands_per_bunch_: number of hands per banana bunch at flowering, count (integer).
 # fingers_per_bunch_: number of fingers (fruits) per banana bunch at flowering, count (integer).
-# pseudostem_circ10_flowering_: pseudostem circumference 10 cm above soil surface at flowering, cm.
-# pseudostem_circ100_flowering_: pseudostem circumference 100 cm above soil surface at flowering, cm.
 # functional_leaves_: number of functional leaves at flowering, count (integer).
 # bunch_fwy_: fresh harvested banana bunch weight per hectare (directly measured Bunch_FM_g normalized by plant_density 1250 plants/ha), kg/ha.
 # bunch_dmy_: dry harvested banana bunch weight per hectare (Bunch_DM_g normalized by plant_density 1250 plants/ha), kg/ha.
 # banana_id_: individual banana mat/plant identifier on long growth records, character.
 # banana_cycle_: banana crop cycle (1, 2, or 3) on long growth records, integer.
-# pseudostem_circ10_: repeated pseudostem circumference measured 10 cm above soil surface, cm.
+# pseudostem_circ10_: pseudostem circumference measured 10 cm above soil surface (repeated in C10 and at flowering), cm.
+# pseudostem_circ100_: pseudostem circumference measured 100 cm above soil surface (at flowering), cm.
 # leaf_C_: carbon concentration in banana leaves (Cycle 3), mg/g.
 # cover_part_: cover-crop or undergrowth compartment sampled (Arachis repens, Green/Senescent Brachiaria m., Senescent Arachis repens, Weeds, Roots), character.
 # cover_biomass_: dry biomass of cover_part_, kg/ha.
@@ -267,8 +266,6 @@ A tropical cyclone occurring in September 2022 affected the experiment, resultin
 		plant_height = plants$plant_height,
 		hands_per_bunch_ = plants$hands_per_bunch_,
 		fingers_per_bunch_ = plants$fingers_per_bunch_,
-		pseudostem_circ10_flowering_ = plants$pseudostem_circ10_flowering_,
-		pseudostem_circ100_flowering_ = plants$pseudostem_circ100_flowering_,
 		functional_leaves_ = plants$functional_leaves_,
 		yield_part = "fruit",
 		yield_isfresh = TRUE,
@@ -322,7 +319,21 @@ A tropical cyclone occurring in September 2022 affected the experiment, resultin
 		soil_C_total = as.numeric(r4$Total_C_Content)
 	)
 
-	dlong <- carobiner::bindr(growth, cover, soil)
+	## Flowering-stage pseudostem circumference observations (moved from wide to long)
+	fl_long <- data.frame(
+		trial_id = "Neufchateau",
+		plot_id = plants$plot_id,
+		date = plants$flowering_date,
+		DAP = as.integer(as.Date(plants$flowering_date) - plant_day0),
+		growth_stage = "flowering",
+		banana_id_ = plants$plant_id_,
+		banana_cycle_ = plants$cycle_,
+		pseudostem_circ10_ = plants$pseudostem_circ10_flowering_,
+		pseudostem_circ100_ = plants$pseudostem_circ100_flowering_
+	)
+	fl_long <- fl_long[!is.na(fl_long$pseudostem_circ10_) | !is.na(fl_long$pseudostem_circ100_), ]
+
+	dlong <- carobiner::bindr(growth, fl_long, cover, soil)
 
 	## Daily weather (1.Climate.xlsx: NCT_2021_2022)
 	r5 <- carobiner::read.excel(ff[basename(ff) == "1.Climate.xlsx"], sheet="NCT_2021_2022", na=c("", "NA"), col_types="text")

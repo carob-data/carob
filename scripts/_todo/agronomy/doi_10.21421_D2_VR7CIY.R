@@ -18,21 +18,13 @@
 ## NOT PROCESSED
 # All sheets, Treatment no: numeric treatment code.
 # 30 DAS, 60 DAS, and soil sheets, Plot no / Code no: inconsistent plot ids and lab sample ids.
+# Harvest sheet: Pod weight (g/plant) and Seed weight (g/plant); 30 DAS sheet: Nodules dry weight, Root dry weight, Shoot dry weight (per plant); 60 DAS sheet: Leaf weight, Pod weight, Stem weight, Root weight (g/plant) — per-plant weights without plant density cannot be converted to weight per unit land area (kg/ha).
 
 ## NEW VARIABLES
-# pod_weight_harvest_g_plant_: pod dry weight at harvest (g/plant).
-# pod_number_harvest_: pods per plant at harvest.
-# seed_mass_g_plant_: seed weight per plant at harvest (g/plant; distinct from 1000-seed weight).
 # seed_number_plant_: seeds per plant at harvest.
 # branch_number_: branches per plant at 60 DAS.
-# pod_number_plant_: pods per plant at 60 DAS.
-# pod_weight_g_plant_: pod weight at 60 DAS (g/plant).
-# leaf_weight_g_: leaf weight at 60 DAS (g/plant).
-# stem_weight_g_plant_: stem weight at 60 DAS (g/plant).
-# root_weight_g_plant_: root dry weight (g/plant, at 30 and 60 DAS in long).
+# pod_number_plant_: pods per plant (at 60 DAS and harvest in long).
 # leaf_area_cm2_: leaf area at 60 DAS (cm2/plant).
-# nodule_dry_weight_: nodule dry weight at 30 DAS as recorded (docx says g, values 21-77 likely mg/plant).
-# shoot_weight_g_plant_: shoot dry weight at 30 DAS (g/plant).
 # dehydrogenase_: soil dehydrogenase activity at harvest (ug TPF/g soil/24 h).
 
 
@@ -90,9 +82,6 @@ This data set contain replicated observations on PGP capabilities of five strain
 		dmy_residue = as.numeric(r1[["Stover yield"]]) * 1000,
 		dmy_total = as.numeric(r1[["Dry matter"]]) * 1000,
 		seed_weight = as.numeric(r1[["Thousand seed weight"]]),
-		pod_weight_harvest_g_plant_ = as.numeric(r1[["Pod weight"]]),
-		pod_number_harvest_ = as.numeric(r1[["Pod number"]]),
-		seed_mass_g_plant_ = as.numeric(r1[["Seed weight"]]),
 		seed_number_plant_ = as.numeric(r1[["Seed number"]]),
 		inoculated = trt != "Control",
 		inoculant = ifelse(trt == "Control", NA_character_, trt),
@@ -123,10 +112,7 @@ This data set contain replicated observations on PGP capabilities of five strain
 	l30 <- data.frame(
 		record_id = rid(r3$Treatments, r3[["Replication number"]]),
 		DAP = 30L,
-		nodule_plant = as.numeric(r3[["No of nodules per plant"]]),
-		nodule_dry_weight_ = as.numeric(r3[["Nodules dry weight"]]),
-		root_weight_g_plant_ = as.numeric(r3[["Root dry weight"]]),
-		shoot_weight_g_plant_ = as.numeric(r3[["Shoot dry weight"]])
+		nodule_plant = as.numeric(r3[["No of nodules per plant"]])
 	)
 	l60 <- data.frame(
 		record_id = rid(r2$Treatment, r2[["Replication number"]]),
@@ -134,12 +120,14 @@ This data set contain replicated observations on PGP capabilities of five strain
 		plant_height = as.numeric(r2[["Plant height"]]),
 		branch_number_ = as.numeric(r2[["No of branches"]]),
 		pod_number_plant_ = as.numeric(r2[["Pod number"]]),
-		leaf_weight_g_ = as.numeric(r2[["Leaf weight"]]),
-		pod_weight_g_plant_ = as.numeric(r2[["Pod weight"]]),
-		stem_weight_g_plant_ = as.numeric(r2[["Stem weight"]]),
-		root_weight_g_plant_ = as.numeric(r2[["Root weight"]]),
 		leaf_area_cm2_ = as.numeric(r2[["Leaf area"]])
 	)
+	l_har <- data.frame(
+		record_id = d$record_id,
+		growth_stage = "harvest",
+		pod_number_plant_ = as.numeric(r1[["Pod number"]])
+	)
+	l_har <- l_har[!is.na(l_har$pod_number_plant_), ]
 	l_sf <- data.frame(
 		record_id = rid(r5$Treatment, r5[["Replication number"]]),
 		growth_stage = "flowering",
@@ -168,7 +156,7 @@ This data set contain replicated observations on PGP capabilities of five strain
 	)
 	l_sh_all <- merge(l_sh, l_bio, by=c("record_id", "growth_stage", "depth_top", "depth_bottom"), all=TRUE)
 
-	dlong <- carobiner::bindr(l30, l60, l_sf, l_sh_all)
+	dlong <- carobiner::bindr(l30, l60, l_har, l_sf, l_sh_all)
 
 	carobiner::write_files(path, meta, d, long=dlong)
 }

@@ -21,7 +21,6 @@
 # npk_g_tree_month_: NPK product applied per tree per month (g/tree/month)
 # kcl_g_tree_month_: KCl applied per tree per month from the 5th month (g/tree/month)
 # cycle_: crop cycle number (1, 2, or 3)
-# stage_: phenological/measurement stage (first_leaf, follower, flowering, sigatoka, harvest)
 # pseudostem_girth50_: pseudostem girth 50 cm above corm (cm)
 # pseudostem_girth100_: pseudostem girth 100 cm above corm (cm)
 # emitted_leaves_: cumulative number of emitted leaves
@@ -136,7 +135,7 @@ An agronomic trial designed to identify the varieties best suited to the grower'
 	}
 
 	n <- nrow(r)
-	mk <- function(cycle_, stage_, date = rep(NA_character_, n),
+	mk <- function(cycle_, growth_stage, date = rep(NA_character_, n),
 			flowering_date = rep(NA_character_, n), harvest_date = rep(NA_character_, n),
 			flowering_days = rep(NA_real_, n), harvest_days = rep(NA_real_, n),
 			plant_height = rep(NA_real_, n), pseudostem_girth50_ = rep(NA_real_, n),
@@ -156,7 +155,7 @@ An agronomic trial designed to identify the varieties best suited to the grower'
 			trial_id = d$trial_id,
 			plot_id = d$plot_id,
 			cycle_ = as.integer(cycle_),
-			stage_ = as.character(stage_),
+			growth_stage = as.character(growth_stage),
 			date = date,
 			flowering_date = flowering_date,
 			harvest_date = harvest_date,
@@ -186,7 +185,7 @@ An agronomic trial designed to identify the varieties best suited to the grower'
 			sigatoka_leaf6_rank_ = sigatoka_leaf6_rank_,
 			youngest_necrotic_leaf_ = youngest_necrotic_leaf_
 		)
-		val_cols <- setdiff(names(out), c("record_id", "trial_id", "plot_id", "cycle_", "stage_"))
+		val_cols <- setdiff(names(out), c("record_id", "trial_id", "plot_id", "cycle_", "growth_stage"))
 		keep <- rowSums(!is.na(out[, val_cols])) > 0
 		out[keep, ]
 	}

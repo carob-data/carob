@@ -17,19 +17,12 @@
 
 ## NOT PROCESSED
 # Metadata docx files: documentation used to verify units.
+# Harvest sheet: Pod weight (g/plant) and Seed weight (g/plant); 30 DAS sheet: Nodule weight (mg/plant), Root weight, Shoot weight (g/plant); 60 DAS sheet: Pod weight (g/plant), Leaf weight (g/plant), Stem weight (g/plant) â€” per-plant weights without plant density cannot be converted to weight per unit land area (kg/ha).
 
 ## NEW VARIABLES
-# pod_weight_harvest_g_plant_: pod weight at harvest (g/plant).
-# seed_weight_g_plant_: seed weight per plant at harvest (g/plant; distinct from 1000-seed weight).
 # seed_number_plant_: seeds per plant at harvest.
-# nodule_weight_mg_plant_: nodule dry weight at 30 DAS (mg/plant).
-# root_weight_30_das_: root weight at 30 DAS as recorded (docx states g/plant, values 160-213 likely mg/plant).
-# shoot_weight_g_plant_: shoot weight at 30 DAS (g/plant).
 # pod_number_plant_: pods per plant at 60 DAS.
-# pod_weight_g_plant_: pod weight at 60 DAS (g/plant).
 # leaf_area_cm2_: leaf area at 60 DAS (cm2/plant).
-# leaf_weight_g_: leaf weight at 60 DAS (g/plant).
-# stem_weight_g_plant_: stem weight at 60 DAS (g/plant).
 # dehydrogenase_: soil dehydrogenase activity at harvest (ug TPF g-1 soil 24 h-1).
 
 
@@ -87,8 +80,6 @@ The experiment was done for two consecutive post-rainy cropping seasons in 2012â
 		inoculated = trt != "Control",
 		rep = as.integer(r[["Replication number"]]),
 		planting_date = season_yr(r$Year),
-		pod_weight_harvest_g_plant_ = as.numeric(r[["Pod weight"]]),
-		seed_weight_g_plant_ = as.numeric(r[["Seed weight"]]),
 		seed_number_plant_ = as.numeric(r[["Seed no"]]),
 		seed_weight = as.numeric(r[["Thousand seed weight"]]),
 		yield = as.numeric(r[["Grain yield"]]) * 1000,
@@ -127,10 +118,7 @@ The experiment was done for two consecutive post-rainy cropping seasons in 2012â
 	d30 <- data.frame(
 		record_id = rid(r30),
 		DAP = 30L,
-		nodule_plant = as.numeric(r30[["Nodules number"]]),
-		nodule_weight_mg_plant_ = as.numeric(r30[["Nodule weight"]]),
-		root_weight_30_das_ = as.numeric(r30[["Root weight"]]),
-		shoot_weight_g_plant_ = as.numeric(r30[["Shoot weight"]])
+		nodule_plant = as.numeric(r30[["Nodules number"]])
 	)
 
 	f60 <- ff[basename(ff) == "Effect of the three Streptomyces sp 60das.xlsx"]
@@ -138,18 +126,13 @@ The experiment was done for two consecutive post-rainy cropping seasons in 2012â
 	# 2013/14: Leaf area holds gram weights and Leaf weight holds cm2 areas
 	swap <- trimws(as.character(r60$Year)) == "2013/14"
 	area <- as.numeric(r60[["Leaf area"]])
-	wt <- as.numeric(r60[["Leaf weight"]])
 	area[swap] <- as.numeric(r60[["Leaf weight"]])[swap]
-	wt[swap] <- as.numeric(r60[["Leaf area"]])[swap]
 	d60 <- data.frame(
 		record_id = rid(r60),
 		DAP = 60L,
 		plant_height = as.numeric(r60[["Plant height"]]),
 		pod_number_plant_ = as.numeric(r60[["Pod number"]]),
-		pod_weight_g_plant_ = as.numeric(r60[["Pod weight"]]),
-		leaf_area_cm2_ = area,
-		leaf_weight_g_ = wt,
-		stem_weight_g_plant_ = as.numeric(r60[["Stem weight"]])
+		leaf_area_cm2_ = area
 	)
 
 	dlong <- carobiner::bindr(d30, d60)

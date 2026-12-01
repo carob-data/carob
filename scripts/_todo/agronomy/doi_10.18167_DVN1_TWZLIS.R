@@ -66,7 +66,6 @@
 
 ## NEW VARIABLES
 # - ear_yield_: RDEPI, dry maize ear yield (kg/ha).
-# - emerged_density_: DENL, maize plant density after emergence/thinning (plants/ha).
 # - lodged_density_: NPVER, density of lodged/broken maize plants at maturity (plants/ha).
 # - striga_density_: NPSTR, density of maize plants attacked by Striga spp. (plants/ha).
 # - soil_fertility_class_: Classe fertilité étude, study soil fertility stratum ("degraded", "fertile").
@@ -276,8 +275,6 @@ Essais mis en place chez des producteurs dans deux grappes de villages du Nord C
 		OM_type = ifelse(r$OM_used, "farmyard manure", "none"),
 		# Protocol: 4 t/ha manure in NI2; 0 where none applied; rate unknown for 6 NP rows with OM
 		OM_amount = ifelse(r$modalite == "NI2" & r$OM_used, 4000, ifelse(!r$OM_used, 0, NA_real_)),
-		emerged_density_ = r$denl,
-		plant_density = r$denr,
 		cob_density = r$cob_ha,
 		lodged_density_ = r$lodged_ha,
 		striga_infected = r$striga_ha > 0,
@@ -345,7 +342,14 @@ Essais mis en place chez des producteurs dans deux grappes de villages du Nord C
 		severity_scale = "1-10",
 		stringsAsFactors = FALSE
 	)
-	dlong <- rbind(dl_h1, dl_h2, dl_w1, dl_w2, dl_w3)
+	dl_den <- data.frame(
+		record_id = rep(d$record_id, 2),
+		growth_stage = rep(c("emergence", "harvest"), each = nrow(d)),
+		plant_density = c(r$denl, r$denr),
+		stringsAsFactors = FALSE
+	)
+	dl_den <- dl_den[!is.na(dl_den$plant_density), ]
+	dlong <- carobiner::bindr(dl_h1, dl_h2, dl_w1, dl_w2, dl_w3, dl_den)
 
 	# Daily weather table:
 	# 1) Hourly synoptic data from Station IRAD de Bocklé (Sanguéré), Garoua -> aggregated to daily

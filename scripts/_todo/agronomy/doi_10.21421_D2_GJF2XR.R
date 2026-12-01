@@ -18,12 +18,11 @@
 # Antagonistic potential of the four actinomycetes.xlsx: in vitro dual-culture ratings.
 # Production of extracellular enzymes and plant growth.xlsx: in vitro enzyme/metabolite ratings.
 # Metadata docx files: documentation used to verify units.
+# Agronomic sheet: Leaf weight (g/plant) and Shoot weight (g/plant) at 60 DAS — per-plant weights without plant density cannot be converted to weight per unit land area (kg/ha).
 
 ## NEW VARIABLES
 # leaf_area_cm2_: leaf area at 60 DAS (cm2/plant).
-# leaf_weight_g_: leaf weight at 60 DAS (g/plant).
 # pod_number_plant_: pods per plant at 60 DAS.
-# shoot_weight_g_plant_: shoot weight at 60 DAS (g/plant).
 # seed_number_plant_: seeds per plant at harvest.
 
 
@@ -82,9 +81,7 @@ A total of 89 actinomycetes were screened for their antago-nistic activity again
 		harvest_days = 100,
 		nodule_plant = as.numeric(r[["Nod number per plant"]]),
 		leaf_area_cm2_ = as.numeric(r[["Leaf area"]]),
-		leaf_weight_g_ = as.numeric(r[["Leaf weight"]]),
 		pod_number_plant_ = as.numeric(r[["Pod number per plant"]]),
-		shoot_weight_g_plant_ = as.numeric(r[["Shoot weight"]]),
 		plant_height = as.numeric(r[["Plant height"]]),
 		seed_weight = as.numeric(r[["Seed weight"]]),
 		seed_number_plant_ = as.numeric(r[["Number of seeds"]]),
