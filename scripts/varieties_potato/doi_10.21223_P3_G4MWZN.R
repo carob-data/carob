@@ -1,23 +1,14 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Two diploid-potato vitamin C trials (La Victoria, Huancayo, Junin and Aco, Paucartambo, Pasco, Peru), both field RCBDs with 10 plants on 2.7 m2.
-# Processed using shared CIP HIDAP helper process_cip_lbvars(), then augmented with vitamin_C (ASC_FW, mg/100g FW), tuber_ascorbate_dw_ (ASC_DW, mg/100g DW), selection_cycle_, per-replicate soil samples for La Victoria, and Crop_management planting/harvest dates for Aco.
-# AVDM (%) is stored as yield_moisture = 100 - AVDM (computed by process_cip_lbvars()).
-# Aco soil_P is 299.38 mg/kg (above terminag max 200; kept as recorded).
-
 ## ISSUES
-# No tuber yield, fertilizer rate, or irrigation statement.
-# La Victoria Crop_management planting/harvest cells are blank; Minimal begin/end dates (2016-01-19 / 2016-06-09) are retained.
-# Aco soil_P is 299.38 mg/kg (above terminag max 200); kept as recorded.
-
-## NOT PROCESSED
-# Weather_data (15-minute HOBO, rain has no unit), Crop_management sprays, soil total N %, other micronutrients, guano sample (Data5), Summary, Original_laboratory, Data_dictionary.xls.
+# No yield, fertilizer or irrigation information.
+# La Victoria planting/harvest dates are not in Crop_management; begin/end dates from the Minimal sheet are used.
+# Soil P in Aco (299 mg/kg) is above the normal range; kept as recorded.
 
 ## NEW VARIABLES
-# selection_cycle_: recurrent-selection cycle (La Victoria from Material_List; Aco from Fieldbook OBS).
-# tuber_ascorbate_dw_: ascorbic acid concentration (mg/100g dry weight). (Fresh weight ASC_FW is stored in standard vitamin_C in mg/100g FW.)
+# selection_cycle_: recurrent-selection cycle of each clone (Cycle_0, Cycle_I, Cycle_2, Cycle_3).
+# tuber_ascorbate_dw_: tuber ascorbic acid (vitamin C) content (mg/100g dry weight).
 
 
 carob_script <- function(path) {
@@ -36,16 +27,16 @@ The purpose of this study was to estimate the genetic gains of three cycles of r
 		data_organization = "CIP",
 		publication = NA,
 		project = "Advancing Achievements in Breeding for Early, Resilient and Nutritious Potato and Sweetpotato; Bio-fortified potato varieties to help overcome micronutrient malnutrition in East Africa",
-		design = "Randomized Complete Block Design (RCBD)",
+		design = "RCBD",
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield_moisture;vitamin_C;tuber_ascorbate_dw_",
 		notes = NA,
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
-		carob_effort = 0
+		carob_contributor =  "Maryam Yahya",
+		carob_date = "2026-12-01",
+		carob_LLM = "Claude Opus 5.5",
+		carob_completion = 90,
+		carob_effort = 1.0
 	)
 
 	proc <- carobiner::get_function("process_cip_lbvars", path, group)
