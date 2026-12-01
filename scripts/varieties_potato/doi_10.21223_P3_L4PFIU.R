@@ -1,21 +1,12 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Two diploid-potato yield trials (La Victoria, Huancayo, Junin and Aco, Paucartambo, Pasco, Peru), both RCBD with four replicates and 2.7 m2 plots.
-# Processed using shared CIP HIDAP helper process_cip_lbvars(), which reads Minimal, Installation, Fieldbook (yield, plant_density, tuber_density), internal Material_List (variety, parents), and Soil_analysis (pH, SOM, P, K, sand, silt, clay); augmented here with Crop_management planting/harvest dates, selection_cycle_, and soil_texture.
-# Aco soil_P is 299.38 mg/kg (above terminag max 200; kept as recorded).
-
 ## ISSUES
-# No fertilizer rate, irrigation statement, or yield moisture reported.
-# Some plots have NA yield.
-# Soil_P in Aco is 299.38 mg/kg (above terminag max 200); kept as recorded.
-
-## NOT PROCESSED
-# Weather_data (15-minute HOBO, rain has no unit), Crop_management sprays, total N %, other soil nutrients, Summary sheet, Data_dictionary.xls.
+# No fertilizer, irrigation or dry matter information.
+# Soil P in Aco (299 mg/kg) is above the normal range; kept as recorded.
 
 ## NEW VARIABLES
-# selection_cycle_: recurrent-selection cycle on the material list (Cycle_0, Cycle_I, Cycle_2, Cycle_3).
+# selection_cycle_: recurrent-selection cycle of each clone (Cycle_0, Cycle_I, Cycle_2, Cycle_3).
 
 
 carob_script <- function(path) {
@@ -30,20 +21,20 @@ The purpose of this study was to estimate the genetic gains of three cycles of r
 	group <- "varieties_potato"
 	ff <- carobiner::get_data(uri, path, group)
 
-	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=2,
+	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=3,
 		data_organization = "CIP",
 		publication = NA,
 		project = "Advancing Achievements in Breeding for Early, Resilient and Nutritious Potato and Sweetpotato",
-		design = "Randomized Complete Block Design (RCBD)",
+		design = "RCBD",
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield",
 		notes = NA,
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
-		carob_effort = 0
+		carob_contributor = "Maryam Yahya",
+		carob_date = "2026-12-01",
+		carob_LLM = "Claude Opus 5.5",
+		carob_completion = 90,
+		carob_effort = 1.0
 	)
 
 	proc <- carobiner::get_function("process_cip_lbvars", path, group)
@@ -68,7 +59,7 @@ The purpose of this study was to estimate the genetic gains of three cycles of r
 		d$planting_date <- as.character(as.Date(r4$Date[r4$Intervention_type == "Planting"][1]))
 		d$harvest_date <- as.character(as.Date(r4$Date[r4$Intervention_type == "Harvest"][1]))
 		d$soil_texture <- tex
-		d$yield_moisture <- NULL
+		d$yield_moisture <- as.numeric(NA)
 		d$on_farm <- FALSE
 		d$irrigated <- NA
 		d
