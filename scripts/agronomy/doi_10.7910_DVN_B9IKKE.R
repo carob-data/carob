@@ -25,17 +25,17 @@
 # Remaining messages: missing coordinates/dates/fertilizer, new variables.
 
 ## NEW VARIABLES
-# photosynthesis_: leaf photosynthesis at flowering (umol/m2/s)
-# gs_: stomatal conductance at flowering (mol/m2/s)
+# photosynthesis: leaf photosynthesis at flowering (umol/m2/s)
+# gs: stomatal conductance at flowering (mol/m2/s)
 # mobilization_eff_: stem carbohydrate mobilization efficiency (ME, %)
 # stem_reserve_mob_: stem reserve mobilization (SRM, %), Patna
 # plant_height_flowering_: plant height at flowering (cm), IRRI
-# stem_dw10_flowering_, stem_dw10_maturity_: dry weight of 10 stems (g), IRRI
-# stem_dw_anthesis_, stem_dw_maturity_: stem dry weight (g), Patna
-# stem_length_anthesis_, stem_length_maturity_: stem length (cm), Patna
-# ssw_anthesis_, ssw_maturity_: specific stem weight, Patna
-# stem_sugar_flowering_, stem_sugar_maturity_: stem soluble sugar (mg/g), IRRI
-# stem_starch_flowering_, stem_starch_maturity_: stem starch (mg/g), IRRI
+# stem_dw10, stem_dw10: dry weight of 10 stems (g), IRRI
+# stem_dw, stem_dw: stem dry weight (g), Patna
+# stem_length, stem_length: stem length (cm), Patna
+# ssw: specific stem weight, Patna
+# stem_sugar, stem_sugar: stem soluble sugar (mg/g), IRRI
+# stem_starch, stem_starch: stem starch (mg/g), IRRI
 
 
 
@@ -60,13 +60,13 @@ Harvest index is an important component of grain yield and is typically reduced 
 		project = NA,
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "variety;drought_stress",
+		treatment_vars = "variety;stress",
 		response_vars = "yield;harvest_index", 
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Cedric Ngakou",
+		carob_date = "2026-11-30",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 65,
-		carob_effort = 0
+		carob_effort = 2
 	)
 
 	f1 <- ff[basename(ff) == "IRRI both trts all traits.xlsx"]
@@ -87,15 +87,15 @@ Harvest index is an important component of grain yield and is typically reduced 
 		treatment = trt(r1$Trt),
 		plot = r1$Plot,
 		harvest_index = r1$HI * 100,
-		plant_height_flowering_ = r1[["Plant ht - flowering"]],
+		plant_height_flowering = r1[["Plant ht - flowering"]],
 		plant_height = r1[["Plant ht - harvest"]],
-		stem_dw10_flowering_ = r1[["stem DW10 - flowering"]],
-		stem_dw10_maturity_ = r1[["stem DW10 - maturity"]],
-		mobilization_eff_ = r1$ME,
-		stem_sugar_flowering_ = r1[["stem sol sugar - 90DAS flowering"]],
-		stem_sugar_maturity_ = r1[["stem sol sugar -111DAS"]],
-		stem_starch_flowering_ = r1[["stem starch - 90DAS flowering"]],
-		stem_starch_maturity_ = r1[["stem starch -111DAS"]],
+		stem_dw_flowering = r1[["stem DW10 - flowering"]]/10,
+		stem_dw_maturity = r1[["stem DW10 - maturity"]]/10,
+		mobilization_eff = r1$ME,
+		stem_sugar_flowering = r1[["stem sol sugar - 90DAS flowering"]],
+		stem_sugar_maturity = r1[["stem sol sugar -111DAS"]],
+		stem_starch_flowering = r1[["stem starch - 90DAS flowering"]],
+		stem_starch_maturity= r1[["stem starch -111DAS"]],
 		flowering_days = r1$DTF,
 		dmy_residue = r1[["Straw biomass"]] * 10,
 		yield = r1$GY14 * 10,
@@ -107,8 +107,8 @@ Harvest index is an important component of grain yield and is typically reduced 
 	d1$plot[i] <- NA
 	d1$plot <- as.integer(d1$plot)
 
-	r3 <- read.csv(f4)
-	r4 <- read.csv(f3)
+	r3 <- read.csv(f3)
+	r4 <- read.csv(f4)
 	k <- rbind(r3[, c("Season", "Plot", "Genotype", "Rep", "Trt")], r4[, c("Season", "Plot", "Genotype", "Rep", "Trt")])
 	k$Trt <- trt(k$Trt)
 	k <- unique(k)
@@ -118,10 +118,15 @@ Harvest index is an important component of grain yield and is typically reduced 
 	d1 <- merge(d1, k, by=c("year_season", "plot", "treatment"), all.x=TRUE)
 	d1$variety[!is.na(d1$variety_)] <- d1$variety_[!is.na(d1$variety_)]
 	d1$variety_ <- NULL
-
-	r4$treatment <- trt(r4$Trt)
-	ps <- data.frame(year_season = r4$Season, plot = r4$Plot, treatment = r4$treatment,
-		photosynthesis_ = r4[["Photosynthesis...flowering"]], gs_ = r4[["stomatal.conductance...flowering"]])
+     
+	
+	ps <- data.frame(
+		year_season = r3$Season, 
+		plot = r3$Plot, 
+		treatment = trt(r3$Trt),
+		photosynthesis = r3[["Photosynthesis...flowering"]],
+		gs = r3[["stomatal.conductance...flowering"]]
+		)
 	d1 <- merge(d1, ps, by=c("year_season", "plot", "treatment"), all.x=TRUE)
 
 	## Patna
@@ -136,42 +141,68 @@ Harvest index is an important component of grain yield and is typically reduced 
 		rep = as.integer(r2$Rep),
 		variety = r2$Genotype,
 		harvest_index = r2$HI,
-		photosynthesis_ = r2$Photosynthesis,
-		gs_ = r2[["stomatal conductance"]],
+		photosynthesis = r2$Photosynthesis,
+		gs = r2[["stomatal conductance"]],
 		flowering_days = r2$DTF,
 		stem_density = r2[["No of Tiller/m2"]] * 10000,
 		yield = r2[["GY g/m2"]] * 10,
 		dmy_residue = r2[["Straw biomass g/m2"]] * 10,
 		dmy_total = r2[["Biological yield g/m2"]] * 10,
 		plant_height = r2[["Plant ht"]],
-		stem_dw_anthesis_ = r2[["stem dry wt anthesis"]],
-		stem_dw_maturity_ = r2[["stem dry wt maturity"]],
-		stem_length_anthesis_ = r2[["stem length anthesis"]],
-		stem_length_maturity_ = r2[["stem length maturity"]],
-		ssw_anthesis_ = r2[["SSW anthesis"]],
-		ssw_maturity_ = r2[["SSW maturity"]],
-		stem_reserve_mob_ = r2$SRM,
-		mobilization_eff_ = r2$ME
+		stem_dw_anthesis = r2[["stem dry wt anthesis"]],
+		stem_dw_maturity = r2[["stem dry wt maturity"]],
+		stem_length_anthesis = r2[["stem length anthesis"]],
+		stem_length_maturity = r2[["stem length maturity"]]
+		#ssw_anthesis = r2[["SSW anthesis"]],
+		#ssw_maturity = r2[["SSW maturity"]],
+		#stem_reserve_mob = r2$SRM, # 
+		#mobilization_eff = r2$ME
 	)
 
 	d <- carobiner::bindr(d1, d2)
 	d$variety[d$variety == "WANNI DAHANALA"] <- "Wanni Dahanala"
 	d$variety[d$variety == "E Zi 124"] <- "E ZI 124"
-	d$drought_stress <- ifelse(d$treatment == "drought", "reproductive stage", "none")
+	d$stress <- ifelse(d$treatment == "drought", "drought", "none")
+	d$treatment = ifelse(d$treatment== "drought", "drought-reproductive stage", "well-watered")
 	d$season <- ifelse(grepl("WS", d$year_season), "wet", "dry")
 	d$planting_date <- substr(d$year_season, 1, 4)
 	d$trial_id <- paste(d$location, d$year_season, d$treatment, sep="_")
 	d$year_season <- NULL
 	d$plot_id <- as.character(d$plot)
 	d$plot <- NULL
-
+	d$record_id <- seq_len(nrow(d))
+ 
+	### Keep plant_height, dw_stems, stem_sugar, stem_starch and stem_length as long variable
+	dlong <- data.frame(
+		record_id = rep(d[["record_id"]], 5),
+		growth_stage = rep(c("flowering", "maturity", "anthesis", "flowering", "maturity"), each = nrow(d)),
+		DAP = rep(c(NA, NA,NA, 90L, 111L), each = nrow(d)),
+		plant_height = c(d[["plant_height_flowering"]],d[["plant_height"]], rep(c(NA,NA, NA), each = nrow(d)) ),
+		dw_stems = c(d[["stem_dw_flowering"]],d[["stem_dw_maturity"]], d[["stem_dw_anthesis"]], rep(c(NA,NA), each = nrow(d))),
+		stem_sugar = c(rep(c(NA, NA, NA), each = nrow(d)), d[["stem_sugar_flowering"]],d[["stem_sugar_maturity"]] ), 
+		stem_starch = c(rep(c(NA, NA, NA), each = nrow(d)), d[["stem_starch_flowering"]],d[["stem_starch_maturity"]]), 
+		stem_length = c(rep(NA, nrow(d)), d[["stem_length_maturity"]], d[["stem_length_anthesis"]], rep(c(NA, NA), each = nrow(d)) )
+	)
+	
+	keep_Name <- names(d)[!grepl("plant_height|stem_dw|stem_length|stem_sugar|stem_starch", names(d))]
+	d <- d[, keep_Name]
 	d$crop <- "rice"
 	d$yield_part <- "grain"
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
-	d$longitude <- ifelse(d$country == "Philippines", 121.2536, 85.0844)
-	d$latitude <- ifelse(d$country == "Philippines", 14.1675, 25.5941)
-	d$geo_from_source <- FALSE
+	d$irrigated <- TRUE
+	d$K_fertilizer <- ifelse(d$location== "ICAR-RCER, Patna", 60/2.29, 14)
+	d$N_fertilizer <- ifelse(d$location== "ICAR-RCER, Patna", 120, 100)
+	d$P_fertilizer <- ifelse(d$location== "ICAR-RCER, Patna", 40/1.2051, 14)
+	d$harvest_date <- NA
+	d$plant_spacing <- (15+20)/2
+	d$row_spacing <- (20+25)/2
+	d$N_splits <- ifelse(d$location== "ICAR-RCER, Patna", 3L, 2L)
+	d$planting_method <- "transplanting"
+	d$flooded <- TRUE
+	d$longitude <- ifelse(d$country == "Philippines", 121.25000, 85.25)
+	d$latitude <- ifelse(d$country == "Philippines", 14.16667, 25.50)
+	d$geo_from_source <- TRUE # from publication
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, long = dlong)
 }
