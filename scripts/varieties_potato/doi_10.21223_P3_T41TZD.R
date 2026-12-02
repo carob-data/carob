@@ -1,16 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Drought trial at Jodhpur, Rajasthan, India. Processed using shared CIP HIDAP helper process_cip_lbvars(), then augmented with irrigation_number (8 vs 5 irrigations), TTYNA yield (t/ha -> kg/ha), plant_height, plants_emerged_, leaf_number_, and densities per 6 m2 plot.
-# Planting day in the description is 5 November 2012. End date 2014 in Minimal is the project window, not a harvest date, so harvest_date is omitted.
-
 ## ISSUES
-# The description calls the layout a strip plot; Installation says Split Plot with Plots in RCBD (SPRCBD).
-# No fertilizer rate and no harvest date.
-
-## NOT PROCESSED
-# Organoleptic.xlsx (panelist class counts, not plot scores), Summary sheet, Dictionary.xls, NTP (all 50 tubers planted).
+# The description says strip plot; the Installation sheet says split plot (SPRCBD), which is used.
+# No fertilizer information and no harvest date.
 
 ## NEW VARIABLES
 # plants_emerged_: percent of plants emerged (%).
@@ -33,16 +26,16 @@ Eight CIP-bred potato clones (V1 = 392745.7, V2 = 392780.1, V3 = 397006.18, V4 =
 		data_organization = "CIP",
 		publication = NA,
 		project = NA,
-		design = "Split Plot with Plots in RCBD (SPRCBD)",
+		design = "split-plot",
 		data_type = "experiment",
 		treatment_vars = "variety;irrigation_number",
 		response_vars = "yield;plant_height;yield_moisture",
 		notes = NA,
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
-		carob_effort = 0
+		carob_contributor = "Maryam Yahya",
+		carob_date = "2026-12-02",
+		carob_LLM = "Claude Opus 5.5",
+		carob_completion = 85,
+		carob_effort = 2.0
 	)
 
 	proc <- carobiner::get_function("process_cip_lbvars", path, group)
@@ -68,8 +61,7 @@ Eight CIP-bred potato clones (V1 = 392745.7, V2 = 392780.1, V3 = 397006.18, V4 =
 	d$adm2 <- carobiner::fix_name(d$adm2, "title")
 	d$location <- "Jodhpur"
 	d$planting_date <- "2012-11-05"
-	d$harvest_date <- NULL
+	d$harvest_date <- as.character(NA)
 	d$on_farm <- FALSE
-
 	carobiner::write_files(path, meta, d)
 }
