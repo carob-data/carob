@@ -35,7 +35,7 @@ Evaluation of undersowing vetch in sorghum for intensifying existing production 
 		project = "Reducing land degradation and farmers' vulnerability to climate change in the highland dry areas of north-western Ethiopia",
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "treatment",
+		treatment_vars = "intercrops",
 		response_vars = "yield",
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-12-02",
