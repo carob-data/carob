@@ -58,7 +58,7 @@ Data from a field experiment in the banana agroecosystems of Martinique (Lesser 
 		response_vars = "decomposition;litter_mass_loss;ground_cover",
 		notes = NA,
 		carob_contributor = "Cedric Ngakou",
-		carob_date = "2026-02-12",
+		carob_date = "2026-12-02",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 2
