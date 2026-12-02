@@ -7,9 +7,9 @@
 # Dry matter differs slightly between the mineral and vitamin C files; the mineral file is used for yield_moisture.
 
 ## NEW VARIABLES
-# tuber_<element>_fw_: tuber mineral content (mg/100g fresh weight) for Fe, Mn, B, Cu, Zn, Ca, Mg, K, P, S, Na.
-# tuber_ascorbate_dw_: tuber ascorbic acid (vitamin C) content (mg/100g dry weight).
-# dm_vitamin_c_: dry matter (%) from the vitamin C file.
+# tuber_<element>_fw: tuber mineral content (mg/100g fresh weight) for Fe, Mn, B, Cu, Zn, Ca, Mg, K, P, S, Na.
+# tuber_ascorbate_dw: tuber ascorbic acid (vitamin C) content (mg/100g dry weight).
+# dm_vitamin_c: dry matter (%) from the vitamin C file.
 
 carob_script <- function(path) {
 
@@ -91,35 +91,35 @@ Laboratory assays for minerals and vitamin C were conducted on raw samples with 
 		yield_moisture = 100 - num(r1[[mc[13]]]),
 		# Dry-weight minerals converted from mg/kg to mg/g (terminag standard)
 		tuber_Fe = num(r1[[mc[14]]]) / 1000,
-		tuber_Fe_fw_ = num(r1[[mc[15]]]),
+		tuber_Fe_fw = num(r1[[mc[15]]]),
 		tuber_Mn = num(r1[[mc[16]]]) / 1000,
-		tuber_Mn_fw_ = num(r1[[mc[17]]]),
+		tuber_Mn_fw = num(r1[[mc[17]]]),
 		tuber_B = num(r1[[mc[18]]]) / 1000,
-		tuber_B_fw_ = num(r1[[mc[19]]]),
+		tuber_B_fw = num(r1[[mc[19]]]),
 		tuber_Cu = num(r1[[mc[20]]]) / 1000,
-		tuber_Cu_fw_ = num(r1[[mc[21]]]),
+		tuber_Cu_fw = num(r1[[mc[21]]]),
 		tuber_Zn = num(r1[[mc[22]]]) / 1000,
-		tuber_Zn_fw_ = num(r1[[mc[23]]]),
+		tuber_Zn_fw = num(r1[[mc[23]]]),
 		tuber_Ca = num(r1[[mc[24]]]) / 1000,
-		tuber_Ca_fw_ = num(r1[[mc[25]]]),
+		tuber_Ca_fw = num(r1[[mc[25]]]),
 		tuber_Mg = num(r1[[mc[26]]]) / 1000,
-		tuber_Mg_fw_ = num(r1[[mc[27]]]),
+		tuber_Mg_fw = num(r1[[mc[27]]]),
 		tuber_K = num(r1[[mc[28]]]) / 1000,
-		tuber_K_fw_ = num(r1[[mc[29]]]),
+		tuber_K_fw = num(r1[[mc[29]]]),
 		tuber_P = num(r1[[mc[30]]]) / 1000,
-		tuber_P_fw_ = num(r1[[mc[31]]]),
+		tuber_P_fw = num(r1[[mc[31]]]),
 		tuber_S = num(r1[[mc[32]]]) / 1000,
-		tuber_S_fw_ = num(r1[[mc[33]]]),
+		tuber_S_fw = num(r1[[mc[33]]]),
 		tuber_Na = num(r1[[mc[34]]]) / 1000,
-		tuber_Na_fw_ = num(r1[[mc[35]]]),
+		tuber_Na_fw = num(r1[[mc[35]]]),
 		tuber_Al = num(r1[[mc[36]]]) / 1000,
 		tuber_Cd = num(r1[[mc[37]]]) / 1000,
 		tuber_Mo = num(r1[[mc[38]]]) / 1000,
 		tuber_Co = num(r1[[mc[39]]]) / 1000,
 		tuber_Ni = num(r1[[mc[40]]]) / 1000,
-		tuber_ascorbate_dw_ = num(r2[[names(r2)[13]]][vi]),
+		tuber_ascorbate_dw = num(r2[[names(r2)[13]]][vi]),
 		vitamin_C = num(r2[[names(r2)[14]]][vi]),
-		dm_vitamin_c_ = num(r2[[names(r2)[15]]][vi]),
+		dm_vitamin_c = num(r2[[names(r2)[15]]][vi]),
 		on_farm = FALSE,
 		is_survey = FALSE,
 		irrigated = NA,
