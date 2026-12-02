@@ -1,31 +1,16 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# The tab-separated fieldbooks are the data tables. The Excel Minerals sheet is not used.
-# Mineral and vitamin C columns are tuber concentrations, not fertilizer and not soil. Dry-weight minerals are mg/kg. Fresh-weight minerals and ascorbic acid are mg/100 g. Dry matter in the mineral file is percent. yield_moisture is 100 minus that value. The vitamin-file dry matter does not match it, so it stays as tuber_dry_matter_vitamin_.
-# Accession name is B3C1 for every row, so the variety is the CIP number. B3C1 is stored as population_.
-# Country, department, province, district, and locality are columns in the fieldbook. The Minimal sheet has the same place names, begin date 2003-12-04, and end date 2004-05-04, and blank latitude and longitude. The Dataverse bounding box publishes only south -11.8336 and west -75.4343. Those two values are used as the point. The installation design cell is blank. The description says a completely randomized design with three replications. The installation repetition count is 3. Plot size and spacing are blank. Crop management lists fertilizing, weed, pest, disease, and irrigation with no product or dose.
-
 ## ISSUES
-# No yield in the fieldbooks.
-# The coordinate is the bounding-box corner, not a plot GPS point.
-# Rows with no CIP number are dropped.
-# write_files: missing carob_contributor, yield, yield_part, irrigated, K_fertilizer, N_fertilizer, P_fertilizer. unknown variables: population_, tuber_Fe_dw_, tuber_Fe_fw_, tuber_Mn_dw_, tuber_Mn_fw_, tuber_B_dw_, tuber_B_fw_, tuber_Cu_dw_, tuber_Cu_fw_, tuber_Zn_dw_, tuber_Zn_fw_, tuber_Ca_dw_, tuber_Ca_fw_, tuber_Mg_dw_, tuber_Mg_fw_, tuber_K_dw_, tuber_K_fw_, tuber_P_dw_, tuber_P_fw_, tuber_S_dw_, tuber_S_fw_, tuber_Na_dw_, tuber_Na_fw_, tuber_ascorbate_dw_, tuber_ascorbate_fw_, tuber_dry_matter_vitamin_.
+# No yield, plot size, fertilizer or irrigation information.
+# Coordinates are the corner of the Dataverse bounding box (Minimal sheet has none).
+# Values below the detection limit (e.g. "< 0.2") are set to NA.
 
 ## NEW VARIABLES
-# population_: accession or population name when it is not the clone.
-# tuber_dry_matter_vitamin_: dry matter from the vitamin C file, percent.
-# tuber_<element>_dw_: tuber mineral, mg/kg dry weight.
-# tuber_<element>_fw_: tuber mineral, mg/100 g fresh weight.
-# tuber_ascorbate_dw_, tuber_ascorbate_fw_: ascorbic acid, mg/100 g.
-
-## NOT PROCESSED
-# 04_Datadictionary.txt and the Excel summary and notes sheets.
-# Crop_management: categories without a product or dose.
-# Breeder code is "-" in this file.
-# 03_Material_list.txt: not read. columns: CIP number. Observation records are missing from d until this file is standardized.
-# TVIT200312_MUQUI_B3C1_RanchaI.xls: not read. sheet Minimal (of 11): Factor, Value. Observation records are missing from d until this file is standardized.
+# population_: breeding population of the clone (B3C1 or B3C2).
+# tuber_<element>_fw_: tuber mineral content (mg/100g fresh weight).
+# tuber_ascorbate_dw_: tuber ascorbic acid (vitamin C) content (mg/100g dry weight).
+# tuber_dry_matter_vitamin_: dry matter (%) from the vitamin C file.
 
 
 carob_script <- function(path) {
@@ -49,11 +34,11 @@ Laboratory assessments of minerals and vitamin C were carried out on raw samples
 		treatment_vars = "variety",
 		response_vars = "tuber_Fe;tuber_Zn;vitamin_C",
 		notes = NA,
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 80,
-		carob_effort = 0
+		carob_contributor = "Maryam Yahya",
+		carob_date = "2026-12-02",
+		carob_LLM = "Claude Opus 5.5",
+		carob_completion = 90,
+		carob_effort = 2
 	)
 
 	read_txt <- function(f) {
@@ -102,12 +87,6 @@ Laboratory assessments of minerals and vitamin C were carried out on raw samples
 	acc <- trimws(as.character(m[["Accession name"]]))
 	variety <- instn
 	population <- acc
-	if (length(unique(stats::na.omit(acc))) >= 2) {
-		variety <- acc
-		miss <- is.na(variety) | !nzchar(variety)
-		variety[miss] <- instn[miss]
-		population <- NA_character_
-	}
 
 	country <- trimws(as.character(m$Country))
 	country[country %in% c("Perú", "Peru")] <- "Peru"
@@ -153,6 +132,10 @@ Laboratory assessments of minerals and vitamin C were carried out on raw samples
 	d$geo_source <- "CIP Dataverse bounding box (south and west only)"
 	d$on_farm <- NA
 	d$is_survey <- FALSE
+	d$irrigated <- NA
+	d$N_fertilizer <- as.numeric(NA)
+	d$P_fertilizer <- as.numeric(NA)
+	d$K_fertilizer <- as.numeric(NA)
 	d$record_id <- seq_len(nrow(d))
 
 	carobiner::write_files(path, meta, d)
