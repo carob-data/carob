@@ -20,6 +20,7 @@
 # Remaining high rates are published trials kept as reported (e.g. Art534 potato N=1000, Art33/500 Full-N soybean
 # 640-894, Art86 soybean P=490/K=930, Art71/173 elemental S=300-1014, Art488 liming Ca=1214, Art413 peat SOM 49-59%).
 
+## Geographic coordinates (longitude and latitude) are missing for 198 rows because the corresponding location and ADM1 information are also missing.
 
 carob_script <- function(path) {
    
@@ -597,7 +598,27 @@ carob_script <- function(path) {
    # Art500 (Cafaro La Menza 2020) copied Full-N rates (876-890 kg/ha) onto Zero-N control rows
    i <- grepl("^500-", d$trial_id) & grepl("Zero", d$treatment)
    d$N_fertilizer[i] <- NA
+   ### Fill missing longitude and latitude using location info
+   geo <- data.frame(
+   	country = c("Bangladesh", "Canada", "China", rep("Egypt", 4), rep("India", 5), "Iran", "Nepal", "New Zealand", rep("Rwanda", 2), "Saudi Arabia", "Serbia", "Spain", rep("Switzerland", 5), "Thailand", rep("Turkey", 3), "Ukraine", rep("United States", 8), "Rwanda", "Turkey", "Turkey", "United States", "Canada"),
+   	location = c("Mymensingh", "Vaudreuil", "Shihezi", "Mansoura", "Kafr El-Shaikh", "Giza", "Ismailia", "Sopore", "Mandla", "Akola", "Karimnagar", "New Delhi", "Shiraz", "Bhaktapur", "Lincoln", "Bugesera", "Kayonza", "Riyadh", "Zemun Polje", "Carmona", "Basel", "Oensingen", "Ellighausen", "Cadenazzo", "Changins", "Ubon Ratchathani", "Merkez", "Kuyulutatlar", "Suvermez", "Sumy", "Hastings", "Becker", "Wayne", "Livingston", "Orleans", "Genesee", "Ontario", "Cayuga", "Kamoyi", "Kuyulutatlar1", "Kuyulutatlar2", "Geneseec", "average of Canberry, Carman"),
+   	lon = c(90.384519, -74.051480, 86.077647, 31.358130, 30.612168, 31.211806, 32.277082, 74.462567, 80.581634, 77.192116, 79.132804, 77.209006, 52.537804, 85.426168, 172.486024, 30.158911, 30.658247, 46.716010, 20.324201, -5.641291, 7.587826, 7.711047, 9.135086, 8.945876, 6.235051, 105.326954, 29.092646, 34.562356, 31.224222, 34.802772, -98.389888, -95.676185, -75.304510, -88.563113, -78.227283, -83.727430, -117.610653, -76.570078, 29.89817, 34.561, 34.562, -78.1937, -99.6894),
+   	lat = c(24.888931, 45.399407, 44.298834, 31.040777, 31.155758, 29.987075, 30.604377, 34.286912, 22.687107, 20.761812, 18.434812, 28.613895, 29.606022, 27.671113, -43.639610, -2.232950, -1.861585, 24.638916, 44.872293, 37.471788, 47.558108, 47.287489, 47.613337, 46.150995, 46.400385, 15.187968, 41.134454, 38.371169, 39.028502, 50.911977, 40.586132, 46.929824, 41.626441, 40.868249, 43.224451, 43.022003, 34.030882, 42.809341, -2.00521, 38.367, 38.368, 43.0009, 52.0472)
+   )
    
+   d <- merge(d, geo, by = c("country", "location"), all.x = TRUE)
+   dx <- is.na(d$longitude)|is.na(d$latitude)
+   d$longitude[dx] <- d$lon[dx]
+   d$latitude[dx] <- d$lat[dx]
+   d$geo_from_source[dx] <- FALSE
+   d$geo_source[dx] <- "Geocode using OpenStreetMap"
+   d$lon <- d$lat <- NULL
+   ## Use of adm1 since the location is missing
+   i <- grepl("Egypt", d$country) & grepl("Sohag Governorate", d$adm1)
+   d$longitude[i] <- 31.7651
+   d$latitude[i] <- 26.5013
+   d$geo_from_source[i] <- FALSE
+   d$geo_source[i] <- "Google Maps"	
 # removing one duplicate
 	d <- unique(d)
 	carobiner::write_files(path, meta, d, var_meta=soilmeta)
