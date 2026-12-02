@@ -22,7 +22,11 @@ carob_script <- function(path) {
 	)
 	
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
-	d <- proc_wheat(ff)
-	
-	carobiner::write_files(path, meta, d$wide, d$long)
+	df <- proc_wheat(ff)
+	d <- df$wide
+	long <- df$long
+	i <- d$location=="El Kassar, Icar"
+	d$longitude[i] <- - abs(d$longitude[i])
+	d$latitude[i] <- 31.715
+	carobiner::write_files(path, meta, d, long)
 }
