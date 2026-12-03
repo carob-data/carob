@@ -44,10 +44,11 @@ carob_script <- function(path) {
 		# 200 kg/ha DAP (18-46-0) at planting and 60 kg N/ha as AN (report p. 7)
 		P_fertilizer = 200 * 0.46 / 2.29,
 		N_fertilizer = 200 * 0.18 + 60,
+		K_fertilizer = 0,
 		fertilizer_type = "DAP;AN"
 	)
 
-	d$K_fertilizer <- as.numeric(NA)
+	
 
 	r$Planting_Date <- trimws(r$Planting_Date)
 
