@@ -4,25 +4,29 @@
 ## NOTES
 # Paper: Islam et al. 2019 (doi:10.1016/j.fcr.2019.04.005), 8 districts; Purnea rice 4.17 (RW), 4.3 t/ha (RM); data mean 4.3.
 # On-farm, farmers as replicates: CT puddled transplanted (T1), ZT direct seeded (T3), unpuddled transplanted (T4) rice.
-# 17 workbooks (5 nodes, 2014-2017): 715 plots in 290 fields; sheets joined on workbook and row order (same in all sheets).
+# 17 workbooks (5 nodes, 2014-2017): 715 plots in 290 fields; sheets joined on workbook and row order (plot sizes agree in all sheets).
 # Empty sheets: water ponding, weeds/pests/diseases, soil analysis, kernel weights, general notes.
+# Irrigation events (date, start and end time) in the long table; costs from the sheets' INR/ha columns.
 
 ## ISSUES
-# Many 2017 sheets are 2016 copies (2016 dates): such rows set NA (fertilizer, irrigation, weeding, herbicide).
+# 2017 Katheli and Dogachi management sheets are 2016 copies (irrigation times identical to the minute); Puranigarel partly.
+# Rows identical to the same row of the previous year (dates ignored; whole sheet if >80%) set NA: fertilizer, irrigation, weeding, herbicide.
 # 2017 Puranigarel straw and 2017 Dogachi/Puranigarel/Tikapatti rainfall equal 2016; not used.
+# 2017 Puranigarel phenology sheet has 2016 dates (not updated); dates set NA. Farmer names shift in rows 25-30; plot sizes agree.
+# Pesticide cost header says Tk/ha in some workbooks (Bangladesh template); taken as INR/ha.
 # Some serial dates are day-month swapped; swapped back when closer to the column's text dates or to May-Dec.
 # Treatment numbers differ in 2014 (T4 = ZTDSR); establishment taken from the treatment code instead.
 # "ZT" (2016) assigned by treatment number (T3 DSR, T4 UPTPR); "FP" taken as T1. Check.
 # Rabi tillage for 2016-17 (codes without suffix) taken from paper Table 2 (T1 CT, T3/T4 ZT).
 # 2016 Udaynagar farmers 3-21 lie near 25.55N 87.23E, ~40 km from other Udaynagar fields; kept.
 # 101 plots (2014, 2015 Puranigarel, some 2015-17 fields) without coordinates; node mean used.
-# Paper: five 6 m2 quadrats, 12% moisture; data: five 1.2 m2 samples. yield_moisture set to 12.
+# Paper: five 6 m2 quadrats, sun-dried, 12% moisture; data: five 1.2 m2 samples. yield_moisture 12, yield_isfresh FALSE.
 # 2017 grain sheets (except Puranigarel) have biomass in the straw column; straw left NA there.
 # Straw and biomass are sun-dried, stored as dmy_residue and dmy_total; not oven-dry.
 # Plant counts per m of row: plants or hills not stated; stored as plant_density.
 # Rainfall: blank days left out (no rain or not recorded?); Oct-Dec columns left out (year unclear).
 # 4 plots with planting date but yield 0 (failure?); kept. Yield 0 on otherwise empty rows set NA.
-# Likely data errors kept: N up to 252 kg/ha on small 2017 plots; flowering after maturity (2 plots).
+# Likely data errors kept: N up to 460 kg/ha on small 2017 Puranigarel/Udaynagar plots; flowering after maturity (2 plots).
 # Five grain sample weights per plot not stored (long-table key clash with plant counts). Add?
 # Rows without treatment and 103 plots without any measurement dropped; 48 plots without yield kept.
 
@@ -31,11 +35,12 @@
 # rabi_land_prep_method: tillage of the following rabi crop, a treatment factor (checked: land_prep_method, previous_crop, rotation)
 
 ## NOT PROCESSED
-# Labour, time, fuel and cost columns of all operation sheets; fertilizer, seed cost totals, herbicide prices.
+# Labour and time columns of all operation sheets (no terminag variable for land preparation or harvest labour); product prices.
+# Land preparation fuel (L/ha) and threshing cost (mostly empty).
 # Site sheet: previous seasons' fertilizer, manure and yields (farmer recall); land type and soil problem empty.
 # Phenology sheet: 100% emergence date, row/broadcast flag (all 1), calculated DAS columns.
 # Fertilizer, irrigation, pesticide sheets: calculated totals (recomputed here from the applications).
-# Irrigation: start/end times and container filling times (inputs of the authors' ha-cm, which is used).
+# Irrigation: area irrigated, container filling times, pump discharge (inputs of the authors' ha-cm, which is used).
 # Biomass samples sheet: layouts shift between workbooks; straw and biomass taken from the grain sheet.
 # Grain sheet: five sample weights (g/1.2 m2), harvest index (computed).
 # Harvest operations: dates (harvest date from phenology sheet used) and threshing implement.
@@ -65,11 +70,11 @@ Long-term farmers’ participatory researchers managed trails aimed to improve t
 		treatment_vars = "land_prep_method;planting_method;rabi_land_prep_method",
 		response_vars = "yield;dmy_residue;dmy_total",
 		notes = NA,
-		carob_contributor = NA,
+		carob_contributor = "Stella Muthoni",
 		carob_LLM = "Claude Opus 5.5",
-		carob_date = "2026-11-30",
-		carob_completion = 70,
-		carob_effort = 1.2
+		carob_date = "2026-12-01",
+		carob_completion = 80,
+		carob_effort = 1.5
 	)
 
 	ff <- ff[grepl("xlsx$", ff)]                 # 17 workbooks, one per node and year
@@ -172,6 +177,39 @@ Long-term farmers’ participatory researchers managed trails aimed to improve t
 		d
 	}
 
+## the sheets' calculated columns (costs, fuel) are not in the same position in all workbooks: found by header text
+	hcol <- function(r, pattern) {
+		plot <- grepl("^20[0-9]{2}$", r$...1)
+		v <- r[, names(r) != "file"]
+		out <- rep(NA_character_, nrow(r))
+		for (f in unique(r$file)) {
+			i <- r$file == f
+			h <- sapply(v[i & !plot, ], function(x) paste(na.omit(x), collapse=" "))
+			j <- grep(pattern, h, ignore.case=TRUE)
+			if (length(j) > 0) out[i] <- v[i, max(j)]
+		}
+		as.numeric(out[plot])
+	}
+
+## a management row identical to the same row of the previous year's workbook of the same node (dates ignored) is a copy
+	copied <- function(s, datecols) {
+		node <- regmatches(s$file, regexpr("Dogachi|Katheli|Puranigarel|Tikapatti|Udaynagar", s$file))
+		yr <- as.integer(substr(s$file, 11, 14))
+		rw <- ave(seq_along(s$file), s$file, FUN=seq_along)
+		v <- as.matrix(s[, setdiff(names(s), c("file", paste0("...", c(1:11, datecols))))])
+		v[is.na(v)] <- ""
+		key <- apply(v, 1, paste, collapse="|")
+		same <- paste(node, yr - 1, rw, key) %in% paste(node, yr, rw, key)
+		share <- ave(same & rowSums(v != "") > 2, s$file, FUN=mean)       # a sheet with >80% copied rows is copied as a whole (zero rows too)
+		(same & rowSums(v != "" & v != "0") > 2) | share > 0.8
+	}
+
+## Excel times are fractions of a day
+	totime <- function(x) {
+		m <- round(as.numeric(x) * 1440)
+		ifelse(is.na(m) | m <= 0 | m >= 1440, NA, sprintf("%02d:%02d", m %/% 60, m %% 60))
+	}
+
 ## d3 from r3: land preparation and planting operations
 	s3 <- r3[grepl("^20[0-9]{2}$", r3$...1), ]
 	opname3 <- s3[, paste0("...", c(14, 20, 26, 32, 38))]
@@ -186,7 +224,8 @@ Long-term farmers’ participatory researchers managed trails aimed to improve t
 		land_prep_times = rowSums(till3),                                 # tillage, wet tillage, puddling passes
 		land_prep_implement = apply(ifelse(till3, impl3[as.matrix(opimpl3)], NA), 1, function(v) if (all(is.na(v))) NA else paste(unique(na.omit(v)), collapse=";")),
 		land_prep_date = apply(ifelse(till3, opdate3, NA), 1, function(v) if (all(is.na(v))) NA else min(v, na.rm=TRUE)),
-		transplanting_method = apply(ifelse(tp3, as.matrix(opimpl3), NA), 1, function(v) c(Manual="manual", MANNUAL="manual", "Rice transplanter"="mechanized")[na.omit(v)[1]])
+		transplanting_method = apply(ifelse(tp3, as.matrix(opimpl3), NA), 1, function(v) c(Manual="manual", MANNUAL="manual", "Rice transplanter"="mechanized")[na.omit(v)[1]]),
+		land_prep_cost = hcol(r3, "Operation cost-till")              # INR/ha, tillage and seeding operations
 	)
 	d3$land_prep_times[rowSums(!is.na(opname3)) == 0] <- NA               # no operations recorded
 
@@ -203,6 +242,7 @@ Long-term farmers’ participatory researchers managed trails aimed to improve t
 		row_spacing = as.numeric(s4$...18),                            # cm
 		seed_rate = as.numeric(s4$...19),                              # kg/ha
 		seed_price = as.numeric(s4$...20),                             # INR/kg
+		seed_cost = hcol(r4, "Seed cost \\(INR/ha"),                    # INR/ha
 		emergence_date = as.character(todate(s4$...21, s4$file, yr4)), # 50% emergence
 		anthesis = todate(s4$...31, s4$file, yr4),                     # 50% anthesis
 		flowering_date = as.character(todate(s4$...32, s4$file, yr4)), # 50% first flowering
@@ -227,7 +267,7 @@ Long-term farmers’ participatory researchers managed trails aimed to improve t
 	s5 <- r5[grepl("^20[0-9]{2}$", r5$...1), ]
 	cols5 <- paste0("...", c(12, 18, 24, 30, 36))
 	opdate5 <- sapply(cols5, function(j) as.character(todate(s5[[j]], s5$file, substr(s5$file, 11, 14))))
-	old5 <- rowSums(sapply(cols5, function(j) format(todate(s5[[j]], s5$file), "%Y") < substr(s5$file, 11, 14)), na.rm=TRUE) > 0   # row copied from the previous year
+	old5 <- copied(s5, c(12, 18, 24, 30, 36))                             # row copied from the previous year
 	weed5 <- matrix(grepl("weeding", as.matrix(s5[, paste0("...", c(13, 19, 25, 31, 37))]), ignore.case=TRUE), ncol=5)
 	d5 <- data.frame(
 		file = s5$file,
@@ -247,7 +287,7 @@ Long-term farmers’ participatory researchers managed trails aimed to improve t
 	kgha6 <- sapply(paste0("...", c(17, 24, 31, 38, 45)), function(j) as.numeric(s6[[j]])) / area6 * 10   # g/plot -> kg/ha
 	cols6 <- paste0("...", c(16, 23, 30, 37, 44))
 	date6 <- sapply(cols6, function(j) as.character(todate(s6[[j]], s6$file, substr(s6$file, 11, 14))))
-	old6 <- rowSums(sapply(cols6, function(j) format(todate(s6[[j]], s6$file), "%Y") < substr(s6$file, 11, 14)), na.rm=TRUE) > 0   # row copied from the previous year
+	old6 <- copied(s6, c(16, 23, 30, 37, 44, 51))                         # row copied from the previous year
 	Nfr <- c(DAP=0.18, KCl=0, urea=0.46)
 	Pfr <- c(DAP=0.201, KCl=0, urea=0)
 	Kfr <- c(DAP=0, KCl=0.498, urea=0)
@@ -261,7 +301,8 @@ Long-term farmers’ participatory researchers managed trails aimed to improve t
 		K_fertilizer = ifelse(rec6, rowSums(kgha6 * Kfr[prod6], na.rm=TRUE), NA),
 		fertilizer_amount = ifelse(rec6, rowSums(ifelse(is.na(prod6), NA, kgha6), na.rm=TRUE), NA),
 		fertilizer_type = apply(ifelse(used6, prod6, NA), 1, function(v) if (all(is.na(v))) NA else paste(unique(na.omit(v)), collapse=";")),
-		fertilizer_date = apply(ifelse(used6, date6, NA), 1, function(v) if (all(is.na(v))) NA else paste(sort(unique(na.omit(v))), collapse=";"))
+		fertilizer_date = apply(ifelse(used6, date6, NA), 1, function(v) if (all(is.na(v))) NA else paste(sort(unique(na.omit(v))), collapse=";")),
+		fertilizer_cost = ifelse(rec6, hcol(r6, "fertilizer cost \\(INR/ha"), NA)   # INR/ha
 	)
 	d6[old6, -(1:2)] <- NA
 
@@ -269,18 +310,30 @@ Long-term farmers’ participatory researchers managed trails aimed to improve t
 	s7 <- r7[grepl("^20[0-9]{2}$", r7$...1), ]
 	cols7 <- paste0("...", c(12, 18, 24, 30, 36))
 	date7 <- sapply(cols7, function(j) as.character(todate(s7[[j]], s7$file, substr(s7$file, 11, 14))))
-	old7 <- rowSums(sapply(cols7, function(j) format(todate(s7[[j]], s7$file), "%Y") < substr(s7$file, 11, 14)), na.rm=TRUE) > 0   # row copied from the previous year
+	old7 <- copied(s7, c(12, 18, 24, 30, 36))                             # row copied from the previous year
 	raw7 <- !is.na(as.matrix(s7[, cols7])) & as.matrix(s7[, cols7]) != "0"
 	d7 <- data.frame(
 		file = s7$file,
 		row = as.integer(ave(seq_along(s7$file), s7$file, FUN=seq_along)),
 		irrigation_number = rowSums(raw7),
 		irrigation_dates = apply(date7, 1, function(v) if (all(is.na(v))) NA else paste(sort(na.omit(v)), collapse=";")),
-		irrigation_amount = as.numeric(s7$...44) * 10                 # ha-cm per ha (authors' calculation from duration and pump discharge) -> mm
+		irrigation_amount = as.numeric(s7$...44) * 10,                # ha-cm per ha (authors' calculation from duration and pump discharge) -> mm
+		irrigation_cost = hcol(r7, "Total irrigation cost"),           # INR/ha
+		irrigation_fuel = hcol(r7, "Total irri-fuel")                  # L/ha
 	)
 	d7$irrigation_amount[d7$irrigation_amount == 0 & d7$irrigation_number > 0] <- NA   # pump discharge not recorded
 	d7$irrigated <- d7$irrigation_number > 0
 	d7[old7, -(1:2)] <- NA
+
+## d7long from r7: one row per irrigation event (date, start and end time)
+	d7long <- data.frame(
+		file = rep(s7$file, 5),
+		row = rep(d7$row, 5),
+		date = as.vector(date7),
+		irrigation_start_time = totime(unlist(s7[, paste0("...", c(14, 20, 26, 32, 38))])),
+		irrigation_end_time = totime(unlist(s7[, paste0("...", c(15, 21, 27, 33, 39))]))
+	)
+	d7long <- d7long[!rep(old7, 5) & as.vector(raw7) & !(is.na(d7long$date) & is.na(d7long$irrigation_start_time)), ]
 
 ## d9 from r9 and d9b from r9b: herbicides (no insecticides or fungicides recorded)
 	herb <- c(Glyphosate="glyphosate", "Spray pendimethalin"="pendimethalin", Pendamathiline="pendimethalin", pendamethalin="pendimethalin", pendamathline="pendimethalin", pendimethalin="pendimethalin", Pendamethalin="pendimethalin", "Spray Nominee Gold"="bispyribac-sodium", Nomnigold="bispyribac-sodium", "Nomni gold"="bispyribac-sodium")   # Nominee Gold = bispyribac-sodium 10% (a.i. in data)
@@ -288,7 +341,7 @@ Long-term farmers’ participatory researchers managed trails aimed to improve t
 	prod9 <- matrix(herb[trimws(as.matrix(s9[, paste0("...", c(13, 22, 31, 40, 49))]))], ncol=5)
 	cols9 <- paste0("...", c(12, 21, 30, 39, 48))
 	date9 <- sapply(cols9, function(j) as.character(todate(s9[[j]], s9$file, substr(s9$file, 11, 14))))
-	old9 <- rowSums(sapply(cols9, function(j) format(todate(s9[[j]], s9$file), "%Y") < substr(s9$file, 11, 14)), na.rm=TRUE) > 0   # row copied from the previous year
+	old9 <- copied(s9, c(12, 21, 30, 39, 48))                             # row copied from the previous year
 	ai9 <- sapply(paste0("...", c(14, 23, 32, 41, 50)), function(j) as.numeric(s9[[j]]))
 	rate9 <- sapply(paste0("...", c(16, 25, 34, 43, 52)), function(j) as.numeric(s9[[j]]))
 	d9 <- data.frame(
@@ -297,7 +350,8 @@ Long-term farmers’ participatory researchers managed trails aimed to improve t
 		herbicide_times = rowSums(!is.na(prod9)),
 		herbicide_product = apply(prod9, 1, function(v) if (all(is.na(v))) NA else paste(unique(na.omit(v)), collapse=";")),
 		herbicide_dates = apply(ifelse(is.na(prod9), NA, date9), 1, function(v) if (all(is.na(v))) NA else paste(sort(na.omit(v)), collapse=";")),
-		herbicide_amount = rowSums(ifelse(is.na(prod9), 0, rate9 * ai9 / 100), na.rm=TRUE) / 1000   # g or ml product/ha x % a.i. (taken as w/v) -> kg a.i./ha
+		herbicide_amount = rowSums(ifelse(is.na(prod9), 0, rate9 * ai9 / 100), na.rm=TRUE) / 1000,   # g or ml product/ha x % a.i. (taken as w/v) -> kg a.i./ha
+		herbicide_cost = hcol(r9, "Pesticide cost")                    # INR/ha; only herbicides were applied
 	)
 	d9[old9, -(1:2)] <- NA
 	s9b <- r9b[grepl("^20[0-9]{2}$", r9b$...1), ]
@@ -311,7 +365,8 @@ Long-term farmers’ participatory researchers managed trails aimed to improve t
 		herbicide_times = rowSums(!is.na(prod9b)),
 		herbicide_product = apply(prod9b, 1, function(v) if (all(is.na(v))) NA else paste(unique(na.omit(v)), collapse=";")),
 		herbicide_dates = apply(ifelse(is.na(prod9b), NA, date9b), 1, function(v) if (all(is.na(v))) NA else paste(sort(na.omit(v)), collapse=";")),
-		herbicide_amount = rowSums(ifelse(is.na(prod9b), 0, rate9b * ai9b / 100), na.rm=TRUE) / 1000
+		herbicide_amount = rowSums(ifelse(is.na(prod9b), 0, rate9b * ai9b / 100), na.rm=TRUE) / 1000,
+		herbicide_cost = hcol(r9b, "Pesticide cost")
 	)
 
 ## d11 from r11: harvest method
@@ -368,12 +423,12 @@ Long-term farmers’ participatory researchers managed trails aimed to improve t
 	d$crop <- "rice"
 	d$yield_part <- "grain"
 	d$yield_moisture <- 12                                                # paper 2.7: sun-dried to 12% moisture
-	d$yield_isfresh <- TRUE
+	d$yield_isfresh <- FALSE
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 	d$season <- "kharif"
 
-	dlong <- merge(d[, c("file", "row", "plot_id")], d4long, by=c("file", "row"))
+	dlong <- merge(d[, c("file", "row", "plot_id")], carobiner::bindr(d4long, d7long), by=c("file", "row"))
 	dlong$file <- NULL
 	dlong$row <- NULL
 
