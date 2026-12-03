@@ -171,13 +171,13 @@ Description: Bean (Phaseolus vulgaris L.) is important in sub-Saharan Africa for
 	#                 location = ifelse(is.na(go$location) & is.na(go$adm2), go$adm1,
 	#                  ifelse(is.na(go$location) & is.na(go$adm1), go$adm2, go$location)))
 	
-	message("Rwanda needs to be georeferenced")
+	#message("Rwanda needs to be georeferenced")
 	
 	geo <- data.frame(
-		country = c("Mozambique", "Tanzania", "Tanzania", "Tanzania", "Zambia", "Zambia", "Zambia", "Zambia"),
-	    location = c("Gurue", "Selian", "Karangai", "Uyole", "Mt. Makulu", "Kasama", "Mufulira", "Msekera"), 
-	    longitude = c(36.941, 36.6496, 36.8836, 33.5279, 28.2608, 31.1877, 28.1922, 32.5404), 
-	    latitude = c(-15.4545, -3.3255, -3.5229, -8.9172, -15.5443, -10.2045, -12.5441, -13.621),
+		country = c("Mozambique", "Tanzania", "Tanzania", "Tanzania", "Zambia", "Zambia", "Zambia", "Zambia", rep("Rwanda", 24), rep("Zambia", 2)),
+	    location = c("Gurue", "Selian", "Karangai", "Uyole", "Mt. Makulu", "Kasama", "Mufulira", "Msekera","Justin", "Katabagemu", "Mareba", "Mareba", "Mbazi", "Mukama", "Musenyi", "Mushikiri", "Rubona", "Rugazi", "Rukira", "Rusatira", "Rwabicuma", "Rwerere", "Sake", "Sake", "Station","Mushirkiri","Rwereree","Twagir","Ufitub", "Hakizi", "Kataba", "Museny", "Mt Makulu", "Mochipapa"), 
+	    longitude = c(36.941, 36.6496, 36.8836, 33.5279, 28.2608, 31.1877, 28.1922, 32.5404, 29.08946, 30.31393, 30.05671, 30.05671, 29.73088, 30.17100, 30.02089, 30.68521, 30.39599, 29.48020, 30.62014, 29.77613, 29.69900, 29.87742, 30.40706, 30.40706, 30.06495,30.7104, 29.8266, 29.7088, 30.4572, 30.3167, 30.3167, 29.6370, 28.26186, 27.06667), 
+	    latitude = c(-15.4545, -3.3255, -3.5229, -8.9172, -15.5443, -10.2045, -12.5441, -13.621, -2.577058, -1.476562, -2.262847, -2.262847, -2.548555, -1.471262, -2.178897, -2.188889, -2.039385, -2.386409, -2.161089, -2.432015, -2.359249, -1.511743, -2.224676, -2.224676, -1.930085,-2.2337, -1.4662, -2.5246,-2.1829, -1.3000, -1.3000, -1.5305,-15.545015, -16.83333),
 		geo_from_source = FALSE
 	)
 
