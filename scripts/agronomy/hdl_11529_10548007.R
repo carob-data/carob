@@ -31,7 +31,7 @@ carob_script <- function(path) {
 	proc <- function(f) {
 		r1 <- carobiner::read.excel.hdr(f, sheet ="2 - Site information", skip=5, hdr=3)
 		d1 <- data.frame(
-				season=r1$Season, location=r1$Node, 
+				season= gsub("Rabi \\(winter\\)", "rabi", r1$Season), location=r1$Node, 
 				trial_id=r1$Site.No.Unique.farmer.ID,
 				treatment=r1$Tmnt.Short.abbreviation.as.mentioned.in.protocol,
 				soil_type=r1$Soil.texture.sand.silt.clay.etc)
