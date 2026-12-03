@@ -6,9 +6,9 @@
 # Soil P in Aco (299 mg/kg) is above the normal range; kept as recorded.
 
 ## NEW VARIABLES
-# selection_cycle_: recurrent-selection cycle of each clone (Cycle_0, Cycle_I, Cycle_2, Cycle_3).
-# tuber_Fe_fw_: tuber iron content (mg/100g fresh weight).
-# tuber_Zn_fw_: tuber zinc content (mg/100g fresh weight).
+# selection_cycle: recurrent-selection cycle of each clone (Cycle_0, Cycle_I, Cycle_2, Cycle_3).
+# tuber_Fe_fw: tuber iron content (mg/100g fresh weight).
+# tuber_Zn_fw: tuber zinc content (mg/100g fresh weight).
 
 carob_script <- function(path) {
 
@@ -52,9 +52,9 @@ The purpose of this study was to estimate the genetic gains of three cycles of r
 		tex <- unname(c("CLAY-SILT" = "silty clay", "Loamy sand soil" = "loamy sand")[tex])
 
 		d$treatment <- d$variety
-		d$selection_cycle_ <- unname(cyc[d$variety_code])
-		d$tuber_Fe_fw_ <- d$FeFW
-		d$tuber_Zn_fw_ <- d$ZnFW
+		d$selection_cycle <- unname(cyc[d$variety_code])
+		d$tuber_Fe_fw <- d$FeFW
+		d$tuber_Zn_fw <- d$ZnFW
 		d$FeFW <- d$ZnFW <- NULL
 		d$adm1 <- carobiner::fix_name(d$adm1, "title")
 		d$adm2 <- carobiner::fix_name(d$adm2, "title")
