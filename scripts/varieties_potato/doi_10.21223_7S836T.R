@@ -7,10 +7,10 @@
 # Values below the detection limit (e.g. "< 0.2") are set to NA.
 
 ## NEW VARIABLES
-# population_: breeding population of the clone (B3C1 or B3C2).
-# tuber_<element>_fw_: tuber mineral content (mg/100g fresh weight).
-# tuber_ascorbate_dw_: tuber ascorbic acid (vitamin C) content (mg/100g dry weight).
-# tuber_dry_matter_vitamin_: dry matter (%) from the vitamin C file.
+# population: breeding population of the clone (B3C1 or B3C2).
+# tuber_<element>_fw: tuber mineral content (mg/100g fresh weight).
+# tuber_ascorbate_dw: tuber ascorbic acid (vitamin C) content (mg/100g dry weight).
+# tuber_dry_matter_vitamin: dry matter (%) from the vitamin C file.
 
 
 carob_script <- function(path) {
@@ -94,7 +94,7 @@ Laboratory assessments of minerals and vitamin C were carried out on raw samples
 	d <- data.frame(
 		variety_code = instn,
 		variety = variety,
-		population_ = population,
+		population = population,
 		treatment = variety,
 		rep = as.integer(m$REP),
 		country = country,
@@ -114,15 +114,15 @@ Laboratory assessments of minerals and vitamin C were carried out on raw samples
 	vinst <- trimws(as.character(v$INSTN))
 	vv <- data.frame(
 		key = paste(vinst, as.integer(v$REP)),
-		tuber_ascorbate_dw_ = col_one(v, "Ascorbic acid.*DW"),
+		tuber_ascorbate_dw = col_one(v, "Ascorbic acid.*DW"),
 		vitamin_C = col_one(v, "Ascorbic acid.*FW"),
-		tuber_dry_matter_vitamin_ = col_one(v, "^Percentage Dry matter")
+		tuber_dry_matter_vitamin = col_one(v, "^Percentage Dry matter")
 	)
 	vv <- vv[!duplicated(vv$key), ]
 	d <- merge(d, vv, by="key", all.x=TRUE)
 	d$key <- NULL
 	d <- d[!is.na(d$variety) & nzchar(d$variety), ]
-	if (all(is.na(d$population_))) d$population_ <- NULL
+	if (all(is.na(d$population))) d$population <- NULL
 	rownames(d) <- NULL
 	d$crop <- "potato"
 	d$latitude <- -11.8336
