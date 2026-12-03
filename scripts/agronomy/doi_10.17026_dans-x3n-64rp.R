@@ -4,18 +4,21 @@
 ## NOTES
 # Report: de Haan et al. 2018, WPR-755 (doi:10.18174/440225); its crop means (Table 9) match the data. Dates from its Appendix 4.
 # Organic system at Vredepeel 2000-2016: 6 unreplicated fields (102 field-years); 4 compost plots on 34.1a/34.2b, yields 2013-2016.
-# d: 146 records (106 main crops, 7 compost-plot crops, 33 green manures); long: soil N-min, nematodes, manure, groundwater.
-# Only the xlsx is used; the csv files are lower-precision exports of its sheets.
+# d: 151 records (106 main crops, 12 compost-plot crops, 33 green manures); long: soil N-min, soil P (CaCl2, P-AL), nematodes, manure, groundwater.
+# Only the xlsx is used; the csv files are lower-precision exports of its sheets and lose the cell colours.
+# yield: gross fresh main product (column M); yield_marketable: column G (barley at 15% moisture); yield_dry: column G of forage crops (kg DM/ha).
+# Grass-clover is perennial ryegrass with white clover (paper 2.1.3.3), measured as one crop: crop "rye grass", intercrops "white clover".
 
 ## ISSUES
-# Averaged cells (fill colour in GEWAS, incl. 2010 34.2b barley yield) set NA; yellow/orange cells unexplained.
+# Averaged cells (fill colour accent 6 in GEWAS, incl. 2010 34.2b barley yield) set NA; positions typed in, all 222 checked against the xlsx colours.
+# Yellow and orange cells in GEWAS are not explained in the legend; values kept.
 # 2004: identical yields and contents for maize on 32.2a/33.1a and barley on 33.2b/34.1a; kept.
 # 2009 32.2a and 2010 32.1b are grass-clover in the data, lucerne in the paper (Table 9, Appendix 4). Data kept.
 # Green manure fields in 2002 (data: 32.1b, 32.2a, 33.1a, 34.1a) differ from Appendix 4 (no 34.1a, adds 33.2b).
 # 2005 32.1b: data gives barley-pea green manure; paper says it was grown before the broccoli. Dates of Appendix 4 used.
 # Paper's pea mean (4.8 t/ha, 10 years) does not match the 10 pea yields in the data (4.4 t/ha).
-# Pea/bean double crops (2000-2003): manure of the field-year attached to the pea record only.
-# Compost plots 2011-2012 and 34.1a 2013 have no measurements; dropped, so their compost history is not in d.
+# Pea/bean double crops (2000-2003): manure attached to the pea record, November soil sampling to the bean record; irrigation (per field-year) to both.
+# Compost plots 2011-2012 and 34.1a 2013 have no measurements; kept (yield NA) for their compost history.
 # Manure month "0.03" (2007 33.2b) left NA; solid manure listed as injected (BI) in 3 cases; kept.
 # Manure contents may include averages per manure type (legend in MEST, cells not marked); used as given.
 # OM_amount: 1 m3 slurry or vinasse taken as 1000 kg; solid manure listed in m3/ha taken as t/ha.
@@ -24,13 +27,12 @@
 # 82 nematode counts are not integers (averages of samples?); kept as numeric. Unit of Heterodera J2 not stated.
 # 2012 soil values often end in .5 (mean of two samples?); kept.
 # Soil B: 2004 values look like mg/kg, later ones ug/kg (as labelled); converted accordingly. Check.
+# P-AL 166-245 mg P/kg (38-56 mg P2O5/100 g) is above the terminag soil_P limit; high but usual for P-AL on Dutch sandy soils. Kept.
 # Paper: borax 10 kg/ha on all crops, rock salt, Epsom salt and Mn on some; years not stated, not stored. Add?
 # Assumed dates (italic in Appendix 4) left NA; 7 perennial crops harvested > 1 year after planting.
 
 ## NEW VARIABLES
-# yield_dm_content: dry matter content of the main product, % (checked: yield_moisture = moisture of reported yield, storage_moisture = storage organs only)
-# yield_N, yield_P, yield_K: N, P, K content of main product (not potato, grain, seed), mg/g DM (checked: tuber_*, grain_* used where they fit; leaf_N)
-# residue_dm_content: dry matter content of the by-product (haulm, leaves, straw), % (checked: dmy_residue, fwy_residue)
+# yield_N, yield_P, yield_K: N, P, K content of main product where no organ term fits (broccoli, bean pods, maize silage, lucerne; P of root crops), mg/g DM (checked: tuber_*, grain_*, leaf_*, root_N, root_K used where they fit)
 # residue_removed: by-product or green manure removed from the field (checked: residue_prevcrop_used, previous_crop_residue_management = previous crop)
 # grain_moisture: barley and triticale grain moisture at harvest, % (checked: yield_moisture = moisture the yield is expressed at)
 # sugar_extractability: sugar beet extractability ("winbaarheid"), % (checked: sugar_content)
@@ -39,10 +41,8 @@
 # tare: carrot tare, % of gross weight (checked: none)
 # class1: broccoli yield in class 1, % (checked: yield_marketable)
 # compost_amount: compost applied, kg/ha fresh (checked: OM_amount, OM_type in long table)
-# incorporation_date: date green manure was incorporated (checked: harvest_date, land_prep_date)
 # soil_SOM_NIRS: soil organic matter by NIRS, % (checked: soil_SOM = loss on ignition here)
 # soil_P_Pw: Pw value (water extractable P), mg P2O5/L soil (checked: soil_P with soil_P_method, one method per record)
-# soil_P_AL: P-AL (ammonium lactate extractable P), mg P/kg (checked: soil_P, soil_P_total)
 # soil_K_index: Dutch K-getal (checked: soil_K, soil_K_exch)
 # soil_sampling: soil N-min sampling time: spring, after harvest, November (checked: soil_sample_date, date; dates not given)
 # cyst_count, cyst_juveniles: Globodera/Heterodera cysts per 500 ml soil and live juveniles in them (checked: pest_incidence)
@@ -81,13 +81,13 @@ In deze dataset en het bijbehorende rapport worden de resultaten van het biologi
 		design = "farming system; 6 unreplicated fields, one per rotation crop; 4 compost plots on 2 fields",
 		data_type = "experiment",
 		treatment_vars = "compost_amount",
-		response_vars = "yield;yield_fresh;fwy_residue;dmy_residue;soil_SOM;soil_N_min_total;water_NO3;pest_incidence",
+		response_vars = "yield;yield_marketable;yield_dry;fwy_residue;dmy_residue;soil_SOM;soil_N_min_total;water_NO3;pest_incidence",
 		notes = NA,
-		carob_contributor = NA,
+		carob_contributor = "Stella Muthoni",
 		carob_LLM = "Claude Opus 5.5",
 		carob_date = "2026-12-03",
-		carob_completion = 80,
-		carob_effort = 0.6
+		carob_completion = 85,
+		carob_effort = 1
 	)
 
 	f1 <- ff[basename(ff) == "Data rapport Bodemkwaliteit op zand 2000-2016_Biologisch_Definitief.xlsx"]
@@ -122,8 +122,8 @@ In deze dataset en het bijbehorende rapport worden de resultaten van het biologi
 		year = g1d[[2]],
 		field = g1d[[3]],
 		crop_nl = g1d[[5]],
-		yield = as.numeric(g1d[[7]]),                        # G: marketable yield, kg/ha (silage maize, lucerne, grass-clover in kg DM/ha)
-		yield_fresh = as.numeric(g1d[[13]]),                 # M: gross fresh weight of main product, kg/ha
+		yield_marketable = as.numeric(g1d[[7]]),             # G: marketable yield, kg/ha (silage maize, lucerne, grass-clover in kg DM/ha)
+		yield = as.numeric(g1d[[13]]),                       # M: gross fresh weight of main product, kg/ha (the only yield of the compost plots)
 		yield_dm_content = as.numeric(g1d[[14]]) * 100,      # N: kg DM/kg fresh -> %
 		Nc = as.numeric(g1d[[15]]),                          # O: g N/kg fresh
 		P2O5c = as.numeric(g1d[[16]]),                       # P: g P2O5/kg fresh
@@ -150,8 +150,8 @@ In deze dataset en het bijbehorende rapport worden de resultaten van het biologi
 		tare = qv("tarra%") * 100,                           # fraction -> %
 		class1 = qv(c("klasse 1%", "klasse 1 %")) * 100      # broccoli yield in class 1, fraction -> %
 	)
-	d1d$yield[d1d$xrow %in% avg$G] <- NA
-	d1d$yield_fresh[d1d$xrow %in% avg$M] <- NA
+	d1d$yield_marketable[d1d$xrow %in% avg$G] <- NA
+	d1d$yield[d1d$xrow %in% avg$M] <- NA
 	d1d$yield_dm_content[d1d$xrow %in% avg$N] <- NA
 	d1d$Nc[d1d$xrow %in% avg$O] <- NA
 	d1d$P2O5c[d1d$xrow %in% avg$P] <- NA
@@ -176,23 +176,33 @@ In deze dataset en het bijbehorende rapport worden de resultaten van het biologi
 
 	crops <- data.frame(
 		crop_nl = c("Aardappel", "Waspeen", "Peen", "Suikerbiet", "Snijmaïs", "Korrelmais", "Triticale", "Conservenerwt", "Stamslaboon", "Zomergerst", "Broccoli", "Luzerne", "Grasklaver", "Astilbe", "Prei", "Boshaag jr1", "Boshaag jr2"),
-		crop = c("potato", "carrot", "carrot", "sugar beet", "maize", "maize", "triticale", "pea", "common bean", "barley", "broccoli", "lucerne", "grass-clover", "astilbe", "leek", "tree nursery", "tree nursery"),
+		crop = c("potato", "carrot", "carrot", "sugar beet", "maize", "maize", "triticale", "pea", "green bean", "barley", "broccoli", "lucerne", "rye grass", "astilbe", "leek", "tree nursery", "tree nursery"),
 		yield_part = c("tubers", "roots", "roots", "roots", "aboveground biomass", "grain", "grain", "seed", "pod", "grain", "flowers", "aboveground biomass", "aboveground biomass", "rhizome", "leaves", "stems", "stems")
 	)
 	# "Waspeen" is washed carrot, "Peen" carrot; "Conservenerwt" processing pea; "Stamslaboon" dwarf French bean; "Boshaag" forest and hedge nursery plants (year 1 and 2)
 	d1d <- merge(d1d, crops, by="crop_nl", all.x=TRUE)
+	d1d$intercrops <- ifelse(d1d$crop_nl == "Grasklaver", "white clover", NA)       # grass-clover sown as a mixture
+	d1d$intercrop_type <- ifelse(d1d$crop_nl == "Grasklaver", "mixed", NA)
 	d1d$grain_moisture[!d1d$crop %in% c("barley", "triticale")] <- NA   # "vocht%" of maize is its DM content (equals column N)
-	d1d$yield_moisture <- NA                                            # fresh yields; moisture follows from yield_dm_content
-	d1d$yield_isfresh <- TRUE
-	barley <- d1d$crop == "barley"
-	d1d$yield_moisture[barley] <- 15                                     # paper 2.2.2.1: spring barley yield corrected to 15% moisture
-	d1d$yield_isfresh[barley] <- FALSE
+	d1d$yield_moisture <- 100 - d1d$yield_dm_content                     # gross fresh yield: moisture of the fresh product
+	d1d$yield_isfresh <- ifelse(is.na(d1d$yield_moisture), NA, TRUE)
+	# paper 2.2.2.1: marketable yield of spring barley is at 15% moisture; of silage maize and lucerne in kg DM/ha
+	# (grass-clover likewise: marketable = fresh x DM); those go to yield_dry
 	forage <- d1d$yield_part == "aboveground biomass"
-	d1d$yield_moisture[forage] <- 0                                      # paper 2.2.2.1: silage maize and lucerne in kg DM/ha (grass-clover likewise: yield = fresh x DM)
-	d1d$yield_isfresh[forage] <- FALSE
-	# main product contents as tuber_* (potato) and grain_* (cereals, pea) where terminag has them
+	d1d$yield_dry <- ifelse(forage, d1d$yield_marketable, NA)
+	d1d$yield_marketable[forage] <- NA
+	# main product contents as tuber_* (potato), grain_* (cereals, pea), leaf_* (leek) and root_N/root_K (carrot, sugar beet) where terminag has them
 	tuber <- d1d$crop == "potato"
 	grain <- d1d$yield_part %in% c("grain", "seed")
+	leaf <- d1d$yield_part %in% "leaves"
+	root <- d1d$yield_part %in% "roots"
+	d1d$leaf_N <- ifelse(leaf, d1d$yield_N, NA)
+	d1d$leaf_P <- ifelse(leaf, d1d$yield_P, NA)
+	d1d$leaf_K <- ifelse(leaf, d1d$yield_K, NA)
+	d1d$root_N <- ifelse(root, d1d$yield_N, NA)
+	d1d$root_K <- ifelse(root, d1d$yield_K, NA)
+	d1d[leaf, c("yield_N", "yield_P", "yield_K")] <- NA
+	d1d[root, c("yield_N", "yield_K")] <- NA                          # no root_P in terminag: root P stays in yield_P
 	d1d$tuber_N <- ifelse(tuber, d1d$yield_N, NA)
 	d1d$tuber_P <- ifelse(tuber, d1d$yield_P, NA)
 	d1d$tuber_K <- ifelse(tuber, d1d$yield_K, NA)
@@ -218,14 +228,17 @@ In deze dataset en het bijbehorende rapport worden de resultaten van het biologi
 		crop_K = d1d$gm_fresh[gmr] * d1d$gm_K2Oc[gmr] / 1.2051 / 1000,
 		residue_removed = d1d$gm_removed[gmr]       # green manure harvested and removed
 	)
-	gmcrops <- c("Klaver"="clover", "Triticale"="triticale", "Zomergerst"="barley", "Zomergerst erwt mengsel"="barley-pea mixture", "Luzerne"="lucerne", "Japanse haver"="black oats", "Gras-klaver"="grass-clover", "Grasklaver"="grass-clover")
+	gmcrops <- c("Klaver"="clover", "Triticale"="triticale", "Zomergerst"="barley", "Zomergerst erwt mengsel"="barley", "Luzerne"="lucerne", "Japanse haver"="black oats", "Gras-klaver"="rye grass", "Grasklaver"="rye grass")
+	gmint <- c("Zomergerst erwt mengsel"="pea", "Gras-klaver"="white clover", "Grasklaver"="white clover")
 	# "Japanse haver" is Avena strigosa; grass-clover is English ryegrass + white clover (paper 2.1.3.3); mixtures measured as a whole
 	d1dgm$crop <- gmcrops[d1dgm$gm]
+	d1dgm$intercrops <- gmint[d1dgm$gm]
+	d1dgm$intercrop_type <- ifelse(is.na(d1dgm$intercrops), NA, "mixed")
 	d1dgm$yield_part <- "none"
 	d1dgm$yield <- NA                                # green manure not harvested for yield
 	d1dgm$yield_moisture <- NA
 	d1dgm$yield_isfresh <- NA
-	d1d$cover_crop <- gmcrops[d1d$gm]
+	d1d$cover_crop <- ifelse(is.na(gmint[d1d$gm]), gmcrops[d1d$gm], paste(gmcrops[d1d$gm], gmint[d1d$gm], sep=";"))
 
 ## dates from paper Appendix 4; assumed dates (italic in the paper) left NA
 	# typos corrected: 2009 green manure sown "15-aug-10" (2009), 2013 34.1 harvest "2-aug-15" (2013), 2016 33.1 sown "26-mei-15" (2016)
@@ -236,10 +249,10 @@ year,f4,crop2,planting_date,emergence_date,harvest_date,gm_sow,gm_inc
 2000,33.1,,2000-04-28,2000-05-10,2000-09-21,2000-06-16,2000-12-21
 2000,33.2,,1999-10-25,1999-11-02,2000-07-21,2000-09-12,2000-12-21
 2000,34.1,pea,2000-03-21,2000-04-11,2000-06-16,2000-10-17,2000-12-21
-2000,34.1,common bean,2000-06-27,,,,
+2000,34.1,green bean,2000-06-27,,,,
 2000,34.2,,2000-04-20,2000-05-12,2000-07-27,2000-09-12,2000-12-21
 2001,32.1,pea,2001-04-04,2001-05-01,2001-06-27,,
-2001,32.1,common bean,2001-07-05,,2001-09-14,,
+2001,32.1,green bean,2001-07-05,,2001-09-14,,
 2001,32.2,,2001-05-02,,2001-10-20,,
 2001,33.1,,2001-06-07,,,,
 2001,33.2,,2001-04-05,,2001-08-28,,
@@ -248,7 +261,7 @@ year,f4,crop2,planting_date,emergence_date,harvest_date,gm_sow,gm_inc
 2002,32.1,,2002-04-15,,2002-09-17,,
 2002,32.2,,2002-04-03,,2002-08-02,,
 2002,33.1,pea,2002-03-16,,2002-06-25,2002-09-09,
-2002,33.1,common bean,2002-07-02,,,,
+2002,33.1,green bean,2002-07-02,,,,
 2002,33.2,,2002-03-27,,2002-07-27,2002-09-09,2002-11-06
 2002,34.1,,2002-04-23,,2002-10-31,,
 2002,34.2,,2002-05-30,,2002-12-18,,
@@ -258,7 +271,7 @@ year,f4,crop2,planting_date,emergence_date,harvest_date,gm_sow,gm_inc
 2003,33.2,,2003-05-27,2003-06-03,2003-12-11,,
 2003,34.1,,2003-04-04,,2003-06-30,2003-08-26,
 2003,34.2,pea,2003-03-18,,2003-06-19,2003-09-30,
-2003,34.2,common bean,2003-06-30,,2003-09-08,,
+2003,34.2,green bean,2003-06-30,,2003-09-08,,
 2004,32.1,,2004-04-13,2004-05-10,2004-07-19,,
 2004,32.2,,2004-05-19,2004-06-01,,,
 2004,33.1,,2004-05-19,2004-06-01,,,
@@ -342,7 +355,7 @@ year,f4,crop2,planting_date,emergence_date,harvest_date,gm_sow,gm_inc
 	dates$f4 <- sprintf("%.1f", dates$f4)
 	dates$crop2[is.na(dates$crop2)] <- ""
 	gmdates <- unique(dates[!is.na(dates$gm_sow) | !is.na(dates$gm_inc), c("year", "f4", "gm_sow", "gm_inc")])
-	names(gmdates)[3:4] <- c("planting_date", "incorporation_date")
+	names(gmdates)[3:4] <- c("planting_date", "land_prep_date")      # "inwerk" date: green manure worked into the soil (tillage)
 
 ## d1e from r1e: soil fertility (Nov., 0-30 cm, after harvest) and soil mineral N per field and year
 	g1e <- r1e[r1e[[1]] %in% "BIO", ]
@@ -354,9 +367,7 @@ year,f4,crop2,planting_date,emergence_date,harvest_date,gm_sow,gm_inc
 		soil_N_total = as.numeric(g1e[[17]]),                 # mg/kg (NIRS)
 		soil_C_total = as.numeric(g1e[[20]]) / 10,            # g/kg -> %
 		soil_P_Pw = as.numeric(g1e[[21]]),                    # Pw (water extractable), mg P2O5/L soil; "Pw berekend" not used
-		soil_P = as.numeric(g1e[[24]]),                       # P-CaCl2 (PAE) measured with Pw, mg P/kg (used in paper)
-		soil_P_AL = as.numeric(g1e[[26]]) * 10 / 2.29,        # P-AL, mg P2O5/100 g -> mg P/kg
-		soil_K = as.numeric(g1e[[27]]),                       # K-CaCl2 (PAE), mg K/kg
+		soil_K =as.numeric(g1e[[27]]),                       # K-CaCl2 (PAE), mg K/kg
 		soil_K_exch = as.numeric(g1e[[28]]) / 10,             # K soil stock (on CEC), mmol+/kg -> cmol(+)/kg
 		soil_K_index = as.numeric(g1e[[29]]),                 # K-getal
 		soil_CEC = as.numeric(g1e[[30]]) / 10,                # mmol+/kg -> cmol(+)/kg
@@ -374,7 +385,7 @@ year,f4,crop2,planting_date,emergence_date,harvest_date,gm_sow,gm_inc
 		soil_sand = as.numeric(g1e[[49]])
 	)
 	d1e$soil_B <- ifelse(d1e$soil_B > 1, d1e$soil_B / 1000, d1e$soil_B)   # ug/kg -> mg/kg
-	d1e$soil_P_method <- ifelse(is.na(d1e$soil_P), NA, "CaCl2")
+	# soil P (CaCl2 and P-AL) is in the long table (d1eP)
 
 ## d1elong from r1e: soil mineral N (NO3 + NH4) per layer and sampling time
 	nm <- list(c(6, 0, 30, "spring"), c(8, 0, 30, "after harvest"), c(9, 30, 60, "after harvest"), c(11, 0, 30, "November"), c(12, 30, 60, "November"), c(13, 60, 90, "November"))
@@ -502,12 +513,14 @@ year,f4,crop2,planting_date,emergence_date,harvest_date,gm_sow,gm_inc
 	# soil was sampled in the main plots only (paper 2.2.11)
 	d1d <- merge(d1d, data.frame(compost=FALSE, d1e), by=c("compost", "year", "field"), all.x=TRUE)
 	d1d$f4 <- substr(d1d$field, 1, 4)
-	d1d$crop2 <- ifelse(d1d$year < "2004" & d1d$crop %in% c("pea", "common bean"), d1d$crop, "")
+	d1d$crop2 <- ifelse(d1d$year < "2004" & d1d$crop %in% c("pea", "green bean"), d1d$crop, "")
 	d1d <- merge(d1d, dates[, c("year", "f4", "crop2", "planting_date", "emergence_date", "harvest_date")], by=c("year", "f4", "crop2"), all.x=TRUE)
 	# pea/bean double crops: one manure record per field and year, applied before the pea
-	bean <- d1d$crop2 == "common bean"
+	bean <- d1d$crop2 == "green bean"
 	d1d[bean, c("N_organic", "P_organic", "K_organic")] <- NA
 	d1d$OM_used[bean] <- NA
+	# soil was sampled in November, after the bean
+	d1d[d1d$crop2 == "pea", setdiff(names(d1e), c("year", "field"))] <- NA
 
 	d1dgm$f4 <- substr(d1dgm$field, 1, 4)
 	d1dgm <- merge(d1dgm, gmdates, by=c("year", "f4"), all.x=TRUE)
@@ -529,7 +542,7 @@ year,f4,crop2,planting_date,emergence_date,harvest_date,gm_sow,gm_inc
 	d <- merge(d, pc[, 1:3], by=c("field", "year"), all.x=TRUE)
 	main <- d$rec == "main crop"
 	d$previous_crop[main] <- d$pcrop[main]
-	d$previous_crop[main & d$crop2 == "common bean"] <- "pea"
+	d$previous_crop[main & d$crop2 == "green bean"] <- "pea"
 	d$pcrop <- NULL
 
 	d$country <- "Netherlands"
@@ -549,11 +562,11 @@ year,f4,crop2,planting_date,emergence_date,harvest_date,gm_sow,gm_inc
 	d <- d[order(d$year, d$field, d$plot_id, d$rec == "green manure", d$crop2 != "pea"), ]
 	d$plot_id <- paste(d$plot_id, d$year, sep="_")
 
-	# drop records without any measurement (compost plots 2011-2012 and 34.1a 2013)
-	meas <- c("yield", "yield_fresh", "fwy_residue", "fwy_total", "soil_SOM", "soil_SOM_NIRS", "soil_P_Pw")
-	d <- d[rowSums(!is.na(d[, meas])) > 0, ]
+	# drop records without any measurement; compost plots 2011-2012 and 34.1a 2013 are kept for their compost history
+	meas <- c("yield", "yield_marketable", "yield_dry", "fwy_residue", "fwy_total", "soil_SOM", "soil_SOM_NIRS", "soil_P_Pw")
+	d <- d[rowSums(!is.na(d[, meas])) > 0 | d$compost_amount %in% 1:1e6, ]
 	d$record_id <- seq_len(nrow(d))
-	d <- d[, !names(d) %in% c("rec", "xrow", "field", "year", "crop_nl", "f4", "crop2", "gm", "Nc", "P2O5c", "K2Oc", "rNc", "rP2O5c", "rK2Oc", "gm_fresh", "gm_dmc", "gm_Nc", "gm_P2O5c", "gm_K2Oc", "gm_removed")]
+	d <- d[, !names(d) %in% c("rec", "xrow", "field", "year", "crop_nl", "f4", "crop2", "gm", "yield_dm_content", "residue_dm_content", "Nc", "P2O5c", "K2Oc", "rNc", "rP2O5c", "rK2Oc", "gm_fresh", "gm_dmc", "gm_Nc", "gm_P2O5c", "gm_K2Oc", "gm_removed")]
 
 ## long table: soil mineral N, nematodes, manure applications, groundwater; linked by trial_id and plot_id
 	d1glong$plot_id <- ifelse(d1glong$compost, paste0(d1glong$field, "-compost"), d1glong$field)
@@ -564,14 +577,27 @@ year,f4,crop2,planting_date,emergence_date,harvest_date,gm_sow,gm_inc
 	d1i$year <- ifelse(substr(d1i$date, 6, 7) < "08", as.character(as.integer(d1i$year) - 1), d1i$year)
 	d1k$year <- substr(d1k$date, 1, 4)
 	d1k$year <- ifelse(substr(d1k$date, 6, 7) < "08", as.character(as.integer(d1k$year) - 1), d1k$year)
-	dlong <- carobiner::bindr(d1elong, d1flong, d1i, d1k)
+	# soil P by two methods (CaCl2 and P-AL, ammonium lactate), Nov., 0-30 cm: in the long table, one row per method
+	# (a variable cannot be in both the wide and the long table)
+	d1eP <- data.frame(
+		year = rep(g1e[[2]], 2),
+		field = rep(g1e[[3]], 2),
+		soil_sampling = "November",
+		depth_top = 0,
+		depth_bottom = 30,
+		soil_P = c(as.numeric(g1e[[24]]),                    # P-CaCl2 (PAE) measured with Pw, mg P/kg (used in paper)
+			as.numeric(g1e[[26]]) * 10 / 2.29),              # P-AL, mg P2O5/100 g -> mg P/kg
+		soil_P_method = rep(c("CaCl2", "ammonium lactate"), each=nrow(g1e))
+	)
+	d1eP <- d1eP[!is.na(d1eP$soil_P), ]
+	dlong <- carobiner::bindr(d1elong, d1eP, d1flong, d1i, d1k)
 	dlong$plot_id <- dlong$field
 	dlong <- carobiner::bindr(dlong, d1glong)
 	dlong$trial_id <- paste(dlong$field, dlong$year, sep="_")
 	dlong$plot_id <- paste(dlong$plot_id, dlong$year, sep="_")
 	dlong$field <- NULL
 	dlong$year <- NULL
-	# manure on compost plots without a record in d (2011-2012, 34.1a 2013) is dropped
+	# keep only rows that link to a record in d
 	dlong <- dlong[paste(dlong$trial_id, dlong$plot_id) %in% paste(d$trial_id, d$plot_id), ]
 
 	carobiner::write_files(path, meta, d, long=dlong)
