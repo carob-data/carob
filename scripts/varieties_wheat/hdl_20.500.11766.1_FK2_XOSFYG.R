@@ -8,9 +8,9 @@ carob_script <- function(path) {
 	group <- "varieties_wheat"
 	ff <- carobiner::get_data(uri, path, group)
 
-	meta <- carobiner::get_metadata(uri, path, group, major=18, minor=0,
+	meta <- carobiner::get_metadata(uri, path, group, major=19, minor=0,
 		project=NA,
-		publication="doi:20.500.11766/4516",
+		publication="hdl:20.500.11766/4516",
 		data_organization = "ICARDA;INAT;INRAMAR",
 		carob_contributor="Samar Attaher",
 		carob_effort = NA,
@@ -41,8 +41,10 @@ carob_script <- function(path) {
 		yield_part = "grain",
 		seed_density = 160,
 		rain = 378,
-		P_fertilizer = 200,
-		N_fertilizer = 60
+		# 200 kg/ha DAP (18-46-0) at planting and 60 kg N/ha as AN (report p. 7)
+		P_fertilizer = 200 * 0.46 / 2.29,
+		N_fertilizer = 200 * 0.18 + 60,
+		fertilizer_type = "DAP;AN"
 	)
 
 	d$K_fertilizer <- as.numeric(NA)
