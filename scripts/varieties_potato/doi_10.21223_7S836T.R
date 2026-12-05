@@ -8,7 +8,6 @@
 
 ## NEW VARIABLES
 # population: breeding population of the clone (B3C1 or B3C2).
-# tuber_<element>_fw: tuber mineral content (mg/100g fresh weight).
 # tuber_ascorbate_dw: tuber ascorbic acid (vitamin C) content (mg/100g dry weight).
 # tuber_dry_matter_vitamin: dry matter (%) from the vitamin C file.
 
@@ -36,7 +35,7 @@ Laboratory assessments of minerals and vitamin C were carried out on raw samples
 		notes = NA,
 		carob_contributor = "Maryam Yahya",
 		carob_date = "2026-12-02",
-		carob_LLM = "Claude Opus 5.5",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 2
 	)
@@ -63,9 +62,7 @@ Laboratory assessments of minerals and vitamin C were carried out on raw samples
 		out <- list()
 		for (el in elements) {
 			dw <- paste0("^", el, " \\(mg/kg, ?DW\\)?$")
-			fw <- paste0("^", el, " \\(mg/100 ?g, ?FW\\)?$")
 			if (length(grep(dw, names(x))) == 1) out[[paste0("tuber_", el)]] <- col_one(x, dw) / 1000
-			if (length(grep(fw, names(x))) == 1) out[[paste0("tuber_", el, "_fw_")]] <- col_one(x, fw)
 		}
 		as.data.frame(out)
 	}
