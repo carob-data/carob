@@ -35,13 +35,13 @@ Evaluation of undersowing vetch in sorghum for intensifying existing production 
 		project = "Reducing land degradation and farmers' vulnerability to climate change in the highland dry areas of north-western Ethiopia",
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "treatment",
+		treatment_vars = "intercrops",
 		response_vars = "yield",
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Cedric Ngakou",
+		carob_date = "2026-12-02",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 55,
-		carob_effort = 0
+		carob_effort = 1
 	)
 
 	f1 <- ff[basename(ff) == "Sorghum_Data.csv"]
@@ -59,6 +59,8 @@ Evaluation of undersowing vetch in sorghum for intensifying existing production 
 
 	d1 <- data.frame(
 		trial_id = paste0("year", r1$Year),
+		planting_date = c("2014-03", "2015-03")[r1$Year],
+		harvest_date = c("2015-02", "2016-01")[r1$Year],
 		country = "Ethiopia",
 		adm1 = "Amhara",
 		adm2 = "North Gondar",
@@ -81,11 +83,15 @@ Evaluation of undersowing vetch in sorghum for intensifying existing production 
 		plant_height = as.numeric(r1$Plant_height),
 		seed_weight = as.numeric(r1[["1000sw"]]),
 		geo_from_source = FALSE,
-		is_survey = FALSE
+		is_survey = FALSE,
+		on_farm = TRUE,
+		irrigated = NA
 	)
 
 	d2 <- data.frame(
 		trial_id = paste0("year", r2$Year),
+		planting_date = c("2014-03", "2015-03")[r2$Year],
+		harvest_date = c("2015-02", "2016-01")[r2$Year],
 		country = "Ethiopia",
 		adm1 = "Amhara",
 		adm2 = "North Gondar",
@@ -101,16 +107,21 @@ Evaluation of undersowing vetch in sorghum for intensifying existing production 
 		intercrops = "sorghum",
 		yield = as.numeric(r2$Dry_matter_forage_yield) * 1000,
 		dmy_total = as.numeric(r2$Dry_matter_forage_yield) * 1000,
-		yield_moisture = 0,
+		yield_moisture = 100-r2$Dry_matter_percentage,
 		yield_isfresh = FALSE,
 		yield_part = "aboveground biomass",
 		y_residue = NA_real_,
 		plant_height = as.numeric(r2$Plant_height),
 		seed_weight = NA_real_,
 		geo_from_source = FALSE,
-		is_survey = FALSE
+		is_survey = FALSE,
+		on_farm = TRUE,
+		irrigated = NA
 	)
 
 	d <- rbind(d1, d2)
+	
+	d$K_fertilizer <- d$N_fertilizer <- d$P_fertilizer <- as.numeric(NA) 
+	
 	carobiner::write_files(path, meta, d)
 }
