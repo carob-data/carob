@@ -7,7 +7,6 @@
 # Dry matter differs slightly between the mineral and vitamin C files; the mineral file is used for yield_moisture.
 
 ## NEW VARIABLES
-# tuber_ascorbate_dw: tuber ascorbic acid (vitamin C) content (mg/100g dry weight).
 # dm_vitamin_c: dry matter (%) from the vitamin C file.
 
 carob_script <- function(path) {
@@ -105,7 +104,6 @@ Laboratory assays for minerals and vitamin C were conducted on raw samples with 
 		tuber_Mo = num(r1[[mc[38]]]) / 1000,
 		tuber_Co = num(r1[[mc[39]]]) / 1000,
 		tuber_Ni = num(r1[[mc[40]]]) / 1000,
-		tuber_ascorbate_dw = num(r2[[names(r2)[13]]][vi]),
 		vitamin_C = num(r2[[names(r2)[14]]][vi]),
 		dm_vitamin_c = num(r2[[names(r2)[15]]][vi]),
 		on_farm = FALSE,

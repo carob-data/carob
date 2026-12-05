@@ -8,7 +8,6 @@
 
 ## NEW VARIABLES
 # selection_cycle_: recurrent-selection cycle of each clone (Cycle_0, Cycle_I, Cycle_2, Cycle_3).
-# tuber_ascorbate_dw_: tuber ascorbic acid (vitamin C) content (mg/100g dry weight).
 
 
 carob_script <- function(path) {
@@ -30,7 +29,7 @@ The purpose of this study was to estimate the genetic gains of three cycles of r
 		design = "RCBD",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield_moisture;vitamin_C;tuber_ascorbate_dw_",
+		response_vars = "yield_moisture;vitamin_C",
 		notes = NA,
 		carob_contributor =  "Maryam Yahya",
 		carob_date = "2026-12-01",
@@ -42,7 +41,7 @@ The purpose of this study was to estimate the genetic gains of three cycles of r
 	proc <- carobiner::get_function("process_cip_lbvars", path, group)
 
 	one <- function(f) {
-		d <- proc(f, addvars=c("ASC_DW", "ASC_FW", "OBS"))
+		d <- proc(f, addvars=c("ASC_FW", "OBS"))
 		r1 <- carobiner::read.excel(f, sheet="Material_List")
 		r3 <- carobiner::read.excel(f, sheet="Soil_analysis")
 		r4 <- carobiner::read.excel(f, sheet="Crop_management")
@@ -75,9 +74,8 @@ The purpose of this study was to estimate the genetic gains of three cycles of r
 
 		d$treatment <- d$variety
 		d$selection_cycle_ <- cycle
-		d$tuber_ascorbate_dw_ <- d$ASC_DW
 		d$vitamin_C <- d$ASC_FW
-		d$ASC_DW <- d$ASC_FW <- d$OBS <- NULL
+		d$ASC_FW <- d$OBS <- NULL
 		d$adm1 <- carobiner::fix_name(d$adm1, "title")
 		d$adm2 <- carobiner::fix_name(d$adm2, "title")
 		d$adm3 <- carobiner::fix_name(d$adm3, "title")

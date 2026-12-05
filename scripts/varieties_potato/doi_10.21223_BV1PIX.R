@@ -8,7 +8,6 @@
 
 ## NEW VARIABLES
 # population: accession name from the fieldbook (e.g. B3C1, A LB Group VI, IDIAP 92); empty for most clones.
-# tuber_ascorbate_dw: tuber ascorbic acid (vitamin C) content (mg/100g dry weight).
 # tuber_dry_matter_vitamin: dry matter (%) from the vitamin C file.
 
 carob_script <- function(path) {
@@ -111,7 +110,6 @@ An examination of micronutrient concentrations, including minerals and vitamin C
 	vinst <- trimws(as.character(v$INSTN))
 	vv <- data.frame(
 		key = paste(vinst, as.integer(v$REP)),
-		tuber_ascorbate_dw = col_one(v, "Ascorbic acid.*DW"),
 		vitamin_C = col_one(v, "Ascorbic acid.*FW"),
 		tuber_dry_matter_vitamin = col_one(v, "^Percentage Dry matter")
 	)
