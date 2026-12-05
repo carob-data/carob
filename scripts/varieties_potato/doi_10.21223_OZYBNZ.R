@@ -4,7 +4,6 @@
 # Values below the detection limit (e.g. "< 0.2") are set to NA.
 
 ## NEW VARIABLES
-# tuber_<element>_fw: tuber mineral content (mg/100g fresh weight).
 # tuber_ascorbate_dw: tuber ascorbic acid (vitamin C) content (mg/100g dry weight).
 # tuber_dry_matter_vitamin: dry matter (%) from the vitamin C file.
 
@@ -31,7 +30,7 @@ An analysis of micronutrient concentration, including minerals and vitamin C, wa
 		notes = NA,
 		carob_contributor = "Maryam Yahya",
 		carob_date = "2026-12-04",
-		carob_LLM = "Claude Opus 5.5",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 1
 	)
@@ -58,9 +57,7 @@ An analysis of micronutrient concentration, including minerals and vitamin C, wa
 		out <- list()
 		for (el in elements) {
 			dw <- paste0("^", el, " \\(mg/kg, ?DW\\)?$")
-			fw <- paste0("^", el, " \\(mg/100 ?g, ?FW\\)?$")
 			if (length(grep(dw, names(x))) == 1) out[[paste0("tuber_", el)]] <- col_one(x, dw) / 1000
-			if (length(grep(fw, names(x))) == 1) out[[paste0("tuber_", el, "_fw")]] <- col_one(x, fw)
 		}
 		as.data.frame(out)
 	}
