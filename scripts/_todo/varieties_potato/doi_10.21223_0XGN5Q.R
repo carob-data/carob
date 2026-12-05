@@ -3,7 +3,7 @@
 
 ## NOTES
 # Vitamin C and dry matter of promising clones at La Victoria, Huancayo. The tidy table is 01_Data_VitaminC_Huancayo_Set5_2007.xlsx.
-# The fieldbook sheet "2008_Sets 5_Hyo" names the units: ascorbic acid mg/100 g dry weight, mg/100 g fresh weight, and percentage dry matter. yield_moisture is 100 minus that percentage.
+# The fieldbook sheet "2008_Sets 5_Hyo" names the units: ascorbic acid mg/100 g fresh weight (stored as vitamin_C) and percentage dry matter. yield_moisture is 100 minus that percentage. ASC_DW is omitted because it is computed as ASC_FW * 100 / PDM.
 # Installation: planted 2007-12-12, harvested 2008-04-23, plot 2.7 m2, 0.30 m between plants, 0.90 m between rows. Spacing is stored in cm.
 # Coordinates and elevation are on the Identification sheet.
 
@@ -12,10 +12,6 @@
 # Crop management lists fertilizing, weed, pest, disease, and irrigation with no product and no rate.
 # No tuber yield in the files.
 # The laboratory year in the data file is 2008. The trial was planted in 2007.
-
-## NEW VARIABLES
-# tuber_ascorbate_dw_: tuber ascorbic acid concentration (mg/100g dry weight).
-# tuber_ascorbate_fw_: tuber ascorbic acid concentration (mg/100g fresh weight).
 
 ## NOT PROCESSED
 # 02_Material_list and the fieldbook Material List: identifier crosswalk. Variety is the accession name when it is filled, otherwise the institutional number.
@@ -44,7 +40,7 @@ An analysis of vitamin C concentration was performed on 29 promising potato clon
 		design = "Randomized Complete Block Design (RCBD)",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "vitamin_C;tuber_ascorbate_dw_;yield_moisture",
+		response_vars = "vitamin_C;yield_moisture",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -84,8 +80,7 @@ An analysis of vitamin C concentration was performed on 29 promising potato clon
 		plant_spacing = 0.30 * 100,
 		row_spacing = 0.90 * 100,
 		plant_density = 37037,
-		# units from the fieldbook sheet 2008_Sets 5_Hyo: mg/100g DW and mg/100g FW
-		tuber_ascorbate_dw_ = as.numeric(r$ASC_DW),
+		# unit from the fieldbook sheet 2008_Sets 5_Hyo: mg/100g FW (ASC_DW is computed from ASC_FW and PDM)
 		vitamin_C = as.numeric(r$ASC_FW),
 		yield_moisture = 100 - as.numeric(r$PDM),
 		on_farm = FALSE,

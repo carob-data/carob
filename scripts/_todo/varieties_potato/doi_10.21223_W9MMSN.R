@@ -3,27 +3,19 @@
 
 ## NOTES
 # Rows are 01_Fieldbook_TMIN200312_MUQUI_Varieties.txt (tab-separated, Latin-1).
-# Dry matter is labeled Percentage Dry matter(%). Iron and zinc DW columns are mg/kg. FW columns are mg/100g.
+# Dry matter is labeled Percentage Dry matter(%). Iron and zinc DW columns (mg/kg) are converted to mg/g DW (tuber_Fe, tuber_Zn). FW columns (mg/100g) are omitted because they equal DW * DM / 1000 in the source workbook.
 # Values that start with "<" are detection limits and are stored as missing.
 # Coordinates are the bounding box: southLatitude -11.8336, westLongitude -75.4343. Place names are in the file (Muqui, Jauja, Junin, Peru).
 
 ## ISSUES
 # No tuber yield in kg/ha, no fertilizer, and no planting or harvest date. Year is 2004.
 # The file spells the country Perú. It is stored as Peru.
-# write_files: ; yield, yield_moisture, yield_part, K_fertilizer, N_fertilizer, P_fertilizer, planting_date, harvest_date.
-# write_files: unknown variables: dm_pct_, tuber_Fe_dw_, tuber_Fe_fw_, tuber_Zn_dw_, tuber_Zn_fw_.
 
 ## NOT PROCESSED
 # TMIN200312_MUQUI_Varieties.xls and TVIT200312_MUQUI_Varieties.xls: workbook summaries. The tab file has one row per replicate.
 # Mn, B, Cu, Al, Se, Pb, Cd, Mo, Co, and Ni columns. The mapped minerals are dry matter, iron, and zinc.
 # 03_Material_list.txt: not read. columns: CIP number, Breeder Code or Collecting Number, Accession name. Observation records are missing from d until this file is standardized.
 # 04_Datadictionary.txt: documentation or a codebook, not an observation table.
-
-## NEW VARIABLES
-# tuber_Fe_dw_: iron, mg/kg DW
-# tuber_Fe_fw_: iron, mg/100g FW
-# tuber_Zn_dw_: zinc, mg/kg DW
-# tuber_Zn_fw_: zinc, mg/100g FW
 
 carob_script <- function(path) {
 
@@ -74,9 +66,7 @@ Mineral and vitamin C assessments were conducted on five potato varieties: Canch
 		rep = as.integer(pick("^REP$")),
 		yield_moisture = 100 - num(pick("Dry matter")),
 		tuber_Fe = num(pick("^Fe \\(mg/kg,DW\\)$")) / 1000,
-		tuber_Fe_fw_ = num(pick("^Fe .*mg/100g,FW")),
 		tuber_Zn = num(pick("^Zn \\(mg/kg,DW\\)$")) / 1000,
-		tuber_Zn_fw_ = num(pick("^Zn .*mg/100g,FW")),
 		planting_date = "2004",
 		country = trimws(as.character(pick("^Country$"))),
 		adm1 = trimws(as.character(pick("^Departament$"))),

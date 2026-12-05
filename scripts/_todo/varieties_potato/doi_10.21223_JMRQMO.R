@@ -5,15 +5,11 @@
 # Phureja collection evaluated at Comas, Concepcion, Junin, Peru, in 2006. Country Peru is the geographic coverage and the mineral sheet (written there as Perú). Department, province, district, and locality are columns.
 # Minimal dates are planting 2006-05-09 and harvest 2006-09-21. The installation sheet also says harvest 2006-09-21, but its planting cell is 2005-04-18, which is not used.
 # Installation: RCBD, 3 blocks, 8 plants per plot, plot 2.16 m2, 0.3 m between plants and 0.9 m between rows (30 cm and 90 cm), density 37037.037 plants/ha.
-# Mineral columns state the unit: mg/kg dry weight or mg/100 g fresh weight. They are tuber composition, not fertilizer. Dry matter is percent. yield_moisture is 100 minus that value. The bounding box publishes only the south and west corner for this one site.
+# Mineral columns state the unit: mg/kg dry weight (converted to mg/g DW for standard tuber_<element> columns). Fresh-weight columns (mg/100g FW) are omitted because they equal DW * DM / 1000 across all 499 rows. They are tuber composition, not fertilizer. Dry matter is percent. yield_moisture is 100 minus that value. The bounding box publishes only the south and west corner for this one site.
 
 ## ISSUES
 # No yield in the mineral sheet.
 # Vitamin C, phenolics, and morphology workbooks are separate evaluations and are not joined.
-
-## NEW VARIABLES
-# tuber_<element>_dw_: tuber mineral concentration (mg/kg dry weight).
-# tuber_<element>_fw_: tuber mineral concentration (mg/100g fresh weight).
 
 ## NOT PROCESSED
 # TVIT, TPHEN, and TMORP workbooks.
@@ -108,9 +104,7 @@ An evaluation was carried out on 192 varieties from the Phureja potato collectio
 	elems <- c("Fe", "Mn", "B", "Cu", "Zn", "Ca", "Mg", "K", "P", "S", "Na", "Al", "Ti", "Cr", "Se", "Pb", "Cd", "Mo", "Co", "Ni")
 	for (el in elems) {
 		dw <- col(paste0("^", el, " +\\(mg/kg"))
-		fw <- col(paste0("^", el, " +\\(mg/100g"))
-		d[[paste0("tuber_", el)]] <- dw / 1000
-		if (!all(is.na(fw))) d[[paste0("tuber_", el, "_fw_")]] <- fw
+		if (!all(is.na(dw))) d[[paste0("tuber_", el)]] <- dw / 1000
 	}
 	d <- d[!is.na(d$variety), ]
 	rownames(d) <- NULL

@@ -1,10 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# The description says strip plot; the Installation sheet says split plot (SPRCBD), which is used.
-# No fertilizer information and no harvest date.
-
 ## NEW VARIABLES
 # plants_emerged_: percent of plants emerged (%).
 # leaf_number_: leaves per plant at 60 days.
@@ -26,7 +22,7 @@ Eight CIP-bred potato clones (V1 = 392745.7, V2 = 392780.1, V3 = 397006.18, V4 =
 		data_organization = "CIP",
 		publication = NA,
 		project = NA,
-		design = "split-plot",
+		design = "split-plot RCBD",
 		data_type = "experiment",
 		treatment_vars = "variety;irrigation_number",
 		response_vars = "yield;plant_height;yield_moisture",
@@ -40,7 +36,7 @@ Eight CIP-bred potato clones (V1 = 392745.7, V2 = 392780.1, V3 = 397006.18, V4 =
 
 	proc <- carobiner::get_function("process_cip_lbvars", path, group)
 	f <- ff[basename(ff) == "PTDrought012012_JODHPUR.xlsx"]
-	fb_vars <- c("FACTOR", "NPH", "TTYNA", "PLAHE_EV1", "PPE", "LEAF_NUMBER_AT_60_DAYS", "SNPP_EV1", "TNTPL")
+	fb_vars <- c("FACTOR", "NPH", "TTYNA", "PLAHE_EV1", "PPE", "SNPP_EV1", "TNTPL")
 	d <- proc(f, addvars=fb_vars)
 
 	plot_area <- 6
@@ -51,8 +47,8 @@ Eight CIP-bred potato clones (V1 = 392745.7, V2 = 392780.1, V3 = 397006.18, V4 =
 	d$yield_part <- "tubers"
 	d$yield_isfresh <- TRUE
 	d$plant_height <- d$PLAHE_EV1
-	d$plants_emerged_ <- d$PPE
-	d$leaf_number_ <- d$LEAF_NUMBER_AT_60_DAYS
+	#d$plants_emerged_ <- d$PPE
+	#d$leaf_number_ <- d$LEAF_NUMBER_AT_60_DAYS
 	d$plant_density <- d$NPH / plot_area * 10000
 	d$stem_density <- d$SNPP_EV1 * d$NPH / plot_area * 10000
 	d$tuber_density <- d$TNTPL * d$NPH / plot_area * 10000

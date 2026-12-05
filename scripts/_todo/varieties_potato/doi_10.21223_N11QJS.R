@@ -3,7 +3,7 @@
 
 ## NOTES
 # Rows are Tabla 12 (laboratory minerals and quality). Header row includes INSTN, BREEDERCODE, Mean_FEDW, and Mean_ZNDW.
-# Those means are stored as recorded. The header does not print mg/kg, so they are not renamed to a standard iron term.
+# The Dictionary sheet of Tabla 12 specifies FeDW and ZNDW in mg/kg DW (converted to mg/g DW for standard tuber_Fe and tuber_Zn).
 # Country Peru is in the dataset description. The tables cover several departments and are not one coordinate.
 # Publication doi:10.4160/9789290605935 is the report DOI in the metadata.
 # The abstract states fertilizer rates. It does not say whether the figures are elemental or oxide, so N, P, and K are not filled.
@@ -12,7 +12,6 @@
 # No yield in kg/ha in this laboratory table.
 # Sites need georeferencing.
 # write_files: ; yield, yield_moisture, yield_part, geo_from_source, latitude, longitude, K_fertilizer, N_fertilizer, P_fertilizer, planting_date, harvest_date.
-# write_files: unknown variables: fe_dw_mean_, zn_dw_mean_.
 
 ## NOT PROCESSED
 # Soil, date, vote, organoleptic, and correlation workbooks other than Tabla 12.
@@ -34,10 +33,6 @@
 # Tabla 14 y 15 Resultados Correlaciones significativas,  intervalos de confianza, analisis de varianza.xlsx: not read. sheet Tabla 14 (of 2): Tabla 14.-  Correlaciones significativas  e  intervalos de confianza. Observation records are missing from d until this file is standardized.
 # Tabla 16  Selección de 12 clones biofortificados tetraploides para ser evaluados en los  ensayos .xlsx: not read. sheet Tabla 16 : ORD, INSTN, BREEDER CODE, Area de Adaptación, Area2, Female, Male, n_FEDW, Mean_FEDW, Sd_FEDW, Min_FEDW, Max_FEDW, .... Observation records are missing from d until this file is standardized.
 
-## NEW VARIABLES
-# fe_dw_mean_: Mean_FEDW as recorded
-# zn_dw_mean_: Mean_ZNDW as recorded
-
 carob_script <- function(path) {
 
 "
@@ -57,7 +52,7 @@ In total 30 tetraploid BIOT clones and 4 commercial varieties were evaluated in 
 		design = "RCBD",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "fe_dw_mean_;zn_dw_mean_",
+		response_vars = "tuber_Fe;tuber_Zn",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -83,8 +78,8 @@ In total 30 tetraploid BIOT clones and 4 commercial varieties were evaluated in 
 		crop = "potato",
 		variety_code = trimws(as.character(y$INSTN)),
 		variety = variety,
-		fe_dw_mean_ = num(y$Mean_FEDW),
-		zn_dw_mean_ = num(y$Mean_ZNDW),
+		tuber_Fe = num(y$Mean_FEDW) / 1000,
+		tuber_Zn = num(y$Mean_ZNDW) / 1000,
 		country = "Peru",
 		plot_area = 9.72,
 		row_spacing = 90,

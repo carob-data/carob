@@ -2,7 +2,7 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Six vitamin C fieldbooks. The tidy table is the Fieldbook sheet. ASC_DW and ASC_FW are ascorbic acid in mg/100 g. DM is percent dry matter. yield_moisture is 100 minus DM.
+# Six vitamin C fieldbooks. The tidy table is the Fieldbook sheet. ASC_FW is ascorbic acid in mg/100 g fresh weight (stored as vitamin_C). DM is percent dry matter. yield_moisture is 100 minus DM. ASC_DW is omitted because it equals ASC_FW * 100 / DM identically across all six sites (one Ccollpaccasa row has ASC_DW = 0 where ASC_FW is NA).
 # Installation: RCBD, 10 plants, plot 2.7 m2, 0.30 m between plants, 0.90 m between rows. Spacing is stored in cm. The abstract says one hill per plot. The installation count is used.
 # Planting and harvest dates are the Crop_management rows of those types. They match the Minimal begin and end dates. Several vine-killing rows repeat the planting date, so that row is not used.
 # Country, admin names, locality, elevation, and coordinates are the Minimal values. The abstract elevations differ (Ccasapata 3766 vs 3765, Sotopampa 3730 vs 3754, Ccollpaccasa 4068 vs 4067, La Victoria 3216 vs 3265, Rangra 4105 vs 3323).
@@ -18,7 +18,7 @@
 # The abstract says the trials were in 2010. Planting was November or December 2009.
 # Mariscal Caceres is the Conayca locality. The abstract names Conayca.
 # Junin, San Agustin, and Mariscal Caceres should be checked against GADM.
-# write_files: missing yield, yield_part, irrigated, K_fertilizer, N_fertilizer, P_fertilizer. unknown variables: tuber_ascorbate_dw_, tuber_ascorbate_fw_.
+# write_files: missing yield, yield_part, irrigated, K_fertilizer, N_fertilizer, P_fertilizer.
 
 ## NOT PROCESSED
 # Weather_data is empty. The original weather sheet is 30-minute temperature and humidity, with no rain column.
@@ -29,11 +29,6 @@
 # Exchangeable and soluble cations other than the available P and K above.
 # Soil iron, copper, zinc, boron, and manganese.
 # Dictionary_VitaminC.xls: documentation or a codebook, not an observation table.
-
-
-## NEW VARIABLES
-# tuber_ascorbate_dw_: ascorbic acid, mg/100 g dry weight.
-# tuber_ascorbate_fw_: ascorbic acid, mg/100 g fresh weight.
 
 
 carob_script <- function(path) {
@@ -55,7 +50,7 @@ Breeding efforts for enriching potato tubers with more Zn and Fe are in progress
 		design = "Randomized Complete Block Design (RCBD)",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "vitamin_C;tuber_ascorbate_dw_;yield_moisture",
+		response_vars = "vitamin_C;yield_moisture",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -125,7 +120,6 @@ Breeding efforts for enriching potato tubers with more Zn and Fe are in progress
 			treatment = variety,
 			rep = as.integer(r$REP),
 			plot_id = as.character(r$PLOT),
-			tuber_ascorbate_dw_ = as.numeric(r$ASC_DW),
 			vitamin_C = as.numeric(r$ASC_FW),
 			yield_moisture = 100 - as.numeric(r$DM),
 			plot_area = as.numeric(w[["Plot size (m2)"]]),

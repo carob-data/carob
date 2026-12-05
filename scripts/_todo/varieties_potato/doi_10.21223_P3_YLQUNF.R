@@ -3,7 +3,7 @@
 
 ## NOTES
 # Fe CONT. and Zn CONT. use two header rows plus a repeated control-block header row (Control / CIP Number) near the bottom; those header rows are filtered out.
-# Dry matter (%) is stored as yield_moisture = 100 - DM. Iron and zinc are stored in mg/kg DW and mg/100g FW.
+# Dry matter (%) is stored as yield_moisture = 100 - DM (coalesced from Fe CONT. and Zn CONT., which match identically on shared rows). Iron and zinc dry-weight columns (mg/kg DW) are converted to mg/g DW (tuber_Fe, tuber_Zn); fresh-weight columns (mg/100g FW) are omitted because they are computed as DW * DM / 1000 (within integer-DM and 2-decimal-FW rounding).
 # Locality and year are one text field (e.g. Huancayo-2005, La Victoria-2005). La Victoria is the CIP experimental station in Huancayo, Junin, Peru (-12.0264, -75.2449).
 # Vitamin C is described in the abstract and is not a column in this workbook.
 
@@ -11,10 +11,6 @@
 # No yield, fertilizer, irrigation, or calendar planting/harvest date.
 
 ## NEW VARIABLES
-# tuber_Fe_dw_: iron concentration, mg/kg DW
-# tuber_Fe_fw_: iron concentration, mg/100g FW
-# tuber_Zn_dw_: zinc concentration, mg/kg DW
-# tuber_Zn_fw_: zinc concentration, mg/100g FW
 # eval_label_: locality and year text as recorded
 
 
@@ -72,7 +68,6 @@ Iron (Fe), zinc (Zn) and vitamins A and C are among the most widespread nutrient
 			variety = trimws(as.character(y[[2]])),
 			yield_moisture = 100 - num(y[[4]]),
 			dw = num(y[[6]]),
-			fw = num(y[[8]]),
 			eval_label_ = lab
 		)
 	}
@@ -81,9 +76,7 @@ Iron (Fe), zinc (Zn) and vitamins A and C are among the most widespread nutrient
 	fe$dw <- fe$dw / 1000
 	zn$dw <- zn$dw / 1000
 	names(fe)[names(fe) == "dw"] <- "tuber_Fe"
-	names(fe)[names(fe) == "fw"] <- "tuber_Fe_fw_"
 	names(zn)[names(zn) == "dw"] <- "tuber_Zn"
-	names(zn)[names(zn) == "fw"] <- "tuber_Zn_fw_"
 	fe$location <- sub("-[0-9]{4}(-[0-9]{4})?$", "", fe$eval_label_)
 	zn$location <- sub("-[0-9]{4}(-[0-9]{4})?$", "", zn$eval_label_)
 	fe$year_ <- sub("^.*-([0-9]{4}(-[0-9]{4})?)$", "\\1", fe$eval_label_)
@@ -91,7 +84,13 @@ Iron (Fe), zinc (Zn) and vitamins A and C are among the most widespread nutrient
 	fe$row_seq_ <- ave(seq_len(nrow(fe)), fe$trial_id, fe$variety, fe$year_, FUN=seq_along)
 	zn$row_seq_ <- ave(seq_len(nrow(zn)), zn$trial_id, zn$variety, zn$year_, FUN=seq_along)
 	key <- c("trial_id", "variety", "year_", "row_seq_")
-	d <- merge(fe, zn[, c(key, "tuber_Zn", "tuber_Zn_fw_")], by=key, all=TRUE)
+	d <- merge(fe, zn[, c(key, "yield_moisture", "eval_label_", "location", "tuber_Zn")], by=key, all=TRUE, suffixes=c("", "_zn"))
+	for (col in c("yield_moisture", "eval_label_", "location")) {
+		zc <- paste0(col, "_zn")
+		miss <- is.na(d[[col]])
+		d[[col]][miss] <- d[[zc]][miss]
+		d[[zc]] <- NULL
+	}
 	d$row_seq_ <- NULL
 	d$year_ <- NULL
 	d$crop <- "potato"

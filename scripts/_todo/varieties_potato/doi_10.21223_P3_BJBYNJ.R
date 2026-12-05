@@ -3,7 +3,7 @@
 
 ## NOTES
 # Two diploid-potato mineral trials (La Victoria, Huancayo, Junin and Aco, Paucartambo, Pasco, Peru), both RCBD with four replicates and 2.7 m2 plots.
-# Processed using shared CIP HIDAP helper process_cip_lbvars(), then augmented with Crop_management planting/harvest dates, Material_List selection_cycle_, Soil_analysis texture, and tuber Fe/Zn measurements.
+# Processed using shared CIP HIDAP helper process_cip_lbvars(), then augmented with Crop_management planting/harvest dates, Material_List selection_cycle, Soil_analysis texture, and tuber Fe/Zn measurements.
 # FeDW and ZnDW (mg/kg dry weight) are converted to mg/g DW (/ 1000) for standard terminag tuber_Fe and tuber_Zn; fresh-weight FeFW/ZnFW (mg/100g FW) are kept in tuber_Fe_fw_ and tuber_Zn_fw_.
 # AVDM (%) is stored as yield_moisture = 100 - AVDM (computed by process_cip_lbvars()).
 # Soil texture "CLAY-SILT" is stored as silty clay; "Loamy sand soil" as loamy sand. Aco soil_P is 299.38 mg/kg (above terminag max 200; kept as recorded).
@@ -18,7 +18,7 @@
 # Total N %, other soil micronutrients, Fieldbook OBS/CODE_LAB, Summary, Original_Lab, Analysis, Histogramas, Data_dictionary.xls.
 
 ## NEW VARIABLES
-# selection_cycle_: recurrent-selection cycle on the material list (Cycle_0, Cycle_I, Cycle_2, Cycle_3).
+# selection_cycle: recurrent-selection cycle on the material list (Cycle_0, Cycle_I, Cycle_2, Cycle_3).
 # tuber_Fe_fw_: iron concentration (mg/100g fresh weight).
 # tuber_Zn_fw_: zinc concentration (mg/100g fresh weight).
 
@@ -65,7 +65,7 @@ The purpose of this study was to estimate the genetic gains of three cycles of r
 		tex <- unname(c("CLAY-SILT" = "silty clay", "Loamy sand soil" = "loamy sand")[tex])
 
 		d$treatment <- d$variety
-		d$selection_cycle_ <- unname(cyc[d$variety_code])
+		d$selection_cycle <- unname(cyc[d$variety_code])
 		d$tuber_Fe_fw_ <- d$FeFW
 		d$tuber_Zn_fw_ <- d$ZnFW
 		d$FeFW <- d$ZnFW <- NULL

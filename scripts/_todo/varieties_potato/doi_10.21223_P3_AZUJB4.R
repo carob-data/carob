@@ -2,7 +2,7 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Vitamin C of advanced clones. The sheet has a second header row. Highland Tropic is dry matter percent. yield_moisture is 100 minus that value. Vict. C (mg/100DW) and Vict. C (mg/100FW) are ascorbic acid in mg/100 g.
+# Vitamin C of advanced clones. The sheet has a second header row. Highland Tropic is dry matter percent. yield_moisture is 100 minus that value. Vict. C (mg/100FW) is stored as vitamin_C. Vict. C (mg/100DW) is kept as tuber_ascorbate_dw_ because dry matter is missing on 29 rows and FW vs DW*DM/100 differs by up to 44% on summary means.
 # Locality and year are in one column, for example Huancayo-2005.
 
 ## ISSUES
@@ -13,7 +13,6 @@
 
 ## NEW VARIABLES
 # tuber_ascorbate_dw_: tuber ascorbic acid concentration (mg/100g dry weight).
-# tuber_ascorbate_fw_: tuber ascorbic acid concentration (mg/100g fresh weight).
 
 ## NOT PROCESSED
 # Standard deviations next to dry matter and vitamin C.

@@ -2,16 +2,13 @@
 # license: GPL (>=3)
 
 ## NOTES
-# The raw folder has the Ayacucho workbook only (Quishuarcancha). Processed with shared CIP HIDAP helper process_cip_lbvars(), then augmented with Crop_management harvest date, Material List species acronym (variety_type), and Fieldbook ASC_DW / ASC_FW / DM.
-# ASC_DW and ASC_FW have no units printed in this workbook; kept as tuber_ascorbate_dw_ and tuber_ascorbate_fw_. DM (%) is stored as yield_moisture = 100 - DM.
+# The raw folder has the Ayacucho workbook only (Quishuarcancha). Processed with shared CIP HIDAP helper process_cip_lbvars(), then augmented with Crop_management harvest date, Material List species acronym (variety_type), and Fieldbook ASC_FW / DM.
+# Original-VitaminC prints units mg/100g FW for ASC_FW (stored as vitamin_C) and mg/100g DW for ASC_DW. ASC_DW is omitted because it equals ASC_FW * 100 / DM identically across all 541 rows. DM (%) is stored as yield_moisture = 100 - DM.
 
 ## ISSUES
 # No yield, fertilizer rates, or irrigation reported.
 # Huancayo is named in the description and is not in the raw folder.
 # Soil_analysis has no measurements. Weather_data is empty.
-
-## NEW VARIABLES
-# tuber_ascorbate_dw_, tuber_ascorbate_fw_: ASC_DW and ASC_FW (unit not printed in workbook).
 
 ## NOT PROCESSED
 # Summary by clone, Original-VitaminC, Tabla Ayacucho, and Var List: summaries or source tables already represented by the fieldbook.
@@ -37,7 +34,7 @@ Dataset for: Field Evaluation and Nutritional Analysis of Stenotomum and Gonioca
 		design = "RCBD",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "tuber_ascorbate_dw_;yield_moisture",
+		response_vars = "vitamin_C;yield_moisture",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -48,7 +45,7 @@ Dataset for: Field Evaluation and Nutritional Analysis of Stenotomum and Gonioca
 
 	proc <- carobiner::get_function("process_cip_lbvars", path, group)
 	f <- ff[basename(ff) == "TVIT200711_QUISCH_Ayacucho_Gon_Stn_Field.xls"]
-	d <- proc(f, addvars=c("ASC_DW", "ASC_FW"))
+	d <- proc(f, addvars="ASC_FW")
 	r3 <- carobiner::read.excel(f, sheet="Material List")
 	r5 <- carobiner::read.excel(f, sheet="Crop_management")
 
@@ -56,9 +53,8 @@ Dataset for: Field Evaluation and Nutritional Analysis of Stenotomum and Gonioca
 	d$variety_type <- unname(sp_map[d$variety_code])
 	d$variety <- trimws(gsub("\u00a0", " ", d$variety, fixed=TRUE))
 	d$treatment <- d$variety
-	d$tuber_ascorbate_dw_ <- d$ASC_DW
-	d$tuber_ascorbate_fw_ <- d$ASC_FW
-	d$ASC_DW <- d$ASC_FW <- NULL
+	d$vitamin_C <- d$ASC_FW
+	d$ASC_FW <- NULL
 
 	harvest_row <- r5$Date[trimws(as.character(r5[["Intervention type"]])) == "Harvest"]
 	if (length(harvest_row) > 0 && !is.na(harvest_row[1])) {

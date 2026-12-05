@@ -5,7 +5,7 @@
 # Only two of the six sites named in the description are in the raw folder: Mariscal Caceres (Conayca) and Sotopampa. Ccasapata, Ccollpaccasa, La Victoria, and Rangra are not here.
 # Coordinates, elevation, dates, and plot layout are the Minimal and Installation sheets. Design is RCBD, 3 reps, 10 plants on 2.7 m2, 0.30 m between plants and 0.90 m between rows. The description says one hill per plot and gives Sotopampa as 3754 m. The Sotopampa workbook elevation is 3730 m. The workbook values are used.
 # Planting and harvest dates are Begin date and End date. Crop_management also records vine killing (2010-05-13 at Mariscal Caceres) with no product or dose.
-# Dictionary: DM is percent dry matter. yield_moisture is 100 minus that value. CH is chlorogenic acid, CafAc is caffeic acid, and Trip is tryptophan, all mg/100 g. TP_DW and TP_FW are the synonyms for total phenolics on a chlorogenic-acid basis, which is a different row from HPLC total phenolics (Tphe) and from chlorogenic acid (CH). TA is not in the dictionary. AntCap is the fieldbook column. A dictionary row named antheraxanthin (ug/100 g, upper limit 100) uses the synonym Ant and a method that mentions an ascorbic-acid standard curve. AntCap values are about 400 to 1060, so they are kept under their own names and not called antheraxanthin.
+# Dictionary: DM is percent dry matter. yield_moisture is 100 minus that value. CH is chlorogenic acid, CafAc is caffeic acid, and Trip is tryptophan, all mg/100 g DW. TP_DW is the synonym for total phenolics on a chlorogenic-acid basis, which is a different row from HPLC total phenolics (Tphe) and from chlorogenic acid (CH). TA is not in the dictionary. AntCap is the fieldbook column. A dictionary row named antheraxanthin (ug/100 g, upper limit 100) uses the synonym Ant and a method that mentions an ascorbic-acid standard curve. AntCap values are about 400 to 1060, so they are kept under their own names and not called antheraxanthin. All *_FW columns are omitted because they are computed as DW * DM / 100 (in Sotopampa, Trip_FW also has a spreadsheet formula error computing CH_FW * DM / 100 instead of Trip_DW * DM / 100).
 # Soil is one sample per site, repeated on the plot rows. P, K, Fe, Cu, Zn, B, and Mn are ppm and stored as mg/kg. EC is mmho/cm, the same number as mS/cm. Exchangeable cations and CEC are meq/100 g, the same number as cmol/kg. CaCO3 is percent in the file and is stored as g/kg (times 10). The sand, Lime, and clay percentages sum to 100, so Lime is the silt fraction. Franco arenoso is sandy loam and Franco is loam. Total N has a blank unit cell and is not mapped to soil_N.
 
 ## ISSUES
@@ -17,12 +17,12 @@
 
 ## NEW VARIABLES
 # lab_sample_: laboratory sample number (1 or 2) for the same plot.
-# tuber_chlorogenic_dw_, tuber_chlorogenic_fw_: chlorogenic acid, mg/100 g dry and fresh weight.
-# tuber_caffeic_dw_, tuber_caffeic_fw_: caffeic acid, mg/100 g.
-# tuber_tryptophan_dw_, tuber_tryptophan_fw_: tryptophan, mg/100 g.
-# tuber_TP_dw_, tuber_TP_fw_: total phenolics on a chlorogenic-acid basis. Unit is not on the dictionary scale row.
-# tuber_TA_dw_, tuber_TA_fw_: TA columns. The dictionary does not name TA or give a unit.
-# antcap_dw_, antcap_fw_: AntCap columns. See NOTES for the antheraxanthin conflict.
+# tuber_chlorogenic_dw_: chlorogenic acid, mg/100 g dry weight.
+# tuber_caffeic_dw_: caffeic acid, mg/100 g dry weight.
+# tuber_tryptophan_dw_: tryptophan, mg/100 g dry weight.
+# tuber_TP_dw_: total phenolics on a chlorogenic-acid basis (dry weight). Unit is not on the dictionary scale row.
+# tuber_TA_dw_: TA column (dry weight). The dictionary does not name TA or give a unit.
+# antcap_dw_: AntCap column (dry weight). See NOTES for the antheraxanthin conflict.
 # soil_N_total_: total nitrogen. The unit cell is blank.
 
 ## NOT PROCESSED
@@ -128,17 +128,11 @@ Statistical analyses included ANOVA to assess differences between genotypes and 
 			seed_density = num(one(r2, "Planting density (plants/Ha)")),
 			yield_moisture = 100 - num(r4$DM),
 			tuber_TP_dw_ = num(r4$TP_DW),
-			tuber_TP_fw_ = num(r4$TP_FW),
 			tuber_TA_dw_ = num(r4$TA_DW),
-			tuber_TA_fw_ = num(r4$TA_FW),
 			tuber_chlorogenic_dw_ = num(r4$CH_DW),
-			tuber_chlorogenic_fw_ = num(r4$CH_FW),
 			tuber_tryptophan_dw_ = num(r4$Trip_DW),
-			tuber_tryptophan_fw_ = num(r4$Trip_FW),
 			tuber_caffeic_dw_ = num(r4$CafAc_DW),
-			tuber_caffeic_fw_ = num(r4$CafAc_FW),
 			antcap_dw_ = num(r4$AntCap_DW),
-			antcap_fw_ = num(r4$AntCap_FW),
 			soil_pH = soil_val(r5, "SOILPH"),
 			soil_EC = soil_val(r5, "SOILEC"),
 			soil_CaCO3 = soil_val(r5, "CACO3") * 10,

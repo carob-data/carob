@@ -6,8 +6,6 @@
 # La Victoria planting/harvest dates are not in Crop_management; begin/end dates from the Minimal sheet are used.
 # Soil P in Aco (299 mg/kg) is above the normal range; kept as recorded.
 
-## NEW VARIABLES
-# selection_cycle_: recurrent-selection cycle of each clone (Cycle_0, Cycle_I, Cycle_2, Cycle_3).
 
 
 carob_script <- function(path) {
@@ -73,7 +71,7 @@ The purpose of this study was to estimate the genetic gains of three cycles of r
 		cycle[is.na(cycle)] <- d$OBS[is.na(cycle)]
 
 		d$treatment <- d$variety
-		d$selection_cycle_ <- cycle
+		d$selection_cycle <- cycle
 		d$vitamin_C <- d$ASC_FW
 		d$ASC_FW <- d$OBS <- NULL
 		d$adm1 <- carobiner::fix_name(d$adm1, "title")

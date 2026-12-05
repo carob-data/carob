@@ -4,7 +4,7 @@
 ## NOTES
 # Rows are the 2015 3-site summary in 4030_Data.xlsx (Accession_Number, FeDw, ZnDW, DM, TTWPL, NMTP).
 # TTWPL in CIP field books is total tuber weight per plant (kg/plant); kept in ttwpl_ since no plot area or density is reported.
-# DM (%) is mapped to yield_moisture = 100 - DM; FeDw and ZnDW are stored in tuber_Fe_dw_ and tuber_Zn_dw_.
+# DM (%) is mapped to yield_moisture = 100 - DM; 4030_DataDictionary_ElementDescription.xlsx specifies FeDW and ZnDW in mg/kg DW (converted to mg/g DW for standard tuber_Fe and tuber_Zn).
 # Country Rwanda is in the dataset title. Multi-site summary across 3 sites with no coordinates.
 
 ## ISSUES
@@ -19,8 +19,6 @@
 # 4030_DataDictionary_UniqueIdentifier.xlsx: documentation or a codebook, not an observation table.
 
 ## NEW VARIABLES
-# tuber_Fe_dw_: FeDw as recorded (mg/kg dry weight, unit not printed on summary header).
-# tuber_Zn_dw_: ZnDW as recorded (mg/kg dry weight, unit not printed on summary header).
 # ttwpl_: TTWPL as recorded (kg/plant).
 
 carob_script <- function(path) {
@@ -42,7 +40,7 @@ Summary of mineral content for Iron, Zinc and yield parameters over 3 sites in R
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "tuber_Fe_dw_;tuber_Zn_dw_;yield_moisture;ttwpl_",
+		response_vars = "tuber_Fe;tuber_Zn;yield_moisture;ttwpl_",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -62,8 +60,8 @@ Summary of mineral content for Iron, Zinc and yield parameters over 3 sites in R
 	d <- data.frame(
 		crop = "potato",
 		variety = trimws(as.character(y[[2]])),
-		tuber_Fe_dw_ = num(y[[3]]),
-		tuber_Zn_dw_ = num(y[[4]]),
+		tuber_Fe = num(y[[3]]) / 1000,
+		tuber_Zn = num(y[[4]]) / 1000,
 		yield_moisture = 100 - num(y[[5]]),
 		ttwpl_ = num(y[[6]]),
 		country = "Rwanda",

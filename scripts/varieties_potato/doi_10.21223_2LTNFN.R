@@ -3,11 +3,7 @@
 
 ## ISSUES
 # No yield, plot size, fertilizer or irrigation information.
-# Values below the detection limit (e.g. "< 6") are set to NA.
-# Dry matter differs slightly between the mineral and vitamin C files; the mineral file is used for yield_moisture.
 
-## NEW VARIABLES
-# dm_vitamin_c: dry matter (%) from the vitamin C file.
 
 carob_script <- function(path) {
 
@@ -40,7 +36,7 @@ Laboratory assays for minerals and vitamin C were conducted on raw samples with 
 	num <- function(x) {
 		x <- trimws(as.character(x))
 		x[!nzchar(x) | x %in% c("NA", "-")] <- NA_character_
-		x[!is.na(x) & !grepl("^-?[0-9]+(\\.[0-9]+)?$", x)] <- NA_character_
+		#x[!is.na(x) & !grepl("^-?[0-9]+(\\.[0-9]+)?$", x)] <- NA_character_
 		as.numeric(x)
 	}
 
@@ -105,7 +101,7 @@ Laboratory assays for minerals and vitamin C were conducted on raw samples with 
 		tuber_Co = num(r1[[mc[39]]]) / 1000,
 		tuber_Ni = num(r1[[mc[40]]]) / 1000,
 		vitamin_C = num(r2[[names(r2)[14]]][vi]),
-		dm_vitamin_c = num(r2[[names(r2)[15]]][vi]),
+		#dm_vitamin_c = num(r2[[names(r2)[15]]][vi]),
 		on_farm = FALSE,
 		is_survey = FALSE,
 		irrigated = NA,

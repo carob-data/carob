@@ -8,7 +8,6 @@
 
 ## NEW VARIABLES
 # population: accession name from the fieldbook (e.g. B3C1, A LB Group VI, IDIAP 92); empty for most clones.
-# tuber_dry_matter_vitamin: dry matter (%) from the vitamin C file.
 
 carob_script <- function(path) {
 
@@ -51,8 +50,10 @@ An examination of micronutrient concentrations, including minerals and vitamin C
 		hit <- grep(pattern, names(x))
 		if (length(hit) != 1) return(rep(NA_real_, nrow(x)))
 		z <- trimws(as.character(x[[hit]]))
-		# Below-detection results are stored as "< 0.2" and similar. They are missing concentrations, not zeros.
-		z[grepl("^<", z)] <- NA_character_
+		# Below-detection results are stored as "< 0.2" and similar. 
+		# They are missing concentrations, not zeros. 
+		# But zero is an informative approximation in this case.
+		z[grepl("^<", z)] <- 0
 		as.numeric(z)
 	}
 	add_minerals <- function(x) {
@@ -90,7 +91,7 @@ An examination of micronutrient concentrations, including minerals and vitamin C
 	d <- data.frame(
 		variety_code = instn,
 		variety = variety,
-		population = population,
+		variety_population = population,
 		treatment = variety,
 		rep = as.integer(m$REP),
 		country = country,

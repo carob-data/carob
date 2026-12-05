@@ -4,7 +4,7 @@
 ## NOTES
 # Diploid potato clones at Holetta, Ethiopia during the 2015 irrigation season. Country, admin units, locality, elevation, and coordinates are on the Minimal sheet of the yield workbook.
 # TTWP and MTWP are total and marketable tuber weight per plot (kg/plot for 20 planted tubers, ~0.3-0.5 kg/plant in TTWPL). No plot area is recorded in the file, so they are stored in ttwp_ and mtwp_ rather than yield (kg/ha). TTYA is empty.
-# FeDW, ZnDw, and DM are accession-level mineral values joined by accession number. DM (%) is mapped to yield_moisture = 100 - DM.
+# FeDW, ZnDw, and DM are accession-level mineral values joined by accession number. 4029_DataDictionary_ElementDescription.xlsx specifies FeDW and ZnDW in mg/kg DW (converted to mg/g DW for standard tuber_Fe and tuber_Zn). DM (%) is mapped to yield_moisture = 100 - DM.
 # End_date in Minimal is 15/07/2015 (stored as harvest_date = "2015-07-15").
 
 ## ISSUES
@@ -20,8 +20,6 @@
 ## NEW VARIABLES
 # ttwp_: total tuber weight per plot (kg/plot, 20 tubers planted)
 # mtwp_: marketable tuber weight per plot (kg/plot)
-# tuber_Fe_dw_: tuber iron concentration on dry-weight basis (mg/kg DW, unit not printed on sheet)
-# tuber_Zn_dw_: tuber zinc concentration on dry-weight basis (mg/kg DW, unit not printed on sheet)
 
 
 carob_script <- function(path) {
@@ -43,7 +41,7 @@ Summary of selected genotypes from cycle III bio-fortified genotypes at Holetta/
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "ttwp_;mtwp_;yield_moisture;tuber_Fe_dw_;tuber_Zn_dw_",
+		response_vars = "ttwp_;mtwp_;yield_moisture;tuber_Fe;tuber_Zn",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -69,8 +67,8 @@ Summary of selected genotypes from cycle III bio-fortified genotypes at Holetta/
 	r2 <- carobiner::read.excel(f2, sheet="Minerals_2015")
 	minr <- data.frame(
 		variety = chr(r2$ACCENUMB),
-		tuber_Fe_dw_ = num(r2$FeDW),
-		tuber_Zn_dw_ = num(r2$ZnDw),
+		tuber_Fe = num(r2$FeDW) / 1000,
+		tuber_Zn = num(r2$ZnDw) / 1000,
 		yield_moisture = 100 - num(r2$DM)
 	)
 	minr <- minr[!is.na(minr$variety) & !duplicated(minr$variety), ]

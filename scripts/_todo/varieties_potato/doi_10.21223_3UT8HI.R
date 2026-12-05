@@ -3,7 +3,7 @@
 
 ## NOTES
 # Mineral concentration of four bitter-potato varieties at Puno, measured fresh and as chuño.
-# The dictionary gives dry-matter as a percentage and the minerals as mg/kg dry weight or mg/100 g fresh weight. yield_moisture is 100 minus the dry-matter percentage. K and P here are tuber contents, not fertilizer.
+# The dictionary gives dry-matter as a percentage and the minerals as mg/kg dry weight (converted to mg/g DW). Fresh-weight mineral columns (mg/100g FW) are omitted because they are computed as DW * PDM / 1000. yield_moisture is 100 minus the dry-matter percentage. K and P here are tuber contents, not fertilizer.
 # Installation: two-way factorial, plot 3 m2, 0.30 m between plants, 1 m between rows. Spacing is stored in cm.
 # Coordinates and elevation 3856 m are on the Identification sheet.
 # Every row is recorded at Puno. Treatment labels that say Huancavelica name the chuño process, not a second trial site.
@@ -16,7 +16,6 @@
 
 ## NEW VARIABLES
 # processing_: fresh tubers vs chuño processing treatment.
-# tuber_<element>_fw_: tuber mineral concentration (mg/100g fresh weight). (Dry-weight minerals are stored in standard tuber_<element> columns in mg/g DW.)
 
 ## NOT PROCESSED
 # 02_Material_list and the fieldbook Material List: the names do not match the four varieties in the data file.
@@ -81,39 +80,25 @@ Four native varieties of bitter potatoes were used to analyze mineral concentrat
 		row_spacing = 1 * 100,
 		plant_density = 33333,
 		yield_moisture = 100 - as.numeric(r$PDM),
-		# Dry-weight minerals converted from mg/kg to mg/g (terminag standard)
+		# Dry-weight minerals converted from mg/kg to mg/g (terminag standard); FW columns are DW * PDM / 1000
 		tuber_Fe = as.numeric(r$FeDW) / 1000,
-		tuber_Fe_fw_ = as.numeric(r$FeFW),
 		tuber_Mn = as.numeric(r$MnDW) / 1000,
-		tuber_Mn_fw_ = as.numeric(r$MnFW),
 		tuber_B = as.numeric(r$BDW) / 1000,
-		tuber_B_fw_ = as.numeric(r$BFW),
 		tuber_Cu = as.numeric(r$CUDW) / 1000,
-		tuber_Cu_fw_ = as.numeric(r$CUFW),
 		tuber_Zn = as.numeric(r$ZNDW) / 1000,
-		tuber_Zn_fw_ = as.numeric(r$ZnFW),
 		tuber_Ca = as.numeric(r$CADW) / 1000,
-		tuber_Ca_fw_ = as.numeric(r$CAFW),
 		tuber_Mg = as.numeric(r$MgDW) / 1000,
-		tuber_Mg_fw_ = as.numeric(r$MgFW),
 		tuber_K = as.numeric(r$KDW) / 1000,
-		tuber_K_fw_ = as.numeric(r$KFW),
 		tuber_P = as.numeric(r$PDW) / 1000,
-		tuber_P_fw_ = as.numeric(r$PFW),
 		tuber_S = as.numeric(r$SDW) / 1000,
-		tuber_S_fw_ = as.numeric(r$SFW),
 		tuber_Na = as.numeric(r$NADW) / 1000,
-		tuber_Na_fw_ = as.numeric(r$NAFW),
 		tuber_Al = as.numeric(r$AlDW) / 1000,
-		tuber_Al_fw_ = as.numeric(r$AlFW),
 		tuber_Ti = as.numeric(r$TIDW) / 1000,
 		tuber_Cr = as.numeric(r$CRDW) / 1000,
 		tuber_Se = as.numeric(r$SEDW) / 1000,
 		tuber_Pb = as.numeric(r$PBDW) / 1000,
 		tuber_Cd = as.numeric(r$CDDW) / 1000,
-		tuber_Cd_fw_ = as.numeric(r$CDFW),
 		tuber_Mo = as.numeric(r$MODW) / 1000,
-		tuber_Mo_fw_ = as.numeric(r$MOFW),
 		tuber_Co = as.numeric(r$CODW) / 1000,
 		tuber_Ni = as.numeric(r$NIDW) / 1000,
 		on_farm = FALSE,

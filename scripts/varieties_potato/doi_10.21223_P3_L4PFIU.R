@@ -6,7 +6,7 @@
 # Soil P in Aco (299 mg/kg) is above the normal range; kept as recorded.
 
 ## NEW VARIABLES
-# selection_cycle_: recurrent-selection cycle of each clone (Cycle_0, Cycle_I, Cycle_2, Cycle_3).
+# selection_cycle: recurrent-selection cycle of each clone (Cycle_0, Cycle_I, Cycle_2, Cycle_3).
 
 
 carob_script <- function(path) {
@@ -51,7 +51,7 @@ The purpose of this study was to estimate the genetic gains of three cycles of r
 		tex <- unname(c("CLAY-SILT" = "silty clay", "Loamy sand soil" = "loamy sand")[tex])
 
 		d$treatment <- d$variety
-		d$selection_cycle_ <- unname(cyc[d$variety_code])
+		d$selection_cycle <- unname(cyc[d$variety_code])
 		d$adm1 <- carobiner::fix_name(d$adm1, "title")
 		d$adm2 <- carobiner::fix_name(d$adm2, "title")
 		d$adm3 <- carobiner::fix_name(d$adm3, "title")
