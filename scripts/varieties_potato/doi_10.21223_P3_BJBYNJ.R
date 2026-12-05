@@ -1,27 +1,12 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Two diploid-potato mineral trials (La Victoria, Huancayo, Junin and Aco, Paucartambo, Pasco, Peru), both RCBD with four replicates and 2.7 m2 plots.
-# Processed using shared CIP HIDAP helper process_cip_lbvars(), then augmented with Crop_management planting/harvest dates, Material_List selection_cycle_, Soil_analysis texture, and tuber Fe/Zn measurements.
-# FeDW and ZnDW (mg/kg dry weight) are converted to mg/g DW (/ 1000) for standard terminag tuber_Fe and tuber_Zn; fresh-weight FeFW/ZnFW (mg/100g FW) are kept in tuber_Fe_fw_ and tuber_Zn_fw_.
-# AVDM (%) is stored as yield_moisture = 100 - AVDM (computed by process_cip_lbvars()).
-# Soil texture "CLAY-SILT" is stored as silty clay; "Loamy sand soil" as loamy sand. Aco soil_P is 299.38 mg/kg (above terminag max 200; kept as recorded).
-
 ## ISSUES
-# No tuber yield, fertilizer rate, or irrigation statement.
-# Aco soil_P is 299.38 mg/kg (above terminag max 200); kept as recorded.
-
-## NOT PROCESSED
-# Weather_data: 15-minute HOBO records (rain column has no unit).
-# Crop_management sprays and hilling (no nutrient rate per hectare).
-# Total N %, other soil micronutrients, Fieldbook OBS/CODE_LAB, Summary, Original_Lab, Analysis, Histogramas, Data_dictionary.xls.
+# No yield, fertilizer or irrigation information.
+# Soil P in Aco (299 mg/kg) is above the normal range; kept as recorded.
 
 ## NEW VARIABLES
-# selection_cycle_: recurrent-selection cycle on the material list (Cycle_0, Cycle_I, Cycle_2, Cycle_3).
-# tuber_Fe_fw_: iron concentration (mg/100g fresh weight).
-# tuber_Zn_fw_: zinc concentration (mg/100g fresh weight).
-
+# selection_cycle: recurrent-selection cycle of each clone (Cycle_0, Cycle_I, Cycle_2, Cycle_3).
 
 carob_script <- function(path) {
 
@@ -39,22 +24,22 @@ The purpose of this study was to estimate the genetic gains of three cycles of r
 		data_organization = "CIP",
 		publication = NA,
 		project = "Advancing Achievements in Breeding for Early, Resilient and Nutritious Potato and Sweetpotato; Bio-fortified potato varieties to help overcome micronutrient malnutrition in East Africa",
-		design = "Randomized Complete Block Design (RCBD)",
+		design = "RCBD",
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield_moisture;tuber_Fe;tuber_Zn",
 		notes = NA,
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Maryam Yahya",
+		carob_date = "2026-12-02",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
-		carob_effort = 0
+		carob_completion = 90,
+		carob_effort = 1.5
 	)
 
 	proc <- carobiner::get_function("process_cip_lbvars", path, group)
 
 	one <- function(f) {
-		d <- proc(f, addvars=c("FeFW", "ZnFW"))
+		d <- proc(f)
 		r1 <- carobiner::read.excel(f, sheet="Material_List")
 		r3 <- carobiner::read.excel(f, sheet="Soil_analysis")
 		r4 <- carobiner::read.excel(f, sheet="Crop_management")
@@ -65,10 +50,7 @@ The purpose of this study was to estimate the genetic gains of three cycles of r
 		tex <- unname(c("CLAY-SILT" = "silty clay", "Loamy sand soil" = "loamy sand")[tex])
 
 		d$treatment <- d$variety
-		d$selection_cycle_ <- unname(cyc[d$variety_code])
-		d$tuber_Fe_fw_ <- d$FeFW
-		d$tuber_Zn_fw_ <- d$ZnFW
-		d$FeFW <- d$ZnFW <- NULL
+		d$selection_cycle <- unname(cyc[d$variety_code])
 		d$adm1 <- carobiner::fix_name(d$adm1, "title")
 		d$adm2 <- carobiner::fix_name(d$adm2, "title")
 		d$adm3 <- carobiner::fix_name(d$adm3, "title")
