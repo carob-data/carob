@@ -7,8 +7,6 @@
 
 ## NEW VARIABLES
 # selection_cycle: recurrent-selection cycle of each clone (Cycle_0, Cycle_I, Cycle_2, Cycle_3).
-# tuber_Fe_fw: tuber iron content (mg/100g fresh weight).
-# tuber_Zn_fw: tuber zinc content (mg/100g fresh weight).
 
 carob_script <- function(path) {
 
@@ -33,7 +31,7 @@ The purpose of this study was to estimate the genetic gains of three cycles of r
 		notes = NA,
 		carob_contributor = "Maryam Yahya",
 		carob_date = "2026-12-02",
-		carob_LLM = "Claude Opus 5.5",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 1.5
 	)
@@ -41,7 +39,7 @@ The purpose of this study was to estimate the genetic gains of three cycles of r
 	proc <- carobiner::get_function("process_cip_lbvars", path, group)
 
 	one <- function(f) {
-		d <- proc(f, addvars=c("FeFW", "ZnFW"))
+		d <- proc(f)
 		r1 <- carobiner::read.excel(f, sheet="Material_List")
 		r3 <- carobiner::read.excel(f, sheet="Soil_analysis")
 		r4 <- carobiner::read.excel(f, sheet="Crop_management")
@@ -53,9 +51,6 @@ The purpose of this study was to estimate the genetic gains of three cycles of r
 
 		d$treatment <- d$variety
 		d$selection_cycle <- unname(cyc[d$variety_code])
-		d$tuber_Fe_fw <- d$FeFW
-		d$tuber_Zn_fw <- d$ZnFW
-		d$FeFW <- d$ZnFW <- NULL
 		d$adm1 <- carobiner::fix_name(d$adm1, "title")
 		d$adm2 <- carobiner::fix_name(d$adm2, "title")
 		d$adm3 <- carobiner::fix_name(d$adm3, "title")
