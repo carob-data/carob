@@ -4,10 +4,9 @@
 ## NOTES
 # FTW and DTW are per-plant tuber weights (g) mapped to fw_tubers and dw_tubers; no spacing/plot area is given to convert to kg/ha.
 # DM is recorded as a proportion (0.16-0.294, matching DTW/FTW) and converted to yield_moisture (%).
-# Dataverse metadata lists La Molina coordinates (-12.076289, -76.948417); not used directly.
 
 ## ISSUES
-# No area-basis yield (kg/ha), coordinates, fertilizer, irrigation, or exact calendar planting/harvest dates.
+# No area-basis yield (kg/ha), fertilizer, irrigation, or exact calendar planting/harvest dates.
 # get_data warns that Images_v2.rar fails extraction (archive entry marked as directory).
 
 ## NOT PROCESSED
@@ -69,6 +68,9 @@ Field experiment to assess physiological performance of 24 different genotypes, 
 		country = "Peru",
 		adm1 = "Lima",
 		location = "La Molina",
+		latitude = -12.076289,
+		longitude = -76.948417,
+		geo_from_source = TRUE,
 		trial_id = "Minicore_2017",
 		on_farm = FALSE,
 		is_survey = FALSE

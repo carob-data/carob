@@ -5,10 +5,9 @@
 # Planting date is derived as LB1 date minus 92 DAP from 03_Crop managment.
 # Workbook AUDPC used intervals (6, 18, 18) instead of actual DAP intervals (6, 14, 18 from 92, 98, 112, 130 DAP) while dividing by 3800, inflating rAUDPC to 1.07 on Testigo and setting 26 "Muerta" rows to 0; both AUDPC (fraction-days) and rAUDPC are recomputed from LB1-LB4 and actual DAPs.
 # TTWP_gr is omitted because it equals TTWP_Kg * 1000 across all rows.
-# Dataverse metadata lists Santa Catalina coordinates (-0.36897, -78.55568); not used directly.
 
 ## ISSUES
-# No plot area (3-hill plots), so tuber weight stays in kg/plot (ttwp_); no coordinates, fertilizer rate, or harvest date.
+# No plot area (3-hill plots), so tuber weight stays in kg/plot (ttwp_); no fertilizer rate or harvest date.
 # Some LB2-LB4 cells record "Muerta" (dead), kept in disease_severity with AUDPC/rAUDPC set to NA.
 
 ## NEW VARIABLES
@@ -107,6 +106,9 @@ Dataset for: Open field assessment for late blight evaluation in HERLB populatio
 		country = "Ecuador",
 		location = "Santa Catalina",
 		elevation = 3050,
+		latitude = -0.36897,
+		longitude = -78.55568,
+		geo_from_source = TRUE,
 		planting_date = planting,
 		trial_id = "SantaCatalina_2023",
 		AUDPC = audpc,

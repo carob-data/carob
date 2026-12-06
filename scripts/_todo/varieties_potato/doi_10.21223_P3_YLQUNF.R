@@ -3,10 +3,10 @@
 
 ## NOTES
 # Fresh-weight Fe/Zn columns (mg/100g FW) are omitted because they equal DW * DM / 1000.
-# La Victoria is CIP's Huancayo station (Dataverse metadata lists -12.0264, -75.2449; not used directly); Fe CONT. labels 2005-2006 rows Huancayo and Zn CONT. labels them La Victoria.
+# La Victoria is CIP's Huancayo station; Fe CONT. labels 2005-2006 rows Huancayo and Zn CONT. labels them La Victoria.
 
 ## ISSUES
-# No yield, coordinates, fertilizer, irrigation, or calendar dates; Vitamin C (mentioned in abstract) is absent from the workbook.
+# No yield, fertilizer, irrigation, or calendar dates; Vitamin C (mentioned in abstract) is absent from the workbook.
 
 ## NEW VARIABLES
 # eval_label_: locality and year text as recorded
@@ -97,6 +97,9 @@ Iron (Fe), zinc (Zn) and vitamins A and C are among the most widespread nutrient
 	d$adm1 <- "Junín"
 	d$adm2 <- "Huancayo"
 	d$location[is.na(d$location) | !nzchar(d$location)] <- "Huancayo"
+	d$latitude <- -12.0264
+	d$longitude <- -75.2449
+	d$geo_from_source <- TRUE
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 

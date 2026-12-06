@@ -3,10 +3,9 @@
 
 ## NOTES
 # AUDPC (%-days) is divided by 100 to match terminag fraction-days; LB1-LB7 lack dates so the long table uses order 1..7.
-# Dataverse metadata lists Oxapampa coordinates (-10.604103, -75.415376) and elevation 1827 m; not used directly.
 
 ## ISSUES
-# No yield, coordinates, fertilizer, irrigation, or calendar dates (year only; LB1-LB7 lack dates).
+# No yield, fertilizer, irrigation, or calendar dates (year only; LB1-LB7 lack dates).
 
 ## NOT PROCESSED
 # 04_BLUEs_by_env.csv. Those are model estimates, not the plot measurements.
@@ -58,10 +57,14 @@ Dataset for: Raw and analyzed late blight resistance data from three field trial
 			country = "Peru",
 			adm1 = "Pasco",
 			location = "Oxapampa",
+			elevation = 1827,
+			latitude = -10.604103,
+			longitude = -75.415376,
 			planting_date = year,
 			stress = "disease",
 			on_farm = FALSE,
-			is_survey = FALSE
+			is_survey = FALSE,
+			geo_from_source = TRUE
 		)
 		lbs <- grep("^LB[0-9]+$", names(r), value=TRUE)
 		long <- lapply(lbs, function(nm) {
