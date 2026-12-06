@@ -4,7 +4,7 @@
 ## NOTES
 # Rows are 01_Fieldbook_TMIN200312_MUQUI_Varieties.txt (tab-separated, Latin-1).
 # Dry matter is labeled Percentage Dry matter(%). Iron and zinc DW columns (mg/kg) are converted to mg/g DW (tuber_Fe, tuber_Zn). FW columns (mg/100g) are omitted because they equal DW * DM / 1000 in the source workbook.
-# Values that start with "<" are detection limits and are stored as missing.
+# Values that start with "<" are below-detection limits and are stored as 0.
 # Coordinates are the bounding box: southLatitude -11.8336, westLongitude -75.4343. Place names are in the file (Muqui, Jauja, Junin, Peru).
 
 ## ISSUES
@@ -55,7 +55,8 @@ Mineral and vitamin C assessments were conducted on five potato varieties: Canch
 	}
 	num <- function(x) {
 		y <- trimws(as.character(x))
-		y[grepl("^<", y) | y %in% c("", "NA")] <- NA_character_
+		y[y %in% c("", "NA")] <- NA_character_
+		y[grepl("^<", y)] <- "0"
 		as.numeric(y)
 	}
 

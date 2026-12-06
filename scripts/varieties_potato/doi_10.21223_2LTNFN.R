@@ -36,7 +36,8 @@ Laboratory assays for minerals and vitamin C were conducted on raw samples with 
 	num <- function(x) {
 		x <- trimws(as.character(x))
 		x[!nzchar(x) | x %in% c("NA", "-")] <- NA_character_
-		#x[!is.na(x) & !grepl("^-?[0-9]+(\\.[0-9]+)?$", x)] <- NA_character_
+		# Below-detection results (e.g. "< 6") are approximated as 0.
+		x[grepl("^<", x)] <- "0"
 		as.numeric(x)
 	}
 

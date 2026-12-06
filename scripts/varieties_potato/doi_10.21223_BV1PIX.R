@@ -4,7 +4,7 @@
 ## ISSUES
 # No yield, plot size, fertilizer or irrigation information.
 # Coordinates are the corner of the Dataverse bounding box (Minimal sheet has none).
-# Values below the detection limit (e.g. "< 0.2") are set to NA.
+# Values below the detection limit (e.g. "< 0.2") are set to 0.
 
 ## NEW VARIABLES
 # population: accession name from the fieldbook (e.g. B3C1, A LB Group VI, IDIAP 92); empty for most clones.
@@ -111,8 +111,7 @@ An examination of micronutrient concentrations, including minerals and vitamin C
 	vinst <- trimws(as.character(v$INSTN))
 	vv <- data.frame(
 		key = paste(vinst, as.integer(v$REP)),
-		vitamin_C = col_one(v, "Ascorbic acid.*FW"),
-		tuber_dry_matter_vitamin = col_one(v, "^Percentage Dry matter")
+		vitamin_C = col_one(v, "Ascorbic acid.*FW")
 	)
 	vv <- vv[!duplicated(vv$key), ]
 	d <- merge(d, vv, by="key", all.x=TRUE)
@@ -121,18 +120,9 @@ An examination of micronutrient concentrations, including minerals and vitamin C
 	if (all(is.na(d$population))) d$population <- NULL
 	rownames(d) <- NULL
 	d$crop <- "potato"
-	d$latitude <- -12.0264
-	d$longitude <- -75.2449
-	d$geo_from_source <- TRUE
-	d$geo_uncertainty <- 2000
-	d$geo_source <- "CIP Dataverse bounding box (south and west only)"
+
 	d$on_farm <- NA
 	d$is_survey <- FALSE
-	d$irrigated <- NA
-	d$N_fertilizer <- as.numeric(NA)
-	d$P_fertilizer <- as.numeric(NA)
-	d$K_fertilizer <- as.numeric(NA)
-	d$record_id <- seq_len(nrow(d))
 
 	carobiner::write_files(path, meta, d)
 }

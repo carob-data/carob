@@ -60,7 +60,8 @@ An evaluation was carried out on 192 varieties from the Phureja potato collectio
 	}
 	num <- function(x) {
 		z <- txt(x)
-		z[grepl("^<", z)] <- NA_character_
+		# Below-detection results (e.g. "< 0.1") are approximated as 0.
+		z[grepl("^<", z)] <- "0"
 		ok <- is.na(z) | grepl("^-?[0-9]+(\\.[0-9]+)?$", z)
 		z[!ok] <- NA_character_
 		as.numeric(z)
