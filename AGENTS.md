@@ -280,6 +280,7 @@ Add a short `#` comment whenever a computation relies on the codebook, the paper
 Every distinct site needs `longitude`/`latitude`.
 
 - If the data/publication provide coordinates, use them and set `d$geo_from_source <- TRUE`.
+- **Never use point coordinates from Dataverse metadata** (e.g. repository JSON bounding-box or geographic-coverage fields) in `d`. If the dataset has only a single location, you may report them in `## NOTES`; if there are multiple locations, do not note them.
 - **Do not leave `country`, `adm1`, or coordinates blank when the dataset title, file name, or station name identifies them** (e.g. a title naming a state or research station). Fill `country`/`adm*` and impute approximate municipality or station coordinates with `geo_from_source = FALSE` (and document the basis in a comment).
 - If the coordinates do not match the country (per a message by `write_files`) check if longitude and latitude are flipped or miss a minus sign.
 - **DMS coordinates and missing hemispheres.** Use `carobiner::dms_to_dd()` with an explicit, axis-appropriate `default_hem` (e.g. `"S"` for southern latitude, `"E"` for eastern longitude — never reuse one default across both latitude and longitude). Whenever parsing DMS coordinates (especially with missing or blank hemisphere strings), explicitly check the resulting coordinate bounding box against the target country so silent hemisphere/sign flips are caught.
