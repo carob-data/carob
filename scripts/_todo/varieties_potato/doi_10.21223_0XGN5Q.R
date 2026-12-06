@@ -2,23 +2,17 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Vitamin C and dry matter of promising clones at La Victoria, Huancayo. The tidy table is 01_Data_VitaminC_Huancayo_Set5_2007.xlsx.
-# The fieldbook sheet "2008_Sets 5_Hyo" names the units: ascorbic acid mg/100 g fresh weight (stored as vitamin_C) and percentage dry matter. yield_moisture is 100 minus that percentage. ASC_DW is omitted because it is computed as ASC_FW * 100 / PDM.
-# Installation: planted 2007-12-12, harvested 2008-04-23, plot 2.7 m2, 0.30 m between plants, 0.90 m between rows. Spacing is stored in cm.
-# Coordinates and elevation are on the Identification sheet.
+# Fieldbook sheet "2008_Sets 5_Hyo" confirms mg/100g FW for ASC_FW (vitamin_C); ASC_DW is omitted as ASC_FW * 100 / PDM.
+# Site metadata, dates, and plot layout are taken from TVIT200712_LAVICT_Set_5.xls (Identification and Installation sheets).
 
 ## ISSUES
-# The abstract says a completely randomized design with two replications. The Installation sheet says a randomized complete block design with three blocks. The data file has two replications. The design stored here is the Installation sheet.
-# Crop management lists fertilizing, weed, pest, disease, and irrigation with no product and no rate.
-# No tuber yield in the files.
-# The laboratory year in the data file is 2008. The trial was planted in 2007.
+# Abstract says CRD (2 reps) and Installation says RCBD (3 blocks), while data has 2 reps; RCBD kept per Installation.
+# No yield, fertilizer rates, or irrigation rates reported (Crop_management lists interventions without products/rates).
+# Laboratory year in data file is 2008 for the 2007-planted trial.
 
 ## NOT PROCESSED
-# 02_Material_list and the fieldbook Material List: identifier crosswalk. Variety is the accession name when it is filled, otherwise the institutional number.
-# 03_Data_dictionary.xlsx and Lists, Notes, Summary by clone: definitions and summaries.
-# VitaminC sheet: the same results in a layout that is not one row per plot. The tidy workbook is used.
-# Breeder Code or Collecting Number, Code laboratory, Numeration.
-# 02_Material_list_VitaminC_Huancayo_Set5_2007.xlsx: not read. sheet Sheet1: Numeration, Institutionalnumber, Breeder Code or Collecting Number. Observation records are missing from d until this file is standardized.
+# 02_Material_list and fieldbook Material List: accession crosswalk only (no extra observations).
+# 03_Data_dictionary.xlsx, Lists, Notes, Summary by clone, VitaminC (non-tidy duplicate), Breeder Code, Code laboratory, Numeration.
 
 
 carob_script <- function(path) {
@@ -79,7 +73,7 @@ An analysis of vitamin C concentration was performed on 29 promising potato clon
 		plot_area = 2.7,
 		plant_spacing = 0.30 * 100,
 		row_spacing = 0.90 * 100,
-		plant_density = 37037,
+		seed_density = 37037,
 		# unit from the fieldbook sheet 2008_Sets 5_Hyo: mg/100g FW (ASC_DW is computed from ASC_FW and PDM)
 		vitamin_C = as.numeric(r$ASC_FW),
 		yield_moisture = 100 - as.numeric(r$PDM),

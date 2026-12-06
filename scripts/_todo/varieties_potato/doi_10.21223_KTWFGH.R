@@ -2,22 +2,22 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Farmer survey of potato seed degeneration in the Andes of Ecuador. median_yield is bags of 45.45 kg harvested per bag of 45.45 kg planted (yield_ratio_), not kg/ha.
-# Single-virus DAS-ELISA percentages (PVS, PVX, PVY, PLRV, APLV, APMoV) are stored in the long table under disease and disease_incidence (%). Co-infection combination percentages and clean-seed percentage are kept on the wide table.
+# The 16 PVS/PVX/PVY/PLRV single-infection, co-infection, and clean-seed columns sum to 100% on every row; marginal total incidence (%) for each virus is computed by summing all compartments containing that virus and stored in long.
+# median_yield is bags of 45.45 kg harvested per bag planted (yield_ratio_), not kg/ha.
 
 ## ISSUES
-# No coordinates or place names below the country. No kg/ha yield.
-# Andean potato latent virus and Andean potato mottle virus are not yet in terminag values_disease; kept in disease per Carob guidelines so maintainers can add them.
-# The source has 184 rows, 181 IDs, two fully repeated rows, and one ID that occurs twice with different values. Each row keeps its own record_id and trial_id.
+# No coordinates or sub-national locations, and no kg/ha yield.
+# Source has 184 rows across 181 IDs (two duplicate rows and one ID appearing twice with different values); each row keeps a distinct trial_id.
+
+## NEW
+# farm_type_: farmer typology code.
+# seed_age_: years the seed lot was kept without renewal.
+# yield_ratio_: 45.45 kg bags harvested per bag planted.
+# clean_seed_: percent of seed lot free of PVS, PVX, PVY, and PLRV (%).
+# disease values not yet in terminag: "Andean potato latent virus", "Andean potato mottle virus".
 
 ## NOT PROCESSED
-# None. Combination columns are kept.
-
-## NEW VARIABLES
-# farm_type_: farmer typology code.
-# seed_age_: how long the seed lot was kept without renewal.
-# yield_ratio_: bags harvested per bag planted (45.45 kg bags).
-# clean_seed_ and co-infection columns (pvs_pvx_, ..., pvs_pvx_pvy_plrv_): percent of the seed lot (%) with no virus or specified multi-virus co-infection.
+# Seed_degeneration_in_a_Andean_highland_landscape.xlsx (Data): 11 multi-virus co-infection breakdown columns (perfour, persxy, persxl, perxyl, persyl, persx, persy, perxy, perxl, persl, peryl), summed into marginal per-virus disease_incidence in long.
 
 
 carob_script <- function(path) {
@@ -56,43 +56,33 @@ Potato seed degeneration threatens productivity of small-scale potato producers 
 		farm_type_ = as.character(r$farmtype),
 		seed_age_ = trimws(as.character(r$timeclass)),
 		yield_ratio_ = as.numeric(r$median_yield),
-		pvs_pvx_pvy_plrv_ = as.numeric(r$perfour),
-		pvs_pvx_pvy_ = as.numeric(r$persxy),
-		pvs_pvx_plrv_ = as.numeric(r$persxl),
-		pvx_pvy_plrv_ = as.numeric(r$perxyl),
-		pvs_pvy_plrv_ = as.numeric(r$persyl),
-		pvs_pvx_ = as.numeric(r$persx),
-		pvs_pvy_ = as.numeric(r$persy),
-		pvx_pvy_ = as.numeric(r$perxy),
-		pvx_plrv_ = as.numeric(r$perxl),
-		pvs_plrv_ = as.numeric(r$persl),
-		pvy_plrv_ = as.numeric(r$peryl),
-		clean_seed_ = as.numeric(r$perno_virus)
+		clean_seed_ = as.numeric(r$perno_virus),
+		crop = "potato",
+		country = "Ecuador",
+		on_farm = TRUE,
+		is_survey = TRUE,
+		stress = "disease"
 	)
-	d$crop <- "potato"
-	d$country <- "Ecuador"
-	d$trial_id <- paste0("Ecuador_seed_", d$hhid, "_", seq_len(nrow(d)))
-	d$on_farm <- TRUE
-	d$is_survey <- TRUE
-	d$geo_from_source <- FALSE
-	d$stress <- "disease"
+	d$trial_id <- paste0("Ecuador_seed_", d$hhid, "_", d$record_id)
 
+	# Sum mutually exclusive single + co-infection compartments to get marginal virus incidence (%)
+	vsum <- function(cols) rowSums(r[, cols, drop=FALSE], na.rm=TRUE)
 	vspecs <- list(
-		list("pers", "potato virus S"),
-		list("perx", "potato virus X"),
-		list("pery", "potato virus Y"),
-		list("perl", "potato leafroll virus"),
-		list("peraplv", "Andean potato latent virus"),
-		list("perapmov", "Andean potato mottle virus")
+		list("potato virus S", vsum(c("pers", "persx", "persy", "persl", "persxy", "persxl", "persyl", "perfour"))),
+		list("potato virus X", vsum(c("perx", "persx", "perxy", "perxl", "persxy", "persxl", "perxyl", "perfour"))),
+		list("potato virus Y", vsum(c("pery", "persy", "perxy", "peryl", "persxy", "persyl", "perxyl", "perfour"))),
+		list("potato leafroll virus", vsum(c("perl", "persl", "perxl", "peryl", "persxl", "persyl", "perxyl", "perfour"))),
+		list("Andean potato latent virus", as.numeric(r$peraplv)),
+		list("Andean potato mottle virus", as.numeric(r$perapmov))
 	)
 	dlong <- do.call(rbind, lapply(seq_along(vspecs), function(i) {
-		val <- as.numeric(r[[vspecs[[i]][[1]]]])
+		val <- vspecs[[i]][[2]]
 		keep <- !is.na(val)
 		data.frame(
 			record_id = d$record_id[keep],
 			order = i,
-			disease = vspecs[[i]][[2]],
-			disease_incidence = as.character(val[keep])
+			disease = vspecs[[i]][[1]],
+			disease_incidence = as.character(round(val[keep], 4))
 		)
 	}))
 

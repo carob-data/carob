@@ -2,23 +2,21 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Potato pest and disease records from Peru. The dictionary describes departments, provinces, and districts as the administrative divisions of Peru, and the title states the crop was grown in Peru.
-# The screening sheet records foliage late blight severity (%) on 14 dates. Dates are Excel serials and DAP are printed on the same columns. Planting date is the evaluation date minus DAP. AUDPC is divided by 100 to convert %-days to fraction-days (terminag standard, matching process_cip_lbvars).
-# The incidence sheet is one row per sampled plant. Place codes do not match the place names on the geographic sheet, so those coordinates are not copied onto the plants.
+# Screening sheet planting date is derived from evaluation dates minus DAP; AUDPC is divided by 100 to fraction-days.
+# Incidence sheet has one row per sampled plant with IFLate Blight (0/1) mapped to 0/100% incidence.
 
 ## ISSUES
-# Geographic sheet places are Quinua, Quichas, Candelaria, and Gochachupan, with DMS and no hemisphere letter. Incidence place codes are CC, KL1, KL2, KPP, KT, QA, QC, QE, and QJ. There is no crosswalk, so coordinates are omitted.
-# SFLate Blight on the field_incidence sheet has some values exceeding 100 (kept as recorded in disease_severity).
+# Fields_Geographic_locations (Quinua, Quichas, Candelaria, Gochachupan; DMS without hemisphere) has no crosswalk to incidence Place codes (CC, KL1, KL2, KPP, KT, QA, QC, QE, QJ), so coordinates are omitted.
+# SFLate Blight on the incidence sheet has 26 values > 100 (101..126 in KL2) and sequential +1 increments on IFLate Blight = 0 rows (likely Excel autofill); kept as recorded for author review.
 
-## NEW VARIABLES
+## NEW
 # place_code_: incidence locality code.
 # tuber_number_: tuber number harvested per plant (count, not yield).
 
 ## NOT PROCESSED
-# Early blight, Andean potato weevil, flea beetle, leaf beetle, Rhizoctonia, virus columns, and tuber-rot proportions. The dictionary says visual estimation and does not give a unit.
-# Fields_Geographic_locations coordinates, because they cannot be matched to the incidence codes.
-# Total plot area in square metres on that sheet, for the same reason.
-# Data_dictionary.xls: documentation or a codebook, not an observation table.
+# Data_pests_and_diseases_incidence.xls (Database incidence & severity): early blight, weevil, flea/leaf beetle, Rhizoctonia, virus, and tuber-rot columns (visual estimations without clear units).
+# Data_pests_and_diseases_incidence.xls (Fields_Geographic_locations): coordinates and plot areas (no crosswalk to place_code_).
+# Data_dictionary.xls: codebook.
 
 
 carob_script <- function(path) {
@@ -50,24 +48,17 @@ The major pests and diseases were identified and quantified on thirteen potato l
 	)
 
 	f <- ff[basename(ff) == "Data_pests_and_diseases_incidence.xls"]
-	sh <- readxl::excel_sheets(f)
-	r1 <- as.data.frame(carobiner::read.excel(f, sheet=sh[3], col_names=FALSE))
 	txt <- function(x) {
 		z <- trimws(as.character(x))
 		z[!nzchar(z) | z == "NA"] <- NA_character_
 		z
 	}
-	num <- function(x) {
-		z <- txt(x)
-		ok <- is.na(z) | grepl("^-?[0-9]+(\\.[0-9]+)?$", z)
-		z[!ok] <- NA_character_
-		as.numeric(z)
-	}
 
+	r1 <- as.data.frame(carobiner::read.excel(f, sheet="Screening for LB resistance", col_names=FALSE))
 	lab <- txt(unlist(r1[2, ]))
 	ev <- which(grepl("^[0-9]+ Ev$", lab))
-	dap <- as.integer(num(unlist(r1[4, ev])))
-	when <- as.Date(num(unlist(r1[3, ev])), origin="1899-12-30")
+	dap <- as.integer(as.numeric(txt(unlist(r1[4, ev]))))
+	when <- as.Date(as.numeric(txt(unlist(r1[3, ev]))), origin="1899-12-30")
 	plant <- format(when - dap, "%Y-%m-%d")
 	planting <- if (length(unique(plant)) == 1) plant[1] else NA_character_
 	audpc_col <- which(lab == "AUDPC")[1]
@@ -80,31 +71,30 @@ The major pests and diseases were identified and quantified on thirteen potato l
 	variety <- variety[keep]
 	d1 <- data.frame(
 		variety = variety,
-		rep = as.integer(num(body[[1]])),
+		rep = as.integer(as.numeric(txt(body[[1]]))),
 		treatment = variety,
 		trial_id = "late_blight_screening",
 		planting_date = planting,
-		AUDPC = num(body[[audpc_col]]) / 100,
-		rAUDPC = num(body[[raudpc_col]]),
+		AUDPC = as.numeric(txt(body[[audpc_col]])) / 100,
+		rAUDPC = as.numeric(txt(body[[raudpc_col]])),
 		country = "Peru",
 		crop = "potato",
 		pathogen = "Phytophthora infestans",
-		geo_from_source = FALSE,
 		on_farm = NA,
 		is_survey = FALSE
 	)
 	d1$record_id <- seq_len(nrow(d1))
 	longs <- lapply(seq_along(ev), function(i) {
 		j <- ev[i]
-		sev <- num(body[[j]])
-		keep <- !is.na(sev)
+		sev <- as.numeric(txt(body[[j]]))
+		keep_s <- !is.na(sev)
 		data.frame(
-			record_id = d1$record_id[keep],
+			record_id = d1$record_id[keep_s],
 			order = i,
 			date = format(when[i], "%Y-%m-%d"),
 			DAP = dap[i],
 			disease = "potato late blight",
-			disease_severity = as.character(sev[keep]),
+			disease_severity = as.character(sev[keep_s]),
 			severity_scale = "0-100",
 			disease_incidence = NA_character_
 		)
@@ -113,9 +103,9 @@ The major pests and diseases were identified and quantified on thirteen potato l
 	dlong1$record_id <- as.integer(dlong1$record_id)
 	dlong1$DAP <- as.integer(dlong1$DAP)
 
-	r2 <- as.data.frame(carobiner::read.excel(f, sheet=sh[2]))
-	affected <- num(r2[["IFLate Blight"]])
-	sf_sev <- num(r2[["SFLate Blight"]])
+	r2 <- as.data.frame(carobiner::read.excel(f, sheet=" Database incidence & severity", na=c("", "NA")))
+	affected <- as.numeric(r2[["IFLate Blight"]])
+	sf_sev <- as.numeric(r2[["SFLate Blight"]])
 	d2 <- data.frame(
 		variety = txt(r2$Variety),
 		rep = NA_integer_,
@@ -127,11 +117,10 @@ The major pests and diseases were identified and quantified on thirteen potato l
 		country = "Peru",
 		crop = "potato",
 		pathogen = "Phytophthora infestans",
-		geo_from_source = FALSE,
 		on_farm = TRUE,
 		is_survey = FALSE,
 		place_code_ = txt(r2[["Place code"]]),
-		tuber_number_ = num(r2[["Tuber number harvested"]])
+		tuber_number_ = as.numeric(r2[["Tuber number harvested"]])
 	)
 	keep2 <- !is.na(d2$variety)
 	d2 <- d2[keep2, ]

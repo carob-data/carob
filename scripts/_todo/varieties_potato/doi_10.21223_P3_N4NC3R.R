@@ -2,28 +2,23 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Interview rows in 01_Data_ economic profitability.xlsx.
-# Measured harvest columns are kilograms (Cantidad_cosecha_medida_TOTAL_KG_*). No area column was found, so they are not converted to kg/ha.
-# PMEJ and PNAT are potato (improved and native). Mashua kilograms are kept separately. Mashua is not a vocabulary crop name.
-# Country Peru is the geographic coverage. Pazos and Quilcas are not assigned as coordinates.
+# Measured total harvest is kept in kg because no plot area is recorded to convert to kg/ha.
+# Mashua is not in values_crop, so its harvest is kept in mashua_harvest_.
 
 ## ISSUES
-# No coordinates.
-# No fertilizer rate that is clearly elemental N, P, or K. Guano and blended fertilizer amounts are kilograms without a nutrient analysis.
-# write_files: ; yield, yield_moisture, yield_part, geo_from_source, latitude, longitude, K_fertilizer, N_fertilizer, P_fertilizer, planting_date, harvest_date.
-# write_files: unknown variables: variety_improved_, variety_native_, harvest_kg_improved_, harvest_kg_native_, mashua_harvest_kg_.
+# No coordinates (Pazos and Quilcas districts need georeferencing).
+# No elemental N/P/K rates (guano and blended fertilizers are reported only in product kg without nutrient analysis).
 
 ## NOT PROCESSED
-# Prices, expected and historical harvests, and seed quantities. The mapped harvest is the measured total kilograms.
-# The rest of the 163 columns.
-# 02_Data_dictionary_costs.xlsx: documentation or a codebook, not an observation table.
+# Prices, labor, pesticide applications, expected/historical harvests, seed quantities, and other economic columns (of 163 total).
+# 02_Data_dictionary_costs.xlsx: codebook.
 
 ## NEW VARIABLES
-# harvest_improved_: measured improved-potato harvest (kg)
-# harvest_native_: measured native-potato harvest (kg)
-# mashua_harvest_: measured mashua harvest (kg)
-# variety_improved_: Variedad_PMEJ
-# variety_native_: Variedad_PNAT
+# harvest_improved_: measured improved-potato harvest (kg).
+# harvest_native_: measured native-potato harvest (kg).
+# mashua_harvest_: measured mashua harvest (kg).
+# variety_improved_: improved potato varieties planted (Variedad_PMEJ).
+# variety_native_: native potato varieties planted (Variedad_PNAT).
 
 carob_script <- function(path) {
 
@@ -49,27 +44,37 @@ This dataset comes from an exploratory field study with 21 farmers in the distri
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 30,
+		carob_completion = 35,
 		carob_effort = 0
 	)
 
 	f <- ff[basename(ff) == "01_Data_ economic profitability.xlsx"]
 	r <- carobiner::read.excel(f)
 	num <- function(x) as.numeric(as.character(x))
+	zona <- strsplit(trimws(as.character(r$Zona_de_estudio)), "\\s+")
+	adm1 <- vapply(zona, `[`, "", 1)
+	adm1[adm1 == "Junin"] <- "Junín"
 	d <- data.frame(
+		trial_id = "Pazos_Quilcas",
+		hhid = as.character(r$ID_Agricultor),
+		plot_id = as.character(r$ID_Parcela),
 		crop = "potato",
 		variety_improved_ = trimws(as.character(r$Variedad_PMEJ)),
 		variety_native_ = trimws(as.character(r$Variedad_PNAT)),
 		harvest_improved_ = num(r$Cantidad_cosecha_medida_TOTAL_KG_PMEJ),
 		harvest_native_ = num(r$Cantidad_cosecha_medida_TOTAL_KG_PNAT),
 		mashua_harvest_ = num(r$Cantidad_cosecha_medida_TOTAL_KG_MASH),
+		age = num(r$Edad),
+		farmer_gender = ifelse(r$Genero == "Femenino", "female", ifelse(r$Genero == "Masculino", "male", NA_character_)),
+		interview_date = substr(as.character(r$Fecha_entrevista_M1), 1, 10),
 		country = "Peru",
-		trial_id = "Pazos_Quilcas",
+		adm1 = adm1,
+		adm2 = vapply(zona, `[`, "", 2),
+		adm3 = vapply(zona, `[`, "", 3),
+		location = trimws(as.character(r$Sector)),
 		on_farm = TRUE,
 		is_survey = TRUE,
-		geo_from_source = FALSE,
-		irrigated = NA
+		geo_from_source = FALSE
 	)
-	d$plot_id <- as.character(seq_len(nrow(d)))
 	carobiner::write_files(path, meta, d)
 }

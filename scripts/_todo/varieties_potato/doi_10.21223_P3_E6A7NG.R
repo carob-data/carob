@@ -2,22 +2,22 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Standard evaluation of advanced clones for leaf miner fly (Liriomyza huidobrensis). Accumulative percentage of foliage damage (three readings on two exposures under intermediate and high pressure) is stored in the long table under pest_species = "Liriomyza huidobrensis", pest_severity (% foliage damage).
-# The sheet has two header rows under the column names. Those rows are dropped. Reaction type is stored in reaction_.
+# Long table stores accumulative % foliage damage (pest_severity) across 2 pressures x 2 exposures x 3 evaluations (order = 1..12).
+# Control block at bottom puts control class in col 2 and CIP number in col 3; 4 unnamed Set 1-2 control rows are omitted.
 
 ## ISSUES
-# Liriomyza huidobrensis is not yet in terminag values_pest; kept in pest_species per Carob guidelines so maintainers can add it.
-# Dataverse coverage gives Cañete and Ica without linking sets to sites; no per-row coordinates assigned.
-# No fertilizer, irrigation statement, planting date, harvest date, or yield.
+# Dataverse names Cañete and Ica without linking sets to sites, so no coordinates are assigned.
+# No yield, fertilizer, irrigation, planting date, or harvest date.
 
 ## NEW VARIABLES
+# check_role_: control class on the check block.
 # reaction_: leaf miner fly resistance reaction class as recorded.
 # pressure_: pest infestation pressure ("intermediate" or "high").
 # exposure_: exposure season number (1 or 2).
 
 ## NOT PROCESSED
-# Primary Trait.
-# Data_Dictionary.xls: the trait method, not plot rows.
+# Primary Trait in Leaf Miner Fly.xls.
+# Data_Dictionary.xls: codebook.
 
 
 carob_script <- function(path) {
@@ -49,31 +49,69 @@ Adult females of L. huidobrensis use their ovipositor to make holes on the top a
 	)
 
 	f <- ff[basename(ff) == "Leaf Miner Fly.xls"]
-	r <- carobiner::read.excel(f, na=c("", "NA"))
-	names(r) <- trimws(names(r))
-	clone <- trimws(as.character(r$Clone))
-	ok <- !is.na(clone) & nzchar(clone) & clone != "Clone"
-	r <- r[ok, ]
-	clone <- clone[ok]
-	reaction <- trimws(as.character(r[["Reaction Type"]]))
+	r <- carobiner::read.excel(f, col_names=FALSE, col_types="text", .name_repair="minimal")
+	clean <- function(x) {
+		x <- gsub("\u00a0", " ", as.character(x), fixed=TRUE)
+		x <- trimws(x)
+		x[!nzchar(x) | x == "NA"] <- NA_character_
+		x
+	}
+	num <- function(x) {
+		x <- clean(x)
+		ok <- !is.na(x) & grepl("^-?[0-9]+(\\.[0-9]+)?$", x)
+		out <- rep(NA_real_, length(x))
+		out[ok] <- as.numeric(x[ok])
+		out
+	}
 
-	d <- data.frame(
-		record_id = seq_along(clone),
-		trial_id = "LMF_standard_evaluation",
+	main_i <- which(grepl("^CIP", clean(r[[2]])))
+	m <- r[main_i, ]
+	set_m <- clean(m[[1]])
+	clone_m <- clean(m[[2]])
+	d1 <- data.frame(
+		trial_id = paste0("LMF_set", set_m),
 		country = "Peru",
 		crop = "potato",
-		variety = clone,
-		variety_code = clone,
-		treatment = clone,
-		reaction_ = reaction,
+		variety = clone_m,
+		variety_code = clone_m,
+		treatment = clone_m,
+		check_role_ = NA_character_,
+		reaction_ = clean(m[[16]]),
+		plot_id = paste(set_m, clone_m, sep = "-"),
 		stress = "pests",
 		on_farm = FALSE,
 		is_survey = FALSE,
 		geo_from_source = FALSE
 	)
-	d$plot_id <- paste(d$variety, seq_len(nrow(d)), sep = "_")
 
-	# Column order after the two header rows: intermediate exposure 1 and 2, then high exposure 1 and 2, three evaluations each.
+	hdr <- which(clean(r[[2]]) == "Clone" & seq_len(nrow(r)) > max(main_i))[1]
+	ctrl <- r[(hdr + 3L):nrow(r), ]
+	code_c <- clean(ctrl[[3]])
+	keep_c <- !is.na(code_c)
+	ctrl <- ctrl[keep_c, ]
+	set_c <- clean(ctrl[[1]])
+	code_c <- code_c[keep_c]
+	d2 <- data.frame(
+		trial_id = paste0("LMF_set", set_c),
+		country = "Peru",
+		crop = "potato",
+		variety = code_c,
+		variety_code = code_c,
+		treatment = code_c,
+		check_role_ = clean(ctrl[[2]]),
+		reaction_ = clean(ctrl[[16]]),
+		plot_id = paste(set_c, code_c, sep = "-"),
+		stress = "pests",
+		on_farm = FALSE,
+		is_survey = FALSE,
+		geo_from_source = FALSE
+	)
+
+	d <- rbind(d1, d2)
+	d$record_id <- seq_len(nrow(d))
+	r_all <- rbind(m, ctrl)
+
+	# Columns 4-15: intermediate exposure 1 & 2, then high exposure 1 & 2, three evaluations each.
 	blocks <- data.frame(
 		start = c(4, 7, 10, 13),
 		pressure = c("intermediate", "intermediate", "high", "high"),
@@ -82,10 +120,7 @@ Adult females of L. huidobrensis use their ovipositor to make holes on the top a
 	parts <- list()
 	for (b in seq_len(nrow(blocks))) {
 		for (ev in 1:3) {
-			raw <- trimws(as.character(r[[blocks$start[b] + ev - 1]]))
-			val <- rep(NA_real_, length(raw))
-			numok <- !is.na(raw) & grepl("^-?[0-9]+(\\.[0-9]+)?$", raw)
-			val[numok] <- as.numeric(raw[numok])
+			val <- num(r_all[[blocks$start[b] + ev - 1]])
 			keep <- !is.na(val)
 			if (!any(keep)) next
 			parts[[length(parts) + 1]] <- data.frame(
@@ -94,11 +129,12 @@ Adult females of L. huidobrensis use their ovipositor to make holes on the top a
 				pressure_ = blocks$pressure[b],
 				exposure_ = blocks$exposure[b],
 				pest_species = "Liriomyza huidobrensis",
-				pest_severity = as.character(val[keep])
+				pest_severity = as.character(round(val[keep], 2))
 			)
 		}
 	}
 	dlong <- do.call(rbind, parts)
+	rownames(d) <- NULL
 	rownames(dlong) <- NULL
 
 	carobiner::write_files(path, meta, d, long = dlong)

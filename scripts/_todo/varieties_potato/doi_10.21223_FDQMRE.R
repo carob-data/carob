@@ -2,24 +2,21 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Survey of farmers' seed tubers in Cotopaxi, Ecuador, September to October 2018. The abstract names the province and the crop.
-# The virus sheet is one row per plantlet (Obs). Six DAS-ELISA virus presence columns (0/1) are stored in the long table as disease_incidence (0 or 100 %) under disease.
-# Canton centroids (Latacunga, Pujilí, Salcedo, Saquisilí) added from gazetteer (geo_from_source = FALSE).
-# Altitude is stored as elevation. sample_id_ keeps the seed-lot ID.
+# Six DAS-ELISA virus presence columns (0/1) are stored in long as disease_incidence (0 or 100 %); sample_id_ is the farmer/field seed-lot ID (not a soil/water sample_id).
+# ID_Information lookup matches on ID+Variety and falls back to ID alone for 35 rows where Virus records Variety="Otra" (resolved via Other_Name); canton centroids are from gazetteer (geo_from_source = FALSE).
 
 ## ISSUES
-# Andean potato latent virus and Andean potato mottle virus are not yet in terminag values_disease; kept in disease per Carob guidelines so maintainers can add them.
-# September to October 2018 is the survey date, not a planting or harvest date.
-# No yield and no fertilizer rate.
-# Insects_Fungi.csv has no header. It has 16 fields and the dictionary names 15 scores, so the columns were not assigned.
-# The nematode sheet was not mapped. It is a subset of soil samples and was not joined to the seed lots.
+# Andean potato latent virus and Andean potato mottle virus are not yet in terminag values_disease; kept in disease.
+# 156 pilot-study rows (piloto1-16) are absent from ID_Information (canton/altitude NA; Latacunga/Cotopaxi capital centroid used).
+# No planting/harvest dates (survey Sep-Oct 2018), yield, fertilizer, or irrigation reported.
+# Insects_Fungi.csv (no header; 16 fields vs 15 dictionary scores) and Nematodes.csv (43-sample soil subset) are not processed.
+
+## NEW VARIABLES
+# sample_id_: farmer/field seed-lot identifier.
+# obs_: plantlet/tuber observation number within seed lot.
 
 ## NOT PROCESSED
-# Insects_Fungi.csv and Nematodes.csv.
-# DataDictionary files: the definitions used above.
-# Index and Other_Name.
-# DataDictionary_ElementDescription.csv: documentation or a codebook, not an observation table.
-# DataDictionary_Introduction.csv: documentation or a codebook, not an observation table.
+# Insects_Fungi.csv, Nematodes.csv, DataDictionary files, Index.
 
 
 carob_script <- function(path) {
@@ -58,9 +55,16 @@ Seed degeneration (PSD)  threats potato production in developing countries. PSD 
 	ik <- key(r1$ID, r1$Variety)
 	vk <- key(r2$ID, r2$Variety)
 	m <- match(vk, ik)
+	m2 <- match(trimws(as.character(r2$ID)), trimws(as.character(r1$ID)))
+	m[is.na(m)] <- m2[is.na(m)]
 	variety <- trimws(as.character(r2$Variety))
+	other <- trimws(as.character(r2$Other_Name))
+	use_other <- variety == "Otra" & !is.na(other) & nzchar(other)
+	variety[use_other] <- other[use_other]
 
 	loc <- trimws(as.character(r1$Location[m]))
+	loc[loc == "Pujili"] <- "Pujilí"
+	loc[loc == "Saquisili"] <- "Saquisilí"
 	lat <- ifelse(grepl("latacunga", loc, ignore.case=TRUE), -0.9352,
 		ifelse(grepl("pujil", loc, ignore.case=TRUE), -0.9576,
 		ifelse(grepl("salcedo", loc, ignore.case=TRUE), -1.0455,

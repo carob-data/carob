@@ -2,20 +2,21 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Root-knot nematode evaluation. The abstract names Meloidogyne incognita and two kinds of test: field infection and a greenhouse pot test.
-# The sheet has one subheader row (replicate labels). Field scores are Rep I, Rep II, Rep III, and the average. Greenhouse scores are the first and second trial. The scale of those numbers is not printed.
-# Reaction type is the class recorded for the clone.
+# Greenhouse pot test Trial 1 scores (CIP 1-7 ordinal scale per Data_Dictionary.xls) are mapped to pest_severity.
+# Shifted control block at bottom is parsed separately; 3 unnamed Set 1-2 control rows without cultivar/CIP ID are omitted.
 
 ## ISSUES
-# The dataset coverage gives incomplete degree-and-minute positions for San Ramon and Ica, not one trial coordinate. Sites need georeferencing.
-# No fertilizer, yield, planting date, or harvest date.
-# Many field-infection cells are empty. The sheet also writes Pend where a score was not taken. Those cells are missing.
-# The control block at the bottom of the sheet uses a different column order (cultivar name, then field replicates, then greenhouse trials).
-# Meloidogyne incognita is not yet in terminag values_pest; kept in pest_species per Carob guidelines so maintainers can add it.
-# Rows 210-212 name a reaction class and have no cultivar or CIP number. They are not plot records.
+# Sites are not linked to sets in the workbook, so no coordinates are assigned.
+# No yield, fertilizer, irrigation, or calendar dates.
 
 ## NOT PROCESSED
-# Data_Dictionary.xls.
+# Field Infection (Rep I-III, AVG) and Greenhouse Second Trial columns in Root Knot Nematode.xls: entirely empty or "Pend".
+# Data_Dictionary.xls: codebook.
+
+## NEW VARIABLES
+# primary_trait_: breeding group on the clone row.
+# check_role_: control class on the check block.
+# reaction_: root-knot nematode resistance reaction class.
 
 
 carob_script <- function(path) {
@@ -37,89 +38,89 @@ Plant aboveground symptoms are not specific. Weak to growth and small, chlorotic
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "reaction_",
+		response_vars = "pest_severity;reaction_",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 55,
+		carob_completion = 60,
 		carob_effort = 0
 	)
 
 	f <- ff[basename(ff) == "Root Knot Nematode.xls"]
-	r <- carobiner::read.excel(f, na=c("", "NA"))
-	names(r) <- trimws(names(r))
+	r <- carobiner::read.excel(f, col_names=FALSE, col_types="text", .name_repair="minimal")
+	clean <- function(x) {
+		x <- gsub("\u00a0", " ", as.character(x), fixed=TRUE)
+		x <- trimws(x)
+		x[!nzchar(x) | x %in% c("NA", "Pend", "-")] <- NA_character_
+		x
+	}
 	num <- function(x) {
-		x <- trimws(as.character(x))
-		out <- rep(NA_real_, length(x))
+		x <- clean(x)
 		ok <- !is.na(x) & grepl("^-?[0-9]+(\\.[0-9]+)?$", x)
+		out <- rep(NA_real_, length(x))
 		out[ok] <- as.numeric(x[ok])
 		out
 	}
-	txt <- function(x) trimws(as.character(x))
-	blank <- function(x) {
-		x <- txt(x)
-		x[!nzchar(x) | is.na(x)] <- NA_character_
-		x
+	clean_cip <- function(x) {
+		x <- clean(x)
+		i <- !is.na(x) & grepl("^[0-9]+(\\.[0-9]+)?$", x)
+		x[i] <- paste0("CIP", format(round(as.numeric(x[i]), 2), trim=TRUE, scientific=FALSE))
+		sub("\\.0+$", "", x)
 	}
 
-	clone <- blank(r$Clone)
-	main <- grepl("^CIP", clone)
-	m <- r[main, ]
+	main_i <- which(grepl("^CIP", clean(r[[2]])))
+	m <- r[main_i, ]
+	set_m <- clean(m[[1]])
+	clone_m <- clean(m[[2]])
 	d1 <- data.frame(
-		trial_id = "RKN_standard_evaluation",
+		trial_id = paste0("RKN_set", set_m),
 		country = "Peru",
 		crop = "potato",
-		variety = blank(m$Clone),
-		variety_code = blank(m$Clone),
-		treatment = blank(m$Clone),
-		set_ = blank(m[[1]]),
-		primary_trait_ = blank(m[[3]]),
-		field_rep1_ = num(m[[4]]),
-		field_rep2_ = num(m[[5]]),
-		field_rep3_ = num(m[[6]]),
-		field_avg_ = num(m[[7]]),
-		greenhouse_trial1_ = num(m[[8]]),
-		greenhouse_trial2_ = num(m[[9]]),
-		reaction_ = blank(m[[10]]),
-		record_type_ = "clone",
+		variety = clone_m,
+		variety_code = clone_m,
+		treatment = clone_m,
+		primary_trait_ = clean(m[[3]]),
+		check_role_ = NA_character_,
+		pest_species = "Meloidogyne incognita",
+		pest_severity = as.character(num(m[[8]])),
+		reaction_ = clean(m[[10]]),
+		plot_id = paste(set_m, clone_m, sep = "-"),
 		stress = "pests",
 		on_farm = FALSE,
 		is_survey = FALSE,
 		geo_from_source = FALSE
 	)
 
-	# Control block: cultivar name is column 4, CIP number is column 3, scores start at column 5.
-	cult <- blank(r[[4]])
-	code <- blank(r[[3]])
-	ctrl <- !is.na(cult) & !cult %in% c("Cultivar Name", "Rep. I", "Field Infection") &
-		!is.na(code) & grepl("^[0-9]", code)
-	c <- r[ctrl, ]
+	# Control block: 1=Set, 2=Control, 3=CIP Number, 4=Cultivar Name, 9=Greenhouse Trial 1, 11=Reaction Type
+	hdr <- which(clean(r[[2]]) == "Control")[1]
+	ctrl <- r[(hdr + 2L):nrow(r), ]
+	cult <- clean(ctrl[[4]])
+	code <- clean_cip(ctrl[[3]])
+	keep_c <- !is.na(cult) & !is.na(code)
+	ctrl <- ctrl[keep_c, ]
+	set_c <- clean(ctrl[[1]])
+	cult <- cult[keep_c]
+	code <- code[keep_c]
 	d2 <- data.frame(
-		trial_id = "RKN_standard_evaluation",
+		trial_id = paste0("RKN_set", set_c),
 		country = "Peru",
 		crop = "potato",
-		variety = blank(c[[4]]),
-		variety_code = blank(c[[3]]),
-		treatment = blank(c[[4]]),
-		set_ = blank(c[[1]]),
+		variety = cult,
+		variety_code = code,
+		treatment = cult,
 		primary_trait_ = NA_character_,
-		field_rep1_ = num(c[[5]]),
-		field_rep2_ = num(c[[6]]),
-		field_rep3_ = num(c[[7]]),
-		field_avg_ = num(c[[8]]),
-		greenhouse_trial1_ = num(c[[9]]),
-		greenhouse_trial2_ = num(c[[10]]),
-		reaction_ = blank(c[[11]]),
-		record_type_ = "control",
+		check_role_ = clean(ctrl[[2]]),
+		pest_species = "Meloidogyne incognita",
+		pest_severity = as.character(num(ctrl[[9]])),
+		reaction_ = clean(ctrl[[11]]),
+		plot_id = paste(set_c, code, sep = "-"),
 		stress = "pests",
 		on_farm = FALSE,
 		is_survey = FALSE,
 		geo_from_source = FALSE
 	)
 	d <- rbind(d1, d2)
-	d$pest_species <- "Meloidogyne incognita"
-	d$record_id <- seq_len(nrow(d))
 	rownames(d) <- NULL
 
 	carobiner::write_files(path, meta, d)

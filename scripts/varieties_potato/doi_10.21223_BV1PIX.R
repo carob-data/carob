@@ -2,12 +2,8 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# No yield, plot size, fertilizer or irrigation information.
-# Coordinates are the corner of the Dataverse bounding box (Minimal sheet has none).
+# No yield, plot size, fertilizer, irrigation, or coordinates.
 # Values below the detection limit (e.g. "< 0.2") are set to 0.
-
-## NEW VARIABLES
-# population: accession name from the fieldbook (e.g. B3C1, A LB Group VI, IDIAP 92); empty for most clones.
 
 carob_script <- function(path) {
 
@@ -117,7 +113,7 @@ An examination of micronutrient concentrations, including minerals and vitamin C
 	d <- merge(d, vv, by="key", all.x=TRUE)
 	d$key <- NULL
 	d <- d[!is.na(d$variety) & nzchar(d$variety), ]
-	if (all(is.na(d$population))) d$population <- NULL
+	if (all(is.na(d$variety_population))) d$variety_population <- NULL
 	rownames(d) <- NULL
 	d$crop <- "potato"
 

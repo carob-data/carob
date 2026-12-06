@@ -1,13 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# School monitoring of native potato varieties in farmers' fields at Patacancha, Cusco, Peru. Coordinates are in the file. The country value Perú is stored as Peru.
-# Observation dates are calendar dates. There is no yield.
-
 ## ISSUES
-# No yield or management.
-# Source file contains multiple distinct variety_observation_id entries with identical attributes; preserved via record_id.
+# No yield or crop management reported.
+# Multiple distinct variety_observation_id entries share identical attributes; preserved via record_id.
 
 ## NOT PROCESSED
 # numeration, variety_id, user_id, location_id: internal ids. The second latitude and longitude copy the first.

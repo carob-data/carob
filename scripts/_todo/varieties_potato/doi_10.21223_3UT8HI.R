@@ -2,26 +2,21 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Mineral concentration of four bitter-potato varieties at Puno, measured fresh and as chuño.
-# The dictionary gives dry-matter as a percentage and the minerals as mg/kg dry weight (converted to mg/g DW). Fresh-weight mineral columns (mg/100g FW) are omitted because they are computed as DW * PDM / 1000. yield_moisture is 100 minus the dry-matter percentage. K and P here are tuber contents, not fertilizer.
-# Installation: two-way factorial, plot 3 m2, 0.30 m between plants, 1 m between rows. Spacing is stored in cm.
-# Coordinates and elevation 3856 m are on the Identification sheet.
-# Every row is recorded at Puno. Treatment labels that say Huancavelica name the chuño process, not a second trial site.
+# Fresh-weight mineral columns (mg/100g FW) are omitted because they equal DW * PDM / 1000; dry-weight minerals (mg/kg DW) are converted to mg/g DW.
+# All rows are from Puno; "Huancavelica" treatment labels denote the chuño processing method, not a second trial site. Site/layout metadata is from TMIN200712_PUNO_Fresh_Bitter_Potatoes.xls.
 
 ## ISSUES
-# The abstract says a completely randomized design. The Installation sheet says a two-way factorial design. The design stored here is the Installation sheet.
-# Installation leaves planting and harvest blank. The Minimal begin and end dates are not labeled as planting and harvest, so they are not used.
-# No fertilizer rate, irrigation statement, or tuber yield.
-# The material list has twelve accession names. The data file has four variety names in INSTN, so the material list was not joined.
+# White chuño treatments have very low tuber_K (0.046-0.54 mg/g DW vs 12.4-17.3 fresh) due to K leaching during chuño washing; genuine in raw data.
+# Abstract says CRD; Installation says two-way factorial (kept).
+# No planting/harvest dates, yield, fertilizer, or irrigation reported.
+# Material list (12 accession names) does not match the 4 variety names in the data file and was not joined.
 
 ## NEW VARIABLES
 # processing_: fresh tubers vs chuño processing treatment.
 
 ## NOT PROCESSED
-# 02_Material_list and the fieldbook Material List: the names do not match the four varieties in the data file.
-# 03_Data_dictionary.xlsx, Lists, Notes, Summary by clone, Minerals, data ok: definitions or a layout that is not one row per observation.
-# Numeration and laboratory code.
-# 02_Material_list_Puno_Fresh_Bitter_2007.xlsx: not read. sheet Sheet1: Numeration, Accession name. Observation records are missing from d until this file is standardized.
+# 02_Material_list and fieldbook Material List: names do not match the 4 varieties in the data file.
+# 03_Data_dictionary.xlsx, Lists, Notes, Summary by clone, Minerals, data ok, Numeration, Code laboratory.
 
 
 carob_script <- function(path) {
@@ -78,7 +73,7 @@ Four native varieties of bitter potatoes were used to analyze mineral concentrat
 		plot_area = 3,
 		plant_spacing = 0.30 * 100,
 		row_spacing = 1 * 100,
-		plant_density = 33333,
+		seed_density = 33333,
 		yield_moisture = 100 - as.numeric(r$PDM),
 		# Dry-weight minerals converted from mg/kg to mg/g (terminag standard); FW columns are DW * PDM / 1000
 		tuber_Fe = as.numeric(r$FeDW) / 1000,

@@ -2,14 +2,11 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Rows are the Fieldbook of 01_Field_book_CRW_late_blight_resistant.xlsx.
-# Variety names for the checks come from 03_Check-data. Other entries keep the CIP number.
-# Parents are 02_Pedigree, matched on accession number.
-# AUDPC in percent-days (0-3680) is divided by 100 to match the terminag fraction-days standard (0-150).
-# Crop is potato: the checks are named potato varieties and the trait is late blight.
+# AUDPC in percent-days (0-3680) is divided by 100 to match terminag fraction-days (0-150).
+# Check variety names are joined from 03_Check-data and parents from 02_Pedigree on CIP accession number.
 
 ## ISSUES
-# No country, coordinates, planting date, harvest date, fertilizer, or yield.
+# No country, coordinates, planting/harvest dates, fertilizer, irrigation, or yield reported.
 
 ## NOT PROCESSED
 # rowgroup, colgroup, row, and col are field-layout positions. plot_id is built from them. They are not a stated replicate factor.
@@ -73,10 +70,8 @@ New CWR LB- resistant sources
 		pathogen = "Phytophthora infestans",
 		stress = "disease",
 		trial_id = "CWR_LB",
-		on_farm = NA,
 		is_survey = FALSE,
-		geo_from_source = FALSE,
-		irrigated = NA
+		geo_from_source = FALSE
 	)
 	d$female_parent <- NA_character_
 	d$male_parent <- NA_character_

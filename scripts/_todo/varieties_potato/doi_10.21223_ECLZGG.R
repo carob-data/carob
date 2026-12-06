@@ -2,32 +2,22 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Yield evaluation of clones at Musanze station, Rwanda (-1.500, 29.633, geo_from_source = FALSE), season 2016A.
-# 05_Map_Mel_4798.xlsx gives planting date "PD: 22.3.16" (stored as planting_date = "2016-03-22").
-# The dictionary states TWTG in g, TWTKG in kg, and TWTH in tonnes. Those are the same total tuber weight; stored as tuber_weight_ (kg/plot).
-# NT_I, NT_II, and NT_III are tuber counts in the three size classes (<30, 30-60, >60 mm, written cm in dictionary), and NMT_I..III are weights (g).
+# YIELD equals TWTKG / NPH * 44.444 across all 32 plots (adjusted tuber yield in t/ha assuming 44,444 plants/ha = 0.75 x 0.30 m spacing); multiplied by 1000 for yield (kg/ha).
+# Planting date ("PD: 22.3.16") is from 05_Map_Mel_4798.xlsx; variety_population is joined from 02_Data_catalogue_Mel_4798.xlsx.
+# Size classes I, II, III are <30, 30-60, >60 mm (written cm in dictionary).
 
 ## ISSUES
-# The dictionary describes YIELD only as "yield", with no unit, and it is not a constant plot area times TWTKG; stored as yield_recorded_ rather than yield (kg/ha).
-# No fertilizer rate, irrigation statement, or harvest date.
+# No fertilizer, irrigation, harvest date, or yield moisture reported; Musanze coordinates from gazetteer (geo_from_source = FALSE).
 
 ## NEW VARIABLES
-# tuber_n_class1_, tuber_n_class2_, tuber_n_class3_: tuber count per plot in size classes I (<30), II (30-60), and III (>60).
+# tuber_n_class1_, tuber_n_class2_, tuber_n_class3_: tuber count per plot in size classes I (<30 mm), II (30-60 mm), and III (>60 mm).
 # tuber_wt_class1_, tuber_wt_class2_, tuber_wt_class3_: tuber weight per plot (g) in size classes I, II, and III.
 # tuber_n_total_: total tuber count per plot (NTT).
 # tuber_weight_: total tuber weight per plot (kg, TWTKG).
-# yield_recorded_: YIELD column as recorded (unit not stated).
 
 ## NOT PROCESSED
-# 03_Summary: a summary table.
-# 05_Map: a field sketch.
-# 02_Data_catalogue: disease and processing notes on the clones, not plot measurements.
-# TWTG and TWTH: the same weight as TWTKG in g and tonnes.
-# NTP and NPH: tubers planted and tubers at harvest, with no plot area, so they are not a density.
-# 02_Data_catalogue_Mel_4798.xlsx: not read. sheet Catalogue description: Number, Clone ID, Population, Processing potential, LB, PVX, PVY, PLRV, BW, NOTE. Observation records are missing from d until this file is standardized.
-# 03_Summary_Mel_4798.xlsx: not read. sheet Summary table 6 clones: INSTN, NTP, YIELD, NT_III, NMT_III, NT_II, NT_I. Observation records are missing from d until this file is standardized.
-# 04_Data_dictionary_Mel_4798.xlsx: documentation or a codebook, not an observation table.
-# 05_Map_Mel_4798.xlsx: not read. sheet Map 2016 A: PD: 22.3.16. Observation records are missing from d until this file is standardized.
+# 03_Summary_Mel_4798.xlsx (summary table), 04_Data_dictionary_Mel_4798.xlsx, 02_Data_catalogue_Mel_4798.xlsx resistance/processing notes.
+# TWTG and TWTH (same weight as TWTKG in g and t); NTP and NPH (counts without stated plot area).
 
 
 carob_script <- function(path) {
@@ -49,7 +39,7 @@ Evaluation of yield parameters of 6 clones introduced to Rwanda as processing va
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "tuber_weight_",
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -61,7 +51,13 @@ Evaluation of yield parameters of 6 clones introduced to Rwanda as processing va
 	f <- ff[basename(ff) == "01_Data_Mel_4798.xlsx"]
 	r <- carobiner::read.excel(f, na=c("", "NA"))
 	names(r) <- trimws(names(r))
+	fcat <- ff[basename(ff) == "02_Data_catalogue_Mel_4798.xlsx"]
+	rcat <- carobiner::read.excel(fcat, sheet="Catalogue description", na=c("", "NA"))
+	names(rcat) <- trimws(names(rcat))
+	norm_id <- function(x) gsub("\\s+", "", trimws(as.character(x)))
 	variety <- trimws(as.character(r$INSTN))
+	pop_map <- setNames(trimws(as.character(rcat$Population)), norm_id(rcat[["Clone ID"]]))
+	pop_map <- pop_map[!is.na(names(pop_map)) & nzchar(names(pop_map))]
 
 	d <- data.frame(
 		trial_id = "Musanze_2016A",
@@ -75,7 +71,8 @@ Evaluation of yield parameters of 6 clones introduced to Rwanda as processing va
 		season = "first",
 		crop = "potato",
 		variety = variety,
-		variety_code = variety,
+		variety_code = ifelse(grepl("^CIP", variety), variety, NA_character_),
+		variety_population = unname(pop_map[norm_id(variety)]),
 		treatment = variety,
 		rep = as.integer(r$REP),
 		block_id = as.character(r$BLOCK),
@@ -88,11 +85,14 @@ Evaluation of yield parameters of 6 clones introduced to Rwanda as processing va
 		tuber_wt_class3_ = as.numeric(r$NMT_III),
 		tuber_n_total_ = as.numeric(r$NTT),
 		tuber_weight_ = as.numeric(r$TWTKG),
-		yield_recorded_ = as.numeric(r$YIELD),
+		yield = as.numeric(r$YIELD) * 1000,
+		yield_part = "tubers",
+		yield_isfresh = TRUE,
 		on_farm = FALSE,
 		is_survey = FALSE,
 		geo_from_source = FALSE
 	)
+	d <- d[!is.na(d$variety) & nzchar(d$variety), ]
 
 	carobiner::write_files(path, meta, d)
 }

@@ -2,25 +2,18 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Rows are seed-multiplier records in 16940_Decentralised_seed_multiplier_gross_margin_data.xlsx, not a designed variety trial.
-# total_yield_t_ha is t/ha. Stored as kg/ha. up_ha_units_of_production is hectares.
-# The column named country contains county names (Nandi, Uasin Gishu, and others). Country Kenya is the dataset geographic coverage. The column is stored as adm1.
-# sex M/F is stored as male/female.
-# The season column mixes codes (LR2016, SR2017) and date ranges. Those strings are not vocabulary season names, so they are kept as season_code_.
-# Crop is potato from the dataset description.
+# Source column "country" holds Kenyan county names (mapped to adm1); gender "A" (joint M/F per dictionary) is set to NA in sex.
+# Season mixes LR/SR codes and month ranges; planting_date and harvest_date are parsed where month ranges appear, and raw strings kept in season_code_.
 
 ## ISSUES
-# County centroids (Elgeyo Marakwet, Meru, Nandi, Uasin Gishu) added from gazetteer (geo_from_source = FALSE).
-# No variety, fertilizer, or calendar planting/harvest date. Season strings are stored in season.
-# Some yield cells are empty.
+# County centroids from gazetteer (geo_from_source = FALSE); no variety, fertilizer, or irrigation reported, and 3 rows lack yield.
 
 ## NEW VARIABLES
-# none
+# season_code_: original season/date-range label.
 
 ## NOT PROCESSED
-# Price, sales, input-cost, and gross-margin columns (ware and seed, KES and USD). They are not a single crop price.
-# Seed quantity columns and percent_production_that_is_seed. ward is mapped to location.
-# 16940_data_dictionary.xlsx: documentation or a codebook, not an observation table.
+# Price, sales, input-cost, gross-margin, and seed-quantity/retention columns.
+# 16940_data_dictionary.xlsx: codebook.
 
 carob_script <- function(path) {
 
@@ -52,9 +45,9 @@ This study was conducted during the years of 2016, 2017 and 2018 in the countrie
 
 	f <- ff[basename(ff) == "16940_Decentralised_seed_multiplier_gross_margin_data.xlsx"]
 	r <- carobiner::read.excel(f)
-	sex <- trimws(as.character(r$gender))
-	sex[sex == "M"] <- "male"
-	sex[sex == "F"] <- "female"
+	sex_raw <- toupper(trimws(as.character(r$gender)))
+	sex <- ifelse(sex_raw == "M", "male",
+		ifelse(sex_raw == "F", "female", NA_character_))
 	adm1 <- trimws(as.character(r$country))
 	geo <- data.frame(
 		adm1 = c("Elgeyo Marakwet", "Meru", "Nandi", "Uasin Gishu"),
@@ -66,11 +59,37 @@ This study was conducted during the years of 2016, 2017 and 2018 in the countrie
 	sraw <- trimws(as.character(r$season))
 	season <- ifelse(grepl("^LR", sraw), "long rains",
 		ifelse(grepl("^SR", sraw), "short rains", NA_character_))
+	smap <- data.frame(
+		code = c(
+			"April 2016 - August 2016", "June 2016 - September 2016",
+			"Sep 2016-Jan 2017", "Dec 16 - April 2017",
+			"March 2017-June 2017", "March 2017 - June 2017",
+			"May 2017 -Sep  2017", "July 2017 -Nov 2017",
+			"July 2017 -November  2017", "Sep 2017-Jan 2018",
+			"Sep 2017-March 2018",
+			"LR2016", "SR2016", "LR2017", "SR2017", "LR2018"
+		),
+		pdate = c(
+			"2016-04", "2016-06", "2016-09", "2016-12",
+			"2017-03", "2017-03", "2017-05", "2017-07",
+			"2017-07", "2017-09", "2017-09",
+			"2016", "2016", "2017", "2017", "2018"
+		),
+		hdate = c(
+			"2016-08", "2016-09", "2017-01", "2017-04",
+			"2017-06", "2017-06", "2017-09", "2017-11",
+			"2017-11", "2018-01", "2018-03",
+			NA_character_, NA_character_, NA_character_, NA_character_, NA_character_
+		)
+	)
+	sm <- match(sraw, smap$code)
 
 	d <- data.frame(
 		hhid = as.character(r$ID_name),
 		season = season,
 		season_code_ = sraw,
+		planting_date = smap$pdate[sm],
+		harvest_date = smap$hdate[sm],
 		sex = sex,
 		country = "Kenya",
 		adm1 = adm1,
@@ -82,11 +101,10 @@ This study was conducted during the years of 2016, 2017 and 2018 in the countrie
 		crop = "potato",
 		yield_part = "tubers",
 		yield_isfresh = TRUE,
-		trial_id = trimws(as.character(r$season)),
+		trial_id = sraw,
 		on_farm = TRUE,
 		is_survey = TRUE,
-		geo_from_source = FALSE,
-		irrigated = NA
+		geo_from_source = FALSE
 	)
 
 	carobiner::write_files(path, meta, d)

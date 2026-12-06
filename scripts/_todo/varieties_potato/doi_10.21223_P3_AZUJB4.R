@@ -2,23 +2,20 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Vitamin C of advanced clones. The sheet has a second header row. Highland Tropic is dry matter percent. yield_moisture is 100 minus that value. Vict. C (mg/100FW) is stored as vitamin_C. Vict. C (mg/100DW) is kept as tuber_ascorbate_dw_ because dry matter is missing on 29 rows and FW vs DW*DM/100 differs by up to 44% on summary means.
-# Locality and year are in one column, for example Huancayo-2005.
+# Column "Highland Tropic" holds tuber dry matter (%) with "Pend" (pending) on 29 rows treated as NA.
+# Vict. C (mg/100DW) is kept in tuber_ascorbate_dw_ because DM is missing on 29 rows and FW vs DW*DM/100 differs on summary means.
 
 ## ISSUES
-# CIP Huancayo, Junin, Peru coordinates (-12.0264, -75.2449) added from gazetteer (geo_from_source = FALSE).
-# The abstract discusses iron and zinc. This workbook has dry matter and vitamin C, not iron or zinc.
-# No fertilizer, irrigation, planting date, harvest date, or yield.
-# A locality value Huancayo-2005-2006 is more than one year; kept in trial_id.
+# CIP Huancayo coordinates (-12.0264, -75.2449) are from gazetteer (geo_from_source = FALSE).
+# Abstract mentions Fe and Zn, but this dataset contains only dry matter and vitamin C; no yield, fertilizer, irrigation, or planting/harvest dates.
+# One row has a multi-year label "Huancayo-2005-2006" (kept in trial_id).
 
-## NEW VARIABLES
+## NEW
 # tuber_ascorbate_dw_: tuber ascorbic acid concentration (mg/100g dry weight).
 
 ## NOT PROCESSED
-# Standard deviations next to dry matter and vitamin C.
-# Primary Trait.
-# The dictionary workbook.
-# Standard Evaluation Trial for Vitamin C Content Dictionary.xls: documentation or a codebook, not an observation table.
+# Standard Evaluation Trial for Vitamin C Content Data.xls (VIT.C): S.D. columns, Primary Trait, and duplicate inner Vict. C columns.
+# Standard Evaluation Trial for Vitamin C Content Dictionary.xls: codebook.
 
 
 carob_script <- function(path) {
@@ -50,18 +47,14 @@ Iron (Fe), zinc (Zn) and vitamins A and C are among the most widespread nutrient
 	)
 
 	f <- ff[basename(ff) == "Standard Evaluation Trial for Vitamin C Content Data.xls"]
-	r <- carobiner::read.excel(f, sheet="VIT.C", na=c("", "NA"))
+	r <- carobiner::read.excel(f, sheet="VIT.C", na=c("", "NA", "Pend"))
 	names(r) <- trimws(names(r))
-	num <- function(x) {
-		x <- trimws(as.character(x))
-		x[!grepl("^-?[0-9]+(\\.[0-9]+)?$", x)] <- NA_character_
-		as.numeric(x)
-	}
+
 	clone <- trimws(as.character(r$Clone))
 	loc <- trimws(as.character(r[["Locality and Year of Evaluation"]]))
 	dm <- trimws(as.character(r[["Highland Tropic"]]))
 	ok <- !is.na(clone) & nzchar(clone) & clone != "Clone"
-	ok <- ok & !dm %in% c("Highland Tropic", "Dry Matter")
+	ok <- ok & !(dm %in% c("Highland Tropic", "Dry Matter"))
 	ok <- ok & !is.na(loc) & nzchar(loc) & loc != "Locality and Year of Evaluation"
 	r <- r[ok, ]
 	clone <- clone[ok]
@@ -75,15 +68,16 @@ Iron (Fe), zinc (Zn) and vitamins A and C are among the most widespread nutrient
 		adm1 = "Junín",
 		adm2 = "Huancayo",
 		location = place,
+		# CIP Huancayo gazetteer coordinates
 		latitude = -12.0264,
 		longitude = -75.2449,
 		crop = "potato",
 		variety = clone,
 		variety_code = clone,
 		treatment = clone,
-		yield_moisture = 100 - num(r[["Highland Tropic"]]),
-		tuber_ascorbate_dw_ = num(r[["Vict. C (mg/100DW)"]]),
-		vitamin_C = num(r[["Vict. C (mg/100FW)"]]),
+		yield_moisture = 100 - as.numeric(r[["Highland Tropic"]]),
+		tuber_ascorbate_dw_ = as.numeric(r[["Vict. C (mg/100DW)"]]),
+		vitamin_C = as.numeric(r[["Vict. C (mg/100FW)"]]),
 		on_farm = FALSE,
 		is_survey = FALSE,
 		geo_from_source = FALSE

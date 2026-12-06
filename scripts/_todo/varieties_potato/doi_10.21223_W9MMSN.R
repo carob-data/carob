@@ -2,20 +2,16 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Rows are 01_Fieldbook_TMIN200312_MUQUI_Varieties.txt (tab-separated, Latin-1).
-# Dry matter is labeled Percentage Dry matter(%). Iron and zinc DW columns (mg/kg) are converted to mg/g DW (tuber_Fe, tuber_Zn). FW columns (mg/100g) are omitted because they equal DW * DM / 1000 in the source workbook.
-# Values that start with "<" are below-detection limits and are stored as 0.
-# Coordinates are the bounding box: southLatitude -11.8336, westLongitude -75.4343. Place names are in the file (Muqui, Jauja, Junin, Peru).
+# Minerals are read from 01_Fieldbook_TMIN200312_MUQUI_Varieties.txt (17 rows; mg/kg DW -> mg/g DW) and Vitamin C from TVIT200312_MUQUI_Varieties.xls (18 rows, including Desiree rep 3).
+# Fresh-weight mineral columns (mg/100g FW) are omitted because they equal DW * DM / 1000; below-detection "<" values are set to 0.
 
 ## ISSUES
-# No tuber yield in kg/ha, no fertilizer, and no planting or harvest date. Year is 2004.
-# The file spells the country Perú. It is stored as Peru.
+# No yield, plot size, fertilizer, or irrigation information; Desiree rep 3 lacks mineral measurements (Vitamin C and DM only).
+# One below-detection Mo value (< 0.1 mg/kg) is stored as 0 (below terminag tuber_Mo min 5e-05 mg/g).
 
 ## NOT PROCESSED
-# TMIN200312_MUQUI_Varieties.xls and TVIT200312_MUQUI_Varieties.xls: workbook summaries. The tab file has one row per replicate.
-# Mn, B, Cu, Al, Se, Pb, Cd, Mo, Co, and Ni columns. The mapped minerals are dry matter, iron, and zinc.
-# 03_Material_list.txt: not read. columns: CIP number, Breeder Code or Collecting Number, Accession name. Observation records are missing from d until this file is standardized.
-# 04_Datadictionary.txt: documentation or a codebook, not an observation table.
+# TMIN200312_MUQUI_Varieties.xls: same 17 mineral rows as 01_Fieldbook; Minimal/Identification/Installation sheets supplied coordinates, elevation, and dates.
+# 03_Material_list.txt (duplicate of variety names/codes in fieldbook); 04_Datadictionary.txt (codebook).
 
 carob_script <- function(path) {
 
@@ -36,56 +32,80 @@ Mineral and vitamin C assessments were conducted on five potato varieties: Canch
 		design = "CRD",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield_moisture;tuber_Fe;tuber_Zn",
+		response_vars = "yield_moisture;tuber_Fe;tuber_Zn;vitamin_C",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 65,
+		carob_completion = 90,
 		carob_effort = 0
 	)
 
-	f <- ff[basename(ff) == "01_Fieldbook_TMIN200312_MUQUI_Varieties.txt"]
-	r <- utils::read.delim(f, fileEncoding="latin1", check.names=FALSE)
-	names(r) <- trimws(names(r))
-	pick <- function(pattern) {
-		i <- grep(pattern, names(r))[1]
+	f1 <- ff[basename(ff) == "01_Fieldbook_TMIN200312_MUQUI_Varieties.txt"]
+	f2 <- ff[basename(ff) == "TVIT200312_MUQUI_Varieties.xls"]
+	r1 <- utils::read.delim(f1, fileEncoding="latin1", check.names=FALSE)
+	names(r1) <- trimws(names(r1))
+	r2 <- as.data.frame(carobiner::read.excel(f2, sheet="VitaminC", skip=5))
+	names(r2) <- trimws(names(r2))
+
+	pick <- function(df, pattern) {
+		i <- grep(pattern, names(df))[1]
 		if (is.na(i)) stop("column not found: ", pattern)
-		r[[i]]
+		df[[i]]
 	}
 	num <- function(x) {
 		y <- trimws(as.character(x))
-		y[y %in% c("", "NA")] <- NA_character_
+		y[y %in% c("", "NA", "-")] <- NA_character_
 		y[grepl("^<", y)] <- "0"
 		as.numeric(y)
 	}
 
-	d <- data.frame(
-		crop = "potato",
-		variety_code = trimws(as.character(pick("^INSTN$"))),
-		variety = trimws(as.character(pick("^Accession name$"))),
-		rep = as.integer(pick("^REP$")),
-		yield_moisture = 100 - num(pick("Dry matter")),
-		tuber_Fe = num(pick("^Fe \\(mg/kg,DW\\)$")) / 1000,
-		tuber_Zn = num(pick("^Zn \\(mg/kg,DW\\)$")) / 1000,
-		planting_date = "2004",
-		country = trimws(as.character(pick("^Country$"))),
-		adm1 = trimws(as.character(pick("^Departament$"))),
-		adm2 = trimws(as.character(pick("^Province$"))),
-		adm3 = trimws(as.character(pick("^District$"))),
-		location = trimws(as.character(pick("^Locality$"))),
-		latitude = -11.8336,
-		longitude = -75.4343,
-		geo_from_source = TRUE,
-		geo_source = "Dataverse bounding box",
-		trial_id = "Muqui_2004",
-		on_farm = NA,
-		is_survey = FALSE,
-		irrigated = NA
+	d1 <- data.frame(
+		variety_code = trimws(as.character(pick(r1, "^INSTN$"))),
+		rep = as.integer(pick(r1, "^REP$")),
+		yield_moisture_min = 100 - num(pick(r1, "Dry matter")),
+		tuber_Fe = num(pick(r1, "^Fe \\(mg/kg,DW\\)$")) / 1000,
+		tuber_Mn = num(pick(r1, "^Mn \\(mg/kg,DW\\)$")) / 1000,
+		tuber_B = num(pick(r1, "^B \\(mg/kg,DW\\)$")) / 1000,
+		tuber_Cu = num(pick(r1, "^Cu \\(mg/kg,DW\\)$")) / 1000,
+		tuber_Zn = num(pick(r1, "^Zn \\(mg/kg,DW\\)$")) / 1000,
+		tuber_Al = num(pick(r1, "^Al \\(mg/kg,DW\\)$")) / 1000,
+		tuber_Se = num(pick(r1, "^Se \\(mg/kg,DW\\)$")) / 1000,
+		tuber_Pb = num(pick(r1, "^Pb \\(mg/kg,DW\\)$")) / 1000,
+		tuber_Cd = num(pick(r1, "^Cd \\(mg/kg,DW\\)$")) / 1000,
+		tuber_Mo = num(pick(r1, "^Mo \\(mg/kg,DW\\)$")) / 1000,
+		tuber_Co = num(pick(r1, "^Co \\(mg/kg,DW\\)$")) / 1000,
+		tuber_Ni = num(pick(r1, "^Ni \\(mg/kg,DW")) / 1000
 	)
+	d2 <- data.frame(
+		variety_code = trimws(as.character(pick(r2, "^INSTN$"))),
+		variety = trimws(as.character(pick(r2, "^Accession name$"))),
+		rep = as.integer(pick(r2, "^REP$")),
+		vitamin_C = num(pick(r2, "Ascorbic acid \\(mg/100g,FW\\)")),
+		yield_moisture_vit = 100 - num(pick(r2, "Dry matter"))
+	)
+	d <- merge(d2, d1, by=c("variety_code", "rep"), all=TRUE)
+	d$yield_moisture <- ifelse(is.na(d$yield_moisture_min), d$yield_moisture_vit, d$yield_moisture_min)
+	d$yield_moisture_min <- NULL
+	d$yield_moisture_vit <- NULL
+	d$crop <- "potato"
 	d$treatment <- d$variety
-	d$country[d$country %in% c("Perú", "Peru ")] <- "Peru"
+	# Planting/harvest dates and coordinates from TMIN200312_MUQUI_Varieties.xls (Minimal/Identification/Installation)
+	d$planting_date <- "2003-12-04"
+	d$harvest_date <- "2004-05-04"
+	d$country <- "Peru"
+	d$adm1 <- "Junín"
+	d$adm2 <- "Jauja"
+	d$adm3 <- "Muqui"
+	d$location <- "Muqui"
+	d$elevation <- 3366
+	d$latitude <- -11.8336
+	d$longitude <- -75.4343
+	d$geo_from_source <- TRUE
+	d$trial_id <- "Muqui_2003"
 	d$plot_id <- paste(d$variety_code, d$rep, sep="_")
+	d$on_farm <- FALSE
+	d$is_survey <- FALSE
 
 	carobiner::write_files(path, meta, d)
 }

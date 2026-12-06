@@ -2,13 +2,11 @@
 # license: GPL (>=3)
 
 ## NOTES
-# The raw folder has the Ayacucho workbook only (Quishuarcancha). Processed with shared CIP HIDAP helper process_cip_lbvars(), then augmented with Crop_management harvest date, Material List species acronym (variety_type), and Fieldbook ASC_FW / DM.
-# Original-VitaminC prints units mg/100g FW for ASC_FW (stored as vitamin_C) and mg/100g DW for ASC_DW. ASC_DW is omitted because it equals ASC_FW * 100 / DM identically across all 541 rows. DM (%) is stored as yield_moisture = 100 - DM.
+# Original-VitaminC confirms mg/100g FW for ASC_FW (vitamin_C); ASC_DW is omitted because it equals ASC_FW * 100 / DM identically across all rows.
 
 ## ISSUES
-# No yield, fertilizer rates, or irrigation reported.
-# Huancayo is named in the description and is not in the raw folder.
-# Soil_analysis has no measurements. Weather_data is empty.
+# No yield, fertilizer, or irrigation reported.
+# Huancayo (named in abstract) is absent from raw files; Soil_analysis and Weather_data are empty.
 
 ## NOT PROCESSED
 # Summary by clone, Original-VitaminC, Tabla Ayacucho, and Var List: summaries or source tables already represented by the fieldbook.
@@ -65,10 +63,8 @@ Dataset for: Field Evaluation and Nutritional Analysis of Stenotomum and Gonioca
 		}
 	}
 	d$trial_id <- "Quishuarcancha_2007"
-	d$on_farm <- NA
-	d$irrigated <- NA
+	d$irrigated <- d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- NULL
 	d <- d[!is.na(d$variety) & nzchar(d$variety), ]
-	d$record_id <- seq_len(nrow(d))
 	rownames(d) <- NULL
 
 	carobiner::write_files(path, meta, d)

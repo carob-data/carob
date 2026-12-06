@@ -2,29 +2,25 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Each data row is one clone in one set. A second header at the bottom repeats the checks, with a control-class column. That block is read on its own columns.
-# The three evaluations in each of three trials are the long table (disease = "bacterial wilt", disease_severity, order = 1..9).
-# Percent symptomatic tubers is stored in tuber_infection_ (%), and latent infection in tuber_latent_ (%).
-# Dataverse record lists Peru (Carhuaz and La Molina); country = "Peru", geo_from_source = FALSE (specific site per set not stated).
+# Two blocks in sheet Bacterial Wilt: main clones and a shifted control-variety block at the bottom (parsed separately).
+# Long table stores 3 evaluations x 3 trials on the dictionary's 1-5 SES scale (abstract text mentions a 3-point scale).
 
 ## ISSUES
-# No yield, fertilizer, irrigation, planting date (collection window 1998-2001), or per-row site coordinates.
-# Reaction type uses both "Moderately susceptible" and "Moderately Susceptible".
-# The abstract's 3-point wilt scale does not match the 1-5 scores in the sheet.
+# Dataverse lists Carhuaz and La Molina without linking them to sets, so no coordinates are assigned.
+# No yield, fertilizer, irrigation, or calendar dates (collection window 1998-2001).
 
 ## NOT PROCESSED
-# The dictionary, other than the scale description and the statement that the crop is potato.
-# Derived wilt averages listed in the notes.
-# Standard Evaluation Trial for Bacterial Wilt Resistance Dictionary.xls: documentation or a codebook, not an observation table.
-
+# Derived wilt averages (Aver., Last Evaluation Mean/Max, # eval, Mean All Evaluation) in the data sheet.
+# Standard Evaluation Trial for Bacterial Wilt Resistance Dictionary.xls: codebook.
 
 ## NEW VARIABLES
 # primary_trait_: breeding group on the clone row.
 # check_role_: control class on the check block.
-# tuber_infection_: percent symptomatic tubers on the first-trial block (%).
+# tuber_infection_: percent symptomatic tubers in the first trial (%).
 # tuber_latent_: percent latent tuber infection (%).
+# reaction_: bacterial wilt resistance reaction class.
 # bw_trial_: trial number (1, 2, or 3).
-# eval_: evaluation number (1, 2, or 3) within that trial.
+# eval_: evaluation number (1, 2, or 3) within trial.
 
 
 carob_script <- function(path) {
@@ -73,6 +69,12 @@ Bacterial wilt (BW) or brown rot is caused by the bacteria Ralstonia solanacearu
 		x[x %in% c("NA", "Pend")] <- NA_character_
 		x
 	}
+	clean_cip <- function(x) {
+		x <- txt(x)
+		i <- !is.na(x) & grepl("^[0-9]+(\\.[0-9]+)?$", x)
+		x[i] <- paste0("CIP", format(round(as.numeric(x[i]), 2), trim=TRUE, scientific=FALSE))
+		sub("\\.0+$", "", x)
+	}
 	wilt_long <- function(record_id, mat, cols) {
 		parts <- list()
 		for (t in seq_along(cols)) {
@@ -86,7 +88,8 @@ Bacterial wilt (BW) or brown rot is caused by the bacteria Ralstonia solanacearu
 					bw_trial_ = t,
 					eval_ = e,
 					disease = "bacterial wilt",
-					disease_severity = as.character(val[keep])
+					disease_severity = as.character(round(val[keep], 2)),
+					severity_scale = "1-5"
 				)
 			}
 		}
@@ -100,7 +103,7 @@ Bacterial wilt (BW) or brown rot is caused by the bacteria Ralstonia solanacearu
 	c <- r[ctrl_i, ]
 	variety_m <- clean(m[[2]])
 	variety_c <- clean(c[[4]])
-	code_c <- clean(c[[3]])
+	code_c <- clean_cip(c[[3]])
 
 	d1 <- data.frame(
 		trial_id = paste0("BW", clean(m[[1]])),
@@ -128,7 +131,7 @@ Bacterial wilt (BW) or brown rot is caused by the bacteria Ralstonia solanacearu
 		variety_code = code_c,
 		treatment = variety_c,
 		primary_trait_ = NA_character_,
-		check_role_ = txt(c[[2]]),
+		check_role_ = sub("^Moderately susceptible$", "Moderately Susceptible", txt(c[[2]])),
 		tuber_infection_ = num(c[[9]]),
 		tuber_latent_ = num(c[[21]]),
 		reaction_ = txt(c[[22]]),

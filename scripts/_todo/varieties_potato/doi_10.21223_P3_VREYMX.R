@@ -2,39 +2,30 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Survey of seed tubers from farmer fields in Bolívar, Chimborazo, and Tungurahua, then grown out at CIP-Quito. The title names Ecuador. Coordinates, altitude, community, seed source, and field area are on the geographic sheet. geo_from_source is TRUE for those farmer-field coordinates.
-# Dictionary localidad codes: Culebrillas 1, Guapungoto Tishiringui field 1 is 2, San Simon 3, Calerita de Santa Rosa field 1 is 4, field 2 is 5, Ballagan 6, Tamboloma 7, Yachil 8, Guabug 9, Guapungoto Tishiringui field 2 is 10, La Delicia 11. The geographic sheet does not number the two Calerita fields, so sheet order is used (first row field 1). Province is filled down the geographic sheet.
-# Variety codes: Dolores 1, Única 2, INIAP-Fripapa 3, Chaucha Roja 4, INIAP-Gabriela 5, INIAP-Yana Shungo 6. The dictionary writes Yanashungo as one word. The geographic sheet spelling is used.
-# Numero repeats within a field, up to three times, so plot_id is the sheet row. tuber_code_ keeps Numero.
-# Seed-surface and progeny percentages are the long table. Two black-scurf cells are written 0,1 and stored as 0.1.
-# Plant height is meters on the dictionary and is stored in cm. One value is 0 and one is 108.5 m.
-# Progeny weights are grams per plant. The Quito planting has no plot area or spacing in the file, so they are not converted to kg/ha. The farmer field area is the source field, not that planting.
-# The abstract says the tubers were planted from October 2010 through December 2011. The planting date stored is 2010-10.
+# Coordinates and source_field_area_ refer to the 11 farmer source fields (geo_from_source = TRUE); grow-out at CIP-Quito (3058 m) has no plot area/spacing to convert progeny weights (g/plant) to kg/ha.
+# Geographic sheet does not number the two Calerita de Santa Rosa fields; sheet order is mapped to Localidad 4 and 5.
+# One Altura entry (108.5, row 1283) was clearly entered in cm rather than m (all others <= 1.18 m) and is stored as 108.5 cm.
 
 ## ISSUES
-# No fertilizer, irrigation, harvest date, or CIP-Quito coordinates. The abstract gives CIP-Quito as 3058 m.
-# plant_height has one value recorded as 108.5 (m -> 10850 cm, likely entered in cm); kept as recorded.
-# Several diseases and pests in the long table (Andean potato latent virus, Andean potato mottle virus, potato yellow vein virus, black leg, black scurf, fusarium, silver scurf, powdery scab, Andean potato weevil, potato tuber moth, white grub, wireworm, flea beetle) are not yet in terminag values_disease / values_pest; kept in disease / pest_species per Carob guidelines so maintainers can add them.
+# No fertilizer, irrigation, harvest date, or CIP-Quito coordinates.
+# I_Agrietamiento has one value above 100 (140%), kept as recorded in defect_pct_.
 
 ## NOT PROCESSED
-# Brote. It is not in the dictionary.
-# CIC. The dictionary calls it a quality index and the formula only says see S_Rhizoc.
-# Dictionary.xlsx, other than the codes and units used above.
-
+# Brote (undocumented) and CIC (quality index without formula) in Losses yield determination.xls.
+# Dictionary.xlsx: codebook.
 
 ## NEW VARIABLES
-# tuber_code_: tuber number on the sheet. It is not unique inside a field.
-# source_field_area_: area of the farmer field (m2).
+# tuber_code_: tuber number on the sheet (not unique within a field).
+# source_field_area_: area of the farmer source field (m2).
 # seed_tuber_weight_: seed tuber fresh weight (g).
-# sprout_number_: sprouts on the seed tuber.
-# emerged_: 1 if the plant had emerged at 45 days.
+# sprout_number_: sprouts per seed tuber.
+# emerged_: 1 if emerged at 45 days after planting, 0 otherwise.
 # stem_number_: stems per plant.
-# misshapen_: 1 if the seed tuber was misshapen.
-# mechanical_damage_: 1 if the seed tuber was mechanically damaged.
-# immature_: 1 if the seed tuber was immature.
+# misshapen_: 1 if seed tuber was misshapen.
+# mechanical_damage_: 1 if seed tuber was mechanically damaged.
+# immature_: 1 if seed tuber was immature.
 # tubers_class1_, tubers_class2_, tubers_class3_, tubers_class4_: progeny tuber counts per plant (>80 g, 61-80 g, 41-60 g, <40 g).
 # weight_class1_, weight_class2_, weight_class3_, weight_class4_: progeny tuber fresh weight per plant in those size classes (g/plant).
-# stage_: seed (order = 1) or progeny (order = 2).
 # defect_: physiological/mechanical tuber defect (cracking, misshapen, mechanical damage) in long table.
 # defect_pct_: percentage severity or incidence for physiological/mechanical tuber defects.
 
@@ -108,6 +99,7 @@ A survey and a field experiment were performed in Ecuador to: (1) determine the 
 	loc <- as.integer(r1$Localidad)
 	community <- as.character(r2[["Community name"]])
 	area_col <- grep("^Area", names(r2), value=TRUE)[1]
+	alt <- num(r1$Altura)
 
 	d <- data.frame(
 		trial_id = paste0("F", loc),
@@ -129,7 +121,7 @@ A survey and a field experiment were performed in Ecuador to: (1) determine the 
 		sprout_number_ = num(r1$NumBrote),
 		emerged_ = flag(r1$Emerg),
 		stem_number_ = num(r1$Num_tallos),
-		plant_height = num(r1$Altura) * 100,
+		plant_height = ifelse(alt > 10, alt, alt * 100),
 		misshapen_ = flag(r1$Deformidad),
 		mechanical_damage_ = flag(r1$D_mecanico),
 		immature_ = flag(r1$Pelona),
@@ -165,7 +157,7 @@ A survey and a field experiment were performed in Ecuador to: (1) determine the 
 		data.frame(
 			record_id = d$record_id[keep],
 			order = 1L,
-			stage_ = "seed",
+			timing = "seed",
 			disease = sp[[2]],
 			disease_incidence = as.character(val[keep] * 100)
 		)
@@ -206,7 +198,7 @@ A survey and a field experiment were performed in Ecuador to: (1) determine the 
 		out <- data.frame(
 			record_id = d$record_id[keep],
 			order = sp[[3]],
-			stage_ = sp[[2]]
+			timing = sp[[2]]
 		)
 		if (sp[[4]] == "disease") {
 			out$disease <- sp[[5]]

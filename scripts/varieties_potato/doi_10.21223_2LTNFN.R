@@ -102,13 +102,8 @@ Laboratory assays for minerals and vitamin C were conducted on raw samples with 
 		tuber_Co = num(r1[[mc[39]]]) / 1000,
 		tuber_Ni = num(r1[[mc[40]]]) / 1000,
 		vitamin_C = num(r2[[names(r2)[14]]][vi]),
-		#dm_vitamin_c = num(r2[[names(r2)[15]]][vi]),
 		on_farm = FALSE,
-		is_survey = FALSE,
-		irrigated = NA,
-		N_fertilizer = as.numeric(NA),
-		P_fertilizer = as.numeric(NA),
-		K_fertilizer = as.numeric(NA)
+		is_survey = FALSE
 	)
 
 	carobiner::write_files(path, meta, d)

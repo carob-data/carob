@@ -2,20 +2,15 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Rows are sheet Data in 12582_Data.xlsx.
-# TTYA is the only tuber-yield column (t/ha adjusted -> kg/ha).
-# AUDPC in percent-days (0-3030) is divided by 100 to match the terminag fraction-days standard (0-150).
-# rAUDPC is the relative AUDPC (0-1). RLB is the late-blight resistance class.
-# Kenya site coordinates (Njabini, Limuru, University of Nairobi) added from gazetteer (geo_from_source = FALSE).
+# AUDPC (%-days, 0-3030) is divided by 100 to match terminag fraction-days.
+# RLB (Resistant / Moderately Resistant / Susceptible) is stored in disease_severity.
 
 ## ISSUES
-# No planting or harvest date, fertilizer rates, irrigation, or yield moisture reported.
+# No planting/harvest dates, fertilizer rates, irrigation, or yield moisture; Kenya site coordinates from gazetteer (geo_from_source = FALSE).
 
 ## NOT PROCESSED
-# Material_List Population and Accession_Code. Female and male parents are mapped when the institutional number matches.
-# CLASS: not defined as a treatment in the file.
-# 12582_DataDictionary_ElementDescription.xlsx: documentation or a codebook, not an observation table.
-# 17582_DataDictionary_UniqueIdentifier.xls: documentation or a codebook, not an observation table.
+# CLASS (Control / Conventional / Phosphonate) and Material_List Accession_Code.
+# 12582_DataDictionary_ElementDescription.xlsx, 17582_DataDictionary_UniqueIdentifier.xls: codebooks.
 
 carob_script <- function(path) {
 
@@ -74,8 +69,7 @@ The integrated management of late blight was assessed in 3 sites: Njabini, Limur
 		trial_id = trimws(as.character(r$SITE)),
 		on_farm = NA,
 		is_survey = FALSE,
-		geo_from_source = FALSE,
-		irrigated = NA
+		geo_from_source = FALSE
 	)
 	d$latitude <- ifelse(grepl("Njabini", d$location, ignore.case=TRUE), -0.717,
 		ifelse(grepl("Limuru", d$location, ignore.case=TRUE), -1.107,
@@ -85,11 +79,14 @@ The integrated management of late blight was assessed in 3 sites: Njabini, Limur
 		ifelse(grepl("Nairobi|UON|Kabete", d$location, ignore.case=TRUE), 36.743, NA_real_)))
 	d$female_parent <- NA_character_
 	d$male_parent <- NA_character_
+	d$variety_population <- NA_character_
 	ok <- !is.na(m)
 	d$female_parent[ok] <- trimws(as.character(r1$FEMALE[m[ok]]))
 	d$male_parent[ok] <- trimws(as.character(r1$MALE[m[ok]]))
+	d$variety_population[ok] <- trimws(as.character(r1$Population[m[ok]]))
 	d$female_parent[!nzchar(d$female_parent)] <- NA_character_
 	d$male_parent[!nzchar(d$male_parent)] <- NA_character_
+	d$variety_population[!nzchar(d$variety_population)] <- NA_character_
 
 	carobiner::write_files(path, meta, d)
 }

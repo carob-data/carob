@@ -2,14 +2,12 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Standard evaluation trials of CIP potato clones for late blight at three Peruvian highland sites: Oxapampa (Pasco), Comas (Junín), and Monobamba (Junín). Coordinates added from gazetteer (geo_from_source = FALSE).
-# Dictionary trait LB1 to LB7 is percent foliage affected. AUDPC in percent-days is divided by 100 to match the terminag fraction-days standard (0-150).
-# sAUDPC in this sheet is the predicted susceptibility scale (1 to 9), not the 0-1 fraction term; stored as late_blight_saudpc_.
-# OXA-1, OXA-2, OXA-3, COM-1, COM-2, and MONO-1 are the site-trial AUDPC columns. Sequential readings (1st, 2nd, ...) are stored in the long table with order = 1, 2, ...
+# AUDPC (%-days) is divided by 100 to match terminag fraction-days.
+# sAUDPC here is the 1-9 standard-cultivar susceptibility scale (not terminag's 0-1 sAUDPC), so it is kept as late_blight_saudpc_.
+# The bottom control block reuses column 3 as Cultivar Name (mapped to variety_alt) instead of Primary Trait.
 
 ## ISSUES
-# No fertilizer rates, irrigation, yield, or calendar planting/harvest dates (year only).
-# Rows whose clone cell is a dash are blank labels and are not records. Set is the replicate when it is an integer.
+# No yield, fertilizer, irrigation, or calendar dates (year only; site coordinates from gazetteer).
 
 ## NEW VARIABLES
 # late_blight_saudpc_: susceptibility scale printed as sAUDPC (1 to 9 standard-cultivar scale).
@@ -50,7 +48,7 @@ One of the most notorious and economically devastating  disease of potatoes is l
 	)
 
 	f <- ff[basename(ff) == "Standard Evaluation Trial for Late Blight Resistance_Data.xls"]
-	r <- as.data.frame(carobiner::read.excel(f, sheet="Late Blight", col_names=FALSE))
+	r <- as.data.frame(carobiner::read.excel(f, sheet="Late Blight", col_names=FALSE, col_types="text"))
 	lab1 <- trimws(as.character(unlist(r[1, ])))
 	lab3 <- trimws(as.character(unlist(r[3, ])))
 	lab1[lab1 == "NA" | !nzchar(lab1)] <- NA_character_
@@ -59,7 +57,7 @@ One of the most notorious and economically devastating  disease of potatoes is l
 
 	num <- function(x) {
 		z <- trimws(as.character(x))
-		z[!nzchar(z) | z == "NA" | grepl("^<", z)] <- NA_character_
+		z[!nzchar(z) | z == "NA"] <- NA_character_
 		ok <- is.na(z) | grepl("^-?[0-9]+(\\.[0-9]+)?$", z)
 		z[!ok] <- NA_character_
 		as.numeric(z)
@@ -75,17 +73,22 @@ One of the most notorious and economically devastating  disease of potatoes is l
 
 	body <- r[5:nrow(r), ]
 	clone <- trimws(as.character(body[[2]]))
-	# A dash is a blank label, not a clone.
-	keep <- !is.na(clone) & nzchar(clone) & !clone %in% c("NA", "-")
+	ctrl_hdr <- which(clone == "CIP Number")[1]
+	is_ctrl <- if (!is.na(ctrl_hdr)) seq_len(nrow(body)) > ctrl_hdr else rep(FALSE, nrow(body))
+	# Drop blank labels ("-") and the embedded control-block header ("CIP Number")
+	keep <- !is.na(clone) & nzchar(clone) & !clone %in% c("NA", "-", "CIP Number", "Clone")
 	body <- body[keep, ]
 	clone <- clone[keep]
+	is_ctrl <- is_ctrl[keep]
 	setn <- trimws(as.character(body[[1]]))
 	repn <- rep(NA_integer_, length(setn))
 	okrep <- grepl("^[0-9]+$", setn)
 	repn[okrep] <- as.integer(setn[okrep])
 	row_i <- seq_along(clone)
-	pt <- trimws(as.character(body[[3]]))
-	pt[!nzchar(pt) | pt == "NA"] <- NA_character_
+	col3 <- trimws(as.character(body[[3]]))
+	col3[!nzchar(col3) | col3 == "NA"] <- NA_character_
+	pt <- ifelse(is_ctrl, NA_character_, col3)
+	valt <- ifelse(is_ctrl, col3, NA_character_)
 
 	sum_cols <- which(lab3 == "AUDPC" & grepl("^(OXA|COM|MONO)-", lab1))
 	parts <- lapply(sum_cols, function(j) {
@@ -93,6 +96,7 @@ One of the most notorious and economically devastating  disease of potatoes is l
 		year <- trimws(as.character(body[[j - 1]]))
 		data.frame(
 			variety = clone,
+			variety_alt = valt,
 			rep = repn,
 			row_i = row_i,
 			primary_trait_ = pt,

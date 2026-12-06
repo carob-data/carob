@@ -2,23 +2,20 @@
 # license: GPL (>=3)
 
 ## NOTES
-# The dictionary unit for Yield (Kg/Row) is Kg. It is kilograms per row, not per hectare. Row length is not in the files, so this is not converted to kg/ha.
-# SPAD is the chlorophyll index. The value NR is treated as missing. One cell is "50 .6"; the internal space is removed so it reads 50.6. SPAD was recorded at 159 and 187 days after planting. Row yield was recorded at 228 and 236 days. Those dates are in the long table.
-# Country Peru, adm1 La Libertad, and adm3 Chugay come from the title. Trial is the field name (La Soledad or San Salvador).
-# The Dataverse bounding box publishes only south -7.785575 and west -77.854397. That is one point for the dataset, not a coordinate of each field, so latitude and longitude are omitted.
+# Yield is recorded in kg/row without row length, so it cannot be converted to kg/ha (stored in row_yield_).
+# SPAD value "50 .6" is fixed to 50.6; "NR" is treated as missing.
 
 ## ISSUES
-# No yield in kg/ha (row length is unknown; stored in row_yield_ in kg/row).
-# Chugay district coordinates (-7.786, -77.854) assigned from Dataverse metadata / gazetteer (geo_from_source = FALSE) since individual field coordinates are not in the tables.
-# No variety, fertilizer, irrigation, or calendar planting/harvest dates (DAP only).
+# Missing coordinates (La Soledad and San Salvador need georeferencing).
+# No kg/ha yield, variety, fertilizer, irrigation, or calendar dates (DAP only).
 
-## NEW VARIABLES
+## NEW
 # row_yield_: harvested tuber weight per row (kg/row).
 # plants_per_row_: number of plants in the row.
 
 ## NOT PROCESSED
 # Plano_La Soledad.png and Plano_San Salvador.png: field sketches.
-# 03_Data_dictionary.xlsx: documentation or a codebook, not an observation table.
+# 03_Data_dictionary.xlsx: codebook.
 
 
 carob_script <- function(path) {
@@ -36,7 +33,7 @@ The aim of this dataset is to generate a database for estimating potato yield us
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 		data_organization = "CIP",
 		publication = NA,
-		project = NA,
+		project = "Excellence in Agronomy",
 		design = NA,
 		data_type = "compilation",
 		treatment_vars = "none",
@@ -52,16 +49,16 @@ The aim of this dataset is to generate a database for estimating potato yield us
 	f1 <- ff[basename(ff) == "01_yield.xlsx"]
 	r1 <- carobiner::read.excel(f1)
 	f2 <- ff[basename(ff) == "02_spad.xlsx"]
-	r2 <- carobiner::read.excel(f2)
+	r2 <- carobiner::read.excel(f2, na=c("", "NA", "NR"))
 
-	r1$ID_QGIS <- as.integer(r1$ID_QGIS)
-	r2$ID_QGIS <- as.integer(r2$ID_QGIS)
-	ids <- sort(unique(c(r1$ID_QGIS, r2$ID_QGIS)))
-	loc_y <- r1[!duplicated(r1$ID_QGIS), c("ID_QGIS", "Trial")]
-	loc_s <- r2[!duplicated(r2$ID_QGIS), c("ID_QGIS", "Trial")]
-	loc <- rbind(loc_y, loc_s)
-	loc <- loc[!duplicated(loc$ID_QGIS), ]
-	names(loc)[2] <- "location"
+	id1 <- as.integer(r1$ID_QGIS)
+	id2 <- as.integer(r2$ID_QGIS)
+	ids <- sort(unique(c(id1, id2)))
+	loc <- rbind(
+		data.frame(id = id1, location = trimws(as.character(r1$Trial))),
+		data.frame(id = id2, location = trimws(as.character(r2$Trial)))
+	)
+	loc <- loc[!duplicated(loc$id), ]
 
 	d <- data.frame(
 		record_id = ids,
@@ -70,36 +67,29 @@ The aim of this dataset is to generate a database for estimating potato yield us
 		country = "Peru",
 		adm1 = "La Libertad",
 		adm3 = "Chugay",
-		trial_id = loc$location[match(ids, loc$ID_QGIS)],
-		location = loc$location[match(ids, loc$ID_QGIS)],
-		latitude = -7.786,
-		longitude = -77.854,
-		geo_from_source = FALSE,
+		trial_id = loc$location[match(ids, loc$id)],
+		location = loc$location[match(ids, loc$id)],
 		on_farm = NA,
 		is_survey = FALSE
 	)
 
-	spad <- trimws(as.character(r2$SPAD))
-	spad[grepl("^NR$", spad, ignore.case=TRUE)] <- NA_character_
-	spaced <- !is.na(spad) & grepl(" ", spad, fixed=TRUE)
-	collapsed <- gsub(" ", "", spad, fixed=TRUE)
-	keep <- spaced & grepl("^[0-9]+(\\.[0-9]+)?$", collapsed)
-	spad[keep] <- collapsed[keep]
+	spad <- gsub(" ", "", trimws(as.character(r2$SPAD)), fixed=TRUE)
 	long_s <- data.frame(
-		record_id = r2$ID_QGIS,
+		record_id = id2,
 		DAP = as.integer(r2$DAP),
 		SPAD = as.numeric(spad),
 		row_yield_ = NA_real_,
 		plants_per_row_ = NA_real_
 	)
 	long_y <- data.frame(
-		record_id = r1$ID_QGIS,
+		record_id = id1,
 		DAP = as.integer(r1$DAP),
 		SPAD = NA_real_,
 		row_yield_ = as.numeric(r1[["Yield (Kg/Row)"]]),
 		plants_per_row_ = as.numeric(r1[["Number plants"]])
 	)
 	dlong <- rbind(long_s, long_y)
+	dlong <- dlong[!(is.na(dlong$SPAD) & is.na(dlong$row_yield_) & is.na(dlong$plants_per_row_)), ]
 	rownames(dlong) <- NULL
 
 	carobiner::write_files(path, meta, d, long=dlong)

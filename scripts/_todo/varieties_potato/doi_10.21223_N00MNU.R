@@ -2,29 +2,22 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Open-field late-blight trial of the HERLB population at Oxapampa, Peru, rainy season 2022. Row-column design, four plants per plot, no replication. Elevation 1810 m is from the description.
-# Coordinates and the soil test are the Soil_Data sheet (one sample for the field). Soil pH is a 1:1 suspension. Sand, silt, clay, organic matter and CaCO3 are percent. P and K are ppm. Exchangeable cations are meq/100g. Texture "Fr" is stored as loam (franco).
-# LB1 to LB8 are percent leaf area. AUDPC is divided by 100 so it is on a fraction scale. rAUDPC is already a fraction in the file.
-# Tuber weights have no unit and the plot area is not given, so they are not converted to kg/ha.
+# Soil texture "Fr" (franco) is mapped to "loam"; soil_CaCO3 (%) is multiplied by 10 to g/kg.
+# AUDPC is divided by 100 to fraction-days; plot tuber weights (TTWP, MTWP) have no unit or plot area, so they cannot be converted to kg/ha.
 
 ## ISSUES
-# No planting or harvest date, and no fertilizer or irrigation rate.
-# Weather_data has Date, Time and GMT that do not form an obvious clock time (Time 0.5 with GMT AM), so the series was not written.
-# write_files: missing carob_contributor, yield, yield_moisture, yield_part, irrigated, K_fertilizer, N_fertilizer, P_fertilizer, planting_date, harvest_date. unknown variables: ttwp_, mtwp_.
+# No exact planting/harvest dates (year 2022 only), fertilizer, irrigation, or kg/ha yield.
+# 04_Weather_data has ambiguous clock timestamps (e.g. Time 0.5 with GMT AM), so weather was not processed.
+
+## NEW
+# ttwp_: total tuber weight per plot (unit not stated).
+# mtwp_: marketable tuber weight per plot (unit not stated).
 
 ## NOT PROCESSED
-# 03 layout and 06 layout files: plot arrangement, not measurements.
-# Fieldbook NTP, NPE, NPH, NMTP, NNoMTP, NMTPL, ATMW, TNTP, TNTPL, NoMTWP, TTWPL: counts and per-plant weights. Plot tuber weights are kept as ttwp_ and mtwp_.
-# 04_Weather_data: see ISSUES.
-# Soil Requester, Operator, Date, total cations, total bases, exchangeable sodium percentage: administration or sums.
-# 03_RRC_G2_serp-HERLB_PER_2022_LateBlight_Oxa.xlsx: not read. sheet Sheet 1: row, column, rowgroup, colgroup, RC.group, treatment, Item, CIP_Number, Family_Number, Type, Rep. Observation records are missing from d until this file is standardized.
-# 04_Weather_data-HERLB_PER_2022_LateBlight_Oxa.xlsx: not read. sheet Sheet 1: Date, Time, GMT, TEMP, RH. Observation records are missing from d until this file is standardized.
-# 06_Layout-HERLB_PER_2022_LateBlight_Oxa.xlsx: design, layout, or protocol sheet, not plot or survey records.
-# 07_Data_dictionary-HERLB_PER_2022_LateBlight_Oxa.xlsx: documentation or a codebook, not an observation table.
-
-## NEW VARIABLES
-# ttwp_: total tuber weight per plot. Unit is not stated.
-# mtwp_: marketable tuber weight per plot. Unit is not stated.
+# 01_Fieldbook_HERLB_PER_2022_LateBlight_Oxa.xlsx: NTP, NPE, NPH, NMTP, NNoMTP, NMTPL, ATMW, TNTP, TNTPL, NoMTWP, TTWPL (counts and per-plant weights without plot area).
+# 03_RRC_G2_serp-HERLB_PER_2022_LateBlight_Oxa.xlsx and 06_Layout-HERLB_PER_2022_LateBlight_Oxa.xlsx: plot layout files.
+# 04_Weather_data-HERLB_PER_2022_LateBlight_Oxa.xlsx: ambiguous Time/GMT format (see ISSUES).
+# 07_Data_dictionary-HERLB_PER_2022_LateBlight_Oxa.xlsx: codebook.
 
 
 carob_script <- function(path) {
@@ -56,7 +49,7 @@ Dataset for: Preliminary trial for late blight assessment in HERLB population (F
 	)
 
 	f <- ff[basename(ff) == "01_Fieldbook_HERLB_PER_2022_LateBlight_Oxa.xlsx"]
-	r <- carobiner::read.excel(f)
+	r <- carobiner::read.excel(f, na=c("", "NA", "NULL"))
 	f1 <- ff[basename(ff) == "02_Material_List_HERLB_PER_2022_LateBlight_Oxa.xlsx"]
 	r1 <- carobiner::read.excel(f1)
 	f2 <- ff[basename(ff) == "05_Soil_Data-HERLB_PER_2022_LateBlight_Oxa.xlsx"]
@@ -68,29 +61,25 @@ Dataset for: Preliminary trial for late blight assessment in HERLB population (F
 	}
 
 	id <- seq_len(nrow(r))
-	num <- function(x) {
-		x <- trimws(as.character(x))
-		x[!nzchar(x) | x %in% c("NA", "NULL")] <- NA_character_
-		as.numeric(x)
-	}
 	d <- data.frame(
 		record_id = id,
 		plot_id = as.character(r$plot),
 		variety = trimws(as.character(r$cip_number)),
 		treatment = trimws(as.character(r$cip_number)),
-		AUDPC = num(r$AUDPC) / 100,
-		rAUDPC = num(r$rAUDPC),
-		ttwp_ = num(r$TTWP),
-		mtwp_ = num(r$MTWP)
+		AUDPC = as.numeric(r$AUDPC) / 100,
+		rAUDPC = as.numeric(r$rAUDPC),
+		ttwp_ = as.numeric(r$TTWP),
+		mtwp_ = as.numeric(r$MTWP)
 	)
 
 	ctrl <- tolower(trimws(as.character(r1$Is_control)))
 	alias <- data.frame(
 		variety = trimws(as.character(r1$CIPNumber)),
-		variety_alt = trimws(as.character(r1$Accesion_Name)),
+		female_parent = trimws(as.character(r1$Female_AcceNumb)),
+		male_parent = trimws(as.character(r1$Male_AcceNumb)),
+		variety_population = trimws(as.character(r1$Population)),
 		variety_type = ifelse(ctrl == "yes", "check", NA_character_)
 	)
-	alias$variety_alt[!nzchar(alias$variety_alt)] <- NA_character_
 	alias <- alias[!duplicated(alias$variety), ]
 	d <- merge(d, alias, by="variety", all.x=TRUE)
 

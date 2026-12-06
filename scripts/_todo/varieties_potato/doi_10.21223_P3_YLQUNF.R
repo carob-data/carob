@@ -2,13 +2,11 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Fe CONT. and Zn CONT. use two header rows plus a repeated control-block header row (Control / CIP Number) near the bottom; those header rows are filtered out.
-# Dry matter (%) is stored as yield_moisture = 100 - DM (coalesced from Fe CONT. and Zn CONT., which match identically on shared rows). Iron and zinc dry-weight columns (mg/kg DW) are converted to mg/g DW (tuber_Fe, tuber_Zn); fresh-weight columns (mg/100g FW) are omitted because they are computed as DW * DM / 1000 (within integer-DM and 2-decimal-FW rounding).
-# Locality and year are one text field (e.g. Huancayo-2005, La Victoria-2005). La Victoria is the CIP experimental station in Huancayo, Junin, Peru (-12.0264, -75.2449).
-# Vitamin C is described in the abstract and is not a column in this workbook.
+# Fresh-weight Fe/Zn columns (mg/100g FW) are omitted because they equal DW * DM / 1000.
+# La Victoria is CIP's Huancayo station (Dataverse metadata lists -12.0264, -75.2449; not used directly); Fe CONT. labels 2005-2006 rows Huancayo and Zn CONT. labels them La Victoria.
 
 ## ISSUES
-# No yield, fertilizer, irrigation, or calendar planting/harvest date.
+# No yield, coordinates, fertilizer, irrigation, or calendar dates; Vitamin C (mentioned in abstract) is absent from the workbook.
 
 ## NEW VARIABLES
 # eval_label_: locality and year text as recorded
@@ -99,15 +97,8 @@ Iron (Fe), zinc (Zn) and vitamins A and C are among the most widespread nutrient
 	d$adm1 <- "Junín"
 	d$adm2 <- "Huancayo"
 	d$location[is.na(d$location) | !nzchar(d$location)] <- "Huancayo"
-	# La Victoria is CIP's Huancayo station (-12.0264, -75.2449)
-	d$latitude <- -12.0264
-	d$longitude <- -75.2449
-	d$geo_from_source <- grepl("Huancayo", d$location)
-	d$geo_source <- ifelse(d$geo_from_source, "Dataverse bounding box for Huancayo", "CIP Huancayo (La Victoria)")
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
-	d$record_id <- seq_len(nrow(d))
-	d$plot_id <- as.character(d$record_id)
 
 	carobiner::write_files(path, meta, d)
 }

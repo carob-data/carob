@@ -2,35 +2,22 @@
 # license: GPL (>=3)
 
 ## NOTES
-# On-farm yellow-trap counts of three potato tuber moths in Chimborazo, Tungurahua, Cotopaxi, and Bolivar in 2018, and in Cotopaxi and Imbabura in 2019.
-# c1 and c2 are two fields. alm is the trap next to storage. Cotopaxi 2019 and Imbabura 2019 have counts only for field 1. Those c2 and storage columns are empty, so they are not stored.
-# The columns named latitud and longitud are UTM easting and northing. The utm column is the zone (17 S, 17 N, or 18 N). Latitude and longitude are converted from those values.
-# Adults at each evaluation are in the long table, one row per site, date, trap, and species.
-# nts is Tecia solanivora, nst is Symmetrischema tangolias, and npo is Phthorimaea operculella. The dictionary capitalizes the species epithet of Tecia.
-# Interval temperature, and the day counts below 5 C and above 25 C, come from All_Databases_t, matched on province, farm id, and evaluation date. The dictionary calls those day counts both a count and yes/no. The values run from 0 to 20, so they are stored as day counts.
-# Imbabura's fourth column is named Cotacachi. It holds the canton: Cotacachi, Pimampiro, Ibarra, and Otavalo.
+# Raw latitud/longitud columns are UTM easting/northing (WGS84), converted to decimal degrees using the utm zone column; Imbabura col 4 ("Cotacachi") holds canton.
+# Interval temperature and day counts (<5 C, >25 C; values 0-20 despite dictionary's yes/no label) are joined from All_Databases_t.xlsx; Cotopaxi/Imbabura 2019 only have field 1 counts.
 
 ## ISSUES
-# No variety, yield, fertilizer rate, or irrigation statement.
-# Bolivar is stored as Bolívar. Other place spellings are as in the file and should be checked against GADM, including Pujili.
-# Some evaluations have no interval temperature.
-# Phthorimaea operculella, Symmetrischema tangolias, and Tecia solanivora are not yet in terminag values_pest; kept in pest_species per Carob guidelines so maintainers can add them.
+# No variety, yield, fertilizer, or irrigation reported; some evaluations lack interval temperature.
+# Bolivar normalized to Bolívar; verify other place spellings (e.g. Pujili) against GADM.
+# Phthorimaea operculella, Symmetrischema tangolias, and Tecia solanivora are not yet in terminag values_pest; kept in pest_species.
 
 ## NOT PROCESSED
-# Weather_field_experiment.xlsx: hourly temperature and humidity. The weather table has no hour column.
-# All_Databases_t_v.xlsx: the same counts already in long form, plus the same temperature columns.
-# td and tvar on All_Databases_t. td is another temperature average for the same interval. tvar is a variance labeled as degrees Celsius.
-# Trap comment columns.
-# Dictionary.xlsx.
-
+# Weather_field_experiment.xlsx (no hour column), All_Databases_t_v.xlsx (long duplicate), td/tvar on All_Databases_t, trap comment columns, Dictionary.xlsx.
 
 ## NEW VARIABLES
-# farmer_code_: farmer code (codagricultor)
 # trap_place_: field 1, field 2, or storage
-# install_date_: date the yellow trap was installed
-# interval_tmean_: mean temperature between evaluations, degrees Celsius
-# interval_tmin_: minimum temperature between evaluations, degrees Celsius
-# interval_tmax_: maximum temperature between evaluations, degrees Celsius
+# interval_tmean_: mean temperature between evaluations (C)
+# interval_tmin_: minimum temperature between evaluations (C)
+# interval_tmax_: maximum temperature between evaluations (C)
 # days_below_5c_: days below 5 C between evaluations
 # days_above_25c_: days above 25 C between evaluations
 
@@ -166,6 +153,8 @@ A field study was carried out in the main potato-producing provinces of Ecuador 
 			inst$alm <- oneinst
 		}
 		keep <- !duplicated(trial_id)
+		hh <- trimws(as.character(r$codagricultor))[keep]
+		hh[is.na(hh) | !nzchar(hh)] <- trial_id[keep][is.na(hh) | !nzchar(hh)]
 		site <- data.frame(
 			trial_id = trial_id[keep],
 			crop = "potato",
@@ -174,7 +163,7 @@ A field study was carried out in the main potato-producing provinces of Ecuador 
 			adm2 = fix(r[[4]])[keep],
 			adm3 = fix(r$parroquia)[keep],
 			location = fix(r$localidad)[keep],
-			farmer_code_ = trimws(as.character(r$codagricultor))[keep],
+			hhid = hh,
 			elevation = as.numeric(r$altitud)[keep],
 			latitude = round(ll$latitude[keep], 5),
 			longitude = round(ll$longitude[keep], 5),
@@ -198,7 +187,7 @@ A field study was carried out in the main potato-producing provinces of Ecuador 
 					date = date,
 					order = as.integer(r$nevaluacion),
 					trap_place_ = unname(places[[tr]]),
-					install_date_ = inst[[tr]],
+					pheromone_date = inst[[tr]],
 					pest_species = unname(species[[sp]]),
 					pest_incidence = as.integer(raw),
 					interval_tmean_ = temp$interval_tmean_[j],

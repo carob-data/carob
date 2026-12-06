@@ -2,29 +2,20 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Clone means of tuber dry matter and specific gravity. read.excel.hdr (skip 2, hdr 2) gives one row per clone. The header rows are the trait, then Lowland Tropic or Highland Tropic, then winter, spring, dry, or rain.
-# Dry matter is a percent. yield_moisture is 100 minus that percent. Specific gravity is weight in air divided by (weight in air minus weight in water).
-# Average columns and the final Dry Matter % column are summaries of those seasons, so they are not copied.
-# Rows kept are clone codes that start with CIP. That is the 319-clone block.
-# Pend in the highland dry-matter columns means the value was not recorded.
+# Two blocks in sheet Solid: 319 clones and a shifted control-variety block at the bottom (parsed separately).
+# Unnamed Set 1-2 control rows (no CIP number or cultivar name) and AVG / closing Dry Matter % summary columns are omitted.
 
 ## ISSUES
-# The files and the title do not name a country or a site. Lowland Tropic and Highland Tropic are environment labels, not coordinates.
-# The description says the design is an RCBD and that a plot is 2 rows of 10 plants. The sheet has clone means, not plots, and it does not give a row spacing, so plot area is not filled.
-# No fertilizer, irrigation, planting date, harvest date, or yield.
-# write_files: missing carob_contributor, yield, yield_part, country, latitude, longitude, irrigated, K_fertilizer, N_fertilizer, P_fertilizer, planting_date, harvest_date. unknown variables: environment_, specific_gravity_.
+# No site names or coordinates linked to lowland/highland environments.
+# No yield, fertilizer, irrigation, planting/harvest dates, or row spacing to compute plot area.
 
 ## NOT PROCESSED
-# Primary Trait codes (TPS, LB, and the other dictionary labels).
-# AVG columns and the closing Dry Matter % column.
-# The control block after the second header (Set, Control, CIP Number, Cultivar Name). Those columns do not line up with the clone table: High and Low rows put dry matter in the specific-gravity columns.
-# The dictionary workbook.
-# Data_Dictionary.xls: documentation or a codebook, not an observation table.
-
+# Primary Trait, AVG columns, and closing Dry Matter % summary column in Solid.xls.
+# Data_Dictionary.xls: codebook.
 
 ## NEW VARIABLES
 # environment_: lowland winter, lowland spring, highland dry, or highland rain.
-# specific_gravity_: tuber specific gravity, unitless.
+# check_role_: control class on the check block (High or Low).
 
 
 carob_script <- function(path) {
@@ -52,46 +43,68 @@ These procedures serve for the evaluation of advanced clonal selections and may 
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 60,
+		carob_completion = 65,
 		carob_effort = 0
 	)
 
 	f <- ff[basename(ff) == "Solid.xls"]
-	# skip 2 and hdr 2: trait row, environment row, and the season row used as the readxl name row.
-	r <- carobiner::read.excel.hdr(f, sheet="Solid", skip=2, hdr=2, fix_names=FALSE)
-	clone <- trimws(as.character(r[[2]]))
-	ok <- grepl("^CIP[0-9]", clone)
-	r <- r[ok, ]
-	clone <- clone[ok]
-	set <- as.integer(r[[1]])
+	r <- carobiner::read.excel(f, sheet="Solid", col_names=FALSE, col_types="text", .name_repair="minimal")
+	clean <- function(x) {
+		x <- gsub("\u00a0", " ", as.character(x), fixed=TRUE)
+		x <- trimws(x)
+		x[!nzchar(x)] <- NA_character_
+		x
+	}
 	num <- function(x) {
-		x <- trimws(as.character(x))
-		x[x %in% c("Pend", "")] <- NA_character_
+		x <- clean(x)
+		x[x %in% c("Pend", "NA", "-")] <- NA_character_
 		as.numeric(x)
 	}
-	piece <- function(env, dm, sg) {
-		data.frame(
-			trial_id = paste0("set", set, "_", gsub(" ", "_", env)),
-			country = "Peru",
-			crop = "potato",
-			variety = clone,
-			treatment = clone,
-			environment_ = env,
-			yield_moisture = 100 - num(dm),
-			specific_gravity = num(sg),
-			on_farm = FALSE,
-			is_survey = FALSE,
-			geo_from_source = FALSE
-		)
+	stack_block <- function(mat, set, variety, variety_code, check_role, dm_cols, sg_cols) {
+		envs <- c("lowland winter", "lowland spring", "highland dry", "highland rain")
+		parts <- lapply(seq_along(envs), function(k) {
+			data.frame(
+				trial_id = paste0("set", set, "_", gsub(" ", "_", envs[k])),
+				country = "Peru",
+				crop = "potato",
+				variety = variety,
+				variety_code = variety_code,
+				treatment = variety,
+				check_role_ = check_role,
+				environment_ = envs[k],
+				yield_moisture = 100 - num(mat[[dm_cols[k]]]),
+				specific_gravity = num(mat[[sg_cols[k]]]),
+				on_farm = FALSE,
+				is_survey = FALSE,
+				geo_from_source = FALSE
+			)
+		})
+		do.call(rbind, parts)
 	}
-	# Columns: 4 winter DM, 5 spring DM, 7 highland dry DM, 8 highland rain DM.
-	# 11-12 and 14-15 are the specific gravities in that same season order. 6, 9, 10, 13, 16, 17, 18 are averages.
-	d <- rbind(
-		piece("lowland winter", r[[4]], r[[11]]),
-		piece("lowland spring", r[[5]], r[[12]]),
-		piece("highland dry", r[[7]], r[[14]]),
-		piece("highland rain", r[[8]], r[[15]])
+
+	main_i <- which(grepl("^CIP[0-9]", clean(r[[2]])))
+	m <- r[main_i, ]
+	clone_m <- clean(m[[2]])
+	d1 <- stack_block(
+		m, clean(m[[1]]), clone_m, clone_m, NA_character_,
+		dm_cols = c(4, 5, 7, 8), sg_cols = c(11, 12, 14, 15)
 	)
+
+	hdr <- which(clean(r[[2]]) == "Control")[1]
+	ctrl <- r[(hdr + 3L):nrow(r), ]
+	vcode_c <- clean(ctrl[[3]])
+	vname_c <- clean(ctrl[[4]])
+	keep_c <- !is.na(vcode_c) | !is.na(vname_c)
+	ctrl <- ctrl[keep_c, ]
+	vcode_c <- vcode_c[keep_c]
+	vname_c <- vname_c[keep_c]
+	vname_c[is.na(vname_c)] <- vcode_c[is.na(vname_c)]
+	d2 <- stack_block(
+		ctrl, clean(ctrl[[1]]), vname_c, vcode_c, clean(ctrl[[2]]),
+		dm_cols = c(5, 6, 8, 9), sg_cols = c(12, 13, 15, 16)
+	)
+
+	d <- rbind(d1, d2)
 	d <- d[!(is.na(d$yield_moisture) & is.na(d$specific_gravity)), ]
 	rownames(d) <- NULL
 

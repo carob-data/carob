@@ -2,16 +2,11 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Three late-blight field trials of potato germplasm in Oxapampa, Peru, in 2018, 2019, and 2020. The title names the place and the years. The files do not give coordinates or a planting day, so the planting date is the year.
-# LB1 to LB7 are the percentage of foliage affected. Those scores are in the long table, one row per score, in the order of the columns.
-# AUDPC on the sheet was computed from those percentages. The vocabulary AUDPC is the sum of the infected fraction, so the stored value is the sheet value divided by 100.
-# rAUDPC is already on a 0 to 1 scale and is stored as read.
-# The material list has no variety names, and many species fields say "in revision", so the variety is the institutional number.
+# AUDPC (%-days) is divided by 100 to match terminag fraction-days; LB1-LB7 lack dates so the long table uses order 1..7.
+# Dataverse metadata lists Oxapampa coordinates (-10.604103, -75.415376) and elevation 1827 m; not used directly.
 
 ## ISSUES
-# No fertilizer rate, irrigation statement, calendar dates (year only), or yield.
-# Oxapampa, Pasco, Peru coordinates (-10.5775, -75.4017) added from gazetteer (geo_from_source = FALSE).
-# The score sequence has no date, so the long table uses order (1..7).
+# No yield, coordinates, fertilizer, irrigation, or calendar dates (year only; LB1-LB7 lack dates).
 
 ## NOT PROCESSED
 # 04_BLUEs_by_env.csv. Those are model estimates, not the plot measurements.
@@ -63,13 +58,10 @@ Dataset for: Raw and analyzed late blight resistance data from three field trial
 			country = "Peru",
 			adm1 = "Pasco",
 			location = "Oxapampa",
-			latitude = -10.5775,
-			longitude = -75.4017,
 			planting_date = year,
 			stress = "disease",
 			on_farm = FALSE,
-			is_survey = FALSE,
-			geo_from_source = FALSE
+			is_survey = FALSE
 		)
 		lbs <- grep("^LB[0-9]+$", names(r), value=TRUE)
 		long <- lapply(lbs, function(nm) {

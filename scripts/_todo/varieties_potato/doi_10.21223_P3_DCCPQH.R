@@ -2,43 +2,22 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Rows are the YIELD sheet of Minicore_2017_v2.xlsx (DAP, BLOCK, INSTN, CODE, PLANT, FTW, DM, DTW).
-# FTW and DTW are not converted to kg/ha. The sheet does not label them as t/ha.
-# La Molina, Lima, Peru. Bounding box southLatitude -12.076289, westLongitude -76.948417.
-# Images and the rar archive are not plot tables.
+# FTW and DTW are per-plant tuber weights (g) mapped to fw_tubers and dw_tubers; no spacing/plot area is given to convert to kg/ha.
+# DM is recorded as a proportion (0.16-0.294, matching DTW/FTW) and converted to yield_moisture (%).
+# Dataverse metadata lists La Molina coordinates (-12.076289, -76.948417); not used directly.
 
 ## ISSUES
-# Yield in kg/ha is not computed.
-# No fertilizer. DAP is days, not a calendar planting date.
-# get_data warns that Images_v2.rar could not be extracted (an archive entry is marked as a directory).
-# write_files: ; yield, yield_moisture, yield_part, K_fertilizer, N_fertilizer, P_fertilizer, planting_date, harvest_date.
-# write_files: unknown variables: plant_id_, ftw_, dtw_, dm_recorded_.
+# No area-basis yield (kg/ha), coordinates, fertilizer, irrigation, or exact calendar planting/harvest dates.
+# get_data warns that Images_v2.rar fails extraction (archive entry marked as directory).
 
 ## NOT PROCESSED
-# Sheets A & gs_max, PRI, D13, CC, and NDVI: repeated physiology, not joined here.
-# MINICORE 2017 DATA SET.xls, NOTES pdf, Image_description, and the image files.
-# Data_dictionary.xls: documentation or a codebook, not an observation table.
-# Data_dictionary_v2.xlsx: documentation or a codebook, not an observation table.
-# Image_description_v2.xlsx: not read. sheet Image Description: Image, DAP, IF, FA, SR, FW, FH, Lon, Lat, TTC, Band1, Band2, .... Observation records are missing from d until this file is standardized.
-# Minicore_NIRRG_170720.tif: image, not a data table.
-# Minicore_NIRRG_170726.tif: image, not a data table.
-# Minicore_NIRRG_170802.tif: image, not a data table.
-# Minicore_NIRRG_170809.tif: image, not a data table.
-# Minicore_NIRRG_170816.tif: image, not a data table.
-# Minicore_NIRRG_170823.tif: image, not a data table.
-# Minicore_NIRRG_170831.tif: image, not a data table.
-# Minicore_NIRRG_170906.tif: image, not a data table.
-# Minicore_NIRRG_170914.tif: image, not a data table.
-# Minicore_NIRRG_170922.tif: image, not a data table.
-# Minicore_NIRRG_170927.tif: image, not a data table.
-# Minicore_NIRRG_171006.tif: image, not a data table.
-# Minicore_NIRRG_171010.tif: image, not a data table.
-# Minicore_NIRRG_171017.tif: image, not a data table.
+# Minicore_2017_v2.xlsx sheets A & gs_max, PRI, D13, CC, and NDVI: repeated physiology/remote sensing, not joined here.
+# Image_description_v2.xlsx: drone flight/image metadata.
+# MINICORE 2017 DATA SET.xls (v1), MINICORE 2017 NOTES.pdf, Data_dictionary.xls, Data_dictionary_v2.xlsx.
+# Images/Minicore_NIRRG_*.tif (14 multispectral drone images) and Images_v2.rar.
 
 ## NEW VARIABLES
-# plant_id_: individual plant identifier within block
-# ftw_: fresh tuber weight per plant as recorded
-# dtw_: dry tuber weight per plant as recorded
+# plant_id_: individual plant identifier within block (1-10).
 
 carob_script <- function(path) {
 
@@ -59,7 +38,7 @@ Field experiment to assess physiological performance of 24 different genotypes, 
 		design = "augmented",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "ftw_;dtw_;yield_moisture",
+		response_vars = "fw_tubers;dw_tubers;yield_moisture",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -82,23 +61,17 @@ Field experiment to assess physiological performance of 24 different genotypes, 
 		block_id = trimws(as.character(r$BLOCK)),
 		plant_id_ = trimws(as.character(r$PLANT)),
 		DAP = as.integer(round(num(r$DAP))),
-		ftw_ = num(r$FTW),
-		dtw_ = num(r$DTW),
-		# DM is recorded as a proportion (0.16-0.294), convert to % moisture
+		fw_tubers = num(r$FTW),
+		dw_tubers = num(r$DTW),
 		yield_moisture = 100 - num(r$DM) * 100,
 		planting_date = "2017-07",
 		harvest_date = "2017-11",
 		country = "Peru",
 		adm1 = "Lima",
 		location = "La Molina",
-		latitude = -12.076289,
-		longitude = -76.948417,
-		geo_from_source = TRUE,
-		geo_source = "Dataverse bounding box",
 		trial_id = "Minicore_2017",
 		on_farm = FALSE,
-		is_survey = FALSE,
-		irrigated = NA
+		is_survey = FALSE
 	)
 	d$variety[is.na(d$variety) | !nzchar(d$variety)] <- d$variety_code[is.na(d$variety) | !nzchar(d$variety)]
 	d$treatment <- d$variety

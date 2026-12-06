@@ -2,25 +2,14 @@
 # license: GPL (>=3)
 
 ## NOTES
-# On-farm potato tricot, Rwanda, second season. 150 packages. Yield weights exist for 45 packages.
-# Varieties are blinded (A, B, C). There is no package-to-variety key in the file.
-# Dictionary: row spacing, in-row spacing, plants harvested, and actual weight in kg, separately for options A, B and C.
-# Spacing is not given a unit. Values are 70-90 (rows) and 25-40 (plants), which is the usual centimetre spacing for potato, and those are the terminag units for row_spacing and plant_spacing. Treated as cm.
-# Harvested plant counts are 2 or 6 (A) and 6 (B, C), so this is a sample harvest. yield (kg/ha) = kg / (n_plants * row_m * plant_m) * 10000.
-# Marketable kg uses the dictionary columns "actual yield in kg of marketable tubers".
-# District (adm2) and sector (adm3) are in the registration form. Gucumbi -> Gicumbi and Burihukiro -> Buruhukiro where the corrected spelling is also in the file. Longitude and latitude columns are empty.
-# Form timestamps are March 2021 (3/17/2021 is month/day because the day is 17). They were not used as planting or harvest dates.
-# Country Rwanda. Organizations IITA and CIP from the draft metadata.
+# Varieties are blinded (A, B, C) with no package-to-variety key in the download.
+# Spacing units are unstated; values (70-90 rows, 25-40 plants) are treated as cm, and sample harvest yield (2-6 plants) is scaled to kg/ha.
+# Estimated (non-weighed) tuber weights and March 2021 form timestamps were not used as yield or planting/harvest dates.
 
 ## ISSUES
-# Variety names are not in the file.
-# Confirm spacing is centimetres. One option-B row spacing is 30, which may be a plant spacing entered in the row-spacing field. It was left as recorded and will inflate yield.
-# 105 packages have no weighed yield. Those rows have yield NA.
-# 15 of the 45 weighed packages are missing in-row spacing, so yield is NA there too.
-# No coordinates. Georeference sectors in Nyabihu, Nyamagabe and Gicumbi, Rwanda.
-# N/P/K and irrigation are not reported.
-# Estimated (non-weighed) weights were not used as yield.
-# write_files: NA yield; missing longitude, latitude, N/P/K, irrigated, planting_date, harvest_date. Possible out-of-bounds yield where spacing is 30 cm.
+# Blinded variety codes (A/B/C) lack a randomization key; 120 of 150 packages lack weighed yield or in-row spacing (yield NA).
+# Package 116 option B has row spacing 30 (likely plant spacing entered as row spacing), left as recorded.
+# District centroids from gazetteer (GPS columns empty); no fertilizer, irrigation, or planting/harvest dates.
 
 ## NOT PROCESSED
 # Farmer estimated weights and estimated marketable / non-marketable weights (the weighed kg was used).

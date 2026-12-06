@@ -2,37 +2,25 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Only two of the six sites named in the description are in the raw folder: Mariscal Caceres (Conayca) and Sotopampa. Ccasapata, Ccollpaccasa, La Victoria, and Rangra are not here.
-# Coordinates, elevation, dates, and plot layout are the Minimal and Installation sheets. Design is RCBD, 3 reps, 10 plants on 2.7 m2, 0.30 m between plants and 0.90 m between rows. The description says one hill per plot and gives Sotopampa as 3754 m. The Sotopampa workbook elevation is 3730 m. The workbook values are used.
-# Planting and harvest dates are Begin date and End date. Crop_management also records vine killing (2010-05-13 at Mariscal Caceres) with no product or dose.
-# Dictionary: DM is percent dry matter. yield_moisture is 100 minus that value. CH is chlorogenic acid, CafAc is caffeic acid, and Trip is tryptophan, all mg/100 g DW. TP_DW is the synonym for total phenolics on a chlorogenic-acid basis, which is a different row from HPLC total phenolics (Tphe) and from chlorogenic acid (CH). TA is not in the dictionary. AntCap is the fieldbook column. A dictionary row named antheraxanthin (ug/100 g, upper limit 100) uses the synonym Ant and a method that mentions an ascorbic-acid standard curve. AntCap values are about 400 to 1060, so they are kept under their own names and not called antheraxanthin. All *_FW columns are omitted because they are computed as DW * DM / 100 (in Sotopampa, Trip_FW also has a spreadsheet formula error computing CH_FW * DM / 100 instead of Trip_DW * DM / 100).
-# Soil is one sample per site, repeated on the plot rows. P, K, Fe, Cu, Zn, B, and Mn are ppm and stored as mg/kg. EC is mmho/cm, the same number as mS/cm. Exchangeable cations and CEC are meq/100 g, the same number as cmol/kg. CaCO3 is percent in the file and is stored as g/kg (times 10). The sand, Lime, and clay percentages sum to 100, so Lime is the silt fraction. Franco arenoso is sandy loam and Franco is loam. Total N has a blank unit cell and is not mapped to soil_N.
+# Only 2 of the 6 sites named in the abstract (Mariscal Caceres/Conayca and Sotopampa) are in the raw files; Sotopampa workbook elevation (3730 m) is used over the abstract (3754 m).
+# All *_FW columns are omitted as DW * DM / 100 (Sotopampa Trip_FW also has a formula error referencing CH_FW); AntCap_DW (400-1060) is kept separate from dictionary's antheraxanthin (ug/100g, max 100).
+# Soil_analysis: NITR (blank unit cell) is % (0.60% at 10.28% SOM, 0.13% at 2.28% SOM; C:N ~10), converted to mg/kg (* 10000) for soil_N_total; CaCO3 (%) * 10 = g/kg; "Lime" is silt.
 
 ## ISSUES
-# No tuber yield in the fieldbooks.
-# The description's other four sites are absent.
-# Conayca exchangeable potassium is 4.87 meq/100 g and total bases is also 4.87, which does not match the sum of the exchangeable cations. Values are left as recorded.
-# Some chlorogenic-acid and total-phenolic numbers are above the dictionary upper limit of 100 mg/100 g. They are left as recorded.
-# write_files: missing carob_contributor, yield, yield_part, irrigated, K_fertilizer, N_fertilizer, P_fertilizer. Unknown variables are the tuber chemistry names and soil_N_total_.
+# Four of the six sites named in the abstract are absent from raw files; no yield, fertilizer, or irrigation reported.
+# Conayca exchangeable K (4.87 meq/100g) equals total bases (does not match cation sum), and some CH_DW/TP_DW values exceed dictionary's 100 mg/100g limit; left as recorded.
 
 ## NEW VARIABLES
 # lab_sample_: laboratory sample number (1 or 2) for the same plot.
 # tuber_chlorogenic_dw_: chlorogenic acid, mg/100 g dry weight.
 # tuber_caffeic_dw_: caffeic acid, mg/100 g dry weight.
 # tuber_tryptophan_dw_: tryptophan, mg/100 g dry weight.
-# tuber_TP_dw_: total phenolics on a chlorogenic-acid basis (dry weight). Unit is not on the dictionary scale row.
-# tuber_TA_dw_: TA column (dry weight). The dictionary does not name TA or give a unit.
-# antcap_dw_: AntCap column (dry weight). See NOTES for the antheraxanthin conflict.
-# soil_N_total_: total nitrogen. The unit cell is blank.
+# tuber_TP_dw_: total phenolics on a chlorogenic-acid basis (dry weight; unit unstated on dictionary scale row).
+# tuber_TA_dw_: TA column (dry weight; unnamed in dictionary).
+# antcap_dw_: AntCap column (dry weight; see NOTES for antheraxanthin conflict).
 
 ## NOT PROCESSED
-# Summary by clone and Results all: means and statistical summaries.
-# Weather_data: header only, no rows.
-# Crop_management: planting and harvest dates already used. Vine killing has no product.
-# Var List: overlaps the material list.
-# Soil soluble ions (calcium, magnesium, potassium, sodium, chloride, carbonate, bicarbonate, nitrate, sulfate): unit cells are blank.
-# Soil requester, operator, laboratory code, and field code.
-# 07_Data_dictionary_Stability_phenolic.xlsx: documentation or a codebook, not an observation table.
+# Summary by clone, Results all, empty Weather_data, Var List, Data_dictionary, Crop_management (vine killing without product), soil soluble ions (blank units), soil admin codes.
 
 
 carob_script <- function(path) {
@@ -104,6 +92,17 @@ Statistical analyses included ANOVA to assess differences between genotypes and 
 		texture <- c("Franco arenoso"="sandy loam", "Franco"="loam")
 		if (!tex %in% names(texture)) stop("unexpected soil texture: ", tex)
 
+		sdate_raw <- r5$Data1[trimws(as.character(r5$Abbreviture)) == "SDATE"]
+		sdate <- if (length(sdate_raw) > 0 && !is.na(sdate_raw[1])) {
+			if (inherits(sdate_raw[1], "POSIXt") || inherits(sdate_raw[1], "Date")) {
+				format(sdate_raw[1], "%Y-%m-%d")
+			} else {
+				trimws(as.character(sdate_raw[1]))
+			}
+		} else {
+			NA_character_
+		}
+
 		data.frame(
 			variety_code = r4$variety_code,
 			variety = r4$variety,
@@ -133,11 +132,12 @@ Statistical analyses included ANOVA to assess differences between genotypes and 
 			tuber_tryptophan_dw_ = num(r4$Trip_DW),
 			tuber_caffeic_dw_ = num(r4$CafAc_DW),
 			antcap_dw_ = num(r4$AntCap_DW),
+			soil_sample_date = sdate,
 			soil_pH = soil_val(r5, "SOILPH"),
 			soil_EC = soil_val(r5, "SOILEC"),
 			soil_CaCO3 = soil_val(r5, "CACO3") * 10,
 			soil_SOM = soil_val(r5, "ORGM"),
-			soil_N_total_ = soil_val(r5, "NITR"),
+			soil_N_total = soil_val(r5, "NITR") * 10000,
 			soil_P = soil_val(r5, "PHOS"),
 			soil_K = soil_val(r5, "POT"),
 			soil_sand = soil_val(r5, "SAND"),
@@ -162,9 +162,7 @@ Statistical analyses included ANOVA to assess differences between genotypes and 
 	d <- do.call(rbind, parts)
 	d$crop <- "potato"
 	d$geo_from_source <- TRUE
-	d$on_farm <- NA
 	d$is_survey <- FALSE
-	d$record_id <- seq_len(nrow(d))
 
 	carobiner::write_files(path, meta, d)
 }

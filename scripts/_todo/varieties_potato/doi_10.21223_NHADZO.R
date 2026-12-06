@@ -2,29 +2,24 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Seed production from rooted cuttings in nine districts of Uganda, season 2019A. The abstract names the districts and the varieties Kachpot 1 and Victoria.
-# The sheet records tuber counts and tuber weights. Yield is the column Tons/ha times 1000.
-# Weights in the size-class columns are kg per bed, as the headers say. Counts are tuber numbers.
-# Sex M and F are male and female. The value Research is not a sex.
-# Individual seed businesses are on-farm. Government plots are not.
+# KaZARDI and BugiZARDI appear in the source District column; they are mapped to location ("Kachwekano ZARDI" in Kabale, "Buginyanya ZARDI" in Bulambuli).
+# Size-class tuber weights are kg per bed; sex "Research" is set to NA; Individual seed businesses are on-farm, Government plots are off-farm.
 
 ## ISSUES
-# The sheet does not say the crop name. The product is tubers of Kachpot 1 and Victoria, stored as potato.
-# Coordinates are approximate district/ZARDI centroids (geo_from_source = FALSE).
-# No fertilizer rates or irrigation information.
-# Survival rate is left as recorded (0-1 fraction).
+# 33 villages share 7 district centroids (causing duplicate coordinates: fewer coordinates than locations); village-level geocoding is needed.
+# Source sheet does not name the crop explicitly (inferred as potato from tubers of Kachpot 1 and Victoria).
+# No fertilizer or irrigation information.
 
-## NEW VARIABLES
+## NEW
 # dehaulming_date_: date of dehaulming (YYYY-MM-DD).
 # cuttings_planted_, cuttings_harvested_: number of rooted apical cuttings planted and harvested per bed.
 # survival_rate_: proportion of cuttings surviving to harvest (0-1).
-# tuber_count_class1_..class5_: tuber counts per bed by diameter class (<20 mm, 20-30 mm, 31-45 mm, 46-60 mm, >60 mm).
-# tuber_weight_class1_..class5_: tuber fresh weights (kg/bed) by diameter class (<20 mm, 20-30 mm, 31-45 mm, 46-60 mm, >60 mm).
+# tuber_count_class1_..class5_: tuber counts per bed by diameter class (<20, 20-30, 31-45, 46-60, >60 mm).
+# tuber_weight_class1_..class5_: tuber fresh weights (kg/bed) by diameter class (<20, 20-30, 31-45, 46-60, >60 mm).
 
 ## NOT PROCESSED
-# Sheet1, Sheet2, Sheet3, Sheet4, and Sheet8: pivot summaries of the RAC 2019A sheet.
-# Average tuber counts and average weights. The size-class totals and Tons/ha are kept.
-# Off Type, rows in a bed, and supplier.
+# Sheet1..Sheet4 and Sheet8: pivot summaries of RAC 2019A.
+# RAC 2019A: average tuber counts/weights (redundant with class totals and Tons/ha), Off Type, rows in a bed, and supplier.
 
 
 carob_script <- function(path) {
@@ -58,12 +53,21 @@ Data production of seed from cuttings 2019.  This estudy was evaluated  in 9 dis
 	f <- ff[basename(ff) == "Data_production_of_seed_out_of_cuttings_2019_A1.xlsx"]
 	r <- carobiner::read.excel(f, sheet="RAC 2019A", na=c("", "NA"))
 	names(r) <- trimws(names(r))
+
 	sex <- trimws(as.character(r[["Gender (M, F, Research)"]]))
 	sex[sex == "M"] <- "male"
 	sex[sex == "F"] <- "female"
 	sex[sex == "Research"] <- NA_character_
 	biz <- trimws(as.character(r[["Seed business type (individual, group, government)"]]))
 	variety <- trimws(as.character(r[["Variety planted"]]))
+	dist_raw <- trimws(as.character(r$District))
+	adm1 <- dist_raw
+	adm1[dist_raw == "KaZARDI"] <- "Kabale"
+	adm1[dist_raw == "BugiZARDI"] <- "Bulambuli"
+	loc <- trimws(as.character(r$Village))
+	loc[dist_raw == "KaZARDI"] <- "Kachwekano ZARDI"
+	loc[dist_raw == "BugiZARDI"] <- "Buginyanya ZARDI"
+
 	iso <- function(x) {
 		x <- as.Date(x)
 		out <- rep(NA_character_, length(x))
@@ -73,12 +77,11 @@ Data production of seed from cuttings 2019.  This estudy was evaluated  in 9 dis
 	}
 
 	d <- data.frame(
-		trial_id = "Uganda_cuttings_2019A",
+		trial_id = paste0(dist_raw, "_2019A"),
 		country = "Uganda",
-		adm1 = trimws(as.character(r$Region)),
-		adm2 = trimws(as.character(r$District)),
+		adm1 = adm1,
 		adm3 = trimws(as.character(r[["Sub-county"]])),
-		location = trimws(as.character(r$Village)),
+		location = loc,
 		season = "first",
 		crop = "potato",
 		variety = variety,
@@ -105,15 +108,20 @@ Data production of seed from cuttings 2019.  This estudy was evaluated  in 9 dis
 		tuber_count_class4_ = as.numeric(r[["# tubers 46-60mm"]]),
 		tuber_weight_class4_ = as.numeric(r[["Weight tubers 46-60mm (Kg)"]]),
 		tuber_count_class5_ = as.numeric(r[["# tubers > 60mm"]]),
-		tuber_weight_class5_ = as.numeric(r[["Weight tubers > 60mm (Kg)"]])
+		tuber_weight_class5_ = as.numeric(r[["Weight tubers > 60mm (Kg)"]]),
+		geo_key = dist_raw
 	)
+
+	# ZARDI station coordinates (2 km uncertainty) and district centroids (15 km uncertainty) from gazetteer
 	geo <- data.frame(
-		adm2 = c("BugiZARDI", "Kabale", "Kanungu", "Kapchorwa", "KaZARDI", "Kisoro", "Kween", "Mbale", "Rubanda"),
-		latitude = c(1.070, -1.249, -0.958, 1.401, -1.221, -1.285, 1.420, 1.082, -1.190),
-		longitude = c(34.380, 29.989, 29.790, 34.450, 29.976, 29.685, 34.530, 34.175, 29.850),
+		geo_key = c("BugiZARDI", "Kabale", "Kanungu", "Kapchorwa", "KaZARDI", "Kisoro", "Kween", "Mbale", "Rubanda"),
+		latitude = c(1.230, -1.249, -0.958, 1.401, -1.254, -1.285, 1.420, 1.082, -1.190),
+		longitude = c(34.400, 29.989, 29.790, 34.450, 29.942, 29.685, 34.530, 34.175, 29.850),
+		geo_uncertainty = c(2000, 15000, 15000, 15000, 2000, 15000, 15000, 15000, 15000),
 		geo_from_source = FALSE
 	)
-	d <- merge(d, geo, by="adm2", all.x=TRUE)
+	d <- merge(d, geo, by="geo_key", all.x=TRUE)
+	d$geo_key <- NULL
 
 	carobiner::write_files(path, meta, d)
 }

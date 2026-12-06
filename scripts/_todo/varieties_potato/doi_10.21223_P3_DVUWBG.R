@@ -2,30 +2,25 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Arthropod counts from malaise and pit-fall traps in experimental potato plots of variety Canchan, July to November 2006.
-# The description states a completely randomized design with two landscape treatments. It places the plots in San Juan de Ihuanco and Cañete, Cañete province, 130 km south of Lima, Peru. The specimen sheet does not label locality, landscape, plot, or date, so every count is stored on one survey record for that season.
-# The description says the plots were 25 m by 25 m, with 0.30 m between plants and 0.90 m between rows. Those sizes are not on the specimen sheet, and the rows are not plots, so plot area is not stored.
-# Genus and species are pasted as written. Some rows repeat the genus in the species column, for example Epitrix Epitrix.
-# Trophic group is stored in lower case.
+# The specimen sheet lacks locality, landscape treatment, plot, and date, so all counts are stored in long linked to one seasonal record without plot area.
+# Some source rows repeat genus in the species column (e.g. Epitrix Epitrix); duplicated genus names are collapsed to genus.
 
 ## ISSUES
-# Cañete, Lima, Peru coordinates (-13.077, -76.386) added from gazetteer (geo_from_source = FALSE).
-# The landscape treatment (simple Cañete versus complex Ihuanco) is not on the specimen rows. The trophic workbook has those totals, and using it as well as the specimen sheet would double count.
-# No fertilizer rate, irrigation statement, or yield.
-# The long table has no sampling date. order is the row order in the specimen sheet.
+# Landscape treatment (simple Cañete vs. complex Ihuanco) appears only in the separate trophic-group totals file (not joined to avoid double counting).
+# Cañete coordinates (-13.077, -76.386) are from gazetteer (geo_from_source = FALSE).
+# No sampling dates (order = sheet row), yield, fertilizer, or irrigation.
 
 ## NOT PROCESSED
-# subchapter 2.1_Trophic groups dataset.xlsx. Landscape sums of the specimen counts.
-# 2.1_dictionary.xls.
-
+# subchapter 2.1_Trophic groups dataset.xlsx: landscape-level totals of the specimen counts.
+# 2.1_dictionary.xls: codebook.
 
 ## NEW VARIABLES
-# arthropod_order_: taxonomic order, as written
-# arthropod_family_: taxonomic family, as written
-# arthropod_taxon_: genus and species, as written
-# arthropod_guild_: trophic group
-# trap_type_: malaise or pit-fall
-# arthropod_count_: number of individuals
+# arthropod_order_: taxonomic order.
+# arthropod_family_: taxonomic family, as written.
+# arthropod_taxon_: genus and species.
+# arthropod_guild_: trophic group.
+# trap_type_: malaise or pit-fall.
+# arthropod_count_: number of individuals.
 
 
 carob_script <- function(path) {
@@ -58,9 +53,11 @@ The study was conducted during the winter cropping season (from July to November
 
 	f <- ff[basename(ff) == "subchapter 2.1_Arthropod community dataset.xls"]
 	r <- carobiner::read.excel(f)
+	ord <- trimws(as.character(r[[2]]))
+	ord <- paste0(toupper(substr(ord, 1, 1)), tolower(substr(ord, 2, nchar(ord))))
 	genus <- trimws(as.character(r[[4]]))
 	species <- trimws(as.character(r[[5]]))
-	taxon <- trimws(paste(genus, species))
+	taxon <- ifelse(tolower(genus) == tolower(species), genus, trimws(paste(genus, species)))
 
 	d <- data.frame(
 		trial_id = "Canete_2006",
@@ -74,9 +71,9 @@ The study was conducted during the winter cropping season (from July to November
 		location = "Cañete",
 		latitude = -13.077,
 		longitude = -76.386,
-		# Description: July to November 2006.
 		planting_date = "2006-07",
 		harvest_date = "2006-11",
+		insecticide_used = FALSE,
 		on_farm = FALSE,
 		is_survey = TRUE,
 		geo_from_source = FALSE
@@ -86,7 +83,7 @@ The study was conducted during the winter cropping season (from July to November
 		record_id = 1L,
 		order = seq_len(nrow(r)),
 		trap_type_ = trimws(as.character(r$Trap)),
-		arthropod_order_ = trimws(as.character(r[[2]])),
+		arthropod_order_ = ord,
 		arthropod_family_ = trimws(as.character(r[[3]])),
 		arthropod_taxon_ = taxon,
 		arthropod_guild_ = tolower(trimws(as.character(r[["trophic group"]]))),

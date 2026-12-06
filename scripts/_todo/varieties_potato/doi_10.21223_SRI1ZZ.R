@@ -2,20 +2,16 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Diploid potato clones at Holetta, Ethiopia during the 2015 irrigation season. Country, admin units, locality, elevation, and coordinates are on the Minimal sheet of the yield workbook.
-# TTWP and MTWP are total and marketable tuber weight per plot (kg/plot for 20 planted tubers, ~0.3-0.5 kg/plant in TTWPL). No plot area is recorded in the file, so they are stored in ttwp_ and mtwp_ rather than yield (kg/ha). TTYA is empty.
-# FeDW, ZnDw, and DM are accession-level mineral values joined by accession number. 4029_DataDictionary_ElementDescription.xlsx specifies FeDW and ZnDW in mg/kg DW (converted to mg/g DW for standard tuber_Fe and tuber_Zn). DM (%) is mapped to yield_moisture = 100 - DM.
-# End_date in Minimal is 15/07/2015 (stored as harvest_date = "2015-07-15").
+# No plot area is reported, so TTWP and MTWP (kg/plot for 20 planted tubers) stay in ttwp_ and mtwp_ rather than yield (kg/ha); TTYA is empty.
+# FeDW, ZnDw (mg/kg DW -> mg/g DW), and DM are accession-level mineral measurements joined from 4029_2015_Minerals.xlsx.
 
 ## ISSUES
-# No plot area is reported in Minimal, so yield in kg/ha cannot be computed from kg/plot (TTWP/MTWP).
-# Begin_date in Minimal is Excel serial 42250 (2015-09-03), which is after End_date (2015-07-15); omitted as planting_date.
-# No fertilizer rates reported.
+# No plot area or fertilizer rates; yield in kg/ha cannot be computed from kg/plot (TTWP/MTWP).
+# Begin_date in Minimal is Excel serial 42250 (2015-09-03), after End_date (2015-07-15); omitted as planting_date.
 
 ## NOT PROCESSED
-# NTP, NPH, category weights, insect counts, and the material list. The element-description dictionary is documentation.
-# 4029_DataDictionary_ElementDescription.xlsx: documentation or a codebook, not an observation table.
-# 4029_DataDictionary_UniqueIdentifier.xlsx: documentation or a codebook, not an observation table.
+# NTP, NPH, tuber size category weights/counts, and insect counts.
+# 4029_DataDictionary_ElementDescription.xlsx, 4029_DataDictionary_UniqueIdentifier.xlsx: codebooks.
 
 ## NEW VARIABLES
 # ttwp_: total tuber weight per plot (kg/plot, 20 tubers planted)
@@ -65,6 +61,7 @@ Summary of selected genotypes from cycle III bio-fortified genotypes at Holetta/
 	f2 <- ff[basename(ff) == "4029_2015_Minerals.xlsx"]
 	r1 <- carobiner::read.excel(f1, sheet="Yield")
 	r2 <- carobiner::read.excel(f2, sheet="Minerals_2015")
+	r3 <- carobiner::read.excel(f1, sheet="Material_list")
 	minr <- data.frame(
 		variety = chr(r2$ACCENUMB),
 		tuber_Fe = num(r2$FeDW) / 1000,
@@ -72,6 +69,13 @@ Summary of selected genotypes from cycle III bio-fortified genotypes at Holetta/
 		yield_moisture = 100 - num(r2$DM)
 	)
 	minr <- minr[!is.na(minr$variety) & !duplicated(minr$variety), ]
+	mat <- data.frame(
+		variety = chr(r3$Accession_Number),
+		female_parent = chr(r3$Female_AcceNumb),
+		male_parent = chr(r3$Male_AcceNumb),
+		variety_population = chr(r3$Population)
+	)
+	mat <- mat[!is.na(mat$variety) & !duplicated(mat$variety), ]
 	d <- data.frame(
 		variety = chr(r1$ACCENUMB),
 		treatment = chr(r1$ACCENUMB),
@@ -81,6 +85,7 @@ Summary of selected genotypes from cycle III bio-fortified genotypes at Holetta/
 		mtwp_ = num(r1$MTWP)
 	)
 	d <- merge(d, minr, by="variety", all.x=TRUE)
+	d <- merge(d, mat, by="variety", all.x=TRUE)
 	d$crop <- "potato"
 	d$yield_part <- "tubers"
 	d$irrigated <- TRUE

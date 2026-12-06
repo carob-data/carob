@@ -2,22 +2,17 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Each data row is one clone in one set. A second header near the bottom repeats the checks, with a control-class column inserted. That block is read on its own columns.
-# Natural field infection is the percent of plants infected, stored in the long table as disease_incidence (%) with disease = "potato virus X" and order = 1..3.
-# Reaction type is stored in virus_severity. Extreme-resistance greenhouse observations are kept in pvx_test_1_ and pvx_test_2_.
-# Dataverse geographic coverage is CIP La Molina, Lima, Peru (-12.078, -76.946, geo_from_source = FALSE).
+# Two blocks in sheet Potato Virus X: 319 clones and a shifted control-variety block at the bottom (parsed separately).
+# Natural field infection (% infected plants, 3 trials) is stacked in long as disease_incidence; Dataverse coverage is CIP La Molina (-12.078, -76.946 from gazetteer).
 
 ## ISSUES
-# No yield, fertilizer, irrigation, or calendar planting dates (Dataverse collection window is 1999 to 2017).
-# Reaction type uses both "Extreme Resistance" and "Extreme resistance".
+# No yield, fertilizer, irrigation, or calendar dates (Dataverse collection window is 1999-2017).
 
 ## NOT PROCESSED
-# Data_Dictionary.xls, other than the reaction categories and the statement that the crop is potato.
-# The per-trial infection columns after they are stacked in the long table.
-
+# Data_Dictionary.xls: codebook.
 
 ## NEW VARIABLES
-# primary_trait_: breeding group on the clone row (TPS, LB, BW, and the other sheet labels).
+# primary_trait_: breeding group on the clone row (TPS, LB, BW, etc.).
 # check_role_: control class on the check block (Resistant, Susceptible, Resistant2).
 # pvx_test_1_: first extreme-resistance greenhouse observation, as written.
 # pvx_test_2_: second extreme-resistance greenhouse observation, as written.
@@ -79,7 +74,7 @@ Field evaluation trials for relative resistance requires the testing material to
 				record_id = record_id[keep],
 				order = t,
 				disease = "potato virus X",
-				disease_incidence = as.character(val[keep])
+				disease_incidence = as.character(round(val[keep], 2))
 			)
 		})
 		parts <- parts[!vapply(parts, is.null, logical(1))]
@@ -105,7 +100,7 @@ Field evaluation trials for relative resistance requires the testing material to
 		check_role_ = NA_character_,
 		pvx_test_1_ = txt(m[[7]]),
 		pvx_test_2_ = txt(m[[8]]),
-		virus_severity = txt(m[[9]]),
+		virus_severity = sub("^Extreme resistance$", "Extreme Resistance", txt(m[[9]])),
 		plot_id = paste(clean(m[[1]]), variety_m, sep="-"),
 		stress = "disease",
 		on_farm = FALSE,

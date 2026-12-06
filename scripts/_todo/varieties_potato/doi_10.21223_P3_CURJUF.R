@@ -2,23 +2,22 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Chipping color, reducing sugar (mg/dL), and oil absorption (%) for advanced clones. The sheet has two header rows under those traits: Lowland Tropic (winter, spring) and Highland Tropic (dry, rain). Average columns were not copied.
-# Country Peru is the Dataverse geographic coverage. The coverage also names La Molina and San Agustin / La Victoria and gives two bounding-box points. The chip sheet does not say which point belongs to Lowland Tropic or Highland Tropic, so those coordinates were not attached to rows.
+# Two blocks in sheet Chips: 319 clones and a shifted control-variety block at the bottom (parsed separately).
+# Unnamed Set 1-2 control rows (no CIP number or cultivar name) and AVG summary columns are omitted.
 
 ## ISSUES
-# Sites need georeferencing once the lowland and highland labels are tied to La Molina and Junin.
-# No yield, fertilizer, or calendar dates.
+# Dataverse names La Molina and San Agustín / La Victoria without linking them to lowland/highland rows, so no coordinates are assigned.
+# No yield, fertilizer, irrigation, or calendar dates.
 
 ## NOT PROCESSED
-# Pigment and the AVG columns in Standard Evaluation Trial for chipping quality Data.xls.
-# The dictionary workbook.
-# Standard Evaluation Trial for chipping quality Dictionary.xls: documentation or a codebook, not an observation table.
+# Primary Trait, Pigment, and AVG columns in Standard Evaluation Trial for chipping quality Data.xls.
+# Standard Evaluation Trial for chipping quality Dictionary.xls: codebook.
 
 ## NEW VARIABLES
 # environment_: lowland winter, lowland spring, highland dry, or highland rain.
-# chipping_color_: chip color score as recorded.
 # reducing_sugar_: reducing sugar content (mg/dL).
-# oil_absorption_: oil absorption (%).
+# oil_absorption_: oil absorption rate (%).
+# check_role_: control class on the check block (Good or Other).
 
 
 carob_script <- function(path) {
@@ -50,40 +49,69 @@ The primary objective of evaluating post-harvest traits is obtain information ab
 	)
 
 	f <- ff[basename(ff) == "Standard Evaluation Trial for chipping quality Data.xls"]
-	r <- readxl::read_excel(f, col_names=FALSE, .name_repair="minimal")
-	r <- r[-c(1, 2, 3), ]
+	r <- carobiner::read.excel(f, sheet="Chips", col_names=FALSE, col_types="text", .name_repair="minimal")
+	clean <- function(v) {
+		v <- gsub("\u00a0", " ", as.character(v), fixed=TRUE)
+		v <- trimws(v)
+		v[!nzchar(v)] <- NA_character_
+		v
+	}
 	num <- function(v) {
-		v <- trimws(as.character(v))
-		ok <- grepl("^-?[0-9.]+$", v)
-		v[!ok] <- NA_character_
-		as.numeric(v)
+		v <- clean(v)
+		ok <- !is.na(v) & grepl("^-?[0-9]+(\\.[0-9]+)?$", v)
+		out <- rep(NA_real_, length(v))
+		out[ok] <- as.numeric(v[ok])
+		out
 	}
-	variety <- trimws(as.character(r[[2]]))
-	piece <- function(env, color, sugar, oil) {
-		data.frame(
-			variety = variety,
-			treatment = variety,
-			environment_ = env,
-			chipping_color = num(r[[color]]),
-			reducing_sugar_ = if (is.na(sugar)) NA_real_ else num(r[[sugar]]),
-			oil_absorption_ = num(r[[oil]])
-		)
+	stack_block <- function(mat, set, variety, variety_code, check_role, c_cols, s_cols, o_cols) {
+		envs <- c("lowland winter", "lowland spring", "highland dry", "highland rain")
+		parts <- lapply(seq_along(envs), function(k) {
+			data.frame(
+				trial_id = paste0("set", set, "_", gsub(" ", "_", envs[k])),
+				variety = variety,
+				variety_code = variety_code,
+				treatment = variety,
+				check_role_ = check_role,
+				environment_ = envs[k],
+				chipping_color = num(mat[[c_cols[k]]]),
+				reducing_sugar_ = if (is.na(s_cols[k])) NA_real_ else num(mat[[s_cols[k]]]),
+				oil_absorption_ = num(mat[[o_cols[k]]])
+			)
+		})
+		do.call(rbind, parts)
 	}
-	d <- rbind(
-		piece("lowland winter", 4, NA, 16),
-		piece("lowland spring", 5, NA, 17),
-		piece("highland dry", 7, 12, 19),
-		piece("highland rain", 8, 13, 20)
+
+	main_i <- which(grepl("^CIP", clean(r[[2]])))
+	m <- r[main_i, ]
+	var_m <- clean(m[[2]])
+	d1 <- stack_block(
+		m, clean(m[[1]]), var_m, var_m, NA_character_,
+		c_cols = c(4, 5, 7, 8), s_cols = c(NA, NA, 12, 13), o_cols = c(16, 17, 19, 20)
 	)
-	d <- d[!is.na(d$variety) & nzchar(d$variety), ]
+
+	hdr <- which(clean(r[[2]]) == "Control")[1]
+	ctrl <- r[(hdr + 3L):nrow(r), ]
+	vcode_c <- clean(ctrl[[3]])
+	vname_c <- clean(ctrl[[4]])
+	keep_c <- !is.na(vcode_c) | !is.na(vname_c)
+	ctrl <- ctrl[keep_c, ]
+	vcode_c <- vcode_c[keep_c]
+	vname_c <- vname_c[keep_c]
+	vname_c[is.na(vname_c)] <- vcode_c[is.na(vname_c)]
+	d2 <- stack_block(
+		ctrl, clean(ctrl[[1]]), vname_c, vcode_c, clean(ctrl[[2]]),
+		c_cols = c(5, 6, 8, 9), s_cols = c(NA, NA, 12, 13), o_cols = c(16, 17, 19, 20)
+	)
+
+	d <- rbind(d1, d2)
 	d <- d[!(is.na(d$chipping_color) & is.na(d$reducing_sugar_) & is.na(d$oil_absorption_)), ]
 	d$crop <- "potato"
 	d$country <- "Peru"
-	d$trial_id <- paste("chipping", d$environment_, sep="_")
 	d$plot_id <- as.character(seq_len(nrow(d)))
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 	d$geo_from_source <- FALSE
+	rownames(d) <- NULL
 
 	carobiner::write_files(path, meta, d)
 }

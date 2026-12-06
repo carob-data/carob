@@ -2,12 +2,11 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Seed-demand survey of 150 potato producers in five Ecuadorian provinces (Cañar, Carchi, Chimborazo, Cotopaxi, Tungurahua). Province centroids added from gazetteer (geo_from_source = FALSE).
-# The dictionary says a3_sexo is 1 for female and 0 for male, c5_altura is meters above sea level, c8_papa is hectares of potato (stored in potato_area_), and c9_riego is 0 for yes and 1 for no.
+# Dictionary codes: a3_sexo 1 = female / 0 = male; c9_riego 0 = yes / 1 = no.
 
 ## ISSUES
-# No yield or fertilizer rates; c8_papa is potato area (ha), not yield.
-# The interview sheets have no data table.
+# No yield, fertilizer rates, or dates; coordinates are province centroids (geo_from_source = FALSE).
+# Interviews.xls sheets interview1 to interview13 are empty.
 
 ## NEW VARIABLES
 # potato_area_: farmer potato area (ha).
@@ -78,6 +77,7 @@ The use of high quality seed is one of the current strategies to increase seed a
 		crop = "potato",
 		sex = unname(sex),
 		age = as.numeric(r$a2_edad),
+		hh_size = as.numeric(r$b1_perso),
 		elevation = as.numeric(r$c5_altura),
 		potato_area_ = as.numeric(r$c8_papa),
 		irrigated = irrigated,

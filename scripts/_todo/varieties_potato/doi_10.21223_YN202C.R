@@ -2,24 +2,22 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Open-field late blight trial of the HERLB population at Santa Catalina, Quito, Ecuador, rainy season 2023. Elevation 3050 m and the augmented row-column design are in the description.
-# LB1 to LB4 are percent foliage at 92, 98, 112, and 130 DAP. Planting date is LB1 date minus 92 days.
-# AUDPC in percent-days is divided by 100 to match the terminag fraction-days standard (0-150). Some LB cells say Muerta (dead), kept in disease_severity. TTWP_Kg is kg/plot (3-hill plots, no plot area).
+# Planting date is derived as LB1 date minus 92 DAP from 03_Crop managment.
+# Workbook AUDPC used intervals (6, 18, 18) instead of actual DAP intervals (6, 14, 18 from 92, 98, 112, 130 DAP) while dividing by 3800, inflating rAUDPC to 1.07 on Testigo and setting 26 "Muerta" rows to 0; both AUDPC (fraction-days) and rAUDPC are recomputed from LB1-LB4 and actual DAPs.
+# TTWP_gr is omitted because it equals TTWP_Kg * 1000 across all rows.
+# Dataverse metadata lists Santa Catalina coordinates (-0.36897, -78.55568); not used directly.
 
 ## ISSUES
-# No plot area, so tuber weight stays in kg/plot (ttwp_).
-# rAUDPC reaches 1.07 (slightly above 1); left as recorded.
-# No fertilizer rate and no harvest date.
+# No plot area (3-hill plots), so tuber weight stays in kg/plot (ttwp_); no coordinates, fertilizer rate, or harvest date.
+# Some LB2-LB4 cells record "Muerta" (dead), kept in disease_severity with AUDPC/rAUDPC set to NA.
 
 ## NEW VARIABLES
 # ttwp_: total tuber weight (kg per 3-hill plot).
-# ttwp_alt_: TTWP_gr as recorded (unit not stated in dictionary).
 # tuber_number_: TNTP, tuber number per plot.
 
 ## NOT PROCESSED
-# Tuber skin and flesh color and shape codes.
-# Crop-management product names (Pentacloro, Rugby, Farmathe / Dithane, coadyuvante) because no dose is recorded.
-# 04_Data_dictionary_HERLB_ECU_2023_Lateblight_StaCatalina.xlsx: documentation or a codebook, not an observation table.
+# Tuber skin/flesh color and shape codes; crop-management product names (no doses recorded).
+# 04_Data_dictionary_HERLB_ECU_2023_Lateblight_StaCatalina.xlsx: codebook.
 
 
 carob_script <- function(path) {
@@ -52,8 +50,10 @@ Dataset for: Open field assessment for late blight evaluation in HERLB populatio
 
 	num <- function(x) {
 		z <- trimws(as.character(x))
-		z[z %in% c("-", "", "NA")] <- NA_character_
-		as.numeric(z)
+		ok <- !is.na(z) & grepl("^-?[0-9]+(\\.[0-9]+)?$", z)
+		out <- rep(NA_real_, length(z))
+		out[ok] <- as.numeric(z[ok])
+		out
 	}
 
 	f1 <- ff[basename(ff) == "01_Fieldbook_HERLB_ECU_2023_Lateblight_StaCatalina.xlsx"]
@@ -72,40 +72,53 @@ Dataset for: Open field assessment for late blight evaluation in HERLB populatio
 	}
 	planting <- format(fecha - as.integer(lb$DAP[1]), "%Y-%m-%d")
 
-	variety <- trimws(as.character(r1[["CIP Number"]]))
-	d <- data.frame(
-		record_id = seq_len(nrow(r1)),
-		plot_id = as.character(r1$Row),
-		variety = variety,
-		variety_code = variety,
-		treatment = variety,
-		crop = "potato",
-		country = "Ecuador",
-		location = "Santa Catalina",
-		elevation = 3050,
-		latitude = -0.36897,
-		longitude = -78.55568,
-		geo_from_source = TRUE,
-		geo_uncertainty = 2000,
-		geo_source = "CIP Dataverse bounding box (south and west only)",
-		planting_date = planting,
-		trial_id = "SantaCatalina_2023",
-		AUDPC = num(r1$AUDPC) / 100,
-		rAUDPC = num(r1$rAUDPC),
-		ttwp_ = num(r1$TTWP_Kg),
-		ttwp_alt_ = num(r1$TTWP_gr),
-		tuber_number_ = num(r1$TNTP),
-		pathogen = "Phytophthora infestans",
-		stress = "disease",
-		on_farm = NA,
-		is_survey = FALSE
-	)
-
 	daps <- c(LB1=NA_integer_, LB2=NA_integer_, LB3=NA_integer_, LB4=NA_integer_)
 	for (nm in names(daps)) {
 		hit <- r3$DAP[trimws(as.character(r3[["Tipo de Intervención"]])) == nm]
 		daps[nm] <- as.integer(hit[1])
 	}
+	lb1 <- num(r1$LB1)
+	lb2 <- num(r1$LB2)
+	lb3 <- num(r1$LB3)
+	lb4 <- num(r1$LB4)
+	dt <- diff(as.numeric(daps))
+	audpc <- ((lb1 + lb2) / 2 * dt[1] + (lb2 + lb3) / 2 * dt[2] + (lb3 + lb4) / 2 * dt[3]) / 100
+	raudpc <- audpc / sum(dt)
+
+	fam <- trimws(as.character(r1[["CIP Number"]]))
+	k1 <- paste(fam, trimws(as.character(r1$segregant)), sep="|")
+	k2 <- paste(trimws(as.character(r2[["cip family"]])), trimws(as.character(r2$segregant)), sep="|")
+	m <- match(k1, k2)
+	variety <- ifelse(!is.na(m), trimws(as.character(r2$id[m])), fam)
+	fem <- ifelse(!is.na(m), trimws(as.character(r2$female[m])), NA_character_)
+	mal <- ifelse(!is.na(m), trimws(as.character(r2$male[m])), NA_character_)
+	ped <- ifelse(!is.na(fem) & !is.na(mal), paste(fem, "x", mal), NA_character_)
+
+	d <- data.frame(
+		record_id = seq_len(nrow(r1)),
+		plot_id = as.character(r1$numeration),
+		variety = variety,
+		variety_code = fam,
+		female_parent = fem,
+		male_parent = mal,
+		variety_pedigree = ped,
+		treatment = variety,
+		crop = "potato",
+		country = "Ecuador",
+		location = "Santa Catalina",
+		elevation = 3050,
+		planting_date = planting,
+		trial_id = "SantaCatalina_2023",
+		AUDPC = audpc,
+		rAUDPC = raudpc,
+		ttwp_ = num(r1$TTWP_Kg),
+		tuber_number_ = num(r1$TNTP),
+		pathogen = "Phytophthora infestans",
+		stress = "disease",
+		on_farm = FALSE,
+		is_survey = FALSE
+	)
+
 	pieces <- lapply(names(daps), function(nm) {
 		data.frame(
 			record_id = d$record_id,
@@ -122,22 +135,6 @@ Dataset for: Open field assessment for late blight evaluation in HERLB populatio
 	dlong <- do.call(rbind, pieces)
 	dlong <- dlong[!is.na(dlong$disease_severity), ]
 	rownames(dlong) <- NULL
-
-	# Female and male columns, if the material list has them.
-	fem <- grep("emale|Female|Madre", names(r2), value=TRUE)[1]
-	mal <- grep("ale|Male|Padre", names(r2), value=TRUE)
-	mal <- mal[!grepl("Female|emale", mal)][1]
-	code <- grep("CIP|cip", names(r2), value=TRUE)[1]
-	if (!is.na(fem) && !is.na(mal) && !is.na(code)) {
-		ped <- paste(trimws(as.character(r2[[fem]])), "x", trimws(as.character(r2[[mal]])))
-		ped[grepl("^NA x NA$|^x$", ped)] <- NA_character_
-		alias <- data.frame(
-			variety = trimws(as.character(r2[[code]])),
-			variety_pedigree = ped
-		)
-		alias <- alias[!duplicated(alias$variety) & nzchar(alias$variety), ]
-		d <- merge(d, alias, by="variety", all.x=TRUE, sort=FALSE)
-	}
 
 	carobiner::write_files(path, meta, d, long=dlong)
 }

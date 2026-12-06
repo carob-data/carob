@@ -2,21 +2,16 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Plot-level fieldbooks for five Rwanda sites. Bugeshi and Muhoza keep site details on a sheet named Minimal. Burera, Gihonga, and Nyabihu keep the same key-value block on a Summary sheet.
-# 4034_DataDictionary defines TTWP as total tuber weight per plot (kg/plot). Four sites report Plot size on Minimal/Summary (Burera 9.6 m2, Gihonga 8.4 m2, Muhoza 8.4 m2, Nyabihu 2.1 m2), so yield (kg/ha) = TTWP * 10000 / plot_area. Bugeshi has no plot size on Minimal, so yield is NA there and raw kg/plot is kept in ttwp_.
-# Coordinates in the site sheets are degrees and decimal minutes, with S and E. South is stored as a negative latitude. Elevation text such as 2159m is stored as meters. Bugeshi coordinates (Rubavu district) are added from gazetteer (geo_from_source = FALSE).
+# yield = TTWP * 10000 / plot_area for the 4 sites with Plot size; Bugeshi lacks Plot size (yield NA, raw kg/plot kept in ttwp_).
+# Site coordinates are degrees + decimal minutes from Minimal/Summary sheets; Bugeshi coordinates are from gazetteer (geo_from_source = FALSE).
 
 ## ISSUES
-# Nyabihu Summary lists Plot size = 2.1, number row per plot = 3, number tuber per plot = 30. Confirm whether 2.1 m2 is the full plot area or one row (3 * 2.1 = 6.3 m2); using 2.1 m2 yields up to 87 t/ha.
-# Bugeshi has no Plot size in Minimal, so yield is NA for Bugeshi (raw kg/plot stored in ttwp_).
-# No fertilizer rates, irrigation, or yield moisture reported.
+# Nyabihu Summary lists Plot size = 2.1 with 3 rows and 30 tubers/plot; confirm whether 2.1 m2 is full plot or one row (yields reach 87 t/ha with 2.1 m2).
+# Bugeshi has no Plot size (yield NA, raw kg/plot in ttwp_).
+# No fertilizer, irrigation, or yield moisture reported.
 
 ## NOT PROCESSED
-# 4034_Summary_yield2014.xlsx: site means on a different numeric scale from fieldbook TTWP, and the unit is not stated.
-# 4034_Summary_minerals2013_2014.xlsx: dry-matter and Fe and Zn means. The unit columns are not a clean unit label.
-# Map sheets and the two dictionaries.
-# 4034_DataDictionary_ElementDescription.xlsx: documentation or a codebook, not an observation table.
-# 4034_DataDictionary_UniqueIdentifier.xlsx: documentation or a codebook, not an observation table.
+# 4034_Summary_yield2014.xlsx (site means without stated unit), 4034_Summary_minerals2013_2014.xlsx (means without clean units), Map sheets, DataDictionary files.
 
 ## NEW VARIABLES
 # ttwp_: total tuber weight per plot (kg/plot) as recorded in the fieldbook.
@@ -137,7 +132,6 @@ Yield data of nine selected clones in Rwanda 2014B-2016A
 	d$yield_part <- "tubers"
 	d$yield_isfresh <- TRUE
 	d$trial_id <- paste(d$location, d$planting_date)
-	d$on_farm <- NA
 	d$is_survey <- FALSE
 	d$geo_from_source <- !is.na(d$latitude) & !is.na(d$longitude)
 	# Bugeshi sector, Rubavu District, Rwanda

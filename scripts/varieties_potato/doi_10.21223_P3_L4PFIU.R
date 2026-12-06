@@ -2,11 +2,8 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# No fertilizer, irrigation or dry matter information.
+# No fertilizer, irrigation, or dry matter information.
 # Soil P in Aco (299 mg/kg) is above the normal range; kept as recorded.
-
-## NEW VARIABLES
-# selection_cycle: recurrent-selection cycle of each clone (Cycle_0, Cycle_I, Cycle_2, Cycle_3).
 
 
 carob_script <- function(path) {
@@ -59,9 +56,7 @@ The purpose of this study was to estimate the genetic gains of three cycles of r
 		d$planting_date <- as.character(as.Date(r4$Date[r4$Intervention_type == "Planting"][1]))
 		d$harvest_date <- as.character(as.Date(r4$Date[r4$Intervention_type == "Harvest"][1]))
 		d$soil_texture <- tex
-		d$yield_moisture <- as.numeric(NA)
 		d$on_farm <- FALSE
-		d$irrigated <- NA
 		d
 	}
 

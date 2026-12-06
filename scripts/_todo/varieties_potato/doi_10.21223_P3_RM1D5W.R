@@ -2,26 +2,23 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Rows are the Boiling sheet, separated into the main clone block (rows 1-319) and the shifted control-variety block (rows 322-336).
-# Cooking time is reported in minute bins ("10-15", "16-20", "21-25", "26-30", ">30") and kept as character in cooking_time_.
-# Flavor AVG and texture AVG are kept under tuber_flavor and tuber_texture (1-5 scale; "Pend" and "-" treated as NA).
-# Country Peru is the dataset geographic coverage. The sheet has no location, so the La Molina and Huancayo boxes are not assigned to rows.
+# Two blocks in sheet Boiling: 319 clones and a shifted control-variety block (2 unnamed Set 1-2 control rows omitted).
+# flesh_color records tuber flesh color assessed after boiling (normalized to lowercase).
 
 ## ISSUES
-# No yield, fertilizer, or dates. The metadata spans 2000-2016 and is not one planting date.
-# Sites need georeferencing. Two places (La Molina, Huancayo) are named in the metadata and are not linked to rows.
+# Dataverse names La Molina and Huancayo without linking them to rows, so no coordinates are assigned.
+# No yield, fertilizer, irrigation, or calendar dates (collection window 2000-2016).
 
 ## NEW VARIABLES
-# cooking_time_: boiling time category (minutes, e.g., "16-20", ">30")
-# cooking_type_: cooking type or quality code (A, AB, B, C, etc.)
-# cooking_darkening_: after-cooking darkening score
-# flesh_color_cooked_: flesh color after cooking
-# cooking_class_: classification text (e.g. slightly soggy, mealy)
-# record_type_: "clone" or "control"
-
+# cooking_time_: boiling time category (minutes, e.g., "16-20", ">30").
+# cooking_type_: cooking type/quality code (A, AB, B, C, etc.).
+# cooking_darkening_: after-cooking darkening score.
+# cooking_class_: texture classification text (e.g., slightly soggy, mealy).
+# record_type_: "clone" or "control".
 
 ## NOT PROCESSED
-# Standard Evaluation Trial for cooking quality Dictionary.xls: documentation or a codebook, not an observation table.
+# Primary Trait in Boiling sheet.
+# Standard Evaluation Trial for cooking quality Dictionary.xls: codebook.
 
 carob_script <- function(path) {
 
@@ -42,7 +39,7 @@ The primary objective of evaluating post-harvest traits is obtain information ab
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "cooking_time_;tuber_flavor;tuber_texture",
+		response_vars = "cooking_time_;flesh_color;tuber_flavor;tuber_texture",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -66,6 +63,12 @@ The primary objective of evaluating post-harvest traits is obtain information ab
 		out[ok] <- as.numeric(y[ok])
 		out
 	}
+	clean_cip <- function(x) {
+		x <- txt(x)
+		i <- !is.na(x) & grepl("^[0-9]+(\\.[0-9]+)?$", x)
+		x[i] <- paste0("CIP", format(round(as.numeric(x[i]), 2), trim=TRUE, scientific=FALSE))
+		sub("\\.0+$", "", x)
+	}
 
 	hdr <- which(txt(r[[2]]) == "Control")[1]
 	m <- r[seq_len(hdr - 1L), ]
@@ -79,7 +82,7 @@ The primary objective of evaluating post-harvest traits is obtain information ab
 		cooking_time_ = txt(m[["Cooking Time (minutes)"]]),
 		cooking_type_ = txt(m[["Cooking Type/Quality"]]),
 		cooking_darkening_ = txt(m[["After cooking darkening"]]),
-		flesh_color_cooked_ = txt(m[["Flesh Color after cooking"]]),
+		flesh_color = tolower(txt(m[["Flesh Color after cooking"]])),
 		tuber_flavor = num(m[["Flavor AVG"]]),
 		tuber_texture = num(m[["Texture of tuber after cooking AVG"]]),
 		cooking_class_ = txt(m$Classification),
@@ -95,7 +98,7 @@ The primary objective of evaluating post-harvest traits is obtain information ab
 	# 6=Cooking Type, 7=Darkening, 8=Flesh Color, 9=Taste AVG, 10=Texture AVG
 	ctrl <- r[(hdr + 1L):nrow(r), ]
 	vname <- txt(ctrl[[4]])
-	vcode <- txt(ctrl[[3]])
+	vcode <- clean_cip(ctrl[[3]])
 	keep_c <- !is.na(vname) | !is.na(vcode)
 	ctrl <- ctrl[keep_c, ]
 	vname <- vname[keep_c]
@@ -110,7 +113,7 @@ The primary objective of evaluating post-harvest traits is obtain information ab
 		cooking_time_ = txt(ctrl[[5]]),
 		cooking_type_ = txt(ctrl[[6]]),
 		cooking_darkening_ = txt(ctrl[[7]]),
-		flesh_color_cooked_ = txt(ctrl[[8]]),
+		flesh_color = tolower(txt(ctrl[[8]])),
 		tuber_flavor = num(ctrl[[9]]),
 		tuber_texture = num(ctrl[[10]]),
 		cooking_class_ = NA_character_,

@@ -2,17 +2,12 @@
 # license: GPL (>=3)
 
 ## NOTES
-# On-farm potato tricot, Rwanda, first season (package codes 1-150). Registration coordinates are in Farm_Geolocation as "latitude longitude elevation precision".
-# The spread of coordinates (about 1.50-2.45 S, 29.39-30.02 E) is across the potato districts, so they were kept as farm GPS (geo_from_source TRUE).
-# Varieties are blinded as option A, B and C. The package-to-variety key is not in this download. Each package is expanded to three rows.
-# Questions such as "which variety gives the best yield" name an option. They are not kilogram yields. best_yield_ is TRUE for the option the farmer picked.
-# Farmer name and the separate GPS_Point_Longitude columns are empty. The first form date is a submission date (16/09/2020 is day/month/year), not a verified planting date.
-# Country is Rwanda from the dictionary coverage field. Creator metadata is IITA and CIP.
+# Varieties are blinded as options A, B, and C without a package-to-variety key; best/worst choice questions are encoded as logical indicators.
+# Registration Farm_Geolocation ("lat lon elev precision") is used for farm GPS; form dates are submission timestamps, not planting/harvest dates.
 
 ## ISSUES
-# No variety names and no weighed yield. A randomization list is needed before variety can be filled.
-# Bacterial-wilt and preference questions that are not the best/worst yield or overall choice were not reshaped (see NOT PROCESSED).
-# N/P/K, irrigation, planting date and harvest date are not in the file.
+# Blinded variety codes (A/B/C) lack a randomization key, and no weighed yield is recorded.
+# No fertilizer, irrigation, or planting/harvest dates.
 
 ## NOT PROCESSED
 # Telephone, consent, device IMEI, submission UUID, enumerator fields.
@@ -61,10 +56,6 @@ A challenge observed is the nature of RTB crops which demand more strategic logi
 	lon <- as.numeric(vapply(gps, function(z) z[2], ""))
 	elev <- as.numeric(vapply(gps, function(z) z[3], ""))
 
-	opt <- function(x) {
-		x <- trimws(x)
-		ifelse(grepl("A", x), "A", ifelse(grepl("B", x), "B", ifelse(grepl("C", x), "C", NA)))
-	}
 	# "Option A" / "Option_C" -> A/B/C. Combined answers like "Variety A - Variety B" are not a single winner.
 	one <- function(x) {
 		x <- gsub("_", " ", trimws(x))

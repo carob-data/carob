@@ -2,33 +2,19 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Six vitamin C fieldbooks. The tidy table is the Fieldbook sheet. ASC_FW is ascorbic acid in mg/100 g fresh weight (stored as vitamin_C). DM is percent dry matter. yield_moisture is 100 minus DM. ASC_DW is omitted because it equals ASC_FW * 100 / DM identically across all six sites (one Ccollpaccasa row has ASC_DW = 0 where ASC_FW is NA).
-# Installation: RCBD, 10 plants, plot 2.7 m2, 0.30 m between plants, 0.90 m between rows. Spacing is stored in cm. The abstract says one hill per plot. The installation count is used.
-# Planting and harvest dates are the Crop_management rows of those types. They match the Minimal begin and end dates. Several vine-killing rows repeat the planting date, so that row is not used.
-# Country, admin names, locality, elevation, and coordinates are the Minimal values. The abstract elevations differ (Ccasapata 3766 vs 3765, Sotopampa 3730 vs 3754, Ccollpaccasa 4068 vs 4067, La Victoria 3216 vs 3265, Rangra 4105 vs 3323).
-# The Ccollpaccasa longitude in Minimal is -14.75289 (Atlantic Ocean, 1-digit typo for -74.75289 in the Dataverse bounding box); corrected to -74.75289 with geo_from_source = FALSE for Ccollpaccasa.
-# Soil "Lime" plus sand and clay sums to 100, so Lime is stored as silt. Texture: Franco arcilloso(s) clay loam, Franco arenoso sandy loam, Franco loam.
-# Electrical conductivity is labeled mmh/cm and stored as mS/cm. CaCO3 is percent and stored as g/kg. CEC is Meq/100 g, the same scale as cmol/kg.
-# Field history: cebada and the Sotopampa spelling cabada are barley, haba is faba bean, papa is potato, descanso is fallow (none). crop_rotation runs from season t-5 to t-1, separated with ";" because that is how multiple crop values are checked.
-# Phosphorus and potassium are ppm and are stored as mg/kg.
+# ASC_DW is omitted as redundant (equals ASC_FW * 100 / DM identically across all six sites).
+# Installation sheet specifies 10 plants / 2.7 m2 per plot (abstract states one hill per plot); soil "Lime" (Spanish limo) sums to 100% with sand and clay and is mapped to soil_silt.
+# Ccollpaccasa longitude -14.75289 in Minimal is a 1-digit typo (Atlantic Ocean), corrected to -74.75289 (geo_from_source = FALSE).
 
 ## ISSUES
 # No tuber yield, fertilizer rate, or irrigation statement.
-# La Victoria has no field history.
-# The abstract says the trials were in 2010. Planting was November or December 2009.
-# Mariscal Caceres is the Conayca locality. The abstract names Conayca.
-# Junin, San Agustin, and Mariscal Caceres should be checked against GADM.
-# write_files: missing yield, yield_part, irrigated, K_fertilizer, N_fertilizer, P_fertilizer.
+# Abstract states 2010 trials, but Crop_management planting dates are Nov-Dec 2009 (harvest 2010).
+# La Victoria has no field history; Mariscal Caceres locality is named Conayca in the abstract.
 
 ## NOT PROCESSED
-# Weather_data is empty. The original weather sheet is 30-minute temperature and humidity, with no rain column.
-# Summary by clone, the laboratory layout sheets, and the dictionary.
-# Code Laboratory.
-# Var List mineral names. Those columns are not in the Fieldbook.
-# Total nitrogen is a percentage. soil_N is extractable N in mg/kg, so the percentage is not stored.
-# Exchangeable and soluble cations other than the available P and K above.
-# Soil iron, copper, zinc, boron, and manganese.
-# Dictionary_VitaminC.xls: documentation or a codebook, not an observation table.
+# Weather_data (empty) and original 30-minute temperature/humidity sheets (no rainfall).
+# Summary by clone, laboratory layout sheets, Code Laboratory, and Dictionary_VitaminC.xls.
+# Soluble cations/anions (Ca, Mg, K, Na, Cl, carbonate, bicarbonate, nitrate, sulfate, phosphate) in Soil_analysis.
 
 
 carob_script <- function(path) {
@@ -55,7 +41,7 @@ Breeding efforts for enriching potato tubers with more Zn and Fe are in progress
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
+		carob_completion = 85,
 		carob_effort = 0
 	)
 
@@ -87,6 +73,7 @@ Breeding efforts for enriching potato tubers with more Zn and Fe are in progress
 			hit <- which(trimws(as.character(r5$Abbreviture)) == code)
 			as.numeric(r5$Data1[hit[1]])
 		}
+		sdate <- clean(r5$Data1[trimws(as.character(r5$Abbreviture)) == "SDATE"][1])
 		tex <- trimws(as.character(r5$Data1[trimws(as.character(r5$Abbreviture)) == "STEX"][1]))
 		tex <- c(
 			"Franco arcillosos"="clay loam",
@@ -112,6 +99,8 @@ Breeding efforts for enriching potato tubers with more Zn and Fe are in progress
 			if (is.null(val) || is.na(val) || !nzchar(val)) NA_character_ else crop_name(val)
 		}, "")
 		rotation <- if (all(is.na(hist))) NA_character_ else paste(unname(hist[!is.na(hist)]), collapse=";")
+		adm1 <- carobiner::fix_name(v[["Admin1"]], "title")
+		if (adm1 == "Junin") adm1 <- "Junín"
 		data.frame(
 			trial_id = v[["Short name or Title"]],
 			crop = "potato",
@@ -128,17 +117,19 @@ Breeding efforts for enriching potato tubers with more Zn and Fe are in progress
 			previous_crop = unname(hist[5]),
 			crop_rotation = rotation,
 			country = v[["Country"]],
-			adm1 = carobiner::fix_name(v[["Admin1"]], "title"),
+			adm1 = adm1,
 			adm2 = carobiner::fix_name(v[["Admin2"]], "title"),
 			adm3 = carobiner::fix_name(v[["Admin3"]], "title"),
 			location = carobiner::fix_name(v[["Locality"]], "title"),
 			elevation = as.numeric(v[["Elevation"]]),
 			latitude = as.numeric(v[["Latitude"]]),
 			longitude = as.numeric(v[["Longitude"]]),
-			planting_date = as.character(as.Date(r3$Date[r3$Intervention_type == "Planting"][1])),
-			harvest_date = as.character(as.Date(r3$Date[r3$Intervention_type == "Harvest"][1])),
+			planting_date = as.character(as.Date(r3$Date[r3[["Intervention type"]] == "Planting"][1])),
+			harvest_date = as.character(as.Date(r3$Date[r3[["Intervention type"]] == "Harvest"][1])),
+			soil_sample_date = sdate,
 			soil_pH = soil("SOILPH"),
 			soil_SOM = soil("ORGM"),
+			soil_N_total = soil("NITR") * 10000,
 			soil_P = soil("PHOS"),
 			soil_K = soil("POT"),
 			soil_sand = soil("SAND"),
@@ -148,6 +139,16 @@ Breeding efforts for enriching potato tubers with more Zn and Fe are in progress
 			soil_EC = soil("SOILEC"),
 			soil_CaCO3 = soil("CACO3") * 10,
 			soil_CEC = soil("SCEC"),
+			soil_Ca_exch = soil("EXCA2"),
+			soil_Mg_exch = soil("EXMG2"),
+			soil_K_exch = soil("EXK"),
+			soil_Na_exch = soil("EXNA"),
+			soil_BS = soil("BSAT"),
+			soil_Fe = soil("SOILFE"),
+			soil_Cu = soil("SOILCU"),
+			soil_Zn = soil("SOILZN"),
+			soil_B = soil("SOILB"),
+			soil_Mn = soil("SOILMN"),
 			on_farm = FALSE,
 			is_survey = FALSE,
 			geo_from_source = TRUE
@@ -163,7 +164,7 @@ Breeding efforts for enriching potato tubers with more Zn and Fe are in progress
 		"TVIT200912_SOTOP_Stability_Field.xls"
 	)
 	d <- do.call(rbind, lapply(files, function(bn) one(ff[basename(ff) == bn])))
-	# Fix workbook typo: Ccollpaccasa longitude -14.75289 (Atlantic) -> -74.75289 (Dataverse box)
+	# Fix workbook typo: Ccollpaccasa longitude -14.75289 (Atlantic) -> -74.75289
 	i_cc <- !is.na(d$longitude) & abs(d$longitude - (-14.75289)) < 0.01
 	d$longitude[i_cc] <- -74.75289
 	d$geo_from_source[i_cc] <- FALSE
