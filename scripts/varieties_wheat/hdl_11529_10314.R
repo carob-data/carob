@@ -26,6 +26,26 @@ carob_script <- function(path) {
 	d <- proc_wheat(ff)
 	
 	d$wide$maturity_days[d$wide$maturity_days > 400] <- NA
+	
+	# Fix misplaced coordinates sourced from GeoNames
+	# Gemmeiza A.R.S. (Egypt)  -> lon/lat were swapped
+	# https://www.geonames.org/360993
+	# https://www.geonames.org/1185128
+	
+	geo_fix <- data.frame(
+		country  = c("Egypt", "Bangladesh"),
+		location = c("Gemmeiza A.R.S.", "Rajshahi A.R.S."),
+		lon_new  = c(31.1256, 88.6011),
+		lat_new  = c(30.7892, 24.3739)
+	)
+	
+	w <- d$wide
+	i <- match(paste(w$country, w$location), paste(geo_fix$country, geo_fix$location))
+	k <- !is.na(i)
+	w$longitude[k] <- geo_fix$lon_new[i[k]] 
+	w$latitude[k]  <- geo_fix$lat_new[i[k]] 
+	d$wide <- w
+	
 	carobiner::write_files(path, meta, d$wide, d$long)
 }
 
