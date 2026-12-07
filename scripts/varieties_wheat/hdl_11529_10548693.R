@@ -22,10 +22,28 @@ carob_script <- function(path) {
 		treatment_vars = "variety_code"
  	)
 
-
-
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
 	d <- proc_wheat(ff)
+	
+	#fixing coordinates which are off from reported location name
+	#points was about 95 km off
+	r <- which(d$wide$location == "Rajshahi A.R.S.")
+	d$wide$longitude[r] <- 88.60
+	d$wide$latitude[r] <- 24.37
+	
+	# Anguthi village, Uttar Pradesh (Google Maps); longitude was rounded to 78, 27.27
+	a <- which(d$wide$location == "Anguthi Kaveri Seed")
+	d$wide$longitude[a] <- 77.88
+	d$wide$latitude[a] <- 27.17
+	
+	# Nobaria agricultural area (Google Maps)
+	n <- which(d$wide$location == "Nobaria")
+	d$wide$longitude[n] <- 30.23
+	d$wide$latitude[n] <- 30.69
+	
+	d$wide$geo_source <- NA
+	d$wide$geo_source[d$wide$location %in% c("Rajshahi A.R.S.", "Anguthi Kaveri Seed", "Nobaria")] <- "Google Maps"
+	d$wide$geo_from_source[d$wide$location %in% c("Rajshahi A.R.S.", "Anguthi Kaveri Seed", "Nobaria")] <- FALSE
+	
 	carobiner::write_files(path, meta, d$wide, d$long)
 }
-
