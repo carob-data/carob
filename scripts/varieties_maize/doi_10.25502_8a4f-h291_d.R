@@ -8,7 +8,7 @@
 # Striga counts and damage ratings at 8 and 10 WAP are in the long table (weed_density, weed_severity).
 
 ## ISSUES
-# 2021 Mokwa has two different records for every plot (other location or trial?); kept as two trials.
+# 2021 Mokwa has two different records for every plot (paper counts one environment: 21 infested in all); kept as two trials.
 # 2019 Mokwa: entry 36 (local check) has a third, different record for 3 plots; kept, plot_id suffixed.
 # Rep 3 equals rep 1 for all (2014: 39 of 40) entries of Abuja 2011, 2014, 2016: copies; both set NA, rows kept.
 # Other copies (all 10 traits identical): 3 plots Abuja = Mokwa 2014, entry 27 Mokwa 2018 (EASP only); set NA.
@@ -56,10 +56,10 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		treatment_vars = "variety;striga_infected",
 		response_vars = "yield;anthesis_days;silking_days;asi;ear_plant;ear_aspect;weed_density;weed_severity",
 		notes = NA,
-		carob_contributor = NA,
+		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-07",
 		carob_completion = 90,
-		carob_effort = 0.25,
+		carob_effort = 0.3,
 		carob_LLM = "claude-opus-5-5"
 	)
 
