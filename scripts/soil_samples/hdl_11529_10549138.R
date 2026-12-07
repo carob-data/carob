@@ -71,7 +71,13 @@ A subset of samples were also subjected to wet chemistry analysis, and results w
 		variable = c("soil_Al", "soil_B", "soil_Ca", "soil_Fe", "soil_K", "soil_Mg", "soil_Mn", "soil_Na", "soil_S"),
 		method = "Mehlich3 (estimated from spectroscopy)"
 	)
-	  
+	 
+	# Row with lon 29.47, lat -2.92 and no adm1-adm3 falls ~8-10 km inside Burundi
+	# No admin info to recover the true location -> set to NA.
+	i <- which(d$longitude == 29.47 & d$latitude == -2.92 & is.na(d$adm1))
+	d$longitude[i] <- NA
+	d$latitude[i]  <- NA
+	 
 	carobiner::write_files(path, meta, d, var_meta=soilmeta)
 }
 
