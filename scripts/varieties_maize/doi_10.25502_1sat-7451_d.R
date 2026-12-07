@@ -8,7 +8,8 @@
 # striga_infested_dictionary.csv is the codebook; used for comments only.
 
 ## ISSUES
-# 110 records in 53 groups have all 27 traits identical to another plot (copies); 95 set to NA, rows kept. Check.
+# 110 records in 53 groups (same entry, other site or rep) have all 27 traits identical: copies; 95 set NA, rows kept (Abuja 2017 kept).
+# Striga treated as a weed throughout: counts as weed_density, damage ratings (1-9) as weed_severity.
 # Number of rows per plot not stated; per-ha values assume 2 rows x 4 m x 0.75 m (6 m2). Check.
 # YIELD/FWT factor differs by site (Abuja 2017 x1.3, Ina x2 of the others): harvest area or computation differs; kept.
 # Paper's period 2 and 3 yield means equal the data's ERA 3 and 2 means (swapped); data kept.
@@ -51,12 +52,12 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		design = "9 x 6 lattice, 3 replicates; plots 4 m long, rows 0.75 m apart",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;ear_aspect;ear_plant;cob_density;plant_density;disease_incidence;pest_severity;weed_density",
+		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;ear_aspect;ear_plant;cob_density;plant_density;disease_incidence;weed_severity;weed_density",
 		notes = NA,
-		carob_contributor = NA,
+		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-07",
 		carob_completion = 95,
-		carob_effort = 0.2,
+		carob_effort = 0.5,
 		carob_LLM = "claude-opus-5-5"
 	)
 
@@ -155,8 +156,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		DAP = rep(c(56L, 70L), each=nrow(r1)),                      # 8 and 10 weeks after planting
 		weed_species = "Striga hermonthica",
 		weed_density = c(r1$CO1, r1$CO2) / parea * 10000,            # emerged Striga plants per plot (codebook) -> plants/ha
-		pest_species = "Striga",
-		pest_severity = as.character(c(r1$RAT1, r1$RAT2)),           # damage rating: 1 = no damage, 9 = severe damage or death (paper)
+		weed_severity = as.character(c(r1$RAT1, r1$RAT2)),           # damage rating: 1 = no damage, 9 = severe damage or death (paper)
 		severity_scale = "1-9"
 	)
 	d1long <- d1long[!rep(copied, 2), ]                              # copied records (see d1) dropped
