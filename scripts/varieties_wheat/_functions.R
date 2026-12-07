@@ -778,12 +778,10 @@ proc_wheat <- function(ff) {
 		"Egypt", "Giza Res. Inst.", 30.0247, 31.1922, NA, # Giza ARC (source 31N 30E had lat/lon swapped)
 		"Egypt", "Qualubiya, Fcri", 30.1333, 31.2667, NA, # Bahtim FCRI/ARC (matches Bahtim, Fcri; source 30N 27E is 400 km W in desert)
 		"Turkey", "Ankara Universty Haymana", 39.43111, 32.49556, 10000, # https://en.wikipedia.org/wiki/Haymana (source 39d60'N 32d60'E)
-		"Iraq", "Al-Tuwaitha", 33.1995, 44.5119, NA, # https://bamwor.com/en/countries/iraq/cities/qaryatattuwaythah
 		"Iran", "Kelardasht Cereal Res.", 36.4833, 51.1, NA, # google (matches Kelardasht, Spii)
 		"Zambia", "Malashi-Mpika", -11.78333, 31.45, NA, # from other records in this group (source 9S 31E is ~300 km N)
 		"Norway", "Staur Exp. Stn.", 60.71804, 11.19414, 7000, # https://en.wikipedia.org/wiki/Stangebyen; Staur farm ~7 km W (https://snl.no/Staur)
 		"Libya", "Kufra Production Project", 24.183, 23.283, NA, # Kufra center-pivot project (source 25N 23E is ~94 km N)
-		"Indonesia", "Sulawesi-Malino", -5.2489, 119.8567, NA, # Malino, Gowa, South Sulawesi (alt ~1300 m)
 		"Cameroon", "Ira-Bambui/upper Farm", 6.066, 10.266, NA, # IRAD Bambui Upper Farm (alt ~2000 m)
 		"India", "Rrs, Faridkot", 30.6763, 74.7504, NA, # PAU RRS Faridkot (source 30d60'N 74d60'E)
 		"Spain", "Cida \"\"las Torres\"\"", 37.5167, -5.9667, NA, # IFAPA Centro Las Torres, Alcala del Rio (matches Cida-Las Torres; alt 8 m)
@@ -794,7 +792,6 @@ proc_wheat <- function(ff) {
 		"Argentina", "Criadero Buck", -38.3333, -59.6667, NA, # matches Jose Buck in this group (source 59W missing 40' W, ~58 km E)
 		"Italy", "S. Michele", 39.397, 9.088, NA, # AGRIS Sardegna Azienda San Michele, Ussana (source 39d10'N 9E is in sea/Cagliari)
 		"India", "Rars Shillangami Nagaon", 26.3547, 92.6303, NA, # AAU RARS Shillongani, Nagaon, Assam (source 26N 90d45'E is ~190 km W)
-		"Bangladesh", "Ishurdi Reg. A.R.S.", 24.150, 89.067, NA, # BARI RARS Ishurdi, Pabna (source 24d25'N 89E is ~30 km N)
 		"Nigeria", "Kadawa", 11.65, 8.43, NA, # IAR/ABU Kadawa Irrigation Res. Stn., Kano (source 12N 8d36'E is ~43 km N)
 		"Thailand", "Maejo University", 18.8953, 99.0136, NA, # Maejo University, Chiang Mai (source 18d39'N 99E is ~28 km S)
 		"China", "Cheng De Inst. of Agric. Sci.", 40.954, 117.963, NA, # Chengde, Hebei (source 41d57'N has 1-deg lat typo, ~113 km N)
@@ -832,10 +829,29 @@ proc_wheat <- function(ff) {
 
 	# Other stations with whole-degree coordinates in Loc_data whose exact farm pin could not be verified:
 	# Criadero Thomas (Argentina, -36, -60), Pannar (South Africa, -26.33, 29), Unsan (North Korea, 39.38, 126),
-	# Plant Immunology Lab. (Kazakhstan, 43.5, 75), Anguthi Kaveri Seed (India, 27d16'N 77d60'E),
+	# Plant Immunology Lab. (Kazakhstan, 43.5, 75),
 	# Nadirogullari Farm (Turkey, 38.13, 41), Junhu (China, 43d60'N 87d1'E), Oldafo (Zimbabwe, -19.75, 30).
 	# Note: ~31 other single-whole-degree stations (e.g. Kulumsa, Pantnagar, Zamorano, Chokwe, Miramar, Volcani)
 	# genuinely lie within ~1-14 km of a whole-degree meridian/parallel, so blanket 111 km uncertainty is not applied.
+
+	gnew <- data.frame(
+		country = c("Egypt", "Egypt", "Bangladesh", "India", "Egypt", "Italy", "Nepal", "Sudan", "Zambia", "Iraq", "Bangladesh",
+			"Indonesia", "Kenya", "Thailand", "Iran", "Iran", "France", "Iran", "India"),
+		location = c("Nobaria", "Gemmeiza A.R.S.", "Rajshahi A.R.S.", "Anguthi Kaveri Seed", "Sakha", "Argelato", "Khumaltar A.R.I.", "Hudeiba", "Mt Makulu Research Sta", "Al-Tuwaitha", "Ishurdi Reg. A.R.S.", "Sulawesi-Malino", "Npbrc-Njoro", "Phrae", "Darab Agric. Res. Stn.",
+			"Parsabad, Moghan Ars -Spii", "Allonnes", "Zabol, Zahak Stn., Spii", "Karnal, Rice Farm, Syngenta"),
+		lon = c(30.23, 31.1256, 88.6011, 77.88, 30.9472, 11.3436, 85.3289, 33.9333, 28.2717, 44.5119, 89.0628, 119.8567, 35.9444, 100.1411, 54.5406,
+			47.9175, 1.6561, 61.6803, 76.9844),
+		lat = c(30.69, 30.7892, 24.3739, 27.17, 31.0889, 44.6401, 27.6547, 17.55, -15.5706, 33.1994, 24.1306, -5.2475, -0.33, 18.1458, 28.7517,
+			39.6483, 48.3306, 30.8939, 29.6919)
+	)
+	for (k in seq_len(nrow(gnew))) {
+		i <- which(d$country == gnew$country[k] & d$location == gnew$location[k])
+		if (length(i) > 0) {
+			d$longitude[i] <- gnew$lon[k]
+			d$latitude[i] <- gnew$lat[k]
+			d$geo_from_source[i] <- FALSE
+		}
+	}
   
 	tolow <- function(x) if (is.null(x)) NULL else tolower(x)
 
