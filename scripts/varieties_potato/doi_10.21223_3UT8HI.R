@@ -1,23 +1,16 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Fresh-weight mineral columns (mg/100g FW) are omitted because they equal DW * PDM / 1000; dry-weight minerals (mg/kg DW) are converted to mg/g DW.
-# All rows are from Puno; "Huancavelica" treatment labels denote the chuño processing method, not a second trial site. Site/layout metadata is from TMIN200712_PUNO_Fresh_Bitter_Potatoes.xls.
-
 ## ISSUES
-# White chuño treatments have very low tuber_K (0.046-0.54 mg/g DW vs 12.4-17.3 fresh) due to K leaching during chuño washing; genuine in raw data.
-# Abstract says CRD; Installation says two-way factorial (kept).
-# No planting/harvest dates, yield, fertilizer, or irrigation reported.
-# Material list (12 accession names) does not match the 4 variety names in the data file and was not joined.
+# White chuño has very low tuber K (0.05-0.3 mg/g), below the normal range, because washing removes K. Kept as recorded.
+# Planting and harvest dates are the begin and end dates of the Minimal sheet.
 
 ## NEW VARIABLES
-# processing_: fresh tubers vs chuño processing treatment.
+# processing: fresh tubers, or black or white chuño (freeze-dried) made in Puno or Huancavelica.
 
 ## NOT PROCESSED
-# 02_Material_list and fieldbook Material List: names do not match the 4 varieties in the data file.
-# 03_Data_dictionary.xlsx, Lists, Notes, Summary by clone, Minerals, data ok, Numeration, Code laboratory.
-
+# 02_Material_list: no accession names or breeder codes ("-") for the four varieties.
+# 03_Data_dictionary.xlsx and the Excel sheets Lists, Notes, Summary by clone, Minerals, data ok.
 
 carob_script <- function(path) {
 
@@ -35,16 +28,16 @@ Four native varieties of bitter potatoes were used to analyze mineral concentrat
 		data_organization = "CIP",
 		publication = NA,
 		project = NA,
-		design = "Two-way Factorial Design",
+		design = "factorial CRD",
 		data_type = "experiment",
-		treatment_vars = "variety;processing_",
+		treatment_vars = "variety;processing",
 		response_vars = "yield_moisture;tuber_Fe;tuber_Zn",
 		notes = NA,
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Maryam Yahya",
+		carob_date = "2026-12-07",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 80,
-		carob_effort = 0
+		carob_completion = 90,
+		carob_effort = 1
 	)
 
 	f <- ff[basename(ff) == "01_Data_minerals_Puno_Fresh_Bitter_2007.xlsx"]
@@ -58,7 +51,7 @@ Four native varieties of bitter potatoes were used to analyze mineral concentrat
 		crop = "potato",
 		variety = variety,
 		treatment = paste(variety, processing),
-		processing_ = processing,
+		processing = processing,
 		rep = as.integer(r$REP),
 		country = "Peru",
 		adm1 = "Puno",
@@ -75,7 +68,7 @@ Four native varieties of bitter potatoes were used to analyze mineral concentrat
 		row_spacing = 1 * 100,
 		seed_density = 33333,
 		yield_moisture = 100 - as.numeric(r$PDM),
-		# Dry-weight minerals converted from mg/kg to mg/g (terminag standard); FW columns are DW * PDM / 1000
+		# Dry-weight minerals converted from mg/kg to mg/g (terminag standard)
 		tuber_Fe = as.numeric(r$FeDW) / 1000,
 		tuber_Mn = as.numeric(r$MnDW) / 1000,
 		tuber_B = as.numeric(r$BDW) / 1000,
@@ -97,6 +90,12 @@ Four native varieties of bitter potatoes were used to analyze mineral concentrat
 		tuber_Co = as.numeric(r$CODW) / 1000,
 		tuber_Ni = as.numeric(r$NIDW) / 1000,
 		on_farm = FALSE,
+		planting_date = "2007-12-11",
+		harvest_date = "2008-06-15",
+		irrigated = NA,
+		N_fertilizer = as.numeric(NA),
+		P_fertilizer = as.numeric(NA),
+		K_fertilizer = as.numeric(NA),
 		is_survey = FALSE
 	)
 
