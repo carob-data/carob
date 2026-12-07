@@ -67,7 +67,7 @@ Long-term farmers’ participatory researchers managed trails aimed to improve t
 		project = "SRFSI",
 		design = "on-farm, farmers as replicates, unbalanced",
 		data_type = "on-farm experiment",
-		treatment_vars = "land_prep_method;planting_method;rabi_land_prep_method",
+		treatment_vars = "land_prep_method;planting_method",
 		response_vars = "yield;dmy_residue;dmy_total",
 		notes = NA,
 		carob_contributor = "Stella Muthoni",
@@ -150,9 +150,9 @@ Long-term farmers’ participatory researchers managed trails aimed to improve t
 	d2$land_prep_method <- c(CTTPR="puddled", UPTPR="not puddled", ZTDSR="none")[d2$est]
 	d2$planting_method <- c(CTTPR="transplanting", UPTPR="transplanting", ZTDSR="direct seeding")[d2$est]
 	# tillage of the following rabi crop: from the code suffix (2014-15); else paper Table 2 (T1 CT, T2-T4 ZT)
-	d2$rabi_land_prep_method <- ifelse(d2$est == "CTTPR", "conventional", "none")
-	d2$rabi_land_prep_method[grepl("-CT[MW]$", d2$treatment)] <- "conventional"
-	d2$rabi_land_prep_method[grepl("-ZT[MW]$", d2$treatment)] <- "none"
+	#d2$rabi_land_prep_method <- ifelse(d2$est == "CTTPR", "conventional", "none")
+	#d2$rabi_land_prep_method[grepl("-CT[MW]$", d2$treatment)] <- "conventional"
+	#d2$rabi_land_prep_method[grepl("-ZT[MW]$", d2$treatment)] <- "none"
 	d2$tmnt_no <- NULL
 
 ## dates come as Excel serial numbers or as dd-mm-yy / dd.mm.yyyy text
