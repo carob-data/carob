@@ -268,6 +268,64 @@ This database compiles a globally representative, meta-analysis–ready collecti
 	
 	d$planting_date[which(d$planting_date>2026)] <- NA
 	
+	# Fix whole-degree / misplaced coordinates - sourced from GeoNames
+	# Coimbatore -> https://www.geonames.org/1273865
+	# Amol (RRI Iran, lat 36.0) -> https://www.geonames.org/143534
+	# Idete, Kilombero (lat -9..-4 sequence) -> https://www.geonames.org/159516
+	# Khunti (was in Uttarakhand; Jharkhand centroid) -> https://www.geonames.org/1266622
+	# Lohardaga (Jharkhand centroid) -> https://www.geonames.org/1264839
+	# Meerut (had Aligarh coords) -> https://www.geonames.org/1263214
+	# SKUAST Jammu (34.35 = Kashmir) -> https://www.geonames.org/1269321
+	# IGKV Raipur (was in Maharashtra) -> https://www.geonames.org/1258980
+	# NARC Islamabad (33.4, 73.8) -> https://www.geonames.org/1176615
+	# Miryang (lat 36.6) -> https://www.geonames.org/1841149
+	# Doho rice scheme (was in Kasese) -> https://www.geonames.org/11433663
+	# Sakha ARS (lat/lon swapped); Sakha -> https://www.geonames.org/349808
+	
+	geo_fix <- data.frame(
+		pattern = c("Tamil Nadu Agricultural University", "Pantnagar", "Pantnagar", "Pantnagar",
+					"Amol Township", "Faisalabad", "Idete", "Banaras Hindu University",
+					"BHU Agriculture Research farm", "New Delhi", "Khunti", "Khunthi",
+					"Lohardaga", "Ranchi", "Meerut", "Sher-e-Kashmir", "Raipur", "Pusa",
+					"D-block", "Islamabad", "Mingora", "IRRI", "COTARROZ", "Miryang", "Doho",
+					"Chiang Mai", "Sakha", "Sakha", "Dakawa", "Rice Research Institute",
+					"Gazipur", "Bario", "kalalan", "Bekenu", "Batu Niah", "Sebauh", "Sibuti",
+					"Seterus"),
+		lat_old = c(11, 29, 29, 29.0158, 36, 31, NA, 25.3, 25.18, 28.9667, 29.92, 23.69,
+					23.69, 23.69, 27.9326, 34.3488, 20.2333, 25.9833, 22.65, 33.4, 34.6,
+					13.954, 39.02, 36.6, 0.264, 18.7833, 30.9533, 31.1167, -7.4262, 23.859,
+					23.85, 4.755, 4.755, 4.755, 4.755, 4.755, 4.755, 4.755),
+		lon_old = c(77, 79.29, 79.05, 79.3, 52.05, 73, NA, 88.05, 80.3, 77.1667, 78.57, 85.27,
+					85.27, 85.27, 78.1008, 74.4, 79.2667, 84.6667, 88.9, 73.8, 73.2167,
+					121.339, -9.03, 128.75, 30.122, 98.0833, 31.1219, 31.0667, 37.7004, 90.824,
+					90.82, 115, 115, 115, 115, 115, 115, 115),
+		lat_new = c(11.0056, 29.022, 29.022, 29.022, 36.4697, 31.429, -8.1, 25.2643, 25.2643,
+					28.6333, 23.0761, 23.0761, 23.4331, 23.34, 28.98, 32.7353, 21.2333, 25.98,
+					22.9686, 33.7215, 34.7801, 14.1699, 39.0394, 35.4933, 0.9244, 18.7833,
+					31.1219, 31.0889, -6.4348, 23.9908, 23.9908, 3.7406, 3.9861, 4.0539, 3.8,
+					3.1167, 4.0414, NA),
+		lon_new = c(76.9661, 79.4932, 79.4932, 79.4932, 52.3508, 73.075, 36.4833, 82.9938,
+					82.9938, 77.1667, 85.2781, 85.2781, 84.68, 85.31, 77.7064, 74.8617, 81.6333,
+					85.68, 88.4924, 73.0433, 72.3293, 121.244, -8.7397, 128.7489, 34.0072, 98.95,
+					30.9533, 30.9472, 37.5387, 90.4018, 90.4018, 115.4639, 115.525, 113.8441,
+					113.75, 113.2667, 113.8119, NA)
+	)
+	
+	for (j in seq_len(nrow(geo_fix))) {
+		f <- geo_fix[j, ]
+		# rows in d whose location contains the pattern...
+		m <- grepl(f$pattern, d$location, fixed = TRUE)
+		# ...and that still have the old (wrong) coordinates
+		if (!is.na(f$lat_old)) {
+			m <- m & abs(d$latitude - f$lat_old) < 1e-3 & abs(d$longitude - f$lon_old) < 1e-3
+		}
+		m[is.na(m)] <- FALSE
+		# replace with corrected coordinates
+		d$latitude[m]  <- f$lat_new
+		d$longitude[m] <- f$lon_new
+		if (sum(m) == 0) message("no match: ", f$pattern, " ", f$lat_old, ", ", f$lon_old)
+	}
+	
 	d <- unique(d)
 	
 	carobiner::write_files(path, meta, d)
