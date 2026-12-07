@@ -9,7 +9,8 @@
 
 ## ISSUES
 # Entries 52, 125 and 155 have a different line name at some sites (e.g. TZEEQI 463 vs 467); kept as reported.
-# Data label all 6 TZEEQI 7, 11, 60, 134, 294, 321 as "Check"; paper calls 4 of them testers. All set is_check.
+# Data label TZEEQI 7, 11, 60, 134, 294, 321 as "Check"; paper calls 4 of them testers (described in variety_traits).
+# Striga treated as a weed throughout: counts as weed_density, damage rating (1-9) as weed_severity.
 # Mokwa 2019: blocks 13 and 26 each hold plots of both reps; rep/block kept as reported.
 # 10 Mokwa entries have identical Striga, ear aspect and yield values in both reps (copies?). Kept.
 # Emerged Striga at 8 WAP is 0 on all Mokwa 2020 plots (possibly not recorded); kept as 0.
@@ -18,7 +19,6 @@
 # Planting and harvest dates not reported (year only); on_farm, irrigated and yield moisture not stated; left NA.
 
 ## NEW VARIABLES
-# is_check: entry labelled "Check" in the data, logical (checked: variety_type, variety_traits, rank_score)
 # ear_plant: ears per plant (ears / plants in the plot), ratio (checked: cob_density = per ha, plant counts not given; ear_aspect)
 
 ## NOT PROCESSED
@@ -45,12 +45,12 @@ Phenotypic data of 169 extra-early maturing quality protein maize  evaluated und
 		design = "13 x 13 lattice, 2 replicates; single-row plots 3 m x 0.75 m",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;ear_aspect;ear_plant;pest_severity;weed_density",
+		response_vars = "yield;ear_aspect;ear_plant;weed_severity;weed_density",
 		notes = NA,
-		carob_contributor = NA,
+		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-07",
 		carob_completion = 100,
-		carob_effort = 0.25,
+		carob_effort = 0.5,
 		carob_LLM = "claude-opus-5-5"
 	)
 
@@ -69,7 +69,6 @@ Phenotypic data of 169 extra-early maturing quality protein maize  evaluated und
 		block_id = as.character(r1$BLOCK),
 		variety_code = as.character(r1$Entry),                       # entry number (codebook: ENTRY, genotypes)
 		variety = trimws(sub("^ *Check [0-9]: *", "", r1$Pedigree)), # line name without the "Check n:" prefix
-		is_check = grepl("Check", r1$Pedigree),
 		ear_aspect = r1$EASP,                                        # 1 = excellent, 9 = only one or no grain on a single ear (codebook)
 		ear_plant = r1$EPP,                                          # ears per plant in the plot (codebook)
 		yield = r1$YIELD                                             # grain yield, kg/ha (codebook)
@@ -126,8 +125,7 @@ Phenotypic data of 169 extra-early maturing quality protein maize  evaluated und
 		DAP = rep(c(56L, 70L), each=nrow(r1)),                      # 8 and 10 weeks after planting
 		weed_species = "Striga hermonthica",
 		weed_density = round(10^c(r1$CO1S, r1$CO2S) - 1) / 2.25 * 10000,
-		pest_species = "Striga",
-		pest_severity = c(rep(NA, nrow(r1)), as.character(r1$STRIGA))   # damage rating 1-9 at 10 WAP: 1 = normal growth, 9 = plant dead, no ear (paper)
+		weed_severity = c(rep(NA, nrow(r1)), as.character(r1$STRIGA))   # damage rating 1-9 at 10 WAP: 1 = normal growth, 9 = plant dead, no ear (paper)
 	)
 
 	d <- merge(d1, geo, by="location", all.x=TRUE)
