@@ -8,7 +8,7 @@
 # data_dictionary.csv is the codebook (copied from the infested set: lists Striga columns not in the data); used for comments only.
 
 ## ISSUES
-# 7 records in 3 groups (same entry, other reps) have all 22 traits identical; 4 later copies set to NA, rows kept. Check.
+# 7 records in 3 groups (same entry and site, other reps) have all 22 traits identical: copies; all 7 set NA (original unknown), rows kept.
 # Number of rows per plot not stated; per-ha values assume 2 rows x 4 m x 0.75 m (6 m2). Check.
 # YIELD/FWT factor differs by site (Abuja 2017 x1.3, Ina x2 of the others): harvest area or computation differs; kept.
 # Plants harvested exceed plant stand on 80 plots (Abuja 2018: 50, Ina: 28); kept as reported.
@@ -52,10 +52,10 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		treatment_vars = "variety",
 		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;ear_plant;cob_density;plant_density;disease_incidence",
 		notes = NA,
-		carob_contributor = NA,
+		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-07",
 		carob_completion = 95,
-		carob_effort = 0.1,
+		carob_effort = 0.25,
 		carob_LLM = "claude-opus-5-5"
 	)
 
@@ -100,10 +100,10 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		disease_incidence = 100 * r1$E_ROT / r1$E_HARV,              # % of harvested ears with rot (codebook: E_ROT, number of ears with rot)
 		grain_moisture = r1$MOIST                                    # % at harvest (codebook)
 	)
-	# records whose 22 measured values all equal another plot's (same entry and site, other rep): copies; the first is kept
+	# records whose 22 measured values all equal another plot's (same entry and site, other rep): copies; all blanked, as the original is unknown
 	traits <- c("YIELD", "PLST", "POLLEN", "DYSK", "ASI", "PLHT", "EHT", "RL", "RL_PERC", "RL_TRANS", "SL", "SL_PERC", "SL_TRANS", "HUSK", "PLASP", "PL_HARV", "E_HARV", "EASP", "E_ROT", "MOIST", "FWT", "EPP")
 	tkey <- apply(r1[, traits], 1, paste, collapse="_")
-	copied <- duplicated(tkey)
+	copied <- duplicated(tkey) | duplicated(tkey, fromLast=TRUE)
 	measured <- c("yield", "plant_density", "cob_density", "ear_plant", "anthesis_days", "silking_days", "asi", "plant_height", "ear_height", "root_lodging", "stalk_lodging", "husk", "aspect", "ear_aspect", "disease_incidence", "grain_moisture")
 	d1[copied, measured] <- NA
 	d1$root_lodging <- as.character(d1$root_lodging)                 # terminag type is character
