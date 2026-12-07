@@ -8,7 +8,9 @@
 # Aman 2012 data are per main plot (rep x sowing); all later seasons per subplot.
 
 ## ISSUES
-# Rabi files may have swapped years: maize "2013-14" and sunflower "2013-15" match the paper's 2012-13 means. File years kept.
+# Rabi years may be swapped: maize "2013-14" by sowing (7.86, 8.65, 7.52, 6.89 t/ha) matches paper 2012-13 (7.9, 8.6, 7.5, 6.9),
+#   but maize "2012-13" does not match paper 2013-14 and sunflower fits neither year well. File years kept.
+# "Biomass_Aus 2014" is identical to "Biomass_Aus 2013"; only used as aus 2013.
 # Aman 2012 yield by sowing (4.7, 3.6, 3.8, 3.8 t/ha) differs from paper Table 5 (3.7, 3.9, 4.7, 4.3). Kept.
 # Aus 2014 yield and 1000-grain weight headers are swapped; values assigned by range (yield matches Table 5).
 # Sunflower 2013-14 stover columns copy 2012-13: dmy_residue and harvest_index left NA.
@@ -19,25 +21,24 @@
 # Two irrigation tables per rabi season disagree (e.g. 25.7 vs 76.7 mm); the version with totals is used.
 # Water-depth dates have wrong years; dates rebuilt as sowing + 21 d transplanting + DAT. Check.
 # Paper: first-year aus sowings 1-2 delayed up to 6 d; nominal dates used for planting_date.
-# Rice ZnSO4 S and Zn fractions assume the terminag ZnSO4 form; hydrate form not stated.
 # Herbicide rate 125 g/ha (product or a.i. not stated) not stored.
 # irrigated set from the paper: rabi and 20 March aus irrigated, other rice rainfed. Check.
 # Paper coordinates (22°46'38.02", 90°38'74.5") invalid; read as decimal degrees (on PSTU campus).
 # Weather: wind 2013-14 about 3x 2012 values; site rainfall differs from BMD series. Kept as reported.
 # field_water_depth 104 and 108 cm in two aus 2013 plots on 2013-07-29 (paper: up to ~50 cm); kept.
 # crop_rotation and rabi_mulch are NA for aman 2012 (first crop, before the systems started).
-# "6.1 1" sunshine value (2013) unreadable, set NA.
+# "6.1 1" sunshine value (2014-05-03) unreadable, set NA.
+# Rice tiller density as stem_density (tillers are stems); values up to 6.8 million/ha exceed the terminag limit but are plausible for rice.
+# Rice zinc sulphate taken as heptahydrate (22.7% Zn, 11.1% S), as the rabi Zn and S rates imply; gypsum 18.6% S.
 
 ## NEW VARIABLES
 # spikelets_per_panicle: spikelets per panicle, count (checked: grains_per_spike, spike_density)
-# tiller_density: tillers per ha (checked: tiller_number = per plant)
 # dmy_dead_leaves: dead leaf dry matter, kg/ha (checked: dmy_leaves = green leaves here)
 # cobs_per_plant: maize cobs per plant (checked: cob_density, ear terms)
 # grains_per_cob: kernels per cob (checked: grains_per_spike)
 # cob_length: cob length, cm (checked: panicle_length, spike terms)
 # cob_diameter: cob diameter, cm (checked: stem_diameter)
 # head_diameter: sunflower head diameter, cm (checked: stem_diameter)
-# seed_set: % of sunflower head area with filled achenes (checked: spikelet_fertility, grain_fill)
 # grains_per_head: achenes per sunflower head (checked: grains_per_spike)
 # rabi_mulch: straw mulch treatment of the system's rabi crop, kg/ha, on all records (checked: mulch, mulch_type)
 # sunshine_duration: bright sunshine, h/day (checked: srad, weather variables)
@@ -76,11 +77,11 @@ The cropping intensity and productivity of the coastal zone of Bangladesh is muc
 		treatment_vars = "planting_date;crop_rotation;rabi_mulch",
 		response_vars = "yield;dmy_residue;harvest_index;spike_density",
 		notes = NA,
-		carob_contributor = NA,
+		carob_contributor = "Stella Muthoni",
 		carob_LLM = "Claude Opus 5.5",
 		carob_date = "2026-12-03",
-		carob_completion = 75,
-		carob_effort = 1.0
+		carob_completion = 80,
+		carob_effort = 1.5
 	)
 
 	f1 <- ff[basename(ff) == "Yield & yield cont char_Aman 2012.xlsx"]
@@ -140,7 +141,7 @@ The cropping intensity and productivity of the coastal zone of Bangladesh is muc
 	r15 <- carobiner::read.excel(f15, col_names=FALSE, col_types="text", na=nas)  # aus 2013 LAI per stage, first and last sowing
 	r16 <- carobiner::read.excel(f16, col_names=FALSE, col_types="text", na=nas)  # aus 2014 LAI per stage, first and last sowing
 	r17 <- carobiner::read.excel(f17, col_names=FALSE, col_types="text", na=nas)  # aus 2013 biomass partitioning per stage
-	r18 <- carobiner::read.excel(f18, col_names=FALSE, col_types="text", na=nas)  # aus 2014 biomass partitioning per stage
+	r18 <- carobiner::read.excel(f18, col_names=FALSE, col_types="text", na=nas)  # aus 2014 biomass: identical to r17, not used
 	r19 <- carobiner::read.excel(f19, col_names=FALSE, col_types="text", na=nas)  # aman 2012 biomass partitioning per stage, per main plot
 	r20 <- carobiner::read.excel(f20, col_names=FALSE, col_types="text", na=nas)  # aman 2013 biomass per stage (partitioned for sowings 1 and 4)
 	r21 <- carobiner::read.excel(f21, col_names=FALSE, col_types="text", na=nas)  # maize 2012-13 biomass partitioning per stage
@@ -315,14 +316,14 @@ The cropping intensity and productivity of the coastal zone of Bangladesh is muc
 	# 10 heads: diameter and seed setting % (from the diameter of the unfilled centre); 3 heads: achenes; 3 samples: 1000-achene weight
 	d7long <- carobiner::bindr(
 		merge(stk(sub("C1", "C2", fixr4(r7[p7, 1])), r7[p7, seq(2, 29, 3)], "head_diameter"),
-			stk(sub("C1", "C2", fixr4(r7[p7, 1])), r7[p7, seq(4, 31, 3)], "seed_set"), by=c("code", "sample")),
+			stk(sub("C1", "C2", fixr4(r7[p7, 1])), r7[p7, seq(4, 31, 3)], "grain_fill"), by=c("code", "sample")),
 		stk(sub("C1", "C2", fixr4(r7[p7, 33])), r7[p7, 34:36], "grains_per_head"),
 		stk(sub("C1", "C2", fixr4(r7[p7, 33])), r7[p7, 37:39], "seed_weight")
 	)
 	d7long$trial_id <- "rabi_2012"
 	d8long <- carobiner::bindr(
 		merge(stk(sub("C1", "C2", fixr4(r8[p8, 1])), r8[p8, seq(2, 29, 3)], "head_diameter"),
-			stk(sub("C1", "C2", fixr4(r8[p8, 1])), r8[p8, seq(4, 31, 3)], "seed_set"), by=c("code", "sample")),
+			stk(sub("C1", "C2", fixr4(r8[p8, 1])), r8[p8, seq(4, 31, 3)], "grain_fill"), by=c("code", "sample")),
 		stk(sub("C1", "C2", fixr4(r8[p8, 33])), r8[p8, 34:36], "grains_per_head"),
 		stk(sub("C1", "C2", fixr4(r8[p8, 33])), r8[p8, 37:39], "seed_weight")
 	)
@@ -350,16 +351,16 @@ The cropping intensity and productivity of the coastal zone of Bangladesh is muc
 	# tiller sheets are headed "Plant height (cm)" but hold tillers/m2
 	d12 <- do.call(carobiner::bindr, lapply(c(1, 7, 13, 19), function(k) {
 		p <- grepl("^R[1-4]A[1-4]C[12]M[12]$", r12[[k]])
-		stk(r12[p, k], r12[p, k + 1:4], "tiller_density", 10000)
+		stk(r12[p, k], r12[p, k + 1:4], "stem_density", 10000)
 	}))
 	d12$trial_id <- "aus_2013"
 	d13 <- do.call(carobiner::bindr, lapply(c(1, 7, 13, 19), function(k) {
 		p <- grepl("^R[1-4]A[1-4]C[12]M[12]$", r13[[k]])
-		stk(r13[p, k], r13[p, k + 1:4], "tiller_density", 10000)
+		stk(r13[p, k], r13[p, k + 1:4], "stem_density", 10000)
 	}))
 	d13$trial_id <- "aus_2014"
 	p14 <- grepl("^R[1-4]D[1-4]$", r14[[1]])
-	d14 <- stk(r14[p14, 1], r14[p14, 2:5], "tiller_density", 10000)
+	d14 <- stk(r14[p14, 1], r14[p14, 2:5], "stem_density", 10000)
 	d14$trial_id <- "aman_2012"
 	# LAI sheets are headed "Plant height (cm)" but hold LAI (0.6-7.5); sowings 1 and 4 only
 	d15 <- do.call(carobiner::bindr, lapply(c(1, 7), function(k) {
@@ -385,14 +386,6 @@ The cropping intensity and productivity of the coastal zone of Bangladesh is muc
 		data.frame(code=r17[p17, 1], growth_stage=rst[4], dmy_leaves=as.numeric(r17[p17, 12]), dmy_dead_leaves=as.numeric(r17[p17, 13]), dmy_stems=as.numeric(r17[p17, 14]), dmy_storage=as.numeric(r17[p17, 15]), dmy_total=as.numeric(r17[p17, 16]))
 	)
 	d17$trial_id <- "aus_2013"
-	p18 <- grepl("^R[1-4]A[1-4]C[12]M[12]$", r18[[1]])
-	d18 <- carobiner::bindr(
-		data.frame(code=r18[p18, 1], growth_stage=rst[1], dmy_leaves=as.numeric(r18[p18, 2]), dmy_stems=as.numeric(r18[p18, 3]), dmy_total=as.numeric(r18[p18, 4])),
-		data.frame(code=r18[p18, 1], growth_stage=rst[2], dmy_leaves=as.numeric(r18[p18, 5]), dmy_stems=as.numeric(r18[p18, 6]), dmy_total=as.numeric(r18[p18, 7])),
-		data.frame(code=r18[p18, 1], growth_stage=rst[3], dmy_leaves=as.numeric(r18[p18, 8]), dmy_stems=as.numeric(r18[p18, 9]), dmy_storage=as.numeric(r18[p18, 10]), dmy_total=as.numeric(r18[p18, 11])),
-		data.frame(code=r18[p18, 1], growth_stage=rst[4], dmy_leaves=as.numeric(r18[p18, 12]), dmy_dead_leaves=as.numeric(r18[p18, 13]), dmy_stems=as.numeric(r18[p18, 14]), dmy_storage=as.numeric(r18[p18, 15]), dmy_total=as.numeric(r18[p18, 16]))
-	)
-	d18$trial_id <- "aus_2014"
 	# aman 2012: PI and FL values are impossible (FL total up to 760,000 kg/ha); only MT and PM used
 	p19 <- grepl("^R[1-4]D[1-4]$", r19[[1]])
 	d19 <- carobiner::bindr(
@@ -453,7 +446,8 @@ The cropping intensity and productivity of the coastal zone of Bangladesh is muc
 		data.frame(code=c24, growth_stage=sst[4], dmy_leaves=as.numeric(r24[p24, 5]), dmy_dead_leaves=as.numeric(r24[p24, 7]), dmy_stems=as.numeric(r24[p24, 11]), dmy_storage=as.numeric(r24[p24, 13]))
 	)
 	d24$trial_id <- "rabi_2013"
-	dbm <- carobiner::bindr(d17, d18, d19, d20, d21, d22, d23, d24)
+	# r18 (Biomass_Aus 2014) is identical to r17 (Biomass_Aus 2013) and is not used
+	dbm <- carobiner::bindr(d17, d19, d20, d21, d22, d23, d24)
 
 ## d25 ... d28 from r25 ... r28: maize LAI (4 plants) and plant height (6 or 10 plants) per stage
 	d25 <- do.call(carobiner::bindr, lapply(1:3, function(k) {
@@ -655,8 +649,8 @@ The cropping intensity and productivity of the coastal zone of Bangladesh is muc
 	d$N_fertilizer <- ifelse(rice, 100, ifelse(maize, 253, 92))
 	d$P_fertilizer <- ifelse(rice, 60, ifelse(maize, 144, 84)) / 2.29
 	d$K_fertilizer <- ifelse(rice, 40, ifelse(maize, 168, 90)) / 1.2051
-	d$S_fertilizer <- ifelse(rice, 60 * 0.19 + 10 * 0.199, ifelse(maize, 33, 27))   # rice: gypsum and ZnSO4 fractions (terminag)
-	d$Zn_fertilizer <- ifelse(rice, 10 * 0.405, ifelse(maize, 4, 2))
+	d$S_fertilizer <- ifelse(rice, 60 * 0.186 + 10 * 0.111, ifelse(maize, 33, 27))   # rice: gypsum and zinc sulphate heptahydrate
+	d$Zn_fertilizer <- ifelse(rice, 10 * 0.227, ifelse(maize, 4, 2))   # heptahydrate, as implied by the rabi rates (17 kg ZnSO4 = 4 kg Zn)
 	d$B_fertilizer <- ifelse(rice, 0, 2)   # rabi: B source not named
 	d$N_splits <- ifelse(aman, 4L, ifelse(aus | maize, 3L, 2L))
 	d$fertilizer_dap <- ifelse(maize, "0;25;50", ifelse(sunfl, "0;45", NA))   # rice topdressings at 25 DAT, before PI and at heading
