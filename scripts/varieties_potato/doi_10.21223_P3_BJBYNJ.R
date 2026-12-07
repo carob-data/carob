@@ -8,6 +8,11 @@
 ## NEW VARIABLES
 # selection_cycle: recurrent-selection cycle of each clone (Cycle_0, Cycle_I, Cycle_2, Cycle_3).
 
+## NOT PROCESSED
+# Weather_data: 15-minute HOBO records (rain column has no unit).
+# Crop_management sprays and hilling (no nutrient rate per hectare).
+# Total N %, other soil micronutrients.
+
 carob_script <- function(path) {
 
 "
