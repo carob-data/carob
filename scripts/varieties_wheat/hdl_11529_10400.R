@@ -28,5 +28,29 @@ The Elite Selection Wheat Yield Trial (ESWYT) is a replicated yield trial that c
 
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
 	d <- proc_wheat(ff)
+	
+	# Fix misplaced coordinates sourced from GeoNames 
+	# https://www.geonames.org/349808
+	# https://www.geonames.org/360993
+	# https://www.geonames.org/3182879
+	# https://www.geonames.org/7965656
+	# https://www.geonames.org/373769
+	# https://www.geonames.org/7932530
+	
+	geo_fix <- data.frame(
+		country  = c("Egypt", "Egypt", "Italy", "Nepal", "Sudan", "Zambia"),
+		location = c("Sakha", "Gemmeiza A.R.S.", "Argelato", "Khumaltar A.R.I.",
+					 "Hudeiba", "Mt Makulu Research Sta"),
+		lon_new  = c(30.9472, 31.1256, 11.3436, 85.3289, 33.9333, 28.2717),
+		lat_new  = c(31.0889, 30.7892, 44.6401, 27.6547, 17.5500, -15.5706)
+	)
+	
+	w <- d$wide
+	i <- match(paste(w$country, w$location), paste(geo_fix$country, geo_fix$location))
+	k <- !is.na(i)
+	w$longitude[k] <- geo_fix$lon_new[i[k]]
+	w$latitude[k]  <- geo_fix$lat_new[i[k]]
+	d$wide <- w
+	
 	carobiner::write_files(path, meta, d$wide, d$long)
 }
