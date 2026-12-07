@@ -21,9 +21,15 @@ carob_script <- function(path) {
 		treatment_vars = "variety_code"
 	)
 
-
-
+	
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
 	d <- proc_wheat(ff)
+	
+	#fixing swapped out coordinates
+	# Gemmeiza: latitude and longitude were swapped
+	i <- d$wide$location %in% "Gemmeiza A.R.S."
+	d$wide$longitude[i] <- 31.1167
+	d$wide$latitude[i] <- 30.7833
+	
 	carobiner::write_files(path, meta, d$wide, d$long)
 }
