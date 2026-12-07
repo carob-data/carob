@@ -2,26 +2,28 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Extra-early maize hybrids, sites BG and MK, dataset title year 2014 (DTMA). Used optimal-hybrid-_dataset-mk-bg-2014.csv.
-# The dictionary in this dataset expands BG = Bagauda and MK = Mokwa. Those names were used. The file has no Ikenne rows.
-# The dictionary does not state the YIELD unit. Values (about 1700-10300) match kg/ha in the other IITA maize files in this series, so they were not rescaled.
-# There is no pedigree string. variety is the line code crossed with the tester code (A-D). Line and Tester are the parents.
-# RL_PERC and SLPERT are percents. HC, PLASP and EASP include half scores (1.5).
-# Planting year is the year in the dataset title. It is not a column.
+# Papers (found by search): Badu-Apraku & Akinwale 2019, CRC, doi:10.1556/0806.47.2019.25 (methods, all sites); Amegbor et al. 2020, Agronomy, doi:10.3390/agronomy10081069 (Bagauda).
+# First analysis of these data, Amegbor et al. 2017 Euphytica (doi:10.1007/s10681-016-1823-y), is paywalled and was not read.
+# 63 TZdEEI lines x 4 TZEEI testers = 252 single crosses; 16 x 16 lattice, 2 reps; optimal conditions, Mokwa and Bagauda 2014.
+# data_dictionary.csv is the codebook (its title is that of the Ikenne drought dataset; lists LFDTH, not in the data); used for comments only.
 
 ## ISSUES
-# The dictionary title says "managed drought at Ikenne during the 2013 and 2014 dry seasons" and lists LFDTH, but the file is the Mokwa/Bagauda optimal set and has no LFDTH and no Ikenne. Treat the dictionary title as not describing this file.
-# No coordinates in the file. CKAN coverage_x = 7.49046, coverage_y = 4.55213 does not match Mokwa or Bagauda. Assigned standard IITA Nigeria station coordinates for Bagauda and Mokwa (geo_from_source = FALSE).
-# No fertilizer, irrigation, harvest date, or yield moisture.
-# No paper DOI in the dataset metadata.
-# write_files: missing yield_moisture, harvest_date, N/P/K, irrigated. Unknown variable ears_per_plant_.
-
-## NOT PROCESSED
-# data_dictionary.csv, LFDTH: leaf-death score described in the dictionary but absent from the phenotype file.
-# optimal-hybrid-_dataset-mk-bg-2014.csv, ID: row number.
+# Tester codes A-D taken as TZEEI 13, 14, 21, 29 (paper order; tester means fit the paper's GCA). Check.
+# Line codes taken as TZdEEI numbers (all named lines in the papers match); data has line 49, Amegbor 2020 lists 47.
+# The 4 hybrid checks of the papers are not in the data.
+# 6 Mokwa entries have all traits identical in rep 1 and rep 2 (copies); all 12 records set NA, rows kept.
+# Anthesis (POLLEN) later than silking (DYSK) on 627 plots; ASI = |POLLEN - DYSK|. Columns may be swapped; kept as labelled.
+# Root lodging is 0 on all 504 Bagauda plots; kept.
+# Topdressing "60 kg/ha of urea" may be product (27.6 kg N) or N; N_fertilizer left NA.
+# Fertilizer timing: 2-3 and 4-5 WAP (CRC 2019) vs 2 and 5 WAP (Amegbor 2020); CRC used.
+# Bagauda point from the paper (12 deg 00 min N, 8 deg 22 min E) falls in Tofa LGA; Bagauda town is in Bebeji. Check.
+# Planting and harvest dates not reported (2014 rainy season); on_farm and irrigated not stated; left NA.
 
 ## NEW VARIABLES
-# ears_per_plant_: ears per plant (EPP). Unit: ears/plant.
+# ear_plant: ears per plant (ears / plants harvested), ratio (checked: cob_density = per ha, plant counts not given; ear_aspect; tiller_number)
+
+## NOT PROCESSED
+# Herbicide rate 5 l/ha of product (papers): herbicide_amount is kg a.i./ha, concentrations not given.
 
 
 carob_script <- function(path) {
@@ -36,74 +38,110 @@ Drought Tolerant Maize for Africa for Improved Livelihoods
 	group <- "varieties_maize"
 	ff <- carobiner::get_data(uri, path, group)
 
-	meta <- carobiner::get_metadata(uri, path, group, major = NA, minor = NA,
+	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
 		data_organization = "IITA",
-		publication = NA,
+		publication = "doi:10.1556/0806.47.2019.25;doi:10.3390/agronomy10081069;doi:10.1007/s10681-016-1823-y",    # several papers: carobiner 0.7.17 check_pubs warns "1:seq_along(publications)" (package bug, harmless)
 		project = "Drought Tolerant Maize for Africa (DTMA)",
-		design = NA,
+		design = "16 x 16 lattice, 2 replicates; single-row plots 3 m x 0.75 m",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;plant_height;anthesis_days;silking_days",
+		response_vars = "yield;silking_days;anthesis_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;ear_plant",
+		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 76,
-		carob_effort = 0
+		carob_date = "2026-12-07",
+		carob_completion = 100,
+		carob_effort = 0.17,
+		carob_LLM = "claude-opus-5-5"
 	)
 
-	f <- ff[basename(ff) == "optimal-hybrid-_dataset-mk-bg-2014.csv"]
-	r <- read.csv(f)
+	f1 <- ff[basename(ff) == "optimal-hybrid-_dataset-mk-bg-2014.csv"]
 
-	pct <- function(x) {
-		out <- rep(NA_character_, length(x))
-		i <- !is.na(x)
-		out[i] <- paste0(as.character(x[i]), "%")
-		out
-	}
+	r1 <- read.csv(f1, na.strings="")    # one row per plot; 2 sites (BG, MK) x 2 reps x 252 entries
 
-	# dictionary: Bagauda (BG), Mokwa (MK)
-	loc <- ifelse(r$Site == "BG", "Bagauda", ifelse(r$Site == "MK", "Mokwa", trimws(r$Site)))
-	female <- as.character(r$Line)
-	male <- trimws(as.character(r$Tester))
-	variety <- paste(female, male, sep = " x ")
+	## d1: plots, from r1
+	site <- c(BG="Bagauda", MK="Mokwa")[r1$Site]
+	tester <- c(A="TZEEI 13", B="TZEEI 14", C="TZEEI 21", D="TZEEI 29")[r1$Tester]   # paper lists the testers in this order; tester GCA for EHT and DS (Amegbor 2020) fits A-D in this order
+	line <- paste("TZdEEI", r1$Line)                                 # line numbers equal the TZdEEI numbers named in the papers
+	d1 <- data.frame(
+		record_id = r1$ID,
+		trial_id = paste(site, "2014", sep="_"),
+		location = site,
+		planting_date = "2014",                                      # 2014 rainy season (papers); dates not given
+		rep = as.integer(r1$Rep),
+		block_id = as.character(r1$Blk),
+		plot_id = paste(site, r1$Plot, sep="_"),
+		variety_code = as.character(r1$Entry),                       # entry number (codebook: ENTRY, genotypes)
+		variety = paste(line, "x", tester),
+		variety_pedigree = paste(line, "x", tester),
+		female_parent = line,                                        # codebook: LINE = female parent
+		male_parent = tester,                                        # codebook: TESTER = male parent
+		yield = r1$YIELD,                                            # kg/ha, from ear field weight at 80% shelling, at 15% moisture (Amegbor 2020)
+		silking_days = r1$DYSK,                                      # days to 50% silking (codebook)
+		anthesis_days = r1$POLLEN,                                   # days to 50% anthesis (codebook)
+		asi = r1$ASI,                                                # as reported; equals |POLLEN - DYSK| on all plots
+		plant_height = r1$PLHT,                                      # cm, to first tassel branch, mean of 10 plants (codebook)
+		ear_height = r1$EHT,                                         # cm, to upper ear node, mean of 10 plants (codebook)
+		root_lodging = r1$RL_PERC,                                   # % root lodging (codebook)
+		stalk_lodging = r1$SLPERT,                                   # % stalk lodging (codebook)
+		husk = r1$HC,                                                # 1 = husks tight and extended beyond the ear tip, 9 = ear tips exposed (codebook)
+		aspect = r1$PLASP,                                           # plant aspect: 1 = excellent overall appeal, 9 = extremely poor (codebook)
+		ear_aspect = r1$EASP,                                        # 1 = excellent ears, 9 = only one or no grain on a single ear (codebook)
+		ear_plant = r1$EPP                                           # ears / plants per plot (codebook)
+	)
+	# records whose measured values all equal another plot's: 6 Mokwa entries, rep 1 = rep 2. Original cannot be told apart, so both set NA
+	traits <- c("YIELD", "DYSK", "POLLEN", "ASI", "PLHT", "EHT", "RL_PERC", "SLPERT", "HC", "PLASP", "EASP", "EPP")
+	tkey <- apply(r1[, traits], 1, paste, collapse="_")
+	copied <- duplicated(tkey) | duplicated(tkey, fromLast=TRUE)
+	measured <- c("yield", "silking_days", "anthesis_days", "asi", "plant_height", "ear_height", "root_lodging", "stalk_lodging", "husk", "aspect", "ear_aspect", "ear_plant")
+	d1[copied, measured] <- NA
+	d1$root_lodging <- as.character(d1$root_lodging)                 # terminag type is character
+	d1$stalk_lodging <- as.character(d1$stalk_lodging)
+	d1$husk <- as.character(d1$husk)
+	d1$variety_type <- "single-cross hybrid"                         # 252 single-cross hybrids (papers)
+	d1$variety_traits <- "extra-early maturity; Zea diploperennis introgression"   # lines from crosses with Z. diploperennis-derived inbreds, 80-85 days to maturity (papers)
+	d1$treatment <- d1$variety
+	d1$crop <- "maize"
+	d1$yield_part <- "grain"
+	d1$yield_moisture <- 15                                          # adjusted to 15% moisture (papers)
+	d1$yield_isfresh <- FALSE
+	d1$on_farm <- NA                                                 # not stated in the papers
+	d1$is_survey <- FALSE
+	d1$irrigated <- NA                                               # not stated; Bagauda was rainfed in 2014 (Amegbor 2020), Mokwa not said
+	d1$plot_length <- 3                                              # single-row plots 3 m long (papers)
+	d1$plot_width <- 0.75
+	d1$plot_area <- d1$plot_length * d1$plot_width
+	d1$row_spacing <- 75                                             # 0.75 m between rows (papers)
+	d1$plant_spacing <- 40                                           # 0.4 m within rows (papers)
+	d1$seed_density <- 100000                                        # 3 seeds per hill at 0.75 x 0.4 m (papers)
+	d1$plant_density <- 66666                                        # thinned to 2 plants per hill at 2 WAP, "66,666 plants/ha" (papers; target, not counted)
+	d1$N_fertilizer <- as.numeric(NA)                                # 60 kg/ha N as NPK 15-15-15 + "60 kg/ha of urea" (product or N unclear)
+	d1$P_fertilizer <- 60 / 2.29                                     # "60 kg/ha each of N, P and K (15-15-15)": the NPK dose with 60 kg N also gives 60 kg P2O5 and K2O
+	d1$K_fertilizer <- 60 / 1.2051
+	d1$fertilizer_type <- "NPK;urea"                                 # NPK 15-15-15 basal, urea top-dressed (CRC 2019)
+	d1$fertilizer_dap <- "14-21;28-35"                               # 2-3 WAP and 4-5 WAP (CRC 2019)
+	d1$herbicide_used <- TRUE
+	d1$herbicide_product <- "atrazine;metolachlor;paraquat dichloride"   # pre-emergence primextra (atrazine + metolachlor), post-emergence paraquat (papers)
+	d1$herbicide_times <- 2L                                         # one pre- and one post-emergence application (papers)
+	d1$weeding_done <- TRUE                                          # followed by hand weeding (papers)
+	d1$weeding_method <- "manual"
+	d1$harvest_date <- as.character(NA)                              # not reported
 
-	d <- data.frame(
-		# year is the dataset title, not a column
-		trial_id = paste(loc, "2014"),
-		location = loc,
-		planting_date = "2014",
-		plot_id = as.character(r$Plot),
-		rep = as.integer(r$Rep),
-		block_id = as.character(r$Blk),
-		variety = variety,
-		variety_pedigree = variety,
-		variety_code = as.character(r$Entry),
-		variety_type = "extra-early hybrid",
-		treatment = variety,
-		female_parent = female,
-		male_parent = male,
-		stress = "none",
-		yield = r$YIELD,
-		silking_days = r$DYSK,
-		anthesis_days = r$POLLEN,
-		asi = r$ASI,
-		plant_height = r$PLHT,
-		ear_height = r$EHT,
-		root_lodging = pct(r$RL_PERC),
-		stalk_lodging = pct(r$SLPERT),
-		husk = as.character(r$HC),
-		aspect = r$PLASP,
-		ear_aspect = r$EASP,
-		ears_per_plant_ = r$EPP,
-		crop = "maize",
-		yield_part = "grain",
+	## site coordinates and elevation; adm1, adm2 from GADM 4.1 for these points
+	# Bagauda: CRC 2019 (degrees and minutes). Mokwa: not in these papers; IITA Mokwa station as in Obeng-Bio et al. 2020 (doi:10.1186/s12863-020-00887-7)
+	geo <- data.frame(
+		location = c("Bagauda", "Mokwa"),
 		country = "Nigeria",
-		latitude = ifelse(loc == "Bagauda", 11.570, ifelse(loc == "Mokwa", 9.296, NA_real_)),
-		longitude = ifelse(loc == "Bagauda", 8.385, ifelse(loc == "Mokwa", 5.054, NA_real_)),
-		geo_from_source = FALSE,
-		on_farm = FALSE,
-		is_survey = FALSE
+		adm1 = c("Kano", "Niger"),
+		adm2 = c("Tofa", "Mokwa"),
+		longitude = c(8 + 22/60, 5 + 4/60),
+		latitude = c(12, 9 + 18/60),
+		elevation = c(580, 457),
+		geo_from_source = c(TRUE, FALSE),
+		geo_uncertainty = c(NA, 1000),                               # Mokwa: research station
+		geo_source = c(NA, "Obeng-Bio et al. 2020, IITA Mokwa station")
 	)
 
+	d <- merge(d1, geo, by="location", all.x=TRUE)
+	d <- d[order(d$record_id), ]
 	carobiner::write_files(path, meta, d)
 }
