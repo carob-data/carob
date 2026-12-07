@@ -22,11 +22,11 @@
 # Agronomic/glasshouse sheet: Nodule weight (mg/plant), Leaf weight (g/plant), Stem weight (g/plant), Pod dry weight (g/plant) — per-plant weights without plant density cannot be converted to weight per unit land area (kg/ha).
 
 ## NEW VARIABLES
-# leaf_area_cm2_: leaf area (cm2/plant).
-# root_length_cm_: scanned total root length (cm/plant).
-# root_volume_cm2_: root volume as labeled in source (cm2/plant).
-# pod_number_plant_: pods per plant (count).
-# dehydrogenase_: soil dehydrogenase activity (ug TPF g-1 soil 24 h-1).
+# leaf_area: leaf area (cm2/plant).
+# root_length: scanned total root length (cm/plant).
+# root_volume: root volume as labeled in source (cm2/plant).
+# pod_number: pods per plant (count).
+# dehydrogenase: soil dehydrogenase activity (ug TPF g-1 soil 24 h-1).
 
 
 carob_script <- function(path) {
@@ -50,11 +50,11 @@ This data set contains replicated observations of selected bacterial isolates (V
 		treatment_vars = "seed_treatment",
 		response_vars = "yield;dmy_residue;dmy_total;plant_height;nodule_plant",
 		notes = NA,
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Cedric Ngakou",
+		carob_date = "2026-12-07",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
-		carob_effort = 0
+		carob_effort = 1
 	)
 
 	f <- ff[basename(ff) == "Effect of the four selected bacterial isolated from compost and rhizosphere soils .xlsx"]
@@ -66,12 +66,11 @@ This data set contains replicated observations of selected bacterial isolates (V
 
 	rh <- r[r$Location == "Field" & r$dap == 100, ]
 	dfield <- data.frame(
-		trial_id = "Patancheru_2013",
+		trial_id = "field_BP-13B_2013",
 		country = "India",
 		adm1 = "Telangana",
 		adm2 = "Sangareddy",
-		location = "Patancheru",
-		site = "ICRISAT field BP-13B",
+		location = "Patancheru,ICRISAT",
 		latitude = 17.511,
 		longitude = 78.275,
 		geo_from_source = FALSE,
@@ -87,21 +86,20 @@ This data set contains replicated observations of selected bacterial isolates (V
 		yield = as.numeric(rh[["Grain yield"]]) * 1000,
 		dmy_residue = as.numeric(rh[["Stover yield"]]) * 1000,
 		dmy_total = as.numeric(rh[["Dry matter"]]) * 1000,
-		yield_part = "seed",
+		yield_part = "grain",
 		yield_isfresh = FALSE,
 		yield_moisture = 0,
 		on_farm = FALSE,
 		is_survey = FALSE
 	)
 
-	rgh <- unique(r[r$Location != "Field", c("Treatment", "rep")])
+	rgh <- unique(r[r$Location != "Field",])
 	dgh <- data.frame(
 		trial_id = "glasshouse_2013",
 		country = "India",
 		adm1 = "Telangana",
 		adm2 = "Sangareddy",
-		location = "Patancheru",
-		site = "ICRISAT glasshouse",
+		location = "Patancheru,ICRISAT",
 		latitude = 17.511,
 		longitude = 78.275,
 		geo_from_source = FALSE,
@@ -113,7 +111,7 @@ This data set contains replicated observations of selected bacterial isolates (V
 		inoculated = rgh$Treatment != "Control",
 		rep = rgh$rep,
 		planting_date = "2013",
-		yield_part = "seed",
+		yield_part = "grain",
 		yield_isfresh = FALSE,
 		on_farm = FALSE,
 		is_survey = FALSE
@@ -121,40 +119,47 @@ This data set contains replicated observations of selected bacterial isolates (V
 
 	d <- carobiner::bindr(dfield, dgh)
 	d$record_id <- seq_len(nrow(d))
-
+	
+	d$irrigated <- NA
+	d$K_fertilizer <- d$N_fertilizer <- d$P_fertilizer <- as.numeric(NA)
+	d$harvest_date <- NA
+	
 	dkey <- paste(d$trial_id, d$seed_treatment, d$rep, sep="|")
-
+	
 	# Repeated plant measurements (field 60 DAS; glasshouse 30 and 90 DAS) in long
+	
 	rp <- r[!(r$Location == "Field" & r$dap == 100), ]
-	ptrial <- ifelse(rp$Location == "Field", "Patancheru_2013", "glasshouse_2013")
+	ptrial <- ifelse(rp$Location == "Field", "field_BP-13B_2013", "glasshouse_2013")
 	l_plant <- data.frame(
 		record_id = d$record_id[match(paste(ptrial, rp$Treatment, rp$rep, sep="|"), dkey)],
 		DAP = rp$dap,
 		nodule_plant = as.numeric(rp[["Nodule number plant"]]),
-		leaf_area_cm2_ = as.numeric(rp[["Leaf area"]]),
+		nodule_weight = as.numeric(rp[["Nodule weight"]]),
+		leaf_area = as.numeric(rp[["Leaf area"]]),
 		plant_height = as.numeric(rp[["Plant height"]]),
-		root_length_cm_ = as.numeric(rp[["Root length"]]),
-		root_volume_cm2_ = as.numeric(rp[["Root volume"]]),
-		pod_number_plant_ = as.numeric(rp[["Pod number"]])
+		root_length = as.numeric(rp[["Root length"]]),
+		root_volume = as.numeric(rp[["Root volume"]]),
+		pod_number = as.numeric(rp[["Pod number"]])
 	)
-
+	
+	### process soil and keep as long variable
 	f1 <- ff[basename(ff) == "Effect of the selected isolates on soil minerals.xlsx"]
 	r1 <- carobiner::read.excel(f1, na="NA")
-	l_soil <- data.frame(
-		record_id = d$record_id[match(paste("Patancheru_2013", trimws(as.character(r1$Treatment)), as.integer(r1[["Replication number"]]), sep="|"), dkey)],
+	r_soil <- data.frame(
+		record_id = d$record_id[match(paste("field_BP-13B_2013", trimws(as.character(r1$Treatment)), as.integer(r1[["Replication number"]]), sep="|"), dkey)],
+		growth_stage = r1[["Time"]],
 		DAP = as.integer(r1[["Days after sowing"]]),
 		depth_top = 0,
 		depth_bottom = 15,
 		soil_SOC = as.numeric(r1[["Organic Carbon"]]),
 		soil_N_total = as.numeric(r1$Nitrogen),
 		soil_P = as.numeric(r1$Phosphorus),
-		dehydrogenase_ = as.numeric(r1[["Dehydogen activity"]]),
+		dehydrogenase = as.numeric(r1[["Dehydogen activity"]]),
 		soil_MBC = as.numeric(r1[["Microbial Biological Carbon"]])
 	)
 
-	dlong <- carobiner::bindr(l_plant, l_soil)
-	rownames(d) <- NULL
-	rownames(dlong) <- NULL
+	dlong <- carobiner::bindr(l_plant, r_soil)
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long= dlong)
+	
 }
