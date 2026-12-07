@@ -8,8 +8,8 @@
 # column_metadata.csv is the codebook; used for comments only.
 
 ## ISSUES
-# Mokwa 2016 YIELD = ear-weight yield + 3000 kg/ha (195 plots; +1000 on 1); set to NA. Keep as reported?
-# 106 records (51 groups) share 13 plot traits with another plot; 62 set to NA, rows kept. Check direction.
+# Mokwa 2016 YIELD = ear-weight yield + 3000 kg/ha (195 plots; +1000 on 1; ~3330 with no ears): data error; yield set NA, other traits kept.
+# 106 records (51 groups) share 13 plot traits with another plot (copies); 62 set to NA, rows kept.
 # Kept as originals: Ile-Ife 2016 and Mokwa 2017 records copied into Mokwa 2016, and Ile-Ife 2017 records.
 # YIELD/FWT factor differs by site-year (Ile-Ife 2017 x0.77 of the others); harvest area or computation differs; kept.
 # Optimal-N yield is from ear weight with an assumed 80% shelling (paper), not shelled grain; kept.
@@ -21,7 +21,6 @@
 # Planting and harvest dates not reported (year only); on_farm and irrigated not stated; left NA.
 
 ## NEW VARIABLES
-# is_check: entry labelled "Check" in the data, logical (checked: variety_type, variety_traits)
 # ear_plant: ears per plant (ears / plants harvested), ratio (checked: cob_density = per ha; ear_aspect)
 # grain_moisture: grain moisture at harvest, % (checked: yield_moisture = moisture of the reported yield, storage_moisture)
 
@@ -54,10 +53,10 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		treatment_vars = "variety",
 		response_vars = "yield;plant_density;cob_density;ear_plant;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;disease_incidence;grain_moisture",
 		notes = NA,
-		carob_contributor = NA,
+		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-07",
 		carob_completion = 95,
-		carob_effort = 0.2,
+		carob_effort = 0.25,
 		carob_LLM = "claude-opus-5-5"
 	)
 
@@ -81,7 +80,6 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		variety_pedigree = ped,
 		female_parent = trimws(sub(" x .*", "", ped)),
 		male_parent = trimws(sub(".* x ", "", ped)),
-		is_check = grepl("^Check", r1$PEDIGREE),
 		yield = r1$YIELD,                                            # kg/ha, from ear weight at 80% shelling, at 15% moisture (paper)
 		plant_density = r1$PLST / parea * 10000,                     # plant stand per plot (codebook) -> plants/ha
 		cob_density = r1$EHARVACR / parea * 10000,                   # ears harvested per plot (codebook) -> ears/ha
@@ -125,7 +123,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 	d1$disease <- "ear rot"
 	d1$variety_type <- ifelse(grepl("Pop", d1$variety), "top-cross hybrid", "single-cross hybrid")   # population x inbred = top cross
 	d1$variety_traits <- "early maturity; provitamin A; quality protein maize"                         # paper
-	d1$variety_traits[d1$is_check] <- "commercial hybrid check"                                        # paper: released in Nigeria, Ghana and Mali
+	d1$variety_traits[grepl("^Check", r1$PEDIGREE)] <- "commercial hybrid check"                                        # paper: released in Nigeria, Ghana and Mali
 	check1 <- d1$variety == "TZEIOR 127 x TZEIOR 57"
 	d1$variety_traits[check1] <- "hybrid check, not released"                                         # paper
 	d1$treatment <- d1$variety
