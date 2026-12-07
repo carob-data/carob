@@ -17,7 +17,6 @@
 
 ## NOT PROCESSED
 # Analysis scripts. Those files are restricted.
-# Growing degree days, soil moisture, and groundwater depth.
 # Sowing-date class, nitrogen-recommendation class, environment code, and land type.
 # Mixed soil-texture classes that are not one texture.
 # Carbon to nitrogen ratio, which is computed from organic C and total N.
@@ -44,11 +43,11 @@ In South Asia, wheat is typically grown in favorable environments, although poli
 		data_type = "on-farm experiment",
 		treatment_vars = "N_fertilizer;variety",
 		response_vars = "yield",
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Cedric Ngakou",
+		carob_date = "2026-12-07",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
-		carob_effort = 0
+		carob_completion = 90,
+		carob_effort = 1
 	)
 
 	f <- ff[basename(ff) == "Final_DATA_year_02.csv"]
@@ -81,10 +80,12 @@ In South Asia, wheat is typically grown in favorable environments, although poli
 		latitude = as.numeric(r$LAT),
 		longitude = as.numeric(r$LONG),
 		geo_from_source = TRUE,
+		season = gsub("rabi 12-13", "rabi", tolower(r$SEASON)),
 		trial_id = paste(r$FARMER, "rabi_2012"),
 		plot_id = as.character(seq_len(nrow(r))),
 		crop = "wheat",
 		variety = trimws(as.character(r$GEN)),
+		variety_code = trimws(as.character(r$GEN_ID)),
 		treatment = paste(trimws(as.character(r$GEN)), r$N_RATE),
 		N_fertilizer = as.numeric(r$N_RATE),
 		planting_date = as.character(as.Date(r$DATE_SOW, format="%m/%d/%y")),
@@ -101,26 +102,23 @@ In South Asia, wheat is typically grown in favorable environments, although poli
 		soil_texture = tex,
 		on_farm = TRUE,
 		is_survey = FALSE,
-		irrigated = TRUE
+		irrigated = TRUE,
+		weeding_done = r$Weeding!= 0
 	)
 	d$record_id <- as.integer(seq_len(nrow(d)))
-
-	sal <- data.frame(
-		SAL_PLANT = "planting",
-		SAL_CRI = "crown root",
-		SAL_FLR = "flowering",
-		SAL_GRFILL = "grain filling"
+	
+	long <- data.frame(
+		record_id = rep(d$record_id, 4),
+		growth_stage = rep(c("planting", "crown root", "flowering", "grain filling"), each = nrow(d)),
+		soil_EC = c(r[["SAL_PLANT"]], r[["SAL_CRI"]], r[["SAL_FLR"]], r[["SAL_GRFILL"]]),
+		groundwater_depth = c(r[["GW_PLANT"]], rep(NA, nrow(d)), r[["SAL_FLR"]], r[["GW_GRFILL"]]),
+		soil_moisture = c(rep(NA, nrow(d)), r[["MOIST_CRI"]], r[["MOIST_FLR"]], r[["MOIST_GRFILL"]])
 	)
-	long <- NULL
-	for (nm in names(sal)) {
-		x <- data.frame(
-			record_id = d$record_id,
-			growth_stage = unname(sal[[nm]]),
-			soil_EC = as.numeric(r[[nm]])
-		)
-		long <- if (is.null(long)) x else rbind(long, x)
-	}
-	long <- long[!is.na(long$soil_EC), ]
+    
+	d$yield_moisture <- NA
+	d$yield_isfresh <- NA
+	d$harvest_date <- NA
+	d$K_fertilizer <- d$P_fertilizer <- as.numeric(NA)
 
 	carobiner::write_files(path, meta, d, long=long)
 }
