@@ -1,11 +1,9 @@
-## ISSUES
-# No yield, plot size, fertilizer or irrigation information.
-# Coordinates are the corner of the Dataverse bounding box (Minimal sheet has none).
-# Values below the detection limit (e.g. "< 0.2") are set to NA.
+# R script for "carob"
+# license: GPL (>=3)
 
-## NEW VARIABLES
-# tuber_ascorbate_dw: tuber ascorbic acid (vitamin C) content (mg/100g dry weight).
-# tuber_dry_matter_vitamin: dry matter (%) from the vitamin C file.
+## ISSUES
+# No yield, plot size, fertilizer, or irrigation information.
+# Values below the detection limit (e.g. "< 0.2") are set to 0.
 
 carob_script <- function(path) {
 
@@ -26,7 +24,7 @@ An analysis of micronutrient concentration, including minerals and vitamin C, wa
 		design = "CRD",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "tuber_Fe;tuber_Zn;vitamin_C",
+		response_vars = "yield_moisture;tuber_Fe;tuber_Zn;vitamin_C",
 		notes = NA,
 		carob_contributor = "Maryam Yahya",
 		carob_date = "2026-12-04",
@@ -48,8 +46,8 @@ An analysis of micronutrient concentration, including minerals and vitamin C, wa
 		hit <- grep(pattern, names(x))
 		if (length(hit) != 1) return(rep(NA_real_, nrow(x)))
 		z <- trimws(as.character(x[[hit]]))
-		# Below-detection results are stored as "< 0.2" and similar. They are missing concentrations, not zeros.
-		z[grepl("^<", z)] <- NA_character_
+		# Below-detection results (e.g. "< 0.2") are approximated as 0.
+		z[grepl("^<", z)] <- "0"
 		as.numeric(z)
 	}
 	add_minerals <- function(x) {
@@ -76,25 +74,28 @@ An analysis of micronutrient concentration, including minerals and vitamin C, wa
 	}
 
 	instn <- trimws(as.character(m$INSTN))
-	acc <- trimws(as.character(m[["Accession name"]]))
 	variety <- instn
-	population <- acc
-	population[!nzchar(population) | population == "-"] <- NA
-	
+
 	country <- trimws(as.character(m$Country))
 	country[country %in% c("Perú", "Peru")] <- "Peru"
+	adm1 <- trimws(as.character(m$Departament))
+	adm1[adm1 == "Junin"] <- "Junín"
 
 	d <- data.frame(
 		variety_code = instn,
 		variety = variety,
-		population = population,
 		treatment = variety,
 		rep = as.integer(m$REP),
 		country = country,
-		adm1 = trimws(as.character(m$Departament)),
+		adm1 = adm1,
 		adm2 = trimws(as.character(m$Province)),
 		adm3 = trimws(as.character(m$District)),
 		location = trimws(as.character(m$Locality)),
+		# Identification sheet of TMIN200312_MUQUI_Virus.xls
+		elevation = 3366,
+		latitude = -11.8336,
+		longitude = -75.4343,
+		geo_from_source = TRUE,
 		planting_date = meta_val("Begin date"),
 		harvest_date = meta_val("End date"),
 		trial_id = "Muqui_virus_2003",
@@ -107,29 +108,16 @@ An analysis of micronutrient concentration, including minerals and vitamin C, wa
 	vinst <- trimws(as.character(v$INSTN))
 	vv <- data.frame(
 		key = paste(vinst, as.integer(v$REP)),
-		tuber_ascorbate_dw = col_one(v, "Ascorbic acid.*DW"),
-		vitamin_C = col_one(v, "Ascorbic acid.*FW"),
-		tuber_dry_matter_vitamin = col_one(v, "^Percentage Dry matter")
+		vitamin_C = col_one(v, "Ascorbic acid.*FW")
 	)
 	vv <- vv[!duplicated(vv$key), ]
 	d <- merge(d, vv, by="key", all.x=TRUE)
 	d$key <- NULL
 	d <- d[!is.na(d$variety) & nzchar(d$variety), ]
-	if (all(is.na(d$population))) d$population <- NULL
 	rownames(d) <- NULL
 	d$crop <- "potato"
-	d$latitude <- -11.8336
-	d$longitude <- -75.4343
-	d$geo_from_source <- TRUE
-	d$geo_uncertainty <- 2000
-	d$geo_source <- "CIP Dataverse bounding box (south and west only)"
-	d$on_farm <- NA
+	d$on_farm <- FALSE
 	d$is_survey <- FALSE
-	d$irrigated <- NA
-	d$N_fertilizer <- as.numeric(NA)
-	d$P_fertilizer <- as.numeric(NA)
-	d$K_fertilizer <- as.numeric(NA)
-	d$record_id <- seq_len(nrow(d))
 
 	carobiner::write_files(path, meta, d)
 }
