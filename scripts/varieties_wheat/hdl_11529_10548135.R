@@ -25,6 +25,26 @@ carob_script <- function(path) {
 
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
 	d <- proc_wheat(ff)
+	
+	# Fix misplaced coordinates - sourced from GeoNames
+	# Gemmeiza A.R.S. (Egypt) https://www.geonames.org/360993
+	# Zabol, Zahak Stn., Spii (Iran) https://www.geonames.org/1159302
+	# Karnal, Rice Farm, Syngenta (India) https://www.geonames.org/1267708
+	
+	geo_fix <- data.frame(
+		country  = c("Egypt", "Iran", "India"),
+		location = c("Gemmeiza A.R.S.", "Zabol, Zahak Stn., Spii", "Karnal, Rice Farm, Syngenta"),
+		lon_new  = c(31.1256, 61.6803, 76.9844),
+		lat_new  = c(30.7892, 30.8939, 29.6919)
+	)
+	
+	w <- d$wide
+	i <- match(paste(w$country, w$location), paste(geo_fix$country, geo_fix$location))
+	k <- !is.na(i)
+	w$longitude[k] <- geo_fix$lon_new[i[k]]
+	w$latitude[k]  <- geo_fix$lat_new[i[k]]
+	d$wide <- w
+	
 	carobiner::write_files(path, meta, d$wide, d$long)
 }
 
