@@ -6,8 +6,9 @@ Read this file fully before starting, plus:
 - `scripts/_template.R` (note template typo: `fertlizer_type` → `fertilizer_type`) and several finished scripts in the target `scripts/<group>/` (e.g. `scripts/varieties_other/doi_10.7910_DVN_SMGA6L.R`, `scripts/agronomy/`, `scripts/survey/`).
 
 Core principles:
-- **Do not guess silently.** When stuck on *what* a value means, leave a `#` comment and a line in `## ISSUES`. Better omit a variable with a comment than introduce errors.
-- **Preserve analytical completeness.** Do not oversimplify, omit awkward values, or fudge to "make things look good." If new variables are needed or values look bad, keep them and note it.
+- **Do NOT guess silently.** If you get stuck on *what* a value should be (not *how* to code it), leave a clear `#` comment in the code and add a line to `## ISSUES`. It is better not to process a variable (and leave a comment about it) than to introduce errors.
+- **Preserve all critical information.** It is of fundamental importance that no critical information is lost to analyze the data as intended. Resist simplifying the data to the point where relevant information is lost.
+- **Do not make things look good** — do not leave things out or fudge. Scripts must cover the data fully; if new variables are needed, or if values do not look good, so be it.
 - **Do not delete files in `_todo/`** — rename with `git mv` to preserve history.
 
 ### Mandatory human review (agent obligation)
