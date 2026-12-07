@@ -8,7 +8,8 @@
 # column_metadata.csv is the codebook; used for comments only.
 
 ## ISSUES
-# 60 records (29 groups) identical to another plot, across sites or reps; all set to NA, rows kept.
+# 60 records (29 groups) identical to another plot. Mokwa 2016 is in 26 groups (with Ile-Ife 2016 at the same plot number, or Mokwa 2017):
+#   taken as the copy and set NA; groups without Mokwa 2016 (within one site) all set NA; rows kept.
 # 2017 root lodging % not derivable on 76 plots with RL > 0 and SL = 0; left NA.
 # Husk scores mostly 1-2.5 at Ile-Ife 2016 but 5-9 at Mokwa 2016; kept.
 # Likely data errors, kept: ASI sign lost (2 plots), EPP 0 with yield (6 plots), yield 12388 kg/ha.
@@ -19,7 +20,6 @@
 # Planting and harvest dates not reported (year only); on_farm and irrigated not stated; left NA.
 
 ## NEW VARIABLES
-# is_check: entry labelled "Check" in the data, logical (checked: variety_type, variety_traits)
 # ear_plant: ears per plant (ears / plants in the plot), ratio (checked: cob_density = per ha; ear_aspect)
 # stay_green: stay-green score at 70 DAP, 1-9 (checked: senescence, green, leaf_*, aspect)
 # rotten_cob_density: ears with rot, cobs/ha (checked: disease_incidence = %, needs ears harvested; cob_density)
@@ -52,10 +52,10 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		treatment_vars = "variety",
 		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;ear_plant;rotten_cob_density;stay_green",
 		notes = NA,
-		carob_contributor = NA,
+		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-07",
 		carob_completion = 95,
-		carob_effort = 0.2,
+		carob_effort = 0.25,
 		carob_LLM = "claude-opus-5-5"
 	)
 
@@ -82,7 +82,6 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		variety_pedigree = ped,
 		female_parent = trimws(sub(" x .*", "", ped)),
 		male_parent = trimws(sub(".* x ", "", ped)),
-		is_check = grepl("^Check", r1$PEDIGREE),
 		yield = r1$YIELD,                                            # kg/ha, from grain weight at 15% moisture (paper)
 		anthesis_days = r1$POLLEN,                                   # days to 50% anthesis
 		silking_days = r1$DYSK,                                      # days to 50% silking
@@ -98,11 +97,13 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		rotten_cob_density = r1$EROT / parea * 10000,                # ears with rot per plot (codebook) -> per ha
 		stay_green = r1$STGR                                         # 1 = 0-10%, 9 = 81-100% dead leaf area (codebook), at 70 DAP (paper)
 	)
-	# records whose measured values all equal another plot's (other site or rep, yield equal to < 0.1 kg/ha): copies.
-	# The original cannot be told apart, so all members of each group are set to NA
+	# records whose measured values all equal another plot's (yield equal to < 0.1 kg/ha): copies.
+	# Mokwa 2016 is the copy where it is in the group; otherwise the original cannot be told apart and all are set to NA
 	traits <- c("YIELD", "POLLEN", "DYSK", "ASI", "PLHT", "EHT", "RL", "SL", "SLPERC", "HUSK", "PASP", "EASP", "EROT", "EPP", "STGR")
 	tkey <- apply(round(r1[, traits], 1), 1, paste, collapse="_")
+	m16 <- r1$LOCATION == "Mokwa" & r1$YEAR == 2016
 	copied <- duplicated(tkey) | duplicated(tkey, fromLast=TRUE)
+	copied <- copied & (m16 | !ave(m16, tkey, FUN=any))
 	measured <- c("yield", "anthesis_days", "silking_days", "asi", "plant_height", "ear_height", "root_lodging", "stalk_lodging", "husk", "aspect", "ear_aspect", "ear_plant", "rotten_cob_density", "stay_green")
 	d1[copied, measured] <- NA
 	d1$root_lodging <- as.character(d1$root_lodging)                 # terminag type is character
@@ -110,7 +111,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 	d1$husk <- as.character(d1$husk)
 	d1$variety_type <- ifelse(grepl("Pop", d1$variety), "top-cross hybrid", "single-cross hybrid")   # population x inbred = top cross
 	d1$variety_traits <- "early maturity; provitamin A; quality protein maize"                         # paper
-	d1$variety_traits[d1$is_check] <- "commercial hybrid check"                                        # paper: released in Nigeria, Ghana and Mali
+	d1$variety_traits[grepl("^Check", r1$PEDIGREE)] <- "commercial hybrid check"                                        # paper: released in Nigeria, Ghana and Mali
 	check1 <- d1$variety == "TZEIOR 127 x TZEIOR 57"
 	d1$variety_traits[check1] <- "hybrid check, not released"                                         # paper
 	d1$treatment <- d1$variety
