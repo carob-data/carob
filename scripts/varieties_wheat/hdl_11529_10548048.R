@@ -23,5 +23,25 @@ carob_script <- function(path) {
   
   proc_wheat <- carobiner::get_function("proc_wheat", path, group)
   d <- proc_wheat(ff)
-    carobiner::write_files(path, meta, d$wide, d$long)
+  
+  # Fix misplaced coordinates sourced from  GeoNames
+  # https://www.geonames.org/360993
+  # Parsabad, Moghan Ars -Spii (Iran) https://www.geonames.org/121380
+  # Allonnes (France) https://www.geonames.org/3038085
+  
+  geo_fix <- data.frame(
+  	country  = c("Egypt", "Iran", "France"),
+  	location = c("Gemmeiza A.R.S.", "Parsabad, Moghan Ars -Spii", "Allonnes"),
+  	lon_new  = c(31.1256, 47.9175, 1.6561),
+  	lat_new  = c(30.7892, 39.6483, 48.3306)
+  )
+  
+  w <- d$wide
+  i <- match(paste(w$country, w$location), paste(geo_fix$country, geo_fix$location))
+  k <- !is.na(i)
+  w$longitude[k] <- geo_fix$lon_new[i[k]]
+  w$latitude[k]  <- geo_fix$lat_new[i[k]]
+  d$wide <- w
+  
+  carobiner::write_files(path, meta, d$wide, d$long)
 }
