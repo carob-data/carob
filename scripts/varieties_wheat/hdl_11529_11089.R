@@ -47,6 +47,30 @@ carob_script <- function(path) {
 	d$wide$planting_date[d$wide$planting_date == "92-93"] <- "1992"
 	d$wide$planting_date[d$wide$planting_date == "99-00"] <- "1999"
 	d$wide$planting_date[d$wide$planting_date == "00-01"] <- "2000"
+	
+	## Fix whole-degree / misplaced coordinates sourced from GoeNames
+	#   https://www.geonames.org/6806366
+	#   https://www.geonames.org/11748460
+	#   https://www.geonames.org/1636648
+	#   https://www.geonames.org/183334
+	#   https://www.cgiar.org/locations/kenya-cimmyt-njoro-station)
+	#   https://www.geonames.org/1607552
+	#   https://www.geonames.org/137956
+	
+	geo_fix <- data.frame(
+	  country  = c("Iraq", "Bangladesh", "Indonesia", "Kenya", "Thailand", "Iran"),
+	  location = c("Al-Tuwaitha", "Ishurdi Reg. A.R.S.", "Sulawesi-Malino",
+	               "Npbrc-Njoro", "Phrae", "Darab Agric. Res. Stn."),
+	  lon_new  = c(44.5119, 89.0628, 119.8567, 35.9444, 100.1411, 54.5406),
+	  lat_new  = c(33.1994, 24.1306,  -5.2475, -0.3300,  18.1458, 28.7517)
+	)
+	
+	w <- d$wide
+	i <- match(paste(w$country, w$location), paste(geo_fix$country, geo_fix$location))
+	k <- !is.na(i)
+	w$longitude[k] <- geo_fix$lon_new[i[k]]
+	w$latitude[k]  <- geo_fix$lat_new[i[k]]
+	d$wide <- w
 
 	carobiner::write_files(path, meta, d$wide, d$long)
 }
