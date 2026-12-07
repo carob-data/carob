@@ -81,8 +81,9 @@ This data set contains replicated observations of selected bacterial isolates (V
 		inoculant = ifelse(rh$Treatment == "Control", NA_character_, rh$Treatment),
 		inoculated = rh$Treatment != "Control",
 		rep = rh$rep,
-		planting_date = "2013",
+		planting_date = "2013-11-02", # from publication
 		harvest_days = 100,
+		harvest_date = as.character(as.Date("2013-11-02") +100),
 		yield = as.numeric(rh[["Grain yield"]]) * 1000,
 		dmy_residue = as.numeric(rh[["Stover yield"]]) * 1000,
 		dmy_total = as.numeric(rh[["Dry matter"]]) * 1000,
@@ -110,7 +111,7 @@ This data set contains replicated observations of selected bacterial isolates (V
 		inoculant = ifelse(rgh$Treatment == "Control", NA_character_, rgh$Treatment),
 		inoculated = rgh$Treatment != "Control",
 		rep = rgh$rep,
-		planting_date = "2013",
+		planting_date = "2013-11-02",
 		yield_part = "grain",
 		yield_isfresh = FALSE,
 		on_farm = FALSE,
@@ -122,7 +123,7 @@ This data set contains replicated observations of selected bacterial isolates (V
 	
 	d$irrigated <- NA
 	d$K_fertilizer <- d$N_fertilizer <- d$P_fertilizer <- as.numeric(NA)
-	d$harvest_date <- NA
+	
 	
 	dkey <- paste(d$trial_id, d$seed_treatment, d$rep, sep="|")
 	
