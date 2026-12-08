@@ -6,28 +6,22 @@
 # 4 trials under artificial fall armyworm infestation, Ile-Ife 2021 and 2022: 100 hybrids, 90 inbreds, 64 landraces, 56 OPVs.
 # Alpha lattices (10x10, 9x10, 8x8, 7x8), 2 reps; foliar FAW scores at 6, 8 and 10 WAP are in the long table.
 # data_dictionary.csv is the codebook; used for comments only. Paper read from the CGSpace full-text copy.
+# Landrace-trial checks (Obatanpa, IWD C2 Syn, ...) and fillers have no variety_type; checks marked in variety_traits.
+# Planting and harvest dates not reported (year only); adm2 as in other carob scripts for this farm.
 
 ## ISSUES
-# 205 records (all 11 traits identical to another plot of the same trial) are copies; values set NA, rows kept.
-# 17 more pairs of plots (same entry and year) differ in one trait only (often yield x1.5 or x2); kept.
-# ASI is not DYSK50 - ANTHESIS on 135 plots (mostly |difference|, 23 otherwise); kept as reported.
-# Inbred trial: yield 0 on 9 plots that have ears (EPP > 0), 18 more among the copies; kept.
-# ED is FAW ear damage (paper text) but the codebook and paper Table 1 describe ear aspect (1 = tidy, uniform, big, full ears); stored as ear_aspect.
+# ED is FAW ear damage in the paper text, but the codebook and paper Table 1 describe ear aspect (1 = tidy, uniform, big, full ears); stored as ear_aspect.
 # Fertilizer "60 kg/ha" of NPK 15:15:15 and of urea: product or nutrient unclear; N, P, K left NA.
-# Paper site coordinates garbled (70 deg 28' N, 50 deg 4' E); repository coordinates used; adm2 as in tenz-sh65.
+# Paper site coordinates garbled (70 deg 28' N, 50 deg 4' E); repository coordinates used.
 # Repository coverage is 2020-06 to 2021-11, but data and paper say 2021 and 2022 seasons; data used.
-# Landrace-trial checks (Obatanpa, IWD C2 Syn, ...) and fillers have no variety_type; checks marked in variety_traits.
-# Planting and harvest dates not reported (year only); irrigated not stated, left NA.
-# Copy groups include the same entry with identical values in 2021 and 2022 (e.g. inbred TZEQI 80, OPV 47, hybrids 19 and 56).
 
 ## NEW VARIABLES
-# ear_plant: ears per plant (ears / plants harvested), ratio (checked: cob_density = per ha, plant counts not given; ear_aspect)
+# ear_plant: ears per plant (ears / plants harvested), ratio
 
 ## NOT PROCESSED
-# Artificial infestation, 4 second-instar larvae per plant at 2 WAP and 2 per plant at 6 WAP (paper): no term (checked: inoculated, DAI, pest_*).
+# Artificial infestation, 4 second-instar larvae per plant at 2 WAP and 2 per plant at 6 WAP (paper): no terminag term.
 # Herbicide rate 5 L/ha of product (paper): herbicide_amount is kg a.i./ha, concentrations not given.
 # Genotype means, heritabilities and selection indices (paper): summary statistics.
-
 
 carob_script <- function(path) {
 
@@ -67,29 +61,30 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 	r3 <- read.csv(f3, na.strings="", fileEncoding="latin1")    # landrace trial; 64 entries (incl. 6 checks) x 2 reps x 2 years
 	r4 <- read.csv(f4, na.strings="", fileEncoding="latin1")    # OPV trial; 56 entries x 2 reps x 2 years
 
-	# records whose 11 measured values all equal another plot's in the same trial are copies (none across trials).
-	# The original cannot be told apart, so all members of a group are set to NA; plots without any value are not copies
-	traits <- c("YIELD", "FAW6", "FAW8", "FAW10", "ED", "ANTHESIS", "DYSK50", "PLHT", "EHT", "ASI", "EPP")
-	copied <- function(r) {
-		key <- apply(r[, traits], 1, paste, collapse="_")
-		(duplicated(key) | duplicated(key, fromLast=TRUE)) & rowSums(!is.na(r[, traits])) > 0
-	}
-	measured <- c("yield", "ear_aspect", "anthesis_days", "silking_days", "asi", "plant_height", "ear_height", "ear_plant")
-
 	## d1: hybrid plots, from r1
-	ped1 <- gsub("[^ -~]", "", r1$Pedigree)                         # drops a stray non-ASCII sequence in "TZEI 129 x TZEI 16"
+	# pedigree cleaned of a stray non-ASCII sequence, "X" and extra spaces, used as variety
+	ped1 <- gsub("[^ -~]", "", r1$Pedigree)
 	ped1 <- gsub(" X ", " x ", ped1)
 	ped1 <- gsub(" +\\)", ")", gsub(" +", " ", trimws(ped1)))
-	three1 <- grepl("^\\(", ped1)                                    # (A x B) x C or (A x B) x (C x D)
+
+	# TRUE for three-way and double crosses, (A x B) x C or (A x B) x (C x D)
+	three1 <- grepl("^\\(", ped1)
+
+	# variety type from the pedigree (population x line = top cross)
 	vtype1 <- ifelse(grepl("Pop|DT STR", ped1, ignore.case=TRUE), "top-cross hybrid",
 		ifelse(grepl("^\\(.*\\) x \\(", ped1), "double-cross hybrid",
-		ifelse(three1, "three-way cross hybrid", "single-cross hybrid")))   # from the pedigree: population x line = top cross
+		ifelse(three1, "three-way cross hybrid", "single-cross hybrid")))
+
+	# female parent: first part of the pedigree
 	female1 <- ifelse(three1, sub("^\\((.*?)\\) x .*$", "\\1", ped1, perl=TRUE), sub(" x .*$", "", ped1))
+
+	# male parent: last part of the pedigree
 	male1 <- ifelse(three1, sub("^\\(.*?\\) x ", "", ped1, perl=TRUE), sub("^.*? x ", "", ped1, perl=TRUE))
 	male1 <- gsub("^\\(|\\)$", "", male1)
+
+	# plot identifier, also used to link the long table
 	pid1 <- paste("hybrid", r1$Env, r1$Plot, sep="_")
-	cp1 <- copied(r1)
-	has1 <- rowSums(!is.na(r1[, traits])) > 0                       # plots with any value (none for hybrid entry 48, landrace entry 6 in 2022)
+
 	d1 <- data.frame(
 		trial_id = paste0("hybrid_", substr(r1$Env, 4, 7)),
 		planting_date = substr(r1$Env, 4, 7),                        # year only; Env = Ife2021, Ife2022 (codebook: location by year)
@@ -107,13 +102,11 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		ear_aspect = r1$ED,                                          # 1 = tidy, uniform, big and full ears, 9 = ears with negative characteristics (codebook)
 		anthesis_days = r1$ANTHESIS,                                 # days from planting to 50% pollen shed
 		silking_days = r1$DYSK50,                                    # days from planting to 50% silk emergence
-		asi = r1$ASI,                                                # as reported; not always DYSK50 - ANTHESIS
+		asi = r1$ASI,                                                # anthesis-silking interval, days (codebook)
 		plant_height = r1$PLHT,                                      # cm, base to first tassel branch (codebook)
 		ear_height = r1$EHT,                                         # cm, base to top ear (codebook)
 		ear_plant = r1$EPP                                           # harvested ears / harvested plants per plot (codebook)
 	)
-	d1[cp1, measured] <- NA
-	d1 <- d1[has1, ]
 
 	## d1long: FAW foliar damage scores per plot, from r1
 	d1long <- data.frame(
@@ -122,13 +115,14 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		pest_severity = as.character(c(r1$FAW6, r1$FAW8, r1$FAW10)), # 1 = no visible damage, 9 = damaged portions, shreds and completely damaged whorl (paper Table 2)
 		severity_scale = "1-9"
 	)
-	d1long$pest_severity[rep(cp1, 3)] <- NA
-	d1long <- d1long[rep(has1, 3), ]
+
+	# drop dates without a score (plots without data)
+	d1long <- d1long[!is.na(d1long$pest_severity), ]
 
 	## d2: inbred plots, from r2
+	# plot identifier, also used to link the long table
 	pid2 <- paste("inbred", r2$Env, r2$Plot, sep="_")
-	cp2 <- copied(r2)
-	has2 <- rowSums(!is.na(r2[, traits])) > 0
+
 	d2 <- data.frame(
 		trial_id = paste0("inbred_", substr(r2$Env, 4, 7)),
 		planting_date = substr(r2$Env, 4, 7),                        # year only
@@ -148,8 +142,6 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		ear_height = r2$EHT,
 		ear_plant = r2$EPP
 	)
-	d2[cp2, measured] <- NA
-	d2 <- d2[has2, ]
 
 	## d2long: FAW foliar damage scores per plot, from r2
 	d2long <- data.frame(
@@ -158,18 +150,25 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		pest_severity = as.character(c(r2$FAW6, r2$FAW8, r2$FAW10)),
 		severity_scale = "1-9"
 	)
-	d2long$pest_severity[rep(cp2, 3)] <- NA
-	d2long <- d2long[rep(has2, 3), ]
+
+	# drop dates without a score (plots without data)
+	d2long <- d2long[!is.na(d2long$pest_severity), ]
 
 	## d3: landrace plots, from r3
-	check3 <- grepl("^Check", r3$Pedigree)                           # "Check n - name" in the data
-	filler3 <- grepl("Filler", r3$Pedigree)                          # Aburohemaa filler entries (49, 52, 53 and check 4)
+	# TRUE for the checks ("Check n - name" in the data), used in variety_traits
+	check3 <- grepl("^Check", r3$Pedigree)
+
+	# TRUE for the Aburohemaa filler entries, used in variety_type and variety_traits
+	filler3 <- grepl("Filler", r3$Pedigree)
+
+	# landrace name without the "Check n - " and "Filler" labels, used as variety
 	ped3 <- sub("^Check [0-9] - ", "", trimws(r3$Pedigree))
 	ped3 <- sub("^Filler ", "", ped3)
-	ped3 <- sub("^Tzm-", "TZm-", ped3)                               # one accession spelled Tzm-1292
+	ped3 <- sub("^Tzm-", "TZm-", ped3)
+
+	# plot identifier, also used to link the long table
 	pid3 <- paste("landrace", r3$Env, r3$Plot, sep="_")
-	cp3 <- copied(r3)
-	has3 <- rowSums(!is.na(r3[, traits])) > 0
+
 	d3 <- data.frame(
 		trial_id = paste0("landrace_", substr(r3$Env, 4, 7)),
 		planting_date = substr(r3$Env, 4, 7),                        # year only
@@ -189,8 +188,6 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		ear_height = r3$EHT,
 		ear_plant = r3$EPP
 	)
-	d3[cp3, measured] <- NA
-	d3 <- d3[has3, ]
 
 	## d3long: FAW foliar damage scores per plot, from r3
 	d3long <- data.frame(
@@ -199,14 +196,17 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		pest_severity = as.character(c(r3$FAW6, r3$FAW8, r3$FAW10)),
 		severity_scale = "1-9"
 	)
-	d3long$pest_severity[rep(cp3, 3)] <- NA
-	d3long <- d3long[rep(has3, 3), ]
+
+	# drop dates without a score (plots without data)
+	d3long <- d3long[!is.na(d3long$pest_severity), ]
 
 	## d4: OPV plots, from r4
-	ped4 <- gsub(" +", " ", trimws(r4$Pedigree))                     # trailing and double spaces in 44 records
+	# OPV name without extra spaces, used as variety
+	ped4 <- gsub(" +", " ", trimws(r4$Pedigree))
+
+	# plot identifier, also used to link the long table
 	pid4 <- paste("opv", r4$Env, r4$Plot, sep="_")
-	cp4 <- copied(r4)
-	has4 <- rowSums(!is.na(r4[, traits])) > 0
+
 	d4 <- data.frame(
 		trial_id = paste0("opv_", substr(r4$Env, 4, 7)),
 		planting_date = substr(r4$Env, 4, 7),                        # year only
@@ -226,8 +226,6 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		ear_height = r4$EHT,
 		ear_plant = r4$EPP
 	)
-	d4[cp4, measured] <- NA
-	d4 <- d4[has4, ]
 
 	## d4long: FAW foliar damage scores per plot, from r4
 	d4long <- data.frame(
@@ -236,8 +234,9 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		pest_severity = as.character(c(r4$FAW6, r4$FAW8, r4$FAW10)),
 		severity_scale = "1-9"
 	)
-	d4long$pest_severity[rep(cp4, 3)] <- NA
-	d4long <- d4long[rep(has4, 3), ]
+
+	# drop dates without a score (plots without data)
+	d4long <- d4long[!is.na(d4long$pest_severity), ]
 
 	d <- carobiner::bindr(d1, d2, d3, d4)
 	d$record_id <- seq_len(nrow(d))
