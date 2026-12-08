@@ -2,33 +2,41 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Early-maturing maize hybrids, West Africa (Nigeria, Benin, Ghana), 2017-2019 (STMA Phase I). Two files: genetic-gains-in-grain-yield-early-maturing-maize-hybrids.csv (stress locations) and genetic-gains-in-early-maturing-maize-hybrids-optimum-env.csv (optimum locations). YIELD is kg/ha in the dictionary.
-# Location codes combine IITA West Africa station codes with management suffixes (AB = Abuja, AN = Angaradebou, BG = Bagauda, EJ = Ejura, IA/INA = Ina, IFE = Ile-Ife, IK = Ikenne, MO = Mokwa, NY = Nyankpala, ZA = Zaria); expanded to place names with country and station coordinates (geo_from_source = FALSE), while keeping raw code in trial_id. MXOPT is unexpanded (stored as Mxopt with country/coords NA).
-# Stress on the stress file was read from the code: STR = striga (those rows are the only ones with RAT/CO), LN = nitrogen deficiency, IKDS = drought. The optimum file is stress = none. Confirm this reading.
-# Striga damage (RAT1, RAT2) and emerged-plant counts (CO1, CO2) are at 8 and 10 weeks after planting. Days after planting used here are 56 and 70 (weeks x 7). Square-root counts (STRC0_1, STRC0_2) were not stored.
-# RL and SL have no unit in the dictionary. Values go above 9, so they are not a 1-9 score; stored as recorded.
-# Dev_Year is the year the hybrid was developed, not the trial year and not a release year. Trial year is YEAR.
+# Papers (found by search): Badu-Apraku et al. 2022, Plants, doi:10.3390/plants11091208 (low/high N); Badu-Apraku et al. 2020, Agronomy, doi:10.3390/agronomy10081188 (Striga, Striga-free).
+# 54 early hybrids of three breeding periods, 6 x 9 lattice, 3 reps; 35 environments in the data, 24 processed here (3888 plots); 2017-2019, Nigeria, Ghana, Benin.
+# Left out (identical plot by plot to finished carob scripts): 7 Striga-infested trials (doi:10.25502/1sat-7451/d) and Abuja 2017-18, Ina, Mokwa 2019 non-infested trials (doi:10.25502/3022-7b68).
+# Drought (IKDS) and most optimal trials are in no paper found; only the data and codebook describe them.
 
 ## ISSUES
-# Station coordinates assigned from standard IITA West Africa research stations (geo_from_source = FALSE); CKAN point (coverage_x 9.60004, coverage_y 7.99997) was not used. Confirm IA_STR/INAOPT/INAUN = Ina (Benin) and identify MXOPT (currently unmapped, country/coords NA).
-# IKDS = drought and LN = nitrogen deficiency are inferred from the codes. Only the STR reading is backed by Striga columns being filled on those rows alone.
-# No planting day, harvest date, fertilizer, irrigation, or yield moisture.
-# Ear aspect is 16 on one IA_STR 2017 row and 0 on one MOHN 2017 row. Left as recorded.
-# Ear rot (E_ROT) reaches 44, so it is not a 1-9 score. Stored as the recorded number in the long disease table.
-# No paper DOI in the dataset metadata.
-# write_files: missing yield_moisture, harvest_date, N/P/K, irrigated; out of bounds ear_aspect 0 and 16; NA country/lat/lon for MXOPT. Unknown underscore variables.
-
-## NOT PROCESSED
-# Both phenotype files, ENV: environment number. Location and year already define the trial.
-# Both phenotype files, STRC0_1 and STRC0_2: transformed Striga counts. CO1 and CO2 were used.
-# Optimum file, RAT1, RAT2, CO1, CO2, STGR: empty in that file.
-# data_dictionary.csv: documentation or a codebook, not an observation table.
+# 191 records in 106 copy groups (12 traits identical to another plot of the same entry; 42 with left-out trials) set NA; rows kept.
+# Site codes AN (Angaradebou), EJ (Ejura), ZA (Zaria), IK (Ikenne) inferred, not documented; MX unknown, location and coordinates NA.
+# IKDS taken as Ikenne managed drought from the code and the dataset keywords; season, irrigation and dates not stated.
+# Paper has 5 high-N environments; data have 6 (Ejura 2017 not in the paper). EJHN kept, stress and N target NA.
+# Low N: "N applied to bring available N to 30 (low) or 60 kg/ha (high)" + 60 kg/ha top-dressed: applied N unknown; N_fertilizer NA.
+# P and K "60 kg/ha" as SSP (P2O5) and muriate of potash (K2O): product or oxide unclear; P and K left NA.
+# Paper's low-N period 2 and 3 yield means are close to the data's period 3 and 2 means (swapped?); data kept.
+# Plot size given only for the low/high N trials (2 rows x 5 m); lodging and ear rot counts of other trials not converted.
+# Likely data errors, kept: ear height > plant height (4 plots IFEHN 2017), ear aspect 0, husk 0, ASI = |DYSK - POLLEN| on 59 plots.
+# Soil type, N and C given once per site (Plants 2022), year not stated; applied to all low/high N years.
+# Planting and harvest dates not reported (year only); on_farm and irrigated not stated; left NA.
 
 ## NEW VARIABLES
-# breeding_period_: period in which the hybrid was developed (Period, values 1-3). Unit: none.
-# variety_development_year_: year the hybrid was developed (Dev_Year). Unit: year.
-# ears_per_plant_: ears per plant (EPP). Unit: ears/plant.
-# stay_green_: stay-green score (STGR). Empty in the optimum file. Unit: score.
+# variety_development_year: year the hybrid was developed (checked: variety_release_year = release, not development)
+# ear_plant: ears per plant (ears / plants harvested), ratio (checked: cob_density = per ha, tiller_number, ear_aspect)
+# stay_green: stay-green score, 1 = < 10% leaf area dead, 9 = > 80% dead (checked: senescence, stay, green, aspect)
+# N_target: total available N (soil + fertilizer) the trial was managed to, kg/ha (checked: N_fertilizer = applied, soil_N, soil_N_total)
+# rotten_cob_density: ears with rot, cobs/ha (checked: disease_incidence = %, ears harvested not given; cob_density)
+# root_lodged_density: root-lodged plants, plants/ha (checked: root_lodging = %, plants harvested not given)
+# stalk_lodged_density: stalk-lodged plants, plants/ha (checked: stalk_lodging = %, plants harvested not given)
+
+## NOT PROCESSED
+# Period: breeding period (1-3), derived from Dev_Year (variety_development_year).
+# ENV: environment number within each file; follows from LOC and YEAR.
+# RAT1, RAT2, CO1, CO2, STRC0_1, STRC0_2: Striga data, all NA in the trials processed here.
+# RL, SL, E_ROT (counts per plot) of trials without stated plot size: no per-plot variables.
+# Planned density of 66,000 plants/ha (Plants 2022): target after thinning, not a count.
+# Mokwa soil P "0.48%" (Plants 2022): implausible as a percentage, unit unclear.
+# data_dictionary.csv: codebook; used for comments only.
 
 
 carob_script <- function(path) {
@@ -43,167 +51,194 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 	group <- "varieties_maize"
 	ff <- carobiner::get_data(uri, path, group)
 
-	meta <- carobiner::get_metadata(uri, path, group, major = NA, minor = NA,
+	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
 		data_organization = "IITA",
-		publication = NA,
-		project = "Stress Tolerant Maize for Africa (STMA) Phase I",
-		design = NA,
+		publication = "doi:10.3390/plants11091208;doi:10.3390/agronomy10081188",
+		project = "Stress Tolerant Maize for Africa (STMA)",
+		design = "6 x 9 lattice, 3 replicates",
 		data_type = "experiment",
-		treatment_vars = "variety;stress",
-		response_vars = "yield;plant_height;anthesis_days;silking_days",
+		treatment_vars = "variety;N_target",
+		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;husk;aspect;ear_aspect;ear_plant;stay_green;rotten_cob_density;root_lodged_density;stalk_lodged_density",
+		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 76,
-		carob_effort = 0
+		carob_date = "2026-12-08",
+		carob_completion = 90,
+		carob_effort = 0.25,
+		carob_LLM = "claude-opus-5-5"
 	)
 
-	as_num <- function(x) {
-		if (is.numeric(x)) return(as.numeric(x))
-		if (is.logical(x)) return(rep(NA_real_, length(x)))
-		z <- trimws(as.character(x))
-		z[z %in% c("", ".", "NA", "na")] <- NA_character_
-		as.numeric(z)
-	}
-	as_count <- function(x) {
-		x <- as_num(x)
-		out <- rep(NA_character_, length(x))
-		i <- !is.na(x)
-		out[i] <- as.character(x[i])
-		out
-	}
-	stress_from_loc <- function(loc) {
-		out <- rep(NA_character_, length(loc))
-		out[grepl("STR", loc)] <- "striga"
-		out[grepl("LN", loc)] <- "nitrogen deficiency"
-		out[loc == "IKDS"] <- "drought"
-		out
-	}
+	f1 <- ff[basename(ff) == "genetic-gains-in-grain-yield-early-maturing-maize-hybrids.csv"]
+	f2 <- ff[basename(ff) == "genetic-gains-in-early-maturing-maize-hybrids-optimum-env.csv"]
 
-	loc_map <- data.frame(
-		code = c("AB_STR", "ABOPT", "ANOPT", "BGOPT", "EJHN", "IA_STR", "INAOPT", "INAUN",
-			"IFE_LN", "IFELN", "IFE_HN", "IFEHN", "IKDS", "IKOPT",
-			"MO_STR", "MOSTR", "MOLN", "MOHN", "MOOPT", "NY_STR", "NYOPT", "ZAOPT"),
-		location = c("Abuja", "Abuja", "Angaradebou", "Bagauda", "Ejura", "Ina", "Ina", "Ina",
-			"Ile-Ife", "Ile-Ife", "Ile-Ife", "Ile-Ife", "Ikenne", "Ikenne",
-			"Mokwa", "Mokwa", "Mokwa", "Mokwa", "Mokwa", "Nyankpala", "Nyankpala", "Zaria"),
-		country = c("Nigeria", "Nigeria", "Benin", "Nigeria", "Ghana", "Benin", "Benin", "Benin",
-			"Nigeria", "Nigeria", "Nigeria", "Nigeria", "Nigeria", "Nigeria",
-			"Nigeria", "Nigeria", "Nigeria", "Nigeria", "Nigeria", "Ghana", "Ghana", "Nigeria"),
-		latitude = c(9.1538, 9.1538, 11.323, 11.570, 7.383, 9.967, 9.967, 9.967,
-			7.483, 7.483, 7.483, 7.483, 6.901, 6.901,
-			9.296, 9.296, 9.296, 9.296, 9.296, 9.400, 9.400, 11.025),
-		longitude = c(7.3220, 7.3220, 3.041, 8.385, -1.367, 2.733, 2.733, 2.733,
-			4.560, 4.560, 4.560, 4.560, 3.698, 3.698,
-			5.054, 5.054, 5.054, 5.054, 5.054, -0.981, -0.981, 7.652)
+	r1 <- read.csv(f1, na.strings="")    # one row per plot; Striga-infested, low N and drought (IKDS) trials, 14 environments
+	r2 <- read.csv(f2, na.strings="")    # one row per plot; optimal, high N and Striga-free trials, 21 environments (+1 IFE_HN 2017 label)
+
+	## site and condition per LOC code (codebook: "condition in which the experiment was conducted"); codes partly inferred
+	sites <- data.frame(
+		LOC = c("IFE_LN", "IFELN", "MOLN", "IKDS", "ABOPT", "ANOPT", "BGOPT", "EJHN", "IFE_HN", "IFEHN", "IKOPT", "INAOPT", "MOHN", "MXOPT", "NYOPT", "ZAOPT"),
+		location = c("Ile-Ife", "Ile-Ife", "Mokwa", "Ikenne", "Abuja", "Angaradebou", "Bagauda", "Ejura", "Ile-Ife", "Ile-Ife", "Ikenne", "Ina", "Mokwa", NA, "Nyankpala", "Zaria"),
+		condition = c("LN", "LN", "LN", "DS", "OPT", "OPT", "OPT", "HN", "HN", "HN", "OPT", "OPT", "HN", "OPT", "OPT", "OPT")
+	)
+	# copies: records whose 12 traits all equal another plot's (other rep, year or site; also trials left out). Original unknown, so all members set NA.
+	traits <- c("YIELD", "POLLEN", "DYSK", "ASI", "PLHT", "EHT", "RL", "SL", "HUSK", "EASP", "E_ROT", "EPP")    # PLASP and STGR left out: missing for whole trials
+
+	## d1: low N and drought trials, from r1
+	# Striga-infested trials of r1 are identical to doi:10.25502/1sat-7451/d (1134 plots) and left out
+	k1 <- apply(r1[, traits], 1, paste, collapse="_")
+	copy1 <- duplicated(k1) | duplicated(k1, fromLast=TRUE)
+	s1 <- sites[match(r1$LOC, sites$LOC), ]
+	d1 <- data.frame(
+		record_id = as.integer(r1$ID),
+		LOC = r1$LOC,
+		condition = s1$condition,
+		location = s1$location,
+		planting_date = as.character(r1$YEAR),                       # year only (codebook: YEAR, 2017 to 2019)
+		rep = as.integer(r1$Rep),
+		block_id = as.character(r1$Block),
+		plot = r1$PLOT,
+		variety_code = as.character(r1$Entry),                       # entry number (codebook: ENTRY, genotypes)
+		variety = trimws(r1$Pedigree),
+		variety_development_year = as.integer(r1$Dev_Year),          # codebook: year in which the hybrids were developed
+		yield = r1$YIELD,                                            # kg/ha (codebook)
+		anthesis_days = r1$POLLEN,                                   # days to 50% anthesis
+		silking_days = r1$DYSK,                                      # days to 50% silk
+		asi = r1$ASI,                                                # as reported; |DYSK - POLLEN| where silking is earlier
+		plant_height = r1$PLHT,                                      # cm, soil to first tassel branch (Plants 2022)
+		ear_height = r1$EHT,                                         # cm, soil to upper ear node (Plants 2022)
+		RL = r1$RL,                                                  # plants per plot leaning > 30 degrees (Plants 2022; equals RL counts of doi:10.25502/1sat-7451/d)
+		SL = r1$SL,                                                  # plants per plot broken at or below the upper ear node (Plants 2022)
+		E_ROT = r1$E_ROT,                                            # ears with rot per plot
+		husk = as.character(r1$HUSK),                                # 1 = long, tight husks covering the tip, 9 = exposed tips (Plants 2022)
+		aspect = r1$PLASP,                                           # plant aspect, 1 = excellent, 9 = very poor overall appeal (Plants 2022)
+		ear_aspect = r1$EASP,                                        # 1 = excellent ears, 9 = only one or no grain on a single ear (codebook)
+		stay_green = r1$STGR,                                        # 1 = < 10% of leaf area dead, 9 = > 80% dead (Plants 2022)
+		ear_plant = r1$EPP                                           # ears / plants per plot (codebook)
+	)
+	d1[copy1, c("yield", "anthesis_days", "silking_days", "asi", "plant_height", "ear_height", "RL", "SL", "E_ROT", "husk", "aspect", "ear_aspect", "stay_green", "ear_plant")] <- NA
+	d1 <- d1[r1$LOC %in% c("IFE_LN", "IFELN", "MOLN", "IKDS"), ]
+
+	## d2: optimal and high N trials, from r2
+	# non-infested Abuja 2017-2018 (ABOPT = ABUN there), Ina (INAUN) and Mokwa 2019 (MOOPT) are identical to doi:10.25502/3022-7b68 (648 plots) and left out
+	k2 <- apply(r2[, traits], 1, paste, collapse="_")
+	copy2 <- duplicated(k2) | duplicated(k2, fromLast=TRUE)
+	s2 <- sites[match(r2$LOC, sites$LOC), ]
+	d2 <- data.frame(
+		record_id = as.integer(r2$ID + 10000),                       # ID restarts at 1 in each file
+		LOC = r2$LOC,
+		condition = s2$condition,
+		location = s2$location,
+		planting_date = as.character(r2$YEAR),                       # year only
+		rep = as.integer(r2$Rep),
+		block_id = as.character(r2$Block),
+		plot = r2$PLOT,
+		variety_code = as.character(r2$Entry),
+		variety = trimws(r2$Pedigree),
+		variety_development_year = as.integer(r2$Dev_Year),
+		yield = r2$YIELD,
+		anthesis_days = r2$POLLEN,
+		silking_days = r2$DYSK,
+		asi = r2$ASI,
+		plant_height = r2$PLHT,
+		ear_height = r2$EHT,
+		RL = r2$RL,
+		SL = r2$SL,
+		E_ROT = r2$E_ROT,
+		husk = as.character(r2$HUSK),
+		aspect = r2$PLASP,                                           # not recorded at MXOPT
+		ear_aspect = r2$EASP,
+		ear_plant = r2$EPP
+	)
+	d2[copy2, c("yield", "anthesis_days", "silking_days", "asi", "plant_height", "ear_height", "RL", "SL", "E_ROT", "husk", "aspect", "ear_aspect", "ear_plant")] <- NA
+	leftout <- r2$LOC %in% c("INAUN", "MOOPT") | (r2$LOC == "ABOPT" & r2$YEAR < 2019)
+	d2 <- d2[!leftout, ]
+
+	d <- carobiner::bindr(d1, d2)
+	d$trial_id <- paste(sub("_", "", d$LOC), substr(d$planting_date, 1, 4), sep="_")    # IFE_HN / IFEHN and IFE_LN / IFELN are one site and condition
+	d$plot_id <- paste(d$trial_id, d$plot, sep="_")
+	vtype <- ifelse(grepl("Pop", d$variety), "top-cross hybrid",
+		ifelse(grepl("^\\(.*\\) x \\(", d$variety), "double-cross hybrid",
+		ifelse(grepl("\\(", d$variety), "three-way cross hybrid", "single-cross hybrid")))
+	d$variety_type <- vtype                                          # from the pedigree: population x line = top cross
+	d$variety_pedigree <- d$variety
+	d$treatment <- d$variety
+	d$crop <- "maize"
+	d$yield_part <- "grain"
+	d$on_farm <- NA                                                  # not stated
+	d$is_survey <- FALSE
+	d$irrigated <- NA                                                # not stated
+	d$harvest_date <- as.character(NA)                               # not reported
+	d$N_fertilizer <- as.numeric(NA)                                 # applied N depends on soil N (Plants 2022); not reported elsewhere
+	d$P_fertilizer <- as.numeric(NA)
+	d$K_fertilizer <- as.numeric(NA)
+	d$yield_moisture <- as.numeric(NA)                               # not reported for the drought and optimal trials
+	d$yield_isfresh <- NA
+
+	## management of the low and high N trials at Ile-Ife and Mokwa, from Plants 2022
+	ln <- d$condition == "LN"
+	hn <- d$condition == "HN" & d$location %in% c("Ile-Ife", "Mokwa")    # Ejura HN is not in the paper
+	nt <- ln | hn
+	d$stress <- as.character(NA)
+	d$stress[ln] <- "nitrogen deficiency"                            # N depleted by continuous maize and stover removal (Plants 2022)
+	d$stress[d$condition == "DS"] <- "drought"                       # IKDS: drought at Ikenne, inferred from the code (codebook gives none)
+	d$N_target <- as.numeric(NA)
+	d$N_target[ln] <- 30                                             # "low (30 kg/ha) and high (120 kg/ha) soil nitrogen" (Plants 2022)
+	d$N_target[hn] <- 120
+	d$yield_moisture[nt] <- 15                                       # from ear weight at 80% shelling, adjusted to 15% moisture (Plants 2022)
+	d$yield_isfresh[nt] <- FALSE
+	d$fertilizer_type <- as.character(NA)
+	d$fertilizer_dap <- as.character(NA)
+	d$plot_length <- as.numeric(NA)
+	d$plot_width <- as.numeric(NA)
+	d$plot_area <- as.numeric(NA)
+	d$row_spacing <- as.numeric(NA)
+	d$plant_spacing <- as.numeric(NA)
+	d$seed_density <- as.numeric(NA)
+	d$fertilizer_type[nt] <- "SSP;KCl"                               # single superphosphate and muriate of potash (Plants 2022); N product not named
+	d$fertilizer_dap[ln] <- "14"                                     # N at 2 WAP "when necessary"; timing of P and K not given
+	d$fertilizer_dap[hn] <- "14;28"                                  # plus 60 kg N/ha top-dressed at 4 WAP
+	d$plot_length[nt] <- 5                                           # two 5 m rows, 0.75 m apart (Plants 2022)
+	d$plot_width[nt] <- 1.5
+	d$plot_area[nt] <- 7.5                                           # m2
+	d$row_spacing[nt] <- 75                                          # cm
+	d$plant_spacing[nt] <- 40                                        # cm
+	d$seed_density[nt] <- 3 / (0.75 * 0.4) * 10000                   # 3 seeds per hill, thinned to 2 at 2 WAP (Plants 2022)
+	ife <- nt & d$location == "Ile-Ife"
+	mok <- nt & d$location == "Mokwa"
+	d$soil_type <- as.character(NA)
+	d$soil_type[ife] <- "Alfisol"                                    # Plants 2022; soil values given once per site, year not stated
+	d$soil_type[mok] <- "Luvisol"
+	d$soil_N_total <- as.numeric(NA)
+	d$soil_N_total[ife] <- 840                                       # 0.084% organic N
+	d$soil_N_total[mok] <- 350                                       # 0.035% organic N
+	d$soil_SOC <- as.numeric(NA)
+	d$soil_SOC[mok] <- 0.27                                          # % organic C
+	d$rotten_cob_density <- d$E_ROT / d$plot_area * 10000           # ears/ha; NA where plot size is not stated
+	d$root_lodged_density <- d$RL / d$plot_area * 10000              # plants/ha
+	d$stalk_lodged_density <- d$SL / d$plot_area * 10000             # plants/ha
+	d$LOC <- NULL
+	d$condition <- NULL
+	d$plot <- NULL
+	d$RL <- NULL
+	d$SL <- NULL
+	d$E_ROT <- NULL
+
+	## site coordinates. Abuja, Mokwa, Nyankpala: Agronomy 2020; Ile-Ife: Plants 2022 (degrees and minutes).
+	# Bagauda: Badu-Apraku & Akinwale 2019 (doi:10.1556/0806.47.2019.25); Ina, Ikenne, Zaria, Ejura, Angaradebou: OpenStreetMap town points (carobiner::geocode).
+	# adm2 of Abuja, Mokwa, Nyankpala, Ina and Bagauda from GADM checks of the same points in other carob scripts; others not checked (GADM server down)
+	geo <- data.frame(
+		location = c("Abuja", "Mokwa", "Nyankpala", "Ile-Ife", "Bagauda", "Ina", "Ikenne", "Zaria", "Ejura", "Angaradebou"),
+		country = c("Nigeria", "Nigeria", "Ghana", "Nigeria", "Nigeria", "Benin", "Nigeria", "Nigeria", "Ghana", "Benin"),
+		adm1 = c("Federal Capital Territory", "Niger", "Northern", "Osun", "Kano", "Borgou", "Ogun", "Kaduna", "Ashanti", "Alibori"),
+		adm2 = c("Bwari", "Mokwa", "Tolon", NA, "Tofa", "Bembèrèkè", NA, NA, NA, NA),
+		longitude = c(7 + 20/60, 5 + 4/60, -(58/60), 4 + 32/60, 8 + 22/60, 2.7265, 3.6977, 7.6519, -1.3995, 3.0413),
+		latitude = c(9 + 16/60, 9 + 18/60, 9 + 25/60, 7 + 28/60, 12, 9.9668, 6.9011, 11.0248, 7.3857, 11.3228),
+		elevation = c(300, 457, 183, 280, 580, NA, NA, NA, NA, NA),
+		geo_from_source = c(TRUE, TRUE, TRUE, TRUE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE),
+		geo_uncertainty = c(NA, NA, NA, NA, 1000, 5000, 5000, 15000, 5000, 5000),    # town points; Zaria: station may be at Samaru, about 15 km away
+		geo_source = c(NA, NA, NA, NA, "Badu-Apraku & Akinwale 2019, Bagauda", rep("OpenStreetMap town point", 5))
 	)
 
-	read_piece <- function(fname, optimal) {
-		f <- ff[basename(ff) == fname]
-		r <- read.csv(f)
-		loc <- trimws(r$LOC)
-		if (optimal) {
-			stress <- rep("none", nrow(r))
-		} else {
-			stress <- stress_from_loc(loc)
-		}
-		m <- match(loc, loc_map$code)
-		place <- ifelse(!is.na(m), loc_map$location[m], carobiner::fix_name(loc, "title"))
-		country <- ifelse(!is.na(m), loc_map$country[m], NA_character_)
-		lat <- ifelse(!is.na(m), loc_map$latitude[m], NA_real_)
-		lon <- ifelse(!is.na(m), loc_map$longitude[m], NA_real_)
-		variety <- trimws(r$Pedigree)
-		data.frame(
-			trial_id = paste(loc, r$YEAR),
-			location = place,
-			country = country,
-			latitude = lat,
-			longitude = lon,
-			geo_from_source = ifelse(!is.na(lat) & !is.na(lon), FALSE, NA),
-			planting_date = as.character(r$YEAR),
-			plot_id = as.character(r$PLOT),
-			rep = as.integer(r$Rep),
-			block_id = as.character(r$Block),
-			variety = variety,
-			variety_pedigree = variety,
-			variety_code = as.character(r$Entry),
-			variety_type = "early-maturing hybrid",
-			treatment = variety,
-			stress = stress,
-			breeding_period_ = as.integer(r$Period),
-			variety_development_year_ = as.integer(r$Dev_Year),
-			yield = r$YIELD,
-			anthesis_days = r$POLLEN,
-			silking_days = r$DYSK,
-			asi = r$ASI,
-			plant_height = r$PLHT,
-			ear_height = r$EHT,
-			root_lodging = as_count(r$RL),
-			stalk_lodging = as_count(r$SL),
-			husk = as.character(as_num(r$HUSK)),
-			aspect = as_num(r$PLASP),
-			ear_aspect = as_num(r$EASP),
-			ears_per_plant_ = r$EPP,
-			stay_green_ = as_num(r$STGR),
-			crop = "maize",
-			yield_part = "grain",
-			on_farm = FALSE,
-			is_survey = FALSE,
-			e_rot = as_num(r$E_ROT),
-			str_rat1 = as_num(r$RAT1),
-			str_rat2 = as_num(r$RAT2),
-			str_co1 = as_num(r$CO1),
-			str_co2 = as_num(r$CO2)
-		)
-	}
-
-	d1 <- read_piece("genetic-gains-in-grain-yield-early-maturing-maize-hybrids.csv", FALSE)
-	d2 <- read_piece("genetic-gains-in-early-maturing-maize-hybrids-optimum-env.csv", TRUE)
-	d <- rbind(d1, d2)
-	d$record_id <- as.integer(seq_len(nrow(d)))
-
-	long <- NULL
-	add <- function(keep, disease = NA_character_, disease_severity = NA_character_,
-		pest_species = NA_character_, pest_severity = NA_character_,
-		pest_incidence = NA_integer_, DAP = NA_integer_, ord = NA_integer_) {
-		if (!any(keep, na.rm = TRUE)) return(invisible(NULL))
-		n <- sum(keep)
-		chr1 <- function(x) {
-			if (length(x) == 1L) {
-				if (is.na(x)) return(rep(NA_character_, n))
-				return(rep(as.character(x), n))
-			}
-			as.character(x[keep])
-		}
-		int1 <- function(x) {
-			if (length(x) == 1L) {
-				if (is.na(x)) return(rep(NA_integer_, n))
-				return(rep(as.integer(x), n))
-			}
-			as.integer(x[keep])
-		}
-		x <- data.frame(
-			record_id = d$record_id[keep],
-			disease = chr1(disease),
-			disease_severity = chr1(disease_severity),
-			disease_incidence = rep(NA_character_, n),
-			pest_species = chr1(pest_species),
-			pest_severity = chr1(pest_severity),
-			pest_incidence = int1(pest_incidence),
-			DAP = int1(DAP),
-			order = int1(ord)
-		)
-		if (is.null(long)) long <<- x else long <<- rbind(long, x)
-	}
-
-	add(!is.na(d$e_rot), disease = "ear rot", disease_severity = d$e_rot)
-	# dictionary: 8 WAP and 10 WAP. 8*7 = 56, 10*7 = 70
-	k1 <- !is.na(d$str_rat1) | !is.na(d$str_co1)
-	add(k1, pest_species = "Striga", pest_severity = d$str_rat1, pest_incidence = d$str_co1, DAP = 56L, ord = 1L)
-	k2 <- !is.na(d$str_rat2) | !is.na(d$str_co2)
-	add(k2, pest_species = "Striga", pest_severity = d$str_rat2, pest_incidence = d$str_co2, DAP = 70L, ord = 2L)
-
-	d[c("e_rot", "str_rat1", "str_rat2", "str_co1", "str_co2")] <- NULL
-
-	carobiner::write_files(path, meta, d, long = long)
+	d <- merge(d, geo, by="location", all.x=TRUE)
+	d <- d[order(d$record_id), ]
+	carobiner::write_files(path, meta, d)                             # warning "1:seq_along(publications)" comes from carobiner check_pubs with two publications
 }
