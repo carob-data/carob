@@ -11,20 +11,20 @@
 # 191 records in 106 copy groups (12 traits identical to another plot of the same entry; 42 with left-out trials) set NA; rows kept.
 # Site codes AN (Angaradebou), EJ (Ejura), ZA (Zaria), IK (Ikenne) inferred, not documented; MX unknown, location and coordinates NA.
 # IKDS taken as Ikenne managed drought from the code and the dataset keywords; season, irrigation and dates not stated.
-# Paper has 5 high-N environments; data have 6 (Ejura 2017 not in the paper). EJHN kept, stress and N target NA.
+# Paper has 5 high-N environments; data have 6 (Ejura 2017 not in the paper). EJHN kept, stress and N_fert_level NA.
+# Copy groups are mostly the same entry across different trials (e.g. 15 groups shared by INAOPT and the left-out INAUN 2017); INAOPT and INAUN are otherwise different trials (9% of plots equal).
 # Low N: "N applied to bring available N to 30 (low) or 60 kg/ha (high)" + 60 kg/ha top-dressed: applied N unknown; N_fertilizer NA.
 # P and K "60 kg/ha" as SSP (P2O5) and muriate of potash (K2O): product or oxide unclear; P and K left NA.
 # Paper's low-N period 2 and 3 yield means are close to the data's period 3 and 2 means (swapped?); data kept.
 # Plot size given only for the low/high N trials (2 rows x 5 m); lodging and ear rot counts of other trials not converted.
 # Likely data errors, kept: ear height > plant height (4 plots IFEHN 2017), ear aspect 0, husk 0, ASI = |DYSK - POLLEN| on 59 plots.
 # Soil type, N and C given once per site (Plants 2022), year not stated; applied to all low/high N years.
-# Planting and harvest dates not reported (year only); on_farm and irrigated not stated; left NA.
+# Planting and harvest dates not reported (year only); irrigated not stated, left NA.
 
 ## NEW VARIABLES
 # variety_development_year: year the hybrid was developed (checked: variety_release_year = release, not development)
 # ear_plant: ears per plant (ears / plants harvested), ratio (checked: cob_density = per ha, tiller_number, ear_aspect)
 # stay_green: stay-green score, 1 = < 10% leaf area dead, 9 = > 80% dead (checked: senescence, stay, green, aspect)
-# N_target: total available N (soil + fertilizer) the trial was managed to, kg/ha (checked: N_fertilizer = applied, soil_N, soil_N_total)
 # rotten_cob_density: ears with rot, cobs/ha (checked: disease_incidence = %, ears harvested not given; cob_density)
 # root_lodged_density: root-lodged plants, plants/ha (checked: root_lodging = %, plants harvested not given)
 # stalk_lodged_density: stalk-lodged plants, plants/ha (checked: stalk_lodging = %, plants harvested not given)
@@ -57,13 +57,13 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		project = "Stress Tolerant Maize for Africa (STMA)",
 		design = "6 x 9 lattice, 3 replicates",
 		data_type = "experiment",
-		treatment_vars = "variety;N_target",
+		treatment_vars = "variety;N_fert_level",
 		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;husk;aspect;ear_aspect;ear_plant;stay_green;rotten_cob_density;root_lodged_density;stalk_lodged_density",
 		notes = NA,
-		carob_contributor = NA,
+		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-08",
 		carob_completion = 90,
-		carob_effort = 0.25,
+		carob_effort = 0.3,
 		carob_LLM = "claude-opus-5-5"
 	)
 
@@ -163,7 +163,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 	d$treatment <- d$variety
 	d$crop <- "maize"
 	d$yield_part <- "grain"
-	d$on_farm <- NA                                                  # not stated
+	d$on_farm <- FALSE                                               # research stations
 	d$is_survey <- FALSE
 	d$irrigated <- NA                                                # not stated
 	d$harvest_date <- as.character(NA)                               # not reported
@@ -180,9 +180,9 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 	d$stress <- as.character(NA)
 	d$stress[ln] <- "nitrogen deficiency"                            # N depleted by continuous maize and stover removal (Plants 2022)
 	d$stress[d$condition == "DS"] <- "drought"                       # IKDS: drought at Ikenne, inferred from the code (codebook gives none)
-	d$N_target <- as.numeric(NA)
-	d$N_target[ln] <- 30                                             # "low (30 kg/ha) and high (120 kg/ha) soil nitrogen" (Plants 2022)
-	d$N_target[hn] <- 120
+	d$N_fert_level <- as.character(NA)
+	d$N_fert_level[ln] <- "low"                                     # managed to 30 kg/ha available N (Plants 2022)
+	d$N_fert_level[hn] <- "high"                                    # managed to 120 kg/ha available N (Plants 2022)
 	d$yield_moisture[nt] <- 15                                       # from ear weight at 80% shelling, adjusted to 15% moisture (Plants 2022)
 	d$yield_isfresh[nt] <- FALSE
 	d$fertilizer_type <- as.character(NA)
