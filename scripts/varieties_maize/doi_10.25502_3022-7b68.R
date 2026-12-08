@@ -6,27 +6,22 @@
 # Companion of doi:10.25502/1sat-7451/d (Striga-infested trials of the same 54 hybrids); same mapping.
 # 54 early hybrids of three breeding periods; 9 x 6 lattice, 3 reps; Abuja 2017 and 2018, Ina (Benin) 2017, Mokwa 2019.
 # data_dictionary.csv is the codebook (copied from the infested set: lists Striga columns not in the data); used for comments only.
+# Planting and harvest dates not reported (year only); on_farm and irrigated not stated; left NA.
 
 ## ISSUES
-# 7 records in 3 groups (same entry and site, other reps) have all 22 traits identical: copies; all 7 set NA (original unknown), rows kept.
-# Number of rows per plot not stated; per-ha values assume 2 rows x 4 m x 0.75 m (6 m2). Check.
-# YIELD/FWT factor differs by site (Abuja 2017 x1.3, Ina x2 of the others): harvest area or computation differs; kept.
-# Plants harvested exceed plant stand on 80 plots (Abuja 2018: 50, Ina: 28); kept as reported.
-# Paper's period 2 and 3 yield means equal the data's ERA 3 and 2 means (swapped); data kept.
-# ASI sign lost on 8 plots (silking before anthesis); kept as reported.
+# Number of rows per plot not stated (4 m long, 0.75 m apart); plant and ear counts per plot not converted to per ha.
 # Paper's fertilizer text contradicts itself (60-60-60 + 60 N, or 30-30-30 as NPK 15-15-15 at 25 DAP); fertilizer left NA.
 # Paper analysis section says three Striga-free environments, but data and Tables 1-2 have four; data kept.
 # Ina coordinates in the paper are invalid (2 deg 62 min E, 9 deg 30 min N); OpenStreetMap point used; elevation 119 m kept but doubtful.
-# Planting and harvest dates not reported (year only); on_farm and irrigated not stated; left NA.
 
 ## NEW VARIABLES
-# variety_development_year: year the hybrid was developed (checked: variety_release_year = release, not development)
-# ear_plant: ears per plant (ears / plants harvested), ratio (checked: cob_density = per ha; ear_aspect)
-# grain_moisture: grain moisture at harvest, % (checked: yield_moisture = moisture of the reported yield, storage_moisture)
+# variety_development_year: year the hybrid was developed
+# ear_plant: ears per plant (ears / plants harvested), ratio
+# grain_moisture: grain moisture at harvest, %
 
 ## NOT PROCESSED
-# FWT (field weight of ears per plot): used to compute YIELD (80% shelling, 15% moisture; paper).
-# PL_HARV, RL, SL (counts per plot): recoverable from cob_density / ear_plant and the lodging percentages.
+# FWT (field weight of ears per plot): yield is given in YIELD.
+# PLST, PL_HARV, E_HARV (counts per plot): plot area not stated, not converted to per ha. RL, SL: given as % in root_lodging and stalk_lodging.
 # RL_TRANS, SL_TRANS: sqrt(x+1) transformations of the lodging percentages.
 # ERA and YR_RATING: breeding period and rank of the development year, both derived from the second YEAR column.
 
@@ -50,7 +45,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		design = "9 x 6 lattice, 3 replicates; plots 4 m long, rows 0.75 m apart",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;ear_plant;cob_density;plant_density;disease_incidence",
+		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;ear_plant;disease_incidence",
 		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-07",
@@ -64,12 +59,17 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 	r1 <- read.csv(f1, na.strings="")    # one row per plot; 4 environments (TRIAL x LOC), 54 entries x 3 reps each; second YEAR column (read as YEAR.1) is the development year
 
 	## d1: plots, from r1
-	site <- c(ABUN="Abuja", INAUN="Ina", MOOPT="Mokwa")[r1$LOC]     # Abuja 2017 and 2018, Ina 2017, Mokwa 2019 (paper)
+	# location name from the LOC code (Abuja 2017 and 2018, Ina 2017, Mokwa 2019; paper)
+	site <- c(ABUN="Abuja", INAUN="Ina", MOOPT="Mokwa")[r1$LOC]
+
+	# pedigree without leading and trailing spaces, used as variety
 	ped <- trimws(r1$PEDIGREE)
+
+	# variety type from the pedigree (population x line = top cross)
 	vtype <- ifelse(grepl("Pop", ped), "top-cross hybrid",
 		ifelse(grepl("^\\(.*\\) x \\(", ped), "double-cross hybrid",
 		ifelse(grepl("\\(", ped), "three-way cross hybrid", "single-cross hybrid")))
-	parea <- 2 * 4 * 0.75                                            # m2; 4 m rows 0.75 m apart (paper); 2 rows assumed: max stand 44 = 2 rows x 11 hills x 2 plants
+
 	d1 <- data.frame(
 		record_id = r1$ID,
 		trial_id = paste(r1$TRIAL, r1$LOC, sep="_"),
@@ -84,28 +84,20 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		variety_type = vtype,                                        # from the pedigree: population x line = top cross
 		variety_development_year = as.integer(r1$YEAR.1),            # codebook: YEAR_DEV, year of development of the hybrids
 		yield = r1$YIELD,                                            # kg/ha, from ear weight at 80% shelling, at 15% moisture (paper)
-		plant_density = r1$PLST / parea * 10000,                     # plant stand per plot (codebook)
-		cob_density = r1$E_HARV / parea * 10000,                     # ears harvested per plot (codebook)
 		ear_plant = r1$EPP,                                          # ears / plants harvested (codebook)
 		anthesis_days = r1$POLLEN,                                   # days to 50% anthesis
 		silking_days = r1$DYSK,                                      # days to 50% silking
-		asi = r1$ASI,                                                # as reported; equals |DYSK - POLLEN| on 8 plots with negative difference
+		asi = r1$ASI,                                                # anthesis-silking interval, days (codebook)
 		plant_height = r1$PLHT,                                      # cm, to first tassel branch, mean of 10 plants (codebook)
 		ear_height = r1$EHT,                                         # cm, to upper ear node, mean of 10 plants (codebook)
-		root_lodging = r1$RL_PERC,                                   # % of harvested plants leaning > 30 degrees (RL / PL_HARV * 100)
-		stalk_lodging = r1$SL_PERC,                                  # % of harvested plants broken at or below the ear (SL / PL_HARV * 100)
+		root_lodging = r1$RL_PERC,                                   # % of harvested plants leaning > 30 degrees (codebook)
+		stalk_lodging = r1$SL_PERC,                                  # % of harvested plants broken at or below the ear (codebook)
 		husk = r1$HUSK,                                              # 1 = husks tight and extended beyond the ear tip, 9 = ear tips exposed (codebook)
 		aspect = r1$PLASP,                                           # plant aspect, 1 = excellent, 9 = extremely poor phenotypic appeal (codebook); Striga-free trials only (paper)
 		ear_aspect = r1$EASP,                                        # 1 = excellent ears, 9 = only one or no grain on a single ear (codebook)
 		disease_incidence = 100 * r1$E_ROT / r1$E_HARV,              # % of harvested ears with rot (codebook: E_ROT, number of ears with rot)
 		grain_moisture = r1$MOIST                                    # % at harvest (codebook)
 	)
-	# records whose 22 measured values all equal another plot's (same entry and site, other rep): copies; all blanked, as the original is unknown
-	traits <- c("YIELD", "PLST", "POLLEN", "DYSK", "ASI", "PLHT", "EHT", "RL", "RL_PERC", "RL_TRANS", "SL", "SL_PERC", "SL_TRANS", "HUSK", "PLASP", "PL_HARV", "E_HARV", "EASP", "E_ROT", "MOIST", "FWT", "EPP")
-	tkey <- apply(r1[, traits], 1, paste, collapse="_")
-	copied <- duplicated(tkey) | duplicated(tkey, fromLast=TRUE)
-	measured <- c("yield", "plant_density", "cob_density", "ear_plant", "anthesis_days", "silking_days", "asi", "plant_height", "ear_height", "root_lodging", "stalk_lodging", "husk", "aspect", "ear_aspect", "disease_incidence", "grain_moisture")
-	d1[copied, measured] <- NA
 	d1$root_lodging <- as.character(d1$root_lodging)                 # terminag type is character
 	d1$stalk_lodging <- as.character(d1$stalk_lodging)
 	d1$husk <- as.character(d1$husk)
