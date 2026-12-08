@@ -10,6 +10,7 @@
 # No tuber yield, fertilizer rate, or irrigation statement.
 # Abstract states 2010 trials, but Crop_management planting dates are Nov-Dec 2009 (harvest 2010).
 # La Victoria has no field history; Mariscal Caceres locality is named Conayca in the abstract.
+# Rangra elevation is 4105 m in the Minimal sheet but 3323 m in the abstract; the Minimal value is kept.
 
 ## NOT PROCESSED
 # Weather_data (empty) and original 30-minute temperature/humidity sheets (no rainfall).
@@ -38,11 +39,11 @@ Breeding efforts for enriching potato tubers with more Zn and Fe are in progress
 		treatment_vars = "variety",
 		response_vars = "vitamin_C;yield_moisture",
 		notes = NA,
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Maryam Yahya",
+		carob_date = "2026-12-07",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 95,
+		carob_effort = 1
 	)
 
 	clean <- function(x) {
@@ -114,6 +115,7 @@ Breeding efforts for enriching potato tubers with more Zn and Fe are in progress
 			plot_area = as.numeric(w[["Plot size (m2)"]]),
 			plant_spacing = as.numeric(w[["Distance between plants (m)"]]) * 100,
 			row_spacing = as.numeric(w[["Distance between rows (m)"]]) * 100,
+			seed_density = 37037,
 			previous_crop = unname(hist[5]),
 			crop_rotation = rotation,
 			country = v[["Country"]],
@@ -151,6 +153,11 @@ Breeding efforts for enriching potato tubers with more Zn and Fe are in progress
 			soil_Mn = soil("SOILMN"),
 			on_farm = FALSE,
 			is_survey = FALSE,
+			yield_part = "tubers",
+			irrigated = NA,
+			N_fertilizer = as.numeric(NA),
+			P_fertilizer = as.numeric(NA),
+			K_fertilizer = as.numeric(NA),
 			geo_from_source = TRUE
 		)
 	}
