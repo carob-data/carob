@@ -522,7 +522,7 @@ The cropping intensity and productivity of the coastal zone of Bangladesh is muc
 				rep = rep(sub("R", "", r[rows, 2]), length(cols)),
 				plot_no = if (byplot) rep(as.integer(r[rows, 3]), length(cols)) else NA,
 				DAT = rep(cols - min(cols), each=length(rows)),
-				field_water_depth = as.numeric(sub("[./]+$", "", unlist(r[rows, cols])))   # repairs "22.8/" and "12.2."
+				groundwater_depth = as.numeric(sub("[./]+$", "", unlist(r[rows, cols])))   # repairs "22.8/" and "12.2."
 			)
 		}))
 	}
@@ -627,7 +627,7 @@ The cropping intensity and productivity of the coastal zone of Bangladesh is muc
 	d$rabi_mulch <- ifelse(d$mulch_trt == "1", 5000, 0)   # rice straw mulch on the rabi crop of the cropping system
 	d$mulch <- ifelse(rabi, d$rabi_mulch, NA)
 	d$mulch_type <- ifelse(rabi & d$mulch_trt == "1", "straw", NA)   # rice straw
-
+    d$rabi_mulch <- NULL
 	# rice: seedbed sowing, 21-day-old seedlings transplanted (paper, Fig. 2; transplanting day of the water depth sheets)
 	d$transplanting_date <- as.character(d$planting_date + ifelse(rice, 21, NA))
 	d$transplanting_days <- ifelse(rice, 21, NA)
@@ -708,7 +708,7 @@ The cropping intensity and productivity of the coastal zone of Bangladesh is muc
 	dwd <- merge(dwd, dsow[, c("trial_id", "sowing", "planting_date")], by=c("trial_id", "sowing"))
 	dwd$date <- as.character(dwd$planting_date + 21 + dwd$DAT)
 	dwd$plot_id <- paste0(dwd$trial_id, "_", sub("S", "A", dwd$code))
-	dwd <- dwd[, c("plot_id", "date", "field_water_depth")]
+	dwd <- dwd[, c("plot_id", "date", "groundwater_depth")]
 	dlong <- carobiner::bindr(dlong, dwd)
 	dlong$code <- dlong$trial_id <- NULL
 
