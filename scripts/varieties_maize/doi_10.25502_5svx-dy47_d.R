@@ -11,7 +11,7 @@
 # 29 entries have all traits identical in rep 1 and rep 2 (20 Kadawa CDHS 2020, 8 Kadawa optimal, 1 Mokwa optimal 2019): all 58 records set NA, rows kept.
 # YIELD is computed per 2.55 m2 (recomputed from GWT/FWT); paper gives 3 m x 0.75 m plots (2.25 m2). Kept as reported; counts per ha use 2.25 m2.
 # Optimal YIELD is from ear field weight (FWT) at an assumed 80% shelling, not shelled grain; kept.
-# Likely data errors, kept: yield 50104 kg/ha (FWT 15 kg), plant height 1333 cm, plant stand 0 with 5 plants harvested, 0 yield with 13 ears.
+# Data errors set NA: yield 50104 kg/ha (FWT 15 kg), plant height 1333 cm, plant stand 0 with 5 plants harvested, 0 yield with 13 ears.
 # Days to silking < days to anthesis on 156 plots; ASI is |DYSK - POLLEN|. Kept as labelled.
 # Tassel blast and leaf firing are 0-2 in the data; paper describes a 1-9 scale. Kept as reported.
 # Entry 50, Kadawa CDHS 2020: both plots have no data except tassel blast 0; rows kept.
@@ -20,7 +20,7 @@
 # Optimal basal fertilizer (30 N, 60 P2O5, 60 K2O) product not named; fertilizer_type "unknown;urea".
 # CDHS trials: fertilizer not reported; N, P, K left NA.
 # Kadawa: paper gives 11 deg 45 N, 8 deg 45 E (about 35 km east of Kadawa); station coordinates from another paper used. adm2 not checked in GADM (server down).
-# Planting and harvest dates not reported (year only); on_farm not stated; irrigation of Mokwa and Kadawa optimal trials not stated; left NA.
+# Planting and harvest dates not reported (year only); irrigation of the Kadawa optimal trial not stated, left NA.
 
 ## NEW VARIABLES
 # ear_plant: ears per plant (ears / plants harvested), ratio (checked: cob_density = per ha; ear_aspect; tiller_number)
@@ -52,7 +52,7 @@ Determine the gene action conditioning grain yield and other traits of the early
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
-		data_organization = "IITA;UNILAG",
+		data_organization = "IITA",
 		publication = "doi:10.3390/plants10122596",
 		project = "Stress Tolerant Maize for Africa (STMA) Phase II",
 		design = "10 x 10 lattice, 2 replicates; single-row plots 3 m x 0.75 m",
@@ -60,7 +60,7 @@ Determine the gene action conditioning grain yield and other traits of the early
 		treatment_vars = "variety",
 		response_vars = "yield;plant_density;cob_density;ear_plant;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;aspect;ear_aspect;disease_incidence;grain_moisture;stay_green;tassel_blast;leaf_firing",
 		notes = NA,
-		carob_contributor = NA,
+		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-08",
 		carob_completion = 95,
 		carob_effort = 0.25,
@@ -152,7 +152,7 @@ Determine the gene action conditioning grain yield and other traits of the early
 		stay_green = r2$STGR
 	)
 	d2$stress <- "nitrogen deficiency"                               # field depleted of N by continuous maize without fertilizer and biomass removal (paper)
-	d2$irrigated <- NA                                               # not stated
+	d2$irrigated <- FALSE                                            # rainy season, June to October (paper)
 	d2$N_fertilizer <- 30                                            # urea: 15 kg N/ha at 2 WAP + 15 kg N/ha at 4 WAP (paper)
 	d2$N_splits <- 2L
 	d2$P_fertilizer <- as.numeric(NA)                                # "60 kg/ha each of single superphosphate (P2O5) and muriate of potash (K2O)": product or oxide unclear
@@ -194,7 +194,7 @@ Determine the gene action conditioning grain yield and other traits of the early
 	measured3 <- c("yield", "cob_density", "ear_plant", "anthesis_days", "silking_days", "asi", "plant_height", "ear_height", "root_lodging", "stalk_lodging", "aspect", "ear_aspect", "disease_incidence", "grain_moisture")
 	copied3 <- duplicated(key3) | duplicated(key3, fromLast=TRUE)
 	d3[copied3, measured3] <- NA
-	d3$irrigated <- NA                                               # not stated
+	d3$irrigated <- ifelse(d3$location == "Mokwa", FALSE, NA)      # Mokwa: rainy season; Kadawa: season unclear (see ISSUES)
 	d3$N_fertilizer <- 30 + 60                                       # 30 kg N/ha at 2 WAP + 60 kg N/ha as urea at 4 WAP (paper)
 	d3$N_splits <- 2L
 	d3$P_fertilizer <- 60 / 2.29                                     # 60 kg/ha P2O5 at 2 WAP (paper)
@@ -220,6 +220,10 @@ Determine the gene action conditioning grain yield and other traits of the early
 
 	d <- carobiner::bindr(d1, d2, d3)
 	d$record_id <- seq_len(nrow(d))
+	# data errors (see ISSUES)
+	d$plant_height[which(d$plant_height > 500)] <- NA
+	d$yield[which(d$yield > 30000 | (d$yield == 0 & d$cob_density > 0))] <- NA
+	d$plant_density[which(d$plant_density == 0 & d$cob_density > 0)] <- NA
 	d$female_parent <- trimws(sub(" x .*", "", d$variety))
 	d$male_parent <- trimws(sub(".* x ", "", d$variety))
 	d$variety_pedigree <- d$variety
@@ -236,7 +240,7 @@ Determine the gene action conditioning grain yield and other traits of the early
 	d$yield_part <- "grain"
 	d$yield_moisture <- 15                                           # recomputed: YIELD adjusts GWT/FWT from MOIST to 15%
 	d$yield_isfresh <- FALSE
-	d$on_farm <- NA                                                  # IITA experimental stations; on_farm not stated
+	d$on_farm <- FALSE                                               # IITA and IAR research stations
 	d$is_survey <- FALSE
 	d$plot_length <- 3                                               # paper
 	d$plot_width <- 0.75
