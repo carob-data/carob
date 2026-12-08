@@ -58,6 +58,7 @@ Four native varieties of bitter potatoes were used to analyze mineral concentrat
 		adm2 = r$Departament,
 		adm3 = r$District,
 		location = r$Locality,
+		elevation = 3856,
 		# Identification sheet of TMIN200712_PUNO_Fresh_Bitter_Potatoes.xls
 		latitude = -15.8392,
 		longitude = -70.0292,
