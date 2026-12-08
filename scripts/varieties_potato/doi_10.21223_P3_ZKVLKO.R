@@ -76,7 +76,10 @@ Dataset for: Raw and analyzed late blight resistance data from three field trial
 			N_fertilizer = as.numeric(NA),
 			P_fertilizer = as.numeric(NA),
 			K_fertilizer = as.numeric(NA),
-			yield_part = "tubers"
+			yield_part = "tubers",
+			yield = NA, 
+			yield_moisture = NA,
+			yield_isfresh = NA
 			)
 		lbs <- grep("^LB[0-9]+$", names(r), value=TRUE)
 		long <- lapply(lbs, function(nm) {
