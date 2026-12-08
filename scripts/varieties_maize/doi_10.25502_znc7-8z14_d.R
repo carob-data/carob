@@ -12,17 +12,16 @@
 # 17 more pairs of plots (same entry and year) differ in one trait only (often yield x1.5 or x2); kept.
 # ASI is not DYSK50 - ANTHESIS on 135 plots (mostly |difference|, 23 otherwise); kept as reported.
 # Inbred trial: yield 0 on 9 plots that have ears (EPP > 0), 18 more among the copies; kept.
-# ED is FAW ear damage (paper text) but the codebook and paper Table 1 describe ear aspect; stored as ear_damage.
+# ED is FAW ear damage (paper text) but the codebook and paper Table 1 describe ear aspect (1 = tidy, uniform, big, full ears); stored as ear_aspect.
 # Fertilizer "60 kg/ha" of NPK 15:15:15 and of urea: product or nutrient unclear; N, P, K left NA.
-# Paper site coordinates garbled (70 deg 28' N, 50 deg 4' E); repository coordinates used; adm2 from OpenStreetMap, GADM not checked.
+# Paper site coordinates garbled (70 deg 28' N, 50 deg 4' E); repository coordinates used; adm2 as in tenz-sh65.
 # Repository coverage is 2020-06 to 2021-11, but data and paper say 2021 and 2022 seasons; data used.
-# Landrace-trial checks (Obatanpa, IWD C2 Syn, ...) and fillers have no variety_type; is_check NA in the other 3 trials.
-# Planting and harvest dates not reported (year only); on_farm and irrigated not stated; left NA.
+# Landrace-trial checks (Obatanpa, IWD C2 Syn, ...) and fillers have no variety_type; checks marked in variety_traits.
+# Planting and harvest dates not reported (year only); irrigated not stated, left NA.
+# Copy groups include the same entry with identical values in 2021 and 2022 (e.g. inbred TZEQI 80, OPV 47, hybrids 19 and 56).
 
 ## NEW VARIABLES
-# ear_damage: FAW ear damage score at harvest, 1-9 (checked: ear_aspect = overall appeal; pest_severity = foliar scores in long)
 # ear_plant: ears per plant (ears / plants harvested), ratio (checked: cob_density = per ha, plant counts not given; ear_aspect)
-# is_check: entry labelled "Check" in the data, logical (checked: variety_type, variety_traits, rank_score)
 
 ## NOT PROCESSED
 # Artificial infestation, 4 second-instar larvae per plant at 2 WAP and 2 per plant at 6 WAP (paper): no term (checked: inoculated, DAI, pest_*).
@@ -43,18 +42,18 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
-		data_organization = "IITA;ABU;OAU",
+		data_organization = "IITA;ABU",                               # OAU (Obafemi Awolowo University) not in the vocabulary
 		publication = "doi:10.1111/pbr.13291",
 		project = "Stress Tolerant Maize for Africa (STMA); Accelerated Genetic Gains (AGG)",
 		design = "alpha lattice (10x10, 9x10, 8x8, 7x8), 2 replicates; single-row plots 4 m x 0.75 m",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;pest_severity;ear_damage;anthesis_days;silking_days;asi;plant_height;ear_height;ear_plant",
+		response_vars = "yield;pest_severity;ear_aspect;anthesis_days;silking_days;asi;plant_height;ear_height;ear_plant",
 		notes = NA,
-		carob_contributor = NA,
+		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-08",
 		carob_completion = 100,
-		carob_effort = 0.25,
+		carob_effort = 0.3,
 		carob_LLM = "claude-opus-5-5"
 	)
 
@@ -75,7 +74,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		key <- apply(r[, traits], 1, paste, collapse="_")
 		(duplicated(key) | duplicated(key, fromLast=TRUE)) & rowSums(!is.na(r[, traits])) > 0
 	}
-	measured <- c("yield", "ear_damage", "anthesis_days", "silking_days", "asi", "plant_height", "ear_height", "ear_plant")
+	measured <- c("yield", "ear_aspect", "anthesis_days", "silking_days", "asi", "plant_height", "ear_height", "ear_plant")
 
 	## d1: hybrid plots, from r1
 	ped1 <- gsub("[^ -~]", "", r1$Pedigree)                         # drops a stray non-ASCII sequence in "TZEI 129 x TZEI 16"
@@ -104,9 +103,8 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		male_parent = male1,
 		variety_type = vtype1,
 		variety_traits = "early maturity",                           # IITA early maturing (90-95 d) breeding materials (paper)
-		is_check = NA,                                               # no entry labelled as check in this trial
 		yield = r1$YIELD,                                            # kg/ha; shelled grain, 80% shelling, 15% moisture (codebook, paper)
-		ear_damage = r1$ED,                                          # FAW ear damage at harvest: 1 = no visible damage, 9 = almost 100% of the ear damaged (paper)
+		ear_aspect = r1$ED,                                          # 1 = tidy, uniform, big and full ears, 9 = ears with negative characteristics (codebook)
 		anthesis_days = r1$ANTHESIS,                                 # days from planting to 50% pollen shed
 		silking_days = r1$DYSK50,                                    # days from planting to 50% silk emergence
 		asi = r1$ASI,                                                # as reported; not always DYSK50 - ANTHESIS
@@ -141,9 +139,8 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		variety = trimws(r2$Pedigree),
 		variety_type = "inbred line",
 		variety_traits = "early maturity",                           # IITA early maturing breeding materials (paper)
-		is_check = NA,                                               # no entry labelled as check in this trial
 		yield = r2$YIELD,                                            # kg/ha, as for d1
-		ear_damage = r2$ED,
+		ear_aspect = r2$ED,
 		anthesis_days = r2$ANTHESIS,
 		silking_days = r2$DYSK50,
 		asi = r2$ASI,
@@ -182,10 +179,9 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		variety_code = r3$Name,                                      # LR + entry number
 		variety = ped3,
 		variety_type = ifelse(check3 | filler3, NA, "landrace"),     # TZm and GH accessions from the IITA Genetic Resources Center (paper); checks not described
-		variety_traits = ifelse(filler3, "filler", NA),
-		is_check = check3,
+		variety_traits = ifelse(filler3, "filler", ifelse(check3, "check", NA)),   # "Check n" in the data
 		yield = r3$YIELD,                                            # kg/ha, as for d1
-		ear_damage = r3$ED,
+		ear_aspect = r3$ED,
 		anthesis_days = r3$ANTHESIS,
 		silking_days = r3$DYSK50,
 		asi = r3$ASI,
@@ -221,9 +217,8 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		variety = ped4,
 		variety_type = "open-pollinated variety",
 		variety_traits = "early maturity",                           # IITA early maturing breeding materials (paper)
-		is_check = NA,                                               # no entry labelled as check in this trial
 		yield = r4$YIELD,                                            # kg/ha, as for d1
-		ear_damage = r4$ED,
+		ear_aspect = r4$ED,
 		anthesis_days = r4$ANTHESIS,
 		silking_days = r4$DYSK50,
 		asi = r4$ASI,
@@ -251,7 +246,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 	d$yield_part <- "grain"
 	d$yield_moisture <- 15                                           # corrected to 15% moisture (codebook, paper)
 	d$yield_isfresh <- FALSE
-	d$on_farm <- NA                                                  # not stated; OAU Teaching and Research Farm (paper)
+	d$on_farm <- FALSE                                               # OAU Teaching and Research Farm (paper)
 	d$is_survey <- FALSE
 	d$irrigated <- NA                                                # not stated in the paper
 	d$season <- "wet"                                                # 2021 and 2022 rainy seasons (paper)
@@ -276,10 +271,10 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 	d$harvest_date <- as.character(NA)                               # not reported
 
 	## site: coordinates from the repository metadata (7 deg 28' N, 4 deg 34' E; the paper gives "70 deg 28' N, 50 deg 4' E"), elevation from the paper
-	# adm2 from the OpenStreetMap boundary for this point (GADM could not be checked)
+	# adm2 as in other carob scripts for this farm (GADM could not be checked)
 	d$country <- "Nigeria"
 	d$adm1 <- "Osun"
-	d$adm2 <- "Ife East"
+	d$adm2 <- "Ife North"                                          # as in doi_10.25502_tenz-sh65_d for the same farm
 	d$location <- "Ile-Ife"
 	d$site <- "OAU Teaching and Research Farm"
 	d$longitude <- 4 + 34/60
