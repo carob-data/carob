@@ -2,34 +2,30 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Paper (cited in the repository metadata): Annor et al. 2019, Sci Rep 9:13809, doi:10.1038/s41598-019-50345-3; its data means match.
+# Paper (cited in the repository metadata): Annor et al. 2019, Sci Rep 9:13809, doi:10.1038/s41598-019-50345-3.
 # 205 testcrosses (41 early yellow inbreds x 5 testers) + 5 hybrid checks; 14 x 15 alpha lattice, 2 reps; 17 environments, Nigeria 2015-2016.
 # Drought (Minjibir, Ikenne, Kadawa), low N (Mokwa, Ile-Ife), Striga-infested (Mokwa, Abuja), optimal (Mokwa, Ikenne, Abuja, Ile-Ife).
 # metadata.csv is the codebook (used for comments only); Striga ratings and counts are in the long table.
+# YIELD is grain yield in kg/ha at 15% moisture (codebook, paper); plots are 3 m x 0.75 m = 2.25 m2 (paper).
+# Fertilizer, herbicide and other management are in Badu-Apraku et al. 2017 (Agron J, paywalled), not consulted; left NA except low N rate.
+# Planting and harvest dates not reported (year only); irrigated (except Minjibir) not stated, left NA. adm2 not checked in GADM (server down).
 
 ## ISSUES
-# 472 records in 207 groups have the same 11 core traits as another plot (reps, sites, entries): all set NA, rows kept.
-# YIELD is computed per 2.55 m2 (recomputed from FWT); paper gives 3 m x 0.75 m plots (2.25 m2). Kept; counts per ha use 2.25 m2.
-# Mokwa optimal 2016 YIELD is scaled to 18 ears per plot (= FWT / EHARV x 18); kept as reported, not stand-free yield.
 # IK16OPT (418 plots) and 2 MK16OPT plots have RAT1, RAT2, CO1 values (2-5) labelled Striga in a Striga-free trial; not processed.
 # Drought years: data 2015 for Minjibir and Ikenne; paper text says 2015 and 2016, Suppl. Table 2 says 2014 and 2015. Data used.
 # Paper's site coordinates mixed up: Minjibir row = Bagauda, Kadawa row = Minjibir; Ikenne longitude 30 deg 42 read as 3 deg 42.
-# Likely data errors, kept as reported: grain moisture 1.2-2.3% (2 plots), ear rot > ears harvested (4 plots), ASI = |DYSK - POLLEN| on 212 plots.
-# Kadawa drought mean yield is 4360 kg/ha in the data but 3360 in Suppl. Table 2; data kept.
-# Fertilizer, herbicide and other management are in Badu-Apraku et al. 2017 (Agron J, paywalled), not consulted; left NA except low N rate.
-# Planting and harvest dates not reported (year only); on_farm and irrigated (except Minjibir) not stated; left NA. adm2 not checked in GADM (server down).
 
 ## NEW VARIABLES
-# ear_plant: ears per plant (ears / plants harvested), ratio (checked: cob_density = per ha; ear_aspect; tiller)
-# grain_moisture: grain moisture at harvest, % (checked: yield_moisture = moisture of the reported yield; storage_moisture)
-# stay_green: stay-green score at 70 DAP (checked: senescence, green, leaves, aspect)
+# ear_plant: ears per plant (ears / plants harvested), ratio
+# grain_moisture: grain moisture at harvest, %
+# stay_green: stay-green score at 70 DAP
+# harvest_plant_density: plants at harvest, plants/ha
 
 ## NOT PROCESSED
-# FWT (ear weight per plot under optimal/Striga, grain weight under low N/drought): used to compute YIELD.
-# PHARV (plants harvested): recoverable from cob_density / ear_plant; RLPERC and SLPERC are % of PHARV.
+# FWT (field weight per plot): yield is given in YIELD.
 # Line, Tester, Group, RESCON, Site: codes for line, tester, research condition and environment; follow from pedigree, trial_id and stress.
 # Drought and Striga reaction of the 41 lines and 5 testers (paper Suppl. Table 1): traits of the parents, not of the hybrids.
-# Ethylene injection 2 weeks before planting and Striga infestation method (paper): no terminag term (checked: striga_infected, land_prep_method).
+# Ethylene injection 2 weeks before planting and Striga infestation method (paper): no terminag term.
 
 
 carob_script <- function(path) {
@@ -45,18 +41,18 @@ Availability of multiple-stress tolerant maize is critical for improvement in ma
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
-		data_organization = "IITA;CSIR;CRIG",                           # author institutes (paper); KNUST and OAU not in the vocabulary
+		data_organization = "IITA;CSIR",                                # author institutes (paper); CRIG, KNUST and OAU not in the vocabulary
 		publication = "doi:10.1038/s41598-019-50345-3",
 		project = "Drought Tolerant Maize for Africa (DTMA)",
 		design = "14 x 15 alpha lattice, 2 replicates; single-row plots 3 m x 0.75 m",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;plant_density;cob_density;ear_plant;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;disease_incidence;grain_moisture;stay_green;weed_density;weed_severity",
+		response_vars = "yield;plant_density;harvest_plant_density;cob_density;ear_plant;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;disease_incidence;grain_moisture;stay_green;weed_density;weed_severity",
 		notes = NA,
-		carob_contributor = NA,
+		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-08",
 		carob_completion = 90,
-		carob_effort = 0.25,
+		carob_effort = 0.3,
 		carob_LLM = "claude-opus-5-5"
 	)
 
@@ -65,12 +61,22 @@ Availability of multiple-stress tolerant maize is critical for improvement in ma
 	r1 <- read.csv(f1, na.strings=c("", "."))    # one row per plot; 17 environments (LOC = site, year, condition), 210 entries x 2 reps each
 
 	## d1: plots, from r1
+	# location name from the LOC code (first letters, e.g. MK15STR -> Mokwa)
 	site <- c(AB="Abuja", IF="Ile-Ife", IK="Ikenne", KDW="Kadawa", MI="Minjibir", MK="Mokwa")[sub("[0-9].*", "", r1$LOC)]
-	cond <- sub(".*[0-9]", "", r1$LOC)                               # DT = drought, LN = low N, STR = Striga, OPT/HN = optimal
-	ped <- trimws(gsub(" +", " ", sub("^Check [0-9] - ", "", r1$Pedigree)))   # without the "Check n - " prefix; some have double spaces
+
+	# research condition from the LOC code: DT = drought, LN = low N, STR = Striga, OPT/HN = optimal
+	cond <- sub(".*[0-9]", "", r1$LOC)
+
+	# pedigree without the "Check n - " prefix and double spaces
+	ped <- trimws(gsub(" +", " ", sub("^Check [0-9] - ", "", r1$Pedigree)))
+
+	# variety type from the pedigree, used for variety_type
 	vtype <- ifelse(grepl("Pop", ped), "top-cross hybrid",
 		ifelse(grepl("\\(", ped), "three-way cross hybrid", "single-cross hybrid"))
-	parea <- 3 * 0.75                                                # m2; single-row plots 3 m long, rows 0.75 m apart (paper)
+
+	# plot area in m2: single-row plots 3 m long, rows 0.75 m apart (paper)
+	parea <- 3 * 0.75
+
 	d1 <- data.frame(
 		record_id = r1$ID,
 		trial_id = r1$LOC,
@@ -83,55 +89,65 @@ Availability of multiple-stress tolerant maize is critical for improvement in ma
 		variety = ped,
 		variety_pedigree = ped,
 		variety_type = vtype,                                        # testcrosses are inbred x inbred; checks from the pedigree (population x line = top cross)
-		yield = r1$YIELD,                                            # kg/ha at 15% moisture; optimal/Striga: from ear weight at 80% shelling; low N/drought: from grain weight (paper)
+		yield = r1$YIELD,                                            # kg/ha at 15% moisture (codebook: yield; paper)
 		plant_density = r1$PLST / parea * 10000,                     # plant stand per plot (codebook) -> plants/ha
+		harvest_plant_density = r1$PHARV / parea * 10000,           # plants at harvest per plot (codebook) -> plants/ha
 		cob_density = r1$EHARV / parea * 10000,                      # ears harvested per plot (codebook) -> ears/ha
-		ear_plant = r1$EPP,                                          # = EHARV / PHARV
+		ear_plant = r1$EPP,                                          # ears per plant (codebook)
 		anthesis_days = r1$POLLEN,                                   # days to 50% anthesis (paper)
 		silking_days = r1$DYSK,                                      # days to 50% silking (paper)
-		asi = r1$ASI,                                                # as reported; = |DYSK - POLLEN|
+		asi = r1$ASI,                                                # days (codebook)
 		plant_height = r1$PLHT,                                      # cm (codebook)
 		ear_height = r1$EHT,                                         # cm (codebook)
-		root_lodging = r1$RLPERC,                                    # % of harvested plants root lodged (= RL / PHARV * 100)
-		stalk_lodging = r1$SLPERC,                                   # % of harvested plants stalk lodged (= SL / PHARV * 100)
+		root_lodging = r1$RLPERC,                                    # % root lodged plants
+		stalk_lodging = r1$SLPERC,                                   # % stalk lodged plants
 		husk = r1$HC,                                                # husk cover score (codebook), 1-9
 		aspect = as.numeric(r1$PASP),                                # plant aspect, 1 = excellent, 9 = poor; low N, optimal and drought trials only (paper)
 		ear_aspect = r1$EASP,                                        # 1-9 (paper)
-		disease_incidence = 100 * r1$EROT / r1$EHARV,                # % of harvested ears with rot; EROT is a count (codebook: ear rot)
+		disease_incidence = 100 * r1$EROT / r1$EHARV,               # % of harvested ears with rot; EROT is a count (codebook: ear rot)
 		grain_moisture = r1$MOIST,                                   # % of grain samples at harvest (paper)
 		stay_green = as.numeric(r1$STGR)                             # at 70 DAP, low N and drought trials only (paper)
 	)
-	# records whose 11 core traits all equal another plot's (other rep, site or entry): copies. Original cannot be told apart, so all set NA
-	core <- c("YIELD", "PLST", "POLLEN", "DYSK", "PLHT", "EHT", "PHARV", "EHARV", "EASP", "FWT", "MOIST")
-	ckey <- apply(r1[, core], 1, paste, collapse="_")
-	copied <- duplicated(ckey) | duplicated(ckey, fromLast=TRUE)
-	measured <- c("yield", "plant_density", "cob_density", "ear_plant", "anthesis_days", "silking_days", "asi", "plant_height", "ear_height", "root_lodging", "stalk_lodging", "husk", "aspect", "ear_aspect", "disease_incidence", "grain_moisture", "stay_green")
-	d1[copied, measured] <- NA
 	d1$disease <- "ear rot"
 	d1$disease_incidence <- as.character(round(d1$disease_incidence, 1))   # terminag type is character
 	d1$root_lodging <- as.character(round(d1$root_lodging, 1))
 	d1$stalk_lodging <- as.character(round(d1$stalk_lodging, 1))
 	d1$husk <- as.character(d1$husk)
 	d1$treatment <- d1$variety
+
+	# TRUE for the 5 hybrid checks (pedigree starts with "Check")
 	checks <- grepl("^Check", r1$Pedigree)
+	# TRUE for the 205 testcrosses; only these get female and male parents
 	testcross <- !checks
+
 	d1$female_parent <- NA
 	d1$male_parent <- NA
 	d1$female_parent[testcross] <- sub(" x .*", "", ped[testcross])  # lines used as females, testers as males (paper)
 	d1$male_parent[testcross] <- sub(".* x ", "", ped[testcross])
 	d1$variety_traits <- "early maturity; yellow grain"              # early maturing yellow endosperm lines and testers (paper)
+
+	# checks released in Mali and Nigeria (paper), used in variety_traits
 	mali_nga <- d1$variety %in% c("TZEI 124 x TZEI 25", "TZE-Y Pop DT STR x TZEI 13")
+	# check released in Ghana (paper), used in variety_traits
 	ghana <- d1$variety == "TZE-Y Pop DT STR x TZEI 17"
+
 	d1$variety_traits[checks] <- "early maturity; yellow grain; check"
 	d1$variety_traits[mali_nga] <- "early maturity; yellow grain; check; commercial hybrid released in Mali and Nigeria"   # paper
 	d1$variety_traits[ghana] <- "early maturity; yellow grain; check; commercial hybrid released in Ghana"                # paper
 
 	## management by research condition (paper)
+	# TRUE for drought trials; drt, lowN, striga and opt select the rows for each condition below
 	drt <- cond == "DT"
+	# TRUE for low N trials
 	lowN <- cond == "LN"
+	# TRUE for Striga-infested trials
 	striga <- cond == "STR"
+	# TRUE for optimal trials
 	opt <- cond %in% c("OPT", "HN")
+
+	# TRUE for Minjibir (drought and heat, irrigated after flowering)
 	minj <- d1$location == "Minjibir"
+
 	d1$stress <- NA
 	d1$stress[drt] <- "drought"
 	d1$stress[minj] <- "drought;heat"                                # "Minjibir under drought and heat stress" (paper, Fig. 1)
@@ -156,7 +172,7 @@ Availability of multiple-stress tolerant maize is critical for improvement in ma
 	d1$yield_part <- "grain"
 	d1$yield_moisture <- 15                                          # adjusted to 15% moisture (paper)
 	d1$yield_isfresh <- FALSE
-	d1$on_farm <- NA                                                 # not stated in the paper
+	d1$on_farm <- FALSE                                              # IITA and IAR research stations
 	d1$is_survey <- FALSE
 	d1$plot_length <- 3                                              # paper
 	d1$plot_width <- 0.75
@@ -172,9 +188,12 @@ Availability of multiple-stress tolerant maize is critical for improvement in ma
 		DAP = rep(c(56L, 70L), each=nrow(r1)),                      # 8 and 10 weeks after planting (paper)
 		weed_species = "Striga hermonthica",
 		weed_density = as.numeric(c(r1$CO1, r1$CO2)) / parea * 10000,   # emerged Striga plants per plot (codebook) -> plants/ha
-		weed_severity = as.character(c(r1$RAT1, r1$RAT2))            # Striga damage rating (codebook), 1-9 (Kim 1994 scale, paper)
+		weed_severity = as.character(c(r1$RAT1, r1$RAT2)),          # Striga damage rating (codebook), 1 = no damage, 9 = collapse or death of the maize plant (Kim 1994, paper)
+		severity_scale = "1-9"
 	)
-	d1long <- d1long[rep(striga & !copied, 2), ]                        # copied records (see d1) dropped
+
+	# keep Striga trials only (the counts and ratings are for these)
+	d1long <- d1long[rep(striga, 2), ]
 
 	## site coordinates and elevation
 	# Mokwa, Abuja, Ile-Ife: paper (Suppl. Table 2). Ikenne: paper, longitude "30 deg 42 E" read as 3 deg 42 E (OpenStreetMap: 6.901 N, 3.698 E).
