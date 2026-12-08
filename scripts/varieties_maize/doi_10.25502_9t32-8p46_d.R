@@ -10,6 +10,7 @@
 ## ISSUES
 # 502 records in 237 groups have all 22 traits identical to another plot: all set NA, rows kept.
 #   155 groups: other entries in the same trial; 50: same entry in the other rep; 32: same plot in another environment.
+#   Members share 18-20 non-missing values, including yield and Striga counts, so they are copies, not chance matches.
 # YIELD recomputes from FWT with plot areas of 2.04-3.3 m2 (paper: 3 m x 0.75 m = 2.25 m2); kept as reported.
 # Optimal, Striga and drought 2016 yields assume 80% shelling (from ear weight); low-N 2016 and drought 2017 use FWT as grain weight.
 # 64 plots with yield 0, no FWT, and ears harvested or no ear count: set NA (weight not recorded?). Check.
@@ -23,7 +24,7 @@
 # Optimal: "60 kg/ha each of N, P and K", element or oxide unclear: P and K left NA.
 # Drought trials were in the 2016/17 and 2017/18 dry seasons; planting_date is the data year (2016, 2017), month unknown.
 # Kadawa and Bagauda coordinates are not in the paper (taken from other papers); adm2 of Ikenne and Kadawa not checked in GADM (server down).
-# Planting and harvest dates not reported (year only); on_farm and irrigated not stated except for Ikenne; left NA.
+# Planting and harvest dates not reported (year only); irrigated not stated except for the drought trials; left NA.
 
 ## NEW VARIABLES
 # ear_plant: ears per plant (ears harvested / plants harvested), ratio (checked: cob_density = per ha; tiller_number; ear_aspect)
@@ -61,10 +62,10 @@ Vitamin A deficiency is the leading cause of night blindness, total blindness, m
 		treatment_vars = "variety",
 		response_vars = "yield;plant_density;cob_density;ear_plant;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;disease_incidence;grain_moisture;stay_green;weed_density;weed_severity",
 		notes = NA,
-		carob_contributor = NA,
+		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-08",
 		carob_completion = 95,
-		carob_effort = 0.2,
+		carob_effort = 0.3,
 		carob_LLM = "claude-opus-5-5"
 	)
 
@@ -149,7 +150,7 @@ Vitamin A deficiency is the leading cause of night blindness, total blindness, m
 	striga <- cond == "striga"
 	optimal <- cond == "optimal"
 	ikenne <- d1$location == "Ikenne"
-	d1$on_farm <- ifelse(ikenne, FALSE, NA)                          # IITA experimental station at Ikenne (paper); other sites not stated
+	d1$on_farm <- FALSE                                              # IITA, IAR and other research stations
 	d1$season <- ifelse(drought, "dry", NA)                          # 2016/17 and 2017/18 dry seasons; other trials "growing season"
 	d1$irrigated <- ifelse(drought, TRUE, NA)                        # sprinkler irrigation until drought was imposed at 25 DAP (paper)
 	d1$irrigation_method <- ifelse(drought, "sprinkler", NA)
