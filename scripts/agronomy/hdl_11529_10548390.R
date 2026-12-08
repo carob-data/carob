@@ -210,7 +210,42 @@ Performance trials (N=52) in two zones (West Shewa and Jimma) in Ethiopia. Trial
 	d$geo_from_source[i] <- FALSE
 	d$lat  <- d$lon  <-  d$geo_s <- NULL
 	
+	## Fix admin names and coordinates 
+	#1. Harmonise admin names: "Bako"/"Jimma" in adm1 are zones, not regions
+	bk <- d$adm1 %in% "Bako"
+	jm <- d$adm1 %in% "Jimma"
+	d$adm2[bk] <- "West Shewa"
+	d$adm2[jm] <- "Jimma"
+	d$adm1[bk | jm | d$adm1 %in% "Oromiya"] <- "Oromia"
+	d$adm2[d$adm2 %in% "West Showa"] <- "West Shewa"
 	
-		carobiner::write_files(path, meta, d)
+	#2. One point per woreda for coarse / misplaced coordinates
+	# Sources:
+	# Kersa (Jimma)  -> https://www.geonames.org/8643773
+	# Omo Nada       -> https://www.geonames.org/329881
+	# Sekoru         -> https://www.geonames.org/328963
+	# Tiro Afeta     -> https://www.geonames.org/8643769
+	# Bako Tibe      -> https://www.geonames.org/8643697)
+	# Gobu Sayo      -> dataset point 36.9925, 9.0992 
+	# Ilu Galen      -> dataset point 37.3303, 8.9975 
+	woreda_pt <- data.frame(
+		adm3 = c("Bako Tibe", "Gobu Sayo", "Ilu Galen", "Kersa", "Omo Nada", "Sekoru", "Tiro Afeta"),
+		lon  = c(37.151,   36.9925, 37.3303, 37.0833, 37.25,  37.4167, 37.3333),
+		lat  = c(9.0841,   9.0992,  8.9975,  7.75,    7.6333, 7.9167,  7.9167)
+	)
+	
+	near <- function(x, y) abs(x - y) < 1e-3
+	coarse <- near(d$longitude, round(d$longitude, 1)) & near(d$latitude, round(d$latitude, 1))
+	# misplaced points
+	wrong <- (d$adm3 %in% "Bako Tibe" & (near(d$longitude, 35.16667) | near(d$longitude, 38.65))) |
+		(d$adm3 %in% "Omo Nada"  & near(d$latitude, 8.25)) |
+		(d$adm3 %in% "Tiro Afeta" & near(d$longitude, 37.0158) & near(d$latitude, 7.7197))
+	
+	i <- match(d$adm3, woreda_pt$adm3)
+	r <- (coarse | wrong) & !is.na(i)
+	d$longitude[r] <- woreda_pt$lon[i[r]]
+	d$latitude[r]  <- woreda_pt$lat[i[r]]
+	
+	carobiner::write_files(path, meta, d)
 }
 
