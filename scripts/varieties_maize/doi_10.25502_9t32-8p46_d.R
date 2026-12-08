@@ -6,37 +6,29 @@
 # 190 diallel single crosses of 20 early provitamin A inbreds + 6 hybrid checks; 14 x 14 incomplete blocks, 2 reps; 13 environments.
 # Drought (Ikenne), low N (Mokwa), Striga-infested (Mokwa, Abuja) and optimal (Ikenne, Mokwa, Kadawa, Abuja, Bagauda), 2016-2017.
 # data_dictionary_gene_action.csv is the codebook; used for comments only. Striga counts and ratings are in the long table.
+# Yield is grain yield in kg/ha (codebook), at 15% moisture (paper); plots are 3 m x 0.75 m = 2.25 m2 (paper).
+# Drought trials were in the 2016/17 and 2017/18 dry seasons; planting and harvest dates not reported (year only).
+# Kadawa and Bagauda coordinates are not in the paper (taken from other papers); adm2 of Ikenne and Kadawa not checked in GADM (server down).
 
 ## ISSUES
-# 502 records in 237 groups have all 22 traits identical to another plot: all set NA, rows kept.
-#   155 groups: other entries in the same trial; 50: same entry in the other rep; 32: same plot in another environment.
-#   Members share 18-20 non-missing values, including yield and Striga counts, so they are copies, not chance matches.
-# YIELD recomputes from FWT with plot areas of 2.04-3.3 m2 (paper: 3 m x 0.75 m = 2.25 m2); kept as reported.
-# Optimal, Striga and drought 2016 yields assume 80% shelling (from ear weight); low-N 2016 and drought 2017 use FWT as grain weight.
-# 64 plots with yield 0, no FWT, and ears harvested or no ear count: set NA (weight not recorded?). Check.
-# Likely data errors, kept: MOIST 0 (2 plots), stay-green 0 (5), ear aspect 0 (1), ear rot > ears (3), 9 yields without FWT.
-# Days to silking < days to 50% tasselling on 52 plots; ASI is |DY_SK - ND50PerTas|. Kept as labelled.
-# Husk cover is 1-9 in the data (paper: 1-5), and mostly 1-3 at Kadawa and Bagauda; kept as reported.
-# Data "Male" code is the first parent of the pedigree; male_parent and female_parent follow the data, not the usual female x male order.
+# Husk cover is 1-9 in the data; the paper describes a 1-5 scale. Kept as reported.
 # Abstract lists low N at Mokwa and Ile-Ife; data and Methods have Mokwa only.
 # Drought: "60 kg P/ha and 60 kg K/ha" taken as elements, as written; may be P2O5 and K2O.
 # Low N: N applied "to bring total available N to 30 kg/ha" and "60 kg/ha" SSP and KCl (product or oxide): N, P, K left NA.
 # Optimal: "60 kg/ha each of N, P and K", element or oxide unclear: P and K left NA.
-# Drought trials were in the 2016/17 and 2017/18 dry seasons; planting_date is the data year (2016, 2017), month unknown.
-# Kadawa and Bagauda coordinates are not in the paper (taken from other papers); adm2 of Ikenne and Kadawa not checked in GADM (server down).
-# Planting and harvest dates not reported (year only); irrigated not stated except for the drought trials; left NA.
 
 ## NEW VARIABLES
-# ear_plant: ears per plant (ears harvested / plants harvested), ratio (checked: cob_density = per ha; tiller_number; ear_aspect)
-# grain_moisture: grain moisture at harvest, % (checked: yield_moisture = moisture of the reported yield; storage_moisture, unclear for grain)
-# stay_green: stay-green score at 70 DAP, 1 = almost all leaves green, 9 = virtually all dead (checked: green, senescence, leaf, death, aspect)
+# ear_plant: ears per plant (ears harvested / plants harvested), ratio
+# grain_moisture: grain moisture at harvest, %
+# stay_green: stay-green score at 70 DAP, 1 = almost all leaves green, 9 = virtually all dead
+# harvest_plant_density: plants at harvest, plants/ha
 
 ## NOT PROCESSED
 # RLSTAT, SLSTAT: sqrt(% + 1) transformations of RL_PERC and SL_PERC. STRCO1, STRCO2: ln(count + 1) of the Striga counts.
-# RL, SL (counts per plot): RL_PERC = 100 RL / PLST and SL_PERC = 100 SL / PL_HARV, both stored as root_lodging, stalk_lodging.
-# PL_HARV (plants harvested per plot; 114 on one plot): recoverable as cob_density / ear_plant. FWT (ear or grain weight, kg per plot; codebook says g): used to compute yield.
+# RL, SL (counts per plot): given as % in root_lodging and stalk_lodging (RL_PERC, SL_PERC).
+# FWT (field weight per plot): yield is given in Grain_yield_ha_Kgha.
 # Male, Female (parent codes 1-20): follow from the pedigree.
-# Drought irrigation "17 mm of water each week for the first three weeks", withdrawn at 25 DAP (paper): total unclear (checked: irrigation_amount).
+# Drought irrigation "17 mm of water each week for the first three weeks", withdrawn at 25 DAP (paper): total unclear.
 # Parent inbred reaction to drought and Striga and provitamin A content (paper Table 1): traits of the parents, not the hybrids.
 # Provitamin A of 13 hybrids grown in 2018 (paper): not in the dataset. Herbicide rate 5 L/ha of product: concentration not given.
 
@@ -60,7 +52,7 @@ Vitamin A deficiency is the leading cause of night blindness, total blindness, m
 		design = "14 x 14 randomized incomplete blocks, 2 replicates; single-row plots 3 m x 0.75 m",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;plant_density;cob_density;ear_plant;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;disease_incidence;grain_moisture;stay_green;weed_density;weed_severity",
+		response_vars = "yield;plant_density;harvest_plant_density;cob_density;ear_plant;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;disease_incidence;grain_moisture;stay_green;weed_density;weed_severity",
 		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-08",
@@ -73,18 +65,22 @@ Vitamin A deficiency is the leading cause of night blindness, total blindness, m
 
 	r1 <- read.csv(f1, na.strings="")    # one row per plot; 13 environments (Year x Loc x Condition) x 196 entries x 2 reps
 
-	## records whose 22 measured values all equal another plot's (other rep, other entry, or the same plot in another environment):
-	## copies; the original cannot be told apart, so all members are set NA
-	traits <- c("Grain_yield_ha_Kgha", "PLST", "ND50PerTas", "DY_SK", "ASI", "PLHT", "E_HT", "RL", "SL", "HC", "PL_ASP", "PL_HARV", "FWT", "E_HARV", "E_ASP", "E_rot", "MOIST", "Stay_green_characteristics", "RAT1", "RAT2", "Stria_emergence_count_at_8WAP", "Stria_emergence_count_at_10WAP")
-	tkey <- apply(r1[, traits], 1, paste, collapse="_")
-	copied <- duplicated(tkey) | duplicated(tkey, fromLast=TRUE)
-
 	## d1: plots, from r1
+	# research condition from the Condition column, used in trial_id and for management below
 	cond <- c("Optimum"="optimal", "Drought"="drought", "Low N"="lowN", "Striga-infested"="striga")[r1$Condition]
+
+	# trial identifier: location, year and condition
 	tid <- paste(r1$Loc, r1$Year, cond, sep="_")
-	ped <- gsub(" +", " ", trimws(sub("^Check [0-9] - ", "", r1$Pedigree)))   # without the "Check n - " prefix; "TZEI  129" has a double space
+
+	# pedigree without the "Check n - " prefix and double spaces, used as variety
+	ped <- gsub(" +", " ", trimws(sub("^Check [0-9] - ", "", r1$Pedigree)))
+
+	# TRUE for the 6 hybrid checks ("Check n" in the pedigree); checks get no parents
 	ischeck <- grepl("^Check", r1$Pedigree)
-	parea <- 3 * 0.75                                                # m2; single-row plots 3 m long, rows 0.75 m apart (paper)
+
+	# plot area in m2: single-row plots 3 m long, rows 0.75 m apart (paper); used for the per-ha values
+	parea <- 3 * 0.75
+
 	d1 <- data.frame(
 		record_id = r1$ID,
 		trial_id = tid,
@@ -96,32 +92,27 @@ Vitamin A deficiency is the leading cause of night blindness, total blindness, m
 		variety_code = as.character(r1$Entry),                       # entry number
 		variety = ped,
 		variety_pedigree = ped,
-		male_parent = ifelse(ischeck, NA, sub(" x .*", "", ped)),     # data code "Male" (1-19) is the first parent of the pedigree; checks have no codes
-		female_parent = ifelse(ischeck, NA, sub(".* x ", "", ped)),   # data code "Female" (2-20) is the second parent
-		yield = r1$Grain_yield_ha_Kgha,                              # kg/ha at 15% moisture (paper; recomputed from FWT and MOIST)
+		female_parent = ifelse(ischeck, NA, sub(" x .*", "", ped)),   # first parent of the pedigree (female x male)
+		male_parent = ifelse(ischeck, NA, sub(".* x ", "", ped)),
+		yield = r1$Grain_yield_ha_Kgha,                              # grain yield, kg/ha (codebook), at 15% moisture (paper)
 		plant_density = r1$PLST / parea * 10000,                     # plant stand per plot (codebook) -> plants/ha
 		cob_density = r1$E_HARV / parea * 10000,                     # ears harvested per plot (codebook) -> ears/ha
-		ear_plant = r1$EPP,                                          # = E_HARV / PL_HARV (recomputed)
+		harvest_plant_density = r1$PL_HARV / parea * 10000,          # plants at harvest per plot (codebook) -> plants/ha
+		ear_plant = r1$EPP,                                          # ears per plant (codebook)
 		anthesis_days = r1$ND50PerTas,                               # codebook: days to 50% tasselling; paper: days to 50% pollen shed
 		silking_days = r1$DY_SK,                                     # days from planting to 50% silk extrusion (paper)
-		asi = r1$ASI,                                                # as reported; = |DY_SK - ND50PerTas|
+		asi = r1$ASI,                                                # anthesis-silking interval, days (codebook)
 		plant_height = r1$PLHT,                                      # cm, base to first tassel branch (codebook)
 		ear_height = r1$E_HT,                                        # cm, base to node of the upper ear (paper)
-		root_lodging = r1$RL_PERC,                                   # % plants leaning > 30 degrees (paper); = 100 RL / PLST
-		stalk_lodging = r1$SL_PERC,                                  # % plants broken at or below the ear node (paper); = 100 SL / PL_HARV
+		root_lodging = r1$RL_PERC,                                   # % plants leaning > 30 degrees (paper)
+		stalk_lodging = r1$SL_PERC,                                  # % plants broken at or below the ear node (paper)
 		husk = r1$HC,                                                # paper: 1 = husks tight and extended beyond the ear tip, 5 = ear tips exposed
 		aspect = r1$PL_ASP,                                          # plant aspect: 1 = excellent, 9 = poor plant type (paper); not scored under Striga
 		ear_aspect = r1$E_ASP,                                       # 1 = clean, uniform, large, well-filled ears, 9 = undesirable ears (paper)
-		disease_incidence = ifelse(r1$E_HARV > 0, 100 * r1$E_rot / r1$E_HARV, NA),   # % of harvested ears with rot; E_rot is a count (values <= E_HARV)
+		disease_incidence = ifelse(r1$E_HARV > 0, 100 * r1$E_rot / r1$E_HARV, NA),   # % of harvested ears with rot; E_rot is a count
 		grain_moisture = r1$MOIST,                                   # % of shelled grain at harvest (paper)
 		stay_green = r1$Stay_green_characteristics                   # at 70 DAP, drought and low N only (paper)
 	)
-	measured <- c("yield", "plant_density", "cob_density", "ear_plant", "anthesis_days", "silking_days", "asi", "plant_height", "ear_height", "root_lodging", "stalk_lodging", "husk", "aspect", "ear_aspect", "disease_incidence", "grain_moisture", "stay_green")
-	d1[copied, measured] <- NA
-	# yield 0 without field weight: weight not recorded where ears were harvested (or ear count missing); 0 kept where no ears were harvested
-	norecord <- is.na(r1$FWT) & (is.na(r1$E_HARV) | r1$E_HARV > 0)
-	d1$yield[norecord] <- NA
-	d1$ear_plant[is.na(r1$E_HARV)] <- NA                            # EPP is 0 on 7 Ikenne 2017 plots without an ear count
 	d1$disease <- "ear rot"
 	d1$disease_incidence <- as.character(round(d1$disease_incidence, 1))   # terminag type is character
 	d1$root_lodging <- as.character(round(d1$root_lodging, 1))
@@ -131,6 +122,8 @@ Vitamin A deficiency is the leading cause of night blindness, total blindness, m
 	d1$variety_type <- ifelse(grepl("Pop", d1$variety), "top-cross hybrid", "single-cross hybrid")   # population x inbred = top cross
 	d1$variety_traits <- "early maturity; provitamin A"                                              # paper
 	d1$variety_traits[ischeck] <- "hybrid check"                                                     # "Check n" in the data; paper: six hybrid checks
+
+	# TRUE for the provitamin A commercial check (paper, Discussion), used in variety_traits
 	pvacheck <- d1$variety == "TZEI 124 x TZEI 25"
 	d1$variety_traits[pvacheck] <- "hybrid check; provitamin A commercial hybrid"                    # paper (Discussion)
 	d1$crop <- "maize"
@@ -145,11 +138,12 @@ Vitamin A deficiency is the leading cause of night blindness, total blindness, m
 	d1$plant_spacing <- 40                                           # cm; 3 seeds per hill, thinned to 2 (paper)
 
 	## management by condition (paper, section 2.3)
+	# TRUE for each condition; drought, lown, striga and optimal select the rows for the management below
 	drought <- cond == "drought"
 	lown <- cond == "lowN"
 	striga <- cond == "striga"
 	optimal <- cond == "optimal"
-	ikenne <- d1$location == "Ikenne"
+
 	d1$on_farm <- FALSE                                              # IITA, IAR and other research stations
 	d1$season <- ifelse(drought, "dry", NA)                          # 2016/17 and 2017/18 dry seasons; other trials "growing season"
 	d1$irrigated <- ifelse(drought, TRUE, NA)                        # sprinkler irrigation until drought was imposed at 25 DAP (paper)
@@ -201,7 +195,6 @@ Vitamin A deficiency is the leading cause of night blindness, total blindness, m
 		weed_severity = as.character(c(r1$RAT1, r1$RAT2)),           # 1 = no damage, normal growth; 9 = collapse or death of the maize plant (paper)
 		severity_scale = "1-9"
 	)
-	d1long <- d1long[!rep(copied, 2), ]
 	d1long <- d1long[!(is.na(d1long$weed_density) & is.na(d1long$weed_severity)), ]
 
 	## site coordinates and elevation
