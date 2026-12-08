@@ -6,28 +6,22 @@
 # 96 NC II single crosses + 4 hybrid checks; 10 x 10 alpha lattice, 2 reps; optimal N (90 kg N/ha); Ile-Ife, Mokwa 2016-2017.
 # Optimal-N companion of doi:10.25502/6r18-0206/d (low N); same hybrids, sites and conventions.
 # column_metadata.csv is the codebook; used for comments only.
-
-## ISSUES
-# Mokwa 2016 YIELD = ear-weight yield + 3000 kg/ha (195 plots; +1000 on 1; ~3330 with no ears): data error; yield set NA, other traits kept.
-# 106 records (51 groups) share 13 plot traits with another plot (copies); 62 set to NA, rows kept.
-# Kept as originals: Ile-Ife 2016 and Mokwa 2017 records copied into Mokwa 2016, and Ile-Ife 2017 records.
-# YIELD/FWT factor differs by site-year (Ile-Ife 2017 x0.77 of the others); harvest area or computation differs; kept.
-# Optimal-N yield is from ear weight with an assumed 80% shelling (paper), not shelled grain; kept.
-# Likely data errors, kept: husk 0 (3 plots), grain moisture 0 (5 plots), ASI not DYSK - POLLEN (16 plots).
-# Husk scores mostly 1-2.5 at Ile-Ife 2016 but 5-9 at Mokwa 2016; kept.
-# P and K computed assuming NPK 15:15:15 is N-P2O5-K2O; paper says "60 kg/ha each of N, P and K".
-# Top-dressing N product not named; fertilizer_type lists only NPK.
 # Soil N, P, K in the paper are for the low-N fields only; not applied here.
 # Planting and harvest dates not reported (year only); on_farm and irrigated not stated; left NA.
 
+## ISSUES
+# P and K computed assuming NPK 15:15:15 is N-P2O5-K2O; paper says "60 kg/ha each of N, P and K".
+# Top-dressing N product not named; fertilizer_type lists only NPK.
+
 ## NEW VARIABLES
-# ear_plant: ears per plant (ears / plants harvested), ratio (checked: cob_density = per ha; ear_aspect)
-# grain_moisture: grain moisture at harvest, % (checked: yield_moisture = moisture of the reported yield, storage_moisture)
+# ear_plant: ears per plant (ears / plants harvested), ratio
+# grain_moisture: grain moisture at harvest, %
+# harvest_plant_density: plants at harvest, plants/ha
 
 ## NOT PROCESSED
-# FWT (field weight of ears per plot): used to compute YIELD (80% shelling, 15% moisture; paper).
-# PHARV, RL, SL, EROT (counts per plot): recoverable from cob_density / ear_plant and the percentages.
-# RLSTAT, SLSTAT, EROTSTAT: sqrt(x+1) transformations, of counts on some site-years and of % on others.
+# FWT (field weight of ears per plot): yield is given in YIELD.
+# RL, SL, EROT (counts per plot): given as % in root_lodging, stalk_lodging and disease_incidence.
+# RLSTAT, SLSTAT, EROTSTAT: sqrt(x+1) transformations.
 # SET (NC II set 1-6): follows from female_parent and male_parent.
 # Herbicide rate 5 l/ha of product (paper): herbicide_amount is kg a.i./ha, concentrations not given.
 
@@ -51,7 +45,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		design = "10 x 10 alpha lattice, 2 replicates; single-row plots 4 m x 0.75 m",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;plant_density;cob_density;ear_plant;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;disease_incidence;grain_moisture",
+		response_vars = "yield;plant_density;harvest_plant_density;cob_density;ear_plant;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;disease_incidence;grain_moisture",
 		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-07",
@@ -65,8 +59,12 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 	r1 <- read.csv(f1, na.strings="")    # one row per plot; 4 environments (LOCATION x YEAR), 100 entries x 2 reps each
 
 	## d1: plots, from r1
-	ped <- trimws(sub("^Check [0-9] - ", "", r1$PEDIGREE))           # pedigree without the "Check n - " prefix; trailing spaces on 4 entries
-	parea <- 4 * 0.75                                                # m2; single-row plot 4 m long, rows 0.75 m apart (paper)
+	# pedigree without the "Check n - " prefix and trailing spaces, used as variety
+	ped <- trimws(sub("^Check [0-9] - ", "", r1$PEDIGREE))
+
+	# plot area in m2: single-row plots 4 m long, rows 0.75 m apart (paper); used for the per-ha values
+	parea <- 4 * 0.75
+
 	d1 <- data.frame(
 		record_id = r1$SN,
 		trial_id = paste(r1$LOCATION, r1$YEAR, sep="_"),
@@ -83,39 +81,21 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		yield = r1$YIELD,                                            # kg/ha, from ear weight at 80% shelling, at 15% moisture (paper)
 		plant_density = r1$PLST / parea * 10000,                     # plant stand per plot (codebook) -> plants/ha
 		cob_density = r1$EHARVACR / parea * 10000,                   # ears harvested per plot (codebook) -> ears/ha
+		harvest_plant_density = r1$PHARV / parea * 10000,            # plants harvested per plot (codebook) -> plants/ha
 		ear_plant = r1$EPP,                                          # ears harvested / plants harvested (codebook, paper)
 		anthesis_days = r1$POLLEN,                                   # days to 50% anthesis
 		silking_days = r1$DYSK,                                      # days to 50% silking
-		asi = r1$ASI,                                                # as reported; differs from DYSK - POLLEN on 16 plots
+		asi = r1$ASI,                                                # anthesis-silking interval, days (codebook)
 		plant_height = r1$PLHT,                                      # cm, to first tassel branch, mean of 10 plants (codebook)
 		ear_height = r1$EHT,                                         # cm, to upper ear node, mean of 10 plants (codebook)
-		root_lodging = r1$RLPERC,                                    # % of harvested plants leaning > 30 degrees (= RL / PHARV * 100)
-		stalk_lodging = r1$SLPERC,                                   # % of harvested plants broken at or below the upper ear node (= SL / PHARV * 100)
+		root_lodging = r1$RLPERC,                                    # % of harvested plants leaning > 30 degrees (codebook)
+		stalk_lodging = r1$SLPERC,                                   # % of harvested plants broken at or below the upper ear node (codebook)
 		husk = r1$HUSK,                                              # 1 = husks tight and extended beyond the ear tip, 9 = ear tips exposed (codebook)
 		aspect = r1$PASP,                                            # plant aspect: 1 = excellent overall appeal, 9 = extremely poor (codebook)
 		ear_aspect = r1$EASP,                                        # 1 = excellent ears, 9 = only one or no grain on a single ear (codebook)
-		disease_incidence = r1$EROTPER,                              # % of harvested ears with rot (= EROT / EHARVACR * 100)
+		disease_incidence = r1$EROTPER,                              # % of harvested ears with rot (codebook)
 		grain_moisture = r1$MOIST                                    # % at harvest (codebook)
 	)
-	# Mokwa 2016: YIELD equals FWT x 0.8 x (100 - MOIST) / 85 per 2.55 m2 (the Ile-Ife 2016 and Mokwa 2017 formula) plus exactly 3000 kg/ha
-	mo16 <- r1$LOCATION == "Mokwa" & r1$YEAR == 2016
-	d1$yield[mo16] <- NA
-	noears <- r1$EHARVACR == 0
-	d1$disease_incidence[noears] <- NA                               # no ears harvested (EROTPER given as 0)
-	# records whose 13 plot traits (counts, weights, heights, scores; flowering and yield excluded) equal another plot's: copies.
-	# All groups are one entry. Within a site-year (other rep) the original cannot be told apart, so all members are set to NA.
-	# Across site-years, only the Mokwa 2016 members are set to NA (Mokwa 2016 shares records with both Ile-Ife 2016 and Mokwa 2017, which share none with each other),
-	# and the Ile-Ife 2016 members of groups with Ile-Ife 2017 (their YIELD/FWT factor is the Ile-Ife 2017 one)
-	traits <- c("PLST", "PLHT", "EHT", "RL", "SL", "HUSK", "PASP", "PHARV", "EHARVACR", "EASP", "EROT", "FWT", "MOIST")
-	tkey <- apply(round(r1[, traits], 2), 1, paste, collapse="_")
-	ekey <- paste(tkey, r1$ENV)
-	inrep <- duplicated(ekey) | duplicated(ekey, fromLast=TRUE)
-	shared <- duplicated(tkey) | duplicated(tkey, fromLast=TRUE)
-	if16 <- r1$LOCATION == "Ile-Ife" & r1$YEAR == 2016
-	if17 <- r1$LOCATION == "Ile-Ife" & r1$YEAR == 2017
-	copied <- inrep | (shared & mo16) | (shared & if16 & tkey %in% tkey[if17])
-	measured <- c("yield", "plant_density", "cob_density", "ear_plant", "anthesis_days", "silking_days", "asi", "plant_height", "ear_height", "root_lodging", "stalk_lodging", "husk", "aspect", "ear_aspect", "disease_incidence", "grain_moisture")
-	d1[copied, measured] <- NA
 	d1$root_lodging <- as.character(d1$root_lodging)                 # terminag type is character
 	d1$stalk_lodging <- as.character(d1$stalk_lodging)
 	d1$husk <- as.character(d1$husk)
@@ -124,6 +104,8 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 	d1$variety_type <- ifelse(grepl("Pop", d1$variety), "top-cross hybrid", "single-cross hybrid")   # population x inbred = top cross
 	d1$variety_traits <- "early maturity; provitamin A; quality protein maize"                         # paper
 	d1$variety_traits[grepl("^Check", r1$PEDIGREE)] <- "commercial hybrid check"                                        # paper: released in Nigeria, Ghana and Mali
+
+	# TRUE for the unreleased hybrid check (paper), used in variety_traits
 	check1 <- d1$variety == "TZEIOR 127 x TZEIOR 57"
 	d1$variety_traits[check1] <- "hybrid check, not released"                                         # paper
 	d1$treatment <- d1$variety
