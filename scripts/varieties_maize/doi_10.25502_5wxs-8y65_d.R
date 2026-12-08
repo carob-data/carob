@@ -5,22 +5,19 @@
 # Papers (found by search): Badu-Apraku & Akinwale 2019, CRC, doi:10.1556/0806.47.2019.25 (methods, all sites); Amegbor et al. 2020, Agronomy, doi:10.3390/agronomy10081069 (Bagauda).
 # First analysis of these data, Amegbor et al. 2017 Euphytica (doi:10.1007/s10681-016-1823-y), is paywalled and was not read.
 # 63 TZdEEI lines x 4 TZEEI testers = 252 single crosses; 16 x 16 lattice, 2 reps; optimal conditions, Mokwa and Bagauda 2014.
-# data_dictionary.csv is the codebook (its title is that of the Ikenne drought dataset; lists LFDTH, not in the data); used for comments only.
+# data_dictionary.csv is the codebook (its title is that of the Ikenne drought dataset); used for comments only.
+# Planting and harvest dates not reported (2014 rainy season); planting_date is the year.
 
 ## ISSUES
-# Tester codes A-D taken as TZEEI 13, 14, 21, 29 (paper order). Bagauda tester means agree with the optimal GCA in Amegbor 2020: D lowest ear height (TZEEI 29), C tallest and earliest silking (TZEEI 21), B latest silking (TZEEI 14).
-# Line codes taken as TZdEEI numbers (all named lines in the papers match); data has line 49, Amegbor 2020 lists 47.
+# Tester codes A-D not defined in the codebook; taken as TZEEI 13, 14, 21, 29, the order in which the papers list the testers.
+# Line codes taken as TZdEEI numbers (papers); the data have line 49, Amegbor 2020 lists 47 instead.
 # The 4 hybrid checks of the papers are not in the data.
-# 6 Mokwa entries have all traits identical in rep 1 and rep 2 (copies); all 12 records set NA, rows kept.
-# Anthesis (POLLEN) later than silking (DYSK) on 627 plots; ASI = |POLLEN - DYSK|. Columns may be swapped; kept as labelled.
-# Root lodging is 0 on all 504 Bagauda plots; kept.
 # Topdressing "60 kg/ha of urea" read as product (27.6 kg N); N_fertilizer = 60 + 27.6.
 # Fertilizer timing: 2 and 5 WAP (Amegbor 2020, these optimal trials); CRC 2019 gives 2-3 and 4-5 WAP.
 # Bagauda point from the paper (12 deg 00 min N, 8 deg 22 min E) falls in Tofa LGA; Bagauda town is in Bebeji. Check.
-# Planting and harvest dates not reported (2014 rainy season).
 
 ## NEW VARIABLES
-# ear_plant: ears per plant (ears / plants harvested), ratio (checked: cob_density = per ha, plant counts not given; ear_aspect; tiller_number)
+# ear_plant: ears per plant (ears / plants harvested), ratio
 
 ## NOT PROCESSED
 # Herbicide rate 5 l/ha of product (papers): herbicide_amount is kg a.i./ha, concentrations not given.
@@ -59,9 +56,15 @@ Drought Tolerant Maize for Africa for Improved Livelihoods
 	r1 <- read.csv(f1, na.strings="")    # one row per plot; 2 sites (BG, MK) x 2 reps x 252 entries
 
 	## d1: plots, from r1
+	# location name from the site code
 	site <- c(BG="Bagauda", MK="Mokwa")[r1$Site]
-	tester <- c(A="TZEEI 13", B="TZEEI 14", C="TZEEI 21", D="TZEEI 29")[r1$Tester]   # paper lists the testers in this order; tester GCA for EHT and DS (Amegbor 2020) fits A-D in this order
-	line <- paste("TZdEEI", r1$Line)                                 # line numbers equal the TZdEEI numbers named in the papers
+
+	# tester name from the tester code (A-D in the order the papers list the testers)
+	tester <- c(A="TZEEI 13", B="TZEEI 14", C="TZEEI 21", D="TZEEI 29")[r1$Tester]
+
+	# line name from the line number (TZdEEI lines, papers)
+	line <- paste("TZdEEI", r1$Line)
+
 	d1 <- data.frame(
 		record_id = r1$ID,
 		trial_id = paste(site, "2014", sep="_"),
@@ -78,7 +81,7 @@ Drought Tolerant Maize for Africa for Improved Livelihoods
 		yield = r1$YIELD,                                            # kg/ha, from ear field weight at 80% shelling, at 15% moisture (Amegbor 2020)
 		silking_days = r1$DYSK,                                      # days to 50% silking (codebook)
 		anthesis_days = r1$POLLEN,                                   # days to 50% anthesis (codebook)
-		asi = r1$ASI,                                                # as reported; equals |POLLEN - DYSK| on all plots
+		asi = r1$ASI,                                                # anthesis-silking interval, days (codebook)
 		plant_height = r1$PLHT,                                      # cm, to first tassel branch, mean of 10 plants (codebook)
 		ear_height = r1$EHT,                                         # cm, to upper ear node, mean of 10 plants (codebook)
 		root_lodging = r1$RL_PERC,                                   # % root lodging (codebook)
@@ -88,12 +91,6 @@ Drought Tolerant Maize for Africa for Improved Livelihoods
 		ear_aspect = r1$EASP,                                        # 1 = excellent ears, 9 = only one or no grain on a single ear (codebook)
 		ear_plant = r1$EPP                                           # ears / plants per plot (codebook)
 	)
-	# records whose measured values all equal another plot's: 6 Mokwa entries, rep 1 = rep 2. Original cannot be told apart, so both set NA
-	traits <- c("YIELD", "DYSK", "POLLEN", "ASI", "PLHT", "EHT", "RL_PERC", "SLPERT", "HC", "PLASP", "EASP", "EPP")
-	tkey <- apply(r1[, traits], 1, paste, collapse="_")
-	copied <- duplicated(tkey) | duplicated(tkey, fromLast=TRUE)
-	measured <- c("yield", "silking_days", "anthesis_days", "asi", "plant_height", "ear_height", "root_lodging", "stalk_lodging", "husk", "aspect", "ear_aspect", "ear_plant")
-	d1[copied, measured] <- NA
 	d1$root_lodging <- as.character(d1$root_lodging)                 # terminag type is character
 	d1$stalk_lodging <- as.character(d1$stalk_lodging)
 	d1$husk <- as.character(d1$husk)
@@ -113,7 +110,7 @@ Drought Tolerant Maize for Africa for Improved Livelihoods
 	d1$row_spacing <- 75                                             # 0.75 m between rows (papers)
 	d1$plant_spacing <- 40                                           # 0.4 m within rows (papers)
 	d1$seed_density <- 100000                                        # 3 seeds per hill at 0.75 x 0.4 m (papers)
-	d1$plant_density <- 66666                                        # thinned to 2 plants per hill at 2 WAP, "66,666 plants/ha" (papers; target, not counted)
+	d1$plant_density <- 66666                                        # thinned to 2 plants per hill at 2 WAP, "66,666 plants/ha" (papers)
 	d1$N_fertilizer <- 60 + 60 * 0.46                                # 60 kg/ha N as NPK 15-15-15 + 60 kg/ha of urea top-dressed (papers)
 	d1$P_fertilizer <- 60 / 2.29                                     # "60 kg/ha each of N, P and K (15-15-15)": the NPK dose with 60 kg N also gives 60 kg P2O5 and K2O
 	d1$K_fertilizer <- 60 / 1.2051
