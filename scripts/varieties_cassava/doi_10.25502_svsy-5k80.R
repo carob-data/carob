@@ -35,6 +35,10 @@ Clonal Evaluation trial (362 clones) in Tchad in 1996/97 Breeding Season
 
 	process_cassava <- carobiner::get_function("process_cassava", path, group)
 	d <- process_cassava(ff)
+	# Coordinates of Bébédjia Research Station (8°40'N, 16°33'E, near Moundou)
+	d$records$longitude <- 16.55
+	d$records$latitude <- 8.66667
+	d$records$geo_from_source <- FALSE
 	carobiner::write_files(path, meta, d$records, d$timerecs)
 }
 

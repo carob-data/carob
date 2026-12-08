@@ -7,7 +7,6 @@
 ## ISSUES
 # metadata: response is not a variable in the data: yield
 # missing variables: yield
-# coordinates in wrong country: Zambia/Sudan
 
 carob_script <- function(path) {
 
@@ -36,6 +35,8 @@ carob_script <- function(path) {
 
 	process_cassava <- carobiner::get_function("process_cassava", path, group)
 	d <- process_cassava(ff)
+	# Fix missing minus sign in source latitude (Rufunsa, Zambia is 15.083 S)
+	d$records$latitude <- -15.083
 	carobiner::write_files(path, meta, d$records, d$timerecs)
 }
 

@@ -36,6 +36,10 @@ carob_script <- function(path) {
 
 	process_cassava <- carobiner::get_function("process_cassava", path, group)
 	d <- process_cassava(ff)
+	# Coordinates of Kiyaka, DRC (source gave country centroid)
+	d$records$longitude <- 18.986
+	d$records$latitude <- -5.339
+	d$records$geo_from_source <- FALSE
 	carobiner::write_files(path, meta, d$records, d$timerecs)
 }
 

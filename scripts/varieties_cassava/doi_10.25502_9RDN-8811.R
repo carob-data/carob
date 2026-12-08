@@ -24,6 +24,11 @@ carob_script <- function(path) {
 
 	process_cassava <- carobiner::get_function("process_cassava", path, group)
 	d <- process_cassava(ff)
+	# Title states "in bengeu niger" (Bengou, Niger); source gave country centroid
+	d$records$location <- "Bengou"
+	d$records$longitude <- 3.59347
+	d$records$latitude <- 11.9827
+	d$records$geo_from_source <- FALSE
 	carobiner::write_files(path, meta, d$records, d$timerecs)
 }
 

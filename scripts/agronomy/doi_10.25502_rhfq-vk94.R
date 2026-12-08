@@ -205,8 +205,13 @@ carob_script <- function(path) {
   
   d$row_spacing[d$row_spacing == 0] <- NA
   d$plant_spacing[d$plant_spacing == 0] <- NA
+
+
+	i <- (d$location == "Kabale") & (d$longitude == 1.2)
+	d$longitude[i] <- 29.9
+	d$latitude[i] <- -1.2
   
-  d <- unique(d)
+	d <- unique(d)
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
