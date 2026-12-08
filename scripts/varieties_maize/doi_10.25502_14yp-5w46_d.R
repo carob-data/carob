@@ -5,24 +5,18 @@
 # Paper (found by search; its data statement cites this dataset): Okunlola et al. 2022, G3, doi:10.1093/g3journal/jkac237.
 # 169 extra-early QPM inbred lines, 13 x 13 lattice, 2 reps, Striga-infested; Mokwa 2019, 2020 and Abuja 2020.
 # Striga counts (log10(count+1) in the data) back-transformed and stored per ha in the long table.
-# column_metadata.csv is the codebook; used for comments only.
-
-## ISSUES
-# Entries 52, 125 and 155 have a different line name at some sites (e.g. TZEEQI 463 vs 467); kept as reported.
-# Data label TZEEQI 7, 11, 60, 134, 294, 321 as "Check"; paper calls 4 of them testers (described in variety_traits).
-# Striga treated as a weed throughout: counts as weed_density, damage rating (1-9) as weed_severity.
-# Mokwa 2019: blocks 13 and 26 each hold plots of both reps; rep/block kept as reported.
-# 10 Mokwa entries have identical Striga, ear aspect and yield values in both reps (copies?). Kept.
-# Emerged Striga at 8 WAP is 0 on all Mokwa 2020 plots (possibly not recorded); kept as 0.
-# Ears per plant: up to 8 (median 0.8), and 0 on 9 Mokwa 2019 plots that have yield. Kept.
-# Fertilizer "about 30 kg/ha", split at 21 and 35 DAP, without nutrient or product; N, P, K left NA.
+# column_metadata.csv is the codebook; used for comments only. Striga is treated as a weed (weed_density, weed_severity).
 # Planting and harvest dates not reported (year only); on_farm, irrigated and yield moisture not stated; left NA.
 
+## ISSUES
+# Data label TZEEQI 7, 11, 60, 134, 294, 321 as "Check"; paper calls 4 of them testers (described in variety_traits).
+# Fertilizer "about 30 kg/ha", split at 21 and 35 DAP, without nutrient or product; N, P, K left NA.
+
 ## NEW VARIABLES
-# ear_plant: ears per plant (ears / plants in the plot), ratio (checked: cob_density = per ha, plant counts not given; ear_aspect)
+# ear_plant: ears per plant (ears / plants in the plot), ratio
 
 ## NOT PROCESSED
-# Striga infestation (about 5000 germinable S. hermonthica seeds per hill, paper): no terminag term (checked: striga_infected, inoculant).
+# Striga infestation (about 5000 germinable S. hermonthica seeds per hill, paper): no terminag term.
 # Striga damage rating at 8 WAP and broad-sense heritabilities (paper): not in the data / summary statistics.
 
 
@@ -59,7 +53,9 @@ Phenotypic data of 169 extra-early maturing quality protein maize  evaluated und
 	r1 <- read.csv(f1, na.strings="")    # one row per plot; Loc = location code + year (ABJI20, MKWI19, MKWI20)
 
 	## d1: plots, from r1
+	# location name from the first letters of the Loc code
 	site <- c(ABJ="Abuja", MKW="Mokwa")[substr(r1$Loc, 1, 3)]
+
 	d1 <- data.frame(
 		record_id = r1$ID,
 		trial_id = r1$Loc,
@@ -80,6 +76,8 @@ Phenotypic data of 169 extra-early maturing quality protein maize  evaluated und
 	d1$yield_moisture <- as.numeric(NA)                              # not reported
 	d1$yield_isfresh <- NA                                           # not reported
 	d1$variety_type <- "inbred line"                                 # 163 S8 lines, 4 testers and 2 checks, all inbreds (paper)
+
+	# entries labelled "Check" in the data: 4 testers and 2 inbred checks (paper), used in variety_traits
 	testers <- d1$variety %in% c("TZEEQI 294", "TZEEQI 321", "TZEEQI 7", "TZEEQI 134")
 	checks <- d1$variety %in% c("TZEEQI 11", "TZEEQI 60")
 	d1$variety_traits <- NA
