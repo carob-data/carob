@@ -114,7 +114,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 	d1$row_spacing <- 75                                             # 0.75 m between rows (paper)
 	d1$plant_spacing <- 40                                           # 0.4 m within rows (paper)
 	# paper: "60 kg/ha each of N, P and K at planting, topdressing with 60 kg/ha N at 4 WAP, with the exception of
-	# Striga-free plots which received 30 kg/ha each of N, P and K as NPK 15-15-15 at 25 DAP": unclear which applies (We assume that both have been completed at different time.)
+	# Striga-free plots which received 30 kg/ha each of N, P and K as NPK 15-15-15 at 25 DAP": unclear which applies (We assume that both have been applied at different time.)
 	d1$N_fertilizer <- 60 +60 + 0.15*30
 	d1$P_fertilizer <- as.numeric(60+ 0.15*30 )
 	d1$K_fertilizer <- as.numeric(60 + 0.15*30)
