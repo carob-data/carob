@@ -44,7 +44,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		project = "Stress Tolerant Maize for Africa (STMA)",
 		design = "9 x 6 lattice, 3 replicates; plots 4 m long, rows 0.75 m apart",
 		data_type = "experiment",
-		treatment_vars = "variety",
+		treatment_vars = "variety_pedigree",
 		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;ear_plant;disease_incidence",
 		notes = NA,
 		carob_contributor = "Stella Muthoni",
@@ -79,10 +79,10 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		block_id = as.character(r1$BLOCK),
 		plot_id = paste(r1$TRIAL, r1$LOC, r1$PLOT, sep="_"),
 		variety_code = as.character(r1$ENTRY),                       # entry number (codebook: ENTRY, genotypes)
-		variety = ped,
+		#variety = ped,
 		variety_pedigree = ped,
 		variety_type = vtype,                                        # from the pedigree: population x line = top cross
-		variety_development_year = as.integer(r1$YEAR.1),            # codebook: YEAR_DEV, year of development of the hybrids
+		#variety_development_year = as.integer(r1$YEAR.1),            # codebook: YEAR_DEV, year of development of the hybrids
 		yield = r1$YIELD,                                            # kg/ha, from ear weight at 80% shelling, at 15% moisture (paper)
 		ear_plant = r1$EPP,                                          # ears / plants harvested (codebook)
 		anthesis_days = r1$POLLEN,                                   # days to 50% anthesis
@@ -90,20 +90,17 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		asi = r1$ASI,                                                # anthesis-silking interval, days (codebook)
 		plant_height = r1$PLHT,                                      # cm, to first tassel branch, mean of 10 plants (codebook)
 		ear_height = r1$EHT,                                         # cm, to upper ear node, mean of 10 plants (codebook)
-		root_lodging = r1$RL_PERC,                                   # % of harvested plants leaning > 30 degrees (codebook)
-		stalk_lodging = r1$SL_PERC,                                  # % of harvested plants broken at or below the ear (codebook)
-		husk = r1$HUSK,                                              # 1 = husks tight and extended beyond the ear tip, 9 = ear tips exposed (codebook)
+		root_lodging = as.character(r1$RL_PERC),                                   # % of harvested plants leaning > 30 degrees (codebook)
+		stalk_lodging = as.character(r1$SL_PERC),                                  # % of harvested plants broken at or below the ear (codebook)
+		husk = as.character(r1$HUSK),                                              # 1 = husks tight and extended beyond the ear tip, 9 = ear tips exposed (codebook)
 		aspect = r1$PLASP,                                           # plant aspect, 1 = excellent, 9 = extremely poor phenotypic appeal (codebook); Striga-free trials only (paper)
 		ear_aspect = r1$EASP,                                        # 1 = excellent ears, 9 = only one or no grain on a single ear (codebook)
-		disease_incidence = 100 * r1$E_ROT / r1$E_HARV,              # % of harvested ears with rot (codebook: E_ROT, number of ears with rot)
+		disease_incidence = as.character(100 * r1$E_ROT / r1$E_HARV),              # % of harvested ears with rot (codebook: E_ROT, number of ears with rot)
 		grain_moisture = r1$MOIST                                    # % at harvest (codebook)
 	)
-	d1$root_lodging <- as.character(d1$root_lodging)                 # terminag type is character
-	d1$stalk_lodging <- as.character(d1$stalk_lodging)
-	d1$husk <- as.character(d1$husk)
-	d1$disease_incidence <- as.character(d1$disease_incidence)
+	
 	d1$disease <- "ear rot"
-	d1$treatment <- d1$variety
+	d1$treatment <- d1$variety_pedigree
 	d1$crop <- "maize"
 	d1$yield_part <- "grain"
 	d1$yield_moisture <- 15                                          # adjusted to 150 g/kg moisture (paper)
@@ -117,10 +114,10 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 	d1$row_spacing <- 75                                             # 0.75 m between rows (paper)
 	d1$plant_spacing <- 40                                           # 0.4 m within rows (paper)
 	# paper: "60 kg/ha each of N, P and K at planting, topdressing with 60 kg/ha N at 4 WAP, with the exception of
-	# Striga-free plots which received 30 kg/ha each of N, P and K as NPK 15-15-15 at 25 DAP": unclear which applies
-	d1$N_fertilizer <- as.numeric(NA)
-	d1$P_fertilizer <- as.numeric(NA)
-	d1$K_fertilizer <- as.numeric(NA)
+	# Striga-free plots which received 30 kg/ha each of N, P and K as NPK 15-15-15 at 25 DAP": unclear which applies (We assume that both have been completed at different time.)
+	d1$N_fertilizer <- 60 +60 + 0.15*30
+	d1$P_fertilizer <- as.numeric(60+ 0.15*30 )
+	d1$K_fertilizer <- as.numeric(60 + 0.15*30)
 	d1$herbicide_used <- TRUE                                        # "herbicides supplemented with manual weeding" in the non-infested plots (paper)
 	d1$weeding_done <- TRUE
 	d1$weeding_method <- "manual"
