@@ -8,6 +8,13 @@
 # irrigated is TRUE when the crop irrigation share (irri_*) is above 0. The share is kept as irrigation_pct_.
 # OM_used is household-level manure_sys. chemical_fertilizer_k_ is chemfert_inp; the dictionary unit is "k", so it was not converted to N/P/K.
 # Rice columns are named ashare rice (yield_rice_as, su_riceasha). Mapped as crop rice. masayng / su_masayang is kept as crop masyang.
+# su_other (unspecified crop). Land shares s_* (the ha columns were used).
+# Homestead production, fodder, livestock (milk, eggs), TAPE, food-security months, and labor/gender columns.
+# seasons (an index of season diversity, not a season name).
+# data_dictionary.csv: documentation or a codebook, not an observation table.
+# Seasonal areas mon_maize, mon_masayng, mon_millet, mon_potato, mon_rice, sum_maize, sum_potato, win_lentil, win_potato, win_wheat.
+
+
 
 ## ISSUES
 # Yield is a single household figure, not by season. Seasonal areas (mon_*, sum_*, win_*) were not expanded, because attaching the same yield to each season would double-count. A human should decide whether to split them.
@@ -18,18 +25,13 @@
 # doi:10.25502/xmy5-mx73/d is Surkhet only and may overlap these Surkhet households. Compare hh_id2 before using both.
 # write_files: missing carob_contributor; invalid crop masyang; NA yield_part for masyang; out of bounds yield (mango up to about 629000 kg/ha); high crop yield for banana, lentil, mango, rice.
 
-## NOT PROCESSED
-# Seasonal areas mon_maize, mon_masayng, mon_millet, mon_potato, mon_rice, sum_maize, sum_potato, win_lentil, win_potato, win_wheat.
-# su_other (unspecified crop). Land shares s_* (the ha columns were used).
-# Homestead production, fodder, livestock (milk, eggs), TAPE, food-security months, and labor/gender columns.
-# seasons (an index of season diversity, not a season name).
-# data_dictionary.csv: documentation or a codebook, not an observation table.
 
 ## NEW VARIABLES
 # irrigation_pct_: percent of the crop reported as irrigated
 # chemical_fertilizer_k_: household chemical fertilizer amount; dictionary unit "k"
-# ward_: ward number. adm3 is the municipality (Gurbhakot or Halesi Tuwachung)
-
+# adm3 is the municipality (Gurbhakot or Halesi Tuwachung)
+#In the GADM levels for Nepal ward corresponds to adm4.
+#masyang = is rice bean crop 
 
 carob_script <- function(path) {
 
@@ -52,11 +54,11 @@ Dataset processed of a household level survey to describe the main farm characte
 		treatment_vars = NA,
 		response_vars = "yield",
 		notes = NA,
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Cursor Grok 4.7",
+		carob_contributor = "Illiana Kwenda",
 		carob_completion = 40,
-		carob_effort = 0
+		carob_effort = 1
 	)
 
 	f <- ff[basename(ff) == "bd-nepal-houshold-processed-survey-2023-cimmyt.csv"]
@@ -73,11 +75,11 @@ Dataset processed of a household level survey to describe the main farm characte
 	}
 
 	spec <- data.frame(
-		crop = c("banana", "lentil", "maize", "mango", "ricebean", "millet", "potato", "rice", "wheat"),
+		crop = c("banana", "lentil", "maize", "mango", "masyang", "millet", "potato", "rice", "wheat"),
 		area = c("su_banana", "su_lentil", "su_maize", "su_mango", "su_masayang", "su_millet", "su_potato", "su_riceasha", "su_wheat"),
 		yield = c("yield_banana", "yield_lentil", "yield_maize", "yield_mango", "yield_masayng", "yield_millet", "yield_potato", "yield_rice_as", "yield_wheat"),
 		irri = c("irri_banana", "irri_lentil", "irri_maize", "irri_mango", "irri_masayng", "irri_millet", "irri_potato", "irri_rice_as", "irri_wheat"),
-		yield_part = c("fruit", "seed", "grain", "fruit", "seed", "grain", "tubers", "grain", "grain")
+		yield_part = c("fruit", "seed", "grain", "fruit", NA_character_, "grain", "tubers", "grain", "grain")
 	)
 
 	muni <- place(r$municipality)
@@ -104,16 +106,16 @@ Dataset processed of a household level survey to describe the main farm characte
 			adm2 = place(r$district)[keep],
 			adm3 = muni[keep],
 			location = loc[keep],
-			ward_ = trimws(as.character(r$ward))[keep],
+			adm4 = trimws(as.character(r$ward))[keep],
 			latitude = as.numeric(r$lat)[keep],
 			longitude = as.numeric(r$long)[keep],
 			elevation = as.numeric(r$altitude)[keep],
 			crop = spec$crop[i],
 			field_size = area[keep],
 			yield = ymg[keep] * 1000,
-			yield_part = spec$yield_part[i],
+			#yield_part = spec$yield_part[i],
 			irrigated = irr[keep],
-			irrigation_pct_ = pct[keep],
+			irrigation_pct_ = pct[keep], ##crop irrigation share in percentages
 			OM_used = om[keep],
 			chemical_fertilizer_k_ = as.numeric(r$chemfert_inp)[keep]
 		)
@@ -121,13 +123,13 @@ Dataset processed of a household level survey to describe the main farm characte
 
 	d <- do.call(rbind, parts)
 	rownames(d) <- NULL
-	d$ward_[d$ward_ %in% c("", "NA")] <- NA
-	d$adm1 <- ifelse(d$adm2 == "Khotang", "Koshi", ifelse(d$adm2 == "Surkhet", "Karnali", NA_character_))
-	d$planting_date <- "2023"
+	d$adm4[d$adm4 %in% c("", "NA")] <- NA
 	d$on_farm <- TRUE
+	d$yield[d$yield == 0] <- NA
 	d$is_survey <- TRUE
 	d$geo_from_source <- TRUE
 	d$trial_id <- as.character(seq_len(nrow(d)))
+	
 
 	carobiner::write_files(path, meta, d)
 }
