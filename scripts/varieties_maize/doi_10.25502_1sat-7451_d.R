@@ -15,7 +15,7 @@
 # Ina coordinates in the paper are invalid (2 deg 62 min E, 9 deg 30 min N); OpenStreetMap point used; elevation 119 m kept but doubtful.
 
 ## NEW VARIABLES
-# variety_development_year: year the hybrid was developed
+# variety_development_year: year the hybrid was developed 
 # ear_plant: ears per plant (ears / plants harvested), ratio
 # grain_moisture: grain moisture at harvest, %
 
@@ -45,7 +45,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		project = "Stress Tolerant Maize for Africa (STMA)",
 		design = "9 x 6 lattice, 3 replicates; plots 4 m long, rows 0.75 m apart",
 		data_type = "experiment",
-		treatment_vars = "variety",
+		treatment_vars = "variety_pedigree",
 		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;ear_aspect;ear_plant;disease_incidence;weed_severity",
 		notes = NA,
 		carob_contributor = "Stella Muthoni",
@@ -80,10 +80,10 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		block_id = as.character(r1$BLOCK),
 		plot_id = paste(r1$TRIAL, r1$LOC, r1$PLOT, sep="_"),
 		variety_code = as.character(r1$ENTRY),                       # entry number (codebook: ENTRY, genotypes)
-		variety = ped,
+		#variety = ped,
 		variety_pedigree = ped,
 		variety_type = vtype,                                        # from the pedigree: population x line = top cross
-		variety_development_year = as.integer(r1$Year_Dev),          # codebook: year of development of the hybrids
+		#variety_development_year = as.integer(r1$Year_Dev),          # codebook: year of development of the hybrids
 		yield = r1$YIELD,                                            # kg/ha, from ear weight at 80% shelling, at 15% moisture (paper)
 		ear_plant = r1$EPP,                                          # ears / plants harvested (codebook)
 		anthesis_days = r1$POLLEN,                                   # days to 50% anthesis
@@ -103,7 +103,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 	d1$husk <- as.character(d1$husk)
 	d1$disease_incidence <- as.character(d1$disease_incidence)
 	d1$disease <- "ear rot"
-	d1$treatment <- d1$variety
+	d1$treatment <- d1$variety_pedigree
 	d1$crop <- "maize"
 	d1$yield_part <- "grain"
 	d1$yield_moisture <- 15                                          # adjusted to 150 g/kg moisture (paper)
