@@ -38,7 +38,7 @@ Phenotypic data of 169 extra-early maturing quality protein maize  evaluated und
 		project = "Stress Tolerant Maize for Africa (STMA) Phase II",
 		design = "13 x 13 lattice, 2 replicates; single-row plots 3 m x 0.75 m",
 		data_type = "experiment",
-		treatment_vars = "variety",
+		treatment_vars = "variety_pedigree",
 		response_vars = "yield;ear_aspect;ear_plant;weed_severity;weed_density",
 		notes = NA,
 		carob_contributor = "Stella Muthoni",
@@ -64,13 +64,13 @@ Phenotypic data of 169 extra-early maturing quality protein maize  evaluated und
 		rep = as.integer(r1$Rep),
 		block_id = as.character(r1$BLOCK),
 		variety_code = as.character(r1$Entry),                       # entry number (codebook: ENTRY, genotypes)
-		variety = trimws(sub("^ *Check [0-9]: *", "", r1$Pedigree)), # line name without the "Check n:" prefix
+		variety_pedigree = trimws(sub("^ *Check [0-9]: *", "", r1$Pedigree)), # line name without the "Check n:" prefix
 		ear_aspect = r1$EASP,                                        # 1 = excellent, 9 = only one or no grain on a single ear (codebook)
 		ear_plant = r1$EPP,                                          # ears per plant in the plot (codebook)
 		yield = r1$YIELD                                             # grain yield, kg/ha (codebook)
 	)
 	d1$plot_id <- paste(d1$trial_id, d1$rep, d1$variety_code, sep="_")
-	d1$treatment <- d1$variety
+	d1$treatment <- d1$variety_pedigree
 	d1$crop <- "maize"
 	d1$yield_part <- "grain"
 	d1$yield_moisture <- as.numeric(NA)                              # not reported
@@ -78,8 +78,8 @@ Phenotypic data of 169 extra-early maturing quality protein maize  evaluated und
 	d1$variety_type <- "inbred line"                                 # 163 S8 lines, 4 testers and 2 checks, all inbreds (paper)
 
 	# entries labelled "Check" in the data: 4 testers and 2 inbred checks (paper), used in variety_traits
-	testers <- d1$variety %in% c("TZEEQI 294", "TZEEQI 321", "TZEEQI 7", "TZEEQI 134")
-	checks <- d1$variety %in% c("TZEEQI 11", "TZEEQI 60")
+	testers <- d1$variety_pedigree %in% c("TZEEQI 294", "TZEEQI 321", "TZEEQI 7", "TZEEQI 134")
+	checks <- d1$variety_pedigree %in% c("TZEEQI 11", "TZEEQI 60")
 	d1$variety_traits <- NA
 	d1$variety_traits[testers] <- "IITA tester; from Striga-resistant population"          # paper
 	d1$variety_traits[checks] <- "Striga resistance; drought tolerance; low N tolerance"   # paper: inbred checks
