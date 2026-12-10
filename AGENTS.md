@@ -6,9 +6,9 @@ Read this file fully before starting, plus:
 - `scripts/_template.R` (note template typo: `fertlizer_type` → `fertilizer_type`) and several finished scripts in the target `scripts/<group>/` (e.g. `scripts/varieties_other/doi_10.7910_DVN_SMGA6L.R`, `scripts/agronomy/`, `scripts/survey/`).
 
 Core principles:
-- **Do NOT guess silently.** If you get stuck on *what* a value should be (not *how* to code it), leave a clear `#` comment in the code and add a line to `## ISSUES`. It is better not to process a variable (and leave a comment about it) than to introduce errors.
-- **Preserve all critical information.** It is of fundamental importance that no critical information is lost to analyze the data as intended. Resist simplifying the data to the point where relevant information is lost.
-- **Do not make things look good** — do not leave things out or fudge. Scripts must cover the data fully; if new variables are needed, or if values do not look good, so be it.
+- **Do NOT guess silently.** If you get stuck on *what* a value should be (not *how* to code it), leave a clear `#` comment in the code and add a line to `## ISSUES`. It is better not to "fix" a variable (and leave a comment about it) than to introduce new errors basd on guesswork.
+- **Preserve all critical information.** It is of fundamental importance that no critical information is lost to analyze the data as intended. Resist simplifying the data to the point where relevant information may be lost.
+- **Do not make things look good** — do not leave things out, or fudge. Scripts must cover the data fully; if new variables are needed, or if values do not look good, so be it.
 - **Do not delete files in `_todo/`** — rename with `git mv` to preserve history.
 
 ### Mandatory human review (agent obligation)
@@ -50,7 +50,7 @@ Each script defines one function `carob_script <- function(path)` that downloads
 1. Run `carobiner::on_github(uri)` before drafting to avoid duplicating finished scripts, and study existing scripts in `scripts/<group>/`.
 2. Bootstrap with `carobiner::draft(uri, path, group)` (writes starter to `scripts/_draft/<group>/`).
 3. Inspect `ff`: list files, read data sheets, codebooks, and all bundled text documents (Word, PDF, etc.) in the downloaded data folder.
-4. Locate and crosscheck the associated publication (even if not in metadata — comment if you found it); read its Methods (Section 8) or note if paywalled.
+4. Locate and crosscheck the associated publication (even if not in metadata — comment if you found it); read its Methods (Section 8) or note if paywalled and ask for access.
 5. Fill `meta` (Section 4), map columns/units into `d` (+ `long`/`wth`, Sections 5–7), and set housekeeping variables.
 6. Test in a clean R session and resolve all `write_files()` messages and R warnings (Section 9).
 7. Move the finished script to `scripts/<group>/` (Section 10) and touch published scripts after the final test (Section 9).
@@ -83,6 +83,7 @@ meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 - **Treatments vs. responses**: every `treatment_vars` entry must exist in `d` with >1 non-missing value (experimenter-varied factor); `response_vars` are measured outcomes. Blanket management applied to all plots is neither.
 - **`carob_contributor`** must be a real person — never an AI/LLM, placeholder, or GitHub handle. Leave it for the human; record your model name & version in `carob_LLM`.
 - **`carob_effort`**: set `0` on new scripts; never modify it when editing existing scripts.
+- **`carob_completion`**: estimated % of relevant variables processed; all variables are relevant except intermediate variables (e.g. weight per plot) and variables derived from other variables.
 
 ---
 
@@ -92,7 +93,7 @@ meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 - Read input files into `r` (`r1`, `r2`, ...); do not mutate `r`. Pass `na.strings` / `na`, `skip`, or use `carobiner::read.excel.hdr()` for multi-row headers.
 - For messy Excel columns mixing dates, text, and numbers, pass `col_types = "text"` to `carobiner::read.excel()` / `read.excel.hdr()` and parse explicitly — never hide read warnings with `suppressWarnings()`.
 - Build output in `d` (`d1`, `d2`, ...); do not pull values from another `r` by positional index inside `d` — build a separate `d` and merge on a key. Map direct `r$... -> d$...` conversions inside `data.frame(...)` (one line per variable); reserve later `d$... <-` lines for table-wide constants, housekeeping, multi-column derivations, or cleanup.
-- Use **only `carobiner`** (no other R packages). Always use `pkg::fun()`, never `library()`/`require()`. Indent with **tabs** and keep Unix (LF) line endings. Translate non-English text in `d` to English. Name subset indices clearly instead of reusing `i` across unrelated blocks. One operation per line where reasonable. Keep scripts simple: do not read unused files, avoid redundant `d1`/`d2`, and remove unused objects and commented-out code.
+- Avoid using other R packages than carobiner. Always use `pkg::fun()`, never `library()`/`require()`. Indent with **tabs** and keep Unix (LF) line endings. Translate non-English text in `d` to English. One operation per line where reasonable. Keep scripts simple: do not read unused files in the final script. Only create helper functions for a significant reduction in script length.
 - **Integrity checks**: verify key match and row counts after merges, check `setdiff()` after lookups/recodes, and check `anyDuplicated()` on `plot_id` and `long` keys.
 
 ### Variables, treatments, and values
