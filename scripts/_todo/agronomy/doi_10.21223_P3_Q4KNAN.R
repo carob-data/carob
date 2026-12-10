@@ -8,27 +8,26 @@
 # Exact planting date (2017-07-05) is verified directly from date - dap across all rows of Irrigation Vol; final harvest at 97 DAP gives harvest_date = "2017-10-10".
 # All plant-level sequential harvests, canopy cover, irrigation events, ecophysiology, PRI, and isotope observations are preserved without aggregation in the long table linked via record_id.
 # Hourly Weather (2352 rows, 2017-07-05 to 2017-10-10) is aggregated to daily wth: VPD kPa -> hPa (* 10), SR W/m2 hourly -> srad kJ/m2/day (sum * 3.6), Pa mbar = hPa, PP and Eo summed daily.
-# Coordinates (-12.076289, -76.948417) come from the CIP Dataverse bounding box (south/west corner) with geo_uncertainty = 2000 m.
+# CIP La Molina gazetteer coordinates (-12.076289, -76.948417) with geo_from_source = FALSE and geo_uncertainty = 2000 m.
 
 ## ISSUES
 # Plot area and plant density are not stated in this dataset's files (though the companion Cool Farm Tool dataset doi:10.21223/LNLR9B E1-CIP reports 45 m2), so per-plant tuber weights (g/plant) and per-plot irrigation volumes (m3) are not converted to kg/ha or mm.
 # One cell in Harvest fw-tuber contains the raw typo "20.3.4", which is read as NA.
 # Canopy cover CC reaches 112.69% in the raw sheet (kept as recorded).
 # No fertilizer rates or yield moisture reported.
-# write_files: missing carob_contributor, yield, yield_moisture, K_fertilizer, N_fertilizer, P_fertilizer; out of bounds: ground_cover (8.311, 112.692); unknown variables: irrigation_regime_, total_irrigation_volume_m3_, harvest_, tubers_per_plant_, irrigation_volume_m3_, photosynthesis_, gs_max_, fv_fm_, PRI_, sample_material_, sampling_moment_, d13C_discrimination_.
 
 ## NOT PROCESSED
 # Legacy v1 individual workbooks (HARVEST-EX17-I.xlsx, CANOPY COVER-EX17-I.xlsx, ECOPHYSIOLOGY-EX17-I.xlsx, HARVEST ISOTOPES-EX17-I.xlsx, IRRIGATION VOLUME-EX17-I.xlsx, PRI EX17-I.xlsx, RECOVERY ISOTOPES-EX17-I.xlsx): superseded by the consolidated Photosynthesis recovery-2017_v2.xlsx.
 # Data_Dictionary.xlsx and Documentation_v2.xlsx: codebooks used to verify units.
-# Weather PAR (umol/s/m2): no matching column in terminag weather variables.
+# Weather PAR (umol/s/m2): quantum flux density (no direct unit conversion without spectrum).
 # Isotope sample dry weight dw (mg): analytical mass for IRMS.
 
 ## NEW VARIABLES
 # irrigation_regime_: water-restriction treatment (full irrigation, gs_max 0.15, gs_max 0.05).
-# total_irrigation_volume_m3_: seasonal total irrigation volume per plot (m3).
+# total_irrigation_volume_: seasonal total irrigation volume per plot (m3).
 # harvest_: sequential harvest number (1 to 6).
 # tubers_per_plant_: number of tubers per harvested plant (count).
-# irrigation_volume_m3_: per-event irrigation volume per plot (m3).
+# irrigation_volume_: per-event irrigation volume per plot (m3).
 # photosynthesis_: net photosynthetic rate Pn (umol CO2 m-2 s-1).
 # gs_max_: maximum stomatal conductance (mol H2O m-2 s-1).
 # fv_fm_: light-saturated PSII photochemical efficiency (Fv'/Fm').
@@ -61,7 +60,7 @@ Field experiment to compare physiological performance and crop yield among diffe
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
+		carob_completion = 95,
 		carob_effort = 0
 	)
 
@@ -97,11 +96,12 @@ Field experiment to compare physiological performance and crop yield among diffe
 		country = "Peru",
 		adm1 = "Lima",
 		location = "La Molina",
+		# CIP La Molina station gazetteer coordinates
 		latitude = -12.076289,
 		longitude = -76.948417,
-		geo_from_source = TRUE,
+		geo_from_source = FALSE,
 		geo_uncertainty = 2000,
-		geo_source = "CIP Dataverse bounding box (south and west only)",
+		geo_source = "gazetteer",
 		crop = "potato",
 		variety = "UNICA",
 		yield_part = "tubers",
@@ -110,7 +110,7 @@ Field experiment to compare physiological performance and crop yield among diffe
 		irrigation_regime_ = unname(reg_map[plots$trt]),
 		irrigated = TRUE,
 		irrigation_number = as.integer(unname(iv_cnt[pchar])),
-		total_irrigation_volume_m3_ = unname(iv_sum[pchar]),
+		total_irrigation_volume_ = unname(iv_sum[pchar]),
 		planting_date = "2017-07-05",
 		harvest_date = "2017-10-10",
 		harvest_days = 97L,
@@ -144,7 +144,7 @@ Field experiment to compare physiological performance and crop yield among diffe
 		record_id = rid(r_irr$plot),
 		date = format(as.Date(r_irr$date), "%Y-%m-%d"),
 		DAP = as.integer(r_irr$dap),
-		irrigation_volume_m3_ = as.numeric(r_irr$IV)
+		irrigation_volume_ = as.numeric(r_irr$IV)
 	)
 	l_eco <- data.frame(
 		record_id = rid(r_eco$plot),
@@ -216,7 +216,9 @@ Field experiment to compare physiological performance and crop yield among diffe
 		location = "La Molina",
 		latitude = -12.076289,
 		longitude = -76.948417,
-		geo_from_source = TRUE
+		geo_from_source = FALSE,
+		geo_uncertainty = 2000,
+		geo_source = "gazetteer"
 	)
 
 	carobiner::write_files(path, meta, d, long=dlong, wth=wth)

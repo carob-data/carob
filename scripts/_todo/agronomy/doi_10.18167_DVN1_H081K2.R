@@ -18,8 +18,8 @@
 # ridge_: ridge identification number separating deep ditches
 # plant_number_: plant replicate index (1-3) within variety x treatment x ridge
 # fertiliser_regime_: fertilization treatment code (0, M, or P)
-# npk_g_tree_month_: NPK product applied per tree per month (g/tree/month)
-# kcl_g_tree_month_: KCl applied per tree per month from the 5th month (g/tree/month)
+# npk_per_tree_month_: NPK product applied per tree per month (g/tree/month)
+# kcl_per_tree_month_: KCl applied per tree per month from the 5th month (g/tree/month)
 # cycle_: crop cycle number (1, 2, or 3)
 # pseudostem_girth50_: pseudostem girth 50 cm above corm (cm)
 # pseudostem_girth100_: pseudostem girth 100 cm above corm (cm)
@@ -99,8 +99,8 @@ An agronomic trial designed to identify the varieties best suited to the grower'
 		fertiliser_regime_ = fert,
 		fertilizer_used = TRUE,
 		fertilizer_type = ifelse(fert == "0", "KCl", "NPK;KCl"),
-		npk_g_tree_month_ = unname(npk[fert]),
-		kcl_g_tree_month_ = unname(kcl[fert]),
+		npk_per_tree_month_ = unname(npk[fert]),
+		kcl_per_tree_month_ = unname(kcl[fert]),
 		irrigated = r$irrigation == "Ir",
 		planting_date = as.character(as.Date(r[["Plantation date"]])),
 		country = "Côte d'Ivoire",
@@ -111,6 +111,7 @@ An agronomic trial designed to identify the varieties best suited to the grower'
 		latitude = 5.483,
 		geo_from_source = FALSE,
 		geo_uncertainty = 5000,
+		geo_source = "gazetteer",
 		crop = "plantain",
 		stress = "pests;disease",
 		on_farm = TRUE,

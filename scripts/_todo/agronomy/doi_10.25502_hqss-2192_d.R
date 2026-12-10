@@ -17,7 +17,6 @@
 # plot_treatment contains many free-text codes and Excel #NAME? values (set to NA).
 # Season value "2012" is a year rather than a terminag season name and was omitted (planting_date holds the year).
 # Yield moisture and irrigation were not recorded.
-# write_files: missing carob_contributor, yield_moisture, irrigated; variety, inoculated and fertilizer_type have NA; yield up to 1347000 and P_fertilizer up to about 577; 16 harvests within 45 days of planting; high cowpea and soybean yields; duplicate coordinates; NA yield, latitude, longitude.
 
 ## NOT PROCESSED
 # a_family_composition.csv, a_livestock.csv: household composition and livestock.
@@ -222,5 +221,7 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	d$fert_kg <- NULL
 	d$OM_kg <- NULL
 
+	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
+	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
 	carobiner::write_files(path, meta, d)
 }

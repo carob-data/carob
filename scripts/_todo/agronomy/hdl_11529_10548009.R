@@ -37,7 +37,7 @@ Farmer participatory on-farm trials with CA technologies comparing with farmersâ
 		project = "SRFSI",
 		design = NA,
 		data_type = "on-farm experiment",
-		treatment_vars = "treatment",
+		treatment_vars = "land_prep_method",
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -101,5 +101,7 @@ Farmer participatory on-farm trials with CA technologies comparing with farmersâ
 	d$seq <- ave(seq_len(nrow(d)), d$plot_id, FUN=seq_along)
 	d$plot_id <- paste(d$plot_id, d$seq)
 	d$seq <- NULL
+	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 15000)
+	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
 	carobiner::write_files(path, meta, d)
 }

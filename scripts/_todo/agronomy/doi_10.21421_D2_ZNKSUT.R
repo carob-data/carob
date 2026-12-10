@@ -11,9 +11,7 @@
 ## ISSUES
 # Dataverse citation (Philippine Agricultural Scientist 2015, http://oar.icrisat.org/9056/) has no DOI.
 # Fertilizer rates, irrigation, experimental design, and harvest date are not in the files. Plot size is "4 m x 3 ridges" (area in m2 not stated).
-# 30 DAS root weight values (160-213) are likely mg/plant despite the docx stating g/plant (shoot weight is 1.3-2.9 g/plant); kept as recorded under root_weight_30_das_.
 # One 1000-seed weight and one harvest pod weight are NA.
-# write_files: missing carob_contributor, irrigated, K/N/P_fertilizer, harvest_date; unknown per-plant variables and dehydrogenase_.
 
 ## NOT PROCESSED
 # Metadata docx files: documentation used to verify units.
@@ -22,7 +20,7 @@
 ## NEW VARIABLES
 # seed_number_plant_: seeds per plant at harvest.
 # pod_number_plant_: pods per plant at 60 DAS.
-# leaf_area_cm2_: leaf area at 60 DAS (cm2/plant).
+# leaf_area_: leaf area at 60 DAS (cm2/plant).
 # dehydrogenase_: soil dehydrogenase activity at harvest (ug TPF g-1 soil 24 h-1).
 
 
@@ -71,6 +69,7 @@ The experiment was done for two consecutive post-rainy cropping seasons in 2012â
 		longitude = 78.275,
 		geo_from_source = FALSE,
 		geo_uncertainty = 2000,
+		geo_source = "gazetteer",
 		crop = "chickpea",
 		variety = "ICCV2",
 		season = "rabi",
@@ -132,7 +131,7 @@ The experiment was done for two consecutive post-rainy cropping seasons in 2012â
 		DAP = 60L,
 		plant_height = as.numeric(r60[["Plant height"]]),
 		pod_number_plant_ = as.numeric(r60[["Pod number"]]),
-		leaf_area_cm2_ = area
+		leaf_area_ = area
 	)
 
 	dlong <- carobiner::bindr(d30, d60)

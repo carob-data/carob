@@ -23,9 +23,6 @@
 # Do not use the CKAN coverage point (9.60 E, 8.00 N); that is not a trial site.
 # Some observation dates fall in January 2020 because that column is month/day/year. Left as parsed; they sit oddly next to 8-15 WAP.
 # No publication DOI.
-# write_files: missing carob_contributor, irrigated, N/P/K, planting_date;
-#   NA yield on cassava rows and on intercrop plots with no maize harvest (Ago-Owu, Onne);
-#   unknown variables in NEW VARIABLES. sprout_density_ is a sprout count, not shrub_density; maize_density_ is not vine_density.
 
 ## NOT PROCESSED
 # TrtNo: a running index, not the treatment (TRT / Trt / TrT is the treatment).
@@ -213,6 +210,8 @@ Monsoon Active [foramsulfuron-sodium + thiecarbazone-methyl + cyprosulfamide ] w
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 2000
+	d$geo_source <- "gazetteer"
 
 	inter <- d$system == "intercrop"
 	mzrows <- d[inter, ]

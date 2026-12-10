@@ -21,11 +21,11 @@
 # Household production.csv is entirely blank.
 # farm_id FB_ADAP_UG_KAN307 and FB_ADAP_UG_BEAN_388 are each entered twice with identical values; deduplicated with unique(d).
 # Fertilizer type "other" mapped to terminag "unknown". Intercrops standardized to terminag crop names (dropping generic "Other").
-# write_files: missing carob_contributor, yield, yield_moisture, irrigated, planting_date, harvest_date; unknown staking_method_, n_stakes_4m2_, plant_survival_; plot_area about 5 to 363570 and plant_spacing 4 to 155; duplicate coordinates; NA latitude and longitude.
 
 ## NEW VARIABLES
+# plot_type_: experimental plot category ("n2africa" or "farmer").
 # staking_method_: staking method recorded for that plot.
-# n_stakes_4m2_: number of stakes counted on a 2 x 2 m area.
+# stake_density_: number of stakes per hectare (converted from 2 x 2 m count * 2500).
 # plant_survival_: survival class (for example 75-100%).
 
 ## NOT PROCESSED
@@ -57,7 +57,7 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 		project = "N2Africa",
 		design = "on-farm demonstration: N2Africa plot and farmer legume plot",
 		data_type = "on-farm experiment",
-		treatment_vars = "treatment",
+		treatment_vars = "plot_type_",
 		response_vars = "plant_survival_",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -116,6 +116,7 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 		trial_id = as.character(r1$farm_id),
 		plot_id = "n2africa",
 		treatment = "n2africa",
+		plot_type_ = "n2africa",
 		crop = "common bean",
 		intercropped = r1$intercropping_n2a_plot == "y",
 		intercrops = ic,
@@ -130,7 +131,7 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 		elevation = r1$gps_altitude_fld.m,
 		previous_crop = prev,
 		staking_method_ = trimws(r1$which_staking_method_did_the_farmer_use_n2a_plot),
-		n_stakes_4m2_ = r1$number_of_stakes_on_2x2_m_n2africa_plot,
+		stake_density_ = r1$number_of_stakes_on_2x2_m_n2africa_plot * 2500,
 		plant_survival_ = trimws(r1$plant_survival_n2africa_plot)
 	)
 	n2$variety[which(n2$variety == "")] <- NA
@@ -153,6 +154,7 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 		trial_id = as.character(r1$farm_id),
 		plot_id = "farmer",
 		treatment = "farmer",
+		plot_type_ = "farmer",
 		crop = ifelse(own_crop %in% c("bush_bean", "climbing_bean"), "common bean", NA_character_),
 		intercropped = r1$intercropping_own_legume_plot == "y",
 		intercrops = ic2,
@@ -167,7 +169,7 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 		elevation = r1$gps_altitude_fld.m,
 		previous_crop = NA_character_,
 		staking_method_ = trimws(r1$which_staking_method_did_the_farmer_use_own_legume_plot),
-		n_stakes_4m2_ = r1$number_of_stakes_on_2x2_m_own_legume_plot,
+		stake_density_ = r1$number_of_stakes_on_2x2_m_own_legume_plot * 2500,
 		plant_survival_ = trimws(r1$plant_survival_own_legume_plot)
 	)
 	own$variety[which(own$variety == "")] <- NA
@@ -193,5 +195,7 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	d$is_survey <- FALSE
 	d$geo_from_source <- !is.na(d$latitude) & !is.na(d$longitude)
 
+	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
+	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
 	carobiner::write_files(path, meta, d)
 }

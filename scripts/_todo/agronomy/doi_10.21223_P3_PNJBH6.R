@@ -11,7 +11,6 @@
 ## ISSUES
 # No calendar planting or harvest dates and no fertilizer rates in the dataset.
 # irrigation_amount reflects measured drip irrigation from Irrigation.xlsx (39 DAP onward) and excludes the ~469 mm approximate pre-drip furrow irrigations described in the abstract.
-# write_files: missing carob_contributor, K_fertilizer, N_fertilizer, P_fertilizer, planting_date, harvest_date; unknown variables: irrigation_regime_, tubers_per_plant_, tuber_dm_pct_, cwsi_, foliage_temperature_, wet_surface_temp_, air_temp_, foliage_air_dt_, irrigation_event_mm_, gs_max_, leaf_water_potential_, leaf_d13C_, leaf_D13C_, tuber_d13C_, tuber_D13C_.
 
 ## NOT PROCESSED
 # Data_dictionary.xls: variable definitions and units.
@@ -22,8 +21,8 @@
 # tubers_per_plant_: harvested tubers per plant (count).
 # tuber_dm_pct_: tuber dry biomass concentration (%).
 # cwsi_: crop water stress index from thermography.
-# foliage_temperature_, wet_surface_temp_, air_temp_, foliage_air_dt_: thermography temperatures (degrees C).
-# irrigation_event_mm_: per-event drip irrigation depth (mm).
+# wet_surface_temp_, air_temp_, foliage_air_dt_: thermography temperatures (degrees C).
+# irrigation_event_depth_: per-event drip irrigation depth (mm).
 # gs_max_: maximum stomatal conductance (mol H2O m-2 s-1).
 # leaf_water_potential_: leaf water potential (MPa).
 # leaf_d13C_, leaf_D13C_, tuber_d13C_, tuber_D13C_: carbon-13 isotopic composition and discrimination (per mil).
@@ -48,12 +47,12 @@ It developed a field experiment, with the aim to analyze Crop Water Stress Index
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "irrigation_regime_",
-		response_vars = "yield;yield_dry;tuber_density;soil_GWC;soil_VWC",
+		response_vars = "yield;yield_dry;tuber_density;soil_GWC;soil_VWC;canopy_temperature",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
+		carob_completion = 95,
 		carob_effort = 0
 	)
 
@@ -95,10 +94,12 @@ It developed a field experiment, with the aim to analyze Crop Water Stress Index
 		country = "Peru",
 		adm1 = "Lima",
 		location = "La Molina",
-		# Dataverse geographic coverage
-		latitude = -12.08,
-		longitude = -76.95,
-		geo_from_source = TRUE,
+		# CIP La Molina station gazetteer coordinates
+		latitude = -12.076289,
+		longitude = -76.948417,
+		geo_from_source = FALSE,
+		geo_uncertainty = 2000,
+		geo_source = "gazetteer",
 		crop = "potato",
 		plot_id = pchar,
 		treatment = plots$regime,
@@ -148,7 +149,7 @@ It developed a field experiment, with the aim to analyze Crop Water Stress Index
 		DAP = as.integer(r2$dap),
 		time = hh,
 		cwsi_ = as.numeric(r2$CWSI),
-		foliage_temperature_ = as.numeric(r2$Tf),
+		canopy_temperature = as.numeric(r2$Tf),
 		wet_surface_temp_ = as.numeric(r2$Tw),
 		air_temp_ = as.numeric(r2$Ta),
 		foliage_air_dt_ = as.numeric(r2$dT)
@@ -159,7 +160,7 @@ It developed a field experiment, with the aim to analyze Crop Water Stress Index
 		# Hg (%) -> g/g (soil_GWC); Hv (%) -> cm3/cm3 (soil_VWC)
 		soil_GWC = as.numeric(r4$Hg) / 100,
 		soil_VWC = as.numeric(r4$Hv) / 100,
-		irrigation_event_mm_ = as.numeric(r4$Lr)
+		irrigation_event_depth_ = as.numeric(r4$Lr)
 	)
 	l_eco <- data.frame(
 		record_id = rid(r5$plot),

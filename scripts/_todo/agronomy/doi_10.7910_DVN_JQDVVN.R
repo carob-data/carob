@@ -29,25 +29,18 @@
 # Expt 10 plot 114 has MC 126% and therefore a negative GY14 (-42.7 kg/ha); left as recorded (out of bounds).
 # Expt 8 QTL codes read from Excel as numbers (e.g. "4.0999999999999996" for 4.1); not fixed.
 # Genotype names differ between files (abbreviated in the csv, full in the xlsx); not harmonized.
-# Not mapped: tensiometer (Exp 8/10 tensio.csv, "Tensio"), Diviner soil moisture, Licor gas exchange, per-hill heights,
-#   "Computation" and "DRI" summary sheets of the xlsx files.
+# Not mapped: Diviner soil moisture, Licor gas exchange, per-hill heights, "Computation" and "DRI" summary sheets of the xlsx files.
 # Fertilizer and planting dates for the IRRI csv trials and TARI trials not given.
-# Taiwan Agricultural Research Institute is not in the data_organization vocabulary ("TARI" there is Tanzania);
-#   only IRRI used.
-# write_files remaining: missing coordinates, N/P/K fertilizer; NA yield; yield out of bounds (negative);
-#   missing values in stress (TARI Tainan 11 rows); unknown (new) variables.
+# Taiwan Agricultural Research Institute is not in the data_organization vocabulary ("TARI" there is Tanzania); only IRRI used.
 
 ## NEW VARIABLES
 # qtl_: qDTY QTL(s) introgressed in the line (e.g. "1.1, 2.1, 3.1")
 # generation_: breeding generation (e.g. BC3F5) or Donor / RP (recurrent parent)
 # parental_combination_: cross group code (A-D) of the csv file
-# tillers_plant_: tiller number per plant (hill)
-
-
+# soil_water_tension_se_: standard error of mean soil water tension in tensiometer readings (kPa)
 
 ## NOT PROCESSED
-# Exp 10 tensiom.csv: not read. columns: Ave Tensio, SE, DAS. Observation records are missing from d until this file is standardized.
-# Exp 8 tensio.csv: not read. columns: DAS, Ave Tensio, StdDev of Tensio, Count of Tensio2, SE. Observation records are missing from d until this file is standardized.
+# Diviner soil moisture, Licor gas exchange, per-hill heights, and summary sheets ("Computation", "DRI") in the two IRRI xlsx files.
 
 carob_script <- function(path) {
 
@@ -72,7 +65,7 @@ Whereas many indica and rainfed rice-growing regions have historically been cons
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 70,
+		carob_completion = 75,
 		carob_effort = 0
 	)
 
@@ -96,7 +89,7 @@ Whereas many indica and rainfed rice-growing regions have historically been cons
 			flowering_days = r1[[paste("DTF Rep", i)]],
 			yield = as.numeric(r1[[paste("YieldKgHa Rep", i)]]),
 			plant_height = r1[[paste("Height Rep", i)]],
-			tillers_plant_ = r1[[paste("TN Rep", i)]],
+			tiller_number = r1[[paste("TN Rep", i)]],
 			location = "IRRI, Los Banos",
 			country = "Philippines"
 		)
@@ -184,6 +177,8 @@ Whereas many indica and rainfed rice-growing regions have historically been cons
 	d$latitude <- ifelse(d$country == "Philippines", 14.1675, 24.0315)
 	d$longitude <- ifelse(d$country == "Philippines", 121.2536, 120.6950)
 	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 2000
+	d$geo_source <- "gazetteer"
 	d$crop <- "rice"
 	d$yield_part <- "grain"
 	d$yield_moisture <- 14
@@ -192,5 +187,24 @@ Whereas many indica and rainfed rice-growing regions have historically been cons
 	d$irrigated <- TRUE
 	d$planting_method <- ifelse(d$country == "Philippines" & !is.na(d$transplanting_date), "transplanting", NA)
 
-	carobiner::write_files(path, meta, d)
+	# Tensiometer readings (kPa) for drought-stressed plots in Expt 10 (2018DS) and Expt 8 (2019DS)
+	rt10 <- read.csv(ff[basename(ff) == "Exp 10 tensiom.csv"], check.names=FALSE)
+	rt8 <- read.csv(ff[basename(ff) == "Exp 8 tensio.csv"], check.names=FALSE)
+	dlong <- rbind(
+		data.frame(
+			trial_id = "2018DS_Expt10_S",
+			DAP = as.integer(rt10$DAS),
+			soil_water_tension = as.numeric(rt10[["Ave Tensio"]]),
+			soil_water_tension_se_ = as.numeric(rt10$SE)
+		),
+		data.frame(
+			trial_id = "2019DS_Expt8_S",
+			DAP = as.integer(rt8$DAS),
+			soil_water_tension = as.numeric(rt8[["Ave Tensio"]]),
+			soil_water_tension_se_ = as.numeric(rt8$SE)
+		)
+	)
+	dlong <- unique(dlong)
+
+	carobiner::write_files(path, meta, d, long=dlong)
 }

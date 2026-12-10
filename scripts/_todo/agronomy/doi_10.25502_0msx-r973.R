@@ -18,7 +18,6 @@
 # OM type "synthetic" is not an organic fertilizer and was mapped to "none".
 # Area column is not named m2.
 # Yield moisture and irrigation were not recorded. Plots with no harvest row have yield NA; yield_part is seed for bean and soybean on those rows.
-# write_files: missing carob_contributor, yield_moisture, irrigated; variety and fertilizer_type have NA; yield 0 to 200000 and row_spacing 40 to 200 out of bounds; 14 harvests within 45 days of planting and 138 more than 366 days after; high cassava and common bean yields; duplicate coordinates; NA yield.
 
 ## NOT PROCESSED
 # a_farmer_group.csv: group name and purpose.
@@ -32,7 +31,7 @@
 # f_treatments.csv: relative scores, not kg/ha.
 # g_visits_farmer.csv and g_visits_officer.csv: visit remarks.
 # variable_definitions.csv: dictionary.
-# c_use_of_package_1.csv: not read. columns: SN, id, farm_id, type_of_package, plot_size, instanceid. Observation records are missing from d until this file is standardized.
+# c_use_of_package_1.csv: not read. columns: SN, id, farm_id, type_of_package, plot_size, instanceid.
 
 
 carob_script <- function(path) {
@@ -293,6 +292,8 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 15000
+	d$geo_source <- "gazetteer"
 	d$OM_kg <- NULL
 	d$fert_kg <- NULL
 

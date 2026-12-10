@@ -13,7 +13,6 @@
 # Season code 2013a mapped to terminag "first".
 # Yield moisture and irrigation were not recorded.
 # One planting and harvest date per farm, applied to every plot. Some fertilizer years are not real dates (values such as 503) and are dropped by the date check.
-# write_files: missing carob_contributor, yield_moisture, irrigated; duplicate coordinates.
 
 ## NOT PROCESSED
 # a_family_composition.csv, a_livestock.csv, a_technician.csv, a_inputs.csv (no rows): household and enumerator fields.
@@ -27,8 +26,8 @@
 # f_farmer_assessment.csv: relative scores.
 # g_treatments_1/2/lead_farmer.csv: no rows. g_treatments_n2africa_plot.csv: opinion text.
 # variable_definitions.csv: dictionary.
-# g_treatments_2.csv: not read. columns: id, farm_id, most_useful_information, not_so_useful, comments. Observation records are missing from d until this file is standardized.
-# g_treatments_lead_farmer.csv: not read. columns: id, farm_id, new_or_existing_farmer_group, no_farmers_in_group, no_men, no_women, received_training_within_n2africa, why_no_training, trained_other_farmers_in, why_no_farmers_trained, trained_topics, training_methods, .... Observation records are missing from d until this file is standardized.
+# g_treatments_2.csv: not read. columns: id, farm_id, most_useful_information, not_so_useful, comments.
+# g_treatments_lead_farmer.csv: not read. columns: id, farm_id, new_or_existing_farmer_group, no_farmers_in_group, no_men, no_women, received_training_within_n2africa, why_no_training, trained_other_farmers_in, why_no_farmers_trained, trained_topics, training_methods, ....
 
 
 carob_script <- function(path) {
@@ -192,6 +191,8 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 15000
+	d$geo_source <- "gazetteer"
 	d$fert_kg <- NULL
 	d$OM_kg <- NULL
 

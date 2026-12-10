@@ -7,23 +7,23 @@
 
 ## ISSUES
 # Requires readODS.
-# Weather+Maricopa+AZMET.ods not processed (wth=). In-season growth, ET, reflectance, canopy temperature not processed.
+# In-season growth, ET, reflectance, canopy temperature, and carbon isotope sheets not processed.
 # FACE harvest dates not in Plant_summary; harvest_date left missing except FISE (DATE column) and AgIIS (1999-11-12 from management notes).
 # Irrigation amounts not summed from Irrigation sheets (AgIIS 929 vs 993 mm in metadata not mapped).
 # FACE seed (GWAH) not stored separately; yield is lint (LIWAH).
 # FISE N includes ~2 ppm N in irrigation water as recorded in FEAMN.
 # CO2_concentration_ is FACE-only (NA for AgIIS/FISE), omitted from treatment_vars to avoid NA warning while kept in d. All plots irrigated so irrigated is not a treatment contrast.
 # University of Arizona is not in values_organization.csv; only USDA-ARS listed in data_organization. fertilizer_type mapped to "UAN" (urea ammonium nitrate, in terminag).
+# AZMET weather header lists LAT 35.069 (typo for Maricopa 33.0628); site coordinates 33.0628, -111.9826 used for wth.
 
 ## NEW VARIABLES
 # CO2_concentration_: daytime canopy CO2 (µmol/mol) in FACE treatments
 
-
 ## NOT PROCESSED
-# AgIIS+Cotton+Reflectance+SoilMoisture+ET.ods: not read. .ods file. Observation records are missing from d until this file is standardized.
-# FACE+Cotton+Carbon+Isotopes+and+Tracing.ods: not read. .ods file. Observation records are missing from d until this file is standardized.
-# FISE+Cotton+Midday+Canopy+Temperatures.ods: not read. .ods file. Observation records are missing from d until this file is standardized.
-# FISE+Cotton+Reflectance+Factors+and+Multispectral+Vegetation+Indices.ods: not read. .ods file. Observation records are missing from d until this file is standardized.
+# AgIIS+Cotton+Reflectance+SoilMoisture+ET.ods: canopy reflectance, soil moisture, and ET time series.
+# FACE+Cotton+Carbon+Isotopes+and+Tracing.ods: carbon isotope tracing data.
+# FISE+Cotton+Midday+Canopy+Temperatures.ods: midday canopy temperature time series.
+# FISE+Cotton+Reflectance+Factors+and+Multispectral+Vegetation+Indices.ods: multispectral reflectance and vegetation indices.
 
 carob_script <- function(path) {
 
@@ -48,7 +48,7 @@ Several cotton experiments have been conducted at the University of Arizona’s 
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 60,
+		carob_completion = 70,
 		carob_effort = 0
 	)
 
@@ -223,5 +223,30 @@ Several cotton experiments have been conducted at the University of Arizona’s 
 	d <- rbind(d1, d2, d3)
 	d$fertilizer_type <- "UAN"
 
-	carobiner::write_files(path, meta, d)
+	# Daily AZMET weather at Maricopa Agricultural Center (1988-2003)
+	fw <- ff[basename(ff) == "Weather+Maricopa+AZMET.ods"]
+	rw <- read_ods(fw, "AZMET_data", 7)
+	rw <- rw[!is.na(rw$DATE), ]
+	wth <- data.frame(
+		country = "United States",
+		location = "Maricopa",
+		site = "Maricopa Agricultural Center",
+		longitude = -111.9826,
+		latitude = 33.0628,
+		elevation = 361,
+		geo_from_source = TRUE,
+		date = as.character(rw$DATE),
+		# MJ/m2/d -> kJ/m2/d
+		srad = as.numeric(rw$SRAD) * 1000,
+		tmax = as.numeric(rw$TMAX),
+		tmin = as.numeric(rw$TMIN),
+		prec = as.numeric(rw$RAIN),
+		dewp = as.numeric(rw$DEWP),
+		# km/d -> m/s
+		wspd = as.numeric(rw$WIND) / 86.4,
+		# kPa -> hPa
+		vapr = as.numeric(rw$AVP) * 10
+	)
+
+	carobiner::write_files(path, meta, d, wth=wth)
 }

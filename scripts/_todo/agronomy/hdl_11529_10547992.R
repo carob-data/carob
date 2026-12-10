@@ -9,7 +9,6 @@
 # S, Zn, and B summary columns are labeled as the elements.
 
 ## ISSUES
-# write_files: missing variables: yield_moisture, latitude, longitude. out of bounds: plot_area (200, 400). duplicates: duplicate records detected.
 # The site sheet has latitude and longitude columns and they are empty. Plot size reaches 400 m2. Some site and treatment rows are repeated in the workbooks.
 ## NOT PROCESSED
 # Irrigation, ponding, weeds, pesticides, biomass, soil analysis, prices, and fertilizer product names.
@@ -35,7 +34,7 @@ Farmer participatory on-farm trials with CA technologies comparing with farmers'
 		project = "SRFSI",
 		design = NA,
 		data_type = "on-farm experiment",
-		treatment_vars = "treatment",
+		treatment_vars = "land_prep_method;cropping_system_",
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -144,5 +143,9 @@ Farmer participatory on-farm trials with CA technologies comparing with farmers'
 	d$yield_isfresh <- FALSE
 	d <- unique(d)
 
+	d$land_prep_method <- ifelse(grepl("\\(CT\\)", d$treatment), "conventional", ifelse(grepl("\\(ST\\)", d$treatment), "strip tillage", ifelse(grepl("\\(BP\\)", d$treatment), "raised beds", NA_character_)))
+	d$cropping_system_ <- trimws(sub("\\s*\\([^)]+\\)$", "", d$treatment))
+	d$geo_uncertainty <- 15000
+	d$geo_source <- "gazetteer"
 	carobiner::write_files(path, meta, d)
 }

@@ -15,7 +15,6 @@
 # Season codes 2013A/2013B mapped to terminag "first"/"second".
 # Yield moisture was not recorded. Irrigation was not recorded.
 # One planting and harvest date per farm, applied to every plot on that farm.
-# write_files: missing carob_contributor, yield_moisture, irrigated; NA yield; duplicate coordinates; datespan harvest within 45 days of planting; treatment variables variety and inoculated have NA on plots that are only in the harvest file.
 
 ## NOT PROCESSED
 # a_family_composition.csv: household age-sex counts (not plot production).
@@ -33,9 +32,9 @@
 # f_farmer_assessment.csv: relative scores for yield, labour, weeds, pests (not quantities).
 # g_treatments_*.csv: training and opinion text; g_treatments_1/2/lead_farmer have no rows.
 # variable_definitions.csv: data dictionary. Relative "yield" in the assessment form is not a kg/ha yield.
-# g_treatments_2.csv: not read. columns: id, farm_id, most_useful_information, not_so_useful, comments. Observation records are missing from d until this file is standardized.
-# g_treatments_lead_farmer.csv: not read. columns: id, farm_id, new_or_existing_farmer_group, no_farmers_in_group, no_men, no_women, received_training_within_n2africa, why_no_training, trained_other_farmers_in, why_no_farmers_trained, trained_topics, training_methods, .... Observation records are missing from d until this file is standardized.
-# g_treatments_n2africa_plot.csv: not read. columns: SN, id, farm_id, n2africa_plot_like, n2africa_plot_not_like, in_future, apply_n2africa_technologies_in_future, which_n2africa_technologies, other_comments, instanceid. Observation records are missing from d until this file is standardized.
+# g_treatments_2.csv: not read. columns: id, farm_id, most_useful_information, not_so_useful, comments.
+# g_treatments_lead_farmer.csv: not read. columns: id, farm_id, new_or_existing_farmer_group, no_farmers_in_group, no_men, no_women, received_training_within_n2africa, why_no_training, trained_other_farmers_in, why_no_farmers_trained, trained_topics, training_methods, ....
+# g_treatments_n2africa_plot.csv: not read. columns: SN, id, farm_id, n2africa_plot_like, n2africa_plot_not_like, in_future, apply_n2africa_technologies_in_future, which_n2africa_technologies, other_comments, instanceid.
 
 
 carob_script <- function(path) {
@@ -223,6 +222,8 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 15000
+	d$geo_source <- "gazetteer"
 
 	d$fert_kg <- NULL
 	d$OM_kg <- NULL

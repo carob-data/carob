@@ -35,8 +35,6 @@
 
 
 ## NOT PROCESSED
-# RDM-Data Documentation Template-2016DS.xlsx: not read. sheet Documentation (of 4): Experiment Name, Effect of N management on grain filling & yield performance and NUE in DSR in the tropics. Observation records are missing from d until this file is standardized.
-# RDM-Data Documentation Template-2016WS.xlsx: not read. sheet Documentation (of 4): Experiment Name, Effect of N management on grain filling & yield performance and NUE in DSR in the tropics. Observation records are missing from d until this file is standardized.
 
 carob_script <- function(path) {
 
@@ -131,6 +129,8 @@ N management trial in DSR
 	d$latitude <- 14.1675
 	d$longitude <- 121.2536
 	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 2000
+	d$geo_source <- "gazetteer"
 
 	# stage-wise observations
 	stack <- function(r, plotcol, cols, stages, var, mult=1) {

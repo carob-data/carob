@@ -23,12 +23,6 @@
 # Species-level densities are a separate dataset (doi:10.25502/we8c-t953).
 # No publication DOI in the metadata.
 # cyprosulfamide is rejected because the vocabulary entry has a leading space. The unspaced name is kept.
-# write_files: missing carob_contributor, yield_moisture, irrigated, N/P/K fertilizer;
-#   NA in treatment variable herbicide_timing (hoe and untreated);
-#   unknown variables listed under NEW VARIABLES plus sprout_density_ (a sprout count, not shrub_density);
-#   out of bounds plant_density and stem_density (zeros);
-#   invalid terms cyprosulfamide;
-#   datespan for the 24 IITA Ibadan rows.
 # A fresh session may also warn that the terminag GitHub check returned HTTP 403. That is not from these data.
 
 ## NOT PROCESSED
@@ -38,8 +32,8 @@
 # Quadrat and per-row counts are not in this file (per-ha and per-m2 summaries are).
 
 ## NEW VARIABLES
-# pre_herbicide_l_ha_: pre-emergence product rate (L/ha), NA when the pre-treatment is hoe or untreated.
-# post_herbicide_l_ha_: post-emergence product rate (L/ha).
+# pre_herbicide_rate_: pre-emergence product rate (L/ha), NA when the pre-treatment is hoe or untreated.
+# post_herbicide_rate_: post-emergence product rate (L/ha).
 # post_adjuvant_: TRUE when the post treatment is recorded as Monsoon+Adjuvant (adjuvant product not named).
 # marketable_root_density_: marketable roots per ha at harvest (NoOkRootsha).
 # weed_control_: total visual weed-control efficacy (%).
@@ -156,8 +150,8 @@ Monsoon Active [foramsulfuron-sodium + thiecarbazone-methyl + cyprosulfamide ] w
 		herbicide_used = combine_ai(pre_ai, post_ai) != "none",
 		herbicide_times = as.integer((pre_ai != "none") + (post_ai != "none")),
 		herbicide_timing = timing,
-		pre_herbicide_l_ha_ = l_ha(r$Pretreat),
-		post_herbicide_l_ha_ = l_ha(r$Posttreat),
+		pre_herbicide_rate_ = l_ha(r$Pretreat),
+		post_herbicide_rate_ = l_ha(r$Posttreat),
 		post_adjuvant_ = grepl("Adjuvant", ifelse(is.na(r$Posttreat), "", r$Posttreat)),
 		weeding_times = as.integer(pmax(hoe_n(r$Pretreat), hoe_n(r$Posttreat))),
 		on_farm = FALSE,

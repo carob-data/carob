@@ -11,25 +11,22 @@
 
 ## ISSUES
 # No season/year, variety, fertilizer rates, irrigation statement, or experimental design in the files.
-# Root length docx unit says "mm-2", which is ambiguous; numeric range (400-8000) matches m/m2 in sister dataset doi:10.21421/D2/NWZJVP. Stored as recorded under root_length_m_m2_.
-# Filled grain count and weight have no stated per-panicle vs per-plant basis; some cells are NA.
-# write_files: missing carob_contributor, irrigated, K/N/P_fertilizer, planting_date, harvest_date; unknown panicle, tiller, grain, dehydrogenase, and root variables.
+# Root length docx unit says "mm-2", which is ambiguous; numeric range (400-8000) matches m/m2 in sister dataset doi:10.21421/D2/NWZJVP. Stored as recorded under root_length_.
+# Filled grain count has no stated per-panicle vs per-plant basis; some cells are NA.
 
 ## NOT PROCESSED
 # Effect of Streptomyces strains on the morphology-3-4-6.xlsx: duplicate of Field harvest analysis.xlsx.
 # In vitro tolerance assays (temperature, antibiotics, fungicides, pH, salinity): lab isolates, not crop field records.
 # Metadata docx files: unit notes used above.
+# Field harvest analysis.xlsx: Filled grain weight (g, basis not stated and no plant/panicle density to convert to kg/ha).
 
 ## NEW VARIABLES
 # panicles_plant_: panicles per plant.
-# panicle_length_cm_: panicle length (cm).
 # filled_grain_count_: filled grain count (basis not stated).
-# filled_grain_weight_g_: filled grain weight (g; basis not stated).
-# tillers_m2_: tillers per m2.
+# tiller_density_: tillers per hectare (converted from tillers/m2).
 # dehydrogenase_: soil dehydrogenase activity (ug TPF g-1 soil 24 h-1).
-# root_length_m_m2_: root length per area as recorded (docx writes mm-2; matches m/m2 in sister dataset).
-# root_volume_cm3_m2_: root volume (cm3/m2).
-# root_weight_g_m2_: root weight (g/m2).
+# root_length_: root length per area as recorded (docx writes mm-2; matches m/m2 in sister dataset).
+# root_volume_: root volume (cm3/m2).
 
 
 carob_script <- function(path) {
@@ -76,6 +73,7 @@ The dataset contains five strains of Streptomyces (CAI-17, CAI-68, CAI-78, KAI-2
 		longitude = 78.275,
 		geo_from_source = FALSE,
 		geo_uncertainty = 2000,
+		geo_source = "gazetteer",
 		crop = "rice",
 		treatment = trt,
 		seed_treatment = trt,
@@ -84,10 +82,9 @@ The dataset contains five strains of Streptomyces (CAI-17, CAI-68, CAI-78, KAI-2
 		rep = as.integer(r[["Replication  number"]]),
 		plant_height = as.numeric(r[["Plant height"]]),
 		panicles_plant_ = as.numeric(r[["Total panicle"]]),
-		panicle_length_cm_ = as.numeric(r[["Panicle length"]]),
+		panicle_length = as.numeric(r[["Panicle length"]]),
 		filled_grain_count_ = as.numeric(r[["Filled grain count"]]),
-		filled_grain_weight_g_ = as.numeric(r[["Filled grain weight"]]),
-		tillers_m2_ = as.numeric(r[["Total tillers"]]),
+		tiller_density_ = as.numeric(r[["Total tillers"]]) * 10000,
 		yield = as.numeric(r[["Grain yield"]]) * 10,
 		dmy_residue = as.numeric(r[["Stover yield"]]) * 10,
 		dmy_total = as.numeric(r[["Dry matter"]]) * 10,
@@ -113,9 +110,10 @@ The dataset contains five strains of Streptomyces (CAI-17, CAI-68, CAI-78, KAI-2
 		record_id = d$record_id[match(rkey, dkey)],
 		depth_top = as.numeric(sub("-.*", "", depth)),
 		depth_bottom = as.numeric(sub(".*-", "", depth)),
-		root_length_m_m2_ = as.numeric(r1[["Root length"]]),
-		root_volume_cm3_m2_ = as.numeric(r1[["Root volume"]]),
-		root_weight_g_m2_ = as.numeric(r1[["Root weight"]])
+		root_length_ = as.numeric(r1[["Root length"]]),
+		root_volume_ = as.numeric(r1[["Root volume"]]),
+		# Abstract states root dry weight; g/m2 * 10 -> kg/ha
+		dmy_roots = as.numeric(r1[["Root weight"]]) * 10
 	)
 
 	carobiner::write_files(path, meta, d, long=dlong)

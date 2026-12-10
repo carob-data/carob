@@ -6,22 +6,20 @@
 # Grain yield is t/ha, stored as kg/ha. Plant population is per m2, stored as plants/ha.
 # Sowing dates are month/day/year. 1/5/13 is 5 January 2013: the DAYS column is the exact day count from 15 December 2012.
 # Soil total N is percent in the metadata, stored as mg/kg (times 10000).
-# Salinity columns are labeled dS/m2. The values are stored as soil_EC in mS/cm, which equals dS/m. The four stages are in the long table.
+# Salinity (dS/m = mS/cm), soil moisture storage (mm), and groundwater table depth (cm) across growth stages are stored in the long table.
 # District spellings in the file are PUTALIKHALI, BARISAL, KHULNA, and SHATKIRA.
 # UJIRPUR is stored as Uzirpur. SADAR is stored with its district name.
 # Recorded rainfall is 1 to 24 mm.
 
 ## ISSUES
-# write_files: missing variables: yield_moisture, K_fertilizer, P_fertilizer, harvest_date. time/depth: no time/depth variables in long records?
-# The long table uses growth_stage because the salinity readings have no date. get_data warns that the R analysis files are restricted.
+# The long table uses growth_stage because the in-season salinity, moisture, and groundwater readings have no date. get_data warns that the R analysis files are restricted.
+
+## NEW VARIABLES
+# soil_water_storage_: soil moisture storage at each growth stage (mm)
+# water_table_depth_: groundwater table depth at each growth stage (cm)
 
 ## NOT PROCESSED
-# Analysis scripts. Those files are restricted.
-# Growing degree days, soil moisture, and groundwater depth.
-# Sowing-date class, nitrogen-recommendation class, environment code, and land type.
-# Mixed soil-texture classes that are not one texture.
-# Carbon to nitrogen ratio, which is computed from organic C and total N.
-# MetaData.csv, which is the column dictionary.
+# Analysis scripts (restricted), growing degree days, class/code columns, mixed soil-texture classes, computed C:N ratio, and MetaData.csv dictionary.
 
 
 carob_script <- function(path) {
@@ -47,7 +45,7 @@ In South Asia, wheat is typically grown in favorable environments, although poli
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
+		carob_completion = 90,
 		carob_effort = 0
 	)
 
@@ -105,22 +103,23 @@ In South Asia, wheat is typically grown in favorable environments, although poli
 	)
 	d$record_id <- as.integer(seq_len(nrow(d)))
 
-	sal <- data.frame(
-		SAL_PLANT = "planting",
-		SAL_CRI = "crown root",
-		SAL_FLR = "flowering",
-		SAL_GRFILL = "grain filling"
+	stages <- list(
+		planting = list(sal="SAL_PLANT", moist=NULL, gw="GW_PLANT"),
+		"crown root" = list(sal="SAL_CRI", moist="MOIST_CRI", gw=NULL),
+		flowering = list(sal="SAL_FLR", moist="MOIST_FLR", gw="GW_FLR"),
+		"grain filling" = list(sal="SAL_GRFILL", moist="MOIST_GRFILL", gw="GW_GRFILL")
 	)
-	long <- NULL
-	for (nm in names(sal)) {
-		x <- data.frame(
+	long <- do.call(rbind, lapply(names(stages), function(st) {
+		sp <- stages[[st]]
+		data.frame(
 			record_id = d$record_id,
-			growth_stage = unname(sal[[nm]]),
-			soil_EC = as.numeric(r[[nm]])
+			growth_stage = st,
+			soil_EC = if (!is.null(sp$sal)) as.numeric(r[[sp$sal]]) else NA_real_,
+			soil_water_storage_ = if (!is.null(sp$moist)) as.numeric(r[[sp$moist]]) else NA_real_,
+			water_table_depth_ = if (!is.null(sp$gw)) as.numeric(r[[sp$gw]]) else NA_real_
 		)
-		long <- if (is.null(long)) x else rbind(long, x)
-	}
-	long <- long[!is.na(long$soil_EC), ]
+	}))
+	long <- long[!(is.na(long$soil_EC) & is.na(long$soil_water_storage_) & is.na(long$water_table_depth_)), ]
 
 	carobiner::write_files(path, meta, d, long=long)
 }

@@ -3,7 +3,7 @@
 
 ## NOTES
 # Station chickpea trial of seven Streptomyces seed inoculants (BCA-546, BCA-659, BCA-667, BCA-689, BCA-698, CAI-133, CAI-8) plus an uninoculated control at ICRISAT Patancheru (field BP-13 and glasshouse), 2012 rabi season, RCBD with 3 replicates.
-# Field agronomic file: grain, stover, and total dry matter are in t/ha (x1000 -> kg/ha). Grain + stover = dry matter on every row -> dry basis (yield_isfresh = FALSE, yield_moisture = 0). 60 DAS plant traits sit on the same field rows; plant density is not given, so g/plant weights stay per plant.
+# Field agronomic file: grain, stover, and total dry matter are in t/ha (x1000 -> kg/ha). Grain + stover = dry matter on every row -> dry basis (yield_isfresh = FALSE, yield_moisture = 0). 60 DAS plant traits are in long; per-plant weights are omitted because plant density is not given.
 # Glasshouse repeated plant measurements (45 and 90 DAS) and field rhizosphere soil measurements (60 and 100 DAS, 0-15 cm, 2 replicates) are stored in the long table linked via record_id.
 # Estimated ICRISAT Patancheru coordinates (17.511, 78.275) added with geo_from_source = FALSE and geo_uncertainty = 2000 m.
 
@@ -12,8 +12,6 @@
 # Plot size is "4 m x 3 ridges" (area in m2 not stated).
 # Glasshouse root length is recorded in the thousands (docx: cm; total scanned length); root volume is labeled cm2.
 # Glasshouse rows have no grain yield (yield is NA on those rows). One field plot is missing seed number.
-# seed_weight_g_plant_ is grams per plant (distinct from terminag 1000-seed weight).
-# write_files: missing carob_contributor, irrigated, K/N/P_fertilizer, harvest_date; NA yield on glasshouse plots; unknown per-plant variables.
 
 ## NOT PROCESSED
 # Antagonistic potential of the seven actinomycetes.xlsx: in vitro dual-culture ratings.
@@ -22,11 +20,11 @@
 # Field agronomic and glasshouse sheets: Seed weight (g/plant), Leaf weight (g/plant), Shoot weight (g/plant), Root weight (g/plant), Pod weight (g/plant) — per-plant weights without plant density cannot be converted to weight per unit land area (kg/ha).
 
 ## NEW VARIABLES
-# leaf_area_cm2_: leaf area (cm2/plant).
+# leaf_area_: leaf area (cm2/plant).
 # pod_number_plant_: pods per plant.
 # seed_number_plant_: seeds per plant.
-# root_length_cm_: scanned total root length (cm/plant).
-# root_volume_cm2_: root volume as labeled in source (cm2/plant).
+# root_length_: scanned total root length (cm/plant).
+# root_volume_: root volume as labeled in source (cm2/plant).
 
 
 carob_script <- function(path) {
@@ -72,6 +70,7 @@ This dataset shows the seven most promising isolates of Streptomyces (BCA-546,BC
 		longitude = 78.275,
 		geo_from_source = FALSE,
 		geo_uncertainty = 2000,
+		geo_source = "gazetteer",
 		crop = "chickpea",
 		treatment = trt,
 		seed_treatment = trt,
@@ -107,6 +106,7 @@ This dataset shows the seven most promising isolates of Streptomyces (BCA-546,BC
 		longitude = 78.275,
 		geo_from_source = FALSE,
 		geo_uncertainty = 2000,
+		geo_source = "gazetteer",
 		crop = "chickpea",
 		treatment = gh_plots$treatment,
 		seed_treatment = gh_plots$treatment,
@@ -129,16 +129,16 @@ This dataset shows the seven most promising isolates of Streptomyces (BCA-546,BC
 		record_id = d$record_id[match(paste("Patancheru_2012", trt, as.integer(r[["Replication number"]]), sep="|"), dkey)],
 		DAP = 60L,
 		nodule_plant = as.numeric(r[["Nodule no plant"]]),
-		leaf_area_cm2_ = as.numeric(r[["Leaf area"]]),
+		leaf_area_ = as.numeric(r[["Leaf area"]]),
 		pod_number_plant_ = as.numeric(r[["Pod number"]])
 	)
 	# Glasshouse 45 and 90 DAS plant observations in long
 	lgh <- data.frame(
 		record_id = d$record_id[match(paste("glasshouse_2012", tg, r1_rep, sep="|"), dkey)],
 		DAP = as.integer(sub(" days", "", as.character(r1$Time))),
-		root_length_cm_ = as.numeric(r1[["Root length"]]),
-		root_volume_cm2_ = as.numeric(r1[["Root volume"]]),
-		leaf_area_cm2_ = as.numeric(r1[["Leaf area"]]),
+		root_length_ = as.numeric(r1[["Root length"]]),
+		root_volume_ = as.numeric(r1[["Root volume"]]),
+		leaf_area_ = as.numeric(r1[["Leaf area"]]),
 		nodule_plant = as.numeric(r1[["Nodule no plant"]]),
 		pod_number_plant_ = as.numeric(r1[["Pod number"]])
 	)

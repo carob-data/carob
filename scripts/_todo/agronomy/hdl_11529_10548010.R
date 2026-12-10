@@ -12,7 +12,7 @@
 # No fertilizer, moisture, or dates in the yield sheet. Coordinates are approximate for Cooch Behar (geo_from_source = FALSE).
 
 ## NEW VARIABLES
-# cob_length_cm_: length of cob.
+# cob_length_: length of cob.
 # kernel_rows_: number of kernel rows on the cob.
 # grains_per_cob_: number of grains on the cob.
 
@@ -77,7 +77,7 @@ Farmer participatory on-farm trials with CA technologies comparing with farmersâ
 		harvest_index = as.numeric(r$HI) * 100,
 		y_residue = as.numeric(r$`Stover yield (t/ha)`) * 1000,
 		y_total = as.numeric(r$`Biomass (t/ha)`) * 1000,
-		cob_length_cm_ = as.numeric(r$`LENGTH OF COB...11`),
+		cob_length_ = as.numeric(r$`LENGTH OF COB...11`),
 		kernel_rows_ = as.numeric(r$`NO. OF ROWS...10`),
 		grains_per_cob_ = as.numeric(r$`NO, OF GRAINS...12`),
 		plot_area = as.numeric(r$`Harvesting area`),
@@ -87,5 +87,7 @@ Farmer participatory on-farm trials with CA technologies comparing with farmersâ
 	)
 
 	d$record_id <- as.integer(seq_len(nrow(d)))
+	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 15000)
+	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
 	carobiner::write_files(path, meta, d)
 }

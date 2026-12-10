@@ -239,6 +239,7 @@ Intercropping sorghum sp., cowpea and native evergreen woody shrub was tested du
 	d$longitude <- -1.5625
 	d$geo_from_source <- FALSE
 	d$geo_uncertainty <- 2000
+	d$geo_source <- "gazetteer"
 	d$fertilizer_used <- FALSE
 	d$fertilizer_type <- "none"
 	d$N_fertilizer <- 0
@@ -289,6 +290,8 @@ Intercropping sorghum sp., cowpea and native evergreen woody shrub was tested du
 		latitude = 12.4467,
 		longitude = -1.5625,
 		geo_from_source = FALSE,
+		geo_uncertainty = 2000,
+		geo_source = "gazetteer",
 		date = as.character(as.Date(rw[[1]], tz="UTC")),
 		tmin = as.numeric(rw$TMin),
 		tmax = as.numeric(rw$Tmax),

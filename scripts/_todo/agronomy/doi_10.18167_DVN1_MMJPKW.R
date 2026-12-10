@@ -7,7 +7,7 @@
 # Crop cultivar "millet_souna3" is pearl millet (Souna 3). Each intercropping Experimental_unit has two rows in wide d (plant_1 and plant_2) sharing plot_id and linked to long records via record_id.
 # Wide yield and dmy_total are taken from final/maximum measured mafruit and masec_n (t/ha * 1000 -> kg/ha); phenology dates/days (emergence, flowering, maturity, harvest) and final grain N / stem / leaf dry matter are extracted from Crop_and_soil_measurements (read with col_types="text" so readxl does not coerce sparse numeric columns such as ilevs, irecs, CNgrain, and vapour_pressure to logical).
 # Crop management sheet provides N_fertilizer (sum of absolute_value kg N/ha; 0 when no N applied), N_splits, fertilizer_date, fertilizer_type (1=AN, 3=urea), planting_date (iplt0 DOY), planting_depth (profsem), plant_density (densitesem * 10000), row_spacing (interrang * 100), tillage_depth (proftrav), land_prep_date (jultrav), irrigated and irrigation_amount (sum of amount mm), and organic residue additions (qres t/ha fresh sorghum straw * 1000 -> OM_amount). P and K rates are not in the management sheet.
-# Topsoil properties (Layer 1 from Soil sheet: soil_clay = argi %, soil_N_total = norg % * 10000 -> mg/kg, soil_pH, soil_bd = DAF g/cm3, soil_PWP = HMINF %, soil_FC = HCCF %) are joined to wide d; time-series canopy height (m * 100 -> cm), LAI, aboveground/grain/stem/leaf biomass, plant/grain N uptake and concentration, leaf number, rooting depth, and measured profile soil water (resmes, mm) are stored in long linked via record_id.
+# All 5 STICS Soil profile layers per soil_name (depth_top/depth_bottom from cumulative epc, soil_clay = argi %, soil_N_total = norg % * 10000 -> mg/kg, soil_pH, soil_bd = DAF g/cm3, soil_PWP = HMINF %, soil_FC = HCCF %) are stored in long (timing = "initial"); time-series canopy height (m * 100 -> cm), LAI, aboveground/grain/stem/leaf biomass, plant/grain N uptake and concentration, leaf number, rooting depth, and measured profile soil water (resmes, mm) are also in long linked via record_id.
 # Daily weather (Weather sheet) includes tmin, tmax, prec, srad (global_radiation MJ/m2 * 1000 -> kJ/m2), wspd (m/s), and vapr (vapour_pressure mbars = hPa), with site coordinates from Site_location.
 
 ## ISSUES
@@ -15,13 +15,13 @@
 # Yield moisture basis (fresh vs dry) is not explicitly specified for mafruit; yield_moisture is omitted.
 # Some experimental units (e.g., biomass/soil-water-only units) have no grain yield measurement (NA detected: yield).
 # Early-season canopy heights in the long table are below 10 cm (down to 4.8 cm); kept as measured.
-# Only topsoil Layer 1 of the 5-layer STICS Soil sheet is joined to wide d (argi, norg, and pH are constant across layers for each soil profile; layer-varying HCCF/HMINF/epc below Layer 1 are not expanded to avoid duplicating soil columns across wide and long).
+# On Mali_Ntarla intercropped cowpea rows, QNgrain (37-123 kg N/ha) is implausibly high relative to cowpea grain mass (mafruit 0.12-0.62 t/ha), so grain_N is taken only from measured CNgrain (not back-calculated from QNgrain / yield).
 
 ## NEW VARIABLES
 # grain_number_: number of grains per square meter (grains/m2)
 # grain_N_uptake_: nitrogen accumulated in harvested grain (kg N/ha)
 # plant_N_uptake_: total nitrogen taken up by the aboveground plant (kg N/ha)
-# plant_N_pct_: nitrogen concentration in aboveground plant (% dry weight)
+# plant_N_: nitrogen concentration in aboveground plant (% dry weight)
 # leaf_number_: number of leaves on main stem
 # rooting_depth_: maximum rooting depth (cm)
 # soil_water_: measured profile soil water reserve (mm)
@@ -33,7 +33,7 @@
 # plant_N_uptake_sd_: standard deviation of plant N uptake (kg N/ha)
 
 ## NOT PROCESSED
-# Soil sheet: albedo, CsurNsol, and subsoil layers 2-5 thickness/HCCF/HMINF/DAF.
+# Soil sheet: albedo, CsurNsol.
 # Crop management sheet: orientrang (row orientation in radians), profmes (soil water measurement depth), Crespc, CsurNres, Nminres, eaures, profres.
 # Crop_and_soil_measurements: ilaxs (DOY of max LAI), idrps (DOY of start of grain filling), QNrac, QNrac_sd, CNgrain_sd.
 # Weather sheet: CO2_content (atmospheric CO2 ppm).
@@ -63,7 +63,7 @@ The dataset contains experimental data on cereal-legume intercropping from four 
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
+		carob_completion = 95,
 		carob_effort = 0
 	)
 
@@ -165,25 +165,8 @@ The dataset contains experimental data on cereal-legume intercropping from four 
 	})
 	cm_df <- do.call(rbind, cm_list)
 
-	# Topsoil properties (Soil_Layers == 1)
-	s1 <- r_soil[trimws(r_soil$Soil_Layers) == "1", ]
-	s1 <- s1[!duplicated(s1$soil_name), ]
-	soil_df <- data.frame(
-		soil_name = s1$soil_name,
-		depth_top = 0,
-		depth_bottom = num(s1$epc),
-		soil_clay = num(s1$argi),
-		# norg is % dry soil -> * 10000 for mg/kg
-		soil_N_total = num(s1$norg) * 10000,
-		soil_pH = num(s1$pH),
-		soil_bd = num(s1$DAF),
-		soil_PWP = num(s1$HMINF),
-		soil_FC = num(s1$HCCF)
-	)
-
 	r_eu <- merge(r_eu, cm_df, by = "cm_key", all.x = TRUE)
 	r_eu <- merge(r_eu, r_loc, by = "site", all.x = TRUE)
-	r_eu <- merge(r_eu, soil_df, by = "soil_name", all.x = TRUE)
 
 	# Parse Crop_and_soil_measurements
 	r_obs$date <- as_obs_date(r_obs$Date)
@@ -273,10 +256,8 @@ The dataset contains experimental data on cereal-legume intercropping from four 
 		if (any(!is.na(m$chargefruit))) r_eu$grain_number_[i] <- max(m$chargefruit, na.rm = TRUE)
 		if (any(!is.na(m$QNgrain))) r_eu$grain_N_uptake_[i] <- max(m$QNgrain, na.rm = TRUE)
 		if (any(!is.na(m$CNgrain))) {
-			# CNgrain is % dry weight -> * 10 for mg/g
+			# CNgrain is % dry weight -> * 10 for mg/g (not derived from QNgrain/mafruit because Mali_Ntarla QNgrain exceeds cowpea grain mass)
 			r_eu$grain_N[i] <- max(m$CNgrain, na.rm = TRUE) * 10
-		} else if (!is.na(r_eu$grain_N_uptake_[i]) && !is.na(r_eu$yield[i]) && r_eu$yield[i] > 0) {
-			r_eu$grain_N[i] <- r_eu$grain_N_uptake_[i] / r_eu$yield[i] * 1000
 		}
 	}
 	r_eu <- r_eu[r_eu$keep, ]
@@ -339,14 +320,6 @@ The dataset contains experimental data on cereal-legume intercropping from four 
 		intercropped = r_eu$intercropped,
 		irrigated = r_eu$irrigated,
 		irrigation_amount = r_eu$irrigation_amount,
-		depth_top = r_eu$depth_top,
-		depth_bottom = r_eu$depth_bottom,
-		soil_clay = r_eu$soil_clay,
-		soil_N_total = r_eu$soil_N_total,
-		soil_pH = r_eu$soil_pH,
-		soil_bd = r_eu$soil_bd,
-		soil_PWP = r_eu$soil_PWP,
-		soil_FC = r_eu$soil_FC,
 		on_farm = FALSE,
 		is_survey = FALSE
 	)
@@ -378,12 +351,40 @@ The dataset contains experimental data on cereal-legume intercropping from four 
 		leaf_number_ = obs_m$nbfeuille,
 		plant_N_uptake_ = obs_m$QNplante,
 		plant_N_uptake_sd_ = obs_m$QNplante_sd,
-		plant_N_pct_ = obs_m$CNplante,
+		plant_N_ = obs_m$CNplante,
 		rooting_depth_ = obs_m$zrac,
 		soil_water_ = obs_m$resmes
 	)
 	vcols <- setdiff(names(dlong), c("record_id", "trial_id", "plot_id", "date"))
 	dlong <- dlong[!is.na(dlong$date) & rowSums(!is.na(dlong[, vcols])) > 0, ]
+
+	# Multi-depth STICS soil profiles (all 5 layers per soil_name, linked to first record per soil_name)
+	soil_key <- data.frame(record_id = d$record_id, trial_id = d$trial_id, plot_id = d$plot_id, soil_name = r_eu$soil_name)
+	soil_key <- soil_key[!duplicated(soil_key$soil_name), ]
+	r_soil_use <- r_soil[r_soil$soil_name %in% soil_key$soil_name, ]
+	soil_layers <- do.call(rbind, lapply(split(r_soil_use, r_soil_use$soil_name), function(s) {
+		s <- s[order(as.integer(num(s$Soil_Layers))), ]
+		epc <- num(s$epc)
+		bot <- cumsum(epc)
+		top_d <- c(0, head(bot, -1))
+		idx <- match(s$soil_name[1], soil_key$soil_name)
+		data.frame(
+			record_id = soil_key$record_id[idx],
+			trial_id = soil_key$trial_id[idx],
+			plot_id = soil_key$plot_id[idx],
+			timing = "initial",
+			depth_top = top_d,
+			depth_bottom = bot,
+			soil_clay = num(s$argi),
+			# norg is % dry soil -> * 10000 for mg/kg
+			soil_N_total = num(s$norg) * 10000,
+			soil_pH = num(s$pH),
+			soil_bd = num(s$DAF),
+			soil_PWP = num(s$HMINF),
+			soil_FC = num(s$HCCF)
+		)
+	}))
+	dlong <- carobiner::bindr(dlong, soil_layers)
 
 	# Daily weather with all confirmed units from Table_description
 	r_loc$country <- ifelse(grepl("^Burkina", r_loc$site), "Burkina Faso",

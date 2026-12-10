@@ -14,7 +14,6 @@
 
 ## ISSUES
 # Plot area is 400 m2. Anthesis is 127 to 164 days. Site 3 has no coordinates. Those values were not changed.
-# write_files: missing variables: yield_moisture. out of bounds: plot_area (400, 400), anthesis_days (127, 164). NA detected: latitude, longitude. contributor:
 
 ## NOT PROCESSED
 # Irrigation, ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, and fertilizer product names.
@@ -42,14 +41,134 @@ Farmer participatory on-farm trials with CA technologies comparing with farmers'
 		project = "SRFSI",
 		design = NA,
 		data_type = "on-farm experiment",
-		treatment_vars = "treatment",
+		treatment_vars = "intercrops",
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 60,
+		carob_completion = 75,
 		carob_effort = 0
 	)
+
+	read_rain <- function(files, country, adm1, adm2, lat, lon, unc = 15000) {
+		mon_map <- c(jan=1, feb=2, mar=3, apr=4, may=5, jun=6, jul=7, aug=8, sep=9, oct=10, nov=11, dec=12)
+		out <- list()
+		for (f in files) {
+			bn <- basename(f)
+			m2 <- regmatches(bn, regexpr("20[0-9]{2}-[0-9]{2}", bn))
+			if (length(m2) && nzchar(m2)) {
+				y1 <- as.integer(substr(m2, 1, 4))
+				y2 <- as.integer(paste0("20", substr(m2, 6, 7)))
+				is_rabi <- TRUE
+			} else {
+				m1 <- regmatches(bn, regexpr("20[0-9]{2}", bn))
+				if (!length(m1) || !nzchar(m1)) next
+				y1 <- as.integer(m1); y2 <- y1; is_rabi <- FALSE
+			}
+			sh <- readxl::excel_sheets(f)
+			rsh <- sh[grepl("daily\\s*rain|dialy\\s*rain", sh, ignore.case=TRUE)]
+			for (s in rsh) {
+				r <- as.data.frame(carobiner::read.excel(f, sheet=s, col_names=FALSE, col_types="text"))
+				if (nrow(r) < 8 || ncol(r) < 5) next
+				r1 <- trimws(as.character(unlist(r[1, ])))
+				ni <- grep("Community|Node", r1, ignore.case=TRUE)
+				loc <- NA_character_
+				if (length(ni)) {
+					rest <- r1[(ni[1] + 1):length(r1)]
+					rest <- rest[!is.na(rest) & nzchar(rest) & rest != "0"]
+					if (length(rest)) loc <- carobiner::fix_name(rest[1], "title")
+				}
+				if (is.na(loc) || tolower(loc) == "aaa") loc <- adm2
+				hrow <- which(apply(r[1:min(10, nrow(r)), , drop=FALSE], 1, function(z) any(grepl("^Date$", trimws(z), ignore.case=TRUE))))
+				if (!length(hrow)) next
+				hrow <- hrow[1]
+				hdr <- trimws(as.character(unlist(r[hrow, ])))
+				dstr <- trimws(as.character(r[[1]]))
+				ok_d <- which(dstr %in% as.character(1:31) & seq_len(nrow(r)) > hrow)
+				if (!length(ok_d)) next
+				days <- as.integer(dstr[ok_d])
+				for (j in 2:min(ncol(r), length(hdr))) {
+					hj <- hdr[j]
+					if (is.na(hj) || !nzchar(hj)) next
+					mon <- NA_integer_; yr <- NA_integer_
+					if (nchar(hj) == 5 && !grepl("[^0-9]", hj)) {
+						dt0 <- as.Date(as.numeric(hj), origin="1899-12-30")
+						mon <- as.integer(format(dt0, "%m"))
+						yr <- as.integer(format(dt0, "%Y"))
+					} else {
+						mk <- tolower(substr(hj, 1, 3))
+						if (mk %in% names(mon_map)) {
+							mon <- mon_map[[mk]]
+							if (is_rabi) yr <- if (mon >= 10) y1 else y2 else { if (mon >= 10) next; yr <- y1 }
+						}
+					}
+					if (is.na(mon) || is.na(yr)) next
+					rawv <- trimws(as.character(r[ok_d, j]))
+					rawv <- gsub("\\.\\.+", ".", gsub(",", ".", rawv))
+					rawv[rawv %in% c("", "-", "NA", "na", "X", "x")] <- NA_character_
+					keep <- !is.na(rawv)
+					if (!any(keep)) next
+					dts <- as.Date(sprintf("%04d-%02d-%02d", yr, mon, days[keep]), format="%Y-%m-%d")
+					ok_dt <- !is.na(dts)
+					if (!any(ok_dt)) next
+					out[[length(out) + 1]] <- data.frame(
+						country = country, adm1 = adm1, adm2 = adm2, location = loc,
+						latitude = lat, longitude = lon, geo_from_source = FALSE,
+						geo_uncertainty = unc, geo_source = "gazetteer",
+						date = as.character(dts[ok_dt]), prec = as.numeric(rawv[keep][ok_dt])
+					)
+				}
+			}
+		}
+		if (!length(out)) return(NULL)
+		w <- do.call(rbind, out)
+		w[!duplicated(w[, c("location", "date")]), ]
+	}
+
+	read_irr <- function(f, site_no, tmnt, seq_id, tmnt_no = NULL) {
+		n <- length(site_no)
+		empty <- data.frame(irrigated=rep(NA, n), irrigation_number=rep(NA_integer_, n), irrigation_amount=rep(NA_real_, n))
+		sh <- readxl::excel_sheets(f)
+		ish <- sh[grepl("irrig", sh, ignore.case=TRUE)]
+		if (!length(ish)) return(empty)
+		ri <- tryCatch(as.data.frame(carobiner::read.excel.hdr(f, sheet=ish[1], skip=4, hdr=2, col_types="text")), error=function(e) NULL)
+		if (is.null(ri) || !nrow(ri)) return(empty)
+		if (!"Site.No" %in% names(ri) && "Unique.Farmer.s.code" %in% names(ri)) ri$Site.No <- ri$Unique.Farmer.s.code
+		if (!"Site.No" %in% names(ri)) return(empty)
+		# drop blank rows
+		keep <- !is.na(ri$Site.No) & nzchar(trimws(as.character(ri$Site.No)))
+		ri <- ri[keep, , drop=FALSE]
+		if (!nrow(ri)) return(empty)
+		dcols <- grep("Date\\.of\\.irrigation|Irrigation\\.[0-9]+_Date", names(ri), ignore.case=TRUE)
+		nirr <- if (length(dcols)) apply(ri[, dcols, drop=FALSE], 1, function(z) sum(!is.na(z) & !(trimws(as.character(z)) %in% c("", "0", "-", "NA", "na")))) else rep(NA_integer_, nrow(ri))
+		wcols <- grep("Irrigation\\.water\\.(ha\\.cm|cm\\.ha)", names(ri), ignore.case=TRUE)
+		iamt <- rep(NA_real_, nrow(ri))
+		if (length(wcols)) {
+			wv <- trimws(as.character(ri[[wcols[1]]]))
+			wv[wv %in% c("", "-", "NA", "na", "#DIV/0!", "#VALUE!", "#REF!")] <- NA_character_
+			# ha-cm to mm (x 10)
+			iamt <- as.numeric(wv) * 10
+		}
+		# match on (Site.No, Tmnt, seq) then fallback to (Site.No, Tmnt.No, seq) or (Site.No, seq)
+		idx <- rep(NA_integer_, n)
+		if (!is.null(tmnt) && "Tmnt" %in% names(ri)) {
+			ri_seq <- ave(seq_len(nrow(ri)), trimws(as.character(ri$Site.No)), trimws(as.character(ri$Tmnt)), FUN=seq_along)
+			idx <- match(paste(trimws(as.character(site_no)), trimws(as.character(tmnt)), seq_id), paste(trimws(as.character(ri$Site.No)), trimws(as.character(ri$Tmnt)), ri_seq))
+		}
+		if (all(is.na(idx)) && !is.null(tmnt_no) && "Tmnt.No" %in% names(ri)) {
+			ri_seq <- ave(seq_len(nrow(ri)), trimws(as.character(ri$Site.No)), trimws(as.character(ri$Tmnt.No)), FUN=seq_along)
+			idx <- match(paste(trimws(as.character(site_no)), trimws(as.character(tmnt_no)), seq_id), paste(trimws(as.character(ri$Site.No)), trimws(as.character(ri$Tmnt.No)), ri_seq))
+		}
+		if (all(is.na(idx))) {
+			ri_seq <- ave(seq_len(nrow(ri)), trimws(as.character(ri$Site.No)), FUN=seq_along)
+			idx <- match(paste(trimws(as.character(site_no)), seq_id), paste(trimws(as.character(ri$Site.No)), ri_seq))
+		}
+		m_nirr <- as.integer(nirr[idx])
+		m_iamt <- iamt[idx]
+		m_nirr[!is.na(m_nirr) & m_nirr == 0 & is.na(m_iamt)] <- NA_integer_
+		m_irr <- ifelse((!is.na(m_nirr) & m_nirr > 0) | (!is.na(m_iamt) & m_iamt > 0), TRUE, ifelse(!is.na(m_iamt) & m_iamt == 0, FALSE, NA))
+		data.frame(irrigated=m_irr, irrigation_number=m_nirr, irrigation_amount=m_iamt)
+	}
 
 	as_date <- function(x) {
 		if (inherits(x, "POSIXt") || inherits(x, "Date")) return(as.character(as.Date(x)))
@@ -104,6 +223,7 @@ Farmer participatory on-farm trials with CA technologies comparing with farmers'
 		key <- function(x) paste(x$Site.No, x$Tmnt, x$seq)
 		ig <- match(key(r1), key(r2))
 		ifr <- match(key(r1), key(r3))
+		irr <- read_irr(f, r1$Site.No, r1$Tmnt, r1$seq, if ("Tmnt.No" %in% names(r1)) r1$Tmnt.No else NULL)
 		ii <- match(key(r1), key(r4))
 
 		site <- data.frame(
@@ -145,6 +265,9 @@ Farmer participatory on-farm trials with CA technologies comparing with farmers'
 			# Gypsum is CaSO4.2H2O. terminag gives 19 percent S.
 			S_fertilizer = gypsum[ifr] * 0.19,
 			Zn_fertilizer = pick(r3, "ZnSO4.kg.ha.1")[ifr],
+			irrigated = irr$irrigated,
+			irrigation_number = irr$irrigation_number,
+			irrigation_amount = irr$irrigation_amount,
 			crop = "maize",
 			intercropped = !is.na(veg),
 			intercrops = ifelse(is.na(veg), "none", veg),
@@ -179,5 +302,9 @@ Farmer participatory on-farm trials with CA technologies comparing with farmers'
 	d$latitude[miss_geo] <- 24.4107
 	d$longitude[miss_geo] <- 88.4323
 
-	carobiner::write_files(path, meta, d)
+	d$intercrops[is.na(d$intercrops)] <- "none"
+	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 15000)
+	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
+	wth <- read_rain(ff, "Bangladesh", "Rajshahi", "Rajshahi", 24.4107, 88.4323)
+	carobiner::write_files(path, meta, d, wth=wth)
 }

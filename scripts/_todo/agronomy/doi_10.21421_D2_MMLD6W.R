@@ -6,14 +6,13 @@
 # Sowing was October 2012 and November 2013 (dataset description).
 # Grain, stover, and total dry matter are in t/ha (x1000 -> kg/ha) on a dry basis (Dry matter = Grain + Stover -> yield_isfresh = FALSE, yield_moisture = 0).
 # Harvest rhizosphere soil (0-15 cm, two replicates) is merged onto d: soil_SOC (%), soil_N_total and soil_P (ppm = mg/kg), soil_MBC (ug/g), dehydrogenase (ug TPF/g/24 h).
-# Repeated in-season plant measurements at 30 DAS and 60 DAS are stored in the long table linked via record_id (nodule/root weights at 30 DAS are mg/plant; shoot/stem/leaf weights are g/plant; leaf area is cm2).
+# Repeated in-season plant measurements at 30 DAS and 60 DAS are stored in the long table linked via record_id (leaf area is cm2).
 # Estimated ICRISAT Patancheru coordinates (17.511, 78.275) added with geo_from_source = FALSE and geo_uncertainty = 2000 m.
 
 ## ISSUES
 # Fertilizer product/rate and harvest date are not reported. 30 DAS metadata docx has a typo "2031-14" for 2013-14.
 # Soil biology and chemistry were recorded for two replicates only (rep 3 is NA).
-# Plant density is not reported, so per-plant weights remain per plant. Available-P method is not stated.
-# write_files: missing carob_contributor, K/N/P_fertilizer, harvest_date; unknown per-plant variables and dehydrogenase_.
+# Plant density is not reported, so per-plant weights are omitted. Available-P method is not stated.
 
 ## NOT PROCESSED
 # 30 DAS and 60 DAS columns that are structurally empty at that sampling date.
@@ -21,7 +20,7 @@
 
 ## NEW VARIABLES
 # seed_number_plant_: seeds per plant at harvest.
-# leaf_area_cm2_: leaf area at 60 DAS (cm2/plant).
+# leaf_area_: leaf area at 60 DAS (cm2/plant).
 # pod_number_plant_: pods per plant at 60 DAS.
 # dehydrogenase_: soil dehydrogenase activity at harvest (ug TPF/g soil/24 h).
 
@@ -44,7 +43,7 @@ This dataset contains, field trials were conducted for two cropping seasons in 2
 		project = NA,
 		design = "RCBD",
 		data_type = "experiment",
-		treatment_vars = "treatment;inoculated",
+		treatment_vars = "inoculant;inoculated",
 		response_vars = "yield;dmy_residue;dmy_total;plant_height;nodule_plant",
 		notes = NA,
 		carob_contributor = NA,
@@ -76,7 +75,7 @@ This dataset contains, field trials were conducted for two cropping seasons in 2
 		seed_weight = as.numeric(r3[["Thousand seed weight"]]),
 		seed_number_plant_ = as.numeric(r3[["Seed number"]]),
 		inoculated = trt != "Control",
-		inoculant = ifelse(trt == "Control", NA_character_, trt),
+		inoculant = ifelse(trt == "Control", "none", trt),
 		planting_date = ifelse(yr == "2012/13", "2012-10", "2013-11"),
 		trial_id = ifelse(yr == "2012/13", "Patancheru_2012", "Patancheru_2013"),
 		crop = "chickpea",
@@ -89,6 +88,7 @@ This dataset contains, field trials were conducted for two cropping seasons in 2
 		longitude = 78.275,
 		geo_from_source = FALSE,
 		geo_uncertainty = 2000,
+		geo_source = "gazetteer",
 		season = "rabi",
 		irrigated = TRUE,
 		on_farm = FALSE,
@@ -126,7 +126,7 @@ This dataset contains, field trials were conducted for two cropping seasons in 2
 		record_id = rid(g60),
 		DAP = 60L,
 		plant_height = as.numeric(g60[["Plant height"]]),
-		leaf_area_cm2_ = as.numeric(g60[["Leaf area"]]),
+		leaf_area_ = as.numeric(g60[["Leaf area"]]),
 		pod_number_plant_ = as.numeric(g60[["Pod number"]])
 	)
 	dlong <- carobiner::bindr(l30, l60)

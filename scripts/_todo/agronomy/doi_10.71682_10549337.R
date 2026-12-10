@@ -11,13 +11,13 @@
 ## ISSUES
 # No exact calendar planting/harvest dates, P/K fertilizer rates, irrigation amounts, or grain yield moisture in the workbook.
 # Sheet "Introducción" labels both spad 1 and spad 2 as 65 DAS (likely a copy-paste typo for spad 2); both readings are preserved in long with order = 1 (DAP = 65) and order = 2.
-# write_files: missing carob_contributor, yield_moisture, irrigated, K_fertilizer, P_fertilizer, harvest_date; unknown grains_m2_.
 
 ## NOT PROCESSED
 # Matriz CP and Matriz IGA descriptions in Introducción: derived analysis matrices (PCA/SREG) of the same Matriz ANOVA records.
 # Field randomization layout map in Distribución de tratamientos.
 
 ## NEW VARIABLES
+# N_split_scheme_: nitrogen split-application schedule ("50-50-0", "33-33-33", "30-70-0", "sensor", or "none").
 # grains_m2_: number of grains per square meter (count/m2).
 
 
@@ -39,12 +39,12 @@ Research on the effect of split nitrogen application on wheat grain yield and qu
 		project = NA,
 		design = "split-plot RCBD",
 		data_type = "experiment",
-		treatment_vars = "N_fertilizer;N_splits;variety;treatment",
+		treatment_vars = "N_fertilizer;N_splits;N_split_scheme_;variety",
 		response_vars = "yield;y_total;grain_protein;plant_height;seed_weight;spike_density;grains_per_spike;SPAD",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
+		carob_completion = 95,
 		carob_effort = 0
 	)
 
@@ -65,15 +65,17 @@ Research on the effect of split nitrogen application on wheat grain yield and qu
 		"5"="sensor",
 		"6"="control"
 	)
+	scheme <- c("1"="50-50-0", "2"="33-33-33", "3"="30-70-0", "4"="33-33-33", "5"="sensor", "6"="none")
 	n_fixed <- c("1"=210, "2"=210, "3"=210, "4"=300, "5"=NA_real_, "6"=0)
 	n_splits <- c("1"=2L, "2"=3L, "3"=2L, "4"=3L, "5"=NA_integer_, "6"=0L)
 
-	# Totals from Datos sensor, kg N/ha, for the optical-sensor treatment only.
+	# Totals and number of non-zero splits from Datos sensor (kg N/ha) for optical-sensor treatment 5.
 	sensor <- data.frame(
 		location = rep(c("Irapuato", "P\u00e9njamo"), each=6),
 		year = rep(c("2017", "2018"), each=3, times=2),
 		variety = rep(c("Cisne", "Alondra", "Luminaria"), times=4),
-		n_sensor = c(185, 215, 203, 241, 266, 203, 275, 216, 218, 226, 213, 229)
+		n_sensor = c(185, 215, 203, 241, 266, 203, 275, 216, 218, 226, 213, 229),
+		splits_sensor = c(2L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L)
 	)
 
 	loc_code <- as.character(r$Localidad)
@@ -88,11 +90,13 @@ Research on the effect of split nitrogen application on wheat grain yield and qu
 		longitude = unname(lon_map[loc_code]),
 		geo_from_source = FALSE,
 		geo_uncertainty = 5000,
+		geo_source = "gazetteer",
 		planting_date = unname(season[as.character(r$Ciclo)]),
 		crop = "wheat",
 		yield_part = "grain",
 		variety = unname(variety[as.character(r$Genotipo)]),
 		treatment = unname(treat[code]),
+		N_split_scheme_ = unname(scheme[code]),
 		rep = as.integer(r[["Repetici\u00f3n"]]),
 		yield = as.numeric(r$RA),
 		y_total = as.numeric(r$Bio) * 1000,
@@ -115,7 +119,10 @@ Research on the effect of split nitrogen application on wheat grain yield and qu
 	sy <- unname(sensor_year[as.character(r$Ciclo)])
 	key <- paste(d$location, short, sy)
 	skey <- paste(sensor$location, sensor$variety, sensor$year)
-	d$N_fertilizer[d$treatment == "sensor"] <- sensor$n_sensor[match(key, skey)][d$treatment == "sensor"]
+	is_sens <- d$treatment == "sensor"
+	sm <- match(key[is_sens], skey)
+	d$N_fertilizer[is_sens] <- sensor$n_sensor[sm]
+	d$N_splits[is_sens] <- sensor$splits_sensor[sm]
 	d$fertilizer_used <- d$N_fertilizer > 0
 
 	# Preserve both SPAD measurement timings in long table linked via record_id

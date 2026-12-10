@@ -16,7 +16,6 @@
 # The virus is not named. disease is "virus". Anthracnose was stored as "anthracnose". Neither is in values_disease.csv yet.
 # No yield, fertilizer or irrigation.
 # Right-hand or trailing empty columns and mean scores were ignored.
-# write_files: missing yield, yield_moisture, N/P/K, irrigated, harvest_date; unknown field_code_, sett_portion_, plant_number_; invalid disease terms anthracnose, virus.
 
 ## NOT PROCESSED
 # Mean_virus_sev, Mean_Anthrc_sev: means of the monthly scores.
@@ -106,6 +105,8 @@ Enhanced breeding for increased productivity and improved quality in West Africa
 	x$on_farm <- FALSE
 	x$is_survey <- FALSE
 	x$geo_from_source <- FALSE
+	x$geo_uncertainty <- 2000
+	x$geo_source <- "gazetteer"
 	x$yield_part <- "tubers"
 
 	blank <- function(z) {
@@ -133,7 +134,7 @@ Enhanced breeding for increased productivity and improved quality in West Africa
 
 	d <- x[, c("record_id", "trial_id", "country", "adm1", "location", "latitude", "longitude",
 		"field_code_", "crop", "planting_date", "plot_id", "variety", "sett_portion_",
-		"treatment", "plant_number_", "yield_part", "on_farm", "is_survey", "geo_from_source")]
+		"treatment", "plant_number_", "yield_part", "on_farm", "is_survey", "geo_from_source", "geo_uncertainty", "geo_source")]
 
 	carobiner::write_files(path, meta, d, long=long)
 }

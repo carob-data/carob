@@ -7,9 +7,9 @@
 # GPS often 1 decimal degree; 538 records missing coordinates. One Uganda row with Ethiopian coordinates (7.7, 37.0) and blank farm_id/place had its coordinates set to NA; one NA-country row at (-3.3, 37.5) assigned to Tanzania.
 # Plot 1/2/3 assumed n2africa / own_legume / control (variable_definitions plot index).
 # farm_id is often NOT_KNOWN; trial_id uses farm_id_correction when present.
-# write_files: missing yield, yield_moisture, harvest_date, N/P/K; unknown grain_weight_plot_ / seed_amount_plot_; NA fertilizer_type/yield_part/country/lat/lon; duplicate coordinates.
 
 ## NEW VARIABLES
+# plot_type_: experimental plot category ("n2africa", "own_legume", or "control")
 # grain_weight_plot_ (kg): shelled grain harvested from the plot (area unknown)
 # seed_amount_plot_ (kg): seed planted in the plot (area unknown)
 
@@ -34,7 +34,7 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 		project = "N2Africa",
 		design = "on-farm demonstration: N2Africa plot, farmer legume plot, control",
 		data_type = "on-farm experiment",
-		treatment_vars = "treatment;inoculated;fertilizer_type",
+		treatment_vars = "plot_type_;inoculated;fertilizer_type",
 		response_vars = "grain_weight_plot_",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -90,6 +90,7 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	# Three experimental plots per farm
 	p1 <- data.frame(
 		treatment = "n2africa",
+		plot_type_ = "n2africa",
 		fertilizer_type = r$type_of_fertilizer_n2africa_plot,
 		inoculated = grepl("inoculant", r$inputs_n2a_plot),
 		irrigated = grepl("irrigation", r$inputs_n2a_plot),
@@ -98,6 +99,7 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	)
 	p2 <- data.frame(
 		treatment = "own_legume",
+		plot_type_ = "own_legume",
 		fertilizer_type = r$type_of_fertilizer_own_legume_plot,
 		inoculated = grepl("inoculant", r$inputs_own_legume_plot),
 		irrigated = grepl("irrigation", r$inputs_own_legume_plot),
@@ -106,6 +108,7 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	)
 	p3 <- data.frame(
 		treatment = "control",
+		plot_type_ = "control",
 		fertilizer_type = r$type_of_fertilizer_control_plot,
 		inoculated = grepl("inoculant", r$inputs_control_plot),
 		irrigated = grepl("irrigation", r$inputs_control_plot),
@@ -141,5 +144,7 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	d <- d[keep, ]
 	d <- unique(d)
 
+	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
+	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
 	carobiner::write_files(path, meta, d)
 }

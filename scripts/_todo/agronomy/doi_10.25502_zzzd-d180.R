@@ -23,9 +23,6 @@
 # Two farms have harvest 4 Jan 2013 and 13 Jan 2013, before planting in September 2013 (8 plot rows). One farm has harvest 30 Dec 2014, 466 days after planting (4 plot rows). Dates left as recorded.
 # Farmer assessment scores are 1-3 with no legend.
 # chemicals_used is only Y/N; no product, so herbicide/insecticide/fungicide are FALSE rather than named products.
-# write_files: missing carob_contributor, yield_moisture, irrigated; duplicate coordinates.
-# write_files: unknown variables germination_class_ (a class, not germination_rate), yield_score_, labour_score_, weediness_score_, pest_score_, overall_score_, earlier_crop_, soil_fertility_farmer_, soil_drainage_farmer_, farm_area_ha_, soil_conservation_.
-# write_files: datespan, 8 plot rows with harvest before or within 45 days of planting, and 4 plot rows with harvest more than 366 days later (see above).
 
 ## NOT PROCESSED
 # a_family_composition.csv: age-sex counts of household members. Not crop production.
@@ -37,7 +34,7 @@
 # b_info_site_2.csv: last-season fertilizer and inoculant type columns are empty. Crop before last season is earlier_crop_.
 # c_use_of_package_2.csv: chemical and inoculant storage columns are empty (no chemicals and no inoculant).
 # c_use_of_package_3.csv: crop_2 spacing and germination are empty (no second crop). crop_1_planted_in_rows is Y on every plot.
-# d_cropping_calendar.csv: land preparation and organic-fertilizer dates are 0. Comment fields. Mineral-fertilizer application date is present but there is no fertilizer-date term; nutrients are taken from the amount columns.
+# d_cropping_calendar.csv: land preparation and organic-fertilizer dates are 0; comment fields. Mineral-fertilizer application date is stored in fertilizer_date.
 # e_harvest.csv: weight_grain is empty. crop_1_grain_unshelled is Y and is the reason yield_part is pod.
 # f_farmer_assessment.csv: additional_remarks free text.
 # g_treatments_1.csv, g_treatments_2.csv, g_treatments_lead_farmer.csv, g_treatments_n2africa_plot.csv: training and opinion questions, not plot treatments.
@@ -52,7 +49,7 @@
 # land_tenure: "family" or "hired" (from "Family land" / "Hired land").
 # earlier_crop_: crop two seasons before the trial (b_info_site_2 main_crop_before_last_season).
 # soil_conservation_: TRUE/FALSE from soil_conservation_structures Y/N.
-# farm_area_ha_: whole-farm area from farm_size_acre (the hectare column is 0).
+# farm_area_: whole-farm area (ha) from farm_size_acre (the hectare column is 0).
 
 
 carob_script <- function(path) {
@@ -120,9 +117,11 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 		latitude = 2.4167,
 		longitude = 32.4500,
 		geo_from_source = FALSE,
+		geo_uncertainty = 15000,
+		geo_source = "gazetteer",
 		season = "second",
 		farmer_gender = tolower(trimws(r2$gender_of_farmer)),
-		farm_area_ha_ = as.numeric(r2$farm_size_acre) * 0.4046863
+		farm_area_ = as.numeric(r2$farm_size_acre) * 0.4046863
 	)
 	d0$adm3[is.na(adm3)] <- NA
 	d0$location[is.na(loc)] <- NA
@@ -196,6 +195,7 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 		trial_id = r4$farm_id,
 		planting_date = ymd(r4$date_planting_dd, r4$date_planting_mm, r4$date_planting_yyyy),
 		harvest_date = ymd(r4$date_harvest_dd, r4$date_harvest_mm, r4$date_harvest_yyyy),
+		fertilizer_date = ymd(r4$date_min_fert_dd, r4$date_min_fert_mm, r4$date_min_fert_yyyy),
 		weeding_times = 3L,
 		weeding_dates = paste(w1, w2, w3, sep = "; ")
 	)

@@ -39,7 +39,7 @@ Rice is an increasingly important commodity in sub-Saharan Africa. In Tanzania, 
 		project = "SARD-SC;Africa RISING",
 		design = "on-farm GAP vs farmer practice; 18 farmers x 2 seasons",
 		data_type = "on-farm experiment",
-		treatment_vars = "treatment;N_fertilizer;P_fertilizer",
+		treatment_vars = "N_fertilizer;P_fertilizer",
 		response_vars = "yield;plant_height;seed_weight;weed_biomass;harvest_index",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -125,6 +125,7 @@ Rice is an increasingly important commodity in sub-Saharan Africa. In Tanzania, 
 	d$yield_moisture <- 14
 	d$flooded <- TRUE
 	d$geo_from_source <- FALSE
+	d$geo_source <- "gazetteer"
 	vgeo <- data.frame(
 		location = c("Mkula", "Msufini", "Ichonde", "Kisawasawa", "Idete", "Namwawala"),
 		latitude = c(-7.783, -7.817, -7.917, -7.867, -8.067, -8.150),

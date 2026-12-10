@@ -7,19 +7,18 @@
 # Stover weights all 0.
 # mineral_fert_amount assumed kg product per plot.
 # Soil chemistry present (pH, SOC, soil_N_total, texture, Olsen P with soil_P_method, Mg_exch); many Mehlich columns empty.
-# write_files: missing yield_moisture; 2 harvest dates >366 days after planting; common bean yield to 12500 kg/ha left as recorded; duplicate coordinates; NA yield_part when crop missing.
 
 
 
 ## NOT PROCESSED
-# a_farmer_group.csv: not read. columns: id, farm_id, farmer_group, purpose. Observation records are missing from d until this file is standardized.
-# a_livestock.csv: not read. columns: id, farm_id, livestock, no. Observation records are missing from d until this file is standardized.
-# b_info_site_1.csv: not read. columns: SN, id, farm_id, time_trial_site_homestead, owner_trial_plot, location_plot, perception_fert_soil_farmer, local_name_soil, soil_samples_taken, soil_sampling_dd, soil_sampling_mm, soil_sampling_yyyy, .... Observation records are missing from d until this file is standardized.
-# c_use_of_package_3.csv: not read. columns: SN, id, farm_id, inoculant_stored_at_farm, way_of_storage, no_days, time_passed_between_mixing_and_planting, instanceid. Observation records are missing from d until this file is standardized.
-# c_use_of_package_5.csv: not read. columns: SN, id, farm_id, crop_protection_agent_applied, active_ingredient_agent_1, brand_name_agent_1, crop_stage_applied_agent_1, active_ingredient_agent_2, brand_name_agent_2, crop_stage_applied_agent_2, instanceid. Observation records are missing from d until this file is standardized.
-# f_treatments.csv: not read. columns: SN, id, farm_id, plot_no, labour, weediness, diseases_pests, yield, overall, instanceid. Observation records are missing from d until this file is standardized.
-# g_visits_farmer.csv: not read. columns: id, farm_id, visits_no, date_dd, date_mm, date_yyyy, remarks. Observation records are missing from d until this file is standardized.
-# g_visits_officer.csv: not read. columns: id, farm_id, visits_no, date_dd, date_mm, date_yyyy, name_officer, remarks. Observation records are missing from d until this file is standardized.
+# a_farmer_group.csv: not read. columns: id, farm_id, farmer_group, purpose.
+# a_livestock.csv: not read. columns: id, farm_id, livestock, no.
+# b_info_site_1.csv: not read. columns: SN, id, farm_id, time_trial_site_homestead, owner_trial_plot, location_plot, perception_fert_soil_farmer, local_name_soil, soil_samples_taken, soil_sampling_dd, soil_sampling_mm, soil_sampling_yyyy, ....
+# c_use_of_package_3.csv: not read. columns: SN, id, farm_id, inoculant_stored_at_farm, way_of_storage, no_days, time_passed_between_mixing_and_planting, instanceid.
+# c_use_of_package_5.csv: not read. columns: SN, id, farm_id, crop_protection_agent_applied, active_ingredient_agent_1, brand_name_agent_1, crop_stage_applied_agent_1, active_ingredient_agent_2, brand_name_agent_2, crop_stage_applied_agent_2, instanceid.
+# f_treatments.csv: not read. columns: SN, id, farm_id, plot_no, labour, weediness, diseases_pests, yield, overall, instanceid.
+# g_visits_farmer.csv: not read. columns: id, farm_id, visits_no, date_dd, date_mm, date_yyyy, remarks.
+# g_visits_officer.csv: not read. columns: id, farm_id, visits_no, date_dd, date_mm, date_yyyy, name_officer, remarks.
 # variable_definitions.csv: documentation or a codebook, not an observation table.
 
 carob_script <- function(path) {
@@ -209,6 +208,8 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	d$irrigated <- FALSE
 	d$yield_part <- ifelse(d$crop == "maize", "grain", "seed")
 	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 15000
+	d$geo_source <- "gazetteer"
 
 	d$area_h <- NULL
 	d$fert_amount <- NULL

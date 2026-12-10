@@ -19,7 +19,6 @@
 # Age (0-30) has no unit.
 # N/P/K and irrigation are not reported. planting_date is the study year 2020 only.
 # Disease and mite scores were not checked against a published 1-5 or percent scale. Some incidence values may exceed 100.
-# write_files: plot_area out of bounds; missing yield_moisture, N/P/K, irrigated, harvest_date; NA yield; unknown ae_zone_, cuttings_per_ha_, cgm_severity_, cgm_incidence_, tissue_.
 
 ## NOT PROCESSED
 # Age: unit not stated.

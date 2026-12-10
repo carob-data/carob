@@ -12,6 +12,9 @@
 # Coordinates are approximate for the Gumara-Maksegnit watershed (geo_from_source = FALSE); no sorghum grain moisture or planting/harvest dates in the raw files.
 # Sorghum stover (t/ha -> kg/ha) is stored in y_residue because fresh vs. dry is not stated.
 
+## NEW VARIABLES
+# intercrop_sowing_timing_: vetch sowing time relative to sorghum ("none", "simultaneous", "2 weeks after sorghum", "3 weeks after sorghum").
+
 ## NOT PROCESSED
 # Head weight and head length are per-head measurements, not a per-hectare yield.
 # DataDictionary_ElementDescription.csv: documentation or a codebook, not an observation table.
@@ -35,12 +38,12 @@ Evaluation of undersowing vetch in sorghum for intensifying existing production 
 		project = "Reducing land degradation and farmers' vulnerability to climate change in the highland dry areas of north-western Ethiopia",
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "treatment",
-		response_vars = "yield",
+		treatment_vars = "intercrops;row_spacing;intercrop_sowing_timing_",
+		response_vars = "yield;y_residue;plant_height;seed_weight",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 55,
+		carob_completion = 90,
 		carob_effort = 0
 	)
 
@@ -56,6 +59,12 @@ Evaluation of undersowing vetch in sorghum for intensifying existing production 
 	lab <- r3$Treatment_Detail
 	names(lab) <- r3$Treatment
 	space <- c("2"=75, "3"=75, "4"=75, "5"=150, "6"=150, "7"=150)
+	timing_map <- c(
+		"1"="none",
+		"2"="simultaneous", "5"="simultaneous",
+		"3"="2 weeks after sorghum", "6"="2 weeks after sorghum",
+		"4"="3 weeks after sorghum", "7"="3 weeks after sorghum"
+	)
 
 	d1 <- data.frame(
 		trial_id = paste0("year", r1$Year),
@@ -65,11 +74,14 @@ Evaluation of undersowing vetch in sorghum for intensifying existing production 
 		location = "Gumara-Maksegnit",
 		latitude = 12.392,
 		longitude = 37.559,
+		geo_uncertainty = 10000,
+		geo_source = "gazetteer",
 		plot_id = paste(r1$Year, r1$Treatment, r1$Replication, sep="_"),
 		rep = r1$Replication,
 		crop = "sorghum",
 		treatment = unname(lab[as.character(r1$Treatment)]),
 		row_spacing = unname(space[as.character(r1$Treatment)]),
+		intercrop_sowing_timing_ = unname(timing_map[as.character(r1$Treatment)]),
 		intercropped = r1$Treatment != 1,
 		intercrops = ifelse(r1$Treatment == 1, "none", "vetch"),
 		yield = as.numeric(r1$Grain_yield),
@@ -92,11 +104,14 @@ Evaluation of undersowing vetch in sorghum for intensifying existing production 
 		location = "Gumara-Maksegnit",
 		latitude = 12.392,
 		longitude = 37.559,
+		geo_uncertainty = 10000,
+		geo_source = "gazetteer",
 		plot_id = paste(r2$Year, r2$Treatment, r2$Replication, sep="_"),
 		rep = r2$Replication,
 		crop = "vetch",
 		treatment = unname(lab[as.character(r2$Treatment)]),
 		row_spacing = unname(space[as.character(r2$Treatment)]),
+		intercrop_sowing_timing_ = unname(timing_map[as.character(r2$Treatment)]),
 		intercropped = TRUE,
 		intercrops = "sorghum",
 		yield = as.numeric(r2$Dry_matter_forage_yield) * 1000,

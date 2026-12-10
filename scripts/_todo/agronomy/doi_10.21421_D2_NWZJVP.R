@@ -12,8 +12,7 @@
 # No season/year, variety name, fertilizer rates, or planting/harvest dates in the files.
 # Four yield-file rows have missing grain/shoot/dry matter (CAI-140 rep 2, KAI-180 rep 1, Consortia rep 1, Control rep 3); kept as recorded (NA yield).
 # "No of tillers" has no stated unit (values 430-705 match tillers/m2 in sister dataset LYDOZ7; stored as tillers_).
-# Replicate 4 has no soil measurements; one soil N value is missing. Root weight is not labeled fresh vs dry.
-# write_files: missing carob_contributor, K/N/P_fertilizer, planting_date, harvest_date; NA yield on 4 incomplete rows; unknown tiller, panicle, dehydrogenase, and root variables.
+# Replicate 4 has no soil measurements; one soil N value is missing.
 
 ## NOT PROCESSED
 # Effect of salinity, pH, temperature and Fungi.xlsx: in vitro tolerance assays of isolates.
@@ -22,11 +21,9 @@
 ## NEW VARIABLES
 # tillers_: tiller count as recorded (likely per m2; unit not stated in source).
 # panicles_plant_: panicles per plant.
-# panicle_length_cm_: panicle length (cm).
 # dehydrogenase_: soil dehydrogenase activity (ug TPF g-1 soil 24 h-1).
-# root_length_m_m2_: root length per area (m/m2).
-# root_volume_cm3_m2_: root volume per area (cm3/m2).
-# root_weight_g_m2_: root weight per area (g/m2).
+# root_length_: root length per area (m/m2).
+# root_volume_: root volume per area (cm3/m2).
 
 
 carob_script <- function(path) {
@@ -73,6 +70,7 @@ This dataset contains, Actinomycetes (CAI-13, CAI-85, CAI-93, CAI-140, CAI-155 a
 		longitude = 78.275,
 		geo_from_source = FALSE,
 		geo_uncertainty = 2000,
+		geo_source = "gazetteer",
 		crop = "rice",
 		treatment = trt,
 		seed_treatment = trt,
@@ -86,7 +84,7 @@ This dataset contains, Actinomycetes (CAI-13, CAI-85, CAI-93, CAI-140, CAI-155 a
 		plant_height = as.numeric(r[["Plant height"]]),
 		tillers_ = as.numeric(r[["No of tillers"]]),
 		panicles_plant_ = as.numeric(r$Panicles),
-		panicle_length_cm_ = as.numeric(r[["Panicle length"]]),
+		panicle_length = as.numeric(r[["Panicle length"]]),
 		SPAD = as.numeric(r$SPAD),
 		seed_weight = as.numeric(r[["Thousand seed weight"]]),
 		yield = as.numeric(r[["Grain weight"]]) * 10,
@@ -123,9 +121,10 @@ This dataset contains, Actinomycetes (CAI-13, CAI-85, CAI-93, CAI-140, CAI-155 a
 		record_id = d$record_id[match(rkey, dkey)],
 		depth_top = as.numeric(sub("-.*", "", depth)),
 		depth_bottom = as.numeric(sub(".*-", "", depth)),
-		root_length_m_m2_ = as.numeric(r2[["Root length"]]),
-		root_volume_cm3_m2_ = as.numeric(r2[["Root volume"]]),
-		root_weight_g_m2_ = as.numeric(r2[["Root weight"]])
+		root_length_ = as.numeric(r2[["Root length"]]),
+		root_volume_ = as.numeric(r2[["Root volume"]]),
+		# Abstract states root dry weight; g/m2 * 10 -> kg/ha
+		dmy_roots = as.numeric(r2[["Root weight"]]) * 10
 	)
 	rownames(d) <- NULL
 

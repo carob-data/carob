@@ -370,5 +370,7 @@ This experiments were established with different rates of nitrogen in order to g
 	if (all(is.na(d$adm2))) d$adm2 <- NULL
 	if (all(is.na(d$elevation))) d$elevation <- NULL
 
+	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
+	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
 	carobiner::write_files(path, meta, d, long=long)
 }

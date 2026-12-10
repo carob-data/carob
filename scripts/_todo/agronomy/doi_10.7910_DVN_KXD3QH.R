@@ -26,7 +26,6 @@
 # Bohol 2012WS: IR26 T2 rep 1 appears twice (and T1 rep 1 is missing); 4 records missing in that file.
 # 2012WS files: "uptake" assumed to be g Zn/ha (yield t/ha x mg/kg); unit not documented.
 # Bay 2013DS: grain Zn is in a separate block with its own plot numbering (1..n); assumed row-aligned with the yield block.
-# Remaining messages: Zn_fertilizer missing/no variation (see above), irrigated and harvest_date missing,
 #   new variables, missing coordinates for non-Bay sites.
 # Not mapped: masterfile modules (root counts, biomass by stage, tissue Zn, soil redox, leaf bronzing score,
 #   background soil), Bay 2012WS moisture content and harvest area details.
@@ -153,6 +152,8 @@ The data sets reveal grain Zn biofortfication performance of Zn-efficient and Zn
 	d$longitude <- geo$longitude[gi]
 	d$latitude <- geo$latitude[gi]
 	d$geo_from_source <- d$location == "Bay"
+	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 5000)
+	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
 
 	# NPK documented for the Bay 2012WS trial only (masterfile "N P K Zn" sheet)
 	i <- d$trial_id == "Bay_2012_wet"

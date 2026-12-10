@@ -29,39 +29,17 @@
 #   the 2009WS canopy temperature, and the SNP introgression files (genotype data, R template).
 # TNAU (Tamil Nadu Agricultural University) is not in the data_organization vocabulary; only IRRI used.
 # TNAU 2010WS has one DFF = 0 (out of bounds), left as recorded. TNAU plot_area 0.8 m2 is below the vocabulary minimum.
-# write_files remaining: missing coordinates, N/P/K fertilizer, yield_moisture; NA yield; out of bounds
 #   flowering_days and plot_area; unknown (new) variables (also in the long table).
 
 ## NEW VARIABLES
-# tillers_plant_: number of tillers per plant (TNAU, NOT)
 # productive_tillers_plant_: number of productive tillers per plant (TNAU, NPT)
-# canopy_temperature_: canopy temperature (C), 2009WS, measured 2009-09-18
 # long table: depth_top, depth_bottom (cm); root_length_density_ (cm/cm3); root_dw_ (g per soil core);
 #   root_laterals_ (% of root length as lateral roots < 0.2 mm diameter)
 
 
 
 ## NOT PROCESSED
-# Breeding lines data 2009 DS_ICRISAT_MOD.xls: not read. sheet Description (of 2): STUDY, Breeding lines 2009 DS. Observation records are missing from d until this file is standardized.
-# GCP 2012 field Ibadan_Nigeria_mod2.xls: not read. sheet Description (of 2): STUDY, GCP2012FieldIbandanNigeria. Observation records are missing from d until this file is standardized.
-# GCP Project Root Phenotyping Data 4070100 days 2010 DS Barwale foundationHyderabad New Format Final 7-2-12_MOD.xls: not read. sheet Description (of 2): STUDY, OryzaSNPBarwale. Observation records are missing from d until this file is standardized.
-# ICRISAT lysimeter Trial2.xlsx: not read. sheet Description (of 2): STUDY, OryzaSNP lysimeter 2009DS. Observation records are missing from d until this file is standardized.
-# IRRI lysimeter Trial1.xls: not read. sheet Description (of 2): STUDY, OryzaSNP lysimeter 2008WS. Observation records are missing from d until this file is standardized.
-# IRRI lysimeter Trial3.xlsx: not read. sheet Description (of 2): STUDY, OryzaSNP lysimeter 2009WS. Observation records are missing from d until this file is standardized.
-# osnp20_introg_blocks_for_R.xlsx: not read. sheet osnp20_aus (of 5): SINo, RILS, M_1|0_1, M_1|0_2, M_1|0_3, M_1|0_4, M_1|0_5, M_1|0_6, M_1|0_7, M_1|0_8, M_1|0_9, M_1|1, .... Observation records are missing from d until this file is standardized.
 # README-OryzaSNP-introgression-assoc-analysis.txt: documentation or a codebook, not an observation table.
-# Rice_Expt_1_Final.xls: not read. sheet Description (of 2): STUDY, ORYZASNPWade. Observation records are missing from d until this file is standardized.
-# Rice_Expt_2_Final.xls: not read. sheet Description (of 2): STUDY, ORYZASNPWade2. Observation records are missing from d until this file is standardized.
-# Rice_Expt_3_Final.xls: not read. sheet Description (of 2): STUDY, ORYZASNPWade3. Observation records are missing from d until this file is standardized.
-# sample-input-file.txt: not read. columns: SINo, RILS, M_1|0_1, M_1|0_2, M_1|0_3, M_1|0_4, M_1|0_5, M_1|0_6, M_1|0_7, M_1|0_8, M_1|0_9, M_1|1, .... Observation records are missing from d until this file is standardized.
-# SNPs results Nagoya2009_MOD.xls: not read. sheet Description (of 2): STUDY, SNPNagoya2009. Observation records are missing from d until this file is standardized.
-# SNPs results Nagoya2010_MOD.xls: not read. sheet Description (of 2): STUDY, SNPNagoya2010. Observation records are missing from d until this file is standardized.
-# SNPs results Nagoya2011_MOD.xls: not read. sheet Description (of 2): STUDY, SNPNagoya2012. Observation records are missing from d until this file is standardized.
-# template_SMR_OSNP20_aus.r: not read. .r file. Observation records are missing from d until this file is standardized.
-# WorkbookAberdeenHerbicideScorefor GCP roots_mod.xls: not read. sheet Description (of 2): STUDY, WorkbookAberdeenHerbicideScorefor GCP roots. Observation records are missing from d until this file is standardized.
-# WorkbookAberdeenHydroponicsfor GCP roots.xls: not read. sheet Description (of 2): STUDY, AberdeenHydroponic. Observation records are missing from d until this file is standardized.
-# WorkbookAberdeenNon-wovenfabricsfor GCP roots_MOD.xls: not read. sheet Description (of 2): STUDY, AberdeenNonWoven. Observation records are missing from d until this file is standardized.
-# WorkbookAberdeenRhizotronfor GCP rootsMOD.xls: not read. sheet Description (of 2): STUDY, AberdeenRhizotron. Observation records are missing from d until this file is standardized.
 
 carob_script <- function(path) {
 
@@ -120,7 +98,7 @@ The rapid progress in genotyping of rice must be matched by advances in phenotyp
 		variety_code = r3$ENTRYNO, variety = r3$Designation,
 		plant_height = r3[["ave plt ht"]], flowering_days = r3$dtf,
 		yield = r3[["yield (g/m2)"]] * 10, dmy_residue = r3[["straw (g/m2)"]] * 10, harvest_index = r3$HI * 100,
-		canopy_temperature_ = r3[["canopy temp 9.18.09"]],
+		canopy_temperature = r3[["canopy temp 9.18.09"]],
 		planting_date = "2009-06-22", transplanting_date = "2009-07-14",
 		plot_area = 3, row_spacing = 25
 	)
@@ -142,7 +120,7 @@ The rapid progress in genotyping of rice must be matched by advances in phenotyp
 		rep = as.integer(r5$REP), variety_code = as.character(r5[["ENTRY NUMBER"]]), variety = r5[["ENTRY NAME"]],
 		harvest_date = as.character(as.Date(r5[["Harvest Date"]])),
 		flowering_days = r5$DFF, plant_height = r5$PH,
-		tillers_plant_ = r5$NOT, productive_tillers_plant_ = r5$NPT,
+		tiller_number = r5$NOT, productive_tillers_plant_ = r5$NPT,
 		yield = r5[["Grain yield kg/ha"]], dmy_residue = r5[["Straw yield kg/ha"]], harvest_index = r5$HI * 100,
 		planting_date = "2010-09-17", plot_area = 0.8
 	)
@@ -152,7 +130,7 @@ The rapid progress in genotyping of rice must be matched by advances in phenotyp
 		trial_id = "TNAU_2011WS", plot_id = as.character(r6$Plot), treatment = r6$Trt,
 		rep = as.integer(r6$REP), variety_code = as.character(r6[["ENTRY NO"]]), variety = r6[["ENTRY NAME"]],
 		harvest_date = as.character(as.Date(as.character(r6[["Harvest Date"]]), "%Y%m%d")),
-		plant_height = r6$PH, tillers_plant_ = r6$NOT, productive_tillers_plant_ = r6$NPT,
+		plant_height = r6$PH, tiller_number = r6$NOT, productive_tillers_plant_ = r6$NPT,
 		yield = r6[["GY (kg/ha)"]], dmy_residue = r6[["SY (kg/ha)"]], harvest_index = r6$HI * 100,
 		planting_date = "2011-09-21", plot_area = 0.8
 	)
@@ -198,6 +176,8 @@ The rapid progress in genotyping of rice must be matched by advances in phenotyp
 	d$latitude <- ifelse(irri, 14.1675, 9.5469)
 	d$longitude <- ifelse(irri, 121.2536, 78.5906)
 	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 5000
+	d$geo_source <- "gazetteer"
 
 	carobiner::write_files(path, meta, d, long=dlong)
 }

@@ -23,11 +23,6 @@
 # cyprosulfamide is not accepted because that vocabulary entry has a leading space.
 # Species densities are doi:10.25502/yk2e-ny35/d. That file's PlotNo/Replicate/Pretreat/Posttreat header is shifted; see that script.
 # One plot has plant_density 0 and stem_density 0 (minimum is 500). Left as recorded. Maize stands up to about 52600 plants/ha are inside the maximum.
-# write_files: missing carob_contributor, irrigated, N/P/K;
-#   NA in herbicide_timing where the post treatment is hoe, untreated, or blank;
-#   unknown variables in NEW VARIABLES (sprout_density_ is a sprout count, not shrub_density; maize_density_ is not vine_density);
-#   out of bounds plant_density and stem_density because of zeros;
-#   invalid term cyprosulfamide.
 # Terminag GitHub 403 warnings, if printed, come from the vocabulary check rather than these data.
 
 ## NOT PROCESSED
@@ -36,8 +31,8 @@
 # Quadrat counts are not in this file.
 
 ## NEW VARIABLES
-# pre_herbicide_l_ha_: pre-emergence product rate (L/ha).
-# post_herbicide_l_ha_: post-emergence product rate (L/ha). NA for Paraquat, hoe, and untreated.
+# pre_herbicide_rate_: pre-emergence product rate (L/ha).
+# post_herbicide_rate_: post-emergence product rate (L/ha). NA for Paraquat, hoe, and untreated.
 # marketable_root_density_: marketable cassava roots per ha.
 # fwy_cobs_: fresh maize cob yield (kg/ha), from FrshCobYld_tha.
 # weed_control_: total visual control efficacy (%).
@@ -157,8 +152,8 @@ Monsoon Active [foramsulfuron-sodium + thiecarbazone-methyl + cyprosulfamide ] w
 		herbicide_used = product != "none",
 		herbicide_times = as.integer((pre_ai != "none") + (post_ai != "none")),
 		herbicide_timing = timing,
-		pre_herbicide_l_ha_ = l_ha(r$Pretreat),
-		post_herbicide_l_ha_ = l_ha(r$Posttreat),
+		pre_herbicide_rate_ = l_ha(r$Pretreat),
+		post_herbicide_rate_ = l_ha(r$Posttreat),
 		weeding_times = weed_n,
 		on_farm = FALSE,
 		is_survey = FALSE

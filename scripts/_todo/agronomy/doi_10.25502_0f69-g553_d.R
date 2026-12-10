@@ -16,7 +16,6 @@
 # Calendar year of the January-March harvests is inferred (see NOTES).
 # N/P/K and irrigation are not reported.
 # HS_Total / FP_Total columns do not exist in this season. 
-# write_files: missing yield, yield_moisture, N/P/K, irrigated, harvest_date; unknown seedling_type_, harvest_week_, harvest_kg_, harvest_bunches_.
 
 ## NOT PROCESSED
 # Farmers_name: empty in every row.
@@ -24,7 +23,7 @@
 
 ## NEW VARIABLES
 # seedling_type_: tray seedling (HS) or ground seedling (FP).
-# harvest_kg_: weekly harvest in kg where the column says Kg.
+# harvest_weight_: weekly harvest in kg where the column says Kg.
 # harvest_bunches_: weekly harvest in bunches where the column says Bunches.
 # harvest_week_: 1 or 3, the week within the month.
 
@@ -48,7 +47,7 @@ WP1 of RCI to improve UPU crop productivity; assessment of tray vegetable seedli
 		design = NA,
 		data_type = "on-farm experiment",
 		treatment_vars = "seedling_type_",
-		response_vars = "harvest_kg_;harvest_bunches_",
+		response_vars = "harvest_weight_;harvest_bunches_",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -93,7 +92,7 @@ WP1 of RCI to improve UPU crop productivity; assessment of tray vegetable seedli
 						record_id = rid,
 						date = unname(month_date[mon]),
 						harvest_week_ = week,
-						harvest_kg_ = if (grepl("_Kg_", nm)) val else NA_real_,
+						harvest_weight_ = if (grepl("_Kg_", nm)) val else NA_real_,
 						harvest_bunches_ = if (grepl("_Bunches_", nm)) val else NA_real_
 					)
 				}
@@ -113,6 +112,7 @@ WP1 of RCI to improve UPU crop productivity; assessment of tray vegetable seedli
 	d$longitude <- 37.1526
 	d$geo_from_source <- FALSE
 	d$geo_uncertainty <- 15000
+	d$geo_source <- "gazetteer"
 	d$trial_id <- paste(d$location, "2022", sep="_")
 	d$planting_date <- "2022"
 	d$yield_part <- "leaves"

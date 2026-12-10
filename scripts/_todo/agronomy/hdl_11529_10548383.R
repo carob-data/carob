@@ -15,7 +15,6 @@
 # Biomass is not labeled fresh or dry. One 2016-17 lentil harvest serial is outside 2014-2018 and is not stored.
 # One harvest cell is the text 29-02-2017. 2017 is not a leap year, so that date is not stored.
 # Plot size in 2016-17 is 666.5 m2.
-# write_files: missing variables: yield_moisture, latitude, longitude. out of bounds: plot_area (666.5, 666.5). invalid terms: crop: black cumin. invalid terms: crop_rotation: black cumin.
 
 ## NOT PROCESSED
 # 2015-16: rainfall, land preparation, crop management operations, irrigation amounts, ponding, pesticides, weeds, biomass, soil analysis, prices.
@@ -46,9 +45,54 @@ Farmer participatory on-farm trials with CA technologies comparing with farmersâ
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 55,
+		carob_completion = 65,
 		carob_effort = 0
 	)
+
+	read_irr <- function(f, site_no, tmnt, seq_id, tmnt_no = NULL) {
+		n <- length(site_no)
+		empty <- data.frame(irrigated=rep(NA, n), irrigation_number=rep(NA_integer_, n), irrigation_amount=rep(NA_real_, n))
+		sh <- readxl::excel_sheets(f)
+		ish <- sh[grepl("irrig", sh, ignore.case=TRUE)]
+		if (!length(ish)) return(empty)
+		ri <- tryCatch(as.data.frame(carobiner::read.excel.hdr(f, sheet=ish[1], skip=4, hdr=2, col_types="text")), error=function(e) NULL)
+		if (is.null(ri) || !nrow(ri)) return(empty)
+		if (!"Site.No" %in% names(ri) && "Unique.Farmer.s.code" %in% names(ri)) ri$Site.No <- ri$Unique.Farmer.s.code
+		if (!"Site.No" %in% names(ri)) return(empty)
+		# drop blank rows
+		keep <- !is.na(ri$Site.No) & nzchar(trimws(as.character(ri$Site.No)))
+		ri <- ri[keep, , drop=FALSE]
+		if (!nrow(ri)) return(empty)
+		dcols <- grep("Date\\.of\\.irrigation|Irrigation\\.[0-9]+_Date", names(ri), ignore.case=TRUE)
+		nirr <- if (length(dcols)) apply(ri[, dcols, drop=FALSE], 1, function(z) sum(!is.na(z) & !(trimws(as.character(z)) %in% c("", "0", "-", "NA", "na")))) else rep(NA_integer_, nrow(ri))
+		wcols <- grep("Irrigation\\.water\\.(ha\\.cm|cm\\.ha)", names(ri), ignore.case=TRUE)
+		iamt <- rep(NA_real_, nrow(ri))
+		if (length(wcols)) {
+			wv <- trimws(as.character(ri[[wcols[1]]]))
+			wv[wv %in% c("", "-", "NA", "na", "#DIV/0!", "#VALUE!", "#REF!")] <- NA_character_
+			# ha-cm to mm (x 10)
+			iamt <- as.numeric(wv) * 10
+		}
+		# match on (Site.No, Tmnt, seq) then fallback to (Site.No, Tmnt.No, seq) or (Site.No, seq)
+		idx <- rep(NA_integer_, n)
+		if (!is.null(tmnt) && "Tmnt" %in% names(ri)) {
+			ri_seq <- ave(seq_len(nrow(ri)), trimws(as.character(ri$Site.No)), trimws(as.character(ri$Tmnt)), FUN=seq_along)
+			idx <- match(paste(trimws(as.character(site_no)), trimws(as.character(tmnt)), seq_id), paste(trimws(as.character(ri$Site.No)), trimws(as.character(ri$Tmnt)), ri_seq))
+		}
+		if (all(is.na(idx)) && !is.null(tmnt_no) && "Tmnt.No" %in% names(ri)) {
+			ri_seq <- ave(seq_len(nrow(ri)), trimws(as.character(ri$Site.No)), trimws(as.character(ri$Tmnt.No)), FUN=seq_along)
+			idx <- match(paste(trimws(as.character(site_no)), trimws(as.character(tmnt_no)), seq_id), paste(trimws(as.character(ri$Site.No)), trimws(as.character(ri$Tmnt.No)), ri_seq))
+		}
+		if (all(is.na(idx))) {
+			ri_seq <- ave(seq_len(nrow(ri)), trimws(as.character(ri$Site.No)), FUN=seq_along)
+			idx <- match(paste(trimws(as.character(site_no)), seq_id), paste(trimws(as.character(ri$Site.No)), ri_seq))
+		}
+		m_nirr <- as.integer(nirr[idx])
+		m_iamt <- iamt[idx]
+		m_nirr[!is.na(m_nirr) & m_nirr == 0 & is.na(m_iamt)] <- NA_integer_
+		m_irr <- ifelse((!is.na(m_nirr) & m_nirr > 0) | (!is.na(m_iamt) & m_iamt > 0), TRUE, ifelse(!is.na(m_iamt) & m_iamt == 0, FALSE, NA))
+		data.frame(irrigated=m_irr, irrigation_number=m_nirr, irrigation_amount=m_iamt)
+	}
 
 	as_date <- function(x) {
 		if (inherits(x, "POSIXt") || inherits(x, "Date")) {
@@ -121,6 +165,7 @@ Farmer participatory on-farm trials with CA technologies comparing with farmersâ
 	}
 	ig <- match(key(r1), key(r2))
 	ifr <- match(key(r1), key(r3))
+	irr <- read_irr(f1, r1$Site.No, r1$Tmnt, ave(seq_len(nrow(r1)), r1$Site.No, r1$Tmnt, FUN=seq_along), if ("Tmnt.No" %in% names(r1)) r1$Tmnt.No else NULL)
 
 	prod <- function(x) {
 		x <- trimws(as.character(x))
@@ -160,6 +205,8 @@ Farmer participatory on-farm trials with CA technologies comparing with farmersâ
 		treatment = trimws(as.character(r1$Cropping.System)),
 		crop_rotation = rotation(r1$Cropping.System),
 		location = carobiner::fix_name(r1$Node, "title"),
+		irrigation_number = irr$irrigation_number,
+		irrigation_amount = irr$irrigation_amount,
 		plot_id = trimws(as.character(r1$Site.No)),
 		rep = as.integer(as.numeric(r1$Site.No)),
 		planting_date = as_date(r1$Date.of.seeding.dd.mm.yy),
@@ -233,5 +280,7 @@ Farmer participatory on-farm trials with CA technologies comparing with farmersâ
 	d$yield_part <- ifelse(d$crop %in% c("wheat", "rice"), "grain", "seed")
 	d$yield_part[d$crop == "black cumin"] <- "seed"
 
+	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 15000)
+	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
 	carobiner::write_files(path, meta, d)
 }

@@ -10,7 +10,7 @@
 # Fertilizer type "CaNH4NO2" at Machanga is a typo for "CaNH4NO3" (CAN); "ammonium nitrate" is mapped to "AN", "super-phosphate" to "SSP", and "PK fertiliser" kept as "PK".
 # Organic amendment amounts (om_amount_DW, t DW/ha) are converted to kg/ha (* 1000); om_type is compost at Gagnoa and manure (farmyard manure) at Embu, Machanga, and Murewa. N_organic, P_organic, and K_organic are computed from dry-weight amount and nutrient concentrations (% DW).
 # Phenology dates (emergence, anthesis -> flowering_date, physiological maturity, harvest) come from obs_phenology.csv.
-# Topsoil properties come from soil_general_info.csv and soil_layers_characterisctics_corrected.xlsx (first soil layer per site).
+# Site-level soil type/texture come from soil_general_info.csv; all 17 multi-depth soil profile layers across the 4 sites (soil_layers_characterisctics_corrected.xlsx, down to 150-200 cm) are stored in long with depth_top/depth_bottom.
 # Daily weather data for all four sites are read from Models_inputs/weather/*.txt (solar radiation MJ/m2 -> kJ/m2).
 
 ## ISSUES
@@ -24,7 +24,7 @@
 
 ## NOT PROCESSED
 # Trials_models_yield_simulations.csv, Trials_models_SOC_simulations.csv, Models_ouputs_simulation_scenarios.csv, Virtual_experiments_models_input_outputs/*: simulated/modeled outputs and virtual scenarios (not observed data).
-# soil_layers_characterisctics_corrected.xlsx: deeper soil layers beyond the topsoil layer and van Genuchten hydraulic parameters (Or, alpha, n, coarse_fraction).
+# soil_layers_characterisctics_corrected.xlsx: van Genuchten hydraulic parameters (Or, alpha, n, coarse_fraction).
 # soil_layers_initial.csv: initial treatment-specific Nmin, SOC, and SON stocks by layer.
 # phenology_info.csv: GDD model parameters.
 # residue_initial.csv: initial surface/root residue (all 0 after fallow).
@@ -50,12 +50,12 @@ The dataset contains 15 soil crop model i) input and outputs on long-term experi
 		project = NA,
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "treatment;N_fertilizer;OM_amount;OM_type",
+		treatment_vars = "N_fertilizer;OM_amount;OM_type",
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 85,
+		carob_completion = 90,
 		carob_effort = 0
 	)
 
@@ -231,10 +231,9 @@ The dataset contains 15 soil crop model i) input and outputs on long-term experi
 		land_prep_date = mdy_iso(r7$sprep)
 	)
 
-	# Site & topsoil properties (first layer per site)
+	# Site metadata (soil_type and soil_texture in d; full multi-depth soil profile layers in long)
 	country_map <- c(ICGA = "Côte d'Ivoire", KEEM = "Kenya", KEMA = "Kenya", ZIMU = "Zimbabwe")
 	tex_map <- c("sandy clay loam" = "sandy clay loam", "sandy soil" = "sand", "clay soil" = "clay")
-	top <- r10[!duplicated(r10$id_soil), ]
 	d_site <- merge(
 		data.frame(
 			site_code = r8$id_site,
@@ -252,27 +251,6 @@ The dataset contains 15 soil crop model i) input and outputs on long-term experi
 		),
 		by="site_code", all.x=TRUE
 	)
-	d_soil <- data.frame(
-		site_code = top$id_soil,
-		depth_top = 0,
-		depth_bottom = as.numeric(top$layer_base_depth),
-		soil_bd = as.numeric(top$bulk_density),
-		soil_clay = as.numeric(top$clay),
-		soil_silt = as.numeric(top$silt),
-		soil_sand = as.numeric(top$sand),
-		soil_CEC = as.numeric(top$cec),
-		# summary_data_definition.xlsx: P_extractable is mg/kg, K/Ca_extractable are me/100g = cmol(+)/kg
-		soil_P = as.numeric(top[["P_extractable%"]]),
-		soil_K_exch = as.numeric(top[["K_extractable%"]]),
-		soil_Ca_exch = as.numeric(top[["Ca_extractable%"]]),
-		soil_pH = as.numeric(top$pH_water),
-		soil_SOC = as.numeric(top[["organic_C%"]]),
-		# % -> mg/kg (* 10000)
-		soil_N_total = as.numeric(top[["organic_N%"]]) * 10000,
-		soil_FC = as.numeric(top$drained_upper_limit),
-		soil_PWP = as.numeric(top$lower_limit)
-	)
-	d_site <- merge(d_site, d_soil, by="site_code", all.x=TRUE)
 
 	d <- merge(d1, d2, by="trial_id", all.x=TRUE)
 	d <- merge(d, d3, by="trial_id", all.x=TRUE)
@@ -303,12 +281,45 @@ The dataset contains 15 soil crop model i) input and outputs on long-term experi
 		cand <- which(d$site_code == sc[i] & d$treatment == r11$id_treatment[i] & !is.na(d_pdate))
 		rec_id[i] <- d$record_id[cand[which.min(abs(d_pdate[cand] - soc_date[i]))]]
 	}
-	long <- data.frame(
+	long_soc <- data.frame(
 		record_id = rec_id,
 		date = as.character(r11$Date),
 		# t C/ha * 100 = g C/m2 (topsoil: 0-20 cm Gagnoa/Murewa, 0-15 cm Embu/Machanga)
 		soil_C_stock = as.numeric(r11$SOC) * 100
 	)
+
+	# Full multi-depth site soil profile layers (soil_layers_characterisctics_corrected.xlsx) linked to first record per site
+	first_rec <- tapply(d$record_id, d$site_code, `[`, 1)
+	r10_list <- split(r10, r10$id_soil)
+	long_soil <- do.call(rbind, lapply(r10_list, function(s) {
+		s <- s[order(as.numeric(s$layer_base_depth)), ]
+		bot <- as.numeric(s$layer_base_depth)
+		top_d <- c(0, head(bot, -1))
+		cl <- trimws(as.character(s$clay))
+		cl[cl %in% c("", "NA", "na")] <- NA_character_
+		data.frame(
+			record_id = unname(first_rec[as.character(s$id_soil)]),
+			timing = "initial",
+			depth_top = top_d,
+			depth_bottom = bot,
+			soil_bd = as.numeric(s$bulk_density),
+			soil_clay = as.numeric(cl),
+			soil_silt = as.numeric(s$silt),
+			soil_sand = as.numeric(s$sand),
+			soil_CEC = as.numeric(s$cec),
+			# summary_data_definition.xlsx: P_extractable is mg/kg, K/Ca_extractable are me/100g = cmol(+)/kg
+			soil_P = as.numeric(s[["P_extractable%"]]),
+			soil_K_exch = as.numeric(s[["K_extractable%"]]),
+			soil_Ca_exch = as.numeric(s[["Ca_extractable%"]]),
+			soil_pH = as.numeric(s$pH_water),
+			soil_SOC = as.numeric(s[["organic_C%"]]),
+			# % -> mg/kg (* 10000)
+			soil_N_total = as.numeric(s[["organic_N%"]]) * 10000,
+			soil_FC = as.numeric(s$drained_upper_limit),
+			soil_PWP = as.numeric(s$lower_limit)
+		)
+	}))
+	long <- carobiner::bindr(long_soc, long_soil)
 
 	d$site_code <- NULL
 	d$fert_code <- NULL

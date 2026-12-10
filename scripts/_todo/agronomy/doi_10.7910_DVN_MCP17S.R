@@ -29,10 +29,8 @@
 # Some genotype means are negative (yield down to -700 kg/ha, straw down to -3800 kg/ha), so the means are
 #   probably model-adjusted (BLUE/BLUP) rather than raw means; left as recorded. Check with the authors.
 # No coordinates in data or paper; georeferenced to IRRI experimental farm, Los Banos (14.1675, 121.2536; geo_from_source = FALSE).
-# write_files remaining: missing harvest_date; NA yield; out of bounds yield and dmy_residue (negative); unknown (new) variables.
 
 ## NEW VARIABLES
-# canopy_temperature_: average canopy temperature (C), drought plots
 # root_dw_: root dry weight (g per 4-cm soil core) by soil depth layer in long table with depth_top and depth_bottom
 # root_deep_: root dry weight at 15-30 cm as % of 0-30 cm
 # biomass_: 2018DS "Biomass" (kg/ha), definition unclear
@@ -42,7 +40,6 @@
 
 
 ## NOT PROCESSED
-# Table S1 list of aus accessions_rev1.xlsx: not read. sheet Sheet1 (of 3): Table S1. List of aus accessions included in each experiment of this study., ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12. Observation records are missing from d until this file is standardized.
 
 carob_script <- function(path) {
 
@@ -86,7 +83,7 @@ The aus rice variety group originated in stress‐prone regions and is a promisi
 		yield = r1[["Grain Yield Stress"]] * 10,
 		dmy_residue = r1[["Straw mass stress"]] * 10,
 		flowering_days = r1[["DTF stress"]],
-		canopy_temperature_ = r1[["2010 IR ave"]])
+		canopy_temperature = r1[["2010 IR ave"]])
 	d1c <- data.frame(ids(r1, "Name"), trial_id="2010DS_WW", stress="none",
 		yield = r1[["Grain Yield Control"]] * 10,
 		dmy_residue = r1[["Straw mass control"]] * 10,
@@ -97,7 +94,7 @@ The aus rice variety group originated in stress‐prone regions and is a promisi
 		yield = r2[["Grain Yield Stress"]] * 10,
 		dmy_residue = r2[["Straw mass stress"]] * 10,
 		flowering_days = r2[["DTF stress"]],
-		canopy_temperature_ = r2[["2011 IR ave"]],
+		canopy_temperature = r2[["2011 IR ave"]],
 		root_dw_0_30_ = r2[["Root DW 0-30 stress"]],
 		root_dw_0_15_ = r2[["Root DW A stress"]],
 		root_deep_ = r2[["% Deep Root 15-30 stress"]])
@@ -120,7 +117,7 @@ The aus rice variety group originated in stress‐prone regions and is a promisi
 			yield = r[["Grain Yield Stress"]] * 10,
 			dmy_residue = r[["Straw mass stress"]] * 10,
 			flowering_days = r$DTF,
-			canopy_temperature_ = r[["IR ave"]],
+			canopy_temperature = r[["IR ave"]],
 			root_dw_0_15_ = r[["Root DW 0-15 cm"]],
 			root_dw_15_30_ = r[["Root DW 15-30 cm"]],
 			root_deep_ = r[[grep("deep roots", names(r), ignore.case=TRUE)]])
@@ -192,6 +189,8 @@ The aus rice variety group originated in stress‐prone regions and is a promisi
 	d$latitude <- 14.1675
 	d$longitude <- 121.2536
 	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 2000
+	d$geo_source <- "gazetteer"
 
 	carobiner::write_files(path, meta, d, long = dlong)
 }

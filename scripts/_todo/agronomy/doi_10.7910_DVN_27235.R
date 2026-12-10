@@ -26,7 +26,6 @@
 # P and K fertilizer not reported. Georeferenced to IRRI experimental farm, Los Banos, Laguna (14.1675, 121.2536; geo_from_source = FALSE).
 # stem_density (tillers) up to 714/m2, above valid_max (3.1e6/ha); left as recorded.
 # Total non-corn weed density/biomass at 35 DAP stored as weed_density_total_/weed_biomass_total_ on wide records so they do not duplicate per-species weed_density/weed_biomass in the long table.
-# write_files: missing yield, yield_moisture, P/K fertilizer, harvest_date (crop sampled at 35 DAP, not harvested);
 #   out of bounds stem_density; unknown variables in NEW VARIABLES.
 
 ## NEW VARIABLES
@@ -140,6 +139,8 @@ The demand for corn is increasing in Asia for feed and biofuel. It is grown in t
 	d$latitude <- 14.1675
 	d$longitude <- 121.2536
 	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 2000
+	d$geo_source <- "gazetteer"
 	d$yield_part <- "grain"
 	d$record_id <- 1:nrow(d)
 

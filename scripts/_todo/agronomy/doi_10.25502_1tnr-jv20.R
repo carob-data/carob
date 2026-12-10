@@ -17,7 +17,6 @@
 # Season code 2011B mapped to terminag "second".
 # OM_type "organic fertilizer" mapped to "unknown"; "synthetic" mapped to "none" (not organic).
 # One planting date per farm. Bean and cassava harvest dates are separate activities.
-# write_files: missing carob_contributor, yield_moisture, irrigated; row_spacing up to 200 cm; duplicate coordinates; 6 cassava harvest dates more than 366 days after planting.
 
 ## NOT PROCESSED
 # a_farmer_group.csv: group name and purpose.
@@ -282,6 +281,8 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 15000
+	d$geo_source <- "gazetteer"
 	d$OM_kg <- NULL
 	d$fert_kg <- NULL
 

@@ -3,7 +3,7 @@
 
 ## NOTES
 # Associated publication found by title/author match: Yactayo et al. (2013), Agricultural Water Management 123:65-72 (doi:10.1016/j.agwat.2013.03.009).
-# La Molina, Lima, Peru. Coordinates (-12.076289, -76.948417) come from the CIP Dataverse geographic metadata.
+# La Molina, Lima, Peru: CIP La Molina gazetteer coordinates (-12.076289, -76.948417; geo_from_source = FALSE, geo_uncertainty = 2000 m).
 # TY is fresh tuber yield in t/ha (converted to kg/ha * 1000). WUE (kg fresh tuber per m3 water) is mapped to terminag WP_irrigation.
 # CWD (m3/ha) is cumulative irrigation water depth applied (verified by TY * 1000 / CWD = WUE and arid La Molina rainfall ~0 mm); CWD / 10 converts m3/ha to irrigation_amount in mm.
 # WRIT6w and WRIT8w are water-restriction initiation at 6 weeks (42 DAP) and 8 weeks (56 DAP) after planting (note: the Read me sheet accidentally swaps 6w/8w text relative to the abstract and paper; abstract/paper definitions are used).
@@ -13,7 +13,6 @@
 
 ## ISSUES
 # No fertilizer rates or yield moisture reported in the workbook.
-# write_files: missing carob_contributor, yield_moisture, K_fertilizer, N_fertilizer, P_fertilizer; unknown variables: irrigation_timing_, irrigation_regime_, dat_, rwc_, op_.
 
 ## NOT PROCESSED
 # Dictionary_OA_Yactayo.xlsx and Read me sheet: variable definitions used to verify units and treatments.
@@ -23,7 +22,7 @@
 # irrigation_regime_: irrigation treatment (FI = full irrigation, DI50 = 50% deficit, PRD50 = 50% partial root-zone drying, PRD25 = 25% PRD).
 # dat_: days after initiation of water-restriction treatment.
 # rwc_: leaf relative water content (%).
-# op_: leaflet osmotic potential (MPa).
+# osmotic_potential_: leaflet osmotic potential (MPa).
 
 
 carob_script <- function(path) {
@@ -50,7 +49,7 @@ Partial root-zone drying (PRD) is an irrigation technique which has shown increa
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
+		carob_completion = 95,
 		carob_effort = 0
 	)
 
@@ -102,10 +101,12 @@ Partial root-zone drying (PRD) is an irrigation technique which has shown increa
 		country = "Peru",
 		adm1 = "Lima",
 		location = "La Molina",
+		# CIP La Molina station gazetteer coordinates
 		latitude = -12.076289,
 		longitude = -76.948417,
-		geo_from_source = TRUE,
-		geo_source = "Dataverse bounding box",
+		geo_from_source = FALSE,
+		geo_uncertainty = 2000,
+		geo_source = "gazetteer",
 		trial_id = "LaMolina_2009",
 		planting_date = "2009-06",
 		harvest_date = "2009-11",
@@ -146,7 +147,7 @@ Partial root-zone drying (PRD) is an irrigation technique which has shown increa
 
 	rwc <- phys_long("RWC", "rwc_")
 	sp <- phys_long("Chl SPAD", "SPAD")
-	op <- phys_long("OP", "op_")
+	op <- phys_long("OP", "osmotic_potential_")
 	dlong <- merge(rwc, sp, by=c("plot_id", "DAP", "dat_"), all=TRUE)
 	dlong <- merge(dlong, op, by=c("plot_id", "DAP", "dat_"), all=TRUE)
 	dlong <- dlong[dlong$plot_id %in% d$plot_id, ]
@@ -167,7 +168,9 @@ Partial root-zone drying (PRD) is an irrigation technique which has shown increa
 		location = "La Molina",
 		latitude = -12.076289,
 		longitude = -76.948417,
-		geo_from_source = TRUE
+		geo_from_source = FALSE,
+		geo_uncertainty = 2000,
+		geo_source = "gazetteer"
 	)
 
 	carobiner::write_files(path, meta, d, long=dlong, wth=wth)

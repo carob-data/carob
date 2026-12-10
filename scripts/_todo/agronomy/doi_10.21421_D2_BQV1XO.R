@@ -16,7 +16,6 @@
 # WW-SC 2009 pod weights reach ~1233 g/m2 (~12.3 t/ha); kept as recorded.
 # ~590 plot rows have NA pod yield; plant density is 0 on a few plots and 3882500 plants/ha for ICG 928 (WS 09-10 rep 2); one shelling percentage is ~100%. Kept as recorded.
 # Fertilizer rates and calendar harvest dates are not reported.
-# write_files: missing carob_contributor, K/N/P_fertilizer, harvest_date; unknown seed_yield_; out of bounds plant_density, yield, fwy_residue, shelling_percentage; high groundnut yield; NA in yield.
 
 ## NOT PROCESSED
 # Right-hand and lower blocks of genotype means ("mean non-sensitive").
@@ -46,7 +45,7 @@ Yield and agronomic trait assessment
 		project = NA,
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "variety;treatment;irrigated",
+		treatment_vars = "variety;irrigated",
 		response_vars = "yield;dmy_residue;fwy_residue;shelling_percentage;flowering_days;maturity_days",
 		notes = NA,
 		carob_contributor = NA,
@@ -191,6 +190,7 @@ Yield and agronomic trait assessment
 			latitude = rep(if (niger) 13.237 else 17.511, n),
 			longitude = rep(if (niger) 2.281 else 78.275, n),
 			geo_uncertainty = 2000,
+			geo_source = "gazetteer",
 			trial_id = paste(sheet, toupper(water), sep="_"),
 			planting_date = planting,
 			treatment = toupper(water),

@@ -317,6 +317,8 @@ This experiments were established with different rates of nitrogen in order to g
 	} else {
 		long <- NULL
 	}
+	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
+	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
 	if (is.null(long) && is.null(wth)) {
 		carobiner::write_files(path, meta, d)
 	} else if (is.null(wth)) {

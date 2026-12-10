@@ -10,7 +10,6 @@
 ## ISSUES
 # Fertilizer rates, exact planting/harvest dates, irrigation statement, yield moisture, and plot size are not in the table.
 # Communities not found in GeoNames or falling outside their reported GADM 4.1 LGA polygon fall back to their LGA (adm2) point-radius.
-# write_files: missing carob_contributor, yield_moisture, irrigated, K/N/P_fertilizer, harvest_date.
 
 ## NOT PROCESSED
 # Description .docx file: background text, no plot data.

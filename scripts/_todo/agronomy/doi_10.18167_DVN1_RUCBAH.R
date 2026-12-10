@@ -88,6 +88,7 @@ Data from a field experiment in the banana agroecosystems of Martinique (Lesser 
 		longitude = lon,
 		geo_from_source = FALSE,
 		geo_uncertainty = 5000,
+		geo_source = "gazetteer",
 		crop = "banana",
 		date = "2020-12-15",
 		farming_ = tolower(trimws(as.character(r$agriculture))),
@@ -103,10 +104,10 @@ Data from a field experiment in the banana agroecosystems of Martinique (Lesser 
 	)
 	d$treatment <- paste(d$farming_, d$mesh_, ifelse(d$glyphosate_, "glyphosate", "no glyphosate"))
 
-	# Long 0: initial and final ash-free dry litter mass per bag
+	# Long 0: initial and final ash-free dry litter mass per bag (linked via trial_id + sample_code_ matching d$plot_id)
 	long_lit <- data.frame(
 		trial_id = rep(d$trial_id, 2),
-		plot_id = rep(d$plot_id, 2),
+		sample_code_ = rep(d$plot_id, 2),
 		timing = rep(c("initial", "final"), each = nrow(r)),
 		litter_mass_ = c(as.numeric(r$mass_i), as.numeric(r$mass_f))
 	)
@@ -162,6 +163,8 @@ Data from a field experiment in the banana agroecosystems of Martinique (Lesser 
 		latitude = ifelse(w_soil == "Vertisol", 14.545, 14.663),
 		longitude = ifelse(w_soil == "Vertisol", -60.838, -60.996),
 		geo_from_source = FALSE,
+		geo_uncertainty = 5000,
+		geo_source = "gazetteer",
 		date = as.character(as.Date(rw$date, "%d/%m/%Y")),
 		tmin = as.numeric(rw$Temp_min),
 		tmax = as.numeric(rw$Temp_max),

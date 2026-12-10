@@ -17,7 +17,6 @@
 # 2019 plot 25 (Assos, HF, 0.5) has biomass_leaf_70 = 0 despite LAI = 2.95 and height = 70.6 cm; kept as reported.
 # 2020 plot 66 (Stam129A, LF, 0.25) has missing anthesis_date and anthesis_DAP.
 # Potassium sulphate is listed as 0-0-30 in Table 2 of the paper without specifying S or Mg content, so S_fertilizer is not computed.
-# Remaining write_files() messages: invalid date(s) in carob_date (placeholder), missing variables (yield_moisture), invalid terms (yield_part: seedcotton), high crop yield (cotton: 8730), unknown variables for _-suffixed cotton/fiber/treatment traits, and contributor: NA.
 
 ## NEW VARIABLES
 # fertilization_level_: categorical fertilization treatment code (HF = normal fertilization, LF = 50% reduced fertilization)

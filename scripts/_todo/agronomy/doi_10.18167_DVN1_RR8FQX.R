@@ -151,6 +151,7 @@ Intercropping with legumes has attracted much attention worldwide, regarded as a
 		longitude = geo$longitude[gidx],
 		geo_from_source = FALSE,
 		geo_uncertainty = 15000,
+		geo_source = "gazetteer",
 		elevation = as.numeric(r$Altitude),
 		crop = "sugarcane",
 		variety = trimws(as.character(r$SC_Cultivar)),

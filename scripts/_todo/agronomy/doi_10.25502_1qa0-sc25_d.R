@@ -12,7 +12,6 @@
 # No plot area, so these harvests are not kg/ha.
 # Exact village coordinates for Githiga, Jijenge and Njothi in Murang'a County are not in the file; Murang'a County centroid (-0.7210, 37.1526) used.
 # N/P/K and irrigation are not reported.
-# write_files: missing yield, yield_moisture, N/P/K, irrigated, harvest_date; unknown seedling_type_, harvest_week_, harvest_kg_, harvest_bunches_.
 
 ## NOT PROCESSED
 # Farmers_name: empty.
@@ -21,7 +20,7 @@
 
 ## NEW VARIABLES
 # seedling_type_: tray seedling or ground seedling.
-# harvest_kg_, harvest_bunches_, harvest_week_: see the 2022 script. Same meaning.
+# harvest_weight_, harvest_bunches_, harvest_week_: see the 2022 script. Same meaning.
 
 
 carob_script <- function(path) {
@@ -43,7 +42,7 @@ WP1 of RCI to improve UPU crop productivity; assessment of tray vegetable seedli
 		design = NA,
 		data_type = "on-farm experiment",
 		treatment_vars = "seedling_type_",
-		response_vars = "harvest_kg_;harvest_bunches_",
+		response_vars = "harvest_weight_;harvest_bunches_",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -86,7 +85,7 @@ WP1 of RCI to improve UPU crop productivity; assessment of tray vegetable seedli
 						record_id = rid,
 						date = unname(month_date[mon]),
 						harvest_week_ = week,
-						harvest_kg_ = if (grepl("_Kg_", nm)) val else NA_real_,
+						harvest_weight_ = if (grepl("_Kg_", nm)) val else NA_real_,
 						harvest_bunches_ = if (grepl("Bunches", nm)) val else NA_real_
 					)
 				}
@@ -112,5 +111,6 @@ WP1 of RCI to improve UPU crop productivity; assessment of tray vegetable seedli
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 
+	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
 	carobiner::write_files(path, meta, d, long=long)
 }

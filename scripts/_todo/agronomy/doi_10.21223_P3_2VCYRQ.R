@@ -4,13 +4,12 @@
 ## NOTES
 # UNICA potato under drip irrigation at National Agrarian University La Molina (UNALM), Lima, Peru (June-September 2018). Five blocks; T1 = full irrigation, T2 = CWSI < 0.4, T3 = CWSI < 0.7.
 # Dictionary.xls states units explicitly: FL, FS, FR, FT, DL, DS, DR, DT are in g per plant (mapped to terminag fw_leaves..dw_tubers); CC is % ground cover (0.1 to 100%, mapped to ground_cover); Hv is gravimetric soil humidity in % (divided by 100 to g/g for soil_GWC); V is irrigation volume in m3 per plot; Tf, Tw, Ta, dT are degrees C; CWSI is dimensionless.
-# Coordinates (-12.076289, -76.948417) come from the CIP Dataverse geographic metadata.
+# UNALM La Molina approximate coordinates (-12.082, -76.943) are from gazetteer (geo_from_source = FALSE, geo_uncertainty = 2000 m).
 # Biomass, canopy cover, soil humidity, irrigation volumes, and CWSI thermography are all repeated by DAP and stored in the long table linked via record_id.
 
 ## ISSUES
 # Plot area and plant density are not stated in Data.xls or Dictionary.xls, so per-plant tuber fresh weight (g/plant) and per-plot irrigation volume (m3) cannot be converted to kg/ha and mm.
 # No fertilizer rates or exact calendar planting/harvest dates (only June-September 2018).
-# write_files: missing carob_contributor, yield, yield_moisture, K_fertilizer, N_fertilizer, P_fertilizer; unknown variables: cwsi_rule_, harvest_, tubers_per_plant_, irrigation_event_, irrigation_volume_m3_, cwsi_, foliage_temperature_, foliage_air_dt_.
 
 ## NOT PROCESSED
 # CWSI sheet meteorological columns (Tw, Ta, RH, es, VPD, PAR, SR, ws, wd): repeated across all plots at measurement hours without calendar dates for a daily weather table.
@@ -22,9 +21,8 @@
 # harvest_: sequential harvest number (1 to 18).
 # tubers_per_plant_: number of tubers per plant.
 # irrigation_event_: sequential irrigation event number per plot.
-# irrigation_volume_m3_: irrigation volume applied per plot (m3).
+# irrigation_volume_: irrigation volume applied per plot (m3).
 # cwsi_: crop water stress index from thermography (dimensionless).
-# foliage_temperature_: canopy foliage temperature (degrees C).
 # foliage_air_dt_: foliage minus air temperature difference (degrees C).
 
 
@@ -47,12 +45,12 @@ The objective of this study was to evaluate the UNICA potato crop variety's yiel
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "cwsi_rule_",
-		response_vars = "fw_tubers;dw_tubers;ground_cover;soil_GWC",
+		response_vars = "fw_tubers;dw_tubers;ground_cover;soil_GWC;canopy_temperature",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 80,
+		carob_completion = 90,
 		carob_effort = 0
 	)
 
@@ -90,9 +88,12 @@ The objective of this study was to evaluate the UNICA potato crop variety's yiel
 		country = "Peru",
 		adm1 = "Lima",
 		location = "La Molina",
-		latitude = -12.076289,
-		longitude = -76.948417,
-		geo_from_source = TRUE,
+		# UNALM La Molina station gazetteer coordinates
+		latitude = -12.082,
+		longitude = -76.943,
+		geo_from_source = FALSE,
+		geo_uncertainty = 2000,
+		geo_source = "gazetteer",
 		planting_date = "2018-06",
 		harvest_date = "2018-09",
 		irrigated = TRUE,
@@ -140,14 +141,14 @@ The objective of this study was to evaluate the UNICA potato crop variety's yiel
 		record_id = rid(r4$plot),
 		DAP = as.integer(r4$dap),
 		irrigation_event_ = as.integer(r4$nIrri),
-		irrigation_volume_m3_ = as.numeric(r4$V)
+		irrigation_volume_ = as.numeric(r4$V)
 	)
 	cw <- data.frame(
 		record_id = rid(r5$plot),
 		DAP = as.integer(r5$dap),
 		time = hh,
 		cwsi_ = as.numeric(r5$CWSI),
-		foliage_temperature_ = as.numeric(r5$Tf),
+		canopy_temperature = as.numeric(r5$Tf),
 		foliage_air_dt_ = as.numeric(r5$dT)
 	)
 	dlong <- carobiner::bindr(b, cc, sh, ir, cw)

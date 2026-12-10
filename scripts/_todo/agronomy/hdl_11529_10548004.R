@@ -34,7 +34,7 @@ Farmer participatory intercropping of leafy vegetables in maize, Purnea, Bihar, 
 		project = "SRFSI",
 		design = NA,
 		data_type = "on-farm experiment",
-		treatment_vars = "treatment",
+		treatment_vars = "intercrops",
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -137,5 +137,8 @@ Farmer participatory intercropping of leafy vegetables in maize, Purnea, Bihar, 
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 
+	d$intercrops[is.na(d$intercrops)] <- "none"
+	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 15000)
+	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
 	carobiner::write_files(path, meta, d)
 }

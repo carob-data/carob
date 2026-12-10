@@ -14,8 +14,6 @@
 # No yield, planting date, harvest date, crop injury, or coordinates in this file (station coordinates added from companion doi:10.25502/rnbm-3x44/d).
 # No fertilizer, variety, or irrigation. No publication DOI.
 # cyprosulfamide is kept despite the vocabulary entry having a leading space.
-# write_files: missing carob_contributor, yield, yield_moisture, yield_part, irrigated, N/P/K, planting_date, harvest_date;
-#   unknown rate and adjuvant variables; invalid term cyprosulfamide.
 
 ## NOT PROCESSED
 # ID: row number.
@@ -23,8 +21,8 @@
 # SpeciesCode: one-to-one with WeedSpecies in this file, so the name is kept and the code is not.
 
 ## NEW VARIABLES
-# pre_herbicide_l_ha_: pre-emergence product rate (L/ha).
-# post_herbicide_l_ha_: post-emergence product rate (L/ha).
+# pre_herbicide_rate_: pre-emergence product rate (L/ha).
+# post_herbicide_rate_: post-emergence product rate (L/ha).
 # post_adjuvant_: TRUE when the post treatment is Monsoon+Adjuvant (product not named).
 
 
@@ -125,13 +123,15 @@ Monsoon Active [foramsulfuron-sodium + thiecarbazone-methyl + cyprosulfamide ] w
 		herbicide_used = product != "none",
 		herbicide_times = as.integer((pre_ai != "none") + (post_ai != "none")),
 		herbicide_timing = ifelse(post_ai != "none" & !is.na(wat) & wat > 0, as.character(as.integer(wat * 7)), NA_character_),
-		pre_herbicide_l_ha_ = l_ha(r$Pretreat),
-		post_herbicide_l_ha_ = l_ha(r$Posttreat),
+		pre_herbicide_rate_ = l_ha(r$Pretreat),
+		post_herbicide_rate_ = l_ha(r$Posttreat),
 		post_adjuvant_ = grepl("Adjuvant", ifelse(is.na(r$Posttreat), "", r$Posttreat)),
 		weeding_times = as.integer(pmax(hoe_n(r$Pretreat), hoe_n(r$Posttreat))),
 		on_farm = FALSE,
 		is_survey = FALSE,
-		geo_from_source = FALSE
+		geo_from_source = FALSE,
+		geo_uncertainty = 2000,
+		geo_source = "gazetteer"
 	)
 	d$weeding_done <- d$weeding_times > 0
 	d$weeding_method <- ifelse(d$weeding_done, "hoe", NA_character_)

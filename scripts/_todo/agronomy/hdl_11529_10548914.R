@@ -2,17 +2,28 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Maize grain yield is taken from the 2018 and 2019 replicate columns next to "Grain yield (t/ha)". Means are not used.
+# Maize grain yield, straw yield, biological yield, yield components, and grain/stover N uptake are taken from the 2018 and 2019 replicate columns (R1-R3); means are not used.
+# The second N uptake block (row 206) is labeled "2018 N Uptake" in the workbook but its values correspond to 2019 yields and are assigned to 2019.
 # Treatment codes are the sheet's notation. N0, N120 and N150 are the N rates in the definition block (kg/ha).
 # PCA+ is partial CA without residue and subsurface drip. CA+ is residue-retained CA and subsurface drip. CA is residue-retained CA with furrow irrigation. CT is conventional tillage, residue removed, furrow irrigation.
 # The definition block says residue retention is 25% of the previous wheat residue. The mass is not given.
 # Associated publication: Patra et al. (2023), Agricultural Water Management, doi:10.1016/j.agwat.2023.108308, conducted at the BISA-CIMMYT research farm, Ladhowal, Ludhiana, Punjab, India (30.99 N, 75.44 E; geo_from_source = FALSE because coordinates are not in the workbook).
 
 ## ISSUES
-# Phosphorus and potassium rates are not in the sheet. Straw yield is not labeled fresh or dry.
+# Phosphorus and potassium rates are not in the sheet. Straw and biological yields are not labeled fresh or dry (stored as y_residue and y_total).
+# Row 206 is mislabeled "2018 N Uptake" in the source workbook; assigned to 2019 based on block order and proportionality with 2019 yields.
+
+## NEW VARIABLES
+# cob_length_: maize cob length (cm)
+# cob_girth_: maize cob girth / circumference (cm)
+# kernel_rows_: number of kernel rows per cob
+# grains_per_row_: number of grains per row on the cob
+# grains_per_cob_: number of grains per cob
+# grain_N_uptake_: grain nitrogen uptake (kg N/ha)
+# residue_N_uptake_: stover nitrogen uptake (kg N/ha)
 
 ## NOT PROCESSED
-# Straw yield, biological yield, cobs, yield components, photosynthesis, nitrogen uptake, water productivity, and economics.
+# Specific leaf nitrogen, photosynthesis/transpiration, water productivity summary, protein yield, and economics blocks.
 # Residue mass.
 
 
@@ -35,11 +46,11 @@ The Indo-Gangetic Plains (IGP) in north-west (NW) India are facing a severe decl
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "N_fertilizer;land_prep_method;irrigation_method;residue_prevcrop_used",
-		response_vars = "yield",
+		response_vars = "yield;y_residue;y_total;cob_density;seed_weight",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 45,
+		carob_completion = 80,
 		carob_effort = 0
 	)
 
@@ -66,34 +77,47 @@ The Indo-Gangetic Plains (IGP) in north-west (NW) India are facing a severe decl
 		irrigation_method = water
 	)
 
-	y2018 <- which(m == "Yield data 2018", arr.ind=TRUE)[1]
-	y2019 <- which(m == "Yield data 2019", arr.ind=TRUE)[1]
-	gy <- which(m == "Grain yield (t/ha)", arr.ind=TRUE)
-	blocks <- list()
-	for (b in seq_len(nrow(gy))) {
-		i <- gy[b, 1]
-		j <- gy[b, 2]
-		hdr <- m[i + 1, ]
-		rcols <- which(hdr %in% c("R1", "R2", "R3"))
-		rcols <- rcols[rcols >= j]
-		rcols <- rcols[seq_len(3)]
-		year <- if (!is.na(y2019) && i > y2019) "2019" else "2018"
-		rows <- seq.int(i + 2, nrow(m))
-		for (k in rows) {
-			trt <- m[k, j - 1]
-			if (is.na(trt) || !nzchar(trt)) break
-			if (grepl("^Yield data", trt)) break
-			for (rc in rcols) {
-				blocks[[length(blocks) + 1]] <- data.frame(
-					treatment = trt,
-					rep = as.integer(sub("R", "", hdr[rc])),
-					yield = as.numeric(m[k, rc]) * 1000,
-					planting_date = year
-				)
+	read_block <- function(hdr_row, var_cols, year) {
+		hdr <- m[hdr_row + 1, ]
+		out <- list()
+		for (k in seq.int(hdr_row + 2, nrow(m))) {
+			trt <- m[k, 2]
+			if (is.na(trt) || !nzchar(trt) || !grepl("^N[0-9]", trt)) break
+			for (rnum in 1:3) {
+				row <- list(treatment = trt, rep = rnum, planting_date = year)
+				for (vn in names(var_cols)) {
+					col0 <- var_cols[[vn]]
+					row[[vn]] <- as.numeric(m[k, col0 + rnum - 1])
+				}
+				out[[length(out) + 1]] <- as.data.frame(row)
 			}
 		}
+		do.call(rbind, out)
 	}
-	d <- do.call(rbind, blocks)
+
+	gy <- which(m == "Grain yield (t/ha)", arr.ind=TRUE)
+	cb <- which(m == "Cobs ('000/ha)", arr.ind=TRUE)
+	nu <- which(m == "Grain uptake (kg/ha)", arr.ind=TRUE)
+
+	yrs <- c("2018", "2019")
+	d_list <- lapply(1:2, function(idx) {
+		yr <- yrs[idx]
+		dy <- read_block(gy[idx, 1], list(yield = 3, y_residue = 7, y_total = 11), yr)
+		dy$yield <- dy$yield * 1000
+		dy$y_residue <- dy$y_residue * 1000
+		dy$y_total <- dy$y_total * 1000
+		dc <- read_block(cb[idx, 1], list(
+			cob_density = 3, cob_length_ = 7, cob_girth_ = 11,
+			kernel_rows_ = 15, grains_per_row_ = 19, grains_per_cob_ = 23, seed_weight = 27
+		), yr)
+		dc$cob_density <- dc$cob_density * 1000
+		# 100-grain weight (g) -> 1000-grain weight (g)
+		dc$seed_weight <- dc$seed_weight * 10
+		dn <- read_block(nu[idx, 1], list(grain_N_uptake_ = 3, residue_N_uptake_ = 7), yr)
+		res <- merge(dy, dc, by=c("treatment", "rep", "planting_date"), all=TRUE)
+		merge(res, dn, by=c("treatment", "rep", "planting_date"), all=TRUE)
+	})
+	d <- do.call(rbind, d_list)
 	d <- merge(d, facts, by="treatment", all.x=TRUE)
 	d$country <- "India"
 	d$adm1 <- "Punjab"
@@ -109,6 +133,8 @@ The Indo-Gangetic Plains (IGP) in north-west (NW) India are facing a severe decl
 	d$is_survey <- FALSE
 	d$irrigated <- TRUE
 	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 2000
+	d$geo_source <- "gazetteer"
 
 	carobiner::write_files(path, meta, d)
 }

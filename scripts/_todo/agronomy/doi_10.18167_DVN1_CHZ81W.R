@@ -51,7 +51,7 @@ Recycling the growing stock of organic waste products (OWP) from cities, factori
 		project = "SOERE PRO",
 		design = "RCBD",
 		data_type = "experiment",
-		treatment_vars = "treatment;OM_type;OM_amount;N_fertilizer;P_fertilizer;K_fertilizer",
+		treatment_vars = "OM_type;OM_amount;N_fertilizer;P_fertilizer;K_fertilizer",
 		response_vars = "yield;yield_marketable;fwy_residue;plant_density",
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",

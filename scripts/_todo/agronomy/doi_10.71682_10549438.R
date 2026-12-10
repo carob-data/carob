@@ -11,8 +11,7 @@
 
 ## ISSUES
 # Raw sheet columns Fert_N, Fert_P, Fert_K contain 51, 12, 15 on every row including organic-only (OF) treatments, contradicting the Legend ("Supermagro" vs "Supermagro + NPK 51-12-15"). Mineral NPK is set to 0 on OF treatments per Legend and abstract.
-# Soil data (24 plots) and Grain Quality Data (12 maize samples) sheets have no sampling year column, so they cannot be unambiguously assigned to a specific year without risk of duplicating across all 7 seasons; documented in NOT PROCESSED.
-# write_files: missing carob_contributor; some NA yields/dates/densities on failed or unrecorded rows.
+# Soil data (24 plots; Maize Yield does not match any single year of the main sheet) and Grain Quality Data (12 maize samples) have no sampling year column and cannot be linked to a specific season; documented in NOT PROCESSED.
 
 ## NOT PROCESSED
 # Soil data sheet (24 plots: SP, FC, PWP, HC, BD, SOM, P, K, Ca, Mg, Al, S, NO3, pH, CEC, Na, Fe, Zn, Mn, Cu): sampling year not stated in sheet.

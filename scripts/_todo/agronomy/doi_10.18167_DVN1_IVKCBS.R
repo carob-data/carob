@@ -19,9 +19,9 @@
 # grain_N_uptake_: treatment-mean nitrogen uptake in rice grain (kg N/ha)
 # grain_N_uptake_se_: standard error of nitrogen uptake in rice grain (kg N/ha)
 # residue_prevcrop_amount_: dry/fresh amount of previous crop residue present before sowing (kg/ha)
-# residue_prevcrop_DM_pct_: dry matter fraction of previous crop residue (0-1)
-# residue_prevcrop_N_pct_: nitrogen concentration of previous crop residue (% DM)
-# residue_prevcrop_C_pct_: carbon concentration of previous crop residue (% DM)
+# residue_prevcrop_DM_: dry matter fraction of previous crop residue (0-1)
+# residue_prevcrop_N_: nitrogen concentration of previous crop residue (% DM)
+# residue_prevcrop_C_: carbon concentration of previous crop residue (% DM)
 # residue_prevcrop_CN_: C/N ratio of previous crop residue
 # vegetative_biomass_: treatment-mean rice vegetative biomass on observation date (kg/ha)
 # vegetative_biomass_se_: standard error of rice vegetative biomass (kg/ha)
@@ -30,9 +30,9 @@
 # soil_water_: treatment-mean soil profile water content on observation date (mm)
 # soil_water_se_: standard error of soil profile water content (mm)
 # soil_N_min_se_: standard error of soil mineral N (kg N/ha)
-# soil_NH4_kg_ha_: soil ammonium-N stock (kg N/ha)
+# soil_NH4_stock_: soil ammonium-N stock (kg N/ha)
 # soil_NH4_se_: standard error of soil ammonium-N stock (kg N/ha)
-# soil_NO3_kg_ha_: soil nitrate-N stock (kg N/ha)
+# soil_NO3_stock_: soil nitrate-N stock (kg N/ha)
 # soil_NO3_se_: standard error of soil nitrate-N stock (kg N/ha)
 # soil_moisture_: gravimetric/relative soil moisture by depth layer (%), with timing = "before planting" in long table
 
@@ -104,9 +104,9 @@ This dataset provide data for calibration and evaluation of the model Stics in t
 		Fertilization = trimws(as.character(r_res$Fertilization)),
 		Treatment = ifelse(grepl("Mucuna", r_res[["Type of residues"]]), "RMC", "RR"),
 		residue_prevcrop_amount_ = as.numeric(r_res[["Amount before sowing (t/ha)"]]) * 1000,
-		residue_prevcrop_DM_pct_ = as.numeric(r_res[["% DM"]]),
-		residue_prevcrop_N_pct_ = as.numeric(r_res[["%Nsec"]]),
-		residue_prevcrop_C_pct_ = as.numeric(r_res[["%Csec"]]),
+		residue_prevcrop_DM_ = as.numeric(r_res[["% DM"]]),
+		residue_prevcrop_N_ = as.numeric(r_res[["%Nsec"]]),
+		residue_prevcrop_C_ = as.numeric(r_res[["%Csec"]]),
 		residue_prevcrop_CN_ = as.numeric(r_res[["C/N"]])
 	)
 
@@ -171,9 +171,9 @@ This dataset provide data for calibration and evaluation of the model Stics in t
 		P_organic = m$P_organic,
 		K_organic = m$K_organic,
 		residue_prevcrop_amount_ = m$residue_prevcrop_amount_,
-		residue_prevcrop_DM_pct_ = m$residue_prevcrop_DM_pct_,
-		residue_prevcrop_N_pct_ = m$residue_prevcrop_N_pct_,
-		residue_prevcrop_C_pct_ = m$residue_prevcrop_C_pct_,
+		residue_prevcrop_DM_ = m$residue_prevcrop_DM_,
+		residue_prevcrop_N_ = m$residue_prevcrop_N_,
+		residue_prevcrop_C_ = m$residue_prevcrop_C_,
 		residue_prevcrop_CN_ = m$residue_prevcrop_CN_,
 		yield = yld_kg,
 		yield_se_ = as.numeric(m[["Standard error"]]) * 1000,
@@ -231,15 +231,15 @@ This dataset provide data for calibration and evaluation of the model Stics in t
 		soil_water_se_ = as.numeric(r_swn[["Standard Error Soil water content"]]),
 		soil_N_min_total = as.numeric(r_swn[["Mean Soil N (kgN/ha)"]]),
 		soil_N_min_se_ = as.numeric(r_swn[["Standard Error Soil N"]]),
-		soil_NH4_kg_ha_ = as.numeric(r_swn[["Mean Soil NH4 (kgN/ha)"]]),
+		soil_NH4_stock_ = as.numeric(r_swn[["Mean Soil NH4 (kgN/ha)"]]),
 		soil_NH4_se_ = as.numeric(r_swn[["Standard Error  Soil NH4"]]),
-		soil_NO3_kg_ha_ = as.numeric(r_swn[["Mean Soil NO3 (kgN/ha)"]]),
+		soil_NO3_stock_ = as.numeric(r_swn[["Mean Soil NO3 (kgN/ha)"]]),
 		soil_NO3_se_ = as.numeric(r_swn[["Standard Error  Soil NO3"]])
 	)
 	swn_df <- merge(swn_df, key_d, by = c("Year", "Treatment", "Fertilization"), all.x = TRUE)
 	long_swn <- swn_df[!is.na(swn_df$record_id),
 		c("record_id", "trial_id", "plot_id", "date", "soil_water_", "soil_water_se_",
-		  "soil_N_min_total", "soil_N_min_se_", "soil_NH4_kg_ha_", "soil_NH4_se_", "soil_NO3_kg_ha_", "soil_NO3_se_")]
+		  "soil_N_min_total", "soil_N_min_se_", "soil_NH4_stock_", "soil_NH4_se_", "soil_NO3_stock_", "soil_NO3_se_")]
 
 	# Long 3: initial multi-depth soil moisture and NO3/NH4 profiles
 	parse_depth <- function(x) {
@@ -265,15 +265,15 @@ This dataset provide data for calibration and evaluation of the model Stics in t
 		Fertilization = trimws(as.character(r_ni$Fertilization)),
 		depth_top = d_ni$depth_top,
 		depth_bottom = d_ni$depth_bottom,
-		soil_NO3_kg_ha_ = as.numeric(r_ni[["NO3 kg/ha"]]),
-		soil_NH4_kg_ha_ = as.numeric(r_ni[["NH4 kg/ha"]])
+		soil_NO3_stock_ = as.numeric(r_ni[["NO3 kg/ha"]]),
+		soil_NH4_stock_ = as.numeric(r_ni[["NH4 kg/ha"]])
 	)
 	init_df <- merge(mi_df, ni_df, by = c("Year", "Treatment", "Fertilization", "depth_top", "depth_bottom"), all = TRUE)
 	init_df <- merge(init_df, key_d, by = c("Year", "Treatment", "Fertilization"), all.x = TRUE)
 	init_df$timing <- "before planting"
 	long_init <- init_df[!is.na(init_df$record_id),
 		c("record_id", "trial_id", "plot_id", "timing", "depth_top", "depth_bottom",
-		  "soil_moisture_", "soil_NO3_kg_ha_", "soil_NH4_kg_ha_")]
+		  "soil_moisture_", "soil_NO3_stock_", "soil_NH4_stock_")]
 
 	dlong <- carobiner::bindr(long_veg, long_swn, long_init)
 

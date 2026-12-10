@@ -13,6 +13,9 @@
 # Sc4 is labeled both reduced tillage and zero tillage, so land preparation is empty for that scenario.
 # Recommended fertilizer rates are not given as per-plot kilograms in the spreadsheet (average N:P2O5:K2O rates per scenario are summarized in Table 5 of the paper).
 
+## NEW VARIABLES
+# scenario_: climate-smart agriculture management portfolio (Sc1-Sc6)
+
 ## NOT PROCESSED
 # Energy, greenhouse-gas, and economic columns. They are calculated.
 # System and RW energy sheets.
@@ -35,7 +38,7 @@ Intensive tillage operations, indiscriminate use of irrigation water, chemical f
 		project = NA,
 		design = "RCBD",
 		data_type = "on-farm experiment",
-		treatment_vars = "treatment",
+		treatment_vars = "scenario_;residue_prevcrop_used",
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -72,6 +75,7 @@ Intensive tillage operations, indiscriminate use of irrigation water, chemical f
 			crop = crop,
 			rep = as.integer(as.character(r$Rep[keep])),
 			treatment = unname(label[sc]),
+			scenario_ = paste0("Sc", sc),
 			land_prep_method = unname(prep[sc]),
 			residue_prevcrop_used = sc != "1",
 			plot_area = 1000,
@@ -80,7 +84,9 @@ Intensive tillage operations, indiscriminate use of irrigation water, chemical f
 			irrigated = TRUE,
 			on_farm = TRUE,
 			is_survey = FALSE,
-			geo_from_source = FALSE
+			geo_from_source = FALSE,
+			geo_uncertainty = 15000,
+			geo_source = "gazetteer"
 		)
 	}
 

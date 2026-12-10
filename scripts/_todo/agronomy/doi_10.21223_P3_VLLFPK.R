@@ -5,16 +5,15 @@
 # CIP experimental field, La Molina, Lima, Peru. Unica potato, October 5, 2017 to January 15, 2018 (exact window from Dataverse metadata, matching E2-CIP in doi:10.21223/LNLR9B). Irrigation is drip (DR) or furrow (FU).
 # T1 is full irrigation. T2, T3, and T4 are irrigated when CWSI is below 0.4, 0.6, and 0.7. Full irrigation is not stored as CWSI 0.
 # Biomass is the mean of 4 plants per plot, in g per plant (dictionary). Plot area 45 m2 is stated for irrigation volume only. Plant density is not stated, so g per plant is not converted to kg/ha.
-# Irrigation volume is m3 per plot: per-event depth (mm) = V / 45 * 1000 is stored in long as irrigation_event_mm_, and seasonal total irrigation_amount (mm) and irrigation_number are stored in wide d.
+# Irrigation volume is m3 per plot: per-event depth (mm) = V / 45 * 1000 is stored in long as irrigation_event_depth_, and seasonal total irrigation_amount (mm) and irrigation_number are stored in wide d.
 # Canopy cover is percent ground cover (1.7 to 100%). Soil humidity is gravimetric percent at 30 cm (divided by 100 to g/g for soil_GWC).
 # Biomass covers plots 1 to 32 (blocks 1 to 4); canopy, irrigation, soil, and CWSI also include plots 33 to 40 (block 5).
-# Estimated CIP La Molina coordinates (-12.076289, -76.948417) added with geo_from_source = FALSE and geo_uncertainty = 1000 m.
+# Estimated CIP La Molina coordinates (-12.076289, -76.948417) added with geo_from_source = FALSE, geo_uncertainty = 1000 m, and geo_source = "gazetteer".
 
 ## ISSUES
 # No fertilizer rate or yield moisture.
 # No yield in kg/ha, because biomass is g per plant and plant density is not stated.
 # Dry root biomass is often below 1 g per plant, as recorded.
-# write_files: missing carob_contributor, yield, yield_moisture, K_fertilizer, N_fertilizer, P_fertilizer; unknown variables: cwsi_rule_, irrigation_event_, irrigation_event_mm_, tubers_per_plant_, cwsi_, foliage_temperature_, foliage_air_dt_.
 
 ## NOT PROCESSED
 # CWSI sheet: wet-surface temperature, air temperature, relative humidity, vapor-pressure deficit, solar radiation, and wind speed (station readings repeated on every plot without calendar dates).
@@ -26,9 +25,8 @@
 # cwsi_rule_: full, or the CWSI threshold named in the dictionary (0.4, 0.6, 0.7).
 # tubers_per_plant_: tuber count, mean of 4 plants.
 # irrigation_event_: irrigation sequence number on the plot.
-# irrigation_event_mm_: per-event irrigation depth (mm = m3 / 45 * 1000).
+# irrigation_event_depth_: per-event irrigation depth (mm = m3 / 45 * 1000).
 # cwsi_: crop water stress index.
-# foliage_temperature_: foliage temperature (degrees C).
 # foliage_air_dt_: foliage temperature minus air temperature (degrees C).
 
 
@@ -51,12 +49,12 @@ The objective of this study was to evaluate the performance of the SOLANUM model
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "irrigation_method;cwsi_rule_",
-		response_vars = "fw_tubers;ground_cover;soil_GWC",
+		response_vars = "fw_tubers;ground_cover;soil_GWC;canopy_temperature",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
+		carob_completion = 90,
 		carob_effort = 0
 	)
 
@@ -105,6 +103,7 @@ The objective of this study was to evaluate the performance of the SOLANUM model
 		longitude = -76.948417,
 		geo_from_source = FALSE,
 		geo_uncertainty = 1000,
+		geo_source = "gazetteer",
 		planting_date = "2017-10-05",
 		harvest_date = "2018-01-15",
 		yield_part = "tubers",
@@ -149,7 +148,7 @@ The objective of this study was to evaluate the performance of the SOLANUM model
 		record_id = rid(r3$plot),
 		DAP = as.integer(r3$dap),
 		irrigation_event_ = as.integer(r3$nIrri),
-		irrigation_event_mm_ = irr_mm_vec
+		irrigation_event_depth_ = irr_mm_vec
 	)
 	ls <- data.frame(
 		record_id = rid(r4$plot),
@@ -163,7 +162,7 @@ The objective of this study was to evaluate the performance of the SOLANUM model
 		DAP = as.integer(r5$dap),
 		time = clock(r5$hour),
 		cwsi_ = as.numeric(r5$CWSI),
-		foliage_temperature_ = as.numeric(r5$Tf),
+		canopy_temperature = as.numeric(r5$Tf),
 		foliage_air_dt_ = as.numeric(r5$dT)
 	)
 

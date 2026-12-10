@@ -12,17 +12,14 @@
 # Grain yield is NA on some plots that have plant height, tillers, or roots; kept as recorded.
 # Rice variety, year/dates, fertilizer rates, irrigation statement, yield moisture, and experimental design are not in the files.
 # Root length metadata unit string is "mm_2" (ambiguous; kept as recorded under root_length_).
-# write_files: missing carob_contributor, yield_moisture, irrigated, K/N/P_fertilizer, planting_date, harvest_date; NA yield; unknown tiller, panicle, filled-grain, root, and actinomycete variables.
 
 ## NOT PROCESSED
 # Effect of Streptomyces strains on Rice seed.xlsx: laboratory seed germination assay (10 replicates), not field plots.
+# Effect of Streptomyces strains on the morphology.xlsx: Panicle weight (g/plant) and Filled grain weight (g/plant) — per-plant weights without plant density cannot be converted to kg/ha.
 
 ## NEW VARIABLES
-# tiller_m2_: tillers per m2.
-# panicle_length_: panicle length (cm).
-# panicle_weight_: panicle weight (g/plant).
+# tiller_density_: tillers per hectare (converted from tillers/m2).
 # filled_grain_: filled grains per plant.
-# filled_grain_weight_: filled-grain weight (g/plant).
 # root_length_: root length as recorded (metadata unit string "mm_2").
 # root_volume_: root volume (cm3/m2).
 # actinomycetes_log10_: rhizosphere actinomycete count (log10 CFU/g soil) at 60 and 120 DAS in long table.
@@ -46,7 +43,7 @@ This dataset contains the three Streptomyces (CAI-21, CAI-26 and MMA-32) were ch
 		project = NA,
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "treatment;inoculated",
+		treatment_vars = "inoculant;inoculated",
 		response_vars = "yield;fwy_residue;plant_height;dmy_roots",
 		notes = NA,
 		carob_contributor = NA,
@@ -68,11 +65,9 @@ This dataset contains the three Streptomyces (CAI-21, CAI-26 and MMA-32) were ch
 		treatment = trt,
 		rep = as.integer(r3[["Replication number"]]),
 		plant_height = as.numeric(r3[["Plant height"]]),
-		tiller_m2_ = as.numeric(r3[["No of tillers"]]),
-		panicle_length_ = as.numeric(r3[["Panicle length"]]),
-		panicle_weight_ = as.numeric(r3[["Panicle weight"]]),
+		tiller_density_ = as.numeric(r3[["No of tillers"]]) * 10000,
+		panicle_length = as.numeric(r3[["Panicle length"]]),
 		filled_grain_ = as.numeric(r3[["Filled grain"]]),
-		filled_grain_weight_ = as.numeric(r3[["Filled grain weight"]]),
 		seed_weight = as.numeric(r3[["Thousand seed weight"]]),
 		yield = as.numeric(r3[["Grain yield"]]) * 10,
 		fwy_residue = as.numeric(r3[["Stover yield"]]) * 10,
@@ -80,7 +75,7 @@ This dataset contains the three Streptomyces (CAI-21, CAI-26 and MMA-32) were ch
 		root_volume_ = as.numeric(r3[["Root volume"]]),
 		dmy_roots = as.numeric(r3[["Root dry weight"]]) * 10,
 		inoculated = trt != "Control",
-		inoculant = ifelse(trt == "Control", NA_character_, trt),
+		inoculant = ifelse(trt == "Control", "none", trt),
 		crop = "rice",
 		yield_part = "grain",
 		country = "India",
@@ -91,6 +86,7 @@ This dataset contains the three Streptomyces (CAI-21, CAI-26 and MMA-32) were ch
 		longitude = 78.275,
 		geo_from_source = FALSE,
 		geo_uncertainty = 2000,
+		geo_source = "gazetteer",
 		trial_id = "Patancheru_rice",
 		on_farm = FALSE,
 		is_survey = FALSE

@@ -15,7 +15,6 @@
 # Glasshouse "Treatment" 1-5 is used as rep; glasshouse cultivar is not stated.
 # Glasshouse population file column FOC (1 or 2) is not decoded in the docx (stored as foc_code_).
 # "Fusarium oxysporum f. sp. ciceri" is not in terminag values_pathogen.csv.
-# write_files: missing carob_contributor, yield, yield_moisture, irrigated, K/N/P_fertilizer, planting_date, harvest_date; invalid pathogen; unknown inoculation_method_, actinomycete_log10_, foc_code_.
 
 ## NOT PROCESSED
 # Enzymatic activities and secondary metabolite.xlsx: in vitro ratings (HCN, IAA, siderophore, cellulase, protease, dual-culture antagonism).
@@ -23,7 +22,8 @@
 
 ## NEW VARIABLES
 # inoculation_method_: field inoculation-method code (M1, M2, M3, M4).
-# actinomycete_log10_: rhizosphere actinomycete population (log10 CFU/g soil) at 28 DAS (field) or end of glasshouse trial.
+# actinomycete_log10_: rhizosphere actinomycete population (log10 CFU/g soil) at 28 DAS (field).
+# actinomycete_log10_gh_: rhizosphere actinomycete population (log10 CFU/g soil) at end of glasshouse trial.
 # foc_code_: glasshouse population file FOC treatment code (1 or 2).
 
 
@@ -81,6 +81,7 @@ Five most promising FOC antagonistic isolates (CAI-24, CAI-121, CAI-127, KAI-32 
 		longitude = 78.275,
 		geo_from_source = FALSE,
 		geo_uncertainty = 2000,
+		geo_source = "gazetteer",
 		crop = "chickpea",
 		variety = "JG-62",
 		seed_treatment = w$seed_treatment,
@@ -116,6 +117,7 @@ Five most promising FOC antagonistic isolates (CAI-24, CAI-121, CAI-127, KAI-32 
 	dfield$longitude[is.na(dfield$longitude)] <- 78.275
 	dfield$geo_from_source[is.na(dfield$geo_from_source)] <- FALSE
 	dfield$geo_uncertainty[is.na(dfield$geo_uncertainty)] <- 2000
+	dfield$geo_source[is.na(dfield$geo_source)] <- "gazetteer"
 	dfield$crop[is.na(dfield$crop)] <- "chickpea"
 	dfield$variety[is.na(dfield$variety)] <- "JG-62"
 	dfield$stress[is.na(dfield$stress)] <- "disease"
@@ -146,6 +148,7 @@ Five most promising FOC antagonistic isolates (CAI-24, CAI-121, CAI-127, KAI-32 
 	dg$longitude <- 78.275
 	dg$geo_from_source <- FALSE
 	dg$geo_uncertainty <- 2000
+	dg$geo_source <- "gazetteer"
 	dg$crop <- "chickpea"
 	dg$treatment <- dg$seed_treatment
 	dg$inoculant <- dg$seed_treatment
@@ -196,7 +199,7 @@ Five most promising FOC antagonistic isolates (CAI-24, CAI-121, CAI-127, KAI-32 
 			country = "India", adm1 = "Telangana", adm2 = "Sangareddy",
 			location = "Patancheru", site = "ICRISAT glasshouse",
 			latitude = 17.511, longitude = 78.275,
-			geo_from_source = FALSE, geo_uncertainty = 2000,
+			geo_from_source = FALSE, geo_uncertainty = 2000, geo_source = "gazetteer",
 			crop = "chickpea", stress = "disease",
 			pathogen = "Fusarium oxysporum f. sp. ciceri",
 			yield_part = "seed", on_farm = FALSE, is_survey = FALSE

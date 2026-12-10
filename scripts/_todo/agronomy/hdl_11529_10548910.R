@@ -3,7 +3,7 @@
 
 ## NOTES
 # Site, soil, and design details come from the bundled paper (Hoque et al. 2023, Field Crops Research, doi:10.1016/j.fcr.2022.108791): BARI Regional Agricultural Research Station (RARS), Jamalpur, Mymensingh, Bangladesh (24.9419 N, 89.9279 E, 21.6 m), split-plot design, 120 m2 plots, loam soil (47.3% sand, 30.0% silt, 22.7% clay, pH 6.2, SOM 0.77%, total N 0.042% = 420 mg/kg).
-# Each row is one season of a cropping sequence. The System Yield sheet reports rice-equivalent yield (REY, t/ha -> kg/ha). For rice, REY equals actual grain yield and is stored in yield; for wheat, maize, and mung bean, yield is left NA and REY is stored in rice_equivalent_yield_kg_ha_ so price-scaled values are not mixed with actual grain yield.
+# Each row is one season of a cropping sequence. The System Yield sheet reports rice-equivalent yield (REY, t/ha -> kg/ha). For rice, REY equals actual grain yield and is stored in yield; for wheat, maize, and mung bean, yield is left NA and REY is stored in rice_equivalent_yield_ so price-scaled values are not mixed with actual grain yield.
 # Sequences from the description: RR rice-rice, RMb rice-mung bean, RW rice-wheat, RM rice-maize, RWMb rice-wheat-mung bean, RMMb rice-maize-mung bean.
 # CT is conventional tillage. CA is untilled. ALT is tilled monsoon rice and untilled winter and spring crops.
 # Monsoon is stored as kharif, winter as rabi, and spring/summer mung bean (March-June) as early wet.
@@ -13,7 +13,7 @@
 
 ## NEW VARIABLES
 # cropping_system_: sequence code from the System Yield sheet.
-# rice_equivalent_yield_kg_ha_: rice-equivalent yield (kg/ha) from the System Yield sheet.
+# rice_equivalent_yield_: rice-equivalent yield (kg/ha) from the System Yield sheet.
 
 ## NOT PROCESSED
 # Calorie and protein yields.
@@ -107,7 +107,7 @@ A field study in northern Bangladesh compared three tillage options and six rice
 			soil_SOM = 0.77,
 			soil_N_total = 420,
 			yield = ifelse(cr == "rice", ry, NA_real_),
-			rice_equivalent_yield_kg_ha_ = ry,
+			rice_equivalent_yield_ = ry,
 			yield_part = ifelse(cr == "mung bean", "seed", "grain"),
 			on_farm = FALSE,
 			is_survey = FALSE,

@@ -44,7 +44,7 @@ The AgriecoH (Agro-equipment and low Herbicide innovation) project, an Ecophyto 
 		project = "AgriecoH",
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "treatment;weeding_method;intercrops;herbicide_used",
+		treatment_vars = "weeding_method;intercrops;herbicide_used",
 		response_vars = "yield;sugar_content;weed_cover;ground_cover",
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",

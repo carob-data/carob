@@ -14,7 +14,6 @@
 # "Upper cort" / "Uper cort" and insecticide names in the organic-fertilizer column were dropped rather than guessed.
 # Season text "Raining season/ 2011" mapped to "wet"; bare year "2011" set to NA.
 # Yield moisture and irrigation were not recorded.
-# write_files: missing carob_contributor, yield_moisture, irrigated; treatment, variety and inoculated have NA; plot_area up to 1250 m2; datespan 10 harvests within 45 days of planting; high cowpea and soybean yields; duplicate coordinates; NA yield.
 
 ## NOT PROCESSED
 # a_general.csv: age, education, farm size, legume flags. gps columns are empty.
@@ -28,7 +27,7 @@
 # f_treatments.csv: what the farmer says they learned.
 # h_soil_data.csv: total carbon, Cu, Mn, Fe, exchangeable acidity.
 # variable_definitions.csv: dictionary.
-# c_use_of_package_1.csv: not read. columns: SN, id, farm_id, plot_size, instanceid. Observation records are missing from d until this file is standardized.
+# c_use_of_package_1.csv: not read. columns: SN, id, farm_id, plot_size, instanceid.
 
 
 carob_script <- function(path) {
@@ -51,7 +50,7 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 		project = "N2Africa",
 		design = NA,
 		data_type = "on-farm experiment",
-		treatment_vars = "treatment;variety;inoculated",
+		treatment_vars = "variety;inoculated;P_fertilizer",
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -241,6 +240,8 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 15000
+	d$geo_source <- "gazetteer"
 	d$fert_kg <- NULL
 	d$OM_kg <- NULL
 

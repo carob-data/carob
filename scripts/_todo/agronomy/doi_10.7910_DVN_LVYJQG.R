@@ -25,18 +25,16 @@
 # Some plots (16DS_23S plots 46-51 etc., 16WS_12S) have NDVI/CT but no harvest record; added with NA yield.
 # One LOP record (16WS_12W plot 21) has no matching plot in the harvest file and is not used.
 # Some GY are 0 (severe drought, failed to flower); kept.
-# Harvest dates not given. write_files: missing harvest_date; NA yield (plots without harvest record); new variables.
+# Harvest dates not given.
 
 ## NEW VARIABLES
 # root_length_density_: root length density by soil depth layer (units probably cm/cm3), long table with depth_top and depth_bottom
 # leaf_osmotic_potential_: flag-leaf osmotic potential (MPa)
-# canopy_temp_: canopy temperature (degrees C), long table
 # variety_set_: genotype group as given in the data (e.g. other breeding lines)
 
 
 
 ## NOT PROCESSED
-# BG02 16WS DSR Lines_LowN.xlsx: not read. sheet Propocol (of 13): BG02 DSR Lines Lysimeter Study -2016WS. Observation records are missing from d until this file is standardized.
 
 carob_script <- function(path) {
 
@@ -163,7 +161,7 @@ By responding to the variable soil environments in which they are grown, the roo
 		trial_id = r4$Experiment,
 		plot_id = as.character(r4$Plot),
 		date = as.character(as.Date(paste0("20", substr(r4$Experiment, 1, 2), "-", r4$Date), "%Y-%d-%b")),
-		canopy_temp_ = r4$CT
+		canopy_temperature = r4$CT
 	)
 	rld <- data.frame(
 		trial_id = rep(r1$Expt1, 4),

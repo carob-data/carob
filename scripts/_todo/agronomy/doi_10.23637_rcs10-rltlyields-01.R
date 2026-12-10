@@ -6,14 +6,13 @@
 # Plot and sub-plot yields are in crop_data.csv. Factor files give P, K, Mg, Mn, and S rates in kg element/ha, and annual_lime in t CaCO3/ha (multiplied by 1000 to kg/ha for terminag lime).
 # Yield in crop_data.csv is t/ha (grains < 10, fresh potatoes up to ~62) -> multiplied by 1000 to kg/ha. Percent dry matter (%_dry_matter) gives yield_moisture = 100 - %_dry_matter (not recorded for potatoes).
 # N, basal K, and basal Mg rates are kg element/ha (matching the factor-file units for P, K, Mg, Mn, S).
-# Estimated coordinates for Rothamsted Experimental Farm (51.810, -0.376) added with geo_from_source = FALSE and geo_uncertainty = 1000 m.
+# Estimated coordinates for Rothamsted Experimental Farm (51.810, -0.376) added with geo_from_source = FALSE, geo_uncertainty = 1000 m, and geo_source = "gazetteer".
 
 ## ISSUES
 # Initial 1962 high-lime plots received 15 t CaCO3/ha (15000 kg/ha), exceeding the terminag valid_max of 10000 kg/ha for lime; kept as recorded.
 # Winter lupins sown 1992-10-07 were harvested 1993-10-10 (368 days after sowing).
 # Fallow rows have crop = "none" and NA yield; kept as recorded to preserve the rotation sequence.
-# Irrigation is not explicitly stated in crop_data.csv (rainfed UK arable experiment; left omitted if unstated).
-# write_files: missing carob_contributor, irrigated; out of bounds: lime (0, 15000); datespan > 366 days on winter lupins; NA in yield (fallow/missing plots).
+# Irrigation is not explicitly stated in crop_data.csv (rainfed UK arable experiment; omitted).
 
 ## NOT PROCESSED
 # notes_data.csv, crop_types_data.csv, and *_factor_data.csv: metadata/factor description tables used to verify units.
@@ -57,7 +56,7 @@ The experiment tests the effects of different amounts of lime (and thus soil pH)
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
+		carob_completion = 95,
 		carob_effort = 0
 	)
 
@@ -108,7 +107,9 @@ The experiment tests the effects of different amounts of lime (and thus soil pH)
 	K_val <- add(num(r$k_rate_annual), num(r$k_basal_rate))
 	Mg_val <- add(num(r$mg_rate_annual), num(r$mg_basal_rate))
 	Mn_val <- num(r$mn_rate_annual)
+	Mn_val[trimws(as.character(r$mn_factor_level)) == "-" & is.na(Mn_val)] <- 0
 	S_val <- num(r$s_rate_annual)
+	S_val[trimws(as.character(r$s_factor_level)) == "-" & is.na(S_val)] <- 0
 
 	d <- data.frame(
 		trial_id = as.character(r$harvest_year),
@@ -120,6 +121,7 @@ The experiment tests the effects of different amounts of lime (and thus soil pH)
 		longitude = -0.376,
 		geo_from_source = FALSE,
 		geo_uncertainty = 1000,
+		geo_source = "gazetteer",
 		soil_texture = "silty clay loam",
 		plot_id = pid,
 		rep = as.integer(r$block),

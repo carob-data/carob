@@ -430,6 +430,8 @@ This experiments were established with different rates of nitrogen in order to g
 		d$longitude[rem] <- -99.250
 		d$geo_from_source[miss] <- FALSE
 	}
+	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
+	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
 	d$record_id <- as.integer(seq_len(nrow(d)))
 	if (!is.null(long) && nrow(long)) {
 		long$record_id <- as.integer(long$row)

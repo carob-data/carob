@@ -9,10 +9,9 @@
 
 ## ISSUES
 # No variety, fertilizer rates, irrigation statement, or exact calendar harvest date in the files.
-# Plot size is "4 m x 3 ridges" (area in m2 not stated) and plant density is not given, so per-plant weights remain per plant.
+# Plot size is "4 m x 3 ridges" (area in m2 not stated) and plant density is not given, so per-plant weights are omitted.
 # Glasshouse root length is ~3400-3900 cm (total scanned root length); root volume is labeled cm2 in source docx.
 # Glasshouse rows have no grain yield (yield is NA on those rows).
-# write_files: missing carob_contributor, irrigated, K/N/P_fertilizer, harvest_date; NA yield on glasshouse plots; unknown per-plant variables and dehydrogenase_.
 
 ## NOT PROCESSED
 # Effect of bacterial isolated from compost and rhizosphere soils.xlsx: in vitro dual-culture antagonism scores.
@@ -22,9 +21,9 @@
 # Agronomic/glasshouse sheet: Nodule weight (mg/plant), Leaf weight (g/plant), Stem weight (g/plant), Pod dry weight (g/plant) — per-plant weights without plant density cannot be converted to weight per unit land area (kg/ha).
 
 ## NEW VARIABLES
-# leaf_area_cm2_: leaf area (cm2/plant).
-# root_length_cm_: scanned total root length (cm/plant).
-# root_volume_cm2_: root volume as labeled in source (cm2/plant).
+# leaf_area_: leaf area (cm2/plant).
+# root_length_: scanned total root length (cm/plant).
+# root_volume_: root volume as labeled in source (cm2/plant).
 # pod_number_plant_: pods per plant (count).
 # dehydrogenase_: soil dehydrogenase activity (ug TPF g-1 soil 24 h-1).
 
@@ -76,6 +75,7 @@ This data set contains replicated observations of selected bacterial isolates (V
 		longitude = 78.275,
 		geo_from_source = FALSE,
 		geo_uncertainty = 2000,
+		geo_source = "gazetteer",
 		crop = "chickpea",
 		treatment = rh$Treatment,
 		seed_treatment = rh$Treatment,
@@ -106,6 +106,7 @@ This data set contains replicated observations of selected bacterial isolates (V
 		longitude = 78.275,
 		geo_from_source = FALSE,
 		geo_uncertainty = 2000,
+		geo_source = "gazetteer",
 		crop = "chickpea",
 		treatment = rgh$Treatment,
 		seed_treatment = rgh$Treatment,
@@ -131,10 +132,10 @@ This data set contains replicated observations of selected bacterial isolates (V
 		record_id = d$record_id[match(paste(ptrial, rp$Treatment, rp$rep, sep="|"), dkey)],
 		DAP = rp$dap,
 		nodule_plant = as.numeric(rp[["Nodule number plant"]]),
-		leaf_area_cm2_ = as.numeric(rp[["Leaf area"]]),
+		leaf_area_ = as.numeric(rp[["Leaf area"]]),
 		plant_height = as.numeric(rp[["Plant height"]]),
-		root_length_cm_ = as.numeric(rp[["Root length"]]),
-		root_volume_cm2_ = as.numeric(rp[["Root volume"]]),
+		root_length_ = as.numeric(rp[["Root length"]]),
+		root_volume_ = as.numeric(rp[["Root volume"]]),
 		pod_number_plant_ = as.numeric(rp[["Pod number"]])
 	)
 

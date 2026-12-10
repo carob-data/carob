@@ -46,9 +46,106 @@ This experiments were established with different rates of nitrogen in order to g
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
+		carob_completion = 85,
 		carob_effort = 0
 	)
+
+	read_gs_wth <- function(files, adm1, default_loc, default_lat, default_lon, coord_fn) {
+		parse_wdate <- function(x) {
+			x <- trimws(as.character(x))
+			out <- rep(NA_character_, length(x))
+			ser <- !is.na(x) & nchar(x) == 5 & !grepl("[^0-9]", x)
+			if (any(ser)) {
+				v <- as.numeric(x[ser])
+				ok <- v > 35000 & v < 50000
+				out[which(ser)[ok]] <- as.character(as.Date(v[ok], origin="1899-12-30"))
+			}
+			iso <- is.na(out) & !is.na(x) & grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}", x)
+			if (any(iso)) out[iso] <- substr(x[iso], 1, 10)
+			dmy <- is.na(out) & !is.na(x) & grepl("^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4}$", x)
+			if (any(dmy)) {
+				parts <- strsplit(x[dmy], "/")
+				a <- vapply(parts, function(p) as.integer(p[1]), 0L)
+				b <- vapply(parts, function(p) as.integer(p[2]), 0L)
+				y <- vapply(parts, function(p) as.integer(p[3]), 0L)
+				y <- ifelse(y < 100L, y + 2000L, y)
+				mdy <- any(b > 12L, na.rm=TRUE) && !any(a > 12L, na.rm=TRUE)
+				mon <- ifelse(mdy, a, b); day <- ifelse(mdy, b, a)
+				ok <- !is.na(mon) & mon >= 1L & mon <= 12L & !is.na(day) & day >= 1L & day <= 31L & y >= 2000L & y <= 2030L
+				dts <- as.Date(sprintf("%04d-%02d-%02d", y[ok], mon[ok], day[ok]), format="%Y-%m-%d")
+				out[which(dmy)[ok]] <- as.character(dts)
+			}
+			out
+		}
+		w_num <- function(x) {
+			x <- trimws(gsub(",", ".", as.character(x)))
+			x[x %in% c("", "-", "NA", "na", "N/A", "SD", "s/d", "#VALUE!", "#DIV/0!")] <- NA_character_
+			bad <- !is.na(x) & grepl("[A-Za-z/]", x)
+			x[bad] <- NA_character_
+			as.numeric(x)
+		}
+		out <- list()
+		for (f in files) {
+			if (!grepl("\\.xlsx$", f)) next
+			sh <- readxl::excel_sheets(f)
+			ws <- sh[grepl("wheather|weather", sh, ignore.case=TRUE)]
+			for (s in ws) {
+				rw <- as.data.frame(carobiner::read.excel(f, sheet=s, col_names=FALSE, col_types="text"))
+				if (nrow(rw) < 5 || ncol(rw) < 3) next
+				# Find header row (contains Date/Dia/Day or Temp/Max) in rows 1..6
+				hrow <- which(apply(rw[1:min(6, nrow(rw)), , drop=FALSE], 1, function(z) any(grepl("^(Date|Dia|Day|Fecha)$", trimws(z), ignore.case=TRUE))))
+				if (!length(hrow)) {
+					# Some sheets have data directly from row 4 with row 3 header
+					hrow <- which(apply(rw[1:min(6, nrow(rw)), , drop=FALSE], 1, function(z) any(grepl("max", z, ignore.case=TRUE))))
+				}
+				if (!length(hrow)) next
+				hrow <- hrow[1]
+				hdr <- trimws(as.character(unlist(rw[hrow, ])))
+				dcols <- which(grepl("^(Date|Dia|Day|Fecha)$", hdr, ignore.case=TRUE))
+				if (!length(dcols)) {
+					# fallback: column immediately before each T.Max column
+					mc <- which(grepl("max", hdr, ignore.case=TRUE))
+					dcols <- mc[mc > 1] - 1L
+				}
+				for (dc in dcols) {
+					if (dc + 2L > ncol(rw)) next
+					# Station name from rows 1..(hrow-1) near column dc..dc+2
+					loc <- default_loc
+					if (hrow > 1L) {
+						cand <- trimws(as.character(unlist(rw[1:(hrow - 1L), max(1L, dc - 1L):min(ncol(rw), dc + 2L)])))
+						cand <- cand[!is.na(cand) & nzchar(cand) & !grepl("^(Municipio|Estaci|JULIO|AGOSTO|JUNIO|MAYO|Date|Dia)", cand, ignore.case=TRUE)]
+						if (length(cand)) loc <- cand[1]
+					}
+					sub <- rw[(hrow + 1L):nrow(rw), , drop=FALSE]
+					dts <- parse_wdate(sub[[dc]])
+					ok <- !is.na(dts)
+					if (!any(ok)) next
+					# Check next 2-3 cols for max/min/rain
+					jend <- min(ncol(rw), dc + 3L)
+					hblk <- tolower(hdr[dc:jend])
+					jmax <- which(grepl("max", hblk))[1]
+					jmin <- which(grepl("min", hblk))[1]
+					jrain <- which(grepl("rain|lluvia|prec", hblk))[1]
+					tmax <- if (!is.na(jmax)) w_num(sub[[dc + jmax - 1L]][ok]) else w_num(sub[[dc + 1L]][ok])
+					tmin <- if (!is.na(jmin)) w_num(sub[[dc + jmin - 1L]][ok]) else w_num(sub[[dc + 2L]][ok])
+					prec <- if (!is.na(jrain)) w_num(sub[[dc + jrain - 1L]][ok]) else rep(NA_real_, sum(ok))
+					cc <- coord_fn(loc, default_lat, default_lon)
+					w <- data.frame(
+						country = "Mexico", adm1 = adm1, location = loc,
+						latitude = cc[1], longitude = cc[2],
+						geo_from_source = FALSE, geo_uncertainty = 10000, geo_source = "gazetteer",
+						date = dts[ok], tmax = tmax, tmin = tmin, prec = prec
+					)
+					w <- w[!(is.na(w$tmax) & is.na(w$tmin) & is.na(w$prec)), ]
+					if (nrow(w)) out[[length(out) + 1L]] <- w
+				}
+			}
+		}
+		if (!length(out)) return(NULL)
+		w <- do.call(rbind, out)
+		if (all(is.na(w$prec))) w$prec <- NULL
+		w[!duplicated(w[, c("location", "date")]), ]
+	}
 
 	num <- function(x) {
 		x <- trimws(as.character(x))
@@ -138,13 +235,23 @@ This experiments were established with different rates of nitrogen in order to g
 	}
 
 	oxide_kg <- function(txt, oxide, div) {
-		txt <- txt[1]
-		if (is.na(txt) || !nzchar(txt) || txt == "-") return(NA_real_)
-		if (!grepl(oxide, txt, ignore.case=TRUE)) return(NA_real_)
-		if (grepl("treatment", txt, ignore.case=TRUE)) return(NA_real_)
+		txt <- trimws(as.character(txt[1]))
+		if (is.na(txt) || !nzchar(txt)) return(NA_real_)
+		if (txt == "-") return(0)
+		if (grepl("treatment|tratamiento", txt, ignore.case=TRUE)) return(NA_real_)
 		hit <- regexpr("[0-9]+(\\.[0-9]+)?", txt)
 		if (hit < 1) return(NA_real_)
-		as.numeric(substr(txt, hit, hit + attr(hit, "match.length") - 1)) / div
+		val <- as.numeric(substr(txt, hit, hit + attr(hit, "match.length") - 1))
+		if (grepl(oxide, txt, ignore.case=TRUE)) return(val / div)
+		if (oxide == "P2O5") {
+			if (grepl("triple|\\bSCT\\b", txt, ignore.case=TRUE)) return(val * 0.1923)
+			if (grepl("simple|SPFS", txt, ignore.case=TRUE)) return(val * 0.0873)
+			if (grepl("diamon|\\bDAP\\b", txt, ignore.case=TRUE)) return(val * 0.201)
+		}
+		if (oxide == "K2O") {
+			if (grepl("cloruro|\\bKCl\\b", txt, ignore.case=TRUE)) return(val * 0.498)
+		}
+		NA_real_
 	}
 
 	site_info <- function(f) {
@@ -325,11 +432,14 @@ This experiments were established with different rates of nitrogen in order to g
 	if (all(is.na(d$land_prep_method))) d$land_prep_method <- NULL
 	if (all(is.na(d$irrigation_dates))) d$irrigation_dates <- NULL
 	if (all(is.na(d$planting_date))) d$planting_date <- NULL
+	d$geo_uncertainty <- 10000
+	d$geo_source <- "gazetteer"
+	wth <- read_gs_wth(ff, "Hidalgo", "Atotonilco El Grande", 20.287, -98.668, function(loc, dlat, dlon) { k <- tolower(loc); if (grepl("tulancingo|huajomulco", k)) c(20.083, -98.369) else if (grepl("acaxochit", k)) c(20.160, -98.203) else if (grepl("metepec", k)) c(20.238, -98.320) else c(dlat, dlon) })
 	long <- do.call(rbind, long_list)
 	if (is.null(long) || nrow(long) == 0) {
 		d$record_id <- NULL
-		carobiner::write_files(path, meta, d)
+		if (is.null(wth)) carobiner::write_files(path, meta, d) else carobiner::write_files(path, meta, d, wth=wth)
 	} else {
-		carobiner::write_files(path, meta, d, long=long)
+		if (is.null(wth)) carobiner::write_files(path, meta, d, long=long) else carobiner::write_files(path, meta, d, long=long, wth=wth)
 	}
 }

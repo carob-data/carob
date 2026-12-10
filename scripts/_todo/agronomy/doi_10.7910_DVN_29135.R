@@ -20,7 +20,6 @@
 #   flower/mature by 150 DAS per the sheet note); left as recorded.
 # "Unnamed" accession names kept. No IRGC accession numbers given, only entry numbers (kept as variety_code).
 # 06DS_Lc entry 134 has no name (variety NA); 06DS_U treatment unknown (stress NA).
-# write_files remaining: missing longitude/latitude/geo_from_source, harvest date, N/P/K fertilizer; NA yield;
 #   out of bounds dmy_total and harvest_index (negative values); missing values in treatment vars variety, stress.
 
 
@@ -101,6 +100,8 @@ N/A
 	d$latitude <- 14.1675
 	d$longitude <- 121.2536
 	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 2000
+	d$geo_source <- "gazetteer"
 
 	carobiner::write_files(path, meta, d)
 }

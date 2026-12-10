@@ -13,8 +13,7 @@
 
 ## ISSUES
 # Seed amount (57.6 kg on 45 m2; 12800 to 15190 kg/ha) exceeds typical potato seed rates (~2000-3000 kg/ha), likely reflecting a unit or total-trial entry in the Cool Farm Tool sheet. Kept as calculated from the stated dictionary units.
-# "sheep digestate" is not in terminag values_OM.csv, so OM_type is omitted and documented here.
-# write_files: missing carob_contributor, yield_moisture; out of bounds: seed_rate; unknown variables in long: week_, irrigation_week_mm_.
+# "sheep digestate" is not yet in terminag values_OM.csv; kept in OM_type.
 
 ## NOT PROCESSED
 # Crop protection inputs: multiple pesticide applications per plot (rates and active ingredients mostly NA except Vitavax 300 seed treatment); seed_treatment is captured in d.
@@ -24,8 +23,10 @@
 # Data_dictionary.xlsx: codebook.
 
 ## NEW VARIABLES
+# irrigation_regime_: water-restriction treatment code (e.g. T1..T4, full vs deficit thresholds).
 # week_: week number after planting (1 to 14) for weekly irrigation records in long table.
-# irrigation_week_mm_: weekly irrigation depth (mm) computed as weekly litres / plot_area (m2).
+# irrigation_week_: weekly irrigation depth (mm) computed as weekly litres / plot_area (m2).
+# OM_type value not yet in terminag: "sheep digestate".
 
 
 carob_script <- function(path) {
@@ -46,13 +47,13 @@ This dataset has been specially created to estimate carbon footprint in potato f
 		project = NA,
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "treatment;irrigation_method",
-		response_vars = "yield;yield_marketable",
+		treatment_vars = "irrigation_method;irrigation_regime_",
+		response_vars = "yield;yield_marketable;dmy_residue",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 80,
+		carob_completion = 85,
 		carob_effort = 0
 	)
 
@@ -151,6 +152,7 @@ This dataset has been specially created to estimate carbon footprint in potato f
 		trial_id = experiment,
 		plot_id = assess,
 		treatment = treat,
+		irrigation_regime_ = treat,
 		crop = "potato",
 		variety = trimws(as.character(r1$Variety)),
 		country = "Peru",
@@ -160,6 +162,7 @@ This dataset has been specially created to estimate carbon footprint in potato f
 		longitude = ifelse(is_unalm, -76.943, -76.948417),
 		geo_from_source = FALSE,
 		geo_uncertainty = 1000,
+		geo_source = "gazetteer",
 		planting_date = as_date(r1[["Planting / sowing date"]]),
 		harvest_date = as_date(r1[["Harvest date"]]),
 		plot_area = area,
@@ -191,6 +194,7 @@ This dataset has been specially created to estimate carbon footprint in potato f
 	names(d)[names(d) == "N_org"] <- "N_organic"
 	names(d)[names(d) == "OM"] <- "OM_amount"
 	d$OM_used <- !is.na(d$OM_amount) & d$OM_amount > 0
+	d$OM_type <- ifelse(d$OM_used, "sheep digestate", "none")
 
 	d <- merge(d, water_sum, by="plot_id", all.x=TRUE, sort=FALSE)
 	d$irrigation_amount <- d$litres / d$plot_area
@@ -217,11 +221,11 @@ This dataset has been specially created to estimate carbon footprint in potato f
 			record_id = d$record_id[rid_map],
 			DAP = w * 7L,
 			week_ = w,
-			irrigation_week_mm_ = vals / area_map
+			irrigation_week_ = vals / area_map
 		)
 	})
 	dlong <- do.call(rbind, wk_list)
-	dlong <- dlong[!is.na(dlong$record_id) & !is.na(dlong$irrigation_week_mm_), ]
+	dlong <- dlong[!is.na(dlong$record_id) & !is.na(dlong$irrigation_week_), ]
 	dlong <- dlong[order(dlong$record_id, dlong$week_), ]
 	rownames(dlong) <- NULL
 

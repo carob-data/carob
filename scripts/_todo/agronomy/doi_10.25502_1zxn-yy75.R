@@ -21,7 +21,6 @@
 # A few harvest rows have no match in a_general.csv. Country is Nigeria for those rows. Elevation includes 21611 m.
 # SSP on a small harvested area gives P_fertilizer up to about 2331 kg/ha. That rate was left as calculated.
 # Yield moisture and irrigation were not recorded.
-# write_files: missing carob_contributor, yield_moisture, irrigated; treatment, variety and inoculated have NA; elevation and P_fertilizer out of bounds; datespan 7 harvests within 45 days of planting; high cowpea, groundnut and soybean yields; duplicate coordinates; NA yield, latitude, longitude.
 
 ## NOT PROCESSED
 # a_family_composition.csv, a_livestock.csv, a_technician.csv, a_inputs.csv: household, livestock, enumerator, input purchases.
@@ -58,7 +57,7 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 		project = "N2Africa",
 		design = NA,
 		data_type = "on-farm experiment",
-		treatment_vars = "treatment;variety;inoculated",
+		treatment_vars = "variety;inoculated;P_fertilizer",
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -273,5 +272,7 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	d$fert_kg <- NULL
 	d$OM_kg <- NULL
 
+	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
+	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
 	carobiner::write_files(path, meta, d)
 }

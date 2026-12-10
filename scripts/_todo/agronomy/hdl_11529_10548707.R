@@ -12,6 +12,9 @@
 # Nitrogen columns are not rates.
 # Cotton yield is stored as seed. The sheet does not say lint or seed cotton.
 
+## NEW VARIABLES
+# tillage_system_: conventional vs conservation agriculture comparison group
+
 ## NOT PROCESSED
 # Partial-factor productivity, water, cost, net return, and their standard deviations.
 # Treatment codes and soil-texture codes.
@@ -36,7 +39,7 @@ Agriculture’s contribution to the Sustainable Development Goals requires clima
 		project = NA,
 		design = NA,
 		data_type = "compilation",
-		treatment_vars = "treatment",
+		treatment_vars = "tillage_system_",
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -118,6 +121,7 @@ Agriculture’s contribution to the Sustainable Development Goals requires clima
 
 	d <- rbind(d1, d2)
 	d <- d[!is.na(d$yield), ]
+	d$tillage_system_ <- d$treatment
 	d$country[grepl("Sheikhupura|Sialkot", d$location, ignore.case=TRUE)] <- "Pakistan"
 	d$is_survey <- FALSE
 	d$geo_from_source <- FALSE

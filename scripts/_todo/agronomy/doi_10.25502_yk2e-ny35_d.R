@@ -19,8 +19,6 @@
 # No PostApplWAT column, so herbicide_timing is omitted. No fertilizer, variety, or irrigation. No publication DOI.
 # The header shift should be confirmed by the data owner; the mapping above is from matching UniqueIDs to the all-locations file.
 # cyprosulfamide stays unspaced; the vocabulary entry has a leading space.
-# write_files: missing carob_contributor, yield, yield_moisture, yield_part, irrigated, N/P/K, planting_date, harvest_date;
-#   unknown rate variables; invalid term cyprosulfamide.
 
 ## NOT PROCESSED
 # Id: row number.
@@ -29,8 +27,8 @@
 # The column labelled PlotNo is the pre-emergence treatment, which is processed under that meaning.
 
 ## NEW VARIABLES
-# pre_herbicide_l_ha_: pre-emergence product rate (L/ha).
-# post_herbicide_l_ha_: post-emergence product rate (L/ha). NA for Paraquat, hoe, and untreated.
+# pre_herbicide_rate_: pre-emergence product rate (L/ha).
+# post_herbicide_rate_: post-emergence product rate (L/ha). NA for Paraquat, hoe, and untreated.
 
 
 carob_script <- function(path) {
@@ -132,12 +130,14 @@ Monsoon Active [foramsulfuron-sodium + thiecarbazone-methyl + cyprosulfamide ] w
 		herbicide_product = product,
 		herbicide_used = product != "none",
 		herbicide_times = as.integer((pre_ai != "none") + (post_ai != "none")),
-		pre_herbicide_l_ha_ = l_ha(pretreat),
-		post_herbicide_l_ha_ = l_ha(posttreat),
+		pre_herbicide_rate_ = l_ha(pretreat),
+		post_herbicide_rate_ = l_ha(posttreat),
 		weeding_times = as.integer(pmax(hoe_n(pretreat), hoe_n(posttreat))),
 		on_farm = FALSE,
 		is_survey = FALSE,
-		geo_from_source = FALSE
+		geo_from_source = FALSE,
+		geo_uncertainty = 2000,
+		geo_source = "gazetteer"
 	)
 	d$weeding_done <- d$weeding_times > 0
 	d$weeding_method <- ifelse(d$weeding_done, "hoe", NA_character_)

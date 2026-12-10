@@ -23,11 +23,8 @@
 # Fertilizer "40-40-40 kg/ha NPK" converted from N-P2O5-K2O (standard IRRI 14-14-14 complete fertilizer convention) to elemental P (40/2.29) and K (40/1.2051).
 # Lysimeter (greenhouse) and gel-imaging (growth chamber) data from the paper are not in this dataset.
 # Duke University (co-author institute) not in the data_organization vocabulary; only IRRI used.
-# write_files remaining: missing harvest_date; NA yield (1 record); unknown (new) variables.
 
 ## NEW VARIABLES
-# tillers_plant_: number of tillers per plant at maturity
-# canopy_temperature_: canopy temperature (C), drought plots only
 # maturity_group_: E (early) or L (late) maturity group, which determined the timing of the drought treatment
 # root_length_density_: root length density (cm/cm3) by depth layer in long table
 # fine_root_: fine roots (%) by depth layer in long table
@@ -83,8 +80,8 @@ water use related traits, flowering time and root system architecture in the fie
 		treatment = r$Trt,
 		stress = ifelse(r$Trt == "S", "drought", "none"),
 		yield = r$GY,
-		tillers_plant_ = r$Tiller,
-		canopy_temperature_ = r$CT,
+		tiller_number = r$Tiller,
+		canopy_temperature = r$CT,
 		flowering_days = r$DTF,
 		dmy_residue = r$SDW * 10,
 		root_shallow_ = r[["%shallow root"]],

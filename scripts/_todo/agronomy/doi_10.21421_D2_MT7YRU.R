@@ -21,10 +21,7 @@
 # The sheet never says whether biomass is fresh or dry. Dry matter is an assumption from the harvest index, and it should be confirmed.
 # Radiation is assumed to be MJ/m2 before converting to kJ/m2. Confirm for the years whose weather sheet does not name the unit.
 # adm1 and adm2 are not in the files.
-# carob_contributor is unset until someone has read this script.
-# write_files: missing carob_contributor, yield_moisture, latitude, longitude; unknown panicle_yield_, sla_; dmy_stems up to 20242 (limit 20000); long-table dmy_residue up to 272974 and dmy_total up to 392652; sorghum yield 20708 flagged high; NA yield; harvest columns are also on the long table.
 # Plants with no grain weight are kept. Flowering dates outside the terminag range are kept as recorded.
-# No latitude or longitude, and no field name. Do not copy coordinates from another year.
 # Ammonium phosphate has no grade. MAP at 11% N and 26.9% P is an assumption. N is a single rate (91 kg/ha).
 # Both treatments are well watered, so stress is not set.
 # Sixteen irrigation dates are recorded. The amounts sum to about 374-382 mm. The method is not named.
@@ -34,20 +31,18 @@
 # Culm splits (Main Plant, Main stem, Tiller 1-3, All tillers, and the MS-, T1-, T2-, T3-, AT-, NT- columns): the same biomass measurements already taken from the total-crop columns.
 # g/plant columns where the matching kg/ha column was used.
 # Field plan: a spatial layout, not the measurements.
-# Soil bulk density workbook: can weights and fresh and dry soil by depth. It is not one bulk density per plot, and core volume was not calculated.
 # Soil chemistry sheets inside the complete workbook.
 # Genotype glossary: the variety names used here are already on the experiment sheet.
 # Weather wind, evaporation and sunshine. The 2014-15 wind column is labeled km/h. Julian day repeats the date.
 # Plot-details genotypes that were never sampled in the experiment or growth sheets.
 # Complete dataset workbook: it duplicates the standalone experiment, growth, plot and weather files.
-# 3.Soil bulk density.xlsx: not read. sheet Soil bulk density: depth, frsh-wt, dry-wt, can-wt, plot, sampling-dt. Observation records are missing from d until this file is standardized.
-# 5.Field plan.xlsx: not read. sheet Field plan: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, .... Observation records are missing from d until this file is standardized.
 
 ## NEW VARIABLES
+# water_regime_, N_regime_, density_regime_: explicit factorial treatment levels unpacked from treatment code (when varied)
+# soil_sample_plot_: plot or field-corner label for multi-depth soil moisture (soil_GWC) samples in long table
 # grain_number_: grains per plant, total crop
 # sla_: specific leaf area (cm2/g)
 # panicle_yield_: panicle weight (kg/ha)
-# tiller_number_: tillers per plant
 # grain_seq_, stover_seq_, biomass_total_seq_: sequential plant-level grain, stover, and total biomass (kg/ha) in long table
 # Kept only when that sheet has the measurement.
 
@@ -106,13 +101,9 @@ Sequential observations of agronomical important traits during cropping season f
 	parse_ll <- function(x) {
 		if (is.numeric(x)) return(as.numeric(x))
 		x <- trimws(as.character(x))
-		x[x %in% c("", "NA", "NaN")] <- NA_character_
-		out <- rep(NA_real_, length(x))
-		ok <- !is.na(x) & grepl("[0-9]", x)
 		cleaned <- gsub("[^0-9.\\-]", "", x)
-		good <- ok & grepl("^-?[0-9]+(\\.[0-9]+)?$", cleaned)
-		out[good] <- as.numeric(cleaned[good])
-		out
+		cleaned[is.na(x) | !nzchar(cleaned) | cleaned %in% c("-", ".")] <- NA_character_
+		as.numeric(cleaned)
 	}
 	
 	# Dates are Excel serials, day-of-year (rabi spans two calendar years), or d-m-yyyy.
@@ -605,7 +596,7 @@ Sequential observations of agronomical important traits during cropping season f
 			grain100 = g100,
 			grain_number_ = gno,
 			sla_ = sla,
-			tiller_number_ = till,
+			tiller_number = till,
 			density_m2 = dens
 		)
 		out <- out[!is.na(out$plot_id) & !grepl("[A-Za-z]", out$plot_id), ]
@@ -676,7 +667,139 @@ Sequential observations of agronomical important traits during cropping season f
 		)
 	}
 	
-	rabi_records <- function(exp_file, gro_file, plot_file = NA, wth_file = NA, exp_sheet = 1, gro_sheet = 1) {
+	read_sbd <- function(f, start_year) {
+		g <- read_grid(f)
+		g[] <- lapply(g, as.character)
+		nc <- ncol(g); nr <- nrow(g)
+		parse_dep <- function(s) {
+			s <- gsub("\\s*(cm|cms)\\s*$", "", tolower(trimws(s)))
+			s <- gsub("\\s+to\\s+", "-", s)
+			ok <- grepl("^[0-9]+\\s*-\\s*[0-9]+$", s)
+			top <- rep(NA_real_, length(s)); bot <- rep(NA_real_, length(s))
+			if (any(ok)) {
+				p <- strsplit(gsub("\\s+", "", s[ok]), "-", fixed = TRUE)
+				top[ok] <- as.numeric(vapply(p, `[`, character(1), 1))
+				bot[ok] <- as.numeric(vapply(p, `[`, character(1), 2))
+			}
+			list(ok = ok, top = top, bot = bot)
+		}
+		# Case 1: tidy 5-6 col table (7M3MZT, IVTYAR, LHM7NX, MT7YRU)
+		h1 <- norm_txt(unlist(g[1, ]))
+		if (any(grepl("depth", h1)) && any(grepl("frsh|frs", h1)) && any(grepl("dry", h1))) {
+			c_dep <- grep("depth", h1)[1]
+			c_fr  <- grep("frsh|frs", h1)[1]
+			c_dr  <- grep("dry", h1)[1]
+			c_cn  <- grep("can", h1)[1]
+			c_pl  <- grep("plot", h1)[1]
+			c_dt  <- grep("dt|date", h1)[1]
+			dat <- g[-1, , drop = FALSE]
+			dp <- parse_dep(dat[[c_dep]])
+			fr <- num_clean(dat[[c_fr]]); dr <- num_clean(dat[[c_dr]]); cn <- num_clean(dat[[c_cn]])
+			ok <- dp$ok & !is.na(fr) & !is.na(dr) & !is.na(cn) & (dr > cn) & (fr >= dr)
+			if (!any(ok)) return(NULL)
+			dt <- if (!is.na(c_dt)) parse_dates(dat[[c_dt]][ok], start_year) else rep(NA_character_, sum(ok))
+			pl <- if (!is.na(c_pl)) trimws(dat[[c_pl]][ok]) else rep(NA_character_, sum(ok))
+			return(data.frame(
+				date = dt,
+				depth_top = dp$top[ok],
+				depth_bottom = dp$bot[ok],
+				soil_sample_plot_ = pl,
+				soil_GWC = 100 * (fr[ok] - dr[ok]) / (dr[ok] - cn[ok]),
+				soil_bd = NA_real_
+			))
+		}
+		# Case 2: transposed depth columns (CAVKGP: FRESH WT / DRY WT / CAN WT rows)
+		c1 <- norm_txt(g[[1]])
+		if (any(c1 == "fresh wt") && any(c1 == "dry wt") && any(c1 == "can wt")) {
+			dp <- parse_dep(unlist(g[1, ]))
+			dcols <- which(dp$ok)
+			frows <- which(c1 == "fresh wt")
+			out <- list()
+			for (fr_i in frows) {
+				if (fr_i + 2 > nr) next
+				dt_i <- parse_dates(g[fr_i, 3], start_year)
+				pl_i <- trimws(g[fr_i, 2])
+				fr <- num_clean(unlist(g[fr_i, dcols]))
+				dr <- num_clean(unlist(g[fr_i + 1, dcols]))
+				cn <- num_clean(unlist(g[fr_i + 2, dcols]))
+				ok <- !is.na(fr) & !is.na(dr) & !is.na(cn) & (dr > cn) & (fr >= dr)
+				if (any(ok)) {
+					out[[length(out) + 1]] <- data.frame(
+						date = rep(dt_i, sum(ok)),
+						depth_top = dp$top[dcols[ok]],
+						depth_bottom = dp$bot[dcols[ok]],
+						soil_sample_plot_ = rep(pl_i, sum(ok)),
+						soil_GWC = 100 * (fr[ok] - dr[ok]) / (dr[ok] - cn[ok]),
+						soil_bd = NA_real_
+					)
+				}
+			}
+			if (length(out)) return(do.call(rbind, out)) else return(NULL)
+		}
+		# Case 3: stacked blocks with DEPTH header rows (HVZ7PB, K3CDTX, S4FIRW)
+		cur_date <- NA_character_
+		cur_plot <- NA_character_
+		c_dep <- c_fr <- c_dr <- c_cn <- c_bd <- NA_integer_
+		out <- list()
+		for (i in seq_len(nr)) {
+			row_v <- unlist(g[i, ])
+			row_n <- norm_txt(row_v)
+			# Detect date line like 'TAKEN ON 15-10-2013' or 'STARTED ON 03 OCT 2011' or '30 MARCH 2015'
+			line_txt <- paste(row_v[!is.na(row_v)], collapse = " ")
+			if (grepl("\\b[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}\\b", line_txt)) {
+				m <- regmatches(line_txt, regexpr("[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}", line_txt))
+				cur_date <- as.character(as.Date(m, format = "%d-%m-%Y"))
+			} else if (grepl("\\b[0-9]{1,2}\\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\s+[0-9]{4}\\b", line_txt, ignore.case = TRUE)) {
+				m <- regmatches(line_txt, regexpr("[0-9]{1,2}\\s+[A-Za-z]+\\s+[0-9]{4}", line_txt))
+				d1 <- as.Date(m, format = "%d %B %Y")
+				if (is.na(d1)) d1 <- as.Date(m, format = "%d %b %Y")
+				if (!is.na(d1)) cur_date <- as.character(d1)
+			}
+			# Detect plot / field corner label
+			if (any(row_n == "plot")) {
+				p_idx <- which(row_n == "plot")[1]
+				if (p_idx < nc && !is.na(row_v[p_idx + 1]) && nzchar(trimws(row_v[p_idx + 1]))) {
+					cur_plot <- trimws(row_v[p_idx + 1])
+				}
+			}
+			if (any(grepl("^(north|south)\\s*(east|west)$", row_n))) {
+				cur_plot <- trimws(row_v[grep("^(north|south)\\s*(east|west)$", row_n)[1]])
+			}
+			# Detect block header row
+			if (any(row_n == "depth") && any(grepl("frsh|fr wt|frs", row_n)) && any(grepl("dry|dr wt", row_n))) {
+				c_dep <- which(row_n == "depth")[1]
+				c_fr  <- grep("frsh|fr wt|frs", row_n)[1]
+				c_dr  <- grep("dry|dr wt", row_n)[1]
+				c_cn  <- grep("can", row_n)[1]
+				c_bd  <- grep("bulk density", row_n)[1]
+				# K3CDTX puts corner label (S W / N W / N E / S E) in col 6 of header row
+				if (nc >= 6 && !is.na(row_v[6]) && grepl("^[ns]\\s*[ew]$", row_n[6])) {
+					cur_plot <- trimws(row_v[6])
+				}
+				next
+			}
+			if (!is.na(c_dep) && !is.na(c_fr) && !is.na(c_dr) && !is.na(c_cn)) {
+				dp <- parse_dep(row_v[c_dep])
+				if (isTRUE(dp$ok)) {
+					fr <- num_clean(row_v[c_fr]); dr <- num_clean(row_v[c_dr]); cn <- num_clean(row_v[c_cn])
+					bd <- if (!is.na(c_bd)) num_clean(row_v[c_bd]) else NA_real_
+					if (!is.na(fr) && !is.na(dr) && !is.na(cn) && dr > cn && fr >= dr) {
+						out[[length(out) + 1]] <- data.frame(
+							date = cur_date,
+							depth_top = dp$top,
+							depth_bottom = dp$bot,
+							soil_sample_plot_ = cur_plot,
+							soil_GWC = 100 * (fr - dr) / (dr - cn),
+							soil_bd = bd
+						)
+					}
+				}
+			}
+		}
+		if (length(out)) do.call(rbind, out) else NULL
+	}
+
+	rabi_records <- function(exp_file, gro_file, plot_file = NA, wth_file = NA, sbd_file = NULL, exp_sheet = 1, gro_sheet = 1) {
 		ex <- build_experiment(exp_file, exp_sheet)
 		d <- ex$d
 		g <- read_growth(gro_file, gro_sheet)
@@ -710,7 +833,7 @@ Sequential observations of agronomical important traits during cropping season f
 		h <- h[order(h$plot_id, h$plant_number_, h$DAP), ]
 		h <- h[!duplicated(paste(h$plot_id, h$plant_number_), fromLast = TRUE), ]
 		meas <- c("yield", "dmy_residue", "dmy_total", "dmy_leaves", "dmy_stems", "panicle_yield_",
-			"LAI", "harvest_index", "seed_weight", "grain_number_", "sla_", "tiller_number_")
+			"LAI", "harvest_index", "seed_weight", "grain_number_", "sla_", "tiller_number")
 		meas <- meas[meas %in% names(h)]
 		d <- merge(d, h[, c("plot_id", "plant_number_", meas)], by = c("plot_id", "plant_number_"), all.x = TRUE)
 	
@@ -738,6 +861,7 @@ Sequential observations of agronomical important traits during cropping season f
 			d$latitude <- 17.511
 			d$longitude <- 78.275
 			d$geo_uncertainty <- 2000
+			d$geo_source <- "gazetteer"
 			geo <- FALSE
 		} else {
 			geo <- TRUE
@@ -804,12 +928,8 @@ Sequential observations of agronomical important traits during cropping season f
 					if (all(grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", z))) {
 						return(as.character(mean(as.Date(z))))
 					}
-					isn <- grepl("^-?[0-9]+(\\.[0-9]+)?$", z)
-					parts <- character()
-					if (any(isn)) parts <- c(parts, as.character(mean(as.numeric(z[isn]))))
-					codes <- unique(z[!isn])
-					parts <- c(parts, codes)
-					if (length(parts) == 1) parts else paste(parts, collapse = "; ")
+					u2 <- unique(z)
+					if (length(u2) == 1) u2 else paste(u2, collapse = "; ")
 				})
 				out[[v]] <- as.character(unname(u[key[keep]]))
 			}
@@ -841,6 +961,17 @@ Sequential observations of agronomical important traits during cropping season f
 		for (v in empty_meas) {
 			if (all(is.na(long[[v]]))) long[[v]] <- NULL
 		}
+		if (!is.null(sbd_file) && file.exists(sbd_file)) {
+			sbd <- read_sbd(sbd_file, ex$start_year)
+			if (!is.null(sbd) && nrow(sbd) > 0) {
+				rid_s <- d$record_id[match(id_chr(sbd$soil_sample_plot_), id_chr(d$plot_id))]
+				rid_s[is.na(rid_s)] <- d$record_id[1]
+				sbd$record_id <- rid_s
+				if (all(is.na(sbd$soil_bd))) sbd$soil_bd <- NULL
+				if (all(is.na(sbd$date))) sbd$date <- NULL
+				long <- carobiner::bindr(long, sbd)
+			}
+		}
 		rownames(long) <- NULL
 
 		wth <- read_weather(wth_file, ex$start_year)
@@ -856,7 +987,7 @@ Sequential observations of agronomical important traits during cropping season f
 			wth$geo_from_source <- geo
 			wth$latitude <- d$latitude[1]
 			wth$longitude <- d$longitude[1]
-			if (!geo) wth$geo_uncertainty <- 2000
+			if (!geo) { wth$geo_uncertainty <- 2000; wth$geo_source <- "gazetteer" }
 			if ("site" %in% names(d)) wth$site <- d$site[1]
 		}
 
@@ -876,7 +1007,8 @@ Sequential observations of agronomical important traits during cropping season f
 	fgro <- pick("1.Growth and development.xlsx")
 	fplot <- pick("4.Plot details.xlsx")
 	fwth <- pick("6.Weather.xlsx")
-	rec <- rabi_records(fexp, fgro, fplot, fwth)
+	fsbd <- pick("3.Soil bulk density.xlsx")
+	rec <- rabi_records(fexp, fgro, fplot, fwth, sbd_file = fsbd)
 	d <- rec$d
 	long <- rec$long
 	wth <- rec$wth
@@ -884,9 +1016,21 @@ Sequential observations of agronomical important traits during cropping season f
 	if ("rep" %in% names(d) && all(is.na(d$rep))) d$rep <- NULL
 	if (!is.null(wth) && "site" %in% names(wth) && all(is.na(wth$site))) wth$site <- NULL
 	# Empty long measurement columns are already dropped inside rabi_records()
-	tv <- c("variety", "treatment")
-	if (length(unique(d$plant_density[!is.na(d$plant_density)])) > 1) tv <- c(tv, "plant_density")
-	if (length(unique(round(d$N_fertilizer[!is.na(d$N_fertilizer)], 1))) > 1) tv <- c(tv, "N_fertilizer")
+	# Unpack explicit treatment factors from treatment codes (water, density, nitrogen regimes)
+	tr_low <- tolower(as.character(d$treatment))
+	wr <- rep(NA_character_, nrow(d))
+	wr[grepl("\\bws\\b|water stress|\\bstress\\b", tr_low)] <- "water stress"
+	wr[grepl("\\bww\\b|well watered|\\bcontrol\\b", tr_low)] <- "well watered"
+	dr <- rep(NA_character_, nrow(d))
+	dr[grepl("\\bhd\\b", tr_low)] <- "high"
+	dr[grepl("\\bld\\b", tr_low)] <- "low"
+	nr <- rep(NA_character_, nrow(d))
+	nr[grepl("\\bhn\\b", tr_low)] <- "high"
+	nr[grepl("\\bln\\b", tr_low)] <- "low"
+	tv <- c("variety")
+	if (length(unique(wr[!is.na(wr)])) > 1) { d$water_regime_ <- wr; tv <- c(tv, "water_regime_") }
+	if (length(unique(d$plant_density[!is.na(d$plant_density)])) > 1) tv <- c(tv, "plant_density") else if (length(unique(dr[!is.na(dr)])) > 1) { d$density_regime_ <- dr; tv <- c(tv, "density_regime_") }
+	if (length(unique(round(d$N_fertilizer[!is.na(d$N_fertilizer)], 1))) > 1) tv <- c(tv, "N_fertilizer") else if (length(unique(nr[!is.na(nr)])) > 1) { d$N_regime_ <- nr; tv <- c(tv, "N_regime_") }
 	resp <- intersect(c("yield", "dmy_total", "dmy_leaves", "dmy_stems", "dmy_residue", "seed_weight", "harvest_index"), names(d))
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
@@ -901,7 +1045,7 @@ Sequential observations of agronomical important traits during cropping season f
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
+		carob_completion = 90,
 		carob_effort = 0
 	)
 

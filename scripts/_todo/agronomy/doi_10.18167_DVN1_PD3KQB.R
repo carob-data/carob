@@ -6,7 +6,7 @@
 # Coordinates, elevation, soil type, soil texture, tree density (trees/ha), and crop rotation ("maize;cotton") are from site_description.csv (Langui 9°08'N 13°06'E, 190 m, Lixisol, loamy sand; Djiddé 9°21'N 13°39'E, 190 m, Luvisol, sandy loam; Bamé 9°04'N 13°35'E, 252 m, Lixisol, loamy sand).
 # Crop measurements are recorded at three radial positions from the tree trunk: 0.5r (under canopy), 2.5r, and 5r (outside canopy).
 # Yield columns are in kg/ha. In Faidherbia maize 2023, total_biomass_kg_ha has values 1.46-13.14 (clearly t/ha next to grain yields of 191-5541 kg/ha) and is multiplied by 1000; in Mixed parkland maize 2024, values are 1133-5759 (already kg/ha). Cotton Density_at_harvest (1.46-4.38 plants/m2) is multiplied by 10000 for plant_density.
-# Cotton yield is seed cotton (with ginning_pct_ around 38-42%); yield_part is set to "lint" for lack of a "seed cotton" term in terminag.
+# Cotton yield is seed cotton (with ginning_outturn_ around 38-42%); yield_part is set to "lint" for lack of a "seed cotton" term in terminag.
 # Soil mineral nitrogen (soil_NH4, soil_NO3, soil_N in mg/kg from soil_nutrient.xlsx), tree height and crown radius (trees_characteristics.xlsx), and cotton HVI fiber quality (fiber_quality.xlsx) are joined onto wide d.
 # Repeated 60- and 90-DAP plant height and SPAD readings (column names SPAD_60/SPAD_90 used over swapped dictionary labels) plus multi-depth monthly soil water (% AWC at 20 and 40 cm from soil_water.xlsx) are stored in long linked via record_id.
 # Daily microclimate (tmin, tmax, temp, rhmn, rhmx, rhum from microclimate.xlsx temperature_and_humidity sheets) is passed via wth.
@@ -25,10 +25,10 @@
 # tree_height_: height of the sampled parkland tree (m)
 # tree_crown_radius_: crown radius of the sampled parkland tree (m)
 # plot_position_: radial distance from tree trunk in crown radii ("0.5r", "2.5r", "5r")
-# plot_distance_m_: physical distance from tree trunk (m)
+# plot_distance_: physical distance from tree trunk (m)
 # boll_density_: cotton boll density at harvest (bolls/m2)
 # boll_weight_: mean cotton boll weight (g)
-# ginning_pct_: cotton ginning out-turn percentage (%)
+# ginning_outturn_: cotton ginning out-turn percentage (%)
 # leaf_area_: measured plant leaf area (cm2)
 # leaf_dry_mass_: measured plant leaf dry mass (g)
 # SLA_: specific leaf area (cm2/g)
@@ -176,7 +176,7 @@ This dataset describes how different tree species (monospecific vs. mixed) influ
 			tree_number = tnum,
 			tree_species_ = tree,
 			plot_position_ = pos,
-			plot_distance_m_ = pdist,
+			plot_distance_ = pdist,
 			crop = crop,
 			yield_part = part,
 			yield = num(r$yield_kg_ha),
@@ -185,7 +185,7 @@ This dataset describes how different tree species (monospecific vs. mixed) influ
 			seed_weight = seed,
 			boll_density_ = bdens,
 			boll_weight_ = bwt,
-			ginning_pct_ = gin,
+			ginning_outturn_ = gin,
 			leaf_area_ = la,
 			leaf_dry_mass_ = ldm,
 			SLA_ = sla,
@@ -356,5 +356,7 @@ This dataset describes how different tree species (monospecific vs. mixed) influ
 	wth$loc_key <- NULL
 	wth <- wth[!is.na(wth$date) & !duplicated(wth[, c("station_id", "date")]), ]
 
+	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
+	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
 	carobiner::write_files(path, meta, d, long=dlong, wth=wth)
 }

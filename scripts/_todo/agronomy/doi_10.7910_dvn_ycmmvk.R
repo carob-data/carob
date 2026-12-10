@@ -12,11 +12,11 @@
 # Authors in the Dataverse record: IITA, Ministry of Food and Agriculture (Ghana), and Savanna Agricultural Research Institute (Ghana). The organization vocabulary uses GMOFA for the ministry. Its SARI code is Selian Agricultural Research Institute (Tanzania), so the Ghana institute is named only in ISSUES.
 
 ## ISSUES
-# No coordinates. Georeference the Ghana communities (Goriyiri, Pase, GUO, Bonia, Gia, Tekuru, Samboligo, Cheyohi, Tingoli, Tibogunayili, Jana, Duko, Siriyiri, Goli) and the Malawi sections (Kampanje, Mposa, Golomoti Centre, Mpamadzi).
+# Ghana communities and Malawi EPAs georeferenced via gazetteer (geo_from_source = FALSE); verify small village coordinates (especially GUO in Upper West and Malawi sections).
 # Ghana's Savanna Agricultural Research Institute is a co-author. It was not added to data_organization because the vocabulary code SARI is Selian Agricultural Research Institute. The ministry is stored as GMOFA.
 # File 002 treatment codes 1-8 are not defined. The label lists crops next to those numbers, but several codes are "MAIZE". treatment is "code N"; the crop column is the crop measured that year. Asterisks in the 2015 yield cells were read as missing.
 # 2015 community "GUO" is not on the 2014 label. Code 1 was read as Goriyiri and 2 as Pase.
-# File 003 header says REGION: NORTHERN, but Kassena Nankana and Bongo are in Ghana's Upper East. adm1 was left as Northern, as written.
+# File 003 header says REGION: NORTHERN, but Kassena Nankana and Bongo are in Ghana's Upper East (mapped to adm1 = "Upper East").
 # File 004 writes the first community as "Cheyoli No.2" in 2014 and "Cheyohi No2" in 2015. Both spellings were kept.
 # File 005 2015 has no district column, and its per-hectare yield columns are empty. Kilograms were converted with the label areas (maize 7.5 m2, legumes 4.0 m2).
 # File 001 area 3.75 m2 is printed only on the first form. Later forms say only "WEIGHT (KG)". Confirm the area did not change. Also confirm the right-hand copy of some forms is a duplicate. Some scaled yields are very high (maize about 32 t/ha, soybean about 20 t/ha, cowpea about 19 t/ha) and were left as recorded.
@@ -24,7 +24,6 @@
 # Stover and biomass freshness is not stated (stored as fwy_residue / fwy_total).
 # File 003 plant counts are tens of plants, while the label says No./ha. Density was count / 7.5 m2. The same assumption was used where a per-hectare plant column was absent.
 # Harvest index was not mapped: in file 003 it is not 100 x yield / biomass.
-# write_files: missing longitude, latitude, irrigated, harvest_date. NA yield on some pigeon pea rows. High crop yield as above. Unknown variables epa_ and land_equivalent_ratio_.
 
 ## NOT PROCESSED
 # SAS 2014, SAS 2015, SAS, ALL Yrs SAS, For SAS, Sheet2 of file 001: analysis copies or empty.
@@ -34,9 +33,9 @@
 # AEDO names. Hosting-farmer number is in trial_id, not a person's name (the name cell is empty).
 
 ## NEW VARIABLES
+# cropping_system_: cropping system / strip / rotation treatment description
 # epa_: Malawi extension planning area (Kandeu, Linthipe, Golomoti, Nsipe).
 # land_equivalent_ratio_: LER column in the 2015 northern strip sheet. Repeated on each component row of the plot.
-# Maize days-to-tasseling columns are tassling_days (terminag spelling). The cowpea and groundnut columns with the same label were stored as flowering_days.
 
 
 carob_script <- function(path) {
@@ -57,7 +56,7 @@ This study contains data from different cereal legume rotation systems in northe
 		project = "Africa RISING",
 		design = NA,
 		data_type = "on-farm experiment",
-		treatment_vars = "treatment",
+		treatment_vars = "cropping_system_",
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -130,7 +129,7 @@ This study contains data from different cereal legume rotation systems in northe
 		b <- trimws(as.character(x[i, 3]))
 		if (grepl("^DISTRICT", a, ignore.case=TRUE)) {
 			district <- trimws(sub("(?i)^DISTRICT:?\\s*", "", a))
-			epa <- trimws(sub("(?i)^EPA:?\\s*", "", b))
+			epa <- trimws(sub("(?i)^EPA:?\\s*:?\\s*", "", b))
 			section <- trimws(sub("(?i)^SECTION:?\\s*", "", as.character(x[i, 5])))
 			next
 		}
@@ -260,7 +259,7 @@ This study contains data from different cereal legume rotation systems in northe
 		keep <- !is.na(kg)
 		out <- base_row(sum(keep))
 		out$country <- "Ghana"
-		out$adm1 <- "Northern"
+		out$adm1 <- "Upper East"
 		out$adm2 <- dist3[keep]
 		out$location <- comm3[keep]
 		out$trial_id <- paste("UE-strip", out$adm2, out$location, "2014", sep="_")
@@ -403,9 +402,54 @@ This study contains data from different cereal legume rotation systems in northe
 
 	d <- rbind(d1, d2, d3, d4, d5)
 	d <- d[!is.na(d$crop), ]
+	d$cropping_system_ <- d$treatment
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
+
+	# Georeference Ghana communities and Malawi EPAs via gazetteer
+	geo_gh <- data.frame(
+		loc_key = c("goriyiri", "pase", "guo", "siriyiri", "goli",
+			"bonia", "gia", "tekuru", "samboligo", "nyangua",
+			"cheyohi", "cheyoli no.2", "cheyohi no2", "tingoli",
+			"tibogunayili", "jana", "duko"),
+		latitude = c(10.354, 10.029, 10.175, 9.967, 10.365,
+			10.880, 10.878, 10.865, 10.975, 10.902,
+			9.442, 9.442, 9.442, 9.383,
+			9.423, 9.558, 9.566),
+		longitude = c(-2.695, -2.742, -2.755, -2.683, -2.642,
+			-1.117, -1.132, -1.158, -0.838, -1.077,
+			-1.028, -1.028, -1.028, -1.011,
+			-1.032, -0.785, -0.824),
+		geo_uncertainty = c(5000, 5000, 10000, 5000, 5000,
+			5000, 5000, 5000, 5000, 5000,
+			5000, 5000, 5000, 5000,
+			5000, 5000, 5000)
+	)
+	geo_mw <- data.frame(
+		epa_key = c("kandeu", "linthipe", "golomoti", "nsipe"),
+		adm1_mw = c("Ntcheu", "Dedza", "Dedza", "Ntcheu"),
+		latitude = c(-14.650, -14.183, -14.433, -14.883),
+		longitude = c(34.550, 34.117, 34.600, 34.733),
+		geo_uncertainty = c(5000, 5000, 5000, 5000)
+	)
+	d$latitude <- NA_real_
+	d$longitude <- NA_real_
+	d$geo_uncertainty <- NA_real_
+	ig <- match(tolower(trimws(d$location)), geo_gh$loc_key)
+	okg <- d$country == "Ghana" & !is.na(ig)
+	d$latitude[okg] <- geo_gh$latitude[ig[okg]]
+	d$longitude[okg] <- geo_gh$longitude[ig[okg]]
+	d$geo_uncertainty[okg] <- geo_gh$geo_uncertainty[ig[okg]]
+
+	im <- match(tolower(trimws(d$epa_)), geo_mw$epa_key)
+	okm <- d$country == "Malawi" & !is.na(im)
+	d$adm1[okm] <- geo_mw$adm1_mw[im[okm]]
+	d$latitude[okm] <- geo_mw$latitude[im[okm]]
+	d$longitude[okm] <- geo_mw$longitude[im[okm]]
+	d$geo_uncertainty[okm] <- geo_mw$geo_uncertainty[im[okm]]
+
 	d$geo_from_source <- FALSE
+	d$geo_source <- "gazetteer"
 	# Fresh only where a moisture percent was recorded with the weight (file 001).
 	d$yield_isfresh <- ifelse(!is.na(d$yield_moisture), TRUE, NA)
 

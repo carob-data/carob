@@ -9,7 +9,6 @@
 
 ## ISSUES
 # Harvest height is empty.
-# write_files: missing variables: yield_moisture, latitude, longitude, irrigated. out of bounds: plot_area (400, 400). invalid terms: yield_part: fiber. NA detected: yield.
 
 ## NEW VARIABLES
 # None.
@@ -35,7 +34,7 @@ On-farm long-term jute trials at Rangpur, Bangladesh, 2015 and 2016.
 		project = "SRFSI",
 		design = NA,
 		data_type = "on-farm experiment",
-		treatment_vars = "treatment",
+		treatment_vars = "land_prep_method",
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -117,5 +116,8 @@ On-farm long-term jute trials at Rangpur, Bangladesh, 2015 and 2016.
 
 	ff <- ff[basename(ff) %in% c("Kharif-I Jute  2015-LT-Kolkondo-Rangpur.xlsx", "Kharif-I Jute  2016 -LT-Kolkondo & Mohonpur-Rangpur.xlsx")]
 	d <- do.call(rbind, lapply(ff, one))
+	d$land_prep_method <- ifelse(grepl("CTJ$", d$treatment), "conventional", ifelse(grepl("ZTJ$", d$treatment), "none", NA_character_))
+	d$geo_uncertainty <- 15000
+	d$geo_source <- "gazetteer"
 	carobiner::write_files(path, meta, d)
 }

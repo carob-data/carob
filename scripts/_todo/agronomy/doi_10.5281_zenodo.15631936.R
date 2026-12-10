@@ -12,9 +12,12 @@
 
 ## ISSUES
 # Requires DBI and RSQLite packages to read the SQLite source file.
-# "Thünen" is not in terminag values_organization.csv; "wood chips" has no exact term in values_OM.csv (OM_type left NA on wood chips rows).
+# "Thünen" is not in terminag values_organization.csv; "wood chips" is not yet in terminag values_OM.csv (kept in OM_type).
 # Confirm units of n_total_content (kg N/m3) and total_weed_biomass (kg/ha) against the OrganicYieldsUP codebook (doi:10.5281/zenodo.15276082).
-# write_files: missing carob_contributor; invalid organization Thünen.
+
+## NEW VARIABLES
+# OM_type value not yet in terminag: "wood chips".
+# data_organization value not yet in terminag: "Thünen".
 
 ## NOT PROCESSED
 # weather_data_monthly_tbl: monthly summary redundant with daily weather_data_daily_tbl.
@@ -111,6 +114,7 @@ The dataset contains yields and field management data of two adjacent randomised
 		longitude = 10.517,
 		geo_from_source = FALSE,
 		geo_uncertainty = 2000,
+		geo_source = "gazetteer",
 		soil_texture = "sandy loam",
 		irrigated = FALSE,
 		on_farm = FALSE,
@@ -124,9 +128,10 @@ The dataset contains yields and field management data of two adjacent randomised
 	d$cover_crop <- ifelse(d$cover_crop_used, "clover", NA_character_)
 
 	d$OM_used <- d$treatment %in% c("champost", "biogas manure", "wood chips") | d$N_organic > 0
-	d$OM_type <- NA_character_
+	d$OM_type <- ifelse(d$OM_used, "liquid manure", "none")
 	d$OM_type[d$treatment == "champost"] <- "compost"
 	d$OM_type[d$treatment == "biogas manure"] <- "liquid manure"
+	d$OM_type[d$treatment == "wood chips"] <- "wood chips"
 	d$OM_used[d$treatment == "without organic fertilisers"] <- FALSE
 	d$OM_type[d$treatment == "without organic fertilisers"] <- "none"
 
@@ -159,7 +164,8 @@ The dataset contains yields and field management data of two adjacent randomised
 		latitude = 53.786,
 		longitude = 10.517,
 		geo_from_source = FALSE,
-		geo_uncertainty = 2000
+		geo_uncertainty = 2000,
+		geo_source = "gazetteer"
 	)
 
 	carobiner::write_files(path, meta, d, wth=wth)

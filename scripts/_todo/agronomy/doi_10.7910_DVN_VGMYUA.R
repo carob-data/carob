@@ -8,12 +8,10 @@
 # Disease SES scores (blast, bacterial blight races) not reshaped; see disease compiled sheet.
 # Some GY cells were "NF"/"Missing"; read as NA.
 # Excel Rep column reads as logical TRUE/NA; omitted.
-# write_files: missing yield_moisture, N/P/K, harvest_date; NA yield.
 
 
 
 ## NOT PROCESSED
-# Drought Donors disease scores compiled 01192024.xlsx: not read. sheet compiled (of 2): Experiment, Designation, IRGC Acc. No., Hazaribag blast nursery SES rating, IRRI blast nursery SES Rating, PXO61, PXO86, PXO79, PXO340, PXO71, PXO112, PXO99, .... Observation records are missing from d until this file is standardized.
 
 carob_script <- function(path) {
 
@@ -94,6 +92,8 @@ Although multi-location testing is rarely used to assess potential donor lines/l
 	)
 	d <- merge(d, geo, by = "site", all.x = TRUE)
 	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 2000
+	d$geo_source <- "gazetteer"
 	d$trial_id <- paste(d$site, d$season_raw, d$treatment, sep = "_")
 	# Season year as planting_date when full date is not given
 	d$planting_date <- gsub("[^0-9]", "", d$season_raw)

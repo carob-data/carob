@@ -46,7 +46,7 @@ This experiments were established with different rates of nitrogen in order to g
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
+		carob_completion = 82,
 		carob_effort = 0
 	)
 
@@ -138,13 +138,23 @@ This experiments were established with different rates of nitrogen in order to g
 	}
 
 	oxide_kg <- function(txt, oxide, div) {
-		txt <- txt[1]
-		if (is.na(txt) || !nzchar(txt) || txt == "-") return(NA_real_)
-		if (!grepl(oxide, txt, ignore.case=TRUE)) return(NA_real_)
-		if (grepl("treatment", txt, ignore.case=TRUE)) return(NA_real_)
+		txt <- trimws(as.character(txt[1]))
+		if (is.na(txt) || !nzchar(txt)) return(NA_real_)
+		if (txt == "-") return(0)
+		if (grepl("treatment|tratamiento", txt, ignore.case=TRUE)) return(NA_real_)
 		hit <- regexpr("[0-9]+(\\.[0-9]+)?", txt)
 		if (hit < 1) return(NA_real_)
-		as.numeric(substr(txt, hit, hit + attr(hit, "match.length") - 1)) / div
+		val <- as.numeric(substr(txt, hit, hit + attr(hit, "match.length") - 1))
+		if (grepl(oxide, txt, ignore.case=TRUE)) return(val / div)
+		if (oxide == "P2O5") {
+			if (grepl("triple|\\bSCT\\b", txt, ignore.case=TRUE)) return(val * 0.1923)
+			if (grepl("simple|SPFS", txt, ignore.case=TRUE)) return(val * 0.0873)
+			if (grepl("diamon|\\bDAP\\b", txt, ignore.case=TRUE)) return(val * 0.201)
+		}
+		if (oxide == "K2O") {
+			if (grepl("cloruro|\\bKCl\\b", txt, ignore.case=TRUE)) return(val * 0.498)
+		}
+		NA_real_
 	}
 
 	site_info <- function(f) {
@@ -322,6 +332,8 @@ This experiments were established with different rates of nitrogen in order to g
 	long <- do.call(rbind, long_list)
 	if (is.null(long) || nrow(long) == 0) {
 		d$record_id <- NULL
+	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
+	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
 		carobiner::write_files(path, meta, d)
 	} else {
 		carobiner::write_files(path, meta, d, long=long)

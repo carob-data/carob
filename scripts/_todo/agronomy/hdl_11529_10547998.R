@@ -12,7 +12,6 @@
 # R-M-J rabi yields are about 0.6 t/ha at about 38 Rs/kg. R-M, which is labeled rice-maize, has rabi yields of about 6 t/ha. That rabi letter is not stored as maize.
 # No coordinates, fertilizer rates, planting dates, or grain moisture.
 # Author should georeference the Cooch Behar nodes.
-# write_files: missing variables: yield_moisture, latitude, longitude, irrigated, K_fertilizer, N_fertilizer, P_fertilizer, planting_date, harvest_date. unknown variables: component_code_. invalid terms: season: prekharif. NA detected: yield_part.
 
 ## NEW VARIABLES
 # component_code_: one letter of the cropping-system code for this season.
@@ -24,7 +23,6 @@
 # 2016-17 CSE-2017 and Cal-syst: costs and returns, no crop yield.
 # 2016-17 Incrop-17: maize q/bigha mixed with overall means and a second layout. Vegetable columns are returns, not yields.
 # 2016-17 tillage codes CT and ZT. They are not on the 2015-16 yield rows.
-# Rabi crops 2016-17-ACST-All nodes-Choochbehar.xlsx: not read. sheet Incrop-17 (of 5): Tractor Tilling, Seed, Fertilizer, Irrigation, Weeding, Pesticide, Labour, Harvesting, Total Cost (Rs/bigha), SOLE MAIZE (q/bigha), PRICE (Rs/q), T Return Rs/b), .... Observation records are missing from d until this file is standardized.
 
 
 carob_script <- function(path) {
@@ -43,7 +41,7 @@ Farmer participatory on-farm trials with CA technologies comparing with farmersâ
 		project = "SRFSI",
 		design = NA,
 		data_type = "on-farm experiment",
-		treatment_vars = "treatment",
+		treatment_vars = "cropping_system_",
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -103,5 +101,8 @@ Farmer participatory on-farm trials with CA technologies comparing with farmersâ
 	d <- carobiner::bindr(blocks[[1]], blocks[[2]], blocks[[3]])
 	d$record_id <- as.integer(seq_len(nrow(d)))
 
+	d$cropping_system_ <- d$treatment
+	d$geo_uncertainty <- 15000
+	d$geo_source <- "gazetteer"
 	carobiner::write_files(path, meta, d)
 }

@@ -8,23 +8,22 @@
 # TSP amounts such as 9gm per 16 m2 give very low P rates; check N2Africa protocol.
 # crop column often blank; filled as common bean from non-missing plot crops.
 # harvest month sometimes missing.
-# write_files: missing yield_moisture; NA yield when area unknown; NA variety/inoculated/fertilizer_type.
 
 
 
 ## NOT PROCESSED
-# a_family_composition.csv: not read. columns: SN, id, farm_id, no_females_0_16_years, no_males_0_16_years, no_females_17_60_years, no_males_17_60_years, no_females_over_60_years, no_males_over_60_years, instanceid. Observation records are missing from d until this file is standardized.
-# a_inputs.csv: not read. columns: SN, id, farm_id, input, quantity, instanceid. Observation records are missing from d until this file is standardized.
-# a_livestock.csv: not read. columns: SN, id, farm_id, livestock, no, instanceid. Observation records are missing from d until this file is standardized.
-# a_technician.csv: not read. columns: SN, SN, id, farm_id, date, name, position, instanceid. Observation records are missing from d until this file is standardized.
-# b_conservation_structure.csv: not read. columns: SN, id, farm_id, conservation_method, instanceid. Observation records are missing from d until this file is standardized.
-# b_info_site_1.csv: not read. columns: SN, id, farm_id, owner_trial_plot, perception_soil_fertility_farmer, fertility_n2africa_plot, soil_drainage, signs_of_soil_erosion_plot, soil_conservation_structures, instanceid. Observation records are missing from d until this file is standardized.
-# c_use_of_package_2.csv: not read. columns: SN, id, farm_id, which_chemicals, brand_chemicals, file_name_plot_scan, active_ingredient, inoculated_legume_on_n2africa_plot, source_inoculant, inoculant_stored_at_farm, way_of_storage, storage_period, .... Observation records are missing from d until this file is standardized.
-# f_farmer_assessment.csv: not read. columns: SN, id, farm_id, plot_no, labour, weediness, pests_diseases, yield, overall, additional_remarks, instanceid. Observation records are missing from d until this file is standardized.
-# g_treatments_1.csv: not read. columns: id, farm_id, information_received_on, how_received. Observation records are missing from d until this file is standardized.
-# g_treatments_2.csv: not read. columns: id, farm_id, most_useful_information, not_so_useful, comments. Observation records are missing from d until this file is standardized.
-# g_treatments_lead_farmer.csv: not read. columns: id, farm_id, new_or_existing_farmer_group, no_farmers_in_group, no_men, no_women, received_training_within_n2africa, why_no_training, trained_other_farmers_in, why_no_farmers_trained, trained_topics, training_methods, .... Observation records are missing from d until this file is standardized.
-# g_treatments_n2africa_plot.csv: not read. columns: SN, id, farm_id, n2africa_plot_like, n2africa_plot_not_like, in_future, apply_n2africa_technologies_in_future, which_n2africa_technologies, other_comments, instanceid. Observation records are missing from d until this file is standardized.
+# a_family_composition.csv: not read. columns: SN, id, farm_id, no_females_0_16_years, no_males_0_16_years, no_females_17_60_years, no_males_17_60_years, no_females_over_60_years, no_males_over_60_years, instanceid.
+# a_inputs.csv: not read. columns: SN, id, farm_id, input, quantity, instanceid.
+# a_livestock.csv: not read. columns: SN, id, farm_id, livestock, no, instanceid.
+# a_technician.csv: not read. columns: SN, SN, id, farm_id, date, name, position, instanceid.
+# b_conservation_structure.csv: not read. columns: SN, id, farm_id, conservation_method, instanceid.
+# b_info_site_1.csv: not read. columns: SN, id, farm_id, owner_trial_plot, perception_soil_fertility_farmer, fertility_n2africa_plot, soil_drainage, signs_of_soil_erosion_plot, soil_conservation_structures, instanceid.
+# c_use_of_package_2.csv: not read. columns: SN, id, farm_id, which_chemicals, brand_chemicals, file_name_plot_scan, active_ingredient, inoculated_legume_on_n2africa_plot, source_inoculant, inoculant_stored_at_farm, way_of_storage, storage_period, ....
+# f_farmer_assessment.csv: not read. columns: SN, id, farm_id, plot_no, labour, weediness, pests_diseases, yield, overall, additional_remarks, instanceid.
+# g_treatments_1.csv: not read. columns: id, farm_id, information_received_on, how_received.
+# g_treatments_2.csv: not read. columns: id, farm_id, most_useful_information, not_so_useful, comments.
+# g_treatments_lead_farmer.csv: not read. columns: id, farm_id, new_or_existing_farmer_group, no_farmers_in_group, no_men, no_women, received_training_within_n2africa, why_no_training, trained_other_farmers_in, why_no_farmers_trained, trained_topics, training_methods, ....
+# g_treatments_n2africa_plot.csv: not read. columns: SN, id, farm_id, n2africa_plot_like, n2africa_plot_not_like, in_future, apply_n2africa_technologies_in_future, which_n2africa_technologies, other_comments, instanceid.
 # variable_definitions.csv: documentation or a codebook, not an observation table.
 
 carob_script <- function(path) {
@@ -223,6 +222,8 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	d$irrigated <- FALSE
 	d$yield_part <- "seed"
 	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 15000
+	d$geo_source <- "gazetteer"
 
 	d$grain_g <- NULL
 	d$area_harvested <- NULL

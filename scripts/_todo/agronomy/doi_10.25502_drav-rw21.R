@@ -26,9 +26,6 @@
 # fwy_stems exceeds 21000 kg/ha on some plots (StmWttha up to about 25.5 t/ha). Left as recorded.
 # cyprosulfamide is not in this file (treatments are codes).
 # No publication DOI.
-# write_files: missing carob_contributor, irrigated, N/P/K, planting_date;
-#   NA yield (Onne, and Ago-Owu maize); out of bounds fwy_stems (up to about 25.5 t/ha);
-#   unknown variables in NEW VARIABLES. sprout_density_ is a sprout count, not shrub_density; maize_density_ is not vine_density.
 
 ## NOT PROCESSED
 # cassava-harvest-intercrop.csv: duplicate of the intercrop rows in cassava-harvest-monocrop.csv.
@@ -220,6 +217,8 @@ Monsoon Active [foramsulfuron-sodium + thiecarbazone-methyl + cyprosulfamide ] w
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 2000
+	d$geo_source <- "gazetteer"
 
 	inter <- d$system == "intercrop"
 	mzrows <- d[inter, ]

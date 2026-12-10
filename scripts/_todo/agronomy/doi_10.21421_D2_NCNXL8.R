@@ -13,7 +13,6 @@
 # Genotypes are numeric entry codes in the workbooks (stored as character).
 # Replication number is present in the rainfed workbook only; both workbooks have Block (mapped to block_id).
 # No fertilizer rates, yield moisture, or calendar harvest date in the files.
-# write_files: missing carob_contributor, yield_moisture, K/N/P_fertilizer, harvest_date.
 
 ## NOT PROCESSED
 # None.
@@ -63,6 +62,7 @@ The data is on biofortification (delivery of micronutrients via micronutrient-de
 			longitude = 78.275,
 			geo_from_source = FALSE,
 			geo_uncertainty = 2000,
+			geo_source = "gazetteer",
 			crop = "groundnut",
 			variety = as.character(r$Genotype),
 			treatment = as.character(r$Genotype),

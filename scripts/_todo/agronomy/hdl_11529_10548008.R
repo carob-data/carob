@@ -43,15 +43,60 @@ Farmer participatory on-farm trials with CA technologies comparing with farmers'
 		project = "SRFSI",
 		design = NA,
 		data_type = "on-farm experiment",
-		treatment_vars = "treatment;variety",
+		treatment_vars = "cropping_system_;variety",
 		response_vars = "yield",
 		carob_contributor = "Fredy Chimire",
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 65,
+		carob_completion = 72,
 		carob_effort = 0,
 		notes = "Field-book coordinates imputed at Rangpur district level; validation-sheet latitude and longitude headers are swapped on most sheets. K.kg.ha is K2O. Jute yield is dry bast fiber stored with yield_part = 'stems'."
 	)
+
+	read_irr <- function(f, site_no, tmnt, seq_id, tmnt_no = NULL) {
+		n <- length(site_no)
+		empty <- data.frame(irrigated=rep(NA, n), irrigation_number=rep(NA_integer_, n), irrigation_amount=rep(NA_real_, n))
+		sh <- readxl::excel_sheets(f)
+		ish <- sh[grepl("irrig", sh, ignore.case=TRUE)]
+		if (!length(ish)) return(empty)
+		ri <- tryCatch(as.data.frame(carobiner::read.excel.hdr(f, sheet=ish[1], skip=4, hdr=2, col_types="text")), error=function(e) NULL)
+		if (is.null(ri) || !nrow(ri)) return(empty)
+		if (!"Site.No" %in% names(ri) && "Unique.Farmer.s.code" %in% names(ri)) ri$Site.No <- ri$Unique.Farmer.s.code
+		if (!"Site.No" %in% names(ri)) return(empty)
+		# drop blank rows
+		keep <- !is.na(ri$Site.No) & nzchar(trimws(as.character(ri$Site.No)))
+		ri <- ri[keep, , drop=FALSE]
+		if (!nrow(ri)) return(empty)
+		dcols <- grep("Date\\.of\\.irrigation|Irrigation\\.[0-9]+_Date", names(ri), ignore.case=TRUE)
+		nirr <- if (length(dcols)) apply(ri[, dcols, drop=FALSE], 1, function(z) sum(!is.na(z) & !(trimws(as.character(z)) %in% c("", "0", "-", "NA", "na")))) else rep(NA_integer_, nrow(ri))
+		wcols <- grep("Irrigation\\.water\\.(ha\\.cm|cm\\.ha)", names(ri), ignore.case=TRUE)
+		iamt <- rep(NA_real_, nrow(ri))
+		if (length(wcols)) {
+			wv <- trimws(as.character(ri[[wcols[1]]]))
+			wv[wv %in% c("", "-", "NA", "na", "#DIV/0!", "#VALUE!", "#REF!")] <- NA_character_
+			# ha-cm to mm (x 10)
+			iamt <- as.numeric(wv) * 10
+		}
+		# match on (Site.No, Tmnt, seq) then fallback to (Site.No, Tmnt.No, seq) or (Site.No, seq)
+		idx <- rep(NA_integer_, n)
+		if (!is.null(tmnt) && "Tmnt" %in% names(ri)) {
+			ri_seq <- ave(seq_len(nrow(ri)), trimws(as.character(ri$Site.No)), trimws(as.character(ri$Tmnt)), FUN=seq_along)
+			idx <- match(paste(trimws(as.character(site_no)), trimws(as.character(tmnt)), seq_id), paste(trimws(as.character(ri$Site.No)), trimws(as.character(ri$Tmnt)), ri_seq))
+		}
+		if (all(is.na(idx)) && !is.null(tmnt_no) && "Tmnt.No" %in% names(ri)) {
+			ri_seq <- ave(seq_len(nrow(ri)), trimws(as.character(ri$Site.No)), trimws(as.character(ri$Tmnt.No)), FUN=seq_along)
+			idx <- match(paste(trimws(as.character(site_no)), trimws(as.character(tmnt_no)), seq_id), paste(trimws(as.character(ri$Site.No)), trimws(as.character(ri$Tmnt.No)), ri_seq))
+		}
+		if (all(is.na(idx))) {
+			ri_seq <- ave(seq_len(nrow(ri)), trimws(as.character(ri$Site.No)), FUN=seq_along)
+			idx <- match(paste(trimws(as.character(site_no)), seq_id), paste(trimws(as.character(ri$Site.No)), ri_seq))
+		}
+		m_nirr <- as.integer(nirr[idx])
+		m_iamt <- iamt[idx]
+		m_nirr[!is.na(m_nirr) & m_nirr == 0 & is.na(m_iamt)] <- NA_integer_
+		m_irr <- ifelse((!is.na(m_nirr) & m_nirr > 0) | (!is.na(m_iamt) & m_iamt > 0), TRUE, ifelse(!is.na(m_iamt) & m_iamt == 0, FALSE, NA))
+		data.frame(irrigated=m_irr, irrigation_number=m_nirr, irrigation_amount=m_iamt)
+	}
 
 	as_date <- function(x) {
 		if (inherits(x, "POSIXt") || inherits(x, "Date")) {
@@ -127,6 +172,7 @@ Farmer participatory on-farm trials with CA technologies comparing with farmers'
 		key <- function(x) paste(x$Site.No, x$Tmnt)
 		ig <- match(key(r1), key(r2))
 		ifr <- match(key(r1), key(r3))
+		irr <- read_irr(f, r1$Site.No, r1$Tmnt, ave(seq_len(nrow(r1)), r1$Site.No, r1$Tmnt, FUN=seq_along), if ("Tmnt.No" %in% names(r1)) r1$Tmnt.No else NULL)
 		sk <- paste(r4$Site.No.Unique.farmer.ID, r4$Tmnt.Short.abbreviation.as.mentioned.in.protocol)
 		isite <- match(key(r1), sk)
 
@@ -186,8 +232,9 @@ Farmer participatory on-farm trials with CA technologies comparing with farmers'
 			seed_rate = take(r1, seq_len(nrow(r1)), c("Seedrate.kg.ha", "Seed.rate")),
 			plot_area = as.numeric(r1$Plot.size.m2),
 			soil_type = as.character(r4$Soil.texture.sand.silt.clay.etc[isite]),
-			irrigation_number = NA_integer_,
-			irrigated = NA,
+			irrigated = irr$irrigated,
+			irrigation_number = irr$irrigation_number,
+			irrigation_amount = irr$irrigation_amount,
 			on_farm = TRUE,
 			is_survey = FALSE
 		)
@@ -310,7 +357,10 @@ Farmer participatory on-farm trials with CA technologies comparing with farmers'
 
 	d <- lapply(f1, fieldbook)
 	d <- lapply(d, drop_gypsum_if_s)
-	d <- do.call(rbind, c(d, list(validation(val))))
+	d <- do.call(carobiner::bindr, c(d, list(validation(val))))
 	d$record_id <- as.integer(seq_len(nrow(d)))
+	d$cropping_system_ <- d$treatment
+	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 15000)
+	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
 	carobiner::write_files(path, meta, d)
 }
