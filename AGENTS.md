@@ -120,7 +120,7 @@ meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 
 ## 6. Units & conversions
 
-- **Yield**: `kg/ha` fresh weight of `yield_part` (`t/ha * 1000`); compute `production / area` when both are given. Set `yield_moisture` (%; check whether the reported yield is adjusted to a standard moisture or is as harvested, and use the moisture of the reported yield) or `yield_isfresh` (when `yield_moisture` is all `NA`, set `yield_isfresh = NA` or `TRUE` per `carobiner` checks).
+- **Yield**: `kg/ha` fresh weight of `yield_part` (`t/ha * 1000`); compute `production / area` when both are given. Set `yield_moisture` (%; check whether the reported yield is adjusted to a standard moisture or is as harvested, and use the moisture of the reported yield) or `yield_isfresh` (when `yield_moisture` is all `NA`, set `yield_isfresh = NA` or `TRUE` per `carobiner` checks).If both gross and marketable yield are reported, `yield` is the gross yield and `yield_marketable` the marketable yield; check which is available for each treatment.
 - **Dry-matter yields**: never attach fresh `100 - DM%` to dry-matter yield (`yield_moisture = 0`, `yield_isfresh = FALSE`; use `dmy_total`/`dmy_residue`/`yield_dry`, or `y_total`/`y_residue` if fresh/dry is unstated).
 - **Equivalent yields (REY, MEY)**: never put price-scaled equivalent yields in `yield` for non-reference crops; use a dedicated column (e.g. `rice_equivalent_yield_`).
 - **Area**: ha (`1 acre = 0.4046863 ha`).
