@@ -36,33 +36,29 @@ An analysis of vitamin C concentration was performed on 29 promising potato clon
 		treatment_vars = "variety",
 		response_vars = "vitamin_C;yield_moisture",
 		notes = NA,
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 70,
-		carob_effort = 0
+		carob_contributor = "Maryam Yahya",
+		carob_date = "2026-12-10",
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5.5",
+		carob_completion = 90,
+		carob_effort = 2
 	)
 
 	f <- ff[basename(ff) == "01_Data_VitaminC_Huancayo_Set5_2007.xlsx"]
 	r <- carobiner::read.excel(f, na=c("", "NA", "-"))
 	names(r) <- trimws(names(r))
-	acc <- trimws(as.character(r[["Accession name"]]))
-	acc[!nzchar(acc)] <- NA_character_
 	instn <- trimws(as.character(r$INSTN))
-	variety <- ifelse(is.na(acc), instn, acc)
-
 	d <- data.frame(
 		trial_id = "LaVictoria_2007",
 		crop = "potato",
-		variety = variety,
-		variety_code = instn,
-		treatment = variety,
+		variety = instn,
+		variety_population = trimws(as.character(r[["Accession name"]])),
+		treatment = instn,
 		rep = as.integer(r$REP),
-		country = "Peru",
-		adm1 = "Junín",
-		adm2 = "Huancayo",
-		adm3 = "San Agustin",
-		location = "La Victoria",
+		country = sub("Perú", "Peru", trimws(r$Country)),
+		adm1 = trimws(r$Departament),
+		adm2 = trimws(r$Province),
+		adm3 = trimws(r$District),
+		location = trimws(r$Locality),
 		elevation = 3216,
 		# Identification sheet of TVIT200712_LAVICT_Set_5.xls
 		latitude = -12.0264,
@@ -78,7 +74,14 @@ An analysis of vitamin C concentration was performed on 29 promising potato clon
 		vitamin_C = as.numeric(r$ASC_FW),
 		yield_moisture = 100 - as.numeric(r$PDM),
 		on_farm = FALSE,
-		is_survey = FALSE
+		is_survey = FALSE,
+		irrigated = NA,
+		N_fertilizer = as.numeric(NA),
+		P_fertilizer = as.numeric(NA),
+		K_fertilizer = as.numeric(NA),
+		yield_part = "tubers",
+		yield = as.numeric(NA),
+		yield_isfresh = TRUE
 	)
 
 	carobiner::write_files(path, meta, d)
