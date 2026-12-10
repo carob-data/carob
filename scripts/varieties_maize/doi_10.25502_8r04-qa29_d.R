@@ -18,7 +18,6 @@
 # Plot size given only for the low/high N trials (2 rows x 5 m); lodging and ear rot counts of other trials not converted.
 
 ## NEW VARIABLES
-# variety_development_year: year the hybrid was developed
 # ear_plant: ears per plant (ears / plants harvested), ratio
 # stay_green: stay-green score, 1 = < 10% leaf area dead, 9 = > 80% dead
 # rotten_cob_density: ears with rot, cobs/ha
@@ -26,7 +25,7 @@
 # stalk_lodged_density: stalk-lodged plants, plants/ha
 
 ## NOT PROCESSED
-# Period: breeding period (1-3), derived from Dev_Year (variety_development_year).
+# Period: breeding period (1-3), derived from Dev_Year (variety_release_year).
 # ENV: environment number within each file; follows from LOC and YEAR.
 # CO1, CO2 (emerged Striga plants per plot): plot area of the Striga trials not stated, not converted to per ha. STRC0_1, STRC0_2: transformed counts.
 # RL, SL, E_ROT (counts per plot) of trials without stated plot size: no per-plot variables.
@@ -92,7 +91,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		plot = r1$PLOT,
 		variety_code = as.character(r1$Entry),                       # entry number (codebook: ENTRY, genotypes)
 		variety = trimws(r1$Pedigree),
-		variety_development_year = as.integer(r1$Dev_Year),          # codebook: year in which the hybrids were developed
+		variety_release_year = as.integer(r1$Dev_Year),              # codebook: year in which the hybrids were developed
 		yield = r1$YIELD,                                            # kg/ha (codebook)
 		anthesis_days = r1$POLLEN,                                   # days to 50% anthesis
 		silking_days = r1$DYSK,                                      # days to 50% silk
@@ -136,7 +135,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		plot = r2$PLOT,
 		variety_code = as.character(r2$Entry),
 		variety = trimws(r2$Pedigree),
-		variety_development_year = as.integer(r2$Dev_Year),
+		variety_release_year = as.integer(r2$Dev_Year),
 		yield = r2$YIELD,
 		anthesis_days = r2$POLLEN,
 		silking_days = r2$DYSK,

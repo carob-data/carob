@@ -14,19 +14,19 @@
 # Low N: "60 kg/ha each of single superphosphate (P2O5) and muriate of potash (K2O)": product or oxide unclear; P and K left NA.
 # Optimal basal fertilizer (30 N, 60 P2O5, 60 K2O) product not named; fertilizer_type "unknown;urea".
 # Kadawa: paper gives 11 deg 45 N, 8 deg 45 E (about 35 km east of Kadawa); IAR Kadawa station coordinates from another paper used.
+# Extreme raw values kept as reported: optimal.csv KDWOP plot 1015 has yield = 50104 kg/ha (FWT = 15 kg, likely 1.5); CDHS KDW plot 1059 has plant_height = 1333 cm (likely 133).
 
 ## NEW VARIABLES
-# ear_plant: ears per plant (ears / plants harvested), ratio
-# grain_moisture: grain moisture at harvest, %
 # stay_green: stay-green score at 70 DAP, 1 = all leaves green, 9 = all dead
 # tassel_blast: tassel blast score during flowering
 # leaf_firing: leaf firing score during flowering
-# harvest_plant_density: plants at harvest, plants/ha
 
 ## NOT PROCESSED
 # RLSTAT, SLSTAT: log10(count + 1) transformations of RL and SL.
 # RL, SL, E_ROT (counts per plot): given as % in root_lodging, stalk_lodging and disease_incidence.
-# GWT, FWT (grain and ear weight per plot): yield is given in YIELD.
+# GWT, FWT, MOIST (grain/ear weight and harvest grain moisture per plot): yield is given in YIELD at 15% moisture.
+# PHARV (plants harvested per plot in CDHS and low-N): stand count is in plant_density (PHARV used for plant_density in optimal.csv where PLST is absent).
+# EPP (ears per plant): cob_density and plant_density are given per ha.
 # SET, FEMALE, MALE: follow from the pedigree (female_parent, male_parent).
 # Daily Tmin/Tmax at Kadawa, Feb-Jun 2020 and 2021 (paper supplement Tables S2-S3): not in the dataset.
 # Low-N and CDHS reaction (tolerant/susceptible) of the 24 parent inbreds (paper Table 6): traits of the parents, not of the hybrids.
@@ -52,7 +52,7 @@ Determine the gene action conditioning grain yield and other traits of the early
 		design = "10 x 10 lattice, 2 replicates; single-row plots 3 m x 0.75 m",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;plant_density;harvest_plant_density;cob_density;ear_plant;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;aspect;ear_aspect;disease_incidence;grain_moisture;stay_green;tassel_blast;leaf_firing",
+		response_vars = "yield;plant_density;cob_density;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;aspect;ear_aspect;disease_incidence;stay_green;tassel_blast;leaf_firing",
 		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-08",
@@ -89,8 +89,6 @@ Determine the gene action conditioning grain yield and other traits of the early
 		yield = r1$YIELD,                                            # grain yield, kg/ha (codebook)
 		plant_density = r1$PLST / parea * 10000,                     # plant stand per plot (codebook) -> plants/ha
 		cob_density = r1$E_HARV / parea * 10000,                     # ears harvested per plot (codebook) -> ears/ha
-		harvest_plant_density = r1$PHARV / parea * 10000,           # plants harvested per plot (codebook) -> plants/ha
-		ear_plant = r1$EPP,                                          # ears per plant (codebook)
 		anthesis_days = r1$POLLEN,                                   # days to 50% anthesis (paper)
 		silking_days = r1$DYSK,                                      # days to 50% silking (paper)
 		asi = r1$ASI,                                                # anthesis-silking interval, days (codebook)
@@ -101,7 +99,6 @@ Determine the gene action conditioning grain yield and other traits of the early
 		aspect = r1$PLASP,                                           # plant aspect: 1 = excellent, 9 = extremely poor phenotypic appeal (paper)
 		ear_aspect = r1$EASP,                                        # 1 = large, uniform, clean, well-filled ears, 9 = totally unattractive (paper)
 		disease_incidence = 100 * r1$E_ROT / r1$E_HARV,              # % of harvested ears with rot (paper); E_ROT is a count
-		grain_moisture = r1$MOIST,                                   # % at harvest (codebook: moisture content)
 		stay_green = r1$STGR,                                        # 1 = all leaves green, 9 = all dead, at 70 DAP (paper)
 		tassel_blast = r1$TB,                                        # rated during flowering (paper; codebook TABLAST)
 		leaf_firing = r1$LF                                          # rated during flowering (paper; codebook LEFFNG)
@@ -131,8 +128,6 @@ Determine the gene action conditioning grain yield and other traits of the early
 		yield = r2$YIELD,                                            # grain yield, kg/ha (codebook)
 		plant_density = r2$PLST / parea * 10000,
 		cob_density = r2$E_HARV / parea * 10000,
-		harvest_plant_density = r2$PHARV / parea * 10000,           # plants harvested per plot (codebook) -> plants/ha
-		ear_plant = r2$EPP,
 		anthesis_days = r2$POLLEN,
 		silking_days = r2$DYSK,
 		asi = r2$ASI,
@@ -143,7 +138,6 @@ Determine the gene action conditioning grain yield and other traits of the early
 		aspect = r2$PLASP,
 		ear_aspect = r2$EASP,
 		disease_incidence = 100 * r2$E_ROT / r2$E_HARV,
-		grain_moisture = r2$MOIST,
 		stay_green = r2$STGR
 	)
 	d2$stress <- "nitrogen deficiency"                               # field depleted of N by continuous maize without fertilizer and biomass removal (paper)
@@ -173,9 +167,8 @@ Determine the gene action conditioning grain yield and other traits of the early
 		variety_code = as.character(r3$ENTRY),
 		variety = ped3,
 		yield = r3$YIELD,                                            # grain yield, kg/ha (codebook)
+		plant_density = r3$PHARV / parea * 10000,                    # plants harvested per plot (PLST not in optimal.csv) -> plants/ha
 		cob_density = r3$E_HARV / parea * 10000,
-		harvest_plant_density = r3$PHARV / parea * 10000,           # plants harvested per plot (codebook) -> plants/ha
-		ear_plant = r3$EPP,
 		anthesis_days = r3$POLLEN,
 		silking_days = r3$DYSK,
 		asi = r3$ASI,
@@ -185,8 +178,7 @@ Determine the gene action conditioning grain yield and other traits of the early
 		stalk_lodging = r3$SLPERCT,
 		aspect = r3$PLASP,
 		ear_aspect = r3$EASP,
-		disease_incidence = 100 * r3$E_ROT / r3$E_HARV,
-		grain_moisture = r3$MOIST
+		disease_incidence = 100 * r3$E_ROT / r3$E_HARV
 	)
 	d3$irrigated <- FALSE                                            # optimal trials in the rainy season (paper)
 	d3$N_fertilizer <- 30 + 60                                       # 30 kg N/ha at 2 WAP + 60 kg N/ha as urea at 4 WAP (paper)

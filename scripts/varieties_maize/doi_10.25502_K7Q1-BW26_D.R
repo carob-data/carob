@@ -16,13 +16,12 @@
 # Paper's site coordinates mixed up: Minjibir row = Bagauda, Kadawa row = Minjibir; Ikenne longitude 30 deg 42 read as 3 deg 42.
 
 ## NEW VARIABLES
-# ear_plant: ears per plant (ears / plants harvested), ratio
-# grain_moisture: grain moisture at harvest, %
 # stay_green: stay-green score at 70 DAP
-# harvest_plant_density: plants at harvest, plants/ha
 
 ## NOT PROCESSED
-# FWT (field weight per plot): yield is given in YIELD.
+# FWT, MOIST (field weight and harvest grain moisture per plot): yield is given in YIELD at 15% moisture.
+# PHARV (plants at harvest per plot): plant stand count is in plant_density.
+# EPP (ears per plant): cob_density and plant_density are given per ha.
 # Line, Tester, Group, RESCON, Site: codes for line, tester, research condition and environment; follow from pedigree, trial_id and stress.
 # Drought and Striga reaction of the 41 lines and 5 testers (paper Suppl. Table 1): traits of the parents, not of the hybrids.
 # Ethylene injection 2 weeks before planting and Striga infestation method (paper): no terminag term.
@@ -47,7 +46,7 @@ Availability of multiple-stress tolerant maize is critical for improvement in ma
 		design = "14 x 15 alpha lattice, 2 replicates; single-row plots 3 m x 0.75 m",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;plant_density;harvest_plant_density;cob_density;ear_plant;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;disease_incidence;grain_moisture;stay_green;weed_density;weed_severity",
+		response_vars = "yield;plant_density;cob_density;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;disease_incidence;stay_green;weed_density;weed_severity",
 		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-08",
@@ -91,9 +90,7 @@ Availability of multiple-stress tolerant maize is critical for improvement in ma
 		variety_type = vtype,                                        # testcrosses are inbred x inbred; checks from the pedigree (population x line = top cross)
 		yield = r1$YIELD,                                            # kg/ha at 15% moisture (codebook: yield; paper)
 		plant_density = r1$PLST / parea * 10000,                     # plant stand per plot (codebook) -> plants/ha
-		harvest_plant_density = r1$PHARV / parea * 10000,           # plants at harvest per plot (codebook) -> plants/ha
 		cob_density = r1$EHARV / parea * 10000,                      # ears harvested per plot (codebook) -> ears/ha
-		ear_plant = r1$EPP,                                          # ears per plant (codebook)
 		anthesis_days = r1$POLLEN,                                   # days to 50% anthesis (paper)
 		silking_days = r1$DYSK,                                      # days to 50% silking (paper)
 		asi = r1$ASI,                                                # days (codebook)
@@ -105,7 +102,6 @@ Availability of multiple-stress tolerant maize is critical for improvement in ma
 		aspect = as.numeric(r1$PASP),                                # plant aspect, 1 = excellent, 9 = poor; low N, optimal and drought trials only (paper)
 		ear_aspect = r1$EASP,                                        # 1-9 (paper)
 		disease_incidence = 100 * r1$EROT / r1$EHARV,               # % of harvested ears with rot; EROT is a count (codebook: ear rot)
-		grain_moisture = r1$MOIST,                                   # % of grain samples at harvest (paper)
 		stay_green = as.numeric(r1$STGR)                             # at 70 DAP, low N and drought trials only (paper)
 	)
 	d1$disease <- "ear rot"

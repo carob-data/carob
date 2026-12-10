@@ -13,13 +13,10 @@
 # P and K computed assuming NPK 15:15:15 is N-P2O5-K2O; paper says "60 kg/ha each of N, P and K".
 # Top-dressing N product not named; fertilizer_type lists only NPK.
 
-## NEW VARIABLES
-# ear_plant: ears per plant (ears / plants harvested), ratio
-# grain_moisture: grain moisture at harvest, %
-# harvest_plant_density: plants at harvest, plants/ha
-
 ## NOT PROCESSED
-# FWT (field weight of ears per plot): yield is given in YIELD.
+# FWT, MOIST (field weight of ears and harvest grain moisture per plot): yield is given in YIELD at 15% moisture.
+# PHARV (plants harvested per plot): plant stand count is in plant_density.
+# EPP (ears per plant): cob_density and plant_density are given per ha.
 # RL, SL, EROT (counts per plot): given as % in root_lodging, stalk_lodging and disease_incidence.
 # RLSTAT, SLSTAT, EROTSTAT: sqrt(x+1) transformations.
 # SET (NC II set 1-6): follows from female_parent and male_parent.
@@ -45,7 +42,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		design = "10 x 10 alpha lattice, 2 replicates; single-row plots 4 m x 0.75 m",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;plant_density;harvest_plant_density;cob_density;ear_plant;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;disease_incidence;grain_moisture",
+		response_vars = "yield;plant_density;cob_density;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;disease_incidence",
 		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-07",
@@ -81,8 +78,6 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		yield = r1$YIELD,                                            # kg/ha, from ear weight at 80% shelling, at 15% moisture (paper)
 		plant_density = r1$PLST / parea * 10000,                     # plant stand per plot (codebook) -> plants/ha
 		cob_density = r1$EHARVACR / parea * 10000,                   # ears harvested per plot (codebook) -> ears/ha
-		harvest_plant_density = r1$PHARV / parea * 10000,            # plants harvested per plot (codebook) -> plants/ha
-		ear_plant = r1$EPP,                                          # ears harvested / plants harvested (codebook, paper)
 		anthesis_days = r1$POLLEN,                                   # days to 50% anthesis
 		silking_days = r1$DYSK,                                      # days to 50% silking
 		asi = r1$ASI,                                                # anthesis-silking interval, days (codebook)
@@ -93,8 +88,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		husk = r1$HUSK,                                              # 1 = husks tight and extended beyond the ear tip, 9 = ear tips exposed (codebook)
 		aspect = r1$PASP,                                            # plant aspect: 1 = excellent overall appeal, 9 = extremely poor (codebook)
 		ear_aspect = r1$EASP,                                        # 1 = excellent ears, 9 = only one or no grain on a single ear (codebook)
-		disease_incidence = r1$EROTPER,                              # % of harvested ears with rot (codebook)
-		grain_moisture = r1$MOIST                                    # % at harvest (codebook)
+		disease_incidence = r1$EROTPER                               # % of harvested ears with rot (codebook)
 	)
 	d1$root_lodging <- as.character(d1$root_lodging)                 # terminag type is character
 	d1$stalk_lodging <- as.character(d1$stalk_lodging)

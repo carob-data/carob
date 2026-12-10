@@ -18,15 +18,14 @@
 # Optimal: "60 kg/ha each of N, P and K", element or oxide unclear: P and K left NA.
 
 ## NEW VARIABLES
-# ear_plant: ears per plant (ears harvested / plants harvested), ratio
-# grain_moisture: grain moisture at harvest, %
 # stay_green: stay-green score at 70 DAP, 1 = almost all leaves green, 9 = virtually all dead
-# harvest_plant_density: plants at harvest, plants/ha
 
 ## NOT PROCESSED
 # RLSTAT, SLSTAT: sqrt(% + 1) transformations of RL_PERC and SL_PERC. STRCO1, STRCO2: ln(count + 1) of the Striga counts.
 # RL, SL (counts per plot): given as % in root_lodging and stalk_lodging (RL_PERC, SL_PERC).
-# FWT (field weight per plot): yield is given in Grain_yield_ha_Kgha.
+# FWT, MOIST (field weight and harvest grain moisture per plot): yield is given in Grain_yield_ha_Kgha at 15% moisture.
+# PL_HARV (plants at harvest per plot): plant stand count is in plant_density.
+# EPP (ears per plant): cob_density and plant_density are given per ha.
 # Male, Female (parent codes 1-20): follow from the pedigree.
 # Drought irrigation "17 mm of water each week for the first three weeks", withdrawn at 25 DAP (paper): total unclear.
 # Parent inbred reaction to drought and Striga and provitamin A content (paper Table 1): traits of the parents, not the hybrids.
@@ -52,7 +51,7 @@ Vitamin A deficiency is the leading cause of night blindness, total blindness, m
 		design = "14 x 14 randomized incomplete blocks, 2 replicates; single-row plots 3 m x 0.75 m",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;plant_density;harvest_plant_density;cob_density;ear_plant;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;disease_incidence;grain_moisture;stay_green;weed_density;weed_severity",
+		response_vars = "yield;plant_density;cob_density;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;disease_incidence;stay_green;weed_density;weed_severity",
 		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-08",
@@ -97,8 +96,6 @@ Vitamin A deficiency is the leading cause of night blindness, total blindness, m
 		yield = r1$Grain_yield_ha_Kgha,                              # grain yield, kg/ha (codebook), at 15% moisture (paper)
 		plant_density = r1$PLST / parea * 10000,                     # plant stand per plot (codebook) -> plants/ha
 		cob_density = r1$E_HARV / parea * 10000,                     # ears harvested per plot (codebook) -> ears/ha
-		harvest_plant_density = r1$PL_HARV / parea * 10000,          # plants at harvest per plot (codebook) -> plants/ha
-		ear_plant = r1$EPP,                                          # ears per plant (codebook)
 		anthesis_days = r1$ND50PerTas,                               # codebook: days to 50% tasselling; paper: days to 50% pollen shed
 		silking_days = r1$DY_SK,                                     # days from planting to 50% silk extrusion (paper)
 		asi = r1$ASI,                                                # anthesis-silking interval, days (codebook)
@@ -110,7 +107,6 @@ Vitamin A deficiency is the leading cause of night blindness, total blindness, m
 		aspect = r1$PL_ASP,                                          # plant aspect: 1 = excellent, 9 = poor plant type (paper); not scored under Striga
 		ear_aspect = r1$E_ASP,                                       # 1 = clean, uniform, large, well-filled ears, 9 = undesirable ears (paper)
 		disease_incidence = ifelse(r1$E_HARV > 0, 100 * r1$E_rot / r1$E_HARV, NA),   # % of harvested ears with rot; E_rot is a count
-		grain_moisture = r1$MOIST,                                   # % of shelled grain at harvest (paper)
 		stay_green = r1$Stay_green_characteristics                   # at 70 DAP, drought and low N only (paper)
 	)
 	d1$disease <- "ear rot"

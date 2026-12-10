@@ -15,12 +15,10 @@
 # Ina coordinates in the paper are invalid (2 deg 62 min E, 9 deg 30 min N); OpenStreetMap point used; elevation 119 m kept but doubtful.
 
 ## NEW VARIABLES
-# variety_development_year: year the hybrid was developed 
 # ear_plant: ears per plant (ears / plants harvested), ratio
-# grain_moisture: grain moisture at harvest, %
 
 ## NOT PROCESSED
-# FWT (field weight of ears per plot): yield is given in YIELD.
+# FWT, MOIST (field weight of ears and harvest grain moisture per plot): yield is given in YIELD at 15% moisture.
 # PLST, PL_HARV, E_HARV, CO1, CO2 (counts per plot): plot area not stated, not converted to per ha. RL, SL: given as % in root_lodging and stalk_lodging.
 # RL_TRANS, SL_TRANS, STRC0_1, STRC0_2: transformations of lodging % (sqrt(x+1)) and Striga counts (ln(x+1)).
 # ERA and Yr_rating: breeding period and rank of the development year, both derived from Year_Dev.
@@ -83,7 +81,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		#variety = ped,
 		variety_pedigree = ped,
 		variety_type = vtype,                                        # from the pedigree: population x line = top cross
-		#variety_development_year = as.integer(r1$Year_Dev),          # codebook: year of development of the hybrids
+		variety_release_year = as.integer(r1$Year_Dev),              # codebook: year of development of the hybrids
 		yield = r1$YIELD,                                            # kg/ha, from ear weight at 80% shelling, at 15% moisture (paper)
 		ear_plant = r1$EPP,                                          # ears / plants harvested (codebook)
 		anthesis_days = r1$POLLEN,                                   # days to 50% anthesis
@@ -95,8 +93,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		stalk_lodging = r1$SLPERCT,                                  # % of harvested plants broken at or below the ear (codebook)
 		husk = r1$HUSK,                                              # 1 = husks tight and extended beyond the ear tip, 9 = ear tips exposed (codebook)
 		ear_aspect = r1$EASP,                                        # 1 = excellent ears, 9 = only one or no grain on a single ear (codebook)
-		disease_incidence = 100 * r1$E_ROT / r1$E_HARV,              # % of harvested ears with rot (codebook: E_ROT, number of ears with rot)
-		grain_moisture = r1$MOIST                                    # % at harvest (codebook)
+		disease_incidence = 100 * r1$E_ROT / r1$E_HARV               # % of harvested ears with rot (codebook: E_ROT, number of ears with rot)
 	)
 	d1$root_lodging <- as.character(d1$root_lodging)                 # terminag type is character
 	d1$stalk_lodging <- as.character(d1$stalk_lodging)

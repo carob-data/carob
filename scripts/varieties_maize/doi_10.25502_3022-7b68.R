@@ -15,12 +15,10 @@
 # Ina coordinates in the paper are invalid (2 deg 62 min E, 9 deg 30 min N); OpenStreetMap point used; elevation 119 m kept but doubtful.
 
 ## NEW VARIABLES
-# variety_development_year: year the hybrid was developed
 # ear_plant: ears per plant (ears / plants harvested), ratio
-# grain_moisture: grain moisture at harvest, %
 
 ## NOT PROCESSED
-# FWT (field weight of ears per plot): yield is given in YIELD.
+# FWT, MOIST (field weight of ears and harvest grain moisture per plot): yield is given in YIELD at 15% moisture.
 # PLST, PL_HARV, E_HARV (counts per plot): plot area not stated, not converted to per ha. RL, SL: given as % in root_lodging and stalk_lodging.
 # RL_TRANS, SL_TRANS: sqrt(x+1) transformations of the lodging percentages.
 # ERA and YR_RATING: breeding period and rank of the development year, both derived from the second YEAR column.
@@ -82,7 +80,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		#variety = ped,
 		variety_pedigree = ped,
 		variety_type = vtype,                                        # from the pedigree: population x line = top cross
-		#variety_development_year = as.integer(r1$YEAR.1),            # codebook: YEAR_DEV, year of development of the hybrids
+		variety_release_year = as.integer(r1$YEAR.1),                # codebook: YEAR_DEV, year of development of the hybrids
 		yield = r1$YIELD,                                            # kg/ha, from ear weight at 80% shelling, at 15% moisture (paper)
 		ear_plant = r1$EPP,                                          # ears / plants harvested (codebook)
 		anthesis_days = r1$POLLEN,                                   # days to 50% anthesis
@@ -95,8 +93,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		husk = as.character(r1$HUSK),                                              # 1 = husks tight and extended beyond the ear tip, 9 = ear tips exposed (codebook)
 		aspect = r1$PLASP,                                           # plant aspect, 1 = excellent, 9 = extremely poor phenotypic appeal (codebook); Striga-free trials only (paper)
 		ear_aspect = r1$EASP,                                        # 1 = excellent ears, 9 = only one or no grain on a single ear (codebook)
-		disease_incidence = as.character(100 * r1$E_ROT / r1$E_HARV),              # % of harvested ears with rot (codebook: E_ROT, number of ears with rot)
-		grain_moisture = r1$MOIST                                    # % at harvest (codebook)
+		disease_incidence = as.character(100 * r1$E_ROT / r1$E_HARV) # % of harvested ears with rot (codebook: E_ROT, number of ears with rot)
 	)
 	
 	d1$disease <- "ear rot"
@@ -114,10 +111,10 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 	d1$row_spacing <- 75                                             # 0.75 m between rows (paper)
 	d1$plant_spacing <- 40                                           # 0.4 m within rows (paper)
 	# paper: "60 kg/ha each of N, P and K at planting, topdressing with 60 kg/ha N at 4 WAP, with the exception of
-	# Striga-free plots which received 30 kg/ha each of N, P and K as NPK 15-15-15 at 25 DAP": unclear which applies (We assume that both have been applied at different time.)
-	d1$N_fertilizer <- 60 +60 + 0.15*30
-	d1$P_fertilizer <- as.numeric(60+ 0.15*30 )
-	d1$K_fertilizer <- as.numeric(60 + 0.15*30)
+	# Striga-free plots which received 30 kg/ha each of N, P and K as NPK 15-15-15 at 25 DAP": contradictory, left NA
+	d1$N_fertilizer <- as.numeric(NA)
+	d1$P_fertilizer <- as.numeric(NA)
+	d1$K_fertilizer <- as.numeric(NA)
 	d1$herbicide_used <- TRUE                                        # "herbicides supplemented with manual weeding" in the non-infested plots (paper)
 	d1$weeding_done <- TRUE
 	d1$weeding_method <- "manual"

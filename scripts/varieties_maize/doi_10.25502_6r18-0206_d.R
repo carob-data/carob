@@ -12,6 +12,7 @@
 ## ISSUES
 # P and K "60 kg/ha each" (paper) may be elements or oxides; P and K left NA.
 # Basal fertilizer date not given ("after thinning"), top dressing at 4 WAP; fertilizer_dap left NA.
+# Paper gives soil N (0.084, 0.085), P (2.05, 6.32) and K (0.358, 0.20) in "g/kg" (yielding out-of-bounds soil_P_total = 2050-6320 mg/kg); likely misprinted units (% N, mg/kg available P, cmol/kg K). Check.
 
 ## NEW VARIABLES
 # ear_plant: ears per plant (ears / plants in the plot), ratio
