@@ -7,17 +7,14 @@
 # TTWP_gr is omitted because it equals TTWP_Kg * 1000 across all rows.
 
 ## ISSUES
-# No plot area (3-hill plots), so tuber weight stays in kg/plot (ttwp_); no fertilizer rate or harvest date.
-# Some LB2-LB4 cells record "Muerta" (dead), kept in disease_severity with AUDPC/rAUDPC set to NA.
-
-## NEW VARIABLES
-# ttwp_: total tuber weight (kg per 3-hill plot).
-# tuber_number_: TNTP, tuber number per plot.
+# No plot area or plant spacing (3-hill plots), so tuber weight and number cannot be expressed per ha; no fertilizer rate or harvest date.
+# Some LB2-LB4 cells are "Muerta" (dead plants); these scores are set to NA and AUDPC/rAUDPC are NA for those plots.
+# The description mentions three control varieties, but the field book has only one control row ("Testigo"), without a variety name.
 
 ## NOT PROCESSED
-# Tuber skin/flesh color and shape codes; crop-management product names (no doses recorded).
+# TNTP, TTWP_gr, TTWP_Kg: tuber number and weight per 3-hill plot (see ISSUES).
+# Tuber skin/flesh color and shape codes; crop-management product names (no dates or doses for the sprays).
 # 04_Data_dictionary_HERLB_ECU_2023_Lateblight_StaCatalina.xlsx: codebook.
-
 
 carob_script <- function(path) {
 
@@ -38,13 +35,13 @@ Dataset for: Open field assessment for late blight evaluation in HERLB populatio
 		design = "augmented row-column",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "AUDPC;rAUDPC",
+		response_vars = "AUDPC;rAUDPC;disease_severity",
 		notes = NA,
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 65,
-		carob_effort = 0
+		carob_contributor = "Maryam Yahya",
+		carob_date = "2026-12-09",
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5.5",
+		carob_completion = 90,
+		carob_effort = 2
 	)
 
 	num <- function(x) {
@@ -104,30 +101,37 @@ Dataset for: Open field assessment for late blight evaluation in HERLB populatio
 		treatment = variety,
 		crop = "potato",
 		country = "Ecuador",
+		adm1 = "Pichincha",
 		location = "Santa Catalina",
 		elevation = 3050,
 		latitude = -0.36897,
 		longitude = -78.55568,
 		geo_from_source = TRUE,
 		planting_date = planting,
+		harvest_date = as.character(NA),
 		trial_id = "SantaCatalina_2023",
 		AUDPC = audpc,
 		rAUDPC = raudpc,
-		ttwp_ = num(r1$TTWP_Kg),
-		tuber_number_ = num(r1$TNTP),
 		pathogen = "Phytophthora infestans",
 		stress = "disease",
 		on_farm = FALSE,
-		is_survey = FALSE
+		is_survey = FALSE,
+		irrigated = NA,
+		N_fertilizer = as.numeric(NA),
+		P_fertilizer = as.numeric(NA),
+		K_fertilizer = as.numeric(NA),
+		yield_part = "tubers",
+		yield = NA,
+		yield_moisture = NA,
+		yield_isfresh = NA
 	)
-
 	pieces <- lapply(names(daps), function(nm) {
 		data.frame(
 			record_id = d$record_id,
 			DAP = as.integer(daps[[nm]]),
 			disease_severity = {
 				z <- trimws(as.character(r1[[nm]]))
-				z[z %in% c("-", "", "NA")] <- NA_character_
+				z[z %in% c("-", "", "NA", "Muerta")] <- NA_character_
 				z
 			},
 			severity_scale = "0-100",
