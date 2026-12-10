@@ -1,5 +1,18 @@
 # R script for "carob"
 
+"
+https://github.com/carob-data/carob/issues/1412
+
+I was looking at this dataset from your backlog, and found problems in its GPS columns that a Carob script would inherit:
+
+Rounding: every coordinate is rounded to 0.1° (about 11 km), in gps_latitude_field, gps_longitude_field, gps_field_device_* and gps_homestead_device_*. Many points therefore fall a few kilometres outside the district the row names. If the rounding was deliberate, to protect farmers' locations, it would help to say so in the deposit's documentation.
+Dropped minus signs: several Tanzanian rows have a positive latitude in gps_latitude_field (e.g. 6.1, 36.9, which falls in Ethiopia) while the same fields' device readings are negative (-6.1). The same happens for some Ugandan rows south of the equator (1, 29.9 vs -1, 29.9).
+Impossible longitudes: some Ghanaian rows have longitudes Ghana never reaches (10.1, 12.4 is in Nigeria, and 10.1, 2.6 is in Benin), and one row has latitude 0 with no longitude.
+Scale: of 3,380 field-season records, 254 have coordinates outside their stated country (84 in Tanzania, 146 in Ghana, 24 in Uganda). Many more fall outside their named district.
+Just a heads up that contacting the depositor would be needed to get this all fixed
+"
+
+
 carob_script <- function(path) {
   
 "N2Africa is to contribute to increasing biological nitrogen fixation and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household  nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project."
