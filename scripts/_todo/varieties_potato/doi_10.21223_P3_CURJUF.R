@@ -44,7 +44,7 @@ The primary objective of evaluating post-harvest traits is obtain information ab
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
+		carob_completion = 85,
 		carob_effort = 0
 	)
 
@@ -58,10 +58,8 @@ The primary objective of evaluating post-harvest traits is obtain information ab
 	}
 	num <- function(v) {
 		v <- clean(v)
-		ok <- !is.na(v) & grepl("^-?[0-9]+(\\.[0-9]+)?$", v)
-		out <- rep(NA_real_, length(v))
-		out[ok] <- as.numeric(v[ok])
-		out
+		v[v %in% c("NA", "Pend", "-", ".")] <- NA_character_
+		as.numeric(v)
 	}
 	stack_block <- function(mat, set, variety, variety_code, check_role, c_cols, s_cols, o_cols) {
 		envs <- c("lowland winter", "lowland spring", "highland dry", "highland rain")

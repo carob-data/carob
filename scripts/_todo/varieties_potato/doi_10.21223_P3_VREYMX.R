@@ -11,21 +11,19 @@
 # I_Agrietamiento has one value above 100 (140%), kept as recorded in defect_pct_.
 
 ## NOT PROCESSED
-# Brote (undocumented) and CIC (quality index without formula) in Losses yield determination.xls.
+# Losses yield determination.xls: progeny per-plant tuber counts (Num_prim..Num_cuar) and per-plant weights in g/plant (P_prim..P_cuar) dropped because plot area/spacing at CIP-Quito is absent; Brote (undocumented) and CIC (quality index without formula).
 # Dictionary.xlsx: codebook.
 
 ## NEW VARIABLES
 # tuber_code_: tuber number on the sheet (not unique within a field).
 # source_field_area_: area of the farmer source field (m2).
-# seed_tuber_weight_: seed tuber fresh weight (g).
+# seed_tuber_weight_: planted seed tuber fresh weight (g).
 # sprout_number_: sprouts per seed tuber.
 # emerged_: 1 if emerged at 45 days after planting, 0 otherwise.
 # stem_number_: stems per plant.
 # misshapen_: 1 if seed tuber was misshapen.
 # mechanical_damage_: 1 if seed tuber was mechanically damaged.
 # immature_: 1 if seed tuber was immature.
-# tubers_class1_, tubers_class2_, tubers_class3_, tubers_class4_: progeny tuber counts per plant (>80 g, 61-80 g, 41-60 g, <40 g).
-# weight_class1_, weight_class2_, weight_class3_, weight_class4_: progeny tuber fresh weight per plant in those size classes (g/plant).
 # defect_: physiological/mechanical tuber defect (cracking, misshapen, mechanical damage) in long table.
 # defect_pct_: percentage severity or incidence for physiological/mechanical tuber defects.
 
@@ -49,12 +47,12 @@ A survey and a field experiment were performed in Ecuador to: (1) determine the 
 		design = NA,
 		data_type = "survey",
 		treatment_vars = "variety",
-		response_vars = "plant_height;seed_tuber_weight_;weight_class1_",
+		response_vars = "plant_height;disease_incidence;disease_severity;pest_incidence;pest_severity",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 65,
+		carob_completion = 80,
 		carob_effort = 0
 	)
 
@@ -86,7 +84,17 @@ A survey and a field experiment were performed in Ecuador to: (1) determine the 
 	}
 	# localidad 1 to 11, in the dictionary order, pointing at geographic-sheet rows
 	geo_row <- c(1, 3, 2, 5, 6, 8, 10, 11, 7, 4, 9)
-	gi <- geo_row[as.integer(r1$Localidad)]
+	area_col <- grep("^Area", names(r2), value=TRUE)[1]
+	sites <- data.frame(
+		loc_id_ = seq_along(geo_row),
+		adm1 = carobiner::fix_name(prov[geo_row], "title"),
+		location = carobiner::fix_name(as.character(r2[["Community name"]])[geo_row], "title"),
+		elevation = as.numeric(r2$Altitude[geo_row]),
+		latitude = dms(r2$Latitude)[geo_row],
+		longitude = dms(r2$Longitude)[geo_row],
+		seed_source = trimws(as.character(r2[["Seed source"]][geo_row])),
+		source_field_area_ = as.numeric(r2[[area_col]][geo_row])
+	)
 	varmap <- c(
 		"1"="Dolores",
 		"2"="Única",
@@ -97,11 +105,11 @@ A survey and a field experiment were performed in Ecuador to: (1) determine the 
 	)
 	variety <- unname(varmap[trimws(r1$Variedad)])
 	loc <- as.integer(r1$Localidad)
-	community <- as.character(r2[["Community name"]])
-	area_col <- grep("^Area", names(r2), value=TRUE)[1]
 	alt <- num(r1$Altura)
 
 	d <- data.frame(
+		record_id = seq_len(nrow(r1)),
+		loc_id_ = loc,
 		trial_id = paste0("F", loc),
 		crop = "potato",
 		variety = variety,
@@ -109,13 +117,6 @@ A survey and a field experiment were performed in Ecuador to: (1) determine the 
 		plot_id = paste(loc, seq_len(nrow(r1)), sep="-"),
 		tuber_code_ = trimws(r1$Numero),
 		country = "Ecuador",
-		adm1 = carobiner::fix_name(prov[gi], "title"),
-		location = carobiner::fix_name(community[gi], "title"),
-		elevation = as.numeric(r2$Altitude[gi]),
-		latitude = dms(r2$Latitude)[gi],
-		longitude = dms(r2$Longitude)[gi],
-		seed_source = trimws(as.character(r2[["Seed source"]][gi])),
-		source_field_area_ = as.numeric(r2[[area_col]][gi]),
 		planting_date = "2010-10",
 		seed_tuber_weight_ = num(r1$Peso),
 		sprout_number_ = num(r1$NumBrote),
@@ -125,20 +126,14 @@ A survey and a field experiment were performed in Ecuador to: (1) determine the 
 		misshapen_ = flag(r1$Deformidad),
 		mechanical_damage_ = flag(r1$D_mecanico),
 		immature_ = flag(r1$Pelona),
-		tubers_class1_ = num(r1$Num_prim),
-		tubers_class2_ = num(r1$Num_seg),
-		tubers_class3_ = num(r1$Num_ter),
-		tubers_class4_ = num(r1$Num_cuar),
-		weight_class1_ = num(r1$P_prim),
-		weight_class2_ = num(r1$P_seg),
-		weight_class3_ = num(r1$P_ter),
-		weight_class4_ = num(r1$P_cuar),
 		stress = "pests;disease",
 		on_farm = TRUE,
 		is_survey = TRUE,
 		geo_from_source = TRUE
 	)
-	d$record_id <- seq_len(nrow(d))
+	d <- merge(d, sites, by="loc_id_", all.x=TRUE, sort=FALSE)
+	d <- d[order(d$record_id), ]
+	d$loc_id_ <- NULL
 
 	# Seed-tuber virus ELISA (0/1 -> 0/100% incidence), disease, pest, and defect records in long table
 	virus_specs <- list(

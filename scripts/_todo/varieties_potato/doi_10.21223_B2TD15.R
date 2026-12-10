@@ -2,19 +2,16 @@
 # license: GPL (>=3)
 
 ## NOTES
-# yield = TTWP * 10000 / plot_area for the 4 sites with Plot size; Bugeshi lacks Plot size (yield NA, raw kg/plot kept in ttwp_).
+# yield = TTWP * 10000 / plot_area for the 4 sites with Plot size; Bugeshi lacks Plot size (yield NA).
 # Site coordinates are degrees + decimal minutes from Minimal/Summary sheets; Bugeshi coordinates are from gazetteer (geo_from_source = FALSE).
 
 ## ISSUES
 # Nyabihu Summary lists Plot size = 2.1 with 3 rows and 30 tubers/plot; confirm whether 2.1 m2 is full plot or one row (yields reach 87 t/ha with 2.1 m2).
-# Bugeshi has no Plot size (yield NA, raw kg/plot in ttwp_).
+# Bugeshi has no Plot size, so yield in kg/ha cannot be computed from TTWP (kg/plot).
 # No fertilizer, irrigation, or yield moisture reported.
 
 ## NOT PROCESSED
-# 4034_Summary_yield2014.xlsx (site means without stated unit), 4034_Summary_minerals2013_2014.xlsx (means without clean units), Map sheets, DataDictionary files.
-
-## NEW VARIABLES
-# ttwp_: total tuber weight per plot (kg/plot) as recorded in the fieldbook.
+# Bugeshi TTWP (kg/plot without plot area); 4034_Summary_yield2014.xlsx (site means without stated unit), 4034_Summary_minerals2013_2014.xlsx (means without clean units), Map sheets, DataDictionary files.
 
 
 carob_script <- function(path) {
@@ -41,21 +38,16 @@ Yield data of nine selected clones in Rwanda 2014B-2016A
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 60,
+		carob_completion = 80,
 		carob_effort = 0
 	)
 
-	num <- function(x) {
-		x <- trimws(as.character(x))
-		ok <- grepl("^-?[0-9.]+$", x)
-		x[!ok] <- NA_character_
-		as.numeric(x)
-	}
 	chr <- function(x) {
 		x <- trimws(as.character(x))
-		x[!nzchar(x) | x == "NA"] <- NA_character_
+		x[!nzchar(x) | x %in% c("NA", "-", "----")] <- NA_character_
 		x
 	}
+	num <- function(x) as.numeric(chr(x))
 	as_date <- function(x) {
 		x <- chr(x)
 		if (is.na(x)) return(NA_character_)
@@ -112,7 +104,6 @@ Yield data of nine selected clones in Rwanda 2014B-2016A
 			treatment = chr(r$INSTN),
 			rep = as.integer(num(r$REP)),
 			plot_area = ps,
-			ttwp_ = ttwp,
 			yield = if (!is.na(ps) && ps > 0) ttwp * 10000 / ps else NA_real_,
 			country = val("Country"),
 			adm1 = val("Admin1"),
@@ -138,6 +129,8 @@ Yield data of nine selected clones in Rwanda 2014B-2016A
 	bug <- is.na(d$latitude) & grepl("Bugeshi", d$adm3, ignore.case=TRUE)
 	d$latitude[bug] <- -1.583
 	d$longitude[bug] <- 29.400
+	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 5000)
+	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
 
 	carobiner::write_files(path, meta, d)
 }

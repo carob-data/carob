@@ -38,12 +38,12 @@ One of the most notorious and economically devastating  disease of potatoes is l
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "AUDPC",
+		response_vars = "AUDPC;disease_severity;late_blight_saudpc_",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 65,
+		carob_completion = 85,
 		carob_effort = 0
 	)
 
@@ -57,9 +57,7 @@ One of the most notorious and economically devastating  disease of potatoes is l
 
 	num <- function(x) {
 		z <- trimws(as.character(x))
-		z[!nzchar(z) | z == "NA"] <- NA_character_
-		ok <- is.na(z) | grepl("^-?[0-9]+(\\.[0-9]+)?$", z)
-		z[!ok] <- NA_character_
+		z[!nzchar(z) | z %in% c("NA", "Pend", "-", ".")] <- NA_character_
 		as.numeric(z)
 	}
 
@@ -80,10 +78,6 @@ One of the most notorious and economically devastating  disease of potatoes is l
 	body <- body[keep, ]
 	clone <- clone[keep]
 	is_ctrl <- is_ctrl[keep]
-	setn <- trimws(as.character(body[[1]]))
-	repn <- rep(NA_integer_, length(setn))
-	okrep <- grepl("^[0-9]+$", setn)
-	repn[okrep] <- as.integer(setn[okrep])
 	row_i <- seq_along(clone)
 	col3 <- trimws(as.character(body[[3]]))
 	col3[!nzchar(col3) | col3 == "NA"] <- NA_character_
@@ -97,7 +91,6 @@ One of the most notorious and economically devastating  disease of potatoes is l
 		data.frame(
 			variety = clone,
 			variety_alt = valt,
-			rep = repn,
 			row_i = row_i,
 			primary_trait_ = pt,
 			location = site_of(block),
@@ -113,13 +106,13 @@ One of the most notorious and economically devastating  disease of potatoes is l
 		location = c("Oxapampa", "Comas", "Monobamba"),
 		adm1 = c("Pasco", "Junín", "Junín"),
 		latitude = c(-10.5775, -11.747, -11.356),
-		longitude = c(-75.4017, -75.131, -75.344)
+		longitude = c(-75.4017, -75.131, -75.344),
+		geo_uncertainty = 5000,
+		geo_source = "gazetteer",
+		geo_from_source = FALSE
 	)
-	gm <- match(d$location, geo$location)
+	d <- merge(d, geo, by="location", all.x=TRUE)
 	d$country <- "Peru"
-	d$adm1 <- geo$adm1[gm]
-	d$latitude <- geo$latitude[gm]
-	d$longitude <- geo$longitude[gm]
 	d$crop <- "potato"
 	d$treatment <- d$variety
 	d$trial_id <- paste(d$location, d$trial_number, sep="_")
@@ -127,7 +120,6 @@ One of the most notorious and economically devastating  disease of potatoes is l
 	d$trial_number <- NULL
 	d$pathogen <- "Phytophthora infestans"
 	d$stress <- "disease"
-	d$geo_from_source <- FALSE
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 	link <- d[, c("trial_id", "row_i", "record_id")]

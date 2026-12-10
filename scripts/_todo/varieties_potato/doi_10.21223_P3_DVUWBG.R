@@ -47,7 +47,7 @@ The study was conducted during the winter cropping season (from July to November
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 40,
+		carob_completion = 60,
 		carob_effort = 0
 	)
 
@@ -69,10 +69,17 @@ The study was conducted during the winter cropping season (from July to November
 		adm1 = "Lima",
 		adm2 = "Cañete",
 		location = "Cañete",
+		# Cañete valley gazetteer coordinates
 		latitude = -13.077,
 		longitude = -76.386,
+		geo_uncertainty = 10000,
+		geo_source = "gazetteer",
 		planting_date = "2006-07",
 		harvest_date = "2006-11",
+		# Abstract: 25 x 25 m plots, 0.3 m between plants, 0.9 m between rows
+		plot_area = 625,
+		plant_spacing = 30,
+		row_spacing = 90,
 		insecticide_used = FALSE,
 		on_farm = FALSE,
 		is_survey = TRUE,

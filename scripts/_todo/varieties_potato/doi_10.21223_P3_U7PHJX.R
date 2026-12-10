@@ -43,7 +43,7 @@ Plant aboveground symptoms are not specific. Weak to growth and small, chlorotic
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 60,
+		carob_completion = 85,
 		carob_effort = 0
 	)
 
@@ -56,11 +56,7 @@ Plant aboveground symptoms are not specific. Weak to growth and small, chlorotic
 		x
 	}
 	num <- function(x) {
-		x <- clean(x)
-		ok <- !is.na(x) & grepl("^-?[0-9]+(\\.[0-9]+)?$", x)
-		out <- rep(NA_real_, length(x))
-		out[ok] <- as.numeric(x[ok])
-		out
+		as.numeric(clean(x))
 	}
 	clean_cip <- function(x) {
 		x <- clean(x)

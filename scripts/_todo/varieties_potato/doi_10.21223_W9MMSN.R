@@ -37,7 +37,7 @@ Mineral and vitamin C assessments were conducted on five potato varieties: Canch
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
+		carob_completion = 100,
 		carob_effort = 0
 	)
 

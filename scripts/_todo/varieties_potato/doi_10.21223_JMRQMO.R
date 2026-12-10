@@ -3,16 +3,19 @@
 
 ## NOTES
 # Planting date (2006-05-09) is from Minimal (Installation lists an inconsistent 2005-04-18).
-# Fresh-weight mineral columns (mg/100g FW) are omitted because they equal DW * DM / 1000 across all rows; below-detection "<" values are set to 0.
-# Vitamin C (mg/100g FW) from TVIT200605 is joined to TMIN200605 by Identification, Block, and Code laboratory (454 of 499 rows matched).
+# Fresh-weight mineral and phenolic columns are omitted because they equal DW * DM / 1000 (or / 100); below-detection "<" values are set to 0.
+# Vitamin C (mg/100g FW) from TVIT200605 (454/499 matched) and chlorogenic acid (mg/100g DW) from TPHEN200605 (491/499 matched) are joined to TMIN200605 by Identification, Block, and Code laboratory.
+# Daily weather (2006-05-05 to 2006-09-20) from TMORP200605 Weather_data is written to wth (SOLRAD omitted because units are unstated).
 
 ## ISSUES
-# No yield, fertilizer, or irrigation data.
-# TPHEN (polyphenols/carotenoids) and TMORP (morphology) workbooks are not joined.
+# No yield, fertilizer, or irrigation data; Soil_analysis sheet in TMORP200605 is empty.
+
+## NEW VARIABLES
+# tuber_chlorogenic_dw_: tuber phenolic compounds as chlorogenic acid (mg/100 g dry weight).
 
 ## NOT PROCESSED
-# TMORP200605_COMAS_Phureja_Collection.xls: morphological descriptor scores.
-# TPHEN200605_COMAS_Phureja_Collection_Field.xls: carotenoid and polyphenol evaluations.
+# TMORP200605_COMAS_Phureja_Collection.xls: Fieldbook morphological descriptor scores, empty Soil_analysis and Hobo_data, and Weather_data SOLRAD (unstated units).
+# TPHEN200605_COMAS_Phureja_Collection_Field.xls: fresh-weight chlorogenic acid (redundant with DW * DM / 100).
 
 
 carob_script <- function(path) {
@@ -34,12 +37,12 @@ An evaluation was carried out on 192 varieties from the Phureja potato collectio
 		design = "RCBD",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield_moisture;tuber_Fe;tuber_Zn;vitamin_C",
+		response_vars = "yield_moisture;tuber_Fe;tuber_Zn;vitamin_C;tuber_chlorogenic_dw_",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
+		carob_completion = 85,
 		carob_effort = 0
 	)
 
@@ -124,8 +127,41 @@ An evaluation was carried out on 192 varieties from the Phureja potato collectio
 	)
 	vv <- vv[!is.na(vv$vitamin_C) & !duplicated(vv$key), ]
 	d <- merge(d, vv, by="key", all.x=TRUE)
+
+	f3 <- ff[basename(ff) == "TPHEN200605_COMAS_Phureja_Collection_Field.xls"]
+	r3 <- as.data.frame(carobiner::read.excel(f3, sheet="Polyphenols", col_names=FALSE))
+	phdr <- trimws(as.character(unlist(r3[5, ])))
+	pbody <- r3[6:nrow(r3), ]
+	names(pbody) <- make.unique(phdr)
+	pcol <- names(pbody)[grepl("DW\\)", names(pbody))][1]
+	pp <- data.frame(
+		key = paste(txt(pbody[["INSTN"]]), txt(pbody[["REP"]]), txt(pbody[["Code laboratory"]])),
+		tuber_chlorogenic_dw_ = num(pbody[[pcol]])
+	)
+	pp <- pp[!is.na(pp$tuber_chlorogenic_dw_) & !duplicated(pp$key), ]
+	d <- merge(d, pp, by="key", all.x=TRUE)
 	d$key <- NULL
 	rownames(d) <- NULL
 
-	carobiner::write_files(path, meta, d)
+	f4 <- ff[basename(ff) == "TMORP200605_COMAS_Phureja_Collection.xls"]
+	rw <- carobiner::read.excel(f4, sheet="Weather_data")
+	wth <- data.frame(
+		country = "Peru",
+		adm1 = "Junín",
+		adm2 = "Concepción",
+		adm3 = "Comas",
+		location = "Comas",
+		latitude = id_val("Latitude"),
+		longitude = id_val("Longitude"),
+		elevation = id_val("Elevation"),
+		geo_from_source = TRUE,
+		date = as.character(as.Date(rw$DATE)),
+		tmax = as.numeric(rw$TMAX),
+		tmin = as.numeric(rw$TMIN),
+		rhmn = as.numeric(rw$RHMIN),
+		prec = as.numeric(rw$RAIN)
+	)
+	wth <- wth[!is.na(wth$date), ]
+
+	carobiner::write_files(path, meta, d, wth=wth)
 }

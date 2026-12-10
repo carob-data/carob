@@ -2,14 +2,18 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Tabla 12 reports multi-location genotype means across 9 field trials in 5 Peruvian departments (no per-site rows); NPK 180-180-160 in the abstract does not state elemental vs oxide basis, so fertilizer columns are omitted.
+# Tabla 12 reports multi-location genotype means across 9 field trials in 5 Peruvian departments (Nov 2018 - Jun 2020 per Tabla 03; no per-site rows); NPK 180-180-160 in the abstract does not state elemental vs oxide basis, so fertilizer columns are omitted.
+# Mean_FLABOIL (26.2-33.3) and Mean_TEXTABL (18.3-31.9) are not on terminag's 1-5 scale and are omitted.
 
 ## ISSUES
-# Multi-location summary across 9 sites (2018-2020) without per-site yield/mineral rows, coordinates, or exact planting/harvest dates.
+# Multi-location summary across 9 sites (2018-2020) without per-site yield/mineral rows, coordinates, or single-site dates.
+
+## NEW VARIABLES
+# reducing_sugar_: tuber glucose/sugar content (Prom_AGLU, mg/dL).
 
 ## NOT PROCESSED
-# Tabla 12_data: n/Sd/Min/Max summary statistics, Tuber_Size, Tuber_Apper, PGLU, Prom_AGLU, FLABOIL, TEXTABL, DAR, STFLA, Tgly_FW (quality/organoleptic scores and glycoalkaloids).
-# Tabla 01..11, 13..16: soil analyses, trial calendars, PVS farmer voting/organoleptic sheets, correlations, and 12-clone selection subset.
+# Tabla 12_data: n/Sd/Min/Max summary statistics, Tuber_Size (g), Tuber_Apper, PGLU, FLABOIL, TEXTABL, DAR, STFLA (organoleptic/appearance scores on unstated scales).
+# Tabla 01..11, 13..16: per-site soil analyses (cannot link to multi-location means), trial calendars, PVS farmer voting/organoleptic sheets, correlations, and 12-clone selection subset.
 
 
 carob_script <- function(path) {
@@ -31,12 +35,12 @@ In total 30 tetraploid BIOT clones and 4 commercial varieties were evaluated in 
 		design = "RCBD",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;yield_moisture;tuber_Fe;tuber_Zn;vitamin_C;chipping_color",
+		response_vars = "yield;yield_moisture;tuber_Fe;tuber_Zn;vitamin_C;chipping_color;glycoalkaloids;reducing_sugar_",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 60,
+		carob_completion = 75,
 		carob_effort = 0
 	)
 
@@ -63,6 +67,8 @@ In total 30 tetraploid BIOT clones and 4 commercial varieties were evaluated in 
 		tuber_Zn = as.numeric(r$Mean_ZNDW) / 1000,
 		vitamin_C = as.numeric(r$Mean_ASC_FW),
 		chipping_color = as.numeric(r$Mean_CHIPPING),
+		glycoalkaloids = as.numeric(r$Mean_Tgly_FW),
+		reducing_sugar_ = as.numeric(r$Prom_AGLU),
 		country = "Peru",
 		plot_area = 9.72,
 		row_spacing = 90,

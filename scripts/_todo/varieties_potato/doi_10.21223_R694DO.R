@@ -4,12 +4,16 @@
 ## NOTES
 # AUDPC (%-days, 0-3030) is divided by 100 to match terminag fraction-days.
 # RLB (Resistant / Moderately Resistant / Susceptible) is stored in disease_severity.
+# Fungicide treatments are unpacked into fungicide_used, fungicide_product (active ingredients: Ridomil+Mancozeb -> metalaxyl; mancozeb, Oshothane+Mistress -> mancozeb; cymoxanil, Agrifos/Agriphite -> phosphonate), and fungicide_class_ (from CLASS); original product/rate label stays in treatment.
 
 ## ISSUES
 # No planting/harvest dates, fertilizer rates, irrigation, or yield moisture; Kenya site coordinates from gazetteer (geo_from_source = FALSE).
 
+## NEW VARIABLES
+# fungicide_class_: fungicide management class ("control", "conventional", or "phosphonate").
+
 ## NOT PROCESSED
-# CLASS (Control / Conventional / Phosphonate) and Material_List Accession_Code.
+# Material_List Accession_Code.
 # 12582_DataDictionary_ElementDescription.xlsx, 17582_DataDictionary_UniqueIdentifier.xls: codebooks.
 
 carob_script <- function(path) {
@@ -30,30 +34,46 @@ The integrated management of late blight was assessed in 3 sites: Njabini, Limur
 		project = NA,
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "treatment;variety",
-		response_vars = "yield;AUDPC;rAUDPC",
+		treatment_vars = "variety;fungicide_used;fungicide_product;fungicide_class_",
+		response_vars = "yield;AUDPC;rAUDPC;disease_severity",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 65,
+		carob_completion = 90,
 		carob_effort = 0
 	)
 
 	f <- ff[basename(ff) == "12582_Data.xlsx"]
 	r <- carobiner::read.excel(f, sheet="Data")
 	r1 <- carobiner::read.excel(f, sheet="Material_List")
-	m <- match(trimws(as.character(r$INSTN)), trimws(as.character(r1$INSTN)))
-	variety <- trimws(as.character(r$ACCENAME))
-	blank <- is.na(variety) | !nzchar(variety)
-	variety[blank] <- trimws(as.character(r$INSTN))[blank]
+	chr <- function(x) {
+		x <- trimws(as.character(x))
+		x[!nzchar(x) | x == "NA"] <- NA_character_
+		x
+	}
+	variety <- chr(r$ACCENAME)
+	vcode <- chr(r$INSTN)
+	variety[is.na(variety)] <- vcode[is.na(variety)]
+
+	trt <- gsub("\\s*\\+\\s*", " + ", chr(r$TREATMENT))
+	fclass <- tolower(chr(r$CLASS))
+	fused <- fclass != "control"
+	fprod <- rep(NA_character_, length(trt))
+	fprod[fclass == "control"] <- "none"
+	fprod[fclass == "phosphonate"] <- "phosphonate"
+	fprod[grepl("Ridomil", trt, ignore.case=TRUE)] <- "metalaxyl; mancozeb"
+	fprod[grepl("Oshothane", trt, ignore.case=TRUE)] <- "mancozeb; cymoxanil"
 
 	d <- data.frame(
 		crop = "potato",
 		plot_id = as.character(r$PLOT),
 		rep = as.integer(r$REP),
-		treatment = trimws(as.character(r$TREATMENT)),
-		variety_code = trimws(as.character(r$INSTN)),
+		treatment = trt,
+		fungicide_used = fused,
+		fungicide_product = fprod,
+		fungicide_class_ = fclass,
+		variety_code = vcode,
 		variety = variety,
 		yield = as.numeric(r$TTYA) * 1000,
 		yield_part = "tubers",
@@ -62,31 +82,33 @@ The integrated management of late blight was assessed in 3 sites: Njabini, Limur
 		rAUDPC = as.numeric(r$rAUDPC),
 		disease = "potato late blight",
 		pathogen = "Phytophthora infestans",
-		disease_severity = trimws(as.character(r$RLB)),
+		disease_severity = chr(r$RLB),
 		stress = "disease",
-		location = trimws(as.character(r$SITE)),
+		location = chr(r$SITE),
 		country = "Kenya",
-		trial_id = trimws(as.character(r$SITE)),
+		trial_id = chr(r$SITE),
 		on_farm = NA,
-		is_survey = FALSE,
+		is_survey = FALSE
+	)
+	# Gazetteer coordinates for Kenyan study sites
+	geo <- data.frame(
+		location = c("Njabini", "Limuru", "UoN"),
+		latitude = c(-0.717, -1.107, -1.253),
+		longitude = c(36.667, 36.643, 36.743),
+		geo_uncertainty = 5000,
+		geo_source = "gazetteer",
 		geo_from_source = FALSE
 	)
-	d$latitude <- ifelse(grepl("Njabini", d$location, ignore.case=TRUE), -0.717,
-		ifelse(grepl("Limuru", d$location, ignore.case=TRUE), -1.107,
-		ifelse(grepl("Nairobi|UON|Kabete", d$location, ignore.case=TRUE), -1.253, NA_real_)))
-	d$longitude <- ifelse(grepl("Njabini", d$location, ignore.case=TRUE), 36.667,
-		ifelse(grepl("Limuru", d$location, ignore.case=TRUE), 36.643,
-		ifelse(grepl("Nairobi|UON|Kabete", d$location, ignore.case=TRUE), 36.743, NA_real_)))
-	d$female_parent <- NA_character_
-	d$male_parent <- NA_character_
-	d$variety_population <- NA_character_
-	ok <- !is.na(m)
-	d$female_parent[ok] <- trimws(as.character(r1$FEMALE[m[ok]]))
-	d$male_parent[ok] <- trimws(as.character(r1$MALE[m[ok]]))
-	d$variety_population[ok] <- trimws(as.character(r1$Population[m[ok]]))
-	d$female_parent[!nzchar(d$female_parent)] <- NA_character_
-	d$male_parent[!nzchar(d$male_parent)] <- NA_character_
-	d$variety_population[!nzchar(d$variety_population)] <- NA_character_
+	d <- merge(d, geo, by="location", all.x=TRUE, sort=FALSE)
+	mat <- data.frame(
+		variety_code = chr(r1$INSTN),
+		female_parent = chr(r1$FEMALE),
+		male_parent = chr(r1$MALE),
+		variety_population = chr(r1$Population)
+	)
+	mat <- mat[!is.na(mat$variety_code) & !duplicated(mat$variety_code), ]
+	d <- merge(d, mat, by="variety_code", all.x=TRUE, sort=FALSE)
+	rownames(d) <- NULL
 
 	carobiner::write_files(path, meta, d)
 }

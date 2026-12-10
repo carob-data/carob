@@ -46,7 +46,7 @@ Dataset for: Sensory analysis of boiled potato samples from wild species, landra
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 55,
+		carob_completion = 75,
 		carob_effort = 0
 	)
 
@@ -57,13 +57,14 @@ Dataset for: Sensory analysis of boiled potato samples from wild species, landra
 	names(r) <- trimws(names(r))
 	names(r1) <- trimws(names(r1))
 	sample <- trimws(as.character(r$sample))
-	code <- trimws(as.character(r1[["Sample code"]]))
-	gen <- trimws(as.character(r1$Genotype))
-	m <- match(sample, code)
-	variety <- gen[m]
-	variety[is.na(variety)] <- sample[is.na(variety)]
-	flesh <- trimws(as.character(r1[["Tuber flesh predominant color"]][m]))
+	flesh <- trimws(as.character(r1[["Tuber flesh predominant color"]]))
 	flesh[!nzchar(flesh) | tolower(flesh) == "na"] <- NA_character_
+	geno <- data.frame(
+		sample_code_ = trimws(as.character(r1[["Sample code"]])),
+		variety = trimws(as.character(r1$Genotype)),
+		flesh_color = flesh
+	)
+	geno <- geno[!is.na(geno$sample_code_) & !duplicated(geno$sample_code_), ]
 	storage <- trimws(as.character(r$post_harvest))
 	rp <- sub("^rep-", "", trimws(as.character(r$rep)))
 	rp[!grepl("^[0-9]+$", rp)] <- NA_character_
@@ -73,15 +74,15 @@ Dataset for: Sensory analysis of boiled potato samples from wild species, landra
 		country = "Peru",
 		adm1 = "Huancavelica",
 		location = "Huancavelica",
+		# Huancavelica gazetteer coordinates
 		latitude = -12.787,
 		longitude = -74.973,
+		geo_uncertainty = 5000,
+		geo_source = "gazetteer",
 		planting_date = "2015",
 		crop = "potato",
-		variety = variety,
 		variety_type = trimws(as.character(r$potato_type)),
-		flesh_color = flesh,
 		storage_ = storage,
-		treatment = paste(variety, storage),
 		rep = as.integer(rp),
 		sample_code_ = sample,
 		panelist_ = trimws(as.character(r$panelist)),
@@ -92,6 +93,10 @@ Dataset for: Sensory analysis of boiled potato samples from wild species, landra
 		is_survey = FALSE,
 		geo_from_source = FALSE
 	)
+	d <- merge(d, geno, by="sample_code_", all.x=TRUE, sort=FALSE)
+	d$variety[is.na(d$variety)] <- d$sample_code_[is.na(d$variety)]
+	d$treatment <- paste(d$variety, d$storage_)
+	rownames(d) <- NULL
 
 	carobiner::write_files(path, meta, d)
 }

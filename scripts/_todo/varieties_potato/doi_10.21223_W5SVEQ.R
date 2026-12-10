@@ -39,7 +39,7 @@ The results of National Performance trials in Kenya. It holds the average of 2 s
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 50,
+		carob_completion = 65,
 		carob_effort = 0
 	)
 
@@ -56,22 +56,27 @@ The results of National Performance trials in Kenya. It holds the average of 2 s
 		yield = as.numeric(r$TTWP) * 1000,
 		yield_marketable = as.numeric(r$MTWP) * 1000
 	)
-	# Match check names (TIGONI, ASANTE, SHANGI) to Material_List Accession_Number
-	mkey <- variety
-	mkey[mkey == "TIGONI"] <- "CIP381381.13"
-	mkey[mkey == "ASANTE"] <- "CIP381381.20"
-	mkey[mkey == "SHANGI"] <- "Shangi"
-	mi <- match(mkey, trimws(as.character(r1$Accession_Number)))
 	chr <- function(x) {
 		x <- trimws(as.character(x))
 		x[!nzchar(x) | x == "NA"] <- NA_character_
 		x
 	}
-	d$variety_code <- ifelse(!is.na(mi), chr(r1$Accession_Number)[mi], NA_character_)
-	d$variety_alt <- ifelse(!is.na(mi), chr(r1$Accession_Name)[mi], NA_character_)
-	d$female_parent <- ifelse(!is.na(mi), chr(r1$Female_AcceNumb)[mi], NA_character_)
-	d$male_parent <- ifelse(!is.na(mi), chr(r1$Male_AcceNumb)[mi], NA_character_)
-	d$variety_population <- ifelse(!is.na(mi), chr(r1$Population)[mi], NA_character_)
+	# Match check names (TIGONI, ASANTE, SHANGI) to Material_List Accession_Number
+	d$mkey <- variety
+	d$mkey[d$mkey == "TIGONI"] <- "CIP381381.13"
+	d$mkey[d$mkey == "ASANTE"] <- "CIP381381.20"
+	d$mkey[d$mkey == "SHANGI"] <- "Shangi"
+	mat <- data.frame(
+		mkey = chr(r1$Accession_Number),
+		variety_code = chr(r1$Accession_Number),
+		variety_alt = chr(r1$Accession_Name),
+		female_parent = chr(r1$Female_AcceNumb),
+		male_parent = chr(r1$Male_AcceNumb),
+		variety_population = chr(r1$Population)
+	)
+	mat <- mat[!is.na(mat$mkey) & !duplicated(mat$mkey), ]
+	d <- merge(d, mat, by="mkey", all.x=TRUE, sort=FALSE)
+	d$mkey <- NULL
 	d$crop <- "potato"
 	d$yield_part <- "tubers"
 	d$yield_isfresh <- TRUE

@@ -3,12 +3,14 @@
 
 ## NOTES
 # Household survey file has 289 records (abstract states 288); date is the interview date (part_1/q003).
+# Field area (part_3/q060) is in m2 (median 832 m2) and converted to ha in field_size; hh_size is the sum of male adults, female adults, and children (<16).
+# Fertilizer types (part_3/q101) map NPK 17:17:17 / NPK (unknown composition) -> NPK, DAP -> DAP, Urea -> urea.
 
 ## ISSUES
 # No yield in kg/ha, fertilizer nutrient rates, or planting/harvest dates.
 
 ## NOT PROCESSED
-# 001_Rwanda_Potato_Production_Rapid.xlsx: variety presence columns and remaining survey modules.
+# 001_Rwanda_Potato_Production_Rapid.xlsx: remaining questionnaire modules (assets, crops grown, pest/disease perceptions, seed selection, marketing).
 # 003..006_fertilizer(s)_of_Rwanda_*.xlsx: fertilizer and pesticide product repeat tables (no kg/ha nutrient rates).
 # 007_Data_dictionary_of_Rwanda.xlsx and Rwanda_Potato_Production_Rapid_Appraisal_V7.xlsx: codebook and XLSForm.
 
@@ -37,7 +39,7 @@ Assessment of the current status of agronomy practices in potato cultivation in 
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 40,
+		carob_completion = 60,
 		carob_effort = 0
 	)
 
@@ -49,6 +51,30 @@ Assessment of the current status of agronomy practices in potato cultivation in 
 	} else {
 		fecha <- trimws(as.character(fecha))
 	}
+
+	yn <- function(x) {
+		z <- tolower(trimws(as.character(x)))
+		ifelse(z == "yes", TRUE, ifelse(z == "no", FALSE, NA))
+	}
+	map_fert <- function(x) {
+		vapply(as.character(x), function(s) {
+			if (is.na(s) || !nzchar(trimws(s))) return(NA_character_)
+			out <- character(0)
+			if (grepl("NPK", s, ignore.case=TRUE)) out <- c(out, "NPK")
+			if (grepl("DAP", s, ignore.case=TRUE)) out <- c(out, "DAP")
+			if (grepl("Urea", s, ignore.case=TRUE)) out <- c(out, "urea")
+			if (grepl("CAN", s, ignore.case=TRUE)) out <- c(out, "CAN")
+			if (grepl("TSP", s, ignore.case=TRUE)) out <- c(out, "TSP")
+			if (grepl("MOP|KCl", s, ignore.case=TRUE)) out <- c(out, "KCl")
+			if (!length(out)) NA_character_ else paste(out, collapse="; ")
+		}, character(1), USE.NAMES=FALSE)
+	}
+	hh_m <- as.numeric(r[["q010_group/q011_group/q023"]])
+	hh_f <- as.numeric(r[["q010_group/q011_group/q024"]])
+	hh_c <- as.numeric(r[["q010_group/q011_group/q025"]])
+	hh_size <- hh_m + hh_f + hh_c
+	v_raw <- trimws(as.character(r[["q010_group/q011_group/part_3/q071"]]))
+	v_raw[!nzchar(v_raw)] <- NA_character_
 
 	d <- data.frame(
 		trial_id = "Rwanda_potato_appraisal",
@@ -63,7 +89,16 @@ Assessment of the current status of agronomy practices in potato cultivation in 
 		longitude = as.numeric(r[["q010_group/q011_group/part_3/_gps_points_longitude"]]),
 		elevation = as.numeric(r[["q010_group/q011_group/part_3/_gps_points_altitude"]]),
 		geo_from_source = TRUE,
+		sex = tolower(trimws(as.character(r[["q010_group/q011_group/q016"]]))),
+		hh_size = hh_size,
+		field_size = as.numeric(r[["q010_group/q011_group/part_3/q060"]]) / 10000,
 		crop = "potato",
+		variety = v_raw,
+		# q092 ("Have you used any materials to mulch your potato crop?") is "No" for all 289 households -> mulch = 0
+		mulch = ifelse(yn(r[["q010_group/q011_group/part_3/q092"]]), NA_real_, 0),
+		OM_used = yn(r[["q010_group/q011_group/part_3/q094"]]),
+		fertilizer_used = yn(r[["q010_group/q011_group/part_3/q100"]]),
+		fertilizer_type = map_fert(r[["q010_group/q011_group/part_3/q101"]]),
 		on_farm = TRUE,
 		is_survey = TRUE
 	)

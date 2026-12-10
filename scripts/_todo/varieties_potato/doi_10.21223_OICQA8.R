@@ -37,7 +37,7 @@ National performance trials and durability data.
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 50,
+		carob_completion = 65,
 		carob_effort = 0
 	)
 
@@ -59,13 +59,13 @@ National performance trials and durability data.
 	geo <- data.frame(
 		location = c("Embu", "Kabete", "Kianjai", "Mabanga", "Maragua", "Mois Bridge"),
 		latitude = c(-0.538, -1.251, 0.133, 0.625, -0.793, 0.878),
-		longitude = c(37.458, 36.744, 37.767, 34.617, 37.131, 35.121)
+		longitude = c(37.458, 36.744, 37.767, 34.617, 37.131, 35.121),
+		geo_uncertainty = 5000,
+		geo_source = "gazetteer",
+		geo_from_source = FALSE
 	)
-	gm <- match(d$location, geo$location)
+	d <- merge(d, geo, by="location", all.x=TRUE)
 	d$country <- "Kenya"
-	d$latitude <- geo$latitude[gm]
-	d$longitude <- geo$longitude[gm]
-	d$geo_from_source <- FALSE
 	d$crop <- "potato"
 	d$treatment <- d$variety
 	d$yield_part <- "tubers"

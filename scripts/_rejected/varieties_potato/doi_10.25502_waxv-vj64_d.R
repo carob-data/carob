@@ -1,12 +1,15 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## REJECTED
+# Varieties are blinded as tricot options A, B, and C without a package-to-variety randomization key in the dataset, and no weighed yield is recorded.
+
 ## NOTES
 # Varieties are blinded as options A, B, and C without a package-to-variety key; best/worst choice questions are encoded as logical indicators.
 # Registration Farm_Geolocation ("lat lon elev precision") is used for farm GPS; form dates are submission timestamps, not planting/harvest dates.
 
 ## ISSUES
-# Blinded variety codes (A/B/C) lack a randomization key, and no weighed yield is recorded.
+# Blinded variety codes (A/B/C) lack a randomization key and no weighed yield is recorded.
 # No fertilizer, irrigation, or planting/harvest dates.
 
 ## NOT PROCESSED
@@ -40,7 +43,7 @@ A challenge observed is the nature of RTB crops which demand more strategic logi
 		design = "tricot",
 		data_type = "on-farm experiment",
 		treatment_vars = "variety",
-		response_vars = "best_yield_",
+		response_vars = "best_growing_;worst_growing_;best_yield_;worst_yield_;best_overall_;worst_overall_",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",

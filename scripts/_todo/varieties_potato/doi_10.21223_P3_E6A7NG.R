@@ -39,12 +39,12 @@ Adult females of L. huidobrensis use their ovipositor to make holes on the top a
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "pest_severity",
+		response_vars = "pest_severity;reaction_",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 60,
+		carob_completion = 85,
 		carob_effort = 0
 	)
 
@@ -58,10 +58,8 @@ Adult females of L. huidobrensis use their ovipositor to make holes on the top a
 	}
 	num <- function(x) {
 		x <- clean(x)
-		ok <- !is.na(x) & grepl("^-?[0-9]+(\\.[0-9]+)?$", x)
-		out <- rep(NA_real_, length(x))
-		out[ok] <- as.numeric(x[ok])
-		out
+		x[x %in% c("Pend", "-", ".")] <- NA_character_
+		as.numeric(x)
 	}
 
 	main_i <- which(grepl("^CIP", clean(r[[2]])))

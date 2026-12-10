@@ -3,14 +3,15 @@
 
 ## NOTES
 # Measured total harvest is kept in kg because no plot area is recorded to convert to kg/ha.
-# Mashua is not in values_crop, so its harvest is kept in mashua_harvest_.
+# Mashua is not in values_crop, so its harvest is kept in mashua_harvest_; Pazos and Quilcas district centroids are from gazetteer (geo_from_source = FALSE).
+# Unit prices (PEN/kg) are mapped to crop_price (1st-grade sale price where single potato type), seed_price, and fertilizer_price; plant_spacing is mapped where a single potato type is planted.
 
 ## ISSUES
-# No coordinates (Pazos and Quilcas districts need georeferencing).
+# District centroids used for 21 plots in Pazos and Quilcas (geo_from_source = FALSE); no plot area to compute yield in kg/ha.
 # No elemental N/P/K rates (guano and blended fertilizers are reported only in product kg without nutrient analysis).
 
 ## NOT PROCESSED
-# Prices, labor, pesticide applications, expected/historical harvests, seed quantities, and other economic columns (of 163 total).
+# Labor days/costs, pesticide applications, expected/historical harvests, 2nd/3rd grade prices, and remaining economic columns (of 163 total).
 # 02_Data_dictionary_costs.xlsx: codebook.
 
 ## NEW VARIABLES
@@ -39,12 +40,12 @@ This dataset comes from an exploratory field study with 21 farmers in the distri
 		design = NA,
 		data_type = "survey",
 		treatment_vars = "none",
-		response_vars = "harvest_improved_",
+		response_vars = "harvest_improved_;harvest_native_;mashua_harvest_",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 35,
+		carob_completion = 55,
 		carob_effort = 0
 	)
 
@@ -54,6 +55,20 @@ This dataset comes from an exploratory field study with 21 farmers in the distri
 	zona <- strsplit(trimws(as.character(r$Zona_de_estudio)), "\\s+")
 	adm1 <- vapply(zona, `[`, "", 1)
 	adm1[adm1 == "Junin"] <- "Junín"
+	adm3 <- vapply(zona, `[`, "", 3)
+	p_mej <- num(r$Precio_venta_KG1RA_PMEJ)
+	p_nat <- num(r$Precio_venta_KG1RA_PNAT)
+	crop_price <- ifelse(!is.na(p_mej) & is.na(p_nat), p_mej,
+		ifelse(is.na(p_mej) & !is.na(p_nat), p_nat, NA_real_))
+	sp_mej <- num(r$Precio_semilla_KG_PMEJ)
+	sp_nat <- num(r$Precio_semilla_KG_PNAT)
+	seed_price <- ifelse(!is.na(sp_mej) & is.na(sp_nat), sp_mej,
+		ifelse(is.na(sp_mej) & !is.na(sp_nat), sp_nat, NA_real_))
+	d_mej <- num(r$Distancia_entre_semillas_cm_PMEJ)
+	d_nat <- num(r$Distancia_entre_semillas_cm_PNAT)
+	plant_spacing <- ifelse(!is.na(d_mej) & is.na(d_nat), d_mej,
+		ifelse(is.na(d_mej) & !is.na(d_nat), d_nat, NA_real_))
+
 	d <- data.frame(
 		trial_id = "Pazos_Quilcas",
 		hhid = as.character(r$ID_Agricultor),
@@ -64,17 +79,32 @@ This dataset comes from an exploratory field study with 21 farmers in the distri
 		harvest_improved_ = num(r$Cantidad_cosecha_medida_TOTAL_KG_PMEJ),
 		harvest_native_ = num(r$Cantidad_cosecha_medida_TOTAL_KG_PNAT),
 		mashua_harvest_ = num(r$Cantidad_cosecha_medida_TOTAL_KG_MASH),
+		plant_spacing = plant_spacing,
+		currency = "PEN",
+		crop_price = crop_price,
+		seed_price = seed_price,
+		fertilizer_price = num(r$Precio_fertilizante_balanceado_KG),
 		age = num(r$Edad),
 		farmer_gender = ifelse(r$Genero == "Femenino", "female", ifelse(r$Genero == "Masculino", "male", NA_character_)),
 		interview_date = substr(as.character(r$Fecha_entrevista_M1), 1, 10),
 		country = "Peru",
 		adm1 = adm1,
 		adm2 = vapply(zona, `[`, "", 2),
-		adm3 = vapply(zona, `[`, "", 3),
+		adm3 = adm3,
 		location = trimws(as.character(r$Sector)),
 		on_farm = TRUE,
-		is_survey = TRUE,
+		is_survey = TRUE
+	)
+	# Pazos (Tayacaja, Huancavelica) and Quilcas (Huancayo, Junín) district centroids from gazetteer
+	geo <- data.frame(
+		adm3 = c("Pazos", "Quilcas"),
+		latitude = c(-12.263, -11.933),
+		longitude = c(-75.058, -75.260),
+		geo_uncertainty = 5000,
+		geo_source = "gazetteer",
 		geo_from_source = FALSE
 	)
+	d <- merge(d, geo, by="adm3", all.x=TRUE, sort=FALSE)
+	rownames(d) <- NULL
 	carobiner::write_files(path, meta, d)
 }

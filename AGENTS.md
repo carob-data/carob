@@ -192,11 +192,11 @@ Keep each `## ISSUES` / `## NOTES` point to one concise line (put settled facts 
 
 ---
 
-## 10. Folders, reject/pending, and PR conventions
+## 10. Folders, rejecting datasets, and PR conventions
 
-- **Folders**: `scripts/_draft/<group>/` (WIP), `scripts/_AI/_rejected/` (auto-rejected queue), `scripts/<group>/<dataset_id>.R` (finished — compiled by `make_carob()`), `scripts/_pending/`, `scripts/_rejected/`. Move finished scripts out of `_draft/` (or `git mv` out of `_todo/`).
-- **Reject vs. pending**: move to `_rejected/` if data are unreadable or collected in a lab/greenhouse rather than field (greenhouse variety-trait experiments are OK). Recommend `_pending/` (to contact authors) or `_rejected/` if treatment variables are missing from data, surveys lack quantitative georeferences, or both location and planting date are missing. Explain why in the PR.
-- **PRs & commits**: one dataset per PR on a branch named after the script; push review fixes to the same PR/branch. Commit message: `<new|edited> <group> script <uri>`. PR message: very succinct — 1 line per `## ISSUES`/`## NEW VARIABLES` item (or `_pending`/`_rejected` reason) plus remaining `write_files()` messages and why acceptable; no boilerplate.
+- **Folders**: `scripts/_draft/<group>/` (WIP), `scripts/_AI/_rejected/` (auto-rejected queue), `scripts/<group>/<dataset_id>.R` (finished — compiled by `make_carob()`), `scripts/_rejected/<group>/`. Do **not** add new files to `_pending/` — use `_rejected/` instead. Move finished scripts out of `_draft/` (or `git mv` out of `_todo/`).
+- **Rejecting datasets**: move to `scripts/_rejected/<group>/` (and add a clear `## REJECTED` reason in the script header) if data are unreadable, collected in a lab/greenhouse rather than field (greenhouse variety-trait experiments are OK), treatment variables or randomization keys are missing from data, surveys lack quantitative georeferences, or both location and planting date are missing. Explain why in the PR.
+- **PRs & commits**: one dataset per PR on a branch named after the script; push review fixes to the same PR/branch. Commit message: `<new|edited> <group> script <uri>`. PR message: very succinct — 1 line per `## ISSUES`/`## NEW VARIABLES` item (or `_rejected` reason) plus remaining `write_files()` messages and why acceptable; no boilerplate.
 
 ---
 

@@ -43,7 +43,7 @@ Seed degeneration (PSD)  threats potato production in developing countries. PSD 
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 45,
+		carob_completion = 55,
 		carob_effort = 0
 	)
 
@@ -51,49 +51,66 @@ Seed degeneration (PSD)  threats potato production in developing countries. PSD 
 	r1 <- read.csv(f1, sep=";", na.strings=c("NA", ""))
 	f2 <- ff[basename(ff) == "Virus.csv"]
 	r2 <- read.csv(f2, sep=";", na.strings=c("NA", ""))
-	key <- function(a, b) paste(trimws(as.character(a)), trimws(as.character(b)))
-	ik <- key(r1$ID, r1$Variety)
-	vk <- key(r2$ID, r2$Variety)
-	m <- match(vk, ik)
-	m2 <- match(trimws(as.character(r2$ID)), trimws(as.character(r1$ID)))
-	m[is.na(m)] <- m2[is.na(m)]
 	variety <- trimws(as.character(r2$Variety))
 	other <- trimws(as.character(r2$Other_Name))
 	use_other <- variety == "Otra" & !is.na(other) & nzchar(other)
 	variety[use_other] <- other[use_other]
 
-	loc <- trimws(as.character(r1$Location[m]))
-	loc[loc == "Pujili"] <- "Pujilí"
-	loc[loc == "Saquisili"] <- "Saquisilí"
-	lat <- ifelse(grepl("latacunga", loc, ignore.case=TRUE), -0.9352,
-		ifelse(grepl("pujil", loc, ignore.case=TRUE), -0.9576,
-		ifelse(grepl("salcedo", loc, ignore.case=TRUE), -1.0455,
-		ifelse(grepl("saquisil", loc, ignore.case=TRUE), -0.8399, -0.9352))))
-	lon <- ifelse(grepl("latacunga", loc, ignore.case=TRUE), -78.6155,
-		ifelse(grepl("pujil", loc, ignore.case=TRUE), -78.6964,
-		ifelse(grepl("salcedo", loc, ignore.case=TRUE), -78.5906,
-		ifelse(grepl("saquisil", loc, ignore.case=TRUE), -78.6670, -78.6155))))
-
 	d <- data.frame(
 		trial_id = "Cotopaxi_seed_2018",
 		country = "Ecuador",
 		adm1 = "Cotopaxi",
-		adm2 = loc,
-		location = loc,
-		latitude = lat,
-		longitude = lon,
-		elevation = as.numeric(r1$Altitude[m]),
 		crop = "potato",
 		variety = variety,
 		treatment = variety,
 		record_id = seq_len(nrow(r2)),
 		sample_id_ = trimws(as.character(r2$ID)),
 		obs_ = as.integer(r2$Obs),
+		vkey_ = paste(trimws(as.character(r2$ID)), trimws(as.character(r2$Variety))),
 		stress = "disease",
 		on_farm = TRUE,
-		is_survey = TRUE,
+		is_survey = TRUE
+	)
+	info_kv <- data.frame(
+		vkey_ = paste(trimws(as.character(r1$ID)), trimws(as.character(r1$Variety))),
+		loc_kv_ = trimws(as.character(r1$Location)),
+		elev_kv_ = as.numeric(r1$Altitude)
+	)
+	info_kv <- info_kv[!duplicated(info_kv$vkey_), ]
+	info_id <- data.frame(
+		sample_id_ = trimws(as.character(r1$ID)),
+		loc_id_ = trimws(as.character(r1$Location)),
+		elev_id_ = as.numeric(r1$Altitude)
+	)
+	info_id <- info_id[!duplicated(info_id$sample_id_), ]
+	d <- merge(d, info_kv, by="vkey_", all.x=TRUE, sort=FALSE)
+	d <- merge(d, info_id, by="sample_id_", all.x=TRUE, sort=FALSE)
+	loc <- ifelse(!is.na(d$loc_kv_), d$loc_kv_, d$loc_id_)
+	loc[loc == "Pujili"] <- "Pujilí"
+	loc[loc == "Saquisili"] <- "Saquisilí"
+	d$elevation <- ifelse(!is.na(d$elev_kv_), d$elev_kv_, d$elev_id_)
+	d$adm2 <- loc
+	d$location <- loc
+	d$vkey_ <- d$loc_kv_ <- d$elev_kv_ <- d$loc_id_ <- d$elev_id_ <- NULL
+
+	# Canton centroids from gazetteer; pilot rows without canton fall back to Latacunga (Cotopaxi capital)
+	geo <- data.frame(
+		adm2 = c("Latacunga", "Pujilí", "Salcedo", "Saquisilí"),
+		latitude = c(-0.9352, -0.9576, -1.0455, -0.8399),
+		longitude = c(-78.6155, -78.6964, -78.5906, -78.6670),
+		geo_uncertainty = 15000,
+		geo_source = "gazetteer",
 		geo_from_source = FALSE
 	)
+	d <- merge(d, geo, by="adm2", all.x=TRUE, sort=FALSE)
+	miss_geo <- is.na(d$latitude)
+	d$latitude[miss_geo] <- -0.9352
+	d$longitude[miss_geo] <- -78.6155
+	d$geo_uncertainty[miss_geo] <- 25000
+	d$geo_source[miss_geo] <- "gazetteer"
+	d$geo_from_source[miss_geo] <- FALSE
+	d <- d[order(d$record_id), ]
+	rownames(d) <- NULL
 
 	vspecs <- list(
 		list("Presence_PVX", "potato virus X"),

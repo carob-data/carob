@@ -1,6 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## REJECTED
+# Varieties are blinded as tricot options A, B, and C without a package-to-variety randomization key in the dataset, so the variety treatment cannot be identified.
+
 ## NOTES
 # Varieties are blinded (A, B, C) with no package-to-variety key in the download.
 # Spacing units are unstated; values (70-90 rows, 25-40 plants) are treated as cm, and sample harvest yield (2-6 plants) is scaled to kg/ha.
@@ -13,14 +16,13 @@
 
 ## NOT PROCESSED
 # Farmer estimated weights and estimated marketable / non-marketable weights (the weighed kg was used).
-# Non-marketable tuber counts and weights, except marketable kg used for yield_marketable.
+# Non-marketable tuber counts and weights, sample plant counts (used as denominator to compute yield), except marketable kg used for yield_marketable.
 # Preference, dormancy, taste, bacterial-wilt and storage questions (option names, not rates).
 # Telephone, consent, device id, empty GPS columns on the registration form.
 # data_dictionary.csv (used to name the abbreviated columns).
 
 ## NEW VARIABLES
 # package_id_: tricot package code.
-# plants_harvested_: number of plants in the yield sample.
 
 
 carob_script <- function(path) {
@@ -78,30 +80,32 @@ A challenge observed is the nature of RTB crops which demand more strategic logi
 			treatment = opt[i],
 			row_spacing = row_cm[[i]],
 			plant_spacing = plt_cm[[i]],
-			plants_harvested_ = nplant[[i]],
 			plant_density = 1e8 / (row_cm[[i]] * plt_cm[[i]]),
 			yield = kg[[i]] / area * 10000,
 			yield_marketable = mkt[[i]] / area * 10000
 		)
 	}
 	d <- do.call(rbind, parts)
+	# District centroid coordinates from gazetteer
 	geo <- data.frame(
 		adm2 = c("Nyabihu", "Nyamagabe", "Gicumbi"),
+		adm1 = c("Western Province", "Southern Province", "Northern Province"),
 		latitude = c(-1.653, -2.467, -1.617),
-		longitude = c(29.507, 29.567, 30.067)
+		longitude = c(29.507, 29.567, 30.067),
+		geo_uncertainty = 15000,
+		geo_source = "gazetteer",
+		geo_from_source = FALSE
 	)
-	gm <- match(d$adm2, geo$adm2)
+	d <- merge(d, geo, by="adm2", all.x=TRUE, sort=FALSE)
 	d$country <- "Rwanda"
 	d$location <- d$adm3
-	d$latitude <- geo$latitude[gm]
-	d$longitude <- geo$longitude[gm]
 	d$crop <- "potato"
 	d$yield_part <- "tubers"
 	d$yield_isfresh <- TRUE
 	d$trial_id <- paste0("POT21B_", d$package_id_)
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
-	d$geo_from_source <- FALSE
+	rownames(d) <- NULL
 
 	carobiner::write_files(path, meta, d)
 }

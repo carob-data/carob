@@ -34,7 +34,7 @@ This dataset contains information from the monitoring of native potatoes registe
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
+		carob_completion = 100,
 		carob_effort = 0
 	)
 
@@ -55,10 +55,11 @@ This dataset contains information from the monitoring of native potatoes registe
 		variety_alt = alt,
 		hhid = as.character(r$farmer_id),
 		country = "Peru",
+		# Raw file shifts GADM levels by one (Ollantaytambo is adm3 district in Urubamba province, Patacancha is the community)
 		adm1 = trimws(as.character(r$adm1_region)),
-		adm2 = trimws(as.character(r$adm2_province)),
-		adm3 = trimws(as.character(r$adm3_district)),
-		location = loc,
+		adm2 = "Urubamba",
+		adm3 = trimws(as.character(r$adm2_province)),
+		location = ifelse(is.na(loc) | loc == "Patacancha", trimws(as.character(r$adm3_district)), loc),
 		latitude = as.numeric(r[[latn]]),
 		longitude = as.numeric(r[[lonn]]),
 		date = when,

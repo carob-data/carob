@@ -3,23 +3,20 @@
 
 ## NOTES
 # KaZARDI and BugiZARDI appear in the source District column; they are mapped to location ("Kachwekano ZARDI" in Kabale, "Buginyanya ZARDI" in Bulambuli).
-# Size-class tuber weights are kg per bed; sex "Research" is set to NA; Individual seed businesses are on-farm, Government plots are off-farm.
+# Sex "Research" is set to NA; Individual seed businesses are on-farm, Government plots are off-farm.
 
 ## ISSUES
 # 33 villages share 7 district centroids (causing duplicate coordinates: fewer coordinates than locations); village-level geocoding is needed.
 # Source sheet does not name the crop explicitly (inferred as potato from tubers of Kachpot 1 and Victoria).
-# No fertilizer or irrigation information.
+# No fertilizer, irrigation, or bed area information (bed area implied by weight / Tons/ha varies 0.2-17.8 m2).
 
-## NEW
+## NEW VARIABLES
 # dehaulming_date_: date of dehaulming (YYYY-MM-DD).
-# cuttings_planted_, cuttings_harvested_: number of rooted apical cuttings planted and harvested per bed.
 # survival_rate_: proportion of cuttings surviving to harvest (0-1).
-# tuber_count_class1_..class5_: tuber counts per bed by diameter class (<20, 20-30, 31-45, 46-60, >60 mm).
-# tuber_weight_class1_..class5_: tuber fresh weights (kg/bed) by diameter class (<20, 20-30, 31-45, 46-60, >60 mm).
 
 ## NOT PROCESSED
 # Sheet1..Sheet4 and Sheet8: pivot summaries of RAC 2019A.
-# RAC 2019A: average tuber counts/weights (redundant with class totals and Tons/ha), Off Type, rows in a bed, and supplier.
+# RAC 2019A: per-bed cutting counts (# cuttings planted/harvested) and per-bed size-class tuber counts/weights (no bed area column to normalize to per-ha); average per-plant counts/weights, Off Type, rows in a bed, and supplier.
 
 
 carob_script <- function(path) {
@@ -41,12 +38,12 @@ Data production of seed from cuttings 2019.  This estudy was evaluated  in 9 dis
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield",
+		response_vars = "yield;survival_rate_",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 65,
+		carob_completion = 80,
 		carob_effort = 0
 	)
 
@@ -96,19 +93,7 @@ Data production of seed from cuttings 2019.  This estudy was evaluated  in 9 dis
 		yield_part = "tubers",
 		yield_isfresh = TRUE,
 		yield = as.numeric(r[["Tons/ha"]]) * 1000,
-		cuttings_planted_ = as.numeric(r[["# cuttings planted"]]),
-		cuttings_harvested_ = as.numeric(r[["# cuttings harvested"]]),
 		survival_rate_ = as.numeric(r[["Survival rate"]]),
-		tuber_count_class1_ = as.numeric(r[["# tubers < 20mm"]]),
-		tuber_weight_class1_ = as.numeric(r[["Weight tubers < 20mm (Kg)"]]),
-		tuber_count_class2_ = as.numeric(r[["# tubers 20-30mm"]]),
-		tuber_weight_class2_ = as.numeric(r[["Weight tubers 20-30mm (Kg)"]]),
-		tuber_count_class3_ = as.numeric(r[["# tubers 31-45mm"]]),
-		tuber_weight_class3_ = as.numeric(r[["Weight tubers 31-45mm (Kg)"]]),
-		tuber_count_class4_ = as.numeric(r[["# tubers 46-60mm"]]),
-		tuber_weight_class4_ = as.numeric(r[["Weight tubers 46-60mm (Kg)"]]),
-		tuber_count_class5_ = as.numeric(r[["# tubers > 60mm"]]),
-		tuber_weight_class5_ = as.numeric(r[["Weight tubers > 60mm (Kg)"]]),
 		geo_key = dist_raw
 	)
 
@@ -118,6 +103,7 @@ Data production of seed from cuttings 2019.  This estudy was evaluated  in 9 dis
 		latitude = c(1.230, -1.249, -0.958, 1.401, -1.254, -1.285, 1.420, 1.082, -1.190),
 		longitude = c(34.400, 29.989, 29.790, 34.450, 29.942, 29.685, 34.530, 34.175, 29.850),
 		geo_uncertainty = c(2000, 15000, 15000, 15000, 2000, 15000, 15000, 15000, 15000),
+		geo_source = "gazetteer",
 		geo_from_source = FALSE
 	)
 	d <- merge(d, geo, by="geo_key", all.x=TRUE)

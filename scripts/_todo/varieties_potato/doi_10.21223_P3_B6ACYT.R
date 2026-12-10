@@ -9,12 +9,11 @@
 # Fields_Geographic_locations (Quinua, Quichas, Candelaria, Gochachupan; DMS without hemisphere) has no crosswalk to incidence Place codes (CC, KL1, KL2, KPP, KT, QA, QC, QE, QJ), so coordinates are omitted.
 # SFLate Blight on the incidence sheet has 26 values > 100 (101..126 in KL2) and sequential +1 increments on IFLate Blight = 0 rows (likely Excel autofill); kept as recorded for author review.
 
-## NEW
+## NEW VARIABLES
 # place_code_: incidence locality code.
-# tuber_number_: tuber number harvested per plant (count, not yield).
 
 ## NOT PROCESSED
-# Data_pests_and_diseases_incidence.xls (Database incidence & severity): early blight, weevil, flea/leaf beetle, Rhizoctonia, virus, and tuber-rot columns (visual estimations without clear units).
+# Data_pests_and_diseases_incidence.xls (Database incidence & severity): Tuber number harvested (per-plant count without plot area/density), and early blight, weevil, flea/leaf beetle, Rhizoctonia, virus, and tuber-rot columns (visual estimations without clear units).
 # Data_pests_and_diseases_incidence.xls (Fields_Geographic_locations): coordinates and plot areas (no crosswalk to place_code_).
 # Data_dictionary.xls: codebook.
 
@@ -119,15 +118,13 @@ The major pests and diseases were identified and quantified on thirteen potato l
 		pathogen = "Phytophthora infestans",
 		on_farm = TRUE,
 		is_survey = FALSE,
-		place_code_ = txt(r2[["Place code"]]),
-		tuber_number_ = as.numeric(r2[["Tuber number harvested"]])
+		place_code_ = txt(r2[["Place code"]])
 	)
 	keep2 <- !is.na(d2$variety)
 	d2 <- d2[keep2, ]
 	affected <- affected[keep2]
 	sf_sev <- sf_sev[keep2]
 	d1$place_code_ <- NA_character_
-	d1$tuber_number_ <- NA_real_
 	d2$record_id <- seq_len(nrow(d2)) + nrow(d1)
 	dlong2 <- data.frame(
 		record_id = as.integer(d2$record_id),

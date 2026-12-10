@@ -4,20 +4,13 @@
 ## NOTES
 # YIELD equals TWTKG / NPH * 44.444 across all 32 plots (adjusted tuber yield in t/ha assuming 44,444 plants/ha = 0.75 x 0.30 m spacing); multiplied by 1000 for yield (kg/ha).
 # Planting date ("PD: 22.3.16") is from 05_Map_Mel_4798.xlsx; variety_population is joined from 02_Data_catalogue_Mel_4798.xlsx.
-# Size classes I, II, III are <30, 30-60, >60 mm (written cm in dictionary).
 
 ## ISSUES
 # No fertilizer, irrigation, harvest date, or yield moisture reported; Musanze coordinates from gazetteer (geo_from_source = FALSE).
 
-## NEW VARIABLES
-# tuber_n_class1_, tuber_n_class2_, tuber_n_class3_: tuber count per plot in size classes I (<30 mm), II (30-60 mm), and III (>60 mm).
-# tuber_wt_class1_, tuber_wt_class2_, tuber_wt_class3_: tuber weight per plot (g) in size classes I, II, and III.
-# tuber_n_total_: total tuber count per plot (NTT).
-# tuber_weight_: total tuber weight per plot (kg, TWTKG).
-
 ## NOT PROCESSED
+# 01_Data_Mel_4798.xlsx: per-plot tuber counts (NT_I..III, NTT) and per-plot weights (NMT_I..III, TWTKG, TWTG, TWTH), NTP, NPH (no stated plot area to normalize to per-ha).
 # 03_Summary_Mel_4798.xlsx (summary table), 04_Data_dictionary_Mel_4798.xlsx, 02_Data_catalogue_Mel_4798.xlsx resistance/processing notes.
-# TWTG and TWTH (same weight as TWTKG in g and t); NTP and NPH (counts without stated plot area).
 
 
 carob_script <- function(path) {
@@ -44,7 +37,7 @@ Evaluation of yield parameters of 6 clones introduced to Rwanda as processing va
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 55,
+		carob_completion = 90,
 		carob_effort = 0
 	)
 
@@ -77,20 +70,14 @@ Evaluation of yield parameters of 6 clones introduced to Rwanda as processing va
 		rep = as.integer(r$REP),
 		block_id = as.character(r$BLOCK),
 		plot_id = as.character(r$PLOT),
-		tuber_n_class1_ = as.numeric(r$NT_I),
-		tuber_wt_class1_ = as.numeric(r$NMT_I),
-		tuber_n_class2_ = as.numeric(r$NT_II),
-		tuber_wt_class2_ = as.numeric(r$NMT_II),
-		tuber_n_class3_ = as.numeric(r$NT_III),
-		tuber_wt_class3_ = as.numeric(r$NMT_III),
-		tuber_n_total_ = as.numeric(r$NTT),
-		tuber_weight_ = as.numeric(r$TWTKG),
 		yield = as.numeric(r$YIELD) * 1000,
 		yield_part = "tubers",
 		yield_isfresh = TRUE,
 		on_farm = FALSE,
 		is_survey = FALSE,
-		geo_from_source = FALSE
+		geo_from_source = FALSE,
+		geo_uncertainty = 5000,
+		geo_source = "gazetteer"
 	)
 	d <- d[!is.na(d$variety) & nzchar(d$variety), ]
 

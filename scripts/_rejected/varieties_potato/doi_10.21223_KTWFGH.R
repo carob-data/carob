@@ -1,15 +1,18 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## REJECTED
+# Observational survey lacking quantitative georeferences or sub-national location names (country-level Ecuador only), as well as dates and kg/ha yield.
+
 ## NOTES
 # The 16 PVS/PVX/PVY/PLRV single-infection, co-infection, and clean-seed columns sum to 100% on every row; marginal total incidence (%) for each virus is computed by summing all compartments containing that virus and stored in long.
 # median_yield is bags of 45.45 kg harvested per bag planted (yield_ratio_), not kg/ha.
 
 ## ISSUES
-# No coordinates or sub-national locations, and no kg/ha yield.
+# Survey lacks sub-national locations, coordinates, dates, and kg/ha yield.
 # Source has 184 rows across 181 IDs (two duplicate rows and one ID appearing twice with different values); each row keeps a distinct trial_id.
 
-## NEW
+## NEW VARIABLES
 # farm_type_: farmer typology code.
 # seed_age_: years the seed lot was kept without renewal.
 # yield_ratio_: 45.45 kg bags harvested per bag planted.

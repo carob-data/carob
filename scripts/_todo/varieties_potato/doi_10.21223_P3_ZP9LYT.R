@@ -2,14 +2,11 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Dictionary codes: a3_sexo 1 = female / 0 = male; c9_riego 0 = yes / 1 = no.
+# Dictionary codes: a3_sexo 1 = female / 0 = male; c9_riego 0 = yes / 1 = no; c8_papa is potato area planted (ha, mapped to field_size).
 
 ## ISSUES
 # No yield, fertilizer rates, or dates; coordinates are province centroids (geo_from_source = FALSE).
 # Interviews.xls sheets interview1 to interview13 are empty.
-
-## NEW VARIABLES
-# potato_area_: farmer potato area (ha).
 
 ## NOT PROCESSED
 # survey_answers2 and the parcel-by-variety block on survey_answers1. Those columns are preference and plot codes, not a yield.
@@ -42,7 +39,7 @@ The use of high quality seed is one of the current strategies to increase seed a
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 40,
+		carob_completion = 50,
 		carob_effort = 0
 	)
 
@@ -57,12 +54,16 @@ The use of high quality seed is one of the current strategies to increase seed a
 	irrigated[!is.na(riego) & riego == 1] <- FALSE
 
 	adm1 <- trimws(as.character(r$c1_provin))
+	adm1[tolower(adm1) == "canar"] <- "Cañar"
+	# Province centroid coordinates from gazetteer
 	geo <- data.frame(
-		adm1 = c("Cañar", "Canar", "Carchi", "Chimborazo", "Cotopaxi", "Tungurahua"),
-		latitude = c(-2.559, -2.559, 0.783, -1.664, -0.935, -1.254),
-		longitude = c(-78.938, -78.938, -77.883, -78.654, -78.615, -78.623)
+		adm1 = c("Cañar", "Carchi", "Chimborazo", "Cotopaxi", "Tungurahua"),
+		latitude = c(-2.559, 0.783, -1.664, -0.935, -1.254),
+		longitude = c(-78.938, -77.883, -78.654, -78.615, -78.623),
+		geo_uncertainty = 25000,
+		geo_source = "gazetteer",
+		geo_from_source = FALSE
 	)
-	gm <- match(tolower(adm1), tolower(geo$adm1))
 
 	d <- data.frame(
 		trial_id = "Ecuador_seed_demand",
@@ -72,19 +73,18 @@ The use of high quality seed is one of the current strategies to increase seed a
 		adm2 = trimws(as.character(r$c2_canton)),
 		adm3 = trimws(as.character(r$c3_parroq)),
 		location = trimws(as.character(r$c4_comun)),
-		latitude = geo$latitude[gm],
-		longitude = geo$longitude[gm],
 		crop = "potato",
 		sex = unname(sex),
 		age = as.numeric(r$a2_edad),
 		hh_size = as.numeric(r$b1_perso),
 		elevation = as.numeric(r$c5_altura),
-		potato_area_ = as.numeric(r$c8_papa),
+		field_size = as.numeric(r$c8_papa),
 		irrigated = irrigated,
 		on_farm = TRUE,
-		is_survey = TRUE,
-		geo_from_source = FALSE
+		is_survey = TRUE
 	)
+	d <- merge(d, geo, by="adm1", all.x=TRUE, sort=FALSE)
+	rownames(d) <- NULL
 
 	carobiner::write_files(path, meta, d)
 }

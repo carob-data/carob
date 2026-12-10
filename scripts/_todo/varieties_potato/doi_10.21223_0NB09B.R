@@ -37,7 +37,7 @@ Dataset for: Field Evaluation and Nutritional Analysis of Stenotomum and Gonioca
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 70,
+		carob_completion = 100,
 		carob_effort = 0
 	)
 
@@ -63,6 +63,7 @@ Dataset for: Field Evaluation and Nutritional Analysis of Stenotomum and Gonioca
 		}
 	}
 	d$trial_id <- "Quishuarcancha_2007"
+	d$on_farm <- FALSE
 	d$irrigated <- d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- NULL
 	d <- d[!is.na(d$variety) & nzchar(d$variety), ]
 	rownames(d) <- NULL

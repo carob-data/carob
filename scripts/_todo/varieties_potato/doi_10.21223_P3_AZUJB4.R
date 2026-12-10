@@ -7,10 +7,9 @@
 
 ## ISSUES
 # CIP Huancayo coordinates (-12.0264, -75.2449) are from gazetteer (geo_from_source = FALSE).
-# Abstract mentions Fe and Zn, but this dataset contains only dry matter and vitamin C; no yield, fertilizer, irrigation, or planting/harvest dates.
-# One row has a multi-year label "Huancayo-2005-2006" (kept in trial_id).
+# Abstract mentions Fe and Zn, but this dataset contains only dry matter and vitamin C; no yield, fertilizer, irrigation, or exact planting/harvest dates (year only; multi-year "Huancayo-2005-2006" rows have planting_date = NA).
 
-## NEW
+## NEW VARIABLES
 # tuber_ascorbate_dw_: tuber ascorbic acid concentration (mg/100g dry weight).
 
 ## NOT PROCESSED
@@ -37,12 +36,12 @@ Iron (Fe), zinc (Zn) and vitamins A and C are among the most widespread nutrient
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "vitamin_C;yield_moisture",
+		response_vars = "vitamin_C;tuber_ascorbate_dw_;yield_moisture",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 70,
+		carob_completion = 90,
 		carob_effort = 0
 	)
 
@@ -71,6 +70,9 @@ Iron (Fe), zinc (Zn) and vitamins A and C are among the most widespread nutrient
 		# CIP Huancayo gazetteer coordinates
 		latitude = -12.0264,
 		longitude = -75.2449,
+		geo_uncertainty = 2000,
+		geo_source = "gazetteer",
+		planting_date = ifelse(grepl("^[0-9]{4}$", year), year, NA_character_),
 		crop = "potato",
 		variety = clone,
 		variety_code = clone,

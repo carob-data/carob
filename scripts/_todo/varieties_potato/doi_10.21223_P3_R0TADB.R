@@ -43,7 +43,7 @@ Field evaluation trials for relative resistance requires the testing material to
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 55,
+		carob_completion = 90,
 		carob_effort = 0
 	)
 
@@ -136,6 +136,8 @@ Field evaluation trials for relative resistance requires the testing material to
 	d$location <- "La Molina"
 	d$latitude <- -12.078
 	d$longitude <- -76.946
+	d$geo_uncertainty <- 2000
+	d$geo_source <- "gazetteer"
 	rownames(d) <- NULL
 	rownames(long) <- NULL
 

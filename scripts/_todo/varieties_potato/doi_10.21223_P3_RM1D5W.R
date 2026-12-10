@@ -39,12 +39,12 @@ The primary objective of evaluating post-harvest traits is obtain information ab
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "cooking_time_;flesh_color;tuber_flavor;tuber_texture",
+		response_vars = "cooking_time_;cooking_type_;cooking_darkening_;flesh_color;tuber_flavor;tuber_texture;cooking_class_",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 65,
+		carob_completion = 85,
 		carob_effort = 0
 	)
 
@@ -57,11 +57,7 @@ The primary objective of evaluating post-harvest traits is obtain information ab
 		y
 	}
 	num <- function(x) {
-		y <- txt(x)
-		ok <- !is.na(y) & grepl("^-?[0-9]+(\\.[0-9]+)?$", y)
-		out <- rep(NA_real_, length(y))
-		out[ok] <- as.numeric(y[ok])
-		out
+		as.numeric(txt(x))
 	}
 	clean_cip <- function(x) {
 		x <- txt(x)

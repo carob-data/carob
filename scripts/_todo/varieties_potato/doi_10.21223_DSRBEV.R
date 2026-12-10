@@ -2,8 +2,8 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Clone-level summaries (not plot replicates): virus reactions (long), Yunnan late blight rAUDPC (2015, 2016), and early-bulking MTWP at 80/100/120 DAP (long, unit unstated).
-# Virus and early-bulking trials are assigned to CIP-Lima (-12.078, -76.946) and late blight trials to Yunnan (25.04, 102.71) from gazetteer (geo_from_source = FALSE).
+# Clone-level summaries (not plot replicates): virus reactions (long) and Yunnan late blight rAUDPC (2015, 2016).
+# Virus trials are assigned to CIP-Lima (-12.078, -76.946) and late blight trials to Yunnan (25.04, 102.71) from gazetteer (geo_from_source = FALSE).
 # Raw virus infection proportions (0-1) are multiplied by 100 for disease_incidence (%); passport metadata (variety names, population, parents) is joined from 13394_Material_List.xlsx.
 
 ## ISSUES
@@ -11,11 +11,11 @@
 # No calendar planting/harvest dates, yield in kg/ha, fertilizer, or irrigation reported.
 
 ## NOT PROCESSED
-# Virus absorbance and infected-plant counts (resistance class and infection % kept); SLOPE and early-bulking label (derived from MTWP); DataDictionary files.
+# MTW at 80-100-120 d sheet (MTWP per plot without stated unit or plot area; SLOPE and early-bulking label derived from MTWP).
+# Virus absorbance and infected-plant counts (resistance class and infection % kept); DataDictionary files.
 
 ## NEW VARIABLES
 # resistance_class_: virus resistance reaction class as recorded in the virus resistance sheet.
-# mtwp_: marketable tuber weight at 80, 100, and 120 DAP (unit not stated).
 
 
 carob_script <- function(path) {
@@ -37,38 +37,35 @@ This dataset contains the evaluation of the International Potato Center (CIP) ad
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "rAUDPC;disease_incidence;mtwp_",
+		response_vars = "rAUDPC;disease_incidence",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 65,
+		carob_completion = 75,
 		carob_effort = 0
 	)
 
 	f <- ff[basename(ff) == "13394_Data.xlsx"]
-	r1 <- carobiner::read.excel(f, sheet="virus resistance")
-	r2 <- carobiner::read.excel(f, sheet="Late blight resistance")
-	r3 <- carobiner::read.excel(f, sheet="MTW at 80-100-120 d")
+	r1 <- carobiner::read.excel(f, sheet="virus resistance", na=c("", "NA", "na"))
+	r2 <- carobiner::read.excel(f, sheet="Late blight resistance", na=c("", "NA", "na"))
 	fm <- ff[basename(ff) == "13394_Material_List.xlsx"]
-	ml <- carobiner::read.excel(fm, sheet="Material_List", na=c("", "NA"))
+	ml <- carobiner::read.excel(fm, sheet="Material_List", na=c("", "NA", "na"))
 
 	chr <- function(x) {
 		x <- trimws(as.character(x))
-		x[!nzchar(x) | x == "NA"] <- NA_character_
+		x[!nzchar(x) | x %in% c("NA", "na")] <- NA_character_
 		x
 	}
-	num <- function(x) {
-		x <- trimws(as.character(x))
-		ok <- grepl("^-?[0-9.]+([eE][+-]?[0-9]+)?$", x)
-		x[!ok] <- NA_character_
-		as.numeric(x)
-	}
-	ml_key <- chr(ml$Accession_Number)
-	ml_name <- chr(ml$Accession_Name)
-	ml_pop <- chr(ml$Population)
-	ml_fem <- chr(ml$Female_AcceNumb)
-	ml_mal <- chr(ml$Male_AcceNumb)
+	num <- function(x) as.numeric(chr(x))
+	dml <- data.frame(
+		variety_code = chr(ml$Accession_Number),
+		ml_name = chr(ml$Accession_Name),
+		ml_pop = chr(ml$Population),
+		female_parent = chr(ml$Female_AcceNumb),
+		male_parent = chr(ml$Male_AcceNumb)
+	)
+	dml <- dml[!is.na(dml$variety_code) & !duplicated(dml$variety_code), ]
 
 	d1 <- data.frame(
 		record_id = as.integer(seq_len(nrow(r1))),
@@ -124,45 +121,22 @@ This dataset contains the evaluation of the International Potato Center (CIP) ad
 	d2b$planting_date <- "2016"
 	d2b$trial_id <- "late_blight_2016"
 
-	id <- as.integer(seq_len(nrow(r3)) + nrow(r1) + 2L * nrow(r2))
-	d3 <- data.frame(
-		record_id = id,
-		variety_code = chr(r3$ACCENUMB),
-		country = "Peru",
-		adm1 = "Lima",
-		location = "La Molina",
-		latitude = -12.078,
-		longitude = -76.946,
-		trial_id = "early_bulking"
-	)
-	wts <- c("MTWP 80 days after planting", "MTWP 100 days after planting", "MTWP 120 days after planting")
-	days <- c(80L, 100L, 120L)
-	pieces <- lapply(seq_along(days), function(i) {
-		data.frame(
-			record_id = id,
-			DAP = days[i],
-			mtwp_ = num(r3[[wts[i]]])
-		)
-	})
-	mlong <- do.call(rbind, pieces)
-	mlong <- mlong[!is.na(mlong$mtwp_), ]
-	dlong <- carobiner::bindr(vlong, mlong)
-
-	d <- carobiner::bindr(d1, d2, d2b, d3)
-	m <- match(d$variety_code, ml_key)
-	d$variety[is.na(d$variety)] <- ml_name[m[is.na(d$variety)]]
+	d <- carobiner::bindr(d1, d2, d2b)
+	d <- merge(d, dml, by="variety_code", all.x=TRUE)
+	d$variety[is.na(d$variety)] <- d$ml_name[is.na(d$variety)]
 	d$variety[is.na(d$variety)] <- d$variety_code[is.na(d$variety)]
-	d$variety_population[is.na(d$variety_population)] <- ml_pop[m[is.na(d$variety_population)]]
-	d$female_parent <- ml_fem[m]
-	d$male_parent <- ml_mal[m]
+	d$variety_population[is.na(d$variety_population)] <- d$ml_pop[is.na(d$variety_population)]
+	d$ml_name <- d$ml_pop <- NULL
 	d$treatment <- d$variety
 	d$crop <- "potato"
 	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- ifelse(d$country == "Peru", 2000, 100000)
+	d$geo_source <- "gazetteer"
+	d$on_farm <- FALSE
 	d$is_survey <- FALSE
-	d$stress <- NA_character_
-	d$stress[d$trial_id != "early_bulking"] <- "disease"
+	d$stress <- "disease"
 	d$pathogen <- NA_character_
 	d$pathogen[d$trial_id %in% c("late_blight_2015", "late_blight_2016")] <- "Phytophthora infestans"
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=vlong)
 }

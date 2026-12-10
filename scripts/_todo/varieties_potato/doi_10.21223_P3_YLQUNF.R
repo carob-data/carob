@@ -6,11 +6,8 @@
 # La Victoria is CIP's Huancayo station; Fe CONT. labels 2005-2006 rows Huancayo and Zn CONT. labels them La Victoria.
 
 ## ISSUES
-# No yield, fertilizer, irrigation, or calendar dates; Vitamin C (mentioned in abstract) is absent from the workbook.
-
-## NEW VARIABLES
-# eval_label_: locality and year text as recorded
-
+# No yield, fertilizer, irrigation, or exact calendar dates (single evaluation years mapped to planting_date; multi-year "2005-2006" left NA); Vitamin C (mentioned in abstract) is absent from the workbook.
+# CIP Huancayo coordinates (-12.0264, -75.2449) are from gazetteer (geo_from_source = FALSE).
 
 ## NOT PROCESSED
 # Standard Evaluation Trial for micronutrient content Dictionary.xls: documentation or a codebook, not an observation table.
@@ -39,7 +36,7 @@ Iron (Fe), zinc (Zn) and vitamins A and C are among the most widespread nutrient
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 70,
+		carob_completion = 90,
 		carob_effort = 0
 	)
 
@@ -54,10 +51,8 @@ Iron (Fe), zinc (Zn) and vitamins A and C are among the most widespread nutrient
 		y <- y[keep, ]
 		num <- function(v) {
 			z <- trimws(as.character(v))
-			ok <- !is.na(z) & grepl("^-?[0-9]+(\\.[0-9]+)?$", z)
-			out <- rep(NA_real_, length(z))
-			out[ok] <- as.numeric(z[ok])
-			out
+			z[!nzchar(z) | z %in% c("NA", "Pend")] <- NA_character_
+			as.numeric(z)
 		}
 		lab <- trimws(as.character(y[[11]]))
 		lab[!nzchar(lab)] <- NA_character_
@@ -89,17 +84,23 @@ Iron (Fe), zinc (Zn) and vitamins A and C are among the most widespread nutrient
 		d[[col]][miss] <- d[[zc]][miss]
 		d[[zc]] <- NULL
 	}
+	d$planting_date <- ifelse(grepl("^[0-9]{4}$", d$year_), d$year_, NA_character_)
+	d$trial_id <- ifelse(!is.na(d$year_) & nzchar(d$year_), paste0("Set", d$trial_id, "_", d$year_), paste0("Set", d$trial_id))
 	d$row_seq_ <- NULL
 	d$year_ <- NULL
+	d$eval_label_ <- NULL
 	d$crop <- "potato"
 	d$treatment <- d$variety
 	d$country <- "Peru"
 	d$adm1 <- "Junín"
 	d$adm2 <- "Huancayo"
 	d$location[is.na(d$location) | !nzchar(d$location)] <- "Huancayo"
+	# CIP Huancayo / La Victoria station gazetteer coordinates
 	d$latitude <- -12.0264
 	d$longitude <- -75.2449
-	d$geo_from_source <- TRUE
+	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 2000
+	d$geo_source <- "gazetteer"
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 

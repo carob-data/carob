@@ -4,14 +4,16 @@
 ## NOTES
 # Raw latitud/longitud columns are UTM easting/northing (WGS84), converted to decimal degrees using the utm zone column; Imbabura col 4 ("Cotacachi") holds canton.
 # Interval temperature and day counts (<5 C, >25 C; values 0-20 despite dictionary's yes/no label) are joined from All_Databases_t.xlsx; Cotopaxi/Imbabura 2019 only have field 1 counts.
+# Weather_field_experiment.xlsx (124,156 readings, 25,391 missing hora_t; humedad is a constant 1 where non-NA) is aggregated to daily temp, tmin, tmax in wth for the 22 logger sites matching field locations (mean GPS coords from d).
 
 ## ISSUES
 # No variety, yield, fertilizer, or irrigation reported; some evaluations lack interval temperature.
 # Bolivar normalized to Bolívar; verify other place spellings (e.g. Pujili) against GADM.
 # Phthorimaea operculella, Symmetrischema tangolias, and Tecia solanivora are not yet in terminag values_pest; kept in pest_species.
+# 6 weather logger localities (Chirihuasi Alto, Cuambo Pimiento, El Inca, Caucho, Fasumpamba, Rumipungo) do not match a field trap locality and are omitted from wth (no coordinates).
 
 ## NOT PROCESSED
-# Weather_field_experiment.xlsx (no hour column), All_Databases_t_v.xlsx (long duplicate), td/tvar on All_Databases_t, trap comment columns, Dictionary.xlsx.
+# All_Databases_t_v.xlsx (long duplicate), td/tvar on All_Databases_t, Weather_field_experiment.xlsx humedad (constant 1) and 6 unmatched logger localities, trap comment columns, Dictionary.xlsx.
 
 ## NEW VARIABLES
 # trap_place_: field 1, field 2, or storage
@@ -46,7 +48,7 @@ A field study was carried out in the main potato-producing provinces of Ecuador 
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 55,
+		carob_completion = 80,
 		carob_effort = 0
 	)
 
@@ -219,5 +221,47 @@ A field study was carried out in the main potato-producing provinces of Ecuador 
 	long$record_id <- d$record_id[match(long$trial_id, d$trial_id)]
 	long$trial_id <- NULL
 
-	carobiner::write_files(path, meta, d, long = long)
+	# Aggregate Weather_field_experiment.xlsx to daily temp/tmin/tmax for matched field localities
+	fw <- ff[basename(ff) == "Weather_field_experiment.xlsx"]
+	rw <- carobiner::read.excel(fw)
+	norm_loc <- function(x) tolower(iconv(trimws(as.character(x)), to="ASCII//TRANSLIT"))
+	wloc <- trimws(as.character(rw$localidad_t))
+	wloc[wloc == "Cuturibi"] <- "Cuturibi Chico"
+	wloc[wloc == "Guayama"] <- "Guayama Grande"
+	wloc[wloc == "San Juan y San Bartolome"] <- "Comuna San Juan y San Bartolome"
+	wprov <- fix(rw$provincia_t)
+	wprov[wprov == "Bolivar"] <- "Bolívar"
+	wdate <- parse_dmy(rw$fecha_t)
+	wtemp <- as.numeric(rw$temperatura)
+	wdf <- data.frame(adm1=wprov, location=fix(wloc), nloc=norm_loc(wloc), date=wdate, temp=wtemp)
+	wdf <- wdf[!is.na(wdf$date) & !is.na(wdf$temp), ]
+
+	# Match logger localities to mean GPS coordinates from field sites (by location, adm3, or adm2)
+	d$nloc_ <- norm_loc(d$location)
+	d$nadm3_ <- norm_loc(d$adm3)
+	d$nadm2_ <- norm_loc(d$adm2)
+	s1 <- aggregate(cbind(latitude, longitude) ~ nloc_, data=d, FUN=mean, na.rm=TRUE)
+	names(s1)[1] <- "nloc"
+	s2 <- aggregate(cbind(latitude, longitude) ~ nadm3_, data=d, FUN=mean, na.rm=TRUE)
+	names(s2)[1] <- "nloc"
+	s3 <- aggregate(cbind(latitude, longitude) ~ nadm2_, data=d, FUN=mean, na.rm=TRUE)
+	names(s3)[1] <- "nloc"
+	scoord <- rbind(s1, s2[!(s2$nloc %in% s1$nloc), ], s3[!(s3$nloc %in% c(s1$nloc, s2$nloc)), ])
+	d$nloc_ <- d$nadm3_ <- d$nadm2_ <- NULL
+
+	wdf <- merge(wdf, scoord, by="nloc", all.x=FALSE)
+	w_mean <- aggregate(temp ~ adm1 + location + latitude + longitude + date, data=wdf, FUN=mean)
+	w_min <- aggregate(temp ~ adm1 + location + latitude + longitude + date, data=wdf, FUN=min)
+	w_max <- aggregate(temp ~ adm1 + location + latitude + longitude + date, data=wdf, FUN=max)
+	wth <- w_mean
+	wth$tmin <- round(w_min$temp, 2)
+	wth$tmax <- round(w_max$temp, 2)
+	wth$temp <- round(wth$temp, 2)
+	wth$country <- "Ecuador"
+	wth$latitude <- round(wth$latitude, 5)
+	wth$longitude <- round(wth$longitude, 5)
+	wth$geo_from_source <- TRUE
+	wth <- wth[, c("country", "adm1", "location", "latitude", "longitude", "geo_from_source", "date", "temp", "tmin", "tmax")]
+
+	carobiner::write_files(path, meta, d, long = long, wth = wth)
 }
