@@ -49,7 +49,7 @@ Each script defines one function `carob_script <- function(path)` that downloads
 
 1. Run `carobiner::on_github(uri)` before drafting to avoid duplicating finished scripts, and study existing scripts in `scripts/<group>/`.
 2. Bootstrap with `carobiner::draft(uri, path, group)` (writes starter to `scripts/_draft/<group>/`).
-3. Inspect `ff`: list files, read data sheets, codebooks, and all bundled text documents (Word, PDF, etc.) in the downloaded data folder.
+3. Inspect `ff`: list files, read data sheets, codebooks, and all bundled text documents (Word, PDF, etc.) in the downloaded data folder.If files are exact copies or older versions of other files, use one (the newest) and say so in `## NOTES`.
 4. Locate and crosscheck the associated publication (even if not in metadata — comment if you found it); read its Methods (Section 8) or note if paywalled and ask for access.
 5. Fill `meta` (Section 4), map columns/units into `d` (+ `long`/`wth`, Sections 5–7), and set housekeeping variables.
 6. Test in a clean R session and resolve all `write_files()` messages and R warnings (Section 9).
