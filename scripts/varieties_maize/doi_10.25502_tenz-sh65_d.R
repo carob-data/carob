@@ -1,6 +1,7 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+
 ## NOTES
 # Paper (its data statement cites this dataset): Obeng-Bio et al. 2020, BMC Genetics, doi:10.1186/s12863-020-00887-7.
 # 96 NC II single crosses + 4 hybrid checks; 10 x 10 alpha lattice, 2 reps; optimal N (90 kg N/ha); Ile-Ife, Mokwa 2016-2017.

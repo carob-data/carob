@@ -17,7 +17,6 @@
 # Some serial dates are day-month swapped; swapped back when closer to the column's text dates or to May-Dec.
 # Treatment numbers differ in 2014 (T4 = ZTDSR); establishment taken from the treatment code instead.
 # "ZT" (2016) assigned by treatment number (T3 DSR, T4 UPTPR); "FP" taken as T1. Check.
-# Rabi tillage for 2016-17 (codes without suffix) taken from paper Table 2 (T1 CT, T3/T4 ZT).
 # 2016 Udaynagar farmers 3-21 lie near 25.55N 87.23E, ~40 km from other Udaynagar fields; kept.
 # 101 plots (2014, 2015 Puranigarel, some 2015-17 fields) without coordinates; node mean used.
 # Paper: five 6 m2 quadrats, sun-dried, 12% moisture; data: five 1.2 m2 samples. yield_moisture 12, yield_isfresh FALSE.
@@ -32,7 +31,7 @@
 
 ## NEW VARIABLES
 # stubble_height: height of rice stubble left in the plot, cm (checked: stubble, residue, plant_height, cut)
-# rabi_land_prep_method: tillage of the following rabi crop, a treatment factor (checked: land_prep_method, previous_crop, rotation)
+# land_prep_implement value: "rotavator" (not in values_implement.csv)
 
 ## NOT PROCESSED
 # Labour and time columns of all operation sheets (no terminag variable for land preparation or harvest labour); product prices.
@@ -149,10 +148,6 @@ Long-term farmers’ participatory researchers managed trails aimed to improve t
 	d2$est[zt] <- c(T3="ZTDSR", T4="UPTPR")[d2$tmnt_no[zt]]            # 2016 numbering: T3 = ZTDSR, T4 = UPTPR
 	d2$land_prep_method <- c(CTTPR="puddled", UPTPR="not puddled", ZTDSR="none")[d2$est]
 	d2$planting_method <- c(CTTPR="transplanting", UPTPR="transplanting", ZTDSR="direct seeding")[d2$est]
-	# tillage of the following rabi crop: from the code suffix (2014-15); else paper Table 2 (T1 CT, T2-T4 ZT)
-	#d2$rabi_land_prep_method <- ifelse(d2$est == "CTTPR", "conventional", "none")
-	#d2$rabi_land_prep_method[grepl("-CT[MW]$", d2$treatment)] <- "conventional"
-	#d2$rabi_land_prep_method[grepl("-ZT[MW]$", d2$treatment)] <- "none"
 	d2$tmnt_no <- NULL
 
 ## dates come as Excel serial numbers or as dd-mm-yy / dd.mm.yyyy text

@@ -7,7 +7,8 @@
 # d: 151 records (106 main crops, 12 compost-plot crops, 33 green manures); long: soil N-min, soil P (CaCl2, P-AL), nematodes, manure, groundwater.
 # Only the xlsx is used; the csv files are lower-precision exports of its sheets and lose the cell colours.
 # yield: gross fresh main product (column M); yield_marketable: column G (barley at 15% moisture); yield_dry: column G of forage crops (kg DM/ha).
-# Grass-clover is perennial ryegrass with white clover (paper 2.1.3.3), measured as one crop: crop "rye grass", intercrops "white clover".
+# Mixtures harvested as one crop (grass-clover, barley-pea green manure) stored in crop with ";" and intercrop_type = "mixed".
+# High maize yield (up to 62380 kg/ha) is fresh silage maize (aboveground biomass); yield_moisture up to 92.4% is fresh vegetables.
 
 ## ISSUES
 # Averaged cells (fill colour accent 6 in GEWAS, incl. 2010 34.2b barley yield) set NA; positions typed in, all 222 checked against the xlsx colours.
@@ -44,11 +45,11 @@
 # soil_SOM_NIRS: soil organic matter by NIRS, % (checked: soil_SOM = loss on ignition here)
 # soil_P_Pw: Pw value (water extractable P), mg P2O5/L soil (checked: soil_P with soil_P_method, one method per record)
 # soil_K_index: Dutch K-getal (checked: soil_K, soil_K_exch)
-# soil_sampling: soil N-min sampling time: spring, after harvest, November (checked: soil_sample_date, date; dates not given)
 # cyst_count, cyst_juveniles: Globodera/Heterodera cysts per 500 ml soil and live juveniles in them (checked: pest_incidence)
 # sampling_point: groundwater tube or sampling point (checked: sample_id = one sample, well_type, well_depth)
 # OM_N, OM_NH4, OM_P, OM_K, OM_OM: total N, mineral N, P, K and organic matter in manure, kg per m3 or t (checked: N_organic etc. = kg/ha)
-# OM_date: month(s) of manure application, "yyyy-mm;yyyy-mm" (checked: fertilizer_date = inorganic)
+# OM_date: month(s) of manure application, "yyyy-mm;yyyy-mm" (checked: fertilizer_date = inorganic; 4 rows span 2 months)
+# Unmatched vocab values: crop "astilbe", "tree nursery"; OM_type "vinasse"; 23 nematode taxa in pest_species.
 
 ## NOT PROCESSED
 # OVERZICHT, OVERZICHT COMPOST: copies of other sheets, sums, ratios and averages.
@@ -92,19 +93,14 @@ In deze dataset en het bijbehorende rapport worden de resultaten van het biologi
 
 	f1 <- ff[basename(ff) == "Data rapport Bodemkwaliteit op zand 2000-2016_Biologisch_Definitief.xlsx"]
 
-	r1a <- carobiner::read.excel(f1, sheet="ReadMe", col_names=FALSE)                                         # link to the report only
-	r1b <- carobiner::read.excel(f1, sheet="OVERZICHT", col_names=FALSE, col_types="text")                    # summary; copies of the other sheets and averages
-	r1c <- carobiner::read.excel(f1, sheet="OVERZICHT COMPOST", col_names=FALSE, col_types="text")            # summary of compost plots; copies of GEWAS and MEST
 	r1d <- carobiner::read.excel(f1, sheet="GEWAS", skip=7, col_names=FALSE, col_types="text")               # yields, dry matter and NPK contents per field and year
 	r1e <- carobiner::read.excel(f1, sheet="BODEM", skip=7, col_names=FALSE, col_types="text", na=c("", "< 1", "<1", "<6"))   # soil mineral N and soil fertility; "<" values are below detection
 	r1f <- carobiner::read.excel(f1, sheet="NEMATODEN", skip=7, col_names=FALSE, col_types="text")           # plant-parasitic nematodes (Jan/Feb samples)
 	r1g <- carobiner::read.excel(f1, sheet="MEST", skip=7, col_names=FALSE, col_types="text")                # organic manure applications and contents
-	r1h <- carobiner::read.excel(f1, sheet="NAWERKING", col_names=FALSE, col_types="text")                    # modelled N mineralisation (MINIP)
 	r1i1 <- carobiner::read.excel(f1, sheet="NO3 GRONDWATER", range="B116:X134")                            # groundwater nitrate per tube and date, winters 2012-13 to 2016-17
 	r1i2 <- carobiner::read.excel(f1, sheet="NO3 GRONDWATER", range="B138:AK186")                           # groundwater nitrate per sampling point and date, winters 2000-01 to 2008-09
 	r1j <- carobiner::read.excel(f1, sheet="NEERSLAGOVERSCHOT", skip=7, col_names=FALSE, col_types="text")   # rainfall, irrigation, evaporation per field and year
 	r1k <- carobiner::read.excel(f1, sheet="GRONDWATERSTAND", range="A19:J37")                              # groundwater depth per tube and date, winters 2015-16 and 2016-17
-	r1l <- carobiner::read.excel(f1, sheet="OS 1998-2016", skip=7, col_names=FALSE, col_types="text")        # soil organic matter 1988-2016 (2000-2016 identical to BODEM)
 
 ## d1d from r1d: main crop records (Excel row = row number in r1d + 7)
 	g1d <- r1d[r1d[[1]] %in% c("BIO", "BIOcompost"), ]
@@ -176,13 +172,12 @@ In deze dataset en het bijbehorende rapport worden de resultaten van het biologi
 
 	crops <- data.frame(
 		crop_nl = c("Aardappel", "Waspeen", "Peen", "Suikerbiet", "Snijmaïs", "Korrelmais", "Triticale", "Conservenerwt", "Stamslaboon", "Zomergerst", "Broccoli", "Luzerne", "Grasklaver", "Astilbe", "Prei", "Boshaag jr1", "Boshaag jr2"),
-		crop = c("potato", "carrot", "carrot", "sugar beet", "maize", "maize", "triticale", "pea", "green bean", "barley", "broccoli", "lucerne", "rye grass", "astilbe", "leek", "tree nursery", "tree nursery"),
+		crop = c("potato", "carrot", "carrot", "sugar beet", "maize", "maize", "triticale", "pea", "green bean", "barley", "broccoli", "lucerne", "rye grass;white clover", "astilbe", "leek", "tree nursery", "tree nursery"),
 		yield_part = c("tubers", "roots", "roots", "roots", "aboveground biomass", "grain", "grain", "seed", "pod", "grain", "flowers", "aboveground biomass", "aboveground biomass", "rhizome", "leaves", "stems", "stems")
 	)
 	# "Waspeen" is washed carrot, "Peen" carrot; "Conservenerwt" processing pea; "Stamslaboon" dwarf French bean; "Boshaag" forest and hedge nursery plants (year 1 and 2)
 	d1d <- merge(d1d, crops, by="crop_nl", all.x=TRUE)
-	d1d$intercrops <- ifelse(d1d$crop_nl == "Grasklaver", "white clover", NA)       # grass-clover sown as a mixture
-	d1d$intercrop_type <- ifelse(d1d$crop_nl == "Grasklaver", "mixed", NA)
+	d1d$intercrop_type <- ifelse(d1d$crop_nl == "Grasklaver", "mixed", NA)           # grass-clover sown and harvested as a mixture
 	d1d$grain_moisture[!d1d$crop %in% c("barley", "triticale")] <- NA   # "vocht%" of maize is its DM content (equals column N)
 	d1d$yield_moisture <- 100 - d1d$yield_dm_content                     # gross fresh yield: moisture of the fresh product
 	d1d$yield_isfresh <- ifelse(is.na(d1d$yield_moisture), NA, TRUE)
@@ -228,17 +223,15 @@ In deze dataset en het bijbehorende rapport worden de resultaten van het biologi
 		crop_K = d1d$gm_fresh[gmr] * d1d$gm_K2Oc[gmr] / 1.2051 / 1000,
 		residue_removed = d1d$gm_removed[gmr]       # green manure harvested and removed
 	)
-	gmcrops <- c("Klaver"="clover", "Triticale"="triticale", "Zomergerst"="barley", "Zomergerst erwt mengsel"="barley", "Luzerne"="lucerne", "Japanse haver"="black oats", "Gras-klaver"="rye grass", "Grasklaver"="rye grass")
-	gmint <- c("Zomergerst erwt mengsel"="pea", "Gras-klaver"="white clover", "Grasklaver"="white clover")
-	# "Japanse haver" is Avena strigosa; grass-clover is English ryegrass + white clover (paper 2.1.3.3); mixtures measured as a whole
+	gmcrops <- c("Klaver"="clover", "Triticale"="triticale", "Zomergerst"="barley", "Zomergerst erwt mengsel"="barley;pea", "Luzerne"="lucerne", "Japanse haver"="black oats", "Gras-klaver"="rye grass;white clover", "Grasklaver"="rye grass;white clover")
+	# "Japanse haver" is Avena strigosa; grass-clover is English ryegrass + white clover (paper 2.1.3.3); mixtures harvested/measured as one crop
 	d1dgm$crop <- gmcrops[d1dgm$gm]
-	d1dgm$intercrops <- gmint[d1dgm$gm]
-	d1dgm$intercrop_type <- ifelse(is.na(d1dgm$intercrops), NA, "mixed")
+	d1dgm$intercrop_type <- ifelse(grepl(";", d1dgm$crop), "mixed", NA)
 	d1dgm$yield_part <- "none"
 	d1dgm$yield <- NA                                # green manure not harvested for yield
 	d1dgm$yield_moisture <- NA
 	d1dgm$yield_isfresh <- NA
-	d1d$cover_crop <- ifelse(is.na(gmint[d1d$gm]), gmcrops[d1d$gm], paste(gmcrops[d1d$gm], gmint[d1d$gm], sep=";"))
+	d1d$cover_crop <- gmcrops[d1d$gm]
 
 ## dates from paper Appendix 4; assumed dates (italic in the paper) left NA
 	# typos corrected: 2009 green manure sown "15-aug-10" (2009), 2013 34.1 harvest "2-aug-15" (2013), 2016 33.1 sown "26-mei-15" (2016)
@@ -392,7 +385,7 @@ year,f4,crop2,planting_date,emergence_date,harvest_date,gm_sow,gm_inc
 	d1elong <- do.call(rbind, lapply(nm, function(x) data.frame(
 		year = g1e[[2]],
 		field = g1e[[3]],
-		soil_sampling = x[4],
+		timing = x[4],
 		depth_top = as.numeric(x[2]),
 		depth_bottom = as.numeric(x[3]),
 		soil_N_min_total = as.numeric(g1e[[as.integer(x[1])]])   # kg N/ha
@@ -582,7 +575,7 @@ year,f4,crop2,planting_date,emergence_date,harvest_date,gm_sow,gm_inc
 	d1eP <- data.frame(
 		year = rep(g1e[[2]], 2),
 		field = rep(g1e[[3]], 2),
-		soil_sampling = "November",
+		timing = "November",
 		depth_top = 0,
 		depth_bottom = 30,
 		soil_P = c(as.numeric(g1e[[24]]),                    # P-CaCl2 (PAE) measured with Pw, mg P/kg (used in paper)

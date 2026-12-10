@@ -50,7 +50,7 @@
 # Sunflower LAI and plant height sheets: plot codes unusable (almost all R1).
 # Aman 2012 biomass at PI and flowering: impossible values (up to 760,000 kg/ha).
 # Fresh weights and subsamples in yield sheets: used to compute stover; REY columns: computed.
-# Rain and irrigation rows in water-depth sheets; monthly weather summaries (r36g-k, r37g-h).
+# Rain and irrigation rows in water-depth sheets; monthly weather summaries and duplicate Wind (Kmh) sheet in weather workbooks.
 # Economics workbook: budgets only for best and worst systems (costs exist in terminag but not per plot).
 # Paper soil ranges (pH 5.4-7, SOM 13-17 g/kg, EC 1-2 dS/m): ranges, not values.
 # Paper: rice seedbed rate 30 kg/ha and seedbed urea 32 kg N/ha; earthing up of maize 2012-13.
@@ -69,7 +69,7 @@ The cropping intensity and productivity of the coastal zone of Bangladesh is muc
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=1,
-		data_organization = "IRRI; PSTU",
+		data_organization = "IRRI;PSTU",
 		publication = "doi:10.1016/j.fcr.2019.01.007",
 		project = NA,
 		design = "RCBD, 4 reps; aus sowing date main plots (12 m x 10 m), rabi crop x mulch subplots (6 m x 5 m)",
@@ -101,7 +101,6 @@ The cropping intensity and productivity of the coastal zone of Bangladesh is muc
 	f15 <- ff[basename(ff) == "LAI_Aus 2013.xlsx"]
 	f16 <- ff[basename(ff) == "LAI_Aus 2014.xlsx"]
 	f17 <- ff[basename(ff) == "Biomass_Aus 2013.xlsx"]
-	f18 <- ff[basename(ff) == "Biomass_Aus 2014.xlsx"]
 	f19 <- ff[basename(ff) == "Biomass_Aman_2012.xlsx"]
 	f20 <- ff[basename(ff) == "Biomass_Aman_2013.xlsx"]
 	f21 <- ff[basename(ff) == "Biomass_2012-13.xlsx"]
@@ -140,8 +139,7 @@ The cropping intensity and productivity of the coastal zone of Bangladesh is muc
 	r14 <- carobiner::read.excel(f14, col_names=FALSE, col_types="text", na=nas)  # aman 2012 tiller density per stage, per main plot
 	r15 <- carobiner::read.excel(f15, col_names=FALSE, col_types="text", na=nas)  # aus 2013 LAI per stage, first and last sowing
 	r16 <- carobiner::read.excel(f16, col_names=FALSE, col_types="text", na=nas)  # aus 2014 LAI per stage, first and last sowing
-	r17 <- carobiner::read.excel(f17, col_names=FALSE, col_types="text", na=nas)  # aus 2013 biomass partitioning per stage
-	r18 <- carobiner::read.excel(f18, col_names=FALSE, col_types="text", na=nas)  # aus 2014 biomass: identical to r17, not used
+	r17 <- carobiner::read.excel(f17, col_names=FALSE, col_types="text", na=nas)  # aus 2013 biomass partitioning per stage (Biomass_Aus 2014.xlsx is identical and not used)
 	r19 <- carobiner::read.excel(f19, col_names=FALSE, col_types="text", na=nas)  # aman 2012 biomass partitioning per stage, per main plot
 	r20 <- carobiner::read.excel(f20, col_names=FALSE, col_types="text", na=nas)  # aman 2013 biomass per stage (partitioned for sowings 1 and 4)
 	r21 <- carobiner::read.excel(f21, col_names=FALSE, col_types="text", na=nas)  # maize 2012-13 biomass partitioning per stage
@@ -165,11 +163,6 @@ The cropping intensity and productivity of the coastal zone of Bangladesh is muc
 	r34b <- carobiner::read.excel(f34, sheet="S2", col_names=FALSE, col_types="text", na=nas)  # same, sowing 2
 	r34c <- carobiner::read.excel(f34, sheet="S3", col_names=FALSE, col_types="text", na=nas)  # same, sowing 3
 	r34d <- carobiner::read.excel(f34, sheet="S4", col_names=FALSE, col_types="text", na=nas)  # same, sowing 4
-	r34e <- carobiner::read.excel(f34, sheet="Irrigation+ rainfall", col_names=FALSE, col_types="text", na=nas)  # identical to r33e
-	r35a <- carobiner::read.excel(f35, sheet="S1", col_names=FALSE, col_types="text", na=nas)  # maize 2013-14 tensiometer readings, sowing 1
-	r35b <- carobiner::read.excel(f35, sheet="S2", col_names=FALSE, col_types="text", na=nas)  # same, sowing 2
-	r35c <- carobiner::read.excel(f35, sheet="S3", col_names=FALSE, col_types="text", na=nas)  # same, sowing 3
-	r35d <- carobiner::read.excel(f35, sheet="S4", col_names=FALSE, col_types="text", na=nas)  # same, sowing 4
 	r35e <- carobiner::read.excel(f35, sheet="Irrigation & rainfall", col_names=FALSE, col_types="text", na=nas)  # rabi irrigation and rainfall per treatment, 2013-14
 	r36a <- carobiner::read.excel(f36, sheet="Max. Temp", col_names=FALSE, col_types="text", na=nas)   # daily tmax, BMD Patuakhali, 2012-06 to 2014-08
 	r36b <- carobiner::read.excel(f36, sheet="Min. Temp.", col_names=FALSE, col_types="text", na=nas)  # daily tmin, BMD Patuakhali
@@ -177,19 +170,12 @@ The cropping intensity and productivity of the coastal zone of Bangladesh is muc
 	r36d <- carobiner::read.excel(f36, sheet="RH", col_names=FALSE, col_types="text", na=nas)          # daily relative humidity, BMD Patuakhali
 	r36e <- carobiner::read.excel(f36, sheet="SH", col_names=FALSE, col_types="text", na=nas)          # daily sunshine hours, BMD Patuakhali
 	r36f <- carobiner::read.excel(f36, sheet="Wind", col_names=FALSE, col_types="text", na=nas)        # daily wind speed in knots, then the same in km/h
-	r36g <- carobiner::read.excel(f36, sheet="Aman", col_names=FALSE, col_types="text", na=nas)        # monthly summaries, aman seasons
-	r36h <- carobiner::read.excel(f36, sheet="AUS", col_names=FALSE, col_types="text", na=nas)         # monthly summaries, aus seasons
-	r36i <- carobiner::read.excel(f36, sheet="Rabi", col_names=FALSE, col_types="text", na=nas)        # monthly summaries, rabi seasons
-	r36j <- carobiner::read.excel(f36, sheet="Graphs", col_names=FALSE, col_types="text", na=nas)      # monthly summaries, whole period
-	r36k <- carobiner::read.excel(f36, sheet="Longterm", col_names=FALSE, col_types="text", na=nas)    # monthly long-term means 1973-2014
 	r37a <- carobiner::read.excel(f37, sheet="Max. Temp", col_names=FALSE, col_types="text", na=nas)   # daily tmax, BMD Patuakhali, 1973-2012
 	r37b <- carobiner::read.excel(f37, sheet="Min. Temp.", col_names=FALSE, col_types="text", na=nas)  # daily tmin
 	r37c <- carobiner::read.excel(f37, sheet="Rainfall", col_names=FALSE, col_types="text", na=nas)    # daily rainfall
 	r37d <- carobiner::read.excel(f37, sheet="RH", col_names=FALSE, col_types="text", na=nas)          # daily relative humidity
 	r37e <- carobiner::read.excel(f37, sheet="SH", col_names=FALSE, col_types="text", na=nas)          # daily sunshine hours (from 1985)
 	r37f <- carobiner::read.excel(f37, sheet="Wind", col_names=FALSE, col_types="text", na=nas)        # daily wind speed, knots
-	r37g <- carobiner::read.excel(f37, sheet="Combine", col_names=FALSE, col_types="text", na=nas)     # monthly long-term means
-	r37h <- carobiner::read.excel(f37, sheet="Wind (Kmh)", col_names=FALSE, col_types="text", na=nas)  # daily wind speed, Wind x 1.852
 
 ## d1 from r1: aman 2012 yield, one record per main plot (rep x sowing; subplots not yet differentiated)
 	p1 <- grepl("^R[1-4]D[1-4]$", r1[[1]])
@@ -522,7 +508,7 @@ The cropping intensity and productivity of the coastal zone of Bangladesh is muc
 				rep = rep(sub("R", "", r[rows, 2]), length(cols)),
 				plot_no = if (byplot) rep(as.integer(r[rows, 3]), length(cols)) else NA,
 				DAT = rep(cols - min(cols), each=length(rows)),
-				groundwater_depth = as.numeric(sub("[./]+$", "", unlist(r[rows, cols])))   # repairs "22.8/" and "12.2."
+				field_water_depth = as.numeric(sub("[./]+$", "", unlist(r[rows, cols])))   # repairs "22.8/" and "12.2."
 			)
 		}))
 	}
@@ -627,7 +613,6 @@ The cropping intensity and productivity of the coastal zone of Bangladesh is muc
 	d$rabi_mulch <- ifelse(d$mulch_trt == "1", 5000, 0)   # rice straw mulch on the rabi crop of the cropping system
 	d$mulch <- ifelse(rabi, d$rabi_mulch, NA)
 	d$mulch_type <- ifelse(rabi & d$mulch_trt == "1", "straw", NA)   # rice straw
-    d$rabi_mulch <- NULL
 	# rice: seedbed sowing, 21-day-old seedlings transplanted (paper, Fig. 2; transplanting day of the water depth sheets)
 	d$transplanting_date <- as.character(d$planting_date + ifelse(rice, 21, NA))
 	d$transplanting_days <- ifelse(rice, 21, NA)
@@ -708,7 +693,7 @@ The cropping intensity and productivity of the coastal zone of Bangladesh is muc
 	dwd <- merge(dwd, dsow[, c("trial_id", "sowing", "planting_date")], by=c("trial_id", "sowing"))
 	dwd$date <- as.character(dwd$planting_date + 21 + dwd$DAT)
 	dwd$plot_id <- paste0(dwd$trial_id, "_", sub("S", "A", dwd$code))
-	dwd <- dwd[, c("plot_id", "date", "groundwater_depth")]
+	dwd <- dwd[, c("plot_id", "date", "field_water_depth")]
 	dlong <- carobiner::bindr(dlong, dwd)
 	dlong$code <- dlong$trial_id <- NULL
 
