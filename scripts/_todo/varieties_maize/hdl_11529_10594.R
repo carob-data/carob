@@ -13,7 +13,7 @@
 # on_farm, irrigated, N_fertilizer, P_fertilizer, K_fertilizer are not reported in the dataset.
 
 ## NOTES
-# Variety means (including the 2 local checks per site) are in the 7 standard Results workbooks plus secondary-trait screening data in 05CHTSY14.xls (Set 14, without grain yield); grain yield (kg/ha) is standardized to 15% moisture per CIMMYT 2005 IMTP protocol (confirmed by "Moisture 15% (Humedad 15%)" comment in 05CHTSY17.xls; yield_moisture = 15, yield_isfresh = FALSE).
+# Variety means (including the 2 local checks per site) are in the 7 standard Results workbooks plus secondary-trait screening data in 05CHTSY14.xls (Set 14, without grain yield); grain yield (kg/ha) is standardized to 15% moisture per CIMMYT 2005 IMTP protocol (confirmed by "Moisture 15% (Humedad 15%)" comment in 05CHTSY17.xls; yield_moisture = 15).
 # Entries 1-14 are named by their hybrid pedigrees across all 8 sets; entries 15-16 are Local Check-1 and Local Check-2 in standard sets and CML 492 x CML 491 (Af Resistant Check) from two seed lots in Set 14.
 # Giza (Set 20) records both Husk Cover (1-5) and Husk Cover (%), combined in husk as "<score> (1-5); <pct>%".
 # Disease and pest scores are stored in the long table (Fusarium moniliforme mapped to "fusarium"; Pyrausta nubilalis mapped to "stem borer"; mEarRotStenoc1_5 in Set 14 mapped to "stenocarpella ear rot").
@@ -388,7 +388,6 @@ Summary results and individual trial results from the International Intermediate
 	d$yield_part <- "grain"
 	# CIMMYT 2005 IMTP grain yield is standardized to 15% moisture (confirmed by Set 17 comment)
 	d$yield_moisture <- ifelse(!is.na(d$yield), 15, NA_real_)
-	d$yield_isfresh <- ifelse(!is.na(d$yield), FALSE, NA)
 	d$trial_id <- paste(d$set_no, d$location, sep="_")
 	d$is_survey <- FALSE
 	d$record_id <- as.integer(seq_len(nrow(d)))

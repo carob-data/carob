@@ -6,7 +6,7 @@
 # Regional collaborative hybrid trials conducted for 8 years (2012-2019) across five files: full irrigation (WW), managed drought stress (MDS), Striga infested/non-infested (STRIN/STRNO), and rainfed multi-environment trials (MET, plus Kadawa 2017 in m28multiloc-data-ii.csv).
 # Paper Methods: MDS and WW were conducted at IITA Ikenne (6 deg 53 min N, 3 deg 42 min E, 60 m; two 4 m x 0.75 m rows, 0.25 m intra-row; 60 kg N/ha basal + 60 kg N/ha at 4 WAP; paraquat + atrazine pre-emergence + manual weeding; MDS irrigated weekly until 35 DAP then withheld).
 # Paper Methods: Striga trials at Abuja (Kubwa) and Mokwa used two 5 m x 0.75 m rows (0.25 m intra-row; 30 kg N/ha at planting + 30 kg N/ha at 4 WAP; manual weeding of non-Striga weeds). MET trials used two 5 m x 0.75 m rows (0.50 m intra-row, rainfed).
-# Paper Methods: grain yield in all five environments was adjusted to 15% moisture (yield_moisture = 15, yield_isfresh = FALSE).
+# Paper Methods: grain yield in all five environments was adjusted to 15% moisture (yield_moisture = 15).
 # m28fulli_irrigation-data.csv has 336,953 trailing empty rows (dropped); its unnamed column between REP and PLOT is identical to BLK in m28drought_stress-data.csv and is mapped to block_id.
 # ENTRY (1-143) is a consistent hybrid ID across all 8 years; the 44 hybrid names in m28multiloc-data-ii.csv (including Entry 34 = "Local check") were mapped across all five files (unnamed entries retain their entry number as variety).
 # In m28multiloc-data-ii.csv, SD satisfies SD - AD == ASI on all 176 rows (mapped to silking_days), and NP <= PL with EPP * NP integer (harvested plants per 7.5 m2 plot, converted to plant_density).
@@ -440,7 +440,6 @@ Breeding for stress resilient maize varieties and hybrids
 	d$yield_part <- "grain"
 	# paper: all yields adjusted to 15% moisture
 	d$yield_moisture <- 15
-	d$yield_isfresh <- FALSE
 	# Entry 34 is "Local check"; remaining 142 entries are hybrids (paper)
 	d$variety_type <- ifelse(d$variety_code == "34", "local", "hybrid")
 	d$borer_trial <- FALSE

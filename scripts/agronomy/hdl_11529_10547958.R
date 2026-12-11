@@ -19,7 +19,7 @@
 # "ZT" (2016) assigned by treatment number (T3 DSR, T4 UPTPR); "FP" taken as T1. Check.
 # 2016 Udaynagar farmers 3-21 lie near 25.55N 87.23E, ~40 km from other Udaynagar fields; kept.
 # 101 plots (2014, 2015 Puranigarel, some 2015-17 fields) without coordinates; node mean used.
-# Paper: five 6 m2 quadrats, sun-dried, 12% moisture; data: five 1.2 m2 samples. yield_moisture 12, yield_isfresh FALSE.
+# Paper: five 6 m2 quadrats, sun-dried, 12% moisture; data: five 1.2 m2 samples. yield_moisture 12.
 # 2017 grain sheets (except Puranigarel) have biomass in the straw column; straw left NA there.
 # Straw and biomass are sun-dried, stored as dmy_residue and dmy_total; not oven-dry.
 # Plant counts per m of row: plants or hills not stated; stored as plant_density.
@@ -417,7 +417,6 @@ Long-term farmers’ participatory researchers managed trails aimed to improve t
 	d$crop <- "rice"
 	d$yield_part <- "grain"
 	d$yield_moisture <- 12                                                # paper 2.7: sun-dried to 12% moisture
-	d$yield_isfresh <- FALSE
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 	d$season <- "kharif"

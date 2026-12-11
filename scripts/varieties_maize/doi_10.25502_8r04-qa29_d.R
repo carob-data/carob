@@ -172,7 +172,6 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 	d$P_fertilizer <- as.numeric(NA)
 	d$K_fertilizer <- as.numeric(NA)
 	d$yield_moisture <- as.numeric(NA)                               # not reported for the drought and optimal trials
-	d$yield_isfresh <- NA
 
 	## management of the low and high N trials at Ile-Ife and Mokwa, from Plants 2022
 	# TRUE for low N trials, high N trials at Ile-Ife and Mokwa (Ejura HN is not in the paper), and both together
@@ -187,7 +186,6 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 	d$N_fert_level[ln] <- "low"                                     # managed to 30 kg/ha available N (Plants 2022)
 	d$N_fert_level[hn] <- "high"                                    # managed to 120 kg/ha available N (Plants 2022)
 	d$yield_moisture[nt] <- 15                                       # from ear weight at 80% shelling, adjusted to 15% moisture (Plants 2022)
-	d$yield_isfresh[nt] <- FALSE
 	d$fertilizer_type <- as.character(NA)
 	d$fertilizer_dap <- as.character(NA)
 	d$plot_length <- as.numeric(NA)
@@ -231,7 +229,6 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 	d$stress[str] <- "striga"
 	d$N_fertilizer[str] <- 30                                        # 30 kg/ha each of N, P and K at about 21-24 DAP (Agronomy 2020)
 	d$yield_moisture[str | sf] <- 15                                 # 80% shelling, adjusted to 15% moisture (Agronomy 2020)
-	d$yield_isfresh[str | sf] <- FALSE
 	d$plot_length[str | sf] <- 4                                     # 4 m long, 0.75 m between and 0.4 m within rows (Agronomy 2020)
 	d$row_spacing[str | sf] <- 75
 	d$plant_spacing[str | sf] <- 40

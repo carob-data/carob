@@ -244,7 +244,6 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 	d$crop <- "maize"
 	d$yield_part <- "grain"
 	d$yield_moisture <- 15                                           # corrected to 15% moisture (codebook, paper)
-	d$yield_isfresh <- FALSE
 	d$on_farm <- FALSE                                               # OAU Teaching and Research Farm (paper)
 	d$is_survey <- FALSE
 	d$irrigated <- NA                                                # not stated in the paper

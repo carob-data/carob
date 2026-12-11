@@ -17,7 +17,7 @@
 # on_farm and irrigated are not reported; N_fertilizer, P_fertilizer, K_fertilizer, and rain are only reported for Set 20 (Rancho Guadalupe, Metepec).
 
 ## NOTES
-# Variety means (including the local check at each site) are in the 13 individual trial workbooks; grain yield (kg/ha) is standardized to 15% moisture per CIMMYT 2005 IMTP protocol (confirmed by "Moisture 15% (Humedad 15%)" comment in 05CHTHIW16.xls; yield_moisture = 15, yield_isfresh = FALSE).
+# Variety means (including the local check at each site) are in the 13 individual trial workbooks; grain yield (kg/ha) is standardized to 15% moisture per CIMMYT 2005 IMTP protocol (confirmed by "Moisture 15% (Humedad 15%)" comment in 05CHTHIW16.xls; yield_moisture = 15).
 # Entries 1-11 are named by their hybrid pedigrees across all 13 sets (variety_type = "hybrid"); Entry 12 is Local Check (variety_type = NA).
 # " (2)" is stripped from Bako (2) (Set 24) in location while trial_id preserves set_no; Bare Tips (%) in Set 23 is stored in husk.
 # Fertilizer rates (Set 20: 180 kg N, 90 kg P2O5, 60 kg K2O converted to elemental P and K per CIMMYT 2005 Form-A), rainfall, soil texture, drought stress, and management flags come from the Agroecological Information block at the bottom of each sheet.
@@ -358,7 +358,6 @@ Summary results and individual trial results from the International Intermediate
 	d$yield_part <- "grain"
 	# CIMMYT 2005 IMTP grain yield is standardized to 15% moisture (confirmed by Set 16 comment)
 	d$yield_moisture <- ifelse(!is.na(d$yield), 15, NA_real_)
-	d$yield_isfresh <- ifelse(!is.na(d$yield), FALSE, NA)
 	d$trial_id <- paste(d$set_no, d$location, sep="_")
 	d$is_survey <- FALSE
 	d$record_id <- as.integer(seq_len(nrow(d)))

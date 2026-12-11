@@ -125,7 +125,6 @@ Vitamin A deficiency is the leading cause of night blindness, total blindness, m
 	d1$crop <- "maize"
 	d1$yield_part <- "grain"
 	d1$yield_moisture <- 15                                          # grain weight adjusted to 15% moisture (paper)
-	d1$yield_isfresh <- FALSE
 	d1$is_survey <- FALSE
 	d1$plot_length <- 3                                              # paper
 	d1$plot_width <- 0.75

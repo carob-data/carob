@@ -167,7 +167,6 @@ Availability of multiple-stress tolerant maize is critical for improvement in ma
 	d1$crop <- "maize"
 	d1$yield_part <- "grain"
 	d1$yield_moisture <- 15                                          # adjusted to 15% moisture (paper)
-	d1$yield_isfresh <- FALSE
 	d1$on_farm <- FALSE                                              # IITA and IAR research stations
 	d1$is_survey <- FALSE
 	d1$plot_length <- 3                                              # paper

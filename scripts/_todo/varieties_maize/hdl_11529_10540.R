@@ -3,7 +3,7 @@
 
 ## NOTES
 # Individual site results are in the "-1" workbooks (07CHTTY6-1, 7-1, 13-1, 14-1, 17-1, 18-1, 20-1, 36-1, 45-1); the matching workbooks without "-1" are empty CIMMYT Fieldbook templates.
-# Per the CIMMYT Fieldbook Master sheet formula, GrainYieldTons_FieldWt is adjusted to 12.5% grain moisture (yield_moisture = 12.5, yield_isfresh = FALSE).
+# Per the CIMMYT Fieldbook Master sheet formula, GrainYieldTons_FieldWt is adjusted to 12.5% grain moisture (yield_moisture = 12.5).
 # Coordinates, elevation, and planting/harvest dates come from 07CHTTY-Locations.xls, joined on set number (site 45 lists harvest date 5-Septiembre-2007 in 07CHTTY45-1.xls vs 2007-09-15 in Locations.xls).
 # La Vizcaina, Colombia (site 14, collaborator C. Peluha) lacks coordinates in Locations.xls and was georeferenced to Campo Experimental Palmar de La Vizcaina, Barrancabermeja, Santander (6.9869, -73.7056; geo_from_source = FALSE).
 # Ear rot incidence (8 sites), gray leaf spot severity (site 6), and corn stunt incidence (site 45) are stored in the long table.
@@ -135,7 +135,6 @@ Summary results and individual trial results from the International Late Yellow 
 			# Fieldbook Master formula adjusts GrainYieldTons_FieldWt to 12.5% moisture
 			yield = get_num("GrainYieldTons_FieldWt") * 1000,
 			yield_moisture = 12.5,
-			yield_isfresh = FALSE,
 			yield_part = "grain",
 			anthesis_days = get_num("AnthesisDate"),
 			asi = get_num("ASI"),

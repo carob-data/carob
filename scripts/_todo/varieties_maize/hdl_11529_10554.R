@@ -3,7 +3,7 @@
 
 ## NOTES
 # Individual site results are in the "-1" workbooks (06CHTTW1-1, 8-1, 9-1, 28-1); the matching workbooks without "-1" are empty CIMMYT Fieldbook templates.
-# Per the CIMMYT Fieldbook Master sheet formula, GrainYieldTons_FieldWt is adjusted to 12.5% grain moisture (yield_moisture = 12.5, yield_isfresh = FALSE).
+# Per the CIMMYT Fieldbook Master sheet formula, GrainYieldTons_FieldWt is adjusted to 12.5% grain moisture (yield_moisture = 12.5).
 # PlotSize and PlantStand_NumPerPlot are available at all 4 sites, allowing computation of plant_density and cob_density (from EPPNo).
 # Coordinates, elevation, and planting/harvest dates come from 06CHTTW-Locations.xls, joined on set number.
 # Disease observations (ear rot incidence, brown spot, rust, maize streak virus, and southern leaf blight severity) are stored in the long table (brown spot in maize refers to Physoderma maydis).
@@ -142,7 +142,6 @@ Summary results and individual trial results from the International Late White H
 			# Fieldbook Master formula adjusts GrainYieldTons_FieldWt to 12.5% moisture
 			yield = get_num("GrainYieldTons_FieldWt") * 1000,
 			yield_moisture = 12.5,
-			yield_isfresh = FALSE,
 			yield_part = "grain",
 			anthesis_days = get_num("AnthesisDate"),
 			asi = get_num("ASI"),

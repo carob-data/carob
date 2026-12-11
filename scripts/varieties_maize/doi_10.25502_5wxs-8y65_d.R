@@ -100,7 +100,6 @@ Drought Tolerant Maize for Africa for Improved Livelihoods
 	d1$crop <- "maize"
 	d1$yield_part <- "grain"
 	d1$yield_moisture <- 15                                          # adjusted to 15% moisture (papers)
-	d1$yield_isfresh <- FALSE
 	d1$on_farm <- FALSE                                              # IITA research stations
 	d1$is_survey <- FALSE
 	d1$irrigated <- FALSE                                            # rainy season trials; Bagauda "considered a rainfed location" in 2014 (Amegbor 2020)

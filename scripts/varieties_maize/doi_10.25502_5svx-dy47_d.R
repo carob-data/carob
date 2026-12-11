@@ -223,7 +223,6 @@ Determine the gene action conditioning grain yield and other traits of the early
 	d$crop <- "maize"
 	d$yield_part <- "grain"
 	d$yield_moisture <- 15                                           # IITA maize trials report yield at 15% moisture
-	d$yield_isfresh <- FALSE
 	d$on_farm <- FALSE                                               # IITA and IAR research stations
 	d$is_survey <- FALSE
 	d$plot_length <- 3                                               # paper

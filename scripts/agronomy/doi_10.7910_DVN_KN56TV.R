@@ -652,7 +652,6 @@ The cropping intensity and productivity of the coastal zone of Bangladesh is muc
 
 	d$yield_part <- ifelse(sunfl, "seed", "grain")
 	d$yield_moisture <- ifelse(rice, 14, ifelse(maize, 12, 9))
-	d$yield_isfresh <- FALSE
 
 	d$country <- "Bangladesh"
 	d$adm1 <- "Barisal"

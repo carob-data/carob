@@ -3,7 +3,7 @@
 
 ## NOTES
 # Individual site results are in the "-1" workbooks (09CHTHLY7-1, 8-1, 9-1, 10-1, 11-1, 16-1, 33-1, 34-1); the matching workbooks without "-1" are empty CIMMYT Fieldbook templates.
-# Per the CIMMYT Fieldbook Master sheet formula, GrainYieldTons_FieldWt is adjusted to 12.5% grain moisture (yield_moisture = 12.5, yield_isfresh = FALSE).
+# Per the CIMMYT Fieldbook Master sheet formula, GrainYieldTons_FieldWt is adjusted to 12.5% grain moisture (yield_moisture = 12.5).
 # Coordinates, elevation, and planting/harvest dates come from 09CHTHLY-Locations.xls, joined on set number (09CHTHLY10-1.xls lists harvest date 2009-11-18 vs 2009-11-28 in Locations.xls).
 # Ear rot incidence (EarRotTotalPer, 4 sites) and severity (EarRotAsp1_5, site 34) are stored in the long table.
 # Lattice-adjusted ear_aspect means in the source can dip slightly below 1.0 (min 0.987 on the 1-5 scale) and are kept as published.
@@ -136,7 +136,6 @@ Summary results and individual trial results from the International Late Yellow 
 			# Fieldbook Master formula adjusts GrainYieldTons_FieldWt to 12.5% moisture
 			yield = get_num("GrainYieldTons_FieldWt") * 1000,
 			yield_moisture = 12.5,
-			yield_isfresh = FALSE,
 			yield_part = "grain",
 			anthesis_days = get_num("AnthesisDate"),
 			silking_days = get_num("DaysToSilk"),

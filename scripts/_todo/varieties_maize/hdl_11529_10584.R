@@ -14,7 +14,7 @@
 # on_farm, irrigated, N_fertilizer, P_fertilizer, K_fertilizer are not reported in the dataset.
 
 ## NOTES
-# Variety means (including the 3 local checks per site) are in the 6 standard Results workbooks plus secondary-trait screening data in 05TTWSCWL6.xls (Set 6, without grain yield); grain yield (kg/ha) is standardized to 15% moisture per CIMMYT 2005 IMTP protocol (yield_moisture = 15, yield_isfresh = FALSE).
+# Variety means (including the 3 local checks per site) are in the 6 standard Results workbooks plus secondary-trait screening data in 05TTWSCWL6.xls (Set 6, without grain yield); grain yield (kg/ha) is standardized to 15% moisture per CIMMYT 2005 IMTP protocol (yield_moisture = 15).
 # Hybrid codes (CMT/CMS/CMTQ/CMSQ) for entries 1-27 come from the standard Results sheets and pedigrees from 05TTWSCWL6.xls, harmonized across all 7 sets by entry number; Set 6 checks (entries 28-30) keep their named resistant/susceptible check pedigrees while standard sets use Local Check-1 to Local Check-3.
 # " (2)" is stripped from Celaya, Gto. (2) (Set 6) in location while trial_id preserves set_no.
 # Endo. Hard (1-5, Set 8) and Text (1-5, Set 6) are stored in grain_texture; Ear Asp. is on a 1-9 scale in Set 13 and 1-5 in other sets.
@@ -404,7 +404,6 @@ Summary results and individual trial results from the International Late White H
 	d$yield_part <- "grain"
 	# CIMMYT 2005 IMTP grain yield is standardized to 15% moisture
 	d$yield_moisture <- ifelse(!is.na(d$yield), 15, NA_real_)
-	d$yield_isfresh <- ifelse(!is.na(d$yield), FALSE, NA)
 	d$trial_id <- paste(d$set_no, d$location, sep="_")
 	d$is_survey <- FALSE
 	d$record_id <- as.integer(seq_len(nrow(d)))

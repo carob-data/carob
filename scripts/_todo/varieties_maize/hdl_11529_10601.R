@@ -15,7 +15,7 @@
 # on_farm, irrigated, N_fertilizer, P_fertilizer, K_fertilizer are not reported in the dataset.
 
 ## NOTES
-# Variety means (including the local check at each site) are in the 8 individual trial workbooks; grain yield (kg/ha) is standardized to 15% moisture per CIMMYT 2005 IMTP protocol (yield_moisture = 15, yield_isfresh = FALSE).
+# Variety means (including the local check at each site) are in the 8 individual trial workbooks; grain yield (kg/ha) is standardized to 15% moisture per CIMMYT 2005 IMTP protocol (yield_moisture = 15).
 # Entries 1-11 are named by their hybrid pedigrees across all 8 sets (variety_type = "hybrid"); Entry 12 is Local Check (variety_type = NA).
 # Spelling typos in -Location.xls are standardized ("Danphnong-Hatay" -> "Dan Phuong - Hatay"; "Cuedo, Rancho Alcibar 1" -> "Cuendo, Rancho Alcibar"; "Montecillos, Edo. Mex" -> "Montecillo, Edo. Mex."); Bare Tips (%) in Set 17 is stored in husk.
 # Disease and pest scores are stored in the long table (Smut Carbon -> "smut"; Fusarium -> "fusarium"; Helm. turcicum -> "maize leaf blight"; Common Rust -> "rust"; GLS -> "gray leaf spot"; FAW in Set 4 -> "Spodoptera frugiperda" per sheet comment).
@@ -347,7 +347,6 @@ Summary results and individual trial results from the International Intermediate
 	d$yield_part <- "grain"
 	# CIMMYT 2005 IMTP grain yield is standardized to 15% moisture
 	d$yield_moisture <- ifelse(!is.na(d$yield), 15, NA_real_)
-	d$yield_isfresh <- ifelse(!is.na(d$yield), FALSE, NA)
 	d$trial_id <- paste(d$set_no, d$location, sep="_")
 	d$is_survey <- FALSE
 	d$record_id <- as.integer(seq_len(nrow(d)))

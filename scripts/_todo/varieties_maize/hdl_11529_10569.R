@@ -5,7 +5,7 @@
 # on_farm, irrigated, N_fertilizer, P_fertilizer, K_fertilizer are not reported in the dataset.
 
 ## NOTES
-# Variety means are in the "-1.xls" workbooks; GrainYieldTons_FieldWt (t/ha) is standardized to 12.5% grain moisture in the CIMMYT Fieldbook Master formula (yield_moisture = 12.5, yield_isfresh = FALSE).
+# Variety means are in the "-1.xls" workbooks; GrainYieldTons_FieldWt (t/ha) is standardized to 12.5% grain moisture in the CIMMYT Fieldbook Master formula (yield_moisture = 12.5).
 # Plot area (PlotSize, m2) and PlantStand_NumPerPlot allow computing plant_density and cob_density (from EPPNo).
 # Coordinates, elevation, and planting/harvest dates come from 06CHTHIWY-Locations.xls.
 # Disease scores (Fusarium1_5, EarRotTotalPer) are stored in the long table.
@@ -165,7 +165,6 @@ Summary results and individual trial results from the International Intermediate
 	d$yield_part <- "grain"
 	# CIMMYT 2006 Fieldbook Master formula standardizes GrainYieldTons_FieldWt to 12.5% moisture
 	d$yield_moisture <- 12.5
-	d$yield_isfresh <- FALSE
 	d$trial_id <- paste(d$set_no, d$location, sep="_")
 	d$is_survey <- FALSE
 	d$record_id <- as.integer(seq_len(nrow(d)))

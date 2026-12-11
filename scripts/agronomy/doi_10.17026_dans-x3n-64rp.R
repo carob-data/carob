@@ -183,7 +183,6 @@ In deze dataset en het bijbehorende rapport worden de resultaten van het biologi
 	fill_gm <- d1d$crop %in% c("barley", "triticale") & is.na(d1d$yield_moisture) & !is.na(d1d$gm_moist)
 	d1d$yield_moisture[fill_gm] <- d1d$gm_moist[fill_gm]
 	d1d$gm_moist <- NULL
-	d1d$yield_isfresh <- ifelse(is.na(d1d$yield_moisture), NA, TRUE)
 	# paper 2.2.2.1: marketable yield of spring barley is at 15% moisture; of silage maize and lucerne in kg DM/ha
 	# (grass-clover likewise: marketable = fresh x DM); those go to yield_dry
 	forage <- d1d$yield_part == "aboveground biomass"
@@ -241,7 +240,6 @@ In deze dataset en het bijbehorende rapport worden de resultaten van het biologi
 	d1dgm$yield_part <- "none"
 	d1dgm$yield <- NA                                # green manure not harvested for yield
 	d1dgm$yield_moisture <- NA
-	d1dgm$yield_isfresh <- NA
 	d1d$cover_crop <- gmcrops[d1d$gm]
 
 ## dates from paper Appendix 4; assumed dates (italic in the paper) left NA

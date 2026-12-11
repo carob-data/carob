@@ -14,7 +14,7 @@
 # on_farm, irrigated, N_fertilizer, P_fertilizer, K_fertilizer are not reported in the dataset.
 
 ## NOTES
-# Variety means (including the 2 local checks per site, except Set 37 where check rows are all ".") are in the 14 individual trial workbooks; grain yield (kg/ha) is standardized to 15% grain moisture per CIMMYT IMTP protocol (confirmed by "Moisture 15%" comment in 05CHTTY28.xls; yield_moisture = 15, yield_isfresh = FALSE).
+# Variety means (including the 2 local checks per site, except Set 37 where check rows are all ".") are in the 14 individual trial workbooks; grain yield (kg/ha) is standardized to 15% grain moisture per CIMMYT IMTP protocol (confirmed by "Moisture 15%" comment in 05CHTTY28.xls; yield_moisture = 15).
 # Hybrid names (CMS codes) for entries 1-28 come from the standard Results sheets and pedigrees from 05CHTTY8.xls, harmonized across all 14 sets by entry number.
 # " (2)" is stripped from Neiva-Huila (Set 11) and Aragua (CENIAP) (Set 24) in location while trial_id preserves set_no.
 # Endo. Hard (1-5) and Text (1-5) are stored in grain_texture; disease and pest scores are stored in the long table (Fluorescence in Set 8 is mEarRotStenoc1_5 = stenocarpella ear rot; Leaf spot in Set 17 is Curvularia spp. per comment = curvularia leaf spot).
@@ -406,7 +406,6 @@ Summary results and individual trial results from the International Late Yellow 
 	d$yield_part <- "grain"
 	# CIMMYT 2005 IMTP grain yield is adjusted to 15% moisture (confirmed by Set 28 comment)
 	d$yield_moisture <- ifelse(!is.na(d$yield), 15, NA_real_)
-	d$yield_isfresh <- ifelse(!is.na(d$yield), FALSE, NA)
 	d$trial_id <- paste(d$set_no, d$location, sep="_")
 	d$is_survey <- FALSE
 	d$record_id <- as.integer(seq_len(nrow(d)))

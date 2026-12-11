@@ -17,7 +17,7 @@
 # irrigated, N_fertilizer, P_fertilizer, K_fertilizer are not reported in the dataset (on_farm is NA except Set 5 where the cooperator is explicitly listed as a farmer).
 
 ## NOTES
-# Variety means (including the 3 local checks per site) are in the "-1.xls" workbooks; grain yield (kg/ha) is standardized to 15% grain moisture per CIMMYT IMTP protocol (confirmed by "Moisture 15%" comment in 05CHTTW20-1.xls and Fieldbook check; yield_moisture = 15, yield_isfresh = FALSE).
+# Variety means (including the 3 local checks per site) are in the "-1.xls" workbooks; grain yield (kg/ha) is standardized to 15% grain moisture per CIMMYT IMTP protocol (confirmed by "Moisture 15%" comment in 05CHTTW20-1.xls and Fieldbook check; yield_moisture = 15).
 # Hybrid pedigrees for entries 1-33 come from the Master sheet of 05CHTTW5.xls.
 # Kabacan, Cotabato (2) (Set 10) is the second season at Kabacan, Cotabato; " (2)" is stripped from location while trial_id preserves set_no.
 # Endo. Hard (1-5) and Text (1-5) are stored in grain_texture; disease and pest scores are stored in the long table (Fluorescence in Set 6 is Stenocarpella ear rot per matching 2005 CHTTY8 coding).
@@ -418,7 +418,6 @@ Summary results and individual trial results from the International Late White H
 	d$yield_part <- "grain"
 	# CIMMYT 2005 IMTP grain yield is adjusted to 15% moisture (confirmed by Set 20 comment and Fieldbook check)
 	d$yield_moisture <- ifelse(!is.na(d$yield), 15, NA_real_)
-	d$yield_isfresh <- ifelse(!is.na(d$yield), FALSE, NA)
 	d$trial_id <- paste(d$set_no, d$location, sep="_")
 	d$is_survey <- FALSE
 	d$record_id <- as.integer(seq_len(nrow(d)))

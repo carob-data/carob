@@ -15,7 +15,7 @@
 # on_farm is not reported; irrigated is only reported for Set 11; K_fertilizer is only reported for Sets 11 and 20.
 
 ## NOTES
-# Variety means (including the local check at each site) are in the 6 trial workbooks; grain yield (kg/ha) is standardized to 15% moisture per CIMMYT 2005 IMTP protocol (yield_moisture = 15, yield_isfresh = FALSE).
+# Variety means (including the local check at each site) are in the 6 trial workbooks; grain yield (kg/ha) is standardized to 15% moisture per CIMMYT 2005 IMTP protocol (yield_moisture = 15).
 # Entries 1-8 are open-pollinated experimental varieties (variety_type = "OPV"); Entry 9 is LOCAL CHECK-1 (variety_type = NA).
 # Fertilizer rates, rainfall, irrigation, soil texture, drought stress, and management flags come from the Agroecological Information block at the bottom of each trial sheet; per CIMMYT 2005 IMTU Form-A, Phosphorus is reported as P2O5 (divided by 2.29) and Potassium as K2O (divided by 1.2051).
 # Disease scores are stored in the long table (Smut Carbon -> "smut"; Fusarium -> "fusarium"; Helm. turcicum -> "maize leaf blight"; Common Rust / Southern rust / Puccinia spp -> "rust"; GLS -> "gray leaf spot"; MSV -> "maize streak virus").
@@ -317,7 +317,6 @@ Summary results and individual trial results from the International Late White V
 	d$yield_part <- "grain"
 	# CIMMYT 2005 IMTP grain yield is standardized to 15% moisture
 	d$yield_moisture <- 15
-	d$yield_isfresh <- FALSE
 	d$trial_id <- paste(d$set_no, d$location, sep="_")
 	d$is_survey <- FALSE
 	d$record_id <- as.integer(seq_len(nrow(d)))
