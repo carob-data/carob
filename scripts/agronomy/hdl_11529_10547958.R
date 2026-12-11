@@ -31,7 +31,6 @@
 
 ## NEW VARIABLES
 # stubble_height: height of rice stubble left in the plot, cm (checked: stubble, residue, plant_height, cut)
-# land_prep_implement value: "rotavator" (not in values_implement.csv)
 
 ## NOT PROCESSED
 # Labour and time columns of all operation sheets (no terminag variable for land preparation or harvest labour); product prices.
@@ -212,7 +211,7 @@ Long-term farmers’ participatory researchers managed trails aimed to improve t
 	opdate3 <- sapply(paste0("...", c(13, 19, 25, 31, 37)), function(j) as.character(todate(s3[[j]], s3$file, substr(s3$file, 11, 14))))
 	till3 <- matrix(grepl("till|pud", as.matrix(opname3), ignore.case=TRUE), ncol=5)
 	tp3 <- matrix(grepl("transplant", as.matrix(opname3), ignore.case=TRUE), ncol=5)
-	impl3 <- c(Cultivator="cultivator", Rotavator="rotavator", "Wopoden Plank"="levelling board", "Wooden Plank"="levelling board", Tractor="4 wheel tractor", Manual="manual")
+	impl3 <- c(Cultivator="cultivator", Rotavator="rotovator", "Wopoden Plank"="levelling board", "Wooden Plank"="levelling board", Tractor="4 wheel tractor", Manual="manual")
 	d3 <- data.frame(
 		file = s3$file,
 		row = as.integer(ave(seq_along(s3$file), s3$file, FUN=seq_along)),

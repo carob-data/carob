@@ -33,9 +33,7 @@
 # Assumed dates (italic in Appendix 4) left NA; 7 perennial crops harvested > 1 year after planting.
 
 ## NEW VARIABLES
-# yield_N, yield_P, yield_K: N, P, K content of main product where no organ term fits (broccoli, bean pods, maize silage, lucerne; P of root crops), mg/g DM (checked: tuber_*, grain_*, leaf_*, root_N, root_K used where they fit)
 # residue_removed: by-product or green manure removed from the field (checked: residue_prevcrop_used, previous_crop_residue_management = previous crop)
-# grain_moisture: barley and triticale grain moisture at harvest, % (checked: yield_moisture = moisture the yield is expressed at)
 # sugar_extractability: sugar beet extractability ("winbaarheid"), % (checked: sugar_content)
 # tenderometer: pea tenderometer (TM) value (checked: none)
 # hectolitre_weight: barley hectolitre weight, kg/hl (checked: soil_bd, specific_gravity = tubers)
@@ -49,13 +47,15 @@
 # sampling_point: groundwater tube or sampling point (checked: sample_id = one sample, well_type, well_depth)
 # OM_N, OM_NH4, OM_P, OM_K, OM_OM: total N, mineral N, P, K and organic matter in manure, kg per m3 or t (checked: N_organic etc. = kg/ha)
 # OM_date: month(s) of manure application, "yyyy-mm;yyyy-mm" (checked: fertilizer_date = inorganic; 4 rows span 2 months)
-# Unmatched vocab values: crop "astilbe", "tree nursery"; OM_type "vinasse"; 23 nematode taxa in pest_species.
+# Unmatched vocab values: crop "astilbe", "tree nursery"; OM_type "vinasse".
 
 ## NOT PROCESSED
 # OVERZICHT, OVERZICHT COMPOST: copies of other sheets, sums, ratios and averages.
 # GEWAS: relative yield (H), fixed OM and humification factors (X-AC, AK-AN), DM production, NPK removal, N fixation, EOS, N in residues (computed).
-# GEWAS quality: astilbe yield > 4 eyes, nursery quality 1+2 (single records); maize "vocht%"/"ds%" (DM of quality sample).
+# GEWAS quality: astilbe yield > 4 eyes, nursery quality 1+2 (single records); maize "vocht%"/"ds%" (DM of quality sample); barley/triticale "vocht%" used only to fill NA yield_moisture.
+# GEWAS product NPK without a terminag organ term: astilbe rhizome N/P (1 row), and green bean/broccoli product-only NPK where residue weight is NA (above-ground totals stored in crop_N/P/K).
 # BODEM: N-min sums, "Pw berekend", second P-CaCl2 ("P-PAE alg"), C/N, C/S, NLV, SLV, S-aanvoer, "bodemleven", Ca in kg/ha.
+# NEMATODEN: saprophytic nematodes (non-pest free-living soil nematodes, not a pest_species).
 # MEST: NH3 loss, humification and N efficiency factors, effective N, N use norm, deposition and seed N (fixed values).
 # NAWERKING: modelled N mineralisation (MINIP). NEERSLAGOVERSCHOT: rainfall (Mar-Mar), evaporation, precipitation surplus.
 # NO3 GRONDWATER and GRONDWATERSTAND: field means and leaching corrections (derived); Grafiek_grondwaterstand.jpg (same data).
@@ -142,7 +142,7 @@ In deze dataset en het bijbehorende rapport worden de resultaten van het biologi
 		specific_gravity = 5000 / (5000 - qv("owg")),        # from underwater weight of 5 kg tubers (g)
 		tenderometer = qv(c("TM-getal", "TM")),
 		hectolitre_weight = qv("HL gewicht"),                # kg/hl
-		grain_moisture = qv("vocht%") * 100,                 # fraction -> %; only kept for barley and triticale below
+		gm_moist = qv("vocht%") * 100,                       # fraction -> %; used below to fill NA yield_moisture of barley/triticale
 		tare = qv("tarra%") * 100,                           # fraction -> %
 		class1 = qv(c("klasse 1%", "klasse 1 %")) * 100      # broccoli yield in class 1, fraction -> %
 	)
@@ -162,9 +162,9 @@ In deze dataset en het bijbehorende rapport worden de resultaten van het biologi
 	d1d$gm_Nc[d1d$xrow %in% avg$AG] <- NA
 	d1d$gm_P2O5c[d1d$xrow %in% avg$AH] <- NA
 	# contents on a dry matter basis (mg/g DM), elemental P and K
-	d1d$yield_N <- d1d$Nc / (d1d$yield_dm_content / 100)
-	d1d$yield_P <- d1d$P2O5c / 2.29 / (d1d$yield_dm_content / 100)
-	d1d$yield_K <- d1d$K2Oc / 1.2051 / (d1d$yield_dm_content / 100)
+	d1d$prod_N <- d1d$Nc / (d1d$yield_dm_content / 100)
+	d1d$prod_P <- d1d$P2O5c / 2.29 / (d1d$yield_dm_content / 100)
+	d1d$prod_K <- d1d$K2Oc / 1.2051 / (d1d$yield_dm_content / 100)
 	d1d$dmy_residue <- d1d$fwy_residue * d1d$residue_dm_content / 100
 	d1d$residue_N <- d1d$rNc / (d1d$residue_dm_content / 100)
 	d1d$residue_P <- d1d$rP2O5c / 2.29 / (d1d$residue_dm_content / 100)
@@ -178,33 +178,44 @@ In deze dataset en het bijbehorende rapport worden de resultaten van het biologi
 	# "Waspeen" is washed carrot, "Peen" carrot; "Conservenerwt" processing pea; "Stamslaboon" dwarf French bean; "Boshaag" forest and hedge nursery plants (year 1 and 2)
 	d1d <- merge(d1d, crops, by="crop_nl", all.x=TRUE)
 	d1d$intercrop_type <- ifelse(d1d$crop_nl == "Grasklaver", "mixed", NA)           # grass-clover sown and harvested as a mixture
-	d1d$grain_moisture[!d1d$crop %in% c("barley", "triticale")] <- NA   # "vocht%" of maize is its DM content (equals column N)
 	d1d$yield_moisture <- 100 - d1d$yield_dm_content                     # gross fresh yield: moisture of the fresh product
+	# fill NA yield_moisture of barley/triticale (where col N was averaged) from quality-sample moisture "vocht%"
+	fill_gm <- d1d$crop %in% c("barley", "triticale") & is.na(d1d$yield_moisture) & !is.na(d1d$gm_moist)
+	d1d$yield_moisture[fill_gm] <- d1d$gm_moist[fill_gm]
+	d1d$gm_moist <- NULL
 	d1d$yield_isfresh <- ifelse(is.na(d1d$yield_moisture), NA, TRUE)
 	# paper 2.2.2.1: marketable yield of spring barley is at 15% moisture; of silage maize and lucerne in kg DM/ha
 	# (grass-clover likewise: marketable = fresh x DM); those go to yield_dry
 	forage <- d1d$yield_part == "aboveground biomass"
 	d1d$yield_dry <- ifelse(forage, d1d$yield_marketable, NA)
 	d1d$yield_marketable[forage] <- NA
-	# main product contents as tuber_* (potato), grain_* (cereals, pea), leaf_* (leek) and root_N/root_K (carrot, sugar beet) where terminag has them
+	# main product contents as tuber_* (potato), grain_* (cereals, pea), leaf_* (leek) and root_* (carrot, sugar beet)
+	# above-ground whole crops (forages, tree nursery) and pod/flower crops with residue go to crop_N/P/K (kg/ha)
 	tuber <- d1d$crop == "potato"
 	grain <- d1d$yield_part %in% c("grain", "seed")
 	leaf <- d1d$yield_part %in% "leaves"
 	root <- d1d$yield_part %in% "roots"
-	d1d$leaf_N <- ifelse(leaf, d1d$yield_N, NA)
-	d1d$leaf_P <- ifelse(leaf, d1d$yield_P, NA)
-	d1d$leaf_K <- ifelse(leaf, d1d$yield_K, NA)
-	d1d$root_N <- ifelse(root, d1d$yield_N, NA)
-	d1d$root_K <- ifelse(root, d1d$yield_K, NA)
-	d1d[leaf, c("yield_N", "yield_P", "yield_K")] <- NA
-	d1d[root, c("yield_N", "yield_K")] <- NA                          # no root_P in terminag: root P stays in yield_P
-	d1d$tuber_N <- ifelse(tuber, d1d$yield_N, NA)
-	d1d$tuber_P <- ifelse(tuber, d1d$yield_P, NA)
-	d1d$tuber_K <- ifelse(tuber, d1d$yield_K, NA)
-	d1d$grain_N <- ifelse(grain, d1d$yield_N, NA)
-	d1d$grain_P <- ifelse(grain, d1d$yield_P, NA)
-	d1d$grain_K <- ifelse(grain, d1d$yield_K, NA)
-	d1d[tuber | grain, c("yield_N", "yield_P", "yield_K")] <- NA
+	whole_ag <- d1d$yield_part %in% c("aboveground biomass", "stems")
+	part_ag <- d1d$yield_part %in% c("pod", "flowers")
+	d1d$leaf_N <- ifelse(leaf, d1d$prod_N, NA)
+	d1d$leaf_P <- ifelse(leaf, d1d$prod_P, NA)
+	d1d$leaf_K <- ifelse(leaf, d1d$prod_K, NA)
+	d1d$root_N <- ifelse(root, d1d$prod_N, NA)
+	d1d$root_P <- ifelse(root, d1d$prod_P, NA)
+	d1d$root_K <- ifelse(root, d1d$prod_K, NA)
+	d1d$tuber_N <- ifelse(tuber, d1d$prod_N, NA)
+	d1d$tuber_P <- ifelse(tuber, d1d$prod_P, NA)
+	d1d$tuber_K <- ifelse(tuber, d1d$prod_K, NA)
+	d1d$grain_N <- ifelse(grain, d1d$prod_N, NA)
+	d1d$grain_P <- ifelse(grain, d1d$prod_P, NA)
+	d1d$grain_K <- ifelse(grain, d1d$prod_K, NA)
+	d1d$crop_N <- ifelse(whole_ag, d1d$yield * d1d$Nc / 1000,
+		ifelse(part_ag, (d1d$yield * d1d$Nc + d1d$fwy_residue * d1d$rNc) / 1000, NA))
+	d1d$crop_P <- ifelse(whole_ag, d1d$yield * d1d$P2O5c / 2.29 / 1000,
+		ifelse(part_ag, (d1d$yield * d1d$P2O5c + d1d$fwy_residue * d1d$rP2O5c) / 2.29 / 1000, NA))
+	d1d$crop_K <- ifelse(whole_ag, d1d$yield * d1d$K2Oc / 1.2051 / 1000,
+		ifelse(part_ag, (d1d$yield * d1d$K2Oc + d1d$fwy_residue * d1d$rK2Oc) / 1.2051 / 1000, NA))
+	d1d$prod_N <- d1d$prod_P <- d1d$prod_K <- NULL
 	d1d$plot_id <- ifelse(d1d$compost, paste0(d1d$field, "-compost"), d1d$field)
 	d1d$cover_crop <- d1d$gm
 
@@ -392,19 +403,19 @@ year,f4,crop2,planting_date,emergence_date,harvest_date,gm_sow,gm_inc
 	)))
 	d1elong <- d1elong[!is.na(d1elong$soil_N_min_total), ]
 
-## d1flong from r1f: nematodes per 100 ml soil (columns E-AC) and cysts per 500 ml soil (AE-AH)
+## d1flong from r1f: plant-parasitic nematodes per 100 ml soil (columns E-AC, excluding col 29 saprophytic nematodes) and cysts per 500 ml soil (AE-AH)
 	g1f <- r1f[r1f[[1]] %in% "BIO", ]
-	nema <- c("Meloidogyne spp.", "Meloidogyne chitwoodi", "Meloidogyne fallax", "Meloidogyne hapla", "Meloidogyne naasi", "Pratylenchus spp.", "Pratylenchus penetrans", "Pratylenchus crenatus", "Pratylenchus neglectus", "Pratylenchus vulnus", "Trichodoridae", "Paratrichodorus spp.", "Paratrichodorus pachydermus", "Paratrichodorus teres", "Paratrichodorus anemonus", "Trichodorus similis", "Trichodorus primitivus", "Trichodorus cylindricus", "Trichodorus sparsus", "Paratylenchus spp.", "Rotylenchus spp.", "Tylenchorhynchus spp.", "Helicotylenchus spp.", "Hemicycliophora spp.", "saprophytic nematodes", "Heterodera spp. (J2)")
+	nema <- c("Meloidogyne", "Meloidogyne chitwoodi", "Meloidogyne fallax", "Meloidogyne hapla", "Meloidogyne naasi", "Pratylenchus", "Pratylenchus penetrans", "Pratylenchus crenatus", "Pratylenchus neglectus", "Pratylenchus vulnus", "Trichodoridae", "Paratrichodorus", "Paratrichodorus pachydermus", "Paratrichodorus teres", "Paratrichodorus anemonus", "Trichodorus similis", "Trichodorus primitivus", "Trichodorus cylindricus", "Trichodorus sparsus", "Paratylenchus", "Rotylenchus", "Tylenchorhynchus", "Helicotylenchus", "Hemicycliophora", "Heterodera")
 	d1flong <- data.frame(
 		year = rep(g1f[[2]], length(nema)),
 		field = rep(g1f[[3]], length(nema)),
 		pest_species = rep(nema, each=nrow(g1f)),
-		pest_incidence = as.numeric(unlist(g1f[, 5:30]))   # number per 100 ml soil (J2 juveniles of Heterodera: unit not stated)
+		pest_incidence = as.numeric(unlist(g1f[, c(5:28, 30)]))   # number per 100 ml soil (col 30 = free-living Heterodera J2 juveniles; col 29 saprophytic nematodes excluded)
 	)
 	d1fcyst <- data.frame(
 		year = rep(g1f[[2]], 2),
 		field = rep(g1f[[3]], 2),
-		pest_species = rep(c("Globodera spp.", "Heterodera spp."), each=nrow(g1f)),
+		pest_species = rep(c("Globodera", "Heterodera"), each=nrow(g1f)),
 		cyst_count = as.numeric(c(g1f[[31]], g1f[[33]])),            # cysts per 500 ml soil
 		cyst_juveniles = as.numeric(c(g1f[[32]], g1f[[34]]))         # live juveniles in the cysts
 	)
