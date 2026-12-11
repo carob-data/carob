@@ -1,39 +1,33 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Each location workbook except 05CHTTY8.xls is a variety-mean table. Grain yield is labeled kg/ha.
-# 05CHTTY8.xls has no grain-yield column. The locations comment for that set says without grain yield. Flowering, height, lodging, and scores from that sheet are kept, with yield missing.
-# The English header Fluorescence on that sheet is the Spanish field mEarRotStenoc1_5, stored as stenocarpella ear rot.
-# Days to pollen is stored as anthesis_days. Moisture is percent.
-# Site coordinates, elevation, and dates come from 05CHTTY-Locations.xls.
-# Latitude and longitude are degrees and minutes with a hemisphere letter.
-# Planting and harvest dates in that sheet are Excel serials (origin 1899-12-30).
-# Lodging, husk cover, and disease scores keep the scale printed in the unit row.
-# Helm. turcicum is stored as maize leaf blight. Bipolaris maydis is stored as southern leaf blight.
-# Plant aspect uses the 1-5 or 1-9 score in aspect. Ears per plant is a ratio.
-
 ## ISSUES
-# Binh Duong has degrees (11° N, 107° E) with blank minutes; assigned Binh Duong Province centroid (11.167 N, 106.667 E, geo_from_source = FALSE).
-# Neiva-Huila and Neiva-Huila (2) share one published coordinate. The two Aragua sets do too.
-# El Progreso, Pejibaye (Costa Rica, 380 m) is published at 9°8' N, 84°32' W (Pacific Ocean, 1-degree longitude typo for Pejibaye, Pérez Zeledón at 9°8' N, 83°32' W); corrected to -83.5333 (geo_from_source = FALSE).
-# El Progreso and one Aragua set have no planting or harvest date. Samaru has no harvest date. Agua Fria set 8 has no grain yield.
-# A dot in the aspect columns of 05CHTTY7.xls is read as missing.
-# Fusarium mapped to "fusarium spp" and southern rust to "rust". Other diseases/pests not yet in terminag (aspergillus flavus, leaf diseases, leaf spot, rhizoctonia, smut, corn stunt, tar spot, earworm, maize weevil) are kept in long$disease / long$pest_species.
-# write_files: missing variables: K_fertilizer, N_fertilizer, P_fertilizer. unknown variables: ears_per_plant_, endosperm_hardness_. duplicate coordinates: fewer coordinates than locations. NA detected: yield. invalid terms in long table: disease / pest_species not yet in terminag.
+# El Progreso, Pejibaye (Set 7, Costa Rica, 380 masl) prints 9°8' N, 84°32' W (Pacific Ocean — 1-degree typo for Pejibaye, Perez Zeledon at 83°32' W); corrected to -83.5333 W.
+# Binh Duong Province (Set 17, Vietnam) has blank minutes (11° N, 107° E); assigned Binh Duong Province centroid (11.167 N, 106.667 E).
+# Agua Fria Set 8 (05CHTTY8.xls) has agronomic and disease/pest scores but no grain yield ("Without Grain Yield" in -Locations.xls).
+# El Progreso (Set 7) and Aragua (Sets 23 and 24) have no planting or harvest dates; Samaru (Set 28) has no harvest date.
 
 ## NEW VARIABLES
-# ears_per_plant_: ears per plant, ratio, as printed.
-# endosperm_hardness_: endosperm hardness score (1-5).
+# ears_per_plant_: ears per plant (ratio; plot area is absent so cob_density cannot be computed).
+
+## MISSING
+# on_farm, irrigated, N_fertilizer, P_fertilizer, K_fertilizer are not reported in the dataset.
+
+## NOTES
+# Variety means (including the 2 local checks per site, except Set 37 where check rows are all ".") are in the 14 individual trial workbooks; grain yield (kg/ha) is standardized to 15% grain moisture per CIMMYT IMTP protocol (confirmed by "Moisture 15%" comment in 05CHTTY28.xls; yield_moisture = 15, yield_isfresh = FALSE).
+# Hybrid names (CMS codes) for entries 1-28 come from the standard Results sheets and pedigrees from 05CHTTY8.xls, harmonized across all 14 sets by entry number.
+# " (2)" is stripped from Neiva-Huila (Set 11) and Aragua (CENIAP) (Set 24) in location while trial_id preserves set_no.
+# Endo. Hard (1-5) and Text (1-5) are stored in grain_texture; disease and pest scores are stored in the long table (Fluorescence in Set 8 is mEarRotStenoc1_5 = stenocarpella ear rot; Leaf spot in Set 17 is Curvularia spp. per comment = curvularia leaf spot).
+# Site-level soil texture, drought stress, and management flags come from the Agroecological Information block at the bottom of each standard Results sheet (Forma-A confirms Spanish "Limo Arenoso" = sandy loam).
 
 ## NOT PROCESSED
-# Percent of the best check. It is computed from yield.
-# Plants germinated and plants harvested, counts with no plot area.
-# Health Plant and Health Mz scores in 05CHTTY27.xls. The scale is not defined beyond the 1-5 unit cell.
-# Ear-position ratio in 05CHTTY8.xls. It is ear height divided by plant height.
-# Origin codes in 05CHTTY8.xls. They are seed-lot identifiers.
-# 05CHTTY-Combined.xls, which repeats the location means.
-# Cooperator names.
+# 05CHTTY-Combined.xls: across-site summary repeating location means.
+# Moist (%): harvest grain moisture (%), already used to adjust grain yield to 15% moisture.
+# Over Best Check (%): derived from yield; E/P Hght ratio (Set 8): derived from ear_height / plant_height.
+# Plant Harv (no.), Plnts Germ. (no.), # Plts hvst: per-plot plant counts without plot area.
+# Health Plant and Health Mz (1-5, Set 27): general health ratings without trait definition.
+# Origin codes (Set 8): CIMMYT nursery seed-lot identifiers.
+# Agroecological soil pH and organic matter ranges (categorical brackets) and Crop Season (Major/Minor).
 
 
 carob_script <- function(path) {
@@ -55,30 +49,172 @@ Summary results and individual trial results from the International Late Yellow 
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield",
+		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;aspect;ear_aspect;husk;grain_texture;ears_per_plant_",
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_date = "2026-12-10",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 76,
+		carob_completion = 88,
 		carob_effort = 0
 	)
 
+	dms_piece <- function(x) {
+		y <- trimws(gsub("o|°|'", "", as.character(x)))
+		y[is.na(y) | y %in% c("", "NA", "- - -", "-")] <- NA_character_
+		as.numeric(y)
+	}
 	excel_date <- function(x) {
-		if (inherits(x, "Date") || inherits(x, "POSIXt")) return(as.character(as.Date(x)))
-		x <- trimws(as.character(x))
-		x[x %in% c("", "- - -", "NA")] <- NA_character_
-		as.character(as.Date(as.numeric(x), origin="1899-12-30"))
+		y <- trimws(as.character(x))
+		y[is.na(y) | y %in% c("", "NA", "- - -", "-")] <- NA_character_
+		as.character(as.Date(as.numeric(y), origin="1899-12-30"))
 	}
-	num_piece <- function(x) {
-		x <- gsub("o|'", "", as.character(x))
-		x <- trimws(x)
-		x[x %in% c("", "- - -", "NA")] <- NA_character_
-		as.numeric(x)
+	clean_str <- function(x) {
+		x <- trimws(gsub("\\s+", " ", as.character(x)))
+		x[is.na(x) | x == ""] <- NA_character_
+		x
 	}
+	fmt_unit <- function(vals, unit_str) {
+		out <- rep(NA_character_, length(vals))
+		ok <- !is.na(vals)
+		if (grepl("%", unit_str)) out[ok] <- paste0(vals[ok], "%")
+		else if (grepl("1-5|1_5", unit_str)) out[ok] <- paste0(vals[ok], " (1-5)")
+		else if (grepl("1-9", unit_str)) out[ok] <- paste0(vals[ok], " (1-9)")
+		else out[ok] <- as.character(vals[ok])
+		out
+	}
+	get_agro <- function(r, start_row, label) {
+		sub <- r[start_row:nrow(r), , drop=FALSE]
+		for (ri in seq_len(nrow(sub))) {
+			rowv <- trimws(as.character(unlist(sub[ri, ])))
+			rowv[is.na(rowv)] <- ""
+			j <- which(tolower(rowv) == tolower(label))
+			if (!length(j)) next
+			for (k in seq.int(j[1] + 1L, min(ncol(sub), j[1] + 3L))) {
+				val <- rowv[k]
+				if (nzchar(val)) {
+					if (val %in% c("-", "- - -")) return(NA_character_)
+					return(val)
+				}
+			}
+		}
+		NA_character_
+	}
+	map_texture <- function(x) {
+		if (is.na(x)) return(NA_character_)
+		m <- c(
+			"clay loam" = "clay loam",
+			"limo arcilloso" = "clay loam",
+			"sandy loam" = "sandy loam",
+			"limo arenoso" = "sandy loam",
+			"clay" = "clay",
+			"arcilloso" = "clay",
+			"sandy" = "sand",
+			"arenoso" = "sand"
+		)
+		unname(m[tolower(trimws(x))])
+	}
+	map_drought <- function(x) {
+		if (is.na(x)) return(list(stress=NA_character_, flag=NA))
+		k <- tolower(trimws(x))
+		if (k %in% c("not present or negligible", "no presente o insignificante")) return(list(stress="none", flag=FALSE))
+		if (k %in% c("slight", "ligero")) return(list(stress="slight", flag=TRUE))
+		if (k %in% c("moderate", "moderado")) return(list(stress="moderate", flag=TRUE))
+		if (k %in% c("heavy", "severe", "severo")) return(list(stress="severe", flag=TRUE))
+		list(stress=NA_character_, flag=NA)
+	}
+	map_yn <- function(x) {
+		if (is.na(x)) return(NA)
+		k <- tolower(trimws(x))
+		if (k %in% c("yes", "si", "sí")) return(TRUE)
+		if (k == "no") return(FALSE)
+		NA
+	}
+
+	# Read locations workbook
+	f1 <- ff[basename(ff) == "05CHTTY-Locations.xls"]
+	r1 <- carobiner::read.excel(f1, col_names=FALSE, col_types="text", na=c("", "NA", "- - -"))
+	c2 <- trimws(as.character(r1[[2]]))
+	hdr <- which(c2 == "Country")[1]
+	r1 <- r1[seq.int(hdr + 1L, nrow(r1)), ]
+	r1 <- r1[!is.na(r1[[4]]) & !r1[[4]] %in% c("Set No."), ]
+	lat <- dms_piece(r1[[5]]) + dms_piece(r1[[6]]) / 60
+	lon <- dms_piece(r1[[8]]) + dms_piece(r1[[9]]) / 60
+	ns <- toupper(trimws(as.character(r1[[7]])))
+	we <- toupper(trimws(as.character(r1[[10]])))
+	lat[!is.na(ns) & ns == "S"] <- -abs(lat[!is.na(ns) & ns == "S"])
+	lon[!is.na(we) & we == "W"] <- -abs(lon[!is.na(we) & we == "W"])
+	country <- carobiner::fix_name(trimws(as.character(r1[[2]])), "title")
+	country[country == "México"] <- "Mexico"
+	country[country == "Viet Nam"] <- "Vietnam"
+	loc_name <- sub("\\s*\\(2\\)$", "", trimws(as.character(r1[[3]])))
+	loc_name <- carobiner::fix_name(loc_name, "title")
+	loc_name <- gsub("(ceniap)", "(CENIAP)", loc_name, fixed=TRUE)
+
+	locs <- data.frame(
+		set_no = as.integer(r1[[4]]),
+		country = country,
+		location = loc_name,
+		latitude = lat,
+		longitude = lon,
+		elevation = as.numeric(r1[[11]]),
+		planting_date = excel_date(r1[[12]]),
+		harvest_date = excel_date(r1[[13]]),
+		geo_from_source = !is.na(lat) & !is.na(lon),
+		geo_uncertainty = NA_real_,
+		geo_source = NA_character_
+	)
+	# El Progreso, Pejibaye (Costa Rica, 380 masl): 84°32' W falls in Pacific Ocean; Pejibaye (Perez Zeledon) is 83°32' W
+	i_pej <- locs$set_no == 7L
+	locs$longitude[i_pej] <- -(83 + 32 / 60)
+	locs$geo_from_source[i_pej] <- FALSE
+	locs$geo_uncertainty[i_pej] <- 5000
+	locs$geo_source[i_pej] <- "corrected source typo"
+
+	# Binh Duong Province (Vietnam): minutes blank in source
+	i_bd <- locs$set_no == 17L
+	locs$latitude[i_bd] <- 11.167
+	locs$longitude[i_bd] <- 106.667
+	locs$geo_from_source[i_bd] <- FALSE
+	locs$geo_uncertainty[i_bd] <- 30000
+	locs$geo_source[i_bd] <- "estimate"
+
+	# Build hybrid code and pedigree lookup across standard sheets (CMS codes) and 05CHTTY8.xls (pedigrees)
+	r_ref <- carobiner::read.excel(ff[basename(ff) == "05CHTTY1.xls"], sheet="Results", col_names=FALSE, col_types="text", na=c("", "NA"))
+	code_map <- data.frame(
+		entry_no = c(as.integer(r_ref[[1]][9:36]), 29L, 30L),
+		hybrid_name = c(clean_str(r_ref[[2]][9:36]), "Local Check-1", "Local Check-2")
+	)
+	r_s8 <- carobiner::read.excel(ff[basename(ff) == "05CHTTY8.xls"], sheet="Results", col_names=FALSE, col_types="text", na=c("", "NA"))
+	c1_s8 <- ifelse(is.na(r_s8[[1]]), "", trimws(as.character(r_s8[[1]])))
+	i_m8 <- which(c1_s8 == "Mean")[1]
+	rows_s8 <- seq.int(3L, i_m8 - 1L)
+	rows_s8 <- rows_s8[nzchar(c1_s8[rows_s8])]
+	ped_map <- data.frame(
+		entry_no = as.integer(r_s8[[1]][rows_s8]),
+		pedigree = clean_str(r_s8[[2]][rows_s8])
+	)
+
+	dis_specs <- rbind(
+		c("fusa", "fusarium", "disease"),
+		c("smut", "smut", "disease"),
+		c("southern rust", "rust", "disease"),
+		c("ear rot", "ear rot", "disease"),
+		c("fluores", "stenocarpella ear rot", "disease"),
+		c("bipolaris", "southern leaf blight", "disease"),
+		c("rhizoc", "rhizoctonia", "disease"),
+		c("leaf spot", "curvularia leaf spot", "disease"),
+		c("stunt", "corn stunt", "disease"),
+		c("leaf diseases", "leaf diseases", "disease"),
+		c("tar spot", "tar spot", "disease"),
+		c("a\\. flav", "aspergillus flavus", "disease"),
+		c("stem borer", "stem borer", "pest"),
+		c("ear worm", "earworm", "pest"),
+		c("weevil", "maize weevil", "pest")
+	)
+
 	empty_long <- function() {
 		data.frame(
 			set_no = integer(),
-			row_i = integer(),
+			entry_no = integer(),
 			disease = character(),
 			disease_incidence = character(),
 			disease_severity = character(),
@@ -86,304 +222,200 @@ Summary results and individual trial results from the International Late Yellow 
 			pest_severity = character()
 		)
 	}
-	add_score <- function(long, set_no, row_i, txt, kind, name, is_pct) {
-		keep <- !is.na(txt) & nzchar(txt)
-		if (!any(keep)) return(long)
-		piece <- data.frame(
-			set_no = set_no[keep],
-			row_i = row_i[keep],
-			disease = NA_character_,
-			disease_incidence = NA_character_,
-			disease_severity = NA_character_,
-			pest_species = NA_character_,
-			pest_severity = NA_character_
-		)
-		inc <- txt[keep]
-		pct <- is_pct[keep]
-		if (kind == "disease") {
-			piece$disease <- name
-			piece$disease_incidence <- ifelse(pct, inc, NA_character_)
-			piece$disease_severity <- ifelse(pct, NA_character_, inc)
-		} else {
-			piece$pest_species <- name
-			piece$pest_severity <- inc
-		}
-		rbind(long, piece)
-	}
 
-	f1 <- ff[basename(ff) == "05CHTTY-Locations.xls"]
-	r1 <- carobiner::read.excel(f1, col_names=FALSE, na=c("", "- - -"))
-	c2 <- trimws(as.character(r1[[2]]))
-	keep <- !is.na(c2) & !c2 %in% c("Country", "País", "Pais") & nzchar(c2)
-	r1 <- r1[keep, ]
-	lat <- num_piece(r1[[5]]) + num_piece(r1[[6]]) / 60
-	lon <- num_piece(r1[[8]]) + num_piece(r1[[9]]) / 60
-	ns <- toupper(trimws(as.character(r1[[7]])))
-	we <- toupper(trimws(as.character(r1[[10]])))
-	i <- which(ns == "S")
-	lat[i] <- -abs(lat[i])
-	i <- which(we == "W")
-	lon[i] <- -abs(lon[i])
-	country <- carobiner::fix_name(trimws(as.character(r1[[2]])), "title")
-	country[country == "México"] <- "Mexico"
-	country[country == "Viet Nam"] <- "Vietnam"
-	locs <- data.frame(
-		set_no = as.integer(r1[[4]]),
-		country = country,
-		location = carobiner::fix_name(trimws(as.character(r1[[3]])), "title"),
-		latitude = lat,
-		longitude = lon,
-		elevation = as.numeric(r1[[11]]),
-		planting_date = excel_date(r1[[12]]),
-		harvest_date = excel_date(r1[[13]]),
-		geo_from_source = !is.na(lat) & !is.na(lon)
-	)
-	# El Progreso, Pejibaye (Costa Rica): 84°32' W is in the Pacific Ocean; Pejibaye is 83°32' W
-	i_pej <- grepl("Pejibaye", locs$location, ignore.case = TRUE)
-	locs$longitude[i_pej] <- -(83 + 32 / 60)
-	locs$geo_from_source[i_pej] <- FALSE
-	# Binh Duong Province (Vietnam): minutes blank in source
-	i_bd <- grepl("Binh Duong", locs$location, ignore.case = TRUE)
-	locs$latitude[i_bd] <- 11.167
-	locs$longitude[i_bd] <- 106.667
-	locs$geo_from_source[i_bd] <- FALSE
+	read_std <- function(f) {
+		r <- carobiner::read.excel(f, sheet="Results", col_names=FALSE, col_types="text", na=c("", ".", "-", "- - -"))
+		set_no <- as.integer(sub("^05CHTTY([0-9]+)\\.xls$", "\\1", basename(f), ignore.case=TRUE))
+		h1 <- ifelse(is.na(r[5, ]), "", trimws(as.character(unlist(r[5, ]))))
+		h2 <- ifelse(is.na(r[6, ]), "", trimws(as.character(unlist(r[6, ]))))
+		unit <- ifelse(is.na(r[7, ]), "", trimws(as.character(unlist(r[7, ]))))
+		nm <- trimws(paste(h1, h2))
 
-	read_standard <- function(f) {
-		r <- carobiner::read.excel(f, col_names=FALSE, na=c("", "- - -", "."))
-		blank <- function(x) {
-			x <- as.character(x)
-			x[is.na(x)] <- ""
-			trimws(x)
-		}
-		nm <- trimws(paste(blank(unlist(r[5, ])), blank(unlist(r[6, ]))))
-		unit <- blank(unlist(r[7, ]))
-		sub <- r[9:nrow(r), ]
-		lab <- trimws(as.character(sub[[2]]))
-		lab[is.na(lab)] <- ""
-		end <- which(lab %in% c("Mean", "Maximum", "Minimum"))[1]
-		if (!is.na(end)) sub <- sub[seq_len(end - 1), ]
-		lab <- trimws(as.character(sub[[2]]))
-		lab[is.na(lab)] <- ""
-		sub <- sub[nzchar(lab) & !lab %in% c("Checks (Testigos)", "Check Means"), ]
+		c2 <- ifelse(is.na(r[[2]]), "", trimws(as.character(r[[2]])))
+		i_mean <- which(c2 == "Mean")[1]
+		i_chk <- which(c2 == "Checks (Testigos)")[1]
+		i_cm <- which(c2 == "Check Means")[1]
+		rows <- c(seq.int(9L, i_mean - 1L), seq.int(i_chk + 1L, i_cm - 1L))
+		sub <- r[rows, , drop=FALSE]
+		# Drop check rows with all measurements NA (Set 37 entries 29 and 30 are all ".")
+		has_data <- apply(sub[, 3:ncol(sub), drop=FALSE], 1, function(z) any(!is.na(z)))
+		sub <- sub[has_data, , drop=FALSE]
 		n <- nrow(sub)
-		if (n == 0) return(NULL)
-		find <- function(pat) {
+
+		find_col <- function(pat) {
 			i <- grep(pat, nm, ignore.case=TRUE)
-			if (length(i) == 0) return(NA_integer_)
+			if (!length(i)) return(NA_integer_)
 			i[1]
 		}
 		pull <- function(i) {
 			if (is.na(i)) return(rep(NA_real_, n))
 			as.numeric(sub[[i]])
 		}
-		as_text <- function(i) {
+		pull_fmt <- function(i) {
 			if (is.na(i)) return(rep(NA_character_, n))
-			v <- as.numeric(sub[[i]])
-			out <- rep(NA_character_, n)
-			ok <- !is.na(v)
-			if (grepl("%", unit[i])) out[ok] <- paste0(v[ok], "%")
-			else if (grepl("1-5", unit[i])) out[ok] <- paste0(v[ok], " (1-5)")
-			else if (grepl("1-9", unit[i])) out[ok] <- paste0(v[ok], " (1-9)")
-			else out[ok] <- as.character(v[ok])
-			out
+			fmt_unit(as.numeric(sub[[i]]), unit[i])
 		}
-		iy <- find("Yield")
-		if (is.na(iy) || !grepl("Kg/ha", unit[iy])) return(NULL)
-		id <- sub("\\.xls$", "", basename(f), ignore.case=TRUE)
+
+		i_agro <- which(grepl("Agroecological", ifelse(is.na(r[[1]]), "", r[[1]]), ignore.case=TRUE))[1]
+		dr <- map_drought(get_agro(r, i_agro, "Drought"))
+
+		entry_no <- as.integer(sub[[1]])
 		wide <- data.frame(
-			set_no = as.integer(sub("^05CHTTY", "", id)),
-			row_i = seq_len(n),
-			variety_code = trimws(as.character(sub[[1]])),
-			variety = trimws(as.character(sub[[2]])),
-			yield = pull(iy),
-			anthesis_days = pull(find("Pollen")),
-			silking_days = pull(find("Silk")),
+			set_no = set_no,
+			entry_no = entry_no,
+			variety_code = as.character(entry_no),
+			variety = code_map$hybrid_name[match(entry_no, code_map$entry_no)],
+			variety_pedigree = ifelse(entry_no <= 28L, ped_map$pedigree[match(entry_no, ped_map$entry_no)], NA_character_),
+			variety_type = ifelse(entry_no <= 28L, "hybrid", NA_character_),
+			yield = pull(find_col("Grain Yield")),
+			anthesis_days = pull(find_col("Days Pollen")),
+			silking_days = pull(find_col("Days Silk")),
 			asi = rep(NA_real_, n),
-			plant_height = pull(find("Plnt ht")),
-			ear_height = pull(find("Ear ht")),
-			yield_moisture = pull(find("^Moist")),
-			root_lodging = as_text(find("Root Lodg")),
-			stalk_lodging = as_text(find("Stalk Lodg|Stem Lodg")),
-			aspect = pull(find("Plant Asp")),
-			ear_aspect = pull(find("Ear Asp")),
-			husk = as_text(find("Husk")),
-			grain_texture = rep(NA_character_, n),
-			ears_per_plant_ = pull(find("Ears/")),
-			endosperm_hardness_ = pull(find("Endo"))
+			plant_height = pull(find_col("Plnt ht")),
+			ear_height = pull(find_col("Ear ht")),
+			root_lodging = pull_fmt(find_col("Root Lodg")),
+			stalk_lodging = pull_fmt(find_col("Stem Lodg|Stalk Lodg")),
+			aspect = pull(find_col("Plant Asp")),
+			ear_aspect = pull(find_col("Ear Asp")),
+			husk = pull_fmt(find_col("Husk Cover")),
+			grain_texture = pull_fmt(find_col("Endo\\. Hard")),
+			ears_per_plant_ = pull(find_col("Ears/")),
+			soil_texture = map_texture(get_agro(r, i_agro, "Soil Texture")),
+			drought_stress = dr$stress,
+			drought = dr$flag,
+			insecticide_used = map_yn(get_agro(r, i_agro, "Insect Ctrl.")),
+			herbicide_used = map_yn(get_agro(r, i_agro, "Chem.Weed.Ctrl")),
+			OM_used = map_yn(get_agro(r, i_agro, "Organic Fert.")),
+			lime_used = map_yn(get_agro(r, i_agro, "Liming"))
 		)
-		specs <- list(
-			c("Head Smut", "disease", "head smut"),
-			c("Fusa", "disease", "fusarium spp"),
-			c("Smut", "disease", "smut"),
-			c("GLS|Gray Leaf", "disease", "gray leaf spot"),
-			c("turcicum", "disease", "maize leaf blight"),
-			c("Southern rust", "disease", "rust"),
-			c("Common Rust", "disease", "rust"),
-			c("Puccinia", "disease", "rust"),
-			c("MSV|Streak", "disease", "maize streak virus"),
-			c("Ear Rot", "disease", "ear rot"),
-			c("Bipolaris|maydis", "disease", "southern leaf blight"),
-			c("Rhizoc", "disease", "rhizoctonia"),
-			c("Leaf spot", "disease", "leaf spot"),
-			c("Stunt", "disease", "corn stunt"),
-			c("Leaf Diseases", "disease", "leaf diseases"),
-			c("Stem Borer", "pest", "stem borer"),
-			c("Ear Worm", "pest", "earworm")
-		)
-		used <- c()
+
 		long <- empty_long()
-		for (sp in specs) {
-			hits <- grep(sp[1], nm, ignore.case=TRUE)
-			hits <- hits[!hits %in% used]
-			if (length(hits) == 0) next
+		used <- integer()
+		for (k in seq_len(nrow(dis_specs))) {
+			hits <- setdiff(grep(dis_specs[k, 1], nm, ignore.case=TRUE), used)
+			if (!length(hits)) next
 			i <- hits[1]
 			used <- c(used, i)
-			txt <- as_text(i)
-			is_pct <- rep(grepl("%", unit[i]), length(txt))
-			long <- add_score(long, wide$set_no, wide$row_i, txt, sp[2], sp[3], is_pct)
+			v <- pull(i)
+			ok <- !is.na(v)
+			if (!any(ok)) next
+			is_pct <- grepl("%", unit[i])
+			txt <- fmt_unit(v[ok], unit[i])
+			piece <- data.frame(
+				set_no = set_no,
+				entry_no = entry_no[ok],
+				disease = if (dis_specs[k, 3] == "disease") dis_specs[k, 2] else NA_character_,
+				disease_incidence = if (dis_specs[k, 3] == "disease" && is_pct) txt else NA_character_,
+				disease_severity = if (dis_specs[k, 3] == "disease" && !is_pct) txt else NA_character_,
+				pest_species = if (dis_specs[k, 3] == "pest") dis_specs[k, 2] else NA_character_,
+				pest_severity = if (dis_specs[k, 3] == "pest") txt else NA_character_
+			)
+			long <- rbind(long, piece)
 		}
 		list(wide=wide, long=long)
 	}
 
-	read_noyield <- function(f) {
-		r <- carobiner::read.excel(f, col_names=FALSE, na=c("", "- - -", "."))
-		hdr <- trimws(as.character(unlist(r[1, ])))
-		hdr[is.na(hdr)] <- ""
-		lab1 <- trimws(as.character(r[[1]]))
-		lab2 <- trimws(as.character(r[[2]]))
-		lab1[is.na(lab1)] <- ""
-		lab2[is.na(lab2)] <- ""
-		stopw <- c("Mean", "Maximum", "Minimum", "Promedio", "LSD", "CV", "MSe")
-		hit <- which(lab1 %in% stopw | lab2 %in% stopw)
-		last <- nrow(r)
-		if (length(hit)) last <- min(hit) - 1
-		if (last < 3) return(NULL)
-		sub <- r[3:last, ]
-		lab1 <- trimws(as.character(sub[[1]]))
-		lab2 <- trimws(as.character(sub[[2]]))
-		lab1[is.na(lab1)] <- ""
-		lab2[is.na(lab2)] <- ""
-		keep <- nzchar(lab2) & !lab2 %in% c("Pedigree", "Genealogia") & !grepl("[A-Za-z]", lab1)
-		sub <- sub[keep, ]
+	read_set8 <- function(f) {
+		r <- carobiner::read.excel(f, sheet="Results", col_names=FALSE, col_types="text", na=c("", ".", "-", "- - -"))
+		hdr <- ifelse(is.na(r[1, ]), "", trimws(as.character(unlist(r[1, ]))))
+		c1 <- ifelse(is.na(r[[1]]), "", trimws(as.character(r[[1]])))
+		i_mean <- which(c1 == "Mean")[1]
+		rows <- seq.int(3L, i_mean - 1L)
+		rows <- rows[nzchar(c1[rows])]
+		sub <- r[rows, , drop=FALSE]
 		n <- nrow(sub)
-		if (n == 0) return(NULL)
-		find <- function(pat) {
+		find_col <- function(pat) {
 			i <- grep(pat, hdr, ignore.case=TRUE)
-			if (length(i) == 0) return(NA_integer_)
+			if (!length(i)) return(NA_integer_)
 			i[1]
 		}
-		pull <- function(i) {
-			if (is.na(i)) return(rep(NA_real_, n))
-			as.numeric(sub[[i]])
-		}
-		as_text <- function(i) {
-			if (is.na(i)) return(rep(NA_character_, n))
-			v <- as.numeric(sub[[i]])
-			out <- rep(NA_character_, n)
-			ok <- !is.na(v)
-			if (grepl("%", hdr[i])) out[ok] <- paste0(v[ok], "%")
-			else if (grepl("1-5", hdr[i])) out[ok] <- paste0(v[ok], " (1-5)")
-			else out[ok] <- as.character(v[ok])
-			out
-		}
-		id <- sub("\\.xls$", "", basename(f), ignore.case=TRUE)
+		pull <- function(i) as.numeric(sub[[i]])
+		pull_fmt <- function(i) fmt_unit(as.numeric(sub[[i]]), hdr[i])
+
+		entry_no <- as.integer(sub[[1]])
+		ped <- clean_str(sub[[2]])
+		var_nm <- ifelse(entry_no <= 28L, code_map$hybrid_name[match(entry_no, code_map$entry_no)], ped)
 		wide <- data.frame(
-			set_no = as.integer(sub("^05CHTTY", "", id)),
-			row_i = seq_len(n),
-			variety_code = trimws(as.character(sub[[1]])),
-			variety = trimws(as.character(sub[[2]])),
+			set_no = 8L,
+			entry_no = entry_no,
+			variety_code = as.character(entry_no),
+			variety = var_nm,
+			variety_pedigree = ped,
+			variety_type = "hybrid",
 			yield = rep(NA_real_, n),
-			anthesis_days = pull(find("Male")),
-			silking_days = pull(find("Fem")),
-			asi = pull(find("^ASI$")),
-			plant_height = pull(find("Plt\\. Hght")),
-			ear_height = pull(find("Ear Hght")),
-			yield_moisture = rep(NA_real_, n),
-			root_lodging = as_text(find("Rt Ldg")),
-			stalk_lodging = as_text(find("Stlk Ldg")),
-			aspect = pull(find("Plt\\. Asp")),
-			ear_aspect = pull(find("Ear Asp")),
-			husk = as_text(find("Husk")),
-			grain_texture = as_text(find("^Text")),
-			ears_per_plant_ = pull(find("Ears/")),
-			endosperm_hardness_ = rep(NA_real_, n)
+			anthesis_days = pull(find_col("Days Flwr\\.\\s*Male")),
+			silking_days = pull(find_col("Days Flwr\\.\\s*Fem")),
+			asi = pull(find_col("^ASI$")),
+			plant_height = pull(find_col("Plt\\. Hght")),
+			ear_height = pull(find_col("Ear Hght")),
+			root_lodging = pull_fmt(find_col("Rt Ldg")),
+			stalk_lodging = pull_fmt(find_col("Stlk Ldg")),
+			aspect = pull(find_col("Plt\\. Asp")),
+			ear_aspect = pull(find_col("Ear Asp")),
+			husk = pull_fmt(find_col("Bad Husk")),
+			grain_texture = pull_fmt(find_col("^Text")),
+			ears_per_plant_ = pull(find_col("Ears/")),
+			soil_texture = NA_character_,
+			drought_stress = NA_character_,
+			drought = NA,
+			insecticide_used = NA,
+			herbicide_used = NA,
+			OM_used = NA,
+			lime_used = NA
 		)
 		long <- empty_long()
-		specs <- list(
-			c("Ear Rot", "disease", "ear rot"),
-			c("Fluores", "disease", "stenocarpella ear rot"),
-			c("A\\. flav|flavus", "disease", "aspergillus flavus"),
-			c("Tar Spot", "disease", "tar spot"),
-			c("Weevil", "pest", "maize weevil")
-		)
-		used <- c()
-		for (sp in specs) {
-			hits <- grep(sp[1], hdr, ignore.case=TRUE)
-			hits <- hits[!hits %in% used]
-			if (length(hits) == 0) next
+		used <- integer()
+		for (k in seq_len(nrow(dis_specs))) {
+			hits <- setdiff(grep(dis_specs[k, 1], hdr, ignore.case=TRUE), used)
+			if (!length(hits)) next
 			i <- hits[1]
 			used <- c(used, i)
-			txt <- as_text(i)
-			is_pct <- rep(grepl("%", hdr[i]), length(txt))
-			long <- add_score(long, wide$set_no, wide$row_i, txt, sp[2], sp[3], is_pct)
+			v <- pull(i)
+			ok <- !is.na(v)
+			if (!any(ok)) next
+			is_pct <- grepl("%", hdr[i])
+			txt <- fmt_unit(v[ok], hdr[i])
+			piece <- data.frame(
+				set_no = 8L,
+				entry_no = entry_no[ok],
+				disease = if (dis_specs[k, 3] == "disease") dis_specs[k, 2] else NA_character_,
+				disease_incidence = if (dis_specs[k, 3] == "disease" && is_pct) txt else NA_character_,
+				disease_severity = if (dis_specs[k, 3] == "disease" && !is_pct) txt else NA_character_,
+				pest_species = if (dis_specs[k, 3] == "pest") dis_specs[k, 2] else NA_character_,
+				pest_severity = if (dis_specs[k, 3] == "pest") txt else NA_character_
+			)
+			long <- rbind(long, piece)
 		}
 		list(wide=wide, long=long)
 	}
 
-	read_one <- function(f) {
-		r <- carobiner::read.excel(f, col_names=FALSE, na=c("", "- - -", "."))
-		h1 <- as.character(unlist(r[1, ]))
-		h1[is.na(h1)] <- ""
-		if (any(grepl("Days Flwr", h1))) return(read_noyield(f))
-		read_standard(f)
-	}
-
-	f2 <- ff[basename(ff) %in% c(
-		"05CHTTY1.xls",
-		"05CHTTY10.xls",
-		"05CHTTY11.xls",
-		"05CHTTY17.xls",
-		"05CHTTY23.xls",
-		"05CHTTY24.xls",
-		"05CHTTY26.xls",
-		"05CHTTY27.xls",
-		"05CHTTY28.xls",
-		"05CHTTY31.xls",
-		"05CHTTY37.xls",
-		"05CHTTY6.xls",
-		"05CHTTY7.xls",
-		"05CHTTY8.xls"
+	std_files <- ff[basename(ff) %in% c(
+		"05CHTTY1.xls", "05CHTTY6.xls", "05CHTTY7.xls", "05CHTTY10.xls",
+		"05CHTTY11.xls", "05CHTTY17.xls", "05CHTTY23.xls", "05CHTTY24.xls",
+		"05CHTTY26.xls", "05CHTTY27.xls", "05CHTTY28.xls", "05CHTTY31.xls",
+		"05CHTTY37.xls"
 	)]
-	parts <- lapply(f2, read_one)
-	parts <- parts[!vapply(parts, is.null, logical(1))]
-	d <- do.call(rbind, lapply(parts, function(p) p$wide))
-	long <- do.call(rbind, lapply(parts, function(p) p$long))
+	parts <- c(lapply(std_files, read_std), list(read_set8(ff[basename(ff) == "05CHTTY8.xls"])))
+	d <- do.call(rbind, lapply(parts, function(x) x$wide))
+	long <- do.call(rbind, lapply(parts, function(x) x$long))
+
 	d <- merge(d, locs, by="set_no", all.x=TRUE)
 	d$crop <- "maize"
+	d$grain_color <- "yellow"
 	d$treatment <- d$variety
 	d$yield_part <- "grain"
+	# CIMMYT 2005 IMTP grain yield is adjusted to 15% moisture (confirmed by Set 28 comment)
+	d$yield_moisture <- ifelse(!is.na(d$yield), 15, NA_real_)
+	d$yield_isfresh <- ifelse(!is.na(d$yield), FALSE, NA)
 	d$trial_id <- paste(d$set_no, d$location, sep="_")
-	d$on_farm <- NA
 	d$is_survey <- FALSE
-	d$irrigated <- NA
-	d$row_key <- paste(d$set_no, d$row_i, sep="-")
-	d$record_id <- seq_len(nrow(d))
-	if (nrow(long) > 0) {
-		long$row_key <- paste(long$set_no, long$row_i, sep="-")
-		long$record_id <- d$record_id[match(long$row_key, d$row_key)]
-		long <- long[!is.na(long$record_id), ]
-		long$set_no <- NULL
-		long$row_i <- NULL
-		long$row_key <- NULL
-	}
-	d$row_key <- NULL
-	d$row_i <- NULL
-	d$set_no <- NULL
-	if (all(is.na(d$asi))) d$asi <- NULL
-	if (all(is.na(d$grain_texture))) d$grain_texture <- NULL
-	if (all(is.na(d$endosperm_hardness_))) d$endosperm_hardness_ <- NULL
-	if (all(is.na(d$ears_per_plant_))) d$ears_per_plant_ <- NULL
+	d$record_id <- as.integer(seq_len(nrow(d)))
 
-	if (nrow(long) == 0) carobiner::write_files(path, meta, d)
-	else carobiner::write_files(path, meta, d, long=long)
+	long <- merge(long, d[, c("set_no", "entry_no", "record_id")], by=c("set_no", "entry_no"))
+	long$set_no <- NULL
+	long$entry_no <- NULL
+	d$set_no <- NULL
+	d$entry_no <- NULL
+
+	carobiner::write_files(path, meta, d, long=long)
 }

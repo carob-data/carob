@@ -2,29 +2,33 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Field phenotypes of BC1S1 progenies and parents under Striga at Abuja (ABSTR) and Mokwa (MOSTR), 2019-2020.
-# YIELD is grain yield in kg/ha. There is no grain-moisture column.
-# Striga damage (RAT1 at 8 weeks, RAT2 at 10 weeks) and emerged counts (CO1, CO2) go to the long table. STRC0_1 and STRC0_2 are the transformed counts and were not used.
-# E_ASPIN is the infested-trial ear aspect. EPPIN is ears per plant under infestation.
-# Parents TZdEI 352 and TZEI 811 are variety_type "parent"; the other pedigrees are "BC1S1".
-# The marker file is not field data and was not processed.
+# Field phenotypes of 250 BC1S1 progenies (TZdEI 352 x TZEI 811 backcrossed to TZEI 811) and their two parental lines (each entered 3 times as entries 251-256) under artificial Striga infestation at Abuja (ABSTR) and Mokwa (MOSTR), 2019-2020 (16 x 16 lattice, 2 reps).
+# YIELD is grain yield in kg/ha. No grain-moisture column is provided.
+# Striga damage ratings (RAT1 at 8 WAP, RAT2 at 10 WAP) are stored in long as weed_severity (weed_species = "Striga hermonthica", DAP = 56 and 70).
+# Parents TZdEI 352 and TZEI 811 are coded as variety_type "inbred line" (with variety_traits = "parent"); progenies are "BC1S1".
+# The companion QTL paper (Badu-Apraku et al. 2023, doi:10.3389/fgene.2023.1012460) describes a related 223 F2:3 population (TZdEI 352 x TZEI 916), not this 250 BC1S1 population, so its plot size and management constants were not applied here.
 
 ## ISSUES
-# No coordinates in the file, fertilizer, irrigation, grain moisture, or day of planting. Year only. Assigned standard IITA Nigeria station coordinates for Abuja and Mokwa (geo_from_source = FALSE).
-# RAT1 is missing on half the rows and CO1 on a quarter. The sites are Striga sites (ABSTR, MOSTR), so those gaps were left as missing ratings, not as uninfested plots.
-# Ear aspect (E_ASPIN) includes values far above 9 (up to 85). Ear height includes values below 10 cm. Left as recorded.
-# The marker matrix (about 1900 SNPs by progeny) is a separate table and has no plot phenotypes.
-# Expect missing yield_moisture, irrigated, N/P/K, harvest_date, out-of-bounds ear aspect and ear height, and an unknown-variable warning for ears_per_plant_.
+# column_dictionary.csv mixes metadata from a related F2:3 study (223 F2:3 lines, 1918 markers) with this BC1S1 dataset (250 BC1S1 lines, 13392 markers in the SNP file).
+# Plot area is not reported for this BC1S1 trial, so emerged Striga counts per plot (CO1, CO2) could not be converted to per-ha weed_density.
+# Coordinates for Abuja and Mokwa were assigned from IITA Nigeria station locations (geo_from_source = FALSE); metadata coverage point was not used.
+# RAT1 is missing for all 2020 plots and CO1 for all 2020 Mokwa plots; these are Striga-infested trials so gaps reflect unrecorded observations.
+# Two 2020 Abuja plots have ear_aspect (E_ASPIN) = 76 and 85 on a 1-9 scale (likely data-entry typos), and one 2019 Mokwa plot has ear_height = 5 cm (plant_height = 130 cm); left as recorded.
+# Twenty-nine plots have yield = 0 kg/ha under Striga infestation; left as recorded.
+
+## NEW VARIABLES
+# ear_plant: ears per plant on Striga-infested plots (EPPIN, dimensionless).
+
+## MISSING
+# harvest_date, yield_moisture, irrigated, on_farm, N_fertilizer, P_fertilizer, K_fertilizer.
 
 ## NOT PROCESSED
 # mapping-quantitative-hermonthica_pheno.csv, ID: row number.
-# mapping-quantitative-hermonthica_pheno.csv, ENV: environment index. trial_id is location plus year.
-# mapping-quantitative-hermonthica_pheno.csv, STRC0_1, STRC0_2: transformed Striga counts. CO1 and CO2 are the counts.
-# mapping-quantitative-hermonthica-resistance.csv: DArTseq SNP allele matrix (0/1/2/-) for the progenies and parents. Not crop or field measurements.
-# column_dictionary.csv: definitions, including the marker coding. Used to confirm phenotype columns.
-
-## NEW VARIABLES
-# ears_per_plant_: ears per plant on the Striga-infested plots (dimensionless).
+# mapping-quantitative-hermonthica_pheno.csv, ENV: environment index (1-4), captured by location x year in trial_id.
+# mapping-quantitative-hermonthica_pheno.csv, CO1, CO2: emerged Striga plants per plot at 8 and 10 WAP; plot area unknown so not converted to per-ha weed_density.
+# mapping-quantitative-hermonthica_pheno.csv, STRC0_1, STRC0_2: ln(count + 1) transformations of CO1 and CO2.
+# mapping-quantitative-hermonthica-resistance.csv: 13,392 DArTseq SNP markers across 237 lines (allele matrix 0/1/2/-); genomic data, not field measurements.
+# column_dictionary.csv: codebook used to verify phenotype columns.
 
 
 carob_script <- function(path) {
@@ -43,69 +47,83 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		data_organization = "IITA",
 		publication = NA,
 		project = "Stress Tolerant Maize for Africa (STMA) Phase II",
-		design = NA,
+		design = "16 x 16 lattice, 2 replicates",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;asi;plant_height;ear_height;ear_aspect",
+		response_vars = "yield;asi;plant_height;ear_height;husk;ear_aspect;ear_plant;weed_severity",
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_date = "2026-12-10",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 68,
+		carob_completion = 75,
 		carob_effort = 0,
 		notes = NA
 	)
 
 	f <- ff[basename(ff) == "mapping-quantitative-hermonthica_pheno.csv"]
-	r <- read.csv(f)
+	r <- read.csv(f, na.strings = c("", "NA"))
 
-	loc <- trimws(as.character(r$LOC))
-	location <- loc
-	location[loc == "ABSTR"] <- "Abuja"
-	location[loc == "MOSTR"] <- "Mokwa"
+	loc <- c(ABSTR = "Abuja", MOSTR = "Mokwa")[trimws(as.character(r$LOC))]
 	variety <- trimws(as.character(r$Pedigree))
-	vtype <- ifelse(variety %in% c("TZdEI 352", "TZEI 811"), "parent", "BC1S1")
+	is_parent <- variety %in% c("TZdEI 352", "TZEI 811")
 
 	d <- data.frame(
+		record_id = as.integer(r$ID),
 		trial_name = trimws(as.character(r$TRIAL)),
-		location = location,
-		country = "Nigeria",
-		latitude = ifelse(location == "Abuja", 9.1538, ifelse(location == "Mokwa", 9.296, NA_real_)),
-		longitude = ifelse(location == "Abuja", 7.3220, ifelse(location == "Mokwa", 5.054, NA_real_)),
-		geo_from_source = FALSE,
+		location = unname(loc),
 		planting_date = as.character(r$YEAR),
-		plot_id = as.character(r$Plot),
+		plot_num = as.character(r$Plot),
 		rep = as.integer(r$Rep),
 		block_id = as.character(r$Block),
 		variety_code = as.character(r$Entry),
 		variety = variety,
 		variety_pedigree = variety,
-		variety_type = vtype,
+		variety_type = ifelse(is_parent, "inbred line", "BC1S1"),
+		variety_traits = ifelse(is_parent, "parent", NA_character_),
 		treatment = variety,
 		yield = as.numeric(r$YIELD),
 		asi = as.numeric(r$ASI),
 		plant_height = as.numeric(r$PLHT),
 		ear_height = as.numeric(r$EHT),
-		husk = trimws(as.character(r$HUSK)),
+		husk = as.character(r$HUSK),
 		ear_aspect = as.numeric(r$E_ASPIN),
-		ears_per_plant_ = as.numeric(r$EPPIN),
-		str_rat1 = as.numeric(r$RAT1),
-		str_rat2 = as.numeric(r$RAT2),
-		str_co1 = as.numeric(r$CO1),
-		str_co2 = as.numeric(r$CO2),
+		ear_plant = as.numeric(r$EPPIN),
 		crop = "maize",
 		yield_part = "grain",
+		yield_isfresh = NA,
 		stress = "striga",
 		striga_trial = TRUE,
 		striga_infected = TRUE,
 		borer_trial = FALSE,
-		on_farm = FALSE,
 		is_survey = FALSE
 	)
 
+	# IITA Nigeria research station coordinates (geo_from_source = FALSE)
+	geo <- data.frame(
+		location = c("Abuja", "Mokwa"),
+		country = "Nigeria",
+		adm1 = c("Federal Capital Territory", "Niger"),
+		adm2 = c("Bwari", "Mokwa"),
+		latitude = c(9.1538, 9.296),
+		longitude = c(7.3220, 5.054),
+		geo_from_source = FALSE,
+		geo_uncertainty = 5000,
+		geo_source = "IITA Nigeria research station coordinates"
+	)
+	d <- merge(d, geo, by = "location", all.x = TRUE)
+	d <- d[order(d$record_id), ]
 	d$trial_id <- paste(d$location, d$planting_date, sep = "_")
-	d$record_id <- as.integer(seq_len(nrow(d)))
-	mz_pd_long <- carobiner::get_function("mz_pd_long", path, group)
-	long <- mz_pd_long(d)
-	d[intersect(c("e_rot", "str_co1", "str_co2", "str_rat1", "str_rat2"), names(d))] <- NULL
+	d$plot_id <- paste(d$trial_id, d$plot_num, sep = "_")
+	d$plot_num <- NULL
+
+	# Striga damage ratings at 8 WAP (56 DAP) and 10 WAP (70 DAP) as weed_severity
+	long <- data.frame(
+		record_id = rep(as.integer(r$ID), 2),
+		DAP = rep(c(56L, 70L), each = nrow(r)),
+		weed_species = "Striga hermonthica",
+		weed_severity = as.character(c(r$RAT1, r$RAT2)),
+		severity_scale = "1-9"
+	)
+	long <- long[!is.na(long$weed_severity), ]
+
 	carobiner::write_files(path, meta, d, long = long)
 }
