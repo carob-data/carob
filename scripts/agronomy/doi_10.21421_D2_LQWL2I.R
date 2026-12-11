@@ -78,7 +78,7 @@ This dataset shows the seven most promising isolates of Streptomyces (BCA-546,BC
 		crop = "chickpea",
 		treatment = trimws(as.character(r$Treatment)),
 		seed_treatment = trimws(as.character(r$Treatment)),
-		inoculant = ifelse(trt == "Control", NA_character_, trimws(as.character(r$Treatment))),
+		inoculant = ifelse(trimws(as.character(r$Treatment)) == "Control", NA_character_, trimws(as.character(r$Treatment))),
 		inoculated = trimws(as.character(r$Treatment)) != "Control",
 		rep = as.integer(r[["Replication number"]]),
 		planting_date = "2012",
@@ -140,8 +140,8 @@ This dataset shows the seven most promising isolates of Streptomyces (BCA-546,BC
 	l2 <- data.frame(
 		record_id = d$record_id[match(paste("glasshouse_2012",trimws(r1$Treatment), as.integer(r1[["Replication number"]]), sep="|"), dkey)],
 		DAP = as.integer(sub(" days", "", as.character(r1$Time))),
-		root_length = as.numeric(r1[["Root length"]]),
-		root_volume = as.numeric(r1[["Root volume"]]),
+		#root_length = as.numeric(r1[["Root length"]]),
+		#root_volume = as.numeric(r1[["Root volume"]]),
 		leaf_area = as.numeric(r1[["Leaf area"]]),
 		nodule_plant = as.numeric(r1[["Nodule no plant"]])
 		#pod_density = as.numeric(r1[["Pod number"]]) # need the plot size to compute pod_density
