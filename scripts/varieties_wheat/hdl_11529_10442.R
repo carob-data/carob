@@ -34,5 +34,10 @@ The International Bread Wheat Screening Nursery (IBWSN) is designed to rapidly a
 
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
 	d <- proc_wheat(ff)
+
+	# Occ 142 (Nobaria, Egypt): single impossible outlier (23,000 kg/ha vs next highest 17,800, site median 7,400)
+	i <- which(d$wide$trial_id == "43IBWSN_142" & d$wide$yield > 19000)
+	d$wide$yield[i] <- NA_real_
+
 	carobiner::write_files(path, meta, d$wide, d$long)
 }

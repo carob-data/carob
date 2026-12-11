@@ -26,5 +26,15 @@ carob_script <- function(path) {
   i <- which(d$wide$trial_id == "42ND INTL. BREAD WHEAT SN_84" & d$wide$harvest_date == "2010-01-03")
   d$wide$harvest_date[i] <- NA_character_
 
+  # Occ 83 (Rancho Jamaica, Mexico): entire site is systematically inflated (median 13,867, 56/167 plots >15,000,
+  # max 28,166.5 kg/ha); YIELD_FACTOR = 16.6666 uses 2 rows x 2 m x 15 cm = 0.60 m2 (ignoring raised-bed furrow
+  # width, as confirmed by co-located 30ESWYT_13 and 41IDYN_49 sown the same day with 7.5 m2 bed plots)
+  d$wide$yield[which(d$wide$trial_id == "42ND INTL. BREAD WHEAT SN_83")] <- NA_real_
+
+  # Single impossible plot outliers (>19,000 kg/ha) at Nobaria (Occ 515: 20,000 vs next 12,000, median 6,000)
+  # and Gemmeiza (Occ 511: 19,800 vs next 15,000, median 10,000)
+  i <- which(d$wide$trial_id %in% c("42ND INTL. BREAD WHEAT SN_511", "42ND INTL. BREAD WHEAT SN_515") & d$wide$yield > 19000)
+  d$wide$yield[i] <- NA_real_
+
     carobiner::write_files(path, meta, d$wide, d$long)
 }

@@ -23,5 +23,10 @@ carob_script <- function(path) {
   proc_wheat <- carobiner::get_function("proc_wheat", path, group)
   d <- proc_wheat(ff)	
 
+  # Occ 16 (Ocepar-Cascavel, Brazil): SOWING_DATE (2013-06-20) and EMERGENCE_DATE (2013-06-27) are in 2013,
+  # so HARVEST_STARTING_DATE "Oct 28 2014" is a +1 year typo for 2013-10-28 (130 d winter-wheat cycle)
+  i <- which(d$wide$trial_id == "21ST INTL. SEPTORIA OBS. SN_16" & d$wide$harvest_date == "2014-10-28")
+  d$wide$harvest_date[i] <- "2013-10-28"
+
     carobiner::write_files(path, meta, d$wide, d$long)
 }

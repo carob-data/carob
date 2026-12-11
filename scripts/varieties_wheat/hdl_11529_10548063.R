@@ -24,6 +24,12 @@ carob_script <- function(path) {
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
 	d <- proc_wheat(ff)
 
+	# Occ 136 (Shandaweel, Cycle 2016): SOWING_DATE "Jan 30 2016" with harvest 2017-05-14 (470 d);
+	# heading_days range 89-120 d (median 97.5 d) rules out 2017-01-30 (120 d would fall after harvest)
+	# and points to late 2016 (like other Egypt sites planted Nov 2016), so fall back to Cycle "2016"
+	i <- which(d$wide$trial_id == "15TH HIGH TEMPERATURE WHEAT YT_136" & d$wide$planting_date == "2016-01-30")
+	d$wide$planting_date[i] <- "2016"
+
 	carobiner::write_files(path, meta, d$wide, d$long)
 }
 

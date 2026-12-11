@@ -41,11 +41,18 @@ carob_script <- function(path) {
 	
 	d <- list(long=dlong, wide=dwide)
 	
-	d$wide$planting_date[d$wide$planting_date == "92-93"] <- "1992"
-	d$wide$planting_date[d$wide$planting_date == "99-00"] <- "1999"
-	d$wide$planting_date[d$wide$planting_date == "00-01"] <- "2000"
+	d$wide$planting_date[which(d$wide$planting_date == "92-93")] <- "1992"
+	d$wide$planting_date[which(d$wide$planting_date == "96-97")] <- "1996"
+	d$wide$planting_date[which(d$wide$planting_date == "97-98")] <- "1997"
+	d$wide$planting_date[which(d$wide$planting_date == "99-00")] <- "1999"
+	d$wide$planting_date[which(d$wide$planting_date == "00-01")] <- "2000"
 
-	d$wide$soil_pH[d$wide$soil_pH==60] <- 6.0
+	# Occ 42 (Tel Hadya, Cycle 00-01): SOWING_DATE "Jan 5 2000" is a new-year typo for 2001-01-05
+	# (EMERGENCE_DATE is Jan 11 2001, harvest is Jun 23 2001, median maturity_days = 134)
+	i <- which(d$wide$trial_id == "8HRWYT_42" & d$wide$planting_date == "2000-01-05")
+	d$wide$planting_date[i] <- "2001-01-05"
+
+	d$wide$soil_pH[which(d$wide$soil_pH == 60)] <- 6.0
 	
 	carobiner::write_files(path, meta, d$wide, d$long)
 }

@@ -28,11 +28,11 @@ carob_script <- function(path) {
 	maxid <- 0
 	dd <- vector("list", length(sets))
 	for (i in seq_along(sets)) {
-		fs <- grep(sets[i], ff, value=TRUE)
+		fs <- ff[grep(paste0("^", sets[i]), basename(ff))]
 		d <- proc_wheat(fs)
 		d$wide$record_id <- d$wide$record_id + maxid
 		d$long$record_id <- d$long$record_id + maxid
-		maxid <<- max(d$wide$record_id)
+		maxid <- max(d$wide$record_id)
 		dd[[i]] <- d
 	}
 
@@ -42,10 +42,15 @@ carob_script <- function(path) {
 	dwide$record_id <- as.integer(dwide$record_id)
 	d <- list(long=dlong, wide=dwide)
 
-	d$wide$soil_pH[d$wide$soil_pH > 20] <- NA	
-	d$wide$planting_date[d$wide$planting_date == "92-93"] <- "1992"
-	d$wide$planting_date[d$wide$planting_date == "98-99"] <- "1998"
-	d$wide$planting_date[d$wide$planting_date == "99-00"] <- "1999"
+	d$wide$soil_pH[which(d$wide$soil_pH > 20)] <- NA
+	# 7SAWYT Occ 78 (Chuquisaca, Bolivia): SPACE_BTN_ROWS_SOWN entered as 0.25 m instead of 25 cm
+	i <- which(d$wide$trial_id == "7SAWYT_78" & d$wide$row_spacing == 0.25)
+	d$wide$row_spacing[i] <- 25
+
+	i <- grep("^00-..$", d$wide$planting_date)
+	d$wide$planting_date[i] <- "2000"
+	i <- grep("^..-..$", d$wide$planting_date)
+	d$wide$planting_date[i] <- paste0("19", substr(d$wide$planting_date[i], 1, 2))
 	
 	carobiner::write_files(path, meta, d$wide, d$long)
 }

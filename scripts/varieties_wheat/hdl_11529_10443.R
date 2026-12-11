@@ -23,6 +23,11 @@ carob_script <- function(path) {
   
   proc_wheat <- carobiner::get_function("proc_wheat", path, group)
   d <- proc_wheat(ff)	
-  
+
+  # Occ 168 (El Fuerte, Bolivia, rainfed): entire site's yields are corrupted by a wrong YIELD_FACTOR/unit
+  # (min 8,048, median 10,264, max 26,720 kg/ha across 283 lines with 79 cm median height; YIELD_FACTOR = 16
+  # assumes 1 row x 2.5 m x 25 cm vs 2 rows / YIELD_FACTOR = 8 and 0.4-1.6 t/ha in co-located 22HRWSN_93)
+  d$wide$yield[which(d$wide$trial_id == "44TH INTL. BREAD WHEAT SN_168")] <- NA_real_
+
     carobiner::write_files(path, meta, d$wide, d$long)
 }

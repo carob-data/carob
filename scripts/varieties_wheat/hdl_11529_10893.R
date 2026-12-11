@@ -48,7 +48,12 @@ carob_script <- function(path) {
 	i <- which(d$wide$soil_pH > 50)
 	d$wide$soil_pH[i] <- d$wide$soil_pH[i] / 10
 
-	
+	# 11ESWYT Occ 54 (Rattray Arnold Res. Stn., Zimbabwe, Cycle 89-90): SOWING_DATE "May 10 1989" with harvest
+	# "Nov 5 1990" (544 d); every Zimbabwe ESWYT trial from 1ESWYT (79-80) to 14ESWYT (92-93) was sown May and
+	# harvested Oct-Nov of the second cycle year (here 1990, 179 d, matching median maturity_days = 156)
+	i <- which(d$wide$trial_id == "11ESWYT_54" & d$wide$planting_date == "1989-05-10")
+	d$wide$planting_date[i] <- "1990-05-10"
+
 	carobiner::write_files(path, meta, d$wide, d$long)
 }
 
