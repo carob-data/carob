@@ -132,8 +132,8 @@ This dataset shows the seven most promising isolates of Streptomyces (BCA-546,BC
 	l1 <- data.frame(
 		record_id = d$record_id[match(paste("Patancheru_2012", trimws(r$Treatment), as.integer(r[["Replication number"]]), sep="|"), dkey)],
 		DAP = 60L,
-		nodule_plant = as.numeric(r[["Nodule no plant"]]),
-		leaf_area = as.numeric(r[["Leaf area"]])
+		nodule_plant = as.numeric(r[["Nodule no plant"]])
+		#leaf_area = as.numeric(r[["Leaf area"]])
 		#pod_density = as.numeric(r[["Pod number"]]) # plot area needed
 	)
 	# Glasshouse 45 and 90 DAS plant observations in long from r1
@@ -142,7 +142,7 @@ This dataset shows the seven most promising isolates of Streptomyces (BCA-546,BC
 		DAP = as.integer(sub(" days", "", as.character(r1$Time))),
 		#root_length = as.numeric(r1[["Root length"]]),
 		#root_volume = as.numeric(r1[["Root volume"]]),
-		leaf_area = as.numeric(r1[["Leaf area"]]),
+		#leaf_area = as.numeric(r1[["Leaf area"]]),
 		nodule_plant = as.numeric(r1[["Nodule no plant"]])
 		#pod_density = as.numeric(r1[["Pod number"]]) # need the plot size to compute pod_density
 	)
