@@ -7,7 +7,7 @@
 # Crop cultivar "millet_souna3" is pearl millet (Souna 3). Each intercropping Experimental_unit has two rows in wide d (plant_1 and plant_2) sharing plot_id and linked to long records via record_id.
 # Wide yield and dmy_total are taken from final/maximum measured mafruit and masec_n (t/ha * 1000 -> kg/ha); phenology dates/days (emergence, flowering, maturity, harvest) and final grain N / stem / leaf dry matter are extracted from Crop_and_soil_measurements (read with col_types="text" so readxl does not coerce sparse numeric columns such as ilevs, irecs, CNgrain, and vapour_pressure to logical).
 # Crop management sheet provides N_fertilizer (sum of absolute_value kg N/ha; 0 when no N applied), N_splits, fertilizer_date, fertilizer_type (1=AN, 3=urea), planting_date (iplt0 DOY), planting_depth (profsem), plant_density (densitesem * 10000), row_spacing (interrang * 100), tillage_depth (proftrav), land_prep_date (jultrav), irrigated and irrigation_amount (sum of amount mm), and organic residue additions (qres t/ha fresh sorghum straw * 1000 -> OM_amount). P and K rates are not in the management sheet.
-# All 5 STICS Soil profile layers per soil_name (depth_top/depth_bottom from cumulative epc, soil_clay = argi %, soil_N_total = norg % * 10000 -> mg/kg, soil_pH, soil_bd = DAF g/cm3, soil_PWP = HMINF %, soil_FC = HCCF %) are stored in long (timing = "initial"); time-series canopy height (m * 100 -> cm), LAI, aboveground/grain/stem/leaf biomass, plant/grain N uptake and concentration, leaf number, rooting depth, and measured profile soil water (resmes, mm) are also in long linked via record_id.
+# All 5 STICS Soil profile layers per soil_name (depth_top/depth_bottom from cumulative epc, soil_clay = argi %, soil_N_total = norg % * 10000 -> mg/kg, soil_pH, soil_bd = DAF g/cm3, soil_PWP = HMINF %, soil_FC = HCCF %) are stored in long (timing = "initial"); time-series canopy height (m * 100 -> cm), LAI, aboveground/grain/stem/leaf biomass, crop_N and plant_N_ (mg/g), leaf number, rooting depth, and measured profile soil water (resmes, mm) are also in long linked via record_id.
 # Daily weather (Weather sheet) includes tmin, tmax, prec, srad (global_radiation MJ/m2 * 1000 -> kJ/m2), wspd (m/s), and vapr (vapour_pressure mbars = hPa), with site coordinates from Site_location.
 
 ## ISSUES
@@ -19,9 +19,7 @@
 
 ## NEW VARIABLES
 # grain_number_: number of grains per square meter (grains/m2)
-# grain_N_uptake_: nitrogen accumulated in harvested grain (kg N/ha)
-# plant_N_uptake_: total nitrogen taken up by the aboveground plant (kg N/ha)
-# plant_N_: nitrogen concentration in aboveground plant (% dry weight)
+# plant_N_: nitrogen concentration in aboveground plant (mg/g)
 # leaf_number_: number of leaves on main stem
 # rooting_depth_: maximum rooting depth (cm)
 # soil_water_: measured profile soil water reserve (mm)
@@ -30,7 +28,7 @@
 # grain_biomass_sd_: standard deviation of grain biomass across replicates (kg/ha)
 # aboveground_biomass_sd_: standard deviation of aboveground biomass across replicates (kg/ha)
 # LAI_sd_: standard deviation of LAI across replicates
-# plant_N_uptake_sd_: standard deviation of plant N uptake (kg N/ha)
+# crop_N_sd_: standard deviation of crop_N across replicates (kg/ha)
 
 ## NOT PROCESSED
 # Soil sheet: albedo, CsurNsol.
@@ -199,7 +197,6 @@ The dataset contains experimental data on cereal-legume intercropping from four 
 	r_eu$dmy_total <- NA_real_
 	r_eu$grain_number_ <- NA_real_
 	r_eu$grain_N <- NA_real_
-	r_eu$grain_N_uptake_ <- NA_real_
 	r_eu$emergence_date <- NA_character_
 	r_eu$flowering_date <- NA_character_
 	r_eu$maturity_date <- NA_character_
@@ -254,7 +251,6 @@ The dataset contains experimental data on cereal-legume intercropping from four 
 			r_eu$dmy_total[i] <- max(m$masec_n, na.rm = TRUE) * 1000
 		}
 		if (any(!is.na(m$chargefruit))) r_eu$grain_number_[i] <- max(m$chargefruit, na.rm = TRUE)
-		if (any(!is.na(m$QNgrain))) r_eu$grain_N_uptake_[i] <- max(m$QNgrain, na.rm = TRUE)
 		if (any(!is.na(m$CNgrain))) {
 			# CNgrain is % dry weight -> * 10 for mg/g (not derived from QNgrain/mafruit because Mali_Ntarla QNgrain exceeds cowpea grain mass)
 			r_eu$grain_N[i] <- max(m$CNgrain, na.rm = TRUE) * 10
@@ -307,7 +303,6 @@ The dataset contains experimental data on cereal-legume intercropping from four 
 		dmy_total = r_eu$dmy_total,
 		grain_number_ = r_eu$grain_number_,
 		grain_N = r_eu$grain_N,
-		grain_N_uptake_ = r_eu$grain_N_uptake_,
 		fertilizer_used = r_eu$fertilizer_used,
 		fertilizer_type = r_eu$fertilizer_type,
 		fertilizer_date = fdate,
@@ -349,9 +344,10 @@ The dataset contains experimental data on cereal-legume intercropping from four 
 		dmy_stems = obs_m$matigestruc_kg_ha,
 		dmy_leaves = obs_m$mafeuil_kg_ha,
 		leaf_number_ = obs_m$nbfeuille,
-		plant_N_uptake_ = obs_m$QNplante,
-		plant_N_uptake_sd_ = obs_m$QNplante_sd,
-		plant_N_ = obs_m$CNplante,
+		# QNplante (kg/ha) -> crop_N; CNplante (% DW) -> plant_N_ (mg/g)
+		crop_N = obs_m$QNplante,
+		crop_N_sd_ = obs_m$QNplante_sd,
+		plant_N_ = obs_m$CNplante * 10,
 		rooting_depth_ = obs_m$zrac,
 		soil_water_ = obs_m$resmes
 	)

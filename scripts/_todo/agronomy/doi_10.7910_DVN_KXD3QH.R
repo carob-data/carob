@@ -24,7 +24,6 @@
 # Bay/IRRI 2014WS: a second, re-sorted block below the raw data (with a different "Zn (mg/kg)" column) is ignored;
 #   grain Zn from the first block (re-analysed by Francis from stored grain, per Notes sheet).
 # Bohol 2012WS: IR26 T2 rep 1 appears twice (and T1 rep 1 is missing); 4 records missing in that file.
-# 2012WS files: "uptake" assumed to be g Zn/ha (yield t/ha x mg/kg); unit not documented.
 # Bay 2013DS: grain Zn is in a separate block with its own plot numbering (1..n); assumed row-aligned with the yield block.
 #   new variables, missing coordinates for non-Bay sites.
 # Not mapped: masterfile modules (root counts, biomass by stage, tissue Zn, soil redox, leaf bronzing score,
@@ -33,7 +32,6 @@
 ## NEW VARIABLES
 # Zn_treatment_: Zn treatment code as recorded
 # genotype_group_: genotype group code (ZnT Zn-deficiency tolerant, ZnS susceptible, ZnB biofortified, Check)
-# grain_Zn_uptake_: grain Zn uptake (g/ha)
 
 
 carob_script <- function(path) {
@@ -74,14 +72,15 @@ The data sets reveal grain Zn biofortfication performance of Zn-efficient and Zn
 
 	# 2012 WS, yields in t/ha
 	r1 <- rd("IRRI Ws2012- agronomic data.xlsx", "Raw-ImpaAsSource", 1)
+	# grain Zn concentration reported directly; uptake column omitted (redundant with grain_Zn)
 	d1 <- data.frame(location="IRRI", season="wet", year="2012", variety=r1[[1]], genotype_group_=r1[[2]],
-		Zn_treatment_=r1[[3]], rep=r1[[4]], grain_Zn=r1[[5]], yield=r1[[6]] * 1000, grain_Zn_uptake_=r1[[7]])
+		Zn_treatment_=r1[[3]], rep=r1[[4]], grain_Zn=r1[[5]], yield=r1[[6]] * 1000)
 	r2 <- rd("Bohol Ws2012- agronomic data.xlsx", "Raw-ImpaAsSource", 1)
 	d2 <- data.frame(location="Bohol", season="wet", year="2012", variety=r2[[1]], genotype_group_=r2[[2]],
-		rep=r2[[3]], Zn_treatment_=r2[[4]], yield=r2[[5]] * 1000, grain_Zn=r2[[6]], grain_Zn_uptake_=r2[[7]])
+		rep=r2[[3]], Zn_treatment_=r2[[4]], yield=r2[[5]] * 1000, grain_Zn=r2[[6]])
 	r3 <- rd("Bukidnon Ws2012- agronomic data.xlsx", "Raw-ImpaAsSource", 1)
 	d3 <- data.frame(location="Maramag", season="wet", year="2012", variety=r3[[1]], genotype_group_=r3[[2]],
-		rep=r3[[3]], Zn_treatment_=r3[[4]], yield=r3[[5]] * 1000, grain_Zn=r3[[6]], grain_Zn_uptake_=r3[[7]])
+		rep=r3[[3]], Zn_treatment_=r3[[4]], yield=r3[[5]] * 1000, grain_Zn=r3[[6]])
 	# plot numbers are prefixed with the Zn treatment ("T2-1020"); 
 	# the "14%MC (kg/ha)" column treats g/m2 as g/plot, so grain yield g/m2 at measured moisture is used
 	r4 <- rd("Bay Ws2012- agronomic data.xlsx", "1-Raw", 1)
@@ -121,7 +120,6 @@ The data sets reveal grain Zn biofortfication performance of Zn-efficient and Zn
 	d$grain_Zn[d$grain_Zn == "-NS-"] <- NA
 	d$grain_Zn <- as.numeric(d$grain_Zn) / 1000
 	d$yield <- as.numeric(d$yield)
-	d$grain_Zn_uptake_ <- as.numeric(d$grain_Zn_uptake_)
 	d$variety <- trimws(d$variety)
 	d$Zn_fertilizer <- ifelse(d$Zn_treatment_ %in% c("Z0", "Zn0"), 0, NA)
 	d$treatment <- paste(d$variety, d$Zn_treatment_, sep="_")

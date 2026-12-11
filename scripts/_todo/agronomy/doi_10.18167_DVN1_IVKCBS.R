@@ -5,9 +5,9 @@
 # Rainfed upland rice (Nerica 4) rotation x fertilization trial at Ivory station, Vakinankaratra, Malagasy highlands over two seasons (2016-2017 and 2017-2018; Ripoche et al., 2021, doi:10.1016/j.agee.2021.107576).
 # Observations are measured treatment means with standard errors (used for STICS calibration/evaluation, not simulated outputs).
 # Treatments: crop rotation RMC (rice after Mucuna pruriens + Crotalaria mixture) vs RR (continuous rice monocropping); fertilization F1 (farmyard manure only: 7.5 t DM/ha in 2016-2017 and 5.0 t DM/ha in 2017-2018 per Fertilization sheet) vs F2 (manure + 400 kg/ha NPK 11-22-16 basal + 200 kg/ha urea in 2 splits of 1/3 and 2/3). Oxide P2O5 and K2O are converted to elemental P and K; N/P/K_organic are computed from manure DM amount and nutrient percentages in the Fertilization sheet.
-# Grain N concentration (grain_N, mg/g) is computed from grain N uptake (kg/ha) / grain yield (kg/ha) * 1000. Previous crop residue amount and C/N chemistry before sowing are joined from DataResidues.
+# grain_N (mg/g) from grain N uptake (kg/ha) / grain yield (kg/ha) * 1000. Previous crop residue amount and C/N chemistry before sowing are joined from DataResidues.
 # Coordinates and elevation (19°33'18.90" S, 46°24'53.83" E, 930 m a.s.l.) are from the dataset description. Sowing occurred over two days each season (23-24 Nov 2016, 24-25 Nov 2017), so planting_date is recorded at year-month precision.
-# Long table (linked by record_id) preserves: (1) periodic rice vegetative biomass and vegetative N uptake (with SEs), (2) periodic profile soil water content and mineral N (total, NH4, NO3 with SEs), and (3) pre-sowing multi-depth soil moisture (0-80 cm) and mineral NO3/NH4 (0-150 cm) initialization profiles.
+# Long table (linked by record_id) preserves: (1) periodic rice vegetative biomass and crop_N (with SEs), (2) periodic profile soil water content and mineral N (total, NH4, NO3 with SEs), and (3) pre-sowing multi-depth soil moisture (0-80 cm) and mineral NO3/NH4 (0-150 cm) initialization profiles.
 
 ## ISSUES
 # Records are treatment means (with standard errors) rather than individual replicate plots.
@@ -16,8 +16,7 @@
 
 ## NEW VARIABLES
 # yield_se_: standard error of treatment-mean grain yield (kg/ha)
-# grain_N_uptake_: treatment-mean nitrogen uptake in rice grain (kg N/ha)
-# grain_N_uptake_se_: standard error of nitrogen uptake in rice grain (kg N/ha)
+# grain_N_se_: standard error of grain_N (mg/g), from uptake SE / yield * 1000
 # residue_prevcrop_amount_: dry/fresh amount of previous crop residue present before sowing (kg/ha)
 # residue_prevcrop_DM_: dry matter fraction of previous crop residue (0-1)
 # residue_prevcrop_N_: nitrogen concentration of previous crop residue (% DM)
@@ -25,8 +24,7 @@
 # residue_prevcrop_CN_: C/N ratio of previous crop residue
 # vegetative_biomass_: treatment-mean rice vegetative biomass on observation date (kg/ha)
 # vegetative_biomass_se_: standard error of rice vegetative biomass (kg/ha)
-# vegetative_N_uptake_: treatment-mean nitrogen uptake in rice vegetative biomass (kg N/ha)
-# vegetative_N_uptake_se_: standard error of nitrogen uptake in rice vegetative biomass (kg N/ha)
+# crop_N_se_: standard error of crop_N (kg/ha) for vegetative N uptake
 # soil_water_: treatment-mean soil profile water content on observation date (mm)
 # soil_water_se_: standard error of soil profile water content (mm)
 # soil_N_min_se_: standard error of soil mineral N (kg N/ha)
@@ -59,7 +57,7 @@ This dataset provide data for calibration and evaluation of the model Stics in t
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "crop_rotation;N_fertilizer;P_fertilizer;K_fertilizer",
-		response_vars = "yield;grain_N;vegetative_biomass_;vegetative_N_uptake_;soil_N_min_total",
+		response_vars = "yield;grain_N;vegetative_biomass_;crop_N;soil_N_min_total",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -110,15 +108,15 @@ This dataset provide data for calibration and evaluation of the model Stics in t
 		residue_prevcrop_CN_ = as.numeric(r_res[["C/N"]])
 	)
 
-	# Wide table: Grain yield + grain N uptake + grain N concentration
+	# Wide table: grain yield + grain N uptake (converted to grain_N)
 	g_bio <- r_bio[r_bio[["Type of biomass"]] == "Grain", ]
 	g_nbio <- r_nbio[r_nbio[["Type of biomass"]] == "Grain", ]
 	g_nbio <- data.frame(
 		Year = trimws(as.character(g_nbio$Year)),
 		Treatment = trimws(as.character(g_nbio$Treatment)),
 		Fertilization = trimws(as.character(g_nbio$Fertilization)),
-		grain_N_uptake_ = as.numeric(g_nbio[["Mean amount (kg/ha)"]]),
-		grain_N_uptake_se_ = as.numeric(g_nbio[["Standard error"]])
+		grain_N_upt = as.numeric(g_nbio[["Mean amount (kg/ha)"]]),
+		grain_N_upt_se = as.numeric(g_nbio[["Standard error"]])
 	)
 	g_bio$Year <- trimws(as.character(g_bio$Year))
 	g_bio$Treatment <- trimws(as.character(g_bio$Treatment))
@@ -178,10 +176,9 @@ This dataset provide data for calibration and evaluation of the model Stics in t
 		yield = yld_kg,
 		yield_se_ = as.numeric(m[["Standard error"]]) * 1000,
 		yield_part = "grain",
-		# Grain N uptake (kg/ha) / grain yield (kg/ha) * 1000 -> mg/g
-		grain_N = m$grain_N_uptake_ / yld_kg * 1000,
-		grain_N_uptake_ = m$grain_N_uptake_,
-		grain_N_uptake_se_ = m$grain_N_uptake_se_,
+		# Grain N uptake (kg/ha) / grain yield (kg/ha) * 1000 -> grain_N (mg/g)
+		grain_N = m$grain_N_upt / yld_kg * 1000,
+		grain_N_se_ = m$grain_N_upt_se / yld_kg * 1000,
 		irrigated = FALSE,
 		on_farm = FALSE,
 		is_survey = FALSE
@@ -196,7 +193,7 @@ This dataset provide data for calibration and evaluation of the model Stics in t
 		Fertilization = m$Fertilization
 	)
 
-	# Long 1: periodic vegetative biomass + vegetative N uptake
+	# Long 1: periodic vegetative biomass + crop_N (vegetative N uptake, kg/ha)
 	vb <- r_bio[r_bio[["Type of biomass"]] == "Vegetative biomass", ]
 	vn <- r_nbio[r_nbio[["Type of biomass"]] == "Vegetative biomass", ]
 	vb_df <- data.frame(
@@ -212,14 +209,14 @@ This dataset provide data for calibration and evaluation of the model Stics in t
 		Treatment = trimws(as.character(vn$Treatment)),
 		Fertilization = trimws(as.character(vn$Fertilization)),
 		date = as.character(as.Date(vn[["Date of observation"]])),
-		vegetative_N_uptake_ = as.numeric(vn[["Mean amount (kg/ha)"]]),
-		vegetative_N_uptake_se_ = as.numeric(vn[["Standard error"]])
+		crop_N = as.numeric(vn[["Mean amount (kg/ha)"]]),
+		crop_N_se_ = as.numeric(vn[["Standard error"]])
 	)
 	long_veg <- merge(vb_df, vn_df, by = c("Year", "Treatment", "Fertilization", "date"), all = TRUE)
 	long_veg <- merge(long_veg, key_d, by = c("Year", "Treatment", "Fertilization"), all.x = TRUE)
 	long_veg <- long_veg[!is.na(long_veg$record_id),
 		c("record_id", "trial_id", "plot_id", "date", "vegetative_biomass_", "vegetative_biomass_se_",
-		  "vegetative_N_uptake_", "vegetative_N_uptake_se_")]
+		  "crop_N", "crop_N_se_")]
 
 	# Long 2: periodic soil water content and mineral N
 	swn_df <- data.frame(
