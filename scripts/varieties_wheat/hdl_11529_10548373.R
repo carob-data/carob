@@ -5,7 +5,7 @@
 # International wheat nursery processed with proc_wheat (RawData, Loc_data, EnvData).
 
 ## ISSUES
-# write_files: out of bounds: irrigation_amount (2, 1800), plant_height (44, 870). NA detected: yield.
+# Occ 66 (Sidsur, Peru) had one single outlier plant_height = 870 cm (median 76 cm, 95th pct 87 cm), set to NA.
 
 carob_script <- function(path) {
 
@@ -34,5 +34,7 @@ International Durum Screening Nursery (IDSN) distributes diverse CIMMYT-bred spr
 
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
 	d <- proc_wheat(ff)
+	# Single outlier in Occ 66 (Sidsur, Peru; median 76 cm, 95th pct 87 cm): 870 cm
+	d$wide$plant_height[which(d$wide$plant_height > 200)] <- NA_real_
 	carobiner::write_files(path, meta, d$wide, d$long)
 }

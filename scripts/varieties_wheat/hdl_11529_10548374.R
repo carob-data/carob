@@ -6,8 +6,7 @@
 # Coordinates and country come from those files. geo_from_source is set inside proc_wheat.
 
 ## ISSUES
-# proc_wheat kept records with missing yield. One wheat yield is 100000 kg/ha. Those values were not changed.
-# write_files: high crop yield: wheat: 1e+05. NA detected: yield. contributor:
+# Occ 88 (CCS HAU, Hissar, India) recorded SPACE_BTN_ROWS_HARVESTED = 2 cm (typo for 20 cm), giving harvested area 0.1 m2 and YIELD_FACTOR = 100 (10x too high; yields 3-100 t/ha, median 50 t/ha); divided Occ 88 yield by 10 and corrected sampled_plot_area to 1.0 m2.
 
 carob_script <- function(path) {
 
@@ -36,6 +35,10 @@ International Durum Screening Nursery (IDSN) distributes diverse CIMMYT-bred spr
 
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
 	d <- proc_wheat(ff)
+	# Occ 88 (Hissar, India): SPACE_BTN_ROWS_HARVESTED = 2 cm (typo for 20 cm) gave 0.1 m2 harvested area and 10x YIELD_FACTOR = 100
+	i <- which(d$wide$trial_id == "37IDSN_88")
+	d$wide$yield[i] <- d$wide$yield[i] / 10
+	d$wide$sampled_plot_area[i] <- 1.0
 	carobiner::write_files(path, meta, d$wide, d$long)
 }
 

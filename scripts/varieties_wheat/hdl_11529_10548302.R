@@ -25,6 +25,8 @@ carob_script <- function(path) {
 
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
 	d <- proc_wheat(ff)
+	# Occ 45 (India, Wheat Res. Unit, sown 2018-11-27, heading ~64 d): 2019-01-04 is a DD/MM swap of 01/04/2019 (2019-04-01)
+	d$wide$harvest_date[which(d$wide$trial_id == "26TH SEMI-ARID WHEAT YT_45" & d$wide$harvest_date == "2019-01-04")] <- "2019-04-01"
 	carobiner::write_files(path, meta, d$wide, d$long)
 }
 

@@ -23,6 +23,8 @@ carob_script <- function(path) {
   
   proc_wheat <- carobiner::get_function("proc_wheat", path, group)
   d <- proc_wheat(ff)	
+  # Occ 73 (Roque, Mexico, sown 2015-12-14): harvest_date 2016-01-04 (21 d, finishing Jan 7) has wrong month
+  d$wide$harvest_date[which(d$wide$trial_id == "48TH INTL. BREAD WHEAT SN_73" & d$wide$harvest_date == "2016-01-04")] <- NA_character_
   
     carobiner::write_files(path, meta, d$wide, d$long)
 }

@@ -41,12 +41,20 @@ carob_script <- function(path) {
 	dwide$record_id <- as.integer(dwide$record_id)
 	d <- list(long=dlong, wide=dwide)
 	
-	d$wide$emergence_date[d$wide$emergence_date == "2026-08-26"] <- "2001-08-26"
-		
-	d$wide$planting_date[d$wide$planting_date == "94-95"] <- "1994"
-	d$wide$planting_date[d$wide$planting_date == "96-97"] <- "1996"
-	d$wide$planting_date[d$wide$planting_date == "98-99"] <- "1998"
-	d$wide$planting_date[d$wide$planting_date == "00-01"] <- "2000"
+	d$wide$emergence_date[which(d$wide$emergence_date == "2026-08-26")] <- "2001-08-26"
+
+	# Convert YY-YY cycle strings (91-92 .. 00-01) used when sowing_date is absent
+	i <- grep("^00-..$", d$wide$planting_date)
+	d$wide$planting_date[i] <- "2000"
+	i <- grep("^..-..$", d$wide$planting_date)
+	d$wide$planting_date[i] <- paste0("19", substr(d$wide$planting_date[i], 1, 2))
+
+	# 11HRWSN Occ 70 (Italy): EMERGENCE_DATE (2003-12-20) was pasted into HARVEST_STARTING_DATE; HARVEST_FINISHING_DATE is 2004-06-18
+	d$wide$harvest_date[which(d$wide$trial_id == "11HRWSN_70" & d$wide$harvest_date == "2003-12-20")] <- "2004-06-18"
+	# 12HRWSN Occ 29 (Gimenells, Cycle 2001, sown 2001-12-02, heading ~142 d): 2023-07-23 is a year typo for 2002-07-23
+	d$wide$harvest_date[which(d$wide$trial_id == "12HRWSN_29" & d$wide$harvest_date == "2023-07-23")] <- "2002-07-23"
+	# 8HRWSN Occ 24 (Labor Ovalle, Guatemala, sown 1997-06-20, heading ~68 d): 1998-11-25 is a 1-year typo for 1997-11-25
+	d$wide$harvest_date[which(d$wide$trial_id == "8HRWSN_24" & d$wide$harvest_date == "1998-11-25")] <- "1997-11-25"
 	
 	carobiner::write_files(path, meta, d$wide, d$long)}
 

@@ -39,7 +39,11 @@ carob_script <- function(path) {
 	dwide$record_id <- as.integer(dwide$record_id)
 	d <- list(long=dlong, wide=dwide)
 
-	d$wide$soil_pH[d$wide$soil_pH == 79] <- 7.9
+	d$wide$soil_pH[which(d$wide$soil_pH == 79)] <- 7.9
+	# Raw SOIL_PERCENT_ORGANIC_MATTER has 10x/100x decimal errors (35-85% OM -> 20.3-49.3% SOC) in 4 mineral-soil sites
+	d$wide$soil_SOC[which(d$wide$soil_SOC > 20)] <- NA_real_
+	# Impossible heading_days (1-21 d; 8 rows in 31IBWSN_4, site median 53.5 d)
+	d$wide$heading_days[which(d$wide$heading_days < 25)] <- NA_real_
 
 	d$wide$planting_date[d$wide$planting_date == "90-91"] <- "1990"
 	d$wide$planting_date[d$wide$planting_date == "91-92"] <- "1991"
@@ -48,6 +52,11 @@ carob_script <- function(path) {
 	d$wide$planting_date[d$wide$planting_date == "97-98"] <- "1997"
 	d$wide$planting_date[d$wide$planting_date == "98-99"] <- "1998"
 	d$wide$planting_date[d$wide$planting_date == "00-01"] <- "2000"
+
+	# 24IBWSN Occ 81 (Embrapa-CPAC, Cerrado Brazil, sown 1991-05-26 matching other 1991 Cerrado sites): 1990-09-01 is a 1-year typo
+	d$wide$harvest_date[which(d$wide$trial_id == "24IBWSN_81" & d$wide$harvest_date == "1990-09-01")] <- "1991-09-01"
+	# 34IBWSN Occ 45 (Lausanne, Switzerland, spring wheat sown 2001-03-13): 2002-07-30 is a 1-year typo
+	d$wide$harvest_date[which(d$wide$trial_id == "34IBWSN_45" & d$wide$harvest_date == "2002-07-30")] <- "2001-07-30"
 	
 	d$wide$yield[d$wide$location == "Pan Rice Exper. Sta."] <- d$wide$yield[d$wide$location == "Pan Rice Exper. Sta."] / 10
 	d$wide$yield[d$wide$location == "La Ballenera"] <- d$wide$yield[d$wide$location == "La Ballenera"] / 10

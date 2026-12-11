@@ -6,8 +6,7 @@
 # Coordinates and country come from those files. geo_from_source is set inside proc_wheat.
 
 ## ISSUES
-# proc_wheat kept records with missing yield and some planting and harvest dates that are too close or more than a year apart. Those values were not changed.
-# write_files: datespan: 141 records with harvest_date within 45 days of planting_date. datespan: 141 harvest_date more than 366 days after planting_date. NA detected: yield. contributor:
+# Occ 9 (Swift Current, Canada) had harvest_date 2014-05-24 (4 d after sowing) and was set to NA.
 
 carob_script <- function(path) {
 
@@ -37,6 +36,10 @@ s breeding approach attempts to combine high yield potential with drought resist
 
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
 	d <- proc_wheat(ff)
+	# Occ 9 (Swift Current, sown 2014-05-20): harvest_date 2014-05-24 (4 d) is an entry error
+	d$wide$harvest_date[which(d$wide$trial_id == "32ND SEMI-ARID WHEAT SN_9" & d$wide$harvest_date == "2014-05-24")] <- NA_character_
+	# Occ 81 (NARC Islamabad, Cycle 2014, harvested 2015-05-11, heading ~122 d): sowing 2013-11-12 is a 1-year typo
+	d$wide$planting_date[which(d$wide$trial_id == "32ND SEMI-ARID WHEAT SN_81" & d$wide$planting_date == "2013-11-12")] <- "2014-11-12"
 	carobiner::write_files(path, meta, d$wide, d$long)
 }
 

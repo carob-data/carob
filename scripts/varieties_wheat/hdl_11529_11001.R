@@ -5,7 +5,7 @@
 # International wheat nursery processed with proc_wheat (RawData, Loc_data, EnvData).
 
 ## ISSUES
-# write_files: datespan: 168 harvest_date more than 366 days after planting_date. NA detected: yield.
+# Occ 49 (Jaipur, India, sown 2014-11-17) had harvest_date 2015-11-23 (371 d, wrong month/year) and was set to NA.
 
 carob_script <- function(path) {
 
@@ -34,5 +34,7 @@ International Durum Screening Nursery (IDSN) distributes diverse CIMMYT-bred spr
 
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
 	d <- proc_wheat(ff)
+	# Occ 49 (Jaipur, sown 2014-11-17, heading ~86 d): harvest_date 2015-11-23 (371 d) has wrong month/year
+	d$wide$harvest_date[which(d$wide$trial_id == "46IDSN_49" & d$wide$harvest_date == "2015-11-23")] <- NA_character_
 	carobiner::write_files(path, meta, d$wide, d$long)
 }
