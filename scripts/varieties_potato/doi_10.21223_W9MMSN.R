@@ -7,6 +7,7 @@
 
 ## ISSUES
 # No yield, plot size, fertilizer, or irrigation information; Desiree rep 3 lacks mineral measurements (Vitamin C and DM only).
+# The description says five varieties but lists six, and the data have six.
 # One below-detection Mo value (< 0.1 mg/kg) is stored as 0 (below terminag tuber_Mo min 5e-05 mg/g).
 
 ## NOT PROCESSED
@@ -34,11 +35,11 @@ Mineral and vitamin C assessments were conducted on five potato varieties: Canch
 		treatment_vars = "variety",
 		response_vars = "yield_moisture;tuber_Fe;tuber_Zn;vitamin_C",
 		notes = NA,
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Maryam Yahya",
+		carob_date = "2026-12-11",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 100,
-		carob_effort = 0
+		carob_effort = 1
 	)
 
 	f1 <- ff[basename(ff) == "01_Fieldbook_TMIN200312_MUQUI_Varieties.txt"]
@@ -104,6 +105,13 @@ Mineral and vitamin C assessments were conducted on five potato varieties: Canch
 	d$geo_from_source <- TRUE
 	d$trial_id <- "Muqui_2003"
 	d$plot_id <- paste(d$variety_code, d$rep, sep="_")
+	d$irrigated <- NA
+	d$N_fertilizer <- as.numeric(NA)
+	d$P_fertilizer <- as.numeric(NA)
+	d$K_fertilizer <- as.numeric(NA)
+	d$yield_part <- "tubers"
+	d$yield <- as.numeric(NA)
+	d$yield_isfresh <- TRUE
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 
