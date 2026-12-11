@@ -21,6 +21,10 @@ carob_script <- function(path) {
   
   proc_wheat <- carobiner::get_function("proc_wheat", path, group)
   d <- proc_wheat(ff)	
-  
+
+  # Occ 84 (Hissar) has EMERGENCE_DATE (2010-01-03) copied into HARVEST_STARTING_DATE (8 d after sowing)
+  i <- which(d$wide$trial_id == "42ND INTL. BREAD WHEAT SN_84" & d$wide$harvest_date == "2010-01-03")
+  d$wide$harvest_date[i] <- NA_character_
+
     carobiner::write_files(path, meta, d$wide, d$long)
 }

@@ -23,6 +23,9 @@ carob_script <- function(path) {
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
 	d <- proc_wheat(ff)
 
+	# Occ 29 (Crevalcore, Cycle 2018, FERTILIZER_1 = 2018-10-24, harvest = 2019-06-28): sowing 2017-10-24 is a 1-year typo
+	d$wide$planting_date[which(d$wide$trial_id == "26TH HIGH RAINFALL WHEAT YT_29" & d$wide$planting_date == "2017-10-24")] <- "2018-10-24"
+
 	d$wide$heading_days[d$wide$heading_days > 300] <- NA
 
 	i <- which(d$wide$location == "Mount Vernon, Nwrec, Wsu")

@@ -1,21 +1,39 @@
 
-# to do: extract more variables of interest. 
-# not yet included from raw$Trait.name
-# AGRONOMIC_SCORE, SELECTED_CHECK_MARK, LODGING_PERCENT_HARVESTED_AREA, TEST_WEIGHT, YRWarriorRace, SPIKE_LENGTH, GERMINATION_%, CHLOROPHYLL, GRAIN_PROTEIN, Normalized Difference Vegetation Index, GRAIN APPEARANCE SCORE, PHENOL REACTION SCORE, Canopy Temperature, ABOVE_GROUND_BIOMASS, TILLERS BY METER, GRAINS/SPIKE, TILLERS BY M2, SPIKES_M2, GLUTEN_CONTENT, GRAIN_MOISTURE, SEDIMENTATION_INDEX "EMERGENCE_DELAY_BY_DRY_SEED_BED", "FOLIAR_DISEASE_DEVELOPMENT" "FROST_DAMAGE_SPIKE"  # "INSECT_DAMAGE" "LENGTH_OF_ROWS_HARVESTED" "LODGING"  "NO_OF_ROWS_HARVESTED"    "OTHER_CHEMICAL(S)"[37] "OTHER_COMMENTS_AND_OBSERVATIONS" "OTHER_MICRONUTRIENT_TOXICITY/DEFICIENCY_Y/N"   "ROOT_DISEASE_DEVELOPMENT"  "SOIL_ALUMINIUM_TOXICITY"    "SPACE_BTN_ROWS_HARVESTED"  "SPIKE_DISEASE_DEVELOPMENT"  "WEATHER_COMMENTS"           "WEED_PROBLEM"  "YIELD_FACTOR"  "LODGING"  
+# Additional traits from RawData / EnvData not yet extracted:
+#   RawData: AGRONOMIC_SCORE, SELECTED_CHECK_MARK, TEST_WEIGHT, YRWarriorRace, SPIKE_LENGTH,
+#            SPIKELETS/SPIKE, GRAIN APPEARANCE SCORE, PHENOL REACTION SCORE, TILLERS BY METER,
+#            TILLERS BY M2, GLUTEN_CONTENT, SEDIMENTATION_INDEX, WINTER_KILL,
+#            stage-specific NDVI (NDVI vegetative/booting/heading/grain filling/maturity)
+#   EnvData: EMERGENCE_DELAY_BY_DRY_SEED_BED, FOLIAR_DISEASE_DEVELOPMENT, ROOT_DISEASE_DEVELOPMENT,
+#            SPIKE_DISEASE_DEVELOPMENT, FROST_DAMAGE_SPIKE, LODGING (categorical), OTHER_CHEMICAL(S),
+#            OTHER_MICRONUTRIENT_TOXICITY/DEFICIENCY_Y/N, OTHER_COMMENTS_AND_OBSERVATIONS,
+#            WEATHER_COMMENTS, YIELD_FACTOR
 
 
 proc_wheat <- function(ff) {
 
-# not yet used
-#	fgeno <- ff[basename(ff) == "29 HRWYT_Genotypes_Data.xls"]
-#	fgrn <- ff[basename(ff) == "29 HRWYT_GrnYld.xls"]
-#	geno <- read.csv(fgeno, sep = "\t")
-#	grn <- read.csv(fgrn, sep = "\t")
-# MeanVal, empty field books, germplasm DOI tables, and nursery archives are not read.
+	# Redundant summary/template files not read: GrnYld.xls, MeanVal.xls, empty field books, and summary .xlsx workbooks.
 
 	fenv <- ff[grep("EnvData.xls", basename(ff))]
 	floc <- ff[grep("Loc_data.xls", basename(ff))]
 	fraw <- ff[grep("RawData.xls", basename(ff))]
+
+	norm_key <- function(x) {
+		b <- sub("_(RawData|Genotypes_Data|Germplasm_DOIs)\\..*$", "", basename(x), ignore.case=TRUE)
+		toupper(gsub("(?<=\\d)(ST|ND|RD|TH)|\\s+", "", b, perl=TRUE))
+	}
+	find_companion <- function(pat) {
+		f <- ff[grep(pat, basename(ff), ignore.case=TRUE)]
+		if (length(f) == 0 && length(fraw) == 1) {
+			cands <- list.files(dirname(fraw), pattern=pat, ignore.case=TRUE, full.names=TRUE)
+			if (length(cands) > 0) {
+				f <- cands[norm_key(cands) == norm_key(fraw)]
+			}
+		}
+		if (length(f) > 0) f[1] else NULL
+	}
+	fdoi <- find_companion("Germplasm_DOIs\\.csv$")
+	fgen <- find_companion("Genotypes_Data\\.xls")
 
 	if (carobiner::is_excel(floc)) {
 		loc <- carobiner::read.excel(floc)
@@ -33,87 +51,253 @@ proc_wheat <- function(ff) {
 		env <- read.csv(fenv, sep = "\t", fileEncoding = "latin1")
 	}
 
-	# 'Cid', 'Sid', 	
-	vars <- c( 'Trait.name', 'Value', 'Trial.name', 'Loc_no', 'Country', 'Loc_desc', 'Cycle', 'Gen_name', 'Rep', 'Plot')
-	raw <- raw[, vars]
+	read_geno_tbl <- function(f) {
+		if (is.null(f)) return(NULL)
+		g <- if (carobiner::is_excel(f)) {
+			carobiner::read.excel(f)
+		} else {
+			ln <- readLines(f, n=1, warn=FALSE)
+			sep <- if (length(ln) && grepl("\t", ln)) "\t" else ","
+			read.csv(f, sep=sep, fileEncoding="latin1", stringsAsFactors=FALSE)
+		}
+		colnames(g) <- tolower(gsub("[ .]+", "_", trimws(colnames(g))))
+		g
+	}
 
-	raw$Value <- trimws(raw$Value)
+	geno <- NULL
+	if (!is.null(fdoi)) {
+		g <- read_geno_tbl(fdoi)
+		if (!is.null(g) && all(c("cid", "sid") %in% colnames(g))) {
+			doi_val <- if ("doi" %in% colnames(g)) trimws(as.character(g$doi)) else rep(NA_character_, nrow(g))
+			ok_doi <- !is.na(doi_val) & grepl("^10\\.", doi_val)
+			doi_clean <- ifelse(ok_doi, paste0("doi:", doi_val), NA_character_)
+			sel_val <- if ("selection_history" %in% colnames(g)) trimws(as.character(g$selection_history)) else rep(NA_character_, nrow(g))
+			sel_val[sel_val %in% c("", "-") | grepl("doesn't exist", sel_val, ignore.case=TRUE)] <- NA_character_
+			geno <- data.frame(
+				Cid = as.character(g$cid),
+				Sid = as.character(g$sid),
+				selection_history = sel_val,
+				variety_doi = doi_clean,
+				stringsAsFactors = FALSE
+			)
+		}
+	}
+	if (!is.null(fgen)) {
+		g <- read_geno_tbl(fgen)
+		if (!is.null(g) && all(c("cid", "sid") %in% colnames(g))) {
+			sel_val <- if ("selection_history" %in% colnames(g)) trimws(as.character(g$selection_history)) else rep(NA_character_, nrow(g))
+			sel_val[sel_val %in% c("", "-") | grepl("doesn't exist", sel_val, ignore.case=TRUE)] <- NA_character_
+			g2 <- data.frame(
+				Cid = as.character(g$cid),
+				Sid = as.character(g$sid),
+				selection_history = sel_val,
+				variety_doi = NA_character_,
+				stringsAsFactors = FALSE
+			)
+			if (is.null(geno)) {
+				geno <- g2
+			} else {
+				m_g <- merge(geno, g2[, c("Cid", "Sid", "selection_history")], by=c("Cid", "Sid"), all=TRUE, suffixes=c("", ".g2"))
+				m_g$selection_history <- ifelse(!is.na(m_g$selection_history), m_g$selection_history, m_g$selection_history.g2)
+				geno <- m_g[, c("Cid", "Sid", "selection_history", "variety_doi")]
+			}
+		}
+	}
+	if (!is.null(geno)) {
+		geno <- geno[!duplicated(geno[, c("Cid", "Sid")]), , drop=FALSE]
+	}
+
+	vars <- intersect(c('Trait.name', 'Value', 'Trial.name', 'Occ', 'Loc_no', 'Country', 'Loc_desc', 'Cycle', 'Cid', 'Sid', 'Gen_name', 'Rep', 'Sub_block', 'Plot'), colnames(raw))
+	raw <- raw[, vars, drop=FALSE]
+
+	raw$Value <- trimws(as.character(raw$Value))
 	raw$Value[raw$Value %in% c("-", ".", "", "NORMAL", "SPARSE", "MIX", "DENSE")] <- NA
-	raw$Value[grep("\\+|\\*|-|B|R", raw$Value)] <- NA   
+	raw$Value[grep("\\+|\\*|-|/|B|R", raw$Value)] <- NA
 	raw$Value[raw$Value == "FALSE"] <- 0
 	raw$Value <- as.numeric(raw$Value)
 	raw <- raw[!(is.na(raw$Trait.name) | is.na(raw$Value)), ]
 
 	i <- colSums(!is.na(raw))
-	raw <- raw[, i > 0]
-	for (v in vars[-c(1:2)]) {
-		if (!is.null(raw[[v]])) {
-		# for aggeregate cannot have NAs
-			raw[[v]][is.na(raw[[v]])] <- -99
-		}
+	raw <- raw[, i > 0, drop=FALSE]
+	grp_vars <- setdiff(colnames(raw), c("Trait.name", "Value"))
+	for (v in grp_vars) {
+		# for aggregate cannot have NAs
+		raw[[v]] <- as.character(raw[[v]])
+		raw[[v]][is.na(raw[[v]]) | trimws(raw[[v]]) == ""] <- "-99"
 	}
 
 	raw <- aggregate(Value ~ ., data=raw, mean, na.rm=FALSE)
-	##i <- match(c("Trait.name", "Trial.name"), names(raw))
-	
-	vars <- vars[vars %in% colnames(raw)]
-	raw <- reshape(raw, idvar=vars[-c(1:2)], timevar = "Trait.name", direction = "wide")
-	colnames(raw) <- gsub("Value.","", colnames(raw))
+	raw <- reshape(raw, idvar=grp_vars, timevar = "Trait.name", direction = "wide")
+	colnames(raw) <- gsub("^Value\\.", "", colnames(raw))
+	for (v in grp_vars) {
+		raw[[v]][raw[[v]] == "-99"] <- NA_character_
+	}
+	if ("Loc_no" %in% colnames(raw)) raw$Loc_no <- as.character(raw$Loc_no)
 
-	loc$latitude <- loc$Lat_degress + loc$Lat_minutes / 60 
-	loc$longitude <- loc$Long_degress + loc$Long_minutes / 60 
+	loc$latitude <- loc$Lat_degress + loc$Lat_minutes / 60
+	loc$longitude <- loc$Long_degress + loc$Long_minutes / 60
 	
 	W <- grep("W", loc$Longitud, ignore.case=TRUE)
 	loc$longitude[W] <- -loc$longitude[W]
 	S <- grep("S", loc$Latitud, ignore.case=TRUE)
 	loc$latitude[S] <- -loc$latitude[S]
+	loc$elevation <- if ("Altitude" %in% colnames(loc)) as.numeric(loc$Altitude) else NA_real_
+	loc$Loc_no <- as.character(loc$Loc_no)
+	loc_m <- loc[!duplicated(loc$Loc_no), c("Loc_no", "longitude", "latitude", "elevation")]
 	
-	# Merge raw and loc tables to get latlon variables
-	raw <- merge(raw, loc[, c("Loc_no", "longitude", "latitude")], by ="Loc_no", all.x = TRUE)
+	# Merge raw and loc tables to get latlon and elevation
+	raw <- merge(raw, loc_m, by = "Loc_no", all.x = TRUE)
+	if (!is.null(geno) && all(c("Cid", "Sid") %in% colnames(raw))) {
+		raw <- merge(raw, geno, by = c("Cid", "Sid"), all.x = TRUE)
+	}
 
-	envvars <- c('Trait.name', 'Value', 'Trial.name', 'Loc_no', 'Country', 'Cycle')
-	env <- unique(env[,envvars])
+	envvars <- intersect(c('Trait.name', 'Value', 'Trial.name', 'Occ', 'Loc_no', 'Country', 'Cycle'), colnames(env))
+	env <- unique(env[, envvars, drop=FALSE])
+	env_idvars <- setdiff(envvars, c("Trait.name", "Value"))
+	for (v in env_idvars) {
+		env[[v]] <- as.character(env[[v]])
+		env[[v]][is.na(env[[v]]) | trimws(env[[v]]) == ""] <- "-99"
+	}
 	# take the first in case of duplicates
 	env <- aggregate(Value ~ ., data=env, \(i) i[1])
-	env <- reshape(env, idvar=envvars[-c(1:2)], timevar = "Trait.name", direction = "wide")
-	colnames(env) <- gsub("Value.","", colnames(env))
+	env <- reshape(env, idvar=env_idvars, timevar = "Trait.name", direction = "wide")
+	colnames(env) <- gsub("^Value\\.", "", colnames(env))
+	for (v in env_idvars) {
+		env[[v]][env[[v]] == "-99"] <- NA_character_
+	}
 
-	r <- merge(raw, env, by = c("Country", "Loc_no", "Trial.name", "Cycle"), all.x = TRUE)
+	by_env <- intersect(c("Country", "Loc_no", "Trial.name", "Occ", "Cycle"), intersect(colnames(raw), colnames(env)))
+	r <- merge(raw, env, by = by_env, all.x = TRUE)
 	colnames(r) <- tolower(colnames(r))
 	
 	r <- r[!grepl("null", r$country, ignore.case=TRUE), ]
 
-	
+	vname <- trimws(as.character(r$gen_name))
+	vname[vname == ""] <- NA_character_
+	vcode <- if (!is.null(r$selection_history)) ifelse(!is.na(r$selection_history) & nzchar(r$selection_history), r$selection_history, vname) else vname
+
 	d <- data.frame(
 		crop = "wheat",
 		yield_part = "grain",
 		on_farm = FALSE,
 		is_survey = FALSE,
-		trial_id = r$trial.name,
+		trial_id = if (!is.null(r$occ)) paste(r$trial.name, r$occ, sep="_") else as.character(r$trial.name),
 		country = carobiner::fix_name(r$country, "title"),
 		location = gsub(" - ", ", ", r$loc_desc),
 		rep = as.integer(r$rep),
-		variety_code = r$gen_name,
+		variety = vname,
+		variety_code = vcode,
 		longitude = r$longitude,
-		latitude = r$latitude
+		latitude = r$latitude,
+		stringsAsFactors = FALSE
 	)
-	
+	if (any(grepl("/", vname, fixed=TRUE), na.rm=TRUE)) {
+		d$variety_pedigree <- ifelse(grepl("/", vname, fixed=TRUE), vname, NA_character_)
+	}
+	if (!is.null(r$variety_doi) && any(!is.na(r$variety_doi))) {
+		d$variety_doi <- r$variety_doi
+	}
+	if (!is.null(r$plot) && any(!is.na(r$plot))) {
+		d$plot_id <- as.character(r$plot)
+	}
+	if (!is.null(r$sub_block) && any(!is.na(r$sub_block))) {
+		d$block_id <- as.character(r$sub_block)
+	}
+	elev <- r$elevation
+	if (!is.null(r$`gps altitude`)) {
+		gelev <- as.numeric(r$`gps altitude`)
+		elev[is.na(elev)] <- gelev[is.na(elev)]
+	}
+	elev[elev < -200 | elev > 5000] <- NA_real_
+	if (any(!is.na(elev))) d$elevation <- elev
 
-	if (!is.null(r$grain_yield)) d$yield = as.numeric(r$grain_yield) * 1000
+	if (!is.null(r$grain_yield)) d$yield <- as.numeric(r$grain_yield) * 1000
+	if (!is.null(r$above_ground_biomass)) {
+		d$y_total <- as.numeric(r$above_ground_biomass) * 1000
+	}
+	if (!is.null(r$harvest_index)) {
+		hi <- as.numeric(r$harvest_index)
+		hi[hi < 0 | hi > 100] <- NA_real_
+		if (any(!is.na(hi))) d$harvest_index <- hi
+	}
+	if (!is.null(r$spikes_m2)) {
+		sdens <- as.numeric(r$spikes_m2) * 10000
+		sdens[sdens <= 0] <- NA_real_
+		if (any(!is.na(sdens))) d$spike_density <- sdens
+	}
+	if (!is.null(r$`grains/spike`)) {
+		gps <- as.numeric(r$`grains/spike`)
+		gps[gps < 0] <- NA_real_
+		if (any(!is.na(gps))) d$grains_per_spike <- gps
+	}
+	if (!is.null(r$`germination_%`)) {
+		gchr <- tolower(trimws(as.character(r$`germination_%`)))
+		gchr[gchr %in% c("", "-", ".", "good", "poor", "fair", "normal", "bad", "medium", "average", "low", "high", "excellent", "very good", "very poor", "sparse", "dense", "yes", "no", "unknown")] <- NA_character_
+		germ <- as.numeric(gchr)
+		germ[germ < 0 | germ > 100] <- NA_real_
+		if (any(!is.na(germ))) d$germination_rate <- germ
+	}
+	if (!is.null(r$lodging_percent_harvested_area)) {
+		lodg <- as.numeric(r$lodging_percent_harvested_area)
+		lodg[lodg < 0 | lodg > 100] <- NA_real_
+		if (any(!is.na(lodg))) d$stalk_lodging <- ifelse(is.na(lodg), NA_character_, paste0(lodg, "%"))
+	}
+	if (!is.null(r$grain_protein)) {
+		gp <- as.numeric(r$grain_protein)
+		gp[gp <= 0 | gp > 60] <- NA_real_
+		if (any(!is.na(gp))) d$grain_protein <- gp
+	}
+	if (!is.null(r$chlorophyll)) {
+		spad <- as.numeric(r$chlorophyll)
+		spad[spad <= 0] <- NA_real_
+		if (any(!is.na(spad))) d$SPAD <- spad
+	}
+	if (!is.null(r$`canopy temperature`)) {
+		ct <- as.numeric(r$`canopy temperature`)
+		ct[ct < -5 | ct > 60] <- NA_real_
+		if (any(!is.na(ct))) d$canopy_temperature <- ct
+	}
+	if (!is.null(r$`normalized difference vegetation index`)) {
+		ndvi <- as.numeric(r$`normalized difference vegetation index`)
+		ndvi[!is.na(ndvi) & ndvi > 1 & ndvi <= 100] <- ndvi[!is.na(ndvi) & ndvi > 1 & ndvi <= 100] / 100
+		ndvi[ndvi < 0 | ndvi > 1] <- NA_real_
+		if (any(!is.na(ndvi))) d$NDVI <- ndvi
+	}
+
 	if (!is.null(r$sowing_date)) {
 		d$planting_date = as.Date(r$sowing_date, "%b %d %Y")
 	} else {
 		d$planting_date <- NA
 	}
-	
-	d$variety_code[d$variety_code == ""] <- NA
-	
+
+	rain_v <- rep(NA_real_, nrow(r))
 	if (!is.null(r$precipitation_on_crop)) {
-		d$rain <- as.numeric(r$precipitation_on_crop)
+		v <- as.numeric(r$precipitation_on_crop)
+		rain_v <- v
 	}
+	if (!is.null(r$precipitation_from_sowing_to_maturity)) {
+		v <- as.numeric(r$precipitation_from_sowing_to_maturity)
+		rain_v[is.na(rain_v)] <- v[is.na(rain_v)]
+	}
+	rain_v[rain_v < 0 | rain_v > 10000] <- NA_real_
+	if (any(!is.na(rain_v))) d$rain <- rain_v
+
+	irr_v <- rep(NA_real_, nrow(r))
 	if (!is.null(r$estimate_of_total_water_applied_by_irrigation)) {
-		d$irrigation_amount <- as.numeric(r$estimate_of_total_water_applied_by_irrigation)
+		v <- as.numeric(r$estimate_of_total_water_applied_by_irrigation)
+		v[v < 0 | v > 5000] <- NA_real_
+		irr_v <- v
 	}
+	if (!is.null(r$pre_sowing_irrigation) || !is.null(r$irrigation_after_sowing)) {
+		p1 <- if (!is.null(r$pre_sowing_irrigation)) as.numeric(r$pre_sowing_irrigation) else rep(NA_real_, nrow(r))
+		p2 <- if (!is.null(r$irrigation_after_sowing)) as.numeric(r$irrigation_after_sowing) else rep(NA_real_, nrow(r))
+		p1[p1 < 0 | p1 > 5000] <- NA_real_
+		p2[p2 < 0 | p2 > 5000] <- NA_real_
+		psum <- ifelse(is.na(p1) & is.na(p2), NA_real_, ifelse(is.na(p1), 0, p1) + ifelse(is.na(p2), 0, p2))
+		irr_v[is.na(irr_v)] <- psum[is.na(irr_v)]
+	}
+	if (any(!is.na(irr_v))) d$irrigation_amount <- irr_v
+
 	irn1 <- r$number_pre_sowing_irrigations
 	irn2 <- r$number_post_sowing_irrigations
 	if (!is.null(irn1) | !is.null(irn2)) {
@@ -152,16 +336,36 @@ proc_wheat <- function(ff) {
 	if (is.null(r$irrigated))  {
 		d$irrigated <- as.logical(NA)	
 	} else {
-		# should look for yes?
-		d$irrigated <- tolower(r$irrigated) == "yes"
+		irr_chr <- tolower(trimws(as.character(r$irrigated)))
+		d$irrigated <- ifelse(irr_chr == "yes", TRUE, ifelse(irr_chr == "no", FALSE, NA))
 	}
 
 	if (is.null(r$space_btn_rows_sown)) {
 		d$row_spacing <- as.numeric(NA)	
 	} else {
 		d$row_spacing <- as.numeric(r$space_btn_rows_sown)
-		d$row_spacing[d$row_spacing == 0] <- NA
+		d$row_spacing[d$row_spacing <= 0] <- NA
 	}
+	if (!is.null(r$length_of_rows_sown)) {
+		plen <- as.numeric(r$length_of_rows_sown)
+		plen[plen < 0.1 | plen > 100] <- NA_real_
+		if (any(!is.na(plen))) d$plot_length <- plen
+	}
+	parea <- if (!is.null(r$area_sown_bed_plot_m2)) as.numeric(r$area_sown_bed_plot_m2) else rep(NA_real_, nrow(r))
+	if (!is.null(r$length_of_rows_sown) && !is.null(r$no_of_rows_sown) && !is.null(r$space_btn_rows_sown)) {
+		calc_pa <- as.numeric(r$length_of_rows_sown) * as.numeric(r$no_of_rows_sown) * as.numeric(r$space_btn_rows_sown) / 100
+		parea[is.na(parea)] <- calc_pa[is.na(parea)]
+	}
+	parea[parea < 0.1 | parea > 10000] <- NA_real_
+	if (any(!is.na(parea))) d$plot_area <- parea
+
+	sparea <- if (!is.null(r$area_harvested_bed_plot_m2)) as.numeric(r$area_harvested_bed_plot_m2) else rep(NA_real_, nrow(r))
+	if (!is.null(r$length_of_rows_harvested) && !is.null(r$no_of_rows_harvested) && !is.null(r$space_btn_rows_harvested)) {
+		calc_spa <- as.numeric(r$length_of_rows_harvested) * as.numeric(r$no_of_rows_harvested) * as.numeric(r$space_btn_rows_harvested) / 100
+		sparea[is.na(sparea)] <- calc_spa[is.na(sparea)]
+	}
+	sparea[sparea <= 0 | sparea > 10000] <- NA_real_
+	if (any(!is.na(sparea))) d$sampled_plot_area <- sparea
 
 
 #chile, gm, sesbania, jhanttar, melon
@@ -186,6 +390,7 @@ proc_wheat <- function(ff) {
 		"alfalfa", "lucerne",
 		"gorsyhium hirsulu", "cotton",
 		"g-hirtusum", "cotton",
+		"cotoon", "cotton",		
 		"algodon", "cotton",		
 		"algodón", "cotton",
 		"algodonero", "cotton",			  
@@ -196,6 +401,7 @@ proc_wheat <- function(ff) {
 		"amaranthus", "amaranth",
 		"arvejas para congelado", "pea",
 		"arveja", "pea",
+		"gran pea", "pea",
 		"vicia-aven", "oats;vetch", 
 		"avena+vici", "oats;vetch", 
 		"avena+vicia", "oats;vetch", 
@@ -348,6 +554,7 @@ proc_wheat <- function(ff) {
 		"rye cover", "rye",
 		"lupins", "white lupin",
 		"lupinus albus", "white lupin",
+		"lupinos albus", "white lupin",
 		"lupino", "white lupin", #?
 		"granpea", "grass pea",
 		"grasspea", "grass pea",		
@@ -363,7 +570,8 @@ proc_wheat <- function(ff) {
 		"green mamure", "green manure", 		
 		"green mamude", "green manure", 
 		"green monming", "green manure", 
-		"grundnut", "groundnut",		
+		"grundnut", "groundnut",
+		"groundnuts", "groundnut",
 		"g'nut", "groundnut",		
 		"ground nut", "groundnut",
 		"ground nuts", "groundnut",
@@ -486,7 +694,7 @@ proc_wheat <- function(ff) {
 		"paddy", "rice",
 		"paddy (rice)", "rice",
 		"paady", "rice",
-		"root", "root crop", 
+		#"root", "root crop", 
 		"saf flower", "safflower",
 		"seaome", "sesame",		
 		"dhaincha", "sesbania",
@@ -647,42 +855,74 @@ proc_wheat <- function(ff) {
 		prcrop[h[,1]] <- m[h[,2], 2]
 		d$previous_crop <- prcrop
 	}
+	if (!is.null(r$use_of_field_in_year_preceding_trial_sowing)) {
+		fallow <- is.na(d$previous_crop) & grepl("fallow", r$use_of_field_in_year_preceding_trial_sowing, ignore.case=TRUE)
+		d$previous_crop[fallow] <- "none"
+	}
 	if (is.null(r$`1000_grain_weight`)) {
 		d$seed_weight <- as.numeric(NA)	
 	} else {
 		d$seed_weight <- as.numeric(r$`1000_grain_weight`)
 	}
 	
-	# Extract columns with NPK fertilizers
-	fertfun <- function(x, v) {
-		i <- grep(v, colnames(x))
-		#if (length(i) == 0) return(cbind(NA, NA))
-		rn <- x[,i,drop=FALSE]
-		rn[rn==0] <- NA
-		fert <- apply(rn, 1, \(i) sum(as.numeric(i), na.rm=T))
-		test <- grepl("P2O5", colnames(rn))
-		if (all(test)) {
-			fert <- fert / 2.29
-		} else if (any(test)) { stop("?") }
-		test <- grepl("K2O", colnames(rn))
-		if (all(test)) {
-			fert <- fert / 1.21
-		} else if (any(test)) { stop("?") }
-		splits <- apply(rn, 1, \(i) sum(as.numeric(i) > 0, na.rm=T))
-		cbind(fert, splits)
+	# Extract NPK fertilizer rates: multiply product rate (fertilizer_kg/ha_k) by grade (%) when kg/ha is given
+	# and % is a valid product grade (or 100%); when kg/ha is absent, cooperators entered nutrient kg/ha directly.
+	fertfun <- function(x, pat, max_grade, oxide_div=1) {
+		cols <- grep(pat, colnames(x), value=TRUE, ignore.case=TRUE)
+		n <- nrow(x)
+		if (length(cols) == 0) return(cbind(rep(NA_real_, n), rep(NA_real_, n)))
+		tot <- rep(0, n)
+		has_any <- rep(FALSE, n)
+		splits <- rep(0L, n)
+		for (cl in cols) {
+			idx <- sub(".*_([0-9]+)$", "\\1", cl)
+			kg_col <- paste0("fertilizer_kg/ha_", idx)
+			pct <- as.numeric(x[[cl]])
+			kg <- if (kg_col %in% colnames(x)) as.numeric(x[[kg_col]]) else rep(NA_real_, n)
+			kg[!is.na(kg) & kg <= 0] <- NA_real_
+			ok <- !is.na(pct) & pct >= 0
+			has_any <- has_any | ok
+			# Product rate * grade/100 when product kg/ha is reported and grade is physically plausible (or 100%)
+			use_grade <- ok & !is.na(kg) & (pct <= max_grade | pct == 100)
+			amt <- rep(0, n)
+			amt[use_grade] <- kg[use_grade] * pct[use_grade] / 100
+			amt[ok & !use_grade] <- pct[ok & !use_grade]
+			if (grepl("p2o5|k2o", cl, ignore.case=TRUE)) amt <- amt / oxide_div
+			tot <- tot + amt
+			splits <- splits + as.integer(amt > 0)
+		}
+		tot[!has_any] <- NA_real_
+		splits[!has_any] <- NA_integer_
+		cbind(tot, splits)
 	}
-	
-	
-	
-	x <- fertfun(r, "fertilizer_%n")
-	d$N_fertilizer <- x[,1]
-	d$N_splits <- as.integer(x[,2])
-	d$P_fertilizer <- fertfun(r, "fertilizer_%p")[,1]
-	d$K_fertilizer <- fertfun(r, "fertilizer_%k")[,1]
 
-#	d$fertilizer_used <- NA 
-#	if (!is.null(r$fertilizer_applied))
-	
+	nf <- fertfun(r, "^fertilizer_%n_[0-9]+$", max_grade=46, oxide_div=1)
+	d$N_fertilizer <- nf[, 1]
+	d$N_splits <- as.integer(nf[, 2])
+	d$P_fertilizer <- fertfun(r, "^fertilizer_%p(2o5)?_[0-9]+$", max_grade=55, oxide_div=2.29)[, 1]
+	d$K_fertilizer <- fertfun(r, "^fertilizer_%k(2o)?_[0-9]+$", max_grade=65, oxide_div=1.2051)[, 1]
+
+	if (!is.null(r$fertilizer_applied)) {
+		fa <- tolower(trimws(as.character(r$fertilizer_applied)))
+		d$fertilizer_used <- ifelse(fa == "yes", TRUE, ifelse(fa == "no", FALSE, NA))
+		no_f <- !is.na(d$fertilizer_used) & !d$fertilizer_used
+		d$N_fertilizer[no_f & is.na(d$N_fertilizer)] <- 0
+		d$P_fertilizer[no_f & is.na(d$P_fertilizer)] <- 0
+		d$K_fertilizer[no_f & is.na(d$K_fertilizer)] <- 0
+		d$N_splits[no_f & is.na(d$N_splits)] <- 0L
+	}
+	fdate_cols <- grep("^fertilizer_[0-9]+$", colnames(r), value=TRUE)
+	if (length(fdate_cols) > 0) {
+		fdate_cols <- fdate_cols[order(as.integer(sub("^fertilizer_", "", fdate_cols)))]
+		fmat <- sapply(fdate_cols, function(cl) as.character(as.Date(r[[cl]], "%b %d %Y")))
+		if (!is.matrix(fmat)) fmat <- matrix(fmat, ncol=1)
+		fdates <- apply(fmat, 1, function(z) {
+			z <- z[!is.na(z) & nzchar(z)]
+			if (length(z) == 0) NA_character_ else paste(z, collapse=";")
+		})
+		if (any(!is.na(fdates))) d$fertilizer_date <- fdates
+	}
+
 	if (!is.null(r$soil_percent_organic_matter)) {
 		d$soil_SOC <- as.numeric(r$soil_percent_organic_matter) * 0.58
 		d$soil_SOC[d$soil_SOC == 0] <- NA
@@ -690,6 +930,25 @@ proc_wheat <- function(ff) {
 	if (!is.null(r$soil_ph_actual_value)) {
 		d$soil_pH <- as.numeric(r$soil_ph_actual_value)
 		d$soil_pH[d$soil_pH == 0] <- NA
+	}
+	stex <- if (!is.null(r$soil_surface_texture)) tolower(trimws(as.character(r$soil_surface_texture))) else rep(NA_character_, nrow(r))
+	if (!is.null(r$soil_other_surface_texture)) {
+		s2 <- tolower(trimws(as.character(r$soil_other_surface_texture)))
+		stex[is.na(stex) | stex %in% c("", "other", "unknown")] <- s2[is.na(stex) | stex %in% c("", "other", "unknown")]
+	}
+	stex_map <- c(
+		"clay" = "clay", "clay loam" = "clay loam", "loam" = "loam", "loamy sand" = "loamy sand",
+		"sand" = "sand", "sandy" = "sand", "sandy clay" = "sandy clay", "sandy clay loam" = "sandy clay loam",
+		"sandy loam" = "sandy loam", "silt" = "silt", "silt loam" = "silty loam", "silty loam" = "silty loam",
+		"silty clay" = "silty clay", "silty clay loam" = "silty clay loam",
+		"fine" = "fine", "medium" = "medium", "coarse" = "coarse", "unknown" = "unknown"
+	)
+	stex <- unname(stex_map[stex])
+	if (any(!is.na(stex))) d$soil_texture <- stex
+	if (!is.null(r$soil_depth_of_root_zone)) {
+		sdep <- as.numeric(r$soil_depth_of_root_zone)
+		sdep[sdep <= 0 | sdep > 200] <- NA_real_
+		if (any(!is.na(sdep))) d$soil_depth <- sdep
 	}
 
 	d$country[d$country== "Dem Rep of Congo"] <- "Democratic Republic of the Congo"
@@ -748,6 +1007,23 @@ proc_wheat <- function(ff) {
 	i <- which(d$country == "Spain" & d$location == "Juan Luis" & d$longitude > 0)
 	d$longitude[i] <- -d$longitude[i]
 	d$geo_from_source[i] <- FALSE
+
+	# Disambiguate generic Loc_desc names that belong to distinct CIMMYT Loc_no stations
+	i <- which(d$country == "Lesotho" & d$location == "Agricultural Research Station" & !is.na(d$longitude))
+	d$location[i[d$longitude[i] < 28]] <- "Maseru, Agricultural Research Station"        # Loc_no 10301 (27.50E, -29.30S, 1510 m)
+	d$location[i[d$longitude[i] >= 28]] <- "Thaba-Tseka, Agricultural Research Station"  # Loc_no 10302 (28.60E, -29.52S, 2250 m)
+
+	i <- which(d$country == "Paraguay" & d$location == "Cria" & !is.na(d$longitude))
+	d$location[i[d$longitude[i] > -56.5]] <- "Capitan Miranda, Cria"                     # Loc_no 51402 (-55.82W, -27.28S, 200 m; Itapua)
+	d$location[i[d$longitude[i] <= -56.5]] <- "Central, Cria"                            # Loc_no 51410 (-57.32W, -25.43S, 127 m; Central Dept)
+
+	i <- which(d$country == "Switzerland" & d$location == "Swiss Fed. Res. Stn. For Agronomy" & !is.na(d$longitude))
+	d$location[i[d$longitude[i] < 7.5]] <- "Lausanne, Swiss Fed. Res. Stn. For Agronomy"           # Loc_no 63801 (6.67E, 46.53N, 430 m; Agroscope Pully/Lausanne)
+	d$location[i[d$longitude[i] >= 7.5]] <- "Zurich-Reckenholz, Swiss Fed. Res. Stn. For Agronomy" # Loc_no 63802 (8.53E, 47.48N, 445 m; Agroscope Reckenholz)
+
+	i <- which(d$country == "Turkey" & d$location == "Faculty of Agriculture" & !is.na(d$longitude))
+	d$location[i[d$longitude[i] < 35]] <- "Tekirdag, Faculty of Agriculture"             # Loc_no 21221 (27.50E, 40.97N, 0 m; Trakya / Namik Kemal Univ.)
+	d$location[i[d$longitude[i] >= 35]] <- "Diyarbakir, Faculty of Agriculture"          # Loc_no 21222 (40.22E, 37.90N, 664 m; Dicle Univ. / GAP)
 
 	# Resolve inconsistent coordinates across Loc_no where one coordinate is clearly superior
 	# (done prior to whole-degree fixes; pairs representing genuinely distinct stations are left as-is)
@@ -856,13 +1132,14 @@ proc_wheat <- function(ff) {
 	tolow <- function(x) if (is.null(x)) NULL else tolower(x)
 
 	d$plant_height <- r$plant_height
-	d$sterility_index <- r$sterility_index		
+	d$sterility_index <- r$sterility_index
 	d$bird_damage <- tolow(r$bird_damage)
 	d$hail_damage <- tolow(r$hail_damage)
+	if (!is.null(r$insect_damage)) d$pest_severity <- tolow(r$insect_damage)
+	if (!is.null(r$weed_problem)) d$weed_severity <- tolow(r$weed_problem)
 	d$soil_type <- tolow(r$soil_clasification)
 	if (!is.null(r$soil_aluminium_toxicity)) d$soil_aluminium_toxicity <- tolower(r$soil_aluminium_toxicity) == "yes"
 
-	d$sterility_index <- r$sterility_index
 	if (!is.null(r$feconcentration)) {
 		d$grain_Fe <- r$feconcentration / 1000
 		d$grain_Fe[d$grain_Fe == 0] <- NA
@@ -890,40 +1167,62 @@ proc_wheat <- function(ff) {
 	#d$fungicide_product <- clean_product(r$`fungicide_product(s)`)
 	#d$insecticide_product <- clean_product(r$`insecticide_product(s)`)
 	
-	d$yield_moisture <- as.numeric(NA)
-	d$yield_isfresh <- NA
+	if (!is.null(r$grain_moisture)) {
+		gm <- as.numeric(r$grain_moisture)
+		gm[gm < 0 | gm > 90] <- NA_real_
+	} else {
+		gm <- rep(NA_real_, nrow(d))
+	}
+	d$yield_moisture <- gm
+	if (all(is.na(gm))) {
+		d$yield_isfresh <- NA
+	}
 
 	d$record_id <- r$record_id <- 1:nrow(d)
+	coalesce_col <- function(df, cols) {
+		out <- rep(NA_real_, nrow(df))
+		for (cl in cols) {
+			if (!is.null(df[[cl]])) {
+				v <- as.numeric(df[[cl]])
+				out[is.na(out)] <- v[is.na(out)]
+			}
+		}
+		if (any(!is.na(out))) out else NULL
+	}
 	x <- d["record_id"]
-	x$blast_severity <- r$blast_severity 
-	x$blast_severity <- r$`blast severity`
-	x$blast_intensity <- r$blast_intensity
-	x$blast_intensity <- r$`blast intensity`
+	x$blast_severity <- coalesce_col(r, c("blast_severity", "blast severity"))
+	x$blast_intensity <- coalesce_col(r, c("blast_intensity", "blast intensity"))
+	x$wheat_blast <- coalesce_col(r, c("wheat blast (pyricularia)"))
 	x$powdery_mildew <- r$powdery_mildew
 	x$stem_rust <- r$stem_rust
 	x$leaf_rust <- r$leaf_rust
 	x$fusarium_scab_spike <- r$fusarium_scab_spike
-	x$fusarium_graminearum <- r$`Fusarium graminearum severity`
+	x$fusarium_graminearum <- coalesce_col(r, c("fusarium_graminearum", "fusarium graminearum severity"))
 	x$fusarium_spp <- r$fusarium_spp
+	x$fusarium <- r$fusarium_nivale_on_leaf
 	x$helminthosporium_sativum_leaf <- r$helminthosporium_sativum_leaf
-	x$septoria_tritici_blotch <- r$septoria_tritici_blotch 
-	x$septoria_spp <- r$septoria_species 
-	x$stripe_rust_on_leaf <- r$stripe_rust_on_leaf 
+	x$leaf_spot <- r$helminthosporium_species
+	x$septoria_tritici_blotch <- r$septoria_tritici_blotch
+	x$septoria_spp <- r$septoria_species
+	x$stripe_rust_on_leaf <- r$stripe_rust_on_leaf
+	x$yellow_rust <- r$stripe_rust_in_spike
 	x$pyrenophora_tritici_repentis <- r$h_tritici_repentis
 
 	if (ncol(x) > 1) {
 		nms <- names(x)[-1]
-		x <- reshape(x, varying=nms,times=nms, direction="long", v.names="value")
-		x <- x[!is.na(x$value), ]
+		x <- reshape(x, varying=nms, times=nms, direction="long", v.names="disease_severity")
+		x <- x[!is.na(x$disease_severity), ]
 		x$id <- NULL
 		rownames(x) <- NULL
 		colnames(x)[2] <- "disease"
-		x$disease <- gsub("_", " ", x$disease) 
+		x$disease <- gsub("_", " ", x$disease)
+		x$disease_severity <- as.character(x$disease_severity)
+		if (nrow(x) == 0) x <- NULL
 	} else {
 		x <- NULL
 	}
 	
-	list(wide=unique(d), long=unique(x))
+	list(wide=unique(d), long=if (is.null(x)) NULL else unique(x))
 }
 
 

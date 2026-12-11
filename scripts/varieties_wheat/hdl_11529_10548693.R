@@ -26,6 +26,8 @@ carob_script <- function(path) {
 
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
 	d <- proc_wheat(ff)
+	# Occ 62 (Diyarbakir, Cycle 2021, emergence 2021-12-10, harvest 2022-06-15): sowing 2021-01-12 is a DD/MM swap of 01/12/2021 (2021-12-01)
+	d$wide$planting_date[which(d$wide$trial_id == "29TH SEMI-ARID WHEAT YT_62" & d$wide$planting_date == "2021-01-12")] <- "2021-12-01"
 	carobiner::write_files(path, meta, d$wide, d$long)
 }
 

@@ -28,5 +28,7 @@ CIMMYT annually distributes improved germplasm developed by its researchers and 
 
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
 	d <- proc_wheat(ff)
+	# Occ 114 (Assiut, sown 2019-11-21, heading ~97 d): harvest_date 2020-11-28 (373 d) has wrong month/year
+	d$wide$harvest_date[which(d$wide$trial_id == "18TH HIGH TEMPERATURE WHEAT YT_114" & d$wide$harvest_date == "2020-11-28")] <- NA_character_
 	carobiner::write_files(path, meta, d$wide, d$long)
 }

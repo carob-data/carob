@@ -23,7 +23,9 @@ carob_script <- function(path) {
 	
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
 	d <- proc_wheat(ff)
-	d$wide$harvest_date[d$wide$harvest_date == "2013-01-25"] <- NA
+	d$wide$harvest_date[which(d$wide$harvest_date == "2013-01-25")] <- NA
+	# Occ 24 (Mongolia, Cycle 2012): sown 2012-05-13, heading ~40 d; 2013-09-03 is a 1-year typo
+	d$wide$harvest_date[which(d$wide$trial_id == "45TH INTL. BREAD WHEAT SN_24" & d$wide$harvest_date == "2013-09-03")] <- "2012-09-03"
 
 	carobiner::write_files(path, meta, d$wide, d$long)
 }

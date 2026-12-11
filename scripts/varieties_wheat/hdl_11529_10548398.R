@@ -23,6 +23,8 @@ carob_script <- function(path) {
   
   proc_wheat <- carobiner::get_function("proc_wheat", path, group)
   d <- proc_wheat(ff)	
+  # Occ 50 (Kasapa, Lubumbashi): FERTILIZER_1 = 2016-01-18, emergence = 2016-01-26, harvest = 2016-05-16; sowing 2015-01-18 is a 1-year typo
+  d$wide$planting_date[which(d$wide$trial_id == "5TH STRESS ADAPTIVE TRAIT YN_50" & d$wide$planting_date == "2015-01-18")] <- "2016-01-18"
   
     carobiner::write_files(path, meta, d$wide, d$long)
 }

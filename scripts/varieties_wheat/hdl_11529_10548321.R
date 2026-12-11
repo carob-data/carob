@@ -23,5 +23,7 @@ carob_script <- function(path) {
 	
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
 	d <- proc_wheat(ff)
+	# Occ 26 (Menderes Univ., Cycle 2003, harvested 2004-06-05, heading ~137 d): sowing 2002-11-20 is a 1-year typo
+	d$wide$planting_date[which(d$wide$trial_id == "36TH INTL. BREAD WHEAT SN_26" & d$wide$planting_date == "2002-11-20")] <- "2003-11-20"
 	carobiner::write_files(path, meta, d$wide, d$long)
 }

@@ -23,5 +23,7 @@ carob_script <- function(path) {
   
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
 	d <- proc_wheat(ff)
+	# Occ 31 (Aung Ban, sown 2015-01-21, heading ~71 d): harvest_date 2016-03-05 (409 d) is ambiguous (year/month typo)
+	d$wide$harvest_date[which(d$wide$trial_id == "7 HELMINTHOSPORIUM LEAF BLIGHT_31" & d$wide$harvest_date == "2016-03-05")] <- NA_character_
 	carobiner::write_files(path, meta, d$wide, d$long)
 }

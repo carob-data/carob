@@ -25,6 +25,10 @@ carob_script <- function(path) {
 
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
 	d <- proc_wheat(ff)
+	# Occ 109 (Urdokhan, Cycle 2019, harvested 2020-06-10, heading ~145 d): year typos in sowing (2014) and emergence (2020)
+	i <- which(d$wide$trial_id == "27TH SEMI-ARID WHEAT YT_109" & d$wide$planting_date == "2014-11-25")
+	d$wide$planting_date[i] <- "2019-11-25"
+	d$wide$emergence_date[i] <- "2019-12-20"
 	carobiner::write_files(path, meta, d$wide, d$long)
 }
 
