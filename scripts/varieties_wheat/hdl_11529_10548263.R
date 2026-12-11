@@ -24,6 +24,13 @@ carob_script <- function(path) {
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
 	d <- proc_wheat(ff)	
 
+	# Occ 71 (Small Grain Institute, South Africa): DAYS_TO_HEADING (280-288, typo 384) and
+	# DAYS_TO_MATURITY (310-322, typo 217) were entered as day-of-year (Oct-Nov) rather than
+	# days after sowing, and SOWING_DATE is missing in EnvData so they cannot be converted
+	i <- which(d$wide$trial_id == "25TH HIGH RAINFALL WHEAT SN_71")
+	d$wide$heading_days[i] <- NA_real_
+	d$wide$maturity_days[i] <- NA_real_
+
 	carobiner::write_files(path, meta, d$wide, d$long)
 }
 
