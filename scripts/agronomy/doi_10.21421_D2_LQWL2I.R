@@ -3,15 +3,17 @@
 
 ## NOTES
 # Station chickpea trial of seven Streptomyces seed inoculants (BCA-546, BCA-659, BCA-667, BCA-689, BCA-698, CAI-133, CAI-8) plus an uninoculated control at ICRISAT Patancheru (field BP-13 and glasshouse), 2012 rabi season, RCBD with 3 replicates.
-# Field agronomic file: grain, stover, and total dry matter are in t/ha (x1000 -> kg/ha). Grain + stover = dry matter on every row -> dry basis (yield_isfresh = FALSE, yield_moisture = 0). 60 DAS plant traits are in long; per-plant weights are omitted because plant density is not given.
+# Field agronomic file: grain, stover, and total dry matter are in t/ha (x1000 -> kg/ha). Grain + stover = dry matter on every row -> dry basis (yield_moisture = 0). 60 DAS plant traits are in long; per-plant weights are omitted because plant density is not given.
 # Glasshouse repeated plant measurements (45 and 90 DAS) and field rhizosphere soil measurements (60 and 100 DAS, 0-15 cm, 2 replicates) are stored in the long table linked via record_id.
-# Estimated ICRISAT Patancheru coordinates (17.511, 78.275) added with geo_from_source = FALSE and geo_uncertainty = 2000 m.
+# Coordinates, elevation, variety (ICCV 2), soil texture (0-15 cm), Olsen P method, and irrigation are from the associated paper (doi:10.1007/s40003-017-0278-2).
 
 ## ISSUES
-# Fertilizer rates, irrigation, variety, and harvest date are not in the files. Publication is on OAR (http://oar.icrisat.org/id/eprint/10151) without a DOI.
 # Plot size is "4 m x 3 ridges" (area in m2 not stated).
 # Glasshouse root length is recorded in the thousands (docx: cm; total scanned length); root volume is labeled cm2.
 # Glasshouse rows have no grain yield (yield is NA on those rows). One field plot is missing seed number.
+
+## MISSING
+# N_fertilizer, P_fertilizer, K_fertilizer, harvest_date.
 
 ## NOT PROCESSED
 # Antagonistic potential of the seven actinomycetes.xlsx: in vitro dual-culture ratings.
@@ -41,36 +43,42 @@ This dataset shows the seven most promising isolates of Streptomyces (BCA-546,BC
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=3,
 		data_organization = "ICRISAT",
-		publication = NA,
+		publication = "doi:10.1007/s40003-017-0278-2",
 		project = NA,
 		design = "RCBD",
 		data_type = "experiment",
 		treatment_vars = "seed_treatment",
 		response_vars = "yield;dmy_residue;dmy_total;nodule_plant",
 		notes = NA,
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Cedric Ngakou",
+		carob_date = "2026-12-10",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
-		carob_effort = 0
+		carob_effort = 1
 	)
 
 	f <- ff[basename(ff) == "Effect of the seven actinomycetes on agronomic.xlsx"]
+	f1 <- ff[basename(ff) == "Biological control and plant growth-promotion traits of glasshouse.xlsx"]
+	f2 <- ff[basename(ff) == "Effect of the seven actinomycetes on the rhizosphere.xlsx"]
 	r <- carobiner::read.excel(f, na="NA")
+	r1 <- carobiner::read.excel(f1, na="NA")
+	r2 <- carobiner::read.excel(f2, na="NA")
 	trt <- trimws(as.character(r$Treatment))
 
-	dfield <- data.frame(
+	# Field data
+	d1 <- data.frame(
 		trial_id = "Patancheru_2012",
 		country = "India",
 		adm1 = "Telangana",
 		adm2 = "Sangareddy",
 		location = "Patancheru",
 		site = "ICRISAT field BP-13",
-		latitude = 17.511,
-		longitude = 78.275,
-		geo_from_source = FALSE,
-		geo_uncertainty = 2000,
-		geo_source = "gazetteer",
+		latitude = 17.50,
+		longitude = 78.26667,
+		elevation = 549,
+		geo_from_source = TRUE, # from paper
+		geo_uncertainty = 1500,
+		variety = "ICCV 2",
 		crop = "chickpea",
 		treatment = trt,
 		seed_treatment = trt,
@@ -84,29 +92,33 @@ This dataset shows the seven most promising isolates of Streptomyces (BCA-546,BC
 		dmy_residue = as.numeric(r[["Stover weight"]]) * 1000,
 		dmy_total = as.numeric(r[["Dry matter"]]) * 1000,
 		yield_part = "seed",
-		yield_isfresh = FALSE,
 		yield_moisture = 0,
+		irrigated = TRUE,
 		on_farm = FALSE,
-		is_survey = FALSE
+		is_survey = FALSE,
+		# site soil (0-15 cm) from the paper
+		soil_clay = 53,
+		soil_silt = 21,
+		soil_sand = 25
 	)
 
-	f1 <- ff[basename(ff) == "Biological control and plant growth-promotion traits of glasshouse.xlsx"]
-	r1 <- carobiner::read.excel(f1, na="NA")
+	# Glasshouse data (one wide row per treatment x rep; 45 and 90 DAS traits go in long)
 	tg <- trimws(as.character(r1$Treatment))
 	r1_rep <- as.integer(r1[["Replication number"]])
 	gh_plots <- unique(data.frame(treatment = tg, rep = r1_rep))
-	dgh <- data.frame(
+	d2 <- data.frame(
 		trial_id = "glasshouse_2012",
 		country = "India",
 		adm1 = "Telangana",
 		adm2 = "Sangareddy",
 		location = "Patancheru",
 		site = "ICRISAT glasshouse",
-		latitude = 17.511,
-		longitude = 78.275,
-		geo_from_source = FALSE,
-		geo_uncertainty = 2000,
-		geo_source = "gazetteer",
+		latitude = 17.50,
+		longitude = 78.26667,
+		elevation = 549,
+		geo_from_source = TRUE, # from paper
+		geo_uncertainty = 1500,
+		variety = "ICCV 2",
 		crop = "chickpea",
 		treatment = gh_plots$treatment,
 		seed_treatment = gh_plots$treatment,
@@ -115,17 +127,17 @@ This dataset shows the seven most promising isolates of Streptomyces (BCA-546,BC
 		rep = gh_plots$rep,
 		planting_date = "2012",
 		yield_part = "seed",
-		yield_isfresh = FALSE,
+		irrigated = TRUE,
 		on_farm = FALSE,
 		is_survey = FALSE
 	)
 
-	d <- carobiner::bindr(dfield, dgh)
+	d <- carobiner::bindr(d1, d2)
 	d$record_id <- seq_len(nrow(d))
 	dkey <- paste(d$trial_id, d$seed_treatment, d$rep, sep="|")
 
 	# Field 60 DAS plant observations in long
-	lf60 <- data.frame(
+	l1 <- data.frame(
 		record_id = d$record_id[match(paste("Patancheru_2012", trt, as.integer(r[["Replication number"]]), sep="|"), dkey)],
 		DAP = 60L,
 		nodule_plant = as.numeric(r[["Nodule no plant"]]),
@@ -133,7 +145,7 @@ This dataset shows the seven most promising isolates of Streptomyces (BCA-546,BC
 		pod_number_plant_ = as.numeric(r[["Pod number"]])
 	)
 	# Glasshouse 45 and 90 DAS plant observations in long
-	lgh <- data.frame(
+	l2 <- data.frame(
 		record_id = d$record_id[match(paste("glasshouse_2012", tg, r1_rep, sep="|"), dkey)],
 		DAP = as.integer(sub(" days", "", as.character(r1$Time))),
 		root_length_ = as.numeric(r1[["Root length"]]),
@@ -143,8 +155,6 @@ This dataset shows the seven most promising isolates of Streptomyces (BCA-546,BC
 		pod_number_plant_ = as.numeric(r1[["Pod number"]])
 	)
 	# Field rhizosphere soil (60 and 100 DAS, 0-15 cm) in long
-	f2 <- ff[basename(ff) == "Effect of the seven actinomycetes on the rhizosphere.xlsx"]
-	r2 <- carobiner::read.excel(f2, na="NA")
 	lsoil <- data.frame(
 		record_id = d$record_id[match(paste("Patancheru_2012", trimws(as.character(r2$Treatment)), as.integer(r2[["Replication number"]]), sep="|"), dkey)],
 		DAP = as.integer(r2$Days),
@@ -152,10 +162,12 @@ This dataset shows the seven most promising isolates of Streptomyces (BCA-546,BC
 		depth_bottom = 15,
 		soil_SOC = as.numeric(r2[["Organic Carbon"]]),
 		soil_N_total = as.numeric(r2$Nitrogen),
-		soil_P = as.numeric(r2$Phosphorus)
+		soil_P = as.numeric(r2$Phosphorus),
+		soil_P_method = "Olsen"
 	)
 
-	dlong <- carobiner::bindr(lf60, lgh, lsoil)
+	long1 <- merge(l1, lsoil, by = c("record_id", "DAP"), all = TRUE)
+	dlong <- carobiner::bindr(long1, l2)
 	rownames(d) <- NULL
 	rownames(dlong) <- NULL
 
