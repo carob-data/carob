@@ -3,15 +3,19 @@
 
 ## NOTES
 # Station chickpea trial of four Bacillus isolates (SBI-23, VBI-19, VBI-23, VBI-4) plus an uninoculated control at ICRISAT Patancheru (field BP-13B and glasshouse), 2013-14 post-rainy season.
-# Wide table d has one row per plot (15 field plots with 100 DAS harvest yields + 15 glasshouse plots). Stover and grain yields are in t/ha (x1000 -> kg/ha). On every harvest row, Dry matter equals Stover + Grain in t/ha (dry basis -> yield_isfresh = FALSE, yield_moisture = 0).
+# Wide table d has one row per plot (15 field plots with 100 DAS harvest yields + 15 glasshouse plots). Stover and grain yields are in t/ha (x1000 -> kg/ha). On every harvest row, Dry matter equals Stover + Grain in t/ha (dry basis -> yield_moisture = 0).
 # Repeated in-season plant measurements (field 60 DAS; glasshouse 30 and 90 DAS) and rhizosphere soil properties (field 60 and 100 DAS, 0-15 cm, two replicates) are stored in the long table linked via record_id.
 # Estimated ICRISAT Patancheru coordinates (17.511, 78.275) added with geo_from_source = FALSE and geo_uncertainty = 2000 m.
+# Planting date (2013-11-02) is from the publication (doi:10.1007/s13165-015-0141-3); field harvest date is computed as planting_date + 100 days.
 
 ## ISSUES
-# No variety, fertilizer rates, irrigation statement, or exact calendar harvest date in the files.
+# No variety, fertilizer rates, or irrigation statement in the files.
 # Plot size is "4 m x 3 ridges" (area in m2 not stated) and plant density is not given, so per-plant weights are omitted.
 # Glasshouse root length is ~3400-3900 cm (total scanned root length); root volume is labeled cm2 in source docx.
 # Glasshouse rows have no grain yield (yield is NA on those rows).
+
+## MISSING
+# N_fertilizer, P_fertilizer, K_fertilizer, irrigated.
 
 ## NOT PROCESSED
 # Effect of bacterial isolated from compost and rhizosphere soils.xlsx: in vitro dual-culture antagonism scores.
@@ -49,11 +53,11 @@ This data set contains replicated observations of selected bacterial isolates (V
 		treatment_vars = "seed_treatment",
 		response_vars = "yield;dmy_residue;dmy_total;plant_height;nodule_plant",
 		notes = NA,
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Cedric Ngakou",
+		carob_date = "2026-12-07",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
-		carob_effort = 0
+		carob_effort = 1
 	)
 
 	f <- ff[basename(ff) == "Effect of the four selected bacterial isolated from compost and rhizosphere soils .xlsx"]
@@ -65,7 +69,7 @@ This data set contains replicated observations of selected bacterial isolates (V
 
 	rh <- r[r$Location == "Field" & r$dap == 100, ]
 	dfield <- data.frame(
-		trial_id = "Patancheru_2013",
+		trial_id = "field_BP-13B_2013",
 		country = "India",
 		adm1 = "Telangana",
 		adm2 = "Sangareddy",
@@ -82,13 +86,13 @@ This data set contains replicated observations of selected bacterial isolates (V
 		inoculant = ifelse(rh$Treatment == "Control", NA_character_, rh$Treatment),
 		inoculated = rh$Treatment != "Control",
 		rep = rh$rep,
-		planting_date = "2013",
+		planting_date = "2013-11-02", # from publication
 		harvest_days = 100,
+		harvest_date = as.character(as.Date("2013-11-02") + 100),
 		yield = as.numeric(rh[["Grain yield"]]) * 1000,
 		dmy_residue = as.numeric(rh[["Stover yield"]]) * 1000,
 		dmy_total = as.numeric(rh[["Dry matter"]]) * 1000,
 		yield_part = "seed",
-		yield_isfresh = FALSE,
 		yield_moisture = 0,
 		on_farm = FALSE,
 		is_survey = FALSE
@@ -113,21 +117,19 @@ This data set contains replicated observations of selected bacterial isolates (V
 		inoculant = ifelse(rgh$Treatment == "Control", NA_character_, rgh$Treatment),
 		inoculated = rgh$Treatment != "Control",
 		rep = rgh$rep,
-		planting_date = "2013",
+		planting_date = "2013-11-02",
 		yield_part = "seed",
-		yield_isfresh = FALSE,
 		on_farm = FALSE,
 		is_survey = FALSE
 	)
 
 	d <- carobiner::bindr(dfield, dgh)
 	d$record_id <- seq_len(nrow(d))
-
 	dkey <- paste(d$trial_id, d$seed_treatment, d$rep, sep="|")
 
 	# Repeated plant measurements (field 60 DAS; glasshouse 30 and 90 DAS) in long
 	rp <- r[!(r$Location == "Field" & r$dap == 100), ]
-	ptrial <- ifelse(rp$Location == "Field", "Patancheru_2013", "glasshouse_2013")
+	ptrial <- ifelse(rp$Location == "Field", "field_BP-13B_2013", "glasshouse_2013")
 	l_plant <- data.frame(
 		record_id = d$record_id[match(paste(ptrial, rp$Treatment, rp$rep, sep="|"), dkey)],
 		DAP = rp$dap,
@@ -139,10 +141,11 @@ This data set contains replicated observations of selected bacterial isolates (V
 		pod_number_plant_ = as.numeric(rp[["Pod number"]])
 	)
 
+	# Field rhizosphere soil (60 and 100 DAS, 0-15 cm) in long
 	f1 <- ff[basename(ff) == "Effect of the selected isolates on soil minerals.xlsx"]
 	r1 <- carobiner::read.excel(f1, na="NA")
 	l_soil <- data.frame(
-		record_id = d$record_id[match(paste("Patancheru_2013", trimws(as.character(r1$Treatment)), as.integer(r1[["Replication number"]]), sep="|"), dkey)],
+		record_id = d$record_id[match(paste("field_BP-13B_2013", trimws(as.character(r1$Treatment)), as.integer(r1[["Replication number"]]), sep="|"), dkey)],
 		DAP = as.integer(r1[["Days after sowing"]]),
 		depth_top = 0,
 		depth_bottom = 15,
@@ -153,7 +156,7 @@ This data set contains replicated observations of selected bacterial isolates (V
 		soil_MBC = as.numeric(r1[["Microbial Biological Carbon"]])
 	)
 
-	dlong <- carobiner::bindr(l_plant, l_soil)
+	dlong <- merge(l_plant, l_soil, by = c("record_id", "DAP"), all = TRUE)
 	rownames(d) <- NULL
 	rownames(dlong) <- NULL
 
