@@ -2,31 +2,23 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Station chickpea trial of seven Streptomyces seed inoculants (BCA-546, BCA-659, BCA-667, BCA-689, BCA-698, CAI-133, CAI-8) plus an uninoculated control at ICRISAT Patancheru (field BP-13 and glasshouse), 2012 rabi season, RCBD with 3 replicates.
-# Field agronomic file: grain, stover, and total dry matter are in t/ha (x1000 -> kg/ha). Grain + stover = dry matter on every row -> dry basis (yield_moisture = 0). 60 DAS plant traits are in long; per-plant weights are omitted because plant density is not given.
-# Glasshouse repeated plant measurements (45 and 90 DAS) and field rhizosphere soil measurements (60 and 100 DAS, 0-15 cm, 2 replicates) are stored in the long table linked via record_id.
+# Station field chickpea trial of seven Streptomyces seed inoculants (BCA-546, BCA-659, BCA-667, BCA-689, BCA-698, CAI-133, CAI-8) plus an uninoculated control at ICRISAT Patancheru (field BP-13), 2012 rabi season, RCBD with 3 replicates.
+# Field agronomic file: grain, stover, and total dry matter are in t/ha (x1000 -> kg/ha). Grain + stover = dry matter on every row -> dry basis (yield_moisture = 0).
+# Field 60 DAS nodule counts and field rhizosphere soil measurements (60 and 100 DAS, 0-15 cm, 2 replicates) are stored in the long table linked via record_id.
 # Coordinates, elevation, variety (ICCV 2), soil texture (0-15 cm), Olsen P method, and irrigation are from the associated paper (doi:10.1007/s40003-017-0278-2).
 
 ## ISSUES
 # Plot size is "4 m x 3 ridges" (area in m2 not stated).
-# Glasshouse root length is recorded in the thousands (docx: cm; total scanned length); root volume is labeled cm2.
-# Glasshouse rows have no grain yield (yield is NA on those rows). One field plot is missing seed number.
 
 ## MISSING
 # N_fertilizer, P_fertilizer, K_fertilizer, harvest_date.
 
 ## NOT PROCESSED
+# Biological control and plant growth-promotion traits of glasshouse.xlsx: glasshouse/pot trial data (not field agronomic observations).
 # Antagonistic potential of the seven actinomycetes.xlsx: in vitro dual-culture ratings.
 # Effect of temperature of seven actinomycetes.xlsx: in vitro temperature/pH/salinity/fungicide/metabolite assays.
 # Metadata docx files: unit notes used above.
-# Field agronomic and glasshouse sheets: Seed weight (g/plant), Leaf weight (g/plant), Shoot weight (g/plant), Root weight (g/plant), Pod weight (g/plant) — per-plant weights without plant density cannot be converted to weight per unit land area (kg/ha).
-
-## NEW VARIABLES
-# leaf_area_: leaf area (cm2/plant).
-# pod_number_plant_: pods per plant.
-# seed_number_plant_: seeds per plant.
-# root_length_: scanned total root length (cm/plant).
-# root_volume_: root volume as labeled in source (cm2/plant).
+# Field agronomic sheet: Leaf area (cm2/plant), Pod number (per plant), Seed number (per plant), Seed weight (g/plant), Leaf weight (g/plant), Shoot weight (g/plant), Root weight (g/plant), Pod weight (g/plant) — per-plant measurements without plant density cannot be converted to per-hectare values.
 
 
 carob_script <- function(path) {
@@ -58,15 +50,13 @@ This dataset shows the seven most promising isolates of Streptomyces (BCA-546,BC
 	)
 
 	f <- ff[basename(ff) == "Effect of the seven actinomycetes on agronomic.xlsx"]
-	f1 <- ff[basename(ff) == "Biological control and plant growth-promotion traits of glasshouse.xlsx"]
 	f2 <- ff[basename(ff) == "Effect of the seven actinomycetes on the rhizosphere.xlsx"]
 	r <- carobiner::read.excel(f, na="NA")
-	r1 <- carobiner::read.excel(f1, na="NA")
 	r2 <- carobiner::read.excel(f2, na="NA")
 	trt <- trimws(as.character(r$Treatment))
 
 	# Field data
-	d1 <- data.frame(
+	d <- data.frame(
 		trial_id = "Patancheru_2012",
 		country = "India",
 		adm1 = "Telangana",
@@ -87,7 +77,6 @@ This dataset shows the seven most promising isolates of Streptomyces (BCA-546,BC
 		rep = as.integer(r[["Replication number"]]),
 		planting_date = "2012",
 		season = "rabi",
-		seed_number_plant_ = as.numeric(r[["Seed number"]]),
 		yield = as.numeric(r[["Grain weight"]]) * 1000,
 		dmy_residue = as.numeric(r[["Stover weight"]]) * 1000,
 		dmy_total = as.numeric(r[["Dry matter"]]) * 1000,
@@ -102,61 +91,18 @@ This dataset shows the seven most promising isolates of Streptomyces (BCA-546,BC
 		soil_sand = 25
 	)
 
-	# Glasshouse data (one wide row per treatment x rep; 45 and 90 DAS traits go in long)
-	tg <- trimws(as.character(r1$Treatment))
-	r1_rep <- as.integer(r1[["Replication number"]])
-	gh_plots <- unique(data.frame(treatment = tg, rep = r1_rep))
-	d2 <- data.frame(
-		trial_id = "glasshouse_2012",
-		country = "India",
-		adm1 = "Telangana",
-		adm2 = "Sangareddy",
-		location = "Patancheru",
-		site = "ICRISAT glasshouse",
-		latitude = 17.50,
-		longitude = 78.26667,
-		elevation = 549,
-		geo_from_source = TRUE, # from paper
-		geo_uncertainty = 1500,
-		variety = "ICCV 2",
-		crop = "chickpea",
-		treatment = gh_plots$treatment,
-		seed_treatment = gh_plots$treatment,
-		inoculant = ifelse(gh_plots$treatment == "Control", NA_character_, gh_plots$treatment),
-		inoculated = gh_plots$treatment != "Control",
-		rep = gh_plots$rep,
-		planting_date = "2012",
-		yield_part = "seed",
-		irrigated = TRUE,
-		on_farm = FALSE,
-		is_survey = FALSE
-	)
-
-	d <- carobiner::bindr(d1, d2)
 	d$record_id <- seq_len(nrow(d))
-	dkey <- paste(d$trial_id, d$seed_treatment, d$rep, sep="|")
+	dkey <- paste(d$seed_treatment, d$rep, sep="|")
 
-	# Field 60 DAS plant observations in long
+	# Field 60 DAS nodule count in long
 	l1 <- data.frame(
-		record_id = d$record_id[match(paste("Patancheru_2012", trt, as.integer(r[["Replication number"]]), sep="|"), dkey)],
+		record_id = d$record_id[match(paste(trt, as.integer(r[["Replication number"]]), sep="|"), dkey)],
 		DAP = 60L,
-		nodule_plant = as.numeric(r[["Nodule no plant"]]),
-		leaf_area_ = as.numeric(r[["Leaf area"]]),
-		pod_number_plant_ = as.numeric(r[["Pod number"]])
-	)
-	# Glasshouse 45 and 90 DAS plant observations in long
-	l2 <- data.frame(
-		record_id = d$record_id[match(paste("glasshouse_2012", tg, r1_rep, sep="|"), dkey)],
-		DAP = as.integer(sub(" days", "", as.character(r1$Time))),
-		root_length_ = as.numeric(r1[["Root length"]]),
-		root_volume_ = as.numeric(r1[["Root volume"]]),
-		leaf_area_ = as.numeric(r1[["Leaf area"]]),
-		nodule_plant = as.numeric(r1[["Nodule no plant"]]),
-		pod_number_plant_ = as.numeric(r1[["Pod number"]])
+		nodule_plant = as.numeric(r[["Nodule no plant"]])
 	)
 	# Field rhizosphere soil (60 and 100 DAS, 0-15 cm) in long
 	lsoil <- data.frame(
-		record_id = d$record_id[match(paste("Patancheru_2012", trimws(as.character(r2$Treatment)), as.integer(r2[["Replication number"]]), sep="|"), dkey)],
+		record_id = d$record_id[match(paste(trimws(as.character(r2$Treatment)), as.integer(r2[["Replication number"]]), sep="|"), dkey)],
 		DAP = as.integer(r2$Days),
 		depth_top = 0,
 		depth_bottom = 15,
@@ -166,8 +112,7 @@ This dataset shows the seven most promising isolates of Streptomyces (BCA-546,BC
 		soil_P_method = "Olsen"
 	)
 
-	long1 <- merge(l1, lsoil, by = c("record_id", "DAP"), all = TRUE)
-	dlong <- carobiner::bindr(long1, l2)
+	dlong <- merge(l1, lsoil, by = c("record_id", "DAP"), all = TRUE)
 	rownames(d) <- NULL
 	rownames(dlong) <- NULL
 
