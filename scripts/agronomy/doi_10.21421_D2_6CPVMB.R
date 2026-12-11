@@ -137,9 +137,9 @@ This data set contains replicated observations of selected bacterial isolates (V
 		nodule_plant = as.numeric(rp[["Nodule number plant"]]),
 		nodule_weight = as.numeric(rp[["Nodule weight"]]),
 		leaf_area = as.numeric(rp[["Leaf area"]]),
-		plant_height = as.numeric(rp[["Plant height"]]),
+		plant_height = as.numeric(rp[["Plant height"]])
 		#root_length = as.numeric(rp[["Root length"]]),
-		#root_volume = as.numeric(rp[["Root volume"]])
+		#root_volume = as.numeric(rp[["Root volume"]]),
 		#pod_density = as.numeric(rp[["Pod number"]])# plot area needed
 	)
 	
