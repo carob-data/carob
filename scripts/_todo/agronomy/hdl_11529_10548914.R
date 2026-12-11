@@ -58,9 +58,9 @@ The Indo-Gangetic Plains (IGP) in north-west (NW) India are facing a severe decl
 		design = "RCBD",
 		data_type = "experiment",
 		treatment_vars = "N_fertilizer;land_prep_method;irrigation_method;residue_prevcrop_used",
-		response_vars = "yield;y_residue;y_total;cob_density;seed_weight;cob_length_;cob_girth_;kernel_rows_;grains_per_row_;grains_per_cob_;grain_N_uptake_;residue_N_uptake_",
-		carob_contributor = "Kudzaishe M. Muzata",
-		carob_date = "2026-12-11",
+		response_vars = "yield;y_residue;y_total",
+		carob_contributor = "",
+		carob_date = "2026-??-??",
 		carob_LLM = "Gemini 4 Neon; Claude Sonnet 5.5",
 		carob_completion = 80,
 		carob_effort = 3
