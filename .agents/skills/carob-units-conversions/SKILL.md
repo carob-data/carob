@@ -1,0 +1,74 @@
+---
+name: carob-units-conversions
+description: >-
+  Convert agricultural measurements, yields, fertilizers, tissue nutrients,
+  dates, prices, and per-plot/per-plant observations into Carob standard units
+  and handle numeric missing-value sentinels. Use when mapping numeric, date,
+  yield, fertilizer, nutrient, or price columns in a Carob script.
+---
+
+# Carob Units, Conversions & Data Cleaning
+
+Comment all non-obvious conversions and assumptions in code, and include URLs for external reference values.
+
+## Yield & Moisture
+
+- **`yield`**: `kg/ha` fresh weight of `yield_part` (`t/ha * 1000`); compute `production / area` when both are given.
+- **`yield_moisture`** (%): check whether the reported yield is adjusted to a standard moisture or is as harvested, and record the moisture of the reported yield.
+- **Do not provide `yield_isfresh` if `yield_moisture` is provided.**
+- Only use `yield_isfresh` when `yield_moisture` is unknown (`NA`):
+  - `TRUE` if yield is known to be fresh weight (any moisture `> 0%`)
+  - `FALSE` only if `0%` moisture (dry matter)
+  - `NA` if unknown (when `yield_moisture` is all `NA`, `carobiner` checks require `yield_isfresh`)
+- When yield is already adjusted to a standard moisture (e.g. 12.5% or 15% in maize), drop the raw harvest grain-moisture column into `## NOT PROCESSED` — do **not** map it to `yield_moisture`, `storage_moisture`, or a new `grain_moisture` variable.
+- **Gross vs. marketable yield**: if both are reported, `yield` is gross yield and `yield_marketable` is marketable yield; check which is available for each treatment.
+- **Dry-matter yields**: never attach fresh `100 - DM%` to a dry-matter yield. Set `yield_moisture = 0` and omit `yield_isfresh`. Use `dmy_total` / `dmy_residue` / `yield_dry` (or `y_total` / `y_residue` if fresh vs. dry is unstated).
+- **Equivalent yields (REY, MEY)**: never put price-scaled equivalent yields in `yield` for non-reference crops; use a dedicated column (e.g. `rice_equivalent_yield_`).
+
+## Area & Per-Plot / Per-Plant Weights
+
+- **Area**: `ha` (`1 acre = 0.4046863 ha`).
+- **No per-plot / per-plant weights**: normalize weights and counts to per-ha using plot area or `plant_density`, and keep `*_density` so per-plant values remain recoverable.
+- If area/density is absent, drop `g/plant` / `mg/plant` weights and raw per-plot counts (e.g. harvested plants/ears or Striga counts per plot) and list them in `## NOT PROCESSED`. Keep only explicit terminag per-plant variables (e.g. `nodule_plant`, `seed_weight`).
+
+## Fertilizer
+
+- Report elemental `N_fertilizer`, `P_fertilizer`, `K_fertilizer`, `S_fertilizer`, and `lime` in `kg/ha`:
+  - `P = P2O5 / 2.29`
+  - `K = K2O / 1.2051`
+  - Product nutrient fractions live in terminag's `values/values_fertilizer_type.csv`.
+- **A control / "no fertilizer" / "none" level is `0`, never `NA`.**
+- An unmentioned nutrient is `0` only when the full fertilizer regime is described.
+- If both product rate and nutrient rate are given, infer the hydrate/form consistently. If they contradict each other, leave `NA` and quote both in `## ISSUES`.
+- Keep math simple (`rate * fraction`; sum split applications or place splits in `long` — never multiply a nutrient fraction by a grand total across products).
+
+## Tissue Nutrient Concentration vs. Uptake
+
+- Terminag `grain_N`, `residue_N`, `leaf_N`, `grain_Zn`, … are **concentrations** (usually `mg/g`).
+- Do **not** invent `grain_N_uptake_`, `residue_N_uptake_`, or `grain_Zn_uptake_` for `kg/ha` (or `g/ha`) uptake.
+- Convert uptake to concentration when mass is available:
+  - `grain_N = uptake_kg_ha / yield_kg_ha * 1000`
+  - `grain_Zn = uptake_g_ha / yield_kg_ha` (when uptake is in `g/ha`)
+- Prefer a reported concentration when both concentration and uptake are given.
+- Aboveground **uptake** (`kg/ha`) maps to `crop_N` / `crop_P` / `crop_K` (grain + residue uptake may be summed into `crop_N`).
+- Comment the conversion. If uptake and yield/biomass conflict, keep the reported concentration (or leave `NA`) and note in `## ISSUES`.
+
+## Dates & Timing
+
+- Use ISO strings: `"YYYY"`, `"YYYY-MM"`, or `"YYYY-MM-DD"`. Construct `"YYYY"` or `"YYYY-MM"` rather than leaving `NA` and inventing `*_month_`, unless the year is unknown.
+- Handle Excel serial dates with `as.Date(x, origin="1899-12-30")` or `carobiner::parse_dates()`; comment ambiguous dates.
+- Sanity-check chronological order and crop duration (`planting_date` → `emergence_date` → flowering/anthesis → `harvest_date`) for DD/MM vs. MM/DD swaps and 1–2 year typos. Fix verifiable swaps/typos with a `#` comment and `## ISSUES` note, or set biologically impossible dates to `NA`.
+- For relative timings, use `*_dap` (e.g. `fertilizer_dap`) when `planting_date` is unavailable; otherwise compute the calendar date.
+- Distinguish `emergence_date` / `DAE` from `planting_date` / `DAP`.
+
+## Prices
+
+- Include `currency` whenever `crop_price` is present.
+
+## Missing-Value Sentinels & Measured-Only Data
+
+- Beyond text `na.strings` (`"."`, `"- - -"`), inspect numeric columns for sentinel missing codes:
+  - `0` in coordinates, elevation, plant heights, or phenology days
+  - `0` or `-9` on 1–5 or 1–9 rating scales
+- Recode verified sentinels to `NA` with a `#` comment, while keeping genuine `0` yields (e.g. severe stress or crop failure).
+- **Measured data only**: drop simulated/modeled outputs and note why. Comment whether measurements are instantaneous or averaged (and over what period).

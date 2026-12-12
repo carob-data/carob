@@ -1,0 +1,81 @@
+---
+name: carob-test-and-submit
+description: >-
+  Test a Carob script in a clean R session, triage `carobiner::write_files()`
+  messages and R warnings, write header comment blocks, decide when to reject a
+  dataset, touch the script for `build_carob.bat`, and prepare commits and PRs.
+  Use when testing, finalizing, rejecting, or submitting a Carob script.
+---
+
+# Carob Testing, Header Comments & Submission
+
+## 1. Test in a Clean R Session
+
+```r
+devtools::load_all("<root>/carobiner")
+carob_script <- NULL; source("scripts/<group>/<dataset_id>.R")
+carob_script(path = "<root>/carob/carob")
+```
+
+## 2. Resolve `write_files()` Messages & R Warnings
+
+Inspect every message from `carobiner::write_files()` — many are false positives that should be accepted, while others expose real errors:
+
+- **`missing variables`**: add a real value if available; otherwise omit the column and list it in `## MISSING` (never add empty `NA`/`""` placeholder columns).
+- **`unknown variables`**: map to terminag if a term exists (see `carob-vocabulary`), or keep meaningful new variables with `_`-style names and document them in `## NEW VARIABLES`.
+- **`out of bounds`**: fix unit or calculation errors; **never set real outliers to `NA`** — keep them and, when many values are out of bounds, check *why* (few plots, median outside terminag limit, or treatment-driven) and state it in one short `## ISSUES` line.
+- **`bad datatype` / `empty` / `untrimmed`**: coerce explicitly and clean with `trimws()`.
+- **`NA detected`**: investigate and fix; never drop rows merely to silence it.
+- **`invalid terms`**: fix spelling/case variants; keep meaningful missing vocabulary values and list them in `## NEW VARIABLES` (do not replace with `"none"`/`"unknown"`). Join multiple values with `"; "` even if `multiple_allowed = "no"`. Use `"unknown"`, `"none"`, `"mixture"` only literally.
+- **Zero R warnings (especially `NAs introduced by coercion`)**: fix missing-value markers via `na.strings` / `na` at read time, or repair dirty strings (month names, embedded units, mixed units) before coercing. Never use `suppressWarnings()`, `suppressMessages()`, `options(warn=-1)`, `try()` swallowing, or numeric-only regex filters (`grepl("^[0-9.]+$", x)`) to hide warnings. Every remaining warning must be unavoidable and explained in `#` and `## ISSUES`.
+
+## 3. Header Comment Blocks
+
+Keep each `## ISSUES` and `## NOTES` entry to **one concise line** (put settled facts and detailed evidence in inline `#` code comments, not `## ISSUES`):
+
+- **`## ISSUES`** *(most important)*: succinct items needing human action/judgment or worrisome data-quality issues. Omit settled facts, routine implementation notes, and raw `write_files()` output.
+- **`## NEW VARIABLES`** *(most important)*: new variables (meaning + unit) and unmatched vocabulary values.
+- **`## MISSING`**: required variables genuinely unavailable from data, codebook, or paper.
+- **`## NOTES`** *(less critical)*: brief summary of non-obvious decisions/quirks; omit obvious code narration.
+- **`## NOT PROCESSED`**: possibly relevant raw columns/sheets/files left out and why (skip purely administrative or already-used columns).
+
+Formatting rules:
+- Do not refer to `ISSUES` by number in code comments.
+- Put non-trivial comments on their own line above the code.
+
+## 4. Final Self-Check
+
+Before handing off, verify:
+- No assumed `irrigated`, `on_farm`, or `season` ("implied" is not "stated").
+- Paper-only constants are restricted to the exact rows reported.
+- `treatment_vars`, `response_vars`, and `## NEW VARIABLES` match the exact column names in `d`.
+- Integrity checks passed: key match and row counts after merges, `setdiff()` after lookups/recodes, `anyDuplicated()` on `plot_id` and `long` keys.
+
+## 5. Post-Test Touch (`build_carob.bat`)
+
+`build_carob.bat` runs `carobiner::make_carob(..., cache=TRUE)`, skipping scripts whose `data/clean/` output is newer than the `.R` file. After the **final** test run of any modified script in `scripts/<group>/`, touch it so its `mtime` is newer than the test output (exempt: `_todo/`, `_draft/`, `_pending/`, `_rejected/`, `_AI/`):
+
+```powershell
+(Get-Item <path-to-script.R>).LastWriteTime = Get-Date   # Windows PowerShell (or `touch` on Unix)
+```
+
+## 6. Folders, Rejecting Datasets & PR Conventions
+
+- **Folders**:
+  - `scripts/_draft/<group>/` — work in progress
+  - `scripts/<group>/<dataset_id>.R` — finished scripts (compiled by `make_carob()`)
+  - `scripts/_rejected/<group>/` — rejected datasets
+  - `scripts/_AI/_rejected/` — auto-rejected queue
+  - Do **not** add new files to `_pending/` — use `_rejected/` instead.
+  - Move finished scripts out of `_draft/`, and always use `git mv` (never delete) when moving files out of `_todo/`.
+- **Rejecting datasets**: move to `scripts/_rejected/<group>/` and add a clear `## REJECTED` reason in the script header if:
+  - Data are unreadable
+  - Data were collected in a lab/greenhouse rather than field (exception: greenhouse variety-trait experiments are OK)
+  - Treatment variables or randomization keys are missing from the data
+  - Surveys lack quantitative georeferences
+  - Both location and planting date are missing
+  Explain why in the PR.
+- **Commits & PRs**:
+  - One dataset per PR on a branch named after the script; push review fixes to the same PR/branch.
+  - Commit message: `<new|edited> <group> script <uri>`.
+  - PR message: very succinct — 1 line per `## ISSUES` / `## NEW VARIABLES` item (or `_rejected` reason) plus remaining `write_files()` messages and why acceptable; no boilerplate.
