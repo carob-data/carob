@@ -2,6 +2,7 @@
 # license: GPL (>=3)
 
 ## NOTES
+# Household-head characteristics are from the household module matched by survey household ID.
 # CPWF-IFAD baseline household survey (2006), Luang Prabang, Laos; districts Xiengngen (village Silalek) and Pak Ou (village Fay), ~150 farmers.
 # Sheets are "Excel forms" with several header rows; short variable names are in the last header row.
 # Main records: "Landhold & Landuse.xls" sheet "Landuse" (lowland 2005 and upland parcels 2001-2005). One row per household x environment x year x season x parcel x plot x crop.
@@ -10,6 +11,9 @@
 # Fertilizer from "Rice input.xls" sheet RMatInput (rice, 2005), merged by district, farmer, land type, season, parcel and plot.
 # FertType1 was typed as N-P-K grade and Excel turned it into a time: "46:00:00" and 1.9166667 (= 46 hours) are urea 46-0-0; "16:20:00" is 16-20-0 (code description).
 # 16-20-0 taken as N-P2O5-K2O grade; P = P2O5 / 2.29.
+
+## MISSING
+# Unreported: irrigated.
 
 ## ISSUES
 # No coordinates. Georeference villages Silalek (Xiengngen district) and Fay (Pak Ou district), Luang Prabang province. Check adm2 spellings against GADM.
@@ -49,19 +53,21 @@ This farm household survey is an activity under the socio-economic component of 
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 35,
 		carob_effort = 0
 	)
 
 	f1 <- ff[basename(ff) == "Landhold & Landuse.xls"]
 	f2 <- ff[basename(ff) == "Rice input.xls"]
+	fHh <- ff[basename(ff) == "HHInfo.xls"]
 	r1 <- carobiner::read.excel(f1, sheet="Landuse", skip=9)
 	r2 <- carobiner::read.excel(f2, sheet="RMatInput", skip=7)
+	rHh <- carobiner::read.excel(fHh, sheet="HHInfo", skip=6, col_types="text")
 
 	# Crop code 3 (Job's tears) is not in terminag values_crop; set crop to NA and retain crop_label_
 	crops <- c("1"="rice", "2"="maize", "4"="sesame", "5"="banana", "7"="soybean", "8"="groundnut", "11"="cucumber")
@@ -126,12 +132,23 @@ This farm household survey is an activity under the socio-economic component of 
 	d$trial_id <- d$hhid
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d$irrigated <- NA
 	d$yield_part <- "grain"
 	d$yield_part[is.na(d$crop)] <- NA
 	d$yield_part[d$crop %in% c("banana", "cucumber")] <- "fruit"
 	d$yield_part[d$crop %in% c("groundnut")] <- "pod"
 	d$yield_part[d$crop %in% c("sesame", "soybean")] <- "seed"
+
+	# Retain a household-level value only when the source has one distinct head record.
+	dHh <- data.frame(
+		hhid = paste(rHh$District, rHh$Farmer, sep="-"),
+		age = as.numeric(rHh$HdAge),
+		sex = unname(c("1"="male", "2"="female")[trimws(rHh$HdGender)]),
+		education_years = as.numeric(rHh$HdEducYrs)
+	)
+	dHh <- unique(dHh[!is.na(dHh$hhid), ])
+	repeated <- duplicated(dHh$hhid) | duplicated(dHh$hhid, fromLast=TRUE)
+	dHh <- dHh[!repeated, ]
+	d <- merge(d, dHh, by="hhid", all.x=TRUE, sort=FALSE)
 
 	carobiner::write_files(path, meta, d)
 }

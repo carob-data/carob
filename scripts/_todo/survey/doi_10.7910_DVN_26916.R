@@ -37,6 +37,7 @@
 #   out of bounds N_fertilizer (to 1128) and S_fertilizer, yield 50000 (tiny plot areas); duplicate records (hh 288).
 
 ## NEW VARIABLES
+# farming_experience: years spent farming, as defined in the coding manual.
 # seeding_type_: dry seeded, wet seeded or dibbled for direct-seeded plots (dmethod)
 # percent_irrigated_: percentage of the plot that is irrigated (birrigated), %
 
@@ -60,11 +61,11 @@ This study in general aims to look at the impacts of drought on rice production,
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 35,
 		carob_effort = 0
 	)
@@ -118,6 +119,8 @@ This study in general aims to look at the impacts of drought on rice production,
 	j <- match(d$hhid, hd$hhid)
 	d$sex <- c("male", "female")[hd$sex[j]]
 	d$age <- hd$age[j]
+	d$education_years <- hd$education[j]
+	d$farming_experience <- hd$farmexp[j]
 
 	## planting date
 	k61 <- paste(r61$hhid, r61$ssid, r61$f1parcel, r61$f1plot)

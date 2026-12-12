@@ -2,6 +2,7 @@
 # license: GPL (>=3)
 
 ## NOTES
+# Household-head characteristics are from the household module matched by survey household ID.
 # Nationwide survey of 769 rice farmers in 38 villages of 19 municipalities in 19 provinces, on rice cultivar diversity and yield losses.
 # DUPLICATION: doi:10.7910/DVN/EA8PTP ("Land use, livelihoods and rice variety diversity...") uses "the same data set" (its Project Details); its Landholdings.xls is a cleaned, coded version of the LANDHOLDING sheet used here (same RECNO, same parcels). A human should decide which of the two to keep; EA8PTP has the crop areas filled in that are 0 or missing here.
 # Records are parcel x season from sheet LANDHOLDING of "allfiles-as of dec905.xls": crop 1 = wet season, crop 2 = dry season; only rice records are included.
@@ -54,14 +55,15 @@ A survey covering 19 major rice-producing provinces in the Philippines was condu
 		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 40,
 		carob_effort = 0
 	)
 
 	f <- ff[basename(ff) == "allfiles-as of dec905.xls"]
 	r <- carobiner::read.excel(f, sheet="LANDHOLDING", col_types="text")
+	rHh <- carobiner::read.excel(f, sheet="BASICNFO", col_types="text")
 	r <- r[!is.na(r$RECNO), 1:51]
 
 	num <- function(x) {
@@ -144,9 +146,27 @@ A survey covering 19 major rice-producing provinces in the Philippines was condu
 	d$geo_from_source <- FALSE
 	d$crop <- "rice"
 	d$yield_part <- "grain"
-	d$trial_id <- paste(d$hhid, d$season, sep="_")
+	d$trial_id <- paste(d$hhid, d$season, d$field_id, sep="_")
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
+
+	# Retain a household-level value only when the source has one distinct head record.
+	rHead <- rHh[rHh$RELHEAD %in% "1", ]
+	# Record schooling descriptions without converting them to guessed years.
+	school <- trimws(rHead$EDUC)
+	school_text <- tolower(school) %in% c("hs grad", "elem", "theology", "jr sec", "hs lev", "col lev")
+	school[school %in% c("-", "-99", "99", "do not know")] <- NA_character_
+	dHh <- data.frame(
+		hhid = trimws(rHead$RECNO),
+		age = as.numeric(rHead$AGE),
+		sex = unname(c("1"="male", "2"="female")[trimws(rHead$SEX)]),
+		education = ifelse(school_text, school, NA_character_),
+		education_years = as.numeric(replace(school, school_text, NA_character_))
+	)
+	dHh <- unique(dHh[!is.na(dHh$hhid), ])
+	repeated <- duplicated(dHh$hhid) | duplicated(dHh$hhid, fromLast=TRUE)
+	dHh <- dHh[!repeated, ]
+	d <- merge(d, dHh, by="hhid", all.x=TRUE, sort=FALSE)
 
 	carobiner::write_files(path, meta, d)
 }

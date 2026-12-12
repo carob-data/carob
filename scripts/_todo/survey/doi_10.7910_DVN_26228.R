@@ -12,6 +12,9 @@
 # Ageseedling (dry season, days) is used as transplanting_days for transplanted fields.
 # Farmer characteristics (age, sex, household size, education) are from the wet season GENERAL INFO and attached to the wet season records only.
 
+## MISSING
+# Unreported: yield_moisture, irrigated.
+
 ## ISSUES
 # No coordinates; province (adm1), municipality (adm2) and barangay (location) given. Human must georeference.
 # Fertilizer: applications with unknown grade (e.g. "Granular", "Nitrogen 45") have 0 or NA nutrients in the source; a household-season total is NA if any application is NA.
@@ -24,8 +27,8 @@
 # Not mapped: labour and costs per activity, land preparation, irrigation, seedbed, weeding, handpicking, capital, farm investment, parcels/tenure, pest knowledge/management/health questions, training.
 
 ## NEW VARIABLES
+# household_irrigation_fee: recorded wet- or dry-season household irrigation fee (PHP).
 # seedbed_method_: method of seedbed preparation (dapog, wet bed, dry bed)
-# education_years_: education of the respondent (years)
 # insecticide_ai_, herbicide_ai_, fungicide_ai_, molluscicide_ai_, rodenticide_ai_: active ingredients (or brand names) as given
 # rodenticide_used_: was a rodenticide used
 # molluscicide_amount_, rodenticide_amount_: active ingredient applied (kg/ha), summed over applications
@@ -45,7 +48,7 @@
 # HARVESTING.xlsx: not read. sheet HARVESTING: ID, HARVACT, HR1DATE, HR1POWER, HR1OWN, HR1RENT, HR1RMODE, HR1LI, HR1LIP, HR1FM, HR1FF, HR1FDAY, .... Observation records are missing from d until this file is standardized.
 # HARVESTING_1.xlsx: not read. sheet HARVESTING: ID, htActivity, htDate, htpower, htmachine, htrental, htmode, htfuel, htfperm, htfperf, htfperday, htfperave, .... Observation records are missing from d until this file is standardized.
 # IRRIGATION.xlsx: not read. sheet IRRIGATION: ID, irrigation, IRRIG, IRRRD1, IRRRD2, IRRRD3, IRRKM, IRRFEEW, PUMP, PUMPNO, PUMPOWN, PUMPRENT, .... Observation records are missing from d until this file is standardized.
-# IRRIGATION_1.xlsx: not read. sheet IRRIGATION: ID, Source, Irrigfeedry, Irrigfeewet, Pumpused, Notimes, Pumpown, Rental, Mode, Totalfuel, Fpersonm, Fpersonf, .... Observation records are missing from d until this file is standardized.
+# IRRIGATION_1.xlsx: irrigation source, pump use and ownership, rental, fuel, and labour fields.
 # LAND PREP.xlsx: not read. sheet LAND PREP: ID, LandPrep, AREA, L1DATE, L1POWER, L1OWN, L1RENT, L1RMODE, L1LI, L1LIP, L1FM, L1FF, .... Observation records are missing from d until this file is standardized.
 # LAND PREP_1.xlsx: not read. sheet LAND PREP: ID, LActivity, LDateDBT, Lpower, Lmachine, Lrental, Lmode, Lfuel, Flperm, Flperf, Flperday, Flperave, .... Observation records are missing from d until this file is standardized.
 # PEST KNOWLEDGE 1.xlsx: not read. sheet PEST KNOWLEDGE 1: ID, 21benefit, 21risk. Observation records are missing from d until this file is standardized.
@@ -80,16 +83,18 @@ This is a follow-up survey on Rola & Pingali's 1989/90 pesticide health cost stu
 		design = "quota sample of 151 rice farm households, randomly selected from lists of the Municipal Agriculturists",
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 35,
 		carob_effort = 0
 	)
 
 	rd <- function(name) carobiner::read.excel(ff[basename(ff) == name])
+	fIrrigation <- ff[basename(ff) == "IRRIGATION_1.xlsx"]
+	rIrrigation <- carobiner::read.excel(fIrrigation, col_types="text")
 
 	vsum <- function(id, x, ids) {
 		s <- tapply(x, id, sum)
@@ -182,7 +187,7 @@ This is a follow-up survey on Rola & Pingali's 1989/90 pesticide health cost stu
 		age = g$AGE[gi],
 		farmer_gender = unname(c(M="male", F="female")[g$SEX[gi]]),
 		hh_size = g$HHSIZE[gi],
-		education_years_ = g$EDUC[gi],
+		education_years = g$EDUC[gi],
 		field_size = p$AREA,
 		yield = p$YIELD,
 		crop_price = p$PRICE,
@@ -220,7 +225,7 @@ This is a follow-up survey on Rola & Pingali's 1989/90 pesticide health cost stu
 		age = NA,
 		farmer_gender = NA,
 		hh_size = NA,
-		education_years_ = NA,
+		education_years = NA,
 		field_size = p1$Area,
 		yield = p1$YIELD,
 		crop_price = p1$PRICE,
@@ -245,12 +250,10 @@ This is a follow-up survey on Rola & Pingali's 1989/90 pesticide health cost stu
 	d$country <- "Philippines"
 	d$crop <- "rice"
 	d$yield_part <- "grain"
-	d$yield_moisture <- as.numeric(NA)
 	d$yield_isfresh <- TRUE
 	d$currency <- "PHP"
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d$irrigated <- NA
 	geo <- data.frame(
 		adm1 = c("Laguna", "Nueva Ecija", "Quezon"),
 		latitude = c(14.269, 15.578, 14.031),
@@ -258,6 +261,19 @@ This is a follow-up survey on Rola & Pingali's 1989/90 pesticide health cost stu
 	)
 	d <- merge(d, geo, by="adm1", all.x=TRUE)
 	d$geo_from_source <- FALSE
+
+	# The fees are household-level observations. The module supplies no
+	# parcel allocation for converting them to field-specific costs.
+	fee <- function(x) as.numeric(replace(x, tolower(trimws(x)) %in% "no", "0"))
+	dFees <- unique(rbind(
+		data.frame(hhid = rIrrigation$ID, season = "wet",
+			household_irrigation_fee = fee(rIrrigation$Irrigfeewet)),
+		data.frame(hhid = rIrrigation$ID, season = "dry",
+			household_irrigation_fee = fee(rIrrigation$Irrigfeedry))
+	))
+	keys <- c("hhid", "season")
+	repeated <- duplicated(dFees[keys]) | duplicated(dFees[keys], fromLast=TRUE)
+	d <- merge(d, dFees[!repeated & !is.na(dFees$hhid), ], by=keys, all.x=TRUE, sort=FALSE)
 
 	carobiner::write_files(path, meta, d)
 }

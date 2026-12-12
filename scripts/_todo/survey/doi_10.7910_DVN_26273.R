@@ -2,6 +2,7 @@
 # license: GPL (>=3)
 
 ## NOTES
+# Age, sex and schooling are the roster respondent values joined by farmer ID.
 # STRASA baseline household survey, Bangladesh, 500 households (Project details.xlsx: year 2008; data collection 2008 in Dataverse metadata).
 # Codebook: "STRASA_Baseline Var Lists.xls" (sheet "Variable labels"). Area in ha, production in kg, prices in Taka/kg.
 # Two record types are combined in d, identified by survey_module_:
@@ -77,16 +78,18 @@ STRASA = Stress Tolerant Rice for poor farmers in Africa and South Asia (Banglad
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 45,
 		carob_effort = 0
 	)
 
+	fHh <- ff[basename(ff) == "tbl01hhinfo.xls"]
 	rd <- function(name) carobiner::read.excel(ff[basename(ff) == name], guess_max=100000)
+	rHh <- carobiner::read.excel(fHh, col_types="text")
 	rS <- rd("tbl00surveyinfo.xls")
 	rH <- rd("tbl02landholding.xls")
 	rU <- rd("tbl03landuse.xls")
@@ -248,6 +251,20 @@ STRASA = Stress Tolerant Rice for poor farmers in Africa and South Asia (Banglad
 	d$is_survey <- TRUE
 	d$geo_from_source <- FALSE
 	d <- unique(d)
+
+	# Use the respondent row in the household roster. Multiple conflicting
+	# respondent records are left missing instead of selecting the first.
+	rRespondent <- rHh[tolower(trimws(rHh$relation)) %in% "respondent", ]
+	dHh <- unique(data.frame(
+		hhid = trimws(as.character(rRespondent$farmerid)),
+		age = as.numeric(rRespondent$age),
+		sex = tolower(trimws(rRespondent$sex)),
+		education_years = as.numeric(rRespondent$educyears)
+	))
+	dHh <- dHh[!is.na(dHh$hhid) & nzchar(dHh$hhid), ]
+	repeated <- duplicated(dHh$hhid) | duplicated(dHh$hhid, fromLast=TRUE)
+	dHh <- dHh[!repeated, ]
+	d <- merge(d, dHh, by="hhid", all.x=TRUE, sort=FALSE)
 
 	carobiner::write_files(path, meta, d)
 }

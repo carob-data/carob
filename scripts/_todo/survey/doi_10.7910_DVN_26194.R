@@ -2,6 +2,7 @@
 # license: GPL (>=3)
 
 ## NOTES
+# Respondent age, sex and schooling are joined by workbook suffix and farmer number.
 # Household survey (2010) of rice farmers in Cambodia, Pakistan and Sri Lanka. The 290 files are 30 survey
 # tables, most split into up to 11 files (no suffix and suffixes _1 to _10), one per survey area:
 # Cambodia (none, _1 to _4), Philippines (_5), Pakistan (_6), Sri Lanka (_7 to _10).
@@ -53,17 +54,7 @@
 # tbl00surveyinfo_7.xlsx: not read. sheet tbl00surveyinfo: farmerid, country, institution, respondent, interviewdate, district, village, submergence, drought, salinity_coastal, salinity_inland, distance, .... Observation records are missing from d until this file is standardized.
 # tbl00surveyinfo_8.xlsx: not read. sheet tbl00surveyinfo: farmerid, country, institution, respondent, interviewdate, district, village, submergence, drought, salinity_coastal, salinity_inland, distance, .... Observation records are missing from d until this file is standardized.
 # tbl00surveyinfo_9.xlsx: not read. sheet tbl00surveyinfo: farmerid, country, institution, respondent, interviewdate, district, village, submergence, drought, salinity_coastal, salinity_inland, distance, .... Observation records are missing from d until this file is standardized.
-# tbl01hhinfo_x.xlsx: not read. sheet tbl01hhinfo_x: farmerid, hhmember, relation, age, sex, educyear, primoccup, secoccup, comments. Observation records are missing from d until this file is standardized.
-# tbl01hhinfo_x_1.xlsx: not read. sheet tbl01hhinfo_x: farmerid, hhmember, relation, age, sex, educyear, primoccup, secoccup, comments. Observation records are missing from d until this file is standardized.
-# tbl01hhinfo_x_10.xlsx: not read. sheet tbl01hhinfo_x: farmerid, hhmember, relation, age, sex, educyear, primoccup, secoccup, comments. Observation records are missing from d until this file is standardized.
-# tbl01hhinfo_x_2.xlsx: not read. sheet tbl01hhinfo_x: farmerid, hhmember, relation, age, sex, educyear, primoccup, secoccup, comments. Observation records are missing from d until this file is standardized.
-# tbl01hhinfo_x_3.xlsx: not read. sheet tbl01hhinfo_x: farmerid, hhmember, relation, age, sex, educyear, primoccup, secoccup, comments. Observation records are missing from d until this file is standardized.
-# tbl01hhinfo_x_4.xlsx: not read. sheet tbl01hhinfo_x: farmerid, hhmember, relation, age, sex, educyear, primoccup, secoccup, comments. Observation records are missing from d until this file is standardized.
 # tbl01hhinfo_x_5.xlsx: not read. sheet tbl01hhinfo_x: farmerid, hhmember, relation, age, sex, educyear, primoccup, secoccup, comments. Observation records are missing from d until this file is standardized.
-# tbl01hhinfo_x_6.xlsx: not read. sheet tbl01hhinfo_x: farmerid, relation, age, sex, educyear, primoccup, secoccup, comments. Observation records are missing from d until this file is standardized.
-# tbl01hhinfo_x_7.xlsx: not read. sheet tbl01hhinfo_x: farmerid, hhmember, relation, age, sex, educyear, primoccup, secoccup, comments. Observation records are missing from d until this file is standardized.
-# tbl01hhinfo_x_8.xlsx: not read. sheet tbl01hhinfo_x: farmerid, hhmember, relation, age, sex, educyear, primoccup, secoccup, comments. Observation records are missing from d until this file is standardized.
-# tbl01hhinfo_x_9.xlsx: not read. sheet tbl01hhinfo_x: farmerid, hhmember, relation, age, sex, educyear, primoccup, secoccup, comments. Observation records are missing from d until this file is standardized.
 # tbl02landholding_x.xlsx: not read. sheet tbl02landholding_x: farmerid, parcel, plot, landtype, area, soiltype, salinity_aman, salinity_boro, tenure, irrigsource, areaws, areaws2, .... Observation records are missing from d until this file is standardized.
 # tbl02landholding_x_1.xlsx: not read. sheet tbl02landholding_x: farmerid, parcel, plot, landtype, area, soiltype, salinity_aman, salinity_boro, tenure, irrigsource, areaws, areaws2, .... Observation records are missing from d until this file is standardized.
 # tbl02landholding_x_10.xlsx: not read. sheet tbl02landholding_x: farmerid, parcel, plot, landtype, area, soiltype, tenure, tenure_maha, tenure_yala, irrigsource, areaws, areads, .... Observation records are missing from d until this file is standardized.
@@ -352,13 +343,15 @@ Green Super Rice for the Resource Poor of Asia and Africa (GSR) - Phase 1
 		response_vars = "yield",
 		notes = "Yield is farmer-reported production per reported area",
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 35,
 		carob_effort = 0
 	)
 
 	sfx <- c("", paste0("_", c(1:4, 6:10)))
+	fHh <- ff[match(paste0("tbl01hhinfo_x", sfx, ".xlsx"), basename(ff))]
+	rHh <- lapply(fHh, carobiner::read.excel, col_types="text")
 
 	get_file <- function(s) {
 		f4 <- ff[basename(ff) == paste0("tbl04aricevariety_x", s, ".xlsx")]
@@ -425,6 +418,21 @@ Green Super Rice for the Resource Poor of Asia and Africa (GSR) - Phase 1
 	d <- merge(d, geo, by="country", all.x=TRUE)
 	d$geo_from_source <- FALSE
 	d <- unique(d)
+
+	# Farmer numbers are local to the workbook. Use the same suffix as the crop module.
+	dHh <- Map(function(x, suffix) {
+		x <- x[tolower(trimws(x$relation)) %in% "respondent" & !is.na(x$farmerid), ]
+		data.frame(
+			hhid = paste0("f", suffix, "_", x$farmerid),
+			age = as.numeric(x$age),
+			sex = tolower(trimws(x$sex)),
+			education_years = as.numeric(x$educyear)
+		)
+	}, rHh, sfx)
+	dHh <- unique(do.call(rbind, dHh))
+	repeated <- duplicated(dHh$hhid) | duplicated(dHh$hhid, fromLast=TRUE)
+	d <- merge(d, dHh[!repeated, ], by="hhid", all.x=TRUE, sort=FALSE)
+	d$trial_id <- make.unique(paste(d$trial_id, d$season_local_, sep="_"))
 
 	carobiner::write_files(path, meta, d)
 }

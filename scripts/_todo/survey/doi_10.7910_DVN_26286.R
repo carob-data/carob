@@ -4,9 +4,9 @@
 ## NOTES
 # IRRI survey of agriculture and livelihood in 4 villages of Ayeyarwady division, Myanmar, 2004 round (same villages as the 1996 round, doi:10.7910/DVN/26287).
 # Used Parcel04.xls and Cost&Return04.xls (Excel 2.1 / BIFF2 files, read with a small reader below). Codes from "Documentation of 2004 survey.xls".
-# Two record types are combined in d (record_type_):
-#  "parcel": Parcel04, one row per parcel x season (wet, dry) with a crop; all crops. HAR is yield in baskets/acre (median 50 for rice, not correlated with area).
-#  "cost_return": Cost&Return04, one row per household x rice season with inputs and production; rows with SEASON 0 (no rice) dropped.
+# Parcel and cost-and-return modules are joined by household, village, crop and season.
+# Parcel module: Parcel04, one row per parcel x season (wet, dry) with a crop; all crops. HAR is yield in baskets/acre (median 50 for rice, not correlated with area).
+# Cost-and-return module: Cost&Return04, one row per household x rice season with inputs and production; rows with SEASON 0 (no rice) dropped.
 # Rice production is converted with the standard Myanmar paddy basket of 46 lb = 20.87 kg; 1 acre = 0.4046863 ha.
 # Fertilizer is in bags. Bag = 50 kg: the household file HHData04 gives urea in kg/ha (urh), which equals Cost&Return04 urea bags x 50 / area. Urea 46% N, TSP 19.23% P, MOP (KCl) 49.8% K.
 # Rice variety names decoded from the Cost&Return "VARIETY" code list; Vrty = MV/TV rice -> variety_type modern/traditional.
@@ -22,11 +22,10 @@
 # OTHERF ("other fertilizer", bags) has unknown composition: kept as other_fertilizer_bags_ (per ha), not included in N/P/K.
 # Planting/harvest month and week are given without year; kept as new variables, no planting_date.
 # FYM in carts (cart weight unknown): kept as FYM_carts_ (per ha).
-# Cost&Return rows cannot be linked to a specific parcel (no parcel id).
-# Unmapped: HHData04 (household aggregates, income, capital), Member04 (members), straw/bran by-product values, land tax, wage rates.
+# Two household-season budgets have no matching parcel and are retained without a field ID.
+# Unmapped: HHData04 (income, capital and other household aggregates), Member04 (members), straw/bran by-product values, land tax, wage rates.
 
 ## NEW VARIABLES
-# record_type_: "parcel" (Parcel04) or "cost_return" (Cost&Return04)
 # crop_label_: original crop label
 # yield_baskets_acre_: reported yield in baskets per acre (all crops)
 # planting_month_, planting_week_: month (1-12) and week (1-4) of planting, year not given
@@ -61,16 +60,17 @@ To assess the changes that took place in agriculture and socio-economic conditio
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 40,
 		carob_effort = 0
 	)
 
 	f1 <- ff[basename(ff) == "Documentation of 2004 survey.xls"]
+	fHh <- ff[basename(ff) == "HHData04.xls"]
 	# value labels from the codebook: variable name (filled down), code, label (last column)
 	codes <- function(sheet, var) {
 		r <- carobiner::read.excel(f1, sheet=sheet, col_names=FALSE)
@@ -94,6 +94,7 @@ To assess the changes that took place in agriculture and socio-economic conditio
 
 	## Parcel04
 	r1 <- carobiner::read.excel(ff[basename(ff) == "Parcel04.xls"])
+	rHh <- carobiner::read.excel(fHh)
 	crops <- codes("Parcel_val", "CROP1/CROP2")
 	crops$crop <- c("rice", "maize", "groundnut", "sesame", "mustard", NA, "cowpea", "mung bean", "black gram", "chili pepper", "onion", "garlic", "potato", "tobacco", "sugarcane", "cassava", "sweetpotato", "coconut", NA, "jute", "banana", "fruit", "betel", NA, "bitter gourd", "vegetable", "sunflower")[match(crops$code, 1:27)]
 	why <- codes("Parcel_val", "WHY1/WHY2")
@@ -122,7 +123,6 @@ To assess the changes that took place in agriculture and socio-economic conditio
 	d1$expected_yield <- ifelse(rice, d1$normal * basket / acre, NA)
 	d1$field_id[d1$field_id == "."] <- NA
 	d1$crop_code <- d1$normal <- NULL
-	d1$record_type_ <- "parcel"
 
 	## Cost&Return04 (rice only)
 	r2 <- carobiner::read.excel(ff[basename(ff) == "Cost&Return04.xls"])
@@ -168,9 +168,20 @@ To assess the changes that took place in agriculture and socio-economic conditio
 	d2$OM_used <- r2$FYM > 0
 	d2$OM_type <- ifelse(r2$FYM > 0, "farmyard manure", NA)
 	d2$crop_price[d2$crop_price == 0] <- NA
-	d2$record_type_ <- "cost_return"
 
-	d <- carobiner::bindr(d1, d2)
+	# Parcel measurements take precedence. Cost-and-return rates describe
+	# the household's crop for that season and are shared across its parcels.
+	keys <- c("hhid", "village", "season", "crop")
+	shared <- setdiff(intersect(names(d1), names(d2)), keys)
+	d2 <- unique(d2)
+	d <- merge(d1, d2, by=keys, all=TRUE, sort=FALSE, suffixes=c("", ".budget"))
+	for (nm in shared) {
+		budget <- paste0(nm, ".budget")
+		missing <- is.na(d[[nm]])
+		d[[nm]][missing] <- d[[budget]][missing]
+		d[[budget]] <- NULL
+	}
+	d$trial_id <- make.unique(paste(d$hhid, d[["season"]], d$crop, d$field_id, sep="-"))
 	d$yield_part <- NA
 	d$yield_part[d$crop %in% c("rice", "maize")] <- "grain"
 	d$yield_part[d$crop %in% c("sesame", "mustard", "sunflower", "black gram", "mung bean", "cowpea", "groundnut")] <- "seed"
@@ -183,6 +194,16 @@ To assess the changes that took place in agriculture and socio-economic conditio
 	d$geo_from_source <- FALSE
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
+
+	# HHNO identifies households across the parcel and cost-and-return modules.
+	dHh <- unique(data.frame(
+		hhid = rHh$HHNO,
+		age = as.numeric(rHh$HAge),
+		hh_size = as.numeric(rHh$HHSize)
+	))
+	dHh <- dHh[!is.na(dHh$hhid), ]
+	repeated <- duplicated(dHh$hhid) | duplicated(dHh$hhid, fromLast=TRUE)
+	d <- merge(d, dHh[!repeated, ], by="hhid", all.x=TRUE, sort=FALSE)
 
 	carobiner::write_files(path, meta, d)
 }

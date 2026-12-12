@@ -19,7 +19,7 @@
 # planting_date is the season year; thaladi/rabi crops may be sown in the previous calendar year. Verify against the season definitions.
 # Manure type is not given (MANQTYHA only), so OM_type not set; very large MANQTYHA (up to 51724 kg/ha at AD) kept as reported.
 # Pesticide active ingredient amounts (CRABAIHA, FUNGAIHA, HERAIHA, INSAIHA, MOLAIHA, RODAIHA; kg ai/ha assumed) mapped only for herbicide, insecticide, fungicide; crabicide, molluscicide, rodenticide kept as new variables.
-# Some cost columns have implausible magnitudes (e.g. RODCSHA ~80000, HTLBCSHA ~400000) probably due to VND/IDR; costs mostly not mapped. Not mapped: all labour (family/exchange/hired/permanent) and other costs, sticker, hormone, drainage, land preparation and harvest/threshing costs.
+# Not processed: rodenticide, sticker, hormone, drainage, land preparation and harvest/threshing expenses and labour.
 # write_files: missing longitude/latitude/geo_from_source; invalid season terms listed above; new variables.
 
 ## NEW VARIABLES
@@ -46,16 +46,16 @@ The major objectives of this project are to  a) understand the socioeconomic and
 
 	meta <- carobiner::get_metadata(uri, path, group, major=4, minor=1,
 		data_organization = "IRRI",
-		publication = NA,
+		publication = "Moya et al. (2004). The economics of intensively irrigated rice in Asia. In Increasing Productivity of Intensive Rice Systems Through Site-specific Nutrient Management, pp. 29–58. IRRI.",
 		project = "RTOP",
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 40,
 		carob_effort = 0
 	)
@@ -86,7 +86,7 @@ The major objectives of this project are to  a) understand the socioeconomic and
 	d <- data.frame(
 		record_id = 1:nrow(r),
 		trial_id = r$IDFARM,
-		hhid = r$IDHHCODE,
+		hhid = paste(r$IDSITE, r$IDHHCODE, sep="-"),
 		IDSITE = r$IDSITE,
 		season = unname(smap[season_raw]),
 		season_label_ = as.vector(season_raw),
@@ -99,15 +99,24 @@ The major objectives of this project are to  a) understand the socioeconomic and
 		P_fertilizer = r$PHA,
 		K_fertilizer = r$KHA,
 		fertilizer_cost = r$FERCOSHA,
+		fertilizer_labour = r$CFFAMHA + r$CFEXCHA + r$CFHIRHA + r$CFPHLHA,
+		fertilizer_app_cost = r$CFLBCSHA,
 		OM_used = r$MANQTYHA > 0,
 		OM_amount = r$MANQTYHA,
+		OM_cost = r$MANCSTHA,
 		herbicide_amount = r$HERAIHA,
 		herbicide_cost = r$HERCSHA,
+		herbicide_app_cost = r$HELBCSHA,
 		insecticide_amount = r$INSAIHA,
 		insecticide_cost = r$INSCSHA,
+		insecticide_app_cost = r$INLBCSHA,
+		weeding_labour = r$HWFAMHA + r$HWEXCHA + r$HWHIRHA + r$HWPHLHA,
+		weeding_labour_cost = r$HWLBCSHA,
+		irrigation_cost = r$IRRCSHA,
 		fungicide_amount = r$FUNGAIHA,
 		crabicide_amount_ = r$CRABAIHA,
 		molluscicide_amount_ = r$MOLAIHA,
+		molluscicide_cost = r$MOLCSHA,
 		rodenticide_amount_ = r$RODAIHA,
 		yield = r$PRODHA,
 		crop_price = r$PRICE,

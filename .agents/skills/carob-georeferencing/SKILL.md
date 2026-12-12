@@ -22,7 +22,8 @@ Every distinct site needs `longitude` and `latitude`. Reference guide: <https://
 
 ## Missing Coordinates
 
-- Do not leave `country`, `adm1`, or coordinates blank when the dataset title, filename, or station name identifies them.
+- Do not leave `country`, `adm1`, or coordinates blank when the dataset title, filename, station name, ODK `external_choices`, or standard census district codes identify them.
+- Watch for anonymized GPS coordinates masked with sentinels like `999` or `***CONFIDENTIAL***` — treat them as missing and georeference from the finest available admin/place name (`geo_from_source = FALSE`).
 - Search the web, Google Maps, GeoNames, and papers for villages and stations (OSM/`geocode()` often misses small villages).
 - Verify that every point falls inside its GADM administrative unit.
 - Fall back to `adm_pointRadius()` only for names you cannot locate. State in `## NOTES` how many village/location names were found vs. fell back to centroids, and list unfound names in one `## ISSUES` line.
@@ -37,7 +38,7 @@ Every distinct site needs `longitude` and `latitude`. Reference guide: <https://
 
 ## Coordinate Checks & DMS Parsing
 
-- If coordinates fall outside the country, check for swapped latitude/longitude or missing minus signs.
+- If coordinates fall outside the country, check for swapped latitude/longitude or missing minus signs. Also check GPS elevations for corrupt low readings (e.g. `< 1` m in highland areas).
 - Verify that reported station coordinates match the named site. Watch for:
   - Invalid DMS minutes (`> 59`)
   - 1-digit typos landing hundreds of km away inside the same country

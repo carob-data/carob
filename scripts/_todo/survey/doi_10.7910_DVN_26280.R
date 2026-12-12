@@ -2,6 +2,7 @@
 # license: GPL (>=3)
 
 ## NOTES
+# Age, sex and schooling are the roster respondent values joined by farmer ID.
 # STRASA baseline household survey, India (West Bengal), 300 households in Nadia, Purulia and North 24 Parganas districts (Project details.xlsx: year 2008).
 # Same table layout as the other STRASA country datasets (codebook "STRASA_Baseline Var Lists.xls"). Area in ha, production in kg, prices in Rs/kg.
 # Three record types are combined in d, identified by survey_module_:
@@ -25,7 +26,7 @@
 # Crops not matched kept as is ("mixed crops", "night queen", "parwal" (pointed gourd), "tube rose"); yield_part NA for crops without an obvious harvested part.
 # Land-use yields up to 40000 kg/ha and some 0 yields left as reported; some NA yields.
 # interviewdate has implausible values (1930, 2029); not processed.
-# Unmapped modules: tbl01hhinfo, tbl04breasonsgrowing, tbl05cropsdisposal, tbl06poweruse, tbl06workhours, tbl07-tbl13.
+# Unmapped modules: household roster members other than the respondent, tbl04breasonsgrowing, tbl05cropsdisposal, tbl06poweruse, tbl06workhours, tbl07-tbl13.
 # Irrigation fees (hours, Rs), land rent and input costs not processed.
 # The labour table has no laborPerHa column here; labour = totallabor / area summed over activities.
 # fertilizer_type "NPK" is the 10-26-26 grade.
@@ -74,16 +75,18 @@ STRASA = Stress Tolerant Rice for poor farmers in Africa and South Asia (India, 
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 45,
 		carob_effort = 0
 	)
 
+	fHh <- ff[basename(ff) == "tbl01hhinfo.xls"]
 	rd <- function(name) carobiner::read.excel(ff[basename(ff) == name], guess_max=100000)
+	rHh <- carobiner::read.excel(fHh, col_types="text")
 	rS <- rd("tbl00surveyinfo.xls")
 	rH <- rd("tbl02landholding.xls")
 	rU <- rd("tbl03landuse.xls")
@@ -264,6 +267,20 @@ STRASA = Stress Tolerant Rice for poor farmers in Africa and South Asia (India, 
 	d$is_survey <- TRUE
 	d$geo_from_source <- FALSE
 	d <- unique(d)
+
+	# Use the respondent row in the household roster. Multiple conflicting
+	# respondent records are left missing instead of selecting the first.
+	rRespondent <- rHh[tolower(trimws(rHh$relation)) %in% "respondent", ]
+	dHh <- unique(data.frame(
+		hhid = trimws(as.character(rRespondent$farmerid)),
+		age = as.numeric(rRespondent$age),
+		sex = tolower(trimws(rRespondent$sex)),
+		education_years = as.numeric(rRespondent$educyears)
+	))
+	dHh <- dHh[!is.na(dHh$hhid) & nzchar(dHh$hhid), ]
+	repeated <- duplicated(dHh$hhid) | duplicated(dHh$hhid, fromLast=TRUE)
+	dHh <- dHh[!repeated, ]
+	d <- merge(d, dHh, by="hhid", all.x=TRUE, sort=FALSE)
 
 	carobiner::write_files(path, meta, d)
 }

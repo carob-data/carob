@@ -2,6 +2,7 @@
 # license: GPL (>=3)
 
 ## NOTES
+# Household-head characteristics are from the household module matched by survey household ID.
 # IRRI / Khon Kaen University farm survey on rice establishment methods (TPR, DSR, WSR), Khon Kaen, northeast Thailand; wet season 1998 and dry season 1998/99; rainfed (Grp 0) and irrigated (Grp 1) groups.
 # Main records: "FormA.xls" sheet "LandUse": per farmer x parcel x plot x subplot, three crop slots: 1 = wet season 1998, 2 = dry season, 3 = second dry-season crop. Reshaped to one row per slot.
 # Areas are in rai; converted to ha (6.25 rai = 1 ha, code description). yield = Prod (kg) / Areal (ha). Rice production is paddy.
@@ -48,11 +49,11 @@ The objective of the study is to conduct an economic assessment of direct seedin
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 35,
 		carob_effort = 0
 	)
@@ -62,6 +63,7 @@ The objective of the study is to conduct an economic assessment of direct seedin
 	r1 <- carobiner::read.excel(f1, sheet="LandUse", skip=7)
 	r2 <- carobiner::read.excel(f1, sheet="Village")
 	r3 <- carobiner::read.excel(f2, sheet="Fert", skip=8)
+	rHh <- carobiner::read.excel(f1, sheet="HHInfo", skip=6, col_types="text")
 
 	# Code 14 ("flower") is not in terminag values_crop; set crop to NA
 	crops <- c("rice", "rice", "sugarcane", "cassava", "groundnut", "soybean", "maize", "sesame", "mango_tamarind",
@@ -168,6 +170,18 @@ The objective of the study is to conduct an economic assessment of direct seedin
 	d$yield_part[d$crop %in% c("mango_tamarind", "banana", "tomato", "melon", "cucumber", "lemon", "pomelo", "areca nut")] <- "fruit"
 	d$yield_part[d$crop %in% c("cabbage", "mulberry", "pasture", "vegetable")] <- "leaves"
 	d$yield_part[d$crop %in% c("eucalyptus")] <- "wood"
+
+	# Retain a household-level value only when the source has one distinct head record.
+	dHh <- data.frame(
+		hhid = paste(rHh$Grp, rHh$Farmer, sep="-"),
+		age = as.numeric(rHh$Age),
+		sex = unname(c("1"="male", "2"="female")[trimws(rHh$Sex)]),
+		education_years = as.numeric(rHh$Educ)
+	)
+	dHh <- unique(dHh[rHh$Relation %in% "0" & !is.na(dHh$hhid), ])
+	repeated <- duplicated(dHh$hhid) | duplicated(dHh$hhid, fromLast=TRUE)
+	dHh <- dHh[!repeated, ]
+	d <- merge(d, dHh, by="hhid", all.x=TRUE, sort=FALSE)
 
 	carobiner::write_files(path, meta, d)
 }

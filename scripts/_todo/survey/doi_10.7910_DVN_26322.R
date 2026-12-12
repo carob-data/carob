@@ -2,6 +2,7 @@
 # license: GPL (>=3)
 
 ## NOTES
+# Purchased input costs are in PHP per hectare for unambiguously matched crop and input records.
 # 1995 resurvey of Tubuan village, Pila, Laguna (Hayami & Kikuchi). Same village as doi:10.7910/DVN/26316 (1974), 26317 (1976) and 26323 (1996).
 # Records are household x season x parcel (rice area) from ProdnWS94 (wet season 1994) and ProdnDS95 (dry season 1994/95). There is no parcel number in these sheets.
 # Production is in cavans of palay. The sheets have summary rows giving both "Yield cav/ha" and "Yield kg/ha", which imply 45 kg per cavan; that conversion is used here for yield (kg/ha, moisture not given).
@@ -49,11 +50,11 @@ To examine how such a pattern of agrarian change has emerged through the interac
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 40,
 		carob_effort = 0
 	)
@@ -129,6 +130,44 @@ To examine how such a pattern of agrarian change has emerged through the interac
 	d$trial_id <- paste(d$hhid, d$season, sep="_")
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
+
+	# Match a household-season budget only when its reported area equals the production area.
+	budget <- function(r, season, area, type, cost) {
+		cash <- trimws(r[[cost]])
+		cash[cash %in% "?"] <- NA_character_
+		a <- trimws(r[[area]])
+		a[a %in% c("L", "M", "O", "S", "No wet season", "No dry season")] <- NA_character_
+		data.frame(
+			key = paste(r$HHCODE, season, sep="_"),
+			area = as.numeric(a),
+			activity = toupper(trimws(r[[type]])),
+			cash = as.numeric(cash)
+		)
+	}
+	dCosts <- rbind(
+		budget(r3, "wet", "AREAWS", "INPUTWS", "COSTCWS"),
+		budget(r4, "dry", "AREADS", "INPUTDS", "COSTCDS")
+	)
+	parcel <- paste(d$hhid, d$season, sep="_")
+	production_area <- tapply(d$field_size, parcel, sum)
+	budget_area <- tapply(dCosts$area, dCosts$key, function(x) {
+		x <- unique(x[!is.na(x)])
+		if (length(x) == 1) x else NA_real_
+	})
+	area <- as.vector(production_area[parcel])
+	matches <- !is.na(area) & !is.na(budget_area[parcel]) &
+		abs(area - budget_area[parcel]) < 0.0001 & area > 0
+	area[!matches] <- NA_real_
+	cost_per_ha <- function(activity) {
+		i <- grepl(activity, dCosts$activity) & !is.na(dCosts$cash)
+		x <- tapply(dCosts$cash[i], dCosts$key[i], sum)
+		as.vector(x[parcel]) / area
+	}
+	d$fertilizer_cost <- cost_per_ha("^FERT")
+	d$herbicide_cost <- cost_per_ha("^HERB")
+	d$insecticide_cost <- cost_per_ha("^INSEC|^INCEC")
+	d$currency <- "PHP"
+	d$trial_id <- make.unique(d$trial_id)
 
 	carobiner::write_files(path, meta, d)
 }

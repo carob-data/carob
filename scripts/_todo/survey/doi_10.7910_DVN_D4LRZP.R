@@ -9,11 +9,17 @@
 
 ## ISSUES
 # No coordinates or admin names in the .sav files (only country). Human must georeference the four Central Luzon provinces; do not geocode in-script.
-# Unmapped modules: adopt_crop_mgt, adopt_farm_mach, adopt_nutrient_mgt, adopt_pest_mgt, adopt_post_tech, adopt_water_mgt.
+# Adoption years, area units, training details and reasons are not linked to variety records.
 # year_adoption is variety adoption year, not 2016 planting_date. Some values are 2-digit.
 # write_files: missing latitude/longitude/geo_from_source; unknown variables variety_trait_, variety_source_, variety_adoption_year_, years_using_variety_; duplicate HH x variety slots possible.
 
 ## NEW VARIABLES
+# adopted_crop_management: reported crop management practices adopted by the household.
+# adopted_farm_machinery: reported machinery technologies adopted by the household.
+# adopted_nutrient_management: reported nutrient management practices adopted by the household.
+# adopted_pest_management: reported pest and weed management practices adopted by the household.
+# adopted_postharvest_technology: reported postharvest technologies adopted by the household.
+# adopted_water_management: reported water management practices adopted by the household.
 # variety_trait_: labelled trait of the improved variety (high yielding, flood-tolerant, …)
 # variety_source_: information source for the variety
 # variety_adoption_year_: year the household started using the variety
@@ -53,8 +59,8 @@ Trained Partner Enumerators to perform Data Collection: Central Luzon State Univ
 		response_vars = NA,
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 25,
 		carob_effort = 0
 	)
@@ -79,9 +85,20 @@ Trained Partner Enumerators to perform Data Collection: Central Luzon State Univ
 	}
 
 	f <- ff[basename(ff) == "Improved_rice_varieties.sav"]
+	fCrop <- ff[basename(ff) == "adopt_crop_mgt.sav"]
+	fMach <- ff[basename(ff) == "adopt_farm_mach.sav"]
+	fNut <- ff[basename(ff) == "adopt_nutrient_mgt.sav"]
+	fPest <- ff[basename(ff) == "adopt_pest_mgt.sav"]
+	fPost <- ff[basename(ff) == "adopt_post_tech.sav"]
+	fWater <- ff[basename(ff) == "adopt_water_mgt.sav"]
 	r <- unlab(haven::read_sav(f))
+	rCrop <- unlab(haven::read_sav(fCrop))
+	rMach <- unlab(haven::read_sav(fMach))
+	rNut <- unlab(haven::read_sav(fNut))
+	rPest <- unlab(haven::read_sav(fPest))
+	rPost <- unlab(haven::read_sav(fPost))
+	rWater <- unlab(haven::read_sav(fWater))
 
-	# skipped: adopt_crop_mgt, adopt_farm_mach, adopt_nutrient_mgt, adopt_pest_mgt, adopt_post_tech, adopt_water_mgt
 
 	variety <- r$adoption_ph_rice_var
 	use_other <- is.na(variety) | grepl("Others", variety, ignore.case=TRUE)
@@ -106,6 +123,44 @@ Trained Partner Enumerators to perform Data Collection: Central Luzon State Univ
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 	d <- unique(d)
+
+	# These modules describe household adoption, with no key to a particular variety plot.
+	# Combine positive reports by household and keep unanswered modules missing.
+	adopted <- function(hhid, technology, answer) {
+		valid <- !is.na(hhid) & nzchar(trimws(as.character(hhid)))
+		rows <- split(which(valid), as.character(hhid[valid]))
+		vapply(rows, function(i) {
+			a <- tolower(trimws(answer[i]))
+			used <- unique(trimws(technology[i][a %in% "yes"]))
+			used <- used[!is.na(used) & nzchar(used)]
+			if (length(used)) return(paste(used, collapse="; "))
+			if (length(a) && all(a %in% "no")) return("none")
+			NA_character_
+		}, character(1))
+	}
+	crop_practices <- adopted(rCrop$HHID, rCrop$adopt_crop_mgt, rCrop$crop_adopted)
+	machinery <- adopted(rMach$HHID, rMach$adopt_farm_mach, rMach$mach_adopted)
+	nutrient_practices <- adopted(rNut$HHID, rNut$adopt_nutrient_mgt, rNut$nut_adopted)
+	pest_practices <- adopted(rPest$HHID, rPest$adopt_pest_mgt, rPest$pest_adopted)
+	postharvest_practices <- adopted(rPost$HHID, rPost$adopt_post_tech, rPost$post_adopted)
+	water_practices <- adopted(rWater$HHID, rWater$adopt_water_mgt, rWater$water_adopted)
+	hh <- unique(c(names(crop_practices), names(machinery), names(nutrient_practices),
+		names(pest_practices), names(postharvest_practices), names(water_practices)))
+	dAdoption <- data.frame(
+		hhid = hh,
+		adopted_crop_management = unname(crop_practices[hh]),
+		adopted_farm_machinery = unname(machinery[hh]),
+		adopted_nutrient_management = unname(nutrient_practices[hh]),
+		adopted_pest_management = unname(pest_practices[hh]),
+		adopted_postharvest_technology = unname(postharvest_practices[hh]),
+		adopted_water_management = unname(water_practices[hh])
+	)
+	d <- merge(d, dAdoption, by="hhid", all=TRUE, sort=FALSE)
+	d$country[is.na(d$country)] <- "Philippines"
+	d$crop[is.na(d$crop)] <- "rice"
+	d$on_farm <- TRUE
+	d$is_survey <- TRUE
+	d$geo_from_source <- FALSE
 
 	carobiner::write_files(path, meta, d)
 }

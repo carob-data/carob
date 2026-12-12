@@ -8,7 +8,7 @@
 #   and "Household" (district, village). Production = q_prod x unit_prod (kg, gauni = 2.5 kg, bags of 40/75/100 kg).
 #   Plot size converted to ha only for documented units: decimal (1/100 acre), acre, ha.
 # Bangladesh: one record per household x parcel ("Parcel_list"): area in decimal (/247.1 for ha), tenure, irrigation, variety,
-#   variety type, planting method, submergence. No production; "Rice_variety" (sales of BRRI dhan51/52) not processed.
+#   variety type, planting method, submergence and reported rice sales in kilograms from Rice_variety.
 # Interviews: Odisha April 2012, Uttar Pradesh May 2012, Bangladesh April 2013; the plot data refer to the preceding kharif/aman season.
 
 ## ISSUES
@@ -44,7 +44,7 @@
 ## NOT PROCESSED
 # BANGLADESH_2011_Animals_BD.xls: not read. sheet Sheet1: household, livestock_id, livestock_yesno, n_livestock, v_livestock. Observation records are missing from d until this file is standardized.
 # BANGLADESH_2011_Rice sales_BD.xls: not read. sheet Sheet1: household, district, upazila_kurigram, village_kurigram, upazila_rangpur, village_rangpur, upazila_lalmonirhat, village_lalmonirhat, ou_yes_no, plot_list, plot_name, plot_are_dec, .... Observation records are missing from d until this file is standardized.
-# BANGLADESH_2011_Rice_variety_BD.xls: not read. sheet Sheet1: household, plot_list, Rice_variety, crop_sell, quantity_sold, price_sold, place_sold, sold_kg. Observation records are missing from d until this file is standardized.
+# Bangladesh rice sale prices are omitted because the price unit is unclear.
 # BANGLADESH_2011_Transfer_list_BD.xls: not read. sheet Sheet1: household, transfer_id, transfer_whom, transfer_where, transfer_kg, transfer_method, transfer_kg_rice, transfer_taka, transfer_whom_NH, transfer_where_NH, transfer_kg_NH, transfer_method_NH, .... Observation records are missing from d until this file is standardized.
 # INDIA_2011_Animal_Odisha.xls: not read. sheet Sheet1: HHID, Animal_ID, animal_own, n_animal, v_animals. Observation records are missing from d until this file is standardized.
 # INDIA_2011_Animals_UP.xls: not read. sheet Sheet1: HHID, Animal_ID, animal_own, n_animal, v_animals. Observation records are missing from d until this file is standardized.
@@ -80,11 +80,11 @@ Varietal tracking and impact assessment (Phase II) under the Stress-tolerant Ric
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 30,
 		carob_effort = 0
 	)
@@ -150,6 +150,8 @@ Varietal tracking and impact assessment (Phase II) under the Stress-tolerant Ric
 	## Bangladesh
 	r <- rd("BANGLADESH_2011_Parcel_list_BD.xls")
 	h <- rd("BANGLADESH_2011_Household_BD.xls")
+	fSales <- ff[basename(ff) == "BANGLADESH_2011_Rice_variety_BD.xls"]
+	rSales <- carobiner::read.excel(fSales)
 	j <- match(r$household, h$household)
 	h$upazila <- cbind(h$upazila_kurigram, h$upazila_rangpur, h$upazila_lalmonirhat)[cbind(1:nrow(h), h$district)]
 	h$village <- cbind(h$village_kurigram, h$village_rangpur, h$village_lalmonirhat)[cbind(1:nrow(h), h$district)]
@@ -184,6 +186,15 @@ Varietal tracking and impact assessment (Phase II) under the Stress-tolerant Ric
 		irrigation_source = unname(irsrc[as.character(r$irrigation_source)]),
 		irrigation_lifting = unname(irlift[as.character(r$irrigation_source)])
 	)
+	# Aggregate reported sales over rice varieties. Missing reports stay missing.
+	sales <- data.frame(
+		hhid = paste("Bangladesh", rSales$household, sep="-"),
+		field_id = as.character(rSales$plot_list),
+		crop_amount_sold = rSales$sold_kg
+	)
+	sales <- sales[!is.na(rSales$household) & !is.na(sales$field_id) & !is.na(sales$crop_amount_sold), ]
+	dSales <- stats::aggregate(crop_amount_sold ~ hhid + field_id, sales, sum)
+	d3 <- merge(d3, dSales, by=c("hhid", "field_id"), all.x=TRUE, sort=FALSE)
 
 	d <- carobiner::bindr(d1, d2, d3)
 	d$field_size[d$field_size %in% 0] <- NA

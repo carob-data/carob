@@ -2,6 +2,7 @@
 # license: GPL (>=3)
 
 ## NOTES
+# Head age, sex and cultivated land come from the household workbook keyed by sample ID.
 # IRRI/BIDS "Livelihood Systems in Bangladesh" panel, 2008 round (62 villages).
 # Cost&Return08.xls (and the other data files) are Excel 2.1 (BIFF2) worksheets, read via carobiner::read.excel() BIFF2 fallback.
 # d is Cost&Return08: one row per household x parcel x season crop with inputs, production (kg) and price. Empty rows (no sample/land) dropped.
@@ -54,21 +55,22 @@ a)  Understand the operation of the Bangladesh rural household economy;  b) Anal
 
 	meta <- carobiner::get_metadata(uri, path, group, major=3, minor=1,
 		data_organization = "IRRI",
-		publication = NA,
+		publication = "World Bank (2016). Dynamics of Rural Growth in Bangladesh: Sustaining Poverty Reduction. https://documents.worldbank.org/en/publication/documents-reports/documentdetail/512481467996688090",
 		project = "PETRRA",
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 45,
 		carob_effort = 0
 	)
 
 	f1 <- ff[basename(ff) == "Documentation of 2008_Bangladesh.xls"]
+	fHh <- ff[basename(ff) == "HHDataY08.xls"]
 	# value labels from the codebook: variable name (filled down), code, label
 	codes <- function(sheet, var) {
 		r1 <- carobiner::read.excel(f1, sheet=sheet, col_names=FALSE)
@@ -82,6 +84,7 @@ a)  Understand the operation of the Bangladesh rural household economy;  b) Anal
 	}
 
 	r <- carobiner::read.excel(ff[basename(ff) == "Cost&Return08.xls"])
+	rHh <- carobiner::read.excel(fHh, sheet=1)
 	r <- r[!is.na(r$Sample) & !is.na(r$land), ]
 
 	# "crop" codes (CostRet_value)
@@ -168,6 +171,17 @@ a)  Understand the operation of the Bangladesh rural household economy;  b) Anal
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 	d <- unique(d)
+
+	dHh <- data.frame(
+		hhid = as.character(rHh$Sample),
+		age = as.numeric(rHh$ageh),
+		sex = unname(c("1"="male", "2"="female")[as.character(rHh$sexh)]),
+		farmland = as.numeric(rHh$clvt)
+	)
+	dHh <- unique(dHh[!is.na(dHh$hhid), ])
+	repeated <- duplicated(dHh$hhid) | duplicated(dHh$hhid, fromLast=TRUE)
+	dHh <- dHh[!repeated, ]
+	d <- merge(d, dHh, by="hhid", all.x=TRUE, sort=FALSE)
 
 	carobiner::write_files(path, meta, d)
 }

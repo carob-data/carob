@@ -17,7 +17,7 @@
 # The second "Crop" column in LandUse ("use this variable") is used; it differs from the first for 6 records.
 # Production of non-rice crops is also in qtl; crop codes 6 (gulji / horse gram) and 7 (arhar = pigeon pea).
 # Fertilizer and seed data only for rice parcels covered by the Material sheet.
-# Not processed: Demog (household members), Income, Labor, Nonrice-Inputs and Labor, RiceTech (variety changes), SeedRep (seed replacement), insecticides, machinery.
+# Not processed: individual household members, Income, Labor, Nonrice-Inputs and Labor, RiceTech, SeedRep, insecticides and machinery.
 # Fertilizer data matched to 950 of 2901 land use records (the selected rice parcels).
 # write_files: unknown variables (the NEW VARIABLES below, and establishment_method_), invalid crop "horse gram", invalid fertilizer_type terms "10-26-26", "28-28-0", "AS", "Rocord"; NA yield for some records; duplicate coordinates (villages share a district or taluk centroid).
 # read warnings: Demog Occup1 has multiple codes ("9, 10") read as NA (not used); LandUse Remarks column read as logical (text "Damaged due to flood" lost; not used).
@@ -52,11 +52,11 @@ Objectives of the study are to identify rice varieties that are recently being a
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 40,
 		carob_effort = 0
 	)
@@ -148,7 +148,14 @@ Objectives of the study are to identify rice varieties that are recently being a
 
 	## village
 	hh <- r4[as.integer(r4$Relation) %in% 0, ]
-	hh <- data.frame(hhid = paste(hh$District, hh$Type, hh[["Farmer...5"]], sep="-"), village = villages[paste(hh$District, hh$Village)])
+	# Relation 0 identifies the head. SchoolYrs is years in school.
+	hh <- data.frame(
+		hhid = paste(hh$District, hh$Type, hh[["Farmer...5"]], sep="-"),
+		village = villages[paste(hh$District, hh$Village)],
+		age = as.numeric(hh$Age),
+		sex = unname(c("1"="male", "2"="female")[hh$Sex]),
+		education_years = as.numeric(hh$SchoolYrs)
+	)
 	hh <- hh[!duplicated(hh$hhid), ]
 	d <- merge(d, hh, by="hhid", all.x=TRUE)
 	d$adm4 <- d$village

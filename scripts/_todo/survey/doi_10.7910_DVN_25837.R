@@ -28,12 +28,12 @@
 # Yield is missing for some records that have a variety.
 
 ## NEW VARIABLES
+# farming_experience: years spent farming as reported by the operator.
 # adopter_: old adopter, new adopter or non-adopter of rice mixtures
 # period_: before or after adoption of the rice mixture
 # rice_type_: glutinous or hybrid
 # mixture_: TRUE if the record is from a GR/HR mixture (After)
 # village_code_, county_code_: location codes
-# education_years_: years of education of the operator
 # fertilizer_applications_: number of fertilizer applications
 
 
@@ -51,16 +51,16 @@ To analyze the effects of genetic diversity on rice blast management and to dete
 
 	meta <- carobiner::get_metadata(uri, path, group, major=6, minor=1,
 		data_organization = "IRRI",
-		publication = NA,
+		publication = "doi:10.18174/122082",
 		project = NA,
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Cursor Grok 4.6",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 40,
 		carob_effort = 0
 	)
@@ -110,7 +110,8 @@ To analyze the effects of genetic diversity on rice blast management and to dete
 	d$county_code_ <- r3$COUNTY[j]
 	d$sex <- c("male", "female")[r3$OPSEX[j]]
 	d$age <- r3$OPAGE[j]
-	d$education_years_ <- r3$OPEDU[j]
+	d$education_years <- r3$OPEDU[j]
+	d$farming_experience <- r3$YRFARM[j]
 	d$hh_size <- r3$HHSIZE[j]
 	d$currency <- "CNY"
 	d$farmland <- r1$FSIZE[match(d$hhid, r1$RESPNO)] / mu
@@ -132,7 +133,7 @@ To analyze the effects of genetic diversity on rice blast management and to dete
 	d$planting_method <- "transplanting"
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d$trial_id <- paste(d$hhid, d$period_, sep="_")
+	d$trial_id <- paste(d$hhid, d$period_, d$rice_type_, sep="_")
 
 	carobiner::write_files(path, meta, d)
 }

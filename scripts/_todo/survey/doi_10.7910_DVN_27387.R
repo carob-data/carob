@@ -22,6 +22,8 @@
 # Not mapped: labour and all cost/return columns (except seed, fertilizer, herbicide, insecticide, irrigation cost), household characteristics (nohh, schhh etc. mapped partly), parcel geometry/wells/pumps/ponds, surrounding parcel variables, and all parcel-level _WA_08 files (fertilizer, chemicals, irrigation schedule, land prep, harvest dates).
 
 ## NEW VARIABLES
+# land_prep_labour: reported family and hired land preparation (person-days/ha).
+# land_prep_equipment_cost: machinery rental for land preparation (CNY/ha).
 # awd_score_: AWD score of the farm (awd, 0-1)
 # irrigation_pricing_: water pricing category code (pricing)
 # irrigation_depth_cg_: net irrigation depth during crop growth (netdepthcg; unit unclear, cm or mm)
@@ -29,7 +31,6 @@
 # irrigation_depth_tp_: net irrigation depth at transplanting (netdepthtp; unit unclear)
 # irrigation_hours_: total duration of irrigation (durationcg + durationlp + durationtp, h)
 # water_user_group_: water user group code (wucode)
-# education_years_: schooling of the household head (schhh, years)
 
 
 
@@ -67,11 +68,11 @@ The farm survey data was used to explore the roles of pricing policy, institutio
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 35,
 		carob_effort = 0
 	)
@@ -119,6 +120,10 @@ The farm survey data was used to explore the roles of pricing policy, institutio
 		K_fertilizer = r1$kgkha,
 		OM_used = r1$maqtykgha > 0,
 		OM_amount = r1$maqtykgha,
+		OM_cost = r1$macostha,
+		land_prep_labour = r1$lpmdfamha + r1$lpmdhirha,
+		land_prep_equipment_cost = r1$lpmachrntlha,
+		land_prep_cost = r1$lpmachrntlha + r1$lphirlbcstha + r1$lpothcstha,
 		herbicide_amount = r1$hekgaiha,
 		herbicide_cost = r1$hecostha,
 		insecticide_amount = r1$inskgaiha,
@@ -135,7 +140,7 @@ The farm survey data was used to explore the roles of pricing policy, institutio
 		crop_price = r1$pyuankg,
 		currency = "CNY",
 		hh_size = r1$nohh,
-		education_years_ = r1$schhh
+		education_years = r1$schhh
 	)
 
 	d$variety[d$variety == ""] <- NA

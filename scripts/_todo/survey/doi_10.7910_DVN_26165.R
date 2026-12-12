@@ -12,7 +12,7 @@
 # Mapped: Part 04 "Rice varieties grown" = household x flood/normal year x season x variety, with land type, crop establishment method,
 # area, production, planting and harvest month. One record per row.
 # yield = Prod / Area (the files' own Yield column equals Prod / Area).
-# Reference year (planting_date) is the household's "NormalYear" or "FloodYear" from the Intro table.
+# Crop reference year is the household's "NormalYear" or "FloodYear" from the Intro table.
 # Provinces (adm1) from "Project details.xlsx" and the district names; Cambodia from the Province column.
 # Vietnamese seasons: Winter-Spring -> dry, Summer-Autumn -> early wet, Autumn-Winter -> late wet.
 # season_constraint is "flood" for the flood-year records.
@@ -25,7 +25,7 @@
 #   season_code_, so a human can decode them. Indonesia Intro has duplicated FarmerIDs and no Normal/Flood years.
 # Thailand province is unknown (districts "Sahatart" and "Sampanta"; the project lists Prachinburi and Ubon Ratchathani).
 # Many Cambodian households have implausible or missing NormalYear/FloodYear (1996 - 2008); used as given.
-# planting_date is a year only. Dry season / Winter-Spring crops may have been planted in the previous calendar year (planting_month_ Dec).
+# Planting dates are unavailable. Dry season crops may have been planted in the previous calendar year.
 # The Philippines (Nueva Ecija and North Cotabato) data are in a different, questionnaire-page layout
 #   ("... raw data_Sub1.xls" with "Documentation_Sub1 ...xls") and are not processed.
 # Not processed: Part 20 (largest parcel: soil type, tenure, price), 20A (material inputs incl. fertilizer quantities for the largest
@@ -35,6 +35,7 @@
 # No coordinates (GeogDegree/GeogMins are empty).
 
 ## NEW VARIABLES
+# crop_year: reference year of the flood or normal cropping season, not a planting date.
 # land_type_: land type as recorded (lowland, upland, medium, intermediate, highland)
 # crop_establishment_: TPR (transplanted), DSR (dry direct-seeded), WSR (wet direct-seeded)
 # planting_month_, harvest_month_: month of planting and harvest (with the week in planting_week_, harvest_week_)
@@ -301,11 +302,11 @@ This is a household baseline survey that will measure ex-post and ex-ante econom
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 25,
 		carob_effort = 0
 	)
@@ -317,7 +318,8 @@ This is a household baseline survey that will measure ex-post and ex-ante econom
 		f4 = c("Tbl_Part 04 Rice Varieties Grow.xlsx", "Tbl_Part 04 Rice Varieties Grow_1.xlsx", "Tbl_Part 04 Rice Varieties Grow_2.xlsx",
 			"Tbl_Part 04 Rice Varieties Grow.xls", "Tbl_Part 04 Rice Varieties Grown_1.xls", "1Tbl_Part 04 Rice Varieties Grow.xls"),
 		f0 = c("Tbl_Part 0 Intro.xlsx", "Tbl_Part 0 Intro_1.xlsx", "Tbl_Part 0 Intro_2.xlsx",
-			"Tbl_Part 0 Intro.xls", "Tbl_Part 0 Intro_2.xls", NA)
+			"Tbl_Part 0 Intro.xls", "Tbl_Part 0 Intro_2.xls", NA),
+		fhh = c("Tbl_Part 01 HH_Info.xlsx", NA, NA, "Tbl_Part 01 HH_Info.xls", "Tbl_Part 01 HH_Info_2.xls", NA)
 	)
 
 	proc <- function(i) {
@@ -354,9 +356,28 @@ This is a household baseline survey that will measure ex-post and ex-ante econom
 			r1$FarmerID <- as.character(r1$FarmerID)
 			j <- match(r$FarmerID, r1$FarmerID)
 			if (all(is.na(d$location))) d$location <- r1$Village[j]
-			d$planting_date <- as.character(ifelse(d$flood_year, r1$FloodYear[j], r1$NormalYear[j]))
+			d$crop_year <- as.character(ifelse(d$flood_year, r1$FloodYear[j], r1$NormalYear[j]))
 		} else {
-			d$planting_date <- NA
+			d$crop_year <- NA_character_
+		}
+		# Only the rosters with an explicit Head/H relationship are joined.
+		d$age <- NA_real_
+		d$sex <- NA_character_
+		d$education_years <- NA_real_
+		if (!is.na(b$fhh[i])) {
+			rHh <- carobiner::read.excel(getf(b$fhh[i]), col_types="text")
+			head <- rHh[tolower(trimws(rHh$Relation)) %in% c("head", "h"), ]
+			dHead <- unique(data.frame(
+				hhid = paste0(b$cc[i], "-", head$FarmerID),
+				age = as.numeric(head$Age),
+				sex = tolower(trimws(head$Sex)),
+				education_years = as.numeric(head$EducYear)
+			))
+			repeated <- duplicated(dHead$hhid) | duplicated(dHead$hhid, fromLast=TRUE)
+			j <- match(d$hhid, dHead$hhid[!repeated])
+			d$age <- dHead$age[!repeated][j]
+			d$sex <- dHead$sex[!repeated][j]
+			d$education_years <- dHead$education_years[!repeated][j]
 		}
 		d
 	}
@@ -401,8 +422,8 @@ This is a household baseline survey that will measure ex-post and ex-ante econom
 	d$yield_part <- "grain"
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d$trial_id <- d$hhid
 	d <- unique(d)
+	d$trial_id <- make.unique(paste(d$hhid, d$crop_year, d$season, d$variety, sep="-"))
 
 	carobiner::write_files(path, meta, d)
 }

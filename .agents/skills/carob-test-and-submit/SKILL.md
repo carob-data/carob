@@ -22,7 +22,7 @@ carob_script(path = "<root>/carob/carob")
 Inspect every message from `carobiner::write_files()` — many are false positives that should be accepted, while others expose real errors:
 
 - **`missing variables`**: add a real value if available; otherwise omit the column and list it in `## MISSING` (never add empty `NA`/`""` placeholder columns).
-- **`unknown variables`**: map to terminag if a term exists (see `carob-vocabulary`), or keep meaningful new variables with `_`-style names and document them in `## NEW VARIABLES`.
+- **`unknown variables`**: map to terminag if a term exists (see `carob-vocabulary`), or keep meaningful new variables with plain descriptive names (no trailing `_`) and document them in `## NEW VARIABLES`.
 - **`out of bounds`**: fix unit or calculation errors; **never set real outliers to `NA`** — keep them and, when many values are out of bounds, check *why* (few plots, median outside terminag limit, or treatment-driven) and state it in one short `## ISSUES` line.
 - **`bad datatype` / `empty` / `untrimmed`**: coerce explicitly and clean with `trimws()`.
 - **`NA detected`**: investigate and fix; never drop rows merely to silence it.

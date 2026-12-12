@@ -2,6 +2,7 @@
 # license: GPL (>=3)
 
 ## NOTES
+# Household size is the sum of male, female and child counts in Demog.
 # IRRI/NAFRI benchmark survey (2002) of upland rice farmers in Pak Ou district, Louangphrabang, Laos: 8 villages, farmers grouped by well-being (well-off, average, poor).
 # Farmers are numbered within village; hhid = village-farmer.
 # Upland land use ("Landuse-Upland"): crops grown per year (1999-2002) and parcel, with crop area (Areapro = parcel area x crop area %), seed amount and production (kg, mostly only for recent years). yield = Prod / Areapro (kg/ha).
@@ -49,11 +50,11 @@ The Integrated Upland Agriculture and Forestry Research Project (IUARP) is a mul
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 30,
 		carob_effort = 0
 	)
@@ -67,6 +68,8 @@ The Integrated Upland Agriculture and Forestry Research Project (IUARP) is a mul
 	crops <- c("rice", NA, "chili pepper", "eggplant", "sesame", "cassava", "maize", "sugarcane", "banana", "jackfruit", "mango", "taro", "tamarind", "pineapple", "lychee", "lemon", "custard apple", "avocado", "pomelo", "cantaloupe", NA, "teak", "pumpkin", "onion", "coriander", "garlic", "lettuce", "common bean", "kale", NA, "sweetpotato", "groundnut", "rambutan", "longan", "papaya", "cotton", "rattan", "cabbage", "pigeon pea")
 	villages <- c("Hatzoa", "Houaylueng", "Pakcheak", "Latthahea", "Houaytham", "Houaykha", "Houaythoum", "Mokmueng")
 	wellbeing <- c(w="well-off", a="average", p="poor")
+
+	rHh <- carobiner::read.excel(f, sheet="Demog", skip=6)
 
 	rawc <- trimws(as.character(r1$Crop))
 	cc <- rep(NA_integer_, nrow(r1))
@@ -144,6 +147,14 @@ The Integrated Upland Agriculture and Forestry Research Project (IUARP) is a mul
 	d$yield_part[d$crop == "teak"] <- "wood"
 	d$yield_part[d$crop == "groundnut"] <- "pod"
 	d$yield_part[d$crop == "none"] <- "none"
+
+	dHh <- unique(data.frame(
+		hhid = paste(rHh$Village, rHh$Farmer, sep="-"),
+		hh_size = rHh$Male + rHh$Female + rHh$Child
+	))
+	repeated <- duplicated(dHh$hhid) | duplicated(dHh$hhid, fromLast=TRUE)
+	d <- merge(d, dHh[!repeated, ], by="hhid", all.x=TRUE, sort=FALSE)
+	d$trial_id <- make.unique(paste(d$hhid, d$season, d$plot_id, sep="-"))
 
 	carobiner::write_files(path, meta, d)
 }

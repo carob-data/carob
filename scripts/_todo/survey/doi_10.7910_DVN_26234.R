@@ -2,6 +2,7 @@
 # license: GPL (>=3)
 
 ## NOTES
+# Age, sex and years in school refer to the household head in the demographic roster.
 # IRRI / OUAT panel survey on risk in rice production, 1996-2001, villages Taraboi (Khurda district) and Thailo (Jagatsinghpur district), Orissa (Odisha), India. Farmers stratified by farm size (TYPE: marginal, small, large).
 # Farmers are numbered within village and farm-size class; hhid = village-type-farmer.
 # Land use ("Land profile.xlsx", Landuse): one row per year x season x parcel x plot x subplot with land type, soil, crop, variety, establishment method, area (ha), production (qt). yield = PROD * 100 / AREA (kg/ha). Price is Rs/qt and converted to Rs/kg.
@@ -53,21 +54,23 @@ The purpose of the project is to analyze the nature of risk in rice production i
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 40,
 		carob_effort = 0
 	)
 
 	f1 <- ff[basename(ff) == "Land profile.xlsx"]
 	f2 <- ff[basename(ff) == "Rice-Inputs and Labor.xlsx"]
+	fHh <- ff[basename(ff) == "Hhinfo-Income-Asset.xlsx"]
 	r1 <- carobiner::read.excel(f1, sheet="Landuse", skip=6, col_types="text")
 	r2 <- carobiner::read.excel(f1, sheet="Landtype", skip=6, col_types="text")
 	r3 <- carobiner::read.excel(f2, sheet="Fert", skip=8)
 	r4 <- carobiner::read.excel(f2, sheet="Harvest", skip=8)
+	rHh <- carobiner::read.excel(fHh, sheet="HHInfo", skip=6, col_types="text")
 
 	vars <- c("1"="Lalat", "2"="Mashuri", "3"="Mayurkantha", "4"="T-141", "5"="Telisakar", "6"="Swarna Mahsuri", "7"="Ratna Chudi", "8"="Gopalbhoga", "9"="CR 1009", "10"="Azana", "11"="Bauluchi", "12"="Khandagiri", "13"="CR 1014", "14"="Kalama", "15"="Khandasagar", "16"="Hybrid", "17"="Puagi", "18"="Machhua bankei", "19"="Sukasari", "20"="Tulasi", "21"="Godikhajara", "22"="Rusikulya", "23"="Golabhundhi", "24"="Hatipanjara", "25"="Kakhara", "26"="Saruosha", "27"="Padmakeshari", "28"="Rangiarai", "29"="CR 1030", "30"="Motora", "31"="Jaganathkantia", "32"="Laghu Bankai", "33"="Laghu Saunlimadhei", "34"="Kanak Champa", "35"="Kalafarm", "36"="Sana Gopalbhog", "37"="Jimania", "38"="Chandrakanti", "39"="Suakantha", "40"="Nadiafula", "41"="Leondi Champa", "42"="Mahipal", "43"="Kataki Champa", "44"="Baijhali", "45"="CR 1009 (white stem)", "46"="Laghu Ratanchudi", "47"="Daunagoba", "48"="Chota Champa", "49"="Bada Saunlimadhei", "51"="Matia", "52"="OR-1590", "53"="Machakanta", "54"="Oriyan", "55"="Khajura", "56"="Parijat", "57"="CR-1015", "58"="CR-1018", "59"="Baunsagaja", "60"="Budhamanda", "61"="T-1242", "62"="B-9", "63"="CR-1018", "64"="Nadia Rangi", "65"="Muthaguli", "66"="Basana Bangi", "67"="Kakudia", "68"="Hirakani", "69"="Harishankar", "70"="Balabhadra Pakshia", "71"="Moti", "72"="Panisandha", "73"="Chandrakanta", "74"="Cuttack-B", "75"="Bangi", "76"="Basumati", "77"="CR-1017", "78"="Kakudimanji", "79"="Pathuria", "80"="Panianla", "81"="Cuttack Chandi", "82"="NaliMakara", "83"="Pakhira", "84"="Danda Balunga", "85"="CR-1004", "86"="Kaniya", "87"="Kalamula", "88"="Lunishree", "89"="Gajaramala", "90"="Chanduri", "91"="Gudumatia", "92"="OR-2036", "93"="Luhathenga", "94"="Mahalakshmi", "95"="Kala Pakshia", "96"="Patali", "97"="Khajuri champa", "98"="Ballava champa", "99"="Baikani", "100"="Bada gopalbhog", "101"="CR 90", "102"="Lunipatali", "103"="CR-77", "104"="Saruchuna", "106"="CR-36", "107"="Betanasia", "108"="Sunder Madhei", "109"="OR-371", "110"="Khapuri sundari", "111"="Saunti", "112"="Nalikhuda", "113"="Kalamahipal", "114"="Nidhia", "115"="Bhutia", "116"="Magurmechi", "117"="Rangapakhia", "118"="Manika", "119"="Behampani - 9", "120"="Chinikamini", "121"="Farm Bhudamanda", "122"="Kanchan", "123"="Jagabalia", "124"="OR-2061", "125"="Champa", "126"="Mani", "127"="Kedargouri", "128"="Ratna", "129"="Srilakhsmi", "130"="Anada", "131"="Gaurishanka", "132"="OR-2071", "133"="Barun", "134"="Agni Kumari", "135"="Athagadia rangi", "136"="Puruhapata", "137"="CR-1004", "138"="Nariamagur", "139"="OR-1212", "140"="Pankaj", "141"="Kamini", "142"="5656", "143"="Srilakshmi", "144"="OR-1036", "145"="Sunderpatua", "146"="T-141", "147"="Basanti", "148"="2056 (Rajahindustani)", "149"="Ramchandi", "150"="BTP", "151"="Panidhan", "152"="DPD", "153"="Jatakamal", "154"="2086", "155"="Daya")
 	modern <- c(1, 2, 4, 6, 9, 12, 13, 16, 20, 29, 45, 52, 56, 57, 58, 61, 63, 71, 77, 85, 88, 92, 94, 101, 103, 106, 109, 118, 122, 124, 128, 130, 132, 137, 139, 140, 142, 144, 146, 148, 150, 151, 154, 155)
@@ -175,6 +178,25 @@ The purpose of the project is to analyze the nature of risk in rice production i
 	d$longitude <- c(85.622, 86.171)[d$village]
 	d$geo_from_source <- FALSE
 	d$plot_id <- paste(d$parcel, d$plot, d$subplot, sep="-")
+	dRoster <- data.frame(
+		hhid = paste(rHh[["VILLAGE...2"]], rHh[["TYPE...4"]], rHh$FARMER, sep="-"),
+		survey_year = rHh$YEAR,
+		head = rHh$RELATION %in% 0,
+		age = rHh$AGE,
+		sex = tolower(rHh$SEX),
+		education_years = rHh$EDUC
+	)
+	roster_key <- paste(dRoster$hhid, dRoster$survey_year)
+	demo_key <- paste(d$hhid, d$year)
+	dHead <- dRoster[dRoster$head, c("age", "sex", "education_years")]
+	head_key <- roster_key[dRoster$head]
+	repeated <- duplicated(head_key) | duplicated(head_key, fromLast=TRUE)
+	i <- match(demo_key, head_key[!repeated])
+	dHead <- dHead[!repeated, ]
+	d$age <- as.numeric(dHead$age[i])
+	d$sex <- dHead$sex[i]
+	d$education_years <- as.numeric(dHead$education_years[i])
+
 	d$trial_id <- paste(d$hhid, d$year, sep="-")
 	d$village <- d$type <- d$farmer <- d$parcel <- d$plot <- d$subplot <- NULL
 	d$planting_date[is.na(d$planting_date)] <- as.character(d$year[is.na(d$planting_date)])

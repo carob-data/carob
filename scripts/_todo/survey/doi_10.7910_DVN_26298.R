@@ -24,7 +24,6 @@
 ## NEW VARIABLES
 # field_position_: location of the farm along the lateral (Upper, Middle, Lower)
 # distance_lateral_: distance of the parcel from the irrigation lateral (m)
-# education_years_: years of education of the household head
 
 
 
@@ -57,11 +56,11 @@ To compare economic performance of rice production and water management practice
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 35,
 		carob_effort = 0
 	)
@@ -128,8 +127,10 @@ To compare economic performance of rice production and water management practice
 		crop_price = as.vector(price[r1$id]),
 		currency = "PHP",
 		age = as.numeric(r7$HHAGE[i7]),
-		education_years_ = as.numeric(r7$V12[i7]),
+		education_years = as.numeric(r7$V12[i7]),
 		hh_size = as.numeric(r7$HHSIZE[i7]),
+		farmland = ifelse(tolower(trimws(r7$TCULUNIT[i7])) %in% "ha",
+			as.numeric(r7$TCULAREA[i7]), NA_real_),
 		cropland = as.numeric(r7$TCULAREA[i7])
 	)
 

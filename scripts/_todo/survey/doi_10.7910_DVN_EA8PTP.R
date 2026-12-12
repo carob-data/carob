@@ -17,7 +17,7 @@
 # Reason codes (RSON1COD/RSON2COD) are not documented; only the text was used. "LACK OF FERT", "LACK OF INPUTS", "POOR SEEDS", "LODGING", "SOIL PROBLEM", "BAD WEATHER" etc. not mapped to stress.
 # "count" (used as field_id) is not unique (12 repeated values) and one record is an exact duplicate (write_files "duplicate records detected"); not removed, as it may be a second identical parcel.
 # Third-season crops (6 records, mostly mungbean) and non-rice crops not included.
-# Unmapped: Source of seeds.xls (several rows per farmer, not linked to season or parcel: seed type, source, kg/ha, price, quality), total land area.xls, member's information.xls (household members and incomes), land use summaries per farmer (owned, clt, wsRarea, ...).
+# Unmapped: Source of seeds.xls (several rows per farmer, not linked to season or parcel: seed type, source, kg/ha, price, quality), total land area.xls, member's information.xls (other members and incomes), land use summaries per farmer (owned, clt, wsRarea, ...).
 # Publication: Hossain & Cabrera 2007, paper at the CURE annual meeting, Vientiane (no DOI).
 # write_files: missing longitude/latitude/geo_from_source; unknown variables yield_loss_, loss_reason_, village_type_; duplicate records detected; NA detected: yield (kg per cavan 0).
 
@@ -49,14 +49,16 @@ Conducted a nationwide survey to collect yield loss in 19 provinces across the m
 		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 70,
 		carob_effort = 0
 	)
 
 	f <- ff[basename(ff) == "Landholdings.xls"]
+	fHh <- ff[basename(ff) == "member's information.xls"]
 	r <- carobiner::read.excel(f, na=".")
+	rHh <- carobiner::read.excel(fHh, col_types="text", na=c("", "."))
 
 	prov <- c("Ilocos Norte", "Pangasinan", "Isabela", "Nueva Vizcaya", "Nueva Ecija", "Bulacan", "Camarines Sur", "Albay", "Oriental Mindoro", "Palawan", "Capiz", "Iloilo", "Antique", "Bohol", "Leyte", "Zamboanga del Sur", "Bukidnon", "North Cotabato", "Davao del Sur")
 	mun <- c("Banna", "Infanta", "Cauayan", "Solano", "Zaragoza", "San Ildefonso", "Nabua", "Camalig", "Naujan", "Brooke's Point", "Dumarao", "Balasan", "Sibalom", "San Miguel", "Palo", "Mahayag", "Valencia", "Kabacan", "Bansalan")
@@ -125,10 +127,23 @@ Conducted a nationwide survey to collect yield loss in 19 provinces across the m
 	d$geo_from_source <- FALSE
 	d$crop <- "rice"
 	d$yield_part <- "grain"
-	d$trial_id <- paste(d$hhid, d$season, sep="_")
+	d$trial_id <- paste(d$hhid, d$season, d$field_id, sep="_")
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 	d <- unique(d)
+
+	# The roster uses relationship code 1 for the household head.
+	rHead <- rHh[rHh$relhead %in% "1", ]
+	dHh <- unique(data.frame(
+		hhid = trimws(rHead$recno),
+		age = as.numeric(rHead$age),
+		sex = unname(c("1"="male", "2"="female")[trimws(rHead$sex)]),
+		education_years = as.numeric(rHead$educ),
+		hh_size = as.numeric(rHead$hhsize)
+	))
+	dHh <- dHh[!is.na(dHh$hhid), ]
+	repeated <- duplicated(dHh$hhid) | duplicated(dHh$hhid, fromLast=TRUE)
+	d <- merge(d, dHh[!repeated, ], by="hhid", all.x=TRUE, sort=FALSE)
 
 	carobiner::write_files(path, meta, d)
 }

@@ -4,10 +4,10 @@
 ## NOTES
 # IRRI survey of agriculture and livelihood in 4 villages of Ayeyarwady division, Myanmar, 1996 round.
 # Used Parcel96.xls and Cost&Return96.xls (ALL_DATA96.xls and "Working file.xls" contain the same tables with title rows). Codes from "Documentation of 1996 survey.xls".
-# Two record types are combined in d (record_type_):
-#  "parcel": Parcel96, one row per parcel x season (monsoon season 1, monsoon season 2, dry season) with a crop; all crops. Area in acres -> ha.
+# Parcel and cost-and-return modules are joined by household, village, crop and season.
+# Parcel module: Parcel96, one row per parcel x season (monsoon season 1, monsoon season 2, dry season) with a crop; all crops. Area in acres -> ha.
 # HAR/NORM are labelled "yield baskets/acre" in the codebook but are total baskets per parcel: HAR/ACRE has median 50 baskets/acre for rice, matching Cost&Return96 (45), and HAR correlates 0.8 with ACRE. Yield = HAR / ACRE.
-#  "cost_return": Cost&Return96, one row per household x rice season with inputs and production. Area in acres -> ha.
+# Cost-and-return module: Cost&Return96, one row per household x rice season with inputs and production. Area in acres -> ha.
 # Production is reported in baskets. For rice it is converted with the standard Myanmar paddy basket of 46 lb = 20.87 kg; 1 acre = 0.4046863 ha.
 # Fertilizer is in bags. Bag = 50 kg: the household file HHData96 gives urea in kg/ha (urh), which equals Cost&Return96 urea bags x 50 / area for every household. Urea 46% N, TSP 19.23% P, MOP (KCl) 49.8% K.
 # Season: monsoon 1 and 2 -> "wet", summer/dry -> "dry" (original label in season_label_).
@@ -20,15 +20,14 @@
 # Parcel96 VAR codes are decoded for rice assuming the Cost&Return VARIETY list; VAR codes of other crops are not documented (kept in variety_code).
 # Planting/harvest month and week are given without year (crop year 1995/96 or 1996/97?); kept as new variables, no planting_date.
 # METHOD code 4 (7 rows) and parcel TYPE are undocumented. HIGH/LOW (expected production under best/worst conditions, "basket") not mapped: unclear if per acre.
-# Cost&Return rows cannot be linked to a specific parcel (no parcel id).
+# Two household-season budgets have no matching parcel and are retained without a field ID.
 # FYM in carts (cart weight unknown): kept as FYM_carts_ (per ha), not converted to OM_amount.
-# Unmapped: HHData96 (household aggregates, income, capital), Member96 (members), straw/bran by-product values, land tax, wage rates.
+# Unmapped: HHData96 (income, capital and other household aggregates), Member96 (members), straw/bran by-product values, land tax, wage rates.
 # A few rice yields are very high (up to 17 t/ha on small parcels): probably recording errors, not removed.
 # soil type "others" (STY=4, 1 parcel) set to NA. Crop "Thatch" (5 rows) has no terminag crop name (crop NA).
 # write_files: no coordinates; NA yield for non-rice parcel rows; duplicate records (households reporting identical parcels); production_baskets_ up to 22000 for some dry-season non-rice crops (unit doubtful).
 
 ## NEW VARIABLES
-# record_type_: "parcel" (Parcel96) or "cost_return" (Cost&Return96)
 # season_label_: original season (monsoon 1, monsoon 2, dry/summer)
 # crop_label_: original crop group label (e.g. "Pulses", "Oilseeds")
 # production_baskets_: reported production of the parcel in baskets (all crops)
@@ -63,16 +62,17 @@ To assess the impact of adoption of new rice-based technologies on income and em
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 45,
 		carob_effort = 0
 	)
 
 	f3 <- ff[basename(ff) == "Documentation of 1996 survey.xls"]
+	fHh <- ff[basename(ff) == "HHData96.xls"]
 	# value labels from the codebook: variable name (filled down), code, label (last column)
 	codes <- function(sheet, var) {
 		r3 <- carobiner::read.excel(f3, sheet=sheet, col_names=FALSE)
@@ -97,6 +97,7 @@ To assess the impact of adoption of new rice-based technologies on income and em
 	## Parcel96
 	f1 <- ff[basename(ff) == "Parcel96.xls"]
 	r1 <- carobiner::read.excel(f1)
+	rHh <- carobiner::read.excel(fHh)
 	crops <- data.frame(code=1:8,
 		label = c("Rice", "Maize", "Pulses", "Oilseeds", "Vegetables", "Spices", "Jute", "Thatch"),
 		crop = c("rice", "maize", "pulse", "oilseed", "vegetable", "spices", "jute", NA)
@@ -141,7 +142,6 @@ To assess the impact of adoption of new rice-based technologies on income and em
 	d1$irrigation_source <- unname(irmap[d1$irrigation_source])
 	d1$field_id[d1$field_id == "."] <- NA
 	d1$crop_code <- d1$normal <- d1$acres <- NULL
-	d1$record_type_ <- "parcel"
 
 	## Cost&Return96 (rice only)
 	f2 <- ff[basename(ff) == "Cost&Return96.xls"]
@@ -188,9 +188,20 @@ To assess the impact of adoption of new rice-based technologies on income and em
 	d2$OM_used <- r2$FYM > 0
 	d2$OM_type <- ifelse(r2$FYM > 0, "farmyard manure", NA)
 	d2$crop_price[d2$crop_price == 0] <- NA
-	d2$record_type_ <- "cost_return"
 
-	d <- carobiner::bindr(d1, d2)
+	# Parcel measurements take precedence. Cost-and-return rates describe
+	# the household's crop for that season and are shared across its parcels.
+	keys <- c("hhid", "village", "season_label_", "crop")
+	shared <- setdiff(intersect(names(d1), names(d2)), keys)
+	d2 <- unique(d2)
+	d <- merge(d1, d2, by=keys, all=TRUE, sort=FALSE, suffixes=c("", ".budget"))
+	for (nm in shared) {
+		budget <- paste0(nm, ".budget")
+		missing <- is.na(d[[nm]])
+		d[[nm]][missing] <- d[[budget]][missing]
+		d[[budget]] <- NULL
+	}
+	d$trial_id <- make.unique(paste(d$hhid, d[["season_label_"]], d$crop, d$field_id, sep="-"))
 	d$yield_part <- ifelse(d$crop %in% c("rice", "maize"), "grain", NA)
 	d$location <- lab(d$village, villages)
 	d$village <- NULL
@@ -202,6 +213,16 @@ To assess the impact of adoption of new rice-based technologies on income and em
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 	d <- unique(d)
+
+	# HHNO identifies households across the parcel and cost-and-return modules.
+	dHh <- unique(data.frame(
+		hhid = rHh$HHNO,
+		age = as.numeric(rHh$HAge),
+		hh_size = as.numeric(rHh$HHSize)
+	))
+	dHh <- dHh[!is.na(dHh$hhid), ]
+	repeated <- duplicated(dHh$hhid) | duplicated(dHh$hhid, fromLast=TRUE)
+	d <- merge(d, dHh[!repeated, ], by="hhid", all.x=TRUE, sort=FALSE)
 
 	carobiner::write_files(path, meta, d)
 }

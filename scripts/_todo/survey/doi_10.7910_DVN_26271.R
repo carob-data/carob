@@ -2,6 +2,7 @@
 # license: GPL (>=3)
 
 ## NOTES
+# Age, sex and years in school refer to the household head in the demographic roster.
 # NCAP/IRRI/NDUAT survey "Socio-economic dynamics of rice production systems in eastern India", Uttar Pradesh component, 2000-2001: 200 farmers in 20 villages of 4 blocks in Mahrajganj and Bahraich districts.
 # Farmers are numbered 1-200 across the sample (hhid = farmer number).
 # Land use (Landuse.XLS): one row per season x parcel (x plot) with crop, variety, area (ha), establishment method, production (qtl). yield = Prod * 100 / Area (kg/ha).
@@ -67,11 +68,11 @@ The objectives of the project are: (1) to analyze the spatial patterns of rice p
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 40,
 		carob_effort = 0
 	)
@@ -79,9 +80,11 @@ The objectives of the project are: (1) to analyze the spatial patterns of rice p
 	f1 <- ff[basename(ff) == "Landuse.XLS"]
 	f2 <- ff[basename(ff) == "Landhold.XLS"]
 	f3 <- ff[basename(ff) == "Riceinp.xls"]
+	fHh <- ff[basename(ff) == "HHInfo99.XLS"]
 	r1 <- carobiner::read.excel(f1, sheet="Landuse", skip=7)
 	r2 <- carobiner::read.excel(f2, sheet="LandDescrip", skip=5)
 	r3 <- carobiner::read.excel(f3, sheet="Material", skip=5)
+	rHh <- carobiner::read.excel(fHh, sheet="HHInfo", skip=6, col_types="text")
 
 	vars <- c("1"="Mahsuri", "2"="Sarjoo-52", "3"="CR 1009", "4"="NDR 118", "5"="Indrasan", "6"="Pankaj", "7"="Pant-4", "8"="Pant-10", "9"="hybrid", "10"="Bisunparag", "11"="NDR 359", "12"="Sita", "13"="Saket-4", "14"="Sabitri", "15"="NDR 80/97", "16"="IR 64/49", "17"="Sarjoo-49", "18"="Usha", "19"="Prasad", "20"="Basmati", "21"="IR 8", 
 		"1001"="Didei", "1002"="Bindesari", "1003"="Belas", "1004"="Chaurasia", "1005"="Ramkajra", "1006"="Mala", "1007"="China-4", "1008"="Malesia", "1009"="Parhani", "1010"="Kanchchi Masuri", "1011"="Orissawa", "1012"="Kalanamak", "1013"="Sardar", "1014"="Chaini", "1015"="Jarhan", "1016"="Satha", "1017"="Saraji", "1018"="Dhaniya", "1019"="Nagendra")
@@ -196,6 +199,24 @@ The objectives of the project are: (1) to analyze the spatial patterns of rice p
 	d <- merge(d, fert, by=c("farmer", "parcel", "season", "crop"), all.x=TRUE)
 
 	d$hhid <- as.character(d$farmer)
+	dRoster <- data.frame(
+		hhid = as.character(rHh$Farmer),
+		head = rHh$Relation %in% 0,
+		age = rHh$Age,
+		sex = unname(c("1"="male", "2"="female")[as.character(rHh$Sex)]),
+		education_years = rHh$SchoolYrs
+	)
+	roster_key <- dRoster$hhid
+	demo_key <- d$hhid
+	dHead <- dRoster[dRoster$head, c("age", "sex", "education_years")]
+	head_key <- roster_key[dRoster$head]
+	repeated <- duplicated(head_key) | duplicated(head_key, fromLast=TRUE)
+	i <- match(demo_key, head_key[!repeated])
+	dHead <- dHead[!repeated, ]
+	d$age <- as.numeric(dHead$age[i])
+	d$sex <- dHead$sex[i]
+	d$education_years <- as.numeric(dHead$education_years[i])
+
 	d$trial_id <- d$hhid
 	d$farmer <- d$parcel <- d$record_id <- NULL
 

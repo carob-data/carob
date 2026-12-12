@@ -26,6 +26,8 @@
 #   duplicate records (same household, field, season, variety and area listed more than once in the source); NA yield (no yield in the South Asia sheet).
 
 ## NEW VARIABLES
+# farming_experience: years spent farming as recorded in Basic-Land profile.
+# household_rice_area: total household rice area (ha).
 # crop_year_: crop year the survey refers to
 # block_: administrative block / upazila-union / ward below the district
 # years_grown_: number of years the household has grown the variety
@@ -59,11 +61,11 @@ To devise practical means for the regular monitoring of variety diffusion and fo
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 25,
 		carob_effort = 0
 	)
@@ -105,7 +107,10 @@ To devise practical means for the regular monitoring of variety diffusion and fo
 		years_grown_ = as.numeric(r1$YrsGrown),
 		seed_source = r1$SeedSrc,
 		sex = tolower(r2$Sex[h]),
-		age = as.numeric(r2$Age[h])
+		age = as.numeric(r2$Age[h]),
+		education_years = as.numeric(r2$Educ[h]),
+		farming_experience = as.numeric(r2$Farming[h]),
+		household_rice_area = as.numeric(r2$Farmsize[h])
 	)
 	d1$adm1[d1$adm1 %in% "Orissa"] <- "Odisha"
 	d1$adm3 <- ifelse(d1$country == "Nepal", d1$adm2, NA)
@@ -121,6 +126,8 @@ To devise practical means for the regular monitoring of variety diffusion and fo
 		altitude_class_ = r3$Altitude,
 		sex = tolower(r3$Sex),
 		age = as.numeric(r3$Age),
+		education = r3$Educ,
+		household_rice_area = (r3$RAreaOwn + r3$RAreaSIn - r3$RAreaSOut) * 0.4046863,
 		variety = r3[[paste0("Variety", i)]],
 		field_size = as.numeric(r3[[paste0("Area", i)]]) * 0.4046863,
 		yield = as.numeric(r3[[paste0("Yield", i)]]) / 0.4046863

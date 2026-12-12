@@ -2,6 +2,8 @@
 # license: GPL (>=3)
 
 ## NOTES
+# Costs are in PHP per hectare. Labour is in person-days per hectare.
+# Budget joins require a unique parcel and matching reported area. Unmatched totals are missing.
 # IRRI SSD Central Luzon Loop Survey, 1970 wet season (SEASON 1) and 1971 dry season (SEASON 2). One workbook with 9 sheets; coding manual in "Central Luzon Coding Manual.xlsx".
 # Unit of record is the Production sheet (rice only): household (HHCODE) x season x parcel (PARNO); keys are unique there.
 # yield = PRODNKG / FSIZE. PRODNKG is total rough rice (palay) in kg at harvest (cavans x KGCAV, kg per cavan at harvest); FSIZE is area planted (ha).
@@ -19,10 +21,14 @@
 # Parcels with an inorganic product lacking nutrient content (TOT_N empty: brand names, foliars) or an unnamed product with kg applied get NA for N/P/K rather than an underestimate.
 # Varieties kept as recorded (traditional names and early IR lines; "98" not explained); some records list several varieties.
 # yield_moisture unknown (rough rice at harvest; KGCAV, kg per cavan, varies between records).
-# Not processed: Land Prep, Crop Care (pesticides, weeding), HarvThreshPharvest (labor, costs), output shares (thresher/harvester/landlord), seed quantity (Seeds QTYSEED, unit not given), Farm Char rents/irrigation costs, organic fertilizer amounts.
+# Not processed: harvest and threshing labour and costs, output shares (thresher/harvester/landlord), seed quantity (Seeds QTYSEED, unit not given), Farm Char rents/irrigation costs, organic fertilizer amounts.
 # write_files: missing longitude/latitude/geo_from_source; unknown variable cavan_weight_; invalid fertilizer_type terms 16-20-0, 24-20-0 (no terminag term; 16-20-0 is ammonium phosphate sulfate).
 
 ## NEW VARIABLES
+# land_prep_labour: land preparation labour (person-days/ha).
+# crop_amount_home_consumption: paddy kept for household consumption (kg per parcel).
+# crop_amount_kept_for_seed: paddy set aside as seed (kg per parcel).
+# crop_amount_stored: paddy reported as stored (kg per parcel).
 # cavan_weight_: kilograms per cavan at harvest (KGCAV), used by the data providers to convert cavans to kg
 
 
@@ -47,11 +53,11 @@ The objective of the study is to monitor the changes in rice farming in the majo
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 50,
 		carob_effort = 0
 	)
@@ -63,6 +69,10 @@ The objective of the study is to monitor the changes in rice farming in the majo
 	r3 <- carobiner::read.excel(f, sheet="Fertilizer", skip=1)
 	r4 <- carobiner::read.excel(f, sheet="Crop Estab", skip=1)
 	r5 <- carobiner::read.excel(f, sheet="HHInfo", skip=1, na=c("", "no data"))
+
+	rLand <- carobiner::read.excel(f, sheet="Land Prep", skip=2, col_types="text")
+	rCare <- carobiner::read.excel(f, sheet="Crop Care", skip=2, col_types="text")
+	rSeed <- carobiner::read.excel(f, sheet="Seeds", skip=2, col_types="text")
 
 	key <- function(r) paste(r$YEAR, r$SEASON, r$HHCODE, r$PARNO, sep="_")
 	r1$id <- key(r1)
@@ -148,6 +158,58 @@ The objective of the study is to monitor the changes in rice farming in the majo
 	d$geo_from_source <- FALSE
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
+
+	# Codebook expenses are PHP per parcel. Labour is recorded in person-days.
+	sum_reported <- function(x) {
+		if (all(is.na(x))) return(NA_real_)
+		sum(x, na.rm=TRUE)
+	}
+	number_reported <- function(x) {
+		x <- trimws(as.character(x))
+		x[x %in% c("", "-99", "none", "no data", "GAMA",
+			"INCLUDED IN 1 CAN TO BE PAID FOR SPRAYING WEEDICIDE")] <- NA_character_
+		as.numeric(x)
+	}
+	row_total <- function(r, columns) {
+		x <- vapply(r[columns], number_reported, numeric(nrow(r)))
+		total <- rowSums(x, na.rm=TRUE)
+		total[rowSums(!is.na(x)) == 0] <- NA_real_
+		total
+	}
+	# Require a unique production parcel with the same reported area.
+	budget_key <- function(r) {
+		paste(r$YEAR, as.character(r$SEASON), trimws(r$HHCODE), trimws(r$PARNO),
+			round(number_reported(r$FSIZE), 4), sep="_")
+	}
+	prod_key <- budget_key(r1)
+	ambiguous <- duplicated(prod_key) | duplicated(prod_key, fromLast=TRUE)
+	prod_key[ambiguous] <- NA_character_
+	parcel_total <- function(r, x) {
+		totals <- tapply(x, budget_key(r), sum_reported)
+		unname(totals[prod_key])
+	}
+	person_days <- c("FAMMAN", "EXCHMAN", "HIREDMAN", "PLMAN")
+	land_expense <- row_total(rLand, c("WAGE", "RENTAL", "FUECST", "OTHCST"))
+	care_activity <- tolower(trimws(rCare[["ACTIVTY"]]))
+	care_cost <- number_reported(rCare$COST)
+	care_wage <- number_reported(rCare$WAGE)
+	care_total <- function(x, activity) {
+		i <- which(care_activity %in% activity)
+		parcel_total(rCare[i, ], x[i]) / d$field_size
+	}
+	d$land_prep_cost <- parcel_total(rLand, land_expense) / d$field_size
+	d$land_prep_labour <- parcel_total(rLand, row_total(rLand, person_days)) / d$field_size
+	d$fertilizer_cost <- parcel_total(r3, number_reported(r3$FERCOST)) / d$field_size
+	d$seed_cost <- parcel_total(rSeed, number_reported(rSeed$SEEDVAL)) / d$field_size
+	d$herbicide_cost <- care_total(care_cost, "herbicide application")
+	d$herbicide_app_cost <- care_total(care_wage, "herbicide application")
+	d$insecticide_cost <- care_total(care_cost, "insecticide application")
+	d$insecticide_app_cost <- care_total(care_wage, "insecticide application")
+	d$crop_amount_home_consumption <- number_reported(r1$HOMEKG)
+	d$crop_amount_kept_for_seed <- number_reported(r1$SEEDKG)
+	d$crop_amount_stored <- number_reported(r1$STOREKG)
+	d$weeding_labour <- care_total(row_total(rCare, person_days), "handweeding")
+	d$weeding_labour_cost <- care_total(care_wage, "handweeding")
 
 	carobiner::write_files(path, meta, d)
 }

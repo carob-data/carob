@@ -2,64 +2,29 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Cassava Monitoring Survey, Nigeria. One row per household x variety from cassava_variety_all-regions.csv.
-# Area is converted only for Unit_Area_cass_pltd Hectare, Acre (x 0.404686) and Meter square (/ 10000). Other units (plot, football field, igba, chain, rope) stay in area_reported_ / area_unit_.
-# Root harvest is converted only for Bag(50kg) and Bag(100kg). Yield (kg/ha) = bag kilograms / field_size when both exist. Other harvest units (pickup, wheelbarrow, basin, basket) are not converted.
-# GPS from gps_data_offset.csv, joined on HouseID (first row per household). Points outside Nigeria (latitude 4-14, longitude 2.5-15) are set to NA. The file name says "offset".
-# State, LGA and zone are numeric codes with no label table in the files that were read. They are kept as state_code_, lga_code_ and zone_code_.
+# Cassava Monitoring Survey (CMS), Nigeria (2015, n = 2,483 households across 16 states).
+# Merges 9 modules (variety/plot, GPS/dates, traits/fertilizer, PPI, household roster, land categories, institutions, associations, livestock).
+# Variety-level harvest asks "how much cassava root will you harvest", so standardized estimates map to expected_yield.
+# Only standardized area (Hectare, Acre, Meter square) and harvest (Bag 50kg, Bag 100kg) units are converted.
+# Livestock herd counts are stored in the auxiliary long table (hhid, animal, heads).
+# Corrupt GPS altitudes (<= 0 m or > 2500 m; Nigeria max is 2419 m) are set to NA.
 
 ## ISSUES
-# Confirm whether gps_data_offset.csv coordinates are true positions or a privacy offset. Many points fall outside Nigeria (latitude up to hundreds of thousands, longitude up to 99) and were dropped. In-range points may still be shifted.
-# Most area and harvest units are local and were not converted, so yield is missing for those rows. A bag-weight assumption for "Pickup" or "Wheelbarrow" would be a guess.
-# StateID / LgaID / ZoneID need the CMS codebook before adm1/adm2 can be filled. Nigeria is set from the survey title (the files do not spell the country).
-# Variety names are farmer names (AGRIC, TME 419, vitamin A, local descriptions), not a controlled list.
-# dna.csv is leaf/DNA material, not a yield table.
+# REJECT CANDIDATE: all 2,487 coordinates in gps_data_offset.csv carry an undocumented ~+10 deg privacy offset outside Nigeria, and ZoneID/StateID/LgaID lack a codebook.
+# Most area and harvest records use unstandardizable local units (plot, pickup, wheelbarrow, basin, igba); left NA for field_size and expected_yield.
+# Some expected_yield values reach 4e6 kg/ha (e.g. 5 m2 with 40 bags or 0.5 ha with 8000 bags); kept as recorded.
+# Yield moisture and fresh/dry basis are not stated in the metadata; yield_isfresh left NA.
 # No publication DOI in the deposit.
-# write_files: missing carob_contributor; unknown area_reported_, area_unit_, harvest_reported_, harvest_unit_, state_code_, lga_code_, zone_code_; yield 0 to 4e6 and high cassava yield 4e6; duplicate records; NA yield, latitude, longitude.
 
-## NEW VARIABLES
-# area_reported_: Area_cass_pltd as recorded
-# area_unit_: Unit_Area_cass_pltd
-# harvest_reported_: cassv_root_harvest as recorded
-# harvest_unit_: cassv_root_harvstUnit
-# state_code_, lga_code_, zone_code_: numeric location codes
+## MISSING
+# latitude, longitude (offset outside Nigeria), adm1, adm2 (unlabeled numeric codes).
 
 ## NOT PROCESSED
-# association_all-regions.csv, household_assets, household_composition, institution_variable, livestock_owned, processing_machines, production_asset: household and asset modules.
-# cassava_ppi_all-regions.csv, cassava_traits-preference, farmer_preference1 to 4: preference scores, not harvest.
-# land_category_all-regions.csv: land holding by category. Not the variety-level area (that is Area_cass_pltd).
-# keys_land_category_all_region.csv: land-category labels.
-# dna.csv and metadata_cassava_dna.csv.
-# cassava_variety columns on traits, product use, stem source, months to harvest, storage and root colour.
-# All metadata_*.csv files (descriptions used only to confirm that area and harvest units are separate columns).
-# cassava_traits-preference_all-regions.csv: not read. columns: ID, ZoneID, StateID, LgaID, LocalityID, EnumerationID, HouseID, Trait1, Trait2, Trait3, hhd_apply_fert, per_hh_inc_cassav, .... Observation records are missing from d until this file is standardized.
-# farmer_preference1_all-regions.csv: not read. columns: ID, ZoneID, StateID, LgaID, LocalityID, EnumerationID, HouseID, Trait_Id, Trait_Id_remark, B01_Rank. Observation records are missing from d until this file is standardized.
-# farmer_preference2_all-regions.csv: not read. columns: ID, ZoneID, StateID, LgaID, LocalityID, EnumerationID, HouseID, Traits_id, Rank, Remark. Observation records are missing from d until this file is standardized.
-# farmer_preference3_all-regions.csv: not read. columns: ID, ZoneID, StateID, LgaID, LocalityID, EnumerationID, HouseID, trait, B01_3_Ranking, Remark. Observation records are missing from d until this file is standardized.
-# farmer_preference4_all-regions.csv: not read. columns: ID, ZoneID, StateID, LgaID, LocalityID, EnumerationID, HouseID, Varietal_traits, Rank_traits, Remark. Observation records are missing from d until this file is standardized.
-# household_assets_all-regions.csv: not read. columns: ID, ZoneID, StateID, LgaID, LocalityID, EnumerationID, HouseID, Household_asset, asset_own,  UnitValue_Naira , Total_Number, Women_portion, .... Observation records are missing from d until this file is standardized.
-# household_composition_all-regions.csv: not read. columns: ID, ZoneID, StateID, LgaID, LocalityID, EnumerationID, HouseID, Individual_family_code, Name_hhd_member, Sex, Age, Age_checked, .... Observation records are missing from d until this file is standardized.
-# institution_variable_all-regions.csv: not read. columns: ID, ZoneID, StateID, LgaID, LocalityID, EnumerationID, HouseID, Institution_Id, Ecntact, time_mem, FemaleContact_No, MaleContact_No, .... Observation records are missing from d until this file is standardized.
-# livestock_owned_all-regions.csv: not read. columns: ID, ZoneID, StateID, LgaID, LocalityID, EnumerationID, HouseID, Livestock_owned, livestock_ownership, Total_Number_of_livestk_owned, Number_of_male_livestk_owned, Number_of_female_livestk_owned, .... Observation records are missing from d until this file is standardized.
-# metadata_association_all_region.csv: documentation or a codebook, not an observation table.
-# metadata_cass_ppi_all_region.csv: documentation or a codebook, not an observation table.
-# metadata_cass_trait_prefernc_all_region.csv: documentation or a codebook, not an observation table.
-# metadata_cass_variety_all_region.csv: documentation or a codebook, not an observation table.
-# metadata_farmer_preference1.csv: documentation or a codebook, not an observation table.
-# metadata_farmer_preference2.csv: documentation or a codebook, not an observation table.
-# metadata_farmer_preference3.csv: documentation or a codebook, not an observation table.
-# metadata_farmer_preference4.csv: documentation or a codebook, not an observation table.
-# metadata_gps_data_offset.csv: documentation or a codebook, not an observation table.
-# metadata_hhcomposition_all_region.csv: documentation or a codebook, not an observation table.
-# metadata_house_asset_all-region.csv: documentation or a codebook, not an observation table.
-# metadata_input_use.csv: documentation or a codebook, not an observation table.
-# metadata_institution_variable_all-regions.csv: documentation or a codebook, not an observation table.
-# metadata_land_category_all_region.csv: documentation or a codebook, not an observation table.
-# metadata_livestockowned_allregion.csv: documentation or a codebook, not an observation table.
-# metadata_processing_machine_allregion.csv: documentation or a codebook, not an observation table.
-# metadata_production_asset_all-regions.csv: documentation or a codebook, not an observation table.
-# processing_machines_all-regions.csv: not read. columns: ID, ZoneID, StateID, LgaID, LocalityID, EnumerationID, HouseID, ProcessingID, Access, Male_or_Female, OtherProcessing_ID, Process_Other_Name, .... Observation records are missing from d until this file is standardized.
-# production_asset_all-regions.csv: not read. columns: ID, ZoneID, StateID, LgaID, LocalityID, EnumerationID, HouseID, production_asset, asset_ownership, Value_Naira, Total_portion, women_portion, .... Observation records are missing from d until this file is standardized.
+# Unstandardizable local area/harvest units (plot, football field, igba, chain, rope, pickup, wheelbarrow, basin, basket, caster, headpan, truck).
+# Unlabeled numeric location codes (ZoneID, StateID, LgaID, LocalityID, EnumerationID).
+# dna.csv (leaf DNA adoption samples), farmer_preference1-4_all-regions.csv (trait ranking scores).
+# household_assets_all-regions.csv, production_asset_all-regions.csv, processing_machines_all-regions.csv (asset inventories).
+# metadata_*.csv and keys_land_category_all_region.csv: codebooks used for column mapping.
 
 
 carob_script <- function(path) {
@@ -77,80 +42,205 @@ The Cassava Monitoring Survey (CMS) in Nigeria household and plot level data.
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
 		data_organization = "IITA",
 		publication = NA,
-		project = NA,
+		project = "CMS",
 		design = NA,
 		data_type = "survey",
-		treatment_vars = NA,
-		response_vars = "yield",
-		notes = NA,
+		treatment_vars = "none",
+		response_vars = "expected_yield",
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 35,
+		carob_date = "2026-12-12",
+		carob_completion = 55,
 		carob_effort = 0
 	)
 
 	f1 <- ff[basename(ff) == "cassava_variety_all-regions.csv"]
-	r <- read.csv(f1)
 	f2 <- ff[basename(ff) == "gps_data_offset.csv"]
-	r1 <- read.csv(f2)
+	f3 <- ff[basename(ff) == "cassava_traits-preference_all-regions.csv"]
+	f4 <- ff[basename(ff) == "cassava_ppi_all-regions.csv"]
+	f5 <- ff[basename(ff) == "household_composition_all-regions.csv"]
+	f6 <- ff[basename(ff) == "land_category_all-regions.csv"]
+	f7 <- ff[basename(ff) == "institution_variable_all-regions.csv"]
+	f8 <- ff[basename(ff) == "association_all-regions.csv"]
+	f9 <- ff[basename(ff) == "livestock_owned_all-regions.csv"]
 
-	unit <- trimws(r$Unit_Area_cass_pltd)
-	area <- r$Area_cass_pltd
-	field <- rep(NA_real_, nrow(r))
-	field[unit == "Hectare"] <- area[unit == "Hectare"]
-	field[unit == "Acre"] <- area[unit == "Acre"] * 0.404686
-	field[unit == "Meter square"] <- area[unit == "Meter square"] / 10000
+	na_str <- c("", "NA", "N/A")
+	# Household x variety cassava production module
+	r1 <- read.csv(f1, na.strings = na_str)
+	# Survey dates, elevation, and privacy-offset GPS (coordinates omitted)
+	r2 <- read.csv(f2, na.strings = na_str)
+	# Household cassava fertilizer use and trait preferences
+	r3 <- read.csv(f3, na.strings = na_str)
+	# Poverty probability index module (housing, water, sanitation)
+	r4 <- read.csv(f4, na.strings = na_str)
+	# Household member demographic roster
+	r5 <- read.csv(f5, na.strings = na_str)
+	# Household land holding categories
+	r6 <- read.csv(f6, na.strings = na_str)
+	# Institutional contact and credit access module
+	r7 <- read.csv(f7, na.strings = na_str)
+	# Farmer association and cooperative membership module
+	r8 <- read.csv(f8, na.strings = na_str)
+	# Household livestock ownership module
+	r9 <- read.csv(f9, na.strings = na_str)
 
-	hunit <- trimws(r$cassv_root_harvstUnit)
-	hqty <- r$cassv_root_harvest
-	hkg <- rep(NA_real_, nrow(r))
-	hkg[hunit == "Bag(50kg)"] <- hqty[hunit == "Bag(50kg)"] * 50
-	hkg[hunit == "Bag(100kg)"] <- hqty[hunit == "Bag(100kg)"] * 100
-	yield <- ifelse(!is.na(field) & field > 0 & !is.na(hkg), hkg / field, NA_real_)
-
-	variety <- trimws(r$Imp_cassv_var_name)
-	variety[variety %in% c("", "NA")] <- NA
-
-	r1 <- r1[!duplicated(r1$HouseID), ]
-	lat <- r1$Lat
-	lon <- r1$Long
-	ok <- !is.na(lat) & !is.na(lon) & lat >= 4 & lat <= 14 & lon >= 2.5 & lon <= 15
-	lat[!ok] <- NA
-	lon[!ok] <- NA
-	gps <- data.frame(
-		HouseID = r1$HouseID,
-		longitude = lon,
-		latitude = lat
+	# 1. Cassava variety rows (only varieties cultivated or with area/harvest reported)
+	keep_v <- !is.na(r1$HouseID) & (
+		!is.na(r1$Area_cass_pltd) | !is.na(r1$cassv_root_harvest) |
+		(!is.na(r1$cultv_last_seasn) & r1$cultv_last_seasn == "Yes") |
+		(!is.na(r1$plant_this_year) & r1$plant_this_year == "Yes")
+	)
+	u1 <- trimws(r1$Unit_Area_cass_pltd[keep_v])
+	a1 <- as.numeric(r1$Area_cass_pltd[keep_v])
+	fsize <- ifelse(u1 == "Hectare", a1,
+		ifelse(u1 == "Acre", a1 * 0.4046863,
+		ifelse(u1 == "Meter square", a1 / 10000, NA_real_)))
+	fsize[!is.na(fsize) & fsize <= 0] <- NA_real_
+	hu1 <- trimws(r1$cassv_root_harvstUnit[keep_v])
+	hq1 <- as.numeric(r1$cassv_root_harvest[keep_v])
+	hkg <- ifelse(hu1 == "Bag(50kg)", hq1 * 50,
+		ifelse(hu1 == "Bag(100kg)", hq1 * 100, NA_real_))
+	d1 <- data.frame(
+		hhid = as.character(r1$HouseID[keep_v]),
+		variety = trimws(r1$Imp_cassv_var_name[keep_v]),
+		seed_source = tolower(trimws(r1$first_stem_cuttn_source[keep_v])),
+		field_size = fsize,
+		expected_yield = ifelse(!is.na(fsize) & !is.na(hkg), hkg / fsize, NA_real_)
 	)
 
-	d <- data.frame(
-		hhid = as.character(r$HouseID),
-		crop = "cassava",
-		variety = variety,
-		field_size = field,
-		yield = yield,
-		yield_part = "roots",
-		area_reported_ = area,
-		area_unit_ = unit,
-		harvest_reported_ = hqty,
-		harvest_unit_ = hunit,
-		state_code_ = as.character(r$StateID),
-		lga_code_ = as.character(r$LgaID),
-		zone_code_ = as.character(r$ZoneID),
-		country = "Nigeria"
+	# 2. Survey dates and elevation per household (offset GPS coordinates omitted)
+	k2 <- !is.na(r2$HouseID) & !duplicated(r2$HouseID)
+	elev <- as.numeric(r2$Altitude[k2])
+	# Nigeria max elevation is 2419 m; values <= 0 or > 2500 m are GPS errors
+	elev[!is.na(elev) & (elev <= 0 | elev > 2500)] <- NA_real_
+	d2 <- data.frame(
+		hhid = as.character(r2$HouseID[k2]),
+		interview_date = as.character(as.Date(r2$Start_date[k2], format = "%d/%m/%Y")),
+		survey_year = 2015L,
+		elevation = elev
 	)
-	d$area_unit_[d$area_unit_ == ""] <- NA
-	d$harvest_unit_[d$harvest_unit_ == ""] <- NA
-	d$HouseID <- r$HouseID
-	d <- merge(d, gps, by="HouseID", all.x=TRUE)
-	d$HouseID <- NULL
-	d <- d[!is.na(d$hhid), ]
+
+	# 3. Household cassava fertilizer use
+	k3 <- !is.na(r3$HouseID) & !duplicated(r3$HouseID)
+	d3 <- data.frame(
+		hhid = as.character(r3$HouseID[k3]),
+		fertilizer_used = ifelse(r3$hhd_apply_fert[k3] == "Yes", TRUE,
+			ifelse(r3$hhd_apply_fert[k3] == "No", FALSE, NA))
+	)
+
+	# 4. Housing, drinking water, and sanitation from PPI module
+	k4 <- !is.na(r4$HouseID) & !duplicated(r4$HouseID)
+	fl <- tolower(trimws(r4$Main_floorn_material[k4]))
+	rf <- tolower(trimws(r4$Main_roofn_material[k4]))
+	hq <- ifelse(!is.na(fl) & !is.na(rf), paste0("floor: ", fl, "; roof: ", rf),
+		ifelse(!is.na(fl), paste0("floor: ", fl), ifelse(!is.na(rf), paste0("roof: ", rf), NA_character_)))
+	d4 <- data.frame(
+		hhid = as.character(r4$HouseID[k4]),
+		housing_quality = hq,
+		water_source = tolower(trimws(r4$drinkn_water_sourc[k4])),
+		sanitation = tolower(trimws(r4$Sanitation_type[k4]))
+	)
+
+	# 5. Household head demographics and member counts
+	k5 <- !is.na(r5$HouseID)
+	d5_mem <- data.frame(
+		hhid = as.character(r5$HouseID[k5]),
+		n = 1L,
+		aw = as.integer(!is.na(r5$Sex[k5]) & r5$Sex[k5] == "Female" & !is.na(r5$Age[k5]) & r5$Age[k5] >= 18),
+		am = as.integer(!is.na(r5$Sex[k5]) & r5$Sex[k5] == "Male" & !is.na(r5$Age[k5]) & r5$Age[k5] >= 18),
+		c5 = as.integer(!is.na(r5$Age[k5]) & r5$Age[k5] < 5),
+		c18 = as.integer(!is.na(r5$Age[k5]) & r5$Age[k5] < 18),
+		eld = as.integer(!is.na(r5$Age[k5]) & r5$Age[k5] > 65)
+	)
+	d5a <- aggregate(cbind(n, aw, am, c5, c18, eld) ~ hhid, d5_mem, sum)
+	names(d5a) <- c("hhid", "hh_size", "hh_adult_women", "hh_adult_men", "hh_child_5", "hh_child_18", "hh_elders")
+
+	k5h <- k5 & !is.na(r5$hhd_Relation) & r5$hhd_Relation == "Household head"
+	d5b <- data.frame(
+		hhid = as.character(r5$HouseID[k5h]),
+		sex = tolower(trimws(r5$Sex[k5h])),
+		age = as.numeric(r5$Age[k5h]),
+		civil_status = tolower(trimws(r5$Marital_status[k5h])),
+		education_years = as.numeric(r5$Edu_years[k5h]),
+		occupation = tolower(trimws(r5$Main_occupation[k5h]))
+	)
+	d5b <- d5b[!duplicated(d5b$hhid), ]
+	d5b$civil_status[d5b$civil_status == "divorced or seperated"] <- "divorced/separated"
+	d5 <- merge(d5a, d5b, by = "hhid", all = TRUE)
+
+	# 6. Standardized household land holdings (Hectare, Acre, Meter square only)
+	k6 <- !is.na(r6$HouseID)
+	lu6 <- trimws(r6$Land_unit[k6])
+	lh6 <- as.numeric(r6$Land_holdng[k6])
+	lha <- ifelse(lu6 == "Hectare", lh6,
+		ifelse(lu6 == "Acre", lh6 * 0.4046863,
+		ifelse(lu6 == "Meter square", lh6 / 10000, NA_real_)))
+	lha[!is.na(lha) & lha < 0] <- NA_real_
+	d6_all <- data.frame(hhid = as.character(r6$HouseID[k6]), cat = trimws(r6$Land_category[k6]), ha = lha)
+	d6_own <- d6_all[d6_all$cat == "Total owned land", c("hhid", "ha")]
+	d6_own <- d6_own[!duplicated(d6_own$hhid), ]
+	names(d6_own)[2] <- "farmland_owned"
+	d6_op <- d6_all[d6_all$cat == "Total operated land", c("hhid", "ha")]
+	d6_op <- d6_op[!duplicated(d6_op$hhid), ]
+	names(d6_op)[2] <- "farmland"
+	d6_ri <- d6_all[d6_all$cat == "Rented in land", c("hhid", "ha")]
+	d6_ri <- d6_ri[!duplicated(d6_ri$hhid), ]
+	names(d6_ri)[2] <- "farmland_rentedin"
+	d6_ro <- d6_all[d6_all$cat == "Rented out land", c("hhid", "ha")]
+	d6_ro <- d6_ro[!duplicated(d6_ro$hhid), ]
+	names(d6_ro)[2] <- "farmland_rentedout"
+	d6 <- Reduce(function(x, y) merge(x, y, by = "hhid", all = TRUE), list(d6_own, d6_op, d6_ri, d6_ro))
+
+	# 7. Credit access per household
+	k7 <- !is.na(r7$HouseID) & !is.na(r7$credit_access)
+	d7 <- aggregate(credit_access ~ HouseID, r7[k7, ], function(z) any(z == "Yes"))
+	names(d7) <- c("hhid", "credit_access")
+	d7$hhid <- as.character(d7$hhid)
+
+	# 8. Cooperative membership per household
+	k8 <- !is.na(r8$HouseID) & !is.na(r8$Association) & r8$Association == "Cooperative"
+	d8 <- data.frame(
+		hhid = as.character(r8$HouseID[k8]),
+		cooperative_member = ifelse(r8$H01_Ass_member[k8] == "Yes", TRUE,
+			ifelse(r8$H01_Ass_member[k8] == "No", FALSE, NA))
+	)
+	d8 <- d8[!duplicated(d8$hhid), ]
+
+	# 9. Livestock counts in long format (hhid, animal, heads)
+	anim_map <- c(
+		"Cattle" = "cattle",
+		"Donkey" = "donkey",
+		"Doves/pigeons" = "pigeon",
+		"Goats" = "goat",
+		"Horses" = "horse",
+		"Pigs" = "pig",
+		"Poultry(Chicken, Guinea)" = "poultry",
+		"Rabbits" = "rabbit",
+		"Sheep(ram)" = "sheep"
+	)
+	k9 <- !is.na(r9$HouseID) & r9$Livestock_owned %in% names(anim_map)
+	dlong <- data.frame(
+		hhid = as.character(r9$HouseID[k9]),
+		animal = unname(anim_map[r9$Livestock_owned[k9]]),
+		heads = as.numeric(r9$Total_Number_of_livestk_owned[k9])
+	)
+	dlong <- dlong[!is.na(dlong$heads) & dlong$heads > 0, ]
+
+	# Assemble household table and merge with variety rows (retain households without variety rows)
+	d_hh <- Reduce(function(x, y) merge(x, y, by = "hhid", all = TRUE),
+		list(d2, d3, d4, d5, d6, d7, d8))
+	d <- merge(d_hh, d1, by = "hhid", all = TRUE)
+	d$country <- "Nigeria"
+	d$crop <- "cassava"
+	d$yield_part <- "roots"
+	d$yield_isfresh <- as.logical(NA)
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d$geo_from_source <- !is.na(d$longitude) & !is.na(d$latitude)
-	d$trial_id <- d$hhid
-	d <- unique(d)
+	d$geo_from_source <- FALSE
+	d$trial_id <- as.character(seq_len(nrow(d)))
 
-	carobiner::write_files(path, meta, d)
+	dlong <- dlong[dlong$hhid %in% d$hhid, ]
+	rownames(dlong) <- NULL
+
+	carobiner::write_files(path, meta, d, long = dlong)
 }

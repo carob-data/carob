@@ -2,33 +2,32 @@
 # license: GPL (>=3)
 
 ## NOTES
-# CIMMYT / IRRI processed household survey, western Bangladesh (Nawabganj, Rajshahi), collected December 2022-June 2023. One row per household in bd-west-bangladesh-houshold-processed-survey-2023-cimmyt.csv (n=432). There is no ID column; hhid is ID_typ_orig.
-# Same layout as the northern Bangladesh file. Household x crop x season (aman, boro, aus) where area (ha) or production (kg) is above 0. yield is production_kg / area_ha.
-# variety_type is the codebook index: 1 hybrid, 0.5 modern variety, 0.1 traditional variety.
-# OM_used is household-level sys_manure, repeated on every crop row.
-# adm1 is the division of the corrected district. The file's region is the study region West (study_region_).
+# 432 farm households in Rajshahi division (Nawabganj, Rajshahi), Bangladesh (Dec 2022-Jun 2023).
+# Reshaped to household x season (aman, boro, aus -> early wet) x crop where area (ha) or production (kg) > 0; yield = kg / ha.
+# crop_price computed as (crop sales income in thousand BDT * 1000) / crop_amount_sold where sales > 0; currency is BDT.
+# variety_type follows the codebook index (1 = hybrid, 0.5 = modern variety, 0.1 = traditional variety); variety names are not reported.
+# 431 of 432 GPS points fall in Rajshahi division in GADM v4.1; OM_used is household-level sys_manure repeated per crop row.
 
 ## ISSUES
-# The file's *_yield columns (Mg/ha) do not match kg/ha (aman rice correlation about 0.17). yield is kg/area. The file's value is yield_mg_ha_ where that column exists.
-# No N/P/K rates. Irrigation is a season average across crops, so irrigated was not set.
-# aus, and yield_part fiber (jute) and bulb (onion), are not in the vocabulary. Potato, garlic, and ginger use yield_part tubers. distric_cor "Nawabganj" is "CHAPAI NABABGANJ" in the raw district column; confirm the GADM name Chapai Nawabganj.
-# A few latitudes reach about 25.9, north of Rajshahi division. They were kept as recorded.
-# OM_used is household-level. yield is NA where kilograms are missing but area is above 0.
-# write_files: missing carob_contributor; invalid season aus; invalid yield_part bulb and fiber; NA yield.
+# One household (f419, Vognagar, labelled Rajshahi) has GPS in Dinajpur, Rangpur division; kept as reported.
+# Unspecified gourds mapped to bottle gourd; aus season mapped to early wet.
+# Source *_yield columns disagree with production / area and are not used as yield.
+# OM_used is household-level rather than crop-specific; irrigation shares are season averages and not mapped to irrigated.
 
-## NOT PROCESSED
-# Annual *_prod / *_surf / *_yi totals (seasonal kg and ha are used).
-# Fodder, livestock, labor, gender income-control, food security.
-# Season irrigation shares and fertilizers_u (a type count, not a rate).
-# data_dictionary1.csv: documentation or a codebook, not an observation table.
+## MISSING
+# Planting and harvest dates, yield_moisture, variety names, and fertilizer nutrient rates are unavailable.
 
 ## NEW VARIABLES
-# yield_mg_ha_: the file's yield column where present (Mg/ha); not used as yield
-# crop_sold_kg_: kilograms sold, as recorded
-# crop_income_thousand_taka_: crop sales income; dictionary unit is "Tk k"
-# study_region_: study region in the file (West)
-# union_: union name
-# gps_from_: where the GPS point was taken (hh, field, other)
+# crop_revenue: gross crop sales revenue, BDT (checked crop_value, crop_price, crop_amount_sold)
+# union: union administrative unit name below district (checked adm3, adm4, location; upazila is absent)
+# gps_from: place where GPS coordinates were taken (hh, field, other) (checked geo_source)
+# fallow_area: total household fallow land across seasons, ha (checked farmland, cropland)
+
+## NOT PROCESSED
+# Source *_yield columns (inconsistent with kg/ha) and annual crop totals (*_prod, *_surf, *_yi; seasonal data used instead).
+# Fodder, orchard, homestead, livestock production/sales, labour, gender control, food security, and climate-perception modules.
+# Season irrigation shares (*_maincrops_irri), fertilizer type count (fertilizers_u), and constant region column ("West").
+# data_dictionary1.csv: codebook, not an observation table.
 
 
 carob_script <- function(path) {
@@ -49,18 +48,20 @@ Dataset processed of a household level survey to describe the main farm characte
 		project = "Transforming Agrifood Systems in South Asia",
 		design = NA,
 		data_type = "survey",
-		treatment_vars = NA,
-		response_vars = "yield",
+		treatment_vars = "none",
+		response_vars = "yield;crop_price;crop_amount_sold",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_date = "2026-12-12",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 45,
+		carob_completion = 55,
 		carob_effort = 0
 	)
 
-	f <- ff[basename(ff) == "bd-west-bangladesh-houshold-processed-survey-2023-cimmyt.csv"]
-	r <- read.csv(f, check.names=FALSE)
+	f1 <- ff[basename(ff) == "bd-west-bangladesh-houshold-processed-survey-2023-cimmyt.csv"]
+
+	# Household processed survey table (432 households)
+	r1 <- utils::read.csv(f1, check.names=FALSE, na.strings=c("", "NA"))
 
 	place <- function(x) {
 		x <- trimws(as.character(x))
@@ -71,17 +72,61 @@ Dataset processed of a household level survey to describe the main farm characte
 	vtype <- function(x) {
 		x <- as.numeric(x)
 		out <- rep(NA_character_, length(x))
-		out[abs(x - 1) < 1e-6] <- "hybrid"
-		out[abs(x - 0.5) < 1e-6] <- "modern variety"
-		out[abs(x - 0.1) < 1e-6] <- "traditional variety"
+		out[!is.na(x) & abs(x - 1) < 1e-6] <- "hybrid"
+		out[!is.na(x) & abs(x - 0.5) < 1e-6] <- "modern variety"
+		out[!is.na(x) & abs(x - 0.1) < 1e-6] <- "traditional variety"
 		other <- !is.na(x) & is.na(out)
 		out[other] <- as.character(x[other])
 		out
 	}
 
+	edu_map <- c(
+		"16" = "college",
+		"9" = "secondary",
+		"6" = "elementary",
+		"3" = "informal (literate)",
+		"1" = "informal"
+	)
+
+	# Household-level table
+	loc <- place(r1$village)
+	union_nm <- place(r1$union)
+	loc[is.na(loc)] <- union_nm[is.na(loc)]
+
+	d_hh <- data.frame(
+		hhid = as.character(r1$ID_typ_orig),
+		country = "Bangladesh",
+		# Both districts (Nawabganj, Rajshahi) are in Rajshahi division (GADM v4.1)
+		adm1 = "Rajshahi",
+		adm2 = place(r1$distric_cor),
+		location = loc,
+		union = union_nm,
+		latitude = as.numeric(r1$lat),
+		longitude = as.numeric(r1$long),
+		geo_from_source = TRUE,
+		gps_from = trimws(tolower(as.character(r1$geoplace))),
+		survey_year = 2023L,
+		interview_date = "2023",
+		is_head = TRUE,
+		sex = ifelse(r1$hh_h_gender == 1, "female", ifelse(r1$hh_h_gender == 0, "male", NA_character_)),
+		age = as.numeric(r1$hh_h_age),
+		education = unname(edu_map[as.character(r1$hh_h_education)]),
+		civil_status = ifelse(r1$hh_h_marital_st == 1, "married", ifelse(r1$hh_h_marital_st == 0, "unmarried", NA_character_)),
+		hh_size = as.numeric(r1$fam_members_c),
+		market_distance = as.numeric(r1$nearest_market_distance_input_purchase),
+		farmland = as.numeric(r1$t_land),
+		farmland_rentedin = as.numeric(r1$leasedin),
+		farmland_rentedout = as.numeric(r1$leasedgout),
+		fallow_area = as.numeric(r1$fallow),
+		TLU = as.numeric(r1$tlu),
+		OM_used = ifelse(r1$sys_manure == 1, TRUE, ifelse(r1$sys_manure == 0, FALSE, NA))
+	)
+	stopifnot(!anyDuplicated(d_hh$hhid))
+
+	# Crop x season reshape from r1
 	spec <- data.frame(
 		stem = c("rice", "maize", "jute", "wheat", "lentils", "mungbean", "tomato", "potato", "onion", "garlic", "tumeric", "ginger", "cabbage", "coriander", "chili", "mustard", "groundnut", "sweetpotato", "sunflower", "cumin", "gourds"),
-		crop = c("rice", "maize", "jute", "wheat", "lentil", "mung bean", "tomato", "potato", "onion", "garlic", "tumeric", "ginger", "cabbage", "coriander", "chili pepper", "mustard", "groundnut", "sweetpotato", "sunflower", "cumin", "bottle gourd"),
+		crop = c("rice", "maize", "jute", "wheat", "lentil", "mung bean", "tomato", "potato", "onion", "garlic", "turmeric", "ginger", "cabbage", "coriander", "chili pepper", "mustard", "groundnut", "sweetpotato", "sunflower", "cumin", "bottle gourd"),
 		yield_part = c("grain", "grain", "stems", "grain", "seed", "seed", "fruit", "tubers", "bulbs", "bulbs", "rhizome", "rhizome", "leaves", "leaves", "fruit", "seed", "seed", "roots", "seed", "seed", "fruit")
 	)
 
@@ -89,67 +134,50 @@ Dataset processed of a household level survey to describe the main farm characte
 	ta_col <- function(s, stem) if (s == "aman" && stem == "sunflower") "aman_sunfloer_ta" else paste0(s, "_", stem, "_ta")
 	inc_col <- function(s, stem) if (stem == "tomato") paste0(s, "_tomaton_income") else paste0(s, "_", kg_stem(stem), "_income")
 	vt_col <- function(s, stem) if (stem == "tomato") paste0(s, "_tomate_variety_type") else paste0(s, "_", stem, "_variety_type")
-	y_col <- function(s, stem) paste0(s, "_", if (stem == "jute") "yute" else stem, "_yield")
 
-	div <- c(Dinajpur="Rangpur", Nilphamari="Rangpur", Rangpur="Rangpur", Nawabganj="Rajshahi", Rajshahi="Rajshahi")
-	adm2 <- place(r$distric_cor)
-	adm1 <- unname(div[adm2])
-	om <- rep(NA, nrow(r))
-	manure <- as.numeric(r$sys_manure)
-	om[!is.na(manure) & manure == 1] <- TRUE
-	om[!is.na(manure) & manure == 0] <- FALSE
-
-	loc <- place(r$village)
-	union <- place(r$union)
-	loc[is.na(loc)] <- union[is.na(loc)]
-	gps <- trimws(tolower(as.character(r$geoplace)))
-	gps[gps == ""] <- NA_character_
-
-	smap <- c(aman = "aman", boro = "boro", aus = "early wet")
+	smap <- c(aman="aman", boro="boro", aus="early wet")
 	parts <- list()
 	for (s in c("aman", "boro", "aus")) {
-		for (i in seq_len(nrow(spec))) {
-			stem <- spec$stem[i]
-			area <- as.numeric(r[[ta_col(s, stem)]])
-			prod <- as.numeric(r[[paste0(s, "_", kg_stem(stem), "_kg")]])
+		for (k in seq_len(nrow(spec))) {
+			stem <- spec$stem[k]
+			area <- as.numeric(r1[[ta_col(s, stem)]])
+			prod <- as.numeric(r1[[paste0(s, "_", kg_stem(stem), "_kg")]])
 			keep <- (!is.na(area) & area > 0) | (!is.na(prod) & prod > 0)
 			if (!any(keep)) next
 			yld <- rep(NA_real_, length(area))
-			ok <- !is.na(area) & area > 0 & !is.na(prod)
-			yld[ok] <- prod[ok] / area[ok]
-			yc <- y_col(s, stem)
-			ymg <- if (yc %in% names(r)) as.numeric(r[[yc]]) else rep(NA_real_, nrow(r))
-			parts[[length(parts) + 1]] <- data.frame(
-				hhid = as.character(r$ID_typ_orig)[keep],
-				country = "Bangladesh",
-				adm1 = adm1[keep],
-				adm2 = adm2[keep],
-				location = loc[keep],
-				union_ = union[keep],
-				study_region_ = place(r$region)[keep],
-				latitude = as.numeric(r$lat)[keep],
-				longitude = as.numeric(r$long)[keep],
-				gps_from_ = gps[keep],
-				crop = spec$crop[i],
+			ok_y <- !is.na(area) & area > 0 & !is.na(prod)
+			yld[ok_y] <- prod[ok_y] / area[ok_y]
+			sold <- as.numeric(r1[[paste0(s, "_", kg_stem(stem), "_sell")]])
+			# Codebook unit for *_income is thousand BDT ("Tk k")
+			rev_bdt <- as.numeric(r1[[inc_col(s, stem)]]) * 1000
+			price <- rep(NA_real_, length(sold))
+			ok_p <- !is.na(sold) & sold > 0 & !is.na(rev_bdt) & rev_bdt > 0
+			price[ok_p] <- rev_bdt[ok_p] / sold[ok_p]
+			parts[[length(parts) + 1L]] <- data.frame(
+				hhid = as.character(r1$ID_typ_orig)[keep],
+				crop = spec$crop[k],
 				season = unname(smap[s]),
-				variety_type = vtype(r[[vt_col(s, stem)]])[keep],
+				variety_type = vtype(r1[[vt_col(s, stem)]])[keep],
 				field_size = area[keep],
 				yield = yld[keep],
-				yield_part = spec$yield_part[i],
-				yield_mg_ha_ = ymg[keep],
-				crop_sold_kg_ = as.numeric(r[[paste0(s, "_", kg_stem(stem), "_sell")]])[keep],
-				crop_income_thousand_taka_ = as.numeric(r[[inc_col(s, stem)]])[keep],
-				OM_used = om[keep]
+				yield_part = spec$yield_part[k],
+				crop_amount_sold = sold[keep],
+				crop_price = price[keep],
+				crop_revenue = rev_bdt[keep],
+				currency = "BDT"
 			)
 		}
 	}
 
-	d <- do.call(rbind, parts)
-	rownames(d) <- NULL
+	d1 <- do.call(rbind, parts)
+	rownames(d1) <- NULL
+
+	d <- merge(d1, d_hh, by="hhid", all.x=TRUE, sort=FALSE)
+	stopifnot(nrow(d) == nrow(d1), !anyNA(d$latitude))
+	d$trial_id <- paste(d$hhid, d$season, d$crop, sep="_")
+	stopifnot(!anyDuplicated(d$trial_id))
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d$geo_from_source <- TRUE
-	d$trial_id <- as.character(seq_len(nrow(d)))
 
 	carobiner::write_files(path, meta, d)
 }

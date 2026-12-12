@@ -2,6 +2,8 @@
 # license: GPL (>=3)
 
 ## NOTES
+# Costs are in PHP per hectare. Labour is in person-days per hectare.
+# Budget joins require a unique parcel and matching reported area. Unmatched totals are missing.
 # IRRI SSD Laguna Loop Survey, 1984 wet season (Laguna province, Philippines). One record per household x season x parcel of the Production sheet (41 records).
 # Sheets used: Production, Farmchar, Fertilizer, Crop Establishment, Hvt/Thr/Post harvest, Seeds, HH info (household head only). Coding manual: SEASON 1 = wet, 2 = dry (also coded WS/DS).
 # Parcels are matched across sheets on year, season, HHCODE, PARNO and FSIZE (some households list sub-parcels under one PARNO with different FSIZE);
@@ -22,7 +24,7 @@
 # The meaning of the dry-season YEAR label differs between rounds (planting year in 2007-08, harvest year in 1995), so dry-season text dates without a year are not parsed.
 # Products without known composition (organics, foliars, brand names) contribute nothing to N/P/K, which may underestimate the totals.
 # Fertilizer timing (DBTDAT, days before/after transplanting) and fertilizer prices are not processed; candidates for a long table.
-# Unprocessed: Land Preparation (power source, labor), Crop Care (pesticides), labor and cost columns of all sheets, land rent, irrigation costs, production disposal (shares, sold, home consumption, seed kept).
+# Unprocessed: machinery and power source, pesticide names/rates, remaining labour and costs, land rent, irrigation costs and output shares.
 # 'Malagkit' (glutinous rice) is a rice type rather than a variety; variety names and spellings are not standardized; some records list several varieties.
 # Products without N/P/K: FERTILIZER, SAGANA (COMPOST), COMPOST (GOLDEN HARVEST), DOZBIN-GRANULAR, ZINC. DBTDAT is partly free text ('2 MOTNHS AFTER').
 # Farmchar SOIL TYPE, PLANT SPACING, LAST CROP, DATE PLNTED and SHARE OUTPUT are empty.
@@ -30,6 +32,10 @@
 # write_files: new variables; invalid fertilizer_type (16-20-0 and the products above).
 
 ## NEW VARIABLES
+# land_prep_labour: land preparation labour (person-days/ha).
+# crop_amount_home_consumption: paddy kept for household consumption (kg per parcel).
+# crop_amount_kept_for_seed: paddy set aside as seed (kg per parcel).
+# crop_amount_stored: paddy reported as stored (kg per parcel).
 # survey_year_: YEAR label of the survey round (for the dry season this is not always the planting year)
 # seedbed_method_: Seeds METHOD as recorded (dapog, wetbed, drybed, direct seeding)
 
@@ -56,11 +62,11 @@ The Laguna Loop survey is a farm household level data set collected by the IRRI 
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 40,
 		carob_effort = 0
 	)
@@ -78,6 +84,9 @@ The Laguna Loop survey is a farm household level data set collected by the IRRI 
 	rI <- rd("Hhinfo 1984", 3)
 
 	# SEASON is "WS"/"DS" in most sheets and 1/2 in others (coding manual: 1 = wet, 2 = dry)
+	rLand <- carobiner::read.excel(f, sheet="Land preparation 1984", skip=3, col_types="text")
+	rCare <- carobiner::read.excel(f, sheet="Crop Care 1984", skip=3, col_types="text")
+
 	season <- function(x) {
 		x <- toupper(trimws(x))
 		ifelse(x %in% c("1", "WS"), "wet", ifelse(x %in% c("2", "DS"), "dry", NA))
@@ -252,7 +261,7 @@ The Laguna Loop survey is a farm household level data set collected by the IRRI 
 	d$age <- as.numeric(head$AGE[i])
 	d$hh_size <- as.numeric(head[["HOUSEHOLD SIZE"]][i])
 
-	d$trial_id <- paste(d$hhid, d$survey_year_, d$season, sep="_")
+	d$trial_id <- paste(d$hhid, d$survey_year_, d$season, d$field_id, sep="_")
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 	d$yield_part <- ifelse(d$crop == "rice", "grain", NA)
@@ -268,6 +277,57 @@ The Laguna Loop survey is a farm household level data set collected by the IRRI 
 	)
 	d <- merge(d, geo, by = "adm1", all.x = TRUE)
 	d$geo_from_source <- FALSE
+
+	# Codebook expenses are PHP per parcel. Labour is recorded in person-days.
+	sum_reported <- function(x) {
+		if (all(is.na(x))) return(NA_real_)
+		sum(x, na.rm=TRUE)
+	}
+	number_reported <- function(x) {
+		x <- trimws(as.character(x))
+		x[x %in% c("", "-99", "none", "no data", "GAMA",
+			"INCLUDED IN 1 CAN TO BE PAID FOR SPRAYING WEEDICIDE")] <- NA_character_
+		as.numeric(x)
+	}
+	row_total <- function(r, columns) {
+		x <- vapply(r[columns], number_reported, numeric(nrow(r)))
+		total <- rowSums(x, na.rm=TRUE)
+		total[rowSums(!is.na(x)) == 0] <- NA_real_
+		total
+	}
+	# Require a unique production parcel with the same reported area.
+	budget_key <- function(r) {
+		paste(r$YEAR, season(r$SEASON), trimws(r$HHCODE), trimws(r$PARNO),
+			round(number_reported(r$FSIZE), 4), sep="_")
+	}
+	prod_key <- budget_key(rP)
+	ambiguous <- duplicated(prod_key) | duplicated(prod_key, fromLast=TRUE)
+	prod_key[ambiguous] <- NA_character_
+	parcel_total <- function(r, x) {
+		totals <- tapply(x, budget_key(r), sum_reported)
+		unname(totals[prod_key])
+	}
+	person_days <- c("FAMMAN", "EXCHMAN", "HIREDMAN", "PLMAN")
+	land_expense <- row_total(rLand, c("WAGE", "RENTAL", "FUECST", "OTHCST"))
+	care_activity <- tolower(trimws(rCare[["ACTIVTY"]]))
+	care_cost <- number_reported(rCare$COST)
+	care_wage <- number_reported(rCare$WAGE)
+	care_total <- function(x, activity) {
+		i <- which(care_activity %in% activity)
+		parcel_total(rCare[i, ], x[i]) / d$field_size
+	}
+	d$land_prep_cost <- parcel_total(rLand, land_expense) / d$field_size
+	d$land_prep_labour <- parcel_total(rLand, row_total(rLand, person_days)) / d$field_size
+	d$fertilizer_cost <- parcel_total(rN, number_reported(rN$FERCOST)) / d$field_size
+	d$seed_cost <- parcel_total(rS, number_reported(rS$SEEDVAL)) / d$field_size
+	d$herbicide_cost <- care_total(care_cost, "herbicide application")
+	d$herbicide_app_cost <- care_total(care_wage, "herbicide application")
+	d$insecticide_cost <- care_total(care_cost, "insecticide application")
+	d$insecticide_app_cost <- care_total(care_wage, "insecticide application")
+	d$crop_amount_home_consumption <- number_reported(rP$HOMEKG)
+	d$crop_amount_kept_for_seed <- number_reported(rP$SEEDKG)
+	d$crop_amount_stored <- number_reported(rP$STOREKG)
+	d$crop_amount_sold <- number_reported(rP$SOLDKG)
 
 	carobiner::write_files(path, meta, d)
 }

@@ -13,6 +13,9 @@
 # The same tables are also in "GSR_Phase2_Phils data sets_Orlee Velarde.xlsx" (plus sheet gsr_users, a subset
 # of tbl04aricevariety_x for GSR users); the separate tbl*.xlsx files are used.
 
+## MISSING
+# Unreported: yield_moisture, irrigated.
+
 ## ISSUES
 # The survey year of the seasons is not explicit (data collection "2012", interviews Jan-Mar 2013).
 #   Planting and harvest months are kept as planting_month_ and harvest_month_; planting_date and
@@ -34,6 +37,7 @@
 #   high yield; duplicate record; unknown (new) variable.
 
 ## NEW VARIABLES
+# farming_experience: years of farming reported by the respondent.
 # land_type_: land type of the plot as reported (Lowland, Medium, Upland)
 # planting_month_, harvest_month_: reported month (year not given)
 
@@ -81,8 +85,8 @@ Green Super Rice for the Resource Poor of Asia and Africa (GSR) - Phase 2
 		response_vars = "yield",
 		notes = "Yield is farmer-reported production (fresh paddy) per reported area",
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 50,
 		carob_effort = 0
 	)
@@ -90,10 +94,12 @@ Green Super Rice for the Resource Poor of Asia and Africa (GSR) - Phase 2
 	f1 <- ff[basename(ff) == "tbl00surveyinfo.xlsx"]
 	f4 <- ff[basename(ff) == "tbl04aricevariety_x.xlsx"]
 	f6 <- ff[basename(ff) == "tbl06matinputs_x.xlsx"]
+	fHh <- ff[basename(ff) == "tbl01hhinfo_x.xlsx"]
 
 	r1 <- carobiner::read.excel(f1)
 	r <- carobiner::read.excel(f4)
 	r2 <- carobiner::read.excel(f6)
+	rHh <- carobiner::read.excel(fHh, col_types="text")
 
 	area <- as.numeric(r$area)
 	area[area == 0] <- NA
@@ -103,7 +109,7 @@ Green Super Rice for the Resource Poor of Asia and Africa (GSR) - Phase 2
 
 	d <- data.frame(
 		hhid = as.character(r$farmerid),
-		field_id = paste0(r$parcel, r$plot),
+		field_id = paste(r$parcel, r$plot, sep="-"),
 		season = ifelse(r$season == "DS", "dry", "wet"),
 		land_type_ = r$landtype,
 		variety = trimws(r$ricevar),
@@ -156,12 +162,11 @@ Green Super Rice for the Resource Poor of Asia and Africa (GSR) - Phase 2
 	d$fertilizer_type <- agg$fertilizer_type[j]
 	d$key <- NULL
 
-	d$trial_id <- paste0(d$hhid, "_", d$field_id, "_", r$season)
+	d$trial_id <- paste(d$hhid, d$field_id, d$season, d$variety, sep="_")
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 	d$crop <- "rice"
 	d$yield_part <- "grain"
-	d$yield_moisture <- as.numeric(NA)
 	d$yield_isfresh <- TRUE
 	geo <- data.frame(
 		adm2 = c("Famy", "Mabitac", "Majayjay", "Siniloan", "Santa Maria"),
@@ -170,8 +175,20 @@ Green Super Rice for the Resource Poor of Asia and Africa (GSR) - Phase 2
 	)
 	d <- merge(d, geo, by="adm2", all.x=TRUE)
 	d$geo_from_source <- FALSE
-	d$irrigated <- as.logical(NA)
 	d <- unique(d)
+
+	rRespondent <- rHh[tolower(trimws(rHh$relation)) %in% "respondent", ]
+	dHh <- unique(data.frame(
+		hhid = as.character(rRespondent$farmerid),
+		age = as.numeric(rRespondent$age),
+		sex = tolower(trimws(rRespondent$sex)),
+		education_years = as.numeric(rRespondent$educyear),
+		farming_experience = as.numeric(rRespondent$farmyrs)
+	))
+	dHh <- dHh[!is.na(dHh$hhid), ]
+	repeated <- duplicated(dHh$hhid) | duplicated(dHh$hhid, fromLast=TRUE)
+	d <- merge(d, dHh[!repeated, ], by="hhid", all.x=TRUE, sort=FALSE)
+	d$trial_id <- make.unique(d$trial_id)
 
 	carobiner::write_files(path, meta, d)
 }

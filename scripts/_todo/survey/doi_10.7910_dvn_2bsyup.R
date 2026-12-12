@@ -20,6 +20,7 @@
 # write_files: missing carob_contributor, geo_from_source, latitude, longitude; unknown fertilizer_note_. Code 28 "ground bean" did not occur in this run.
 
 ## NEW VARIABLES
+# productivity_score: the respondent's QC5 rating from 1 (low) to 5 (high).
 # fertilizer_note_: fertiliser free text from the crop block
 
 ## NOT PROCESSED
@@ -51,8 +52,8 @@ About the project   Project title: Africa RISING- Sustainable Intensification of
 		response_vars = NA,
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 30,
 		carob_effort = 0
 	)
@@ -265,6 +266,11 @@ About the project   Project title: Africa RISING- Sustainable Intensification of
 		variety <- c2[idx]
 		variety[variety %in% c("", "NA", "Cultivar")] <- NA
 		crop <- unname(code_crop[c1[idx]])
+		# The QC5 scale is a five-level response, not a measured yield.
+		productivity_score <- rep(NA_integer_, length(idx))
+		if (ncol(r1) >= 9 && any(grepl("Productivity", r1[[9]], fixed=TRUE))) {
+			productivity_score <- match(trimws(as.character(r1[[9]][idx])), as.character(1:5))
+		}
 		rows[[length(rows) + 1]] <- data.frame(
 			hhid = paste(adm2, village, tools::file_path_sans_ext(basename(f)), sep="_"),
 			country = "Tanzania",
@@ -275,6 +281,7 @@ About the project   Project title: Africa RISING- Sustainable Intensification of
 			variety = variety,
 			variety_type = vt,
 			field_size = field_size,
+			productivity_score = productivity_score,
 			fertilizer_note_ = note,
 			yield_part = vapply(crop, part_of, character(1))
 		)

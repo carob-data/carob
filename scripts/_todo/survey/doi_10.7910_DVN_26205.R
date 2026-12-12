@@ -43,16 +43,16 @@ a)  Understand the operation of the Bangladesh rural household economy;  b) Anal
 
 	meta <- carobiner::get_metadata(uri, path, group, major=3, minor=1,
 		data_organization = "IRRI",
-		publication = NA,
+		publication = "World Bank (2016). Dynamics of Rural Growth in Bangladesh: Sustaining Poverty Reduction. https://documents.worldbank.org/en/publication/documents-reports/documentdetail/512481467996688090",
 		project = "PETRRA",
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 30,
 		carob_effort = 0
 	)
@@ -125,6 +125,8 @@ a)  Understand the operation of the Bangladesh rural household economy;  b) Anal
 	d$hhid <- as.character(d$sample)
 	d$hhid_2000_ <- as.character(r1[["sam#20"]][i])
 	d$hh_size <- r1$hhsize[i]
+	d$age <- as.numeric(r1$ageh[i])
+	d$sex <- unname(c("1"="male", "2"="female")[as.character(r1$sexh[i])])
 	d$farmland_owned <- r1$ownland[i]
 	d$cropland <- r1$clvt[i]
 	d$location <- lab(r1$village[i], codes("Genral_val", "village"))

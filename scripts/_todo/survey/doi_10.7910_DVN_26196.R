@@ -23,9 +23,9 @@
 # No coordinates.
 
 ## NEW VARIABLES
+# farming_experience: years of farming reported by the respondent (YrsFarm).
 # adopt_3R3G_: adopter of 3R3G (Adpt3R)
 # adopt_seed_, adopt_fertilizer_, adopt_pesticide_: adopter of the seed, fertilizer and pesticide reductions
-# education_years_: years of education of the respondent
 
 
 
@@ -35,7 +35,7 @@
 carob_script <- function(path) {
 
 "
-Impact Assessment of Three Reductions – Three Gains in South Vietnam
+Impact Assessment of Three Reductions  - Three Gains in South Vietnam
 
 Measure awareness and adoption of 3R3G in the Mekong Delta Region and assess differences in input use, productivity, farm costs and incomes between adopters and non-adopters.
 "
@@ -51,11 +51,11 @@ Measure awareness and adoption of 3R3G in the Mekong Delta Region and assess dif
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 55,
 		carob_effort = 0
 	)
@@ -133,7 +133,8 @@ Measure awareness and adoption of 3R3G in the Mekong Delta Region and assess dif
 	r1 <- r1[!is.na(r1$ResNo), ]
 	k <- match(d$hhid, as.character(r1$ResNo))
 	d$age <- r1$Age[k]
-	d$education_years_ <- r1$Educ[k]
+	d$farming_experience <- r1$YrsFarm[k]
+	d$education_years <- r1$Educ[k]
 	d$farmland <- r1$TFArea[k]
 	d$hh_size <- r1$HHSize[k]
 

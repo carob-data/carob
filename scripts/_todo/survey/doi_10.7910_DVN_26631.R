@@ -2,6 +2,7 @@
 # license: GPL (>=3)
 
 ## NOTES
+# Household-head characteristics are from the household module matched by survey household ID.
 # IRRI survey of rural socio-economic conditions in 4 villages in China (Zhejiang, Hunan and Jiangxi provinces), 1994-95. Single workbook CHINA95(060624).xls with one sheet per module; codes from "Coding Manual 1994-95.doc".
 # Three cropping seasons: late 1994, early 1995, middle 1995 (season_label_). Rice types: japonica, indica, hybrid (rice_type_).
 # Two record types are combined in d (record_type_):
@@ -61,16 +62,17 @@ To examine and analyze the growth of rice production, economic inefficiency, as 
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 40,
 		carob_effort = 0
 	)
 
 	f <- ff[basename(ff) == "CHINA95(060624).xls"]
+	rHh <- carobiner::read.excel(f, sheet="BASIC", skip=5, col_types="text")
 	rd <- function(sheet, sfx) {
 		r2 <- carobiner::read.excel(f, sheet=sheet, skip=5, .name_repair="minimal")
 		r2 <- r2[, names(r2) != "" & !is.na(names(r2))]
@@ -203,6 +205,17 @@ To examine and analyze the growth of rice production, economic inefficiency, as 
 	d$country <- "China"
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
+
+	# Retain a household-level value only when the source has one distinct head record.
+	dHh <- data.frame(
+		hhid = paste(trimws(rHh$VLAGE), trimws(rHh$HHNO), sep="_"),
+		age = as.numeric(rHh$HMAGE),
+		sex = unname(c("1"="male", "2"="female")[trimws(rHh$HMSEX)])
+	)
+	dHh <- unique(dHh[rHh$HHREL %in% "1" & !is.na(dHh$hhid), ])
+	repeated <- duplicated(dHh$hhid) | duplicated(dHh$hhid, fromLast=TRUE)
+	dHh <- dHh[!repeated, ]
+	d <- merge(d, dHh, by="hhid", all.x=TRUE, sort=FALSE)
 
 	carobiner::write_files(path, meta, d)
 }

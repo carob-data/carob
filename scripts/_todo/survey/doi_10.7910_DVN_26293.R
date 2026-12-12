@@ -142,8 +142,8 @@ To investigate the determinants of technology adoption in rice cultivation by fo
 		response_vars = NA,
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 10,
 		carob_effort = 0
 	)
@@ -152,6 +152,8 @@ To investigate the determinants of technology adoption in rice cultivation by fo
 	r1 <- carobiner::read.excel(f1)
 	f2 <- ff[basename(ff) == "hh5_3.xlsx"]
 	r2 <- carobiner::read.excel(f2)
+	f3 <- ff[basename(ff) == "hh1_demograhic.xlsx"]
+	r3 <- carobiner::read.excel(f3)
 
 	# Code_sheet_Final.doc
 	regions <- c("1"="Morogoro", "2"="Mbeya", "3"="Shinyanga")
@@ -210,6 +212,14 @@ To investigate the determinants of technology adoption in rice cultivation by fo
 	d <- merge(d, geo, by="adm2", all.x=TRUE)
 	d$geo_from_source <- FALSE
 	d$trial_id <- paste(d$hhid, d$variety_slot_, sep="-")
+	# The provider's household summary has one record per household.
+	dHh <- unique(data.frame(
+		hhid = as.character(r3$hhid),
+		age = r3$headage,
+		hh_size = r3$hhsize
+	))
+	repeated <- duplicated(dHh$hhid) | duplicated(dHh$hhid, fromLast=TRUE)
+	d <- merge(d, dHh[!is.na(dHh$hhid) & !repeated, ], by="hhid", all.x=TRUE, sort=FALSE)
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 

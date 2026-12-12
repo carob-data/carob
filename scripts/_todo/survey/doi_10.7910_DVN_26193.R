@@ -11,6 +11,9 @@
 # Fertilizer for the upland field selected for the input module ("Agric input of Upland Rice.xls", per season) is merged to the rice rows of that field and season by farmer, parcel and season.
 # Nutrient contents from the code description: urea 46% N, TSP 38%, KCl 48%, NPK 15-15-15; TSP and KCl taken as % P2O5 and % K2O; P = P2O5/2.29, K = K2O/1.2051.
 
+## MISSING
+# Unreported: irrigated.
+
 ## ISSUES
 # Kecamatan coordinates are GADM point-radius centroids. Panengahan corrected to Penengahan. Rows with no subdistrict code use the kabupaten centroid.
 # Cidaun is a kecamatan of Cianjur in GADM, not of Garut, so those rows are left without coordinates. Rows with no district code are also left without coordinates. Village codes are only partly documented; not mapped.
@@ -19,7 +22,7 @@
 # Upland fertilizer is only for the field selected for the input module; other fields have NA N/P/K.
 # "red bean" (kidney bean? adzuki?) mapped to "common bean"; "leaf for silkworm" to mulberry; "vegetalbe-hiris" (pigeon pea? "hiris" is Sundanese for pigeon pea) kept as given; check.
 # Production disposal (seed kept, consumed, payment, sold, price) not processed except price.
-# Not processed: Farmer Profile (age, education, household size), Household consumption, Land ownership, Other Assets, Others Income, Others.
+# Not processed: Farmer Profile education codes, Household consumption, Land ownership, Other Assets, Others Income and Others.
 # Wetland.xls contains a note in Area1 ("For farmer 52, the land is just bought, so still not produce"); set to NA.
 # Upland fertilizer matched to 146 of 241 upland rice rows (the input module covers one field per farmer).
 # write_files: invalid term season "third" (wetland third season), invalid crop "vegetalbe-hiris", unknown variable land_type_; NA detected: latitude, longitude (Cidaun, and rows with no district code).
@@ -52,11 +55,11 @@ The objective of the study is to review government policies on upland rice, eval
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 30,
 		carob_effort = 0
 	)
@@ -64,9 +67,11 @@ The objective of the study is to review government policies on upland rice, eval
 	f1 <- ff[basename(ff) == "Upland Rice Production.xls"]
 	f2 <- ff[basename(ff) == "Wetland.xls"]
 	f3 <- ff[basename(ff) == "Agric input of Upland Rice.xls"]
+	f4 <- ff[basename(ff) == "Farmer Profile.xls"]
 	r1 <- carobiner::read.excel(f1, sheet="Upland rice production", skip=5)
 	r2 <- carobiner::read.excel(f2, sheet="Wetland", skip=9)
 	r3 <- carobiner::read.excel(f3, sheet="Agric input of upland rice", skip=4)
+	r4 <- carobiner::read.excel(f4, sheet="Farmer profile", skip=3)
 
 	districts <- c("1"="Sukabumi", "2"="Tasikmalaya", "3"="Garut", "5"="Lampung Selatan")
 	subdistricts <- c("1"="Jampang Tengah", "2"="Cibadak", "3"="Kadipaten", "4"="Salawu", "5"="Malangbong", "6"="Cidaun", "9"="Panengahan")
@@ -161,6 +166,14 @@ The objective of the study is to review government policies on upland rice, eval
 	i <- d$crop %in% names(crops)
 	d$crop[i] <- crops[d$crop[i]]
 	d$hhid <- as.character(d$farmer)
+	dHousehold <- data.frame(
+		hhid = as.character(r4$Farmer),
+		age = as.numeric(r4$Age),
+		hh_size = as.numeric(r4$Hhsize)
+	)
+	dHousehold <- unique(dHousehold[!is.na(dHousehold$hhid), ])
+	repeated <- duplicated(dHousehold$hhid) | duplicated(dHousehold$hhid, fromLast=TRUE)
+	d <- merge(d, dHousehold[!repeated, ], by="hhid", all.x=TRUE, sort=FALSE)
 	d$adm2 <- districts[as.character(d$district)]
 	d$adm3 <- subdistricts[as.character(d$subdistrict)]
 	d$adm1 <- ifelse(d$district == 5, "Lampung", "Jawa Barat")
@@ -171,7 +184,6 @@ The objective of the study is to review government policies on upland rice, eval
 	d$trial_id <- d$hhid
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d$irrigated <- NA
 	d$yield_part <- "grain"
 	d$yield_part[d$crop %in% c("cassava", "sweetpotato", "radish")] <- "roots"
 	d$yield_part[d$crop %in% c("groundnut")] <- "pod"

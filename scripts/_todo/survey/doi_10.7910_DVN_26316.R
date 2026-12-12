@@ -16,10 +16,15 @@
 # Herbicide amounts are in ml of product (HERBML) or kg (HERBKG); insecticide in ml (INSTML) or kg (INSTKG): not converted to active ingredient; only product codes kept.
 # Tenure codes (L, S, O) presumably leasehold, share tenant, owner (Landholdings sheet uses those words); kept as codes.
 # Two parcels have no production (e.g. hh 541, 5 ha, wet season). Wet-season households without a CURRWs fertilizer row get NA (not 0) for fertilizer: unclear whether that means none used.
-# Unmapped: HHINFO (members), Assets, Landholdings, CRetWS (costs/returns), HiredWs, HerbWs, PowerWs, WageWs, Off-Farm Income, Nrice income, and the disposal columns (sold, consumed, stored, landlord share) of ProdnWS/ProdnDS.
+# Unmapped: HHINFO (members), Assets, Landholdings, CRetWS (costs/returns), HiredWs, HerbWs, PowerWs, WageWs, Off-Farm Income, Nrice income, and other disposal columns including the landlord share.
 # write_files: missing longitude/latitude/geo_from_source; unknown variables farm_no_, production_, crop_price_cavan_, fertilizer_codes_, insecticide_codes_, herbicide_codes_; invalid fertilizer_type "16-20-0" (not in terminag; kept).
 
 ## NEW VARIABLES
+# crop_amount_sold_cavan: operator sales of paddy (cavans per parcel).
+# crop_amount_home_consumption_cavan: paddy consumed by the household (cavans per parcel).
+# crop_amount_stored_cavan: paddy stored (cavans per parcel).
+# crop_amount_seed_cavan: paddy in the seed disposal column (cavans per parcel).
+# crop_amount_harvest_thresher_share_cavan: harvester and thresher share (cavans per parcel).
 # farm_no_: original farm number (FNO) of the household in the survey year
 # production_: rice (palay) production of the parcel, cavans
 # crop_price_cavan_: palay price received, pesos per cavan
@@ -50,8 +55,8 @@ To describe the major socio-economic characteristics of a typical rice village i
 		response_vars = NA,
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 35,
 		carob_effort = 0
 	)
@@ -70,6 +75,11 @@ To describe the major socio-economic characteristics of a typical rice village i
 			field_size = as.numeric(r$AREA),
 			land_tenure = r[[7]],
 			production_ = as.numeric(r$PRODN),
+			crop_amount_sold_cavan = as.numeric(r$SOLD),
+			crop_amount_home_consumption_cavan = as.numeric(r$CONSUME),
+			crop_amount_stored_cavan = as.numeric(r$STORED),
+			crop_amount_seed_cavan = as.numeric(r$SEEDS),
+			crop_amount_harvest_thresher_share_cavan = as.numeric(r$HVTH),
 			crop_price_cavan_ = as.numeric(r$PRICE)
 		)
 	}
@@ -135,7 +145,7 @@ To describe the major socio-economic characteristics of a typical rice village i
 	d$geo_from_source <- FALSE
 	d$crop <- "rice"
 	d$yield_part <- "grain"
-	d$trial_id <- paste(d$hhid, d$season, sep="_")
+	d$trial_id <- paste(d$hhid, d$season, d$field_id, sep="_")
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 

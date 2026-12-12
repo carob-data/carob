@@ -2,6 +2,7 @@
 # license: GPL (>=3)
 
 ## NOTES
+# Household-head characteristics are from the household module matched by survey household ID.
 # CPWF-IFAD baseline household survey (2006), Van Chan district, North Vietnam; 2 villages (code description: 1 = Suoi Giang, 2 = Nam Bung), ~200 farmers.
 # Sheets are "Excel forms": several descriptive header rows, short variable names in the last header row (skip=8 or 7). Some leading helper columns (UpLow, x, Sort) are ignored.
 # Main records: Landhold-Landuse.xls "Lowland use" (crops grown in the lowland in 2005) and "Upland use" (crops grown on upland parcels 2001-2005, column Year).
@@ -10,6 +11,9 @@
 # Crop, variety, establishment codes decoded from "Code description.xls".
 # Fertilizer from "Rice inputs.xls" Input sheet (rice only, 2005), merged by village, farmer, parcel, plot, season and land type; kg product / Area (ha).
 # Nutrient contents from the code description: urea 46-0-0; "Phosphorus" 0-22-0; mixed NPK 3-10-5; potassium 0-0-51. These are treated as N-P2O5-K2O grades and converted to elemental P (/2.29) and K (/1.2051).
+
+## MISSING
+# Unreported: irrigated.
 
 ## ISSUES
 # No coordinates. Georeference villages Suoi Giang and Nam Bung (Van Chan district, Yen Bai province) manually.
@@ -51,20 +55,22 @@ This farm household survey is an activity under the socio-economic component of 
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 35,
 		carob_effort = 0
 	)
 
 	f1 <- ff[basename(ff) == "Landhold-Landuse.xls"]
 	f2 <- ff[basename(ff) == "Rice inputs.xls"]
+	fHh <- ff[basename(ff) == "Family info.xls"]
 	r1 <- carobiner::read.excel(f1, sheet="Lowland use", skip=8)
 	r2 <- carobiner::read.excel(f1, sheet="Upland use", skip=8, col_types="text")
 	r3 <- carobiner::read.excel(f2, sheet="Input", skip=7)
+	rHh <- carobiner::read.excel(fHh, sheet="Family info", skip=6, col_types="text")
 
 	# Crop code 20 ("Keo"/acacia) is not in terminag values_crop; set crop to NA and retain crop_label_
 	crops <- c("1"="rice", "3"="maize", "5"="groundnut", "14"="cassava", "15"="soybean", "16"="tea",
@@ -155,7 +161,6 @@ This farm household survey is an activity under the socio-economic component of 
 	d$trial_id <- d$hhid
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d$irrigated <- NA
 	d$yield_part <- "grain"
 	d$yield_part[is.na(d$crop)] <- NA
 	d$yield_part[d$crop == "cassava"] <- "roots"
@@ -166,6 +171,18 @@ This farm household survey is an activity under the socio-economic component of 
 	d$yield_part[d$crop == "groundnut"] <- "pod"
 	d$yield_part[d$crop == "cinnamon"] <- "stems"
 	d <- unique(d)
+
+	# Retain a household-level value only when the source has one distinct head record.
+	dHh <- data.frame(
+		hhid = paste(rHh$Village, rHh$Farmer, sep="-"),
+		age = as.numeric(rHh$HdAge),
+		sex = unname(c("1"="male", "2"="female")[trimws(rHh$HdGender)]),
+		education_years = as.numeric(rHh$HdEducYrs)
+	)
+	dHh <- unique(dHh[!is.na(dHh$hhid), ])
+	repeated <- duplicated(dHh$hhid) | duplicated(dHh$hhid, fromLast=TRUE)
+	dHh <- dHh[!repeated, ]
+	d <- merge(d, dHh, by="hhid", all.x=TRUE, sort=FALSE)
 
 	carobiner::write_files(path, meta, d)
 }

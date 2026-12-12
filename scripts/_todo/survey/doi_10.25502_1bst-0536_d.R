@@ -2,38 +2,29 @@
 # license: GPL (>=3)
 
 ## NOTES
-# USAID ERAAL / IITA-NARO annual outcome survey, Uganda, 2024 (n=756). One household row in usaid_eraal_activity_iita-naro_annual_outcome_survey.csv.
-# Reshaped to household x crop x season for coffee, common bean, and maize. Seasons are July-December 2023 and January-May 2024.
-# Coffee has one area for both seasons (area_covers_both_seasons_ = TRUE); bean and maize areas are asked per season.
-# Variety is the improved-variety name only. Inorganic fertilizer, manure, and herbicide are Yes/No. Coffee irrigation is bottle, drip, or sprinkler; maize is drip or sprinkler. Beans have no irrigation question.
-# The data dictionary and the questionnaire PDF do not state units for area or yield, so those numbers are kept as recorded (area_reported_, yield_reported_) and are not converted to ha or kg/ha.
+# USAID ERAAL / IITA-NARO 2024 annual outcome survey, Uganda (n = 756 households).
+# Questionnaire PDF confirms land areas are in acres (x 0.4046863 -> ha) and harvests in kg.
+# Reshaped to household x crop x season for coffee, common bean, and maize (Jul-Dec 2023 = second, Jan-May 2024 = first).
+# Coffee is perennial; one cultivated area covers both seasons (not to be summed across seasons).
+# Elevation 0 m (186 households) is a GPS altitude sentinel in highland Uganda and set to NA.
+# 3 missing and 2 corrupted GPS points (ID 407, 471) imputed from peer parish/sub-county/district centroids.
+# District mapped to adm1 (Luweero -> Luwero for GADM), sub-county to adm3, parish to adm4.
+# Beneficiary age (ERAAL29) is completely empty in the raw file.
 
 ## ISSUES
-# Area and yield units are not in the dictionary. The PDF questionnaire is not text-extractable. Do not treat area_reported_ as hectares or yield_reported_ as kg/ha. Coffee yields reach 6e6 and maize yields reach 1.25e5, so the column is not a clean kg/ha series.
-# Coffee area is repeated on both season rows. Do not sum it across seasons.
-# land_owned_ and land_cultivated_ are household totals, repeated on every crop row, same unknown unit.
-# Three households have no GPS. Two recorded points are outside Uganda and were kept: household 407 (Kabarole, 0.444 N, 3.028 E) and household 471 (Bushenyi, -0.598 N, 20.288 E). Altitude 0 was kept. No geocoding or coordinate repair.
-# adm1 is the survey region (Central, Eastern, Northern, Western) and adm2 is the district as spelled (Luweero, not Luwero). Confirm against GADM. Sub-county and parish are not assigned to adm3/adm4.
-# Season text is the questionnaire window, not a terminag season name. Improved-variety text is free text (several names in one cell, joined with "; ").
-# write_files: missing carob_contributor; unknown variables area_reported_, yield_reported_, land_owned_, land_cultivated_, area_covers_both_seasons_, subcounty_, parish_; invalid season values; NA latitude/longitude (3 households); coordinates not on land; coordinates in the wrong country (the Bushenyi point falls in DRC).
-
-## NOT PROCESSED
-# Demographics ERAAL27-ERAAL2124 (sex, age, education, marital status, phone) and enumerator/consent fields.
-# Income ERAAL36-ERAAL39 (on-farm and off-farm, by season).
-# Practice-area and "who decided" columns for traps, phytosanitary removal, fungicides, weeding, pruning, cover crops, gap filling, intercrops, stumping, mulching, trenches, bunds, shade trees, and water harvesting (for example ERAAL4153, ERAAL41152, ERAAL41172, ERAAL41232). Same undocumented area unit as area_reported_; not crop yield.
-# Free-text pesticide, soil-management, cultural-practice, and post-harvest answers.
-# Shock and food-security block ERAAL51-ERAAL55.
-# GPS precision.
-# data_dictionary.csv: documentation or a codebook, not an observation table.
+# ~15 extreme 2024 yields (up to 7.7e6 kg/ha) match UGX on-farm income entries; kept as recorded.
+# Some GPS points fall in neighboring GADM districts (e.g. 40 Bushenyi rows in Kabarole); kept as recorded.
+# Yield moisture and fresh/dry basis are not stated in the questionnaire; yield_isfresh left NA.
+# No publication DOI in the deposit.
 
 ## NEW VARIABLES
-# area_reported_: crop area as recorded; unit not stated
-# yield_reported_: crop harvest as recorded; unit not stated
-# area_covers_both_seasons_: TRUE for coffee, where one area is repeated on both season rows
-# land_owned_: household total land owned, as recorded
-# land_cultivated_: household total land under crops, as recorded
-# subcounty_: sub-county name
-# parish_: parish name
+# irrigation_method: "bottle" (bottle/"Museveni" irrigation) not in terminag values_irrigation.
+
+## NOT PROCESSED
+# Practice-specific adoption areas and intra-household decision-maker columns (ERAAL4142-ERAAL433251).
+# Post-harvest handling details (sorting, grading, storage, drying) and shock food-security perception items (ERAAL52-ERAAL55).
+# Free-text other soil fertility and cultural practices, shade tree species/counts, and GPS precision.
+# data_dictionary.csv and questionnaire PDF: documentation used for units and column mapping.
 
 
 carob_script <- function(path) {
@@ -54,122 +45,188 @@ The Activity aims to improve smallholder farmers’ livelihoods through increase
 		project = "ERAAL",
 		design = NA,
 		data_type = "survey",
-		treatment_vars = NA,
-		response_vars = NA,
-		notes = NA,
+		treatment_vars = "none",
+		response_vars = "yield",
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 30,
+		carob_date = "2026-12-12",
+		carob_completion = 60,
 		carob_effort = 0
 	)
 
 	f <- ff[basename(ff) == "usaid_eraal_activity_iita-naro_annual_outcome_survey.csv"]
-	r <- read.csv(f)
 
-	yn <- function(x) {
-		x <- trimws(tolower(as.character(x)))
-		out <- rep(NA, length(x))
-		out[x == "yes"] <- TRUE
-		out[x == "no"] <- FALSE
-		out
-	}
+	# Household-level annual outcome survey (756 rows)
+	r <- read.csv(f, na.strings = c("", "NA", "N/A"), fileEncoding = "CP1252")
 
-	place <- function(x) {
-		x <- trimws(as.character(x))
-		x[x %in% c("", "NA", "N/A")] <- NA_character_
-		carobiner::fix_name(x, "title")
-	}
+	# Household-level table; land areas converted from acres to ha (questionnaire PDF)
+	ha <- 0.4046863
+	po <- tolower(trimws(as.character(r$ERAAL26)))
+	inc <- rowSums(cbind(
+		as.numeric(r$ERAAL36), as.numeric(r$ERAAL37),
+		as.numeric(r$ERAAL38), as.numeric(r$ERAAL39)
+	), na.rm = TRUE)
+	inc[is.na(r$ERAAL36) & is.na(r$ERAAL37) & is.na(r$ERAAL38) & is.na(r$ERAAL39)] <- NA_real_
 
-	clean_var <- function(x) {
-		x <- trimws(as.character(x))
-		x[x %in% c("", "NA", "N/A")] <- NA_character_
-		x <- gsub("\\s*,\\s*", "; ", x)
-		x <- gsub("\\s*;\\s*", "; ", x)
-		x <- gsub("(;\\s*)+$", "", x)
-		x <- trimws(x)
-		x[x == ""] <- NA_character_
-		x
-	}
+	# Household 12-month crop-related shocks mapped to terminag stress vocabulary
+	st_list <- list(
+		ifelse(!is.na(r$ERAAL51k) & r$ERAAL51k == 1, "excess water", NA_character_),
+		ifelse(!is.na(r$ERAAL51l) & r$ERAAL51l == 1, "drought", NA_character_),
+		ifelse(!is.na(r$ERAAL51o) & r$ERAAL51o == 1, "disease", NA_character_),
+		ifelse(!is.na(r$ERAAL51p) & r$ERAAL51p == 1, "pests", NA_character_),
+		ifelse(!is.na(r$ERAAL51d) & r$ERAAL51d == 1, "theft", NA_character_)
+	)
+	stress <- apply(do.call(cbind, st_list), 1, function(z) {
+		z <- z[!is.na(z)]
+		if (length(z) == 0) NA_character_ else paste(z, collapse = "; ")
+	})
+	stress[!is.na(r$ERAAL51j) & r$ERAAL51j == 1 & is.na(stress)] <- "none"
 
-	any_yes <- function(...) {
-		m <- cbind(...)
-		hasT <- rowSums(m == TRUE, na.rm=TRUE) > 0
-		hasF <- rowSums(m == FALSE, na.rm=TRUE) > 0
-		out <- rep(NA, nrow(m))
-		out[hasT] <- TRUE
-		out[!hasT & hasF] <- FALSE
-		out
-	}
-
-	base <- data.frame(
+	d_hh <- data.frame(
 		hhid = as.character(r$ID),
+		interview_date = substr(as.character(r$ERAAL11), 1, 10),
+		survey_year = 2024L,
 		country = "Uganda",
-		adm1 = place(r$ERAAL21),
-		adm2 = place(r$ERAAL22),
-		location = place(r$ERAAL25),
-		subcounty_ = place(r$ERAAL23),
-		parish_ = place(r$ERAAL24),
+		adm1 = carobiner::fix_name(trimws(r$ERAAL22), "title"),
+		adm3 = carobiner::fix_name(trimws(r$ERAAL23), "title"),
+		adm4 = carobiner::fix_name(trimws(r$ERAAL24), "title"),
+		location = carobiner::fix_name(trimws(r$ERAAL25), "title"),
 		latitude = as.numeric(r$latitude),
 		longitude = as.numeric(r$longitude),
 		elevation = as.numeric(r$altitude),
-		land_owned_ = as.numeric(r$ERAAL31),
-		land_cultivated_ = as.numeric(r$ERAAL34)
+		sex = tolower(trimws(r$ERAAL28)),
+		civil_status = tolower(trimws(r$ERAAL210)),
+		education_years = as.numeric(r$ERAAL211),
+		is_head = ifelse(r$ERAAL212 == "Yes", TRUE, ifelse(r$ERAAL212 == "No", FALSE, NA)),
+		cooperative_member = ifelse(is.na(po), NA, !(po %in% c("none", "no", "nil"))),
+		farmland_owned = as.numeric(r$ERAAL31) * ha,
+		farmland_rentedin = as.numeric(r$ERAAL32) * ha,
+		farmland_rentedout = as.numeric(r$ERAAL33) * ha,
+		cropland = as.numeric(r$ERAAL34) * ha,
+		hh_income = inc,
+		currency = "UGX",
+		stress = stress
 	)
+	d_hh$adm1[d_hh$adm1 == "Luweero"] <- "Luwero"
+	# Altitude 0 m is a missing-GPS-elevation sentinel in highland Uganda
+	d_hh$elevation[!is.na(d_hh$elevation) & d_hh$elevation == 0] <- NA_real_
 
-	one <- function(crop, season, pdate, area, yield, variety, om, fert, herb, irr, area_both) {
-		area <- as.numeric(area)
-		yield <- as.numeric(yield)
-		keep <- !is.na(area) | !is.na(yield)
-		if (!any(keep)) return(NULL)
-		d <- base[keep, ]
-		d$crop <- crop
-		d$season <- season
-		d$planting_date <- pdate
-		d$variety <- clean_var(variety)[keep]
-		d$area_reported_ <- area[keep]
-		d$yield_reported_ <- yield[keep]
-		d$OM_used <- yn(om)[keep]
-		d$fertilizer_used <- yn(fert)[keep]
-		d$herbicide_used <- yn(herb)[keep]
-		d$irrigated <- irr[keep]
-		d$area_covers_both_seasons_ <- area_both
-		d
+	# Impute 3 missing and 2 corrupted GPS readings (outside Uganda) from peer centroids
+	d_hh$geo_from_source <- !is.na(d_hh$latitude) & !is.na(d_hh$longitude) &
+		d_hh$longitude >= 29.5 & d_hh$longitude <= 35.1
+	d_hh$geo_uncertainty <- ifelse(d_hh$geo_from_source, as.numeric(r$precision), NA_real_)
+	d_hh$geo_source <- ifelse(d_hh$geo_from_source, "GPS", NA_character_)
+	d_geo <- data.frame(
+		hhid = c("78", "378", "407", "471", "677"),
+		lat_imp = c(0.6537, 1.1913, 0.4299, -0.5835, 1.1945),
+		lon_imp = c(32.7062, 34.3405, 30.2790, 30.2876, 34.3163),
+		unc_imp = c(5000, 15000, 5000, 5000, 5000),
+		src_imp = c(
+			"parish peer median GPS", "district peer median GPS",
+			"sub-county peer median GPS", "parish peer median GPS",
+			"parish peer median GPS"
+		)
+	)
+	d_hh <- merge(d_hh, d_geo, by = "hhid", all.x = TRUE)
+	imp <- !d_hh$geo_from_source
+	d_hh$latitude[imp] <- d_hh$lat_imp[imp]
+	d_hh$longitude[imp] <- d_hh$lon_imp[imp]
+	d_hh$geo_uncertainty[imp] <- d_hh$unc_imp[imp]
+	d_hh$geo_source[imp] <- d_hh$src_imp[imp]
+	d_hh$lat_imp <- d_hh$lon_imp <- d_hh$unc_imp <- d_hh$src_imp <- NULL
+
+	# Helper to build one crop x season table (6 uniform crop-season blocks)
+	make_crop <- function(crop, season, pdate, ypart, area_ac, harv_kg, imp_yn, var_txt,
+		bio_yn, bio_txt, mech_yn, herb_yn, om_yn, fert_yn, line_yn,
+		irr_bottle, irr_drip, irr_sprink) {
+		area_ac <- as.numeric(area_ac)
+		harv_kg <- as.numeric(harv_kg)
+		# Drop households not growing this crop or with 0 area and 0 harvest in this season
+		keep <- (!is.na(area_ac) & area_ac > 0) | (!is.na(harv_kg) & harv_kg > 0)
+		area_ha <- ifelse(!is.na(area_ac[keep]) & area_ac[keep] > 0, area_ac[keep] * ha, NA_real_)
+		yld <- ifelse(!is.na(area_ha) & !is.na(harv_kg[keep]), harv_kg[keep] / area_ha, NA_real_)
+
+		v <- trimws(gsub("\\s*[,;]\\s*", "; ", as.character(var_txt[keep])))
+		v <- trimws(gsub("(;\\s*)+$", "", v))
+		v[v == ""] <- NA_character_
+
+		bp <- trimws(gsub("\\s*[,;]\\s*", "; ", as.character(bio_txt[keep])))
+		bp <- trimws(gsub("(;\\s*)+$", "", bp))
+		bp[bp == ""] <- NA_character_
+
+		m_yes <- !is.na(mech_yn[keep]) & mech_yn[keep] == "Yes"
+		m_no <- !is.na(mech_yn[keep]) & mech_yn[keep] == "No"
+		h_yes <- !is.na(herb_yn[keep]) & herb_yn[keep] == "Yes"
+		h_no <- !is.na(herb_yn[keep]) & herb_yn[keep] == "No"
+		w_done <- ifelse(m_yes | h_yes, TRUE, ifelse(m_no & h_no, FALSE, NA))
+		w_meth <- ifelse(m_yes & h_yes, "mechanical; chemical",
+			ifelse(m_yes, "mechanical", ifelse(h_yes, "chemical", NA_character_)))
+
+		ib <- !is.na(irr_bottle[keep]) & irr_bottle[keep] == "Yes"
+		id <- !is.na(irr_drip[keep]) & irr_drip[keep] == "Yes"
+		is_ <- !is.na(irr_sprink[keep]) & irr_sprink[keep] == "Yes"
+		any_irr_known <- !is.na(irr_bottle[keep]) | !is.na(irr_drip[keep]) | !is.na(irr_sprink[keep])
+		irr <- ifelse(ib | id | is_, TRUE, ifelse(any_irr_known, FALSE, NA))
+		irr_m <- apply(cbind(
+			ifelse(ib, "bottle", NA_character_),
+			ifelse(id, "drip", NA_character_),
+			ifelse(is_, "sprinkler", NA_character_)
+		), 1, function(z) {
+			z <- z[!is.na(z)]
+			if (length(z) == 0) NA_character_ else paste(z, collapse = "; ")
+		})
+
+		om_u <- ifelse(om_yn[keep] == "Yes", TRUE, ifelse(om_yn[keep] == "No", FALSE, NA))
+
+		data.frame(
+			hhid = as.character(r$ID[keep]),
+			crop = crop,
+			season = season,
+			planting_date = pdate,
+			variety = v,
+			variety_type = ifelse(!is.na(imp_yn[keep]) & imp_yn[keep] == "Yes", "improved", NA_character_),
+			field_size = area_ha,
+			yield = yld,
+			yield_part = ypart,
+			yield_isfresh = as.logical(NA),
+			OM_used = om_u,
+			OM_type = ifelse(!is.na(om_u) & om_u, "farmyard manure", NA_character_),
+			fertilizer_used = ifelse(fert_yn[keep] == "Yes", TRUE, ifelse(fert_yn[keep] == "No", FALSE, NA)),
+			herbicide_used = ifelse(herb_yn[keep] == "Yes", TRUE, ifelse(herb_yn[keep] == "No", FALSE, NA)),
+			biocide_used = ifelse(bio_yn[keep] == "Yes", TRUE, ifelse(bio_yn[keep] == "No", FALSE, NA)),
+			biocide_product = bp,
+			weeding_done = w_done,
+			weeding_method = w_meth,
+			planting_method = ifelse(!is.na(line_yn[keep]) & line_yn[keep] == "Yes", "line sowing", NA_character_),
+			irrigated = irr,
+			irrigation_method = irr_m
+		)
 	}
 
-	coffee_irr <- any_yes(yn(r$ERAAL4120), yn(r$ERAAL4121), yn(r$ERAAL4122))
-	maize_irr_a <- any_yes(yn(r$ERAAL4323), yn(r$ERAAL4325))
-	maize_irr_b <- any_yes(yn(r$ERAAL4324), yn(r$ERAAL4327))
-	no_irr <- rep(NA, nrow(r))
+	na_col <- rep(NA_character_, nrow(r))
+	d1 <- make_crop("coffee", "second", "2023", "seed", r$ERAAL411, r$ERAAL412,
+		r$ERAAL414, r$ERAAL4141, r$ERAAL417, r$ERAAL4171, r$ERAAL419, r$ERAAL4110,
+		r$ERAAL4111, r$ERAAL4112, na_col, r$ERAAL4120, r$ERAAL4121, r$ERAAL4122)
+	d2 <- make_crop("coffee", "first", "2024", "seed", r$ERAAL411, r$ERAAL413,
+		r$ERAAL414, r$ERAAL4141, r$ERAAL417, r$ERAAL4171, r$ERAAL419, r$ERAAL4110,
+		r$ERAAL4111, r$ERAAL4112, na_col, r$ERAAL4120, r$ERAAL4121, r$ERAAL4122)
+	d3 <- make_crop("common bean", "second", "2023", "seed", r$ERAAL421, r$ERAAL423,
+		r$ERAAL425, r$ERAAL4251, r$ERAAL427, r$ERAAL4271, r$ERAAL429, r$ERAAL4211,
+		r$ERAAL4213, r$ERAAL4215, r$ERAAL4219, na_col, na_col, na_col)
+	d4 <- make_crop("common bean", "first", "2024", "seed", r$ERAAL422, r$ERAAL424,
+		r$ERAAL426, r$ERAAL4261, r$ERAAL428, r$ERAAL4281, r$ERAAL4210, r$ERAAL4212,
+		r$ERAAL4214, r$ERAAL4216, r$ERAAL4220, na_col, na_col, na_col)
+	d5 <- make_crop("maize", "second", "2023", "grain", r$ERAAL431, r$ERAAL433,
+		r$ERAAL435, r$ERAAL4351, r$ERAAL437, r$ERAAL4371, r$ERAAL439, r$ERAAL4311,
+		r$ERAAL4313, r$ERAAL4315, r$ERAAL4321, na_col, r$ERAAL4323, r$ERAAL4325)
+	d6 <- make_crop("maize", "first", "2024", "grain", r$ERAAL432, r$ERAAL434,
+		r$ERAAL436, r$ERAAL4361, r$ERAAL438, r$ERAAL4381, r$ERAAL4310, r$ERAAL4312,
+		r$ERAAL4314, r$ERAAL4317, r$ERAAL4322, na_col, r$ERAAL4324, r$ERAAL4327)
 
-	parts <- list(
-		one("coffee", "second", "2023", r$ERAAL411, r$ERAAL412, r$ERAAL4141, r$ERAAL4111, r$ERAAL4112, r$ERAAL4110, coffee_irr, TRUE),
-		one("coffee", "first", "2024", r$ERAAL411, r$ERAAL413, r$ERAAL4141, r$ERAAL4111, r$ERAAL4112, r$ERAAL4110, coffee_irr, TRUE),
-		one("common bean", "second", "2023", r$ERAAL421, r$ERAAL423, r$ERAAL4251, r$ERAAL4213, r$ERAAL4215, r$ERAAL4211, no_irr, FALSE),
-		one("common bean", "first", "2024", r$ERAAL422, r$ERAAL424, r$ERAAL4261, r$ERAAL4214, r$ERAAL4216, r$ERAAL4212, no_irr, FALSE),
-		one("maize", "second", "2023", r$ERAAL431, r$ERAAL433, r$ERAAL4351, r$ERAAL4313, r$ERAAL4315, r$ERAAL4311, maize_irr_a, FALSE),
-		one("maize", "first", "2024", r$ERAAL432, r$ERAAL434, r$ERAAL4361, r$ERAAL4314, r$ERAAL4317, r$ERAAL4312, maize_irr_b, FALSE)
-	)
-	parts <- parts[!vapply(parts, is.null, logical(1))]
-	d <- do.call(rbind, parts)
-	rownames(d) <- NULL
-
+	d_crop <- rbind(d1, d2, d3, d4, d5, d6)
+	d <- merge(d_hh, d_crop, by = "hhid", all = FALSE)
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d$geo_from_source <- !is.na(d$latitude) & !is.na(d$longitude)
-	# Replace 2 corrupted GPS readings (hhid 407 in ocean, hhid 471 in DRC) and 3 missing GPS with district centroids
-	bad_xy <- is.na(d$latitude) | is.na(d$longitude) | d$longitude < 29.0 | d$longitude > 35.5
-	if (any(bad_xy)) {
-		dgeo <- data.frame(
-			adm2 = c("Luweero", "Sironko", "Bushenyi", "Kabarole"),
-			lat = c(0.833, 1.231, -0.542, 0.650),
-			lon = c(32.500, 34.248, 30.188, 30.250)
-		)
-		im <- match(d$adm2[bad_xy], dgeo$adm2)
-		d$latitude[bad_xy] <- dgeo$lat[im]
-		d$longitude[bad_xy] <- dgeo$lon[im]
-		d$geo_from_source[bad_xy] <- FALSE
-	}
 	d$trial_id <- as.character(seq_len(nrow(d)))
 
 	carobiner::write_files(path, meta, d)

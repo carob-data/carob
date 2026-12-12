@@ -2,6 +2,7 @@
 # license: GPL (>=3)
 
 ## NOTES
+# Age, sex and schooling are the roster respondent values joined by farmer ID.
 # STRASA baseline household survey, India (Chhattisgarh), 100 households in 4 drought-prone villages of Raipur district (Project details.xlsx: year 2008).
 # Same tables as the other STRASA country datasets, but as sheets of "CHATTISGARH_DATA 1.xls" (production, inputs) and "CHATTISGARH_DATA 2.xls" (social modules).
 # Codebook "STRASA_Baseline Var Lists.xls". Area in ha, production in kg, prices in Rs/kg.
@@ -21,7 +22,7 @@
 # planting_date/harvest_date not set: only month and week are given (planting_month_, planting_week_, harvest_month_, harvest_week_). Crop year ambiguous (Project details "2008"; interviews Jan-Feb 2009; Rabi rice planted Jan, harvested Apr-May).
 # Record types overlap: rice in "land use" is also in "rice variety", and the "largest parcel" is one of those plots. Do not sum production across survey_module_.
 # Irrigation fees ("Monthly", "per hectare"), rental value and input costs not processed. Lathyrus is a relay crop sown before the rice harvest (comment in "Non-rice costs").
-# Unmapped sheets: Household info, Non-farm labor, Non-rice costs, Work hours, Power use, Crop disposal, Reasons for growing, and all of DATA 2 (training, organizations, decisions, awareness, adjustment, consumption, borrowing, income, animal sales).
+# Unmapped sheets: household roster members other than the respondent, Non-farm labor, Non-rice costs, Work hours, Power use, Crop disposal, Reasons for growing, and all of DATA 2 (training, organizations, decisions, awareness, adjustment, consumption, borrowing, income, animal sales).
 # Remaining write_files messages: missing latitude/longitude; unknown (new) variables.
 
 ## NEW VARIABLES
@@ -51,17 +52,18 @@ STRASA = Stress Tolerant Rice for poor farmers in Africa and South Asia (India, 
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 45,
 		carob_effort = 0
 	)
 
 	f <- ff[basename(ff) == "CHATTISGARH_DATA 1.xls"]
 	rd <- function(sheet) carobiner::read.excel(f, sheet=sheet, guess_max=100000)
+	rHh <- carobiner::read.excel(f, sheet="Household info", col_types="text")
 	rS <- rd("Survey info")
 	rH <- rd("Landholding")
 	rU <- rd("Land use")
@@ -219,6 +221,20 @@ STRASA = Stress Tolerant Rice for poor farmers in Africa and South Asia (India, 
 	d$is_survey <- TRUE
 	d$geo_from_source <- FALSE
 	d <- unique(d)
+
+	# Use the respondent row in the household roster. Multiple conflicting
+	# respondent records are left missing instead of selecting the first.
+	rRespondent <- rHh[tolower(trimws(rHh$relation)) %in% "respondent", ]
+	dHh <- unique(data.frame(
+		hhid = trimws(as.character(rRespondent$farmerid)),
+		age = as.numeric(rRespondent$age),
+		sex = tolower(trimws(rRespondent$sex)),
+		education_years = as.numeric(rRespondent$educyears)
+	))
+	dHh <- dHh[!is.na(dHh$hhid) & nzchar(dHh$hhid), ]
+	repeated <- duplicated(dHh$hhid) | duplicated(dHh$hhid, fromLast=TRUE)
+	dHh <- dHh[!repeated, ]
+	d <- merge(d, dHh, by="hhid", all.x=TRUE, sort=FALSE)
 
 	carobiner::write_files(path, meta, d)
 }

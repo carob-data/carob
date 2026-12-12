@@ -24,7 +24,7 @@ Comment all non-obvious conversions and assumptions in code, and include URLs fo
 - When yield is already adjusted to a standard moisture (e.g. 12.5% or 15% in maize), drop the raw harvest grain-moisture column into `## NOT PROCESSED` — do **not** map it to `yield_moisture`, `storage_moisture`, or a new `grain_moisture` variable.
 - **Gross vs. marketable yield**: if both are reported, `yield` is gross yield and `yield_marketable` is marketable yield; check which is available for each treatment.
 - **Dry-matter yields**: never attach fresh `100 - DM%` to a dry-matter yield. Set `yield_moisture = 0` and omit `yield_isfresh`. Use `dmy_total` / `dmy_residue` / `yield_dry` (or `y_total` / `y_residue` if fresh vs. dry is unstated).
-- **Equivalent yields (REY, MEY)**: never put price-scaled equivalent yields in `yield` for non-reference crops; use a dedicated column (e.g. `rice_equivalent_yield_`).
+- **Equivalent yields (REY, MEY)**: never put price-scaled equivalent yields in `yield` for non-reference crops; use a dedicated column (e.g. `rice_equivalent_yield`).
 
 ## Area & Per-Plot / Per-Plant Weights
 
@@ -46,7 +46,7 @@ Comment all non-obvious conversions and assumptions in code, and include URLs fo
 ## Tissue Nutrient Concentration vs. Uptake
 
 - Terminag `grain_N`, `residue_N`, `leaf_N`, `grain_Zn`, … are **concentrations** (usually `mg/g`).
-- Do **not** invent `grain_N_uptake_`, `residue_N_uptake_`, or `grain_Zn_uptake_` for `kg/ha` (or `g/ha`) uptake.
+- Do **not** invent `grain_N_uptake`, `residue_N_uptake`, or `grain_Zn_uptake` for `kg/ha` (or `g/ha`) uptake.
 - Convert uptake to concentration when mass is available:
   - `grain_N = uptake_kg_ha / yield_kg_ha * 1000`
   - `grain_Zn = uptake_g_ha / yield_kg_ha` (when uptake is in `g/ha`)
@@ -56,7 +56,7 @@ Comment all non-obvious conversions and assumptions in code, and include URLs fo
 
 ## Dates & Timing
 
-- Use ISO strings: `"YYYY"`, `"YYYY-MM"`, or `"YYYY-MM-DD"`. Construct `"YYYY"` or `"YYYY-MM"` rather than leaving `NA` and inventing `*_month_`, unless the year is unknown.
+- Use ISO strings: `"YYYY"`, `"YYYY-MM"`, or `"YYYY-MM-DD"`. Construct `"YYYY"` or `"YYYY-MM"` rather than leaving `NA` and inventing `*_month`, unless the year is unknown.
 - Handle Excel serial dates with `as.Date(x, origin="1899-12-30")` or `carobiner::parse_dates()`; comment ambiguous dates.
 - Sanity-check chronological order and crop duration (`planting_date` → `emergence_date` → flowering/anthesis → `harvest_date`) for DD/MM vs. MM/DD swaps and 1–2 year typos. Fix verifiable swaps/typos with a `#` comment and `## ISSUES` note, or set biologically impossible dates to `NA`.
 - For relative timings, use `*_dap` (e.g. `fertilizer_dap`) when `planting_date` is unavailable; otherwise compute the calendar date.
@@ -77,6 +77,8 @@ Comment all non-obvious conversions and assumptions in code, and include URLs fo
 
 - Beyond text `na.strings` (`"."`, `"- - -"`), inspect numeric columns for sentinel missing codes:
   - `0` in coordinates, elevation, plant heights, or phenology days
+  - `999` or `-99` in anonymized GPS coordinates/areas, fallow durations, or harvest quantities
   - `0` or `-9` on 1–5 or 1–9 rating scales
+  - Corrupt GPS altitudes (e.g. `< 1` m in highland regions)
 - Recode verified sentinels to `NA` with a `#` comment, while keeping genuine `0` yields (e.g. severe stress or crop failure).
 - **Measured data only**: drop simulated/modeled outputs and note why. Comment whether measurements are instantaneous or averaged (and over what period).

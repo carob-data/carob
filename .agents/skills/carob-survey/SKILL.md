@@ -1,0 +1,35 @@
+---
+name: carob-survey
+description: >-
+  Process household, farm, field, and socio-economic survey datasets into Carob
+  format. Use when writing or improving a `scripts/survey/` script, merging
+  multi-module survey tables, decoding ODK/CSPro questionnaires, or handling
+  household and parcel records.
+---
+
+# Carob Survey Scripts (`scripts/survey/`)
+
+Surveys are observational studies with no experimental treatments — including household, field, weed, and soil surveys.
+
+## Core Metadata & Housekeeping
+
+- Set `data_type = "survey"` and `is_survey = TRUE` (`treatment_vars = "none"` or `NA`).
+- Crop, yield, and management requirements are relaxed relative to experiments.
+- Always assign unique `hhid` per household and unique `trial_id` per row (or location × season where appropriate).
+- **Verify `hhid` uniqueness** with `anyDuplicated(hhid)` even when a column is documented as a unique ID (raw survey exports occasionally assign the same ID to two distinct households; disambiguate with `make.unique()` and document in `## NOTES`).
+
+## Merging Multi-Module & Parcel + Household Tables
+
+- Read each used module into its own `r` and build clean per-module `d` tables, then join with plain base `merge()` on keys (`hhid`, `field_id`, `season`, `crop`).
+- **Never stack parcel/plot tables and household × season tables with a synthetic `record_type` column** when they refer to the same households (that duplicates households). Instead:
+  - Merge parcel/plot rows with household × season rows on `(hhid, season, crop)` (multiple plots per household are expected and fine).
+  - Use `all = TRUE` if some household-only rows have no matching parcel record (leaving `field_id = NA` on those rows).
+  - Keep parcel-level `field_size`, `yield`, `variety`, and `variety_type` where present, falling back to household values when missing; attach household-level per-ha rates, costs, labour, prices, and constraints to matching crop parcels.
+- When multiple livestock species counts are surveyed per household, store herd counts in `long` (`hhid`, `animal`, `heads`) and/or `TLU` in `d`.
+
+## Questionnaires, ODK Workbooks & Common Survey Quirks
+
+- **Inspect ODK / CSPro / questionnaire workbooks** (`survey`, `choices`, `external_choices`, and `hint` columns) before assuming numeric admin, crop, or unit codes are unlabelled.
+- **Completed vs. expected harvests**: check whether a survey distinguishes finished harvest (`yield`) from uncompleted/expected harvest estimates (`expected_yield` — often revealed by a "finished harvesting?" flag or ODK `hint`).
+- **`"Other (specify)"` placeholders**: substitute companion free-text columns (`*_other`, `*o`, `*_alt`) before populating `location`, `variety`, or multi-select fields, and strip literal `"Other (specify)"` tokens.
+- **Unstandardizable columns**: if a survey column lacks units in the codebook (e.g. seed quantity or plot area with unstated unit) and cannot be inferred reliably, omit it from `d` and list it in `## NOT PROCESSED` — never keep it under `## NEW VARIABLES`.

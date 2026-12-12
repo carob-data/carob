@@ -2,6 +2,7 @@
 # license: GPL (>=3)
 
 ## NOTES
+# Head age and household size come from HHINFO_92, matched by village and household number.
 # IRRI "Technology, Income Distribution and Poverty in the Philippines" (TIDP) benchmark survey, 1992 wet season - 1993 dry season, 4 villages: Tubuan (Pila, Laguna), Gabaldon (Muñoz, Nueva Ecija), Signe (Igbaras, Iloilo), Pandan (Dingle, Iloilo).
 # Codes from "Coding Manual TIDP 92-96.DOC" (shared with the 1996 round, doi:10.7910/DVN/26295).
 # One row per household x parcel x season x crop from LANDU92 (area in ha, crop, rice variety, production in kg, price).
@@ -94,16 +95,19 @@ The study is based on village full enumeration field surveys.  The main purpose 
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 50,
 		carob_effort = 0
 	)
 
 	# header row is the row starting with HHNO; strip the year suffix; negative values are missing
+	fHh <- ff[basename(ff) == "HHINFO_92.xls"]
+	rHh <- carobiner::read.excel(fHh, sheet="HHINFO", skip=5, col_types="text", na=c("", ".", "-99"))
+
 	rd <- function(fname, sheet, sfx) {
 		f <- ff[basename(ff) == fname]
 		r <- carobiner::read.excel(f, sheet=sheet, col_names=FALSE, .name_repair="minimal")
@@ -249,6 +253,14 @@ The study is based on village full enumeration field surveys.  The main purpose 
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 	d <- unique(d)
+
+	dHh <- unique(data.frame(
+		hhid = paste(as.integer(rHh$VIL92), as.integer(rHh$HHNO92), sep="_"),
+		age = as.numeric(rHh$AGEHH92),
+		hh_size = as.numeric(rHh$HHMEM92)
+	))
+	repeated <- duplicated(dHh$hhid) | duplicated(dHh$hhid, fromLast=TRUE)
+	d <- merge(d, dHh[!repeated, ], by="hhid", all.x=TRUE, sort=FALSE)
 
 	carobiner::write_files(path, meta, d)
 }

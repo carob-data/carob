@@ -2,6 +2,7 @@
 # license: GPL (>=3)
 
 ## NOTES
+# Age, sex and years in school refer to the household head in the demographic roster.
 # NCAP/IRRI/OUAT survey "Socio-economic dynamics of rice production systems in eastern India", Orissa (Odisha) component: 200 farmers in 4 villages of Kalahandi and Mayurbhanj districts, 1999 and 2000.
 # Farmers are numbered within district, village and farm-size class (Type); hhid = district-village-type-farmer.
 # Land use (Landuse.XLS, LandUse): one row per year x season x parcel x plot; crop, variety, area (ha), establishment method, production (qtl). yield = Prod * 100 / Area (kg/ha).
@@ -63,11 +64,11 @@ The objectives of the project are: (1) to analyze the spatial patterns of rice p
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 40,
 		carob_effort = 0
 	)
@@ -75,9 +76,11 @@ The objectives of the project are: (1) to analyze the spatial patterns of rice p
 	f1 <- ff[basename(ff) == "Landuse.XLS"]
 	f2 <- ff[basename(ff) == "Landhold.xls"]
 	f3 <- ff[basename(ff) == "RiceInp.xls"]
+	fHh <- ff[basename(ff) == "Demog.xls"]
 	r1 <- carobiner::read.excel(f1, sheet="LandUse", skip=7, col_types="text")
 	r2 <- carobiner::read.excel(f2, sheet="LandDescrip", skip=5)
 	r3 <- carobiner::read.excel(f3, sheet="Material", skip=5)
+	rHh <- carobiner::read.excel(fHh, sheet="HHInfo", skip=6, col_types="text")
 
 	num <- c("District", "Year", "Village", "Type", "Farmer", "Season", "Parcel", "Plot", "Crop", "Cropping", "MVTV", "Area", "CEMethod", "Prod", "Byprod")
 	r1[num] <- lapply(r1[num], as.numeric)
@@ -176,6 +179,25 @@ The objectives of the project are: (1) to analyze the spatial patterns of rice p
 	d$longitude <- c(83.42, 83.23, 86.85, 86.87)[d$village]
 	d$geo_from_source <- FALSE
 	d$plot_id <- paste(d$parcel, d$plot, sep="-")
+	dRoster <- data.frame(
+		hhid = paste(rHh$District, rHh$Village, rHh$Type, rHh$Farmer, sep="-"),
+		survey_year = rHh$Year,
+		head = rHh$Relation %in% 0,
+		age = rHh$Age,
+		sex = unname(c("1"="male", "2"="female")[as.character(rHh$Sex)]),
+		education_years = rHh$SchoolYrs
+	)
+	roster_key <- paste(dRoster$hhid, dRoster$survey_year)
+	demo_key <- paste(d$hhid, d$year)
+	dHead <- dRoster[dRoster$head, c("age", "sex", "education_years")]
+	head_key <- roster_key[dRoster$head]
+	repeated <- duplicated(head_key) | duplicated(head_key, fromLast=TRUE)
+	i <- match(demo_key, head_key[!repeated])
+	dHead <- dHead[!repeated, ]
+	d$age <- as.numeric(dHead$age[i])
+	d$sex <- dHead$sex[i]
+	d$education_years <- as.numeric(dHead$education_years[i])
+
 	d$trial_id <- paste(d$hhid, d$year, sep="-")
 	d$planting_date <- as.character(d$year)
 	d$district <- d$village <- d$type <- d$farmer <- d$parcel <- d$plot <- d$year <- NULL

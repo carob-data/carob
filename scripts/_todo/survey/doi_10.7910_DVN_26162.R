@@ -53,11 +53,11 @@ The benchmark survey was used to develop a systematic understanding of target en
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 20,
 		carob_effort = 0
 	)
@@ -136,6 +136,7 @@ The benchmark survey was used to develop a systematic understanding of target en
 	j <- match(d$hhid, r2$IDNO)
 	d$sex <- c("male", "female")[r2$SEX[j]]
 	d$age <- r2$AGE[j]
+	d$hh_size <- r2$HHSIZE[j]
 
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE

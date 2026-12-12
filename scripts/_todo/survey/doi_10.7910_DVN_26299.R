@@ -12,17 +12,20 @@
 # Associated papers (Project details.xlsx, no DOI given): Moya et al. 2004, Paddy and Water Environment 2(4):207-216; Moya et al. 2001, in Barker et al. (eds) Water Saving Irrigation for Rice, Wuhan.
 
 ## ISSUES
-# No coordinates. SITE is WJX or TUANLIN (WJX abbreviation not expanded) within ZIS, Hubei; human must georeference (Zhanghe reservoir area, Jingmen).
+# WJX denotes Wenjiaxiang in the 2001 proceedings. The coordinates represent the survey area approximately.
 # SEASON code "WSRICE" mapped to season "wet"; verify it means wet season (single mid-season rice, May-Sep).
 # ELEV is the toposequence position of the field (UPPER/MIDDLE/LOWER/COMBI), not elevation in m; kept as field_position_.
 # PWSOURCE (animal/tractor/cow) spellings normalized to "animal"/"tractor"; land_prep_traction values may not be in the vocabulary.
 # HDATE is missing for all 2000 rows (60); harvest_date only for 1999.
 # Manure type is not given (MANQTYHA only); OM_type not set.
 # Not mapped: most labour and cost detail (LP*, CE*, HT*, HDC*, IN*/HE*/MA* labour, fuel, machine rental, food costs), water depth by stage (DEPGROW, DEPLPREP, DEPSBED, DEPTPL), FREQWH2O/FREQDRY/FREQWET (codebook descriptions are duplicated, meaning unclear), AWDSCORE2.
-# Publication DOI not given in the metadata; Paddy and Water Environment 2004 paper should be checked for site coordinates and the WJX name.
 # write_files: missing longitude/latitude/geo_from_source; land_prep_traction reported as unknown variable (although listed in terminag management); out of bounds transplanting_days (seedling age up to 60 d, valid max 50), K_fertilizer (one parcel 409 kg K2O/ha), irrigation_amount (TOTDEPTH up to 1290 mm, valid max 1000). Values left as reported.
 
 ## NEW VARIABLES
+# land_prep_labour: family, hired and exchange land-preparation work (8-hour person-days/ha).
+# land_prep_contract_cost: contracted land preparation (CNY/ha).
+# land_prep_fuel_cost: fuel for land preparation (CNY/ha).
+# harvest_threshing_other_cost: other harvesting and threshing expenses (CNY/ha).
 # field_position_: position of the field in the toposequence of the irrigation system (UPPER, MIDDLE, LOWER, COMBI)
 # land_prep_date_: date of plowing (PLDATE)
 # awd_practiced_: farmer practices AWD (PRACTAWD, TRUE/FALSE)
@@ -45,16 +48,16 @@ This is a component of a big research project in China whose objective is to dev
 
 	meta <- carobiner::get_metadata(uri, path, group, major=3, minor=1,
 		data_organization = "IRRI",
-		publication = NA,
+		publication = "doi:10.1007/s10333-004-0063-2",
 		project = NA,
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 55,
 		carob_effort = 0
 	)
@@ -91,6 +94,11 @@ This is a component of a big research project in China whose objective is to dev
 		K_fertilizer = r$KHA / 1.2051,
 		OM_used = r$MANQTYHA > 0,
 		OM_amount = r$MANQTYHA,
+		OM_cost = r$MACOSTHA,
+		land_prep_labour = r$LPFALBHA + r$LPHILBHA + r$LPEXLBHA,
+		land_prep_contract_cost = r$LPCTCOST,
+		land_prep_fuel_cost = r$LPFUELHA,
+		harvest_threshing_other_cost = r$HTOCOSTH,
 		harvest_date = as.character(as.Date(r$HDATE)),
 		irrigated = TRUE,
 		irrigation_amount = r$TOTDEPTH,
@@ -113,6 +121,8 @@ This is a component of a big research project in China whose objective is to dev
 	)
 
 	d$latitude <- 31.035
+	# Comparative assessment, 2001 workshop proceedings, identifies Wenjiaxiang (WJX).
+	d$location[toupper(d$location) %in% "WJX"] <- "Wenjiaxiang"
 	d$longitude <- 112.200
 	d$geo_from_source <- FALSE
 	d$trial_id <- paste(d$hhid, r$YEAR, d$field_id, sep="-")

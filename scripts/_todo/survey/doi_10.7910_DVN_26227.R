@@ -2,6 +2,7 @@
 # license: GPL (>=3)
 
 ## NOTES
+# Household-head characteristics are from the household module matched by survey household ID.
 # IRRI/FASID/TODAI survey on the livelihood system of rural households in the Philippines, 2000-01 (Laguna, Nueva Ecija and Iloilo provinces).
 # Codes from "Coding Manual LIVELIHOOD Phils_2000-01.docx".
 # One row per household x season rice crop from the costs and returns files COSRET4-M (harvest, threshing, production in kg, price), joined with
@@ -79,16 +80,17 @@ The study examines the changes in the livelihood of the rural household that com
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 30,
 		carob_effort = 0
 	)
 
 	# header row is the row starting with HHNO
+	fHh <- ff[basename(ff) == "HUCAP.xls"]
 	rd <- function(fname) {
 		f <- ff[basename(ff) == fname]
 		r <- carobiner::read.excel(f, sheet="All", col_names=FALSE, .name_repair="minimal")
@@ -112,6 +114,7 @@ The study examines the changes in the livelihood of the rural household that com
 	}
 
 	r4 <- rd("COSRET4-M.xls")
+	rHh <- carobiner::read.excel(fHh, sheet="All", skip=5, col_types="text", na=c("", "."))
 	k <- paste(r4$HHNO, r4$VIL, r4$SSN)
 	m <- function(x) x[match(k, paste(x$HHNO, x$VIL, x$SSN)), ]
 	r1 <- m(rd("COSRET1-M.xls"))
@@ -159,6 +162,19 @@ The study examines the changes in the livelihood of the rural household that com
 	d$crop_price[d$crop_price %in% 0] <- NA
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
+
+	# Retain a household-level value only when the source has one distinct head record.
+	rHead <- rHh[rHh$RLHH %in% "1", ]
+	dHh <- data.frame(
+		hhid = paste(as.integer(rHead$VILL), as.integer(rHead$HHNO), sep="_"),
+		age = as.numeric(rHead$AGE),
+		sex = unname(c("1"="male", "2"="female")[trimws(rHead$GNDR)]),
+		education_years = as.numeric(replace(rHead$EDUCYR, rHead$EDUCYR %in% c("?", "6!"), NA_character_))
+	)
+	dHh <- unique(dHh[!is.na(dHh$hhid), ])
+	repeated <- duplicated(dHh$hhid) | duplicated(dHh$hhid, fromLast=TRUE)
+	dHh <- dHh[!repeated, ]
+	d <- merge(d, dHh, by="hhid", all.x=TRUE, sort=FALSE)
 
 	carobiner::write_files(path, meta, d)
 }

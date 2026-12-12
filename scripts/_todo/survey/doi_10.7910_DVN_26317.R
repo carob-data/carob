@@ -20,10 +20,15 @@
 # Variety names kept as reported ("IR26 + 32", "C4 green", "C4-37", "C4-137", "C-4-137", "glrice", "gl.rice", "Malagkit" = glutinous rice); harmonize if needed.
 # Dropped: hh 398 wet season (no data) and hh 342 dry season ("no dry" season crop). Two parcels have no production.
 # Tenure codes (L, S, O, M, SBR-L, SBR-S, L-S/SBR, ...) kept as codes; meaning of SBR/SBE not documented in the dataset.
-# Unmapped: HHold76, ASSET76, Tenure76, labour sheets, PowerWs76, OwnCTr, CRetWs76 (costs/returns), WageWs76, OffarmInc76, NRiceInc76, Debt76 and others; disposal columns of the production sheets.
+# Unmapped: HHold76, ASSET76, Tenure76, labour sheets, PowerWs76, OwnCTr, CRetWs76 (costs/returns), WageWs76, OffarmInc76, NRiceInc76, Debt76 and other production-disposal columns including the landlord share.
 # write_files: missing longitude/latitude/geo_from_source; unknown variables farm_no_, production_, crop_price_cavan_, damage_, fertilizer_codes_, insecticide_codes_, herbicide_codes_; invalid fertilizer_type "16-20-0".
 
 ## NEW VARIABLES
+# crop_amount_sold_cavan: operator sales of paddy (cavans per parcel).
+# crop_amount_home_consumption_cavan: paddy consumed by the household (cavans per parcel).
+# crop_amount_stored_cavan: paddy stored (cavans per parcel).
+# crop_amount_seed_cavan: paddy in the seed disposal column (cavans per parcel).
+# crop_amount_harvest_thresher_share_cavan: harvester and thresher share (cavans per parcel).
 # farm_no_: original farm number (FNO) of the household
 # production_: rice (palay) production of the parcel, cavans
 # crop_price_cavan_: palay price received, pesos per cavan
@@ -55,8 +60,8 @@ The project 'Anatomy of Peasant Economy' seeks to document the production, incom
 		response_vars = NA,
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 35,
 		carob_effort = 0
 	)
@@ -80,6 +85,11 @@ The project 'Anatomy of Peasant Economy' seeks to document the production, incom
 			field_size = as.numeric(r$AREA),
 			land_tenure = r[[7]],
 			production_ = as.numeric(r$PRODN),
+			crop_amount_sold_cavan = as.numeric(r$SOLD),
+			crop_amount_home_consumption_cavan = as.numeric(r$CONSUME),
+			crop_amount_stored_cavan = as.numeric(r$STORED),
+			crop_amount_seed_cavan = as.numeric(r$SEEDS),
+			crop_amount_harvest_thresher_share_cavan = as.numeric(r$HVTH),
 			crop_price_cavan_ = as.numeric(r$PRICE),
 			variety = r[["VAR."]],
 			damage_ = r$DAMAGE
@@ -154,7 +164,7 @@ The project 'Anatomy of Peasant Economy' seeks to document the production, incom
 	d$geo_from_source <- FALSE
 	d$crop <- "rice"
 	d$yield_part <- "grain"
-	d$trial_id <- paste(d$hhid, d$season, sep="_")
+	d$trial_id <- paste(d$hhid, d$season, d$field_id, sep="_")
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 

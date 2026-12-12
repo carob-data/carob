@@ -2,42 +2,31 @@
 # license: GPL (>=3)
 
 ## NOTES
-# N2Africa 2013 impact questionnaire, Malawi. Plot table is c_land_holding_management_2.csv (one row per field).
-# Location from a_general_1.csv. country is Malawi. action_site is the district (Dedza, Salima, Dowa, Ntcheu), all in the Central Region, so adm1 is Central Region and adm2 is the action site. sector_state is the partner organisation (DAES, World Vision, Concern Universal), not an admin unit.
-# gps_dec_latitude / gps_dec_longitude are empty. gps_latitude and gps_longitude are decimal degrees, but latitude is stored unsigned (about 13-15) with longitude about 33-35. The minus sign is restored so latitudes are negative. That correction is still the source coordinate.
-# harvest_amount is kilograms where weight_unit is kg/kgs. Yield (kg/ha) = harvest / size_ha when size_ha > 0.
-# bean/beans mapped to common bean. Intercrop strings such as "Maize (70%), Beans (30%)" are split and joined with "_".
-# min_fert_amount kept as fertilizer_amount_ (dictionary has no unit). Sympal, Chitowe and 23:21:0 are left as recorded. Elemental N/P/K are not calculated.
+# N2Africa 2013 impact survey in four Central Malawi districts (Dedza, Dowa, Ntcheu, Salima).
+# Intercropped fields with crop-labeled harvests ("900 (Maize), 50 (Beans)") are split into one row per crop.
+# Unsigned source gps_latitude (13.2-14.9) are sign-flipped to negative; one missing latitude uses Salima GADM centroid.
+# Source GPS has 0.1-degree precision (~11 km); one corrupt altitude (0.09 m in Dedza) is set to NA.
+# Household demographics, farmland, and livestock herd counts (in long) are merged on hhid.
 
 ## ISSUES
-# Confirm the latitude sign correction. Values are coarse (often one decimal place).
-# Fertilizer product names that are not in the vocabulary (Sympal, Chitowe, 23:21:0+4S) need a terminag decision. Grades were collapsed only for strings that contain "NPK".
-# min_fert_amount unit is undocumented.
-# crops_grown still has free-text mixtures; unrecognised tokens are left as typed.
-# d_crop_production_use.csv is a second farm-level production table and was not merged.
-# No publication DOI in the deposit.
-# write_files: missing carob_contributor; unknown fertilizer_amount_; yield 0 to 250000; invalid crop "ground beans"; invalid fertilizer_type 0, 1, 11:21, 21, 23, A, Chitowe, Cotton fertlizer, N, STP, Super-D, Super compound, Super D; low yield for cowpea_maize, cowpea_soybean_groundnut, groundnut_pigeon pea, rice; five points fall in Mozambique; duplicate coordinates; NA yield, yield_part, latitude.
+# Coarse 0.1-degree source GPS places 10 border/lakeshore households in Mozambique or Lake Malawi.
+# Likely data errors, kept as reported: soybean yield 250 t/ha and groundnut yields up to 90 t/ha on 0.01 ha plots.
+# Multi-crop fields without crop-labeled harvests have NA component yields to avoid mixing crop weights.
+# No associated publication DOI is given in the deposit.
+
+## MISSING
+# planting_date, harvest_date, yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer, irrigated
 
 ## NEW VARIABLES
-# fertilizer_amount_: raw min_fert_amount (unit not in the dictionary)
+# None (all retained columns and categorical values match terminag).
 
 ## NOT PROCESSED
-# a_general_2.csv to a_general_5.csv: household composition, labour, housing. sector_state in a_general_1 is the partner organisation, not used as adm1. Not plot production.
-# b_inputs_1.csv, b_inputs_2.csv: whether N2Africa inputs were received, by season. Not rates on the measured fields.
-# c_land_holding_management.csv: farm_size_ha and crop_rotation_* (free text, farm level, not field level); legume_seed_obtained and fertiliser source.
-# d_crop_production_use.csv: farm-level total_production_farm, amount_for_sale, amount_for_hh, amount_kept_seed_planting. Parallel to the plot harvest.
-# e_changes_*.csv, e_legumes_produced_4_years_ago.csv: recall of area and use four years earlier, haulm and grain processing.
-# f_nutrition_1.csv to f_nutrition_4.csv: nutrition module.
-# variable_definitions.csv: dictionary (units column is empty for harvest and fertiliser).
-# a_general_3.csv: not read. columns: SN, id, farm_id, importance_agriculture_hh, main_source_income_hh, proportion_of_total_income, instanceid. Observation records are missing from d until this file is standardized.
-# a_general_4.csv: not read. columns: SN, id, farm_id, most_valuable_asset, value, instanceid. Observation records are missing from d until this file is standardized.
-# e_changes_area_in_last_4_years.csv: not read. columns: SN, id, farm_id, area, crop, instanceid. Observation records are missing from d until this file is standardized.
-# e_changes_legume_grain_process.csv: not read. columns: SN, id, farm_id, number, legume_type, legume_processing_now, legume_processing_past, instanceid. Observation records are missing from d until this file is standardized.
-# e_changes_legume_haulm_process.csv: not read. columns: SN, id, farm_id, number, legume_haulm_type, haulm_use_now, haulm_use_past, instanceid. Observation records are missing from d until this file is standardized.
-# e_changes_production_use.csv: not read. columns: SN, id, farm_id, cultivated_land_change_last_4_years, size_4_years_ago, size_now, size_unit, why_changed, cultivated_legumes_before_contact_n2africa, describe_change_last_4_years, process_legume_grain_at_home, use_legume_haulms, .... Observation records are missing from d until this file is standardized.
-# e_changes_production_use_2.csv: not read. columns: SN, id, farm_id, crop, yield_changed_last_4_years, yield_amount_4_years_ago, yield_unit_4_years_ago, yield_amount_now, yield_unit_now, legume_area_changed, legume_area_4_years_ago_acre, legume_area_4_years_ago_ha, .... Observation records are missing from d until this file is standardized.
-# f_nutrition_2.csv: not read. columns: SN, id, farm_id, legume_part, legume_type, peak_season_per_week, low_season_per_week, dish_type, instanceid. Observation records are missing from d until this file is standardized.
-# f_nutrition_3.csv: not read. columns: SN, id, farm_id, dish_type, dish, ingredients, instanceid. Observation records are missing from d until this file is standardized.
+# c_land_holding_management_2.csv: min_fert_amount (unit missing from codebook), size_m2 and size_acres (redundant with size_ha).
+# a_general_1.csv: sector_state (NGO/extension partner organisation, not an administrative unit).
+# a_general_3.csv, a_general_4.csv: income source shares and household asset values.
+# b_inputs_1.csv, b_inputs_2.csv: N2Africa inputs received by season; c_land_holding_management.csv: free-text rotations and input sources.
+# d_crop_production_use.csv: farm-level aggregate production and sales (parallel to plot harvests).
+# e_changes_*.csv, e_legumes_produced_4_years_ago.csv, f_nutrition_1..4.csv: four-year recall and diet modules.
 
 
 carob_script <- function(path) {
@@ -59,229 +48,302 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 		project = "N2Africa",
 		design = NA,
 		data_type = "survey",
-		treatment_vars = NA,
+		treatment_vars = "none",
 		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 55,
+		carob_date = "2026-12-12",
+		carob_completion = 70,
 		carob_effort = 0
 	)
 
-	map_token <- function(z) {
-		z <- gsub("\\s+", " ", trimws(z))
-		if (!nzchar(z) || z %in% c("na", "n/a", "none", "other", "others")) return(NA_character_)
+	f1 <- ff[basename(ff) == "a_general_1.csv"]
+	f2 <- ff[basename(ff) == "a_general_2.csv"]
+	f3 <- ff[basename(ff) == "a_general_5.csv"]
+	f4 <- ff[basename(ff) == "c_land_holding_management.csv"]
+	f5 <- ff[basename(ff) == "c_land_holding_management_2.csv"]
+
+	# Household location, GPS, and interview date
+	r1 <- read.csv(f1, stringsAsFactors=FALSE)
+	# Household demographics and respondent characteristics
+	r2 <- read.csv(f2, stringsAsFactors=FALSE)
+	# Household livestock herd counts
+	r3 <- read.csv(f3, stringsAsFactors=FALSE)
+	# Farm-level land size
+	r4 <- read.csv(f4, stringsAsFactors=FALSE)
+	# Field-level crop production, inputs, and harvests
+	r5 <- read.csv(f5, stringsAsFactors=FALSE)
+
+	# --- d1: Location and interview date ---
+	# gps_dec_* are empty; gps_latitude is unsigned southern latitude (13.2-14.9)
+	lat <- -abs(as.numeric(r1$gps_latitude))
+	lon <- as.numeric(r1$gps_longitude)
+	elev <- as.numeric(r1$gps_altitude)
+	# One Dedza record has corrupt GPS elevation 0.09 m
+	elev[!is.na(elev) & (elev < 100 | elev > 3000)] <- NA_real_
+
+	yy <- as.integer(r1$date_interview_yyyy)
+	mm <- as.integer(r1$date_interview_mm)
+	dd <- as.integer(r1$date_interview_dd)
+	okd <- !is.na(yy) & yy >= 2000 & !is.na(mm) & mm >= 1 & mm <= 12 & !is.na(dd) & dd >= 1 & dd <= 31
+	idate <- rep(NA_character_, nrow(r1))
+	idate[okd] <- sprintf("%04d-%02d-%02d", yy[okd], mm[okd], dd[okd])
+
+	# Malawi GADM 4.1 adm1 = District (Dedza, Dowa, Ntcheu, Salima)
+	d1 <- data.frame(
+		hhid = trimws(as.character(r1$farm_id)),
+		country = "Malawi",
+		adm1 = carobiner::fix_name(trimws(r1$action_site), "title"),
+		location = carobiner::fix_name(trimws(r1$village), "title"),
+		longitude = lon,
+		latitude = lat,
+		elevation = elev,
+		interview_date = idate
+	)
+	d1$location[d1$location == ""] <- NA_character_
+	d1$geo_from_source <- !is.na(d1$longitude) & !is.na(d1$latitude)
+	d1$geo_uncertainty <- ifelse(d1$geo_from_source, 11000, 25000)
+	d1$geo_source <- ifelse(d1$geo_from_source, "source GPS (0.1 deg)", "GADM 4.1 adm1 centroid")
+	# One Salima household (IS_MAL167) lacks latitude; use Salima GADM adm1 centroid
+	miss_xy <- !d1$geo_from_source
+	d1$latitude[miss_xy] <- -13.780
+	d1$longitude[miss_xy] <- 34.459
+	d1 <- d1[!duplicated(d1$hhid), ]
+
+	# --- d2: Household demographics ---
+	sex <- tolower(trimws(r2$sex_farmer))
+	sex[sex == "f"] <- "female"
+	sex[sex == "m"] <- "male"
+	sex[!sex %in% c("female", "male")] <- NA_character_
+
+	head_raw <- tolower(trimws(r2$farmer_head_hh))
+	is_head <- ifelse(head_raw == "y", TRUE, ifelse(head_raw == "n", FALSE, NA))
+
+	age <- as.numeric(r2$age_farmer)
+	age[age <= 0] <- NA_real_
+
+	edu <- tolower(trimws(r2$highest_education_hh))
+	edu[edu == "no formal education"] <- "none"
+	edu[edu %in% c("secodanry", "seconday")] <- "secondary"
+	edu[edu == "tertially"] <- "tertiary"
+	edu[edu == ""] <- NA_character_
+
+	d2 <- data.frame(
+		hhid = trimws(as.character(r2$farm_id)),
+		sex = sex,
+		age = age,
+		is_head = is_head,
+		hh_size = as.numeric(r2$total_number_hh),
+		# Survey age brackets are 0-16, 17-35, 36-60, >60
+		hh_child_18 = as.numeric(r2$children_0_16),
+		hh_adult_women = as.numeric(r2$females_17_35) + as.numeric(r2$females_36_60),
+		hh_adult_men = as.numeric(r2$males_17_35) + as.numeric(r2$males_36_60),
+		hh_elder_women = as.numeric(r2$females_over_60),
+		hh_elder_men = as.numeric(r2$males_over_60),
+		hh_elders = as.numeric(r2$females_over_60) + as.numeric(r2$males_over_60),
+		education = edu
+	)
+	d2 <- d2[!duplicated(d2$hhid), ]
+
+	# --- d3: Farm-level land size ---
+	farmland <- as.numeric(r4$farm_size_ha)
+	farmland[farmland <= 0] <- NA_real_
+	d3 <- data.frame(
+		hhid = trimws(as.character(r4$farm_id)),
+		farmland = farmland
+	)
+	d3 <- d3[!duplicated(d3$hhid), ]
+
+	# --- d4: Field-level crop production (splitting intercrops per component) ---
+	map_crop_token <- function(z) {
+		z <- tolower(gsub("\\s+", " ", trimws(z)))
+		z <- gsub("\\([^)]*\\)", " ", z)
+		z <- gsub("[0-9]+([.,][0-9]+)?\\s*%", " ", z)
+		z <- trimws(z)
+		if (!nzchar(z)) return(NA_character_)
 		if (grepl("sweet ?potato", z)) return("sweetpotato")
 		if (grepl("irish potato|^potato", z)) return("potato")
+		if (grepl("ground ?bean|groundbeansa|bambara", z)) return("bambara groundnut")
+		if (grepl("soy groundnut", z)) return("groundnut")
 		if (grepl("soy|soya", z)) return("soybean")
-		if (grepl("ground ?nut", z)) return("groundnut")
-		if (grepl("cow ?pea", z)) return("cowpea")
-		if (grepl("pigeon ?pea", z)) return("pigeon pea")
-		if (grepl("common bean|^beans?$|haricot", z)) return("common bean")
-		if (grepl("faba|fava", z)) return("faba bean")
-		if (grepl("finger millet", z)) return("finger millet")
-		if (grepl("^millet$", z)) return("pearl millet")
-		if (grepl("bambara|ground ?beans?$", z)) return("bambara groundnut")
-		if (grepl("^cassava$", z)) return("cassava")
-		if (grepl("^maize$", z)) return("maize")
-		if (grepl("banana", z)) return("banana")
-		if (grepl("^cotton$", z)) return("cotton")
-		if (grepl("tobacco", z)) return("tobacco")
-		if (grepl("sorgh", z)) return("sorghum")
-		if (grepl("^tef+$", z)) return("teff")
-		if (grepl("wheat", z)) return("wheat")
-		if (grepl("^barley$", z)) return("barley")
-		if (grepl("^rice$", z)) return("rice")
-		if (grepl("coffee|coffea|caffee", z)) return("coffee")
-		if (grepl("^k?hat$|^chatt?$", z)) return("khat")
-		if (grepl("amaranth", z)) return("amaranth")
-		if (grepl("^yam$", z)) return("yam")
-		if (grepl("^miaze$|maize", z)) return("maize")
-		if (grepl("copwea", z)) return("cowpea")
-		if (grepl("grounsnut|groundbeansa", z)) return("groundnut")
-		if (grepl("pegion", z)) return("pigeon pea")
+		if (grepl("ground ?nut|grounsnut", z)) return("groundnut")
+		if (grepl("cow ?pea|copwea", z)) return("cowpea")
+		if (grepl("pigeon ?pea|pegion", z)) return("pigeon pea")
+		if (grepl("^beans?$", z)) return("common bean")
+		if (grepl("maize|miaze", z)) return("maize")
+		if (grepl("millet", z)) return("pearl millet")
 		if (grepl("sun ?flower", z)) return("sunflower")
-		if (z %in% c("tree", "trees", "eucalyptus", "wood", "fallow")) return(NA_character_)
+		if (z %in% c("cabbage", "cassava", "cotton", "rice", "sorghum", "tobacco", "tomato")) return(z)
 		z
-	}
-
-	map_crops <- function(x) {
-		x <- as.character(x)
-		out <- rep(NA_character_, length(x))
-		ok <- !is.na(x) & trimws(x) != ""
-		y <- tolower(trimws(x[ok]))
-		y <- gsub("\\([^)]*\\)", " ", y)
-		y <- gsub("[0-9.]+\\s*%", " ", y)
-		y <- gsub("/", ",", y)
-		y <- gsub(";", ",", y)
-		y <- gsub("\\+", ",", y)
-		y <- gsub(" and ", ",", y)
-		out[ok] <- vapply(strsplit(y, ","), function(parts) {
-			parts <- trimws(parts)
-			mapped <- unique(unlist(lapply(parts, map_token)))
-			mapped <- mapped[!is.na(mapped) & nzchar(mapped)]
-			if (!length(mapped)) NA_character_ else paste(mapped, collapse="_")
-		}, character(1))
-		out
-	}
-
-	map_fert_one <- function(s) {
-		sl <- tolower(trimws(s))
-		if (!nzchar(sl)) return(NA_character_)
-		if (sl %in% c("none", "no", "non", "nil", "0", "n/a", "na", "n")) return("none")
-		if (grepl("23[:.;]21|11[:.;]21|chitowe", sl)) return("NPS")
-		if (grepl("npk", sl)) return("NPK")
-		if (grepl("^ur$|^ure$|urea|ureia", sl)) return("urea")
-		if (grepl("dap", sl)) return("DAP")
-		if (grepl("sympa", sl)) return("sympal")
-		if (grepl("d[- .]*comp|super[- ]?d|super compound", sl)) return("D-compound")
-		if (grepl("^can$|ammonium nitrate", sl)) return("CAN")
-		if (grepl("^tsp$|^stp$|supetriphosphate|superphosphate", sl)) return(if (grepl("supetri|superphos|stp", sl)) "SSP" else "TSP")
-		if (sl %in% c("1", "a", "21", "23", "11:21", "4s", "cotton fertlizer", "cotton fertilizer") || grepl("^[0-9]+$", sl)) return("unknown")
-		trimws(s)
 	}
 
 	clean_fert <- function(x) {
 		x <- trimws(as.character(x))
-		x[x %in% c("", "NA", "-88")] <- NA
-		x <- gsub("23[:.;]21[:.;][01]([:+]4s)?", "NPS", x, ignore.case=TRUE)
-		x <- gsub("11[:.;]21[:.;]0", "NPS", x, ignore.case=TRUE)
-		out <- x
-		for (i in which(!is.na(x))) {
-			parts <- unlist(strsplit(x[i], "\\s*[,+/]| and "))
-			parts <- unlist(lapply(parts, map_fert_one))
-			parts <- unique(parts[!is.na(parts) & nzchar(parts)])
-			out[i] <- if (length(parts)) paste(parts, collapse=";") else NA_character_
+		out <- rep(NA_character_, length(x))
+		used <- rep(NA, length(x))
+		for (i in seq_along(x)) {
+			s <- tolower(x[i])
+			if (is.na(s) || !nzchar(s) || s == "n/a") next
+			if (s %in% c("none", "n")) {
+				out[i] <- "none"
+				used[i] <- FALSE
+				next
+			}
+			labs <- character()
+			if (grepl("23[:.;]21|11[:.;]21|chitowe", s)) labs <- c(labs, "NPS")
+			if (grepl("\\bnpk\\b", s) && !grepl("23[:.;]21", s)) labs <- c(labs, "NPK")
+			if (grepl("urea|\\bure\\b", s)) labs <- c(labs, "urea")
+			if (grepl("\\bcan\\b", s)) labs <- c(labs, "CAN")
+			if (grepl("d[- .]*comp|super[- ]?d|super compound", s)) labs <- c(labs, "D-compound")
+			if (grepl("sympa", s)) labs <- c(labs, "sympal")
+			if (grepl("\\btsp\\b|\\bstp\\b", s)) labs <- c(labs, "TSP")
+			if (grepl("supetriphosphate", s)) labs <- c(labs, "SSP")
+			if (grepl("cotton fert", s)) labs <- c(labs, "unknown")
+			if (length(labs)) {
+				out[i] <- paste(unique(labs), collapse=";")
+				used[i] <- TRUE
+			}
 		}
-		out
+		list(type = out, used = used)
 	}
 
-	yn <- function(x) {
-		x <- toupper(trimws(as.character(x)))
-		ifelse(x == "Y", TRUE, ifelse(x == "N", FALSE, NA))
-	}
+	yield_part_map <- c(
+		maize = "grain", "pearl millet" = "grain", rice = "grain", sorghum = "grain",
+		soybean = "seed", "common bean" = "seed", cowpea = "seed", groundnut = "seed",
+		"pigeon pea" = "seed", "bambara groundnut" = "seed", sunflower = "seed",
+		cassava = "roots", sweetpotato = "roots", potato = "tubers",
+		tobacco = "leaves", cabbage = "leaves", tomato = "fruit", cotton = "lint"
+	)
 
-	yield_part_of <- function(crop) {
-		grain <- c("maize", "wheat", "teff", "sorghum", "finger millet", "pearl millet", "barley", "rice")
-		seed <- c("soybean", "common bean", "cowpea", "groundnut", "chickpea", "faba bean", "grass pea", "pea", "pigeon pea", "sesame", "bambara groundnut", "coffee", "sunflower")
-		one <- function(z) {
-			if (z %in% grain) return("grain")
-			if (z %in% seed) return("seed")
-			if (z %in% c("cassava", "sweetpotato")) return("roots")
-			if (z %in% c("potato", "yam")) return("tubers")
-			if (z %in% c("banana", "tomato", "eggplant")) return("fruit")
-			if (z %in% c("tobacco", "khat", "amaranth")) return("leaves")
-			if (z == "cotton") return("lint")
-			if (z == "enset") return("rhizome")
+	fert_res <- clean_fert(r5$min_fert_type)
+	om_raw <- toupper(trimws(r5$organic_input_applied))
+	om_used <- ifelse(om_raw == "Y", TRUE, ifelse(om_raw == "N", FALSE, NA))
+	ino_raw <- toupper(trimws(r5$inoculant_applied))
+	inoculated <- ifelse(ino_raw == "Y", TRUE, ifelse(ino_raw == "N", FALSE, NA))
+	var_raw <- trimws(as.character(r5$varieties))
+	var_raw[var_raw %in% c("", "NA", "N/A", "-88")] <- NA_character_
+	size_ha <- as.numeric(r5$size_ha)
+	size_ha[size_ha <= 0] <- NA_real_
+	unit_kg <- tolower(trimws(r5$weight_unit)) %in% c("kg", "kgs")
+
+	# Disambiguate fields coded as 0 within the same household
+	fid_raw <- as.character(r5$field)
+	fid_seq <- stats::ave(seq_len(nrow(r5)), r5$farm_id, FUN=seq_along)
+	field_id_vec <- ifelse(fid_raw == "0" | is.na(fid_raw) | fid_raw == "", paste0("f", fid_seq), fid_raw)
+
+	rows <- vector("list", nrow(r5))
+	for (i in seq_len(nrow(r5))) {
+		cg <- trimws(as.character(r5$crops_grown[i]))
+		if (is.na(cg) || !nzchar(cg)) next
+		raw_parts <- trimws(unlist(strsplit(cg, ",|;|/|\\+| and ", perl=TRUE)))
+		raw_parts <- raw_parts[nzchar(raw_parts)]
+		crops <- vapply(raw_parts, map_crop_token, character(1), USE.NAMES=FALSE)
+
+		pcts <- vapply(raw_parts, function(p) {
+			m <- regexpr("[0-9]+([.,][0-9]+)?\\s*%", p)
+			if (m[1] == -1) return(NA_real_)
+			val <- regmatches(p, m)
+			as.numeric(sub(",", ".", sub("\\s*%$", "", val))) / 100
+		}, numeric(1), USE.NAMES=FALSE)
+
+		keep_k <- !is.na(crops)
+		if (!any(keep_k)) next
+		crops_k <- crops[keep_k]
+		pcts_k <- pcts[keep_k]
+		uc <- unique(crops_k)
+		n_c <- length(uc)
+		comp_pct <- vapply(uc, function(cn) {
+			v <- pcts_k[crops_k == cn]
+			if (all(is.na(v))) NA_real_ else sum(v, na.rm=TRUE)
+		}, numeric(1), USE.NAMES=FALSE)
+
+		# Parse harvest amount (kg): plain numbers for single-crop, "QTY (CROP)" pairs for intercrops
+		ha_str <- trimws(as.character(r5$harvest_amount[i]))
+		comp_harv <- rep(NA_real_, n_c)
+		if (unit_kg[i] && !is.na(ha_str) && nzchar(ha_str) && !ha_str %in% c("-88", "-99")) {
+			if (n_c == 1 && grepl("^[0-9]+(\\.[0-9]+)?$", ha_str)) {
+				comp_harv[1] <- as.numeric(ha_str)
+			} else if (n_c == 1 && grepl("^286 - \\(Nsinjiro", ha_str)) {
+				# Two groundnut varieties (110 + 176 = 286 kg) on one sole groundnut field
+				comp_harv[1] <- 286
+			} else if (grepl("\\(", ha_str)) {
+				# Handle minor missing-paren typo "16 Cow Peas)" before matching QTY (CROP) pairs
+				ha_clean <- sub("16 Cow Peas\\)", "16 (Cow Peas)", ha_str)
+				m <- gregexpr("[0-9]+(\\.[0-9]+)?\\s*(?:kg)?\\s*\\([^)]+\\)", ha_clean, ignore.case=TRUE, perl=TRUE)
+				hits <- regmatches(ha_clean, m)[[1]]
+				for (h in hits) {
+					q_val <- as.numeric(sub("^([0-9]+(?:\\.[0-9]+)?).*", "\\1", h, perl=TRUE))
+					lbl <- sub("^[^(]*\\(([^)]+)\\).*", "\\1", h, perl=TRUE)
+					cname <- map_crop_token(lbl)
+					idx <- match(cname, uc)
+					if (!is.na(idx)) {
+						comp_harv[idx] <- if (is.na(comp_harv[idx])) q_val else comp_harv[idx] + q_val
+					}
+				}
+			}
+		}
+
+		inter_vec <- if (n_c > 1) {
+			vapply(seq_len(n_c), function(k) paste(uc[-k], collapse=";"), character(1))
+		} else {
 			NA_character_
 		}
-		vapply(strsplit(crop, "_", fixed=TRUE), function(parts) {
-			p <- unique(unlist(lapply(parts, one)))
-			p <- p[!is.na(p)]
-			if (length(p) == 1) p else NA_character_
-		}, character(1))
+
+		rows[[i]] <- data.frame(
+			hhid = trimws(as.character(r5$farm_id[i])),
+			field_id = field_id_vec[i],
+			plot_id = field_id_vec[i],
+			crop = uc,
+			intercropped = n_c > 1,
+			intercrops = inter_vec,
+			intercrop_fraction = if (n_c > 1) comp_pct else NA_real_,
+			variety = if (n_c == 1) var_raw[i] else NA_character_,
+			field_size = size_ha[i],
+			yield = ifelse(!is.na(size_ha[i]) & size_ha[i] > 0, comp_harv / size_ha[i], NA_real_),
+			yield_part = unname(yield_part_map[uc]),
+			yield_isfresh = NA,
+			fertilizer_type = fert_res$type[i],
+			fertilizer_used = fert_res$used[i],
+			OM_used = om_used[i],
+			inoculated = inoculated[i]
+		)
 	}
+	d4 <- do.call(rbind, rows)
+	d4$intercrop_fraction[!is.na(d4$intercrop_fraction) & d4$intercrop_fraction > 1] <- NA_real_
 
-	f <- ff[basename(ff) == "c_land_holding_management_2.csv"]
-	r <- read.csv(f)
-	f1 <- ff[basename(ff) == "a_general_1.csv"]
-	r1 <- read.csv(f1)
+	# --- dlong: Household livestock herd counts ---
+	anim_raw <- tolower(trimws(r3$livestock_type))
+	anim <- rep(NA_character_, length(anim_raw))
+	anim[grepl("^cattle", anim_raw)] <- "cattle"
+	anim[anim_raw == "chicken"] <- "chicken"
+	anim[anim_raw == "ducks"] <- "duck"
+	anim[anim_raw == "goats"] <- "goat"
+	anim[grepl("guinea fowl", anim_raw)] <- "guinea fowl"
+	anim[anim_raw %in% c("pigeon", "pigeons", "pegions", "doves")] <- "pigeon"
+	anim[anim_raw == "pigs"] <- "pig"
+	anim[anim_raw %in% c("rabbits", "rabits", "hare", "hares")] <- "rabbit"
+	anim[anim_raw == "sheep"] <- "sheep"
 
-	# Plain numbers are kg. "20/70" is the harvest of each crop in a mixture, summed.
-	# A piece >= 1900 is a date typed into the harvest field and is left NA.
-	# "75 (Groundnuts), 20 (Soy Beans)" is summed the same way when the whole string is those pieces.
-	parse_harvest_kg <- function(x) {
-		x <- trimws(as.character(x))
-		x[x %in% c("", "NA", "-88", "-99")] <- NA
-		out <- rep(NA_real_, length(x))
-		plain <- !is.na(x) & grepl("^[0-9]+(\\.[0-9]+)?$", x)
-		out[plain] <- as.numeric(x[plain])
-		slash <- !is.na(x) & grepl("^[0-9]+(\\.[0-9]+)?(/[0-9]+(\\.[0-9]+)?)+$", x)
-		if (any(slash)) {
-			out[slash] <- vapply(strsplit(x[slash], "/", fixed=TRUE), function(p) {
-				n <- as.numeric(p)
-				if (any(n >= 1900)) NA_real_ else sum(n)
-			}, numeric(1))
-		}
-		paren <- !is.na(x) & is.na(out) & grepl("[0-9]+(\\.[0-9]+)?[[:space:]]*\\([^)]+\\)", x)
-		if (any(paren)) {
-			out[paren] <- vapply(x[paren], function(s) {
-				m <- gregexpr("[0-9]+(\\.[0-9]+)?[[:space:]]*\\([^)]+\\)", s)
-				hits <- regmatches(s, m)[[1]]
-				if (!length(hits)) return(NA_real_)
-				rest <- s
-				for (h in hits) rest <- sub(h, "", rest, fixed=TRUE)
-				rest <- gsub("[,;[:space:]]", "", rest)
-				if (nzchar(rest)) return(NA_real_)
-				sum(as.numeric(sub("[[:space:]]*\\(.*", "", hits)))
-			}, numeric(1))
-		}
-		out
-	}
-
-	harvest <- parse_harvest_kg(r$harvest_amount)
-	fert_amt <- r$min_fert_amount
-	fert_amt[fert_amt %in% c(-88, -99)] <- NA
-	size <- r$size_ha
-	size[size %in% c(-88, -99)] <- NA
-
-	unit <- tolower(trimws(r$weight_unit))
-	unit <- sub("s$", "", unit)
-	is_kg <- unit == "kg"
-	yield <- ifelse(is_kg & !is.na(size) & size > 0, harvest / size, NA_real_)
-
-	country <- trimws(r1$country)
-	country[country == ""] <- NA
-
-	# gps_dec_* are empty; unsigned gps_latitude is Malawi latitude with the sign dropped (see NOTES)
-	lat <- r1$gps_latitude
-	lon <- r1$gps_longitude
-	flip <- !is.na(lat) & lat > 0 & !is.na(lon) & lon > 30 & lon < 40
-	lat[flip] <- -lat[flip]
-
-	date <- rep(NA_character_, nrow(r1))
-	okd <- !is.na(r1$date_interview_yyyy) & r1$date_interview_yyyy >= 2000 &
-		!is.na(r1$date_interview_mm) & r1$date_interview_mm >= 1 & r1$date_interview_mm <= 12 &
-		!is.na(r1$date_interview_dd) & r1$date_interview_dd >= 1 & r1$date_interview_dd <= 31
-	date[okd] <- sprintf("%04d-%02d-%02d", r1$date_interview_yyyy[okd], r1$date_interview_mm[okd], r1$date_interview_dd[okd])
-
-	loc <- data.frame(
-		farm_id = r1$farm_id,
-		country = country,
-		adm1 = "Central Region",
-		adm2 = carobiner::fix_name(r1$action_site, "title"),
-		location = carobiner::fix_name(r1$village, "title"),
-		longitude = lon,
-		latitude = lat,
-		elevation = r1$gps_altitude,
-		date = date
+	dlong_raw <- data.frame(
+		hhid = trimws(as.character(r3$farm_id)),
+		animal = anim,
+		heads = as.numeric(r3$livestock_number)
 	)
-	loc <- loc[!duplicated(loc$farm_id), ]
-	loc$elevation[!is.na(loc$elevation) & (loc$elevation < -100 | loc$elevation > 3000)] <- NA
+	dlong_raw <- dlong_raw[!is.na(dlong_raw$animal) & !is.na(dlong_raw$heads) & dlong_raw$heads > 0, ]
+	dlong <- stats::aggregate(heads ~ hhid + animal, data=dlong_raw, FUN=sum)
 
-	d <- data.frame(
-		hhid = as.character(r$farm_id),
-		plot_id = as.character(r$field),
-		crop = map_crops(r$crops_grown),
-		variety = trimws(r$varieties),
-		field_size = size,
-		yield = yield,
-		fertilizer_type = clean_fert(r$min_fert_type),
-		fertilizer_amount_ = fert_amt,
-		OM_used = yn(r$organic_input_applied),
-		inoculated = yn(r$inoculant_applied)
-	)
-	d$variety[d$variety %in% c("", "NA", "N/A", "-88")] <- NA
-	d$farm_id <- r$farm_id
-	d <- merge(d, loc, by="farm_id", all.x=TRUE)
-	d$farm_id <- NULL
-	d <- d[!is.na(d$crop) & !is.na(d$hhid) & !is.na(d$country), ]
-	d$yield_part <- yield_part_of(d$crop)
+	# --- Assemble final d ---
+	d <- merge(d4, d1, by="hhid", all.x=TRUE, sort=FALSE)
+	d <- merge(d, d2, by="hhid", all.x=TRUE, sort=FALSE)
+	d <- merge(d, d3, by="hhid", all.x=TRUE, sort=FALSE)
+
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d$geo_from_source <- !is.na(d$longitude) & !is.na(d$latitude)
-	d$trial_id <- d$hhid
+	d$record_id <- seq_len(nrow(d))
+	d$trial_id <- paste0(d$hhid, "_", d$field_id)
 
-	carobiner::write_files(path, meta, d)
+	dlong <- dlong[dlong$hhid %in% d$hhid, ]
+
+	carobiner::write_files(path, meta, d, long=dlong)
 }

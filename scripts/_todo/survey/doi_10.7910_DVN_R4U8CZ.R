@@ -11,13 +11,15 @@
 ## ISSUES
 # No crop-code codebook in the files; maize codes 1-4 and legume/other codes 5-19 are unmapped. Human should recover the instrument codes.
 # Yield (kg/ha) not computed: harvest length for the three ridge samples is not in the file. Ridge spacing is in PART C/J.
-# PART E/G (legume pods), H/P (witchweed/weed ratings and biomass), and stover subsample dry weights not processed.
+# PART E/G (legume pods) and H/P (weed ratings and biomass) remain unprocessed.
+# The moisture-meter reading has no documented unit. Stover dry matter uses the paired sample weights.
 # RENTED (1/2/3/combinations) and SLOPE (0/1) codes not decoded.
 # Plot names are field names, not admin units. No district in the file (Africa RISING Malawi is typically Dedza/Ntcheu); human may add adm from project docs.
 # write_files: missing carob_contributor; unknown variables cob_weight_, maize_code_, intercrop_code_; herbicide_product names are trade names not active ingredients; possible duplicate high/low plots when SAME GPS=1.
 # One PART I longitude is 0.34°E (Angola/Atlantic); likely a 34°E recording error. Left as reported. HHID 3116 low plot has no GPS.
 
 ## NEW VARIABLES
+# stover_dry_matter: dry mass as a percentage of field mass for the stover subsample.
 # cob_weight_: sum of maize cob fresh weights (kg) across three sample locations on the plot
 # intercrop_code_: raw INTERCROP/SOLE CROP code from PART D/K (1 or 2; codebook missing)
 # maize_code_: raw maize crop code from PART C/J
@@ -45,8 +47,8 @@ The Malawi project has local theme 'Agro-ecological intensification in Malawi th
 		response_vars = NA,
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 30,
 		carob_effort = 0
 	)
@@ -109,6 +111,10 @@ The Malawi project has local theme 'Agro-ecological intensification in Malawi th
 		hraw[hraw %in% c("", "NA")] <- NA
 		hprod <- ifelse(is.na(hraw), NA_character_,
 			ifelse(grepl("round ?up", hraw, ignore.case=TRUE), "glyphosate", "unknown"))
+		sample <- match(gps$hhid, maize$hhid)
+		stover_fresh <- as.numeric(maize$stover_field[sample])
+		stover_dry <- as.numeric(maize$stover_dry[sample])
+		stover_fresh[stover_fresh == 0] <- NA_real_
 		d <- data.frame(
 			hhid = as.character(gps$hhid),
 			field_id = field,
@@ -120,6 +126,7 @@ The Malawi project has local theme 'Agro-ecological intensification in Malawi th
 			herbicide_product = hprod,
 			herbicide_brand_ = hraw,
 			weeding_times = as.integer(as.numeric(gps$weedings)),
+			stover_dry_matter = 100 * stover_dry / stover_fresh,
 			maize_code_ = as.character(crops$maize_code[match(gps$hhid, crops$hhid)]),
 			intercrop_code_ = as.character(maize$intercrop_code[match(gps$hhid, maize$hhid)]),
 			cob_weight_ = as.numeric(maize$w1[match(gps$hhid, maize$hhid)]) +
@@ -142,6 +149,7 @@ The Malawi project has local theme 'Agro-ecological intensification in Malawi th
 	d$longitude[bad_gps] <- NA
 
 	d$country <- "Malawi"
+	d$trial_id <- make.unique(paste(d$hhid, d$field_id, sep="-"))
 	d$geo_from_source <- ifelse(is.na(d$latitude) | is.na(d$longitude), NA, TRUE)
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE

@@ -38,8 +38,10 @@ Required variables (and `NAok`) live in `carobiner`'s `terms/required_variables.
 
 - Search **both `name` and `description`** across all `variables_*.csv` with synonyms before creating a new variable or putting a column in `## NOT PROCESSED`.
 - Pay special attention to commonly missed families and mappings:
-  - Cost, labour, and fuel: `seed_cost`, `land_prep_cost`, `fertilizer_cost`, `herbicide_cost`, `irrigation_cost`, `irrigation_fuel`, `weeding_labour`
-  - Operations & traits: `*_trial`, `*_used`, `*_times`, `*_dap`, `*_date`, `*_type`, `*_method`, `*_implement`, `dmy_*` vs. `fwy_*`; green-manure/residue incorporation → `land_prep_date`; operation counts → `herbicide_times` / `weeding_times`; pair severity/score variables with `severity_scale`; rice tillers → `stem_density`, sunflower seed set → `grain_fill`
+  - Cost, labour, and fuel: `seed_cost`, `land_prep_cost`, `fertilizer_cost`, `herbicide_cost`, `irrigation_cost`, `irrigation_fuel`, `weeding_labour`, `biocide_cost`
+  - Operations & traits: `*_trial`, `*_used`, `*_times`, `*_dap`, `*_date`, `*_type`, `*_method`, `*_implement`, `dmy_*` vs. `fwy_*`; green-manure/residue incorporation → `land_prep_date`; operation counts → `herbicide_times` / `weeding_times` / `biocide_times`; pair severity/score variables with `severity_scale`; rice tillers → `stem_density`, sunflower seed set → `grain_fill`
+  - **Unspecified "pesticide"**: (common in farm surveys), map counts/costs/use to `biocide_times`, `biocide_cost`, `biocide_used` rather than assuming `insecticide_*`.
+  - **Landscape, variety class, and season**: combine parcel type and topography into `landscape_position` (`"; "`-separated); put crop/rice types (e.g. `japonica`, `indica`, `hybrid`) in `variety_type`; put cropping seasons (e.g. `early`, `middle`, `late`) in `season` (not `season_label`), accepting `invalid terms` and listing missing terms in `## NEW VARIABLES`.
   - Organ-specific variables: `grain_*`, `tuber_*`, `leaf_*`, `root_*`, `residue_*`
   - Method variants: `soil_pH_CaCl2`, `soil_pH_KCl`, etc.
 - Use the standard terminag variable even when the unit is unstated (comment the assumed unit) or when a conversion is needed (e.g. harvest time in months after emergence → `harvest_date`).
@@ -49,10 +51,12 @@ Required variables (and `NAok`) live in `carobiner`'s `terms/required_variables.
 ## New Variables & Unmatched Controlled Values
 
 - Propose clear new variable names:
+  - **Plain descriptive names without a trailing `_`** (e.g. `production_status`, `fertilizer_times`)
   - No unit baked into the name
   - No time, growth stage, or depth baked into wide names (use `long` instead — see `carob-long-format`)
-  - Document every new variable with its meaning and unit in `## NEW VARIABLES`.
-- Keep unstandardized diseases, pests, or other controlled-vocabulary terms in the proper Carob column (`disease`, `pest_species`, etc. — in `long` if multiple) rather than splitting them into ad-hoc `*_` wide columns, and list the missing terms in `## NEW VARIABLES`.
+  - Never keep unstandardizable columns (e.g. unknown units) as new variables — omit them and list in `## NOT PROCESSED`
+  - Document every new variable with its meaning, unit, and checked terminag terms in `## NEW VARIABLES`.
+- Keep unstandardized diseases, pests, or other controlled-vocabulary terms in the proper Carob column (`disease`, `pest_species`, `season`, `fertilizer_type`, etc. — in `long` if multiple) rather than splitting them into ad-hoc wide columns, and list the missing terms in `## NEW VARIABLES`.
 - In `pest_species`, genus-level taxa use the bare genus name without `"spp."` (e.g. `"Meloidogyne"`).
 - Do not replace meaningful unmatched values with `"none"` or `"unknown"`; use `"unknown"`, `"none"`, and `"mixture"` only literally.
 

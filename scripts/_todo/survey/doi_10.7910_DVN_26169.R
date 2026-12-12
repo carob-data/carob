@@ -18,7 +18,7 @@
 # Form B Cropest "Variety" disagrees with Form A VARIETY for some plots (e.g. farmer 1 plot 2: 18 vs 1); Form A was used.
 # Many variety codes are mixtures ("IR64 + IR68"); kept as given.
 # Crop failure reason (Fail: 1 drought, 2 floods, 3 rats, 4 snail, 5 weeds) kept as season_constraint.
-# Not processed: HHInfo (household members), CEHist (establishment history 1996-99 and reasons for switching), Income, Livestock, OthInc, Form B Seedbed/Plow/Harrow/OtherLP/Cropest (labor, seed rate)/Insect/Fungi/Snails/Rats/Weed/Irrig/Harvest, Form C (perceptions).
+# Not processed: HHInfo (members other than the head), CEHist (establishment history 1996-99 and reasons for switching), Income, Livestock, OthInc, Form B Seedbed/Plow/Harrow/OtherLP/Cropest (labor, seed rate)/Insect/Fungi/Snails/Rats/Weed/Irrig/Harvest, Form C (perceptions).
 # Only 268 of 432 land-use records have a matching Fert record; others have NA N/P/K.
 # write_files: missing coordinates; fertilizer_type grades 0-17-0, 0-18-0, 16-20-0, 17-0-17 and "code 11", "code 21" not in terminag; NA yield for fallow/failed subplots; "low yield" for asparagus bean (sitao), check units.
 # The Documentation.docx file table describes another (Orissa risk) dataset; only the header is relevant.
@@ -51,11 +51,11 @@ The objective of the study is to document the changes in rice establishment meth
 		design = NA,
 		data_type = "survey",
 		treatment_vars = NA,
-		response_vars = NA,
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-10-29",
+		carob_LLM = "Codex GPT-6",
 		carob_completion = 35,
 		carob_effort = 0
 	)
@@ -144,6 +144,15 @@ The objective of the study is to document the changes in rice establishment meth
 
 	hh <- r2[!duplicated(r2$Farmer), ]
 	d$location <- brgy[hh$Brgy[match(d$farmer, hh$Farmer)]]
+	hh <- r2[r2$Relation %in% 0, ]
+	dHead <- unique(data.frame(
+		farmer = hh$Farmer,
+		age = hh$Age,
+		sex = unname(c("1"="male", "2"="female")[as.character(hh$Sex)]),
+		education_years = hh$Educ
+	))
+	repeated <- duplicated(dHead$farmer) | duplicated(dHead$farmer, fromLast=TRUE)
+	d <- merge(d, dHead[!repeated, ], by="farmer", all.x=TRUE, sort=FALSE)
 	d$hhid <- as.character(d$farmer)
 	d$farmer <- d$key <- NULL
 
