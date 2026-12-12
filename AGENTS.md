@@ -46,7 +46,7 @@ Each script defines one function `carob_script <- function(path)` that downloads
 
 Workflow:
 1. Run `carobiner::on_github(uri)` to avoid duplicating finished scripts, and study existing scripts in `scripts/<group>/`.
-2. Bootstrap with `carobiner::draft(uri, path, group)` (writes starter to `scripts/_draft/<group>/`).
+2. Bootstrap with `carobiner::draft(uri, path, group)` (writes starter to `scripts/_draft/<group>/`). If `draft()` or `get_metadata()` fails from a package error, stop and report it — never patch `carobiner` or hack around it.
 3. Inspect `ff`: list files, read data sheets, codebooks, and all bundled text documents (Word, PDF, etc.), plus spreadsheet formulas, cell comments, and footer blocks. If files are exact copies or older versions of other files, use the newest and note it in `## NOTES`.
 4. Locate and crosscheck the associated publication (even if not in metadata — comment if you found it); read its Methods (Section 3) or note if paywalled and ask for access.
 5. Fill `meta` (Section 2), map columns/units into `d` (+ `long`/`wth`), georeference sites, and set housekeeping variables (`trial_id` per location × season or per row/household for surveys, `on_farm`, `is_survey`, geography, `yield_part`).
@@ -76,7 +76,7 @@ meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 )
 ```
 
-- Use `NA`, never `""`, for absent fields. Do not guess unreported metadata or invent `design`.
+- Use `NA`, never `""`, for absent fields. Do not guess unreported metadata or invent `design`; keep `design` concise (e.g. `"on-station: RCBD; on-farm: incomplete blocks"`).
 - Get `data_type`, `group`, and `design` right (observational data are `"survey"`, not `"experiment"`; variety trials go in `varieties_*`, not `agronomy`).
 - **Treatments vs. responses**: every `treatment_vars` entry must exist in `d` with `>1` non-missing value (experimenter-varied factor); `response_vars` are measured outcomes. Blanket management applied to all plots is neither.
 - **`carob_contributor`** must be a real person — never an AI/LLM, placeholder, or GitHub handle. Leave it `NA` for the human; record your model name & version in `carob_LLM`.
@@ -87,30 +87,30 @@ meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 
 ## 3. Associated publication
 
-First check `ff` for bundled PDFs. Otherwise locate the linked/matching paper and read **Methods** (and study-area/supplementary sections) for constants and context missing from the tables: coordinates/sites, dates, fertilizer, irrigation, spacing, `on_farm`, design, units, `yield_part`.
+Always also open companion papers bundled with the data (`ff`) and published papers that use the data. Papers may report variables in the **Methods** (and study-area/supplementary sections) that are not in the data files: coordinates/sites, dates, fertilizer, irrigation, spacing, `on_farm`, design, units, `yield_part`. Confirm that reported means align with the data.
 
 - Hard-code paper-only constants with a `#` comment citing Methods (apply only to the relevant subset).
 - If paper and data disagree on measured values, keep the data and note the discrepancy in `## ISSUES`.
-- If paywalled or absent, omit unavailable variables and note in `## ISSUES`.
+- If a paper is paywalled, stop and ask for the PDF with the full reference, DOI, and what is needed. If unavailable, omit missing variables and note in `## ISSUES`.
 
 ---
 
 ## 4. Coding style & core data rules
 
-- **Read into `r` (`r1`, `r2`, …), build into `d` (`d1`, `d2`, …)**: do not mutate `r`. Pass `na.strings` / `na`, `skip`, or use `carobiner::read.excel.hdr()` for multi-row headers. For messy Excel columns mixing dates, text, and numbers, pass `col_types = "text"` and parse explicitly — never hide read warnings with `suppressWarnings()`.
+- **Strict `f`–`r`–`d` layout**: keep `# R script for "carob"` and `# license: GPL (>=3)` at the top. List all `f`s first (used data files only), then all `r`s (`r1a`, `r1b`, … per sheet with short descriptions), then `d`s (`d1a` from `r1a`, `d1long` if split), assembling final `d`/`dlong`/`wth` only right before `write_files()`. Do not mutate `r`. Pass `na.strings` / `na`, `skip`, or use `carobiner::read.excel.hdr()` for multi-row headers. For messy Excel columns mixing dates, text, and numbers, pass `col_types = "text"` and parse explicitly — never hide read warnings with `suppressWarnings()`.
 - **No positional lookups across tables**: do not index another `r` inside `d` — build a separate `d` and `merge()` on a key. Map direct `r$... -> d$...` conversions inside `data.frame(...)` (one line per variable); reserve later `d$... <-` lines for constants, housekeeping, multi-column derivations, or cleanup.
-- **Minimal dependencies & style**: avoid packages other than `carobiner`. Always use `pkg::fun()`, never `library()` / `require()`. Indent with **tabs** and use Unix (LF) line endings. One operation per line where reasonable. Do not read unused files in the final script. Only add helper functions for a significant reduction in script length.
+- **Minimal dependencies & style**: avoid packages other than `carobiner`. Always use `pkg::fun()`, never `library()` / `require()`. Indent with **tabs** and use Unix (LF) line endings. One operation per line where reasonable. Do not read unused files in the final script. Only add helper functions for a significant reduction in script length, and place any helper directly above the `d` where it is first used — never before the reads.
 - **Write for the actual dataset, not hypothetical variants**: never add defensive `if (is.null(long) || nrow(long) == 0)` branches around `write_files()` or `if (all(is.na(...)))` cleanup loops.
 - **Process all interpretable, non-redundant variables.** Never add empty placeholder columns (`NA` or `""`) to silence `missing variables` — omit genuinely unavailable required variables and list them in `## MISSING`. List possibly relevant unprocessed columns/sheets/files in `## NOT PROCESSED`.
 - **Keep management-history rows** (e.g. compost/cover-crop plots with `NA` yield in year 1); drop only rows with no measurements and no management history.
 - **Explicit treatment variables**: every treatment factor must be its own interpretable column (never buried only in `treatment`), even when terminag lacks a term (propose a clear new variable name).
-- **Integrity checks**: verify key match and row counts after merges, check `setdiff()` after lookups/recodes, and check `anyDuplicated()` on `plot_id` and `long` keys.
+- **Integrity checks**: verify key match and row counts after merges, check `setdiff()` after lookups/recodes, and check `anyDuplicated()` on `plot_id` and `long` keys. When joining sheets by row order, verify shared columns (plot size, treatment) agree row-by-row across every file.
 
 ---
 
 ## 5. Group-specific notes
 
-- **`varieties`**: set `treatment = variety`, `variety_pedigree`, `variety_type` (check abstract), flag check varieties; densities = `10000 * as.numeric(count) / as.numeric(plot_area)`.
+- **`varieties`**: set `treatment = variety`, `variety_pedigree`, `variety_type` (check abstract), put checks/testers and variety descriptions (maturity class, resistance, colour) in `variety_traits`; densities = `10000 * as.numeric(count) / as.numeric(plot_area)`.
 - **`survey`**: observational study with no treatments (includes field/weed/soil surveys, not just households); `data_type = "survey"`, `is_survey = TRUE`, unique `hhid`, crop/yield/management relaxed; merge multi-module tables.
 - **`soil_samples`**: observational field soil survey (`data_type = "survey"`, `is_survey = TRUE`); focus on soil vars and `sample_id`, still set `on_farm` and geography; nutrients in ppm (`kg/ha / ~1.1`, comment assumption).
-- **`pest_disease`**: set `stress` (e.g. `"pests;disease"`) and terminag incidence/severity/score variables. Code **Striga** as a weed (`weed_density`, `weed_species`, `weed_severity`, `striga_trial`, `striga_infected`), not `pest_*`.
+- **`pest_disease`**: set `stress` (e.g. `"pests;disease"`, and also for drought/stress trials) and terminag incidence/severity/score variables. Code **Striga** as a weed (`weed_density` in plants/ha for emerged counts, `weed_species`, `weed_severity` for damage rating, `striga_trial`, `striga_infected` — set `FALSE` on non-infested companion trials), not `pest_*`.

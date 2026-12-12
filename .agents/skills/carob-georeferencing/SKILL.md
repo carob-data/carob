@@ -25,8 +25,9 @@ Every distinct site needs `longitude` and `latitude`. Reference guide: <https://
 - Do not leave `country`, `adm1`, or coordinates blank when the dataset title, filename, or station name identifies them.
 - Search the web, Google Maps, GeoNames, and papers for villages and stations (OSM/`geocode()` often misses small villages).
 - Verify that every point falls inside its GADM administrative unit.
-- Fall back to `adm_pointRadius()` only for names you cannot locate, and list unfound names in `## ISSUES`.
+- Fall back to `adm_pointRadius()` only for names you cannot locate. State in `## NOTES` how many village/location names were found vs. fell back to centroids, and list unfound names in one `## ISSUES` line.
 - For imputed/approximate coordinates, set `geo_from_source = FALSE`, `geo_uncertainty`, `geo_source`, and add a `#` comment documenting the basis.
+- **Sizing `geo_uncertainty`** (m): derive from actual site extent (e.g. `1000` m for a research station) or admin unit radius; derive from decimal precision if the source appears to be GPS readings.
 
 ## Administrative vs. Place Names
 

@@ -31,24 +31,38 @@ Inspect every message from `carobiner::write_files()` — many are false positiv
 
 ## 3. Header Comment Blocks
 
-Keep each `## ISSUES` and `## NOTES` entry to **one concise line** (put settled facts and detailed evidence in inline `#` code comments, not `## ISSUES`):
+Keep each `## ISSUES` and `## NOTES` entry to **one short line (~15 words)** — never wrap a point across two lines (put settled facts and detailed evidence in `#` code comments, not `## ISSUES`):
 
-- **`## ISSUES`** *(most important)*: succinct items needing human action/judgment or worrisome data-quality issues. Omit settled facts, routine implementation notes, and raw `write_files()` output.
-- **`## NEW VARIABLES`** *(most important)*: new variables (meaning + unit) and unmatched vocabulary values.
+- **`## ISSUES`** *(most important)*: succinct items needing human action/judgment or worrisome data-quality issues. Group similar problems (e.g. all likely data errors) into one line. Omit settled facts, standard conversions, simply-unreported items (those go in `## NOTES`), routine implementation notes, and raw `write_files()` output.
+  - Good examples:
+    - `# S_fertilizer includes the S in SSP (12%), not mentioned in the papers. Keep?`
+    - `# 99 plots without yield (mostly not recorded). Kept as NA.`
+    - `# Likely data errors, kept as reported: grain K up to 97 mg/g, negative residue P.`
+    - `# on_farm and irrigated are not stated in the paper; left NA.`
+  - Bad example (too long, mixes evidence and settled facts):
+    - `# ground_cover is 106.5% for plot 55 on 2000-02-04 (164 of 154 grid points), likely a recording error; kept.`
+- **`## NEW VARIABLES`** *(most important)*: new variables (meaning + unit + which terminag terms were checked) and unmatched vocabulary values.
 - **`## MISSING`**: required variables genuinely unavailable from data, codebook, or paper.
-- **`## NOTES`** *(less critical)*: brief summary of non-obvious decisions/quirks; omit obvious code narration.
+- **`## NOTES`** *(less critical)*: brief summary of non-obvious decisions, standard conversions, unreported items, and quirks; omit obvious code narration.
 - **`## NOT PROCESSED`**: possibly relevant raw columns/sheets/files left out and why (skip purely administrative or already-used columns).
 
 Formatting rules:
 - Do not refer to `ISSUES` by number in code comments.
 - Put non-trivial comments on their own line above the code.
 
-## 4. Final Self-Check
+## 4. Fresh-Eyes Check & Final Self-Check
 
-Before handing off, verify:
+First, re-inspect the raw files with fresh eyes as if you had not read the paper:
+- Any files, sheets, or documents not used, and why?
+- Typos in dates or years, or dates in the wrong order?
+- Labels, units, or treatment names that disagree between sources?
+- Columns calculated from other columns rather than measured?
+- Rows, variables, or records silently dropped or left out without a reason?
+
+Then verify before handing off:
 - No assumed `irrigated`, `on_farm`, or `season` ("implied" is not "stated").
 - Paper-only constants are restricted to the exact rows reported.
-- `treatment_vars`, `response_vars`, and `## NEW VARIABLES` match the exact column names in `d`.
+- `treatment_vars`, `response_vars`, and `## NEW VARIABLES` match the exact column names in `d`, and every computed column actually lands in `d`.
 - Integrity checks passed: key match and row counts after merges, `setdiff()` after lookups/recodes, `anyDuplicated()` on `plot_id` and `long` keys.
 
 ## 5. Post-Test Touch (`build_carob.bat`)

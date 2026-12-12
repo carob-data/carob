@@ -13,8 +13,9 @@ Comment all non-obvious conversions and assumptions in code, and include URLs fo
 
 ## Yield & Moisture
 
-- **`yield`**: `kg/ha` fresh weight of `yield_part` (`t/ha * 1000`); compute `production / area` when both are given.
-- **`yield_moisture`** (%): check whether the reported yield is adjusted to a standard moisture or is as harvested, and record the moisture of the reported yield.
+- **`yield`**: `kg/ha` fresh weight of `yield_part` (`t/ha * 1000`); compute `production / area` when both are given. Use the yield reported by the authors — do **not** adjust it for plant stand.
+- **Missing yield**: check plant counts to distinguish crop failure (`0`) from unrecorded (`NA`).
+- **`yield_moisture`** (%): check whether the reported yield is adjusted to a standard moisture or is as harvested, and record the moisture of the reported yield. **Air-dried is not 0% moisture.** For a **fresh** yield with a reported dry-matter %, compute `yield_moisture = 100 - DM%` (do not create a separate DM% variable).
 - **Do not provide `yield_isfresh` if `yield_moisture` is provided.**
 - Only use `yield_isfresh` when `yield_moisture` is unknown (`NA`):
   - `TRUE` if yield is known to be fresh weight (any moisture `> 0%`)
@@ -59,7 +60,14 @@ Comment all non-obvious conversions and assumptions in code, and include URLs fo
 - Handle Excel serial dates with `as.Date(x, origin="1899-12-30")` or `carobiner::parse_dates()`; comment ambiguous dates.
 - Sanity-check chronological order and crop duration (`planting_date` → `emergence_date` → flowering/anthesis → `harvest_date`) for DD/MM vs. MM/DD swaps and 1–2 year typos. Fix verifiable swaps/typos with a `#` comment and `## ISSUES` note, or set biologically impossible dates to `NA`.
 - For relative timings, use `*_dap` (e.g. `fertilizer_dap`) when `planting_date` is unavailable; otherwise compute the calendar date.
-- Distinguish `emergence_date` / `DAE` from `planting_date` / `DAP`.
+- Distinguish `emergence_date` / `DAE` from `planting_date` / `DAP`; never call a derived emergence or ratooning date `planting_date`.
+- Estimating `harvest_date = planting_date + maturity_days` is acceptable when `harvest_date` is unreported (add a `#` comment noting it is estimated).
+
+## Other Units, Codebook Conflicts & Crop Protection
+
+- If the codebook unit disagrees with the column name or data magnitude, decide from the actual values and document the unit used in a `#` comment.
+- Note that `harvest_index` is in `%`.
+- Capture pesticide/fungicide product, interval, number of applications, and application dates when reported.
 
 ## Prices
 

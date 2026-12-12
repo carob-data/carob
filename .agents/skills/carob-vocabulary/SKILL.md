@@ -37,10 +37,14 @@ Required variables (and `NAok`) live in `carobiner`'s `terms/required_variables.
 ### Search Thoroughly Before Creating New Variables
 
 - Search **both `name` and `description`** across all `variables_*.csv` with synonyms before creating a new variable or putting a column in `## NOT PROCESSED`.
-- Pay special attention to easy-to-miss variable families:
-  - `*_trial`, `*_used`, `*_times`, `*_dap`, `*_cost`, `*_labour`
+- Pay special attention to commonly missed families and mappings:
+  - Cost, labour, and fuel: `seed_cost`, `land_prep_cost`, `fertilizer_cost`, `herbicide_cost`, `irrigation_cost`, `irrigation_fuel`, `weeding_labour`
+  - Operations & traits: `*_trial`, `*_used`, `*_times`, `*_dap`, `*_date`, `*_type`, `*_method`, `*_implement`, `dmy_*` vs. `fwy_*`; green-manure/residue incorporation → `land_prep_date`; operation counts → `herbicide_times` / `weeding_times`; pair severity/score variables with `severity_scale`; rice tillers → `stem_density`, sunflower seed set → `grain_fill`
   - Organ-specific variables: `grain_*`, `tuber_*`, `leaf_*`, `root_*`, `residue_*`
   - Method variants: `soil_pH_CaCl2`, `soil_pH_KCl`, etc.
+- Use the standard terminag variable even when the unit is unstated (comment the assumed unit) or when a conversion is needed (e.g. harvest time in months after emergence → `harvest_date`).
+- Skip redundant derived columns (e.g. residue DM% when both `dmy_residue` and `fwy_residue` are stored).
+- **Multiple soil P methods**: store all of them in `long` (`soil_P` + `soil_P_method`); do not split across `d` and `long` or create new wide columns.
 
 ## New Variables & Unmatched Controlled Values
 
