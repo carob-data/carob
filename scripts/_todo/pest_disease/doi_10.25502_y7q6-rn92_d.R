@@ -51,7 +51,7 @@ Preliminary testing of plant extracts as insecticides in organic cultivation
 		treatment_vars = "crop;insecticide_used;insecticide_product",
 		response_vars = "pest_incidence",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
 		carob_effort = 0

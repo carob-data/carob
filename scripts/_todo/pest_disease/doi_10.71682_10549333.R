@@ -43,7 +43,7 @@ Wheat head blast index (%) data for four CIMMYT nurseries (15HLBSN, 15HZAN, 41SA
 		treatment_vars = "variety_code",
 		response_vars = "disease_severity",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 95,
 		carob_effort = 0

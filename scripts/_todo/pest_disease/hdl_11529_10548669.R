@@ -47,7 +47,7 @@ Effectiveness of herbicides were compared during 2016 in El Batan, Mexico. The r
 		treatment_vars = "herbicide_product;herbicide_product_dose;weeding_done",
 		response_vars = "yield;yield_dry;dmy_total;dmy_residue;seed_weight;weed_count;weed_dry_weight",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0

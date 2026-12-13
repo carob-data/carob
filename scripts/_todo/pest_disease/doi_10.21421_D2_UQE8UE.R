@@ -44,7 +44,7 @@ Research work carried out to identify promising groundnut breeding lines with re
 		treatment_vars = "variety",
 		response_vars = "disease_severity;plant_height;flowering_days;maturity_days;seed_weight",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 50,
 		carob_effort = 0

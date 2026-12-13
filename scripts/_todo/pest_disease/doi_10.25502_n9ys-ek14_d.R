@@ -47,7 +47,7 @@ The project aims to develop environmentally friendly management strategies to en
 		treatment_vars = "treatment;insecticide_used;insecticide_product",
 		response_vars = "pest_incidence",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0

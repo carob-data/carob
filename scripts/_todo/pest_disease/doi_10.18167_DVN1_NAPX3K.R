@@ -49,7 +49,7 @@ Data on field and semi-field trials of maize seed treament for the control of fa
 		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_completion = 85,
 		carob_effort = 0
 	)

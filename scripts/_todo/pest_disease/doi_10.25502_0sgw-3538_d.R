@@ -53,7 +53,7 @@ Fruit flies belong to family Tephritidae are the most destructive pests of horti
 		treatment_vars = "insecticide_used;insecticide_product",
 		response_vars = "pest_incidence;fruit_infestation",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 80,
 		carob_effort = 0

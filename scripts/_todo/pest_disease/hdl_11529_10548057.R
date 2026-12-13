@@ -46,7 +46,7 @@ Dry direct-seeded rice herbicide trials on research stations, comparing pre-emer
 		treatment_vars = "herbicide_product;weeding_done",
 		response_vars = "yield;dmy_residue;plant_height;seed_weight;dry_weed_biomass",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 70,
 		carob_effort = 0

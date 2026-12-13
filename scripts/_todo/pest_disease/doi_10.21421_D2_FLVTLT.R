@@ -45,7 +45,7 @@ Medium-Duration Multi-location trial conducted under Post-season .The trial was 
 		response_vars = "yield;dmy_residue;disease_severity;seed_weight;shelling_percentage;emergence_days;flowering_days;maturity_days",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0

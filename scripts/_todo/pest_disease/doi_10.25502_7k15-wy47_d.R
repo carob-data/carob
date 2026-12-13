@@ -49,7 +49,7 @@ Results from this project showed that with appropriate weed management couple wi
 		treatment_vars = "herbicide_used;herbicide_product;weeding_done;intercrops",
 		response_vars = "yield;weed_density;weed_biomass",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
 		carob_effort = 0

@@ -55,7 +55,7 @@ The aim of this study was to determine the efficiency of using Erianthus arundin
 		response_vars = "pest_severity;disease_incidence;bored_internodes;whips",
 		carob_LLM = "Gemini 4 Neon",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_completion = 90,
 		carob_effort = 0
 	)

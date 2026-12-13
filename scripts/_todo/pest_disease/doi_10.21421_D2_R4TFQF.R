@@ -45,7 +45,7 @@ This database includes the research work carried out on evaluation of 160 Pearl 
 		treatment_vars = "variety;pathotype",
 		response_vars = "disease_severity",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 60,
 		carob_effort = 0

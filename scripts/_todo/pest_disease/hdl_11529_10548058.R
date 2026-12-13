@@ -40,7 +40,7 @@ Dry direct-seeded rice in no-till or tilled soil is an alternate option for tran
 		treatment_vars = "herbicide_product;herbicide_amount",
 		response_vars = "yield;dmy_residue;plant_height;seed_weight;dry_weed_biomass",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 75,
 		carob_effort = 0

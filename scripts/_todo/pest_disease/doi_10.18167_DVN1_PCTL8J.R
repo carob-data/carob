@@ -52,7 +52,7 @@ The aim of the experiment was to study the effect of different pest control stra
 		response_vars = "yield;yellow_cotton;pest_incidence",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0

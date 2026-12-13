@@ -48,7 +48,7 @@ The project evaluated efficacy of crude formulation of neem oil, commercial neem
 		treatment_vars = "insecticide_used;insecticide_product;fungicide_used;fungicide_product;seed_treatment",
 		response_vars = "pest_incidence;disease_severity;root_weight;root_number",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
 		carob_effort = 0

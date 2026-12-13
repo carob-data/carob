@@ -47,7 +47,7 @@ Study of weed communities composition and abundance in different cropping system
 		response_vars = "weed_cover;weed_species;weed_species_cover",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0

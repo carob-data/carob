@@ -45,7 +45,7 @@ Field and greenhouse FHB resistance evaluation for a panel of African wheat vari
 		response_vars = "disease_severity",
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_completion = 90,
 		carob_effort = 0
 	)

@@ -40,7 +40,7 @@ Medium-Duration Groundnut for Multi-location evaluation comprises 15 breeding li
 		treatment_vars = "variety",
 		response_vars = "yield;dmy_residue;emergence_days;flowering_days;maturity_days;seed_weight;shelling_percentage;disease_severity",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
 		carob_effort = 0

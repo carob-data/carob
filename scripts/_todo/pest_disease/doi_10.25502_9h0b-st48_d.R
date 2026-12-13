@@ -56,7 +56,7 @@ Prelinimary testing of plant extracts as insecticides in organic cultivation
 		response_vars = "pest_incidence;pest_severity;insect_abundance",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
 		carob_effort = 0

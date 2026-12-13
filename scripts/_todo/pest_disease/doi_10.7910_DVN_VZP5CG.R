@@ -111,7 +111,7 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 		treatment_vars = "treatment",
 		response_vars = "yield;disease_incidence;pest_incidence",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0

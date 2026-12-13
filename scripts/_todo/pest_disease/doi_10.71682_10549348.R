@@ -43,7 +43,7 @@ The database contains data on arthropods caught using Malaise traps in maize and
 		treatment_vars = "flower_strip_distance",
 		response_vars = "insect_abundance",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0

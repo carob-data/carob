@@ -48,7 +48,7 @@ As part of the GIZ–PZTM project, the trial was established in 2021, while the 
 		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_completion = 85,
 		carob_effort = 0
 	)

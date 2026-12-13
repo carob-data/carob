@@ -58,7 +58,7 @@ This dataset includes values for abundance, biomass, and functional traits of ma
 		response_vars = "fauna_abundance;canopy_openness;soil_pH;soil_C_total;soil_bd",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 75,
 		carob_effort = 0

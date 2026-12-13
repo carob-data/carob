@@ -44,7 +44,7 @@ Characterization of weed flora of cotton crop in Guinea in 1996, within the fram
 		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_completion = 95,
 		carob_effort = 0
 	)

@@ -64,7 +64,7 @@ Données collectées à La Dalia, Nicaragua, de 2017 à 2018. Données issues de
 		response_vars = "pest_incidence;insect_species;insect_abundance",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0

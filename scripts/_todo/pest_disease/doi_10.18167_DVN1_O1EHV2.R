@@ -47,7 +47,7 @@ Characterization of weed communities in the cotton rotation (cotton, maize, cass
 		response_vars = "weed_cover;weed_species;weed_species_cover;ground_cover",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
 		carob_effort = 0

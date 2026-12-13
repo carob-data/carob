@@ -48,7 +48,7 @@ Sorghum is a major cereal crop cultivated mainly for food, feed and fodder purpo
 		treatment_vars = "variety",
 		response_vars = "pest_severity",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0

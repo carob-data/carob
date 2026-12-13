@@ -45,7 +45,7 @@ The trial contains information on blast scores (Leaf blast, neck blast and finge
 		response_vars = "disease_severity;disease_incidence",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
 		carob_effort = 0

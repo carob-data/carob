@@ -39,7 +39,7 @@ Sterility mosaic disease (SMD) caused by Pigeonpea sterility mosaic virus and ve
 		treatment_vars = "variety",
 		response_vars = "disease_incidence",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0

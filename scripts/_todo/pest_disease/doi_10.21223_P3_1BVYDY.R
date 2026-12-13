@@ -53,7 +53,7 @@ Study area. The study was conducted through the winter cropping season (from Jun
 		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_completion = 90,
 		carob_effort = 0
 	)

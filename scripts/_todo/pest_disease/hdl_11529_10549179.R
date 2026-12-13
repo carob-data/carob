@@ -44,7 +44,7 @@ Wheat blast disease, which began in South America, has now spread to Asia and Af
 		response_vars = "yield;seed_weight;heading_days",
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_completion = 90,
 		carob_effort = 0
 	)

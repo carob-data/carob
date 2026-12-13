@@ -52,7 +52,7 @@ Assess the field biophysical efficacy of different products against FAW and dete
 		response_vars = "pest_incidence;pest_severity;insect_abundance",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0

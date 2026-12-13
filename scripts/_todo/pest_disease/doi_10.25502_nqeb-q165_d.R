@@ -56,7 +56,7 @@ RTB crops are of strategic importance to the future food security of Africa unde
 		treatment_vars = "insecticide_used;insecticide_product;fungicide_used;fungicide_product",
 		response_vars = "pest_incidence;pest_severity;disease_severity;root_infection;plant_height",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0

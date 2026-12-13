@@ -46,7 +46,7 @@ Assess the link between damage, abundance and yield
 		treatment_vars = "treatment;insecticide_used;insecticide_product;pest_control",
 		response_vars = "cob_number;cob_weight;grain_weight;ear_length;kernel_rows;kernels_per_row",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0

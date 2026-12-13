@@ -45,7 +45,7 @@ Multilocation evaluation of elite breeding lines conducted at three locations vi
 		treatment_vars = "variety",
 		response_vars = "yield;dmy_residue;disease_severity;drought_stress;emergence_days;flowering_days;seed_weight;shelling_percentage;SPAD;NDVI;canopy_temperature",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 80,
 		carob_effort = 0
