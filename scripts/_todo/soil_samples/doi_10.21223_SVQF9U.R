@@ -2,32 +2,29 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Soil tests from Peru, 1989-2012. Dictionary: pH is a water or KCl suspension and the file does not say which row is which. EC is dS/m. CaCO3, organic matter, sand, silt and clay are percent. Extractable P is Olsen P in ppm. Extractable K is ppm or, in other rows, kg/ha. Total N is percent. Exchangeable cations and CEC are meq/100g.
-# The column Lime is silt (dictionary abbreviation Silt). Sand + silt + clay is not always 100.
-# Latitude and longitude are decimal degrees. The dictionary calls the unit sexagesimal, which does not match the numbers.
-# Altitude -9999 is a missing code.
-# Potassium in kg/ha is converted to mg/kg as kg/ha / 1.1. The two potassium columns never overlap.
-# CaCO3 percent is stored as g/kg (percent * 10). Total N percent is stored as mg/kg (percent * 10000).
+# CIP compilation of soil characterization records across Peru (1989-2012, 1753 rows).
+# Dictionary: EC is dS/m; CaCO3, OM, sand, silt ("Lime"), clay, and total N are %; P is modified Olsen (ppm); K is NH4OAc (ppm or kg/ha, never overlapping); CEC and exchangeable cations are meq/100g (NH4OAc pH 7); Fe, Cu, Zn are DTPA (ppm); B is hot-water curcumin (ppm).
+# CaCO3 (%) -> g/kg (* 10); Total N (%) -> mg/kg (* 10000); Extractable K (kg/ha) -> mg/kg (/ 1.1).
+# Workbook is read with col_types = "text" so sparse micronutrient columns (Fe, Cu, Zn, B, non-NA after row 1000) are not coerced to logical.
+# Latitude and longitude are decimal degrees (dictionary mislabels unit as sexagesimal). Altitude -9999 is recoded to NA.
+# 10 Peru rows missing GPS are filled with province centroids (geo_from_source = FALSE, geo_uncertainty = 25000 m); 6 rows with Soil texture = "Organic soil" are moved to soil_type.
 
 ## ISSUES
-# pH method is not identified per row, so soil_pH may mix water and KCl.
-# Iron, copper, zinc and boron are 0/1 flags in this file, not the ppm concentrations named in the dictionary.
-# Some pH, EC, organic matter, Olsen P and base-saturation values sit outside the terminag range. They are left as recorded.
-# 16 rows had no coordinates: 10 Peru rows are filled with admin centroids (geo_from_source = FALSE), while 6 rows have Country = "Peru" and Adm1 = "Paraguay" (contradictory geography, left with NA coordinates for human review).
-# 6 rows have Soil texture = "Organic soil"; moved to soil_type with soil_texture = NA.
-# write_files: missing carob_contributor; out of bounds soil_pH, soil_EC, soil_SOM, soil_P, soil_BS; NA detected latitude, longitude (6 contradictory Peru/Paraguay rows).
+# pH method is not identified per row, so soil_pH may mix water and KCl suspensions.
+# 6 rows have Country = "Peru" and Adm1 = "Paraguay" with no GPS; coordinates left NA for human review.
+# Extreme soil_pH, soil_EC, soil_SOM, soil_P, and soil_BS values outside terminag bounds are kept as reported.
+
+## MISSING
+# on_farm: compilation mixes CIP La Molina station fields and external/farmer fields without a uniform flag.
+# depth_top, depth_bottom: sampling depth is not reported in the workbook.
 
 ## NOT PROCESSED
-# Date of submittion, Date of reporting, Sheet Reception, Researcher: lab administration, not the sample.
-# Type of Analysis: almost all rows are "Soil characterization".
-# Field, Sampling area, Observation: free text, not a location code.
-# Laboratory code: not unique.
-# Extractable Potassium (kg/ha): used only to fill soil_K where the ppm column is empty.
-# Total Cations and Total Bases: sums of the exchangeable cations.
-# Soluble Magnesium: empty.
-# Iron, Copper, Zinc, Soluble Boron: 0/1 flags, not concentrations.
-# data_dictionary.xlsx: documentation or a codebook, not an observation table.
-
+# Date of submittion, Date of reporting, Sheet Reception, Researcher, Laboratory code: lab administration fields.
+# Type of Analysis: nearly all rows are "Soil characterization".
+# Field, Sampling area, Observation: free text notes (some rows mark "Coordenada centroide").
+# Total Cations, Total Bases: sums of already-mapped exchangeable cations.
+# Soluble Magnesium: completely empty column.
+# data_dictionary.xlsx: codebook, not an observation table.
 
 carob_script <- function(path) {
 
@@ -51,73 +48,80 @@ Soil characterization of diverse localities from Peru (1989-2012) with the follo
 		response_vars = NA,
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_date = "2026-12-13",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
+		carob_completion = 85,
 		carob_effort = 0
 	)
 
 	f <- ff[basename(ff) == "01_soil_data.xlsx"]
-	nms <- names(carobiner::read.excel(f, n_max=0))
-	types <- rep("guess", length(nms))
-	# Sheet Reception mixes plot codes such as "001 L - 02 C" with numbers.
-	types[nms == "Sheet Reception"] <- "text"
-	types[nms == "Laboratory code"] <- "text"
-	types[nms == "Field"] <- "text"
-	r <- carobiner::read.excel(f, na=c("NULL", ""), col_types=types)
+	# Read all columns as text to prevent readxl guessing logical on sparse columns (Fe, Cu, Zn, B)
+	r <- carobiner::read.excel(f, na=c("NULL", ""), col_types="text", fix_names=TRUE)
 
-	tex <- tolower(trimws(as.character(r[["Soil texture"]])))
+	tex <- tolower(trimws(r$Soil.texture))
 	tex[tex == "silt loam"] <- "silty loam"
 	tex[!nzchar(tex)] <- NA_character_
 	stype <- ifelse(tex %in% "organic soil", "organic soil", NA_character_)
 	tex[tex %in% "organic soil"] <- NA_character_
 
-	k_ppm <- as.numeric(r[["Extractable Potassium (ppm)"]])
-	k_kg <- as.numeric(r[["Extractable Potassium (kg/ha)"]])
-	# Rows have one potassium column or the other. kg/ha / 1.1 approximates mg/kg.
+	k_ppm <- as.numeric(r$Extractable.Potassium.ppm)
+	k_kg <- as.numeric(r$Extractable.Potassium.kg.ha)
+	# Rows report either ppm or kg/ha (never both); approximate mg/kg as kg/ha / 1.1
 	k_ppm[is.na(k_ppm)] <- k_kg[is.na(k_ppm)] / 1.1
 
 	elev <- as.numeric(r$Altitude)
 	elev[!is.na(elev) & elev < -200] <- NA_real_
 
+	adm1 <- carobiner::fix_name(r$Adm1, "title")
+	adm1[adm1 == "Junin"] <- "Junín"
+	adm1[adm1 == "Huanuco"] <- "Huánuco"
+
 	d <- data.frame(
-		sample_id = as.character(r$Id),
-		date = as.character(r$Year),
-		soil_sample_date = as.character(r$Year),
-		country = trimws(as.character(r$Country)),
-		adm1 = carobiner::fix_name(as.character(r$Adm1), "title"),
-		adm2 = carobiner::fix_name(as.character(r$Adm2), "title"),
-		adm3 = carobiner::fix_name(as.character(r$Adm3), "title"),
-		location = carobiner::fix_name(as.character(r$Locality), "title"),
+		sample_id = r$Id,
+		date = r$Year,
+		soil_sample_date = r$Year,
+		country = trimws(r$Country),
+		adm1 = adm1,
+		adm2 = carobiner::fix_name(r$Adm2, "title"),
+		adm3 = carobiner::fix_name(r$Adm3, "title"),
+		location = carobiner::fix_name(r$Locality, "title"),
 		longitude = as.numeric(r$Longitude),
 		latitude = as.numeric(r$Latitude),
 		elevation = elev,
-		soil_pH = as.numeric(r[["Soil pH"]]),
-		soil_EC = as.numeric(r[["Electrical conductivity"]]),
-		soil_CaCO3 = as.numeric(r[["Calcium Carbonate"]]) * 10,
-		soil_SOM = as.numeric(r[["Organic matter"]]),
-		soil_P = as.numeric(r[["Extractable Phosphorus"]]),
-		soil_P_method = "Olsen",
+		soil_pH = as.numeric(r$Soil.pH),
+		soil_EC = as.numeric(r$Electrical.conductivity),
+		# % -> g/kg
+		soil_CaCO3 = as.numeric(r$Calcium.Carbonate) * 10,
+		soil_SOM = as.numeric(r$Organic.matter),
+		soil_P = as.numeric(r$Extractable.Phosphorus),
+		soil_P_method = "modified Olsen",
 		soil_K = k_ppm,
 		soil_sand = as.numeric(r$Sand),
 		soil_silt = as.numeric(r$Lime),
 		soil_clay = as.numeric(r$Clay),
 		soil_texture = tex,
 		soil_type = stype,
-		soil_CEC = as.numeric(r[["Cation exchange capacity"]]),
-		soil_Ca_exch = as.numeric(r[["Exchangeable Calcium"]]),
-		soil_Mg_exch = as.numeric(r[["Exchangeable Magnesium"]]),
-		soil_K_exch = as.numeric(r[["Exchangeable Potassium"]]),
-		soil_Na_exch = as.numeric(r[["Exchangeable Sodium"]]),
-		soil_ex_acidity = as.numeric(r[["Exchangeable Aluminium + hidrogenum"]]),
-		soil_BS = as.numeric(r[["Base Saturation"]]),
-		soil_N_total = as.numeric(r[["Total nitrogen"]]) * 10000
+		soil_CEC = as.numeric(r$Cation.exchange.capacity),
+		soil_Ca_exch = as.numeric(r$Exchangeable.Calcium),
+		soil_Mg_exch = as.numeric(r$Exchangeable.Magnesium),
+		soil_K_exch = as.numeric(r$Exchangeable.Potassium),
+		soil_Na_exch = as.numeric(r$Exchangeable.Sodium),
+		soil_ex_acidity = as.numeric(r$Exchangeable.Aluminium.hidrogenum),
+		soil_BS = as.numeric(r$Base.Saturation),
+		# % -> mg/kg
+		soil_N_total = as.numeric(r$Total.nitrogen) * 10000,
+		soil_Fe = as.numeric(r$Iron),
+		soil_Cu = as.numeric(r$Copper),
+		soil_Zn = as.numeric(r$Zinc),
+		soil_B = as.numeric(r$Soluble.Boron),
+		is_survey = TRUE
 	)
 
 	d$geo_from_source <- NA
 	d$geo_from_source[!is.na(d$longitude) & !is.na(d$latitude)] <- TRUE
+	d$geo_uncertainty <- NA_real_
 
-	# Admin centroids for the 10 Peru rows missing GPS (excluding 6 contradictory Country=Peru, Adm1=Paraguay rows)
+	# Province centroids for 10 Peru rows missing GPS (excluding 6 contradictory Country=Peru, Adm1=Paraguay rows)
 	geo <- data.frame(
 		adm2 = c("Junin", "Satipo", "Oxapampa", "Lima", "Huancayo"),
 		lon_est = c(-75.99, -74.64, -75.40, -76.95, -75.21),
@@ -129,9 +133,7 @@ Soil characterization of diverse localities from Peru (1989-2012) with the follo
 	d$longitude[fill] <- geo$lon_est[gi[!is.na(gi)]]
 	d$latitude[fill] <- geo$lat_est[gi[!is.na(gi)]]
 	d$geo_from_source[fill] <- FALSE
-
-	d$is_survey <- TRUE
-	d$on_farm <- NA
+	d$geo_uncertainty[fill] <- 25000
 
 	carobiner::write_files(path, meta, d)
 }

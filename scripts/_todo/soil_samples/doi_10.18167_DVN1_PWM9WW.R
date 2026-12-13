@@ -2,27 +2,20 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Soil and leaf files are different plots (IDs do not match), so they are stacked. Leaf rows have no soil fields.
-# Soil N_tot is Kjeldahl total N in percent, stored as soil_N_total in mg/kg (percent x 10000), not as soil_N.
-# C_org is percent (Walkley-Black) and is soil_SOC. P_avail is ppm (Olsen, modified Dabin) and is soil_P.
-# K, Ca and Mg are Metson exchangeable cmol/kg.
-# The description says soil was taken at 0-30 cm, so soil rows use that depth.
-# Leaf N, P, K, Ca and Mg are percent and are stored as mg/g (x 10). Leaf Fe, Mn, B, Cu, Zn and Mo are ppm (mg/kg) and are converted to mg/g (/ 1000) to match terminag crop_chemistry units.
-# Produc is dry bean yield in kg/ha (leaf-file note). Leaf samples were collected in March 2015 (description). Coordinates are Lon and Lat in both files.
-# Country is geographicCoverage Côte d'Ivoire, also named in the title. region is stored as location, not as an admin unit.
-# The cited paper has no DOI in the Dataverse record (agritrop URL only).
+# Soil (401 plots) and cacao leaf/yield (212 plots) files share identical plot IDs, coordinates, and regions for all 212 leaf plots, so they are merged by sample_id.
+# Soil depth 0-30 cm and leaf sampling date March 2015 come from the dataset description.
+# Soil N_tot (Kjeldahl, %) -> soil_N_total (mg/kg, * 10000); C_org (Walkley-Black, %) -> soil_SOC; P_avail (Olsen modified Dabin, ppm) -> soil_P; K, Ca, Mg, CEC are Metson pH 7 (cmol/kg); pH_water is 1:2.5; Fe, Mn, Cu, Zn are EDTA (ppm); B is hot water (ppm).
+# Leaf N, P, K, Ca, Mg (%) -> mg/g (* 10); leaf Fe, Mn, B, Cu, Mo, Zn (ppm) -> mg/g (/ 1000).
+# Produc is dry bean yield (kg/ha) estimated from pod counts (yield_isfresh = FALSE; moisture not reported).
+# Cited paper N'Guessan et al. (2017, Imperial J. Interdiscip. Res. 3(6): 504-515) has no Crossref DOI.
 
 ## ISSUES
-# soil_Zn reaches 376 mg/kg; left as reported.
-# Soil rows have no yield or yield_part because those fields are only in the leaf file.
-# The Dataverse record has French and English descriptions; yuri::cleaner is collapsed to one string inside this script so get_metadata can build the citation.
-# write_files: out of bounds soil_Zn (0.13, 376); NA detected yield, yield_part.
+# soil_Zn reaches 376 mg/kg on one plot; kept as reported.
+# 189 of 401 soil plots have no leaf or yield record (NA for yield, yield_part, and leaf nutrients).
 
 ## NOT PROCESSED
-# C_N: ratio of the carbon and nitrogen columns already mapped
-# Satur is soil_BS. Fe, Mn, Cu, Zn and B in the soil file are mapped.
-# CIV_Cacao_feuilles Nguessan.txt: same table as the file of this name that is read.
-# CIV_Cacao_sols Nguessan.txt: same table as the file of this name that is read.
+# C_N: derived ratio of already-mapped C_org and N_tot.
+# CIV_Cacao_sols Nguessan.txt, CIV_Cacao_feuilles Nguessan.txt: variable/unit metadata descriptions, not data tables.
 
 carob_script <- function(path) {
 
@@ -40,17 +33,6 @@ Each sampled cacao plot was geolocated to be associated with the corresponding s
 	group <- "soil_samples"
 	ff <- carobiner::get_data(uri, path, group)
 
-	# French and English dsDescription values make yuri build a two-row metadata table,
-	# and get_citation then stops on if (is.na(year)). Collapse them to one string.
-	ns <- asNamespace("yuri")
-	orig_cleaner <- get("cleaner", envir=ns)
-	unlockBinding("cleaner", ns)
-	assign("cleaner", function(x) paste(orig_cleaner(x), collapse="\n\n"), envir=ns)
-	on.exit({
-		assign("cleaner", orig_cleaner, envir=ns)
-		lockBinding("cleaner", ns)
-	}, add=TRUE)
-
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=7,
 		data_organization = "CIRAD",
 		publication = NA,
@@ -61,13 +43,17 @@ Each sampled cacao plot was geolocated to be associated with the corresponding s
 		response_vars = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_completion = 80,
+		carob_date = "2026-12-13",
+		carob_completion = 90,
 		carob_effort = 0
 	)
 
 	f1 <- ff[basename(ff) == "CIV_Cacao_sols Nguessan.xlsx"]
-	r1 <- carobiner::read.excel(f1, sheet="Feuil1")
+	f2 <- ff[basename(ff) == "CIV_Cacao_feuilles Nguessan.xlsx"]
+
+	r1 <- carobiner::read.excel(f1, sheet="Feuil1", fix_names=TRUE)
+	r2 <- carobiner::read.excel(f2, sheet="Feuil1", fix_names=TRUE)
+
 	d1 <- data.frame(
 		sample_id = as.character(r1$ID),
 		longitude = as.numeric(r1$Lon),
@@ -75,56 +61,51 @@ Each sampled cacao plot was geolocated to be associated with the corresponding s
 		location = trimws(as.character(r1$region)),
 		country = "Côte d'Ivoire",
 		crop = "cocoa",
+		# Description: 0-30 cm horizon
 		depth_top = 0,
 		depth_bottom = 30,
-		soil_clay = as.numeric(r1$Clay),
-		soil_SOC = as.numeric(r1$C_org),
-		soil_N_total = as.numeric(r1$N_tot) * 10000,
-		soil_P = as.numeric(r1$P_avail),
+		soil_clay = r1$Clay,
+		soil_SOC = r1$C_org,
+		# Kjeldahl total N: % -> mg/kg
+		soil_N_total = r1$N_tot * 10000,
+		soil_P = r1$P_avail,
 		soil_P_method = "Olsen-Dabin",
-		soil_K_exch = as.numeric(r1$K),
-		soil_Ca_exch = as.numeric(r1$Ca),
-		soil_Mg_exch = as.numeric(r1$Mg),
-		soil_CEC = as.numeric(r1$CEC),
-		soil_pH = as.numeric(r1$pH_water),
-		soil_BS = as.numeric(r1$Satur),
-		soil_Fe = as.numeric(r1$Fe),
-		soil_Mn = as.numeric(r1$Mn),
-		soil_Cu = as.numeric(r1$Cu),
-		soil_Zn = as.numeric(r1$Zn),
-		soil_B = as.numeric(r1$B)
+		soil_K_exch = r1$K,
+		soil_Ca_exch = r1$Ca,
+		soil_Mg_exch = r1$Mg,
+		soil_CEC = r1$CEC,
+		soil_pH = r1$pH_water,
+		soil_BS = r1$Satur,
+		soil_Fe = r1$Fe,
+		soil_Mn = r1$Mn,
+		soil_Cu = r1$Cu,
+		soil_Zn = r1$Zn,
+		soil_B = r1$B
 	)
-	# depth 0-30 cm from the dataset description. N_tot percent to mg/kg. C_org is percent.
 
-	f2 <- ff[basename(ff) == "CIV_Cacao_feuilles Nguessan.xlsx"]
-	r2 <- carobiner::read.excel(f2, sheet="Feuil1")
 	d2 <- data.frame(
 		sample_id = as.character(r2$ID),
-		longitude = as.numeric(r2$Lon),
-		latitude = as.numeric(r2$Lat),
-		location = trimws(as.character(r2$region)),
-		country = "Côte d'Ivoire",
-		crop = "cocoa",
 		# Description: leaf samples collected in March 2015
 		date = "2015-03",
-		yield = as.numeric(r2$Produc),
+		yield = r2$Produc,
 		yield_part = "seed",
-		yield_moisture = 0,
-		leaf_N = as.numeric(r2$N) * 10,
-		leaf_P = as.numeric(r2$P) * 10,
-		leaf_K = as.numeric(r2$K) * 10,
-		leaf_Ca = as.numeric(r2$Ca) * 10,
-		leaf_Mg = as.numeric(r2$Mg) * 10,
+		yield_isfresh = FALSE,
+		# % -> mg/g
+		leaf_N = r2$N * 10,
+		leaf_P = r2$P * 10,
+		leaf_K = r2$K * 10,
+		leaf_Ca = r2$Ca * 10,
+		leaf_Mg = r2$Mg * 10,
 		# ppm (mg/kg) -> mg/g
-		leaf_Fe = as.numeric(r2$Fe) / 1000,
-		leaf_Mn = as.numeric(r2$Mn) / 1000,
-		leaf_B = as.numeric(r2$B) / 1000,
-		leaf_Cu = as.numeric(r2$Cu) / 1000,
-		leaf_Mo = as.numeric(r2$Mo) / 1000,
-		leaf_Zn = as.numeric(r2$Zn) / 1000
+		leaf_Fe = r2$Fe / 1000,
+		leaf_Mn = r2$Mn / 1000,
+		leaf_B = r2$B / 1000,
+		leaf_Cu = r2$Cu / 1000,
+		leaf_Mo = r2$Mo / 1000,
+		leaf_Zn = r2$Zn / 1000
 	)
 
-	d <- carobiner::bindr(d1, d2)
+	d <- merge(d1, d2, by="sample_id", all.x=TRUE)
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 	d$geo_from_source <- TRUE

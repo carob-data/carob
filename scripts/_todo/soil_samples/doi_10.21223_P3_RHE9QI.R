@@ -2,27 +2,22 @@
 # license: GPL (>=3)
 
 ## NOTES
-# One row per field. Coordinates, elevation, and the laboratory values are in 01_Data of Soil Physical and Chemical Properties.xlsx.
-# pH is a 1:1 soil-water suspension. EC is a 1:1 extract in dS/m, which is the same number as mS/cm.
-# P is Olsen (mg/kg). K is buffered-acetate extraction (mg/kg). CEC and exchangeable cations are ammonium acetate at pH 7, atomic absorption.
-# Sand, silt, and clay are Bouyoucos hydrometer percentages. The dictionary leaves those units blank.
-# The dictionary unit for exchangeable Ca is printed as "cmolc kg−2". The other cations are cmolc kg−1. Ca is stored on that same scale.
-# Location Chugay is the Dataverse geographic coverage (city). The coordinates are the sample points.
+# One row per farmer field in Chugay, Sánchez Carrión, La Libertad, Peru, sampled August 2022 (0-24 cm composite).
+# pH and EC are 1:1 soil-water (EC in dS/m = mS/cm); P is modified Olsen (mg/kg); K is buffered acetate (mg/kg); sand, silt, clay are Bouyoucos hydrometer (%).
+# CEC and exchangeable cations are ammonium acetate pH 7 (cmol(+)/kg); dictionary typos print eCa as cmolc kg-2 and eK as cmolc kg-0.
+# Dictionary Description confirms OM is soil organic matter (%) and N15 is delta-15N in per mil (‰, EA-IRMS).
 
 ## ISSUES
-# The description says soil organic carbon by Walkley-Black. The file and dictionary name that column organic matter (OM) and do not print a unit. The number is stored as soil_SOM, not converted.
-# Bulk density was measured on cores at 15 cm and 30 cm. The table has one Bd value per field, kept on the 0-24 cm chemistry row.
-# Dictionary does not give a unit for δ15N. The column is kept as soil_d15N_.
-# Some Olsen P values are above 200 mg/kg.
-# write_files: missing carob_contributor. out of bounds: soil_P where values exceed 200.
+# Abstract mentions SOC by Walkley-Black while file and dictionary report OM (%); stored as soil_SOM without conversion.
+# Bulk density cores were taken at 15 and 30 cm, but the table gives one Bd value per 0-24 cm row.
+# Three modified Olsen P values exceed terminag valid_max (200 mg/kg; max 237.4 mg/kg); kept as reported.
 
 ## NEW VARIABLES
-# soil_d15N_: nitrogen isotope ratio δ15N of dried soil. Unit is not stated in the dictionary.
+# soil_d15N: nitrogen stable isotope ratio delta-15N of dried soil by EA-IRMS, per mil (checked variables_soil.csv, variables_soillife.csv)
 
 ## NOT PROCESSED
 # 02_Data_dictionary.xlsx: variable definitions, not observations.
-# Crop-rotation and management variables named in the description are not in the workbook.
-
+# Crop-rotation and management variables named in the abstract are not present in the workbook.
 
 carob_script <- function(path) {
 
@@ -48,14 +43,14 @@ The measured variables included pH (1:1 soil–water suspension), electrical con
 		response_vars = NA,
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_date = "2026-12-13",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
+		carob_completion = 95,
 		carob_effort = 0
 	)
 
 	f <- ff[basename(ff) == "01_Data of Soil Physical and Chemical Properties.xlsx"]
-	r <- carobiner::read.excel(f)
+	r <- carobiner::read.excel(f, fix_names=TRUE)
 
 	d <- data.frame(
 		sample_id = as.character(r$ID),
@@ -66,28 +61,28 @@ The measured variables included pH (1:1 soil–water suspension), electrical con
 		# Abstract: sampled in August 2022
 		date = "2022-08",
 		soil_sample_date = "2022-08",
-		latitude = as.numeric(r$Lat),
-		longitude = as.numeric(r$Lon),
-		elevation = as.numeric(r$Elv),
+		latitude = r$Lat,
+		longitude = r$Lon,
+		elevation = r$Elv,
 		depth_top = 0,
 		depth_bottom = 24,
-		soil_pH = as.numeric(r$pH),
-		soil_EC = as.numeric(r$EC),
-		soil_SOM = as.numeric(r$OM),
-		soil_P = as.numeric(r$P),
-		soil_P_method = "Olsen",
-		soil_K = as.numeric(r$K),
-		soil_sand = as.numeric(r$Sa),
-		soil_silt = as.numeric(r$Si),
-		soil_clay = as.numeric(r$Cy),
-		soil_CEC = as.numeric(r$CEC),
-		soil_Ca_exch = as.numeric(r$eCa),
-		soil_Mg_exch = as.numeric(r$eMg),
-		soil_K_exch = as.numeric(r$eK),
-		soil_Na_exch = as.numeric(r$eNa),
-		soil_ex_acidity = as.numeric(r$eAC),
-		soil_bd = as.numeric(r$Bd),
-		soil_d15N_ = as.numeric(r$N15),
+		soil_pH = r$pH,
+		soil_EC = r$EC,
+		soil_SOM = r$OM,
+		soil_P = r$P,
+		soil_P_method = "modified Olsen",
+		soil_K = r$K,
+		soil_sand = r$Sa,
+		soil_silt = r$Si,
+		soil_clay = r$Cy,
+		soil_CEC = r$CEC,
+		soil_Ca_exch = r$eCa,
+		soil_Mg_exch = r$eMg,
+		soil_K_exch = r$eK,
+		soil_Na_exch = r$eNa,
+		soil_ex_acidity = r$eAC,
+		soil_bd = r$Bd,
+		soil_d15N = r$N15,
 		geo_from_source = TRUE,
 		on_farm = TRUE,
 		is_survey = TRUE

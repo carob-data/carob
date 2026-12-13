@@ -2,31 +2,31 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Soil survey (Oct-Nov 2014) of 96 rice fields of farm households in the Central Luzon Loop Survey (CLLS). HHCODE and PARNO are the CLLS household and parcel codes, and FSIZE (ha) is copied from the CLLS. The soil measurements are new data, not a copy of the Loop surveys, but the fields (and FSIZE) come from the Loop survey: a human should decide how to link this to the CLLS scripts and whether FSIZE duplicates them.
-# Methods from "METHODOLOGY DESCRIPTION.pdf" (Silva et al.) and Silva et al. 2017 (Eur. J. Agron. 82: 223-241, doi:10.1016/j.eja.2016.06.017, PDF included in the dataset).
-# Composite auger samples (texture by hydrometer, Walkley-Black organic C, Olsen P, NH4OAc exchangeable K, pH 1:1 water) and core samples (bulk density) are taken at different depths, so each field has two records: composite (depth from "Auger Depth", 0-15 cm) and core (5-10 cm, "Core Depth").
-# Exch. K meq/100g = cmol(+)/kg. "Region" column holds province names (adm1); "Municip" is the municipality (adm2).
-# Field observations (land use, phenology, straw management, moisture, plough pan, bund height, soil colour) are kept on the composite record.
+# Soil survey (Oct-Nov 2014) of 96 rice fields in the Central Luzon Loop Survey (CLLS), Philippines (Silva et al., 2017, doi:10.1016/j.eja.2016.06.017; PDF bundled).
+# HHCODE, PARNO, and FSIZE (ha) link to CLLS households and parcels; soil measurements are distinct from the CLLS crop/management datasets.
+# Composite auger samples (0-15 cm: hydrometer texture, Walkley-Black SOC, Olsen P, NH4OAc exch. K in meq/100g = cmol(+)/kg, 1:1 water pH) and bulk-density core samples (5-10 cm) are stored as separate records per field; 10 fields without cores have composite records only.
+# Field observations (land use, phenology, straw management, moisture, plough pan, bund height, soil colour) are stored on the composite record.
+# Region = province (adm1), Municip = municipality (adm2); Cabanatuan, Gapan, San Jose, and Urdaneta aligned to GADM 4.1 City names; Pozzorubio matches GADM 4.1 spelling.
+# Coordinates and radii are GADM 4.1 adm2 municipality centroids (geo_from_source = FALSE, 21/21 municipalities matched).
 
 ## ISSUES
-# No field coordinates in the file, although the methodology note says latitude/longitude exist: ask IRRI. Municipality centroids are used. GADM 4.1 spells Pozzorubio with two z's, so that name was not changed. Cabanatuan, Gapan, San Jose, and Urdaneta were aligned to the GADM City names.
-# The methodology note says composite samples were 0-20 cm; the data say "0 - 15". Data value used.
-# Plough pan depth has a range value "15 - 20"; kept as text in plough_pan_depth_.
-# 10 fields have no core (no bulk density); their core records have no soil data and are dropped (only the composite record remains).
-# Paper's management/yield data for these fields are in the Loop survey, not here.
-# Two composite samples have no pH, two no dry colour.
-# write_files: unknown (new) variables plough_pan_depth_, bund_height_, soil_color_dry_, straw_management_, soil_moisture_status_, n_cores_, n_auger_samples_.
-# data_organization set to "IRRI"; starter had "WUR" (first author at Wageningen) - consider "IRRI; WUR".
+# Field GPS coordinates mentioned in the methodology note are absent from the workbook; GADM municipality centroids are used.
+# Methodology note states 0-20 cm composite depth while workbook records "0 - 15"; data value used.
+# Plough pan depth includes range text "15 - 20" on 2 fields; kept as character in plough_pan_depth.
+# Two composite samples are missing pH and two are missing dry soil colour.
 
 ## NEW VARIABLES
-# plough_pan_depth_: depth of the plough pan at the sampling location, cm (text, one range value)
-# bund_height_: average height of the field bunds, cm
-# soil_color_dry_: soil colour after drying in the laboratory (soil_color is the moist colour in the field)
-# straw_management_: management of the rice straw at sampling (burnt, removed, incorporated, ...)
-# soil_moisture_status_: field moisture at sampling (aerobic, anaerobic, both)
-# n_cores_: number of core rings taken
-# n_auger_samples_: number of auger samples composited
+# soil_color_dry: air-dried laboratory soil colour (checked soil_color)
+# straw_management: rice straw management at sampling, e.g. Burnt, Removed, Incorporated (checked crop_residue, residue_management)
+# soil_moisture_status: field aerobic/anaerobic moisture status at sampling (checked variables_soil.csv, values_soil_moisture_status.csv)
+# plough_pan_depth: depth to plough pan, cm, character due to "15 - 20" range (checked soil_depth, land_prep_depth)
+# bund_height: average height of field bunds, cm (checked variables_soil.csv, variables_crop.csv)
+# n_auger_samples: number of auger subsamples composited (checked variables_soil.csv)
+# n_cores: number of core rings sampled for bulk density (checked variables_soil.csv)
 
+## NOT PROCESSED
+# Auger_B: derived auger sampling density (#/ha = Auger_A / FSIZE).
+# METHODOLOGY DESCRIPTION.pdf, Project Description.docx, Silva et al. (2017).pdf: documentation and paper, not observation tables.
 
 carob_script <- function(path) {
 
@@ -50,62 +50,61 @@ The objective of the study was to decompose the rice yield gap into an efficienc
 		response_vars = NA,
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_date = "2026-12-13",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
+		carob_completion = 90,
 		carob_effort = 0
 	)
 
 	f <- ff[basename(ff) == "DATA SOIL SURVEY CLLS_FINAL.xlsx"]
-	r <- carobiner::read.excel(f, sheet="Summary Data", na="NA")
-	# first row holds units
-	r <- r[-1, ]
+	r <- carobiner::read.excel(f, sheet="Summary Data", na="NA", fix_names=TRUE)
 
-	lu <- tolower(r[["Land Use"]])
+	# Row 1 holds unit strings; observations start at row 2
+	i <- seq(2, nrow(r))
+	lu <- tolower(r$Land.Use[i])
 	d1 <- data.frame(
-		sample_id = paste0(r$ID, "_composite"),
-		hhid = as.character(r$HHCODE),
-		field_id = as.character(r$PARNO),
-		field_size = as.numeric(r$FSIZE),
-		adm1 = r$Region,
-		adm2 = r$Municip,
-		date = as.character(as.Date(r[["Sampling Date"]], format="%d.%m.%Y")),
-		depth_top = as.numeric(sub(" - .*", "", r[["Auger Depth"]])),
-		depth_bottom = as.numeric(sub(".* - ", "", r[["Auger Depth"]])),
-		soil_clay = as.numeric(r$Clay),
-		soil_silt = as.numeric(r$Silt),
-		soil_sand = as.numeric(r$Sand),
-		soil_SOC = as.numeric(r[["Org. C"]]),
-		soil_P = as.numeric(r[["Olsen-P"]]),
+		sample_id = paste0(r$ID[i], "_composite"),
+		hhid = as.character(r$HHCODE[i]),
+		field_id = as.character(r$PARNO[i]),
+		field_size = as.numeric(r$FSIZE[i]),
+		adm1 = r$Region[i],
+		adm2 = r$Municip[i],
+		date = as.character(as.Date(r$Sampling.Date[i], format="%d.%m.%Y")),
+		depth_top = as.numeric(sub(" - .*", "", r$Auger.Depth[i])),
+		depth_bottom = as.numeric(sub(".* - ", "", r$Auger.Depth[i])),
+		soil_clay = as.numeric(r$Clay[i]),
+		soil_silt = as.numeric(r$Silt[i]),
+		soil_sand = as.numeric(r$Sand[i]),
+		soil_SOC = as.numeric(r$Org.C[i]),
+		soil_P = as.numeric(r$Olsen.P[i]),
 		soil_P_method = "Olsen",
-		soil_K_exch = as.numeric(r[["Exch. K"]]),
-		soil_pH = as.numeric(r[["pH H2O"]]),
-		soil_color = r$Color_BD,
-		soil_color_dry_ = r$Color_AD,
+		soil_K_exch = as.numeric(r$Exch.K[i]),
+		soil_pH = as.numeric(r$pH.H2O[i]),
+		soil_color = r$Color_BD[i],
+		soil_color_dry = r$Color_AD[i],
 		land_use = lu,
-		crop = ifelse(lu %in% c("rice", "maize", "melon"), lu, NA),
-		growth_stage = r$Phenology,
-		straw_management_ = r[["Rice Straw"]],
-		soil_moisture_status_ = r$Moisture,
-		plough_pan_depth_ = r[["Plough Pan"]],
-		bund_height_ = as.numeric(r[["Bund Height"]]),
-		n_auger_samples_ = as.numeric(r$Auger_A)
+		crop = ifelse(lu %in% c("rice", "maize", "melon"), lu, NA_character_),
+		growth_stage = r$Phenology[i],
+		straw_management = r$Rice.Straw[i],
+		soil_moisture_status = r$Moisture[i],
+		plough_pan_depth = r$Plough.Pan[i],
+		bund_height = as.numeric(r$Bund.Height[i]),
+		n_auger_samples = as.numeric(r$Auger_A[i])
 	)
 
-	core <- !is.na(r[["BD_50%"]])
-	rc <- r[core, ]
+	ic <- i[!is.na(r$BD_50pct[i])]
 	d2 <- data.frame(
-		sample_id = paste0(rc$ID, "_core"),
-		hhid = as.character(rc$HHCODE),
-		field_id = as.character(rc$PARNO),
-		field_size = as.numeric(rc$FSIZE),
-		adm1 = rc$Region,
-		adm2 = rc$Municip,
-		date = as.character(as.Date(rc[["Sampling Date"]], format="%d.%m.%Y")),
-		depth_top = as.numeric(sub(" - .*", "", rc[["Core Depth"]])),
-		depth_bottom = as.numeric(sub(".* - ", "", rc[["Core Depth"]])),
-		soil_bd = as.numeric(rc[["BD_50%"]]),
-		n_cores_ = as.numeric(rc$Core)
+		sample_id = paste0(r$ID[ic], "_core"),
+		hhid = as.character(r$HHCODE[ic]),
+		field_id = as.character(r$PARNO[ic]),
+		field_size = as.numeric(r$FSIZE[ic]),
+		adm1 = r$Region[ic],
+		adm2 = r$Municip[ic],
+		date = as.character(as.Date(r$Sampling.Date[ic], format="%d.%m.%Y")),
+		depth_top = as.numeric(sub(" - .*", "", r$Core.Depth[ic])),
+		depth_bottom = as.numeric(sub(".* - ", "", r$Core.Depth[ic])),
+		soil_bd = as.numeric(r$BD_50pct[ic]),
+		n_cores = as.numeric(r$Core[ic])
 	)
 
 	d <- carobiner::bindr(d1, d2)
@@ -114,15 +113,14 @@ The objective of the study was to decompose the rice yield gap into an efficienc
 	d$trial_id <- paste(d$hhid, d$field_id, sep="_")
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	# Cabanatuan is the GADM name Cabanatuan City
+
+	# Align municipality names to GADM 4.1
 	d$adm2[which(d$adm1 == "Nueva Ecija" & d$adm2 == "Cabanatuan")] <- "Cabanatuan City"
-	# Gapan is the GADM name Gapan City
 	d$adm2[which(d$adm1 == "Nueva Ecija" & d$adm2 == "Gapan")] <- "Gapan City"
-	# San Jose is the GADM name San Jose City
 	d$adm2[which(d$adm1 == "Nueva Ecija" & d$adm2 == "San Jose")] <- "San Jose City"
-	# Urdaneta is the GADM name Urdaneta City
 	d$adm2[which(d$adm1 == "Pangasinan" & d$adm2 == "Urdaneta")] <- "Urdaneta City"
-	# Coordinates are the GADM point-radius centroid of the municipality.
+
+	# GADM 4.1 adm2 municipality centroids and enclosing radii (m)
 	geo <- data.frame(
 		adm1 = c("Bulacan", "Bulacan", "La Union", "Nueva Ecija", "Nueva Ecija", "Nueva Ecija", "Nueva Ecija", "Nueva Ecija", "Nueva Ecija", "Nueva Ecija", "Pangasinan", "Pangasinan", "Pangasinan", "Pangasinan", "Pangasinan", "Pangasinan", "Pangasinan", "Pangasinan", "Tarlac", "Tarlac", "Tarlac"),
 		adm2 = c("San Miguel", "San Rafael", "Rosario", "Bongabon", "Cabanatuan City", "Gapan City", "San Jose City", "San Leonardo", "Santo Domingo", "Talavera", "Pozzorubio", "Rosales", "Santa Maria", "Sison", "Tayug", "Umingan", "Urdaneta City", "Villasis", "Moncada", "San Manuel", "Tarlac City"),

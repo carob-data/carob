@@ -2,26 +2,22 @@
 # license: GPL (>=3)
 
 ## NOTES
-# TAMASA Tanzania baseline yield survey soil samples, 2015. Revised_Data is the data sheet. Raw_Data is empty.
-# The dictionary: total C and total N are percent by weight, pH is in water, and Mehlich 3 nutrients are mg/kg.
-# EC.S is labelled dS/m in the Variables sheet, but the values (33.5-240.5, median 69.8) are clearly uS/cm (consistent with other AfSIS/TAMASA EC.S datasets; 240 dS/m would be >4x seawater); converted to mS/cm (/ 1000).
-# Total N percent is stored as soil_N_total in mg/kg (percent * 10000).
-# Latitude and longitude are decimal degrees in the file. GPS_Precision is meters.
-# Depth uses an en dash, for example 0-20 cm and 20-50 cm.
-# The description also names the Northern zone. This table has Eastern and Southern Highlands only.
+# TAMASA Tanzania baseline yield survey soil samples (2015); Revised_Data sheet is used (Raw_Data is empty).
+# Variables sheet: total C and total N are %, pH is in water, and Mehlich-3 nutrients (Al, Ca, S, Mn, P, Zn, K, Mg, Na, Fe, B) are mg/kg.
+# EC.S is labelled dS/m in the Variables sheet, but values (33.5-240.5, median 69.8) are uS/cm (consistent with AfSIS/TAMASA EC.S); converted to mS/cm (/ 1000).
+# Total N (%) -> soil_N_total (mg/kg, * 10000); GPS_Precision is m; Depth strings (en dash, 0-20 and 20-50 cm) are parsed into depth_top and depth_bottom.
+# Abstract mentions Northern zone, but Revised_Data contains Eastern and Southern Highlands zones only.
 
 ## ISSUES
-# Some calcium values exceed terminag valid_max (up to 29959 mg/kg); left as recorded.
-# write_files: unknown variable zone_; out of bounds soil_Ca (14.268, 29959.1).
+# Soil Ca exceeds terminag valid_max on calcareous samples (up to 29959 mg/kg); kept as reported.
 
 ## NEW VARIABLES
-# zone_: survey zone named in the file (Eastern, Southern Highlands). It is not an administrative unit.
+# zone: TAMASA survey agro-ecological zone (Eastern, Southern Highlands; checked adm1, location, site)
 
 ## NOT PROCESSED
-# Farmer name.
-# Laboratory ID, which is missing on some rows. sample_id is the sample QR code plus depth.
-# Metadata, Variables, and Data_History sheets.
-
+# Fname: farmer personal name (PII).
+# LabID: laboratory ID missing on several rows (sample_id uses SSID + depth).
+# Metadata, Variables, Raw_Data (empty), Data_History sheets.
 
 carob_script <- function(path) {
 
@@ -42,75 +38,59 @@ This dataset consists of soil data from Baseline Yield Survey conducted in South
 		design = NA,
 		data_type = "survey",
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_date = "2026-12-13",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 80,
+		carob_completion = 85,
 		carob_effort = 0
 	)
 
 	f <- ff[basename(ff) == "TAMASA_BYS_2015_Soil_Data.xlsx"]
-	r <- carobiner::read.excel(f, sheet="Revised_Data")
+	r <- carobiner::read.excel(f, sheet="Revised_Data", fix_names=TRUE)
 
-	num <- function(x) {
-		if (is.numeric(x)) return(x)
-		x <- trimws(as.character(x))
-		x[!nzchar(x)] <- NA_character_
-		as.numeric(x)
-	}
-	place <- function(x) {
-		x <- trimws(as.character(x))
-		x <- gsub("_", " ", x, fixed=TRUE)
-		x[!nzchar(x)] <- NA_character_
-		ok <- !is.na(x)
-		if (any(ok)) x[ok] <- carobiner::fix_name(x[ok], "title")
-		x
-	}
 	parts <- strsplit(as.character(r$Depth), "[^0-9.]+")
-	top <- as.numeric(sapply(parts, function(z) z[1]))
-	bot <- as.numeric(sapply(parts, function(z) z[2]))
-
+	top <- as.numeric(vapply(parts, function(z) z[1], ""))
+	bot <- as.numeric(vapply(parts, function(z) z[2], ""))
 	when <- carobiner::parse_dates(r$Date, order="dmy")
 
-	ssid <- trimws(as.character(r$SSID))
-	id <- paste(ssid, top, bot, sep="_")
-	seqn <- ave(seq_len(length(id)), id, FUN=seq_along)
+	id <- paste(trimws(as.character(r$SSID)), top, bot, sep="_")
+	seqn <- ave(seq_along(id), id, FUN=seq_along)
 	dup <- duplicated(id) | duplicated(id, fromLast=TRUE)
 	id[dup] <- paste(id[dup], seqn[dup], sep="_")
 
 	d <- data.frame(
 		sample_id = id,
-		country = place(r$Country),
-		zone_ = place(r$Zone),
-		adm1 = place(r$Region),
-		adm2 = place(r$District),
-		adm3 = place(r$Ward),
-		location = place(r$Village),
-		latitude = num(r$Latitude),
-		longitude = num(r$Longitude),
-		elevation = num(r$Altitude),
-		geo_uncertainty = num(r$GPS_Precision),
+		country = carobiner::fix_name(trimws(r$Country), "title"),
+		zone = carobiner::fix_name(trimws(r$Zone), "title"),
+		adm1 = carobiner::fix_name(trimws(r$Region), "title"),
+		adm2 = carobiner::fix_name(gsub("_", " ", trimws(r$District), fixed=TRUE), "title"),
+		adm3 = carobiner::fix_name(gsub("_", " ", trimws(r$Ward), fixed=TRUE), "title"),
+		location = carobiner::fix_name(gsub("_", " ", trimws(r$Village), fixed=TRUE), "title"),
+		latitude = r$Latitude,
+		longitude = r$Longitude,
+		elevation = r$Altitude,
+		geo_uncertainty = r$GPS_Precision,
 		depth_top = top,
 		depth_bottom = bot,
 		date = when,
 		soil_sample_date = when,
-		soil_C_total = num(r$C),
-		soil_pH = num(r$pH),
-		soil_Al = num(r$Al),
-		soil_Ca = num(r$Ca),
-		# EC.S values (33-241) are uS/cm despite "dS/m" typo in Variables sheet; / 1000 -> mS/cm
-		soil_EC = num(r$EC.S) / 1000,
-		soil_S = num(r$S),
-		soil_Mn = num(r$Mn),
-		soil_P = num(r$P),
+		soil_C_total = r$C,
+		soil_pH = r$pH,
+		soil_Al = r$Al,
+		soil_Ca = r$Ca,
+		# EC.S values (33.5-240.5) are uS/cm despite "dS/m" label in Variables sheet; / 1000 -> mS/cm
+		soil_EC = r$EC.S / 1000,
+		soil_S = r$S,
+		soil_Mn = r$Mn,
+		soil_P = r$P,
 		soil_P_method = "Mehlich 3",
-		soil_Zn = num(r$Zn),
-		soil_K = num(r$K),
-		soil_Mg = num(r$Mg),
-		soil_Na = num(r$Na),
-		soil_Fe = num(r$Fe),
-		soil_B = num(r$B),
-		# Dictionary: total N is percent by weight. soil_N_total is mg/kg.
-		soil_N_total = num(r$N) * 10000,
+		soil_Zn = r$Zn,
+		soil_K = r$K,
+		soil_Mg = r$Mg,
+		soil_Na = r$Na,
+		soil_Fe = r$Fe,
+		soil_B = r$B,
+		# Variables sheet: total N is % by weight -> mg/kg
+		soil_N_total = r$N * 10000,
 		on_farm = TRUE,
 		is_survey = TRUE,
 		geo_from_source = TRUE

@@ -2,26 +2,24 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Wet chemistry for 160 samples from the Western Kenya Integrated Ecosystem Management Project. The title places the work in western Kenya.
-# Total carbon and acidified carbon are percent. Acidified carbon is soil_SOC. Total nitrogen is percent and is stored as mg/kg (percent * 10000).
-# pH is a 1:1 soil:water suspension. Al, B, Cu, Fe, Mn, P, S, and Zn are Mehlich-3 extracts in mg/kg. Exchangeable Ca, Mg, K, Na, and acidity are cmolc/kg.
-# Electric conductivity is dS/m, the same number as mS/cm.
-# Sila, Shepherd, and Pokhariyal (Geoderma Regional, 2017) and Sila (2016) describe these samples. Plots follow the Land Degradation Surveillance Framework in lower and middle Nyando, lower and middle Yala, and lower Nzoia, at 0-20 cm and 20-50 cm.
-# The wet chemistry file has no depth, site, or coordinate column. Samples come in consecutive SSN pairs, one pair for the two depths, and the file does not say which member is the topsoil.
-# Units are from Table 1 of Sila (2016), whose ranges match this file.
-# Infrared MIR.csv has one absorbance at each wavenumber. The column names run from about 600 to 7500 cm-1. The long table is sample_id, wavenumber, and absorbance.
+# Wet chemistry (160 samples) and MIR spectra (160 samples, 158 overlapping SSNs) from the Western Kenya Integrated Ecosystem Management Project (Sila et al., 2017, doi:10.1016/j.geodrs.2017.04.003).
+# Total C and acidified C (soil_SOC) are %; Total N (%) -> soil_N_total (mg/kg, * 10000); pH is 1:1 water; EC is dS/m (= mS/cm).
+# Al, B, Cu, Fe, Mn, P, S, Zn are Mehlich-3 (mg/kg); exchangeable Ca, Mg, K, Na, and acidity are cmolc/kg (units confirmed against Sila 2016 Table 1).
+# Infrared MIR.csv absorbance spectra (~600-7500 cm-1) are stored in long format (record_id, wavenumber, absorbance).
+# Approximate Western Kenya study-area centroid (Nyando, Yala, Nzoia basins; geo_from_source = FALSE, geo_uncertainty = 60000 m) is used.
 
 ## ISSUES
-# The site table cannot be joined: it has no SSN, and its Northing/Easting columns mix scales without CRS. Approximate Western Kenya basin centroid (Nyando, Yala, Nzoia; geo_from_source = FALSE) is used.
-# Phosphorus above 200 mg/kg is kept as reported.
-# Two spectra, 2248_545 and 2248_546, have no wet chemistry row. Two wet chemistry rows, 2248_563 and 2248_564, have no spectrum.
-# write_files: out of bounds soil_P (1, 467); time/depth (long table is MIR spectra indexed by wavenumber).
+# Site table has no shared SSN and mixes coordinate scales without CRS, so samples cannot be joined to plot GPS.
+# Two MIR spectra (2248_545, 2248_546) lack wet chemistry and two wet-chemistry samples (2248_563, 2248_564) lack MIR spectra.
+# Mehlich-3 soil_P reaches 467 mg/kg (above terminag valid_max 200 mg/kg); kept as reported.
+
+## MISSING
+# on_farm: land-use/cultivation flag is in the unjoinable site table.
+# depth_top, depth_bottom: samples are 0-20 cm and 20-50 cm SSN pairs (Sila et al., 2017), but the file does not label which SSN is topsoil.
 
 ## NOT PROCESSED
-# Wkiemp site characteristics.csv. Land use, field texture, slope, elevation, Northing, and Easting. No shared sample id.
-# Acidified nitrogen, the sum of exchangeable bases, the exchangeable sodium ratio, the exchangeable sodium percentage, and the Ca:Mg ratio.
-# Wkiemp site chracteristics.csv: not read. columns: Key, ID, Alternative Block, Site, Cluster, Plot, Date, Photo ID, Northing, Easting, Elevation, Pos error, .... Observation records are missing from d until this file is standardized.
-
+# Wkiemp site chracteristics.csv: LDSF plot metadata with no SSN key to link to Wet Chemistry.csv or Infrared MIR.csv.
+# Acidified nitrogen, sum of exchangeable bases, exchangeable sodium ratio/percentage, and Ca:Mg ratio (derived indices).
 
 carob_script <- function(path) {
 
@@ -42,75 +40,72 @@ Data for soil samples collected from WKIEMP project and analyzed at ICRAF using 
 		treatment_vars = NA,
 		response_vars = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_date = "2026-12-13",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 75,
 		carob_effort = 0
 	)
 
-	f <- ff[basename(ff) == "Wet Chemistry.csv"]
-	r <- read.csv(f, na.strings = c("", "NA"))
+	f1 <- ff[basename(ff) == "Wet Chemistry.csv"]
+	f2 <- ff[basename(ff) == "Infrared MIR.csv"]
+
+	r1 <- read.csv(f1, na.strings=c("", "NA"))
+	r2 <- read.csv(f2, check.names=FALSE, na.strings=c("", "NA"))
 
 	# Approximate Western Kenya study-area centroid (lower/middle Nyando, Yala, and lower Nzoia basins; Sila et al. 2017)
-	d <- data.frame(
-		sample_id = as.character(r$SSN),
+	d1 <- data.frame(
+		sample_id = as.character(r1$SSN),
 		country = "Kenya",
 		location = "Western Kenya",
 		latitude = -0.09,
 		longitude = 34.76,
 		geo_uncertainty = 60000,
 		geo_from_source = FALSE,
-		soil_N_total = r$Total_Nitrogen * 10000,
-		soil_C_total = r$Total_Carbon,
-		soil_SOC = r$Carbon.acid,
-		soil_pH = r$pH,
-		soil_Al = r$Al,
-		soil_B = r$B,
-		soil_Cu = r$Cu,
-		soil_Fe = r$Fe,
-		soil_Mn = r$Mn,
-		soil_P = r$P,
-		soil_P_method = "Mehlich 3",
-		soil_S = r$S,
-		soil_Zn = r$Zn,
-		soil_Na_exch = r$ExNa,
-		soil_Ca_exch = r$ExCa,
-		soil_Mg_exch = r$ExMg,
-		soil_K_exch = r$ExK,
-		soil_EC = r$Ecd,
-		soil_ex_acidity = r$ExAc,
-		is_survey = TRUE,
-		on_farm = NA
-	)
-	d$soil_P_method[is.na(d$soil_P)] <- NA_character_
-
-	f1 <- ff[basename(ff) == "Infrared MIR.csv"]
-	r1 <- read.csv(f1, check.names=FALSE, na.strings=c("", "NA"))
-	ssn <- as.character(r1$SSN)
-	miss <- ssn[!ssn %in% d$sample_id]
-	if (length(miss)) {
-		add <- d[seq_along(miss), ]
-		add[] <- NA
-		add$sample_id <- miss
-		add$country <- "Kenya"
-		add$location <- "Western Kenya"
-		add$latitude <- -0.09
-		add$longitude <- 34.76
-		add$geo_uncertainty <- 60000
-		add$geo_from_source <- FALSE
-		add$is_survey <- TRUE
-		d <- rbind(d, add)
-	}
-	d$record_id <- as.integer(seq_len(nrow(d)))
-
-	wave <- as.numeric(sub("^w", "", names(r1)[-1]))
-	absb <- as.vector(as.matrix(r1[, -1]))
-	n <- nrow(r1)
-	long <- data.frame(
-		record_id = d$record_id[match(rep(ssn, times=length(wave)), d$sample_id)],
-		wavenumber = rep(wave, each=n),
-		absorbance = absb
+		# % -> mg/kg
+		soil_N_total = r1$Total_Nitrogen * 10000,
+		soil_C_total = r1$Total_Carbon,
+		soil_SOC = r1$Carbon.acid,
+		soil_pH = r1$pH,
+		soil_Al = r1$Al,
+		soil_B = r1$B,
+		soil_Cu = r1$Cu,
+		soil_Fe = r1$Fe,
+		soil_Mn = r1$Mn,
+		soil_P = r1$P,
+		soil_P_method = ifelse(is.na(r1$P), NA_character_, "Mehlich 3"),
+		soil_S = r1$S,
+		soil_Zn = r1$Zn,
+		soil_Na_exch = r1$ExNa,
+		soil_Ca_exch = r1$ExCa,
+		soil_Mg_exch = r1$ExMg,
+		soil_K_exch = r1$ExK,
+		soil_EC = r1$Ecd,
+		soil_ex_acidity = r1$ExAc,
+		is_survey = TRUE
 	)
 
-	carobiner::write_files(path, meta, d, long)
+	ssn2 <- as.character(r2$SSN)
+	miss <- ssn2[!ssn2 %in% d1$sample_id]
+	d2 <- data.frame(
+		sample_id = miss,
+		country = "Kenya",
+		location = "Western Kenya",
+		latitude = -0.09,
+		longitude = 34.76,
+		geo_uncertainty = 60000,
+		geo_from_source = FALSE,
+		is_survey = TRUE
+	)
+
+	d <- carobiner::bindr(d1, d2)
+	d$record_id <- seq_len(nrow(d))
+
+	wave <- as.numeric(sub("^w", "", names(r2)[-1]))
+	dlong <- data.frame(
+		record_id = d$record_id[match(rep(ssn2, times=length(wave)), d$sample_id)],
+		wavenumber = rep(wave, each=nrow(r2)),
+		absorbance = as.vector(as.matrix(r2[, -1]))
+	)
+
+	carobiner::write_files(path, meta, d, long=dlong)
 }

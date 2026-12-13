@@ -2,29 +2,32 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Soil fertility under maca, fallow, native grassland, and cultivated pasture in the Junín department, Peru (Lake Junín / Chinchaycocha basin).
-# X and Y are UTM Zone 18S (WGS84, EPSG:32718); converted to decimal longitude/latitude (verified: -76.21 to -75.87 E, -11.38 to -10.99 S, Junín).
-# TOC is percent -> soil_SOC. TN is percent -> soil_N_total (mg/kg = % * 10000). Bray-1 P is mg/kg -> soil_P (soil_P_method = "Bray1").
-# Exchangeable Ca, Mg, K, Na, Al+H, and CEC are cmol(+)/kg. Slope is in degrees -> land_slope; Cover is % -> ground_cover.
-# Where Fertilization is "No", OM_used = FALSE, OM_amount = 0, OM_type = "none". "Did not answer" is left NA. Manure rate is Mg/ha/yr -> kg/ha (* 1000).
-# Maca yield is the farmer's approximate yield from the previous season, Mg/ha/year, stored as kg/ha in maca_yield_ (maca is not yet in values_crop.csv).
+# Soil fertility under maca, fallow, native grassland, and cultivated pasture in the Lake Junín / Chinchaycocha basin, Peru (Rolando et al., 2018, doi:10.2136/sssaj2017.07.0238).
+# X and Y are WGS84 UTM Zone 18S (EPSG:32718), converted to decimal degrees (-76.21 to -75.87 E, -11.38 to -10.99 S).
+# TOC (%) -> soil_SOC; TN (%) -> soil_N_total (mg/kg, * 10000); Bray-1 P (mg/kg) -> soil_P (Bray1); Ca, Mg, K, Na, Al+H, CEC are cmol(+)/kg (NH4OAc pH 7).
+# Soil D15N and D13SOC (IRMS, per mil) are stored as soil_d15N and soil_d13C; Slope (degrees) -> land_slope; Cover (%) -> ground_cover.
+# Where Fertilization is "No", OM_used = FALSE, OM_amount = 0, OM_type = "none"; "Did not answer" is NA. Manure rate (Mg/ha/yr) -> kg/ha (* 1000).
+# Maca.yield (Mg/ha/yr, farmer estimate for previous season on 8 maca plots) -> yield (kg/ha, * 1000) with crop = "maca" and yield_part = "roots".
 
 ## ISSUES
-# Bray-1 P above 200 mg/kg is kept as reported.
-# "Sheep manure" is mapped to "animal dung" in OM_type (raw label preserved in manure_type_), since fresh sheep manure is not yet in values_OM.csv.
-# write_files: unknown variables manure_type_, maca_yield_; out of bounds soil_P (0.867, 517.219).
-
-## NOT PROCESSED
-# NH4-N and NO3-N: 14-day incubation mineralization rates in ug/cm2/day, not soil concentrations.
-# Carbonates: presence dummy with no unit.
-# D15N, TOC:N ratio, D13SOC, N15.R, WSA, pot-experiment guineagrass biomass (BG/AG/Total biomass, Ntotal).
-# Land use years.
-# Data_dictionary.xls: codebook, not an observation table.
+# Sampling depth for chemical analyses is not stated in the data dictionary (bulk density core is 15-20 cm).
+# Bray-1 P (max 517.2 mg/kg) and total N (max 10860 mg/kg) exceed terminag maxima on organic-rich/manured Puna soils; kept as reported.
+# "maca" (crop) and "sheep manure" (OM_type) are not yet in terminag controlled vocabularies; kept as exact terms.
 
 ## NEW VARIABLES
-# manure_type_: raw fertilization/manure label (Sheep manure, Guano manure, Chicken manure)
-# maca_yield_: approximate maca yield of the previous season, kg/ha (empty where land use is not maca)
+# case_study: maca cropping system or cultivated pasture study system (checked land_use, crop_system, treatment)
+# soil_d15N: soil nitrogen stable isotope ratio delta-15N by IRMS, per mil (checked variables_soil.csv, variables_soillife.csv)
+# soil_d13C: soil organic carbon stable isotope ratio delta-13C by IRMS, per mil (checked variables_soil.csv, variables_soillife.csv)
 
+## NOT PROCESSED
+# Paires: paired-plot ANOVA block label.
+# Land use years: years under current land use.
+# Carbonates: presence dummy (Yes/No) with no quantitative unit.
+# NH4-N and NO3-N: 14-day incubation mineralization rates (ug/cm2/day), not soil concentrations.
+# TOC:N ratio: derived ratio of already-mapped TOC and TN.
+# WSA: soil water stable aggregates (%).
+# BG biomass, AG biomass, Total biomass, Ntotal, N15.R: greenhouse pot-experiment guineagrass bioassay (g/pot).
+# Data_dictionary.xls: codebook, not an observation table.
 
 carob_script <- function(path) {
 
@@ -38,23 +41,26 @@ Replication data for: Land Use Effects on Soil Fertility and Nutrient Cycling in
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
 		data_organization = "CIP",
-		publication = NA,
+		publication = "doi:10.2136/sssaj2017.07.0238",
 		project = NA,
 		design = NA,
 		data_type = "survey",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_date = "2026-12-13",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 65,
+		carob_completion = 70,
 		carob_effort = 0
 	)
+
+	f <- ff[basename(ff) == "Database_fertility.csv"]
+	r <- read.csv(f, check.names=FALSE)
 
 	# Inverse Transverse Mercator (WGS84 UTM Zone 18S -> decimal lon/lat)
 	utm18s_to_ll <- function(x, y) {
 		a <- 6378137.0
-		f <- 1 / 298.257223563
-		e2 <- 2 * f - f^2
+		fl <- 1 / 298.257223563
+		e2 <- 2 * fl - fl^2
 		ep2 <- e2 / (1 - e2)
 		k0 <- 0.9996
 		lon0 <- -75 * pi / 180
@@ -79,9 +85,6 @@ Replication data for: Land Use Effects on Soil Fertility and Nutrient Cycling in
 		data.frame(longitude = lon * 180 / pi, latitude = lat * 180 / pi)
 	}
 
-	f <- ff[basename(ff) == "Database_fertility.csv"]
-	r <- read.csv(f, check.names=FALSE)
-
 	ll <- utm18s_to_ll(as.numeric(r$X), as.numeric(r$Y))
 	qty <- trimws(as.character(r[["Fertilization quantity"]]))
 	qty[qty %in% c("Did not answer", "NA", "")] <- NA_character_
@@ -90,13 +93,13 @@ Replication data for: Land Use Effects on Soil Fertility and Nutrient Cycling in
 	rate[which(fert == "No")] <- 0
 	manure <- trimws(as.character(r[["Fertilization type"]]))
 	manure[manure %in% c("No", "NA", "")] <- NA_character_
-	om_map <- c("Guano manure" = "guano", "Chicken manure" = "poultry manure", "Sheep manure" = "animal dung")
+	om_map <- c("Guano manure" = "guano", "Chicken manure" = "poultry manure", "Sheep manure" = "sheep manure")
 	om_type <- unname(om_map[manure])
 	om_type[which(fert == "No")] <- "none"
 
-	maca <- as.numeric(r$Maca.yield) * 1000
 	land <- trimws(as.character(r[["Land use"]]))
-	maca[which(land != "Maca cropland")] <- NA_real_
+	yld <- as.numeric(r$Maca.yield) * 1000
+	yld[which(land != "Maca cropland")] <- NA_real_
 
 	d <- data.frame(
 		trial_id = "Junin_puna_fertility",
@@ -107,13 +110,15 @@ Replication data for: Land Use Effects on Soil Fertility and Nutrient Cycling in
 		longitude = round(ll$longitude, 5),
 		latitude = round(ll$latitude, 5),
 		land_use = land,
+		case_study = trimws(as.character(r[["Case Study"]])),
 		land_slope = as.numeric(r$Slope),
 		ground_cover = as.numeric(r$Cover),
+		crop = ifelse(land == "Maca cropland", "maca", NA_character_),
+		yield = yld,
+		yield_part = ifelse(!is.na(yld), "roots", NA_character_),
 		OM_used = ifelse(fert == "Yes", TRUE, ifelse(fert == "No", FALSE, NA)),
 		OM_type = om_type,
 		OM_amount = rate * 1000,
-		manure_type_ = manure,
-		maca_yield_ = maca,
 		soil_pH = as.numeric(r$pH),
 		soil_sand = as.numeric(r$Sand),
 		soil_silt = as.numeric(r$Silt),
@@ -121,6 +126,8 @@ Replication data for: Land Use Effects on Soil Fertility and Nutrient Cycling in
 		soil_bd = as.numeric(r[["Bulk density"]]),
 		soil_SOC = as.numeric(r$TOC),
 		soil_N_total = as.numeric(r$TN) * 10000,
+		soil_d15N = as.numeric(r$D15N),
+		soil_d13C = as.numeric(r$D13SOC),
 		soil_P = as.numeric(r[["Bray1-P"]]),
 		soil_P_method = "Bray1",
 		soil_CEC = as.numeric(r$CEC),

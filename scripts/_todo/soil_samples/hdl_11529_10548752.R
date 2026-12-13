@@ -2,31 +2,19 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Soil enzyme activities after 7 years of climate-smart agriculture (CSA) practices in cereal-based systems at ICAR-CSSRI, Karnal, Haryana, India (Datta et al., 2021, J. Indian Soc. Soil Sci. 69(1): 86-95, doi:10.5958/0974-0228.2021.00024.4; PDF bundled in deposit).
-# Site details from Materials and Methods: ICAR-CSSRI experimental farm, Karnal, Haryana, India (29.7058 N, 76.9555 E; paper prints 29°70' N, 76°95' E as decimal-degree typo). Soil samples taken at 0-15 cm depth across 4 wheat growth stages during the 2016-17 wheat season.
-# Treatments (Sc1-Sc6, Table 1 of paper):
-#   Sc1: Farmer's practice (CT rice-wheat-fallow, residues removed)
-#   Sc2: Partial CA rice-wheat-mungbean (CT rice, ZT wheat/mungbean, residues retained)
-#   Sc3: Partial CSA rice-wheat-mungbean (ZT DSR-ZT wheat-ZT mungbean, residues retained)
-#   Sc4: Partial CSA maize-wheat-mungbean (ZT maize-ZT wheat-ZT mungbean, residues retained)
-#   Sc5: Full CSA rice-wheat-mungbean (Sc3 + subsurface drip irrigation)
-#   Sc6: Full CSA maize-wheat-mungbean (Sc4 + subsurface drip irrigation)
-# Stage codes a-d correspond to wheat growth stages S1-S4 (before sowing, maximum tillering, panicle initiation, after harvest), verified against Table 2 DHA means.
-# Rhizosphere codes r/nr = rhizosphere / non-rhizosphere soil.
-# Sheet " PHOSPHATASE" is alkaline phosphatase (Table 3 of paper).
-# Enzyme units (Tables 2-3, Figs 1-4): dehydrogenase = ug TPF/g soil/h; acid phosphatase, alkaline phosphatase, beta-glucosidase, arylsulphatase = ug PNP/g soil/h; fluorescein diacetate hydrolase = ug fluorescein/g soil/h; urease = ug urea/g soil/h; cellulase = ug glucose/g soil/h.
-
-## ISSUES
-# write_files: unknown variables rhizosphere_, soil_microbial_activity_unit_.
+# Soil enzyme activities after 7 years of climate-smart agriculture (CSA) at ICAR-CSSRI, Karnal, Haryana, India (Datta et al., 2021, doi:10.5958/0974-0228.2021.00024.4; PDF bundled).
+# Site details from Methods: ICAR-CSSRI experimental farm, Karnal (29.7058 N, 76.9555 E, geo_uncertainty = 1000 m; paper prints 29°70' N, 76°95' E decimal-degree typo); 0-15 cm depth across 4 wheat growth stages during 2016-17.
+# Treatments (Sc1-Sc6, Table 1): Sc1 CT rice-wheat-fallow; Sc2 partial CA rice-wheat-mungbean; Sc3 partial CSA ZT rice-wheat-mungbean; Sc4 partial CSA ZT maize-wheat-mungbean; Sc5 full CSA Sc3+SDI; Sc6 full CSA Sc4+SDI.
+# Stage codes a-d = before sowing, maximum tillering, panicle initiation, harvest (verified against Table 2 DHA means); r/nr = rhizosphere / non-rhizosphere; sheet " PHOSPHATASE" is alkaline phosphatase (Table 3).
+# Enzyme units (Tables 2-3, Figs 1-4): dehydrogenase = ug TPF/g soil/h; acid/alkaline phosphatase, beta-glucosidase, arylsulphatase = ug PNP/g soil/h; FDA hydrolase = ug fluorescein/g soil/h; urease = ug urea/g soil/h; cellulase = ug glucose/g soil/h.
 
 ## NEW VARIABLES
-# rhizosphere_: sampling zone relative to roots ("rhizosphere" or "non-rhizosphere")
-# soil_microbial_activity_unit_: unit of soil_microbial_activity_value for each enzyme assay
+# rhizosphere: soil sampling zone relative to roots, "rhizosphere" or "non-rhizosphere" (checked variables_soil.csv, variables_soillife.csv)
+# soil_microbial_activity_unit: assay unit for soil_microbial_activity_value (checked soil_microbial_activity_category, soil_microbial_activity_value)
 
 ## NOT PROCESSED
 # Absorbance readings, standard curves, and two-year mean summary blocks on each sheet.
-# 11-Ashim-Datta.pdf: published paper (used for site metadata, coordinates, treatment decoding, depth, and units).
-
+# 11-Ashim-Datta.pdf: published paper used for site metadata, coordinates, treatment decoding, depth, and units.
 
 carob_script <- function(path) {
 
@@ -46,35 +34,27 @@ Soil enzyme activities measured after seven years of the same management practic
 		project = "CSISA",
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "treatment; growth_stage; rhizosphere_",
+		treatment_vars = "treatment; growth_stage; rhizosphere",
 		response_vars = "soil_microbial_activity_value",
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_date = "2026-12-13",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 80,
+		carob_completion = 85,
 		carob_effort = 0
 	)
 
-	label <- c(
-		"Acid Phosphatase" = "acid phosphatase",
-		"Arylsulfatase" = "arylsulphatase",
-		"Beta glucosidase" = "beta-glucosidase",
-		"Urease" = "urease",
-		" PHOSPHATASE" = "alkaline phosphatase",
-		"Flourescien Diacetate Hydrolase" = "fluorescein diacetate hydrolase",
-		"DEHYDROGENASE " = "dehydrogenase",
-		"cellulase" = "cellulase"
-	)
-	units <- c(
-		"Acid Phosphatase" = "ug PNP/g soil/h",
-		"Arylsulfatase" = "ug PNP/g soil/h",
-		"Beta glucosidase" = "ug PNP/g soil/h",
-		"Urease" = "ug urea/g soil/h",
-		" PHOSPHATASE" = "ug PNP/g soil/h",
-		"Flourescien Diacetate Hydrolase" = "ug fluorescein/g soil/h",
-		"DEHYDROGENASE " = "ug TPF/g soil/h",
-		"cellulase" = "ug glucose/g soil/h"
-	)
+	f <- ff[basename(ff) == "11-Ashim Enzyme_skk.xlsx"]
+
+	# All 8 sheets place the replicate table starting after row 4 in columns 45-49 (rep, sc, stage, rhiz, value)
+	r1 <- carobiner::read.excel(f, sheet="Acid Phosphatase", skip=4, col_names=FALSE, col_types="text")
+	r2 <- carobiner::read.excel(f, sheet="Arylsulfatase", skip=4, col_names=FALSE, col_types="text")
+	r3 <- carobiner::read.excel(f, sheet="Beta glucosidase", skip=4, col_names=FALSE, col_types="text")
+	r4 <- carobiner::read.excel(f, sheet="Urease", skip=4, col_names=FALSE, col_types="text")
+	r5 <- carobiner::read.excel(f, sheet=" PHOSPHATASE", skip=4, col_names=FALSE, col_types="text")
+	r6 <- carobiner::read.excel(f, sheet="Flourescien Diacetate Hydrolase", skip=4, col_names=FALSE, col_types="text")
+	r7 <- carobiner::read.excel(f, sheet="DEHYDROGENASE ", skip=4, col_names=FALSE, col_types="text")
+	r8 <- carobiner::read.excel(f, sheet="cellulase", skip=4, col_names=FALSE, col_types="text")
+
 	sc_map <- c(
 		"1" = "Sc1: CT rice-wheat-fallow",
 		"2" = "Sc2: partial CA rice-wheat-mungbean",
@@ -91,56 +71,53 @@ Soil enzyme activities measured after seven years of the same management practic
 	)
 	rh_map <- c("r" = "rhizosphere", "nr" = "non-rhizosphere")
 
-	f <- ff[basename(ff) == "11-Ashim Enzyme_skk.xlsx"]
-	one <- function(sheet) {
-		r <- carobiner::read.excel(f, sheet=sheet, col_names=FALSE, col_types="text")
-		hdr <- NULL
-		for (i in seq_len(min(8, nrow(r)))) {
-			cells <- as.character(unlist(r[i, ]))
-			if ("rep" %in% cells && "sc" %in% cells) {
-				hdr <- i
-				break
-			}
-		}
-		cells <- as.character(unlist(r[hdr, ]))
-		crep <- which(cells == "rep")[1]
-		body <- r[(hdr + 1):nrow(r), ]
-		rep <- trimws(as.character(body[[crep]]))
-		ok <- !is.na(rep) & nzchar(rep)
-		body <- body[ok, ]
-		sc <- trimws(as.character(body[[crep + 1]]))
-		st <- tolower(trimws(as.character(body[[crep + 2]])))
-		rh <- tolower(trimws(as.character(body[[crep + 3]])))
+	# Helper to format one uniform enzyme sheet (columns 45-49)
+	fmt_enzyme <- function(r, cat_name, unit_str) {
+		rep_s <- trimws(r[[45]])
+		ok <- !is.na(rep_s) & nzchar(rep_s)
+		sc <- trimws(r[[46]][ok])
+		st <- tolower(trimws(r[[47]][ok]))
+		rh <- tolower(trimws(r[[48]][ok]))
 		data.frame(
-			country = "India",
-			adm1 = "Haryana",
-			adm2 = "Karnal",
-			location = "CSSRI, Karnal",
-			# Exact CSSRI Karnal experimental farm coordinates
-			latitude = 29.7058,
-			longitude = 76.9555,
-			crop = "wheat",
-			date = "2016",
-			soil_sample_date = "2016",
-			depth_top = 0,
-			depth_bottom = 15,
-			trial_id = "CSSRI_Karnal_Enzymes_2016",
-			rep = as.integer(trimws(as.character(body[[crep]]))),
+			rep = as.integer(rep_s[ok]),
 			treatment = unname(sc_map[sc]),
 			growth_stage = unname(st_map[st]),
-			rhizosphere_ = unname(rh_map[rh]),
-			soil_microbial_activity_category = unname(label[sheet]),
-			soil_microbial_activity_value = as.numeric(trimws(as.character(body[[crep + 4]]))),
-			soil_microbial_activity_unit_ = unname(units[sheet]),
-			on_farm = FALSE,
-			is_survey = FALSE,
-			geo_from_source = TRUE
+			rhizosphere = unname(rh_map[rh]),
+			soil_microbial_activity_category = cat_name,
+			soil_microbial_activity_value = as.numeric(trimws(r[[49]][ok])),
+			soil_microbial_activity_unit = unit_str
 		)
 	}
 
-	d <- do.call(rbind, lapply(names(label), one))
+	d1 <- fmt_enzyme(r1, "acid phosphatase", "ug PNP/g soil/h")
+	d2 <- fmt_enzyme(r2, "arylsulphatase", "ug PNP/g soil/h")
+	d3 <- fmt_enzyme(r3, "beta-glucosidase", "ug PNP/g soil/h")
+	d4 <- fmt_enzyme(r4, "urease", "ug urea/g soil/h")
+	d5 <- fmt_enzyme(r5, "alkaline phosphatase", "ug PNP/g soil/h")
+	d6 <- fmt_enzyme(r6, "fluorescein diacetate hydrolase", "ug fluorescein/g soil/h")
+	d7 <- fmt_enzyme(r7, "dehydrogenase", "ug TPF/g soil/h")
+	d8 <- fmt_enzyme(r8, "cellulase", "ug glucose/g soil/h")
+
+	d <- rbind(d1, d2, d3, d4, d5, d6, d7, d8)
 	d <- d[!is.na(d$treatment) & !is.na(d$soil_microbial_activity_value), ]
-	d$sample_id <- paste(d$soil_microbial_activity_category, d$rep, d$treatment, d$growth_stage, d$rhizosphere_, sep="_")
+	d$country <- "India"
+	d$adm1 <- "Haryana"
+	d$adm2 <- "Karnal"
+	d$location <- "CSSRI, Karnal"
+	# Exact CSSRI Karnal experimental farm coordinates
+	d$latitude <- 29.7058
+	d$longitude <- 76.9555
+	d$geo_uncertainty <- 1000
+	d$geo_from_source <- TRUE
+	d$crop <- "wheat"
+	d$date <- "2016"
+	d$soil_sample_date <- "2016"
+	d$depth_top <- 0
+	d$depth_bottom <- 15
+	d$trial_id <- "CSSRI_Karnal_Enzymes_2016"
+	d$sample_id <- paste(d$soil_microbial_activity_category, d$rep, d$treatment, d$growth_stage, d$rhizosphere, sep="_")
+	d$on_farm <- FALSE
+	d$is_survey <- FALSE
 
 	carobiner::write_files(path, meta, d)
 }

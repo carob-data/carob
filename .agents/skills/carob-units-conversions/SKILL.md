@@ -38,6 +38,7 @@ Comment all non-obvious conversions and assumptions in code, and include URLs fo
   - `P = P2O5 / 2.29`
   - `K = K2O / 1.2051`
   - Product nutrient fractions live in terminag's `values/values_fertilizer_type.csv`.
+  - Always use separate columns per elemental nutrient; **never** create separate product-weight columns (e.g. `urea_amount`, `dap_amount`) — put product names in `fertilizer_type` (`";"`-separated) and total product weight in `fertilizer_amount`. Where a product's grade is unknown (e.g. unspecified NPK), leave affected elemental nutrient columns `NA` (still computing exact elemental rates for plots that received only known products such as urea or no fertilizer).
 - **A control / "no fertilizer" / "none" level is `0`, never `NA`.**
 - An unmentioned nutrient is `0` only when the full fertilizer regime is described.
 - If both product rate and nutrient rate are given, infer the hydrate/form consistently. If they contradict each other, leave `NA` and quote both in `## ISSUES`.

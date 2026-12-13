@@ -10,19 +10,17 @@
 # 999 sentinels in fallow area (D2_S_jachère) and fallow duration (D3_Duree_jachère) recoded to NA (4 rows each).
 
 ## ISSUES
-# NPK fertilizer grade is not stated in files or paper; elemental N/P/K left NA, product rates kept.
+# NPK fertilizer grade is not stated in files or paper; elemental N/P/K computed for no-NPK farms (120 rows) and left NA where NPK was applied (319 rows).
 # Individual village coordinates (263 villages) were not geocoded; sous-préfecture coordinates used instead.
 # Net benefit (MARI_ha) is negative for 16 farmers where input credit exceeded cotton sales; kept as reported.
 
 ## MISSING
-# Planting and harvest dates (only crop year 2013 and unlabelled sowing-decade code), yield_moisture, and elemental N/P/K rates are unavailable.
+# Planting and harvest dates (only crop year 2013 and unlabelled sowing-decade code), yield_moisture, and elemental N/P/K rates for NPK-treated farms are unavailable.
 
 ## NEW VARIABLES
-# urea_amount_: urea product rate supplied on credit, kg/ha (checked fertilizer_amount, N_fertilizer)
-# npk_amount_: NPK product rate supplied on credit, kg/ha (checked fertilizer_amount, N_fertilizer, P_fertilizer, K_fertilizer)
-# farm_workers_: number of household members working in the fields, count (checked hh_size, farm_labour_hh)
-# fallow_area_: area of fallow land on the farm, ha (checked farmland, cropland)
-# fallow_years_: typical fallow duration practiced, years (checked crop_rotation)
+# farm_workers: number of household members working in the fields, count (checked hh_size, farm_labour_hh)
+# fallow_area: area of fallow land on the farm, ha (checked farmland, cropland)
+# fallow_years: typical fallow duration practiced, years (checked crop_rotation)
 
 ## NOT PROCESSED
 # 000_regress_perf_data.xlsx: subset and recoded versions of variables already in 000_group_perf_typo_data.xlsx.
@@ -81,7 +79,7 @@ Enquête dans les treize régions administratives où la culture du coton a ét�
 		age = as.numeric(r1$A8_Age),
 		education = unname(edu_map[trimws(as.character(r1$CE_Nivo_classe))]),
 		hh_size = as.numeric(r1$`Nb_fam_mber_renseignés_f`),
-		farm_workers_ = as.numeric(r1$C3_Nb_mber_infield),
+		farm_workers = as.numeric(r1$C3_Nb_mber_infield),
 		farmland = as.numeric(r1$A15_Surf_tot),
 		field_size = as.numeric(r1$Surface_coton_2013),
 		crop = "cotton",
@@ -96,8 +94,6 @@ Enquête dans les treize régions administratives où la culture du coton a ét�
 		currency = "XOF",
 		fertilizer_amount = as.numeric(r1$dose_uree_theorik) + as.numeric(r1$dose_npk_theorik),
 		fertilizer_cost = (as.numeric(r1$Credit_uree) + as.numeric(r1$Credit_NPK)) / as.numeric(r1$Surface_coton_2013),
-		urea_amount_ = as.numeric(r1$dose_uree_theorik),
-		npk_amount_ = as.numeric(r1$dose_npk_theorik),
 		OM_used = as.logical(r1$L2_F_O_tjs),
 		herbicide_used = unname(herb_map[trimws(as.character(r1$L52_utilise_herbi))]),
 		herbicide_cost = as.numeric(r1$cout_herbi_ha),
@@ -108,20 +104,26 @@ Enquête dans les treize régions administratives où la culture du coton a ét�
 		credit_access = as.numeric(r1$total_credit_sole) > 0,
 		animal = "cattle",
 		heads = as.numeric(r1$B14_Nb_bovins),
-		fallow_area_ = as.numeric(r1$`D2_S_jachère`),
-		fallow_years_ = as.numeric(r1$`D3_Duree_jachère`)
+		fallow_area = as.numeric(r1$`D2_S_jachère`),
+		fallow_years = as.numeric(r1$`D3_Duree_jachère`)
 	)
 
 	# 999 is a missing-value sentinel in fallow columns (4 rows each)
-	d1$fallow_area_[d1$fallow_area_ == 999] <- NA_real_
-	d1$fallow_years_[d1$fallow_years_ == 999] <- NA_real_
+	d1$fallow_area[d1$fallow_area == 999] <- NA_real_
+	d1$fallow_years[d1$fallow_years == 999] <- NA_real_
 
-	# Derive fertilizer_used, fertilizer_type, insecticide_used, weeding_done
-	has_urea <- d1$urea_amount_ > 0
-	has_npk <- d1$npk_amount_ > 0
+	# Derive fertilizer_used, fertilizer_type, and elemental N/P/K where NPK (unknown grade) was not applied
+	urea_kg_ha <- as.numeric(r1$dose_uree_theorik)
+	npk_kg_ha <- as.numeric(r1$dose_npk_theorik)
+	has_urea <- urea_kg_ha > 0
+	has_npk <- npk_kg_ha > 0
 	d1$fertilizer_used <- has_urea | has_npk
 	d1$fertilizer_type <- ifelse(has_urea & has_npk, "urea; NPK",
 		ifelse(has_urea, "urea", ifelse(has_npk, "NPK", "none")))
+	# Urea is 46% N; elemental N/P/K are exact for no-fertilizer (103) and urea-only (17) farms, NA where NPK of unknown grade was used (319)
+	d1$N_fertilizer <- ifelse(has_npk, NA_real_, urea_kg_ha * 0.46)
+	d1$P_fertilizer <- ifelse(has_npk, NA_real_, 0)
+	d1$K_fertilizer <- ifelse(has_npk, NA_real_, 0)
 	d1$insecticide_used <- d1$insecticide_times > 0
 	d1$weeding_done <- d1$weeding_times > 0
 	d1$on_farm <- TRUE

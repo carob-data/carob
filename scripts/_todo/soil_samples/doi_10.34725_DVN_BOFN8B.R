@@ -2,15 +2,18 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Kericho LDSF field protocol only (156 plots, GPS, landform, cultivation).
-# Plot area 1000 m2 (field guide). Soil samples were collected (abstract) but
-# no IR spectra or wet chemistry are in this deposit.
+# Kericho LDSF field protocol survey (156 plots of 1000 m2 in Kericho, Kenya, Aug-Sep 2015).
+# Plot area (1000 m2) comes from the LDSF codebook (4. ldsf_description of codesv4.tab).
+# land_slope is the mean of downhill and uphill slope measurements (SlopeDn, SlopeUp); VegStructure is mapped to land_use.
 
 ## ISSUES
-# No lab soil nutrient data in the files (ppm chemistry not available).
-# Tree/shrub subplot counts and erosion codes not mapped; see LDSF codebook
-# 4. ldsf_description of codesv4.tab.
+# Soil IR spectra and wet-chemistry analyses mentioned in the abstract are not included in this deposit.
 
+## NOT PROCESSED
+# Subplot-level cover ratings (WdCovRate1-4, HerbCovRate1-4, RockCover1-4), erosion codes (Erosion1-4), auger depths (AugDepth1-4), and hand-texture feel/ribbon codes (TS*/SS*).
+# Tree and shrub subplot counts, heights, DBH, and species lists (Tr*/Sh*).
+# Vegetation presence flags, land-use history text, human impact scores, and observer notes.
+# 0.Disclaimer.pdf, 1. ldsfFieldGuide_2013_v4.pdf, 4. ldsf_description of codesv4.tab: field guide and codebook, not data tables.
 
 carob_script <- function(path) {
 
@@ -24,7 +27,7 @@ Measured variables include: land cover, tree and shrub densities, tree biodivers
 
 	uri <- "doi:10.34725/DVN/BOFN8B"
 	group <- "soil_samples"
-	ff  <- carobiner::get_data(uri, path, group)
+	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=3, minor=2,
 		data_organization = "ICRAF",
@@ -36,9 +39,9 @@ Measured variables include: land cover, tree and shrub densities, tree biodivers
 		response_vars = NA,
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_date = "2026-12-13",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 45,
+		carob_completion = 50,
 		carob_effort = 0
 	)
 
@@ -56,6 +59,8 @@ Measured variables include: land cover, tree and shrub densities, tree biodivers
 		adm1 = "Kericho",
 		location = carobiner::fix_name(r$Site, "title"),
 		plot_id = as.character(r$Plot),
+		# Codebook: plot area is 1000 sq. meters
+		plot_area = 1000,
 		sample_id = paste(r$Site, r$Cluster, r$Plot, sep="_"),
 		latitude = as.numeric(r$Latitude),
 		longitude = as.numeric(r$Longitude),
@@ -64,6 +69,7 @@ Measured variables include: land cover, tree and shrub densities, tree biodivers
 		geo_from_source = TRUE,
 		date = sdate,
 		soil_sample_date = sdate,
+		land_use = tolower(trimws(as.character(r$VegStructure))),
 		land_form = r$MajLform,
 		landscape_position = r$PosTopoSeq,
 		land_slope = slope,

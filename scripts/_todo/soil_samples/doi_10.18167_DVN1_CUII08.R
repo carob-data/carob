@@ -2,29 +2,25 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Laboratory phosphorus extractions on soil collected from five field trials along a toposequence in Réunion. The table has soil type and replicate, not a field-site name and not the fertilizer rate, so this is recorded as a survey and the design is not inferred.
-# The 230323 file is used. The 180919 file is the same extractions without P-total.
-# Pi-Olsen (mg/kg) is soil_P. Olsen-Dabin is a separate extraction and is not forced into soil_P (values exceed 200 mg/kg).
-# Pr-24h and Pr-1min are omitted: the readme says they are calculated from Eq. (2) in the paper.
-# Pi-water and Pi-DGT are mg/L in the 230323 readme, not mg/kg.
-# P-total is g/kg, converted to mg/kg.
-# Country is geographicCoverage Réunion. No coordinates in the table.
-# Publication DOI is 10.1111/sum.12457.
+# Laboratory phosphorus extractions on soil collected from five field trials along a toposequence in Réunion (Nobile et al., 2018, doi:10.1111/sum.12457).
+# Dataverse_Nobile et al_SUM_230323.xlsx is used; the older 180919 file has the same extractions without P-total.
+# All three mg/kg inorganic P extractions (Pi-Olsen, Pi-Olsen-Dabin, Pi-CaCl2) are stored in long format (soil_P + soil_P_method).
+# Pi-water and Pi-DGT are solution concentrations in mg/L (readme), stored in d as soil_P_water and soil_P_DGT.
+# P-total is g/kg, converted to mg/kg (* 1000).
+# Approximate Réunion Island centroid is used (geo_from_source = FALSE, geo_uncertainty = 30000 m).
 
 ## ISSUES
-# Fertilizer history and trial site names are not columns. Exact plot coordinates are not published in doi:10.1111/sum.12457; approximate Reunion Island coordinates are used (geo_from_source = FALSE).
-# Olsen P and total P both exceed the terminag maxima on these volcanic Andosols; kept as reported. Olsen-Dabin is kept out of soil_P.
-# write_files: unknown variables soil_P_Olsen_Dabin_, soil_P_CaCl2_, soil_P_water_, soil_P_DGT_; out of bounds soil_P (2.5, 282.432), soil_P_total (1830, 5830).
+# Fertilizer history, trial site names, and exact plot coordinates are absent from data and paper.
+# Sampling depths (0-15 cm on no-till Andosols/Arenosol, incorporation depth on tilled soils) are not in the data table.
+# Olsen, Olsen-Dabin, and total P exceed terminag maxima on volcanic Andosols; Pi-DGT has one slightly negative value (-0.00036 mg/L).
 
 ## NEW VARIABLES
-# soil_P_Olsen_Dabin_: inorganic P by the Olsen-Dabin extraction (mg/kg)
-# soil_P_CaCl2_: inorganic P extracted in 0.001 M CaCl2 (mg/kg)
-# soil_P_water_: water-extractable inorganic P (mg/L)
-# soil_P_DGT_: DGT inorganic P (mg/L)
+# soil_P_water: water-extractable inorganic P in soil solution, mg/L (checked soil_P, soil_P_total)
+# soil_P_DGT: DGT-measured inorganic P in soil solution, mg/L (checked soil_P, soil_P_total)
 
 ## NOT PROCESSED
-# Dataverse_Nobile et al_SUM_180919.xlsx: same extractions as the 230323 file, without P-total
-# Pr-24h and Pr-1min: calculated isotopic-exchange values
+# Dataverse_Nobile et al_SUM_180919.xlsx: older version of the 230323 workbook without P-total.
+# Pr-24h and Pr-1min: calculated isotopic-exchange values (Eq. 2 in paper).
 
 carob_script <- function(path) {
 
@@ -49,22 +45,16 @@ Five field trials where mineral and organic fertilizers were applied for a decad
 		response_vars = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_completion = 65,
+		carob_date = "2026-12-13",
+		carob_completion = 70,
 		carob_effort = 0
 	)
 
-	num <- function(x) {
-		if (is.numeric(x)) return(x)
-		x <- trimws(as.character(x))
-		x[x %in% c("", "NA", "na")] <- NA
-		as.numeric(x)
-	}
-
 	f <- ff[basename(ff) == "Dataverse_Nobile et al_SUM_230323.xlsx"]
-	r <- carobiner::read.excel(f, sheet="Data")
+	r <- carobiner::read.excel(f, sheet="Data", na=c("", "NA"), fix_names=TRUE)
 
 	d <- data.frame(
+		record_id = seq_len(nrow(r)),
 		country = "Réunion",
 		# Approximate Réunion Island centroid (exact trial coordinates not in doi:10.1111/sum.12457)
 		latitude = -21.115,
@@ -72,18 +62,22 @@ Five field trials where mineral and organic fertilizers were applied for a decad
 		geo_uncertainty = 30000,
 		sample_id = paste(r$Number, r$Replicate, sep="-"),
 		rep = as.integer(r$Replicate),
-		soil_type = r[["Soil type"]],
-		soil_P = num(r[["Pi-Olsen"]]),
-		soil_P_method = "Olsen",
-		soil_P_Olsen_Dabin_ = num(r[["Pi-Olsen-Dabin"]]),
-		soil_P_CaCl2_ = num(r[["Pi-CaCl2"]]),
-		soil_P_water_ = num(r[["Pi-water"]]),
-		soil_P_DGT_ = num(r[["Pi-DGT"]]),
-		soil_P_total = num(r[["P-total"]]) * 1000,
+		soil_type = r$Soil.type,
+		soil_P_water = r$Pi.water,
+		soil_P_DGT = r$Pi.DGT,
+		# g/kg -> mg/kg
+		soil_P_total = r$P.total * 1000,
 		on_farm = FALSE,
 		is_survey = TRUE,
 		geo_from_source = FALSE
 	)
 
-	carobiner::write_files(path, meta, d)
+	dlong <- rbind(
+		data.frame(record_id = d$record_id, soil_P_method = "Olsen", soil_P = r$Pi.Olsen),
+		data.frame(record_id = d$record_id, soil_P_method = "Olsen-Dabin", soil_P = r$Pi.Olsen.Dabin),
+		data.frame(record_id = d$record_id, soil_P_method = "CaCl2", soil_P = r$Pi.CaCl2)
+	)
+	dlong <- dlong[!is.na(dlong$soil_P), ]
+
+	carobiner::write_files(path, meta, d, long=dlong)
 }

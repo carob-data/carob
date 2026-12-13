@@ -2,26 +2,25 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Soil organic carbon under maca and pasture in the Peruvian high-Andean Puna (Lake Junín / Chinchaycocha basin, Junín department; Rolando et al., 2017, Geoderma 307: 65-72).
-# X and Y are UTM Zone 18S (WGS84, EPSG:32718); converted to decimal longitude/latitude (verified: -76.21 to -75.87 E, -11.38 to -10.99 S, Lake Junín basin).
-# Data_dictionary.xls prints g C/kg soil for TC, SOC, and SIC, but the actual values (TC 2.69-10.18, SOC 2.17-9.24) are in percent (%), verified both against SOC stock (0-30 cm x 0.96 g/cm3 x 4.36% = 126 Mg C/ha vs median 127.7 Mg C/ha) and against companion dataset doi:10.21223/P3/W2M5KJ where TOC is identical and labelled %.
-# SOC stock is Mg C/ha (0-30 cm), converted to g/m2 (* 100) for soil_C_stock. Bulk density is g/cm3 (15-20 cm core).
+# Soil organic carbon under maca and pasture in the Peruvian high-Andean Puna (Lake Junín / Chinchaycocha basin, Junín; Rolando et al., 2017, doi:10.1016/j.geoderma.2017.07.037).
+# X and Y are WGS84 UTM Zone 18S (EPSG:32718), converted to decimal degrees (-76.21 to -75.87 E, -11.38 to -10.99 S).
+# Data_dictionary.xls prints g C/kg for TC, SOC, and SIC, but values (TC 2.69-10.18, SOC 2.17-9.24) are % (verified against SOC stock and companion doi:10.21223/P3/W2M5KJ).
+# SOC stock (Mg C/ha, 0-30 cm) is converted to g/m2 (* 100) for soil_C_stock; d13SOC (IRMS, per mil) is stored as soil_d13C.
 # Trailing rows 92-93 have blank ID (separator row and mean Bulk density summary row) and are dropped.
 
 ## ISSUES
-# soil_C_stock on organic-rich high-Andean Puna soils (3858-22833 g/m2) exceeds terminag's current valid_max (1000 g/m2); kept as reported.
-# soil_C_inorg contains 0 where carbonates are absent (below terminag valid_min 0.01); kept as reported.
-# Bulk density was sampled at 15-20 cm while SOC stock is reported for 0-30 cm; depth_top = 0, depth_bottom = 30.
-# write_files: unknown variable case_study_; out of bounds soil_C_stock, soil_C_inorg.
-
-## NOT PROCESSED
-# Carbonates (presence dummy) and isotope values (d13SOC and d13C of size fractions).
-# Aggregate and particulate fractions (WSA, POC, and C in the 2 mm, 250 um, and 53 um classes).
-# Data_dictionary.xls: codebook, not an observation table.
+# Bulk density was sampled at 15-20 cm while SOC stock is 0-30 cm (depth_top = 0, depth_bottom = 30).
+# Dictionary gives MBC unit as mg C/kg, but values (0-0.693) suggest g C/kg; kept as reported.
 
 ## NEW VARIABLES
-# case_study_: maca cropping system or cultivated pasture, as named in the dictionary.
+# case_study: maca cropping system or cultivated pasture study system (checked land_use, crop_system, treatment)
+# soil_d13C: soil organic carbon stable isotope ratio delta-13C by IRMS, per mil (checked variables_soil.csv, variables_soillife.csv)
 
+## NOT PROCESSED
+# Paires: paired-plot ANOVA block label.
+# Carbonates: presence dummy (Yes/No) with no quantitative unit.
+# Aggregate and particulate fractions (WSA, POC, s+c C, and fraction d13C across 2 mm, 250 um, and 53 um classes).
+# Data_dictionary.xls: codebook, not an observation table.
 
 carob_script <- function(path) {
 
@@ -35,23 +34,26 @@ Replication data for: Soil organic carbon stocks and fractionation under differe
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
 		data_organization = "CIP",
-		publication = NA,
+		publication = "doi:10.1016/j.geoderma.2017.07.037",
 		project = NA,
 		design = NA,
 		data_type = "survey",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_date = "2026-12-13",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 55,
+		carob_completion = 60,
 		carob_effort = 0
 	)
+
+	f <- ff[basename(ff) == "Database_carbon.csv"]
+	r <- read.csv(f, check.names=FALSE)
 
 	# Inverse Transverse Mercator (WGS84 UTM Zone 18S -> decimal lon/lat)
 	utm18s_to_ll <- function(x, y) {
 		a <- 6378137.0
-		f <- 1 / 298.257223563
-		e2 <- 2 * f - f^2
+		fl <- 1 / 298.257223563
+		e2 <- 2 * fl - fl^2
 		ep2 <- e2 / (1 - e2)
 		k0 <- 0.9996
 		lon0 <- -75 * pi / 180
@@ -76,20 +78,15 @@ Replication data for: Soil organic carbon stocks and fractionation under differe
 		data.frame(longitude = lon * 180 / pi, latitude = lat * 180 / pi)
 	}
 
-	f <- ff[basename(ff) == "Database_carbon.csv"]
-	r <- read.csv(f, check.names=FALSE)
-	# Drop trailing blank row and Excel summary mean row (blank ID)
-	r <- r[!is.na(r$ID) & nzchar(trimws(as.character(r$ID))), ]
-
 	ll <- utm18s_to_ll(as.numeric(r$X), as.numeric(r$Y))
 	land <- trimws(as.character(r[["Land use"]]))
 	land[!nzchar(land)] <- NA_character_
-	case <- trimws(as.character(r[["Case Study"]]))
-	case[!nzchar(case)] <- NA_character_
+	cs <- trimws(as.character(r[["Case Study"]]))
+	cs[!nzchar(cs)] <- NA_character_
 
 	d <- data.frame(
 		trial_id = "Puna_SOC",
-		sample_id = as.character(r$ID),
+		sample_id = trimws(as.character(r$ID)),
 		country = "Peru",
 		adm1 = "Junín",
 		longitude = round(ll$longitude, 5),
@@ -97,7 +94,7 @@ Replication data for: Soil organic carbon stocks and fractionation under differe
 		depth_top = 0,
 		depth_bottom = 30,
 		land_use = land,
-		case_study_ = case,
+		case_study = cs,
 		land_slope = as.numeric(r$Slope),
 		ground_cover = as.numeric(r$Cover),
 		soil_bd = as.numeric(r[["Bulk density"]]),
@@ -107,11 +104,14 @@ Replication data for: Soil organic carbon stocks and fractionation under differe
 		soil_C_inorg = as.numeric(r$SIC),
 		# Mg C/ha -> g/m2 (* 100)
 		soil_C_stock = as.numeric(r[["SOC stock"]]) * 100,
+		soil_d13C = as.numeric(r$d13SOC),
 		soil_MBC = as.numeric(r$MBC),
 		on_farm = TRUE,
 		is_survey = TRUE,
 		geo_from_source = TRUE
 	)
+	# Drop trailing blank separator and Excel mean summary row
+	d <- d[!is.na(d$sample_id) & nzchar(d$sample_id), ]
 
 	carobiner::write_files(path, meta, d)
 }
