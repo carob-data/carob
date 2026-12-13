@@ -67,7 +67,7 @@ This dataset corresponds to a study that evaluated the use of visible and near-i
 		carob_LLM = "Antigravity (Gemini)",
 		carob_date = "2026-12-01",
 		carob_completion = 100,
-		carob_effort = 0
+		carob_effort = 0.1
 	)
 
 	f <- ff[basename(ff) == "01_Soil Properties.xlsx"]

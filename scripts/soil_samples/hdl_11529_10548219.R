@@ -11,8 +11,6 @@
 ## ISSUES
 # Soil Ca exceeds terminag valid_max on calcareous samples (up to 29959 mg/kg); kept as reported.
 
-## NEW VARIABLES
-# zone: TAMASA survey agro-ecological zone (Eastern, Southern Highlands; checked adm1, location, site)
 
 ## NOT PROCESSED
 # Fname: farmer personal name (PII).
@@ -37,11 +35,11 @@ This dataset consists of soil data from Baseline Yield Survey conducted in South
 		project = "TAMASA",
 		design = NA,
 		data_type = "survey",
-		carob_contributor = NA,
+		carob_contributor = "Robert Hijmans",
 		carob_date = "2026-12-13",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
-		carob_effort = 0
+		carob_effort = 0.1
 	)
 
 	f <- ff[basename(ff) == "TAMASA_BYS_2015_Soil_Data.xlsx"]
@@ -60,7 +58,7 @@ This dataset consists of soil data from Baseline Yield Survey conducted in South
 	d <- data.frame(
 		sample_id = id,
 		country = carobiner::fix_name(trimws(r$Country), "title"),
-		zone = carobiner::fix_name(trimws(r$Zone), "title"),
+		region = carobiner::fix_name(trimws(r$Zone), "title"),
 		adm1 = carobiner::fix_name(trimws(r$Region), "title"),
 		adm2 = carobiner::fix_name(gsub("_", " ", trimws(r$District), fixed=TRUE), "title"),
 		adm3 = carobiner::fix_name(gsub("_", " ", trimws(r$Ward), fixed=TRUE), "title"),

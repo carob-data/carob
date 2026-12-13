@@ -9,7 +9,6 @@
 # GLIR / Glir plots at Tumbi received Gliricidia sepium leaves (OM_used = TRUE, OM_type = "Gliricidia sepium leaves"); numeric treatments are mineral N rates (kg N/ha).
 
 ## ISSUES
-# Deep-profile depths (up to 400 cm) exceed terminag valid_max (200 cm); kept as reported.
 # One topsoil nitrate reading is slightly negative (-0.004 mg/kg, blank correction); kept as reported.
 # Mineral N rate on GLIR/Glir plots (if any) is not stated in the CSVs; N_fertilizer left NA on those rows.
 
@@ -37,11 +36,11 @@ Fertilizer trials were established on a clayey soil in Yala, Kenya, and on a san
 		data_type = "experiment",
 		treatment_vars = "treatment; N_fertilizer; OM_used; OM_type",
 		response_vars = "soil_NO3; soil_NH4; soil_N_min_total",
-		carob_contributor = NA,
+		carob_contributor = "Robert Hijmans",
 		carob_date = "2026-12-13",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 75,
-		carob_effort = 0
+		carob_effort = 0.1
 	)
 
 	f1 <- ff[basename(ff) == "WeeklyKCl_KE.csv"]

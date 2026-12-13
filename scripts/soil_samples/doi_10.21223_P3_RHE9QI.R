@@ -24,7 +24,7 @@ carob_script <- function(path) {
 "
 Replication Data for: Dataset of Soil Properties for Soil Organic Carbon (SOC) Estimation in Andean Agroecosystems
 
-This dataset was generated to support the estimation of soil organic carbon (SOC) by integrating climatic data, soil physicochemical properties, and management variables derived from crop rotation histories in farmer-managed fields. In August 2022, 189 agricultural fields were sampled using a composite sampling approach consisting of five subsamples collected from the center of each field. Soil samples were taken at a depth of 0–24 cm for physicochemical analysis, and at 15 cm for dry bulk density (Bd) determination using the core method. This involved extracting two samples from the center of each field (at 0.15 and 0.30 m depth) using volumetric cylinders with diameters of 50 mm and heights of 50.8 mm.
+# This dataset was generated to support the estimation of soil organic carbon (SOC) by integrating climatic data, soil physicochemical properties, and management variables derived from crop rotation histories in farmer-managed fields. In August 2022, 189 agricultural fields were sampled using a composite sampling approach consisting of five subsamples collected from the center of each field. Soil samples were taken at a depth of 0–24 cm for physicochemical analysis, and at 15 cm for dry bulk density (Bd) determination using the core method. This involved extracting two samples from the center of each field (at 0.15 and 0.30 m depth) using volumetric cylinders with diameters of 50 mm and heights of 50.8 mm.
 
 The measured variables included pH (1:1 soil–water suspension), electrical conductivity (EC) (1:1 extract), available phosphorus (P) (Olsen method), available potassium (K) (buffered acetate extraction), soil organic carbon (SOC) determined using the Walkley and Black method, and cation exchange capacity (CEC) measured with buffered ammonium acetate at pH 7.0. Exchangeable cations—calcium (eCa), magnesium (eMg), potassium (eK), and sodium (eNa)—as well as exchangeable acidity (eAC), were analyzed by atomic absorption spectrophotometry. Particle size distribution (sand, silt, and clay) was determined using the Bouyoucos hydrometer method. Additionally, the nitrogen isotopic composition (δ¹⁵N) of dried soil samples was analyzed at the Stable Isotope Facility, University of California, Davis.
 "
@@ -42,11 +42,11 @@ The measured variables included pH (1:1 soil–water suspension), electrical con
 		treatment_vars = NA,
 		response_vars = NA,
 		notes = NA,
-		carob_contributor = NA,
+		carob_contributor = "Robert Hijmans",
 		carob_date = "2026-12-13",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 95,
-		carob_effort = 0
+		carob_effort = 0.1
 	)
 
 	f <- ff[basename(ff) == "01_Data of Soil Physical and Chemical Properties.xlsx"]

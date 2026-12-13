@@ -15,7 +15,6 @@
 # earthworm_small: earthworms shorter than 2 cm, individuals/m2 (checked variables_soil.csv, variables_soillife.csv)
 # earthworm_medium: earthworms 2 to 4 cm, individuals/m2 (checked variables_soil.csv, variables_soillife.csv)
 # earthworm_large: earthworms longer than 4 cm, individuals/m2 (checked variables_soil.csv, variables_soillife.csv)
-# earthworm_density: total earthworm density, individuals/m2 (checked variables_soil.csv, variables_soillife.csv)
 
 ## NOT PROCESSED
 # Earthworm cast (EWC) chemical properties (cast EC, pH, TOC, N, P, K, micronutrients, enzymes): biogenic cast material rather than bulk soil.
@@ -42,11 +41,11 @@ Earthworm abundance and soil properties after 10 years of climate-smart agricult
 		data_type = "experiment",
 		treatment_vars = "treatment",
 		response_vars = "soil_bd; soil_pH; soil_EC; soil_SOC; soil_N; soil_P; soil_K; soil_Zn; soil_Cu; soil_Mn; soil_Fe; earthworm_density",
-		carob_contributor = NA,
+		carob_contributor = "Robert Hijmans",
 		carob_date = "2026-12-13",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 75,
-		carob_effort = 0
+		carob_effort = 0.1
 	)
 
 	f <- ff[basename(ff) == "Agronomy 12-0065_SK.xlsx"]

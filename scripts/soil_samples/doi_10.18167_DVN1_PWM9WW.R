@@ -22,10 +22,10 @@ carob_script <- function(path) {
 "
 Dataset of soil and cacao leaf samples collected in all regions of Côte d'Ivoire
 
-[EN]Data of chemical analysis of soil and cacao (Theobroma cacao L.) leaf samples collected in adult cacao plantations selected in all regions of Southern Côte d'Ivoire.
-<br>.................................<br>
-The soil and cacao (Theobroma cacao L.) leaf samples were collected in adult cacao plantations selected in all pedological units of all regions of Southern Côte d'Ivoire. Soil samples were taken in the 0-30 cm horizon at 1 m from the cacao trees. The soil samples were analysed for their clay content and chemical parameters; i‧e. pH, C, N, P, K, Ca, Mg, CEC, Al, Zn, B, Mo, Mn. <br>
-Leaf samples were collected in March 2015. The harvests for the year 2015 were estimated from pod counting.<br>
+Data of chemical analysis of soil and cacao (Theobroma cacao L.) leaf samples collected in adult cacao plantations selected in all regions of Southern Côte d'Ivoire.
+
+The soil and cacao (Theobroma cacao L.) leaf samples were collected in adult cacao plantations selected in all pedological units of all regions of Southern Côte d'Ivoire. Soil samples were taken in the 0-30 cm horizon at 1 m from the cacao trees. The soil samples were analysed for their clay content and chemical parameters; i‧e. pH, C, N, P, K, Ca, Mg, CEC, Al, Zn, B, Mo, Mn.
+Leaf samples were collected in March 2015. The harvests for the year 2015 were estimated from pod counting.
 Each sampled cacao plot was geolocated to be associated with the corresponding soil pedological unit. The information was further used to build a thematic map providing localised fertilizer recommendations for cacao cultivation (see N'Guessan et al., 2017).
 "
 
@@ -42,10 +42,10 @@ Each sampled cacao plot was geolocated to be associated with the corresponding s
 		treatment_vars = NA,
 		response_vars = NA,
 		carob_LLM = "Gemini 4 Neon",
-		carob_contributor = NA,
+		carob_contributor = "Robert Hijmans",
 		carob_date = "2026-12-13",
 		carob_completion = 90,
-		carob_effort = 0
+		carob_effort = 0.1
 	)
 
 	f1 <- ff[basename(ff) == "CIV_Cacao_sols Nguessan.xlsx"]
