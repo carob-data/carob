@@ -223,7 +223,7 @@ proc_wheat <- function(ff) {
 	if (!is.null(r$spikes_m2)) {
 		sdens <- as.numeric(r$spikes_m2) * 10000
 		sdens[sdens <= 0] <- NA_real_
-		if (any(!is.na(sdens))) d$spike_density <- sdens
+		if (any(!is.na(sdens))) d$head_density <- sdens
 	}
 	if (!is.null(r$`grains/spike`)) {
 		gps <- as.numeric(r$`grains/spike`)

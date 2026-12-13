@@ -55,7 +55,7 @@ Data on agronomic traits of maturity, plant height, grain yield, resistance/tole
 	  pest_severity = as.character(r$InsectScore),
 	  drought_stress = as.character(r$DroughtScore),
 	  plant_density = 10000 * r$StandAtHarv / r$PlotArea,
-	  spike_density = 10000 * r$`Heads/Plot` / r$PlotArea,
+	  head_density = 10000 * r$`Heads/Plot` / r$PlotArea,
 	  crop = "sorghum"
 	)
 	

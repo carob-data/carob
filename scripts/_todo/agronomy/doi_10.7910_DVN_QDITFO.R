@@ -65,7 +65,7 @@ The traditional transplanted and flooded rice cropping system is threatened by w
 			plant_spacing = r$Plant_distance,
 			harvest_date = as.character(as.Date(hd, "%m/%d/%Y")),
 			yield = r$Grain14_gm2 * 10,
-			spike_density = r$Panicle_density * 10000,
+			head_density = r$Panicle_density * 10000,
 			seed_weight = r$KFiGr_DW_14,
 			grain_fill = r$Fertility_rate * 100,
 			spikelet_density_ = r$Tspikelets_density,

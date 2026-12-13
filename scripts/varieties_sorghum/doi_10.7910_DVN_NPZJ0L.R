@@ -52,6 +52,7 @@ Data on agronomic traits of maturity, plant height, drought score, grain yield a
 	  seed_weight = r$X1000GW,
 	  drought_stress = as.character(r$DroughtScore),
 	  bird_damage = as.character(r$BirdDamage),
+	  grain_color = tolower(trimws(r$KernelColor)),
 	  crop = "sorghum"
 	)
 

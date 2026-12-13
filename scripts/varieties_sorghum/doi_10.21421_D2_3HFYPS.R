@@ -1,5 +1,8 @@
 # R script for "carob"
+# license: GPL (>=3)
 
+## MISSING
+# harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
 
 carob_script <- function(path) {
    
@@ -14,7 +17,7 @@ carob_script <- function(path) {
       publication= NA, 
       project= "HOPE", 
       data_type= "experiment", 
-      response_vars= "yield", 
+      response_vars= "yield;fwy_residue", 
       treatment_vars = "variety", 
       carob_contributor= "Cedric Ngakou", 
       carob_effort = NA,
@@ -23,35 +26,42 @@ carob_script <- function(path) {
    
    f <- ff[basename(ff)=="Ahmednagar Followup data 2009-10 and 2010-11.xlsx"]
    
-   r <- carobiner::read.excel(f,sheet = "Observation", na=c("."))
-   ### Process data
-   
-   d <- data.frame(
-      trial_id= r$Farmer_name,
-      location= r$Village,
-      variety= r$Variety,
-      yield= as.numeric(r$GY_local)*100,
-      fwy_total= as.numeric(r$Fy_local)*100,
-      crop= "sorghum",
-      country= "India",
-      latitude= r$Latitude,
-      longitude= r$Longitude,
-      geo_from_source= TRUE,
-      adm1= "Maharashtra",
-      planting_date= "2009"
+   r <- carobiner::read.excel(f, sheet = "Observation", na = c("", "."))
+   ### Process paired improved and local varieties (Description sheet: q/acre -> * 247.105 kg/ha)
+   d1 <- data.frame(
+      trial_id = paste0("F", as.integer(as.factor(trimws(r$Farmer_name)))),
+      location = trimws(r$Village),
+      variety = trimws(r$Variety),
+      variety_type = "improved",
+      treatment = trimws(r$Variety),
+      yield = as.numeric(r$GY_imp) * 247.105,
+      fwy_residue = as.numeric(r$FY_imp) * 247.105,
+      latitude = r$Latitude,
+      longitude = r$Longitude
    )
+   d2 <- data.frame(
+      trial_id = paste0("F", as.integer(as.factor(trimws(r$Farmer_name)))),
+      location = trimws(r$Village),
+      variety = "Local",
+      variety_type = "local",
+      treatment = "Local",
+      yield = as.numeric(r$GY_local) * 247.105,
+      fwy_residue = as.numeric(r$Fy_local) * 247.105,
+      latitude = r$Latitude,
+      longitude = r$Longitude
+   )
+   d <- rbind(d1, d2)
    
+   d$crop <- "sorghum"
+   d$country <- "India"
+   d$adm1 <- "Maharashtra"
+   d$adm2 <- "Ahmednagar"
+   d$geo_from_source <- TRUE
+   d$planting_date <- "2009"
    d$on_farm <- TRUE
    d$is_survey <- FALSE
    d$inoculated <- FALSE
-   d$irrigated <- NA
    d$yield_part <- "grain"
-
-   
-   d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
-   
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
    carobiner::write_files(path, meta, d)
 }

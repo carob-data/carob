@@ -95,7 +95,7 @@ carob_script <- function(path) {
 		dmy_storage=r4$Yield_Dry,
 		yield=r4$`Yield_12%H2O`,
 		seed_weight=r4$Thou,
-		spike_density=r4$`Spikes/m2`,
+		head_density=r4$`Spikes/m2`,
 		trial_id="3",
 		planting_date="2021"
 	)
@@ -110,7 +110,7 @@ carob_script <- function(path) {
 		dmy_storage=r5$Yield_Dry,
 		yield=r5$`Yield_12%H2O`,
 		seed_weight=r5$Thou,
-		spike_density=r5$`Spikes/m2`,
+		head_density=r5$`Spikes/m2`,
 		trial_id="4",
 		planting_date="2022"
 	)
@@ -162,7 +162,7 @@ carob_script <- function(path) {
 		d[[v]] <- as.numeric(d[[v]])
 	}
 	d$plant_density <- as.numeric(d$plant_density) * 10000 # plants/m2 -> plants/ha
-	d$spike_density <- as.numeric(d$spike_density) * 10000 # spikes/m2 -> spikes/ha
+	d$head_density <- as.numeric(d$head_density) * 10000 # spikes/m2 -> spikes/ha
 
 	# empty rep 
 	d <- d[!is.na(d$yield), ]

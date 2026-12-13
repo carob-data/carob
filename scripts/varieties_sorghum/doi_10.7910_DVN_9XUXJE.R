@@ -61,8 +61,8 @@ Data on agronomic traits of maturity, plant height, grain yield, resistance/tole
 	
 	d$longitude <- 40.5638
 	d$latitude <- 9.1779
-	geo_uncertainty = 51603
-	geo_source = "GADM 4.1, adm3"
+	d$geo_uncertainty <- 51603
+	d$geo_source <- "GADM 4.1, adm3"
 	d$geo_from_source <- FALSE
 	
 	d$P_fertilizer <- d$K_fertilizer <-d$N_fertilizer <- d$fertilizer_type <- NA

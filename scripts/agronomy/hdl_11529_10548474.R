@@ -47,7 +47,7 @@ Agronomic systems based on zero tillage and residue retention are becoming more 
 		 yield=r$YLD,
 		 yield_part ="grain",
 		 yield_moisture= 12,
-		 spike_density=r$Spm2*10000,
+		 head_density=r$Spm2*10000,
 		 seed_weight=r$TGW,
 		 adm1 = "Sonora",
 		 location = "Ciudad Obregón",

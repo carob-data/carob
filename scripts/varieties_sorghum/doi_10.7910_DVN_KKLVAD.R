@@ -24,45 +24,53 @@ Data on agronomic traits of maturity, plant height, grain yield and plant aspect
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield", 
+		response_vars = "yield;plant_height;flowering_days;maturity_days;drought_stress;stalk_lodging;bird_damage;plant_density;head_density", 
 		carob_contributor = "Blessing Dzuda",
 		carob_completion = 100,	
 		notes = NA
 	)
 	
 	f <- ff[basename(ff) == "Dual Purpose hybrids Mieso 2017.csv"]
-	r <- read.csv(f)
+	r <- read.csv(f, na.strings = c("", "NA"))
 
+	# Yield.Plot / YieldKgHa = 0.75 -> plot_area = 7.5 m2
 	d <- data.frame(
-		country="Ethiopia",
-		crop="sorghum",
+		country = "Ethiopia",
+		adm2 = "West Hararghe",
+		adm3 = "Mieso",
+		crop = "sorghum",
 		location = r$Site,
 		plot_id = as.character(r$Plot),
-		rep=as.integer(r$Replicate),
-		variety_pedigree=r$Pedigree,
-		variety=r$Genotype,
-		planting_date=r$Sown,
-		flowering_days=as.numeric(r$DTF),
-		plant_height=as.numeric(r$PHTMean),
-		drought_stress=as.character(r$DroughtScore),
-		maturity_days=as.numeric(r$DTM),
-		yield=as.numeric(r$YieldKgHa)
+		rep = as.integer(r$Replicate),
+		variety_pedigree = r$Pedigree,
+		variety = r$Genotype,
+		treatment = r$Genotype,
+		planting_date = r$Sown,
+		flowering_days = as.numeric(r$DTF),
+		plant_height = as.numeric(r$PHTMean),
+		drought_stress = as.character(r$DroughtScore),
+		stalk_lodging = as.character(r$StemLodging),
+		bird_damage = as.character(r$BirdDamage),
+		plot_area = 7.5,
+		plant_density = 10000 * as.numeric(r$StandAtHarv) / 7.5,
+		head_density = ifelse(r$Heads.Plot == 0, NA_real_, 10000 * as.numeric(r$Heads.Plot) / 7.5),
+		maturity_days = as.numeric(r$DTM),
+		yield = as.numeric(r$YieldKgHa)
 	)
 	
 	d$planting_date <- as.character(as.Date(d$planting_date, format = "%d/%m/%Y"))
-	d$trial_id <- paste0(d$location,d$planting_date, sep="_")
+	d$trial_id <- paste(d$location, d$planting_date, sep = "_")
 	d$on_farm <- FALSE #dataset says "...4 OPV checks at Mieso", not in Mieso, so assumption is the experiment was conducted at Mieso Agricultural Research Sub-Center
 	d$is_survey <- FALSE 
-	d$irrigated <- FALSE
+	d$irrigated <- NA
 	d$longitude <- 40.750
 	d$latitude <- 9.233
 	d$geo_from_source <- FALSE
-	d$P_fertilizer <- d$K_fertilizer <-d$N_fertilizer <- as.numeric(NA)
+	d$P_fertilizer <- d$K_fertilizer <- d$N_fertilizer <- as.numeric(NA)
 	d$yield_part <- "grain"
 	d$yield_moisture <- as.numeric(NA)
-	d$yield_isfresh <- TRUE
+	d$yield_isfresh <- NA
 	d <- d[!is.na(d$plot_id), ]
-	d[d == ""] <- NA
 
 	carobiner::write_files(path, meta, d)
 }

@@ -23,7 +23,7 @@ Data on agronomic traits of maturity, plant height, grain yield, resistance/tole
 		design = NA,
 		data_type = "on-farm experiment",
 		treatment_vars = "variety",
-		response_vars = "yield; plant_height;maturity_days;spike_density;plant_density;flowering_days", 
+		response_vars = "yield; plant_height;maturity_days;head_density;plant_density;flowering_days", 
 		carob_contributor = "Premrose Masunungure",
 		carob_date = "2026-07-15",
 		carob_completion = 100,	
@@ -52,7 +52,7 @@ Data on agronomic traits of maturity, plant height, grain yield, resistance/tole
 	  maturity_days = r$DTM,
 	  plot_area = as.numeric(r$PlotArea),
 	  plant_density = 10000 * r$StandAtHarv / r$PlotArea,
-	  spike_density = 10000 * r$`Heads/Plot` / r$PlotArea,
+	  head_density = 10000 * r$`Heads/Plot` / r$PlotArea,
 	  crop = "sorghum"
 	)
 	
@@ -67,8 +67,8 @@ Data on agronomic traits of maturity, plant height, grain yield, resistance/tole
 	
 	d$longitude <- 40.5638
 	d$latitude <- 9.1779
-	geo_uncertainty = 51603
-	geo_source = "GADM 4.1, adm3"
+	d$geo_uncertainty <- 51603
+	d$geo_source <- "GADM 4.1, adm3"
 	d$geo_from_source <- FALSE
 	
 	d$P_fertilizer <- d$K_fertilizer <-d$N_fertilizer <- d$fertilizer_type <- NA

@@ -19,7 +19,7 @@
 # leaf_width: leaf width (cm).
 # petiole_length: petiole length (cm).
 # primary_branches: number of primary branches.
-# panicle_density: panicles per m2.
+# head_density: panicles per m2.
 
 ## MISSING
 # planting_date, harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture.
@@ -93,7 +93,7 @@ Twenty-five quinoa accessions belonging to the Cusco Quinoa Collection (QC), nat
 		leaf_width = as.numeric(as.character(r$LEW)),
 		petiole_length = as.numeric(as.character(r$PEL)),
 		panicle_length = as.numeric(as.character(r$PAL)),
-		panicle_density = as.numeric(as.character(r$PDE)),
+		head_density = as.numeric(as.character(r$PDE)),
 		on_farm = FALSE,
 		is_survey = FALSE,
 		irrigated = NA,

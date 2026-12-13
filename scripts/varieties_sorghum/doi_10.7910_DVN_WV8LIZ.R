@@ -23,7 +23,7 @@ Data on agronomic traits of maturity, plant height, grain yield and plant aspect
 		design = NA,
 		data_type = "on-farm experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;flowering_days;plant_height;maturity_days;spike_density;plant_density",
+		response_vars = "yield;seed_weight;flowering_days;plant_height;maturity_days;head_density;plant_density;drought_stress;root_lodging;stalk_lodging;bird_damage",
 		carob_contributor = "Robert Hijmans",
 		carob_date = "2026-07-17",
 		carob_completion = 90,
@@ -51,9 +51,13 @@ Data on agronomic traits of maturity, plant height, grain yield and plant aspect
 	  maturity_days = r$DTM,
 	  flowering_days = r$DTF,
 	  yield = r$`YieldKg/Ha`,
+	  seed_weight = as.numeric(r$`1000GW`),
 	  plant_density = 10000 * as.numeric(r$StandAtHarv) / as.numeric(r$PlotArea),
-	  spike_density = 10000 * as.numeric(r$`Heads/Plot`) / as.numeric(r$PlotArea),
+	  head_density = 10000 * as.numeric(r$`Heads/Plot`) / as.numeric(r$PlotArea),
 	  drought_stress = as.character(r$DroughtScore),
+	  root_lodging = as.character(r$RootLodging),
+	  stalk_lodging = as.character(r$StemLodging),
+	  bird_damage = as.character(r$BirdDamage),
 	  crop = "sorghum"
 	)
 

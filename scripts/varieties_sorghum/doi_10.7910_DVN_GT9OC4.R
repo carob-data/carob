@@ -19,15 +19,15 @@ Data on agronomic traits of maturity, plant height, grain yield, resistance/tole
 	
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 		data_organization = "PURDUE",
-		publication = "NA",
+		publication = NA,
 		project = NA,
 		design = NA,
 		data_type = "on-farm experiment",
-		treatment_vars = "treatment",
-		response_vars = "yield;disease_severity;pest_severity;drought_stress", 
+		treatment_vars = "variety",
+		response_vars = "yield;plant_height;flowering_days;maturity_days;disease_severity;pest_severity;drought_stress;plant_density;head_density", 
 		carob_contributor = "Premrose Masunungure",
 		carob_date = "2026-07-01",
-		carob_completion = 0,	
+		carob_completion = 90,	
 		carob_effort = 5
 	)
 
@@ -35,7 +35,7 @@ Data on agronomic traits of maturity, plant height, grain yield, resistance/tole
 
 	r <- carobiner::read.excel(f, sheet="Sheet1")
 	d <- data.frame(
-	  country = "Ethiopia",
+		country = "Ethiopia",
 		adm1 = "Tigray",
 		adm2 = "Western Tigray",
 		location = r$Site,
@@ -55,27 +55,26 @@ Data on agronomic traits of maturity, plant height, grain yield, resistance/tole
 		disease_severity = as.character(r$DiseaseScore),
 		pest_severity = as.character(r$InsectScore),
 		drought_stress = as.character(r$DroughtScore),
-		drought_stress = as.character(r$DroughtScore),
 		plant_density = 10000 * r$StandAtHarv / r$PlotArea,
-		spike_density = 10000 * r$`Heads/Plot` / r$PlotArea,
+		head_density = 10000 * r$`Heads/Plot` / r$PlotArea,
 		crop = "sorghum"
 	)
 	
 	d$trial_id <- "1"
 	
-	d$on_farm <- TRUE # how do you know?
+	d$on_farm <- NA
 	d$is_survey <- FALSE
-	d$irrigated <- FALSE # how do you know?
+	d$irrigated <- NA
 	
-	d$longitude <-  37.555
-	d$latitude <-  14.240
+	d$longitude <- 37.773
+	d$latitude <- 14.396
 	d$geo_from_source <- FALSE
 
-	d$P_fertilizer <- d$K_fertilizer <- d$N_fertilizer <- NA
+	d$P_fertilizer <- d$K_fertilizer <- d$N_fertilizer <- as.numeric(NA)
 
 	d$yield_part <- "grain"
 	d$yield_moisture <- as.numeric(NA)
-	d$yield_isfresh <- TRUE  # how do you know?
+	d$yield_isfresh <- NA
 
 	carobiner::write_files(path, meta, d)
 }

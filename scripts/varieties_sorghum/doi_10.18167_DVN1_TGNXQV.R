@@ -2,6 +2,24 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# Birds_damage (%) contains "?" which was set to NA.
+# Harvested plot areas span 0.73 to 1414 m2 (small and large on-farm plots), triggering out-of-bounds message.
+#
+## NEW VARIABLES
+# panicle_exertion: distance from flag leaf to base of panicle, cm
+# seedling_vigor: seedling vigor at 8 DAS, 1-5 scale (1=excellent, 5=bad)
+# staygreen: leaf senescence at dough grain stage, 1-5 scale (1=no dead leaves, 5=>75%)
+# bird_damage_pct: visual estimate of grain loss due to birds, %
+# midge_damage_pct: visual estimate of aborted grains due to sorghum midge, %
+# threshing_percentage: grain weight as percentage of panicle weight, %
+# grain_number_per_panicle: estimated number of grains per panicle
+# head_density: harvested panicles per hectare, panicles/ha
+#
+## NEW VALUES
+# pest_species: Stenodiplosis sorghicola
+#
+## MISSING
+# irrigated, N_fertilizer, P_fertilizer, K_fertilizer
 
 
 carob_script <- function(path) {
@@ -22,10 +40,10 @@ Phenotypic dataset of all the evaluation trials of diverse sorghum varieties car
 		project = "Cirad-Ciat project 2002-2008",
 		carob_effort = NA,
 		carob_date = "2026-04-23",
-		design = "unitOfAnalysis" ,
+		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety;intercrops",
-		response_vars = "yield", 
+		response_vars = "yield;fwy_residue;plant_height;flowering_days;seed_weight;disease_severity", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
 		notes = NA
@@ -33,46 +51,66 @@ Phenotypic dataset of all the evaluation trials of diverse sorghum varieties car
 	
 
 	f1 <- ff[basename(ff) == "phenotypic_evaluation_of_grain_and_dual-purpose_sorghum_varieties_in_Nicaragua_PPB_project_2002-2008_V2_mars2026.csv"]
-	f2 <- ff[basename(ff) == "readme_information on data collection.txt"]
 
-	r1 <- read.csv(f1, sep = ";", na= "")
+	r1 <- read.csv(f1, sep = ";", na.strings = c("", "NA"))
 	
+	traits <- paste(
+		ifelse(is.na(r1$sorghum.type), "", paste0("type=", r1$sorghum.type)),
+		ifelse(is.na(r1$trial_treatment), "", paste0("role=", r1$trial_treatment)),
+		ifelse(is.na(r1$country_origin), "", paste0("origin=", r1$country_origin)),
+		sep = "; "
+	)
+	traits <- gsub("(^; |; $)", "", gsub("(; )+", "; ", traits))
+	traits[!nzchar(traits)] <- NA
+
 	d1 <- data.frame(
 	   trial_id = trimws(r1$trial_code),
-	   adm1 = carobiner::fix_name(r1$location..secteur_commune., "title"),
-	   location = carobiner::fix_name(r1$location2..comarca., "title"),
+	   loc_key = tolower(trimws(r1$location..secteur_commune.)),
+	   location = trimws(r1$location..secteur_commune.),
+	   site = carobiner::fix_name(gsub("_", " ", trimws(r1$location2..comarca.)), "title"),
 	   rain = r1$rainfall_amount.season..mm.,
-	   latitude = r1$latitude,
 	   elevation = r1$altitude..m.,
 	   soil_texture = ifelse(grepl("clay \\(se encharca=", r1$soil_type), "clay",
 	                  ifelse(grepl("sandy", r1$soil_type), "sand", r1$soil_type)) ,
 	   intercrops = ifelse(grepl("asocio con maiz", r1$cropping_system), "maize", "none") ,
-	   rep = r1$rep,
+	   rep = as.integer(r1$rep),
+	   block_id = as.character(r1$block),
 	   plot_id = as.character(r1$plot_number),
 	   variety = trimws(r1$genotype_name),
-	   treatment =ifelse(is.na(r1$trial_treatment), "treatment", r1$trial_treatment) ,
+	   variety_traits = traits,
+	   treatment = trimws(r1$genotype_name),
 	   planting_date = r1$sowing_date,
 	   harvest_date = r1$harvest_date,
-	   #planting_method = r1$sowing_mode,
 	   flowering_date = as.character(as.Date(r1$flowering_date, "%d/%m/%y")),
 	   flowering_days = r1$days_to_flowering,
-	   #disease = "leaf diseases",
+	   disease = ifelse(is.na(r1$leaf_diseases_severity...1.9.scale.), NA, "leaf diseases"),
 	   disease_severity = as.character(r1$leaf_diseases_severity...1.9.scale.),
+	   severity_scale = ifelse(!is.na(r1$leaf_diseases_severity...1.9.scale.) | !is.na(r1$midge_severity..1.9.scale.), "1-9", NA),
+	   pest_species = ifelse(!is.na(r1$midge_damage....) | !is.na(r1$midge_severity..1.9.scale.), "Stenodiplosis sorghicola", NA),
+	   pest_severity = as.character(r1$midge_severity..1.9.scale.),
+	   midge_damage_pct = r1$midge_damage....,
 	   plant_height = r1$plant_height..cm.,
-	   bird_damage = gsub("?", "", r1$Birds_damage....),
-	   #midge_damage = r1$midge_damage....,
-	   #midge_severity = r1$midge_severity..1.9.scale.,
+	   panicle_length = r1$panicle_lenght..cm.,
+	   panicle_exertion = r1$panicle_exertion..cm.,
+	   stalk_lodging = ifelse(is.na(r1$plant.lodging....of.lodged.plants.), NA, paste0(r1$plant.lodging....of.lodged.plants., "%")),
+	   seedling_vigor = r1$seedling_vigor..scale.1.5.,
+	   staygreen = r1$staygreen_dough.grain_stage..1.5.scale.,
+	   bird_damage_pct = as.numeric(ifelse(r1$Birds_damage.... == "?", NA, r1$Birds_damage....)),
 	   plot_area = r1$harvested_area..m..,
-	   yield_moisture = r1$grain_moisture_content_harvest.time....,
+	   plant_density = ifelse(r1$harvested_area..m.. > 0, 10000 * r1$harvested_plant_number_per_plot / r1$harvested_area..m.., NA),
+	   head_density = r1$panicle_number_m. * 10000,
+	   threshing_percentage = r1$threshing_percent....,
+	   grain_moisture_harvest = r1$grain_moisture_content_harvest.time....,
+	   yield_moisture = 14,
+	   yield_isfresh = FALSE,
 	   yield = r1$grain_yield_14...kg.ha.,
 	   seed_weight = r1$X1000_kernel_weight..g.,
 	   fwy_residue = r1$Fresh_Stover._yield..t.ha.*1000,
 	   country = "Nicaragua",
-	   on_farm = TRUE, 
+	   on_farm = r1$trial_type != "experimental station",
 	   is_survey = FALSE,
 	   crop = "sorghum", 
 	   yield_part = "grain",
-	   irrigated = NA, 
 	   geo_from_source = FALSE
 	)
 
@@ -91,35 +129,33 @@ Phenotypic dataset of all the evaluation trials of diverse sorghum varieties car
 	}
 	d1$harvest_date <- as.character(as.Date(d1$harvest_date, "%d/%m/%Y"))
 	
-	### Adding longitude and latitude	
+	### Adding department (adm1), municipality (adm2), and coordinates matching raw latitudes
 	geo <- data.frame(
-	   location = c("La_ceiba", "Aguas_calientes", "Sol_seco", "El_rosario", "Dulce Nombre De Jesus", "La_esperanza", "El_mamel", "Musuli", "San_ramon", "La_concepcion", "La_grama", "Los_laureles", "Cayanlipe", "Quebrada_grande", "El_jobo", "Santa_isabel", "Quilan", "Jamaili", "Cofradia", "Lalamia", "La_carreta", "Jabillito", "La_unión", "Sontole", "Caldera", "El_socorro", "Chilca2", "Mango_solo", "El_ Jobo"),
-	   longitude = c(-86.81547, -86.63071, -86.692, -86.5434, -86.3454, -86.4031, -86.444, -86.4070, -85.8406, -86.1885, -86.3969, -86.20414, -86.9170, -86.5069, -86.0706, -86.140, -86.446, -86.477, -86.124, -86.4806, -86.274, -86.13436, -86.3153, -86.7284, -86.448, -86.4553, -86.4153, -86.5138, -86.501),
-	   lat = c(12.40011, 13.4691, 13.6345, 13.361, 11.8589, 13.2496, 13.577, 13.4406, 12.923, 11.940, 12.122, 12.1304, 12.9010, 12.9207, 13.03017, 13.1324, 13.5679, 13.4215, 12.1201, 13.379, 12.137, 11.6701, 12.111, 12.2508, 12.7285, 12.6192, 13.555, 13.5444, 13.532)
+	   loc_key = c("san-dionisio", "ciudad dario", "unile_somoto", "somoto",
+	               "cayantu_totogalpa", "santo-domingo_totogalpa", "hornito_totogalpa", "cuje_totogalpa",
+	               "la manzana_san lucas", "palacaguina", "pueblo-nuevo", "condega",
+	               "villa-nueva", "somotillo", "ceo_posoltega", "cnia_managua", "diriamba", "la_conquista"),
+	   adm1 = c("Matagalpa", "Matagalpa", "Madriz", "Madriz",
+	            "Madriz", "Madriz", "Madriz", "Madriz",
+	            "Madriz", "Madriz", "Estelí", "Estelí",
+	            "Chinandega", "Chinandega", "Chinandega", "Managua", "Carazo", "Carazo"),
+	   adm2 = c("San Dionisio", "Ciudad Darío", "Somoto", "Somoto",
+	            "Totogalpa", "Totogalpa", "Totogalpa", "Totogalpa",
+	            "San Lucas", "Palacagüina", "Pueblo Nuevo", "Condega",
+	            "Villanueva", "Somotillo", "Posoltega", "Managua", "Diriamba", "La Conquista"),
+	   longitude = c(-85.850, -86.124, -86.585, -86.582,
+	                 -86.493, -86.493, -86.409, -86.494,
+	                 -86.611, -86.406, -86.480, -86.396,
+	                 -86.818, -86.905, -86.982, -86.158, -86.239, -86.193),
+	   latitude = c(12.760, 12.731, 13.450, 13.481,
+	                13.564, 13.531, 13.568, 13.564,
+	                13.425, 13.456, 13.380, 13.365,
+	                12.965, 13.044, 12.545, 12.142, 11.858, 11.734)
 	)
 	
-	d <- merge(d1, geo, by="location", all.x = TRUE)
-	#d$latitude[is.na(d$latitude)] <- d$lat[is.na(d$latitude)]
-	d$latitude <- d$lat
-	d$lat <- NULL
-	geo1 <- data.frame(
-	   adm1 = c("Ceo_posoltega", "Hornito_totogalpa", "Cuje_totogalpa", "Pueblo-Nuevo", "Condega", "Santo-Domingo_totogalpa", "Unile_somoto", "Cnia_managua", "La Manzana_san Lucas", "Villa-Nueva", "Ciudad Dario", "Cayantu_totogalpa"),
-	   lon = c(-86.9820, -86.40851, -86.4935, -86.48004, -86.3957,  -86.4932, -86.5855, -86.1481, -86.644, -86.818, -86.12607, -86.4933),
-	   lat = c(12.5445, 13.5676, 13.5640, 13.3804, 13.3650, 13.531, 13.4827, 12.1320, 13.4248, 12.965, 12.7318, 13.5641)
-	)
-	
-	d <- merge(d, geo1, by="adm1", all.x = TRUE)
-	
-	d$latitude[is.na(d$latitude)] <- d$lat[is.na(d$latitude)]
-	d$longitude[is.na(d$longitude)] <- d$lon[is.na(d$longitude)]
-	d$lon <- d$lat <- NULL
-	
-	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
-	
-	### 
-	d <- d[!is.na(d$yield),]
+	d <- merge(d1, geo, by = "loc_key", all.x = TRUE)
+	d$loc_key <- NULL
 
-	
 	carobiner::write_files(path, meta, d)
 }
 

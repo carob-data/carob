@@ -54,11 +54,11 @@ Data on agronomic traits of maturity, plant height, grain yield, resistance/tole
 	  disease_severity = as.character(r$DiseaseScore),
 	  pest_severity = as.character(r$InsectScore),
 	  drought_stress = as.character(r$DroughtScore),
-	  rl = r$RootLodging,
-	  sl = r$StemLodging,
+	  root_lodging = as.character(r$RootLodging),
+	  stalk_lodging = as.character(r$StemLodging),
 	  bird_damage = as.character(r$BirdDamage),
 	  plant_density = 10000 * r$StandAtHarv / r$PlotArea,
-	  spike_density = 10000 * r$`Heads/Plot` / r$PlotArea,
+	  head_density = 10000 * r$`Heads/Plot` / r$PlotArea,
 	  crop = "sorghum"
 	)
 
@@ -71,8 +71,8 @@ Data on agronomic traits of maturity, plant height, grain yield, resistance/tole
 		
 	d$longitude <- 40.5638
 	d$latitude <- 9.1779
-	geo_uncertainty = 51603
-	geo_source = "GADM 4.1, adm3"
+	d$geo_uncertainty <- 51603
+	d$geo_source <- "GADM 4.1, adm3"
 	d$geo_from_source <- FALSE
 	d$location[d$location == "MS"] <- "Mieso"
 	

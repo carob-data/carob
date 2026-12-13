@@ -24,7 +24,7 @@ Data on agronomic traits of maturity, plant height, grain yield, resistance/tole
 		design = NA,
 		data_type = "on-farm experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;seed_weight;plant_height;emergence_days;disease_severity;rl;sl;flowering_days;maturity_days;pest_severity;drought_stress;bird_damage", 
+		response_vars = "yield;seed_weight;plant_height;emergence_days;disease_severity;root_lodging;stalk_lodging;flowering_days;maturity_days;pest_severity;drought_stress;bird_damage;head_density", 
 		carob_contributor = "Illiana Kwenda",
 		carob_date = "2026-07-13",
 		carob_completion = 90,	
@@ -38,8 +38,8 @@ Data on agronomic traits of maturity, plant height, grain yield, resistance/tole
 	d <- data.frame(
 	  trial_id = "1",
 	  country = "Ethiopia",
-	  adm1 = "Western Tigrai",
-	  adm2 = NA,
+	  adm1 = "Tigray",
+	  adm2 = "Western Tigray",
 	  adm3 = "Kafta Humera",
 	  location = r$Site,
 	  plot_id = as.character(r$Plot),
@@ -57,12 +57,13 @@ Data on agronomic traits of maturity, plant height, grain yield, resistance/tole
 	  emergence_days = r$DTE,
 	  yield = r$`YieldKg/Ha`,
 	  seed_weight = r$`1000GW`,
-	  pest_severity = r$InsectScore,
-	  drought_stress = r$DroughtScore,
+	  head_density = 10000 * as.numeric(r$`Heads/Plot`) / as.numeric(r$PlotArea),
+	  pest_severity = as.character(r$InsectScore),
+	  drought_stress = as.character(r$DroughtScore),
 	  bird_damage = as.character(r$BirdDamage),
-	  disease_severity = r$DiseaseScore,
-	  rl = r$RootLodging,
-	  sl = r$StemLodging,
+	  disease_severity = as.character(r$DiseaseScore),
+	  root_lodging = as.character(r$RootLodging),
+	  stalk_lodging = as.character(r$StemLodging),
 	  crop = "sorghum"
 	)
 	d$variety_type[d$variety == "ESH-3"] <- "hybrid"
@@ -75,9 +76,9 @@ Data on agronomic traits of maturity, plant height, grain yield, resistance/tole
 	
 	d$longitude <- 36.9402
 	d$latitude <- 14.0476
-	geo_uncertainty <- 65821
-	geo_source = "GADM 4.1, adm3"
-	d$geo_from_source <- TRUE
+	d$geo_uncertainty <- 65821
+	d$geo_source <- "GADM 4.1, adm3"
+	d$geo_from_source <- FALSE
 
 	d$on_farm <- TRUE 
 	d$is_survey <- FALSE

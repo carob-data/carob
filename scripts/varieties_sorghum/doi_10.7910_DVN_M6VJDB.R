@@ -23,7 +23,7 @@ Data on agronomic traits of maturity, grain yield and plant aspect score collect
 		design = NA,
 		data_type = "on-farm experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;flowering_days;maturity_days;plant_height",
+		response_vars = "yield;seed_weight;flowering_days;maturity_days;plant_height;plant_density;head_density;stalk_lodging",
 		carob_contributor = "Robert Hijmans",
 		carob_date = "2026-07-17",
 		carob_completion = 90,
@@ -46,8 +46,14 @@ Data on agronomic traits of maturity, grain yield and plant aspect score collect
 		flowering_days = r$DTF,
 		maturity_days = r$DTM,
 		variety = r$Genotype,
+		treatment = r$Genotype,
 		variety_pedigree = r$Pedigree,
+		plot_area = as.numeric(r$PlotArea),
+		plant_density = 10000 * as.numeric(r$StandAtHarv) / as.numeric(r$PlotArea),
+		head_density = 10000 * as.numeric(r$`Heads/Plot`) / as.numeric(r$PlotArea),
 		plant_height = r$PHTMean,
+		seed_weight = as.numeric(r$`1000GW`),
+		stalk_lodging = as.character(r$StemLodging),
 		yield = r$`YieldKg/Ha`,
 		crop = "sorghum"
 	)

@@ -4,7 +4,7 @@
 ## NOTES
 # Split nitrogen application on strong-gluten bread wheat (Cisne F2016, Alondra F2014, Luminaria F2012) under Conservation Agriculture at Irapuato and Pénjamo (Guanajuato, Bajío region, Mexico) across 2016-2017 and 2017-2018 fall-winter cycles.
 # Experimental design stated in sheet "Distribución de tratamientos": split-plot RCBD with 3 replications (main plot = N splitting, subplot = variety; useful harvested area = 1.5 x 2 m = 3 m2).
-# Variable definitions from sheet "Introducción": RA = grain yield (kg/ha); gpmc = grains/m2; epmc = spikes/m2 (x10000 -> spike_density /ha); gpe = grains/spike; mil = 1000-grain weight (g -> seed_weight); Bio = total biomass (t/ha -> x1000 y_total kg/ha); prot = grain protein (%); alt = plant height (cm); spad 1 & spad 2 = SPAD readings (65 DAS and second timing, preserved in long table linked via record_id).
+# Variable definitions from sheet "Introducción": RA = grain yield (kg/ha); gpmc = grains/m2; epmc = spikes/m2 (x10000 -> head_density /ha); gpe = grains/spike; mil = 1000-grain weight (g -> seed_weight); Bio = total biomass (t/ha -> x1000 y_total kg/ha); prot = grain protein (%); alt = plant height (cm); spad 1 & spad 2 = SPAD readings (65 DAS and second timing, preserved in long table linked via record_id).
 # Treatments 2 and 4 are both split 33-33-33 at 210 and 300 kg N/ha respectively; Treatment 5 uses GreenSeeker optical-sensor N totals from sheet "Datos sensor" by location, variety, and harvest year; Treatment 6 is unfertilized control (0 kg N/ha).
 # Estimated city coordinates added for Irapuato (20.677, -101.356) and Pénjamo (20.431, -101.722) with geo_from_source = FALSE and geo_uncertainty = 5000 m.
 
@@ -40,7 +40,7 @@ Research on the effect of split nitrogen application on wheat grain yield and qu
 		design = "split-plot RCBD",
 		data_type = "experiment",
 		treatment_vars = "N_fertilizer;N_splits;N_split_scheme_;variety",
-		response_vars = "yield;y_total;grain_protein;plant_height;seed_weight;spike_density;grains_per_spike;SPAD",
+		response_vars = "yield;y_total;grain_protein;plant_height;seed_weight;head_density;grains_per_spike;SPAD",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -101,7 +101,7 @@ Research on the effect of split nitrogen application on wheat grain yield and qu
 		yield = as.numeric(r$RA),
 		y_total = as.numeric(r$Bio) * 1000,
 		grains_m2_ = as.numeric(r$gpmc),
-		spike_density = as.numeric(r$epmc) * 10000,
+		head_density = as.numeric(r$epmc) * 10000,
 		grains_per_spike = as.numeric(r$gpe),
 		seed_weight = as.numeric(r$mil),
 		grain_protein = as.numeric(r$prot),

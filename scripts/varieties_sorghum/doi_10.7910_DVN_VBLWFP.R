@@ -24,7 +24,7 @@ Data on agronomic traits of maturity, plant height, grain yield, resistance/tole
 		design = NA,
 		data_type = "on-farm experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;seed_weight;plant_height;flowering_days;maturity_days;pest_severity;drought_stress;bird_damage", 
+		response_vars = "yield;seed_weight;plant_height;flowering_days;maturity_days;emergence_days;plant_density;head_density;pest_severity;disease_severity;drought_stress;bird_damage;stalk_lodging;root_lodging", 
 		carob_contributor = "Illiana Kwenda",
 		carob_date = "2026-07-14",
 		carob_completion = 90,	
@@ -46,21 +46,23 @@ Data on agronomic traits of maturity, plant height, grain yield, resistance/tole
 	  treatment = r$Genotype,
 	  variety = r$Genotype,
 	  variety_pedigree = r$Pedigree,
-	  variety_type = "red hybrids",
+	  variety_type = "red hybrid",
 	  rep = as.integer(r$Replicate),
 	  plot_area = r$PlotArea,
 	  plant_height = r$PHTMean,
 	  maturity_days = r$DTM,
 	  flowering_days = r$DTF,
 	  emergence_days = r$DTE,
+	  plant_density = 10000 * as.numeric(r$StandAtHarv) / as.numeric(r$PlotArea),
+	  head_density = 10000 * as.numeric(r$`Heads/Plot`) / as.numeric(r$PlotArea),
 	  yield = r$`YieldKg/Ha`,
 	  seed_weight = r$`1000GW`,
 	  pest_severity = as.character(r$InsectScore),
 	  drought_stress = as.character(r$DroughtScore),
 	  bird_damage = as.character(r$BirdDamage),
 	  disease_severity = as.character(r$DiseaseScore),
-	  sl = r$StemLodging,
-	  rl = r$RootLodging,
+	  stalk_lodging = as.character(r$StemLodging),
+	  root_lodging = as.character(r$RootLodging),
 	  crop = "sorghum"
 	)
 
@@ -72,11 +74,11 @@ Data on agronomic traits of maturity, plant height, grain yield, resistance/tole
 	d$is_survey <- FALSE 
 	d$irrigated <- NA
 	
-	##geo_uncertainity was obtained from adm3 = kewet
+	##geo_uncertainty was obtained from adm3 = kewet
 	d$longitude <- 39.900
 	d$latitude <- 10.000
-	dgeo_uncertainty <- 25628
-	geo_source = "Google Maps"
+	d$geo_uncertainty <- 25628
+	d$geo_source <- "Google Maps"
 	d$geo_from_source <- FALSE
 
 	d$P_fertilizer <- d$K_fertilizer <-d$N_fertilizer <- as.numeric(NA)

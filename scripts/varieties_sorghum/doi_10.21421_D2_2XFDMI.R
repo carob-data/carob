@@ -23,7 +23,7 @@ Grain Yield and Fodder Yield have been recorded in different villages
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield", 
+		response_vars = "yield;fwy_residue", 
 		carob_contributor = "Gacheri Nturibi",
 		carob_completion = 100,	
 		notes = NA
@@ -34,8 +34,9 @@ Grain Yield and Fodder Yield have been recorded in different villages
 	r <- carobiner::read.excel(f, sheet="Observation")
 
 	d <- data.frame(
-	  trial_id = r$Farmer_name,
-	  variety = r$Variety,
+	  trial_id = paste0("F", as.integer(as.factor(trimws(r$Farmer_name)))),
+	  variety = trimws(r$Variety),
+	  treatment = trimws(r$Variety),
 	  yield = r$Grain_Yield * 2.47105,  # kg/acre to kg/ha
 	  fwy_residue = r$Fodder_Yield * 2.47105,
 	  country = "India",
@@ -43,21 +44,16 @@ Grain Yield and Fodder Yield have been recorded in different villages
 	  yield_part = "grain",
 	  planting_date = "2010"
 	)
-	
-	d$yield_isfresh <- as.numeric(NA)
-	d$yield_moisture <- as.numeric(NA)
 
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
-	d$irrigated <- NA
 	
 	d$longitude <- 74.858  # coordinates from carobiner::geocode function
 	d$latitude <- 19.1628 
 	d$geo_from_source <- FALSE
 	d$adm1 <- "Maharashtra"
+	d$adm2 <- "Ahmednagar"
 	d$location <- "Ahmednagar"
-	
-	d$P_fertilizer <- d$K_fertilizer <- d$N_fertilizer <- as.numeric(NA)
 
 	carobiner::write_files(path, meta, d)
 }

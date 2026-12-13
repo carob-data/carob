@@ -14,7 +14,7 @@ carob_script <- function(path) {
       publication= NA, 
       project= "HOPE", 
       data_type= "experiment", 
-      response_vars= "yield", 
+      response_vars= "yield;fwy_residue", 
       treatment_vars = "variety", 
       carob_contributor= "Cedric Ngakou", 
       carob_effort = NA,
@@ -23,15 +23,16 @@ carob_script <- function(path) {
    
    f <- ff[basename(ff)=="Solapur FLD data 2009-10.xlsx"]
    
-   r <- carobiner::read.excel(f,sheet = "Observation", na=c("."))
+   r <- carobiner::read.excel(f,sheet = "Observation", na=c("", "."))
    ### Process data
    
    d <- data.frame(
-      trial_id= r$Farmer_name,
-      location= r$Village,
-      variety= r$Variety,
+      trial_id= paste0("F", as.integer(as.factor(trimws(r$Farmer_name)))),
+      location= trimws(r$Village),
+      variety= trimws(r$Variety),
+      treatment= trimws(r$Variety),
       yield= as.numeric(r$Grain_Yield)*100,
-      fwy_total= as.numeric(r$Fodder_Yield)*100,
+      fwy_residue= as.numeric(r$Fodder_Yield)*100,
       crop= "sorghum",
       country= "India",
       adm1= "Maharashtra",
@@ -39,11 +40,10 @@ carob_script <- function(path) {
       planting_date= "2009"
    )
    
-   d <- d[!is.na(d$yield),]
+   d <- d[!is.na(d$yield) | !is.na(d$fwy_residue), ]
    d$on_farm <- TRUE
    d$is_survey <- FALSE
    d$inoculated <- FALSE
-   d$irrigated <- NA
    d$yield_part <- "grain"
    
    geo <- data.frame(
@@ -54,11 +54,6 @@ carob_script <- function(path) {
    d$geo_from_source <- FALSE
    
    d <- merge(d, geo, by="location", all.x = TRUE)
-   
-   d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
-   
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
    carobiner::write_files(path, meta, d)
 }

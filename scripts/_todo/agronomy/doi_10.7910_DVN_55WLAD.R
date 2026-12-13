@@ -4,7 +4,7 @@
 ## NOTES
 # GAP fertilizer rates from Senthilkumar et al. (doi:10.1007/s10333-018-0666-7): 80 kg N/ha and 40 kg P2O5/ha as urea and DAP; K not recommended.
 # FP fertilizer 0 (paper Table 1: conventionally no fertilizer).
-# Yield t/ha at 14% moisture; panicles/m2 * 10000 = spike_density; weed g/m2 * 10 = kg/ha.
+# Yield t/ha at 14% moisture; panicles/m2 * 10000 = head_density; weed g/m2 * 10 = kg/ha.
 
 ## ISSUES
 # Village-level coordinates added for Mkula, Msufini, Ichonde, Kisawasawa, Idete and Namwawala in Kilombero District (geo_from_source = FALSE).
@@ -74,7 +74,7 @@ Rice is an increasingly important commodity in sub-Saharan Africa. In Tanzania, 
 			treatment = "FP",
 			variety = as.character(NA),
 			yield = r$q3_1 * 1000,
-			spike_density = r$q4_1 * 10000,
+			head_density = r$q4_1 * 10000,
 			plant_height = r$q5_1,
 			seed_weight = r$q6_1,
 			weed_biomass = r$q7_1 * 10,
@@ -90,7 +90,7 @@ Rice is an increasingly important commodity in sub-Saharan Africa. In Tanzania, 
 			treatment = "GAP",
 			variety = "SARO5",
 			yield = r$q3_2 * 1000,
-			spike_density = r$q4_2 * 10000,
+			head_density = r$q4_2 * 10000,
 			plant_height = r$q5_2,
 			seed_weight = r$q6_2,
 			weed_biomass = r$q7_2 * 10,

@@ -21,7 +21,7 @@ Data on agronomic traits of maturity, plant height, grain yield and plant aspect
 		design = NA,
 		data_type = "on-farm experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;flowering_days;plant_height;maturity_days;spike_density;plant_density", 
+		response_vars = "yield;flowering_days;plant_height;maturity_days;head_density;plant_density", 
 		carob_contributor = "Illiana Kwenda",
 		carob_date = "2026-07-16",
 		carob_completion = 100,	
@@ -49,7 +49,7 @@ Data on agronomic traits of maturity, plant height, grain yield and plant aspect
 	  flowering_days = r$DTF,
 	  yield = r$`YieldKg/Ha`,
 	  plant_density = 10000 * r$StandAtHarv / r$PlotArea,
-	  spike_density = 10000 * r$`Heads/Plot` / r$PlotArea,
+	  head_density = 10000 * r$`Heads/Plot` / r$PlotArea,
 	  crop = "sorghum"
 	)
 

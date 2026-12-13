@@ -49,7 +49,7 @@ Data on agronomic traits of maturity, plant height, grain yield, resistance/tole
 	  maturity_days = r$DTM,
 	  yield = r$`YieldKg/Ha`,
 	  plant_density = 10000 * as.numeric(r$StandAtHarv) / as.numeric(r$PlotArea),
-	  spike_density = 10000 * as.numeric(r$`Heads/Plot`) / as.numeric(r$PlotArea),
+	  head_density = 10000 * as.numeric(r$`Heads/Plot`) / as.numeric(r$PlotArea),
 	  pest_severity = as.character(r$InsectScore),
 	  disease_severity = as.character(r$DiseaseScore),
 	  drought_stress = as.character(r$DroughtScore),

@@ -12,7 +12,7 @@
 # "shoot t/ha" does not state fresh vs dry basis; stored as y_residue (not dmy_residue).
 # missing.plant often disagrees with tiller and panicle counts (e.g. 102 of 105 hills empty, 2.5 t/ha); kept.
 # Likely data errors, kept: tot.weeds differs from grass + broadleaved + sedge in 51 records: mostly by 1 g/m2 (rounding), 3 by more.
-# 2 CT weedy plots (2017) with yield 0; one has no tillers, so stem/spike_density 0 is flagged (min 500).
+# 2 CT weedy plots (2017) with yield 0; one has no tillers, so stem/head_density 0 is flagged (min 500).
 # harvest_date not reported (4-month cycle); omitted.
 # Weed-free NT plots have per-species cover but no total weed cover (WeedCover empty); kept as is.
 # Stylosanthes is a living mulch (established before the rice), stored as cover_crop; give it its own record, as for intercrops?
@@ -27,7 +27,7 @@
 # missing_hills_: sown hills without rice plants, % of hills
 # hills_no_panicle_: hills without panicles, % of hills
 # striga_hills_: hills with Striga asiatica, % of hills
-# white_panicle_density_: white (empty) panicles, panicles/ha
+# white_head_density_: white (empty) panicles, panicles/ha
 # empty_grain_weight_: weight of 1000 empty grains, g
 
 ## NOT PROCESSED
@@ -86,8 +86,8 @@ This dataset contains weed cover observation in rainfed rice field considering o
 		striga_hills_ = 100 * r1$striga / r1$nb.holes,
 		striga_infected = r1$striga > 0,
 		stem_density = r1$nb.till * 10000 / 6.3,                # tillers per 6.3 m2 -> per ha
-		spike_density = r1$nb.panic * 10000 / 6.3,              # panicles per 6.3 m2 -> per ha
-		white_panicle_density_ = r1$white.panic * 10000 / 6.3,
+		head_density = r1$nb.panic * 10000 / 6.3,              # panicles per 6.3 m2 -> per ha
+		white_head_density_ = r1$white.panic * 10000 / 6.3,
 		weed_dmy_grass_ = r1$grass * 10,                        # g/m2 -> kg/ha; DM (paper 2.5)
 		weed_dmy_broadleaf_ = r1$broadleaved * 10,
 		weed_dmy_sedge_ = r1$sedge * 10,

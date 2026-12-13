@@ -58,7 +58,7 @@ Data on agronomic traits of maturity, plant height, grain yield and plant aspect
 	# all 7.5 m2
 	d$plot_area <- mean(10 * r$`Yield g/Plot` / r$`Yield Kg/Ha`)
 	d$plant_density <- 10000 * r$StandAtHarv  / d$plot_area
-	d$spike_density	<- 10000 * r$`Heads/Plot` / d$plot_area
+	d$head_density	<- 10000 * r$`Heads/Plot` / d$plot_area
 
 	# One would assume that the striga counts are per plot, in which case the per m2 striga density would be 
 	# s70 <- as.numeric(r$`Striga count at 70 days`) / d$plot_area

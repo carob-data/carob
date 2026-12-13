@@ -21,7 +21,7 @@ Data on agronomic traits of maturity, plant height, drought score, grain yield a
 		design = NA,
 		data_type = "on-farm experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;seed_weight;plant_height;flowering_days;maturity_days;drought_stress;bird_damage", 
+		response_vars = "yield;seed_weight;plant_height;flowering_days;maturity_days;drought_stress;bird_damage;plant_density;head_density", 
 		carob_contributor = "Illiana Kwenda",
 		carob_date = "2026-07-16",
 		carob_completion = 100,	
@@ -32,25 +32,29 @@ Data on agronomic traits of maturity, plant height, drought score, grain yield a
 	r <- read.csv(f)
 	r <- r[r$Genotype != "", ] # remove one empty records
 
+	# Yield.Plot / YieldKgHa = 0.75 -> plot_area = 7.5 m2
 	d <- data.frame(
 	  country = "Ethiopia",
-	  adm1 = NA,
+	  adm1 = "Amhara",
 	  adm2 = "Semien Wello", # same as North Wollo
 	  adm3 = r$Site,
 	  plot_id = as.character(r$Plot),
+	  rep = as.integer(r$Replicate),
 	  planting_date = format(as.Date(r$Sown, format = "%d/%m/%Y"), "%Y-%m-%d"),
 	  treatment = as.character(r$Genotype),
 	  variety = as.character(r$Genotype),
 	  variety_pedigree = as.character(r$Pedigree),
 	  variety_type = "dual purpose hybrid",
-	  plot_area = NA,
+	  plot_area = 7.5,
+	  plant_density = 10000 * as.numeric(r$StandAtHarv) / 7.5,
+	  head_density = 10000 * as.numeric(r$Heads.Plot) / 7.5,
 	  plant_height = r$PHTMean,
 	  maturity_days = r$DTM,
 	  flowering_days = r$DTF,
 	  yield = r$`YieldKgHa`,
 	  drought_stress = as.character(r$DroughtScore),
 	  bird_damage = as.character(r$BirdDamage),
-	  seed_weight = r$X100GW*10,
+	  seed_weight = r$X100GW * 10,
 	  crop = "sorghum"
 	)
 
@@ -66,8 +70,8 @@ Data on agronomic traits of maturity, plant height, drought score, grain yield a
 	# coordinates and geo_uncertainty was computed  from adm3 = Kobo
 	d$longitude <- 39.643
 	d$latitude <- 12.1038
-	geo_uncertainty = 36657
-	geo_source = "GADM 4.1, adm3"
+	d$geo_uncertainty <- 36657
+	d$geo_source <- "GADM 4.1, adm3"
 	d$geo_from_source <- FALSE
 	
 	d$P_fertilizer <- d$K_fertilizer <- d$N_fertilizer <- as.numeric(NA)

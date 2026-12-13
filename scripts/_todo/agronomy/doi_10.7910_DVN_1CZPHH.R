@@ -17,7 +17,7 @@
 # planting_date/harvest_date taken from "Date Start"/"Date End" in the RDM documentation; confirm these are sowing/harvest dates.
 # Location only given as "Upland" (IRRI upland farm, Los Banos); georeferenced to IRRI, Los Banos, Laguna (14.1675, 121.2536; geo_from_source = FALSE).
 # yield moisture basis unknown.
-# PN_m2 (panicles/m2) mapped to spike_density (panicles/ha); confirm convention for rice.
+# PN_m2 (panicles/m2) mapped to head_density (panicles/ha); confirm convention for rice.
 # SLW unit documented as g/cm2 but values (40-70) suggest a different unit; kept as recorded in long table.
 # grain_N is out of bounds for some plots (0.88-1.41 % = 8.8-14.1 mg/g; valid_min 10); left as recorded.
 # Stage-wise biomass in the long table is stored as dmy_stage_ so it does not duplicate maturity dmy_total in wide records; growth_stage is
@@ -55,7 +55,7 @@ N management trial in DSR
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "N_fert_level;variety",
-		response_vars = "yield;dmy_total;harvest_index;spike_density;seed_weight;grain_fill", 
+		response_vars = "yield;dmy_total;harvest_index;head_density;seed_weight;grain_fill", 
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -80,7 +80,7 @@ N management trial in DSR
 		yield = r1[[39]] * 1000,                # GY t/ha
 		dmy_total = r1[[53]] * 10,              # TB_m2 g/m2
 		harvest_index = r1[[54]] * 100,
-		spike_density = r1[[55]] * 10000,       # PN_m2 panicles/m2
+		head_density = r1[[55]] * 10000,       # PN_m2 panicles/m2
 		spikelet_density_ = r1[[56]],
 		spikelets_per_panicle_ = r1[[57]],
 		grain_fill = r1[[58]] * 100,
@@ -102,7 +102,7 @@ N management trial in DSR
 		yield = r2[[17]] * 1000,                # GY t/ha
 		dmy_total = r2[[18]] * 10,              # TB g/m2
 		harvest_index = r2[[19]] * 100,
-		spike_density = r2[[20]] * 10000,       # PN /m2
+		head_density = r2[[20]] * 10000,       # PN /m2
 		spikelets_per_panicle_ = r2[[21]],
 		spikelet_density_ = r2[[22]],
 		grain_fill = r2[[23]] * 100,

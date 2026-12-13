@@ -32,7 +32,7 @@
 # Rice zinc sulphate taken as heptahydrate (22.7% Zn, 11.1% S), as the rabi Zn and S rates imply; gypsum 18.6% S.
 
 ## NEW VARIABLES
-# spikelets_per_panicle: spikelets per panicle, count (checked: grains_per_spike, spike_density)
+# spikelets_per_panicle: spikelets per panicle, count (checked: grains_per_spike, head_density)
 # dmy_dead_leaves: dead leaf dry matter, kg/ha (checked: dmy_leaves = green leaves here)
 # cobs_per_plant: maize cobs per plant (checked: cob_density, ear terms)
 # grains_per_cob: kernels per cob (checked: grains_per_spike)
@@ -75,7 +75,7 @@ The cropping intensity and productivity of the coastal zone of Bangladesh is muc
 		design = "RCBD, 4 reps; aus sowing date main plots (12 m x 10 m), rabi crop x mulch subplots (6 m x 5 m)",
 		data_type = "experiment",
 		treatment_vars = "planting_date;crop_rotation;rabi_mulch",
-		response_vars = "yield;dmy_residue;harvest_index;spike_density",
+		response_vars = "yield;dmy_residue;harvest_index;head_density",
 		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_LLM = "Claude Opus 5.5",
@@ -181,7 +181,7 @@ The cropping intensity and productivity of the coastal zone of Bangladesh is muc
 	p1 <- grepl("^R[1-4]D[1-4]$", r1[[1]])
 	d1 <- data.frame(
 		code = r1[p1, 1],
-		spike_density = as.numeric(r1[p1, 2]) * 10000,   # panicles/m2
+		head_density = as.numeric(r1[p1, 2]) * 10000,   # panicles/m2
 		spikelet_fertility = as.numeric(r1[p1, 3]),
 		spikelets_per_panicle = as.numeric(r1[p1, 4]),
 		seed_weight = as.numeric(r1[p1, 5]),             # 1000-grain weight (g, oven dry)
@@ -195,7 +195,7 @@ The cropping intensity and productivity of the coastal zone of Bangladesh is muc
 	p2 <- grepl("^R[1-4][AD][1-4]C[12]M[12]$", r2[[1]])
 	d2 <- data.frame(
 		code = r2[p2, 1],
-		spike_density = as.numeric(r2[p2, 2]) * 10000,   # panicles/m2
+		head_density = as.numeric(r2[p2, 2]) * 10000,   # panicles/m2
 		spikelet_fertility = as.numeric(r2[p2, 3]),
 		spikelets_per_panicle = as.numeric(r2[p2, 4]),
 		yield = as.numeric(r2[p2, 5]) * 1000,             # t/ha at 14% moisture
@@ -209,7 +209,7 @@ The cropping intensity and productivity of the coastal zone of Bangladesh is muc
 	p3 <- grepl("^R[1-4]A[1-4]C[12]M[12]$", r3[[1]])
 	d3 <- data.frame(
 		code = r3[p3, 1],
-		spike_density = as.numeric(r3[p3, 2]) * 10000,
+		head_density = as.numeric(r3[p3, 2]) * 10000,
 		spikelet_fertility = as.numeric(r3[p3, 3]),
 		spikelets_per_panicle = as.numeric(r3[p3, 4]),
 		seed_weight = as.numeric(r3[p3, 5]),
@@ -224,7 +224,7 @@ The cropping intensity and productivity of the coastal zone of Bangladesh is muc
 	p4 <- grepl("^R[1-4]A[1-4]C[12]M[12]$", r4[[1]])
 	d4 <- data.frame(
 		code = r4[p4, 1],
-		spike_density = as.numeric(r4[p4, 2]) * 10000,
+		head_density = as.numeric(r4[p4, 2]) * 10000,
 		spikelet_fertility = as.numeric(r4[p4, 3]),
 		spikelets_per_panicle = as.numeric(r4[p4, 4]),
 		yield = as.numeric(r4[p4, 5]) * 1000,             # column headed "1000 GW (g)"

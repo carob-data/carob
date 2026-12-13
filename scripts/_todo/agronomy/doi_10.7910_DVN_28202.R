@@ -111,7 +111,7 @@ As the human population continues to grow and competition for natural resources 
 	d2 <- hmean(b2, "KFiGr14")
 	h2 <- rd("Harvest_area_C11_DS2012.csv")
 	h2 <- data.frame(plot_id=as.character(h2$Plot_NO), variety=h2$Variety, yield_area=h2$Grain14_gm2 * 10,
-		spike_density=h2$Panicle_density * 10000, planting_date=as.character(as.Date(h2$Sowing_date, "%m/%d/%Y")),
+		head_density=h2$Panicle_density * 10000, planting_date=as.character(as.Date(h2$Sowing_date, "%m/%d/%Y")),
 		harvest_date_area=as.character(as.Date(h2$Harvest_date, "%m/%d/%Y")))
 	rp <- unique(b2[, c("Plot_NO", "Rep_NO")])
 	d2 <- merge(d2, h2, by="plot_id")

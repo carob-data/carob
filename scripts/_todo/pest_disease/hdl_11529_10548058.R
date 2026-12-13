@@ -310,7 +310,7 @@ Dry direct-seeded rice in no-till or tilled soil is an alternate option for tran
 			harvest_index = hi,
 			plant_height = pht,
 			seed_weight = tgw,
-			spike_density = pan_m2,
+			head_density = pan_m2,
 			grains_per_spike = g_pan,
 			maturity_days = mat_d,
 			dry_weed_biomass = weed_dry,

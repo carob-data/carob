@@ -24,7 +24,7 @@ Data on agronomic traits of maturity, plant height, grain yield, resistance/tole
 		design = NA,
 		data_type = "on-farm experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;seed_weight;plant_height;flowering_days;maturity_days;pest_severity;drought_stress;bird_damage;sl;rl", 
+		response_vars = "yield;seed_weight;plant_height;flowering_days;maturity_days;emergence_days;plant_density;head_density;pest_severity;disease_severity;drought_stress;bird_damage;stalk_lodging;root_lodging", 
 		carob_contributor = "Illiana Kwenda",
 		carob_date = "2026-07-14",
 		carob_completion = 90,	
@@ -36,8 +36,8 @@ Data on agronomic traits of maturity, plant height, grain yield, resistance/tole
 
 	d <- data.frame(
 	  country = "Ethiopia" ,
-	  adm1 = NA,
-	  adm2 = NA,
+	  adm1 = "Amhara",
+	  adm2 = "North Wollo",
 	  adm3 = "Kobo",
 	  location = r$Site,
 	  plot_id = as.character(r$Plot),
@@ -52,15 +52,17 @@ Data on agronomic traits of maturity, plant height, grain yield, resistance/tole
 	  plant_height = r$PHTMean,
 	  maturity_days = r$DTM,
 	  flowering_days = r$DTF,
-	  emergence_date = r$DTE,
+	  emergence_days = r$DTE,
+	  plant_density = 10000 * as.numeric(r$StandAtHarv) / as.numeric(r$PlotArea),
+	  head_density = 10000 * as.numeric(r$`Heads/Plot`) / as.numeric(r$PlotArea),
 	  yield = r$`YieldKg/Ha`,
 	  pest_severity = as.character(r$InsectScore),
 	  drought_stress = as.character(r$DroughtScore),
 	  bird_damage = as.character(r$BirdDamage),
 	  disease_severity = as.character(r$DiseaseScore),
 	  seed_weight = r$`1000GW`,
-	  sl = r$StemLodging,
-	  rl = r$RootLodging,
+	  stalk_lodging = as.character(r$StemLodging),
+	  root_lodging = as.character(r$RootLodging),
 	  crop = "sorghum"
 	)
 
@@ -74,9 +76,9 @@ Data on agronomic traits of maturity, plant height, grain yield, resistance/tole
 	
 	d$longitude <- 39.643
 	d$latitude <- 12.1038
-	d$geo_uncertainty = 36657
-	d$geo_source = "GADM 4.1, adm3"
-	d$geo_from_source <- TRUE
+	d$geo_uncertainty <- 36657
+	d$geo_source <- "GADM 4.1, adm3"
+	d$geo_from_source <- FALSE
 
 	d$P_fertilizer <- d$K_fertilizer <-d$N_fertilizer <- as.numeric(NA)
 	d$fertilizer_type <- NA

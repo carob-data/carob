@@ -22,7 +22,7 @@ Data on agronomic traits of maturity, plant height, grain yield, resistance/tole
 		design = NA,
 		data_type = "on-farm experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;plant_height;seed_weight;maturity_days;spike_density;disease_severity;pest_severity;drought_stress", 
+		response_vars = "yield;plant_height;seed_weight;maturity_days;head_density;disease_severity;pest_severity;drought_stress", 
 		carob_contributor = "Premrose Masunungure",
 		carob_date = "2026-07-15",
 		carob_completion = 100,	
@@ -51,12 +51,13 @@ Data on agronomic traits of maturity, plant height, grain yield, resistance/tole
 	  pest_severity = as.character(r$InsectScore),
 	  drought_stress = as.character(r$DroughtScore),
 	  bird_damage = as.character(r$BirdDamage),
-	  rl = r$RootLodging,
-	  sl = r$StemLodging,
+	  root_lodging = as.character(r$RootLodging),
+	  stalk_lodging = as.character(r$StemLodging),
+	  emergence_days = r$DTE,
 	  yield = r$`YieldKg/Ha`,
 	  seed_weight = as.numeric(r$`1000GW`),
 	  plot_area = as.numeric(r$PlotArea),
-	  spike_density = 10000 * r$`Heads/Plot` / r$PlotArea,
+	  head_density = 10000 * r$`Heads/Plot` / r$PlotArea,
 	  crop = "sorghum"
 	)
 	
@@ -71,8 +72,8 @@ Data on agronomic traits of maturity, plant height, grain yield, resistance/tole
 	d$longitude <- 39.897
 	d$latitude <- 9.995
 	#geo_uncertainty from GADM adm3 = "Kewet",
-	geo_uncertainty = 25628
-	d$geo_source = "Google Maps"
+	d$geo_uncertainty <- 25628
+	d$geo_source <- "Google Maps"
 	d$geo_from_source <- FALSE
 
 	d$P_fertilizer <- d$K_fertilizer <- d$N_fertilizer <- d$fertilizer_type <- NA

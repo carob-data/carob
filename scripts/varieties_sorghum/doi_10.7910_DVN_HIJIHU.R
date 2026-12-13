@@ -18,7 +18,7 @@ Data on agronomic traits of maturity, plant height, grain yield and plant aspect
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 		data_organization = "PURDUE",
-		publication = "NA",
+		publication = NA,
 		project = NA,
 		design = NA,
 		data_type = "on-farm experiment",
