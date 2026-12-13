@@ -2,18 +2,29 @@
 # license: GPL (>=3)
 
 ## NOTES
-# SLU OrganicYieldsUP winter wheat variety trials 2015-2024. Yield from
-# harvest_variety_view (t/ha). Fertilisation aggregated per site-year before
-# merge so yield rows are not duplicated. Biofer 10-3-1 treated as 10% N,
-# 3% P2O5, 1% K2O. trial_id is location × year, not per variety.
+# SLU OrganicYieldsUP winter wheat organic variety trials in Sweden (2015-2024; 35 varieties across 8 localities).
+# Yield is from harvest_variety_view (t/ha -> kg/ha); residue_moisture is 0% (dry weight) on all 182 rows; grain protein (%) is from harvest_quality_ind_tbl.
+# Trials are under organic management (fertilizer_used = FALSE, N/P/K_fertilizer = 0); organic fertilizers are aggregated per site-year in OM_amount (kg/ha), OM_type, and N_organic/P_organic/K_organic.
+# Swedish organic pelleted fertilizers declare elemental NPK: Biofer 10-3-1 = 10% N, 3% P, 1% K; Ekoväx 8-3-5-3 = 8% N, 3% P, 5% K (+ 3% S); Vinass 4-0-4 = 4% N, 0% P.
+# Planting dates/implement ("seed drill"), harvest dates, and mechanical weeding operations ("finger weeder") are merged per site-year; town coordinates and Swedish counties (adm1) are imputed from town names (geo_from_source = FALSE).
 
 ## ISSUES
-# Script needs DBI and RSQLite. date_harvest is empty in the view.
-# genetic_type is empty so variety_type not set. Ekoväx 8-3-5-3 oxide vs
-# elemental not confirmed (OM_amount only). Town coordinates estimated.
-# Daily weather (23k rows) included as wth. write_files: missing
-# yield_moisture, harvest_date.
+# Requires DBI and RSQLite to read the SQLite archive.
+# Vinass 4-0-4 potassium grade (4% K vs K2O) is unconfirmed on WHE_Älvestad_2020; K_organic left NA on that site-year.
+# All 23,377 rows in weather_data_daily_tbl have weather_date = NA (plus corrupt temp/wind values up to 60 C and 75 m/s), so wth is omitted.
 
+## NEW VALUES
+# OM_type: "biofer" (Biofer 10-3-1 pelleted organic fertilizer)
+# OM_type: "ekovax" (Ekoväx 8-3-5-3 pelleted organic fertilizer)
+# OM_type: "vinasse" (Vinass 4-0-4 liquid beet vinasse fertilizer)
+# weeding_implement: "finger weeder" (mechanical finger weeder)
+
+## MISSING
+# irrigated: irrigation management is not recorded in the SQLite tables.
+
+## NOT PROCESSED
+# weather_data_daily_tbl: all 23,377 rows lack weather_date (NA) and contain corrupt extreme values.
+# harvest_implement ("combine_harvester"): no corresponding variable in terminag.
 
 carob_script <- function(path) {
 
@@ -27,125 +38,140 @@ Data on winter wheat from a long term trial on cereal production for the period 
 
 	uri <- "doi:10.5281/zenodo.17104684"
 	group <- "varieties_wheat"
-	ff  <- carobiner::get_data(uri, path, group)
+	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=8, minor=NA,
 		data_organization = "SLU",
 		publication = NA,
 		project = "OrganicYieldsUP",
-		design = "variety trial",
+		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield;grain_protein",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_date = "2026-12-13",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
+		carob_completion = 85,
 		carob_effort = 0
 	)
 
 	f <- ff[basename(ff) == "SLU_variety_trial_Winter_wheat_WHE_zenodo_2025_09_18.sqlite"]
+
 	con <- DBI::dbConnect(RSQLite::SQLite(), f)
-	hv <- DBI::dbReadTable(con, "harvest_variety_view")
-	fert <- DBI::dbReadTable(con, "farm_op_fertilisation_view")
-	plant <- DBI::dbReadTable(con, "farm_operation_seedingplanting_tbl")
-	harv <- DBI::dbReadTable(con, "farm_operation_harvest_tbl")
-	qual <- DBI::dbReadTable(con, "harvest_quality_ind_tbl")
-	w <- DBI::dbReadTable(con, "weather_data_daily_tbl")
+	r1 <- DBI::dbReadTable(con, "harvest_variety_view")
+	r2 <- DBI::dbReadTable(con, "harvest_quality_ind_tbl")
+	r3 <- DBI::dbReadTable(con, "farm_op_fertilisation_view")
+	r4 <- DBI::dbReadTable(con, "farm_operation_seedingplanting_tbl")
+	r5 <- DBI::dbReadTable(con, "farm_operation_harvest_tbl")
+	r6 <- DBI::dbReadTable(con, "farm_operation_weed_management_tbl")
 	DBI::dbDisconnect(con)
 
-	d <- data.frame(
-		site_id = hv$fk_site_id,
-		spatial_id = hv$pk_spatial_design_id,
-		country = hv$country,
-		location = trimws(hv$Town),
+	d1 <- data.frame(
+		site_id = r1$fk_site_id,
+		spatial_id = r1$pk_spatial_design_id,
+		country = r1$country,
+		location = trimws(r1$Town),
 		crop = "wheat",
-		variety = trimws(hv$variety_name),
-		treatment = trimws(hv$variety_name),
+		variety_type = "winter",
+		variety = trimws(r1$variety_name),
+		treatment = trimws(r1$variety_name),
 		yield_part = "grain",
-		yield = hv$yield_biomass * 1000,
-		planting_date = NA_character_,
-		trial_id = paste(hv$Town, hv$year, sep="_")
+		yield = r1$yield_biomass * 1000,
+		yield_moisture = r1$residue_moisture,
+		trial_id = paste(trimws(r1$Town), r1$year, sep="_")
 	)
 
-	# grain protein from quality table
-	prot <- qual[qual$quality_indicator == "crude protein content (%)", c("fk_spatial_design_id", "qi_value")]
-	names(prot) <- c("spatial_id", "grain_protein")
-	d <- merge(d, prot, by="spatial_id", all.x=TRUE)
-
-	# Biofer 10-3-1: 10-3-1 as N-P2O5-K2O; quantity is t DM ha-1
-	com <- as.character(fert$comment_operation)
-	com[is.na(com)] <- ""
-	is_biofer <- grepl("Biofer 10-3-1", com, fixed=TRUE)
-	is_vinass <- grepl("Vinass 4-0-4", com, fixed=TRUE)
-	qty <- as.numeric(fert$fertiliser_quantity)
-	n_app <- ifelse(is_biofer, qty * 1000 * 0.10,
-		ifelse(is_vinass, qty * 1000 * 0.04, NA_real_))
-	p_app <- ifelse(is_biofer, qty * 1000 * 0.03 / 2.29, NA_real_)
-	k_app <- ifelse(is_biofer, qty * 1000 * 0.01 / 1.2051,
-		ifelse(is_vinass, qty * 1000 * 0.04 / 1.2051, NA_real_))
-	om <- ifelse(!is.na(qty), qty * 1000, NA_real_)
-	fa <- data.frame(
-		site_id = fert$fk_site_id,
-		N_fertilizer = n_app,
-		P_fertilizer = p_app,
-		K_fertilizer = k_app,
-		OM_amount = om
+	p_idx <- which(r2$quality_indicator == "crude protein content (%)")
+	d2 <- data.frame(
+		spatial_id = r2$fk_spatial_design_id[p_idx],
+		grain_protein = as.numeric(r2$qi_value[p_idx])
 	)
-	# sum applications per site-year so yield is not duplicated
-	sites <- unique(fa$site_id)
-	fa2 <- data.frame(site_id=sites)
-	for (v in c("N_fertilizer", "P_fertilizer", "K_fertilizer", "OM_amount")) {
-		fa2[[v]] <- sapply(sites, function(s) {
-			x <- fa[[v]][fa$site_id == s]
-			if (all(is.na(x))) NA_real_ else sum(x, na.rm=TRUE)
-		})
-	}
-	d <- merge(d, fa2, by="site_id", all.x=TRUE)
-	d$OM_used <- !is.na(d$OM_amount) & d$OM_amount > 0
 
-	plt <- plant[!is.na(plant$operation_date), c("fk_site_id", "operation_date")]
-	plt <- plt[!duplicated(plt$fk_site_id), ]
-	names(plt) <- c("site_id", "planting_date")
-	plt$planting_date <- as.character(as.Date(plt$planting_date))
-	d$planting_date <- NULL
-	d <- merge(d, plt, by="site_id", all.x=TRUE)
+	# Swedish organic fertilizers (elemental NPK): Biofer 10-3-1, Ekoväx 8-3-5-3; Vinass 4-0-4 (K oxide vs elemental unconfirmed)
+	com <- trimws(as.character(r3$comment_operation))
+	com[is.na(com) | !nzchar(com)] <- "Organic fertilizer - unknown"
+	om_map <- c(
+		"Biofer 10-3-1" = "biofer",
+		"Ekoväx 8-3-5-3" = "ekovax",
+		"Vinass 4-0-4" = "vinasse",
+		"Liqiud cow manure" = "liquid manure",
+		"Organic fertilizer - unknown" = "unknown"
+	)
+	qty <- as.numeric(r3$fertiliser_quantity) * 1000
+	f_app <- data.frame(
+		site_id = r3$fk_site_id,
+		OM_type = unname(om_map[com]),
+		OM_amount = qty,
+		N_organic = ifelse(com == "Biofer 10-3-1", qty * 0.10,
+			ifelse(com == "Ekoväx 8-3-5-3", qty * 0.08,
+			ifelse(com == "Vinass 4-0-4", qty * 0.04, NA_real_))),
+		P_organic = ifelse(com == "Biofer 10-3-1", qty * 0.03,
+			ifelse(com == "Ekoväx 8-3-5-3", qty * 0.03,
+			ifelse(com == "Vinass 4-0-4", 0, NA_real_))),
+		K_organic = ifelse(com == "Biofer 10-3-1", qty * 0.01,
+			ifelse(com == "Ekoväx 8-3-5-3", qty * 0.05, NA_real_)),
+		fertilizer_date = as.character(as.Date(r3$operation_date))
+	)
+	sites <- unique(f_app$site_id)
+	d3 <- data.frame(
+		site_id = sites,
+		OM_used = TRUE,
+		OM_type = vapply(sites, function(s) paste(unique(na.omit(f_app$OM_type[f_app$site_id == s])), collapse="; "), ""),
+		OM_amount = vapply(sites, function(s) sum(f_app$OM_amount[f_app$site_id == s], na.rm=TRUE), 0),
+		N_organic = vapply(sites, function(s) { x <- f_app$N_organic[f_app$site_id == s]; if (all(is.na(x))) NA_real_ else sum(x, na.rm=TRUE) }, 0),
+		P_organic = vapply(sites, function(s) { x <- f_app$P_organic[f_app$site_id == s]; if (all(is.na(x))) NA_real_ else sum(x, na.rm=TRUE) }, 0),
+		K_organic = vapply(sites, function(s) { x <- f_app$K_organic[f_app$site_id == s]; if (all(is.na(x))) NA_real_ else sum(x, na.rm=TRUE) }, 0),
+		fertilizer_date = vapply(sites, function(s) paste(sort(unique(na.omit(f_app$fertilizer_date[f_app$site_id == s]))), collapse="; "), "")
+	)
 
-	hrv <- harv[!is.na(harv$operation_date), c("fk_site_id", "operation_date")]
-	hrv <- hrv[!duplicated(hrv$fk_site_id), ]
-	names(hrv) <- c("site_id", "harvest_date")
-	hrv$harvest_date <- as.character(as.Date(hrv$harvest_date))
-	d <- merge(d, hrv, by="site_id", all.x=TRUE)
+	d4 <- data.frame(
+		site_id = r4$fk_site_id,
+		planting_date = as.character(as.Date(r4$operation_date)),
+		planting_implement = gsub("_", " ", trimws(r4$machinery_used))
+	)
+	d4 <- d4[!is.na(d4$planting_date) & !duplicated(d4$site_id), ]
 
-	d$on_farm <- FALSE
-	d$is_survey <- FALSE
-	d$irrigated <- NA
-	d$site_id <- NULL
-	d$spatial_id <- NULL
+	d5 <- data.frame(
+		site_id = r5$fk_site_id,
+		harvest_date = as.character(as.Date(r5$operation_date))
+	)
+	d5 <- d5[!is.na(d5$harvest_date) & !duplicated(d5$site_id), ]
+
+	wsites <- unique(r6$fk_site_id)
+	d6 <- data.frame(
+		site_id = wsites,
+		weeding_done = TRUE,
+		weeding_times = vapply(wsites, function(s) sum(r6$fk_site_id == s), 0L),
+		weeding_dates = vapply(wsites, function(s) paste(sort(as.character(as.Date(r6$operation_date[r6$fk_site_id == s]))), collapse="; "), ""),
+		weeding_implement = vapply(wsites, function(s) paste(unique(gsub("_", " ", trimws(r6$machinery_used[r6$fk_site_id == s]))), collapse="; "), "")
+	)
 
 	geo <- data.frame(
 		location = c("Tjärby", "Berg", "Uppsala", "Malmö", "Tygelsjö", "Älvestad", "Borrby", "Tomelilla"),
-		longitude = c(12.93, 15.90, 17.639, 13.000, 12.967, 15.267, 14.180, 13.955),
+		adm1 = c("Halland", "Östergötland", "Uppsala", "Skåne", "Skåne", "Östergötland", "Skåne", "Skåne"),
+		longitude = c(12.930, 15.900, 17.639, 13.000, 12.967, 15.267, 14.180, 13.955),
 		latitude = c(56.633, 58.317, 59.858, 55.606, 55.517, 58.583, 55.457, 55.543),
 		geo_uncertainty = c(5000, 25000, 8000, 8000, 3000, 5000, 2000, 3000),
 		geo_source = "estimated from town name"
 	)
+
+	d <- merge(d1, d2, by="spatial_id", all.x=TRUE)
+	d <- merge(d, d3, by="site_id", all.x=TRUE)
+	d <- merge(d, d4, by="site_id", all.x=TRUE)
+	d <- merge(d, d5, by="site_id", all.x=TRUE)
+	d <- merge(d, d6, by="site_id", all.x=TRUE)
 	d <- merge(d, geo, by="location", all.x=TRUE)
+
+	d$fertilizer_used <- FALSE
+	d$N_fertilizer <- 0
+	d$P_fertilizer <- 0
+	d$K_fertilizer <- 0
+	d$on_farm <- FALSE
+	d$is_survey <- FALSE
 	d$geo_from_source <- FALSE
+	d$site_id <- NULL
+	d$spatial_id <- NULL
 
-	wth <- data.frame(
-		date = as.character(as.Date(w$weather_date)),
-		location = sub("^WHE_", "", w$weather_source_id),
-		temp = w$temp_mean,
-		tmin = w$temp_min,
-		tmax = w$temp_max,
-		prec = w$daily_precipitation,
-		rhum = w$humidity_mean
-	)
-	wth <- merge(wth, geo, by="location", all.x=TRUE)
-	wth$country <- "Sweden"
-	wth$geo_from_source <- FALSE
-
-	carobiner::write_files(path, meta, d, wth=wth)
+	carobiner::write_files(path, meta, d)
 }

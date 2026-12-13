@@ -2,20 +2,20 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Six wheat yield trials at CENEB Obregon in the 2024-25 season. The description names the station. geographicCoverage is empty, so country is not set.
-# Yield is already kg/ha. A second sheet in experiments 1 to 3 repeats the same yield under PESO and is not used.
-# Chromosome segment is the field-book code (IL, NS.3BL, H, recurrent parent).
+# Six preliminary yield trials of CIMMYT elite spring wheat lines with Leymus racemosus (N, H) and Leymus mollis (I) chromosome introgressions at CENEB Obregón, Sonora, Mexico (2024-25 season; 60 plots per experiment = 360 plots).
+# Coordinates (27.371 N, -109.930 E, geo_uncertainty = 1000 m) are for the CENEB Obregón research station (geo_from_source = FALSE).
+# Yield is in kg/ha across all 6 files (EXP 4 header says "Yield in kg" and EXP 5 has typo "Yied kg/ha", both verified on the same ~2000-5000 kg/ha scale).
+# Chromosome translocation code (IL, NS.3BL, 7BS.HL, RL.5BL, 5Lr#1S.5BL, Recurrent parent) is stored in variety_traits; plant height is cm; heading, flowering, and maturity are days after sowing (recorded on Rep 1 only).
 
 ## ISSUES
-# No coordinates and no country column.
-# write_files: missing variables: yield_moisture, country, latitude, longitude, irrigated, K_fertilizer, N_fertilizer, P_fertilizer, planting_date, harvest_date. unknown variables: chromosome_segment_. NA detected: yield.
+# Agronomic traits (plant height, heading, flowering, maturity) were recorded on Rep 1 only (NA on Rep 2).
+# Exact sowing and harvest dates, irrigation, and fertilizer rates are not reported in the workbooks (planting_date set to "2024").
 
-## NEW VARIABLES
-# chromosome_segment_: chromosome segment named in the trial (IL, NS.3BL, H, or the recurrent parent).
+## MISSING
+# yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date: not reported in the workbooks.
 
 ## NOT PROCESSED
-# PESO sheets. They repeat Yield.
-
+# Sheet2 in EXP 1-3: 30-row Rep 1 subset duplicating Sheet1 Yield under column PESO.
 
 carob_script <- function(path) {
 
@@ -38,74 +38,70 @@ Preliminary yield and agronomic trial data collected from 6 different trials car
 		treatment_vars = "variety",
 		response_vars = "yield;plant_height;heading_days;flowering_days;maturity_days",
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_date = "2026-12-13",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 80,
+		carob_completion = 90,
 		carob_effort = 0
 	)
 
-	col_by <- function(nms, body, pat) {
-		j <- grep(pat, nms, ignore.case=TRUE)
-		if (!length(j)) return(rep(NA_character_, nrow(body)))
-		trimws(as.character(body[[j[1]]]))
-	}
-	as_num <- function(x) {
-		x <- trimws(as.character(x))
-		x[!nzchar(x)] <- NA_character_
-		as.numeric(x)
-	}
+	f1 <- ff[basename(ff) == "EXP 1 Y24-25.xlsx"]
+	f2 <- ff[basename(ff) == "EXP 2 Y24-25.xlsx"]
+	f3 <- ff[basename(ff) == "EXP 3 Y24-25.xlsx"]
+	f4 <- ff[basename(ff) == "EXP 4 Y24-25.xlsx"]
+	f5 <- ff[basename(ff) == "EXP 5 Y24-25.xlsx"]
+	f6 <- ff[basename(ff) == "EXP 6 Y24-25.xlsx"]
 
-	one <- function(f) {
-		r <- carobiner::read.excel(f, sheet="Sheet1", col_names=FALSE)
-		lab <- trimws(as.character(r[[1]]))
-		hdr <- which(toupper(lab) == "PLOT CODE")[1]
-		nms <- trimws(as.character(unlist(r[hdr, ])))
-		code_row <- which(toupper(lab) == "EXP CODE")[1]
-		code <- as.character(r[[1]][code_row + 1])
-		body <- r[(hdr + 1):nrow(r), ]
-		variety <- col_by(nms, body, "GERMPLASM NAME")
-		ok <- !is.na(variety) & nzchar(variety)
-		body <- body[ok, ]
-		variety <- variety[ok]
+	# EXP 1 header is on row 7 (skip=6); EXP 2-6 headers are on row 6 (skip=5)
+	r1 <- carobiner::read.excel(f1, sheet="Sheet1", skip=6, col_types="text", fix_names=TRUE)
+	r2 <- carobiner::read.excel(f2, sheet="Sheet1", skip=5, col_types="text", fix_names=TRUE)
+	r3 <- carobiner::read.excel(f3, sheet="Sheet1", skip=5, col_types="text", fix_names=TRUE)
+	r4 <- carobiner::read.excel(f4, sheet="Sheet1", skip=5, col_types="text", fix_names=TRUE)
+	r5 <- carobiner::read.excel(f5, sheet="Sheet1", skip=5, col_types="text", fix_names=TRUE)
+	r6 <- carobiner::read.excel(f6, sheet="Sheet1", skip=5, col_types="text", fix_names=TRUE)
+
+	# All 6 sheets share the same 12-column order despite minor header spelling differences (e.g. "Yied kg/ha" in EXP 5)
+	fmt_exp <- function(r, tid) {
 		data.frame(
-			trial_id = code,
-			plot_id = col_by(nms, body, "PLOT CODE"),
-			variety = variety,
-			variety_pedigree = col_by(nms, body, "PARENTAGE"),
-			variety_code = col_by(nms, body, "GERMPLASM CODE"),
-			chromosome_segment_ = col_by(nms, body, "Chrom"),
-			rep = as.integer(as_num(col_by(nms, body, "^REP$"))),
-			yield = as_num(col_by(nms, body, "^Yield")),
-			plant_height = as_num(col_by(nms, body, "height")),
-			heading_days = as_num(col_by(nms, body, "heading")),
-			flowering_days = as_num(col_by(nms, body, "flowering")),
-			maturity_days = as_num(col_by(nms, body, "maturity"))
+			trial_id = tid,
+			plot_id = trimws(r[[1]]),
+			variety_pedigree = trimws(r[[2]]),
+			variety = trimws(r[[3]]),
+			variety_code = trimws(r[[4]]),
+			variety_traits = trimws(r[[6]]),
+			rep = as.integer(r[[7]]),
+			yield = as.numeric(r[[8]]),
+			plant_height = as.numeric(r[[9]]),
+			heading_days = as.numeric(r[[10]]),
+			flowering_days = as.numeric(r[[11]]),
+			maturity_days = as.numeric(r[[12]])
 		)
 	}
 
-	ff <- ff[basename(ff) %in% c(
-		"EXP 1 Y24-25.xlsx",
-		"EXP 2 Y24-25.xlsx",
-		"EXP 3 Y24-25.xlsx",
-		"EXP 4 Y24-25.xlsx",
-		"EXP 5 Y24-25.xlsx",
-		"EXP 6 Y24-25.xlsx"
-	)]
-	d <- do.call(rbind, lapply(ff, one))
+	d1 <- fmt_exp(r1, "EXP10025604-001")
+	d2 <- fmt_exp(r2, "EXP10025735-001")
+	d3 <- fmt_exp(r3, "EXP10025801-001")
+	d4 <- fmt_exp(r4, "EXP10025837-001")
+	d5 <- fmt_exp(r5, "EXP10026000-001")
+	d6 <- fmt_exp(r6, "EXP10026033-001")
+
+	d <- rbind(d1, d2, d3, d4, d5, d6)
+	d <- d[!is.na(d$variety) & nzchar(d$variety), ]
 	d$treatment <- d$variety
 	d$crop <- "wheat"
+	d$variety_type <- "spring"
 	d$yield_part <- "grain"
 	d$country <- "Mexico"
 	d$adm1 <- "Sonora"
-	d$location <- "Obregon"
+	d$location <- "Obregón"
 	d$site <- "CENEB"
+	# CENEB Obregón station coordinates
 	d$latitude <- 27.371
 	d$longitude <- -109.930
+	d$geo_uncertainty <- 1000
+	d$geo_from_source <- FALSE
 	d$planting_date <- "2024"
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
-	d$geo_from_source <- FALSE
-	d$chromosome_segment_[!nzchar(d$chromosome_segment_)] <- NA_character_
 
 	carobiner::write_files(path, meta, d)
 }

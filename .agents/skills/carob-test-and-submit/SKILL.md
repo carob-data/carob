@@ -26,7 +26,7 @@ Inspect every message from `carobiner::write_files()` — many are false positiv
 - **`out of bounds`**: fix unit or calculation errors; **never set real outliers to `NA`** — keep them and, when many values are out of bounds, check *why* (few plots, median outside terminag limit, or treatment-driven) and state it in one short `## ISSUES` line.
 - **`bad datatype` / `empty` / `untrimmed`**: coerce explicitly and clean with `trimws()`.
 - **`NA detected`**: investigate and fix; never drop rows merely to silence it.
-- **`invalid terms`**: fix spelling/case variants; keep meaningful missing vocabulary values and list them in `## NEW VARIABLES` (do not replace with `"none"`/`"unknown"`). Join multiple values with `"; "` even if `multiple_allowed = "no"`. Use `"unknown"`, `"none"`, `"mixture"` only literally.
+- **`invalid terms`**: fix spelling/case variants; keep meaningful missing vocabulary values and list them in `## NEW VALUES` (do not replace with `"none"`/`"unknown"`). Join multiple values with `"; "` even if `multiple_allowed = "no"`. Use `"unknown"`, `"none"`, `"mixture"` only literally.
 - **Zero R warnings (especially `NAs introduced by coercion`)**: fix missing-value markers via `na.strings` / `na` at read time, or repair dirty strings (month names, embedded units, mixed units) before coercing. Never use `suppressWarnings()`, `suppressMessages()`, `options(warn=-1)`, `try()` swallowing, or numeric-only regex filters (`grepl("^[0-9.]+$", x)`) to hide warnings. Every remaining warning must be unavoidable and explained in `#` and `## ISSUES`.
 
 ## 3. Header Comment Blocks
@@ -41,7 +41,8 @@ Keep each `## ISSUES` and `## NOTES` entry to **one short line (~15 words)** —
     - `# on_farm and irrigated are not stated in the paper; left NA.`
   - Bad example (too long, mixes evidence and settled facts):
     - `# ground_cover is 106.5% for plot 55 on 2000-02-04 (164 of 154 grid points), likely a recording error; kept.`
-- **`## NEW VARIABLES`** *(most important)*: new variables (meaning + unit + which terminag terms were checked) and unmatched vocabulary values.
+- **`## NEW VARIABLES`** *(most important)*: new column names only (meaning + unit; do not add `(checked ...)` notes).
+- **`## NEW VALUES`** *(most important)*: unmatched categorical values kept in existing controlled-vocabulary columns (column name, value, and meaning; do not add `(checked ...)` notes).
 - **`## MISSING`**: required variables genuinely unavailable from data, codebook, or paper.
 - **`## NOTES`** *(less critical)*: brief summary of non-obvious decisions, standard conversions, unreported items, and quirks; omit obvious code narration.
 - **`## NOT PROCESSED`**: possibly relevant raw columns/sheets/files left out and why (skip purely administrative or already-used columns).
@@ -92,4 +93,4 @@ Then verify before handing off:
 - **Commits & PRs**:
   - One dataset per PR on a branch named after the script; push review fixes to the same PR/branch.
   - Commit message: `<new|edited> <group> script <uri>`.
-  - PR message: very succinct — 1 line per `## ISSUES` / `## NEW VARIABLES` item (or `_rejected` reason) plus remaining `write_files()` messages and why acceptable; no boilerplate.
+  - PR message: very succinct — 1 line per `## ISSUES` / `## NEW VARIABLES` / `## NEW VALUES` item (or `_rejected` reason) plus remaining `write_files()` messages and why acceptable; no boilerplate.

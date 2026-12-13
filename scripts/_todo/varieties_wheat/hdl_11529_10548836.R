@@ -2,23 +2,24 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Cleaned line means from ESWYT, HTWYT, IDYN, and SAWYT used in the 2021 Nature Plants paper (compilation of CIMMYT spring wheat nurseries).
-# yld is in t/ha (converted to kg/ha). Negative yields (18 rows down to -0.074 t/ha) are set to NA.
-# lat and lon are in the files. There is no country column and geographicCoverage does not name the trial countries.
-# yearofsow and dayofsow give the sowing date; dayofhar is days from sowing to harvest (median 23 days after maturity), so harvest_date = planting_date + dayofhar (for plausible 45-365 days; corrupt values like -8 and 11087 are set to NA).
-# IDYN rows are durum. The other nurseries are not given a variety type.
-# Publication DOI is in the dataset metadata: doi:10.1038/s41477-021-00988-w
+# Cleaned line means from four CIMMYT international spring wheat nurseries (ESWYT, HTWYT, IDYN, SAWYT) used in Xiong et al. (2021, Nature Plants, doi:10.1038/s41477-021-00988-w).
+# yld is in t/ha, converted to kg/ha (* 1000); 18 negative yields (down to -0.074 t/ha) are set to NA.
+# yearofsow and dayofsow give planting_date; dayofhar is days from sowing to harvest, so harvest_date = planting_date + round(dayofhar) for plausible 45-365 days.
+# IDYN rows are durum wheat (variety_type = "durum"); other nurseries are spring bread wheat (variety_type = "spring").
 
 ## ISSUES
-# Compilation of ESWYT, HTWYT, IDYN, and SAWYT trials that may overlap with individual CIMMYT nursery scripts in scripts/varieties_wheat/.
-# No country column in the CSVs (678 unique lat/lon sites worldwide).
-# 18 negative yields and corrupt heading/maturity/harvest day values (<25, <45, or >365 days) were set to NA.
+# Secondary compilation of ESWYT, HTWYT, IDYN, and SAWYT trials that overlaps with individual CIMMYT nursery scripts in scripts/varieties_wheat/.
+# No country column in the CSVs (678 unique global lat/lon sites).
+# Corrupt values set to NA: 18 negative yields, heading < 25 d, anthesis < 30 d, maturity < 45 d, and dayofhar outside 45-365 d.
+
+## MISSING
+# country, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer: not present in the compilation CSVs.
 
 ## NOT PROCESSED
-# sim_head, sim_anth, sim_matu, matu1, and head1. The sim_ columns are model output.
-# Seasonal, vegetative, reproductive, and grain-filling weather summaries. The file does not state their units.
-# r_p.
-
+# sim_head, sim_anth, sim_matu, matu1, head1: simulated/derived phenology columns.
+# head_mean, anth_mean, matu_mean: environment-level mean phenology.
+# *_sea, *_veg, *_rep, *_gfi weather summaries: seasonal/stage climate aggregates without units.
+# r_p: derived ranking/correlation index.
 
 carob_script <- function(path) {
 
@@ -41,66 +42,55 @@ A standard quantitative genetic model was used to examine how genotype-environme
 		treatment_vars = "variety_code",
 		response_vars = "yield;heading_days;anthesis_days;maturity_days;harvest_days",
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_date = "2026-12-13",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 60,
+		carob_completion = 65,
 		carob_effort = 0
 	)
 
-	doy_date <- function(year, doy) {
-		year <- as.integer(year)
-		doy <- as.integer(doy)
-		out <- rep(NA_character_, length(year))
-		ok <- !is.na(year) & !is.na(doy) & doy >= 1 & doy <= 366
-		if (any(ok)) {
-			origin <- as.Date(paste0(year[ok], "-01-01"))
-			out[ok] <- as.character(origin + (doy[ok] - 1))
-		}
-		out
-	}
-	num <- function(x) as.numeric(x)
+	f1 <- ff[basename(ff) == "ESWYT_ALL_LINES_clean_ARC5.csv"]
+	f2 <- ff[basename(ff) == "HTWYT_ALL_LINES_clean_ARC5.csv"]
+	f3 <- ff[basename(ff) == "IDYN_ALL_LINES_clean_ARC5.csv"]
+	f4 <- ff[basename(ff) == "SAWYT_ALL_LINES_clean_ARC5.csv"]
 
-	one <- function(f) {
-		r <- read.csv(f, check.names=FALSE, comment.char="", na.strings=c("NA", ""))
-		bn <- basename(f)
-		nursery <- "ESWYT"
-		if (grepl("^HTWYT", bn)) nursery <- "HTWYT"
-		if (grepl("^IDYN", bn)) nursery <- "IDYN"
-		if (grepl("^SAWYT", bn)) nursery <- "SAWYT"
+	r1 <- read.csv(f1, check.names=FALSE, comment.char="", na.strings=c("NA", ""))
+	r2 <- read.csv(f2, check.names=FALSE, comment.char="", na.strings=c("NA", ""))
+	r3 <- read.csv(f3, check.names=FALSE, comment.char="", na.strings=c("NA", ""))
+	r4 <- read.csv(f4, check.names=FALSE, comment.char="", na.strings=c("NA", ""))
+
+	# Format one nursery compilation table (ESWYT, HTWYT, IDYN, or SAWYT)
+	fmt_nursery <- function(r, nursery, vtype) {
 		g <- trimws(as.character(r[["G!"]]))
 		g[!nzchar(g)] <- NA_character_
-		e <- trimws(as.character(r[["E!"]]))
-		variety <- sub("^[^_]+_", "", g)
-		variety[variety == g] <- g[variety == g]
-		vtype <- rep(NA_character_, length(g))
-		if (nursery == "IDYN") vtype <- "durum"
-		lat <- num(r$lat)
-		lon <- num(r$lon)
-		sow <- as.integer(num(r$dayofsow))
-		har_days <- num(r$dayofhar)
-		yr <- as.integer(num(r$yearofsow))
+		yr <- as.integer(r$yearofsow)
+		sow <- as.integer(r$dayofsow)
 		sow[!is.na(sow) & (sow < 1 | sow > 366)] <- NA_integer_
-		# dayofhar is days from sowing to harvest; drop corrupt values outside 45-365 days
+		pdate <- rep(NA_character_, length(yr))
+		okp <- !is.na(yr) & !is.na(sow)
+		pdate[okp] <- as.character(as.Date(paste0(yr[okp], "-01-01")) + (sow[okp] - 1))
+
+		har_days <- as.numeric(r$dayofhar)
 		har_days[!is.na(har_days) & (har_days < 45 | har_days > 365)] <- NA_real_
-		pdate <- doy_date(yr, sow)
 		hdate <- rep(NA_character_, length(pdate))
 		okh <- !is.na(pdate) & !is.na(har_days)
-		if (any(okh)) hdate[okh] <- as.character(as.Date(pdate[okh]) + as.integer(round(har_days[okh])))
-		yld <- num(r$yld) * 1000
+		hdate[okh] <- as.character(as.Date(pdate[okh]) + as.integer(round(har_days[okh])))
+
+		yld <- as.numeric(r$yld) * 1000
 		yld[!is.na(yld) & yld < 0] <- NA_real_
-		hd <- num(r$head)
+		hd <- as.numeric(r$head)
 		hd[!is.na(hd) & hd < 25] <- NA_real_
-		ad <- num(r$anth)
+		ad <- as.numeric(r$anth)
 		ad[!is.na(ad) & ad < 30] <- NA_real_
-		md <- num(r$matu)
+		md <- as.numeric(r$matu)
 		md[!is.na(md) & md < 45] <- NA_real_
+
 		data.frame(
 			crop = "wheat",
 			variety_type = vtype,
 			variety_code = g,
-			variety = variety,
+			variety = sub("^[^_]+_", "", g),
 			treatment = g,
-			trial_id = paste(nursery, e, r$year),
+			trial_id = paste(nursery, trimws(as.character(r[["E!"]])), r$year),
 			yield = yld,
 			yield_part = "grain",
 			planting_date = pdate,
@@ -109,25 +99,22 @@ A standard quantitative genetic model was used to examine how genotype-environme
 			anthesis_days = ad,
 			maturity_days = md,
 			harvest_days = har_days,
-			latitude = lat,
-			longitude = lon,
-			geo_from_source = !is.na(lat) & !is.na(lon),
+			latitude = as.numeric(r$lat),
+			longitude = as.numeric(r$lon),
+			geo_from_source = !is.na(r$lat) & !is.na(r$lon),
 			on_farm = FALSE,
-			is_survey = FALSE,
-			irrigated = NA
+			is_survey = FALSE
 		)
 	}
 
-	ff <- ff[basename(ff) %in% c(
-		"ESWYT_ALL_LINES_clean_ARC5.csv",
-		"HTWYT_ALL_LINES_clean_ARC5.csv",
-		"IDYN_ALL_LINES_clean_ARC5.csv",
-		"SAWYT_ALL_LINES_clean_ARC5.csv"
-	)]
-	d <- do.call(rbind, lapply(ff, one))
-	keep <- !is.na(d$variety_code) | !is.na(d$yield)
-	d <- d[keep, ]
+	d1 <- fmt_nursery(r1, "ESWYT", "spring")
+	d2 <- fmt_nursery(r2, "HTWYT", "spring")
+	d3 <- fmt_nursery(r3, "IDYN", "durum")
+	d4 <- fmt_nursery(r4, "SAWYT", "spring")
+
+	d <- rbind(d1, d2, d3, d4)
+	d <- d[!is.na(d$variety_code) | !is.na(d$yield), ]
 	d <- unique(d)
-	d$geo_from_source[is.na(d$latitude) | is.na(d$longitude)] <- FALSE
+
 	carobiner::write_files(path, meta, d)
 }
