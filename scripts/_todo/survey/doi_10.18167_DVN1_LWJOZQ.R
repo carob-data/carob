@@ -52,7 +52,7 @@ Data on a sample of cotton farms in Hebei province, out of which a sub-sample wa
 		response_vars = "yield;crop_price;fertilizer_cost;insecticide_cost;herbicide_cost;fungicide_cost;irrigation_cost;planting_cost;land_prep_cost;labour_cost;mulch_cost;growth_regulator_cost;land_rent_cost;disease_severity",
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
-		carob_date = "2026-12-12",
+		carob_date = "202?-??-??",
 		carob_completion = 80,
 		carob_effort = 0
 	)

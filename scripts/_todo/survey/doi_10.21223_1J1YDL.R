@@ -49,7 +49,7 @@ Smallholder dairy farmers constitute up to 85% of dairy farmers in Uganda (Atuha
 		response_vars = "field_size",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-12-12",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 45,
 		carob_effort = 0

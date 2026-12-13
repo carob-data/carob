@@ -46,7 +46,7 @@ Tamasa Agronomy Panel Survey Tanzania 2017
 		treatment_vars = "none",
 		response_vars = "yield;plant_density;cob_density;dmy_residue",
 		carob_contributor = NA,
-		carob_date = "2026-12-12",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 55,
 		carob_effort = 0

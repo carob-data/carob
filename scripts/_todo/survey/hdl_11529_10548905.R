@@ -47,7 +47,7 @@ The intensive, irrigated rice-wheat systems of the northwestern Indo-Gangetic Pl
 		response_vars = "land_prep_method;previous_crop_burnt;residue_prevcrop_used",
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
-		carob_date = "2026-12-12",
+		carob_date = "202?-??-??",
 		carob_completion = 75,
 		carob_effort = 0
 	)

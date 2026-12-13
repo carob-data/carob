@@ -51,7 +51,7 @@ The Sofala Province Water, Energy, and Food Security (SWEF) project and Climate 
 		notes = "Implemented with NCBA CLUSA",
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
-		carob_date = "2026-12-12",
+		carob_date = "202?-??-??",
 		carob_completion = 50,
 		carob_effort = 0
 	)

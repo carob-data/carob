@@ -43,7 +43,7 @@ Dataset processed from a household-level survey to describe the main farm charac
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
-		carob_date = "2026-12-12",
+		carob_date = "202?-??-??",
 		carob_completion = 65,
 		carob_effort = 0
 	)

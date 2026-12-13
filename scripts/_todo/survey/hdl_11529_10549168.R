@@ -43,7 +43,7 @@ Household survey of wheat plots in Ethiopia, meher season 2020/21, with grain qu
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
-		carob_date = "2026-12-12",
+		carob_date = "202?-??-??",
 		carob_completion = 65,
 		carob_effort = 0
 	)

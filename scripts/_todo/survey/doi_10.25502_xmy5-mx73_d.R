@@ -54,7 +54,7 @@ Dataset processed of a household level survey to describe the main farm characte
 		response_vars = "yield;crop_sold_share",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-12-12",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 45,
 		carob_effort = 0

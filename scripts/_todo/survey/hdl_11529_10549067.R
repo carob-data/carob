@@ -40,7 +40,7 @@ The study of women's involvement and responsibilities within seed systems in Nep
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
-		carob_date = "2026-12-12",
+		carob_date = "202?-??-??",
 		carob_completion = 55,
 		carob_effort = 0
 	)

@@ -59,7 +59,7 @@ The integrated soil fertility management (ISFM) framework provides an opportunit
 		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
-		carob_date = "2026-12-12",
+		carob_date = "202?-??-??",
 		carob_completion = 60,
 		carob_effort = 0
 	)

@@ -41,7 +41,7 @@ Household wheat yield in Bangladesh before and after the 2016 wheat blast outbre
 		treatment_vars = "none",
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_date = "2026-12-12",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 70,
 		carob_effort = 0

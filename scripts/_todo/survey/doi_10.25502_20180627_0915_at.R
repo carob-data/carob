@@ -49,7 +49,7 @@ The Cassava Monitoring Survey (CMS) in Nigeria household and plot level data.
 		response_vars = "expected_yield",
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
-		carob_date = "2026-12-12",
+		carob_date = "202?-??-??",
 		carob_completion = 55,
 		carob_effort = 0
 	)

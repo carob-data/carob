@@ -54,7 +54,7 @@ The West African Sahel and dry savannahs cover a large northern sector of the su
 		response_vars = "yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-12-12",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 45,
 		carob_effort = 0

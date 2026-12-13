@@ -52,7 +52,7 @@ Enquête dans les treize régions administratives où la culture du coton a ét�
 		notes = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_contributor = NA,
-		carob_date = "2026-12-12",
+		carob_date = "202?-??-??",
 		carob_completion = 55,
 		carob_effort = 0
 	)

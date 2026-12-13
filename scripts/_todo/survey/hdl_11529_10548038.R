@@ -59,7 +59,7 @@ b. the determinants of farmer decision-making (i.e. in adopting particular agron
 		response_vars = "yield;expected_yield",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-12-12",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 60,
 		carob_effort = 0

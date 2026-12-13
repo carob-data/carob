@@ -57,7 +57,7 @@ To examine and analyze the growth of rice production, economic inefficiency, as 
 		response_vars = "yield;expected_yield;crop_price",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-12-12",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 50,
 		carob_effort = 0

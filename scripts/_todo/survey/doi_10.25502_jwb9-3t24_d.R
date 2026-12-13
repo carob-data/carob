@@ -48,7 +48,7 @@ The Activity aims to improve smallholder farmers’ livelihoods through increase
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
-		carob_date = "2026-12-12",
+		carob_date = "202?-??-??",
 		carob_completion = 60,
 		carob_effort = 0
 	)

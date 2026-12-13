@@ -46,7 +46,7 @@ INIAP (Instituto Nacional de Investigaciones Agropecuarias) and CIMMYT implement
 		treatment_vars = "none",
 		response_vars = "insect_loss_percent;rodent_loss_percent;field_size",
 		carob_contributor = NA,
-		carob_date = "2026-12-12",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 60,
 		carob_effort = 0

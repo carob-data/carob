@@ -49,7 +49,7 @@ The objectives of this study are: (1) current maize growing practices, (2) marke
 		treatment_vars = "none",
 		response_vars = "yield;green_cob_yield",
 		carob_contributor = NA,
-		carob_date = "2026-12-12",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 45,
 		carob_effort = 0

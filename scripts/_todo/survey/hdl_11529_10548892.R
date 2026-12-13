@@ -47,7 +47,7 @@ In this data base, representative georeferenced farmer survey data from Zambia f
 		response_vars = "storage_loss_cob;storage_loss_grain",
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
-		carob_date = "2026-12-12",
+		carob_date = "202?-??-??",
 		carob_completion = 90,
 		carob_effort = 0
 	)
