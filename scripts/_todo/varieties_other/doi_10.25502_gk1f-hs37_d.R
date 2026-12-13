@@ -1,32 +1,29 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Advanced soybean variety trials at SEEDCO, Arcturus, Zimbabwe, 2018 (three experiments: Combined 2018AVT1, AVT2, AVT3).
-# Dictionary: YIELD is grain yield after drying, kg/ha; SWT100 is grams per 100 seeds (x10 -> 1000-seed weight); PLHT is cm; DFFL and DM are days.
-# yield_moisture set to 0 because the yield method is "Dry and weigh". MC (harvest seed moisture) is empty in every row.
-# EXPT_DESIGN in the dictionary is RCBD with 3 replications.
-# CROSS and SOURCE are identical to DESIGNATION on every row, so they were not used as pedigree or seed source.
-# LOC is SEEDCO and City is Arcturus. Treated as a station trial (on_farm FALSE).
-
 ## ISSUES
-# No coordinates. Georeference SEEDCO, Arcturus, Zimbabwe.
-# Pod clearance (POD_CL) is 5, 10, 15 or 20 and the dictionary unit is only "Number"; kept as pod_clearance_ .
-# Lodging scores include decimals (0.3 to 5); stored as stalk_lodging text.
-# Disease, vigor, flower color, harvest index, plot yield, biomass, shattering, moisture and pods-per-plant columns are entirely empty.
-# write_files will still report missing N/P/K fertilizer, irrigated, and harvest_date. Rates and those dates are not in the files.
+# Confirm whether non-TGx entries (DINA, SC SAFARI, KAFUE, LUKANGA, SC SQUIRE) are checks.
+# Pod clearance unit not stated (values 5-20); treated as cm.
+# Fertilizer rates, irrigation and harvest_date are not reported.
+
+## NOTES
+# Advanced soybean variety trials at SEEDCO, Arcturus, Zimbabwe, 2018 (AVT1-3).
+# YIELD is dry grain kg/ha; SWT100 g/100 seeds -> seed_weight g/1000; PLHT cm.
+# yield_moisture = 0 from dictionary method "Dry and weigh"; MC column is empty.
+# EXPT_DESIGN in the dictionary is RCBD with 3 replications.
+# CROSS and SOURCE equal DESIGNATION on every row, so not used as pedigree/source.
 
 ## NOT PROCESSED
-# data.csv GID: germplasm id, all missing.
-# data.csv PL_VIGOR, FLW_COLOR, DF_P, RUST_R3, RUST_R6, BROWN_SPOT, CERPOSPORA _LS, RED_LB, BP_R3, BB, FROGEYE, SMV, HARVEST, POD_3PLANTS, PODS_PLT, PLOT_YLD, SHATTERING, MC, BIOM, Num_s_pod: all missing.
-# data.csv CROSS, SOURCE: identical to DESIGNATION.
-# data.csv ENTRY_NO, ENTRY_CODE: within-trial entry numbers 1-25, not a stable germplasm id (DESIGNATION is the variety name).
-# abbr.csv: generic unit abbreviations, not plot data.
-# Dictionary descriptions for BROWN_SPOT through BB look shifted relative to the column names; irrelevant here because those columns are empty.
-# data_dictionary.csv: documentation or a codebook, not an observation table.
+# GID, PL_VIGOR, FLW_COLOR, DF_P, RUST_R3, RUST_R6, BROWN_SPOT, CERPOSPORA _LS, RED_LB, BP_R3, BB, FROGEYE, SMV, HARVEST, POD_3PLANTS, PODS_PLT, PLOT_YLD, SHATTERING, MC, BIOM, Num_s_pod: all missing.
+# CROSS, SOURCE: identical to DESIGNATION.
+# ENTRY_NO, ENTRY_CODE: within-trial entry numbers, not stable variety ids.
+# abbr.csv: unit abbreviations. data_dictionary.csv: codebook only.
 
 ## NEW VARIABLES
-# pod_clearance_: dictionary "pod clearance", measured, unit not stated (values 5-20).
+# pod_clearance: height to lowest pods (cm assumed; dictionary scale "Number").
+
+## MISSING
+# harvest_date, N_fertilizer, P_fertilizer, K_fertilizer, irrigated
 
 
 carob_script <- function(path) {
@@ -44,17 +41,16 @@ Soybean (Glycine max (L.) Merrill.) is one of the most important oil crops of th
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
 		data_organization = "IITA",
 		publication = NA,
-		project = NA,
+		project = "Soybean Innovation Lab",
 		design = "RCBD",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;plant_height;flowering_days;maturity_days;seed_weight",
+		response_vars = "yield;plant_height;flowering_days;maturity_days;seed_weight;stalk_lodging;pod_clearance",
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
-		carob_effort = 0,
-		notes = NA
+		carob_date = "202?-??-??",
+		carob_completion = 80,
+		carob_effort = 0
 	)
 
 	f <- ff[basename(ff) == "data.csv"]
@@ -62,30 +58,32 @@ Soybean (Glycine max (L.) Merrill.) is one of the most important oil crops of th
 
 	d <- data.frame(
 		trial_id = r$FILE_NAME,
+		# LOC is SEEDCO; City is Arcturus
 		location = "Arcturus",
 		country = "Zimbabwe",
-		# SEEDCO, Arcturus, Zimbabwe
 		latitude = -17.783,
 		longitude = 31.317,
+		geo_uncertainty = 5000,
+		geo_source = "Google Maps",
 		planting_date = "2018",
 		rep = as.integer(r$REP_NO),
 		block_id = as.character(r$BLOCK_NO),
 		plot_id = as.character(r$PLOT_NO),
 		variety = r$DESIGNATION,
 		treatment = r$DESIGNATION,
-		flowering_days = r$DFFL,
-		maturity_days = r$DM,
-		plant_height = r$PLHT,
+		flowering_days = as.numeric(r$DFFL),
+		maturity_days = as.numeric(r$DM),
+		plant_height = as.numeric(r$PLHT),
 		# dictionary: 100-seed weight in grams
-		seed_weight = r$SWT100 * 10,
+		seed_weight = as.numeric(r$SWT100) * 10,
 		# dictionary: dry grain yield, kg/ha
-		yield = r$YIELD,
+		yield = as.numeric(r$YIELD),
 		stalk_lodging = as.character(r$LODGING),
-		pod_clearance_ = r$POD_CL,
+		# pod clearance; cm assumed from values 5, 10, 15, 20
+		pod_clearance = as.numeric(r$POD_CL),
 		crop = "soybean",
 		yield_part = "seed",
 		yield_moisture = 0,
-		yield_isfresh = FALSE,
 		on_farm = FALSE,
 		is_survey = FALSE,
 		geo_from_source = FALSE

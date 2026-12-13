@@ -39,7 +39,7 @@ Measured variables include: land cover, tree and shrub densities, tree biodivers
 		response_vars = NA,
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 50,
 		carob_effort = 0

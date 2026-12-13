@@ -1,34 +1,32 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Okra germplasm trial at Foumbot, Buea, Evodoula and Maroua, Cameroon. Season First/Second mapped to terminag first/second.
-# Sowing dates are day/month/year. 27/03/2014 and 29/08/2014 fix that order, so 5/4/2014 is 5 April 2014 and 9/9/2014 is 9 September 2014.
-# Plot-level means were used for plant height, stem diameter, pod length, pod width and pod weight. The dictionary does not state units. Heights 10-149 and pod lengths 2-23 were treated as cm; pod weights 2-311 were treated as grams. Confirm before publication.
-# Block (1-3) is the only replicate column and was stored as both rep and block_id.
-# Country is Cameroon from the dictionary coverage field. No coordinates in the files.
-# Dataset metadata names CORAF/WECARD with IITA. That organization string is not in the carob organization vocabulary, so data_organization is IITA only.
-
 ## ISSUES
-# No plot area, so kg/ha yield was not computed. TotWt (0-1553) is kept as total_pod_weight_g_ under the gram assumption above.
-# DayCoMat includes 0, which is outside maturity_days (minimum 45). Left as recorded.
-# Anthesis and several means are missing on many rows.
-# Georeference Foumbot, Buea, Evodoula and Maroua, Cameroon.
-# Not stated whether the sites are on-farm. on_farm left NA.
-# N/P/K and irrigation are not reported.
-# Individual plant and pod columns were not reshaped (see NOT PROCESSED).
+# No plot area, so TotWt/pod counts cannot become yield or densities.
+# Second-season DayCoMat is mostly 0-22 while First is 60-150 DAP; kept as recorded.
+# DayCoMat includes 0 and many values below maturity_days minimum 45.
+# on_farm, fertilizer and irrigation are not stated; left NA.
+# Confirm assumed units: height/pod size cm; pod_weight g.
+
+## NOTES
+# Okra germplasm at Foumbot, Buea, Evodoula and Maroua, Cameroon (2014).
+# Season First/Second mapped to terminag first/second. Sowing dates are DMY.
+# Plot means used for height, stem diameter, pod length/width/weight.
+# Block (1-3) stored as rep and block_id. Coordinates from place names.
+# Metadata also lists CORAF/WECARD; data_organization kept as IITA.
 
 ## NOT PROCESSED
-# PodPerPlt1-14, DamagedPodPerPlt*, PlantHeight1-5, StemDiameter1-5, PodNum1-5, PW1-13, PodL1-12, PodW1-12: individual plant or pod records. Plot means or totals were used instead (AvPlntHt, AvStemDiam, AvPodL, AvPodW, AvPodWt, TotPodHarvest, TotDamagedPod, TotWt, TotPod).
-# AvgNoPodsPerPlt: derived from the pod counts.
-# ID: row number.
-# data_dictionary_okra_adaptation_and_yield_stability.csv: documentation or a codebook, not an observation table.
+# PodPerPlt*, DamagedPodPerPlt*, PlantHeight1-5, StemDiameter1-5, PodNum1-5, PW*, PodL*, PodW*: plant/pod replicates; plot means used.
+# TotWt, TotPodHarvest, TotDamagedPod, TotPod, NoPlnts: per-plot totals without plot area.
+# AvgNoPodsPerPlt: derived from pod counts.
+# ID: row number. data_dictionary_*.csv: codebook only.
 
 ## NEW VARIABLES
-# pod_weight_, total_pod_weight_: average pod weight and total harvested pod weight per plot (g; unit inferred from magnitude).
-# plants_per_plot_: number of plants per plot (NoPlnts).
-# total_pods_, damaged_pods_: total and damaged pods harvested per plot.
-# damaged_pod_share_: percentage of damaged pods per plot (%, %DamagePodPerPlt).
+# pod_weight: average pod weight (g; unit from magnitude).
+# damaged_pod_share: percentage of damaged pods per plot.
+
+## MISSING
+# yield, yield_moisture, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer, irrigated
 
 
 carob_script <- function(path) {
@@ -46,67 +44,56 @@ IPM of aphid pests of vegetables
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
 		data_organization = "IITA",
 		publication = NA,
-		project = NA,
+		project = "IPM of aphid pests of vegetables",
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "plant_height;flowering_days;maturity_days",
+		response_vars = "plant_height;flowering_days;maturity_days;pod_length;pod_width;pod_weight;damaged_pod_share",
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 60,
-		carob_effort = 0,
-		notes = NA
+		carob_date = "202?-??-??",
+		carob_completion = 55,
+		carob_effort = 0
 	)
 
 	f <- ff[basename(ff) == "okra_adaptation_and_yield_stability.csv"]
-	r <- read.csv(f, na.strings=c("", "NA"), check.names=FALSE)
-
-	sowing <- as.character(as.Date(trimws(r$SowingDate), "%d/%m/%Y"))
-	# a few dates are d/m/yyyy with a one-digit month (5/4/2014)
-	miss <- is.na(sowing)
-	sowing[miss] <- as.character(as.Date(trimws(r$SowingDate[miss]), "%d/%m/%Y"))
-	# %d/%m/%Y accepts 5/4/2014 in R. If any remain, try the same format with explicit day.
-	still <- is.na(sowing)
-	if (any(still)) {
-		parts <- strsplit(trimws(r$SowingDate[still]), "/")
-		sowing[still] <- vapply(parts, function(z) {
-			as.character(as.Date(sprintf("%04d-%02d-%02d", as.integer(z[3]), as.integer(z[2]), as.integer(z[1]))))
-		}, "")
-	}
+	r <- read.csv(f, na.strings=c("", "NA", " "), check.names=FALSE)
 
 	d <- data.frame(
 		country = "Cameroon",
 		location = r$Location,
 		trial_id = paste(r$Location, tolower(r$Season), sep="_"),
 		season = c(First="first", Second="second")[r$Season],
-		planting_date = sowing,
+		# sowing dates are day/month/year (27/03/2014, 5/4/2014)
+		planting_date = as.character(as.Date(trimws(r$SowingDate), "%d/%m/%Y")),
 		rep = as.integer(r$Block),
 		block_id = as.character(r$Block),
 		variety = r$Accession,
 		treatment = r$Accession,
-		flowering_days = r$Anthesis,
-		maturity_days = r$DayCoMat,
-		plant_height = r$AvPlntHt,
-		stem_diameter = r$AvStemDiam,
-		pod_length = r$AvPodL,
-		pod_width = r$AvPodW,
-		pod_weight_ = r$AvPodWt,
-		total_pod_weight_ = r$TotWt,
-		plants_per_plot_ = r$NoPlnts,
-		total_pods_ = r$TotPodHarvest,
-		damaged_pods_ = r$TotDamagedPod,
-		damaged_pod_share_ = r[["%DamagePodPerPlt"]],
+		variety_type = ifelse(r$Accession == "Local", "local", NA_character_),
+		flowering_days = as.numeric(r$Anthesis),
+		maturity_days = as.numeric(r$DayCoMat),
+		# dictionary has no units; magnitudes match cm for height/pod size
+		plant_height = as.numeric(r$AvPlntHt),
+		stem_diameter = as.numeric(r$AvStemDiam),
+		pod_length = as.numeric(r$AvPodL),
+		pod_width = as.numeric(r$AvPodW),
+		# average pod weight; grams inferred from values about 2-311
+		pod_weight = as.numeric(r$AvPodWt),
+		damaged_pod_share = as.numeric(r[["%DamagePodPerPlt"]]),
 		crop = "okra",
 		yield_part = "fruit",
-		on_farm = NA,
+		on_farm = as.logical(NA),
 		is_survey = FALSE,
 		geo_from_source = FALSE
 	)
+
 	geo <- data.frame(
 		location = c("Buea", "Evodoula", "Foumbot", "Maroua"),
 		latitude = c(4.156, 4.083, 5.508, 10.591),
-		longitude = c(9.232, 11.200, 10.632, 14.316)
+		longitude = c(9.232, 11.200, 10.632, 14.316),
+		geo_uncertainty = c(5000, 5000, 5000, 5000),
+		geo_source = "Google Maps"
 	)
 	d <- merge(d, geo, by="location", all.x=TRUE)
 

@@ -42,7 +42,7 @@ A standard quantitative genetic model was used to examine how genotype-environme
 		treatment_vars = "variety_code",
 		response_vars = "yield;heading_days;anthesis_days;maturity_days;harvest_days",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 65,
 		carob_effort = 0

@@ -71,7 +71,7 @@ meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 	response_vars = "yield;plant_height", # ";"-separated measured outcome columns
 	carob_contributor = NA,               # leave for the human author
 	carob_LLM = "Model & version",
-	carob_date = "2026-07-17",            # YYYY-MM-DD first written
+	carob_date = "2026-07-17",            # YYYY-MM-DD first written (use "202?-??-??" inside _todo/)
 	carob_completion = 80,                # estimated % of relevant raw variables processed
 	carob_effort = 0                      # 0 for new scripts; do NOT change when editing existing scripts
 )
@@ -81,6 +81,7 @@ meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 - Get `data_type`, `group`, and `design` right (observational data are `"survey"`, not `"experiment"`; variety trials go in `varieties_*`, not `agronomy`).
 - **Treatments vs. responses**: every `treatment_vars` entry must exist in `d` with `>1` non-missing value (experimenter-varied factor); `response_vars` are measured outcomes. Blanket management applied to all plots is neither.
 - **`carob_contributor`** must be a real person — never an AI/LLM, placeholder, or GitHub handle. Leave it `NA` for the human; record your model name & version in `carob_LLM`.
+- **`carob_date`**: set/keep `"202?-??-??"` when writing or editing scripts in `scripts/_todo/` (use `"YYYY-MM-DD"` only outside `_todo/`).
 - **`carob_effort`**: set `0` on new scripts; never modify it when editing existing scripts.
 - **`carob_completion`**: estimated % of relevant variables processed (exclude intermediate variables like weight per plot and variables derived from other variables).
 

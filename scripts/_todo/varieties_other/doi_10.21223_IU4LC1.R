@@ -2,24 +2,31 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Consumer tests of sweetpotato in Kamwenge and Lira and of potato in Rakai and Kabale. Country is the country-of-residence column, not the file name.
-# Sweetpotato color, sweetness, firmness, and mealiness are reshaped to one row per consumer and genotype. The check-all-that-apply columns were not reshaped.
-# The potato workbooks record which product the consumer liked or disliked. They do not contain the same hedonic scores.
+# Consumer sensory tests of sweetpotato (Kamwenge, Lira) and potato (Rakai, Kabale) in Uganda.
+# Sweetpotato Color/Sweetness/Firmness/Mealiness are 1-3 hedonic scores (dictionary); reshaped to one row per consumer x genotype.
+# Potato workbooks record most-liked and most-disliked product only (no hedonic score columns).
+# Country of the trial is Uganda; residence/nationality codes from the sweetpotato dictionary ([1] country = Uganda).
 
 ## ISSUES
-# No field yield, fertilizer, or coordinates. Towns need georeferencing.
-# Some potato country-of-residence cells are numeric codes. Those were not used as country.
-# write_files: missing carob_contributor, yield, yield_moisture, yield_part, geo_from_source, latitude, longitude, irrigated, K_fertilizer, N_fertilizer, P_fertilizer, planting_date, harvest_date. unknown variables: consumer_, residence_country_, nationality_, color_, sweetness_, firmness_, mealiness_, trial_place_, liked_, disliked_. NA detected: country.
-
-## NOT PROCESSED
-# Check-all-that-apply columns in the sweetpotato workbooks (attractive, fibrous, orange, and the other yes/no descriptors).
-# The two dictionary workbooks.
-# 05_Data_dictionary_sweetpotato (Dataset_for_Sensory_attributes_and_consumer_accept...).xlsx: codebook for the sweetpotato tests.
-# 06_Data_dictionary_potato (Dataset_for_Sensory_attributes_and_consumer_accept...).xlsx: codebook for the potato tests.
+# No field yield, fertilizer, irrigation, or planting dates (consumer survey).
+# Town coordinates are approximate district/town centres (geo_from_source = FALSE).
+# Check-all-that-apply sensory descriptors were not reshaped.
 
 ## NEW VARIABLES
-# color_, sweetness_, firmness_, mealiness_: hedonic scores as recorded.
-# liked_, disliked_, nationality_, residence_country_.
+# color_score: hedonic color score 1-3 (1 = too clear/pale, 2 = as I like, 3 = too dark).
+# sweetness_score: hedonic sweetness score 1-3.
+# firmness_score: hedonic firmness score 1-3.
+# mealiness_score: hedonic mealiness score 1-3.
+# liked_variety: potato product the consumer liked most.
+# disliked_variety: potato product the consumer disliked most.
+# nationality: consumer nationality (Uganda / other / free text).
+
+## MISSING
+# yield, yield_moisture, yield_part, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date (survey).
+
+## NOT PROCESSED
+# Check-all-that-apply descriptor columns in the sweetpotato workbooks.
+# 05/06 data dictionary workbooks (codebooks only).
 
 
 carob_script <- function(path) {
@@ -42,91 +49,106 @@ Sensory attributes and consumer acceptance of sweetpotato and potato genotypes i
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "none",
-		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 45,
+		carob_date = "202?-??-??",
+		carob_completion = 55,
 		carob_effort = 0
 	)
+
+	f1 <- ff[basename(ff) == "01_Sweetpotato_Kamwenge_data (Dataset_for_Sensory_attributes_and_consumer_accept...).xlsx"]
+	f2 <- ff[basename(ff) == "02_Sweetpotato_Lira_data (Dataset_for_Sensory_attributes_and_consumer_accept...).xlsx"]
+	f3 <- ff[basename(ff) == "03_Potato_Rakai_data (Dataset_for_Sensory_attributes_and_consumer_accept...).xlsx"]
+	f4 <- ff[basename(ff) == "04_Potato_Kabale_data (Dataset_for_Sensory_attributes_and_consumer_accept...).xlsx"]
+
+	r1 <- carobiner::read.excel(f1)
+	r2 <- carobiner::read.excel(f2)
+	r3 <- carobiner::read.excel(f3)
+	r4 <- carobiner::read.excel(f4)
 
 	chr <- function(x) {
 		x <- trimws(as.character(x))
 		x[!nzchar(x) | x == "NA"] <- NA_character_
 		x
 	}
-	num <- function(x) {
-		x <- trimws(as.character(x))
-		ok <- grepl("^-?[0-9.]+$", x)
-		x[!ok] <- NA_character_
-		as.numeric(x)
-	}
-	pick <- function(r, pattern) {
-		i <- grep(pattern, names(r))
-		if (!length(i)) return(rep(NA_character_, nrow(r)))
-		chr(r[[i[1]]])
-	}
-	sweet <- function(file, place) {
-		r <- carobiner::read.excel(file)
-		color <- grep("^Color-", names(r), value=TRUE)
-		parts <- lapply(color, function(cn) {
-			suffix <- sub("^Color-", "", cn)
-			sw <- grep(paste0("^Sweetness-", suffix), names(r), value=TRUE, fixed=TRUE)
-			fi <- grep(paste0("^Firmness-", suffix), names(r), value=TRUE, fixed=TRUE)
-			me <- grep(paste0("^Mealiness-", suffix), names(r), value=TRUE, fixed=TRUE)
+
+	# sweetpotato: reshape Color-* columns to long consumer x variety
+	sweet_long <- function(r, place) {
+		color_cols <- grep("^Color-|^Colour-", names(r), value=TRUE)
+		parts <- lapply(color_cols, function(cn) {
+			suffix <- sub("^Colou?r-\\s*", "", cn)
+			sw <- grep(paste0("^Sweetness-\\s*", gsub("([\\(\\)])", "\\\\\\1", suffix)), names(r), value=TRUE)
+			fi <- grep(paste0("^Firmness-\\s*", gsub("([\\(\\)])", "\\\\\\1", suffix)), names(r), value=TRUE)
+			me <- grep(paste0("^Mealiness-\\s*", gsub("([\\(\\)])", "\\\\\\1", suffix)), names(r), value=TRUE)
+			# variety name without trailing parenthetical code when present
+			vname <- trimws(sub("\\s*\\([0-9]+\\)\\s*$", "", suffix))
+			g <- chr(r$Gender)
+			g <- ifelse(g == "1", "female", ifelse(g == "2", "male", tolower(g)))
+			nat <- chr(r$Nationality)
+			nat <- ifelse(nat == "1", "Uganda", ifelse(nat == "2", "other", nat))
 			data.frame(
-				consumer_ = chr(r[[1]]),
-				location = pick(r, "^Location/"),
-				farmer_gender = pick(r, "^Gender$"),
-				residence_country_ = pick(r, "^Country of residence$"),
-				nationality_ = pick(r, "^Nationality$"),
-				variety = trimws(suffix),
-				color_ = if (length(cn)) num(r[[cn]]) else NA_real_,
-				sweetness_ = if (length(sw)) num(r[[sw[1]]]) else NA_real_,
-				firmness_ = if (length(fi)) num(r[[fi[1]]]) else NA_real_,
-				mealiness_ = if (length(me)) num(r[[me[1]]]) else NA_real_,
-				crop = "sweetpotato"
+				hhid = chr(r[[1]]),
+				location = place,
+				farmer_gender = g,
+				nationality = nat,
+				variety = vname,
+				treatment = vname,
+				color_score = as.numeric(r[[cn]]),
+				sweetness_score = if (length(sw)) as.numeric(r[[sw[1]]]) else NA_real_,
+				firmness_score = if (length(fi)) as.numeric(r[[fi[1]]]) else NA_real_,
+				mealiness_score = if (length(me)) as.numeric(r[[me[1]]]) else NA_real_,
+				crop = "sweetpotato",
+				stringsAsFactors = FALSE
 			)
 		})
-		d <- do.call(rbind, parts)
-		d$trial_place_ <- place
-		d
+		do.call(rbind, parts)
 	}
-	potato <- function(file, place) {
-		r <- carobiner::read.excel(file)
+
+	potato_rows <- function(r, place) {
+		g <- chr(r[["P1. Respodent's gender"]])
+		g <- tolower(g)
 		data.frame(
-			consumer_ = chr(r[["Respondent ID"]]),
-			location = pick(r, "^Location/"),
-			farmer_gender = pick(r, "gender"),
-			residence_country_ = pick(r, "Country of residence"),
-			nationality_ = pick(r, "Nationality"),
-			liked_ = pick(r, "like the most"),
-			disliked_ = pick(r, "dislike the most"),
+			hhid = chr(r[["Respondent ID"]]),
+			location = place,
+			farmer_gender = g,
+			nationality = chr(r[["P2. Nationality"]]),
+			variety = NA_character_,
+			treatment = NA_character_,
+			color_score = NA_real_,
+			sweetness_score = NA_real_,
+			firmness_score = NA_real_,
+			mealiness_score = NA_real_,
+			liked_variety = chr(r[["P6.3A Which Potato do you like the most"]]),
+			disliked_variety = chr(r[["P6.2A. Which Potato do you dislike the most"]]),
 			crop = "potato",
-			trial_place_ = place
+			stringsAsFactors = FALSE
 		)
 	}
-	f1 <- ff[basename(ff) == "01_Sweetpotato_Kamwenge_data (Dataset_for_Sensory_attributes_and_consumer_accept...).xlsx"]
-	f2 <- ff[basename(ff) == "02_Sweetpotato_Lira_data (Dataset_for_Sensory_attributes_and_consumer_accept...).xlsx"]
-	f3 <- ff[basename(ff) == "03_Potato_Rakai_data (Dataset_for_Sensory_attributes_and_consumer_accept...).xlsx"]
-	f4 <- ff[basename(ff) == "04_Potato_Kabale_data (Dataset_for_Sensory_attributes_and_consumer_accept...).xlsx"]
-	d <- carobiner::bindr(
-		sweet(f1, "Kamwenge"),
-		sweet(f2, "Lira"),
-		potato(f3, "Rakai"),
-		potato(f4, "Kabale")
-	)
-	d$country <- "Uganda"
+
+	d1 <- sweet_long(r1, "Kamwenge")
+	d2 <- sweet_long(r2, "Lira")
+	d1$liked_variety <- NA_character_
+	d1$disliked_variety <- NA_character_
+	d2$liked_variety <- NA_character_
+	d2$disliked_variety <- NA_character_
+
+	d <- carobiner::bindr(d1, d2, potato_rows(r3, "Rakai"), potato_rows(r4, "Kabale"))
+
 	geo <- data.frame(
-		trial_place_ = c("Kamwenge", "Lira", "Rakai", "Kabale"),
+		location = c("Kamwenge", "Lira", "Rakai", "Kabale"),
+		adm1 = c("Kamwenge", "Lira", "Rakai", "Kabale"),
 		latitude = c(0.187, 2.250, -0.707, -1.249),
 		longitude = c(30.454, 32.900, 31.404, 29.989),
-		geo_from_source = FALSE
+		geo_uncertainty = c(15000, 15000, 15000, 10000),
+		stringsAsFactors = FALSE
 	)
-	d <- merge(d, geo, by="trial_place_", all.x=TRUE)
+	d <- merge(d, geo, by="location", all.x=TRUE)
+	d$country <- "Uganda"
+	d$geo_from_source <- FALSE
+	d$geo_source <- "approximate town/district centre"
 	d$is_survey <- TRUE
 	d$on_farm <- FALSE
-	d$trial_id <- paste(d$trial_place_, d$consumer_, d$variety, seq_len(nrow(d)), sep="_")
+	d$trial_id <- paste(d$location, d$crop, sep="_")
 
 	carobiner::write_files(path, meta, d)
 }

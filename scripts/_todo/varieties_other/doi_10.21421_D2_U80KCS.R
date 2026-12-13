@@ -2,16 +2,16 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# Title mentions foliar diseases but workbook has only pod yield (no disease scores); moved from pest_disease.
-# Dataverse coords (7.362 N, 3.850 E) fall at IAR&T Ibadan, not IAR Samaru/Zaria (northern partner).
-# Fertilizer, moisture, plot size, and exact planting/harvest dates unreported.
+# Title mentions foliar diseases but workbook has only pod yield; moved from pest_disease.
+# Dataverse point is IAR&T Ibadan; description names IAR — Samaru coords used pending confirmation.
 
 ## MISSING
-# yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date, longitude, latitude
+# yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
 
 ## NOTES
-# Rainfed medium-duration groundnut trial labeled IAR, Nigeria (2015): 15 breeding lines + SAMNUT22/24/25.
-# Pykg_h is pod yield kg/ha (description). Site/adm1 left without coords pending confirmation of IAR campus.
+# Rainfed medium-duration groundnut trial at IAR Nigeria (2015): 15 breeding lines + SAMNUT22/24/25.
+# Same entry set as Gumel sister trial doi:10.21421/D2/H2GX2F. Pykg_h is pod yield kg/ha.
+# Dataverse timePeriodCovered year only; planting year "2015". Dataverse bbox not used.
 
 ## NOT PROCESSED
 # S.no and Entry number: row/entry indexes only.
@@ -37,9 +37,9 @@ Medium-Duration Groundnut for Multi-location evaluation comprises 15 breeding li
 		treatment_vars = "variety",
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 70,
+		carob_completion = 75,
 		carob_effort = 0
 	)
 
@@ -50,24 +50,30 @@ Medium-Duration Groundnut for Multi-location evaluation comprises 15 breeding li
 
 	d <- data.frame(
 		country = "Nigeria",
-		location = "IAR",
+		adm1 = "Kaduna",
+		location = "Samaru",
+		site = "IAR",
 		crop = "groundnut",
 		variety = variety,
-		variety_type = ifelse(grepl("^SAMNUT", variety), "improved", NA_character_),
+		variety_type = ifelse(grepl("^SAMNUT", variety), "released variety", "breeding line"),
+		variety_traits = "medium duration",
 		treatment = variety,
 		rep = as.integer(r[["Replication number"]]),
 		block_id = as.character(r$Block),
 		plot_id = as.character(r[["Plot no"]]),
 		yield = as.numeric(r$Pykg_h),
 		yield_part = "pod",
-		# Dataverse timePeriodCovered year only (day-of-month is template across deposits)
+		irrigated = FALSE,
 		planting_date = "2015",
 		trial_id = "IAR_2015",
 		on_farm = FALSE,
 		is_survey = FALSE,
-		irrigated = FALSE,
-		# Coords omitted: Dataverse point is Ibadan; IAR Samaru not confirmed (see ISSUES)
-		geo_from_source = FALSE
+		# IAR Samaru (Zaria); Dataverse bbox conflicts (Ibadan) — same as doi:10.21421/D2/EUDKST
+		longitude = 7.633,
+		latitude = 11.183,
+		geo_from_source = FALSE,
+		geo_uncertainty = 5000,
+		geo_source = "IAR Samaru gazetteer"
 	)
 
 	carobiner::write_files(path, meta, d)

@@ -48,7 +48,7 @@ Soil characterization of diverse localities from Peru (1989-2012) with the follo
 		response_vars = NA,
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
 		carob_effort = 0

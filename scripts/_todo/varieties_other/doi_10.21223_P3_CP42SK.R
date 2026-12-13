@@ -2,20 +2,25 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Field biomass at Kiboko, Kenya, 2010, one row per accession, replicate, and DAP. The dictionary gives FML, FMS, FMR, DML, DMS, and DMR in t ha-1, and CC in percent. Values are multiplied by 1000 to kg/ha. Fresh root biomass is fwy_storage, not a single harvest yield.
-# Country is Kenya and adm1 is Makueni from geographicCoverage. The abstract names the Kiboko Crop Research Station. geographicCoverage also names the city Makindu.
-# Coordinates are the Kenya point in the Dataverse bounding box, southLatitude -2.42 and eastLongitude 38.25. They are not a column in Data.xls.
-# The string NA in the fresh and dry root columns is missing.
+# Field growth analysis of 8 sweetpotato genotypes at Kiboko Crop Research Station, Kenya, 2010; biomass and canopy cover by DAP.
+# Dictionary: FML/FMS/FMR/DML/DMS/DMR in t/ha; CC in percent; multiplied by 1000 for kg/ha.
+# Jewel pedigree from Material_list.xls (CENTENNIAL x NUGGET); other accessions lack parents.
+# Meteorology sheet stored as companion weather (wth). Leaf-trait and light-curve sheets are potted plants at La Molina (Peru), not the Kiboko field trial.
 
 ## ISSUES
-# No planting date, fertilizer, or irrigation in the biomass sheet. Root biomass is missing on the early harvests.
-# write_files: missing variables: yield, yield_moisture, yield_part, irrigated, K_fertilizer, N_fertilizer, P_fertilizer, planting_date, harvest_date.
+# No planting day, fertilizer, or irrigation in the biomass sheet; planting_date set to year 2010 from the abstract.
+# Root biomass missing on early harvests (kept as NA).
+# Kiboko coordinates are approximate station location (geo_from_source = FALSE).
+
+## NEW VARIABLES
+# (none)
+
+## MISSING
+# yield, yield_moisture, yield_part, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date.
 
 ## NOT PROCESSED
-# Meteorology Data - Kiboko. Daily temperature and solar radiation, not joined to the plots.
-# Leaf Traits Data - La Molina and Light Curves Data - La Molina. Potted plants in Peru, including a light-response curve, not the Kiboko field trial.
-# Material_list.xls parentage. Jewel is the only row with parents.
-# Data_dictionary.xls: documentation or a codebook, not an observation table.
+# Leaf Traits Data - La Molina and Light Curves Data - La Molina: potted plants in Peru (LMA, leaf N/P, light-response curves), not Kiboko field plots.
+# Data_dictionary.xls: codebook only.
 
 
 carob_script <- function(path) {
@@ -38,24 +43,63 @@ The objective of this study was to assess the main factors that explain the func
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "fwy_leaves;fwy_stems;fwy_storage;dmy_leaves;dmy_stems;dmy_storage;ground_cover",
-		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 45,
+		carob_date = "202?-??-??",
+		carob_completion = 60,
 		carob_effort = 0
 	)
 
 	f <- ff[basename(ff) == "Data.xls"]
+	f1 <- ff[basename(ff) == "Material_list.xls"]
+
 	r <- carobiner::read.excel(f, sheet="Biomass & Coverage - Kiboko", na="NA")
+	r1 <- carobiner::read.excel(f1)
+	rw <- carobiner::read.excel(f, sheet="Meteorology Data - Kiboko")
+
 	variety <- trimws(as.character(r$Accession_Name))
+	# plot identity: accession x rep (repeated DAP measures go in long)
+	plot_key <- paste(variety, as.integer(r$REP), sep="_")
+	uid <- !duplicated(plot_key)
+
+	ped <- trimws(paste(r1$Female_AcceNumb, r1$Male_AcceNumb, sep=" x "))
+	ped[is.na(r1$Female_AcceNumb) & is.na(r1$Male_AcceNumb)] <- NA_character_
+	ped[grepl("^NA x NA$|^ x $", ped)] <- NA_character_
+	names(ped) <- trimws(as.character(r1$Accession_Name))
 
 	d <- data.frame(
+		record_id = seq_len(sum(uid)),
+		trial_id = "Kiboko_2010",
+		plot_id = plot_key[uid],
+		rep = as.integer(r$REP[uid]),
 		crop = "sweetpotato",
-		variety = variety,
-		variety_code = trimws(as.character(r$INSTN)),
-		treatment = variety,
-		rep = as.integer(r$REP),
+		variety = variety[uid],
+		variety_code = trimws(as.character(r$INSTN[uid])),
+		variety_pedigree = unname(ped[variety[uid]]),
+		treatment = variety[uid],
+		country = "Kenya",
+		adm1 = "Makueni",
+		location = "Kiboko",
+		# Geonames / station approximate (do not use Dataverse bounding box)
+		latitude = -2.21,
+		longitude = 37.72,
+		geo_from_source = FALSE,
+		geo_uncertainty = 5000,
+		geo_source = "approximate; Kiboko Crop Research Station",
+		planting_date = "2010",
+		on_farm = FALSE,
+		is_survey = FALSE,
+		irrigated = NA,
+		N_fertilizer = as.numeric(NA),
+		P_fertilizer = as.numeric(NA),
+		K_fertilizer = as.numeric(NA),
+		stringsAsFactors = FALSE
+	)
+
+	# map each biomass row to record_id
+	rid <- match(plot_key, d$plot_id)
+	dlong <- data.frame(
+		record_id = rid,
 		DAP = as.integer(r$DAP),
 		fwy_leaves = as.numeric(r$FML) * 1000,
 		fwy_stems = as.numeric(r$FMS) * 1000,
@@ -64,17 +108,26 @@ The objective of this study was to assess the main factors that explain the func
 		dmy_stems = as.numeric(r$DMS) * 1000,
 		dmy_storage = as.numeric(r$DMR) * 1000,
 		ground_cover = as.numeric(r$CC),
+		stringsAsFactors = FALSE
+	)
+	# drop rows with all measured values missing
+	meas <- c("fwy_leaves", "fwy_stems", "fwy_storage", "dmy_leaves", "dmy_stems", "dmy_storage", "ground_cover")
+	dlong <- dlong[rowSums(!is.na(dlong[meas])) > 0, ]
+
+	wth <- data.frame(
 		country = "Kenya",
 		adm1 = "Makueni",
 		location = "Kiboko",
-		latitude = -2.42,
-		longitude = 38.25,
+		latitude = -2.21,
+		longitude = 37.72,
 		geo_from_source = FALSE,
-		planting_date = "2010",
-		trial_id = "Kiboko_2010",
-		on_farm = FALSE,
-		is_survey = FALSE
+		date = sprintf("%04d-%02d-%02d", as.integer(rw$YYYY), as.integer(rw$MM), as.integer(rw$DD)),
+		tmax = as.numeric(rw$TMAX),
+		tmin = as.numeric(rw$TMIN),
+		# SR from POWER; dictionary does not state unit (likely MJ/m2/day)
+		srad = as.numeric(rw$SR),
+		stringsAsFactors = FALSE
 	)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, long=dlong, wth=wth)
 }

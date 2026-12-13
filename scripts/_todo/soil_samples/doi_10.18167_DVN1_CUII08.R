@@ -45,7 +45,7 @@ Five field trials where mineral and organic fertilizers were applied for a decad
 		response_vars = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_contributor = "Robert Hijmans",
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_completion = 70,
 		carob_effort = 0
 	)

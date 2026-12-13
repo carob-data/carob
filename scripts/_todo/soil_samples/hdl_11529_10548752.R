@@ -37,7 +37,7 @@ Soil enzyme activities measured after seven years of the same management practic
 		treatment_vars = "treatment; growth_stage; rhizosphere",
 		response_vars = "soil_microbial_activity_value",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
 		carob_effort = 0

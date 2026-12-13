@@ -2,24 +2,26 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# Title says "disease resistant" but workbook has no disease scores; moved from pest_disease.
+# Title says disease resistant but workbook has no disease scores; moved from pest_disease.
 # Seeds per pod plot 110 (ICPH 3496, rep 1) is 0.6 vs 3.4-4.2 elsewhere; left as recorded.
-# Fertilizer, irrigation, moisture, and exact planting/harvest dates unreported.
+# irrigated not stated; left NA.
 
 ## NEW VARIABLES
 # seeds_per_pod: seeds per pod (count)
+# fertility_plants: plants scored for pollen fertility per plot (count)
 
 ## MISSING
 # yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
 
 ## NOTES
 # Medium-duration pigeonpea hybrid trial MLT-MDDRPHT-1 at ICRISAT Patancheru BP 14A, 2016-17.
-# 12 ICPH hybrids + checks Asha/Maruti, 2 reps. Net plot 4×3.4×0.75 m = 10.2 m2.
-# "(C)" stripped from variety names into variety_type. Coords: Patancheru gazetteer (not bbox).
+# 12 ICPH hybrids + checks Asha/Maruti, 2 reps. Net plot 4x3.4x0.75 m = 10.2 m2.
+# "(C)" stripped from variety into variety_type/variety_traits. All plots 100% fertile.
+# Coords: ICRISAT Patancheru gazetteer (Dataverse field bbox not used).
 
 ## NOT PROCESSED
 # Entry no (1-to-1 with ICPH No).
-# Total plants/fertiles/steriles: gross stand = Plant stand + 8 borders; 0 steriles every row.
+# Total fertiles/steriles: redundant with fertility_plants and Fertile percentage (0 steriles).
 
 carob_script <- function(path) {
 
@@ -40,9 +42,9 @@ This dataset contains phenotypic evaluation data of medium duration disease resi
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;flowering_days;maturity_days;plant_height;seed_weight;sterility_index",
+		response_vars = "yield;flowering_days;maturity_days;plant_height;seed_weight;sterility_index;seeds_per_pod",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
 		carob_effort = 0
@@ -55,8 +57,9 @@ This dataset contains phenotypic evaluation data of medium duration disease resi
 
 	raw_var <- trimws(r[["ICPH No"]])
 	is_check <- grepl("\\(C\\)", raw_var)
-	variety <- trimws(gsub("\\(C\\)", "", raw_var))
+	variety <- trimws(sub("\\s*\\(C\\)", "", raw_var))
 	ped <- ifelse(is_check, NA_character_, gsub("\\s+", " ", trimws(r$Pedigree)))
+	vtraits <- ifelse(is_check, "medium duration; disease resistant; check", "medium duration; disease resistant")
 
 	d <- data.frame(
 		country = "India",
@@ -67,6 +70,7 @@ This dataset contains phenotypic evaluation data of medium duration disease resi
 		variety = variety,
 		variety_type = ifelse(is_check, "check", "hybrid"),
 		variety_pedigree = ped,
+		variety_traits = vtraits,
 		treatment = variety,
 		rep = as.integer(r[["Plot number"]] %/% 100),
 		plot_id = as.character(r[["Plot number"]]),
@@ -75,6 +79,7 @@ This dataset contains phenotypic evaluation data of medium duration disease resi
 		plant_height = as.numeric(r[["Plant height"]]),
 		# Net plot area = 4 rows x 3.4 m x 0.75 m = 10.2 m2 (from metadata txt)
 		plant_density = as.numeric(r[["Plant stand"]]) * 10000 / 10.2,
+		fertility_plants = as.numeric(r[["Total plants"]]),
 		sterility_index = 100 - as.numeric(r[["Fertile percentage"]]),
 		seed_weight = as.numeric(r[[seed_col]]) * 10,
 		seeds_per_pod = as.numeric(r[["Seeds per pod"]]),
@@ -90,7 +95,7 @@ This dataset contains phenotypic evaluation data of medium duration disease resi
 		trial_name = "MLT-MDDRPHT-1",
 		on_farm = FALSE,
 		is_survey = FALSE,
-		# Estimated ICRISAT Patancheru station (Dataverse field bbox not used in d)
+		# ICRISAT Patancheru station (Dataverse field bbox not used)
 		longitude = 78.275,
 		latitude = 17.511,
 		geo_uncertainty = 2000,

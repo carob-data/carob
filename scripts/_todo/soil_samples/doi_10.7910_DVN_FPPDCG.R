@@ -40,7 +40,7 @@ Data for soil samples collected from WKIEMP project and analyzed at ICRAF using 
 		treatment_vars = NA,
 		response_vars = NA,
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 75,
 		carob_effort = 0

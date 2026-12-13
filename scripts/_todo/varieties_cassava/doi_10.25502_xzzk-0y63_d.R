@@ -51,7 +51,7 @@ RTB is a partnership collaboration of five research centers, led by the Internat
 		treatment_vars = "variety",
 		response_vars = "disease_severity; pest_incidence; pest_severity",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
 		carob_effort = 0,

@@ -2,26 +2,33 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Low-ODAP grasspea lines at El Batan, Mexico, 2017. Geographic coverage is Mexico, Estado de Mexico, Texcoco. The protocol places the trial in lote G5 at El Batan. Approximate CIMMYT El Batán station coordinates are imputed with geo_from_source = FALSE.
-# The protocol is an alpha design with two replicates. Land preparation is narrow permanent beds. Fertilizer is 40 kg P2O5/ha as triple superphosphate and 20 kg N/ha as urea. P is P2O5/2.29. K is 0 because those are the only products listed. Irrigation is listed as temporal, so the trial is rainfed.
-# Grain yield is Yield_12%H2O, already kg/ha, at 12 percent moisture. Biomass Yield_Dry is dry kg/ha. Flowering and maturity in the yield legend are days after emergence.
-# Entry names, accessions, and origins are the protocol table in BV105-17-Grasspea.docx. Entry 25 is vetch.
-# Spike counts per m2 are stored per ha.
+# Low-ODAP grasspea lines at El Batán, Mexico, 2017. Protocol places the trial in lote G5.
+# Alpha design with two replicates. Land preparation is narrow permanent beds (0.75 m).
+# Fertilizer: 40 kg P2O5/ha as TSP and 20 kg N/ha as urea. P stored as P2O5/2.29. K is 0.
+# Irrigation listed as temporal (rainfed).
+# Grain yield is Yield_12%H2O (kg/ha) at 12% moisture. Biomass Yield_Dry is dry kg/ha.
+# Flowering and maturity in the yield legend are days after emergence.
+# Entry list from BV105-17-Grasspea.docx. Entry 25 is vetch (check).
+# CIMMYT El Batán coordinates are approximate (geo_from_source = FALSE).
 
 ## ISSUES
-# Plot harvest area is below 1 m2 for some plots. The nominal plot in the protocol is 6 m2. The sheet area is kept.
+# Some harvest areas are well below the nominal 6 m2 plot (minimum 0.15 m2); sheet areas kept.
 # Some grain yields are missing.
-# NDVI files are not in this table.
+# Spikes/m2 equals plant count / count area for every row (cereal template); not stored separately.
+
+## MISSING
+# harvest_date.
 
 ## NEW VARIABLES
-# flowering_dae_: days from emergence to flowering. The yield legend says after emergence.
-# maturity_dae_: days from emergence to maturity. The yield legend says after emergence.
-
+# flowering_dae: days from emergence to flowering (yield legend).
+# maturity_dae: days from emergence to maturity (yield legend).
 
 ## NOT PROCESSED
-# DAT-BV105-17-NDVI_H.xls and DAT-BV105-17-NDVI_V.xls. Repeated NDVI. The horizontal file does not have a simple plot header.
-# Grain production rates and kernel rate. They are calculated from yield and duration.
+# DAT-BV105-17-NDVI_H.xls and DAT-BV105-17-NDVI_V.xls: repeated NDVI, awkward headers.
+# GrainRateA, GrainRateB, KernelRate, DaysGrain: calculated rates from yield and duration.
+# Spikes/m2: identical to plant_density / 10000.
 # Subsample fresh and dry weights used to compute yield and biomass.
+# BV105-17-Grasspea.docx: protocol constants hard-coded.
 
 
 carob_script <- function(path) {
@@ -41,71 +48,92 @@ Several varieties of Low-ODAP grass pea were evaluated. Some of the variables me
 		design = "alpha design",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;dmy_total",
+		response_vars = "yield;dmy_total;seed_weight",
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
+		carob_date = "202?-??-??",
+		carob_completion = 80,
 		carob_effort = 0
 	)
 
-	# Entry list in BV105-17-Grasspea.docx
-	acc <- c("299", "368", "384", "243", "269", "303", "311", "659", "275", "728", "1118", "1123", "56", "65", "22", "1095", "18", "17", "25", "651", "991", "973", "bio520", "Sel190", "Vetch")
-	origin <- c("Morocco", "Pakistan", "Nepal", "Turkey", "Algeria", "Morocco", "Bangladesh", "Bangladesh", "Bulgaria", "Bangladesh", "Bangladesh", "Bangladesh", "Germany", "Greece", "Greece", "Bangladesh", "Greece", "Greece", "Greece", "Bangladesh", "Bangladesh", "Bangladesh", NA, NA, NA)
-	key <- data.frame(trt=1:25, variety=acc, variety_origin=origin)
-
 	f1 <- ff[basename(ff) == "DAT-BV105-17-Yield_Grasspea.xlsx"]
 	f2 <- ff[basename(ff) == "DAT-BV105-17-Biomass_Grasspea.xlsx"]
-	r <- carobiner::read.excel(f1, sheet="Calculations")
-	r1 <- carobiner::read.excel(f2, sheet="Calculation")
-	ib <- match(paste(r$Rep, r$Trt), paste(r1$Rep, r1$Trt))
-	ik <- match(as.integer(r$Trt), key$trt)
+	# Protocol Word file used for fertilizer, design, and entry list.
 
-	variety <- key$variety[ik]
-	d <- data.frame(
-		country = "Mexico",
-		adm1 = "México",
-		adm2 = "Texcoco",
-		location = "El Batán",
-		site = "G5",
-		latitude = 19.530,
-		longitude = -98.847,
-		trial_id = "El Batan 2017",
-		planting_date = "2017",
-		rep = as.integer(r$Rep),
-		plot_id = paste(r$Rep, variety),
-		crop = ifelse(variety == "Vetch", "vetch", "grass pea"),
-		variety = variety,
-		variety_code = as.character(r$Trt),
-		variety_origin = key$variety_origin[ik],
-		variety_type = ifelse(variety == "Vetch", NA_character_, "low-ODAP"),
-		treatment = variety,
-		yield_part = "seed",
-		yield = as.numeric(r$`Yield_12%H₂O`),
-		yield_moisture = 12,
-		dmy_total = as.numeric(r1$Yield_Dry[ib]),
-		seed_weight = as.numeric(r$Thou),
-		spike_density = as.numeric(r$`Spikes/m²`) * 10000,
-		grains_per_spike = as.numeric(r$`Grains/spike`),
-		flowering_dae_ = as.numeric(r$Flowering),
-		maturity_dae_ = as.numeric(r$Maturity),
-		plot_area = as.numeric(r$Area),
-		plot_width = as.numeric(r$WidthArea),
-		plot_length = as.numeric(r$LengthArea),
-		plant_density = as.numeric(r$Count) / as.numeric(r$AreaCount) * 10000,
-		# protocol: 2 rows on 75 cm narrow permanent beds
-		row_spacing = 75,
-		land_prep_method = "permanent beds",
-		N_fertilizer = 20,
-		P_fertilizer = 40 / 2.29,
-		K_fertilizer = 0,
-		fertilizer_type = "TSP;urea",
-		irrigated = FALSE,
-		on_farm = FALSE,
-		is_survey = FALSE,
-		geo_from_source = FALSE
+	r1 <- carobiner::read.excel(f1, sheet="Calculations")
+	r2 <- carobiner::read.excel(f2, sheet="Calculation")
+
+	# Entry list in BV105-17-Grasspea.docx
+	key <- data.frame(
+		variety_code = as.character(1:25),
+		variety = c(
+			"299", "368", "384", "243", "269", "303", "311", "659", "275", "728",
+			"1118", "1123", "56", "65", "22", "1095", "18", "17", "25", "651",
+			"991", "973", "bio520", "Sel190", "Vetch"
+		),
+		variety_origin = c(
+			"Morocco", "Pakistan", "Nepal", "Turkey", "Algeria", "Morocco", "Bangladesh",
+			"Bangladesh", "Bulgaria", "Bangladesh", "Bangladesh", "Bangladesh", "Germany",
+			"Greece", "Greece", "Bangladesh", "Greece", "Greece", "Greece", "Bangladesh",
+			"Bangladesh", "Bangladesh", NA, NA, NA
+		)
 	)
-	d$record_id <- as.integer(seq_len(nrow(d)))
+
+	d1 <- data.frame(
+		rep = as.integer(r1$Rep),
+		variety_code = as.character(as.integer(r1$Trt)),
+		yield = as.numeric(r1[["Yield_12%H₂O"]]),
+		yield_moisture = 12,
+		yield_dry = as.numeric(r1$Yield_Dry),
+		seed_weight = as.numeric(r1$Thou),
+		grains_per_spike = as.numeric(r1[["Grains/spike"]]),
+		flowering_dae = as.numeric(r1$Flowering),
+		maturity_dae = as.numeric(r1$Maturity),
+		plot_width = as.numeric(r1$WidthArea),
+		plot_length = as.numeric(r1$LengthArea),
+		plot_area = as.numeric(r1$Area),
+		# plant_density = 10000 * count / count area.
+		plant_density = 10000 * as.numeric(r1$Count) / as.numeric(r1$AreaCount)
+	)
+
+	d2 <- data.frame(
+		rep = as.integer(r2$Rep),
+		variety_code = as.character(as.integer(r2$Trt)),
+		dmy_total = as.numeric(r2$Yield_Dry),
+		# Fresh aboveground biomass kg/ha.
+		fwy_total = as.numeric(r2$WTotal) / as.numeric(r2$Area) * 10
+	)
+
+	d <- merge(d1, d2, by=c("rep", "variety_code"), all.x=TRUE, sort=FALSE)
+	d <- merge(d, key, by="variety_code", all.x=TRUE, sort=FALSE)
+
+	d$country <- "Mexico"
+	d$adm1 <- "México"
+	d$adm2 <- "Texcoco"
+	d$location <- "El Batán"
+	d$site <- "G5"
+	d$latitude <- 19.5293
+	d$longitude <- -98.8492
+	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 1000
+	d$geo_source <- "approximate CIMMYT El Batán station"
+	d$trial_id <- "El Batan 2017"
+	d$planting_date <- "2017"
+	d$plot_id <- paste(d$rep, d$variety, sep="_")
+	d$crop <- ifelse(d$variety == "Vetch", "vetch", "grass pea")
+	d$variety_type <- ifelse(d$variety == "Vetch", "check", "low-ODAP")
+	d$treatment <- d$variety
+	d$yield_part <- "seed"
+	# Protocol: 2 rows on 75 cm narrow permanent beds.
+	d$row_spacing <- 75
+	d$land_prep_method <- "permanent beds"
+	d$N_fertilizer <- 20
+	d$P_fertilizer <- 40 / 2.29
+	d$K_fertilizer <- 0
+	d$fertilizer_type <- "TSP;urea"
+	d$irrigated <- FALSE
+	d$on_farm <- FALSE
+	d$is_survey <- FALSE
 
 	carobiner::write_files(path, meta, d)
 }

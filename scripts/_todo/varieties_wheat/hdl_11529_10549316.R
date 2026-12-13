@@ -46,7 +46,7 @@ Grain Yield and Grain Protein data of CIMMYT Elite Spring Wheat lines with the B
 		treatment_vars = "variety; N_fertilizer; nitrification_inhibitor",
 		response_vars = "yield; harvest_index; seed_weight; grain_protein; grain_N; heading_days; flowering_days; maturity_days; plant_height; soil_NO3; soil_NH4",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0

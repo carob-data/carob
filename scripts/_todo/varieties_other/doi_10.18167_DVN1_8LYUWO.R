@@ -2,24 +2,28 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Genotype means from Data_Genotype_Phenotype_Gomis_et_al_2024.csv (r/qtl: row 2 is the chromosome, row 3 is cM). One row per genotype and year.
-# Crop is groundnut: the readme describes an Arachis population (Fleur11 x (A. ipaensis x A. correntina)4x) and the title says peanut.
-# Country Senegal and location Nioro are the title and the dataset geographicCoverage. The readme gives no coordinates.
-# Pod, haulm, and biomass weights are g/plant means. They are not converted to kg/ha. 100-seed weight (g) is stored as seed_weight (g/1000 seeds).
+# Genotype means from Data_Genotype_Phenotype_Gomis_et_al_2024.csv (r/qtl: row 1 chromosome, row 2 cM). One row per genotype x year.
+# Crop is groundnut (Arachis AB-QTL population; title says peanut). Country Senegal; location Nioro research station.
+# Pod, haulm, and biomass are g/plant means (no plot area/density), so yield kg/ha is not computed.
+# 100-seed weight (g) converted to seed_weight (g/1000 seeds). Pod length/width mm -> cm.
+# Rainy season July-October encoded as planting_date YYYY-07 and harvest_date YYYY-10.
 
 ## ISSUES
-# No plot area or plant density, so there is no yield in kg/ha. No fertilizer rates. Plant height was measured in 2021 only.
-# Exact planting/harvest days are not stated; rainy season July-October is encoded as YYYY-07 and YYYY-10.
-# AUDPC values are 164-268 (outside terminag AUDPC 0-150 scale), so kept in audpc_.
+# No plot area or plant density, so no yield in kg/ha. Fertilizer rates not reported.
+# Exact planting/harvest days not stated; only rainy-season months used.
+# AUDPC 164-268 exceeds terminag max 150 (kept as reported; scale not stated in readme).
+# Plant height measured in 2021 only. Publication DOI for Frontiers 2024 paper not in metadata.
 
 ## NOT PROCESSED
-# SNP columns. D1F (days to first flower). The chromosome and cM rows.
+# SNP genotype columns. D1F (days to first flower). Chromosome and cM header rows.
 
 ## NEW VARIABLES
-# audpc_: area under the disease progress curve (readme), for early leaf spot.
-# biomass_plant_, pod_weight_, haulm_weight_: g/plant means (BT, PGo, PF).
-# pod100_weight_: 100-pod weight, g (P100Go).
-# pod_constriction_ and pod_beak_: 2020 scores (Cons, Bec).
+# biomass_plant: total plant biomass mean, g/plant (BT).
+# pod_weight: plant pod weight mean, g/plant (PGo).
+# haulm_weight: plant haulm weight mean, g/plant (PF).
+# pod100_weight: 100-pod weight mean, g (P100Go).
+# pod_constriction: pod constriction score 2020 (Cons).
+# pod_beak: pod beak score 2020 (Bec).
 
 
 carob_script <- function(path) {
@@ -41,11 +45,11 @@ This dataset relates to the paper \"Mapping QTLs for early leafspot resistance a
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "flowering_days;plant_height;seed_weight",
+		response_vars = "flowering_days;plant_height;seed_weight;AUDPC;biomass_plant;pod_weight;haulm_weight",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 55,
+		carob_completion = 70,
 		carob_effort = 0
 	)
 
@@ -61,56 +65,60 @@ This dataset relates to the paper \"Mapping QTLs for early leafspot resistance a
 	cc[hdr %in% use] <- "character"
 	r <- read.csv(f, sep = ";", na.strings = c("", "-", "NA"), check.names = FALSE, colClasses = cc)
 	names(r) <- trimws(names(r))
-	# Row 1 is the chromosome, row 2 is the position in cM.
-	r <- r[-(1:2), ]
-	r <- r[!is.na(r$Genotype) & r$Genotype != "", ]
+
+	# Rows 1-2 are chromosome and cM; remaining rows are genotypes.
+	i <- seq_len(nrow(r)) > 2 & !is.na(r$Genotype) & trimws(r$Genotype) != ""
 
 	num <- function(x) as.numeric(gsub(",", ".", as.character(x), fixed = TRUE))
 
 	one_year <- function(yr) {
 		suf <- paste0("_", yr)
 		out <- data.frame(
-			variety = r$Genotype,
+			variety = r$Genotype[i],
 			trial_id = paste("Nioro", yr),
 			# rainy season (July-October) per abstract
 			planting_date = paste0(yr, "-07"),
 			harvest_date = paste0(yr, "-10"),
-			flowering_days = num(r[[paste0("D50F", suf)]]),
-			audpc_ = num(r[[paste0("AUDPC", suf)]]),
-			biomass_plant_ = num(r[[paste0("BT", suf)]]),
-			pod_weight_ = num(r[[paste0("PGo", suf)]]),
-			haulm_weight_ = num(r[[paste0("PF", suf)]]),
-			pod100_weight_ = num(r[[paste0("P100Go", suf)]]),
-			seed_weight = num(r[[paste0("P100Gr", suf)]]) * 10
+			flowering_days = num(r[[paste0("D50F", suf)]][i]),
+			AUDPC = num(r[[paste0("AUDPC", suf)]][i]),
+			biomass_plant = num(r[[paste0("BT", suf)]][i]),
+			pod_weight = num(r[[paste0("PGo", suf)]][i]),
+			haulm_weight = num(r[[paste0("PF", suf)]][i]),
+			pod100_weight = num(r[[paste0("P100Go", suf)]][i]),
+			# P100Gr is g/100 seeds -> g/1000 seeds
+			seed_weight = num(r[[paste0("P100Gr", suf)]][i]) * 10,
+			plant_height = NA_real_,
+			pod_length = NA_real_,
+			pod_width = NA_real_,
+			pod_constriction = NA_real_,
+			pod_beak = NA_real_
 		)
-		if (yr == 2021) out$plant_height <- num(r$HP_2021)
+		if (yr == 2021) out$plant_height <- num(r$HP_2021[i])
 		if (yr == 2020) {
 			# readme: LGo and lGo in mm -> cm
-			out$pod_length <- num(r$LGo_2020) / 10
-			out$pod_width <- num(r$lGo_2020) / 10
-			out$pod_constriction_ <- num(r$Cons_2020)
-			out$pod_beak_ <- num(r$Bec_2020)
+			out$pod_length <- num(r$LGo_2020[i]) / 10
+			out$pod_width <- num(r$lGo_2020[i]) / 10
+			out$pod_constriction <- num(r$Cons_2020[i])
+			out$pod_beak <- num(r$Bec_2020[i])
 		}
 		out
 	}
 
-	fill <- function(x) {
-		need <- c("plant_height", "pod_length", "pod_width", "pod_constriction_", "pod_beak_")
-		for (nm in need) if (is.null(x[[nm]])) x[[nm]] <- NA
-		x[, c("variety", "trial_id", "planting_date", "harvest_date", "flowering_days", "audpc_", "biomass_plant_", "pod_weight_",
-			"haulm_weight_", "pod100_weight_", "seed_weight", need)]
-	}
-	d <- rbind(fill(one_year(2020)), fill(one_year(2021)), fill(one_year(2022)))
+	d <- rbind(one_year(2020), one_year(2021), one_year(2022))
 	d$crop <- "groundnut"
 	d$treatment <- d$variety
 	# Readme: lines from Fleur11 x (A. ipaensis x A. correntina)4x.
 	d$variety_pedigree <- "Fleur11 x (A. ipaensis x A. correntina)4x"
+	d$variety_type <- "AB-QTL"
+	d$variety_traits <- "interspecific; early leaf spot phenotyping"
 	d$country <- "Senegal"
 	d$location <- "Nioro"
-	# Nioro du Rip research station coordinates
+	# Nioro du Rip research station
 	d$latitude <- 13.750
 	d$longitude <- -15.783
 	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 2000
+	d$geo_source <- "Google Maps (Nioro du Rip research station)"
 	d$irrigated <- FALSE
 	d$disease <- "early leaf spot"
 	d$on_farm <- FALSE

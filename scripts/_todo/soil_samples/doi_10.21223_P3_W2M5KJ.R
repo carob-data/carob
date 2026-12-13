@@ -47,7 +47,7 @@ Replication data for: Land Use Effects on Soil Fertility and Nutrient Cycling in
 		data_type = "survey",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 70,
 		carob_effort = 0

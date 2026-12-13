@@ -2,22 +2,28 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Wheat yields from three Guanajuato sites in the rendimientos workbook. Geographic coverage includes Guanajuato. The sheets name Irapuato, Yuriria, and Manuel Doblado, GTO.
-# Irapuato Renkgha is already kg/ha. Yuriria Rendimiento is t/ha. Manuel Doblado Rend is kg/ha.
-# Yuriria fertilizer is written N-P-K, 158-69-30 at sowing and 158-0-0 at the first topdressing. The sheet does not say oxide, so P and K are stored as written. Nitrogen is the sum of the two applications.
-# Yuriria sowing and harvest are Excel serials.
+# Wheat yields from three Guanajuato sites in the rendimientos workbook.
+# Irapuato Renkgha is kg/ha. Yuriria Rendimiento is t/ha. Manuel Doblado Rend is kg/ha.
+# Yuriria fertilizer is written N-P-K as 158-69-30 at sowing and 158-0-0 at first topdress; stored as written (oxide form not stated).
+# Yuriria sowing and harvest are Excel serials (2016-12-22 and 2017-05-16).
+# Town coordinates are approximate (geo_from_source = FALSE).
+# Manuel Doblado strip area is 1376 m2 (8 rows × 0.8 m × 215 m).
 
 ## ISSUES
-# No coordinates. Nitrogen, phosphorus, potassium, and dates are recorded for Yuriria only.
-# write_files: missing variables: yield_moisture, latitude, longitude.
+# N, P, K, and dates are recorded for Yuriria only.
+# Whether Yuriria P and K are elemental or oxide is not stated; stored as written.
+# on_farm and irrigated are not stated for these sites.
+# ADT protocol fertilizer differs from the Yuriria sheet; sheet values are kept for Yuriria.
+
+## MISSING
+# yield_moisture.
 
 ## NOT PROCESSED
-# The right-hand block on the Irapuato sheet repeats variety means.
-# ADT_GTO cover sheet names triticale and barley entries and has no yield table.
-# Quality Analyses Wheat and Trait Names of Quality. The trait file is a dictionary.
-# ADT_GTO_wheat_triticale_OI_2016 - Copy.xlsx: not read. sheet Details (of 2): Adaptive Trials on Wheat, Triticale  and Barley_OI_2016. Observation records are missing from d until this file is standardized.
-# Quality Analyses Wheat_OI. 2016 (RSG) (2).xlsx: not read. sheet Sheet1: Best SOURCES OF Strength. Observation records are missing from d until this file is standardized.
-# Trait Names of Quality New (Eng) (2).xls: not read. sheet Sheet1 (of 3): QUALITY TRAIT STORED IN. Observation records are missing from d until this file is standardized.
+# Irapuato right-hand variety-mean block (duplicate summaries).
+# Irapuato PPP column: equals Renkgha/10, redundant with yield.
+# ADT_GTO cover sheet: planned entries and protocol rates, no yield table.
+# Quality Analyses Wheat: lab quality (TKW, color, hardness) not tied to site yields.
+# Trait Names of Quality: dictionary only.
 
 
 carob_script <- function(path) {
@@ -39,105 +45,115 @@ Evaluation of wheat, barley and triticale elite lines for Bajio region in Centra
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield",
+		response_vars = "yield;plant_height;maturity_days",
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 45,
+		carob_date = "202?-??-??",
+		carob_completion = 55,
 		carob_effort = 0
 	)
 
-	num <- function(z) {
-		z <- trimws(as.character(z))
-		z[z %in% c("", "NA")] <- NA_character_
-		as.numeric(z)
-	}
-	excel_date <- function(z) as.character(as.Date(num(z), origin="1899-12-30"))
+	f1 <- ff[basename(ff) == "GTO_Rendimientos Trigos OI 2016-2017.xlsx"]
 
-	f <- ff[basename(ff) == "GTO_Rendimientos Trigos OI 2016-2017.xlsx"]
-	r <- carobiner::read.excel(f, sheet="Irapuato_OI 16", col_names=FALSE)
-	rep <- trimws(as.character(r[[2]]))
+	r1a <- carobiner::read.excel(f1, sheet="Irapuato_OI 16", col_names=FALSE)
+	r1b <- carobiner::read.excel(f1, sheet="Yuriria_OI 16", col_names=FALSE)
+	r1c <- carobiner::read.excel(f1, sheet="Manual DobladoOI 16", col_names=FALSE)
+
+	# Irapuato
+	rep <- trimws(as.character(r1a[[2]]))
 	keep <- rep %in% c("1", "2", "3")
-	d1 <- data.frame(
+	d1a <- data.frame(
 		location = "Irapuato",
 		rep = as.integer(rep[keep]),
-		variety = trimws(as.character(r[[1]][keep])),
-		plant_height = num(r[[3]][keep]),
-		maturity_days = num(r[[5]][keep]),
-		yield = num(r[[7]][keep])
+		variety = trimws(as.character(r1a[[1]][keep])),
+		plant_height = as.numeric(r1a[[3]][keep]),
+		maturity_days = as.numeric(r1a[[5]][keep]),
+		yield = as.numeric(r1a[[7]][keep]),
+		flowering_days = as.numeric(NA),
+		planting_date = "2016",
+		harvest_date = as.character(NA),
+		N_fertilizer = as.numeric(NA),
+		P_fertilizer = as.numeric(NA),
+		K_fertilizer = as.numeric(NA),
+		plot_area = as.numeric(NA)
 	)
 
-	r <- carobiner::read.excel(f, sheet="Yuriria_OI 16", col_names=FALSE)
-	lab <- trimws(as.character(r[[1]]))
-	plant <- excel_date(r[[2]][which(lab == "Fecha de siembra:")[1]])
-	harv <- excel_date(r[[2]][which(lab == "Cosecha")[1]])
-	fert <- trimws(as.character(r[[4]]))
+	# Yuriria
+	lab <- trimws(as.character(r1b[[1]]))
+	plant <- as.character(as.Date(as.numeric(r1b[[2]][which(lab == "Fecha de siembra:")[1]]), origin="1899-12-30"))
+	harv <- as.character(as.Date(as.numeric(r1b[[2]][which(lab == "Cosecha")[1]]), origin="1899-12-30"))
+	fert <- trimws(as.character(r1b[[4]]))
 	npk <- fert[which(lab == "Fertilizacion a la siembra:")[1]]
 	top <- fert[which(lab == "Fertilizacion 1er Reabone:")[1]]
 	p1 <- as.numeric(strsplit(npk, "-", fixed=TRUE)[[1]])
 	p2 <- as.numeric(strsplit(top, "-", fixed=TRUE)[[1]])
 	hdr <- which(lab == "Variedad")
-	sub <- r[(hdr + 1):nrow(r), ]
+	sub <- r1b[(hdr + 1):nrow(r1b), ]
 	variety <- trimws(as.character(sub[[1]]))
 	ok <- !is.na(variety) & nzchar(variety)
-	d2 <- data.frame(
+	d1b <- data.frame(
 		location = "Yuriria",
-		rep = NA_integer_,
+		rep = as.integer(NA),
 		variety = variety[ok],
-		plant_height = NA_real_,
-		maturity_days = num(sub[[3]][ok]),
-		yield = num(sub[[4]][ok]) * 1000,
-		flowering_days = num(sub[[2]][ok]),
+		plant_height = as.numeric(NA),
+		maturity_days = as.numeric(sub[[3]][ok]),
+		yield = as.numeric(sub[[4]][ok]) * 1000,
+		flowering_days = as.numeric(sub[[2]][ok]),
 		planting_date = plant,
 		harvest_date = harv,
 		N_fertilizer = p1[1] + p2[1],
 		P_fertilizer = p1[2] + p2[2],
-		K_fertilizer = p1[3] + p2[3]
+		K_fertilizer = p1[3] + p2[3],
+		plot_area = as.numeric(NA)
 	)
 
-	r <- carobiner::read.excel(f, sheet="Manual DobladoOI 16", col_names=FALSE)
-	c2 <- trimws(as.character(r[[2]]))
+	# Manuel Doblado
+	c2 <- trimws(as.character(r1c[[2]]))
 	hdr <- which(c2 == "Material")
-	sub <- r[(hdr + 1):nrow(r), ]
+	sub <- r1c[(hdr + 1):nrow(r1c), ]
 	variety <- trimws(as.character(sub[[2]]))
 	ok <- !is.na(variety) & nzchar(variety)
-	d3 <- data.frame(
+	d1c <- data.frame(
 		location = "Manuel Doblado",
-		rep = NA_integer_,
+		rep = as.integer(NA),
 		variety = variety[ok],
-		plant_height = NA_real_,
-		maturity_days = NA_real_,
-		yield = num(sub[[4]][ok])
+		plant_height = as.numeric(NA),
+		maturity_days = as.numeric(NA),
+		yield = as.numeric(sub[[4]][ok]),
+		flowering_days = as.numeric(NA),
+		planting_date = "2016",
+		harvest_date = as.character(NA),
+		N_fertilizer = as.numeric(NA),
+		P_fertilizer = as.numeric(NA),
+		K_fertilizer = as.numeric(NA),
+		# Header: 8 rows × 0.8 m × 215 m = 1376 m2.
+		plot_area = 1376
 	)
 
-	d1$flowering_days <- NA_real_
-	d1$planting_date <- "2016"
-	d1$harvest_date <- NA_character_
-	d1$N_fertilizer <- NA_real_
-	d1$P_fertilizer <- NA_real_
-	d1$K_fertilizer <- NA_real_
-	d3$flowering_days <- NA_real_
-	d3$planting_date <- "2016"
-	d3$harvest_date <- NA_character_
-	d3$N_fertilizer <- NA_real_
-	d3$P_fertilizer <- NA_real_
-	d3$K_fertilizer <- NA_real_
-	d <- rbind(d1, d2, d3)
+	d <- rbind(d1a, d1b, d1c)
+
 	geo <- data.frame(
 		location = c("Irapuato", "Yuriria", "Manuel Doblado"),
 		latitude = c(20.677, 20.211, 20.728),
-		longitude = c(-101.356, -101.132, -101.950)
+		longitude = c(-101.356, -101.132, -101.950),
+		geo_uncertainty = c(5000, 5000, 5000),
+		geo_source = "approximate town centroid"
 	)
-	d <- merge(d, geo, by="location", all.x=TRUE)
+	d <- merge(d, geo, by="location", all.x=TRUE, sort=FALSE)
+
+	checks <- c("ALONDRA", "ELIA", "IBIS", "FAISAN", "CISNE")
+	d$variety_type <- ifelse(d$variety %in% checks, "check", NA_character_)
+	d$treatment <- d$variety
 	d$country <- "Mexico"
 	d$adm1 <- "Guanajuato"
 	d$crop <- "wheat"
-	d$treatment <- d$variety
 	d$yield_part <- "grain"
 	d$trial_id <- d$location
 	d$on_farm <- NA
 	d$is_survey <- FALSE
 	d$irrigated <- NA
 	d$geo_from_source <- FALSE
+	d$seed_rate <- 100
+
 	carobiner::write_files(path, meta, d)
 }

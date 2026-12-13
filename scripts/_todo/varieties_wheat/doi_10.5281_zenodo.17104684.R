@@ -50,7 +50,7 @@ Data on winter wheat from a long term trial on cereal production for the period 
 		response_vars = "yield;grain_protein",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
 		carob_effort = 0

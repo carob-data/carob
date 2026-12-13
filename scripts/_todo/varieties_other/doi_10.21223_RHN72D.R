@@ -2,27 +2,31 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Tarwi (Lupinus mutabilis) accessions evaluated at INIA Santa Ana. The abstract names the crop and the site.
-# YPLO is kg/ha in the dictionary, so yield is that column. YPLA is yield per plant in g.
-# The latitude and longitude in the accession file are decimal degrees. They differ among accessions and are not the Santa Ana trial (the dataset coverage for the trial is about -12.01, -75.22). Those accession coordinates are stored as origin coordinates.
-# The trial coordinate is the dataset geographic coverage, one west longitude and one south latitude.
-# DH is days to harvest, not a calendar date. TSWHS is hundred-seed weight in g. Pod length and width are cm.
+# Tarwi (Lupinus mutabilis) accession trial at INIA Santa Ana (Huancayo), 2022-2023; 140 accessions + 2 check cultivars.
+# YPLO is kg/ha (dictionary); YPLA is g/plant; TSWHS is 100-seed weight (g) converted to seed_weight (*10).
+# Latitude/longitude/altitude in the file are accession collecting sites (variety_origin coords), not the Santa Ana trial.
+# Trial site coordinates are approximate for INIA Santa Ana, Huancayo.
 
 ## ISSUES
 # No fertilizer rate and no irrigation statement.
-# Start, end, and length of season in the file are NDVI metrics, not exact planting and harvest dates; trial span 2022-2023 is stored as planting_date/harvest_date years.
+# sos/eos/los/mgs are NDVI season metrics, not calendar planting/harvest dates; years 2022-2023 used.
+# Qualitative descriptor codes (40 traits) lack category labels in the data table.
 
 ## NEW VARIABLES
-# origin_latitude_, origin_longitude_, origin_elevation_: accession collecting-site coordinates (decimal degrees) and altitude (m).
-# yield_plant_: seed yield per plant (g/plant), from YPLA.
-# pods_per_plant_: total number of pods per plant, from TNPP.
+# origin_latitude: accession collecting-site latitude (decimal degrees).
+# origin_longitude: accession collecting-site longitude (decimal degrees).
+# origin_elevation: accession collecting-site elevation (m).
+# yield_plant: seed yield per plant (g/plant).
+# pods_per_plant: total number of pods per plant.
+
+## MISSING
+# irrigated, N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture.
 
 ## NOT PROCESSED
-# 02_Frequency of QC.xlsx: frequencies of qualitative scores, not one row per accession.
-# Qualitative descriptor codes (flower color, stem, seed color, and the rest of the 40 descriptors). They are category codes without the category labels joined.
-# sos, eos, los, mgs: NDVI season metrics.
-# Cluster.
-# 03_Data_dictionary.xlsx: documentation or a codebook, not an observation table.
+# 02_Frequency of QC.xlsx: qualitative score frequencies, not one row per accession.
+# Qualitative descriptor codes (flower/stem/seed colour and related 1-10 scores) without state labels.
+# sos, eos, los, mgs (NDVI metrics); Cluster.
+# 03_Data_dictionary.xlsx: codebook only.
 
 
 carob_script <- function(path) {
@@ -38,25 +42,27 @@ Tarwi (Lupinus mutabilis S.) is a legume native to the andes that stands out for
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=1,
-		data_organization = "CIP",
+		data_organization = "CIP;INIA",
 		publication = NA,
 		project = NA,
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;seed_weight;harvest_days",
-		notes = NA,
+		response_vars = "yield;seed_weight;harvest_days;flowering_days",
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 45,
+		carob_date = "202?-??-??",
+		carob_completion = 50,
 		carob_effort = 0
 	)
 
 	f <- ff[basename(ff) == "01_Data_Tarwi_accesions.xlsx"]
 	r <- carobiner::read.excel(f, na=c("", "NA"))
 	names(r) <- trimws(names(r))
+
 	variety <- trimws(as.character(r[["PER CODE"]]))
+	# checks named in the abstract
+	vtype <- ifelse(grepl("Masacan|Andenes", variety, ignore.case=TRUE), "check", NA_character_)
 
 	d <- data.frame(
 		trial_id = "SantaAna_tarwi_2022",
@@ -64,30 +70,41 @@ Tarwi (Lupinus mutabilis S.) is a legume native to the andes that stands out for
 		adm1 = "Junín",
 		adm2 = "Huancayo",
 		location = "Santa Ana",
-		# dataset geographic coverage for the Santa Ana trial: one west longitude and one south latitude
+		# approximate INIA Santa Ana (Huancayo) station; not Dataverse coverage as source GPS
 		latitude = -12.01177,
 		longitude = -75.22156,
-		geo_from_source = TRUE,
+		geo_from_source = FALSE,
+		geo_uncertainty = 2000,
+		geo_source = "approximate; INIA Santa Ana, Huancayo",
 		planting_date = "2022",
 		harvest_date = "2023",
 		crop = "tarwi",
 		variety = variety,
 		variety_code = variety,
+		variety_type = vtype,
 		treatment = variety,
-		origin_latitude_ = as.numeric(r$Latitude),
-		origin_longitude_ = as.numeric(r$Longitude),
-		origin_elevation_ = as.numeric(r$Altitude),
+		origin_latitude = as.numeric(r$Latitude),
+		origin_longitude = as.numeric(r$Longitude),
+		origin_elevation = as.numeric(r$Altitude),
 		yield = as.numeric(r$YPLO),
-		yield_plant_ = as.numeric(r$YPLA),
+		yield_plant = as.numeric(r$YPLA),
 		yield_part = "seed",
+		yield_moisture = as.numeric(NA),
+		yield_isfresh = NA,
 		# TSWHS is 100-seed weight (g) -> *10 for 1000-seed weight
 		seed_weight = as.numeric(r$TSWHS) * 10,
 		pod_length = as.numeric(r$PLMS),
 		pod_width = as.numeric(r$PWMS),
-		pods_per_plant_ = as.numeric(r$TNPP),
+		pods_per_plant = as.numeric(r$TNPP),
+		flowering_days = as.numeric(r$DF),
 		harvest_days = as.numeric(r$DH),
 		on_farm = FALSE,
-		is_survey = FALSE
+		is_survey = FALSE,
+		irrigated = NA,
+		N_fertilizer = as.numeric(NA),
+		P_fertilizer = as.numeric(NA),
+		K_fertilizer = as.numeric(NA),
+		stringsAsFactors = FALSE
 	)
 
 	carobiner::write_files(path, meta, d)

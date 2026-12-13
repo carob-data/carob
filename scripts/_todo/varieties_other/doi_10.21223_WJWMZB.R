@@ -2,25 +2,27 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Umbeluzi Research Station, Mozambique, planted 20-23 December 2018. Row-column design, two replications, plots of 25 m2. The Dataverse keyword is Sweetpotato.
-# Five water and fertilizer treatments. NPK is mentioned with no rate, so no N, P or K column is filled.
-# Coordinates are in Image_description_Moz1.xlsx and match the bounding box (longitude 32.358583, latitude -26.046829).
-# Each workbook sheet is one flight date (19 March 2019 and 15 June 2019). The first row under the grouped header is Plot, Trial, Genotype, then mean and stdev pairs. Means are kept. Stdev is not.
+# Umbeluzi Research Station, Mozambique; planted 20-23 Dec 2018; row-column design, 2 reps, 25 m2 plots; 24 clones.
+# Five water/fertilizer regimes; UAV means on 2019-03-19 (87 DAP) and 2019-06-15 (175 DAP) stored in long.
+# Coordinates from Image_description_Moz1.xlsx (Lon/Lat). Check clones named in the description set in variety_type.
+# NPK fertilizer mentioned without rate for the fert treatment.
 
 ## ISSUES
-# No yield in the files. A single irrigated flag does not describe the timed drought treatments.
-# Replication is described but not labeled on the rows. Genotypes repeat within a treatment.
-# write_files: missing carob_contributor, yield, yield_moisture, yield_part, irrigated, K_fertilizer, N_fertilizer, P_fertilizer, harvest_date. unknown variables: canopy_temperature_, ndvi_, ndvi_green_, ci_, cover_percent_.
-
-## NOT PROCESSED
-# Image_description_Moz1.xlsx: image file names, altitude, sensor and pixel size. Coordinates were taken from it.
-# Standard-deviation columns on both dates.
-# Soil analysis is mentioned in the description and is not in these files.
-# Data_Dictionary_Moz1.xlsx: documentation or a codebook, not an observation table.
+# No yield in the files.
+# Replication is described but not labeled on the rows; genotypes repeat within a treatment.
+# Fertilizer rate not stated (fertilizer_type = NPK only on fertilized plots).
 
 ## NEW VARIABLES
-# irrigation_regime_: water-stress regime from the five treatments.
-# fertilizer_applied_: whether NPK fertilizer was applied (TRUE/FALSE; rate not stated).
+# irrigation_regime: water-stress regime from the five treatments.
+
+## MISSING
+# yield, yield_moisture, yield_part, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date.
+
+## NOT PROCESSED
+# Within-plot stdev columns on both flight dates.
+# Image_description_Moz1.xlsx metadata beyond coordinates (altitude, sensor, pixel size).
+# Data_Dictionary_Moz1.xlsx: codebook only.
+# Soil analysis mentioned in the description but not in these files.
 
 
 carob_script <- function(path) {
@@ -43,58 +45,94 @@ Experimental design: row column design (6 rows x 8 columns per each treatment), 
 		project = NA,
 		design = "row-column",
 		data_type = "experiment",
-		treatment_vars = "variety;irrigation_regime_;fertilizer_applied_",
+		treatment_vars = "variety;irrigation_regime",
 		response_vars = "NDVI;NDVI_green;canopy_temperature;chlorophyll_index;ground_cover",
-		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 65,
+		carob_date = "202?-??-??",
+		carob_completion = 70,
 		carob_effort = 0
 	)
 
 	f <- ff[basename(ff) == "Umbeluzi_2019_Moz1.xlsx"]
-	one <- function(sheet, date) {
+	fi <- ff[basename(ff) == "Image_description_Moz1.xlsx"]
+	ri <- carobiner::read.excel(fi)
+
+	one <- function(sheet, date, dap) {
 		r <- carobiner::read.excel(f, sheet=sheet)
 		r <- r[-1, ]
 		data.frame(
 			plot_id = trimws(as.character(r[[1]])),
-			treatment = trimws(as.character(r[[2]])),
+			trial_label = trimws(as.character(r[[2]])),
 			variety = trimws(as.character(r[[3]])),
 			date = date,
+			DAP = dap,
 			canopy_temperature = as.numeric(r[[4]]),
 			NDVI = as.numeric(r[[6]]),
 			NDVI_green = as.numeric(r[[8]]),
 			chlorophyll_index = as.numeric(r[[10]]),
-			ground_cover = as.numeric(r[[12]])
+			ground_cover = as.numeric(r[[12]]),
+			stringsAsFactors = FALSE
 		)
 	}
 	x <- rbind(
-		one("190319", "2019-03-19"),
-		one("150619", "2019-06-15")
+		one("190319", "2019-03-19", 87L),
+		one("150619", "2019-06-15", 175L)
 	)
-	x$record_id <- as.integer(as.factor(paste(x$treatment, x$plot_id, x$variety)))
 
+	# regime mapping from trial labels
+	lab <- x$trial_label
+	regime <- lab
+	regime[grepl("Optimum Irrigation & Fertilizer|Optimum Irrigation \\+ Fertilizer", lab, ignore.case=TRUE)] <- "optimum irrigation"
+	regime[grepl("^Optimum Irrigation$", lab)] <- "optimum irrigation"
+	regime[grepl("Early", lab, ignore.case=TRUE)] <- "early-season drought"
+	regime[grepl("Mid", lab, ignore.case=TRUE)] <- "mid-season drought"
+	regime[grepl("Late|Terminal", lab, ignore.case=TRUE)] <- "late-season drought"
+	fert <- grepl("fert", lab, ignore.case=TRUE)
+
+	x$record_key <- paste(regime, x$plot_id, x$variety, sep="|")
+	uk <- !duplicated(x$record_key)
 	checks <- c("199062.1", "Nhacoongo 1", "Caromex", "Xiadlaxakau", "TIS2534", "Irene", "Xitsekele")
-	d <- x[!duplicated(x$record_id), c("record_id", "plot_id", "treatment", "variety")]
-	d$variety_type <- ifelse(d$variety %in% checks, "check", NA_character_)
-	d$fertilizer_applied_ <- grepl("fert", d$treatment, ignore.case=TRUE)
-	d$irrigation_regime_ <- trimws(sub("\\s*\\+.*|\\s*&.*|\\s*fert.*", "", d$treatment, ignore.case=TRUE))
-	d$crop <- "sweetpotato"
-	d$plot_area <- 25
-	d$country <- "Mozambique"
-	d$adm1 <- "Maputo"
-	d$adm2 <- "Boane"
-	d$location <- "Umbeluzi"
-	d$longitude <- 32.358583
-	d$latitude <- -26.046829
-	d$geo_from_source <- TRUE
-	d$planting_date <- "2018-12"
-	d$trial_id <- "Umbeluzi_2019"
-	d$on_farm <- FALSE
-	d$is_survey <- FALSE
 
-	dlong <- x[, c("record_id", "date", "canopy_temperature", "NDVI", "NDVI_green", "chlorophyll_index", "ground_cover")]
+	d <- data.frame(
+		record_id = seq_len(sum(uk)),
+		plot_id = paste(regime[uk], x$plot_id[uk], sep="_"),
+		variety = x$variety[uk],
+		treatment = x$variety[uk],
+		variety_type = ifelse(x$variety[uk] %in% checks, "check", NA_character_),
+		irrigation_regime = regime[uk],
+		stress = ifelse(grepl("drought", regime[uk]), "drought", "none"),
+		fertilizer_type = ifelse(fert[uk], "NPK", NA_character_),
+		crop = "sweetpotato",
+		plot_area = 25,
+		country = "Mozambique",
+		adm1 = "Maputo",
+		adm2 = "Boane",
+		location = "Umbeluzi",
+		longitude = as.numeric(ri$Lon[1]),
+		latitude = as.numeric(ri$Lat[1]),
+		geo_from_source = TRUE,
+		geo_uncertainty = 200,
+		planting_date = "2018-12",
+		trial_id = "Umbeluzi_2019",
+		on_farm = FALSE,
+		is_survey = FALSE,
+		irrigated = TRUE,
+		N_fertilizer = as.numeric(NA),
+		P_fertilizer = as.numeric(NA),
+		K_fertilizer = as.numeric(NA),
+		stringsAsFactors = FALSE
+	)
+
+	dlong <- merge(
+		data.frame(record_key=x$record_key, date=x$date, DAP=x$DAP,
+			canopy_temperature=x$canopy_temperature, NDVI=x$NDVI, NDVI_green=x$NDVI_green,
+			chlorophyll_index=x$chlorophyll_index, ground_cover=x$ground_cover,
+			stringsAsFactors=FALSE),
+		data.frame(record_id=d$record_id, record_key=x$record_key[uk], stringsAsFactors=FALSE),
+		by="record_key", all.x=TRUE
+	)
+	dlong$record_key <- NULL
 
 	carobiner::write_files(path, meta, d, long=dlong)
 }

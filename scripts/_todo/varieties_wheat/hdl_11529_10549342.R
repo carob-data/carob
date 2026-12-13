@@ -38,7 +38,7 @@ Preliminary yield and agronomic trial data collected from 6 different trials car
 		treatment_vars = "variety",
 		response_vars = "yield;plant_height;heading_days;flowering_days;maturity_days",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0

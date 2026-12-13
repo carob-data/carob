@@ -3,24 +3,25 @@
 
 ## ISSUES
 # Trial name says disease-resistant but workbook has no disease scores; moved from pest_disease.
-# Final plant stand and "Total plants" differ by exactly 8 plants on every row of Rep 1 (plots 101-110) and are identical on every row of Rep 2 (plots 201-210); plant_density uses Final plant stand on the net plot (10.2 m2).
-# on_farm and irrigated are not stated; left NA.
+# Rep 1 Total plants = Final plant stand + 8; Rep 2 totals equal Final plant stand.
+# irrigated not stated; left NA.
 
 ## NEW VARIABLES
 # seeds_per_pod: average number of seeds per pod (count)
-# fertility_plants: total plants scored for pollen fertility per plot (count; equals Final plant stand + 8 in Rep 1 and Final plant stand in Rep 2)
+# fertility_plants: plants scored for pollen fertility per plot (count)
 
 ## MISSING
 # yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
 
 ## NOTES
-# Medium-duration disease-resistant pigeonpea hybrid trial MLT-MDDRPHT-2 (Test No 24) at ICRISAT Patancheru (field BP-14A), 2015.
-# Plot size from metadata txt: gross 4 rows x 4 m x 0.75 m = 12 m2; net 4 rows x 3.4 m x 0.75 m = 10.2 m2. Yield and plant_density use the net plot area (10.2 m2).
-# Plot numbers 101-110 and 201-210 indicate two replications. Entries marked "(C)" (Maruti, Asha, ICPH 2671) are checks; "(C)" is stripped from variety and recorded in variety_type.
-# All plots had 100% fertile plants (sterility_index = 0). Coordinates from the abstract (17°30'N, 78°16'46"E).
+# Medium-duration disease-resistant pigeonpea hybrid trial MLT-MDDRPHT-2 (Test No 24), Patancheru 2015.
+# Gross plot 4x4x0.75 m = 12 m2; net 4x3.4x0.75 m = 10.2 m2. Yield and density use net area.
+# "(C)" stripped from variety into variety_type/variety_traits. All plots 100% fertile (sterility_index = 0).
+# Coordinates from the abstract (17°30'N, 78°16'46"E).
 
 ## NOT PROCESSED
-# Multi location trial ... (MLT-MDDRPHT).xlsx: Entry number (1:1 with hybrid name); Total fertiles and Total steriles (redundant with Total plants and Fertile percentage, as all plots were 100% fertile).
+# Entry number (1:1 with hybrid name).
+# Total fertiles and Total steriles (redundant; all plots 100% fertile).
 
 carob_script <- function(path) {
 
@@ -41,10 +42,9 @@ This database includes the research work carried out on development of medium du
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;flowering_days;maturity_days;plant_height;seed_weight",
-		notes = NA,
+		response_vars = "yield;flowering_days;maturity_days;plant_height;seed_weight;sterility_index;seeds_per_pod",
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
 		carob_effort = 0
@@ -56,9 +56,9 @@ This database includes the research work carried out on development of medium du
 	raw_var <- trimws(r[["ICPH No."]])
 	is_check <- grepl("\\(C\\)", raw_var)
 	variety <- trimws(sub("\\s*\\(C\\)", "", raw_var))
-	vtype <- ifelse(is_check, "check", "hybrid")
 	ped <- gsub("\\s+", " ", trimws(r$Pedigree))
 	ped[grepl("Check", ped, ignore.case = TRUE)] <- NA_character_
+	vtraits <- ifelse(is_check, "medium duration; disease resistant; check", "medium duration; disease resistant")
 
 	d <- data.frame(
 		country = "India",
@@ -67,8 +67,9 @@ This database includes the research work carried out on development of medium du
 		site = "BP-14A",
 		crop = "pigeon pea",
 		variety = variety,
-		variety_type = vtype,
+		variety_type = ifelse(is_check, "check", "hybrid"),
 		variety_pedigree = ped,
+		variety_traits = vtraits,
 		treatment = variety,
 		rep = as.integer(r[["Plot number"]] %/% 100),
 		plot_id = as.character(r[["Plot number"]]),
@@ -83,7 +84,7 @@ This database includes the research work carried out on development of medium du
 		seeds_per_pod = as.numeric(r[["Seed per Pod"]]),
 		grain_color = tolower(trimws(r[["Seed color"]])),
 		yield = as.numeric(r[["Grain weight in kg per plot"]]) * 10000 / 10.2,
-		yield_part = "grain",
+		yield_part = "seed",
 		planting_date = "2015",
 		row_spacing = 75,
 		plot_length = 3.4,

@@ -2,25 +2,26 @@
 # license: GPL (>=3)
 
 ## NOTES
-# International Low-ODAP grasspea nursery IGYT-LO-2016 at El Batán. Biomass is in the Calculation sheet.
-# Country is Mexico and the state and city are Estado de Mexico / Texcoco, from geographicCoverage. The station name El Batán is in the dataset title. Approximate CIMMYT El Batán station coordinates are imputed with geo_from_source = FALSE.
-# Fresh yield (kg/ha) is total biomass weight (g) / harvest area (m2) * 10.
-# Dry yield is the Yield_Dry column. It matches fresh yield times (1 - subsample moisture). The separate "yld kg /ha" column does not match that calculation and is not used.
-# Subsample moisture is a fraction in the sheet and is stored as a percent.
-# Entry names, accessions, and origins are the field-book list. Variety is the accession, with the origin when the book gives one.
-# Entries 24 (Sel190) and 25 (local check) are the checks named in the field book. A summary label also says Vetch(Check); the field book calls entry 25 a local check, so the crop is kept as grass pea.
-# Row spacing 30 cm is the recommended row width in the field book.
-# The nursery year is 2016. Harvest was on 28 Apr, 3 May, 18 May, and 22 May 2017, depending on maturity, and is not recorded per plot.
+# Same biomass workbook as finished hdl:11529/10548650 (identical MD5); this deposit also has the field book.
+# Entry (not VAR) is the genotype number; VAR does not match the field-book plot map.
+# Yield_Dry/plot equals fresh biomass × (1 − subsample moisture). yld kg/ha does not and is unused.
+# Harvest widths are mostly 1.5 m (two 0.75 m beds). Companion abstract for this file: planted 2016-11-23 on raised beds.
+# CIMMYT El Batán coordinates are approximate (geo_from_source = FALSE).
 
 ## ISSUES
-# The four harvest dates are not assigned to plots.
-# Fresh aboveground biomass reaches about 34 t/ha. That is what the weights and areas give, so it was left as recorded.
+# Reject candidate: duplicate biomass file of finished hdl:11529/10548650 (keep/replace that script?).
+# Four harvest dates (2017-04-28 to 2017-05-22) are not assigned to plots.
+# Field-book seed rate (200 seeds / 4.8 m2) conflicts with companion abstract (333333 seeds/ha); left NA.
+# Fresh biomass reaches about 34 t/ha; kept as recorded from weight and area.
+
+## MISSING
+# N_fertilizer, P_fertilizer, K_fertilizer, harvest_date (four harvest days not plot-linked).
 
 ## NOT PROCESSED
-# The "yld kg /ha" column. It is not the dry yield computed from total weight, area, and subsample moisture.
-# Field-book columns STAND, DFLR, DMAT, PTHT, YLD, and BYLD are empty.
-# Subsample fresh and dry weights, except as used for moisture. Width and length, except as the area already provides.
-# FB-Grasspea 2016.xls: not read. sheet IGYT-LO: NURSERY INFORMATION. Observation records are missing from d until this file is standardized.
+# yld kg/ha: does not match dry biomass from total weight, area, and moisture.
+# Field-book STAND, DFLR, DMAT, PTHT, YLD, BYLD: empty observation columns.
+# Subsample WFresh and WDry, except as used for moisture.
+# FB-Grasspea 2016.xls: entry list hard-coded; observation columns empty.
 
 
 carob_script <- function(path) {
@@ -44,64 +45,76 @@ Several international varieties of Low-ODAP grass pea were evaluated. Some of th
 		treatment_vars = "variety",
 		response_vars = "yield;dmy_total",
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 65,
+		carob_date = "202?-??-??",
+		carob_completion = 70,
 		carob_effort = 0
 	)
 
-	# Field book, rows 49-73: entry, accession, origin.
+	f1 <- ff[basename(ff) == "DAT-BV105-OI2016-17-Grasspea-BiomassYield.xlsx"]
+
+	r1 <- carobiner::read.excel(f1, sheet="Calculation")
+	r1 <- r1[!is.na(r1$Entry), ]
+
+	# Field-book entry list (IGYT-LO sheet, rows 49-73).
 	key <- data.frame(
-		entry = as.character(1:25),
+		variety_code = as.character(1:25),
 		variety = c(
-			"299 Morocco", "368 Pakistan", "384 Nepal", "243 Turkey", "269 Algeria",
-			"303 Morocco", "311 Bangladesh", "659 Bangladesh", "275 Bulgaria", "728 Bangladesh",
-			"1118 Bangladesh", "1123 Bangladesh", "56 Germany", "65 Greece", "22 Greece",
-			"1095 Bangladesh", "18 Greece", "17 Greece", "25 Greece", "651 Bangladesh",
-			"991 Bangladesh", "973 Bangladesh", "bio520", "Sel190", "local check"
+			"299", "368", "384", "243", "269", "303", "311", "659", "275", "728",
+			"1118", "1123", "56", "65", "22", "1095", "18", "17", "25", "651",
+			"991", "973", "bio520", "Sel190", "local check"
+		),
+		variety_origin = c(
+			"Morocco", "Pakistan", "Nepal", "Turkey", "Algeria", "Morocco", "Bangladesh",
+			"Bangladesh", "Bulgaria", "Bangladesh", "Bangladesh", "Bangladesh", "Germany",
+			"Greece", "Greece", "Bangladesh", "Greece", "Greece", "Greece", "Bangladesh",
+			"Bangladesh", "Bangladesh", NA, NA, NA
 		)
 	)
 
-	f <- ff[basename(ff) == "DAT-BV105-OI2016-17-Grasspea-BiomassYield.xlsx"]
-	r <- carobiner::read.excel(f, sheet="Calculation")
-	r <- r[!is.na(r$Entry), ]
-
-	pick <- function(pat) {
-		n <- grep(pat, names(r), value=TRUE)
-		as.numeric(r[[n[1]]])
-	}
-	area <- pick("^Area$")
-	fresh <- pick("WTotal") / area * 10
-	dry <- pick("Yield_Dry")
-	moist <- pick("Humidity")
+	area <- as.numeric(r1$Area)
+	moist <- as.numeric(r1[["%Humidity"]])
+	# Subsample moisture is stored as a fraction.
 	moist <- ifelse(!is.na(moist) & moist <= 1, moist * 100, moist)
 
-	d <- data.frame(
+	d1 <- data.frame(
 		country = "Mexico",
 		adm1 = "México",
 		adm2 = "Texcoco",
 		location = "El Batán",
 		site = "CIMMYT station",
-		latitude = 19.530,
-		longitude = -98.847,
+		latitude = 19.5293,
+		longitude = -98.8492,
+		geo_from_source = FALSE,
+		geo_uncertainty = 1000,
+		geo_source = "approximate CIMMYT El Batán station",
 		trial_id = "IGYT-LO-2016",
-		rep = as.integer(r$REP),
-		variety_code = as.character(as.integer(r$Entry)),
-		plot_id = paste(r$REP, as.integer(r$Entry)),
+		planting_date = "2016-11-23",
+		rep = as.integer(r1$REP),
+		variety_code = as.character(as.integer(r1$Entry)),
+		plot_id = paste(r1$REP, as.integer(r1$Entry), sep="_"),
 		crop = "grass pea",
+		variety_type = ifelse(as.integer(r1$Entry) == 25, "check", "low-ODAP"),
 		yield_part = "aboveground biomass",
-		yield = fresh,
-		dmy_total = dry,
+		# Fresh aboveground biomass kg/ha from total weight (g) / area (m2) * 10.
+		yield = as.numeric(r1$WTotal) / area * 10,
+		dmy_total = as.numeric(r1[["Yield_Dry/ plot"]]),
 		yield_moisture = moist,
+		plot_width = as.numeric(r1$WidthArea),
+		plot_length = as.numeric(r1$LengthArea),
 		plot_area = area,
-		row_spacing = 30,
-		planting_date = "2016",
+		# Harvest width 1.5 m matches two 0.75 m beds (companion abstract for this file).
+		row_spacing = 75,
+		land_prep_method = "raised beds",
+		# Field book: Vitavax 200 (carboxin) and Cygnus 500 EC (dichlorvos).
+		seed_treatment = "carboxin;dichlorvos",
 		on_farm = FALSE,
 		is_survey = FALSE,
-		geo_from_source = FALSE
+		irrigated = FALSE
 	)
-	d <- merge(d, key, by.x="variety_code", by.y="entry", sort=FALSE)
-	d$variety_code <- as.character(d$variety_code)
+
+	d <- merge(d1, key, by="variety_code", all.x=TRUE, sort=FALSE)
 	d$treatment <- d$variety
+
 	carobiner::write_files(path, meta, d)
 }

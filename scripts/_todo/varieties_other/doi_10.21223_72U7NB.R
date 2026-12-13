@@ -2,29 +2,30 @@
 # license: GPL (>=3)
 
 ## NOTES
-# Sweetpotato heat screening in the coastal desert of northern Peru, at Piura. The description states the country and the site. Accession collecting-site coordinates are not the trial coordinates and are not used.
-# The observation table is the mean across replications. CIP numbers and the other numeric fields use a decimal comma. RYTHA is total storage-root yield in t/ha, so yield is RYTHA * 1000. FYTHA, DMVY, and DMRY are also t/ha. HI is harvest index in percent.
-# treat is HS or NHS. The description defines a heat-stress season and a non-heat-stress season. The codes are kept as stored. The design is an alpha lattice, from the description. Harvest DAP is the dap column (the description says 120 days).
+# Field heat-tolerance screening of sweetpotato germplasm at Piura, Peru (coastal desert), alpha lattice, 2 reps, seasons 2013-2014.
+# treat HS = heat-stress season, NHS = non-heat-stress season; harvest at 120 and 150 DAP (description emphasizes 120 DAP).
+# Observation table is means across replications; CIP numbers used decimal commas in the CSV.
+# RYTHA/FYTHA/DMRY/DMVY are t/ha; HI is percent; dm is storage-root dry matter percent.
+# variety_type from morph_data_biostat2.csv; variety_origin and origin_elevation from passport files (collecting sites, not the trial).
 
 ## ISSUES
-# Rows are means across replications, so plot and replication in the file are averages and are not plot ids.
-# Rows with no CIP number are dropped so the variety treatment is never blank.
-# Exact planting dates for the two 2013-2014 seasons are not recorded in the harvest file.
+# Rows are means across replications, so plot/rep in the file are not plot ids.
+# Exact planting dates for the two 2013-2014 seasons are not in the harvest file.
 # Fresh storage-root yield reaches 134.6 t/ha (left as recorded).
+# 2 rows with blank CIP number dropped so variety is never blank.
 
 ## NEW VARIABLES
-# heat_stress_: season treatment (HS = heat stress, NHS = non-heat stress).
+# heat_stress: season treatment code (HS = heat stress, NHS = non-heat stress).
+# origin_elevation: accession collecting-site elevation (m).
+
+## MISSING
+# planting_date, harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer.
 
 ## NOT PROCESSED
-# Morphology file, canopy-trait means, and the Piura weather workbook. The weather file is a station series and is not joined to accessions here.
-# Biomass in kg per plot and yield in kg per plant. Plot area is not used to convert those.
-# Accession origin latitude and longitude. They are collecting sites, not the Piura trial.
-# Data dictionary_swp_heat stress screening.xlsx: documentation or a codebook, not an observation table.
-# elevation.csv: not read. columns: CIP_number;Country_co;Elevation. Observation records are missing from d until this file is standardized.
-# geographic_origin_accessions.csv: not read. columns: ID;CIP_number;Country_co;Country_Na;Location;Latitude_Y;Longitude_X;Elevation;F_Lat_Y;F_Long_X. Observation records are missing from d until this file is standardized.
-# harvest_canopy_traits_mean_across_rep.csv: not read. columns: CIPNumber;plots;colum;block;rep;noph;nopr;nrpp;ypp;trw;rytha;frw;ncrw;nonc;crw;nocr;vw;fytha;biom;hi;dmf;dmvf;dmd;dmvd;dm;dmv;dmry;dmvy;ndvi;LAI_sqm;Mean_T;Std_T;Min_T;Max_T;Median_T;Variety_T;Major_T;Minor_T;Count_px;dap;treat;nops;nope. Observation records are missing from d until this file is standardized.
-# Meteorol_data Piura.xlsb.xlsx: not read. sheet Sheet1 (of 2): Date Time, GMT-05:00, Temp, °C (LGR S/N: 10292755, SEN S/N: 10238859), RH, % (LGR S/N: 10292755, SEN S/N: 10238859), Solar Radiation, W/m² (LGR S/N: 10292755, SEN S/N: 10280981), VPD kPa. Observation records are missing from d until this file is standardized.
-# morph_data_biostat2.csv: not read. columns: CIPNumber;biostat. Observation records are missing from d until this file is standardized.
+# harvest_canopy_traits_mean_across_rep.csv: subset (~1963 rows) with LAI and canopy temperature; harvest_traits has the full means table.
+# Meteorol_data Piura.xlsb.xlsx: hourly HOBO station series, not joined to accession means.
+# Per-plot biomass (biom kg) and per-plant yield (ypp); plot area not used for conversion.
+# Data dictionary_swp_heat stress screening.xlsx: codebook only.
 
 
 carob_script <- function(path) {
@@ -45,55 +46,103 @@ This dataset presents the results of a screening for heat stress tolerance of 19
 		project = NA,
 		design = "alpha lattice",
 		data_type = "experiment",
-		treatment_vars = "variety;heat_stress_",
+		treatment_vars = "variety;heat_stress",
 		response_vars = "yield;dmy_storage;fwy_residue;dmy_residue;harvest_index;NDVI",
-		notes = NA,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 55,
+		carob_date = "202?-??-??",
+		carob_completion = 70,
 		carob_effort = 0
 	)
 
 	f <- ff[basename(ff) == "harvest_traits_mean_across_rep.csv"]
-	r <- utils::read.csv(f, sep=";", dec=",", check.names=FALSE, colClasses=c(CIPNumber="character"))
-	num <- function(x) {
-		z <- trimws(as.character(x))
-		z <- gsub(",", ".", z, fixed=TRUE)
-		z[!nzchar(z) | z == "NA"] <- NA_character_
-		ok <- is.na(z) | grepl("^-?[0-9]+(\\.[0-9]+)?$", z)
-		z[!ok] <- NA_character_
-		as.numeric(z)
-	}
-	variety <- trimws(r$CIPNumber)
-	variety <- gsub(",", ".", variety, fixed=TRUE)
+	f1 <- ff[basename(ff) == "morph_data_biostat2.csv"]
+	f2 <- ff[basename(ff) == "geographic_origin_accessions.csv"]
+	f3 <- ff[basename(ff) == "elevation.csv"]
+
+	r <- utils::read.csv(f, sep=";", dec=",", check.names=FALSE, colClasses=c(CIPNumber="character"), stringsAsFactors=FALSE)
+	r1 <- utils::read.csv(f1, sep=";", check.names=FALSE, stringsAsFactors=FALSE)
+	r2 <- utils::read.csv(f2, sep=";", dec=",", check.names=FALSE, stringsAsFactors=FALSE)
+	r3 <- utils::read.csv(f3, sep=";", dec=",", check.names=FALSE, stringsAsFactors=FALSE)
+
+	variety <- gsub(",", ".", trimws(r$CIPNumber), fixed=TRUE)
+	heat <- trimws(r$treat)
+
+	# morph biostat → variety_type
+	vtype_map <- c(
+		ImpVariety = "improved",
+		Landrace = "landrace",
+		LandRace = "landrace",
+		Bredline = "breeding line",
+		BredLine = "breeding line",
+		AdvBred = "advanced breeding line",
+		Wild = "wild"
+	)
+	morph <- data.frame(
+		variety = gsub(",", ".", trimws(r1$CIPNumber), fixed=TRUE),
+		variety_type = unname(vtype_map[trimws(r1$biostat)]),
+		stringsAsFactors = FALSE
+	)
+	morph <- morph[!duplicated(morph$variety), ]
+
+	# passport country of origin
+	origin <- data.frame(
+		variety = trimws(as.character(r2$CIP_number)),
+		variety_origin = trimws(as.character(r2$Country_Na)),
+		stringsAsFactors = FALSE
+	)
+	origin$variety_origin[!nzchar(origin$variety_origin) | origin$variety_origin == "NA"] <- NA_character_
+	origin <- origin[!duplicated(origin$variety), ]
+
+	elev <- data.frame(
+		variety = trimws(as.character(r3$CIP_number)),
+		origin_elevation = as.numeric(r3$Elevation),
+		stringsAsFactors = FALSE
+	)
+	elev <- elev[!duplicated(elev$variety), ]
+
 	d <- data.frame(
 		country = "Peru",
 		adm1 = "Piura",
 		location = "Piura",
+		# approximate coastal Piura trial area (description: northern Peru coastal desert)
 		latitude = -5.1945,
 		longitude = -80.6328,
+		geo_from_source = FALSE,
+		geo_uncertainty = 20000,
+		geo_source = "approximate; Piura coastal desert trial site from dataset description",
 		variety = variety,
-		treatment = trimws(r$treat),
-		heat_stress_ = trimws(r$treat),
-		DAP = as.integer(num(r$dap)),
+		treatment = variety,
+		heat_stress = heat,
+		stress = ifelse(heat == "HS", "heat", "none"),
+		DAP = as.integer(r$dap),
 		crop = "sweetpotato",
-		yield = num(r$rytha) * 1000,
+		yield = as.numeric(r$rytha) * 1000,
 		yield_part = "roots",
 		yield_isfresh = TRUE,
-		yield_moisture = 100 - num(r$dm),
-		harvest_index = num(r$hi),
-		fwy_residue = num(r$fytha) * 1000,
-		dmy_storage = num(r$dmry) * 1000,
-		dmy_residue = num(r$dmvy) * 1000,
-		NDVI = num(r$ndvi),
-		geo_from_source = FALSE,
+		# dm is storage-root dry matter %; moisture of reported fresh yield
+		yield_moisture = 100 - as.numeric(r$dm),
+		harvest_index = as.numeric(r$hi),
+		fwy_residue = as.numeric(r$fytha) * 1000,
+		dmy_storage = as.numeric(r$dmry) * 1000,
+		dmy_residue = as.numeric(r$dmvy) * 1000,
+		NDVI = as.numeric(r$ndvi),
+		planting_date = "2013",
+		trial_id = paste0("Piura_", heat),
 		on_farm = FALSE,
 		is_survey = FALSE,
-		trial_id = "Piura_sweetpotato_heat"
+		irrigated = NA,
+		N_fertilizer = as.numeric(NA),
+		P_fertilizer = as.numeric(NA),
+		K_fertilizer = as.numeric(NA),
+		stringsAsFactors = FALSE
 	)
+
+	d <- d[!is.na(d$variety) & nzchar(d$variety), ]
+	d <- merge(d, morph, by="variety", all.x=TRUE)
+	d <- merge(d, origin, by="variety", all.x=TRUE)
+	d <- merge(d, elev, by="variety", all.x=TRUE)
 	d$yield_part[is.na(d$yield)] <- NA_character_
-	d <- d[!is.na(d$variety) & nzchar(d$variety) & !is.na(d$treatment), ]
 	rownames(d) <- NULL
 
 	carobiner::write_files(path, meta, d)

@@ -50,7 +50,7 @@ The objective of the study was to decompose the rice yield gap into an efficienc
 		response_vars = NA,
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-12-13",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0

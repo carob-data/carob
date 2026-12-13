@@ -2,19 +2,18 @@
 # license: GPL (>=3)
 
 ## NOTES
-# One row per plot in CNA6_phenotypic_data. Yield is already kg/ha (description: YLD, kg/ha).
-# Crop is rice from the dataset alternative title ("upland rice breeding"), keyword "rice", and studyAssayOrganism Oryza sativa. The phenotype file has no crop column.
-# Country Brazil is the dataset geographicCoverage. Location is the location code in the file. Design codes BAF and LAT are not decoded.
+# One row per plot in CNA6_phenotypic_data.csv. Yield already kg/ha (YLD).
+# Crop is upland rice (dataset alternative title, keyword, Oryza sativa).
+# Locations decoded from Pereira de Castro et al. (2023). Year stored as planting_date YYYY.
+# Design codes BAF and LAT are not defined in the deposit; design left NA.
 
 ## ISSUES
-# No coordinates, fertilizer, or planting date in the file. Year is the trial year, not a planting date. Plant height includes a value of 2 cm.
-# write_files: missing variables: project. missing variables: on_farm, yield_moisture, geo_from_source, latitude, longitude, irrigated, K_fertilizer, N_fertilizer, P_fertilizer, planting_date, harvest_date. unknown variables: selection_cycle_. out of bounds: plant_height (2, 156). NA detected: yield.
+# Exact planting/harvest days and fertilizer rates not in the file.
+# Plant height includes a 2 cm value (kept as reported).
+# Some yield values are NA (kept). irrigated=FALSE from upland-rice context; confirm with paper.
 
 ## NOT PROCESSED
-# None beyond the columns above. The design code is kept out of design because BAF and LAT are not defined in the file.
-
-## NEW VARIABLES
-# selection_cycle_: recurrent-selection cycle (3 to 7).
+# design column (BAF, LAT) — meanings not given in the deposit.
 
 
 carob_script <- function(path) {
@@ -30,7 +29,7 @@ The CNA6 population, evaluated over five cycles (3 to 7) of selection, including
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "CIRAD",
+		data_organization = "CIRAD; Embrapa",
 		publication = "doi:10.1038/s41437-023-00636-3",
 		project = NA,
 		design = NA,
@@ -40,14 +39,14 @@ The CNA6 population, evaluated over five cycles (3 to 7) of selection, including
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
+		carob_completion = 85,
 		carob_effort = 0
 	)
 
 	f <- ff[basename(ff) == "CNA6_phenotypic_data.csv"]
 	r <- read.csv(f)
 
-	# Trial locations decoded from Pereira de Castro et al. (2023) doi:10.1038/s41437-023-00636-3
+	# Trial locations from Pereira de Castro et al. (2023) doi:10.1038/s41437-023-00636-3
 	geo <- data.frame(
 		loc_code = c("GOI", "LAV", "PAR", "POR", "PRI", "SAG", "SIN", "TER", "VIL"),
 		location = c("Goianira", "Lavras", "Paragominas", "Porangatu", "Primavera do Leste",
@@ -55,7 +54,9 @@ The CNA6 population, evaluated over five cycles (3 to 7) of selection, including
 		adm1 = c("Goiás", "Minas Gerais", "Pará", "Goiás", "Mato Grosso",
 			"Goiás", "Mato Grosso", "Piauí", "Rondônia"),
 		latitude = c(-16.496, -21.245, -2.996, -13.441, -15.556, -16.484, -11.864, -5.089, -12.741),
-		longitude = c(-49.427, -45.000, -47.353, -49.149, -54.296, -49.309, -55.505, -42.802, -60.146)
+		longitude = c(-49.427, -45.000, -47.353, -49.149, -54.296, -49.309, -55.505, -42.802, -60.146),
+		geo_uncertainty = 5000,
+		geo_source = "Pereira de Castro et al. 2023 (site centroids)"
 	)
 	ig <- match(r$location, geo$loc_code)
 
@@ -64,11 +65,16 @@ The CNA6 population, evaluated over five cycles (3 to 7) of selection, including
 		crop = "rice",
 		variety = as.character(r$gid),
 		treatment = as.character(r$gid),
+		variety_population = "CNA6",
+		variety_type = "S0:2 family",
+		selection_cycle = as.character(r$cycle),
 		country = "Brazil",
 		adm1 = geo$adm1[ig],
 		location = geo$location[ig],
 		latitude = geo$latitude[ig],
 		longitude = geo$longitude[ig],
+		geo_uncertainty = geo$geo_uncertainty[ig],
+		geo_source = geo$geo_source[ig],
 		planting_date = as.character(r$year),
 		rep = as.integer(r$rep),
 		block_id = as.character(r$bloc),
@@ -77,7 +83,6 @@ The CNA6 population, evaluated over five cycles (3 to 7) of selection, including
 		plant_height = as.numeric(r$pht),
 		yield = as.numeric(r$yld),
 		yield_part = "grain",
-		selection_cycle_ = as.integer(r$cycle),
 		geo_from_source = FALSE,
 		irrigated = FALSE,
 		on_farm = FALSE,
