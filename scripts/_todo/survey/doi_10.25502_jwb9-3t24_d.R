@@ -114,7 +114,7 @@ The Activity aims to improve smallholder farmers’ livelihoods through increase
 		sex = tolower(trimws(col_of("Beneficiary_sex"))),
 		age = as.numeric(col_of("Beneficiary_age")),
 		civil_status = tolower(trimws(col_of("Beneficiary_Marital_status"))),
-		education_years = as.numeric(col_of("Beneficiary_level_of_Education")),
+		education_years = as.numeric(col_of("Number_of_years_spent_in_formal_education_of_the_respondent")),
 		is_head = ifelse(head_yn == "Yes", TRUE, ifelse(head_yn == "No", FALSE, NA)),
 		cooperative_member = ifelse(is.na(po), NA, !(po %in% c("none", "no", "nil"))),
 		farmland_owned = as.numeric(col_of("Total_land_owned")) * ha,

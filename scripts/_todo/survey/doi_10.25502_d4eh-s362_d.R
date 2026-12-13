@@ -5,14 +5,15 @@
 # CSAT baseline household survey in Mali (2,217 households, 4,191 plots across 4 regions and 10 cercles); 2018 cropping season interviewed mainly Jul-Nov 2019.
 # Questionnaire PDF confirms harvest (fresh/dry) in kg/plot, plot area in ha/acre, and costs in XOF (CFA); fertilizer/seed/manure quantities are kg/plot (verified from prices ~240 XOF/kg).
 # REGION (1-4) and CERCLE (101-403) decoded 1-to-1 against GADM v4.1 Mali using household GPS (PDF region numbering differs from CSV coding).
-# Mixed homeGPS formats (LAT/LNG/ALT, French 'O/'N, decimal commas, slash-separated, lon/lat swaps) parsed explicitly; 271 missing/corrupt GPS use GADM v4.1 adm2 centroids.
+# Mixed homeGPS formats (LAT/LNG/ALT, LONG:/LONGITUDE:, French 'O/'N, decimals, slash-separated, lon/lat swaps) parsed via numeric-token extraction; DMS and mega-integer strings left NA.
 # Household herd counts from livestock_assets_m.csv stored in long (summing duplicate Donkeys rows and Sheep + Ram).
 
 ## ISSUES
 # Elemental N/P/K rates set only where NPK compound is 0 (NPK grade unstated); fertilizer_amount and fertilizer_type recorded for all plots.
 # 78 plots report field_size = 0 (per-ha yield/input rates left NA); 65 plots with "Other, specify" crop omitted.
 # 529 of 4,191 plots do not match field_m.csv on (HOUSEHOLD, FieldID); field-level soil/irrigation variables are NA on unmatched rows.
-# Extreme values kept as reported: dry harvest up to 99,000 kg, manure up to 9,999 kg, fertilizer cost up to 999,999 XOF, and hh_size up to 99.
+# Extreme values kept as reported: fertilizer_amount up to 4,900 kg/ha, sorghum yield 50 t/ha, and polygamous hh_size above terminag max 50.
+# hhSize == 99 replaced by male+female when those disagree (99 treated as a cap/sentinel); ~300 missing/corrupt/DMS GPS use GADM v4.1 adm2 centroids.
 # pests_and_diseases_m.csv and climate_smart_training_m.csv have broken download URLs in the repository and are ignored.
 
 ## MISSING
@@ -74,6 +75,12 @@ The West African Sahel and dry savannahs cover a large northern sector of the su
 	r4 <- utils::read.csv(f4, check.names=FALSE, na.strings=c("", "NA"))
 
 	# Explicit parser for the documented homeGPS formats in general_details_m.csv
+	# Extract only signed decimal tokens so as.numeric() never warns on labels
+	num_toks <- function(v) {
+		m <- gregexpr("[-+]?[0-9]+(?:\\.[0-9]+)?", v, perl=TRUE)[[1]]
+		if (length(m) == 1L && m[1] == -1L) return(numeric())
+		as.numeric(regmatches(v, list(m))[[1]])
+	}
 	parse_gps <- function(x) {
 		s <- iconv(as.character(x), from="latin1", to="UTF-8", sub="")
 		s <- trimws(s)
@@ -84,39 +91,36 @@ The West African Sahel and dry savannahs cover a large northern sector of the su
 			if (is.na(v) || v == "") next
 			# One corrupt entry with no decimals ("55738471357782/436680049/11272398")
 			if (v == "55738471357782/436680049/11272398") next
-			if (grepl("LAT", v, ignore.case=TRUE)) {
-				v <- gsub("LAT\\s*:?\\s*|LNG\\s*:?\\s*|ALT\\s*:?\\s*", " ", v, ignore.case=TRUE)
-				tok <- strsplit(trimws(v), "\\s+")[[1]]
-			} else if (grepl("'[Oo0N]", v)) {
-				# French cardinal format e.g. "5.59169'O 13.14609'N 328.0" (lon lat alt)
-				v <- gsub("'[Oo0N]", "", v)
-				tok <- strsplit(trimws(v), "\\s+")[[1]]
-			} else if (grepl("/", v, fixed=TRUE)) {
-				tok <- strsplit(v, "/", fixed=TRUE)[[1]]
-			} else if (!grepl(",", v, fixed=TRUE) || grepl("[0-9],[0-9]{4,}", v)) {
-				# Space-separated (some with French decimal commas and stray ":" before alt)
-				v <- gsub(",", ".", v, fixed=TRUE)
-				v <- gsub(":", "", v, fixed=TRUE)
-				tok <- strsplit(trimws(v), "\\s+")[[1]]
-			} else {
-				# Standard comma-separated "lat, lon, alt" (repair stray spaces, ";", "322.O")
-				v <- gsub(";", ",", v, fixed=TRUE)
-				v <- gsub("-\\s+", "-", v)
-				v <- gsub("\\.\\s+", ".", v)
-				v <- gsub("322\\.O$", "322.0", v)
-				tok <- trimws(strsplit(v, ",", fixed=TRUE)[[1]])
-			}
+			# Strip French cardinal markers (e.g. "5.59169'O 13.14609'N 328.0") before DMS check
+			v <- gsub("'[Oo0Nn]", " ", v)
+			# Degree/minute DMS strings (e.g. "LONGITUDE 05° 59 53 LATITUDE 13° 12' 15") cannot be recovered reliably
+			if (grepl("\u00b0|'|`", v)) next
+			# Normalize separators before extracting numbers
+			v <- gsub(";", " ", v, fixed=TRUE)
+			v <- gsub(",", ".", v, fixed=TRUE)
+			v <- gsub("322\\.O$", "322.0", v)
+			tok <- num_toks(v)
 			if (length(tok) < 2) next
-			a <- as.numeric(tok[1])
-			b <- as.numeric(tok[2])
-			c3 <- if (length(tok) >= 3 && tok[3] != "") as.numeric(tok[3]) else NA_real_
-			# Two entries have missing decimal points in longitude (values > 1e6)
+			# Drop concatenated mega-integers with missing decimals (e.g. LONG57167...)
+			tok <- tok[abs(tok) < 1e5]
+			if (length(tok) < 2) next
+			# LONG:/LONGITUDE: formats store lon first; LAT:/LATITUDE: store lat first
+			lon_first <- grepl("LONG", s[i], ignore.case=TRUE) && !grepl("^\\s*LAT", s[i], ignore.case=TRUE)
+			if (lon_first) {
+				a <- abs(tok[2]); b <- -abs(tok[1]); c3 <- if (length(tok) >= 3) tok[3] else NA_real_
+			} else {
+				a <- tok[1]; b <- tok[2]; c3 <- if (length(tok) >= 3) tok[3] else NA_real_
+			}
 			if (is.na(a) || is.na(b) || abs(a) > 90 || abs(b) > 180) next
 			# Study cercles span 10-16 N, 4.5-12 W; swap lon/lat when order is reversed
 			if (abs(a) < 10 && abs(b) >= 10 && abs(b) <= 17) {
 				tmp <- a; a <- abs(b); b <- -abs(tmp)
 			} else if (a >= 10 && a <= 17 && b > 4 && b < 13) {
 				b <- -b
+			} else if (a >= 10 && a <= 17 && b >= -13 && b <= -4) {
+				# already lat, negative lon
+			} else if (a >= 10 && a <= 17 && b < -13) {
+				next
 			}
 			if (a >= 10 && a <= 17 && b >= -13 && b <= -4) {
 				lat[i] <- a
@@ -191,6 +195,10 @@ The West African Sahel and dry savannahs cover a large northern sector of the su
 	gps_df <- parse_gps(r3$homeGPS)
 	hh_sz <- as.numeric(r3$hhSize)
 	hh_sz[!is.na(hh_sz) & hh_sz == 0] <- NA_real_
+	# hhSize == 99 is often a capped/sentinel value; prefer male+female when they disagree
+	hh_mf <- as.numeric(r3$numhhMale) + as.numeric(r3$numhhFemale)
+	cap99 <- !is.na(hh_sz) & hh_sz == 99 & !is.na(hh_mf) & hh_mf != 99
+	hh_sz[cap99] <- hh_mf[cap99]
 
 	d_hh <- data.frame(
 		hhid = as.character(r3$HOUSEHOLD),
@@ -312,6 +320,7 @@ The West African Sahel and dry savannahs cover a large northern sector of the su
 	yld[has_dry] <- dry_kg[has_dry] / fsize[has_dry]
 	yld[has_fresh] <- fresh_kg[has_fresh] / fsize[has_fresh]
 	yld[is_zero] <- 0
+	yld_fresh <- ifelse(has_dry, FALSE, ifelse(has_fresh, TRUE, ifelse(is_zero, FALSE, NA)))
 
 	# Intercrops from plot1_InterCrops1..14
 	ic_cols <- paste0("plot1_InterCrops", 1:14)
@@ -382,7 +391,7 @@ The West African Sahel and dry savannahs cover a large northern sector of the su
 		yield_part = unname(yp_map[crp]),
 		field_size = fsize,
 		yield = yld,
-		yield_isfresh = ifelse(!is.na(yld), TRUE, NA),
+		yield_isfresh = yld_fresh,
 		intercropped = ifelse(r1$plot1_intcrop == "Yes", TRUE, ifelse(r1$plot1_intcrop == "No", FALSE, NA)),
 		intercrops = intercrops,
 		intercrop_fraction = as.numeric(r1$plot1_prcntMnCrop) / 100,
