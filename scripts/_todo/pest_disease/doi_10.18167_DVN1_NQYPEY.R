@@ -2,39 +2,24 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# 1. Latitude in Facteurs is unsigned (positive) and is negated for Madagascar
-#    (southern hemisphere). Longitude_habitation and Latitude_habitation are
-#    swapped in the source and unused because exact plot coordinates exist.
-# 2. soil_pH in Facteurs contains Excel-corrupted 5-to-7-digit values on 92
-#    columns, whereas the Enherbement_paysans sheet holds clean pH values
-#    (4.57-5.68) for all 544 surveys; soil_pH is read from Enherbement_paysans.
-# 3. Four surveys have "40cm" entered in Traitement de semences culture 1 (a row
-#    spacing entry misplaced into seed treatment); these are set to NA.
-# 4. Date de deuxieme desherbage contains invalid entries ("02/29/15", "0.0", and
-#    Excel serials 37312/37314 = year 2002); those dates are excluded from
-#    weeding_dates.
-# 5. Floristique uses code STRLU where Enherbement_paysans uses STRAS (Striga
-#    asiatica, syn. S. lutea); STRLU is mapped to Striga asiatica.
+# Facteurs Latitude unsigned; negated for Madagascar. Habitation lon/lat swapped; unused (plot GPS exist).
+# Facteurs soil_pH Excel-corrupted on 92 columns; clean pH taken from Enherbement_paysans (4.57-5.68).
+# Four "40cm" entries in seed treatment set to NA (misplaced row spacing).
+# Invalid second-weeding dates (non, 0.0, 02/29/15, serials 37312/37314) excluded from weeding_dates.
+# Floristique STRLU mapped to Striga asiatica (STRAS synonym in Enherbement_paysans).
 
 ## MISSING
-# yield, yield_part, yield_moisture, harvest_date, N_fertilizer, P_fertilizer,
-# K_fertilizer (weed community survey; nutrient rates not reported).
+# yield, yield_part, yield_moisture, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer
 
 ## NOTES
-# 544 weed surveys (136 farmer plots x 4 dates, D1-D4) covering 79 weed species
-# in upland rice-based systems in Mandoto district, Vakinankaratra, Madagascar
-# (2014-2015; MSc thesis Rakotonirina 2015, FOFIFA/CIRAD). Wide table d holds
-# plot-date environmental and management factors; long holds species-level cover
-# (%) converted from the 1-9 abundance scale with full botanical names from
-# Enherbement_paysans. plant_density is recorded in hills (poquets) per ha.
+# 544 weed surveys (136 plots x 4 dates) in upland rice systems, Mandoto, Vakinankaratra (2014-2015).
+# Striga kept as weed_species in long. plant_density is hills (poquets)/ha. DAP from Enherbement_paysans.
 
 ## NOT PROCESSED
-# Facteurs: farmer names, Type_roche, Nombres_satellites, Munsell hue/value/chroma
-# classes, Cailloux, Age_parcelle, Couverture_sol (one Excel-date anomaly 44007),
-# raw straw sample weights (Poids couverture t/ha mapped to mulch), culture 2
-# density/variety/spacing/seed treatment, weeding labor days (Hj/ha), Richesse (all 0).
-# Redundant exports duplicating the workbook: MAD-RAK-2015-RIZ-AD-FLO.txt,
-# MAD-RAK-2015-RIZ-FAC.txt, MAD-RAK-2015-RIZ-PA-FLO.txt, MAD-RAK-2015-RIZ-AD-DOC.txt.
+# Farmer names, Type_roche, Nombres_satellites, Munsell hue/value/chroma, Cailloux, Age_parcelle.
+# Couverture_sol (Excel-date anomaly), culture 2 density/variety/spacing/seed treatment, weeding Hj/ha, Richesse.
+# FLO/FAC/PA-FLO/DOC .txt exports (duplicates).
+
 
 carob_script <- function(path) {
 
@@ -58,8 +43,8 @@ Characterization of weed communities in rain-fed rice-based cropping systems in 
 		response_vars = "weed_cover;weed_species;weed_species_cover",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-12-13",
 		carob_completion = 90,
 		carob_effort = 0
 	)
@@ -93,7 +78,6 @@ Characterization of weed communities in rain-fed rice-based cropping systems in 
 		paste(unname(crop_tok[p[-1]]), collapse = ";")
 	}, character(1))
 
-	# Previous crop mapping (+ separated combinations)
 	prev_tok <- c(
 		"arachide" = "groundnut", "mais" = "maize", "manioc" = "cassava",
 		"niebe" = "cowpea", "riz" = "rice", "soja" = "soybean",
@@ -109,16 +93,14 @@ Characterization of weed communities in rain-fed rice-based cropping systems in 
 		paste(unique(unname(prev_tok[parts])), collapse = ";")
 	}, character(1), USE.NAMES = FALSE)
 
-	# Helper to parse valid Excel serial dates (2010-2016)
+	# Excel serial dates: replace known bad tokens then coerce; keep 2010-2016 range
 	parse_excel_date <- function(x) {
+		x <- trimws(as.character(x))
+		x[x %in% c("", "non", "0.0", "02/29/15")] <- NA_character_
+		num <- as.numeric(x)
 		out <- rep(NA_character_, length(x))
-		ok <- !is.na(x) & grepl("^[0-9]+(\\.[0-9]+)?$", x)
-		if (any(ok)) {
-			num <- as.numeric(x[ok])
-			valid <- num >= 40000 & num <= 43000
-			idx <- which(ok)[valid]
-			out[idx] <- as.character(as.Date(num[valid], origin = "1899-12-30"))
-		}
+		ok <- !is.na(num) & num >= 40000 & num <= 43000
+		out[ok] <- as.character(as.Date(num[ok], origin = "1899-12-30"))
 		out
 	}
 
@@ -130,7 +112,6 @@ Characterization of weed communities in rain-fed rice-based cropping systems in 
 		if (!length(dd)) NA_character_ else paste(dd, collapse = "; ")
 	}, character(1))
 
-	# Management mappings
 	seed_trt_raw <- tolower(trimws(get_row("Traitement de semences culture 1")))
 	seed_treatment <- ifelse(seed_trt_raw %in% c("insector", "insctor"), "insector",
 		ifelse(seed_trt_raw == "non", "none", NA_character_))
@@ -181,8 +162,8 @@ Characterization of weed communities in rain-fed rice-based cropping systems in 
 		country = "Madagascar",
 		adm1 = "Vakinankaratra",
 		adm2 = "Mandoto",
-		adm3 = ifelse(commune == "Ankazo", "Ankazomiriotra", commune),
-		location = trimws(get_row("Lieu")),
+		adm3 = ifelse(commune == "Ankazo", "Ankazomiriotra", carobiner::fix_name(commune, "title")),
+		location = carobiner::fix_name(trimws(get_row("Lieu")), "title"),
 		longitude = as.numeric(get_row("Longitude")),
 		latitude = -as.numeric(get_row("Latitude")),
 		elevation = as.numeric(get_row("Altitude")),
@@ -215,13 +196,13 @@ Characterization of weed communities in rain-fed rice-based cropping systems in 
 		irrigated = irr != "pluvial",
 		irrigation_method = ifelse(irr == "pluvial", "none", NA_character_),
 		weed_cover = cover[match(enh, 1:9)],
-		stress = "weeds"
+		stress = "weeds",
+		geo_from_source = TRUE,
+		on_farm = TRUE,
+		is_survey = TRUE
 	)
-	d$geo_from_source <- TRUE
-	d$on_farm <- TRUE
-	d$is_survey <- TRUE
 
-	## Species lookup from Enherbement_paysans (rows with EPPO codes in col 3, below header row)
+	## Species lookup from Enherbement_paysans (rows with EPPO codes in col 3)
 	hdr_row <- which(r3[[3]] == "CODE EPPO")
 	idx <- which(!is.na(r3[[3]]) & seq_len(nrow(r3)) > hdr_row)
 	spp <- data.frame(
@@ -231,7 +212,6 @@ Characterization of weed communities in rain-fed rice-based cropping systems in 
 	spp$weed_species[spp$weed_species == "cassia rotundifolia"] <- "Cassia rotundifolia"
 	spp <- rbind(spp, data.frame(code = "STRLU", weed_species = "Striga asiatica"))
 
-	## Species-level (long) records
 	score <- as.matrix(r2[, -1])
 	j <- which(!is.na(score) & score > 0, arr.ind = TRUE)
 	codes <- trimws(as.character(r2[[1]][j[, "row"]]))

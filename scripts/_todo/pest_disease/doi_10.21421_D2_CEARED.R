@@ -6,30 +6,33 @@
 # Most fertilizer rate entries list alternative products (e.g., "17:17:17, 20:20:0 (OR) DAP 100kg / per acre"), so elemental N/P/K rates could not be computed; only fertilizer_used, fertilizer_amount, and unambiguous fertilizer_type are populated.
 # Land holdings in Agricultural information do not sum for hhid 47 (total is NA) and hhid 55 (0 irrigated + 6 rain-fed vs 5 total); values are kept as recorded.
 # In Biotic constraints, hhid 123 listed "Helicoverpa" under 1st disease (moved to pest_species) and one storage pest value is truncated ("Groundnut bru", interpreted as "groundnut bruchid").
-# In GAP's, hhid 35 reports 90% commercial and 90% self-consumption (kept as recorded for commercial_share_); two rows reported proportions (0.9, 0.95) and were scaled to percentages.
+# In GAP's, hhid 35 reports 90% commercial and 90% self-consumption (kept as recorded for commercial_share); two rows reported proportions (0.9, 0.95) and were scaled to percentages.
 # Currency for Yearly Income is not printed in the header; assumed INR based on Indian comma notation (2,00,000) and Andhra Pradesh location.
 
-## NEW
-# rainfed_area_: rain-fed land holding, ha
-# soil_tested_: whether farmer tests soil (logical)
-# aflatoxin_aware_: whether farmer has heard of aflatoxin (logical; all FALSE)
-# kernels_seen_: whether farmer has seen contaminated groundnut kernels/pods (logical)
-# kernel_appearance_: visual appearance/color of contaminated kernels as reported
-# abiotic_constraint_: major abiotic constraint reported (Drought or Rainfall)
-# drought_timing_: crop growth stage most affected in drought years
-# drought_management_: farmer drought risk management strategy
-# pest_control_: field pest and disease control method
-# pest_where_: whether reported pest occurs in field or storage
-# drying_place_: location where harvested groundnut pods are dried
-# drying_days_: duration of pod drying, days
-# storage_days_: duration of groundnut storage after harvest, days
-# storage_method_: post-harvest storage structure/container
-# storage_pest_control_: storage pest and disease control practices
-# commercial_share_: percentage of groundnut production for commercial sale, %
-# sale_place_: where groundnuts are sold
-# sale_month_: month when groundnuts are normally sold
-# pest_species: leaf folder; Helicoverpa; Spodoptera; red hairy caterpillar; jassid; red weevil; groundnut bruchid; red flour beetle
-# disease: viral diseases (bud necrosis, stem necrosis); soil-borne diseases (stem rot, pod rot); soil-borne diseases (stem rot, root rot)
+## NEW VARIABLES
+# rainfed_area: rain-fed land holding, ha
+# soil_tested: whether farmer tests soil (logical)
+# aflatoxin_aware: whether farmer has heard of aflatoxin (logical; all FALSE)
+# kernels_seen: whether farmer has seen contaminated groundnut kernels/pods (logical)
+# kernel_appearance: visual appearance/color of contaminated kernels as reported
+# abiotic_constraint: major abiotic constraint reported (Drought or Rainfall)
+# drought_timing: crop growth stage most affected in drought years
+# drought_management: farmer drought risk management strategy
+# pest_control: field pest and disease control method
+# pest_where: whether reported pest occurs in field or storage
+# drying_place: location where harvested groundnut pods are dried
+# drying_days: duration of pod drying, days
+# storage_days: duration of groundnut storage after harvest, days
+# storage_method: post-harvest storage structure/container
+# storage_pest_control: storage pest and disease control practices
+# commercial_share: percentage of groundnut production for commercial sale, %
+# sale_place: where groundnuts are sold
+# sale_month: month when groundnuts are normally sold
+
+## NEW VALUES
+# disease: viral diseases (bud necrosis, stem necrosis)
+# disease: soil-borne diseases (stem rot, pod rot)
+# disease: soil-borne diseases (stem rot, root rot)
 
 ## NOTES
 # Household survey of 280 groundnut farmers across 12 villages in 4 mandals of Anantapur district, Andhra Pradesh, India (crops recorded for 2011-2013; no aflatoxin lab measurements).
@@ -64,8 +67,8 @@ Aflatoxin contamination problem studies  in Anantapur district of Andhra Pradesh
 		response_vars = "none",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 75,
 		carob_effort = 0
 	)
@@ -189,8 +192,8 @@ Aflatoxin contamination problem studies  in Anantapur district of Andhra Pradesh
 		currency = "INR",
 		farmland = as.numeric(r2[[4]]) * acre,
 		land_irrigated = as.numeric(r2[[2]]) * acre,
-		rainfed_area_ = as.numeric(r2[[3]]) * acre,
-		soil_tested_ = yesno(r6[[2]]),
+		rainfed_area = as.numeric(r2[[3]]) * acre,
+		soil_tested = yesno(r6[[2]]),
 		OM_used = om_used,
 		OM_type = ifelse(!is.na(om_used) & om_used, "farmyard manure", ifelse(!is.na(om_used) & !om_used, "none", NA_character_)),
 		OM_amount = om_amt,
@@ -201,22 +204,22 @@ Aflatoxin contamination problem studies  in Anantapur district of Andhra Pradesh
 		soil_amendment_type = ifelse(!is.na(amend_used) & amend_used, "gypsum or lime", NA_character_),
 		soil_amendment = amend_amt,
 		harvest_method = "manual",
-		aflatoxin_aware_ = yesno(r5[[2]]),
-		kernels_seen_ = yesno(r5[[4]]),
-		kernel_appearance_ = clean_kernel(r5[[5]]),
-		abiotic_constraint_ = major,
-		drought_timing_ = trimws(as.character(r4[[3]])),
-		drought_management_ = trimws(as.character(r4[[4]])),
+		aflatoxin_aware = yesno(r5[[2]]),
+		kernels_seen = yesno(r5[[4]]),
+		kernel_appearance = clean_kernel(r5[[5]]),
+		abiotic_constraint = major,
+		drought_timing = trimws(as.character(r4[[3]])),
+		drought_management = trimws(as.character(r4[[4]])),
 		stress = stress,
-		pest_control_ = trimws(as.character(r3[[12]])),
-		drying_place_ = trimws(as.character(r6[[31]])),
-		drying_days_ = as.numeric(r6[[32]]),
-		storage_days_ = as.numeric(r6[[37]]),
-		storage_method_ = trimws(as.character(r6[[38]])),
-		storage_pest_control_ = trimws(gsub("\\s+", " ", as.character(r6[[40]]))),
-		commercial_share_ = comm,
-		sale_place_ = trimws(as.character(r7[[2]])),
-		sale_month_ = trimws(as.character(r7[[7]])),
+		pest_control = trimws(as.character(r3[[12]])),
+		drying_place = trimws(as.character(r6[[31]])),
+		drying_days = as.numeric(r6[[32]]),
+		storage_days = as.numeric(r6[[37]]),
+		storage_method = trimws(as.character(r6[[38]])),
+		storage_pest_control = trimws(gsub("\\s+", " ", as.character(r6[[40]]))),
+		commercial_share = comm,
+		sale_place = trimws(as.character(r7[[2]])),
+		sale_month = trimws(as.character(r7[[7]])),
 		on_farm = TRUE,
 		is_survey = TRUE,
 		geo_from_source = FALSE
@@ -324,12 +327,12 @@ Aflatoxin contamination problem studies  in Anantapur district of Andhra Pradesh
 		})
 		keep <- lengths(parts) > 0
 		if (!any(keep)) {
-			return(data.frame(hhid = character(), pest_species = character(), pest_where_ = character()))
+			return(data.frame(hhid = character(), pest_species = character(), pest_where = character()))
 		}
 		data.frame(
 			hhid = rep(hhid[keep], lengths(parts[keep])),
 			pest_species = unlist(parts[keep]),
-			pest_where_ = rep(where, sum(lengths(parts[keep])))
+			pest_where = rep(where, sum(lengths(parts[keep])))
 		)
 	}
 

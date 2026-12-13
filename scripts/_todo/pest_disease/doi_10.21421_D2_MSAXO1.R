@@ -3,18 +3,17 @@
 
 ## ISSUES
 # planting_date uses Dataverse timePeriodCoveredStart (2015-06-15); timePeriodCoveredEnd is 2014-09-15 (before start), so harvest_date is omitted.
-# Field location conflict: Dataverse geographicUnit says RP 12B (bounding box used here), docx says BP10, and the abstract coordinate (17°30'39.8"N, 78°16'11.7"E) is ~1 km away.
+# Field location conflict: Dataverse geographicUnit says RP 12B, docx says BP10, and the abstract coordinate is used here.
 # Seedling vigor scale conflict: the abstract states 1 = low to 5 = high, whereas ICRISAT sorghum shoot-fly screening typically scores 1 = high to 5 = low (values here are 1-3). Leaf sheath pigmentation (1-3) is not defined in the files.
-# Recurrent parents ICSB 29004 (entries 7, 14) and SPV 1411 (entries 22, 25) appear under two entry numbers each; entry_number_ is kept to distinguish them. Row 43 (Plot 6011, ICSB 29004, Rep 2) has NA for all measurements.
+# Recurrent parents ICSB 29004 (entries 7, 14) and SPV 1411 (entries 22, 25) appear under two entry numbers each; entry_number is kept to distinguish them. Row 43 (Plot 6011, ICSB 29004, Rep 2) has NA for all measurements.
 
-## NEW
-# entry_number_: trial entry number (1-32; distinguishes duplicate recurrent-parent entries)
-# glossiness_score_: leaf surface glossiness visual score (1 = glossy to 5 = non-glossy)
-# seedling_vigor_: seedling vigor visual score (1-5 scale; see ISSUES on direction)
-# leaf_sheath_pigmentation_: leaf sheath pigmentation visual score (1-3 scale)
-# shoot_fly_egg_density_: shoot fly eggs per hectare (eggs/ha; derived from SF Total eggs / 3 m2)
-# shoot_fly_egg_incidence_: percentage of plants with shoot fly eggs (%)
-# pest_species: "Atherigona soccata" (sorghum shoot fly) not yet in values_pest.csv
+## NEW VARIABLES
+# entry_number: trial entry number (1-32; distinguishes duplicate recurrent-parent entries)
+# glossiness_score: leaf surface glossiness visual score (1 = glossy to 5 = non-glossy)
+# seedling_vigor: seedling vigor visual score (1-5 scale; see ISSUES on direction)
+# leaf_sheath_pigmentation: leaf sheath pigmentation visual score (1-3 scale)
+# shoot_fly_egg_density: shoot fly eggs per hectare (eggs/ha; derived from SF Total eggs / 3 m2)
+# shoot_fly_egg_incidence: percentage of plants with shoot fly eggs (%)
 
 ## MISSING
 # yield, yield_part, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
@@ -22,11 +21,11 @@
 ## NOTES
 # Shoot-fly (Atherigona soccata) screening of sorghum MABC introgression lines at ICRISAT Patancheru, 2015 rainy season (kharif); RCBD, 2 replications, 2 rows x 2 m x 0.75 m = 3 m2 (from docx; docx filename says post-rainy but body and Excel sheet are 2015 rainy).
 # Associated publication: Gorthy et al. (2017), Front. Plant Sci. 8:1494 (doi:10.3389/fpls.2017.01494).
-# pest_severity stores percent deadhearts at 28 DAE (0-100 scale). Per-plot egg counts are normalized to eggs/ha (shoot_fly_egg_density_); SF eggs per plant and plants with eggs are algebraically recoverable via plant_density and plot_area.
-# Coordinates are the midpoint of the Dataverse bounding box (78.278587-78.279564 E, 17.501790-17.501851 N).
+# pest_severity stores percent deadhearts at 28 DAE (0-100 scale). Per-plot egg counts are normalized to eggs/ha (shoot_fly_egg_density); SF eggs per plant and plants with eggs are algebraically recoverable via plant_density and plot_area.
+# Coordinates from the abstract (17°30'39.8"N, 78°16'11.7"E); Dataverse bounding box not used.
 
 ## NOT PROCESSED
-# Phenotypic data ... 2015 rainy season.xlsx: SF eggs per plant (redundant: shoot_fly_egg_density_ / plant_density); Pl.with SF eggs (redundant: shoot_fly_egg_incidence_ / 100 * plant_density * plot_area / 10000).
+# Phenotypic data ... 2015 rainy season.xlsx: SF eggs per plant (redundant: shoot_fly_egg_density / plant_density); Pl.with SF eggs (redundant: shoot_fly_egg_incidence / 100 * plant_density * plot_area / 10000).
 
 carob_script <- function(path) {
 
@@ -50,8 +49,8 @@ Sorghum is a major cereal crop cultivated mainly for food, feed and fodder purpo
 		response_vars = "pest_severity",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0
 	)
@@ -77,14 +76,14 @@ Sorghum is a major cereal crop cultivated mainly for food, feed and fodder purpo
 		treatment = variety,
 		rep = as.integer(r[["Replication number"]]),
 		plot_id = as.character(r[["Plot no"]]),
-		entry_number_ = as.integer(r[["Entry no"]]),
+		entry_number = as.integer(r[["Entry no"]]),
 		# Plot area: 2 rows x 2 m x 0.75 m = 3 m2 (from docx)
 		plant_density = as.numeric(r[["No of plant per plot"]]) * 10000 / 3,
-		glossiness_score_ = as.numeric(r[["Glossy score"]]),
-		seedling_vigor_ = as.numeric(r[["Vigor  score"]]),
-		leaf_sheath_pigmentation_ = as.numeric(r[["Leaf sheath pigmentation"]]),
-		shoot_fly_egg_density_ = as.numeric(r[["SF Total eggs"]]) * 10000 / 3,
-		shoot_fly_egg_incidence_ = as.numeric(r[["Percent of plants with SF eggs"]]),
+		glossiness_score = as.numeric(r[["Glossy score"]]),
+		seedling_vigor = as.numeric(r[["Vigor  score"]]),
+		leaf_sheath_pigmentation = as.numeric(r[["Leaf sheath pigmentation"]]),
+		shoot_fly_egg_density = as.numeric(r[["SF Total eggs"]]) * 10000 / 3,
+		shoot_fly_egg_incidence = as.numeric(r[["Percent of plants with SF eggs"]]),
 		# Percent shoot fly deadhearts at 28 DAE
 		pest_severity = as.character(round(deadheart, 2)),
 		severity_scale = "0-100",
@@ -99,11 +98,11 @@ Sorghum is a major cereal crop cultivated mainly for food, feed and fodder purpo
 		trial_id = "1",
 		on_farm = FALSE,
 		is_survey = FALSE,
-		# Midpoint of Dataverse bounding box (~104 m E-W)
-		longitude = (78.278587 + 78.279564) / 2,
-		latitude = (17.501790 + 17.501851) / 2,
-		geo_uncertainty = 55,
-		geo_source = "ICRISAT Dataverse bounding box",
+		# abstract: 17°30'39.8"N, 78°16'11.7"E
+		longitude = carobiner::dms_to_dd(78, 16, 11.7, default_hem = "E"),
+		latitude = carobiner::dms_to_dd(17, 30, 39.8, default_hem = "N"),
+		geo_uncertainty = 1000,
+		geo_source = "dataset abstract",
 		geo_from_source = TRUE
 	)
 

@@ -3,33 +3,35 @@
 
 ## ISSUES
 # Four fields had corrupted or missing GPS coordinates (Eyanchang/Mamfe lon=23.338, Afane/Ambam lat=1/lon=2.3857, Nguette/Ntui lat=2/lon=4.4563, Akometan/Mbalmayo NA) and were imputed from other fields in the same villages in this dataset (geo_from_source = FALSE); verify these corrections.
-# The last 13 rows (Survey II, North and Far North, Plot = NA, Plant_no = 50) appear to be 50-plant field-level totals rather than single-plant records (flagged with plants_sampled_ = 50); verify whether they should stay in d or be separated.
-# Several Cameroon pesticide trade names could not be mapped unambiguously to active ingredients and are kept as recorded in insecticide_product / herbicide_product (with the original text preserved in pesticide_product_raw_).
+# The last 13 rows (Survey II, North and Far North, Plot = NA, Plant_no = 50) appear to be 50-plant field-level totals rather than single-plant records (flagged with plants_sampled = 50); verify whether they should stay in d or be separated.
+# Several Cameroon pesticide trade names could not be mapped unambiguously to active ingredients and are kept as recorded in insecticide_product / herbicide_product (with the original text preserved in pesticide_product_raw).
 # Maize development stage mixes numeric codes (0-7) with text (veg, flo, Tas, OT) with no key in the dictionary; Weddiness only takes values 2, 3, or 4 (dictionary says %); Pupae mixes counts (0-3) with ANT and Bug.
-# Confirm whether Location (camp town) should map to adm2 rather than camp_location_, and check GADM spellings of adm1.
+# Confirm whether Location (camp town) should map to adm2 rather than camp_location, and check GADM spellings of adm1.
 
-## NEW
-# survey_round_: survey wave (I, II, or III).
-# camp_location_: town where the survey team camped (raw column Location).
-# plant_id_: plant number within the plot (1-10; NA for the 13 50-plant summary rows).
-# plants_sampled_: number of maize plants represented by the row (1 for individual plant records; 50 for the 13 Survey II North/Far North summary rows).
-# cooccurrence_: simultaneous pest presence on the plant (both, faw, sb, or none).
-# pupae_record_: raw Pupae column (0-3, ANT, or Bug).
-# natural_enemies_: natural enemies observed on the plant (text).
-# other_insects_: other insects observed on the plant (raw column Others).
-# pesticide_product_raw_: original pesticide product string as reported by the farmer.
-# insecticide_frequency_: farmer-reported pesticide application frequency (text, raw column Freq_month).
-# fertilizer_grade_: original fertilizer product/grade string as reported by the farmer.
-# fertilizer_frequency_: farmer-reported fertilizer application frequency (text).
-# damage_years_: how long the farmer had noticed damage (text, raw column IncDamDu_yrs).
-# recent_damage_note_: farmer response on recent change in damage (mixed yes/no and free text).
-# surrounding_vegetation_: primary vegetation surrounding the field.
-# surrounding_vegetation_2_: secondary vegetation surrounding the field.
-# within_field_vegetation_: vegetation inside the field.
-# weediness_score_: field weediness score (2, 3, or 4; dictionary says % but values look ordinal).
-# insecticide_product unmapped trade names / local remedies: adama, bastion, bastion super, capi forte 184wg, capsidore, casmal, cofresh, dh2, diadrine, kalao, landrine, magiforce, mamira, mamira super, marcot, mucap, multiparafin, multiperafine, pepper solutio, perfect killer, terazer, wood ash.
-# herbicide_product unmapped trade names: antimais, herbimais.
-# fertilizer_type values not in terminag: agrovert, sulphate.
+## NEW VARIABLES
+# survey_round: survey wave (I, II, or III)
+# camp_location: town where the survey team camped (raw column Location)
+# plant_id: plant number within the plot (1-10; NA for the 13 50-plant summary rows)
+# plants_sampled: number of maize plants represented by the row (1; or 50 for Survey II North/Far North summary rows)
+# cooccurrence: simultaneous pest presence on the plant (both, faw, sb, or none)
+# pupae_record: raw Pupae column (0-3, ANT, or Bug)
+# natural_enemies: natural enemies observed on the plant (text)
+# other_insects: other insects observed on the plant (raw column Others)
+# pesticide_product_raw: original pesticide product string as reported by the farmer
+# insecticide_frequency: farmer-reported pesticide application frequency (text, Freq_month)
+# fertilizer_grade: original fertilizer product/grade string as reported by the farmer
+# fertilizer_frequency: farmer-reported fertilizer application frequency (text)
+# damage_years: how long the farmer had noticed damage (text, IncDamDu_yrs)
+# recent_damage_note: farmer response on recent change in damage (mixed yes/no and free text)
+# surrounding_vegetation: primary vegetation surrounding the field
+# surrounding_vegetation_2: secondary vegetation surrounding the field
+# within_field_vegetation: vegetation inside the field
+# weediness_score: field weediness score (2, 3, or 4; dictionary says % but values look ordinal)
+
+## NEW VALUES
+# insecticide_product: unmapped trade names / local remedies (acarius, adama, bastion, bastion super, capi forte 184wg, capsidore, casmal, cofresh, dh2, diadrine, kalao, landrine, magiforce, mamira, mamira super, mancomax, marcot, marshal, mucap, multiparafin, multiperafine, pepper solutio, perfect killer, terazer, tiorale, wood ash)
+# herbicide_product: antimais, herbimais
+# fertilizer_type: agrovert, sulphate
 
 ## NOTES
 # Three-round farmer-field survey of maize across all 10 regions of Cameroon in 2017 (20,363 records; Fotso Kuate et al. 2019, doi:10.1371/journal.pone.0215749), typically 5 plots x 10 plants per field.
@@ -65,8 +67,8 @@ Maize farmers in sub-Saharan Africa recently experienced unusual damage in their
 		treatment_vars = "none",
 		response_vars = "pest_incidence",
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
 		carob_effort = 0
 	)
@@ -274,7 +276,7 @@ Maize farmers in sub-Saharan Africa recently experienced unusual damage in their
 		country = "Cameroon",
 		adm1 = adm1,
 		location = village,
-		camp_location_ = camp,
+		camp_location = camp,
 		latitude = as.numeric(r$latitude),
 		longitude = as.numeric(r$longitude),
 		elevation = as.numeric(r$elevation),
@@ -282,10 +284,10 @@ Maize farmers in sub-Saharan Africa recently experienced unusual damage in their
 		geo_uncertainty = as.numeric(NA),
 		geo_source = NA_character_,
 		hhid = hhid,
-		survey_round_ = trimws(r$Survey),
+		survey_round = trimws(r$Survey),
 		plot_id = ifelse(is.na(r$Plot), NA_character_, as.character(r$Plot)),
-		plant_id_ = ifelse(is_agg50, NA_character_, as.character(r$Plant_no)),
-		plants_sampled_ = ifelse(is_agg50, 50L, 1L),
+		plant_id = ifelse(is_agg50, NA_character_, as.character(r$Plant_no)),
+		plants_sampled = ifelse(is_agg50, 50L, 1L),
 		date = obs,
 		planting_date = planting,
 		field_size = as.numeric(r$FieldSize_sqrm) / 10000,
@@ -294,31 +296,31 @@ Maize farmers in sub-Saharan Africa recently experienced unusual damage in their
 		crop = "maize",
 		growth_stage = gs,
 		stress = "pests",
-		cooccurrence_ = co,
-		pupae_record_ = pup,
-		natural_enemies_ = nat,
-		other_insects_ = oth,
-		pesticide_product_raw_ = praw,
+		cooccurrence = co,
+		pupae_record = pup,
+		natural_enemies = nat,
+		other_insects = oth,
+		pesticide_product_raw = praw,
 		insecticide_used = ins_used,
 		insecticide_product = ip,
-		insecticide_frequency_ = freq_i,
+		insecticide_frequency = freq_i,
 		herbicide_used = herb_used,
 		herbicide_product = hp,
 		fungicide_used = fung_used,
 		fungicide_product = fp,
 		fertilizer_used = fert_used,
 		fertilizer_type = ftype,
-		fertilizer_grade_ = grade,
-		fertilizer_frequency_ = freq_f,
+		fertilizer_grade = grade,
+		fertilizer_frequency = freq_f,
 		foliar_fertilizer_used = ifelse(is_foliar, TRUE, NA),
 		OM_used = ifelse(is_fiente | is_manure, TRUE, NA),
 		OM_type = ifelse(is_fiente, "poultry manure", ifelse(is_manure, "farmyard manure", NA_character_)),
-		damage_years_ = dyears,
-		recent_damage_note_ = note,
-		surrounding_vegetation_ = sv1,
-		surrounding_vegetation_2_ = sv2,
-		within_field_vegetation_ = sv3,
-		weediness_score_ = as.integer(r$Weddiness),
+		damage_years = dyears,
+		recent_damage_note = note,
+		surrounding_vegetation = sv1,
+		surrounding_vegetation_2 = sv2,
+		within_field_vegetation = sv3,
+		weediness_score = as.integer(r$Weddiness),
 		stem_diameter = as.numeric(dia),
 		trial_id = ifelse(is.na(r$Plot), hhid, paste(hhid, r$Plot, sep="_")),
 		on_farm = TRUE,

@@ -2,44 +2,32 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# 1. The 10 numeric rows in Facteurs and Facteurs origine (Altitude, Prof sol,
-#    pH, MO, Argile, Limon, Sable, Pluvio jusqu'a obs, Pluvio annuelle, Date
-#    semis) are all unit-variance standardized (sd = 1.000, dimensionless)
-#    without original scaling factors or units, so they cannot be recovered as
-#    physical measurements and are excluded.
-# 2. The dataset title spans 1988-1992 (DOC says 1988-1991), but Annee is 1990
-#    and Date_obs has only three dates (1990-06-01, 1990-08-01, 1990-10-01).
-# 3. Floristique has 155 species rows (description says 157), identified only by
-#    5-letter Amatrop/Bayer codes; no species-name lookup sheet is provided.
-# 4. Fumure reports total NPK + urea product rates (100 or 200 kg/ha NPK plus
-#    100 kg/ha urea) without an NPK grade, so N_fertilizer, P_fertilizer, and
-#    K_fertilizer can only be computed for unfertilized plots (0) and urea-only
-#    plots (100 kg/ha urea = 46 kg N/ha).
-# 5. No coordinates in the source; the 18 named localities (Lieu) in North and
-#    Far North Cameroon were georeferenced from locality/commune centers.
+# Standardized Facteurs soil/climate/altitude rows are unit-variance z-scores; physical units unrecoverable.
+# Title spans 1988-1992 but Date_obs only has three 1990 dates (Jun/Aug/Oct).
+# Floristique has 155 EPPO codes (description says 157); no species-name lookup in the workbook.
+# Fumure NPK grade unknown; elemental N/P/K only recoverable for 0-fumure and urea-only plots.
+# Locality coordinates are commune/town centers (geo_from_source=FALSE); author should verify.
 
-## NEW
-# earthing_up_: earthing-up / ridging practice (none, manual, mechanical)
-# bare_soil_pct_: bare soil cover class (<10%, 10-25%, 25-50%, 50-75%, >75%)
-# field_age_years_: years of cultivation class (1-2, 3-4, 5-10, 10-20, >20)
-# herbicide_history_: years of prior herbicide use (none, 1-3 years, 4-10 years, >10 years)
-# herbicide_product: "dipropetryn" (active ingredient in dipropetrine+metolachlore, not yet in values_herbicides.csv)
+## NEW VARIABLES
+# earthing_up: earthing-up / ridging practice (none, manual, mechanical)
+# bare_soil: bare soil cover class (<10%, 10-25%, 25-50%, 50-75%, >75%)
+# field_age: years of cultivation class (1-2, 3-4, 5-10, 10-20, >20)
+# herbicide_history: years of prior herbicide use (none, 1-3 years, 4-10 years, >10 years)
+
+## NEW VALUES
+# herbicide_product: dipropetryn (with metolachlor)
 
 ## MISSING
-# yield, yield_moisture, yield_part, planting_date, harvest_date (not collected in this weed survey)
+# yield, yield_moisture, yield_part, planting_date, harvest_date (weed survey; not collected)
 
 ## NOTES
-# 540 phytoecological weed surveys across 18 localities in the Northern Cameroon
-# cotton rotation (cotton, maize, sorghum, groundnut). Plot factors are in wide
-# format (d) and 1-9 species abundance scores converted to % cover are in long.
+# 540 phytoecological weed surveys in Northern Cameroon cotton rotation (cotton, maize, sorghum, groundnut).
+# 1-9 abundance scores converted to % cover per DOC; species remain as EPPO/Bayer codes in long.
 
 ## NOT PROCESSED
-# Standardized numeric rows in Facteurs (Altitude, Prof sol, pH, MO, Argile,
-# Limon, Sable, Pluvio jusqu'a obs, Pluvio annuelle, Date semis): rescaled to
-# unit variance without original scale factors.
-# Climat (tropical / tropical-sec) and Epoque_obs (redundant with Date_obs).
-# Sheets Meta donnees and Facteurs origine, and exported .txt files (FLO, FAC,
-# PA-FLO) duplicate the Facteurs and Floristique sheets.
+# Standardized numeric Facteurs rows (Altitude, Prof sol, pH, MO, texture fractions, Pluvio, Date semis).
+# Climat and Epoque_obs (redundant with Date_obs).
+# Meta donnees, Facteurs origine, and FLO/FAC/PA-FLO .txt exports (duplicates).
 
 
 carob_script <- function(path) {
@@ -57,15 +45,15 @@ Characterization of weed communities in cotton rotation (cotton, maiz, sorghum, 
 	meta <- carobiner::get_metadata(uri, path, group, major=5, minor=0,
 		data_organization = "CIRAD",
 		publication = NA,
-		project = "Projet FAC r\u00e9gional malherbologie Garoua Cameroun",
+		project = "Projet FAC regional malherbologie Garoua Cameroun",
 		design = NA,
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "weed_species;weed_species_cover",
 		notes = NA,
 		carob_contributor = NA,
-		carob_LLM = "Gemini 3.1 Pro",
-		carob_date = "2026-11-26",
+		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-12-13",
 		carob_completion = 70,
 		carob_effort = 0
 	)
@@ -133,7 +121,7 @@ Characterization of weed communities in cotton rotation (cotton, maiz, sorghum, 
 		plot_id = get_row("Parcelle"),
 		date = as.character(as.Date(as.numeric(get_row("Date_obs")), origin = "1899-12-30")),
 		country = "Cameroon",
-		location = get_row("Lieu"),
+		location = carobiner::fix_name(get_row("Lieu"), "title"),
 		crop = unname(crop_map[tolower(get_row("Type_culture"))]),
 		previous_crop = unname(prev_map[tolower(get_row("Precedent"))]),
 		growth_stage = unname(stage_map[tolower(get_row("Stade_culture"))]),
@@ -150,10 +138,10 @@ Characterization of weed communities in cotton rotation (cotton, maiz, sorghum, 
 		herbicide_product = unname(herbi_map[hbt]),
 		weeding_done = sar != "0 sarclage",
 		weeding_method = unname(weed_meth_map[sar]),
-		earthing_up_ = unname(but_map[tolower(get_row("Butage"))]),
-		bare_soil_pct_ = sub("^sn", "", tolower(get_row("Sol_nu"))),
-		field_age_years_ = unname(age_map[tolower(get_row("Age_parcelle"))]),
-		herbicide_history_ = unname(hhist_map[tolower(get_row("Anciennete_herbi"))]),
+		earthing_up = unname(but_map[tolower(get_row("Butage"))]),
+		bare_soil = sub("^sn", "", tolower(get_row("Sol_nu"))),
+		field_age = unname(age_map[tolower(get_row("Age_parcelle"))]),
+		herbicide_history = unname(hhist_map[tolower(get_row("Anciennete_herbi"))]),
 		irrigated = irr %in% c("inonde", "inond\u00e9"),
 		irrigation_method = ifelse(irr %in% c("inonde", "inond\u00e9"), "flood", "none"),
 		stress = "weeds",
@@ -163,11 +151,11 @@ Characterization of weed communities in cotton rotation (cotton, maiz, sorghum, 
 	)
 
 	geo <- data.frame(
-		location = c(
+		location = carobiner::fix_name(c(
 			"B\u00e9nou\u00e9", "Bidzar", "Bocki", "Bogo", "Gashiga", "Guider",
 			"Hamakoussou", "Ka\u00e9l\u00e9", "Madingrin", "Mokong", "Mora",
 			"Ndock", "Ngong", "Pitoa", "Poli", "Sorombeo", "Tchollir\u00e9", "Touboro"
-		),
+		), "title"),
 		adm1 = c(
 			"Nord", "Nord", "Nord", "Extr\u00eame-Nord", "Nord", "Nord",
 			"Nord", "Extr\u00eame-Nord", "Nord", "Extr\u00eame-Nord", "Extr\u00eame-Nord",

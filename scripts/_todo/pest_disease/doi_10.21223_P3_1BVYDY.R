@@ -2,31 +2,32 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# Dictionary mislabeling in 2.2_dictionary.xls: columns FD1-FD7 are labeled "Accumulated foliar damage", but mathematically they are weekly percent parasitism (FD_k * INF_k / 100 is an exact integer across all 714 cells, and for all 48 complex-landscape rows sum(FD * INF / 100) / 7 == mean parasitoids and 100 * sum(FD * INF / 100) / sum(INF) == %Parasitism). They are stored as parasitism_percent_ rather than pest_severity.
-# Row misalignment in raw file for simple landscape (Landscape == "S", rows 50-102): summary columns (mean flies, mean parasitoids, mean pupae, total mean, %Parasitism) are shifted relative to INF1-FD7 on 37 of 54 rows (e.g. row 56 total mean = 116.71 matches row 63 mean(INF1..7)), and several S/P-G rows divide means by 6 instead of 7. Values are kept as recorded; verify with the authors/book chapter.
-# Sub-plot sampling rows within each Landscape x Cropping system x Plot x Repetition have no explicit row identifier (1, 1, 3, 7 rows for 2, 4, 8, 16 potato rows, except S/P-G which has 1, 2, 4, 8 rows); numbered sequentially in observation_.
+# Dictionary labels FD1-FD7 as "Accumulated foliar damage", but they are weekly % parasitism (FD*INF/100 exact integers); stored as parasitism_percent.
+# Simple-landscape rows (Landscape S, rows 50-102): summary means shifted vs INF/FD on 37/54 rows; some S/P-G means divide by 6 not 7. Kept as recorded.
+# Sub-plot sampling rows lack an explicit row ID; numbered sequentially in observation.
 
-## NEW
-# landscape_: vegetation structure of the surrounding landscape (complex or simple).
-# conservation_strip_: plant species in the 2-row conservation strip (Galinsoga parviflora or maize).
-# potato_rows_: number of potato rows in the subplot (2, 4, 8, or 16).
-# observation_: sequential index of unnamed repeated sampling rows within landscape, cropping system, plot, and repetition.
-# flies_mean_: mean number of emerged adult leafminer flies over seven sampling weeks (count/week).
-# parasitoids_mean_: mean number of emerged adult parasitoids over seven sampling weeks (count/week).
-# pupae_mean_: mean number of unemerged pupae over seven sampling weeks (count/week).
-# parasitism_overall_: overall percent parasitism across the seven sampling weeks (%).
-# parasitism_percent_: weekly percent parasitism in the long table (%, from raw columns FD1-FD7).
+## NEW VARIABLES
+# landscape: surrounding landscape vegetation structure (complex or simple)
+# conservation_strip: plant species in the 2-row conservation strip (Galinsoga parviflora or maize)
+# potato_rows: number of potato rows in the subplot (2, 4, 8, or 16)
+# observation: sequential index of unnamed sampling rows within landscape x system x plot x repetition
+# flies_mean: mean emerged adult leafminer flies over seven sampling weeks (count/week)
+# parasitoids_mean: mean emerged adult parasitoids over seven sampling weeks (count/week)
+# pupae_mean: mean unemerged pupae over seven sampling weeks (count/week)
+# parasitism_overall: overall percent parasitism across seven sampling weeks (%)
+# parasitism_percent: weekly percent parasitism in long (%, from FD1-FD7)
 
 ## MISSING
-# yield, yield_moisture, yield_part, N_fertilizer, P_fertilizer, K_fertilizer.
+# yield, yield_moisture, yield_part, N_fertilizer, P_fertilizer, K_fertilizer
 
 ## NOTES
-# Field experiment in San Juan de Ihuanco (complex landscape) and San Vicente de Cañete (simple landscape), Cañete, Peru during winter 2007 (June-November; exact planting/harvest days not reported).
-# Potato (cv. Canchan, 0.90 m row spacing, 10 m subplot length) in 2-, 4-, 8-, or 16-row subplots separated by 2-row conservation strips of maize or Galinsoga parviflora; standard fertilization/irrigation and no insecticides.
-# Co-produced by CIP and ICIPE (book chapter Mujica 2016, ISBN 978-3-8236-1727-3). Weekly counts (INF1-INF7) and weekly parasitism (FD1-FD7) are stored in the long table with order = 1..7 and timing = "week 1".."week 7".
+# Field experiment in San Juan de Ihuanco (complex) and San Vicente de Cañete (simple), Cañete, Peru, winter 2007.
+# Potato cv. Canchan; 2/4/8/16-row subplots separated by 2-row maize or Galinsoga conservation strips; no insecticides.
+# Weekly INF1-INF7 (larval counts) and FD1-FD7 (% parasitism) in long with order = 1..7 and timing = "week 1".."week 7".
+# Co-produced by CIP and ICIPE (Mujica 2016, ISBN 978-3-8236-1727-3).
 
 ## NOT PROCESSED
-# subchapter 2.2 _cropping system dataset.xls: total mean (equals mean flies + mean parasitoids + mean pupae).
+# subchapter 2.2 dataset: total mean (equals mean flies + mean parasitoids + mean pupae)
 
 
 carob_script <- function(path) {
@@ -47,24 +48,24 @@ Study area. The study was conducted through the winter cropping season (from Jun
 		project = "Tackling Liriomyza leafmining flies: invasive pests of global proportions",
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "landscape_;conservation_strip_;potato_rows_",
-		response_vars = "pest_incidence;parasitism_percent_;flies_mean_;parasitoids_mean_;pupae_mean_;parasitism_overall_",
+		treatment_vars = "landscape;conservation_strip;potato_rows",
+		response_vars = "pest_incidence;parasitism_percent;flies_mean;parasitoids_mean;pupae_mean;parasitism_overall",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-12-13",
 		carob_completion = 90,
 		carob_effort = 0
 	)
 
-	f <- ff[basename(ff) == "subchapter 2.2 _cropping system dataset.xls"]
-	r <- carobiner::read.excel(f, sheet="Cropping system dataserver")
+	f1 <- ff[basename(ff) == "subchapter 2.2 _cropping system dataset.xls"]
+	r1 <- carobiner::read.excel(f1, sheet="Cropping system dataserver")
 
 	rows_map <- c("1"=2L, "2"=4L, "3"=8L, "4"=16L)
 	land_map <- c("C"="complex", "S"="simple")
 	strip_map <- c("P-G"="Galinsoga parviflora", "P-M"="maize")
 
-	# Locality coordinates in Cañete Province, Lima, Peru (Dataverse metadata gives single-corner boxes: -76.45/-13.0833 and -76.40/-13.0833)
+	# Locality coordinates in Cañete Province (not Dataverse bounding-box corners)
 	geo <- data.frame(
 		Landscape = c("C", "S"),
 		location = c("San Juan de Ihuanco", "San Vicente de Cañete"),
@@ -73,13 +74,13 @@ Study area. The study was conducted through the winter cropping season (from Jun
 		geo_uncertainty = c(5000, 5000),
 		geo_source = "locality lookup (Cañete Province, Peru)"
 	)
-	gidx <- match(as.character(r$Landscape), geo$Landscape)
-	if (anyNA(gidx)) stop("unmapped landscape code")
+	gidx <- match(as.character(r1$Landscape), geo$Landscape)
+	stopifnot(!anyNA(gidx))
 
-	sys <- as.character(r[["Cropping system"]])
-	potato_rows <- unname(rows_map[as.character(r$Plot)])
-	key <- paste(r$Landscape, sys, r$Plot, r$Repetition, sep="|")
-	obs <- as.integer(ave(seq_len(nrow(r)), key, FUN=seq_along))
+	sys <- as.character(r1[["Cropping system"]])
+	potato_rows <- unname(rows_map[as.character(r1$Plot)])
+	key <- paste(r1$Landscape, sys, r1$Plot, r1$Repetition, sep="|")
+	obs <- as.integer(ave(seq_len(nrow(r1)), key, FUN=seq_along))
 
 	d <- data.frame(
 		country = "Peru",
@@ -94,10 +95,10 @@ Study area. The study was conducted through the winter cropping season (from Jun
 		trial_id = paste(geo$location[gidx], "2007", sep="_"),
 		crop = "potato",
 		variety = "Canchan",
-		treatment = paste(unname(land_map[as.character(r$Landscape)]), sys, potato_rows, sep="_"),
-		landscape_ = unname(land_map[as.character(r$Landscape)]),
-		conservation_strip_ = unname(strip_map[sys]),
-		potato_rows_ = potato_rows,
+		treatment = paste(unname(land_map[as.character(r1$Landscape)]), sys, potato_rows, sep="_"),
+		landscape = unname(land_map[as.character(r1$Landscape)]),
+		conservation_strip = unname(strip_map[sys]),
+		potato_rows = potato_rows,
 		intercropped = sys == "P-M",
 		intercrops = ifelse(sys == "P-M", "maize", NA_character_),
 		intercrop_type = ifelse(sys == "P-M", "strip", NA_character_),
@@ -105,37 +106,37 @@ Study area. The study was conducted through the winter cropping season (from Jun
 		plot_length = 10,
 		plot_width = potato_rows * 0.9,
 		plot_area = potato_rows * 0.9 * 10,
-		rep = as.integer(r$Repetition),
-		observation_ = obs,
-		plot_id = paste(r$Landscape, sys, r$Plot, r$Repetition, obs, sep="_"),
+		rep = as.integer(r1$Repetition),
+		observation = obs,
+		plot_id = paste(r1$Landscape, sys, r1$Plot, r1$Repetition, obs, sep="_"),
 		# Winter cropping season June to November 2007 (exact days not reported)
 		planting_date = "2007-06",
 		harvest_date = "2007-11",
 		insecticide_used = FALSE,
+		# Abstract: standard cultural practices included watering
 		irrigated = TRUE,
 		pest_species = "Liriomyza huidobrensis",
 		stress = "pests",
-		flies_mean_ = as.numeric(r[["mean flies"]]),
-		parasitoids_mean_ = as.numeric(r[["mean parasitoids"]]),
-		pupae_mean_ = as.numeric(r[["mean pupae"]]),
-		parasitism_overall_ = as.numeric(r[["%Parasitism"]]),
+		flies_mean = as.numeric(r1[["mean flies"]]),
+		parasitoids_mean = as.numeric(r1[["mean parasitoids"]]),
+		pupae_mean = as.numeric(r1[["mean pupae"]]),
+		parasitism_overall = as.numeric(r1[["%Parasitism"]]),
 		on_farm = FALSE,
 		is_survey = FALSE,
-		record_id = seq_len(nrow(r))
+		record_id = seq_len(nrow(r1))
 	)
 
-	# INF1-INF7: weekly leafminer larval infestation counts; FD1-FD7: weekly % parasitism (mislabeled as foliar damage in dictionary)
-	one <- function(w) {
+	# INF1-INF7: weekly leafminer larval infestation counts; FD1-FD7: weekly % parasitism
+	dlong <- do.call(rbind, lapply(1:7, function(w) {
 		data.frame(
 			record_id = d$record_id,
 			order = as.integer(w),
 			timing = paste("week", w),
-			pest_incidence = as.integer(r[[paste0("INF", w)]]),
-			parasitism_percent_ = as.numeric(r[[paste0("FD", w)]])
+			pest_incidence = as.integer(r1[[paste0("INF", w)]]),
+			parasitism_percent = as.numeric(r1[[paste0("FD", w)]])
 		)
-	}
-	x <- do.call(rbind, lapply(1:7, one))
-	rownames(x) <- NULL
+	}))
+	rownames(dlong) <- NULL
 
-	carobiner::write_files(path, meta, d, long=x)
+	carobiner::write_files(path, meta, d, long=dlong)
 }

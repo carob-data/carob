@@ -2,24 +2,27 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# 18 records in 01_Data_Surveillance_of_the_potato_psyllid.xlsx have no province name or parish code (DPA_PARROQ = NA) and therefore lack coordinates (45 other rows missing nameprovincia were recovered from the first two digits of DPA_PARROQ).
-# Row 951 of 01_Data_Surveillance_of_the_potato_psyllid.xlsx (tree tomato, missing parish code) records altitude = 0 m, which is likely a missing GPS elevation; kept as recorded.
-# Coordinates are province-level (GADM adm1) centroids; finer parish-level georeferencing is possible from the 6-digit Ecuador INEC DPA_PARROQ codes if a parish lookup table is added.
+# 18 records lack province name and parish code (DPA_PARROQ = NA) and therefore lack coordinates.
+# 45 other rows missing nameprovincia were recovered from the first two digits of DPA_PARROQ.
+# Row 951 (tree tomato, missing parish) has altitude = 0 m (likely missing GPS elevation); kept as recorded.
+# Coordinates are province-level (GADM adm1) centroids; parish-level georeferencing possible from DPA_PARROQ.
 
-## NEW
-# pest_incidence_pct_: percentage of plants/field with potato psyllid (Bactericera cockerelli) incidence (%).
-# crop: tree tomato (Solanum betaceum, raw: tomate_arbol), cape gooseberry (Physalis peruviana, raw: uvilla).
-# pest_species: Bactericera cockerelli.
-# disease: potato purple top (raw: punta morada).
+## NEW VARIABLES
+# pest_incidence_pct: percentage of plants/field with potato psyllid incidence (%)
+
+## NEW VALUES
+# crop: tree tomato (Solanum betaceum; raw tomate_arbol)
+# crop: cape gooseberry (Physalis peruviana; raw uvilla)
 
 ## NOTES
-# Surveillance records from Agrocalidad (with CIP and Technical University of Cotopaxi) in Ecuador (2018-2021) for potato psyllid (n = 951) and potato purple top (n = 309) across six Solanaceae host crops.
-# Crop species are mapped using 03_Data_dictionary_Surveillance_of_the_potato.xlsx (prinontomate -> tomato, pimiento -> bell pepper, papa -> potato, pepino_dulce -> pepino, tomate_arbol -> tree tomato, uvilla -> cape gooseberry).
-# Purple top dates in 02_Data_Surveillance_pmp.xlsx are stored as Excel serial numbers and converted with origin = "1899-12-30".
+# Agrocalidad surveillance (with CIP and Technical University of Cotopaxi) in Ecuador, 2018-2021.
+# Potato psyllid n = 951; potato purple top n = 309; six Solanaceae host crops.
+# Crop map from 03_Data_dictionary: prinontomate->tomato, pimiento->bell pepper, papa->potato, pepino_dulce->pepino.
+# Purple top dates in 02 are Excel serial numbers (origin 1899-12-30).
 
 ## NOT PROCESSED
-# 01 and 02 xlsx: 38 parish-level botanical family land-cover percentages (fabaceae through linaceae), superficie_can_total, and num_superficietotal_par (parish-level agricultural census landscape covariates, not field measurements).
-# 01 and 02 xlsx: presencia (presence/absence; 100% redundant with incidencia > 0 across all 1,260 rows), year (redundant with fecha), and raw administrative codes (DPA_PARROQ, ual_prov, ual_cant, ual_parr; province extracted into adm1).
+# 01 and 02: 38 parish botanical-family land-cover percentages and superficie_can_total / num_superficietotal_par.
+# 01 and 02: presencia (redundant with incidencia > 0), year (redundant with fecha), raw admin codes.
 
 
 carob_script <- function(path) {
@@ -41,31 +44,27 @@ The psyllid (Bactericera cockerelli) and purple top are serious productivity con
 		design = NA,
 		data_type = "survey",
 		treatment_vars = "none",
-		response_vars = "disease_incidence;pest_incidence_pct_",
+		response_vars = "disease_incidence;pest_incidence_pct",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-12-13",
 		carob_completion = 55,
 		carob_effort = 0
 	)
 
+	f1 <- ff[basename(ff) == "01_Data_Surveillance_of_the_potato_psyllid.xlsx"]
+	f2 <- ff[basename(ff) == "02_Data_Surveillance_pmp.xlsx"]
+	r1 <- carobiner::read.excel(f1, na=c("", "NA"))
+	r2 <- carobiner::read.excel(f2, na=c("", "NA"))
+
 	# Ecuador INEC 2-digit province codes (first two digits of 6-digit DPA_PARROQ)
 	prov_codes <- c(
-		"01" = "Azuay",
-		"02" = "Bolívar",
-		"03" = "Cañar",
-		"04" = "Carchi",
-		"05" = "Cotopaxi",
-		"06" = "Chimborazo",
-		"08" = "Esmeraldas",
-		"10" = "Imbabura",
-		"11" = "Loja",
-		"17" = "Pichincha",
-		"18" = "Tungurahua",
-		"21" = "Sucumbíos"
+		"01" = "Azuay", "02" = "Bolívar", "03" = "Cañar", "04" = "Carchi",
+		"05" = "Cotopaxi", "06" = "Chimborazo", "08" = "Esmeraldas",
+		"10" = "Imbabura", "11" = "Loja", "17" = "Pichincha",
+		"18" = "Tungurahua", "21" = "Sucumbíos"
 	)
-
 	crop_map <- c(
 		"papa" = "potato",
 		"pepino_dulce" = "pepino",
@@ -76,20 +75,29 @@ The psyllid (Bactericera cockerelli) and purple top are serious productivity con
 		"uvilla" = "cape gooseberry"
 	)
 
-	one <- function(f, stress) {
-		r <- carobiner::read.excel(f, na=c("", "NA"))
+	# Province (GADM 4.1 adm1) centroids and approximate bounding-radius uncertainties (m)
+	geo <- data.frame(
+		adm1 = c("Azuay", "Bolívar", "Cañar", "Carchi", "Chimborazo", "Cotopaxi",
+			"Esmeraldas", "Imbabura", "Loja", "Pichincha", "Sucumbíos", "Tungurahua"),
+		longitude = c(-79.1542, -79.1069, -79.0304, -78.0759, -78.7208, -78.8565,
+			-79.3500, -78.3709, -79.6559, -78.5936, -76.8500, -78.5071),
+		latitude = c(-3.0141, -1.5872, -2.5324, 0.7702, -1.9750, -0.8580,
+			0.7800, 0.4054, -4.0901, -0.1049, 0.0500, -1.2944),
+		geo_uncertainty = c(92116, 63004, 55137, 67254, 75052, 61695,
+			110000, 100962, 96226, 93783, 140000, 48740),
+		geo_source = "GADM 4.1, adm1"
+	)
 
+	proc <- function(r, stress) {
 		sp <- tolower(trimws(as.character(r[["Especie vegetal"]])))
 		crop <- unname(crop_map[sp])
-		if (anyNA(crop)) stop("unmapped crop: ", paste(unique(sp[is.na(crop)]), collapse=", "))
+		stopifnot(!anyNA(crop))
 
 		# Recover missing province names from the first two digits of DPA_PARROQ
 		dpa <- ifelse(is.na(r$DPA_PARROQ), NA_character_, sprintf("%06d", as.integer(r$DPA_PARROQ)))
 		pcode <- ifelse(is.na(dpa), NA_character_, substr(dpa, 1, 2))
 		prov <- unname(prov_codes[pcode])
-		if (any(!is.na(pcode) & is.na(prov))) {
-			stop("unmapped Ecuador province code: ", paste(unique(pcode[!is.na(pcode) & is.na(prov)]), collapse=", "))
-		}
+		stopifnot(!any(!is.na(pcode) & is.na(prov)))
 
 		# 01 has POSIXct dates; 02 has numeric Excel serial dates
 		dt <- if (is.numeric(r$fecha)) {
@@ -106,8 +114,9 @@ The psyllid (Bactericera cockerelli) and purple top are serious productivity con
 			date = dt,
 			crop = crop,
 			pest_species = if (stress == "pests") "Bactericera cockerelli" else NA_character_,
-			pest_incidence_pct_ = if (stress == "pests") inc else NA_real_,
+			pest_incidence_pct = if (stress == "pests") inc else NA_real_,
 			disease = if (stress == "disease") "potato purple top" else NA_character_,
+			pathogen = if (stress == "disease") "Candidatus phytoplasma" else NA_character_,
 			# % incidence of potato purple top in the surveyed field
 			disease_incidence = if (stress == "disease") as.character(inc) else NA_character_,
 			stress = stress,
@@ -116,19 +125,8 @@ The psyllid (Bactericera cockerelli) and purple top are serious productivity con
 		)
 	}
 
-	f1 <- ff[basename(ff) == "01_Data_Surveillance_of_the_potato_psyllid.xlsx"]
-	f2 <- ff[basename(ff) == "02_Data_Surveillance_pmp.xlsx"]
-	d <- carobiner::bindr(one(f1, "pests"), one(f2, "disease"))
+	d <- carobiner::bindr(proc(r1, "pests"), proc(r2, "disease"))
 	d$trial_id <- as.character(seq_len(nrow(d)))
-
-	# Province (GADM 4.1 adm1) centroids and approximate bounding-radius uncertainties (m)
-	geo <- data.frame(
-		adm1 = c("Azuay", "Bolívar", "Cañar", "Carchi", "Chimborazo", "Cotopaxi", "Esmeraldas", "Imbabura", "Loja", "Pichincha", "Sucumbíos", "Tungurahua"),
-		longitude = c(-79.1542, -79.1069, -79.0304, -78.0759, -78.7208, -78.8565, -79.3500, -78.3709, -79.6559, -78.5936, -76.8500, -78.5071),
-		latitude = c(-3.0141, -1.5872, -2.5324, 0.7702, -1.9750, -0.8580, 0.7800, 0.4054, -4.0901, -0.1049, 0.0500, -1.2944),
-		geo_uncertainty = c(92116, 63004, 55137, 67254, 75052, 61695, 110000, 100962, 96226, 93783, 140000, 48740),
-		geo_source = "GADM 4.1, adm1"
-	)
 	d <- merge(d, geo, by="adm1", all.x=TRUE, sort=FALSE)
 	d$geo_from_source <- ifelse(is.na(d$longitude), NA, FALSE)
 

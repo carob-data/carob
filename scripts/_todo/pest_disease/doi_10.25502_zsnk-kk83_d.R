@@ -7,15 +7,15 @@
 # 3. Three rows (ID 158, 183, 217) have NA for Cobwt and GWT despite non-missing NumCobs and ear measurements.
 # 4. Verify whether any separate publication reports this 12-treatment local-innovation trial; coordinates and elevations were taken from the companion paper at the same four experimental fields (doi:10.1093/jee/toae102).
 
-## NEW
-# agroecosystem_: agroecological zone as recorded ("forest" or "transition forest-savannah")
-# pest_control_: FAW management innovation applied ("emamectin benzoate", "OMO detergent", "Tithonia diversifolia leaf", "Thevetia neriifolia leaf", "soil", "wood ash", or "none")
-# cob_number_: number of cobs in the harvested sample (count)
-# cob_weight_: total weight of sampled cobs (unit not stated; likely g)
-# grain_weight_: total grain weight of sampled cobs (unit not stated; likely g)
-# ear_length_: mean ear length (unit not stated; likely cm)
-# kernel_rows_: mean number of kernel rows per ear (count)
-# kernels_per_row_: mean number of kernels per row (count)
+## NEW VARIABLES
+# agroecosystem: agroecological zone as recorded ("forest" or "transition forest-savannah")
+# pest_control: FAW management innovation applied ("emamectin benzoate", "OMO detergent", "Tithonia diversifolia leaf", "Thevetia neriifolia leaf", "soil", "wood ash", or "none")
+# cob_number: number of cobs in the harvested sample (count)
+# cob_weight: total weight of sampled cobs (unit not stated; likely g)
+# grain_weight: total grain weight of sampled cobs (unit not stated; likely g)
+# ear_length: mean ear length (unit not stated; likely cm)
+# kernel_rows: mean number of kernel rows per ear (count)
+# kernels_per_row: mean number of kernels per row (count)
 
 ## MISSING
 # yield, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
@@ -43,11 +43,11 @@ Assess the link between damage, abundance and yield
 		project = "Coordinating elucidation of science and effectiveness of Local Innovations for Managing Fall armyworm in Africa",
 		design = "Blocked on-farm comparison of 12 FAW-control, variety, and fertilizer treatments across two agroecosystems",
 		data_type = "on-farm experiment",
-		treatment_vars = "treatment;insecticide_used;insecticide_product;pest_control_",
-		response_vars = "cob_number_;cob_weight_;grain_weight_;ear_length_;kernel_rows_;kernels_per_row_",
+		treatment_vars = "treatment;insecticide_used;insecticide_product;pest_control",
+		response_vars = "cob_number;cob_weight;grain_weight;ear_length;kernel_rows;kernels_per_row",
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0
 	)
@@ -100,7 +100,7 @@ Assess the link between damage, abundance and yield
 		geo_from_source = FALSE,
 		geo_uncertainty = 1000,
 		geo_source = "doi:10.1093/jee/toae102",
-		agroecosystem_ = trimws(r$Agroecosystem),
+		agroecosystem = trimws(r$Agroecosystem),
 		planting_date = year,
 		season = season,
 		treatment = tr,
@@ -108,18 +108,18 @@ Assess the link between damage, abundance and yield
 		fertilizer_used = as.logical(fert),
 		insecticide_used = tr == "Insecticide-GREMEC",
 		insecticide_product = ifelse(tr == "Insecticide-GREMEC", "emamectin benzoate", "none"),
-		pest_control_ = pest_ctrl,
+		pest_control = pest_ctrl,
 		rep = as.integer(r$Block),
 		block_id = as.character(r$Block),
 		crop = "maize",
 		stress = "pests",
 		pest_species = "Spodoptera frugiperda",
-		cob_number_ = as.integer(r$NumCobs),
-		cob_weight_ = as.numeric(r$Cobwt),
-		grain_weight_ = as.numeric(r$GWT),
-		ear_length_ = as.numeric(r$EL),
-		kernel_rows_ = as.numeric(r[["Row Per ear"]]),
-		kernels_per_row_ = as.numeric(r[["Kernnels Per row"]]),
+		cob_number = as.integer(r$NumCobs),
+		cob_weight = as.numeric(r$Cobwt),
+		grain_weight = as.numeric(r$GWT),
+		ear_length = as.numeric(r$EL),
+		kernel_rows = as.numeric(r[["Row Per ear"]]),
+		kernels_per_row = as.numeric(r[["Kernnels Per row"]]),
 		trial_id = paste(loc, site, year, season, sep = "_"),
 		on_farm = TRUE,
 		is_survey = FALSE,

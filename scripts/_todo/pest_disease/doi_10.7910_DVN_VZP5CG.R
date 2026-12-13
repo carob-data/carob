@@ -34,35 +34,36 @@
 #    2=10-30%, 3=30-60%, 4=>60% per DP18 p. 11) vs % cover class midpoints (0/5/15/45/80) in 2015 WS ODK.
 #    Weed species use free-text scientific/common names in Excel and 2014/2015 DS ODK vs EPPO codes in 2015 WS ODK.
 
-## NEW
-# Variables (wide):
-# - fallow_weeks_: duration of fallow period prior to rice crop (weeks)
-# - lodging_: percentage of field area lodged at last visit (%)
-# Variables (long):
-# - visit_: crop health assessment visit number (1-4; "2b" recorded as 2.5 where present)
-# - DVS_: rice development stage code (10-100 per DP18 survey portfolio; decoded in growth_stage)
-# - water_status_: field water status code (1-11 per DP18 p. 10: 1-5 no standing water, 6-7 <5 cm, 8-9 5-15 cm, 10-11 >15 cm)
-# - hill_: sampled hill/quadrat number (1-10) within the plot
-# - tillers_hill_, panicles_hill_: count of tillers / panicles per hill
-# - leaves_tiller_: mean number of leaves per tiller on the sampled hill
-# - injury_: name of pest or disease injury (e.g. deadheart, whitehead, bugburn, leaf blast)
-# - organ_: assessed plant unit (tiller, leaf, panicle, hill, insect)
-# - injury_count_: count of injured organs per hill, injured hills per sub-area, or rat-injured tillers per sampling point
-# - pest_injury_incidence_: percentage of organs (tillers, panicles, leaves) injured by animal pests (%)
-# - sweep_: sweep-net sample number (1-5, each 10 strokes) in 2011-2012 Form 2
-# - subarea_: plot sub-area (A-E for systemic/area injuries, A-C for weeds, or "50 hills" in 2011-2012 Form 2)
-# - weed_above_rating_, weed_below_rating_: weed cover rating above / below rice canopy (0-4 classes in Excel and 2014-2015 DS ODK; % cover midpoints in 2015 WS ODK)
-# - weed_rank_broadleaved_, weed_rank_grass_, weed_rank_sedge_, weed_rank_small_: dominance rank of weed types (0=absent, 1=most frequent)
-# - stratum_, point_: stratum (1-3) and sampling point (1-8) of the 2015 WS rat injury form
-# - tillers_point_: total number of tillers assessed at a rat-form sampling point
-# Unmatched controlled-vocabulary values:
-# - fungicide_product: edifenphos (Hinosan)
-# - pest_species: armyworm, brown planthopper, defoliators, gall midge, golden apple snail, green leafhopper,
-#     leafminer, planthoppers, rats, rice black bug, rice bug, rice caseworm, rice grain bug, rice hispa,
-#     rice leaffolder, rice whorl maggot, thrips, white leafhopper, whitebacked planthopper, zigzag leafhopper
-# - disease: bacterial leaf blight, bacterial leaf streak, bakanae, brown spot, dirty panicle, false smut,
-#     leaf blast, leaf scald, leaf smut, narrow brown spot, neck blast, red stripe, rice grassy stunt,
-#     rice orange leaf, rice ragged stunt, rice tungro, rice yellow dwarf, sheath rot, yellowing syndrome
+## NEW VARIABLES
+# fallow_weeks: duration of fallow period prior to rice crop (weeks)
+# lodging: percentage of field area lodged at last visit (%)
+# visit: crop health assessment visit number (1-4; "2b" recorded as 2.5 where present)
+# DVS: rice development stage code (10-100 per DP18; decoded in growth_stage)
+# water_status: field water status code (1-11 per DP18 p. 10)
+# hill: sampled hill/quadrat number (1-10) within the plot
+# tillers_hill: count of tillers per hill
+# panicles_hill: count of panicles per hill
+# leaves_tiller: mean number of leaves per tiller on the sampled hill
+# injury: name of pest or disease injury (e.g. deadheart, whitehead, bugburn, leaf blast)
+# organ: assessed plant unit (tiller, leaf, panicle, hill, insect)
+# injury_count: count of injured organs per hill, injured hills per sub-area, or rat-injured tillers
+# pest_injury_incidence: percentage of organs injured by animal pests (%)
+# sweep: sweep-net sample number (1-5, each 10 strokes) in 2011-2012 Form 2
+# subarea: plot sub-area (A-E systemic/area injuries, A-C weeds, or "50 hills")
+# weed_above_rating: weed cover rating above rice canopy (0-4 or % midpoints)
+# weed_below_rating: weed cover rating below rice canopy (0-4 or % midpoints)
+# weed_rank_broadleaved: dominance rank of broadleaved weeds (0=absent, 1=most frequent)
+# weed_rank_grass: dominance rank of grass weeds
+# weed_rank_sedge: dominance rank of sedge weeds
+# weed_rank_small: dominance rank of small weeds
+# stratum: stratum (1-3) of the 2015 WS rat injury form
+# point: sampling point (1-8) of the 2015 WS rat injury form
+# tillers_point: total tillers assessed at a rat-form sampling point
+
+## NEW VALUES
+# fungicide_product: edifenphos (Hinosan)
+# pest_species: armyworm, brown planthopper, defoliators, gall midge, golden apple snail, green leafhopper, leafminer, planthoppers, rats, rice black bug, rice bug, rice caseworm, rice grain bug, rice hispa, rice leaffolder, rice whorl maggot, thrips, white leafhopper, whitebacked planthopper, zigzag leafhopper
+# disease: bacterial leaf blight, bacterial leaf streak, bakanae, brown spot, dirty panicle, false smut, leaf blast, leaf scald, leaf smut, narrow brown spot, neck blast, red stripe, rice grassy stunt, rice orange leaf, rice ragged stunt, rice tungro, rice yellow dwarf, sheath rot, yellowing syndrome
 
 ## NOTES
 # Multi-season RICE-PRE station experiments (2011 WS - 2015 WS, 9 seasons) at IRRI Los Baños (Laguna) and three PhilRice
@@ -110,8 +111,8 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 		treatment_vars = "treatment",
 		response_vars = "yield;disease_incidence;pest_incidence",
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0
 	)
@@ -271,7 +272,7 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 			"BPH", "WPH", "AW", "RB", "RBB", "ZZ", "GLH", "RC", "WLH", "ZLH", "WSB",
 			"Others [2]Zigzag", "Others [2] GLH", "Others [2]  LM"
 		)),
-		injury_ = c(
+		injury = c(
 			"golden apple snail injury", "deadheart", "whitehead", "silvershoot", "rat injury",
 			"whorl maggot injury", "leaffolder injury", "defoliator injury", "defoliator injury",
 			"bacterial leaf blight", "leaf blast", "brown spot", "bacterial leaf streak", "narrow brown spot",
@@ -286,7 +287,7 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 			"rice grassy stunt", "rice ragged stunt", "rice tungro", "yellowing syndrome",
 			NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, "leafminer injury"
 		),
-		organ_ = c(
+		organ = c(
 			"hill", "tiller", "panicle", "tiller", "tiller",
 			"leaf", "leaf", "leaf", "leaf",
 			"leaf", "leaf", "leaf", "leaf", "leaf",
@@ -755,10 +756,10 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 			lv_list[[sh]] <- data.frame(
 				form_id = fid,
 				date = vdate,
-				visit_ = vnum,
-				DVS_ = dvs_val,
+				visit = vnum,
+				DVS = dvs_val,
 				growth_stage = unname(dvs_map[as.character(dvs_val)]),
-				water_status_ = ws_val,
+				water_status = ws_val,
 				stringsAsFactors = FALSE
 			)
 
@@ -766,10 +767,10 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 			if (any(ok_hc)) {
 				hc_list[[sh]] <- data.frame(
 					form_id = fid,
-					hill_ = which(ok_hc),
-					tillers_hill_ = til_v[ok_hc],
-					panicles_hill_ = pan_v[ok_hc],
-					leaves_tiller_ = lea_v[ok_hc],
+					hill = which(ok_hc),
+					tillers_hill = til_v[ok_hc],
+					panicles_hill = pan_v[ok_hc],
+					leaves_tiller = lea_v[ok_hc],
 					stringsAsFactors = FALSE
 				)
 			}
@@ -796,7 +797,7 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 					if (is.na(km)) next
 					info <- f2_key[km, ]
 
-					if (info$organ_ == "insect") {
+					if (info$organ == "insect") {
 						# Insect counts: either 5 sweeps (swp_rows) or 10 hills
 						if (rr %in% swp_rows) {
 							vals <- sapply(s2[rr, c1:(c1 + 4L)], parse_num)
@@ -804,11 +805,11 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 							if (any(ok)) {
 								hp_list[[length(hp_list) + 1L]] <- data.frame(
 									form_id = fid,
-									sweep_ = which(ok),
-									hill_ = NA_integer_,
+									sweep = which(ok),
+									hill = NA_integer_,
 									pest_species = info$pest_species,
 									pest_incidence = as.integer(round(vals[ok])),
-									organ_ = "insect",
+									organ = "insect",
 									stringsAsFactors = FALSE
 								)
 							}
@@ -818,26 +819,26 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 							if (any(ok)) {
 								hp_list[[length(hp_list) + 1L]] <- data.frame(
 									form_id = fid,
-									sweep_ = NA_integer_,
-									hill_ = which(ok),
+									sweep = NA_integer_,
+									hill = which(ok),
 									pest_species = info$pest_species,
 									pest_incidence = as.integer(round(vals[ok])),
-									organ_ = "insect",
+									organ = "insect",
 									stringsAsFactors = FALSE
 								)
 							}
 						}
-					} else if (info$organ_ == "hill") {
+					} else if (info$organ == "hill") {
 						if (lbl == "snl") {
 							# SNL in old template is 10 hills (0/1 or damaged hills per hill/quadrat)
 							vals <- sapply(s2[rr, c_hills], parse_num)
 							ok <- !is.na(vals)
 							if (any(ok)) {
 								hi_list[[length(hi_list) + 1L]] <- data.frame(
-									form_id = fid, hill_ = which(ok), injury_count_ = vals[ok],
-									injury_ = info$injury_, organ_ = "hill",
+									form_id = fid, hill = which(ok), injury_count = vals[ok],
+									injury = info$injury, organ = "hill",
 									pest_species = info$pest_species, disease = info$disease,
-									disease_incidence = NA_character_, pest_injury_incidence_ = NA_real_,
+									disease_incidence = NA_character_, pest_injury_incidence = NA_real_,
 									stringsAsFactors = FALSE
 								)
 							}
@@ -846,8 +847,8 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 							val <- parse_num(s2[rr, c1])
 							if (!is.na(val)) {
 								ha_list[[length(ha_list) + 1L]] <- data.frame(
-									form_id = fid, subarea_ = "50 hills", injury_count_ = val,
-									injury_ = info$injury_, organ_ = "hill",
+									form_id = fid, subarea = "50 hills", injury_count = val,
+									injury = info$injury, organ = "hill",
 									pest_species = NA_character_, disease = info$disease,
 									disease_incidence = as.character(round(100 * val / 50, 2)),
 									stringsAsFactors = FALSE
@@ -865,10 +866,10 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 								inc <- round(100 * vals[ok] / dens[ok], 2)
 								ha_list[[length(ha_list) + 1L]] <- data.frame(
 									form_id = fid,
-									subarea_ = LETTERS[1:5][ok],
-									injury_count_ = vals[ok],
-									injury_ = info$injury_,
-									organ_ = "hill",
+									subarea = LETTERS[1:5][ok],
+									injury_count = vals[ok],
+									injury = info$injury,
+									organ = "hill",
 									pest_species = info$pest_species,
 									disease = info$disease,
 									disease_incidence = if (is.na(info$disease)) rep(NA_character_, sum(ok)) else ifelse(is.na(inc), NA_character_, as.character(inc)),
@@ -881,19 +882,19 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 						vals <- sapply(s2[rr, c_hills], parse_num)
 						ok <- !is.na(vals)
 						if (any(ok)) {
-							nu <- if (info$organ_ == "tiller") til_v[ok] else if (info$organ_ == "panicle") pan_v[ok] else til_v[ok] * lea_v[ok]
+							nu <- if (info$organ == "tiller") til_v[ok] else if (info$organ == "panicle") pan_v[ok] else til_v[ok] * lea_v[ok]
 							nu[!is.na(nu) & nu <= 0] <- NA_real_
 							inc <- round(100 * vals[ok] / nu, 2)
 							hi_list[[length(hi_list) + 1L]] <- data.frame(
 								form_id = fid,
-								hill_ = which(ok),
-								injury_count_ = vals[ok],
-								injury_ = info$injury_,
-								organ_ = info$organ_,
+								hill = which(ok),
+								injury_count = vals[ok],
+								injury = info$injury,
+								organ = info$organ,
 								pest_species = info$pest_species,
 								disease = info$disease,
 								disease_incidence = if (is.na(info$disease)) rep(NA_character_, sum(ok)) else ifelse(is.na(inc), NA_character_, as.character(inc)),
-								pest_injury_incidence_ = if (is.na(info$disease)) inc else rep(NA_real_, sum(ok)),
+								pest_injury_incidence = if (is.na(info$disease)) inc else rep(NA_real_, sum(ok)),
 								stringsAsFactors = FALSE
 							)
 						}
@@ -931,13 +932,13 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 				if (any(ok_w)) {
 					hw_list[[sh]] <- data.frame(
 						form_id = fid,
-						subarea_ = c("A", "B", "C")[ok_w],
-						weed_above_rating_ = wa_v[ok_w],
-						weed_below_rating_ = wb_v[ok_w],
-						weed_rank_sedge_ = w_ranks$S[ok_w],
-						weed_rank_broadleaved_ = w_ranks$BD[ok_w],
-						weed_rank_grass_ = w_ranks$G[ok_w],
-						weed_rank_small_ = w_ranks$SD[ok_w],
+						subarea = c("A", "B", "C")[ok_w],
+						weed_above_rating = wa_v[ok_w],
+						weed_below_rating = wb_v[ok_w],
+						weed_rank_sedge = w_ranks$S[ok_w],
+						weed_rank_broadleaved = w_ranks$BD[ok_w],
+						weed_rank_grass = w_ranks$G[ok_w],
+						weed_rank_small = w_ranks$SD[ok_w],
 						weed_species = rep(w_spp_str, sum(ok_w)),
 						stringsAsFactors = FALSE
 					)
@@ -991,7 +992,7 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 			plot_area = if (!is.na(area_ha)) round(area_ha * 10000, 1) else NA_real_,
 			latitude = lat_val, longitude = lon_val,
 			geo_from_source = !is.na(lat_val) & !is.na(lon_val),
-			previous_crop = prev_crop, fallow_weeks_ = fallow_wk,
+			previous_crop = prev_crop, fallow_weeks = fallow_wk,
 			planting_method = pmeth, transplanting_days = as.integer(tr_days),
 			plant_density = if (!is.na(hills_sqm)) hills_sqm * 10000 else NA_real_,
 			row_spacing = r_sp, plant_spacing = r_sp,
@@ -1013,7 +1014,7 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 			molluscicide_used = if (!is.na(moll_times)) moll_times > 0L else if (length(pm$moll)) TRUE else NA,
 			molluscicide_times = moll_times,
 			molluscicide_product = if (length(pm$moll)) paste(unique(pm$moll), collapse="; ") else NA_character_,
-			crop_health = crop_health, lodging_ = lodging,
+			crop_health = crop_health, lodging = lodging,
 			yield = if (!is.na(yld_val)) round(yld_val, 1) else NA_real_,
 			yield_moisture = yld_mc,
 			stringsAsFactors = FALSE
@@ -1276,13 +1277,13 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 		form_id = vv$form_id,
 		record_id = vv$record_id,
 		date = vv$date,
-		visit_ = vv$visit,
-		DVS_ = vv$DVS,
+		visit = vv$visit,
+		DVS = vv$DVS,
 		growth_stage = unname(dvs_map[as.character(vv$DVS)]),
-		water_status_ = vv$water_status,
+		water_status = vv$water_status,
 		stringsAsFactors = FALSE
 	)
-	lv_xl_clean <- lv_xl[, c("form_id", "record_id", "date", "visit_", "DVS_", "growth_stage", "water_status_")]
+	lv_xl_clean <- lv_xl[, c("form_id", "record_id", "date", "visit", "DVS", "growth_stage", "water_status")]
 
 	# ODK hill-level observations (10 hills per plot and visit, across r1, r2, r3, r7)
 	odk_hills <- function(r, id) {
@@ -1290,7 +1291,7 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 		hv <- hv[!grepl("note_", hv)]
 		data.frame(
 			form_id = rep(id, length(hv)),
-			hill_ = rep(as.integer(sub("^group_([0-9]+).*", "\\1", hv)), each=length(id)),
+			hill = rep(as.integer(sub("^group_([0-9]+).*", "\\1", hv)), each=length(id)),
 			var = rep(sub("^others[0-9]+_", "others_", sub("[0-9]+$", "", sub(".*[-/]", "", hv))), each=length(id)),
 			value = trimws(as.character(unlist(r[hv], use.names=FALSE))),
 			stringsAsFactors = FALSE
@@ -1309,17 +1310,17 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 
 	hc_odk <- h[h$var %in% c("tiller_hill", "panicle_hill", "leaves_tiller"), ]
 	hc_odk$value <- as.numeric(hc_odk$value)
-	hc_odk <- reshape(hc_odk, idvar=c("form_id", "hill_"), timevar="var", direction="wide")
-	names(hc_odk) <- c("form_id", "hill_", "tillers_hill_", "panicles_hill_", "leaves_tiller_")[
-		match(names(hc_odk), c("form_id", "hill_", "value.tiller_hill", "value.panicle_hill", "value.leaves_tiller"))
+	hc_odk <- reshape(hc_odk, idvar=c("form_id", "hill"), timevar="var", direction="wide")
+	names(hc_odk) <- c("form_id", "hill", "tillers_hill", "panicles_hill", "leaves_tiller")[
+		match(names(hc_odk), c("form_id", "hill", "value.tiller_hill", "value.panicle_hill", "value.leaves_tiller"))
 	]
 
 	# 2015 WS ODK "other" tiller injuries (all are rat: "Rat", "Rt", "Ra")
 	ho <- h[h$var %in% c("others_nametiller", "others_numbertiller"), ]
-	ho <- reshape(ho, idvar=c("form_id", "hill_"), timevar="var", direction="wide")
+	ho <- reshape(ho, idvar=c("form_id", "hill"), timevar="var", direction="wide")
 	ho <- data.frame(
 		form_id = ho$form_id,
-		hill_ = ho$hill_,
+		hill = ho$hill,
 		var = ifelse(tolower(ho$value.others_nametiller) %in% c("rat", "rt", "ra"), "pest_rat", ho$value.others_nametiller),
 		value = ho$value.others_numbertiller,
 		stringsAsFactors = FALSE
@@ -1333,14 +1334,14 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 			"disease_leafscald", "disease_narrowbrownspot", "disease_redstripe",
 			"pest_deadheartstemborer", "pest_deadheartblackbug", "pest_deadheart", "pest_silvershoot", "pest_rat",
 			"disease_bakanae", "disease_sheathblight", "disease_sheathrot", "disease_stemrot"),
-		injury_ = c("bird injury", "rice bug injury", "rice grain bug injury", "whitehead", "whitehead", "whitehead",
+		injury = c("bird injury", "rice bug injury", "rice grain bug injury", "whitehead", "whitehead", "whitehead",
 			"dirty panicle", "false smut", "neck blast",
 			"leaffolder injury", "leafminer injury", "rice hispa injury", "thrips injury", "whorl maggot injury", "defoliator injury",
 			"bacterial leaf blight", "bacterial leaf streak", "brown spot", "leaf blast",
 			"leaf scald", "narrow brown spot", "red stripe",
 			"deadheart", "deadheart", "deadheart", "silvershoot", "rat injury",
 			"bakanae", "sheath blight", "sheath rot", "stem rot"),
-		organ_ = rep(c("panicle", "leaf", "tiller"), c(9, 13, 9)),
+		organ = rep(c("panicle", "leaf", "tiller"), c(9, 13, 9)),
 		pest_species = c("birds", "rice bug", "rice grain bug", "stem borer", "rice black bug", NA,
 			NA, NA, NA,
 			"rice leaffolder", "leafminer", "rice hispa", "thrips", "rice whorl maggot", "defoliators",
@@ -1356,33 +1357,33 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 		stringsAsFactors = FALSE
 	)
 	hi_odk <- rbind(h[h$var %in% ik$var, ], ho)
-	hi_odk$injury_count_ <- as.numeric(hi_odk$value)
-	hi_odk <- merge(hi_odk[, c("form_id", "hill_", "var", "injury_count_")], ik, by="var")
-	hi_odk <- merge(hi_odk, hc_odk, by=c("form_id", "hill_"), all.x=TRUE)
-	nunits <- ifelse(hi_odk$organ_ == "tiller", hi_odk$tillers_hill_,
-		ifelse(hi_odk$organ_ == "panicle", hi_odk$panicles_hill_, hi_odk$tillers_hill_ * hi_odk$leaves_tiller_))
+	hi_odk$injury_count <- as.numeric(hi_odk$value)
+	hi_odk <- merge(hi_odk[, c("form_id", "hill", "var", "injury_count")], ik, by="var")
+	hi_odk <- merge(hi_odk, hc_odk, by=c("form_id", "hill"), all.x=TRUE)
+	nunits <- ifelse(hi_odk$organ == "tiller", hi_odk$tillers_hill,
+		ifelse(hi_odk$organ == "panicle", hi_odk$panicles_hill, hi_odk$tillers_hill * hi_odk$leaves_tiller))
 	nunits[nunits == 0] <- NA
-	inc <- round(100 * hi_odk$injury_count_ / nunits, 2)
+	inc <- round(100 * hi_odk$injury_count / nunits, 2)
 	hi_odk$disease_incidence <- ifelse(is.na(hi_odk$disease), NA_character_, ifelse(is.na(inc), NA_character_, as.character(inc)))
-	hi_odk$pest_injury_incidence_ <- ifelse(is.na(hi_odk$disease), inc, NA_real_)
-	hi_odk$var <- hi_odk$tillers_hill_ <- hi_odk$panicles_hill_ <- hi_odk$leaves_tiller_ <- NULL
+	hi_odk$pest_injury_incidence <- ifelse(is.na(hi_odk$disease), inc, NA_real_)
+	hi_odk$var <- hi_odk$tillers_hill <- hi_odk$panicles_hill <- hi_odk$leaves_tiller <- NULL
 
 	# ODK whole-area injuries (areas A-E)
 	odk_areas <- function(r, id) {
 		av <- grep("[-/]area_(bugburn|hopperburn|gas|tungro|grassy|ragged|orangeleaf|oramgeleaf|yellowdwarf|yellowing)[A-E]$", names(r), value=TRUE)
 		data.frame(
 			form_id = rep(id, length(av)),
-			subarea_ = rep(sub(".*([A-E])$", "\\1", av), each=length(id)),
+			subarea = rep(sub(".*([A-E])$", "\\1", av), each=length(id)),
 			var = rep(sub(".*area_([a-z]+)[A-E]$", "\\1", av), each=length(id)),
-			injury_count_ = as.numeric(unlist(r[av], use.names=FALSE)),
+			injury_count = as.numeric(unlist(r[av], use.names=FALSE)),
 			stringsAsFactors = FALSE
 		)
 	}
 	ha_odk <- rbind(odk_areas(r1, r1$`_uuid`), odk_areas(r2, r2$`_uuid`), odk_areas(r3, r3$KEY), odk_areas(r7, r7$`_uuid`))
-	ha_odk <- ha_odk[!is.na(ha_odk$injury_count_) & ha_odk$form_id %in% vv$form_id, ]
+	ha_odk <- ha_odk[!is.na(ha_odk$injury_count) & ha_odk$form_id %in% vv$form_id, ]
 	ak <- data.frame(
 		var = c("bugburn", "hopperburn", "gas", "tungro", "grassy", "ragged", "orangeleaf", "oramgeleaf", "yellowdwarf", "yellowing"),
-		injury_ = c("bugburn", "hopperburn", "golden apple snail injury", "rice tungro", "rice grassy stunt",
+		injury = c("bugburn", "hopperburn", "golden apple snail injury", "rice tungro", "rice grassy stunt",
 			"rice ragged stunt", "rice orange leaf", "rice orange leaf", "rice yellow dwarf", "yellowing syndrome"),
 		pest_species = c("rice black bug", "planthoppers", "golden apple snail", rep(NA, 7)),
 		disease = c(NA, NA, NA, "rice tungro", "rice grassy stunt", "rice ragged stunt",
@@ -1390,7 +1391,7 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 		stringsAsFactors = FALSE
 	)
 	ha_odk <- merge(ha_odk, ak, by="var")
-	ha_odk$organ_ <- "hill"
+	ha_odk$organ <- "hill"
 	ha_odk$var <- NULL
 
 	# ODK weeds by area (A-C)
@@ -1404,7 +1405,7 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 		vraw[vraw == "broad_leaved"] <- "weed_broadleaved"
 		x <- data.frame(
 			form_id = rep(id, length(wv)),
-			subarea_ = rep(sub(".*([ABC])$", "\\1", last[wv]), each=length(id)),
+			subarea = rep(sub(".*([ABC])$", "\\1", last[wv]), each=length(id)),
 			var = rep(vraw, each=length(id)),
 			value = trimws(as.character(unlist(r[wv], use.names=FALSE))),
 			stringsAsFactors = FALSE
@@ -1412,7 +1413,7 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 		if (length(sv) > 0) {
 			s <- data.frame(
 				form_id = rep(id, length(sv)),
-				subarea_ = rep(sub(".*weed_listarea([ABC])/.*", "\\1", names(r)[sv]), each=length(id)),
+				subarea = rep(sub(".*weed_listarea([ABC])/.*", "\\1", names(r)[sv]), each=length(id)),
 				var = "weeds_list",
 				value = rep(gsub("_", " ", sub(".*/", "", names(r)[sv])), each=length(id)),
 				present = as.logical(unlist(r[sv], use.names=FALSE)),
@@ -1429,50 +1430,51 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 	spp <- hw_odk[hw_odk$var %in% c("weeds_broadleaved", "weeds_grass", "weeds_sedge", "weed_other", "weeds_list"), ]
 	# Drop placeholder "none"/"0"/"O" typed into weed_otherarea* in 2015 DS ODK
 	spp <- spp[!tolower(spp$value) %in% c("0", "o", "none", "non", "nene", "nome"), ]
-	spp <- aggregate(value ~ form_id + subarea_, data=spp,
+	spp <- aggregate(value ~ form_id + subarea, data=spp,
 		FUN=function(x) paste(unique(unlist(strsplit(x, " (?=[A-Z]{3})", perl=TRUE))), collapse="; "))
 	names(spp)[3] <- "weed_species"
 	wr <- hw_odk[hw_odk$var %in% c("weedabove", "weedbelow", "weed_broadleaved", "weed_grass", "weed_sedge", "weed_small", "water_status"), ]
 	wr$value <- as.numeric(wr$value)
-	wr <- reshape(wr, idvar=c("form_id", "subarea_"), timevar="var", direction="wide")
+	wr <- reshape(wr, idvar=c("form_id", "subarea"), timevar="var", direction="wide")
 	wnames <- c(
-		value.weedabove="weed_above_rating_", value.weedbelow="weed_below_rating_",
-		value.weed_broadleaved="weed_rank_broadleaved_", value.weed_grass="weed_rank_grass_",
-		value.weed_sedge="weed_rank_sedge_", value.weed_small="weed_rank_small_", value.water_status="water_status_"
+		value.weedabove="weed_above_rating", value.weedbelow="weed_below_rating",
+		value.weed_broadleaved="weed_rank_broadleaved", value.weed_grass="weed_rank_grass",
+		value.weed_sedge="weed_rank_sedge", value.weed_small="weed_rank_small", value.water_status="water_status"
 	)
 	i <- names(wr) %in% names(wnames)
 	names(wr)[i] <- wnames[names(wr)[i]]
-	hw_odk <- merge(wr, spp, by=c("form_id", "subarea_"), all=TRUE)
+	hw_odk <- merge(wr, spp, by=c("form_id", "subarea"), all=TRUE)
 
 	# 2015 WS rat injury form (3 strata x 8 sampling points)
+	# Raw ODK columns are named stratum_1-sp1_total etc.
 	rv <- grep("^stratum_[0-9]-sp[0-9]_[0-9]?(total|injured)$", names(r4), value=TRUE)
 	rt <- data.frame(
 		form_id = rep(r4$KEY, length(rv)),
-		stratum_ = rep(as.integer(sub("^stratum_([0-9]).*", "\\1", rv)), each=nrow(r4)),
-		point_ = rep(as.integer(sub("^stratum_[0-9]-sp([0-9]).*", "\\1", rv)), each=nrow(r4)),
+		stratum = rep(as.integer(sub("^stratum_([0-9]).*", "\\1", rv)), each=nrow(r4)),
+		point = rep(as.integer(sub("^stratum_[0-9]-sp([0-9]).*", "\\1", rv)), each=nrow(r4)),
 		var = rep(sub(".*(total|injured)$", "\\1", rv), each=nrow(r4)),
 		value = unlist(r4[rv], use.names=FALSE),
 		stringsAsFactors = FALSE
 	)
-	rt <- reshape(rt, idvar=c("form_id", "stratum_", "point_"), timevar="var", direction="wide")
+	rt <- reshape(rt, idvar=c("form_id", "stratum", "point"), timevar="var", direction="wide")
 	rt <- data.frame(
 		form_id = rt$form_id,
-		stratum_ = rt$stratum_,
-		point_ = rt$point_,
-		tillers_point_ = rt$value.total,
-		injury_count_ = rt$value.injured,
-		pest_injury_incidence_ = round(100 * rt$value.injured / rt$value.total, 2),
-		injury_ = "rat injury",
+		stratum = rt$stratum,
+		point = rt$point,
+		tillers_point = rt$value.total,
+		injury_count = rt$value.injured,
+		pest_injury_incidence = round(100 * rt$value.injured / rt$value.total, 2),
+		injury = "rat injury",
 		pest_species = "rats",
-		organ_ = "tiller",
+		organ = "tiller",
 		stringsAsFactors = FALSE
 	)
 	rt <- merge(rt, data.frame(form_id=v4$form_id, record_id=v4$record_id, date=v4$date,
-		DVS_=v4$DVS, growth_stage=unname(dvs_map[as.character(v4$DVS)]), stringsAsFactors=FALSE), by="form_id")
+		DVS=v4$DVS, growth_stage=unname(dvs_map[as.character(v4$DVS)]), stringsAsFactors=FALSE), by="form_id")
 
-	# Combine all long-table observation types and attach record_id + date + visit_
+	# Combine all long-table observation types and attach record_id + date + visit
 	lv_all <- carobiner::bindr(lv_xl_clean, lv_odk)
-	fv <- lv_all[, c("form_id", "record_id", "date", "visit_")]
+	fv <- lv_all[, c("form_id", "record_id", "date", "visit")]
 	hc_all <- merge(fv, carobiner::bindr(hc_xl, hc_odk), by="form_id")
 	hi_all <- merge(fv, carobiner::bindr(hi_xl, hi_odk), by="form_id")
 	ha_all <- merge(fv, carobiner::bindr(ha_xl, ha_odk), by="form_id")

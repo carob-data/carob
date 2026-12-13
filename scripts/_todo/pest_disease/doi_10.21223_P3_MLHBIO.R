@@ -2,28 +2,30 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# Two DMS longitudes have minutes or seconds >= 60: Piura "80°80'99\"" (5 rows; parses to -81.361 in the Pacific Ocean, corrected to -80.8099 assuming decimal degrees) and Moquegua/Tacna "70°49'97\"" (4 rows; corrected to -70.8328 assuming decimal minutes 70°49.97'), with geo_from_source = FALSE on those 9 rows.
-# In 15 rows leafminer_adults_ exceeds Liriomyza sativae + L. huidobrensis, and in 17 rows parasitoid_adults_ differs from the sum of individual parasitoid taxa (likely unidentified specimens or raw transcription discrepancies); both totals and per-taxon counts are retained.
-# Tmin and Tmax are site/season temperatures attached to each survey row rather than a daily weather series.
-# Crop names were standardized to terminag terms following Mujica & Kroschel (2011): bean -> common bean (Phaseolus vulgaris), wild watermelon -> watermelon (Citrullus lanatus), yellow peruvian chili -> chili pepper (Capsicum baccatum), scallion -> green onions, alfalfa -> lucerne, soja -> soybean, green pea -> pea, cowpea bean -> cowpea, sweet pepper -> bell pepper.
+# Two DMS longitudes invalid (minutes/seconds >= 60): Piura "80°80'99\"" (5 rows) and Moquegua/Tacna "70°49'97\"" (4 rows); corrected, geo_from_source = FALSE on those 9 rows.
+# In 15 rows leafminer_adults exceeds L. sativae + L. huidobrensis; in 17 rows parasitoid_adults differs from taxon sum; totals and per-taxon counts kept.
+# Tmin and Tmax are site/season temperatures attached to each survey row, not a daily weather series.
 
-## NEW
-# season: winter, autumn (Peruvian coastal cropping seasons; not in values_season)
-# leafminer_adults_: count of leafminer fly adults emerging from the ~30-leaflet field sample (count)
-# parasitoid_adults_: count of parasitoid adults emerging from the sample (count)
-# pupae_: count of pupae without emerging adults (count)
-# larvae_per_leaflet_: mean number of leafminer larvae per leaflet (count/leaflet)
+## NEW VARIABLES
+# leafminer_adults: count of leafminer fly adults emerging from the ~30-leaflet field sample
+# parasitoid_adults: count of parasitoid adults emerging from the sample
+# pupae: count of pupae without emerging adults
+# larvae_per_leaflet: mean number of leafminer larvae per leaflet
+
+## NEW VALUES
+# season: winter, autumn (Peruvian coastal cropping seasons)
 
 ## NOTES
-# Field survey of leafminer flies (Liriomyza spp.) and parasitoids across 459 fields in 10 coastal regions of Peru during winter (Jul-Aug 2003, 243 fields) and autumn (Apr-May 2004, 216 fields); Mujica & Kroschel (2011), doi:10.1603/EN10170.
-# Trailing Excel summary/blank rows (rows 460-462) were dropped. Foliar damage is stored in pest_severity (1-4 scale) and per-taxon counts for 2 leafminer and 61 parasitoid taxa in long (insect_species, insect_abundance).
-# DMS coordinates lack hemisphere indicators; all sites are on the Peruvian coast (south latitude, west longitude).
+# Field survey of leafminer flies and parasitoids across 459 fields in 10 coastal regions of Peru (Mujica & Kroschel 2011, doi:10.1603/EN10170).
+# Winter Jul-Aug 2003 (243 fields); autumn Apr-May 2004 (216 fields). Trailing Excel summary rows dropped.
+# Foliar damage in pest_severity (1-4 scale); per-taxon counts for 2 leafminers and 61 parasitoids in long.
+# Crop names standardized to terminag (bean->common bean, alfalfa->lucerne, etc.). DMS lack hemisphere; all Peruvian coast (S, W).
 
 ## NOT PROCESSED
-# 1.1_dictionary.xls: variable codebook.
-# Crop (Family plant): plant family, redundant with crop.
-# Foliar damage (low = 1-25%; middle=26-50%; high>50%): 1-to-1 text label for the 1-4 pest_severity code.
-# Total (LMF + Par + Pupae): sum of leafminer_adults_, parasitoid_adults_, and pupae_.
+# 1.1_dictionary.xls codebook.
+# Crop (Family plant); foliar damage text label (1-to-1 with pest_severity code).
+# Total (LMF + Par + Pupae) sum column.
+
 
 carob_script <- function(path) {
 
@@ -47,64 +49,56 @@ Surveys to study the occurrence and distribution of leafminer fly and their asso
 		response_vars = "pest_severity;insect_abundance",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-12-13",
 		carob_completion = 90,
 		carob_effort = 0
 	)
 
-	f <- ff[basename(ff) == "subchapter 1.1_Survey dataset.xls"]
-	r <- carobiner::read.excel(f, na="NA")
-	names(r) <- trimws(names(r))
+	f1 <- ff[basename(ff) == "subchapter 1.1_Survey dataset.xls"]
+	r1 <- carobiner::read.excel(f1, na="NA")
+	names(r1) <- trimws(names(r1))
 	# Drop trailing Excel summary/blank rows (rows 460-462)
-	r <- r[!is.na(r$Region), ]
+	ok <- !is.na(r1$Region)
 
-	dms <- function(x, neg) {
-		s <- gsub("[[:space:]]+", "", trimws(as.character(x)))
-		parts <- strsplit(s, "[°'\"]")
-		mat <- do.call(rbind, parts)
-		deg <- as.numeric(mat[, 1]) + as.numeric(mat[, 2]) / 60 + as.numeric(mat[, 3]) / 3600
-		if (neg) deg <- -deg
-		deg
-	}
-
-	lon_raw <- gsub("[[:space:]]+", "", trimws(as.character(r[["Longitude (DMS)"]])))
-	lon <- dms(lon_raw, TRUE)
+	lon_raw <- gsub("[[:space:]]+", "", trimws(as.character(r1[["Longitude (DMS)"]][ok])))
+	lon <- carobiner::dms_to_dd(lon_raw, default_hem="W")
 	bad_piura <- lon_raw == "80°80'99\""
 	bad_moq <- lon_raw == "70°49'97\""
+	# Piura: treat as decimal degrees 80.8099 W; Moquegua/Tacna: decimal minutes 70°49.97'
 	lon[bad_piura] <- -80.8099
 	lon[bad_moq] <- -(70 + 49.97 / 60)
 
-	crop <- tolower(trimws(as.character(r[["Crop (common name)"]])))
+	crop <- tolower(trimws(as.character(r1[["Crop (common name)"]][ok])))
 	crop <- carobiner::replace_values(crop,
 		c("alfalfa", "bean", "cowpea bean", "green pea", "scallion", "soja",
-		  "sweet pepper", "wild watermelon", "yellow peruvian chili"),
+			"sweet pepper", "wild watermelon", "yellow peruvian chili"),
 		c("lucerne", "common bean", "cowpea", "pea", "green onions", "soybean",
-		  "bell pepper", "watermelon", "chili pepper")
+			"bell pepper", "watermelon", "chili pepper")
 	)
 
-	season <- tolower(trimws(as.character(r$Season)))
+	season <- tolower(trimws(as.character(r1$Season[ok])))
 
 	d <- data.frame(
-		record_id = seq_len(nrow(r)),
-		trial_id = as.character(seq_len(nrow(r))),
+		record_id = seq_len(sum(ok)),
+		trial_id = as.character(seq_len(sum(ok))),
 		country = "Peru",
-		adm1 = carobiner::fix_name(r$Region, "title"),
-		latitude = round(dms(r[["Latitude (DMS)"]], TRUE), 5),
+		adm1 = carobiner::fix_name(r1$Region[ok], "title"),
+		latitude = round(carobiner::dms_to_dd(r1[["Latitude (DMS)"]][ok], default_hem="S"), 5),
 		longitude = round(lon, 5),
-		elevation = as.numeric(r[["Altitude (m)"]]),
+		elevation = as.numeric(r1[["Altitude (m)"]][ok]),
 		geo_from_source = !(bad_piura | bad_moq),
 		date = ifelse(season == "winter", "2003", "2004"),
 		season = season,
 		crop = crop,
-		tmin = as.numeric(r$Tmin),
-		tmax = as.numeric(r$Tmax),
-		pest_severity = as.character(as.integer(r[["Foliar damage (no damage=1;low = 2; middle=3; high=4)"]])),
+		tmin = as.numeric(r1$Tmin[ok]),
+		tmax = as.numeric(r1$Tmax[ok]),
+		pest_severity = as.character(as.integer(r1[["Foliar damage (no damage=1;low = 2; middle=3; high=4)"]][ok])),
 		severity_scale = "1=no damage (0%);2=low (1-25%);3=middle (26-50%);4=high (>50%)",
-		leafminer_adults_ = as.integer(r[["leafminer fly adults"]]),
-		parasitoid_adults_ = as.integer(r[["Parasitoid adults"]]),
-		pupae_ = as.integer(r[["Pupae (without emerging adults)"]]),
-		larvae_per_leaflet_ = as.numeric(r[["Larva/ leaflet"]]),
+		leafminer_adults = as.integer(r1[["leafminer fly adults"]][ok]),
+		parasitoid_adults = as.integer(r1[["Parasitoid adults"]][ok]),
+		pupae = as.integer(r1[["Pupae (without emerging adults)"]][ok]),
+		larvae_per_leaflet = as.numeric(r1[["Larva/ leaflet"]][ok]),
 		stress = "pests",
 		on_farm = TRUE,
 		is_survey = TRUE
@@ -118,22 +112,20 @@ Surveys to study the occurrence and distribution of leafminer fly and their asso
 		"leafminer fly adults", "Parasitoid adults", "Pupae (without emerging adults)",
 		"Total (LMF + Par + Pupae)", "Larva/ leaflet"
 	)
-	taxa <- setdiff(names(r), known)
+	taxa <- setdiff(names(r1), known)
 	taxa_clean <- gsub("[[:space:]]+", " ", trimws(taxa))
 	taxa_clean[taxa_clean == "L. sativae"] <- "Liriomyza sativae"
 	taxa_clean[taxa_clean == "L. huidobrensis"] <- "Liriomyza huidobrensis"
 
-	pieces <- vector("list", length(taxa))
-	for (i in seq_along(taxa)) {
-		pieces[[i]] <- data.frame(
+	dlong <- do.call(rbind, lapply(seq_along(taxa), function(i) {
+		data.frame(
 			record_id = d$record_id,
 			date = d$date,
 			order = as.integer(i),
 			insect_species = taxa_clean[i],
-			insect_abundance = as.character(as.integer(r[[taxa[i]]]))
+			insect_abundance = as.character(as.integer(r1[[taxa[i]]][ok]))
 		)
-	}
-	dlong <- do.call(rbind, pieces)
+	}))
 	rownames(dlong) <- NULL
 
 	carobiner::write_files(path, meta, d, long=dlong)

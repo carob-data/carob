@@ -6,9 +6,8 @@
 # In Dhanusha (NRRP), fertilizer sheet 6 lists DAP and Muriate amounts but leaves Urea application amounts blank, so N_fertilizer is not computed for Dhanusha. In Rajshahi and Sunsari, fertilizer amounts are blank.
 # Coordinates are absent in Dhanusha and Rajshahi workbooks and were georeferenced from the research station names (NRRP Hardinath and RWRC Rajshahi).
 
-## NEW
-# dry_weed_biomass_: oven-dry weed biomass at harvest (kg/ha).
-# herbicide_product: "ethoxysulfuron" is not yet in values_herbicides.csv.
+## NEW VARIABLES
+# dry_weed_biomass: oven-dry weed biomass at harvest (kg/ha).
 
 ## NOTES
 # Dry direct-seeded zero-tillage rice weed-management learning-module trials across four SRFSI nodes in 2015 (Rangpur at two farms, Dhanusha, Rajshahi, Sunsari; 31 plots total).
@@ -39,10 +38,10 @@ Dry direct-seeded rice in no-till or tilled soil is an alternate option for tran
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "herbicide_product;herbicide_amount",
-		response_vars = "yield;dmy_residue;plant_height;seed_weight;dry_weed_biomass_",
+		response_vars = "yield;dmy_residue;plant_height;seed_weight;dry_weed_biomass",
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 75,
 		carob_effort = 0
 	)
@@ -314,7 +313,7 @@ Dry direct-seeded rice in no-till or tilled soil is an alternate option for tran
 			spike_density = pan_m2,
 			grains_per_spike = g_pan,
 			maturity_days = mat_d,
-			dry_weed_biomass_ = weed_dry,
+			dry_weed_biomass = weed_dry,
 			stress = "weeds",
 			on_farm = FALSE,
 			is_survey = FALSE

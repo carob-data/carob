@@ -2,28 +2,29 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# Dataverse metadata lists accessToSources as "-76.4, -12.083333" (an apparent longitude typo for -76.94 that places the point in the mountains east of Lima); standard CIP/UNALM La Molina coordinates (-12.076289, -76.948417) are used with geo_from_source = FALSE.
-# Adult yellow sticky trap counts (tramp1-tramp10) are all exact multiples of 16/3 (likely scaled from subsampled trap counts/area); values are kept as recorded in adult_trap_count_.
-# Full methods (potato variety, insecticide active ingredient, fertilizer rates, irrigation, and yield) are in the UNALM thesis (Caytuiro 2015, hdl:20.500.12996/1414), which was not accessible from the raw files.
+# Dataverse accessToSources "-76.4, -12.083333" is a longitude typo; CIP/UNALM La Molina coords used with geo_from_source = FALSE.
+# Adult yellow sticky trap counts (tramp1-tramp10) are exact multiples of 16/3 (likely scaled); kept as recorded in adult_trap_count.
+# Full methods (variety, insecticide a.i., fertilizer, irrigation, yield) are in Caytuiro 2015 thesis (hdl:20.500.12996/1414), not in raw files.
 
-## NEW
-# trap_insecticide_: insecticide regime applied to the faba bean trap crop strip ("insecticide", "none", or NA when no trap crop)
-# leaflet_: sampled potato leaflet index within each plot (1-9)
-# larvae_per_leaflet_: number of Liriomyza huidobrensis larvae recovered per potato leaflet (count/leaflet)
-# feeding_punctures_: number of leafminer feeding punctures per potato leaflet (count/leaflet)
-# adult_trap_count_: leafminer adults caught on yellow sticky traps in potato plots (count/trap, as recorded)
+## NEW VARIABLES
+# trap_insecticide: insecticide regime on the faba bean trap-crop strip ("insecticide", "none", or NA when no trap crop)
+# leaflet: sampled potato leaflet index within each plot (1-9)
+# larvae_per_leaflet: Liriomyza huidobrensis larvae recovered per potato leaflet
+# feeding_punctures: leafminer feeding punctures per potato leaflet
+# adult_trap_count: leafminer adults on yellow sticky traps in potato plots (count/trap as recorded)
 
 ## MISSING
 # yield, yield_moisture, yield_part, harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
 
 ## NOTES
-# Field experiment at La Molina, Lima, Peru testing faba bean (Vicia faba) trap-crop strips and insecticide applications against Liriomyza huidobrensis on potato (RCBD, 6 treatments x 3 reps; Caytuiro 2015, hdl:20.500.12996/1414).
-# Evaluation dates (2009-07-27 to 2009-10-13) and DAP (19 to 83 dds for weeks 1-10, implying planting_date = 2009-07-08 and 90/97 DAP for weeks 11-12) were recovered from the summary block below row 162 of the Larval Infestation sheet.
-# Larvae and feeding punctures were recorded weekly (weeks 1-12) on 9 potato leaflets per plot, and yellow-sticky-trap adult catches weekly (weeks 1-10) per plot; all are stored in long with date, DAP, and order.
+# Field experiment at La Molina, Lima, Peru: faba bean trap-crop strips vs Liriomyza huidobrensis on potato (RCBD, 6 treatments x 3 reps).
+# Evaluation dates and DAP recovered from summary block below row 162 of Larval Infestation sheet (planting 2009-07-08).
+# Weekly larvae and feeding punctures (9 leaflets x 12 weeks) and sticky-trap adults (weeks 1-10) stored in long.
 
 ## NOT PROCESSED
-# Variables sheet: variable and treatment definitions.
-# Summary blocks below row 162 on Larval Infestation data (per-plot sums across 9 leaflets and treatment means; dates and DAP were extracted from rows 165 and 194).
+# Variables sheet (definitions).
+# Summary blocks below row 162 on Larval Infestation (per-plot sums and treatment means; dates/DAP extracted from rows 165 and 194).
+
 
 carob_script <- function(path) {
 
@@ -43,22 +44,22 @@ Habitat manipulation by trap crops establishes a management component which allo
 		project = "Expanding the rational and biological control of invasive Liriomyza leafminer flies to major horticultural production systems of East Africa",
 		design = "randomized complete block design",
 		data_type = "experiment",
-		treatment_vars = "insecticide_used;intercropped;trap_insecticide_",
-		response_vars = "larvae_per_leaflet_;feeding_punctures_;adult_trap_count_",
+		treatment_vars = "insecticide_used;intercropped;trap_insecticide",
+		response_vars = "larvae_per_leaflet;feeding_punctures;adult_trap_count",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-12-13",
 		carob_completion = 85,
 		carob_effort = 0
 	)
 
-	f <- ff[basename(ff) == "Student thesis data 4 data.xlsx"]
-	r1_raw <- carobiner::read.excel(f, sheet="Larval Infestation data", col_types="text")
-	r2 <- carobiner::read.excel(f, sheet="Feeding data")
-	r3 <- carobiner::read.excel(f, sheet="Adult traps")
+	f1 <- ff[basename(ff) == "Student thesis data 4 data.xlsx"]
+	r1_raw <- carobiner::read.excel(f1, sheet="Larval Infestation data", col_types="text")
+	r2 <- carobiner::read.excel(f1, sheet="Feeding data")
+	r3 <- carobiner::read.excel(f1, sheet="Adult traps")
 
-	# Extract weekly evaluation dates from row 165 (Excel serial numbers) and derive planting_date (19 DAP on 2009-07-27)
+	# Weekly evaluation dates from row 165 (Excel serials); planting_date = first date - 19 DAP
 	eval_dates <- as.Date(as.numeric(unlist(r1_raw[165, paste0("Infest_", 1:12)])), origin="1899-12-30")
 	planting_date <- eval_dates[1] - 19L
 	eval_dap <- as.integer(eval_dates - planting_date)
@@ -70,8 +71,7 @@ Habitat manipulation by trap crops establishes a management component which allo
 		intercropped = c(TRUE, TRUE, FALSE, TRUE, TRUE, FALSE),
 		intercrops = c("faba bean", "faba bean", NA_character_, "faba bean", "faba bean", NA_character_),
 		intercrop_type = c("strip", "strip", NA_character_, "strip", "strip", NA_character_),
-		trap_insecticide_ = c("insecticide", "none", "none", "insecticide", "none", "none"),
-		stringsAsFactors = FALSE
+		trap_insecticide = c("insecticide", "none", "no trap crop", "insecticide", "none", "no trap crop")
 	)
 
 	r1 <- r1_raw[trimws(r1_raw[["Treatment Name"]]) %in% leg$treatment, ]
@@ -99,7 +99,7 @@ Habitat manipulation by trap crops establishes a management component which allo
 		intercropped = leg$intercropped[idx],
 		intercrops = leg$intercrops[idx],
 		intercrop_type = leg$intercrop_type[idx],
-		trap_insecticide_ = leg$trap_insecticide_[idx],
+		trap_insecticide = leg$trap_insecticide[idx],
 		rep = rep(1:3, each=nrow(leg)),
 		pest_species = "Liriomyza huidobrensis",
 		stress = "pests",
@@ -113,44 +113,41 @@ Habitat manipulation by trap crops establishes a management component which allo
 	}
 
 	week_block <- function(treatment, rep, leaflet, mat, prefix) {
-		out <- vector("list", 12)
-		for (w in 1:12) {
-			out[[w]] <- data.frame(
+		do.call(rbind, lapply(1:12, function(w) {
+			data.frame(
 				record_id = rid(treatment, rep),
 				date = eval_dates_chr[w],
 				DAP = eval_dap[w],
 				order = as.integer(w),
-				leaflet_ = as.integer(leaflet),
+				leaflet = as.integer(leaflet),
 				value = as.integer(as.numeric(mat[[paste0(prefix, w)]]))
 			)
-		}
-		do.call(rbind, out)
+		}))
 	}
 
 	lv <- week_block(r1[["Treatment Name"]], r1$Repetition, r1$Leaflet, r1, "Infest_")
 	fv <- week_block(r2[["Treatment Name"]], r2$Repetition, r2$Leaflet, r2, "FeedPunct_")
 	leaf <- merge(
-		data.frame(record_id=lv$record_id, date=lv$date, DAP=lv$DAP, order=lv$order, leaflet_=lv$leaflet_, larvae_per_leaflet_=lv$value),
-		data.frame(record_id=fv$record_id, date=fv$date, DAP=fv$DAP, order=fv$order, leaflet_=fv$leaflet_, feeding_punctures_=fv$value),
-		by = c("record_id", "date", "DAP", "order", "leaflet_"),
+		data.frame(record_id=lv$record_id, date=lv$date, DAP=lv$DAP, order=lv$order, leaflet=lv$leaflet, larvae_per_leaflet=lv$value),
+		data.frame(record_id=fv$record_id, date=fv$date, DAP=fv$DAP, order=fv$order, leaflet=fv$leaflet, feeding_punctures=fv$value),
+		by = c("record_id", "date", "DAP", "order", "leaflet"),
 		all = TRUE
 	)
-	leaf$adult_trap_count_ <- NA_real_
+	leaf$adult_trap_count <- NA_real_
 
-	trap <- vector("list", 10)
-	for (w in 1:10) {
-		trap[[w]] <- data.frame(
+	trap <- do.call(rbind, lapply(1:10, function(w) {
+		data.frame(
 			record_id = rid(r3[["Treatment Name"]], r3$Repetition),
 			date = eval_dates_chr[w],
 			DAP = eval_dap[w],
 			order = as.integer(w),
-			leaflet_ = NA_integer_,
-			larvae_per_leaflet_ = NA_integer_,
-			feeding_punctures_ = NA_integer_,
-			adult_trap_count_ = as.numeric(r3[[paste0("tramp", w)]])
+			leaflet = NA_integer_,
+			larvae_per_leaflet = NA_integer_,
+			feeding_punctures = NA_integer_,
+			adult_trap_count = as.numeric(r3[[paste0("tramp", w)]])
 		)
-	}
-	dlong <- rbind(leaf, do.call(rbind, trap))
+	}))
+	dlong <- rbind(leaf, trap)
 	rownames(dlong) <- NULL
 
 	carobiner::write_files(path, meta, d, long=dlong)

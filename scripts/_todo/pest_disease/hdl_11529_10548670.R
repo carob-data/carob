@@ -2,34 +2,33 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# Lodging is described as a plant count in the English legend and as "% de plantas acamadas" in the Spanish legend; values (0 to 80 in increments of 5) indicate percentages and are stored in lodging_ (%).
-# Exact planting and harvest dates are not recorded in the workbook or protocol; only the 2016 summer season is known (phytotoxicity was scored on 2016-06-27), so planting_date and harvest_date are set to "2016".
-# Herbicide doses in the protocol (BV101-16-B-Wheat.docx) are product rates (g or mL/ha), not kg a.i./ha; kept in herbicide_product_dose_.
-# Weed counts (H.ACH_30, H.ANGO_30) and dry weight (P_sco_30) at 30 DAS do not specify the sampled quadrat area or whether values are per quadrat or summed across quadrats, so they are stored unscaled in the long table.
+# Lodging described as plant count in English legend and "% de plantas acamadas" in Spanish; values 0-80 by 5 stored as lodging (%).
+# Exact planting/harvest dates not recorded; only 2016 summer season known (phytotoxicity scored 2016-06-27); dates set to "2016".
+# Herbicide doses are product rates (g or mL/ha), not kg a.i./ha; kept in herbicide_product_dose.
+# Weed counts/dry weight at 30 DAS do not specify quadrat area or per-quadrat vs summed; stored unscaled in long.
 
-## NEW
-# heading_dae_: days from emergence to heading/tasseling (days).
-# flowering_dae_: days from emergence to flowering (days).
-# maturity_dae_: days from emergence to maturity (days).
-# herbicide_product_dose_: commercial herbicide product dose from protocol (g or mL product/ha; semicolon-separated for tank mixes).
-# grain_test_weight_: grain test weight / hectoliter weight (g/L).
-# lodging_: lodged plants (%).
-# phytotoxicity_score_: visual herbicide phytotoxicity score (1-6 scale, recorded 2016-06-27).
-# weed_count_: weed plant count per sampled quadrat at 30 DAS (count).
-# weed_dry_weight_: weed dry weight per sampled quadrat at 30 DAS (g).
-# herbicide_product values not in terminag: prosulfuron, triasulfuron, flucarbazone-sodium.
+## NEW VARIABLES
+# heading_dae: days from emergence to heading/tasseling (days).
+# flowering_dae: days from emergence to flowering (days).
+# maturity_dae: days from emergence to maturity (days).
+# herbicide_product_dose: commercial herbicide product dose from protocol (g or mL product/ha; semicolon-separated for tank mixes).
+# grain_test_weight: grain test weight / hectoliter weight (g/L).
+# lodging: lodged plants (%).
+# phytotoxicity_score: visual herbicide phytotoxicity score (1-6 scale, recorded 2016-06-27).
+# weed_count: weed plant count per sampled quadrat at 30 DAS (count).
+# weed_dry_weight: weed dry weight per sampled quadrat at 30 DAS (g).
 
 ## MISSING
 # K_fertilizer: potassium application is not mentioned in the workbook or protocol.
 
 ## NOTES
 # Herbicide efficacy trial in rainfed wheat (cv. Zinc Mutus) at CIMMYT El Batan (Lote J9), Mexico, 2016 (protocol BV101-16-B-Wheat.docx).
-# RCBD with 2 replicates and 14 treatments (untreated check, weed-free check, and 12 herbicide treatments) on narrow permanent zero-till beds (0.75 m), 150 kg N/ha (urea) and 40 kg P2O5/ha (TSP) pre-sowing.
-# Coordinates are estimated for the CIMMYT El Batan research station (Texcoco, Mexico).
-# Yield_12%H2O (12% moisture) is mapped to yield and Yield_Dry to yield_dry; 30-DAS weed counts/biomass and 2016-06-27 phytotoxicity scores are stored in the long table.
+# RCBD with 2 replicates and 14 treatments on narrow permanent zero-till beds (0.75 m), 150 kg N/ha urea and 40 kg P2O5/ha TSP pre-sowing.
+# Coordinates estimated for CIMMYT El Batan research station (Texcoco, Mexico).
+# Yield_12%H2O mapped to yield and Yield_Dry to yield_dry; 30-DAS weed counts/biomass and 2016-06-27 phytotoxicity in long.
 
 ## NOT PROCESSED
-# DAT-BV101_WHEAT-16.xlsx (Calculations): Grains/m2, WStem, WGrain/spike, DaysGrain, BioRate, GrainRateA, GrainRateB, VegRate, KernelRate (derived yield-component ratios and growth rates).
+# DAT-BV101_WHEAT-16.xlsx (Calculations): Grains/m2, WStem, WGrain/spike, DaysGrain, BioRate, GrainRateA, GrainRateB, VegRate, KernelRate (derived ratios).
 # DAT-BV101_WHEAT-16.xlsx (Calculations): Plants/m2 (all values are NA).
 
 
@@ -54,15 +53,15 @@ Effectiveness of 14 herbicides were compared during 2016 in El Batán, México. 
 		treatment_vars = "herbicide_product;herbicide_used;weeding_done",
 		response_vars = "yield;dmy_total;dmy_residue;harvest_index;plant_height;seed_weight;spike_density;grains_per_spike",
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
 		carob_effort = 0
 	)
 
-	f <- ff[basename(ff) == "DAT-BV101_WHEAT-16.xlsx"]
-	r <- carobiner::read.excel(f, sheet="Calculations")
-	r <- r[!is.na(r$Trt), ]
+	f1 <- ff[basename(ff) == "DAT-BV101_WHEAT-16.xlsx"]
+	r1 <- carobiner::read.excel(f1, sheet="Calculations")
+	r1 <- r1[!is.na(r1$Trt), ]
 
 	# Treatments, active ingredients, and product doses (g or mL/ha) from BV101-16-B-Wheat.docx
 	key <- data.frame(
@@ -81,7 +80,7 @@ Effectiveness of 14 herbicides were compared during 2016 in El Batán, México. 
 			"flucarbazone-sodium;clodinafop", "clodinafop", "pinoxaden",
 			"mesosulfuron-methyl;iodosulfuron", "carfentrazone"
 		),
-		herbicide_product_dose_ = c(
+		herbicide_product_dose = c(
 			"0", "0", "30", "10", "26.3;6.66", "1000", "500", "1000", "400",
 			"30;750", "750", "600", "500", "1000"
 		),
@@ -90,46 +89,46 @@ Effectiveness of 14 herbicides were compared during 2016 in El Batán, México. 
 	)
 
 	d <- data.frame(
-		record_id = as.integer(seq_len(nrow(r))),
+		record_id = as.integer(seq_len(nrow(r1))),
 		country = "Mexico",
 		adm1 = "México",
 		adm2 = "Texcoco",
 		location = "El Batán",
 		site = "Lote J9",
-		# CIMMYT El Batan research station, Texcoco
+		# Approximate CIMMYT El Batan research station, Texcoco
 		longitude = -98.848,
 		latitude = 19.533,
 		geo_from_source = FALSE,
 		geo_uncertainty = 1000,
 		geo_source = "CIMMYT El Batan research station",
 		trial_id = "BV101B-16",
-		plot_id = sprintf("%d%02d", as.integer(r$Rep), as.integer(r$Trt)),
-		rep = as.integer(r$Rep),
-		trt = as.integer(r$Trt),
+		plot_id = sprintf("%d%02d", as.integer(r1$Rep), as.integer(r1$Trt)),
+		rep = as.integer(r1$Rep),
+		trt = as.integer(r1$Trt),
 		crop = "wheat",
 		variety = "Zinc Mutus",
 		planting_date = "2016",
 		harvest_date = "2016",
 		yield_part = "grain",
-		yield = as.numeric(r[["Yield_12%H2O"]]),
+		yield = as.numeric(r1[["Yield_12%H2O"]]),
 		yield_moisture = 12,
 		yield_isfresh = TRUE,
-		yield_dry = as.numeric(r$Yield_Dry),
-		dmy_total = as.numeric(r$Biomass),
-		dmy_residue = as.numeric(r$Straw),
-		harvest_index = as.numeric(r$HI),
-		plant_height = as.numeric(r$Height),
-		seed_weight = as.numeric(r$Thou),
-		spike_density = as.numeric(r[["Spikes/m2"]]) * 10000,
-		grains_per_spike = as.numeric(r[["Grains/spike"]]),
-		grain_test_weight_ = as.numeric(r[["Test weight"]]),
-		lodging_ = as.numeric(r$Lodging),
-		plot_area = as.numeric(r$Area),
+		yield_dry = as.numeric(r1$Yield_Dry),
+		dmy_total = as.numeric(r1$Biomass),
+		dmy_residue = as.numeric(r1$Straw),
+		harvest_index = as.numeric(r1$HI),
+		plant_height = as.numeric(r1$Height),
+		seed_weight = as.numeric(r1$Thou),
+		spike_density = as.numeric(r1[["Spikes/m2"]]) * 10000,
+		grains_per_spike = as.numeric(r1[["Grains/spike"]]),
+		grain_test_weight = as.numeric(r1[["Test weight"]]),
+		lodging = as.numeric(r1$Lodging),
+		plot_area = as.numeric(r1$Area),
 		row_spacing = 24,
 		seed_rate = 110,
-		heading_dae_ = as.numeric(r$Tasseling),
-		flowering_dae_ = as.numeric(r$Flowering),
-		maturity_dae_ = as.numeric(r$Maturity),
+		heading_dae = as.numeric(r1$Tasseling),
+		flowering_dae = as.numeric(r1$Flowering),
+		maturity_dae = as.numeric(r1$Maturity),
 		N_fertilizer = 150,
 		P_fertilizer = 40 / 2.29,
 		fertilizer_type = "urea;TSP",
@@ -148,36 +147,36 @@ Effectiveness of 14 herbicides were compared during 2016 in El Batán, México. 
 		DAP = 30L,
 		date = NA_character_,
 		weed_species = "broadleaf total",
-		weed_count_ = as.numeric(r$H.ACH_30),
-		weed_dry_weight_ = NA_real_,
-		phytotoxicity_score_ = NA_real_
+		weed_count = as.numeric(r1$H.ACH_30),
+		weed_dry_weight = NA_real_,
+		phytotoxicity_score = NA_real_
 	)
 	l_narrow <- data.frame(
 		record_id = d$record_id,
 		DAP = 30L,
 		date = NA_character_,
 		weed_species = "narrowleaf total",
-		weed_count_ = as.numeric(r$H.ANGO_30),
-		weed_dry_weight_ = NA_real_,
-		phytotoxicity_score_ = NA_real_
+		weed_count = as.numeric(r1$H.ANGO_30),
+		weed_dry_weight = NA_real_,
+		phytotoxicity_score = NA_real_
 	)
 	l_dry <- data.frame(
 		record_id = d$record_id,
 		DAP = 30L,
 		date = NA_character_,
 		weed_species = "all weeds",
-		weed_count_ = NA_real_,
-		weed_dry_weight_ = as.numeric(r$P_sco_30),
-		phytotoxicity_score_ = NA_real_
+		weed_count = NA_real_,
+		weed_dry_weight = as.numeric(r1$P_sco_30),
+		phytotoxicity_score = NA_real_
 	)
 	l_phyto <- data.frame(
 		record_id = d$record_id,
 		DAP = NA_integer_,
 		date = "2016-06-27",
 		weed_species = NA_character_,
-		weed_count_ = NA_real_,
-		weed_dry_weight_ = NA_real_,
-		phytotoxicity_score_ = as.numeric(r[["Scoring_27/06/16"]])
+		weed_count = NA_real_,
+		weed_dry_weight = NA_real_,
+		phytotoxicity_score = as.numeric(r1[["Scoring_27/06/16"]])
 	)
 	long <- rbind(l_broad, l_narrow, l_dry, l_phyto)
 

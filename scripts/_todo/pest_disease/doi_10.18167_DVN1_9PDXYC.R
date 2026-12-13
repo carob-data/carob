@@ -2,36 +2,27 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# 1. One Floristique score (species HPYSU in survey CAM-VAL-0889) is 11, outside
-#    the 1-9 abundance scale; weed_species_cover is set to NA for that record.
-# 2. Floristique uses 5-letter Amatrop/Bayer codes; no species-name lookup sheet
-#    is included in the workbook.
-# 3. Facteurs Sol includes code "sc" (247 rows) and "sa" (180 rows) not listed in
-#    the Meta donnees legend (which defines as = argilo-sableux, a = argileux,
-#    s = sableux). "sa" is mapped to sandy clay loam; "sc" is left as NA in
-#    soil_texture and kept as "sc" in soil_type.
-# 4. No coordinates in the source; Mafa-Kilda village (Benoue, North Region,
-#    Cameroon) was georeferenced from Mapcarta with 5 km uncertainty.
+# One Floristique score (HPYSU in CAM-VAL-0889) is 11 outside the 1-9 scale; cover set to NA.
+# Floristique uses EPPO/Bayer codes only; no species-name lookup in the workbook.
+# Sol code "sc" (247 rows) not in Meta donnees legend; soil_texture NA, soil_type kept as "sc".
+# Mafa-Kilda coordinates from Mapcarta (5 km uncertainty); author should verify.
 
-## NEW
-# observation_stage_: timing of weed observation relative to tillage/weeding operations (from Epoque 2-7)
-# quadrat_id_: quadrat number (1-5) within each plot x weeding modality (from Placette)
+## NEW VARIABLES
+# quadrat_id: quadrat number (1-5) within each plot x weeding modality
+
+## NEW VALUES
+# soil_type: sc (unlisted soil code; as/s/sa mapped to texture)
 
 ## MISSING
-# yield, yield_moisture, yield_part, K_fertilizer, N_fertilizer, P_fertilizer,
-# planting_date, harvest_date (not reported in this weed experiment dataset)
+# yield, yield_moisture, yield_part, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
 
 ## NOTES
-# On-farm cotton weeding experiment at Mafa-Kilda, Northern Cameroon (2001):
-# 22 farmer fields x 2 weeding modalities (donkey-drawn mechanical vs hand
-# weeding) x 5 quadrats x 5-7 observation stages (1217 surveys, 71 species).
-# Plot-date records are in d (wide) and species % cover in long, linked by
-# record_id.
+# On-farm cotton weeding trial at Mafa-Kilda (2001): mechanical vs hand weeding x ploughing/no-till.
+# Visit timing from Epoque mapped to terminag timing; 1-9 abundance -> % cover per DOC.
 
 ## NOT PROCESSED
-# Stagiaire (observer name) and Climat (constant "tropical").
-# Meta donnees sheet and exported .txt files (FLO, FAC, PA-FLO) duplicate the
-# Facteurs and Floristique sheets.
+# Stagiaire (observer) and Climat (constant tropical).
+# Meta donnees and FLO/FAC/PA-FLO .txt exports (duplicates).
 
 
 carob_script <- function(path) {
@@ -50,14 +41,14 @@ Comparative experimental study of the effect of mechanical weeding compared to m
 		data_organization = "CIRAD",
 		publication = NA,
 		project = "PRASAC",
-		design = NA,
+		design = "on-farm; 22 fields x 2 weeding methods x ploughing/no-till",
 		data_type = "on-farm experiment",
 		treatment_vars = "weeding_method;land_prep_method",
 		response_vars = "weed_cover;weed_species;weed_species_cover",
 		notes = NA,
 		carob_contributor = NA,
-		carob_LLM = "Gemini 3.1 Pro",
-		carob_date = "2026-11-26",
+		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-12-13",
 		carob_completion = 90,
 		carob_effort = 0
 	)
@@ -78,7 +69,7 @@ Comparative experimental study of the effect of mechanical weeding compared to m
 		"ni\u00e9b\u00e9" = "cowpea",
 		"sorgho" = "sorghum"
 	)
-	weed_map <- c(att = "mechanical weeding", man = "hand weeding")
+	weed_map <- c(att = "mechanical", man = "manual")
 	prep_map <- c(lab = "ploughing", sd = "none")
 	epoque_map <- c(
 		"1" = "before ploughing",
@@ -91,7 +82,7 @@ Comparative experimental study of the effect of mechanical weeding compared to m
 		"8" = "after ridging"
 	)
 	sol_tex_map <- c(as = "sandy clay", s = "sand", sa = "sandy clay loam", sc = NA_character_)
-	sol_type_map <- c(as = "argilo-sableux", s = "sableux", sa = "sablo-argileux", sc = "sc")
+	sol_type_map <- c(as = "clayey sand", s = "sandy", sa = "sandy clay", sc = "sc")
 
 	survey_id <- names(r1)[-1]
 	parc <- as.integer(as.numeric(get_row("Parcelle")))
@@ -107,17 +98,18 @@ Comparative experimental study of the effect of mechanical weeding compared to m
 		record_id = seq_along(survey_id),
 		trial_id = paste0("Mafa-Kilda_", parc),
 		plot_id = paste0("P", parc, "_", mod, "_", plac),
-		quadrat_id_ = plac,
+		quadrat_id = plac,
 		date = as.character(as.Date(as.numeric(get_row("Date")), origin = "1899-12-30")),
-		observation_stage_ = unname(epoque_map[epq]),
+		timing = unname(epoque_map[epq]),
+		order = as.integer(epq),
 		country = "Cameroon",
 		adm1 = "Nord",
 		adm2 = "B\u00e9nou\u00e9",
-		location = get_row("Lieu"),
+		location = carobiner::fix_name(get_row("Lieu"), "title"),
 		latitude = 9.1991,
 		longitude = 13.4999,
 		geo_uncertainty = 5000,
-		geo_source = "Mapcarta (Mafa Kilda, B\u00e9nou\u00e9)",
+		geo_source = "Mapcarta (Mafa Kilda, Benoue)",
 		geo_from_source = FALSE,
 		crop = "cotton",
 		previous_crop = unname(prev_map[tolower(get_row("Precedent"))]),

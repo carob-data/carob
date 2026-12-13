@@ -8,22 +8,22 @@
 # - Aphid species is not named in the files (a companion IITA study notes Pentalonia nigronervosa on Musa and Pentalonia caladii on alternative hosts); stored as "aphid".
 # - Quadrat area is not given in host-plant-inventory.csv, so counts cannot be converted to plant density per ha.
 
-## NEW
-# host_plant_: plant species sampled as recorded, including wild alternative hosts
-# aphids_apterous_: wingless aphids counted per sample (count)
-# aphids_alate_: winged aphids counted per sample (count)
-# sample_where_: sampling context ("within field", "around field", or "quadrat inventory")
-# distance_m_: distance from field border for around-field samples (m)
-# border_: field border number for around-field samples (1-4)
-# quadrat_: quadrat number in the host-plant inventory (1-5)
-# plants_in_quadrat_: plants counted in the quadrat (count)
+## NEW VARIABLES
+# host_plant: plant species sampled as recorded, including wild alternative hosts
+# aphids_apterous: wingless aphids counted per sample (count)
+# aphids_alate: winged aphids counted per sample (count)
+# sample_where: sampling context ("within field", "around field", or "quadrat inventory")
+# distance_m: distance from field border for around-field samples (m)
+# border: field border number for around-field samples (1-4)
+# quadrat: quadrat number in the host-plant inventory (1-5)
+# plants_in_quadrat: plants counted in the quadrat (count)
 
 ## MISSING
 # yield, yield_moisture, yield_part, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date (not applicable to this aphid and host-plant survey)
 
 ## NOTES
 # Survey of aphids on cultivated and wild host plants within and around plantain fields in three localities of Vallée-du-Ntem, Sud, Cameroon (Mengama, Abang Minko'o, Nlono; 2017-2018), plus a 2017 quadrat host-plant inventory.
-# Musa sp is mapped to plantain, Xanthosoma spp. to tannia, and Carica papaya to papaya; wild alternative hosts remain in host_plant_ with crop = NA.
+# Musa sp is mapped to plantain, Xanthosoma spp. to tannia, and Carica papaya to papaya; wild alternative hosts remain in host_plant with crop = NA.
 # Locality coordinates are georeferenced at village level (Mapcarta/GeoView; Abang Minko'o also matches the CKAN coverage point 2.333, 11.443).
 # Fifteen trailing blank padding rows in aphid-around-field.csv are removed.
 
@@ -54,8 +54,8 @@ Banana and plantain (Musa spp.) contribute to livelihood and income in Central A
 		treatment_vars = "none",
 		response_vars = "pest_incidence",
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0
 	)
@@ -85,13 +85,13 @@ Banana and plantain (Musa spp.) contribute to livelihood and income in Central A
 		date = as.character(r1$Year),
 		location = trimws(r1$Locality),
 		plot_id = as.character(r1$Field),
-		host_plant_ = trimws(r1$Host_plant),
+		host_plant = trimws(r1$Host_plant),
 		crop = crop_of(r1$Host_plant),
-		sample_where_ = "around field",
-		border_ = as.integer(r1$Border),
-		distance_m_ = as.numeric(r1$Distance_m),
-		aphids_apterous_ = as.integer(r1$Apterous_aphids),
-		aphids_alate_ = as.integer(r1$Alate_aphids),
+		sample_where = "around field",
+		border = as.integer(r1$Border),
+		distance_m = as.numeric(r1$Distance_m),
+		aphids_apterous = as.integer(r1$Apterous_aphids),
+		aphids_alate = as.integer(r1$Alate_aphids),
 		pest_incidence = as.integer(r1$Total_aphids)
 	)
 	d2 <- data.frame(
@@ -99,26 +99,26 @@ Banana and plantain (Musa spp.) contribute to livelihood and income in Central A
 		date = as.character(r2$Year),
 		location = trimws(r2$Locality),
 		plot_id = as.character(r2$Field),
-		host_plant_ = trimws(r2$Host_plant),
+		host_plant = trimws(r2$Host_plant),
 		crop = crop_of(r2$Host_plant),
-		sample_where_ = "within field",
-		aphids_apterous_ = as.integer(r2$apterous_aphids),
-		aphids_alate_ = as.integer(r2$alate_aphids),
+		sample_where = "within field",
+		aphids_apterous = as.integer(r2$apterous_aphids),
+		aphids_alate = as.integer(r2$alate_aphids),
 		pest_incidence = as.integer(r2$total_aphids)
 	)
 	d3 <- data.frame(
 		order = as.integer(r3$ID),
 		date = as.character(r3$Year),
 		location = trimws(r3$Locality),
-		host_plant_ = trimws(r3$Specie_name),
+		host_plant = trimws(r3$Specie_name),
 		crop = crop_of(r3$Specie_name),
-		sample_where_ = "quadrat inventory",
-		quadrat_ = as.integer(r3$Num_quadrat),
-		plants_in_quadrat_ = as.integer(r3$Number_of_plant_in_the_quadrat)
+		sample_where = "quadrat inventory",
+		quadrat = as.integer(r3$Num_quadrat),
+		plants_in_quadrat = as.integer(r3$Number_of_plant_in_the_quadrat)
 	)
 
 	d <- carobiner::bindr(d1, d2, d3)
-	d$host_plant_[!is.na(d$host_plant_) & d$host_plant_ == ""] <- NA_character_
+	d$host_plant[!is.na(d$host_plant) & d$host_plant == ""] <- NA_character_
 
 	# Village-level georeferences in Vallée-du-Ntem, Sud, Cameroon (Mapcarta/GeoView; ~5 km uncertainty)
 	geo <- data.frame(
@@ -133,12 +133,12 @@ Banana and plantain (Musa spp.) contribute to livelihood and income in Central A
 	)
 	d <- merge(d, geo, by = "location", all.x = TRUE)
 	d$country <- "Cameroon"
-	d$pest_species <- ifelse(d$sample_where_ == "quadrat inventory", NA_character_, "aphid")
+	d$pest_species <- ifelse(d$sample_where == "quadrat inventory", NA_character_, "aphid")
 	d$stress <- "pests"
 	d$hhid <- ifelse(
-		is.na(d$quadrat_),
+		is.na(d$quadrat),
 		paste(d$location, d$plot_id, sep = "_field"),
-		paste(d$location, d$quadrat_, sep = "_quadrat")
+		paste(d$location, d$quadrat, sep = "_quadrat")
 	)
 	d$trial_id <- paste(d$location, d$date, sep = "_")
 	d$on_farm <- TRUE

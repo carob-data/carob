@@ -2,34 +2,25 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# 1. The dataset title, DOC file, and Facteurs sheet state year 2020, whereas the
-#    repository abstract states 2019. Year is set to "2020" from the data.
-# 2. No coordinates in the source. Plot coordinates are assigned from the six
-#    named towns (Lieu) in Mauritius (geo_uncertainty = 3000 m).
-# 3. Two cultivated plots (MAU-PAY-04, MAU-PAY-05; bordure/culture = "c") have
-#    missing Culture_origine and are assigned crop = "unknown".
-# 4. Five genus-level EPPO codes in Floristique (ABUS4, MUBS1, PYJS1, RUBS1,
-#    SEBS4) correspond to the five "*SS" genus codes in Données origine (ABUSS,
-#    MUBSS, PYJSS, RUBSS, SEBSS) and are mapped accordingly.
+# Title/DOC/Facteurs say 2020; repository abstract says 2019; year set from data (2020).
+# Town-center coordinates (3 km uncertainty); author should refine plot points.
+# Two cultivated plots (MAU-PAY-04, -05) lack Culture_origine; crop set to unknown.
+# Five genus-level Floristique codes mapped to *SS codes in Donnees origine.
 
-## NEW
-# weed_family_: botanical family of the weed species
+## NEW VARIABLES
+# weed_family: botanical family of the weed species
 
 ## MISSING
-# yield, yield_part, yield_moisture, planting_date, harvest_date, N_fertilizer,
-# P_fertilizer, K_fertilizer (weed community survey; not recorded).
+# yield, yield_part, yield_moisture, planting_date, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer
 
 ## NOTES
-# 69 weed surveys (131 weed species) across vegetable plots and field borders in
-# Mauritius (2020), under the Smart Agriculture Project. Plot-level metadata are
-# in d; species-level cover (%) converted from the 1-9 abundance scale (DOC) are
-# in long with full botanical names and families from the Données origine sheet.
+# 69 vegetable/border weed surveys in Mauritius (2020), Smart Agriculture Project.
+# Intercrops split from multi-crop Culture_origine; 1-9 abundance -> % cover per DOC.
 
 ## NOT PROCESSED
-# Facteurs: Auteur (Payet), n° (survey sequence), Type_culture (all maraichage),
-# Climat (all tropical-humide).
-# Redundant exports duplicating the workbook: MAU-PAY-2020-MAR-AD-FLO.txt,
-# MAU-PAY-2020-MAR-FAC.txt, MAU-PAY-2020-MAR-PA-FLO.txt, MAU-PAY-2020-MAR-AD-DOC.txt.
+# Auteur, survey sequence n, Type_culture (all maraichage), Climat (all tropical-humide).
+# FLO/FAC/PA-FLO/DOC .txt exports (duplicates).
+
 
 carob_script <- function(path) {
 
@@ -54,8 +45,8 @@ Abundance scale notation 1-9. This dataset covers 69 plant surveys for 131 weed 
 		response_vars = "weed_cover;weed_species;weed_species_cover",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-12-13",
 		carob_completion = 95,
 		carob_effort = 0
 	)
@@ -67,7 +58,7 @@ Abundance scale notation 1-9. This dataset covers 69 plant surveys for 131 weed 
 
 	get_row <- function(label) unname(unlist(r1[r1[[1]] == label, -1]))
 
-	# 1-9 abundance scale to % cover (MAU-PAY-2020-MAR-AD-DOC.txt / Méta Données)
+	# 1-9 abundance scale to % cover (MAU-PAY-2020-MAR-AD-DOC.txt)
 	cover <- c(1, 7, 15, 30, 50, 70, 85, 93, 100)
 
 	src <- trimws(get_row("Culture_origine"))
@@ -139,10 +130,10 @@ Abundance scale notation 1-9. This dataset covers 69 plant surveys for 131 weed 
 		"salade" = "lettuce"
 	)
 
-	loc <- trimws(get_row("Lieu"))
+	loc <- carobiner::fix_name(trimws(get_row("Lieu")), "title")
 	geo <- data.frame(
-		location = c("Bel Ombre", "Flic-en-Flac", "Mapou", "Petite-Rivi\u00e8re",
-			"Rivi\u00e8re des Anguilles", "Saint-Pierre"),
+		location = carobiner::fix_name(c("Bel Ombre", "Flic-en-Flac", "Mapou", "Petite-Rivi\u00e8re",
+			"Rivi\u00e8re des Anguilles", "Saint-Pierre"), "title"),
 		adm1 = c("Savanne", "Black River", "Rivi\u00e8re du Rempart",
 			"Black River", "Savanne", "Moka"),
 		longitude = c(57.4132, 57.3708, 57.6057, 57.4459, 57.5508, 57.5208),
@@ -174,25 +165,24 @@ Abundance scale notation 1-9. This dataset covers 69 plant surveys for 131 weed 
 		irrigated = irr != "pluvial",
 		irrigation_method = ifelse(irr == "pluvial", "none", NA_character_),
 		weed_cover = cover[match(enh, 1:9)],
-		stress = "weeds"
+		stress = "weeds",
+		geo_from_source = FALSE,
+		geo_uncertainty = 3000,
+		geo_source = "GeoNames (Mauritius town centers)",
+		on_farm = TRUE,
+		is_survey = TRUE
 	)
-	d$geo_from_source <- FALSE
-	d$geo_uncertainty <- 3000
-	d$geo_source <- "GeoNames (Mauritius town centers)"
-	d$on_farm <- TRUE
-	d$is_survey <- TRUE
 
-	## Species lookup from Données origine (rows 10..141: col 1 = EPPO, col 2 = Espèce, col 3 = Famille)
+	## Species lookup from Donnees origine (rows 10..141: col 1 = EPPO, col 2 = species, col 3 = family)
 	i <- which(!is.na(r3[[1]]) & seq_len(nrow(r3)) >= 10)
 	spp <- data.frame(
 		code = trimws(r3[[1]][i]),
 		weed_species = trimws(r3[[2]][i]),
-		weed_family_ = trimws(r3[[3]][i])
+		weed_family = trimws(r3[[3]][i])
 	)
-	# Align 5 genus-level codes in Floristique with *SS codes in Données origine
+	# Align 5 genus-level codes in Floristique with *SS codes in Donnees origine
 	alias <- c(ABUS4 = "ABUSS", MUBS1 = "MUBSS", PYJS1 = "PYJSS", RUBS1 = "RUBSS", SEBS4 = "SEBSS")
 
-	## Species-level (long) records
 	score <- as.matrix(r2[, -1])
 	j <- which(!is.na(score) & score > 0, arr.ind = TRUE)
 	codes <- trimws(as.character(r2[[1]][j[, "row"]]))
@@ -202,7 +192,7 @@ Abundance scale notation 1-9. This dataset covers 69 plant surveys for 131 weed 
 	long <- data.frame(
 		trial_id = colnames(score)[j[, "col"]],
 		weed_species = spp$weed_species[sidx],
-		weed_family_ = spp$weed_family_[sidx],
+		weed_family = spp$weed_family[sidx],
 		weed_species_cover = cover[match(as.integer(score[j]), 1:9)]
 	)
 

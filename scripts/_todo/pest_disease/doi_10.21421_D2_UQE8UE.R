@@ -2,28 +2,26 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# Dataverse metadata/abstract describe a 2017 groundnut rosette disease trial in Malawi, but the uploaded xlsx/docx files are a pigeonpea regional variety trial (ICEAP/ICPL lines, 119-200 cm tall, Fusarium wilt score). Confirm with ICRISAT or move to _pending before publishing.
-# Plot area is not reported, so grain_weight_plot_ and plant_stand_ cannot be converted to kg/ha or plants/ha.
-# Replication 1 GWPT_Wgh_g values (2.601-10.655) are in kg/plot while Replications 2-3 (2225-10439) are in g/plot for the same varieties; Rep 1 was multiplied by 1000 to match g/plot (verify).
-# Fusarium wilt score (1-3) is 1 on every row (no variation).
-# Dataverse dates (2016-2017) were omitted because they may refer to the groundnut rosette trial rather than this pigeonpea file.
+# REJECT CANDIDATE: Dataverse title/abstract are groundnut rosette 2017; uploaded files are pigeonpea trial.
+# Confirm with ICRISAT or reject; processed as the deposited pigeonpea workbook only.
+# Plot area unknown; grain_weight_plot and plant_stand cannot convert to kg/ha or plants/ha.
+# Rep 1 GWPT_Wgh_g (2.6-10.7) looks like kg/plot; Reps 2-3 (2225-10439) look like g/plot — Rep 1 ×1000.
+# Fusarium wilt score is 1 on every row (no variation). Dataverse dates omitted (may refer to groundnut trial).
 
-## NEW
-# seeds_per_pod_: seeds per pod (count).
-# plant_stand_: final plant stand per plot (plants/plot; plot area unknown).
-# grain_weight_plot_: grain weight per plot (g/plot; Rep 1 converted from kg/plot).
-# disease: fusarium wilt
+## NEW VARIABLES
+# seeds_per_pod: seeds per pod (count)
+# plant_stand: final plant stand per plot (plants/plot; plot area unknown)
+# grain_weight_plot: grain weight per plot (g/plot; Rep 1 converted from kg/plot)
 
 ## MISSING
 # yield, yield_part, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
 
 ## NOTES
-# Replicated pigeonpea variety trial (7 ICEAP/ICPL entries x 3 reps) attributed to Chitedze Research Station, Lilongwe, Malawi.
-# 100-seed weight (10.89-13.87 g; description mistakenly says grams/plot) is multiplied by 10 for 1000-seed weight.
-# Coordinates are the midpoint of the ICRISAT Dataverse bounding box for Chitedze.
+# Deposited file is a pigeonpea variety trial (7 ICEAP/ICPL × 3 reps) attributed to Chitedze, Malawi.
+# 100-seed weight (docx wrongly says g/plot) ×10 for seed_weight. Coords: Chitedze gazetteer (not bbox).
 
 ## NOT PROCESSED
-# xlsx, Treatment: numeric codes 1-7 corresponding 1-to-1 with Variety Name.
+# Treatment: numeric codes 1-7 matching Variety Name 1-to-1.
 
 carob_script <- function(path) {
 
@@ -45,11 +43,10 @@ Research work carried out to identify promising groundnut breeding lines with re
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "disease_severity;plant_height;flowering_days;maturity_days;seed_weight",
-		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
-		carob_completion = 70,
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
+		carob_completion = 50,
 		carob_effort = 0
 	)
 
@@ -74,11 +71,11 @@ Research work carried out to identify promising groundnut breeding lines with re
 		flowering_days = as.numeric(r$FLOW50_Count_days),
 		maturity_days = as.numeric(r$MT_Count_days),
 		plant_height = as.numeric(r$PHT_Avg_cm),
-		plant_stand_ = as.numeric(r$PST_Count_plnt),
-		seeds_per_pod_ = as.numeric(r$SPP_Count_SeedPod),
+		plant_stand = as.numeric(r$PST_Count_plnt),
+		seeds_per_pod = as.numeric(r$SPP_Count_SeedPod),
 		# 100-seed weight in g (docx mistakenly says g/plot), multiplied by 10 for 1000-seed weight
 		seed_weight = as.numeric(r$SWT_Wgh_g) * 10,
-		grain_weight_plot_ = gw,
+		grain_weight_plot = gw,
 		disease = "fusarium wilt",
 		disease_severity = as.character(as.integer(r$FW_Comp_Pct)),
 		severity_scale = "1-3",
@@ -86,11 +83,12 @@ Research work carried out to identify promising groundnut breeding lines with re
 		trial_id = "1",
 		on_farm = FALSE,
 		is_survey = FALSE,
-		longitude = (33.634410 + 33.639732) / 2,
-		latitude = (-13.982117 + -13.982200) / 2,
-		geo_uncertainty = 287,
-		geo_source = "ICRISAT Dataverse bounding box",
-		geo_from_source = TRUE
+		# Chitedze Research Station gazetteer (Dataverse bbox not used in d)
+		longitude = 33.654,
+		latitude = -13.985,
+		geo_uncertainty = 2000,
+		geo_source = "gazetteer",
+		geo_from_source = FALSE
 	)
 
 	carobiner::write_files(path, meta, d)

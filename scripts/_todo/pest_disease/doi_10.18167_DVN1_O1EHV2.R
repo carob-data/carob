@@ -2,34 +2,28 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# 1. No coordinates in the source. Plot coordinates are assigned from the five
-#    named localities (Lieu) in Atsimo-Andrefana, SW Madagascar (geo_uncertainty
-#    = 10000 m).
-# 2. The Facteurs row "Irrigation" is "pluvial" for all 198 plots, whereas
-#    "Facteur hydrique" records 12 plots as "irrigation partielle" and 186 as
-#    "précipitation". irrigated is derived from Facteur hydrique.
-# 3. No botanical species lookup sheet is provided in the raw files; weed_species
-#    retains the 5-letter EPPO/CIRAD codes from the Floristique sheet.
+# No coordinates in source; town centroids used (geo_uncertainty = 10000 m).
+# Facteurs "Irrigation" is pluvial for all plots; irrigated from Facteur hydrique.
+# No species lookup sheet; weed_species keeps 5-letter EPPO/CIRAD codes.
+
+## NEW VALUES
+# intercrops: legume (generic companion legumes; Culture_origine2 légumineuses)
 
 ## MISSING
 # yield, yield_part, yield_moisture, planting_date, harvest_date, N_fertilizer,
-# P_fertilizer, K_fertilizer (weed survey; quantitative rates/dates not recorded).
+# P_fertilizer, K_fertilizer (weed survey; rates/dates not recorded).
 
 ## NOTES
-# 198 weed surveys (120 weed species) across cotton, maize, cassava, and groundnut
-# fields in SW Madagascar (1998, Projet Sud-Ouest; PhD thesis Randriamampianina
-# 2001). Wide table d holds plot-level crop, soil, and management factors; long
-# holds species-level cover (%) converted from the 1-9 abundance scale.
+# 198 weed surveys (120 species) in cotton, maize, cassava, groundnut fields,
+# SW Madagascar 1998 (Projet Sud-Ouest). d = plot factors; long = species cover %.
 
 ## NOT PROCESSED
-# Facteurs categorical/class variables without exact numeric equivalents:
-# Age après la dernière jac, Age dela parcelle, Altitude (ranges), Assolement,
-# Type_culture, Climat, Date de semis (early/normal/late), Date labour, Etat de
-# surface, Gravier, Hauteur culture1/2 (ranges), Intensification, Nature sarclage1-3,
-# Orientation, Pente (classes), Profondeur (ranges), Recouvrement culture2,
-# Roche mère, Ruissellement, Structure, Surface de la parcelle (ranges), Zone.
-# Redundant exports duplicating the workbook: MAD-JAR-1998-DIV-AD-FLO.txt,
-# MAD-JAR-1998-DIV-FAC.txt, MAD-JAR-1998-DIV-PA-FLO.txt, MAD-JAR-1998-DIV-AD-DOC.txt.
+# Facteurs categorical/range variables without numeric equivalents (Altitude,
+# Assolement, Type_culture, Climat, Date de semis/labour, Etat de surface,
+# Gravier, Hauteur culture1/2, Intensification, Nature sarclage1-3, Orientation,
+# Pente, Profondeur, Recouvrement culture2, Roche mère, Ruissellement, Structure,
+# Surface de la parcelle, Zone, Age après la dernière jac, Age dela parcelle).
+# Redundant txt exports duplicating the workbook.
 
 carob_script <- function(path) {
 
@@ -53,8 +47,8 @@ Characterization of weed communities in the cotton rotation (cotton, maize, cass
 		response_vars = "weed_cover;weed_species;weed_species_cover;ground_cover",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
 		carob_effort = 0
 	)
@@ -110,6 +104,18 @@ Characterization of weed communities in the cotton rotation (cotton, maize, cass
 		"poquet diffus manuel" = "dibbling;manual",
 		"poquets tr\u00e8s espac\u00e9s (manioc m" = "dibbling"
 	)
+	soil_map <- c(
+		"sables roux hydromorphes noir" = "hydromorphic black red sand",
+		"sables roux brun fonc\u00e9s" = "dark brown red sand",
+		"vertisols (typiques)" = "Vertisol",
+		"alluvions \u00e0 caract\u00e8re vertique" = "vertic alluvium",
+		"sols fersiallitiques rouge bru" = "red-brown fersiallitic soil",
+		"alluvions lumoneux (baiboho)" = "alluvium (baiboho)",
+		"sols fersiallitiques d\u00e9grad\u00e9s" = "degraded fersiallitic soil",
+		"sables roux arenac\u00e9s" = "arenaceous red sand",
+		"sables roux typiques" = "typical red sand",
+		"sables roux d\u00e9grad\u00e9s" = "degraded red sand"
+	)
 
 	loc <- trimws(get_row("Lieu"))
 	geo <- data.frame(
@@ -142,7 +148,7 @@ Characterization of weed communities in the cotton rotation (cotton, maize, cass
 		irrigated = hydr == "irrigation partielle",
 		soil_drainage = unname(drain_map[tolower(trimws(get_row("Drainage")))]),
 		soil_texture = unname(tex_map[tolower(trimws(get_row("Texture")))]),
-		soil_type = trimws(get_row("Type de sol")),
+		soil_type = unname(soil_map[tolower(trimws(get_row("Type de sol")))]),
 		landscape_position = unname(topo_map[tolower(trimws(get_row("Topos\u00e9quence")))]),
 		fertilizer_used = ifelse(is.na(fum), NA, fum != "sans fumure"),
 		fertilizer_type = ifelse(fum == "sans fumure", "none",

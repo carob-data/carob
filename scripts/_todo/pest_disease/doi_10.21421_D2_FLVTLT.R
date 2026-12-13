@@ -2,14 +2,12 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# Plot area is not reported, so NPLE and NPH could not be converted to plant_density (plants/ha); however, DPWkgha exactly equals 10 * DPWg / (NPH * 0.05), indicating yield was scaled per harvested plant assuming 0.05 m2/plant.
+# Plot area is not reported, so NPLE and NPH could not be converted to plant_density (plants/ha) and were left unprocessed.
 # The codebook labels disease traits ELS80 (80 DAP) and LLS90 (90 DAP) whereas the spreadsheet columns are named ELS, LLS, and RUST; DAP = 80 and 90 were applied from the codebook.
+# on_farm and irrigated are not stated; left NA.
 
-## NEW
-# plant_population_: NPLE, plants emerged per plot, count
-# plants_harvested_: NPH, plants harvested per plot, count
-# sound_mature_kernel_: SMK, sound mature kernels, %
-# disease: late leaf spot
+## NEW VARIABLES
+# sound_mature_kernel: SMK, sound mature kernels, %
 
 ## MISSING
 # harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
@@ -17,11 +15,13 @@
 ## NOTES
 # Medium-duration groundnut variety trial (15 varieties x 3 reps in 5 blocks per rep) at ICRISAT Minjibir (Kano State, Nigeria), post-rainy 2015.
 # Dataverse timePeriodCovered is 2015-06-14 to 2015-12-25 (repeated across companion 2015 deposits), so only planting year "2015" is used.
-# DPWkgha is dry pod yield (yield_moisture = 0, yield_isfresh = FALSE), DFWkgha is dry fodder (dmy_residue), HSW * 10 is 1000-seed weight (seed_weight), and DEM/DFF/DM are days to emergence, flowering, and maturity.
+# DPWkgha is dry pod yield (yield_moisture = 0), DFWkgha is dry fodder (dmy_residue), HSW * 10 is 1000-seed weight (seed_weight), and DEM/DFF/DM are days to emergence, flowering, and maturity.
 # Foliar disease severity scores (1-9 scale) for early leaf spot (80 DAP), late leaf spot (90 DAP), and rust are stored in the long table.
+# Coordinates from sister Minjibir ICRISAT paper (Wasai station, 12.14 N, 8.67 E); Dataverse bounding box not used.
 
 ## NOT PROCESSED
 # DPWg: plot dry pod weight in g, redundant with DPWkgha (DPWkgha = 10 * DPWg / (NPH * 0.05)).
+# NPLE, NPH: plants emerged/harvested per plot; plot area unknown so plant_density cannot be computed.
 
 carob_script <- function(path) {
 
@@ -45,9 +45,9 @@ Medium-Duration Multi-location trial conducted under Post-season .The trial was 
 		response_vars = "yield;dmy_residue;disease_severity;seed_weight;shelling_percentage;emergence_days;flowering_days;maturity_days",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
-		carob_completion = 95,
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
+		carob_completion = 90,
 		carob_effort = 0
 	)
 
@@ -68,27 +68,25 @@ Medium-Duration Multi-location trial conducted under Post-season .The trial was 
 		emergence_days = as.numeric(r$DEM),
 		flowering_days = as.numeric(r$DFF),
 		maturity_days = as.numeric(r$DM),
-		plant_population_ = as.numeric(r$NPLE),
-		plants_harvested_ = as.numeric(r$NPH),
 		yield = as.numeric(r$DPWkgha),
 		dmy_residue = as.numeric(r$DFWkgha),
 		seed_weight = as.numeric(r$HSW) * 10,
 		shelling_percentage = as.numeric(r[["Shelling ratio"]]),
-		sound_mature_kernel_ = as.numeric(r$SMK),
+		sound_mature_kernel = as.numeric(r$SMK),
 		yield_part = "pod",
 		yield_moisture = 0,
-		yield_isfresh = FALSE,
 		stress = "disease",
 		planting_date = "2015",
 		trial_id = "Minjibir_2015",
 		record_id = as.integer(seq_len(nrow(r))),
 		on_farm = FALSE,
 		is_survey = FALSE,
-		longitude = (8.625937 + 8.630400) / 2,
-		latitude = (12.192154 + 12.191986) / 2,
-		geo_from_source = TRUE,
-		geo_uncertainty = 243,
-		geo_source = "ICRISAT Dataverse bounding box"
+		# ICRISAT Minjibir / Wasai station (doi:10.21421/D2/3FUSXO paper)
+		longitude = 8.67,
+		latitude = 12.14,
+		geo_from_source = FALSE,
+		geo_uncertainty = 1000,
+		geo_source = "ICRISAT Minjibir (Wasai) sister trial paper"
 	)
 
 	n <- nrow(d)

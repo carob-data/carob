@@ -2,69 +2,57 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# 1. Dataset title mentions 11 banana genotypes in 2021-2022, but df_field.csv
-#    actually contains 19 genotypes and dates spanning 2017-2023 (including 154
-#    rows formatted as "01/03/22" instead of dd/mm/yyyy, parsed here as
-#    2022-03-01).
-# 2. Global Gauhl severity (Gaulh, stored in disease_severity) mixes 0-1
-#    proportions (817 rows, primarily 2017-2020) and 0-100 percentages (991
-#    rows, primarily 2021-2023) in the same column. Values are kept as reported
-#    in the source pending verification against the publication scripts.
-# 3. Rows 2730-3395 record leaf-fragment lesion/necrosis measurements rather
-#    than whole-plant Gauhl severity (Gaulh is NA on those rows). All 3395 rows
-#    are retained without dropping records.
-# 4. Coordinates in df_field.csv are plant grid positions (e.g., A02, stored in
-#    plot_id), not geographic coordinates. CIRAD Neufchateau station coordinates
-#    were georeferenced from Mapcarta with 1 km uncertainty.
+# Title says 11 genotypes in 2021-2022; data have 19 genotypes and dates 2017-2023.
+# Global Gaulh mixes 0-1 proportions (mostly 2017-2020) and 0-100 % (mostly 2021-2023); kept as reported.
+# Rows 2730-3395 are leaf-fragment lesion/necrosis measurements (Gaulh NA); retained in long.
+# Coordinates is plant grid ID (not geography); 1043 rows lack it (unk_* plot_id fallbacks).
+# Neufchateau station georeferenced (1 km). Growth-stage codes P/R/C undefined; kept lowercase.
 
-## NEW
-# disease: "black leaf streak" (black Sigatoka; not yet in values_disease.csv)
-# pathogen: "Pseudocercospora fijiensis" (not yet in values_pathogen.csv)
-# cycle_: banana crop cycle number
-# period_: observation period number (Period_nb; "REF" set to NA)
-# total_leaves_: total number of functional leaves per plant (TNL)
-# leaf_emission_rate_: leaf emission rate, leaves/week (LER)
-# yls_: youngest leaf spotted with stage 6 symptoms, leaf rank (YLS)
-# sev_yls_: Gauhl severity score (1-6) on youngest leaf spotted (Sev_YLS)
-# sex_latent_days_: estimated sexual latent period, days (SexLP)
-# insl_: index of non-spotted leaves without stage 6 symptoms, % (INSL)
-# ylst_: youngest leaf with visible streaks (stage 2), leaf rank (Ylst)
-# sev_ylst_: severity score on Ylst (Sev_Ylst)
-# incubation_days_: estimated incubation period, days (IP)
-# instl_: index of leaves without visible streaks (stage 2), % (InstL)
-# ylmst_: youngest leaf with mature streaks (stage 3), leaf rank (Ylmst)
-# sev_ylmst_: severity score on Ylmst (Sev_YmstL)
-# asex_latent_days_: estimated asexual latent period, days (AsexLP)
-# inmstl_: index of leaves without mature streaks (stage 3), % (InstmL)
-# fragment_id_: leaf fragment identifier (ID_fragment)
-# lesion_id_: lesion identifier on fragment (ID_lesion)
-# lesion_length_: lesion length, mm
-# lesion_width_: lesion width, mm
-# lesion_area_: lesion area, mm2 (surface_lesion)
-# conidiophore_count_: counted stomata with mature conidiophores per lesion (nb_conidio_lesion)
-# conidiophore_density_: mature conidiophore density, stomata/cm2 (conidio_lesion)
-# necrosis_id_: necrosis identifier on fragment (ID_necrosis)
-# necrosis_length_: necrosis length, mm
-# necrosis_width_: necrosis width, mm
-# necrosis_area_: necrosis area, mm2 (surface_necrosis)
-# perithecia_count_: perithecia count per necrosis (nb_perithecia_necrosis)
-# perithecia_density_: perithecia density, perithecia/cm2 (perithecia_necrosis)
+## NEW VARIABLES
+# crop_cycle: banana crop cycle number
+# total_leaves: total number of functional leaves per plant (TNL)
+# leaf_emission_rate: leaf emission rate, leaves/week (LER)
+# yls: youngest leaf spotted with stage 6 symptoms, leaf rank (YLS)
+# sev_yls: Gauhl severity score (1-6) on youngest leaf spotted (Sev_YLS)
+# sex_latent_days: estimated sexual latent period, days (SexLP)
+# insl: index of non-spotted leaves without stage 6 symptoms, % (INSL)
+# ylst: youngest leaf with visible streaks (stage 2), leaf rank (Ylst)
+# sev_ylst: severity score on Ylst (Sev_Ylst)
+# incubation_days: estimated incubation period, days (IP)
+# instl: index of leaves without visible streaks (stage 2), % (InstL)
+# ylmst: youngest leaf with mature streaks (stage 3), leaf rank (Ylmst)
+# sev_ylmst: severity score on Ylmst (Sev_YmstL)
+# asex_latent_days: estimated asexual latent period, days (AsexLP)
+# inmstl: index of leaves without mature streaks (stage 3), % (InstmL)
+# fragment_id: leaf fragment identifier (ID_fragment)
+# lesion_id: lesion identifier on fragment (ID_lesion)
+# lesion_length: lesion length, mm
+# lesion_width: lesion width, mm
+# lesion_area: lesion area, mm2
+# conidiophore_count: counted stomata with mature conidiophores per lesion
+# conidiophore_density: mature conidiophore density, stomata/cm2
+# necrosis_id: necrosis identifier on fragment (ID_necrosis)
+# necrosis_length: necrosis length, mm
+# necrosis_width: necrosis width, mm
+# necrosis_area: necrosis area, mm2
+# perithecia_count: perithecia count per necrosis
+# perithecia_density: perithecia density, perithecia/cm2
+
+## NEW VALUES
+# growth_stage: p, r, c (undefined phenology codes in source Status)
+# pathogen: Pseudocercospora fijiensis (black leaf streak; in disease vocab, not pathogen vocab)
 
 ## MISSING
-# yield, yield_moisture, yield_part, irrigated, K_fertilizer, N_fertilizer,
-# P_fertilizer, planting_date, harvest_date (not reported in df_field.csv)
+# yield, yield_moisture, yield_part, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
 
 ## NOTES
-# Field resistance screening of banana and plantain genotypes to black leaf
-# streak disease (Pseudocercospora fijiensis) at CIRAD Neufchateau station,
-# Guadeloupe (2017-2023; Jolivet et al., 2025, Plant Pathology). Non-numeric
-# missing-symptom tokens ("non", "Non", "pas de PJFN", "pas de PJFL",
-# "pas de PJFM", "REF") are converted to NA before numeric coercion.
+# Field BLSD resistance screening at CIRAD Neufchateau, Guadeloupe (Jolivet et al. 2025).
+# Plant-level constants in d; repeated disease and lesion measurements in long by date.
+# Non-numeric symptom tokens (non, pas de PJFN/L/M, REF) set to NA before coercion.
 
 ## NOT PROCESSED
-# Observer (observer name), add_obs (free-text field notes), MLR (marked leaf
-# rank used to derive LER), and YLS+1 / YLmstL+1 (auxiliary adjacent-leaf ranks).
-# df_field_dictionary.csv and README.txt are codebook/documentation files.
+# Observer, add_obs, MLR (used to derive LER), YLS+1 / YLmstL+1 adjacent-leaf ranks.
+# df_field_dictionary.csv and README.txt (documentation).
 
 
 carob_script <- function(path) {
@@ -86,11 +74,11 @@ This dataset contains field observations of eleven banana genotypes conducted in
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "disease_severity",
+		response_vars = "disease_severity;yls;ylst;ylmst;insl;instl;inmstl",
 		notes = NA,
 		carob_contributor = NA,
-		carob_LLM = "Gemini 3.1 Pro",
-		carob_date = "2026-11-26",
+		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-12-13",
 		carob_completion = 90,
 		carob_effort = 0
 	)
@@ -104,6 +92,7 @@ This dataset contains field observations of eleven banana genotypes conducted in
 		x[x == ""] <- NA_character_
 		x
 	}
+	# Known non-numeric tokens from dictionary/symptom notes; then coerce
 	num <- function(x) {
 		x <- clean_chr(x)
 		x[tolower(x) %in% c("non", "pas de pjfn", "pas de pjfl", "pas de pjfm", "ref")] <- NA_character_
@@ -117,15 +106,25 @@ This dataset contains field observations of eleven banana genotypes conducted in
 		as.character(as.Date(dt_raw, "%d/%m/%Y"))
 	)
 
-	st_raw <- clean_chr(r$State)
-	stage_map <- c(V = "vegetative", F = "flowering", f = "flowering", P = "P", R = "R", C = "C", Mort = "dead")
+	st_raw <- tolower(clean_chr(r$State))
+	stage_map <- c(v = "vegetative", f = "flowering", mort = "dead", p = "p", r = "r", c = "c")
 	vtype <- clean_chr(r[["Type Genotype"]])
+	plot_id <- clean_chr(r$Coordinates)
+	site <- clean_chr(r$Field)
+	site[is.na(site)] <- "unknown"
+	# 1043 rows lack plant grid Coordinates; give each a unique fallback id
+	miss <- which(is.na(plot_id))
+	if (length(miss)) plot_id[miss] <- sprintf("unk_%d", miss)
+	variety <- clean_chr(r$Genotype)
 
+	# Plant-level table (unique Field x plot_id)
+	plant_key <- paste(site, plot_id, sep = "|")
+	up <- !duplicated(plant_key)
 	d <- data.frame(
-		record_id = seq_len(nrow(r)),
+		record_id = seq_len(sum(up)),
 		trial_id = "Neufchateau",
-		site = clean_chr(r$Field),
-		plot_id = clean_chr(r$Coordinates),
+		site = site[up],
+		plot_id = plot_id[up],
 		country = "Guadeloupe",
 		adm1 = "Basse-Terre",
 		adm2 = "Capesterre-Belle-Eau",
@@ -133,51 +132,73 @@ This dataset contains field observations of eleven banana genotypes conducted in
 		latitude = 16.0808,
 		longitude = -61.6029,
 		geo_uncertainty = 1000,
-		geo_source = "Mapcarta (CIRAD Station de Neufch\u00e2teau)",
+		geo_source = "Mapcarta (CIRAD Station de Neufchateau)",
 		geo_from_source = FALSE,
-		crop = ifelse(!is.na(vtype) & vtype == "Plantain", "plantain", "banana"),
-		variety = clean_chr(r$Genotype),
-		variety_type = vtype,
-		treatment = clean_chr(r$Genotype),
-		rep = as.integer(num(r$Rep)),
-		cycle_ = as.integer(num(r$Cycle)),
-		period_ = as.integer(num(r$Period_nb)),
-		date = dt,
-		growth_stage = unname(stage_map[st_raw]),
+		crop = ifelse(!is.na(vtype[up]) & vtype[up] == "Plantain", "plantain", "banana"),
+		variety = variety[up],
+		variety_type = tolower(vtype[up]),
+		treatment = variety[up],
 		stress = "disease",
 		disease = "black leaf streak",
 		pathogen = "Pseudocercospora fijiensis",
-		disease_severity = clean_chr(r$Gaulh),
-		total_leaves_ = num(r$TNL),
-		leaf_emission_rate_ = num(r$LER),
-		yls_ = num(r$YLS),
-		sev_yls_ = num(r$Sev_YLS),
-		sex_latent_days_ = num(r$SexLP),
-		insl_ = num(r$INSL),
-		ylst_ = num(r$Ylst),
-		sev_ylst_ = num(r$Sev_Ylst),
-		incubation_days_ = num(r$IP),
-		instl_ = num(r$InstL),
-		ylmst_ = num(r$Ylmst),
-		sev_ylmst_ = num(r$Sev_YmstL),
-		asex_latent_days_ = num(r$AsexLP),
-		inmstl_ = num(r$InstmL),
-		fragment_id_ = clean_chr(r$ID_fragment),
-		lesion_id_ = clean_chr(r$ID_lesion),
-		lesion_length_ = num(r$lesion_length),
-		lesion_width_ = num(r$lesion_width),
-		lesion_area_ = num(r$surface_lesion),
-		conidiophore_count_ = num(r$nb_conidio_lesion),
-		conidiophore_density_ = num(r$conidio_lesion),
-		necrosis_id_ = clean_chr(r$ID_necrosis),
-		necrosis_length_ = num(r$necrosis_length),
-		necrosis_width_ = num(r$necrosis_width),
-		necrosis_area_ = num(r$surface_necrosis),
-		perithecia_count_ = num(r$nb_perithecia_necrosis),
-		perithecia_density_ = num(r$perithecia_necrosis),
+		severity_scale = "0-100",
 		on_farm = FALSE,
-		is_survey = FALSE
+		is_survey = FALSE,
+		intercropped = FALSE
+	)
+	rid <- match(plant_key, plant_key[up])
+
+	long <- data.frame(
+		record_id = rid,
+		trial_id = "Neufchateau",
+		plot_id = plot_id,
+		date = dt,
+		order = as.integer(num(r$Period_nb)),
+		crop_cycle = as.integer(num(r$Cycle)),
+		rep = as.integer(num(r$Rep)),
+		growth_stage = unname(stage_map[st_raw]),
+		disease_severity = clean_chr(r$Gaulh),
+		total_leaves = num(r$TNL),
+		leaf_emission_rate = num(r$LER),
+		yls = num(r$YLS),
+		sev_yls = num(r$Sev_YLS),
+		sex_latent_days = num(r$SexLP),
+		insl = num(r$INSL),
+		ylst = num(r$Ylst),
+		sev_ylst = num(r$Sev_Ylst),
+		incubation_days = num(r$IP),
+		instl = num(r$InstL),
+		ylmst = num(r$Ylmst),
+		sev_ylmst = num(r$Sev_YmstL),
+		asex_latent_days = num(r$AsexLP),
+		inmstl = num(r$InstmL),
+		fragment_id = clean_chr(r$ID_fragment),
+		lesion_id = clean_chr(r$ID_lesion),
+		lesion_length = num(r$lesion_length),
+		lesion_width = num(r$lesion_width),
+		lesion_area = num(r$surface_lesion),
+		conidiophore_count = num(r$nb_conidio_lesion),
+		conidiophore_density = num(r$conidio_lesion),
+		necrosis_id = clean_chr(r$ID_necrosis),
+		necrosis_length = num(r$necrosis_length),
+		necrosis_width = num(r$necrosis_width),
+		necrosis_area = num(r$surface_necrosis),
+		perithecia_count = num(r$nb_perithecia_necrosis),
+		perithecia_density = num(r$perithecia_necrosis)
 	)
 
-	carobiner::write_files(path, meta, d)
+	# Drop rows with no measured values
+	meas <- c(
+		"disease_severity", "total_leaves", "leaf_emission_rate", "yls", "sev_yls",
+		"sex_latent_days", "insl", "ylst", "sev_ylst", "incubation_days", "instl",
+		"ylmst", "sev_ylmst", "asex_latent_days", "inmstl", "lesion_length",
+		"lesion_width", "lesion_area", "conidiophore_count", "conidiophore_density",
+		"necrosis_length", "necrosis_width", "necrosis_area", "perithecia_count",
+		"perithecia_density"
+	)
+	keep <- rowSums(!is.na(long[meas])) > 0 | !is.na(long$fragment_id) | !is.na(long$lesion_id) | !is.na(long$necrosis_id)
+	long <- long[keep, ]
+	rownames(long) <- NULL
+
+	carobiner::write_files(path, meta, d, long = long)
 }

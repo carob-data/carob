@@ -2,29 +2,28 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# Each raw sheet has a pooled 3-year summary block at the bottom where some rows (Kari/Meyar in farmer sheets; MT/PBs at Reproductive in CPRS sheets) were mislabeled "2024-25" instead of "Pooled (3 years)"; everything from the first "Pooled (3 years)" row onward is excluded to avoid duplicating or mixing pooled averages with 2024-25 records.
-# Treatment codes (CT, ZT, MT, PBs) map to land_prep_method (conventional, none, minimum tillage, permanent beds), but the files do not specify mulch rates or which on-station treatment included maize, so mulch_type and intercrops are not assigned.
-# The abstract describes the CPRS station trial as RCBD with four replicates, whereas the data sheets contain three replicate columns (R1-R3).
-# Pest and arthropod counts contain non-integer decimals (likely means per plant/unit), so they are kept in pest_count_ (numeric) and insect_abundance (character) rather than pest_incidence (integer).
-# Coordinates were georeferenced from village/station names in Patna and Nalanda districts (geo_from_source = FALSE); verify village locations (especially Kurkuri, Faridpur, Korji, Phulelpur, Kari, Meyar) if higher spatial precision is needed.
+# Pooled 3-year summary blocks exclude everything from first "Pooled (3 years)" row (some rows mislabeled "2024-25").
+# Treatment codes CT/ZT/MT/PBs map to land_prep_method; mulch rates and which on-station treatment included maize are not stated.
+# Abstract says CPRS RCBD with four replicates; data sheets have three replicate columns (R1-R3).
+# Pest/arthropod counts include non-integer decimals (likely means); stored in pest_count and insect_abundance, not pest_incidence.
+# Village/station coordinates georeferenced externally (geo_from_source = FALSE); verify Kurkuri, Faridpur, Korji, Phulelpur, Kari, Meyar if higher precision needed.
 
-## NEW
-# disease: early blight, leaf curl, common scab (potato diseases not in values_disease)
-# pest_species: leafminer, cutworm, pentatomid bug, spider mite (not in values_pest; station sheet specifies cutworm as Agrotis ipsilon)
-# pest_count_: pest count as recorded (numeric, non-integer counts per sampling unit)
+## NEW VARIABLES
+# pest_count: pest count as recorded (numeric; may be non-integer means per sampling unit)
 
 ## MISSING
 # yield, yield_moisture, yield_part, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
 
 ## NOTES
-# Three rabi potato seasons (2022-23, 2023-24, 2024-25) in Bihar, India: on-farm trials (CT vs ZT) in 6 villages of Patna district and 2 villages of Nalanda district (2024-25 only), plus on-station RCBD trial (CT, ZT, MT, PBs; variety Kufri Pukhraj) at ICAR-CPRI Regional Station, Patna.
-# Disease severity (%) and arthropod counts across 10 evaluations (order 1-10, farmer fields) or 3 replicates x 3 growth stages (vegetative, reproductive, harvesting; CPRS Patna) are stored in long, including 2024-25 ant counts from columns 40-42 of the station insect sheet whose Rep 1-3 subheaders were blank.
-# Natural enemies / non-pest arthropods (lady beetle, spider, ant) are stored in insect_species and insect_abundance; pests are stored in pest_species and pest_count_.
+# Three rabi potato seasons (2022-23 to 2024-25) in Bihar: on-farm CT vs ZT in Patna/Nalanda villages plus on-station RCBD at ICAR-CPRI RS Patna.
+# Disease severity (%) and arthropod counts in long (farmer: order 1-10; station: growth_stage vegetative/reproductive/harvesting).
+# Natural enemies (lady beetle, spider, ant) in insect_species/insect_abundance; pests in pest_species/pest_count.
 
 ## NOT PROCESSED
-# Pooled (3 years) summary blocks and Average / Standard Error columns in all four raw sheets.
-# Summary-only sheets: disease average data, Average Agronomic trial_CPRS., Insect average data, Agronomic trial CPRS-Average (repeat means/SEs; Cut worm and Tuber moth damaged-tuber columns on the last sheet are entirely empty).
-# 03_data_dictionary_pest_population.xlsx: variable codebook.
+# Pooled (3 years) summary blocks and Average / SE columns in all four raw sheets.
+# Summary-only sheets: disease average data, Average Agronomic trial_CPRS., Insect average data, Agronomic trial CPRS-Average.
+# 03_data_dictionary_pest_population.xlsx codebook.
+
 
 carob_script <- function(path) {
 
@@ -45,25 +44,25 @@ As part of the GIZ–PZTM project, the trial was established in 2021, while the 
 		design = "Randomized Complete Block Design (RCBD)",
 		data_type = "experiment",
 		treatment_vars = "land_prep_method",
-		response_vars = "disease_severity;pest_count_;insect_abundance",
+		response_vars = "disease_severity;pest_count;insect_abundance",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-12-13",
 		carob_completion = 85,
 		carob_effort = 0
 	)
 
 	f1 <- ff[basename(ff) == "01_PZTM_Disease_Dynamics_2025.xlsx"]
-	r1 <- carobiner::read.excel(f1, sheet="Disease field data_raw")
 	f2 <- ff[basename(ff) == "02_PZTM_Disease_Dynamics_2026.xlsx"]
-	r2 <- carobiner::read.excel(f2, sheet="Insect farmers field data_raw")
 	f3 <- ff[basename(ff) == "02_Analysis_average_PZTM_Disease_Dynamics_2025.xlsx"]
-	r3 <- carobiner::read.excel(f3, sheet="Agronomic trial_CPRS")
 	f4 <- ff[basename(ff) == "04_Analysis_and_average_PZTM_Insect-Pest_2026.xlsx"]
+	r1 <- carobiner::read.excel(f1, sheet="Disease field data_raw")
+	r2 <- carobiner::read.excel(f2, sheet="Insect farmers field data_raw")
+	r3 <- carobiner::read.excel(f3, sheet="Agronomic trial_CPRS")
 	r4 <- carobiner::read.excel(f4, sheet="Agronomic trial_CPRS")
 
-	# Drop the pooled 3-year summary block at the bottom of each sheet (including mislabeled "2024-25" rows inside it)
+	# Drop the pooled 3-year summary block (including mislabeled "2024-25" rows inside it)
 	before_pooled <- function(df, ycol) {
 		y <- trimws(as.character(df[[ycol]]))
 		idx <- which(y == "Pooled (3 years)")
@@ -103,7 +102,7 @@ As part of the GIZ–PZTM project, the trial was established in 2021, while the 
 		loc[kari] <- "Kari"
 		loc[meyar] <- "Meyar"
 		adm2[kari | meyar] <- "Nalanda"
-		data.frame(location=loc, adm2=adm2, stringsAsFactors=FALSE)
+		data.frame(location=loc, adm2=adm2)
 	}
 
 	pf <- place(r1$site)
@@ -112,8 +111,7 @@ As part of the GIZ–PZTM project, the trial was established in 2021, while the 
 		location = c(pf$location, pi$location),
 		adm2 = c(pf$adm2, pi$adm2),
 		treatment = c(trimws(as.character(r1$Treatment)), trimws(as.character(r2$Treatment))),
-		yr = c(trimws(as.character(r1$years)), trimws(as.character(r2$years))),
-		stringsAsFactors = FALSE
+		yr = c(trimws(as.character(r1$years)), trimws(as.character(r2$years)))
 	)
 	fkeys <- fkeys[!duplicated(paste(fkeys$location, fkeys$treatment, fkeys$yr, sep="|")), ]
 
@@ -121,14 +119,12 @@ As part of the GIZ–PZTM project, the trial was established in 2021, while the 
 		data.frame(
 			treatment = rep(trimws(as.character(r3$Treatment)), times=3),
 			yr = rep(trimws(as.character(r3$years)), times=3),
-			rep = rep(1:3, each=nrow(r3)),
-			stringsAsFactors = FALSE
+			rep = rep(1:3, each=nrow(r3))
 		),
 		data.frame(
 			treatment = rep(trimws(as.character(xi$Treatment)), times=3),
 			yr = rep(trimws(as.character(xi$years)), times=3),
-			rep = rep(1:3, each=nrow(xi)),
-			stringsAsFactors = FALSE
+			rep = rep(1:3, each=nrow(xi))
 		)
 	)
 	skeys <- skeys[!duplicated(paste(skeys$treatment, skeys$yr, skeys$rep, sep="|")), ]
@@ -153,7 +149,7 @@ As part of the GIZ–PZTM project, the trial was established in 2021, while the 
 		stress = "pests;disease",
 		on_farm = TRUE,
 		is_survey = FALSE,
-		yr_ = fkeys$yr
+		yr = fkeys$yr
 	)
 	ds <- data.frame(
 		trial_id = paste("CPRS_Patna", skeys$yr, sep="_"),
@@ -173,7 +169,7 @@ As part of the GIZ–PZTM project, the trial was established in 2021, while the 
 		stress = "pests;disease",
 		on_farm = FALSE,
 		is_survey = FALSE,
-		yr_ = skeys$yr
+		yr = skeys$yr
 	)
 	d <- rbind(df, ds)
 	d$record_id <- seq_len(nrow(d))
@@ -183,8 +179,7 @@ As part of the GIZ–PZTM project, the trial was established in 2021, while the 
 		location = c("CPRS Patna", "Kurkuri", "Faridpur", "Korji", "Maner", "Danapur", "Phulelpur", "Kari", "Meyar"),
 		latitude = c(25.5922, 25.5657, 25.6601, 25.5583, 25.6460, 25.6358, 25.4334, 25.2520, 25.0515),
 		longitude = c(85.0747, 85.0831, 84.9158, 85.0150, 84.8729, 85.0465, 85.6315, 85.4817, 85.3720),
-		geo_uncertainty = c(1000, 3000, 5000, 5000, 5000, 5000, 5000, 5000, 5000),
-		stringsAsFactors = FALSE
+		geo_uncertainty = c(1000, 3000, 5000, 5000, 5000, 5000, 5000, 5000, 5000)
 	)
 	gi <- match(d$location, geo$location)
 	d$latitude <- geo$latitude[gi]
@@ -193,11 +188,11 @@ As part of the GIZ–PZTM project, the trial was established in 2021, while the 
 	d$geo_from_source <- FALSE
 	d$geo_source <- "georeferenced from station/village names"
 
-	fkey <- paste(d$location, d$treatment, d$yr_, sep="|")
+	fkey <- paste(d$location, d$treatment, d$yr, sep="|")
 	fkey[!d$on_farm] <- NA_character_
-	skey <- paste(d$treatment, d$yr_, d$rep, sep="|")
+	skey <- paste(d$treatment, d$yr, d$rep, sep="|")
 	skey[d$on_farm] <- NA_character_
-	d$yr_ <- NULL
+	d$yr <- NULL
 
 	fid <- match(paste(pf$location, trimws(as.character(r1$Treatment)), trimws(as.character(r1$years)), sep="|"), fkey)
 	iid <- match(paste(pi$location, trimws(as.character(r2$Treatment)), trimws(as.character(r2$years)), sep="|"), fkey)
@@ -213,7 +208,7 @@ As part of the GIZ–PZTM project, the trial was established in 2021, while the 
 			disease = character(0),
 			disease_severity = character(0),
 			pest_species = character(0),
-			pest_count_ = numeric(0),
+			pest_count = numeric(0),
 			insect_species = character(0),
 			insect_abundance = character(0)
 		)
@@ -230,7 +225,7 @@ As part of the GIZ–PZTM project, the trial was established in 2021, while the 
 			disease = disease,
 			disease_severity = as.character(v[ok]),
 			pest_species = NA_character_,
-			pest_count_ = NA_real_,
+			pest_count = NA_real_,
 			insect_species = NA_character_,
 			insect_abundance = NA_character_
 		)
@@ -247,7 +242,7 @@ As part of the GIZ–PZTM project, the trial was established in 2021, while the 
 			disease = NA_character_,
 			disease_severity = NA_character_,
 			pest_species = if (is_pest) species else NA_character_,
-			pest_count_ = if (is_pest) v[ok] else NA_real_,
+			pest_count = if (is_pest) v[ok] else NA_real_,
 			insect_species = if (is_pest) NA_character_ else species,
 			insect_abundance = if (is_pest) NA_character_ else as.character(v[ok])
 		)

@@ -2,25 +2,24 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# Despite "disease resistant" in the trial title, no disease scores or disease stress data are in the workbook; this dataset may belong in the varieties group.
-# Seeds per pod in plot 110 (ICPH 3496, rep 1) is 0.6 vs 3.4-4.2 on all other plots (likely a data-entry typo for 3.6); left as recorded.
-# Fertilizer, irrigation, moisture basis, and exact planting/harvest dates are not reported.
+# Title says "disease resistant" but workbook has no disease scores; moved from pest_disease.
+# Seeds per pod plot 110 (ICPH 3496, rep 1) is 0.6 vs 3.4-4.2 elsewhere; left as recorded.
+# Fertilizer, irrigation, moisture, and exact planting/harvest dates unreported.
 
-## NEW
-# seeds_per_pod_: seeds per pod (count).
+## NEW VARIABLES
+# seeds_per_pod: seeds per pod (count)
 
 ## MISSING
 # yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
 
 ## NOTES
-# Medium-duration pigeonpea hybrid trial MLT-MDDRPHT-1 at ICRISAT Patancheru (field BP 14A), 2016-17: 12 ICPH hybrids + 2 check varieties (Asha, Maruti) in 2 replications.
-# Net plot is 4 rows x 3.4 m x 0.75 m = 10.2 m2 (gross 12 m2); grain weight (kg/plot) and net plant stand are scaled to kg/ha and plants/ha using 10.2 m2.
-# Check tag "(C)" was stripped from variety names and marked in variety_type; non-pedigree check labels (including a raw copy-paste error "Maruti (Check)" on Asha in plot 214) were set to NA in variety_pedigree.
-# Coordinates are the midpoint of the ICRISAT Dataverse bounding box for field BP 14A.
+# Medium-duration pigeonpea hybrid trial MLT-MDDRPHT-1 at ICRISAT Patancheru BP 14A, 2016-17.
+# 12 ICPH hybrids + checks Asha/Maruti, 2 reps. Net plot 4×3.4×0.75 m = 10.2 m2.
+# "(C)" stripped from variety names into variety_type. Coords: Patancheru gazetteer (not bbox).
 
 ## NOT PROCESSED
-# xlsx, Entry no: trial entry index (1-to-1 with ICPH No).
-# xlsx, Total plants, Total fertiles, Total steriles: gross-plot plant count (always exactly Plant stand + 8 border plants across 4 rows) with 0 steriles on every row; captured by plant_density and sterility_index.
+# Entry no (1-to-1 with ICPH No).
+# Total plants/fertiles/steriles: gross stand = Plant stand + 8 borders; 0 steriles every row.
 
 carob_script <- function(path) {
 
@@ -31,7 +30,7 @@ This dataset contains phenotypic evaluation data of medium duration disease resi
 "
 
 	uri <- "doi:10.21421/D2/UXYVWE"
-	group <- "pest_disease"
+	group <- "varieties_other"
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major = 2, minor = 2,
@@ -42,11 +41,10 @@ This dataset contains phenotypic evaluation data of medium duration disease resi
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield;flowering_days;maturity_days;plant_height;seed_weight;sterility_index",
-		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
-		carob_completion = 90,
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
+		carob_completion = 85,
 		carob_effort = 0
 	)
 
@@ -79,7 +77,7 @@ This dataset contains phenotypic evaluation data of medium duration disease resi
 		plant_density = as.numeric(r[["Plant stand"]]) * 10000 / 10.2,
 		sterility_index = 100 - as.numeric(r[["Fertile percentage"]]),
 		seed_weight = as.numeric(r[[seed_col]]) * 10,
-		seeds_per_pod_ = as.numeric(r[["Seeds per pod"]]),
+		seeds_per_pod = as.numeric(r[["Seeds per pod"]]),
 		grain_color = tolower(trimws(r[["Seed base color"]])),
 		yield = as.numeric(r[["Grain weight"]]) * 10000 / 10.2,
 		yield_part = "seed",
@@ -92,11 +90,12 @@ This dataset contains phenotypic evaluation data of medium duration disease resi
 		trial_name = "MLT-MDDRPHT-1",
 		on_farm = FALSE,
 		is_survey = FALSE,
-		longitude = (78.268877 + 78.270929) / 2,
-		latitude = (17.507420 + 17.507494) / 2,
-		geo_uncertainty = 109,
-		geo_source = "ICRISAT Dataverse bounding box",
-		geo_from_source = TRUE
+		# Estimated ICRISAT Patancheru station (Dataverse field bbox not used in d)
+		longitude = 78.275,
+		latitude = 17.511,
+		geo_uncertainty = 2000,
+		geo_source = "gazetteer",
+		geo_from_source = FALSE
 	)
 
 	carobiner::write_files(path, meta, d)

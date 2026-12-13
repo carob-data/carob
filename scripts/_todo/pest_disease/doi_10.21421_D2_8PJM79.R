@@ -6,12 +6,11 @@
 # ENTRY_TYPE is "T" on every row, including "Local check", "GPU 28", and "VR 708"; only "Local check" was flagged in variety_type.
 # Panicle and finger counts are decimal plot means (likely 5-plant averages), but the sampling unit is not stated in the file.
 
-## NEW
-# neck_blast_panicles_: mean panicle count recorded for neck blast (sampling unit not stated)
-# neck_blast_infected_panicles_: mean infected panicle count for neck blast (sampling unit not stated)
-# finger_blast_fingers_: mean finger count recorded for finger blast (sampling unit not stated)
-# finger_blast_infected_fingers_: mean infected finger count for finger blast (sampling unit not stated)
-# disease: finger millet leaf blast; finger millet neck blast; finger millet finger blast
+## NEW VARIABLES
+# neck_blast_panicles: mean panicle count recorded for neck blast (sampling unit not stated)
+# neck_blast_infected_panicles: mean infected panicle count for neck blast (sampling unit not stated)
+# finger_blast_fingers: mean finger count recorded for finger blast (sampling unit not stated)
+# finger_blast_infected_fingers: mean infected finger count for finger blast (sampling unit not stated)
 
 ## MISSING
 # yield, yield_part, yield_moisture, harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
@@ -46,8 +45,8 @@ The trial contains information on blast scores (Leaf blast, neck blast and finge
 		response_vars = "disease_severity;disease_incidence",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
 		carob_effort = 0
 	)
@@ -70,10 +69,10 @@ The trial contains information on blast scores (Leaf blast, neck blast and finge
 		treatment = trimws(r$designation),
 		rep = as.integer(r$rep_no),
 		plot_id = as.character(r$plot_no),
-		neck_blast_panicles_ = as.numeric(r$neck_panicles),
-		neck_blast_infected_panicles_ = as.numeric(r$neck_infected),
-		finger_blast_fingers_ = as.numeric(r$finger_n),
-		finger_blast_infected_fingers_ = as.numeric(r$finger_infected),
+		neck_blast_panicles = as.numeric(r$neck_panicles),
+		neck_blast_infected_panicles = as.numeric(r$neck_infected),
+		finger_blast_fingers = as.numeric(r$finger_n),
+		finger_blast_infected_fingers = as.numeric(r$finger_infected),
 		stress = "disease",
 		season = "kharif",
 		planting_date = "2020-07-29",

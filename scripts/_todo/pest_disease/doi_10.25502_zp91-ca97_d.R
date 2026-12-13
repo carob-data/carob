@@ -7,9 +7,8 @@
 # 3. From July 2015 to January 2017 (ID 86-367), Bomana Trap 2 has two rows per visit date with identical coordinates/altitude and different weevil counts (likely a mislabeled Trap 3).
 # 4. Farmer name (Name) is entirely blank, so hhid is constructed from village and trap number (or row ID when Trap is missing). Improved plantain varieties (IITA/FHIA) and Cosmolure lure mentioned in the abstract are not recorded in the data.
 
-## NEW
-# cluster_: Mount Cameroon project cluster ("Buea" or "Bomboko"; not an administrative unit)
-# pest_species: "Cosmopolites sordidus" (banana weevil; not yet in values_pest.csv)
+## NEW VARIABLES
+# cluster: Mount Cameroon project cluster ("Buea" or "Bomboko"; not an administrative unit)
 
 ## MISSING
 # yield, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
@@ -42,8 +41,8 @@ The overall objective of the project was to transfer and promote improved planta
 		treatment_vars = "none",
 		response_vars = "pest_incidence",
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0
 	)
@@ -76,7 +75,7 @@ The overall objective of the project was to transfer and promote improved planta
 		adm1 = "Sud-Ouest",
 		adm2 = ifelse(clust == "Buea", "Fako", NA_character_),
 		location = loc,
-		cluster_ = clust,
+		cluster = clust,
 		latitude = lat,
 		longitude = lon,
 		elevation = as.numeric(r$Altitude),

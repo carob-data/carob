@@ -2,36 +2,29 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# 1. Neither the dataset files nor the publicly accessible abstract of Seye et al.
-#    (2023, doi:10.1111/jen.13114) gives the specific town or station coordinates
-#    within Senegal (plot codes are D7C7D and JAUNE 3). Country is set to Senegal
-#    from the publication; coordinates and on_farm remain missing.
-# 2. Trial 2 (2022) has only one damage assessment week (Semaine 2, 2022-02-05)
-#    and one seedling-count week (Semaine 1), whereas Trial 1 (2020) has four
-#    damage weeks and multiple seedling-count weeks.
+# No town/station coordinates in data or open abstract of Seye et al. 2023; country=Senegal only.
+# Trial 2 (2022) has one damage week and one seedling week vs four damage weeks in Trial 1.
+# on_farm not stated; left NA. Author should georeference the Senegal field site.
 
-## NEW
-# plant_number_: individual sampled plant number within plot and date
-# row_number_: sampled row number (10 m line) for seedling stand count
-# larva_present_: logical indicator of fall armyworm larva presence on plant
-# damage_present_: logical indicator of fall armyworm foliar damage on plant
-# larval_instar_: observed fall armyworm larval developmental stage (2-4)
+## NEW VARIABLES
+# plant_number: individual sampled plant number within plot and date
+# row_number: sampled row number (10 m line) for seedling stand count
+# larva_present: logical; fall armyworm larva presence on plant
+# damage_present: logical; fall armyworm foliar damage on plant
+# larval_instar: observed fall armyworm larval developmental stage (2-4)
 
 ## MISSING
-# latitude, longitude, geo_from_source, on_farm, yield, yield_part,
-# yield_moisture, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer.
+# latitude, longitude, geo_from_source, on_farm, yield, yield_part, yield_moisture, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer
 
 ## NOTES
-# Two field trials in Senegal (2020 and 2022) evaluating cyantraniliprole
-# (Fortenza) maize seed treatment vs untreated control against Spodoptera
-# frugiperda (Seye et al. 2023). Wide table d holds the 16 experimental plots;
-# long holds all 960 plant-level damage scores (1-9 Davis scale) and 120
-# row-level seedling density counts linked via record_id.
+# Two Senegal field trials (2020, 2022): cyantraniliprole (Fortenza) maize seed treatment vs control.
+# Plot constants in d; plant damage (Davis 1-9) and seedling density over dates in long.
+# Cage/oviposition/tunnel sheets are semi-field insectary trials (not processed).
 
 ## NOT PROCESSED
-# Data cage Seye.xlsx: semi-field cage oviposition and tunnel larval survival
-# experiments (non-field insectary/cage trials).
-# Data_damage: %plant_attaque (0/100 duplicate of Pres_degat), Nb_plant_obs (always 1).
+# Data cage Seye.xlsx (oviposition and larval survival cage experiments).
+# Data_damage %plant_attaque (0/100 duplicate of Pres_degat) and Nb_plant_obs (always 1).
+
 
 carob_script <- function(path) {
 
@@ -49,14 +42,14 @@ Data on field and semi-field trials of maize seed treament for the control of fa
 		data_organization = "CIRAD",
 		publication = "doi:10.1111/jen.13114",
 		project = NA,
-		design = "RCBD",
+		design = "RCBD; 4 blocks x 2 seed treatments",
 		data_type = "experiment",
 		treatment_vars = "seed_treatment",
 		response_vars = "pest_severity;plant_density",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-12-13",
 		carob_completion = 85,
 		carob_effort = 0
 	)
@@ -76,7 +69,7 @@ Data on field and semi-field trials of maize seed treament for the control of fa
 		trial_id = paste0("essai_", as.integer(plots$Num_essai)),
 		country = "Senegal",
 		crop = "maize",
-		treatment = trimws(plots$Trait_au_fortenza),
+		treatment = ifelse(treated, "cyantraniliprole seed treatment", "untreated"),
 		seed_treatment = ifelse(treated, "cyantraniliprole", "none"),
 		insecticide_used = treated,
 		insecticide_product = ifelse(treated, "cyantraniliprole", "none"),
@@ -90,24 +83,29 @@ Data on field and semi-field trials of maize seed treament for the control of fa
 		irrigated = TRUE,
 		irrigation_method = "drip",
 		stress = "pests",
-		is_survey = FALSE
+		pest_species = "Spodoptera frugiperda",
+		on_farm = NA,
+		is_survey = FALSE,
+		intercropped = FALSE
 	)
 
 	## Key to link observation-level sheets to wide plot records
 	plot_key <- paste(plots$Num_essai, plots$Bloc, trimws(plots$Parcelle), trimws(plots$Trait_au_fortenza), sep = "|")
 
 	k1 <- match(paste(r1$Num_essai, r1$Bloc, trimws(r1$Parcelle), trimws(r1$Trait_au_fortenza), sep = "|"), plot_key)
+	# Semaine_obs like "Semaine 2" -> order
+	sem <- as.integer(gsub("[^0-9]", "", as.character(r1$Semaine_obs)))
 	l1 <- data.frame(
 		record_id = d$record_id[k1],
 		trial_id = d$trial_id[k1],
 		date = as.character(as.Date(r1$Date_obs)),
-		plant_number_ = as.integer(r1$Num_plant),
-		pest_species = "Spodoptera frugiperda",
+		order = sem,
+		plant_number = as.integer(r1$Num_plant),
 		pest_severity = as.character(as.integer(r1$Devis)),
 		severity_scale = "1-9",
-		larva_present_ = r1$Presence_larv == 1,
-		damage_present_ = r1$Pres_degat == 1,
-		larval_instar_ = as.integer(r1$Stade_larv)
+		larva_present = r1$Presence_larv == 1,
+		damage_present = r1$Pres_degat == 1,
+		larval_instar = as.integer(r1$Stade_larv)
 	)
 
 	k2 <- match(paste(r2$Num_essai, r2$Bloc, trimws(r2$Parcelle), trimws(r2$Trait_au_fortenza), sep = "|"), plot_key)
@@ -115,7 +113,7 @@ Data on field and semi-field trials of maize seed treament for the control of fa
 		record_id = d$record_id[k2],
 		trial_id = d$trial_id[k2],
 		date = as.character(as.Date(r2$Date_obs)),
-		row_number_ = as.integer(r2$Num_ligne),
+		row_number = as.integer(r2$Num_ligne),
 		plant_density = as.numeric(r2$Nombre_plant_ha)
 	)
 

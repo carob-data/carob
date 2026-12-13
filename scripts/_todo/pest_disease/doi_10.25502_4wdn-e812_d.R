@@ -2,26 +2,26 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# No site name is given in the raw files; CKAN coverage coordinates (3.87427, 11.462) fall near IITA-Cameroon (Nkolbisson, Yaoundé). Confirm the site name, maize variety, planting dates, and whether on_farm is FALSE from Abang et al. (2021, doi:10.1111/jen.12827).
-# Dead_SB and Pupae are not assigned to a specific stemborer species in the raw file, so they remain as plant-level columns on d.
+# Confirm site name, maize variety, planting dates, and on_farm from Abang et al. (2021, doi:10.1111/jen.12827); IITA-Nkolbisson station coords used.
+# Dead_SB and Pupae are not assigned to a specific stemborer species, so they remain as plant-level columns on d.
 
-## NEW
-# dead_stemborer_: count of dead stemborer larvae per maize plant (unassigned to species).
-# lepidoptera_pupae_: count of lepidopteran pupae per maize plant (unassigned to species).
-# coinfestation_: co-infestation category on the plant (faw, sb, both, or none).
-# plant_part_: maize plant part where the pest was found (leaf funnel, closed tassel, ear, or stem) in the long table.
-# pest_species values not in terminag: Sesamia calamistis, Thaumatotibia leucotreta (listed in dictionary as Cryptophlebus leucotreta).
+## NEW VARIABLES
+# dead_stemborer: count of dead stemborer larvae per maize plant (unassigned to species)
+# lepidoptera_pupae: count of lepidopteran pupae per maize plant (unassigned to species)
+# coinfestation: co-infestation category on the plant (faw, sb, both, or none)
+# plant_part: maize plant part where the pest was found (leaf funnel, closed tassel, ear, or stem) in the long table
 
 ## MISSING
-# hhid (field pest-monitoring survey without household units).
+# hhid (field pest-monitoring survey without household units)
 
 ## NOTES
 # Two-season (2017) maize pest-partitioning field study in Cameroon (4 blocks, Vegetative I through Senescence; Abang et al. 2021, doi:10.1111/jen.12827).
 # Two embedded Excel subtotal rows (Season = NA, rows 281 and 522) are removed, leaving 520 plant-level observations.
-# All six lepidopteran pest species counts (Spodoptera frugiperda, Busseola fusca, Eldana saccharina, Mussidia nigrivenella, Thaumatotibia leucotreta, Sesamia calamistis) are stored in long table dd alongside plant_part_ instead of wide species columns.
+# Six lepidopteran pest species counts stored in long table dd with plant_part.
+# Coordinates hard-coded to IITA-Cameroon Nkolbisson; CKAN coverage (3.87427, 11.462) not used as source GPS.
 
 ## NOT PROCESSED
-# Total_SB: verified equal to the sum of the 5 stemborer species + Dead_SB + Pupae across all 520 rows (redundant).
+# Total_SB: verified equal to sum of 5 stemborer species + Dead_SB + Pupae across all 520 rows (redundant).
 # FAW_P_A, SBP_A, BfP_A, ES_P_A, Mn_P_A, CL_P_A, SC_P_A: binary presence/absence flags redundant with the counts.
 # metadata.csv: column dictionary only.
 
@@ -47,8 +47,8 @@ Biological invasion is a global concern with species deployed out of native rang
 		treatment_vars = "none",
 		response_vars = "pest_incidence",
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0
 	)
@@ -70,19 +70,22 @@ Biological invasion is a global concern with species deployed out of native rang
 	d <- data.frame(
 		record_id = seq_len(nrow(r)),
 		country = "Cameroon",
-		# Coordinates from CKAN coverage_x/coverage_y (Yaounde / Nkolbisson area)
-		latitude = 3.87427,
-		longitude = 11.462,
-		geo_from_source = TRUE,
+		location = "Nkolbisson",
+		# IITA-Cameroon Nkolbisson station (not CKAN coverage as source GPS)
+		latitude = 3.86318,
+		longitude = 11.46177,
+		geo_from_source = FALSE,
+		geo_uncertainty = 2000,
+		geo_source = "IITA-Cameroon Nkolbisson station",
 		trial_id = paste0("2017_", season),
 		season = season,
 		growth_stage = trimws(r$Growth_stage),
 		block_id = as.character(r$Block),
 		crop = "maize",
 		stress = "pests",
-		dead_stemborer_ = as.integer(r$Dead_SB),
-		lepidoptera_pupae_ = as.integer(r$Pupae),
-		coinfestation_ = co,
+		dead_stemborer = as.integer(r$Dead_SB),
+		lepidoptera_pupae = as.integer(r$Pupae),
+		coinfestation = co,
 		on_farm = NA,
 		is_survey = TRUE
 	)
@@ -95,7 +98,7 @@ Biological invasion is a global concern with species deployed out of native rang
 			record_id = d$record_id,
 			pest_species = species,
 			pest_incidence = as.integer(count),
-			plant_part_ = ifelse(count > 0, part, NA_character_)
+			plant_part = ifelse(count > 0, part, NA_character_)
 		)
 	}
 

@@ -2,30 +2,30 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# planting_date uses Dataverse timePeriodCoveredStart (2014-10-15); timePeriodCoveredEnd (2015-02-15) and dateOfCollectionEnd (2015-12-15) conflict, so harvest_date is omitted.
-# Seedling vigor scale conflict: the abstract states 1 = low to 5 = high, whereas resistant check IS18551 scores 1 and susceptible check 296B scores 3 (matching the standard ICRISAT scale of 1 = high to 5 = low). Leaf sheath pigmentation (1-3) is not defined in the files.
-# Recurrent parents ICSB29004 (entries 7, 14) and SPV 1411 (entries 22, 25) appear under two entry numbers each; entry_number_ is kept to distinguish them. Six rows (entries 27 and 28 across 3 reps) have NA for all observations.
+# planting_date from Dataverse timePeriodCoveredStart (2014-10-15); harvest_date omitted (end dates conflict).
+# Seedling vigor: abstract 1=low–5=high, but checks match ICRISAT 1=high–5=low; LSP 1-3 scale undefined.
+# Recurrent parents ICSB29004 and SPV 1411 each appear under two entry numbers; entry_number kept.
+# Six rows (entries 27-28 × 3 reps) have NA for all observations; kept.
 
-## NEW
-# entry_number_: trial entry number (1-32; distinguishes duplicate recurrent-parent entries)
-# glossiness_score_: leaf surface glossiness visual score (1 = glossy to 5 = non-glossy)
-# seedling_vigor_: seedling vigor visual score (1-5 scale; see ISSUES on direction)
-# leaf_sheath_pigmentation_: leaf sheath pigmentation visual score (LSP; 1-3 scale)
-# shoot_fly_egg_density_: shoot fly eggs per hectare (eggs/ha; derived from SF Total eggs / 3 m2)
-# shoot_fly_egg_incidence_: percentage of plants with shoot fly eggs (%)
-# pest_species: "Atherigona soccata" (sorghum shoot fly) not yet in values_pest.csv
+## NEW VARIABLES
+# entry_number: trial entry number (1-32; distinguishes duplicate recurrent-parent entries)
+# glossiness_score: leaf surface glossiness (1 = glossy to 5 = non-glossy)
+# seedling_vigor: seedling vigor visual score (1-5; see ISSUES on direction)
+# leaf_sheath_pigmentation: leaf sheath pigmentation visual score (LSP; 1-3)
+# shoot_fly_egg_density: shoot fly eggs per hectare (eggs/ha; SF Total eggs / 3 m2)
+# shoot_fly_egg_incidence: percentage of plants with shoot fly eggs (%)
 
 ## MISSING
 # yield, yield_part, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
 
 ## NOTES
-# Shoot-fly (Atherigona soccata) screening of sorghum MABC introgression lines at ICRISAT Patancheru (field BP 12B), 2014 post-rainy season (rabi); RCBD, 3 replications, 2 rows x 2 m x 0.75 m = 3 m2 (from docx and Dataverse notes).
-# Associated publication: Gorthy et al. (2017), Front. Plant Sci. 8:1494 (doi:10.3389/fpls.2017.01494).
-# pest_severity stores percent deadhearts at 28 DAE (0-100 scale). Per-plot egg counts are normalized to eggs/ha (shoot_fly_egg_density_); SF eggs per plant and plants with eggs are algebraically recoverable via plant_density and plot_area.
-# Coordinates are the midpoint of the Dataverse bounding box for field BP 12B (78.268764-78.270851 E, 17.509449-17.509528 N).
+# Shoot-fly (Atherigona soccata) screening of sorghum MABC lines at ICRISAT Patancheru BP 12B, 2014 rabi.
+# Publication: Gorthy et al. (2017), Front. Plant Sci. 8:1494 (doi:10.3389/fpls.2017.01494).
+# Plot 2 rows × 2 m × 0.75 m = 3 m2 (docx). pest_severity = % deadhearts at 28 DAE (0-100).
+# Coords: estimated ICRISAT Patancheru station (Dataverse field bbox not used in d).
 
 ## NOT PROCESSED
-# Phenotypic data ... 2014 post-rainy season .xlsx: SF eggs per plant (redundant: shoot_fly_egg_density_ / plant_density); Pl.with SF eggs (redundant: shoot_fly_egg_incidence_ / 100 * plant_density * plot_area / 10000).
+# SF eggs per plant; Pl.with SF eggs (recoverable from shoot_fly_egg_density, plant_density, plot_area).
 
 carob_script <- function(path) {
 
@@ -47,10 +47,9 @@ Sorghum is a major cereal crop cultivated mainly for food, feed and fodder purpo
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "pest_severity",
-		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0
 	)
@@ -63,6 +62,8 @@ Sorghum is a major cereal crop cultivated mainly for food, feed and fodder purpo
 	vtype[variety == "IS18551"] <- "resistant check"
 	vtype[variety == "296B"] <- "susceptible check"
 	vtype[variety %in% c("ICSB29004", "SPV 1411")] <- "recurrent parent"
+	# Plot area: 2 rows x 2 m x 0.75 m = 3 m2 (from docx)
+	plot_area <- 3
 	deadheart <- as.numeric(r[["SFDH percent at 28DAE"]])
 
 	d <- data.frame(
@@ -75,14 +76,13 @@ Sorghum is a major cereal crop cultivated mainly for food, feed and fodder purpo
 		variety_type = vtype,
 		treatment = variety,
 		rep = as.integer(r[["Replication number"]]),
-		entry_number_ = as.integer(r[["Entry no"]]),
-		# Plot area: 2 rows x 2 m x 0.75 m = 3 m2 (from docx)
-		plant_density = as.numeric(r[["No. of plant per plot"]]) * 10000 / 3,
-		glossiness_score_ = as.numeric(r[["Glossy score"]]),
-		seedling_vigor_ = as.numeric(r[["Vigor  score"]]),
-		leaf_sheath_pigmentation_ = as.numeric(r$LSP),
-		shoot_fly_egg_density_ = as.numeric(r[["SF Total eggs"]]) * 10000 / 3,
-		shoot_fly_egg_incidence_ = as.numeric(r[["Percent of plants with SF eggs"]]),
+		entry_number = as.integer(r[["Entry no"]]),
+		plant_density = as.numeric(r[["No. of plant per plot"]]) * 10000 / plot_area,
+		glossiness_score = as.numeric(r[["Glossy score"]]),
+		seedling_vigor = as.numeric(r[["Vigor  score"]]),
+		leaf_sheath_pigmentation = as.numeric(r$LSP),
+		shoot_fly_egg_density = as.numeric(r[["SF Total eggs"]]) * 10000 / plot_area,
+		shoot_fly_egg_incidence = as.numeric(r[["Percent of plants with SF eggs"]]),
 		# Percent shoot fly deadhearts at 28 DAE
 		pest_severity = as.character(round(deadheart, 2)),
 		severity_scale = "0-100",
@@ -93,16 +93,16 @@ Sorghum is a major cereal crop cultivated mainly for food, feed and fodder purpo
 		row_spacing = 75,
 		plot_length = 2,
 		plot_width = 1.5,
-		plot_area = 3,
+		plot_area = plot_area,
 		trial_id = "1",
 		on_farm = FALSE,
 		is_survey = FALSE,
-		# Midpoint of Dataverse bounding box for field BP 12B (~222 m E-W)
-		longitude = (78.268764 + 78.270851) / 2,
-		latitude = (17.509449 + 17.509528) / 2,
-		geo_uncertainty = 115,
-		geo_source = "ICRISAT Dataverse bounding box",
-		geo_from_source = TRUE
+		# Estimated ICRISAT Patancheru station (Dataverse field bbox not used in d)
+		longitude = 78.275,
+		latitude = 17.511,
+		geo_uncertainty = 2000,
+		geo_source = "gazetteer",
+		geo_from_source = FALSE
 	)
 
 	carobiner::write_files(path, meta, d)

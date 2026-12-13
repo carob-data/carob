@@ -6,8 +6,8 @@
 # Trial year is not stated in the metadata; companion file G2008.dta suggests 2008, so planting_date was left omitted pending verification.
 # Moisture basis for pod yield and haulm yield (y_residue) is not stated.
 
-## NEW
-# aflatoxin_: aflatoxin concentration in groundnut pods/kernels, ppb
+## NEW VARIABLES
+# aflatoxin: aflatoxin concentration in groundnut pods/kernels, ppb
 
 ## MISSING
 # planting_date, harvest_date, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
@@ -41,11 +41,11 @@ Advanced Groundnut Breeding Lines Niger Aflatoxin
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;y_residue",
+		response_vars = "aflatoxin;yield;y_residue",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
 		carob_effort = 0
 	)
@@ -65,7 +65,7 @@ Advanced Groundnut Breeding Lines Niger Aflatoxin
 		treatment = variety,
 		rep = as.integer(r[[grep("epetition", nm)]]),
 		plot_id = as.character(r[[grep("^Plot", nm)]]),
-		aflatoxin_ = as.numeric(r[[grep("ppb", nm)]]),
+		aflatoxin = as.numeric(r[[grep("ppb", nm)]]),
 		yield = as.numeric(r[[grep("gousses", nm)]]) * 1000,
 		y_residue = as.numeric(r[[grep("fanes", nm)]]) * 1000,
 		yield_part = "pod",
@@ -73,8 +73,9 @@ Advanced Groundnut Breeding Lines Niger Aflatoxin
 		trial_id = "1",
 		on_farm = FALSE,
 		is_survey = FALSE,
+		# ICRISAT Sahelian Center, Sadoré (inferred from filename AFVT-SA)
 		longitude = 2.283,
-		latitude = 13.250,
+		latitude = 13.25,
 		geo_from_source = FALSE,
 		geo_uncertainty = 2000,
 		geo_source = "ICRISAT Sahelian Center, Sadoré (inferred from AFVT-SA)"

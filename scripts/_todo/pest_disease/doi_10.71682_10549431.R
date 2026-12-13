@@ -2,22 +2,22 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# Coordinates are not reported in the data files; approximate locations for Jashore (Bangladesh) and Okinawa Uno (Bolivia) were georeferenced from the site names.
-# In 16HLBSN_WB.csv, entries 51 and 52 have parentage = "LOCAL CHECK" and blank germplasm name; they are retained with variety = "LOCAL CHECK".
+# Coordinates not in the data; Jashore and Okinawa Uno georeferenced from site names.
+# In 16HLBSN_WB.csv, entries 51-52 have parentage = "LOCAL CHECK" and blank germplasm name; retained with variety = "LOCAL CHECK".
 
-## NEW
-# sowing_: sowing cycle at a given location and year ("1st" or "2nd").
+## NEW VARIABLES
+# sowing: sowing cycle at a given location and year ("1st" or "2nd").
 
 ## MISSING
 # yield, yield_moisture, irrigated, K_fertilizer, N_fertilizer, P_fertilizer, harvest_date.
 
 ## NOTES
-# Wheat head blast index (%) for four CIMMYT nurseries (16HLBSN, 16HZAN, 42SAWSN, 57IBWSN) evaluated at Jashore (Bangladesh, two sowings) and Okinawa (Bolivia, one sowing) during the 2025 cycle.
-# Wheat head blast index (0-100%, incidence x severity / 100) is stored in disease_severity with disease = "blast severity" and severity_scale = "0-100%".
-# Nursery codes are stored in trial_name, germplasm code in variety_code, germplasm name in variety, and parentage in variety_pedigree.
+# Wheat head blast index (%) for four CIMMYT nurseries (16HLBSN, 16HZAN, 42SAWSN, 57IBWSN) at Jashore (Bangladesh, two sowings) and Okinawa (Bolivia, one sowing), 2025 cycle.
+# Head blast index (0-100%, incidence x severity / 100) stored as disease_severity with disease = "blast severity" and severity_scale = "0-100%".
+# Nursery codes in trial_name, germplasm code in variety_code, germplasm name in variety, parentage in variety_pedigree.
 
 ## NOT PROCESSED
-# Data Dictionary_Template_XHe.xlsx: empty dictionary template with no observation data.
+# Data Dictionary_Template_XHe.xlsx: empty dictionary template.
 
 
 carob_script <- function(path) {
@@ -41,13 +41,23 @@ Wheat head blast index (%) data for four CIMMYT nurseries (16HLBSN, 16HZAN, 42SA
 		treatment_vars = "variety",
 		response_vars = "disease_severity",
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 95,
 		carob_effort = 0
 	)
 
-	# Georeferenced from screening station / locality names in dataset description
+	f1 <- ff[basename(ff) == "16HLBSN_WB.csv"]
+	f2 <- ff[basename(ff) == "16HZAN_WB.csv"]
+	f3 <- ff[basename(ff) == "42SAWSN_WB.csv"]
+	f4 <- ff[basename(ff) == "57IBWSN_WB.csv"]
+
+	r1 <- utils::read.csv(f1, check.names=FALSE, na.strings=c("", "NA", "."))
+	r2 <- utils::read.csv(f2, check.names=FALSE, na.strings=c("", "NA", "."))
+	r3 <- utils::read.csv(f3, check.names=FALSE, na.strings=c("", "NA", "."))
+	r4 <- utils::read.csv(f4, check.names=FALSE, na.strings=c("", "NA", "."))
+
+	# Approximate screening-station coordinates from locality names (no GPS in files)
 	sites <- data.frame(
 		column = c("Jashore_2025_1st_sowing", "Jashore_2025_2nd_sowing", "Okinawa_2025_2nd_sowing"),
 		country = c("Bangladesh", "Bangladesh", "Bolivia"),
@@ -65,9 +75,7 @@ Wheat head blast index (%) data for four CIMMYT nurseries (16HLBSN, 16HZAN, 42SA
 		sowing = c("1st", "2nd", "2nd")
 	)
 
-	one <- function(f) {
-		r <- utils::read.csv(f, check.names=FALSE, na.strings=c("", "NA", "."))
-		nursery <- sub("_WB\\.csv$", "", basename(f), ignore.case=TRUE)
+	one <- function(r, nursery) {
 		vname <- trimws(as.character(r[["germplasm name"]]))
 		ped <- trimws(as.character(r$parentage))
 		# Retain local checks whose germplasm name cell is blank
@@ -95,7 +103,7 @@ Wheat head blast index (%) data for four CIMMYT nurseries (16HLBSN, 16HZAN, 42SA
 				variety_pedigree = ped,
 				treatment = vname,
 				planting_date = "2025",
-				sowing_ = sites$sowing[i],
+				sowing = sites$sowing[i],
 				crop = "wheat",
 				yield_part = "grain",
 				disease = "blast severity",
@@ -109,13 +117,12 @@ Wheat head blast index (%) data for four CIMMYT nurseries (16HLBSN, 16HZAN, 42SA
 		do.call(rbind, parts)
 	}
 
-	ff <- ff[basename(ff) %in% c(
-		"16HLBSN_WB.csv",
-		"16HZAN_WB.csv",
-		"42SAWSN_WB.csv",
-		"57IBWSN_WB.csv"
-	)]
-	d <- do.call(rbind, lapply(ff, one))
+	d <- rbind(
+		one(r1, "16HLBSN"),
+		one(r2, "16HZAN"),
+		one(r3, "42SAWSN"),
+		one(r4, "57IBWSN")
+	)
 	d$variety[!nzchar(d$variety)] <- NA_character_
 	d$variety_code[!nzchar(d$variety_code)] <- NA_character_
 	d$variety_pedigree[!nzchar(d$variety_pedigree)] <- NA_character_

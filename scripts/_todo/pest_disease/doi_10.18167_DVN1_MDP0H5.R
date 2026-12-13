@@ -2,38 +2,29 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# 1. The dataset combines on-farm phytoecological surveys ("suivi phytoeco", 200
-#    records) and trial monitoring ("suivi essais", 163 records), recorded in
-#    study_type_. Traitement mixes weeding, mulching, and fertilizer codes, and
-#    is blank for 21 plots; kept in treatment with data_type = "survey" and
-#    treatment_vars = "none".
-# 2. Floristique uses 5-letter Amatrop/Bayer codes (no species-name lookup sheet
-#    is provided), including one uncertain code "ZANSP?".
-# 3. No coordinates in the source; Ban Cuon village (Ngoc Phai commune, Cho Don
-#    district, Bac Kan province, Vietnam) was georeferenced with 3 km
-#    uncertainty.
+# Mixes phytoecological surveys (200) and trial monitoring (163); Traitement blank for 21 plots.
+# Floristique uses EPPO/Bayer codes only (including uncertain ZANSP?); no species-name lookup.
+# Ban Cuon coordinates approximate (3 km); author should verify village point.
+# Traitement codes (F0-F3, 1 R/2 R, sel, paysan) not fully decoded; kept translated where clear.
 
-## NEW
-# study_type_: survey vs experiment monitoring (from Type_suivi)
-# observation_stage_: timing/stage of weed observation (from Observation)
-# slope_class_: qualitative slope class (Pente1, Pente2, Pente3)
-# field_age_years_: cultivation age class (from Age_parcelle)
-# previous_land_use_: prior fallow/forest/pasture land cover description (from Precedent)
-# mulch_used_: logical indicating whether mulch/paillage was explicitly applied
+## NEW VARIABLES
+# study_type: survey vs experiment monitoring (from Type_suivi)
+# observation_stage: timing/stage of weed observation (from Observation; French translated)
+# slope_class: qualitative slope class (Pente1, Pente2, Pente3)
+# field_age: cultivation age class (from Age_parcelle)
+# previous_land_use: prior fallow/forest/pasture land cover (from Precedent)
+# mulch_used: logical; whether mulch/paillage was explicitly applied
 
 ## MISSING
-# yield, yield_moisture, yield_part, K_fertilizer, N_fertilizer, P_fertilizer,
-# planting_date, harvest_date (not reported in this weed dataset)
+# yield, yield_moisture, yield_part, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
 
 ## NOTES
-# 363 phytoecological weed surveys in rainfed upland rice and maize on hillsides
-# in Ban Cuon Valley, Bac Kan, Northern Vietnam (1999). Plot factors are in d
-# (wide) and 1-9 species abundance scores converted to % cover are in long.
+# 363 hillside weed surveys in rainfed upland rice and maize, Ban Cuon Valley, Bac Kan (1999).
+# 1-9 abundance scores converted to % cover per DOC.
 
 ## NOT PROCESSED
-# Type_culture (redundant with Culture_origine) and Climat (constant
-# "subtropical"). Meta Donnees sheet and exported .txt files (FLO, FAC, PA-FLO)
-# duplicate the Facteurs and Floristique sheets.
+# Type_culture (redundant with Culture_origine), Climat (constant subtropical).
+# Meta Donnees and FLO/FAC/PA-FLO .txt exports (duplicates).
 
 
 carob_script <- function(path) {
@@ -58,9 +49,9 @@ Characterization of weed communities in rain-fed crops on slopes (rice, corn) in
 		response_vars = "weed_species;weed_species_cover",
 		notes = NA,
 		carob_contributor = NA,
-		carob_LLM = "Gemini 3.1 Pro",
-		carob_date = "2026-11-26",
-		carob_completion = 90,
+		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-12-13",
+		carob_completion = 85,
 		carob_effort = 0
 	)
 
@@ -78,35 +69,84 @@ Characterization of weed communities in rain-fed crops on slopes (rice, corn) in
 	topo_map <- c(haut = "upper slope", milieu = "middle slope", bas = "lower slope")
 	soil_col_map <- c(brun = "brown", jaune = "yellow", rouge = "red")
 	suivi_map <- c("suivi phyto\u00e9co" = "survey", "suivi essais" = "experiment")
+	obs_map <- c(
+		"Avant nettoyage" = "before clearing",
+		"Avant 1er d\u00e9sherbage" = "before 1st weeding",
+		"fin de cycle" = "end of cycle",
+		"Avant brulis" = "before burning",
+		"Obs 1" = "observation 1",
+		"Obs 2" = "observation 2",
+		"Obs 3" = "observation 3",
+		"Obs 4" = "observation 4",
+		"Obs 5" = "observation 5",
+		"Obs 6" = "observation 6",
+		"Milieu 2e cycle" = "mid 2nd cycle",
+		"Fin 2e cycle" = "end 2nd cycle",
+		"Fin 1e cycle" = "end 1st cycle",
+		"Sarclo-buttage 2e cycle" = "weeding-ridging 2nd cycle",
+		"Sarclo-buttage 1e cycle" = "weeding-ridging 1st cycle"
+	)
+	prev_map <- c(
+		"F(10 \u00e0 20) non Pou F>20 P" = "fallow 10-20 years or pasture >20 years",
+		"Jeune F (<10) ou fort P" = "young fallow <10 years or intensive pasture",
+		"F (10 \u00e0 20), bamb, feuill P" = "fallow 10-20 years; bamboo; leafy pasture",
+		"F(10 \u00e0 20) nonPouF>20faiblP" = "fallow 10-20 years or weak pasture >20 years",
+		"For\u00eat plus de 20 ans, non P" = "forest >20 years; no pasture",
+		"P\u00e2turage" = "pasture"
+	)
+	age_map <- c(
+		"3 ans" = "3", "4 ans" = "4", "2 ans" = "2",
+		"1\u00e8re ann\u00e9e" = "1", "5-10 ans" = "5-10", "plus de 10 ans" = ">10"
+	)
+	trt_map <- c(
+		"aucun" = "none",
+		"mulch" = "mulch",
+		"Paillage" = "mulch",
+		"Non paillage" = "no mulch",
+		"desherb\u00e9" = "weeded",
+		"enherb\u00e9" = "weedy",
+		"2 R" = "2 R",
+		"1 R" = "1 R",
+		"sel" = "salt",
+		"paysan" = "farmer practice",
+		"F3-R" = "F3-R",
+		"F3" = "F3",
+		"F0" = "F0",
+		"F2" = "F2",
+		"F1" = "F1"
+	)
 
 	trt <- get_row("Traitement")
 	trt_low <- tolower(trt)
 	irr <- tolower(get_row("Irrigation"))
+	obs <- get_row("Observation")
+	prev <- get_row("Precedent")
+	age <- get_row("Age_parcelle")
 
 	d <- data.frame(
 		trial_id = names(r1)[-1],
 		plot_id = get_row("Parcelle"),
 		date = as.character(as.integer(as.numeric(get_row("Annee")))),
 		country = "Vietnam",
-		adm1 = "B\u1eafc K\u1ea1n",
-		adm2 = "Ch\u1ee3 \u0110\u1ed3n",
-		adm3 = "Ng\u1ecdc Ph\u00e1i",
-		location = get_row("Lieu"),
+		adm1 = "Bac Kan",
+		adm2 = "Cho Don",
+		adm3 = "Ngoc Phai",
+		location = carobiner::fix_name(get_row("Lieu"), "title"),
 		latitude = 22.2195,
 		longitude = 105.5764,
 		geo_uncertainty = 3000,
-		geo_source = "Wikipedia (B\u1ea3n Cu\u00f4n, Ng\u1ecdc Ph\u00e1i, Ch\u1ee3 \u0110\u1ed3n, B\u1eafc K\u1ea1n)",
+		geo_source = "Wikipedia (Ban Cuon, Ngoc Phai, Cho Don, Bac Kan)",
 		geo_from_source = FALSE,
 		crop = unname(crop_map[tolower(get_row("Culture_origine"))]),
-		treatment = ifelse(!is.na(trt_low) & trt_low == "aucun", "none", trt),
-		study_type_ = unname(suivi_map[tolower(get_row("Type_suivi"))]),
-		observation_stage_ = get_row("Observation"),
+		treatment = ifelse(is.na(trt), NA_character_, unname(trt_map[trt])),
+		study_type = unname(suivi_map[tolower(get_row("Type_suivi"))]),
+		observation_stage = ifelse(obs %in% names(obs_map), unname(obs_map[obs]), obs),
 		landscape_position = unname(topo_map[tolower(get_row("Toposequence"))]),
-		slope_class_ = get_row("Pente"),
+		slope_class = get_row("Pente"),
 		soil_color = unname(soil_col_map[tolower(get_row("Type_sol"))]),
-		field_age_years_ = get_row("Age_parcelle"),
-		previous_land_use_ = get_row("Precedent"),
-		mulch_used_ = ifelse(trt_low %in% c("mulch", "paillage"), TRUE, ifelse(trt_low == "non paillage", FALSE, NA)),
+		field_age = ifelse(age %in% names(age_map), unname(age_map[age]), age),
+		previous_land_use = ifelse(prev %in% names(prev_map), unname(prev_map[prev]), prev),
+		mulch_used = ifelse(trt_low %in% c("mulch", "paillage"), TRUE, ifelse(trt_low == "non paillage", FALSE, NA)),
 		weeding_done = ifelse(trt_low == "desherb\u00e9", TRUE, ifelse(trt_low == "enherb\u00e9", FALSE, NA)),
 		irrigated = irr %in% c("inonde", "inond\u00e9"),
 		irrigation_method = ifelse(irr %in% c("inonde", "inond\u00e9"), "flood", "none"),

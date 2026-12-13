@@ -2,37 +2,28 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# 1. Coordinates are not in the source; village centroids in Mayotte were
-#    georeferenced with 2 km uncertainty (4 spelling variants in `Lieu` were
-#    harmonized: Dembeni, Mstamboro, Nymabadao, Tsarano).
-# 2. Mixed-crop strings in `Culture_origine` list multiple crops without
-#    designating a primary crop; the first listed crop is placed in `crop` and
-#    remaining crops in `intercrops`. "Jardin mahorais" alone is mapped to
-#    `crop = "unknown"` with `intercropped = TRUE`.
-# 3. `on_farm` is set to FALSE for surveys labelled "Station" or "Lycée
-#    agricole" in `Agriculteur`, and TRUE for all other fields.
+# No coordinates in source; Mayotte village centroids used (2 km uncertainty).
+# Mixed Culture_origine strings: first crop in crop, rest in intercrops.
+# "Jardin mahorais" alone -> crop = "unknown", intercropped = TRUE.
+# on_farm FALSE only for Agriculteur "Station" or "Lycée agricole".
 
-## NEW
-# weed_family_: botanical family of the weed species
-# crop / intercrops values not in terminag: "ylang-ylang" (Cananga odorata),
-#   "sugar apple" (Annona squamosa, "pomme cannelle"), "litsea" (Litsea glutinosa).
+## NEW VARIABLES
+# weed_family: botanical family of the weed species
+
+## NEW VALUES
+# crop / intercrops: ylang-ylang (Cananga odorata), sugar apple (Annona squamosa),
+# litsea (Litsea glutinosa)
 
 ## MISSING
 # yield, yield_moisture, yield_part, planting_date, harvest_date.
 
 ## NOTES
-# 476 weed surveys across Mayotte (2019-2020) in food crops, orchards, market
-# gardening, pineapple, pastures, and fallows. Wide table `d` holds plot-level
-# factors; `long` holds 6,757 species x plot presence records with full Latin
-# names and families from sheet "Mayotte 2019 2020" and cover (%) from the 1-9
-# abundance scale.
+# 476 weed surveys across Mayotte (2019-2020). d = plot factors; long = 6757
+# species x plot presence records with Latin names/families and cover %.
 
 ## NOT PROCESSED
-# Facteurs: Auteur, Num_Relevé, Période, Zone, Climat, Agriculteur (used only
-# for `on_farm`), SdC, SdC regroupe (redundant with `Type_culture` -> `land_use`).
-# Duplicate text exports (MAY-MAR-2020-DIV-AD-FLO.txt, -FAC.txt, -PA-FLO.txt)
-# and documentation (MAY-MAR-2020-DIV-AD-DOC.txt, sheet "Méta données").
-
+# Facteurs: Auteur, Num_Relevé, Période, Zone, Climat, SdC, SdC regroupe.
+# Duplicate txt exports and Méta Données sheet.
 
 carob_script <- function(path) {
 
@@ -56,8 +47,8 @@ Study of weed communities composition and abundance in different cropping system
 		response_vars = "weed_cover;weed_species;weed_species_cover",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0
 	)
@@ -69,7 +60,7 @@ Study of weed communities composition and abundance in different cropping system
 
 	get_row <- function(label) unname(unlist(r1[r1[[1]] == label, -1]))
 
-	## 1-9 abundance scale to % cover (MAY-MAR-2020-DIV-AD-DOC.txt)
+	# 1-9 abundance scale to % cover (MAY-MAR-2020-DIV-AD-DOC.txt)
 	rating_to_cover <- c(1, 7, 15, 30, 50, 70, 85, 93, 100)
 
 	crop_map <- c(
@@ -202,6 +193,7 @@ Study of weed communities composition and abundance in different cropping system
 	sais <- trimws(as.character(get_row("Saison")))
 	agr <- trimws(as.character(get_row("Agriculteur")))
 	enh <- as.integer(as.numeric(get_row("Enherbement")))
+	irr <- tolower(trimws(as.character(get_row("Irrigation"))))
 
 	d <- data.frame(
 		trial_id = names(r1)[-1],
@@ -216,8 +208,8 @@ Study of weed communities composition and abundance in different cropping system
 		previous_crop = cp$previous_crop,
 		land_use = unname(lu_map[tolower(trimws(as.character(get_row("Type_culture"))))]),
 		flooded = grepl("inond", tolower(src)),
-		irrigated = FALSE,
-		irrigation_method = "none",
+		irrigated = irr != "pluvial",
+		irrigation_method = ifelse(irr == "pluvial", "none", NA_character_),
 		weed_cover = rating_to_cover[match(enh, 1:9)],
 		stress = "weeds",
 		on_farm = !(agr %in% c("Station", "Lycée agricole")),
@@ -236,7 +228,7 @@ Study of weed communities composition and abundance in different cropping system
 	spp <- data.frame(
 		code = trimws(as.character(r3[[3]][k])),
 		weed_species = trimws(as.character(r3[[1]][k])),
-		weed_family_ = trimws(as.character(r3[[2]][k]))
+		weed_family = trimws(as.character(r3[[2]][k]))
 	)
 	spp <- spp[!duplicated(spp$code), ]
 

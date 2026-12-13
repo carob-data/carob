@@ -2,36 +2,36 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# 1. Neem seed oil doses ("dose 1", "dose 2", "dose 3") have no concentrations or application rates in the dataset or dictionary.
-# 2. No site name or plot-level GPS is given; coordinates (3.84803 N, 11.50208 E, Yaoundé) come from CKAN coverage metadata.
-# 3. Eight aphid columns (outer/inner apterous/alate turnip and cabbage aphids) only take integer values 1-5 (never 0) and IncTurnAphids/InCabAph = 0 whenever their sum equals 4, showing they are 1-5 abundance scores (1 = absent) rather than raw counts; stored in pest_severity with severity_scale = "1-5". Confirm scale definition.
-# 4. Outnbre_de_chenilles_processionnaires is mapped to "Spodoptera" following the dictionary ("Number of spodopterans"), though the French column name means processionary caterpillars.
-# 5. Entomopathogen counts include large spikes (100, 120, 200, 1000, 1001, 1100); left as recorded.
-# 6. Two duplicate plant-number entries exist (SN 56 & 59, week 1 chou dose 3 bloc 2 plant 1; SN 1561 & 1571, week 10 chou dose 1 bloc 4 plant 1); 29 rows in kale control block 4 have NA for all counts.
+# Neem seed oil doses ("dose 1"-"dose 3") have no concentrations or rates in the dataset or dictionary.
+# Confirm exact IITA trial pad; Nkolbisson station coords used (geo_from_source = FALSE).
+# Eight aphid columns only take integers 1-5 (never 0) and IncTurnAphids/InCabAph = 0 when their sum equals 4 — stored as pest_severity with severity_scale = "1-5"; confirm scale definition.
+# Outnbre_de_chenilles_processionnaires mapped to "Spodoptera" per dictionary ("Number of spodopterans"), though French name means processionary caterpillars.
+# Entomopathogen counts include large spikes (100–1100); left as recorded.
+# Two duplicate plant-number entries (SN 56 & 59; SN 1561 & 1571); 29 rows in kale control block 4 have NA for all counts.
 
-## NEW
-# insecticide_dose_: neem seed oil dose level ("dose 1", "dose 2", "dose 3", "none"; concentration not reported)
-# plant_number_: sampled plant index within plot (1-5)
-# leaf_number_: number of leaves per sampled plant (nbre_de_feuilles)
-# leaf_position_: leaf position sampled ("outer" or "inner")
-# insect_stage_: life stage or observation type ("apterous", "alate", "larva", "pupa", "damage")
-# organism_role_: ecological role ("pest", "predator", "pathogen")
-# pest_species values not in terminag: Hellula, Plutella, turnip aphid, cabbage aphid, Spodoptera, snail, looper, entomopathogen
+## NEW VARIABLES
+# insecticide_dose: neem seed oil dose level ("dose 1", "dose 2", "dose 3", "none"; concentration not reported)
+# plant_number: sampled plant index within plot (1-5)
+# leaf_number: number of leaves per sampled plant (nbre_de_feuilles)
+# leaf_position: leaf position sampled ("outer" or "inner")
+# insect_stage: life stage or observation type ("apterous", "alate", "larva", "pupa", "damage")
+# organism_role: ecological role ("pest", "predator", "pathogen")
+
+## NEW VALUES
+# pest_species: entomopathogen (pathogen counts stored with pest columns for linkage)
 
 ## MISSING
 # yield, yield_moisture, irrigated, planting_date, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer
 
 ## NOTES
-# Weekly plant-level insect pest, predator, and damage observations on cabbage (chou) and kale
-#   in Cameroon (22 Nov 2016 to 18 Feb 2017; 4 blocks x 4 treatments x 2 crops x 5 plants x 13 weeks = 2080 rows).
-# Each row of d is one sampled plant on one observation date; dd (long) holds all outer/inner leaf pest
-#   counts, aphid abundance scores, damage scores, and predator counts linked by record_id.
-# engrais is "fiente" (poultry manure) on every row without a rate. Growth stage was recorded for cabbage only.
+# Weekly plant-level pest, predator, and damage observations on cabbage and kale in Cameroon (22 Nov 2016–18 Feb 2017; 4 blocks × 4 treatments × 2 crops × 5 plants × 13 weeks = 2080 rows).
+# Each d row is one sampled plant on one date; long dd holds outer/inner leaf pest counts, aphid scores, damage scores, and predator counts.
+# engrais is "fiente" (poultry manure) on every row without a rate. Growth stage recorded for cabbage only.
+# Coordinates hard-coded to IITA-Cameroon Nkolbisson; CKAN coverage (3.84803, 11.50208) not used as source GPS.
 
 ## NOT PROCESSED
-# TotalHelula, TotPlutel, TotMchBlch, TotArrreign, TotSyrph, TotChenille, TotChP, TotEsc, TotEntomoP,
-#   IncTotTurnAphids, InTotCabAph, IncTotHelul, IncTotPlut: sums of the outer and inner columns already stored in dd.
-# IncTurnAphids, InCabAph, IncHelul, IncPlut: 0/1 presence flags derived from the counts/scores in dd.
+# TotalHelula, TotPlutel, TotMchBlch, TotArrreign, TotSyrph, TotChenille, TotChP, TotEsc, TotEntomoP, IncTotTurnAphids, InTotCabAph, IncTotHelul, IncTotPlut: sums of outer/inner columns already in dd.
+# IncTurnAphids, InCabAph, IncHelul, IncPlut: 0/1 presence flags derived from counts/scores in dd.
 
 
 carob_script <- function(path) {
@@ -46,24 +46,24 @@ Prelinimary testing of plant extracts as insecticides in organic cultivation
 	group <- "pest_disease"
 	ff <- carobiner::get_data(uri, path, group)
 
-	meta <- carobiner::get_metadata(uri, path, group, major = NA, minor = NA,
+	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
 		data_organization = "IITA",
 		publication = NA,
 		project = "Enhancing horticultural productivity, incomes and livelihoods through integrated management of aphid pests on vegetables in sub-Saharan Africa",
 		design = "RCBD; 4 blocks; 3 neem seed oil doses and untreated control on cabbage and kale; 5 plants per plot sampled weekly",
 		data_type = "experiment",
-		treatment_vars = "insecticide_used;insecticide_dose_",
+		treatment_vars = "insecticide_used;insecticide_dose",
 		response_vars = "pest_incidence;pest_severity;insect_abundance",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
 		carob_effort = 0
 	)
 
 	f <- ff[basename(ff) == "effect-of-neem-seed-oil-at-different-doses-on-insect-pests-of-cabbage.csv"]
-	r <- read.csv(f, check.names = FALSE, fileEncoding = "latin1")
+	r <- read.csv(f, check.names=FALSE, fileEncoding="latin1")
 	stopifnot(names(r)[4] == "culture", names(r)[8] == "bloc", ncol(r) == 56)
 
 	crop <- trimws(r$culture)
@@ -82,13 +82,16 @@ Prelinimary testing of plant extracts as insecticides in organic cultivation
 	d <- data.frame(
 		record_id = seq_len(nrow(r)),
 		trial_id = "1",
-		plot_id = paste(crop, gsub(" ", "_", pest), r$bloc, sep = "_"),
+		plot_id = paste(crop, gsub(" ", "_", pest), r$bloc, sep="_"),
 		country = "Cameroon",
 		adm1 = "Centre",
-		latitude = 3.84803,
-		longitude = 11.50208,
-		geo_from_source = TRUE,
-		date = as.character(as.Date(r[["date_d'obs"]], format = "%d/%m/%Y")),
+		location = "Nkolbisson",
+		latitude = 3.86318,
+		longitude = 11.46177,
+		geo_from_source = FALSE,
+		geo_uncertainty = 5000,
+		geo_source = "IITA-Cameroon Nkolbisson station",
+		date = as.character(as.Date(r[["date_d'obs"]], format="%d/%m/%Y")),
 		order = as.integer(r$semaine),
 		crop = crop,
 		growth_stage = growth,
@@ -96,11 +99,11 @@ Prelinimary testing of plant extracts as insecticides in organic cultivation
 		insecticide_used = pest != "control",
 		# azadirachtin is the active ingredient of neem seed oil
 		insecticide_product = ifelse(pest != "control", "azadirachtin", "none"),
-		insecticide_dose_ = ifelse(pest == "control", "none", pest),
+		insecticide_dose = ifelse(pest == "control", "none", pest),
 		block_id = as.character(r$bloc),
 		rep = as.integer(r$bloc),
-		plant_number_ = as.integer(r$no_de_plante),
-		leaf_number_ = as.integer(r$nbre_de_feuilles),
+		plant_number = as.integer(r$no_de_plante),
+		leaf_number = as.integer(r$nbre_de_feuilles),
 		yield_part = "leaves",
 		OM_used = TRUE,
 		OM_type = "poultry manure",
@@ -109,7 +112,7 @@ Prelinimary testing of plant extracts as insecticides in organic cultivation
 		stress = "pests"
 	)
 
-	make_pest <- function(i, species, position, stage, role, what, scale = NA_character_) {
+	make_pest <- function(i, species, position, stage, role, what, scale=NA_character_) {
 		v <- as.integer(r[[i]])
 		keep <- !is.na(v)
 		n <- sum(keep)
@@ -117,9 +120,9 @@ Prelinimary testing of plant extracts as insecticides in organic cultivation
 			record_id = d$record_id[keep],
 			pest_species = if (role == "predator") rep(NA_character_, n) else rep(species, n),
 			insect_species = if (role == "predator") rep(species, n) else rep(NA_character_, n),
-			leaf_position_ = rep(position, n),
-			insect_stage_ = rep(stage, n),
-			organism_role_ = rep(role, n),
+			leaf_position = rep(position, n),
+			insect_stage = rep(stage, n),
+			organism_role = rep(role, n),
 			pest_incidence = if (what == "count") v[keep] else rep(NA_integer_, n),
 			pest_severity = if (what == "severity") as.character(v[keep]) else rep(NA_character_, n),
 			severity_scale = if (what == "severity") rep(scale, n) else rep(NA_character_, n),
@@ -161,5 +164,5 @@ Prelinimary testing of plant extracts as insecticides in organic cultivation
 		make_pest(39, "entomopathogen", "inner", NA_character_, "pathogen", "count")
 	)
 
-	carobiner::write_files(path, meta, d, long = dd)
+	carobiner::write_files(path, meta, d, long=dd)
 }

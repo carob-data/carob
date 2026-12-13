@@ -2,20 +2,23 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# 1. No plot area is reported, so sampled fruit weight (fruit_weight_, g) cannot be converted to yield (kg/ha). Neem seed oil application rate, concentration, and spray dates are not given.
+# 1. No plot area is reported, so sampled fruit weight (fruit_weight, g) cannot be converted to yield (kg/ha). Neem seed oil application rate, concentration, and spray dates are not given.
 # 2. Both Block (1-4) and Replication (1 or NA) are present; Block is mapped to block_id and Replication to rep. Confirm whether Block should also be used as rep.
 # 3. 42 of 112 rows have NA for fruit count, fruit weight, sieving, replication, and all insect counts (no fruits sampled on that date); all rows are retained.
 # 4. Fruit flies and parasitoids are only identified to genus (Bactrocera sp., Dacus sp., Fopius sp.; dictionary spells "Bractocera").
-# 5. Coordinates (3.84803 N, 11.50208 E) come from the dataset coverage metadata (central Yaounde, ~5 km from IITA Nkolbisson station); confirm exact station coordinates.
+# 5. Exact IITA plot GPS not in the file; station location set to IITA Nkolbisson (geo_from_source = FALSE).
 
-## NEW
-# fruit_number_: number of fruits in the incubated sample (count)
-# fruit_weight_: weight of sampled fruits (g)
-# incubation_: incubation batch number (integer, 1-7)
-# sieving_: evaluation/sieving number (integer; dictionary: N° d'évaluation)
-# insect_sex_: sex of the counted insect ("male" or "female"; NA when unsexed)
-# life_stage_: developmental stage of the counted insect ("adult", "unhatched", "pupa", "empty pupa")
-# pest_species: "Bactrocera", "Dacus" (not yet in values_pest.csv)
+## NEW VARIABLES
+# fruit_number: number of fruits in the incubated sample (count)
+# fruit_weight: weight of sampled fruits (g)
+# incubation: incubation batch number (integer, 1-7)
+# sieving: evaluation/sieving number (integer; dictionary: N° d'évaluation)
+# insect_sex: sex of the counted insect ("male" or "female"; NA when unsexed)
+# life_stage: developmental stage of the counted insect ("adult", "unhatched", "pupa", "empty pupa")
+
+## NEW VALUES
+# insect_species: Fopius (parasitoid genus)
+# insect_species: fruit fly pupae; empty pupae (incubation residues)
 
 ## MISSING
 # yield, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
@@ -48,8 +51,8 @@ Preliminary testing of plant extracts as insecticides in organic cultivation
 		treatment_vars = "crop;insecticide_used;insecticide_product",
 		response_vars = "pest_incidence",
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
 		carob_effort = 0
 	)
@@ -74,12 +77,13 @@ Preliminary testing of plant extracts as insecticides in organic cultivation
 		country = "Cameroon",
 		adm1 = "Centre",
 		adm2 = "Mfoundi",
-		location = "Yaoundé",
+		location = "Nkolbisson",
 		site = trimws(r$site),
-		latitude = 3.84803,
-		longitude = 11.50208,
-		geo_from_source = TRUE,
-		geo_uncertainty = 5000,
+		latitude = 3 + 51.791 / 60,
+		longitude = 11 + 27.706 / 60,
+		geo_from_source = FALSE,
+		geo_uncertainty = 2000,
+		geo_source = "IITA Nkolbisson station",
 		crop = crop,
 		treatment = treatment,
 		insecticide_used = treatment == "neem seed oil",
@@ -87,10 +91,10 @@ Preliminary testing of plant extracts as insecticides in organic cultivation
 		block_id = as.character(r$Block),
 		rep = as.integer(r$Replication),
 		date = date,
-		fruit_number_ = as.integer(r$Nbre_des_fruits),
-		fruit_weight_ = as.numeric(r$Weight_g),
-		incubation_ = as.integer(r$Inccubation),
-		sieving_ = as.integer(r$Sieving),
+		fruit_number = as.integer(r$Nbre_des_fruits),
+		fruit_weight = as.numeric(r$Weight_g),
+		incubation = as.integer(r$Inccubation),
+		sieving = as.integer(r$Sieving),
 		stress = "pests",
 		trial_id = "1",
 		on_farm = FALSE,
@@ -109,8 +113,8 @@ Preliminary testing of plant extracts as insecticides in organic cultivation
 			pest_incidence = as.integer(count[keep]),
 			insect_species = rep(NA_character_, n),
 			insect_abundance = rep(NA_character_, n),
-			insect_sex_ = rep(sex_value, n),
-			life_stage_ = rep(stage, n)
+			insect_sex = rep(sex_value, n),
+			life_stage = rep(stage, n)
 		)
 	}
 
@@ -124,8 +128,8 @@ Preliminary testing of plant extracts as insecticides in organic cultivation
 			pest_incidence = rep(NA_integer_, n),
 			insect_species = rep(species, n),
 			insect_abundance = as.character(as.integer(count[keep])),
-			insect_sex_ = rep(sex_value, n),
-			life_stage_ = rep(stage, n)
+			insect_sex = rep(sex_value, n),
+			life_stage = rep(stage, n)
 		)
 	}
 

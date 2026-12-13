@@ -2,26 +2,24 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# - Coordinates (-6.52471, 35.78784) are a single country-level coverage point from dataset metadata, not farm GPS; no district/village names are provided.
+# - No district/village names or farm GPS; provisional country-level coverage coordinates need human georeferencing.
 # - Confirm whether this dataset corresponds to the on-farm component of Amour et al. (2025, Frontiers in Agronomy, doi:10.3389/fagro.2025.1623632) and verify MandiPlus active ingredients (thiamethoxam + mefenoxam + fludioxonil) and Lecatech active ingredient (Lecanicillium lecanii).
-# - Root weight (Total_Yield) is fresh root weight in grams per plant (stored in root_weight_g_) and cannot be converted to kg/ha without plant spacing or harvested plot area.
+# - Root weight (Total_Yield) is fresh root weight in grams per plant (stored in root_weight) and cannot be converted to kg/ha without plant spacing or harvested plot area.
 # - Data-entry anomalies in yield-data.csv (kept as recorded): row 134 (Farmer BL-1, Plant 14, Imidacloprid + Lecatech) has Total_Infected_Roots = 180 despite Total_Root_Number = 4, Total_Healthy_Roots = 4, and CBSD_Incidence_infected = 0 (likely copied from Stem_Height = 180); row 276 (Farmer AL-2, Plant 6) has Stem_Height = 2 cm.
 # - Disease and mite severity scales are not defined in the data dictionary (likely the standard IITA 1-5 cassava scale, where 1 = no symptoms; CMD severity is 1 on all 10,000 rows).
 # - parasitism-data.csv identifies blocks 1-10 without farmer codes (BL-1 to MS-10) and is therefore kept as separate records rather than joined to the farmer plots.
 
-## NEW
-# plant_number_: sequential plant number sampled within each plot (1-50 in pest/yield data, 1-100 in parasitism data)
-# months_after_planting_: months after planting at assessment (1, 3, 6, 10 from Period; 3 from parasitism Month)
-# stage_: whitefly life stage ("adult" or "nymph")
-# root_weight_g_: fresh root weight per plant (g)
-# root_number_: total storage roots per plant (count)
-# root_healthy_: healthy storage roots per plant (count)
-# root_infected_: CBSD-infected storage roots per plant (count)
-# stem_number_: stems per plant (count)
-# nymphs_healthy_: unparasitized whitefly nymphs per plant (count)
-# nymphs_parasitized_: parasitized whitefly nymphs per plant (count)
-# pest_species: Mononychellus tanajoa
-# insecticide_product: lecanicillium lecanii
+## NEW VARIABLES
+# plant_number: sequential plant number sampled within each plot (1-50 in pest/yield data, 1-100 in parasitism data)
+# months_after_planting: months after planting at assessment (1, 3, 6, 10 from Period; 3 from parasitism Month)
+# stage: whitefly life stage ("adult" or "nymph")
+# root_weight: fresh root weight per plant (g)
+# root_number: total storage roots per plant (count)
+# root_healthy: healthy storage roots per plant (count)
+# root_infected: CBSD-infected storage roots per plant (count)
+# stem_number: stems per plant (count)
+# nymphs_healthy: unparasitized whitefly nymphs per plant (count)
+# nymphs_parasitized: parasitized whitefly nymphs per plant (count)
 
 ## MISSING
 # yield, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
@@ -58,8 +56,8 @@ RTB crops are of strategic importance to the future food security of Africa unde
 		treatment_vars = "insecticide_used;insecticide_product;fungicide_used;fungicide_product",
 		response_vars = "pest_incidence;pest_severity;disease_severity;root_infection;plant_height",
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0
 	)
@@ -100,22 +98,22 @@ RTB crops are of strategic importance to the future food security of Africa unde
 	id1 <- unique(data.frame(
 		hhid = trimws(r1$Farmer),
 		treatment = trt1,
-		plant_number_ = as.integer(r1$Plant)
+		plant_number = as.integer(r1$Plant)
 	))
 	y <- data.frame(
 		hhid = trimws(r2$Farmer),
 		treatment = trt2,
-		plant_number_ = as.integer(r2$Plant),
-		root_weight_g_ = as.numeric(r2$Total_Yield),
-		root_number_ = as.integer(r2$Total_Root_Number),
-		root_healthy_ = as.integer(r2$Total_Healthy_Roots),
-		root_infected_ = as.integer(r2$Total_Infected_Roots),
+		plant_number = as.integer(r2$Plant),
+		root_weight = as.numeric(r2$Total_Yield),
+		root_number = as.integer(r2$Total_Root_Number),
+		root_healthy = as.integer(r2$Total_Healthy_Roots),
+		root_infected = as.integer(r2$Total_Infected_Roots),
 		root_infection = as.numeric(r2$CBSD_Incidence_infected),
 		plant_height = as.numeric(r2$Stem_Height),
-		stem_number_ = as.integer(r2$Stem_Numbers)
+		stem_number = as.integer(r2$Stem_Numbers)
 	)
-	d1 <- merge(id1, y, by = c("hhid", "treatment", "plant_number_"), all = TRUE)
-	d1 <- d1[order(d1$hhid, d1$treatment, d1$plant_number_), ]
+	d1 <- merge(id1, y, by = c("hhid", "treatment", "plant_number"), all = TRUE)
+	d1 <- d1[order(d1$hhid, d1$treatment, d1$plant_number), ]
 	rownames(d1) <- NULL
 	d1$record_id <- seq_len(nrow(d1))
 	d1$trial_id <- d1$hhid
@@ -124,16 +122,16 @@ RTB crops are of strategic importance to the future food security of Africa unde
 	# Long table: repeated observations at 1, 3, 6, 10 MAP for the 2,500 plants in d1
 	map_num <- as.integer(sub("MAP", "", trimws(r1$Period)))
 	key1 <- paste(trimws(r1$Farmer), trt1, as.integer(r1$Plant), sep = "|")
-	key_d1 <- paste(d1$hhid, d1$treatment, d1$plant_number_, sep = "|")
+	key_d1 <- paste(d1$hhid, d1$treatment, d1$plant_number, sep = "|")
 	rec_id <- d1$record_id[match(key1, key_d1)]
 	stopifnot(!any(is.na(rec_id)))
 
 	one <- function(species, stage, incidence, severity, disease, dsev) {
 		data.frame(
 			record_id = rec_id,
-			months_after_planting_ = map_num,
+			months_after_planting = map_num,
 			pest_species = species,
-			stage_ = stage,
+			stage = stage,
 			pest_incidence = incidence,
 			pest_severity = severity,
 			disease = disease,
@@ -141,8 +139,8 @@ RTB crops are of strategic importance to the future food security of Africa unde
 		)
 	}
 	dd <- rbind(
-		one("whitefly", "adult", as.integer(r1$Whitefly_adults), NA_character_, NA_character_, NA_character_),
-		one("whitefly", "nymph", as.integer(r1$Whitefly_nymphs), NA_character_, NA_character_, NA_character_),
+		one("Bemisia tabaci", "adult", as.integer(r1$Whitefly_adults), NA_character_, NA_character_, NA_character_),
+		one("Bemisia tabaci", "nymph", as.integer(r1$Whitefly_nymphs), NA_character_, NA_character_, NA_character_),
 		one("Mononychellus tanajoa", NA_character_, NA_integer_, as.character(r1$Cassava_green_mite_severity), NA_character_, NA_character_),
 		one(NA_character_, NA_character_, NA_integer_, NA_character_, "cassava mosaic", as.character(r1$Cassava_mosaic_disease_severity)),
 		one(NA_character_, NA_character_, NA_integer_, NA_character_, "cassava brown streak", as.character(r1$Cassava_brown_streak_severity))
@@ -156,18 +154,18 @@ RTB crops are of strategic importance to the future food security of Africa unde
 		block_id = as.character(r3$Block),
 		plot_id = paste("parasitism_block", r3$Block, trt3, sep = "_"),
 		treatment = trt3,
-		plant_number_ = as.integer(r3$Plant)
+		plant_number = as.integer(r3$Plant)
 	)
 
 	# Keep parasitism counts in the long table alongside pest/disease counts to avoid duplicate wide/long columns
 	dd3 <- data.frame(
 		record_id = d3$record_id,
-		months_after_planting_ = as.integer(r3$Month),
-		pest_species = "whitefly",
-		stage_ = "nymph",
+		months_after_planting = as.integer(r3$Month),
+		pest_species = "Bemisia tabaci",
+		stage = "nymph",
 		pest_incidence = as.integer(r3$Total_nymphs),
-		nymphs_healthy_ = as.integer(r3$Healthy_nymphs),
-		nymphs_parasitized_ = as.integer(r3$Parasitized_nymphs)
+		nymphs_healthy = as.integer(r3$Healthy_nymphs),
+		nymphs_parasitized = as.integer(r3$Parasitized_nymphs)
 	)
 	dd <- carobiner::bindr(dd, dd3)
 
@@ -180,10 +178,12 @@ RTB crops are of strategic importance to the future food security of Africa unde
 	d$fungicide_product <- ifelse(d$fungicide_used, "mefenoxam; fludioxonil", "none")
 	d$seed_treatment <- seed_trt(d$treatment)
 	d$country <- "Tanzania"
-	# Single country-level coverage coordinate from dataset metadata (no farm GPS)
+	# No farm GPS; provisional Tanzania coverage point pending human georeferencing
 	d$latitude <- -6.52471
 	d$longitude <- 35.78784
-	d$geo_from_source <- TRUE
+	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 400000
+	d$geo_source <- "dataset coverage metadata (country-level)"
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 	d$stress <- "pests;disease"

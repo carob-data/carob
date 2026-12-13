@@ -2,27 +2,27 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# Only the 25-line mean extract (IJPP extract) is provided, not the replicate-level scores for all 160 B-lines summarized in the ANOVA file (160 lines x 5 pathotypes x 3 reps).
-# Greenhouse screening experiment (per AGENTS.md, greenhouse variety-trait screenings are acceptable); no exact sowing date is reported (Dataverse collection window is 2014-06-14 to 2016-11-25).
+# Only 25-line mean extract provided; replicate scores for 160 B-lines × 5 pathotypes × 3 reps not deposited.
+# Greenhouse screening (allowed for variety-trait experiments); sowing date unreported (Dataverse window 2014-2016).
 
-## NEW
-# pathotype_: Magnaporthe/Pyricularia grisea pathotype-isolate code (Pg 45, Pg 53, Pg 56, Pg 118, Pg 119)
-# disease: "blast" (pearl millet foliar blast) not yet in values_disease.csv
-# pathogen: "Pyricularia grisea" (anamorph of Magnaporthe grisea) not yet in values_pathogen.csv
+## NEW VARIABLES
+# pathotype: Magnaporthe/Pyricularia grisea pathotype-isolate code (Pg 45, Pg 53, Pg 56, Pg 118, Pg 119)
+
+## NEW VALUES
+# pathogen: Pyricularia grisea (anamorph of Magnaporthe grisea)
 
 ## MISSING
 # yield, yield_part, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
 
 ## NOTES
-# Greenhouse blast screening of designated pearl millet hybrid seed parents (B-lines) against five Pyricularia grisea pathotype-isolates at ICRISAT Patancheru (BP 07).
-# Associated publication (found via web search, no DOI): Yella Goud et al. (2016), Indian Journal of Plant Protection 44(1): 83-87.
-# Scores are on the standard 1-9 blast severity scale (resistant <= 3; susceptible check ICMB 95444 scores 7-9; resistant check ICMR 06444 scores 1-3).
-# Typo "IICMB 97222" in row 4 of the Excel sheet is corrected to "ICMB 97222" (confirmed in Yella Goud et al. 2016).
-# Coordinates are estimated for ICRISAT Patancheru from the Dataverse Google Maps link (geo_from_source = FALSE, geo_uncertainty = 1000 m).
+# Greenhouse blast screening of pearl millet B-lines vs five Pyricularia grisea isolates at ICRISAT Patancheru (BP 07).
+# Publication (no DOI found): Yella Goud et al. (2016), Indian Journal of Plant Protection 44(1): 83-87.
+# Scores on 1-9 blast scale; typo "IICMB 97222" corrected to "ICMB 97222" (confirmed in paper).
+# Coords: estimated ICRISAT Patancheru station (geo_from_source = FALSE).
 
 ## NOT PROCESSED
-# ANOVA Evaluation of designated hybrid seed parents of Pearl millet for blast resistance.xlsx: ANOVA summary statistics only (DF, SS, MSS, F), not plot observations.
-# IJPP extract ...xlsx: Mean column (arithmetic mean of the five pathotype scores per line).
+# ANOVA ...xlsx: ANOVA summary only (DF, SS, MSS, F), not plot observations.
+# IJPP extract Mean column (mean of five pathotype scores per line).
 
 carob_script <- function(path) {
 
@@ -42,12 +42,11 @@ This database includes the research work carried out on evaluation of 160 Pearl 
 		project = NA,
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "variety;pathotype_",
+		treatment_vars = "variety;pathotype",
 		response_vars = "disease_severity",
-		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 60,
 		carob_effort = 0
 	)
@@ -69,10 +68,10 @@ This database includes the research work carried out on evaluation of 160 Pearl 
 		variety = rep(variety, length(cols)),
 		variety_pedigree = rep(trimws(r$Pedigree), length(cols)),
 		variety_type = rep(vtype, length(cols)),
-		pathotype_ = rep(codes, each = n),
-		disease_severity = as.character(unlist(r[cols]))
+		pathotype = rep(codes, each = n),
+		disease_severity = as.character(unlist(r[cols], use.names = FALSE))
 	)
-	d$treatment <- paste(d$variety, d$pathotype_, sep = "_")
+	d$treatment <- paste(d$variety, d$pathotype, sep = "_")
 	d$crop <- "pearl millet"
 	d$disease <- "blast"
 	d$pathogen <- "Pyricularia grisea"
@@ -82,11 +81,11 @@ This database includes the research work carried out on evaluation of 160 Pearl 
 	d$adm1 <- "Telangana"
 	d$location <- "ICRISAT Patancheru"
 	d$site <- "BP 07"
-	# ICRISAT Patancheru campus coordinates from Dataverse Google Maps link
-	d$longitude <- 78.2720
-	d$latitude <- 17.5182
-	d$geo_uncertainty <- 1000
-	d$geo_source <- "ICRISAT Patancheru (Dataverse Google Maps link)"
+	# Estimated ICRISAT Patancheru station coordinates
+	d$longitude <- 78.275
+	d$latitude <- 17.511
+	d$geo_uncertainty <- 2000
+	d$geo_source <- "gazetteer"
 	d$geo_from_source <- FALSE
 	d$trial_id <- "1"
 	d$on_farm <- FALSE

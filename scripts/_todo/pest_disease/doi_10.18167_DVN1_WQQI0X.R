@@ -2,46 +2,36 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# 1. Exact farm/station coordinates are not in the data files; midpoint of the
-#    Dataverse metadata bounding box in Réunion is used with 30 km uncertainty.
-# 2. The gumming (112 rows = 56 plots x 2) and leaf-scald (108 rows = 54 plots
-#    x 2) files contain two sequential assessments per elementary plot without
-#    a date/cycle column; these are numbered `order = 1` and `2` in file order
-#    (which also resolves an otherwise identical pair of rows for R570-7 in
-#    gumming).
-# 3. The variable description docx for leaf scald copies the gumming wording
-#    by mistake; the leaf scald counts are mapped to `disease = "leaf scald"`.
-# 4. In `leaf_damage`, sampling dates are given for 2016; in `gumming` and
-#    `leaf_scald`, observation years are not given in the CSV files.
+# Exact farm/station coordinates absent; La Mare station used (author should refine).
+# Leaf-scald variable docx copies gumming wording; mapped to disease = leaf scald.
+# Gumming/leaf-scald observation years absent from CSVs; smut has cropping season.
+# Leaf damage and stalk damage are on-farm PTC; disease screens are on-station.
 
-## NEW
-# trap_crop_: perimeter trap crop treatment ("none" or "erianthus")
-# cropping_season_: multi-year sugarcane cropping season (e.g. "2014/2015")
-# damaged_stalks_: number of stalks with borer leaf damage
-# stalks_observed_: number of stalks observed per plot
-# stalk_id_: individual stalk identifier within plot (1-100)
-# internodes_: total number of internodes on the sampled stalk
-# bored_internodes_: number of stem-borer damaged internodes on the stalk
-# bored_stalk_: logical indicator whether the stalk was bored
-# whips_: cumulated number of smut whips per plot
-# rating_0_..rating_5_, rating_5_side_shoots_: stalk counts per symptom rating class (0-5)
-# crop values not in terminag: "erianthus" (Erianthus arundinaceus, clone 28NG7)
-# pest_species values not in terminag: "Chilo sacchariphagus"
-# disease values not in terminag: "gumming", "leaf scald"
+## NEW VARIABLES
+# trap_crop: perimeter trap crop treatment ("none" or "erianthus")
+# cropping_season: multi-year sugarcane cropping season (e.g. "2014/2015")
+# damaged_stalks: number of stalks with borer leaf damage
+# stalks_observed: number of stalks observed per plot
+# stalk_id: individual stalk identifier within plot (1-100)
+# internodes: total number of internodes on the sampled stalk
+# bored_internodes: number of stem-borer damaged internodes on the stalk
+# bored_stalk: logical indicator whether the stalk was bored
+# whips: cumulated number of smut whips per plot
+# rating_0, rating_1, rating_2, rating_3, rating_4, rating_5: stalk counts per class
+# rating_5_side_shoots: stalks with rating 5 and side shoots
+
+## NEW VALUES
+# crop: erianthus (Erianthus arundinaceus, clone 28NG7)
+# pest_species: Chilo sacchariphagus
+# disease: gumming, leaf scald
 
 ## MISSING
 # yield, yield_moisture, yield_part, irrigated, N_fertilizer, P_fertilizer,
 # K_fertilizer, planting_date, harvest_date.
 
 ## NOTES
-# Five raw CSV files from Nibouche et al. (2019, Crop Protection 124: 104877)
-# in Réunion: two on-farm trials testing Erianthus arundinaceus (clone 28NG7)
-# as a perimeter trap crop (PTC) against sugarcane stem borer Chilo
-# sacchariphagus (leaf damage and stalk damage), and three on-station disease
-# screening trials (gumming, leaf scald, smut) comparing 28NG7 with sugarcane
-# cultivars. `disease_incidence` (%) and `pest_severity` (%) are derived from
-# the raw stalk/internode counts, which are also retained.
-
+# Nibouche et al. 2019 (Crop Protection 124: 104877), Réunion. Stalk-level and
+# repeated disease assessments are in long; plot-level summaries in d.
 
 carob_script <- function(path) {
 
@@ -61,11 +51,11 @@ The aim of this study was to determine the efficiency of using Erianthus arundin
 		project = NA,
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "trap_crop_;variety",
-		response_vars = "pest_severity;disease_incidence;bored_internodes_;whips_",
-		carob_LLM = "Gemini 3.1 Pro",
+		treatment_vars = "trap_crop;treatment",
+		response_vars = "pest_severity;disease_incidence;bored_internodes;whips",
+		carob_LLM = "Gemini 4 Neon",
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
+		carob_date = "2026-12-13",
 		carob_completion = 90,
 		carob_effort = 0
 	)
@@ -85,111 +75,146 @@ The aim of this study was to determine the efficiency of using Erianthus arundin
 		}, character(1))
 	}
 
-	## 1. Leaf damage (on-farm PTC validation, 2016)
+	## 1. Leaf damage (on-farm PTC validation, 2016) — plot rows + dated long
 	f1 <- ff[basename(ff) == "Raw_data_for_Nibouche_et_al._2019_Crop_Protection_leaf_damage.csv"]
 	r1 <- read.csv(f1, check.names=FALSE)
+	r1$modality <- trimws(r1$modality)
+	r1$plot_key <- paste(trimws(r1$Rep), r1$modality, sep = "_")
+	u1 <- r1[!duplicated(r1$plot_key), ]
 	d1 <- data.frame(
+		record_id = seq_len(nrow(u1)),
 		trial_id = "leaf_damage",
-		treatment = trimws(r1$modality),
-		crop = ifelse(grepl("erianthus", tolower(r1$modality)), "erianthus", "sugarcane"),
-		variety = ifelse(grepl("erianthus", tolower(r1$modality)), "28NG7", NA_character_),
-		trap_crop_ = ifelse(grepl("control", tolower(r1$modality)), "none", "erianthus"),
-		rep = match(trimws(r1$Rep), LETTERS),
-		plot_id = trimws(r1$Rep),
-		date = parse_date(r1$date),
+		treatment = u1$modality,
+		crop = ifelse(grepl("erianthus", tolower(u1$modality)), "erianthus", "sugarcane"),
+		variety = ifelse(grepl("erianthus", tolower(u1$modality)), "28NG7", NA_character_),
+		trap_crop = ifelse(grepl("control", tolower(u1$modality)), "none", "erianthus"),
+		rep = match(trimws(u1$Rep), LETTERS),
+		plot_id = u1$plot_key,
 		stress = "pests",
 		borer_trial = TRUE,
 		pest_species = "Chilo sacchariphagus",
+		on_farm = TRUE
+	)
+	k1 <- match(r1$plot_key, u1$plot_key)
+	long1 <- data.frame(
+		record_id = d1$record_id[k1],
+		trial_id = "leaf_damage",
+		date = parse_date(r1$date),
 		pest_severity = as.character(round(100 * as.numeric(r1$FA) / as.numeric(r1$nb_stalks), 1)),
 		severity_scale = "%",
-		damaged_stalks_ = as.integer(r1$FA),
-		stalks_observed_ = as.integer(r1$nb_stalks),
-		on_farm = TRUE
+		damaged_stalks = as.integer(r1$FA),
+		stalks_observed = as.integer(r1$nb_stalks)
 	)
 
-	## 2. Stalk damage (on-farm PTC validation, 2014-2016, 100 stalks per plot)
+	## 2. Stalk damage — plot rows + stalk-level long
 	f2 <- ff[basename(ff) == "Raw_data_for_Nibouche_et_al._2019_Crop_Protection_stalk_damage.csv"]
 	r2 <- read.csv(f2, check.names=FALSE)
+	r2$plot_key <- paste(as.integer(r2$year), trimws(as.character(r2$plot)), sep = "_")
+	u2 <- r2[!duplicated(r2$plot_key), ]
 	d2 <- data.frame(
-		trial_id = paste0("stalk_damage_", r2$year),
-		treatment = trimws(r2$modality),
+		record_id = max(d1$record_id) + seq_len(nrow(u2)),
+		trial_id = paste0("stalk_damage_", as.integer(u2$year)),
+		treatment = trimws(u2$modality),
 		crop = "sugarcane",
-		trap_crop_ = ifelse(tolower(trimws(r2$modality)) == "control", "none", "erianthus"),
-		rep = match(trimws(r2$replication), LETTERS),
-		plot_id = trimws(as.character(r2$plot)),
-		date = as.character(as.integer(r2$year)),
+		trap_crop = ifelse(tolower(trimws(u2$modality)) == "control", "none", "erianthus"),
+		rep = match(trimws(u2$replication), LETTERS),
+		plot_id = trimws(as.character(u2$plot)),
+		date = as.character(as.integer(u2$year)),
 		stress = "pests",
 		borer_trial = TRUE,
 		pest_species = "Chilo sacchariphagus",
-		pest_severity = as.character(round(100 * as.numeric(r2$bored_inter) / as.numeric(r2$internodes), 1)),
-		severity_scale = "%",
-		stalk_id_ = as.integer(r2$stalk),
-		internodes_ = as.integer(r2$internodes),
-		bored_internodes_ = as.integer(r2$bored_inter),
-		bored_stalk_ = as.logical(r2$bored_stalk),
 		on_farm = TRUE
 	)
+	k2 <- match(r2$plot_key, u2$plot_key)
+	long2 <- data.frame(
+		record_id = d2$record_id[k2],
+		trial_id = d2$trial_id[k2],
+		date = as.character(as.integer(r2$year)),
+		stalk_id = as.integer(r2$stalk),
+		internodes = as.integer(r2$internodes),
+		bored_internodes = as.integer(r2$bored_inter),
+		bored_stalk = as.logical(r2$bored_stalk),
+		pest_severity = as.character(round(100 * as.numeric(r2$bored_inter) / as.numeric(r2$internodes), 1)),
+		severity_scale = "%"
+	)
 
-	## 3-5. On-station disease screening trials (28NG7 = Erianthus arundinaceus; others = sugarcane)
-	read_disease <- function(file, trial, dis_name) {
+	## 3-4. Gumming / leaf scald — one plot row; repeated assessments in long
+	read_disease_ratings <- function(file, trial, dis_name, id0) {
 		r <- read.csv(file, check.names=FALSE)
 		cv <- trimws(as.character(r$cultivar))
+		r$plot_id <- trimws(as.character(r$elementary_plot))
+		u <- r[!duplicated(r$plot_id), ]
+		n_plots <- nrow(u)
 		out <- data.frame(
+			record_id = id0 + seq_len(n_plots),
 			trial_id = trial,
-			treatment = cv,
-			crop = ifelse(cv == "28NG7", "erianthus", "sugarcane"),
-			variety = cv,
-			trap_crop_ = "none",
-			rep = as.integer(r$block),
+			treatment = trimws(as.character(u$cultivar)),
+			crop = ifelse(trimws(as.character(u$cultivar)) == "28NG7", "erianthus", "sugarcane"),
+			variety = trimws(as.character(u$cultivar)),
+			trap_crop = "none",
+			rep = as.integer(u$block),
+			plot_id = u$plot_id,
 			stress = "disease",
 			disease = dis_name,
 			on_farm = FALSE
 		)
-		if ("elementary_plot" %in% names(r)) {
-			out$plot_id <- trimws(as.character(r$elementary_plot))
-			n_plots <- length(unique(out$plot_id))
-			if (nrow(r) == 2 * n_plots) {
-				out$order <- rep(1:2, each=n_plots)
-			}
+		ord <- ave(seq_len(nrow(r)), r$plot_id, FUN = seq_along)
+		rcols <- grep("^rating_", names(r), value=TRUE)
+		tot <- rowSums(r[, rcols, drop=FALSE], na.rm=TRUE)
+		symp <- tot - as.numeric(r$rating_0)
+		k <- match(r$plot_id, u$plot_id)
+		lng <- data.frame(
+			record_id = out$record_id[k],
+			trial_id = trial,
+			order = as.integer(ord),
+			disease_incidence = as.character(round(100 * symp / tot, 2)),
+			severity_scale = "0-5"
+		)
+		for (rc in rcols) {
+			lng[[rc]] <- as.integer(r[[rc]])
 		}
-		if ("year" %in% names(r)) {
-			out$cropping_season_ <- trimws(as.character(r$year))
-			out$date <- substr(out$cropping_season_, 1, 4)
-		}
-		if ("whips" %in% names(r)) {
-			out$whips_ <- as.integer(r$whips)
-		}
-		if ("rating_0" %in% names(r)) {
-			rcols <- grep("^rating_", names(r), value=TRUE)
-			tot <- rowSums(r[, rcols, drop=FALSE], na.rm=TRUE)
-			symp <- tot - as.numeric(r$rating_0)
-			out$disease_incidence <- as.character(round(100 * symp / tot, 2))
-			out$severity_scale <- "0-5"
-			for (rc in rcols) {
-				out[[paste0(rc, "_")]] <- as.integer(r[[rc]])
-			}
-		}
-		out
+		list(d = out, long = lng)
 	}
 
 	f3 <- ff[basename(ff) == "Raw_data_for_Nibouche_et al._2019_Crop_Protection_gumming.csv"]
 	f4 <- ff[basename(ff) == "Raw_data_for_Nibouche_et_al._2019_Crop_Protection_leaf_scald.csv"]
+	g3 <- read_disease_ratings(f3, "gumming", "gumming", max(d2$record_id))
+	g4 <- read_disease_ratings(f4, "leaf_scald", "leaf scald", max(g3$d$record_id))
+
+	## 5. Smut (one assessment per plot x cropping season)
 	f5 <- ff[basename(ff) == "Raw_data_for_Nibouche_et_al._2019_Crop_Protection_smut.csv"]
+	r5 <- read.csv(f5, check.names=FALSE)
+	cv5 <- trimws(as.character(r5$cultivar))
+	d5 <- data.frame(
+		record_id = max(g4$d$record_id) + seq_len(nrow(r5)),
+		trial_id = "smut",
+		treatment = cv5,
+		crop = ifelse(cv5 == "28NG7", "erianthus", "sugarcane"),
+		variety = cv5,
+		trap_crop = "none",
+		rep = as.integer(r5$block),
+		plot_id = paste(cv5, as.integer(r5$block), trimws(as.character(r5$year)), sep = "_"),
+		cropping_season = trimws(as.character(r5$year)),
+		date = substr(trimws(as.character(r5$year)), 1, 4),
+		stress = "disease",
+		disease = "smut",
+		whips = as.integer(r5$whips),
+		on_farm = FALSE
+	)
 
-	d3 <- read_disease(f3, "gumming", "gumming")
-	d4 <- read_disease(f4, "leaf_scald", "leaf scald")
-	d5 <- read_disease(f5, "smut", "smut")
-
-	d <- carobiner::bindr(d1, d2, d3, d4, d5)
+	d <- carobiner::bindr(d1, d2, g3$d, g4$d, d5)
+	long <- carobiner::bindr(long1, long2, g3$long, g4$long)
 
 	d$country <- "Réunion"
-	## Midpoint of Dataverse geographicBoundingBox (55.291..55.598 E, -21.346..-20.911 S)
-	d$latitude <- -21.128
-	d$longitude <- 55.445
-	d$geo_uncertainty <- 30000
-	d$geo_source <- "Dataverse metadata geographicBoundingBox midpoint (Réunion)"
+	# CIRAD La Mare station (on-station screens); also applied to on-farm PTC as approx.
+	d$location <- "Sainte-Marie"
+	d$site <- "Station expérimentale de La Mare"
+	d$latitude <- -20.896
+	d$longitude <- 55.533
+	d$geo_uncertainty <- ifelse(d$on_farm, 30000, 2000)
+	d$geo_source <- "SOERE PRO / CIRAD La Mare, Sainte-Marie (on-farm sites approximate)"
 	d$geo_from_source <- FALSE
 	d$is_survey <- FALSE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, long = long)
 }

@@ -11,9 +11,8 @@
 # - In UBKV 2016 and Rangpur 2016 (TGW only), Excel formulas returned 0 where raw measurement cells were empty; those formula zeros are set to NA.
 # - Excel autofill date drags (+1 day per row across all 45-60 rows) occur in planting_date for RARS-Nepal 2016 (starting 2016-07-27) and harvest_date for Dhanusha 2015 (starting 2015-11-06) and Dinajpur 2016 (starting 2016-10-16); corrected to the first date of each series.
 
-## NEW
-# dry_weed_biomass_: oven-dry weed biomass at harvest (kg/ha).
-# herbicide_product: "ethoxysulfuron" is not yet in values_herbicides.csv.
+## NEW VARIABLES
+# dry_weed_biomass: oven-dry weed biomass at harvest (kg/ha).
 
 ## NOTES
 # On-station dry direct-seeded aman rice herbicide trials under SRFSI (2015 and 2016) across seven research stations in Bangladesh, India, and Nepal (12 workbooks, 572 plots).
@@ -45,10 +44,10 @@ Dry direct-seeded rice herbicide trials on research stations, comparing pre-emer
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "herbicide_product;weeding_done",
-		response_vars = "yield;dmy_residue;plant_height;seed_weight;dry_weed_biomass_",
+		response_vars = "yield;dmy_residue;plant_height;seed_weight;dry_weed_biomass",
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 70,
 		carob_effort = 0
 	)
@@ -451,7 +450,7 @@ Dry direct-seeded rice herbicide trials on research stations, comparing pre-emer
 			spike_density = pan_m2,
 			grains_per_spike = g_pan,
 			maturity_days = mat_d,
-			dry_weed_biomass_ = weed_dry,
+			dry_weed_biomass = weed_dry,
 			stress = "weeds",
 			on_farm = FALSE,
 			is_survey = FALSE

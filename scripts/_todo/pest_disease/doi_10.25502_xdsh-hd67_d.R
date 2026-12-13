@@ -2,18 +2,17 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# - Genotype "I090521" appears twice at every location and sampling time (30 plants each) with two different fixed Hairiness scores (2 vs 4), indicating one of the two entries is likely a mislabeled genotype (12 genotypes total per site, 360 plants per site-time). Both entries are kept distinct via plot_id and leaf_hairiness_.
+# - Genotype "I090521" appears twice at every location and sampling time (30 plants each) with two different fixed Hairiness scores (2 vs 4), indicating one of the two entries is likely a mislabeled genotype (12 genotypes total per site, 360 plants per site-time). Both entries are kept distinct via plot_id and leaf_hairiness.
 # - CGM_Sev (observed 2-4) and Hairiness (observed 2-4) scales are not defined in the data dictionary (likely standard IITA 1-5 scales).
 # - At Bambui, Foumbot, and Meyomessala, two different MAP ages (3MAP with 9MAP or 6MAP) were both recorded in January 2017, indicating two planting cohorts at those sites; planting dates are not reported.
 # - Meyomessala January 6MAP has only 200 rows (7 genotypes, with 20 plants for I071026) instead of 360.
 
-## NEW
-# aez_: Cameroon agroecological zone code (AEZII, AEZIII, AEZIV, AEZV)
-# leaf_hairiness_: shoot/leaf pubescence score (values 2, 3, or 4; scale not specified)
-# months_after_planting_: months after planting at assessment (3, 6, or 9)
-# plant_number_: sequential plant number sampled per block (1-10)
-# typhlodromalus_present_: logical presence/absence of the predatory mite Typhlodromalus aripo on the plant
-# pest_species: Mononychellus tanajoa
+## NEW VARIABLES
+# aez: Cameroon agroecological zone code (AEZII, AEZIII, AEZIV, AEZV)
+# leaf_hairiness: shoot/leaf pubescence score (values 2, 3, or 4; scale not specified)
+# months_after_planting: months after planting at assessment (3, 6, or 9)
+# plant_number: sequential plant number sampled per block (1-10)
+# typhlodromalus_present: logical presence/absence of the predatory mite Typhlodromalus aripo on the plant
 
 ## MISSING
 # yield, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
@@ -52,8 +51,8 @@ Biological control of Mononychellus tanajoa.
 		treatment_vars = "variety",
 		response_vars = "pest_incidence;pest_severity",
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0
 	)
@@ -83,14 +82,14 @@ Biological control of Mononychellus tanajoa.
 	d <- unique(data.frame(
 		trial_id = trial_id,
 		location = loc,
-		aez_ = aez,
+		aez = aez,
 		block_id = blk,
 		plot_id = plot_id,
 		variety = var,
 		treatment = var,
-		leaf_hairiness_ = hair
+		leaf_hairiness = hair
 	))
-	d <- d[order(d$trial_id, d$variety, d$leaf_hairiness_, d$block_id), ]
+	d <- d[order(d$trial_id, d$variety, d$leaf_hairiness, d$block_id), ]
 	rownames(d) <- NULL
 	d$record_id <- seq_len(nrow(d))
 
@@ -119,12 +118,12 @@ Biological control of Mononychellus tanajoa.
 	dd <- data.frame(
 		record_id = rec_id,
 		date = obs_date,
-		months_after_planting_ = map_num,
-		plant_number_ = as.integer(r$Plant_number),
+		months_after_planting = map_num,
+		plant_number = as.integer(r$Plant_number),
 		pest_species = "Mononychellus tanajoa",
 		pest_incidence = as.integer(r$CGM_Abundance),
 		pest_severity = as.character(r$CGM_Sev),
-		typhlodromalus_present_ = r$T_aripo == 1L
+		typhlodromalus_present = r$T_aripo == 1L
 	)
 
 	carobiner::write_files(path, meta, d, long = dd)

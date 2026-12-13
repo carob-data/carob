@@ -2,57 +2,45 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# 1. Nicaglobale.xlsx repeats each of the 49 plots 4 times (Cartesian product of
-#    April and October fruit-count subsets); plot-level environmental attributes
-#    are identical across the 4 rows and are deduplicated by plot_id, while full
-#    tree-level CBB fruit counts come from brocaarbre.csv.
-# 2. Spatial coordinates X and Z in Nicaglobale.xlsx are UTM Zone 16N (WGS84,
-#    EPSG:32616) easting/northing in meters and are converted to WGS84 longitude
-#    and latitude (landing within El Tuma - La Dalia, Matagalpa, Nicaragua).
-# 3. Three (plant_id, date) pairs appear twice in antarbre.xlsx with differing
-#    ant counts; visit_ distinguishes them.
-# 4. brocaarbre.csv mixes capitalized and lowercase farm_id labels; these are
-#    standardized to title case.
+# Nicaglobale.xlsx repeats each of 49 plots 4 times; deduplicated by plot_id.
+# Spatial X/Z are UTM Zone 16N (EPSG:32616); converted to WGS84 lon/lat.
+# Three (plant_id, date) pairs duplicated in antarbre; visit distinguishes them.
+# brocaarbre.csv farm_id case mixed; standardized to title case.
 
-## NEW
-# farm_practice_: coffee farm management system (Conventional, Organic, Sustainable)
-# shade_: mean canopy shade cover in 2017 (%)
-# shade_tree_species_: central shade tree species in plot
-# shade_tree_richness_: shade tree species richness in plot (count)
-# shade_tree_dbh_sum_: sum of shade tree diameters at breast height in plot (m)
-# shade_tree_basal_area_: total shade tree basal area in plot (m2)
-# coffee_age_: mean age of coffee plants in plot (years)
-# tmin_mean_: mean plot minimum air temperature (deg C)
-# tmax_mean_: mean plot maximum air temperature (deg C)
-# temp_diurnal_range_: diurnal temperature range 06:00-18:00 on 9-10 Jul 2017 (deg C)
-# cbb_trap_count_: coffee berry borers trapped in 6 days in April 2018 (count/plot)
-# cbb_berry_damage_: sum of CBB berry damage scores on 100 berries in Oct 2018
-# cbb_berry_presence_: % of berries containing CBB inside in Oct 2018 (%)
-# berry_weight_100_: weight of 100 coffee berries (g)
-# plant_id_: sampled tree identifier within plot
-# fruits_sampled_: number of mature coffee fruits sampled on tree
-# visit_: sampling visit index for duplicate tree-date entries in antarbre
-# pest_species value not yet in terminag: Hypothenemus hampei
+## NEW VARIABLES
+# farm_practice: coffee farm management system (Conventional, Organic, Sustainable)
+# shade: mean canopy shade cover in 2017 (%)
+# shade_tree_species: central shade tree species in plot
+# shade_tree_richness: shade tree species richness in plot (count)
+# shade_tree_dbh_sum: sum of shade tree DBH in plot (m)
+# shade_tree_basal_area: total shade tree basal area in plot (m2)
+# coffee_age: mean age of coffee plants in plot (years)
+# tmin_mean: mean plot minimum air temperature (deg C)
+# tmax_mean: mean plot maximum air temperature (deg C)
+# temp_diurnal_range: diurnal temperature range 06:00-18:00 on 9-10 Jul 2017 (deg C)
+# cbb_trap_count: coffee berry borers trapped in 6 days in April 2018 (count/plot)
+# cbb_berry_damage: sum of CBB berry damage scores on 100 berries in Oct 2018
+# cbb_berry_presence: % of berries containing CBB inside in Oct 2018 (%)
+# berry_weight_100: weight of 100 coffee berries (g)
+# plant_id: sampled tree identifier within plot
+# fruits_sampled: number of mature coffee fruits sampled on tree
+# visit: sampling visit index for duplicate tree-date entries in antarbre
+
+## NEW VALUES
+# pest_species: Hypothenemus hampei
 
 ## MISSING
 # yield, yield_part, yield_moisture, irrigated, planting_date, harvest_date,
 # N_fertilizer, P_fertilizer, K_fertilizer.
 
 ## NOTES
-# Coffee agroforestry pest-regulation survey across 49 plots in 3 farms
-# (Conventional, Organic, Sustainable) in El Tuma - La Dalia, Matagalpa,
-# Nicaragua (2017-2018; Bagny Beilhe et al. 2020). Wide table d holds plot-level
-# agroforestry, microclimate, and CBB summary variables (Nicaglobale.xlsx); long
-# holds tree-level CBB fruit infestation (brocaarbre.csv) and predatory ant counts
-# (antarbre.xlsx, stored in insect_species / insect_abundance) linked by record_id.
+# Coffee agroforestry CBB survey, 49 plots in 3 farms, El Tuma - La Dalia,
+# Matagalpa, Nicaragua (2017-2018; Bagny Beilhe et al. 2020). density is plant
+# count per ~153 m2 circular plot. Ants stored as insect_species/insect_abundance.
 
 ## NOT PROCESSED
-# Nicaglobale.xlsx: derived diversity indices (Simpglob2/3, shanglob2/3, shan_tree),
-# aggregated ant counts/ratios (redundant with antarbre.xlsx), April/October fruit
-# summaries (redundant with brocaarbre.csv), fruiting branch counts (n_rmfruct17,
-# n_ndfruct17, n_rmmort17).
-# Script_BagnyBeilhe_et_al_2020.R, ExplicationNicaglobal.docx, Readme.txt:
-# analysis script and documentation.
+# Nicaglobale diversity indices and aggregated ant/fruit summaries (redundant).
+# Script_BagnyBeilhe_et_al_2020.R, ExplicationNicaglobal.docx, Readme.txt.
 
 carob_script <- function(path) {
 
@@ -76,8 +64,8 @@ Données collectées à La Dalia, Nicaragua, de 2017 à 2018. Données issues de
 		response_vars = "pest_incidence;insect_species;insect_abundance",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0
 	)
@@ -123,7 +111,7 @@ Données collectées à La Dalia, Nicaragua, de 2017 à 2018. Données issues de
 
 	ll <- utm16n_to_lonlat(as.numeric(u1$X), as.numeric(u1$Z))
 	farm_clean <- carobiner::fix_name(trimws(as.character(u1$farm_id)), "title")
-	plot_r <- 7 # 7 m radius circular plot (~153.9 m2; Script_BagnyBeilhe_et_al_2020.R uses 153 m2)
+	plot_r <- 7 # 7 m radius circular plot (~153.9 m2)
 
 	d <- data.frame(
 		record_id = seq_len(nrow(u1)),
@@ -136,23 +124,24 @@ Données collectées à La Dalia, Nicaragua, de 2017 à 2018. Données issues de
 		latitude = round(ll$latitude, 6),
 		geo_from_source = TRUE,
 		crop = "coffee",
-		farm_practice_ = farm_clean,
+		farm_practice = farm_clean,
 		plot_area = round(pi * plot_r^2, 1),
+		# density = coffee plants per circular plot (~153 m2)
 		plant_density = round(as.numeric(u1$density) / 153 * 10000),
 		tree_density = round(as.numeric(u1$nbtree1) / (pi * plot_r^2) * 10000),
-		shade_ = as.numeric(u1$shade),
-		shade_tree_species_ = gsub("_", " ", trimws(as.character(u1$tree_id)), fixed = TRUE),
-		shade_tree_richness_ = as.integer(as.numeric(u1$richesp)),
-		shade_tree_dbh_sum_ = as.numeric(u1$DBH),
-		shade_tree_basal_area_ = as.numeric(u1$treesurface),
-		coffee_age_ = as.numeric(u1$age),
-		tmin_mean_ = as.numeric(u1$temp_min),
-		tmax_mean_ = as.numeric(u1$temp_max),
-		temp_diurnal_range_ = as.numeric(u1$Ampli),
-		cbb_trap_count_ = as.numeric(u1$Broca),
-		cbb_berry_damage_ = as.numeric(u1$damage),
-		cbb_berry_presence_ = as.numeric(u1$presence),
-		berry_weight_100_ = as.numeric(u1$weight),
+		shade = as.numeric(u1$shade),
+		shade_tree_species = gsub("_", " ", trimws(as.character(u1$tree_id)), fixed = TRUE),
+		shade_tree_richness = as.integer(as.numeric(u1$richesp)),
+		shade_tree_dbh_sum = as.numeric(u1$DBH),
+		shade_tree_basal_area = as.numeric(u1$treesurface),
+		coffee_age = as.numeric(u1$age),
+		tmin_mean = as.numeric(u1$temp_min),
+		tmax_mean = as.numeric(u1$temp_max),
+		temp_diurnal_range = as.numeric(u1$Ampli),
+		cbb_trap_count = as.numeric(u1$Broca),
+		cbb_berry_damage = as.numeric(u1$damage),
+		cbb_berry_presence = as.numeric(u1$presence),
+		berry_weight_100 = as.numeric(u1$weight),
 		stress = "pests",
 		on_farm = TRUE,
 		is_survey = TRUE
@@ -165,14 +154,14 @@ Données collectées à La Dalia, Nicaragua, de 2017 à 2018. Données issues de
 	l_cbb <- data.frame(
 		record_id = d$record_id[k2],
 		trial_id = d$trial_id[k2],
-		plant_id_ = trimws(as.character(r2$plant_id)),
+		plant_id = trimws(as.character(r2$plant_id)),
 		date = month_year(trimws(as.character(r2$date))),
 		pest_species = "Hypothenemus hampei",
 		pest_incidence = as.integer(r2$fruit_CBB),
-		fruits_sampled_ = as.integer(r2$fruit_nb)
+		fruits_sampled = as.integer(r2$fruit_nb)
 	)
 
-	## Tree-level ant observations (antarbre.xlsx; predatory/arboreal insects, not pests)
+	## Tree-level ant observations (predatory/arboreal insects, not pests)
 	f3 <- ff[basename(ff) == "antarbre.xlsx"]
 	r3 <- carobiner::read.excel(f3, sheet = "antarbre")
 	visit <- ave(seq_len(nrow(r3)), r3$plant_id, r3$date, FUN = seq_along)
@@ -184,9 +173,9 @@ Données collectées à La Dalia, Nicaragua, de 2017 à 2018. Données issues de
 	l_ant <- data.frame(
 		record_id = rep(d$record_id[k3], ncol(spp)),
 		trial_id = rep(d$trial_id[k3], ncol(spp)),
-		plant_id_ = rep(trimws(as.character(r3$plant_id)), ncol(spp)),
+		plant_id = rep(trimws(as.character(r3$plant_id)), ncol(spp)),
 		date = rep(month_year(trimws(as.character(r3$date))), ncol(spp)),
-		visit_ = rep(as.integer(visit), ncol(spp)),
+		visit = rep(as.integer(visit), ncol(spp)),
 		insect_species = rep(gsub("_", " ", names(spp), fixed = TRUE), each = n),
 		insect_abundance = as.character(as.integer(unlist(spp, use.names = FALSE)))
 	)

@@ -2,32 +2,21 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# 1. Abstract states 140 surveys (2011-2014) and 389 species, whereas
-#    `Facteurs` and `CDI-AWA-2011-VIV-AD-DOC.txt` have 240 plots (all dated
-#    2011 in `Facteurs`) and `Floristique` has 366 species.
-# 2. Per-plot crop species are not recorded (`Culture_origine = "vivrier"`,
-#    generic food crops; abstract mentions cassava, maize, okra), so `crop` is
-#    set to `"unknown"` with `land_use = "food crops"`.
-# 3. Coordinates are not in the source; midpoint of Dimbokro and Bongouanou is
-#    used with 30 km uncertainty.
-# 4. Three EPPO codes in `Floristique` (DAGWE, MZUBN, SCPRU) do not appear in
-#    sheet "Données d'origine" and are retained as codes in `weed_species`.
+# Abstract says 140 surveys / 389 spp; data have 240 plots (2011) and 366 spp.
+# Crop species unrecorded (Culture_origine = vivrier); crop = "unknown".
+# Coordinates approximated as Dimbokro-Bongouanou midpoint (30 km uncertainty).
+# Three EPPO codes (DAGWE, MZUBN, SCPRU) lack Latin names; kept as codes.
 
 ## MISSING
 # yield, yield_moisture, yield_part, weed_cover, planting_date, harvest_date.
 
 ## NOTES
-# 240 on-farm weed surveys in rainfed extensive food crops in the
-# Dimbokro-Bongouanou area (Center-East Côte d'Ivoire, 2011-2014). Wide table
-# `d` holds plot-level metadata; `long` holds species x plot weed cover (%)
-# converted from the 1-9 scale with Latin names from "Données d'origine".
+# 240 on-farm weed surveys in rainfed food crops, Dimbokro-Bongouanou area
+# (Center-East Côte d'Ivoire). d = plot metadata; long = species cover %.
 
 ## NOT PROCESSED
-# Facteurs: Auteur, Type_culture (all vivrier), Intensification (all extensif),
-# Climat (all tropical). Duplicate text exports (CDI-AWA-2011-VIV-AD-FLO.txt,
-# -FAC.txt, -PA-FLO.txt) and documentation (CDI-AWA-2011-VIV-AD-DOC.txt,
-# sheet "Méta données").
-
+# Facteurs: Auteur, Type_culture, Intensification, Climat (constants).
+# Duplicate txt exports and Méta Données sheet.
 
 carob_script <- function(path) {
 
@@ -51,8 +40,8 @@ Inventory of weeds of food crops (cassava, maize, okra) in the Center-East of C�
 		response_vars = "weed_species;weed_species_cover",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0
 	)
@@ -64,8 +53,10 @@ Inventory of weeds of food crops (cassava, maize, okra) in the Center-East of C�
 
 	get_row <- function(label) unname(unlist(r1[r1[[1]] == label, -1]))
 
-	## 1-9 abundance scale to % cover (CDI-AWA-2011-VIV-AD-DOC.txt)
+	# 1-9 abundance scale to % cover (CDI-AWA-2011-VIV-AD-DOC.txt)
 	rating_to_cover <- c(1, 7, 15, 30, 50, 70, 85, 93, 100)
+
+	irr <- tolower(trimws(as.character(get_row("Irrigation"))))
 
 	d <- data.frame(
 		trial_id = names(r1)[-1],
@@ -75,14 +66,14 @@ Inventory of weeds of food crops (cassava, maize, okra) in the Center-East of C�
 		location = trimws(as.character(get_row("Lieu"))),
 		crop = "unknown",
 		land_use = "food crops",
-		irrigated = FALSE,
-		irrigation_method = "none",
+		irrigated = irr != "pluvial",
+		irrigation_method = ifelse(irr == "pluvial", "none", NA_character_),
 		stress = "weeds",
 		on_farm = TRUE,
 		is_survey = TRUE
 	)
 
-	## Midpoint between Dimbokro (6.647, -4.705) and Bongouanou (6.652, -4.204)
+	# Midpoint between Dimbokro (6.647, -4.705) and Bongouanou (6.652, -4.204)
 	d$latitude <- 6.649
 	d$longitude <- -4.455
 	d$geo_uncertainty <- 30000

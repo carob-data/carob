@@ -2,40 +2,28 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# 1. Coordinates are not in the source; georeferenced to the five named zones
-#    in Atsimo-Andrefana (SW Madagascar: Antseva, Manombo Sud, Vineta,
-#    Sakaraha, Ankazoabo) with 15 km uncertainty.
-# 2. Five cells in `Floristique` have values 11 (4 cells) or 22 (1 cell),
-#    outside the 1-9 abundance scale; `weed_species_cover` is set to NA for
-#    those five entries.
-# 3. `Floristique` uses 5-letter Amatrop/EPPO species codes and the dataset
-#    does not include a code-to-Latin-name lookup table (taxonomic reference
-#    is in CIRAD's separate "Reference Weed Flora" dataset).
-# 4. `Intensite_sarclage` category "4 sarclages et plus" is mapped to
-#    `weeding_times = 4` (lower bound).
+# No coordinates in source; five SW Madagascar zone centroids (15 km uncertainty).
+# Five Floristique cells are 11 or 22 (outside 1-9); weed_species_cover set NA.
+# No code-to-Latin lookup; weed_species keeps 5-letter Amatrop/EPPO codes.
+# Intensite_sarclage "4 sarclages et plus" mapped to weeding_times = 4.
 
-## NEW
-# plot_age_: plot cultivation age class ("1-10 years" or ">=11 years")
-# rotation_pattern_: cropping rotation pattern ("monoculture", "crop/fallow", "same crop every 2-4 years")
-# planting_timing_: relative sowing time ("early" or "late")
-# soil_depth_class_: categorical soil depth ("<10 cm", "10-15 cm", ">=15 cm")
-# soil_structure_: qualitative topsoil structure description
+## NEW VARIABLES
+# plot_age: plot cultivation age class ("1-10 years" or ">=11 years")
+# rotation_pattern: cropping rotation pattern (monoculture / crop-fallow / etc.)
+# planting_timing: relative sowing time ("early" or "late")
+# soil_depth_class: categorical soil depth ("<10 cm", "10-15 cm", ">=15 cm")
+# soil_structure: qualitative topsoil structure description
 
 ## MISSING
 # yield, yield_moisture, yield_part, planting_date, harvest_date.
 
 ## NOTES
-# 210 on-farm weed surveys (1999) in the cotton-based rotation (cotton,
-# maize/cassava, groundnut) of SW Madagascar (Projet Sud-Ouest, FOFIFA/CIRAD).
-# Wide table `d` holds all plot-level environmental and management factors;
-# `long` holds species x plot weed cover (%) converted from the 1-9 scale.
+# 210 on-farm weed surveys (1999) in cotton rotation, SW Madagascar (PSO).
+# d = plot factors; long = species cover % from 1-9 abundance scale.
 
 ## NOT PROCESSED
-# Facteurs: Auteur, Type_culture, Climat (all tropical-sec), Intensification
-# (composite of crop + fertilizer/tillage, already captured by individual
-# columns). Duplicate text exports (MAD-JA2-1999-DIV-AD-FLO.txt, -FAC.txt,
-# -PA-FLO.txt) and documentation (MAD-JA2-1999-DIV-AD-DOC.txt, Méta Données).
-
+# Facteurs: Auteur, Type_culture, Climat, Intensification (composite).
+# Duplicate txt exports and Méta Données sheet.
 
 carob_script <- function(path) {
 
@@ -59,8 +47,8 @@ Characterization of weed communities in the cotton rotation (cotton, maize, cass
 		response_vars = "weed_cover;weed_species;weed_species_cover",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0
 	)
@@ -71,7 +59,7 @@ Characterization of weed communities in the cotton rotation (cotton, maize, cass
 
 	get_row <- function(label) unname(unlist(r1[r1[[1]] == label, -1]))
 
-	## 1-9 abundance scale to % cover (MAD-JA2-1999-DIV-AD-DOC.txt)
+	# 1-9 abundance scale to % cover (MAD-JA2-1999-DIV-AD-DOC.txt)
 	rating_to_cover <- c(1, 7, 15, 30, 50, 70, 85, 93, 100)
 
 	cult <- tolower(trimws(as.character(get_row("Culture_origine"))))
@@ -132,8 +120,15 @@ Characterization of weed communities in the cotton rotation (cotton, maize, cass
 
 	semis_map <- c("précoce"="early", tardive="late")
 	stage_map <- c("début cycle"="early cycle", "fin cycle"="late cycle")
+	struct_map <- c(
+		"granuleux compact" = "granular compact",
+		"sableux granuleux" = "sandy granular",
+		"sableux" = "sandy",
+		"pulvérulent" = "powdery"
+	)
 	fum <- tolower(trimws(as.character(get_row("Fumure"))))
 	enh <- as.integer(as.numeric(get_row("Enherbement")))
+	irr <- tolower(trimws(as.character(get_row("Irrigation"))))
 
 	d <- data.frame(
 		trial_id = names(r1)[-1],
@@ -147,11 +142,11 @@ Characterization of weed communities in the cotton rotation (cotton, maize, cass
 		intercropped = cult == "mais/manioc",
 		previous_crop = unname(prev_map[tolower(trimws(as.character(get_row("Precedent"))))]),
 		growth_stage = unname(stage_map[tolower(trimws(as.character(get_row("Date_observation"))))]),
-		planting_timing_ = unname(semis_map[tolower(trimws(as.character(get_row("Date_semis"))))]),
-		plot_age_ = unname(age_map[trimws(as.character(get_row("Age_parcelle")))]),
-		rotation_pattern_ = unname(rot_map[tolower(trimws(as.character(get_row("Assolement"))))]),
-		irrigated = FALSE,
-		irrigation_method = "none",
+		planting_timing = unname(semis_map[tolower(trimws(as.character(get_row("Date_semis"))))]),
+		plot_age = unname(age_map[trimws(as.character(get_row("Age_parcelle")))]),
+		rotation_pattern = unname(rot_map[tolower(trimws(as.character(get_row("Assolement"))))]),
+		irrigated = irr != "pluvial",
+		irrigation_method = ifelse(irr == "pluvial", "none", NA_character_),
 		fertilizer_used = fum == "fumure minérale",
 		land_prep_method = lp_method,
 		land_prep_traction = unname(lp_tract[lab]),
@@ -159,15 +154,15 @@ Characterization of weed communities in the cotton rotation (cotton, maize, cass
 		weeding_times = unname(weed_n[sarc]),
 		soil_drainage = unname(drain_map[tolower(trimws(as.character(get_row("Drainage"))))]),
 		soil_type = unname(soil_map[tolower(trimws(as.character(get_row("Type_sol"))))]),
-		soil_depth_class_ = unname(depth_map[tolower(trimws(as.character(get_row("Profondeur_sol"))))]),
-		soil_structure_ = trimws(as.character(get_row("Structure"))),
+		soil_depth_class = unname(depth_map[tolower(trimws(as.character(get_row("Profondeur_sol"))))]),
+		soil_structure = unname(struct_map[tolower(trimws(as.character(get_row("Structure"))))]),
 		weed_cover = rating_to_cover[match(enh, 1:9)],
 		stress = "weeds",
 		on_farm = TRUE,
 		is_survey = TRUE
 	)
 
-	## SW Madagascar locality centroids (Atsimo-Andrefana / Tuléar region)
+	## SW Madagascar locality centroids (Atsimo-Andrefana)
 	geo <- data.frame(
 		location = c("Antseva", "Manombo", "Vineta", "Sakaraha", "Ankazoabo"),
 		adm2 = c("Toliara II", "Toliara II", "Sakaraha", "Sakaraha", "Ankazoabo"),

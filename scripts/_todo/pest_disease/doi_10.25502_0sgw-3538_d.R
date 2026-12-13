@@ -2,33 +2,33 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# CKAN metadata coordinates (6.4428, 2.55) fall in southern Benin ~24 km east of IITA-Benin at Abomey-Calavi (~6.421, 2.328); confirm the exact trial site.
-# Fruit weight (FW, values 0.1-1.2) has no unit in the dictionary and no plot area is given, so it is kept in fruit_weight_ rather than converted to yield (kg/ha).
-# Fruit class (FC, values 1 and 2; watermelon has only 1) has no definition in the data dictionary.
+# Confirm exact IITA-Benin trial pad; station coords used (geo_from_source = FALSE).
+# Fruit weight (FW, 0.1-1.2) has no unit and no plot area, so not converted to yield (kg/ha).
+# Fruit class (FC, values 1 and 2; watermelon only 1) is undefined in the dictionary.
 
-## NEW
-# plant_number_: plant replicate index (1 or 2) on each resting host plant per block and date.
-# petioles_with_exudate_: number of petioles with exudate on the resting host plant (count).
-# petioles_with_aphid_: number of petioles with aphids on the resting host plant (count).
-# fruit_class_: fruit size/grade class code (1 or 2; definition not in dictionary).
-# fruit_weight_: weight of incubated fruit sample as recorded (unit not specified in dictionary).
-# fruits_sampled_: number of fruits incubated per sample (count).
-# fruits_infested_: number of incubated fruits infested by fruit flies (count).
-# fruit_infestation_: percentage of incubated fruits infested (%; 100 * fruits_infested_ / fruits_sampled_).
-# pupae_: total fruit fly pupae recovered from the incubated fruit sample (count).
-# sex_: insect sex (male or female) for fruit-fly counts in the long table.
-# pest_species values not in terminag: Dacus ciliatus, Dacus vertebratus, Dacus bivittatus, Dacus punctatifrons, Zeugodacus cucurbitae.
+## NEW VARIABLES
+# plant_number: plant replicate index (1 or 2) on each resting host plant per block and date
+# petioles_with_exudate: number of petioles with exudate on the resting host plant (count)
+# petioles_with_aphid: number of petioles with aphids on the resting host plant (count)
+# fruit_class: fruit size/grade class code (1 or 2; definition not in dictionary)
+# fruit_weight: weight of incubated fruit sample as recorded (unit not specified)
+# fruits_sampled: number of fruits incubated per sample (count)
+# fruits_infested: number of incubated fruits infested by fruit flies (count)
+# fruit_infestation: percentage of incubated fruits infested (%; 100 * fruits_infested / fruits_sampled)
+# pupae: total fruit fly pupae recovered from the incubated fruit sample (count)
+# insect_sex: insect sex (male or female) for fruit-fly counts in the long table
 
 ## MISSING
-# yield, yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer, irrigated, planting_date, harvest_date.
+# yield, yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer, irrigated, planting_date, harvest_date
 
 ## NOTES
-# On-station RCBD trial at IITA-Benin (2008-11-18 to 2009-02-01) evaluating GF-120 spinosad protein bait spray vs untreated control on border roost crops (sorghum and castor bean) to protect zucchini and watermelon (3 blocks).
-# ff-counts-on-resting-plants.csv (518 rows) records plant-level adult fruit fly counts by species and sex plus petioles with exudates and aphids; fruits-incubation-data.csv (86 non-empty rows after dropping 40 all-NA rows) records 10-fruit incubation samples.
-# Wide table d preserves all 604 individual observations (no plant averaging); long table dd holds species x sex adult fruit fly counts in pest_incidence linked by record_id.
+# On-station RCBD at IITA-Benin (2008-11-18 to 2009-02-01): GF-120 spinosad bait vs control on sorghum/castor bean borders protecting zucchini and watermelon (3 blocks).
+# ff-counts-on-resting-plants.csv (518 rows): plant-level adult fruit fly counts by species and sex; fruits-incubation-data.csv: 86 non-empty rows after dropping 40 all-NA rows.
+# Wide d keeps all 604 observations; long dd holds species x sex adult counts in pest_incidence linked by record_id.
+# Coordinates hard-coded to IITA-Benin, Abomey-Calavi (~6.421, 2.328); CKAN coverage (6.4428, 2.55) not used.
 
 ## NOT PROCESSED
-# ff-counts-on-resting-plants.csv: Rain, Weather, Wind — qualitative daily flags (Yes/No, Sunny/Cloudy), not quantitative weather measurements.
+# ff-counts-on-resting-plants.csv: Rain, Weather, Wind — qualitative daily flags (Yes/No, Sunny/Cloudy), not quantitative weather.
 # data_dictionary.csv: column documentation only.
 
 
@@ -51,10 +51,10 @@ Fruit flies belong to family Tephritidae are the most destructive pests of horti
 		design = "RCBD; GF-120 bait spray vs untreated control on border roost crops (sorghum and castor bean); 3 blocks",
 		data_type = "experiment",
 		treatment_vars = "insecticide_used;insecticide_product",
-		response_vars = "pest_incidence;fruit_infestation_",
+		response_vars = "pest_incidence;fruit_infestation",
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 80,
 		carob_effort = 0
 	)
@@ -84,7 +84,7 @@ Fruit flies belong to family Tephritidae are the most destructive pests of horti
 			record_id = rep(record_id, 2),
 			date = rep(date, 2),
 			pest_species = species,
-			sex_ = rep(c("male", "female"), each=n),
+			insect_sex = rep(c("male", "female"), each=n),
 			pest_incidence = as.integer(c(male, female))
 		)
 	}
@@ -99,10 +99,10 @@ Fruit flies belong to family Tephritidae are the most destructive pests of horti
 		insecticide_product = ifelse(trt1 == "control", "none", "spinosad"),
 		block_id = trimws(r1$Block),
 		crop = crop_name(r1$RHP),
-		plant_number_ = as.integer(r1[["plant number"]]),
+		plant_number = as.integer(r1[["plant number"]]),
 		growth_stage = tolower(trimws(r1$PlantStage)),
-		petioles_with_exudate_ = as.integer(r1$Nbpetiolew_Ex),
-		petioles_with_aphid_ = as.integer(r1$Nbpetiolew_Aph),
+		petioles_with_exudate = as.integer(r1$Nbpetiolew_Ex),
+		petioles_with_aphid = as.integer(r1$Nbpetiolew_Aph),
 		yield_part = "none"
 	)
 
@@ -115,22 +115,24 @@ Fruit flies belong to family Tephritidae are the most destructive pests of horti
 		insecticide_product = ifelse(trt2 == "control", "none", "spinosad"),
 		block_id = trimws(r2$Block),
 		crop = crop_name(r2$RHP),
-		fruit_class_ = as.integer(r2$FC),
-		fruit_weight_ = as.numeric(r2$FW),
-		fruits_sampled_ = as.integer(r2$NFS),
-		fruits_infested_ = as.integer(r2$NFI),
-		fruit_infestation_ = 100 * as.numeric(r2$NFI) / as.numeric(r2$NFS),
-		pupae_ = as.integer(r2$TP),
+		fruit_class = as.integer(r2$FC),
+		fruit_weight = as.numeric(r2$FW),
+		fruits_sampled = as.integer(r2$NFS),
+		fruits_infested = as.integer(r2$NFI),
+		fruit_infestation = 100 * as.numeric(r2$NFI) / as.numeric(r2$NFS),
+		pupae = as.integer(r2$TP),
 		yield_part = "fruit"
 	)
 
 	d <- carobiner::bindr(d1, d2)
 	d$country <- "Benin"
 	d$location <- "IITA-Benin"
-	# Coordinates from CKAN coverage_x/coverage_y (southern Benin)
-	d$latitude <- 6.4428
-	d$longitude <- 2.55
-	d$geo_from_source <- TRUE
+	# IITA-Benin station, Abomey-Calavi (not CKAN coverage point)
+	d$latitude <- 6.421
+	d$longitude <- 2.328
+	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 2000
+	d$geo_source <- "IITA-Benin station (Abomey-Calavi)"
 	d$trial_id <- "IITA-Benin_2008"
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE

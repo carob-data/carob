@@ -2,39 +2,30 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# 1. The Annee row in Facteurs is an Excel auto-fill sequence (1999-2050) rather
-#    than the survey year. Real observation dates come from the "date" row: 50
-#    surveys in Aug-Sep 1999 and 2 surveys (CAM-MAR-37, CAM-MAR-38) in Oct-Nov
-#    2000.
-# 2. Lieu has "Sjapai" once alongside village code "Dj" (Djapai in Meta Donnees);
-#    corrected to "Djapai".
-# 3. Floristique uses code STRLU for 3 plots (CAM-MAR-17, -18, -36), while
-#    "Donnee originales" labels the exact same 3 plots STRAS ("Striga asiatica
-#    (L.) Kuntze", synonym Striga lutea); mapped accordingly.
-# 4. No coordinates in the source; the 6 surveyed villages in the Maroua area
-#    (Far North Cameroon) were georeferenced with 5 km uncertainty.
+# Facteurs Annee is a corrupted Excel auto-fill (1999-2050); real dates from the date row (1999-2000).
+# Lieu "Sjapai" corrected to Djapai (matches village code Dj in Meta Donnees).
+# Floristique STRLU remapped to Striga asiatica (STRAS synonym Striga lutea in Donnee originales).
+# Village coordinates are centers with 5 km uncertainty; author should verify.
+# inondation2 code "no" left as NA for flood/flooded (meaning unclear vs n/o).
 
-## NEW
-# bunds_: field water-retention bunding (none, bunds, paddy bunds / casiers; from diguettes)
-# field_age_years_: years of cultivation class (from an.culture)
+## NEW VARIABLES
+# bunds: field water-retention bunding (none, bunds, paddy bunds)
+# field_age: years of cultivation (from an.culture; mixed numeric/class text)
+
+## NEW VALUES
+# soil_type: local karal soil names (harde, baleewal, luggere, sadoore, mbuluwol, ...)
 
 ## MISSING
-# yield, yield_moisture, yield_part, K_fertilizer, N_fertilizer, P_fertilizer,
-# planting_date, harvest_date (not collected in this weed survey)
+# yield, yield_moisture, yield_part, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
 
 ## NOTES
-# 52 phytoecological weed surveys in flood-recession sorghum (muskwari) on karal
-# vertisols across 6 villages near Maroua, Far North Cameroon (1999-2000).
-# Plot-level factors are in d (wide) and all 64 weed species mapped to full
-# botanical names from "Donnee originales" are in long.
+# 52 muskwari (flood-recession sorghum) weed surveys on karal vertisols near Maroua (1999-2000).
+# Striga recorded as weed_species in long (not pest_*). 1-9 abundance -> % cover per DOC.
 
 ## NOT PROCESSED
-# Annee (corrupted 1999-2050 sequence), Type_culture (constant "vivrier"),
-# Climat (constant "tropical-sec"), village / code_karal / code_simple_karal /
-# an.culture2 / code date (redundant short codes), and free-text inondation
-# notes (summarized by Irrigation and inondation2).
-# Meta Donnees sheet and exported .txt files (FLO, FAC, PA-FLO) duplicate the
-# Facteurs and Floristique sheets.
+# Annee (corrupted), Type_culture (constant vivrier), Climat (constant tropical-sec).
+# village/code_karal/code_simple_karal/an.culture2/code date (redundant), free-text inondation.
+# Meta Donnees and FLO/FAC/PA-FLO .txt exports (duplicates).
 
 
 carob_script <- function(path) {
@@ -59,8 +50,8 @@ Study of the weed flora of flood sorghum (Muskwari) in the karal soil areas in N
 		response_vars = "weed_cover;weed_species;weed_species_cover",
 		notes = NA,
 		carob_contributor = NA,
-		carob_LLM = "Gemini 3.1 Pro",
-		carob_date = "2026-11-26",
+		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-12-13",
 		carob_completion = 90,
 		carob_effort = 0
 	)
@@ -91,18 +82,18 @@ Study of the weed flora of flood sorghum (Muskwari) in the karal soil areas in N
 		date = as.character(as.Date(as.numeric(get_row("date")), origin = "1899-12-30")),
 		country = "Cameroon",
 		adm1 = "Extr\u00eame-Nord",
-		location = loc,
+		location = carobiner::fix_name(loc, "title"),
 		crop = "sorghum",
 		soil_type = get_row("type_karal"),
 		landscape_position = unname(pos_map[tolower(get_row("position"))]),
 		land_prep_method = ifelse(wsol == "o", "tillage", ifelse(wsol == "n", "none", NA_character_)),
-		bunds_ = unname(bund_map[tolower(get_row("diguettes"))]),
-		field_age_years_ = get_row("an.culture"),
+		bunds = unname(bund_map[tolower(get_row("diguettes"))]),
+		field_age = get_row("an.culture"),
 		weed_cover = cover[match(enh, 1:9)],
 		irrigated = irr %in% c("inonde", "inond\u00e9"),
 		irrigation_method = ifelse(irr %in% c("inonde", "inond\u00e9"), "flood", "none"),
-		flooded = inond2 == "o",
-		flood = inond2 %in% c("o", "no"),
+		flooded = ifelse(inond2 == "o", TRUE, ifelse(inond2 == "n", FALSE, NA)),
+		flood = ifelse(inond2 == "o", TRUE, ifelse(inond2 == "n", FALSE, NA)),
 		stress = "weeds",
 		intercropped = FALSE,
 		on_farm = TRUE,
@@ -110,7 +101,7 @@ Study of the weed flora of flood sorghum (Muskwari) in the karal soil areas in N
 	)
 
 	geo <- data.frame(
-		location = c("Balaza", "Diguir", "Dargala", "Gawel", "Djapai", "Salak"),
+		location = carobiner::fix_name(c("Balaza", "Diguir", "Dargala", "Gawel", "Djapai", "Salak"), "title"),
 		latitude = c(10.6923, 10.7183, 10.5273, 10.4101, 10.4333, 10.4558),
 		longitude = c(14.4752, 14.5035, 14.6034, 14.0999, 14.3167, 14.2541),
 		geo_uncertainty = 5000,

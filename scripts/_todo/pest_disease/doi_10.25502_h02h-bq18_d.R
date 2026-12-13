@@ -2,35 +2,29 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# 1. Coordinates are not in the raw file (CKAN coverage point 2.3232 N, 11.43653 E is far south of these towns). Approximate coordinates for Batchenga (Ndjie, Okongolo) and Mbalmayo (Avebe, Memiam) were geocoded; verify village-level GPS.
-# 2. No yield data in this file (yield components are in companion dataset doi:10.25502/zsnk-kk83/d).
-# 3. Fertilizer rates (N/P/K) are not reported, and fertilizer status is unknown for the 6 local-innovation pest control treatments (fertilizer_used = NA).
-# 4. Application rates/schedules for GREMEC (emamectin benzoate), OMO detergent, Tithonia diversifolia, Thevetia neriifolia, wood ash, and soil treatment are not stated.
-# 5. FAWSev, SBSev, and LeafFolderSev range 0-100 (appearing to be % foliar/damage severity) but the exact rating scale is not documented.
-# 6. Planting dates are back-calculated from Sampling_date minus WAP/WAS x 7; confirm against trial records.
-# 7. 1,837 rows share identical location/field/year/season/date/WAP/treatment/variety/block/method/plant keys (461 exact duplicates excluding ID); kept as recorded pending verification.
+# No yield in this file (yield components in companion doi:10.25502/zsnk-kk83/d).
+# Fertilizer rates (N/P/K) not reported; fertilizer_used = NA for the 6 local-innovation pest-control treatments.
+# Application rates/schedules for GREMEC, OMO, Tithonia, Thevetia, wood ash, and soil treatment are not stated.
+# FAWSev, SBSev, LeafFolderSev range 0-100 (appearing % severity) but exact scale is undocumented.
+# Planting dates back-calculated from Sampling_date minus WAP/WAS × 7; confirm against trial records.
+# 1,837 rows share identical location/field/year/season/date/WAP/treatment/variety/block/method/plant keys (461 exact duplicates excluding ID); kept as recorded.
 
-## NEW
-# agroecosystem_: agroecological zone ("Forest" or "Transition forest-savannah")
-# pest_control_method_: FAW control technology applied ("emamectin benzoate (GREMEC)", "OMO detergent", "Tithonia diversifolia leaf", "Thevetia neriifolia leaf", "soil application", "wood ash", "none")
-# sampling_method_: plant sampling method ("Destructive" or "Non-destructive")
-# plant_number_: plant sequential number within plot/sampling method (1-8 destructive, 9-30 non-destructive)
-# insect_stage_: pest life stage or damage observation ("egg mass", "larva", "pupa", "damage")
-# organism_role_: ecological role ("pest", "parasitoid", "predator")
-# pest_species values not in terminag: leaf folder, cricket
+## NEW VARIABLES
+# agroecosystem: agroecological zone ("Forest" or "Transition forest-savannah")
+# pest_control_method: FAW control technology applied
+# sampling_method: plant sampling method ("Destructive" or "Non-destructive")
+# plant_number: plant sequential number within plot/sampling method (1-8 destructive, 9-30 non-destructive)
+# insect_stage: pest life stage or damage observation ("egg mass", "larva", "pupa", "damage")
+# organism_role: ecological role ("pest", "parasitoid", "predator")
 
 ## MISSING
 # yield, yield_part, yield_moisture, irrigated, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer
 
 ## NOTES
-# Plant-level counts of fall armyworm (Spodoptera frugiperda), stem borers, leaf folders, crickets,
-#   and natural enemies (parasitoids and predators) on maize in on-farm trials at Batchenga (Ndjie,
-#   Okongolo) and Mbalmayo (Avebe, Memiam), Centre Region, Cameroon (2020 season 2 and 2021 season 1).
-# Trailing 29,018 empty rows (from Excel 65,535-row export) are removed, leaving 36,517 plant records.
-# d holds plant-date records; dd (long) holds all pest counts/severities (pest_species, pest_incidence,
-#   pest_severity) and natural-enemy counts (insect_species, insect_abundance) linked by record_id.
-# GREMEC active ingredient is emamectin benzoate (per IITA Cameroon FAW trials, e.g. doi:10.1093/jee/toae102).
-# Variety names "CMS8704-fertilized" / "CMS8704-unfertilized" are normalized to "CMS8704" with fertilizer_used set.
+# Plant-level FAW, stem borer, leaf folder, cricket, and natural-enemy counts on maize at Batchenga (Ndjie, Okongolo) and Mbalmayo (Avebe, Memiam), Centre, Cameroon (2020 season 2 and 2021 season 1).
+# Trailing 29,018 empty rows removed, leaving 36,517 plant records.
+# Field GPS from Nanga et al. (2024, doi:10.1093/jee/toae102) companion yield paper (same four fields); CKAN coverage (2.3232, 11.43653) not used.
+# GREMEC active ingredient is emamectin benzoate. Variety "CMS8704-fertilized"/"CMS8704-unfertilized" normalized to "CMS8704" with fertilizer_used set.
 
 ## NOT PROCESSED
 # ID: sequential row number; 29,018 trailing empty rows.
@@ -48,39 +42,39 @@ Assess the field biophysical efficacy of different products against FAW and dete
 	group <- "pest_disease"
 	ff <- carobiner::get_data(uri, path, group)
 
-	meta <- carobiner::get_metadata(uri, path, group, major = NA, minor = NA,
+	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
 		data_organization = "IITA",
 		publication = NA,
 		project = "CGIAR Research Program on Maize: Coordinating elucidation of science and effectiveness of Local Innovations for Managing Fall armyworm in Africa",
 		design = "RCBD; 4-5 blocks on-farm at 2 sites each in Batchenga and Mbalmayo; FAW control technologies and fertilized vs unfertilized maize varieties; destructive (8 plants) and non-destructive (22 plants) sampling at 4, 6, 8, and 11 WAP",
 		data_type = "on-farm experiment",
-		treatment_vars = "variety;insecticide_used;pest_control_method_",
+		treatment_vars = "variety;insecticide_used;pest_control_method",
 		response_vars = "pest_incidence;pest_severity;insect_abundance",
 		notes = NA,
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0
 	)
 
 	f <- ff[basename(ff) == "local_innovation_data.csv"]
-	r <- read.csv(f, check.names = FALSE, fileEncoding = "latin1")
+	r <- read.csv(f, check.names=FALSE, fileEncoding="latin1")
 	r <- r[!is.na(r$Treatment) & nzchar(trimws(r$Treatment)), ]
 
 	# Parse mixed "dd/mm/yyyy" and "dd-Mon-yy" sampling dates without locale dependence
-	mon <- c(jan = "01", feb = "02", mar = "03", apr = "04", may = "05", jun = "06",
-		jul = "07", aug = "08", sep = "09", oct = "10", nov = "11", dec = "12")
+	mon <- c(jan="01", feb="02", mar="03", apr="04", may="05", jun="06",
+		jul="07", aug="08", sep="09", oct="10", nov="11", dec="12")
 	rawd <- trimws(r$Sampling_date)
 	date <- rep(NA_character_, length(rawd))
 	i <- grepl("^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$", rawd)
 	date[i] <- as.character(as.Date(rawd[i], "%d/%m/%Y"))
 	j <- grepl("^[0-9]{1,2}-[A-Za-z]{3}-[0-9]{2}$", rawd)
-	parts <- strsplit(rawd[j], "-", fixed = TRUE)
+	parts <- strsplit(rawd[j], "-", fixed=TRUE)
 	dday <- sprintf("%02d", as.integer(vapply(parts, `[`, "", 1)))
 	dmon <- unname(mon[tolower(vapply(parts, `[`, "", 2))])
 	dyy <- paste0("20", vapply(parts, `[`, "", 3))
-	date[j] <- paste(dyy, dmon, dday, sep = "-")
+	date[j] <- paste(dyy, dmon, dday, sep="-")
 
 	# Convert WAP/WAS (4, 6, 8, 11) to DAP and derive planting date
 	w <- toupper(trimws(r$WAP))
@@ -89,11 +83,11 @@ Assess the field biophysical efficacy of different products against FAW and dete
 
 	tr <- trimws(r$Treatment)
 	va <- trimws(r$Variety)
-	va <- sub("-(un)?fertilized$", "", va, ignore.case = TRUE)
+	va <- sub("-(un)?fertilized$", "", va, ignore.case=TRUE)
 
 	both <- paste(tr, trimws(r$Variety))
-	unfert <- grepl("unfertilized|without fertilizer", both, ignore.case = TRUE)
-	fert <- grepl("fertilized|with fertilizer", both, ignore.case = TRUE) & !unfert
+	unfert <- grepl("unfertilized|without fertilizer", both, ignore.case=TRUE)
+	fert <- grepl("fertilized|with fertilizer", both, ignore.case=TRUE) & !unfert
 	fertilizer_used <- rep(NA, length(tr))
 	fertilizer_used[unfert] <- FALSE
 	fertilizer_used[fert] <- TRUE
@@ -112,24 +106,26 @@ Assess the field biophysical efficacy of different products against FAW and dete
 	season <- ifelse(r$Cropping_season == 1, "first",
 		ifelse(r$Cropping_season == 2, "second", NA_character_))
 
-	# Georeference Batchenga (Lekié) and Mbalmayo (Nyong-et-So'o) sites in Centre Region, Cameroon;
-	# Ndjie/Okongolo use Batchenga town coords (4.283 N, 11.650 E, ~10 km uncertainty);
-	# Avebe uses Mbalmayo town coords (3.517 N, 11.500 E, ~10 km); Memiam uses village coords (3.467 N, 11.600 E, ~5 km).
+	# Field GPS from Nanga et al. (2024, doi:10.1093/jee/toae102) companion paper
 	geo <- data.frame(
 		site = c("Ndjie", "Okongolo", "Avebe", "Memiam"),
 		adm2 = c("Lekié", "Lekié", "Nyong-et-So'o", "Nyong-et-So'o"),
-		latitude = c(4.283, 4.283, 3.517, 3.467),
-		longitude = c(11.650, 11.650, 11.500, 11.600),
-		geo_uncertainty = c(10000, 10000, 10000, 5000),
-		geo_source = c("Batchenga commune centroid", "Batchenga commune centroid",
-			"Mbalmayo commune centroid", "Memiam village"),
+		latitude = c(4.34797, 4.25423, 3.36471, 3.47010),
+		longitude = c(11.68201, 11.65100, 11.50853, 11.58514),
+		geo_uncertainty = c(500, 500, 500, 500),
+		geo_source = c(
+			"Nanga et al. 2024 (doi:10.1093/jee/toae102)",
+			"Nanga et al. 2024 (doi:10.1093/jee/toae102)",
+			"Nanga et al. 2024 (doi:10.1093/jee/toae102)",
+			"Nanga et al. 2024 (doi:10.1093/jee/toae102)"
+		),
 		stringsAsFactors = FALSE
 	)
 	gm <- match(site, geo$site)
 
 	d <- data.frame(
 		record_id = seq_len(nrow(r)),
-		trial_id = paste(loc, site, year, season, sep = "_"),
+		trial_id = paste(loc, site, year, season, sep="_"),
 		country = "Cameroon",
 		adm1 = "Centre",
 		adm2 = geo$adm2[gm],
@@ -140,7 +136,7 @@ Assess the field biophysical efficacy of different products against FAW and dete
 		geo_uncertainty = geo$geo_uncertainty[gm],
 		geo_source = geo$geo_source[gm],
 		geo_from_source = FALSE,
-		agroecosystem_ = trimws(r$Agroecosystem),
+		agroecosystem = trimws(r$Agroecosystem),
 		planting_date = planting,
 		date = date,
 		DAP = dap,
@@ -152,12 +148,12 @@ Assess the field biophysical efficacy of different products against FAW and dete
 		insecticide_used = tr == "Insecticide-GREMEC",
 		# GREMEC 050 WG active ingredient is emamectin benzoate
 		insecticide_product = ifelse(tr == "Insecticide-GREMEC", "emamectin benzoate", "none"),
-		pest_control_method_ = pcm,
+		pest_control_method = pcm,
 		block_id = as.character(r$Block),
 		rep = as.integer(r$Block),
-		sampling_method_ = trimws(r$method),
+		sampling_method = trimws(r$method),
 		growth_stage = trimws(r$Crop_Stage),
-		plant_number_ = as.integer(r$Plant),
+		plant_number = as.integer(r$Plant),
 		stress = "pests",
 		on_farm = TRUE,
 		is_survey = FALSE
@@ -170,8 +166,8 @@ Assess the field biophysical efficacy of different products against FAW and dete
 			record_id = d$record_id[keep],
 			pest_species = if (role == "pest") rep(species, n) else rep(NA_character_, n),
 			insect_species = if (role != "pest") rep(species, n) else rep(NA_character_, n),
-			insect_stage_ = rep(stage, n),
-			organism_role_ = rep(role, n),
+			insect_stage = rep(stage, n),
+			organism_role = rep(role, n),
 			pest_incidence = if (what == "count") as.integer(vals[keep]) else rep(NA_integer_, n),
 			pest_severity = if (what == "severity") as.character(vals[keep]) else rep(NA_character_, n),
 			insect_abundance = if (what == "beneficial") as.character(vals[keep]) else rep(NA_character_, n)
@@ -200,5 +196,5 @@ Assess the field biophysical efficacy of different products against FAW and dete
 		make_obs(r$Predatory_beetle, "predatory beetle", NA_character_, "predator", "beneficial")
 	)
 
-	carobiner::write_files(path, meta, d, long = dd)
+	carobiner::write_files(path, meta, d, long=dd)
 }

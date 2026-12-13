@@ -2,32 +2,23 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# 1. Dataset title says 1996, but Date serials and Annee span both 1996
-#    (1996-10-23, 1996-11-01) and 1997 (1997-08-01). The DOC.txt text line
-#    mentioning "23 septembre - 5 octobre 2018" appears to be a typo and does
-#    not match the data dates.
-# 2. No coordinates in the source; the three survey regions (Koundara-Gaoual,
-#    Kankan, Dabola) were georeferenced to town/midpoint centers with large
-#    regional uncertainty (30-50 km).
+# Title says 1996 but Date/Annee include 1996-10-23, 1996-11-01 and 1997-08-01.
+# DOC.txt "23 septembre - 5 octobre 2018" line does not match data dates (likely typo).
+# Region coordinates are town/midpoint centers with 30-50 km uncertainty; author should refine.
 
-## NEW
-# weed_family_: botanical family of the weed species
+## NEW VARIABLES
+# weed_family: botanical family of the weed species
 
 ## MISSING
-# yield, yield_moisture, yield_part, K_fertilizer, N_fertilizer, P_fertilizer,
-# planting_date, harvest_date (not collected in this weed survey)
+# yield, yield_moisture, yield_part, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
 
 ## NOTES
-# 110 cotton weed surveys across three cotton-growing regions of Guinea
-# (Koundara-Gaoual, Kankan, Dabola) in 1996-1997. Plot-level records are in d
-# (wide) and all 158 species mapped to full botanical names and families from
-# the "Guinee 1996 1997 Origine" sheet are in long.
+# 110 cotton weed surveys in three Guinean cotton regions (1996-1997); species names from Origine sheet.
+# 1-9 abundance scores converted to % cover per DOC.
 
 ## NOT PROCESSED
-# jour_de_mission, Observation_du_jour (mission survey sequence numbers),
-# Climat (constant "tropical"), and Type_culture (identical to Culture_origine).
-# Meta Donnees sheet and exported .txt files (FLO, FAC, PA-FLO) duplicate the
-# Facteurs and Floristique sheets.
+# jour_de_mission, Observation_du_jour, Climat (constant tropical), Type_culture (same as Culture_origine).
+# Meta Donnees and FLO/FAC/PA-FLO .txt exports (duplicates).
 
 
 carob_script <- function(path) {
@@ -52,8 +43,8 @@ Characterization of weed flora of cotton crop in Guinea in 1996, within the fram
 		response_vars = "weed_cover;weed_species;weed_species_cover",
 		notes = NA,
 		carob_contributor = NA,
-		carob_LLM = "Gemini 3.1 Pro",
-		carob_date = "2026-11-26",
+		carob_LLM = "Gemini 4 Neon",
+		carob_date = "2026-12-13",
 		carob_completion = 95,
 		carob_effort = 0
 	)
@@ -75,7 +66,7 @@ Characterization of weed flora of cotton crop in Guinea in 1996, within the fram
 		trial_id = names(r1)[-1],
 		date = as.character(as.Date(as.numeric(get_row("Date")), origin = "1899-12-30")),
 		country = "Guinea",
-		location = get_row("Lieu"),
+		location = carobiner::fix_name(get_row("Lieu"), "title"),
 		crop = "cotton",
 		growth_stage = unname(stage_map[tolower(get_row("Epoque/cycle"))]),
 		weed_cover = cover[match(enh, 1:9)],
@@ -88,13 +79,13 @@ Characterization of weed flora of cotton crop in Guinea in 1996, within the fram
 	)
 
 	geo <- data.frame(
-		location = c("Koundara-Gaoual", "Kankan", "Dabola"),
+		location = carobiner::fix_name(c("Koundara-Gaoual", "Kankan", "Dabola"), "title"),
 		adm1 = c("Bok\u00e9", "Kankan", "Faranah"),
 		latitude = c(12.1167, 10.3854, 10.7433),
 		longitude = c(-13.2500, -9.3057, -11.1078),
 		geo_uncertainty = c(50000, 30000, 30000),
 		geo_source = c(
-			"Midpoint of Koundara and Gaoual (Bok\u00e9, Guinea)",
+			"Midpoint of Koundara and Gaoual (Boke, Guinea)",
 			"Kankan town center (Guinea)",
 			"Dabola town center (Guinea)"
 		),
@@ -103,11 +94,11 @@ Characterization of weed flora of cotton crop in Guinea in 1996, within the fram
 	d <- merge(d, geo, by = "location", all.x = TRUE, sort = FALSE)
 
 	# Full species names and families from the Origine sheet (col 4 = code, col 3 = species, col 2 = family)
-	i <- which(!is.na(r3[[4]]))
+	i <- which(!is.na(r3[[4]]) & grepl("^[A-Z]{3,5}", trimws(as.character(r3[[4]]))))
 	spp <- data.frame(
 		code = trimws(as.character(r3[[4]][i])),
 		weed_species = trimws(as.character(r3[[3]][i])),
-		weed_family_ = trimws(as.character(r3[[2]][i]))
+		weed_family = trimws(as.character(r3[[2]][i]))
 	)
 
 	score <- as.matrix(r2[, -1])

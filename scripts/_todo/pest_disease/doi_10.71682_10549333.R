@@ -2,23 +2,23 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# Coordinates are not reported in the data files; approximate locations for the three screening sites (Jashore, Okinawa Uno, Quirusillas) were georeferenced from the site names.
-# 15HZAN_WB.csv reports 2023 sowings even though the dataset title specifies the 2024 cropping cycle.
+# Coordinates not in the data; Jashore, Okinawa Uno, Quirusillas georeferenced from site names.
+# 15HZAN_WB.csv reports 2023 sowings though the dataset title specifies the 2024 cycle.
 
-## NEW
-# sowing_: sowing cycle at a given location and year ("1st" or "2nd").
+## NEW VARIABLES
+# sowing: sowing cycle at a given location and year ("1st" or "2nd").
 
 ## MISSING
 # yield, yield_moisture, irrigated, K_fertilizer, N_fertilizer, P_fertilizer, harvest_date.
 
 ## NOTES
-# Wheat head blast index (%) for four CIMMYT nurseries (15HLBSN, 15HZAN, 41SAWSN, 56IBWSN) evaluated at Quirusillas and Okinawa (Bolivia) and Jashore (Bangladesh) in 2023-2024.
-# Wheat head blast index (0-100%, incidence x severity / 100) is stored in disease_severity with disease = "blast severity" and severity_scale = "0-100%". A value of 0 is a recorded score, not missing.
-# Nursery codes are stored in trial_name, GID in variety_code, Sel_Hist in variety, and Cross in variety_pedigree.
+# Wheat head blast index (%) for four CIMMYT nurseries (15HLBSN, 15HZAN, 41SAWSN, 56IBWSN) at Quirusillas and Okinawa (Bolivia) and Jashore (Bangladesh), 2023-2024.
+# Head blast index (0-100%, incidence x severity / 100) stored as disease_severity with disease = "blast severity" and severity_scale = "0-100%"; 0 is a recorded score.
+# Nursery codes in trial_name, GID in variety_code, Sel_Hist in variety, Cross in variety_pedigree.
 
 ## NOT PROCESSED
-# Data Dictionary_Template_XHe.xlsx: empty dictionary template with no data.
-# Cid, Sid in each *_WB.csv: internal CIMMYT cross and selection identifiers (GID is stored in variety_code).
+# Data Dictionary_Template_XHe.xlsx: empty dictionary template.
+# Cid, Sid in each *_WB.csv: internal CIMMYT identifiers (GID kept in variety_code).
 # Trailing blank columns in 15HZAN_WB.csv.
 
 
@@ -43,13 +43,23 @@ Wheat head blast index (%) data for four CIMMYT nurseries (15HLBSN, 15HZAN, 41SA
 		treatment_vars = "variety_code",
 		response_vars = "disease_severity",
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 95,
 		carob_effort = 0
 	)
 
-	# Georeferenced from screening station / locality names in dataset description
+	f1 <- ff[basename(ff) == "15HLBSN_WB.csv"]
+	f2 <- ff[basename(ff) == "15HZAN_WB.csv"]
+	f3 <- ff[basename(ff) == "41SAWSN_WB.csv"]
+	f4 <- ff[basename(ff) == "56IBWSN_WB.csv"]
+
+	r1 <- utils::read.csv(f1, check.names=FALSE, na.strings=c("", "NA", "."))
+	r2 <- utils::read.csv(f2, check.names=FALSE, na.strings=c("", "NA", "."))
+	r3 <- utils::read.csv(f3, check.names=FALSE, na.strings=c("", "NA", "."))
+	r4 <- utils::read.csv(f4, check.names=FALSE, na.strings=c("", "NA", "."))
+
+	# Approximate screening-station coordinates from locality names (no GPS in files)
 	sites <- data.frame(
 		location = c("Jashore", "Okinawa", "Quirusillas"),
 		country = c("Bangladesh", "Bolivia", "Bolivia"),
@@ -65,9 +75,7 @@ Wheat head blast index (%) data for four CIMMYT nurseries (15HLBSN, 15HZAN, 41SA
 		)
 	)
 
-	one <- function(f) {
-		r <- utils::read.csv(f, check.names=FALSE, na.strings=c("", "NA", "."))
-		nursery <- sub("_WB\\.csv$", "", basename(f))
+	one <- function(r, nursery) {
 		entry <- r$Entry
 		if (is.null(entry)) entry <- r$Ent
 		scores <- grep("_sowing$", names(r), value=TRUE)
@@ -84,7 +92,7 @@ Wheat head blast index (%) data for four CIMMYT nurseries (15HLBSN, 15HZAN, 41SA
 				treatment = trimws(as.character(r$GID)),
 				location = bit[1],
 				planting_date = bit[2],
-				sowing_ = bit[3],
+				sowing = bit[3],
 				crop = "wheat",
 				yield_part = "grain",
 				disease = "blast severity",
@@ -99,13 +107,12 @@ Wheat head blast index (%) data for four CIMMYT nurseries (15HLBSN, 15HZAN, 41SA
 		do.call(rbind, parts)
 	}
 
-	ff <- ff[basename(ff) %in% c(
-		"15HLBSN_WB.csv",
-		"15HZAN_WB.csv",
-		"41SAWSN_WB.csv",
-		"56IBWSN_WB.csv"
-	)]
-	d <- do.call(rbind, lapply(ff, one))
+	d <- rbind(
+		one(r1, "15HLBSN"),
+		one(r2, "15HZAN"),
+		one(r3, "41SAWSN"),
+		one(r4, "56IBWSN")
+	)
 	d <- merge(d, sites, by="location", all.x=TRUE, sort=FALSE)
 	d$variety[!nzchar(d$variety)] <- NA_character_
 	d$variety_pedigree[!nzchar(d$variety_pedigree)] <- NA_character_

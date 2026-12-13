@@ -3,24 +3,22 @@
 
 ## ISSUES
 # 1. Crop is not a column in the CSV; description refers to "banana-plantain" and "banana aphid" (Pentalonia nigronervosa, BBTV vector). Crop is set to "plantain" and pest_species to "Pentalonia nigronervosa"; confirm both.
-# 2. Spore concentration exponents were corrupted to "?" during CSV export ("3.2x 10?" for MIITAC6.2.2; "x 10?" for all other rows, including Control and INSECTICIDE where concentration_ is set to NA).
-# 3. No site name is given; coordinates (4.61255 N, 13.15358 E) come only from CKAN dataset coverage metadata (eastern Cameroon, ~55 km west of Bertoua) and may be coarse.
+# 2. Spore concentration exponents were corrupted to "?" during CSV export ("3.2x 10?" for MIITAC6.2.2; "x 10?" for all other rows, including Control and INSECTICIDE where concentration is set to NA).
+# 3. No site name is given; provisional country-level coverage coordinates need human georeferencing.
 # 4. The active ingredient and rate of the synthetic "INSECTICIDE" treatment are not reported (mapped to insecticide_product = "unknown").
 
-## NEW
-# formulation_: biopesticide formulation carrier ("water" or "oil")
-# isolate_: entomopathogenic fungal isolate code (MIITAC6.2.2 = Metarhizium anisopliae; BIITAC6.2.2 and BIITAC10.3.3 = Beauveria bassiana), Control, or INSECTICIDE
-# concentration_: fungal spore concentration text as recorded (corrupted exponent in source CSV)
-# week_: weeks after treatment (0 = initial pre-treatment count, 1-4 = weekly post-treatment counts)
-# insecticide_product: "beauveria bassiana" (values_insecticides.csv currently only lists specific B. bassiana strains)
-# pest_species: "Pentalonia nigronervosa" (banana aphid; not yet in values_pest.csv)
+## NEW VARIABLES
+# formulation: biopesticide formulation carrier ("water" or "oil")
+# isolate: entomopathogenic fungal isolate code (MIITAC6.2.2 = Metarhizium anisopliae; BIITAC6.2.2 and BIITAC10.3.3 = Beauveria bassiana)
+# concentration: fungal spore concentration text as recorded (corrupted exponent in source CSV)
+# week: weeks after treatment (0 = initial pre-treatment count, 1-4 = weekly post-treatment counts)
 
 ## MISSING
-# yield, yield_part, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
+# yield, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
 
 ## NOTES
 # Field evaluation in 2023 (dry and wet seasons, 320 plots = 2 seasons x 8 treatments x 20 repetitions) of Metarhizium anisopliae (MIITAC6.2.2) and Beauveria bassiana (BIITAC6.2.2, BIITAC10.3.3) in water and oil formulations versus an untreated control and synthetic insecticide against banana aphid in Cameroon. Companion dataset for 2024 is doi:10.25502/n9ys-ek14/d.
-# Year is evaluation year (date = "2023"), not planting_date. Weekly aphid counts per plant (Initial_count, week1-week4) are stored in long table dd with order (1-5) and week_ (0-4).
+# Year is evaluation year (date = "2023"), not planting_date. Weekly aphid counts per plant (Initial_count, week1-week4) are stored in long table dd with order (1-5) and week (0-4).
 
 carob_script <- function(path) {
 
@@ -43,8 +41,8 @@ The project aims to develop environmentally friendly management strategies to en
 		treatment_vars = "treatment;insecticide_used;insecticide_product",
 		response_vars = "pest_incidence",
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
 		carob_effort = 0
 	)
@@ -73,20 +71,23 @@ The project aims to develop environmentally friendly management strategies to en
 
 	d <- data.frame(
 		country = "Cameroon",
+		# No site name reported; provisional Cameroon coverage point pending human georeferencing
 		latitude = 4.61255,
 		longitude = 13.15358,
-		geo_from_source = TRUE,
-		geo_uncertainty = 50000,
+		geo_from_source = FALSE,
+		geo_uncertainty = 200000,
+		geo_source = "dataset coverage metadata (country-level)",
 		date = as.character(r$Year),
 		season = season,
 		treatment = treatment,
-		formulation_ = form,
-		isolate_ = iso,
-		concentration_ = conc,
+		formulation = form,
+		isolate = ifelse(iso %in% c("Control", "INSECTICIDE"), NA_character_, iso),
+		concentration = conc,
 		rep = as.integer(r$Repetition),
 		insecticide_used = iso != "Control",
 		insecticide_product = ins_prod,
 		crop = "plantain",
+		yield_part = "fruit",
 		stress = "pests",
 		trial_id = paste(r$Year, season, sep = "_"),
 		on_farm = NA,
@@ -101,7 +102,7 @@ The project aims to develop environmentally friendly management strategies to en
 			record_id = d$record_id,
 			date = as.character(r$Year),
 			order = as.integer(i),
-			week_ = as.integer(i - 1L),
+			week = as.integer(i - 1L),
 			pest_species = "Pentalonia nigronervosa",
 			pest_incidence = as.integer(r[[cols[i]]])
 		)

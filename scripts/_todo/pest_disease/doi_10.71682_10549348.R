@@ -2,21 +2,21 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# Rows do not indicate whether a Malaise trap was placed in a maize or a wheat field, so crop cannot be assigned per row.
-# The raw Data sheet contains 3,581 exact duplicate rows (deduplicated here) and 1,309 additional pairs sharing the same Site, Date, Plot, Distance, Replicate, and Taxonomical_group but with different counts (often one non-zero and one zero); those pairs are kept because the cause (e.g. morphospecies rows vs. data-entry artifact) cannot be resolved without the authors.
-# Coordinates are not in the workbook; station coordinates for CIMMYT El Batan and CENEB were georeferenced from the station names.
+# Rows do not indicate whether a Malaise trap was in a maize or wheat field, so crop cannot be assigned.
+# Raw Data sheet has 3,581 exact duplicate rows (deduplicated) plus 1,309 pairs sharing Site/Date/Plot/Distance/Replicate/Taxonomical_group with different counts; pairs kept unresolved.
+# Coordinates not in the workbook; CIMMYT El Batan and CENEB georeferenced from station names.
 
-## NEW
-# flower_strip_distance_: distance of the Malaise trap from the flower strip (m).
-# trap_days_: number of days the Malaise trap remained active for sampling (days).
-# functional_group_: ecological functional group assigned to the captured arthropod taxon.
+## NEW VARIABLES
+# flower_strip_distance: distance of the Malaise trap from the flower strip (m).
+# trap_days: number of days the Malaise trap remained active for sampling (days).
+# functional_group: ecological functional group assigned to the captured arthropod taxon.
 
 ## MISSING
 # crop, yield, yield_moisture, yield_part, irrigated, K_fertilizer, N_fertilizer, P_fertilizer, planting_date, harvest_date.
 
 ## NOTES
-# Malaise-trap arthropod counts at five distances from flower strips in maize and wheat fields at CIMMYT El Batan (Estado de Mexico) and CENEB (Ciudad Obregon, Sonora), 2021-2024.
-# Taxonomic family/group is stored in insect_species and the number of captured individuals (including 0) in insect_abundance. Distance 0 m is inside the flower strip.
+# Malaise-trap arthropod counts at five distances from flower strips in maize and wheat at CIMMYT El Batan and CENEB, 2021-2024.
+# Taxonomic family/group in insect_species; captured individuals (including 0) in insect_abundance. Distance 0 m is inside the flower strip.
 
 ## NOT PROCESSED
 # Overview sheet: workbook metadata and column definitions only.
@@ -40,19 +40,19 @@ The database contains data on arthropods caught using Malaise traps in maize and
 		project = NA,
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "flower_strip_distance_",
+		treatment_vars = "flower_strip_distance",
 		response_vars = "insect_abundance",
 		carob_contributor = NA,
-		carob_date = "2026-11-26",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_date = "2026-12-13",
+		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0
 	)
 
-	f <- ff[basename(ff) == "Mexico Arthropod Biodiversity Dataset (2021-2024).xlsx"]
-	r <- carobiner::read.excel(f, sheet="Data", na=c("", "NA"))
+	f1 <- ff[basename(ff) == "Mexico Arthropod Biodiversity Dataset (2021-2024).xlsx"]
+	r1 <- carobiner::read.excel(f1, sheet="Data", na=c("", "NA"))
 
-	# Georeferenced CIMMYT experiment stations (El Batan and CENEB)
+	# Approximate CIMMYT station coordinates (no GPS in workbook)
 	sites <- data.frame(
 		site_key = c("El_Batan", "CENEB"),
 		country = c("Mexico", "Mexico"),
@@ -75,19 +75,18 @@ The database contains data on arthropods caught using Malaise traps in maize and
 		x
 	}
 
-	site_key <- clean_txt(r$Site)
-	d <- data.frame(
-		site_key = site_key,
-		trial_id = paste(site_key, as.integer(r$Year), sep="_"),
-		plot_id = as.character(as.integer(r$Plot)),
-		rep = as.integer(r$Replicate),
-		date = as.character(as.Date(r$Date)),
-		flower_strip_distance_ = as.numeric(r$Distance),
-		treatment = paste0(as.numeric(r$Distance), " m"),
-		trap_days_ = as.numeric(r$Days),
-		functional_group_ = clean_txt(r$Functional_group),
-		insect_species = clean_txt(r$Taxonomical_group),
-		insect_abundance = as.character(as.integer(r$Number)),
+	d1 <- data.frame(
+		site_key = clean_txt(r1$Site),
+		trial_id = paste(clean_txt(r1$Site), as.integer(r1$Year), sep="_"),
+		plot_id = as.character(as.integer(r1$Plot)),
+		rep = as.integer(r1$Replicate),
+		date = as.character(as.Date(r1$Date)),
+		flower_strip_distance = as.numeric(r1$Distance),
+		treatment = paste0(as.numeric(r1$Distance), " m"),
+		trap_days = as.numeric(r1$Days),
+		functional_group = clean_txt(r1$Functional_group),
+		insect_species = clean_txt(r1$Taxonomical_group),
+		insect_abundance = as.character(as.integer(r1$Number)),
 		stress = "pests",
 		on_farm = FALSE,
 		is_survey = FALSE,
@@ -95,8 +94,8 @@ The database contains data on arthropods caught using Malaise traps in maize and
 	)
 
 	# Drop 3,581 exact duplicate rows present in the raw workbook
-	d <- d[!duplicated(d), ]
-	d <- merge(d, sites, by="site_key", all.x=TRUE, sort=FALSE)
+	d1 <- d1[!duplicated(d1), ]
+	d <- merge(d1, sites, by="site_key", all.x=TRUE, sort=FALSE)
 	d$site_key <- NULL
 
 	carobiner::write_files(path, meta, d)
