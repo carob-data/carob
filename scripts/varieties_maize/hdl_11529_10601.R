@@ -1,6 +1,7 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+
 ## ISSUES
 # San Jose Iturbide, Gto. (Set 1, Mexico) has no coordinates or elevation in -Location.xls; assigned San Jose Iturbide centroid (21.000 N, -100.383 W, geo_from_source = FALSE).
 # Cuendo, Rancho Alcibar 1 (Set 5) and Jiquipilco (Set 7, Estado de Mexico) both print 18°17' N, 98°37' W (Puebla/Guerrero border, ~200 km away), and Jiquipilco prints elevation = 0; corrected to Cuendo, Atlacomulco (19.800 N, -99.946 W) and Jiquipilco (19.557 N, -99.607 W, elevation set to NA) with geo_from_source = FALSE.
@@ -16,14 +17,14 @@
 # Entries 1-11 are named by their hybrid pedigrees across all 8 sets (variety_type = "hybrid"); Entry 12 is Local Check (variety_type = NA).
 # Spelling typos in -Location.xls are standardized ("Danphnong-Hatay" -> "Dan Phuong - Hatay"; "Cuedo, Rancho Alcibar 1" -> "Cuendo, Rancho Alcibar"; "Montecillos, Edo. Mex" -> "Montecillo, Edo. Mex."); Bare Tips (%) in Set 17 is stored in husk.
 # Disease and pest scores are stored in the long table (Smut Carbon -> "smut"; Fusarium -> "fusarium"; Helm. turcicum -> "maize leaf blight"; Common Rust -> "rust"; GLS -> "gray leaf spot"; FAW in Set 4 -> "Spodoptera frugiperda" per sheet comment).
-# Site-level soil texture, drought stress, and management flags come from the Agroecological Information block at the bottom of each sheet.
+# Site-level crop season, soil texture, drought stress, and management flags come from the Agroecological Information block at the bottom of each sheet.
 
 ## NOT PROCESSED
 # 05CHTHTZIY-Combined.xls: across-site summary repeating location means.
 # Moist (%): harvest grain moisture (%), already used to adjust grain yield to 15% moisture.
 # Over Best Check (%): derived from yield.
 # Plant Harv (no.) and Plnts Germ. (no.): per-plot plant counts without plot area.
-# Agroecological soil pH and organic matter ranges (categorical brackets) and Crop Season (Major/Minor).
+# Agroecological soil pH and organic matter ranges (categorical brackets).
 
 
 carob_script <- function(path) {
@@ -46,8 +47,8 @@ Summary results and individual trial results from the International Intermediate
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield;anthesis_days;silking_days;plant_height;ear_height;root_lodging;stalk_lodging;aspect;ear_aspect;husk;ears_plant",
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Robert Hijmans",
+		carob_date = "2026-12-14",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 88,
 		carob_effort = 0
@@ -104,6 +105,11 @@ Summary results and individual trial results from the International Intermediate
 		if (k %in% c("moderate", "moderado")) return(list(stress="moderate", flag=TRUE))
 		if (k %in% c("heavy", "severe", "severo")) return(list(stress="severe", flag=TRUE))
 		list(stress=NA_character_, flag=NA)
+	}
+	map_season <- function(x) {
+		if (is.na(x)) return(NA_character_)
+		m <- c("major" = "major", "mayor" = "major", "minor" = "minor", "menor" = "minor")
+		unname(m[tolower(trimws(x))])
 	}
 	map_yn <- function(x) {
 		if (is.na(x)) return(NA)
@@ -280,6 +286,7 @@ Summary results and individual trial results from the International Intermediate
 			ear_aspect = pull(find_col("Ear Asp")),
 			husk = pull_fmt(find_col("Husk Cover|Bare Tips")),
 			ears_plant = pull(find_col("Ears/")),
+			season = map_season(get_agro(r, i_agro, "Crop Season")),
 			soil_texture = map_texture(get_agro(r, i_agro, "Soil Texture")),
 			drought_stress = dr$stress,
 			drought = dr$flag,

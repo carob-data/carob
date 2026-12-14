@@ -14,7 +14,7 @@
 # Entries 1-14 are named by their hybrid pedigrees across all 8 sets; entries 15-16 are Local Check-1 and Local Check-2 in standard sets and CML 492 x CML 491 (Af Resistant Check) from two seed lots in Set 14.
 # Giza (Set 20) records both Husk Cover (1-5) and Husk Cover (%), combined in husk as "<score> (1-5); <pct>%".
 # Disease and pest scores are stored in the long table (Fusarium moniliforme mapped to "fusarium"; Pyrausta nubilalis mapped to "stem borer"; mEarRotStenoc1_5 in Set 14 mapped to "stenocarpella ear rot").
-# Site-level soil texture (Si-L mapped to silty loam), drought stress, and management flags come from the Agroecological Information block at the bottom of each standard Results sheet.
+# Site-level crop season, soil texture (Si-L mapped to silty loam), drought stress, and management flags come from the Agroecological Information block at the bottom of each standard Results sheet.
 
 ## NOT PROCESSED
 # 05CHTSY-Combined.xls (and duplicate 05CHTSY-Combined sheet in 05CHTSY-Locations.xls): across-site summary repeating location means.
@@ -22,7 +22,7 @@
 # Over Best Check (%): derived from yield; mEarPosition (Set 14): derived from ear_height / plant_height.
 # Plant Harv (no.), Plnts Germ. (no.), mPlantStand_NumPerPlot (Set 14): per-plot plant counts without plot area.
 # Origen codes (Set 14): CIMMYT nursery seed-lot identifiers.
-# Agroecological soil pH and organic matter ranges (categorical brackets) and Crop Season (Major/Minor).
+# Agroecological soil pH and organic matter ranges (categorical brackets).
 
 
 carob_script <- function(path) {
@@ -45,8 +45,8 @@ Summary results and individual trial results from the International Intermediate
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;aspect;ear_aspect;husk;grain_texture;ears_plant",
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Robert Hijmans",
+		carob_date = "2026-12-14",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 88,
 		carob_effort = 0
@@ -104,6 +104,11 @@ Summary results and individual trial results from the International Intermediate
 		if (k %in% c("moderate", "moderado")) return(list(stress="moderate", flag=TRUE))
 		if (k %in% c("heavy", "severe", "severo")) return(list(stress="severe", flag=TRUE))
 		list(stress=NA_character_, flag=NA)
+	}
+	map_season <- function(x) {
+		if (is.na(x)) return(NA_character_)
+		m <- c("major" = "major", "mayor" = "major", "minor" = "minor", "menor" = "minor")
+		unname(m[tolower(trimws(x))])
 	}
 	map_yn <- function(x) {
 		if (is.na(x)) return(NA)
@@ -248,6 +253,7 @@ Summary results and individual trial results from the International Intermediate
 			husk = husk_val,
 			grain_texture = rep(NA_character_, n),
 			ears_plant = pull(find_col("Ears/")),
+			season = map_season(get_agro(r, i_agro, "Crop Season")),
 			soil_texture = map_texture(get_agro(r, i_agro, "Soil Texture")),
 			drought_stress = dr$stress,
 			drought = dr$flag,
@@ -322,6 +328,7 @@ Summary results and individual trial results from the International Intermediate
 			husk = pull_fmt(find_col("mBadHuskCoverPer")),
 			grain_texture = pull_fmt(find_col("mGrainTexture1_5")),
 			ears_plant = pull(find_col("mEPPNo")),
+			season = NA_character_,
 			soil_texture = NA_character_,
 			drought_stress = NA_character_,
 			drought = NA,

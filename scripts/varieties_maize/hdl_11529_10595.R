@@ -1,55 +1,53 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+
 ## ISSUES
-# San Jose Iturbide, Gto. (Set 1, Mexico) prints planting_date 2004-04-18 (serial 38095) and harvest_date 2005-10-30 (560 days — 1-year typo for 2005, matching sibling 2005 trial planted 2005-04-20 by the same cooperator); corrected planting_date to 2005-04-18, and assigned San Jose Iturbide coordinates (21.000 N, -100.383 W, geo_from_source = FALSE) because source coordinates are blank.
-# Mixquiahuala (Set 16, Mexico) prints 2004-06-08 to 2004-12-13 (both 2004 in a 2005 trial; kept as written).
-# Cuendo (Set 10, Estado de Mexico) prints 18°17' N, 98°37' W (Puebla/Guerrero border, ~215 km away); corrected to Cuendo, Atlacomulco (19.800 N, -99.946 W, geo_from_source = FALSE).
-# Bako (Sets 23 and 24, Ethiopia) prints 5°51' N, 37°5' E (southern Ethiopia, ~360 km south of Bako ARC); corrected to Bako Agricultural Research Center (9.117 N, 37.050 E, geo_from_source = FALSE).
-# Coatlinchan, Edo. Mex (Set 27, Mexico) shares Montecillo's rounded coordinates (19°29' N, 98°53' W) in -Locations.xls; assigned San Miguel Coatlinchan coordinates (19.448 N, -98.873 W, geo_from_source = FALSE).
-# Kitale (Set 31, Kenya) is absent from -Locations.xls (no coordinates, elevation, or dates); assigned Kitale coordinates (1.017 N, 35.000 E, geo_from_source = FALSE).
-# Mixquiahuala (Set 15, 05CHTHIW15.xls) has no grain-yield column and no planting/harvest dates; El Batan (Set 17) and Bako (Sets 23 and 24) have no harvest date.
+# Cuendo, Rancho Alcibar (Set 11, Mexico) prints harvest date 1/12/2005 (serial 38364 = 2005-01-12, before planting 2005-04-21) due to DD/MM/YYYY vs MM/DD/YYYY swap; corrected to 2005-12-01 (224 days after planting, consistent with December harvests at Cuendo in sibling 2005 trials).
+# Cuendo, Rancho Alcibar (Set 11, 2600 masl, Estado de Mexico) prints 18°17' N, 98°37' W (Puebla/Guerrero border, ~215 km away); corrected to Cuendo, Atlacomulco (19.800 N, -99.946 W, geo_from_source = FALSE).
+# Bako (Set 21) and Ambo (Set 22, Ethiopia) both print 8°58' N, 77°52' E (India — digit typo for 37° E) and 2225 masl (Ambo elevation); corrected to Bako Agricultural Research Center (9.117 N, 37.050 E) and Ambo (8.967 N, 37.867 E) with geo_from_source = FALSE.
+# Cuendo (Set 11) prints Tot.Irrigation (mm) = "1 800" (1800 mm, unusually high alongside 580 mm rainfall — possibly 180 mm or 1800 m3/ha); kept as 1800 mm.
+# Bako (Set 21) has no harvest date; Kitale (Set 30) Agroecological block prints elevation 5944 masl (typo for 1944 masl in -Locations.xls, which is used).
 
 ## MISSING
-# on_farm and irrigated are not reported; N_fertilizer, P_fertilizer, K_fertilizer, and rain are only reported for Set 20 (Rancho Guadalupe, Metepec).
+# on_farm is not reported; irrigated is only reported for Set 11; K_fertilizer is only reported for Sets 11 and 20.
 
 ## NOTES
-# Variety means (including the local check at each site) are in the 13 individual trial workbooks; grain yield (kg/ha) is standardized to 15% moisture per CIMMYT 2005 IMTP protocol (confirmed by "Moisture 15% (Humedad 15%)" comment in 05CHTHIW16.xls; yield_moisture = 15).
-# Entries 1-11 are named by their hybrid pedigrees across all 13 sets (variety_type = "hybrid"); Entry 12 is Local Check (variety_type = NA).
-# " (2)" is stripped from Bako (2) (Set 24) in location while trial_id preserves set_no; Bare Tips (%) in Set 23 is stored in husk.
-# Fertilizer rates (Set 20: 180 kg N, 90 kg P2O5, 60 kg K2O converted to elemental P and K per CIMMYT 2005 Form-A), rainfall, soil texture, drought stress, and management flags come from the Agroecological Information block at the bottom of each sheet.
-# Disease scores are stored in the long table (Smut Carbon -> "smut"; Head Smut -> "head smut"; Fusarium -> "fusarium"; Helm. turcicum -> "maize leaf blight"; Puccinia spp / Southern rust -> "rust"; GLS -> "gray leaf spot"; Sheath Blight -> "sheath blight"; MSV -> "maize streak virus").
+# Variety means (including the local check at each site) are in the 6 trial workbooks; grain yield (kg/ha) is standardized to 15% moisture per CIMMYT 2005 IMTP protocol (yield_moisture = 15).
+# Entries 1-8 are open-pollinated experimental varieties (variety_type = "OPV"); Entry 9 is LOCAL CHECK-1 (variety_type = NA).
+# Fertilizer rates, rainfall, irrigation, crop season, soil texture, drought stress, and management flags come from the Agroecological Information block at the bottom of each trial sheet; per CIMMYT 2005 IMTU Form-A, Phosphorus is reported as P2O5 (divided by 2.29) and Potassium as K2O (divided by 1.2051).
+# Disease scores are stored in the long table (Smut Carbon -> "smut"; Fusarium -> "fusarium"; Helm. turcicum -> "maize leaf blight"; Common Rust / Southern rust / Puccinia spp -> "rust"; GLS -> "gray leaf spot"; MSV -> "maize streak virus").
 
 ## NOT PROCESSED
-# 05CHTHIW-Combined.xls: across-site summary repeating location means.
+# 05EVT17HLW-Combined.xls: across-site summary repeating location means.
 # Moist (%): harvest grain moisture (%), already used to adjust grain yield to 15% moisture.
 # Over Best Check (%): derived from yield.
 # Plant Harv (no.) and Plnts Germ. (no.): per-plot plant counts without plot area.
-# Agroecological soil pH and organic matter ranges (categorical brackets) and Crop Season (Major/Minor).
+# Agroecological soil pH and organic matter ranges (categorical brackets).
 
 
 carob_script <- function(path) {
 
 "
-International Intermediate White Hybrid trial - IIWH0514
+International Late White Variety Trial - ILWV0513
 
-Summary results and individual trial results from the International Intermediate White Hybrid - IIWH, (Highland Intermediate White Hybrid - CHTHIW) conducted in 2005.
+Summary results and individual trial results from the International Late White Variety - ILWV, (Highland Late Normal and QPM Varieties - EVT17HLW) conducted in 2005.
 "
 
-	uri <- "hdl:11529/10596"
+	uri <- "hdl:11529/10595"
 	group <- "varieties_maize"
 	ff <- carobiner::get_data(uri, path, group)
 
-	meta <- carobiner::get_metadata(uri, path, group, major=3, minor=0,
+	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=0,
 		data_organization = "CIMMYT",
 		publication = NA,
-		project = "International Intermediate White Hybrid trial - IIWH0514",
+		project = "International Late White Variety Trial - ILWV0513",
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield;anthesis_days;silking_days;plant_height;ear_height;root_lodging;stalk_lodging;aspect;ear_aspect;husk;ears_plant",
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Robert Hijmans",
+		carob_date = "2026-12-14",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 88,
 		carob_effort = 0
@@ -117,6 +115,11 @@ Summary results and individual trial results from the International Intermediate
 		if (k %in% c("heavy", "severe", "severo")) return(list(stress="severe", flag=TRUE))
 		list(stress=NA_character_, flag=NA)
 	}
+	map_season <- function(x) {
+		if (is.na(x)) return(NA_character_)
+		m <- c("major" = "major", "mayor" = "major", "minor" = "minor", "menor" = "minor")
+		unname(m[tolower(trimws(x))])
+	}
 	map_yn <- function(x) {
 		if (is.na(x)) return(NA)
 		k <- tolower(trimws(x))
@@ -126,7 +129,7 @@ Summary results and individual trial results from the International Intermediate
 	}
 
 	# Read locations workbook
-	f1 <- ff[basename(ff) == "05CHTHIW-Locations.xls"]
+	f1 <- ff[basename(ff) == "05EVT17HLW-Locations.xls"]
 	r1 <- carobiner::read.excel(f1, col_names=FALSE, col_types="text", na=c("", "NA", "- - -"))
 	c2 <- trimws(as.character(r1[[2]]))
 	hdr <- which(c2 == "Country")[1]
@@ -134,14 +137,11 @@ Summary results and individual trial results from the International Intermediate
 	r1 <- r1[!is.na(r1[[4]]) & !r1[[4]] %in% c("Set No."), ]
 	lat <- carobiner::dms_to_dd(r1[[5]], r1[[6]], hem=r1[[7]])
 	lon <- carobiner::dms_to_dd(r1[[8]], r1[[9]], hem=r1[[10]])
-	loc_name <- sub("\\s*\\(2\\)$", "", trimws(as.character(r1[[3]])))
-	loc_name <- carobiner::fix_name(loc_name, "title")
-	loc_name[loc_name == "Mixquihuala"] <- "Mixquiahuala"
 
 	locs <- data.frame(
 		set_no = as.integer(r1[[4]]),
 		country = carobiner::fix_name(trimws(as.character(r1[[2]])), "title"),
-		location = loc_name,
+		location = carobiner::fix_name(trimws(as.character(r1[[3]])), "title"),
 		latitude = lat,
 		longitude = lon,
 		elevation = as.numeric(r1[[11]]),
@@ -151,70 +151,36 @@ Summary results and individual trial results from the International Intermediate
 		geo_uncertainty = NA_real_,
 		geo_source = NA_character_
 	)
-	# San Jose Iturbide (Set 1): blank coords; planting 2004-04-18 is a 1-year typo for 2005-04-18 (harvest 2005-10-30)
-	i_sji <- locs$set_no == 1L
-	locs$planting_date[i_sji] <- "2005-04-18"
-	locs$latitude[i_sji] <- 21.000
-	locs$longitude[i_sji] <- -100.383
-	locs$geo_from_source[i_sji] <- FALSE
-	locs$geo_uncertainty[i_sji] <- 10000
-	locs$geo_source[i_sji] <- "estimate"
-
-	# Cuendo (Set 10): source prints 18°17' N, 98°37' W (Puebla/Guerrero border); Cuendo, Atlacomulco is 19.800 N, -99.946 W
-	i_cue <- locs$set_no == 10L
+	# Cuendo, Rancho Alcibar (Set 11): harvest 1/12/2005 is DD/MM/YYYY for 2005-12-01 (planted 2005-04-21); source coords 18°17'N 98°37'W fall in Puebla/Guerrero
+	i_cue <- locs$set_no == 11L
+	locs$harvest_date[i_cue] <- "2005-12-01"
 	locs$latitude[i_cue] <- 19.800
 	locs$longitude[i_cue] <- -99.946
 	locs$geo_from_source[i_cue] <- FALSE
 	locs$geo_uncertainty[i_cue] <- 5000
 	locs$geo_source[i_cue] <- "estimate"
 
-	# Bako (Sets 23 and 24): source prints 5°51' N, 37°5' E (southern Ethiopia); Bako ARC is 9.117 N, 37.050 E
-	i_bako <- locs$set_no %in% c(23L, 24L)
+	# Bako (Set 21) and Ambo (Set 22): source printed 8°58' N, 77°52' E (India, typo for 37° E)
+	i_bako <- locs$set_no == 21L
 	locs$latitude[i_bako] <- 9.117
 	locs$longitude[i_bako] <- 37.050
 	locs$geo_from_source[i_bako] <- FALSE
 	locs$geo_uncertainty[i_bako] <- 5000
 	locs$geo_source[i_bako] <- "estimate"
-
-	# Coatlinchan (Set 27): source duplicates Montecillo coords (19°29' N, 98°53' W); San Miguel Coatlinchan is 19.448 N, -98.873 W
-	i_coa <- locs$set_no == 27L
-	locs$latitude[i_coa] <- 19.448
-	locs$longitude[i_coa] <- -98.873
-	locs$geo_from_source[i_coa] <- FALSE
-	locs$geo_uncertainty[i_coa] <- 3000
-	locs$geo_source[i_coa] <- "estimate"
-
-	# Set 31 (Kitale, Kenya) is absent from -Locations.xls
-	locs <- rbind(locs, data.frame(
-		set_no = 31L,
-		country = "Kenya",
-		location = "Kitale",
-		latitude = 1.017,
-		longitude = 35.000,
-		elevation = NA_real_,
-		planting_date = NA_character_,
-		harvest_date = NA_character_,
-		geo_from_source = FALSE,
-		geo_uncertainty = 10000,
-		geo_source = "estimate"
-	))
-
-	# Build entry lookup (entries 1-11 are pedigrees; 12 is Local Check)
-	r_ref <- carobiner::read.excel(ff[basename(ff) == "05CHTHIW1.xls"], sheet="Results", col_names=FALSE, col_types="text", na=c("", "NA"))
-	ped_map <- data.frame(
-		entry_no = c(as.integer(r_ref[[1]][9:19]), 12L),
-		variety = c(clean_str(r_ref[[2]][9:19]), "Local Check")
-	)
+	i_ambo <- locs$set_no == 22L
+	locs$latitude[i_ambo] <- carobiner::dms_to_dd("8°58'N")
+	locs$longitude[i_ambo] <- carobiner::dms_to_dd("37°52'E")
+	locs$geo_from_source[i_ambo] <- FALSE
+	locs$geo_uncertainty[i_ambo] <- 5000
+	locs$geo_source[i_ambo] <- "corrected source typo"
 
 	dis_specs <- rbind(
-		c("head smut", "head smut"),
-		c("smut", "smut"),
 		c("fusa", "fusarium"),
+		c("smut", "smut"),
 		c("ear rot", "ear rot"),
 		c("\\bgls\\b", "gray leaf spot"),
 		c("turcicum", "maize leaf blight"),
-		c("puccinia|southern rust", "rust"),
-		c("sheath blight", "sheath blight"),
+		c("common rust|southern rust|puccinia", "rust"),
 		c("\\bmsv\\b", "maize streak virus")
 	)
 
@@ -230,8 +196,7 @@ Summary results and individual trial results from the International Intermediate
 
 	read_trial <- function(f) {
 		r <- carobiner::read.excel(f, col_names=FALSE, col_types="text", na=c("", ".", "-", "- - -"))
-		id <- sub("-1$", "", sub("\\.xls$", "", basename(f), ignore.case=TRUE))
-		set_no <- as.integer(sub("^05CHTHIW", "", id))
+		set_no <- as.integer(sub("^05EVT17HLW([0-9]+)\\.xls$", "\\1", basename(f), ignore.case=TRUE))
 		h1 <- ifelse(is.na(r[5, ]), "", trimws(as.character(unlist(r[5, ]))))
 		h2 <- ifelse(is.na(r[6, ]), "", trimws(as.character(unlist(r[6, ]))))
 		unit <- ifelse(is.na(r[7, ]), "", trimws(as.character(unlist(r[7, ]))))
@@ -266,16 +231,16 @@ Summary results and individual trial results from the International Intermediate
 		p_fert <- agro_num(get_agro(r, i_agro, "Phosphorus  (Kg/ha)")) / 2.29
 		k_fert <- agro_num(get_agro(r, i_agro, "Potassim  (Kg/ha)")) / 1.2051
 		rain_mm <- agro_num(get_agro(r, i_agro, "Tot.Rainfall (mm)"))
+		irrig_mm <- agro_num(get_agro(r, i_agro, "Tot.Irrigation (mm)"))
 
 		entry_no <- as.integer(sub[[1]])
-		vnm <- ped_map$variety[match(entry_no, ped_map$entry_no)]
+		vnm <- clean_str(sub[[2]])
 		wide <- data.frame(
 			set_no = set_no,
 			entry_no = entry_no,
 			variety_code = as.character(entry_no),
 			variety = vnm,
-			variety_pedigree = ifelse(entry_no <= 11L, vnm, NA_character_),
-			variety_type = ifelse(entry_no <= 11L, "hybrid", NA_character_),
+			variety_type = ifelse(entry_no <= 8L, "OPV", NA_character_),
 			yield = pull(find_col("Grain Yield")),
 			anthesis_days = pull(find_col("Days Pollen")),
 			silking_days = pull(find_col("Days Silk")),
@@ -285,12 +250,15 @@ Summary results and individual trial results from the International Intermediate
 			stalk_lodging = pull_fmt(find_col("Stem Lodg|Stalk Lodg")),
 			aspect = pull(find_col("Plant Asp")),
 			ear_aspect = pull(find_col("Ear Asp")),
-			husk = pull_fmt(find_col("Husk Cover|Bare Tips")),
+			husk = pull_fmt(find_col("Husk Cover")),
 			ears_plant = pull(find_col("Ears/")),
 			N_fertilizer = n_fert,
 			P_fertilizer = p_fert,
 			K_fertilizer = k_fert,
 			rain = rain_mm,
+			irrigated = if (!is.na(irrig_mm)) irrig_mm > 0 else NA,
+			irrigation_amount = irrig_mm,
+			season = map_season(get_agro(r, i_agro, "Crop Season")),
 			soil_texture = map_texture(get_agro(r, i_agro, "Soil Texture")),
 			drought_stress = dr$stress,
 			drought = dr$flag,
@@ -325,10 +293,8 @@ Summary results and individual trial results from the International Intermediate
 	}
 
 	f2 <- ff[basename(ff) %in% c(
-		"05CHTHIW1.xls", "05CHTHIW8.xls", "05CHTHIW10.xls", "05CHTHIW15.xls",
-		"05CHTHIW16.xls", "05CHTHIW17.xls", "05CHTHIW20-1.xls", "05CHTHIW22.xls",
-		"05CHTHIW23.xls", "05CHTHIW24.xls", "05CHTHIW27.xls", "05CHTHIW31.xls",
-		"05CHTHIW32.xls"
+		"05EVT17HLW11.xls", "05EVT17HLW20.xls", "05EVT17HLW21.xls",
+		"05EVT17HLW22.xls", "05EVT17HLW30.xls", "05EVT17HLW31.xls"
 	)]
 	parts <- lapply(f2, read_trial)
 	d <- do.call(rbind, lapply(parts, function(x) x$wide))
@@ -339,8 +305,8 @@ Summary results and individual trial results from the International Intermediate
 	d$grain_color <- "white"
 	d$treatment <- d$variety
 	d$yield_part <- "grain"
-	# CIMMYT 2005 IMTP grain yield is standardized to 15% moisture (confirmed by Set 16 comment)
-	d$yield_moisture <- ifelse(!is.na(d$yield), 15, NA_real_)
+	# CIMMYT 2005 IMTP grain yield is standardized to 15% moisture
+	d$yield_moisture <- 15
 	d$trial_id <- paste(d$set_no, d$location, sep="_")
 	d$is_survey <- FALSE
 	d$record_id <- as.integer(seq_len(nrow(d)))

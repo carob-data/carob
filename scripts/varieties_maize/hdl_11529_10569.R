@@ -37,8 +37,8 @@ Summary results and individual trial results from the International Intermediate
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield;anthesis_days;asi;plant_height;ear_height;plant_density;cob_density;root_lodging;stalk_lodging;aspect;ear_aspect;husk",
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Robert Hijmans",
+		carob_date = "2026-12-14",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0

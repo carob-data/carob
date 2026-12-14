@@ -1,54 +1,54 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+
 ## ISSUES
-# El Progreso, Pejibaye (Set 7, Costa Rica, 380 masl) prints 9°8' N, 84°32' W (Pacific Ocean — 1-degree typo for Pejibaye, Perez Zeledon at 83°32' W); corrected to -83.5333 W.
-# Binh Duong Province (Set 17, Vietnam) has blank minutes (11° N, 107° E); assigned Binh Duong Province centroid (11.167 N, 106.667 E).
-# Agua Fria Set 8 (05CHTTY8.xls) has agronomic and disease/pest scores but no grain yield ("Without Grain Yield" in -Locations.xls).
-# El Progreso (Set 7) and Aragua (Sets 23 and 24) have no planting or harvest dates; Samaru (Set 28) has no harvest date.
+# Celaya, Gto. (Set 1, Mexico) has no coordinates or elevation in -Locations.xls; assigned Celaya centroid (20.523 N, -100.816 W, geo_from_source = FALSE).
+# Celaya, Gto. (2) (Set 6, Mexico) prints 31°7' N, 30°48' W (Atlantic Ocean; matches Giza, Egypt 31°7' N, 30°48' E, 300 masl from 05CHTSY) and has no grain yield or harvest date; its 2005-03-20 planting date, ~55 d flowering, and A. flavus/tar spot/weevil traits resemble CIMMYT's Agua Fria screening nursery, but location is kept as Celaya, Gto. with Celaya coordinates and elevation set to NA.
+# Nueva Concepcion-Escuintla (Set 7, Guatemala) is absent from -Locations.xls (no coordinates, elevation, or dates); assigned Nueva Concepcion centroid (14.200 N, -91.300 W, geo_from_source = FALSE).
 
 ## MISSING
 # on_farm, irrigated, N_fertilizer, P_fertilizer, K_fertilizer are not reported in the dataset.
 
 ## NOTES
-# Variety means (including the 2 local checks per site, except Set 37 where check rows are all ".") are in the 14 individual trial workbooks; grain yield (kg/ha) is standardized to 15% grain moisture per CIMMYT IMTP protocol (confirmed by "Moisture 15%" comment in 05CHTTY28.xls; yield_moisture = 15).
-# Hybrid names (CMS codes) for entries 1-28 come from the standard Results sheets and pedigrees from 05CHTTY8.xls, harmonized across all 14 sets by entry number.
-# " (2)" is stripped from Neiva-Huila (Set 11) and Aragua (CENIAP) (Set 24) in location while trial_id preserves set_no.
-# Endo. Hard (1-5) and Text (1-5) are stored in grain_texture; disease and pest scores are stored in the long table (Fluorescence in Set 8 is mEarRotStenoc1_5 = stenocarpella ear rot; Leaf spot in Set 17 is Curvularia spp. per comment = curvularia leaf spot).
-# Site-level soil texture, drought stress, and management flags come from the Agroecological Information block at the bottom of each standard Results sheet (Forma-A confirms Spanish "Limo Arenoso" = sandy loam).
+# Variety means (including the 3 local checks per site) are in the 6 standard Results workbooks plus secondary-trait screening data in 05TTWSCWL6.xls (Set 6, without grain yield); grain yield (kg/ha) is standardized to 15% moisture per CIMMYT 2005 IMTP protocol (yield_moisture = 15).
+# Hybrid codes (CMT/CMS/CMTQ/CMSQ) for entries 1-27 come from the standard Results sheets and pedigrees from 05TTWSCWL6.xls, harmonized across all 7 sets by entry number; Set 6 checks (entries 28-30) keep their named resistant/susceptible check pedigrees while standard sets use Local Check-1 to Local Check-3.
+# " (2)" is stripped from Celaya, Gto. (2) (Set 6) in location while trial_id preserves set_no.
+# Endo. Hard (1-5, Set 8) and Text (1-5, Set 6) are stored in grain_texture; Ear Asp. is on a 1-9 scale in Set 13 and 1-5 in other sets.
+# Disease and pest scores are stored in the long table (Fluorescence in Set 6 is stenocarpella ear rot per matching 2005 CIMMYT screening coding; FAW in Set 15 is Spodoptera frugiperda per sheet comment).
+# Site-level crop season, soil texture, drought stress, and management flags come from the Agroecological Information block at the bottom of each standard Results sheet.
 
 ## NOT PROCESSED
-# 05CHTTY-Combined.xls: across-site summary repeating location means.
+# 05TTWSCWL-Combined.xls: across-site summary repeating location means.
 # Moist (%): harvest grain moisture (%), already used to adjust grain yield to 15% moisture.
-# Over Best Check (%): derived from yield; E/P Hght ratio (Set 8): derived from ear_height / plant_height.
-# Plant Harv (no.), Plnts Germ. (no.), # Plts hvst: per-plot plant counts without plot area.
-# Health Plant and Health Mz (1-5, Set 27): general health ratings without trait definition.
-# Origin codes (Set 8): CIMMYT nursery seed-lot identifiers.
-# Agroecological soil pH and organic matter ranges (categorical brackets) and Crop Season (Major/Minor).
+# Over Best Check (%): derived from yield; E/P Hght ratio (Set 6): derived from ear_height / plant_height.
+# Plant Harv (no.), Plnts Germ. (no.), # Plts hvst (Set 6): per-plot plant counts without plot area.
+# Origin codes (Set 6): CIMMYT nursery seed-lot identifiers.
+# Agroecological soil pH and organic matter ranges (categorical brackets).
 
 
 carob_script <- function(path) {
 
 "
-International Late Yellow Hybrid Trial - ILYH0506
+International Late White Hybrid Trial - ILWH0507
 
-Summary results and individual trial results from the International Late Yellow Hybrid - ILYH, (Elite Tropical Late Yellow Normal and QPM Hybrid Trial - CHTTY) conducted in 2005.
+Summary results and individual trial results from the International Late White Hybrid - ILWH, (Advanced Tropical Three-Way and Single Crosses White Normal and QPM Late - TTWSCWL) conducted in 2005.
 "
 
-	uri <- "hdl:11529/10583"
+	uri <- "hdl:11529/10584"
 	group <- "varieties_maize"
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 		data_organization = "CIMMYT",
 		publication = NA,
-		project = "International Late Yellow Hybrid Trial - ILYH0506",
+		project = "International Late White Hybrid Trial - ILWH0507",
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;aspect;ear_aspect;husk;grain_texture;ears_plant",
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Robert Hijmans",
+		carob_date = "2026-12-14",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 88,
 		carob_effort = 0
@@ -93,20 +93,23 @@ Summary results and individual trial results from the International Late Yellow 
 			"sandy loam" = "sandy loam",
 			"limo arenoso" = "sandy loam",
 			"clay" = "clay",
-			"arcilloso" = "clay",
-			"sandy" = "sand",
-			"arenoso" = "sand"
+			"arcilloso" = "clay"
 		)
 		unname(m[tolower(trimws(x))])
 	}
 	map_drought <- function(x) {
 		if (is.na(x)) return(list(stress=NA_character_, flag=NA))
 		k <- tolower(trimws(x))
-		if (k %in% c("not present or negligible", "no presente o insignificante")) return(list(stress="none", flag=FALSE))
+		if (k %in% c("not present or negligible", "not present or negligibled", "no presente o insignificante")) return(list(stress="none", flag=FALSE))
 		if (k %in% c("slight", "ligero")) return(list(stress="slight", flag=TRUE))
 		if (k %in% c("moderate", "moderado")) return(list(stress="moderate", flag=TRUE))
 		if (k %in% c("heavy", "severe", "severo")) return(list(stress="severe", flag=TRUE))
 		list(stress=NA_character_, flag=NA)
+	}
+	map_season <- function(x) {
+		if (is.na(x)) return(NA_character_)
+		m <- c("major" = "major", "mayor" = "major", "minor" = "minor", "menor" = "minor")
+		unname(m[tolower(trimws(x))])
 	}
 	map_yn <- function(x) {
 		if (is.na(x)) return(NA)
@@ -117,7 +120,7 @@ Summary results and individual trial results from the International Late Yellow 
 	}
 
 	# Read locations workbook
-	f1 <- ff[basename(ff) == "05CHTTY-Locations.xls"]
+	f1 <- ff[basename(ff) == "05TTWSCWL-Locations.xls"]
 	r1 <- carobiner::read.excel(f1, col_names=FALSE, col_types="text", na=c("", "NA", "- - -"))
 	c2 <- trimws(as.character(r1[[2]]))
 	hdr <- which(c2 == "Country")[1]
@@ -125,16 +128,13 @@ Summary results and individual trial results from the International Late Yellow 
 	r1 <- r1[!is.na(r1[[4]]) & !r1[[4]] %in% c("Set No."), ]
 	lat <- carobiner::dms_to_dd(r1[[5]], r1[[6]], hem=r1[[7]])
 	lon <- carobiner::dms_to_dd(r1[[8]], r1[[9]], hem=r1[[10]])
-	country <- carobiner::fix_name(trimws(as.character(r1[[2]])), "title")
-	country[country == "México"] <- "Mexico"
-	country[country == "Viet Nam"] <- "Vietnam"
 	loc_name <- sub("\\s*\\(2\\)$", "", trimws(as.character(r1[[3]])))
 	loc_name <- carobiner::fix_name(loc_name, "title")
-	loc_name <- gsub("(ceniap)", "(CENIAP)", loc_name, fixed=TRUE)
+	loc_name <- gsub("Gto\\.", "Gto.", loc_name)
 
 	locs <- data.frame(
 		set_no = as.integer(r1[[4]]),
-		country = country,
+		country = carobiner::fix_name(trimws(as.character(r1[[2]])), "title"),
 		location = loc_name,
 		latitude = lat,
 		longitude = lon,
@@ -145,35 +145,44 @@ Summary results and individual trial results from the International Late Yellow 
 		geo_uncertainty = NA_real_,
 		geo_source = NA_character_
 	)
-	# El Progreso, Pejibaye (Costa Rica, 380 masl): 84°32' W falls in Pacific Ocean; Pejibaye (Perez Zeledon) is 83°32' W
-	i_pej <- locs$set_no == 7L
-	locs$longitude[i_pej] <- carobiner::dms_to_dd("83°32'W")
-	locs$geo_from_source[i_pej] <- FALSE
-	locs$geo_uncertainty[i_pej] <- 5000
-	locs$geo_source[i_pej] <- "corrected source typo"
+	# Celaya, Gto. (Set 1 has blank coords; Set 6 prints Atlantic Ocean 31°7'N 30°48'W and 300 masl copied from Giza)
+	i_cel <- locs$set_no %in% c(1L, 6L)
+	locs$latitude[i_cel] <- 20.523
+	locs$longitude[i_cel] <- -100.816
+	locs$elevation[locs$set_no == 6L] <- NA_real_
+	locs$geo_from_source[i_cel] <- FALSE
+	locs$geo_uncertainty[i_cel] <- 10000
+	locs$geo_source[i_cel] <- "estimate"
 
-	# Binh Duong Province (Vietnam): minutes blank in source
-	i_bd <- locs$set_no == 17L
-	locs$latitude[i_bd] <- 11.167
-	locs$longitude[i_bd] <- 106.667
-	locs$geo_from_source[i_bd] <- FALSE
-	locs$geo_uncertainty[i_bd] <- 30000
-	locs$geo_source[i_bd] <- "estimate"
+	# Set 7 (Nueva Concepcion-Escuintla, Guatemala) is absent from -Locations.xls
+	locs <- rbind(locs, data.frame(
+		set_no = 7L,
+		country = "Guatemala",
+		location = "Nueva Concepcion-Escuintla",
+		latitude = 14.200,
+		longitude = -91.300,
+		elevation = NA_real_,
+		planting_date = NA_character_,
+		harvest_date = NA_character_,
+		geo_from_source = FALSE,
+		geo_uncertainty = 10000,
+		geo_source = "estimate"
+	))
 
-	# Build hybrid code and pedigree lookup across standard sheets (CMS codes) and 05CHTTY8.xls (pedigrees)
-	r_ref <- carobiner::read.excel(ff[basename(ff) == "05CHTTY1.xls"], sheet="Results", col_names=FALSE, col_types="text", na=c("", "NA"))
+	# Build hybrid code and pedigree lookup across standard sheets (entries 1-27) and 05TTWSCWL6.xls
+	r_ref <- carobiner::read.excel(ff[basename(ff) == "05TTWSCWL1.xls"], sheet="Results", col_names=FALSE, col_types="text", na=c("", "NA"))
 	code_map <- data.frame(
-		entry_no = c(as.integer(r_ref[[1]][9:36]), 29L, 30L),
-		hybrid_name = c(clean_str(r_ref[[2]][9:36]), "Local Check-1", "Local Check-2")
+		entry_no = c(as.integer(r_ref[[1]][9:35]), 28L, 29L, 30L),
+		hybrid_name = c(clean_str(r_ref[[2]][9:35]), "Local Check-1", "Local Check-2", "Local Check-3")
 	)
-	r_s8 <- carobiner::read.excel(ff[basename(ff) == "05CHTTY8.xls"], sheet="Results", col_names=FALSE, col_types="text", na=c("", "NA"))
-	c1_s8 <- ifelse(is.na(r_s8[[1]]), "", trimws(as.character(r_s8[[1]])))
-	i_m8 <- which(c1_s8 == "Mean")[1]
-	rows_s8 <- seq.int(3L, i_m8 - 1L)
-	rows_s8 <- rows_s8[nzchar(c1_s8[rows_s8])]
+	r_s6 <- carobiner::read.excel(ff[basename(ff) == "05TTWSCWL6.xls"], sheet="Results", col_names=FALSE, col_types="text", na=c("", "NA"))
+	c1_s6 <- ifelse(is.na(r_s6[[1]]), "", trimws(as.character(r_s6[[1]])))
+	i_m6 <- which(c1_s6 == "Mean")[1]
+	rows_s6 <- seq.int(2L, i_m6 - 1L)
+	rows_s6 <- rows_s6[nzchar(c1_s6[rows_s6])]
 	ped_map <- data.frame(
-		entry_no = as.integer(r_s8[[1]][rows_s8]),
-		pedigree = clean_str(r_s8[[2]][rows_s8])
+		entry_no = as.integer(r_s6[[1]][rows_s6]),
+		pedigree = clean_str(r_s6[[2]][rows_s6])
 	)
 
 	dis_specs <- rbind(
@@ -183,14 +192,13 @@ Summary results and individual trial results from the International Late Yellow 
 		c("ear rot", "ear rot", "disease"),
 		c("fluores", "stenocarpella ear rot", "disease"),
 		c("bipolaris", "southern leaf blight", "disease"),
-		c("rhizoc", "rhizoctonia", "disease"),
-		c("leaf spot", "curvularia leaf spot", "disease"),
+		c("rotten root", "root rot", "disease"),
 		c("stunt", "corn stunt", "disease"),
 		c("leaf diseases", "leaf diseases", "disease"),
+		c("virus", "virus", "disease"),
 		c("tar spot", "tar spot", "disease"),
 		c("a\\. flav", "aspergillus flavus", "disease"),
-		c("stem borer", "stem borer", "pest"),
-		c("ear worm", "earworm", "pest"),
+		c("faw", "Spodoptera frugiperda", "pest"),
 		c("weevil", "maize weevil", "pest")
 	)
 
@@ -208,7 +216,7 @@ Summary results and individual trial results from the International Late Yellow 
 
 	read_std <- function(f) {
 		r <- carobiner::read.excel(f, sheet="Results", col_names=FALSE, col_types="text", na=c("", ".", "-", "- - -"))
-		set_no <- as.integer(sub("^05CHTTY([0-9]+)\\.xls$", "\\1", basename(f), ignore.case=TRUE))
+		set_no <- as.integer(sub("^05TTWSCWL([0-9]+)\\.xls$", "\\1", basename(f), ignore.case=TRUE))
 		h1 <- ifelse(is.na(r[5, ]), "", trimws(as.character(unlist(r[5, ]))))
 		h2 <- ifelse(is.na(r[6, ]), "", trimws(as.character(unlist(r[6, ]))))
 		unit <- ifelse(is.na(r[7, ]), "", trimws(as.character(unlist(r[7, ]))))
@@ -220,9 +228,6 @@ Summary results and individual trial results from the International Late Yellow 
 		i_cm <- which(c2 == "Check Means")[1]
 		rows <- c(seq.int(9L, i_mean - 1L), seq.int(i_chk + 1L, i_cm - 1L))
 		sub <- r[rows, , drop=FALSE]
-		# Drop check rows with all measurements NA (Set 37 entries 29 and 30 are all ".")
-		has_data <- apply(sub[, 3:ncol(sub), drop=FALSE], 1, function(z) any(!is.na(z)))
-		sub <- sub[has_data, , drop=FALSE]
 		n <- nrow(sub)
 
 		find_col <- function(pat) {
@@ -248,8 +253,8 @@ Summary results and individual trial results from the International Late Yellow 
 			entry_no = entry_no,
 			variety_code = as.character(entry_no),
 			variety = code_map$hybrid_name[match(entry_no, code_map$entry_no)],
-			variety_pedigree = ifelse(entry_no <= 28L, ped_map$pedigree[match(entry_no, ped_map$entry_no)], NA_character_),
-			variety_type = ifelse(entry_no <= 28L, "hybrid", NA_character_),
+			variety_pedigree = ifelse(entry_no <= 27L, ped_map$pedigree[match(entry_no, ped_map$entry_no)], NA_character_),
+			variety_type = ifelse(entry_no <= 27L, "hybrid", NA_character_),
 			yield = pull(find_col("Grain Yield")),
 			anthesis_days = pull(find_col("Days Pollen")),
 			silking_days = pull(find_col("Days Silk")),
@@ -263,6 +268,7 @@ Summary results and individual trial results from the International Late Yellow 
 			husk = pull_fmt(find_col("Husk Cover")),
 			grain_texture = pull_fmt(find_col("Endo\\. Hard")),
 			ears_plant = pull(find_col("Ears/")),
+			season = map_season(get_agro(r, i_agro, "Crop Season")),
 			soil_texture = map_texture(get_agro(r, i_agro, "Soil Texture")),
 			drought_stress = dr$stress,
 			drought = dr$flag,
@@ -298,12 +304,12 @@ Summary results and individual trial results from the International Late Yellow 
 		list(wide=wide, long=long)
 	}
 
-	read_set8 <- function(f) {
+	read_set6 <- function(f) {
 		r <- carobiner::read.excel(f, sheet="Results", col_names=FALSE, col_types="text", na=c("", ".", "-", "- - -"))
 		hdr <- ifelse(is.na(r[1, ]), "", trimws(as.character(unlist(r[1, ]))))
 		c1 <- ifelse(is.na(r[[1]]), "", trimws(as.character(r[[1]])))
 		i_mean <- which(c1 == "Mean")[1]
-		rows <- seq.int(3L, i_mean - 1L)
+		rows <- seq.int(2L, i_mean - 1L)
 		rows <- rows[nzchar(c1[rows])]
 		sub <- r[rows, , drop=FALSE]
 		n <- nrow(sub)
@@ -317,9 +323,9 @@ Summary results and individual trial results from the International Late Yellow 
 
 		entry_no <- as.integer(sub[[1]])
 		ped <- clean_str(sub[[2]])
-		var_nm <- ifelse(entry_no <= 28L, code_map$hybrid_name[match(entry_no, code_map$entry_no)], ped)
+		var_nm <- ifelse(entry_no <= 27L, code_map$hybrid_name[match(entry_no, code_map$entry_no)], ped)
 		wide <- data.frame(
-			set_no = 8L,
+			set_no = 6L,
 			entry_no = entry_no,
 			variety_code = as.character(entry_no),
 			variety = var_nm,
@@ -338,6 +344,7 @@ Summary results and individual trial results from the International Late Yellow 
 			husk = pull_fmt(find_col("Bad Husk")),
 			grain_texture = pull_fmt(find_col("^Text")),
 			ears_plant = pull(find_col("Ears/")),
+			season = NA_character_,
 			soil_texture = NA_character_,
 			drought_stress = NA_character_,
 			drought = NA,
@@ -359,7 +366,7 @@ Summary results and individual trial results from the International Late Yellow 
 			is_pct <- grepl("%", hdr[i])
 			txt <- fmt_unit(v[ok], hdr[i])
 			piece <- data.frame(
-				set_no = 8L,
+				set_no = 6L,
 				entry_no = entry_no[ok],
 				disease = if (dis_specs[k, 3] == "disease") dis_specs[k, 2] else NA_character_,
 				disease_incidence = if (dis_specs[k, 3] == "disease" && is_pct) txt else NA_character_,
@@ -373,21 +380,19 @@ Summary results and individual trial results from the International Late Yellow 
 	}
 
 	std_files <- ff[basename(ff) %in% c(
-		"05CHTTY1.xls", "05CHTTY6.xls", "05CHTTY7.xls", "05CHTTY10.xls",
-		"05CHTTY11.xls", "05CHTTY17.xls", "05CHTTY23.xls", "05CHTTY24.xls",
-		"05CHTTY26.xls", "05CHTTY27.xls", "05CHTTY28.xls", "05CHTTY31.xls",
-		"05CHTTY37.xls"
+		"05TTWSCWL1.xls", "05TTWSCWL7.xls", "05TTWSCWL8.xls",
+		"05TTWSCWL13.xls", "05TTWSCWL15.xls", "05TTWSCWL16.xls"
 	)]
-	parts <- c(lapply(std_files, read_std), list(read_set8(ff[basename(ff) == "05CHTTY8.xls"])))
+	parts <- c(lapply(std_files, read_std), list(read_set6(ff[basename(ff) == "05TTWSCWL6.xls"])))
 	d <- do.call(rbind, lapply(parts, function(x) x$wide))
 	long <- do.call(rbind, lapply(parts, function(x) x$long))
 
 	d <- merge(d, locs, by="set_no", all.x=TRUE)
 	d$crop <- "maize"
-	d$grain_color <- "yellow"
+	d$grain_color <- "white"
 	d$treatment <- d$variety
 	d$yield_part <- "grain"
-	# CIMMYT 2005 IMTP grain yield is adjusted to 15% moisture (confirmed by Set 28 comment)
+	# CIMMYT 2005 IMTP grain yield is standardized to 15% moisture
 	d$yield_moisture <- ifelse(!is.na(d$yield), 15, NA_real_)
 	d$trial_id <- paste(d$set_no, d$location, sep="_")
 	d$is_survey <- FALSE
