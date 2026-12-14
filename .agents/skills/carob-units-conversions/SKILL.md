@@ -30,7 +30,7 @@ Comment all non-obvious conversions and assumptions in code, and include URLs fo
 
 - **Area**: `ha` (`1 acre = 0.4046863 ha`).
 - **No per-plot / per-plant weights**: normalize weights and counts to per-ha using plot area or `plant_density`, and keep `*_density` so per-plant values remain recoverable.
-- If area/density is absent, drop `g/plant` / `mg/plant` weights and raw per-plot counts (e.g. harvested plants/ears or Striga counts per plot) and list them in `## NOT PROCESSED`. Keep only explicit terminag per-plant variables (e.g. `nodule_plant`, `seed_weight`).
+- If area/density is absent, drop `g/plant` / `mg/plant` weights and raw per-plot counts (e.g. harvested plants/ears or Striga counts per plot) and list them in `## NOT PROCESSED`. Keep only explicit terminag per-plant variables (e.g. `nodule_plant`, `ears_plant`, `seed_weight`).
 
 ## Fertilizer
 
@@ -58,7 +58,7 @@ Comment all non-obvious conversions and assumptions in code, and include URLs fo
 ## Dates & Timing
 
 - Use ISO strings: `"YYYY"`, `"YYYY-MM"`, or `"YYYY-MM-DD"`. Construct `"YYYY"` or `"YYYY-MM"` rather than leaving `NA` and inventing `*_month`, unless the year is unknown.
-- Handle Excel serial dates with `as.Date(x, origin="1899-12-30")` or `carobiner::parse_dates()`; comment ambiguous dates.
+- Parse dates (including Excel serials and named-month strings) with `carobiner::parse_dates()` rather than writing custom date-parsing helpers or manual `as.Date(..., origin="1899-12-30")`; comment ambiguous dates.
 - Sanity-check chronological order and crop duration (`planting_date` → `emergence_date` → flowering/anthesis → `harvest_date`) for DD/MM vs. MM/DD swaps and 1–2 year typos. Fix verifiable swaps/typos with a `#` comment and `## ISSUES` note, or set biologically impossible dates to `NA`.
 - For relative timings, use `*_dap` (e.g. `fertilizer_dap`) when `planting_date` is unavailable; otherwise compute the calendar date.
 - Distinguish `emergence_date` / `DAE` from `planting_date` / `DAP`; never call a derived emergence or ratooning date `planting_date`.

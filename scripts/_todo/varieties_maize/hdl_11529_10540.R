@@ -11,9 +11,6 @@
 ## ISSUES
 # La Vizcaina (Colombia) had no coordinates or elevation in 07CHTTY-Locations.xls; coordinates were georeferenced offline to Palmar de La Vizcaina, Santander (geo_from_source = FALSE, geo_uncertainty = 5000 m).
 
-## NEW VARIABLES
-# ears_per_plant_: number of ears per plant (EPPNo; ears/plant).
-
 ## MISSING
 # on_farm, irrigated, N_fertilizer, P_fertilizer, K_fertilizer.
 
@@ -44,15 +41,14 @@ Summary results and individual trial results from the International Late Yellow 
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;anthesis_days;asi;plant_height;ear_height;plant_density;ears_per_plant_;root_lodging;stalk_lodging;husk;grain_texture;aspect;ear_aspect",
+		response_vars = "yield;anthesis_days;asi;plant_height;ear_height;plant_density;ears_plant;root_lodging;stalk_lodging;husk;grain_texture;aspect;ear_aspect",
 		carob_contributor = NA,
-		carob_date = "2026-12-10",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 88,
 		carob_effort = 0
 	)
 
-	dms_num <- function(x) as.numeric(gsub("o|'", "", trimws(x)))
 	fmt_pct <- function(x) ifelse(is.na(x), NA_character_, paste0(x, "%"))
 	fmt_15 <- function(x) ifelse(is.na(x), NA_character_, paste0(x, " (1-5)"))
 	coalesce_chr <- function(a, b) ifelse(!is.na(a), a, b)
@@ -62,12 +58,8 @@ Summary results and individual trial results from the International Late Yellow 
 	c2 <- trimws(r1[[2]])
 	r1 <- r1[!is.na(c2) & !c2 %in% c("Country", "País", "Pais"), ]
 
-	lat <- dms_num(r1[[5]]) + dms_num(r1[[6]]) / 60
-	lon <- dms_num(r1[[8]]) + dms_num(r1[[9]]) / 60
-	ns <- toupper(trimws(r1[[7]]))
-	we <- toupper(trimws(r1[[10]]))
-	lat[which(ns == "S")] <- -abs(lat[which(ns == "S")])
-	lon[which(we == "W")] <- -abs(lon[which(we == "W")])
+	lat <- carobiner::dms_to_dd(r1[[5]], r1[[6]], hem=r1[[7]])
+	lon <- carobiner::dms_to_dd(r1[[8]], r1[[9]], hem=r1[[10]])
 
 	locs <- data.frame(
 		set_no = as.integer(r1[[4]]),
@@ -78,8 +70,8 @@ Summary results and individual trial results from the International Late Yellow 
 		latitude = lat,
 		longitude = lon,
 		elevation = as.numeric(r1[[11]]),
-		planting_date = as.character(as.Date(as.numeric(r1[[12]]), origin="1899-12-30")),
-		harvest_date = as.character(as.Date(as.numeric(r1[[13]]), origin="1899-12-30")),
+		planting_date = carobiner::parse_dates(r1[[12]]),
+		harvest_date = carobiner::parse_dates(r1[[13]]),
 		geo_from_source = !is.na(lat) & !is.na(lon),
 		geo_uncertainty = NA_real_,
 		geo_source = NA_character_
@@ -142,7 +134,7 @@ Summary results and individual trial results from the International Late Yellow 
 			ear_height = get_num("EarHeightCm"),
 			plot_area = area,
 			plant_density = stand * 10000 / area,
-			ears_per_plant_ = get_num("EPPNo"),
+			ears_plant = get_num("EPPNo"),
 			root_lodging = coalesce_chr(fmt_pct(get_num("RootLodgingPer")), fmt_15(get_num("RootLodging1_5"))),
 			stalk_lodging = coalesce_chr(fmt_pct(get_num("StemLodgingPer")), fmt_15(get_num("StemLodging1_5"))),
 			husk = coalesce_chr(fmt_pct(get_num("BadHuskCoverPer")), fmt_15(get_num("BadHuskCover1_5"))),

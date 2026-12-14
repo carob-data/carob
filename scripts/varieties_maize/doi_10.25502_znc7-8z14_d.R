@@ -15,9 +15,6 @@
 # Paper site coordinates garbled (70 deg 28' N, 50 deg 4' E); repository coordinates used.
 # Repository coverage is 2020-06 to 2021-11, but data and paper say 2021 and 2022 seasons; data used.
 
-## NEW VARIABLES
-# ear_plant: ears per plant (ears / plants harvested), ratio
-
 ## NOT PROCESSED
 # Artificial infestation, 4 second-instar larvae per plant at 2 WAP and 2 per plant at 6 WAP (paper): no terminag term.
 # Herbicide rate 5 L/ha of product (paper): herbicide_amount is kg a.i./ha, concentrations not given.
@@ -42,7 +39,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		design = "alpha lattice (10x10, 9x10, 8x8, 7x8), 2 replicates; single-row plots 4 m x 0.75 m",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;pest_severity;ear_aspect;anthesis_days;silking_days;asi;plant_height;ear_height;ear_plant",
+		response_vars = "yield;pest_severity;ear_aspect;anthesis_days;silking_days;asi;plant_height;ear_height;ears_plant",
 		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-08",
@@ -105,7 +102,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		asi = r1$ASI,                                                # anthesis-silking interval, days (codebook)
 		plant_height = r1$PLHT,                                      # cm, base to first tassel branch (codebook)
 		ear_height = r1$EHT,                                         # cm, base to top ear (codebook)
-		ear_plant = r1$EPP                                           # harvested ears / harvested plants per plot (codebook)
+		ears_plant = r1$EPP                                          # harvested ears / harvested plants per plot (codebook)
 	)
 
 	## d1long: FAW foliar damage scores per plot, from r1
@@ -140,7 +137,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		asi = r2$ASI,
 		plant_height = r2$PLHT,
 		ear_height = r2$EHT,
-		ear_plant = r2$EPP
+		ears_plant = r2$EPP
 	)
 
 	## d2long: FAW foliar damage scores per plot, from r2
@@ -186,7 +183,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		asi = r3$ASI,
 		plant_height = r3$PLHT,
 		ear_height = r3$EHT,
-		ear_plant = r3$EPP
+		ears_plant = r3$EPP
 	)
 
 	## d3long: FAW foliar damage scores per plot, from r3
@@ -224,7 +221,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		asi = r4$ASI,
 		plant_height = r4$PLHT,
 		ear_height = r4$EHT,
-		ear_plant = r4$EPP
+		ears_plant = r4$EPP
 	)
 
 	## d4long: FAW foliar damage scores per plot, from r4

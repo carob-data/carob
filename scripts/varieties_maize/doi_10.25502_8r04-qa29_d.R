@@ -18,7 +18,6 @@
 # Plot size given only for the low/high N trials (2 rows x 5 m); lodging and ear rot counts of other trials not converted.
 
 ## NEW VARIABLES
-# ear_plant: ears per plant (ears / plants harvested), ratio
 # stay_green: stay-green score, 1 = < 10% leaf area dead, 9 = > 80% dead
 # rotten_cob_density: ears with rot, cobs/ha
 # root_lodged_density: root-lodged plants, plants/ha
@@ -53,7 +52,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		design = "6 x 9 lattice, 3 replicates",
 		data_type = "experiment",
 		treatment_vars = "variety;N_fert_level",
-		response_vars = "yield;weed_severity;anthesis_days;silking_days;asi;plant_height;ear_height;husk;aspect;ear_aspect;ear_plant;stay_green;rotten_cob_density;root_lodged_density;stalk_lodged_density",
+		response_vars = "yield;weed_severity;anthesis_days;silking_days;asi;plant_height;ear_height;husk;aspect;ear_aspect;ears_plant;stay_green;rotten_cob_density;root_lodged_density;stalk_lodged_density",
 		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-08",
@@ -105,7 +104,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		aspect = r1$PLASP,                                           # plant aspect, 1 = excellent, 9 = very poor overall appeal (Plants 2022)
 		ear_aspect = r1$EASP,                                        # 1 = excellent ears, 9 = only one or no grain on a single ear (codebook)
 		stay_green = r1$STGR,                                        # 1 = < 10% of leaf area dead, 9 = > 80% dead (Plants 2022)
-		ear_plant = r1$EPP                                           # ears / plants per plot (codebook)
+		ears_plant = r1$EPP                                          # ears / plants per plot (codebook)
 	)
 
 	## d1long: Striga damage ratings at 8 and 10 WAP, from r1 (Striga trials only)
@@ -148,7 +147,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		husk = as.character(r2$HUSK),
 		aspect = r2$PLASP,                                           # not recorded at MXOPT
 		ear_aspect = r2$EASP,
-		ear_plant = r2$EPP
+		ears_plant = r2$EPP
 	)
 
 	d <- carobiner::bindr(d1, d2)

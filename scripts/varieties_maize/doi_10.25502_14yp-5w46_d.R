@@ -12,9 +12,6 @@
 # Data label TZEEQI 7, 11, 60, 134, 294, 321 as "Check"; paper calls 4 of them testers (described in variety_traits).
 # Fertilizer "about 30 kg/ha", split at 21 and 35 DAP, without nutrient or product; N, P, K left NA.
 
-## NEW VARIABLES
-# ear_plant: ears per plant (ears / plants in the plot), ratio
-
 ## NOT PROCESSED
 # Striga infestation (about 5000 germinable S. hermonthica seeds per hill, paper): no terminag term.
 # Striga damage rating at 8 WAP and broad-sense heritabilities (paper): not in the data / summary statistics.
@@ -39,7 +36,7 @@ Phenotypic data of 169 extra-early maturing quality protein maize  evaluated und
 		design = "13 x 13 lattice, 2 replicates; single-row plots 3 m x 0.75 m",
 		data_type = "experiment",
 		treatment_vars = "variety_pedigree",
-		response_vars = "yield;ear_aspect;ear_plant;weed_severity;weed_density",
+		response_vars = "yield;ear_aspect;ears_plant;weed_severity;weed_density",
 		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-07",
@@ -66,7 +63,7 @@ Phenotypic data of 169 extra-early maturing quality protein maize  evaluated und
 		variety_code = as.character(r1$Entry),                       # entry number (codebook: ENTRY, genotypes)
 		variety_pedigree = trimws(sub("^ *Check [0-9]: *", "", r1$Pedigree)), # line name without the "Check n:" prefix
 		ear_aspect = r1$EASP,                                        # 1 = excellent, 9 = only one or no grain on a single ear (codebook)
-		ear_plant = r1$EPP,                                          # ears per plant in the plot (codebook)
+		ears_plant = r1$EPP,                                         # ears per plant in the plot (codebook)
 		yield = r1$YIELD                                             # grain yield, kg/ha (codebook)
 	)
 	d1$plot_id <- paste(d1$trial_id, d1$rep, d1$variety_code, sep="_")

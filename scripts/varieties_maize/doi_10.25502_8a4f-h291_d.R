@@ -19,9 +19,6 @@
 # Abuja point of Table S2 lies in Kaduna State; station point of Badu-Apraku et al. 2020 used. Check.
 # No Striga data for Mokwa 2013 (infested trial).
 
-## NEW VARIABLES
-# ear_plant: ears per plant (ears / plants harvested), ratio
-
 ## NOT PROCESSED
 # TESTING_YEAR: year of testing (codebook); follows from TRIAL_YEAR.
 # Year of first testing per hybrid (paper Table S1): no terminag term.
@@ -48,7 +45,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		design = "alpha lattice, 3 replicates; plots of 2 rows, 4 m long, 0.75 m apart",
 		data_type = "experiment",
 		treatment_vars = "variety;striga_infected",
-		response_vars = "yield;anthesis_days;silking_days;asi;ear_plant;ear_aspect;weed_density;weed_severity",
+		response_vars = "yield;anthesis_days;silking_days;asi;ears_plant;ear_aspect;weed_density;weed_severity",
 		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-07",
@@ -110,7 +107,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		anthesis_days = r1$ANTHESIS,                                   # days from planting to 50% pollen shed
 		silking_days = r1$DYSK50,                                      # days from planting to 50% silk emergence
 		asi = r1$ASI,                                                  # anthesis-silking interval, days (codebook)
-		ear_plant = r1$EPP,                                            # harvested ears / harvested plants (codebook)
+		ears_plant = r1$EPP,                                           # harvested ears / harvested plants (codebook)
 		ear_aspect = r1$EASP                                           # 1 = tidy, uniform, big, full ears; 9 = undesirable (codebook)
 	)
 	d1$plot_id <- make.unique(d1$plot_id, sep="_")                     # plots with more than one record get a suffix

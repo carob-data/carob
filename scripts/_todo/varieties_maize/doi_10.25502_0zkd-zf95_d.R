@@ -15,9 +15,6 @@
 # One optimum plot in Abuja (Plot 2107) has ear_height = 8 cm despite plant_height = 178 cm (likely typo); left as recorded.
 # Five Striga-infested plots in Abuja have yield = 0 kg/ha (heavy Striga damage, SDS 7-9); left as recorded.
 
-## NEW VARIABLES
-# ear_plant: ears harvested divided by plants per plot (dimensionless).
-
 ## MISSING
 # planting_date, harvest_date, yield_moisture, irrigated, on_farm, N_fertilizer, P_fertilizer, K_fertilizer.
 
@@ -48,9 +45,9 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		design = "18 x 17 alpha lattice, 2 replicates; single-row plots 3 m long",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;plant_height;ear_height;aspect;ear_aspect;husk;asi;ear_plant;weed_severity",
+		response_vars = "yield;plant_height;ear_height;aspect;ear_aspect;husk;asi;ears_plant;weed_severity",
 		carob_contributor = NA,
-		carob_date = "2026-12-10",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 80,
 		carob_effort = 0,
@@ -81,7 +78,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		ear_height = as.numeric(r1$EHT),
 		ear_aspect = as.numeric(r1$EASP),
 		asi = as.numeric(r1$ASI),
-		ear_plant = as.numeric(r1$EPP),
+		ears_plant = as.numeric(r1$EPP),
 		sds = as.numeric(r1$SDS),
 		stress = "striga",
 		striga_trial = TRUE,
@@ -109,7 +106,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		ear_aspect = as.numeric(r2$EASP),
 		husk = as.character(r2$HC),
 		asi = as.numeric(r2$ASI),
-		ear_plant = as.numeric(r2$EPP),
+		ears_plant = as.numeric(r2$EPP),
 		stress = "none",
 		striga_trial = FALSE,
 		striga_infected = FALSE,

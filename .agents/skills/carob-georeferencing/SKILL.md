@@ -43,7 +43,7 @@ Every distinct site needs `longitude` and `latitude`. Reference guide: <https://
   - Invalid DMS minutes (`> 59`)
   - 1-digit typos landing hundreds of km away inside the same country
   - Copy-pasted coordinates from another site
-- Parse DMS with `carobiner::dms_to_dd()` using an axis-appropriate `default_hem` (never reuse one default hemisphere for both latitude and longitude), and check the resulting bounding box against the country.
+- Always parse DMS coordinates with `carobiner::dms_to_dd()` (component form `dms_to_dd(d, m, s, hem=...)` or single-string form) rather than writing custom DMS helpers; use an axis-appropriate `default_hem` (never reuse one default hemisphere for both latitude and longitude), and check the resulting bounding box against the country.
 
 ## No Live Lookups in `carob_script()`
 

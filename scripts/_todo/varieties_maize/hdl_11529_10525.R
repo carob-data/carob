@@ -12,9 +12,6 @@
 # Un San County (sites 33 and 34, collaborator Song Gyol Ju) is labeled "South Korea" in the source, but its coordinates (39°25' N, 126°8' E) and name match Unsan County, South Pyongan Province, North Korea; country was corrected to "North Korea" keeping source coordinates, and its reported elevation (2240 m, identical to Coatlinchan, Mexico) may be a copy-paste error in Locations.xls.
 # 09CHTHLY-Grain Yield.xls reports adjusted means that differ slightly from GrainYieldTons_FieldWt in the site workbooks (e.g. Coatlinchan entry 5 is 8500 kg/ha vs 8124.5 kg/ha).
 
-## NEW VARIABLES
-# ears_per_plant_: number of ears per plant (EPPNo; ears/plant).
-
 ## MISSING
 # on_farm, irrigated, N_fertilizer, P_fertilizer, K_fertilizer.
 
@@ -45,15 +42,14 @@ Summary results and individual trial results from the International Late Yellow 
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;plant_density;ears_per_plant_;root_lodging;husk;aspect;ear_aspect",
+		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;plant_density;ears_plant;root_lodging;husk;aspect;ear_aspect",
 		carob_contributor = NA,
-		carob_date = "2026-12-10",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 88,
 		carob_effort = 0
 	)
 
-	dms_num <- function(x) as.numeric(gsub("o|'", "", trimws(x)))
 	fmt_pct <- function(x) ifelse(is.na(x), NA_character_, paste0(x, "%"))
 	fmt_15 <- function(x) ifelse(is.na(x), NA_character_, paste0(x, " (1-5)"))
 
@@ -62,12 +58,8 @@ Summary results and individual trial results from the International Late Yellow 
 	c2 <- trimws(r1[[2]])
 	r1 <- r1[!is.na(c2) & !c2 %in% c("Country", "País", "Pais"), ]
 
-	lat <- dms_num(r1[[5]]) + dms_num(r1[[6]]) / 60
-	lon <- dms_num(r1[[8]]) + dms_num(r1[[9]]) / 60
-	ns <- toupper(trimws(r1[[7]]))
-	we <- toupper(trimws(r1[[10]]))
-	lat[ns == "S"] <- -abs(lat[ns == "S"])
-	lon[we == "W"] <- -abs(lon[we == "W"])
+	lat <- carobiner::dms_to_dd(r1[[5]], r1[[6]], hem=r1[[7]])
+	lon <- carobiner::dms_to_dd(r1[[8]], r1[[9]], hem=r1[[10]])
 
 	loc_raw <- trimws(r1[[3]])
 	parts_loc <- strsplit(loc_raw, ",\\s*")
@@ -90,8 +82,8 @@ Summary results and individual trial results from the International Late Yellow 
 		latitude = lat,
 		longitude = lon,
 		elevation = as.numeric(r1[[11]]),
-		planting_date = as.character(as.Date(as.numeric(r1[[12]]), origin="1899-12-30")),
-		harvest_date = as.character(as.Date(as.numeric(r1[[13]]), origin="1899-12-30")),
+		planting_date = carobiner::parse_dates(r1[[12]]),
+		harvest_date = carobiner::parse_dates(r1[[13]]),
 		geo_from_source = TRUE
 	)
 
@@ -144,7 +136,7 @@ Summary results and individual trial results from the International Late Yellow 
 			ear_height = get_num("EarHeightCm"),
 			plot_area = area,
 			plant_density = stand * 10000 / area,
-			ears_per_plant_ = get_num("EPPNo"),
+			ears_plant = get_num("EPPNo"),
 			root_lodging = fmt_pct(get_num("RootLodgingPer")),
 			husk = fmt_15(get_num("huskcover1_5")),
 			aspect = get_num("PlantAspect1_5"),

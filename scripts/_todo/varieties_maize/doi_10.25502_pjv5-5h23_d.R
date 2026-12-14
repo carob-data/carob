@@ -16,9 +16,6 @@
 # Two 2020 Abuja plots have ear_aspect (E_ASPIN) = 76 and 85 on a 1-9 scale (likely data-entry typos), and one 2019 Mokwa plot has ear_height = 5 cm (plant_height = 130 cm); left as recorded.
 # Twenty-nine plots have yield = 0 kg/ha under Striga infestation; left as recorded.
 
-## NEW VARIABLES
-# ear_plant: ears per plant on Striga-infested plots (EPPIN, dimensionless).
-
 ## MISSING
 # harvest_date, yield_moisture, irrigated, on_farm, N_fertilizer, P_fertilizer, K_fertilizer.
 
@@ -50,9 +47,9 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		design = "16 x 16 lattice, 2 replicates",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;asi;plant_height;ear_height;husk;ear_aspect;ear_plant;weed_severity",
+		response_vars = "yield;asi;plant_height;ear_height;husk;ear_aspect;ears_plant;weed_severity",
 		carob_contributor = NA,
-		carob_date = "2026-12-10",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 75,
 		carob_effort = 0,
@@ -86,7 +83,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		ear_height = as.numeric(r$EHT),
 		husk = as.character(r$HUSK),
 		ear_aspect = as.numeric(r$E_ASPIN),
-		ear_plant = as.numeric(r$EPPIN),
+		ears_plant = as.numeric(r$EPPIN),
 		crop = "maize",
 		yield_part = "grain",
 		yield_isfresh = NA,

@@ -11,17 +11,16 @@
 # Cob row and longest/shortest row grain counts are kept; AVG_N_GRAINS_PER_ROW and N_GRAIN_PER_COB are derived from them and omitted.
 
 ## ISSUES
-# No site name, exact coordinates, planting date, harvest date, fertilizer rates, irrigation, on_farm status, or yield moisture in the file. CKAN coverage_x/coverage_y (243721, 377878) are projected coordinates, not degrees; assigned Sao Tome island centroid (0.24, 6.61, geo_from_source = FALSE).
-# Country name "Sao Tome and Principe" matches terminag values_country.csv (ASCII), whereas GADM uses "São Tomé and Príncipe", causing a diacritic mismatch in check_lonlat even though (6.61, 0.24) is on Sao Tome island.
+# No site name, exact coordinates, planting date, harvest date, fertilizer rates, irrigation, on_farm status, or yield moisture in the file. CKAN coverage_x/coverage_y (243721, 377878) are projected coordinates, not degrees; assigned São Tomé island centroid (0.24, 6.61, geo_from_source = FALSE).
 # CKAN coverage dates (2025-05-27 to 2025-07-01) are not labelled as planting or harvest and were not used.
 # About 125 measured rows have plant/disease/pest observations but missing yield; kept as recorded.
 # Striga, FAW, termite, stem borer, ear rot, and Mussidia columns are almost all a single value (1) where recorded; codebook mixes plant counts and 1-5 scores.
 # Some variety names repeat with minor spelling/hyphen differences (e.g. "EEPVAH-53" vs "EEPVAH 53", "LY20001-13" vs "LY200001-13"); left as recorded.
 
 ## NEW VARIABLES
-# kernel_rows_: grain rows on the cob (N_ROW_PER_COB, rows/cob).
-# grains_longest_row_: grains on the longest cob row (N_GRAINS_LONGEST_ROW, grains/row).
-# grains_shortest_row_: grains on the shortest cob row (N_GRAINS_SHORTEST_ROW, grains/row).
+# kernel_rows: grain rows on the cob (N_ROW_PER_COB, rows/cob).
+# grains_longest_row: grains on the longest cob row (N_GRAINS_LONGEST_ROW, grains/row).
+# grains_shortest_row: grains on the shortest cob row (N_GRAINS_SHORTEST_ROW, grains/row).
 
 ## MISSING
 # planting_date, harvest_date, yield_moisture, irrigated, on_farm, N_fertilizer, P_fertilizer, K_fertilizer.
@@ -53,9 +52,9 @@ Bioassay of parasitoids (natural enemies) of armyworms host range for biological
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;kernel_rows_;grains_longest_row_;grains_shortest_row_;disease_severity;pest_severity;weed_severity",
+		response_vars = "yield;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;kernel_rows;grains_longest_row;grains_shortest_row;disease_severity;pest_severity;weed_severity",
 		carob_contributor = NA,
-		carob_date = "2026-12-10",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 75,
 		carob_effort = 0,
@@ -107,14 +106,14 @@ Bioassay of parasitoids (natural enemies) of armyworms host range for biological
 		ear_aspect = easp,
 		# codebook: YIELD in t/ha
 		yield = as.numeric(r$YIELD) * 1000,
-		kernel_rows_ = as.numeric(r$N_ROW_PER_COB),
-		grains_longest_row_ = as.numeric(r$N_GRAINS_LONGEST_ROW),
-		grains_shortest_row_ = as.numeric(r$N_GRAINS_SHORTEST_ROW),
+		kernel_rows = as.numeric(r$N_ROW_PER_COB),
+		grains_longest_row = as.numeric(r$N_GRAINS_LONGEST_ROW),
+		grains_shortest_row = as.numeric(r$N_GRAINS_SHORTEST_ROW),
 		crop = "maize",
 		yield_part = "grain",
 		yield_isfresh = NA,
-		country = "Sao Tome and Principe",
-		location = "Sao Tome",
+		country = "São Tomé and Príncipe",
+		location = "São Tomé",
 		latitude = 0.24,
 		longitude = 6.61,
 		geo_from_source = FALSE,

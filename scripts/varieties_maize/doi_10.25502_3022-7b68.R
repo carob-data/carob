@@ -14,9 +14,6 @@
 # Paper analysis section says three Striga-free environments, but data and Tables 1-2 have four; data kept.
 # Ina coordinates in the paper are invalid (2 deg 62 min E, 9 deg 30 min N); OpenStreetMap point used; elevation 119 m kept but doubtful.
 
-## NEW VARIABLES
-# ear_plant: ears per plant (ears / plants harvested), ratio
-
 ## NOT PROCESSED
 # FWT, MOIST (field weight of ears and harvest grain moisture per plot): yield is given in YIELD at 15% moisture.
 # PLST, PL_HARV, E_HARV (counts per plot): plot area not stated, not converted to per ha. RL, SL: given as % in root_lodging and stalk_lodging.
@@ -43,7 +40,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		design = "9 x 6 lattice, 3 replicates; plots 4 m long, rows 0.75 m apart",
 		data_type = "experiment",
 		treatment_vars = "variety_pedigree",
-		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;ear_plant;disease_incidence",
+		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;ears_plant;disease_incidence",
 		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-07",
@@ -82,7 +79,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		variety_type = vtype,                                        # from the pedigree: population x line = top cross
 		variety_release_year = as.integer(r1$YEAR.1),                # codebook: YEAR_DEV, year of development of the hybrids
 		yield = r1$YIELD,                                            # kg/ha, from ear weight at 80% shelling, at 15% moisture (paper)
-		ear_plant = r1$EPP,                                          # ears / plants harvested (codebook)
+		ears_plant = r1$EPP,                                         # ears / plants harvested (codebook)
 		anthesis_days = r1$POLLEN,                                   # days to 50% anthesis
 		silking_days = r1$DYSK,                                      # days to 50% silking
 		asi = r1$ASI,                                                # anthesis-silking interval, days (codebook)

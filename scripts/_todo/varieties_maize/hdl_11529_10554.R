@@ -44,13 +44,12 @@ Summary results and individual trial results from the International Late White H
 		treatment_vars = "variety",
 		response_vars = "yield;anthesis_days;asi;plant_height;ear_height;plant_density;cob_density;root_lodging;stalk_lodging;husk;aspect;ear_aspect",
 		carob_contributor = NA,
-		carob_date = "2026-12-10",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0
 	)
 
-	dms_num <- function(x) as.numeric(gsub("o|'|°|º", "", trimws(x)))
 	fmt_pct <- function(x) ifelse(is.na(x), NA_character_, paste0(x, "%"))
 	fmt_15 <- function(x) ifelse(is.na(x), NA_character_, paste0(x, " (1-5)"))
 	coalesce_chr <- function(a, b) ifelse(!is.na(a), a, b)
@@ -60,12 +59,8 @@ Summary results and individual trial results from the International Late White H
 	c2 <- trimws(r1[[2]])
 	r1 <- r1[!is.na(c2) & !c2 %in% c("Country", "País", "Pais"), ]
 
-	lat <- dms_num(r1[[5]]) + dms_num(r1[[6]]) / 60
-	lon <- dms_num(r1[[8]]) + dms_num(r1[[9]]) / 60
-	ns <- toupper(trimws(r1[[7]]))
-	we <- toupper(trimws(r1[[10]]))
-	lat[ns == "S"] <- -abs(lat[ns == "S"])
-	lon[we == "W"] <- -abs(lon[we == "W"])
+	lat <- carobiner::dms_to_dd(r1[[5]], r1[[6]], hem=r1[[7]])
+	lon <- carobiner::dms_to_dd(r1[[8]], r1[[9]], hem=r1[[10]])
 
 	cty <- carobiner::fix_name(trimws(r1[[2]]), "title")
 	cty[cty == "México"] <- "Mexico"
@@ -83,8 +78,8 @@ Summary results and individual trial results from the International Late White H
 		latitude = lat,
 		longitude = lon,
 		elevation = as.numeric(r1[[11]]),
-		planting_date = as.character(as.Date(as.numeric(r1[[12]]), origin="1899-12-30")),
-		harvest_date = as.character(as.Date(as.numeric(r1[[13]]), origin="1899-12-30")),
+		planting_date = carobiner::parse_dates(r1[[12]]),
+		harvest_date = carobiner::parse_dates(r1[[13]]),
 		geo_from_source = TRUE,
 		geo_uncertainty = NA_real_,
 		geo_source = NA_character_

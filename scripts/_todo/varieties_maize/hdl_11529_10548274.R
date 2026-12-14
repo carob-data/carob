@@ -3,7 +3,7 @@
 
 ## NOTES
 # Microwave popping phenotyping assay of 873 popcorn accessions from the CIMMYT Maize Germplasm Bank conducted in 2014 at CIMMYT El Batan, Texcoco, Mexico (Methods_for_Phenotyping_Popping_Traits_in_Maize.pdf, p. 3).
-# Observation location is set to CIMMYT El Batan, Texcoco, Mexico; each accession's passport collection origin is stored in variety_origin and origin_*_ columns.
+# Observation location is set to CIMMYT El Batan, Texcoco, Mexico; each accession's passport collection origin is stored in variety_origin and origin_* columns.
 # Seed samples (~30 g) were conditioned for 10 days at 70% RH and 21.1 C to ~13% moisture before microwaving at 70% power for 2:45 min.
 # Thousand-kernel weight (seed_weight) is computed as 1000 * initial sample weight (g) / kernel count in sample.
 # Time to first pop was entered as MM:SS into Excel HH:MM time slots (stored as days, 0.00694 to 0.07083), so multiplying by 1440 recovers exact elapsed seconds (10 to 102 s).
@@ -12,25 +12,25 @@
 
 ## ISSUES
 # This is a laboratory popping-trait assay of genebank seed rather than a field yield trial; review whether it belongs in varieties_maize or _rejected.
-# One accession (CIMMYTMA 15504) has flake_shape_ = 0 outside the 1-5 manual scale (kept as recorded); two accessions had "la forma no fue posible" and were set to NA.
+# One accession (CIMMYTMA 15504) has flake_shape = 0 outside the 1-5 manual scale (kept as recorded); two accessions had "la forma no fue posible" and were set to NA.
 
 ## NEW VARIABLES
-# kernels_in_sample_: number of kernels in the ~30 g initial sample (count).
-# conditioned_sample_weight_: weight of the kernel sample after 10-day conditioning at 70% RH and 21.1 C (g).
-# expansion_volume_: volume of the popped sample measured in a 1000 ml graduated cylinder (ml).
-# expandability_: expansion volume divided by initial sample weight (ml/g).
-# unpopped_kernels_: number of kernels that did not pop (count).
-# unpopped_kernel_weight_: weight of kernels that did not pop (g).
-# unpopped_percent_: percentage of kernels that did not pop (%).
-# time_to_first_pop_: elapsed time from start of microwaving to the first pop (s).
-# flake_color_: predominant color of popped flakes ("white", "cream", "white; cream", "white; yellow").
-# flake_shape_: qualitative flake shape score on a 1-5 scale (1=mushroom, 5=butterfly).
-# pericarp_retention_: qualitative pericarp retention score on a 1-5 scale (1=81-100%, 5=10-20%).
-# primary_race_: primary maize race classification from the passport record.
-# origin_location_: passport collection province and site name of the accession.
-# origin_latitude_: passport collection site latitude (decimal degrees).
-# origin_longitude_: passport collection site longitude (decimal degrees).
-# origin_elevation_: passport collection site elevation (m).
+# kernels_in_sample: number of kernels in the ~30 g initial sample (count).
+# conditioned_sample_weight: weight of the kernel sample after 10-day conditioning at 70% RH and 21.1 C (g).
+# expansion_volume: volume of the popped sample measured in a 1000 ml graduated cylinder (ml).
+# expandability: expansion volume divided by initial sample weight (ml/g).
+# unpopped_kernels: number of kernels that did not pop (count).
+# unpopped_kernel_weight: weight of kernels that did not pop (g).
+# unpopped_percent: percentage of kernels that did not pop (%).
+# time_to_first_pop: elapsed time from start of microwaving to the first pop (s).
+# flake_color: predominant color of popped flakes ("white", "cream", "white; cream", "white; yellow").
+# flake_shape: qualitative flake shape score on a 1-5 scale (1=mushroom, 5=butterfly).
+# pericarp_retention: qualitative pericarp retention score on a 1-5 scale (1=81-100%, 5=10-20%).
+# primary_race: primary maize race classification from the passport record.
+# origin_location: passport collection province and site name of the accession.
+# origin_latitude: passport collection site latitude (decimal degrees).
+# origin_longitude: passport collection site longitude (decimal degrees).
+# origin_elevation: passport collection site elevation (m).
 
 ## MISSING
 # yield, yield_moisture, yield_part, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date.
@@ -60,9 +60,9 @@ The Global Popcorn Project began in 2014, by asking the basic question: How many
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "seed_weight;expansion_volume_;expandability_;unpopped_kernels_;unpopped_kernel_weight_;unpopped_percent_;time_to_first_pop_;flake_color_;flake_shape_;pericarp_retention_",
+		response_vars = "seed_weight;expansion_volume;expandability;unpopped_kernels;unpopped_kernel_weight;unpopped_percent;time_to_first_pop;flake_color;flake_shape;pericarp_retention",
 		carob_contributor = NA,
-		carob_date = "2026-12-10",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 85,
 		carob_effort = 0
@@ -128,24 +128,24 @@ The Global Popcorn Project began in 2014, by asking the basic question: How many
 		treatment = trimws(r[["Accession Number"]]),
 		grain_color = gcolor,
 		grain_texture = gtype,
-		primary_race_ = trimws(r[["Primary Race"]]),
-		origin_location_ = oloc,
-		origin_latitude_ = as.numeric(r$Latitude),
-		origin_longitude_ = as.numeric(r$Longitude),
-		origin_elevation_ = as.numeric(r$Elevation),
+		primary_race = trimws(r[["Primary Race"]]),
+		origin_location = oloc,
+		origin_latitude = as.numeric(r$Latitude),
+		origin_longitude = as.numeric(r$Longitude),
+		origin_elevation = as.numeric(r$Elevation),
 		seed_weight = 1000 * wt / nk,
-		kernels_in_sample_ = as.integer(nk),
-		conditioned_sample_weight_ = as.numeric(r[["Final Weight (grams)"]]),
+		kernels_in_sample = as.integer(nk),
+		conditioned_sample_weight = as.numeric(r[["Final Weight (grams)"]]),
 		# Excel stored MM:SS entries as HH:MM day fractions; multiplying by 1440 recovers seconds
-		time_to_first_pop_ = round(as.numeric(r[["Time to first pop (seconds)"]]) * 1440),
-		expansion_volume_ = as.numeric(r[["Expansion Volume (milliliters)"]]),
-		expandability_ = as.numeric(r$Expandability),
-		unpopped_kernels_ = as.integer(r[["Number of unpopped kernels"]]),
-		unpopped_kernel_weight_ = as.numeric(r[["Weight of unpopped kernels (grams)"]]),
-		unpopped_percent_ = as.numeric(r[["Percent unpopped kernels"]]),
-		flake_color_ = fcol,
-		flake_shape_ = as.numeric(fshape),
-		pericarp_retention_ = as.numeric(r[["Pericarp retention"]]),
+		time_to_first_pop = round(as.numeric(r[["Time to first pop (seconds)"]]) * 1440),
+		expansion_volume = as.numeric(r[["Expansion Volume (milliliters)"]]),
+		expandability = as.numeric(r$Expandability),
+		unpopped_kernels = as.integer(r[["Number of unpopped kernels"]]),
+		unpopped_kernel_weight = as.numeric(r[["Weight of unpopped kernels (grams)"]]),
+		unpopped_percent = as.numeric(r[["Percent unpopped kernels"]]),
+		flake_color = fcol,
+		flake_shape = as.numeric(fshape),
+		pericarp_retention = as.numeric(r[["Pericarp retention"]]),
 		on_farm = FALSE,
 		is_survey = FALSE
 	)

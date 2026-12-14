@@ -15,7 +15,6 @@
 # Paper gives soil N (0.084, 0.085), P (2.05, 6.32) and K (0.358, 0.20) in "g/kg" (yielding out-of-bounds soil_P_total = 2050-6320 mg/kg); likely misprinted units (% N, mg/kg available P, cmol/kg K). Check.
 
 ## NEW VARIABLES
-# ear_plant: ears per plant (ears / plants in the plot), ratio
 # stay_green: stay-green score at 70 DAP, 1-9
 # rotten_cob_density: ears with rot, cobs/ha
 # root_lodged_density: root-lodged plants, plants/ha
@@ -45,7 +44,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		design = "10 x 10 alpha lattice, 2 replicates; single-row plots 4 m x 0.75 m",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodged_density;stalk_lodging;husk;aspect;ear_aspect;ear_plant;rotten_cob_density;stay_green",
+		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodged_density;stalk_lodging;husk;aspect;ear_aspect;ears_plant;rotten_cob_density;stay_green",
 		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-07",
@@ -89,7 +88,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 		husk = r1$HUSK,                                              # 1 = husks tight and extended beyond the ear tip, 9 = ear tips exposed (codebook)
 		aspect = r1$PASP,                                            # plant aspect: 1 = excellent overall appeal, 9 = extremely poor (codebook)
 		ear_aspect = r1$EASP,                                        # 1 = excellent ears, 9 = only one or no grain on a single ear (codebook)
-		ear_plant = r1$EPP,                                          # ears harvested / plants in the plot (codebook, paper)
+		ears_plant = r1$EPP,                                         # ears harvested / plants in the plot (codebook, paper)
 		rotten_cob_density = r1$EROT / parea * 10000,                # ears with rot per plot (codebook) -> per ha
 		stay_green = r1$STGR                                         # 1 = 0-10%, 9 = 81-100% dead leaf area (codebook), at 70 DAP (paper)
 	)

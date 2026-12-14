@@ -24,7 +24,6 @@
 # m28multiloc-data.csv has 217 rows with missing yield (and 2 in Kadawa 2017) that contain other agronomic measurements; kept as recorded.
 
 ## NEW VARIABLES
-# ear_plant: ears harvested per plant (dimensionless).
 # leaf_senescence: leaf senescence rating (1-10 scale in drought trials; scale unstated for SENES1/SENES2 in Kadawa 2017), stored in long.
 
 ## MISSING
@@ -58,9 +57,9 @@ Breeding for stress resilient maize varieties and hybrids
 		design = "alpha lattice",
 		data_type = "experiment",
 		treatment_vars = "variety;striga_infected",
-		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;plant_density;ear_plant;husk;aspect;ear_aspect;root_lodging;stalk_lodging;disease_severity;weed_severity;weed_density;leaf_senescence",
+		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;plant_density;ears_plant;husk;aspect;ear_aspect;root_lodging;stalk_lodging;disease_severity;weed_severity;weed_density;leaf_senescence",
 		carob_contributor = NA,
-		carob_date = "2026-12-10",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0,
@@ -119,7 +118,7 @@ Breeding for stress resilient maize varieties and hybrids
 		),
 		latitude = c(
 			7.257, 10.6329, 10.651, 11.570, 11.452, 11.296, 8.817, 12.454,
-			8.296, 7.534, 7.483, 6 + 53/60, 8.497, 12.1844, 11.645, 12.002,
+			8.296, 7.534, 7.483, carobiner::dms_to_dd("6°53'N"), 8.497, 12.1844, 11.645, 12.002,
 			9.083, 9.276, 9.044, 10.386, 11.1868, 9.296, 8.139, 9.2624,
 			11.158, 11.160, 10.412, 8.882, 11.370, 12.122, 11.025, 9.1538,
 			9.083, 7.383, 6.714, 6.685, 9.400, 9.9092, 10.060, 9.443,
@@ -130,7 +129,7 @@ Breeding for stress resilient maize varieties and hybrids
 		),
 		longitude = c(
 			5.206, 8.6913, 12.909, 8.385, 9.478, 6.519, 12.367, 7.497,
-			5.643, 3.418, 4.560, 3 + 42/60, 4.542, 6.2376, 8.433, 8.592,
+			5.643, 3.418, 4.560, carobiner::dms_to_dd("3°42'E"), 4.542, 6.2376, 8.433, 8.592,
 			3.852, 4.922, 6.571, 8.573, 7.8509, 5.054, 5.103, 7.8385,
 			7.721, 7.637, 8.687, 7.053, 13.380, 6.224, 7.652, 7.3220,
 			-1.817, -1.367, -1.512, 0.333, -0.981, -2.4574, -2.502, -0.010,
@@ -152,10 +151,6 @@ Breeding for stress resilient maize varieties and hybrids
 			rep("GeoNames / IITA station lookup", 11), NA_character_, rep("GeoNames / IITA station lookup", 46)
 		)
 	)
-
-	chr_num <- function(x) {
-		ifelse(is.na(x), NA_character_, as.character(x))
-	}
 
 	# read Kadawa file first to build verified ENTRY -> NAME lookup for the 44 named hybrids
 	f3 <- ff[basename(ff) == "m28multiloc-data-ii.csv"]
@@ -190,8 +185,8 @@ Breeding for stress resilient maize varieties and hybrids
 		asi = as.numeric(r1$ASI),
 		plant_height = as.numeric(r1$Plant.height),
 		ear_height = as.numeric(r1$Eear.height),
-		ear_plant = as.numeric(r1$Ears.per.plant),
-		husk = chr_num(r1$Husk.cover),
+		ears_plant = as.numeric(r1$Ears.per.plant),
+		husk = as.character(r1$Husk.cover),
 		ear_aspect = as.numeric(r1$Ear.aspect),
 		aspect = as.numeric(r1$Plant.aspect),
 		irrigated = TRUE,
@@ -248,8 +243,8 @@ Breeding for stress resilient maize varieties and hybrids
 		asi = asi2,
 		plant_height = pht2,
 		ear_height = eht2,
-		ear_plant = as.numeric(r2$Ears.per.plant),
-		husk = chr_num(r2$Husk.cover),
+		ears_plant = as.numeric(r2$Ears.per.plant),
+		husk = as.character(r2$Husk.cover),
 		ear_aspect = ea2,
 		aspect = pa2,
 		irrigated = FALSE,
@@ -287,10 +282,10 @@ Breeding for stress resilient maize varieties and hybrids
 		ear_height = as.numeric(r3$EH),
 		# NP = harvested plants per 7.5 m2 plot (verified NP <= PL and EPP * NP integer)
 		plant_density = as.numeric(r3$NP) / 7.5 * 10000,
-		root_lodging = chr_num(r3$RL),
-		stalk_lodging = chr_num(r3$SL),
-		ear_plant = as.numeric(r3$EPP),
-		husk = chr_num(r3$HC),
+		root_lodging = as.character(r3$RL),
+		stalk_lodging = as.character(r3$SL),
+		ears_plant = as.numeric(r3$EPP),
+		husk = as.character(r3$HC),
 		ear_aspect = as.numeric(r3$EA),
 		aspect = as.numeric(r3$PA),
 		irrigated = FALSE,
@@ -332,7 +327,7 @@ Breeding for stress resilient maize varieties and hybrids
 		plant_height = as.numeric(r4$Plant.height.infested),
 		ear_aspect = as.numeric(r4$Eear.aspect.infested),
 		asi = asi4i,
-		ear_plant = as.numeric(r4$Ears.per.plant.infested),
+		ears_plant = as.numeric(r4$Ears.per.plant.infested),
 		stress = "striga",
 		striga_trial = TRUE,
 		striga_infected = TRUE,
@@ -370,7 +365,7 @@ Breeding for stress resilient maize varieties and hybrids
 		plant_height = as.numeric(r4$Plant.height.non.infested),
 		ear_height = as.numeric(r4$Ear.height.non.infested),
 		aspect = pa4u,
-		husk = chr_num(r4$Husk.cover.non.infested),
+		husk = as.character(r4$Husk.cover.non.infested),
 		ear_aspect = as.numeric(r4$Eear.aspect.non.infested),
 		stress = "none",
 		striga_trial = TRUE,
@@ -410,8 +405,8 @@ Breeding for stress resilient maize varieties and hybrids
 		asi = as.numeric(r5$ASI),
 		plant_height = as.numeric(r5$Plant.height),
 		ear_height = eht5,
-		ear_plant = as.numeric(r5$Ears.per.plant),
-		husk = chr_num(r5$Husk.cover),
+		ears_plant = as.numeric(r5$Ears.per.plant),
+		husk = as.character(r5$Husk.cover),
 		ear_aspect = as.numeric(r5$Ear.aspect),
 		aspect = as.numeric(r5$Plant.aspect),
 		irrigated = TRUE,

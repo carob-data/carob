@@ -7,9 +7,6 @@
 # Agua Fria Set 8 (05CHTTY8.xls) has agronomic and disease/pest scores but no grain yield ("Without Grain Yield" in -Locations.xls).
 # El Progreso (Set 7) and Aragua (Sets 23 and 24) have no planting or harvest dates; Samaru (Set 28) has no harvest date.
 
-## NEW VARIABLES
-# ears_per_plant_: ears per plant (ratio; plot area is absent so cob_density cannot be computed).
-
 ## MISSING
 # on_farm, irrigated, N_fertilizer, P_fertilizer, K_fertilizer are not reported in the dataset.
 
@@ -49,24 +46,14 @@ Summary results and individual trial results from the International Late Yellow 
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;aspect;ear_aspect;husk;grain_texture;ears_per_plant_",
+		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;aspect;ear_aspect;husk;grain_texture;ears_plant",
 		carob_contributor = NA,
-		carob_date = "2026-12-10",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 88,
 		carob_effort = 0
 	)
 
-	dms_piece <- function(x) {
-		y <- trimws(gsub("o|°|'", "", as.character(x)))
-		y[is.na(y) | y %in% c("", "NA", "- - -", "-")] <- NA_character_
-		as.numeric(y)
-	}
-	excel_date <- function(x) {
-		y <- trimws(as.character(x))
-		y[is.na(y) | y %in% c("", "NA", "- - -", "-")] <- NA_character_
-		as.character(as.Date(as.numeric(y), origin="1899-12-30"))
-	}
 	clean_str <- function(x) {
 		x <- trimws(gsub("\\s+", " ", as.character(x)))
 		x[is.na(x) | x == ""] <- NA_character_
@@ -136,12 +123,8 @@ Summary results and individual trial results from the International Late Yellow 
 	hdr <- which(c2 == "Country")[1]
 	r1 <- r1[seq.int(hdr + 1L, nrow(r1)), ]
 	r1 <- r1[!is.na(r1[[4]]) & !r1[[4]] %in% c("Set No."), ]
-	lat <- dms_piece(r1[[5]]) + dms_piece(r1[[6]]) / 60
-	lon <- dms_piece(r1[[8]]) + dms_piece(r1[[9]]) / 60
-	ns <- toupper(trimws(as.character(r1[[7]])))
-	we <- toupper(trimws(as.character(r1[[10]])))
-	lat[!is.na(ns) & ns == "S"] <- -abs(lat[!is.na(ns) & ns == "S"])
-	lon[!is.na(we) & we == "W"] <- -abs(lon[!is.na(we) & we == "W"])
+	lat <- carobiner::dms_to_dd(r1[[5]], r1[[6]], hem=r1[[7]])
+	lon <- carobiner::dms_to_dd(r1[[8]], r1[[9]], hem=r1[[10]])
 	country <- carobiner::fix_name(trimws(as.character(r1[[2]])), "title")
 	country[country == "México"] <- "Mexico"
 	country[country == "Viet Nam"] <- "Vietnam"
@@ -156,15 +139,15 @@ Summary results and individual trial results from the International Late Yellow 
 		latitude = lat,
 		longitude = lon,
 		elevation = as.numeric(r1[[11]]),
-		planting_date = excel_date(r1[[12]]),
-		harvest_date = excel_date(r1[[13]]),
+		planting_date = carobiner::parse_dates(r1[[12]]),
+		harvest_date = carobiner::parse_dates(r1[[13]]),
 		geo_from_source = !is.na(lat) & !is.na(lon),
 		geo_uncertainty = NA_real_,
 		geo_source = NA_character_
 	)
 	# El Progreso, Pejibaye (Costa Rica, 380 masl): 84°32' W falls in Pacific Ocean; Pejibaye (Perez Zeledon) is 83°32' W
 	i_pej <- locs$set_no == 7L
-	locs$longitude[i_pej] <- -(83 + 32 / 60)
+	locs$longitude[i_pej] <- carobiner::dms_to_dd("83°32'W")
 	locs$geo_from_source[i_pej] <- FALSE
 	locs$geo_uncertainty[i_pej] <- 5000
 	locs$geo_source[i_pej] <- "corrected source typo"
@@ -279,7 +262,7 @@ Summary results and individual trial results from the International Late Yellow 
 			ear_aspect = pull(find_col("Ear Asp")),
 			husk = pull_fmt(find_col("Husk Cover")),
 			grain_texture = pull_fmt(find_col("Endo\\. Hard")),
-			ears_per_plant_ = pull(find_col("Ears/")),
+			ears_plant = pull(find_col("Ears/")),
 			soil_texture = map_texture(get_agro(r, i_agro, "Soil Texture")),
 			drought_stress = dr$stress,
 			drought = dr$flag,
@@ -354,7 +337,7 @@ Summary results and individual trial results from the International Late Yellow 
 			ear_aspect = pull(find_col("Ear Asp")),
 			husk = pull_fmt(find_col("Bad Husk")),
 			grain_texture = pull_fmt(find_col("^Text")),
-			ears_per_plant_ = pull(find_col("Ears/")),
+			ears_plant = pull(find_col("Ears/")),
 			soil_texture = NA_character_,
 			drought_stress = NA_character_,
 			drought = NA,

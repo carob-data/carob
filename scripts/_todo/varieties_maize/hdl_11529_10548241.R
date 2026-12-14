@@ -16,7 +16,7 @@
 # Coordinates and elevation equal to 0 represent missing values (75 rows at Miwaleni, 50 at West Kilimanjaro, 2 at Uyole) and were filled from the station mean in the same workbook (geo_from_source = FALSE).
 
 ## NEW VARIABLES
-# sowing_order_: planting date treatment level at each station ("first", "second", or "third").
+# sowing_order: planting date treatment level at each station ("first", "second", or "third").
 
 ## MISSING
 # yield, yield_moisture, yield_part, harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer.
@@ -45,10 +45,10 @@ Experiments at multiple locations in Tanzania  (800 to 1500m)  to calibrate deve
 		project = "TAMASA",
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "variety;planting_date;sowing_order_",
+		treatment_vars = "variety;planting_date;sowing_order",
 		response_vars = "emergence_days;flowering_days;maturity_days",
 		carob_contributor = NA,
-		carob_date = "2026-12-10",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0
@@ -138,11 +138,11 @@ Experiments at multiple locations in Tanzania  (800 to 1500m)  to calibrate deve
 		variety = variety,
 		variety_type = vtype,
 		treatment = paste(variety, sow),
-		sowing_order_ = sow,
-		planting_date = as.character(as.Date(pl, origin="1899-12-30")),
-		emergence_date = as.character(as.Date(em, origin="1899-12-30")),
-		flowering_date = as.character(as.Date(round(fl), origin="1899-12-30")),
-		maturity_date = as.character(as.Date(round(ma), origin="1899-12-30")),
+		sowing_order = sow,
+		planting_date = carobiner::parse_dates(pl),
+		emergence_date = carobiner::parse_dates(em),
+		flowering_date = carobiner::parse_dates(round(fl)),
+		maturity_date = carobiner::parse_dates(round(ma)),
 		emergence_days = ed,
 		flowering_days = fd,
 		maturity_days = md,

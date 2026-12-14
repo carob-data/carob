@@ -16,9 +16,6 @@
 # Fertilizer timing: 2 and 5 WAP (Amegbor 2020, these optimal trials); CRC 2019 gives 2-3 and 4-5 WAP.
 # Bagauda point from the paper (12 deg 00 min N, 8 deg 22 min E) falls in Tofa LGA; Bagauda town is in Bebeji. Check.
 
-## NEW VARIABLES
-# ear_plant: ears per plant (ears / plants harvested), ratio
-
 ## NOT PROCESSED
 # Herbicide rate 5 l/ha of product (papers): herbicide_amount is kg a.i./ha, concentrations not given.
 
@@ -42,7 +39,7 @@ Drought Tolerant Maize for Africa for Improved Livelihoods
 		design = "16 x 16 lattice, 2 replicates; single-row plots 3 m x 0.75 m",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;silking_days;anthesis_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;ear_plant",
+		response_vars = "yield;silking_days;anthesis_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;ears_plant",
 		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-07",
@@ -89,7 +86,7 @@ Drought Tolerant Maize for Africa for Improved Livelihoods
 		husk = r1$HC,                                                # 1 = husks tight and extended beyond the ear tip, 9 = ear tips exposed (codebook)
 		aspect = r1$PLASP,                                           # plant aspect: 1 = excellent overall appeal, 9 = extremely poor (codebook)
 		ear_aspect = r1$EASP,                                        # 1 = excellent ears, 9 = only one or no grain on a single ear (codebook)
-		ear_plant = r1$EPP                                           # ears / plants per plot (codebook)
+		ears_plant = r1$EPP                                          # ears / plants per plot (codebook)
 	)
 	d1$root_lodging <- as.character(d1$root_lodging)                 # terminag type is character
 	d1$stalk_lodging <- as.character(d1$stalk_lodging)

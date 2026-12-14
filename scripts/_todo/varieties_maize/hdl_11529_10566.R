@@ -48,29 +48,19 @@ Summary results and individual trial results from the International Intermediate
 		treatment_vars = "variety",
 		response_vars = "yield;anthesis_days;asi;plant_height;ear_height;plant_density;cob_density;root_lodging;stalk_lodging;aspect;ear_aspect;husk;grain_texture",
 		carob_contributor = NA,
-		carob_date = "2026-12-10",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
 		carob_effort = 0
 	)
-
-	dms_piece <- function(z) {
-		z <- trimws(gsub("o|'|°", "", as.character(z)))
-		z[z %in% c("", "NA")] <- NA_character_
-		as.numeric(z)
-	}
 
 	f1 <- ff[basename(ff) == "06EVT16A-Locations.xls"]
 	r1 <- carobiner::read.excel(f1, col_names=FALSE, col_types="text", na=c("", "NA"))
 	c2 <- trimws(as.character(r1[[2]]))
 	keep <- !is.na(c2) & nzchar(c2) & !c2 %in% c("Country", "País", "Pais")
 	r1 <- r1[keep, ]
-	lat <- dms_piece(r1[[5]]) + dms_piece(r1[[6]]) / 60
-	lon <- dms_piece(r1[[8]]) + dms_piece(r1[[9]]) / 60
-	ns <- toupper(trimws(as.character(r1[[7]])))
-	we <- toupper(trimws(as.character(r1[[10]])))
-	lat[ns == "S"] <- -abs(lat[ns == "S"])
-	lon[we == "W"] <- -abs(lon[we == "W"])
+	lat <- carobiner::dms_to_dd(r1[[5]], r1[[6]], hem=r1[[7]])
+	lon <- carobiner::dms_to_dd(r1[[8]], r1[[9]], hem=r1[[10]])
 	country <- carobiner::fix_name(trimws(as.character(r1[[2]])), "title")
 	country[country == "México"] <- "Mexico"
 
@@ -84,8 +74,8 @@ Summary results and individual trial results from the International Intermediate
 		latitude = lat,
 		longitude = lon,
 		elevation = as.numeric(r1[[11]]),
-		planting_date = as.character(as.Date(as.numeric(r1[[12]]), origin="1899-12-30")),
-		harvest_date = as.character(as.Date(as.numeric(r1[[13]]), origin="1899-12-30")),
+		planting_date = carobiner::parse_dates(r1[[12]]),
+		harvest_date = carobiner::parse_dates(r1[[13]]),
 		geo_from_source = TRUE,
 		geo_uncertainty = NA_real_,
 		geo_source = NA_character_

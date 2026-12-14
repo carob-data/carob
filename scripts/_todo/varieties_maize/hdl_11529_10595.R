@@ -8,9 +8,6 @@
 # Cuendo (Set 11) prints Tot.Irrigation (mm) = "1 800" (1800 mm, unusually high alongside 580 mm rainfall — possibly 180 mm or 1800 m3/ha); kept as 1800 mm.
 # Bako (Set 21) has no harvest date; Kitale (Set 30) Agroecological block prints elevation 5944 masl (typo for 1944 masl in -Locations.xls, which is used).
 
-## NEW VARIABLES
-# ears_per_plant_: ears per plant (ratio; plot area is absent so cob_density cannot be computed).
-
 ## MISSING
 # on_farm is not reported; irrigated is only reported for Set 11; K_fertilizer is only reported for Sets 11 and 20.
 
@@ -47,24 +44,14 @@ Summary results and individual trial results from the International Late White V
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;anthesis_days;silking_days;plant_height;ear_height;root_lodging;stalk_lodging;aspect;ear_aspect;husk;ears_per_plant_",
+		response_vars = "yield;anthesis_days;silking_days;plant_height;ear_height;root_lodging;stalk_lodging;aspect;ear_aspect;husk;ears_plant",
 		carob_contributor = NA,
-		carob_date = "2026-12-10",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 88,
 		carob_effort = 0
 	)
 
-	dms_piece <- function(x) {
-		y <- trimws(gsub("o|°|'", "", as.character(x)))
-		y[is.na(y) | y %in% c("", "NA", "- - -", "-")] <- NA_character_
-		as.numeric(y)
-	}
-	excel_date <- function(x) {
-		y <- trimws(as.character(x))
-		y[is.na(y) | y %in% c("", "NA", "- - -", "-")] <- NA_character_
-		as.character(as.Date(as.numeric(y), origin="1899-12-30"))
-	}
 	clean_str <- function(x) {
 		x <- trimws(gsub("\\s+", " ", as.character(x)))
 		x[is.na(x) | x == ""] <- NA_character_
@@ -142,12 +129,8 @@ Summary results and individual trial results from the International Late White V
 	hdr <- which(c2 == "Country")[1]
 	r1 <- r1[seq.int(hdr + 1L, nrow(r1)), ]
 	r1 <- r1[!is.na(r1[[4]]) & !r1[[4]] %in% c("Set No."), ]
-	lat <- dms_piece(r1[[5]]) + dms_piece(r1[[6]]) / 60
-	lon <- dms_piece(r1[[8]]) + dms_piece(r1[[9]]) / 60
-	ns <- toupper(trimws(as.character(r1[[7]])))
-	we <- toupper(trimws(as.character(r1[[10]])))
-	lat[!is.na(ns) & ns == "S"] <- -abs(lat[!is.na(ns) & ns == "S"])
-	lon[!is.na(we) & we == "W"] <- -abs(lon[!is.na(we) & we == "W"])
+	lat <- carobiner::dms_to_dd(r1[[5]], r1[[6]], hem=r1[[7]])
+	lon <- carobiner::dms_to_dd(r1[[8]], r1[[9]], hem=r1[[10]])
 
 	locs <- data.frame(
 		set_no = as.integer(r1[[4]]),
@@ -156,8 +139,8 @@ Summary results and individual trial results from the International Late White V
 		latitude = lat,
 		longitude = lon,
 		elevation = as.numeric(r1[[11]]),
-		planting_date = excel_date(r1[[12]]),
-		harvest_date = excel_date(r1[[13]]),
+		planting_date = carobiner::parse_dates(r1[[12]]),
+		harvest_date = carobiner::parse_dates(r1[[13]]),
 		geo_from_source = !is.na(lat) & !is.na(lon),
 		geo_uncertainty = NA_real_,
 		geo_source = NA_character_
@@ -179,8 +162,8 @@ Summary results and individual trial results from the International Late White V
 	locs$geo_uncertainty[i_bako] <- 5000
 	locs$geo_source[i_bako] <- "estimate"
 	i_ambo <- locs$set_no == 22L
-	locs$latitude[i_ambo] <- 8 + 58 / 60
-	locs$longitude[i_ambo] <- 37 + 52 / 60
+	locs$latitude[i_ambo] <- carobiner::dms_to_dd("8°58'N")
+	locs$longitude[i_ambo] <- carobiner::dms_to_dd("37°52'E")
 	locs$geo_from_source[i_ambo] <- FALSE
 	locs$geo_uncertainty[i_ambo] <- 5000
 	locs$geo_source[i_ambo] <- "corrected source typo"
@@ -262,7 +245,7 @@ Summary results and individual trial results from the International Late White V
 			aspect = pull(find_col("Plant Asp")),
 			ear_aspect = pull(find_col("Ear Asp")),
 			husk = pull_fmt(find_col("Husk Cover")),
-			ears_per_plant_ = pull(find_col("Ears/")),
+			ears_plant = pull(find_col("Ears/")),
 			N_fertilizer = n_fert,
 			P_fertilizer = p_fert,
 			K_fertilizer = k_fert,

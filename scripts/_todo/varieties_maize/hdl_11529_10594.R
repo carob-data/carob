@@ -6,9 +6,6 @@
 # Godhra (Set 27, India) prints 22°45' N, 77°40' E (Madhya Pradesh, ~415 km east of Godhra — digit typo for 73° E); corrected to Main Maize Research Station, Godhra, Gujarat (22.77 N, 73.62 E, geo_from_source = FALSE).
 # Mixquiahuala (Set 17) has no planting or harvest dates; El Batan (Set 18) has no harvest date.
 
-## NEW VARIABLES
-# ears_per_plant_: ears per plant (ratio; plot area is absent so cob_density cannot be computed).
-
 ## MISSING
 # on_farm, irrigated, N_fertilizer, P_fertilizer, K_fertilizer are not reported in the dataset.
 
@@ -47,24 +44,14 @@ Summary results and individual trial results from the International Intermediate
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;aspect;ear_aspect;husk;grain_texture;ears_per_plant_",
+		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;root_lodging;stalk_lodging;aspect;ear_aspect;husk;grain_texture;ears_plant",
 		carob_contributor = NA,
-		carob_date = "2026-12-10",
+		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 88,
 		carob_effort = 0
 	)
 
-	dms_piece <- function(x) {
-		y <- trimws(gsub("o|°|'", "", as.character(x)))
-		y[is.na(y) | y %in% c("", "NA", "- - -", "-")] <- NA_character_
-		as.numeric(y)
-	}
-	excel_date <- function(x) {
-		y <- trimws(as.character(x))
-		y[is.na(y) | y %in% c("", "NA", "- - -", "-")] <- NA_character_
-		as.character(as.Date(as.numeric(y), origin="1899-12-30"))
-	}
 	clean_str <- function(x) {
 		x <- trimws(gsub("\\s+", " ", as.character(x)))
 		x[is.na(x) | x == ""] <- NA_character_
@@ -133,12 +120,8 @@ Summary results and individual trial results from the International Intermediate
 	hdr <- which(c2 == "Country")[1]
 	r1 <- r1[seq.int(hdr + 1L, nrow(r1)), ]
 	r1 <- r1[!is.na(r1[[4]]) & !r1[[4]] %in% c("Set No."), ]
-	lat <- dms_piece(r1[[5]]) + dms_piece(r1[[6]]) / 60
-	lon <- dms_piece(r1[[8]]) + dms_piece(r1[[9]]) / 60
-	ns <- toupper(trimws(as.character(r1[[7]])))
-	we <- toupper(trimws(as.character(r1[[10]])))
-	lat[!is.na(ns) & ns == "S"] <- -abs(lat[!is.na(ns) & ns == "S"])
-	lon[!is.na(we) & we == "W"] <- -abs(lon[!is.na(we) & we == "W"])
+	lat <- carobiner::dms_to_dd(r1[[5]], r1[[6]], hem=r1[[7]])
+	lon <- carobiner::dms_to_dd(r1[[8]], r1[[9]], hem=r1[[10]])
 	loc_name <- carobiner::fix_name(trimws(as.character(r1[[3]])), "title")
 	loc_name[loc_name == "Kolhapur (maharashira)"] <- "Kolhapur (Maharashtra)"
 	loc_name[loc_name == "Mixquihuala"] <- "Mixquiahuala"
@@ -150,8 +133,8 @@ Summary results and individual trial results from the International Intermediate
 		latitude = lat,
 		longitude = lon,
 		elevation = as.numeric(r1[[11]]),
-		planting_date = excel_date(r1[[12]]),
-		harvest_date = excel_date(r1[[13]]),
+		planting_date = carobiner::parse_dates(r1[[12]]),
+		harvest_date = carobiner::parse_dates(r1[[13]]),
 		geo_from_source = !is.na(lat) & !is.na(lon),
 		geo_uncertainty = NA_real_,
 		geo_source = NA_character_
@@ -264,7 +247,7 @@ Summary results and individual trial results from the International Intermediate
 			ear_aspect = pull(find_col("Ear Asp")),
 			husk = husk_val,
 			grain_texture = rep(NA_character_, n),
-			ears_per_plant_ = pull(find_col("Ears/")),
+			ears_plant = pull(find_col("Ears/")),
 			soil_texture = map_texture(get_agro(r, i_agro, "Soil Texture")),
 			drought_stress = dr$stress,
 			drought = dr$flag,
@@ -338,7 +321,7 @@ Summary results and individual trial results from the International Intermediate
 			ear_aspect = pull(find_col("mEarAspect1_5")),
 			husk = pull_fmt(find_col("mBadHuskCoverPer")),
 			grain_texture = pull_fmt(find_col("mGrainTexture1_5")),
-			ears_per_plant_ = pull(find_col("mEPPNo")),
+			ears_plant = pull(find_col("mEPPNo")),
 			soil_texture = NA_character_,
 			drought_stress = NA_character_,
 			drought = NA,
