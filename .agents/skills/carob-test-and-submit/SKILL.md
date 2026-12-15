@@ -33,6 +33,7 @@ Inspect every message from `carobiner::write_files()` — many are false positiv
 
 Keep each `## ISSUES` and `## NOTES` entry to **one short line (~15 words)** — never wrap a point across two lines (put settled facts and detailed evidence in `#` code comments, not `## ISSUES`):
 
+- **`## DUPLICATE`** *(if applicable)*: note when the same or overlapping data were already processed in another dataset (naming the other dataset), and explicitly ask the user for instructions on how to proceed.
 - **`## ISSUES`** *(most important)*: succinct items needing human action/judgment or worrisome data-quality issues. Group similar problems (e.g. all likely data errors) into one line. Omit settled facts, standard conversions, simply-unreported items (those go in `## NOTES`), routine implementation notes, and raw `write_files()` output.
   - Good examples:
     - `# S_fertilizer includes the S in SSP (12%), not mentioned in the papers. Keep?`
