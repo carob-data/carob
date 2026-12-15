@@ -40,8 +40,8 @@ This experiments were established with different rates of nitrogen in order to g
 		data_type = "experiment",
 		treatment_vars = "N_fertilizer",
 		response_vars = "yield;NDVI",
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Blessing Dzuda",
+		carob_date = "2026-12-14",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 75,
 		carob_effort = 0
@@ -372,5 +372,20 @@ This experiments were established with different rates of nitrogen in order to g
 
 	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
 	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
+	
+	#the model did well in extarcting and assigning coordinates to respective locations, however there are some coordinates which the model guessed, which i think are not the right assumptions. There are 2 places that the dataset did not provide and the model assumed the coordinates already present in some of the locations, so below is the fix.
+	#the model asigned UAS coordinates to "CAMPO EXP", and because there are many "Campo Exp" in Sinaloa, and since the dataset does not specify which one,Campo Experimental Valle del Fuerte (CEVAF), INIFAP, was selected as a representative location because it is an agricultural experimental station in northern Sinaloa, which is in proximity to where the trial was carried out
+	#coordinates source:EL RIEGO POR GOTEO EN EL CULTIVO DE MAÍZ (Zea MayzL.), UNRETO PARA SINALOA(https://ww.riego.mx/congresos/comeii2025/files/thematicPresentationResume/25009.pdf)
+	d$longitude[d$location=="Campo Exp"] <- -108.8613
+	d$latitude[d$location=="Campo Exp"] <- 25.7636
+	
+	#Valle Del Carrizo has no coordinates in the dataset, but there is another experiment done in the same area and has the coordinates for the place
+	#coordinates source: Lugo-García et al. (2012), Agrociencia, 46(3), 307–320.
+	d$latitude[d$location=="Valle Del Carrizo"] <- 26.3053
+	d$longitude[d$location=="Valle Del Carrizo"] <- -108.9427
+	
+	d$geo_source[d$location=="Campo Exp"] <- "publication"
+	d$geo_source[d$location=="Valle Del Carrizo"] <- "publication"
+	
 	carobiner::write_files(path, meta, d, long=long)
 }
