@@ -18,12 +18,6 @@
 ## MISSING
 # Planting and harvest dates, season, yield_moisture, variety names, and crop-specific fertilizer nutrient rates are unavailable.
 
-## NEW VARIABLES
-# municipality: post-2017 local municipality name (Gurbhakot, Halesi Tuwachung) (checked adm3, adm4, location)
-# ward: ward number within municipality (checked adm4, location, site)
-# fallow_area: total household fallow land, ha (checked farmland, cropland)
-# irrigation_share: share of crop area irrigated, % (checked irrigated, irrigation_amount)
-# crop_sold_share: share of crop production sold, % (checked crop_amount_sold, crop_price)
 
 ## NOT PROCESSED
 # Seasonal area columns (mon_*, sum_*, win_*), su_other (unspecified crop), and area shares (s_*).
@@ -51,7 +45,7 @@ Dataset processed of a household level survey to describe the main farm characte
 		design = NA,
 		data_type = "survey",
 		treatment_vars = "none",
-		response_vars = "yield;crop_sold_share",
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = "Illiana Kwenda",
 		carob_date = "2026-10-29",
@@ -113,9 +107,9 @@ Dataset processed of a household level survey to describe the main farm characte
 	d_hh <- data.frame(
 		hhid = hh_raw[ok_hh],
 		country = "Nepal",# Administrative hierarchy
-		adm1 = ifelse(dist == "Khotang", "Koshi",ifelse(dist == "Surkhet", "Karnali", NA_character_)),
-		adm2 = dist,
-		adm3 = muni,
+		adm2 = ifelse(dist == "Khotang", "Koshi",ifelse(dist == "Surkhet", "Karnali", NA_character_)),
+		adm3 = dist,
+		#adm3 = muni, # Not an admistrative level in Nepal ( checked using adm_pointRadius)
 		location = loc,
 		latitude = as.numeric(r1$lat[ok_hh]),
 		longitude = as.numeric(r1$long[ok_hh]),
@@ -132,7 +126,7 @@ Dataset processed of a household level survey to describe the main farm characte
 		farmland_rentedin = as.numeric(r1$rentedinland_gen[ok_hh]),
 		farmland_rentedout = as.numeric(r1$rentedoutland_gen[ok_hh]),
 		farmland_owned = as.numeric(r1$ownland_gen[ok_hh]),
-		#fallow_area = as.numeric(r1$fallow_gen[ok_hh]),
+		cropland_fallow = as.numeric(r1$fallow_gen[ok_hh]),
 		hh_income = as.numeric(r1$income[ok_hh]),
 		currency = "NPR",
 		TLU = as.numeric(r1$tlu_all[ok_hh]),
