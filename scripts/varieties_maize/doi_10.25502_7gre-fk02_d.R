@@ -7,15 +7,18 @@
 # YIELD (t/ha in raw file, estimated via grain-count method assuming 8 ears/m2, 90,000 kernels/bushel, 25.4 kg/bushel) was multiplied by 1000 to kg/ha.
 # BLOCK is replicate (codebook). RL and STEM_LODGING are yes/no responses, not plant counts.
 # Values of 0 in E_HT (5 rows), HC (5 rows), EASP (5 rows), PLASP (1 row), and RUST_PUCCINIA_POLYSORA (1 row) occur on rows with 0 harvested ears/plants or missing ear traits (scales start at 1) and were recoded to NA.
-# Disease, pest, and Striga scores (1-5 in codebook) are stored in long; Striga is coded as a weed (weed_species = "Striga hermonthica", weed_severity).
+# Disease, pest, and Striga scores are stored in long; Striga is coded as a weed (weed_species = "Striga hermonthica", weed_severity).
 # Cob row and longest/shortest row grain counts are kept; AVG_N_GRAINS_PER_ROW and N_GRAIN_PER_COB are derived from them and omitted.
 
 ## ISSUES
-# No site name, exact coordinates, planting date, harvest date, fertilizer rates, irrigation, on_farm status, or yield moisture in the file. CKAN coverage_x/coverage_y (243721, 377878) are projected coordinates, not degrees; assigned São Tomé island centroid (0.24, 6.61, geo_from_source = FALSE).
+# CKAN coverage_x/y (243721, 377878) are not degrees (system unknown); São Tomé island centroid used (geo_from_source = FALSE).
 # CKAN coverage dates (2025-05-27 to 2025-07-01) are not labelled as planting or harvest and were not used.
-# About 125 measured rows have plant/disease/pest observations but missing yield; kept as recorded.
-# Striga, FAW, termite, stem borer, ear rot, and Mussidia columns are almost all a single value (1) where recorded; codebook mixes plant counts and 1-5 scores.
-# Some variety names repeat with minor spelling/hyphen differences (e.g. "EEPVAH-53" vs "EEPVAH 53", "LY20001-13" vs "LY200001-13"); left as recorded.
+# 125 measured rows have plant/disease/pest observations but missing yield; kept as recorded.
+# Termites, Striga, FAW, stem borer, ear rot and Mussidia are all 1; the codebook mixes plant counts and 1-5 scores, and gives no scale for termites, Striga and Curvularia.
+# Variety names with a space instead of a hyphen harmonized (EEPVAH-53, 2016 TZE-W DT STR QPM SYN F2); LY20001-13 vs LY200001-13 left as recorded.
+# plot_id not set: each row is an individual plant (PL_HARV = 1), although the codebook describes plot averages.
+# BLOCK missing for 73 plants; rep NA.
+# yield is estimated from one cob per plant (grain count, assuming 8 ears/m2), not a harvested plot yield.
 
 ## NEW VARIABLES
 # kernel_rows: grain rows on the cob (N_ROW_PER_COB, rows/cob).
@@ -26,11 +29,10 @@
 # planting_date, harvest_date, yield_moisture, irrigated, on_farm, N_fertilizer, P_fertilizer, K_fertilizer.
 
 ## NOT PROCESSED
-# maize-evaluation-in-sao-tome.csv, PL_HARV, N_EARS: per-plot/per-plant harvest counts (PL_HARV is only 0 or 1, N_EARS is 0-3); plot area is unknown so not converted to plant_density or cob_density.
+# maize-evaluation-in-sao-tome.csv, PL_HARV: plants harvested (1 per row, one 0); no plot area, so not converted to plant_density.
 # maize-evaluation-in-sao-tome.csv, LAND_SIZE, HARVEST_AREA, N_EARS_HARVEST_AREA, KERNEL_SIZE, RATE_KG, RATE_TONS: constants (10000, 1, 8, 90000, 25.4, 1000) used in the grain-count yield formula.
 # maize-evaluation-in-sao-tome.csv, AVG_N_GRAINS_PER_ROW, N_GRAIN_PER_COB: derived from N_ROW_PER_COB, N_GRAINS_LONGEST_ROW, and N_GRAINS_SHORTEST_ROW.
 # maize-evaluation-in-sao-tome.csv, trailing unnamed columns: empty.
-# data_dictionary.csv: codebook used to interpret columns.
 
 
 carob_script <- function(path) {
@@ -52,12 +54,12 @@ Bioassay of parasitoids (natural enemies) of armyworms host range for biological
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;plant_height;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;kernel_rows;grains_longest_row;grains_shortest_row;disease_severity;pest_severity;weed_severity",
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		response_vars = "yield;plant_height;ears_plant;ear_height;root_lodging;stalk_lodging;husk;aspect;ear_aspect;kernel_rows;grains_longest_row;grains_shortest_row;disease_severity;pest_severity;weed_severity",
+		carob_contributor = "Stella Muthoni",
+		carob_date = "2026-12-17",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
-		carob_effort = 0,
+		carob_completion = 90,
+		carob_effort = 1,
 		notes = NA
 	)
 
@@ -88,16 +90,20 @@ Bioassay of parasitoids (natural enemies) of armyworms host range for biological
 	easp[easp == 0] <- NA_real_
 
 	variety <- trimws(as.character(r$VARIETY))
+	# same variety written with a space instead of a hyphen
+	variety[variety == "EEPVAH 53"] <- "EEPVAH-53"
+	variety[variety == "2016 TZE W DT STR QPM SYN F2"] <- "2016 TZE-W DT STR QPM SYN F2"
+	
 	d <- data.frame(
 		record_id = as.integer(seq_len(nrow(r))),
 		trial_id = "1",
-		plot_id = as.character(r$ID),
 		rep = as.integer(r$BLOCK),
 		variety = variety,
 		treatment = variety,
 		variety_type = ifelse(tolower(variety) %in% c("local", "var local"), "local", "improved"),
 		variety_traits = ifelse(grepl("^CHECK", variety), "check", NA_character_),
 		plant_height = as.numeric(r$PLHT),
+		ears_plant = as.numeric(r$N_EARS),
 		ear_height = eht,
 		root_lodging = yn(r$RL),
 		stalk_lodging = yn(r$STEM_LODGING),
@@ -147,7 +153,7 @@ Bioassay of parasitoids (natural enemies) of armyworms host range for biological
 			record_id = d$record_id[keep],
 			disease = dis_map[[col]],
 			disease_severity = as.character(v[keep]),
-			severity_scale = "1-5",
+			severity_scale = ifelse(col == "CURVILARIA_LUNATA", NA, "1-5"),
 			pest_species = NA_character_,
 			pest_severity = NA_character_,
 			weed_species = NA_character_,
@@ -161,7 +167,7 @@ Bioassay of parasitoids (natural enemies) of armyworms host range for biological
 			record_id = d$record_id[keep],
 			disease = NA_character_,
 			disease_severity = NA_character_,
-			severity_scale = "1-5",
+			severity_scale = ifelse(col == "TERMITES", NA, "1-5"),
 			pest_species = pest_map[[col]],
 			pest_severity = as.character(v[keep]),
 			weed_species = NA_character_,
@@ -174,7 +180,7 @@ Bioassay of parasitoids (natural enemies) of armyworms host range for biological
 		record_id = d$record_id[keep_str],
 		disease = NA_character_,
 		disease_severity = NA_character_,
-		severity_scale = "1-5",
+		severity_scale = NA,                #codebook call it count and gives no scale
 		pest_species = NA_character_,
 		pest_severity = NA_character_,
 		weed_species = "Striga hermonthica",
