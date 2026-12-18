@@ -1,6 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## NOTES
+# variety_frame.rds is licensed CC BY 4.0 on Figshare (3 auxiliary items in the collection are CC0), so license is set to CC-BY-4.0.
+# The collection description notes that the underlying GRDC site-variety data were published on GRDC's website under CC BY-NC 3.0 AU, and states that barley data are only available on the understanding they will not be used for pro-alcohol research or improving barley yields, only for aiding predictions in other species.
+
 ## ISSUES
 # list processing issues here so that an editor can look at them
 
@@ -42,8 +46,9 @@ Any person wishing to conduct research using National Variety Trials (NVT) data 
 		treatment_vars = "variety",
 		response_vars = "yield", 
 		carob_contributor = "Robert Hijmans",
-		carob_completion = 25,	
-		notes = NA
+		carob_completion = 25,
+		license = "CC-BY-4.0",
+		notes = "Underlying GRDC site-variety data were published on GRDC's website under CC BY-NC 3.0 AU; barley data carry a restriction against pro-alcohol research or improving barley yields (only for aiding predictions in other species)."
 	)
 
 	

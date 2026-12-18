@@ -1,9 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# K_fertilizer is not reported in the source file and omitted.
-
 
 carob_script <- function(path) {
 

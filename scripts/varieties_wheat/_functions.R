@@ -829,6 +829,7 @@ proc_wheat <- function(ff) {
 		"urdbean- pulses", "black gram",
 		"urdbean-pulses", "black gram",
 		"black-gram", "black gram",	
+		"mash", "black gram",
 		"ves", "vetch",
 		"beza", "vetch",
 		"veza", "vetch",
