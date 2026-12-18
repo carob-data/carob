@@ -1,14 +1,16 @@
 # R script for "carob"
 
-## ISSUES
-# Verify whether groundnut yield (GNGrYd) is shelled seed or unshelled pods (abstract mentions groundnut pod yield).
-# soil_SOC and soil_N appear to be in g/kg rather than % and mg/kg, and soil_K (~0.2) appears to be cmol/kg rather than mg/kg; verify Table 1 units.
-# "Cam" coordinates are assumed near Bema based on the paper; verify actual site location.
 
 carob_script <- function(path) {
      
 "Sorghum (Sorghum bicolor L. Moench)–groundnut (Arachis hypogaea L.) intercropping is important in the Sahel and Sudan Savanna. Nineteen trials were conducted during 2014 and 2015 in Mali and Niger for determination of: response functions for sorghum sole crop (SSC) and intercrop to N, P, and K; effects of the P×N interaction and of a nutrient package for diagnosis of other deficiencies; and a procedure for estimation of intercrop functions from SSC response functions. Six Niger on-station trials included treatments for determination of intercrop effects on sorghum yield and response. Mean grain and fodder yield increases for SSC were, respectively, 18.8 and 17.6% with 10 kg ha–1 P, 30.7 and 18.8% with 30 kg ha–1 N, and 0 and 6.8% with 10 kg ha–1 K applied. The diagnostic treatment increased grain yield for only 1 of 19 site-years (SYs). Sorghum grain yield was 30% less with intercropping compared with SSC for 2 of 6 SY but 11% less overall. Overall, sorghum fodder yield was 23% more with intercropping. Sorghum response to P was 86% greater for SSC compared with intercrop. With intercropping, groundnut pod yield exceeded sorghum grain yield. The value of intercrop production was higher than for SSC. Fodder added 23 and 30% to the value of `SSC and intercrop harvests, respectively. Equations were developed for determining optimal nutrient rates and intercrop response functions from SSC functions. Fertilizer applied to the intercrop compared with SSC has much more profit potential for this part of West Africa."
 
+
+issues <- "
+Verify whether groundnut yield (GNGrYd) is shelled seed or unshelled pods (abstract mentions groundnut pod yield).
+soil_SOC and soil_N appear to be in g/kg rather than % and mg/kg, and soil_K (~0.2) appears to be cmol/kg rather than mg/kg; verify Table 1 units.
+Cam coordinates are assumed near Bema based on the paper; verify actual site location.
+"
 
    uri <- "doi:10.5061/dryad.5v3b8gh"
    group <- "agronomy"
@@ -151,7 +153,7 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-    carobiner::write_files(path, meta, d)
+    carobiner::write_files(path, meta, d, issues=issues)
    
 }
 

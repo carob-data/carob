@@ -1,13 +1,13 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## ISSUES
+# Three Egyptian trials (42IDSN_109, 42IDSN_110, 42IDSN_113) have unusually high yields (12-30 t/ha); left as reported.
+
 ## NOTES
 # International wheat nursery processed with proc_wheat (RawData, Loc_data, EnvData).
 # Coordinates and country come from those files. geo_from_source is set inside proc_wheat.
-
-## ISSUES
-# proc_wheat kept records with missing yield. Heading days and one wheat yield are outside the vocabulary range. Those values were not changed.
-# write_files: out of bounds: heading_days (1, 208). high crop yield: wheat: 47916.5. NA detected: yield. contributor:
+# heading_days < 25 (e.g. 1-11 score in 42IDSN_3) and a single outlier yield (47916.5 kg/ha in 42IDSN_39) are set to NA.
 
 
 carob_script <- function(path) {
@@ -37,5 +37,9 @@ International Durum Screening Nursery (IDSN) distributes diverse CIMMYT-bred spr
 
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
 	d <- proc_wheat(ff)
+	# 42IDSN_3 (Austria) reports 1-11 heading values rather than days after sowing
+	d$wide$heading_days[d$wide$heading_days < 25] <- NA
+	# Single 10x typo in 42IDSN_39 (47916.5 kg/ha; site median 5750 kg/ha)
+	d$wide$yield[d$wide$yield > 40000] <- NA
 	carobiner::write_files(path, meta, d$wide, d$long)
 }

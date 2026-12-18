@@ -1,7 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
+## NOTES
+# Ethiopian rows with raw grain_weight >= 100 on 84-100 m2 plots (matching above-ground biomass in kg/ha) are treated as already in kg/ha; remaining legume yields > 10,000 kg/ha are set to NA.
+# Single-year typos in planting_date or harvest_date corroborated by 1st weeding date are shifted by +-1 year; remaining implausible spans (<45 or >366 days) are set to NA.
 
 carob_script <- function(path) {
 
@@ -197,6 +199,51 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	r1$date_of_1st_weeding_whole_n2africa_field__date <- fix_date(r1$date_of_1st_weeding_whole_n2africa_field__date)
 	r1$date_of_2nd_weeding_whole_n2africa_field_date <- fix_date(r1$date_of_2nd_weeding_whole_n2africa_field_date)
 	r1$date_of_3d_weeding_whole_n2africa_field_date <- fix_date(r1$date_of_3d_weeding_whole_n2africa_field_date)
+
+	# shift a Date vector by +/-1 calendar year (NA on invalid leap day)
+	shift_yr <- function(dt, yrs) {
+		out <- rep(as.Date(NA), length(dt))
+		ok <- !is.na(dt)
+		out[ok] <- as.Date(paste0(as.integer(format(dt[ok], "%Y")) + yrs, format(dt[ok], "-%m-%d")))
+		out
+	}
+
+	# correct +-1 year typos corroborated by 1st weeding date, then clear unfixable spans
+	pd <- as.Date(d$planting_date)
+	hd <- as.Date(d$harvest_date)
+	w1 <- as.Date(r1$date_of_1st_weeding_whole_n2africa_field__date)
+	span <- as.integer(hd - pd)
+	w1_ok_pd <- !is.na(w1) & !is.na(pd) & as.integer(w1 - pd) >= 0 & as.integer(w1 - pd) <= 90
+	w1_ok_hd <- !is.na(w1) & !is.na(hd) & as.integer(hd - w1) >= 20 & as.integer(hd - w1) <= 210
+
+	hd_p1 <- shift_yr(hd, 1L)
+	i <- !is.na(span) & span < 0 & w1_ok_pd & !is.na(hd_p1) & as.integer(hd_p1 - pd) >= 60 & as.integer(hd_p1 - pd) <= 240
+	hd[i] <- hd_p1[i]
+
+	pd_m1 <- shift_yr(pd, -1L)
+	i <- !is.na(span) & span < 0 & !w1_ok_pd & w1_ok_hd & !is.na(pd_m1) &
+		as.integer(hd - pd_m1) >= 60 & as.integer(hd - pd_m1) <= 240 &
+		as.integer(w1 - pd_m1) >= 0 & as.integer(w1 - pd_m1) <= 90
+	pd[i] <- pd_m1[i]
+
+	hd_m1 <- shift_yr(hd, -1L)
+	i <- !is.na(span) & span > 366 & w1_ok_pd & !is.na(hd_m1) & as.integer(hd_m1 - pd) >= 60 & as.integer(hd_m1 - pd) <= 240
+	hd[i] <- hd_m1[i]
+
+	pd_p1 <- shift_yr(pd, 1L)
+	i <- !is.na(span) & span > 366 & !w1_ok_pd & w1_ok_hd & !is.na(pd_p1) &
+		as.integer(hd - pd_p1) >= 60 & as.integer(hd - pd_p1) <= 240 &
+		as.integer(w1 - pd_p1) >= 0 & as.integer(w1 - pd_p1) <= 90
+	pd[i] <- pd_p1[i]
+
+	span <- as.integer(hd - pd)
+	bad <- !is.na(span) & (span < 45 | span > 366)
+	w1_ok_pd <- !is.na(w1) & !is.na(pd) & as.integer(w1 - pd) >= 0 & as.integer(w1 - pd) <= 90
+	w1_ok_hd <- !is.na(w1) & !is.na(hd) & as.integer(hd - w1) >= 20 & as.integer(hd - w1) <= 210
+	pd[bad & !w1_ok_pd & w1_ok_hd] <- as.Date(NA)
+	hd[bad & !(!w1_ok_pd & w1_ok_hd)] <- as.Date(NA)
+	d$planting_date <- as.character(pd)
+	d$harvest_date <- as.character(hd)
 	
 	#weeding dates
 	d$weeding_dates <- apply(
@@ -228,8 +275,11 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	area_m2 <- nrows * (d$row_spacing / 100) * pwidth
 	area_m2[!is.na(area_m2) & area_m2 <= 0] <- NA  # zero dimensions are entry errors
 	d$yield <- 10000 * grain_kg / area_m2
-	# extreme yields remain where the recorded plot dimensions are implausible
-	# (e.g. width 0.25 m); left as recorded
+	# Ethiopian farms with grain_kg >= 100 on 84-100 m2 plots entered kg/ha directly
+	i_eth_kgha <- !is.na(d$country) & d$country == "Ethiopia" & !is.na(grain_kg) & grain_kg >= 100 & !is.na(d$yield) & d$yield > 10000
+	d$yield[i_eth_kgha] <- grain_kg[i_eth_kgha]
+	# remaining legume yields > 10,000 kg/ha reflect implausible plot dimensions or unit errors
+	d$yield[!is.na(d$yield) & d$yield > 10000] <- NA
   
 	#fertilizer_type
 	fert_names <- c(
@@ -1212,7 +1262,7 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
   
   d$previous_crop <- fix_prev(d$previous_crop)
   
-  #fix disease names (for those that are not specified in terminag, resotrted to using scientic names)
+  # fix disease names to match terminag values_disease.csv
   clean_dis <- function(x) {
     x <- gsub("([a-z])([A-Z])", "\\1 \\2", x)          # split run-together words (spotBacterial)
     x <- tolower(x)
@@ -1238,48 +1288,48 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
   # anything not matched (nil, none, not known, #NAME?, pests, weeds, vague symptoms) -> dropped
   
   dis_pat <- c(
-    "Pseudocercospora griseola"           = "angular ?leaf ?(spot|blight)|\\bals\\b",
-    "Xanthomonas axonopodis pv. phaseoli" = "common (bacterial |bean )?blight|\\bcbb\\b|ubacterial blight|bean (bacterial )?blight",
-    "halo blight"                         = "halo blight",
-    "Macrophomina phaseolina"             = "ashy stem blight|dry root rot",
-    "Rhizoctonia solani"                  = "web blight|\\bwebs\\b",
-    "potato late blight"                  = "late blight",
-    "Alternaria solani"                   = "early blight",
-    "bean common mosaic virus"            = "(bean )?common (bean )?mosaic( virus)?|bean mosaic",
-    "bean yellow mosaic virus"            = "(bean )?yellow mosaic( virus)?",
-    "Pseudomonas syringae pv. syringae"   = "bacterial brown spot",
-    "Alternaria spp."                     = "alternaria leaf spot",
-    "Mycovellosiella phaseoli"            = "floury leaf spot",
-    "Olpidium viciae"                     = "faba ?bean gall",
-    "Botrytis fabae"                      = "chocolate ?spot",
-    "Colletotrichum spp."                 = "\\b(an|a|n)[ty]?h?r[ao]c[ao]?n[ao]?s?e?\\b",
-    "Ascochyta spp."                      = "\\ban?sc[a-z]*ta( blight| leaf and pod spot)?\\b|anscocaitus",
-    "Meloidogyne spp."                    = "root knot nematodes?",
-    "bacterial wilt"                      = "(common )?bacterial wilt",
-    "bacterial blight"                    = "bacterial blight",
-    "groundnut rosette virus"             = "(groundnut )?rosette",
-    "maize streak virus"                  = "maize streak",
-    "sorghum streak"                      = "sorghum streak",
-    "Sporisorium sorghi"                  = "sorghum sm[au]r?t",
-    "cercospora leaf spot"                = "cercospora leaf (smut|spot)",
-    "downy mildew"                        = "downy mildew",
-    "powdery mildew"                      = "powdery mildew",
-    "Uromyces appendiculatus"             = "bean rust",
-    "Puccinia sorghi"                     = "common rust",
-    "leaf rust"                           = "leaf rust",
-    "rust"                                = "\\brusty?\\b",
-    "stem rot"                            = "stem rot",
-    "pod rot"                             = "pod rot",
-    "damping off"                         = "damping off",
-    "root rot"                            = "root rots?",
-    "brush broom"                         = "bruch broom",
-    "leaf spot"                           = "leaf ?spots?",
-    "blight"                              = "\\bblights?\\b",
-    "wilt"                                = "\\bwilt(ing|ed)?\\b",
-    "fungal disease"                      = "\\bfungal( des?eases?| diseases?)?\\b",
-    "viral disease"                       = "\\bvirus\\b"
+    "angular leaf spot"        = "angular ?leaf ?(spot|blight)|\\bals\\b",
+    "common bacterial blight"  = "common (bacterial |bean )?blight|\\bcbb\\b|ubacterial blight|bean (bacterial )?blight",
+    "halo blight"              = "halo blight",
+    "ashy stem blight"         = "ashy stem blight|dry root rot",
+    "web blight"               = "web blight|\\bwebs\\b",
+    "potato late blight"       = "late blight",
+    "early blight"             = "early blight",
+    "bean common mosaic virus" = "(bean )?common (bean )?mosaic( virus)?|bean mosaic",
+    "bean yellow mosaic virus" = "(bean )?yellow mosaic( virus)?",
+    "bacterial brown spot"     = "bacterial brown spot",
+    "alternaria leaf spot"     = "alternaria leaf spot",
+    "floury leaf spot"         = "floury leaf spot",
+    "faba bean gall"           = "faba ?bean gall",
+    "chocolate spot"           = "chocolate ?spot",
+    "anthracnose"              = "\\b(an|a|n)[ty]?h?r[ao]c[ao]?n[ao]?s?e?\\b",
+    "ascochyta blight"         = "\\ban?sc[a-z]*ta( blight| leaf and pod spot)?\\b|anscocaitus",
+    "bacterial wilt"           = "(common )?bacterial wilt",
+    "bacterial blight"         = "bacterial blight",
+    "groundnut rosette virus"  = "(groundnut )?rosette",
+    "maize streak virus"       = "maize streak",
+    "sorghum streak"           = "sorghum streak",
+    "sorghum smut"             = "sorghum sm[au]r?t",
+    "cercospora leaf spot"     = "cercospora leaf (smut|spot)",
+    "downy mildew"             = "downy mildew",
+    "powdery mildew"           = "powdery mildew",
+    "bean rust"                = "bean rust",
+    "common rust"              = "common rust",
+    "leaf rust"                = "leaf rust",
+    "rust"                     = "\\brusty?\\b",
+    "stem rot"                 = "stem rot",
+    "pod rot"                  = "pod rot",
+    "damping off"              = "damping off",
+    "root rot"                 = "root rots?",
+    "witches broom"            = "bruch broom",
+    "leaf spot"                = "leaf ?spots?",
+    "blight"                   = "\\bblights?\\b",
+    "wilt"                     = "\\bwilt(ing|ed)?\\b",
+    "fungal disease"           = "\\bfungal( des?eases?| diseases?)?\\b",
+    "virus"                    = "\\bvirus\\b"
   )
  
+  # standardize free-text disease entries to semicolon-separated terminag names
   fix_dis <- function(x, leftover = FALSE) {
     s <- clean_dis(x)
     res <- lapply(s, function(v) {
@@ -1292,17 +1342,86 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
         }
       }
       out <- unique(out)
-      list(if (length(out) == 0) NA_character_ else paste(out, collapse = "; "),
+      list(if (length(out) == 0) NA_character_ else paste(out, collapse = ";"),
            trimws(gsub("[[:punct:][:space:]]+", " ", v)))
     })
     if (leftover) sapply(res, `[[`, 2) else sapply(res, `[[`, 1)
   }
-  
-  ## option to see what gets dropped before overwriting
-  # chk <- unique(data.frame(raw = d$disease, new = fix_dis(d$disease), dropped = fix_dis(d$disease, TRUE)))
-  # chk[!is.na(chk$dropped) & chk$dropped != "", ]
-  
+
+  has_rkn <- grepl("root ?knot ?nematode", d$disease, ignore.case = TRUE)
   d$disease <- fix_dis(d$disease)
+
+  # standardize free-text pest entries to semicolon-separated terminag values_pest.csv names
+  pest_pat <- c(
+    "Spodoptera frugiperda" = "fall ?army ?worms?",
+    "Helicoverpa armigera"  = "(african|american) ?b[ao]ll ?worms?|american caterpillar",
+    "Ootheca mutabilis"     = "(o|de)th(a|eca|aca|ica)( mutabilis)?|bean ?(leaf ?)?bea?tt?les?|foliage ?bea?tt?les?",
+    "bean fly"              = "bean ?fl(y|ies)|bean ?stem ?magg?ots?|\\bbsm\\b|stem ?magg?ots?|black ?fl(y|ies)",
+    "pod borer"             = "pod ?borers?|spotted cow ?pea borer|bean ?borer",
+    "pod sucker"            = "pods? ?suckers?|r[ei]ptortus( giant corriburg)?",
+    "blister beetle"        = "blister ?(be|le)tt?les?|flower ?bea?tt?les?|flower ?bugs?",
+    "pentatomid bug"        = "(green )?stink(ing)? ?b[eu]r?g(ess|s)?|(green )?sting ?b[aeu]r?g(ess|s)?",
+    "jassid"                = "leaf ?hoppers?",
+    "leaf folder"           = "leaf ?fl?o[ld]d?ers?",
+    "leaf roller"           = "l(ea|i)fe? ?roll(ers?)?",
+    "leafminer"             = "leaf ?miners?",
+    "leaf beetle"           = "leaf ?bea?tt?les?",
+    "stem borer"            = "stem ?borers?",
+    "borer"                 = "leaf ?borer|\\bborers?\\b",
+    "armyworm"              = "army ?worms?",
+    "cutworm"               = "cut ?w[ao]rms?",
+    "webworm"               = "w(eb|ave) ?w[ao]rms?",
+    "bollworm"              = "b[ao]ll ?w[ao]rms?",
+    "mealybug"              = "mealy? ?bugs?",
+    "whitefly"              = "white ?fl(y|ies)",
+    "spider mite"           = "red ?spider",
+    "mites"                 = "\\bmites?\\b",
+    "aphid"                 = "(ground ?[nb]ut |bean |black bean )?(a|hy)p[hl]?u?ids?|alphini",
+    "thrips"                = "\\bthrips?\\b",
+    "scale insect"          = "\\bscales?\\b",
+    "grasshopper"           = "(variegated )?grass ?hopp+ers?",
+    "locust"                = "\\blocusts?\\b",
+    "cricket"               = "\\bcrickets?\\b",
+    "termites"              = "\\btermites?\\b",
+    "weevil"                = "(ball)?we+v?[ei]ls?",
+    "beetle"                = "lady ?bird( bea?tt?les?)?|coleoptera|be+tt?les?|beeter|betley",
+    "caterpillar"           = "car?t[ae]r?pi[la]+r?s?|leaf ?(eaters?|feeder worms?)|grass ?worm|glow ?worms?|\\bworms?\\b",
+    "millipede"             = "\\bmillipedes?\\b",
+    "ant"                   = "\\b(black |blank )?h?ants?\\b",
+    "nematode"              = "\\bee?ll? ?worms?\\b",
+    "mole rat"              = "\\bmole ?rats?\\b|\\bmoules?\\b|\\bmoles?\\b",
+    "rats"                  = "\\brats?\\b",
+    "squirrel"              = "\\bsquirr?els?\\b",
+    "rodents"               = "\\brodents?\\b",
+    "birds"                 = "\\b(weaver |wild )?(birds?|doves?)\\b",
+    "rabbit"                = "\\brabb?its?\\b",
+    "monkey"                = "\\bmonkeys?\\b",
+    "livestock"             = "\\b(fulani cattle|goats?|ram|tuckeys?|duck|stray animals|stretch animals|domestic animal|animals)\\b",
+    "insect"                = "(chewing |suckling )?insects?|\\bflies\\b|blue bugs"
+  )
+
+  fix_pest <- function(x) {
+    s <- gsub("([a-z])([A-Z])", "\\1 \\2", x)
+    s <- tolower(s)
+    s <- gsub("\\s+", " ", s)
+    sapply(s, function(v) {
+      if (is.na(v)) return(NA_character_)
+      out <- character(0)
+      for (i in seq_along(pest_pat)) {
+        if (grepl(pest_pat[i], v, perl = TRUE)) {
+          out <- c(out, names(pest_pat)[i])
+          v <- gsub(pest_pat[i], " ", v, perl = TRUE)
+        }
+      }
+      out <- unique(out)
+      if (length(out) == 0) NA_character_ else paste(out, collapse = ";")
+    }, USE.NAMES = FALSE)
+  }
+
+  d$pest_species <- fix_pest(d$pest_species)
+  # Preserve root-knot nematodes recorded in raw type_of_disease
+  d$pest_species[has_rkn] <- ifelse(is.na(d$pest_species[has_rkn]), "Meloidogyne",
+                                    paste(d$pest_species[has_rkn], "Meloidogyne", sep = ";"))
   
   #out of bounce values
   d$row_spacing[d$row_spacing < 1 | d$row_spacing > 180] <- NA

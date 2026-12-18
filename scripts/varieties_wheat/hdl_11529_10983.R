@@ -4,10 +4,7 @@
 ## NOTES
 # International wheat nursery processed with proc_wheat (RawData, Loc_data, EnvData).
 # Coordinates and country come from those files. geo_from_source is set inside proc_wheat.
-
-## ISSUES
-# proc_wheat kept records with missing yield. Those values were not changed.
-# write_files: out of bounds: irrigation_amount (70, 1120.9) datespan: 210 harvest_date more than 366 days after planting_date NA detected: yield contributor:
+# 33RD SEMI-ARID WHEAT SN_90 (Pakistan, 2015-2016 cycle) planting year typo 2014-11-13 corrected to 2015-11-13.
 
 carob_script <- function(path) {
 
@@ -36,6 +33,8 @@ The Semi-Arid Wheat Screening Nursery (SAWSN) is a single replicate trial that c
 
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
 	d <- proc_wheat(ff)
+	# All other Pakistan sites in 33rd SAWSN were sown Nov 2015 and harvested Apr-Jun 2016
+	d$wide$planting_date[d$wide$trial_id == "33RD SEMI-ARID WHEAT SN_90" & d$wide$planting_date == "2014-11-13"] <- "2015-11-13"
 	carobiner::write_files(path, meta, d$wide, d$long)
 }
 

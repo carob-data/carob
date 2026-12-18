@@ -1,4 +1,8 @@
 # R script for "carob"
+# license: GPL (>=3)
+
+## NOTES
+# Three extreme y_total outliers (>40,000 kg/ha, harvest index ~3%) in Halhal, Eritrea are set to NA.
 
 
 carob_script <- function(path) {
@@ -28,5 +32,7 @@ CIMMYT annually distributes improved germplasm developed by its researchers and 
 
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
 	d <- proc_wheat(ff)
+	# Halhal, Eritrea has 3 extreme y_total typos (50,000-116,666 kg/ha with grain yield 1,517-3,983 kg/ha)
+	d$wide$y_total[d$wide$y_total > 40000] <- NA
 	carobiner::write_files(path, meta, d$wide, d$long)
 }
