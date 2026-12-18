@@ -1,12 +1,12 @@
 # R script for "carob"
 
-## NOTES
-# N, P, and K fertilizer rates are not reported in the dataset (stored as NA).
-
-
 carob_script <- function(path) {
 
 " The experiment was conducted in 2016 and 2017 in three regions in Oaxaca, Mexico. The design of the study was to evaluate fifteen combinations of tillage and weed management practices at each of the three sites, with each trial consisting of three blocks with a different type of tillage: zero tillage (ZT), minimum tillage (MT) and conventional tillage (CT). The first site is in the “Sitio Experimental Mixteca” research station in Santo Domingo Yanhuitlán, the Mixteca Region, located at 2195 m above sea level (masl), it has Vertisol soils, a temperate subhumid climate. The second site is in the town of San Felipe Zihualtepec in the municipality of San Juan Cotzocón, Papaloapan Region, located at 60 masl and has Luvisol soils, a hot humid climate. The third location was in the town of Ciénega de Zimatlán in the municipality with the same name, Valles Centrales Region. The original site was changed in 2017 to a nearby field, because the collaborating farmer did not want to continue the trial. Both fields are located at 1552 masl, have Vertisol soils, a hot semi-arid climate. Weed management treatments were conducted similarly in all tillage treatments and reflected common local practices and available herbicides or equipment, as well as weather, soil moisture and weed species and comprised combinations of the following: 1) MEC, mechanical control. Weeds were mechanically controlled after reaching 20 cm in height approximately 20-25 days after sowing (DAS), as per the common practice. Weeding was carried out with a hand hoe by 4 to 10 workers per hectare, depending on the quantity of weeds, or using a tractor-drawn cultivator. 2)PRE, pre-emergent herbicide. Only a pre-emergent herbicide with residual effect was applied before sowing. 3) POST, post-emergent herbicide. When weeds reached 5-10 cm in height and based on soil moisture conditions and the types of weeds present, a selective herbicide or direct contact herbicide was applied. 4) PRE+POST, integrated weed management. A pre-emergent herbicide was applied, followed by post-emergence control as necessary, using either selective herbicides or manual controls. 5) CONT, control: No weed management was practiced. The dataset contains the data on maize yield, weed density, weed species (broadleaf or narrowleaf) and weed biomass from the experiment. (2021-04-08)"
+
+notes <- "
+	N, P, and K fertilizer rates are not reported in the dataset (stored as NA).
+"
 
 	uri <- "hdl:11529/10548568"
 	group <- "agronomy"
@@ -96,6 +96,6 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(path, meta, d, long=x)
+	carobiner::write_files(path, meta, d, long=x, notes=notes)
 }
 

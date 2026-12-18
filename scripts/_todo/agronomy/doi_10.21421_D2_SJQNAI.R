@@ -1,26 +1,23 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm sorghum varietal demonstration trials under ATASP-1 across the three Nigerian Staple Crop Processing Zones (SCPZ), 2016 cropping season (sister dataset to published doi:10.21421/D2/ORJQWZ).
-# The source column "Treatment" gives the sorghum variety (standardized: ICSV 111, ICSV 400, Samsorg 44, local).
-# Yield is grain yield in kg/ha (GHvYld_C_kgha). A few rows are 0; kept as recorded.
-# LGA abbreviations expanded to GADM 4.1 names (G/Mallam -> Garum Mallam, M/Madori -> Malam Maduri). Community and LGA coordinates and uncertainties reuse the verified GeoNames + GADM 4.1 tables from published sister script doi:10.21421/D2/ORJQWZ (geo_from_source = FALSE).
-
-## ISSUES
-# Fertilizer rates, exact planting/harvest dates, irrigation statement, yield moisture, and plot size are not in the table.
-# Communities not found in GeoNames or falling outside their reported GADM 4.1 LGA polygon fall back to their LGA (adm2) point-radius.
-
-## NOT PROCESSED
-# Description .docx file: background text, no plot data.
-
-
 carob_script <- function(path) {
 
 "
 Enhancing farmer's access to technology  for varietal demonstration trial ATASP-1 increased Sorghum productivity in the selected staple crop processing zones
 
 The Agricultural Transformation Agenda Support Program Phase 1 (AT ASP-1) of the Federal Government of Nigeria was launched m 2015 as a follow up to the previous. Agricultural  Transformation Agenda (ATA). It is expected to create in 120.000jobs along the value chain of priority commodities and add additional 20 million metric tons of food. Project activities included thematic training, on-farm technology  demonstrations, community seed production and formation of Innovation Platforms for market linkages. The project has made remarkable progress in enhancing access to quality seeds and other inputs to over 34.300 farmers while expanding knowledge of best-bet productron technologies in over 100 communities across three staple crop processing zones (SCPZ).
+"
+
+notes <- "
+	On-farm sorghum varietal demos under ATASP-1 across three Nigerian SCPZs, 2016 (sister dataset to doi:10.21421/D2/ORJQWZ).
+	Treatment gives sorghum variety (standardized to ICSV 111, ICSV 400, Samsorg 44, local); grain yield in kg/ha (zeros kept).
+	LGA abbreviations expanded to GADM 4.1 (G/Mallam -> Garum Mallam, M/Madori -> Malam Maduri).
+	Community (GeoNames) and LGA fallback (GADM 4.1 adm2) coordinates reused from sister script doi:10.21421/D2/ORJQWZ (geo_from_source = FALSE).
+	MISSING
+	Fertilizer rates, exact planting/harvest dates, irrigation, yield_moisture, and plot_area are not reported.
+	NOT PROCESSED
+	Description .docx file: background text, no plot data.
 "
 
 	uri <- "doi:10.21421/D2/SJQNAI"
@@ -102,5 +99,5 @@ The Agricultural Transformation Agenda Support Program Phase 1 (AT ASP-1) of the
 	d$geo_from_source <- FALSE
 	d$trial_id <- paste(tolower(d$adm2), tolower(d$location), sep="_")
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

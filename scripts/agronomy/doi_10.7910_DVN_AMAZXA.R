@@ -1,17 +1,18 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Two download.file() calls fetch supplementary files from the journal at runtime.
-# row_spacing is computed as the geometric mean of two hill spacings rather than separate row and plant spacings.
-# Negative yields are set to NA; verify source values.
-
 carob_script <- function(path) {
 
 "
 Replication Data for: Multi-location screening of rice genotypes for grain and straw P concentrations under different levels of P supply
 
 Result of a multi-location study across Africa and Asia where different varieties were screened under different soil P conditions and P treatments, and the effect on grain and straw P concentration was evaluated.
+"
+
+issues <- "
+	Two download.file() calls fetch supplementary files from the journal at runtime.
+	row_spacing is computed as the geometric mean of two hill spacings rather than separate row and plant spacings.
+	Negative yields are set to NA; verify source values.
 "
 
 	uri <- "doi:10.7910/DVN/AMAZXA"
@@ -143,6 +144,6 @@ Result of a multi-location study across Africa and Asia where different varietie
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }
 

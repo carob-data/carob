@@ -1,14 +1,15 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# K, S, and lime rates are not given, so they were not assigned.
-
 carob_script <- function(path) {
 
 "Six years of data on genotype by tillage interaction and performance progress for 13 bread and 13 durum wheat genotypes on irrigated raised beds in Mexico.
   
 Agronomic systems based on zero tillage and residue retention are becoming more important due to their potential for climate change adaptation through the reduction of soil erosion and improved water availability. Genotype by tillage interactions for yield are not well understood and it is unknown whether tillage should be an evaluation factor in breeding programs. Twenty-six CIMMYT bread (Triticum aestivum) and durum (Triticum turgidum) wheat genotypes, created between 1964 and 2009, were tested for yield and agronomic performance at CIMMYT’s experimental station near Ciudad Obregon, Mexico, over six years (harvest years 2010 to 2015). Treatments included conventional and permanent raised beds with full and reduced irrigation. The data set contains data on wheat performance (days to flowering and maturity, plant height, harvest index, grain yield, thousand grain weight, test weight, NDVI during early vegetative growth and maximum NDVI), performance traits calculated from these data (.e.g number of grains per m2, number of grains per spike, grain production rate from flowering to maturity) and monthly weather data during the study period (reference evapotranspiration, precipitation, maximum, minimum and average temperature)."
+
+issues <- "
+	K, S, and lime rates are not given, so they were not assigned.
+"
 
   uri <- "hdl:11529/10548474"
 	group <- "agronomy"
@@ -69,6 +70,6 @@ Agronomic systems based on zero tillage and residue retention are becoming more 
     d$irrigation_fulfullment <- ifelse(d$irrigation_fulfullment=="FI","full irrigation","reduced irrigation")
     d$N_fertilizer <- ifelse(d$irrigation_fulfullment == "full irrigation", 278, 203)
     
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }
 

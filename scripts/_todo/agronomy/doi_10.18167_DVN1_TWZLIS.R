@@ -1,76 +1,13 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Open sheets donini_Ngong (108 rows, 18 farmer fields x 2 blocks x 3 treatments) and
-# donini_gashiga (102 rows, 17 farmer fields x 2 blocks x 3 treatments) from
-# "operations culturales ensemble parcelles.xlsx".
-# Associated publication (Guibert et al. 2016, Cahiers Agricultures 25(6):65006,
-# doi:10.1051/cagri/2016048) and the three protocol .doc files provide:
-#   - Design: RCBD ("blocs de Fischer") with 2 blocks per farmer field, 3 treatments:
-#     NP (farmer practice), NI1 (extension recommendations), NI2 (high intensification).
-#   - Elementary plot: 128 m2 (20 m x 8 rows x 0.80 m); harvested area: 64 m2 (4 central rows).
-#   - Variety: improved variety CMS 2019 in NI1 and NI2; farmer varieties in NP.
-#   - Spacing: 80 cm x 25 cm in NI1 and NI2 (NP spacing chosen by farmer).
-#   - Site coordinates (Guibert et al. 2016): Ngong (villages Normandi/Normandie & Kawtal)
-#     at 09d03'N, 13d27'E (9.05, 13.45); Gashiga (village Ngabala) at 09d34'N, 13d21'E
-#     (9.5667, 13.35). Soils are ferruginous soils ("sols ferrugineux").
-#   - Complex fertilizer: NPKSB (22-10-15-5-2, i.e., 22% N, 10% P2O5, 15% K2O, 5% S, 2% B)
-#     plus urea (46% N). NI1 also received 2 kg/ha ZnSO4 and NI2 received 6 kg/ha ZnSO4,
-#     4 t/ha farmyard manure, and Standak Top (fipronil) seed treatment.
-#   - Harvested ears and stover ("fanes") were dried before weighing. BIOM is dry stover
-#     (dmy_residue), in t/ha in Ngong and kg/ha in Gashiga, verified to machine precision
-#     via PCGBI = 100 * RDGRA / (dmy_residue + RDEPI).
-#   - NBEPI (cob_density) is cobs/ha in Ngong but raw cob counts per 64 m2 harvested plot
-#     in Gashiga (61-270); Gashiga NBEPI is converted to cobs/ha via * 10000 / 64.
-#   - Plant height was measured at 20 DAP (HAUT1) and 40 DAP (HAUT2) per protocol and is
-#     stored in the long table together with repeated CEB (1-10) weed infestation scores.
-#   - Daily weather from Garoua synoptic station (IRAD Bocklé/Sanguéré, aggregated from
-#     hourly observations) and daily rainfall from Bibol (Ngong) are passed via wth.
-
-## ISSUES
-# - Soil analysis workbooks ("analyses sols essai intensification maïs 2013 Nord Cameroun.xlsx"
-#   and "saisie_ph_sols_parcelles_securite_alim.xlsx") are restricted on Dataverse and unavailable.
-# - In donini_gashiga, village is spelled "Ngalaba" on all 34 NP rows and "Ngabala" on all
-#   68 NI1/NI2 rows of the same 17 fields; standardized to "Ngabala" (as in Guibert et al. 2016).
-# - In donini_Ngong, field N°parcelle 40 (degraded soil, Classe fertilité étude = 1) is coded
-#   "NgD20" on NP rows and "NgF20" on NI1/NI2 rows; standardized to "NgD20".
-# - In donini_gashiga, 6 NP rows (GaF8, GaD13, GaD16, blocks 1-2) have blank Dose urée,
-#   no urea application date, and Dose totale engrais == Dose NPK; treated as 0 kg/ha urea.
-# - Zinc sulfate hydration state is not specified in the protocol/paper; elemental Zn (40.5%)
-#   and S (19.9%) are calculated using terminag's ZnSO4 table values (if heptahydrate 22.7% Zn
-#   or monohydrate 36% Zn was used, Zn_fertilizer and S_fertilizer would be lower).
-# - Two Ngong NP fields failed before harvest (NgD16 blocks 1-2: zero emergence, all traits 0;
-#   NgF17 blocks 1-2: emerged but 0 harvested plants and 0 yield). Zero values are kept as
-#   recorded, causing expected out-of-bounds messages on plant_height (0), plant_density (0),
-#   and cob_density (0). Shelling percentage (RDEGR = 0 when RDEPI = 0) is set to NA on those
-#   4 rows because 0/0 is undefined; one Gashiga row has shelling_percentage = 90.54 (> 90).
-# - Grain yield is dry weight after drying ears, but exact moisture % is not reported, so
-#   yield_moisture is omitted (triggers expected "missing variables: yield_moisture" message).
-# - In donini_Ngong, 4 failed NP plots have harvest_date = NA; 6 NP plots with OM_used = TRUE
-#   have no recorded OM rate (OM_amount = NA).
-# - Weather station coordinates for Garoua IRAD Bocklé (9.3014, 13.4136) and Bibol (9.1541,
-#   13.4061) are estimated from gazetteer/literature (geo_from_source = FALSE).
-
-## NOT PROCESSED
-# - analyses sols essai intensification maïs 2013 Nord Cameroun.xlsx: restricted on Dataverse.
-# - saisie_ph_sols_parcelles_securite_alim.xlsx: restricted on Dataverse.
-# - pluviometrie_cameroun_2013_gashiga_djalingo.xls, sheet "Gashiga 2013": only decadal
-#   (10-day) rainfall totals are available (800 mm annual total), not daily records.
-# - operations culturales ensemble parcelles.xlsx (donini_Ngong & donini_gashiga):
-#   "Délais semis" (days after 2013-06-15, derivable from planting_date),
-#   "Date apport organique" / "Délais apport organique" (OM application date/DAP),
-#   "Date buttage" / "Délai buttage" (hilling date/DAP),
-#   "Délais premier désherbage" (derivable from weeding_dates - planting_date),
-#   "Dose totale engrais" (redundant total with +50 kg/ha in NI2 and +2..+4 in some Gashiga NP rows).
-
 ## NEW VARIABLES
-# - ear_yield_: RDEPI, dry maize ear yield (kg/ha).
-# - lodged_density_: NPVER, density of lodged/broken maize plants at maturity (plants/ha).
-# - striga_density_: NPSTR, density of maize plants attacked by Striga spp. (plants/ha).
-# - soil_fertility_class_: Classe fertilité étude, study soil fertility stratum ("degraded", "fertile").
-# - years_since_clearing_: Age défriche, years since the field was cleared for cultivation (years).
-# - replanted_: Resemis ?, logical indicating whether gap-filling/replanting was performed.
+# ear_yield: RDEPI, dry maize ear yield (kg/ha)
+# lodged_density: NPVER, density of lodged/broken maize plants at maturity (plants/ha)
+# striga_density: NPSTR, density of maize plants attacked by Striga spp. (plants/ha)
+# soil_fertility_class: Classe fertilité étude, study soil fertility stratum ("degraded", "fertile")
+# years_since_clearing: Age défriche, years since the field was cleared for cultivation (years)
+# replanted: Resemis ?, logical indicating whether gap-filling/replanting was performed
 
 
 carob_script <- function(path) {
@@ -79,6 +16,24 @@ carob_script <- function(path) {
 Essai intensification du maïs au Nord Cameroun (2013)
 
 Essais mis en place chez des producteurs dans deux grappes de villages du Nord Cameroun en 2013 dans l'objectif d'étudier la faisabilité de l'intensification de la culture du maïs. Des résultats d'analyses de sols sur chaque essai sont parvenus après ces valorisations qui peuvent donner lieu à d'autres interprétations
+"
+
+	issues <- "
+	ZnSO4 hydration state is unspecified in protocol/paper; Zn (40.5%) and S (19.9%) use terminag anhydrous ZnSO4 defaults.
+	Soil analysis workbooks (analyses sols and saisie_ph_sols) are restricted on Dataverse and unavailable.
+"
+
+	notes <- "
+	On-farm maize intensification RCBD in Ngong (18 fields) and Gashiga (17 fields), northern Cameroon (2013; Guibert et al. 2016 + protocols).
+	Protocol/paper supply coordinates, plot area (128 m2; 64 m2 harvested), CMS 2019 variety and 80x25 cm spacing (NI1/NI2), NPKSB 22-10-15-5-2, ZnSO4, manure (4 t/ha NI2), and fipronil seed treatment.
+	Standardized typos Ngalaba -> Ngabala and NgF20 -> NgD20; 6 Gashiga NP rows with blank urea and Dose totale == Dose NPK set to 0 urea.
+	Ngong BIOM converted t/ha -> kg/ha and Gashiga NBEPI converted per 64 m2 -> cobs/ha; 4 failed NP plots keep 0 traits with shelling_percentage = NA (1 Gashiga row 90.54%).
+	Long table holds 20/40 DAP plant height, CEB 1-10 weed scores, and emergence/harvest plant density; daily weather from Garoua Bocklé and Bibol (estimated coordinates, geo_from_source = FALSE) in wth.
+	MISSING
+	yield_moisture; harvest_date on 4 failed Ngong NP plots; OM_amount on 6 NP plots with OM_used = TRUE.
+	NOT PROCESSED
+	analyses sols and saisie_ph_sols workbooks (restricted on Dataverse); Gashiga 2013 decadal rainfall only.
+	operations culturales: derivable delay columns, OM/hilling dates, and redundant Dose totale engrais.
 "
 
 	uri <- "doi:10.18167/DVN1/TWZLIS"
@@ -238,8 +193,8 @@ Essais mis en place chez des producteurs dans deux grappes de villages du Nord C
 		irrigated = FALSE,
 		soil_type = "ferruginous",
 		soil_quality = c("poor", "medium", "good")[r$fert_farmer],
-		soil_fertility_class_ = c("degraded", "fertile")[r$fert_study],
-		years_since_clearing_ = r$age_clear,
+		soil_fertility_class = c("degraded", "fertile")[r$fert_study],
+		years_since_clearing = r$age_clear,
 		crop = "maize",
 		variety = ifelse(r$modalite %in% c("NI1", "NI2"), "CMS 2019", NA_character_),
 		treatment = r$modalite,
@@ -251,7 +206,7 @@ Essais mis en place chez des producteurs dans deux grappes de villages du Nord C
 		harvest_days = r$harvest_days,
 		land_prep_method = lprep,
 		seed_treatment = streat,
-		replanted_ = r$replanted,
+		replanted = r$replanted,
 		herbicide_used = r$herbicide_used,
 		herbicide_timing = ifelse(is.na(r$herbicide_dap), NA_character_, as.character(as.integer(r$herbicide_dap))),
 		weeding_done = r$weeding_times > 0,
@@ -276,11 +231,11 @@ Essais mis en place chez des producteurs dans deux grappes de villages du Nord C
 		# Protocol: 4 t/ha manure in NI2; 0 where none applied; rate unknown for 6 NP rows with OM
 		OM_amount = ifelse(r$modalite == "NI2" & r$OM_used, 4000, ifelse(!r$OM_used, 0, NA_real_)),
 		cob_density = r$cob_ha,
-		lodged_density_ = r$lodged_ha,
+		lodged_density = r$lodged_ha,
 		striga_infected = r$striga_ha > 0,
-		striga_density_ = r$striga_ha,
+		striga_density = r$striga_ha,
 		dmy_residue = r$dmy_residue,
-		ear_yield_ = r$ear_yield,
+		ear_yield = r$ear_yield,
 		dmy_total = r$dmy_residue + r$ear_yield,
 		yield = r$yield,
 		yield_part = "grain",
@@ -434,5 +389,5 @@ Essais mis en place chez des producteurs dans deux grappes de villages du Nord C
 
 	wth <- rbind(w1, w2)
 
-	carobiner::write_files(path, meta, d, long = dlong, wth = wth)
+	carobiner::write_files(path, meta, d, long = dlong, wth = wth, issues = issues, notes = notes)
 }

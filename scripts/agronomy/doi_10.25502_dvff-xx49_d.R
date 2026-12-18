@@ -1,18 +1,19 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# No location below country level exists in the source.
-# All rows have missing longitude and latitude coordinates (geo_from_source is NA).
-# No planting_date in the source - only HarvestDate is available.
-# Root fresh weights are kilograms per plot and plot area is not in the file, so yield was not computed.
-
 carob_script <- function(path) {
 
 "
 Cassava maize intercropping in Nigeria
 
 ACAI is a 5 year Bill & Melinda Gates Foundation funded project in 5 countries in Africa (Nigeria and Tanzania) providing tailored agronomic advice to small scale cassava growers in the target countries. The project delivers agronomic solutions to imporve cassava root yield and quality and the necessary knowledge base and applications for accessing this knowledge to cassava scaling partners and ultimately farmers in the target countries while instituting the necessary capacity and skills for national system scientists to engage in transformative cassava agronomy.
+"
+
+issues <- "
+	No location below country level exists in the source.
+	All rows have missing longitude and latitude coordinates (geo_from_source is NA).
+	No planting_date in the source - only HarvestDate is available.
+	Root fresh weights are kilograms per plot and plot area is not in the file, so yield was not computed.
 "
 
 	uri <- "doi:10.25502/dvff-xx49/d"
@@ -97,7 +98,7 @@ ACAI is a 5 year Bill & Melinda Gates Foundation funded project in 5 countries i
 	d$yield_moisture <- as.numeric(NA)
 	d$yield_isfresh <- TRUE
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }
 
 

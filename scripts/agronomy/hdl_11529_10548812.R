@@ -1,15 +1,16 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-#ISSUES
-#1. Since there are no variables for NDVI data in terminag, i am not merging d with NDVI data.
-#2. i have created some extra columns (sheet_id and unique_id) which helps in merging the two accurately without mismatch of entries.
-
 carob_script <- function(path) {
 
 "Wheat experiment with increasing rates of nitrogen to develop a calibration for the GreenSeeker in Oaxaca
   
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Oaxaca. (2022-10-17)"
+
+issues <- "
+	1. Since there are no variables for NDVI data in terminag, i am not merging d with NDVI data.
+	2. i have created some extra columns (sheet_id and unique_id) which helps in merging the two accurately without mismatch of entries.
+"
 
 	uri <- "hdl:11529/10548812"
 	group <- "agronomy"
@@ -106,5 +107,5 @@ This experiments were established with different rates of nitrogen in order to g
 	NDVI$row_id <- NDVI$sheet_id <- NULL
 	d$row_id <- d$sheet_id <- NULL
 
-	carobiner::write_files(path, meta, d, long=NDVI)
+	carobiner::write_files(path, meta, d, long=NDVI, issues=issues)
 }

@@ -1,16 +1,16 @@
 # R script for "carob"
 
-## ISSUES
-# Field-level coordinates are missing; a single department coordinate is used with no geo_uncertainty.
-# Missing planting dates are filled with "2015" without source support.
-# data_type is "experiment" and N/P/K are treatment_vars despite 804 observational farmer monitoring events.
-
-
 carob_script <- function(path) {
 
 "The data represent 804 cropping events of maize planting in Córdoba - Colombia from 2013 to 2016. Each cropping event has information on climate, soil, and agronomic management. The data was collected with the aim of determining the factors that 
 affect the variation in the yield of maize. The dataset was created through a collaboration project among International Center for Tropical Agriculture CIAT, the Colombian National Cereals, and Legumes Federation (FENALCE) and the Colombian Ministry of Agriculture and Rural Development (MADR)."
 
+
+issues <- "
+	Field-level coordinates are missing; a single department coordinate is used with no geo_uncertainty.
+	Missing planting dates are filled with \"2015\" without source support.
+	data_type is \"experiment\" and N/P/K are treatment_vars despite 804 observational farmer monitoring events.
+"
 
 	uri <- "doi:10.7910/DVN/LSDQ5C"
 	group <- "agronomy"
@@ -87,7 +87,7 @@ affect the variation in the yield of maize. The dataset was created through a co
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }
 
 

@@ -1,16 +1,16 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# P and K rates (40) have no oxide conversion check; Ca, Mg, Zn, and B rates (10, 10, 5, 5) have no cited source.
-
-
 carob_script <- function(path) {
 
 "
 TAMASA Ethiopia. Nutrient omission trial (NOT) datasets  for 2015 and 2016 seasons
 
 Nutrient Ommission Trials (NOT's) conducted  in two zones (West Showa and Jimma) in Ethiopia in 2015 and 2016. Trials comprise six  nutrient management treatements, namely Control (zero fertilzer), PK, NK, PK, NPK, NPK+Ca+Mg+Zn+B. Trials were conducted on-farm with six  plots per farm. Observations include soil analysis (0-20cm),   biomass and grain yields
+"
+
+issues <- "
+	P and K rates (40) have no oxide conversion check; Ca, Mg, Zn, and B rates (10, 10, 5, 5) have no cited source.
 "
 
 	uri <- "hdl:11529/11015"
@@ -122,6 +122,6 @@ Nutrient Ommission Trials (NOT's) conducted  in two zones (West Showa and Jimma)
 	d$code <- NULL
 	d$geo_from_source <- FALSE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }
 

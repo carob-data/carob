@@ -1,17 +1,16 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# harvest_date is set to NA when finalYield is 0; verify whether 0 is a real harvested zero.
-
-
-
 carob_script <- function(path) {
 
 "
 Maize (Zea mays L.) yields and water productivity as affected by cowpea (Vigna unguiculata (L.) Walp.) intercropping over five consecutive growing seasons in a semi-arid environment in Kenya.
 
 This dataset contains raw data collected during an experiment on maize-cowpea intercropping over five consecutive seasons in semi-arid regions of Kenya. The data includes measurements of soil moisture, temperature, crop yields and other traits, plant populations, and weather conditions during the study period. This dataset also contains scritps that have been used to process the data and produce the result figures and tables for the research article:&nbsp;  Tuure, J., Mganga, K.Z., M&auml;kel&auml;, P.S.A., R&auml;s&auml;nen, M., Pellikka, P., Wachiye, S., Alakukku, L., 2025. Maize (Zea mays L.) yields and water productivity as affected by cowpea (Vigna unguiculata (L.) Walp.) intercropping over five consecutive growing seasons in a semi-arid environment in Kenya. Agricultural Water Management 319, 109779. https://doi.org/10.1016/j.agwat.2025.109779
+"
+
+issues <- "
+	harvest_date is set to NA when finalYield is 0; verify whether 0 is a real harvested zero.
 "
 
 	uri <- "doi:10.5281/zenodo.16930024"
@@ -157,6 +156,6 @@ This dataset contains raw data collected during an experiment on maize-cowpea in
 	d$K_fertilizer <- d$N_fertilizer <- d$P_fertilizer <- as.numeric(NA)
 	
 	
-	carobiner::write_files(path, meta, d, long = d1,wth = dw)
+	carobiner::write_files(path, meta, d, long = d1,wth = dw, issues=issues)
 }
 

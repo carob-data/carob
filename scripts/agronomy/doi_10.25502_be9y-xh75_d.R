@@ -1,15 +1,16 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-#The dataset has some missing values for OM_amount
-
 carob_script <- function(path) {
 
 "
 ISFM/SOM long-term trials maize
 
 Collecting long-term data from ISFM maize trials and modelling them with the DayCent model
+"
+
+issues <- "
+	The dataset has some missing values for OM_amount
 "
 
 	uri <- "doi:10.25502/be9y-xh75/d"
@@ -89,7 +90,7 @@ Collecting long-term data from ISFM maize trials and modelling them with the Day
 	d$yield_isfresh <- NA
 	d$yield_moisture <- as.numeric(NA)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }
 
 

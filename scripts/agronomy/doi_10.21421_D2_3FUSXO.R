@@ -1,27 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Paper not linked in the metadata; found by search (doi:10.22161/ijeab/2.5.53). Its means match the data.
-# Site, sowing dates, management, soil and plot size are from the paper's Methods.
-# Split plot: mulch (main) x variety (sub), 4 reps, two dry seasons sown on 24 Dec 2014 and 2015.
-# M = white polythene mulch on broad beds; WM = bare broad beds.
-# Codebook gives "nmol/mg" for SCMR and LAI; both are unitless (codebook error).
-
-## ISSUES
-# dw_biomass: not stated if total of 5 plants or per plant, so not converted to kg/ha.
-# seed_density only reported for mulched plots; NA for bare beds.
-# soil_SOC 0.219 has no unit; assumed %.
-# Pod moisture not reported (air-dried); yield_moisture and yield_isfresh set to NA.
-
 ## NEW VARIABLES
 # first_flowering_days: days from sowing to first flower
-
-## NOT PROCESSED
-# herbicide amount: only product rate given (3 L/ha), no active ingredient
-# weeding: "where necessary", frequency unknown
-# rainfall and temperature: annual totals and a figure only, not for the crop season
-
 
 carob_script <- function(path) {
 
@@ -34,6 +15,26 @@ in Sudan savanna of Nigeria. The experiments were conducted in 2 seasons (2014 a
 The treatments used in the experiment consisted of Polythene mulch (Mulch and Without mulch) and 
 Groundnut varieties ( Samnut 23, Samnut 24, Samnut 26 and Ex-Dakar) laid out in Split plot design with 4 replications. 
 Experimental location on Google Maps
+"
+
+issues <- "
+	dw_biomass: not stated if total of 5 plants or per plant, so not converted to kg/ha.
+	seed_density only reported for mulched plots; NA for bare beds.
+	soil_SOC 0.219 has no unit; assumed %.
+	Pod moisture not reported (air-dried); yield_moisture and yield_isfresh set to NA.
+"
+
+notes <- "
+	Paper not linked in the metadata; found by search (doi:10.22161/ijeab/2.5.53). Its means match the data.
+	Site, sowing dates, management, soil and plot size are from the paper's Methods.
+	Split plot: mulch (main) x variety (sub), 4 reps, two dry seasons sown on 24 Dec 2014 and 2015.
+	M = white polythene mulch on broad beds; WM = bare broad beds.
+	Codebook gives \"nmol/mg\" for SCMR and LAI; both are unitless (codebook error).
+
+	NOT PROCESSED
+	herbicide amount: only product rate given (3 L/ha), no active ingredient
+	weeding: \"where necessary\", frequency unknown
+	rainfall and temperature: annual totals and a figure only, not for the crop season
 "
 
 	uri <- "doi:10.21421/D2/3FUSXO"
@@ -174,5 +175,5 @@ Experimental location on Google Maps
 	dlong <- merge(d1, d2, by=c("plot_id", "DAP"), all=TRUE)
 	dlong <- merge(dlong, d3, by=c("plot_id", "DAP"), all=TRUE)
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

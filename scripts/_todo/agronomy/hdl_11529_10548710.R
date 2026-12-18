@@ -1,32 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Yield is already kg/ha at 14% moisture. Nitrogen is total N when that column is present, otherwise the planting rate.
-# Each Data sheet is one site. Planting date, variety, tillage, and irrigation come from the matching column of Variable Description.
-# A rainfed irrigation cell is stored as not irrigated. A date in that cell is an irrigation date. Several irrigation dates are joined with "; ".
-# Tillage is stored as conventional when the description says conventional.
-# Harvest population in plants/m2 is stored as plants/ha when the site median is below 100.
-# NDVI header cells are Excel serials or calendar dates. 15-Aug style dates are read as day, month, year.
-# The title names Edo. México, so the country is Mexico and adm1 is México (Tlaxcala for Huamantla). Approximate municipality coordinates are imputed with geo_from_source = FALSE.
-# El Batán 2014 states 40 kg/ha of P2O5. That rate is stored as elemental P. The same cell for potassium is empty.
-# The 2014 preplant cell is "41780 after rain fed", so that site is stored as not irrigated.
-# The 2015 planting cell is "May 28 and 29 , 2015", so no single planting date is stored.
-# Texcoco 2012 tillage is conservation agriculture, mapped to "reduced tillage" in terminag.
-# The variable description spells Tejupilco as Tejupilgo.
-
-## ISSUES
-# Coordinates are approximate municipality centroids (geo_from_source = FALSE).
-# Product rates of triple superphosphate and potassium chloride are not converted. Elemental P is stored only for El Batán 2014, from 40 kg/ha of P2O5.
-# One NDVI cell is a period and two NDVI cells are dates. Those are not stored.
-
-## NOT PROCESSED
-# Map sheet and Wheather sheet.
-# Phenology stage names.
-# Phosphorus and potassium product rates, except the 2014 P2O5 rate.
-# Texcoco 2012 conservation agriculture.
-
-
 carob_script <- function(path) {
 
 "
@@ -34,6 +8,15 @@ Maize experiment with increasing rates of nitrogen to develop a calibration for 
 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Edo. México.
 "
+
+	notes <- "
+	Maize N-rate trials for GreenSeeker calibration in Edo. Mexico (plus Huamantla, Tlaxcala); approximate municipality centroids imputed.
+	Yield is kg/ha at 14% moisture; P2O5, TSP, SSP, DAP, and KCl converted to elemental P and K; daily weather stored in wth.
+	Texcoco 2012 conservation agriculture mapped to reduced tillage; Tejupilgo matched to Tejupilco; 2015 two-day planting range left NA.
+	Non-numeric NDVI cells (one period and two date strings) dropped from long table; 2014 \"41780 after rain fed\" stored as rainfed.
+	MISSING: harvest_date (not reported in workbooks).
+	NOT PROCESSED: map sheets and phenology stage names.
+	"
 
 	uri <- "hdl:11529/10548710"
 	group <- "agronomy"
@@ -453,8 +436,8 @@ This experiments were established with different rates of nitrogen in order to g
 	long <- do.call(rbind, long_list)
 	if (is.null(long) || nrow(long) == 0) {
 		d$record_id <- NULL
-		if (is.null(wth)) carobiner::write_files(path, meta, d) else carobiner::write_files(path, meta, d, wth=wth)
+		if (is.null(wth)) carobiner::write_files(path, meta, d, notes=notes) else carobiner::write_files(path, meta, d, wth=wth, notes=notes)
 	} else {
-		if (is.null(wth)) carobiner::write_files(path, meta, d, long=long) else carobiner::write_files(path, meta, d, long=long, wth=wth)
+		if (is.null(wth)) carobiner::write_files(path, meta, d, long=long, notes=notes) else carobiner::write_files(path, meta, d, long=long, wth=wth, notes=notes)
 	}
 }

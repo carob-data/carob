@@ -1,35 +1,13 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Plot-level field data (sheet "All") of 15 Moroberekan x Swarna BC2F3:4 qDTY3.2 lines, Swarna and Moroberekan
-# under well-watered (WW) and drought (S) treatments in 7 experiments (13DS, 13WS E/L, 14DS E/L, 14WS, 15DS)
-# at the IRRI experimental station. Methods from Grondin et al. 2018 (Rice 11:43, included pdf):
-# 21-day seedlings transplanted in puddled lowland fields, 0.25 x 0.20 m, RCBD with 4 reps; 40-40-40 kg/ha NPK
-# basal + 40 kg N/ha ammonium sulfate at panicle initiation; drought imposed 47-75 DAS under a rainout shelter
-# (14WS only partly sheltered). E/L = early/late maturity groups that had separate drought timing.
-# GY is kg/ha at 14% moisture (sheet "HI" shows GY (g/m2) = GY/10). SDW (shoot dry mass without grain, g/m2)
-# converted to kg/ha as dmy_residue. Tiller number and plant height measured on 3 plants per plot.
-# Sheets "HI", "%_Shoot_Reduc", "%_Tiller_Reduc" are derived from "All" and not used.
-
-## ISSUES
-# Dry seasons run mid-December to mid-April, so DS sowing may be in the previous calendar year; planting_date
-#   is only the season year. Exact sowing/transplanting dates are not given.
-# Tiller is assumed to be tillers per plant (hill) at maturity (mean of 3 plants); kept as new variable.
-# Root variables (RLD, "Fine" and root length per layer, % shallow/deep) units are not in the data file;
-#   RLD assumed cm/cm3 (paper), "Fine_*" assumed % fine roots, "Length" assumed cm per core segment. Verify.
-# SDW max 9575 g/m2 (one plot) is likely a typo; left as recorded.
-# CT (canopy temperature) only measured in drought plots; the measurement date(s) are not given.
-# Fertilizer "40-40-40 kg/ha NPK" converted from N-P2O5-K2O (standard IRRI 14-14-14 complete fertilizer convention) to elemental P (40/2.29) and K (40/1.2051).
-# Lysimeter (greenhouse) and gel-imaging (growth chamber) data from the paper are not in this dataset.
-# Duke University (co-author institute) not in the data_organization vocabulary; only IRRI used.
-
 ## NEW VARIABLES
-# maturity_group_: E (early) or L (late) maturity group, which determined the timing of the drought treatment
-# root_length_density_: root length density (cm/cm3) by depth layer in long table
-# fine_root_: fine roots (%) by depth layer in long table
-# root_length_: root length (cm) per soil core by depth layer in long table
-# root_shallow_ and root_deep_: % of root length at 0-30 and 30-60 cm
+# maturity_group: E (early) or L (late) maturity group determining drought onset timing
+# root_length_density: root length density by depth layer in long table (cm/cm3)
+# fine_root: fine roots percentage by depth layer in long table (%)
+# root_length: root length per soil core by depth layer in long table (cm)
+# root_shallow: percentage of root length in 0-30 cm layer (%)
+# root_deep: percentage of root length in 30-60 cm layer (%)
 
 
 carob_script <- function(path) {
@@ -45,6 +23,22 @@ resistance-related traits as compared to Swarna in the field under well-watered 
 BC2F3:4 lines contrasting for yield under drought were selected for detailed characterization of shoot morphology,
 water use related traits, flowering time and root system architecture in the field as well as in controlled environments
 (lysimeters in a greenhouse, and gel imaging platform in a growth chamber).
+"
+
+	issues <- "
+	Root variable units are unstated in raw Excel (RLD assumed cm/cm3, Fine_* assumed %, Length assumed cm/core); verify.
+	One plot has SDW = 9575 g/m2 (likely raw-data typo); kept as recorded.
+"
+
+	notes <- "
+	Moroberekan x Swarna qDTY3.2 rice trials (7 seasons, 2013DS-2015DS) at IRRI (Grondin et al. 2018, doi:10.1186/s12284-018-0234-1).
+	GY kg/ha (14% MC); SDW g/m2 x 10 -> dmy_residue kg/ha; Tiller (mean of 3 plants/plot) -> tiller_number; depth-layer roots in long.
+	Management and coordinates (14 11'N, 121 15'E; geo_from_source = TRUE) from paper: 40-40-40 N-P2O5-K2O basal + 40 kg N/ha AS (45.7 kg S/ha).
+	Dry-season planting_date uses season year (sowing may fall in Dec of previous year); Duke University omitted from data_organization (not in terminag).
+	MISSING
+	Exact sowing/transplanting/harvest dates and canopy temperature measurement dates not reported.
+	NOT PROCESSED
+	Derived sheets (\"HI\", \"%_Shoot_Reduc\", \"%_Tiller_Reduc\"); greenhouse lysimeter and growth-chamber data not included in dataset.
 "
 
 	uri <- "doi:10.7910/DVN/MBSKRB"
@@ -74,7 +68,7 @@ water use related traits, flowering time and root system architecture in the fie
 		trial_id = paste0(r$Season, "_", r$Trt),
 		season = ifelse(grepl("DS", r$Season), "dry", "wet"),
 		planting_date = paste0("20", substr(r$Season, 1, 2)),
-		maturity_group_ = ifelse(grepl("\\(E\\)", r$Season), "E", ifelse(grepl("\\(L\\)", r$Season), "L", NA)),
+		maturity_group = ifelse(grepl("\\(E\\)", r$Season), "E", ifelse(grepl("\\(L\\)", r$Season), "L", NA)),
 		plot_id = as.character(r$Plot),
 		variety = trimws(r$Designation),
 		treatment = r$Trt,
@@ -84,19 +78,19 @@ water use related traits, flowering time and root system architecture in the fie
 		canopy_temperature = r$CT,
 		flowering_days = r$DTF,
 		dmy_residue = r$SDW * 10,
-		root_shallow_ = r[["%shallow root"]],
-		root_deep_ = r[["%deep roots"]]
+		root_shallow = r[["%shallow root"]],
+		root_deep = r[["%deep roots"]]
 	)
 
 	dlong <- data.frame(
 		record_id = rep(d$record_id, 2),
 		depth_top = rep(c(0, 30), each = nrow(r)),
 		depth_bottom = rep(c(30, 60), each = nrow(r)),
-		root_length_density_ = c(r$RLD_0_30, r$RLD_30_60),
-		fine_root_ = c(r$Fine_0_30, r$Fine_30_60),
-		root_length_ = c(r[["Length 0-30"]], r[["Length 30-60"]])
+		root_length_density = c(r$RLD_0_30, r$RLD_30_60),
+		fine_root = c(r$Fine_0_30, r$Fine_30_60),
+		root_length = c(r[["Length 0-30"]], r[["Length 30-60"]])
 	)
-	val_cols <- c("root_length_density_", "fine_root_", "root_length_")
+	val_cols <- c("root_length_density", "fine_root", "root_length")
 	dlong <- dlong[rowSums(!is.na(dlong[, val_cols])) > 0, ]
 
 	d$crop <- "rice"
@@ -126,5 +120,5 @@ water use related traits, flowering time and root system architecture in the fie
 	d$longitude <- 121.25
 	d$geo_from_source <- TRUE
 
-	carobiner::write_files(path, meta, d, long = dlong)
+	carobiner::write_files(path, meta, d, long = dlong, issues=issues, notes=notes)
 }

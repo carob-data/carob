@@ -1,10 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Farmer-practice N, P, and S rates are not in the script, so the CA rates were not copied onto those rows.
-
-
 carob_script <- function(path) {
   
   
@@ -15,6 +11,10 @@ This database contains grain, biomasss and nutritional yield data from on-farm t
 "
   
   
+issues <- "
+	Farmer-practice N, P, and S rates are not in the script, so the CA rates were not copied onto those rows.
+"
+
   uri <- "doi:10.71682/10549300"
   group <- "agronomy"
   ff  <- carobiner::get_data(uri, path, group)
@@ -119,5 +119,5 @@ This database contains grain, biomasss and nutritional yield data from on-farm t
   #removing duplicates
   d <- d[!duplicated(d), ]
    
-  carobiner::write_files(path, meta, d)
+  carobiner::write_files(path, meta, d, issues=issues)
 }

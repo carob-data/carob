@@ -1,14 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Topwtha (mapped to dmy_residue) may equal total aboveground dry matter (cobs, stems, leaves); verify against data dictionary and dmy_total.
-
-## NOTES
-# Iburu coordinates obtained from Google Maps (10.270535, 7.789725).
-# Gyieldtha is already in kg/ha despite column name.
-
-
 carob_script <- function(path) {
 
 "
@@ -16,6 +8,15 @@ Agronomy Data, Kano, Nigeria, Under TAMASA project.
 
 TAMASA is a 4-year project seeking to improve productivity and profitability for small-scale
 maize farmers in Ethiopia, Nigeria and Tanzania.
+"
+
+issues <- "
+	Topwtha (mapped to dmy_residue) may equal total aboveground dry matter (cobs, stems, leaves); verify against data dictionary and dmy_total.
+"
+
+notes <- "
+	Iburu coordinates obtained from Google Maps (10.270535, 7.789725).
+	Gyieldtha is already in kg/ha despite column name.
 "
 
   uri <- "doi:10.25502/sssg-0b75/d"
@@ -93,7 +94,7 @@ maize farmers in Ethiopia, Nigeria and Tanzania.
   d$P_fertilizer <- NA
   d$yield_isfresh <- NA
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 
 

@@ -1,33 +1,21 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm long-term wheat and lentil trials in Dhanusha, Nepal, 2014-2017.
-# The title names Dhanusha-Nepal. The site sheet country cell is used when it says Nepal.
-# Grain yield is t/ha, stored as kg/ha. The sheet is the SRFSI air-dry grain calculation. yield_isfresh is FALSE.
-# P2O5.kg.ha is oxide and is divided by 2.29. K2O.kg.ha is oxide and is divided by 1.2051.
-# Zinc sulfate is not stored, because the hydrate is not stated.
-# The same site and treatment can be entered twice. Those rows are kept as separate plots.
-# Row spacing 0 is empty. A harvest date after the 2018-06-05 publication date is not stored.
-# Negative anthesis and maturity values are Excel dates stored in the days columns. They are not kept.
-# A crop cell that says "crop failure" does not name a crop. Those rows are not stored.
-
-## ISSUES
-# Rows whose crop cell says crop failure are not stored.
-
-## NOT PROCESSED
-# Irrigation, ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, and fertilizer product names.
-# Farmer names.
-# Daily rainfall sheets.
-# ZnSO4.kg.ha, because the hydrate is not stated.
-
-
 carob_script <- function(path) {
 
 "
 2.5-Rabi (winter) crops-all nodes-Long term trial (LT)-Dhanusha-Nepal
 
 Farmers' participatory researcher-managed long-term trials of wheat and lentil in Dhanusha, Nepal.
+"
+
+	notes <- "
+	On-farm SRFSI long-term rabi wheat and lentil trials in Dhanusha, Madhesh, Nepal (2014-2017); Dhanusha centroid (26.820, 85.970) assigned (geo_from_source = FALSE).
+	Air-dry grain yield t/ha x 1000 -> kg/ha (yield_isfresh = FALSE); P2O5 / 2.29 and K2O / 1.2051 -> elemental P and K; irrigation ha-cm x 10 -> mm.
+	Row spacing < 1, negative anthesis/maturity DAS (Excel date artifacts), and harvest dates after 2018-06-05 set NA; duplicate site-treatment rows kept.
+	Four Lalgadh site 427 rows marked \"Crop failure\" with no variety, planting date, or yield measurements are omitted.
+	NOT PROCESSED
+	Daily rainfall sheets, ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, fertilizer product names, farmer names, and ZnSO4.kg.ha (hydrate unstated).
 "
 
 	uri <- "hdl:11529/10547967"
@@ -242,5 +230,5 @@ Farmers' participatory researcher-managed long-term trials of wheat and lentil i
 	d$land_prep_method <- ifelse(grepl("-CT", d$treatment), "conventional", ifelse(grepl("-ZT|-RL|-Relay", d$treatment), "none", NA_character_))
 	d$geo_uncertainty <- 15000
 	d$geo_source <- "gazetteer"
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

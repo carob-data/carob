@@ -1,11 +1,5 @@
 # R script for "carob"
 
-## ISSUES
-#1. Unspecified districts and subdisticts --> EGB: added some spatial information (2024-02-28)
-# 1.1. One of the districts and sub-districts is not reported in the paper, where there are only 4 sites. Information on farmers not available.
-# 1.2 The metadata (MetaSheet.csv) has the emergence date is not in %m/%d/%y but instead in %d/%m/%y.
-
-
 carob_script <- function(path) {
 
 "Working with 64 farmers in eight production environments, we examined yield response to three genotypes, BG25 and BG27 (with salinity - and heat - tolerant traits) and BG21 (local check), across a gradient of sowing dates, grouped as 'early' (sown before 15 December) and 'late' (after 15 December), under 0, 100 and 133 and 0, 67 and 100 kg N ha-1 for early- and late-sowing groups, respectively. 
@@ -13,6 +7,12 @@ carob_script <- function(path) {
 Across environments and genotypes, yield ranged from 2.11 to 4.77 t ha-1(mean: 3.9 t ha-1) under early-sowing, and from 0.83 to 4.27 t ha-1(mean: 2.74 t ha-1) under late-sowing. Wheat performance varied with environment (1.68 - 4.77 t ha-1 at 100 kg N ha-1across sowing groups); the lowest yields found where early sowing was delayed and soil salinity levels were elevated. Small but significant (P less than 0.001) yield differences (0.22 t ha-1) were found between 100 and 133 kg N ha-1 for the early-sowing group, though no difference was found between 67and 100 kg N ha-1 for late-sowing. Combining early- and late-sowing groups, significant environment x N rate and sowing-group x N rate interactions (both P less than 0.001) for 100 kg N ha-1 indicated the importance of site-and time-specific N management in these stress-prone environments.
 
 Considering all cultivars and environments, ECa at sowing, flowering and grain filling negatively correlated with yield (r = - 0.50, - 0.59 and - 0.54, all P less than 0.001). Correlations with ground water depth at flowering and grain filling were negative and significant, but less pronounced in the context of farmer-managed irrigation scheduling. Despite putative stress-tolerance traits in two of the three entries, no genotypic yield differences were found under early-sowing, though s mall differences (less than 0.19 t ha-1) were observed with late sowing. Agronomic fertilizer-N efficiency (AE-N) was consistently higher for 100 than 133 and 67 than 100 kg N ha-1 for early- and late-sowing. The marginal economic value of N application followed similar trends, indicating that rates of at most 100 and 67 kg N ha-1 are favorable for sowing before or after December 15th.]"
+
+issues <- "
+	1. Unspecified districts and subdisticts --> EGB: added some spatial information (2024-02-28)
+	1.1. One of the districts and sub-districts is not reported in the paper, where there are only 4 sites. Information on farmers not available.
+	1.2 The metadata (MetaSheet.csv) has the emergence date is not in %m/%d/%y but instead in %d/%m/%y.
+"
 
 	uri <- "hdl:11529/11084"
 	group <- "agronomy"
@@ -145,5 +145,5 @@ Considering all cultivars and environments, ECa at sowing, flowering and grain f
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, issues=issues)
 }

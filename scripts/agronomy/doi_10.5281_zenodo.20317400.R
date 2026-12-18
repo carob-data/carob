@@ -1,10 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
 ## Treatment:
    # - evaluating the integration of off-season vegetable and legume crops under different irrigation regimes over two cropping years (2020 and 2021).
-
 
 carob_script <- function(path) {
 

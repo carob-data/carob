@@ -1,13 +1,14 @@
 # R script for "carob"
 
-## ISSUES
-# Treatment B is calibrated phosphorus plus recommended N, but the phosphorus rate is not in the file.
-# K, Zn, and S rates are not in the file.
-
 carob_script <- function(path) {
 
 "Replication Data for: Response of Maize to blended fertilizer  
 Maize grain and bio-mass yield were increased by application of different rates of blended fertilizers (2020-12-02)"
+
+issues <- "
+	Treatment B is calibrated phosphorus plus recommended N, but the phosphorus rate is not in the file.
+	K, Zn, and S rates are not in the file.
+"
 
 	uri <- "doi:10.7910/DVN/LTS278"
 	group <- "agronomy"
@@ -125,6 +126,6 @@ Maize grain and bio-mass yield were increased by application of different rates 
 	dv$yield_isfresh <- as.numeric(NA) #needs to be checked
 	dv$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta, dv, path=path)
+	carobiner::write_files(meta, dv, path=path, issues=issues)
 }
 

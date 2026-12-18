@@ -1,29 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# 14 rice genotypes (7 pairs contrasting in harvest index) under well-watered (WW) and reproductive-stage
-#   drought, at IRRI (2017WS, 2018DS, 2018WS, 2019DS) and ICAR-RCER Patna (2017WS-2019WS).
-# Patna: "Patna both trts all traits.xlsx" has genotype and rep. IRRI: "IRRI both trts all traits.xlsx" has no
-#   genotype/rep; these are taken from "sol sugar starch stages.csv" and "IRRI PSN gs ME.csv" by season, treatment and plot.
-#   In IRRI 2019DS the "Plot" column holds the genotype name; plot and rep are unknown for that season
-#   (row order does not match plot order in the key files), so photosynthesis/gs are not merged for 2019DS.
-# IRRI GY14 (g/m2, 14% moisture) and straw biomass (g/m2) x10 -> kg/ha; HI fraction -> %.
-# Patna GY, straw and biological yield in g/m2 x10 -> kg/ha; tillers/m2 x10000 -> stem_density.
-# Photosynthesis / gs from the csv files (flowering) are merged for IRRI 2018WS-2019DS; Patna values are in the xlsx.
-
-## ISSUES
-# Coordinates, planting dates, fertilizer, irrigation details and drought imposition dates not in the data.
-#   Georeferenced to IRRI (14.1675, 121.2536, Los Banos, Laguna, Philippines) and ICAR-RCER Patna (25.5941, 85.0844, Bihar, India; geo_from_source = FALSE).
-# Patna yield moisture not stated.
-# IRRI has fewer than 56 plots in several season x treatment combinations (e.g. 32 in 2017WS); missing plots not explained.
-# IRRI GY14 values of 0 (failed plots under drought) are kept.
-# DTF assumed days after sowing (mapped to flowering_days).
-# Stem sugar/starch units (presumably mg/g) and stem DW10 (g per 10 stems) inferred from column names.
-# Not mapped: stem sugar/starch by stage from "sol sugar starch stages.csv" (beyond flowering/maturity in xlsx),
-#   HI class/pair/selection columns, photosynthesis "all same date" values.
-# Remaining messages: missing coordinates/dates/fertilizer, new variables.
-
 ## NEW VARIABLES
 # photosynthesis: leaf photosynthesis at flowering (umol/m2/s)
 # gs: stomatal conductance at flowering (mol/m2/s)
@@ -37,17 +14,40 @@
 # stem_sugar, stem_sugar: stem soluble sugar (mg/g), IRRI
 # stem_starch, stem_starch: stem starch (mg/g), IRRI
 
-
-
-## NOT PROCESSED
-# Patna gs ME.csv: not read. columns: Expt, Expt2, Site, Season, Plot, Ent#, Genotype, Pair, HI.class, selected, selected2, stableHI, .... Observation records are missing from d until this file is standardized.
-
 carob_script <- function(path) {
 
 "
 Replication Data for: Disentangling the Roles of Plant Water Status and Stem Carbohydrate Remobilization on Rice Harvest Index Under Drought
 
 Harvest index is an important component of grain yield and is typically reduced by reproductive stage drought stress in rice. Multiple drought response mechanisms can affect harvest index including plant water status and the degree of stem carbohydrate mobilization during grain filling. In this study, we aimed to dissect the contributions of plant water status and stem carbohydrate mobilization to harvest index. Pairs of genotypes selected for contrasting harvest index but similar biomass and days to flowering were characterized at ICAR-RCER, Patna, India and at IRRI, Philippines. Multiple traits were related with harvest index across experiments, including mobilization efficiency at both sites as indicated by groupings in principal component analysis, and plant water status as indicated by direct correlations. Biomass-related traits were positively correlated with harvest index at IRRI but biomass was negatively correlated with harvest index at ICER-RCER, Patna. We observed that some pairs of genotypes showed differences in harvest index across environments, whereas other showed differences in harvest index only under drought. Of all time points measured when all genotypes were considered together, the stem carbohydrate levels at maturity were most consistently (negatively) correlated with harvest index under drought, but not under well-watered conditions. However, in the pairs of genotypes grouped as those whose differences in harvest index were stable across environments, improved plant water status resulted in a greater ability to both accumulate and remobilize stored carbohydrate, i.e. starch. By distinguishing between genotypes whose harvest index was improved across conditions as opposed to specifically under drought, we can attribute the mechanisms behind the stable high-harvest index genotypes to be more related to stem carbohydrate remobilization than to plant water status. The stable high-harvest index lines in this study (Aus 257 and Wanni Dahanala) may confer mechanisms to improve harvest index that are independent of drought response and therefore may be useful for breeding improved rice varieties.
+"
+
+issues <- "
+	Coordinates, planting dates, fertilizer, irrigation details and drought imposition dates not in the data.
+	  Georeferenced to IRRI (14.1675, 121.2536, Los Banos, Laguna, Philippines) and ICAR-RCER Patna (25.5941, 85.0844, Bihar, India; geo_from_source = FALSE).
+	Patna yield moisture not stated.
+	IRRI has fewer than 56 plots in several season x treatment combinations (e.g. 32 in 2017WS); missing plots not explained.
+	IRRI GY14 values of 0 (failed plots under drought) are kept.
+	DTF assumed days after sowing (mapped to flowering_days).
+	Stem sugar/starch units (presumably mg/g) and stem DW10 (g per 10 stems) inferred from column names.
+	Not mapped: stem sugar/starch by stage from \"sol sugar starch stages.csv\" (beyond flowering/maturity in xlsx),
+	  HI class/pair/selection columns, photosynthesis \"all same date\" values.
+	Remaining messages: missing coordinates/dates/fertilizer, new variables.
+"
+
+notes <- "
+	14 rice genotypes (7 pairs contrasting in harvest index) under well-watered (WW) and reproductive-stage
+	  drought, at IRRI (2017WS, 2018DS, 2018WS, 2019DS) and ICAR-RCER Patna (2017WS-2019WS).
+	Patna: \"Patna both trts all traits.xlsx\" has genotype and rep. IRRI: \"IRRI both trts all traits.xlsx\" has no
+	  genotype/rep; these are taken from \"sol sugar starch stages.csv\" and \"IRRI PSN gs ME.csv\" by season, treatment and plot.
+	  In IRRI 2019DS the \"Plot\" column holds the genotype name; plot and rep are unknown for that season
+	  (row order does not match plot order in the key files), so photosynthesis/gs are not merged for 2019DS.
+	IRRI GY14 (g/m2, 14% moisture) and straw biomass (g/m2) x10 -> kg/ha; HI fraction -> %.
+	Patna GY, straw and biological yield in g/m2 x10 -> kg/ha; tillers/m2 x10000 -> stem_density.
+	Photosynthesis / gs from the csv files (flowering) are merged for IRRI 2018WS-2019DS; Patna values are in the xlsx.
+
+	NOT PROCESSED
+	Patna gs ME.csv: not read. columns: Expt, Expt2, Site, Season, Plot, Ent#, Genotype, Pair, HI.class, selected, selected2, stableHI, .... Observation records are missing from d until this file is standardized.
 "
 
 	uri <- "doi:10.7910/DVN/B9IKKE"
@@ -208,5 +208,5 @@ Harvest index is an important component of grain yield and is typically reduced 
 	d$latitude <- ifelse(d$country == "Philippines", 14.16667, 25.50)
 	d$geo_from_source <- TRUE # from publication
 
-	carobiner::write_files(path, meta, d, long = dlong)
+	carobiner::write_files(path, meta, d, long = dlong, issues=issues, notes=notes)
 }

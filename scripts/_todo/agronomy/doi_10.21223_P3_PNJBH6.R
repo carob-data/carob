@@ -1,31 +1,21 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Potato CWSI drip-irrigation experiment at CIP La Molina, Lima, Peru (12 plots of 3.6 x 5 m = 18 m2; 60 plants/plot sown at 0.3 m plant spacing and 1.0 m furrow spacing -> plant_density = 33333.33 plants/ha).
-# Dictionary treatments: T1 = full irrigation, T2 = gs_max 0.15 mol H2O m-2 s-1, T3 = gs_max 0.05 mol H2O m-2 s-1 (note: abstract labels the thresholds T1/T2 vs control; Data_dictionary.xls definitions matching the raw `trat` codes T1/T2/T3 are used).
-# Plot-level yield (kg/ha fresh tubers) and tuber_density (/ha) are computed from plot mean per-plant PF (g/plant) and nT (tubers/plant) in Harvest.xlsx multiplied by plant_density (33333.33 plants/ha). Plot-level yield_moisture (%) and yield_dry (kg/ha) are computed from mean tuber dry-matter concentration (DBC = DW/FW * 100) in Dry_biomass.xlsx.
-# Measured drip irrigation (Lr, mm) from Irrigation.xlsx (starting 39 DAP) is summed per plot into irrigation_amount (mm). Note from abstract: 7 uniform establishment furrow irrigations of ~67 mm each (~469 mm total) were applied at 0, 4, 7, 11, 17, 22, and 30 DAP prior to drip setup and are not in Irrigation.xlsx.
-# All 6 observation workbooks (Harvest, Dry_biomass, CWSI, Irrigation, Eco-physiological, Tuber_isotopes) are preserved in full in the long table linked via record_id.
-
-## ISSUES
-# No calendar planting or harvest dates and no fertilizer rates in the dataset.
-# irrigation_amount reflects measured drip irrigation from Irrigation.xlsx (39 DAP onward) and excludes the ~469 mm approximate pre-drip furrow irrigations described in the abstract.
-
-## NOT PROCESSED
-# Data_dictionary.xls: variable definitions and units.
-# ldw and tdw (mg): analytical sample weights for IRMS isotope analysis.
-
 ## NEW VARIABLES
-# irrigation_regime_: water-restriction treatment (full irrigation, gs_max 0.15, gs_max 0.05).
-# tubers_per_plant_: harvested tubers per plant (count).
-# tuber_dm_pct_: tuber dry biomass concentration (%).
-# cwsi_: crop water stress index from thermography.
-# wet_surface_temp_, air_temp_, foliage_air_dt_: thermography temperatures (degrees C).
-# irrigation_event_depth_: per-event drip irrigation depth (mm).
-# gs_max_: maximum stomatal conductance (mol H2O m-2 s-1).
-# leaf_water_potential_: leaf water potential (MPa).
-# leaf_d13C_, leaf_D13C_, tuber_d13C_, tuber_D13C_: carbon-13 isotopic composition and discrimination (per mil).
+# irrigation_regime: water-restriction treatment (full irrigation, gs_max 0.15, gs_max 0.05)
+# tubers_per_plant: harvested tubers per plant (count)
+# tuber_dm_pct: tuber dry biomass concentration (%)
+# cwsi: crop water stress index from thermography
+# wet_surface_temp: wet reference surface temperature from thermography (degrees C)
+# air_temp: air temperature from thermography (degrees C)
+# foliage_air_dt: foliage minus air temperature difference (degrees C)
+# irrigation_event_depth: per-event drip irrigation depth (mm)
+# gs_max: maximum stomatal conductance (mol H2O m-2 s-1)
+# leaf_water_potential: leaf water potential (MPa)
+# leaf_d13C: leaf carbon-13 isotopic composition (per mil)
+# leaf_D13C: leaf carbon-13 isotopic discrimination (per mil)
+# tuber_d13C: tuber carbon-13 isotopic composition (per mil)
+# tuber_D13C: tuber carbon-13 isotopic discrimination (per mil)
 
 
 carob_script <- function(path) {
@@ -34,6 +24,21 @@ carob_script <- function(path) {
 Replication Data for: Analyze Crop Water Stress Index (CWSI) values for an optimum tuber yield in potatoes under humid conditions.
 
 It developed a field experiment, with the aim to analyze Crop Water Stress Index (CWSI) under humid conditions with testing two irrigation timing treatments with pre-established gs_max threshold (0.15 [T1] and 0.050 [T2] mol H2O m−2 s−1) against a control (frequently irrigated). The experiment was conducted in a 416 m2 total area, divided in 12 plots (3.6×5 m2 each) and sixty plants per plot were sown in five rows with a plant and furrow distance of 0.3 and 1 m, respectively. Seven furrow irrigations were provided at 0, 4, 7, 11, 17, 22 and 30 days after planting watering every plot with approximately 67 mm per irrigation; after that, a drip irrigation system was set up independently for each plot.
+"
+
+	issues <- "
+	irrigation_amount reflects measured drip irrigation (39 DAP onward) and excludes ~469 mm approximate pre-drip furrow irrigations from the abstract; confirm whether to include.
+"
+
+	notes <- "
+	Potato CWSI drip-irrigation trial at CIP La Molina, Lima, Peru (12 plots of 18 m2; 0.3 x 1.0 m -> 33,333.33 plants/ha).
+	Assigned CIP La Molina gazetteer coordinates (-12.0763, -76.9484; geo_from_source = FALSE, geo_uncertainty = 2000 m).
+	Data_dictionary.xls treatment labels (T1 full, T2 gs_max 0.15, T3 gs_max 0.05) used over abstract's shifted T1/T2 numbering.
+	Plot-level yield, yield_dry, yield_moisture, and tuber_density computed from plot mean PF, nT, and DBC; all 6 workbooks preserved in long.
+	MISSING
+	planting_date, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer.
+	NOT PROCESSED
+	Data_dictionary.xls (codebook); ldw and tdw (IRMS analytical sample weights).
 "
 
 	uri <- "doi:10.21223/P3_PNJBH6"
@@ -46,7 +51,7 @@ It developed a field experiment, with the aim to analyze Crop Water Stress Index
 		project = NA,
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "irrigation_regime_",
+		treatment_vars = "irrigation_regime",
 		response_vars = "yield;yield_dry;tuber_density;soil_GWC;soil_VWC;canopy_temperature",
 		notes = NA,
 		carob_contributor = NA,
@@ -103,7 +108,7 @@ It developed a field experiment, with the aim to analyze Crop Water Stress Index
 		crop = "potato",
 		plot_id = pchar,
 		treatment = plots$regime,
-		irrigation_regime_ = plots$regime,
+		irrigation_regime = plots$regime,
 		plot_area = 3.6 * 5,
 		plant_spacing = 30,
 		row_spacing = 100,
@@ -135,24 +140,24 @@ It developed a field experiment, with the aim to analyze Crop Water Stress Index
 		record_id = rid(r1$plot),
 		order = as.integer(r1$plant),
 		fw_tubers = as.numeric(r1$PF),
-		tubers_per_plant_ = as.numeric(r1$nT)
+		tubers_per_plant = as.numeric(r1$nT)
 	)
 	l_dry <- data.frame(
 		record_id = rid(r3$plot),
 		order = as.integer(r3$plant),
 		subsample_fw_tubers = as.numeric(r3$FW),
 		subsample_dw_tubers = as.numeric(r3$DW),
-		tuber_dm_pct_ = as.numeric(r3$DBC)
+		tuber_dm_pct = as.numeric(r3$DBC)
 	)
 	l_cwsi <- data.frame(
 		record_id = rid(r2$pot),
 		DAP = as.integer(r2$dap),
 		time = hh,
-		cwsi_ = as.numeric(r2$CWSI),
+		cwsi = as.numeric(r2$CWSI),
 		canopy_temperature = as.numeric(r2$Tf),
-		wet_surface_temp_ = as.numeric(r2$Tw),
-		air_temp_ = as.numeric(r2$Ta),
-		foliage_air_dt_ = as.numeric(r2$dT)
+		wet_surface_temp = as.numeric(r2$Tw),
+		air_temp = as.numeric(r2$Ta),
+		foliage_air_dt = as.numeric(r2$dT)
 	)
 	l_irr <- data.frame(
 		record_id = rid(r4$plot),
@@ -160,24 +165,24 @@ It developed a field experiment, with the aim to analyze Crop Water Stress Index
 		# Hg (%) -> g/g (soil_GWC); Hv (%) -> cm3/cm3 (soil_VWC)
 		soil_GWC = as.numeric(r4$Hg) / 100,
 		soil_VWC = as.numeric(r4$Hv) / 100,
-		irrigation_event_depth_ = as.numeric(r4$Lr)
+		irrigation_event_depth = as.numeric(r4$Lr)
 	)
 	l_eco <- data.frame(
 		record_id = rid(r5$plot),
 		DAP = as.integer(r5$dap),
-		gs_max_ = as.numeric(r5$gs_max),
-		leaf_water_potential_ = as.numeric(r5$LWP),
-		leaf_d13C_ = as.numeric(r5$dleaf),
-		leaf_D13C_ = as.numeric(r5$Dleaf)
+		gs_max = as.numeric(r5$gs_max),
+		leaf_water_potential = as.numeric(r5$LWP),
+		leaf_d13C = as.numeric(r5$dleaf),
+		leaf_D13C = as.numeric(r5$Dleaf)
 	)
 	l_iso <- data.frame(
 		record_id = rid(r6$plot),
 		order = as.integer(r6$plant),
-		tuber_d13C_ = as.numeric(r6$dtuber),
-		tuber_D13C_ = as.numeric(r6$Dtuber)
+		tuber_d13C = as.numeric(r6$dtuber),
+		tuber_D13C = as.numeric(r6$Dtuber)
 	)
 
 	dlong <- carobiner::bindr(l_harv, l_dry, l_cwsi, l_irr, l_eco, l_iso)
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

@@ -1,26 +1,25 @@
 # R script for "carob"
 
-## ISSUES
-# Verify on_farm for Ado-Awaye (Psaltry International Limited commercial farm).
-
-## NOTES
-
-# Fertilizer applied at 75 kg N, 20 kg P, and 90 kg K per hectare;
-# 12.20 g per plant of NPK 15-15-15 was applied at 4 and 8 WAP; 
-# 5.08 g of Urea was applied at 10 WAP ; 
-#4.14g per plant of MOP was applied at 12 and 16 WAP													
-# MOP=Muriate of potash 
-# WAP=Weeks after planting
-
-
 #Article
 # Ologunde O.H, Busari M.A, Adebayo O.E, Olowokere F.A, Kreye C, et al. (2023) Effects of planting date and crop age at harvest on cassava root and starch yield in the derived savanna of southwestern Nigeria. Advances in Agriculture, Horticulture and Entomology: AAHE-182
-
 
 carob_script <- function(path) {
 
 "The aim of this reinvestment is to achieve impact at smallholder level at scale through agronomic decision support and tailored advice by sustaining the use of the AKILIMO service for smallholder cassava growers, as well as integrating the tools, approaches and learnings into new initiatives so that these benefit the wider research-and-development community involved in agronomy-at-scale."
 
+
+issues <- "
+	Verify on_farm for Ado-Awaye (Psaltry International Limited commercial farm).
+"
+
+notes <- "
+	Fertilizer applied at 75 kg N, 20 kg P, and 90 kg K per hectare;
+	12.20 g per plant of NPK 15-15-15 was applied at 4 and 8 WAP;
+	5.08 g of Urea was applied at 10 WAP ;
+	4.14g per plant of MOP was applied at 12 and 16 WAP
+	MOP=Muriate of potash
+	WAP=Weeks after planting
+"
 
 	uri <- "doi:10.25502/YZKM-3V47/D"
 	group <- "agronomy"
@@ -98,6 +97,6 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }
 

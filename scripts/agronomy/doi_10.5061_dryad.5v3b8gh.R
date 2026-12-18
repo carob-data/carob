@@ -7,9 +7,9 @@ carob_script <- function(path) {
 
 
 issues <- "
-Verify whether groundnut yield (GNGrYd) is shelled seed or unshelled pods (abstract mentions groundnut pod yield).
-soil_SOC and soil_N appear to be in g/kg rather than % and mg/kg, and soil_K (~0.2) appears to be cmol/kg rather than mg/kg; verify Table 1 units.
-Cam coordinates are assumed near Bema based on the paper; verify actual site location.
+	Verify whether groundnut yield (GNGrYd) is shelled seed or unshelled pods (abstract mentions groundnut pod yield).
+	soil_SOC and soil_N appear to be in g/kg rather than % and mg/kg, and soil_K (~0.2) appears to be cmol/kg rather than mg/kg; verify Table 1 units.
+	Cam coordinates are assumed near Bema based on the paper; verify actual site location.
 "
 
    uri <- "doi:10.5061/dryad.5v3b8gh"

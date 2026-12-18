@@ -1,36 +1,14 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Long-term organic waste fertilization trial (SOERE PRO-Senegal, 2016-2025, 10 cycles) at the ISRA research station in Sangalkam, Rufisque, Dakar region, Senegal (Vermeire et al. 2026, Data in Brief 65:112456, doi:10.1016/j.dib.2026.112456).
-# Randomized complete block design (RCBD, 3 replicates) testing 7 treatments on a 3-crop annual market-garden rotation (tomato cv. Mongal, lettuce cv. Eden, carrot cv. Pamela +): synthetic fertilizer (SF100) and three organic waste products (sewage sludge SS, poultry litter PL, anaerobic digestate D) at 100% and 200% of crop P requirement, with urea and potassium sulfate complementation.
-# Coordinates (14°47'34"N, 17°13'30"W; elevation 10 m) and RCBD design are from the associated publication / SOERE PRO Sangalkam site description.
-# Carrot and lettuce harvest weights are fresh kg per 8 m2 cropping bed (* 10000 / 8 -> kg/ha), with plant_density from harvested plant/root counts per 8 m2 bed.
-# Tomato is harvested weekly over 5 picks (H1-H5) per 48 m2 cropped plot (6 beds x 8 m2). Wide table d reports the seasonal total tomato yield and marketable (Cat1) yield summed over H1-H5 with final harvest_date and mean fruit moisture; individual weekly picks (H1-H5) are preserved in the long table.
-# Planting dates are sowing dates (Date_sowing); for transplanted crops (tomato and lettuce), transplanting_date is recorded from Date_transplanting_or_thinning.
-# Empty C1 placeholder rows for D100 and D200 (digestate treatments had not started in cycle C1; all fertilizer amounts 0 and all harvest observations NA) are omitted.
-# Mineral fertilizer: NPK 10-10-20 (% N, P2O5, K2O -> P = P2O5/2.29, K = K2O/1.2051), urea (46% N), and potassium sulfate (SOP, 41.5% K). Organic waste products (t raw matter/ha -> kg/ha) are joined with batch chemical analyses (data_CHEM_PROPERTIES) to compute N_organic, P_organic, and K_organic where measured (missing in C4 and C5).
-# Annual multi-depth soil physico-chemical observations (1_DATA_SOIL_SOERE-PRO_SENEGAL.xlsx, 718 rows across 0-10, 10-20, 0-20, 20-40, 40-60 cm) are stored in the long table (C0 baseline sampled Feb 2016 is linked to Sangalkam_C1).
-# Note: in data_LETTUCE_harvest, cycle C10 has Year = 2024 (typo for 2025 in data_AMOUNT and data_MANAGEMENT); tables are joined by Cycle + Crop (+ Treatment) so C10 lettuce matches its 2025 fertilization and management records.
-
-## ISSUES
-# Irrigation is used on these dry-season/market-garden plots in Sangalkam, so irrigated is set to TRUE, though exact irrigation method and amounts are not in the data files.
-# "digestate" is not yet in the terminag OM vocabulary; kept as "digestate".
-# Potassium rates reach 405 kg K/ha on 200%-dose treatments (expressed per cropped bed area of 48 m2), exceeding terminag's upper bound of 300 kg/ha.
-# Fresh vegetable moisture reaches 98.9% (carrot/lettuce/tomato), exceeding terminag's upper bound of 90%; seasonal tomato fresh yield reaches 123.3 t/ha; some beds have 0 harvested plants (plant_density = 0).
-# Measured soil fine sand (up to 62%), zero N_NO3/N_NH4, total P (up to 5070 mg/kg), and Olsen P (up to 203 mg/kg) exceed current terminag bounds on heavily OWP-amended sandy soils.
-# Bare-soil reference plots (BS, BS_*) in 1_DATA_SOIL are kept in the long table even though they have no crop rows in d (causing the plot_id mismatch message between long and wide).
-
 ## NEW VARIABLES
-# harvest_number_: weekly tomato harvest pick code (H1-H5) in the long table
-# harvest_yield_: fresh tomato yield of a single weekly harvest pick (kg/ha)
-# harvest_yield_marketable_: marketable (Cat1) fresh tomato yield of a single weekly pick (kg/ha)
-# harvest_yield_moisture_: fruit moisture content of a single weekly tomato pick (%)
+# harvest_number: weekly tomato harvest pick code (H1-H5) in the long table
+# harvest_yield: fresh tomato yield of a single weekly harvest pick (kg/ha)
+# harvest_yield_marketable: marketable (Cat1) fresh tomato yield of a single weekly pick (kg/ha)
+# harvest_yield_moisture: fruit moisture content of a single weekly tomato pick (%)
 
-## NOT PROCESSED
-# 4_DATA_CROP_CARROT / 5_DATA_CROP_LETTUCE / 6_DATA_CROP_TOMATO observations sheets: per-plant morphological measurements (root length/diameter, leaf height, lettuce diameter, tomato firmness/leaves per plant) and binary pest/disease presence scores on 6-8 sampled plants.
-# Size-class sub-breakdowns of carrot (diam >2cm, <=2cm, deformed, damaged), lettuce (headed vs non-headed counts), and tomato (Cat1 diameter classes, Cat2-Cat5 individual weights/counts).
-# 2_DATA_FERTILIZATION data_CHEM_PROPERTIES: batch pH, C_tot, Ca_tot, Mg_tot, Na_tot, N_Kjeld of OWP batches (DM, N_tot, P_tot, K_tot are used to compute N/P/K_organic).
+## NEW VALUES
+# OM_type: digestate (anaerobic digestate organic waste product)
 
 
 carob_script <- function(path) {
@@ -39,6 +17,21 @@ carob_script <- function(path) {
 Replication Data for: A dataset of soil properties and crop observations from a long-term organic fertilization trial in Sub-Sahelian market gardening
 
 Recycling the growing stock of organic waste products (OWP) from cities, factories, and farms is a key challenge for sustainable agriculture. However, it must be done with awareness of potential long-term environmental and health risks. The SOERE PRO observatory was created in this context, including the trial in Sangalkam, Dakar region (Senegal), where these data were collected. Since 2016, four fertiliser types - one mineral (synthetic) and three organic - were applied on three crops a year (tomato, lettuce, carrot). A multi-variable dataset was consistently documented, including soil physico-chemical parameters measured at three depth once a year, OWP characterization, crop parameters, and management activities. All soil, OWP and vegetables samples are stored in a sample bank in Dakar, also described in the dataset, and available for additional analyses. The dataset has been shared in a Dataverse repository for free (re)use in meta-analyses, process modelling and other environmental studies or new projects (the trial is still running), in particular for understanding tropical ecosystem dynamics (nutrients, contaminants, biodiversity), and guiding sustainable land management practices.
+"
+
+	notes <- "
+	Long-term organic waste trial (SOERE PRO-Senegal, 2016-2025, 10 cycles) at ISRA Sangalkam, Dakar (Vermeire et al. 2026).
+	Coordinates (14.7928, -17.2250, 10 m), RCBD (3 reps), and irrigated = TRUE are from Vermeire et al. (2026) / SOERE PRO site protocol.
+	Carrot and lettuce are per 8 m2 bed (* 10000/8 -> kg/ha); tomato sums 5 weekly picks per 48 m2 plot with picks preserved in long.
+	Empty C1 digestate placeholder rows (D100/D200) omitted; C10 lettuce Year typo (2024 vs 2025) handled by joining on Cycle + Crop.
+	NPK 10-10-20 P2O5/K2O converted to elemental P and K; OWP nutrient inputs joined from batch analyses (absent in C4-C5).
+	Multi-depth annual soil data (including bare-soil BS reference plots and C0 baseline linked to C1) are stored in long.
+	Legitimate extreme values kept: K up to 405 kg/ha, vegetable moisture up to 98.9%, tomato yield 123.3 t/ha, zero plant_density, high OWP soil P/fine sand, zero soil mineral N.
+	MISSING
+	irrigation_method, irrigation_amount; C4-C5 OWP nutrient concentrations.
+	NOT PROCESSED
+	Crop observations sheets: per-plant morphology and binary pest/disease scores on 6-8 sampled plants; size-class sub-breakdowns.
+	2_DATA_FERTILIZATION data_CHEM_PROPERTIES: batch pH, C_tot, Ca_tot, Mg_tot, Na_tot, N_Kjeld.
 "
 
 	uri <- "doi:10.18167/DVN1/CHZ81W"
@@ -230,7 +223,7 @@ Recycling the growing stock of organic waste products (OWP) from cities, factori
 		Cycle = as.character(r_tom$Cycle),
 		Treatment = as.character(r_tom$Treatment),
 		Plot = as.character(r_tom$Plot),
-		harvest_number_ = as.character(r_tom$Harvest_nb),
+		harvest_number = as.character(r_tom$Harvest_nb),
 		date = as_iso(r_tom$Date_harvest),
 		yield = tom_tot_kg / 48 * 10000,
 		yield_marketable = as.numeric(r_tom$Cat1_tot_weight) / 48 * 10000,
@@ -240,7 +233,7 @@ Recycling the growing stock of organic waste products (OWP) from cities, factori
 		Year = as.integer(r_tdw$Year),
 		Cycle = as.character(r_tdw$Cycle),
 		Plot = as.character(r_tdw$Plot),
-		harvest_number_ = as.character(r_tdw$Harvest_nb),
+		harvest_number = as.character(r_tdw$Harvest_nb),
 		yield_moisture = as.numeric(r_tdw$Perc_hum_tomato_fruit)
 	)
 	tom_dw_plot <- aggregate(yield_moisture ~ Year + Cycle + Plot, tom_dw_pick,
@@ -294,16 +287,16 @@ Recycling the growing stock of organic waste products (OWP) from cities, factori
 	d$Cycle <- d$Crop <- d$Treatment <- d$Plot <- NULL
 
 	# Long table 1: weekly tomato picks (H1-H5)
-	tom_long <- merge(tom_pick, tom_dw_pick[tom_dw_pick$harvest_number_ != "H1-5", ],
-		by=c("Year", "Cycle", "Plot", "harvest_number_"), all.x=TRUE)
+	tom_long <- merge(tom_pick, tom_dw_pick[tom_dw_pick$harvest_number != "H1-5", ],
+		by=c("Year", "Cycle", "Plot", "harvest_number"), all.x=TRUE)
 	long_tom <- data.frame(
 		trial_id = paste("Sangalkam", tom_long$Cycle, sep="_"),
 		plot_id = tom_long$Plot,
 		date = tom_long$date,
-		harvest_number_ = tom_long$harvest_number_,
-		harvest_yield_ = tom_long$yield,
-		harvest_yield_marketable_ = tom_long$yield_marketable,
-		harvest_yield_moisture_ = tom_long$yield_moisture
+		harvest_number = tom_long$harvest_number,
+		harvest_yield = tom_long$yield,
+		harvest_yield_marketable = tom_long$yield_marketable,
+		harvest_yield_moisture = tom_long$yield_moisture
 	)
 
 	# Long table 2: annual multi-depth soil measurements (1_DATA_SOIL_SOERE-PRO_SENEGAL.xlsx)
@@ -345,5 +338,5 @@ Recycling the growing stock of organic waste products (OWP) from cities, factori
 	long_soil$soil_P_method <- ifelse(!is.na(long_soil$soil_P), "Olsen", NA_character_)
 
 	long <- carobiner::bindr(long_tom, long_soil)
-	carobiner::write_files(path, meta, d, long=long)
+	carobiner::write_files(path, meta, d, long=long, notes=notes)
 }

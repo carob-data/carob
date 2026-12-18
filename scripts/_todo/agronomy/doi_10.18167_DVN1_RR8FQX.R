@@ -1,35 +1,19 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Compilation of 315 paired sugarcane monoculture vs sugarcane-legume intercropping study means from a global systematic literature review and the eRcane experimental network in Réunion (Viaud et al., 2023, Field Crops Research 295:108882, doi:10.1016/j.fcr.2023.108882).
-# Each source row provides paired monoculture (Yield_SC_Mono) and legume-intercropped (Yield_SC_IC) fresh cane yields in t/ha (24.3-192.9 t/ha -> * 1000 for kg/ha, yield_part = "stems", yield_isfresh = TRUE). Monoculture controls repeated across multiple legume treatments within the same trial are deduplicated to avoid duplicate records.
-# Applied_N_R (0-525, median 160 kg N/ha per Viaud et al., 2023) is mapped to N_fertilizer; Initial_soil_C (3.5-33 g/kg -> / 10 for %) is mapped to soil_SOC; Row_Distance (0.45-3.6 m -> * 100 for cm) is mapped to row_spacing; Actual_rainfall (mm) is mapped to rain.
-# All 36 study locations across 10 countries are georeferenced to approximate site/city coordinates (geo_from_source = FALSE, geo_uncertainty = 15000 m); author should verify any exact station coordinates if needed.
-# Country names align to terminag ("South-Africa" -> "South Africa", "Reunion" -> "Réunion").
-
-## ISSUES
-# Fresh sugarcane stem yields reach 192,855 kg/ha (192.9 t/ha), which exceeds terminag's yield upper bound (150,000 kg/ha) for high-yielding irrigated sugarcane; kept as reported.
-# Wide-row dual-line sugarcane row spacings reach 360 cm (> terminag's row_spacing upper bound of 180 cm); kept as reported.
-# Records are study/treatment means (with replicate counts rep_n_ and standard deviations yield_sd_), not individual plots; P_fertilizer, K_fertilizer, yield_moisture, and harvest_date are not in DB_VF.csv.
-# Ten rows have Year = NA (so planting_date is NA).
-
 ## NEW VARIABLES
-# study_source_: literature citation or eRcane trial code (Data_source)
-# source_type_: "Review" (literature compilation) or "eRcane" (Réunion experimental network)
-# crop_cycle_: sugarcane cycle ("P" = plant cane, "R1"-"R6" = ratoon 1-6)
-# soil_texture_class_: broad soil texture class ("Coarse", "Medium", "Fine")
-# legume_planting_dap_: days after sugarcane planting/ratooning when legume was sown (days)
-# legume_destruction_dap_: days after sugarcane planting/ratooning when legume was terminated/harvested (days)
-# cohabitation_days_: duration of sugarcane-legume cohabitation (days)
-# yield_sd_: standard deviation of treatment-mean cane yield (kg/ha)
-# rep_n_: number of replicates contributing to the reported mean
-# rain_annual_mean_: long-term mean annual rainfall at the site (mm)
-# temp_annual_mean_: long-term mean annual temperature at the site (C)
-# temp_season_mean_: actual growing-season mean temperature (C)
-
-## NOT PROCESSED
-# DB_VF.csv: derived meta-analysis indices (I_PDS_IR_CYC, I_MH_IR_CYC, Ratio_PDS, Rec_Global, Rec_MH, Rec_PDS); redundant grouping columns (Ref, Subject, Id, Id1, Years_IC, Continent, Cycle2, Crop_Class_1-3, Climat_Koppen_1-3); Row_Arr (Excel time-corrupted ratio strings such as "01:02:00").
+# study_source: literature citation or eRcane trial code (Data_source)
+# source_type: "Review" (literature compilation) or "eRcane" (Réunion experimental network)
+# crop_cycle: sugarcane cycle ("P" = plant cane, "R1"-"R6" = ratoon 1-6)
+# soil_texture_class: broad soil texture class ("Coarse", "Medium", "Fine")
+# legume_planting_dap: days after sugarcane planting/ratooning when legume was sown (days)
+# legume_destruction_dap: days after sugarcane planting/ratooning when legume was terminated/harvested (days)
+# cohabitation_days: duration of sugarcane-legume cohabitation (days)
+# yield_sd: standard deviation of treatment-mean cane yield (kg/ha)
+# rep_n: number of replicates contributing to the reported mean
+# rain_annual_mean: long-term mean annual rainfall at the site (mm)
+# temp_annual_mean: long-term mean annual temperature at the site (C)
+# temp_season_mean: actual growing-season mean temperature (C)
 
 
 carob_script <- function(path) {
@@ -38,6 +22,17 @@ carob_script <- function(path) {
 Sugarcane yield response to legume intercropped: data from experimental network and review
 
 Intercropping with legumes has attracted much attention worldwide, regarded as a sustainable alternative to chemical N-fertilizer. Many studies have investigated the effects of introducing legumes into sugarcane systems. However, how agro-environmental conditions influence the effect of legumes on sugarcane yield is still unclear. These data were compiled to performed a meta-analysis which i) quantify the effect of legume intercropping on sugarcane yield, ii) assess how agro-environmental and management conditions influence the response of sugarcane yield to intercropping, and iii) assess the influence of legumes in interaction with weeds on sugarcane yield. We combined data from a systematic literature review and experimental data from a network of trials conducted in the tropical island of La Reunion.
+"
+
+	notes <- "
+	Compilation of 315 paired sugarcane monoculture vs legume-intercrop study means from global review and Réunion eRcane network (Viaud et al. 2023).
+	Repeated monoculture controls within the same trial are deduplicated; fresh stem yields (t/ha * 1000) reach 192.9 t/ha and dual-line row spacing reaches 360 cm (legitimate).
+	Converted Initial_soil_C (g/kg -> %), Row_Distance (m -> cm); assigned approximate coordinates to all 36 locations (geo_from_source = FALSE, geo_uncertainty = 15000 m).
+	Records are treatment means (with rep_n and yield_sd); country names standardized (South-Africa -> South Africa, Reunion -> Réunion).
+	MISSING
+	P_fertilizer, K_fertilizer, yield_moisture, harvest_date; planting_date on 10 rows with Year = NA.
+	NOT PROCESSED
+	DB_VF.csv: derived meta-analysis indices (I_*, Ratio_PDS, Rec_*); redundant grouping columns; Row_Arr (Excel time-corrupted ratio strings).
 "
 
 	uri <- "doi:10.18167/DVN1/RR8FQX"
@@ -143,8 +138,8 @@ Intercropping with legumes has attracted much attention worldwide, regarded as a
 
 	base <- data.frame(
 		trial_id = paste(trimws(r$Data_source), r$Trial, ifelse(is.na(r$Year), "NA", r$Year), sep="_"),
-		study_source_ = trimws(as.character(r$Data_source)),
-		source_type_ = trimws(as.character(r$Type_Source)),
+		study_source = trimws(as.character(r$Data_source)),
+		source_type = trimws(as.character(r$Type_Source)),
 		country = country,
 		location = trimws(gsub(".", ", ", loc_raw, fixed=TRUE)),
 		latitude = geo$latitude[gidx],
@@ -155,7 +150,7 @@ Intercropping with legumes has attracted much attention worldwide, regarded as a
 		elevation = as.numeric(r$Altitude),
 		crop = "sugarcane",
 		variety = trimws(as.character(r$SC_Cultivar)),
-		crop_cycle_ = trimws(as.character(r$Cycle)),
+		crop_cycle = trimws(as.character(r$Cycle)),
 		planting_date = ifelse(is.na(r$Year), NA_character_, as.character(r$Year)),
 		# Row_Distance in m -> cm
 		row_spacing = as.numeric(r$Row_Distance) * 100,
@@ -163,11 +158,11 @@ Intercropping with legumes has attracted much attention worldwide, regarded as a
 		N_fertilizer = as.numeric(r$Applied_N_R),
 		# Initial_soil_C in g/kg -> %
 		soil_SOC = as.numeric(r$Initial_soil_C) / 10,
-		soil_texture_class_ = trimws(as.character(r$Texture)),
+		soil_texture_class = trimws(as.character(r$Texture)),
 		rain = as.numeric(r$Actual_rainfall),
-		rain_annual_mean_ = as.numeric(r$Average_rainfall),
-		temp_annual_mean_ = as.numeric(r$Average_Temp),
-		temp_season_mean_ = as.numeric(r$Actual_Temp),
+		rain_annual_mean = as.numeric(r$Average_rainfall),
+		temp_annual_mean = as.numeric(r$Average_Temp),
+		temp_season_mean = as.numeric(r$Actual_Temp),
 		on_farm = r$Study_type == "on-farm",
 		is_survey = FALSE,
 		irrigated = r$Irrigation == "Y",
@@ -178,31 +173,31 @@ Intercropping with legumes has attracted much attention worldwide, regarded as a
 	# Monoculture controls (deduplicated within trial x management x yield to avoid repeating shared controls)
 	d1 <- base
 	d1$yield <- as.numeric(r$Yield_SC_Mono) * 1000
-	d1$yield_sd_ <- as.numeric(r$SD_Yield_SC_Mono) * 1000
-	d1$rep_n_ <- as.integer(r$n_Mono)
+	d1$yield_sd <- as.numeric(r$SD_Yield_SC_Mono) * 1000
+	d1$rep_n <- as.integer(r$n_Mono)
 	d1$intercrops <- "none"
 	d1$intercropped <- FALSE
 	d1$treatment <- "monoculture"
-	d1$legume_planting_dap_ <- NA_real_
-	d1$legume_destruction_dap_ <- NA_real_
-	d1$cohabitation_days_ <- NA_real_
-	d1 <- d1[!duplicated(d1[, c("trial_id", "location", "variety", "crop_cycle_", "N_fertilizer", "yield")]), ]
+	d1$legume_planting_dap <- NA_real_
+	d1$legume_destruction_dap <- NA_real_
+	d1$cohabitation_days <- NA_real_
+	d1 <- d1[!duplicated(d1[, c("trial_id", "location", "variety", "crop_cycle", "N_fertilizer", "yield")]), ]
 
 	# Legume-intercropped treatments
 	d2 <- base
 	d2$yield <- as.numeric(r$Yield_SC_IC) * 1000
-	d2$yield_sd_ <- as.numeric(r$SD_Yield_SC_IC) * 1000
-	d2$rep_n_ <- as.integer(r$n_IC)
+	d2$yield_sd <- as.numeric(r$SD_Yield_SC_IC) * 1000
+	d2$rep_n <- as.integer(r$n_IC)
 	d2$intercrops <- leg
 	d2$intercropped <- TRUE
 	d2$treatment <- paste0("intercrop_", trimws(as.character(r$Crop)))
-	d2$legume_planting_dap_ <- as.numeric(r$Planting_DAP)
-	d2$legume_destruction_dap_ <- as.numeric(r$Destruction_DAP)
-	d2$cohabitation_days_ <- as.numeric(r$Cohabitation)
+	d2$legume_planting_dap <- as.numeric(r$Planting_DAP)
+	d2$legume_destruction_dap <- as.numeric(r$Destruction_DAP)
+	d2$cohabitation_days <- as.numeric(r$Cohabitation)
 
 	d <- rbind(d1, d2)
 	d <- d[!is.na(d$yield), ]
 	d$plot_id <- paste(d$trial_id, seq_len(nrow(d)), sep="_")
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

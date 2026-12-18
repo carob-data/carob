@@ -1,37 +1,23 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm alternative cropping-system trial, rabi 2015-16, in five Dhanusha nodes. The dataset title names Nepal. geographicCoverage is empty and no sheet has a country column.
-# The measured crop is the rabi crop. Treatment is the field-book system name (tillage and rotation).
-# Grain yield is the air-dry t/ha column, stored as kg/ha. Moisture is not reported.
-# P and K are the P2O5 and K2O columns divided by 2.29 and 1.2051. N is already elemental kg/ha.
-# Zero-tillage treatments are land_prep_method "none" (the terminag term for zero tillage). Conventional tillage is "conventional".
-# Harvest index in the sheet is a fraction. It is stored as a percent.
-# Row spacing 0 is broadcast, so it is left empty. Thousand-grain weight 0 is left empty.
-# "Rice-potato" is the same treatment as "Rice-Potato". "Rice-CTMustard" is the same spacing as "Rice-CT Mustard".
-
-## ISSUES
-# Latitude and longitude columns on the site sheet are empty. In Phulgama those columns hold cropping-system text, not coordinates.
-# Plot size is 400 m2 on every row. The vocabulary maximum for plot_area is 350.
-# Biomass and straw are not labeled fresh or dry, so they are stored in y_total and y_residue. Harvest index equals grain yield divided by biomass.
-# Sinojoda phenology has no treatment header. Rows are aligned to the grain-harvest sheet by site and order.
-# Mustard crop-failure rows have no crop name. The crop is taken from the treatment "Rice-Mustard". Those yields are 0. The low-yield message is that failure, not a tons/kg mix-up.
-# Bean in "Rice-Maize+Bean" is mapped to "common bean".
-
-## NOT PROCESSED
-# Daily rainfall, land preparation operations, irrigation, ponding, pesticides, weeds, pests, diseases.
-# Biomass subsample weights, soil analysis, farm-gate prices, and fertilizer product prices.
-# Farmer names. Previous-season history on the site sheet (mostly empty).
-# Plant counts and days-after-seeding calculations.
-
-
 carob_script <- function(path) {
 
 "
 4.3-Rabi (winter)crops-all nodes-Alternative cropping systems trial-Dhanusha-Nepal
 
 Farmer participatory on-farm trials with CA technologies comparing with farmersâ€™ practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory alternative cropping systems trials were conducted comparing to existing systems and to find out suitable and more profitable cropping systems, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers.
+"
+
+	notes <- "
+	On-farm SRFSI alternative cropping-system rabi trials in five Dhanusha nodes, Madhesh, Nepal (2015-16); Dhanusha centroid (26.820, 85.970) assigned (geo_from_source = FALSE).
+	Air-dry yield t/ha x 1000 -> kg/ha; P2O5 / 2.29 and K2O / 1.2051 -> elemental P and K; HI fraction -> %; irrigation ha-cm x 10 -> mm.
+	Biomass/straw (fresh/dry unstated) mapped to y_total/y_residue; on-farm plot_area = 400 m2 kept; broadcast row spacing 0 and TGW 0 set NA.
+	Sinojoda phenology aligned by site and order; mustard failure rows (yield = 0) take crop from treatment; \"Bean\" in Rice-Maize+Bean mapped to common bean.
+	MISSING
+	Yield moisture not reported (site-sheet coordinate columns empty or hold text in Phulgama).
+	NOT PROCESSED
+	Daily rainfall, land preparation operations, ponding, pesticides, weeds, pests, diseases, biomass subsamples, soil analysis, prices, farmer names, field history, plant counts.
 "
 
 	uri <- "hdl:11529/10547996"
@@ -274,5 +260,5 @@ Farmer participatory on-farm trials with CA technologies comparing with farmersâ
 	d <- do.call(rbind, d)
 	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 15000)
 	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

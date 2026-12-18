@@ -1,28 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Farmer fields in southern Bangladesh, 2012-13. Nitrogen rate and variety were imposed. Other management varied by farmer.
-# Grain yield is t/ha, stored as kg/ha. Plant population is per m2, stored as plants/ha.
-# Sowing dates are month/day/year. 1/5/13 is 5 January 2013: the DAYS column is the exact day count from 15 December 2012.
-# Soil total N is percent in the metadata, stored as mg/kg (times 10000).
-# Salinity (labeled dS/m2, stored as soil_EC in mS/cm = dS/m), soil moisture storage (mm), and groundwater table depth (cm -> m, groundwater_depth) across growth stages are stored in the long table.
-# District spellings in the file are PUTALIKHALI, BARISAL, KHULNA, and SHATKIRA.
-# UJIRPUR is stored as Uzirpur. SADAR is stored with its district name.
-# Recorded rainfall is 1 to 24 mm.
-
-## ISSUES
-# The long table uses growth_stage because the in-season salinity, moisture, and groundwater readings have no date. get_data warns that the R analysis files are restricted.
-
-## MISSING
-# P_fertilizer, K_fertilizer, harvest_date, yield_moisture.
-
 ## NEW VARIABLES
 # soil_water_storage_: soil moisture storage at each growth stage (mm).
-
-## NOT PROCESSED
-# Analysis scripts (restricted), growing degree days, class/code columns, mixed soil-texture classes, computed C:N ratio, and MetaData.csv dictionary.
-
 
 carob_script <- function(path) {
 
@@ -30,6 +10,27 @@ carob_script <- function(path) {
 Untangling crop management and environmental influences on wheat yield variability in Bangladesh: An application of non-parametric approaches
 
 In South Asia, wheat is typically grown in favorable environments, although policies promoting intensification in Bangladesh's stress-prone coastal zone have resulted in expanded cultivation in this non-traditional area. Yield, crop management, and environmental observations were collected from 422 wheat fields in the 2012-13 season across six production environments in southern Bangladesh. Nutrient rates and genotypes were imposed. Management of other production factors varied from farmer to farmer.
+"
+
+issues <- "
+	The long table uses growth_stage because the in-season salinity, moisture, and groundwater readings have no date. get_data warns that the R analysis files are restricted.
+"
+
+notes <- "
+	Farmer fields in southern Bangladesh, 2012-13. Nitrogen rate and variety were imposed. Other management varied by farmer.
+	Grain yield is t/ha, stored as kg/ha. Plant population is per m2, stored as plants/ha.
+	Sowing dates are month/day/year. 1/5/13 is 5 January 2013: the DAYS column is the exact day count from 15 December 2012.
+	Soil total N is percent in the metadata, stored as mg/kg (times 10000).
+	Salinity (labeled dS/m2, stored as soil_EC in mS/cm = dS/m), soil moisture storage (mm), and groundwater table depth (cm -> m, groundwater_depth) across growth stages are stored in the long table.
+	District spellings in the file are PUTALIKHALI, BARISAL, KHULNA, and SHATKIRA.
+	UJIRPUR is stored as Uzirpur. SADAR is stored with its district name.
+	Recorded rainfall is 1 to 24 mm.
+
+	MISSING
+	P_fertilizer, K_fertilizer, harvest_date, yield_moisture.
+
+	NOT PROCESSED
+	Analysis scripts (restricted), growing degree days, class/code columns, mixed soil-texture classes, computed C:N ratio, and MetaData.csv dictionary.
 "
 
 	uri <- "hdl:11529/11037"
@@ -128,5 +129,5 @@ In South Asia, wheat is typically grown in favorable environments, although poli
 	long <- long[!(is.na(long$soil_EC) & is.na(long$soil_water_storage_) & is.na(long$groundwater_depth)), ]
 	rownames(long) <- NULL
 
-	carobiner::write_files(path, meta, d, long=long)
+	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

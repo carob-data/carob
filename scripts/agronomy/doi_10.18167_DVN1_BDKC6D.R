@@ -1,30 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-
-## ISSUES
-"
-data does not distinguish which); 
- waterlogged and deficiency_P (waterlogging and phosphorus deficiency occurrence flags from score.csv). 
- N_fixation exceeds terminag's upper bound (150) for one trial (173 kg/ha)
- longitude/latitude are NA for 17 trials (the 15 farmer-named groundnut trials,
-
-plus test and the MKSH2 trial) that have no match in usms
-       N_fertilizer (the declared treatment variable) is NA for the same 15 farmer-named trials lacking usms.csv 
-       linkage - their fertilization treatment was never coded in tec.csv either."
-
-##  NOTES
-# -  In score.csv
-#         weed infestation score (0=low,1=medium,2=high) recoded to text to match
-#         Suggested names: deficiency_P (p_def_f); pest_disease (pest_disease_f); waterlogged(waterlog_f)
-
-# - In soil.csv
-#         HCCF/HMINF/DAF are confirmed uniform across all 5 STICS layers
-
-# - In sta.csv
-#  longitude not provided anywhere in the source data - estimated via carobiner::geocode(country="Zimbabwe", location="Murehwa")
-
-
 carob_script <- function(path) {
 
 "
@@ -33,6 +9,29 @@ Data for the calibration of STICS and yield gap analysis for maize, groundnut co
 The dataset contains data on the growth of maize, groundnut, cowpea and pigeon pea collected during two growing seasons in on-farm trials in the Murehwa district, sub-humid Zimbabwe. The observed climate data for the experimental seasons is provided, along with basic soil characteristics. Crop management (planting date, date of field operations) is also described, as well as initial conditions prior to planting. Eventually, observations of in-season leaf area index (when available), soil water (when available), biological nitrogen fixation (when available), crop nitrogen content (when available), aboveground biomass and grain yield at harvest (and biomass at flowering when available) are provided. Scores of weed infestation, pest and disease occurrence, waterlogging occurrence and phosphorus deficiency occurrence are included. 
 
 There is one simulation unit for each combination of crop, soil and climate, identified by an unique key (see usms file)
+"
+
+issues <- "
+	data does not distinguish which);
+	waterlogged and deficiency_P (waterlogging and phosphorus deficiency occurrence flags from score.csv).
+	N_fixation exceeds terminag's upper bound (150) for one trial (173 kg/ha)
+	longitude/latitude are NA for 17 trials (the 15 farmer-named groundnut trials,
+
+	plus test and the MKSH2 trial) that have no match in usms
+	N_fertilizer (the declared treatment variable) is NA for the same 15 farmer-named trials lacking usms.csv
+	linkage - their fertilization treatment was never coded in tec.csv either.
+"
+
+notes <- "
+	-  In score.csv
+	        weed infestation score (0=low,1=medium,2=high) recoded to text to match
+	        Suggested names: deficiency_P (p_def_f); pest_disease (pest_disease_f); waterlogged(waterlog_f)
+
+	- In soil.csv
+	        HCCF/HMINF/DAF are confirmed uniform across all 5 STICS layers
+
+	- In sta.csv
+	 longitude not provided anywhere in the source data - estimated via carobiner::geocode(country=\"Zimbabwe\", location=\"Murehwa\")
 "
 
 	uri <- "doi:10.18167/DVN1/BDKC6D"
@@ -201,7 +200,7 @@ There is one simulation unit for each combination of crop, soil and climate, ide
 	d$yield_moisture = 0
 	d$yield_isfresh = FALSE
 
-	carobiner::write_files(path, meta, d, long=dlong, wth=w)
+	carobiner::write_files(path, meta, d, long=dlong, wth=w, issues=issues, notes=notes)
 }
 
 

@@ -1,31 +1,28 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# All three files merged by Site + Rep + Treatment No. (one farmer per site; anonymized farmer IDs differ across files).
-# Grain Yield (Kg/ha) matches plot yield adjusted to 10% moisture (yield_moisture = 10); available for Golomoti and Nsipe, NA for Linthipe (BNF & nodulation only).
-# p0 is the treatment without phosphorus. The phosphorus rate for p1 is not in the file, so P_fertilizer is 0 for p0 and NA for p1.
-# Country Malawi is the geographic coverage; Golomoti (-14.433, 34.600, Dedza), Linthipe (-14.183, 34.117, Dedza), and Nsipe (-14.883, 34.733, Ntcheu) georeferenced with geo_from_source = FALSE.
-
-## ISSUES
-# The phosphorus rate for p1 is not in the file.
-# No planting date or harvest date; Linthipe has BNF and nodulation data but no grain yield rows in file 003.
-
 ## NEW VARIABLES
-# P_level_: phosphorus fertilizer treatment level ("p0" = no P, "p1" = with P at unstated rate)
-# bnf_: biological nitrogen fixation (kg N/ha)
-# bnf_tissue_: biological nitrogen fixation in plant tissue (kg N/ha)
-# plant_N_: pigeon pea shoot N concentration at BNF sampling (%)
-# effective_nodules_: percentage of effective root nodules (%)
-
-## NOT PROCESSED
-# None (all three files merged; intermediate plot sample weights omitted).
+# P_level: phosphorus fertilizer treatment level ("p0" = no P, "p1" = with P at unstated rate)
+# bnf: total biological nitrogen fixation (kg N/ha)
+# bnf_tissue: biological nitrogen fixation in plant tissue (kg N/ha)
+# plant_N: pigeon pea shoot N concentration at BNF sampling (%)
+# effective_nodules: percentage of effective root nodules (%)
 
 
 carob_script <- function(path) {
 
 "
 On-farm pigeon pea, sole and intercropped with inoculated soybean, with and without phosphorus fertilizer. Sites are Golomoti and Nsipe in Malawi. Africa RISING.
+"
+
+	notes <- "
+	On-farm pigeon pea sole vs inoculated-soybean intercrop x P level trials in Golomoti, Linthipe, and Nsipe, Malawi (Africa RISING).
+	All three CSVs merged by Site + Rep + Treatment No.; grain yield adjusted to 10% moisture (yield_moisture = 10); P_fertilizer = 0 for p0, NA for p1.
+	Georeferenced Golomoti (-14.433, 34.600), Linthipe (-14.183, 34.117), and Nsipe (-14.883, 34.733) via gazetteer (geo_from_source = FALSE).
+	MISSING
+	Phosphorus rate for p1, planting/harvest dates, and Linthipe grain yield rows (BNF and nodulation only) not reported.
+	NOT PROCESSED
+	Intermediate plot sample weights (all three data files merged).
 "
 
 	uri <- "doi:10.7910/DVN/TROBCF"
@@ -37,9 +34,9 @@ On-farm pigeon pea, sole and intercropped with inoculated soybean, with and with
 		publication = NA,
 		project = "Africa RISING",
 		design = NA,
-		data_type = "experiment",
-		treatment_vars = "intercrops;P_level_",
-		response_vars = "yield;nodule_plant;bnf_",
+		data_type = "on-farm experiment",
+		treatment_vars = "intercrops;P_level",
+		response_vars = "yield;nodule_plant;bnf",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -60,19 +57,19 @@ On-farm pigeon pea, sole and intercropped with inoculated soybean, with and with
 		Rep = as.integer(r1$Rep),
 		trt_no = as.integer(r1[["Treatment No."]]),
 		Csystem = trimws(r1$Csystem),
-		P_level_ = tolower(trimws(r1$plevel)),
+		P_level = tolower(trimws(r1$plevel)),
 		treatment = trimws(r1[["Treatment Description"]]),
 		variety = trimws(r1$Variety),
-		plant_N_ = as.numeric(r1[["plant N concentration (%)"]]),
-		bnf_tissue_ = as.numeric(r1[["BNF plant tissue (kgha-1)"]]),
-		bnf_ = as.numeric(r1[["BNF (kgha-1)"]])
+		plant_N = as.numeric(r1[["plant N concentration (%)"]]),
+		bnf_tissue = as.numeric(r1[["BNF plant tissue (kgha-1)"]]),
+		bnf = as.numeric(r1[["BNF (kgha-1)"]])
 	)
 	d2 <- data.frame(
 		Site = r2$Site,
 		Rep = as.integer(r2$Rep),
 		trt_no = as.integer(r2[["Treatment No."]]),
 		nodule_plant = as.numeric(r2[["ave no. nod per plant"]]),
-		effective_nodules_ = as.numeric(r2[["% effective nodules"]])
+		effective_nodules = as.numeric(r2[["% effective nodules"]])
 	)
 	d3 <- data.frame(
 		Site = r3$Site,
@@ -113,23 +110,23 @@ On-farm pigeon pea, sole and intercropped with inoculated soybean, with and with
 		variety = m$variety,
 		yield_part = "seed",
 		treatment = m$treatment,
-		P_level_ = m$P_level_,
+		P_level = m$P_level,
 		intercropped = inter,
 		intercrops = ifelse(inter, "soybean", "none"),
-		P_fertilizer = ifelse(m$P_level_ == "p0", 0, NA_real_),
+		P_fertilizer = ifelse(m$P_level == "p0", 0, NA_real_),
 		yield = m$yield,
 		yield_moisture = ifelse(!is.na(m$yield), 10, NA_real_),
 		dmy_residue = m$dmy_residue,
 		dmy_total = m$dmy_total,
 		harvest_index = m$harvest_index,
 		nodule_plant = m$nodule_plant,
-		effective_nodules_ = m$effective_nodules_,
-		plant_N_ = m$plant_N_,
-		bnf_tissue_ = m$bnf_tissue_,
-		bnf_ = m$bnf_,
+		effective_nodules = m$effective_nodules,
+		plant_N = m$plant_N,
+		bnf_tissue = m$bnf_tissue,
+		bnf = m$bnf,
 		on_farm = TRUE,
 		is_survey = FALSE
 	)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

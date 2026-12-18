@@ -1,45 +1,12 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# OryzaSNP panel (20 genotypes) in field and container root studies (Wade et al. 2015, PLoS ONE 10:e0124127).
-# Mapped here: the six field trials with plot-level yield (sheet "Observation" of each file):
-#   IRRI lowland field 2008DS, 2009DS, 2009WS, 2010DS (RCBD, control vs drought: drained 4 weeks after
-#   transplanting), and TNAU (Agricultural Research Station, Paramakudi, India) 2010WS and 2011WS (direct seeded in
-#   dry soil, flooded control vs rainfed drought from 5-6 weeks after emergence, per the paper).
-# Sowing/transplanting dates, plot size, rows and row spacing from sheet "Description" of each file.
-# Units per sheet "Description": IRRI yield and straw in g/m2 (x10 -> kg/ha); TNAU yield and straw in kg/ha.
-# Root length density (cm/cm3), root dry weight (g per core) and % lateral roots by soil layer are in the long
-#   table (one row per plot x soil layer), linked by record_id.
-
-## ISSUES
-# No coordinates in data or paper; georeferenced to IRRI, Los Banos (14.1675, 121.2536, Laguna, Philippines) and ARS Paramakudi
-#   (9.5469, 78.5906, Ramanathapuram, Tamil Nadu, India; geo_from_source = FALSE).
-# Fertilizer: "FERTILIZER APPLIED = yes" but no rates; N/P/K left out.
-# Yield moisture: description says "with a moisture..." (truncated in the sheet); 14% assumed by IRRI convention?
-#   Not set; verify. 2008DS yields are very low (mostly < 1.5 t/ha), check units.
-# 2008DS treatment "vr" assumed to be drought ("vegetative-reproductive" stress); paper code IR08FL.
-# 2009WS has no rep column (plot numbers only). 2009DS plant height and straw biomass columns are empty.
-# 2010DS harvest date only given for control plots. TNAU 2011WS harvest date read as yyyymmdd number.
-# TNAU plot size 0.8 m2, 2 rows with row spacing "200" (unit unclear; not mapped).
-# Not mapped: Ibadan 2012 (AfricaRice; only yield per plant, many time-series tiller/height/leaf rolling scores; could
-#   be added as long data), Barwale Hyderabad (cylinder study), lysimeter (IRRI, ICRISAT, "Breeding lines 2009DS"),
-#   Aberdeen (herbicide, hydroponics, non-woven, rhizotron), Nagoya line-source (SNPs results), Rice_Expt_1-3
-#   (container studies), TNAU root traits (MRL, TRDW, RT), TNAU panicle traits (NOG, NOC, PL, SF, YPP),
-#   the 2009WS canopy temperature, and the SNP introgression files (genotype data, R template).
-# TNAU (Tamil Nadu Agricultural University) is not in the data_organization vocabulary; only IRRI used.
-# TNAU 2010WS has one DFF = 0 (out of bounds), left as recorded. TNAU plot_area 0.8 m2 is below the vocabulary minimum.
-#   flowering_days and plot_area; unknown (new) variables (also in the long table).
-
 ## NEW VARIABLES
-# productive_tillers_plant_: number of productive tillers per plant (TNAU, NPT)
-# long table: depth_top, depth_bottom (cm); root_length_density_ (cm/cm3); root_dw_ (g per soil core);
-#   root_laterals_ (% of root length as lateral roots < 0.2 mm diameter)
+# productive_tillers_plant: number of productive tillers per plant (count/plant)
+# root_length_density: root length density by soil depth layer in long table (cm/cm3)
+# root_dw: root dry weight per soil core by soil depth layer in long table (g/core)
+# root_laterals: lateral roots (<0.2 mm diameter) as percentage of root length in long table (%)
 
-
-
-## NOT PROCESSED
-# README-OryzaSNP-introgression-assoc-analysis.txt: documentation or a codebook, not an observation table.
 
 carob_script <- function(path) {
 
@@ -47,6 +14,23 @@ carob_script <- function(path) {
 Environmental response and genomic regions correlated with rice root growth and yield under drought in the OryzaSNP panel across multiple study systems
 
 The rapid progress in genotyping of rice must be matched by advances in phenotyping.  A better understanding of the genetic variation in rice for drought response and root  traits as well as practical methods for studying them are needed. In this study, the  OryzaSNP set (a set of 20 diverse genotypes that have been mapped for SNP  markers) was phenotyped in a range of field and container studies to better  characterize the diversity of rice root responses to drought. Of the root traits measured  across more than 20 root experiments, root dry weight showed the most stable  genotypic performance across studies. The environment (E) component had the  strongest effect on yield and root traits. Based on the SNP data, we identified genomic  regions correlated with root dry weight, percent deep roots, maximum root depth, and  grain yield. Two genomic regions were identified as hot spots in which root traits and  grain yield were co-located; on chromosome 1 (39.7 - 40.7 Mb) and on chromosome 8  (20.3-21.9 Mb). Rice root and drought-yield QTL have been previously identified in  these regions. Across experiments, the particular soil type or growth medium used  likely had just as strong of an effect on plant growth as the type of setup and/or  container dimensions. The correlation and co-location of root traits from a range of  study syste ms points to the potential utility of container root study systems to represent  responses in field studies, but the best correlations between field and container studies  were observed when the two setups had some similar properties. Due to the co- location of the identified genomic regions with QTL for a number of previously reported  root and drought traits, these regions are good candidates for detailed characterization  to contribute to understanding rice improvement for response to drought.
+"
+
+	issues <- "
+	Yield moisture note is truncated in Description (14% not set); 2008DS yields are very low (<1.5 t/ha), verify units.
+	2008DS treatment \"vr\" assumed to be drought stress; TNAU 2010WS has one DFF = 0 (kept as recorded).
+	TNAU row spacing is listed as \"200\" without units (omitted).
+"
+
+	notes <- "
+	Six OryzaSNP panel (20 genotypes) field trials (Wade et al. 2015): IRRI 2008DS-2010DS (transplanted) and TNAU Paramakudi 2010WS-2011WS (direct-seeded).
+	IRRI yield and straw g/m2 x 10 -> kg/ha; TNAU already kg/ha; multi-depth root traits (RLD, RDW, % laterals) stored in long.
+	Georeferenced to IRRI Los Banos (14.1675, 121.2536) and ARS Paramakudi (9.5469, 78.5906) (geo_from_source = FALSE).
+	TNAU plot_area is 0.8 m2 (below terminag valid_min); TNAU omitted from data_organization (not in terminag).
+	MISSING
+	Fertilizer rates (only \"applied = yes\"), 2009WS rep, 2009DS height/straw, and 2010DS drought harvest dates not reported.
+	NOT PROCESSED
+	Ibadan 2012 (per-plant yield only), Barwale/lysimeter/Aberdeen/Nagoya/container studies, TNAU root/panicle traits, 2009WS canopy temp, SNP files, README.
 "
 
 	uri <- "doi:10.7910/DVN/28094"
@@ -120,7 +104,7 @@ The rapid progress in genotyping of rice must be matched by advances in phenotyp
 		rep = as.integer(r5$REP), variety_code = as.character(r5[["ENTRY NUMBER"]]), variety = r5[["ENTRY NAME"]],
 		harvest_date = as.character(as.Date(r5[["Harvest Date"]])),
 		flowering_days = r5$DFF, plant_height = r5$PH,
-		tiller_number = r5$NOT, productive_tillers_plant_ = r5$NPT,
+		tiller_number = r5$NOT, productive_tillers_plant = r5$NPT,
 		yield = r5[["Grain yield kg/ha"]], dmy_residue = r5[["Straw yield kg/ha"]], harvest_index = r5$HI * 100,
 		planting_date = "2010-09-17", plot_area = 0.8
 	)
@@ -130,7 +114,7 @@ The rapid progress in genotyping of rice must be matched by advances in phenotyp
 		trial_id = "TNAU_2011WS", plot_id = as.character(r6$Plot), treatment = r6$Trt,
 		rep = as.integer(r6$REP), variety_code = as.character(r6[["ENTRY NO"]]), variety = r6[["ENTRY NAME"]],
 		harvest_date = as.character(as.Date(as.character(r6[["Harvest Date"]]), "%Y%m%d")),
-		plant_height = r6$PH, tiller_number = r6$NOT, productive_tillers_plant_ = r6$NPT,
+		plant_height = r6$PH, tiller_number = r6$NOT, productive_tillers_plant = r6$NPT,
 		yield = r6[["GY (kg/ha)"]], dmy_residue = r6[["SY (kg/ha)"]], harvest_index = r6$HI * 100,
 		planting_date = "2011-09-21", plot_area = 0.8
 	)
@@ -152,7 +136,7 @@ The rapid progress in genotyping of rice must be matched by advances in phenotyp
 		do.call(rbind, out)
 	})
 	roots <- do.call(rbind, roots)
-	roots$var <- c(RLD="root_length_density_", RDW="root_dw_", "%laterals"="root_laterals_")[roots$var]
+	roots$var <- c(RLD="root_length_density", RDW="root_dw", "%laterals"="root_laterals")[roots$var]
 	dlong <- reshape(roots, idvar=c("record_id", "depth_top", "depth_bottom"), timevar="var", direction="wide")
 	names(dlong) <- gsub("^value\\.", "", names(dlong))
 	dlong <- dlong[rowSums(!is.na(dlong[, -(1:3), drop=FALSE])) > 0, ]
@@ -179,5 +163,5 @@ The rapid progress in genotyping of rice must be matched by advances in phenotyp
 	d$geo_uncertainty <- 5000
 	d$geo_source <- "gazetteer"
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

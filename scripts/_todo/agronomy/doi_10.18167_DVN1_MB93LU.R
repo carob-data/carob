@@ -1,32 +1,16 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Crop-News long-term agroforestry experiment at CREAF/INERA Kamboinsé station, Burkina Faso (2018-2022): sorghum (variety Sariasso-18), cowpea (variety Beng-Raaga), and native evergreen woody shrub (Piliostigma sp.) under 2 tillage methods (Z = zaï pits -> "basins"; Nt = no-tillage -> "none") x 4 shrub density levels (NS = no shrub, LSD = low, MSD = medium, HSD = high).
-# Coordinates (12.4467 N, -1.5625 E) are for CREAF/INERA Kamboinsé station (geo_from_source = FALSE, geo_uncertainty = 2000 m); verify exact trial coordinates if available.
-# Per the .txt metadata files, each elementary plot had 24 plots across 4 blocks plus plot 26 ("hors bloc", rep = NA). Cowpea was sown on half of each elementary plot (141.44 m2) intercropped with sorghum; no chemical fertilizer was applied (N/P/K_fertilizer = 0), while each plot received its own sorghum straw and coppiced shrub biomass as organic mulch (OM_used = TRUE).
-# CRITICAL SOURCE FIX: In Rendement-niebe_2018-2022.xlsx, columns for 2018-2019 are ordered (poids_gousses, rdt gousses, poids grain, rdt grain) whereas 2020-2022 are ordered (poids_gousses, poids grain, rdt gousses, rdt grain). Columns are matched by row-2 headers rather than fixed offsets so pod_yield_ is correctly in kg/ha for all 5 years.
-# Sorghum grain and straw (Mg/ha * 1000 -> kg/ha; straw mapped to y_residue, missing in 2022), cowpea grain and sun-dried pod yields (kg/ha), and annual shrub dry aboveground biomass (Mg/ha * 1000 -> kg/ha, yield_moisture = 0) are stored in wide d. Per-coppicing shrub dry biomass and dates (Aboveground_DB_at_Coppicing sheet; 2 coppicings/yr in 2018-2020, 3/yr in 2021-2022) are stored in long linked via record_id.
-# Sowing, weeding (3 weedings/season), and harvest dates are from Crop-Shrub-Operations_2018-2022.xlsx. Daily station weather (Climat_Daily_2018-2022.xlsx) is passed via wth.
-
-## ISSUES
-# Exact numeric shrub densities (plants/ha) for NS, LSD, MSD, and HSD are not in the open files; stored as categorical shrub_density_.
-# Piliostigma sp. is not yet in terminag's crop vocabulary (retained as "piliostigma").
-# Sorghum and cowpea grain moisture contents are not reported in the open files (cowpea was sun-dried); yield_moisture is NA for sorghum and cowpea (0 for oven-dry shrub biomass).
-# Cowpea 2018 harvest date and shrub harvest date (multiple coppicings in long) are not single dates in the operations sheet, so harvest_date is NA for those rows.
-# Coordinates for Kamboinsé station are estimated from station location; author should verify exact field coordinates.
-
 ## NEW VARIABLES
-# tillage_code_: original tillage code ("Z" = zaï pits, "Nt" = no-tillage)
-# shrub_density_: woody shrub density treatment level ("NS", "LSD", "MSD", "HSD")
-# pod_yield_: sun-dried cowpea pod yield (kg/ha)
-# coppice_number_: sequential shrub coppicing event within the year (1, 2, or 3)
-# coppice_dmy_: dry aboveground shrub biomass harvested at each coppicing event (kg/ha)
+# tillage_code: original tillage code ("Z" = zaï pits, "Nt" = no-tillage)
+# shrub_density_level: woody shrub density treatment level ("NS", "LSD", "MSD", "HSD")
+# pod_yield: sun-dried cowpea pod yield (kg/ha)
+# coppice_number: sequential shrub coppicing event within the year (1, 2, or 3)
+# coppice_dmy: dry aboveground shrub biomass harvested at each coppicing event (kg/ha)
 
-## NOT PROCESSED
-# Crop-Shrub-Operations_2018-2022.xlsx (Fertilization sheet): annual trial-wide averages of sorghum residue and shrub mulch (plot-specific sorghum straw and shrub biomass are already in d).
-# Climat_Daily_2018-2022.xlsx: calculated Tmoy = (Tmin+Tmax)/2.
-# Crop-Shrub-Operations_2018-2022.txt, Rendement-Niebe_2018-2023.txt, Rendement-Sorgho_2018-2023.txt, Shrub-Aboveground-Biomass_2018-2022.txt: French documentation/README files describing the Excel workbooks, not observation tables.
+## NEW VALUES
+# crop: piliostigma (native evergreen woody shrub, Piliostigma sp.)
+# intercrops: piliostigma (native evergreen woody shrub, Piliostigma sp.)
 
 
 carob_script <- function(path) {
@@ -35,6 +19,19 @@ carob_script <- function(path) {
 Crop-News: Experimenting intercropping Sorghum sp., cowpea and native evergreen woody shrub (Piliostigma sp) at Kamboinse - Burkina Faso - 2018-2022
 
 Intercropping sorghum sp., cowpea and native evergreen woody shrub was tested during this period, using 2 soil tillage methods : Zai vs No-tillage, and 4 shrub densities (0, low, medium and high).
+"
+
+	notes <- "
+	Crop-News agroforestry trial (2018-2022) at CREAF/INERA Kamboinsé, Burkina Faso: sorghum, cowpea, and Piliostigma sp. under zaï vs no-till and 4 shrub densities.
+	Assigned CREAF/INERA Kamboinsé station coordinates (12.4467, -1.5625; geo_from_source = FALSE, geo_uncertainty = 2000 m).
+	No mineral fertilizer applied (0 kg/ha); plots received sorghum straw and coppiced shrub mulch (OM_used = TRUE); plot 26 is hors bloc (rep = NA).
+	Rendement-niebe_2018-2022.xlsx swaps column order between 2018-2019 and 2020-2022; columns are matched by row-2 headers.
+	Per-coppicing shrub dry biomass and dates are stored in long linked by record_id; daily Kamboinsé weather passed via wth.
+	MISSING
+	Exact numeric shrub densities (plants/ha); yield_moisture for sorghum and cowpea; cowpea 2018 harvest_date; single harvest_date for multi-coppiced shrub.
+	NOT PROCESSED
+	Crop-Shrub-Operations_2018-2022.xlsx (Fertilization sheet): trial-wide mulch averages (plot-specific biomass is in d).
+	Climat_Daily_2018-2022.xlsx: calculated Tmoy; French .txt documentation files.
 "
 
 	uri <- "doi:10.18167/DVN1/MB93LU"
@@ -47,8 +44,8 @@ Intercropping sorghum sp., cowpea and native evergreen woody shrub was tested du
 		project = "Crop-News",
 		design = "RCBD",
 		data_type = "experiment",
-		treatment_vars = "land_prep_method;shrub_density_",
-		response_vars = "yield;y_residue;pod_yield_;dmy_total",
+		treatment_vars = "land_prep_method;shrub_density_level",
+		response_vars = "yield;y_residue;pod_yield;dmy_total",
 		carob_LLM = "Gemini 4 Neon",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -65,7 +62,7 @@ Intercropping sorghum sp., cowpea and native evergreen woody shrub was tested du
 		code <- trimws(as.character(code))
 		out <- rep(NA_character_, length(code))
 		out[code == "Nt"] <- "none"
-		# Zaï pits mapped to terminag's "basins" (tillage_code_ retains original "Z"/"Nt")
+		# Zaï pits mapped to terminag's "basins" (tillage_code retains original "Z"/"Nt")
 		out[code == "Z"] <- "basins"
 		out
 	}
@@ -133,15 +130,15 @@ Intercropping sorghum sp., cowpea and native evergreen woody shrub was tested du
 			intercrops = ifelse(sh_code == "NS", "cowpea", "cowpea;piliostigma"),
 			intercropped = TRUE,
 			land_prep_method = prep(id$tillage),
-			tillage_code_ = trimws(as.character(id$tillage)),
-			shrub_density_ = sh_code,
+			tillage_code = trimws(as.character(id$tillage)),
+			shrub_density_level = sh_code,
 			treatment = paste(trimws(id$tillage), sh_code, sep="-"),
 			yield = gy[, i] * 1000,
 			yield_part = "grain",
 			yield_moisture = NA_real_,
 			y_residue = straw * 1000,
 			dmy_total = NA_real_,
-			pod_yield_ = NA_real_,
+			pod_yield = NA_real_,
 			planting_date = unname(sow_s[as.character(yrg[i])]),
 			harvest_date = unname(harv_s[as.character(yrg[i])]),
 			weeding_dates = unname(weed_s[as.character(yrg[i])])
@@ -176,15 +173,15 @@ Intercropping sorghum sp., cowpea and native evergreen woody shrub was tested du
 			intercrops = ifelse(sh_code == "NS", "sorghum", "sorghum;piliostigma"),
 			intercropped = TRUE,
 			land_prep_method = prep(idc$tillage),
-			tillage_code_ = trimws(as.character(idc$tillage)),
-			shrub_density_ = sh_code,
+			tillage_code = trimws(as.character(idc$tillage)),
+			shrub_density_level = sh_code,
 			treatment = paste(trimws(idc$tillage), sh_code, sep="-"),
 			yield = as.numeric(unlist(rc[3:nrow(rc), col_gy])),
 			yield_part = "seed",
 			yield_moisture = NA_real_,
 			y_residue = NA_real_,
 			dmy_total = NA_real_,
-			pod_yield_ = as.numeric(unlist(rc[3:nrow(rc), col_pod])),
+			pod_yield = as.numeric(unlist(rc[3:nrow(rc), col_pod])),
 			planting_date = unname(sow_c[as.character(year)]),
 			harvest_date = unname(harv_c[as.character(year)]),
 			weeding_dates = unname(weed_c[as.character(year)])
@@ -214,15 +211,15 @@ Intercropping sorghum sp., cowpea and native evergreen woody shrub was tested du
 			intercrops = "sorghum;cowpea",
 			intercropped = TRUE,
 			land_prep_method = prep(idb$tillage),
-			tillage_code_ = trimws(as.character(idb$tillage)),
-			shrub_density_ = sh_code,
+			tillage_code = trimws(as.character(idb$tillage)),
+			shrub_density_level = sh_code,
 			treatment = paste(trimws(idb$tillage), sh_code, sep="-"),
 			yield = bm[, i] * 1000,
 			yield_part = "aboveground biomass",
 			yield_moisture = 0,
 			y_residue = NA_real_,
 			dmy_total = bm[, i] * 1000,
-			pod_yield_ = NA_real_,
+			pod_yield = NA_real_,
 			planting_date = unname(sow_s[as.character(yrb[i])]),
 			harvest_date = NA_character_,
 			weeding_dates = unname(weed_s[as.character(yrb[i])])
@@ -268,12 +265,12 @@ Intercropping sorghum sp., cowpea and native evergreen woody shrub was tested du
 			year = yr_j,
 			plot_num = cop_plots,
 			date = cop_dt[j],
-			coppice_number_ = cnum,
-			coppice_dmy_ = cop_val[, j] * 1000
+			coppice_number = cnum,
+			coppice_dmy = cop_val[, j] * 1000
 		)
 		tmp <- merge(tmp, sh_key, by=c("year", "plot_num"), all.x=TRUE)
-		tmp <- tmp[!is.na(tmp$record_id) & !is.na(tmp$coppice_dmy_),
-			c("record_id", "trial_id", "plot_id", "date", "coppice_number_", "coppice_dmy_")]
+		tmp <- tmp[!is.na(tmp$record_id) & !is.na(tmp$coppice_dmy),
+			c("record_id", "trial_id", "plot_id", "date", "coppice_number", "coppice_dmy")]
 		dlong <- rbind(dlong, tmp)
 	}
 
@@ -301,5 +298,5 @@ Intercropping sorghum sp., cowpea and native evergreen woody shrub was tested du
 	)
 	wth <- wth[!is.na(wth$date), ]
 
-	carobiner::write_files(path, meta, d, long=dlong, wth=wth)
+	carobiner::write_files(path, meta, d, long=dlong, wth=wth, notes=notes)
 }

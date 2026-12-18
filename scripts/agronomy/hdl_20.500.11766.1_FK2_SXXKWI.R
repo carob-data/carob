@@ -1,34 +1,35 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Sorghum with undersown vetch. Grain yield is already kg/ha. Stover is t/ha and is stored as kg/ha. The dictionary does not say whether stover is fresh or dry.
-# Vetch forage is dry-matter yield in t/ha, stored as kg/ha in both yield and dmy_total with yield_moisture = 0 (do not set yield_moisture = 100 - DM% on a dry-matter yield). Sorghum grain has no moisture value.
-# Treatment 1 is sole sorghum (intercrops = "none"). Treatments 2 to 7 are sorghum with vetch. Row spacing is taken from the treatment text where it is stated.
-# The dictionary gives collection periods (March 2014 to February 2015, and March 2015 to January 2016), not exact planting/harvest dates, so only planting year ("2014", "2015") is set.
-# ICARDA-ARARI project on land degradation in north-western Ethiopia (Gumara-Maksegnit watershed, North Gondar, Amhara; approximate watershed coordinates imputed with geo_from_source = FALSE).
-
-## ISSUES
-# Coordinates are approximate for the Gumara-Maksegnit watershed (geo_from_source = FALSE); no sorghum grain moisture or exact planting/harvest dates in the raw files.
-# Sorghum stover (t/ha -> kg/ha) is stored in y_residue because fresh vs. dry is not stated.
-
-## MISSING
-# N_fertilizer, P_fertilizer, K_fertilizer, irrigated, harvest_date.
-
 ## NEW VARIABLES
 # intercrop_sowing_timing_: vetch sowing time relative to sorghum ("none", "simultaneous", "2 weeks after sorghum", "3 weeks after sorghum").
-
-## NOT PROCESSED
-# Head weight and head length are per-head measurements, not a per-hectare yield.
-# DataDictionary_ElementDescription.csv: documentation or a codebook, not an observation table.
-# DataDictionary_Introduction.csv: documentation or a codebook, not an observation table.
-# DataDictionary_UniqueIdentifier.csv: documentation or a codebook, not an observation table.
-
 
 carob_script <- function(path) {
 
 "
 Evaluation of undersowing vetch in sorghum for intensifying existing production systems. Data for the ICARDA project on land degradation in the highland dry areas of north-western Ethiopia. Year 1 is March 2014 to February 2015 and year 2 is March 2015 to January 2016.
+"
+
+issues <- "
+	Coordinates are approximate for the Gumara-Maksegnit watershed (geo_from_source = FALSE); no sorghum grain moisture or exact planting/harvest dates in the raw files.
+	Sorghum stover (t/ha -> kg/ha) is stored in y_residue because fresh vs. dry is not stated.
+"
+
+notes <- "
+	Sorghum with undersown vetch. Grain yield is already kg/ha. Stover is t/ha and is stored as kg/ha. The dictionary does not say whether stover is fresh or dry.
+	Vetch forage is dry-matter yield in t/ha, stored as kg/ha in both yield and dmy_total with yield_moisture = 0 (do not set yield_moisture = 100 - DM% on a dry-matter yield). Sorghum grain has no moisture value.
+	Treatment 1 is sole sorghum (intercrops = \"none\"). Treatments 2 to 7 are sorghum with vetch. Row spacing is taken from the treatment text where it is stated.
+	The dictionary gives collection periods (March 2014 to February 2015, and March 2015 to January 2016), not exact planting/harvest dates, so only planting year (\"2014\", \"2015\") is set.
+	ICARDA-ARARI project on land degradation in north-western Ethiopia (Gumara-Maksegnit watershed, North Gondar, Amhara; approximate watershed coordinates imputed with geo_from_source = FALSE).
+
+	MISSING
+	N_fertilizer, P_fertilizer, K_fertilizer, irrigated, harvest_date.
+
+	NOT PROCESSED
+	Head weight and head length are per-head measurements, not a per-hectare yield.
+	DataDictionary_ElementDescription.csv: documentation or a codebook, not an observation table.
+	DataDictionary_Introduction.csv: documentation or a codebook, not an observation table.
+	DataDictionary_UniqueIdentifier.csv: documentation or a codebook, not an observation table.
 "
 
 	uri <- "hdl:20.500.11766.1/FK2/SXXKWI"
@@ -132,5 +133,5 @@ Evaluation of undersowing vetch in sorghum for intensifying existing production 
 	)
 
 	d <- rbind(d1, d2)
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

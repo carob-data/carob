@@ -1,16 +1,14 @@
 # R script for "carob"
 
-# phenology from metadata:
-#V4-V5	6/22/2016
-#V7-V8	6/28/2016
-#V9-V10	7/1/2016
-#V11	7/6/2016
-#V-12	7/14/2016
 
 
 carob_script <- function(path) {
 
 "This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Chihuahua. (2022-07-06)"
+
+	notes <- "
+		phenology from metadata: V4-V5 6/22/2016, V7-V8 6/28/2016, V9-V10 7/1/2016, V11 7/6/2016, V-12 7/14/2016
+	"
 
 	uri <- "hdl:11529/10548722" 
 	group <- "agronomy"
@@ -73,5 +71,5 @@ carob_script <- function(path) {
 	d$yield_isfresh <- TRUE
 	d$yield_moisture <- 14 # Yield.at.14pct.hum_kg.ha
 
-	carobiner::write_files(path, meta, d, long=ndvi)
+	carobiner::write_files(path, meta, d, long=ndvi, notes=notes)
 }

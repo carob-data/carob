@@ -1,20 +1,18 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-
-# We introduced two new variables:
-# soil_mite: soil mite taxonomic name
-# soil_mite_abundance: soil mite abundance (individuals/m²)
-
-
-
 carob_script <- function(path) {
 
 "
 Data from: Effect of coupled reduced irrigation and nitrogen fertilizer on soil mite community composition in a wheat field
 
 Overuse of groundwater and nitrogen  fertilizer constitute a severe threat to crop production, thus, low inputs of irrigation  and nitrogen fertilizer were required in current ecological agriculture. The effects of combined reduced irrigation and nitrogen fertilizer addition on soil organism (e.g., mite) community and biodiversity remain poorly understood. We analyzed soil mite community composition, wheat grain yields, and soil characteristics in a ten-year manipulation experiment with two levels of irrigation (reduced irrigation and conventional irrigation) and five levels of nitrogen fertilizer (0, 70, 140, 210, 280 kg N ha-1). The study showed that reduced irrigation (20% reduction, from 280 to 220 mm) and nitrogen fertilizer (25% reduction, from 280 to 210 kg N ha-1) addition did not significantly influence soil mite community and wheat yields. The relative abundances of fungivore and predator showed negative quadratic relationships with wheat yields, while that of plant parasite was positive. The relationships between soil mite trophic groups and wheat yields revealed that we can elevated the impacts of reduced irrigation and nitrogen fertilizer addition from the perspective of soil fauna. The soil mite community composition was altered by soil abiotic factors prior to reduced irrigation and nitrogen fertilizer addition. On the whole, moderate reductions of irrigation and nitrogen fertilizer may not threaten to soil mite community and diversity or decrease crop production, on the contrary, it will benefit to the development of mite community and the sustainable agriculture.
+"
+
+issues <- "
+	We introduced two new variables:
+	soil_mite: soil mite taxonomic name
+	soil_mite_abundance: soil mite abundance (individuals/m²)
 "
 
 	uri <- "doi:10.5061/dryad.50dh670"
@@ -76,5 +74,5 @@ Overuse of groundwater and nitrogen  fertilizer constitute a severe threat to cr
 	d$yield_part <- "none"
 	d$K_fertilizer <- d$P_fertilizer <- as.numeric(NA)
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }

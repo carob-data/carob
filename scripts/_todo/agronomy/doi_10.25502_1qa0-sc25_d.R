@@ -1,26 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Same seedling comparison as the 2022 Murang'a trial, season 2 2023.
-# Githiga kale is in bunches. Jijenge amaranth and Njothi spinach are in kg.
-# HS = tray seedling, FP = ground seedling (dictionary). Farmer names are blank; row ID is the replicate.
-# Weekly harvests are July, August and September 2023 (week 1 and week 3). The file also has an HS/FP total, which was not mapped because it is the sum of those weeks (not checked plot by plot).
-# Bunch counts were not converted to kilograms. "1kg = ksh.35" in the dictionary was not applied.
-
-## ISSUES
-# No plot area, so these harvests are not kg/ha.
-# Exact village coordinates for Githiga, Jijenge and Njothi in Murang'a County are not in the file; Murang'a County centroid (-0.7210, 37.1526) used.
-# N/P/K and irrigation are not reported.
-
-## NOT PROCESSED
-# Farmers_name: empty.
-# HS_Total_Yield_in_Bunches, FP_Total_Yield_in_Bunches, HS_Total_Yield_in_Kg, FP_Total_Yield_in_Kg: period totals of the weekly columns.
-# dictionary.csv.
-
 ## NEW VARIABLES
-# seedling_type_: tray seedling or ground seedling.
-# harvest_weight_, harvest_bunches_, harvest_week_: see the 2022 script. Same meaning.
+# seedling_type: tray seedling (HS) or ground seedling (FP).
+# harvest_weight: weekly harvest in kg where the column says Kg.
+# harvest_bunches: weekly harvest in bunches where the column says Bunches.
+# harvest_week: 1 or 3, the week within the month.
 
 
 carob_script <- function(path) {
@@ -29,6 +14,20 @@ carob_script <- function(path) {
 RCI veg seedling trial data.Murange, Kenya season 2 2023
 
 WP1 of RCI to improve UPU crop productivity; assessment of tray vegetable seedling benefits
+"
+
+issues <- "
+	No plot area or bunch weight reported, so weekly harvests cannot be converted to kg/ha.
+"
+
+notes <- "
+	On-farm vegetable seedling trial (HS tray vs FP ground seedling) in Murang'a, Kenya, season 2 2023 (Githiga kale, Jijenge amaranth, Njothi spinach).
+	Weekly harvests (weeks 1 and 3 of Jul-Sep 2023) stored in long; dictionary \"1kg = ksh.35\" not applied as bunch weight or price.
+	Murang'a County centroid (-0.7210, 37.1526; geo_from_source = FALSE, geo_uncertainty = 15000 m) assigned (village GPS absent).
+	MISSING
+	plot_area, N/P/K fertilizer, irrigated, and exact planting/harvest dates are not reported.
+	NOT PROCESSED
+	Farmers_name (empty); HS_Total_Yield_* / FP_Total_Yield_* (period totals of weekly columns); dictionary.csv.
 "
 
 	uri <- "doi:10.25502/1qa0-sc25/d"
@@ -41,8 +40,8 @@ WP1 of RCI to improve UPU crop productivity; assessment of tray vegetable seedli
 		project = "RCI",
 		design = NA,
 		data_type = "on-farm experiment",
-		treatment_vars = "seedling_type_",
-		response_vars = "harvest_weight_;harvest_bunches_",
+		treatment_vars = "seedling_type",
+		response_vars = "harvest_weight;harvest_bunches",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -72,7 +71,7 @@ WP1 of RCI to improve UPU crop productivity; assessment of tray vegetable seedli
 					location = files$location[i],
 					crop = files$crop[i],
 					rep = as.integer(r$ID[j]),
-					seedling_type_ = c(HS="tray seedling", FP="ground seedling")[seed],
+					seedling_type = c(HS="tray seedling", FP="ground seedling")[seed],
 					treatment = c(HS="tray seedling", FP="ground seedling")[seed]
 				)
 				cn <- grep(paste0("^", seed, "_Week"), names(r), value=TRUE)
@@ -84,9 +83,9 @@ WP1 of RCI to improve UPU crop productivity; assessment of tray vegetable seedli
 					longs[[length(longs) + 1]] <- data.frame(
 						record_id = rid,
 						date = unname(month_date[mon]),
-						harvest_week_ = week,
-						harvest_weight_ = if (grepl("_Kg_", nm)) val else NA_real_,
-						harvest_bunches_ = if (grepl("Bunches", nm)) val else NA_real_
+						harvest_week = week,
+						harvest_weight = if (grepl("_Kg_", nm)) val else NA_real_,
+						harvest_bunches = if (grepl("Bunches", nm)) val else NA_real_
 					)
 				}
 			}
@@ -112,5 +111,5 @@ WP1 of RCI to improve UPU crop productivity; assessment of tray vegetable seedli
 	d$is_survey <- FALSE
 
 	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
-	carobiner::write_files(path, meta, d, long=long)
+	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

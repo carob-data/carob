@@ -1,34 +1,30 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm alternative cropping systems at Cooch Behar, 2015-16. The stat sheet names the country column Westbengal, so the country is India and adm1 is West Bengal.
-# The 2016-17 CSE-2017 sheet in this dataset names R-W-J as rice, wheat and jute, R-M as rice and maize, and R-L-J as rice, lentil and jute. Those letters are used for 2015-16.
-# Grain and seed yields are the GY columns, already t/ha, stored as kg/ha. Jute is stored as stems because the file does not say fiber or stick.
-# A season column of 0 t/ha with no crop letter is an empty season in a two-crop system, not a measured zero.
-
-## ISSUES
-# The letter B in R-L-B and R-M-B is not named in either workbook.
-# R-M-J rabi yields are about 0.6 t/ha at about 38 Rs/kg. R-M, which is labeled rice-maize, has rabi yields of about 6 t/ha. That rabi letter is not stored as maize.
-# No coordinates, fertilizer rates, planting dates, or grain moisture.
-# Author should georeference the Cooch Behar nodes.
-
 ## NEW VARIABLES
-# component_code_: one letter of the cropping-system code for this season.
-
-
-## NOT PROCESSED
-# 2015-16 Sheet1 and stat: pivot and a second copy of the same yields.
-# Prices, costs, and returns in AUD. Farm-gate price in Rs/kg is kept.
-# 2016-17 CSE-2017 and Cal-syst: costs and returns, no crop yield.
-# 2016-17 Incrop-17: maize q/bigha mixed with overall means and a second layout. Vegetable columns are returns, not yields.
-# 2016-17 tillage codes CT and ZT. They are not on the 2015-16 yield rows.
+# component_code: single-letter crop code for this season in the cropping-system label
+# cropping_system: full cropping-system treatment code (e.g. R-W-J, R-M, R-L-B)
 
 
 carob_script <- function(path) {
 
 "
 Farmer participatory on-farm trials with CA technologies comparing with farmersâ€™ practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory alternative cropping systems trials were conducted comparing to exiting systems and to find out suitable and more profitable cropping systems, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers.
+"
+
+	issues <- "
+	Letter \"B\" in R-L-B and R-M-B is undefined in both workbooks (crop left NA).
+	Letter \"M\" in R-M-J and R-M-B has ~0.6 t/ha rabi yield at ~38 Rs/kg (unlike ~6 t/ha maize in R-M); crop left NA (likely mustard).
+"
+
+	notes <- "
+	On-farm SRFSI alternative cropping-system trials in Cooch Behar, West Bengal, India (2015-16); Cooch Behar centroid (26.324, 89.448) assigned (geo_from_source = FALSE).
+	System letters (R = rice, W = wheat, M = maize in R-M, L = lentil, J = jute) taken from 2016-17 CSE-2017 sheet; jute yield_part mapped to \"stems\".
+	Yields t/ha x 1000 -> kg/ha; farm-gate price kept in INR/kg; zero-yield empty third-season cells in two-crop systems omitted.
+	MISSING
+	Fertilizer rates, exact planting/harvest dates, and grain moisture not reported.
+	NOT PROCESSED
+	2015-16 Sheet1 and stat (pivot/duplicate copies), AUD costs/returns, 2016-17 CSE-2017/Cal-syst (no yields), and 2016-17 Incrop-17 (mixed layouts, vegetable returns).
 "
 
 	uri <- "hdl:11529/10547998"
@@ -41,7 +37,7 @@ Farmer participatory on-farm trials with CA technologies comparing with farmersâ
 		project = "SRFSI",
 		design = NA,
 		data_type = "on-farm experiment",
-		treatment_vars = "cropping_system_",
+		treatment_vars = "cropping_system",
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -85,7 +81,7 @@ Farmer participatory on-farm trials with CA technologies comparing with farmersâ
 			plot_id = paste(farmer, sys),
 			season = sname[i],
 			treatment = sys,
-			component_code_ = letter,
+			component_code = letter,
 			crop = crop,
 			yield_part = yp,
 			yield = y * 1000,
@@ -101,8 +97,8 @@ Farmer participatory on-farm trials with CA technologies comparing with farmersâ
 	d <- carobiner::bindr(blocks[[1]], blocks[[2]], blocks[[3]])
 	d$record_id <- as.integer(seq_len(nrow(d)))
 
-	d$cropping_system_ <- d$treatment
+	d$cropping_system <- d$treatment
 	d$geo_uncertainty <- 15000
 	d$geo_source <- "gazetteer"
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

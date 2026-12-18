@@ -1,47 +1,49 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# 1. The control is "conventional practices in the study zone", but these practices (e.g. mineral
-#    fertilizer, fungicide schedule) are not described. OA_f3 = 0 for the control, so OM_amount is 0;
-#    N, P and K fertilizer are NA for the control. For the 12 organic treatments, no mineral fertilizer
-#    is assumed (organic agriculture trial), so N, P and K fertilizer are 0.
-# 2. Soil "K" is reported in meq/100g, but the values (68-190) are not plausible in that unit (maybe mg/kg).
-#    It is kept as soil_K_meq_ (as reported).
-# 3. Total N by depth is reported in mg/g, but the values (0.01-0.08; one "<0,01") are much too low for
-#    soils with 6-10% organic matter. Not processed.
-# 4. Base saturation (Bsat) is reported in meq/100g, but the values equal 100 * Sbas / CEC, so it is a
-#    percentage. Stored as soil_BS (%).
-# 5. Plants harvested (nPha) should be at most 16 (inner plants), but plot 20 has 19.
-# 6. The data dictionary gives FTY = (MTW + NoMTW) / 4.8 m2, but the FTY values equal
-#    (MTW + NoMTW + WDT) / 4.8 m2, i.e. they include damaged tubers. FTY is used as reported.
-
-## NOTES
-# 1. One variety (INIA 325 Poderosa). Factors: intercropping with faba bean (cv. Senorita) or not;
-#    the "Juego de Ruedas" decision support tool for fungicide application (disc / no disc), included
-#    in "treatment" (e.g. IN_DI_PM1); and poultry manure (1, 2, 4 t/ha). Split-split plot, 4 blocks.
-# 2. Intercropped plots are split into a potato and a faba bean record (same plot_id).
-#    Faba bean yield (FFBY, kg/ha, fresh weight) is used as reported; the plant part is not described.
-# 3. Potato yield is total fresh tuber yield (FTY, t/ha), including damaged tubers, from the 16 inner
-#    plants (2.4 x 2 m = 4.8 m2) of each 12 m2 plot. Marketable yield: tubers > 3 cm (MTY).
-# 4. yield_moisture is 100 - tuber dry matter content (DMCt, %), measured per plot.
-# 5. Soil samples per plot. Organic and total carbon were measured at 0-24 and 24-36 cm depth
-#    (in the "long" table); the other soil variables have no depth information.
-# 6. Coordinates and elevation of La Soledad are not in the data; they were provided by the
-#    contributor (geo_from_source = FALSE).
-# 7. The trial was in farmers' fields of the producers' association (confirmed by the contributor),
-#    so on_farm = TRUE.
-# 8. Not stated whether irrigated (rainy season, October-April), so "irrigated" is not included.
-# 9. Not processed: total and marketable equivalent yield (TEY, MEY; computed with prices),
-#    production cost, gross return, benefit-cost ratio, carbon footprint (Cool Farm Tool estimate),
-#    tuber uniformity, textural class codes other than the three listed, OM2 by depth (= 1.72 * OC).
-
 carob_script <- function(path) {
 
 "
 Dataset for: Organic agriculture trial in the locality of La Soledad, Chugay district, La Libertad - Peru (Second season 2023-2024)
 
 An experimental potato trial based on organic agriculture in the second season (October 25th, 2023 to April 16th, 2024) was conducted in a total area of 987 m2 with the support of the 'Asociación de Productores Agropecuarios y Semilleristas La Poderosa' of the locality of La Soledad, Chugay district, province of Sánchez Carrión, La Libertad. This trial, the improved potato variety INIA-325 Poderosa was used with a split-plit plot design considering three factors: crop intercropping (intercropping with faba bean, variety Señorita and no intercropping), use of a decision support system for fungicide application or 'Juego de Ruedas' (Disc and no disc) and the application of organic amendments (1, 2 and 4 t ha-1 of poultry manure). The combination of these factors generated a total of 12 treatments; and an additional control treatment (conventional practices in the study zone). Four replicates were established, with a total of 52 plots of 3x4 m2 each (distance between plant and furrow of 0.3 m and 1 m, respectively). The variables evaluated were: fresh tuber yield (t ha-1), dry matter content of tubers (%), cost-benefit ratio, carbon footprint (kg CO2e Total) and soil analysis.
+"
+
+issues <- "
+	1. The control is \"conventional practices in the study zone\", but these practices (e.g. mineral
+	   fertilizer, fungicide schedule) are not described. OA_f3 = 0 for the control, so OM_amount is 0;
+	   N, P and K fertilizer are NA for the control. For the 12 organic treatments, no mineral fertilizer
+	   is assumed (organic agriculture trial), so N, P and K fertilizer are 0.
+	2. Soil \"K\" is reported in meq/100g, but the values (68-190) are not plausible in that unit (maybe mg/kg).
+	   It is kept as soil_K_meq_ (as reported).
+	3. Total N by depth is reported in mg/g, but the values (0.01-0.08; one \"<0,01\") are much too low for
+	   soils with 6-10% organic matter. Not processed.
+	4. Base saturation (Bsat) is reported in meq/100g, but the values equal 100 * Sbas / CEC, so it is a
+	   percentage. Stored as soil_BS (%).
+	5. Plants harvested (nPha) should be at most 16 (inner plants), but plot 20 has 19.
+	6. The data dictionary gives FTY = (MTW + NoMTW) / 4.8 m2, but the FTY values equal
+	   (MTW + NoMTW + WDT) / 4.8 m2, i.e. they include damaged tubers. FTY is used as reported.
+"
+
+notes <- "
+	1. One variety (INIA 325 Poderosa). Factors: intercropping with faba bean (cv. Senorita) or not;
+	   the \"Juego de Ruedas\" decision support tool for fungicide application (disc / no disc), included
+	   in \"treatment\" (e.g. IN_DI_PM1); and poultry manure (1, 2, 4 t/ha). Split-split plot, 4 blocks.
+	2. Intercropped plots are split into a potato and a faba bean record (same plot_id).
+	   Faba bean yield (FFBY, kg/ha, fresh weight) is used as reported; the plant part is not described.
+	3. Potato yield is total fresh tuber yield (FTY, t/ha), including damaged tubers, from the 16 inner
+	   plants (2.4 x 2 m = 4.8 m2) of each 12 m2 plot. Marketable yield: tubers > 3 cm (MTY).
+	4. yield_moisture is 100 - tuber dry matter content (DMCt, %), measured per plot.
+	5. Soil samples per plot. Organic and total carbon were measured at 0-24 and 24-36 cm depth
+	   (in the \"long\" table); the other soil variables have no depth information.
+	6. Coordinates and elevation of La Soledad are not in the data; they were provided by the
+	   contributor (geo_from_source = FALSE).
+	7. The trial was in farmers' fields of the producers' association (confirmed by the contributor),
+	   so on_farm = TRUE.
+	8. Not stated whether irrigated (rainy season, October-April), so \"irrigated\" is not included.
+	9. Not processed: total and marketable equivalent yield (TEY, MEY; computed with prices),
+	   production cost, gross return, benefit-cost ratio, carbon footprint (Cool Farm Tool estimate),
+	   tuber uniformity, textural class codes other than the three listed, OM2 by depth (= 1.72 * OC).
 "
 
 	uri <- "doi:10.21223/TIOWXR"
@@ -174,5 +176,5 @@ An experimental potato trial based on organic agriculture in the second season (
 	d$elevation <- 3027
 	d$geo_from_source <- FALSE
 
-	carobiner::write_files(path, meta, d, long=long)
+	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

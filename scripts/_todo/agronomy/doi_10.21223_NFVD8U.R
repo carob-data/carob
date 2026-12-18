@@ -1,35 +1,29 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Values below the ICP-OES detection limit (e.g. "< 0.3", "< 0.07", "< 5", "< 1", "< 0.1", "< 0.5", "< 0.6" mg/kg DW) are set to 0 per CIP fieldbook Notes rule_8; Cr, Se, Pb, and Co were below detection in all samples.
-# Inorganic NPK fertilizer nutrient rates and organic guano application rates are not reported (N/P/K_fertilizer = 0 for guano plots and NA for NPK plots).
-# Installation sheets list "Two-way Factorial Design" with 12 reps and 2 treatments, whereas the data follow a 3-way factorial (3 varieties x 3 tillage methods x 2 fertilizers x 4 reps = 72 plots per site).
-# Raw Minerals/VitaminC data sheets list Province = Huancavelica and District = Vilca for Ccasapata (and District = Vilca in Minerals for Santa Rosa), conflicting with the Minimal/Identification sheets and source coordinates (GADM: Acobamba/Paucara for Ccasapata; Huancavelica/Huancavelica for Santa Rosa).
-# Traditional Andean tillage treatments (Barbecho, Chacma, Chiwa) are mapped to terminag land_prep_method ("conventional", "reduced tillage", "minimum tillage") while preserving the original names in treatment.
-
-## MISSING
-# yield, irrigated
-
-## NOTES
-# Excel workbooks (.xls) are used instead of the .txt exports because the .txt files strip "<" from below-detection strings (turning e.g. "< 0.3" into "0.30") and 01_Fieldbook_TMIN200611_CCASAP_Tillaje.txt omits the last 11 mineral columns (Ti through Ni).
-# Fresh-weight mineral columns (mg/100g FW) and dry-weight ascorbic acid (mg/100g DW) are omitted as exact algebraic conversions of the primary DW mineral and FW vitamin C measurements (per 06_Data_Dictionary.txt).
-# yield_moisture is computed from the TMIN mineral subsample dry matter (100 - DM%); the TVIT vitamin C sheets report a separate subsample DM% differing by ~1.3 percentage points on average.
-
-## NOT PROCESSED
-# 01_Fieldbook_*.txt through 04_Fieldbook_*.txt: lossy exports of the .xls Minerals and VitaminC sheets.
-# 05_Material_list.txt and Material List sheets: 3-variety crosswalk only (all info already in Minerals/VitaminC sheets).
-# 06_Data_Dictionary.txt, Summary by clone, Lists, Notes, Minerals (2), VitaminC (2), original sheets: documentation, summaries, and unformatted duplicates.
-# TVIT Percentage Dry matter(%): separate vitamin C subsample dry matter (used only to derive redundant Ascorbic acid DW).
-# Breeder Code or Collecting Number, Code laboratory: administrative lab/breeder IDs (Code laboratory used to verify 1:1 TMIN-TVIT merge).
-
-
 carob_script <- function(path) {
 
 "
 Dataset for: Micronutrient Concentration Assessment in Potato Varieties with Varied Tillage Treatments in Huancavelica, 2006
 
 A micronutrient analysis was conducted on iron, zinc, and vitamin C using three potato varieties: Canchan, Peruanita, and Suytu shiri. This was done under a factorial design with three tillage treatments: Barcheccho, Chacma, and Chiwa, and two fertilizer treatments: guano and NPK, in the Ccasapata and Santa Rosa locality in the Huancavelica region.
+"
+
+	issues <- "
+	Installation sheets state Two-way Factorial Design (12 reps, 2 treatments), whereas data are a 3-way factorial (3 varieties x 3 tillage x 2 fertilizers x 4 reps).
+	Raw Minerals/VitaminC sheets list Huancavelica/Vilca, conflicting with Minimal/Identification sheets and source coordinates (GADM Acobamba/Paucara for Ccasapata; Huancavelica/Huancavelica for Santa Rosa).
+"
+
+	notes <- "
+	Excel workbooks (.xls) used over lossy .txt exports (which strip '<' below-detection prefixes and drop 11 minerals in Ccasapata).
+	Below-detection ICP-OES strings set to 0 per CIP fieldbook Notes rule_8 (Cr, Se, Pb, Co below detection in all samples).
+	Andean tillage (Barbecho, Chacma, Chiwa) mapped to conventional, reduced tillage, and minimum tillage (originals kept in treatment).
+	DW minerals converted mg/kg -> mg/g; yield_moisture from TMIN subsample DM%; redundant FW minerals and DW ascorbic acid omitted.
+	MISSING
+	yield, irrigated, on_farm; NPK and guano application rates.
+	NOT PROCESSED
+	01_Fieldbook_*.txt through 04_Fieldbook_*.txt (lossy exports); 05_Material_list.txt, 06_Data_Dictionary.txt, summary/duplicate sheets.
+	TVIT Percentage Dry matter(%); Breeder Code or Collecting Number, Code laboratory (used for TMIN-TVIT merge).
 "
 
 	uri <- "doi:10.21223/NFVD8U"
@@ -48,7 +42,7 @@ A micronutrient analysis was conducted on iron, zinc, and vitamin C using three 
 		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 3.1 Pro",
-		carob_date = "2026-12-10",
+		carob_date = "202?-??-??",
 		carob_completion = 95,
 		carob_effort = 0
 	)
@@ -192,8 +186,7 @@ A micronutrient analysis was conducted on iron, zinc, and vitamin C using three 
 	)
 
 	d <- rbind(d1, d2)
-	d$on_farm <- NA
 	d$is_survey <- FALSE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

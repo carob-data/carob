@@ -1,41 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Africa RISING cereal-legume trials. Five workbooks. SAS sheets are the same measurements laid out for analysis and were not read.
-# 002 Upper West rotation (Goriyiri, Pase), 2014-2015. Varieties on the label, one per crop: maize Omankwa, groundnut CRI Azivivi, cowpea Songotra, soybean Jenguma.
-# In RAW 2014 the grain, stover, biomass and plant-count columns are paired: kilograms (or count) then per hectare. The per-hectare column was used. It matches kg * 10000/6.75, so the 2014 harvest area is 6.75 m2. RAW 2015 stores kilograms only; the same 6.75 m2 was applied. The Year column in RAW 2014 is 1, not a calendar year; the sheet name was used.
-# 003 and 004 are strip trials. 003 (2014) already has "/ha" columns (harvest area on the label is 7.5 m2). 004 stores a raw column and a per-hectare column under duplicated names; the larger of the pair was used as kg/ha.
-# 005 Upper West strip trial. Label harvest areas are 7.5 m2 (maize) and 4.0 m2 (legumes). In 2014 the per-hectare columns were used (MYD second column, CYDH, GYDH), and only where the kilogram column is filled. In 2015 those per-hectare columns are empty, so kilograms were divided by the label areas.
-# 001 is a stack of on-farm forms whose banners say Ntcheu and Dedza, Malawi (Kandeu, Linthipe, Golomoti, Nsipe), not northern Ghana. Country is Malawi for that file. Grain kg was divided by 3.75 m2, which is stated on the first form ("3 row x 5 m"). The "grain yield/ha" column on that first form equals stover kg x 10000 and was not used. A repeated form in columns 13-23 of some farmers was not read.
-# Strip and rotation plots with two component yields were split into one row per crop. treatment keeps the system (sole maize, 2 maize : 2 cowpea, and so on).
-# Authors in the Dataverse record: IITA, Ministry of Food and Agriculture (Ghana), and Savanna Agricultural Research Institute (Ghana). The organization vocabulary uses GMOFA for the ministry. Its SARI code is Selian Agricultural Research Institute (Tanzania), so the Ghana institute is named only in ISSUES.
-
-## ISSUES
-# Ghana communities and Malawi EPAs georeferenced via gazetteer (geo_from_source = FALSE); verify small village coordinates (especially GUO in Upper West and Malawi sections).
-# Ghana's Savanna Agricultural Research Institute is a co-author. It was not added to data_organization because the vocabulary code SARI is Selian Agricultural Research Institute. The ministry is stored as GMOFA.
-# File 002 treatment codes 1-8 are not defined. The label lists crops next to those numbers, but several codes are "MAIZE". treatment is "code N"; the crop column is the crop measured that year. Asterisks in the 2015 yield cells were read as missing.
-# 2015 community "GUO" is not on the 2014 label. Code 1 was read as Goriyiri and 2 as Pase.
-# File 003 header says REGION: NORTHERN, but Kassena Nankana and Bongo are in Ghana's Upper East (mapped to adm1 = "Upper East").
-# File 004 writes the first community as "Cheyoli No.2" in 2014 and "Cheyohi No2" in 2015. Both spellings were kept.
-# File 005 2015 has no district column, and its per-hectare yield columns are empty. Kilograms were converted with the label areas (maize 7.5 m2, legumes 4.0 m2).
-# File 001 area 3.75 m2 is printed only on the first form. Later forms say only "WEIGHT (KG)". Confirm the area did not change. Also confirm the right-hand copy of some forms is a duplicate. Some scaled yields are very high (maize about 32 t/ha, soybean about 20 t/ha, cowpea about 19 t/ha) and were left as recorded.
-# NPK and compost rates are not given. N, P and K are 0 only for treatments whose name is a control without a "+" . "Mz + NPK" stays NA.
-# Stover and biomass freshness is not stated (stored as fwy_residue / fwy_total).
-# File 003 plant counts are tens of plants, while the label says No./ha. Density was count / 7.5 m2. The same assumption was used where a per-hectare plant column was absent.
-# Harvest index was not mapped: in file 003 it is not 100 x yield / biomass.
-
-## NOT PROCESSED
-# SAS 2014, SAS 2015, SAS, ALL Yrs SAS, For SAS, Sheet2 of file 001: analysis copies or empty.
-# Cob and pod weights, where grain yield per hectare was already present.
-# LNDSV in file 004 2015: not defined in the label read here.
-# Farmer estimated or total-grain columns (TGYD) that add the component yields.
-# AEDO names. Hosting-farmer number is in trial_id, not a person's name (the name cell is empty).
-
 ## NEW VARIABLES
-# cropping_system_: cropping system / strip / rotation treatment description
-# epa_: Malawi extension planning area (Kandeu, Linthipe, Golomoti, Nsipe).
-# land_equivalent_ratio_: LER column in the 2015 northern strip sheet. Repeated on each component row of the plot.
+# cropping_system: cropping system, strip, or rotation treatment description
+# epa: Malawi Extension Planning Area (Kandeu, Linthipe, Golomoti, Nsipe)
+# land_equivalent_ratio: land equivalent ratio (LER) from 2015 northern strip sheet (ratio, repeated per component crop)
 
 
 carob_script <- function(path) {
@@ -44,6 +13,24 @@ carob_script <- function(path) {
 Africa RISING - A Two Year Cereal Legume in Northern Ghana
 
 This study contains data from different cereal legume rotation systems in northern Ghana.   About the project   Project title: A Two Year Cereal Legume Rotation in Northern Ghana   Project abstract   This project compares different cereal legume rotation systems and determines farmers' preferences.  Project website:    http://africa-rising.net/where-we-work/west-africa/   Project start date: 01/06/2015   Project end date : 11/01/2015
+"
+
+	issues <- "
+	File 002 treatment codes 1-8 are undefined in label (several listed as \"MAIZE\"); kept as \"code N\".
+	File 001 (Malawi) 3.75 m2 harvest area is printed only on first form; confirm area for later forms, right-hand copies, and very high scaled yields (maize ~32 t/ha, soybean ~20 t/ha).
+	File 003 plant counts are tens of plants despite \"No./ha\" label (divided by 7.5 m2); harvest index omitted (inconsistent with yield/biomass).
+	Verify small village coordinates (especially GUO in Upper West, absent from 2014 label, and Malawi sections).
+"
+
+	notes <- "
+	Africa RISING cereal-legume rotation and strip trials across northern Ghana (files 002-005) and Ntcheu/Dedza, Malawi (file 001), 2013-2015.
+	Strip/rotation plots split to one row per crop; 2015 per-plot kg converted using label areas (6.75 m2 in 002; 7.5 m2 maize / 4.0 m2 legumes in 005).
+	File 003 header says Northern Region, mapped to Upper East (Kassena Nankana, Bongo); Cheyoli No.2 / Cheyohi No2 spellings kept; stover/biomass stored as fresh.
+	NPK set to 0 only for unfertilized controls; Ghana SARI omitted from data_organization (terminag \"SARI\" is Tanzania); georeferenced via gazetteer (geo_from_source = FALSE).
+	MISSING
+	NPK and compost rates (fertilized treatments left NA), exact planting/harvest dates, and grain moisture (except file 001) not reported.
+	NOT PROCESSED
+	SAS analysis sheets and Sheet2 of file 001; cob/pod weights where grain yield/ha exists; undefined LNDSV (004 2015); total-grain TGYD sums; AEDO names.
 "
 
 	uri <- "doi:10.7910/dvn/ycmmvk"
@@ -56,14 +43,13 @@ This study contains data from different cereal legume rotation systems in northe
 		project = "Africa RISING",
 		design = NA,
 		data_type = "on-farm experiment",
-		treatment_vars = "cropping_system_",
+		treatment_vars = "cropping_system",
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Cursor Grok 4.7",
 		carob_completion = 55,
-		carob_effort = 0,
-		notes = NA
+		carob_effort = 0
 	)
 
 	f <- function(bn) ff[basename(ff) == bn][1]
@@ -95,7 +81,7 @@ This study contains data from different cereal legume rotation systems in northe
 	base_row <- function(n) {
 		data.frame(
 			country=rep(NA_character_, n), adm1=rep(NA_character_, n), adm2=rep(NA_character_, n),
-			location=rep(NA_character_, n), epa_=rep(NA_character_, n), trial_id=rep(NA_character_, n),
+			location=rep(NA_character_, n), epa=rep(NA_character_, n), trial_id=rep(NA_character_, n),
 			planting_date=rep(NA_character_, n), rep=rep(NA_integer_, n), plot_id=rep(NA_character_, n),
 			treatment=rep(NA_character_, n), crop=rep(NA_character_, n), variety=rep(NA_character_, n),
 			yield=rep(NA_real_, n), yield_part=rep(NA_character_, n), yield_moisture=rep(NA_real_, n),
@@ -103,7 +89,7 @@ This study contains data from different cereal legume rotation systems in northe
 			plant_density=rep(NA_real_, n), maturity_days=rep(NA_real_, n), flowering_days=rep(NA_real_, n),
 			tassling_days=rep(NA_real_, n),
 			plot_area=rep(NA_real_, n), N_fertilizer=rep(NA_real_, n), P_fertilizer=rep(NA_real_, n),
-			K_fertilizer=rep(NA_real_, n), land_equivalent_ratio_=rep(NA_real_, n)
+			K_fertilizer=rep(NA_real_, n), land_equivalent_ratio=rep(NA_real_, n)
 		)
 	}
 
@@ -151,7 +137,7 @@ This study contains data from different cereal legume rotation systems in northe
 			row$country <- "Malawi"
 			row$adm2 <- carobiner::fix_name(district, "title")
 			row$location <- carobiner::fix_name(section, "title")
-			row$epa_ <- carobiner::fix_name(epa, "title")
+			row$epa <- carobiner::fix_name(epa, "title")
 			row$trial_id <- paste("MW", district, epa, farmer, sep="_")
 			row$rep <- as.integer(num(a))
 			row$plot_id <- as.character(trimws(as.character(x[i, 2])))
@@ -326,7 +312,7 @@ This study contains data from different cereal legume rotation systems in northe
 			out$tassling_days <- if (crop == "maize") tass[keep] else rep(NA_real_, sum(keep))
 			out$flowering_days <- if (crop != "maize") tass[keep] else rep(NA_real_, sum(keep))
 			out$plot_area <- 7.5
-			out$land_equivalent_ratio_ <- ler[keep]
+			out$land_equivalent_ratio <- ler[keep]
 			out
 		}
 		rbind(
@@ -402,7 +388,7 @@ This study contains data from different cereal legume rotation systems in northe
 
 	d <- rbind(d1, d2, d3, d4, d5)
 	d <- d[!is.na(d$crop), ]
-	d$cropping_system_ <- d$treatment
+	d$cropping_system <- d$treatment
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 
@@ -441,7 +427,7 @@ This study contains data from different cereal legume rotation systems in northe
 	d$longitude[okg] <- geo_gh$longitude[ig[okg]]
 	d$geo_uncertainty[okg] <- geo_gh$geo_uncertainty[ig[okg]]
 
-	im <- match(tolower(trimws(d$epa_)), geo_mw$epa_key)
+	im <- match(tolower(trimws(d$epa)), geo_mw$epa_key)
 	okm <- d$country == "Malawi" & !is.na(im)
 	d$adm1[okm] <- geo_mw$adm1_mw[im[okm]]
 	d$latitude[okm] <- geo_mw$latitude[im[okm]]
@@ -453,5 +439,5 @@ This study contains data from different cereal legume rotation systems in northe
 	# Fresh only where a moisture percent was recorded with the weight (file 001).
 	d$yield_isfresh <- ifelse(!is.na(d$yield_moisture), TRUE, NA)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

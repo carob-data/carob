@@ -1,30 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Multi-year groundnut reference-collection trials under full irrigation (WW) and water stress (WS) in India (ICRISAT Patancheru) and Niger (ICRISAT Sahelian Center, Sadore), 2008-2013.
-# Each sheet has a plot-level table on the left. Genotype-mean summary blocks on the right/bottom ("mean non-sensitive") are excluded.
-# Pod and haulm weights in g/m2 are multiplied by 10 to kg/ha. Where column headers specify DW, haulm is mapped to dmy_residue and yield_moisture = 0 (yield_isfresh = FALSE); otherwise fwy_residue and moisture unknown.
-# On HT sheets, "old-wrong" and "weight / 2m2" columns are skipped in favor of "Correct data" g/m2 columns.
-# Plants per m2 are multiplied by 10000 to plants/ha. WW is irrigated (TRUE); WS is not irrigated (FALSE) with stress = "drought". Row-level ww/ws overrides the sheet name (the 2012 WW sheet contains both).
-# Estimated station coordinates added for ICRISAT Patancheru (17.511, 78.275) and ICRISAT Sahelian Center Sadore (13.237, 2.281) with geo_from_source = FALSE and geo_uncertainty = 2000 m.
-
-## ISSUES
-# Sheet code SC denotes ICRISAT Sahelian Center (Sadore, Niger); non-SC sheets denote ICRISAT Patancheru, India (inferred from ICRISAT groundnut reference-collection trials in India and Niger).
-# Sheet suffix HT is not defined in the workbook (kept in trial_id).
-# One WS-SC 2008 pod weight is -3 g/m2 (ICG 1274) and nine SC 2008 haulm weights are negative; kept as recorded.
-# WW-SC 2009 pod weights reach ~1233 g/m2 (~12.3 t/ha); kept as recorded.
-# ~590 plot rows have NA pod yield; plant density is 0 on a few plots and 3882500 plants/ha for ICG 928 (WS 09-10 rep 2); one shelling percentage is ~100%. Kept as recorded.
-# Fertilizer rates and calendar harvest dates are not reported.
-
-## NOT PROCESSED
-# Right-hand and lower blocks of genotype means ("mean non-sensitive").
-# Columns marked old-wrong, weight/2m2, or g/plot where g/m2 (or DW/m2) columns are present.
-# 2013-14: No of plants (ambiguous area), SS pod/seed numbers, total seed/haulm/pod weights (DW/m2 columns used).
-# Row, Sno, Genoid layout indexes; unlabeled 1.875 factor.
-
 ## NEW VARIABLES
-# seed_yield_: groundnut kernel yield (kg/ha) on the 2012 SC-HT sheets that report seed g/m2 alongside pod yield.
+# seed_yield: groundnut kernel yield (kg/ha) on the 2012 SC-HT sheets that report seed g/m2 alongside pod yield
 
 
 carob_script <- function(path) {
@@ -33,6 +11,21 @@ carob_script <- function(path) {
 Multi-year assessment of Groundnut reference collection in field conditions (water stress and full irrigation) in Niger and India
 
 Yield and agronomic trait assessment
+"
+
+	issues <- "
+	Sheet suffix HT is undefined in the workbook (kept in trial_id).
+	Suspected raw-data anomalies kept as reported: negative pod (-3 g/m2) and 9 negative haulm weights in SC 2008, plant_density 3,882,500 plants/ha (ICG 928 WS 09-10), shelling ~100%, and WW-SC 2009 pod weights up to 12.3 t/ha.
+"
+
+	notes <- "
+	Multi-year groundnut reference-collection trials (WW/WS, 2008-2013) at ICRISAT Patancheru (non-SC sheets) and Sadore, Niger (SC sheets).
+	Assigned station coordinates for Patancheru (17.511, 78.275) and Sadore (13.237, 2.281; geo_from_source = FALSE, geo_uncertainty = 2000 m).
+	Pod and haulm g/m2 * 10 -> kg/ha (DW sheets to dmy_residue/yield_moisture = 0, others to fwy_residue); skipped old-wrong/2m2 columns; ~590 NA pod yields and 0 plant_density kept.
+	MISSING
+	N_fertilizer, P_fertilizer, K_fertilizer, harvest_date; yield_moisture on non-DW sheets.
+	NOT PROCESSED
+	Right-hand/lower genotype-mean blocks; old-wrong, weight/2m2, and g/plot columns; 2013-14 ambiguous No of plants and SS pod/seed counts; layout indexes.
 "
 
 	uri <- "doi:10.21421/D2/BQV1XO"
@@ -211,7 +204,7 @@ Yield and agronomic trait assessment
 			fwy_residue = if (dry) rep(NA_real_, n) else haulm * 10,
 			dmy_residue = if (dry) haulm * 10 else rep(NA_real_, n),
 			shelling_percentage = shell,
-			seed_yield_ = to_num(col(i_seed)[ok]) * 10
+			seed_yield = to_num(col(i_seed)[ok]) * 10
 		)
 	}
 
@@ -225,5 +218,5 @@ Yield and agronomic trait assessment
 	d$block_id[!nzchar(d$block_id)] <- NA_character_
 	d$plot_id[!nzchar(d$plot_id)] <- NA_character_
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

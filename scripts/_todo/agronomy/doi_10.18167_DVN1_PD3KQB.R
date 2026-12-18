@@ -1,49 +1,28 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Agroforestry parkland study (DeSIRA INNOVACC project) on maize and cotton in northern Cameroon (2023-2024) across two parkland models: Faidherbia albida-dominated parklands at Langui and Djiddé, and a mixed-species parkland at Bamé (Daniellia oliveri, Prosopis africana, Senna siamea, Vitellaria paradoxa, Faidherbia albida).
-# Coordinates, elevation, soil type, soil texture, tree density (trees/ha), and crop rotation ("maize;cotton") are from site_description.csv (Langui 9°08'N 13°06'E, 190 m, Lixisol, loamy sand; Djiddé 9°21'N 13°39'E, 190 m, Luvisol, sandy loam; Bamé 9°04'N 13°35'E, 252 m, Lixisol, loamy sand).
-# Crop measurements are recorded at three radial positions from the tree trunk: 0.5r (under canopy), 2.5r, and 5r (outside canopy).
-# Yield columns are in kg/ha. In Faidherbia maize 2023, total_biomass_kg_ha has values 1.46-13.14 (clearly t/ha next to grain yields of 191-5541 kg/ha) and is multiplied by 1000; in Mixed parkland maize 2024, values are 1133-5759 (already kg/ha). Cotton Density_at_harvest (1.46-4.38 plants/m2) is multiplied by 10000 for plant_density.
-# Cotton yield is seed cotton (with ginning_outturn_ around 38-42%); yield_part is set to "lint" for lack of a "seed cotton" term in terminag.
-# Soil mineral nitrogen (soil_NH4, soil_NO3, soil_N in mg/kg from soil_nutrient.xlsx), tree height and crown radius (trees_characteristics.xlsx), and cotton HVI fiber quality (fiber_quality.xlsx) are joined onto wide d.
-# Repeated 60- and 90-DAP plant height and SPAD readings (column names SPAD_60/SPAD_90 used over swapped dictionary labels) plus multi-depth monthly soil water (% AWC at 20 and 40 cm from soil_water.xlsx) are stored in long linked via record_id.
-# Daily microclimate (tmin, tmax, temp, rhmn, rhmx, rhum from microclimate.xlsx temperature_and_humidity sheets) is passed via wth.
-
-## ISSUES
-# Three empty trailing rows in Faidherbia data_cotton.xlsx (all NA) are dropped; one Faidherbia maize plot has NA yield.
-# Mineral fertilizer rates (N, P, K) are not reported (fertilisation_levels contains site names in Faidherbia maize and integer codes in Mixed cotton without a codebook); triggers missing variables for N/P/K_fertilizer and yield_moisture.
-# In Mixed parkland cotton 2023, a few rows have emergence_date recorded earlier than sowing_date (e.g., 2023-06-10 vs 2023-06-14); kept as recorded.
-# Faidherbia maize 2023 has no sowing or harvest dates in the sheet (planting_date set to "2023", harvest_date is NA).
-# Some soil_NH4 and soil_NO3 readings are 0 mg/kg (< terminag valid_min of 0.01); kept as measured.
-# Microclimate solar radiation sheet has no unit and rain is only an A/P presence flag, so neither is included in wth.
-
 ## NEW VARIABLES
-# parkland_type_: parkland model ("Faidherbia albida dominated" or "mixed species")
-# tree_species_: parkland shade tree species
-# tree_height_: height of the sampled parkland tree (m)
-# tree_crown_radius_: crown radius of the sampled parkland tree (m)
-# plot_position_: radial distance from tree trunk in crown radii ("0.5r", "2.5r", "5r")
-# plot_distance_: physical distance from tree trunk (m)
-# boll_density_: cotton boll density at harvest (bolls/m2)
-# boll_weight_: mean cotton boll weight (g)
-# ginning_outturn_: cotton ginning out-turn percentage (%)
-# leaf_area_: measured plant leaf area (cm2)
-# leaf_dry_mass_: measured plant leaf dry mass (g)
-# SLA_: specific leaf area (cm2/g)
-# fiber_SCI_: HVI spinning consistency index
-# fiber_micronaire_: HVI cotton micronaire
-# fiber_length_: HVI cotton fiber length (mm)
-# fiber_strength_: HVI cotton fiber strength (g/tex)
-# fiber_elongation_: HVI cotton fiber elongation (%)
-# soil_water_awc_: soil water content as percent of available water capacity (% AWC)
+# parkland_type: parkland model ("Faidherbia albida dominated" or "mixed species")
+# tree_species: parkland shade tree species
+# tree_height: height of the sampled parkland tree (m)
+# tree_crown_radius: crown radius of the sampled parkland tree (m)
+# plot_position: radial distance from tree trunk in crown radii ("0.5r", "2.5r", "5r")
+# plot_distance: physical distance from tree trunk (m)
+# boll_density: cotton boll density at harvest (bolls/m2)
+# boll_weight: mean cotton boll weight (g)
+# ginning_outturn: cotton ginning out-turn percentage (%)
+# leaf_area: measured plant leaf area (cm2)
+# leaf_dry_mass: measured plant leaf dry mass (g)
+# SLA: specific leaf area (cm2/g)
+# fiber_SCI: HVI spinning consistency index
+# fiber_micronaire: HVI cotton micronaire
+# fiber_length: HVI cotton fiber length (mm)
+# fiber_strength: HVI cotton fiber strength (g/tex)
+# fiber_elongation: HVI cotton fiber elongation (%)
+# soil_water_awc: soil water content as percent of available water capacity (% AWC)
 
-## NOT PROCESSED
-# raw_data/ duplicate copy of data_raw/ workbooks inside agroforestry_data.tar.
-# data_cotton.xlsx: number_of_inter_nodes, Number_of_the_first_fruiting_branch, Number_of_fruiting_branch, Number_of_leaf_at_harvest.
-# fiber_quality.xlsx: MI, UI_%, SFI_0.5inch, reflectance_of_the_fiber, yellow_index, CGrd_upland, Tr Cnt, Tr Ar.
-# microclimate.xlsx: solar radiation sheet (no unit stated) and rain A/P presence flag.
+## NEW VALUES
+# yield_part: seedcotton (un-ginned seed cotton)
 
 
 carob_script <- function(path) {
@@ -52,6 +31,25 @@ carob_script <- function(path) {
 Assessing the impact of agroforestry trees species on microclimate, fiber quality, maize and cotton productivity in the north Cameroon
 
 This dataset describes how different tree species (monospecific vs. mixed) influence microclimate regulation, soil properties, crop productivity, and fiber quality. It includes microclimatic, agronomic, and fiber quality data collected under and outside the tree canopy across different parkland models. This dataset is part of the [DeSIRA INNOVACC](https://capacity4dev.europa.eu/info/innovacc-cameroun_en) Project.
+"
+
+	issues <- "
+	In Mixed parkland cotton 2023, some emergence_date values precede sowing_date (e.g. 2023-06-10 vs 2023-06-14); kept as recorded.
+	fertilisation_levels contains site names in Faidherbia maize and uncoded integers in Mixed cotton; N/P/K_fertilizer omitted.
+"
+
+	notes <- "
+	Agroforestry parkland study (DeSIRA INNOVACC, 2023-2024) on maize and cotton at Langui, Djiddé, and Bamé, northern Cameroon.
+	Coordinates, elevation, soil type/texture, tree density, and maize-cotton rotation are from site_description.csv; plots sampled at 0.5r, 2.5r, 5r.
+	Faidherbia maize 2023 total_biomass_kg_ha is in t/ha (1.46-13.14) and multiplied by 1000; cotton Density_at_harvest converted plants/m2 to plants/ha.
+	Cotton yield is un-ginned seed cotton (ginning_outturn 38-42%), coded yield_part = seedcotton; 3 blank trailing cotton rows dropped, 1 maize NA yield kept.
+	Faidherbia maize 2023 lacks exact dates (planting_date = 2023, harvest_date NA); zero soil_NH4/NO3 readings kept as measured.
+	Long table stores 60/90-DAP plant height and SPAD (column names used over swapped dictionary labels) plus 20/40 cm monthly soil water; microclimate in wth.
+	MISSING
+	N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture; Faidherbia maize 2023 sowing and harvest dates.
+	NOT PROCESSED
+	raw_data/ (duplicate of data_raw/ inside tar); data_cotton.xlsx node/branch/leaf counts; secondary fiber_quality.xlsx columns.
+	microclimate.xlsx: solar radiation (no unit stated) and rain A/P presence flag.
 "
 
 	uri <- "doi:10.18167/DVN1/PD3KQB"
@@ -64,7 +62,7 @@ This dataset describes how different tree species (monospecific vs. mixed) influ
 		project = "DeSIRA INNOVACC",
 		design = NA,
 		data_type = "on-farm experiment",
-		treatment_vars = "tree_species_;plot_position_",
+		treatment_vars = "tree_species;plot_position",
 		response_vars = "yield;dmy_total;plant_height;SPAD;seed_weight",
 		notes = NA,
 		carob_contributor = NA,
@@ -84,7 +82,7 @@ This dataset describes how different tree species (monospecific vs. mixed) influ
 	site <- data.frame(
 		key = c("langui", "djidde", "bame"),
 		location = c("Langui", "Djiddé", "Bamé"),
-		parkland_type_ = c("Faidherbia albida dominated", "Faidherbia albida dominated", "mixed species"),
+		parkland_type = c("Faidherbia albida dominated", "Faidherbia albida dominated", "mixed species"),
 		tree_density = c(30, 33, 20),
 		latitude = c(9 + 8/60, 9 + 21/60, 9 + 4/60),
 		longitude = c(13 + 6/60, 13 + 39/60, 13 + 35/60),
@@ -174,21 +172,21 @@ This dataset describes how different tree species (monospecific vs. mixed) influ
 			yr = yr,
 			plot_number = pnum,
 			tree_number = tnum,
-			tree_species_ = tree,
-			plot_position_ = pos,
-			plot_distance_ = pdist,
+			tree_species = tree,
+			plot_position = pos,
+			plot_distance = pdist,
 			crop = crop,
 			yield_part = part,
 			yield = num(r$yield_kg_ha),
 			dmy_total = biom,
 			plant_density = pdens,
 			seed_weight = seed,
-			boll_density_ = bdens,
-			boll_weight_ = bwt,
-			ginning_outturn_ = gin,
-			leaf_area_ = la,
-			leaf_dry_mass_ = ldm,
-			SLA_ = sla,
+			boll_density = bdens,
+			boll_weight = bwt,
+			ginning_outturn = gin,
+			leaf_area = la,
+			leaf_dry_mass = ldm,
+			SLA = sla,
 			planting_date = plant,
 			emergence_date = emerg,
 			flowering_date = flower,
@@ -205,7 +203,7 @@ This dataset describes how different tree species (monospecific vs. mixed) influ
 	files_c <- list.files(root, pattern="data_cotton\\.xlsx$", recursive=TRUE, full.names=TRUE)
 	parts <- c(
 		lapply(files_m, read_crop, crop="maize", part="grain"),
-		lapply(files_c, read_crop, crop="cotton", part="lint")
+		lapply(files_c, read_crop, crop="cotton", part="seedcotton")
 	)
 	d <- do.call(rbind, lapply(parts, function(z) z$d))
 	long_crop <- do.call(rbind, lapply(parts, function(z) z$h))
@@ -221,8 +219,8 @@ This dataset describes how different tree species (monospecific vs. mixed) influ
 		data.frame(
 			loc_key = loc,
 			tree_number = as.integer(num(rt$tree_number)),
-			tree_height_ = num(rt[[hcol]]),
-			tree_crown_radius_ = num(rt$tree_radius_m)
+			tree_height = num(rt[[hcol]]),
+			tree_crown_radius = num(rt$tree_radius_m)
 		)
 	}))
 	trees_df <- trees_df[!is.na(trees_df$tree_number) & !duplicated(trees_df[, c("loc_key", "tree_number")]), ]
@@ -242,7 +240,7 @@ This dataset describes how different tree species (monospecific vs. mixed) influ
 			loc_key = loc,
 			yr = trimws(as.character(rs$year)),
 			plot_number = as.integer(num(rs$plot_number)),
-			plot_position_ = trimws(as.character(rs[[pcol]])),
+			plot_position = trimws(as.character(rs[[pcol]])),
 			soil_NH4 = num(rs[[nh4c]]),
 			soil_NO3 = num(rs[[no3c]]),
 			soil_N = num(rs[[minc]])
@@ -266,11 +264,11 @@ This dataset describes how different tree species (monospecific vs. mixed) influ
 			loc_key = loc,
 			crop = "cotton",
 			plot_number = as.integer(num(rf$plot_number)),
-			fiber_SCI_ = if ("SCI" %in% names(rf)) num(rf$SCI) else rep(NA_real_, nrow(rf)),
-			fiber_micronaire_ = if (!is.na(mcol)) num(rf[[mcol]]) else rep(NA_real_, nrow(rf)),
-			fiber_length_ = if (!is.na(lcol)) num(rf[[lcol]]) else rep(NA_real_, nrow(rf)),
-			fiber_strength_ = if (!is.na(scol)) num(rf[[scol]]) else rep(NA_real_, nrow(rf)),
-			fiber_elongation_ = if (!is.na(ecol)) num(rf[[ecol]]) else rep(NA_real_, nrow(rf))
+			fiber_SCI = if ("SCI" %in% names(rf)) num(rf$SCI) else rep(NA_real_, nrow(rf)),
+			fiber_micronaire = if (!is.na(mcol)) num(rf[[mcol]]) else rep(NA_real_, nrow(rf)),
+			fiber_length = if (!is.na(lcol)) num(rf[[lcol]]) else rep(NA_real_, nrow(rf)),
+			fiber_strength = if (!is.na(scol)) num(rf[[scol]]) else rep(NA_real_, nrow(rf)),
+			fiber_elongation = if (!is.na(ecol)) num(rf[[ecol]]) else rep(NA_real_, nrow(rf))
 		)
 	}))
 	fq_df <- fq_df[!is.na(fq_df$plot_number) & !duplicated(fq_df[, c("loc_key", "crop", "plot_number")]), ]
@@ -282,7 +280,7 @@ This dataset describes how different tree species (monospecific vs. mixed) influ
 	d$country <- "Cameroon"
 	d$adm1 <- "North"
 	d$trial_id <- paste(d$location, d$crop, d$yr, sep="_")
-	d$treatment <- paste(d$tree_species_, d$plot_position_, sep="_")
+	d$treatment <- paste(d$tree_species, d$plot_position, sep="_")
 	d$crop_rotation <- "maize;cotton"
 	d$irrigated <- FALSE
 	d$on_farm <- TRUE
@@ -309,13 +307,13 @@ This dataset describes how different tree species (monospecific vs. mixed) influ
 			date = dt,
 			depth_top = ly - 20,
 			depth_bottom = ly,
-			soil_water_awc_ = num(rw[[wcol]])
+			soil_water_awc = num(rw[[wcol]])
 		)
 	}))
-	long_sw <- long_sw[!is.na(long_sw$soil_water_awc_), ]
+	long_sw <- long_sw[!is.na(long_sw$soil_water_awc), ]
 	long_sw <- merge(long_sw, d[, c("record_id", "trial_id", "plot_id", "loc_key", "yr", "plot_number")],
 		by=c("loc_key", "yr", "plot_number"))
-	long_sw <- long_sw[, c("record_id", "trial_id", "plot_id", "date", "depth_top", "depth_bottom", "soil_water_awc_")]
+	long_sw <- long_sw[, c("record_id", "trial_id", "plot_id", "date", "depth_top", "depth_bottom", "soil_water_awc")]
 
 	long_crop <- merge(long_crop, d[, c("record_id", "trial_id", "plot_id")], by="plot_id")
 	long_crop <- long_crop[, c("record_id", "trial_id", "plot_id", "DAP", "plant_height", "SPAD")]
@@ -358,5 +356,5 @@ This dataset describes how different tree species (monospecific vs. mixed) influ
 
 	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
 	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
-	carobiner::write_files(path, meta, d, long=dlong, wth=wth)
+	carobiner::write_files(path, meta, d, long=dlong, wth=wth, issues=issues, notes=notes)
 }

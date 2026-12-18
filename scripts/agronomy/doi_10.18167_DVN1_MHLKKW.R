@@ -1,10 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# d3 does not have plot ID. Not clear how to link to d1 and d2
-## Monthly max/min air temperature is one row per year, not a daily series, so it is not merged onto the plot table.	
-
 carob_script <- function(path) {
 
 "
@@ -13,6 +9,11 @@ Crop yield, soil carbon stocks and fractions in a 20-year experiment with fertil
 These are the raw data of the paper 'Sustaining maize yields and soil carbon following land clearing in the forest–savannah transition zone of West Africa: Results from a 20-year experiment' authored by Rémi Cardinael, Hervé Guibert, Soumaïla T. Kouassi Brédoumy, Jacques Gigou, Kouadio Emmanuel N'Goran, Marc Corbeels. 
 
 More specificially, the dataset contains weather data, crop yield, soil properties including soil organic carbon stocks and fractions from a long-term experiment (1971-1992) in Ivory Coast combining 12 treatments, replicated 8 times, of different combinations of mineral nitrogen fertilizer and compost additions.
+"
+
+issues <- "
+	d3 does not have plot ID. Not clear how to link to d1 and d2
+	Monthly max/min air temperature is one row per year, not a daily series, so it is not merged onto the plot table.
 "
 
 	uri <- "doi:10.18167/DVN1/MHLKKW"
@@ -150,6 +151,6 @@ More specificially, the dataset contains weather data, crop yield, soil properti
 	d$yield_isfresh <- FALSE 
 	d$yield_moisture <- 0
 	
-	carobiner::write_files(path, meta, d, wth = wth)
+	carobiner::write_files(path, meta, d, wth = wth, issues=issues)
 }
 

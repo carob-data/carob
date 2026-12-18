@@ -1,11 +1,12 @@
 # R script for "carob"
 
-## ISSUES
-# Lemo latitude was 5.44 N and was removed; the file does not give coordinates for Lemo.
-
 carob_script <- function(path) {
 
 "The dataset is meant for developing fertilizer management decision support tool for an effective crop-nutrient management. The dataset is developed on the basis of landscape targeting on-farm trials on crop-nutrient response and crop yield gap assessment across the Africa Rising target districts and other scaling up locations in the Ethiopian highlands."
+
+issues <- "
+	Lemo latitude was 5.44 N and was removed; the file does not give coordinates for Lemo.
+"
 
 	uri <- "doi:10.7910/DVN/ZXH0R8"
 	group <- "agronomy"
@@ -161,6 +162,6 @@ carob_script <- function(path) {
 	d$yield_isfresh <- FALSE # yield is reported as dry weight
 	d$yield_moisture <- 0
 
-	carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, issues=issues)
 }
 

@@ -1,19 +1,21 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# OM_amount (4000) and residue_prevcrop (2000) have no cited source.
-# Non-standard crop (tephrosia) and GHG flux variables (flux_CH4, flux_CO2, flux_N2O).
-
-## NOTES
-# Yield and planting/harvest dates are not reported in this GHG flux dataset.
-
 carob_script <- function(path) {
 
 "
 Greenhouse gas emissions from soils of a long-term trial in Western Kenya
 
 Four seasons of N2O and CO2 emission from four selected treatments of CIAT's long-term trial INM3 located in Western Kenya
+"
+
+issues <- "
+	OM_amount (4000) and residue_prevcrop (2000) have no cited source.
+	Non-standard crop (tephrosia) and GHG flux variables (flux_CH4, flux_CO2, flux_N2O).
+"
+
+notes <- "
+	Yield and planting/harvest dates are not reported in this GHG flux dataset.
 "
 
 	uri <- "doi:10.7910/DVN/SC0VKF"
@@ -85,6 +87,6 @@ Four seasons of N2O and CO2 emission from four selected treatments of CIAT's lon
   d$irrigated <- FALSE
   d$geo_from_source <- FALSE
   
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 	
 }

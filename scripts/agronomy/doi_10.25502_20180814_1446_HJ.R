@@ -1,12 +1,20 @@
 # R script for "carob"
-
-# to do: FNAppln and PKAppln
-# also see: "doi:10.7910/DVN/C6DIIC"
-
+# license: GPL (>=3)
 
 carob_script <- function(path) {
   
 "The AFSIS project aimed to establish an Africa Soil Information system. Data was collected in sentinel sites across sub-Saharan Africa using the Land Degradation Surveillance framework and included also multi-location diagnostic trials in selected sentinel sites to determine nutrient limitations and response to improved soil management practices (soil amendments)."
+
+issues <- "
+	All date columns in sidindi_lr2010_field.csv (PlntDa, EmDate, FNAppln, PKAppln, HarvDa) suffer from Excel auto-fill drag-down (+1 yr/row) and swapped day/year + Mac-1904 (+1 month, +4 days) corruption for days <= 12.
+	After reversing these Excel corruptions, PKAppln (2010-06-03 to 2010-06-11) is exactly 21 days after FNAppln (2010-05-13 to 2010-05-21) on all 31/31 fields; because sidindi_lr2010_field.csv has no SNAppln column and basal P/K are applied at planting in the AfSIS protocol, PKAppln is treated as the second N top-dressing date (SNAppln) and assigned only to N-fertilized plots. Verify with source authors.
+	HarvDa is missing for 11/31 fields and corrupted on several others (e.g. Sidi2010a011 repeats PKAppln 7/14/2007); harvest_date is omitted.
+"
+
+notes <- "
+	PlntDa, FNAppln, and PKAppln were decoded back to Long Rains 2010 dates (planting_date 2010-04-07 to 2010-04-16, corroborated by an 11-day emergence lag in EmDate on 26/31 fields; fertilizer_date combines basal application at planting with FNAppln and decoded PKAppln for N-fertilized plots, planting_date for PK plots, and NA for Control).
+	FType1 and FType2 record the farmer's prior-5-year fertilizer history rather than the experimental trial fertilizers, so they are not mapped to fertilizer_type.
+"
   
 	uri <- "doi:10.25502/20180814/1446/HJ"
 	group <- "agronomy" 
@@ -22,7 +30,7 @@ carob_script <- function(path) {
 		carob_effort = NA,
 		carob_date="2024-02-28",
 		response_vars = "yield",
-		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;lime;Ca_fertilizer;Zn_fertilizer;S_fertilizer;Mg_fertilizer;OM_amount;lime",
+		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;lime;Ca_fertilizer;Zn_fertilizer;S_fertilizer;Mg_fertilizer;OM_amount",
 		related_to = "soil:doi_10.7910_DVN_C6DIIC;season:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.7910_DVN_C6DIIC"
 	)
 	
@@ -80,13 +88,7 @@ carob_script <- function(path) {
 	d$OM_type <- NA
 	d$OM_type[r$TrtDesc == "NPK+Manure"] <- "farmyard manure"
 
-	## normalize names 
-	d$fertilizer_type <- NA
-	d$fertilizer_type[r$FType1 != ""] <- "DAP"
-	d$fertilizer_type[r$FType2 != ""] <- "urea"
-	d$fertilizer_type[r$FType1 != "" & r$FType2 != ""] <- paste0("DAP; urea")
-	i <- d$N_fertilizer == 0 & d$K_fertilizer == 0 & d$P_fertilizer == 0
-	d$fertilizer_type[i] <- "none"
+	d$N_splits <- ifelse(d$N_fertilizer > 0, 3L, 0L)
 	
 
 	r$CobFW[r$CobFW == "."] <- NA
@@ -114,11 +116,30 @@ carob_script <- function(path) {
 	d$crop_rotation <- gsub("ground nuts", "groundnut", d$crop_rotation)
 
 
-## the dates are a mess. Different formats and inconsistencies with e.g. harvesting after planting, and in different years). Would need to check with author. Perhaps the planting date is correct 
-	pdate1 <- as.Date(r$PlntDa, "%d/%m/%Y")
-	pdate2 <- as.Date(r$PlntDa, "%m/%d/%Y")
-	pdate1[is.na(pdate1)] <- pdate2[is.na(pdate1)]
-	d$planting_date <- as.character(pdate1)
+	# Decode Sidindi LR2010 dates corrupted by Excel drag-down (+1 yr/row) and
+	# day/year swap + Mac-1904 (+1 month, +4 days) shift for days <= 12 (see issues/notes).
+	# PlntDa: "dd/4/201X" -> 2010-04-dd; "5/14/200X" -> 2010-04-0X
+	is_mac <- grepl("^5/14/20", r$PlntDa)
+	pdate <- character(nrow(r))
+	if (any(is_mac)) {
+		p <- strsplit(r$PlntDa[is_mac], "/")
+		pdate[is_mac] <- vapply(p, \(v) sprintf("2010-%02d-%02d", as.integer(v[1]) - 1L, as.integer(v[3]) - 2000L), character(1))
+	}
+	if (any(!is_mac)) {
+		p <- strsplit(r$PlntDa[!is_mac], "/")
+		pdate[!is_mac] <- vapply(p, \(v) sprintf("2010-%02d-%02d", as.integer(v[2]), as.integer(v[1])), character(1))
+	}
+	d$planting_date <- pdate
+
+	# FNAppln: "dd/5/201X" -> 2010-05-dd (first N top-dressing, 28-43 DAP)
+	fn_date <- vapply(strsplit(r$FNAppln, "/"), \(v) sprintf("2010-%02d-%02d", as.integer(v[2]), as.integer(v[1])), character(1))
+	# PKAppln: "7/14/20XX" or "7/15/20XX" -> 2010-06-XX (exactly FNAppln + 21 d on all 31/31 fields; treated as second N split SNAppln)
+	sn_date <- vapply(strsplit(r$PKAppln, "/"), \(v) sprintf("2010-%02d-%02d", as.integer(v[1]) - 1L, as.integer(v[3]) - 2000L), character(1))
+
+	d$fertilizer_date <- NA_character_
+	d$fertilizer_date[d$P_fertilizer > 0 | d$K_fertilizer > 0] <- d$planting_date[d$P_fertilizer > 0 | d$K_fertilizer > 0]
+	hasN <- d$N_fertilizer > 0
+	d$fertilizer_date[hasN] <- paste(d$planting_date[hasN], fn_date[hasN], sn_date[hasN], sep=";")
 	
 	d <- d[!is.na(d$yield), ]
 	d$seed_weight[d$seed_weight > 600] <- NA
@@ -126,7 +147,7 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }
 
 

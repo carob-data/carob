@@ -1,10 +1,5 @@
 # R script for "carob"
 
-## ISSUES
-# Gliricidia spacing and half-rate fertilizer treatments are only in treatment text, not explicit columns.
-# Half-rate fertilizer treatment has NA for N, P, and K fertilizer rates.
-# irrigated is set to FALSE without source confirmation.
-
 carob_script <- function(path) {
   
 "The objective of the study is to test different plant arrangements between maize and Gliricidia sepium and evaluate its effects on soil quality and productivity. Below is the list of treatments applied during the experiment.
@@ -12,6 +7,12 @@ carob_script <- function(path) {
 2. Maize-Groundnut rotation with Gliricidia [ Maize/Gliricidia (COMACO’s Gliricidia spacing: 5m x 1m) – Groundnuts/Gliricidia]
 3. Doubled up Maize-Groundnut rotation with Gliricidia [Maize/Gliricidia (Dispersed shading spacing; 10m x 5m)/pigeonpea – Groundnuts/Gliricidia/Pigeonpea]"
   
+issues <- "
+	Gliricidia spacing and half-rate fertilizer treatments are only in treatment text, not explicit columns.
+	Half-rate fertilizer treatment has NA for N, P, and K fertilizer rates.
+	irrigated is set to FALSE without source confirmation.
+"
+
   uri <- "doi:10.7910/DVN/O69RDX"
   group <- "agronomy"
   ff <- carobiner::get_data(uri, path, group)
@@ -79,7 +80,7 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-  carobiner::write_files(meta, d, path=path)
+  carobiner::write_files(meta, d, path=path, issues=issues)
 }
 
 

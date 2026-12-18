@@ -1,11 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Soil carbon stock (d2) and WHC (d3) tables are stacked into d with yield = NA and yield_part = "none".
-# Verify trial_id consistency between yield records (ID_Farm_Season) and soil records (Site-ID).
-
-
 carob_script <- function(path) {
 
 "
@@ -15,6 +10,11 @@ In this project, we report findings from the 15 years of  meta-replicated trials
 
 
 Author Thomas Kätterer reported that 'The dataset refers to the long-term trials – not those reported in the paper from 2022 doi:10.1007/s13593-022-00793-5. The application rate was 100 Mg dry weight ha−1, which was divided between two equal doses applied in the growing seasons SR2006 and LR2007'.
+"
+
+issues <- "
+	Soil carbon stock (d2) and WHC (d3) tables are stacked into d with yield = NA and yield_part = \"none\".
+	Verify trial_id consistency between yield records (ID_Farm_Season) and soil records (Site-ID).
 "
 
 	uri <- "doi:10.25502/38kc-eg87/d"
@@ -175,7 +175,7 @@ Author Thomas Kätterer reported that 'The dataset refers to the long-term trial
   ### combine with carbon stock and WHC data
   d <- carobiner::bindr(d, d2, d3)
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }
 
 

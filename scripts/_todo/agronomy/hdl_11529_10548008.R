@@ -1,37 +1,25 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm validation trials at Rangpur, Bangladesh. The file names and the validation workbook name the district. Country is Bangladesh.
-# Four field books (maize 2015-16 and 2016-17, wheat 2014-15 and 2015-16) use the site, phenology, fertilizer, and grain-harvest sheets. The 2016-17 validation workbook is a separate set of demonstration plots.
-# The field-book latitude and longitude columns are empty. Coordinates are taken only from the validation workbook. On the mustard, wheat, maize, jute, and boro sheets the headers are reversed: the value near 25 is latitude and the value near 89 is longitude. The intercrop and kharif-maize sheets are already in the right order.
-# Node spellings are aligned: Lakkhhitari, Lakkhatari, Lakkhiitari, and Lakkhitari to Lakkhitari; Mohonpur to Mohanpur.
-# CT is conventional tillage. ZT is zero tillage (land_prep_method none). ST is strip tillage. BP is bed planting, stored as raised beds.
-# In the field books, K.kg.ha equals 60 percent of the MOP rate, which is the K2O fraction of muriate of potash. It is converted to elemental K with K2O / 1.2051, including the column that is already named K2O. P2O5 is converted with / 2.29. S.kg.ha and Zn.kg.ha are stored as elemental. Zinc sulfate is not stored.
-# The validation dose is the string N-P-K-S-Zn in kg/ha. The header also says "/33 deci". That phrase is not used as a conversion, because the same header says kg/ha.
-# Grain yield in t/ha is stored as kg/ha. On the validation sheets the straw column says sun-dry, and biomass equals grain plus straw, so those are dry matter. Field-book biomass is not labeled fresh or dry.
-# Harvest index is a ratio and is stored as a percent. A harvest date of 2007-07-25 on one jute row is not stored.
-# R-M, R-W, R-W-J, R-Mu-Boro, R-Mu-M, and R-P-M are rice rotations. P is stored as potato.
-
-## ISSUES
-# Field-book sites have no source coordinates (approximate district centroids imputed with geo_from_source = FALSE). Validation plots have source coordinates.
-# Field-book plot size is 400 m2, above the vocabulary maximum of 350.
-# Jute dry bast fiber yield is stored with yield_part = "stems".
-
-## NOT PROCESSED
-# Rjshahi sheet: a two-cell note, not plot records.
-# Field-book irrigation, ponding, weeds, pesticides, prices, rainfall, soil analysis, and fertilizer product names.
-# Zinc sulfate and, where an elemental S column is present, the gypsum product amount.
-# Roundup and Affinity. Affinity is not mapped to an active ingredient.
-# Farmer names.
-# Field-book straw yield. The column is not labeled fresh or dry.
-
+## NEW VARIABLES
+# cropping_system: field-book or validation cropping-system treatment code
 
 carob_script <- function(path) {
 
 "
 Farmer participatory on-farm trials with CA technologies comparing with farmers' practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory validation trials were conducted comparing to existing practices and to find out suitable and more profitable crop production practices, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners.
 "
+
+	notes <- "
+	On-farm validation trials in Rangpur, Bangladesh (four 2014-17 field books and one 2016-17 validation workbook).
+	Field-book coordinates imputed at Rangpur district level; validation-sheet swapped Lat/Long headers corrected on mustard, wheat, maize, jute, boro.
+	Node spellings harmonized (Lakkhitari, Mohanpur); tillage codes mapped (CT conventional, ZT none, ST strip tillage, BP raised beds).
+	Field-book K.kg.ha equals 60% of MOP (= K2O) and is divided by 1.2051; P2O5 divided by 2.29; validation N-P-K-S-Zn taken as kg/ha.
+	Grain yield (t/ha) converted to kg/ha; jute dry bast fiber stored with yield_part = \"stems\"; field-book plot size is 400 m2.
+	Harvest index stored as percent; implausible 2007-07-25 jute harvest date set to NA; rotation codes expanded.
+	MISSING: yield_moisture (not reported in workbooks).
+	NOT PROCESSED: Rjshahi note sheet, ponding, weeds, pesticides, prices, rainfall, soil analysis, fertilizer products, ZnSO4, redundant gypsum, Roundup/Affinity, farmer names, unlabeled field-book straw.
+	"
 
 	uri <- "hdl:11529/10548008"
 	group <- "agronomy"
@@ -43,14 +31,13 @@ Farmer participatory on-farm trials with CA technologies comparing with farmers'
 		project = "SRFSI",
 		design = NA,
 		data_type = "on-farm experiment",
-		treatment_vars = "cropping_system_;variety",
+		treatment_vars = "cropping_system;variety",
 		response_vars = "yield",
 		carob_contributor = "Fredy Chimire",
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 72,
-		carob_effort = 0,
-		notes = "Field-book coordinates imputed at Rangpur district level; validation-sheet latitude and longitude headers are swapped on most sheets. K.kg.ha is K2O. Jute yield is dry bast fiber stored with yield_part = 'stems'."
+		carob_effort = 0
 	)
 
 	read_irr <- function(f, site_no, tmnt, seq_id, tmnt_no = NULL) {
@@ -359,8 +346,8 @@ Farmer participatory on-farm trials with CA technologies comparing with farmers'
 	d <- lapply(d, drop_gypsum_if_s)
 	d <- do.call(carobiner::bindr, c(d, list(validation(val))))
 	d$record_id <- as.integer(seq_len(nrow(d)))
-	d$cropping_system_ <- d$treatment
+	d$cropping_system <- d$treatment
 	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 15000)
 	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

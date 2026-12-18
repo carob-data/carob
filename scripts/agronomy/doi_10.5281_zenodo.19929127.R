@@ -1,33 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Three-season maize field trial (2023-2025) on an Oxisol in Siaya, western Kenya
-# (PyMiCCS project): 9 treatments x 3 replicates; biochar, basanite (rock powder),
-# rock-enhanced biochar and their co-application, with/without NPK fertilizer.
-# Treatment N:P:K rates and amendment rates are from the dataset readme. For the amended
-# treatments P and K rates changed from 0/0 (season 1) to 10/20 kg/ha (seasons 2-3).
-# Root morphology and soil bulk density were measured once for the whole trial; they are
-# repeated on each season (trial_id) row of the wide table.
-# The associated manuscript (Meyer zu Drewer et al.) is not yet published; no DOI found
-# (checked 2026-11-07).
-
-
-## ignored the "per plot" and "per plant" data
-
-## ISSUES
-# - No planting or harvest dates in the data; the trial ran 2023-2025 but which
-#   season fell in which year (Siaya has two cropping seasons per year) is not stated,
-#   so no dates are recorded.
-# - Whether the trial was on a farm or a research site, and whether it was irrigated,
-#   is not stated; on_farm and irrigated are NA.
-# - Yield moisture basis is not stated (grain and stover yields in t/ha).
-# - Root biomass (g dry weight) and the other root morphology measures are per plant
-#   (excavated root system); plot area and plant density are unknown so they cannot be
-#   expressed per ha.
-# - The grain/stover yields of "Root Shoot factor" rows: not clear if the factor uses
-#   total biomass; kept as the reported ratio.
-
 ## NEW VARIABLES
 # striga_count_       number of emerged striga plants counted per plot (plot area unknown)
 # root_biomass_       root biomass per plant (g dry weight)
@@ -35,18 +8,6 @@
 # root_angle_         root opening angle (degrees)
 # root_shoot_ratio_   root:shoot ratio (dimensionless)
 # root_area_          root surface area per plant (cm2)
-
-## NOT PROCESSED
-# - Data_Meyer_zu_Drewer_P-sorption.csv: in-vitro laboratory batch experiment
-#   (P sorption in centrifuge tubes), not field data; out of scope for carob.
-# - Data_Meyer_zu_Drewer_Kenya.csv, parameter "Soil pH in-situ season 1" (243 rows, two
-#   depths plus the amendment application zone): recorded with replicates 1-9 per
-#   treatment that cannot be linked to the 3 field plots.
-# - Data_Meyer_zu_Drewer_Kenya.csv, parameters "TFP Grain/Stover" and "TPP Grain":
-#   total factor / total phosphorus productivity, derived as yield divided by the
-#   fertilizer input already recorded (verified, e.g. TFP 34.8 = 3130 kg / 90 kg N), redundant.
-# - readme_Meyer-zu-Drewer_fin.rtf: codebook (treatment and parameter definitions), no data.
-
 
 carob_script <- function(path) {
 
@@ -61,6 +22,45 @@ fertilizer efficiency and phosphorus sorption in a tropical Oxisol' by Meyer zu 
 Hartmann, Broszat, Schmidt, and Hagemann.; 
 The data were collected during a three-season maize field trial on an Oxisol in Siaya, western Kenya (2023 - 2025), 
 and during a complementary six-week in-vitro phosphorus sorption batch experiment.
+"
+
+issues <- "
+	- No planting or harvest dates in the data; the trial ran 2023-2025 but which
+	  season fell in which year (Siaya has two cropping seasons per year) is not stated,
+	  so no dates are recorded.
+	- Whether the trial was on a farm or a research site, and whether it was irrigated,
+	  is not stated; on_farm and irrigated are NA.
+	- Yield moisture basis is not stated (grain and stover yields in t/ha).
+	- Root biomass (g dry weight) and the other root morphology measures are per plant
+	  (excavated root system); plot area and plant density are unknown so they cannot be
+	  expressed per ha.
+	- The grain/stover yields of \"Root Shoot factor\" rows: not clear if the factor uses
+	  total biomass; kept as the reported ratio.
+"
+
+notes <- "
+	Three-season maize field trial (2023-2025) on an Oxisol in Siaya, western Kenya
+	(PyMiCCS project): 9 treatments x 3 replicates; biochar, basanite (rock powder),
+	rock-enhanced biochar and their co-application, with/without NPK fertilizer.
+	Treatment N:P:K rates and amendment rates are from the dataset readme. For the amended
+	treatments P and K rates changed from 0/0 (season 1) to 10/20 kg/ha (seasons 2-3).
+	Root morphology and soil bulk density were measured once for the whole trial; they are
+	repeated on each season (trial_id) row of the wide table.
+	The associated manuscript (Meyer zu Drewer et al.) is not yet published; no DOI found
+	(checked 2026-11-07).
+
+	ignored the \"per plot\" and \"per plant\" data
+
+	NOT PROCESSED
+	- Data_Meyer_zu_Drewer_P-sorption.csv: in-vitro laboratory batch experiment
+	  (P sorption in centrifuge tubes), not field data; out of scope for carob.
+	- Data_Meyer_zu_Drewer_Kenya.csv, parameter \"Soil pH in-situ season 1\" (243 rows, two
+	  depths plus the amendment application zone): recorded with replicates 1-9 per
+	  treatment that cannot be linked to the 3 field plots.
+	- Data_Meyer_zu_Drewer_Kenya.csv, parameters \"TFP Grain/Stover\" and \"TPP Grain\":
+	  total factor / total phosphorus productivity, derived as yield divided by the
+	  fertilizer input already recorded (verified, e.g. TFP 34.8 = 3130 kg / 90 kg N), redundant.
+	- readme_Meyer-zu-Drewer_fin.rtf: codebook (treatment and parameter definitions), no data.
 "
 
 	uri <- "doi:10.5281/zenodo.19929127"
@@ -189,5 +189,5 @@ and during a complementary six-week in-vitro phosphorus sorption batch experimen
 	
 	d_long <- carobiner::bindr(d_striga, d_ph)
 	
-	carobiner::write_files(path, meta, wide=d, long=d_long)
+	carobiner::write_files(path, meta, wide=d, long=d_long, issues=issues, notes=notes)
 }

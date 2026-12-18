@@ -1,14 +1,15 @@
 # R script for "carob"
 
-## ISSUE
- # 4 rows with missing location, longitude and latitude coordinates  
-
 carob_script <- function(path) {
   
 "
 Farmer participatory on-farm trials with CA technologies comparing with farmersâ€™ practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory alternative cropping systems trials were conducted comparing to exiting systems and to find out suitable and more profitable cropping systems, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers.
 "
   
+issues <- "
+	4 rows with missing location, longitude and latitude coordinates
+"
+
   uri <- "hdl:11529/10547999"
   group <- "agronomy"
   ff <- carobiner::get_data(uri, path, group)
@@ -215,7 +216,7 @@ Farmer participatory on-farm trials with CA technologies comparing with farmersâ
   d$season <- "rabi"
   d$row_spacing <- as.numeric(d$row_spacing)
   
-  carobiner::write_files(path, meta, d)
+  carobiner::write_files(path, meta, d, issues=issues)
 }
 
 

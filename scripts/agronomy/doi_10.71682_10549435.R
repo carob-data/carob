@@ -1,19 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Planting, harvest (day), and lime application dates are not in the files (only harvest year).
-# Fertilizer (N/P/K) rates are not reported.
-# Soil sample IDs and sampling dates are all missing.
-
-## NOTES
-# Two sites, three blocks, seven lime rates.
-# Year-2 records are residual effects: raw lime_tha is 0. lime is the onset rate (kg/ha) parsed from treatment.
-# This file also contains the year-1 records. doi:10.71682/10549433 is in _rejected as a strict subset.
-
 ## NEW VARIABLES
 # yield_outlier_: source flag for whether the yield value is an outlier (unlikely, likely, surely)
-
 
 carob_script <- function(path) {
 
@@ -36,6 +25,18 @@ This dataset was generated as part of the Guiding Acid Soil Management Investmen
  To facilitate interoperability and harmonization of agronomic terminology, a lookup table is provided that maps variable names and terms used in this dataset to the terminology defined in the terminag GitHub repository. 
 
  Data from the first year are available in the related dataset: https://doi.org/10.71682/10549433
+"
+
+issues <- "
+	Planting, harvest (day), and lime application dates are not in the files (only harvest year).
+	Fertilizer (N/P/K) rates are not reported.
+	Soil sample IDs and sampling dates are all missing.
+"
+
+notes <- "
+	Two sites, three blocks, seven lime rates.
+	Year-2 records are residual effects: raw lime_tha is 0. lime is the onset rate (kg/ha) parsed from treatment.
+	This file also contains the year-1 records. doi:10.71682/10549433 is in _rejected as a strict subset.
 "
 
 	uri <- "doi:10.71682/10549435"
@@ -96,5 +97,5 @@ This dataset was generated as part of the Guiding Acid Soil Management Investmen
 	d$yield_part <- "grain"
 	d$yield_part[d$crop %in% c("faba bean", "soybean")] <- "seed"
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

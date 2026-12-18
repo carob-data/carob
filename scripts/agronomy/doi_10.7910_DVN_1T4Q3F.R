@@ -1,15 +1,16 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Urea rate after groundnut (50 kg/ha) is applied to all rows because raw data do not identify any maize-maize plots (which received 100 kg/ha).
-
 carob_script <- function(path) {
 
 "
 Performance of Maize Following Groundnut Varieties at Different Densities
 
 This dataset is generated from maize response trials (legume/maize rotation system) that were conducted in Linthipe EPA, Dedza district, and Ntubwi EPA in Machinga district in Malawi, 2019/2020 cropping season. In the previous season, certifies and recycled seed of different varieties of groundnut were grown. In the current season, maize was planted as a test crop.
+"
+
+issues <- "
+	Urea rate after groundnut (50 kg/ha) is applied to all rows because raw data do not identify any maize-maize plots (which received 100 kg/ha).
 "
 
 	uri <- "doi:10.7910/DVN/1T4Q3F"
@@ -104,7 +105,7 @@ This dataset is generated from maize response trials (legume/maize rotation syst
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, issues=issues)
 }
 
 

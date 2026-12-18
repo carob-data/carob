@@ -1,27 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Maize nitrogen-rate trials for a GreenSeeker calibration in Guerrero. The title names the state. Country is Mexico.
-# The map sheet says a randomized complete block design.
-# Yield is already kg/ha at 14% moisture. Nitrogen is Total N when that column exists, otherwise N at planting. Text such as 0 Kg N is 0.
-# DAP is 20.1% elemental P and triple superphosphate is 19.23% elemental P, from the fertilizer vocabulary. Potassium chloride is 49.8% elemental K. A dash in the potassium cell is 0. A phosphorus rate with no product name is not converted.
-# DAP also contains 18% N. That nitrogen is not added to the N treatment rate.
-# Rainfed irrigation cells are stored as not irrigated. A date in an irrigation cell is an irrigation date. Drip irrigation is irrigated, with no date.
-# Harvest population in plants/m2 is stored as plants/ha when the median is below 100. A plants/ha unit is left as printed.
-# NDVI header cells are Excel serials or day/month/year dates. They are kept in the long table.
-# The variable description does not give coordinates; approximate municipality coordinates are imputed with geo_from_source = FALSE. The potassium rate is a dash, stored as 0.
-# Tillage "conservation agriculture" is mapped to "reduced tillage" in terminag.
-
-## ISSUES
-# Coordinates are approximate municipality centroids (geo_from_source = FALSE).
-
-## NOT PROCESSED
-# Map sheets.
-# Phenology notes in the variable description.
-# Phosphorus rates that name no product.
-
-
 carob_script <- function(path) {
 
 "
@@ -29,6 +8,14 @@ Maize experiment with increasing rates of nitrogen to develop a calibration for 
 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Guerrero.
 "
+
+	notes <- "
+	Maize N-rate trials for GreenSeeker calibration in Guerrero, Mexico; approximate municipality centroids imputed.
+	Yield is kg/ha at 14% moisture; DAP (20.1% P, N not added to treatment N), TSP (19.23% P), KCl (49.8% K) converted; dash stored as 0.
+	Conservation agriculture mapped to reduced tillage; NDVI stored in long table.
+	MISSING: harvest_date (not reported in workbooks).
+	NOT PROCESSED: map sheets, phenology notes, P rates without product name.
+	"
 
 	state <- "Guerrero"
 	uri <- "hdl:11529/10548716"
@@ -422,8 +409,8 @@ This experiments were established with different rates of nitrogen in order to g
 	}
 	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
 	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
-	if (is.null(long) && is.null(wth)) carobiner::write_files(path, meta, d)
-	else if (is.null(wth)) carobiner::write_files(path, meta, d, long=long)
-	else if (is.null(long)) carobiner::write_files(path, meta, d, wth=wth)
-	else carobiner::write_files(path, meta, d, long=long, wth=wth)
+	if (is.null(long) && is.null(wth)) carobiner::write_files(path, meta, d, notes=notes)
+	else if (is.null(wth)) carobiner::write_files(path, meta, d, long=long, notes=notes)
+	else if (is.null(long)) carobiner::write_files(path, meta, d, wth=wth, notes=notes)
+	else carobiner::write_files(path, meta, d, long=long, wth=wth, notes=notes)
 }

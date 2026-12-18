@@ -1,42 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm climbing-bean input plots, Kapchorwa, Uganda, seasons 2013A and 2013B.
-# Plot records from c_use_of_package_1/3, harvest from e_harvest, dates from d_cropping_calendar, site from a_general and b_info_site_2.
-# area_harvested_m2 is m2. Where weight_kg is 0 and weight_grain is positive, weight_grain is grams (when both are positive, weight_kg = weight_grain/1000).
-# TSP product kg/plot to elemental P with terminag TSP fraction 19.23% P. N and K of TSP are 0. "O.17" read as 0.17 kg.
-# Manure mapped to farmyard manure. Amount is kg product on the plot, converted with harvested area.
-# Climbing bean stored as common bean with variety_type "climbing bean". Grain was shelled (crop_1_grain_unshelled N), yield_part seed.
-
-## ISSUES
-# gps_latitude and gps_longitude are empty. Kapchorwa District coordinates (1.4010, 34.4504; geo_from_source = FALSE) used.
-# CKAN coverage_x/coverage_y is one dataset point, not plot coordinates, and was not used.
-# Season codes 2013A/2013B mapped to terminag "first"/"second".
-# Yield moisture was not recorded. Irrigation was not recorded.
-# One planting and harvest date per farm, applied to every plot on that farm.
-
-## NOT PROCESSED
-# a_family_composition.csv: household age-sex counts (not plot production).
-# a_general.csv: age, education, hired labour, farm_size_ha/acre, legume area flags, rainfall/soil sample flags.
-# a_inputs.csv: household input purchases (input, quantity), not the trial plot.
-# a_livestock.csv: livestock counts.
-# a_technician.csv: enumerator name and date.
-# b_conservation_structure.csv: conservation_method.
-# b_info_site_1.csv: farmer soil-fertility scores.
-# b_info_site_2.csv: fertilizer and inoculant used in previous seasons (type only); previous crops that are not a single crop name.
-# c_use_of_package_2.csv: inoculant source, storage, adhesive, chemicals (inoculant_used is taken from package 1).
-# c_use_of_package_3.csv: germination classes and crop_2 spacing (crop_2 empty).
-# d_cropping_calendar.csv: land preparation, weeding, and fertilizer-application dates.
-# e_harvest.csv: weight_grain kept only as the grams source for missing weight_kg.
-# f_farmer_assessment.csv: relative scores for yield, labour, weeds, pests (not quantities).
-# g_treatments_*.csv: training and opinion text; g_treatments_1/2/lead_farmer have no rows.
-# variable_definitions.csv: data dictionary. Relative "yield" in the assessment form is not a kg/ha yield.
-# g_treatments_2.csv: not read. columns: id, farm_id, most_useful_information, not_so_useful, comments.
-# g_treatments_lead_farmer.csv: not read. columns: id, farm_id, new_or_existing_farmer_group, no_farmers_in_group, no_men, no_women, received_training_within_n2africa, why_no_training, trained_other_farmers_in, why_no_farmers_trained, trained_topics, training_methods, ....
-# g_treatments_n2africa_plot.csv: not read. columns: SN, id, farm_id, n2africa_plot_like, n2africa_plot_not_like, in_future, apply_n2africa_technologies_in_future, which_n2africa_technologies, other_comments, instanceid.
-
-
 carob_script <- function(path) {
 
 "
@@ -45,6 +9,18 @@ N2Africa farm monitoring - Uganda, 2013, I
 N2Africa is to contribute to increasing biological nitrogen fixation and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project.
 
 The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries.
+"
+
+notes <- "
+	N2Africa on-farm climbing-bean monitoring in Kapchorwa, Uganda, seasons 2013A (\"first\") and 2013B (\"second\"); supersedes rejected duplicate subset doi:10.25502/727k-5319 (19 overlapping farms).
+	Where weight_kg is 0/NA and weight_grain > 0, weight_grain/1000 used; TSP converted at 19.23% P (\"O.17\" parsed as 0.17 kg).
+	Manure mapped to \"farmyard manure\"; farm-level planting and harvest dates applied to all plots on each farm.
+	GPS columns are empty; Kapchorwa District centroid (1.4010, 34.4504; geo_from_source = FALSE, geo_uncertainty = 15000 m) assigned.
+	MISSING
+	yield_moisture and irrigated are not reported.
+	NOT PROCESSED
+	a_family_composition.csv, a_inputs.csv, a_livestock.csv, a_technician.csv, b_conservation_structure.csv, b_info_site_1.csv.
+	c_use_of_package_2.csv, f_farmer_assessment.csv, g_treatments_*.csv; household fields in a_general.csv, secondary crops/dates.
 "
 
 	uri <- "doi:10.25502/f4b0-n537"
@@ -229,5 +205,5 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	d$OM_kg <- NULL
 	d$row_area <- NULL
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

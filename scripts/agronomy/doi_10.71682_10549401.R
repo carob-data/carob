@@ -1,11 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# planting_date is hard-coded as "2022" for a two-year dataset.
-# Rows with missing yield are dropped.
-
-
 carob_script <- function(path) {
 
 "
@@ -14,6 +9,11 @@ Agronomic data of on-farm trials on yield response to lime rates  in Ethiopia
 This dataset was generated as part of the Guiding Acid Soil Management Investments in Africa (GAIA) project, which aims to support evidence-based investments in acid soil management across sub-Saharan Africa. Within this project, researcher-managed on-farm trials were established to quantify crop yield responses to increasing lime application rates. The experimental design followed a randomized complete block design (RCBD) in which each participating farm represented one replication (block). A total of 80 farms were included, and four lime application rates were tested within each farm. Lime was applied at the onset of the trial (Year 1). Crop yields measured during the first year capture the direct response to lime application, while yields measured in the second year allow evaluation of the residual effects of the initial lime treatment. This dataset contains plot-level yield measurements for maize, wheat, faba bean, and soybean collected during the first and second years after trial establishment in Ethiopia. Predicted soil properties associated with the experimental sites are available from external datasets and can be linked through the soil sample unique identifier (SSN). These soil datasets are available at: - Predicted Soil Properties Dataset (hdl.handle.net/11529/10549136) - Predicted Soil Properties Dataset (doi:10.71682/10549328)
 
 To facilitate interoperability and harmonization of agronomic terminology, a lookup table is provided that maps variable names and terms used in this dataset to the terminology defined in the terminag GitHub repository. (https://github.com/reagro/terminag/)
+"
+
+issues <- "
+	planting_date is hard-coded as \"2022\" for a two-year dataset.
+	Rows with missing yield are dropped.
 "
 
 	uri <- "doi:10.71682/10549401"
@@ -83,7 +83,7 @@ To facilitate interoperability and harmonization of agronomic terminology, a loo
 	d <- d[!is.na(d$yield),]
 	
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }
 
 

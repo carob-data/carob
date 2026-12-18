@@ -1,15 +1,14 @@
 # R script for "carob"
 
-# ISSUES
-
-# both r2 and r3 have yield, but they do not match!
-
-
 carob_script <- function(path) {
 
 "The dataset contains the description and results of a field experiment performed under the project 'Designing InnoVative plant teams for Ecosystem Resilience and agricultural Sustainability (DIVERSify)' in Kfardan, Lebanon in 2018. It contains sheets about plot information, plot level data, species level data, field metadata and an image of the field plan
 
 The trial includes 40 faba bean varieties and 2  wheat varieties that are grown as sole crop or intercrop."
+
+issues <- "
+	both r2 and r3 have yield, but they do not match!
+"
 
 	uri <- "hdl:20.500.11766.1/FK2/MHOHHL"
 	group <- "agronomy"
@@ -136,6 +135,6 @@ The trial includes 40 faba bean varieties and 2  wheat varieties that are grown 
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files (path, meta, d)
+	carobiner::write_files (path, meta, d, issues=issues)
 }
 

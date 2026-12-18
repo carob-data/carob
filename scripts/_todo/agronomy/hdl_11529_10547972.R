@@ -1,27 +1,20 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm long-term jute trials at Rangpur, Bangladesh, kharif 2015 and 2016. The site sheet says Country: Bangladesh and District: Rangpur.
-# Fiber and jute stick are t/ha and are stored as kg/ha. Dry fiber plus dry stick equals the dry biomass column. yield_part is fiber. Stick is stem dry matter.
-# K2O and P2O5 summary columns are oxides. Zinc sulfate is not stored. The protocol dose is not in these files; the sheet's N, P2O5, and K2O totals are used.
-# Row spacing 0 is empty.
-
-## ISSUES
-# Harvest height is empty.
-
-## NEW VARIABLES
-# None.
-
-## NOT PROCESSED
-# Irrigation, ponding, weeds, pesticides, prices, and fertilizer product names.
-# Daily rainfall. Farmer names. Zinc sulfate.
-
-
 carob_script <- function(path) {
 
 "
 On-farm long-term jute trials at Rangpur, Bangladesh, 2015 and 2016.
+"
+
+	notes <- "
+	On-farm SRFSI long-term kharif-I jute trials in Rangpur, Bangladesh (2015-2016); Rangpur centroid (25.746, 89.252) assigned (geo_from_source = FALSE).
+	Dry fiber yield (yield_part = \"stems\", since \"fiber\" is not in terminag), dry jute stick (dmy_stems), and dry biomass t/ha x 1000 -> kg/ha.
+	P2O5 / 2.29 and K2O / 1.2051 -> elemental P and K; row spacing 0 or ranges and harvest dates after 2018-06-05 set NA.
+	MISSING
+	Harvest plant height (empty column) and yield moisture not reported.
+	NOT PROCESSED
+	Irrigation, ponding, weeds, pesticides, prices, fertilizer product names, daily rainfall, farmer names, and zinc sulfate (hydrate unstated).
 "
 
 	uri <- "hdl:11529/10547972"
@@ -119,5 +112,5 @@ On-farm long-term jute trials at Rangpur, Bangladesh, 2015 and 2016.
 	d$land_prep_method <- ifelse(grepl("CTJ$", d$treatment), "conventional", ifelse(grepl("ZTJ$", d$treatment), "none", NA_character_))
 	d$geo_uncertainty <- 15000
 	d$geo_source <- "gazetteer"
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

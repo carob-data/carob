@@ -1,10 +1,5 @@
 # R script for "carob"
 
-## ISSUES
-# The data files have no coordinates and no community column, so records cannot be assigned to Nyangua or Tekuru.
-# Coordinates were read from the map in Figure 1 of the paper (doi:10.1002/ird.2454; UTM zone 30N grid): Nyangua 10.9398, -1.0664 and Tekuru 10.9065, -1.0353. All records have the midpoint of the two communities, which are 5 km apart.
-# Nyangua and Tekuru are not columns in the yield file, so trial_id is the planting year only.
-
 ## NEW VARIABLES
 # irrigation_scheduling_: rule used to decide irrigation timing and amount
 
@@ -12,6 +7,12 @@ carob_script <- function(path) {
    
 "This dataset is generated from the research study that was conducted to understand and compare water use and agricultural productivity following the use of wetting front detectors (WFDs) against farmers' standard practice. The study was conducted in Nyangua and Tekuru communities in the Upper East Region of Ghana for 2 years (2017/2018 and 2018/2019 dry seasons). Pepper (Capsicum annuum L.) was used as a test crop since it is a high-value vegetable with various uses in the study areas. Pepper (Capsicum annuum) variety Scotch Bonnet seeds were sown on 29 September and transplanted on three farmers' fields on 11 November 2017 (year 1) and 7 December 2018 (year 2) at the five to six true leaf stage. In this study, three irrigation regimes and six soil amendment treatments were tested. The irrigation regimes included: (i) farmers' practices(FP)—the quantity and timing of daily irrigation water based on local knowledge and practices; (ii) irrigation quantity was based on farmers' decision about using the WFD whilst the timing was based on local knowledge and practices usually at 3 pm; (iii) irrigation requirement using crop water requirement(IRCWR) which was computed using CROPWAT (Allenet al., 1998). Although the timing and quantity of daily irrigation water depend on the crop water requirement the irrigation interval was set at 24 h (3 pm) for the sake of convenience to farming communities. Irrigation water was recorded daily for each treatment. Pepper yields per subplot were recorded from each treatment containing 30 plants per subplot. Fresh fruits were harvested three times during the first growing season (Year 1) and four times during the second (year2). The first harvest was after 4 months (125 days) of planting. Fresh fruit weight was recorded during harvesting."
    
+issues <- "
+	The data files have no coordinates and no community column, so records cannot be assigned to Nyangua or Tekuru.
+	Coordinates were read from the map in Figure 1 of the paper (doi:10.1002/ird.2454; UTM zone 30N grid): Nyangua 10.9398, -1.0664 and Tekuru 10.9065, -1.0353. All records have the midpoint of the two communities, which are 5 km apart.
+	Nyangua and Tekuru are not columns in the yield file, so trial_id is the planting year only.
+"
+
    uri <- "doi:10.7910/DVN/U9MZZV"
    group <- "agronomy"
    ff  <- carobiner::get_data(uri, path, group)
@@ -109,7 +110,7 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-   carobiner::write_files(path, meta, d)
+   carobiner::write_files(path, meta, d, issues=issues)
 }
 
 

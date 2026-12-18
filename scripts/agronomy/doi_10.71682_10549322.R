@@ -1,12 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Fertilized N, P, and K rates are not in the data, so only the unfertilized treatment is set to 0.
-
-## NOT PROCESSED
-# system_data: cropping-system totals and stability calculations, not plot measurements.
-
 carob_script <- function(path) {
 
 
@@ -23,6 +17,15 @@ The dataset is divided into three parts:
 
 
 ## Identifiers
+issues <- "
+	Fertilized N, P, and K rates are not in the data, so only the unfertilized treatment is set to 0.
+"
+
+notes <- "
+	NOT PROCESSED
+	system_data: cropping-system totals and stability calculations, not plot measurements.
+"
+
 	uri <- "doi:10.71682/10549322"
 	group <- "agronomy"
 
@@ -91,5 +94,5 @@ The dataset is divided into three parts:
 	d$yield_moisture <- 12.5
 	
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

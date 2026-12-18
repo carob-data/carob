@@ -36,7 +36,7 @@ Required variables (and `NAok`) live in `carobiner`'s `terms/required_variables.
 
 ### Search Thoroughly Before Creating New Variables
 
-- Search **both `name` and `description`** across all `variables_*.csv` with synonyms before creating a new variable or putting a column in `## NOT PROCESSED`.
+- Search **both `name` and `description`** across all `variables_*.csv` with synonyms before creating a new variable or putting a column under `NOT PROCESSED` in `notes`.
 - Pay special attention to commonly missed families and mappings:
   - Cost, labour, and fuel: `seed_cost`, `land_prep_cost`, `fertilizer_cost`, `herbicide_cost`, `irrigation_cost`, `irrigation_fuel`, `weeding_labour`, `biocide_cost`
   - Operations & traits: `*_trial`, `*_used`, `*_times`, `*_dap`, `*_date`, `*_type`, `*_method`, `*_implement`, `dmy_*` vs. `fwy_*`; green-manure/residue incorporation → `land_prep_date`; operation counts → `herbicide_times` / `weeding_times` / `biocide_times`; pair severity/score variables with `severity_scale`; rice tillers → `stem_density`, sunflower seed set → `grain_fill`
@@ -55,8 +55,8 @@ Required variables (and `NAok`) live in `carobiner`'s `terms/required_variables.
   - **Plain descriptive names without a trailing `_`** (e.g. `production_status`, `fertilizer_times`)
   - No unit baked into the name
   - No time, growth stage, or depth baked into wide names (use `long` instead — see `carob-long-format`)
-  - Never keep unstandardizable columns (e.g. unknown units) as new variables — omit them and list in `## NOT PROCESSED`
-  - Document every new variable with its meaning and unit, each on its own line in `## NEW VARIABLES` (do not include `(checked ...)` notes).
+  - Never keep unstandardizable columns (e.g. unknown units) as new variables — omit them and list under `NOT PROCESSED` in `notes`
+  - Document every new variable with its meaning and unit, each on its own line in the top-of-file `## NEW VARIABLES` comment block (do not include `(checked ...)` notes).
 - Keep unstandardized diseases, pests, or other controlled-vocabulary terms in the proper Carob column (`disease`, `pest_species`, `season`, `fertilizer_type`, etc. — in `long` if multiple) rather than splitting them into ad-hoc wide columns, and list the missing categorical values in `## NEW VALUES` (column name, value, and meaning — no `(checked ...)` notes).
 - In `pest_species`, genus-level taxa use the bare genus name without `"spp."` (e.g. `"Meloidogyne"`).
 - Do not replace meaningful unmatched values with `"none"` or `"unknown"`; use `"unknown"`, `"none"`, and `"mixture"` only literally.

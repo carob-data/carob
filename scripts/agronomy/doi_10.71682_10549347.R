@@ -1,20 +1,21 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Weather and SoilGrids columns in the clean tables are secondary/modelled; omitted.
-# Planting/harvest stored as day-of-year; mapped to 2022/2023 (season 2022-2023).
-# Two soybean uuids not in raw survey so GPS/variety missing (used means for the location).
-
-## NOT PROCESSED
-# EiA_2022_survey_2025-09-26_v0.rds: same table as the file of this name that is read.
-
 carob_script <- function(path) {
 
 "
 Maize and soybean farming practices and yields during the 2022-2023 season in Malawi, Mozambique and Zambia
 
 This dataset describes farming practices in soybean and maize monocrop fields in Malawi, Mozambique and Zambia for the 2022-2023 growing season. Crop cuts were carried out on the fields of farmers participating in the EiA use case, as well as neighbouring farms and farms in non-implementing communities for representativeness. Data are provided as Excel spreadsheets and an .rds file (compatible with R 4.4.1). There is one table with the raw data (as recorded through KoboCollect) and one with the cleaned data used for the related manuscript. Survey data are reproduced as closely as possible to how they were recorded. Secondary data were used as indicated in the codebook.
+"
+
+notes <- "
+	Weather and SoilGrids columns in the clean tables are secondary/modelled; omitted.
+	Planting/harvest stored as day-of-year; mapped to 2022/2023 (season 2022-2023).
+	Two soybean uuids not in raw survey so GPS/variety missing (used means for the location).
+
+	NOT PROCESSED
+	EiA_2022_survey_2025-09-26_v0.rds: same table as the file of this name that is read.
 "
 
 	uri <- "doi:10.71682/10549347"
@@ -163,5 +164,5 @@ This dataset describes farming practices in soybean and maize monocrop fields in
 	d$variety[d$variety == ""] <- NA
 	d$adm1[d$adm1 == ""] <- NA
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

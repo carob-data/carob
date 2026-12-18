@@ -1,15 +1,16 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Yield and planting_date are not reported in this GHG flux dataset.
-
 carob_script <- function(path) {
 
 "
 Long-term tillage and cover cropping differentially influenced soil nitrous oxide emissions from cotton cropping system
 
 Climate-smart agricultural practices, such as no-tillage (NT) and cover cropping, have been widely adopted and are anticipated to yield multiple benefits, including soil carbon sequestration, enhancing soil health, and crop yield stability. However, their influence on nitrous oxide (N2O) emissions varies, with the potential of both increasing and decreasing N2O emissions. Increasing N2O emissions under these practices may potentially offset the climate mitigation benefits from increased soil carbon sequestration. We investigated N2O emissions in response to 42 years of long-term adoption of NT and legume cover crop, under nitrogen rates of 0 and 67 kg N ha-1, in a continuous cotton system in the Southeastern US. Intensive manual chamber-based measurements were conducted over two growing seasons (2021-2022 and 2022-2023). Long-term NT did not significantly (p &gt; 0.05) affect cumulative N2O emissions during the study period. Hairy vetch cover crop-grown plots emitted 2-3 times more N2O than those without cover crops in 2021-2022, with no significant effect observed in 2022-2023. Cumulative emissions in cover crop plots were greater compared to those in no cover crop plots when fertilized with 67 kg N ha-1 in 2021-2022; however, this trend did not persist in 2022-2023. While interannual variability exists, our results generally suggest that long-term NT may not increase N2O emissions, hence its adoption could enhance its broader soil health and climate benefits via soil carbon sequestration. Whereas managing legume cover crop residues in N-fertilized systems is critical to mitigate N2O emissions.
+"
+
+notes <- "
+	Yield and planting_date are not reported in this GHG flux dataset.
 "
 
 	uri <- "doi:10.5061/dryad.0vt4b8h75"
@@ -81,6 +82,6 @@ Climate-smart agricultural practices, such as no-tillage (NT) and cover cropping
 	d$geo_from_source <- TRUE # from paper 
 	d$irrigated <- NA
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }
 

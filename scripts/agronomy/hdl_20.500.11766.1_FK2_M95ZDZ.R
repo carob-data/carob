@@ -1,16 +1,18 @@
 # R script for "carob"
 
-## ISSUES
-# treatment_vars is "irrigated" although irrigated is TRUE for all rows.
-# planting_date mapping ("2015", "2016") may be shifted by a year relative to the data dictionary.
-
-## NOTES
-# N, P, and K fertilizer rates are not reported in the dataset (stored as NA).
-
 carob_script <- function(path) {
    
 "Final dataset from agronomic experiment in Gumara Maksegnit (2016), as elaborated by GARC researcher in charge for this trial (Muuz Gebretsadik). Please contact author and contact person at ICARDA to obtain more detailed metadata or to propose collaboration."
    
+issues <- "
+	treatment_vars is \"irrigated\" although irrigated is TRUE for all rows.
+	planting_date mapping (\"2015\", \"2016\") may be shifted by a year relative to the data dictionary.
+"
+
+notes <- "
+	N, P, and K fertilizer rates are not reported in the dataset (stored as NA).
+"
+
    uri <- "hdl:20.500.11766.1/FK2/M95ZDZ"
    group <- "agronomy"
    ff  <- carobiner::get_data(uri, path, group)
@@ -71,6 +73,6 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-   carobiner::write_files(path, meta, d)
+   carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 

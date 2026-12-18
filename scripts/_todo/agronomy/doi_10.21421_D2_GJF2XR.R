@@ -1,28 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Station chickpea (ICCV 2) trial of four actinomycete seed inoculants (SAI-13, SAI-29, VAI-7, VAI-40) plus an uninoculated control at ICRISAT BP-13B, Patancheru, 2013-14 post-rainy season.
-# Stover, grain, and total dry matter are in t/ha (x1000 -> kg/ha). On every row, Dry matter equals Stover + Grain in t/ha (dry basis -> yield_isfresh = FALSE, yield_moisture = 0).
-# Nodules, leaf area, pods, and plant height were recorded at 60 DAS (abstract) on the same agronomic table; per-plant weights are omitted because plant density is not reported.
-# "Seed weight" values (194-204) match 1000-seed weight (g) as in sister chickpea files (mapped to seed_weight; docx states g/plant, which is inconsistent with 64-90 seeds/plant).
-# Rhizosphere soil at 60 and 100 DAS (0-15 cm, two replicates) is stored in the long table linked via record_id: organic carbon (%), total N and available P (ppm = mg/kg).
-# Estimated ICRISAT Patancheru coordinates (17.511, 78.275) added with geo_from_source = FALSE and geo_uncertainty = 2000 m.
-
-## ISSUES
-# Fertilizer rates, irrigation statement, experimental design, and calendar harvest date are not in the files. Plot size is "4 m x 3 ridges" (area in m2 not stated).
-# Confirm seed_weight (194-204 g per 1000 seeds vs docx label g/plant) and soil_N_total (650-790 ppm, matching total N in sister ICRISAT files).
-
-## NOT PROCESSED
-# Antagonistic potential of the four actinomycetes.xlsx: in vitro dual-culture ratings.
-# Production of extracellular enzymes and plant growth.xlsx: in vitro enzyme/metabolite ratings.
-# Metadata docx files: documentation used to verify units.
-# Agronomic sheet: Leaf weight (g/plant) and Shoot weight (g/plant) at 60 DAS — per-plant weights without plant density cannot be converted to weight per unit land area (kg/ha).
-
 ## NEW VARIABLES
-# leaf_area_: leaf area at 60 DAS (cm2/plant).
-# pod_number_plant_: pods per plant at 60 DAS.
-# seed_number_plant_: seeds per plant at harvest.
+# leaf_area: leaf area at 60 DAS (cm2/plant)
+# pod_number_plant: pods per plant at 60 DAS
+# seed_number_plant: seeds per plant at harvest
 
 
 carob_script <- function(path) {
@@ -31,6 +13,20 @@ carob_script <- function(path) {
 Data on exploring plant growth-promotion actinomycetes from vermicompost and rhizosphere soil for yield enhancement in Chickpea
 
 A total of 89 actinomycetes were screened for their antago-nistic activity against S. rolfsii, M. phaseolina (three strains viz.MP-6, MP-24 and MP-115) and FOC by dual culture assay asper the protocols on glucose casamino acid yeast extract agar plates. The culture filtrates of the promising isolates, based on the dual culture assay, were extracted by partitioning against ethyl acetate and the resultant organic and aqueous fractions were evaporated on a rotary evaporator and collected in a minimal volume of methanol. Both the fractions were evaluated for their antagonistic potential against the three fungal pathogens of Chickpea (M. phaseolina, FOC and S. rolfsii). For this, a fungal disc of 6 mm diameter was bored and kept at center of the potato dextrose agar plate amended with either organic or aqueous fractions.  The selected actinomycetes were evaluated for PGP potential on chickpea under on station field conditions in 2013–14 post-rainy season at Chickpea variety ICCV 2 was used for this trial. The actinomycete cultures were grown in SCB at 28 ± 2◦C for 5 days. Chickpea seeds were treated with the actinomycete cultures (108CFU per mL) for 50 min and sown. At 60 DAS, the nodule number, stem weight, pod number, pod weight, leaf weight and leaf area were noted and compared with un-inoculated control. The crop was harvested manually, stover yield, grain yield and total dry matter were noted.          Experiment location on Google Map
+"
+
+	issues <- "
+	Confirm seed_weight (194-204 mapped as 1000-seed weight in g vs docx label g/plant) and soil_N_total (650-790 ppm).
+"
+
+	notes <- "
+	Chickpea (ICCV 2) trial of 4 actinomycete inoculants plus control at ICRISAT BP-13B, Patancheru (2013-14 post-rainy season).
+	Assigned ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m).
+	Grain, stover, and total dry matter converted t/ha -> kg/ha (dry basis, yield_moisture = 0); 60 and 100 DAS rhizosphere 0-15 cm soil stored in long.
+	MISSING
+	N_fertilizer, P_fertilizer, K_fertilizer, irrigated, design, harvest_date, plot_area (4 m x 3 ridges), plant_density.
+	NOT PROCESSED
+	In vitro antagonist/enzyme workbooks; metadata docx files; 60 DAS per-plant leaf and shoot weights (no plant_density to convert to kg/ha).
 "
 
 	uri <- "doi:10.21421/D2/GJF2XR"
@@ -80,11 +76,11 @@ A total of 89 actinomycetes were screened for their antago-nistic activity again
 		planting_date = "2013",
 		harvest_days = 100,
 		nodule_plant = as.numeric(r[["Nod number per plant"]]),
-		leaf_area_ = as.numeric(r[["Leaf area"]]),
-		pod_number_plant_ = as.numeric(r[["Pod number per plant"]]),
+		leaf_area = as.numeric(r[["Leaf area"]]),
+		pod_number_plant = as.numeric(r[["Pod number per plant"]]),
 		plant_height = as.numeric(r[["Plant height"]]),
 		seed_weight = as.numeric(r[["Seed weight"]]),
-		seed_number_plant_ = as.numeric(r[["Number of seeds"]]),
+		seed_number_plant = as.numeric(r[["Number of seeds"]]),
 		yield = as.numeric(r[["Grain yield"]]) * 1000,
 		dmy_residue = as.numeric(r[["Stover yield"]]) * 1000,
 		dmy_total = as.numeric(r[["Dry matter"]]) * 1000,
@@ -109,5 +105,5 @@ A total of 89 actinomycetes were screened for their antago-nistic activity again
 		soil_SOC = as.numeric(r1[["Organic Carbon"]])
 	)
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

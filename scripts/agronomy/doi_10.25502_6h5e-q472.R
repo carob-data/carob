@@ -1,17 +1,19 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# sector_ward is split on spaces into adm4, adm5, and location; verify GADM administrative names.
-# Verify whether hard-coded row_spacing (50 cm) and plant_spacing (25 cm) come from the N2Africa protocol.
-# Column renaming relies on positional column indices rather than column names.
-
-## NOTES
-# Coordinates assigned from GeoNames lookup (geo_from_source = FALSE).
-
 carob_script <- function(path) {
   
 "N2Africa is to contribute to increasing biological nitrogen fixation  and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project. The dataset is N2Africa agronomy trials - Uganda, 2016, I Crop: Climbing bean Crop system: intercropped with banana vs. sole"
+
+issues <- "
+	sector_ward is split on spaces into adm4, adm5, and location; verify GADM administrative names.
+	Verify whether hard-coded row_spacing (50 cm) and plant_spacing (25 cm) come from the N2Africa protocol.
+	Column renaming relies on positional column indices rather than column names.
+"
+
+notes <- "
+	Coordinates assigned from GeoNames lookup (geo_from_source = FALSE).
+"
 
 	uri <- "doi:10.25502/6h5e-q472"
 	group <- "agronomy"
@@ -248,7 +250,7 @@ carob_script <- function(path) {
 	d5$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d5$yield_moisture <- as.numeric(NA) #needs to be checked
 
-  carobiner::write_files (meta, d5, path=path)
+  carobiner::write_files (meta, d5, path=path, issues=issues, notes=notes)
   
 }
 

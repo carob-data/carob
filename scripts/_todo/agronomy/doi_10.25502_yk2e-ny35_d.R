@@ -1,34 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Weed-species densities for the 2019 on-station cassava and cassava/maize herbicide trials (same UniqueIDs as doi:10.25502/g4vs-5z61/d).
-# File used: onstation2019_lagon_all_locs_wdspecies_datafile_rft.csv.
-# The header is shifted by two columns from PlotNo through Posttreat. Values were checked against the 2019 all-locations file:
-#   header PlotNo is Pretreat, header Replicate is Posttreat, header Pretreat is PlotNo, header Posttreat is Replicate.
-#   Treatment, SpeciesCode and WeedSpecies match their headers. PlotNo in the header is not used as the plot id; UniqueID is.
-# One wide row per plot x species. Densities at 4-15 WAP are in the long table (plants/m2 * 10000). Blanks stay NA. DAP = WAP * 7.
-# Intercrop rows stay one record (cassava with intercrops maize). There is no per-crop yield in this file.
-# Lagon = isoxaflutole;aclonifene. Monsoon Active = foramsulfuron;thiencarbazone-methyl;cyprosulfamide. Paraquat = paraquat dichloride, with no rate in the file.
-# Species names are copied as recorded.
-
-# Station coordinates are from the companion 2019 all-locations file (doi:10.25502/g4vs-5z61/d; geo_from_source = FALSE).
-
-## ISSUES
-# No yield, dates, crop injury, or coordinates in this file (station coordinates added from companion doi:10.25502/g4vs-5z61/d).
-# No PostApplWAT column, so herbicide_timing is omitted. No fertilizer, variety, or irrigation. No publication DOI.
-# The header shift should be confirmed by the data owner; the mapping above is from matching UniqueIDs to the all-locations file.
-# cyprosulfamide stays unspaced; the vocabulary entry has a leading space.
-
-## NOT PROCESSED
-# Id: row number.
-# data_dictionary.csv: definitions. It describes Pretreat as numeric, which does not match the shifted values.
-# SpeciesCode: one name per code here, so WeedSpecies is kept.
-# The column labelled PlotNo is the pre-emergence treatment, which is processed under that meaning.
-
 ## NEW VARIABLES
-# pre_herbicide_rate_: pre-emergence product rate (L/ha).
-# post_herbicide_rate_: post-emergence product rate (L/ha). NA for Paraquat, hoe, and untreated.
+# pre_herbicide_rate: pre-emergence product rate (L/ha).
+# post_herbicide_rate: post-emergence product rate (L/ha). NA for Paraquat, hoe, and untreated.
 
 
 carob_script <- function(path) {
@@ -37,6 +12,21 @@ carob_script <- function(path) {
 Evaluation of foramsulfuron-sodium + thiecarbazone-methyl + cyprosulfamide for post-emergence weed control in cassava (Onstation2019_Lagon_All_Locs_WdSpecies)
 
 Monsoon Active [foramsulfuron-sodium + thiecarbazone-methyl + cyprosulfamide ] was evaluated for post-emergence weed control cassava and cassava/maize intercrop for three years at six different sites across five States [Benue, Ogun, Osun, Oyo, and the Rivers States] in Nigeria. Monsoon was compared with Paraquat, a toxic herbicide already marked for de-registration in Nigeria. The evaluation included manual hoe weeding treatments. All post-emergence herbicides treatments in the assessment were applied under the canopy with a backpack spray fitted with a sprayhood. In 2020, a treatment where Monsoon was used under cassava canopy without a sprayhood was included in the assessment. All the trials were set up in a randomized complete block design and replicated four times. Cassava was monitored for injury. Treatment efficacy was assessed visually and from weed dry matter. Cassava and maize population at crop harvest and yield were assessed. The result showed that Monsoon was superior to Paraquat and manual hoe weeding in reducing weed pressure at most sites. Monsoon provided excellent control of major cassava weeds at all the sites. Monsoon did not affect crop stand negatively or depress cassava yield in both monocrop and intercropped plots. No crop injury was observed when Monsoon was applied under cassava canopy with or without a sprayhood at 7 to 8 weeks after planting cassava, indicating that Monsoon is suitable for post-emergence weed control in cassava and a potential replacement for Paraquat.
+"
+
+issues <- "
+	Header columns PlotNo..Posttreat are shifted by two columns (reconstructed from UniqueID match with doi:10.25502/g4vs-5z61/d; confirm).
+"
+
+notes <- "
+	Weed-species densities for the 2019 on-station cassava and cassava/maize herbicide trials (companion to doi:10.25502/g4vs-5z61/d).
+	Shifted columns mapped as PlotNo -> Pretreat, Replicate -> Posttreat, Posttreat -> rep (UniqueID used as plot_id).
+	One wide row per plot x species (intercrops kept as cassava with intercrops = \"maize\"); 4-15 WAP densities (plants/m2 x10000) in long.
+	Station coordinates copied from companion doi:10.25502/g4vs-5z61/d (geo_from_source = FALSE, geo_uncertainty = 2000 m).
+	MISSING
+	yield, planting/harvest dates, PostApplWAT/herbicide_timing, crop injury, fertilizer, variety, irrigated, and raw coordinates are not reported.
+	NOT PROCESSED
+	Id, SpeciesCode (1:1 with WeedSpecies), data_dictionary.csv.
 "
 
 	uri <- "doi:10.25502/yk2e-ny35/d"
@@ -130,8 +120,8 @@ Monsoon Active [foramsulfuron-sodium + thiecarbazone-methyl + cyprosulfamide ] w
 		herbicide_product = product,
 		herbicide_used = product != "none",
 		herbicide_times = as.integer((pre_ai != "none") + (post_ai != "none")),
-		pre_herbicide_rate_ = l_ha(pretreat),
-		post_herbicide_rate_ = l_ha(posttreat),
+		pre_herbicide_rate = l_ha(pretreat),
+		post_herbicide_rate = l_ha(posttreat),
 		weeding_times = as.integer(pmax(hoe_n(pretreat), hoe_n(posttreat))),
 		on_farm = FALSE,
 		is_survey = FALSE,
@@ -161,5 +151,5 @@ Monsoon Active [foramsulfuron-sodium + thiecarbazone-methyl + cyprosulfamide ] w
 	}
 	dlong <- do.call(rbind, pieces)
 
-	carobiner::write_files(path, meta, d, long = dlong)
+	carobiner::write_files(path, meta, d, long = dlong, issues = issues, notes = notes)
 }

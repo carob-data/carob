@@ -1,16 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Out of range errors
-           #Tudun Wada plot 216's LAI_At_V8 is 130
-           #Tudun Wada plots 119/121 have low plant height (4.8, 9.8cm)
-
-#frac_int_radiation gives "unknown variables" but its on terminag
-
-# suggested terms: planting_window
-
-
 carob_script <- function(path) {
 
 "
@@ -20,6 +10,16 @@ The dataset was obtained from 3 locations (BUK, TOFA, and Tudunwada) in Kano sta
 The dataset consists of a split plot experiment with sowing window as the main plot and varieties as the sub plot.
 6 varieties were used for the experiment representing early, medium and late maturity groups. 
 Six sowing windows with a week interval was used in the experiment.
+"
+
+issues <- "
+	Out of range errors
+	Tudun Wada plot 216's LAI_At_V8 is 130
+	Tudun Wada plots 119/121 have low plant height (4.8, 9.8cm)
+
+	frac_int_radiation gives \"unknown variables\" but its on terminag
+
+	suggested terms: planting_window
 "
 
 	uri <- "doi:10.25502/4473-kb25/d"
@@ -151,7 +151,7 @@ Six sowing windows with a week interval was used in the experiment.
 	d$yield_part <- "grain"
 	d$trial_id <- as.character(as.integer(as.factor(d$location)))
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }
 
 

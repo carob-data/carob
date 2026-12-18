@@ -1,28 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Long-term rabi trials at Sunsari, Nepal. The site-sheet country cell is Nepal and the district cell is Sunsari. The dataset title also names Nepal.
-# Grain yield columns are t/ha of air-dry grain and are stored as kg/ha. yield_isfresh is FALSE. Moisture percent is not given.
-# P2O5.kg.ha and K2O.kg.ha are oxides and are converted to elemental P and K. N.kg.ha is elemental.
-# The crop is taken from the column whose values are crop names. File names supply the crop when that column is a place name.
-# Three 2016-17 wheat workbooks use a grain-harvest sheet numbered 13. Latitude and longitude were not filled in on the site sheets that were checked.
-
-## ISSUES
-# No coordinates in the site sheets that were checked.
-# Plot area is 400 to 440 m2, above the usual plot-area range. The values are kept.
-# Harvest cells that are not dates in 2010-2020 are left empty.
-# Gypsum and zinc sulphate are product rates, and the hydrate is not stated, so they are not stored as nutrient rates.
-# Some site and treatment rows are repeated, and some grain-yield cells are empty.
-# One district cell says Sunsaril. It is stored as Sunsari.
-
-## NOT PROCESSED
-# Rainfall, land preparation, irrigation, ponding, pesticides, weeds, biomass samples, soil analysis, and prices.
-# Farmer names.
-# Gypsum.kg.ha and ZnSO4.kg.ha.
-# Straw and total biomass. The sheets do not say whether those weights are fresh or dry.
-
-
 carob_script <- function(path) {
 
 "
@@ -33,6 +11,15 @@ Farmers’ participatory researchers managed long-term trails aimed at improving
 2.	Develop with farmers more productive and sustainable technologies that are resilient to climate risks and profitable for small holders. 
 3.	Facilitate widespread adoption of sustainable, resilient, and more profitable farming systems.
 "
+
+	notes <- "
+	On-farm long-term rabi trials in Sunsari, Nepal (2014-17); district centroid coordinates imputed; district typo Sunsaril fixed.
+	Air-dry grain yield (yield_isfresh = FALSE) converted from t/ha to kg/ha; plot area is 400-440 m2; some grain-yield cells are blank.
+	P2O5 and K2O converted to elemental P and K; N is elemental; harvest dates outside 2010-2020 and formula-artifact anthesis/maturity days (0 or >365) set to NA.
+	Three 2016-17 wheat workbooks number the grain-harvest sheet 13; daily rainfall sheets stored in weather table.
+	MISSING: yield_moisture (not reported in workbooks).
+	NOT PROCESSED: land preparation, irrigation, ponding, pesticides, weeds, biomass subsamples, soil analysis, prices, farmer names, gypsum/ZnSO4 (unstated hydrate), unlabeled straw/biomass.
+	"
 
 	uri <- "hdl:11529/10548382"
 	group <- "agronomy"
@@ -155,13 +142,8 @@ Farmers’ participatory researchers managed long-term trails aimed at improving
 		gsub("&amp;", "&", hit, fixed=TRUE)
 	}
 	read_block <- function(f, sheet) {
-		r1 <- carobiner::read.excel(f, sheet=sheet, n_max=12, col_names=FALSE, col_types="text")
-		first <- trimws(as.character(r1[[1]]))
-		i <- which(first == "Year")[1]
-		if (length(i) == 0 || is.na(i)) i <- 5
-		sk <- i - 1
-		if (sk < 2) sk <- 2
-		carobiner::read.excel.hdr(f, sheet=sheet, skip=sk, hdr=2, col_types="text")
+		# All sheets have a 2-row header on Excel rows 5-6 (skip = 4)
+		carobiner::read.excel.hdr(f, sheet=sheet, skip=4, hdr=2, col_types="text")
 	}
 	col_one <- function(x, pattern) {
 		nm <- grep(pattern, names(x), value=TRUE)
@@ -382,9 +364,11 @@ Farmers’ participatory researchers managed long-term trails aimed at improving
 	d$yield_isfresh <- FALSE
 	d <- unique(d)
 
+	d$anthesis_days[!is.na(d$anthesis_days) & d$anthesis_days <= 0] <- NA_real_
+	d$maturity_days[!is.na(d$maturity_days) & (d$maturity_days <= 0 | d$maturity_days > 365)] <- NA_real_
 	d$land_prep_method <- ifelse(grepl("-CT", d$treatment), "conventional", ifelse(grepl("-ZT|-RL|-Relay", d$treatment), "none", NA_character_))
 	d$geo_uncertainty <- 15000
 	d$geo_source <- "gazetteer"
 	wth <- read_rain(ff, "Nepal", NA_character_, "Sunsari", 26.628, 87.185)
-	carobiner::write_files(path, meta, d, wth=wth)
+	carobiner::write_files(path, meta, d, wth=wth, notes=notes)
 }

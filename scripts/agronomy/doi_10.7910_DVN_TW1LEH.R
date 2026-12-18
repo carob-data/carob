@@ -1,19 +1,20 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Application amounts for NAFAKA+ and YARA fertilizers are missing, so product nutrient percentages are not used as rates.
-
-## NOTES
-# Village coordinates assigned from offline lookup (geo_from_source = FALSE).
-
-
 carob_script <- function(path) {
 
 "
 Evaluating Fertilizer Recommendations with Farmers
 
 The Africa RISING program adopts the mother-baby trial approach to test, validate and disseminate research results. Under this approach farmers have been exposed to the technologies tested and validated on-farm (mother trials). Thereafter, farmers are given the opportunity to experiment technology they chose on their farms (baby trials) after a training. In this context, ICRAF and partners developed fertilizer recommendations (30 kg P/ha and 60 kg N/ha) for maize in semi-arid Tanzania during the 2013 and 2014 growing seasons. Farmers were involved to test these rates widely in their fields (as baby plots) when integrated with improve maize varieties and different types of fertilizers.  Fertilizer tested were Minjingu and Yara Mila Cereals fertilizers and maize varieties were Staha, Kilima, SEED Co and a local variety known as Gunzi Jekundu. The work started with training farmers on promising fertilizer technologies and good agronomic practices (GAP) during the beginning of the 2015 (293 farmers) and 2016 seasons (682 farmers). About 605 farmers (55% Male and 45% Female) who attended training in 2016 established baby trials to validate fertilizer-maize variety technologies. Each baby farmers had a max of four plots assessing performance of improved maize variety and local variety with and without Minjingu (Nafaka Plus for basal application at planting and Minjingu top dressing) or Yara Mila Cereal fertilizers. Yara Mila Cereal was used for a basal and top dressing applications as per guideline printed in the fertilizer bag and from the company's agronomist.This data study contains data produced from these trials.  About the project  Project title: Intensification of Maize-Legume Based Systems in the Semi-Arid Areas of Tanzania to Increase Farm Productivity and Improve Farming Natural Resource Base  Project abstract  The aim of the Africa RISING project in Kongwa and Kiteto Districts, Tanzania is to provide a scientific basis for sustainably intensifying agricultural production in semi-arid areas of central Tanzania. The project activities are falls under 4 thematic areas that address three critical elements of sustainable intensification (SI), i.e. genetic, ecological and socio-economic intensification technologies. The scope of activities being implemented include: packaging of new legume and cereal varieties with over 120% yield advantage, packaging and validation of integrated productivity enhancing technologies for cereals, legumes, legume trees and soil health technologies, food safety primarily to reduce aflatoxin contamination and integration of livestock into the cropping systems. The innovation platform is used to set R4D priority in the action sites.  The project team is comprised of national partners (e.g. ARI-Hombolo, District Agricultural Officers, SUA and UDOM) and CG Partners (CIMMYT and ICRAF) under the leadership of ICRISAT.  Project website:    http://africa-rising.net/where-we-work/west-africa/  Project start date: 2012-05-01  Project end date : 2016-09-30
+"
+
+issues <- "
+	Application amounts for NAFAKA+ and YARA fertilizers are missing, so product nutrient percentages are not used as rates.
+"
+
+notes <- "
+	Village coordinates assigned from offline lookup (geo_from_source = FALSE).
 "
 
 	uri <- "doi:10.7910/DVN/TW1LEH"
@@ -77,7 +78,7 @@ The Africa RISING program adopts the mother-baby trial approach to test, validat
 	d <- merge(d, geo, by="location", all.x = TRUE)
 	
 	
-carobiner::write_files(path, meta, d)
+carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 
 }
 

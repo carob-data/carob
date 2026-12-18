@@ -1,16 +1,16 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Verify Kamwendo coordinates (currently outside Salima/Mulanje districts); source files lack coordinates.
-
-
 carob_script <- function(path) {
 
 "
 Dataset for: On-farm Sweetpotato–Legume Intercropping Trial Data (Malawi, 2022–2024)
 
 On-farm trial dataset evaluating sweetpotato intercropped with soybean and pigeonpea under eight spatial-arrangement treatments (sole crop and 1:1 / 2:1 / row intercrop combinations), conducted with smallholder farmers in Salima and Mulanje districts, Malawi, across the 2022/2023 and 2023/2024 growing seasons. Variables include sweetpotato root count and weight (marketable and non-marketable), vine weight, soybean and pigeonpea grain yield, and partial/total Land Equivalent Ratio (LER).
+"
+
+issues <- "
+	Verify Kamwendo coordinates (currently outside Salima/Mulanje districts); source files lack coordinates.
 "
 
 	uri <- "doi:10.21223/P3/3AIN78"
@@ -126,7 +126,7 @@ On-farm trial dataset evaluating sweetpotato intercropped with soybean and pigeo
 
 	d$intercrop_type <- ifelse(grepl(":", arrangement), "mixed", arrangement)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }
 
 

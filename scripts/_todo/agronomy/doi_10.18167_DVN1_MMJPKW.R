@@ -1,41 +1,21 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Multi-site cereal-legume intercropping dataset across 4 West African research stations (Saria, Burkina Faso; N'Tarla, Mali; Bambey and Sob, Senegal; 2017-2021; De Freitas et al., 2026, doi:10.1016/j.fcr.2026.110468).
-# Saria and Sob experimental units are 3-replicate treatment means (with SDs where measured); Bambey and N'Tarla are single replicates. All values in Crop_and_soil_measurements are field observations (no simulated yields in this workbook).
-# Crop cultivar "millet_souna3" is pearl millet (Souna 3). Each intercropping Experimental_unit has two rows in wide d (plant_1 and plant_2) sharing plot_id and linked to long records via record_id.
-# Wide yield and dmy_total are taken from final/maximum measured mafruit and masec_n (t/ha * 1000 -> kg/ha); phenology dates/days (emergence, flowering, maturity, harvest) and final grain N / stem / leaf dry matter are extracted from Crop_and_soil_measurements (read with col_types="text" so readxl does not coerce sparse numeric columns such as ilevs, irecs, CNgrain, and vapour_pressure to logical).
-# Crop management sheet provides N_fertilizer (sum of absolute_value kg N/ha; 0 when no N applied), N_splits, fertilizer_date, fertilizer_type (1=AN, 3=urea), planting_date (iplt0 DOY), planting_depth (profsem), plant_density (densitesem * 10000), row_spacing (interrang * 100), tillage_depth (proftrav), land_prep_date (jultrav), irrigated and irrigation_amount (sum of amount mm), and organic residue additions (qres t/ha fresh sorghum straw * 1000 -> OM_amount). P and K rates are not in the management sheet.
-# All 5 STICS Soil profile layers per soil_name (depth_top/depth_bottom from cumulative epc, soil_clay = argi %, soil_N_total = norg % * 10000 -> mg/kg, soil_pH, soil_bd = DAF g/cm3, soil_PWP = HMINF %, soil_FC = HCCF %) are stored in long (timing = "initial"); time-series canopy height (m * 100 -> cm), LAI, aboveground/grain/stem/leaf biomass, crop_N and plant_N_ (mg/g), leaf number, rooting depth, and measured profile soil water (resmes, mm) are also in long linked via record_id.
-# Daily weather (Weather sheet) includes tmin, tmax, prec, srad (global_radiation MJ/m2 * 1000 -> kJ/m2), wspd (m/s), and vapr (vapour_pressure mbars = hPa), with site coordinates from Site_location.
-
-## ISSUES
-# P_fertilizer and K_fertilizer are not recorded in the Crop management sheet (missing variables).
-# Yield moisture basis (fresh vs dry) is not explicitly specified for mafruit; yield_moisture is omitted.
-# Some experimental units (e.g., biomass/soil-water-only units) have no grain yield measurement (NA detected: yield).
-# Early-season canopy heights in the long table are below 10 cm (down to 4.8 cm); kept as measured.
-# On Mali_Ntarla intercropped cowpea rows, QNgrain (37-123 kg N/ha) is implausibly high relative to cowpea grain mass (mafruit 0.12-0.62 t/ha), so grain_N is taken only from measured CNgrain (not back-calculated from QNgrain / yield).
-
 ## NEW VARIABLES
-# grain_number_: number of grains per square meter (grains/m2)
-# plant_N_: nitrogen concentration in aboveground plant (mg/g)
-# leaf_number_: number of leaves on main stem
-# rooting_depth_: maximum rooting depth (cm)
-# soil_water_: measured profile soil water reserve (mm)
-# grain_biomass_: time-series grain biomass (kg/ha)
-# aboveground_biomass_: time-series aboveground dry biomass (kg/ha)
-# grain_biomass_sd_: standard deviation of grain biomass across replicates (kg/ha)
-# aboveground_biomass_sd_: standard deviation of aboveground biomass across replicates (kg/ha)
-# LAI_sd_: standard deviation of LAI across replicates
-# crop_N_sd_: standard deviation of crop_N across replicates (kg/ha)
+# grain_number: number of grains per square meter (grains/m2)
+# plant_N: nitrogen concentration in aboveground plant (mg/g)
+# leaf_number: number of leaves on main stem
+# rooting_depth: maximum rooting depth (cm)
+# soil_water: measured profile soil water reserve (mm)
+# grain_biomass: time-series grain biomass (kg/ha)
+# aboveground_biomass: time-series aboveground dry biomass (kg/ha)
+# grain_biomass_sd: standard deviation of grain biomass across replicates (kg/ha)
+# aboveground_biomass_sd: standard deviation of aboveground biomass across replicates (kg/ha)
+# LAI_sd: standard deviation of LAI across replicates
+# crop_N_sd: standard deviation of crop_N across replicates (kg/ha)
 
-## NOT PROCESSED
-# Soil sheet: albedo, CsurNsol.
-# Crop management sheet: orientrang (row orientation in radians), profmes (soil water measurement depth), Crespc, CsurNres, Nminres, eaures, profres.
-# Crop_and_soil_measurements: ilaxs (DOY of max LAI), idrps (DOY of start of grain filling), QNrac, QNrac_sd, CNgrain_sd.
-# Weather sheet: CO2_content (atmospheric CO2 ppm).
-# Table_description sheet and readme.txt: metadata/codebooks, not observation tables.
+## NEW VALUES
+# OM_type: sorghum straw (fresh sorghum straw residue applied as organic amendment)
 
 
 carob_script <- function(path) {
@@ -44,6 +24,23 @@ carob_script <- function(path) {
 Data for 'The STICS intercrop model accurately reproduces interspecific interactions and yield in  semi-arid West African cereal-legume intercropping systems'
 
 The dataset contains experimental data on cereal-legume intercropping from four sites in West Africa (two sites in Senegal, Mali and Burkina Faso) for crop modelling calibration and use. The dataset contains observed data on sorghum, millet, and cowpea in sole crop and intercrops, soil properties and observed soil water content, management data and weather data.
+"
+
+	issues <- "
+	On Mali_Ntarla intercropped cowpea rows, QNgrain (37-123 kg N/ha) is implausibly high relative to grain mass (0.12-0.62 t/ha); grain_N uses measured CNgrain only.
+"
+
+	notes <- "
+	Multi-site cereal-legume intercropping observations across 4 West African stations (Saria, N'Tarla, Bambey, Sob; 2017-2021; De Freitas et al. 2026).
+	Saria and Sob units are 3-replicate treatment means (with SDs); Bambey and N'Tarla are single replicates; millet_souna3 mapped to pearl millet.
+	Wide yield/dmy_total use final/maximum mafruit and masec_n (* 1000 -> kg/ha); biomass/soil-water-only units have NA yield.
+	Long table holds 5-layer initial STICS soil profiles plus time-series canopy height (including < 10 cm early readings), LAI, biomass, N, and soil water.
+	Daily weather passed via wth (srad MJ/m2 -> kJ/m2, vapr mbar = hPa) with site coordinates from Site_location.
+	MISSING
+	P_fertilizer, K_fertilizer, yield_moisture.
+	NOT PROCESSED
+	Soil: albedo, CsurNsol; Crop management: orientrang, profmes, Crespc, CsurNres, Nminres, eaures, profres.
+	Crop_and_soil_measurements: ilaxs, idrps, QNrac, QNrac_sd, CNgrain_sd; Weather: CO2_content; Table_description, readme.txt.
 "
 
 	uri <- "doi:10.18167/DVN1/MMJPKW"
@@ -57,7 +54,7 @@ The dataset contains experimental data on cereal-legume intercropping from four 
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "crop;variety;intercrops;N_fertilizer;irrigated",
-		response_vars = "yield;dmy_total;LAI;plant_height;grain_N;soil_water_",
+		response_vars = "yield;dmy_total;LAI;plant_height;grain_N;soil_water",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -195,7 +192,7 @@ The dataset contains experimental data on cereal-legume intercropping from four 
 	n_eu <- nrow(r_eu)
 	r_eu$yield <- NA_real_
 	r_eu$dmy_total <- NA_real_
-	r_eu$grain_number_ <- NA_real_
+	r_eu$grain_number <- NA_real_
 	r_eu$grain_N <- NA_real_
 	r_eu$emergence_date <- NA_character_
 	r_eu$flowering_date <- NA_character_
@@ -250,7 +247,7 @@ The dataset contains experimental data on cereal-legume intercropping from four 
 		if (is.na(r_eu$dmy_total[i]) && any(!is.na(m$masec_n))) {
 			r_eu$dmy_total[i] <- max(m$masec_n, na.rm = TRUE) * 1000
 		}
-		if (any(!is.na(m$chargefruit))) r_eu$grain_number_[i] <- max(m$chargefruit, na.rm = TRUE)
+		if (any(!is.na(m$chargefruit))) r_eu$grain_number[i] <- max(m$chargefruit, na.rm = TRUE)
 		if (any(!is.na(m$CNgrain))) {
 			# CNgrain is % dry weight -> * 10 for mg/g (not derived from QNgrain/mafruit because Mali_Ntarla QNgrain exceeds cowpea grain mass)
 			r_eu$grain_N[i] <- max(m$CNgrain, na.rm = TRUE) * 10
@@ -301,7 +298,7 @@ The dataset contains experimental data on cereal-legume intercropping from four 
 		yield = r_eu$yield,
 		yield_part = ifelse(r_eu$crop == "cowpea", "seed", "grain"),
 		dmy_total = r_eu$dmy_total,
-		grain_number_ = r_eu$grain_number_,
+		grain_number = r_eu$grain_number,
 		grain_N = r_eu$grain_N,
 		fertilizer_used = r_eu$fertilizer_used,
 		fertilizer_type = r_eu$fertilizer_type,
@@ -336,20 +333,20 @@ The dataset contains experimental data on cereal-legume intercropping from four 
 		date = obs_m$date,
 		plant_height = obs_m$hauteur * 100,
 		LAI = obs_m$lai_n,
-		LAI_sd_ = obs_m$lai_n_sd,
-		grain_biomass_ = obs_m$mafruit * 1000,
-		grain_biomass_sd_ = obs_m$mafruit_sd * 1000,
-		aboveground_biomass_ = obs_m$masec_n * 1000,
-		aboveground_biomass_sd_ = obs_m$masec_n_sd * 1000,
+		LAI_sd = obs_m$lai_n_sd,
+		grain_biomass = obs_m$mafruit * 1000,
+		grain_biomass_sd = obs_m$mafruit_sd * 1000,
+		aboveground_biomass = obs_m$masec_n * 1000,
+		aboveground_biomass_sd = obs_m$masec_n_sd * 1000,
 		dmy_stems = obs_m$matigestruc_kg_ha,
 		dmy_leaves = obs_m$mafeuil_kg_ha,
-		leaf_number_ = obs_m$nbfeuille,
-		# QNplante (kg/ha) -> crop_N; CNplante (% DW) -> plant_N_ (mg/g)
+		leaf_number = obs_m$nbfeuille,
+		# QNplante (kg/ha) -> crop_N; CNplante (% DW) -> plant_N (mg/g)
 		crop_N = obs_m$QNplante,
-		crop_N_sd_ = obs_m$QNplante_sd,
-		plant_N_ = obs_m$CNplante * 10,
-		rooting_depth_ = obs_m$zrac,
-		soil_water_ = obs_m$resmes
+		crop_N_sd = obs_m$QNplante_sd,
+		plant_N = obs_m$CNplante * 10,
+		rooting_depth = obs_m$zrac,
+		soil_water = obs_m$resmes
 	)
 	vcols <- setdiff(names(dlong), c("record_id", "trial_id", "plot_id", "date"))
 	dlong <- dlong[!is.na(dlong$date) & rowSums(!is.na(dlong[, vcols])) > 0, ]
@@ -405,5 +402,5 @@ The dataset contains experimental data on cereal-legume intercropping from four 
 		by = "station_id", all.x = TRUE)
 	wth <- wth[!duplicated(wth[, c("station_id", "date")]), ]
 
-	carobiner::write_files(path, meta, d, long = dlong, wth = wth)
+	carobiner::write_files(path, meta, d, long = dlong, wth = wth, issues = issues, notes = notes)
 }

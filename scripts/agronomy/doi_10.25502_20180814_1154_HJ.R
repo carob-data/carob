@@ -1,12 +1,14 @@
 # R script for "carob"
 
-## NOT PROCESSED
-# koloko_dt2009_plant.csv (plant-level measurements) not processed.
-
 carob_script <- function(path) {
   
 "The AFSIS project aimed to establish an  Africa Soil Information system. Data was collected in sentinel sites across sub-Saharan Africa using the Land Degradation Surveillance framework and included also multi-location diagnostic trials in selected sentinel sites to determine nutrient limitations and response to improved soil management practices (soil amendments)"
   
+notes <- "
+	NOT PROCESSED
+	koloko_dt2009_plant.csv (plant-level measurements) not processed.
+"
+
 	uri <- "doi:10.25502/20180814/1154/HJ"
 	group <- "agronomy"
 	ff <- carobiner::get_data(uri, path, group)
@@ -103,6 +105,6 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, notes=notes)
 }
 

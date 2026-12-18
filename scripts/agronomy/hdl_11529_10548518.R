@@ -1,15 +1,16 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-#ISSUES
-#1. Added a location reference csv for correct location names
-
 carob_script <- function(path) {
 
 "Maize on-farm trial data on crop management, hybrid selection and nutrient management from plateau ecology of Odisha, India
   
 Maize is the staple crop cultivated during the monsoon season in the rainfed uplands in tribal-dominated plateau regions of Odisha in eastern India. However, productivity is low because of multiple factors, including poor adoption of best management practices. We conducted three types of experiments viz..single vs. layered best management practices, hybrids, and decision support tools on nutrient management for two years (2013 and 2014) to explore the opportunities for reducing rainfed maize yield gaps. On-farm trials were conducted in Mayurbhanj district in Odisha and data were collected manually from the treatments in each experiment and processed in excel file and analyzed using R software. (2020-09-30)"
 
+
+issues <- "
+	1. Added a location reference csv for correct location names
+"
 
 	uri <- "hdl:11529/10548518"
 	group <- "agronomy"
@@ -117,7 +118,7 @@ Maize is the staple crop cultivated during the monsoon season in the rainfed upl
 	d$latitude[is.na(d$latitude)] <- 21.8907
 	d$longitude[is.na(d$longitude)] <- 86.4059
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }
 
 

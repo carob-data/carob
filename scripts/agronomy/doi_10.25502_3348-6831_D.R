@@ -1,16 +1,17 @@
 # R script for "carob"
 
-## ISSUES
-# Site coordinates and field-level planting/harvest dates are absent from CSV files; single dates (2017-06-01 / 2017-11-01) are hard-coded.
-# Soil properties are missing from the source files.
-
-## NOTES
-# B grade is percent B2O3, not elemental B, so B_fertilizer was omitted.
-
-
 carob_script <- function(path) {
    
 "Characterising soils of the maize belt in Nigeria to deteminie limiting nutrients based on which new fertilzer formulations are developed that are tested on farmer's fields in validation trials in a large number of locations against the commonly used NPK 15-15-15 fertilizer."
+
+issues <- "
+	Site coordinates and field-level planting/harvest dates are absent from CSV files; single dates (2017-06-01 / 2017-11-01) are hard-coded.
+	Soil properties are missing from the source files.
+"
+
+notes <- "
+	B grade is percent B2O3, not elemental B, so B_fertilizer was omitted.
+"
 
    uri <- "doi:10.25502/3348-6831/D"
    group <- "agronomy"
@@ -85,6 +86,6 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-   carobiner::write_files(path, meta, d)   
+   carobiner::write_files(path, meta, d, issues=issues, notes=notes)   
 }
 

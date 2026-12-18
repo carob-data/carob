@@ -1,28 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Yield is already kg/ha at 14% moisture. Nitrogen is total N when that column is present, otherwise the planting rate.
-# Each Data sheet is one site. Planting date, variety, tillage, and irrigation come from the matching column of Variable Description.
-# A rainfed irrigation cell is stored as not irrigated. A date in that cell is an irrigation date. Several irrigation dates are joined with "; ".
-# Tillage is stored as conventional when the description says conventional.
-# Harvest population in plants/m2 is stored as plants/ha when the site median is below 100.
-# NDVI header cells are Excel serials or calendar dates. 15-Aug style dates are read as day, month, year.
-# The title names Oaxaca, so the country is Mexico and adm1 is Oaxaca. Approximate municipality coordinates are imputed with geo_from_source = FALSE.
-# The Huixtepec sheet is San Pablo Huixtepec in the variable description.
-# TSP (19.23% elemental P) and KCl (49.8% elemental K) product rates from Variable Description are converted to elemental P and K; Treatment 8 in 2013 received neither P nor K (0). Zaachila 2013 omits the numeric rate for non-T8 plots (left NA).
-# Daily weather from the Wheather sheets in both 2012 (Huixtepec, Sinaxtla) and 2013 (Cienega de Zimatlan, Tamazulapan del Progreso, Sinaxtla) is included in wth.
-# Zaachila in 2013 was rainfed. The note says treatments 1 and 6 in replicate 3 were replanted.
-# San Andrés Sinaxtla 2013 has one irrigation date.
-
-## ISSUES
-# Coordinates are approximate municipality centroids (geo_from_source = FALSE).
-# Zaachila 2013 P and K rates omit the numeric dose before "kg/ha", so non-T8 rows have NA P_fertilizer and K_fertilizer.
-
-## NOT PROCESSED
-# Map sheet and phenology stage dates in Variable Description.
-
-
 carob_script <- function(path) {
 
 "
@@ -30,6 +8,18 @@ Maize experiment with increasing rates of nitrogen to develop a calibration for 
 
 The experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Oaxaca.
 "
+
+	issues <- "
+	Zaachila 2013 P and K rates omit the numeric dose before \"kg/ha\", leaving non-T8 rows NA for P_fertilizer and K_fertilizer.
+	"
+
+	notes <- "
+	Maize N-rate trials for GreenSeeker calibration in Oaxaca, Mexico (2012-13); approximate municipality centroids imputed.
+	Yield is kg/ha at 14% moisture; TSP (19.23% P) and KCl (49.8% K) converted to elemental rates; 2013 T8 received 0 P and 0 K.
+	Huixtepec matched to San Pablo Huixtepec; Zaachila 2013 rep 3 T1/T6 were replanted; daily weather from both workbooks stored in wth.
+	MISSING: harvest_date (not reported in workbooks).
+	NOT PROCESSED: map sheet and phenology stage dates in Variable Description.
+	"
 
 	uri <- "hdl:11529/10548679"
 	group <- "agronomy"
@@ -378,8 +368,8 @@ The experiments were established with different rates of nitrogen in order to ge
 	long <- do.call(rbind, long_list)
 	if (is.null(long) || nrow(long) == 0) {
 		d$record_id <- NULL
-		carobiner::write_files(path, meta, d, wth=wth)
+		carobiner::write_files(path, meta, d, wth=wth, issues=issues, notes=notes)
 	} else {
-		carobiner::write_files(path, meta, d, long=long, wth=wth)
+		carobiner::write_files(path, meta, d, long=long, wth=wth, issues=issues, notes=notes)
 	}
 }

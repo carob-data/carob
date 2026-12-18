@@ -1,12 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Kept raw dry-matter Grain (kg/ha) with yield_moisture = 0 and mapped Veg_Biomass to dmy_residue.
-
-## NOT PROCESSED
-# Soil SOC/BD sheets (Soil_profile_BD_1m, SOC_conc_stocks, SOC_change_accum_rates) and C-input columns in Seasonal_OC_inputs.
-
 carob_script <- function(path) {
 
 "These are the raw data of the paper: 'Mulch application as the overarching factor explaining increase in soil organic carbon stocks under conservation agriculture in two 8-year-old experiments in Zimbabwe.' authored by Armwell Shumba, Regis Chikowo, Christian Thierfelder, Marc Corbeels, Johan Six, Rémi Cardinael and submitted for publication in a peer-reviewed journal."
@@ -15,6 +9,13 @@ carob_script <- function(path) {
 #NT = no till, CT = conventional till
 #M = +mulch
 #R = +rotation (maize-cowpea)
+
+notes <- "
+	Kept raw dry-matter Grain (kg/ha) with yield_moisture = 0 and mapped Veg_Biomass to dmy_residue.
+
+	NOT PROCESSED
+	Soil SOC/BD sheets (Soil_profile_BD_1m, SOC_conc_stocks, SOC_change_accum_rates) and C-input columns in Seasonal_OC_inputs.
+"
 
 	uri <- "doi:10.18167/DVN1/VPOCHN"
 	group <- "agronomy"
@@ -107,5 +108,5 @@ carob_script <- function(path) {
 	d$yield_isfresh <- NA
 	d$yield_moisture <- 0
 
-	carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, notes=notes)
 }

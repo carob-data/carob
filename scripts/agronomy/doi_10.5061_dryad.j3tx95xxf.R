@@ -1,12 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Verify whether Yield_kg is in kg/ha rather than kg/plot.
-# treatment_vars lists variety_code and fungicide_used, omitting fungicide product and application timing.
-# All 19 Sacramento Valley trials share one estimated coordinate with no geo_uncertainty.
-
-
 carob_script <- function(path) {
 
 "
@@ -15,6 +9,12 @@ Stem rot of rice in California: incidence-severity relationship, yield impacts, 
 Stem rot, caused by Sclerotium oryzae, is a common and important disease of rice grown in California. This study used 19 stem rot fungicide trials conducted between 2017 and 2024 in the Sacramento Valley of California to determine the relationship between disease incidence and severity. Eighteen of these trials were used to estimate the impact of stem rot severity on grain yield and seven to evaluate the best timing of application for the azoxystrobin containing fungicides Quadris and QuiltXcel. Results show that incidence and severity are related and that incidence up to values of 90% can predict the severity of stem rot up to a severity index value of 2. Yield loss due to stem rot severity was found to be described best by a linear model including yield level as a factor, with a rate of yield loss of 258 kg/ha (95% CI: 193 to 325 kg/ha) for each unit change in stem rot severity index. Relative yield loss per unit increase in severity index was calculated to be 2.63% (95% CI: 1.95 to 3.3%). The azoxystrobin containing fungicides Quadris and QuiltXcel reduced stem rot severity when applied at the boot stage but not at tillering. Application of Quadris at boot or QuiltXcel at heading resulted in significant yield increases.
 "
 
+
+issues <- "
+	Verify whether Yield_kg is in kg/ha rather than kg/plot.
+	treatment_vars lists variety_code and fungicide_used, omitting fungicide product and application timing.
+	All 19 Sacramento Valley trials share one estimated coordinate with no geo_uncertainty.
+"
 
 	uri <- "doi:10.5061/dryad.j3tx95xxf"
 	group <- "agronomy"
@@ -96,7 +96,7 @@ Stem rot, caused by Sclerotium oryzae, is a common and important disease of rice
   ### remove one duplicate record
   d <- unique(d)
   
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }
 
 

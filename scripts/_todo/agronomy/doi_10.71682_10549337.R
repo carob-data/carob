@@ -1,24 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Split nitrogen application on strong-gluten bread wheat (Cisne F2016, Alondra F2014, Luminaria F2012) under Conservation Agriculture at Irapuato and Pénjamo (Guanajuato, Bajío region, Mexico) across 2016-2017 and 2017-2018 fall-winter cycles.
-# Experimental design stated in sheet "Distribución de tratamientos": split-plot RCBD with 3 replications (main plot = N splitting, subplot = variety; useful harvested area = 1.5 x 2 m = 3 m2).
-# Variable definitions from sheet "Introducción": RA = grain yield (kg/ha); gpmc = grains/m2; epmc = spikes/m2 (x10000 -> head_density /ha); gpe = grains/spike; mil = 1000-grain weight (g -> seed_weight); Bio = total biomass (t/ha -> x1000 y_total kg/ha); prot = grain protein (%); alt = plant height (cm); spad 1 & spad 2 = SPAD readings (65 DAS and second timing, preserved in long table linked via record_id).
-# Treatments 2 and 4 are both split 33-33-33 at 210 and 300 kg N/ha respectively; Treatment 5 uses GreenSeeker optical-sensor N totals from sheet "Datos sensor" by location, variety, and harvest year; Treatment 6 is unfertilized control (0 kg N/ha).
-# Estimated city coordinates added for Irapuato (20.677, -101.356) and Pénjamo (20.431, -101.722) with geo_from_source = FALSE and geo_uncertainty = 5000 m.
-
-## ISSUES
-# No exact calendar planting/harvest dates, P/K fertilizer rates, irrigation amounts, or grain yield moisture in the workbook.
-# Sheet "Introducción" labels both spad 1 and spad 2 as 65 DAS (likely a copy-paste typo for spad 2); both readings are preserved in long with order = 1 (DAP = 65) and order = 2.
-
-## NOT PROCESSED
-# Matriz CP and Matriz IGA descriptions in Introducción: derived analysis matrices (PCA/SREG) of the same Matriz ANOVA records.
-# Field randomization layout map in Distribución de tratamientos.
-
 ## NEW VARIABLES
-# N_split_scheme_: nitrogen split-application schedule ("50-50-0", "33-33-33", "30-70-0", "sensor", or "none").
-# grains_m2_: number of grains per square meter (count/m2).
+# N_split_scheme: nitrogen split-application schedule ("50-50-0", "33-33-33", "30-70-0", "sensor", or "none")
+# grains_m2: number of grains per square meter (count/m2)
 
 
 carob_script <- function(path) {
@@ -27,6 +12,21 @@ carob_script <- function(path) {
 Impact of nitrogen split application on wheat grain yield and protein content in Conservation Agriculture
 
 Research on the effect of split nitrogen application on wheat grain yield and quality under conservation agriculture. The study was conducted during the 2016-2017 and 2017-2018 fall-winter cycles in the Bajío region of Guanajuato.
+"
+
+	issues <- "
+	Sheet \"Introducción\" labels both spad 1 and spad 2 as 65 DAS (likely typo); kept as order 1 (DAP = 65) and order 2.
+"
+
+	notes <- "
+	Split-N strong-gluten wheat split-plot RCBD trials at Irapuato and Pénjamo, Guanajuato (2016-2018; 3 m2 harvest area).
+	Bio t/ha x 1000 -> y_total kg/ha; spikes/m2 x 10000 -> head_density /ha; SPAD readings preserved in long.
+	Optical-sensor treatment 5 N totals and split counts taken from sheet \"Datos sensor\" by location, variety, and harvest year.
+	City centroids assigned for Irapuato (20.677, -101.356) and Pénjamo (20.431, -101.722) (geo_from_source = FALSE).
+	MISSING
+	Exact planting/harvest dates, P/K fertilizer rates, irrigation amounts, and yield moisture not reported.
+	NOT PROCESSED
+	Matriz CP and Matriz IGA descriptions (derived PCA/SREG matrices of Matriz ANOVA) and field randomization layout map.
 "
 
 	uri <- "doi:10.71682/10549337"
@@ -39,7 +39,7 @@ Research on the effect of split nitrogen application on wheat grain yield and qu
 		project = NA,
 		design = "split-plot RCBD",
 		data_type = "experiment",
-		treatment_vars = "N_fertilizer;N_splits;N_split_scheme_;variety",
+		treatment_vars = "N_fertilizer;N_splits;N_split_scheme;variety",
 		response_vars = "yield;y_total;grain_protein;plant_height;seed_weight;head_density;grains_per_spike;SPAD",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -96,11 +96,11 @@ Research on the effect of split nitrogen application on wheat grain yield and qu
 		yield_part = "grain",
 		variety = unname(variety[as.character(r$Genotipo)]),
 		treatment = unname(treat[code]),
-		N_split_scheme_ = unname(scheme[code]),
+		N_split_scheme = unname(scheme[code]),
 		rep = as.integer(r[["Repetici\u00f3n"]]),
 		yield = as.numeric(r$RA),
 		y_total = as.numeric(r$Bio) * 1000,
-		grains_m2_ = as.numeric(r$gpmc),
+		grains_m2 = as.numeric(r$gpmc),
 		head_density = as.numeric(r$epmc) * 10000,
 		grains_per_spike = as.numeric(r$gpe),
 		seed_weight = as.numeric(r$mil),
@@ -133,5 +133,5 @@ Research on the effect of split nitrogen application on wheat grain yield and qu
 	dlong <- dlong[!is.na(dlong$SPAD), ]
 	rownames(dlong) <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

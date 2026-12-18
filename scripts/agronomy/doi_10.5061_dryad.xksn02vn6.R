@@ -1,12 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Sodium nitrate is stored only as N_organic rather than mineral N.
-# P_fertilizer and K_fertilizer are NA for all treatments (including control) despite known starter grades.
-# Merging weekly SPAD/height rows onto yield without collapsing repeats yield once per week.
-# State names are stored in location; verify whether trials were on research stations (on_farm = TRUE).
-
 ## Treatment
 # 1- control with no banded fertilizer, 
 # 2- three organic fertilizer: starter fertilizer treatments were applied: 15-0-2 sodium nitrate , 5-4-3 poultry litter, and 8-2-2 feather meal. 
@@ -18,6 +12,13 @@ carob_script <- function(path) {
 No yield benefit from starter fertilizer in soybean no-till planted into rolled-crimped cereal rye
 
 No-till planting organic soybean (Glycine max [L.] Merr.) into rolled-crimped cereal rye (Secale cereale L.) can improve soil health while decreasing labor and fuel costs but yield declines from tillage-based production hinder wider adoption. In addition to soil moisture depletion, nitrogen (N) tie-up in cereal rye biomass and cool soil temperatures under mulches may contribute to yield differences by decreasing N availability early in the production system before the onset of biological N fixation. A field experiment was conducted to determine if starter fertilizers could increase early-season soybean growth and subsequent yields. Over five site-years in New York and Wisconsin on organically managed land, soybeans were no-till planted into rolled-crimped cereal rye and four treatments were applied in a randomized complete block design: feather meal (FM), poultry litter (PL), and sodium nitrate (SN) starter fertilizer treatments supplied at 28 kg N ha-1 and a zero fertilizer control. Early-season growth, weed biomass, soybean biomass, soybean density, and soybean yield were compared among treatments. The relationships between soybean yield and these other variables were also explored. Some differences among treatments were observed in early-season growth, but the results were inconsistent and only found in two site-years. Soybean yield did not differ between the control (2664 kg ha-1) and any treatment (FM: 2760, PL: 2812, and SN: 2769 kg ha-1), though greater cereal rye biomass and soybean density were associated with higher yield. The results suggest that soybeans in organic cover crop-based no-till production do not consistently respond to starter fertilizer.
+"
+
+issues <- "
+	Sodium nitrate is stored only as N_organic rather than mineral N.
+	P_fertilizer and K_fertilizer are NA for all treatments (including control) despite known starter grades.
+	Merging weekly SPAD/height rows onto yield without collapsing repeats yield once per week.
+	State names are stored in location; verify whether trials were on research stations (on_farm = TRUE).
 "
 
 	uri <- "doi:10.5061/dryad.xksn02vn6"
@@ -115,6 +116,6 @@ No-till planting organic soybean (Glycine max [L.] Merr.) into rolled-crimped ce
   
   d <- d[,!names(d) %in% c("growth_stage", "DAP", "SPAD", "plant_height")]
   
-	carobiner::write_files(path, meta, d, long = d_lon)
+	carobiner::write_files(path, meta, d, long = d_lon, issues=issues)
 }
 

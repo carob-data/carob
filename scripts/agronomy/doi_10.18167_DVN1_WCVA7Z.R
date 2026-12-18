@@ -1,11 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-## DataCPWI20162018_Climate.csv file is not open
 ## NEW VARIABLES
-## weeding_regime_: critical-period weeding regime from the readme (T1-T8)
-## The readme gives no-till sowing and harvest only for 2018, so 2017 no-till dates are left empty. 
+# weeding_regime_: critical-period weeding regime from the readme (T1-T8)
+# The readme gives no-till sowing and harvest only for 2018, so 2017 no-till dates are left empty.
 
 carob_script <- function(path) {
 
@@ -13,6 +11,10 @@ carob_script <- function(path) {
 Dataset on weed sampling, biomass and rice yield to determine critical period of weed interference in rainfed low-input cropping systems in the middle-west region of Madagascar
 
 Full dataset (raw data calculated at plot level) on weed biomass, Weed cover, weed surveys and rice yield, tiller number and height based on a experiment to determine the critical period of weed interference in the middle-west region of Madagascar on two cropping seasons (2016/17 and 2017/18).
+"
+
+issues <- "
+	DataCPWI20162018_Climate.csv file is not open
 "
 
 	uri <- "doi:10.18167/DVN1/WCVA7Z"
@@ -150,7 +152,7 @@ d$year <- d$weeding_reg <- NULL
 
 
 
-carobiner::write_files(path, meta, d)
+carobiner::write_files(path, meta, d, issues=issues)
 }
 
 

@@ -1,22 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Paper: Rafenomanjato et al. 2023 Weed Research (doi:10.1111/wre.12578); its means match the data.
-# Split-split-plot, 6 blocks: tillage/cover crop (CT, NT) x fertilisation (F1, F2) x weeding regime, 3 sub-subplots each.
-# One field per season: 2016 and 2018 on the same plots, 2017 on the adjacent field (rice-maize rotation).
-# 540 plots in d; long table: 1188 cover records (plot x 30-120 DAS) and 4751 per-species records (5939 total). Metadata file is the codebook.
-
-## ISSUES
-# Manure: paper says 10 t DM/ha, codebook 5-10 t DM/ha; 10000 kg/ha used; OM_type assumed farmyard manure.
-# "shoot t/ha" does not state fresh vs dry basis; stored as y_residue (not dmy_residue).
-# missing.plant often disagrees with tiller and panicle counts (e.g. 102 of 105 hills empty, 2.5 t/ha); kept.
-# Likely data errors, kept: tot.weeds differs from grass + broadleaved + sedge in 51 records: mostly by 1 g/m2 (rounding), 3 by more.
-# 2 CT weedy plots (2017) with yield 0; one has no tillers, so stem/head_density 0 is flagged (min 500).
-# harvest_date not reported (4-month cycle); omitted.
-# Weed-free NT plots have per-species cover but no total weed cover (WeedCover empty); kept as is.
-# Stylosanthes is a living mulch (established before the rice), stored as cover_crop; give it its own record, as for intercrops?
-
 ## NEW VARIABLES
 # weed_management_: weeding regime ("weedy", "weed-free", "weed-stylo-free" = weeds and stylosanthes regrowth removed)
 # weed_dmy_: total weed dry biomass at harvest, kg/ha (terminag weed_biomass is fresh weight)
@@ -30,18 +14,35 @@
 # white_head_density_: white (empty) panicles, panicles/ha
 # empty_grain_weight_: weight of 1000 empty grains, g
 
-## NOT PROCESSED
-# Paper: rainfall 1220, 1231, 1241 mm in 2016-2018 (period not clear: season or year).
-# Paper: 7-10 seeds per hill (a range).
-# Paper: CT ploughed in May and tilled 5 cm deep in October; NT stylosanthes rolled 3 times (June, September).
-
-
 carob_script <- function(path) {
 
 "
 Data on weed cover, weed biomass and rice yield in conventional and no-till low-inputs based cropping systems in Mid-West of Madagascar
 
 This dataset contains weed cover observation in rainfed rice field considering overall weed cover and cover per weed species, rice yield and weed biomass at rice harvest to study the effect of soil cover management (tillage or no tillage) and weed management (weedy, unweeded, or weed and stylosanthes (in NT cropping systems) weeded) and weed and stylosanthes harmfulness on rainfed rice yield. We conducted this experiment from November 2015 to April 2018, consequently it covers three rainfed  rice cropping seasons.
+"
+
+issues <- "
+	Manure: paper says 10 t DM/ha, codebook 5-10 t DM/ha; 10000 kg/ha used; OM_type assumed farmyard manure.
+	\"shoot t/ha\" does not state fresh vs dry basis; stored as y_residue (not dmy_residue).
+	missing.plant often disagrees with tiller and panicle counts (e.g. 102 of 105 hills empty, 2.5 t/ha); kept.
+	Likely data errors, kept: tot.weeds differs from grass + broadleaved + sedge in 51 records: mostly by 1 g/m2 (rounding), 3 by more.
+	2 CT weedy plots (2017) with yield 0; one has no tillers, so stem/head_density 0 is flagged (min 500).
+	harvest_date not reported (4-month cycle); omitted.
+	Weed-free NT plots have per-species cover but no total weed cover (WeedCover empty); kept as is.
+	Stylosanthes is a living mulch (established before the rice), stored as cover_crop; give it its own record, as for intercrops?
+"
+
+notes <- "
+	Paper: Rafenomanjato et al. 2023 Weed Research (doi:10.1111/wre.12578); its means match the data.
+	Split-split-plot, 6 blocks: tillage/cover crop (CT, NT) x fertilisation (F1, F2) x weeding regime, 3 sub-subplots each.
+	One field per season: 2016 and 2018 on the same plots, 2017 on the adjacent field (rice-maize rotation).
+	540 plots in d; long table: 1188 cover records (plot x 30-120 DAS) and 4751 per-species records (5939 total). Metadata file is the codebook.
+
+	NOT PROCESSED
+	Paper: rainfall 1220, 1231, 1241 mm in 2016-2018 (period not clear: season or year).
+	Paper: 7-10 seeds per hill (a range).
+	Paper: CT ploughed in May and tilled 5 cm deep in October; NT stylosanthes rolled 3 times (June, September).
 "
 
 	uri <- "doi:10.18167/DVN1/3UONHE"
@@ -210,5 +211,5 @@ This dataset contains weed cover observation in rainfed rice field considering o
 	dlong <- carobiner::bindr(d2, d2species)
 	rownames(dlong) <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

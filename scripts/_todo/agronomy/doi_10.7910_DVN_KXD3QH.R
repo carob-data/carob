@@ -1,37 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Zn biofortification field trials with 10-14 rice genotypes x Zn fertilizer treatment, Philippines,
-#   2012WS (IRRI, Bay, Bohol, Bukidnon), 2013DS (Bay), 2014WS (IRRI, Bay, Bohol), 2015DS (IRRI).
-# One "agronomic data" workbook per site-season; the raw sheet of each is used (yield, grain Zn, Zn uptake).
-#   Column layout and yield units differ between files (t/ha or kg/ha, both at 14% moisture).
-# "General MASTERFILE.xlsx" documents the Bay 2012WS trial (RCBD, 4 reps, 1 seedling/hill, 4.8 m2 harvest area,
-#   N 100 kg/ha in 3 splits, 20 kg/ha P2O5 and K2O, coordinates N14.176907 E121.290273).
-# grain Zn mg/kg -> mg/g (/1000).
-
-## ISSUES
-# Zn treatment codes differ by file (T1/T2, Z0/Z1, Z0/Z10, Zn0-Zn3) and their rates are not documented
-#   (masterfile: "control (no Zn) and 4% zinc oxide 5 kg/ha basal"). Zn_fertilizer set to 0 only for Z0/Zn0 codes.
-# N/P/K, planting/harvest dates only documented for Bay 2012WS (Schedule sheet not parsed; dates missing).
-# Coordinates for Bay from masterfile (geo_from_source = TRUE); IRRI (14.1675, 121.2536), Bohol (9.8500, 124.1435) and
-#   Maramag, Bukidnon (7.7633, 125.0053) georeferenced with geo_from_source = FALSE.
-# Genotype names are inconsistent across files (e.g. "KP", "KPatong", "Kinandang Patong", "Kinandong Patong";
-#   "IR68144-166" vs "IR68144-2B-2-2-3-1-166"); kept as recorded.
-# Bay 2012WS: the "14%MC (kg/ha)" column (~0.7 t/ha) treats grain yield g/m2 as g/plot; yield taken from
-#   "GRAIN YIELD (g/m2)" x10 with the recorded moisture content as yield_moisture (not converted to 14%).
-#   The unit of "GRAIN YIELD (g/m2)" (derived from "GRAIN BIOMASS (g)"/1.12) should be verified.
-# Bay/IRRI 2014WS: a second, re-sorted block below the raw data (with a different "Zn (mg/kg)" column) is ignored;
-#   grain Zn from the first block (re-analysed by Francis from stored grain, per Notes sheet).
-# Bohol 2012WS: IR26 T2 rep 1 appears twice (and T1 rep 1 is missing); 4 records missing in that file.
-# Bay 2013DS: grain Zn is in a separate block with its own plot numbering (1..n); assumed row-aligned with the yield block.
-#   new variables, missing coordinates for non-Bay sites.
-# Not mapped: masterfile modules (root counts, biomass by stage, tissue Zn, soil redox, leaf bronzing score,
-#   background soil), Bay 2012WS moisture content and harvest area details.
-
 ## NEW VARIABLES
-# Zn_treatment_: Zn treatment code as recorded
-# genotype_group_: genotype group code (ZnT Zn-deficiency tolerant, ZnS susceptible, ZnB biofortified, Check)
+# Zn_treatment: Zn fertilizer treatment code as recorded
+# genotype_group: genotype group code (ZnT Zn-deficiency tolerant, ZnS susceptible, ZnB biofortified, Check)
 
 
 carob_script <- function(path) {
@@ -40,6 +12,24 @@ carob_script <- function(path) {
 Raw data: Grain Zn concentrations and yields of Zn-biofortified and Zn-efficient rice genotypes under contrasting growth conditions
 
 The data sets reveal grain Zn biofortfication performance of Zn-efficient and Zn-biofortified rice genotypes grown in different seasons in contrasting soils. Specifically, This study investigated grain yields and grain Zn concentrations of Zn-biofortified rice genotypes compared with Zn-efficient and -inefficient genotypes in field experiments in the Philippines in four contrasting paddy soils: one Zn-sufficient and three Zn-deficient with deficiency associated with (1) strongly reducing conditions and high soil organic C content; (2) high soil pH and presence of free calcium carbonate; and (3) strongly-weathered soil. In wet season 2012, results revealed that Zn-biofortified genotypes achieved both grain yield (4.0 t ha-1) and grain Zn  concentration (30 mg kg-1) targets compared with Zn-efficient, Check and Zn-inefficient genotypes when grown under Zn-sufficient conditions (IRRI soils). Conversely, when grown in Zn-deficient soils (Bohol and Bukidnon), only the  Zn-biofortified genotypes were able to achieve, or come close to, the Zn concentration requirement but not the yield target. Zn fertilization during the wet season 2014 significantly improved grain Zn concentration in Zn deficient soils but not the grain yield suggesting that grain yield was limited by other soil constraints rather than Zn deficiency. Further, results from two seasons in Zn-sufficient IRRI soils revealed that only the Zn fertilized rice genotypes  were able to achieve the Zn biofortification target during the wet season, while during dry season, regardless of Zn treatments (no Zn and plus Zn), grain Zn levels were all above the threshold. This suggests that Zn fertilization should be given more importance during the wet season than the dry season particularly in soils with adequate levels of Zn that could become readily available to plants as a result of greater oxidation.  
+"
+
+	issues <- "
+	Zn treatment codes (T1/T2, Z0/Z1, Z0/Z10, Zn0-Zn3) lack documented rates (Zn_fertilizer = 0 only for Z0/Zn0).
+	Bay 2012WS \"14%MC (kg/ha)\" treats g/m2 as g/plot; used \"GRAIN YIELD (g/m2)\" x 10 at measured moisture, verify g/m2 formula.
+	Bay 2013DS grain Zn is in a separate block assumed row-aligned; Bohol 2012WS IR26 T2 rep 1 is duplicated while T1 rep 1 is missing.
+"
+
+	notes <- "
+	Zn biofortification trials with 10-14 rice genotypes across IRRI, Bay, Bohol, and Maramag (Bukidnon), Philippines (2012WS-2015DS).
+	Yield t/ha x 1000 -> kg/ha (14% MC except Bay 2012WS measured moisture); grain Zn mg/kg / 1000 -> mg/g; \"-NS-\" set NA.
+	Bay 2012WS NPK (100 N in 3 splits, 20 P2O5/2.29, 20 K2O/1.2051) and coordinates (geo_from_source = TRUE) from General MASTERFILE.xlsx.
+	IRRI (14.1675, 121.2536), Bohol (9.8500, 124.1435), and Maramag (7.7633, 125.0053) georeferenced via gazetteer (geo_from_source = FALSE).
+	Bay/IRRI 2014WS uses re-analysed grain Zn from first raw block (re-sorted second block ignored); genotype spelling variants kept as recorded.
+	MISSING
+	N/P/K fertilizer rates (except Bay 2012WS) and exact planting/harvest dates not reported.
+	NOT PROCESSED
+	General MASTERFILE modules (root counts, stage biomass, tissue Zn, soil redox, leaf bronzing, background soil, Schedule sheet).
 "
 
 	uri <- "doi:10.7910/DVN/KXD3QH"
@@ -52,7 +42,7 @@ The data sets reveal grain Zn biofortfication performance of Zn-efficient and Zn
 		project = NA,
 		design = "RCBD",
 		data_type = "experiment",
-		treatment_vars = "variety;Zn_treatment_",
+		treatment_vars = "variety;Zn_treatment",
 		response_vars = "yield;grain_Zn", 
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -73,46 +63,46 @@ The data sets reveal grain Zn biofortfication performance of Zn-efficient and Zn
 	# 2012 WS, yields in t/ha
 	r1 <- rd("IRRI Ws2012- agronomic data.xlsx", "Raw-ImpaAsSource", 1)
 	# grain Zn concentration reported directly; uptake column omitted (redundant with grain_Zn)
-	d1 <- data.frame(location="IRRI", season="wet", year="2012", variety=r1[[1]], genotype_group_=r1[[2]],
-		Zn_treatment_=r1[[3]], rep=r1[[4]], grain_Zn=r1[[5]], yield=r1[[6]] * 1000)
+	d1 <- data.frame(location="IRRI", season="wet", year="2012", variety=r1[[1]], genotype_group=r1[[2]],
+		Zn_treatment=r1[[3]], rep=r1[[4]], grain_Zn=r1[[5]], yield=r1[[6]] * 1000)
 	r2 <- rd("Bohol Ws2012- agronomic data.xlsx", "Raw-ImpaAsSource", 1)
-	d2 <- data.frame(location="Bohol", season="wet", year="2012", variety=r2[[1]], genotype_group_=r2[[2]],
-		rep=r2[[3]], Zn_treatment_=r2[[4]], yield=r2[[5]] * 1000, grain_Zn=r2[[6]])
+	d2 <- data.frame(location="Bohol", season="wet", year="2012", variety=r2[[1]], genotype_group=r2[[2]],
+		rep=r2[[3]], Zn_treatment=r2[[4]], yield=r2[[5]] * 1000, grain_Zn=r2[[6]])
 	r3 <- rd("Bukidnon Ws2012- agronomic data.xlsx", "Raw-ImpaAsSource", 1)
-	d3 <- data.frame(location="Maramag", season="wet", year="2012", variety=r3[[1]], genotype_group_=r3[[2]],
-		rep=r3[[3]], Zn_treatment_=r3[[4]], yield=r3[[5]] * 1000, grain_Zn=r3[[6]])
+	d3 <- data.frame(location="Maramag", season="wet", year="2012", variety=r3[[1]], genotype_group=r3[[2]],
+		rep=r3[[3]], Zn_treatment=r3[[4]], yield=r3[[5]] * 1000, grain_Zn=r3[[6]])
 	# plot numbers are prefixed with the Zn treatment ("T2-1020"); 
 	# the "14%MC (kg/ha)" column treats g/m2 as g/plot, so grain yield g/m2 at measured moisture is used
 	r4 <- rd("Bay Ws2012- agronomic data.xlsx", "1-Raw", 1)
 	d4 <- data.frame(location="Bay", season="wet", year="2012", variety=r4[[2]], rep=r4[[3]],
-		plot_id=r4[[4]], Zn_treatment_=substr(r4[[4]], 1, 2), yield=r4[[7]] * 10, 
+		plot_id=r4[[4]], Zn_treatment=substr(r4[[4]], 1, 2), yield=r4[[7]] * 10, 
 		yield_moisture=r4[[8]], grain_Zn=r4[[11]])
 
 	# 2013 DS Bay, kg/ha
 	r5 <- rd("Bay DS 2013-Agronomic.xlsx", "RAw", 1)
 	r5 <- r5[!is.na(r5[[2]]), ]
 	d5 <- data.frame(location="Bay", season="dry", year="2013", plot_id=as.character(r5[[1]]), rep=r5[[2]],
-		Zn_treatment_=r5[[3]], variety=r5[[5]], yield=r5[[6]], grain_Zn=r5[[10]])
+		Zn_treatment=r5[[3]], variety=r5[[5]], yield=r5[[6]], grain_Zn=r5[[10]])
 
 	# 2014 WS, kg/ha (Bohol t/ha)
 	r6 <- rd("Bay WS2014- agronomic data.xlsx", "1-Raw", 1)
 	r6 <- r6[!is.na(r6[[2]]), ]
 	d6 <- data.frame(location="Bay", season="wet", year="2014", plot_id=as.character(r6[[1]]), rep=r6[[2]],
-		Zn_treatment_=r6[[3]], variety=r6[[5]], yield=r6[[11]], grain_Zn=r6[[12]])
+		Zn_treatment=r6[[3]], variety=r6[[5]], yield=r6[[11]], grain_Zn=r6[[12]])
 	r7 <- rd("IRRI WS2014- agronomic data.xlsx", "1-Raw", 1)
 	r7 <- r7[!is.na(r7[[2]]), ]
 	d7 <- data.frame(location="IRRI", season="wet", year="2014", plot_id=as.character(r7[[1]]), rep=r7[[2]],
-		Zn_treatment_=r7[[3]], variety=r7[[5]], yield=r7[[11]], grain_Zn=r7[[13]])
+		Zn_treatment=r7[[3]], variety=r7[[5]], yield=r7[[11]], grain_Zn=r7[[13]])
 	r8 <- rd("Bohol WS2014- agronomic data.xlsx", "1-Raw", 1)
 	r8 <- r8[!is.na(r8[[2]]), ]
 	d8 <- data.frame(location="Bohol", season="wet", year="2014", plot_id=as.character(r8[[1]]), rep=r8[[2]],
-		Zn_treatment_=r8[[3]], variety=r8[[5]], yield=r8[[8]] * 1000, grain_Zn=r8[[9]])
+		Zn_treatment=r8[[3]], variety=r8[[5]], yield=r8[[8]] * 1000, grain_Zn=r8[[9]])
 
 	# 2015 DS IRRI, kg/ha
 	r9 <- rd("IRRI DS2015- agronomic data.xlsx", "1-Raw", 6)
 	r9 <- r9[!is.na(r9[[2]]), ]
 	d9 <- data.frame(location="IRRI", season="dry", year="2015", plot_id=as.character(r9[[1]]), rep=r9[[2]],
-		Zn_treatment_=r9[[3]], variety=r9[[5]], yield=r9[[6]], grain_Zn=r9[[8]])
+		Zn_treatment=r9[[3]], variety=r9[[5]], yield=r9[[6]], grain_Zn=r9[[8]])
 
 	d <- carobiner::bindr(d1, d2, d3, d4, d5, d6, d7, d8, d9)
 	d$rep <- as.integer(d$rep)
@@ -121,8 +111,8 @@ The data sets reveal grain Zn biofortfication performance of Zn-efficient and Zn
 	d$grain_Zn <- as.numeric(d$grain_Zn) / 1000
 	d$yield <- as.numeric(d$yield)
 	d$variety <- trimws(d$variety)
-	d$Zn_fertilizer <- ifelse(d$Zn_treatment_ %in% c("Z0", "Zn0"), 0, NA)
-	d$treatment <- paste(d$variety, d$Zn_treatment_, sep="_")
+	d$Zn_fertilizer <- ifelse(d$Zn_treatment %in% c("Z0", "Zn0"), 0, NA)
+	d$treatment <- paste(d$variety, d$Zn_treatment, sep="_")
 	d$trial_id <- paste(d$location, d$year, d$season, sep="_")
 	d$planting_date <- d$year
 	d$year <- NULL
@@ -160,5 +150,5 @@ The data sets reveal grain Zn biofortfication performance of Zn-efficient and Zn
 	d$P_fertilizer <- ifelse(i, 20 / 2.29, NA)
 	d$K_fertilizer <- ifelse(i, 20 / 1.2051, NA)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

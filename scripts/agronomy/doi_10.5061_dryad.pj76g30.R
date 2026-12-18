@@ -1,21 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Plot yields are not in the data file (only country-crop-treatment means appear in the paper).
-# Two Nigerian soybean site codes (NG_FAN, 12 rows; NG_KAR, 5 rows) could not be matched to Wortmann's companion OFRA datasets (doi:10.5061/dryad.5t065bb, doi:10.5061/dryad.tt6h5h1) and have NA location and coordinates.
-# Cassava storage-root flour nutrient concentrations (39 rows) are stored alongside grain crops in grain_* columns because terminag only has root_N, root_K, and root_Na (not root_P, root_Ca, etc.).
-# Four rows have Contr1Macro2MgZnSB3 = NA and are dropped.
-
-## MISSING
-# yield, yield_moisture, harvest_date.
-
-## NOTES
-# Grain (10 cereal/pulse crops) and cassava flour nutrient concentrations from 70 OFRA fertilizer trials in Mali, Niger, Nigeria, and Tanzania (2015-2016; Wortmann et al. 2018, doi:10.2134/agronj2018.04.0274).
-# Locations, coordinates, and elevations for 32 of 34 Plot_code site prefixes (806 of 823 rows) were matched to Wortmann's companion OFRA datasets (doi:10.5061/dryad.5t065bb, verified by identical trial-mean soil chemistry, and doi:10.5061/dryad.tt6h5h1; Kirkissoye georeferenced directly as Niamey V irrigated rice perimeter).
-# Units follow the Readme sheet: grain/root % -> mg/g (* 10), ppm -> mg/g (/ 1000); soil TotN g/kg -> mg/kg (* 1000), TotCarbon and Clay/Silt/Sand g/kg -> % (/ 10).
-# Elemental fertilizer rates follow the Readme sheet: NPK = 90/15/20 kg/ha (30/15/20 for common bean; 0/15/20 PK for other pulses); MgSZnB adds 10 Mg, 15 S, 2.5 Zn, 0.5 B kg/ha to the macronutrient treatment.
-
 carob_script <- function(path) {
 
 "Fertilizer application can affect nutrient concentrations of edible plant products. Data from 70 crop-nutrient response trials conducted in Mali, Niger, Nigeria, and Tanzania were used to evaluate nutrient application effects on nutrient concentrations for grain of five pulse and five cereal crops and for storage roots of cassava (Manihot esculenta L.).
@@ -25,6 +10,23 @@ Treatments per trial were ≥12 but this study was limited to: no fertilizer app
 The concentrations were relatively low overall for cowpea (Vigna unguiculata L.) and pigeonpea (Cajanus cajan L.) compared with other pulse crops and for maize (Zea mays L.) compared with other cereal crops. Application of NPK or PK had little effect on nutrient concentrations except for increased mean cereal grain concentrations for N, Ca, Mg, S, Zn, Cu, and B.
 
 Bean (Phaseolus vulgaris L.), maize and rice (Oryza sativa L.) grain concentrations were reduced by MgSZnB for N, K, S, Cu, Mn, and B.There were no or inconsistent effects of MgSZnB on other crop-nutrient concentrations. Nutrient concentrations are not reduced by NPK for non-legumes or PK for pulses but MgSZnB often reduced bean and cereal nutrient concentrations with greater reductions for immobile compared with mobile nutrients."
+
+issues <- "
+	Plot yields are not in the data file (only country-crop-treatment means appear in the paper).
+	Two Nigerian soybean site codes (NG_FAN, 12 rows; NG_KAR, 5 rows) could not be matched to Wortmann's companion OFRA datasets (doi:10.5061/dryad.5t065bb, doi:10.5061/dryad.tt6h5h1) and have NA location and coordinates.
+	Cassava storage-root flour nutrient concentrations (39 rows) are stored alongside grain crops in grain_* columns because terminag only has root_N, root_K, and root_Na (not root_P, root_Ca, etc.).
+	Four rows have Contr1Macro2MgZnSB3 = NA and are dropped.
+"
+
+notes <- "
+	Grain (10 cereal/pulse crops) and cassava flour nutrient concentrations from 70 OFRA fertilizer trials in Mali, Niger, Nigeria, and Tanzania (2015-2016; Wortmann et al. 2018, doi:10.2134/agronj2018.04.0274).
+	Locations, coordinates, and elevations for 32 of 34 Plot_code site prefixes (806 of 823 rows) were matched to Wortmann's companion OFRA datasets (doi:10.5061/dryad.5t065bb, verified by identical trial-mean soil chemistry, and doi:10.5061/dryad.tt6h5h1; Kirkissoye georeferenced directly as Niamey V irrigated rice perimeter).
+	Units follow the Readme sheet: grain/root % -> mg/g (* 10), ppm -> mg/g (/ 1000); soil TotN g/kg -> mg/kg (* 1000), TotCarbon and Clay/Silt/Sand g/kg -> % (/ 10).
+	Elemental fertilizer rates follow the Readme sheet: NPK = 90/15/20 kg/ha (30/15/20 for common bean; 0/15/20 PK for other pulses); MgSZnB adds 10 Mg, 15 S, 2.5 Zn, 0.5 B kg/ha to the macronutrient treatment.
+
+	MISSING
+	yield, yield_moisture, harvest_date.
+"
 
 	uri <- "doi:10.5061/dryad.pj76g30"
 	group <- "agronomy"
@@ -184,7 +186,7 @@ Bean (Phaseolus vulgaris L.), maize and rice (Oryza sativa L.) grain concentrati
 	d$yield_part[d$crop %in% c("common bean", "cowpea", "groundnut", "pigeon pea", "soybean")] <- "seed"
 	d$yield_part[d$crop == "cassava"] <- "roots"
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 
 

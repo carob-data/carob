@@ -1,9 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Coordinates assigned from Google Maps or GADM adm2 centroids (geo_from_source = FALSE).
-
 carob_script <- function(path) {
 
 "
@@ -14,6 +11,10 @@ The Agricultural Transformation Agenda Support Program Phase 1 (AT ASP-1) of the
 Experiment location on Google Maps-Federal University of Technology Akure(FUTA)
 "
 
+
+notes <- "
+	Coordinates assigned from Google Maps or GADM adm2 centroids (geo_from_source = FALSE).
+"
 
 	uri <- "doi:10.21421/D2/ZORT8F"
 	group <- "agronomy"
@@ -101,7 +102,7 @@ Experiment location on Google Maps-Federal University of Technology Akure(FUTA)
 	d$K_fertilizer <- d$N_fertilizer <- d$P_fertilizer <- as.numeric(NA) 
 	
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }
 
 

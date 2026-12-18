@@ -1,28 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Two irrigated rabi seasons (2012-13 and 2013-14) of chickpea ICCV 2 at ICRISAT Patancheru, India. Six Streptomyces strains (CAI-13, CAI-85, CAI-93, CAI-140, CAI-155, KAI-180) and an uninoculated control, RCBD, three replicates.
-# Sowing was October 2012 and November 2013 (dataset description).
-# Grain, stover, and total dry matter are in t/ha (x1000 -> kg/ha) on a dry basis (Dry matter = Grain + Stover -> yield_isfresh = FALSE, yield_moisture = 0).
-# Harvest rhizosphere soil (0-15 cm, two replicates) is merged onto d: soil_SOC (%), soil_N_total and soil_P (ppm = mg/kg), soil_MBC (ug/g), dehydrogenase (ug TPF/g/24 h).
-# Repeated in-season plant measurements at 30 DAS and 60 DAS are stored in the long table linked via record_id (leaf area is cm2).
-# Estimated ICRISAT Patancheru coordinates (17.511, 78.275) added with geo_from_source = FALSE and geo_uncertainty = 2000 m.
-
-## ISSUES
-# Fertilizer product/rate and harvest date are not reported. 30 DAS metadata docx has a typo "2031-14" for 2013-14.
-# Soil biology and chemistry were recorded for two replicates only (rep 3 is NA).
-# Plant density is not reported, so per-plant weights are omitted. Available-P method is not stated.
-
-## NOT PROCESSED
-# 30 DAS and 60 DAS columns that are structurally empty at that sampling date.
-# Agronomic sheet: Pod weight (g/plant) and Seed weight (g/plant); 30 DAS / 60 DAS sheet: Nodule weight (mg/plant), Root weight (mg/plant), Shoot weight (g/plant), Stem weight (g/plant), Leaf weight (g/plant) — per-plant weights without plant density cannot be converted to weight per unit land area (kg/ha).
-
 ## NEW VARIABLES
-# seed_number_plant_: seeds per plant at harvest.
-# leaf_area_: leaf area at 60 DAS (cm2/plant).
-# pod_number_plant_: pods per plant at 60 DAS.
-# dehydrogenase_: soil dehydrogenase activity at harvest (ug TPF/g soil/24 h).
+# seed_number_plant: seeds per plant at harvest.
+# leaf_area: leaf area at 60 DAS (cm2/plant).
+# pod_number_plant: pods per plant at 60 DAS.
+# dehydrogenase: soil dehydrogenase activity at harvest (ug TPF/g soil/24 h).
 
 
 carob_script <- function(path) {
@@ -31,6 +14,19 @@ carob_script <- function(path) {
 Effect of Plant growth-promoting Streptomyces sp. on growth promotion and grain yield in Chickpea (Cicer arietinum L)
 
 This dataset contains, field trials were conducted for two cropping seasons in 2012–13 and 2013–14 at ICRISAT, Patancheru. The experiment was laid out with three replicates and sub-plot sizes of 4 x 3 m rows in ridges in a randomized complete block design (RCBD) under irrigated condition. The Streptomyces strains (CAI-13, CAI-85, CAI-93, CAI-140, CAI-155 and KAI-180) were grown individually on starch casein at 28°C for 4 to 5 days. Seeds of Chickpea variety ICCV 2 (duration 90 days) were treated individually with a Streptomyces strain (108 CFU per ml) for 45 min and hand sown on Oct 2012 in the first year and Nov 2013 in the second year Streptomyces strain was applied once in 15 days, from the sowing day, on the soil close to the plant until the flowering stage. The Chickpea crop was harvested manually. Samplings were done at 30 DAS, 60 DAS and at crop maturity. On the sampling day, plant underground and aerial parts were harvested separately with care to eliminate border effects in each plot. During both the seasons of 2012–13, 2013–14, Chickpea growth performance was measured in terms of nodule number, nodule weight, root weight and shoot weight at 30 DAS; plant height, pod number, pod weight, leaf area, leaf weight and stem weight at 60 DAS; and stover yield, grain yield, total dry matter (TDM), 1000 seed weight, pod weight, seed number and seed weight at crop maturity. Also, at crop maturity, rhizosphere soil samples were collected from top 0 to 15 cm soil and analysed for total nitrogen, available phosphorous, organic carbon, microbial biomass carbon and dehydrogenase activity.
+"
+
+notes <- "
+	Two irrigated rabi seasons (2012-13, 2013-14) of chickpea ICCV 2 with six Streptomyces strains at ICRISAT Patancheru, RCBD, 3 reps.
+	Sowing months (Oct 2012, Nov 2013) from dataset description; 30 DAS docx typo \"2031-14\" is 2013-14.
+	Grain, stover, and total DM converted from t/ha to kg/ha on a dry basis (Dry matter = Grain + Stover; yield_moisture = 0).
+	Harvest rhizosphere soil (0-15 cm, reps 1-2 only; rep 3 NA) merged onto d; 30 and 60 DAS observations in long.
+	ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m) assigned.
+	MISSING
+	Fertilizer product/rate, harvest date, plant density, and available-P method are not reported.
+	NOT PROCESSED
+	30 DAS and 60 DAS columns that are structurally empty at that sampling date.
+	Per-plant weights (pod, seed, nodule, root, shoot, stem, leaf): plant density is unreported, so cannot convert to kg/ha.
 "
 
 	uri <- "doi:10.21421/D2/MMLD6W"
@@ -73,7 +69,7 @@ This dataset contains, field trials were conducted for two cropping seasons in 2
 		dmy_residue = as.numeric(r3[["Stover yield"]]) * 1000,
 		dmy_total = as.numeric(r3[["Dry matter"]]) * 1000,
 		seed_weight = as.numeric(r3[["Thousand seed weight"]]),
-		seed_number_plant_ = as.numeric(r3[["Seed number"]]),
+		seed_number_plant = as.numeric(r3[["Seed number"]]),
 		inoculated = trt != "Control",
 		inoculant = ifelse(trt == "Control", "none", trt),
 		planting_date = ifelse(yr == "2012/13", "2012-10", "2013-11"),
@@ -104,7 +100,7 @@ This dataset contains, field trials were conducted for two cropping seasons in 2
 		rep = as.integer(r2[["Replication number"]]),
 		year = trimws(as.character(r2$Year)),
 		soil_MBC = as.numeric(r2[["Microbial biomass C"]]),
-		dehydrogenase_ = as.numeric(r2$Dehydrogenase),
+		dehydrogenase = as.numeric(r2$Dehydrogenase),
 		soil_N_total = as.numeric(r2$Nitrogen),
 		soil_P = as.numeric(r2$Phosphorus),
 		soil_SOC = as.numeric(r2[["Organic carbon"]])
@@ -126,12 +122,12 @@ This dataset contains, field trials were conducted for two cropping seasons in 2
 		record_id = rid(g60),
 		DAP = 60L,
 		plant_height = as.numeric(g60[["Plant height"]]),
-		leaf_area_ = as.numeric(g60[["Leaf area"]]),
-		pod_number_plant_ = as.numeric(g60[["Pod number"]])
+		leaf_area = as.numeric(g60[["Leaf area"]]),
+		pod_number_plant = as.numeric(g60[["Pod number"]])
 	)
 	dlong <- carobiner::bindr(l30, l60)
 	d$year <- NULL
 	rownames(d) <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, notes=notes)
 }

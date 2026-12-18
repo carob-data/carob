@@ -1,19 +1,15 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-
 ### Treatment: 
  # - Conventional management only
 # - Combined conventional and organic management
 # - Cover cropping
 
-## New variable: 
-
+## NEW VARIABLES
 # soil_temp: soil temperature in degrees Celsius (°C)
 # soil_moisture_: soil moisture content (%)
 # soil_PLFA_: phospholipid fatty acids (pmol/g of soil)
-
 
 carob_script <- function(path) {
 

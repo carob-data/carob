@@ -1,14 +1,14 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Verify in the publication whether blanket 30 kg/ha P and K rates are oxide (P2O5/K2O) or elemental.
-# Verify adm2 for Bayero University Kano (currently set to Gezawa).
-
-
 carob_script <- function(path) {
 
 "Nitrogen (N) is an essential nutrient for sorghum growth and development but often becomes limiting due to low availability and loss. The effects of N fertilization on water use efficiency (WUE) and physiological and yield traits of sorghum were investigated in two locations over two cropping seasons (2014 and 2015) in the Sudan Savanna zone of Nigeria. Three sorghum varieties were evaluated under six (6) N-levels (0, 20, 40, 60, 80, and 100 kg ha−1) at a constant phosphorus and potassium level of 30 kg ha−1. Results showed that N increased grain yield by 35–64% at the Bayero University Kano (BUK) and 23–78% at Minjibir. The highest mean grain yield in the N-fertilizer treatments (2709 kg ha−1 and 1852 kg ha−1 at BUK and Minjibir, resp.) was recorded at 80 kg N ha−1. ICSV400 produced the highest mean grain yields (2677 kg ha−1 and 1848 kg ha−1 at BUK and Minjibir, resp.). Significant differences were observed among the N-levels as well as among the sorghum varieties for estimated water use efficiency (WUE).To review the nutrient needs, especially N of some of selected sorghum varieties and their water use efficiency on marginal land	"
+
+issues <- "
+	Verify in the publication whether blanket 30 kg/ha P and K rates are oxide (P2O5/K2O) or elemental.
+	Verify adm2 for Bayero University Kano (currently set to Gezawa).
+"
 
 	uri <- "doi:10.21421/D2/FATVHT"
 	group <- "agronomy"
@@ -78,6 +78,6 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, issues=issues)
 
 }

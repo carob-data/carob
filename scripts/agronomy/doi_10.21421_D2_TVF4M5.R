@@ -1,23 +1,24 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Management options trial at Maradi, Niger, rainy season 2015. Factorial RCBD with 3 replications (Block = rep).
-# Factors: seed treatment (Apron or none), organic manure (200 g per hill, broadcast, or none),
-#   NPK (3 g per hill, 6 g per hill, recommended rate, or none) and genotype.
-# The manure level (hill or broadcast) is only in "treatment"; the NPK level is in N_fert_level.
-# ICSV 1049, Kapelga and Sariaso 11 are sorghum varieties, so crop is "sorghum".
-# Plant height converted from m to cm. Harvest index converted from fraction to %.
-# Stover yield is taken as dry matter (dmy_residue). Yields are in kg/ha.
-
-## ISSUES
-# if we knew how many hills there were per ha, we could compute fertilizer dosage, and striga density. 
-
-
 carob_script <- function(path) {
 
 "
 Management options to improve millet and sorghum productivity, rainy season 2015.
+"
+
+issues <- "
+	if we knew how many hills there were per ha, we could compute fertilizer dosage, and striga density.
+"
+
+notes <- "
+	Management options trial at Maradi, Niger, rainy season 2015. Factorial RCBD with 3 replications (Block = rep).
+	Factors: seed treatment (Apron or none), organic manure (200 g per hill, broadcast, or none),
+	  NPK (3 g per hill, 6 g per hill, recommended rate, or none) and genotype.
+	The manure level (hill or broadcast) is only in \"treatment\"; the NPK level is in N_fert_level.
+	ICSV 1049, Kapelga and Sariaso 11 are sorghum varieties, so crop is \"sorghum\".
+	Plant height converted from m to cm. Harvest index converted from fraction to %.
+	Stover yield is taken as dry matter (dmy_residue). Yields are in kg/ha.
 "
 
 	uri <- "doi:10.21421/D2/TVF4M5"
@@ -85,5 +86,5 @@ Management options to improve millet and sorghum productivity, rainy season 2015
 		harvest_index = as.numeric(r$HI_C_pct) * 100
 	)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

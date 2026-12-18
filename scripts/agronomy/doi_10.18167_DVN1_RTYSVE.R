@@ -1,19 +1,20 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# N treatment rates are from the preprint (346 kg/ha plant crop, 336 kg/ha 1st ratoon). the rate for the 2nd ratoon (R2) is not given, so it is NA. P and K rates are in table S1 of the paper (not available), so they are NA.
-# coords listed as incorrect, but publication says otherwise
-# dmy_roots flagged as out of bounds
-# 6 harvest_date more than 366 days after planting_date
-# use of Date_ini for planting_date triggered - datespan: 30 harvest_date more than 366 days after planting_date
-
 carob_script <- function(path) {
 
 "
 Dataset of sugarcane root production and turnover: influence of crop harvest and nitrogen fertilization
 
 Backgrounds and Aims Root production and turnover are key drivers of belowground carbon inputs, but remain poorly quantified in tropical cropping systems such as sugarcane. This study aimed to provide the first quantification of sugarcane root production and turnover across a full crop cycle, including plant crop and first ratoon, and to examine how nitrogen fertilization modulates biomass allocation, fine root traits, and turnover. Methods A two-year field experiment (plant and ratoon crop) was conducted on Reunion Island under contrasting nitrogen fertilization with the R579 variety. Sequential soil coring was used to monitor living root biomass, necromass, and fine root traits down to 50 cm depth every two months.
+"
+
+issues <- "
+	N treatment rates are from the preprint (346 kg/ha plant crop, 336 kg/ha 1st ratoon). the rate for the 2nd ratoon (R2) is not given, so it is NA. P and K rates are in table S1 of the paper (not available), so they are NA.
+	coords listed as incorrect, but publication says otherwise
+	dmy_roots flagged as out of bounds
+	6 harvest_date more than 366 days after planting_date
+	use of Date_ini for planting_date triggered - datespan: 30 harvest_date more than 366 days after planting_date
 "
 
     uri <- "doi:10.18167/DVN1/RTYSVE"
@@ -115,6 +116,6 @@ Backgrounds and Aims Root production and turnover are key drivers of belowground
     dl$depth_bottom <- as.numeric(layers[, 2])
     dl <- dl[order(dl$plot_id, dl$depth_top), c("record_id", "date", "depth_top", "depth_bottom", "dmy_roots")]
 
-    carobiner::write_files(path, meta, d, long=dl)
+    carobiner::write_files(path, meta, d, long=dl, issues=issues)
     
 }

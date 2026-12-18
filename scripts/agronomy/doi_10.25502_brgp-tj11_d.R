@@ -1,16 +1,16 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Six treatments combine whole tubers vs minisetts with three tuber-size classes.
-
-
 carob_script <- function(path) {
 
 "
 Seed yam (Dioscorea rotundata Poir.) production from whole tubers versus minisetts
 
 An experiment was conducted to investigate the effects of using whole tubers versus minisetts to produce seed yams. Six treatments were combinations of whole tubers and minisetts and three tuber-size classes of 30 – 59 g, 60 - 89 g, and 90 – 120 g (referred to as 45 g, 75 g, and 105 g, respectively). The eExperiment was conducted as a Randomized Complete Block Design with three replications.
+"
+
+notes <- "
+	Six treatments combine whole tubers vs minisetts with three tuber-size classes.
 "
 
 	uri <- "doi:10.25502/brgp-tj11/d"
@@ -77,6 +77,6 @@ An experiment was conducted to investigate the effects of using whole tubers ver
 	d$harvest_date <- NA_character_
 	
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }
 

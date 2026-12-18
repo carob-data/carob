@@ -1,30 +1,12 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Station RCBD on Vertisol at ICRISAT field BP 13, Patancheru, rabi 2013-14. Five Streptomyces strains (CAI-17, CAI-68, CAI-78, KAI-26, KAI-27) plus an uninoculated control (sister trial to 2012-13 doi:10.21421/D2/VR7CIY).
-# Grain, stover, and total dry matter are in t/ha (x1000 -> kg/ha) on a dry basis (Dry matter = Grain + Stover -> yield_isfresh = FALSE, yield_moisture = 0).
-# Estimated ICRISAT Patancheru station coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m, geo_source = "gazetteer") are used (Dataverse metadata bbox midpoint is 17.506482, 78.268106).
-# Repeated in-season plant measurements (30 DAS and 60 DAS) and rhizosphere soil chemistry/biology (flowering ~60 DAS and harvest, 0-15 cm, two replicates) are stored cleanly in the long table linked via record_id, avoiding duplicated per-date column suffixes.
-
-## ISSUES
-# Fertilizer rates, harvest date, and irrigation are not reported.
-# Harvest-stage soil metadata docx repeats "at flowering stage" from the flowering file; the file name confirms harvest stage.
-# Plot numbers differ across harvest, 30 DAS, 60 DAS, and soil files, so records are linked by treatment and replication.
-# Available-P method and plant density are not stated.
-
-## NOT PROCESSED
-# All sheets, Treatment no: numeric code for treatment already stored in treatment.
-# 30 DAS, 60 DAS, and soil sheets, Plot no: inconsistent with harvest plot numbers.
-# Soil sheets, Code no: laboratory sample number.
-# Harvest sheet: Pod weight (g/plant) and Seed weight (g/plant); 30 DAS sheet: Nodules dry weight (mg/plant), Root dry weight (mg/plant), shoot dry weight (g/plant); 60 DAS sheet: Nodule dry weight (mg/plant), Root weight (g/plant), Stem weight (g/plant), Pod weight (g/plant), Leaf weight (g/plant) — per-plant weights without plant density cannot be converted to weight per unit land area (kg/ha).
-
 ## NEW VARIABLES
-# seed_number_plant_: seeds per plant at harvest.
-# branch_number_: branches per plant (at 30 and 60 DAS in long).
-# pod_number_plant_: pods per plant (at 60 DAS and harvest in long).
-# leaf_area_: leaf area at 60 DAS (cm2/plant).
-# dehydrogenase_: soil dehydrogenase activity (ug TPF/g soil/24 h).
+# seed_number_plant: seeds per plant at harvest
+# branch_number: branches per plant (at 30 and 60 DAS in long)
+# pod_number_plant: pods per plant (at 60 DAS and harvest in long)
+# leaf_area: leaf area at 60 DAS (cm2/plant)
+# dehydrogenase: soil dehydrogenase activity (ug TPF/g soil/24 h)
 
 
 carob_script <- function(path) {
@@ -33,6 +15,17 @@ carob_script <- function(path) {
 Data on plant growth-promoting broad-spectrum Streptomyces sp. in chickpea and its effect on grain yield 2013-14
 
 This data set contain replicated observations on PGP capabilities of five strains (CAI-17, CAI-68, CAI-78, KAI-26 and KAI-27) under field conditions in chickpea in the 2013-14, post-rainy seasons on Vertisols. All experiments were carried out at the International Crops Research Institute for the Semi-Arid Tropics. The experiment were laid out in a randomized complete block design (RCBD) with three replicates and subplot sizes of 4 m × 3 ridges (rows). In both the 2013-14 seasons, the nodule number, nodule weight, root weight and shoot weight were recorded at 30 days after sowing (DAS), and at 60 DAS, the plant height, pod number, pod weight, leaf area and stem weight were recorded. At both harvests, stover yield, grain yield, total dry matter, 1000-seed weight, pod weight, seed number and seed weight were recorded. Soil samples were collected from the top 15 cm of the soil profile at the harvest stage and analysed for total nitrogen, available phosphorous and % organic carbon, microbial biomass carbon and dehydrogenase activity. Data sets were analysed and published. Publication details can be found below in publication section.         Experiment location on Google Map
+"
+
+	notes <- "
+	Chickpea Streptomyces inoculant RCBD on Vertisol at ICRISAT BP 13, Patancheru, rabi 2013-14 (sister trial to doi:10.21421/D2/VR7CIY).
+	Assigned ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m).
+	Grain, stover, and total dry matter converted t/ha -> kg/ha (dry basis, yield_moisture = 0); 30/60 DAS growth and flowering/harvest 0-15 cm soil stored in long.
+	Plot numbers differ across sheets, so tables are linked by treatment and replication; harvest soil docx typo (flowering stage) resolved from filename.
+	MISSING
+	N_fertilizer, P_fertilizer, K_fertilizer, harvest_date, irrigated, soil_P_method, plant_density.
+	NOT PROCESSED
+	Treatment no, inconsistent secondary Plot no, lab Code no; per-plant dry/fresh weights at 30 DAS, 60 DAS, and harvest (no plant_density to convert to kg/ha).
 "
 
 	uri <- "doi:10.21421/D2/LFIFZF"
@@ -79,7 +72,7 @@ This data set contain replicated observations on PGP capabilities of five strain
 		dmy_residue = as.numeric(r1[["Stover yield"]]) * 1000,
 		dmy_total = as.numeric(r1[["Dry matter"]]) * 1000,
 		seed_weight = as.numeric(r1[["Thousand seed weight"]]),
-		seed_number_plant_ = as.numeric(r1[["Seed number"]]),
+		seed_number_plant = as.numeric(r1[["Seed number"]]),
 		inoculated = trt != "Control",
 		inoculant = ifelse(trt == "Control", "none", trt),
 		crop = "chickpea",
@@ -111,24 +104,24 @@ This data set contain replicated observations on PGP capabilities of five strain
 		record_id = rid(r6$Treatment, r6[["Replication number"]]),
 		DAP = 30L,
 		plant_height = as.numeric(r6[["Plant height"]]),
-		branch_number_ = as.numeric(r6[["No of branches"]]),
+		branch_number = as.numeric(r6[["No of branches"]]),
 		nodule_plant = as.numeric(r6[["No of nodules"]])
 	)
 	l60 <- data.frame(
 		record_id = rid(r5$Treatment, r5[["Replication number"]]),
 		DAP = 60L,
 		plant_height = as.numeric(r5[["Plant height"]]),
-		branch_number_ = as.numeric(r5[["No of branches"]]),
+		branch_number = as.numeric(r5[["No of branches"]]),
 		nodule_plant = as.numeric(r5[["Nodule number per plant"]]),
-		pod_number_plant_ = as.numeric(r5[["Pod number"]]),
-		leaf_area_ = as.numeric(r5[["Leaf area"]])
+		pod_number_plant = as.numeric(r5[["Pod number"]]),
+		leaf_area = as.numeric(r5[["Leaf area"]])
 	)
 	l_har <- data.frame(
 		record_id = d$record_id,
 		growth_stage = "harvest",
-		pod_number_plant_ = as.numeric(r1[["Filled pod number"]])
+		pod_number_plant = as.numeric(r1[["Filled pod number"]])
 	)
-	l_har <- l_har[!is.na(l_har$pod_number_plant_), ]
+	l_har <- l_har[!is.na(l_har$pod_number_plant), ]
 	l_sf <- data.frame(
 		record_id = rid(r3$Treatment, r3[["Replication number"]]),
 		growth_stage = "flowering",
@@ -153,11 +146,11 @@ This data set contain replicated observations on PGP capabilities of five strain
 		depth_top = 0,
 		depth_bottom = 15,
 		soil_MBC = as.numeric(r2[["Microbial boimass Carbon"]]),
-		dehydrogenase_ = as.numeric(r2[["Dehydrogenase activity"]])
+		dehydrogenase = as.numeric(r2[["Dehydrogenase activity"]])
 	)
 	l_sh_all <- merge(l_sh, l_bio, by=c("record_id", "growth_stage", "depth_top", "depth_bottom"), all=TRUE)
 
 	dlong <- carobiner::bindr(l30, l60, l_har, l_sf, l_sh_all)
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, notes=notes)
 }

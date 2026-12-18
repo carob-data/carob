@@ -1,13 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# 2 entries in raw data have NA values in yield.
-
-## NOTES
-# Converted lime from t/ha (lime_tha) to kg/ha (* 1000).
-
-
 carob_script <- function(path) {
 
 "
@@ -16,6 +9,14 @@ Agronomic data of on-farm trials on yield response to lime rates  in Zambia
 This dataset was generated as part of the Guiding Acid Soil Management Investments in Africa (GAIA) project, which aims to support evidence-based investments in acid soil management across sub-Saharan Africa. Within this project, researcher-managed on-farm trials were established to quantify crop yield responses to increasing lime application rates. The experimental design followed a randomized complete block design (RCBD) in which each participating farm represented one replication (block). A total of 15 farms were included, and four lime application rates were tested within each farm. Lime was applied at the onset of the trial (Year 1) and crop yields measured to capture the direct response to lime application. This dataset contains plot-level yield measurements for maize and common beans collected during the first year after trial establishment in Zambia. Predicted soil properties associated with the experimental sites are available from external datasets and can be linked through the soil sample unique identifier (SSN). These soil datasets are available at: - Predicted Soil Properties Dataset  (https://doi.org/10.71682/10549395 )
 
 To facilitate interoperability and harmonization of agronomic terminology, a lookup table is provided that maps variable names and terms used in this dataset to the terminology defined in the terminag GitHub repository. (https://github.com/reagro/terminag/)
+"
+
+issues <- "
+	2 entries in raw data have NA values in yield.
+"
+
+notes <- "
+	Converted lime from t/ha (lime_tha) to kg/ha (* 1000).
 "
 
 	uri <- "doi:10.71682/10549407"
@@ -69,6 +70,6 @@ To facilitate interoperability and harmonization of agronomic terminology, a loo
 	d$yield_isfresh <- TRUE
 	d$crop <- gsub("beans","common bean", d$crop)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 

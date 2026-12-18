@@ -1,12 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Two yields above 100 t/ha are not possible and set to NA.
-# Planting year is estimated from the harvest date.
-# No variety or irrigation information.
-
-
 carob_script <- function(path) {
   
   "
@@ -15,6 +9,12 @@ Dataset for: Validation trials to validate AKILIMO recommendations in Rwanda
 A set of 260 validation trials was conducted from the season 2021B onwards to compare AKILIMO recommendations with the blanket fertilizer recommendations in Rwanda
 "
   
+issues <- "
+	Two yields above 100 t/ha are not possible and set to NA.
+	Planting year is estimated from the harvest date.
+	No variety or irrigation information.
+"
+
   uri <- "doi:10.21223/XMNJQL"
   group <- "agronomy"
   ff <- carobiner::get_data(uri, path, group)
@@ -95,5 +95,5 @@ A set of 260 validation trials was conducted from the season 2021B onwards to co
   # yields above 100 t/ha are not possible for potato
   d$yield[d$yield > 100000] <- NA
   
-  carobiner::write_files(path, meta, d)
+  carobiner::write_files(path, meta, d, issues=issues)
 }

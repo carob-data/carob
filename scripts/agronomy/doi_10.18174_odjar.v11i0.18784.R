@@ -1,14 +1,16 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# P and K fertilizer data are not reported in the dataset.
-# High values in prec, ETP, and fwy_storage; 4 records have harvest_date within 45 days of planting due to sequential harvests.
 carob_script <- function(path) {
   
 
   "This paper presents data from a two-year study with sugar beet in Germany (2000 and 2001). A total of 27 field trials were conducted in a wide range of environmental conditions including trials with and without irrigation. Sequential harvests were made every 14-28 days between May and October. Root yield and quality, leaf yield, leaf area index and soil water content were determined in four replicates at each harvest date. Soil characteristics were assessed in the field and daily weather data were collected for each trial site. The dataset is suitable for validating sugar beet growth models."
   
+notes <- "
+	P and K fertilizer data are not reported in the dataset.
+	High values in prec, ETP, and fwy_storage; 4 records have harvest_date within 45 days of planting due to sequential harvests.
+"
+
   uri <- "doi:10.18174/odjar.v11i0.18784"
   group <- "agronomy"
   ff <- carobiner::get_data(uri, path, group,
@@ -266,6 +268,6 @@ carob_script <- function(path) {
   d$year <- NULL
   d$site <- NULL
   
-  carobiner::write_files(path, meta, d,wth = weather)
+  carobiner::write_files(path, meta, d,wth = weather, notes=notes)
 }
 

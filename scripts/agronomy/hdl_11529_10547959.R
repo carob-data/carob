@@ -1,16 +1,17 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Pesticide products were not split, so they were not summed into herbicide_amount.
-# Fert.Grade columns are product analyses (%). They are converted to elemental kg/ha with the g/plot amount and plot area. The separate N/P2O5/K2O kg/ha columns stay as the reported totals.
-
 carob_script <- function(path) {
 
 "
 1.5-Kharif (summer) rice-all nodes-Long term trial (LT)-Dhanusha-Nepal
 
 Farmers' participatory researchers managed long-term trails aimed to improve the productivity, profitability, and sustainability of smallholder agriculture in the EGP by activities carried out to address the objectives:   1.	Understand farmer circumstances with respect to cropping systems, natural and economic resources base, livelihood strategies, and capacity to bear risk and undertake technological innovation.   2.	Develop with farmers more productive and sustainable technologies that are resilient to climate risks and profitable for small holders.   3.	Facilitate widespread adoption of sustainable, resilient, and more profitable farming systems.
+"
+
+issues <- "
+	Pesticide products were not split, so they were not summed into herbicide_amount.
+	Fert.Grade columns are product analyses (%). They are converted to elemental kg/ha with the g/plot amount and plot area. The separate N/P2O5/K2O kg/ha columns stay as the reported totals.
 "
 
 	uri <- "hdl:11529/10547959"
@@ -590,7 +591,7 @@ Farmers' participatory researchers managed long-term trails aimed to improve the
 	Nm1 <- names(d)[i]
   d <- d[, !names(d) %in% Nm1]
 
-	carobiner::write_files(path, meta, d, long= fert_long)
+	carobiner::write_files(path, meta, d, long= fert_long, issues=issues)
 }
 
 

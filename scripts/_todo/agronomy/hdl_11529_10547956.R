@@ -1,32 +1,21 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm long-term aman rice trials in Madhubani, Bihar, 2015-2017.
-# The site sheet puts Bihar in the Country cell and Madhubani in the District cell. The title names Madhubani-Bihar, so the country is India and Bihar is adm1.
-# Grain yield is t/ha, stored as kg/ha. The sheet is the SRFSI air-dry grain calculation. yield_isfresh is FALSE.
-# P2O5.kg.ha is oxide and is divided by 2.29. K2O.kg.ha is oxide and is divided by 1.2051.
-# Zinc sulfate is not stored, because the hydrate is not stated.
-# The same site and treatment can be entered twice. Those rows are kept as separate plots.
-# Row spacing 0 is empty. A harvest date after the 2018-06-05 publication date is not stored.
-# Negative anthesis and maturity values are Excel dates stored in the days columns. They are not kept.
-# Korahiya 2015 and the 2017 Khiari, Korahiya, and Shukhet workbooks name the harvest sheet "13 - Grain Harvest ". The others use "14 - Grain Harvest ".
-
-## ISSUES
-
-## NOT PROCESSED
-# Irrigation, ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, and fertilizer product names.
-# Farmer names.
-# Daily rainfall sheets.
-# ZnSO4.kg.ha, because the hydrate is not stated.
-
-
 carob_script <- function(path) {
 
 "
 1.3-Kharif (summer) rice-all nodes-Long-term trial (LT)-Madhubani-Bihar
 
 Farmers' participatory researcher-managed long-term trials of aman rice in Madhubani, Bihar, India.
+"
+
+	notes <- "
+	On-farm SRFSI long-term aman rice trials in Madhubani, Bihar, India (2015-2017); site header \"Bihar\" mapped to India / adm1 Bihar.
+	Air-dry grain yield t/ha x 1000 -> kg/ha (yield_isfresh = FALSE); P2O5 / 2.29 and K2O / 1.2051 -> elemental P and K; irrigation ha-cm x 10 -> mm.
+	Daily rainfall from workbook sheets included in wth; Madhubani centroid (26.354, 86.071) assigned via gazetteer (geo_from_source = FALSE).
+	Row spacing < 1, negative anthesis/maturity DAS (Excel date artifacts), and harvest dates after 2018-06-05 set NA; duplicate site-treatment rows kept.
+	NOT PROCESSED
+	Ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, fertilizer product names, farmer names, and ZnSO4.kg.ha (hydrate unstated).
 "
 
 	uri <- "hdl:11529/10547956"
@@ -319,5 +308,5 @@ Farmers' participatory researcher-managed long-term trials of aman rice in Madhu
 	d$geo_uncertainty <- 15000
 	d$geo_source <- "gazetteer"
 	wth <- read_rain(ff, "India", "Bihar", "Madhubani", 26.354, 86.071)
-	carobiner::write_files(path, meta, d, wth=wth)
+	carobiner::write_files(path, meta, d, wth=wth, notes=notes)
 }

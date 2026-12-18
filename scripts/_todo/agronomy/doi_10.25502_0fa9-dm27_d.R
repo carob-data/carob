@@ -1,47 +1,33 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Grain proximate composition, mycotoxins (aflatoxin, fumonisin), and grain/soil Aspergillus characterization for maize, groundnut, and soybean under Gliricidia intercrop vs sole-crop treatments in Eastern Province, Zambia (Chasefu, Chipangali, Lumezi districts).
-# Treatment labels from maize/groundnut/soil files: T1 = Gliricidia-maize intercrop (0% mineral), T2 = sole maize (100% recommended mineral, rate unstated), T3 = sole maize (0% mineral), T5 = Gliricidia-groundnut intercrop, T7 = sole groundnut; T4 and T6 are soybean treatments without a legend in the deposit.
-# Proximate composition is read from all-crops-and-treatment.csv (identical to giliricidia-project-crop-nutrients-results-all-crops-17102020.csv except an empty Farmers column); two lab replicates per Lab_code are kept (rep = 1, 2). Fat_perc (%) is converted * 10 to g/kg for oil_content.
-# Grain Aspergillus and mycotoxin tables (gnuts-samples-characterization.csv and maize-samples-characterization.csv) are merged onto d by normalized sample_id (Lab_code), preserving 3 maize samples absent from the proximate table.
-# Multi-depth soil Aspergillus characterization (0-20 cm and 20-40 cm from soil-samples-characterization.csv, 106 rows) is stored in long linked by trial_id.
-# District-level coordinates for Chasefu, Chipangali, and Lumezi (Eastern Province) are estimated from gazetteer (geo_from_source = FALSE, geo_uncertainty = 30000 m; CKAN coverage_x/y are swapped and not used).
-
-## ISSUES
-# T4 and T6 (soybean) treatment definitions and T2 100% recommended mineral fertilizer rate are not stated in the files (N/P/K left NA where unstated).
-# No grain yield or planting/harvest dates are reported in this deposit (composition and mycotoxin characterization study).
-# District centroids are used because village GPS coordinates are absent; author should refine village coordinates if needed.
-# Three maize characterization rows (e.g. CMS 42) have blank TRT_CODE and no matching proximate row.
-
 ## NEW VARIABLES
-# grain_ash_: grain ash content (%).
-# grain_starch_: grain starch content (%).
-# grain_crude_fibre_: grain crude fibre content (%).
-# grain_amylose_: grain amylose content (%).
-# grain_carbohydrates_: grain total carbohydrates (%).
-# grain_phytic_acid_: grain phytic acid content (%).
-# grain_tannin_: grain tannin content (mg/g).
-# grain_water_absorption_: grain water absorption capacity (%).
-# grain_oil_absorption_: grain oil absorption capacity (%).
-# grain_bulk_density_: grain flour bulk density (g/mL).
-# grain_swelling_power_: grain swelling power (%).
-# grain_solubility_index_: grain solubility index (%).
-# grain_energy_: grain energy content (kJ).
-# aspergillus_population_: Aspergillus population in grain or soil (CFU/g).
-# aspergillus_flavus_: share of Aspergillus flavus isolates (%).
-# aspergillus_parasiticus_: share of Aspergillus parasiticus isolates (%).
-# aspergillus_s_morphotype_: share of Aspergillus S-morphotype isolates (%).
-# aflatoxin_: grain aflatoxin concentration (ppb; unsorted for groundnut, total for maize).
-# aflatoxin_sorted_: sorted groundnut aflatoxin concentration (ppb).
-# aflatoxin_rejects_: rejected groundnut aflatoxin concentration (ppb).
-# fumonisin_: maize grain fumonisin concentration (ppm).
-# soil_sample_id_: laboratory soil sample identifier in long table.
-
-## NOT PROCESSED
-# giliricidia-project-crop-nutrients-results-all-crops-17102020.csv: exact duplicate of all-crops-and-treatment.csv (plus an empty Farmers column).
-# data_dictionary.csv: column metadata dictionary.
+# grain_ash: grain ash content (%).
+# grain_starch: grain starch content (%).
+# grain_crude_fibre: grain crude fibre content (%).
+# grain_amylose: grain amylose content (%).
+# grain_carbohydrates: grain total carbohydrates (%).
+# grain_phytic_acid: grain phytic acid content (%).
+# grain_tannin: grain tannin content (mg/g).
+# grain_water_absorption: grain water absorption capacity (%).
+# grain_oil_absorption: grain oil absorption capacity (%).
+# grain_bulk_density: grain flour bulk density (g/mL).
+# grain_swelling_power: grain swelling power (%).
+# grain_solubility_index: grain solubility index (%).
+# grain_energy: grain energy content (kJ).
+# aspergillus_population: grain Aspergillus population (CFU/g).
+# aspergillus_flavus: share of grain Aspergillus flavus isolates (%).
+# aspergillus_parasiticus: share of grain Aspergillus parasiticus isolates (%).
+# aspergillus_s_morphotype: share of grain Aspergillus S-morphotype isolates (%).
+# aflatoxin: grain aflatoxin concentration (ppb; unsorted for groundnut, total for maize).
+# aflatoxin_sorted: sorted groundnut aflatoxin concentration (ppb).
+# aflatoxin_rejects: rejected groundnut aflatoxin concentration (ppb).
+# fumonisin: maize grain fumonisin concentration (ppm).
+# soil_sample_id: laboratory soil sample identifier in long table.
+# soil_aspergillus_population: soil Aspergillus population (CFU/g) in long table.
+# soil_aspergillus_flavus: share of soil Aspergillus flavus isolates (%) in long table.
+# soil_aspergillus_parasiticus: share of soil Aspergillus parasiticus isolates (%) in long table.
+# soil_aspergillus_s_morphotype: share of soil Aspergillus S-morphotype isolates (%) in long table.
 
 
 carob_script <- function(path) {
@@ -52,6 +38,22 @@ Gliricidia impacts on soil fertility, crop yields and nutrition in Zambia
 The main objective of the research is to advise Norad on the relevance of continued support to Gliricidia based agroforestry systems under CA – and to assess the potential return rate – in social, economic, environmental and agronomic terms of such systems, as well as potential risk of the farming system for smallholders.
 1)To evaluate crop yields of maize-legume systems and study the impacts on soil nutrient balance (e.g. N, P, organic Carbon) under Gliricidia-based agroforestry systems at different levels of intensification and land degradation levels
 2)To establish the impact of Gliricidia-based agroforestry systems (as a soil management practices) on the soil nutrients uptake and crop nutrient composition.
+"
+
+issues <- "
+	T4 and T6 (soybean) treatment definitions and T2 100% mineral fertilizer rate are not stated (N/P/K left NA).
+	Three maize characterization rows (e.g. CMS 42) have blank TRT_CODE and no matching proximate row.
+"
+
+notes <- "
+	Grain proximate composition, mycotoxins, and grain/soil Aspergillus characterization for maize, groundnut, and soybean in Eastern Province, Zambia.
+	Proximate data from all-crops-and-treatment.csv (2 lab reps per Lab_code); Fat_perc (%) x10 -> oil_content (g/kg).
+	Grain Aspergillus/mycotoxins merged onto d by normalized Lab_code; multi-depth soil Aspergillus (0-20, 20-40 cm) stored in long.
+	District centroids assigned for Chasefu, Chipangali, and Lumezi (geo_from_source = FALSE, geo_uncertainty = 30000 m; CKAN x/y are swapped).
+	MISSING
+	Grain yield, irrigated, and planting/harvest dates are not reported in this composition/mycotoxin deposit.
+	NOT PROCESSED
+	giliricidia-project-crop-nutrients-results-all-crops-17102020.csv: exact duplicate of all-crops-and-treatment.csv (plus empty Farmers column).
 "
 
 	uri <- "doi:10.25502/0fa9-dm27/d"
@@ -65,7 +67,7 @@ The main objective of the research is to advise Norad on the relevance of contin
 		design = NA,
 		data_type = "on-farm experiment",
 		treatment_vars = "intercropped;OM_used",
-		response_vars = "grain_protein;oil_content;sugar_content;aflatoxin_;fumonisin_",
+		response_vars = "grain_protein;oil_content;sugar_content;aflatoxin;fumonisin",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -98,19 +100,19 @@ The main objective of the research is to advise Norad on the relevance of contin
 		oil_content = as.numeric(r$Fat_perc) * 10,
 		grain_protein = as.numeric(r$PROTEIN),
 		sugar_content = as.numeric(r$Sugar),
-		grain_ash_ = as.numeric(r$Ash),
-		grain_starch_ = as.numeric(r$Starch),
-		grain_crude_fibre_ = as.numeric(r$Perc_Crude_Fibre),
-		grain_amylose_ = as.numeric(r$Amylose),
-		grain_carbohydrates_ = as.numeric(r$Perc_CHO),
-		grain_phytic_acid_ = as.numeric(r$Perc_Phytic),
-		grain_tannin_ = as.numeric(r$Tannin_mg_g),
-		grain_water_absorption_ = as.numeric(r$Perc_WAC),
-		grain_oil_absorption_ = as.numeric(r$OAC_perc),
-		grain_bulk_density_ = as.numeric(r$BD_g_ml),
-		grain_swelling_power_ = as.numeric(r$SP_perc),
-		grain_solubility_index_ = as.numeric(r$SI_perc),
-		grain_energy_ = as.numeric(r$Energy_KJ)
+		grain_ash = as.numeric(r$Ash),
+		grain_starch = as.numeric(r$Starch),
+		grain_crude_fibre = as.numeric(r$Perc_Crude_Fibre),
+		grain_amylose = as.numeric(r$Amylose),
+		grain_carbohydrates = as.numeric(r$Perc_CHO),
+		grain_phytic_acid = as.numeric(r$Perc_Phytic),
+		grain_tannin = as.numeric(r$Tannin_mg_g),
+		grain_water_absorption = as.numeric(r$Perc_WAC),
+		grain_oil_absorption = as.numeric(r$OAC_perc),
+		grain_bulk_density = as.numeric(r$BD_g_ml),
+		grain_swelling_power = as.numeric(r$SP_perc),
+		grain_solubility_index = as.numeric(r$SI_perc),
+		grain_energy = as.numeric(r$Energy_KJ)
 	)
 	# Two lab replicates per Lab_code
 	d_prox$rep <- as.integer(ave(seq_len(nrow(d_prox)), d_prox$sample_key, FUN=seq_along))
@@ -127,14 +129,14 @@ The main objective of the research is to advise Norad on the relevance of contin
 		location_c = carobiner::fix_name(trimws(as.character(rg$VILLAGE)), "title"),
 		crop_c = clean_crop(rg$CROP),
 		trt_c = trimws(as.character(rg$TRT_CODE)),
-		aspergillus_population_ = as.numeric(rg$ASPERGILLUS_POPULATION),
-		aspergillus_flavus_ = as.numeric(rg$ASPERGILLUS_FLAVUS),
-		aspergillus_parasiticus_ = as.numeric(rg$ASPERGILLUS_PARASTICUS),
-		aspergillus_s_morphotype_ = as.numeric(rg$S_MORPHOTYPE),
-		aflatoxin_ = as.numeric(rg$AFLATOXIN_LEVEL_PPB_UNSORTED),
-		aflatoxin_sorted_ = as.numeric(rg$AFLATOXIN_LEVEL_SORTED),
-		aflatoxin_rejects_ = as.numeric(rg$AFLATOXIN_LEVEL_REJECTS),
-		fumonisin_ = NA_real_
+		aspergillus_population = as.numeric(rg$ASPERGILLUS_POPULATION),
+		aspergillus_flavus = as.numeric(rg$ASPERGILLUS_FLAVUS),
+		aspergillus_parasiticus = as.numeric(rg$ASPERGILLUS_PARASTICUS),
+		aspergillus_s_morphotype = as.numeric(rg$S_MORPHOTYPE),
+		aflatoxin = as.numeric(rg$AFLATOXIN_LEVEL_PPB_UNSORTED),
+		aflatoxin_sorted = as.numeric(rg$AFLATOXIN_LEVEL_SORTED),
+		aflatoxin_rejects = as.numeric(rg$AFLATOXIN_LEVEL_REJECTS),
+		fumonisin = NA_real_
 	)
 
 	f_mz <- ff[basename(ff) == "maize-samples-characterization.csv"]
@@ -150,14 +152,14 @@ The main objective of the research is to advise Norad on the relevance of contin
 		location_c = carobiner::fix_name(trimws(as.character(rmz$VILLAGE)), "title"),
 		crop_c = clean_crop(rmz$CROP),
 		trt_c = trimws(as.character(rmz$TRT_CODE)),
-		aspergillus_population_ = as.numeric(rmz$ASPERGILLUS_POPULATION),
-		aspergillus_flavus_ = as.numeric(rmz$ASPERGILLUS_FLAVUS),
-		aspergillus_parasiticus_ = as.numeric(rmz$ASPERGILLUS_PARASTICUS),
-		aspergillus_s_morphotype_ = as.numeric(rmz$S_MORPHOTYPE),
-		aflatoxin_ = as.numeric(rmz[[af_col]]),
-		aflatoxin_sorted_ = NA_real_,
-		aflatoxin_rejects_ = NA_real_,
-		fumonisin_ = as.numeric(rmz[[fu_col]])
+		aspergillus_population = as.numeric(rmz$ASPERGILLUS_POPULATION),
+		aspergillus_flavus = as.numeric(rmz$ASPERGILLUS_FLAVUS),
+		aspergillus_parasiticus = as.numeric(rmz$ASPERGILLUS_PARASTICUS),
+		aspergillus_s_morphotype = as.numeric(rmz$S_MORPHOTYPE),
+		aflatoxin = as.numeric(rmz[[af_col]]),
+		aflatoxin_sorted = NA_real_,
+		aflatoxin_rejects = NA_real_,
+		fumonisin = as.numeric(rmz[[fu_col]])
 	)
 	d_char <- rbind(d_gn, d_mz)
 	d_char <- d_char[!duplicated(d_char$sample_key), ]
@@ -217,16 +219,14 @@ The main objective of the research is to advise Norad on the relevance of contin
 	}, character(1))
 	dlong <- data.frame(
 		trial_id = s_tid,
-		soil_sample_id_ = trimws(as.character(rs$SOIL_CODE)),
+		soil_sample_id = trimws(as.character(rs$SOIL_CODE)),
 		depth_top = as.numeric(sub("-.*", "", dep)),
 		depth_bottom = as.numeric(sub(".*-", "", dep)),
-		aspergillus_population_ = as.numeric(rs$ASPERGILLUS_POPULATION),
-		aspergillus_flavus_ = as.numeric(rs$ASPERGILLUS_FLAVUS),
-		aspergillus_parasiticus_ = as.numeric(rs$ASPERGILLUS_PARASTICUS),
-		aspergillus_s_morphotype_ = as.numeric(rs$S_MORPHOTYPE)
+		soil_aspergillus_population = as.numeric(rs$ASPERGILLUS_POPULATION),
+		soil_aspergillus_flavus = as.numeric(rs$ASPERGILLUS_FLAVUS),
+		soil_aspergillus_parasiticus = as.numeric(rs$ASPERGILLUS_PARASTICUS),
+		soil_aspergillus_s_morphotype = as.numeric(rs$S_MORPHOTYPE)
 	)
-	# Keep grain-level Aspergillus only on d; rename soil-level Aspergillus in long so wide & long do not duplicate columns
-	names(dlong)[5:8] <- paste0("soil_", names(dlong)[5:8])
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

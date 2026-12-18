@@ -1,16 +1,17 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-#1 whats left is to add the season
-## Keringet-Sabtet and Keringet-Pompo had the same point and the data file has no coordinates, so those two points were removed. The remaining points are not from the file.
-
 carob_script <- function(path) {
 
 "
 Dataset for: Innovations to improve on farm seed quality in potato production systems in Kenya
 
 Farmer managed on-farm trials, with 8 sites, each site is a replication"
+
+issues <- "
+	1 whats left is to add the season
+	Keringet-Sabtet and Keringet-Pompo had the same point and the data file has no coordinates, so those two points were removed. The remaining points are not from the file.
+"
 
 	uri <- "doi:10.21223/K5SAQ4"
 	group <- "agronomy"
@@ -134,6 +135,6 @@ Farmer managed on-farm trials, with 8 sites, each site is a replication"
   # Source columns are percent of plants, not a 1-10 severity score.
   disease$disease_incidence <- as.character(disease$disease_incidence)
 
-  carobiner::write_files(path, meta, d, long=disease)
+  carobiner::write_files(path, meta, d, long=disease, issues=issues)
 }
 

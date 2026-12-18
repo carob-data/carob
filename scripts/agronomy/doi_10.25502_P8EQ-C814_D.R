@@ -1,14 +1,13 @@
 # R script for "carob"
 
-## ISSUES
-# Makurdi has no coordinates in the data. The assigned point (longitude 7.67, latitude 12.91) is not Makurdi and was removed.
-
-
-   
 carob_script <- function(path) {
       
 "The ‘Sustainable Weed Management Technologies for Nigeria’ was a 5-year project that was developed and assessed with smallholder farmer participation modern, relevant and appropriate cassava weed management technologies suitable for sustainable intensification in major agro-ecological (humid rainforest, forest transition savanna and southern Guinea savanna) and socio-economic conditions of Nigeria. An important goal of the project was to help smallholder cassava growers achieve sustainable increases in their productivity and incomes through the development and adoption of improved weed control methods"
       
+issues <- "
+	Makurdi has no coordinates in the data. The assigned point (longitude 7.67, latitude 12.91) is not Makurdi and was removed.
+"
+
     uri <- "doi:10.25502/P8EQ-C814/D"
     group <- "agronomy"
     ff <- carobiner::get_data(uri, path, group)
@@ -139,7 +138,7 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, issues=issues)
 	
 }
    

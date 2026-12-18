@@ -1,27 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm alternative cropping-system trial at Malda, West Bengal. The grain-harvest sheet header says Country: WB (India) and District: Malda.
-# Latitude and longitude columns on the site sheet are empty.
-# In the 2015-16 fertilizer sheet, N.kg.ha matches urea and DAP nitrogen. P.kg.ha equals DAP times 0.46 and K.kg.ha equals MOP times 0.60, so those two columns are oxides and are converted to elemental P and K.
-# Zinc sulphate is recorded, and the zinc column repeats the product rate. The hydrate is not stated, so zinc is not stored.
-# 2016-17 grain yield is quintals per hectare.
-
-## ISSUES
-# Coordinates are not in the files.
-# 2016-17 fertilizer, pesticide, and irrigation blocks are repeated across the sheet and are not read.
-# Kharif and pre-kharif yields on the 2016-17 stat sheet are not in the rabi crop rows.
-# Biomass is not labeled fresh or dry. One 2016-17 lentil harvest serial is outside 2014-2018 and is not stored.
-# One harvest cell is the text 29-02-2017. 2017 is not a leap year, so that date is not stored.
-# Plot size in 2016-17 is 666.5 m2.
-
-## NOT PROCESSED
-# 2015-16: rainfall, land preparation, crop management operations, irrigation amounts, ponding, pesticides, weeds, biomass, soil analysis, prices.
-# 2016-17: Crop Management, Land Preparation, Summary costs, pivot table, and the stat sheet except the node name.
-# Zinc sulphate rate.
-
-
 carob_script <- function(path) {
 
 "
@@ -29,6 +8,14 @@ carob_script <- function(path) {
 
 Farmer participatory on-farm trials with CA technologies comparing with farmersâ€™ practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory alternative cropping systems trials were conducted comparing to exiting systems to find out suitable and more profitable cropping systems, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitored and acquired data. Where possible, collaborating farmers were selected by the community, and the project worked with already existed farmer groups, with groups of both men and women farmers.
 "
+
+	notes <- "
+	On-farm alternative cropping-system trials in Malda, West Bengal (rabi 2015-16, 2016-17); district centroid coordinates imputed.
+	2015-16 P.kg.ha (46% of DAP) and K.kg.ha (60% of MOP) are oxides converted to elemental P and K; 2016-17 yield converted from q/ha to kg/ha.
+	Invalid harvest dates (non-leap 29-02-2017 and 2016-17 lentil serial outside 2014-2018) set to NA; 2016-17 plot size is 666.5 m2.
+	MISSING: yield_moisture (not reported); 2016-17 N/P/K fertilizer and irrigation (repeated management blocks not read).
+	NOT PROCESSED: 2015-16 rainfall, land prep, crop management, ponding, pesticides, weeds, unlabeled biomass, soil, prices, ZnSO4; 2016-17 repeated Crop Management/Land Prep/Summary costs/pivot sheets and kharif/pre-kharif stat yields.
+	"
 
 	uri <- "hdl:11529/10548383"
 	group <- "agronomy"
@@ -282,5 +269,5 @@ Farmer participatory on-farm trials with CA technologies comparing with farmersâ
 
 	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 15000)
 	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

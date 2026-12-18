@@ -1,17 +1,18 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# The dataset mentions 4 sites, but only one site is given in the data.
-# Four rows with yield <= 0 are dropped; verify whether zero yields are crop failures or missing values.
-# Yield sums root dry matter (DM_bad_roots + DM_ok_roots, yield_moisture = 0); confirm whether dry or fresh root weight is intended.
-
 carob_script <- function(path) {
 
 "
 Cassava best planting practices set 4
 
 The African Cassava Agronomy Initiative (ACAI) aims at improving cassava root yield and quality, and cassava supply to the processing sector. The project has 6 use cases of which best planting practices (BPP) is one. BPP is focusing on guiding farmers in choosing best-suited planting practices for cassava, with a focus on tillage operations and in close relation with improved weed control recommendations.
+"
+
+issues <- "
+	The dataset mentions 4 sites, but only one site is given in the data.
+	Four rows with yield <= 0 are dropped; verify whether zero yields are crop failures or missing values.
+	Yield sums root dry matter (DM_bad_roots + DM_ok_roots, yield_moisture = 0); confirm whether dry or fresh root weight is intended.
 "
 
 	uri <- "doi:10.25502/vgf3-aj58/d"
@@ -115,7 +116,7 @@ The African Cassava Agronomy Initiative (ACAI) aims at improving cassava root yi
 	### merge soil data and yield data 
 	d <- merge(d, agg, by= c("rep", "location", "country"), all.x = TRUE)
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 
 }
 

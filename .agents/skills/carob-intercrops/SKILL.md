@@ -16,7 +16,7 @@ description: >-
   - Swap `crop` and `intercrops` between rows
   - Set `yield = NA` for an unharvested component
   - Assign distinct `record_id` values when linking to `long`
-- Let the **treatment name** decide sole crop vs. intercrop; note any contradictions in the raw data under `## ISSUES`.
+- Let the **treatment name** decide sole crop vs. intercrop; note any contradictions in the raw data under `issues`.
 
 ## Mixtures Harvested Together as One Crop
 

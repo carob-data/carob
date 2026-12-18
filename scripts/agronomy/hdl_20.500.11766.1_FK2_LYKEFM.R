@@ -1,19 +1,20 @@
 # R script for "carob"
 
-## ISSUES
-# Only Mandie biomass is divided by 1000; verify biomass units across both farms.
-# plant_height is multiplied by 10 although the dictionary already specifies cm.
-# Worku coordinates (38.056, 10.401) fall in southern Ethiopia rather than Gumara Maksegnit.
-# Verify crop (teff) and planting/harvest date mapping against the source dictionary.
-
-## NOTES
-# P and K fertilizer rates are not reported in the dataset (stored as NA).
-
-
 carob_script <- function(path) {
 
 "Final dataset from agronomic experiment in Gumara Maksegnit (2016), as elaborated by GARC researcher in charge for this trial (Baye Ayalew). Please contact author and contact person at ICARDA to obtain more detailed metadata or to propose collaboration."
    
+issues <- "
+	Only Mandie biomass is divided by 1000; verify biomass units across both farms.
+	plant_height is multiplied by 10 although the dictionary already specifies cm.
+	Worku coordinates (38.056, 10.401) fall in southern Ethiopia rather than Gumara Maksegnit.
+	Verify crop (teff) and planting/harvest date mapping against the source dictionary.
+"
+
+notes <- "
+	P and K fertilizer rates are not reported in the dataset (stored as NA).
+"
+
    uri <- "hdl:20.500.11766.1/FK2/LYKEFM"
    group <- "agronomy"
    ff <- carobiner::get_data(uri, path, group)
@@ -106,7 +107,7 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-   carobiner::write_files(meta, d, path=path)	
+   carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)	
 }
 
 

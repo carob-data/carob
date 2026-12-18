@@ -1,16 +1,17 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-#1. Missing data(NA) from raw dataset in fertilizers,yield,longitude,latitude.
-# On-farm status is not in the file and the studies are heterogeneous, so on_farm is not set.
-
-## 168 rows still have missing adm3, location, and geographic coordinates (longitude and latitude)
-
 carob_script <- function(path) {
 
 
 "This dataset contains soil health data set from multiple agronomic trials conducted in different regions in Kenya. It captures information on crop yield responses to cropping systems, field management practices, fertilizer regimes, manure, crop residues, and lime, across different agro-ecological conditions, seasons, and years. The data is suitable for soil health related analysis, yield modelling, and evaluation of sustainable land management practices."
+
+issues <- "
+	1. Missing data(NA) from raw dataset in fertilizers,yield,longitude,latitude.
+	On-farm status is not in the file and the studies are heterogeneous, so on_farm is not set.
+
+	168 rows still have missing adm3, location, and geographic coordinates (longitude and latitude)
+"
 
 	uri <- "doi:10.7910/DVN/OTFXKE"
 	group <- "agronomy"
@@ -273,5 +274,5 @@ carob_script <- function(path) {
 	d$geo_from_source[x] <- d$geo_from[x]
 	d$lon <- d$lat <- d$geo_from <- NULL
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }

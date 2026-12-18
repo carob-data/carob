@@ -1,22 +1,24 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Rainfall treatment amounts (RR, AR, HR, Yp) are not quantified as a treatment variable.
-# residue_N is mapped from total aboveground biomass N (Tot_N_AGB) rather than stover-only N.
-
-## NOTES
-# Set yield_moisture = 0 to match G_yield_t_DM_ha (dry weight at 0% moisture).
-
-## NOT PROCESSED
-# In-season sampling stages (V6, V10, R1) in TAGB_N_data are omitted (only R6 harvest rows kept).
-
 carob_script <- function(path) {
 
 "
 Data for 'Intra-seasonal rainfall patterns and extremes drive maize productivity and nitrogen use in sub-humid Zimbabwe'
 
 These are the raw data of the paper 'Intra-seasonal rainfall patterns and extremes drive maize productivity and nitrogen use in sub-humid Zimbabwe' authored by Abderrahim Bouhenache, Gwenaëlle Lashermes, Hugues Clivot, Sylvie Recous, Regis Chikowo, Armwell Shumba, Hope Mazungunye, Gonzague Alavoine, Olivier Delfosse, Gatien N Falconnier, François Affholder, Marc Corbeels, Rémi Cardinael
+"
+
+issues <- "
+	Rainfall treatment amounts (RR, AR, HR, Yp) are not quantified as a treatment variable.
+	residue_N is mapped from total aboveground biomass N (Tot_N_AGB) rather than stover-only N.
+"
+
+notes <- "
+	Set yield_moisture = 0 to match G_yield_t_DM_ha (dry weight at 0% moisture).
+
+	NOT PROCESSED
+	In-season sampling stages (V6, V10, R1) in TAGB_N_data are omitted (only R6 harvest rows kept).
 "
 
 	uri <- "doi:10.18167/DVN1/GKONUQ"
@@ -131,7 +133,7 @@ These are the raw data of the paper 'Intra-seasonal rainfall patterns and extrem
 	d$soil_bd <-  1.255 
 
 
-	carobiner::write_files(path, meta, d, wth = d1)
+	carobiner::write_files(path, meta, d, wth = d1, issues=issues, notes=notes)
 }
 
 

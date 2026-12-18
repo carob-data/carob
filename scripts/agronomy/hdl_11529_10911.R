@@ -1,16 +1,17 @@
 # R script for "carob"
 
-## ISSUES
-# Rows with missing yield are dropped.
-# Zn_fertilizer multiplies ZNSO4 by 0.15 without a cited basis; B_fertilizer unit conversion is unverified.
-
-## NOTES
-# Missing B_fertilizer values are not reported and left NA.
-
-
 carob_script <- function(path) {
 
 "Under CSISA Phase II, Nutrient Omission Plot Technique (NOPT) trials were conducted in eight districts of Bihar, ten districts of Uttar Pradesh and ten districts of Odisha. Partner institutions include Bihar Agriculture University (BAU), Banaras Hindu University (BHU), Orissa University of Agriculture and Technology (OUAT), Central Rice Research Institute (CRRI), Odisha."
+
+issues <- "
+	Rows with missing yield are dropped.
+	Zn_fertilizer multiplies ZNSO4 by 0.15 without a cited basis; B_fertilizer unit conversion is unverified.
+"
+
+notes <- "
+	Missing B_fertilizer values are not reported and left NA.
+"
 
 	uri <- "hdl:11529/10911"
 	group <- "agronomy"
@@ -377,6 +378,6 @@ carob_script <- function(path) {
 	i <- d$adm1 == "Uttar Pradesh" & is.na(d$adm2) & is.na(d$longitude)
 	d$longitude[i] <- 80.75; d$latitude[i] <- 27.25                         # https://www.geonames.org/1253626/uttar-pradesh.html
 	
-	carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }
 

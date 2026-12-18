@@ -1,15 +1,16 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-### The data description is not clear for some variables ( For example, the file 1-varietyfertilizer_effect_data.csv contains r5$FW_StorageRoot.1 and r5$FW_StorageRoot.2, but there is no explanation in the description.)
-
 carob_script <- function(path) {
 
 "
 Datasets from fertilized improved and local varieties of cassava grown in the highlands of South Kivu, DR Congo
 
 The use of mineral fertilizer and organic inputs with an improved and local variety of cassava allows (i) to identify nutrient limitations to cassava production, (ii) to investigate the effects of variety and combined application of mineral and organic inputs on cassava growth and yield and (iii) to evaluate the profitability of the improved variety and fertilizer use in cassava production. Data on growth, yield and yield components of an improved and local variety of cassava, economic analysis, soil and weather, collected during two growing cycles of cassava in farmer’s fields in the highlands of the Democratic Republic of Congo (DR Congo) are presented. The data complement the recently published paper “Increased cassava growth and yields through improved variety use and fertilizer application in the highlands of South Kivu, Democratic Republic of Congo” (Munyahali et al., 2023) [1]. Data on plant height and diameter were collected throughout the growing period of the crop while the data on the storage root, stem, tradable storage root, non-tradable storage root and harvest index were determined at 12 months after planting (MAP). An economic analysis was performed using a simplified financial analysis whereby additional benefits were calculated relative to the respective control treatments; the total costs included the purchasing price of fertilizers and the additional net benefits represented the revenue from the increased storage root yield due to fertilizer application. The value cost ratio (VCR) was calculated as the additional net benefits over the cost of fertilizer purchase.
+"
+
+issues <- "
+	The data description is not clear for some variables ( For example, the file 1-varietyfertilizer_effect_data.csv contains r5$FW_StorageRoot.1 and r5$FW_StorageRoot.2, but there is no explanation in the description.)
 "
 
 	uri <- "doi:10.25502/bf6e-0181/d"
@@ -169,7 +170,7 @@ d4$date <- as.character(as.Date(d4$date, "%Y-%m-%d"))
 ## drop duplicate rows
 	d <- unique(d)
 
-	carobiner::write_files(path, meta, d, wth = d4)
+	carobiner::write_files(path, meta, d, wth = d4, issues=issues)
 
 }
 

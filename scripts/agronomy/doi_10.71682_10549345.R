@@ -1,18 +1,18 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Verify is_survey = TRUE for non-demo plots within an on-farm trial dataset.
-# Dropping rows with NA yield after reshape may remove genuine zero yields if stored as missing.
-# Several geocoded village coordinates fall outside Dedza and Mzimba districts.
-
-
 carob_script <- function(path) {
 
 "
 Replication Data for: Food and nutrition security merits of intercropping maize, sorghum and millet with legumes on small farms in Southern Africa
 
 This database comprises grain and nutritional yield data from on-farm trials implemented in the Dedza and Mzimba districts of Malawi over three growing seasons (2017/18 to 2019/20). The study was designed to evaluate yields resulting from treatments involving different cereals and legumes within intercropping systems. The complete dataset supported the findings published in: 'Small grains for small farms? Food and nutrition security from maize, sorghum, and millet cropping systems in Southern Africa.
+"
+
+issues <- "
+	Verify is_survey = TRUE for non-demo plots within an on-farm trial dataset.
+	Dropping rows with NA yield after reshape may remove genuine zero yields if stored as missing.
+	Several geocoded village coordinates fall outside Dedza and Mzimba districts.
 "
 
 	uri <- "doi:10.71682/10549345"
@@ -108,7 +108,7 @@ This database comprises grain and nutritional yield data from on-farm trials imp
 
 	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)  
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }
 
 

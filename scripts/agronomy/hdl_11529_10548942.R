@@ -1,24 +1,25 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Two harvest dates that may be day-month swapped were left as read.
-# "Todanga" and "Neulia" villages each occur in two different Bhadrak blocks -
-# disambiguated coordinate lookup by location+block/GP (carob-data/carob#749).
-# GP "Ramchandra Pur" mapped to block "Bhandari Pokhari" per official GP->
-# village list (village Neulia listed there, not under any Bonth-block GP);
-# small residual risk from a third-party source, max ~19 km off either way.
-# Todanga/Neulia block coords from OSM (block PHC/CD centroid, GP office) - see
-# geo_source column.
-# 78 dry-season rows with GP/Village both NA kept, not dropped - geolocated to
-# adm2 centroid via carobiner::adm_pointRadius; adm3/adm4/location left NA.
-
 carob_script <- function(path) {
 
  
 "Data on mechanized crop establishment methods (Direct seeding by seed drill and transplanting by machine) and rice-fallow areas suitable for short duration pulses in Odisha
   
 Two types of experiments conducted in multi-location on-farm trials to evaluate the mechanized crop establishment methods (Drill-Direct Seeded Rice and Mechanical Transplanted Rice) alternative to traditional crop establishment methods (Manual transplanted rice and broadcasting followed by beushening) in three districts of Odisha over three years (2017 to 2019). Two types of experiments were also conducted to evaluated the performance of short duration pulses or oilseeds in the rice-fallow areas for increasing the cropping intensity and system productivity. The yield data were collected manually from different treatments under each experiment over three years. We also combined multi-temporal Earth Observation (EO) data from Landsat-8 Operational Land Imager (OLI) and Sentinel-1 satellite sensors from 2018 to 2021 to identify rice-fallow areas and suitable rice-fallow areas for cultivation of short duration pulses and oilseeds. (2023-08-12)"
+
+issues <- "
+	Two harvest dates that may be day-month swapped were left as read.
+	\"Todanga\" and \"Neulia\" villages each occur in two different Bhadrak blocks -
+	disambiguated coordinate lookup by location+block/GP (carob-data/carob#749).
+	GP \"Ramchandra Pur\" mapped to block \"Bhandari Pokhari\" per official GP->
+	village list (village Neulia listed there, not under any Bonth-block GP);
+	small residual risk from a third-party source, max ~19 km off either way.
+	Todanga/Neulia block coords from OSM (block PHC/CD centroid, GP office) - see
+	geo_source column.
+	78 dry-season rows with GP/Village both NA kept, not dropped - geolocated to
+	adm2 centroid via carobiner::adm_pointRadius; adm3/adm4/location left NA.
+"
 
 	uri <- "hdl:11529/10548942"
 	group <- "agronomy"
@@ -199,5 +200,5 @@ Two types of experiments conducted in multi-location on-farm trials to evaluate 
   d$land_prep_method[!is.na(it)] <- land_mthd[it[!is.na(it)]]  
 
    d <- unique(d)  
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }

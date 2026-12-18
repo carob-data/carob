@@ -1,23 +1,24 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Seedcotton yield (lb/ac) is reshaped with yield_part = "seed", though seedcotton includes both lint and seed.
-# Interrow/cover-crop dry weight (Figure 2a & 2b) is stored as cotton dmy_total.
-# Weed counts from June to October are averaged rather than kept in long format.
-# on_farm is TRUE for a USDA-ARS study in Florence, SC.
-
-## NOT PROCESSED
-# Sheets "Figures 4a, 4b & 5a, 5b" and "Figure 6a, 6b, 6c, & 6d" (thrips and clover population figures).
-
-
-
 carob_script <- function(path) {
 
 "
 Data from: Using perennial groundcover crops to suppress weeds and thrips in the southeast cotton belt
 
 This is digital research data corresponding to a published manuscript, Using perennial groundcover crops to suppress weeds and thrips in the southeast cotton belt, in Crop Science, Vol. 63 p. 3037 - 3050. Modern cotton production (Gossypium hirsutum L.) in the United States relies on chemical and physical inputs that increase the environmental and monetary costs of managing the crop. Perennial groundcover crops (PGCC) may reduce inputs by persisting in the interrow spaces of the cotton crop during summer months. A 2-year field study was conducted in Florence, SC, to evaluate growing PGCCs with cotton using a 4 × 4 Latin square consisting of four cover crop treatments: (1) a fallow, unplanted control, (2) annual ryegrass (Lolium multiflorum Lam.) monoculture, (3) a binary red clover (Trifolium pratense L.) and white clover (Trifolium repens L.) mixture, and (4) a trinary mixture of annual ryegrass, red clover, and white clover. Fallow and annual ryegrass treatments were killed with a burndown herbicide application, while treatments containing clovers were mowed. Plots were strip-tilled and planted with cotton in May each year. Interrow biomass, weed and thrips populations, and perennial clover populations were collected from June to October along with annual lint yields from cotton harvest in October.
+"
+
+issues <- "
+	Seedcotton yield (lb/ac) is reshaped with yield_part = \"seed\", though seedcotton includes both lint and seed.
+	Interrow/cover-crop dry weight (Figure 2a & 2b) is stored as cotton dmy_total.
+	Weed counts from June to October are averaged rather than kept in long format.
+	on_farm is TRUE for a USDA-ARS study in Florence, SC.
+"
+
+notes <- "
+	NOT PROCESSED
+	Sheets \"Figures 4a, 4b & 5a, 5b\" and \"Figure 6a, 6b, 6c, & 6d\" (thrips and clover population figures).
 "
 
 	uri <- "doi:10.5061/dryad.c866t1gcs"
@@ -128,6 +129,6 @@ This is digital research data corresponding to a published manuscript, Using per
 	d$K_fertilizer <- d$N_fertilizer <- d$P_fertilizer <-  as.numeric(NA) 
 	
 	
-	carobiner::write_files(path, meta, d, wth = d1)
+	carobiner::write_files(path, meta, d, wth = d1, issues=issues, notes=notes)
 }
 

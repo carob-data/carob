@@ -1,15 +1,16 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# P_HARV is plants at harvest, not total dry matter, so it was not assigned to dmy_total.
-# SAPU is an agricultural research station (on_farm = FALSE).
-
 carob_script <- function(path) {
 
 "This is an international study that contains data on yield and other agronomic traits of maize including striga attacks on maize in Africa.
 
 The study was carried out by the International Institute of Tropical Agriculture in 2016 in eight African countries and one asian country.
+"
+
+notes <- "
+	P_HARV is plants at harvest, not total dry matter, so it was not assigned to dmy_total.
+	SAPU is an agricultural research station (on_farm = FALSE).
 "
 
 	uri <- "doi:10.25502/20180830/1552/MA"
@@ -61,6 +62,6 @@ The study was carried out by the International Institute of Tropical Agriculture
 	d$yield_isfresh <- NA # YIELD does not say fresh or dry
 
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }
 

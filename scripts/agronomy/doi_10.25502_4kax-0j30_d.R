@@ -1,15 +1,17 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-#1. NAs in fertilizer columns are a result of misplaced variety names in the fertilizer columns
-#2. large yield figure originate from the raw data before yield was calculated
 carob_script <- function(path) {
 
 "
 Optimal planting and harvest time for cassava in Nigeria and Tanzania
 
 ACAI is a 5 year Bill & Melinda Gates Foundation funded project in 5 countries in Africa (Nigeria and Tanzania) providing tailored agronomic advice to small scale cassava growers in the target countries. The project delivers agronomic solutions to improve cassava root yield and quality and the necessary knowledge base and applications for accessing this knowledge to cassava scaling partners and ultimately farmers in the target countries while instituting the necessary capacity and skills for national system scientists to engage in transformative cassava agronomy.
+"
+
+issues <- "
+	1. NAs in fertilizer columns are a result of misplaced variety names in the fertilizer columns
+	2. large yield figure originate from the raw data before yield was calculated
 "
 
 	uri <- "doi:10.25502/4kax-0j30/d"
@@ -99,5 +101,5 @@ ACAI is a 5 year Bill & Melinda Gates Foundation funded project in 5 countries i
 	#d$longitude <- 
 	#d$latitude <- 
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }

@@ -1,32 +1,33 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Station field chickpea trial of seven Streptomyces seed inoculants (BCA-546, BCA-659, BCA-667, BCA-689, BCA-698, CAI-133, CAI-8) plus an uninoculated control at ICRISAT Patancheru (field BP-13), 2012 rabi season, RCBD with 3 replicates.
-# Field agronomic file: grain, stover, and total dry matter are in t/ha (x1000 -> kg/ha). Grain + stover = dry matter on every row -> dry basis (yield_moisture = 0).
-# Field 60 DAS nodule counts and field rhizosphere soil measurements (60 and 100 DAS, 0-15 cm, 2 replicates) are stored in the long table linked via record_id.
-# Coordinates, elevation, variety (ICCV 2), soil texture (0-15 cm), Olsen P method, and irrigation are from the associated paper (doi:10.1007/s40003-017-0278-2).
-
-## ISSUES
-# Plot size is "4 m x 3 ridges" (area in m2 not stated).
-
-## MISSING
-# N_fertilizer, P_fertilizer, K_fertilizer, harvest_date.
-
-## NOT PROCESSED
-# Biological control and plant growth-promotion traits of glasshouse.xlsx: glasshouse/pot trial data (not field agronomic observations).
-# Antagonistic potential of the seven actinomycetes.xlsx: in vitro dual-culture ratings.
-# Effect of temperature of seven actinomycetes.xlsx: in vitro temperature/pH/salinity/fungicide/metabolite assays.
-# Metadata docx files: unit notes used above.
-# Field agronomic sheet: Leaf area (cm2/plant), Pod number (per plant), Seed number (per plant), Seed weight (g/plant), Leaf weight (g/plant), Shoot weight (g/plant), Root weight (g/plant), Pod weight (g/plant) — per-plant measurements without plant density cannot be converted to per-hectare values.
-
-
 carob_script <- function(path) {
 
 "
 Data on biological control and plant growth promotion traits of Streptomyces species under greenhouse and field conditions in Chickpea
 
 This dataset shows the seven most promising isolates of Streptomyces (BCA-546,BCA-659,BCA-667, BCA-689, BCA-698, CAI-133, and CAI-8) were evaluated for their physiological, plant growth-promoting traits and antagonistic activity under in vitro and in planta conditions and also performed their plant growth promoting activity under green house conditions. At 45 days after sowing, observations including the root length, root volume, leaf area, leaf weight, root weight, shoot weight and nodule weight were recorded, whereas at final harvest, the shoot weight, root weight, pod numbers and pod weight were recorded. The experiments were laid out in a randomized complete block design (RCBD) with three replicates and subplot sizes of 4 m × 3 ridges (rows) in 2012 Rabi season, nodule number, leaf area, leaf weight, pod number, shoot weight and root weight were recorded at 60 days. At final harvest, parameters including seed weight, seed number, stover yield, grain yield and total dry matter were recorded. soil samples were collected from the top 15 cm of the soil profile at the harvest stage and analysed for total nitrogen, available phosphorous and organic carbon %. Data sets were analysed and published. Publication details can be found below in publication section        Experiment location on Google Map
+"
+
+issues <- "
+	Plot size is \"4 m x 3 ridges\" (area in m2 not stated).
+"
+
+notes <- "
+	Station field chickpea trial of seven Streptomyces seed inoculants (BCA-546, BCA-659, BCA-667, BCA-689, BCA-698, CAI-133, CAI-8) plus an uninoculated control at ICRISAT Patancheru (field BP-13), 2012 rabi season, RCBD with 3 replicates.
+	Field agronomic file: grain, stover, and total dry matter are in t/ha (x1000 -> kg/ha). Grain + stover = dry matter on every row -> dry basis (yield_moisture = 0).
+	Field 60 DAS nodule counts and field rhizosphere soil measurements (60 and 100 DAS, 0-15 cm, 2 replicates) are stored in the long table linked via record_id.
+	Coordinates, elevation, variety (ICCV 2), soil texture (0-15 cm), Olsen P method, and irrigation are from the associated paper (doi:10.1007/s40003-017-0278-2).
+
+	MISSING
+	N_fertilizer, P_fertilizer, K_fertilizer, harvest_date.
+
+	NOT PROCESSED
+	Biological control and plant growth-promotion traits of glasshouse.xlsx: glasshouse/pot trial data (not field agronomic observations).
+	Antagonistic potential of the seven actinomycetes.xlsx: in vitro dual-culture ratings.
+	Effect of temperature of seven actinomycetes.xlsx: in vitro temperature/pH/salinity/fungicide/metabolite assays.
+	Metadata docx files: unit notes used above.
+	Field agronomic sheet: Leaf area (cm2/plant), Pod number (per plant), Seed number (per plant), Seed weight (g/plant), Leaf weight (g/plant), Shoot weight (g/plant), Root weight (g/plant), Pod weight (g/plant) — per-plant measurements without plant density cannot be converted to per-hectare values.
 "
 
 	uri <- "doi:10.21421/D2/LQWL2I"
@@ -116,5 +117,5 @@ This dataset shows the seven most promising isolates of Streptomyces (BCA-546,BC
 	rownames(d) <- NULL
 	rownames(dlong) <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

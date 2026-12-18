@@ -1,31 +1,21 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm long-term aman rice trials in Sunsari, Nepal, 2014-2017. The site sheet header says Country: Nepal and District: Sunsari.
-# Grain yield is the air-dry calculation in t/ha, stored as kg/ha. yield_isfresh is FALSE.
-# P2O5.kg.ha is oxide and is divided by 2.29. K2O.kg.ha is oxide and is divided by 1.2051.
-# Boric acid is converted to elemental B (10.81/61.83). Zinc sulfate is not stored, because the hydrate is not stated.
-# The same site and treatment can be entered twice. Those rows are kept as separate plots.
-# Row spacing 0 is empty. Values such as 20x15 are a plot size, not a spacing, and are left empty. A harvest date after the 2018-06-05 publication date is not stored.
-# Simariya workbooks have no node column. The node is taken from the file name.
-# Two Bhokraha workbooks name the harvest sheet "13.Grain Harvest " and spell the yield column Calulation. Two Saalbani workbooks name it "13 -  Grain harvest".
-
-## ISSUES
-
-## NOT PROCESSED
-# Irrigation, ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, and fertilizer product names.
-# Farmer names.
-# Daily rainfall sheets.
-# ZnSO4.kg.ha, because the hydrate is not stated.
-
-
 carob_script <- function(path) {
 
 "
 1.6-Kharif (summer) rice-all nodes-Long term trial (LT)-Sunsari-Nepal
 
 Farmers' participatory researcher-managed long-term trials of aman rice in Sunsari, Nepal.
+"
+
+	notes <- "
+	On-farm SRFSI long-term aman rice trials in Sunsari, Koshi, Nepal (2014-2017); Simariya node taken from filename.
+	Air-dry grain yield t/ha x 1000 -> kg/ha (yield_isfresh = FALSE); P2O5 / 2.29, K2O / 1.2051, boric acid x 10.81/61.83 -> elemental P, K, B; irrigation ha-cm x 10 -> mm.
+	Daily rainfall from workbook sheets included in wth; Sunsari centroid (26.628, 87.175) assigned via gazetteer (geo_from_source = FALSE).
+	Row spacing 0 or \"20x15\" (plot size), plot area < 1, and harvest dates after 2018-06-05 set NA; duplicate site-treatment rows kept.
+	NOT PROCESSED
+	Ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, fertilizer product names, farmer names, and ZnSO4.kg.ha (hydrate unstated).
 "
 
 	uri <- "hdl:11529/10547960"
@@ -302,5 +292,5 @@ Farmers' participatory researcher-managed long-term trials of aman rice in Sunsa
 	d$geo_uncertainty <- 15000
 	d$geo_source <- "gazetteer"
 	wth <- read_rain(ff, "Nepal", NA_character_, "Sunsari", 26.628, 87.185)
-	carobiner::write_files(path, meta, d, wth=wth)
+	carobiner::write_files(path, meta, d, wth=wth, notes=notes)
 }

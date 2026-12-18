@@ -1,41 +1,25 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Rainfed upland rice (Nerica 4) rotation x fertilization trial at Ivory station, Vakinankaratra, Malagasy highlands over two seasons (2016-2017 and 2017-2018; Ripoche et al., 2021, doi:10.1016/j.agee.2021.107576).
-# Observations are measured treatment means with standard errors (used for STICS calibration/evaluation, not simulated outputs).
-# Treatments: crop rotation RMC (rice after Mucuna pruriens + Crotalaria mixture) vs RR (continuous rice monocropping); fertilization F1 (farmyard manure only: 7.5 t DM/ha in 2016-2017 and 5.0 t DM/ha in 2017-2018 per Fertilization sheet) vs F2 (manure + 400 kg/ha NPK 11-22-16 basal + 200 kg/ha urea in 2 splits of 1/3 and 2/3). Oxide P2O5 and K2O are converted to elemental P and K; N/P/K_organic are computed from manure DM amount and nutrient percentages in the Fertilization sheet.
-# grain_N (mg/g) from grain N uptake (kg/ha) / grain yield (kg/ha) * 1000. Previous crop residue amount and C/N chemistry before sowing are joined from DataResidues.
-# Coordinates and elevation (19°33'18.90" S, 46°24'53.83" E, 930 m a.s.l.) are from the dataset description. Sowing occurred over two days each season (23-24 Nov 2016, 24-25 Nov 2017), so planting_date is recorded at year-month precision.
-# Long table (linked by record_id) preserves: (1) periodic rice vegetative biomass and crop_N (with SEs), (2) periodic profile soil water content and mineral N (total, NH4, NO3 with SEs), and (3) pre-sowing multi-depth soil moisture (0-80 cm) and mineral NO3/NH4 (0-150 cm) initialization profiles.
-
-## ISSUES
-# Records are treatment means (with standard errors) rather than individual replicate plots.
-# Grain moisture basis (fresh vs dry) is not explicitly stated in the workbook; yield_moisture is omitted.
-# Cropping practices notes "7.5 t/ha manure" in both seasons, while the Fertilization sheet gives 7.5 t DM/ha in 2016-2017 and 5.0 t DM/ha in 2017-2018 (with full chemical analysis); the Fertilization sheet values are used.
-
 ## NEW VARIABLES
-# yield_se_: standard error of treatment-mean grain yield (kg/ha)
-# grain_N_se_: standard error of grain_N (mg/g), from uptake SE / yield * 1000
-# residue_prevcrop_amount_: dry/fresh amount of previous crop residue present before sowing (kg/ha)
-# residue_prevcrop_DM_: dry matter fraction of previous crop residue (0-1)
-# residue_prevcrop_N_: nitrogen concentration of previous crop residue (% DM)
-# residue_prevcrop_C_: carbon concentration of previous crop residue (% DM)
-# residue_prevcrop_CN_: C/N ratio of previous crop residue
-# vegetative_biomass_: treatment-mean rice vegetative biomass on observation date (kg/ha)
-# vegetative_biomass_se_: standard error of rice vegetative biomass (kg/ha)
-# crop_N_se_: standard error of crop_N (kg/ha) for vegetative N uptake
-# soil_water_: treatment-mean soil profile water content on observation date (mm)
-# soil_water_se_: standard error of soil profile water content (mm)
-# soil_N_min_se_: standard error of soil mineral N (kg N/ha)
-# soil_NH4_stock_: soil ammonium-N stock (kg N/ha)
-# soil_NH4_se_: standard error of soil ammonium-N stock (kg N/ha)
-# soil_NO3_stock_: soil nitrate-N stock (kg N/ha)
-# soil_NO3_se_: standard error of soil nitrate-N stock (kg N/ha)
-# soil_moisture_: gravimetric/relative soil moisture by depth layer (%), with timing = "before planting" in long table
-
-## NOT PROCESSED
-# Fertilization: manure Ca (%), Mg (%), C (%), OM (%), and %DM columns (N/P/K_organic already extracted).
+# yield_se: standard error of treatment-mean grain yield (kg/ha)
+# grain_N_se: standard error of grain_N (mg/g), from uptake SE / yield * 1000
+# residue_prevcrop_amount: dry/fresh amount of previous crop residue present before sowing (kg/ha)
+# residue_prevcrop_DM: dry matter fraction of previous crop residue (0-1)
+# residue_prevcrop_N: nitrogen concentration of previous crop residue (% DM)
+# residue_prevcrop_C: carbon concentration of previous crop residue (% DM)
+# residue_prevcrop_CN: C/N ratio of previous crop residue
+# vegetative_biomass: treatment-mean rice vegetative biomass on observation date (kg/ha)
+# vegetative_biomass_se: standard error of rice vegetative biomass (kg/ha)
+# crop_N_se: standard error of crop_N (kg/ha) for vegetative N uptake
+# soil_water: treatment-mean soil profile water content on observation date (mm)
+# soil_water_se: standard error of soil profile water content (mm)
+# soil_N_min_se: standard error of soil mineral N (kg N/ha)
+# soil_NH4_stock: soil ammonium-N stock (kg N/ha)
+# soil_NH4_se: standard error of soil ammonium-N stock (kg N/ha)
+# soil_NO3_stock: soil nitrate-N stock (kg N/ha)
+# soil_NO3_se: standard error of soil nitrate-N stock (kg N/ha)
+# soil_moisture: gravimetric/relative soil moisture by depth layer (%), with timing = "before planting" in long table
 
 
 carob_script <- function(path) {
@@ -44,6 +28,22 @@ carob_script <- function(path) {
 Dataset for modelling agronomic and environmental performances of rainfed rice based cropping systems with or without legume in Magadascar
 
 This dataset provide data for calibration and evaluation of the model Stics in the specific context of malagasy higlands with rice cultivar Nerica 4. Data include soil moisture and N initialization, fertilization applied (quality and quantity), cropping practices, data on rice biomass and grain, N in biomass and grain for two cropping seasons (2016/217 and 2017/2018) at Ivory station (19°33’18.90’’ lat. S, 46°24'53.83’’ long. E, 930 m a‧s‧l.).
+"
+
+	issues <- "
+	Cropping practices notes 7.5 t/ha manure in both seasons, while Fertilization sheet gives 5.0 t DM/ha in 2017-2018; Fertilization values are used.
+"
+
+	notes <- "
+	Rainfed upland rice (Nerica 4) rotation x fertilization trial at Ivory, Madagascar (2016-2018; Ripoche et al. 2021).
+	Records are measured treatment means with standard errors (not simulated outputs); coordinates and elevation are from description.
+	NPK 11-22-16 P2O5/K2O converted to elemental P and K; N/P/K_organic derived from manure DM and nutrient percentages; grain_N from uptake / yield.
+	Sowing spanned two days per season, so planting_date is recorded at year-month precision; pre-sowing residues joined from DataResidues.
+	Long table holds periodic vegetative biomass/crop_N, periodic profile soil water/mineral N, and pre-sowing soil moisture/mineral N profiles.
+	MISSING
+	yield_moisture (grain moisture basis not stated).
+	NOT PROCESSED
+	Fertilization: manure Ca, Mg, C, OM, and %DM columns.
 "
 
 	uri <- "doi:10.18167/DVN1/IVKCBS"
@@ -57,7 +57,7 @@ This dataset provide data for calibration and evaluation of the model Stics in t
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "crop_rotation;N_fertilizer;P_fertilizer;K_fertilizer",
-		response_vars = "yield;grain_N;vegetative_biomass_;crop_N;soil_N_min_total",
+		response_vars = "yield;grain_N;vegetative_biomass;crop_N;soil_N_min_total",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -101,11 +101,11 @@ This dataset provide data for calibration and evaluation of the model Stics in t
 		Year = ifelse(as.character(r_res$Year) == "1617", "2016-2017", "2017-2018"),
 		Fertilization = trimws(as.character(r_res$Fertilization)),
 		Treatment = ifelse(grepl("Mucuna", r_res[["Type of residues"]]), "RMC", "RR"),
-		residue_prevcrop_amount_ = as.numeric(r_res[["Amount before sowing (t/ha)"]]) * 1000,
-		residue_prevcrop_DM_ = as.numeric(r_res[["% DM"]]),
-		residue_prevcrop_N_ = as.numeric(r_res[["%Nsec"]]),
-		residue_prevcrop_C_ = as.numeric(r_res[["%Csec"]]),
-		residue_prevcrop_CN_ = as.numeric(r_res[["C/N"]])
+		residue_prevcrop_amount = as.numeric(r_res[["Amount before sowing (t/ha)"]]) * 1000,
+		residue_prevcrop_DM = as.numeric(r_res[["% DM"]]),
+		residue_prevcrop_N = as.numeric(r_res[["%Nsec"]]),
+		residue_prevcrop_C = as.numeric(r_res[["%Csec"]]),
+		residue_prevcrop_CN = as.numeric(r_res[["C/N"]])
 	)
 
 	# Wide table: grain yield + grain N uptake (converted to grain_N)
@@ -168,17 +168,17 @@ This dataset provide data for calibration and evaluation of the model Stics in t
 		N_organic = m$N_organic,
 		P_organic = m$P_organic,
 		K_organic = m$K_organic,
-		residue_prevcrop_amount_ = m$residue_prevcrop_amount_,
-		residue_prevcrop_DM_ = m$residue_prevcrop_DM_,
-		residue_prevcrop_N_ = m$residue_prevcrop_N_,
-		residue_prevcrop_C_ = m$residue_prevcrop_C_,
-		residue_prevcrop_CN_ = m$residue_prevcrop_CN_,
+		residue_prevcrop_amount = m$residue_prevcrop_amount,
+		residue_prevcrop_DM = m$residue_prevcrop_DM,
+		residue_prevcrop_N = m$residue_prevcrop_N,
+		residue_prevcrop_C = m$residue_prevcrop_C,
+		residue_prevcrop_CN = m$residue_prevcrop_CN,
 		yield = yld_kg,
-		yield_se_ = as.numeric(m[["Standard error"]]) * 1000,
+		yield_se = as.numeric(m[["Standard error"]]) * 1000,
 		yield_part = "grain",
 		# Grain N uptake (kg/ha) / grain yield (kg/ha) * 1000 -> grain_N (mg/g)
 		grain_N = m$grain_N_upt / yld_kg * 1000,
-		grain_N_se_ = m$grain_N_upt_se / yld_kg * 1000,
+		grain_N_se = m$grain_N_upt_se / yld_kg * 1000,
 		irrigated = FALSE,
 		on_farm = FALSE,
 		is_survey = FALSE
@@ -201,8 +201,8 @@ This dataset provide data for calibration and evaluation of the model Stics in t
 		Treatment = trimws(as.character(vb$Treatment)),
 		Fertilization = trimws(as.character(vb$Fertilization)),
 		date = as.character(as.Date(vb[["Date of Observation"]])),
-		vegetative_biomass_ = as.numeric(vb[["Mean amount (t/ha)"]]) * 1000,
-		vegetative_biomass_se_ = as.numeric(vb[["Standard error"]]) * 1000
+		vegetative_biomass = as.numeric(vb[["Mean amount (t/ha)"]]) * 1000,
+		vegetative_biomass_se = as.numeric(vb[["Standard error"]]) * 1000
 	)
 	vn_df <- data.frame(
 		Year = trimws(as.character(vn$Year)),
@@ -210,13 +210,13 @@ This dataset provide data for calibration and evaluation of the model Stics in t
 		Fertilization = trimws(as.character(vn$Fertilization)),
 		date = as.character(as.Date(vn[["Date of observation"]])),
 		crop_N = as.numeric(vn[["Mean amount (kg/ha)"]]),
-		crop_N_se_ = as.numeric(vn[["Standard error"]])
+		crop_N_se = as.numeric(vn[["Standard error"]])
 	)
 	long_veg <- merge(vb_df, vn_df, by = c("Year", "Treatment", "Fertilization", "date"), all = TRUE)
 	long_veg <- merge(long_veg, key_d, by = c("Year", "Treatment", "Fertilization"), all.x = TRUE)
 	long_veg <- long_veg[!is.na(long_veg$record_id),
-		c("record_id", "trial_id", "plot_id", "date", "vegetative_biomass_", "vegetative_biomass_se_",
-		  "crop_N", "crop_N_se_")]
+		c("record_id", "trial_id", "plot_id", "date", "vegetative_biomass", "vegetative_biomass_se",
+		  "crop_N", "crop_N_se")]
 
 	# Long 2: periodic soil water content and mineral N
 	swn_df <- data.frame(
@@ -224,19 +224,19 @@ This dataset provide data for calibration and evaluation of the model Stics in t
 		Treatment = trimws(as.character(r_swn$Treatment)),
 		Fertilization = trimws(as.character(r_swn$Fertilization)),
 		date = as.character(as.Date(r_swn[["Date of observation"]])),
-		soil_water_ = as.numeric(r_swn[["Mean Soil water content (mm)"]]),
-		soil_water_se_ = as.numeric(r_swn[["Standard Error Soil water content"]]),
+		soil_water = as.numeric(r_swn[["Mean Soil water content (mm)"]]),
+		soil_water_se = as.numeric(r_swn[["Standard Error Soil water content"]]),
 		soil_N_min_total = as.numeric(r_swn[["Mean Soil N (kgN/ha)"]]),
-		soil_N_min_se_ = as.numeric(r_swn[["Standard Error Soil N"]]),
-		soil_NH4_stock_ = as.numeric(r_swn[["Mean Soil NH4 (kgN/ha)"]]),
-		soil_NH4_se_ = as.numeric(r_swn[["Standard Error  Soil NH4"]]),
-		soil_NO3_stock_ = as.numeric(r_swn[["Mean Soil NO3 (kgN/ha)"]]),
-		soil_NO3_se_ = as.numeric(r_swn[["Standard Error  Soil NO3"]])
+		soil_N_min_se = as.numeric(r_swn[["Standard Error Soil N"]]),
+		soil_NH4_stock = as.numeric(r_swn[["Mean Soil NH4 (kgN/ha)"]]),
+		soil_NH4_se = as.numeric(r_swn[["Standard Error  Soil NH4"]]),
+		soil_NO3_stock = as.numeric(r_swn[["Mean Soil NO3 (kgN/ha)"]]),
+		soil_NO3_se = as.numeric(r_swn[["Standard Error  Soil NO3"]])
 	)
 	swn_df <- merge(swn_df, key_d, by = c("Year", "Treatment", "Fertilization"), all.x = TRUE)
 	long_swn <- swn_df[!is.na(swn_df$record_id),
-		c("record_id", "trial_id", "plot_id", "date", "soil_water_", "soil_water_se_",
-		  "soil_N_min_total", "soil_N_min_se_", "soil_NH4_stock_", "soil_NH4_se_", "soil_NO3_stock_", "soil_NO3_se_")]
+		c("record_id", "trial_id", "plot_id", "date", "soil_water", "soil_water_se",
+		  "soil_N_min_total", "soil_N_min_se", "soil_NH4_stock", "soil_NH4_se", "soil_NO3_stock", "soil_NO3_se")]
 
 	# Long 3: initial multi-depth soil moisture and NO3/NH4 profiles
 	parse_depth <- function(x) {
@@ -253,7 +253,7 @@ This dataset provide data for calibration and evaluation of the model Stics in t
 		Fertilization = trimws(as.character(r_mi$Fertilization)),
 		depth_top = d_mi$depth_top,
 		depth_bottom = d_mi$depth_bottom,
-		soil_moisture_ = as.numeric(r_mi[["Relative moisture (%)"]])
+		soil_moisture = as.numeric(r_mi[["Relative moisture (%)"]])
 	)
 	d_ni <- parse_depth(r_ni$Depth)
 	ni_df <- data.frame(
@@ -262,17 +262,17 @@ This dataset provide data for calibration and evaluation of the model Stics in t
 		Fertilization = trimws(as.character(r_ni$Fertilization)),
 		depth_top = d_ni$depth_top,
 		depth_bottom = d_ni$depth_bottom,
-		soil_NO3_stock_ = as.numeric(r_ni[["NO3 kg/ha"]]),
-		soil_NH4_stock_ = as.numeric(r_ni[["NH4 kg/ha"]])
+		soil_NO3_stock = as.numeric(r_ni[["NO3 kg/ha"]]),
+		soil_NH4_stock = as.numeric(r_ni[["NH4 kg/ha"]])
 	)
 	init_df <- merge(mi_df, ni_df, by = c("Year", "Treatment", "Fertilization", "depth_top", "depth_bottom"), all = TRUE)
 	init_df <- merge(init_df, key_d, by = c("Year", "Treatment", "Fertilization"), all.x = TRUE)
 	init_df$timing <- "before planting"
 	long_init <- init_df[!is.na(init_df$record_id),
 		c("record_id", "trial_id", "plot_id", "timing", "depth_top", "depth_bottom",
-		  "soil_moisture_", "soil_NO3_stock_", "soil_NH4_stock_")]
+		  "soil_moisture", "soil_NO3_stock", "soil_NH4_stock")]
 
 	dlong <- carobiner::bindr(long_veg, long_swn, long_init)
 
-	carobiner::write_files(path, meta, d, long = dlong)
+	carobiner::write_files(path, meta, d, long = dlong, issues = issues, notes = notes)
 }

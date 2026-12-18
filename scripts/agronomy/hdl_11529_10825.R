@@ -1,14 +1,13 @@
 # R script for "carob"
 
-## ISSUES
-# Rows with missing yield are dropped.
-
-
-
 carob_script <- function(path) {
   
 "On-farm demonstration plots were set in Zambia to demonstrate the effects of conservation agriculture (CA) technologies as compared to the traditional farmers practice (ploughing with a mouldboard plough). The CA treatments included basins (BA), ripping (RI) and direct seeding with a direct seeder (DS) and direct seeding with a jab planter (JP). Also superimposed to the treatments are rotations and intercropping of maize with a grain legume (either soyabean or cowpea) and these are compared with continuous maize planting. The study is carried out in various communities of Zambia. Thus, the data set presents yields for maize and the legumes from these sites over 9 seasons (2006-2015). (2016-12-08)"
   
+issues <- "
+	Rows with missing yield are dropped.
+"
+
 	uri <- "hdl:11529/10825"
 	group <- "agronomy"
 	ff	<- carobiner::get_data(uri, path, group)
@@ -123,7 +122,7 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, issues=issues)
 }
 
 

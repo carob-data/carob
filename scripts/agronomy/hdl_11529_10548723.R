@@ -1,21 +1,22 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-#1. location(probably research centers) in raw dataset are all uppercase. 
-#2. missing values in the treatment's variables is because there were "ND" (no data) from the trial dataset
-#3. yield raw data contains empty values
-#4. # no coordinates in source; points sourced from GeoNames
-# CEVAF (INIFAP Campo Experimental Valle del Fuerte): town of Juan José Ríos
-#   https://www.geonames.org/4005864/juan-jose-rios.html
-# farmer-named sites: only the state is known; GeoNames ADM1 point
-#   Sinaloa:  https://www.geonames.org/3983035/estado-de-sinaloa.html
-#   Tlaxcala: https://www.geonames.org/3515359/estado-de-tlaxcala.html
-
 carob_script <- function(path) {
   
 "Nutrient omission experiments aim to identify nutritional deficiencies in maize production systems in different regions of Mexico. (2022-07-06)"
   
+issues <- "
+	1. location(probably research centers) in raw dataset are all uppercase.
+	2. missing values in the treatment's variables is because there were \"ND\" (no data) from the trial dataset
+	3. yield raw data contains empty values
+	4. # no coordinates in source; points sourced from GeoNames
+	CEVAF (INIFAP Campo Experimental Valle del Fuerte): town of Juan José Ríos
+	  https://www.geonames.org/4005864/juan-jose-rios.html
+	farmer-named sites: only the state is known; GeoNames ADM1 point
+	  Sinaloa:  https://www.geonames.org/3983035/estado-de-sinaloa.html
+	  Tlaxcala: https://www.geonames.org/3515359/estado-de-tlaxcala.html
+"
+
   uri <- "hdl:11529/10548723"
   group <- "agronomy"
   ff  <- carobiner::get_data(uri, path, group)
@@ -199,6 +200,6 @@ carob_script <- function(path) {
   d$yield_isfresh <- TRUE
   d <- unique(d)
   
-  carobiner::write_files(path, meta, d)
+  carobiner::write_files(path, meta, d, issues=issues)
 }
 

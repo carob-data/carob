@@ -1,29 +1,14 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# UNICA potato under drip irrigation at National Agrarian University La Molina (UNALM), Lima, Peru (June-September 2018). Five blocks; T1 = full irrigation, T2 = CWSI < 0.4, T3 = CWSI < 0.7.
-# Dictionary.xls states units explicitly: FL, FS, FR, FT, DL, DS, DR, DT are in g per plant (mapped to terminag fw_leaves..dw_tubers); CC is % ground cover (0.1 to 100%, mapped to ground_cover); Hv is gravimetric soil humidity in % (divided by 100 to g/g for soil_GWC); V is irrigation volume in m3 per plot; Tf, Tw, Ta, dT are degrees C; CWSI is dimensionless.
-# UNALM La Molina approximate coordinates (-12.082, -76.943) are from gazetteer (geo_from_source = FALSE, geo_uncertainty = 2000 m).
-# Biomass, canopy cover, soil humidity, irrigation volumes, and CWSI thermography are all repeated by DAP and stored in the long table linked via record_id.
-
-## ISSUES
-# Plot area and plant density are not stated in Data.xls or Dictionary.xls, so per-plant tuber fresh weight (g/plant) and per-plot irrigation volume (m3) cannot be converted to kg/ha and mm.
-# No fertilizer rates or exact calendar planting/harvest dates (only June-September 2018).
-
-## NOT PROCESSED
-# CWSI sheet meteorological columns (Tw, Ta, RH, es, VPD, PAR, SR, ws, wd): repeated across all plots at measurement hours without calendar dates for a daily weather table.
-# Irrigation daTI (days after treatment initiation): DAP is used as the common time variable.
-# Dictionary.xls: variable definitions and units.
-
 ## NEW VARIABLES
-# cwsi_rule_: irrigation threshold rule (full, 0.4, or 0.7 CWSI).
-# harvest_: sequential harvest number (1 to 18).
-# tubers_per_plant_: number of tubers per plant.
-# irrigation_event_: sequential irrigation event number per plot.
-# irrigation_volume_: irrigation volume applied per plot (m3).
-# cwsi_: crop water stress index from thermography (dimensionless).
-# foliage_air_dt_: foliage minus air temperature difference (degrees C).
+# cwsi_rule: irrigation threshold rule (full, 0.4, or 0.7 CWSI)
+# harvest: sequential harvest number (1 to 18)
+# tubers_per_plant: number of tubers per plant
+# irrigation_event: sequential irrigation event number per plot
+# irrigation_volume: irrigation volume applied per plot (m3)
+# cwsi: crop water stress index from thermography (dimensionless)
+# foliage_air_dt: foliage minus air temperature difference (degrees C)
 
 
 carob_script <- function(path) {
@@ -32,6 +17,16 @@ carob_script <- function(path) {
 Dataset for: Analyze the use of thresholds based on crop water stress index calculus in potato  'Unica' under drip irrigation
 
 The objective of this study was to evaluate the UNICA potato crop variety's yield relate with the threshold of Crop Water Stress Index subjected to different water stress levels and under drip of irrigation. The trial was carried out in the experimental field of National Agrarian University La Molina during the months of June-2018 to September-2018. Three treatments of irrigation moments based on the Crop Water Stress Index (CWSI) were applied for this trial: Full irrigated (T1), CWSI less than 0.4 (T2), CWSI less than 0.7 (T3).
+"
+
+	notes <- "
+	UNICA potato drip-irrigation CWSI trial (5 blocks; T1 full, T2 CWSI < 0.4, T3 CWSI < 0.7) at UNALM La Molina, Lima, Peru (Jun-Sep 2018).
+	Assigned UNALM gazetteer coordinates (-12.082, -76.943; geo_from_source = FALSE, geo_uncertainty = 2000 m).
+	Sequential per-plant biomass (g/plant), canopy cover (%), soil humidity (Hv % / 100 -> g/g), per-plot irrigation (m3), and CWSI thermography stored in long.
+	MISSING
+	plot_area, plant_density (preventing conversion to kg/ha yield and mm irrigation), fertilizer rates, exact planting/harvest day.
+	NOT PROCESSED
+	CWSI sheet hourly meteorological columns (repeated per plot without calendar dates); Irrigation daTI (DAP used); Dictionary.xls.
 "
 
 	uri <- "doi:10.21223/P3_2VCYRQ"
@@ -44,7 +39,7 @@ The objective of this study was to evaluate the UNICA potato crop variety's yiel
 		project = NA,
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "cwsi_rule_",
+		treatment_vars = "cwsi_rule",
 		response_vars = "fw_tubers;dw_tubers;ground_cover;soil_GWC;canopy_temperature",
 		notes = NA,
 		carob_contributor = NA,
@@ -81,7 +76,7 @@ The objective of this study was to evaluate the UNICA potato crop variety's yiel
 		block_id = as.character(plots$block),
 		rep = plots$block,
 		treatment = unname(lab[plots$code]),
-		cwsi_rule_ = unname(rule[plots$code]),
+		cwsi_rule = unname(rule[plots$code]),
 		crop = "potato",
 		variety = "Unica",
 		yield_part = "tubers",
@@ -115,12 +110,12 @@ The objective of this study was to evaluate the UNICA potato crop variety's yiel
 	b <- data.frame(
 		record_id = rid(r1$plot),
 		DAP = as.integer(r1$dap),
-		harvest_ = as.integer(r1$harvest),
+		harvest = as.integer(r1$harvest),
 		fw_leaves = as.numeric(r1$FL),
 		fw_stems = as.numeric(r1$FS),
 		fw_roots = as.numeric(r1$FR),
 		fw_tubers = as.numeric(r1$FT),
-		tubers_per_plant_ = as.numeric(r1$nT),
+		tubers_per_plant = as.numeric(r1$nT),
 		dw_leaves = as.numeric(r1$DL),
 		dw_stems = as.numeric(r1$DS),
 		dw_roots = as.numeric(r1$DR),
@@ -140,18 +135,18 @@ The objective of this study was to evaluate the UNICA potato crop variety's yiel
 	ir <- data.frame(
 		record_id = rid(r4$plot),
 		DAP = as.integer(r4$dap),
-		irrigation_event_ = as.integer(r4$nIrri),
-		irrigation_volume_ = as.numeric(r4$V)
+		irrigation_event = as.integer(r4$nIrri),
+		irrigation_volume = as.numeric(r4$V)
 	)
 	cw <- data.frame(
 		record_id = rid(r5$plot),
 		DAP = as.integer(r5$dap),
 		time = hh,
-		cwsi_ = as.numeric(r5$CWSI),
+		cwsi = as.numeric(r5$CWSI),
 		canopy_temperature = as.numeric(r5$Tf),
-		foliage_air_dt_ = as.numeric(r5$dT)
+		foliage_air_dt = as.numeric(r5$dT)
 	)
 	dlong <- carobiner::bindr(b, cc, sh, ir, cw)
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, notes=notes)
 }

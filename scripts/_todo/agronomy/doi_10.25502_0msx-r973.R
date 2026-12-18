@@ -1,39 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm plots in Kayonza and Kabarondo, Rwanda, seasons 2012A and 2012B.
-# Bush bean plots are intercropped with cassava (two rows per plot). Most soybean plots are sole; three are with maize.
-# crop_1_area_harvested treated as m2 (plot_size is 60 m2 on the same farms). Grain and stover weights treated as kg.
-# Bush bean with grain_unshelled Y is yield_part pod. Soybean is seed. Maize is grain. Cassava weight is roots. Stover above 0 is fwy_residue.
-# DAP converted with terminag fractions N 18% and P 20.1%. NPK grade is not in the file, so N/P/K stay NA when the amount is positive. Amount 0 is 0 N, P and K.
-# Organic amount is kg on the plot. compost+farmyard spellings mapped to terminag and joined with "; ".
-
-## ISSUES
-# GPS columns are empty; sector-level coordinates added for Kabarondo, Nyamirama, Rukara and Rwinkwavu in Kayonza District (geo_from_source = FALSE).
-# NPK grade unknown.
-# No harvest activity for soybean or maize, so those harvest dates are NA. Bean harvest uses "Date of harvest of beans" and "Date of harvest(beans)".
-# Cassava harvest can be more than a year after planting.
-# Season codes 2012A and 2012B mapped to terminag "first" and "second".
-# OM type "synthetic" is not an organic fertilizer and was mapped to "none".
-# Area column is not named m2.
-# Yield moisture and irrigation were not recorded. Plots with no harvest row have yield NA; yield_part is seed for bean and soybean on those rows.
-
-## NOT PROCESSED
-# a_farmer_group.csv: group name and purpose.
-# a_general.csv: age, farm_size, area_under_* household legume areas.
-# a_livestock.csv: livestock counts.
-# b_info_site_1.csv: homestead distance, ownership, soil name, fertility score, sampling dates.
-# b_info_site_2.csv: extra crops in the rotation and previous fertilizer types; previous crops that are not a single crop name.
-# c_use_of_package_3.csv: inoculant storage (use is N on all plots).
-# c_use_of_package_5.csv: crop protection recorded as N.
-# d_cropping_calendar.csv: weeding and fertilizer dates.
-# f_treatments.csv: relative scores, not kg/ha.
-# g_visits_farmer.csv and g_visits_officer.csv: visit remarks.
-# variable_definitions.csv: dictionary.
-# c_use_of_package_1.csv: not read. columns: SN, id, farm_id, type_of_package, plot_size, instanceid.
-
-
 carob_script <- function(path) {
 
 "
@@ -42,6 +9,23 @@ N2Africa farm monitoring - Rwanda, 2012, II
 N2Africa is to contribute to increasing biological nitrogen fixation and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project.
 
 The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries.
+"
+
+issues <- "
+	NPK grade is unknown; N/P/K left NA where NPK amount > 0.
+"
+
+notes <- "
+	N2Africa on-farm legume monitoring in Kayonza, Rwanda, seasons 2012A (first) and 2012B (second); intercropped bush bean + cassava split into two rows per plot.
+	crop_1_area_harvested treated as m2 (matches 60 m2 plot_size) and grain/stover weights as kg; DAP converted at 18% N and 20.1% P.
+	OM_type spellings standardized (compost+farmyard joined with \"; \"); \"synthetic\" mapped to \"none\".
+	No harvest activity recorded for soybean/maize (harvest_date NA); cassava cycles > 1 year and plots without harvest rows (yield NA) kept.
+	GPS columns are empty; sector centroids assigned for Kabarondo, Nyamirama, Rukara, and Rwinkwavu (geo_from_source = FALSE, geo_uncertainty = 15000 m).
+	MISSING
+	yield_moisture and irrigated are not reported.
+	NOT PROCESSED
+	a_farmer_group.csv, a_livestock.csv, b_info_site_1.csv, c_use_of_package_1.csv, c_use_of_package_3.csv (inoculant N), c_use_of_package_5.csv (crop protection N).
+	f_treatments.csv (relative scores), g_visits_*.csv (remarks); household areas in a_general.csv, secondary crops in b_info_site_2.csv, weeding/fert dates in d_cropping_calendar.csv.
 "
 
 	uri <- "doi:10.25502/0msx-r973"
@@ -297,5 +281,5 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	d$OM_kg <- NULL
 	d$fert_kg <- NULL
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

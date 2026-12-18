@@ -1,20 +1,22 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# response_vars is "none" because this dataset only reports fPAR (PAR); verify whether PAR should be listed.
-
-## NOTES
-# This study had different variables published under different DOIs:
-#   doi:10.25502/s67m-gx20/d has photosynthetic active radiation
-#   doi:10.25502/qm2j-4q10/d has biomass
-#   doi:10.25502/zbqv-k659/d has land_prep_method
-#   doi:10.25502/88g2-xc50/d has dry matter yield
-#   doi:10.25502/vgf3-aj58/d has soil data
-
 carob_script <- function(path) {
 
 "ACAI fraction of photosynthetically rational for cassava.The African Cassava Agronomy Initiative (ACAI) aims at improving cassava root yield and quality, and cassava supply to the processing sector. The project has 6 use cases of which best planting practices (BPP) is one. BPP is focusing on guiding farmers in choosing best-suited planting practices for cassava, with a focus on tillage operations and in close relation with improved weed control recommendations."
+
+issues <- "
+	response_vars is \"none\" because this dataset only reports fPAR (PAR); verify whether PAR should be listed.
+"
+
+notes <- "
+	This study had different variables published under different DOIs:
+	  doi:10.25502/s67m-gx20/d has photosynthetic active radiation
+	  doi:10.25502/qm2j-4q10/d has biomass
+	  doi:10.25502/zbqv-k659/d has land_prep_method
+	  doi:10.25502/88g2-xc50/d has dry matter yield
+	  doi:10.25502/vgf3-aj58/d has soil data
+"
 
 	uri <- "doi:10.25502/s67m-gx20/d"
 	group <- "agronomy"
@@ -107,7 +109,7 @@ carob_script <- function(path) {
 	d$yield_moisture <- as.numeric(NA)
 	d$yield_isfresh <- NA
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 
 

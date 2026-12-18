@@ -1,37 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Report: de Haan et al. 2018, WPR-755 (doi:10.18174/440225); its crop means (Table 9) match the data. Dates from its Appendix 4.
-# Organic system at Vredepeel 2000-2016: 6 unreplicated fields (102 field-years); 4 compost plots on 34.1a/34.2b, yields 2013-2016.
-# d: 151 records (106 main crops, 12 compost-plot crops, 33 green manures); long: soil N-min, soil P (CaCl2, P-AL), nematodes, manure, groundwater.
-# Only the xlsx is used; the csv files are lower-precision exports of its sheets and lose the cell colours.
-# yield: gross fresh main product (column M); yield_marketable: column G (barley at 15% moisture); yield_dry: column G of forage crops (kg DM/ha).
-# Mixtures harvested as one crop (grass-clover, barley-pea green manure) stored in crop with ";" and intercrop_type = "mixed".
-# High maize yield (up to 62380 kg/ha) is fresh silage maize (aboveground biomass); yield_moisture up to 92.4% is fresh vegetables.
-
-## ISSUES
-# Averaged cells (fill colour accent 6 in GEWAS, incl. 2010 34.2b barley yield) set NA; positions typed in, all 222 checked against the xlsx colours.
-# Yellow and orange cells in GEWAS are not explained in the legend; values kept.
-# 2004: identical yields and contents for maize on 32.2a/33.1a and barley on 33.2b/34.1a; kept.
-# 2009 32.2a and 2010 32.1b are grass-clover in the data, lucerne in the paper (Table 9, Appendix 4). Data kept.
-# Green manure fields in 2002 (data: 32.1b, 32.2a, 33.1a, 34.1a) differ from Appendix 4 (no 34.1a, adds 33.2b).
-# 2005 32.1b: data gives barley-pea green manure; paper says it was grown before the broccoli. Dates of Appendix 4 used.
-# Paper's pea mean (4.8 t/ha, 10 years) does not match the 10 pea yields in the data (4.4 t/ha).
-# Pea/bean double crops (2000-2003): manure attached to the pea record, November soil sampling to the bean record; irrigation (per field-year) to both.
-# Compost plots 2011-2012 and 34.1a 2013 have no measurements; kept (yield NA) for their compost history.
-# Manure month "0.03" (2007 33.2b) left NA; solid manure listed as injected (BI) in 3 cases; kept.
-# Manure contents may include averages per manure type (legend in MEST, cells not marked); used as given.
-# OM_amount: 1 m3 slurry or vinasse taken as 1000 kg; solid manure listed in m3/ha taken as t/ha.
-# K_organic up to 513 kg/ha (vinasse + manure, e.g. 2007 leek) is above the terminag limit; kept.
-# 6 slightly negative groundwater nitrate values (to -0.025 mg N/L); kept.
-# 82 nematode counts are not integers (averages of samples?); kept as numeric. Unit of Heterodera J2 not stated.
-# 2012 soil values often end in .5 (mean of two samples?); kept.
-# Soil B: 2004 values look like mg/kg, later ones ug/kg (as labelled); converted accordingly. Check.
-# P-AL 166-245 mg P/kg (38-56 mg P2O5/100 g) is above the terminag soil_P limit; high but usual for P-AL on Dutch sandy soils. Kept.
-# Paper: borax 10 kg/ha on all crops, rock salt, Epsom salt and Mn on some; years not stated, not stored. Add?
-# Assumed dates (italic in Appendix 4) left NA; 7 perennial crops harvested > 1 year after planting.
-
 ## NEW VARIABLES
 # residue_removed: by-product or green manure removed from the field (checked: residue_prevcrop_used, previous_crop_residue_management = previous crop)
 # sugar_extractability: sugar beet extractability ("winbaarheid"), % (checked: sugar_content)
@@ -49,26 +18,58 @@
 # OM_date: month(s) of manure application, "yyyy-mm;yyyy-mm" (checked: fertilizer_date = inorganic; 4 rows span 2 months)
 # Unmatched vocab values: crop "astilbe", "tree nursery"; OM_type "vinasse".
 
-## NOT PROCESSED
-# OVERZICHT, OVERZICHT COMPOST: copies of other sheets, sums, ratios and averages.
-# GEWAS: relative yield (H), fixed OM and humification factors (X-AC, AK-AN), DM production, NPK removal, N fixation, EOS, N in residues (computed).
-# GEWAS quality: astilbe yield > 4 eyes, nursery quality 1+2 (single records); maize "vocht%"/"ds%" (DM of quality sample); barley/triticale "vocht%" used only to fill NA yield_moisture.
-# GEWAS product NPK without a terminag organ term: astilbe rhizome N/P (1 row), and green bean/broccoli product-only NPK where residue weight is NA (above-ground totals stored in crop_N/P/K).
-# BODEM: N-min sums, "Pw berekend", second P-CaCl2 ("P-PAE alg"), C/N, C/S, NLV, SLV, S-aanvoer, "bodemleven", Ca in kg/ha.
-# NEMATODEN: saprophytic nematodes (non-pest free-living soil nematodes, not a pest_species).
-# MEST: NH3 loss, humification and N efficiency factors, effective N, N use norm, deposition and seed N (fixed values).
-# NAWERKING: modelled N mineralisation (MINIP). NEERSLAGOVERSCHOT: rainfall (Mar-Mar), evaporation, precipitation surplus.
-# NO3 GRONDWATER and GRONDWATERSTAND: field means and leaching corrections (derived); Grafiek_grondwaterstand.jpg (same data).
-# OS 1998-2016: SOM 1988-1999 (before this system); 2000-2016 identical to BODEM.
-# Paper: monthly rainfall (Vredepeel) and temperature (Volkel, 20 km) tables; N2O emissions (not in the data).
-
-
 carob_script <- function(path) {
 
 "
 Biologische teelt op een zuidelijke zandgrond: opbrengst, bemesting, bodemkwaliteit en stikstofverliezen
 
 In deze dataset en het bijbehorende rapport worden de resultaten van het biologische bedrijfssysteem op WUR-proeflocatie Vredepeel in de periode 2001-2016 gepresenteerd met focus op gewasopbrengst, bodemkwaliteit, bemesting en stikstofuitspoeling.Het biologisch systeem heeft opbrengsten die gemiddeld 6% onder het streven liggen, een goede bodemvruchtbaarheid en een nitraatconcentratie in het grondwater onder de norm van de nitraatrichtlijn. De nutriëntenoverschotten van stikstof, fosfaat en kali zijn hoger dan de streefwaarde. De opbrengsten liggen gemiddeld ruim onder die van de gangbare teelt door het optreden van ziekten en plagen. Veranderingen in opbrengst, bodemkwaliteit en uitspoeling in de periode 2000-2016 zijn niet met metingen vastgesteld behalve een stijging in organisch stofgehalte. Hierdoor kan ook niet aangetoond worden dat door biologische landbouw de bodemkwaliteit verbetert en ecosysteemdiensten verbeteren. Onduidelijk is hoe het biologisch systeem tot een lage uitspoeling komt bij een relatief hoge stikstof- en organische stofaanvoer. Nader onderzoek is hiervoor nodig.
+"
+
+issues <- "
+	Averaged cells (fill colour accent 6 in GEWAS, incl. 2010 34.2b barley yield) set NA; positions typed in, all 222 checked against the xlsx colours.
+	Yellow and orange cells in GEWAS are not explained in the legend; values kept.
+	2004: identical yields and contents for maize on 32.2a/33.1a and barley on 33.2b/34.1a; kept.
+	2009 32.2a and 2010 32.1b are grass-clover in the data, lucerne in the paper (Table 9, Appendix 4). Data kept.
+	Green manure fields in 2002 (data: 32.1b, 32.2a, 33.1a, 34.1a) differ from Appendix 4 (no 34.1a, adds 33.2b).
+	2005 32.1b: data gives barley-pea green manure; paper says it was grown before the broccoli. Dates of Appendix 4 used.
+	Paper's pea mean (4.8 t/ha, 10 years) does not match the 10 pea yields in the data (4.4 t/ha).
+	Pea/bean double crops (2000-2003): manure attached to the pea record, November soil sampling to the bean record; irrigation (per field-year) to both.
+	Compost plots 2011-2012 and 34.1a 2013 have no measurements; kept (yield NA) for their compost history.
+	Manure month \"0.03\" (2007 33.2b) left NA; solid manure listed as injected (BI) in 3 cases; kept.
+	Manure contents may include averages per manure type (legend in MEST, cells not marked); used as given.
+	OM_amount: 1 m3 slurry or vinasse taken as 1000 kg; solid manure listed in m3/ha taken as t/ha.
+	K_organic up to 513 kg/ha (vinasse + manure, e.g. 2007 leek) is above the terminag limit; kept.
+	6 slightly negative groundwater nitrate values (to -0.025 mg N/L); kept.
+	82 nematode counts are not integers (averages of samples?); kept as numeric. Unit of Heterodera J2 not stated.
+	2012 soil values often end in .5 (mean of two samples?); kept.
+	Soil B: 2004 values look like mg/kg, later ones ug/kg (as labelled); converted accordingly. Check.
+	P-AL 166-245 mg P/kg (38-56 mg P2O5/100 g) is above the terminag soil_P limit; high but usual for P-AL on Dutch sandy soils. Kept.
+	Paper: borax 10 kg/ha on all crops, rock salt, Epsom salt and Mn on some; years not stated, not stored. Add?
+	Assumed dates (italic in Appendix 4) left NA; 7 perennial crops harvested > 1 year after planting.
+"
+
+notes <- "
+	Report: de Haan et al. 2018, WPR-755 (doi:10.18174/440225); its crop means (Table 9) match the data. Dates from its Appendix 4.
+	Organic system at Vredepeel 2000-2016: 6 unreplicated fields (102 field-years); 4 compost plots on 34.1a/34.2b, yields 2013-2016.
+	d: 151 records (106 main crops, 12 compost-plot crops, 33 green manures); long: soil N-min, soil P (CaCl2, P-AL), nematodes, manure, groundwater.
+	Only the xlsx is used; the csv files are lower-precision exports of its sheets and lose the cell colours.
+	yield: gross fresh main product (column M); yield_marketable: column G (barley at 15% moisture); yield_dry: column G of forage crops (kg DM/ha).
+	Mixtures harvested as one crop (grass-clover, barley-pea green manure) stored in crop with \";\" and intercrop_type = \"mixed\".
+	High maize yield (up to 62380 kg/ha) is fresh silage maize (aboveground biomass); yield_moisture up to 92.4% is fresh vegetables.
+
+	NOT PROCESSED
+	OVERZICHT, OVERZICHT COMPOST: copies of other sheets, sums, ratios and averages.
+	GEWAS: relative yield (H), fixed OM and humification factors (X-AC, AK-AN), DM production, NPK removal, N fixation, EOS, N in residues (computed).
+	GEWAS quality: astilbe yield > 4 eyes, nursery quality 1+2 (single records); maize \"vocht%\"/\"ds%\" (DM of quality sample); barley/triticale \"vocht%\" used only to fill NA yield_moisture.
+	GEWAS product NPK without a terminag organ term: astilbe rhizome N/P (1 row), and green bean/broccoli product-only NPK where residue weight is NA (above-ground totals stored in crop_N/P/K).
+	BODEM: N-min sums, \"Pw berekend\", second P-CaCl2 (\"P-PAE alg\"), C/N, C/S, NLV, SLV, S-aanvoer, \"bodemleven\", Ca in kg/ha.
+	NEMATODEN: saprophytic nematodes (non-pest free-living soil nematodes, not a pest_species).
+	MEST: NH3 loss, humification and N efficiency factors, effective N, N use norm, deposition and seed N (fixed values).
+	NAWERKING: modelled N mineralisation (MINIP). NEERSLAGOVERSCHOT: rainfall (Mar-Mar), evaporation, precipitation surplus.
+	NO3 GRONDWATER and GRONDWATERSTAND: field means and leaching corrections (derived); Grafiek_grondwaterstand.jpg (same data).
+	OS 1998-2016: SOM 1988-1999 (before this system); 2000-2016 identical to BODEM.
+	Paper: monthly rainfall (Vredepeel) and temperature (Volkel, 20 km) tables; N2O emissions (not in the data).
 "
 
 	uri <- "doi:10.17026/dans-x3n-64rp"
@@ -602,5 +603,5 @@ year,f4,crop2,planting_date,emergence_date,harvest_date,gm_sow,gm_inc
 	# keep only rows that link to a record in d
 	dlong <- dlong[paste(dlong$trial_id, dlong$plot_id) %in% paste(d$trial_id, d$plot_id), ]
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

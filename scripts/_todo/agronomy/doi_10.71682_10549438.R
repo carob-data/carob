@@ -1,33 +1,26 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Seven-year Conservation Agriculture experiment (2017-2023) at the San Miguel Tlacamama Research Platform, Oaxaca, Mexico. Factorial: crop diversification (M = maize monoculture vs MB = maize-cowpea intercropping), stubble management (R = removed vs K = kept), and fertilization (OF = organic Supermagro biofertilizer vs OMF = Supermagro + NPK 51-12-15 kg/ha).
-# Coordinates are parsed from DMS (unsigned longitude is west -> negated for Oaxaca, Mexico).
-# Yield_moist is grain/seed yield adjusted to 14% moisture for maize and 12% for cowpea (kg/ha); Yield_dry is dry-matter yield (kg/ha -> yield_dry).
-# "Bean" rows in the raw sheet represent cowpea (Variety = Cowpea; Legend = Maize-Cowpea Bean). Intercropped maize and cowpea rows share plot_id/year and carry intercropped = TRUE with intercrops = "cowpea" / "maize".
-# Following the Legend treatment definitions, OF treatments receive organic Supermagro only (fertilizer_used = FALSE, N/P/K_fertilizer = 0) while OMF treatments receive Supermagro + mineral NPK (fertilizer_used = TRUE, N = 51, P = 12, K = 15 kg/ha). The raw sheet repeats 51/12/15 in Fert_N/P/K on OF rows too (see ISSUES).
-# Zero tillage is land_prep_method = "none"; Temporal water regime is irrigated = FALSE. Plant heights < 10 are in meters and converted to cm (* 100); raw typo "3.09.8" is corrected to 309.8 cm.
-
-## ISSUES
-# Raw sheet columns Fert_N, Fert_P, Fert_K contain 51, 12, 15 on every row including organic-only (OF) treatments, contradicting the Legend ("Supermagro" vs "Supermagro + NPK 51-12-15"). Mineral NPK is set to 0 on OF treatments per Legend and abstract.
-# Soil data (24 plots; Maize Yield does not match any single year of the main sheet) and Grain Quality Data (12 maize samples) have no sampling year column and cannot be linked to a specific season; documented in NOT PROCESSED.
-
-## NOT PROCESSED
-# Soil data sheet (24 plots: SP, FC, PWP, HC, BD, SOM, P, K, Ca, Mg, Al, S, NO3, pH, CEC, Na, Fe, Zn, Mn, Cu): sampling year not stated in sheet.
-# Grain Quality Data sheet (12 rows: protein, tryptophan, lysine, Fe, Zn, Ca, K, P, ash, starch): harvest year not stated in sheet.
-# Yearly operations sheets (2017-2023): qualitative activity logs.
-# Cost, Price, Gross, Profit (currency unit in Legend is "$/ha" without MXN vs USD confirmation).
-# Flower_days (defined in Legend as days between flowering and maturity, not days to flowering).
-# Count (~120, inconsistent with plants/m2), Row_dist and Intrarow (both 1 without units), Precip and Irrig (empty).
-
-
 carob_script <- function(path) {
 
 "
 Results of a 7-Year Conservation Agriculture Experiment at the San Miguel Tlacamama Research Platform, Oaxaca, Mexico (2017–2023)
 
 Rainfed maize production in southern Mexico is constrained by climate variability and soil fertility limitations. This dataset contains seven years of data from a long-term field experiment conducted at the San Miguel Tlacamama Research Platform, Oaxaca, Mexico, evaluating the effects of crop diversification (maize monoculture vs. maize–cowpea intercropping), stubble management (remove vs. keep), and fertilization (organic vs. organic–mineral fertilization).
+"
+
+	issues <- "
+	Raw Fert_N/P/K list 51-12-15 on organic-only (OF) rows too, contradicting Legend; set to 0 on OF per Legend and abstract.
+"
+
+	notes <- "
+	Seven-year CA trial (2017-2023) at San Miguel Tlacamama, Oaxaca: maize vs maize-cowpea intercrop x stubble x organic/mineral fertilization.
+	Coordinates parsed from DMS (west longitude negated); \"Bean\" rows mapped to cowpea; Yield_moist (14% maize, 12% cowpea) -> yield, Yield_dry -> yield_dry.
+	Zero tillage -> land_prep_method = \"none\"; rainfed -> irrigated = FALSE; plant heights < 10 m converted to cm (typo \"3.09.8\" -> 309.8 cm).
+	NOT PROCESSED
+	Soil data (24 plots) and Grain Quality Data (12 samples): no sampling/harvest year to link to main seasons.
+	Yearly operations sheets (2017-2023): qualitative activity logs.
+	Cost, Price, Gross, Profit (ambiguous \"$/ha\" currency); Flower_days (flowering-to-maturity interval); unstandardizable Count, Row_dist, Intrarow; empty Precip, Irrig.
 "
 
 	uri <- "doi:10.71682/10549438"
@@ -149,5 +142,5 @@ Rainfed maize production in southern Mexico is constrained by climate variabilit
 		geo_from_source = TRUE
 	)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

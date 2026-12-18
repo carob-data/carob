@@ -1,21 +1,23 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Mulch treatment contrast (NTM, NTMR) is only in treatment; mulch amount is not in the sheet.
-
-## NOTES
-# Treatment-mean yields from the paper are not in the GHG sheet and not copied onto daily rows.
-
-## NOT PROCESSED
-# Daily N2O/CH4 fluxes (µg_N2O_m2_hr, µg_CH4_C_m2_hr) and soil WFPS/coarse fraction in GHG_Data.
-
 carob_script <- function(path) {
 
 "
 Data for: Long-term tillage, residue management and crop rotation impacts on N2O and CH4 emissions on two contrasting soils in sub-humid Zimbabwe
 
 These are the raw data of the paper 'Long-term tillage, residue management and crop rotation impacts on N2O and CH4 emissions on two contrasting soils in sub-humid Zimbabwe' authored by Armwell Shumba, Regis Chikowo, Marc Corbeels, Johan Six, Christian Thierfelder, Rémi Cardinael
+"
+
+issues <- "
+	Mulch treatment contrast (NTM, NTMR) is only in treatment; mulch amount is not in the sheet.
+"
+
+notes <- "
+	Treatment-mean yields from the paper are not in the GHG sheet and not copied onto daily rows.
+
+	NOT PROCESSED
+	Daily N2O/CH4 fluxes (µg_N2O_m2_hr, µg_CH4_C_m2_hr) and soil WFPS/coarse fraction in GHG_Data.
 "
 
 	uri <- "doi:10.18167/DVN1/N7GAZF"
@@ -113,7 +115,7 @@ These are the raw data of the paper 'Long-term tillage, residue management and c
 	  geo_from_source = FALSE
 	) 
 	
-carobiner::write_files(path, meta, d, wth = dw)
+carobiner::write_files(path, meta, d, wth = dw, issues=issues, notes=notes)
 
 }
 

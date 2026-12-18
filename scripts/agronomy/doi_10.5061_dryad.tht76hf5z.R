@@ -1,21 +1,23 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## Notes
-#New variable added:
-  
-# biochar_used: The raw data indicate whether biochar was used, recorded as a logical variable. The amount of biochar applied was not reported.
-
-## Issues
-# Some rows indicate the use of both inorganic and organic fertilizers (Inorganic + organic), but the application rates for either fertilizer were not provided.
-## missing data in treatment variables ( N_fertilizer, Cover_crop, and land_prep_method)
-
 carob_script <- function(path) {
 
 "
 Soil nitrous oxide emissions from global specialty crop systems
 
 The data were extracted from published studies. All references and data sources are listed.   We conducted an exhaustive literature search using Google Scholar and Web of Science databases. The searched keywords were 'soil nitrous oxide emission', 'soil greenhouse gas emission', and 'soil trace gas emission' respectively combined with each specialty crop. We searched for the common specialty crops listed by USDA, including fruits, tree nuts, and vegetables (https://www.ams.usda.gov/services/grants/scbgp/specialty-crop). The most recent search was in November 2023. For each article returned by the search, we evaluated whether it reported field observations of annual cumulative N2O emissions. Laboratory and greenhouse studies were excluded. This process identified 1137 observations from 114 studies. These studies covered six continents and four main climate types (Köppen climate classification). Area-scaled N2O emissions were reported as annual cumulative emissions (kg N2O-N ha−1 year−1).  Yield-scaled N2O emissions were calculated by dividing area-scaled N2O emissions by fresh weight yield (kg N2O-N Mg fresh yield−1). The emission factor (EF) for annual cumulative N2O emission was calculated by EF (%) = (EN − E0)/Nrate. The EN and E0 are the N2O emissions (kg N2O-N ha−1 year−1) with and without N fertilizer, respectively. The Nrate is the N fertilizer application rate (kg N ha−1 year−1). Soil properties and environmental factors were also listed if they were avalable. Empty cells in the datasheet indicate no data avalable for that category or variable.
+"
+
+issues <- "
+	Some rows indicate the use of both inorganic and organic fertilizers (Inorganic + organic), but the application rates for either fertilizer were not provided.
+	missing data in treatment variables ( N_fertilizer, Cover_crop, and land_prep_method)
+"
+
+notes <- "
+	New variable added:
+
+	biochar_used: The raw data indicate whether biochar was used, recorded as a logical variable. The amount of biochar applied was not reported.
 "
 
 	uri <- "doi:10.5061/dryad.tht76hf5z"
@@ -145,7 +147,7 @@ The data were extracted from published studies. All references and data sources 
 	## drop duplicate rows (3 rows)
 	d <- unique(d)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 
 

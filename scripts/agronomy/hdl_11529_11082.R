@@ -1,13 +1,15 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-#1. added "butachlor";"pyrazosulfuron";"quizalofop-ethyl" under herbicide_product
-#2. harvest date in its correct format(as.Date), but carobiner cant capture it
 carob_script <- function(path) {
 
 "Developing crop and resource management practices for sustainable future cereal based cropping systems
 "
+issues <- "
+	1. added \"butachlor\";\"pyrazosulfuron\";\"quizalofop-ethyl\" under herbicide_product
+	2. harvest date in its correct format(as.Date), but carobiner cant capture it
+"
+
 	uri <- "hdl:11529/11082"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -205,5 +207,5 @@ carob_script <- function(path) {
 	d$season<- gsub("summer","dry",d$season)
 	d$trial_id <- paste(d$location, as.character(d$planting_date), sep = "_")
   
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }

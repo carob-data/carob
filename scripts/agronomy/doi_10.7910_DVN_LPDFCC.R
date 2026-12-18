@@ -1,19 +1,20 @@
 # R script for "carob"
 
-
-## ISSUES
-# na.omit() drops rows with any NA (including missing seed_weight), and unique() may drop real replicates.
-# Maize cob weight is stored with yield_part = "grain".
-# planting_date = "2019" has no cited source; protocol PDF indicates planting date and spatial arrangement matter.
-# Variable "Trt.pattern" is not processed; compare with cereal_legume_intercropping_protocol.pdf.
-
-## NOTES
-# N, P, and K fertilizer columns are all-NA placeholders.
-
 carob_script <- function(path) {
    
 "This dataset is from the research study that aims to diversify the production environment to de-risk production in these semi-arid ecologies. In this study, two approaches were used , i.e. (i) testing suitability of legume x legume and legume by cereal production systems; (ii) modeling the multiple cropping systems using APSIM crop simulation model to assess changes in resource base, resource use efficiencies, productivity and profitability of the different cropping systems. The data included here are from the testing of suitability of legume legume x legume and legume by cereal production systems in Kongwa, Kiteto and Iringa districts of Tanzania and consists of overall biomass and seed weight along with variety name and intercropping"
    
+issues <- "
+	na.omit() drops rows with any NA (including missing seed_weight), and unique() may drop real replicates.
+	Maize cob weight is stored with yield_part = \"grain\".
+	planting_date = \"2019\" has no cited source; protocol PDF indicates planting date and spatial arrangement matter.
+	Variable \"Trt.pattern\" is not processed; compare with cereal_legume_intercropping_protocol.pdf.
+"
+
+notes <- "
+	N, P, and K fertilizer columns are all-NA placeholders.
+"
+
    uri <- "doi:10.7910/DVN/LPDFCC"
    group <- "agronomy"
    
@@ -112,7 +113,7 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-   carobiner::write_files(path, meta, d)
+   carobiner::write_files(path, meta, d, issues=issues, notes=notes)
    
 }
 

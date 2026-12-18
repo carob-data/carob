@@ -1,31 +1,25 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Rothamsted long-term liming experiment, 1962-1996 (Rothamsted Experimental Farm, Harpenden, United Kingdom; silty clay loam soil).
-# Plot and sub-plot yields are in crop_data.csv. Factor files give P, K, Mg, Mn, and S rates in kg element/ha, and annual_lime in t CaCO3/ha (multiplied by 1000 to kg/ha for terminag lime).
-# Yield in crop_data.csv is t/ha (grains < 10, fresh potatoes up to ~62) -> multiplied by 1000 to kg/ha. Percent dry matter (%_dry_matter) gives yield_moisture = 100 - %_dry_matter (not recorded for potatoes).
-# N, basal K, and basal Mg rates are kg element/ha (matching the factor-file units for P, K, Mg, Mn, S).
-# Estimated coordinates for Rothamsted Experimental Farm (51.810, -0.376) added with geo_from_source = FALSE, geo_uncertainty = 1000 m, and geo_source = "gazetteer".
-
-## ISSUES
-# Initial 1962 high-lime plots received 15 t CaCO3/ha (15000 kg/ha), exceeding the terminag valid_max of 10000 kg/ha for lime; kept as recorded.
-# Winter lupins sown 1992-10-07 were harvested 1993-10-10 (368 days after sowing).
-# Fallow rows have crop = "none" and NA yield; kept as recorded to preserve the rotation sequence.
-# Irrigation is not explicitly stated in crop_data.csv (rainfed UK arable experiment; omitted).
-
-## NOT PROCESSED
-# notes_data.csv, crop_types_data.csv, and *_factor_data.csv: metadata/factor description tables used to verify units.
-# cumulative_lime and p_rate_cumulative: cumulative totals across years (annual rates are standardized).
-# 01-RothLTliming-yield.xlsx: Excel mirror of the standalone CSV files.
-
-
 carob_script <- function(path) {
 
 "
 Rothamsted long-term liming experiment crop yields 1962-1996
 
 The experiment tests the effects of different amounts of lime (and thus soil pH), P and K on the yields of a sequence of arable crops, on a silty clay loam soil at Rothamsted Experimental Farm, from 1962-1996. Mg, Mn and S were tested on split plots at different times. Target soil pH was 4.5, 5.5, 6.5 and 7.5. The dataset contains plot and sub-plot yields for all plots and years, 1962-1996, details of all treatments applied (lime, P, K, Mg, Mn and S), and agronomic details (crop variety, sowing and harvest date, basal fertilizer).
+"
+
+notes <- "
+	Rothamsted long-term liming experiment, 1962-1996, Harpenden, UK (silty clay loam); yields and lime converted from t/ha to kg/ha.
+	Nutrient rates (N, P, K, Mg, Mn, S) are kg element/ha; yield_moisture = 100 - %_dry_matter (unrecorded for potatoes).
+	1962 high-lime plots received 15,000 kg CaCO3/ha (> terminag valid_max 10,000; legitimate); 1992-93 winter lupins cycle was 368 days.
+	Fallow rows (crop = \"none\", NA yield) are kept to preserve the rotation sequence.
+	Rothamsted Experimental Farm coordinates (51.810, -0.376; geo_from_source = FALSE, geo_uncertainty = 1000 m) assigned.
+	MISSING
+	irrigated is not explicitly stated in crop_data.csv (rainfed UK arable experiment; omitted).
+	NOT PROCESSED
+	cumulative_lime and p_rate_cumulative: cumulative totals across years (annual rates are standardized).
+	01-RothLTliming-yield.xlsx: Excel mirror of the standalone CSV files.
 "
 
 	uri <- "doi:10.23637/rcs10-rltlyields-01"
@@ -150,5 +144,5 @@ The experiment tests the effects of different amounts of lime (and thus soil pH)
 	d$planting_date[d$planting_date %in% c("", "*")] <- NA_character_
 	d$harvest_date[d$harvest_date %in% c("", "*")] <- NA_character_
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

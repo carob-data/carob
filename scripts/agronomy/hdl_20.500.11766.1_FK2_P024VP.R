@@ -1,35 +1,35 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Sorghum ridging and tie-ridging at Gumara-Maksegnit, 2014 and 2015. Grain and stover are in ton/ha in the dictionary and are stored as kg/ha.
-# The dictionary's replicate sentence says teff, and its treatment sentence says N and P2O5 rates. The treatment table and the study title are sorghum ridging and tie-ridging, and that is what is stored. No N or P rate is in the data.
-# Year 1 is 2014-06-01 to 2014-12-01 and year 2 is 2015-06-01 to 2015-12-31. Those are the dictionary's season windows.
-# Latitude_Location 346012 and Longitude_Location 1373577 are a projected grid. The dictionary says the coordinate reference system is unknown, so they are not stored as latitude and longitude.
-# Stover is ton/ha and is not labeled fresh or dry, so it is not dmy_residue or fwy_residue.
-
-## ISSUES
-# Grain yield is not adjusted for moisture. No moisture value is given.
-# No coordinates in decimal degrees, and on-farm is not stated.
-# write_files: , on_farm, yield_moisture, latitude, longitude, irrigated, K_fertilizer, N_fertilizer, P_fertilizer. unknown variables: stover_yield_kg_ha_, head_length_cm_, head_weight_g_, tillers_per_plant_.
-
 ## NEW VARIABLES
 # head_length: head length, cm.
 # head_weight: head weight, g.
 # tillers_per_plant_: tillers per plant at harvest.
 
-
-## NOT PROCESSED
-# Stand count is plants per field, and the field area is not given.
-# DataDictionary_ElementDescription.csv: documentation or a codebook, not an observation table.
-# DataDictionary_Introduction.csv: documentation or a codebook, not an observation table.
-# DataDictionary_UniqueIdentifier.csv: documentation or a codebook, not an observation table.
-
-
 carob_script <- function(path) {
 
 "
 Effect of ridging and tie-ridging time on the yield performance of sorghum at Gumara-Maksegnit, north-western Ethiopia. Year 1 ran from 2014-06-01 to 2014-12-01 and year 2 from 2015-06-01 to 2015-12-31. Eight treatments and three replications.
+"
+
+issues <- "
+	Grain yield is not adjusted for moisture. No moisture value is given.
+	No coordinates in decimal degrees, and on-farm is not stated.
+	write_files: , on_farm, yield_moisture, latitude, longitude, irrigated, K_fertilizer, N_fertilizer, P_fertilizer. unknown variables: stover_yield_kg_ha_, head_length_cm_, head_weight_g_, tillers_per_plant_.
+"
+
+notes <- "
+	Sorghum ridging and tie-ridging at Gumara-Maksegnit, 2014 and 2015. Grain and stover are in ton/ha in the dictionary and are stored as kg/ha.
+	The dictionary's replicate sentence says teff, and its treatment sentence says N and P2O5 rates. The treatment table and the study title are sorghum ridging and tie-ridging, and that is what is stored. No N or P rate is in the data.
+	Year 1 is 2014-06-01 to 2014-12-01 and year 2 is 2015-06-01 to 2015-12-31. Those are the dictionary's season windows.
+	Latitude_Location 346012 and Longitude_Location 1373577 are a projected grid. The dictionary says the coordinate reference system is unknown, so they are not stored as latitude and longitude.
+	Stover is ton/ha and is not labeled fresh or dry, so it is not dmy_residue or fwy_residue.
+
+	NOT PROCESSED
+	Stand count is plants per field, and the field area is not given.
+	DataDictionary_ElementDescription.csv: documentation or a codebook, not an observation table.
+	DataDictionary_Introduction.csv: documentation or a codebook, not an observation table.
+	DataDictionary_UniqueIdentifier.csv: documentation or a codebook, not an observation table.
 "
 
 	uri <- "hdl:20.500.11766.1/FK2/P024VP"
@@ -105,5 +105,5 @@ Effect of ridging and tie-ridging time on the yield performance of sorghum at Gu
   d$K_fertilizer <- d$N_fertilizer <- d$P_fertilizer <- as.numeric(NA)
   
   
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

@@ -1,28 +1,12 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Associated publication found by title/author match: Yactayo et al. (2013), Agricultural Water Management 123:65-72 (doi:10.1016/j.agwat.2013.03.009).
-# La Molina, Lima, Peru: CIP La Molina gazetteer coordinates (-12.076289, -76.948417; geo_from_source = FALSE, geo_uncertainty = 2000 m).
-# TY is fresh tuber yield in t/ha (converted to kg/ha * 1000). WUE (kg fresh tuber per m3 water) is mapped to terminag WP_irrigation.
-# CWD (m3/ha) is cumulative irrigation water depth applied (verified by TY * 1000 / CWD = WUE and arid La Molina rainfall ~0 mm); CWD / 10 converts m3/ha to irrigation_amount in mm.
-# WRIT6w and WRIT8w are water-restriction initiation at 6 weeks (42 DAP) and 8 weeks (56 DAP) after planting (note: the Read me sheet accidentally swaps 6w/8w text relative to the abstract and paper; abstract/paper definitions are used).
-# RWC, SPAD, and leaflet osmotic potential (OP) were measured repeatedly by days after treatment (DAT); stored in long table linked via record_id with DAP = 42 + DAT (WRIT6w) or 56 + DAT (WRIT8w).
-# Weather sheet GRad is MJ m-2 d-1, converted to srad in kJ m-2 (* 1000).
-# Exact planting/harvest days are not in the workbook; collection window in Dataverse metadata is 2009-06-01 to 2009-11-30, so planting_date = "2009-06" and harvest_date = "2009-11".
-
-## ISSUES
-# No fertilizer rates or yield moisture reported in the workbook.
-
-## NOT PROCESSED
-# Dictionary_OA_Yactayo.xlsx and Read me sheet: variable definitions used to verify units and treatments.
-
 ## NEW VARIABLES
-# irrigation_timing_: water-restriction initiation timing (WRIT6w = 6 weeks after planting, WRIT8w = 8 weeks after planting).
-# irrigation_regime_: irrigation treatment (FI = full irrigation, DI50 = 50% deficit, PRD50 = 50% partial root-zone drying, PRD25 = 25% PRD).
-# dat_: days after initiation of water-restriction treatment.
-# rwc_: leaf relative water content (%).
-# osmotic_potential_: leaflet osmotic potential (MPa).
+# irrigation_timing: water-restriction initiation timing (WRIT6w = 6 weeks after planting, WRIT8w = 8 weeks after planting)
+# irrigation_regime: irrigation treatment (FI = full irrigation, DI50 = 50% deficit, PRD50 = 50% partial root-zone drying, PRD25 = 25% PRD)
+# dat: days after initiation of water-restriction treatment
+# rwc: leaf relative water content (%)
+# osmotic_potential: leaflet osmotic potential (MPa)
 
 
 carob_script <- function(path) {
@@ -31,6 +15,17 @@ carob_script <- function(path) {
 Replication data for: Effect of partial root-zone drying irrigation timing on potato tuber yield and water use efficiency
 
 Partial root-zone drying (PRD) is an irrigation technique which has shown increased water use efficiency (WUE) without yield reductions in potato and other crops. However, questions remain as to the effect of the water restriction initiation timing and the level of alternate water restriction on the response of the potato crop. In this study, we tested: two PRD treatments with 25% (PRD25) and 50% (PRD50) of total water used in full irrigation (FI, as control), and a deficit irrigation treatment with 50% of water restriction (DI50). Two water restriction initiation timings were tested at: 6 weeks (WRIT6w) and 8 weeks (WRIT8w) after planting. Osmotic potential, osmotic adjustment, relative water content and chlorophyll concentration were assessed in four dates during the growing period. PRD50 initiated at WRIT6w showed the highest WUE without a tuber yield reduction respect to the control. While plants under PRDs and DI50 showed lower   than FI, PRDs treatments promoted higher osmotic adjustment particularly in WRIT6w. Our study suggests that early PRDs with mild water restriction allow drought hardiness (improving water stress response) and water saving avoiding a dramatic yield tuber reduction.
+"
+
+	notes <- "
+	Associated publication (found by search): Yactayo et al. (2013), Agric. Water Manage. 123:65-72 (doi:10.1016/j.agwat.2013.03.009).
+	Assigned CIP La Molina gazetteer coordinates (-12.0763, -76.9484; geo_from_source = FALSE, geo_uncertainty = 2000 m); planting/harvest month from Dataverse window.
+	TY converted t/ha -> kg/ha, WUE mapped to WP_irrigation, CWD m3/ha / 10 -> irrigation_amount (mm); WRIT6w/8w use abstract/paper definitions (Read me swaps them).
+	Repeated RWC, SPAD, and osmotic potential stored in long with DAP = 42/56 + DAT; daily weather GRad converted MJ/m2 -> kJ/m2.
+	MISSING
+	N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture; exact planting/harvest day.
+	NOT PROCESSED
+	Dictionary_OA_Yactayo.xlsx and Read me sheet (codebook).
 "
 
 	uri <- "doi:10.21223/P3/MIVGMU"
@@ -43,7 +38,7 @@ Partial root-zone drying (PRD) is an irrigation technique which has shown increa
 		project = NA,
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "irrigation_timing_;irrigation_regime_",
+		treatment_vars = "irrigation_timing;irrigation_regime",
 		response_vars = "yield;WP_irrigation;SPAD",
 		notes = NA,
 		carob_contributor = NA,
@@ -91,8 +86,8 @@ Partial root-zone drying (PRD) is an irrigation technique which has shown increa
 	d <- data.frame(
 		record_id = seq_len(nrow(ty)),
 		crop = "potato",
-		irrigation_timing_ = trimws(as.character(ty$T)),
-		irrigation_regime_ = trimws(as.character(ty$TRT)),
+		irrigation_timing = trimws(as.character(ty$T)),
+		irrigation_regime = trimws(as.character(ty$TRT)),
 		block_id = trimws(as.character(ty$B)),
 		rep = as.integer(sub("^B", "", trimws(as.character(ty$B)))),
 		yield = as.numeric(ty[["TY (t ha-1)"]]) * 1000,
@@ -114,12 +109,12 @@ Partial root-zone drying (PRD) is an irrigation technique which has shown increa
 		is_survey = FALSE,
 		irrigated = TRUE
 	)
-	d$treatment <- paste(d$irrigation_timing_, d$irrigation_regime_, sep="_")
+	d$treatment <- paste(d$irrigation_timing, d$irrigation_regime, sep="_")
 	d$plot_id <- paste(d$treatment, d$block_id, sep="_")
 
 	wue_key <- paste(trimws(as.character(wue$T)), trimws(as.character(wue$B)), trimws(as.character(wue$TRT)))
 	cwd_key <- paste(trimws(as.character(cwd$T)), trimws(as.character(cwd$B)), trimws(as.character(cwd$TRT)))
-	key <- paste(d$irrigation_timing_, d$block_id, d$irrigation_regime_)
+	key <- paste(d$irrigation_timing, d$block_id, d$irrigation_regime)
 	d$WP_irrigation <- as.numeric(wue[["WUE (Kg m-3)"]][match(key, wue_key)])
 	# CWD (m3/ha) / 10 = mm cumulative irrigation applied
 	d$irrigation_amount <- as.numeric(cwd[["CWD (m3 ha\u22121)"]][match(key, cwd_key)]) / 10
@@ -136,7 +131,7 @@ Partial root-zone drying (PRD) is an irrigation technique which has shown increa
 				piece <- data.frame(
 					plot_id = paste(timing, trimws(as.character(r1$TRT)), trimws(as.character(r1$B)), sep="_"),
 					DAP = ifelse(timing == "WRIT6w", 42L, 56L) + dat_val,
-					dat_ = dat_val
+					dat = dat_val
 				)
 				piece[[value_name]] <- as.numeric(r1[[j]])
 				out[[length(out) + 1]] <- piece
@@ -145,11 +140,11 @@ Partial root-zone drying (PRD) is an irrigation technique which has shown increa
 		do.call(rbind, out)
 	}
 
-	rwc <- phys_long("RWC", "rwc_")
+	rwc <- phys_long("RWC", "rwc")
 	sp <- phys_long("Chl SPAD", "SPAD")
-	op <- phys_long("OP", "osmotic_potential_")
-	dlong <- merge(rwc, sp, by=c("plot_id", "DAP", "dat_"), all=TRUE)
-	dlong <- merge(dlong, op, by=c("plot_id", "DAP", "dat_"), all=TRUE)
+	op <- phys_long("OP", "osmotic_potential")
+	dlong <- merge(rwc, sp, by=c("plot_id", "DAP", "dat"), all=TRUE)
+	dlong <- merge(dlong, op, by=c("plot_id", "DAP", "dat"), all=TRUE)
 	dlong <- dlong[dlong$plot_id %in% d$plot_id, ]
 	dlong$record_id <- d$record_id[match(dlong$plot_id, d$plot_id)]
 	dlong$plot_id <- NULL
@@ -173,5 +168,5 @@ Partial root-zone drying (PRD) is an irrigation technique which has shown increa
 		geo_source = "gazetteer"
 	)
 
-	carobiner::write_files(path, meta, d, long=dlong, wth=wth)
+	carobiner::write_files(path, meta, d, long=dlong, wth=wth, notes=notes)
 }

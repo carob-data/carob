@@ -1,16 +1,18 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Fultola, Hogalbunia, and Moshamari (Khulna district) lack coordinates in the source files.
-
-## NOTES
-# yield_isfresh = TRUE per abstract (FTY = fresh tuber yield).
-
 carob_script <- function(path) {
    
 "As part of the GIZ-PZTM project, agronomic trials were conducted under a strip-plot design in the locations of Fultola, Moshamari and Hogalbunia of Khulna district in Bangladesh. Two varieties of potato (BARI Alu 72 and BARI Alu 78) under zero tillage with  (ZTSM) and conventional treatments were tested. This dataset corresponds to the results of yield (marketable tuber yield and fresh tuber yield) and soil analysis (characterization, fertility, salinity and carbon organic) of the samples collected at the end season 2021-2022."
    
+issues <- "
+	Fultola, Hogalbunia, and Moshamari (Khulna district) lack coordinates in the source files.
+"
+
+notes <- "
+	yield_isfresh = TRUE per abstract (FTY = fresh tuber yield).
+"
+
    uri <- "doi:10.21223/CAQQ9N"
    group <- "agronomy" 
    ff  <- carobiner::get_data(uri, path, group)
@@ -98,7 +100,7 @@ carob_script <- function(path) {
 	d$yield_isfresh <- TRUE
 	d$yield_moisture <- as.numeric(NA)
 
-   carobiner::write_files (path, meta, d)
+   carobiner::write_files (path, meta, d, issues=issues, notes=notes)
 }
 
 

@@ -1,15 +1,15 @@
 # R script for "carob"
 
-## ISSUES
-# Cowpea rows on BurkinaFasoDori and NigerOFT sheets are dropped via NA intercrops; verify whether those sheets contain cowpea yields.
-# soil_SOC (1.08-5.04) and soil_N (0.05-0.45) appear to be in g/kg rather than % and mg/kg; verify units in publication.
-# Coordinates from the publication are marked geo_from_source = FALSE; verify which locations came from the paper vs geocoding.
-
-
 carob_script <- function(path) {
    
 " In the Sahel, crop production is dominated by pearl millet [Pennisetum glaucum (L.) R. Br.] cropping systems including intercropping with cowpea [Vigna unguiculata (L.) Walp]. The research objectives were to determine pearl millet sole crop (PMSC) and intercrop nutrient response functions, profit opportunities from fertilizer use, and a means of relating intercrop to PMSC response. Pearl millet–cowpea trials were conducted in Niger and Mali. The treatment structure was an incomplete factorial with five, four, and four levels of P, N, and K, respectively. Response functions were determined for intercropping with cowpea yield converted to a pearl millet grain yield equivalent for ratios of cowpea to pearl millet grain value (CpPm) ranging from 1 to 5 kg kg–1. Response functions were also determined in consideration of fodder value. A method of adjusting PMSC response coefficients with CpPm as the independent variable was developed for determination of intercrop response functions. Yields and responses to nutrients were low but adequate for profitable N and P use. Value of intercrop production ranged from 50 to 125% more compared with PMSC for CpPm of 2 and 4, and the respective response to 10 kg ha–1 P was 28 and 135% more with intercrop. Consideration of fodder added 23% to the yield value. Application of N and P for intercrop compared with PMSC production has much more profit potential. The ability to apply PMSC functions in determination of pearl millet–cowpea responses to applied nutrients offers a means to improve fertilizer use for the intercrop. "
    
+issues <- "
+	Cowpea rows on BurkinaFasoDori and NigerOFT sheets are dropped via NA intercrops; verify whether those sheets contain cowpea yields.
+	soil_SOC (1.08-5.04) and soil_N (0.05-0.45) appear to be in g/kg rather than % and mg/kg; verify units in publication.
+	Coordinates from the publication are marked geo_from_source = FALSE; verify which locations came from the paper vs geocoding.
+"
+
    uri <- "doi:10.5061/dryad.4t0v127"
    group <- "agronomy" 
    ff  <- carobiner::get_data(uri, path, group)
@@ -128,7 +128,7 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-   carobiner::write_files (path, meta, d)
+   carobiner::write_files (path, meta, d, issues=issues)
    
 }
 

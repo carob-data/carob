@@ -1,8 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-
 ## NEW VARIABLES
 # irrigation_regime_: W1 optimal irrigation or W2 drought stress, from the irrigation file
 

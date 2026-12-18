@@ -1,20 +1,21 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Treatment T5 is labelled "N26-P26-K50" while the fertilizer lookup assigns T5 N_fertilizer = 180; verify against source dictionary.
-# Fertilizer table rates and yield_moisture = 14% lack a documented source.
-
-## NOTES
-# harvest_date is not reported in the dataset.
-
-
 carob_script <- function(path) {
 
 "
 Replication Data for: Replication Data for: Long-term fertility experiments (LTFEs)
 
 To assess long-term sustainability of intensive irrigated lowland rice in semi-arid condition
+"
+
+issues <- "
+	Treatment T5 is labelled \"N26-P26-K50\" while the fertilizer lookup assigns T5 N_fertilizer = 180; verify against source dictionary.
+	Fertilizer table rates and yield_moisture = 14% lack a documented source.
+"
+
+notes <- "
+	harvest_date is not reported in the dataset.
 "
 
 	uri <- "doi:10.7910/DVN/4CFDEG"
@@ -101,6 +102,6 @@ To assess long-term sustainability of intensive irrigated lowland rice in semi-a
 	d$geo_source <- "Google Maps"
 	
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 

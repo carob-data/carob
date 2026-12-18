@@ -1,16 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# ~40 rotation rows lack Parcelle (IDParc) site links and remain without coordinates.
-# Soil profiles have multiple depths per location-year and are not merged onto yield rows.
-
-## NOTES
-# FertiSiteAnnee reports nitrogen only; blanket TSP, KCl, and manure were omitted.
-
-## NOT PROCESSED
-# Intervention.txt, PyriFoliaire.txt, and PyriPaniculaire.txt.
-
 carob_script <- function(path) {
 
 "
@@ -19,6 +9,18 @@ Agronomic management of rice blast datasets (®GARP database)
 Data from GARP project in Madagascar highlands. 2 trials at different altitudes (middle and high). Impact of conservation agriculture cropping systems on plant growth, nitrogen uptake, blast epidemic and yield
 "
 
+
+issues <- "
+	~40 rotation rows lack Parcelle (IDParc) site links and remain without coordinates.
+	Soil profiles have multiple depths per location-year and are not merged onto yield rows.
+"
+
+notes <- "
+	FertiSiteAnnee reports nitrogen only; blanket TSP, KCl, and manure were omitted.
+
+	NOT PROCESSED
+	Intervention.txt, PyriFoliaire.txt, and PyriPaniculaire.txt.
+"
 
 	uri <- "doi:10.18167/DVN1/Y5HADO"
 	group <- "agronomy"
@@ -323,7 +325,7 @@ Data from GARP project in Madagascar highlands. 2 trials at different altitudes 
 	df$plant_density[df$plant_density == 0] <- NA
 	
 	### Missing values in longitude and latitude are due to the missing site information in the maize raw data.
-	carobiner::write_files(path, meta, df, wth = dw)
+	carobiner::write_files(path, meta, df, wth = dw, issues=issues, notes=notes)
 
 }
 

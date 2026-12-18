@@ -1,19 +1,20 @@
 # R script for "carob"
 
-## ISSUES
-# Planting and harvesting dates are missing from dataset and publication.
-# N, P, plant densities, and organic-matter amounts are hard-coded without a documented source.
-# Wood yield rows with yield <= 0 are dropped.
-
-## NOTES
-# K_fertilizer = 0 (only DAP and urea were applied).
-
-
 carob_script <- function(path) {
 
 "This dataset was generated from the research conducted to evaluate the impact of intercropping on crop productivity and drought resistance in terms of crop yield, whole-system yield based on nutritional yields and Land Equivalent Ratio, and yield loss due to drought. The experiment was conducted at a previously established ICRAF field trial in Manyusi village, Kongwa District, Dodoma, Tanzania. The drought was imposed in the field using rainout shelters on five cropping systems with and without fertilizer application in the 2019 cropping season. The treatment factors and levels were as follows: 
 cropping system (sole maize, sole pigeonpea, maize-pigeonpea, maize-gliricidia, and maize-pigeonpea-gliricidia, fertilization (fertilized, unfertilized), and water (ambient rainfall, drought). The experiment layout was a randomized split-split-plot with the main plot in a randomized complete block design with three replications. The drought was imposed beginning at maize anthesis and continued past harvests of maize and pigeonpea. Data were collected in the field on-site rainfall, air temperature and relative humidity, and photosynthetically active radiation, and in the laboratory on crop grain biomass, gravimetric water content, and soil properties using crop and soil samples from the field. Crop grain yields were calculated from laboratory measurements and used to calculate nutritional yield, land equivalent ratio, and drought resistance, vapor pressure deficit was calculated from air temperature and relative humidity, and the fraction of transmitted  photosynthetically active radiation was calculated from field-measured data."
 
+
+issues <- "
+	Planting and harvesting dates are missing from dataset and publication.
+	N, P, plant densities, and organic-matter amounts are hard-coded without a documented source.
+	Wood yield rows with yield <= 0 are dropped.
+"
+
+notes <- "
+	K_fertilizer = 0 (only DAP and urea were applied).
+"
 
 	uri <- "doi:10.7910/DVN/G4QLNP"
 	group <- "agronomy"
@@ -134,6 +135,6 @@ cropping system (sole maize, sole pigeonpea, maize-pigeonpea, maize-gliricidia, 
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 
 }

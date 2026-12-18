@@ -1,32 +1,21 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# GAP fertilizer rates from Senthilkumar et al. (doi:10.1007/s10333-018-0666-7): 80 kg N/ha and 40 kg P2O5/ha as urea and DAP; K not recommended.
-# FP fertilizer 0 (paper Table 1: conventionally no fertilizer).
-# Yield t/ha at 14% moisture; panicles/m2 * 10000 = head_density; weed g/m2 * 10 = kg/ha.
-
-## ISSUES
-# Village-level coordinates added for Mkula, Msufini, Ichonde, Kisawasawa, Idete and Namwawala in Kilombero District (geo_from_source = FALSE).
-# Farmer plot size from questionnaire 6 is ~0.2 ha (out of plot_area bounds); omitted.
-# Questionnaire files on adoption and field-day opinions not processed.
-
-
-
-## NOT PROCESSED
-# Dictionary.xls: documentation or a codebook, not an observation table.
-# Questionnaire2_2013.xls: design, layout, or protocol sheet, not plot or survey records.
-# Questionnaire3_2014.xls: design, layout, or protocol sheet, not plot or survey records.
-# Questionnaire4_2014.xls: design, layout, or protocol sheet, not plot or survey records.
-# Questionnaire5_2014.xls: design, layout, or protocol sheet, not plot or survey records.
-# Questionnaire6_2013-2014.xls: design, layout, or protocol sheet, not plot or survey records.
-
 carob_script <- function(path) {
 
 "
 Replication Data for: Increasing paddy yields and improving farm management: results from participatory experiments with good agricultural practices (GAP) in Tanzania
 
 Rice is an increasingly important commodity in sub-Saharan Africa. In Tanzania, the rice yield gap is as high as 87%, due to a combination of production constraints and sub-optimal crop management. Reducing this yield gap may be partly achieved through the introduction and dissemination of good agricultural practices (GAP). We conducted 18 farmer-managed on-farm trials in Tanzania, to test a set of GAP components against conventional farmers' practices (FP) for two consecutive growing seasons in 2013 and 2014. The objectives were: (1) to understand farmers' capabilities in implementing GAP; (2) to acquire better insights into the merits, relevance and suitability of individual GAP components; and (3) to provide a case study showing that exposure to good practices combined with the farmers' own experimentations can serve to improve and, trigger a positive change in the participating farmers' crop management. Compared to the farmers' own practices, average yield increases of 1 t paddy ha−1 in 2013 and 2.7 t ha−1 in 2014 were achieved when following GAP. These yield advantages were mainly obtained by a higher panicle number, improved harvest index and improved weed control. Farmers experienced difficulties with land levelling, planting or sowing in lines and using rotary weeders, but they were convinced that these technologies are important to boost their rice yields. The case of Tanzania shows that paddy yields can be substantially improved by GAP and that adoption of GAP by smallholder rice farmers can be triggered by stimulating experimentations with such practices on their own farms.
+"
+
+	notes <- "
+	On-farm GAP vs farmer-practice (FP) rice trials with 18 farmers in Kilombero, Tanzania (2013-2014; Senthilkumar et al. 2018).
+	GAP fertilizer from paper (80 kg N/ha, 40 kg P2O5/ha / 2.29 as urea and DAP, 0 K); FP unfertilized (0 NPK); yield at 14% MC.
+	Yield t/ha x 1000 -> kg/ha; panicles/m2 x 10000 -> head_density; weed g/m2 x 10 -> kg/ha.
+	Village centroids assigned for Mkula, Msufini, Ichonde, Kisawasawa, Idete, and Namwawala (geo_from_source = FALSE).
+	NOT PROCESSED
+	Dictionary.xls (codebook) and Questionnaire2-6 (adoption, field-day opinions, and ~0.2 ha farmer field sizes).
 "
 
 	uri <- "doi:10.7910/DVN/55WLAD"
@@ -138,5 +127,5 @@ Rice is an increasingly important commodity in sub-Saharan Africa. In Tanzania, 
 
 	d$farmer <- NULL
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

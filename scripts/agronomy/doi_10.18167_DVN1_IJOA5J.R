@@ -1,38 +1,39 @@
 # R script for "carob"
 
-## NOTES
-# On-farm maize-cowpea trial on 14 farms in Goromonzi, homefield and outfield, 2017/18 and 2018/19.
-# Namatsheve et al. 2021, Field Crops Research 263:108052 (doi:10.1016/j.fcr.2020.108052).
-# Maize is SC627. Improved cowpea is CBC2. The landrace is not named.
-# Yields are already at 12.5% moisture for maize and 9.7% for cowpea. 100-seed mass is converted to g per 1000 seeds.
-# Planting and harvest dates are the end of the window given in the paper, not a single recorded day.
-# N is 15 kg/ha as ammonium nitrate at sowing and at four and six weeks (45 kg/ha) on +N plots, and 0 on -N plots. All plots received 15 kg P/ha as SSP and 30 kg K/ha as muriate of potash.
-# Soil was sampled once in October 2017 at 0-20 cm, one composite per farm and field type, and is repeated on both seasons. Total N in the file is on the same scale as SOC percent (C:N about 14) and is stored as mg/kg.
-# Table 1 of the paper reports ICP total Ca of about 3.5-4.1 mg/kg and total Mg of about 2 mg/kg. Those are the Ca_ICP and Mg_ICP columns.
-
-## ISSUES
-# A few ICP calcium values are below 1 mg/kg, and fine sand reaches 53%, so soil_Ca, soil_Mg, and soil_sand_fine stay out of bounds. The paper reports the same low Ca and Mg totals.
-# One maize yield is missing.
-# All 14 farms share one district coordinate, so there are fewer coordinates than sites.
-# Planting density is the population after thinning, not a counted stand.
-
-## NOT PROCESSED
-# Grain_minerals: Fe, Zn, Ca, Mg, Mn, Cu, P, K and phytate in maize and cowpea grain. The sheet has no unit.
-# N2_fixation: %Ndfa, delta 15N, and fixed N. No plot-level cowpea biomass date.
-# Nodules: nodule counts and weights, six rows per plot. No observation date.
-# Soil_characteristics: Mineral_N_initital and Mineral_N_after_incubation. Two laboratory measurements with no date.
-# Soil_characteristics: P_ICP_mg_kg. It is lower than resin-extractable P, and the paper does not list P among the ICP totals.
-# Soil_characteristics: Previous_land_use, Soil_colour. Not used.
-# Yield_LER: unadjusted seed masses and the plot grain weights already used for yield. LER is the sum of the partial ratios stored here.
-
 ## NEW VARIABLES
 # field_position_: homefield or outfield.
 # partial_ler_: partial land equivalent ratio of this crop. Unitless.
 
-
 carob_script <- function(path) {
 
 "This dataset comprises data from on farm trials conducted in sub-humid Zimbabwe during two cropping seasons (2017/18-2018/19). The study investigated the effect of maize-cowpea intercropping on productivity, biological N2-fixation and grain mineral content compared to sole crops. The effect of soil characteristics (homefield vs outfield) and of cowpea varieties landrace) was also studied (2020-08-17)"
+
+issues <- "
+	A few ICP calcium values are below 1 mg/kg, and fine sand reaches 53%, so soil_Ca, soil_Mg, and soil_sand_fine stay out of bounds. The paper reports the same low Ca and Mg totals.
+	One maize yield is missing.
+	All 14 farms share one district coordinate, so there are fewer coordinates than sites.
+	Planting density is the population after thinning, not a counted stand.
+"
+
+notes <- "
+	On-farm maize-cowpea trial on 14 farms in Goromonzi, homefield and outfield, 2017/18 and 2018/19.
+	Namatsheve et al. 2021, Field Crops Research 263:108052 (doi:10.1016/j.fcr.2020.108052).
+	Maize is SC627. Improved cowpea is CBC2. The landrace is not named.
+	Yields are already at 12.5% moisture for maize and 9.7% for cowpea. 100-seed mass is converted to g per 1000 seeds.
+	Planting and harvest dates are the end of the window given in the paper, not a single recorded day.
+	N is 15 kg/ha as ammonium nitrate at sowing and at four and six weeks (45 kg/ha) on +N plots, and 0 on -N plots. All plots received 15 kg P/ha as SSP and 30 kg K/ha as muriate of potash.
+	Soil was sampled once in October 2017 at 0-20 cm, one composite per farm and field type, and is repeated on both seasons. Total N in the file is on the same scale as SOC percent (C:N about 14) and is stored as mg/kg.
+	Table 1 of the paper reports ICP total Ca of about 3.5-4.1 mg/kg and total Mg of about 2 mg/kg. Those are the Ca_ICP and Mg_ICP columns.
+
+	NOT PROCESSED
+	Grain_minerals: Fe, Zn, Ca, Mg, Mn, Cu, P, K and phytate in maize and cowpea grain. The sheet has no unit.
+	N2_fixation: %Ndfa, delta 15N, and fixed N. No plot-level cowpea biomass date.
+	Nodules: nodule counts and weights, six rows per plot. No observation date.
+	Soil_characteristics: Mineral_N_initital and Mineral_N_after_incubation. Two laboratory measurements with no date.
+	Soil_characteristics: P_ICP_mg_kg. It is lower than resin-extractable P, and the paper does not list P among the ICP totals.
+	Soil_characteristics: Previous_land_use, Soil_colour. Not used.
+	Yield_LER: unadjusted seed masses and the plot grain weights already used for yield. LER is the sum of the partial ratios stored here.
+"
 
 	uri <- "doi:10.18167/DVN1/IJOA5J"
 	group <- "agronomy"
@@ -177,5 +178,5 @@ carob_script <- function(path) {
 
 	d <- merge(d, soil, by = c("site", "field_position_"), all.x = TRUE)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

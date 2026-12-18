@@ -1,10 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Soil file not used: 2 sampling depths per plot, and its treatment codes (T3 = BARI Alu 78 + conventional) contradict the yield file (T3 = BARI Alu 78 + zero tillage)
-# Moshamari and Hogalburia not found in Khulna district (Google Maps, OpenStreetMap); coordinates left NA
-
 carob_script <- function(path) {
   
   "
@@ -13,6 +9,11 @@ Dataset for: Potato production through zero-tillage with straw mulch during 2022
 As part of the GIZ-PZTM project, agronomic trials were conducted under a strip-plot design in the locations of Fultola, Moshamari and Hogalbunia of Khulna district in Bangladesh. Two varieties of potato (BARI Alu 72 and BARI Alu 78) under zero tillage with straw mulch (ZTSM) and conventional treatments were tested. This dataset corresponds to the results of yield (marketable tuber yield and fresh tuber yield) and soil analysis (characterization, fertility, salinity and carbon organic) of the samples collected at the end season 2022-2023.
 "
   
+issues <- "
+	Soil file not used: 2 sampling depths per plot, and its treatment codes (T3 = BARI Alu 78 + conventional) contradict the yield file (T3 = BARI Alu 78 + zero tillage)
+	Moshamari and Hogalburia not found in Khulna district (Google Maps, OpenStreetMap); coordinates left NA
+"
+
   uri <- "doi:10.21223/TJFYYD"
   group <- "agronomy"
   ff  <- carobiner::get_data(uri, path, group)
@@ -70,5 +71,5 @@ As part of the GIZ-PZTM project, agronomic trials were conducted under a strip-p
   )
   d <- merge(d, geo, by = "location", all.x = TRUE)
   
-  carobiner::write_files(path, meta, d)
+  carobiner::write_files(path, meta, d, issues=issues)
 }

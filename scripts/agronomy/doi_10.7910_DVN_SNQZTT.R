@@ -1,66 +1,67 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Site-level compilation of IRRI drought breeding network trials (Bangladesh, India, Nepal), 2012-2014 wet seasons
-#   (Singh et al. 2017, Plant and Soil 417:377-392, doi:10.1007/s11104-017-3265-2).
-# Each site-year has up to two records: irrigated control (stress = "none", flooded = TRUE) and reproductive-stage
-#   drought stress (stress = "drought", flooded = FALSE; irrigated ~1 month after transplanting then drained).
-# Only sheet "all data for PCA" is used; sheet "Imputed" contains MICE-imputed values and is ignored.
-# Per publication Methods & Table 2, on_farm = TRUE for Rajshahi (all years, both treatments) and Tripura 2014
-#   irrigated control; all other site-years are research-station trials (on_farm = FALSE).
-# Station coordinates and admin names are assigned from Table 1 of the publication (geo_from_source = FALSE).
-# Wide-table soil chemistry and texture (soil_pH, soil_P, soil_K_exch, soil_clay, soil_silt, soil_sand) are from
-#   0-15 cm composite samples in the stress trial field (depth_top/depth_bottom are omitted from d to avoid
-#   duplicating column names with dlong).
-# Long table (dlong) links via record_id to each site-year's drought-stress record and captures:
-#   (1) daily reproductive-stage monitoring (60-100 DAS): prec (daily rainfall differenced from cumulative
-#       Rainfall), field_water_depth (-Water.table, cm relative to soil surface), soil_water_tension at 30 cm;
-#   (2) soil_bd at 5-10 cm and 25-30 cm;
-#   (3) lab water retention soil_GWC (g/g) at 5-10 cm across soil_water_tension = 10, 300, 500, 1500 kPa;
-#   (4) cone penetrometer depth profiles (0-78 cm every 2 cm) from penetrometer.csv.
-
-## ISSUES
-# Yields are site-year means across 32-70 advanced breeding lines and checks (3 reps, alpha-lattice, 2.4-3.2 m2
-#   plots, 20 x 15-20 cm spacing, 21-25 day old seedlings); entry- and plot-level data are not provided.
-# Inorganic NPK rates are omitted: Methods state "doses ranging up to 90-60-40 kg ha-1" without reporting
-#   per-site rates or whether P and K are oxide vs elemental; fertilizer_used = TRUE and N_splits = 3L are set.
-# Soil P extraction method (Olsen vs Bray) is not stated in the publication (soil_P_method omitted).
-# In rainfall tensiom water table.csv, Rainfall is cumulative from 60 DAS (monotonically non-decreasing). Daily
-#   prec is derived by differencing consecutive days; on the first non-NA day (usually 60 DAS), prec is set to 0
-#   when cumulative Rainfall == 0 and NA when > 0 because prior cumulative rain may be included.
-# Minor discrepancies exist between cumulative rainfall max in rainfall tensiom water table.csv and
-#   "Rainfall 60-100 DAS" in the PCA sheet (e.g., Barwale 2012/2013, Faizabad 2013, Sabour 2013), and between
-#   penetrometer.csv and PCA penetrometer summaries for Hazaribag and Raipur.
-
-## MISSING
-# N_fertilizer, P_fertilizer, K_fertilizer: per-site doses not reported (paper gives "ranging up to 90-60-40").
-# yield_moisture: grain moisture content not stated in dataset or publication.
-# harvest_date (and exact planting_date month/day): only Year is reported; drought-stress planting was delayed
-#   0-26 days relative to control (Table 1).
-
-## NOT PROCESSED
-# all data for PCA w imputed.xlsx (sheet "Imputed"): MICE-imputed values; ignored (measured data only).
-# all data for PCA summary columns ("% yield reduction", "Rainfall 60-100 DAS", "ave tensiom 60-100",
-#   "max tensiom 60-100", "aver water table 60-100 DAS", "max penetrom", "depth of max penetrom",
-#   "penetrom 30 cm"): redundant summaries of yields and long-table daily/depth profiles (note: a few site-years
-#   such as Coimbatore 2012/2013, Hardinath 2012, IIRR 2013/2014, Sabour 2013/2014, Raipur 2012 have PCA
-#   summary values where daily series are missing or incomplete in rainfall tensiom water table.csv).
-# soil texture.csv: duplicates % Clay, % Silt, % Sand in "all data for PCA" (except Paramakudi, which has no
-#   yield rows in the raw data).
-# rainfall tensiom water table.csv rows for Paramakudi (2012, 2013), Ranchi (2013), and Rewa (2013): no matching
-#   yield records in "all data for PCA".
-# penetrometer.csv profiles for Ranchi (Res. station) and 6 nearby on-farm comparison sites (Faizabad/Murcchipur,
-#   Hardinath/Paraiya Siraha, Hardinath/Sahorwa, Hazaribag/Soan Pura Chotra, Nepalgunj/Mainapokhar,
-#   Tripura/Mirza): no matching yield records in "all data for PCA".
-
-
 carob_script <- function(path) {
 
 "
 Replication data for: Depth of soil compaction predominantly affects rice yield reduction by reproductive-stage drought at varietal screening sites in Bangladesh, India, and Nepal
 
 Drought is the major constraint to rainfed rice productivity in South Asia, but few reports provide detailed characterization of the soil properties related to drought stress severity in the region. The aim of the study was to provide a compilation of drought breeding network sites and their respective levels of drought stress, and to relate soil parameters with yield reduction by drought. Methods This study characterized levels of drought stress and soil nutrient and physical properties at 18 geographically distributed research station sites.
+"
+
+issues <- "
+	Yields are site-year means across 32-70 advanced breeding lines and checks (3 reps, alpha-lattice, 2.4-3.2 m2
+	  plots, 20 x 15-20 cm spacing, 21-25 day old seedlings); entry- and plot-level data are not provided.
+	Inorganic NPK rates are omitted: Methods state \"doses ranging up to 90-60-40 kg ha-1\" without reporting
+	  per-site rates or whether P and K are oxide vs elemental; fertilizer_used = TRUE and N_splits = 3L are set.
+	Soil P extraction method (Olsen vs Bray) is not stated in the publication (soil_P_method omitted).
+	In rainfall tensiom water table.csv, Rainfall is cumulative from 60 DAS (monotonically non-decreasing). Daily
+	  prec is derived by differencing consecutive days; on the first non-NA day (usually 60 DAS), prec is set to 0
+	  when cumulative Rainfall == 0 and NA when > 0 because prior cumulative rain may be included.
+	Minor discrepancies exist between cumulative rainfall max in rainfall tensiom water table.csv and
+	  \"Rainfall 60-100 DAS\" in the PCA sheet (e.g., Barwale 2012/2013, Faizabad 2013, Sabour 2013), and between
+	  penetrometer.csv and PCA penetrometer summaries for Hazaribag and Raipur.
+"
+
+notes <- "
+	Site-level compilation of IRRI drought breeding network trials (Bangladesh, India, Nepal), 2012-2014 wet seasons
+	  (Singh et al. 2017, Plant and Soil 417:377-392, doi:10.1007/s11104-017-3265-2).
+	Each site-year has up to two records: irrigated control (stress = \"none\", flooded = TRUE) and reproductive-stage
+	  drought stress (stress = \"drought\", flooded = FALSE; irrigated ~1 month after transplanting then drained).
+	Only sheet \"all data for PCA\" is used; sheet \"Imputed\" contains MICE-imputed values and is ignored.
+	Per publication Methods & Table 2, on_farm = TRUE for Rajshahi (all years, both treatments) and Tripura 2014
+	  irrigated control; all other site-years are research-station trials (on_farm = FALSE).
+	Station coordinates and admin names are assigned from Table 1 of the publication (geo_from_source = FALSE).
+	Wide-table soil chemistry and texture (soil_pH, soil_P, soil_K_exch, soil_clay, soil_silt, soil_sand) are from
+	  0-15 cm composite samples in the stress trial field (depth_top/depth_bottom are omitted from d to avoid
+	  duplicating column names with dlong).
+	Long table (dlong) links via record_id to each site-year's drought-stress record and captures:
+	  (1) daily reproductive-stage monitoring (60-100 DAS): prec (daily rainfall differenced from cumulative
+	      Rainfall), field_water_depth (-Water.table, cm relative to soil surface), soil_water_tension at 30 cm;
+	  (2) soil_bd at 5-10 cm and 25-30 cm;
+	  (3) lab water retention soil_GWC (g/g) at 5-10 cm across soil_water_tension = 10, 300, 500, 1500 kPa;
+	  (4) cone penetrometer depth profiles (0-78 cm every 2 cm) from penetrometer.csv.
+
+	MISSING
+	N_fertilizer, P_fertilizer, K_fertilizer: per-site doses not reported (paper gives \"ranging up to 90-60-40\").
+	yield_moisture: grain moisture content not stated in dataset or publication.
+	harvest_date (and exact planting_date month/day): only Year is reported; drought-stress planting was delayed
+	  0-26 days relative to control (Table 1).
+
+	NOT PROCESSED
+	all data for PCA w imputed.xlsx (sheet \"Imputed\"): MICE-imputed values; ignored (measured data only).
+	all data for PCA summary columns (\"% yield reduction\", \"Rainfall 60-100 DAS\", \"ave tensiom 60-100\",
+	  \"max tensiom 60-100\", \"aver water table 60-100 DAS\", \"max penetrom\", \"depth of max penetrom\",
+	  \"penetrom 30 cm\"): redundant summaries of yields and long-table daily/depth profiles (note: a few site-years
+	  such as Coimbatore 2012/2013, Hardinath 2012, IIRR 2013/2014, Sabour 2013/2014, Raipur 2012 have PCA
+	  summary values where daily series are missing or incomplete in rainfall tensiom water table.csv).
+	soil texture.csv: duplicates % Clay, % Silt, % Sand in \"all data for PCA\" (except Paramakudi, which has no
+	  yield rows in the raw data).
+	rainfall tensiom water table.csv rows for Paramakudi (2012, 2013), Ranchi (2013), and Rewa (2013): no matching
+	  yield records in \"all data for PCA\".
+	penetrometer.csv profiles for Ranchi (Res. station) and 6 nearby on-farm comparison sites (Faizabad/Murcchipur,
+	  Hardinath/Paraiya Siraha, Hardinath/Sahorwa, Hazaribag/Soan Pura Chotra, Nepalgunj/Mainapokhar,
+	  Tripura/Mirza): no matching yield records in \"all data for PCA\".
 "
 
 	uri <- "doi:10.7910/DVN/SNQZTT"
@@ -228,5 +229,5 @@ Drought is the major constraint to rainfed rice productivity in South Asia, but 
 
 	dlong <- carobiner::bindr(water_T, soil_bd_long, water_ret, pen_long)
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

@@ -1,14 +1,15 @@
 # R script for "carob"
 
-## ISSUES
-# GrainYld is multiplied by 1000 across all country sheets; verify none of the sheets are already in kg/ha.
-# Kenya d0 is not bound into z (and lacks coordinates in geo).
-
 carob_script <- function(path) {
 
 "Title: Bean yield and economic response to fertilizer in eastern and southern Africa
 
 Description: Bean (Phaseolus vulgaris L.) is important in sub-Saharan Africa for human dietary protein. Low yields are attributed to biotic and abiotic constraints including inadequate nutrient availability. Research was conducted to determine nutrient response functions for bean production areas of Kenya, Mozambique, Rwanda, Tanzania, and Zambia."
+
+issues <- "
+	GrainYld is multiplied by 1000 across all country sheets; verify none of the sheets are already in kg/ha.
+	Kenya d0 is not bound into z (and lacks coordinates in geo).
+"
 
 	uri <- "doi:10.5061/dryad.q8p95mg"
 	group <- "agronomy"
@@ -192,7 +193,7 @@ Description: Bean (Phaseolus vulgaris L.) is important in sub-Saharan Africa for
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }
 
 

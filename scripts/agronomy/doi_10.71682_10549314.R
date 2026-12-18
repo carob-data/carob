@@ -1,10 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Non-maize crops are grouped as generic "legume" instead of specific crop species.
-# Blanket fertilizer rates (N=67, P=9.17, S=4) are hard-coded without a documented source.
-
 carob_script <- function(path) {
   
 "
@@ -14,6 +10,11 @@ This study evaluated the impact of cropping systems (conventional ploughing, no-
 Results indicated that conservation agriculture significantly enhanced crop yields and nutritional outputs compared to conventional methods, suggesting its potential to improve food security and climate resilience for smallholder farmers.
 "
   
+issues <- "
+	Non-maize crops are grouped as generic \"legume\" instead of specific crop species.
+	Blanket fertilizer rates (N=67, P=9.17, S=4) are hard-coded without a documented source.
+"
+
 	uri <- "doi:10.71682/10549314"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -82,5 +83,5 @@ Results indicated that conservation agriculture significantly enhanced crop yiel
 					ifelse(d$crop == "maize", "legume", "maize"))
   d$sole_intercrop <- NULL
 
-  carobiner::write_files(path, meta, d)
+  carobiner::write_files(path, meta, d, issues=issues)
 }

@@ -1,13 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-
-## NOTES
-# CA maize yield is shared across lablab and vetch intercrops; intercrops is left NA on maize rows.
-# Fertilizer rates and planting/harvest dates are not reported in the dataset (stored as NA).
-
-
 carob_script <- function(path) {
 
 "
@@ -16,6 +9,11 @@ Effect of inter cropping forages with maize in conventional tillage and conserva
 Effect of intercropping forages with maize in conventional tillage and conservation agriculture
 "
 
+
+notes <- "
+	CA maize yield is shared across lablab and vetch intercrops; intercrops is left NA on maize rows.
+	Fertilizer rates and planting/harvest dates are not reported in the dataset (stored as NA).
+"
 
 	uri <- "doi:10.7910/DVN/JCEOQJ"
 	group <- "agronomy"
@@ -84,7 +82,7 @@ Effect of intercropping forages with maize in conventional tillage and conservat
   d$harvest_date <- NA
  
  
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }
 
 

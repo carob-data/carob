@@ -1,14 +1,14 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# P_fertilizer is 30 kg/ha for DAP, TSP, and TSP/KCL; verify whether DAP rate is P2O5 and whether DAP N is missing.
-# Verify that no empty-string crop values remain after initializing crop to "".
-
-
 carob_script <- function(path){
 
 "N2Africa was aimed at increasing biological nitrogen fixation and productivity of grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings which was aimed at increasing soil fertility.The trails were conducted in 11 african countries"
+
+issues <- "
+	P_fertilizer is 30 kg/ha for DAP, TSP, and TSP/KCL; verify whether DAP rate is P2O5 and whether DAP N is missing.
+	Verify that no empty-string crop values remain after initializing crop to \"\".
+"
 
 	uri <- "doi:10.25502/a7ex-ea51/d"
 	group <- "agronomy"
@@ -129,7 +129,7 @@ carob_script <- function(path){
 	e$yield_isfresh <- as.numeric(NA) #needs to be checked
 	e$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta, e, path=path)
+	carobiner::write_files(meta, e, path=path, issues=issues)
 }
 
 

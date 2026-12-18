@@ -1,32 +1,13 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Cool Farm Tool records for three UNICA potato trials at CIP La Molina (E1-CIP: 2017-07-05 to 2017-10-10; E2-CIP: 2017-10-05 to 2018-01-15) and UNALM (E3-UNALM: 2018-06-13 to 2018-09-13), Lima, Peru.
-# Dictionary: crop area is m2; harvested, rejected, seed, and farm-gate amounts are kg. Yield (kg/ha) = harvested kg / m2 * 10000; yield_marketable uses farm-gate ready amount on the same basis. Residue amount is dry matter in t/ha (converted to dmy_residue in kg/ha).
-# Mineral fertilizer nutrient fractions come from the product names in Fertiliser inputs (P = P2O5 / 2.29; K = K2O / 1.2051). Phosphoric acid is reported in "units of P2O5", so it is divided by 2.29 without multiplying by 85%. Magnesium nitrate hexahydrate (30 kg product/ha) has no N/Mg % printed in the sheet and is excluded from N_fertilizer.
-# Sheep digestate (0.7% N) is an organic input: its mass is stored in OM_amount (0 when not applied) and its N in N_organic (not mineral N_fertilizer).
-# Weekly water columns (TW_Week 1..14) are litres per plot (dictionary). Seasonal irrigation_amount (mm) = sum(litres) / plot_area; weekly depths are preserved in the long table.
-# "Furrow irrigation or Flooding" in the Cool Farm Tool Water sheet corresponds to furrow irrigation (confirmed by the dataset title and FI assessment codes).
-# Soil-characteristics gives Soil type = "Sandy loam" (mapped to soil_texture = "sandy loam"), soil_SOM (%), and soil_pH.
-# Estimated station coordinates are added for CIP La Molina (-12.076289, -76.948417) and UNALM (-12.082, -76.943) with geo_from_source = FALSE and geo_uncertainty = 1000 m.
-
-## ISSUES
-# Seed amount (57.6 kg on 45 m2; 12800 to 15190 kg/ha) exceeds typical potato seed rates (~2000-3000 kg/ha), likely reflecting a unit or total-trial entry in the Cool Farm Tool sheet. Kept as calculated from the stated dictionary units.
-# "sheep digestate" is not yet in terminag values_OM.csv; kept in OM_type.
-
-## NOT PROCESSED
-# Crop protection inputs: multiple pesticide applications per plot (rates and active ingredients mostly NA except Vitavax 300 seed treatment); seed_treatment is captured in d.
-# Energy and Transport sheets: fuel, storage, and freight inputs for Cool Farm Tool GHG accounting.
-# Soil moisture ("Moist") and drainage ("Poor"): Cool Farm Tool categorical classes.
-# Fertiliser application method and emissions inhibitors ("None").
-# Data_dictionary.xlsx: codebook.
-
 ## NEW VARIABLES
-# irrigation_regime_: water-restriction treatment code (e.g. T1..T4, full vs deficit thresholds).
-# week_: week number after planting (1 to 14) for weekly irrigation records in long table.
-# irrigation_week_: weekly irrigation depth (mm) computed as weekly litres / plot_area (m2).
-# OM_type value not yet in terminag: "sheep digestate".
+# irrigation_regime: water-restriction treatment code (e.g. T1..T4, full vs deficit thresholds)
+# week: week number after planting (1 to 14) for weekly irrigation records in long table
+# irrigation_week: weekly irrigation depth (mm) computed as weekly litres / plot_area (m2)
+
+## NEW VALUES
+# OM_type: sheep digestate (organic sheep-manure anaerobic digestate, 0.7% N)
 
 
 carob_script <- function(path) {
@@ -35,6 +16,21 @@ carob_script <- function(path) {
 Replication Data for: Estimating carbon footprint in potato trials under drip and furrow irrigation
 
 This dataset has been specially created to estimate carbon footprint in potato field trials using Cool Farm Tool (CFT) Online. Includes three field trials were performed at CIP and National Agrarian University La Molina (UNALM) experimental stations in Lima during July 5th to October 10th, 2017 (E1-CIP), October 5th, 2017 to January 15th, 2018 (E2-CIP), and June 13th to September 13th, 2018 (E3-UNALM).
+"
+
+	issues <- "
+	Seed amount (57.6 kg on 45 m2 = 12,800-15,190 kg/ha) far exceeds typical potato seed rates, likely a unit or total-trial entry; kept as calculated.
+"
+
+	notes <- "
+	Cool Farm Tool records for three UNICA potato trials at CIP La Molina (E1-CIP, E2-CIP) and UNALM (E3-UNALM), Lima, Peru (2017-2018).
+	Assigned station coordinates for CIP La Molina (-12.0763, -76.9484) and UNALM (-12.082, -76.943; geo_from_source = FALSE, geo_uncertainty = 1000 m).
+	Harvested and farm-gate kg per m2 converted to kg/ha; residue t DM/ha -> kg/ha; weekly litres/plot converted to mm (seasonal total in d, weekly in long).
+	Mineral P2O5/K2O converted to elemental P and K; Mg(NO3)2.6H2O (30 kg/ha) has no N/Mg % and is excluded; sheep digestate mapped to OM/N_organic.
+	Furrow irrigation or Flooding mapped to furrow per title and FI codes; sandy loam mapped to soil_texture.
+	NOT PROCESSED
+	Crop protection inputs (pesticides with mostly NA rates/ai; Vitavax seed_treatment captured in d); Energy and Transport sheets.
+	Cool Farm Tool categorical Soil moisture/drainage, fertiliser application method/inhibitors; Data_dictionary.xlsx.
 "
 
 	uri <- "doi:10.21223/LNLR9B"
@@ -47,7 +43,7 @@ This dataset has been specially created to estimate carbon footprint in potato f
 		project = NA,
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "irrigation_method;irrigation_regime_",
+		treatment_vars = "irrigation_method;irrigation_regime",
 		response_vars = "yield;yield_marketable;dmy_residue",
 		notes = NA,
 		carob_contributor = NA,
@@ -152,7 +148,7 @@ This dataset has been specially created to estimate carbon footprint in potato f
 		trial_id = experiment,
 		plot_id = assess,
 		treatment = treat,
-		irrigation_regime_ = treat,
+		irrigation_regime = treat,
 		crop = "potato",
 		variety = trimws(as.character(r1$Variety)),
 		country = "Peru",
@@ -220,14 +216,14 @@ This dataset has been specially created to estimate carbon footprint in potato f
 		data.frame(
 			record_id = d$record_id[rid_map],
 			DAP = w * 7L,
-			week_ = w,
-			irrigation_week_ = vals / area_map
+			week = w,
+			irrigation_week = vals / area_map
 		)
 	})
 	dlong <- do.call(rbind, wk_list)
-	dlong <- dlong[!is.na(dlong$record_id) & !is.na(dlong$irrigation_week_), ]
-	dlong <- dlong[order(dlong$record_id, dlong$week_), ]
+	dlong <- dlong[!is.na(dlong$record_id) & !is.na(dlong$irrigation_week), ]
+	dlong <- dlong[order(dlong$record_id, dlong$week), ]
 	rownames(dlong) <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

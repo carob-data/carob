@@ -1,25 +1,24 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm comparison of Zai, Zai with fertilizer microdosing, microdosing, and farmer practice. Crops are maize, millet, and sorghum. The codebook defines the codes in Data.csv.
-# District 1 is Kassena Nankana and district 2 is Bongo. Community 1 is Nyangua, 2 is Gia, and 3 is Samboligo.
-# Grain weight, fodder, total biomass, plant height, days to maturity, plants harvested, and harvest index follow the codebook: kg/ha, cm, days, plants/ha, and percent. Fodder and total biomass (fresh/dry unstated) are mapped to y_residue and y_total (FODDER + GYD = TBMSS).
-# plant_density is the number of plants harvested per ha, which is what the codebook records.
-# Country is Ghana from the description. on_farm is TRUE because the description says the work was on-farm. Community coordinates added for Nyangua, Gia (Kassena Nankana) and Samboligo (Bongo) in Upper East Region (geo_from_source = FALSE). No planting date in the file. The description names other districts that are not in this file.
-# Days to maturity in the file are 48 to 68, including for maize.
-
-## ISSUES
-# Fertilizer rates for microdosing treatments are not stated in Data.csv (fertilizer_used = TRUE, N/P/K left NA).
-# Planting and harvest dates, irrigation, and yield moisture are not reported in Data.csv.
-
-## NOT PROCESSED
-# PLNTHSD, NCOB, NPAN, and COBPAWT: stand, cob, and panicle counts per plot without plot area.
-# Maize-Gia.csv and the other community files: repeat the same trials without units (Data.csv is the compiled table with Codebook.csv).
-
 carob_script <- function(path) {
 
 "In Ghana, Zai has been successfully been introduced on a limited scale to farmers in the East Gonja, East Mamprusi districts in the Northern region and Guru and Builsa district in Upper East region Presbyterian Agricultural Services. However, Zai farming is an innovative technology which involves the burial of manure/organic matter in holes/ pits and planting the crop later on top of the pit. The objectives of this study are to evaluate and disseminate the Zai and fertilizer Micro-dosing techniques on-farm; to undertake cost benefit analysis of the Zai and fertilizer Micro-dosing; to explore the potential increase in grain yield of Zai and fertilizer Micro-dosing over farmers practice in the Africa RISING intervention communities; to undertake comparative analysis of the effect of Zai and fertilizer Micro-dosing on maize,sorghum, and millet."
+
+	issues <- "
+	Days to maturity are 48-68 d (including maize), unusually short for physiological maturity; kept as recorded.
+"
+
+	notes <- "
+	On-farm Zai and fertilizer microdosing trials on maize, millet, and sorghum in Kassena Nankana and Bongo, Upper East, Ghana.
+	Fodder and total biomass (fresh/dry unstated) mapped to y_residue and y_total; harvested plants/ha mapped to plant_density.
+	Community centroids assigned for Nyangua, Gia, and Samboligo (geo_from_source = FALSE); description mentions other districts not in Data.csv.
+	MISSING
+	Microdosing fertilizer rates (N/P/K left NA where fertilizer_used = TRUE), planting/harvest dates, irrigation, and yield moisture not reported.
+	NOT PROCESSED
+	PLNTHSD, NCOB, NPAN, and COBPAWT: per-plot counts/weights without plot area.
+	Community CSV files (Maize-Gia.csv etc.): repeat the same trials without units (Data.csv is the compiled table with Codebook.csv).
+"
 
 	uri <- "doi:10.7910/DVN/J6BHT8"
 	group <- "agronomy"
@@ -35,8 +34,7 @@ carob_script <- function(path) {
 		carob_completion = 85,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		notes = "No planting date. Maturity is 48 to 68 days."
+		carob_LLM = "Gemini 4 Neon"
 	)
 
 	f <- ff[basename(ff) == "Data.csv"]
@@ -78,5 +76,5 @@ carob_script <- function(path) {
 	d$plot_id <- as.character(ave(seq_len(nrow(d)), d$trial_id, FUN = seq_along))
 	d$record_id <- as.integer(seq_len(nrow(d)))
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

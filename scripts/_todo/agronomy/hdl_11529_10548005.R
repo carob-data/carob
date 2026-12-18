@@ -1,23 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm maize and leafy-vegetable intercropping at Cooch Behar nodes, rabi 2015-16 and 2016-17.
-# The dataset title names Choochbehar, West Bengal. Country is India from that place. The 2015 workbook header still says Bangladesh and Rangpur.
-# Grain yield is Calculation_Grain.yield.t.ha of air-dry grain, stored as kg/ha. yield_isfresh is FALSE.
-# P2O5.kg.ha is oxide and is divided by 2.29. K.kg.ha is elemental K.
-# Sole maize has intercrop yield 0. Intercrop rows use the leafy crop and Intercrop.t.ha.
-# Napashak is stored as napa shak. Bathua is not in the crop list.
-
-## ISSUES
-# Plot size is 666.5 or 1333 m2. Bathua is kept as recorded. The 2016-17 book repeats some site and treatment rows, including a year labeled 2016-18.
-
-## NOT PROCESSED
-# Irrigation, ponding, weeds, pesticides, biomass subsamples, soil analysis, and prices.
-# Fertilizer product names. Boric acid and zinc columns are empty.
-# Farmer names.
-
-
 carob_script <- function(path) {
 
 "
@@ -25,6 +8,18 @@ carob_script <- function(path) {
 
 Farmer participatory on-farm trials with CA technologies comparing with farmers' practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory alternative cropping systems trials were conducted comparing to exiting systems and to find out suitable and more profitable cropping systems, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers.
 "
+
+	issues <- "
+	The 2016-17 workbook repeats Durganagar site 12 treatments twice and labels 13 Maize+Napashak rows as year 2016-18.
+	"
+
+	notes <- "
+	On-farm maize and leafy-vegetable intercropping in Cooch Behar, West Bengal (2015-16, 2016-17); 2015 header says Bangladesh/Rangpur.
+	Air-dry grain yield (yield_isfresh = FALSE) and fresh intercrop yield converted from t/ha to kg/ha; plot size is 666.5 or 1333 m2.
+	P2O5 divided by 2.29 to elemental P; K is elemental; Napashak standardized to napa shak; district centroid imputed.
+	MISSING: yield_moisture (not reported in workbooks).
+	NOT PROCESSED: ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, fertilizer product names, empty B/Zn columns, farmer names.
+	"
 
 	uri <- "hdl:11529/10548005"
 	group <- "agronomy"
@@ -213,5 +208,5 @@ Farmer participatory on-farm trials with CA technologies comparing with farmers'
 	d$intercrops[is.na(d$intercrops)] <- "none"
 	d$geo_uncertainty <- 15000
 	d$geo_source <- "gazetteer"
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

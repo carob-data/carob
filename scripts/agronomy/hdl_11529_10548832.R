@@ -1,28 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Paper and supplement (doi:10.1016/j.agee.2021.107812) give coordinates, systems, fertilizer, weed control, maize population and dates; its mean yields match the data.
-# Six on-station long-term CA trials (RCBD, 4 reps; HRS 5 from 2007); one row per maize plot and season.
-# "Season" is the harvest year (paper 2.2, Table S3).
-
-## ISSUES
-# Repeated years kept: DTC 2017 = 2018 and CRS 2009 = 2012 have identical yields (the paper also gives DTC DS-MG 4.0 t/ha in both). Drop one year of each?
-# MFTC 2012-2019 has a second CP-MCt set (plot_id suffix "_b"), probably the DS maize-sunnhemp rotation that started in 2012. Relabel?
-# "Biomass" is below grain in 56% of rows, so it is not total biomass (probably stover); kept as maize_biomass_ (t/ha assumed).
-# Soil and rain values look partly copied or rescaled: soil N/P/K repeated across sites; OrgC 6-11 labelled "%" (taken as g/kg); rainfall in multiples of 100/33 at CRS, HRS, MFTC.
-# Other data issues, left as reported: CRS 2011 plots 15 and 17 used twice; one CRS 2010 plot missing; 4 MFTC 2019 plots with zero yield; two CRS seasons with unusual sowing-to-harvest times.
-# Irrigation and yield moisture not reported; set to NA.
-
 ## NEW VARIABLES
 # maize_biomass_: maize "aboveground biomass" as reported, probably stover (kg/ha)
 # biochar_used: biochar applied (DS-MBio at DTC)
-
-## NOT PROCESSED
-# Table S1: legume and companion crop populations (no data for those crops)
-# Table S2: glyphosate 2.5 l/ha product (concentration unknown)
-# biochar rate, fertilizer products and maize variety names: not reported
-
 
 carob_script <- function(path) {
 
@@ -30,6 +11,26 @@ carob_script <- function(path) {
 Short-term yield gains or long-term sustainability? A synthesis of conservation agriculture (CA) long-term experiments in Southern Africa
 
 Grain yield data collected from Conservation Agriculture (CA) systems across experiments  of varying experimental duration, established in trial locations of Malawi, Mozambique, Zambia, and Zimbabwe under an increasingly variable climate. Data contains different agro-environmental yield response moderators such as type of crop diversifcation and amount of rainfall and aims to identify cropping systems that may provide both short-term gains and longer-term sustainability.
+"
+
+issues <- "
+	Repeated years kept: DTC 2017 = 2018 and CRS 2009 = 2012 have identical yields (the paper also gives DTC DS-MG 4.0 t/ha in both). Drop one year of each?
+	MFTC 2012-2019 has a second CP-MCt set (plot_id suffix \"_b\"), probably the DS maize-sunnhemp rotation that started in 2012. Relabel?
+	\"Biomass\" is below grain in 56% of rows, so it is not total biomass (probably stover); kept as maize_biomass_ (t/ha assumed).
+	Soil and rain values look partly copied or rescaled: soil N/P/K repeated across sites; OrgC 6-11 labelled \"%\" (taken as g/kg); rainfall in multiples of 100/33 at CRS, HRS, MFTC.
+	Other data issues, left as reported: CRS 2011 plots 15 and 17 used twice; one CRS 2010 plot missing; 4 MFTC 2019 plots with zero yield; two CRS seasons with unusual sowing-to-harvest times.
+	Irrigation and yield moisture not reported; set to NA.
+"
+
+notes <- "
+	Paper and supplement (doi:10.1016/j.agee.2021.107812) give coordinates, systems, fertilizer, weed control, maize population and dates; its mean yields match the data.
+	Six on-station long-term CA trials (RCBD, 4 reps; HRS 5 from 2007); one row per maize plot and season.
+	\"Season\" is the harvest year (paper 2.2, Table S3).
+
+	NOT PROCESSED
+	Table S1: legume and companion crop populations (no data for those crops)
+	Table S2: glyphosate 2.5 l/ha product (concentration unknown)
+	biochar rate, fertilizer products and maize variety names: not reported
 "
 
 	uri <- "hdl:11529/10548832"
@@ -181,5 +182,5 @@ Grain yield data collected from Conservation Agriculture (CA) systems across exp
 	d$Location <- NULL
 	d$harvest_year <- NULL
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

@@ -1,35 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm cowpea, groundnut and soybean plots in northern Nigeria, 2011. Treatment labels are control, P fertilizer, inoculant, and P plus inoculant.
-# crop_1_area_harvested is treated as m2 because it matches plot_size (often 150) and kg / m2 * 10000 gives yields around 1 t/ha. The column name does not say m2.
-# crop_1_weight_grain is treated as kg for the same reason. Grain unshelled Y is pod; N is seed. Groundnut is pod.
-# SSP product kg/plot to elemental P with terminag fraction 8.74%. None or amount 0 is 0 N, P and K.
-# Organic types mapped where the name is clear (farmyard manure, cattle dung, poultry manure). Insecticide names and "upper cort" were not mapped to an organic fertilizer.
-# No GPS in raw data; LGA-level coordinates added for all 11 Kaduna/Kano LGAs (geo_from_source = FALSE). Soil n.perc mapped to soil_N_total (* 10000 = mg/kg). oc.perc mapped to soil_SOC. ecec mapped to soil_ECEC. p_olsen.ppm mapped to soil_P with soil_P_method = "Olsen". District names ending in LGA stored as adm2.
-
-## ISSUES
-# Confirm that area and grain weight are m2 and kg. They are not named with units.
-# "Upper cort" / "Uper cort" and insecticide names in the organic-fertilizer column were dropped rather than guessed.
-# Season text "Raining season/ 2011" mapped to "wet"; bare year "2011" set to NA.
-# Yield moisture and irrigation were not recorded.
-
-## NOT PROCESSED
-# a_general.csv: age, education, farm size, legume flags. gps columns are empty.
-# a_livestock.csv: livestock counts.
-# b_info_site_1.csv: fertility scores and sampling dates.
-# b_info_site_2.csv: previous-season products; previous crops that are not a single crop name. fourth_crop fields contain fertilizer notes, not crops.
-# c_use_of_package_3.csv: inoculant source and storage.
-# c_use_of_package_4.csv: germination. crop_2 is empty.
-# d_cropping_calendar.csv: emergence, weeding, pesticide dates, and days-after-1-July.
-# e_harvest.csv: crop_2 weights are 0.
-# f_treatments.csv: what the farmer says they learned.
-# h_soil_data.csv: total carbon, Cu, Mn, Fe, exchangeable acidity.
-# variable_definitions.csv: dictionary.
-# c_use_of_package_1.csv: not read. columns: SN, id, farm_id, plot_size, instanceid.
-
-
 carob_script <- function(path) {
 
 "
@@ -38,6 +9,19 @@ N2Africa farm monitoring - Nigeria, 2011
 N2Africa is to contribute to increasing biological nitrogen fixation and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project.
 
 The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries.
+"
+
+notes <- "
+	N2Africa on-farm cowpea, groundnut, and soybean monitoring in Kaduna and Kano, Nigeria, 2011.
+	crop_1_area_harvested (matching plot_size ~150) treated as m2 and grain weights as kg; SSP converted at 8.74% P.
+	Season \"Raining season/ 2011\" mapped to \"wet\" (bare year \"2011\" set NA); insecticide names (incl. \"Upper cort\") in organic fertilizer column set to \"none\".
+	GPS columns are empty; LGA centroids assigned for all 11 Kaduna/Kano LGAs (geo_from_source = FALSE, geo_uncertainty = 15000 m).
+	Soil n.perc * 10000 -> soil_N_total (mg/kg); Olsen P mapped to soil_P (Cu, Mn, Fe, exch_acidity columns are all NA).
+	MISSING
+	yield_moisture and irrigated are not reported.
+	NOT PROCESSED
+	a_livestock.csv, b_info_site_1.csv, c_use_of_package_1.csv, c_use_of_package_3.csv, c_use_of_package_4.csv (germination), f_treatments.csv.
+	Household fields in a_general.csv, secondary crops in b_info_site_2.csv, emergence/weeding/pesticide dates in d_cropping_calendar.csv.
 "
 
 	uri <- "doi:10.25502/33jc-bx81"
@@ -245,5 +229,5 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	d$fert_kg <- NULL
 	d$OM_kg <- NULL
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

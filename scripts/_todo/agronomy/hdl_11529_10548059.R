@@ -1,35 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-station split-plot maize herbicide trials, rabi 2015-16 and 2016-17. The Rangpur general sheet says Design: Split plot and names Bangladesh.
-# The BAU Bihar site sheet says Country: India and District: Bhagalpur. The Sunsari site sheet says Country: Bangladesh. That cell is stored as written.
-# Sunsari 2015 records spacing as "60 x 20". The first number is row_spacing and the second is plant_spacing, both cm.
-# Sunsari has no TGW column. Seed weight there is 1000-grain weight(g).
-# Rajshahi, Dinajpur, and Cooch Behar workbooks have no country cell.
-# Grain yield is the Grain yield (t/ha) column, stored as kg/ha. Dry stover t/ha is dmy_residue.
-# The 2015 harvest header says plant height in m. The values are about 190, so they are stored as cm.
-# Harvest index in the field books is a fraction and is stored as a percent.
-# Oven-dry weed biomass is g/m2. It is stored as kg/ha in weed_biomass_dry_. The vocabulary weed_biomass is fresh weight.
-# Rangpur is a Stat sheet, not a field book. gy is unlabeled. It is treated as t/ha because the field books call the same quantity Grain yield (t/ha).
-# Herbicide names are the subplot and main-plot text. A "No pre-emergence" or "No post emergence" level is none.
-# The fertilizer sheet has product names and no applied amounts.
-
-## ISSUES
-# Plant height is 0 to 320 cm. Those values were not changed. Several stations have no country cell, and some plots have no yield.
-
 ## NEW VARIABLES
-# pre_herbicide_: pre-emergence herbicide, as named in the field book. none means unsprayed.
-# post_herbicide_: post-emergence herbicide, as named in the field book. none means unsprayed.
-# weed_biomass_dry_: oven-dry weed biomass at harvest, kg/ha. The source is g/m2.
-
-## NOT PROCESSED
-# Fertilizer amounts. The application cells are empty.
-# Weed counts at 15, 30, and 60 days, and the Rangpur count columns.
-# Quadrat biomass subsamples, cob counts, and prices.
-# Farmer or station contact names.
-# Daily rainfall sheets.
-
+# pre_herbicide: pre-emergence herbicide treatment (none means unsprayed)
+# post_herbicide: post-emergence herbicide treatment (none means unsprayed)
+# weed_biomass_dry: oven-dry weed biomass at harvest (kg/ha)
 
 carob_script <- function(path) {
 
@@ -38,6 +13,16 @@ carob_script <- function(path) {
 
 The direct seeded maize in no-till/strip till/permanent beds or tilled soil with fresh beds is an alternate option through mechanized precision planting in a single pass. The CA-based crop management techniques will be faced major concern of weed management initially. To address the weed management problems in CA-based maize production under no-till systems, different weed management options trial is designed to convince different stakeholders including farmers, input dealers, extension officers, private sectors, researchers, and policymakers.
 "
+
+	notes <- "
+	On-station split-plot maize herbicide trials across six stations in Bangladesh, India, and Nepal (rabi 2015-16, 2016-17).
+	Station country, administrative names, and approximate coordinates are assigned from station names (Sunsari site sheet mislists Bangladesh).
+	Grain and dry stover yields converted from t/ha to kg/ha; oven-dry weed biomass converted from g/m2 to kg/ha; harvest index to percent.
+	Plant height of 0 on all 30 Cooch Behar 2015-16 rows treated as missing sentinel (NA); 2015 heights labeled m (~190) kept as cm.
+	Some plots have blank yield in raw sheets; daily rainfall from BAU-Bihar and Sunsari sheets is stored in weather table.
+	MISSING: N_fertilizer, P_fertilizer, K_fertilizer (fertilizer sheets have empty rates), harvest_date.
+	NOT PROCESSED: weed counts at 15/30/60 DAS and Rangpur counts, quadrat biomass subsamples, cob counts, prices, contact names.
+	"
 
 	uri <- "hdl:11529/10548059"
 	group <- "agronomy"
@@ -49,7 +34,7 @@ The direct seeded maize in no-till/strip till/permanent beds or tilled soil with
 		project = "SRFSI",
 		design = "split plot",
 		data_type = "experiment",
-		treatment_vars = "pre_herbicide_;post_herbicide_",
+		treatment_vars = "pre_herbicide;post_herbicide",
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -219,6 +204,8 @@ The direct seeded maize in no-till/strip till/permanent beds or tilled soil with
 		pre <- pre[keep]
 		post <- post[keep]
 		ht <- num(colx(hv, pattern="^Plant height"))
+		# Cooch Behar 2015-16 enters 0 on all 30 rows as an unmeasured sentinel
+		ht[!is.na(ht) & ht == 0] <- NA_real_
 		if (any(!is.na(ht)) && median(ht, na.rm=TRUE) < 5) ht <- ht * 100
 		hi <- num(colx(hv, "Hi"))
 		if (all(is.na(hi))) hi <- num(colx(hv, "HI"))
@@ -238,8 +225,8 @@ The direct seeded maize in no-till/strip till/permanent beds or tilled soil with
 			rep = as.integer(num(colx(hv, "Replication"))),
 			plot_id = trimws(as.character(colx(hv, "Plot Id"))),
 			treatment = paste(pre, post, sep="; "),
-			pre_herbicide_ = pre,
-			post_herbicide_ = post,
+			pre_herbicide = pre,
+			post_herbicide = post,
 			herbicide_used = !(pre == "none" & post == "none"),
 			plot_area = num(colx(hv, pattern="^Plot size")),
 			plant_height = ht,
@@ -248,7 +235,7 @@ The direct seeded maize in no-till/strip till/permanent beds or tilled soil with
 			yield = num(colx(hv, "Grain yield (t/ha)")) * 1000,
 			dmy_residue = num(colx(hv, "Dry stover wt (t/ha)")) * 1000,
 			harvest_index = hi,
-			weed_biomass_dry_ = weed,
+			weed_biomass_dry = weed,
 			variety = NA_character_,
 			planting_date = NA_character_,
 			row_spacing = NA_real_,
@@ -270,7 +257,7 @@ The direct seeded maize in no-till/strip till/permanent beds or tilled soil with
 			space <- spacing(colx(ph, pattern="^Row spacing"))
 			yr <- trimws(as.character(colx(ph, "Year")))
 			lok <- trimws(as.character(colx(ph, "Name of research station")))
-			keyh <- paste(d$rep, d$plot_id, d$pre_herbicide_, d$post_herbicide_)
+			keyh <- paste(d$rep, d$plot_id, d$pre_herbicide, d$post_herbicide)
 			i <- match(keyh, keyp)
 			d$variety <- variety[i]
 			d$planting_date <- pdate[i]
@@ -316,8 +303,8 @@ The direct seeded maize in no-till/strip till/permanent beds or tilled soil with
 			rep = as.integer(num(r$rep)),
 			plot_id = as.character(r$trt),
 			treatment = paste(pre, post, sep="; "),
-			pre_herbicide_ = pre,
-			post_herbicide_ = post,
+			pre_herbicide = pre,
+			post_herbicide = post,
 			herbicide_used = !(pre == "none" & post == "none"),
 			plot_area = NA_real_,
 			plant_height = num(r$pht),
@@ -326,7 +313,7 @@ The direct seeded maize in no-till/strip till/permanent beds or tilled soil with
 			yield = gy,
 			dmy_residue = sy,
 			harvest_index = hi,
-			weed_biomass_dry_ = NA_real_,
+			weed_biomass_dry = NA_real_,
 			variety = NA_character_,
 			planting_date = NA_character_,
 			row_spacing = NA_real_,
@@ -394,5 +381,5 @@ The direct seeded maize in no-till/strip till/permanent beds or tilled soil with
 	w1 <- read_rain(ff[grepl("BAU-Bihar", basename(ff))], "India", "Bihar", "Bhagalpur", 25.250, 87.000, 10000)
 	w2 <- read_rain(ff[grepl("Sunsari", basename(ff))], "Nepal", NA_character_, "Sunsari", 26.628, 87.185, 10000)
 	wth <- rbind(w1, w2)
-	carobiner::write_files(path, meta, d, wth=wth)
+	carobiner::write_files(path, meta, d, wth=wth, notes=notes)
 }

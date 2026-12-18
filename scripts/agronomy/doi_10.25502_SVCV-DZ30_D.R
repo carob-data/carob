@@ -1,10 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Verify whether AfricaRice should be listed in data_organization for this cassava validation trial.
-
-
 carob_script <- function(path) {
 
 "
@@ -15,6 +11,10 @@ The objective of the EiA SAA Nigeria Use Case is to combine 3 fertilizer recomme
 
 
 The data were collected in the frame of the EiA Sasakawa Nigeria  Use Case in the context of a “validation exercise”, a side by side comparison to test the performance of 2 alternative agronomic treatments under farming conditions, implemented on farm with minimal supervision from research. In this case, 2 different fertilizer application rates to cassava were tested. Yield was obtained from the whole plots of 96 m2. However, plot sizes were measured to confirm the plot area by extension agents at harvest and the measured plot size was used for yield calculation as tonne per hectare. Measured plot sizes may deviate from the 96 m2 and may not respect the theoretical plot boundaries at 50% inter and intra row distances. Planting of the validation exercise started in July in 2021 and harvest ended in August 2022. Target states were  Benue and Kogi states of Nigeria.
+"
+
+issues <- "
+	Verify whether AfricaRice should be listed in data_organization for this cassava validation trial.
 "
 
 	uri <- "doi:10.25502/SVCV-DZ30/D"
@@ -69,7 +69,7 @@ The data were collected in the frame of the EiA Sasakawa Nigeria  Use Case in th
 	)
 
  
-carobiner::write_files(path, meta, d)
+carobiner::write_files(path, meta, d, issues=issues)
 
 }
 

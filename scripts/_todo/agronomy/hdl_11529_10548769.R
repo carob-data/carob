@@ -1,20 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Grain yield is t/ha (at 14% moisture per the bundled paper Rana et al. 2022, Field Crops Research, doi:10.1016/j.fcr.2022.108519). Each replicate is a row.
-# Site, soil, plot size, variety, and management details come from FCR-Rana-Hydrus-2022.pdf: BISA-CIMMYT research farm, Ladhowal, Ludhiana, Punjab, India (30.99 N, 75.44 E, 229 m), sandy loam (pH 8.3, EC 0.51 dS/m), RCBD, plot 25 x 5.4 m (135 m2), cultivar PR-126, previous crop wheat, ZTDSR sown 2019-06-10 at 20 kg/ha and 22.5 cm row spacing with wheat residue retained, PTR transplanted 2019-07-10 without residue.
-# ZTDSR is zero-till direct-seeded rice with flood irrigation. SSD is the same establishment with subsurface drip. PTR is puddled transplanted rice with flood irrigation.
-# N rates in the treatment names are kg N/ha as urea. N0 is 0. PTR received 120 kg N/ha.
-
-## ISSUES
-# Duplicate deposit hdl:11529/10548771 (identical raw files with truncated title/abstract) was moved to scripts/_rejected/agronomy/hdl_11529_10548771.R.
-# P and K rates are not specified in the grain sheet (P and K were applied uniformly; check paper for exact blanket doses if needed).
-
-## NOT PROCESSED
-# HYDRUS-2D water-balance output. The grain sheet is the measured yield.
-# Figures and the paper PDF.
-
+## DUPLICATE
+# hdl:11529/10548771 (identical raw files with truncated title/abstract; already moved to scripts/_rejected/agronomy/hdl_11529_10548771.R)
 
 carob_script <- function(path) {
 
@@ -23,6 +11,14 @@ Water budgeting in conservation agriculture-based sub-surface drip irrigation us
 
 Measured rice grain yield for zero-till direct-seeded rice and puddled transplanted rice under flood irrigation and subsurface drip, with several nitrogen rates.
 "
+
+	notes <- "
+	Rice N-rate and irrigation trial at BISA-CIMMYT farm, Ladhowal, Ludhiana, Punjab, 2019 (Rana et al. 2022, Field Crops Research).
+	Site, soil (sandy loam, pH 8.3, EC 0.51 dS/m), design (RCBD, 135 m2), cultivar PR-126, sowing/transplanting dates, and 14% yield moisture come from bundled PDF.
+	ZTDSR is zero-till direct-seeded rice with flood irrigation; SSD uses subsurface drip; PTR is puddled transplanted rice (120 kg N/ha).
+	MISSING: P_fertilizer, K_fertilizer (blanket doses not reported in sheet or paper), harvest_date.
+	NOT PROCESSED: HYDRUS-2D modeled water-balance sheets, figures, and bundled paper PDF.
+	"
 
 	uri <- "hdl:11529/10548769"
 	group <- "agronomy"
@@ -101,5 +97,5 @@ Measured rice grain yield for zero-till direct-seeded rice and puddled transplan
 	d <- rbind(one(3, 1L), one(4, 2L), one(5, 3L))
 	d$plot_id <- paste(d$treatment, d$rep, sep="_")
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

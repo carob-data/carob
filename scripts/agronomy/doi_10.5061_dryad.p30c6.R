@@ -1,16 +1,17 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# GY.Mg is multiplied by 1000, but GDM, VDM, and TDM are not; verify whether dry matter columns are in kg/ha or Mg/ha.
-# Tillage values other than RT or CT are mapped to "minimum tillage"; verify whether no-till (should be "none") is included.
-# Verify whether all 34 Nebraska trials were on_farm = TRUE or included research stations.
-
 carob_script <- function(path) {
    
 "Nutrient management recommendations may change as yield levels and efficiency of crop production increase. Recommendations for P, K, and S were evaluated using results from 34 irrigated corn (Zea mays L.) trials conducted in diverse situations across Nebraska. The mean yield was 14.7 Mg ha−1 with adequate fertilizer applied. The median harvest index values were 0.52, 0.89, 0.15, and 0.56 for biomass, P, K, and S, respectively. Median grain yields were 372, 49, and 613 kg kg−1 of aboveground plant uptake of P, K, and S, respectively. The estimated critical Bray-1 P level for corn response to 20 kg P ha−1 was 20 mg kg−1 when the previous crop was corn compared with 10 mg kg−1 when corn followed soybean [Glycine max (L.) Merr.]. Soil test K was generally high with only three site-years <125 mg kg−1 Over all trials, application of 40 kg K ha−1 resulted in a 0.2 Mg ha−1 mean grain yield decrease. Application of 22 kg S ha−1 did not result in significant yield increase in any trial. Soil test results accounted for twice as much variation in nutrient uptake when soil organic matter (SOM) and pH were considered in addition to the soil test nutrient values. The results indicate a need to revise the current recommendation for P, to maintain the current K and S recommendations, and to use SOM and pH in addition to soil test nutrient values in estimating applied nutrient requirements for irrigated high yield corn production."
 
    
+issues <- "
+	GY.Mg is multiplied by 1000, but GDM, VDM, and TDM are not; verify whether dry matter columns are in kg/ha or Mg/ha.
+	Tillage values other than RT or CT are mapped to \"minimum tillage\"; verify whether no-till (should be \"none\") is included.
+	Verify whether all 34 Nebraska trials were on_farm = TRUE or included research stations.
+"
+
    uri <- "doi:10.5061/dryad.p30c6"
    group <- "agronomy"
    ff <- carobiner::get_data(uri, path, group)
@@ -131,6 +132,6 @@ carob_script <- function(path) {
    x$variable <- c(rep(c("soil_Fe", "soil_Zn", "soil_Mn", "soil_Cu", "soil_S", "soil_bd", "soil_SOM", "soil_pH", "soil_P_available", "soil_K"), each= 4))[x$step]
    x$step <- x$id <- NULL    
 
-   carobiner::write_files(path, meta, d, long = x)
+   carobiner::write_files(path, meta, d, long = x, issues=issues)
 
 }

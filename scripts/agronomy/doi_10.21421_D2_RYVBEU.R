@@ -1,10 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Coordinates estimated from Google Maps leave geo_uncertainty as NA.
-
-
 carob_script <- function(path) {
 
 "
@@ -13,6 +9,10 @@ Enhancing farmer's access to technology  for tillage demonstration increased Sor
 The Agricultural Transformation Agenda Support Program Phase 1 (AT ASP-1) of the Federal Government of Nigeria was launched m 2015 as a follow up to the previous. Agricultural  Transformation Agenda (ATA). It is expected to create in 120.000jobs along the value chain of priority commodities and add additional 20 million metric tons of food. Project activities included thematic training, on-farm technology  demonstrations, community seed production and formation of Innovation Platforms for market linkages. The project has made remarkable progress in enhancing access to quality seeds and other inputs to over 34.300 farmers while expanding knowledge of best-bet productron technologies in over 100 communities across three staple crop processing zones (SCPZ). Duiing the 2016 cropping season, farmers produced over 70,268 Mt of grains valued at £i9.135billion (US$29M). The use of improved varieties increased yields by 32%. 42% and 64% in Bida-Badeggi. Kano-Jigawa and Sokoto-Kebbi SCPZ. respectively. Seed dressing increased yields by 38%. 27%. and 30% m the three SCPZs respectively, while tillage practices increased yields by 20% and 55% m Kano - Jigawa and Sokoto - Kebbi SCPZs. Through Innovation Platforms set up with other stakeholders and market linkages to large scale processors, 109.76 tons of seeds were procured and planted. Average yield obtained on the improved technologies was 1.5 tha compared to 1 1 t/ha by other farmers giving a 40% increase. A total of 1,093 women farmers comprising of about 34.2% of the total number of participating farmers benefited directly from the project. Seed fairs, rural radios and audio-visual broadcasts on improved sorghum production technologies were used to reach non-participating farmers within the zones.        Experiment location on Google Map-Department of Meteorology and Climate Science    
 
 Experiment location on Google Maps-Federal University of Technology Akure(FUTA)
+"
+
+issues <- "
+	Coordinates estimated from Google Maps leave geo_uncertainty as NA.
 "
 
 	uri <- "doi:10.21421/D2/RYVBEU"
@@ -101,7 +101,7 @@ Experiment location on Google Maps-Federal University of Technology Akure(FUTA)
 	
 	d$K_fertilizer <- d$N_fertilizer <- d$P_fertilizer <- as.numeric(NA) 
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }
 
 

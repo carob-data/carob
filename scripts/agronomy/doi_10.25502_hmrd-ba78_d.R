@@ -1,34 +1,35 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# 1. raw cols 10-11 mislabeled/duplicate-named ("Vigor" is actually LAI; two
-#    cols named "Yield_t_ha", the 1st is leaf count, the 2nd (auto-deduped to
-#    "Yield_t_ha.1") is true yield). Resolved via metadata_time_of_planting.csv,
-#    whose 22 description rows align 1:1 with the raw file's data columns.
-#    Confirmed yield column: back-calculated yield (plant_density x
-#    tubers/plant x mean tuber weight) matches "Yield_t_ha.1" (corr 0.9999),
-#    not "Yield_t_ha" (corr 0.54)
-# 2. exact planting/harvest dates not in raw data (only Year, Early/Mid/Late);
-#    taken from linked publication's Materials and Methods (Aighewi et al. 2020)
-# 3. tuber/leaf/vine counts have no matching terminag term; kept non-standard,
-#    normalized to per-ha density (leaf/vine counts are per-plant means, so
-#    multiplied by plant_density; tubers are a plot total, so divided by
-#    plot_area) so each stays recoverable as density / plant_density
-# 4. tuber_mean_weight (raw MeanWt) dropped: recoverable as yield /
-#    tuber_density (corr 0.9999)
-# 5. pests (nematode/mealybug/scale insect/crazy root-gall) are in the long
-#    table (record_id, pest_species, pest_severity) so plot yield is not
-#    repeated; tuber rot is a disease, not a pest, so it's kept on the wide
-#    table as disease/disease_severity
-#    ("tuber rot" not a listed disease value -> expected "invalid terms" warning)
-
 carob_script <- function(path) {
 
 "
 The influence of minisett size and time of planting on the yield of seed yam (Dioscorea rotundata) in Abuja, Nigeria
 
 The data is from an investigation of the influence of planting different minisett sizes at different periods on yield. The trial was carried out on the experimental field at IITA Abuja Station (9.164694 N, 7.345136 E) during the cropping seasons of 2015 and 2016. It was laid out in a Randomized Complete Block Design (RCBD) with three replications with nine treatment combinations: 30 g minisetts planted early (Early); 30 g minisetts planted 21 days after the early planting (Mid); 30 g minisetts planted 21 days after the mid planting (Late). Similarly, 60 g and 90 g minisetts were planted early, mid and late, respectively. The D. rotundata landrace 'Meccakusa' was used. Generated as part of the Yam Improvement for Income and Food Security in West Africa (YIIFSWA) project.
+"
+
+issues <- "
+	1. raw cols 10-11 mislabeled/duplicate-named (\"Vigor\" is actually LAI; two
+	   cols named \"Yield_t_ha\", the 1st is leaf count, the 2nd (auto-deduped to
+	   \"Yield_t_ha.1\") is true yield). Resolved via metadata_time_of_planting.csv,
+	   whose 22 description rows align 1:1 with the raw file's data columns.
+	   Confirmed yield column: back-calculated yield (plant_density x
+	   tubers/plant x mean tuber weight) matches \"Yield_t_ha.1\" (corr 0.9999),
+	   not \"Yield_t_ha\" (corr 0.54)
+	2. exact planting/harvest dates not in raw data (only Year, Early/Mid/Late);
+	   taken from linked publication's Materials and Methods (Aighewi et al. 2020)
+	3. tuber/leaf/vine counts have no matching terminag term; kept non-standard,
+	   normalized to per-ha density (leaf/vine counts are per-plant means, so
+	   multiplied by plant_density; tubers are a plot total, so divided by
+	   plot_area) so each stays recoverable as density / plant_density
+	4. tuber_mean_weight (raw MeanWt) dropped: recoverable as yield /
+	   tuber_density (corr 0.9999)
+	5. pests (nematode/mealybug/scale insect/crazy root-gall) are in the long
+	   table (record_id, pest_species, pest_severity) so plot yield is not
+	   repeated; tuber rot is a disease, not a pest, so it's kept on the wide
+	   table as disease/disease_severity
+	   (\"tuber rot\" not a listed disease value -> expected \"invalid terms\" warning)
 "
 
 	uri <- "doi:10.25502/hmrd-ba78/d"
@@ -158,5 +159,5 @@ The data is from an investigation of the influence of planting different miniset
 	long$id <- NULL
 	d <- d[, !(names(d) %in% pest_cols)]
 
-	carobiner::write_files(path, meta, d, long = long)
+	carobiner::write_files(path, meta, d, long = long, issues=issues)
 }

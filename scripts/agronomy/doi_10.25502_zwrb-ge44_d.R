@@ -1,20 +1,20 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# fertilizer use is a treatment, but there is no amount and type
-# no location data
-# no planting date 
-# herbicide treatments not clear (what is protocol?)
-# Marketable root fresh weight is plot weight with no plot area, so it is not stored as kg/ha.
-
-
 carob_script <- function(path) {
 
 "
 Under best planting practices, the effect of land preparation on cassava root yield in Nigeria
 
 ACAI is a 5 year Bill & Melinda Gates Foundation funded project in 5 countries in Africa (Nigeria and Tanzania) providing tailored agronomic advice to small scale cassava growers in the target countries. The project delivers agronomic solutions to improve cassava root yield and quality and the necessary knowledge base and applications for accessing this knowledge to cassava scaling partners and ultimately farmers in the target countries while instituting the necessary capacity and skills for national system scientists to engage in transformative cassava agronomy.
+"
+
+issues <- "
+	fertilizer use is a treatment, but there is no amount and type
+	no location data
+	no planting date
+	herbicide treatments not clear (what is protocol?)
+	Marketable root fresh weight is plot weight with no plot area, so it is not stored as kg/ha.
 "
 
 	uri <- "doi:10.25502/zwrb-ge44/d"
@@ -88,6 +88,6 @@ ACAI is a 5 year Bill & Melinda Gates Foundation funded project in 5 countries i
 	d$yield_moisture <- as.numeric(NA)
 	d$yield_isfresh <- TRUE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }
 

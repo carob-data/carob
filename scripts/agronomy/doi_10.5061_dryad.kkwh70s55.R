@@ -1,12 +1,13 @@
 # R script for "carob"
 
-## ISSUES
-# Leaf DM% is a percentage, not leaf dry yield in kg/ha, so dmy_leaves is not assigned.
-
 carob_script <- function(path) {
    
 "An experiment was conducted to evaluate the effects of row spacing (RS) and interplant spacing (IPS) on the yield of total biomass, leaf, and edible twigs, and nutritive value of pigeon pea,(Cajanus cajan L. Millsp.) at three locations in the Rift Valley area of Ethiopia, using a randomized completed block design with three replications in 3 × 3 factorial arrangement; three RS ( 25, 50, and 75 cm) and three IPS (15, 30, and 45 cm). Row spacing × IPS of 25 × 30 cm and 50 × 15 cm, gave greater total biomass yield than the other RS and IPS combinations.  A similar result was found for edible plant yield. At Hawassa the greater leaf CP was found for the wider IPS of 45 cm than the narrower IPS of 30 cm (318 Vs. 303 g kg-1 ). At Wondo-Genet, the greater leaf in vitro digestible organic matter  (597 Vs. 582 g kg-1 ) was found for the wider RS of 75 cm than narrower RS. Similar to leaf, a better nutritional value of edible twigs was found for a wider RS and IPS than narrower RS and IPS at Hawassa and Wondo-Genet. In contrast at Aliyu-Amab, a better nutritional value of edible twigs was found for narrower RS and IPS than the wider spacing. Thus, it can be concluded that RS × IPS of 25 × 30 cm or 50 × 15 cm are advisable for pigeon pea forage production."
   
+issues <- "
+	Leaf DM% is a percentage, not leaf dry yield in kg/ha, so dmy_leaves is not assigned.
+"
+
    uri <- "doi:10.5061/dryad.kkwh70s55"
    group <- "agronomy"
    ff  <- carobiner::get_data(uri, path, group)
@@ -163,7 +164,7 @@ carob_script <- function(path) {
 	dd$yield_isfresh <- as.numeric(NA) #needs to be checked
 	dd$yield_moisture <- as.numeric(NA) #needs to be checked
 
-    carobiner::write_files(path, meta, dd, wth = wth)
+    carobiner::write_files(path, meta, dd, wth = wth, issues=issues)
 }
 
 

@@ -1,16 +1,17 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# The 0-5 and 5-15 cm bulk densities were not combined, because their sum is not a bulk density.
-# N, P, and K rates are not in the data, so they were not assigned.
-
 carob_script <- function(path) {
 
 
 "Long-term tillage and residue management experiment in San Luis Potosí, Mexico
   
 An experiment initiated in 1996 in the highlands of the state of San Luis Potosí, Mexico, evaluated different tillage methods and levels of soil cover under permanent raised beds for their effects on yield, profitability, and soil quality in an irrigated, summer maize- winter oats rotation. The experiment was located at the Experimental Station “San Luis” of the Instituto Nacional de Investigaciones Forestales, Agricolas y Pecuarias (INIFAP) in Soledad de Graciano Sánchez, San Luis Potosí, Mexico (22° 13' 35.30 N 100 50 56.67W, 1,838 m above sea level). The experiment evaluated four tillage methods; permanent, raised beds and the following three conventional methods: 1) Inversion tillage with a disc plow and disk harrowing to a depth of 30 cm (P+D), 2) disk harrowing to a depth of 30 cm (D), and 3) non-inversion tillage with a “multiplow” and disk harrowing to a depth of 30 cm (M+D). In all three conventional tillage treatments, 1.65 m wide beds were shaped after tillage. In treatments P+D, D, and M+D, soil preparation took place at the beginning of each maize and oats cycle. Four levels of soil cover were tested on the raised beds: zero (PB0%), one third (PB33%), two thirds (PB66%) and full soil cover (PB100%). The amount of residue to cover one-third, two-thirds and all of the soil surface, corresponds to 1.3, 2.6, and 4.0 t ha-1, respectively, and it was applied once a year after maize harvest. All residue was removed after harvest and the amount of residue for each treatment was returned every year. The permanent raised beds (PB) were created in 1996 and are 1.65 m wide. Furrows in the raised beds have been reshaped every five years. Plots were 8.25 m wide and 30.0 m long. Treatments were evaluated in a randomized complete block design with two replications. The data set contains daily weather data for the weather station closest to the experimental site for 1995-2018 (precipitation, minimum and maximum temperature), yield data (grain yield for maize and biomass yield for oats), maize height data for three seasons and soil quality data (texture, saturation point, pH, electric conductivity, macronutrients, micronutrients, penetration resistance, time to pond, bulk density, mean weight diameter after dry and wet sieving). (2019-08-04)"
+
+issues <- "
+	The 0-5 and 5-15 cm bulk densities were not combined, because their sum is not a bulk density.
+	N, P, and K rates are not in the data, so they were not assigned.
+"
 
 	uri <- "hdl:11529/10548248"
 	group <- "agronomy"
@@ -105,6 +106,6 @@ An experiment initiated in 1996 in the highlands of the state of San Luis Potos�
 	d$yield_part <- ifelse(d$crop == "oats", "aboveground biomass", "grain")
 	d$yield_moisture <- ifelse(d$crop == "maize", 14, NA)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }
 

@@ -1,31 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# GPS lat/lon columns empty; district-level coordinates added for Lushoto, Hai, Arumeru and Moshi/Himo wards (geo_from_source = FALSE).
-# weight_grain mixed "g"/"gm"/bare numbers; treated as grams.
-# area_harvested_m2 is 0 for some plots; plot_size used when it looks like m2 (not "6m10").
-# TSP amounts such as 9gm per 16 m2 give very low P rates; check N2Africa protocol.
-# crop column often blank; filled as common bean from non-missing plot crops.
-# harvest month sometimes missing.
-
-
-
-## NOT PROCESSED
-# a_family_composition.csv: not read. columns: SN, id, farm_id, no_females_0_16_years, no_males_0_16_years, no_females_17_60_years, no_males_17_60_years, no_females_over_60_years, no_males_over_60_years, instanceid.
-# a_inputs.csv: not read. columns: SN, id, farm_id, input, quantity, instanceid.
-# a_livestock.csv: not read. columns: SN, id, farm_id, livestock, no, instanceid.
-# a_technician.csv: not read. columns: SN, SN, id, farm_id, date, name, position, instanceid.
-# b_conservation_structure.csv: not read. columns: SN, id, farm_id, conservation_method, instanceid.
-# b_info_site_1.csv: not read. columns: SN, id, farm_id, owner_trial_plot, perception_soil_fertility_farmer, fertility_n2africa_plot, soil_drainage, signs_of_soil_erosion_plot, soil_conservation_structures, instanceid.
-# c_use_of_package_2.csv: not read. columns: SN, id, farm_id, which_chemicals, brand_chemicals, file_name_plot_scan, active_ingredient, inoculated_legume_on_n2africa_plot, source_inoculant, inoculant_stored_at_farm, way_of_storage, storage_period, ....
-# f_farmer_assessment.csv: not read. columns: SN, id, farm_id, plot_no, labour, weediness, pests_diseases, yield, overall, additional_remarks, instanceid.
-# g_treatments_1.csv: not read. columns: id, farm_id, information_received_on, how_received.
-# g_treatments_2.csv: not read. columns: id, farm_id, most_useful_information, not_so_useful, comments.
-# g_treatments_lead_farmer.csv: not read. columns: id, farm_id, new_or_existing_farmer_group, no_farmers_in_group, no_men, no_women, received_training_within_n2africa, why_no_training, trained_other_farmers_in, why_no_farmers_trained, trained_topics, training_methods, ....
-# g_treatments_n2africa_plot.csv: not read. columns: SN, id, farm_id, n2africa_plot_like, n2africa_plot_not_like, in_future, apply_n2africa_technologies_in_future, which_n2africa_technologies, other_comments, instanceid.
-# variable_definitions.csv: documentation or a codebook, not an observation table.
-
 carob_script <- function(path) {
 
 "
@@ -34,6 +9,24 @@ N2Africa farm monitoring - Tanzania, 2013
 N2Africa is to contribute to increasing biological nitrogen fixation and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project.
 
 The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries.
+"
+
+issues <- "
+	TSP amounts such as 9 g per 16 m2 give very low P rates (~1 kg P/ha); verify against N2Africa protocol.
+"
+
+notes <- "
+	N2Africa on-farm common bean monitoring in northern Tanzania (Lushoto, Hai, Arumeru, Moshi), 2013.
+	Blank crop entries filled as \"common bean\" (all non-missing plot crops are bean); weight_grain strings (\"g\"/\"gm\"/bare numbers) parsed as grams.
+	When area_harvested_m2 is 0 or NA, numeric plot_size (m2, excluding drag-fill labels like \"6m10\") is used; TSP converted at 19.23% P.
+	GPS lat/lon columns are empty; district centroids assigned for Lushoto, Hai, Arumeru, and Moshi (geo_from_source = FALSE, geo_uncertainty = 15000 m).
+	Harvest month is missing for some farms (year-only harvest_date kept).
+	MISSING
+	irrigated and yield_moisture are not reported.
+	NOT PROCESSED
+	a_family_composition.csv, a_inputs.csv, a_livestock.csv, a_technician.csv: household, inputs, livestock, enumerator records.
+	b_conservation_structure.csv, b_info_site_1.csv, c_use_of_package_2.csv: conservation, soil perceptions, inoculant storage/chemicals.
+	f_farmer_assessment.csv, g_treatments_*.csv: farmer ratings, training, and opinion modules.
 "
 
 	uri <- "doi:10.25502/0hmc-dp39"
@@ -75,7 +68,7 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 		x <- gsub(" ", "", x)
 		# "6m10" is a plot label, not an area
 		ok <- grepl("^[0-9.]+$", x)
-		out <- as.numeric(NA)
+		out <- rep(NA_real_, length(x))
 		out[ok] <- as.numeric(x[ok])
 		out
 	}
@@ -219,7 +212,6 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	d$crop[is.na(d$crop)] <- "common bean"
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
-	d$irrigated <- FALSE
 	d$yield_part <- "seed"
 	d$geo_from_source <- FALSE
 	d$geo_uncertainty <- 15000
@@ -229,5 +221,5 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	d$area_harvested <- NULL
 	d$fert_amount <- NULL
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

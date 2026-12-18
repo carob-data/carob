@@ -1,16 +1,5 @@
 # R script for "carob"
 # test
-## ISSUES
-# These data, or at least the control treatments, seem unreliable as the values of the controls are sometimes too high, and constant across treatments where they should not be
-# Selamyihun et al.1999 (Debre Zeit) has an Excel auto-fill drag (+1/row) in pH (6.6..29.6) and Clay (70.8..93.8); reset to 6.6 and 70.8.
-# Five studies/sites (Laie-Gaient, Fogera, Metema, Abergele, Melkassa) have pH (< 3.5) and SOC (> 5.0) swapped; swapped back.
-# Getachew et al.2016 OrganicN (5600-13600) is 100x too large (% x t/ha multiplied by 1000 instead of 10); divided by 100 -> 56-136 kg/ha.
-# Nesgea et al. 2012 (Imla, Gambella) Avail_P = 650 is a missing-decimal typo for 65.00 mg/kg (confirmed from original paper, pH 6.43, available P = 65.00 mg/kg).
-# Tillage: "CT" (Yohannes 2014, Haramaya/Meta) is conventional tillage; "Flat planting" (vs tie-ridge) mapped to "conventional"; "tie-ridge"/"Tie-ridge" -> "tied ridges".
-
-# to do: "seasons" need to be expressed as months
-# Whole-degree source coordinates: Haramaya (42, 9.5) re-geocoded to Haramaya University
-# Sinana (40, 7) set to the Sinana woreda point used by other Sinana records; Robe (40, 7.12) confirmed correct (Bale Robe). Kellem Wollega (35, 8.86) and West Wellega (37, 9.33) are zone-level and kept with geo_uncertainty = 111000 m; West Wellega longitude 37E appears to be east of the zone.
 
 carob_script <- function(path) {
 
@@ -25,6 +14,19 @@ Amare Aleminew and Adane Legas. 2015. Grain quality and yield response of malt b
 Minale Liben, Alemayehu Assefa and Tilahun Tadesse. 2011. Grain yield and malting quality of barley inrelation to nitrogen application at mid- andhigh altitude in Northwest Ethiopia. Journal of Science and Development 1 (1) 
 
 K. Habtegebrial & B. R. Singh (2009) Response of Wheat Cultivars to Nitrogen and Sulfur for Crop Yield, Nitrogen Use Efficiency, and Protein Quality in the Semiarid Region, Journal of Plant Nutrition, 32:10, 1768-1787, DOI: 10.1080/01904160903152616
+"
+
+issues <- "
+	These data, or at least the control treatments, seem unreliable as the values of the controls are sometimes too high, and constant across treatments where they should not be
+	Selamyihun et al.1999 (Debre Zeit) has an Excel auto-fill drag (+1/row) in pH (6.6..29.6) and Clay (70.8..93.8); reset to 6.6 and 70.8.
+	Five studies/sites (Laie-Gaient, Fogera, Metema, Abergele, Melkassa) have pH (< 3.5) and SOC (> 5.0) swapped; swapped back.
+	Getachew et al.2016 OrganicN (5600-13600) is 100x too large (% x t/ha multiplied by 1000 instead of 10); divided by 100 -> 56-136 kg/ha.
+	Nesgea et al. 2012 (Imla, Gambella) Avail_P = 650 is a missing-decimal typo for 65.00 mg/kg (confirmed from original paper, pH 6.43, available P = 65.00 mg/kg).
+	Tillage: \"CT\" (Yohannes 2014, Haramaya/Meta) is conventional tillage; \"Flat planting\" (vs tie-ridge) mapped to \"conventional\"; \"tie-ridge\"/\"Tie-ridge\" -> \"tied ridges\".
+
+	to do: \"seasons\" need to be expressed as months
+	Whole-degree source coordinates: Haramaya (42, 9.5) re-geocoded to Haramaya University
+	Sinana (40, 7) set to the Sinana woreda point used by other Sinana records; Robe (40, 7.12) confirmed correct (Bale Robe). Kellem Wollega (35, 8.86) and West Wellega (37, 9.33) are zone-level and kept with geo_uncertainty = 111000 m; West Wellega longitude 37E appears to be east of the zone.
 "
 
 	uri <- "doi:10.7910/DVN/RKUMXB"
@@ -440,6 +442,6 @@ K. Habtegebrial & B. R. Singh (2009) Response of Wheat Cultivars to Nitrogen and
 
 	d <- unique(d)
 
-	carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, issues=issues)
 }
 

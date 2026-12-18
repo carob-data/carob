@@ -1,27 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# OrganicYieldsUP SQLite database (TI_TI-SOC-Enrichment_2025_06_13.sqlite) for two adjacent RCBD trials (CF1 undersown clover-grass; CF4 organic amendments: champost, biogas manure, wood chips) at Thuenen Institute of Organic Farming, Trenthorst, Schleswig-Holstein, Germany (2019-2021; 96 plot-years).
-# yield_biomass and residue_biomass are dry matter in t/ha (residue_moisture = 0) -> multiplied by 1000 to kg/ha (yield_moisture = 0, yield_isfresh = FALSE). Organic farming system: N/P/K_fertilizer = 0, fertilizer_used = FALSE.
-# N_organic is computed from slurry volume (m3/ha) * n_total_content (kg N/m3) summed by treatment-year-crop in farm_operation_fertilisation_tbl.
-# Plot-level soil measurements (plot_soil_measurement_view, 5-10 cm: soil_SOC in %, soil_N_total from % * 10000 -> mg/kg) and weed biomass (weeds_view, kg/ha) are joined by spatial design ID and year.
-# Previous crop and planting date come from farm_operation_seedingplanting_tbl.
-# Daily weather (1096 rows, 2019-2021, weather_data_daily_tbl) is exported as wth.
-# Estimated coordinates for Trenthorst research station (53.786, 10.517) with geo_from_source = FALSE and geo_uncertainty = 2000 m.
-
-## ISSUES
-# Requires DBI and RSQLite packages to read the SQLite source file.
-# "Thünen" is not in terminag values_organization.csv; "wood chips" is not yet in terminag values_OM.csv (kept in OM_type).
-# Confirm units of n_total_content (kg N/m3) and total_weed_biomass (kg/ha) against the OrganicYieldsUP codebook (doi:10.5281/zenodo.15276082).
-
-## NEW VARIABLES
-# OM_type value not yet in terminag: "wood chips".
-# data_organization value not yet in terminag: "Thünen".
-
-## NOT PROCESSED
-# weather_data_monthly_tbl: monthly summary redundant with daily weather_data_daily_tbl.
-# Tillage/transport/weed management operation logs without standardized numeric outputs.
+## NEW VALUES
+# OM_type: "wood chips" (wood chips organic soil amendment)
+# data_organization: "Thünen" (Thünen Institute of Organic Farming, Germany)
 
 
 carob_script <- function(path) {
@@ -30,6 +12,21 @@ carob_script <- function(path) {
 Yields and field management data of two adjacent field trials with different inputs of organic materials at the Thünen Institute of Organic Farming in North Germany
 
 The dataset contains yields and field management data of two adjacent randomised block trials from 2019 to 2021 at fixed plot locations at the research station of the Thünen-Institute of Organic Farming in North Germany. Different techniques to enrich soil organic matter where applied in field beans, oats and silage maize (trial CF1) or in spring wheat, oats and silage maize (trial CF4). Both field trials followed spring wheat. In trial CF 1 undersown clover grass and harvest residues were incorporated or not. In trial CF4 different organic materials were applied to the soil before cultivation and seeding in spring. This dataset is part of the database compiled as an outcome of Work Area 1 in project OrganicYieldsUP. Variable definitions can be found here: https://doi.org/10.5281/zenodo.15276082
+"
+
+	issues <- "
+	Confirm units of n_total_content (schema says kg/t DM, applied in m3/ha or t FM/ha) against OrganicYieldsUP codebook.
+"
+
+	notes <- "
+	Two adjacent organic RCBD trials (CF1 undersown clover-grass; CF4 organic amendments) at Trenthorst, Germany (2019-2021).
+	Yield, residue, and weed biomass (residual_moisture = 0) are dry matter (t/ha x 1000 -> kg/ha); mineral NPK = 0.
+	N_organic computed as fertiliser_quantity x n_total_content summed by treatment-year-crop; CF1 weed biomass includes undersown clover.
+	Plot soil (5-10 cm; soil_N_total % x 10000 -> mg/kg) and weed biomass joined by spatial design ID and year; daily weather in wth.
+	Trenthorst station coordinates (53.786, 10.517) estimated via gazetteer (geo_from_source = FALSE).
+	NOT PROCESSED
+	weather_data_monthly_tbl: monthly summary redundant with daily weather_data_daily_tbl.
+	Tillage, transport, and weed-management operation logs without standardized numeric outputs.
 "
 
 	uri <- "doi:10.5281/zenodo.15631936"
@@ -168,5 +165,5 @@ The dataset contains yields and field management data of two adjacent randomised
 		geo_source = "gazetteer"
 	)
 
-	carobiner::write_files(path, meta, d, wth=wth)
+	carobiner::write_files(path, meta, d, wth=wth, issues=issues, notes=notes)
 }

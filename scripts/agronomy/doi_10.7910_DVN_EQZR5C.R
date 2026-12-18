@@ -1,12 +1,13 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Fertilizer rates assume 100 kg/ha D-compound and 100 kg/ha urea without a documented source.
-
 carob_script <- function(path) {
 
 "International Maize and Wheat Improvement Center (CIMMYT); Zambian Agriculture Research Institute (ZARI), 2021, Pigeonpea Ratooning Trial Under Conservation Agriculture, 2020"
+
+issues <- "
+	Fertilizer rates assume 100 kg/ha D-compound and 100 kg/ha urea without a documented source.
+"
 
 	uri <- "doi:10.7910/DVN/EQZR5C"
 	group <- "agronomy"
@@ -76,7 +77,7 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, issues=issues)
 }
 
 

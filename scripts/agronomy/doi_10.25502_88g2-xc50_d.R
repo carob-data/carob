@@ -1,14 +1,15 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# DMRoots is root dry matter (g/m2) and is stored as dmy_roots. Fresh root yield is not in the file.
-# Locations are Nigerian state codes (benue, crs, edo) with state-centroid coordinates and no geo_uncertainty.
-
 carob_script <- function(path) {
    
 "The African Cassava Agronomy Initiative (ACAI) aims at improving cassava root yield and quality, and cassava supply to the processing sector. The project has 6 use cases of which best planting practices (BPP) is one. BPP is focusing on guiding farmers in choosing best-suited planting practices for cassava, with a focus on tillage operations and in close relation with improved weed control recommendations."
    
+issues <- "
+	DMRoots is root dry matter (g/m2) and is stored as dmy_roots. Fresh root yield is not in the file.
+	Locations are Nigerian state codes (benue, crs, edo) with state-centroid coordinates and no geo_uncertainty.
+"
+
    uri <- "doi:10.25502/88g2-xc50/d"
    group <- "agronomy"
    ff <- carobiner::get_data(uri, path, group)
@@ -69,7 +70,7 @@ carob_script <- function(path) {
    
    d <- merge(d, geo, by="location", all.x = TRUE)
    
- carobiner::write_files(path, meta, d)
+ carobiner::write_files(path, meta, d, issues=issues)
  
 }
 

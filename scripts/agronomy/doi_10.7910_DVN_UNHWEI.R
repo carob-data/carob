@@ -1,15 +1,16 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# 2025 F0+ and F1+ P-S-Ca rates are described in a comment, but System_Fertilization contains only F0 and F1, so that addition was not applied.
-
 carob_script <- function(path) {
   
 "
 The dataset includes agronomic and climatic records collected from 2015 to 2025, as well as soil data collected in 2015, 2023, and 2026. Data were collected at the AfricaRice research station in M'Bé, Bouaké, Côte d'Ivoire (7.8528° N, 5.1111° W), from a long-term experiment (LTE) established on upland rice-based cropping systems. The experiment was conducted in large plots, with an elementary plot size of 152 m². The LTE comprises a range of cropping systems differing in: • Soil tillage: conventional tillage (disc ploughing followed by harrowing) or no-till conservation agriculture; • Crop association and rotation: continuous rice cultivation or rice-maize rotations; • Cover crops: annual or perennial legume species; • Cropping season: sowing in March, June, or July; • Upland rice variety: NERICA 4 or WAB 56-50; • Fertilization: no fertilizer application or NPK fertilization; • Seed treatment: with or without fungicide and insecticide treatment. Agronomic data were obtained through field observations and measurements conducted within the LTE plots. 
 "
 
+
+issues <- "
+	2025 F0+ and F1+ P-S-Ca rates are described in a comment, but System_Fertilization contains only F0 and F1, so that addition was not applied.
+"
 
   uri <- "doi:10.7910/DVN/UNHWEI"
   group <- "agronomy"
@@ -210,5 +211,5 @@ The dataset includes agronomic and climatic records collected from 2015 to 2025,
   # Add soil information to d
   #d <- merge(d, soil, by = c("plot_id", "date"), all.x = TRUE, sort = FALSE) # Some rows will be duplicated because different layers of soil were sampled and analyzed for that plot
   
-  carobiner::write_files(path, meta, d, long=soil)
+  carobiner::write_files(path, meta, d, long=soil, issues=issues)
 }

@@ -1,28 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Maize nitrogen-rate trials for a GreenSeeker calibration in Chiapas. The title names the state. Country is Mexico.
-# The map sheet says a randomized complete block design.
-# Yield is already kg/ha at 14% moisture. Nitrogen is Total N when that column exists, otherwise N at planting. Text such as 0 Kg N is 0.
-# DAP is 20.1% elemental P and triple superphosphate is 19.23% elemental P, from the fertilizer vocabulary. Potassium chloride is 49.8% elemental K. A dash in the potassium cell is 0. A phosphorus rate with no product name is not converted.
-# DAP also contains 18% N. That nitrogen is not added to the N treatment rate.
-# Rainfed irrigation cells are stored as not irrigated. A date in an irrigation cell is an irrigation date. Drip irrigation is irrigated, with no date.
-# Harvest population in plants/m2 is stored as plants/ha when the median is below 100. A plants/ha unit is left as printed.
-# NDVI header cells are Excel serials or day/month/year dates. They are kept in the long table.
-# The 2012 variable description gives latitude and longitude as degrees, minutes, and seconds. The longitude has no hemisphere letter, so it is stored west. Approximate municipality coordinates are imputed for the remaining sites with geo_from_source = FALSE.
-# Tillage "conservation agriculture" is mapped to "reduced tillage" in terminag.
-
-## ISSUES
-# Some harvest populations labeled plants/m2 are about 60, so plant_density is about 600,000 per ha. A zero stand is left as 0.
-# Only the 2012 Ocozocoautla description has source coordinates; remaining sites use approximate municipality centroids (geo_from_source = FALSE).
-
-## NOT PROCESSED
-# Map sheets.
-# Phenology notes in the variable description.
-# Phosphorus rates that name no product.
-
-
 carob_script <- function(path) {
 
 "
@@ -30,6 +8,18 @@ Maize experiment with increasing rates of nitrogen to develop a calibration for 
 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Chiapas.
 "
+
+	issues <- "
+	Three sheets (Frontera Comalapa 2012-13, Villaflores La Union 2014, Villaflores Villa Hidalgo 2017) record harvest populations of 39-66 under unit plants/m2 (giving 390,000-660,000 plants/ha; likely plants/plot or thousands/ha), kept as reported.
+	"
+
+	notes <- "
+	Maize N-rate trials for GreenSeeker calibration in Chiapas, Mexico; 2012 Ocozocoautla uses source DMS coordinates (west longitude), remaining sites use municipality centroids.
+	Yield is kg/ha at 14% moisture; DAP (20.1% P, N not added to treatment N), TSP (19.23% P), KCl (49.8% K) converted; zero stand kept as 0.
+	Conservation agriculture mapped to reduced tillage; NDVI stored in long table; daily weather stored in wth.
+	MISSING: harvest_date (not reported in workbooks).
+	NOT PROCESSED: map sheets, phenology notes, P rates without product name.
+	"
 
 	state <- "Chiapas"
 	uri <- "hdl:11529/10548713"
@@ -452,8 +442,8 @@ This experiments were established with different rates of nitrogen in order to g
 	}
 	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
 	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
-	if (is.null(long) && is.null(wth)) carobiner::write_files(path, meta, d)
-	else if (is.null(wth)) carobiner::write_files(path, meta, d, long=long)
-	else if (is.null(long)) carobiner::write_files(path, meta, d, wth=wth)
-	else carobiner::write_files(path, meta, d, long=long, wth=wth)
+	if (is.null(long) && is.null(wth)) carobiner::write_files(path, meta, d, issues=issues, notes=notes)
+	else if (is.null(wth)) carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
+	else if (is.null(long)) carobiner::write_files(path, meta, d, wth=wth, issues=issues, notes=notes)
+	else carobiner::write_files(path, meta, d, long=long, wth=wth, issues=issues, notes=notes)
 }

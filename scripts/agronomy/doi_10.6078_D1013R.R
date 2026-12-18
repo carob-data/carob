@@ -1,19 +1,22 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Main experimental contrast is cover crop vs fallow, but treatment_vars lists N, P, and land_prep_method.
-# on_farm is set to TRUE for every study in this compilation.
-# Locations not matched in country lookup fall back to the raw location string in country.
-# Rows missing coordinates or crop are dropped.
-
-## NOT PROCESSED
-# Encyclo.csv (no useful data for Carob).
-
 carob_script <- function(path) {
    
 "Cropland management practices that restore soil organic carbon (SOC) are increasingly presented as climate solutions that also enhance yields. But how often these benefits align at the farm level — the scale of farmers’ decision-making — remains uncertain. We examined concurrent SOC and yield responses to cover cropping, including their direct connection, with a global meta-analysis. Cover cropping simultaneously increased yields and SOC in 59.7% of 434 paired observations. Increases in SOC helped increase crop yields in soils with initial SOC concentrations below 11.6 g kg-1; for example, a change from 5 g kg-1 to 6 g kg-1 increased yields by 2.4%. These yield benefits of SOC did not decline as nitrogen inputs increased or when legume cover crops were used, suggesting fertility inputs cannot substitute for SOC effects. Integrating legume cover crops into systems with simplified rotations or with nitrogen inputs < 157 kg N ha-1 season-1 led to the largest yield increases (up to 24.3%), with legumes also increasing SOC more than non-legumes (up to 1.5 g C kg-1). By simultaneously increasing yields and SOC, targeting cover crops on low carbon soils is an opportunity to benefit both food security and climate."
   
+issues <- "
+	Main experimental contrast is cover crop vs fallow, but treatment_vars lists N, P, and land_prep_method.
+	on_farm is set to TRUE for every study in this compilation.
+	Locations not matched in country lookup fall back to the raw location string in country.
+	Rows missing coordinates or crop are dropped.
+"
+
+notes <- "
+	NOT PROCESSED
+	Encyclo.csv (no useful data for Carob).
+"
+
    uri <- "doi:10.6078/D1013R"
    group <- "agronomy"
    ff <- carobiner::get_data(uri, path, group)
@@ -242,6 +245,6 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-   carobiner::write_files(path, meta, d, long = ds)
+   carobiner::write_files(path, meta, d, long = ds, issues=issues, notes=notes)
 }
 

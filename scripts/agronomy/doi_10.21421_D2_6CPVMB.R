@@ -1,31 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Station field chickpea trial of four Bacillus isolates (SBI-23, VBI-19, VBI-23, VBI-4) plus an uninoculated control at ICRISAT Patancheru (field BP-13B), 2013-14 post-rainy season.
-# Wide table d has one row per field plot (15 field plots with 100 DAS harvest yields). Stover and grain yields are in t/ha (x1000 -> kg/ha). On every harvest row, Dry matter equals Stover + Grain in t/ha (dry basis -> yield_moisture = 0).
-# Field 60 DAS plant observations (nodule count, plant height) and rhizosphere soil properties (field 60 and 100 DAS, 0-15 cm, two replicates) are stored in the long table linked via record_id.
-# Estimated ICRISAT Patancheru coordinates (17.511, 78.275) added with geo_from_source = FALSE and geo_uncertainty = 2000 m.
-# Planting date (2013-11-02) is from the publication (doi:10.1007/s13165-015-0141-3); field harvest date is computed as planting_date + 100 days.
-
-## ISSUES
-# No variety, fertilizer rates, or irrigation statement in the files.
-# Plot size is "4 m x 3 ridges" (area in m2 not stated) and plant density is not given, so per-plant measurements are omitted.
-
-## MISSING
-# N_fertilizer, P_fertilizer, K_fertilizer, irrigated.
-
-## NOT PROCESSED
-# Glasshouse rows in Effect of the four selected bacterial isolated from compost and rhizosphere soils .xlsx: greenhouse/pot trial data (not field agronomic observations).
-# Effect of bacterial isolated from compost and rhizosphere soils.xlsx: in vitro dual-culture antagonism scores.
-# Plant growth promoting and biocontrol traits of bacterial isolates.xlsx: in vitro biochemical ratings (siderophore, cellulase, lipase, protease, HCN, IAA, glucanase).
-# Soil column Time ("At flowering" / "At harvesting") duplicates Days after sowing (60 / 100).
-# Metadata docx files: documentation used to verify units.
-# Agronomic sheet: Leaf area (cm2/plant), Pod number (per plant), Root length (cm/plant), Root volume (cm2/plant), Nodule weight (mg/plant), Leaf weight (g/plant), Stem weight (g/plant), Pod dry weight (g/plant) — per-plant measurements without plant density cannot be converted to per-hectare values.
-
 ## NEW VARIABLES
 # dehydrogenase_: soil dehydrogenase activity (ug TPF g-1 soil 24 h-1).
-
 
 carob_script <- function(path) {
 
@@ -33,6 +10,30 @@ carob_script <- function(path) {
 Data on direct and indirect plant growth-promoting abilities of Bacillus species on Chickpea, isolated from compost and rhizosphere soils
 
 This data set contains replicated observations of selected bacterial isolates (VBI-4, VBI-19, VBI-23 and SBI-23) for their biochemical traits such as production of siderophore, lipase, protease, cellulase, HCN, IAA, and β-1,3-glucanase as per the protocols. Observations for production of siderophore, lipase, and protease were recorded on a 0–4 rating scale, and HCN was recorded on a 0–3 rating scale. The selected bacteria were also tested for their physiological traits such as tolerance to salinity, pH, temperature, and fungicides. In greenhouse conditions, at 30 days after sowing (DAS) nodule number, nodule dry weight, plant height, leaf area, leaf weight, shoot weight, root length, and root volume were recorded. At harvesting stage, stem weight, pod weight, and pod number were recorded. The PGP potential of the bacterial isolates was also tested on chickpea under field conditions during 2013–2014 cropping seasons (post-rainy) at ICRISAT. Plant growth parameters including nodule number, leaf area, leaf weight, pod number, shoot weight, and plant height were taken at 60 DAS and compared with control. At harvested stage the stover yield and grain yield were observed.  Rhizosphere soil samples (0–15 cm) were collected at flowering and harvest and analyzed for total N, available P, and organic carbon (OC) %. Data sets were analysed and published.        Experiment location on Google Map
+"
+
+issues <- "
+	No variety, fertilizer rates, or irrigation statement in the files.
+	Plot size is \"4 m x 3 ridges\" (area in m2 not stated) and plant density is not given, so per-plant measurements are omitted.
+"
+
+notes <- "
+	Station field chickpea trial of four Bacillus isolates (SBI-23, VBI-19, VBI-23, VBI-4) plus an uninoculated control at ICRISAT Patancheru (field BP-13B), 2013-14 post-rainy season.
+	Wide table d has one row per field plot (15 field plots with 100 DAS harvest yields). Stover and grain yields are in t/ha (x1000 -> kg/ha). On every harvest row, Dry matter equals Stover + Grain in t/ha (dry basis -> yield_moisture = 0).
+	Field 60 DAS plant observations (nodule count, plant height) and rhizosphere soil properties (field 60 and 100 DAS, 0-15 cm, two replicates) are stored in the long table linked via record_id.
+	Estimated ICRISAT Patancheru coordinates (17.511, 78.275) added with geo_from_source = FALSE and geo_uncertainty = 2000 m.
+	Planting date (2013-11-02) is from the publication (doi:10.1007/s13165-015-0141-3); field harvest date is computed as planting_date + 100 days.
+
+	MISSING
+	N_fertilizer, P_fertilizer, K_fertilizer, irrigated.
+
+	NOT PROCESSED
+	Glasshouse rows in Effect of the four selected bacterial isolated from compost and rhizosphere soils .xlsx: greenhouse/pot trial data (not field agronomic observations).
+	Effect of bacterial isolated from compost and rhizosphere soils.xlsx: in vitro dual-culture antagonism scores.
+	Plant growth promoting and biocontrol traits of bacterial isolates.xlsx: in vitro biochemical ratings (siderophore, cellulase, lipase, protease, HCN, IAA, glucanase).
+	Soil column Time (\"At flowering\" / \"At harvesting\") duplicates Days after sowing (60 / 100).
+	Metadata docx files: documentation used to verify units.
+	Agronomic sheet: Leaf area (cm2/plant), Pod number (per plant), Root length (cm/plant), Root volume (cm2/plant), Nodule weight (mg/plant), Leaf weight (g/plant), Stem weight (g/plant), Pod dry weight (g/plant) — per-plant measurements without plant density cannot be converted to per-hectare values.
 "
 
 	uri <- "doi:10.21421/D2/6CPVMB"
@@ -124,5 +125,5 @@ This data set contains replicated observations of selected bacterial isolates (V
 	rownames(d) <- NULL
 	rownames(dlong) <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

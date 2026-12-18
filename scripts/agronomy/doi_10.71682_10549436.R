@@ -1,19 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Planting, harvest (day), and lime application dates are not reported (only harvest year).
-# Fertilizer (N/P/K) rates are not reported.
-# Soil sampling dates and after-harvest sample IDs are missing; some before-planting sample IDs are present.
-
-## NOTES
-# On-farm RCBD, 16 farms, three blocks (some relabelled as r_4..r_7), seven lime rates.
-# Year-2 records are residual effects: raw lime_tha is 0. lime is the onset rate (kg/ha) parsed from treatment.
-# This file also contains the year-1 records. doi:10.71682/10549434 is in _rejected as a strict subset.
-
 ## NEW VARIABLES
 # yield_outlier_: source flag for whether the yield value is an outlier (unlikely, likely, surely)
-
 
 carob_script <- function(path) {
 
@@ -36,6 +25,18 @@ Predicted Soil Properties Dataset:     doi:10.71682/10549329
 To facilitate interoperability and harmonization of agronomic terminology, a lookup table is provided that maps variable names and terms used in this dataset to the terminology defined in the terminag GitHub repository. 
 
 Data from the first year are available in the related dataset: https://doi.org/10.71682/10549434.
+"
+
+issues <- "
+	Planting, harvest (day), and lime application dates are not reported (only harvest year).
+	Fertilizer (N/P/K) rates are not reported.
+	Soil sampling dates and after-harvest sample IDs are missing; some before-planting sample IDs are present.
+"
+
+notes <- "
+	On-farm RCBD, 16 farms, three blocks (some relabelled as r_4..r_7), seven lime rates.
+	Year-2 records are residual effects: raw lime_tha is 0. lime is the onset rate (kg/ha) parsed from treatment.
+	This file also contains the year-1 records. doi:10.71682/10549434 is in _rejected as a strict subset.
 "
 
 	uri <- "doi:10.71682/10549436"
@@ -96,5 +97,5 @@ Data from the first year are available in the related dataset: https://doi.org/1
 	d$yield_part[d$crop == "common bean"] <- "seed"
 	d$yield_part[d$crop == "potato"] <- "tubers"
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

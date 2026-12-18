@@ -1,24 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm validation of zero tillage against farmer practice in Purnea, rabi 2015-16 and 2016-17.
-# The column ctry contains the state Bihar, not a country. dist is the district Purnea. geographicCoverage is empty.
-# gy and bm are t/ha. Harvest index equals gy/bm. Yield is stored as kg/ha. Moisture is not reported.
-# ZT is zero tillage (land_prep_method "none"). FP is the farmers' practice the description calls CT, stored as conventional.
-# irri-cm is centimetres of irrigation, stored as mm.
-# The 2016-17 column ds is an Excel date serial (origin 1899-12-30). The 2015-16 file has no sowing date.
-# Node spellings differ by year: PuraniGarel/Puranigarel, Dogachhi/Dogachi, Tikapatti/Tikapati.
-
-## ISSUES
-# Fertilizer rates are not in this summary. Energy, cost, and emission columns are calculated and not stored.
-# Biomass is not labeled fresh or dry, so it is stored in y_total.
-
-## NOT PROCESSED
-# Tillage and irrigation hours, fuel, labor, costs, gross return, BCR, and energy columns.
-# Diesel and total emission columns in the 2016-17 file. Farmer names.
-
-
 carob_script <- function(path) {
 
 "
@@ -26,6 +8,14 @@ carob_script <- function(path) {
 
 Farmer participatory on-farm trials with CA technologies comparing with farmersâ€™ practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory validation trials were conducted comparing to existing practices and to find out suitable and more profitable crop production practices, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers.
 "
+
+	notes <- "
+	On-farm validation of zero tillage vs farmer practice (CT) in Purnea, Bihar (2015-16, 2016-17); ctry cell lists Bihar.
+	Grain yield (gy) and unlabeled biomass (bm -> y_total) converted from t/ha to kg/ha; irri-cm converted to mm; district centroid imputed.
+	Node spellings harmonized across years (Puranigarel, Dogachi, Tikapati); 2015-16 file lacks sowing date.
+	MISSING: N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture, harvest_date (not in summary files).
+	NOT PROCESSED: tillage/irrigation hours, fuel, labor, costs, returns, BCR, energy, diesel/emission columns, farmer names.
+	"
 
 	uri <- "hdl:11529/10548009"
 	group <- "agronomy"
@@ -103,5 +93,5 @@ Farmer participatory on-farm trials with CA technologies comparing with farmersâ
 	d$seq <- NULL
 	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 15000)
 	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

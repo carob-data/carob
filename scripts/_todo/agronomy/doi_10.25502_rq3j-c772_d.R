@@ -1,32 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# 2015 elite yam clones scored for virus and anthracnose. Files are split by species (D. alata, D. rotundata) and sett portion (head, middle, bottom).
-# D. alata -> purple yam. D. rotundata -> yam (white yam in terminag).
-# Loc is Ibadan_CN1, Ibadan_B21 or Ibadan_B23. The location used is Ibadan; the field code is field_code_.
-# Planting dates are month/day/year. 8/21/2015 (rotundata head) cannot be day-first, so 6/1/2015 is 1 June 2015.
-# NG and JG in the score columns are kept. The dictionary says NG = no growth and JG = just growing. Individual plant observations (Plant_NO) are kept unaggregated (not averaged across plants) and linked to monthly scores in the long table via record_id.
-# Monthly scores are in the long table (2015-09, 2015-10, 2015-11). Mean score columns were not used.
-# Georeferenced at IITA Ibadan campus (7.4918, 3.9087, Oyo State, Nigeria; geo_from_source = FALSE).
-# There is no yield in these files. This is an agronomy trial because sett portion (head, middle, bottom) is a treatment together with clone.
-
-## ISSUES
-# Filenames containing "ikenne" have Loc = Ibadan_B23, the same location as the non-ikenne alata files. Ikenne was not used. The two bottom (and two middle) alata files are different accessions, not duplicates (only 32 of 367 keys overlap), and were both kept.
-# The virus is not named. disease is "virus". Anthracnose was stored as "anthracnose". Neither is in values_disease.csv yet.
-# No yield, fertilizer or irrigation.
-# Right-hand or trailing empty columns and mean scores were ignored.
-
-## NOT PROCESSED
-# Mean_virus_sev, Mean_Anthrc_sev: means of the monthly scores.
-# ID: row number.
-# data-dictionary.csv: the examples in it (Loc CN1, D. rotundata, Head) match the column meanings used here.
-# Files named ikenne were not given a separate location (see ISSUES).
-
 ## NEW VARIABLES
-# sett_portion_: head, middle or bottom of the seed sett.
-# field_code_: CN1, B21 or B23 from Loc.
-# plant_number_: individual plant number within the peg/plot (Plant_NO).
+# sett_portion: head, middle, or bottom of the seed sett.
+# field_code: field code (CN1, B21, or B23) from Loc.
+# plant_number: individual plant number within the peg/plot (Plant_NO).
 
 
 carob_script <- function(path) {
@@ -35,6 +13,20 @@ carob_script <- function(path) {
 2015 Elite clones Head, Middle, Bottom
 
 Enhanced breeding for increased productivity and improved quality in West Africa
+"
+
+issues <- "
+	Filenames containing \"ikenne\" have Loc = Ibadan_B23 (not Ikenne); both alata file pairs kept (different accessions, 32 of 367 keys overlap).
+"
+
+notes <- "
+	2015 elite yam clones (D. alata -> purple yam, D. rotundata -> yam) crossed with sett portion (head, middle, bottom) at IITA Ibadan.
+	Individual plant observations (Plant_NO) kept unaggregated; monthly virus and anthracnose scores (Sep-Nov 2015, incl. NG/JG codes) stored in long.
+	Planting dates parsed as m/d/y (8/21/2015 confirms order); IITA Ibadan coordinates (7.4918, 3.9087; geo_from_source = FALSE, geo_uncertainty = 2000 m) assigned.
+	MISSING
+	yield, fertilizer, and irrigated are not reported.
+	NOT PROCESSED
+	Mean_virus_sev, Mean_Anthrc_sev (means of monthly scores), ID, data-dictionary.csv, trailing empty columns.
 "
 
 	uri <- "doi:10.25502/rq3j-c772/d"
@@ -47,7 +39,7 @@ Enhanced breeding for increased productivity and improved quality in West Africa
 		project = NA,
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "variety;sett_portion_",
+		treatment_vars = "variety;sett_portion",
 		response_vars = "disease_severity",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -79,14 +71,14 @@ Enhanced breeding for increased productivity and improved quality in West Africa
 		field <- sub("^[^_]+_?", "", loc)
 		rows[[length(rows) + 1]] <- data.frame(
 			location = "Ibadan",
-			field_code_ = field,
+			field_code = field,
 			country = "Nigeria",
 			crop = crop,
 			planting_date = as.character(as.Date(trimws(r$planting_date), "%m/%d/%Y")),
 			plot_id = as.character(r$PEG_NO),
 			variety = trimws(r$AccessionNo),
-			sett_portion_ = tolower(trimws(r$Portion)),
-			plant_number_ = trimws(r$Plant_NO),
+			sett_portion = tolower(trimws(r$Portion)),
+			plant_number = trimws(r$Plant_NO),
 			virus_sep = trimws(as.character(r$Virus_Sev_Sep)),
 			virus_oct = trimws(as.character(r$Virus_Sev_Oct)),
 			virus_nov = trimws(as.character(r$Virus_Sev_Nov)),
@@ -96,8 +88,8 @@ Enhanced breeding for increased productivity and improved quality in West Africa
 		)
 	}
 	x <- do.call(rbind, rows)
-	x$trial_id <- paste(x$field_code_, x$crop, x$planting_date, sep="_")
-	x$treatment <- paste(x$variety, x$sett_portion_)
+	x$trial_id <- paste(x$field_code, x$crop, x$planting_date, sep="_")
+	x$treatment <- paste(x$variety, x$sett_portion)
 	x$record_id <- as.integer(seq_len(nrow(x)))
 	x$adm1 <- "Oyo"
 	x$latitude <- 7.4918
@@ -133,8 +125,8 @@ Enhanced breeding for increased productivity and improved quality in West Africa
 	long <- long[!is.na(long$disease_severity), ]
 
 	d <- x[, c("record_id", "trial_id", "country", "adm1", "location", "latitude", "longitude",
-		"field_code_", "crop", "planting_date", "plot_id", "variety", "sett_portion_",
-		"treatment", "plant_number_", "yield_part", "on_farm", "is_survey", "geo_from_source", "geo_uncertainty", "geo_source")]
+		"field_code", "crop", "planting_date", "plot_id", "variety", "sett_portion",
+		"treatment", "plant_number", "yield_part", "on_farm", "is_survey", "geo_from_source", "geo_uncertainty", "geo_source")]
 
-	carobiner::write_files(path, meta, d, long=long)
+	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

@@ -1,15 +1,15 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# K_fertilizer is set to 0 although the abstract states microdoses were applied as NPK.
-
-
 carob_script <- function(path) {
 
 "
 Fertilizer Microdosing
 Most farmers and extension officers in Tanzania use blanket fertilizer recommendations, which can be ineffective in sustaining crops productions. The most recent fertilizer recommendation report (Marandu et al., 2014) do not have guidelines for semiarid zones.  Besides, developing agronomic rates (Mkoma, 2015), our work in 2016 seasons addressed the aspects of use efficiency and costs of fertilizer by refining the recommended rates into micro-dose rate. Fertilizer micro dosing involves application of small doses of fertilizer 5-6 kg P/ha (2-4g/hill as NPK) at sowing or shortly after germination to improve uptake or use efficiency and crops yields. The technique also holds high potential to reduce inputs costs because the amount of fertilizer is reduced substantially compared to recommended rate. Fertilizer micro-dosing trials were established in Mlali, Molet and Njoro villages during the 2016 growing seasons using the randomized complete block design (RCBD) with the three replications. Treatments include N (0, 15, 30 and 60 kg/ha) and P (0, 7.5, 15, and 30kg P/ha) in a factorial combination and the 16 treatment combinations were allocated randomly to each block. The test crop was maize, variety Staha. Maize was planted at 90 cm x 60 cm in Mlali and Molet villages and at a spacing of 75 cm x 60 cm in Njoro village. The plot size in both sites was 5 m x 6 m. This study includes data generated from this study trial.  About the project  Project title: Intensification of Maize-Legume Based Systems in the Semi-Arid Areas of Tanzania to Increase Farm Productivity and Improve Farming Natural Resource Base   Project abstract  The aim of the Africa RISING project in Kongwa and Kiteto Districts, Tanzania is to provide a scientific basis for sustainably intensifying agricultural production in semi-arid areas of central Tanzania. The project activities are falls under 4 thematic areas that address three critical elements of sustainable intensification (SI), i.e. genetic, ecological and socio-economic intensification technologies. The scope of activities being implemented include: packaging of new legume and cereal varieties with over 120% yield advantage, packaging and validation of integrated productivity enhancing technologies for cereals, legumes, legume trees and soil health technologies, food safety primarily to reduce aflatoxin contamination and integration of livestock into the cropping systems. The innovation platform is used to set R4D priority in the action sites.  The project team is comprised of national partners (e.g. ARI-Hombolo, District Agricultural Officers, SUA and UDOM) and CG Partners (CIMMYT and ICRAF) under the leadership of ICRISAT.  Project website:    http://africa-rising.net/where-we-work/west-africa/  Project start date: 2012-05-01  Project end date : 2016-09-30
+"
+
+issues <- "
+	K_fertilizer is set to 0 although the abstract states microdoses were applied as NPK.
 "
 
 	uri <- "doi:10.7910/DVN/4DDPFG"
@@ -79,7 +79,7 @@ Most farmers and extension officers in Tanzania use blanket fertilizer recommend
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }
 
 

@@ -1,28 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Yield is already kg/ha at 14% moisture. Nitrogen is total N when that column is present, otherwise the planting rate.
-# Each Data sheet is one site. Planting date, variety, tillage, and irrigation come from the matching column of Variable Description.
-# A rainfed irrigation cell is stored as not irrigated. A date in that cell is an irrigation date. Several irrigation dates are joined with "; ".
-# Tillage is stored as conventional when the description says conventional.
-# Harvest population in plants/m2 is stored as plants/ha when the site median is below 100.
-# NDVI header cells are Excel serials or calendar dates. 15-Aug style dates are read as day, month, year.
-# The title names Tlaxcala, so the country is Mexico and adm1 is Tlaxcala. Approximate municipality coordinates are imputed with geo_from_source = FALSE.
-# Huamantla preplant irrigation is an Excel serial plus the note "irrigation tip".
-
-## ISSUES
-# Coordinates are approximate municipality centroids (geo_from_source = FALSE).
-# Phosphorus and potassium are product rates or a dash, not P2O5 or K2O, so elemental P and K are not stored.
-# Some plots have no yield value.
-
-## NOT PROCESSED
-# Map sheet and Wheather sheet.
-# Phenology stage names.
-# Phosphorus and potassium product rates (superphosphate, potassium chloride, SCT). The cells do not give an oxide percentage.
-# The 2013 Francisco Villa phosphorus cell is a dash.
-
-
 carob_script <- function(path) {
 
 "
@@ -30,6 +8,14 @@ Maize experiment with increasing rates of nitrogen to develop a calibration for 
 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Tlaxcala.
 "
+
+	notes <- "
+	Maize N-rate trials for GreenSeeker calibration in Tlaxcala, Mexico; approximate municipality centroids imputed.
+	Yield is kg/ha at 14% moisture; some plots have blank yield in raw sheets; TSP, SSP, DAP, and KCl converted to elemental P and K.
+	Huamantla preplant irrigation date parsed alongside \"irrigation tip\" note; NDVI readings stored in long table.
+	MISSING: harvest_date (not reported in workbooks).
+	NOT PROCESSED: map sheet, Wheather sheet (no weather data parsed), phenology stage names.
+	"
 
 	uri <- "hdl:11529/10548715"
 	group <- "agronomy"
@@ -329,13 +315,13 @@ This experiments were established with different rates of nitrogen in order to g
 	if (all(is.na(d$land_prep_method))) d$land_prep_method <- NULL
 	if (all(is.na(d$irrigation_dates))) d$irrigation_dates <- NULL
 	if (all(is.na(d$planting_date))) d$planting_date <- NULL
+	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
+	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
 	long <- do.call(rbind, long_list)
 	if (is.null(long) || nrow(long) == 0) {
 		d$record_id <- NULL
-	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
-	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
-		carobiner::write_files(path, meta, d)
+		carobiner::write_files(path, meta, d, notes=notes)
 	} else {
-		carobiner::write_files(path, meta, d, long=long)
+		carobiner::write_files(path, meta, d, long=long, notes=notes)
 	}
 }

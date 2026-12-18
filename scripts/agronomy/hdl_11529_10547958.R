@@ -1,48 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Paper: Islam et al. 2019 (doi:10.1016/j.fcr.2019.04.005), 8 districts; Purnea rice 4.17 (RW), 4.3 t/ha (RM); data mean 4.3.
-# On-farm, farmers as replicates: CT puddled transplanted (T1), ZT direct seeded (T3), unpuddled transplanted (T4) rice.
-# 17 workbooks (5 nodes, 2014-2017): 715 plots in 290 fields; sheets joined on workbook and row order (plot sizes agree in all sheets).
-# Empty sheets: water ponding, weeds/pests/diseases, soil analysis, kernel weights, general notes.
-# Irrigation events (date, start and end time) in the long table; costs from the sheets' INR/ha columns.
-
-## ISSUES
-# 2017 Katheli and Dogachi management sheets are 2016 copies (irrigation times identical to the minute); Puranigarel partly.
-# Rows identical to the same row of the previous year (dates ignored; whole sheet if >80%) set NA: fertilizer, irrigation, weeding, herbicide.
-# 2017 Puranigarel straw and 2017 Dogachi/Puranigarel/Tikapatti rainfall equal 2016; not used.
-# 2017 Puranigarel phenology sheet has 2016 dates (not updated); dates set NA. Farmer names shift in rows 25-30; plot sizes agree.
-# Pesticide cost header says Tk/ha in some workbooks (Bangladesh template); taken as INR/ha.
-# Some serial dates are day-month swapped; swapped back when closer to the column's text dates or to May-Dec.
-# Treatment numbers differ in 2014 (T4 = ZTDSR); establishment taken from the treatment code instead.
-# "ZT" (2016) assigned by treatment number (T3 DSR, T4 UPTPR); "FP" taken as T1. Check.
-# 2016 Udaynagar farmers 3-21 lie near 25.55N 87.23E, ~40 km from other Udaynagar fields; kept.
-# 101 plots (2014, 2015 Puranigarel, some 2015-17 fields) without coordinates; node mean used.
-# Paper: five 6 m2 quadrats, sun-dried, 12% moisture; data: five 1.2 m2 samples. yield_moisture 12.
-# 2017 grain sheets (except Puranigarel) have biomass in the straw column; straw left NA there.
-# Straw and biomass are sun-dried, stored as dmy_residue and dmy_total; not oven-dry.
-# Plant counts per m of row: plants or hills not stated; stored as plant_density.
-# Rainfall: blank days left out (no rain or not recorded?); Oct-Dec columns left out (year unclear).
-# 4 plots with planting date but yield 0 (failure?); kept. Yield 0 on otherwise empty rows set NA.
-# Likely data errors kept: N up to 460 kg/ha on small 2017 Puranigarel/Udaynagar plots; flowering after maturity (2 plots).
-# Five grain sample weights per plot not stored (long-table key clash with plant counts). Add?
-# Rows without treatment and 103 plots without any measurement dropped; 48 plots without yield kept.
-
 ## NEW VARIABLES
 # stubble_height: height of rice stubble left in the plot, cm (checked: stubble, residue, plant_height, cut)
-
-## NOT PROCESSED
-# Labour and time columns of all operation sheets (no terminag variable for land preparation or harvest labour); product prices.
-# Land preparation fuel (L/ha) and threshing cost (mostly empty).
-# Site sheet: previous seasons' fertilizer, manure and yields (farmer recall); land type and soil problem empty.
-# Phenology sheet: 100% emergence date, row/broadcast flag (all 1), calculated DAS columns.
-# Fertilizer, irrigation, pesticide sheets: calculated totals (recomputed here from the applications).
-# Irrigation: area irrigated, container filling times, pump discharge (inputs of the authors' ha-cm, which is used).
-# Biomass samples sheet: layouts shift between workbooks; straw and biomass taken from the grain sheet.
-# Grain sheet: five sample weights (g/1.2 m2), harvest index (computed).
-# Harvest operations: dates (harvest date from phenology sheet used) and threshing implement.
-# Output price sheet: straw price (INR/kg). "Julian Days" sheets (lookup tables).
 
 carob_script <- function(path) {
 
@@ -53,6 +13,48 @@ Long-term farmers’ participatory researchers managed trails aimed to improve t
 1.	Understand farmer circumstances with respect to cropping systems, natural and economic resources base, livelihood strategies, and capacity to bear risk and undertake technological innovation.
 2.	Develop with farmers more productive and sustainable technologies that are resilient to climate risks and profitable for small holders.
 3.	Facilitate widespread adoption of sustainable, resilient, and more profitable farming systems.
+"
+
+issues <- "
+	2017 Katheli and Dogachi management sheets are 2016 copies (irrigation times identical to the minute); Puranigarel partly.
+	Rows identical to the same row of the previous year (dates ignored; whole sheet if >80%) set NA: fertilizer, irrigation, weeding, herbicide.
+	2017 Puranigarel straw and 2017 Dogachi/Puranigarel/Tikapatti rainfall equal 2016; not used.
+	2017 Puranigarel phenology sheet has 2016 dates (not updated); dates set NA. Farmer names shift in rows 25-30; plot sizes agree.
+	Pesticide cost header says Tk/ha in some workbooks (Bangladesh template); taken as INR/ha.
+	Some serial dates are day-month swapped; swapped back when closer to the column's text dates or to May-Dec.
+	Treatment numbers differ in 2014 (T4 = ZTDSR); establishment taken from the treatment code instead.
+	\"ZT\" (2016) assigned by treatment number (T3 DSR, T4 UPTPR); \"FP\" taken as T1. Check.
+	2016 Udaynagar farmers 3-21 lie near 25.55N 87.23E, ~40 km from other Udaynagar fields; kept.
+	101 plots (2014, 2015 Puranigarel, some 2015-17 fields) without coordinates; node mean used.
+	Paper: five 6 m2 quadrats, sun-dried, 12% moisture; data: five 1.2 m2 samples. yield_moisture 12.
+	2017 grain sheets (except Puranigarel) have biomass in the straw column; straw left NA there.
+	Straw and biomass are sun-dried, stored as dmy_residue and dmy_total; not oven-dry.
+	Plant counts per m of row: plants or hills not stated; stored as plant_density.
+	Rainfall: blank days left out (no rain or not recorded?); Oct-Dec columns left out (year unclear).
+	4 plots with planting date but yield 0 (failure?); kept. Yield 0 on otherwise empty rows set NA.
+	Likely data errors kept: N up to 460 kg/ha on small 2017 Puranigarel/Udaynagar plots; flowering after maturity (2 plots).
+	Five grain sample weights per plot not stored (long-table key clash with plant counts). Add?
+	Rows without treatment and 103 plots without any measurement dropped; 48 plots without yield kept.
+"
+
+notes <- "
+	Paper: Islam et al. 2019 (doi:10.1016/j.fcr.2019.04.005), 8 districts; Purnea rice 4.17 (RW), 4.3 t/ha (RM); data mean 4.3.
+	On-farm, farmers as replicates: CT puddled transplanted (T1), ZT direct seeded (T3), unpuddled transplanted (T4) rice.
+	17 workbooks (5 nodes, 2014-2017): 715 plots in 290 fields; sheets joined on workbook and row order (plot sizes agree in all sheets).
+	Empty sheets: water ponding, weeds/pests/diseases, soil analysis, kernel weights, general notes.
+	Irrigation events (date, start and end time) in the long table; costs from the sheets' INR/ha columns.
+
+	NOT PROCESSED
+	Labour and time columns of all operation sheets (no terminag variable for land preparation or harvest labour); product prices.
+	Land preparation fuel (L/ha) and threshing cost (mostly empty).
+	Site sheet: previous seasons' fertilizer, manure and yields (farmer recall); land type and soil problem empty.
+	Phenology sheet: 100% emergence date, row/broadcast flag (all 1), calculated DAS columns.
+	Fertilizer, irrigation, pesticide sheets: calculated totals (recomputed here from the applications).
+	Irrigation: area irrigated, container filling times, pump discharge (inputs of the authors' ha-cm, which is used).
+	Biomass samples sheet: layouts shift between workbooks; straw and biomass taken from the grain sheet.
+	Grain sheet: five sample weights (g/1.2 m2), harvest index (computed).
+	Harvest operations: dates (harvest date from phenology sheet used) and threshing implement.
+	Output price sheet: straw price (INR/kg). \"Julian Days\" sheets (lookup tables).
 "
 
 	uri <- "hdl:11529/10547958"
@@ -436,5 +438,5 @@ Long-term farmers’ participatory researchers managed trails aimed to improve t
 	d$file <- NULL
 	d$row <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong, wth=wth)
+	carobiner::write_files(path, meta, d, long=dlong, wth=wth, issues=issues, notes=notes)
 }

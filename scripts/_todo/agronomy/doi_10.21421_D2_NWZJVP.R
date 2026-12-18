@@ -1,29 +1,12 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Station rice trial (SRI) of six actinomycetes (CAI-13, CAI-85, CAI-93, CAI-140, CAI-155, KAI-180), a consortia, and an uninoculated control on ICRISAT field B1, Patancheru, India. RCBD; plots 10 m x 7.5 m; 25 cm x 25 cm spacing; irrigated = TRUE (inoculum applied with irrigation).
-# Grain, shoot, and dry matter are in g/m2 (x10 -> kg/ha). Shoot + grain = dry matter -> dry basis (yield_isfresh = FALSE, yield_moisture = 0). Shoot is mapped to dmy_residue; 1000-seed weight to seed_weight; SPAD to SPAD.
-# Harvest rhizosphere soil (0-15 cm, reps 1-3) is merged onto d: soil_SOC (%), soil_N_total and soil_P (ppm = mg/kg), soil_MBC and soil_MBN (ug/g), dehydrogenase (ug TPF g-1 24 h-1).
-# Root measurements by depth (0-15 and 15-30 cm) are stored in the long table linked via record_id.
-# Estimated ICRISAT Patancheru coordinates (17.511, 78.275) added with geo_from_source = FALSE and geo_uncertainty = 2000 m.
-
-## ISSUES
-# No season/year, variety name, fertilizer rates, or planting/harvest dates in the files.
-# Four yield-file rows have missing grain/shoot/dry matter (CAI-140 rep 2, KAI-180 rep 1, Consortia rep 1, Control rep 3); kept as recorded (NA yield).
-# "No of tillers" has no stated unit (values 430-705 match tillers/m2 in sister dataset LYDOZ7; stored as tillers_).
-# Replicate 4 has no soil measurements; one soil N value is missing.
-
-## NOT PROCESSED
-# Effect of salinity, pH, temperature and Fungi.xlsx: in vitro tolerance assays of isolates.
-# Metadata docx files: documentation used to verify units.
-
 ## NEW VARIABLES
-# tillers_: tiller count as recorded (likely per m2; unit not stated in source).
-# panicles_plant_: panicles per plant.
-# dehydrogenase_: soil dehydrogenase activity (ug TPF g-1 soil 24 h-1).
-# root_length_: root length per area (m/m2).
-# root_volume_: root volume per area (cm3/m2).
+# tillers: tiller count as recorded (likely per m2; unit not stated in source).
+# panicles_plant: panicles per plant.
+# dehydrogenase: soil dehydrogenase activity (ug TPF g-1 soil 24 h-1).
+# root_length: root length per area (m/m2).
+# root_volume: root volume per area (cm3/m2).
 
 
 carob_script <- function(path) {
@@ -32,6 +15,22 @@ carob_script <- function(path) {
 Data on evaluation of Streptomyces strains isolated from herbal vermi compost for their plant growth-promotion traits in Rice
 
 This dataset contains, Actinomycetes (CAI-13, CAI-85, CAI-93, CAI-140, CAI-155 and KAI-180) were evaluated for production of PGP traits including siderophore, chitinase, cellulase, lipase, protease, hydrocyanic acid (HCN) and indole acetic acid (IAA) and β-1,3-glucanase. Siderophore production was estimated as per the protocol. The field experiment was conducted as with a medium duration rice variety at ICRISAT. The experiment was conducted in randomized complete block design (RCBD) with three replications and subplot sizes of 10 m × 7.5 m. Rice was grown by the system of rice intensification (SRI) method. The 12-day-old single rice seedlings were uprooted from the nursery and the roots were dipped in the respective actinomycete broth (containing 108 CFU/ ml) for 45 min and transplanted at a row-to row and a plant-to-plant spacing of 25 cm. The actinomycetes (1000 ml; 108 CFU/ mL) were applied once in two weeks until the flowering stage along with the irrigation. observed for plant height (cm), total tillers, total panicles (per plant), panicle length (cm), filled grain number and weight (g), SPAD reading, stover yield, grain yield, total dry matter and 1000 grain weight. Root samples were also collected from 0–15 and 15–30 cm soil profile and analyzed for root length volume and dry weight Soil samples were collected from 0–15 cm soil profile, at harvest, and analyzed for soil chemistry and biological traits.        Experiment location on Google Map
+"
+
+issues <- "
+	\"No of tillers\" has no stated unit (values 430-705 match tillers/m2 in sister dataset LYDOZ7; kept as tillers).
+"
+
+notes <- "
+	SRI rice trial of six actinomycetes, a consortium, and control on ICRISAT field B1, Patancheru, RCBD (10 x 7.5 m, 25 x 25 cm, irrigated).
+	Grain, shoot, and total dry matter converted from g/m2 to kg/ha on a dry basis (Shoot + Grain = Dry matter; yield_moisture = 0).
+	Harvest rhizosphere soil (0-15 cm, reps 1-3; rep 4 NA, one soil N missing) merged onto d; root depth profile (0-15, 15-30 cm) in long.
+	Four yield-file rows have missing grain/shoot/dry matter (kept with NA yield).
+	ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m) assigned.
+	MISSING
+	Season/year, variety name, fertilizer rates, and planting/harvest dates are not reported in the files.
+	NOT PROCESSED
+	Effect of salinity, pH, temperature and Fungi.xlsx: in vitro tolerance assays of isolates.
 "
 
 	uri <- "doi:10.21421/D2/NWZJVP"
@@ -82,8 +81,8 @@ This dataset contains, Actinomycetes (CAI-13, CAI-85, CAI-93, CAI-140, CAI-155 a
 		plant_spacing = 25,
 		irrigated = TRUE,
 		plant_height = as.numeric(r[["Plant height"]]),
-		tillers_ = as.numeric(r[["No of tillers"]]),
-		panicles_plant_ = as.numeric(r$Panicles),
+		tillers = as.numeric(r[["No of tillers"]]),
+		panicles_plant = as.numeric(r$Panicles),
 		panicle_length = as.numeric(r[["Panicle length"]]),
 		SPAD = as.numeric(r$SPAD),
 		seed_weight = as.numeric(r[["Thousand seed weight"]]),
@@ -107,7 +106,7 @@ This dataset contains, Actinomycetes (CAI-13, CAI-85, CAI-93, CAI-140, CAI-155 a
 		soil_SOC = as.numeric(r1[["Organic carbon"]]),
 		soil_MBC = as.numeric(r1[["Microbial boimass C"]]),
 		soil_MBN = as.numeric(r1[["Microbial boimass N"]]),
-		dehydrogenase_ = as.numeric(r1$Dehydrogenase)
+		dehydrogenase = as.numeric(r1$Dehydrogenase)
 	)
 	d <- merge(d, s, by=c("seed_treatment", "rep"), all.x=TRUE, sort=FALSE)
 	d <- d[order(d$record_id), ]
@@ -121,12 +120,12 @@ This dataset contains, Actinomycetes (CAI-13, CAI-85, CAI-93, CAI-140, CAI-155 a
 		record_id = d$record_id[match(rkey, dkey)],
 		depth_top = as.numeric(sub("-.*", "", depth)),
 		depth_bottom = as.numeric(sub(".*-", "", depth)),
-		root_length_ = as.numeric(r2[["Root length"]]),
-		root_volume_ = as.numeric(r2[["Root volume"]]),
+		root_length = as.numeric(r2[["Root length"]]),
+		root_volume = as.numeric(r2[["Root volume"]]),
 		# Abstract states root dry weight; g/m2 * 10 -> kg/ha
 		dmy_roots = as.numeric(r2[["Root weight"]]) * 10
 	)
 	rownames(d) <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

@@ -1,17 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Missing P_fertilizer and S_fertilizer are filled with 0; verify whether NAs are zero-input controls or unknown amounts.
-# Fertilizer calculations reference d1 after merge() into d; verify row alignment.
-
-## NOTES
-# Yield was derived from unshelled groundnut pod weight (kg/plot) converted to kg/ha; plots 5-8 are mostly empty.
-
-## NOT PROCESSED
-# nutrition.csv, production.csv, labour_income_and_assets.csv, and land_crops_and_livestock.csv (general farm/household data).
-
-
 carob_script <- function(path) {
 
 "
@@ -20,6 +9,18 @@ N2Africa diagnostic trial - Eastern Uganda, 2014, Season II
 N2Africa is to contribute to increasing biological nitrogen fixation and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project.
 
 The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries.
+"
+
+issues <- "
+	Missing P_fertilizer and S_fertilizer are filled with 0; verify whether NAs are zero-input controls or unknown amounts.
+	Fertilizer calculations reference d1 after merge() into d; verify row alignment.
+"
+
+notes <- "
+	Yield was derived from unshelled groundnut pod weight (kg/plot) converted to kg/ha; plots 5-8 are mostly empty.
+
+	NOT PROCESSED
+	nutrition.csv, production.csv, labour_income_and_assets.csv, and land_crops_and_livestock.csv (general farm/household data).
 "
 
 	uri <- "doi:10.25502/tnn1-sp31"
@@ -164,6 +165,6 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	d$crop <- "groundnut"
 	d$planting_date <- NA # not recorded
 	
- 	carobiner::write_files(path, meta, d)
+ 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 

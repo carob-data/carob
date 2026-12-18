@@ -1,14 +1,13 @@
 # R script for "carob"
 
-# ## ISSUES 
-
-#RH: perhaps we should capture more management variables 
-
-
 carob_script <- function(path) {
   
 "Farmer participatory on-farm trials with CA technologies comparing with farmers’ practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory alternative cropping systems trials were conducted comparing to existing systems and to find out suitable and more profitable cropping systems, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers. "
   
+issues <- "
+	RH: perhaps we should capture more management variables
+"
+
 	uri <- "hdl:11529/10547997"
 	group <- "agronomy"
 
@@ -139,5 +138,5 @@ carob_script <- function(path) {
 	dd$yield_isfresh <- as.numeric(NA) #needs to be checked
 	dd$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta, dd, path=path)
+	carobiner::write_files(meta, dd, path=path, issues=issues)
 }

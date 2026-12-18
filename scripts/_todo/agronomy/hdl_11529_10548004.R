@@ -1,21 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm maize and vegetable intercropping at Purnea, rabi 2015-16. The column ctry contains the state Bihar, not a country. dist is Purnea. geographicCoverage is empty.
-# gy and bm are t/ha. The Cost sheet names the companion column "Inter crop Yield (t/ha)". incy on the intercropping sheet is that yield. It is 0 on sole maize. Maize yield_part is grain. Coriander and red amaranth yield_part is leaves.
-# Coordinates are on the Cost sheet, on the same row as the node and farmer name. A latitude of 0 is empty. geo_from_source is TRUE where both coordinates are present. Treatment codes on the Cost sheet are not the same labels as the intercropping sheet, so fertilizer rates on the Cost sheet are not joined.
-# irri-cm is centimetres of irrigation, stored as mm. ds is an Excel date serial (origin 1899-12-30). The column ctry contains the state Bihar, not a country.
-
-## ISSUES
-# Plot size on the Cost sheet is often above 350 m2.
-# Biomass is not labeled fresh or dry, so it is stored in y_total.
-
-## NOT PROCESSED
-# Labor, fuel, costs, returns, BCR, energy, and emission columns.
-# Farmer names.
-
-
 carob_script <- function(path) {
 
 "
@@ -23,6 +8,15 @@ carob_script <- function(path) {
 
 Farmer participatory intercropping of leafy vegetables in maize, Purnea, Bihar, rabi 2015-16.
 "
+
+	notes <- "
+	On-farm maize and vegetable intercropping in Purnea, Bihar (2015-16); ctry cell lists Bihar rather than India.
+	Grain yield (gy), intercrop yield (incy, fresh leaves), and unlabeled biomass (bm -> y_total) converted from t/ha to kg/ha.
+	Coordinates come from Cost sheet (latitude 0 set to NA, district centroid imputed where missing); irri-cm converted to mm.
+	Cost sheet uses different treatment labels and larger plots (>350 m2), so Cost fertilizer rates are not joined.
+	MISSING: yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date (not joinable or not reported).
+	NOT PROCESSED: labor, fuel, costs, returns, BCR, energy, emission columns, and farmer names.
+	"
 
 	uri <- "hdl:11529/10548004"
 	group <- "agronomy"
@@ -140,5 +134,5 @@ Farmer participatory intercropping of leafy vegetables in maize, Purnea, Bihar, 
 	d$intercrops[is.na(d$intercrops)] <- "none"
 	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 15000)
 	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

@@ -1,44 +1,46 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# AfSIS Phase 1 multi-location diagnostic (nutrient omission) trials compiled by CIAT (Kihara et al. 2016,
-#   doi:10.1016/j.agee.2016.05.012).
-# To avoid duplicating the richer primary IITA site-season datasets already in scripts/agronomy/
-#   (0923_HJ Kasungu S1, 1135_HJ Kiberashi S1, 1154_HJ Koloko S1, 1219_HJ Kontela S1, 1355_HJ Nkhata Bay S2,
-#   1415_HJ Pampaida S1, 1446_HJ Sidindi S1, 1514_HJ Thuchila S1, 1554_HJ Thuchila S2), this script writes ONLY
-#   the non-overlapping site-seasons:
-#   - Finkolo S1 (Mali), Kandara S2 (Kenya), Nkhata Bay S1 (Malawi) — not published individually;
-#   - Mbinga S1 (Tanzania) and Sidindi S2 (Kenya) — primary IITA DOIs (1239_HJ, 1504_HJ) currently unavailable;
-#   - Thuchila S1 fields Thuc2009062 and Thuc2009151 — absent from 1514_HJ.
-# All 635 topsoil and subsoil lab wet-chemistry samples from this DOI are also published in
-#   scripts/soil_samples/doi_10.7910_DVN_C6DIIC.R.
-# Per 01. Dictonary.xls, TGrainYld_Uncorr and TStoverYld are observed dry weights in t/ha (yield_moisture = 0).
-# Topsoil wet chemistry (0-20 cm) from the companion CSV in this same DOI is averaged per FieldID and left-joined.
-
-## ISSUES
-# Sidindi S2 has 10 duplicate PlotIDs (one full-precision, one rounded); deduplicated keeping first occurrence.
-# Nkhata Bay S1 has swapped P and K values in raw NP/NK rows and NA rates in one field; N/P/K and secondary/
-#   micronutrient/lime/manure rates are assigned from TrtDesc per Kihara et al. (2016) Table 2.
-# Total_Nitrogen at Kandara (0.94-4.72%, impossible soil C:N ~1.5 vs Acidified_N 0.35-0.71%) is corrupted
-#   upstream and set to NA.
-# Several m3.P values (> 200 mg/kg) exceed terminag's soft upper bound for soil_P; kept as reported.
-# Raw Flat/Flong are missing or 0 for some Kandara, Sidindi, and Thuchila fields; filled with site centroids
-#   (geo_from_source = FALSE).
-
-## MISSING
-# harvest_date: not reported in this compilation; only trial year is known (planting_date = YYYY).
-
-## NOT PROCESSED
-# Overlapping site-seasons already covered by scripts/agronomy/doi_10.25502_20180814_*_HJ.R (Kasungu S1,
-#   Kiberashi S1, Koloko S1, Kontela S1, Nkhata Bay S2, Pampaida S1, Sidindi S1, Thuchila S1 [29 fields], Thuchila S2).
-# TGrainYld_Adj and TStoverYld_Adj (plant-count-adjusted yields); ExBas (redundant sum of ExNa+ExCa+ExMg+ExK);
-#   Acidified_N (retained Acidified_Carbon as soil_SOC); subsoil wetchem rows (in soil_samples/doi_10.7910_DVN_C6DIIC.R).
-
 carob_script <- function(path) {
 
 "
 Omission trials conducted in 5 countries under AfSIS Phase 1 under CIAT
+"
+
+issues <- "
+	Sidindi S2 has 10 duplicate PlotIDs (one full-precision, one rounded); deduplicated keeping first occurrence.
+	Nkhata Bay S1 has swapped P and K values in raw NP/NK rows and NA rates in one field; N/P/K and secondary/
+	  micronutrient/lime/manure rates are assigned from TrtDesc per Kihara et al. (2016) Table 2.
+	Total_Nitrogen at Kandara (0.94-4.72%, impossible soil C:N ~1.5 vs Acidified_N 0.35-0.71%) is corrupted
+	  upstream and set to NA.
+	Several m3.P values (> 200 mg/kg) exceed terminag's soft upper bound for soil_P; kept as reported.
+	Raw Flat/Flong are missing or 0 for some Kandara, Sidindi, and Thuchila fields; filled with site centroids
+	  (geo_from_source = FALSE).
+"
+
+notes <- "
+	AfSIS Phase 1 multi-location diagnostic (nutrient omission) trials compiled by CIAT (Kihara et al. 2016,
+	  doi:10.1016/j.agee.2016.05.012).
+	To avoid duplicating the richer primary IITA site-season datasets already in scripts/agronomy/
+	  (0923_HJ Kasungu S1, 1135_HJ Kiberashi S1, 1154_HJ Koloko S1, 1219_HJ Kontela S1, 1355_HJ Nkhata Bay S2,
+	  1415_HJ Pampaida S1, 1446_HJ Sidindi S1, 1514_HJ Thuchila S1, 1554_HJ Thuchila S2), this script writes ONLY
+	  the non-overlapping site-seasons:
+	  - Finkolo S1 (Mali), Kandara S2 (Kenya), Nkhata Bay S1 (Malawi) — not published individually;
+	  - Mbinga S1 (Tanzania) and Sidindi S2 (Kenya) — primary IITA DOIs (1239_HJ, 1504_HJ) currently unavailable;
+	  - Thuchila S1 fields Thuc2009062 and Thuc2009151 — absent from 1514_HJ.
+	All 635 topsoil and subsoil lab wet-chemistry samples from this DOI are also published in
+	  scripts/soil_samples/doi_10.7910_DVN_C6DIIC.R.
+	Per 01. Dictonary.xls, TGrainYld_Uncorr and TStoverYld are observed dry weights in t/ha (yield_moisture = 0).
+	Topsoil wet chemistry (0-20 cm) from the companion CSV in this same DOI is averaged per FieldID and left-joined.
+
+	MISSING
+	harvest_date: not reported in this compilation; only trial year is known (planting_date = YYYY).
+
+	NOT PROCESSED
+	Overlapping site-seasons already covered by scripts/agronomy/doi_10.25502_20180814_*_HJ.R (Kasungu S1,
+	  Kiberashi S1, Koloko S1, Kontela S1, Nkhata Bay S2, Pampaida S1, Sidindi S1, Thuchila S1 [29 fields], Thuchila S2).
+	TGrainYld_Adj and TStoverYld_Adj (plant-count-adjusted yields); ExBas (redundant sum of ExNa+ExCa+ExMg+ExK);
+	  Acidified_N (retained Acidified_Carbon as soil_SOC); subsoil wetchem rows (in soil_samples/doi_10.7910_DVN_C6DIIC.R).
 "
 
 	uri <- "doi:10.7910/DVN/C6DIIC"
@@ -177,5 +179,5 @@ Omission trials conducted in 5 countries under AfSIS Phase 1 under CIAT
 	d$yield_moisture <- 0
 	d$yield_isfresh <- FALSE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

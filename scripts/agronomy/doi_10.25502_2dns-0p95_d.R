@@ -1,19 +1,21 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Omission-trial N, P, and K rates are not in the files (treatments are Control, PK, NK, NP, NPK, and hNPK).
-
-## NOTES
-# Previous-season management history (E1) fertilizer/OM columns were not mapped to current-season plots.
-# Soil total N (%) converted to mg/kg in soil_N_total; grain yield is adjusted to 14% moisture.
-
 carob_script <- function(path) {
 
 "
 EiA, Sasakawa Africa Association (SAA) Nigeria Use Case, Nutrient Omission Trials (NOTs) for Maize in Benue State, Nigeria
 
 The objective of the EiA SAA Nigeria Use Case is to combine 3 fertilizer recommendation tools (AKILIMO for cassava, Nutrient Expert (NE) for maize and Rice Advice for rice) in one interface. Following the request of the “demand partner” Sasakwa Africa Association (SAA), Nigeria, the decision support tools (DSTs) for fertilizer will be combined with advice on the planting or sowing windows.
+"
+
+issues <- "
+	Omission-trial N, P, and K rates are not in the files (treatments are Control, PK, NK, NP, NPK, and hNPK).
+"
+
+notes <- "
+	Previous-season management history (E1) fertilizer/OM columns were not mapped to current-season plots.
+	Soil total N (%) converted to mg/kg in soil_N_total; grain yield is adjusted to 14% moisture.
 "
 
 	uri <- "doi:10.25502/2dns-0p95/d"
@@ -159,5 +161,5 @@ The objective of the EiA SAA Nigeria Use Case is to combine 3 fertilizer recomme
 	d$crop_rotation <- tolower(d$crop_rotation)
 	d$intercrops <- tolower(d$intercrops)
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

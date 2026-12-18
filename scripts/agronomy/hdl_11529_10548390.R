@@ -1,10 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Some files have not been processed because the fertilizer rate information is missing.
-
-
 carob_script <- function(path) {
 
 "
@@ -13,6 +9,10 @@ Ethiopia Performance Trials 2016
 Performance trials (N=52) in two zones (West Shewa and Jimma) in Ethiopia. Trials comprise four nutrient management treatments, namely control with zero fertilizer; and three fertilizer recommendations to achieve the same target yield based on regional fertilizer recommendation, a Nutrient Expert (IPNI software) based recommendation and a soil-test NE based recommendation.  Trials were conducted on-farm with four plots per farm. Observations include biomass and grain yields, as well as pre-sowing pH, nitrogen and phosphorus levels. Some N & K data are missing.
 "
 
+
+issues <- "
+	Some files have not been processed because the fertilizer rate information is missing.
+"
 
 	uri <- "hdl:11529/10548390"
 	group <- "agronomy"
@@ -246,6 +246,6 @@ Performance trials (N=52) in two zones (West Shewa and Jimma) in Ethiopia. Trial
 	d$longitude[r] <- woreda_pt$lon[i[r]]
 	d$latitude[r]  <- woreda_pt$lat[i[r]]
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }
 

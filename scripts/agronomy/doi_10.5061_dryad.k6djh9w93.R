@@ -1,22 +1,23 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# yield was given from 6 samples selected per plot but the plot size was not given resulting in NA's from yield.
-# NA from intercrops arising after binding d1 and d2
-# germination rate had out of bounds values
-# 1 record with harvest_date within 45 days of planting_date 
-# The harvest date for one record was recorded as 137 days from 1900, resulting in a date warning
-# Basal NPS  (19-38-7) rate for maize was not reported
-# For common bean: no fertilizer information given
-# The dataset contains 5 ADM4 locations (kebeles/villages) within three ADM3 locations. However, coordinates are available only at ADM3 level, resulting in duplicate coordinates for villages within the same district. This results in warning: "duplicate coordinates: fewer coordinates than locations".
-
 carob_script <- function(path) {
 
 "
 Role of sustainable agricultural intensification in food and nutrition security of smallholder subsistence farmers: Evidence from cereal legume intercropping in Eastern Ethiopia
 
 This data set is a biological data generated through field experimentation on cereal legume intercropping. In general, the contents of the data set are type of treatment (experimental materials), site of experiment, biomass and grain yields, etc. There is no legal and ethical issues related to this data set and its process of generation. The data can be re-used with proper acknowledgement of the authors. 
+"
+
+issues <- "
+	yield was given from 6 samples selected per plot but the plot size was not given resulting in NA's from yield.
+	NA from intercrops arising after binding d1 and d2
+	germination rate had out of bounds values
+	1 record with harvest_date within 45 days of planting_date
+	The harvest date for one record was recorded as 137 days from 1900, resulting in a date warning
+	Basal NPS  (19-38-7) rate for maize was not reported
+	For common bean: no fertilizer information given
+	The dataset contains 5 ADM4 locations (kebeles/villages) within three ADM3 locations. However, coordinates are available only at ADM3 level, resulting in duplicate coordinates for villages within the same district. This results in warning: \"duplicate coordinates: fewer coordinates than locations\".
 "
 
 	uri <- "doi:10.5061/dryad.k6djh9w93"
@@ -124,5 +125,5 @@ This data set is a biological data generated through field experimentation on ce
 	d$yield <- NA
 	d$yield_part <- "grain"
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }

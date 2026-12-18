@@ -2,15 +2,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-## The location is mixed up in d2 and confusing. Some places were referred as adm2 yet were supposed to be in adm3
-# Some plot records (VBAA names) have no match in the technology evaluation file; those have only the
-#   district and are georeferenced at the district level with a large geo_uncertainty.
-# plant_height ranges to 160 cm; high but possible for climbing beans. Left as recorded.
-# The village Kikombwe and its ward (Lyamugugwe) and the ward Hasanga (Ichenjezya) and the ward
-#   Bonde la Usangu (Lusungo) were not found in GeoNames or GADM; coarser fallbacks are used.
-
-
 carob_script <- function(path) {
 
 "
@@ -18,6 +9,15 @@ Technology and bean performance assessment
 
 These datasets contained technology and plant performance assessment for mother demos established in 2017 in Southern highlands of Tanzania. The assessment was done before grain harvest, so farmers had a good experience on the performance of each technology tested and so the researchers from bean department of TARI Uyole.
 "
+issues <- "
+	The location is mixed up in d2 and confusing. Some places were referred as adm2 yet were supposed to be in adm3
+	Some plot records (VBAA names) have no match in the technology evaluation file; those have only the
+	  district and are georeferenced at the district level with a large geo_uncertainty.
+	plant_height ranges to 160 cm; high but possible for climbing beans. Left as recorded.
+	The village Kikombwe and its ward (Lyamugugwe) and the ward Hasanga (Ichenjezya) and the ward
+	  Bonde la Usangu (Lusungo) were not found in GeoNames or GADM; coarser fallbacks are used.
+"
+
 	uri <- "doi:10.7910/DVN/DVHHTU"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -208,5 +208,5 @@ These datasets contained technology and plant performance assessment for mother 
 	d$yield_isfresh <- NA
 
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }

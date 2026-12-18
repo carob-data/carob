@@ -1,40 +1,12 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm cassava seed comparison in Tanzania, study year 2020. About 102 plots; the CSV has many empty rows that were dropped.
-# FarmCat from the dictionary: CTRL = control, CSE = cassava seed entrepreneur, QDSR = quality declared seed (root farmers). The title's "certified vs recycled" wording is not how the codes are defined, so the dictionary labels were used.
-# FRY is fresh root yield, t/ha, converted x1000 to kg/ha. It does not match tRwt_kg / plot_size (correlation about 0.3; median FRY 19.5 t/ha vs about 0.13 t/ha from plot weight and area), so plot weight was not used as yield.
-# uMFRY_CBSD is unmarketable fresh root yield (t/ha) from CBSD root necrosis. yield_marketable = (FRY - uMFRY_CBSD) x 1000 when that difference is >= 0.
-# plot_size is m2 (dictionary: "mteres squared"). Many plots are larger than the plot_area maximum of 350 m2; values were left as recorded.
-# StpAcre is stems per acre. stem_density = StpAcre / 0.4046863.
-# Avg_psh is in the same range as MaxSh_cm, so it was used as plant_height in cm.
-# Coordinates and altitude are in the file. Shinyanya was spelled Shinyanga (the same region is also spelled correctly in the file).
-# Region "Ruaha" with District Newala (-10.7445, 39.2936) corrected to adm1 "Mtwara". Missing coordinates for Kurusanga, Bunda District (Mara) filled with Bunda centroid (-2.0500, 33.8667, geo_from_source = FALSE).
-
-## ISSUES
-# What CTRL, CSE and QDSR mean in the certified-vs-recycled contrast is only the dictionary text above.
-# tRwt_kg, plot_size and FRY do not reconcile. Plot area may not be the harvested area.
-# One form puts Golomoti-style issues aside: district "Mtwara Rural" has a trailing space, fixed with trimws.
-# Age (0-30) has no unit.
-# N/P/K and irrigation are not reported. planting_date is the study year 2020 only.
-# Disease and mite scores were not checked against a published 1-5 or percent scale. Some incidence values may exceed 100.
-
-## NOT PROCESSED
-# Age: unit not stated.
-# tRwt_kg, Tnr, tSwt_kg, tNo_shoots: plot totals that do not reconcile with FRY and plot_size.
-# MaxSh_cm, AveExsh_cm: other height summaries; Avg_psh used as plant height.
-# AvShtppt: average shoots per plant.
-# StpAcre was converted to stem_density. CuttpAcre is cuttings per acre; AvgCutph (per hectare) was kept instead.
-# r2Inc, r3Inc: components of tCBSDinc (r2Inc+r3Inc). The total incidence was kept.
-# ID, FarmerID: identifiers. FarmerID is not a household survey id in a useful cleaned form (mixed with the seed class).
-# AEZone codes SZ, EZ, WLZ, ELZ: kept as ae_zone_ (see NEW VARIABLES).
-# data_dictionary.csv.
-
 ## NEW VARIABLES
-# ae_zone_: AEZone code (SZ, EZ, WLZ, ELZ). The dictionary expands these only as "agro-ecological zone".
-# cuttings_per_ha_: AvgCutph.
-# cgm_severity_, cgm_incidence_: cassava green mite score and incidence as recorded (incidence looks like a percent, so it was not stored as pest_incidence).
+# ae_zone: agro-ecological zone code (SZ, EZ, WLZ, ELZ).
+# cuttings_per_ha: cassava cuttings per hectare (AvgCutph).
+# cgm_severity: cassava green mite severity score (1-5 scale).
+# cgm_incidence: cassava green mite incidence (%).
+# tissue: plant organ assessed for disease in long table (leaf or root).
 
 
 carob_script <- function(path) {
@@ -43,6 +15,25 @@ carob_script <- function(path) {
 Cassava Yield Study, Certified seed vs recycled seed performance 2020
 
 Evaluation of yield benefits of certified cassava seed.
+"
+
+issues <- "
+	tRwt_kg, plot_size, and FRY do not reconcile (plot_size may not be harvested area; FRY used as yield).
+	Age (0-30) has no stated unit and was omitted.
+	Disease and mite scoring scales are not stated in the dictionary (values 2-4.74 severity, 0-100 incidence).
+"
+
+notes <- "
+	On-farm cassava seed-class comparison in Tanzania, 2020 (~102 plots; empty CSV rows dropped).
+	FarmCat dictionary labels used for seed_source (CTRL = control, CSE = cassava seed entrepreneur, QDSR = quality declared seed).
+	FRY converted from t/ha to kg/ha; yield_marketable = (FRY - uMFRY_CBSD) * 1000 (>= 0); StpAcre / 0.4046863 -> stem_density; Avg_psh -> plant_height (cm).
+	Region \"Shinyanya\" fixed to Shinyanga; \"Ruaha\" (Newala district) fixed to Mtwara; missing Bunda coordinates filled with Bunda centroid (-2.0500, 33.8667; geo_from_source = FALSE).
+	plot_size values above 350 m2 kept as recorded.
+	MISSING
+	N/P/K fertilizer, irrigated, yield_moisture, and exact planting/harvest dates (year 2020 only) are not reported.
+	NOT PROCESSED
+	Age (unit unstated); tRwt_kg, Tnr, tSwt_kg, tNo_shoots (plot totals that do not reconcile with FRY/plot_size).
+	MaxSh_cm, AveExsh_cm, AvShtppt (alternative height/shoot summaries); CuttpAcre (AvgCutph kept); r2Inc, r3Inc (components of tCBSDinc); ID, FarmerID.
 "
 
 	uri <- "doi:10.25502/0f9j-vb11/d"
@@ -107,15 +98,15 @@ Evaluation of yield benefits of certified cassava seed.
 		variety = trimws(r$Cultivar),
 		seed_source = cls,
 		treatment = paste(trimws(r$Cultivar), cls),
-		ae_zone_ = trimws(r$AEZone),
+		ae_zone = trimws(r$AEZone),
 		plot_area = num(r$plot_size),
 		yield = fry * 1000,
 		yield_marketable = market,
 		plant_height = num(r$Avg_psh),
 		stem_density = num(r$StpAcre) / 0.4046863,
-		cuttings_per_ha_ = num(r$AvgCutph),
-		cgm_severity_ = as.character(num(r$CGM_sev)),
-		cgm_incidence_ = num(r$CGMinc),
+		cuttings_per_ha = num(r$AvgCutph),
+		cgm_severity = as.character(num(r$CGM_sev)),
+		cgm_incidence = num(r$CGMinc),
 		crop = "cassava",
 		yield_part = "roots",
 		yield_isfresh = TRUE,
@@ -128,11 +119,11 @@ Evaluation of yield benefits of certified cassava seed.
 	d$trial_id <- as.character(as.integer(as.factor(paste(d$adm2, d$location, "2020"))))
 
 	long <- rbind(
-		data.frame(record_id=d$record_id, disease="cassava mosaic", disease_severity=as.character(num(r$CMD_sev)), disease_incidence=as.character(num(r$CMDinc)), tissue_="leaf"),
-		data.frame(record_id=d$record_id, disease="cassava brown streak", disease_severity=as.character(num(r$CBSDsev)), disease_incidence=as.character(num(r$LCBSDinc)), tissue_="leaf"),
-		data.frame(record_id=d$record_id, disease="cassava brown streak", disease_severity=as.character(num(r$rCBSDsev)), disease_incidence=as.character(num(r$tCBSDinc)), tissue_="root")
+		data.frame(record_id=d$record_id, disease="cassava mosaic", disease_severity=as.character(num(r$CMD_sev)), disease_incidence=as.character(num(r$CMDinc)), tissue="leaf"),
+		data.frame(record_id=d$record_id, disease="cassava brown streak", disease_severity=as.character(num(r$CBSDsev)), disease_incidence=as.character(num(r$LCBSDinc)), tissue="leaf"),
+		data.frame(record_id=d$record_id, disease="cassava brown streak", disease_severity=as.character(num(r$rCBSDsev)), disease_incidence=as.character(num(r$tCBSDinc)), tissue="root")
 	)
 	long <- long[!(is.na(long$disease_severity) & is.na(long$disease_incidence)), ]
 
-	carobiner::write_files(path, meta, d, long=long)
+	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

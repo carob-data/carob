@@ -1,15 +1,16 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-#1. added new variables
-
 carob_script <- function(path) {
 
 "
 Biophysical and Socio-Economic Benefits of Contour Farming
 
 Contour farming with banks stabilization using fodder crops (trees and grass) was introduced and validated by Africa RISING researchers in Kongwa and Kiteto district. The technology involves the construction of Fanya chini (bank-below-ditch) along a contour on the upper edge of the field as the first line of defense to capture run-off entering the field, and Fanya juu (bank-over-ditches) is constructed along contours within the field to intercept run-off water. Food crops are grown in the alleys between the Fanya juus. Fodder trees ( e.g. Gliricidia sepium), grass fodder (e.g. Guatemala; Tripsacum spp), and/or cover crops can be planted on the banked soil to stabilize the ridges and provide multiple benefits to farmers. The benefits of this technology include the reduction of soil erosion and the loss of nutrients to rehabilitate land for crop production. In addition, it produces fodder and fuelwood from vegetation grown on the banks to diverse production and income sources as a risk mitigation and climate adaptation strategy. This dataset contains data collected to validate this technology with farmers.
+"
+
+issues <- "
+	1. added new variables
 "
 
 	uri <- "doi:10.7910/DVN/FJQ387"
@@ -109,6 +110,6 @@ Contour farming with banks stabilization using fodder crops (trees and grass) wa
 	d$soil_texture <- gsub("\u00A0", " ", d$soil_texture)
 	d$soil_texture <- trimws(d$soil_texture)	  
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }
 

@@ -1,14 +1,5 @@
 # R script for "carob"
 
-## ISSUES
-# Crop rotation treatments are not captured as an explicit column; paper suggests four years.
-# Soil properties from Table 1 of the publication are not yet added.
-# irrigated is set to FALSE without source confirmation.
-# Verify whether pigeon pea vs groundnut yield assignment in d2 matches the publication.
-
-## NOTES
-# Related to scripts/fertilizer/doi_10.7910_DVN_1A6WMD.R.
-
 carob_script <- function(path) {
 
 "Retaining crop residues in fields is a pathway to build SOM on smallholder farmers. The quality of crop residues can be improved through integrating more legume residues. This experiment assess the effect of legume residues from a doubled up system as compared to maize residues on rotational maize and N dynamics in the short term. In the long term, this can increase both quantity and quality of SOM"
@@ -23,6 +14,17 @@ carob_script <- function(path) {
 # continuous maize/pigeonpea intercrop (MZPP), 
 # continuous unfertilized maize (MZ-MZ).
 
+
+issues <- "
+	Crop rotation treatments are not captured as an explicit column; paper suggests four years.
+	Soil properties from Table 1 of the publication are not yet added.
+	irrigated is set to FALSE without source confirmation.
+	Verify whether pigeon pea vs groundnut yield assignment in d2 matches the publication.
+"
+
+notes <- "
+	Related to scripts/fertilizer/doi_10.7910_DVN_1A6WMD.R.
+"
 
 	uri <- "doi:10.7910/DVN/UJIPSW"
 	group <- "agronomy"
@@ -138,6 +140,6 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 

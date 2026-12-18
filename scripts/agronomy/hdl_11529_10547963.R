@@ -1,12 +1,13 @@
 # R script for "carob"
 
-## ISSUES
-# ZnSO4 product rate was not stored as Zn_fertilizer because the hydrate, and therefore the Zn fraction, is not given.
-
 carob_script <- function(path) {
    
 "Farmers participatory researchers managed long-term trails aimed to improve the productivity, profitability, and sustainability of smallholder agriculture in the EGP by activities carried out to address the objectives: 1. Understand farmer circumstances with respect to cropping systems, natural and economic resources base, livelihood strategies, and capacity to bear risk and undertake technological innovation. 2. Develop with farmers more productive and sustainable technologies that are resilient to climate risks and profitable for small holders. 3. Facilitate widespread adoption of sustainable, resilient, and more profitable farming systems. (2018-02-16) "
    
+issues <- "
+	ZnSO4 product rate was not stored as Zn_fertilizer because the hydrate, and therefore the Zn fraction, is not given.
+"
+
    uri <- "hdl:11529/10547963"
    group <- "agronomy"
    ff  <- carobiner::get_data(uri, path, group)
@@ -308,7 +309,7 @@ carob_script <- function(path) {
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
 
-   carobiner::write_files(path, meta, d)
+   carobiner::write_files(path, meta, d, issues=issues)
 }
 
 

@@ -1,14 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# unique(d) may drop replicate plots with identical site, treatment, and yield.
-# Most geocoded locations have NA geo_uncertainty.
-
-## NOT PROCESSED
-# Sheet "Rainfall" in Data.xlsx (commented out because location mapping is missing).
-
-
 carob_script <- function(path) {
 
 "
@@ -17,6 +9,16 @@ Sanitised human urine (Oga) as a fertilizer auto-innovation from women farmers i
 This is a data set of the of three years of field trial with sanitised human urine that was submitted to ASDE Journal for publication consideration purpose.
 "
 
+
+issues <- "
+	unique(d) may drop replicate plots with identical site, treatment, and yield.
+	Most geocoded locations have NA geo_uncertainty.
+"
+
+notes <- "
+	NOT PROCESSED
+	Sheet \"Rainfall\" in Data.xlsx (commented out because location mapping is missing).
+"
 
 	uri <- "doi:10.5281/zenodo.4071827"
 	group <- "agronomy"
@@ -171,7 +173,7 @@ This is a data set of the of three years of field trial with sanitised human uri
 	###
 	d <- unique(d)
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 
 

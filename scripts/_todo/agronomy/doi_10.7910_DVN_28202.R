@@ -1,42 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Flooded vs aerobic rice at IRRI (Los Banos), dry seasons 2011 and 2012. Four experiments:
-#   C11 2011: flooded transplanted, IR72 / Rc222 / SacG7 x continuous flooding or a vegetative-stage drought
-#     (flooding stopped 10-12 DAT for about 2 weeks; protocol); 6 plots, 1 per treatment (sub-reps A/B).
-#   C11 2012: flooded transplanted, IR72 / Rc222 / SacG7, 3 reps; 1 plant/hill transplanted at 15 DAS, 20 x 20 cm.
-#   UJ 2011: aerobic Rc222, flash-flooding irrigation (field UD3) vs pivot sprinklers (field UJ), 4 reps each.
-#   UE 2012: aerobic Rc222 under pivot sprinklers, 6 plots.
-# Protocols are in the companion dataset doi:10.7910/DVN/QDITFO.
-# Wide table: one record per plot; harvest values are the mean of the final-harvest samples of that plot
-#   (5 plants or subsamples A-C/A-B). For C11 2012 yield is from the 5.76 m2 harvest area ("Harvest_area_C11_DS2012").
-# Long table: weekly plot means of LAI, shoot dry matter and tiller density by DAP (DAS for direct seeded crops).
-# UE 2012 sowing date derived from the first sampling (2012-02-08 at 12 DAS).
-
-## ISSUES
-# The C11 2011 treatments are not replicated (one plot per variety x watering); sub-reps A/B are within-plot samples.
-# C11 2011 protocol lists variety "I 45" but the data say SACG7/SacG7; kept as in the data.
-# C11 2011 sowing/transplanting dates and the planting dates of the aerobic UJ fields are partly missing:
-#   UJ/UD3 sowing dates are in the data (2011-01-29/30); C11 2011 sowing date not given.
-# Planting method for UJ/UE taken as direct seeding (aerobic crops "direct-seeded" in the abstract).
-# 1000-grain weight is "HKFiGr14" (C11 2011) and "KFiGr14" (2012); ~25-30 g, mapped to seed_weight.
-#   UE 2012 KFiGr14 values are ~26000 and were divided by 1000 (assumed mg); UJ 2011 has no 14% grain weight.
-# UE 2012 FilledPC_nb is exactly 0.5 in 4 of 6 plots (placeholder?), grain_fill not mapped for UE.
-# UJ 2011 has no HI and filled-grain fraction.
-# UD3 "flash flooding" mapped to irrigation_method "flood".
-# Georeferenced to IRRI, Los Banos (14.1675, 121.2536; geo_from_source = FALSE); fertilizer not documented.
-# Daily weather from Meteo_C11_DS2011.csv, Meteo_C11_DS2012.csv, Meteo_UJ_DS2011.csv, and Meteo_UE_DS2012.csv included as wth (GR MJ/m2 * 1000 -> srad kJ/m2).
-# Weekly dmy_total and stem_density are kept in the long table (removed from wide to avoid duplicate wide/long columns).
-# Not mapped: organ-level development, leaf, sheath, internode, tiller, N analysis, tensiometer files;
-#   treatment means files (they summarise the mapped plot data).
-
 ## NEW VARIABLES
-# water_management_: flooded / aerobic as described by the authors
+# water_management: flooded or aerobic water management system as described by authors
 
-
-
-## NOT PROCESSED
 
 carob_script <- function(path) {
 
@@ -44,6 +11,22 @@ carob_script <- function(path) {
 Modifications in development and growth of a dual-adapted tropical rice variety grown as either a flooded or an aerobic crop
 
 As the human population continues to grow and competition for natural resources increases, there is a consequent need to produce more food with fewer resources. Flooded rice crops use large quantities of water, which become scarcer for farmers. New methods of saving irrigation water have been tested and released but they often suffer from a yield trade-off. A comparative study was carried out with a recent dual-adapted variety cultivated as either a flooded transplanted crop or a direct-seeded and soil water-saturated crop, referred to as an aerobic crop, to dissect the crop physiological differences induced by crop management. Experiments were conducted at IRRI's experiment station in Los Banos, Philippines, in the dry seasons of 2011 and 2012. Grain yields were 2 tons/ha or 25% lower in the aerobic crop as a result of a complex series of modifications and adjustments in plant architecture and yield components. Four main changes-- higher plant density, slower rate of leaf appearance, lower nitrogen content, and reduced size of all organs--induced by the aerobic crop environment were responsible for three chains of modifications that resulted in lower biomass accumulation and finally lower grain yield. Leaf appearance rates were bilinear in both environments, initially similar in both environments and slower after an inflection point that occurred at the appearance of the 8th leaf in aerobic crops instead of the 11th leaf in flooded crops. As a consequence, two fewer leaves were produced by main tillers in aerobic crops, whose individual leaf area was much lower. In 2012, plant nitrogen content was about 1% lower in the aerobic crop than in the flooded crop during the entire crop duration. Biomass accumulation of the variety used was biphasic in both environments, with high radiation use efficiency during the two phases of effective biomass accumulation in flooded crops,  and the standard radiation use efficiency expected with C3 species in aerobic crops during the same phases.
+"
+
+	issues <- "
+	C11 2011 protocol lists variety \"I 45\" while data list \"SacG7\" (kept as in data); treatments have 1 plot each (sub-reps A/B within plot).
+	UE 2012 KFiGr14 (~26000) divided by 1000 assuming mg; FilledPC_nb is 0.5 in 4 of 6 plots (suspected placeholder, set NA).
+"
+
+	notes <- "
+	Four flooded vs aerobic rice trials at IRRI (2011-2012 DS; protocols in companion dataset doi:10.7910/DVN/QDITFO).
+	Wide table stores plot-mean harvest data (C11 2012 yield from 5.76 m2 Harvest_area); weekly LAI, shoot DM, and tiller density in long.
+	UE 2012 sowing date (2012-01-27) derived from 2012-02-08 at 12 DAS; UD3 flash flooding -> \"flood\"; UJ/UE direct-seeded per abstract.
+	Daily weather from four Meteo_*.csv files included in wth (GR MJ/m2 x 1000 -> srad kJ/m2); georeferenced to IRRI (geo_from_source = FALSE).
+	MISSING
+	C11 2011 sowing/transplanting dates, fertilizer rates, UJ 2011 14% seed weight, HI, and grain_fill not documented.
+	NOT PROCESSED
+	Organ-level development, leaf/sheath/internode/tiller, N analysis, tensiometer files, and treatment-means summaries.
 "
 
 	uri <- "doi:10.7910/DVN/28202"
@@ -56,7 +39,7 @@ As the human population continues to grow and competition for natural resources 
 		project = NA,
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "variety;water_management_;drought_stress;planting_method",
+		treatment_vars = "variety;water_management;drought_stress;planting_method",
 		response_vars = "yield;harvest_index", 
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -99,7 +82,7 @@ As the human population continues to grow and competition for natural resources 
 	d1 <- merge(d1, data.frame(plot_id=as.character(tr$Plot_NO), variety=tr$Variety, wat=tr$Watering), by="plot_id")
 	d1$trial_id <- "C11_DS2011"
 	d1$field_id <- "C11"
-	d1$water_management_ <- "flooded"
+	d1$water_management <- "flooded"
 	d1$drought_stress <- ifelse(d1$wat == "Drought", "vegetative stage", "none")
 	d1$planting_method <- "transplanting"
 	d1$irrigation_method <- "continuous flooding"
@@ -122,7 +105,7 @@ As the human population continues to grow and competition for natural resources 
 	d2$transplanting_date <- as.character(as.Date(d2$planting_date) + 15)
 	d2$trial_id <- "C11_DS2012"
 	d2$field_id <- "C11"
-	d2$water_management_ <- "flooded"
+	d2$water_management <- "flooded"
 	d2$drought_stress <- "none"
 	d2$planting_method <- "transplanting"
 	d2$irrigation_method <- "continuous flooding"
@@ -139,7 +122,7 @@ As the human population continues to grow and competition for natural resources 
 		planting_date=as.character(as.Date(pd$Sowing_date, "%m/%d/%Y"))), by="plot_id")
 	d3$trial_id <- "UJ_DS2011"
 	d3$variety <- "Rc222"
-	d3$water_management_ <- "aerobic"
+	d3$water_management <- "aerobic"
 	# UD3 "flash flooding", UJ "pivot sprinklers" (protocol)
 	d3$irrigation_method <- ifelse(d3$field_id == "UD3", "flood", "center pivot sprinkler")
 	# "HKFiGr_DW" is the dry weight of a counted grain sample (not at 14%), not used
@@ -154,7 +137,7 @@ As the human population continues to grow and competition for natural resources 
 	d4$trial_id <- "UE_DS2012"
 	d4$field_id <- "UE"
 	d4$variety <- "Rc222"
-	d4$water_management_ <- "aerobic"
+	d4$water_management <- "aerobic"
 	d4$irrigation_method <- "center pivot sprinkler"
 	# KFiGr14 is ~26000 in UE (other files ~26 g); assumed mg
 	d4$seed_weight <- d4$seed_weight / 1000
@@ -170,7 +153,7 @@ As the human population continues to grow and competition for natural resources 
 	d[num] <- lapply(d[num], function(i) replace(i, is.nan(i), NA))
 	d$variety[d$variety == "SACG7"] <- "SacG7"
 	d$rep <- as.integer(d$rep)
-	d$treatment <- paste(d$variety, d$water_management_, d$drought_stress, sep="_")
+	d$treatment <- paste(d$variety, d$water_management, d$drought_stress, sep="_")
 	d$record_id <- seq_len(nrow(d))
 
 	d$crop <- "rice"
@@ -219,5 +202,5 @@ As the human population continues to grow and competition for natural resources 
 	wth <- wth[!is.na(wth$date), ]
 	wth <- unique(wth)
 
-	carobiner::write_files(path, meta, d, long=dlong, wth=wth)
+	carobiner::write_files(path, meta, d, long=dlong, wth=wth, issues=issues, notes=notes)
 }

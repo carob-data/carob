@@ -1,14 +1,14 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Converted B_fertilizer from B2O3 to elemental B (divided by 3.22).
-
-
 carob_script <- function(path) {
   
 "Characterising soils of the maize belt in Nigeria to determine limiting nutrients based on which new fertilizer formulations are developed that are tested on farmer's fields in validation trials in a large number of locations against the commonly used NPK 15-15-15 fertilizer"
   
+notes <- "
+	Converted B_fertilizer from B2O3 to elemental B (divided by 3.22).
+"
+
 	uri <- "doi:10.25502/pakr-y904/d"
 	group <- "agronomy"
 	ff <- carobiner::get_data(uri, path, group)
@@ -109,7 +109,7 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, notes=notes)
 	
 }
 

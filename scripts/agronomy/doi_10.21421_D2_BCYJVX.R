@@ -1,15 +1,15 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Rows with missing yield are dropped, removing sequential leaf and stem biomass observations.
-# suppressWarnings() is used when reading 1.Growth and development.xlsx; inspect non-numeric values explicitly.
-
-
 carob_script <- function(path) {
 
 "Data on sequential observations of agronomically important traits like Leaf biomass, Stem biomass, Total biomass, Leaf area, and Grain yield during cropping season for the year 2016 in Kharif for Sorghum at ICRISAT Patancheru campus research fields.Data on multi factorial treatments in 2016-17 Kharif Sorghum at Patancheru"
 	
+issues <- "
+	Rows with missing yield are dropped, removing sequential leaf and stem biomass observations.
+	suppressWarnings() is used when reading 1.Growth and development.xlsx; inspect non-numeric values explicitly.
+"
+
 	uri <- "doi:10.21421/D2/BCYJVX"
 	group <- "agronomy"
 
@@ -122,7 +122,7 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(path, meta, d, wth=dw)
+	carobiner::write_files(path, meta, d, wth=dw, issues=issues)
 }
 
 

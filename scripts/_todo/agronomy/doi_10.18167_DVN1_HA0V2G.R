@@ -1,33 +1,23 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Ten cover crop collection and weed-control field trials across 3 CIRAD stations in Réunion (La Mare, Bassin Plat, Colimaçons) from 2016 to 2018 (Tardy/Dorel/Christina et al., doi:10.1016/j.eja.2021.126316).
-# Trial metadata (site, coordinates, elevation, soil type, plot area, sowing date, fertilization, manual weed control) is read from Trial and species description.xlsx (tab-separated text with merged cells forward-filled). Pre-sowing herbicide was applied in all trials; all sites except Colimaçons were irrigated (Readme.txt).
-# NPK rates (e.g. 36-82-60) are treated as kg/ha of N, P2O5, and K2O (converted to elemental P and K); "no" is 0.
-# Wide table d covers all 12 trial units (1, 2, 3, 4a, 4b, 4c, 5, 6, 7, 8, 9, 10) from the union of biomass, phenology, plant cover, and height/leaf files, so all raw observations link cleanly to d via record_id. Mixture plots in weed-control trials have one row per component crop sharing plot_id (with intercrops set to the partner species).
-# Aboveground fresh and dry biomass (t/ha -> kg/ha) from DATARAW_aboveground_biomass.xlsx: for cover crop rows, yield = ABV_FM * 1000, dmy_total = ABV_DM * 1000, yield_part = "aboveground biomass"; for adjacent natural weed control plots (Type = "Weed"), yield = NA, weed_biomass = ABV_FM * 1000, and weed_dmy_ = ABV_DM * 1000.
-# Phenology (emergence_days, flowering_days, fructification_days_) is joined from DATARAW_phenology.xlsx. Repeated ground cover, weed cover, bare soil cover, plant height, and leaf number observations are stored in the long table linked via record_id.
-# Daily meteorological data (Meteorological_data.xlsx) is passed via wth (Rg in MJ/m2 converted * 1000 -> kJ/m2 for srad).
-
-## ISSUES
-# Trials without biomass harvest (collection trials and weed-control trials 7-8) and natural weed control plots have yield = NA (triggers NA detected: yield).
-# Fresh aboveground biomass of cowpea (up to 11.8 t/ha) and pearl millet (up to 47.0 t/ha) exceeds terminag's grain-yield max_yield check (high crop yield), and early cover-crop plant heights include values below 10 cm; both are kept as measured.
-# Several tropical cover-crop species (Canavalia gladiata, Centrosema pascuorum, Lens nigricans, Lotus corniculatus, Macrotyloma axillare, Neonotonia wightii, Pueraria phaseoloides, Arachis pintoi) are not yet in terminag's crop list and are retained as Latin binomials.
-# Trial and species description.xlsx leaves Fertilization blank for trials 3, 4b, 4c, 6, 8, and 10 due to merged cells; forward-filled within each site/trial-type block.
-
 ## NEW VARIABLES
-# trial_type_: experimental trial type ("collection" or "weed control")
-# mixture_id_: plot/mixture identifier code in weed control trials
-# weed_dmy_: dry weight biomass of weeds in natural weed control plots (kg/ha)
-# fructification_days_: days from sowing to fructification (days)
-# bare_soil_cover_: percent bare soil cover recorded in weed-control plots (%)
-# leaf_number_: number of leaves per plant
+# trial_type: experimental trial type ("collection" or "weed control")
+# mixture_id: plot/mixture identifier code in weed control trials
+# weed_dmy: dry weight biomass of weeds in natural weed control plots (kg/ha)
+# fructification_days: days from sowing to fructification (days)
+# bare_soil_cover: percent bare soil cover recorded in weed-control plots (%)
+# leaf_number: number of leaves per plant
 
-## NOT PROCESSED
-# DATA_calculated_collection_trials.xlsx and DATA_calculated_weed_control_trials.xlsx: derived summary rates/means/WCE (used only as a French-to-Latin species dictionary).
-# DATARAW_phenology.xlsx: Emerg_SDD, Flo_SDD, Fru_SDD (derived thermal time sums in degree-days).
-# Readme.txt: study documentation, not an observation table.
+## NEW VALUES
+# crop: Arachis pintoi (perennial peanut cover crop)
+# crop: Canavalia gladiata (sword bean cover crop)
+# crop: Centrosema pascuorum (centurion cover crop)
+# crop: Lens nigricans (wild lentil cover crop)
+# crop: Lotus corniculatus (bird's-foot trefoil cover crop)
+# crop: Macrotyloma axillare (perennial horsegram cover crop)
+# crop: Neonotonia wightii (perennial soybean cover crop)
+# crop: Pueraria phaseoloides (tropical kudzu cover crop)
 
 
 carob_script <- function(path) {
@@ -44,6 +34,18 @@ Cover plant and weed control experimental data from field trials in Reunion (201
 </ul>
 "
 
+	notes <- "
+	Ten cover-crop collection and weed-control trials across 3 CIRAD stations in Réunion (2016-2018; doi:10.1016/j.eja.2021.126316).
+	Trial metadata forward-filled across merged cells (including Fertilization for trials 3, 4b, 4c, 6, 8, 10); NPK P2O5/K2O converted to elemental P and K.
+	All trials received pre-sowing herbicide; all sites except Colimaçons were irrigated (Readme.txt).
+	Wide d covers all 12 trial units with one row per component crop in mixtures; collection trials, trials 7-8, and weed controls have NA yield (unharvested).
+	Fresh cover-crop biomass (cowpea up to 11.8 t/ha, pearl millet 47.0 t/ha) and early heights < 10 cm are legitimate and kept as measured.
+	Long table holds repeated ground cover, weed cover, bare soil cover, height, and leaf number; daily weather srad converted MJ/m2 -> kJ/m2.
+	NOT PROCESSED
+	DATA_calculated_*.xlsx: derived summary rates/means/WCE (used only as species dictionary).
+	DATARAW_phenology.xlsx: Emerg_SDD, Flo_SDD, Fru_SDD (derived thermal time sums); Readme.txt.
+"
+
 	uri <- "doi:10.18167/DVN1/HA0V2G"
 	group <- "agronomy"
 	ff <- carobiner::get_data(uri, path, group)
@@ -54,7 +56,7 @@ Cover plant and weed control experimental data from field trials in Reunion (201
 		project = NA,
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "crop;intercrops;trial_type_;weeding_done",
+		treatment_vars = "crop;intercrops;trial_type;weeding_done",
 		response_vars = "yield;dmy_total;weed_biomass;ground_cover;weed_cover;plant_height;emergence_days;flowering_days",
 		carob_LLM = "Gemini 4 Neon",
 		carob_contributor = NA,
@@ -182,7 +184,7 @@ Cover plant and weed control experimental data from field trials in Reunion (201
 
 	site <- data.frame(
 		trial_id = trimws(as.character(r1[[idcol]])),
-		trial_type_ = tolower(trimws(as.character(r1[["Trial type"]]))),
+		trial_type = tolower(trimws(as.character(r1[["Trial type"]]))),
 		location = r1$Site,
 		latitude = num(r1$Latitude),
 		longitude = num(r1$Longitude),
@@ -249,7 +251,7 @@ Cover plant and weed control experimental data from field trials in Reunion (201
 		trial_id = coll_keys$trial_id,
 		rep = NA_integer_,
 		wc_type = "Collection",
-		mixture_id_ = NA_character_,
+		mixture_id = NA_character_,
 		common = coll_keys$common,
 		plot_id = paste(coll_keys$trial_id, coll_keys$common, sep="_")
 	)
@@ -260,7 +262,7 @@ Cover plant and weed control experimental data from field trials in Reunion (201
 		common = p[["Common name"]],
 		emergence_days = num(p$Emergence),
 		flowering_days = num(p$Flowering),
-		fructification_days_ = num(p$Fructification)
+		fructification_days = num(p$Fructification)
 	)
 	phen <- phen[!duplicated(phen[, c("trial_id", "common")]), ]
 	coll_base <- merge(coll_base, phen, by=c("trial_id", "common"), all.x=TRUE)
@@ -269,29 +271,29 @@ Cover plant and weed control experimental data from field trials in Reunion (201
 	coll_base$dmy_total <- NA_real_
 	coll_base$yield_moisture <- NA_real_
 	coll_base$weed_biomass <- NA_real_
-	coll_base$weed_dmy_ <- NA_real_
+	coll_base$weed_dmy <- NA_real_
 
 	# 2) Weed control trials:
 	# Note: in c2, Weed and Soil cover rows share plot_id with the cover crop (Mixture ID != "Weed") OR belong to the adjacent Weed control plot (Type == "Weed")
 	wc_crop_keys <- unique(rbind(
 		data.frame(trial_id = trimws(b[["Trial ID"]]), rep = as.integer(b$Repetition),
-			wc_type = trimws(b$Type), mixture_id_ = trimws(b[["Mixture ID"]]), common = b[["Common name"]]),
+			wc_type = trimws(b$Type), mixture_id = trimws(b[["Mixture ID"]]), common = b[["Common name"]]),
 		data.frame(trial_id = trimws(c2[["Trial ID"]]), rep = as.integer(c2$Repetition),
-			wc_type = trimws(c2$Type), mixture_id_ = trimws(c2[["Mixture ID"]]), common = c2[["Common name"]]),
+			wc_type = trimws(c2$Type), mixture_id = trimws(c2[["Mixture ID"]]), common = c2[["Common name"]]),
 		data.frame(trial_id = trimws(h2[["Trial ID"]]), rep = as.integer(h2$Repetition),
-			wc_type = trimws(h2$Type), mixture_id_ = trimws(h2[["Mixture ID"]]), common = h2[["Common name"]])
+			wc_type = trimws(h2$Type), mixture_id = trimws(h2[["Mixture ID"]]), common = h2[["Common name"]])
 	))
-	# Drop Soil rows and Weed sub-observations from Pure/Mixture plots (they attach as weed_cover / bare_soil_cover_ in long)
+	# Drop Soil rows and Weed sub-observations from Pure/Mixture plots (they attach as weed_cover / bare_soil_cover in long)
 	wc_crop_keys <- wc_crop_keys[wc_crop_keys$common != "Soil" & !(wc_crop_keys$wc_type != "Weed" & wc_crop_keys$common == "Weed"), ]
 	wc_crop_keys <- wc_crop_keys[!is.na(wc_crop_keys$trial_id) & !is.na(wc_crop_keys$common), ]
-	wc_crop_keys$plot_id <- paste(wc_crop_keys$trial_id, wc_crop_keys$rep, wc_crop_keys$mixture_id_, sep="_")
+	wc_crop_keys$plot_id <- paste(wc_crop_keys$trial_id, wc_crop_keys$rep, wc_crop_keys$mixture_id, sep="_")
 
 	# Biomass in weed control trials: aggregate if duplicate weed control subsamples exist per plot
 	b_df <- data.frame(
 		trial_id = trimws(b[["Trial ID"]]),
 		rep = as.integer(b$Repetition),
 		wc_type = trimws(b$Type),
-		mixture_id_ = trimws(b[["Mixture ID"]]),
+		mixture_id = trimws(b[["Mixture ID"]]),
 		common = b[["Common name"]],
 		harvest_date = as_day(b$Date),
 		fm = num(b$ABV_FM) * 1000,
@@ -301,16 +303,16 @@ Cover plant and weed control experimental data from field trials in Reunion (201
 	# Keep all weed biomass replicate samples as separate rows in d (do not aggregate away)
 	b_weed <- b_df[b_df$is_weed, ]
 	b_crop <- b_df[!b_df$is_weed, ]
-	b_crop <- b_crop[!duplicated(b_crop[, c("trial_id", "rep", "wc_type", "mixture_id_", "common")]), ]
+	b_crop <- b_crop[!duplicated(b_crop[, c("trial_id", "rep", "wc_type", "mixture_id", "common")]), ]
 
 	wc_crop <- wc_crop_keys[wc_crop_keys$wc_type != "Weed", ]
-	wc_crop <- merge(wc_crop, b_crop[, c("trial_id", "rep", "wc_type", "mixture_id_", "common", "harvest_date", "fm", "dm")],
-		by=c("trial_id", "rep", "wc_type", "mixture_id_", "common"), all.x=TRUE)
+	wc_crop <- merge(wc_crop, b_crop[, c("trial_id", "rep", "wc_type", "mixture_id", "common", "harvest_date", "fm", "dm")],
+		by=c("trial_id", "rep", "wc_type", "mixture_id", "common"), all.x=TRUE)
 	wc_crop$yield <- wc_crop$fm
 	wc_crop$dmy_total <- wc_crop$dm
 	wc_crop$yield_moisture <- ifelse(!is.na(wc_crop$fm) & wc_crop$fm > 0, (1 - wc_crop$dm / wc_crop$fm) * 100, NA_real_)
 	wc_crop$weed_biomass <- NA_real_
-	wc_crop$weed_dmy_ <- NA_real_
+	wc_crop$weed_dmy <- NA_real_
 	wc_crop$fm <- NULL
 	wc_crop$dm <- NULL
 
@@ -321,26 +323,26 @@ Cover plant and weed control experimental data from field trials in Reunion (201
 	wc_weed_cov$dmy_total <- NA_real_
 	wc_weed_cov$yield_moisture <- NA_real_
 	wc_weed_cov$weed_biomass <- NA_real_
-	wc_weed_cov$weed_dmy_ <- NA_real_
+	wc_weed_cov$weed_dmy <- NA_real_
 
 	wc_weed_bio <- data.frame(
 		trial_id = b_weed$trial_id,
 		rep = b_weed$rep,
 		wc_type = b_weed$wc_type,
-		mixture_id_ = b_weed$mixture_id_,
+		mixture_id = b_weed$mixture_id,
 		common = b_weed$common,
-		plot_id = paste(b_weed$trial_id, b_weed$rep, b_weed$mixture_id_, sep="_"),
+		plot_id = paste(b_weed$trial_id, b_weed$rep, b_weed$mixture_id, sep="_"),
 		harvest_date = b_weed$harvest_date,
 		yield = NA_real_,
 		dmy_total = NA_real_,
 		yield_moisture = NA_real_,
 		weed_biomass = b_weed$fm,
-		weed_dmy_ = b_weed$dm
+		weed_dmy = b_weed$dm
 	)
 	wc_all <- rbind(wc_crop, wc_weed_bio, wc_weed_cov)
 	wc_all$emergence_days <- NA_real_
 	wc_all$flowering_days <- NA_real_
-	wc_all$fructification_days_ <- NA_real_
+	wc_all$fructification_days <- NA_real_
 
 	all_d <- rbind(coll_base, wc_all)
 	all_d$crop <- to_crop(all_d$common)
@@ -360,7 +362,7 @@ Cover plant and weed control experimental data from field trials in Reunion (201
 		}
 	}
 
-	all_d <- merge(all_d, site[, c("trial_id", "trial_type_", "location", "latitude", "longitude", "elevation",
+	all_d <- merge(all_d, site[, c("trial_id", "trial_type", "location", "latitude", "longitude", "elevation",
 		"soil_type", "plot_area", "planting_date", "weeding_done", "fertilizer_used", "fertilizer_type",
 		"N_fertilizer", "P_fertilizer", "K_fertilizer")], by="trial_id", all.x=TRUE)
 	all_d <- all_d[order(all_d$trial_id, all_d$plot_id, all_d$common), ]
@@ -370,10 +372,10 @@ Cover plant and weed control experimental data from field trials in Reunion (201
 		trial_id = all_d$trial_id,
 		plot_id = all_d$plot_id,
 		rep = all_d$rep,
-		trial_type_ = all_d$trial_type_,
-		mixture_id_ = all_d$mixture_id_,
+		trial_type = all_d$trial_type,
+		mixture_id = all_d$mixture_id,
 		treatment = ifelse(all_d$wc_type == "Collection", paste0("collection_", all_d$common),
-			paste(all_d$wc_type, all_d$mixture_id_, sep="_")),
+			paste(all_d$wc_type, all_d$mixture_id, sep="_")),
 		country = "Réunion",
 		location = all_d$location,
 		latitude = all_d$latitude,
@@ -390,7 +392,7 @@ Cover plant and weed control experimental data from field trials in Reunion (201
 		harvest_date = all_d$harvest_date,
 		emergence_days = all_d$emergence_days,
 		flowering_days = all_d$flowering_days,
-		fructification_days_ = all_d$fructification_days_,
+		fructification_days = all_d$fructification_days,
 		weeding_done = all_d$weeding_done,
 		herbicide_used = TRUE,
 		fertilizer_used = all_d$fertilizer_used,
@@ -403,7 +405,7 @@ Cover plant and weed control experimental data from field trials in Reunion (201
 		yield_part = "aboveground biomass",
 		yield_moisture = all_d$yield_moisture,
 		weed_biomass = all_d$weed_biomass,
-		weed_dmy_ = all_d$weed_dmy_,
+		weed_dmy = all_d$weed_dmy,
 		# All sites irrigated except Colimaçons (Readme.txt)
 		irrigated = all_d$location != "Colimaçons",
 		on_farm = FALSE,
@@ -450,9 +452,9 @@ Cover plant and weed control experimental data from field trials in Reunion (201
 	lc2_weed <- merge(lc2_weed, key_plot, by="plot_id", all.x=TRUE)
 	lc2_weed <- lc2_weed[!is.na(lc2_weed$record_id) & !is.na(lc2_weed$weed_cover), c("record_id", "trial_id", "plot_id", "date", "weed_cover")]
 
-	lc2_soil <- data.frame(plot_id = c2_pid[is_c2_soil], date = c2_dt[is_c2_soil], bare_soil_cover_ = c2_val[is_c2_soil])
+	lc2_soil <- data.frame(plot_id = c2_pid[is_c2_soil], date = c2_dt[is_c2_soil], bare_soil_cover = c2_val[is_c2_soil])
 	lc2_soil <- merge(lc2_soil, key_plot, by="plot_id", all.x=TRUE)
-	lc2_soil <- lc2_soil[!is.na(lc2_soil$record_id) & !is.na(lc2_soil$bare_soil_cover_), c("record_id", "trial_id", "plot_id", "date", "bare_soil_cover_")]
+	lc2_soil <- lc2_soil[!is.na(lc2_soil$record_id) & !is.na(lc2_soil$bare_soil_cover), c("record_id", "trial_id", "plot_id", "date", "bare_soil_cover")]
 
 	# Collection & weed-control height and leaf number
 	lh1 <- data.frame(
@@ -460,22 +462,22 @@ Cover plant and weed control experimental data from field trials in Reunion (201
 		common = h1[["Common name"]],
 		date = as_day(h1$Date),
 		plant_height = num(h1$Height),
-		leaf_number_ = num(h1[["Number of leaves"]])
+		leaf_number = num(h1[["Number of leaves"]])
 	)
 	lh1 <- merge(lh1, key_rc, by=c("plot_id", "common"), all.x=TRUE)
-	lh1 <- lh1[!is.na(lh1$record_id) & !(is.na(lh1$plant_height) & is.na(lh1$leaf_number_)),
-		c("record_id", "trial_id", "plot_id", "date", "plant_height", "leaf_number_")]
+	lh1 <- lh1[!is.na(lh1$record_id) & !(is.na(lh1$plant_height) & is.na(lh1$leaf_number)),
+		c("record_id", "trial_id", "plot_id", "date", "plant_height", "leaf_number")]
 
 	lh2 <- data.frame(
 		plot_id = paste(trimws(h2[["Trial ID"]]), as.integer(h2$Repetition), trimws(h2[["Mixture ID"]]), sep="_"),
 		common = h2[["Common name"]],
 		date = as_day(h2$Date),
 		plant_height = num(h2$Height),
-		leaf_number_ = num(h2[["Number of leaves"]])
+		leaf_number = num(h2[["Number of leaves"]])
 	)
 	lh2 <- merge(lh2, key_rc, by=c("plot_id", "common"), all.x=TRUE)
-	lh2 <- lh2[!is.na(lh2$record_id) & !(is.na(lh2$plant_height) & is.na(lh2$leaf_number_)),
-		c("record_id", "trial_id", "plot_id", "date", "plant_height", "leaf_number_")]
+	lh2 <- lh2[!is.na(lh2$record_id) & !(is.na(lh2$plant_height) & is.na(lh2$leaf_number)),
+		c("record_id", "trial_id", "plot_id", "date", "plant_height", "leaf_number")]
 
 	dlong <- carobiner::bindr(lc1, lc2_crop, lc2_weed, lc2_soil, lh1, lh2)
 
@@ -498,5 +500,5 @@ Cover plant and weed control experimental data from field trials in Reunion (201
 	wth <- merge(wth, wgeo[, c("station_name", "latitude", "longitude", "elevation")], by="station_name", all.x=TRUE)
 	wth$country <- "Réunion"
 
-	carobiner::write_files(path, meta, d, long=dlong, wth=wth)
+	carobiner::write_files(path, meta, d, long=dlong, wth=wth, notes=notes)
 }

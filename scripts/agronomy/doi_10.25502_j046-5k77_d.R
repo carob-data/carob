@@ -1,11 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# N_fertilizer, P_fertilizer, and K_fertilizer are set to NA; verify from the publication whether fertilizer was applied.
-# Verify herbicide_amount calculation (adding numbers from herbicide1 and herbicide2 gives NA when either lacks digits).
-
-
 carob_script <- function(path) {
 
 "
@@ -18,6 +13,11 @@ IITA and its partners are therefore, through this project conducted research tha
 Results from this project showed that with appropriate weed management couple with best cassava agronomy cassava growers in can more than double the national yield average in Nigeria.
 "
 
+
+issues <- "
+	N_fertilizer, P_fertilizer, and K_fertilizer are set to NA; verify from the publication whether fertilizer was applied.
+	Verify herbicide_amount calculation (adding numbers from herbicide1 and herbicide2 gives NA when either lacks digits).
+"
 
 	uri <- "doi:10.25502/j046-5k77/d"
 	group <- "agronomy"
@@ -204,7 +204,7 @@ Results from this project showed that with appropriate weed management couple wi
 	d <- d[, !grepl("soil", names(d))]
 	
 	
-carobiner::write_files(path, meta, d, long = dSoil)
+carobiner::write_files(path, meta, d, long = dSoil, issues=issues)
 
 }
 

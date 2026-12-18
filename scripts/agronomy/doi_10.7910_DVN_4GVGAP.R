@@ -1,16 +1,17 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Residue and lime amounts of 2000 kg/ha were not in the data, so only presence or absence is recorded.
-# Madeya was placed at 36.824, -1.289 (Nairobi). Those coordinates were removed; the site coordinates are not in the data.
-
 carob_script <- function(path) {
 
 "
 Replication Data for: Soil Biological Indices in Short and Long-Term Experiments in Kenya
 
 Improving soil health by utilizing the appropriate tillage, cropping systems and soil management practices is important for enhanced soil quality and agricultural productivity. Of key importance is effect of these factors on the persistence of soil faunal diversity, biomass and their performance in the soil. Studies on the interactive effects of tillage, cropping systems and management practices on soil biology, diversity, abundance and activities in tropical agriculture is still scanty. With that regard, this study was crucial in investigating the effects of different tillage and cropping systems with varying rates of organic and inorganic inputs (i.e., maize stubble, manure, inorganic fertilizers and lime) on the abundance, biomass, taxonomic diversity and extracellular phosphatase enzyme activities of soil microbes, macro and mesofauna. Both Conservation agriculture and conventional tillage with rotations, intercrops and continuous cereal and legumes were compared within two long-term experiments, representing the prevailing conditions on sub-humid regions of the tropics. Also, data for one short term trial at Kenya Agricultural and Livestock Research Organization (KALRO) Kakamega station is included.
+"
+
+issues <- "
+	Residue and lime amounts of 2000 kg/ha were not in the data, so only presence or absence is recorded.
+	Madeya was placed at 36.824, -1.289 (Nairobi). Those coordinates were removed; the site coordinates are not in the data.
 "
 
 	uri <- "doi:10.7910/DVN/4GVGAP"
@@ -154,7 +155,7 @@ Improving soil health by utilizing the appropriate tillage, cropping systems and
   
   d <- unique(d)
   
-	carobiner::write_files(path, meta, d, long = d_lon)
+	carobiner::write_files(path, meta, d, long = d_lon, issues=issues)
 }
 
 

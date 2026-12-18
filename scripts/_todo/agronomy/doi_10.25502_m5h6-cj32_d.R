@@ -1,42 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm legume plots in several Ethiopian woredas, 2013, with soil analyses for some farms.
-# Bush bean is stored as common bean with variety_type "bush bean". Chick pea mapped to chickpea.
-# area_harvested_m2 is m2. weight_kg is 0 throughout; weight_grain is used as kg (values such as 1-3 kg on a few m2). About 80 weights are hundreds to thousands on 4-8 m2 and give impossible yields if they are kg; they were not recoded as grams.
-# DAP product kg/plot to elemental N (18%) and P (20.1%) using the harvested area. Compost amount is kg on the plot.
-# Field GPS kept. Where latitude is above 20 and longitude is below 20 the pair is swapped (Ethiopia lon is about 33-48).
-# Soil: pH, texture, Olsen P (with soil_P_method = "Olsen"), exchangeable cations, CEC, Zn. n.perc mapped to soil_N_total (* 10000 = mg/kg). Total carbon (tc.perc) mapped to soil_C_total.
-
-## ISSUES
-# Confirm weight_grain unit. Median yield is a few t/ha, but many records exceed 20 t/ha.
-# plot_size is text (100m2, 10x10, 3m*4m) and was not used; harvested area was used for yield and fertilizer rate.
-# Some GPS points are still outside Ethiopia after the swap, or are missing.
-# Woreda was stored in adm2; GADM Ethiopia often has woreda at adm3. Action site was not assigned to an admin level.
-# Season value "2013" is a year rather than a terminag season name and was omitted (planting_date holds the year).
-# "Field pea" was mapped to pea. Yield moisture and irrigation were not recorded.
-
-## NOT PROCESSED
-# a_family_composition.csv, a_livestock.csv, a_technician.csv: household and enumerator fields.
-# a_inputs.csv: household input purchases.
-# a_general.csv: education, labour, farm size, legume flags, action_site (see ISSUES).
-# b_conservation_structure.csv: conservation_method.
-# b_info_site_1.csv: fertility scores.
-# b_info_site_2.csv: previous-season products; previous crops that are not a single crop name.
-# c_use_of_package_2.csv: inoculant storage.
-# c_use_of_package_3.csv: germination. crop_2 is empty.
-# d_cropping_calendar.csv: weeding and fertilizer dates.
-# f_farmer_assessment.csv: relative scores.
-# g_treatments_*.csv: training text (several files have no rows) and plot opinions.
-# h_soil_data.csv: tc (total carbon), Cu, Mn, Fe, exchangeable acidity.
-# variable_definitions.csv: dictionary.
-# g_treatments_1.csv: not read. columns: id, farm_id, information_received_on, how_received.
-# g_treatments_2.csv: not read. columns: id, farm_id, most_useful_information, not_so_useful, comments.
-# g_treatments_lead_farmer.csv: not read. columns: id, farm_id, new_or_existing_farmer_group, no_farmers_in_group, no_men, no_women, received_training_within_n2africa, why_no_training, trained_other_farmers_in, why_no_farmers_trained, trained_topics, training_methods, ....
-# g_treatments_n2africa_plot.csv: not read. columns: SN, id, farm_id, n2africa_plot_like, n2africa_plot_not_like, in_future, apply_n2africa_technologies_in_future, which_n2africa_technologies, other_comments, instanceid.
-
-
 carob_script <- function(path) {
 
 "
@@ -45,6 +9,23 @@ N2Africa farm monitoring - Ethiopia, 2013
 N2Africa is to contribute to increasing biological nitrogen fixation and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project.
 
 The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries.
+"
+
+issues <- "
+	weight_grain unit is mixed/ambiguous (~80 rows of hundreds-thousands on 4-8 m2 give yields > 20 t/ha); kept as kg.
+	Some GPS points remain outside Ethiopia even after swapping lat > 20 / lon < 20, or are missing (left NA).
+	Woreda is stored in adm2 (GADM Ethiopia places woredas at adm3).
+"
+
+notes <- "
+	N2Africa on-farm legume monitoring in Ethiopia, 2013, with soil analyses (pH, soil_C_total, texture, soil_N_total, Olsen P, cations, CEC, Zn).
+	Bush bean -> common bean (variety_type \"bush bean\"); \"Field pea\" -> pea; season \"2013\" omitted (planting_date holds year).
+	Harvested area (m2) used for yield and DAP rates (18% N, 20.1% P); swapped lat/lon where lat > 20 and lon < 20; GPS zeros set NA.
+	MISSING
+	yield_moisture and irrigated are not reported.
+	NOT PROCESSED
+	a_family_composition.csv, a_livestock.csv, a_technician.csv, a_inputs.csv, b_conservation_structure.csv, b_info_site_1.csv.
+	c_use_of_package_2.csv, f_farmer_assessment.csv, g_treatments_*.csv; plot_size text, action_site, household fields, germination, weeding/fert dates.
 "
 
 	uri <- "doi:10.25502/m5h6-cj32/d"
@@ -238,7 +219,5 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	d$fert_kg <- NULL
 	d$OM_kg <- NULL
 
-	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
-	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

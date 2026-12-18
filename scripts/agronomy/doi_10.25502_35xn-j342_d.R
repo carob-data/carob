@@ -1,39 +1,41 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Experiment 1 (of three) in Hauser et al. 2025. On-station trials at IITA HQ,
-# Ibadan (sites D23, WB_South) and Obafemi Awolowo University, Ile-Ife (site
-# Ile_Ife); 3 site-seasons. 2x2x3x2 factorial RCBD: variety x stake diameter x
-# stake orientation x fertilizer, 3 reps. Plant density (12,500 plants/ha),
-# coordinates, planting/harvest dates and fertilizer rates confirmed from
-# Hauser et al. 2025 (J Plant Sci Phytopathol 9(1):011-022,
-# doi:10.29328/journal.jpsp.1001148). Shoot counts, plant density and plant
-# height over time are in the long table (record_id, DAP, variable, value).
-
-## ISSUES
-# root_density, stake_diameter: no terminag equivalent (suggested new terms), so
-#   these columns are currently dropped from the written output. stake_diameter is
-#   a treatment factor (2 classes: "small" = 15-24 mm, "large" = 25-40 mm), stored
-#   here as the interpretable diameter range; it is a sibling of the existing
-#   "stake_orientation" term and should be added to terminag.
-# DRY_root_yield_Mg_ha column in the source is inconsistent (it tracks the
-#   dry-matter proportion, not a yield); dry storage yield is recomputed here as
-#   fresh useful root yield x root dry-matter proportion.
-# Non-marketable ("bad") root counts/mass (no_bad_roots_plot,
-#   fresh_bad_root_mass_plot_kg, BRYield) are not mapped (no terminag term);
-#   the reported yields are for marketable/useful roots only.
-# One Ile_Ife record (ID 165) has the fresh/dry sub-sample masses transposed
-#   (ppt_DM_roots = 3.83 = 1/0.26); the dry-matter proportion is corrected here.
-
-# Experiment 1 of three in Hauser et al. 2025. Fertilized plots received 75-20-90 kg/ha N-P-K (elemental) applied as NPK 15-15-15, urea and KCl; the control was unfertilized. Rainfed.
-
 carob_script <- function(path) {
 
 "
 Cassava storage root yield as affected by planting stake orientation, diameter, fertilizer application and variety in three sites in SW Nigeria
 
 The aim of this investment is to verify best planting practices for cassava and achieve impact at smallholder level at scale through agronomic decision support and tailored advice on simple low cost measures. Research results will be integrated with the AKILIMO service for smallholder cassava growers, so that these benefit the wider research-and-development community involved in agronomy-at-scale.
+"
+
+issues <- "
+	root_density, stake_diameter: no terminag equivalent (suggested new terms), so
+	  these columns are currently dropped from the written output. stake_diameter is
+	  a treatment factor (2 classes: \"small\" = 15-24 mm, \"large\" = 25-40 mm), stored
+	  here as the interpretable diameter range; it is a sibling of the existing
+	  \"stake_orientation\" term and should be added to terminag.
+	DRY_root_yield_Mg_ha column in the source is inconsistent (it tracks the
+	  dry-matter proportion, not a yield); dry storage yield is recomputed here as
+	  fresh useful root yield x root dry-matter proportion.
+	Non-marketable (\"bad\") root counts/mass (no_bad_roots_plot,
+	  fresh_bad_root_mass_plot_kg, BRYield) are not mapped (no terminag term);
+	  the reported yields are for marketable/useful roots only.
+	One Ile_Ife record (ID 165) has the fresh/dry sub-sample masses transposed
+	  (ppt_DM_roots = 3.83 = 1/0.26); the dry-matter proportion is corrected here.
+
+	Experiment 1 of three in Hauser et al. 2025. Fertilized plots received 75-20-90 kg/ha N-P-K (elemental) applied as NPK 15-15-15, urea and KCl; the control was unfertilized. Rainfed.
+"
+
+notes <- "
+	Experiment 1 (of three) in Hauser et al. 2025. On-station trials at IITA HQ,
+	Ibadan (sites D23, WB_South) and Obafemi Awolowo University, Ile-Ife (site
+	Ile_Ife); 3 site-seasons. 2x2x3x2 factorial RCBD: variety x stake diameter x
+	stake orientation x fertilizer, 3 reps. Plant density (12,500 plants/ha),
+	coordinates, planting/harvest dates and fertilizer rates confirmed from
+	Hauser et al. 2025 (J Plant Sci Phytopathol 9(1):011-022,
+	doi:10.29328/journal.jpsp.1001148). Shoot counts, plant density and plant
+	height over time are in the long table (record_id, DAP, variable, value).
 "
 
 	uri <- "doi:10.25502/35xn-j342/d"
@@ -140,6 +142,6 @@ The aim of this investment is to verify best planting practices for cassava and 
 
 	dlong <- rbind(dens, pht, stems)
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }
 

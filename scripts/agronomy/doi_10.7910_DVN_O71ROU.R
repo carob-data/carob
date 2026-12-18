@@ -1,16 +1,17 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-## 947 rows have missing location and Geo coordinates (longitude and latitude)
-## 3 rows with missing geo coordinates and location 
-
 carob_script <- function(path) {
 
 "
 Variations in rice grain zinc, iron and protein concentrations with genotypic, agronomic, soil and climatic variables: A meta-analysis
 
 This database compiles a globally representative, meta-analysis–ready collection of rice biofortification experiments, capturing comprehensive plot-level information spanning environmental, genetic, agronomic, nutritional, and economic dimensions. It integrates detailed geographic and biophysical metadata (country, GPS coordinates, climate classification, aridity index, elevation, seasonal rainfall, long-term temperature and precipitation profiles), as well as full soil physicochemical characterization including pH, texture, organic carbon, macro- and micronutrient availability (N, P, K, Zn, Fe, etc.), cation exchange capacity, bulk density, and soil fertility status. For each trial entry, the dataset documents rice genetic background (species, subspecies, ecotype, cultivar name, variety type, origin, release year), crop establishment method, management practices (irrigation regime, tillage, residue recycling, farmyard manure use, inoculation), and full experimental treatment metadata — including nutrient application rates and forms (soil or foliar), growth-stage–specific timing, input economics, and treatment replication structures. The dataset further provides standardized agronomic outcomes such as total aboveground biomass, grain yield at 14% moisture, harvest index, nutrient-use efficiency (AEN, AEZn), and economic indicators (benefit–cost ratio). Critically, it includes high-resolution grain nutritional quality data, covering zinc, iron, protein, nitrogen, phytate, starch, oil, and a wide suite of mineral micronutrients (Ca, Mg, Se, B, Mn, Cu, Mo, Cd, As, Pb, Ni), along with associated uptake values and bioavailability-relevant molar ratios (e.g., phytate:Zn, phytate:Fe).
+"
+
+issues <- "
+	947 rows have missing location and Geo coordinates (longitude and latitude)
+	3 rows with missing geo coordinates and location
 "
 
 	uri <- "doi:10.7910/DVN/O71ROU"
@@ -328,6 +329,6 @@ This database compiles a globally representative, meta-analysis–ready collecti
 	
 	d <- unique(d)
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }
 

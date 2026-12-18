@@ -1,13 +1,14 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# P_fertilizer is 30 kg/ha for NPK and TSP but 30*0.46/2.29 for DAP (and N is 30*0.18); verify protocol rates.
-
 carob_script <- function(path) {
   
 "N2Africa is to contribute to increasing biological nitrogen fixation and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project. The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries."
   
+issues <- "
+	P_fertilizer is 30 kg/ha for NPK and TSP but 30*0.46/2.29 for DAP (and N is 30*0.18); verify protocol rates.
+"
+
   uri <- "doi:10.25502/gzyt-ks92"
   group <- "agronomy"
   ff <- carobiner::get_data(uri, path, group)
@@ -178,5 +179,5 @@ carob_script <- function(path) {
 	dd$yield_isfresh <- as.numeric(NA) #needs to be checked
 	dd$yield_moisture <- as.numeric(NA) #needs to be checked
 
-  carobiner::write_files(meta, dd, path=path)
+  carobiner::write_files(meta, dd, path=path, issues=issues)
 }

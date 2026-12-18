@@ -1,44 +1,34 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Individual-plant field trial of 21 species (17 cover crops, 2 spontaneous weeds, 2 banana cultivars) at CIRAD Neufchâteau station, Capesterre-Belle-Eau, Guadeloupe in 2013 (Damour, Tardy, Dorel & Moreau, 2020, Data in Brief, doi:10.1016/j.dib.2020.105890).
-# Each species was grown in 4 randomized blocks with one plant per 16 m2 plot (plot_area = 16 m2; plant_density = 625 plants/ha), harvested destructively at flowering (short-cycle annuals) or after ~6 months.
-# Code "P" is Momordica charantia (French Creole: paroka / pomme coolie, Cucurbitaceae), the second spontaneous species alongside Bidens pilosa (verified from Damour et al., 2020); mapped to "bitter gourd".
-# Dry weights (g/plant) are converted to kg/ha using 10000 / 16 / 1000 (= 0.625) alongside plant_density = 625 plants/ha so per-plant weights remain recoverable. Aboveground dry biomass (BMa) is stored in both dmy_total and yield (yield_part = "aboveground biomass", yield_moisture = 0).
-# LNC (%) is leaf nitrogen concentration (variables.txt mislabels it "Leaf dry matter content", while LDMC is mg/g; values are 2.36-6.07%), converted (* 10) to mg/g for leaf_N.
-# Fertilizer: 50 g urea (46% N) per plant = 14.375 kg N/ha; rainfed (irrigated = FALSE); no P or K applied (0 kg/ha). Coordinates (16°05'N, 61°35'W) from the data paper.
-# Planting date is computed as collection date minus DAS (harvest_days).
-
-## ISSUES
-# Low-growing creeping cover crops (e.g. Arachis pintoi) had standing vegetative heights of 7-9 cm (< terminag plant_height min of 10 cm); kept as measured. Small annuals (Bidens pilosa, cowpea, marigold) have < 100 kg/ha aboveground dry biomass because each plot had a single plant on 16 m2 (625 plants/ha), triggering the low yield check.
-# Five species (Arachis pintoi, Bidens pilosa, Centrosema pascuorum, Mucuna deeringiana, Neonotonia wightii, Pueraria phaseoloides) are not yet in terminag's crop list and are kept as Latin binomials.
-# Nodule activity (Nod) uses categorical codes (0, 2, 3) whose exact scale is not defined in variables.txt; retained as nodule_score_.
-
 ## NEW VARIABLES
-# plant_role_: functional role in the banana cropping system ("cover crop", "spontaneous", or "banana")
-# crown_width1_: maximal crown width (cm)
-# crown_width2_: crown width perpendicular to crown_width1_ (cm)
-# crown_area_: crown projected area (m2)
-# dmy_leaf_blade_: leaf blade dry weight per ha (kg/ha)
-# dmy_petiole_: petiole dry weight per ha (kg/ha)
-# leaf_area_: total leaf blade area per plant (m2)
-# LSA_: leaf-to-soil area ratio, LA / crown_area (m2/m2)
-# SLA_: specific leaf area with petioles (m2/kg)
-# LDMC_: leaf dry matter content (mg/g)
-# rooting_depth_: maximal rooting depth (cm)
-# rooting_depth_med_: median rooting depth (cm)
-# rooting_width_: maximal rooting width (cm)
-# nodule_score_: categorical root nodule activity code (0, 2, 3)
-# root_diameter_: mean root diameter (mm)
-# SRL_: specific root length (m/g)
-# RLD_: root length density (cm/cm3)
-# RWD_: root weight density (g/cm3)
-# root_impact_density_: root impact density by soil depth layer (/dm2), in long table with depth_top and depth_bottom
+# plant_role: functional role in the banana cropping system ("cover crop", "spontaneous", or "banana")
+# crown_width1: maximal crown width (cm)
+# crown_width2: crown width perpendicular to crown_width1 (cm)
+# crown_area: crown projected area (m2)
+# dmy_leaf_blade: leaf blade dry weight per ha (kg/ha)
+# dmy_petiole: petiole dry weight per ha (kg/ha)
+# leaf_area: total leaf blade area per plant (m2)
+# LSA: leaf-to-soil area ratio, LA / crown_area (m2/m2)
+# SLA: specific leaf area with petioles (m2/kg)
+# LDMC: leaf dry matter content (mg/g)
+# rooting_depth: maximal rooting depth (cm)
+# rooting_depth_med: median rooting depth (cm)
+# rooting_width: maximal rooting width (cm)
+# nodule_score: categorical root nodule activity code (0, 2, 3)
+# root_diameter: mean root diameter (mm)
+# SRL: specific root length (m/g)
+# RLD: root length density (cm/cm3)
+# RWD: root weight density (g/cm3)
+# root_impact_density: root impact density by soil depth layer (/dm2), in long table with depth_top and depth_bottom
 
-## NOT PROCESSED
-# data_CC_indiv_plant.txt: subsample leaf weights (DWb_we, DWp_we, DWleaf_we) and derived ratios (PBR, LMFab, LMFa, LDMCps, SLAb, SLAb_ps, SLAps, LARab_ps, LARaps, LARab, LARa) recoverable from primary weights/areas.
-# data_CC_indiv_plant_variables.txt: variable dictionary/codebook, not an observation table.
+## NEW VALUES
+# crop: Arachis pintoi (perennial peanut cover crop)
+# crop: Bidens pilosa (blackjack spontaneous weed)
+# crop: Centrosema pascuorum (centurion cover crop)
+# crop: Mucuna deeringiana (velvet bean relative cover crop)
+# crop: Neonotonia wightii (perennial soybean cover crop)
+# crop: Pueraria phaseoloides (tropical kudzu cover crop)
 
 
 carob_script <- function(path) {
@@ -47,6 +37,20 @@ carob_script <- function(path) {
 A dataset on above- and below-ground traits of 17 cover crops, two wild plant species and two banana cultivars, cultivated individually
 
 This dataset describes 21 species of cover crops (17 sp.), wild plant species (2 sp.) and bananas (2 sp.), each repeated four times and cultivated individually under non-limiting conditions, on 16m² plots. Data were acquired at flowering (annuals with short cycle) or after six months of growth (other species/varieties). The traits and variables measured refer to whole plant (7 variables), leaves (21 variables), and roots (12 variables). This dataset is made available to enable comparisons between datasets, extended analysis and meta-analysis on cover crops
+"
+
+	issues <- "
+	Nodule activity (Nod) uses codes 0, 2, 3 whose scale is undefined in variables.txt; kept as nodule_score.
+"
+
+	notes <- "
+	Individual-plant RCBD trial of 21 species (1 plant per 16 m2 plot, 625 plants/ha) at CIRAD Neufchâteau, Guadeloupe (2013; Damour et al. 2020).
+	Code P is Momordica charantia (mapped to bitter gourd); g/plant dry weights converted to kg/ha (* 0.625) with BMa in dmy_total and yield.
+	LNC (%) is leaf N concentration (* 10 -> mg/g); 50 g urea/plant = 14.375 kg N/ha, rainfed, 0 P/K; coordinates from Damour et al. (2020).
+	Planting date derived as harvest_date minus DAS; low creeping heights (7-9 cm) and single-plant biomass < 100 kg/ha are legitimate and kept.
+	NOT PROCESSED
+	data_CC_indiv_plant.txt: subsample leaf weights (DWb_we, DWp_we, DWleaf_we) and derived ratios (PBR, LMF*, LDMCps, SLA*, LAR*).
+	data_CC_indiv_plant_variables.txt (codebook).
 "
 
 	uri <- "doi:10.18167/DVN1/HIEXNF"
@@ -60,7 +64,7 @@ This dataset describes 21 species of cover crops (17 sp.), wild plant species (2
 		design = "RCBD",
 		data_type = "experiment",
 		treatment_vars = "crop;variety",
-		response_vars = "yield;dmy_total;plant_height;leaf_N;rooting_depth_",
+		response_vars = "yield;dmy_total;plant_height;leaf_N;rooting_depth",
 		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -87,7 +91,7 @@ This dataset describes 21 species of cover crops (17 sp.), wild plant species (2
 			"Crotalaria zanzibarica", "Dolichos lablab", "Gliricidia sepium", "Mucuna deeringiana",
 			"Vigna unguiculata David", "Neonotonia wightii", "Momordica charantia", "Paspalum notatum",
 			"Pueraria phaseoloides", "Ricinus communis", "Stylosanthes guianensis", "Tagetes patula"),
-		plant_role_ = c("cover crop", "banana", "banana", "cover crop", "spontaneous", "cover crop", "cover crop",
+		plant_role = c("cover crop", "banana", "banana", "cover crop", "spontaneous", "cover crop", "cover crop",
 			"cover crop", "cover crop", "cover crop", "cover crop", "cover crop", "cover crop",
 			"cover crop", "cover crop", "spontaneous", "cover crop", "cover crop", "cover crop",
 			"cover crop", "cover crop")
@@ -115,37 +119,37 @@ This dataset describes 21 species of cover crops (17 sp.), wild plant species (2
 		plant_density = 10000 / 16,
 		crop = r$crop,
 		variety = r$variety,
-		plant_role_ = r$plant_role_,
+		plant_role = r$plant_role,
 		treatment = r$variety,
 		planting_date = as.character(collected - das),
 		harvest_date = as.character(collected),
 		harvest_days = das,
 		plant_height = as.numeric(r$H),
-		crown_width1_ = as.numeric(r$W1),
-		crown_width2_ = as.numeric(r$W2),
-		crown_area_ = as.numeric(r$A),
+		crown_width1 = as.numeric(r$W1),
+		crown_width2 = as.numeric(r$W2),
+		crown_area = as.numeric(r$A),
 		dmy_stems = as.numeric(r$DWs) * to_ha,
 		dmy_leaves = as.numeric(r$DWleaf) * to_ha,
-		dmy_leaf_blade_ = as.numeric(r$DWb) * to_ha,
-		dmy_petiole_ = as.numeric(r$DWp) * to_ha,
+		dmy_leaf_blade = as.numeric(r$DWb) * to_ha,
+		dmy_petiole = as.numeric(r$DWp) * to_ha,
 		dmy_total = as.numeric(r$BMa) * to_ha,
 		yield = as.numeric(r$BMa) * to_ha,
 		yield_part = "aboveground biomass",
 		yield_moisture = 0,
 		# LNC is leaf N concentration (%) -> * 10 for mg/g
 		leaf_N = as.numeric(r$LNC) * 10,
-		leaf_area_ = as.numeric(r$LA),
-		LSA_ = as.numeric(r$LSA),
-		SLA_ = as.numeric(r$SLA),
-		LDMC_ = as.numeric(r$LDMC),
-		rooting_depth_ = as.numeric(r$RDmax),
-		rooting_depth_med_ = as.numeric(r$RDmed),
-		rooting_width_ = as.numeric(r$RWmax),
-		nodule_score_ = as.character(r$Nod),
-		root_diameter_ = as.numeric(r$Diam),
-		SRL_ = as.numeric(r$SRL),
-		RLD_ = as.numeric(r$RLD),
-		RWD_ = as.numeric(r$RWD),
+		leaf_area = as.numeric(r$LA),
+		LSA = as.numeric(r$LSA),
+		SLA = as.numeric(r$SLA),
+		LDMC = as.numeric(r$LDMC),
+		rooting_depth = as.numeric(r$RDmax),
+		rooting_depth_med = as.numeric(r$RDmed),
+		rooting_width = as.numeric(r$RWmax),
+		nodule_score = as.character(r$Nod),
+		root_diameter = as.numeric(r$Diam),
+		SRL = as.numeric(r$SRL),
+		RLD = as.numeric(r$RLD),
+		RWD = as.numeric(r$RWD),
 		# 50 g urea (46% N) per plant on 16 m2 plot; no P or K applied
 		fertilizer_used = TRUE,
 		fertilizer_type = "urea",
@@ -161,14 +165,14 @@ This dataset describes 21 species of cover crops (17 sp.), wild plant species (2
 		record_id = rep(d$record_id, 4),
 		depth_top = rep(c(0, 20, 40, 60), each = nrow(r)),
 		depth_bottom = rep(c(20, 40, 60, 80), each = nrow(r)),
-		root_impact_density_ = c(
+		root_impact_density = c(
 			as.numeric(r[["RID0-20"]]),
 			as.numeric(r[["RID20-40"]]),
 			as.numeric(r[["RID40-60"]]),
 			as.numeric(r[["RID60-80"]])
 		)
 	)
-	dlong <- dlong[!is.na(dlong$root_impact_density_), ]
+	dlong <- dlong[!is.na(dlong$root_impact_density), ]
 
-	carobiner::write_files(path, meta, d, long = dlong)
+	carobiner::write_files(path, meta, d, long = dlong, issues = issues, notes = notes)
 }

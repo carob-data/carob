@@ -1,14 +1,16 @@
 # R script for "carob"
 
-## ISSUES
-# One row with missing yield is dropped.
-
-## NOTES
-# P and K fertilizer rates are not reported in the dataset (stored as NA).
-
 carob_script <- function(path) {
 
 "This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Yaqui Valley. (2022-10-17)"
+
+issues <- "
+	One row with missing yield is dropped.
+"
+
+notes <- "
+	P and K fertilizer rates are not reported in the dataset (stored as NA).
+"
 
 	uri <- "hdl:11529/10548811"
 	group <- "agronomy"
@@ -143,5 +145,5 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

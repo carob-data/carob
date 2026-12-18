@@ -1,9 +1,5 @@
 # R script for "carob"
 
-## ISSUES
-# Basal 23:21:0 rate is not given, so N and P were not computed from the urea topdress alone.
-# Irrigation is not reported.
-
 carob_script <- function(path) {
   
 "This dataset is a result of a study that was carried out in nine on-farm sites of Central and Southern Malawi to understand and compare the effects of different cropping systems (conservation agriculture (CA) and conventional) on soil physical and chemical parameters and long-term maize productivity. Six experiments were established in each target community. Each experiment had three treatments at one farm and was treated as a replicate, plot sizes were 0.1 ha per treatment. The treatments were as follows:
@@ -12,6 +8,11 @@ carob_script <- function(path) {
 3. CA plot with maize intercropped with a legume [cowpea or pigeon pea or groundnut. Both crops were planted with the dibble stick into the previous years’ ridges (where they still existed) or directly into the plot without further ridging. Crop residues were retained as surface mulch as in treatment 2.]
 
 "
+issues <- "
+	Basal 23:21:0 rate is not given, so N and P were not computed from the urea topdress alone.
+	Irrigation is not reported.
+"
+
   uri <- "doi:10.7910/DVN/NZW56Q"
   group <- "agronomy"
   ff <- carobiner::get_data(uri, path, group)
@@ -98,6 +99,6 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-    carobiner::write_files(meta, d, path=path)
+    carobiner::write_files(meta, d, path=path, issues=issues)
 }
 

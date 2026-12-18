@@ -1,16 +1,17 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Only populated treatment columns (control and nutrient expert) are extracted; other treatment columns were empty.
-# Some N, P, K fertilizer and yield values are missing.
-
 carob_script <- function(path) {
 
 "
 Tanzania Performance Trials 2016
 
 2017-18 Performance Trials in Tanzania by TAMASA
+"
+
+issues <- "
+	Only populated treatment columns (control and nutrient expert) are extracted; other treatment columns were empty.
+	Some N, P, K fertilizer and yield values are missing.
 "
 
 	uri <- "hdl:11529/10548391"
@@ -130,5 +131,5 @@ Tanzania Performance Trials 2016
 	d$geo_uncertainty[use] <- geo$geo_uncertainty[i[use]]
 	d$geo_source[use]      <- geo$geo_source[i[use]]
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }

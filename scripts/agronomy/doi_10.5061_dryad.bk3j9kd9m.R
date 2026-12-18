@@ -1,15 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Biomass_plant is multiplied by 1000 and stored as fwy_total (kg/ha); verify whether raw values are per plant or t/ha.
-# treatment_vars lists variety and land_prep_method, whereas the crossed experimental treatments in the abstract are insecticide and N_fertilizer.
-# Excel sowing dates use origin = "1899-12-31" instead of standard "1899-12-30"; verify whether dates are off by one day.
-# Single Würzburg coordinate is used for all 28 fields with geo_from_source = TRUE and no geo_uncertainty.
-
-## NOTES
-# P and K rates are not in the data, so they are omitted rather than set to 0.
-
 carob_script <- function(path) {
    
 "
@@ -24,6 +15,17 @@ Sustainable landscape, soil and crop management practices enhance biodiversity a
 4. Synthesis and applications: Our study highlights soil, crop and landscape management practices that can enhance beneficial biodiversity while reducing agrochemical usage and negative environmental impacts of conventional agriculture. The diversification of cropping systems and conservation tillage are practical measures most farmers can implement without productivity losses. Combining local measures with improved landscape management may also strengthen the sustainability and resilience of cropping systems in light of future global change.
 "
    
+issues <- "
+	Biomass_plant is multiplied by 1000 and stored as fwy_total (kg/ha); verify whether raw values are per plant or t/ha.
+	treatment_vars lists variety and land_prep_method, whereas the crossed experimental treatments in the abstract are insecticide and N_fertilizer.
+	Excel sowing dates use origin = \"1899-12-31\" instead of standard \"1899-12-30\"; verify whether dates are off by one day.
+	Single Würzburg coordinate is used for all 28 fields with geo_from_source = TRUE and no geo_uncertainty.
+"
+
+notes <- "
+	P and K rates are not in the data, so they are omitted rather than set to 0.
+"
+
    uri <- "doi:10.5061/dryad.bk3j9kd9m"
    group <- "agronomy"
    ff <- carobiner::get_data(uri, path, group)
@@ -88,6 +90,6 @@ Sustainable landscape, soil and crop management practices enhance biodiversity a
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-   carobiner::write_files(path, meta, d)
+   carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 

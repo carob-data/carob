@@ -1,18 +1,20 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# soil_EC (* 10) and soil_N_total (* 10000) unit conversions lack comments; verify source units in publication.
-
-## NOTES
-# N, P, and K fertilizer rates are not reported in the dataset.
-
 carob_script <- function(path) {
 
 "
 Replication Data for: Participatory Upland Rice Seed Rate Determination for Row Method of Sowing
 
 Participatory upland rice seed determination for row method of sowing
+"
+
+issues <- "
+	soil_EC (* 10) and soil_N_total (* 10000) unit conversions lack comments; verify source units in publication.
+"
+
+notes <- "
+	N, P, and K fertilizer rates are not reported in the dataset.
 "
 
 	uri <- "doi:10.7910/DVN/CQ6YQC"
@@ -118,6 +120,6 @@ Participatory upland rice seed determination for row method of sowing
    
 	d <- merge(d, soil, by= c("seed_rate", "location", "planting_method"), all.x = TRUE) 
  
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 

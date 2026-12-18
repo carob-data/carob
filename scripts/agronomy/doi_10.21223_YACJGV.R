@@ -1,13 +1,14 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Two tuber yields > 100 t/ha divided by 10 as likely decimal errors based on within-trial yields.
-
 carob_script <- function(path) {
 	  
 "Fertilizer response trials to compare the performance of 5 'best-bet' fertilizer recommendations with the current blanket recommendation in multiple locations and farms. The best-bets differ in N:P:K ratios and rates and are designed based on assumptions on how fertilizer responses may vary across locations and fields. The five treatments are compared in each site with only the reference treatment replicated. Tuber yield as well as secondary agronomic data were assessed. Data were collected using the ODK-based digital data collection tool 'Smart Agronomy Data Management System (SAnDMan)'."
 	  
+notes <- "
+	Two tuber yields > 100 t/ha divided by 10 as likely decimal errors based on within-trial yields.
+"
+
 	uri <- "doi:10.21223/YACJGV"
 	group <- "agronomy"
 	ff <- carobiner::get_data(uri, path, group)
@@ -76,7 +77,7 @@ carob_script <- function(path) {
 	d$yield_isfresh <- NA
 	d$yield_moisture <- as.numeric(NA)
 
-	carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, notes=notes)
 }
 
 

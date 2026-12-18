@@ -1,9 +1,5 @@
 # R script for "carob"
 
-## ISSUES
-# NPS 23-21-0+4S is a grade, not a kg/ha rate, so those nutrient rates were not assigned.
-# Initial soil was not joined: the village crosswalk is marked as unknown in the script.
-
 carob_script <- function(path) {
    
 "Ensuring food security in small-scale farming requires improvement of productivity of food crops to ensure access of food in local communities. the objective of the sorghum-legume demonstration trial was to demonstrate the performance of proven Sustainable Agricultural Intensification (SAI) practices in terms of yield, soil quality and labour efficiency. A farmers-led field trails were conducted in Nachunyu and Mmumbu villages in Lindi district, Tanzania. The SAI technologies validated include:  
@@ -15,6 +11,11 @@ iv) Treatment 4: Conservation agriculture with legume-sorghum rotation, tillage 
 
 Soil samples were collected before the trials and after the trials. Data collected includes grain yields and residue biomass."
   
+issues <- "
+	NPS 23-21-0+4S is a grade, not a kg/ha rate, so those nutrient rates were not assigned.
+	Initial soil was not joined: the village crosswalk is marked as unknown in the script.
+"
+
     uri <- "doi:10.5061/dryad.tqjq2bw2p"
    group <- "agronomy"
    ff  <- carobiner::get_data(uri, path, group)
@@ -221,7 +222,7 @@ Soil samples were collected before the trials and after the trials. Data collect
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-   carobiner::write_files(path, meta, d)
+   carobiner::write_files(path, meta, d, issues=issues)
 }
 
 

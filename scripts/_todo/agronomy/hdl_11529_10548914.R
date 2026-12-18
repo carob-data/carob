@@ -1,34 +1,12 @@
 # R script for "carob"
-
-## ISSUES
-# Biological yield (y_total): treatment means of the replicates are 4-6% lower than the two-year means in Table 4 of the paper (e.g. 5.05 vs 5.33 t/ha for N0-PCA+). The 2018 workbook "Mean" column is about half the mean of its replicates. Replicates are used.
-# seed_weight of N0-CA+ differs from Table 3b: workbook 19.6 (2018) and 19.1 (2019) g/100 grains vs 18.8 and 19.6 in the paper. Workbook values are used.
-# harvest_date is the end of the cropping period in Results 3.1 (not labeled "harvest" in the paper). Same dates as hdl:11529/10548767 for this site.
-# Phosphorus: 60 kg P2O5/ha is stated for all plots; N0 used SSP "instead of DAP". The paper does not restate the P2O5 rate for SSP; 60 kg P2O5/ha is assumed for N0.
-# previous_crop = wheat for all treatments (maize-wheat system; Table 1). Not stated plot by plot.
-# y_residue and y_total are sun-dried (Methods 2.6.7); moisture content is not reported. y_total is cobs + stover.
-
-## NOTES
-# Yield, straw, biological yield, yield components and grain/stover N uptake are the 2018 and 2019 R1-R3 columns.
-# The second N-uptake block (Excel row 207) is titled "2018 N Uptake" but holds the 2019 values (matches Table 5); assigned to 2019.
-# Treatment codes follow the workbook / Table 1 (N0, N120, N150 = kg N/ha). PCA+ = partial CA, no residue, SSD; CA+ = residue + SSD; CA = residue + furrow; CT = conventional tillage, residue removed, furrow.
-# Residue retention is 25% of previous wheat residue (Table 1, Methods 2.5); mass not given, so residue_prevcrop_used is TRUE/FALSE only.
-# Publication: Patra et al. (2023) Agric. Water Manag. 283, 108308. Site: BISA-CIMMYT research farm, Ladhowal, Ludhiana, Punjab. Coordinates and elevation from Methods 2.1 (30.99 N, 75.44 E, 229 m; ~0.01 deg / ~1 km).
-# N_splits: basal DAP + urea splits (SSD: 1+4 fertigations = 5; furrow: 1+2 top-dressings = 3); N0 = 0.
-# Other processed variables match Tables 3a, 3b, 4 and 5 (yearly means) to printed rounding; y_residue of N150-CA+ in 2019 is 12.26 t/ha in the workbook vs 12.24 in Table 4.
+# license: GPL (>=3)
 
 ## NEW VARIABLES
-# cob_length_: maize cob length (cm)
-# cob_girth_: maize cob girth (cm)
-# kernel_rows_: number of kernel rows per cob
-# grains_per_row_: number of grains per row on the cob
-# grains_per_cob_: number of grains per cob
-
-## NOT PROCESSED
-# Sheet1 physiological blocks: specific leaf nitrogen, photosynthesis, transpiration, PWUE, PNUE (knee-high and silking).
-# Total water input and water-productivity blocks (irrigation and rain are stored as irrigation_amount and rain).
-# Protein yield; vegetative N uptake and remobilization; economics blocks.
-# Residue mass (not given). Paper-only: LAI, fIPAR, dry matter accumulation, soil pH/EC range, NUE, daily weather.
+# cob_length: maize cob length (cm)
+# cob_girth: maize cob girth (cm)
+# kernel_rows: number of kernel rows per cob
+# grains_per_row: number of grains per row on the cob
+# grains_per_cob: number of grains per cob
 
 carob_script <- function(path) {
 
@@ -60,6 +38,21 @@ grains and commercial crops such as maize. Concurrently, government support and 
 enhance the system adaptability.
 "
 
+	issues <- "
+	Biological yield (y_total) replicate means are 4-6% lower than Table 4 two-year means, and the 2018 Mean column is about half the replicate mean (replicates used).
+	seed_weight of N0-CA+ differs from Table 3b (workbook 19.6 and 19.1 vs paper 18.8 and 19.6 g/100 grains; workbook values used).
+	Methods 2.5 state N0 plots received SSP instead of DAP without restating the P2O5 rate; 60 kg P2O5/ha is assumed for N0.
+	"
+
+	notes <- "
+	Maize subsurface drip fertigation and CA trial at BISA-CIMMYT farm, Ladhowal, Punjab, 2018-19 (Patra et al. 2023, Agric. Water Manag.).
+	Coordinates (30.99 N, 75.44 E, 229 m), plot area, sowing dates, seasonal rain, and N_splits (SSD 5, furrow 3, N0 0) come from Methods.
+	harvest_date uses the cropping period end in Results 3.1 (same dates as hdl:11529/10548767); previous_crop = wheat from Table 1.
+	Second N-uptake block (row 207, labeled \"2018 N Uptake\") holds 2019 values matching Table 5 and is assigned to 2019.
+	y_residue and y_total (cobs + stover) are sun-dried with unreported moisture; 25% wheat residue retention has no mass reported.
+	NOT PROCESSED: Sheet1 physiological blocks (SLN, photosynthesis, transpiration, PWUE, PNUE), total water/WP blocks, protein yield, vegetative N uptake/remobilization, economics, paper-only LAI/fIPAR/DMA/soil/NUE/weather.
+	"
+
 	uri <- "hdl:11529/10548914"
 	group <- "agronomy"
 	ff <- carobiner::get_data(uri, path, group)
@@ -74,7 +67,7 @@ enhance the system adaptability.
 		treatment_vars = "N_fertilizer;land_prep_method;irrigation_method;residue_prevcrop_used;N_splits",
 		response_vars = "yield;y_residue;y_total;cob_density;seed_weight;grain_N;residue_N;crop_N",
 		carob_contributor = NA,
-		carob_date = "2026-12-11",
+		carob_date = "202?-??-??",
 		carob_LLM = "Composer",
 		carob_completion = 80,
 		carob_effort = NA
@@ -185,7 +178,7 @@ enhance the system adaptability.
 	d <- list()
 	for (i in 1:2) {
 		d1 <- read_block(gy[i], c(yield=3, y_residue=7, y_total=11), yrs[i])
-		d2 <- read_block(cb[i], c(cob_density=3, cob_length_=7, cob_girth_=11, kernel_rows_=15, grains_per_row_=19, grains_per_cob_=23, seed_weight=27), yrs[i])
+		d2 <- read_block(cb[i], c(cob_density=3, cob_length=7, cob_girth=11, kernel_rows=15, grains_per_row=19, grains_per_cob=23, seed_weight=27), yrs[i])
 		d3 <- read_block(nu[i], c(grain_N_uptake=3, residue_N_uptake=7), yrs[i])
 		k <- c("treatment", "rep", "year")
 		d1 <- merge(d1, d2, by=k, all=TRUE)
@@ -255,5 +248,5 @@ enhance the system adaptability.
 	d <- d[order(d$year, match(d$treatment, facts$treatment), d$rep), ]
 	d$year <- NULL
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

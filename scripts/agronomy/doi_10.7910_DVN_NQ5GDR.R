@@ -1,28 +1,7 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Soil biology field trials in Colombia 1990-2001:
-#   litter decomposition, N fixation, soil N and microbial biomass under pastures and crops;
-#   maize yield response to urea and tree prunings (TSBF).
-# Greenhouse experiments (SITIO == "CIAT - Invernaderos") are excluded:
-#   greenhouse only: 11.MBIO_INOC_INV.csv, 14.MBIO_FIJA_N_INV.csv;
-#   mixed field & greenhouse (greenhouse rows dropped after creating d*): d2, d4, d5, d12.
-# Stacking (bindr) vs merge for long tables: the observation tables cover different trials,
-#   sites, and dates; the only exact plot x date x depth overlap is 60 rows between
-#   13.MBIO_POTE_MIN (day-0 anaerobic incubation) and 15.MBIO_NIVE_N (direct extraction),
-#   which give different lab values for soil_NH4 and soil_NO3 and are distinguished by
-#   soil_N_method_.
-# In 17.MBIO_PRODUCCI.csv, RFN60 maize was harvested in two seasons (1999-12-01 biomass
-#   harvest without grain yield, and 2001-02-11 grain harvest); both are kept in d
-#   sharing plot_id and distinguished by harvest_date.
-
-## MISSING
-# planting_date, irrigated, P_fertilizer, K_fertilizer: not reported in the dataset.
-# yield, yield_part, yield_moisture: only recorded for RFN60 maize (2001-02-11 harvest);
-#   other trials measured biomass, N fixation, litter decomposition, tree growth, or soil N.
-
-## NEW
+## NEW VARIABLES
 # agrozone_: agroecological zone of the site ("savanna" or "hillside").
 # plant_species_: plant species as recorded in CULT.
 # residue_placement_: litterbag placement ("surface", "incorporated", "initial sample").
@@ -48,37 +27,6 @@
 # stem_N_, stem_P_, stem_K_, husk_N_, cob_N_, straw_N_, root_P_: tissue nutrients (mg/g).
 # Missing crop terms in terminag values_crop.csv: centrosema, gamba grass, pinto peanut, tropical kudzu.
 
-## NOT PROCESSED
-# 03.MBIO_ENSAYOS.csv: trial lookup, descriptions nearly all empty.
-# 09.MBIO_15N.csv: 15N-labeled litter tracer study (atom% 15N, recovery); specialized
-#   isotope data without terminag terms; grass dry matter per m2 also present.
-# 11.MBIO_INOC_INV.csv, 14.MBIO_FIJA_N_INV.csv: greenhouse experiments.
-# 19.MBIO_DETERMIN.csv: index of which determinations exist per trial (administrative).
-# f5: MATE_SEC, CENIZA, MATE_SEC_COR (per-bag g; residue_remaining_ is derived from them).
-# f8: N_TOT_LEG/N_TOT_GRAM (redundant: dm x N%), AT15* (isotope raw data),
-#   N_FIJ_SAB/N_DA_SAB (same with savanna reference; grass reference kept),
-#   N_FER_GRAM/N_SUE_GRAM (% N from fertilizer/soil).
-# f10: PORC_* (redundant shares), N_PLA*/AT15*/N_ABO_VER (isotope/green manure tracer).
-# f12: 15N tracer columns (CANT_15N, AT15*, RECU_15N), sample weights.
-# f13: NNH4_T0 etc per fresh soil (dry-soil values used), N_TOT_SS_T0, N_SS_T7_T0 (redundant).
-# f15/f16: per fresh soil and sample weight columns (dry-soil values used).
-# f17: *_HUM (part moistures), *_SUB (subsample weights), GRANO/GRAN_12 (RENDIMIENTO used).
-
-## ISSUES
-# - f5 PARTE: 20 rows have "Suelo" (soil), which is not a plant part; set to NA.
-# - f12 N: 2 rows (RFN42, 80-100 cm) report N = 0 with RECU_15N = NA; treated as NA.
-# - f16 C_MIC_SS: 2 rows have negative values (down to -125.8 ug C/g) where non-fumigated > fumigated; kept as reported.
-# - f17 dictionary labels HUME "Soil Moisture" but values (12-17%) next to GRAN_12
-#   (grain at 12.5%) indicate it is grain moisture at harvest (stored as storage_moisture).
-# - Out of bounds left as is: residue_C (191-617 mg/g; terminag valid_max is 10), residue_K,
-#   grain_N (9.3-18 mg/g), soil_NO3 (0-53.25), stem_diameter (0.01-10.59 cm on seedlings),
-#   and tree plant_height (up to 578 cm).
-# - Treatments apply to one trial each: N rates in RFN60, OM_used in RFN42 & RFN60,
-#   inoculated in RFN49; crop is NA for tree species, prunings, and RFN53 land uses.
-# - Several sites are fields within the same station (e.g. 7 sites at Carimagua) and share
-#   station-level coordinates; field-level coordinates are not available.
-
-
 carob_script <- function(path) {
 
 "
@@ -86,6 +34,59 @@ Long-term field experiments carried out in savannas and hillsides agroecosystems
 
 The soil biology (PE-2: Soils project of CIAT) had several field experiments in both tropical savannas and
 hillsides agroecosystems. The data collected from 1990 to 2000 were organized systematically.
+"
+
+issues <- "
+	- f5 PARTE: 20 rows have \"Suelo\" (soil), which is not a plant part; set to NA.
+	- f12 N: 2 rows (RFN42, 80-100 cm) report N = 0 with RECU_15N = NA; treated as NA.
+	- f16 C_MIC_SS: 2 rows have negative values (down to -125.8 ug C/g) where non-fumigated > fumigated; kept as reported.
+	- f17 dictionary labels HUME \"Soil Moisture\" but values (12-17%) next to GRAN_12
+	  (grain at 12.5%) indicate it is grain moisture at harvest (stored as storage_moisture).
+	- Out of bounds left as is: residue_C (191-617 mg/g; terminag valid_max is 10), residue_K,
+	  grain_N (9.3-18 mg/g), soil_NO3 (0-53.25), stem_diameter (0.01-10.59 cm on seedlings),
+	  and tree plant_height (up to 578 cm).
+	- Treatments apply to one trial each: N rates in RFN60, OM_used in RFN42 & RFN60,
+	  inoculated in RFN49; crop is NA for tree species, prunings, and RFN53 land uses.
+	- Several sites are fields within the same station (e.g. 7 sites at Carimagua) and share
+	  station-level coordinates; field-level coordinates are not available.
+"
+
+notes <- "
+	Soil biology field trials in Colombia 1990-2001:
+	  litter decomposition, N fixation, soil N and microbial biomass under pastures and crops;
+	  maize yield response to urea and tree prunings (TSBF).
+	Greenhouse experiments (SITIO == \"CIAT - Invernaderos\") are excluded:
+	  greenhouse only: 11.MBIO_INOC_INV.csv, 14.MBIO_FIJA_N_INV.csv;
+	  mixed field & greenhouse (greenhouse rows dropped after creating d*): d2, d4, d5, d12.
+	Stacking (bindr) vs merge for long tables: the observation tables cover different trials,
+	  sites, and dates; the only exact plot x date x depth overlap is 60 rows between
+	  13.MBIO_POTE_MIN (day-0 anaerobic incubation) and 15.MBIO_NIVE_N (direct extraction),
+	  which give different lab values for soil_NH4 and soil_NO3 and are distinguished by
+	  soil_N_method_.
+	In 17.MBIO_PRODUCCI.csv, RFN60 maize was harvested in two seasons (1999-12-01 biomass
+	  harvest without grain yield, and 2001-02-11 grain harvest); both are kept in d
+	  sharing plot_id and distinguished by harvest_date.
+
+	MISSING
+	planting_date, irrigated, P_fertilizer, K_fertilizer: not reported in the dataset.
+	yield, yield_part, yield_moisture: only recorded for RFN60 maize (2001-02-11 harvest);
+	  other trials measured biomass, N fixation, litter decomposition, tree growth, or soil N.
+
+	NOT PROCESSED
+	03.MBIO_ENSAYOS.csv: trial lookup, descriptions nearly all empty.
+	09.MBIO_15N.csv: 15N-labeled litter tracer study (atom% 15N, recovery); specialized
+	  isotope data without terminag terms; grass dry matter per m2 also present.
+	11.MBIO_INOC_INV.csv, 14.MBIO_FIJA_N_INV.csv: greenhouse experiments.
+	19.MBIO_DETERMIN.csv: index of which determinations exist per trial (administrative).
+	f5: MATE_SEC, CENIZA, MATE_SEC_COR (per-bag g; residue_remaining_ is derived from them).
+	f8: N_TOT_LEG/N_TOT_GRAM (redundant: dm x N%), AT15* (isotope raw data),
+	  N_FIJ_SAB/N_DA_SAB (same with savanna reference; grass reference kept),
+	  N_FER_GRAM/N_SUE_GRAM (% N from fertilizer/soil).
+	f10: PORC_* (redundant shares), N_PLA*/AT15*/N_ABO_VER (isotope/green manure tracer).
+	f12: 15N tracer columns (CANT_15N, AT15*, RECU_15N), sample weights.
+	f13: NNH4_T0 etc per fresh soil (dry-soil values used), N_TOT_SS_T0, N_SS_T7_T0 (redundant).
+	f15/f16: per fresh soil and sample weight columns (dry-soil values used).
+	f17: *_HUM (part moistures), *_SUB (subsample weights), GRANO/GRAN_12 (RENDIMIENTO used).
 "
 
 	uri <- "doi:10.7910/DVN/NQ5GDR"
@@ -438,5 +439,5 @@ hillsides agroecosystems. The data collected from 1990 to 2000 were organized sy
 	d$on_farm <- d$location %in% c("Finca Matazul", "Vereda Pescador")
 	d$is_survey <- FALSE
 
-	carobiner::write_files(path, meta, d, long = long)
+	carobiner::write_files(path, meta, d, long = long, issues=issues, notes=notes)
 }

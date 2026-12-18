@@ -1,14 +1,14 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# adm1 holds districts and adm2 holds wards/villages rather than GADM adm1/adm2 names.
-# variety is overwritten with "Lyamungo 90" for all rows; verify against raw data.
-
-
 carob_script <- function(path) {
 	
 "N2Africa is to contribute to increasing biological nitrogen fixation  and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project."
+
+issues <- "
+	adm1 holds districts and adm2 holds wards/villages rather than GADM adm1/adm2 names.
+	variety is overwritten with \"Lyamungo 90\" for all rows; verify against raw data.
+"
 
 	uri <- "doi:10.25502/7v23-gp02"
 	group <- "agronomy"
@@ -213,7 +213,7 @@ carob_script <- function(path) {
 
 	d$treatment <- trimws(d$treatment)
 
-	carobiner::write_files (meta, d, path=path)
+	carobiner::write_files (meta, d, path=path, issues=issues)
 	
 }
 

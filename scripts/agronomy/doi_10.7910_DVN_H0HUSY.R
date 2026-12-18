@@ -1,16 +1,17 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# soil_K conversion (* 39 * 10) lacks a comment; verify source unit (likely meq/100g to mg/kg).
-# Estimated coordinates lack geo_uncertainty.
-
 carob_script <- function(path){
   
 "Title: Impact of NPK fertilization on upland rice yield, Nicaragua
   
 Description: This dataset contains information of experiments carried out upland rice in two regions of Nicaragua (Caribbean and Pacific Region), as well as a compilation of soils data from different regions in Nicaragua collected during 2019 in seed banks of rice and beans. The experiments were designed to explore the effects of N, P and K in the yield of upland rice. The experiments were carried out on farmer’s field during the 2019 production cycle, the dataset contains yield and aerial biomass of the experiments."
  
+issues <- "
+	soil_K conversion (* 39 * 10) lacks a comment; verify source unit (likely meq/100g to mg/kg).
+	Estimated coordinates lack geo_uncertainty.
+"
+
 	uri <- "doi:10.7910/DVN/H0HUSY"
 	group <- "agronomy"
 	ff <- carobiner::get_data(uri, path, group)
@@ -99,6 +100,6 @@ Description: This dataset contains information of experiments carried out upland
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, issues=issues)
 }
 

@@ -1,28 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Yield is already kg/ha at 14% moisture. Nitrogen is total N when that column is present, otherwise the planting rate.
-# Each Data sheet is one site. Planting date, variety, tillage, and irrigation come from the matching column of Variable Description.
-# A rainfed irrigation cell is stored as not irrigated. A date in that cell is an irrigation date. Several irrigation dates are joined with "; ".
-# Tillage is stored as conventional when the description says conventional.
-# Harvest population in plants/m2 is stored as plants/ha when the site median is below 100.
-# NDVI header cells are Excel serials or calendar dates. 15-Aug style dates are read as day, month, year.
-# The title names Hidalgo, so the country is Mexico and adm1 is Hidalgo. Approximate municipality coordinates are imputed with geo_from_source = FALSE.
-# Metepec planting is written 24/05/203, which is not a usable year, so that planting date is not stored.
-# In 2012 and 2013 the nitrogen cell is an N-P-K triple such as 40-60-30. Only the first number is stored, as kg/ha of N. The other two match product rates of superphosphate and potassium chloride, not oxides.
-# A triple of 0-0-0 or 00-00-00 is a zero nitrogen rate.
-
-## ISSUES
-# Coordinates are approximate municipality centroids (geo_from_source = FALSE).
-# Product fertilizer rates are not converted to elemental P or K.
-
-## NOT PROCESSED
-# Map sheet and Wheather sheet.
-# Phenology stage names.
-# Phosphorus and potassium product rates (single superphosphate, triple superphosphate, DAP, potassium chloride).
-
-
 carob_script <- function(path) {
 
 "
@@ -30,6 +8,14 @@ Maize experiment with increasing rates of nitrogen to develop a calibration for 
 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Hidalgo.
 "
+
+	notes <- "
+	Maize N-rate trials for GreenSeeker calibration in Hidalgo, Mexico; approximate municipality centroids imputed.
+	Yield is kg/ha at 14% moisture; SSP, TSP, DAP, and KCl rates converted to elemental P and K; daily weather stored in wth.
+	2012-13 N-P-K triples (e.g. 40-60-30) supply N from the first value; Metepec truncated planting date (24/05/203) left NA.
+	MISSING: harvest_date (not reported in workbooks).
+	NOT PROCESSED: map sheets and phenology stage names.
+	"
 
 	uri <- "hdl:11529/10548711"
 	group <- "agronomy"
@@ -438,8 +424,8 @@ This experiments were established with different rates of nitrogen in order to g
 	long <- do.call(rbind, long_list)
 	if (is.null(long) || nrow(long) == 0) {
 		d$record_id <- NULL
-		if (is.null(wth)) carobiner::write_files(path, meta, d) else carobiner::write_files(path, meta, d, wth=wth)
+		if (is.null(wth)) carobiner::write_files(path, meta, d, notes=notes) else carobiner::write_files(path, meta, d, wth=wth, notes=notes)
 	} else {
-		if (is.null(wth)) carobiner::write_files(path, meta, d, long=long) else carobiner::write_files(path, meta, d, long=long, wth=wth)
+		if (is.null(wth)) carobiner::write_files(path, meta, d, long=long, notes=notes) else carobiner::write_files(path, meta, d, long=long, wth=wth, notes=notes)
 	}
 }

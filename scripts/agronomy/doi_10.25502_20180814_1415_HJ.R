@@ -1,19 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# variety = "Oba Super 2" is hard-coded and absent from raw files; verify source.
-
-## NOTES
-# Join keys normalized due to inconsistent zero-padding in PlotID/FieldID across r3 and r4.
-# Season set to "first" from publication; r4$Season ("d1"/"d2"/"d3") is a field code.
-# Planting dates back-calculated from r3$Date_Mac minus r3$Period (period = 14); r3$Date is shifted +4 years.
-# Fertilizer N/P/K/Ca/Mg/S/Zn rates, manure amount, 12.5% yield moisture, spacing, and 25 m2 plot_area taken from Kihara et al. 2016 (Table 2).
-# Adj_StoverYld is already in kg/ha despite "t/ha" label in metadata; harvest_date unreported.
-
-## NOT PROCESSED
-# Cob fresh weight (CobFW/SSCobFW/AdjCobFW.kg.ha.) skipped as overlapping with grain/stover.
-
 carob_script <- function(path) {
   
 "Africa Soil Information System - Phase 1, Pampaida
@@ -28,6 +15,21 @@ nutrient omission design: Control, NPK, three treatments omitting one of
 N/P/K from NPK, and three treatments adding multi-nutrients, manure or lime 
 to NPK (no lime treatment at Pampaida)."
   
+issues <- "
+	variety = \"Oba Super 2\" is hard-coded and absent from raw files; verify source.
+"
+
+notes <- "
+	Join keys normalized due to inconsistent zero-padding in PlotID/FieldID across r3 and r4.
+	Season set to \"first\" from publication; r4$Season (\"d1\"/\"d2\"/\"d3\") is a field code.
+	Planting dates back-calculated from r3$Date_Mac minus r3$Period (period = 14); r3$Date is shifted +4 years.
+	Fertilizer N/P/K/Ca/Mg/S/Zn rates, manure amount, 12.5% yield moisture, spacing, and 25 m2 plot_area taken from Kihara et al. 2016 (Table 2).
+	Adj_StoverYld is already in kg/ha despite \"t/ha\" label in metadata; harvest_date unreported.
+
+	NOT PROCESSED
+	Cob fresh weight (CobFW/SSCobFW/AdjCobFW.kg.ha.) skipped as overlapping with grain/stover.
+"
+
   uri <- "doi:10.25502/20180814/1415/HJ"
   group <- "agronomy"
   ff  <- carobiner::get_data(uri, path, group)
@@ -188,6 +190,6 @@ to NPK (no lime treatment at Pampaida)."
   d$location[d$location == ""] <- NA
 ##  d <- d[!is.na(d$yield), ]
   
-  carobiner::write_files(path, meta, d)
+  carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 

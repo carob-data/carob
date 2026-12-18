@@ -1,20 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Soil values from 6 sampled plots are averaged and copied onto the 58 unsampled plots in the long table.
-# Planting-stake dry matter (Planting_stake_DM) is assigned to seed_rate; verify whether this is appropriate.
-
-## NOTES
-# On-station factorial trial (irrigation x fertilizer x variety x harvest
-# timing), Ibadan, Nigeria (IITA). All biomass values are dry matter.
-# Soil data (r3/r4) covers only 6 of 64 plots at 2 depths each, kept as its own table (d3) rather than
-# merged into d, to avoid duplicating biomass rows for a different-dimension measurement.
-# Fert "75:20:90 NPK" treated as elemental kg/ha N:P:K (not oxide).
-# green_branch_DM/Stem_branches_DM combined into dmy_stems (no separate terminag field for green vs woody branches).
-
-
-
 carob_script <- function(path) {
   
 "
@@ -31,6 +17,20 @@ organic carbon, N, P, K, texture) was sampled at 6 of the 64 plots, at two
 depths each.
 "
   
+issues <- "
+	Soil values from 6 sampled plots are averaged and copied onto the 58 unsampled plots in the long table.
+	Planting-stake dry matter (Planting_stake_DM) is assigned to seed_rate; verify whether this is appropriate.
+"
+
+notes <- "
+	On-station factorial trial (irrigation x fertilizer x variety x harvest
+	timing), Ibadan, Nigeria (IITA). All biomass values are dry matter.
+	Soil data (r3/r4) covers only 6 of 64 plots at 2 depths each, kept as its own table (d3) rather than
+	merged into d, to avoid duplicating biomass rows for a different-dimension measurement.
+	Fert \"75:20:90 NPK\" treated as elemental kg/ha N:P:K (not oxide).
+	green_branch_DM/Stem_branches_DM combined into dmy_stems (no separate terminag field for green vs woody branches).
+"
+
   uri <- "doi:10.25502/9g1e-ef44/d"
   group <- "agronomy"
   ff  <- carobiner::get_data(uri, path, group)
@@ -141,5 +141,5 @@ depths each.
   soil <- data.frame(plot_id=rep(d$plot_id[!(d$plot_id %in% d3$plot_id)], each=2), sample_id=0, soil)
   soil <- rbind(d3, soil) 
  
-  carobiner::write_files(path, meta, d, long=soil)
+  carobiner::write_files(path, meta, d, long=soil, issues=issues, notes=notes)
 }

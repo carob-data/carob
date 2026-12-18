@@ -1,18 +1,20 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# land_prep_method is absent in d2 (INM3), creating NA values after binding.
-
-## NOTES
-# Coordinates are estimated offline (geo_from_source = FALSE).
-# Yield and planting/harvest dates are not reported in this soil-only dataset.
-
 carob_script <- function(path) {
   "
 Replication Data for: Reducing losses but failing to sequester carbon in soils – the case of Conservation Agriculture and Integrated Soil Fertility Management in the humid tropical agro-ecosystem of Western Kenya
 Soil organic carbon content of topsoil (0-15 cm depths) of two agronomic long-term trial (CT1 and INM3), collected repeatedly throughout the years
 "
+issues <- "
+	land_prep_method is absent in d2 (INM3), creating NA values after binding.
+"
+
+notes <- "
+	Coordinates are estimated offline (geo_from_source = FALSE).
+	Yield and planting/harvest dates are not reported in this soil-only dataset.
+"
+
   uri <- "doi:10.7910/DVN/9BGO2X"
   group <- "agronomy"
   ff  <- carobiner::get_data(uri, path, group)
@@ -163,7 +165,7 @@ Soil organic carbon content of topsoil (0-15 cm depths) of two agronomic long-te
   d$fertilizer_type <- "urea; MOP; TSP"    #information obtained from publication but KCL was applied as muriate of potash.
   d$fertilizer_type <- gsub("MOP", "KCl", d$fertilizer_type) 
   
-  carobiner::write_files(path, meta, d, long = d_lon)
+  carobiner::write_files(path, meta, d, long = d_lon, issues=issues, notes=notes)
 } 
 
 

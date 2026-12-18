@@ -1,14 +1,15 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# plant_density (164000) and N_fertilizer (34.5) are hard-coded without a documented source.
-# K_fertilizer is NA even though protocol implies no K was applied.
-
 carob_script <- function(path) {
   
 "Many soils on smallholder farms in Malawi have poor soil organic matter content. This results in poor maize productivity when sufficient mineral fertilizers are not added. Building soil organic matter requires improving both cereal and legume crops primary productivity through mineral fertilizers, and retaining the associated crop residues on the cropped lands. These residues decompose to provide mineral N to crops grown in sequence, as well as being an important source for SOM capitalization. Residues of legumes crops have a narrow C/N ration and are hypothesized to improve N cycling and benefit the rotational crop, whereas residues of maize, which have a wide C/N ratio, promote immobilization. While this knowledge is widely known, what is not clear is the interaction between crop residue quality, quantity and soil water management on maize productivity and mineral N dynamics. The data will address the following: 1. Does incorporating soil water enhancing technologies increase/reduce the immobilization potential of maize residues? 2. What is the effect of varying the quantity of the crop residues incorporated (both maize and legumes) on mineral N dynamics, soil water content and maize productivity; 3. For farmers with limited fertilizer use (50% NP), how detrimental is use of maize residues (X0, X1, X2), with or without water conservation measures; 4. What is the fertilizer substitution value of different quantity residues generated from a groundnut/pigeonpea doubled up system? This data is for the residue generation phase"
   
+issues <- "
+	plant_density (164000) and N_fertilizer (34.5) are hard-coded without a documented source.
+	K_fertilizer is NA even though protocol implies no K was applied.
+"
+
 	uri <- "doi:10.7910/DVN/1A6WMD"
 	group <- "agronomy"
 	ff <- carobiner::get_data(uri, path, group)
@@ -70,6 +71,6 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-    carobiner::write_files(meta, d, path=path)
+    carobiner::write_files(meta, d, path=path, issues=issues)
 }
 

@@ -1,23 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm maize and leafy-vegetable intercropping at Malda nodes, rabi 2016-17.
-# The title names Malda, West Bengal. The site sheet puts West Bengal in the Country cell and Malda in the District cell. Country is India from that place.
-# Grain yield is Calculation_Grain.yield.t.ha of air-dry grain, stored as kg/ha. yield_isfresh is FALSE.
-# P2O5.kg.ha is oxide and is divided by 2.29. K.kg.ha is elemental K.
-# Intercrop rows use the leafy crop and Intercrop.t.ha. Fenugreek is harvested as leaves in this trial.
-# Napashak is stored as napa shak.
-
-## ISSUES
-
-## NOT PROCESSED
-# Irrigation, ponding, weeds, pesticides, biomass subsamples, soil analysis, and prices.
-# Fertilizer product names.
-# Farmer names.
-# Daily rainfall sheet.
-
-
 carob_script <- function(path) {
 
 "
@@ -25,6 +8,14 @@ carob_script <- function(path) {
 
 Farmer participatory on-farm trials with CA technologies comparing with farmers' practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory intercropping leafy vegetables in maize trials were conducted comparing to exiting practices and to find out suitable and more profitable crop production practices, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers.
 "
+
+	notes <- "
+	On-farm maize and leafy-vegetable intercropping in Malda, West Bengal (2016-17); site sheet puts West Bengal in country cell.
+	Air-dry grain yield (yield_isfresh = FALSE) and fresh intercrop leaf yield (including high-yielding fenugreek) converted from t/ha to kg/ha.
+	P2O5 divided by 2.29 to elemental P; K is elemental; Napashak standardized to napa shak; district centroid imputed.
+	MISSING: yield_moisture (not reported in workbook).
+	NOT PROCESSED: ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, fertilizer product names, farmer names, daily rainfall sheet.
+	"
 
 	uri <- "hdl:11529/10548006"
 	group <- "agronomy"
@@ -225,5 +216,5 @@ Farmer participatory on-farm trials with CA technologies comparing with farmers'
 	d$intercrops[is.na(d$intercrops)] <- "none"
 	d$geo_uncertainty <- 15000
 	d$geo_source <- "gazetteer"
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

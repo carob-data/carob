@@ -1,17 +1,16 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-
-#The abstract says rates are N, P2O5, and K2O, while the dictionary defines elemental P and K. The script follows the dictionary and does not mention the conflict. land_prep_method uses the filler unknown.
-
-
 carob_script <- function(path) {
   
 "
 This dataset provides a detailed, plot-level record of rice agronomic practices collected through the validation trial of the RiceAdvice Lite decision-support tool across diverse countries. It captures the full production cycle from field preparation to harvest, including land clearing, tillage intensity, planting density, crop establishment method, and exact sowing and transplanting dates. The dataset comprehensively documents fertilizer management practices such as the type of NPK fertilizer applied, application rates of nitrogen (N), phosphorus (P₂O₅), and potassium (K₂O), and total fertilizer investment cost per hectare alongside crop performance indicators including grain yield at 14% moisture content and nutrient-use efficiency metrics (NUE, PUE, KUE). It also includes spatially referenced production system information (latitude, longitude), variety used, and experimental treatments. Finally, the dataset quantifies economic data such as gross revenue and return on fertilizer investment, enabling rigorous evaluation of profitability and agronomic effectiveness. (2025-10-25)
 "
   
+notes <- "
+	The abstract says rates are N, P2O5, and K2O, while the dictionary defines elemental P and K. The script follows the dictionary and does not mention the conflict. land_prep_method uses the filler unknown.
+"
+
   uri <- "doi:10.7910/DVN/BBKJH0"
   group <- "agronomy"
   ff  <- carobiner::get_data(uri, path, group)
@@ -104,5 +103,5 @@ This dataset provides a detailed, plot-level record of rice agronomic practices 
     d$geo_from_source[x] <- d$geo_from[x]
     d$lon <- d$lat <- d$geo_from <- NULL
     
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

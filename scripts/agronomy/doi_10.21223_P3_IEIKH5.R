@@ -1,11 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Exact planting dates are not given. Planting I was "just after harvesting rice" and Planting II "7 days after 1st planting" (data dictionary); the season ran from 2024-12-05 to 2025-03-13 (metadata). Both planting_date are set to "2024-12" and the planting order is kept in "treatment".
-#Coordinates are from the publication of the 2022-2023 trials at the same three sites (doi:10.1016/j.jafr.2024.101603; dataset doi:10.21223/TJFYYD).
-# Plant height and number of stems (at 45, 60 and 75 days after sowing) not processed; no unit is given for plant height.
-
 carob_script <- function(path) {
   
   "
@@ -14,6 +9,12 @@ Dataset for: Potato production under zero tillage with straw mulch during 2024-2
 Experimental trials were conducted using a strip-plot design in Fultola, Moshamari, and Hogalbunia, located in the Khulna district of Bangladesh, as part of the GIZ-PZTM project. The trials tested two potato varieties: BARI Alu 72 and BARI Alu 7, utilizing zero tillage with straw mulch (ZTSM) and two planting dates (1 and 2). This dataset includes results related to marketable tuber yield, fresh tuber yield, plant height, the number of stems per plant, and soil analysis. The soil analysis focused on characterization, fertility, salinity, and organic carbon content, with samples collected at the end of the season, from December 2024 to March 2025
 "
   
+issues <- "
+	Exact planting dates are not given. Planting I was \"just after harvesting rice\" and Planting II \"7 days after 1st planting\" (data dictionary); the season ran from 2024-12-05 to 2025-03-13 (metadata). Both planting_date are set to \"2024-12\" and the planting order is kept in \"treatment\".
+	Coordinates are from the publication of the 2022-2023 trials at the same three sites (doi:10.1016/j.jafr.2024.101603; dataset doi:10.21223/TJFYYD).
+	Plant height and number of stems (at 45, 60 and 75 days after sowing) not processed; no unit is given for plant height.
+"
+
   uri <- "doi:10.21223/P3/IEIKH5"
   group <- "agronomy"
   ff  <- carobiner::get_data(uri, path, group)
@@ -72,5 +73,5 @@ Experimental trials were conducted using a strip-plot design in Fultola, Moshama
   )
   d <- merge(d, geo, by = "location", all.x = TRUE)
   
-  carobiner::write_files(path, meta, d)
+  carobiner::write_files(path, meta, d, issues=issues)
 }

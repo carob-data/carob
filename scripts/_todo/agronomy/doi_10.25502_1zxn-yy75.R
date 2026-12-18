@@ -1,42 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm legume plots in northern Nigeria, 2012. Treatments A-D are control, P fertilizer, inoculant, and P plus inoculant, where that column is filled.
-# The crop column is empty. Crop is taken from the variety name: TGX/TXG soybean, Samnut groundnut, IT and related codes cowpea. Other names, including Local, stay without a crop.
-# Yield uses weight_kg and area_harvested_m2. weight_grain mixes kg and mudu and was not converted.
-# SSP product kg/plot to elemental P with terminag fraction 8.74%. NPK grade is unknown so nutrients stay NA when the amount is positive. "Phosphorus" mapped to "unknown" (no product name). None or amount 0 is 0 N, P and K. Groundnut yield_part is pod. A blank mineral type is left blank unless the amount is 0.
-# Organic amounts with a "ton"/"tons" suffix are multiplied by 1000. SSP entered as an organic fertilizer is not treated as organic matter.
-# GPS zeros set to NA. Soil n.perc mapped to soil_N_total (* 10000 = mg/kg). oc.perc is soil_SOC. Mehlich P (p_mehlich.ppm) stored as soil_P with soil_P_method = "Mehlich". ecec stored as soil_ECEC; cu/mn/fe/exch_acidity also mapped.
-# LGA names in action_site stored as adm2 (the district column is the word Nigeria).
-
-## ISSUES
-# Many varieties are not TGX, Samnut or IT, so crop is NA.
-# Mudu grain weights were not converted (local measure, no factor in the file).
-# Cow dung is sometimes in the mineral-fertilizer column; those rows are fertilizer_type none and the dung amount was not moved to OM.
-# plot_size text such as "10 x 15" was not parsed; harvested m2 was used.
-# Elevation includes values far above 5000 m. They were left as recorded.
-# Wards in sector_ward were not mapped to adm3.
-# Season "2012" is a year rather than a terminag season name and was omitted (planting_date holds the year). Harvested area of 0 m2 was set to NA so fertilizer rates are not infinite.
-# A few harvest rows have no match in a_general.csv. Country is Nigeria for those rows. Elevation includes 21611 m.
-# SSP on a small harvested area gives P_fertilizer up to about 2331 kg/ha. That rate was left as calculated.
-# Yield moisture and irrigation were not recorded.
-
-## NOT PROCESSED
-# a_family_composition.csv, a_livestock.csv, a_technician.csv, a_inputs.csv: household, livestock, enumerator, input purchases.
-# a_general.csv: education, labour, farm size, the district value "Nigeria", sector_ward.
-# b_conservation_structure.csv and b_info_site_1.csv: conservation and fertility scores.
-# b_info_site_2.csv: previous-season management text; previous crops that are not a single crop name.
-# c_use_of_package_2.csv: inoculant source and storage.
-# c_use_of_package_3.csv: germination. crop_2 spacing is 0.
-# d_cropping_calendar.csv: weeding dates and fertilizer comments.
-# e_harvest.csv: weight_grain strings (mudu and kg). weight_kg was used.
-# f_farmer_assessment.csv: relative scores.
-# g_treatments_1.csv, g_treatments_2.csv, g_treatments_lead_farmer.csv, g_treatments_n2africa_plot.csv: training and opinions.
-# h_soil_data.csv: total carbon, Cu, Mn, Fe, exchangeable acidity.
-# variable_definitions.csv: dictionary.
-
-
 carob_script <- function(path) {
 
 "
@@ -45,6 +9,26 @@ N2Africa farm monitoring - Nigeria, 2012
 N2Africa is to contribute to increasing biological nitrogen fixation and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project.
 
 The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries.
+"
+
+issues <- "
+	Crop column is empty; non-TGX/Samnut/IT varieties (incl. Local) could not be assigned a crop (crop = NA).
+	weight_grain mixes local \"mudu\" measures without a conversion factor; only weight_kg used.
+	NPK grade is unknown (N/P/K left NA); SSP on tiny harvested areas yields P_fertilizer up to 2331 kg/ha (kept).
+	Likely GPS elevation errors up to 21611 m kept as recorded.
+	A few harvest rows have no matching farm in a_general.csv (country set to Nigeria, coordinates NA).
+"
+
+notes <- "
+	N2Africa on-farm legume monitoring in northern Nigeria, 2012; crop inferred from variety prefix (TGX soybean, Samnut groundnut, IT cowpea).
+	SSP converted at 8.74% P; one cow dung entry (10 kg) in min_fertilizer_type moved to OM_type = \"farmyard manure\" and OM_amount; SSP in OM ignored.
+	Harvested area 0 m2 and GPS zeros set to NA; action_site LGA names mapped to adm2; soil n.perc * 10000 -> soil_N_total (mg/kg).
+	Season \"2012\" omitted (planting_date holds year); \"Phosphorus\" mapped to fertilizer_type = \"unknown\".
+	MISSING
+	yield_moisture and irrigated are not reported.
+	NOT PROCESSED
+	a_family_composition.csv, a_livestock.csv, a_technician.csv, a_inputs.csv, b_conservation_structure.csv, b_info_site_1.csv.
+	c_use_of_package_2.csv, f_farmer_assessment.csv, g_treatments_*.csv; sector_ward, plot_size text, weight_grain strings, weeding dates, secondary previous crops.
 "
 
 	uri <- "doi:10.25502/1zxn-yy75"
@@ -156,6 +140,7 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	d7 <- data.frame(trial_id = as.character(r7$farm_id), previous_crop = prev)
 
 	ft <- tolower(trimws(r1$min_fertilizer_type))
+	is_dung <- !is.na(ft) & ft == "cow dung"
 	ft[which(ft %in% c("none", "nil", "no", "cow dung"))] <- "none"
 	ft[which(ft %in% c("ssp", "sssp"))] <- "SSP"
 	ft[which(ft == "npk")] <- "NPK"
@@ -165,6 +150,12 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	om[which(om %in% c("ssp", "nil", "none", "no"))] <- "none"
 	om[which(om %in% c("farm yard manure", "fym", "manure"))] <- "farmyard manure"
 	om[which(om == "poultry manure")] <- "poultry manure"
+	om_kg <- parse_kg(r1$org_fertilizer_amount_kg)
+	fert_kg <- parse_kg(r1$min_fertiliser_amount_kg)
+	# One row entered cow dung (10 kg) in the mineral fertilizer column; move to OM
+	om[is_dung & om == "none"] <- "farmyard manure"
+	om_kg[is_dung & is.na(om_kg)] <- fert_kg[is_dung & is.na(om_kg)]
+	fert_kg[is_dung] <- 0
 	inoc <- toupper(trimws(r1$inoculant_used))
 	d1 <- data.frame(
 		trial_id = as.character(r1$farm_id),
@@ -174,9 +165,9 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 		variety = trimws(r1$variety),
 		inoculated = ifelse(inoc == "Y", TRUE, ifelse(inoc == "N", FALSE, NA)),
 		OM_type = om,
-		OM_kg = parse_kg(r1$org_fertilizer_amount_kg),
+		OM_kg = om_kg,
 		fertilizer_type = ft,
-		fert_kg = parse_kg(r1$min_fertiliser_amount_kg)
+		fert_kg = fert_kg
 	)
 	d1$variety[which(d1$variety == "")] <- NA
 	d1$treatment[which(d1$treatment == "")] <- NA
@@ -272,7 +263,5 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	d$fert_kg <- NULL
 	d$OM_kg <- NULL
 
-	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
-	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

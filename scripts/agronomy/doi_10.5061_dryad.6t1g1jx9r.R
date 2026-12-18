@@ -1,11 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Grain moisture is not in the data, so 13% is not stored.
-
-## ISSUES
-
 ## Core Ideas
 # ∙ The legacy of alfalfa monoculture and polyculture stands on subsequent corn was evaluated.
 # ∙ Corn grain yield and grain quality improved following alfalfa monocultures and polycultures compared to annual monocultures.
@@ -17,13 +12,16 @@
 # - Alfalfa treatment: previously grown either with wheat (mixed cropping system) or without wheat (alfalfa monocrop).
 # - Annual crop: wheat crop previously grown as a monocrop in the plot
 
-
 carob_script <- function(path) {
 
 "
 Data from: Legacy effects of alfalfa monocultures or annual crop/alfalfa mixtures on subsequent corn yield and quality
 
 Interseeding annual crops into existing alfalfa (Medicago sativaL.) stands is gaining interest, and one reason may be that alfalfa lowers nitrogen requirements for subsequent crops. However, little is known about the legacy impact of this practice on subsequent corn (Zea mays L.) production. An experiment involving interseeding annual cool‐season crops into alfalfa was conducted between 2017 and 2021, which serendipitously allowed us to evaluate the legacy impact of this practice on subsequent corn grain production. This follow‐up study compared corn grain yield and quality of corn planted subsequently on positive control plots (alfalfa monoculture), negative control plots (annual crop monoculture), and experimental treatment polyculture plots (annual crops planted into alfalfa). We found that corn yield was lower following annual monocultures compared to corn following alfalfa monoculture and polyculture plots. The treatments did not have a significant effect on grain protein or starch percentage, but grain oil percentage was higher following polyculture compared to annual monoculture. Corn grain zinc concentration was positively associated with previous alfalfa density and corn ear leaf chlorophyll concentration. These findings indicate that alfalfa monoculture and alfalfa‐annual crop polycultures can have different positive legacy effects on corn yield, near‐surface soil attributes, and grain quality. Future research aimed at evaluating the legacy of crop/alfalfa mixtures on subsequent corn crops in the northern Great Plains in multiple locations over several years are needed.
+"
+
+issues <- "
+	Grain moisture is not in the data, so 13% is not stored.
 "
 
 	uri <- "doi:10.5061/dryad.6t1g1jx9r"
@@ -159,7 +157,7 @@ Interseeding annual crops into existing alfalfa (Medicago sativaL.) stands is ga
 	d$planting_date <- "2022"
 	d$harvest_date <- NA
 
-	carobiner::write_files(path, meta, d, long=d3)
+	carobiner::write_files(path, meta, d, long=d3, issues=issues)
 }
 
 

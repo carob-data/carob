@@ -1,27 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Paper: Mansuy et al. 2026 bioRxiv (doi:10.64898/2026.01.26.701649) and its supplement (Tables S1-S4).
-# 5 trials (3 sites x 1-2 crop cycles), RCBD, 6 inter-row treatments; yield, borer and TFI only for the 4 non-Desmodium ones.
-# "ground coverage dynamics data" repeats "global ground cover"; only the Desmodium plots and 1 extra date are taken from it.
-# Desmodium plots have no plot number; plot_id is built from trial, treatment and rep (rep = row order, checked on shared rows).
-# Weed species codes matched to the names in Supp. Table S3 by their initials (e.g. Pafoe = Paederia foetida, Pasfoe = Passiflora foetida).
-
-## ISSUES
-# 38 Desmodium plots have only ground cover data (no yield reported); kept with yield NA.
-# emergence_date estimated as notation date minus age; planting and ratooning dates not reported.
-# Saint-Benoit 14_15 emergence (2014-07-03) is before the reported 13_14 harvest (8-15 July 2014).
-# NPK grades assumed N-P2O5-K2O (French labelling); converted to elemental P and K. S unknown, left out.
-# Basis of weed_species_cover (inter-row or whole plot) is not stated; species sums match neither total.
-# Paper calls the intercrops "cover crops". They were not harvested, so each is its own row (yield NA), not a cover_crop on the cane row.
-# Herbicide counts from Table 2 are herbicide_times (pre- and post-emergence summed): applications on the cane row on the sugarcane record, applications in the inter-row on the intercrop record. With no intercrop, both are on the sugarcane record.
-# Readme says dates are DD/MM/YYYY, but species file uses MM/DD/YYYY (read as such).
-# Likely data errors, kept: 19 rows where inter-row weeds-and-intercrop cover is below the weed score; Canavalia cover in 3 CcRo rows, stored as ground_cover. On plots with no intercrop the global score is weed cover, so it is not stored separately.
-# yield (91-184 t/ha) flagged out of bounds by the generic 150 t/ha limit; normal for sugarcane.
-# fertilizer_amount 1152 kg/ha at Saint-Paul is above the terminag limit (1000); kept as reported.
-# geo_uncertainty left NA for the two farmer fields (field size not given).
-
 ## NEW VARIABLES
 # bored_stalks: stalks with at least one internode bored by Chilo sacchariphagus, % (30 stalks per plot)
 # internode_number, bored_internodes: internodes and bored internodes per dissected stalk (long table)
@@ -29,14 +8,6 @@
 # herbicide_tfi: herbicide treatment frequency index per treatment and trial (paper section 2.6), unitless
 # ratoon_number: crop cycle (0 = planted cane, 1 = first ratoon, ...)
 # weed_cover_interrow: ground cover by weeds in the inter-row, %
-
-## NOT PROCESSED
-# ground cover by species: pres (equals cover > 0) and growth_type (species attribute).
-# ground coverage dynamics: 629 rows identical to global ground cover (all values match on trial, treatment, rep, date).
-# Paper Table 1: 10-year mean rainfall and temperature per site.
-# Supp. Table S2: herbicide compounds and doses (not linked to trials or treatments).
-# Paper: intercrop sowing lines (30 cm apart, Canavalia poquets 20 cm), harvested area 30 m2.
-
 
 carob_script <- function(path) {
 	
@@ -46,6 +17,36 @@ Jack bean (Canavalia ensiformis) intercrop to reduce weeds and stalk borer damag
 The aim of this study was to assess the efficiency of two intercrop species, Canavalia ensiformis and Desmodium intortum, to reduce weed growth, herbicide use and damage by the stalk borer Chilo sacchariphagus in sugarcane cropping system in Reunion.  We compared six inter-row management techniques: four treatments combined the two intercrops Canavalia ensiformis or Desmodium intortum sown either early (between 0 and 2.1 months after sugarcane emergence) or late (between 1.3 and 3.7 months after sugarcane emergence), a treatment where no weeding was carried out on the inter-row, and a treatment with chemical weeding of the inter-row (CcWp). In all treatments, the sugarcane row was weeded chemically and manually. The six treatments were compared in a multilocal randomized block design with tree localities, during one or two crop cycles depending on the locality.
 "
 	
+issues <- "
+	38 Desmodium plots have only ground cover data (no yield reported); kept with yield NA.
+	emergence_date estimated as notation date minus age; planting and ratooning dates not reported.
+	Saint-Benoit 14_15 emergence (2014-07-03) is before the reported 13_14 harvest (8-15 July 2014).
+	NPK grades assumed N-P2O5-K2O (French labelling); converted to elemental P and K. S unknown, left out.
+	Basis of weed_species_cover (inter-row or whole plot) is not stated; species sums match neither total.
+	Paper calls the intercrops \"cover crops\". They were not harvested, so each is its own row (yield NA), not a cover_crop on the cane row.
+	Herbicide counts from Table 2 are herbicide_times (pre- and post-emergence summed): applications on the cane row on the sugarcane record, applications in the inter-row on the intercrop record. With no intercrop, both are on the sugarcane record.
+	Readme says dates are DD/MM/YYYY, but species file uses MM/DD/YYYY (read as such).
+	Likely data errors, kept: 19 rows where inter-row weeds-and-intercrop cover is below the weed score; Canavalia cover in 3 CcRo rows, stored as ground_cover. On plots with no intercrop the global score is weed cover, so it is not stored separately.
+	yield (91-184 t/ha) flagged out of bounds by the generic 150 t/ha limit; normal for sugarcane.
+	fertilizer_amount 1152 kg/ha at Saint-Paul is above the terminag limit (1000); kept as reported.
+	geo_uncertainty left NA for the two farmer fields (field size not given).
+"
+
+notes <- "
+	Paper: Mansuy et al. 2026 bioRxiv (doi:10.64898/2026.01.26.701649) and its supplement (Tables S1-S4).
+	5 trials (3 sites x 1-2 crop cycles), RCBD, 6 inter-row treatments; yield, borer and TFI only for the 4 non-Desmodium ones.
+	\"ground coverage dynamics data\" repeats \"global ground cover\"; only the Desmodium plots and 1 extra date are taken from it.
+	Desmodium plots have no plot number; plot_id is built from trial, treatment and rep (rep = row order, checked on shared rows).
+	Weed species codes matched to the names in Supp. Table S3 by their initials (e.g. Pafoe = Paederia foetida, Pasfoe = Passiflora foetida).
+
+	NOT PROCESSED
+	ground cover by species: pres (equals cover > 0) and growth_type (species attribute).
+	ground coverage dynamics: 629 rows identical to global ground cover (all values match on trial, treatment, rep, date).
+	Paper Table 1: 10-year mean rainfall and temperature per site.
+	Supp. Table S2: herbicide compounds and doses (not linked to trials or treatments).
+	Paper: intercrop sowing lines (30 cm apart, Canavalia poquets 20 cm), harvested area 30 m2.
+"
+
 	uri <- "doi:10.18167/DVN1/NVW8ZV"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -303,5 +304,5 @@ The aim of this study was to assess the efficiency of two intercrop species, Can
 	dlong$trial_id <- dlong$treatment <- dlong$rep <- NULL
 	dlong$date <- as.character(dlong$date)
 	
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

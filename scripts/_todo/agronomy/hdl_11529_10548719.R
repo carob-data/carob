@@ -1,28 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Yield is already kg/ha at 14% moisture. Nitrogen is the planting rate in the plot table.
-# Each Data sheet is one site. Planting date, variety, tillage, and irrigation come from the matching column of Variable Description.
-# A rainfed or Rainfull irrigation cell is stored as not irrigated. A date in that cell is an irrigation date.
-# Tillage is taken from the variable description when it says conventional.
-# Harvest population in plants/m2 is stored as plants/ha. Values already in the thousands are not multiplied again.
-# NDVI header cells are Excel serials or calendar dates. Day and month order follows dates in the same workbook where the day is above 12.
-# Sheet names and the variable-description site labels differ by spaces and by "El". They are matched after those differences are removed.
-# The title names Michoacán, so country is Mexico and adm1 is Michoacán. Approximate municipality coordinates are imputed with geo_from_source = FALSE.
-
-## ISSUES
-# Coordinates are approximate municipality centroids (geo_from_source = FALSE).
-# Elemental phosphorus is not stored. The variable description gives product rates, not a P2O5 percentage.
-# Source Wheather sheet contains a tmin outlier of 75.5 C (likely decimal typo); kept as reported.
-
-## NOT PROCESSED
-# Map sheet and Wheather sheet.
-# Phenology stage names.
-# Phosphorus rows name a product and a kg/ha rate (triple superphosphate and diammonium phosphate) but not the P2O5 percentage, so elemental P is not calculated.
-# Potassium is not in the variable description.
-
-
 carob_script <- function(path) {
 
 "
@@ -30,6 +8,19 @@ Maize experiment with increasing rates of nitrogen to develop a calibration for 
 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Michoacán.
 "
+
+	issues <- "
+	Source Wheather sheet contains a tmin outlier of 75.5 C (likely decimal typo), kept as reported.
+	"
+
+	notes <- "
+	Maize N-rate trials for GreenSeeker calibration in Michoacan, Mexico (2012-21); approximate municipality centroids imputed.
+	Yield is kg/ha at 14% moisture; DAP (20.1% P, N not added to treatment N), SSP (8.74% P), and KCl (49.8% K) converted; dash stored as 0.
+	Rainfed stored as irrigated = FALSE; irrigation dates and text \"Irrigation\"/\"Irrigation tip\" stored as irrigated = TRUE.
+	NDVI readings stored in long table; daily temperatures from Wheather sheets stored in wth.
+	MISSING: harvest_date (not reported in workbooks).
+	NOT PROCESSED: map sheet and phenology stage names.
+	"
 
 	uri <- "hdl:11529/10548719"
 	group <- "agronomy"
@@ -223,26 +214,56 @@ This experiments were established with different rates of nitrogen in order to g
 		NA
 	}
 
+	p_rate <- function(x) {
+		if (is.null(x) || is.na(x)) return(NA_real_)
+		x <- trimws(as.character(x))
+		if (!nzchar(x)) return(NA_real_)
+		if (x %in% c("-", "–")) return(0)
+		low <- tolower(x)
+		m <- regmatches(x, regexpr("^[0-9]+(\\.[0-9]+)?", x))
+		if (!length(m) || !nzchar(m)) return(NA_real_)
+		rate <- as.numeric(m)
+		if (grepl("simple", low)) return(rate * 8.74 / 100)
+		if (grepl("triple", low)) return(rate * 19.23 / 100)
+		if (grepl("dap|diamon", low)) return(rate * 20.1 / 100)
+		NA_real_
+	}
+
+	k_rate <- function(x) {
+		if (is.null(x) || is.na(x)) return(NA_real_)
+		x <- trimws(as.character(x))
+		if (!nzchar(x)) return(NA_real_)
+		if (x %in% c("-", "–")) return(0)
+		low <- tolower(x)
+		m <- regmatches(x, regexpr("^[0-9]+(\\.[0-9]+)?", x))
+		if (!length(m) || !nzchar(m)) return(NA_real_)
+		rate <- as.numeric(m)
+		if (grepl("cloruro|kcl", low)) return(rate * 49.8 / 100)
+		NA_real_
+	}
+
 	site_info <- function(f) {
 		r1 <- carobiner::read.excel(f, sheet="Variable Description", col_names=FALSE)
-		labs <- as.character(r1[[2]])
-		getv <- function(col, label) {
-			i <- which(labs == label)
-			if (length(i) == 0) return(NA_character_)
-			paste(as.character(r1[i, col]), collapse=" | ")
-		}
 		name_at <- which(!is.na(as.character(unlist(r1[1, ]))))
 		out <- list()
 		for (j in name_at) {
+			if (j + 2L > ncol(r1)) next
 			site <- trimws(as.character(r1[1, j]))
 			if (!nzchar(site)) next
-			irr_lab <- labs[grep("irrigation", labs, ignore.case=TRUE)]
-			irr_lab <- if (length(irr_lab) == 0) "Prepalanting/ sowing irrigation" else irr_lab[1]
+			labs <- trimws(as.character(r1[[j + 1L]]))
+			vals <- trimws(as.character(r1[[j + 2L]]))
+			getv_pat <- function(pat) {
+				i <- grep(pat, labs, ignore.case=TRUE)
+				if (length(i) == 0) return(NA_character_)
+				vals[i[1]]
+			}
 			out[[site]] <- list(
-				planting = getv(j + 2, "Planting Date"),
-				variety = getv(j + 2, "Hibrid/Company"),
-				tillage = getv(j + 2, "Tillage"),
-				irrigation = getv(j + 2, irr_lab)
+				planting = getv_pat("^Planting Date$"),
+				variety = getv_pat("Hibrid/Company"),
+				tillage = getv_pat("^Tillage$"),
+				irrigation = getv_pat("irrigation"),
+				P_fertilizer = p_rate(getv_pat("phosphorus")),
+				K_fertilizer = k_rate(getv_pat("potassium"))
 			)
 		}
 		out
@@ -319,6 +340,8 @@ This experiments were established with different rates of nitrogen in order to g
 			irrigation_dates <- NA_character_
 			if (!is.na(irr_txt) && grepl("rain", tolower(irr_txt))) {
 				irrigated <- FALSE
+			} else if (!is.na(irr_txt) && grepl("irrig", tolower(irr_txt))) {
+				irrigated <- TRUE
 			} else if (!is.na(irr_txt)) {
 				irrigation_dates <- parse_date(irr_txt, dmy)
 				if (length(irrigation_dates) == 1 && !is.na(irrigation_dates)) irrigated <- TRUE
@@ -333,6 +356,8 @@ This experiments were established with different rates of nitrogen in order to g
 				rep = as.integer(num(r[[which(hdr == "Rep")[1]]])),
 				treatment = as.character(n_fert),
 				N_fertilizer = n_fert,
+				P_fertilizer = if (is.null(meta_s)) NA_real_ else meta_s$P_fertilizer,
+				K_fertilizer = if (is.null(meta_s)) NA_real_ else meta_s$K_fertilizer,
 				plot_area = if (length(p_col) == 0) NA_real_ else num(r[[p_col[1]]]),
 				plant_density = pop,
 				yield = num(r[[y_col]]),
@@ -383,5 +408,5 @@ This experiments were established with different rates of nitrogen in order to g
 	d$geo_uncertainty <- 10000
 	d$geo_source <- "gazetteer"
 	wth <- read_gs_wth(ff, "Michoacán", "Indaparapeo", 19.789, -100.969, function(loc, dlat, dlon) { k <- tolower(loc); if (grepl("chavinda", k)) c(20.008, -102.456) else if (grepl("alvare|vista", k)) c(20.273, -102.474) else if (grepl("obregon", k)) c(19.825, -101.036) else c(dlat, dlon) })
-	if (is.null(wth)) carobiner::write_files(path, meta, d, long=long) else carobiner::write_files(path, meta, d, long=long, wth=wth)
+	if (is.null(wth)) carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes) else carobiner::write_files(path, meta, d, long=long, wth=wth, issues=issues, notes=notes)
 }

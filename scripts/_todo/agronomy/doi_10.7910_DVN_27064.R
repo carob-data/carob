@@ -1,37 +1,13 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Farmer-managed "baby trials" of participatory varietal selection (PVS) under STRASA in Bangladesh, India and Nepal (Project Details.docx: year 2009, 646 farmers).
-# Each farmer compared 1-3 stress-tolerant test varieties with a local check (VARTYPE 0 = local, 1 = test). One farmer (COUNTRY x RESPNO) = one trial.
-# Codebook: "Baby Trial Monitoring Survey PVS-STRASA_TParis and DVillanueva.xlsx"; questionnaire: the .docx with the same name.
-# Records from "6. Overall performance.xlsx" (farmer x variety): grain yield (kg/ha), milling recovery (%), male and female rank.
-# Joined to "2. Trial details.xlsx" (plot area m2, establishment method, sowing and transplanting dates) by country x farmer x variety name
-#   (names normalized: lower case, only letters and digits, because spelling differs between files, e.g. "BRRI dhan52" vs "BRRI dhan-52").
-# Joined to "1. General information.xlsx" (village, district, stress type, season, soil texture, fertility, land type, tenure, irrigation) by country x farmer.
-# DTSOWN (date sown) -> planting_date; DTTRANS -> transplanting_date; DTHARV is the *expected* harvest date (codebook) -> expected_harvest_date_.
-
-## ISSUES
-# District-level coordinates added for Bangladesh, India and Nepal districts (geo_from_source = FALSE). adm1 (state/division) not given in raw data.
-# Season in general information is "2009 ..." for all, but sowing dates are 2006, 2008, 2009 and 2011 (Bangladesh mostly 2011; BRRI dhan52 was released in 2010). Check dates/years.
-# About 15% of yield records have no general information, and about 18% do not match a variety in the trial details (even after name normalization); exact duplicate rows deduplicated with unique(d).
-# 254 India and 23 Bangladesh yield records are NA; some yields are 0 (crop loss?).
-# TYPSTRESS: codebook 1 = submergence, 2 = salinity, 3 = sodicity, while the questionnaire says 3 = drought. Mapped 1 = "flood", 2 = "soil salinity", 3 = "other" (sodicity is not in values_stress_type).
-# FIELDTYP 3 (semi-irrigated) -> irrigated NA. Soil texture combinations (codes 7-19) kept only in soil_type.
-# plot_area (AREA, m2) up to 40000 m2 is outside terminag bounds (max 350); some values may be in another unit. Not changed.
-# Some records have no variety name (write_files "missing values in treatment variable variety"); write_files also reports duplicate records.
-# No fertilizer, yield moisture or harvest date data (write_files "missing variables").
-# Not processed: farmer ratings vs local variety at 2nd and 3rd visit (4., 5.), submergence and salinity conditions (3.1, 3.2), seed distribution (7.), technology tracking (8.), ranking remarks (MREM*, FEMREM*).
-
 ## NEW VARIABLES
-# milling_recovery_: milling recovery (%)
-# rank_male_, rank_female_: rank of the variety by the principal male / female farmer (1 = best)
-# expected_harvest_date_: expected harvest date at the first visit
-# soil_fertility_: farmer-reported soil fertility (very fertile, fertile, unfertile)
+# milling_recovery: rice milling recovery (%)
+# rank_male: variety rank by principal male farmer (1 = best)
+# rank_female: variety rank by principal female farmer (1 = best)
+# expected_harvest_date: expected harvest date recorded at first visit (YYYY-MM-DD)
+# soil_fertility: farmer-reported soil fertility class ("very fertile", "fertile", "unfertile")
 
-
-
-## NOT PROCESSED
 
 carob_script <- function(path) {
 
@@ -39,6 +15,24 @@ carob_script <- function(path) {
 Baby Trial Monitoring Survey of Participatory Varietal Selection under STRASA
 
 To evaluate the performance of stress-tolerant varieties in farmer's field and compared it with the common varieties (local check).
+"
+
+	issues <- "
+	General info lists 2009 season for all rows, but sowing dates span 2006-2011 (Bangladesh mostly 2011); verify years.
+	About 15% of yield rows lack general info, ~18% fail to match trial details, 44 lack variety name, and some duplicate trial-variety rows remain.
+	TYPSTRESS code 3 is sodicity in codebook but drought in questionnaire; mapped to \"other\".
+	plot_area reaches 40000 m2 (above terminag valid_max 350); some values may use another unit, kept as recorded.
+"
+
+	notes <- "
+	STRASA PVS on-farm baby trials in Bangladesh, India, and Nepal comparing 1-3 stress-tolerant varieties vs local check per farmer.
+	Overall performance joined to trial details (normalized variety names) and general info; exact duplicates removed with unique().
+	District centroids assigned for Bangladesh, India, and Nepal (Nepal districts -> adm3; geo_from_source = FALSE).
+	FIELDTYP 3 (semi-irrigated) -> irrigated = NA; combined soil textures kept in soil_type; 0 and NA yields kept.
+	MISSING
+	adm1, fertilizer rates, yield moisture, and actual harvest date (only expected harvest date recorded) not reported.
+	NOT PROCESSED
+	Farmer ratings vs local variety (files 4, 5), submergence/salinity conditions (3.1, 3.2), seed distribution (7), technology tracking (8), ranking remarks.
 "
 
 	uri <- "doi:10.7910/DVN/27064"
@@ -53,7 +47,6 @@ To evaluate the performance of stress-tolerant varieties in farmer's field and c
 		data_type = "on-farm experiment",
 		treatment_vars = "variety",
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -76,14 +69,14 @@ To evaluate the performance of stress-tolerant varieties in farmer's field and c
 		variety = trimws(rO$VARNAME),
 		variety_type = ifelse(rO$VARTYPE == 1, "stress-tolerant test variety", "local check"),
 		yield = rO$GRNYLDKGHA,
-		milling_recovery_ = rO$MILRECPER,
-		rank_male_ = as.integer(rO$MALERANK),
-		rank_female_ = as.integer(rO$FEMRANK),
+		milling_recovery = rO$MILRECPER,
+		rank_male = as.integer(rO$MALERANK),
+		rank_female = as.integer(rO$FEMRANK),
 		plot_area = rT$AREA[tr],
 		planting_method = c("transplanting", "direct seeding")[rT$ESTMETH[tr]],
 		planting_date = as.character(as.Date(rT$DTSOWN[tr])),
 		transplanting_date = as.character(as.Date(rT$DTTRANS[tr])),
-		expected_harvest_date_ = as.character(as.Date(rT$DTHARV[tr])),
+		expected_harvest_date = as.character(as.Date(rT$DTHARV[tr])),
 		adm2 = trimws(rG$DISTRICT[g]),
 		location = trimws(rG$VILLAGE[g]),
 		season = tolower(gsub("^2009 |T\\.", "", rG$SEASON[g])),
@@ -93,7 +86,7 @@ To evaluate the performance of stress-tolerant varieties in farmer's field and c
 			"sandy & sandy-loamy", "clay & saline/alkaline", "clay-loam & saline/alkaline", "sandy loam/clay loam",
 			"loamy & clay-loam", "loamy & sandy-loam", "clay & clay-loam", "sandy-loam & clay")[rG$SOILTEX[g]],
 		soil_texture = c("loam", "sand", "sandy loam", "clay", "clay loam", "loamy sand")[rG$SOILTEX[g]],
-		soil_fertility_ = c("very fertile", "fertile", "unfertile")[rG$FERTLITY[g]],
+		soil_fertility = c("very fertile", "fertile", "unfertile")[rG$FERTLITY[g]],
 		landscape_position = c("lowland", "midland", "upland", "lowland & midland", "lowland, midland & upland",
 			"lowland & upland", "midland & upland")[rG$LANDTYPE[g]],
 		land_tenure = c("owned", "not owned", "owned & not owned")[rG$TENURE[g]],
@@ -143,5 +136,5 @@ To evaluate the performance of stress-tolerant varieties in farmer's field and c
 	d$geo_source <- "gazetteer"
 	d <- unique(d)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

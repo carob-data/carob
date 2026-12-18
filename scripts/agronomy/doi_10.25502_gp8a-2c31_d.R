@@ -1,19 +1,21 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Dataset description mentions only Kano State, yet location data includes both Bayero University (Kano) and Zaria (Kaduna).
-# Verify whether Zaria was an on-station or on-farm trial (on_farm set to NA for Zaria).
-
-## NOTES
-# Added non-terminag variable IPAR (intercepted photosynthetically active radiation).
-
 carob_script <- function(path) {
 
 "
 Agronomy Data, Kano, Nigeria under KSADP project
 
 A 5-year development project titled; Kano State Agro-Pastoral Development Project (KSADP). The project aims to reach 450,000 smallholder farmers and enhance crop production and livestock productivity in Kano State
+"
+
+issues <- "
+	Dataset description mentions only Kano State, yet location data includes both Bayero University (Kano) and Zaria (Kaduna).
+	Verify whether Zaria was an on-station or on-farm trial (on_farm set to NA for Zaria).
+"
+
+notes <- "
+	Added non-terminag variable IPAR (intercepted photosynthetically active radiation).
 "
 
 	uri <- "doi:10.25502/gp8a-2c31/d"
@@ -92,7 +94,7 @@ A 5-year development project titled; Kano State Agro-Pastoral Development Projec
    
    d$yield_part <- "grain"
    
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 
 

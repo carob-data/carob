@@ -1,44 +1,27 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Associated publication (found by search): Tsaliki et al. (2024), "Cotton Cultivation in Greece under Sustainable Utilization of Inputs", Sustainability 16(1):347, doi:10.3390/su16010347 (ARIMNet2 TomorrowS project, grant ANR-17-ARM2-0001).
-# Location coordinates, split-split-plot design, plot dimensions, soil properties (0-30 cm, Table 1), fertilization products and rates (Table 2), irrigation amounts/method, herbicide/insecticide management, previous crop (wheat), and harvest dates are taken from doi:10.3390/su16010347.
-# anthesis_DAP is 1-based inclusive (anthesis_date - planting_date + 1), matching the harvest DAP reported in the paper.
-# Leaf, stem, and reproductive dry biomass are reported as g per 5 plants and converted to kg/ha using the recorded 12.5 plants/m2. The Metadata sheet descriptions for biomass_reproductive_70 and biomass_reproductive_120 are swapped by typo; column names match the actual biomass magnitudes.
-# moisture is HVI fiber moisture (%), not seedcotton harvest moisture. length_uniformity is described as [0-1] in the Metadata sheet, but values are percentages (76.3-87.8%).
-# irrigation_amount is based on the paper's 4000 m3/ha (400 mm) total for 100% irrigation scaled by irrig (0.25, 0.5, 0.75, 1); all plots received 120 m3/ha (12 mm) establishment sprinkler irrigation plus 5 drip irrigations during flowering.
-# Replicate (rep = 1..3) is derived from plot numbering: each year has six 16-plot blocks (plots 1-48 HF, 49-96 LF), each containing all 16 irrig x cultivar combinations.
-
-## ISSUES
-# yield_moisture (seedcotton harvest moisture) is not reported in the data or publication; omitted rather than set to NA.
-# yield_part "seedcotton" is not in the terminag yield_part vocabulary; kept rather than mislabeling as "seed" or "lint".
-# seedcotton_yield_kgha reaches 8730 kg/ha (2020 plot 92, Zeta 2; 7.0 g/boll, 124.7 bolls/m2), exceeding terminag's 5000 kg/ha threshold for cotton; kept as reported.
-# 2019 plot 25 (Assos, HF, 0.5) has biomass_leaf_70 = 0 despite LAI = 2.95 and height = 70.6 cm; kept as reported.
-# 2020 plot 66 (Stam129A, LF, 0.25) has missing anthesis_date and anthesis_DAP.
-# Potassium sulphate is listed as 0-0-30 in Table 2 of the paper without specifying S or Mg content, so S_fertilizer is not computed.
-
 ## NEW VARIABLES
-# fertilization_level_: categorical fertilization treatment code (HF = normal fertilization, LF = 50% reduced fertilization)
-# irrigation_level_: fractional irrigation treatment level (0.25, 0.5, 0.75, 1; dimensionless)
-# boll_density_: number of bolls per hectare (bolls/ha; converted from bolls/m2)
-# boll_weight_: mean boll weight (g/boll)
-# boll_harvest_index_: seedcotton weight divided by total boll weight (%)
-# fiber_percentage_: fiber (lint) content of seedcotton, ginning outturn (%)
-# fiber_moisture_: HVI fiber moisture (%)
-# fiber_micronaire_: HVI fiber micronaire
-# fiber_maturity_: HVI fiber maturity ratio (0-1)
-# fiber_length_: HVI upper-half mean fiber length (mm)
-# fiber_uniformity_: HVI fiber length uniformity (%)
-# fiber_short_: HVI short fiber (%)
-# fiber_strength_: HVI fiber strength (g/tex)
-# fiber_elongation_: HVI fiber elongation (%)
-# fiber_reflectance_: HVI fiber reflectance Rd (%)
-# fiber_yellowness_: HVI fiber yellowness +b (Hunter yellowness index)
-# node_number_: main-stem node count (nodes/plant; in long table)
+# fertilization_level: categorical fertilization treatment code (HF = normal fertilization, LF = 50% reduced fertilization)
+# irrigation_level: fractional irrigation treatment level (0.25, 0.5, 0.75, 1; dimensionless)
+# boll_density: number of bolls per hectare (bolls/ha; converted from bolls/m2)
+# boll_weight: mean boll weight (g/boll)
+# boll_harvest_index: seedcotton weight divided by total boll weight (%)
+# fiber_percentage: fiber (lint) content of seedcotton, ginning outturn (%)
+# fiber_moisture: HVI fiber moisture (%)
+# fiber_micronaire: HVI fiber micronaire
+# fiber_maturity: HVI fiber maturity ratio (0-1)
+# fiber_length: HVI upper-half mean fiber length (mm)
+# fiber_uniformity: HVI fiber length uniformity (%)
+# fiber_short: HVI short fiber (%)
+# fiber_strength: HVI fiber strength (g/tex)
+# fiber_elongation: HVI fiber elongation (%)
+# fiber_reflectance: HVI fiber reflectance Rd (%)
+# fiber_yellowness: HVI fiber yellowness +b (Hunter yellowness index)
+# node_number: main-stem node count (nodes/plant; in long table)
 
-## NOT PROCESSED
-# None (all 40 columns of the Dataset sheet are processed; the Metadata sheet is the codebook).
+## NEW VALUES
+# yield_part: seedcotton (un-ginned seed cotton)
 
 carob_script <- function(path) {
 
@@ -47,6 +30,20 @@ Cotton experimental dataset for modeling cultivar * irrigation * fertilization i
 
 Cotton dataset collected on HAO-DEMETER research station in Thessaloniki, Greece from 2018 to 2020. The experiment was set up to study 3 agronomic factors: 4 cultivars, 4 levels of irrigation, 2 levels of fertilization.
 The dataset includes cotton phenology, morphology, physiology, leaf area index, biomass, yield components and fiber quality.
+"
+
+	issues <- "
+	2019 plot 25 (Assos, HF, 0.5) has biomass_leaf_70 = 0 despite LAI = 2.95 and height = 70.6 cm; kept as reported.
+"
+
+	notes <- "
+	Associated publication (found by search): Tsaliki et al. (2024), Sustainability 16(1):347 (doi:10.3390/su16010347, TomorrowS project).
+	Paper supplies coordinates, split-split-plot design, plot size, 0-30 cm soil (Table 1), fertilizers (Table 2), irrigation (400 mm at 100%), pesticides, wheat previous crop, and harvest dates.
+	Biomass (g per 5 plants) converted to kg/ha using 12.5 plants/m2; Metadata sheet swapped reproductive_70/120 labels (column names used).
+	Replicate derived from plot numbering (six 16-plot blocks/year); moisture is HVI fiber moisture and length_uniformity is %.
+	Seedcotton yield reaches 8730 kg/ha (legitimate, 7.0 g/boll x 124.7 bolls/m2); 2020 plot 66 lacks anthesis date/DAP.
+	MISSING
+	yield_moisture; S_fertilizer (Table 2 lists 0-0-30 potassium sulphate without S/Mg content).
 "
 
 	uri <- "doi:10.18167/DVN1/XQU8ZF"
@@ -104,8 +101,8 @@ The dataset includes cotton phenology, morphology, physiology, leaf area index, 
 		previous_crop = "wheat",
 		variety = r$cultivar,
 		treatment = paste(r$cultivar, r$ferti, r$irrig),
-		fertilization_level_ = r$ferti,
-		irrigation_level_ = as.numeric(r$irrig),
+		fertilization_level = r$ferti,
+		irrigation_level = as.numeric(r$irrig),
 		planting_date = as.character(as.Date(r$planting_date, tz="UTC")),
 		# Harvest dates from Tsaliki et al. (2024): 3 Oct 2018, 30 Sep 2019, 27 Sep 2020
 		harvest_date = c("2018-10-03", "2019-09-30", "2020-09-27")[yr_idx],
@@ -150,20 +147,20 @@ The dataset includes cotton phenology, morphology, physiology, leaf area index, 
 		soil_K = c(71, 607, 134)[yr_idx],
 		yield = as.numeric(r$seedcotton_yield_kgha),
 		yield_part = "seedcotton",
-		boll_density_ = as.numeric(r$boll_nb_m2) * 10000,
-		boll_weight_ = as.numeric(r$boll_weight_g),
-		boll_harvest_index_ = as.numeric(r$boll_harvest_index),
-		fiber_percentage_ = as.numeric(r$fiber_percentage),
-		fiber_moisture_ = as.numeric(r$moisture),
-		fiber_micronaire_ = as.numeric(r$micronaire),
-		fiber_maturity_ = as.numeric(r$maturity),
-		fiber_length_ = as.numeric(r$length),
-		fiber_uniformity_ = as.numeric(r$length_uniformity),
-		fiber_short_ = as.numeric(r$short_fiber),
-		fiber_strength_ = as.numeric(r$strength),
-		fiber_elongation_ = as.numeric(r$elongation),
-		fiber_reflectance_ = as.numeric(r$reflectance),
-		fiber_yellowness_ = as.numeric(r$b),
+		boll_density = as.numeric(r$boll_nb_m2) * 10000,
+		boll_weight = as.numeric(r$boll_weight_g),
+		boll_harvest_index = as.numeric(r$boll_harvest_index),
+		fiber_percentage = as.numeric(r$fiber_percentage),
+		fiber_moisture = as.numeric(r$moisture),
+		fiber_micronaire = as.numeric(r$micronaire),
+		fiber_maturity = as.numeric(r$maturity),
+		fiber_length = as.numeric(r$length),
+		fiber_uniformity = as.numeric(r$length_uniformity),
+		fiber_short = as.numeric(r$short_fiber),
+		fiber_strength = as.numeric(r$strength),
+		fiber_elongation = as.numeric(r$elongation),
+		fiber_reflectance = as.numeric(r$reflectance),
+		fiber_yellowness = as.numeric(r$b),
 		on_farm = FALSE,
 		is_survey = FALSE
 	)
@@ -178,7 +175,7 @@ The dataset includes cotton phenology, morphology, physiology, leaf area index, 
 			LAI = as.numeric(lai),
 			SPAD = as.numeric(spad),
 			plant_height = as.numeric(height),
-			node_number_ = as.numeric(nodes),
+			node_number = as.numeric(nodes),
 			dmy_leaves = as.numeric(leaf) * per5_to_kgha,
 			dmy_stems = as.numeric(stem) * per5_to_kgha,
 			# Reproductive dry biomass (squares, flowers, bolls)
@@ -193,9 +190,9 @@ The dataset includes cotton phenology, morphology, physiology, leaf area index, 
 		piece(110, NA, r$spad_110, NA, NA, NA, NA, NA),
 		piece(120, r$lai_120, NA, r$height_120, r$node_nb_120, r$biomass_leaf_120, r$biomass_stem_120, r$biomass_reproductive_120)
 	)
-	meas_cols <- c("LAI", "SPAD", "plant_height", "node_number_", "dmy_leaves", "dmy_stems", "dmy_storage")
+	meas_cols <- c("LAI", "SPAD", "plant_height", "node_number", "dmy_leaves", "dmy_stems", "dmy_storage")
 	long <- long[rowSums(!is.na(long[, meas_cols])) > 0, ]
 	rownames(long) <- NULL
 
-	carobiner::write_files(path, meta, d, long=long)
+	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

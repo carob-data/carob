@@ -1,35 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Measured grain yields (Trials_yield_observation.csv) and SOC stocks (Trials_SOC_observations.csv) from four long-term rainfed maize experiments in sub-Saharan Africa: Gagnoa (Côte d'Ivoire), Embu and Machanga (Kenya), and Murewa (Zimbabwe), from Couëdel et al. (2026), Global Change Biology, doi:10.1111/gcb.70720.
-# Only observed trial data and calibration inputs are processed; crop model simulations and virtual climate-change scenarios are excluded.
-# Yield is reported in t dry matter/ha (summary_data_definition.xlsx), so yield is multiplied by 1000, yield_moisture = 0, and yield_isfresh = FALSE.
-# Treatments combine organic amendment (+C/-C) and mineral nitrogen (+N/-N), corresponding to fertilizer/OM codes C1N1, C1N0, C0N1, C0N0.
-# Mineral N, P, and K (fe_n, fe_p, fe_k) are elemental kg/ha summed over up to three applications; blank cells on matched rows are 0.
-# Fertilizer type "CaNH4NO2" at Machanga is a typo for "CaNH4NO3" (CAN); "ammonium nitrate" is mapped to "AN", "super-phosphate" to "SSP", and "PK fertiliser" kept as "PK".
-# Organic amendment amounts (om_amount_DW, t DW/ha) are converted to kg/ha (* 1000); om_type is compost at Gagnoa and manure (farmyard manure) at Embu, Machanga, and Murewa. N_organic, P_organic, and K_organic are computed from dry-weight amount and nutrient concentrations (% DW).
-# Phenology dates (emergence, anthesis -> flowering_date, physiological maturity, harvest) come from obs_phenology.csv.
-# Site-level soil type/texture come from soil_general_info.csv; all 17 multi-depth soil profile layers across the 4 sites (soil_layers_characterisctics_corrected.xlsx, down to 150-200 cm) are stored in long with depth_top/depth_bottom.
-# Daily weather data for all four sites are read from Models_inputs/weather/*.txt (solar radiation MJ/m2 -> kJ/m2).
-
-## ISSUES
-# Ten yield rows in Trials_yield_observation.csv have missing yield values and are kept.
-# "PK" (from "PK fertiliser") is not in the terminag fertilizer_type vocabulary.
-# K_organic reaches 650 kg K/ha on Gagnoa compost plots (10.96 t DW/ha at 5.93% K), exceeding terminag's upper bound of 300 kg/ha.
-# Trials_SOC_observations.csv reports SOC stock in t C/ha for topsoil (0-20 cm at Gagnoa and Murewa; 0-15 cm at Embu and Machanga), linked to the nearest season record_id per site and treatment. Converted to g/m2 (* 100), values (1164-5691 g/m2) exceed terminag's current valid_max of 1000 for soil_C_stock.
-
-## NEW VARIABLES
-# None.
-
-## NOT PROCESSED
-# Trials_models_yield_simulations.csv, Trials_models_SOC_simulations.csv, Models_ouputs_simulation_scenarios.csv, Virtual_experiments_models_input_outputs/*: simulated/modeled outputs and virtual scenarios (not observed data).
-# soil_layers_characterisctics_corrected.xlsx: van Genuchten hydraulic parameters (Or, alpha, n, coarse_fraction).
-# soil_layers_initial.csv: initial treatment-specific Nmin, SOC, and SON stocks by layer.
-# phenology_info.csv: GDD model parameters.
-# residue_initial.csv: initial surface/root residue (all 0 after fallow).
-# ICGA - Copie.txt: duplicate copy of ICGA.txt.
-# READ.ME.txt, summary_data_definition.xlsx: documentation / codebook.
+## NEW VALUES
+# fertilizer_type: PK (compound phosphorus-potassium mineral fertilizer)
 
 
 carob_script <- function(path) {
@@ -38,6 +11,19 @@ carob_script <- function(path) {
 Data for 'Beyond climate change: the role of integrated soil fertility management for sustaining future maize yield in sub-Saharan Africa'
 
 The dataset contains 15 soil crop model i) input and outputs on long-term experimental data on maize growth and soil organic carbon and ii) climate change and integrated soil fertility management simulation outputs at four sites in sub-Saharan Africa (2026)
+"
+
+	notes <- "
+	Measured grain yields and SOC stocks from four long-term rainfed maize trials (Gagnoa, Embu, Machanga, Murewa; Couëdel et al. 2026).
+	Only observed trial data and calibration inputs are processed; crop model simulations and virtual scenarios are excluded.
+	Yield is t DM/ha (* 1000 -> kg/ha, yield_moisture = 0, yield_isfresh = FALSE); ten rows with NA yield are kept.
+	Mineral N/P/K are elemental kg/ha summed over splits; CaNH4NO2 at Machanga corrected to CAN; PK fertiliser kept as PK.
+	Organic amendments (t DW/ha * 1000) and % DW nutrients give N/P/K_organic; Gagnoa compost K_organic reaches 650 kg/ha (legitimate).
+	Topsoil SOC stocks (t C/ha * 100 -> g/m2) and 17 multi-depth soil profile layers are stored in long; daily weather srad MJ/m2 -> kJ/m2.
+	NOT PROCESSED
+	Trials_models_*_simulations.csv, Models_ouputs_simulation_scenarios.csv, Virtual_experiments_*: modeled outputs and virtual scenarios.
+	soil_layers_characterisctics_corrected.xlsx: van Genuchten hydraulic parameters (Or, alpha, n, coarse_fraction).
+	soil_layers_initial.csv, phenology_info.csv, residue_initial.csv (all 0), ICGA - Copie.txt (duplicate), READ.ME.txt, summary_data_definition.xlsx.
 "
 
 	uri <- "doi:10.18167/DVN1/EGJXVL"
@@ -350,5 +336,5 @@ The dataset contains 15 soil crop model i) input and outputs on long-term experi
 	})
 	wth <- do.call(rbind, wlist)
 
-	carobiner::write_files(path, meta, d, long=long, wth=wth)
+	carobiner::write_files(path, meta, d, long=long, wth=wth, notes=notes)
 }

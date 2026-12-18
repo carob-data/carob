@@ -1,27 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm trial, 4 states, 6 sites, mechanical/manual weed control tools (incl. control) in maize. 
-# Main table (d3b) = weed density (r3b) + averaged work-capacity/fuel (r4b, no Rep). 
-# Yield sub-samples (r1b, unspecified sub-sample area) kept as a separate long table. Spanish terms translated
-# (Primera/Segunda -> first/second pass; Criollo -> landrace).
-# Yield, planting/harvest dates, and N/P/K fertilizer are not reported in the dataset.
-
-## ISSUES
-# land_prep_method (AC/LC/RQ) inferred.
-# Tierra Blanca has 5+ same-named candidates in Chiapas - best guess used; Guelache; other sites geocoded/searched.
-# El_Armadillo's 12 Ctrl rows lack weed_density (site-specific gap).
-# sample_weight not converted to yield - its sub-sample area doesn't match r4b's Area; 
-# most likely that the sample weight is from different sections of the plot with no area
-# weeding_cost = fuel + labor only, from r2b's fixed assumptions (fuel price, wage, workday) - excludes tool purchase/repair costs, not direct measurements.
-# mach_cat, weeding_pass, weed_density_pre, work_area, work_time,
-# fuel_consumption, sample_weight: no terminag equivalent, suggested new terms.
-
-## NOT PROCESSED
-# Maize_Grain_Yield_VF.xlsx (sub-sample weights without area; commented out).
-# Weed_Control_Costs_VF.xlsx (cost-model reference table; not merged).
-
 carob_script <- function(path) {
 
 "
@@ -39,6 +18,29 @@ ownership, maintenance, and operating cost of each tool.
 "
 
 # on-farm trial, 10 mechanical/manual weed control treatments (incl. untreated control), 4 states, 6 sites
+
+issues <- "
+	land_prep_method (AC/LC/RQ) inferred.
+	Tierra Blanca has 5+ same-named candidates in Chiapas - best guess used; Guelache; other sites geocoded/searched.
+	El_Armadillo's 12 Ctrl rows lack weed_density (site-specific gap).
+	sample_weight not converted to yield - its sub-sample area doesn't match r4b's Area;
+	most likely that the sample weight is from different sections of the plot with no area
+	weeding_cost = fuel + labor only, from r2b's fixed assumptions (fuel price, wage, workday) - excludes tool purchase/repair costs, not direct measurements.
+	mach_cat, weeding_pass, weed_density_pre, work_area, work_time,
+	fuel_consumption, sample_weight: no terminag equivalent, suggested new terms.
+"
+
+notes <- "
+	On-farm trial, 4 states, 6 sites, mechanical/manual weed control tools (incl. control) in maize.
+	Main table (d3b) = weed density (r3b) + averaged work-capacity/fuel (r4b, no Rep).
+	Yield sub-samples (r1b, unspecified sub-sample area) kept as a separate long table. Spanish terms translated
+	(Primera/Segunda -> first/second pass; Criollo -> landrace).
+	Yield, planting/harvest dates, and N/P/K fertilizer are not reported in the dataset.
+
+	NOT PROCESSED
+	Maize_Grain_Yield_VF.xlsx (sub-sample weights without area; commented out).
+	Weed_Control_Costs_VF.xlsx (cost-model reference table; not merged).
+"
 
   uri <- "doi:10.71682/10549432"
   group <- "agronomy"
@@ -178,5 +180,5 @@ ownership, maintenance, and operating cost of each tool.
   #  yield_moisture = r1b$Moisture_per
   #)
   
-  carobiner::write_files(path, meta, d, long=d_long)
+  carobiner::write_files(path, meta, d, long=d_long, issues=issues, notes=notes)
 }

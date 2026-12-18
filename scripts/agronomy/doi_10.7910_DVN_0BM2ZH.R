@@ -1,36 +1,37 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Plot-level data (3 reps) of ~60 rice genotypes under well-watered (C) and drought (S) treatments
-# in 11 seasons (2008DS-2013DS) at IRRI, Los Banos, from sheet "All" of "Lowland-Sel_2014.xlsx".
-# Management from Torres & Henry 2018 (Field Crops Res. 220:37-45, included pdf): transplanted 18-21 day
-# old seedlings, 25 x 20 cm, alpha lattice with 3 reps; 40-40-40 kg NPK/ha basal + 50 kg N/ha as
-# ammonium sulfate at max. tillering; DRT: irrigation withdrawn 4 weeks after transplanting and re-watered
-# at -65 kPa (30 cm); WW kept flooded. GY at 14% moisture (kg/ha), TDMY oven-dry (kg/ha).
-# HI is given as a fraction in 08DS, 09DS, 09WS, 10WS, 11DS, 11WS and as % in other seasons; converted to %.
-
-## ISSUES
-# 11WS records are an exact copy of the 11DS records (all 360 rows); one of them is probably wrong. Kept both.
-# 08WS drought (S) rows: TDMY and HI columns are clearly swapped (TDMY ~20-40, HI ~5000-9000); swapped back here. Verify.
-# 10DS HI has some 0 values; Plant height has 10 values of 410-676 cm (probably typos, e.g. 67.6), left as recorded (out of bounds).
-# One record (12DS S Dular rep 2) has NA yield.
-# "40-40-40 kg NPK" taken as elemental N, P, K as written in the paper; it may be N-P2O5-K2O (then P=17.5, K=33.2). Verify.
-# Paper coordinates "14 30 N, 121 15 E" used (degree signs lost in pdf); IRRI farm is at ~14.17 N. Verify.
-# Harvest dates not given for  Lowland-Sel_2014.xlsx and 13_Lowland Sel.xlsx
-
-# Not captured
-#   NDVI: Not captured because the measurement dates are ambiguous.
-
-# write_files remaining: NA detected yield (1 record); out of bounds plant_height.
-
-
 carob_script <- function(path) {
 
 "
 Yield stability of selected rice breeding lines and donors acrossconditions of mild to moderately severe drought stress
 
 Although mild to moderately severe drought stress may have less of an effect on rice grain yield thansevere drought stress during reproductive stage, its prevalence across rice farmers' fields at the globallevel may be more economically significant. In this study, field experiments were conducted on selectedgenotypes with known tolerance to severe reproductive-stage drought in order to identify those thatwould produce high and stable grain yield across seasons and soil moisture conditions varying fromwell-watered to mild and moderately severe drought stress. Mild stress generally occurred during wetseasons and moderate stress happened during dry seasons. The drought stress was mild enough suchthat the time to flowering was similar under drought stress and well-watered conditions in either sea-son. However, significant grain yield reductions were incurred even at mild drought levels. Using anAMMI1 biplot analysis, IR83142-B-7-B-B, Binuhangin, IR77298-14-1-2-13, IR70215-70-CPA-3-4-1-3 andIR77298-14-1-2 were identified as the genotypes with the highest and most stable grain yields in bothwell-watered and mild to moderately severe drought stress environments. In a characterization of traitsconferring drought tolerance among the highest yielding genotypes under mild to moderate droughtstress, genotypes Binuhangin and IR70215-70-CPA-3-4-1-3 stood out for multiple physiological traitsunder drought. However, no direct correlations among genotypes between stomatal conductance, nor-malized difference vegetation index (NDVI) or root dry weight with grain or total dry matter yield wereobserved under any soil moisture level. These results reflect the complex interaction of drought responsetraits contributing to grain yield. The genotypic variation and physiological responses observed in thisstudy point to the potential of developing varieties targeted to mild and moderate drought stress usingyield as the selection criterion.
+"
+
+issues <- "
+	11WS records are an exact copy of the 11DS records (all 360 rows); one of them is probably wrong. Kept both.
+	08WS drought (S) rows: TDMY and HI columns are clearly swapped (TDMY ~20-40, HI ~5000-9000); swapped back here. Verify.
+	10DS HI has some 0 values; Plant height has 10 values of 410-676 cm (probably typos, e.g. 67.6), left as recorded (out of bounds).
+	One record (12DS S Dular rep 2) has NA yield.
+	\"40-40-40 kg NPK\" taken as elemental N, P, K as written in the paper; it may be N-P2O5-K2O (then P=17.5, K=33.2). Verify.
+	Paper coordinates \"14 30 N, 121 15 E\" used (degree signs lost in pdf); IRRI farm is at ~14.17 N. Verify.
+	Harvest dates not given for  Lowland-Sel_2014.xlsx and 13_Lowland Sel.xlsx
+
+	Not captured
+	  NDVI: Not captured because the measurement dates are ambiguous.
+
+	write_files remaining: NA detected yield (1 record); out of bounds plant_height.
+"
+
+notes <- "
+	Plot-level data (3 reps) of ~60 rice genotypes under well-watered (C) and drought (S) treatments
+	in 11 seasons (2008DS-2013DS) at IRRI, Los Banos, from sheet \"All\" of \"Lowland-Sel_2014.xlsx\".
+	Management from Torres & Henry 2018 (Field Crops Res. 220:37-45, included pdf): transplanted 18-21 day
+	old seedlings, 25 x 20 cm, alpha lattice with 3 reps; 40-40-40 kg NPK/ha basal + 50 kg N/ha as
+	ammonium sulfate at max. tillering; DRT: irrigation withdrawn 4 weeks after transplanting and re-watered
+	at -65 kPa (30 cm); WW kept flooded. GY at 14% moisture (kg/ha), TDMY oven-dry (kg/ha).
+	HI is given as a fraction in 08DS, 09DS, 09WS, 10WS, 11DS, 11WS and as % in other seasons; converted to %.
 "
 
 	uri <- "doi:10.7910/DVN/0BM2ZH"
@@ -227,5 +228,5 @@ Although mild to moderately severe drought stress may have less of an effect on 
 	### plant_height of 567 and 676.333 cm for rice seem to be too height 
 	#d$plant_height[which(d$plant_height > 500 )] <- NA
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

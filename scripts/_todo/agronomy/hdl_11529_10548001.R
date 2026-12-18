@@ -1,34 +1,24 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm maize intercropping at Premtoli, Rajshahi, rabi 2014-15 and 2015-16.
-# The site-sheet header says Country: Bangladesh and District: Rajshahi. The node column says Premtoli.
-# Grain yield is Grain.yield.t.ha of air-dry grain, stored as kg/ha. yield_isfresh is FALSE for maize.
-# Intercrop yield is Ccalculaation_Intercrop.t.ha, calculated from fresh above-ground samples. yield_isfresh is TRUE for those rows.
-# P2O5.kg.ha is oxide and is divided by 2.29. K2O.kg.ha (2015-16 column name K2.Okg.ha) is oxide and is divided by 1.2051.
-# Gypsum.kg.ha is the product. Elemental S is 19 percent of gypsum (terminag fertilizer type gypsum).
-# ZnSO4 summary is 0, so zinc fertilizer is 0.
-# Sites 1 and 2 have latitude and longitude in the site sheet. Site 3 does not.
-# The same site and treatment is one row per replicate. plot_id keeps the replicate.
-
-## ISSUES
-# Plot area is 400 m2. Anthesis is 127 to 164 days. Site 3 has no coordinates. Those values were not changed.
-
-## NOT PROCESSED
-# Irrigation, ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, and fertilizer product names.
-# Straw yield.
-# Farmer names.
-# Daily rainfall sheets.
-# Field history.
-
-
 carob_script <- function(path) {
 
 "
 5.1-Rabi (winter) crops-all nodes-Inter-cropping trial-Rajshahi-Bangladesh
 
 Farmer participatory on-farm trials with CA technologies comparing with farmers' practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory intercropping leafy vegetables in maize trials were conducted comparing to existing practices and to find out suitable and more profitable crop production practices, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers.
+"
+
+	issues <- "
+	Raw 50% anthesis (DAS) equals 80% maturity (DAS) (127-164 d), likely a raw-data copy error; kept as recorded.
+"
+
+	notes <- "
+	On-farm SRFSI maize intercropping trials (red amaranth, spinach, pea) at Premtoli, Rajshahi, Bangladesh (rabi 2014-15, 2015-16).
+	Air-dry maize grain and fresh intercrop yields t/ha x 1000 -> kg/ha; P2O5 / 2.29, K2O / 1.2051, gypsum x 0.19 -> elemental P, K, S; ZnSO4 = 0 -> Zn = 0.
+	Irrigation (ha-cm x 10 -> mm) and daily rainfall (wth) included; on-farm plot_area = 400 m2 kept; Site 1-2 coordinates from source, Site 3 assigned Premtoli centroid (geo_from_source = FALSE).
+	NOT PROCESSED
+	Ponding, weeds, pesticides, biomass subsamples, straw yield, soil analysis, prices, fertilizer product names, farmer names, and field history.
 "
 
 	uri <- "hdl:11529/10548001"
@@ -306,5 +296,5 @@ Farmer participatory on-farm trials with CA technologies comparing with farmers'
 	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 15000)
 	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
 	wth <- read_rain(ff, "Bangladesh", "Rajshahi", "Rajshahi", 24.4107, 88.4323)
-	carobiner::write_files(path, meta, d, wth=wth)
+	carobiner::write_files(path, meta, d, wth=wth, issues=issues, notes=notes)
 }

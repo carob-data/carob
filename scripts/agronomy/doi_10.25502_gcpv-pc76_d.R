@@ -1,11 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# N_fertilizer, P_fertilizer, and K_fertilizer are left NA; verify from the publication whether fertilizer was applied.
-# Check whether intercrops and herbicide_timing also vary as treatment variables.
-
-
 carob_script <- function(path) {
 
 "
@@ -20,6 +15,11 @@ Hand weeding is the predominant weed control practice on smallholder cassava far
 Results from this project showed that with appropriate weed management couple with best cassava agronomy cassava growers in can more than double the national yield average in Nigeria.
 "
 
+
+issues <- "
+	N_fertilizer, P_fertilizer, and K_fertilizer are left NA; verify from the publication whether fertilizer was applied.
+	Check whether intercrops and herbicide_timing also vary as treatment variables.
+"
 
 	uri <- "doi:10.25502/gcpv-pc76/d"
 	group <- "agronomy"
@@ -177,7 +177,7 @@ Results from this project showed that with appropriate weed management couple wi
 	d$geo_from_source[i] <- FALSE
 	
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 
 }
 

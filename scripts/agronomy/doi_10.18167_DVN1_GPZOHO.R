@@ -1,13 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-## S_BASES is the sum of exchangeable bases, not extractable sulfur, so it is kept as soil_exch_bases_.
-## Exchangeable cations stay in meq/100g, which is the same number as cmol(+)/kg. There is no terminag name for exchangeable Mn.
-
 ## NEW VARIABLES
-## soil_exch_bases_: sum of exchangeable bases (S_BASES), meq/100g (same number as cmol(+)/kg).
-## soil_Mn_exch_: exchangeable Mn, meq/100g (same number as cmol(+)/kg).
+# soil_exch_bases_: sum of exchangeable bases (S_BASES), meq/100g (same number as cmol(+)/kg).
+# soil_Mn_exch_: exchangeable Mn, meq/100g (same number as cmol(+)/kg).
 
 carob_script <- function(path) {
 
@@ -15,6 +11,11 @@ carob_script <- function(path) {
 Data of a long-term experiment on mineral and organic fertilization and crop productivity of a three-years cotton based rotation in N'Tarla - Mali
 
 Dataset of agronomic and climate variables over the 1965-1990 period of experiment in N'Tarla, Mali. Cotton/Soghum/Groundnut rotation. 4 treatments were compared: control without fertilization, mineral fertilization, organic fertilization and combination of both. Agronomic variables : yield of cotton, sorghum and groundnut; C,N,K, P soil content, pH; description of organic manure - nutrients content and moisture. Climate variables :  rainfall, temperature, wind, radiation.
+"
+
+issues <- "
+	S_BASES is the sum of exchangeable bases, not extractable sulfur, so it is kept as soil_exch_bases_.
+	Exchangeable cations stay in meq/100g, which is the same number as cmol(+)/kg. There is no terminag name for exchangeable Mn.
 "
 
 	uri <- "doi:10.18167/DVN1/GPZOHO"
@@ -199,7 +200,7 @@ Dataset of agronomic and climate variables over the 1965-1990 period of experime
    
 
 
-carobiner::write_files(path, meta, df, wth = d3)
+carobiner::write_files(path, meta, df, wth = d3, issues=issues)
 
 }
 

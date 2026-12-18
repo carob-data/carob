@@ -1,25 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Meta-analysis of paired conventional and conservation-agriculture yields (Jat et al. 2020, Nature Sustainability). Each pair becomes two rows with a unique pair plot_id.
-# OF_Data_yld is on-farm. OS_Data_YLD is on-station. Grain yield columns are t/ha.
-# CT_N and CA_N are small integers in the on-farm sheet and are not used as fertilizer rates.
-# Sheikhupura and Sialkot (Punjab) were labeled India in the source sheet and are corrected to Pakistan.
-
-## ISSUES
-# No coordinates in the compilation workbook.
-# Nitrogen columns are not rates.
-# Cotton yield is stored as seed. The sheet does not say lint or seed cotton.
-
 ## NEW VARIABLES
-# tillage_system_: conventional vs conservation agriculture comparison group
-
-## NOT PROCESSED
-# Partial-factor productivity, water, cost, net return, and their standard deviations.
-# Treatment codes and soil-texture codes.
-# On-station publication year is not used as the trial year.
-
+# tillage_system: conventional vs conservation agriculture comparison group
 
 carob_script <- function(path) {
 
@@ -28,6 +11,19 @@ Conservation agriculture for sustainable intensification in South Asia
 
 Agriculture’s contribution to the Sustainable Development Goals requires climate-smart and profitable farm innovations. In the past decade, attention has been given to conservation agriculture as a ‘sustainable intensification’ strategy, although a lack of evidence-based consensus on the merits of conservation agriculture prevails in the context of intensive smallholder farming in South Asia. A meta-analysis using 9,686 paired site–year comparisons representing different indicators of cropping-system performance suggest significant (P < 0.05) benefits when conservation agriculture was implemented.
 "
+
+	issues <- "
+	Compilation workbook has no coordinates across 266 locations (left without coordinates).
+	Cotton yield is stored with yield_part = \"seed\" because the sheet does not specify lint vs seed cotton.
+	"
+
+	notes <- "
+	Meta-analysis of paired conventional and conservation-agriculture yields in South Asia (Jat et al. 2020, Nature Sustainability).
+	Each pair produces two rows sharing plot_id; OF_Data_yld is on-farm and OS_Data_YLD is on-station; yield converted from t/ha to kg/ha.
+	CT_N and CA_N are study sample sizes, not nitrogen rates; Sheikhupura and Sialkot corrected from India to Pakistan.
+	MISSING: latitude, longitude, N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture, harvest_date (not in compilation workbook).
+	NOT PROCESSED: partial-factor productivity, water, cost, net return, standard deviations, treatment/soil-texture codes, on-station publication year.
+	"
 
 	uri <- "hdl:11529/10548707"
 	group <- "agronomy"
@@ -39,7 +35,7 @@ Agriculture’s contribution to the Sustainable Development Goals requires clima
 		project = NA,
 		design = NA,
 		data_type = "compilation",
-		treatment_vars = "tillage_system_",
+		treatment_vars = "tillage_system",
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -121,12 +117,12 @@ Agriculture’s contribution to the Sustainable Development Goals requires clima
 
 	d <- rbind(d1, d2)
 	d <- d[!is.na(d$yield), ]
-	d$tillage_system_ <- d$treatment
+	d$tillage_system <- d$treatment
 	d$country[grepl("Sheikhupura|Sialkot", d$location, ignore.case=TRUE)] <- "Pakistan"
 	d$is_survey <- FALSE
 	d$geo_from_source <- FALSE
 	d$yield_part <- ifelse(d$crop %in% c("rice", "wheat", "maize"), "grain", "seed")
 	d$trial_id <- as.character(as.integer(as.factor(d$trial_id)))
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

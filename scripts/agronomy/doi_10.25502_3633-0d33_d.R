@@ -1,16 +1,16 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Greenhouse pot weights were not converted with the field plot area, because that area does not apply to pots.
-
-
 carob_script <- function(path) {
 
 "
 Variability of soybean response to rhizobia inoculant, vermicompost, and a legume-specific fertilizer blend in Siaya County of Kenya
 
 Phase-II will set up sustainable, institutionalized quality control and regulatory systems for commercial products to enable the new country partners to continue screening new products through country-specific investments in human and technical capacity and effective interactions with national and regional regulatory bodies and policymakers. Simultaneously, confirmation screening of the tested products in the new countries and screening of new products will take place in all countries and newly validated products will enter the dissemination campaigns, led by public-private sector partnerships and accompanied by large-scale promotion campaigns, using country-specific models. Above interactions with policy makers, regulatory bodies, extension and private sector partners, and farming households will be enriched through specific communication materials and approaches. It is expected that through these concerted efforts, the use of effective commercial products will improve yields of target crops with 15-30% for at least 200,000 farming households across the target countries. It is also expected that new commercial products will pass through a self-sustaining quality control and regulation system in at least 4 of the 6 countries towards the end of the project.
+"
+
+issues <- "
+	Greenhouse pot weights were not converted with the field plot area, because that area does not apply to pots.
 "
 
 	uri <- "doi:10.25502/3633-0d33/d"
@@ -201,6 +201,6 @@ Phase-II will set up sustainable, institutionalized quality control and regulato
 	d$harvest_date <- NA_character_
 	d$yield_isfresh <- NA
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }
 

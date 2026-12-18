@@ -1,36 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Paper: Bhattacharya et al. 2019, FCR 234:33-46 (management, dates, durations from its Tables 1-4).
-# Aus-aman-rabi systems, PSTU Patuakhali, 2012-2014: 4 aus sowings x 2 rabi crops x 2 mulch, RCBD, 4 reps.
-# Files "2012-14" and "2013-15" hold sunflower 2012-13 and 2013-14 (codes say C1; stages and heads show sunflower).
-# Aman 2012 data are per main plot (rep x sowing); all later seasons per subplot.
-
-## ISSUES
-# Rabi years may be swapped: maize "2013-14" by sowing (7.86, 8.65, 7.52, 6.89 t/ha) matches paper 2012-13 (7.9, 8.6, 7.5, 6.9),
-#   but maize "2012-13" does not match paper 2013-14 and sunflower fits neither year well. File years kept.
-# "Biomass_Aus 2014" is identical to "Biomass_Aus 2013"; only used as aus 2013.
-# Aman 2012 yield by sowing (4.7, 3.6, 3.8, 3.8 t/ha) differs from paper Table 5 (3.7, 3.9, 4.7, 4.3). Kept.
-# Aus 2014 yield and 1000-grain weight headers are swapped; values assigned by range (yield matches Table 5).
-# Sunflower 2013-14 stover columns copy 2012-13: dmy_residue and harvest_index left NA.
-# Maize 2013-14 oven-dry subsample weights largely repeat 2012-13; stover kept but doubtful.
-# Some sunflower head diameter rows are repeated across plots; kept as reported.
-# Duplicated R1 codes in rabi sheets (7th plot per sowing block) relabelled R4.
-# Plot numbers in tensiometer sheets conflict with water-depth sheets (48, 57, 58, 49); fixed by elimination.
-# Two irrigation tables per rabi season disagree (e.g. 25.7 vs 76.7 mm); the version with totals is used.
-# Water-depth dates have wrong years; dates rebuilt as sowing + 21 d transplanting + DAT. Check.
-# Paper: first-year aus sowings 1-2 delayed up to 6 d; nominal dates used for planting_date.
-# Herbicide rate 125 g/ha (product or a.i. not stated) not stored.
-# irrigated set from the paper: rabi and 20 March aus irrigated, other rice rainfed. Check.
-# Paper coordinates (22°46'38.02", 90°38'74.5") invalid; read as decimal degrees (on PSTU campus).
-# Weather: wind 2013-14 about 3x 2012 values; site rainfall differs from BMD series. Kept as reported.
-# field_water_depth 104 and 108 cm in two aus 2013 plots on 2013-07-29 (paper: up to ~50 cm); kept.
-# crop_rotation and rabi_mulch are NA for aman 2012 (first crop, before the systems started).
-# "6.1 1" sunshine value (2014-05-03) unreadable, set NA.
-# Rice tiller density as stem_density (tillers are stems); values up to 6.8 million/ha exceed the terminag limit but are plausible for rice.
-# Rice zinc sulphate taken as heptahydrate (22.7% Zn, 11.1% S), as the rabi Zn and S rates imply; gypsum 18.6% S.
-
 ## NEW VARIABLES
 # spikelets_per_panicle: spikelets per panicle, count (checked: grains_per_spike, head_density)
 # dmy_dead_leaves: dead leaf dry matter, kg/ha (checked: dmy_leaves = green leaves here)
@@ -43,25 +13,56 @@
 # rabi_mulch: straw mulch treatment of the system's rabi crop, kg/ha, on all records (checked: mulch, mulch_type)
 # sunshine_duration: bright sunshine, h/day (checked: srad, weather variables)
 
-## NOT PROCESSED
-# Tensiometer readings (f33-f35 S1-S4): day numbers without dates or origin.
-# Water depth of R4S4 subplots (plots 55-58, three seasons): not in tensiometer plot lists, cannot be linked.
-# Aman 2013 plant height, tillers and LAI: subplot rows unlabelled.
-# Sunflower LAI and plant height sheets: plot codes unusable (almost all R1).
-# Aman 2012 biomass at PI and flowering: impossible values (up to 760,000 kg/ha).
-# Fresh weights and subsamples in yield sheets: used to compute stover; REY columns: computed.
-# Rain and irrigation rows in water-depth sheets; monthly weather summaries and duplicate Wind (Kmh) sheet in weather workbooks.
-# Economics workbook: budgets only for best and worst systems (costs exist in terminag but not per plot).
-# Paper soil ranges (pH 5.4-7, SOM 13-17 g/kg, EC 1-2 dS/m): ranges, not values.
-# Paper: rice seedbed rate 30 kg/ha and seedbed urea 32 kg N/ha; earthing up of maize 2012-13.
-
-
 carob_script <- function(path) {
 
 "
 Raw data PhD thesis:The feasibility of high yielding aus-aman-rabi cropping systems in the polders of the low salinity coastal zone of Bangladesh
 
 The cropping intensity and productivity of the coastal zone of Bangladesh is much lower than that of most of the country, despite enormous investment in the construction of polders to protect the lands from tidal flooding and saline water intrusion. In the coastal zone, farmers typically grow a single crop of rice (aman) during the rainy season using low yielding, photoperiod sensitive local varieties, followed by a low yielding pulse or sesame crop. Much of the cultivable land remains fallow for 3-7 months each year. The main reasons for the low productivity in the polders are waterlogging as a result of high rainfall and poor drainage during the rainy season, the late rice harvest (December/January), and the lack of readily available fresh water during the dry season. The waterlogging prevents the production of high yielding and earlier maturing aman varieties (HYV aman). The late harvest of the local aman varieties and saturated soil prevent the cultivation of high yielding rabi crops such as maize and sunflower, and delay establishment of traditional rabi crops such as mungbean and sesame, which are thus often damaged or destroyed by pre-monsoon rains and cyclones. However, by draining excess water at low tide during and at the end of the rainy season, it should be possible to grow modern HYV rice varieties and establish high yielding rabi crops at the optimum time. Furthermore, the south central coastal zone (Barisal division) is supplied by large volumes of fresh river water throughout the year. Therefore, the research undertaken in this thesis was designed to evaluate, under good water management, the feasibility of intensifying to high yielding aus-aman-rabi cropping systems in the low salinity coastal zone. A replicated cropping system experiment was conducted for two years at Patuakhali using a short duration modern aus variety (BRRI dhan65), a medium duration modern aman variety (BRRI dhan44), and high yielding/value rabi crops. Performance of the systems was compared for 4 aus sowing dates (20 March, 5 and 20 April, 5 May), 2 rabi crop species (maize – Pacific984, sunflower – Hysun33) and 2 mulch treatments (0, 5 t/ha of rice straw during the rabi crops). The longest total system in-field crop duration was about 330 d. This allowed for an average turn-around time between crops of about 10 d. Annual cropping system rice equivalent yield (REY) ranged from 13.7-20.0 t/ha. The highest REY was for systems with early (20 March and 5 April) aus sowings, at 17-20 t/ha with maize, and 16-20 t/ha with sunflower (2 to 5 times that of current farmer practice). Rabi crop yield was the main determinant of trends in total system rice equivalent yield, which declined as establishment date of the rabi crops was delayed beyond 15 December. All cropping systems were profitable in terms of gross margin, net return and benefit-cost ratio. The most profitable system (with 5 April aus sowing and maize) had a gross margin of Tk. 101,000 per ha, net return Tk. 73,000 per ha and BCR 1.29. While maximum yield and profitability occurred with the first 2 aus sowings, these systems had the shortest turnaround time. Early aus sowing advanced the sowing of all crops and thus reduced the risk of rabi crop damage by pre-monsoon rainfall and cyclones. This work shows that, with good water management, it is possible to implement highly productive and profitable aus-aman-rabi cropping systems in the low salinity coastal zone of Bangladesh.
+"
+
+issues <- "
+	Rabi years may be swapped: maize \"2013-14\" by sowing (7.86, 8.65, 7.52, 6.89 t/ha) matches paper 2012-13 (7.9, 8.6, 7.5, 6.9),
+	  but maize \"2012-13\" does not match paper 2013-14 and sunflower fits neither year well. File years kept.
+	\"Biomass_Aus 2014\" is identical to \"Biomass_Aus 2013\"; only used as aus 2013.
+	Aman 2012 yield by sowing (4.7, 3.6, 3.8, 3.8 t/ha) differs from paper Table 5 (3.7, 3.9, 4.7, 4.3). Kept.
+	Aus 2014 yield and 1000-grain weight headers are swapped; values assigned by range (yield matches Table 5).
+	Sunflower 2013-14 stover columns copy 2012-13: dmy_residue and harvest_index left NA.
+	Maize 2013-14 oven-dry subsample weights largely repeat 2012-13; stover kept but doubtful.
+	Some sunflower head diameter rows are repeated across plots; kept as reported.
+	Duplicated R1 codes in rabi sheets (7th plot per sowing block) relabelled R4.
+	Plot numbers in tensiometer sheets conflict with water-depth sheets (48, 57, 58, 49); fixed by elimination.
+	Two irrigation tables per rabi season disagree (e.g. 25.7 vs 76.7 mm); the version with totals is used.
+	Water-depth dates have wrong years; dates rebuilt as sowing + 21 d transplanting + DAT. Check.
+	Paper: first-year aus sowings 1-2 delayed up to 6 d; nominal dates used for planting_date.
+	Herbicide rate 125 g/ha (product or a.i. not stated) not stored.
+	irrigated set from the paper: rabi and 20 March aus irrigated, other rice rainfed. Check.
+	Paper coordinates (22°46'38.02\", 90°38'74.5\") invalid; read as decimal degrees (on PSTU campus).
+	Weather: wind 2013-14 about 3x 2012 values; site rainfall differs from BMD series. Kept as reported.
+	field_water_depth 104 and 108 cm in two aus 2013 plots on 2013-07-29 (paper: up to ~50 cm); kept.
+	crop_rotation and rabi_mulch are NA for aman 2012 (first crop, before the systems started).
+	\"6.1 1\" sunshine value (2014-05-03) unreadable, set NA.
+	Rice tiller density as stem_density (tillers are stems); values up to 6.8 million/ha exceed the terminag limit but are plausible for rice.
+	Rice zinc sulphate taken as heptahydrate (22.7% Zn, 11.1% S), as the rabi Zn and S rates imply; gypsum 18.6% S.
+"
+
+notes <- "
+	Paper: Bhattacharya et al. 2019, FCR 234:33-46 (management, dates, durations from its Tables 1-4).
+	Aus-aman-rabi systems, PSTU Patuakhali, 2012-2014: 4 aus sowings x 2 rabi crops x 2 mulch, RCBD, 4 reps.
+	Files \"2012-14\" and \"2013-15\" hold sunflower 2012-13 and 2013-14 (codes say C1; stages and heads show sunflower).
+	Aman 2012 data are per main plot (rep x sowing); all later seasons per subplot.
+
+	NOT PROCESSED
+	Tensiometer readings (f33-f35 S1-S4): day numbers without dates or origin.
+	Water depth of R4S4 subplots (plots 55-58, three seasons): not in tensiometer plot lists, cannot be linked.
+	Aman 2013 plant height, tillers and LAI: subplot rows unlabelled.
+	Sunflower LAI and plant height sheets: plot codes unusable (almost all R1).
+	Aman 2012 biomass at PI and flowering: impossible values (up to 760,000 kg/ha).
+	Fresh weights and subsamples in yield sheets: used to compute stover; REY columns: computed.
+	Rain and irrigation rows in water-depth sheets; monthly weather summaries and duplicate Wind (Kmh) sheet in weather workbooks.
+	Economics workbook: budgets only for best and worst systems (costs exist in terminag but not per plot).
+	Paper soil ranges (pH 5.4-7, SOM 13-17 g/kg, EC 1-2 dS/m): ranges, not values.
+	Paper: rice seedbed rate 30 kg/ha and seedbed urea 32 kg N/ha; earthing up of maize 2012-13.
 "
 
 	uri <- "doi:10.7910/DVN/KN56TV"
@@ -710,5 +711,5 @@ The cropping intensity and productivity of the coastal zone of Bangladesh is muc
 	wth$country <- "Bangladesh"
 	wth$geo_from_source <- TRUE
 
-	carobiner::write_files(path, meta, d, long=dlong, wth=wth)
+	carobiner::write_files(path, meta, d, long=dlong, wth=wth, issues=issues, notes=notes)
 }

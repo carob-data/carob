@@ -1,22 +1,23 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Publication found by search (not in the metadata): same six field-years, treatments and harvest dates.
-# "time" (called "replication" in the dictionary) is the day of the year, from 1 January of the planting year: it reproduces the publication's harvest dates to within a day.
-# HarvestNumber 1 and 2 are destructive samples at about 4 and 8 months. yield is HarvestNumber 3 only. Earlier root dry matter stays in dmy_storage.
-
-## ISSUES
-# ID 35 (Cross River 2016, NfPfKf) repeats the stems and roots of ID 36 (NfPfKfMn); the publication gives 29.7 t/ha root DM for NfPfKf, not 28.7. Its stems, roots, total and yield are set to NA.
-# write_files reports NA yield for the 4- and 8-month samples, and for ID 35.
-
-
 carob_script <- function(path) {
 
 "
 Cassava best planting practices total biomass
 
 The African Cassava Agronomy Initiative (ACAI) aims at improving cassava root yield and quality, and cassava supply to the processing sector. The project has 6 use cases of which best planting practices (BPP) is one. BPP is focusing on guiding farmers in choosing best-suited planting practices for cassava, with a focus on tillage operations and in close relation with improved weed control recommendations.
+"
+
+issues <- "
+	ID 35 (Cross River 2016, NfPfKf) repeats the stems and roots of ID 36 (NfPfKfMn); the publication gives 29.7 t/ha root DM for NfPfKf, not 28.7. Its stems, roots, total and yield are set to NA.
+	write_files reports NA yield for the 4- and 8-month samples, and for ID 35.
+"
+
+notes <- "
+	Publication found by search (not in the metadata): same six field-years, treatments and harvest dates.
+	\"time\" (called \"replication\" in the dictionary) is the day of the year, from 1 January of the planting year: it reproduces the publication's harvest dates to within a day.
+	HarvestNumber 1 and 2 are destructive samples at about 4 and 8 months. yield is HarvestNumber 3 only. Earlier root dry matter stays in dmy_storage.
 "
 
 	uri <- "doi:10.25502/qm2j-4q10/d"
@@ -106,5 +107,5 @@ The African Cassava Agronomy Initiative (ACAI) aims at improving cassava root yi
 	)
 	d <- merge(d, geo, by="trial_id", all.x=TRUE)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

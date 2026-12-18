@@ -1,16 +1,17 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Yield is multiplied by 1000 without unit documentation; confirm raw Yield is in t/ha rather than kg/ha.
-# d1 reads plant_density from r1b$PD while other columns come from r1a; verify row alignment across sheets.
-
 carob_script <- function(path) {
 
 "
 Optimizing maize yield in West and Central Africa
 
 A study was conducted in four different environments of Ghana. The aim was to optimize maize by developing maize hybrids tolerant of high plant density. The hybrids were evaluated under three plant densities, namely, high (88,888 plants/ha), medium (66,666 plants/ha), and low (53,333 plants/ha). The experimental design was 8 x 6 alpha lattice with split plot. The experiment was replicated two times in each of the four environments. Data on different phenotypic traits were collected either by measuring or counting.
+"
+
+issues <- "
+	Yield is multiplied by 1000 without unit documentation; confirm raw Yield is in t/ha rather than kg/ha.
+	d1 reads plant_density from r1b$PD while other columns come from r1a; verify row alignment across sheets.
 "
 
 	uri <- "doi:10.5061/dryad.sbcc2frj9"
@@ -97,5 +98,5 @@ A study was conducted in four different environments of Ghana. The aim was to op
   d$yield_moisture <- as.numeric(NA)
   d$yield_isfresh <- NA
   
-  	carobiner::write_files(path, meta, d)
+  	carobiner::write_files(path, meta, d, issues=issues)
 }

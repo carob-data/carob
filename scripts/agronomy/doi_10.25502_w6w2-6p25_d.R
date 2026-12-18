@@ -1,16 +1,17 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# More than 70% of the raw data have missing yield values and are dropped.
-# on_farm is set to FALSE for Surveys and NA for other Data_source values; verify Data_source categories for on-farm experiments.
-
 carob_script <- function(path) {
 
 "
 Maize-grain zinc and iron concentrations as influenced by agronomic management and biophysical factors: a meta-analysis
 
 This dataset supports a global meta-analysis that assesses how agronomic practices and soil characteristics influence zinc (Zn) and iron (Fe) levels in maize grain. Drawing on 5,874 data points from 138 studies (for Zn) and 3,187 points from 65 studies (for Fe) across multiple countries, the analysis quantifies the probability of maize grain meeting nutritional benchmarks and evaluates the effect of combined Zn/Fe applications, especially with NPK fertilizer and organic treatments, on both nutrient concentrations and grain yield. Key biophysical drivers include soil organic matter, pH, and available Zn levels; the study provides a data-rich foundation for agronomic biofortification strategies.
+"
+
+issues <- "
+	More than 70% of the raw data have missing yield values and are dropped.
+	on_farm is set to FALSE for Surveys and NA for other Data_source values; verify Data_source categories for on-farm experiments.
 "
 
 	uri <- "doi:10.25502/w6w2-6p25/d"
@@ -260,7 +261,7 @@ This dataset supports a global meta-analysis that assesses how agronomic practic
 
 	## The missing values in longitude and latitude are due to the missing location in the raw data 
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 
 }
 

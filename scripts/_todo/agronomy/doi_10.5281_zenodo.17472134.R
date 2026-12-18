@@ -1,36 +1,24 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Raimat (Lleida, Catalonia, Spain) Chardonnay vineyard experiment 2024 (ET4DROUGHT): cover crop (C) vs tillage (LL) crossed with full (1 / 100%) vs deficit irrigation (12 plots).
-# Exact trial coordinates (41d39'50.32"N, 0d29'33.76"E -> 41.66398, 0.49271) come from the bundled readme.txt files (geo_from_source = TRUE).
-# Harvest (2024-08-28, 3 vines/plot), midday stem water potential (7 dates, bar -> -bar/10 MPa), canopy geometry (2024-05-28), FIPAR ceptometer (6 dates, IPAR = 1 - mean(below)/above), neutron probe soil moisture profiles (17 dates x 20-180 cm depths in plots 2, 5, 8, 11; gravimetric % H / 100 -> soil_GWC), and LI-600 porometer measurements (6 dates with unambiguous plot mapping) are all preserved in long linked via record_id.
-# Variety "Chardonnay" comes from ET4DROUGHT_IRTA_Intercepcio radiacio_2024.xls header ("Vinya Chardonnay Raimat 2024").
-
-## ISSUES
-# Vine spacing / plant density is not stated in the files, so kg/vine cannot be converted to yield in kg/ha (yield omitted).
-# Fertilizer rates, planting date (perennial vineyard), yield moisture, and cover-crop species are not reported.
-# "IRTA" is not yet in terminag values_organization.csv.
-# Porometer file 2024-07-16 has 56 rows with blank remark column (not 36 or 72 matching 12 plots x 3/6) and is omitted to avoid misassigning plots.
-
-## NOT PROCESSED
-# ET4DROUGHT_IRTA_2024_07_16_porometro.xlsx (56 rows without plot remarks) and raw LI-600 sensor diagnostic columns beyond gsw, E_apparent, Tleaf, PhiPS2, ETR.
-# Raw neutron-probe calibration count sheets (Summary sheet already applies calibration to % H).
-# desktop.ini and readme.txt files.
-
 ## NEW VARIABLES
-# yield_per_plant_: mean grape bunch fresh weight across 3 sampled vines per plot (kg/vine).
-# bunches_per_vine_: mean grape bunch count across 3 sampled vines per plot (count/vine).
-# irrigation_deficit_: logical, TRUE for deficit irrigation and FALSE for full (100%) irrigation.
-# vine_yield_: individual vine bunch fresh weight (kg) in long table.
-# vine_bunches_: individual vine bunch count in long table.
-# stem_water_potential_: midday stem water potential (MPa, converted from pressure-chamber bar as -bar / 10).
-# canopy_height_top_, canopy_height_bottom_, canopy_width_: vineyard canopy top height, bottom height, and width (m).
-# stomatal_conductance_: leaf stomatal conductance gsw (mol H2O m-2 s-1, LI-600 porometer).
-# transpiration_: apparent leaf transpiration E_apparent (mmol H2O m-2 s-1, LI-600 porometer).
-# leaf_temperature_: leaf temperature Tleaf (degrees C, LI-600 porometer).
-# phi_ps2_, electron_transport_rate_: PSII quantum yield (PhiPS2) and electron transport rate (ETR, umol m-2 s-1, LI-600 porometer).
-# data_organization value not yet in terminag: "IRTA".
+# yield_per_plant: mean grape bunch fresh weight across 3 sampled vines per plot (kg/vine)
+# bunches_per_vine: mean grape bunch count across 3 sampled vines per plot (count/vine)
+# irrigation_deficit: logical, TRUE for deficit irrigation and FALSE for full (100%) irrigation
+# vine_yield: individual vine bunch fresh weight in long table (kg)
+# vine_bunches: individual vine bunch count in long table (count)
+# stem_water_potential: midday stem water potential in long table (MPa, converted from bar as -bar/10)
+# canopy_height_top: vineyard canopy top height in long table (m)
+# canopy_height_bottom: vineyard canopy bottom height in long table (m)
+# canopy_width: vineyard canopy width in long table (m)
+# stomatal_conductance: leaf stomatal conductance gsw in long table (mol H2O m-2 s-1, LI-600 porometer)
+# transpiration: apparent leaf transpiration E_apparent in long table (mmol H2O m-2 s-1, LI-600 porometer)
+# leaf_temperature: leaf temperature Tleaf in long table (degrees C, LI-600 porometer)
+# phi_ps2: PSII quantum yield PhiPS2 in long table (dimensionless, LI-600 porometer)
+# electron_transport_rate: electron transport rate ETR in long table (umol m-2 s-1, LI-600 porometer)
+
+## NEW VALUES
+# data_organization: "IRTA" (Institute of Agrifood Research and Technology, Catalonia, Spain)
 
 
 carob_script <- function(path) {
@@ -39,6 +27,21 @@ carob_script <- function(path) {
 Field data collection in a vineyard experiment with cover crop and tillage during 2024
 
 This dataset correponds to physiological measurements conducted in a vineyard trial with different treatments including cover crop and tillage, as well as full and deficit irrigation. Measurements include stem water potential, leaf gas exchanges, harvest and also soil water content measured with neutron probe.
+"
+
+	issues <- "
+	Porometer file 2024-07-16 has 56 rows without plot remarks and was omitted to avoid misassigning plots.
+"
+
+	notes <- "
+	Raimat Chardonnay vineyard trial 2024 (cover crop vs tillage x full vs deficit irrigation, 12 plots); coordinates from readme.txt.
+	Individual vine harvests, stem water potential (-bar/10 MPa), canopy geometry, FIPAR, neutron-probe soil_GWC, and LI-600 porometry in long.
+	Variety Chardonnay taken from ET4DROUGHT_IRTA_Intercepcio radiacio_2024.xls header.
+	MISSING
+	Vine spacing/plant density (yield kg/ha omitted; kg/vine kept), fertilizer rates, planting date, yield moisture, and cover-crop species not reported.
+	NOT PROCESSED
+	ET4DROUGHT_IRTA_2024_07_16_porometro.xlsx (56 unremarked rows) and extra LI-600 sensor diagnostics.
+	Raw neutron-probe calibration count sheets (Summary sheet already applies calibration to % H).
 "
 
 	uri <- "doi:10.5281/zenodo.17472134"
@@ -51,8 +54,8 @@ This dataset correponds to physiological measurements conducted in a vineyard tr
 		project = "ET4DROUGHT",
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "cover_crop_used;land_prep_method;irrigation_deficit_",
-		response_vars = "yield_per_plant_;bunches_per_vine_;stem_water_potential_;IPAR;soil_GWC;stomatal_conductance_",
+		treatment_vars = "cover_crop_used;land_prep_method;irrigation_deficit",
+		response_vars = "yield_per_plant;bunches_per_vine;stem_water_potential;IPAR;soil_GWC;stomatal_conductance",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -80,9 +83,9 @@ This dataset correponds to physiological measurements conducted in a vineyard tr
 		cover_crop_used = trt_soil == "C",
 		land_prep_method = ifelse(trt_soil == "LL", "tillage", "none"),
 		irrigated = TRUE,
-		irrigation_deficit_ = !full_irr,
-		yield_per_plant_ = rowMeans(pes, na.rm=TRUE),
-		bunches_per_vine_ = rowMeans(n_bunch, na.rm=TRUE),
+		irrigation_deficit = !full_irr,
+		yield_per_plant = rowMeans(pes, na.rm=TRUE),
+		bunches_per_vine = rowMeans(n_bunch, na.rm=TRUE),
 		harvest_date = "2024-08-28",
 		crop = "grape",
 		variety = "Chardonnay",
@@ -107,8 +110,8 @@ This dataset correponds to physiological measurements conducted in a vineyard tr
 			record_id = d$record_id,
 			date = "2024-08-28",
 			order = as.integer(v),
-			vine_yield_ = pes[, v],
-			vine_bunches_ = n_bunch[, v]
+			vine_yield = pes[, v],
+			vine_bunches = n_bunch[, v]
 		)
 	}))
 
@@ -126,12 +129,12 @@ This dataset correponds to physiological measurements conducted in a vineyard tr
 				record_id = rid,
 				date = sh,
 				order = as.integer(k),
-				stem_water_potential_ = -val / 10
+				stem_water_potential = -val / 10
 			)
 		}))
 	})
 	l_swp <- do.call(rbind, swp_list)
-	l_swp <- l_swp[!is.na(l_swp$record_id) & !is.na(l_swp$stem_water_potential_), ]
+	l_swp <- l_swp[!is.na(l_swp$record_id) & !is.na(l_swp$stem_water_potential), ]
 
 	# 3. Canopy geometry (Dosel vegetativo, 2024-05-28, m); data rows start at row 11
 	fdos <- ff[basename(ff) == "ET4DROUGHT_IRTA_Dosel vegetativo_2024.xls"]
@@ -141,9 +144,9 @@ This dataset correponds to physiological measurements conducted in a vineyard tr
 	l_dos <- data.frame(
 		record_id = rid_of(as.integer(p_dos[keep_dos])),
 		date = "2024-05-28",
-		canopy_height_top_ = as.numeric(rdos[[6]][keep_dos]),
-		canopy_height_bottom_ = as.numeric(rdos[[7]][keep_dos]),
-		canopy_width_ = as.numeric(rdos[[8]][keep_dos])
+		canopy_height_top = as.numeric(rdos[[6]][keep_dos]),
+		canopy_height_bottom = as.numeric(rdos[[7]][keep_dos]),
+		canopy_width = as.numeric(rdos[[8]][keep_dos])
 	)
 
 	# 4. Ceptometer FIPAR across 6 dates (IPAR = 1 - mean(5 below-canopy PAR) / Above PAR)
@@ -252,18 +255,18 @@ This dataset correponds to physiological measurements conducted in a vineyard tr
 			record_id = rid_of(pid),
 			date = dt,
 			order = ave(seq_len(nrow(body)), pid, FUN=seq_along),
-			stomatal_conductance_ = get_col("gsw"),
-			transpiration_ = get_col("E_apparent"),
-			leaf_temperature_ = get_col("Tleaf"),
-			phi_ps2_ = get_col("PhiPS2"),
-			electron_transport_rate_ = get_col("ETR")
+			stomatal_conductance = get_col("gsw"),
+			transpiration = get_col("E_apparent"),
+			leaf_temperature = get_col("Tleaf"),
+			phi_ps2 = get_col("PhiPS2"),
+			electron_transport_rate = get_col("ETR")
 		)
-		out[!is.na(out$record_id) & !is.na(out$stomatal_conductance_), ]
+		out[!is.na(out$record_id) & !is.na(out$stomatal_conductance), ]
 	})
 	l_poro <- do.call(rbind, poro_parts)
 
 	dlong <- carobiner::bindr(l_vines, l_swp, l_dos, l_fip, l_sn, l_poro)
 	rownames(dlong) <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

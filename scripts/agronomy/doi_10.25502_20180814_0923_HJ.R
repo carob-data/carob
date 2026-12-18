@@ -1,14 +1,17 @@
 # R script for "carob"
 
-## ISSUES
-# Hard-coded planting (2015-12-29) and harvest (2016-06-01) dates ignore field PlntDa and likely 4-year Mac-Excel shift (DT2011).
-
-## NOT PROCESSED
-# kasungu_dt2011_plant.csv (plant-level growth measurements) not processed.
-
 carob_script <- function(path) {
   
 "The AFSIS project aimed to establish an Africa Soil Information system. Data was collected in sentinel sites across sub-Saharan Africa using the Land Degradation Surveillance framework and included also multi-location diagnostic trials in selected sentinel sites to determine nutrient limitations and response to improved soil management practices (soil amendments)." 
+
+issues <- "
+	Hard-coded planting (2015-12-29) and harvest (2016-06-01) dates ignore field PlntDa and likely 4-year Mac-Excel shift (DT2011).
+"
+
+notes <- "
+	NOT PROCESSED
+	kasungu_dt2011_plant.csv (plant-level growth measurements) not processed.
+"
 
 	uri <- "doi:10.25502/20180814/0923/HJ"
 	group <- "agronomy"
@@ -121,6 +124,6 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 

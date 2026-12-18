@@ -1,54 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-
-## NOTES
-# shade observations commented out. Too vague.
-
-# This appears to be an ODK-collected dataset originally designed to study
-# light interception before and after pruning. This script focuses on bean
-# yield, which has multiple plots per farm_id and two common bean varieties
-# (local and improved) grown on the same farm, but there is no way to
-# identify which plot belongs to which variety. 
-
-
-# For light interception, only the before-pruning state is used (pruning occurred
-# after harvest, so cannot be linked to yield).
-
-# yield_shaded, yield_least_shaded (kg/ha) are suggested new terminag terms:
-# yield from the most/least-shaded harvest subsamples within each plot.
-
-## RH: the approach would be to use "yield" and a new variable "shaded"
-## this could be  (TRUE/FALSE), but in this case it would be "low/average/high". 
-## however that seems so generic that it may be not be worth capturing it. 
-## perhaps we should just keep the (average) yield
-
-
-## ISSUES
-# UGKAN-CBBISC -04 plot 2 has n_rows=2 (vs 12 elsewhere), giving an
-# implausible 24,000 kg/ha yield; UGKAN-CBBISC -01 plot 3 has n_rows=22.
-# Both kept as reported.
-#
-# farm_id "Ug" is truncated but has a documented complete crop failure
-# (drought); yield set to 0, not NA.
-#
-# date_of_final_harvest placeholder "1-Jan-99" converted to NA.
-#
-# No fertilizer rates are in the files, so N, P, and K were not set to 0.
-#
-# No crop-name column exists; crop inferred as "common bean" from the
-# dataset title, "CBBISC" farm_id code, and sole_climbing_beans_in_
-# experiment_this_farm (variety type: local/improved).
-#
-# light_interception (%) is a suggested new terminag term: 1 - below_canopy_
-# reading/outside_canopy reference reading, averaged across all transect
-# locations (no-pruning state only).
-#
-# longitude/latitude are district-level estimates (geocoded from adm2:
-# Kapchorwa/Kanungu) - sector_ward values are too inconsistent (multiple
-# place names per cell, mixed capitalization/punctuation) to geocode.
-
-
 carob_script <- function(path) {
   
 "
@@ -67,6 +19,53 @@ complete harvest weights; one farm's crop failed entirely due to drought,
 and free-text notes for several others describe drought, pest (pod borer),
 hail, and disease (halo blight) damage."
   
+
+issues <- "
+	UGKAN-CBBISC -04 plot 2 has n_rows=2 (vs 12 elsewhere), giving an
+	implausible 24,000 kg/ha yield; UGKAN-CBBISC -01 plot 3 has n_rows=22.
+	Both kept as reported.
+
+	farm_id \"Ug\" is truncated but has a documented complete crop failure
+	(drought); yield set to 0, not NA.
+
+	date_of_final_harvest placeholder \"1-Jan-99\" converted to NA.
+
+	No fertilizer rates are in the files, so N, P, and K were not set to 0.
+
+	No crop-name column exists; crop inferred as \"common bean\" from the
+	dataset title, \"CBBISC\" farm_id code, and sole_climbing_beans_in_
+	experiment_this_farm (variety type: local/improved).
+
+	light_interception (%) is a suggested new terminag term: 1 - below_canopy_
+	reading/outside_canopy reference reading, averaged across all transect
+	locations (no-pruning state only).
+
+	longitude/latitude are district-level estimates (geocoded from adm2:
+	Kapchorwa/Kanungu) - sector_ward values are too inconsistent (multiple
+	place names per cell, mixed capitalization/punctuation) to geocode.
+"
+
+notes <- "
+	shade observations commented out. Too vague.
+
+	This appears to be an ODK-collected dataset originally designed to study
+	light interception before and after pruning. This script focuses on bean
+	yield, which has multiple plots per farm_id and two common bean varieties
+	(local and improved) grown on the same farm, but there is no way to
+	identify which plot belongs to which variety.
+
+
+	For light interception, only the before-pruning state is used (pruning occurred
+	after harvest, so cannot be linked to yield).
+
+	yield_shaded, yield_least_shaded (kg/ha) are suggested new terminag terms:
+	yield from the most/least-shaded harvest subsamples within each plot.
+
+	RH: the approach would be to use \"yield\" and a new variable \"shaded\"
+	this could be  (TRUE/FALSE), but in this case it would be \"low/average/high\".
+	however that seems so generic that it may be not be worth capturing it.
+	perhaps we should just keep the (average) yield
+"
 
   uri <- "doi:10.25502/9kj5-mb56"
   group <- "agronomy"
@@ -232,5 +231,5 @@ hail, and disease (halo blight) damage."
   ## no fertilizer or planting-date data exist anywhere in this dataset
   d$planting_date <- NA
     
-  carobiner::write_files(path, meta, d)
+  carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

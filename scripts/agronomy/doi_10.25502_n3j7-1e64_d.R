@@ -1,10 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# N_fertilizer, P_fertilizer, and K_fertilizer are set to NA; verify whether fertilizer was applied.
-
-
 carob_script <- function(path) {
 
 "
@@ -17,6 +13,10 @@ Though Nigeria is still the global leader in the overall production of cassava w
 Hand weeding is the predominant weed control practice on smallholder cassava farms. Conventionally, farmers weed cassava three times, but in cassava farms where perennial weeds, such as Imperata, are predominant, extra hoe weeding may be required. Weeding takes 50 to 80% of the total labor budget. Up to 200-500 hours of labor for mostly women and children per ha are needed to prevent economic cassava root losses in Nigeria. IITA and its partners are therefore, through this project conducted research that developed innovative weed management practices, combining improved varieties, proper planting dates, plant populations, and plant nutrition, all coupled to intercropping and tillage options, through well-focused trials in the three agro-ecologies where cassava dominates in Nigeria. Herbicides, meeting globally accepted conventions and safety thresholds appropriate for smallholders, were tested for efficacy and economic merit. Multi-location on-station/off-station trials were followed with participatory farmer evaluations. Extension manuals and other tools for farmer and applicator learning were developed.
 
 Results from this project showed that with appropriate weed management couple with best cassava agronomy cassava growers in can more than double the national yield average in Nigeria.'
+"
+
+issues <- "
+	N_fertilizer, P_fertilizer, and K_fertilizer are set to NA; verify whether fertilizer was applied.
 "
 
 	uri <- "doi:10.25502/n3j7-1e64/d"
@@ -121,7 +121,7 @@ Results from this project showed that with appropriate weed management couple wi
 	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
 	
 	
-carobiner::write_files(path, meta, d)
+carobiner::write_files(path, meta, d, issues=issues)
 }
 
 

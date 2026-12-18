@@ -1,21 +1,23 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# planting_date truncates year.org and year.conv to the first 4 characters; verify multi-year entries.
-
-## NOTES
-# K_fertilizer is not reported in the source data.
-
-## NOT PROCESSED
-# Rows with non-area yield units (kg/plant, lb/plant, kg/tree, trays/ha, boxes/ha, bales/ha, g, kg, kg/cm2) are dropped.
-
 carob_script <- function(path) {
 
 "
 Data from: Diversification practices reduce organic to conventional yield gap
 
 Agriculture today places great strains on biodiversity, soils, water and the atmosphere, and these strains will be exacerbated if current trends in population growth, meat and energy consumption, and food waste continue. Thus, farming systems that are both highly productive and minimize environmental harms are critically needed. How organic agriculture may contribute to world food production has been subject to vigorous debate over the past decade. Here, we revisit this topic comparing organic and conventional yields with a new meta-dataset three times larger than previously used (115 studies containing more than 1000 observations) and a new hierarchical analytical framework that can better account for the heterogeneity and structure in the data. We find organic yields are only 19.2% (±3.7%) lower than conventional yields, a smaller yield gap than previous estimates. More importantly, we find entirely different effects of crop types and management practices on the yield gap compared with previous studies. For example, we found no significant differences in yields for leguminous versus non-leguminous crops, perennials versus annuals or developed versus developing countries. Instead, we found the novel result that two agricultural diversification practices, multi-cropping and crop rotations, substantially reduce the yield gap (to 9 ± 4% and 8 ± 5%, respectively) when the methods were applied in only organic systems. These promising results, based on robust analysis of a larger meta-dataset, suggest that appropriate investment in agroecological research to improve organic management systems could greatly reduce or eliminate the yield gap for some crops or regions.
+"
+
+issues <- "
+	planting_date truncates year.org and year.conv to the first 4 characters; verify multi-year entries.
+"
+
+notes <- "
+	K_fertilizer is not reported in the source data.
+
+	NOT PROCESSED
+	Rows with non-area yield units (kg/plant, lb/plant, kg/tree, trays/ha, boxes/ha, bales/ha, g, kg, kg/cm2) are dropped.
 "
 
 	uri <- "doi:10.5061/dryad.hf305"
@@ -251,6 +253,6 @@ Agriculture today places great strains on biodiversity, soils, water and the atm
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 

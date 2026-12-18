@@ -1,50 +1,19 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-station 2018 RCBD (4 reps) of pre- and post-emergence weed control in sole cassava, five Nigerian stations.
-# Files used: onstation2018_lagon_all_locations_datafile_rft.csv. The dictionary was used for units only.
-# RootYldtha is fresh root weight (t/ha -> kg/ha). Stem weight is mapped to fwy_stems; this dictionary does not say fresh or dry (the Bayer harvest dictionary in this series calls stem weight fresh).
-# Visual scores are percent weed-control efficacy, not percent cover, so they are not weed_cover. Weed dry matter is g/m2 * 10 = kg/ha. Weed density is plants/m2 * 10000 = plants/ha.
-# Repeated scores (2-15 weeks after planting) are in the long table. DAP = WAP * 7.
-# Harvest stand is plant_density. Sprout counts over time are sprout_density_ (plants/ha) so the name is not repeated in the long table.
-# Lagon is the vocabulary synonym for isoxaflutole and aclonifene. Monsoon Active is foramsulfuron + thiencarbazone-methyl + cyprosulfamide (abstract; salt name foramsulfuron-sodium). Lifeline is mapped to glufosinate-ammonium. Product rates are L/ha, not kg ai/ha.
-# Hoe treatments are weeding, not herbicides. Untreated is herbicide_product "none" and weeding_times 0.
-# Lat/Long in the file are used as recorded (geo_from_source TRUE).
-
-## ISSUES
-# No crop-injury column. The abstract says no injury was seen; that summary was not copied onto plots.
-# No variety, fertilizer, irrigation, or plot area.
-# Herbicide rates are litres of product per ha. Concentrations are not in the file, so herbicide_amount (kg ai/ha) is omitted. Paraquat is not in this file.
-# IITA Ibadan planting date is stored as 05/06/2019 and harvest as 17/07/2019 (about six weeks) while Year is 2018 and root yields are 6-19 t/ha. Left as recorded; likely a year typo.
-# Three plots have yield 0 and plant_density and stem_density 0 (vocabulary minimum is 500). Left as recorded.
-# Hoe weeks (4, 8, 12 WAP) were not expanded to weeding_dates.
-# 2018 post-emergence timing is 7 or 8 WAT where a chemical was applied (PostApplWAT 0 means not applied).
-# Species-level densities are a separate dataset (doi:10.25502/we8c-t953).
-# No publication DOI in the metadata.
-# cyprosulfamide is rejected because the vocabulary entry has a leading space. The unspaced name is kept.
-# A fresh session may also warn that the terminag GitHub check returned HTTP 403. That is not from these data.
-
-## NOT PROCESSED
-# ID: spreadsheet row number.
-# data_dictionary.csv: column definitions, already used for units.
-# Two trailing rows with no plot id.
-# Quadrat and per-row counts are not in this file (per-ha and per-m2 summaries are).
-
 ## NEW VARIABLES
-# pre_herbicide_rate_: pre-emergence product rate (L/ha), NA when the pre-treatment is hoe or untreated.
-# post_herbicide_rate_: post-emergence product rate (L/ha).
-# post_adjuvant_: TRUE when the post treatment is recorded as Monsoon+Adjuvant (adjuvant product not named).
-# marketable_root_density_: marketable roots per ha at harvest (NoOkRootsha).
-# weed_control_: total visual weed-control efficacy (%).
-# weed_control_broadleaf_: broadleaf control efficacy (%).
-# weed_control_grass_: grass control efficacy (%).
-# weed_control_sedge_: sedge control efficacy (%).
-# weed_dmy_broadleaf_: broadleaf weed dry matter (kg/ha).
-# weed_dmy_grass_: grass weed dry matter (kg/ha).
-# weed_dmy_sedge_: sedge weed dry matter (kg/ha).
-# weed_dmy_: total weed dry matter at 15 WAP (kg/ha); recorded for Ogun only.
-# sprout_density_: cassava sprout count (plants/ha) at that DAP.
+# pre_herbicide_rate: pre-emergence product rate (L/ha), NA when pre-treatment is hoe or untreated.
+# post_herbicide_rate: post-emergence product rate (L/ha).
+# post_adjuvant: TRUE when the post treatment is recorded as Monsoon+Adjuvant (adjuvant product not named).
+# marketable_root_density: marketable roots per ha at harvest (NoOkRootsha).
+# weed_control: total visual weed-control efficacy (%).
+# weed_control_broadleaf: broadleaf control efficacy (%).
+# weed_control_grass: grass control efficacy (%).
+# weed_control_sedge: sedge control efficacy (%).
+# weed_dmy_broadleaf: broadleaf weed dry matter (kg/ha).
+# weed_dmy_grass: grass weed dry matter (kg/ha).
+# weed_dmy_sedge: sedge weed dry matter (kg/ha).
+# sprout_density: cassava sprout count (plants/ha) at that DAP.
 
 
 carob_script <- function(path) {
@@ -53,6 +22,22 @@ carob_script <- function(path) {
 Evaluation of foramsulfuron-sodium + thiecarbazone-methyl + cyprosulfamide for post-emergence weed control in cassava (Onstation2018_Lagon_All_Locations)
 
 Monsoon Active [foramsulfuron-sodium + thiecarbazone-methyl + cyprosulfamide ] was evaluated for post-emergence weed control cassava and cassava/maize intercrop for three years at six different sites across five States [Benue, Ogun, Osun, Oyo, and the Rivers States] in Nigeria. Monsoon was compared with Paraquat, a toxic herbicide already marked for de-registration in Nigeria. The evaluation included manual hoe weeding treatments. All post-emergence herbicides treatments in the assessment were applied under the canopy with a backpack spray fitted with a sprayhood. In 2020, a treatment where Monsoon was used under cassava canopy without a sprayhood was included in the assessment. All the trials were set up in a randomized complete block design and replicated four times. Cassava was monitored for injury. Treatment efficacy was assessed visually and from weed dry matter. Cassava and maize population at crop harvest and yield were assessed. The result showed that Monsoon was superior to Paraquat and manual hoe weeding in reducing weed pressure at most sites. Monsoon provided excellent control of major cassava weeds at all the sites. Monsoon did not affect crop stand negatively or depress cassava yield in both monocrop and intercropped plots. No crop injury was observed when Monsoon was applied under cassava canopy with or without a sprayhood at 7 to 8 weeks after planting cassava, indicating that Monsoon is suitable for post-emergence weed control in cassava and a potential replacement for Paraquat.
+"
+
+issues <- "
+	IITA Ibadan planting (2019-06-05) and harvest (2019-07-17) dates span 6 weeks despite Year = 2018 and 6-19 t/ha yields; kept as recorded.
+	Wtstemtha does not state fresh vs dry in the dictionary; mapped to fwy_stems.
+"
+
+notes <- "
+	2018 on-station RCBD (4 reps) of pre/post-emergence weed control in sole cassava across five Nigerian stations (GPS from source).
+	RootYldtha -> fresh roots (kg/ha); weed dry matter g/m2 x10 -> kg/ha (15 WAP total mapped to weed_biomass); weed density plants/m2 x10000; DAP = WAP * 7.
+	Herbicides mapped to active ingredients; product volumes (L/ha) stored in pre_/post_herbicide_rate rather than herbicide_amount (kg ai/ha).
+	Three zero-yield/zero-stand plots kept as recorded; hoe weeks not expanded to weeding_dates; species densities are in doi:10.25502/we8c-t953.
+	MISSING
+	Crop injury, variety, fertilizer, irrigated, and plot_area are not reported.
+	NOT PROCESSED
+	ID, data_dictionary.csv, two trailing empty rows with no plot id.
 "
 
 	uri <- "doi:10.25502/rnbm-3x44/d"
@@ -143,16 +128,16 @@ Monsoon Active [foramsulfuron-sodium + thiecarbazone-methyl + cyprosulfamide ] w
 		fwy_stems = num(r$Wtstemtha) * 1000,
 		plant_density = num(r$Standha_Cas),
 		stem_density = num(r$Stemha_Cas),
-		marketable_root_density_ = num(r$NoOkRootsha),
+		marketable_root_density = num(r$NoOkRootsha),
 		planting_date = as.character(as.Date(r$Date_Planted_Cas, "%d/%m/%Y")),
 		harvest_date = as.character(as.Date(r$Date_Harvested_Cas, "%d/%m/%Y")),
 		herbicide_product = combine_ai(pre_ai, post_ai),
 		herbicide_used = combine_ai(pre_ai, post_ai) != "none",
 		herbicide_times = as.integer((pre_ai != "none") + (post_ai != "none")),
 		herbicide_timing = timing,
-		pre_herbicide_rate_ = l_ha(r$Pretreat),
-		post_herbicide_rate_ = l_ha(r$Posttreat),
-		post_adjuvant_ = grepl("Adjuvant", ifelse(is.na(r$Posttreat), "", r$Posttreat)),
+		pre_herbicide_rate = l_ha(r$Pretreat),
+		post_herbicide_rate = l_ha(r$Posttreat),
+		post_adjuvant = grepl("Adjuvant", ifelse(is.na(r$Posttreat), "", r$Posttreat)),
 		weeding_times = as.integer(pmax(hoe_n(r$Pretreat), hoe_n(r$Posttreat))),
 		on_farm = FALSE,
 		is_survey = FALSE
@@ -174,24 +159,24 @@ Monsoon Active [foramsulfuron-sodium + thiecarbazone-methyl + cyprosulfamide ] w
 		data.frame(
 			plot_id = r$UniqueID,
 			DAP = as.integer(w * 7),
-			weed_control_ = col(paste0("TWControl_", tag, "WAP")),
-			weed_control_broadleaf_ = col(paste0("Broadleaf_", tag, "WAP")),
-			weed_control_grass_ = col(paste0("Grass_", tag, "WAP")),
-			weed_control_sedge_ = col(paste0("Sedge_", tag, "WAP")),
-			weed_dmy_broadleaf_ = col(paste0("Broadleaf_gm2_", tag, "WAP")) * 10,
-			weed_dmy_grass_ = col(paste0("Grass_gm2_", tag, "WAP")) * 10,
-			weed_dmy_sedge_ = col(paste0("Sedge_gm2_", tag, "WAP")) * 10,
-			weed_dmy_ = if (w == 15) col("WeedBMass_gm2_15WAP") * 10 else rep(NA_real_, nrow(r)),
+			weed_control = col(paste0("TWControl_", tag, "WAP")),
+			weed_control_broadleaf = col(paste0("Broadleaf_", tag, "WAP")),
+			weed_control_grass = col(paste0("Grass_", tag, "WAP")),
+			weed_control_sedge = col(paste0("Sedge_", tag, "WAP")),
+			weed_dmy_broadleaf = col(paste0("Broadleaf_gm2_", tag, "WAP")) * 10,
+			weed_dmy_grass = col(paste0("Grass_gm2_", tag, "WAP")) * 10,
+			weed_dmy_sedge = col(paste0("Sedge_gm2_", tag, "WAP")) * 10,
+			weed_biomass = if (w == 15) col("WeedBMass_gm2_15WAP") * 10 else rep(NA_real_, nrow(r)),
 			weed_density = col(paste0("Wddenm2_", tag, "WAP")) * 10000,
-			sprout_density_ = col(paste0("CasSprt_ha_", tag, "WAP"))
+			sprout_density = col(paste0("CasSprt_ha_", tag, "WAP"))
 		)
 	}
 	dlong <- do.call(rbind, lapply(c(2, 4, 6, 8, 10, 12, 15), one_wap))
-	mcols <- c("weed_control_", "weed_control_broadleaf_", "weed_control_grass_", "weed_control_sedge_",
-		"weed_dmy_broadleaf_", "weed_dmy_grass_", "weed_dmy_sedge_", "weed_dmy_", "weed_density", "sprout_density_")
+	mcols <- c("weed_control", "weed_control_broadleaf", "weed_control_grass", "weed_control_sedge",
+		"weed_dmy_broadleaf", "weed_dmy_grass", "weed_dmy_sedge", "weed_biomass", "weed_density", "sprout_density")
 	dlong <- dlong[rowSums(!is.na(dlong[, mcols])) > 0, ]
 	dlong <- merge(dlong, d[, c("plot_id", "record_id")], by = "plot_id")
 	dlong$plot_id <- NULL
 
-	carobiner::write_files(path, meta, d, long = dlong)
+	carobiner::write_files(path, meta, d, long = dlong, issues = issues, notes = notes)
 }

@@ -1,26 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# GPS lat/lon empty; district-level coordinates added for Burera (-1.4833, 29.8333) and Gakenke (-1.7000, 29.7833), Northern Province, Rwanda (geo_from_source = FALSE).
-# crop_2 empty; maize rows treated as sole maize (may be intercrops).
-# Stover weights all 0.
-# mineral_fert_amount assumed kg product per plot.
-# Soil chemistry present (pH, SOC, soil_N_total, texture, Olsen P with soil_P_method, Mg_exch); many Mehlich columns empty.
-
-
-
-## NOT PROCESSED
-# a_farmer_group.csv: not read. columns: id, farm_id, farmer_group, purpose.
-# a_livestock.csv: not read. columns: id, farm_id, livestock, no.
-# b_info_site_1.csv: not read. columns: SN, id, farm_id, time_trial_site_homestead, owner_trial_plot, location_plot, perception_fert_soil_farmer, local_name_soil, soil_samples_taken, soil_sampling_dd, soil_sampling_mm, soil_sampling_yyyy, ....
-# c_use_of_package_3.csv: not read. columns: SN, id, farm_id, inoculant_stored_at_farm, way_of_storage, no_days, time_passed_between_mixing_and_planting, instanceid.
-# c_use_of_package_5.csv: not read. columns: SN, id, farm_id, crop_protection_agent_applied, active_ingredient_agent_1, brand_name_agent_1, crop_stage_applied_agent_1, active_ingredient_agent_2, brand_name_agent_2, crop_stage_applied_agent_2, instanceid.
-# f_treatments.csv: not read. columns: SN, id, farm_id, plot_no, labour, weediness, diseases_pests, yield, overall, instanceid.
-# g_visits_farmer.csv: not read. columns: id, farm_id, visits_no, date_dd, date_mm, date_yyyy, remarks.
-# g_visits_officer.csv: not read. columns: id, farm_id, visits_no, date_dd, date_mm, date_yyyy, name_officer, remarks.
-# variable_definitions.csv: documentation or a codebook, not an observation table.
-
 carob_script <- function(path) {
 
 "
@@ -29,6 +9,23 @@ N2Africa farm monitoring - Rwanda, 2012, I
 N2Africa is to contribute to increasing biological nitrogen fixation and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project.
 
 The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries.
+"
+
+issues <- "
+	Six maize rows list \"DAP; urea\" with a single combined amount; N/P/K left NA for those rows.
+	crop_2 is empty; maize rows are treated as sole maize (verify if intercropped).
+"
+
+notes <- "
+	N2Africa on-farm bean, maize, and soybean monitoring in Burera and Gakenke, Northern Province, Rwanda, 2012 (season mapped to \"first\").
+	mineral_fert_amount treated as kg product per plot (DAP 18% N, 20.1% P; urea 46% N); stover weights are all 0.
+	Soil chemistry (pH, SOC, soil_N_total from n.perc * 10000, texture, Olsen P, Mg_exch) merged onto d (Mehlich columns empty).
+	GPS lat/lon are empty; district centroids assigned for Burera (-1.4833, 29.8333) and Gakenke (-1.7000, 29.7833; geo_from_source = FALSE, geo_uncertainty = 15000 m).
+	MISSING
+	irrigated and yield_moisture are not reported.
+	NOT PROCESSED
+	a_farmer_group.csv, a_livestock.csv, b_info_site_1.csv, c_use_of_package_3.csv, c_use_of_package_5.csv.
+	f_treatments.csv, g_visits_farmer.csv, g_visits_officer.csv.
 "
 
 	uri <- "doi:10.25502/jn3v-pr28"
@@ -191,21 +188,27 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	area[is.na(area) | area == 0] <- d$plot_area[is.na(area) | area == 0]
 	d$plot_area <- area
 
-	d$N_fertilizer <- 0
-	d$P_fertilizer <- 0
-	d$K_fertilizer <- 0
+	d$N_fertilizer <- NA_real_
+	d$P_fertilizer <- NA_real_
+	d$K_fertilizer <- NA_real_
 	ft <- d$fertilizer_type
 	am <- d$fert_amount / d$plot_area * 10000
-	i <- grepl("DAP", ft) & !is.na(am)
-	d$N_fertilizer[i] <- d$N_fertilizer[i] + am[i] * 0.18
-	d$P_fertilizer[i] <- d$P_fertilizer[i] + am[i] * 0.201
-	j <- grepl("urea", ft) & !is.na(am)
-	d$N_fertilizer[j] <- d$N_fertilizer[j] + am[j] * 0.46
+	none <- which(ft == "none")
+	d$N_fertilizer[none] <- 0
+	d$P_fertilizer[none] <- 0
+	d$K_fertilizer[none] <- 0
+	i <- which(ft == "DAP" & !is.na(am))
+	d$N_fertilizer[i] <- am[i] * 0.18
+	d$P_fertilizer[i] <- am[i] * 0.201
+	d$K_fertilizer[i] <- 0
+	j <- which(ft == "urea" & !is.na(am))
+	d$N_fertilizer[j] <- am[j] * 0.46
+	d$P_fertilizer[j] <- 0
+	d$K_fertilizer[j] <- 0
 	d$OM_amount <- d$OM_amount / d$plot_area * 10000
 
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
-	d$irrigated <- FALSE
 	d$yield_part <- ifelse(d$crop == "maize", "grain", "seed")
 	d$geo_from_source <- FALSE
 	d$geo_uncertainty <- 15000
@@ -214,5 +217,5 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	d$area_h <- NULL
 	d$fert_amount <- NULL
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

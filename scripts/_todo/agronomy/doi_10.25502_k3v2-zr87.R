@@ -1,35 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm soybean plots, Kole district (action site Bala), Uganda, season 2013a.
-# The crop column is empty. Crop is soybean from the dataset title and Maksoy variety names.
-# Harvested area is 25 m2, matching plot_size "5X5M2". weight_kg and weight_grain are the same numbers and are treated as kg.
-# TSP product kg/plot to elemental P with terminag fraction 19.23% P. Control is no mineral fertilizer (N, P and K = 0).
-# Manure mapped to farmyard manure; Control organic fertilizer mapped to none. Grain was shelled, yield_part seed.
-
-## ISSUES
-# GPS columns are empty. sector_ward is empty. Kole District / Bala sub-county coordinates (2.2667, 32.7833; geo_from_source = FALSE) used.
-# Season code 2013a mapped to terminag "first".
-# Yield moisture and irrigation were not recorded.
-# One planting and harvest date per farm, applied to every plot. Some fertilizer years are not real dates (values such as 503) and are dropped by the date check.
-
-## NOT PROCESSED
-# a_family_composition.csv, a_livestock.csv, a_technician.csv, a_inputs.csv (no rows): household and enumerator fields.
-# a_general.csv: age, education, labour, farm size, legume flags.
-# b_conservation_structure.csv: conservation_method.
-# b_info_site_1.csv: fertility scores.
-# b_info_site_2.csv: previous-season fertilizer (empty); previous crops that are not a single crop name.
-# c_use_of_package_2.csv: inoculant storage. source_inoculant is Y/N and is not the inoculant product name.
-# c_use_of_package_3.csv: germination class. crop_2 is empty.
-# d_cropping_calendar.csv: weeding and fertilizer dates.
-# f_farmer_assessment.csv: relative scores.
-# g_treatments_1/2/lead_farmer.csv: no rows. g_treatments_n2africa_plot.csv: opinion text.
-# variable_definitions.csv: dictionary.
-# g_treatments_2.csv: not read. columns: id, farm_id, most_useful_information, not_so_useful, comments.
-# g_treatments_lead_farmer.csv: not read. columns: id, farm_id, new_or_existing_farmer_group, no_farmers_in_group, no_men, no_women, received_training_within_n2africa, why_no_training, trained_other_farmers_in, why_no_farmers_trained, trained_topics, training_methods, ....
-
-
 carob_script <- function(path) {
 
 "
@@ -38,6 +9,18 @@ N2Africa farm monitoring - Uganda, 2013, Season II Soybean
 N2Africa is to contribute to increasing biological nitrogen fixation and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project.
 
 The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries.
+"
+
+notes <- "
+	N2Africa on-farm soybean monitoring in Kole district (Bala), Uganda, season 2013a (mapped to \"first\"); crop from title and Maksoy varieties.
+	Harvested area is 25 m2 (matches plot_size \"5X5M2\") and weight_kg in kg; TSP converted at 19.23% P; manure mapped to \"farmyard manure\".
+	Farm-level planting and harvest dates applied to all plots; invalid years (e.g. 503) dropped by date check.
+	GPS columns and sector_ward are empty; Kole/Bala coordinates (2.2667, 32.7833; geo_from_source = FALSE, geo_uncertainty = 15000 m) assigned.
+	MISSING
+	yield_moisture and irrigated are not reported.
+	NOT PROCESSED
+	a_family_composition.csv, a_livestock.csv, a_technician.csv, a_inputs.csv, b_conservation_structure.csv, b_info_site_1.csv.
+	c_use_of_package_2.csv (source_inoculant is Y/N), f_farmer_assessment.csv, g_treatments_*.csv; household fields in a_general.csv, germination, weeding/fert dates.
 "
 
 	uri <- "doi:10.25502/k3v2-zr87"
@@ -196,5 +179,5 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	d$fert_kg <- NULL
 	d$OM_kg <- NULL
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

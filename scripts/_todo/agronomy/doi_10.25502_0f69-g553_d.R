@@ -1,31 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm vegetable seedling trial, Murang'a (spelled Murange in the title), Kenya, season 1 2022.
-# Three farmer groups: Githiga (nightshade, harvest in bunches), Jijenge (kale, kg), Njothi (amaranth, kg).
-# Dictionary: HS = tray seedling, FP = ground seedling. Farmer names are blank; the row ID within each file is the replicate.
-# Weekly harvests (week 1 and week 3 of Dec, Jan, Feb, Mar) are in the long table. Dec is taken as 2022 and Jan-Mar as 2023 because the columns run Dec then Jan-Mar in a trial titled season 1 2022.
-# Bunch counts were not converted to kg. The dictionary line "1kg, ksh.35" was not used as a bunch weight or as a price.
-# African nightshade (Solanum scabrum) mapped to terminag crop "managu".
-# Georeferenced at Murang'a County centroid (-0.7210, 37.1526; geo_from_source = FALSE, geo_uncertainty = 15000).
-
-## ISSUES
-# No plot area, so kg and bunches cannot be turned into kg/ha yield.
-# Exact village coordinates for Githiga, Jijenge and Njothi in Murang'a County are not in the file; Murang'a County centroid used.
-# Calendar year of the January-March harvests is inferred (see NOTES).
-# N/P/K and irrigation are not reported.
-# HS_Total / FP_Total columns do not exist in this season. 
-
-## NOT PROCESSED
-# Farmers_name: empty in every row.
-# dictionary.csv: HS/FP definitions and the 35 KSh/kg note.
-
 ## NEW VARIABLES
-# seedling_type_: tray seedling (HS) or ground seedling (FP).
-# harvest_weight_: weekly harvest in kg where the column says Kg.
-# harvest_bunches_: weekly harvest in bunches where the column says Bunches.
-# harvest_week_: 1 or 3, the week within the month.
+# seedling_type: tray seedling (HS) or ground seedling (FP).
+# harvest_weight: weekly harvest in kg where the column says Kg.
+# harvest_bunches: weekly harvest in bunches where the column says Bunches.
+# harvest_week: 1 or 3, the week within the month.
 
 
 carob_script <- function(path) {
@@ -34,6 +14,20 @@ carob_script <- function(path) {
 RCI veg seedling trial data.Murange, Kenya season 1 2022
 
 WP1 of RCI to improve UPU crop productivity; assessment of tray vegetable seedling benefits
+"
+
+issues <- "
+	No plot area or bunch weight reported, so weekly harvests cannot be converted to kg/ha.
+"
+
+notes <- "
+	On-farm vegetable seedling trial (HS tray vs FP ground seedling) in Murang'a, Kenya, season 1 2022 (Githiga nightshade/managu, Jijenge kale, Njothi amaranth).
+	Weekly harvests (weeks 1 and 3 of Dec 2022 and Jan-Mar 2023) stored in long; dictionary \"1kg, ksh.35\" not applied as bunch weight or price.
+	Murang'a County centroid (-0.7210, 37.1526; geo_from_source = FALSE, geo_uncertainty = 15000 m) assigned (village GPS absent).
+	MISSING
+	plot_area, N/P/K fertilizer, irrigated, and exact planting/harvest dates are not reported.
+	NOT PROCESSED
+	Farmers_name (empty in every row); dictionary.csv.
 "
 
 	uri <- "doi:10.25502/0f69-g553/d"
@@ -46,8 +40,8 @@ WP1 of RCI to improve UPU crop productivity; assessment of tray vegetable seedli
 		project = "RCI",
 		design = NA,
 		data_type = "on-farm experiment",
-		treatment_vars = "seedling_type_",
-		response_vars = "harvest_weight_;harvest_bunches_",
+		treatment_vars = "seedling_type",
+		response_vars = "harvest_weight;harvest_bunches",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -79,7 +73,7 @@ WP1 of RCI to improve UPU crop productivity; assessment of tray vegetable seedli
 					location = files$location[i],
 					crop = files$crop[i],
 					rep = as.integer(r$ID[j]),
-					seedling_type_ = c(HS="tray seedling", FP="ground seedling")[seed],
+					seedling_type = c(HS="tray seedling", FP="ground seedling")[seed],
 					treatment = c(HS="tray seedling", FP="ground seedling")[seed]
 				)
 				cn <- grep(paste0("^", seed, "_Week"), names(r), value=TRUE)
@@ -91,9 +85,9 @@ WP1 of RCI to improve UPU crop productivity; assessment of tray vegetable seedli
 					longs[[length(longs) + 1]] <- data.frame(
 						record_id = rid,
 						date = unname(month_date[mon]),
-						harvest_week_ = week,
-						harvest_weight_ = if (grepl("_Kg_", nm)) val else NA_real_,
-						harvest_bunches_ = if (grepl("_Bunches_", nm)) val else NA_real_
+						harvest_week = week,
+						harvest_weight = if (grepl("_Kg_", nm)) val else NA_real_,
+						harvest_bunches = if (grepl("_Bunches_", nm)) val else NA_real_
 					)
 				}
 			}
@@ -119,5 +113,5 @@ WP1 of RCI to improve UPU crop productivity; assessment of tray vegetable seedli
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 
-	carobiner::write_files(path, meta, d, long=long)
+	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

@@ -1,39 +1,18 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# UNICA potato water-stress and photosynthesis recovery experiment at CIP La Molina, Lima, Peru (24 plots across 2 irrigation methods x 3 stress thresholds).
-# Uses the consolidated 8-sheet workbook Photosynthesis recovery-2017_v2.xlsx with units documented in Documentation_v2.xlsx: Harvest fw/dw are g per plant (mapped to fw_leaves..dw_tubers); Canopy cover CC is % (ground_cover); Irrigation Vol IV is m3 per plot; Ecophysiology Pn (umol CO2 m-2 s-1), gs_max (mol H2O m-2 s-1), Fv'/Fm'; Isotopes and Recovery isotopes D13 (per mil); PRI (dimensionless).
-# Irrigation methods: DR = drip, FU = furrow. Treatments: 1 = full irrigation, 2 = gs_max threshold 0.15, 3 = gs_max threshold 0.05 (per Data_Dictionary.xlsx).
-# Exact planting date (2017-07-05) is verified directly from date - dap across all rows of Irrigation Vol; final harvest at 97 DAP gives harvest_date = "2017-10-10".
-# All plant-level sequential harvests, canopy cover, irrigation events, ecophysiology, PRI, and isotope observations are preserved without aggregation in the long table linked via record_id.
-# Hourly Weather (2352 rows, 2017-07-05 to 2017-10-10) is aggregated to daily wth: VPD kPa -> hPa (* 10), SR W/m2 hourly -> srad kJ/m2/day (sum * 3.6), Pa mbar = hPa, PP and Eo summed daily.
-# CIP La Molina gazetteer coordinates (-12.076289, -76.948417) with geo_from_source = FALSE and geo_uncertainty = 2000 m.
-
-## ISSUES
-# Plot area and plant density are not stated in this dataset's files (though the companion Cool Farm Tool dataset doi:10.21223/LNLR9B E1-CIP reports 45 m2), so per-plant tuber weights (g/plant) and per-plot irrigation volumes (m3) are not converted to kg/ha or mm.
-# One cell in Harvest fw-tuber contains the raw typo "20.3.4", which is read as NA.
-# Canopy cover CC reaches 112.69% in the raw sheet (kept as recorded).
-# No fertilizer rates or yield moisture reported.
-
-## NOT PROCESSED
-# Legacy v1 individual workbooks (HARVEST-EX17-I.xlsx, CANOPY COVER-EX17-I.xlsx, ECOPHYSIOLOGY-EX17-I.xlsx, HARVEST ISOTOPES-EX17-I.xlsx, IRRIGATION VOLUME-EX17-I.xlsx, PRI EX17-I.xlsx, RECOVERY ISOTOPES-EX17-I.xlsx): superseded by the consolidated Photosynthesis recovery-2017_v2.xlsx.
-# Data_Dictionary.xlsx and Documentation_v2.xlsx: codebooks used to verify units.
-# Weather PAR (umol/s/m2): quantum flux density (no direct unit conversion without spectrum).
-# Isotope sample dry weight dw (mg): analytical mass for IRMS.
-
 ## NEW VARIABLES
-# irrigation_regime_: water-restriction treatment (full irrigation, gs_max 0.15, gs_max 0.05).
-# total_irrigation_volume_: seasonal total irrigation volume per plot (m3).
-# harvest_: sequential harvest number (1 to 6).
-# tubers_per_plant_: number of tubers per harvested plant (count).
-# irrigation_volume_: per-event irrigation volume per plot (m3).
-# photosynthesis_: net photosynthetic rate Pn (umol CO2 m-2 s-1).
-# gs_max_: maximum stomatal conductance (mol H2O m-2 s-1).
-# fv_fm_: light-saturated PSII photochemical efficiency (Fv'/Fm').
-# PRI_: photochemical reflectance index.
-# sample_material_: plant organ sampled for isotope analysis (leaf, tuber).
-# d13C_discrimination_: carbon-13 isotopic discrimination D13 (per mil).
+# irrigation_regime: water-restriction treatment (full irrigation, gs_max 0.15, gs_max 0.05)
+# total_irrigation_volume: seasonal total irrigation volume per plot (m3)
+# harvest: sequential harvest number (1 to 6)
+# tubers_per_plant: number of tubers per harvested plant (count)
+# irrigation_volume: per-event irrigation volume per plot (m3)
+# photosynthesis: net photosynthetic rate Pn (umol CO2 m-2 s-1)
+# gs_max: maximum stomatal conductance (mol H2O m-2 s-1)
+# fv_fm: light-saturated PSII photochemical efficiency (Fv'/Fm')
+# PRI: photochemical reflectance index
+# sample_material: plant organ sampled for isotope analysis (leaf, tuber)
+# d13C_discrimination: carbon-13 isotopic discrimination D13 (per mil)
 
 
 carob_script <- function(path) {
@@ -42,6 +21,23 @@ carob_script <- function(path) {
 Dataset for: The photosynthesis recovery, a key trait as indicator of an appropriate irrigation criteria in potato crop
 
 Field experiment to compare physiological performance and crop yield among different water stress levels before and after rehidratation periods in UNICA potato variety, to test the reliability of photosynthesis recovery as key trait for indicate an appropriate irrigation criteria, under two irrigation types.
+"
+
+	issues <- "
+	Harvest fw-tuber contains raw typo 20.3.4 (read as NA); Canopy cover CC reaches 112.69% (kept as recorded).
+	Plot area and plant density are absent here (companion doi:10.21223/LNLR9B E1-CIP states 45 m2), so per-plant weights and per-plot volumes are not converted to kg/ha or mm.
+"
+
+	notes <- "
+	UNICA potato water-stress and photosynthesis recovery trial at CIP La Molina (24 plots, 2 irrigation methods x 3 stress thresholds; consolidated v2 workbook).
+	Assigned CIP La Molina gazetteer coordinates (-12.0763, -76.9484; geo_from_source = FALSE, geo_uncertainty = 2000 m).
+	Exact planting_date (2017-07-05) verified from date - dap in Irrigation Vol; final harvest at 97 DAP gives harvest_date 2017-10-10.
+	All sequential harvests, canopy cover, irrigation events, ecophysiology, PRI, and isotopes stored in long; hourly weather aggregated to daily wth.
+	MISSING
+	N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture, plot_area, plant_density.
+	NOT PROCESSED
+	Legacy v1 individual workbooks (superseded by Photosynthesis recovery-2017_v2.xlsx); Data_Dictionary.xlsx, Documentation_v2.xlsx.
+	Weather PAR (umol/s/m2); isotope analytical dry weight dw (mg).
 "
 
 	uri <- "doi:10.21223/P3/Q4KNAN"
@@ -54,7 +50,7 @@ Field experiment to compare physiological performance and crop yield among diffe
 		project = NA,
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "irrigation_method;irrigation_regime_",
+		treatment_vars = "irrigation_method;irrigation_regime",
 		response_vars = "fw_tubers;dw_tubers;ground_cover",
 		notes = NA,
 		carob_contributor = NA,
@@ -107,10 +103,10 @@ Field experiment to compare physiological performance and crop yield among diffe
 		yield_part = "tubers",
 		treatment = paste(plots$irr, plots$trt, sep="_"),
 		irrigation_method = unname(meth_map[plots$irr]),
-		irrigation_regime_ = unname(reg_map[plots$trt]),
+		irrigation_regime = unname(reg_map[plots$trt]),
 		irrigated = TRUE,
 		irrigation_number = as.integer(unname(iv_cnt[pchar])),
-		total_irrigation_volume_ = unname(iv_sum[pchar]),
+		total_irrigation_volume = unname(iv_sum[pchar]),
 		planting_date = "2017-07-05",
 		harvest_date = "2017-10-10",
 		harvest_days = 97L,
@@ -124,12 +120,12 @@ Field experiment to compare physiological performance and crop yield among diffe
 		record_id = rid(r_har$plot),
 		DAP = as.integer(r_har$dap),
 		order = as.integer(r_har$plant),
-		harvest_ = as.integer(r_har$harvest),
+		harvest = as.integer(r_har$harvest),
 		fw_leaves = as.numeric(r_har[["fw-leaf"]]),
 		fw_stems = as.numeric(r_har[["fw-stem"]]),
 		fw_roots = as.numeric(r_har[["fw- root"]]),
 		fw_tubers = as.numeric(r_har[["fw-tuber"]]),
-		tubers_per_plant_ = as.numeric(r_har$at),
+		tubers_per_plant = as.numeric(r_har$at),
 		dw_leaves = as.numeric(r_har[["dw-leaf"]]),
 		dw_stems = as.numeric(r_har[["dw-stem"]]),
 		dw_roots = as.numeric(r_har[["dw-root"]]),
@@ -144,37 +140,37 @@ Field experiment to compare physiological performance and crop yield among diffe
 		record_id = rid(r_irr$plot),
 		date = format(as.Date(r_irr$date), "%Y-%m-%d"),
 		DAP = as.integer(r_irr$dap),
-		irrigation_volume_ = as.numeric(r_irr$IV)
+		irrigation_volume = as.numeric(r_irr$IV)
 	)
 	l_eco <- data.frame(
 		record_id = rid(r_eco$plot),
 		date = format(as.Date(r_eco$date), "%Y-%m-%d"),
 		DAP = as.integer(r_eco$dap),
 		order = as.integer(r_eco$plant),
-		photosynthesis_ = as.numeric(r_eco$Pn),
-		gs_max_ = as.numeric(r_eco$gs_max),
-		fv_fm_ = as.numeric(r_eco[["Fv'/Fm'"]])
+		photosynthesis = as.numeric(r_eco$Pn),
+		gs_max = as.numeric(r_eco$gs_max),
+		fv_fm = as.numeric(r_eco[["Fv'/Fm'"]])
 	)
 	l_pri <- data.frame(
 		record_id = rid(r_pri$plot),
 		DAP = as.integer(r_pri$dap),
 		order = as.integer(r_pri$plant),
-		PRI_ = as.numeric(r_pri$PRI)
+		PRI = as.numeric(r_pri$PRI)
 	)
 	l_iso <- data.frame(
 		record_id = rid(r_iso$plot),
 		DAP = as.integer(r_iso$dap),
-		harvest_ = as.integer(r_iso$harvest),
-		sample_material_ = tolower(trimws(as.character(r_iso$tm))),
-		d13C_discrimination_ = as.numeric(r_iso$D13)
+		harvest = as.integer(r_iso$harvest),
+		sample_material = tolower(trimws(as.character(r_iso$tm))),
+		d13C_discrimination = as.numeric(r_iso$D13)
 	)
 	l_rec <- data.frame(
 		record_id = rid(r_rec$plot),
 		DAP = as.integer(r_rec$dap),
-		sample_material_ = tolower(trimws(as.character(r_rec$tm))),
+		sample_material = tolower(trimws(as.character(r_rec$tm))),
 		# BI = before irrigation, AI = after irrigation
 		timing = trimws(as.character(r_rec$ms)),
-		d13C_discrimination_ = as.numeric(r_rec$D13)
+		d13C_discrimination = as.numeric(r_rec$D13)
 	)
 
 	dlong <- carobiner::bindr(l_har, l_cc, l_irr, l_eco, l_pri, l_iso, l_rec)
@@ -221,5 +217,5 @@ Field experiment to compare physiological performance and crop yield among diffe
 		geo_source = "gazetteer"
 	)
 
-	carobiner::write_files(path, meta, d, long=dlong, wth=wth)
+	carobiner::write_files(path, meta, d, long=dlong, wth=wth, issues=issues, notes=notes)
 }

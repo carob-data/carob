@@ -1,18 +1,20 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# plant_density multiplies plant counts by hard-coded 2222 and 3333 without explanation despite plot_area being available.
-# plant_density and cob_density values below 1000 are set to NA.
-# Rows with missing yield are dropped twice (in d3 and after binding).
-# Total biomass is mapped to fwy_total here vs dmy_total in sister script doi_10.7910_DVN_1A6WMD.R; verify fresh vs dry.
-
-## NOTES
-# planting_date is not reported in the dataset.
-
 carob_script <- function(path) {
 
 "Integrating more grain legumes as intercrops or rotational system can allow farmers to achieve high and stable yield under varying rainfall, with modest fertilizer investments. This is critical for resource poor farmers who have limited access to mineral fertilizers. In these experiments that were initiated in 2012, we investigate soil organic carbon (SOC) changes over time for treatments that range from an unfertilized control, maize fertilized with NP optimally every year and when legumes are integrated as intercrops or rotations with maize. Recently we have applied stability analysis to assess impacts of grain legume integration on maize grain yield, yield stability, nitrogen use efficiency (NUE) and ability to meet household protein requirements. More details on these experiments are outlined in the publications Smith et al. 2016 , Snapp et al. 2018 , and Chimonyo et al. 2019"
+
+issues <- "
+	plant_density multiplies plant counts by hard-coded 2222 and 3333 without explanation despite plot_area being available.
+	plant_density and cob_density values below 1000 are set to NA.
+	Rows with missing yield are dropped twice (in d3 and after binding).
+	Total biomass is mapped to fwy_total here vs dmy_total in sister script doi_10.7910_DVN_1A6WMD.R; verify fresh vs dry.
+"
+
+notes <- "
+	planting_date is not reported in the dataset.
+"
 
 	uri <- "doi:10.7910/DVN/BUPNF4"
 	group <- "agronomy"
@@ -177,7 +179,7 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 
 

@@ -1,16 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Details on the fertilizer used are missing; fertilizer presence is not in treatment_vars and unfertilized is NA instead of 0.
-# Check whether crop_rotation = "none" is appropriate for monocropping/intercropping systems.
-
-## NOTES
-# Crop yield is not reported in this biomass/weed dataset.
-
-## NOT PROCESSED
-# Sheet "WEED SPECIES" in Masamba et al_weeds_data 19_12_2025.xlsx.
-
 carob_script <- function(path) {
 
 "
@@ -18,6 +8,18 @@ Weed diversity, richness, evenness, and their relationship to various cropping s
 
 This database contains weed density, weed biomass, crop biomass, richness, evenness, and diversity data from on-station trials in Zimbabwe conducted at Domboshava Training Centre (DTC; 17.62°S,31.17° E) and the University of Zimbabwe farm (UZ: 17.73°S, 31.020 E), characterised by different soil types. It tested maize monocropping, maize-legume rotations, and intercropping with various layouts (traditional intercropping and double row strip cropping), with and without fertilizer application. Two contrasting legumes, cowpea and pigeon pea, were tested in the cropping systems.  The experiment was established during the 2019/2020 growing season, but data was collected from the 2021/22 to 2022/23 season to allow the rotations to develop.  The experiment was carried out under Conservation Agriculture and rainfed conditions. The dataset is divided into three parts: (1) field measurement data, including treatments, weed biomass, and crop biomass; (2) calculations at the cropping system level (density, richness, Pielou, and Shannon diversity), and (3) weed species abundance (all the weeds identified and collected including those that were difficult to identify and termed 'Other'.)
 "
+issues <- "
+	Details on the fertilizer used are missing; fertilizer presence is not in treatment_vars and unfertilized is NA instead of 0.
+	Check whether crop_rotation = \"none\" is appropriate for monocropping/intercropping systems.
+"
+
+notes <- "
+	Crop yield is not reported in this biomass/weed dataset.
+
+	NOT PROCESSED
+	Sheet \"WEED SPECIES\" in Masamba et al_weeds_data 19_12_2025.xlsx.
+"
+
 	uri <- "doi:10.71682/10549381"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -86,7 +88,7 @@ This database contains weed density, weed biomass, crop biomass, richness, evenn
 	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
 	
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 
 

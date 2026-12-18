@@ -1,20 +1,20 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-#1. the NPK grade isn't stated
-#2. No coordinates in the raw data. Communities are georeferenced with GeoNames
-#   where found; the 14 communities not found get their LGA (adm2) point-radius
-#   (GADM 4.1). Community points were checked against GADM 4.1 LGA polygons;
-#   8 GeoNames matches fell outside their reported LGA and use the LGA instead.
-
-
 carob_script <- function(path) {
 
 "
 Enhancing farmers’ access to technology and market for increased sorghum productivity in the selected staple crop processing zones
 
 The Agricultural Transformation Agenda Support Program Phase 1 (AT ASP-1) of the Federal Government of Nigeria was launched m 2015 as a follow up to the previous. Agricultural  Transformation Agenda (ATA). It is expected to create in 120.000 jobs along the value chain of priority commodities and add additional 20 million metric tons of food. Project activities included thematic training, on-farm technology  demonstrations, community seed production and formation of Innovation Platforms for market linkages. The project has made remarkable progress in enhancing access to quality seeds and other inputs to over 34.300 farmers while expanding knowledge of best-bet productron technologies in over 100 communities across three staple crop processing zones (SCPZ). During the 2016 cropping season, farmers produced over 70,268 Mt of grains valued at £i9.135billion (US$29M). The use of improved varieties increased yields by 32%. 42% and 64% in Bida-Badeggi. Kano-Jigawa and Sokoto-Kebbi SCPZ. respectively. Seed dressing increased yields by 38%. 27%. and 30% m the three SCPZs respectively, while tillage practices increased yields by 20% and 55% m Kano - Jigawa and Sokoto - Kebbi SCPZs. Through Innovation Platforms set up with other stakeholders and market linkages to large scale processors, 109.76 tons of seeds were procured and planted. Average yield obtained on the improved technologies was 1.5 tha compared to 1 1 t/ha by other farmers giving a 40% increase. A total of 1,093 women farmers comprising of about 34.2% of the total number of participating farmers benefited directly from the project. Seed fairs, rural radios and audio-visual broadcasts on improved sorghum production technologies were used to reach non-participating farmers within the zones.        Experimental location on Google Map
+"
+
+issues <- "
+	1. the NPK grade isn't stated
+	2. No coordinates in the raw data. Communities are georeferenced with GeoNames
+	  where found; the 14 communities not found get their LGA (adm2) point-radius
+	  (GADM 4.1). Community points were checked against GADM 4.1 LGA polygons;
+	  8 GeoNames matches fell outside their reported LGA and use the LGA instead.
 "
 
 	uri <- "doi:10.21421/D2/ORJQWZ"
@@ -114,5 +114,5 @@ The Agricultural Transformation Agenda Support Program Phase 1 (AT ASP-1) of the
 	d$harvest_date  <- NA
 	d$P_fertilizer <- d$K_fertilizer <-d$N_fertilizer <- d$yield_moisture <- d$yield_isfresh <- NA
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }

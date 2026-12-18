@@ -1,13 +1,14 @@
 # R script for "carob"
 
-##ISSUES
-### Soil information is missing in the data ( not clear in the protocol)
-# B is percent B2O3, not elemental B, so B_fertilizer is omitted; fields span Nasarawa, Taraba, and Plateau, so one coordinate is not assigned. 
-
 carob_script <- function(path) {
    
 "Characterising soils of the maize belt in Nigeria to determinie limiting nutrients based on which new fertilzer formulations 
 are developed that are tested on farmer's fields in validation trials in a large number of locations against the commonly used NPK 15-15-15 fertilizer."
+
+issues <- "
+	Soil information is missing in the data ( not clear in the protocol)
+	B is percent B2O3, not elemental B, so B_fertilizer is omitted; fields span Nasarawa, Taraba, and Plateau, so one coordinate is not assigned.
+"
 
    uri <- "doi:10.25502/RHV4-6G25/D"
    group <- "agronomy"
@@ -75,6 +76,6 @@ are developed that are tested on farmer's fields in validation trials in a large
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-   carobiner::write_files(path, meta, d)   
+   carobiner::write_files(path, meta, d, issues=issues)   
 }
 

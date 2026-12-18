@@ -1,23 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm maize and potato intercropping trial, Madhubani, Bihar, 2015-16. The site-sheet country cell says Bihar, which is the state. The district cell says Madhubani.
-# Grain and tuber yield is t/ha, stored as kg/ha.
-# P2O5.kg.ha is oxide and is divided by 2.29. The summary column is K.kg.ha, so potassium is elemental. Zn.kg.ha is elemental zinc. Zinc sulfate product weight is not stored.
-# Boric acid is converted to elemental B (10.81/61.83).
-# Row spacing below 1 cm is empty. A harvest date after the 2018-06-05 publication date is not stored.
-# Intercrop yield is the Intercrop.t.ha column. The biomass subsample is labeled fresh, so yield_isfresh is TRUE for the intercrop and not set for maize and potato.
-
-## ISSUES
-
-## NOT PROCESSED
-# Irrigation, ponding, weeds, pesticides, soil analysis, prices, and fertilizer product names.
-# Farmer names.
-# Daily rainfall.
-# ZnSO4.kg.ha.
-
-
 carob_script <- function(path) {
 
 "
@@ -25,6 +8,15 @@ carob_script <- function(path) {
 
 Farmer participatory on-farm intercropping of leafy vegetables in maize, compared with existing practices, Madhubani, Bihar.
 "
+
+	notes <- "
+	On-farm maize and potato intercropping trial in Madhubani, Bihar (2015-16); site sheet lists Bihar in country cell.
+	Grain and tuber yield (t/ha) converted to kg/ha; intercrop biomass subsample is fresh (yield_isfresh = TRUE).
+	P2O5 divided by 2.29 to elemental P; K and Zn are elemental; boric acid converted to elemental B (10.81/61.83).
+	Row spacing below 1 cm and harvest dates after publication (2018-06-05) are set to NA; district centroid imputed.
+	MISSING: yield_moisture (not reported in workbook).
+	NOT PROCESSED: ponding, weeds, pesticides, soil analysis, prices, fertilizer product names, farmer names, daily rainfall, ZnSO4.kg.ha.
+	"
 
 	uri <- "hdl:11529/10548003"
 	group <- "agronomy"
@@ -229,5 +221,5 @@ Farmer participatory on-farm intercropping of leafy vegetables in maize, compare
 	d$intercrops[is.na(d$intercrops)] <- "none"
 	d$geo_uncertainty <- 15000
 	d$geo_source <- "gazetteer"
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

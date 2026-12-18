@@ -16,7 +16,7 @@ Pass weather time series via `carobiner::write_files(path, meta, d, wth=wth)`. N
 - **`d`** holds station/trial metadata and geography (`station_id`, `station_name`, `country`, `location`, `latitude`, `longitude`, `elevation`, `geo_from_source`, `is_survey`, `on_farm`, etc.) — one row per station for standalone `weather` scripts, or the trial/plot table for agronomic scripts with companion weather data.
 - **`wth`** holds the time series linked by `station_id` (or `trial_id` / `location` as appropriate), `date` (`"YYYY-MM-DD"`), and optional `time` (`"HH:00"` for hourly series).
 - Check terminag `variables/variables_weather.csv` for standard weather variable names and units (e.g. `temp`/`tmin`/`tmax` °C, `rhum`/`rhmn`/`rhmx` %, `prec` mm, `wspd`/`wspdmx` m/s, `wdir` degrees from north, `vapr`/`vpd`/`pressure` hPa, `srad` kJ/m² or `irad` W/m², `ETo` mm).
-- Convert compass-rose labels (e.g. `N`, `NNE`, `NE`) to degrees (`0`, `22.5`, `45`, …) and note the conversion in `## NOTES`.
+- Convert compass-rose labels (e.g. `N`, `NNE`, `NE`) to degrees (`0`, `22.5`, `45`, …) and note the conversion in `notes`.
 - Watch for sentinel missing values in logger exports (`-99`, `-99.99`, `-100`, `"---"`, `"------"`, `"NULL"`) and convert them to `NA`.
 
 ## Sub-Hourly to Hourly Aggregation

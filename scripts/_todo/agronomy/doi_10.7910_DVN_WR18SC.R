@@ -1,27 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# CIAT Soil Physics (PE-2) long-term field experiments in Colombia (and one Nicaragua site in the site list).
-# Yield file 36.FIS_RENDIMIE.csv has 60 rows: rice and Pasto llanero at Finca Matazul, compaction and harrow-intensity trials.
-# REND_TOT treated as kg/ha (values ~1700-3300 for rice). HUME is % grain moisture when present.
-# Matazul plot-matched soil chemistry (29.FIS_ANAL_SUE.csv), bulk density/moisture (22.FIS_DENS_APA.csv), and texture (08.FIS_TEXTURA.csv) are included in long; daily Carimagua weather (05.FIS_CLIMA.csv) is included in wth.
-# 07.FIS_FECHAS planting/harvest dates are for Ensayo Culticore, not these Matazul yield rows.
-
-## ISSUES
-# Only Matazul yield rows processed in d; non-Matazul sites (Caldono farms, Carimagua, CIAT S. Quilichao, Pronata fincas, San Dionisio Nicaragua) lack yield rows in 36.FIS_RENDIMIE.csv.
-# Finca Matazul (Puerto Lopez, Meta, Colombia: 4.1500, -72.6500) and Carimagua weather station (4.57, -71.33) georeferenced with geo_from_source = FALSE.
-# Pasto llanero mapped to pasture; species is likely Urochloa humidicola / Brachiaria dictyoneura, with NA yield (kept).
-# P/K and lime from Pronata "Cal NNNN kgr/ha" treatments not applied (those treatments are not in the yield table).
-
 ## NEW VARIABLES
-# tillage_treatment_: compaction depth or harrow-pass intensity treatment applied in the Matazul trials
-# soil_porosity_: total soil porosity (%)
-# soil_macroporosity_: soil macroporosity (%)
+# tillage_treatment: compaction depth or harrow-pass intensity treatment applied in Matazul trials
+# soil_porosity: total soil porosity in long table (%)
+# soil_macroporosity: soil macroporosity in long table (%)
 
-## NOT PROCESSED
-# 01.DICTONARY.xls, 02-03/06-07 metadata/catalog tables: non-observation lookup tables (Culticore dates in 07 do not match Matazul yield rows).
-# 09-21, 23-28, 30-35, 37-44: additional specialized soil physics (penetration, infiltration, sorptivity, Ksat, retention curves, aggregate stability, root density) and non-Matazul biomass/phenology tables not matched to 36.FIS_RENDIMIE.csv.
 
 carob_script <- function(path) {
 
@@ -29,6 +13,18 @@ carob_script <- function(path) {
 
 The soil physics (PE-2: Soils project of CIAT) had several field experiments in both tropical savannas and hillsides agroecosystems.
 To organize the data, three big blocks were established: one block for hillsides agroecosystem and two blocks (Culticore and Plains (Altillanura)) for savannas agroecosystem. For hillsides agroecosystem, data from 1995 to 2000 were organized systematically. For savannas, data from 1993 to 1999 were completed."
+
+	notes <- "
+	CIAT Soil Physics (PE-2) compaction and harrow-intensity trials (rice and Pasto llanero pasture) at Finca Matazul, Meta, Colombia (60 plot rows).
+	REND_TOT mapped as kg/ha (HUME = grain moisture %); Pasto llanero mapped to pasture (likely Urochloa humidicola) with NA yield kept.
+	Plot-matched multi-depth soil chemistry, bulk density/moisture, and texture stored in long; Carimagua daily weather stored in wth.
+	Georeferenced Finca Matazul (4.150, -72.650) and Carimagua weather station (4.57, -71.33) via gazetteer (geo_from_source = FALSE).
+	MISSING
+	Planting dates and fertilizer rates not reported for Matazul yield plots (07.FIS_FECHAS dates belong to Culticore; Pronata lime treatments lack yield rows).
+	NOT PROCESSED
+	01.DICTONARY.xls and 02-03/06-07 catalog/lookup tables; non-Matazul sites lacking yield rows in 36.FIS_RENDIMIE.csv.
+	09-21, 23-28, 30-35, 37-44: specialized soil physics and non-Matazul biomass/phenology tables not matched to 36.FIS_RENDIMIE.csv.
+"
 
 	uri <- "doi:10.7910/DVN/WR18SC"
 	group <- "agronomy"
@@ -40,9 +36,8 @@ To organize the data, three big blocks were established: one block for hillsides
 		project = "CIAT PE-2 Soils",
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "tillage_treatment_",
+		treatment_vars = "tillage_treatment",
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -85,7 +80,7 @@ To organize the data, three big blocks were established: one block for hillsides
 		site = r$SITIO,
 		trial_id = paste(r$SITIO, r$ENSAYO),
 		treatment = trt_en,
-		tillage_treatment_ = trt_en,
+		tillage_treatment = trt_en,
 		crop = crop,
 		rep = as.integer(r$REPI),
 		yield = as.numeric(r$REND_TOT),
@@ -150,8 +145,8 @@ To organize the data, three big blocks were established: one block for hillsides
 		soil_bd = as.numeric(r_den$DENS_APA),
 		soil_GWC = as.numeric(r_den$HUME_G),
 		soil_VWC = as.numeric(r_den$HUME_V) / 100,
-		soil_porosity_ = as.numeric(r_den$PORO_TOT),
-		soil_macroporosity_ = as.numeric(r_den$MACRO)
+		soil_porosity = as.numeric(r_den$PORO_TOT),
+		soil_macroporosity = as.numeric(r_den$MACRO)
 	)
 
 	r_tex <- read.csv(ff[basename(ff) == "08.FIS_TEXTURA.csv"])
@@ -193,5 +188,5 @@ To organize the data, three big blocks were established: one block for hillsides
 	)
 	wth <- wth[!is.na(wth$date), ]
 
-	carobiner::write_files(path, meta, d, long=dlong, wth=wth)
+	carobiner::write_files(path, meta, d, long=dlong, wth=wth, notes=notes)
 }

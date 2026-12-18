@@ -1,16 +1,16 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# N, P, and K fertilizer rates are not reported in the dataset (stored as NA).
-
-
 carob_script <- function(path) {
 
 "
 TAMASA Ethiopia.  Variety phenology calibration dataset, 2016
 
 Experiments at five locations (Dedessa, Uke, Bako, Ambo, Holleta)  in Ethiopia on an altitude gradient (1231 to 2351 m) to calibrate development or phenology of 20 maize varieties. There were two to three sowing dates at each location. Observations include dates of emergence, tassel, silking and maturity; biomass and grain yields.
+"
+
+notes <- "
+	N, P, and K fertilizer rates are not reported in the dataset (stored as NA).
 "
 
 	uri <- "hdl:11529/11011"
@@ -93,7 +93,7 @@ Experiments at five locations (Dedessa, Uke, Bako, Ambo, Holleta)  in Ethiopia o
 	## rowSums((is.na(d[ ,c("emergence_date", "flowering_date", "maturity_date", "yield")]))) == 4
 
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }
 
 

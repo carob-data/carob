@@ -1,15 +1,15 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# The workbook has no harvest date. 2018-03-20 is the end of the Dataverse time period and collection period.
-# Pigeonpea intercrop varieties (long, medium, short duration) are collapsed to "pigeon pea" vs "none".
-
-
 carob_script <- function(path) {
    
 " Agronomic data for a trial in which newly released varieties of groundnuts were intercropped with pigeonpea. The data will help to determine the suitability of planting the new varieties with different pigeonpea varieties. The pigeonpea varieties includes long, medium and short duration."
    
+issues <- "
+	The workbook has no harvest date. 2018-03-20 is the end of the Dataverse time period and collection period.
+	Pigeonpea intercrop varieties (long, medium, short duration) are collapsed to \"pigeon pea\" vs \"none\".
+"
+
    uri <- "doi:10.21421/D2/MHOUWW"
 	group <- "agronomy" 
 	ff  <- carobiner::get_data(uri, path, group)
@@ -81,7 +81,7 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files (path, meta, d)
+	carobiner::write_files (path, meta, d, issues=issues)
 	
 }
 

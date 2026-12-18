@@ -1,14 +1,5 @@
 # R script for "carob"
 
-## ISSUES
-# Slow-release N formulation, MSN micronutrient rates (MSN, Cowpea Relay), and weather-guided maize cultivar are not quantified in the codebook and remain only in treatment.
-
-## NOTES
-# Treatment management (50 kg N/ha, 20 kg P/ha, varieties, tied ridges, cowpea relay) comes from 01_Codes_Trial_2_Data_2019.xlsx.
-# K_fertilizer, irrigated, and inoculated are not reported in the dataset.
-# Coordinates for Gallapo, Sabilo, and Long (weather table) are village-level estimates (geo_from_source = FALSE).
-
-
 carob_script <- function(path) {
 
 "The dataset contains six datasheets with different types of data i.e., cropping system physiological characteristics, gross margins, soil nutrient characterization, seasonal physical conditions of the soil, soil water infiltration and seasonal weather conditions. The data will be helpful in assessing how the different Climate Smart Agricultural practices (CSA) affect crop physiological characteristics, yield, and soil physical attributes.
@@ -25,6 +16,16 @@ carob_script <- function(path) {
 
 6. The seasonal weather condition indicates daily weather data collected in three agro-ecological conditions of Babati during the 2019 long rain season."
 
+
+issues <- "
+	Slow-release N formulation, MSN micronutrient rates (MSN, Cowpea Relay), and weather-guided maize cultivar are not quantified in the codebook and remain only in treatment.
+"
+
+notes <- "
+	Treatment management (50 kg N/ha, 20 kg P/ha, varieties, tied ridges, cowpea relay) comes from 01_Codes_Trial_2_Data_2019.xlsx.
+	K_fertilizer, irrigated, and inoculated are not reported in the dataset.
+	Coordinates for Gallapo, Sabilo, and Long (weather table) are village-level estimates (geo_from_source = FALSE).
+"
 
    uri <- "doi:10.7910/DVN/M0XCES"
    group <- "agronomy"
@@ -172,7 +173,7 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(path, meta, d, wth=dw)   
+	carobiner::write_files(path, meta, d, wth=dw, issues=issues, notes=notes)   
 }
 
 

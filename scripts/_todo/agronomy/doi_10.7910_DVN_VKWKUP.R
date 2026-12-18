@@ -1,31 +1,14 @@
 # R script for "carob"
-
-## NOTES
-# Plot-level measured wheat observations (Bacanora vs DH) at Buenos Aires, Ciudad Obregon, and Valdivia.
-# Grain yield is kg DM/ha. Irrigation events are labeled "Model_estimate_to_mitigate_water_stress"; irrigated=TRUE but amounts not used.
-# Fertilizer N is urea-ammonium nitrate (FE010) summed from Fertilizer_events.
-# Daily in-season crop observations (Obs_crop_daily_plots), soil profile layers (Soil_profile_layers), and initial soil conditions (Initial_condition_layers) are included in long; daily weather in wth.
-# Simulations/model output folders and analysis R scripts were intentionally excluded.
-
-## ISSUES
-# Irrigation mm are modeled, not measured; irrigation_amount not mapped.
-# P and K not in Fertilizer_events (N only); omitted.
-# Some seasons have a single plot (means?) rather than three replicates.
-# Weather station files have "use limited, no secondary distribution" notes; included as source weather.
-# Plant and seed densities exceed terminag upper bounds (source up to 370 plants/m2 = 3.7M/ha); kept as reported.
+# license: GPL (>=3)
 
 ## NEW VARIABLES
-# dmy_spikes_: spike dry weight (kg DM/ha)
-# cum_PAR_intercepted_: cumulative intercepted PAR (MJ/m2)
-# fIPAR_noon_: fraction of PAR intercepted at noon (%)
-# soil_VWC_sat_: saturated soil volumetric water content (cm3/cm3)
-# soil_NH4_mass_: initial soil ammonium mass per layer (kg N/ha)
-# soil_NO3_mass_: initial soil nitrate mass per layer (kg N/ha)
+# dmy_spikes: spike dry weight in long table (kg DM/ha)
+# cum_PAR_intercepted: cumulative intercepted PAR in long table (MJ/m2)
+# fIPAR_noon: fraction of PAR intercepted at noon in long table (%)
+# soil_VWC_sat: saturated soil volumetric water content in long table (cm3/cm3)
+# soil_NH4_mass: initial soil ammonium mass per layer in long table (kg N/ha)
+# soil_NO3_mass: initial soil nitrate mass per layer in long table (kg N/ha)
 
-## NOT PROCESSED
-# Simulated crop model outputs (29 wheat models in Step_1/Step_2, Dynamics_*, Summary_*, merged *, *CI*.txt) and R analysis scripts: modeled data, not field observations.
-# CIM_AgMIP_Obs_crop_summary_means.txt, CIM_AgMIP_Obs_crop_daily_means.txt, CIM_AgMIP.xlsx, CIM_AgMIP.rar: treatment-mean summaries and archive copies redundant with plot-level files.
-# CIM_AgMIP_Irrigation_events.txt: modeled irrigation depths.
 
 carob_script <- function(path) {
 
@@ -33,6 +16,23 @@ carob_script <- function(path) {
 Data from the AgMIP-Wheat high-yielding traits experiment for modeling potential production of wheat: field experiments and multi-model simulations
 
 The dataset reported here was created to analyze the value of physiological traits identified by the International Wheat Yield Partnership (IWYP) to improve wheat potential in high-yielding environments. This dataset consists of 11 growing seasons at three high-yielding locations in Buenos Aires (Argentina), Ciudad Obregon (Mexico), and Valdivia (Chile) with the spring wheat cultivar Bacanora and a high-yielding genotype selected from a doubled haploid (DH) population developed from the cross between the Bacanora and Weebil cultivars from the International Maize and Wheat Improvement Center (CIMMYT). This dataset was used in the Agricultural Model Intercomparison and Improvement Project (AgMIP) Wheat Phase 4 to evaluate crop model performance when simulating high-yielding physiological traits and to determine the potential production of wheat using an ensemble of 29 wheat crop models. The field trials were managed for non-stress conditions with full irrigation, fertilizer application, and without biotic stress. Data include local daily weather, soil characteristics and initial soil conditions, cultivar information, and crop measurements (anthesis and maturity dates, total above-ground biomass, final grain yield, yield components, and photosynthetically active radiation interception). Simulations include both daily in-season and end-of-season results for 25 crop variables simulated by 29 wheat crop models. The R code and formatted data used for the statistical analyses are included.
+"
+
+	issues <- "
+	Some seasons have a single plot row (possibly treatment means) rather than three replicates.
+	Weather station files carry \"use limited, no secondary distribution\" notes; verify redistribution permission.
+"
+
+	notes <- "
+	AgMIP-Wheat Phase 4 trials (Bacanora vs DH) across 11 seasons at Buenos Aires, Ciudad Obregon, and Valdivia (grain yield kg DM/ha, 0% MC).
+	Seasonal N summed from Fertilizer_events (UAN); daily in-season observations, soil profiles, and initial soil layers in long; daily weather in wth.
+	Wheat plant/seed densities up to 3.7M/ha exceed terminag bounds (legitimate high-density wheat); kept as reported.
+	MISSING
+	P and K fertilizer rates not reported in Fertilizer_events.
+	NOT PROCESSED
+	Simulated outputs from 29 wheat models (Step_1/Step_2, Dynamics_*, Summary_*, *CI*.txt) and R analysis scripts.
+	CIM_AgMIP_Obs_crop_summary_means.txt, CIM_AgMIP_Obs_crop_daily_means.txt, CIM_AgMIP.xlsx, CIM_AgMIP.rar (redundant summaries/archives).
+	CIM_AgMIP_Irrigation_events.txt (modeled irrigation depths, not field-measured).
 "
 
 	uri <- "doi:10.7910/DVN/VKWKUP"
@@ -121,10 +121,10 @@ The dataset reported here was created to analyze the value of physiological trai
 		date = as.character(r7$DATE),
 		dmy_total = as.numeric(r7$CWAD),
 		LAI = as.numeric(r7$LAID),
-		cum_PAR_intercepted_ = as.numeric(r7$PARI),
-		fIPAR_noon_ = as.numeric(r7$LIPCN),
+		cum_PAR_intercepted = as.numeric(r7$PARI),
+		fIPAR_noon = as.numeric(r7$LIPCN),
 		dmy_stems = as.numeric(r7$SWAD),
-		dmy_spikes_ = as.numeric(r7$SDWD)
+		dmy_spikes = as.numeric(r7$SDWD)
 	)
 	keep_c <- rowSums(!is.na(l_crop[, -(1:4)])) > 0
 	l_crop <- l_crop[keep_c, ]
@@ -138,7 +138,7 @@ The dataset reported here was created to analyze the value of physiological trai
 		trial_id = as.character(r8m$EID),
 		depth_top = as.numeric(r8m$SLLT),
 		depth_bottom = as.numeric(r8m$SLLB),
-		soil_VWC_sat_ = as.numeric(r8m$SLSAT),
+		soil_VWC_sat = as.numeric(r8m$SLSAT),
 		soil_FC = as.numeric(r8m$SLDUL),
 		soil_PWP = as.numeric(r8m$SLLL),
 		soil_bd = as.numeric(r8m$SLBDM),
@@ -162,8 +162,8 @@ The dataset reported here was created to analyze the value of physiological trai
 		depth_bottom = as.numeric(r9$ICBL),
 		soil_VWC = as.numeric(r9$ICH2O),
 		soil_N_min_total = as.numeric(r9$ICN_TOT),
-		soil_NH4_mass_ = as.numeric(r9$ICNH4M),
-		soil_NO3_mass_ = as.numeric(r9$ICNO3M)
+		soil_NH4_mass = as.numeric(r9$ICNH4M),
+		soil_NO3_mass = as.numeric(r9$ICNO3M)
 	)
 
 	dlong <- carobiner::bindr(l_crop, l_soil, l_init)
@@ -199,5 +199,5 @@ The dataset reported here was created to analyze the value of physiological trai
 	wth <- unique(wth)
 	wth <- wth[!is.na(wth$date), ]
 
-	carobiner::write_files(path, meta, d, long=dlong, wth=wth)
+	carobiner::write_files(path, meta, d, long=dlong, wth=wth, issues=issues, notes=notes)
 }

@@ -1,30 +1,27 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm long-term trial at Rangpur, Bangladesh. The dataset title names the place. The latitude and longitude columns in the site sheet are empty.
-# Treatment is the short code from the field book. The protocol that expands those codes is not in the files.
-# Grain yield columns are sun-dry t/ha, stored as kg/ha. Where Moisture.pct is present, that is yield_moisture.
-# Maize files label potassium as K2O, so P and K are converted from the oxides. Wheat files label potassium as K.kg.ha, so that column is stored as K without an oxide conversion.
-# Boric acid is converted to elemental B (10.81/61.83). Zinc sulfate is not stored, because the hydrate is not stated.
-# The 2014-15 and 2015-16 maize yield columns are the same sequence of numbers. The sites and treatments in those two files are not the same.
-# Some farmers have the same treatment code twice, with different yields. Those rows are kept as separate plots.
-# Row spacing 0 is empty. One maize harvest date is 2026-05-18 and is not stored.
-
-## ISSUES
-# Treatment codes are not expanded. Zinc sulfate is not stored. Biomass is not stated as fresh or dry, so it is stored in y_total.
-# Mohonpur site 27 is in the maize phenology sheets and has no grain-harvest row.
-
-## NOT PROCESSED
-# Irrigation, ponding, weeds, pesticide applications, biomass subsamples, soil analysis, and prices.
-# Fertilizer product names.
-
+## NEW VARIABLES
+# cropping_system: field-book cropping-system treatment code
 
 carob_script <- function(path) {
 
 "
 On-farm long-term maize and wheat trials at Rangpur, Bangladesh, rabi seasons 2014-15, 2015-16, and 2016-17. Treatments are the field-book codes.
 "
+
+	issues <- "
+	The 2014-15 and 2015-16 maize workbooks contain the identical yield sequence despite different sites and treatments.
+	Field-book treatment codes are unexpanded in the files, and Wheat 2014-15 includes treatment code 0.
+	"
+
+	notes <- "
+	On-farm long-term maize and wheat trials in Rangpur, Bangladesh (rabi 2014-17); district centroid coordinates imputed.
+	Sun-dry grain yield and unlabeled biomass (y_total) converted from t/ha to kg/ha; harvest index stored as percent.
+	P2O5 divided by 2.29; maize K2O divided by 1.2051 while wheat K.kg.ha is elemental; boric acid converted to B (10.81/61.83).
+	Row spacing 0 and implausible 2026-05-18 harvest date set to NA; Mohonpur site 27 lacks a grain-harvest row.
+	NOT PROCESSED: ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, fertilizer product names, ZnSO4 (hydrate unstated).
+	"
 
 	uri <- "hdl:11529/10548076"
 	group <- "agronomy"
@@ -36,7 +33,7 @@ On-farm long-term maize and wheat trials at Rangpur, Bangladesh, rabi seasons 20
 		project = "SRFSI",
 		design = NA,
 		data_type = "on-farm experiment",
-		treatment_vars = "cropping_system_",
+		treatment_vars = "cropping_system",
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -184,8 +181,8 @@ On-farm long-term maize and wheat trials at Rangpur, Bangladesh, rabi seasons 20
 	d <- lapply(ff, one)
 	d <- do.call(rbind, d)
 	d$land_prep_method <- ifelse(grepl("-CT", d$treatment), "conventional", ifelse(grepl("-ST", d$treatment), "strip tillage", NA_character_))
-	d$cropping_system_ <- d$treatment
+	d$cropping_system <- d$treatment
 	d$geo_uncertainty <- 15000
 	d$geo_source <- "gazetteer"
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

@@ -1,19 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Paper: Shehu et al. 2018 (doi:10.3390/agronomy8020018); rates, plot size, spacing, soil depth and 15% moisture are from its Methods.
-# Each field had an OPV and a hybrid set of 6 nutrient omission treatments (one plot each); fields are the replicates.
-# 2016 soil, site history, N dates and fall armyworm scores come from the separate 2016 files.
-
-## ISSUES
-# S_fertilizer includes the S in SSP (12%) for all P treatments, plus 24 kg S/ha in +SMM; the paper reports only the 24 kg. 
-# 99 plots without yield (88 in 2015, mostly not recorded; 3 with 0 plants; 11 in 2016 not harvested). Kept as NA.
-# Out of bounds: terminag minima look too strict for maize grain Mg/Ca and micronutrients (mg/kg-like); low grain N and leaf S fit the omission treatments.
-# Likely data errors, left as reported: grain K up to 97 mg/g, negative residue P/Mg, grain moisture of 0.3%.
-# variety_type taken from the variety name; NG_NOT_Yield_2016 agrees except one OBA SUP-1 plot labelled OPV.
-# pest_species "fall armyworm" is not in terminag (values_pest); please add.
-
 ## NEW VARIABLES
 # agroecological_zone: Northern Guinea or Sudan Savanna; sets the fertilizer rates
 # grain_moisture: grain moisture when weighed (%); yields are at 15% (yield_moisture)
@@ -21,17 +8,6 @@
 # previous_crops_2yr: crops grown in the past two years (2015)
 # farmer_yield: maize yield estimated by the farmer (kg/ha)
 # soil_sample_date: date of soil sampling (2015)
-
-## NOT PROCESSED
-# 2015 stover and biomass dry weights: fresh weight x a fixed 0.48, not measured
-# 2016 above-ground biomass: sum of grain and stover
-# 2015 farmer practice: manure rate has no unit; fertilizer rate is kg product/ha (NPK, or urea and DAP together)
-# ear-leaf sampling dates: unreliable (some on or after harvest)
-# 2016 farmer recall: mineral fertilizer is three unlabelled kg/ha columns; residue management mixes words and fractions; soil depth is Deep or Shallow. Organic fertilizer is previous practice, not a trial treatment
-# 15 fields in 2016 with soil data but no plot data
-# NG_NOT_Yield_2016 "Yield Data": same 1039 plots and values as Data_2016 (only the armyworm score is used)
-# 2015 NG_NOT_* files (Grain, Stover, Yield) and the second TAMASA file: older copies of Data_2015
-
 
 carob_script <- function(path) {
 
@@ -43,6 +19,31 @@ This dataset contains data from nutrient omission trials (NOTs) conducted in far
 The trials evaluated maize response to different fertilizer treatments using hybrid and open-pollinated maize varieties. The dataset includes information on experimental sites, soil characteristics, crop management practices, fertilizer applications, grain and stover yields, and nutrient concentrations in soil and plant samples.
 
 The data can be used to study nutrient limitations, fertilizer responses, and maize productivity in northern Nigeria.
+"
+
+issues <- "
+	S_fertilizer includes the S in SSP (12%) for all P treatments, plus 24 kg S/ha in +SMM; the paper reports only the 24 kg.
+	99 plots without yield (88 in 2015, mostly not recorded; 3 with 0 plants; 11 in 2016 not harvested). Kept as NA.
+	Out of bounds: terminag minima look too strict for maize grain Mg/Ca and micronutrients (mg/kg-like); low grain N and leaf S fit the omission treatments.
+	Likely data errors, left as reported: grain K up to 97 mg/g, negative residue P/Mg, grain moisture of 0.3%.
+	variety_type taken from the variety name; NG_NOT_Yield_2016 agrees except one OBA SUP-1 plot labelled OPV.
+	pest_species \"fall armyworm\" is not in terminag (values_pest); please add.
+"
+
+notes <- "
+	Paper: Shehu et al. 2018 (doi:10.3390/agronomy8020018); rates, plot size, spacing, soil depth and 15% moisture are from its Methods.
+	Each field had an OPV and a hybrid set of 6 nutrient omission treatments (one plot each); fields are the replicates.
+	2016 soil, site history, N dates and fall armyworm scores come from the separate 2016 files.
+
+	NOT PROCESSED
+	2015 stover and biomass dry weights: fresh weight x a fixed 0.48, not measured
+	2016 above-ground biomass: sum of grain and stover
+	2015 farmer practice: manure rate has no unit; fertilizer rate is kg product/ha (NPK, or urea and DAP together)
+	ear-leaf sampling dates: unreliable (some on or after harvest)
+	2016 farmer recall: mineral fertilizer is three unlabelled kg/ha columns; residue management mixes words and fractions; soil depth is Deep or Shallow. Organic fertilizer is previous practice, not a trial treatment
+	15 fields in 2016 with soil data but no plot data
+	NG_NOT_Yield_2016 \"Yield Data\": same 1039 plots and values as Data_2016 (only the armyworm score is used)
+	2015 NG_NOT_* files (Grain, Stover, Yield) and the second TAMASA file: older copies of Data_2015
 "
 
 	uri <- "hdl:11529/10548310"
@@ -448,6 +449,6 @@ The data can be used to study nutrient limitations, fertilizer responses, and ma
 	d$seed_weight[d$seed_weight == 0] <- NA
 	d$seed_weight[d$seed_weight > 1000] <- NA
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 

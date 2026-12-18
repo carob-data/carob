@@ -1,33 +1,34 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# AfSIS Phase 1 multi-location diagnostic (nutrient omission) trials at Nkhata Bay, Malawi, Season 2 (2010/2011).
-# Previously rejected under the assumption that doi_10.7910_DVN_UNLRGC included AfSIS (UNLRGC only writes FAO).
-# Companion lab soil wet chemistry is in soil_samples/doi_10.7910_DVN_C6DIIC (32/32 fields match on FieldID).
-# Flat and Flong are swapped in nkhata-bay_s2_field.csv (Flat = 34.18..34.28 E, Flong = -11.66..-11.58 S).
-# Planting dates are not given directly in field.csv and are back-calculated per field from plant.csv
-#   (measurement Date minus Period in days after planting, using earliest Period = 14).
-# Nutrient rates per treatment follow Kihara et al. (2016) doi:10.1016/j.agee.2016.05.012 Table 2:
-#   100 N, 30 P, 60 K kg/ha; NPK+MN adds 10 Ca, 5 Mg, 5 S, 3 Zn kg/ha; NPK+Lime adds 500 kg/ha lime;
-#   NPK+Manure adds 10,000 kg/ha farmyard manure (dry weight basis).
-# TGrainYld and TStoverYld are observed dry weights in t/ha (confirmed against doi:10.7910/DVN/C6DIIC dictionary).
-
-## MISSING
-# harvest_date: not reported in field.csv; plant measurements run only to 91 DAP.
-
-## NOT PROCESSED
-# nkhata-bay_s2_plant.csv: repeated plant height / leaf count / basal diameter measurements (used only to
-#   back-calculate planting_date).
-# nkhata-bay_s2_field.csv historical/administrative fields (DH, Postn, YrsCult, FalTyp, CS, P2Crop..P5Crop,
-#   FType1, Famt, FertMet, ManYrs, MType1, MAmt1, Yield, Comment).
-# nkhata-bay_s2_plot.csv intermediate harvest sub-sample weights and adjusted yields (AdjHarea, StoverFW,
-#   StSSFW, StDWSS, StFW5Plants, AdjTStoverYld, CobNo, CobFW, SSCobFW, GrainFWSS, GrainDWSS, TGrainYld_adj).
-
 carob_script <- function(path) {
 
 "
 The AFSIS project aimed to establish an Africa Soil Information system. Data was collected in sentinel sites across sub-Saharan Africa using the Land Degradation Surveillance framework and included also multi-location diagnostic trials in selected sentinel sites to determine nutrient limitations and response to improved soil management practices (soil amendments).
+"
+
+notes <- "
+	AfSIS Phase 1 multi-location diagnostic (nutrient omission) trials at Nkhata Bay, Malawi, Season 2 (2010/2011).
+	Previously rejected under the assumption that doi_10.7910_DVN_UNLRGC included AfSIS (UNLRGC only writes FAO).
+	Companion lab soil wet chemistry is in soil_samples/doi_10.7910_DVN_C6DIIC (32/32 fields match on FieldID).
+	Flat and Flong are swapped in nkhata-bay_s2_field.csv (Flat = 34.18..34.28 E, Flong = -11.66..-11.58 S).
+	Planting dates are not given directly in field.csv and are back-calculated per field from plant.csv
+	  (measurement Date minus Period in days after planting, using earliest Period = 14).
+	Nutrient rates per treatment follow Kihara et al. (2016) doi:10.1016/j.agee.2016.05.012 Table 2:
+	  100 N, 30 P, 60 K kg/ha; NPK+MN adds 10 Ca, 5 Mg, 5 S, 3 Zn kg/ha; NPK+Lime adds 500 kg/ha lime;
+	  NPK+Manure adds 10,000 kg/ha farmyard manure (dry weight basis).
+	TGrainYld and TStoverYld are observed dry weights in t/ha (confirmed against doi:10.7910/DVN/C6DIIC dictionary).
+
+	MISSING
+	harvest_date: not reported in field.csv; plant measurements run only to 91 DAP.
+
+	NOT PROCESSED
+	nkhata-bay_s2_plant.csv: repeated plant height / leaf count / basal diameter measurements (used only to
+	  back-calculate planting_date).
+	nkhata-bay_s2_field.csv historical/administrative fields (DH, Postn, YrsCult, FalTyp, CS, P2Crop..P5Crop,
+	  FType1, Famt, FertMet, ManYrs, MType1, MAmt1, Yield, Comment).
+	nkhata-bay_s2_plot.csv intermediate harvest sub-sample weights and adjusted yields (AdjHarea, StoverFW,
+	  StSSFW, StDWSS, StFW5Plants, AdjTStoverYld, CobNo, CobFW, SSCobFW, GrainFWSS, GrainDWSS, TGrainYld_adj).
 "
 
 	uri <- "doi:10.25502/20180814/1355/HJ"
@@ -128,5 +129,5 @@ The AFSIS project aimed to establish an Africa Soil Information system. Data was
 	d$yield_moisture <- 0
 	d$yield_isfresh <- FALSE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

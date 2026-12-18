@@ -1,21 +1,23 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Intercropping experiment only reports cereal grain_yield; rows with missing crop or yield are dropped, removing legume rows without yield.
-# technology column (CA vs CONV) is commented out and omitted from treatment_vars.
-# Abstract mentions cowpea, but cowpea is not present in the data.
-
-## NOT PROCESSED
-# Basal bokashi and topdress urea rates (given in g/station with undefined station size), experience_crop_farming, crop_type, cropping_systems, and technology.
-
-
 carob_script <- function(path) {
 
 "
 Cereal legume intercropping studies in Malawi
 
 Innovations in Technology, Institutional and Extension Approaches towards Sustainable Agriculture and enhanced Food and Nutritional Security in Africa (InnovAfrica), a European Commission funded project validated and upscaled cereal legume intercropping technology in Dedza and Mzimba districts of Malawi involving farmers in between year 2017 and 2020. The results from the intercropping experiment of three cereals (maize, sorghum, and finger millet) and various legume species (pigeonpea, soyabeans, Bambara nut, groundnut, cowpea, and common beans) are presented in this data set.
+"
+
+issues <- "
+	Intercropping experiment only reports cereal grain_yield; rows with missing crop or yield are dropped, removing legume rows without yield.
+	technology column (CA vs CONV) is commented out and omitted from treatment_vars.
+	Abstract mentions cowpea, but cowpea is not present in the data.
+"
+
+notes <- "
+	NOT PROCESSED
+	Basal bokashi and topdress urea rates (given in g/station with undefined station size), experience_crop_farming, crop_type, cropping_systems, and technology.
 "
 
 	uri <- "doi:10.5061/dryad.hmgqnk9kr"
@@ -122,7 +124,7 @@ Innovations in Technology, Institutional and Extension Approaches towards Sustai
 	d$yield_isfresh <- TRUE
 	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 
 

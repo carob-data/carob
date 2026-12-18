@@ -1,38 +1,17 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Long-term conservation-agriculture experiment (Dutta et al. 2023, Agricultural Systems, doi:10.1016/j.agsy.2023.103641). Site details from the bundled PDF: Bihar Agricultural University (BAU), Sabour, Bhagalpur, Bihar, India (25.2611 N, 87.0450 E, 37 m), RCBD, 48 m2 plots, clay loam soil, SRFSI project.
-# Info-sheet codes: ZT zero tillage, PB permanent beds, CT conventional tillage. CT also mentions puddling in rice. The row is a whole cropping system, so land preparation is stored as conventional and puddling is not added as a second method.
-# The Info sheet spells Miaze and Permanenet. The data sheet spells Maize-chickpea and the tillage code is PB.
-# Yield columns are maize-equivalent yield in t/ha, not the grain yield of one component crop. They are stored in kg/ha under new names.
-# Cost, gross return, and net return headers in the workbook say Rs/ha, but the bundled paper (p. 6, Table 5) confirms the values are in USD/ha (at 1 USD = 74 INR), so they are stored under *_usd_ha_.
-# Sheet3 is empty.
-
-## ISSUES
-# Maize-equivalent yield is not the grain yield of one crop, so crop and yield are not filled.
-# The season label is not a controlled season name.
-
 ## NEW VARIABLES
-# cropping_system_: cropping system named on the data sheet.
-# season_label_: cropping year label such as 2013-14.
-# maize_equivalent_yield_: maize-equivalent yield (kg/ha; t/ha times 1000), by timing (kharif, rabi, system) in long table.
-# rainfall_: rainfall received (mm), by timing in long table.
-# input_water_: rainfall plus irrigation (mm), by timing in long table.
-# labour_days_: labour (mandays/ha), by timing in long table.
-# cost_: cost of production (USD/ha; labeled Rs/ha in sheet header, confirmed USD/ha in Table 5 of Dutta et al. 2023), by timing in long table.
-# gross_return_: gross return (USD/ha), by timing in long table.
-# net_return_: net return (USD/ha), by timing in long table.
-# bc_ratio_: benefit-cost ratio, by timing in long table.
-# iwp_: irrigation-water productivity (kg/m3), by timing in long table.
-# protein_yield_: protein yield (kg/ha; t/ha times 1000), by timing in long table.
-
-## NOT PROCESSED
-# The code column CS, because the cropping-system name is stored.
-# The year index column. The season label is stored.
-# Sheet3.
-# The PDF of the paper.
-
+# cropping_system: cropping system named on the data sheet
+# season_label: cropping year label such as 2013-14
+# maize_equivalent_yield: maize-equivalent yield (kg/ha) by timing (kharif, rabi, system) in long table
+# input_water: rainfall plus irrigation water input (mm) by timing in long table
+# cost: total cost of production (USD/ha; confirmed USD/ha in Table 5 despite Rs/ha header) in long table
+# gross_return: gross return (USD/ha) by timing in long table
+# net_return: net return (USD/ha) by timing in long table
+# bc_ratio: benefit-cost ratio by timing in long table
+# iwp: irrigation-water productivity (kg/m3) by timing in long table
+# protein_yield: protein yield (kg/ha) by timing in long table
 
 carob_script <- function(path) {
 
@@ -41,6 +20,16 @@ Sustainability, productivity, profitability and nutritional diversity of six cro
 
 Intensive rice-wheat under conventional tillage is the main system of the Eastern Gangetic Plains. This workbook reports kharif, rabi, and whole-system maize-equivalent yield, rainfall, labour, costs, returns, water, and protein for six cropping systems and three tillage methods.
 "
+
+	notes <- "
+	Long-term conservation-agriculture cropping-system trial at BAU Sabour, Bhagalpur, Bihar, India (Dutta et al. 2023, Agricultural Systems).
+	Site, coordinates, 37 m elevation, RCBD, 48 m2 plots, and clay loam soil come from bundled PDF; ZT mapped to none, PB to permanent beds, CT to conventional.
+	Workbook reports maize-equivalent yield (t/ha -> kg/ha) for whole systems rather than single-crop grain yields, so crop and yield are omitted.
+	Cost, gross return, and net return headers say Rs/ha, but Table 5 of the bundled paper confirms values are in USD/ha (1 USD = 74 INR).
+	Rainfall and labour map to standard terminag variables rain (mm) and labour (person-days/ha) in the long table.
+	MISSING: single-crop grain yield, N/P/K fertilizer, planting_date, harvest_date (not in workbook).
+	NOT PROCESSED: CS code column (full name stored), year index column (season_label stored), empty Sheet3, bundled paper PDF.
+	"
 
 	uri <- "hdl:11529/10548911"
 	group <- "agronomy"
@@ -52,8 +41,8 @@ Intensive rice-wheat under conventional tillage is the main system of the Easter
 		project = "SRFSI",
 		design = "RCBD",
 		data_type = "experiment",
-		treatment_vars = "land_prep_method",
-		response_vars = "maize_equivalent_yield_",
+		treatment_vars = "land_prep_method;cropping_system",
+		response_vars = "maize_equivalent_yield",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -103,8 +92,9 @@ Intensive rice-wheat under conventional tillage is the main system of the Easter
 		plot_area = 48,
 		soil_texture = "clay loam",
 		land_prep_method = land,
-		cropping_system_ = sys,
-		season_label_ = season,
+		cropping_system = sys,
+		season_label = season,
+		currency = "USD",
 		on_farm = FALSE,
 		is_survey = FALSE,
 		geo_from_source = TRUE
@@ -114,16 +104,16 @@ Intensive rice-wheat under conventional tillage is the main system of the Easter
 		data.frame(
 			record_id = d$record_id,
 			timing = lbl,
-			maize_equivalent_yield_ = num(col(paste0("^", key, " Maize Equivalent"))) * 1000,
-			rainfall_ = num(col(paste0("^Rainfall received ", key, "$"))),
-			labour_days_ = num(col(paste0("^", key, " labour"))),
-			cost_ = num(col(paste0("^", key, " Cost"))),
-			gross_return_ = num(col(paste0("^", key, " Gross"))),
-			net_return_ = num(col(paste0("^", key, " Net"))),
-			bc_ratio_ = num(col(paste0("^", key, " B:C"))),
-			input_water_ = num(col(paste0("^Input water .* ", key, "$"))),
-			iwp_ = num(col(paste0("^Iwp .* ", key, "$"))),
-			protein_yield_ = num(col(paste0("^", key, " Protein"))) * 1000
+			maize_equivalent_yield = num(col(paste0("^", key, " Maize Equivalent"))) * 1000,
+			rain = num(col(paste0("^Rainfall received ", key, "$"))),
+			labour = num(col(paste0("^", key, " labour"))),
+			cost = num(col(paste0("^", key, " Cost"))),
+			gross_return = num(col(paste0("^", key, " Gross"))),
+			net_return = num(col(paste0("^", key, " Net"))),
+			bc_ratio = num(col(paste0("^", key, " B:C"))),
+			input_water = num(col(paste0("^Input water .* ", key, "$"))),
+			iwp = num(col(paste0("^Iwp .* ", key, "$"))),
+			protein_yield = num(col(paste0("^", key, " Protein"))) * 1000
 		)
 	}
 	dlong <- rbind(
@@ -134,5 +124,5 @@ Intensive rice-wheat under conventional tillage is the main system of the Easter
 	val_cols <- setdiff(names(dlong), c("record_id", "timing"))
 	dlong <- dlong[rowSums(!is.na(dlong[, val_cols])) > 0, ]
 
-	carobiner::write_files(path, meta, d, long = dlong)
+	carobiner::write_files(path, meta, d, long = dlong, notes=notes)
 }

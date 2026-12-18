@@ -1,17 +1,17 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# geo lookup has both "Moleti" and "Mollet" with very different coordinates; verify spelling and location.
-# Yara Mila is mapped to N=0, P=30, K=0, and K_fertilizer is 0 across all treatments; verify fertilizer composition.
-
-
 carob_script <- function(path) {
 
 "
 Africa RISING Tanzania- Maize Intensification Using Fertilizer
 
 Using appropriate fertilizer recommendations and effective fertilizer materials is important to meet nutrient requirements of maize and sustain soil fertility. Unlike other agroecological zones, no fertilizer recommendations have been developed for the semi-arid zone in Tanzania, undermining the effort to target technologies in the specific biophysical conditions in which smallholder farmers operate. To fill this gap field experiments were carried out to develop fertilizer application rates for nitrogen (N) and phosphorus (P) and to identify the effective P source for this zone at Molet and Njoro Villages. Randomized complete block design (RCBD) with three replications was adopted in this study. Triple Super Phosphate (TSP) fertilizer was used to test various application rates: 0, 7.5, 15, 30, 45 and 60 kg P/ha. For P-source trial, Minjingu Mazao, Minjingu hyperphosphate, and TSP were tested at 0 and 30 kg P/ha for each fertilizer material. For the N-fertilizer trial, treatments included control (no fertilizer), 20, 40, 60, 80 and 120 kg N/ha and it was conducted at Njoro alone. In 2015 about 292 farmers (Female 134 and Male 158) in 3 villages demonstrated the fertilizer technology on their baby plots using the application rates developed on the mother sites.  About the project  Project title: Africa RISING   Project abstract  The aim of the Africa RISING project in Kongwa and Kiteto Districts, Tanzania is to provide a scientific basis for sustainably intensifying agricultural production in semi-arid areas of central Tanzania. The project activities are falls under 4 thematic areas that address three critical elements of sustainable intensification (SI), i.e. genetic, ecological and socio-economic intensification technologies. The scope of activities being implemented include: packaging of new legume and cereal varieties with over 120% yield advantage, packaging and validation of integrated productivity enhancing technologies for cereals, legumes, legume trees and soil health technologies, food safety primarily to reduce aflatoxin contamination and integration of livestock into the cropping systems. The innovation platform is used to set R4D priority in the action sites. In the 2013-2014 season, we reached out to about 1217 farmers Kongwa and Kiteto districts. In 2014 we plan to reach out to about 1500 new farmers. The project team is comprised of national partners (e.g. ARI-Hombolo, District Agricultural Officers, SUA and UDOM) and CG Partners (CIMMYT and ICRAF) under the leadership of ICRISAT. Project website:  http://africa-rising.net  Project start date: 05/1/2012   Project end date : 09/30/2016
+"
+
+issues <- "
+	geo lookup has both \"Moleti\" and \"Mollet\" with very different coordinates; verify spelling and location.
+	Yara Mila is mapped to N=0, P=30, K=0, and K_fertilizer is 0 across all treatments; verify fertilizer composition.
 "
 
 	uri <- "doi:10.7910/DVN/6YPPQO"
@@ -135,7 +135,7 @@ Using appropriate fertilizer recommendations and effective fertilizer materials 
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-carobiner::write_files(path, meta, d)
+carobiner::write_files(path, meta, d, issues=issues)
 
 }
 

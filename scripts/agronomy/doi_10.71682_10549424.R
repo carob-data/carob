@@ -1,18 +1,17 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Non-CT crop establishment methods are all mapped to land_prep_method = "none"; verify raw categories.
-# Confirm GrainYield is in t/ha before multiplying by 1000.
-
-
-
 carob_script <- function(path) {
 
 "
 Field-level crop management, weather, and yield data of wheat from eastern India
 
 The dataset comprises information from 5,689 wheat fields, capturing crop management from sowing to harvesting, including detailed field-level inputs and production practices. Collected over six years (2016–17 to 2021–22) across Bihar and the eastern part of Uttar Pradesh, it includes yield measurements obtained through physical crop-cutting experiments. Complementing this, field-specific weather data such as temperature and solar radiation were accessed from secondary source (global gridded meteorological product AgERA5 v2.0) to align with the wheat-growing season, providing a comprehensive view of yield performance under varying management and weather conditions.
+"
+
+issues <- "
+	Non-CT crop establishment methods are all mapped to land_prep_method = \"none\"; verify raw categories.
+	Confirm GrainYield is in t/ha before multiplying by 1000.
 "
 
 	uri <- "doi:10.71682/10549424"
@@ -137,7 +136,7 @@ The dataset comprises information from 5,689 wheat fields, capturing crop manage
 	d$herbicide_product <- P
 	
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }
 
 

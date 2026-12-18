@@ -1,12 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Fertilizer types and application rates for fertilized plots are not in the source files.
-
-## NOTES
-# Missing coordinates (Makurdi, Otobi) and DMS-entered Umudike coordinates replaced from lookup (geo_from_source = FALSE); valid source coordinates kept for other sites.
-
 carob_script <- function(path) {
 
 "
@@ -21,6 +15,14 @@ Hand weeding is the predominant weed control practice on smallholder cassava far
 Results from this project showed that with appropriate weed management couple with best cassava agronomy cassava growers in can more than double the national yield average in Nigeria.
 "
 
+
+issues <- "
+	Fertilizer types and application rates for fertilized plots are not in the source files.
+"
+
+notes <- "
+	Missing coordinates (Makurdi, Otobi) and DMS-entered Umudike coordinates replaced from lookup (geo_from_source = FALSE); valid source coordinates kept for other sites.
+"
 
 	uri <- "doi:10.25502/2rb2-6439/d"
 	group <- "agronomy"
@@ -172,7 +174,7 @@ Results from this project showed that with appropriate weed management couple wi
  	
 	d <- d[, !grepl("soil", names(d))]
 	
-carobiner::write_files(path, meta, d, long = dsoil)
+carobiner::write_files(path, meta, d, long = dsoil, issues=issues, notes=notes)
 
 }
 

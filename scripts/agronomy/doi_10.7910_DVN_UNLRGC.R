@@ -1,14 +1,5 @@
 # R script for "carob"
 
-## ISSUES
-# 26 FAO trials with whole-degree source coordinates could not be verified (geo_uncertainty = 111000 m).
-
-## NOTES
-# AFSIS data are omitted because they overlap with doi_10.7910_DVN_C6DIIC.
-# 7 Tanzania FAO trials with whole-degree coordinates were re-geocoded; Bokkos and Buba were confirmed correct.
-# Missing K_fertilizer values are not reported and left NA.
-
-
 carob_script <- function(path) {
 
 "Kihara, J., Huising, J., Nziguheba, G. et al. Maize response to macronutrients and potential for profitability in sub-Saharan Africa. Nutr Cycl Agroecosyst 105, 171–181 (2016).
@@ -20,6 +11,16 @@ There are two datasets, AFSIS and FAO.
 AFSIS has more detail than the public AFSIS data so we used these. 
 AFSIS has data for five countries, each with one or two sites. Sites have subsites, referred to as 'cluster' . "
 
+
+issues <- "
+	26 FAO trials with whole-degree source coordinates could not be verified (geo_uncertainty = 111000 m).
+"
+
+notes <- "
+	AFSIS data are omitted because they overlap with doi_10.7910_DVN_C6DIIC.
+	7 Tanzania FAO trials with whole-degree coordinates were re-geocoded; Bokkos and Buba were confirmed correct.
+	Missing K_fertilizer values are not reported and left NA.
+"
 
 	uri <- "doi:10.7910/DVN/UNLRGC"
 	group <- "agronomy"
@@ -275,7 +276,7 @@ AFSIS has data for five countries, each with one or two sites. Sites have subsit
 	zz$yield_isfresh <- as.numeric(NA) #needs to be checked
 	zz$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta, zz, path=path)
+	carobiner::write_files(meta, zz, path=path, issues=issues, notes=notes)
 ##	affao <- carobiner::bindr(afsis_data, zz)
 ##	carobiner::write_files(meta, affao, path=path)
 }

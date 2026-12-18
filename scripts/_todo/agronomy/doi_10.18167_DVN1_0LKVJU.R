@@ -1,29 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Irrigated ratoon-1 (R1) sugarcane weed-control trial (P12, 2018-2019, variety R587) at the CIRAD La Mare experimental station, Réunion (Projet AgriecoH).
-# Cycle start is harvesting_date_ini (2018-10-02) and harvest is harvesting_date (2019-09-18).
-# Treatments (Factor_Trial joined via Factor_Unit) compare inter-row weeding methods on plots P1-P6 (234 m2 each) plus weedy control TE (121 m2, no yield row): M1 (broyage/mowing in inter-row), Tref (P2 & P5, chemical weeding), M2 (P3, black cowpea Vigna unguiculata cover crop sown in inter-row), M3 (P4, Weedseeker spot-spraying), M4 (P6, patte d'oie shallow cultivation), and TE (weeds left in inter-row).
-# On P3, the cowpea intercrop (VIGSI_B, sown 2018-11-19 at 22 kg/ha mechanically, not harvested) is given its own row sharing plot_id = "P3" so its planting date, seed rate, and ground cover attach cleanly.
-# Mineral fertilizer rates in ITK.xlsx are 120-80-192 kg/ha (800 kg/ha of 15-10-24) on 2018-10-23 plus 82.5-44-121 kg/ha (550 kg/ha of 15-8-22) on 2018-12-03 (plus 41.4 kg N/ha on 2019-01-23 for TE). Although column headers say P and K, the exact 15-10-24 and 15-8-22 ratios show these are P2O5 and K2O, so P and K are converted to elemental P (/ 2.29) and K (/ 1.2051).
-# Herbicide products in ITK.xlsx are mapped to active ingredients: Merlin (isoxaflutole), Prowl (pendimethalin), Camix (s-metolachlor; mesotrione), Roundup (glyphosate), 2,4-D (2,4-D), Sencoral (metribuzin), Callisto (mesotrione).
-# Baseline trial-level soil properties (0-30 cm, sampled 2017-09-18 on P12_2018_2019_Soil) are attached to all plots: soil_organic_C (g/kg -> %), soil_organic_N (g/kg -> mg/kg).
-# Long table captures repeated plot-level weed cover (*_Weed), per-species weed cover (*_<EPPO> mapped to scientific names via Accession.xlsx Taxo), and cowpea cover-crop ground cover (P3_*_CC). Redundant *_Weeding rows (= Weed + CC) and non-experimental Bordure/Chemins units are excluded.
-# Daily weather data (Weather.xlsx, P12_Interpol_smartis) are passed via wth; global radiation (3-31 MJ/m2/day) is converted to kJ/m2 (* 1000).
-
-## ISSUES
-# P2 and P5 are both the chemical-weeding treatment (Tref); no explicit replicate column is given. Individual herbicide application rows for P2 and P5 are missing in ITK.xlsx even though Observation.xlsx reports IFTH_tot_cycle = 5.6 for P2 and P5, so herbicide_used is TRUE while herbicide_product is NA for P2 and P5.
-# Cane yield moisture is not stated in the dataset.
-# P3 cowpea intercrop and TE (weedy control) have NA yield because they were not harvested.
-# Experimental_design.xlsx Design sheet column "profondeur" has text "0-30cm" on the last row only, causing a readxl type-coercion message if read without col_types.
-
 ## NEW VARIABLES
-# observation_zone_: spatial zone within the plot where cover was observed (plot, row, inter-row)
-
-## NOT PROCESSED
-# Observation.xlsx: IFTH_tot_cycle (herbicide treatment frequency index, 5.6 on P2/P5, 2.7 on P3); Weeding_manual_number_tot_cycle / Weeding_manual_number_tot_cyle (all 0 on P2, P3, P5); *_Weeding ground cover (redundant sum of Weed + CC); Bordure and Chemins border/path units; soil_AWC_mm (100 mm) and soil_CN_dm_ratio_g.g-1 (11.83).
-# ITK.xlsx: individual commercial herbicide product volumes (L/ha or kg product/ha without formulation ai concentration); sowing_nb_row_in_IR (4 rows of cowpea in inter-row).
+# observation_zone: spatial zone within the plot where cover was observed (plot, row, inter-row)
 
 
 carob_script <- function(path) {
@@ -32,6 +11,24 @@ carob_script <- function(path) {
 Experimental dataset for the evaluation of mechanical weed control methods with and without tillage (2018 - 2019) - P12 trial - Projet AgriecoH
 
 The AgriecoH (Agro-equipment and low Herbicide innovation) project, an Ecophyto experimentation project with innovative micromechanisation techniques to reduce the use of herbicides in cane. This project is based on trials conducted in experimental stations or in co-design with growers in Réunion. This is an experimental dataset from an irrigated sugarcane trial (R1) set up in 2018 and harvested in 2019, at the La Mare experimental site.
+"
+
+	issues <- "
+	Individual herbicide applications for P2 and P5 (Tref) are missing in ITK.xlsx despite IFTH_tot_cycle = 5.6; herbicide_product is NA.
+"
+
+	notes <- "
+	Irrigated ratoon-1 sugarcane trial (P12, 2018-2019, R587) at CIRAD La Mare, Réunion (Projet AgriecoH).
+	Cycle start is 2018-10-02 and harvest is 2019-09-18; plots P1-P6 are 234 m2 and weedy control TE is 121 m2.
+	P3 cowpea intercrop (sown 2018-11-19, 22 kg/ha) has its own row sharing plot_id; P3 cowpea and TE have NA yield (unharvested).
+	NPK 15-10-24 and 15-8-22 P/K columns are P2O5/K2O and converted to elemental P (/ 2.29) and K (/ 1.2051).
+	Herbicide products in ITK.xlsx are mapped to active ingredients; baseline 0-30 cm soil (2017-09-18) is attached to all plots.
+	Long table holds repeated weed, species (EPPO -> scientific name), and cowpea cover; daily weather srad converted MJ/m2 to kJ/m2.
+	MISSING
+	yield_moisture; rep (P2 and P5 are both Tref with no explicit replicate column).
+	NOT PROCESSED
+	Observation.xlsx: IFTH_tot_cycle, Weeding_manual_number_tot_cycle (all 0), *_Weeding (sum of Weed + CC), Bordure/Chemins, soil_AWC_mm, soil_CN_dm_ratio.
+	ITK.xlsx: commercial herbicide product volumes (no ai concentration); sowing_nb_row_in_IR.
 "
 
 	uri <- "doi:10.18167/DVN1/0LKVJU"
@@ -281,7 +278,7 @@ The AgriecoH (Agro-equipment and low Herbicide innovation) project, an Ecophyto 
 		trial_id = "P12_2018_2019",
 		plot_id = gc_plot,
 		date = dt,
-		observation_zone_ = zone,
+		observation_zone = zone,
 		ground_cover = ifelse(is_cc, val, NA_real_),
 		weed_cover = ifelse(is_tot_weed, val, NA_real_),
 		weed_species = sp_name,
@@ -309,5 +306,5 @@ The AgriecoH (Agro-equipment and low Herbicide innovation) project, an Ecophyto 
 		ETP = as.numeric(r_wth$etp_interpol)
 	)
 
-	carobiner::write_files(path, meta, d, long=long, wth=wth)
+	carobiner::write_files(path, meta, d, long=long, wth=wth, issues=issues, notes=notes)
 }

@@ -1,15 +1,16 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# N, P, and K fertilizer rates and harvest_date are not reported in the dataset.
-
 carob_script <- function(path) {
 
 "
 Evaluation of technologies through onfarm bean mother demos
 
 This dataset contains raw and extrapolated yield data from on farm mother demos of beans for evaluating performance of technologies in Southern Highlands of Tanzania. Only 57 of on-farm demos qualified for the evaluation where the technologies evaluated were improved bean varieties compared to local, dressed and undressed bean varieties, and the use of inorganic fertilizer.  The demos were planted in 2016/2017 planting seasons and evaluated in 2017
+"
+
+notes <- "
+	N, P, and K fertilizer rates and harvest_date are not reported in the dataset.
 "
 
 	uri <- "doi:10.7910/DVN/MW9IXK"
@@ -73,6 +74,6 @@ This dataset contains raw and extrapolated yield data from on farm mother demos 
 	d$subsample_fw_grain <- d$subsample_dw_grain <- NULL
 
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }
 

@@ -1,9 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Blanket P and K are applied in the IRRI trial but the rates are not in the yield files.
-
 carob_script <- function(path) {
 
 "
@@ -12,6 +9,10 @@ Managing nitrogen and nutrient balances for long term sustainable rice productio
 The experiment was conducted in the Long-term experiment at IRRI. Experiment was carried out in a split plot design. This study focused on how we can achieve sustainable rice production under changing climatic conditions by managing N in soil.
 "
 
+
+issues <- "
+	Blanket P and K are applied in the IRRI trial but the rates are not in the yield files.
+"
 
 	uri <- "doi:10.7910/DVN/TRURAO"
 	group <- "agronomy"
@@ -347,7 +348,7 @@ The experiment was conducted in the Long-term experiment at IRRI. Experiment was
 	  col <- grep("LA|spad|DAP|dmy", names(d)) 
 	  d <- d[, -col]
 	  
-	carobiner::write_files(path, meta, d, long = d_lon)
+	carobiner::write_files(path, meta, d, long = d_lon, issues=issues)
 }
 
 

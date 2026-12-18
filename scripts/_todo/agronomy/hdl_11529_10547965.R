@@ -1,26 +1,18 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm long-term wheat trials at Madhubani, Bihar. geographicCoverage is India, Madhubani. The title names Bihar.
-# Grain yield is t/ha and is stored as kg/ha. The harvest sheets describe air-dry grain. Moisture is not in the yield columns used here.
-# These wheat files label potassium as K2O, so P and K are converted from the oxides. The 2014 sheet spells that column K2O5. A K.kg.ha column, when that is the name present, is elemental K.
-# Boric acid is converted to elemental B (10.81/61.83). Zinc sulfate is not stored.
-# The same Site No and treatment can occur twice. Those rows stay separate.
-# Row spacing 0 is empty. Anthesis, maturity, and plot area of 0 are empty. A harvest date after the 2018-06-05 publication date is not stored.
-# The 2014 workbook names the phenology sheet "4...- Stand counts & Phenology". Korahiya and the 2016-17 books use "13 - Grain Harvest ". The other books use "14 - Grain Harvest ".
-
-## ISSUES
-
-## NOT PROCESSED
-# Irrigation, ponding, weeds, pesticide applications, biomass subsamples, soil analysis, and prices.
-# Fertilizer product names and zinc sulfate. Farmer names. Daily rainfall.
-
-
 carob_script <- function(path) {
 
 "
 On-farm long-term wheat trials at Madhubani, Bihar, rabi seasons 2014-15, 2015-16, and 2016-17.
+"
+
+	notes <- "
+	On-farm SRFSI long-term rabi wheat trials in Madhubani, Bihar, India (2014-15 to 2016-17); Madhubani centroid (26.354, 86.071) assigned (geo_from_source = FALSE).
+	Air-dry grain yield t/ha x 1000 -> kg/ha (yield_isfresh = FALSE); P2O5 / 2.29, K2O (2014 typo K2O5) / 1.2051, boric acid x 10.81/61.83 -> elemental P, K, B; irrigation ha-cm x 10 -> mm.
+	Zero plot area, anthesis/maturity DAS, and row spacing (or range strings) and harvest dates after 2018-06-05 set NA; duplicate site-treatment rows kept.
+	NOT PROCESSED
+	Daily rainfall, ponding, weeds, pesticide applications, biomass subsamples, soil analysis, prices, fertilizer product names, zinc sulfate (hydrate unstated), farmer names.
 "
 
 	uri <- "hdl:11529/10547965"
@@ -249,5 +241,5 @@ On-farm long-term wheat trials at Madhubani, Bihar, rabi seasons 2014-15, 2015-1
 	d$land_prep_method <- ifelse(grepl("-CT", d$treatment), "conventional", ifelse(grepl("-ZT|-RL|^ZT$", d$treatment), "none", NA_character_))
 	d$geo_uncertainty <- 15000
 	d$geo_source <- "gazetteer"
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

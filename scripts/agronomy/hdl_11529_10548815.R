@@ -1,31 +1,32 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Plot sheets report yield at 14 percent moisture in kg/ha. The 2008 to 2012 sheet labels yield as 16 percent and the numbers are tonnes/ha, so they are multiplied by 1000. The variable-description cell on that sheet also says kg/ha and 14 percent.
-# Coordinates are degrees, minutes, and seconds. O means west. Unsigned longitudes above 90 degrees are stored west, matching the O mark on the other sheets at the same sites.
-# The title says Guanajuato and the description says Sinaloa. The sheets name Guasave and Culiacan, so country is Mexico and adm1 is Sinaloa. Missing coordinates (2008-2012 sheet) are imputed with approximate centroids (geo_from_source = FALSE).
-# NDVI readings are in the long table. Water is recorded as irrigation on every sheet.
-# Design on the sheets is RCBD.
-# Conservation agriculture is mapped to "reduced tillage" in terminag.
-# Sheet O.I. 15-16 (HB1) has the variable dictionary pasted over the first plots. Rows without a nitrogen rate are left out.
-
-## ISSUES
-# Eight plots have no yield. The 2008 to 2012 sheet has no source coordinates (imputed with geo_from_source = FALSE) and no treatment number.
-
-## NOT PROCESSED
-# Variable Description sheet.
-# Growing degree days.
-# SPAD readings on the 2018-19 sheets.
-# Treatment numbers that share one nitrogen rate. The 2008 to 2012 sheet has no treatment number.
-
-
 carob_script <- function(path) {
 
 "
 Maize experiment with increasing rates of nitrogen to develop a calibration for the GreenSeeker in Guanajuato.
 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Sinaloa.
+"
+
+issues <- "
+	Eight plots have no yield. The 2008 to 2012 sheet has no source coordinates (imputed with geo_from_source = FALSE) and no treatment number.
+"
+
+notes <- "
+	Plot sheets report yield at 14 percent moisture in kg/ha. The 2008 to 2012 sheet labels yield as 16 percent and the numbers are tonnes/ha, so they are multiplied by 1000. The variable-description cell on that sheet also says kg/ha and 14 percent.
+	Coordinates are degrees, minutes, and seconds. O means west. Unsigned longitudes above 90 degrees are stored west, matching the O mark on the other sheets at the same sites.
+	The title says Guanajuato and the description says Sinaloa. The sheets name Guasave and Culiacan, so country is Mexico and adm1 is Sinaloa. Missing coordinates (2008-2012 sheet) are imputed with approximate centroids (geo_from_source = FALSE).
+	NDVI readings are in the long table. Water is recorded as irrigation on every sheet.
+	Design on the sheets is RCBD.
+	Conservation agriculture is mapped to \"reduced tillage\" in terminag.
+	Sheet O.I. 15-16 (HB1) has the variable dictionary pasted over the first plots. Rows without a nitrogen rate are left out.
+
+	NOT PROCESSED
+	Variable Description sheet.
+	Growing degree days.
+	SPAD readings on the 2018-19 sheets.
+	Treatment numbers that share one nitrogen rate. The 2008 to 2012 sheet has no treatment number.
 "
 
 	uri <- "hdl:11529/10548815"
@@ -387,5 +388,5 @@ This experiments were established with different rates of nitrogen in order to g
 	d$geo_source[d$location=="Campo Exp"] <- "publication"
 	d$geo_source[d$location=="Valle Del Carrizo"] <- "publication"
 	
-	carobiner::write_files(path, meta, d, long=long)
+	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

@@ -1,32 +1,33 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# AfSIS Phase 1 multi-location diagnostic (nutrient omission) trials at Thuchila, Malawi, Season 1 (2009/2010).
-# Season 2 at Thuchila is in doi_10.25502_20180814_1554_HJ; companion lab soil wet chemistry is in
-#   soil_samples/doi_10.7910_DVN_C6DIIC (joinable on trial_id = FieldID for 29/29 harvested fields).
-# Nutrient rates per treatment follow Kihara et al. (2016) doi:10.1016/j.agee.2016.05.012 Table 2:
-#   100 N, 30 P, 60 K kg/ha; NPK+MN adds 10 Ca, 5 Mg, 5 S, 3 Zn kg/ha; NPK+Lime adds 500 kg/ha lime.
-#   There is no NPK+Manure treatment at Thuchila S1 (MType1/MType2 record prior farmer manure history).
-# PlntDa and EmDate in the raw file are shifted +4 years + 1 day (Mac 1904 Excel date bug); PlntDa_mac and
-#   EMDate_mac give the true 2009 dates. HarvDa has the same +1462-day shift for 2014 dates (corrected to 2010);
-#   two garbled "1/14/2004" / "2/14/2004" entries are set to NA.
-# TGrainYld and TStoverYld are observed dry weights in t/ha (confirmed against doi:10.7910/DVN/C6DIIC dictionary).
-
-## NOT PROCESSED
-# tuchila_s1_plant.csv: repeated plant height / leaf count measurements (could be added as long table).
-# tuchila_s1_field.csv historical/administrative fields (DH, Postn, YrsCult, FalTyp, CS, Freq_OR, FType1, FType2,
-#   MType1, MType2, FertMet, ThinDa_mac, FNAppln_mac, PKAppln_mac, SNAppln_mac, WdgFda_mac, WdgSDa_mac).
-# tuchila_s1_plot.csv intermediate harvest sub-sample weights and adjusted yields (AdjHarea, TStoverFW, StoverFW,
-#   StFWbp, StFWSS, StDWSS, AdjStoverYld, CobNo, CobFW, CobFWbp, TCobFW, SSCobFW, GrainFWSS, GrainDWSS,
-#   TGrainYld_adj, GrainFWbp, GrainDWbp, StgPltsinWP, BirdD, TermiteD, Lodged).
-
 carob_script <- function(path) {
 
 "
 Africa Soil Information System - Phase 1, Tuchila S1
 
 The AFSIS project aimed to establish an Africa Soil Information system. Data was collected in sentinel sites across sub-Saharan Africa using the Land Degradation Surveillance framework and included also multi-location diagnostic trials in selected sentinel sites to determine nutrient limitations and response to improved soil management practices (soil amendments).
+"
+
+notes <- "
+	AfSIS Phase 1 multi-location diagnostic (nutrient omission) trials at Thuchila, Malawi, Season 1 (2009/2010).
+	Season 2 at Thuchila is in doi_10.25502_20180814_1554_HJ; companion lab soil wet chemistry is in
+	  soil_samples/doi_10.7910_DVN_C6DIIC (joinable on trial_id = FieldID for 29/29 harvested fields).
+	Nutrient rates per treatment follow Kihara et al. (2016) doi:10.1016/j.agee.2016.05.012 Table 2:
+	  100 N, 30 P, 60 K kg/ha; NPK+MN adds 10 Ca, 5 Mg, 5 S, 3 Zn kg/ha; NPK+Lime adds 500 kg/ha lime.
+	  There is no NPK+Manure treatment at Thuchila S1 (MType1/MType2 record prior farmer manure history).
+	PlntDa and EmDate in the raw file are shifted +4 years + 1 day (Mac 1904 Excel date bug); PlntDa_mac and
+	  EMDate_mac give the true 2009 dates. HarvDa has the same +1462-day shift for 2014 dates (corrected to 2010);
+	  two garbled \"1/14/2004\" / \"2/14/2004\" entries are set to NA.
+	TGrainYld and TStoverYld are observed dry weights in t/ha (confirmed against doi:10.7910/DVN/C6DIIC dictionary).
+
+	NOT PROCESSED
+	tuchila_s1_plant.csv: repeated plant height / leaf count measurements (could be added as long table).
+	tuchila_s1_field.csv historical/administrative fields (DH, Postn, YrsCult, FalTyp, CS, Freq_OR, FType1, FType2,
+	  MType1, MType2, FertMet, ThinDa_mac, FNAppln_mac, PKAppln_mac, SNAppln_mac, WdgFda_mac, WdgSDa_mac).
+	tuchila_s1_plot.csv intermediate harvest sub-sample weights and adjusted yields (AdjHarea, TStoverFW, StoverFW,
+	  StFWbp, StFWSS, StDWSS, AdjStoverYld, CobNo, CobFW, CobFWbp, TCobFW, SSCobFW, GrainFWSS, GrainDWSS,
+	  TGrainYld_adj, GrainFWbp, GrainDWbp, StgPltsinWP, BirdD, TermiteD, Lodged).
 "
 
 	uri <- "doi:10.25502/20180814/1514/HJ"
@@ -117,5 +118,5 @@ The AFSIS project aimed to establish an Africa Soil Information system. Data was
 	d$yield_moisture <- 0
 	d$yield_isfresh <- FALSE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

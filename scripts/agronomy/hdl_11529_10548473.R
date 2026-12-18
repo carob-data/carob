@@ -1,14 +1,16 @@
 # R script for "carob"
 
-## ISSUES
-# irrigation_fulfilment is not a terminag variable name.
-
-## NOTES
-# N, P, and K fertilizer columns are all-NA placeholders.
-
 carob_script <- function(path) {
   
 "CIMMYT’s durum wheat breeding program performed parallel selection in conventional tilled (CT) and zero tillage (ZT) soils with the aim to compare the effect of selection under either CT or ZT on the performance of selected progenies. From 16 initial crosses, 234 lines were selected under CT and 250 under ZT. All 484 lines were subsequently tested for yield and growth traits during three seasons (winter 2012-2013, 2013-2014 and 2014-2015) near Ciudad Obregon, Sonora, Mexico in three different testing environments. Those included ZT and CT with full irrigation and CT with reduced irrigation. The experiment was set-up as an alpha lattice design with three replications for each testing environment. Within each replication, genotypes were arranged randomly in three blocks of 160 and 170 genotypes. The dataset includes the following data: days to heading (DH), plant height (PHT), grain yield (GY) and two NDVI values (NDVI1 and NDVI2). Throughout the experiment, NDVI readings were recorded at regular intervals and growth curves were created based on the obtained data. For analysis, two values were selected, one measurement during early vegetative growth (NDVI1), around four weeks after planting, and the second at maximum growth (NDVI2)."  
+
+issues <- "
+	irrigation_fulfilment is not a terminag variable name.
+"
+
+notes <- "
+	N, P, and K fertilizer columns are all-NA placeholders.
+"
 
 	uri <- "hdl:11529/10548473"
 	group <- "agronomy"
@@ -71,6 +73,6 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }
 

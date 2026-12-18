@@ -1,57 +1,18 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# 2020 on-station Monsoon trials at IITA, Ijaye, Ago-Owu and Onne. Cassava was harvested in 2021 (Year on the harvest file).
-# Cassava yield is from cassava-harvest-monocrop.csv, which also holds the intercrop plots.
-# cassava-harvest-intercrop.csv repeats those intercrop rows (all shared measurements matched) and was not read again.
-# Maize grain yield is Gyieldtha (t/ha -> kg/ha) with Perc_mc as yield_moisture. StGraintha is close but not identical and was not used.
-# Stem weight is fwy_stems from StmWttha. The dictionary calls the per-plot stem weight fresh.
-# Plot-level weed scores, sprout counts and biomass, and species densities, are in the long table (DAP = WAP * 7).
-# Weed scores are mapped as percent efficacy. This dictionary does not say percent; values in the monocrop sprout file are 80-100, and the 2018/2019 files of the project call the same ratings percent.
-# Biomass is g/m2 * 10 = kg/ha and is stored as dry matter because the study abstract says weed dry matter. This dictionary only says g/m2.
-# Species are numeric codes. Names are not in this download.
-# Observation files in this package label the observation date HarvestDate. That column is an observation date except in the two harvest files.
-# Dates are parsed per column: a value with day > 12 is day/month/year (25/10/2020); a value with month > 12 is month/day/year (6/16/2021, 9/14/2020). If a column has only one of those, the remaining ambiguous values follow it.
-# Monocrop treatment codes are 1-8 and intercrop codes are 1-5. They are kept as codes. trial_id separates monocrop and intercrop so the codes are not pooled.
-# States and station coordinates for IITA (Oyo: 7.4918, 3.9087), Ago-Owu (Osun: 7.2619, 4.2701), and Onne (Rivers: 4.7200, 7.1765) match doi:10.25502/g4vs-5z61/d; Ijaye is in Oyo State (7.628, 3.829); geo_from_source = FALSE.
-# Net plot area is the NetPltm2 column (19.2 m2).
-# Long rows are attached to the cassava row. The maize row of an intercrop plot has the same plot_id.
-
-## ISSUES
-# No treatment legend, so Monsoon, paraquat, hoe and the 2020 no-sprayhood treatment cannot be assigned to codes 1-8. herbicide_product is omitted. Do not guess.
-# No crop-injury column, no fertilizer, variety, irrigation, or planting date. No coordinates in raw files. Do not use the CKAN coverage point (9.60 E, 8.00 N); that is not a trial site.
-# Onne has weed and sprout records but no cassava harvest. Maize harvest covers IITA and Ijaye only, so Ago-Owu intercrop maize yield is missing.
-# Some observation dates fall in January 2020 because that column is month/day/year. Left as parsed; they sit oddly next to 8-15 WAP.
-# fwy_stems exceeds 21000 kg/ha on some plots (StmWttha up to about 25.5 t/ha). Left as recorded.
-# cyprosulfamide is not in this file (treatments are codes).
-# No publication DOI.
-
-## NOT PROCESSED
-# cassava-harvest-intercrop.csv: duplicate of the intercrop rows in cassava-harvest-monocrop.csv.
-# TrtNo: a running index, not the treatment (TRT is the treatment).
-# Per-plot plant, stem and root counts and weights (NoPlt, NoStem, StmWtkg, NoOkRt, OkRtWtKg, NoBdRt, BdRtWtkg): per-ha columns are used, and plot_area is kept.
-# BdRtWttha: damaged root weight; yield is total roots and yield_marketable is the marketable weight.
-# Row sprout counts (CassSprtCntR*, MzSprtCntR*) and MzCnt: per-ha columns are used.
-# Quadrat counts (Q1-Q3, Bl_q*, GR_q*, Sg_q*): per-m2 columns are used.
-# Maize subsample cob and grain weights, StoverWtKg, StovDwtKg, MC/Mc (about 100 minus Perc_mc), GrainsMC (about 250, not a percent), StGraintha.
-# Empty extra columns on the density files.
-# bayer-trials-on-monsoon_data_dictionary.csv: definitions only.
-# Id / ID: row numbers.
-
 ## NEW VARIABLES
-# marketable_root_density_: marketable cassava roots per ha.
-# damaged_root_density_: damaged cassava roots per ha.
-# weed_control_: total visual control, treated as percent (see NOTES).
-# weed_control_broadleaf_: broadleaf control, same scale.
-# weed_control_grass_: grass control, same scale.
-# weed_control_sedge_: sedge control, same scale.
-# weed_dmy_broadleaf_: broadleaf weed biomass (kg/ha), treated as dry matter.
-# weed_dmy_grass_: grass weed biomass (kg/ha).
-# weed_dmy_sedge_: sedge weed biomass (kg/ha).
-# weed_dmy_: total weed biomass (kg/ha).
-# sprout_density_: cassava sprouts (plants/ha) at that DAP.
-# maize_density_: maize plants/ha at that DAP.
+# marketable_root_density: marketable cassava roots per ha.
+# damaged_root_density: damaged cassava roots per ha.
+# weed_control: total visual weed control efficacy (%).
+# weed_control_broadleaf: broadleaf visual weed control efficacy (%).
+# weed_control_grass: grass visual weed control efficacy (%).
+# weed_control_sedge: sedge visual weed control efficacy (%).
+# weed_dmy_broadleaf: broadleaf weed dry biomass (kg/ha).
+# weed_dmy_grass: grass weed dry biomass (kg/ha).
+# weed_dmy_sedge: sedge weed dry biomass (kg/ha).
+# sprout_density: cassava sprouts (plants/ha) at that DAP.
+# maize_density: maize plants/ha at that DAP.
 
 
 carob_script <- function(path) {
@@ -60,6 +21,24 @@ carob_script <- function(path) {
 Evaluation of foramsulfuron-sodium + thiecarbazone-methyl + cyprosulfamide for post-emergence weed control in cassava (Bayer_trials_on_Monsoon)
 
 Monsoon Active [foramsulfuron-sodium + thiecarbazone-methyl + cyprosulfamide ] was evaluated for post-emergence weed control cassava and cassava/maize intercrop for three years at six different sites across five States [Benue, Ogun, Osun, Oyo, and the Rivers States] in Nigeria. Monsoon was compared with Paraquat, a toxic herbicide already marked for de-registration in Nigeria. The evaluation included manual hoe weeding treatments. All post-emergence herbicides treatments in the assessment were applied under the canopy with a backpack spray fitted with a sprayhood. In 2020, a treatment where Monsoon was used under cassava canopy without a sprayhood was included in the assessment. All the trials were set up in a randomized complete block design and replicated four times. Cassava was monitored for injury. Treatment efficacy was assessed visually and from weed dry matter. Cassava and maize population at crop harvest and yield were assessed. The result showed that Monsoon was superior to Paraquat and manual hoe weeding in reducing weed pressure at most sites. Monsoon provided excellent control of major cassava weeds at all the sites. Monsoon did not affect crop stand negatively or depress cassava yield in both monocrop and intercropped plots. No crop injury was observed when Monsoon was applied under cassava canopy with or without a sprayhood at 7 to 8 weeks after planting cassava, indicating that Monsoon is suitable for post-emergence weed control in cassava and a potential replacement for Paraquat.
+"
+
+issues <- "
+	No treatment legend in deposit, so herbicide treatments cannot be assigned to codes 1-8 (herbicide_product omitted).
+	Some observation dates parse to January 2020 (m/d/y column) despite 8-15 WAP; kept as parsed.
+"
+
+notes <- "
+	2020 on-station Bayer Monsoon trials (IITA, Ijaye, Ago-Owu, Onne; cassava harvested 2021); supersedes rejected duplicate doi:10.25502/4kkc-7m70/d (which lacks cassava harvest files).
+	Cassava harvest from cassava-harvest-monocrop.csv (includes intercrop rows); maize Gyieldtha -> kg/ha with Perc_mc; fwy_stems up to 25.5 t/ha kept.
+	Onne lacks cassava harvest and Ago-Owu lacks intercrop maize harvest; net plot area from NetPltm2 (19.2 m2).
+	Weed efficacy (%), weed dry biomass (g/m2 x10 -> kg/ha; total mapped to weed_biomass), sprout/maize stands, and species densities stored in long (DAP = WAP * 7).
+	Station coordinates assigned for IITA, Ijaye, Ago-Owu, and Onne (geo_from_source = FALSE, geo_uncertainty = 2000 m; CKAN coverage point unused).
+	MISSING
+	Crop injury, fertilizer, variety, irrigated, planting_date, and raw coordinates are not reported.
+	NOT PROCESSED
+	cassava-harvest-intercrop.csv (duplicates intercrop rows in monocrop file); TrtNo, Id/ID, BdRtWttha, per-plot counts/weights (per-ha used).
+	Row sprout counts, quadrat counts, maize subsample weights/StGraintha/GrainsMC, dictionary.
 "
 
 	uri <- "doi:10.25502/drav-rw21"
@@ -166,8 +145,8 @@ Monsoon Active [foramsulfuron-sodium + thiecarbazone-methyl + cyprosulfamide ] w
 		kcas$fwy_stems <- num(cas$StmWttha) * 1000
 		kcas$plant_density <- num(cas$NoPltha)
 		kcas$stem_density <- num(cas$NoStemha)
-		kcas$marketable_root_density_ <- num(cas$NoOkRtha)
-		kcas$damaged_root_density_ <- num(cas$NoBdRtha)
+		kcas$marketable_root_density <- num(cas$NoOkRtha)
+		kcas$damaged_root_density <- num(cas$NoBdRtha)
 		kcas$plot_area <- num(cas$NetPltm2)
 		kcas$harvest_date <- parse_dates(cas$HarvestDate)
 		key_list <- c(list(kcas), key_list)
@@ -190,13 +169,13 @@ Monsoon Active [foramsulfuron-sodium + thiecarbazone-methyl + cyprosulfamide ] w
 	if (is.null(kcas)) {
 		yld <- data.frame(location = character(), system = character(), plot_id = character(),
 			yield = numeric(), yield_marketable = numeric(), fwy_stems = numeric(),
-			plant_density = numeric(), stem_density = numeric(), marketable_root_density_ = numeric(),
-			damaged_root_density_ = numeric(), plot_area = numeric(), harvest_date = character()
+			plant_density = numeric(), stem_density = numeric(), marketable_root_density = numeric(),
+			damaged_root_density = numeric(), plot_area = numeric(), harvest_date = character()
 		)
 	} else {
 		yld <- kcas[!is.na(kcas$plot_id) & kcas$plot_id != "",
 			c("location", "system", "plot_id", "yield", "yield_marketable", "fwy_stems", "plant_density",
-				"stem_density", "marketable_root_density_", "damaged_root_density_", "plot_area", "harvest_date")]
+				"stem_density", "marketable_root_density", "damaged_root_density", "plot_area", "harvest_date")]
 	}
 	mzv <- kmz[!is.na(kmz$plot_id) & kmz$plot_id != "",
 		c("location", "system", "plot_id", "mz_yield", "mz_moisture", "mz_density", "mz_residue", "mz_harvest")]
@@ -233,8 +212,8 @@ Monsoon Active [foramsulfuron-sodium + thiecarbazone-methyl + cyprosulfamide ] w
 	mzrows$fwy_stems <- NA_real_
 	mzrows$stem_density <- NA_real_
 	mzrows$yield_marketable <- NA_real_
-	mzrows$marketable_root_density_ <- NA_real_
-	mzrows$damaged_root_density_ <- NA_real_
+	mzrows$marketable_root_density <- NA_real_
+	mzrows$damaged_root_density <- NA_real_
 	mzrows$harvest_date <- mzrows$mz_harvest
 	d$yield_moisture <- NA_real_
 	d$dmy_residue <- NA_real_
@@ -245,7 +224,7 @@ Monsoon Active [foramsulfuron-sodium + thiecarbazone-methyl + cyprosulfamide ] w
 	d$trial_id <- paste(d$location, d$system, "2020", sep = "_")
 	d$system <- NULL
 	d$record_id <- as.integer(seq_len(nrow(d)))
-	for (nm in c("yield_marketable", "fwy_stems", "stem_density", "marketable_root_density_", "damaged_root_density_", "plot_area", "dmy_residue")) {
+	for (nm in c("yield_marketable", "fwy_stems", "stem_density", "marketable_root_density", "damaged_root_density", "plot_area", "dmy_residue")) {
 		if (nm %in% names(d) && all(is.na(d[[nm]]))) d[[nm]] <- NULL
 	}
 
@@ -257,16 +236,16 @@ Monsoon Active [foramsulfuron-sodium + thiecarbazone-methyl + cyprosulfamide ] w
 			plot_key = paste(k$location, k$system, k$plot_id, sep = "|")[ok],
 			DAP = as.integer(wap * 7)[ok],
 			date = parse_dates(colv(r, c("Date", "HarvestDate")))[ok],
-			weed_control_ = if (sprout) num(colv(r, "WCRTotal"))[ok] else rep(NA_real_, sum(ok)),
-			weed_control_broadleaf_ = if (sprout) num(colv(r, "WCRBL"))[ok] else rep(NA_real_, sum(ok)),
-			weed_control_grass_ = if (sprout) num(colv(r, "WCRGR"))[ok] else rep(NA_real_, sum(ok)),
-			weed_control_sedge_ = if (sprout) num(colv(r, "WCRSG"))[ok] else rep(NA_real_, sum(ok)),
-			sprout_density_ = if (sprout) num(colv(r, "CaSprtha"))[ok] else rep(NA_real_, sum(ok)),
-			maize_density_ = if (maize) num(colv(r, "MzCntha"))[ok] else rep(NA_real_, sum(ok)),
-			weed_dmy_broadleaf_ = if (!sprout && !maize) num(colv(r, "BLBiogm2"))[ok] * 10 else rep(NA_real_, sum(ok)),
-			weed_dmy_grass_ = if (!sprout && !maize) num(colv(r, "GrBiogm2"))[ok] * 10 else rep(NA_real_, sum(ok)),
-			weed_dmy_sedge_ = if (!sprout && !maize) num(colv(r, "SgBiogm2"))[ok] * 10 else rep(NA_real_, sum(ok)),
-			weed_dmy_ = if (!sprout && !maize) num(colv(r, "TBiogm2"))[ok] * 10 else rep(NA_real_, sum(ok))
+			weed_control = if (sprout) num(colv(r, "WCRTotal"))[ok] else rep(NA_real_, sum(ok)),
+			weed_control_broadleaf = if (sprout) num(colv(r, "WCRBL"))[ok] else rep(NA_real_, sum(ok)),
+			weed_control_grass = if (sprout) num(colv(r, "WCRGR"))[ok] else rep(NA_real_, sum(ok)),
+			weed_control_sedge = if (sprout) num(colv(r, "WCRSG"))[ok] else rep(NA_real_, sum(ok)),
+			sprout_density = if (sprout) num(colv(r, "CaSprtha"))[ok] else rep(NA_real_, sum(ok)),
+			maize_density = if (maize) num(colv(r, "MzCntha"))[ok] else rep(NA_real_, sum(ok)),
+			weed_dmy_broadleaf = if (!sprout && !maize) num(colv(r, "BLBiogm2"))[ok] * 10 else rep(NA_real_, sum(ok)),
+			weed_dmy_grass = if (!sprout && !maize) num(colv(r, "GrBiogm2"))[ok] * 10 else rep(NA_real_, sum(ok)),
+			weed_dmy_sedge = if (!sprout && !maize) num(colv(r, "SgBiogm2"))[ok] * 10 else rep(NA_real_, sum(ok)),
+			weed_biomass = if (!sprout && !maize) num(colv(r, "TBiogm2"))[ok] * 10 else rep(NA_real_, sum(ok))
 		)
 	}
 	blocks <- list(
@@ -307,13 +286,13 @@ Monsoon Active [foramsulfuron-sodium + thiecarbazone-methyl + cyprosulfamide ] w
 	}
 	sp <- do.call(rbind, sp_pieces)
 	dlong <- carobiner::bindr(plot_long, sp)
-	mcols <- c("weed_control_", "weed_control_broadleaf_", "weed_control_grass_", "weed_control_sedge_",
-		"sprout_density_", "maize_density_", "weed_dmy_broadleaf_", "weed_dmy_grass_", "weed_dmy_sedge_", "weed_dmy_", "weed_density")
+	mcols <- c("weed_control", "weed_control_broadleaf", "weed_control_grass", "weed_control_sedge",
+		"sprout_density", "maize_density", "weed_dmy_broadleaf", "weed_dmy_grass", "weed_dmy_sedge", "weed_biomass", "weed_density")
 	dlong <- dlong[rowSums(!is.na(dlong[, mcols])) > 0, ]
 	cas_key <- d[d$crop == "cassava", c("plot_key", "record_id")]
 	dlong <- merge(dlong, cas_key, by = "plot_key", all.x = TRUE)
 	dlong$plot_key <- NULL
 	d$plot_key <- NULL
 
-	carobiner::write_files(path, meta, d, long = dlong)
+	carobiner::write_files(path, meta, d, long = dlong, issues = issues, notes = notes)
 }

@@ -1,13 +1,13 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# mineral_fert_amount (including SSP and urea) is scaled directly to P_fertilizer/N_fertilizer without converting product kg to elemental nutrient, causing very high P rates (up to ~400 kg/ha).
-
-
 carob_script <- function(path){
 
 "N2Africa was aimed at increasing biological nitrogen fixation and productivity of grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings which was aimed at increasing soil fertility.The trails were conducted in 11 African countries"
+
+issues <- "
+	mineral_fert_amount (including SSP and urea) is scaled directly to P_fertilizer/N_fertilizer without converting product kg to elemental nutrient, causing very high P rates (up to ~400 kg/ha).
+"
 
 	uri <- "doi:10.25502/dn04-c035"
 	group <- "agronomy"
@@ -194,5 +194,5 @@ carob_script <- function(path){
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(path=path, meta, d)
+	carobiner::write_files(path=path, meta, d, issues=issues)
 }

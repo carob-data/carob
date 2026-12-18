@@ -1,38 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm cowpea, soybean and groundnut plots in northern Ghana, 2012.
-# Yield = crop_1_weight_grain_kg / crop_1_area_harvested_m2 * 10000. Shelled grain (unshelled N) is seed; unshelled Y is pod. Groundnut with unshelled N is seed.
-# Mineral amount is kg product on the harvested plot. A single TSP product uses terminag P fraction 19.23%, and N and K of TSP are 0. Mixtures (TSP with urea, MOP/K, or sulphate) keep the product names and do not split one amount into nutrients.
-# Amount 0, or type nil/none/no, is 0 N, P and K.
-# About 2.3 kg TSP on a 20 m2 harvested area is about 221 kg P/ha. The farm-level plot_size is often 150 m2 and would give about 30 kg P/ha. The plot-level harvested area was used because the amount is recorded per plot. This needs checking.
-# GPS values are kept. geo_from_source is TRUE where both coordinates are present.
-# cyperdicot in the organic-fertilizer column is a pesticide and was not treated as organic matter.
-
-## ISSUES
-# Which area the fertilizer amount refers to is unresolved (harvested subplot versus farm plot_size). See NOTES.
-# Eight grain weights are above 100 kg (maximum 2694) and yields from those rows are not credible.
-# sector_ward mixes region names (Northern, Upper East, Upper West) and local codes. It was not stored as adm3. District spellings are not reconciled to GADM.
-# plot_treatment contains many free-text codes and Excel #NAME? values (set to NA).
-# Season value "2012" is a year rather than a terminag season name and was omitted (planting_date holds the year).
-# Yield moisture and irrigation were not recorded.
-
-## NOT PROCESSED
-# a_family_composition.csv, a_livestock.csv: household composition and livestock.
-# a_inputs.csv: input, quantity, price, cash_or_credit for household purchases.
-# a_general.csv: age, education, labour, farm size, legume flags.
-# b_info_site_1.csv: fertility scores.
-# b_info_site_2.csv: previous-season fertilizer and inoculant text; previous crops that are not a single crop name.
-# c_use_of_package_1.csv: farm plot_size (see ISSUES; not used as the plot area).
-# c_use_of_package_3.csv: inoculant source and storage. cyperdicot amount.
-# c_use_of_package_4.csv: germination and the second plot_treatment string (crop_2 is empty).
-# d_cropping_calendar.csv: weeding dates and fertilizer comments.
-# f_treatments.csv: what the farmer says they learned.
-# g_farmer_assessment.csv: relative scores.
-# variable_definitions.csv: dictionary. The "yield" field there is a relative score.
-
-
 carob_script <- function(path) {
 
 "
@@ -41,6 +9,24 @@ N2Africa farm monitoring - Ghana, 2012
 N2Africa is to contribute to increasing biological nitrogen fixation and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project.
 
 The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries.
+"
+
+issues <- "
+	Unresolved whether mineral_fert_amount applies to harvested subplot (~20 m2 -> ~221 kg P/ha) or farm plot_size (~150 m2 -> ~30 kg P/ha); harvested area used.
+	Eight grain weights exceed 100 kg (up to 2694 kg), giving implausible yields; kept as recorded.
+	39 of 318 farms lack GPS coordinates (left NA); district spellings are not reconciled to GADM.
+"
+
+notes <- "
+	N2Africa on-farm cowpea, soybean, and groundnut monitoring in northern Ghana, 2012.
+	TSP converted at 19.23% P; mixed products (TSP with urea/KCl/S) keep fertilizer_type without splitting one amount into N/P/K.
+	\"cyperdicot\" (pesticide) in organic fertilizer column mapped to \"none\"; Excel \"#NAME?\" in plot_treatment set NA; season \"2012\" omitted (planting_date holds year).
+	GPS zeros set to NA; sector_ward mixes region names and local codes so not mapped to adm3.
+	MISSING
+	yield_moisture and irrigated are not reported.
+	NOT PROCESSED
+	a_family_composition.csv, a_livestock.csv, a_inputs.csv, b_info_site_1.csv, c_use_of_package_1.csv (farm plot_size), c_use_of_package_3.csv.
+	f_treatments.csv, g_farmer_assessment.csv; household fields in a_general.csv, secondary crops/dates, germination in c_use_of_package_4.csv.
 "
 
 	uri <- "doi:10.25502/hqss-2192/d"
@@ -221,7 +207,5 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	d$fert_kg <- NULL
 	d$OM_kg <- NULL
 
-	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
-	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

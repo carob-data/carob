@@ -1,17 +1,18 @@
 # R script for "carob"
 
-## ISSUES
-# Incomplete design: "maize-Gliricidia/50% fertilizer" has no matching sole-maize 50% fertilizer treatment.
-
-## NOTES
-# Station coordinates converted from DMS reported in Sileshi et al. 2012 (Makoka: 15°30' S, 35°15' E; Msekera: 13°39' S, 32°34' E).
-
-
 carob_script <- function(path) {
 
 "Sileshi, G.W., Debusho, L.K. and Akinnifesi, F.K. (2012), Can Integration of Legume Trees Increase Yield Stability in Rainfed Maize Cropping Systems in Southern Africa?. Agronomy Journal, 104: 1392-1398. doi:10.2134/agronj2012.0063
 
 Growing maize (Zea mays) in association with legume tree in agroforestry arrangements has been shown to increase yields in many parts of sub-Saharan Africa (SSA). However, the stability of crop yields has not been critically analyzed in the various cropping systems that integrate leguminous trees. The objective of this analysis was to compare yield stability in improved cropping systems, namely maize-Gliricidia (Gliricidia sepium) intercropping and fertilized monoculture maize, with the de facto practice of resource-poor farmers who grow maize continuously without any external input. Yield stability was determined for three long-term field trials (12-13 consecutive years) conducted at Makoka Research Station in southern Malawi and Msekera Research Station in eastern Zambia. At Makoka, the most stable yield was recorded in maize-Gliricidia intercrops. Average yield was highest in maize-Gliricidia intercropping amended with 50% of the recommended N and P fertilizer, and this was comparable with yield recorded in monoculture maize that received inorganic fertilizer. On the two sites at Msekera, the highest yield was recorded in fertilized monoculture maize followed by maize-Gliricidia intercrops. However, yields were more stable in maize-Gliricidia intercropping compared to fertilized maize on both sites at Msekera. It is concluded that maize yields remain more stable in maize-Gliricidia intercropping than in fertilized maize monoculture in the longterm although average yields may be higher with full fertilization.
+"
+
+issues <- "
+	Incomplete design: \"maize-Gliricidia/50% fertilizer\" has no matching sole-maize 50% fertilizer treatment.
+"
+
+notes <- "
+	Station coordinates converted from DMS reported in Sileshi et al. 2012 (Makoka: 15°30' S, 35°15' E; Msekera: 13°39' S, 32°34' E).
 "
 
 	uri <- "doi:10.34725/DVN/25746"
@@ -125,6 +126,6 @@ Growing maize (Zea mays) in association with legume tree in agroforestry arrange
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }
 

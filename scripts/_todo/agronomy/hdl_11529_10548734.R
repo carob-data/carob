@@ -1,25 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm and station wheat nitrogen-rate trials in Guanajuato for a GreenSeeker calibration, seasons 2009-10 through 2012-13. The title names Guanajuato.
-# N at planting is kg N/ha. A trailing N on codes such as 0N is the nutrient label. 0N is 0 kg N/ha.
-# Yield is already kg/ha. The 2009-2012 sheets are at 12% moisture and the 2012-2013 sheet is at 14%.
-# Latitude and longitude in the file are integer degrees. Longitude is unsigned; Guanajuato is west of Greenwich, so it is stored negative.
-# Conservation tillage is stored as reduced tillage. Direct planting is stored as none (no tillage).
-# NDVI readings are repeated through the season and kept in the long table.
-
-## ISSUES
-# Several plots have no yield. Sites with source coordinates share coarse integer-degree values; missing coordinates (e.g. Zempoala) are imputed with approximate municipality centroids (geo_from_source = FALSE).
-# Phosphorus and potassium are not in the workbook.
-
-## NOT PROCESSED
-# algorithm Wheat-Guanajuato.xlsx and the Curated data sheet are the calibration calculations, not the plot records.
-# Phenology codes next to each NDVI date. Many cells are a dash, and the stage list is not defined.
-# Planting method and the pre-plant irrigation date, other than using that date to mark the crop as irrigated.
-# Meta data sheet.
-
-
 carob_script <- function(path) {
 
 "
@@ -27,6 +8,15 @@ wheat experiment with increasing rates of nitrogen to develop a calibration for 
 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Guanajuato.
 "
+
+	notes <- "
+	On-farm and station wheat N-rate trials in Guanajuato, Mexico (2009-13); several plots have blank yield in raw sheets.
+	Source coordinates are coarse integer degrees (unsigned longitude stored west); missing sites (e.g. Zempoala) use municipality centroids.
+	Yield is kg/ha (12% moisture in 2009-12, 14% in 2012-13); trailing N stripped (0N -> 0); NDVI stored in long table.
+	Conservation tillage mapped to reduced tillage; direct planting mapped to none.
+	MISSING: P_fertilizer, K_fertilizer, harvest_date (not reported in workbook).
+	NOT PROCESSED: algorithm Wheat-Guanajuato.xlsx, Curated data sheet, undefined phenology codes, planting method, pre-plant irrigation date, Meta data sheet.
+	"
 
 	uri <- "hdl:11529/10548734"
 	group <- "agronomy"
@@ -175,5 +165,5 @@ This experiments were established with different rates of nitrogen in order to g
 
 	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
 	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
-	carobiner::write_files(path, meta, d, long=lng)
+	carobiner::write_files(path, meta, d, long=lng, notes=notes)
 }

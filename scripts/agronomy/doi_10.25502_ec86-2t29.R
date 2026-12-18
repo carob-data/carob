@@ -1,14 +1,15 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Yield is computed using an assumed 2 m plot length because harvested plot length is not reported.
-# Clarify the intercropping with banana situation.
-
 carob_script <- function(path) {
   
 "N2Africa is to contribute to increasing biological nitrogen fixation and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project."
   
+issues <- "
+	Yield is computed using an assumed 2 m plot length because harvested plot length is not reported.
+	Clarify the intercropping with banana situation.
+"
+
   uri <- "doi:10.25502/ec86-2t29"
   group <- "agronomy"
   
@@ -117,5 +118,5 @@ carob_script <- function(path) {
 	dd$yield_isfresh <- as.numeric(NA) #needs to be checked
 	dd$yield_moisture <- as.numeric(NA) #needs to be checked
 
-  carobiner::write_files(meta, dd, path=path)
+  carobiner::write_files(meta, dd, path=path, issues=issues)
 }

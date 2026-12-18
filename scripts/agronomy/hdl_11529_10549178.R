@@ -1,9 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Nkhotakota and Balaka each have three publication sites, so those coordinates were not merged on district.
-
 carob_script <- function(path) {
 
 "Replication Data for: Understanding the interactions of genotype with environment and management (G×E×M) to maize productivity in conservation agriculture systems of Malawi
@@ -11,6 +8,10 @@ carob_script <- function(path) {
 The database consists of data collected over seven seasons to evaluate maize productivity among smallholder farmers in Malawi, focusing on the performance of various maize genotypes under distinct management practices.
 The key objectives of the study included assessing the interactions between genotype (G), environment (E), and management (M) to optimize maize production amid climatic variability and soil fertility challenges."
 
+
+issues <- "
+	Nkhotakota and Balaka each have three publication sites, so those coordinates were not merged on district.
+"
 
 	uri <- "hdl:11529/10549178"
 	group <- "agronomy"
@@ -81,5 +82,5 @@ The key objectives of the study included assessing the interactions between geno
 	d$lime <- as.numeric(NA)
 	d$yield_moisture <- 12.5
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }

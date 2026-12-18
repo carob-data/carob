@@ -1,33 +1,21 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-farm long-term aman rice trials in Malda, West Bengal, 2014-2017.
-# The site sheet puts West Bengal in the Country cell. The title names Malda-West Bengal, so the country is India and West Bengal is adm1.
-# Aman rice 2017-Manikchak- Malda.xlsx is not the standard field book. Yield in that file is q/ha (1 q = 100 kg). Its fertilizer grades increment by one across rows and are not used.
-# Grain yield is t/ha, stored as kg/ha. The sheet is the SRFSI air-dry grain calculation. yield_isfresh is FALSE.
-# P2O5.kg.ha is oxide and is divided by 2.29. K2O.kg.ha is oxide and is divided by 1.2051.
-# Zinc sulfate is not stored, because the hydrate is not stated.
-# The same site and treatment can be entered twice. Those rows are kept as separate plots.
-# Row spacing 0 is empty. A harvest date after the 2018-06-05 publication date is not stored.
-# Negative anthesis and maturity values are Excel dates stored in the days columns. They are not kept.
-# The standard workbooks use the sheet "14 - Grain Harvest ".
-
-## ISSUES
-
-## NOT PROCESSED
-# Irrigation, ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, and fertilizer product names.
-# Farmer names.
-# Daily rainfall sheets.
-# ZnSO4.kg.ha, because the hydrate is not stated.
-
-
 carob_script <- function(path) {
 
 "
 1.8-Kharif (summer) rice-all nodes-Long term (LT) trial-Malda-West Bengal
 
 Farmers' participatory researcher-managed long-term trials of aman rice in Malda, West Bengal, India.
+"
+
+	notes <- "
+	On-farm SRFSI long-term aman rice trials in Malda, West Bengal, India (2014-2017); site header \"West Bengal\" mapped to India / adm1 West Bengal.
+	Standard workbooks: air-dry yield t/ha x 1000 -> kg/ha; P2O5 / 2.29, K2O / 1.2051; irrigation ha-cm x 10 -> mm; daily rainfall in wth.
+	Manikchak 2017 uses non-standard layout (yield q/ha x 100 -> kg/ha; auto-incremented fertilizer grades omitted).
+	Row spacing < 1, negative anthesis/maturity DAS (Excel date artifacts), and harvest dates after 2018-06-05 set NA; Malda/Manikchak centroids assigned (geo_from_source = FALSE).
+	NOT PROCESSED
+	Ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, fertilizer product names, farmer names, and ZnSO4.kg.ha (hydrate unstated).
 "
 
 	uri <- "hdl:11529/10547962"
@@ -379,5 +367,5 @@ Farmers' participatory researcher-managed long-term trials of aman rice in Malda
 	d$geo_uncertainty <- 15000
 	d$geo_source <- "gazetteer"
 	wth <- read_rain(ff, "India", "West Bengal", "Malda", 25.011, 88.141)
-	carobiner::write_files(path, meta, d, wth=wth)
+	carobiner::write_files(path, meta, d, wth=wth, notes=notes)
 }

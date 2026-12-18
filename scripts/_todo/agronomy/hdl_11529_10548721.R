@@ -1,27 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Yield is already kg/ha at 14% moisture. Nitrogen is the planting rate in the plot table.
-# Each Data sheet is one site. Planting date, variety, tillage, and irrigation come from the matching column of Variable Description.
-# A rainfed or Rainfull irrigation cell is stored as not irrigated. A date in that cell is an irrigation date.
-# Nitrogen is the Total N column. N at planting is a separate column and is not added again.
-# One NDVI header is 26/08/203. That year is not usable, so that reading is left out.
-# Harvest population in plants/m2 is stored as plants/ha.
-# NDVI header cells are Excel serials or calendar dates.
-# The title names Quintana Roo and the sheets name Othón P. Blanco; country is Mexico, adm1 is Quintana Roo, and approximate municipality coordinates are imputed with geo_from_source = FALSE.
-
-## ISSUES
-# Coordinates are approximate for Othón P. Blanco, Quintana Roo (geo_from_source = FALSE).
-# Elemental phosphorus is not stored. The variable description gives product rates, not a P2O5 percentage.
-
-## NOT PROCESSED
-# Map sheet and Wheather sheet.
-# Phenology stage names.
-# Phosphorus rows name a product and a kg/ha rate (triple superphosphate and diammonium phosphate) but not the P2O5 percentage, so elemental P is not calculated.
-# Potassium is not in the variable description.
-
-
 carob_script <- function(path) {
 
 "
@@ -29,6 +8,14 @@ Maize experiment with increasing rates of nitrogen to develop a calibration for 
 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Quintana Roo.
 "
+
+	notes <- "
+	Maize N-rate trials for GreenSeeker calibration in Othon P. Blanco, Quintana Roo (2013); approximate municipality centroid imputed.
+	Yield is kg/ha at 14% moisture; N is Total N; Variable Description records dashes for P and K (stored as 0 kg/ha).
+	Unusable NDVI header date 26/08/203 dropped; valid NDVI readings stored in long table; daily temperatures stored in wth.
+	MISSING: harvest_date (not reported in workbook).
+	NOT PROCESSED: map sheet and phenology stage names.
+	"
 
 	uri <- "hdl:11529/10548721"
 	group <- "agronomy"
@@ -241,7 +228,9 @@ This experiments were established with different rates of nitrogen in order to g
 				planting = getv(j + 2, "Planting Date"),
 				variety = getv(j + 2, "Hibrid/Company"),
 				tillage = getv(j + 2, "Tillage"),
-				irrigation = getv(j + 2, irr_lab)
+				irrigation = getv(j + 2, irr_lab),
+				P_fertilizer = if (trimws(as.character(r1[grep("phosphorus", labs, ignore.case=TRUE)[1], j + 2])) %in% c("-", "–")) 0 else NA_real_,
+				K_fertilizer = if (trimws(as.character(r1[grep("potassium", labs, ignore.case=TRUE)[1], j + 2])) %in% c("-", "–")) 0 else NA_real_
 			)
 		}
 		out
@@ -327,6 +316,8 @@ This experiments were established with different rates of nitrogen in order to g
 				rep = as.integer(num(r[[which(hdr == "Rep")[1]]])),
 				treatment = as.character(n_fert),
 				N_fertilizer = n_fert,
+				P_fertilizer = if (is.null(meta_s)) NA_real_ else meta_s$P_fertilizer,
+				K_fertilizer = if (is.null(meta_s)) NA_real_ else meta_s$K_fertilizer,
 				plot_area = if (length(p_col) == 0) NA_real_ else num(r[[p_col[1]]]),
 				plant_density = pop,
 				yield = num(r[[y_col]]),
@@ -365,5 +356,5 @@ This experiments were established with different rates of nitrogen in order to g
 	d$geo_uncertainty <- 10000
 	d$geo_source <- "gazetteer"
 	wth <- read_gs_wth(ff, "Quintana Roo", "Othon P. Blanco", 18.5, -88.3, function(loc, dlat, dlon) c(dlat, dlon))
-	if (is.null(wth)) carobiner::write_files(path, meta, d, long=long) else carobiner::write_files(path, meta, d, long=long, wth=wth)
+	if (is.null(wth)) carobiner::write_files(path, meta, d, long=long, notes=notes) else carobiner::write_files(path, meta, d, long=long, wth=wth, notes=notes)
 }

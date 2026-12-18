@@ -1,22 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Nitrogen rates are the planting application in Data-Muna. Yield is already kg/ha at 14% moisture.
-# Phosphorus is 70 kg/ha P2O5 on every plot in the variable description, stored as elemental P.
-# The potassium rate in that sheet is a dash, stored as 0.
-# NDVI columns are repeated dates and are kept in the long table. One NDVI header date is before planting.
-
-# The title names Yucatán and the sheet names Muna; country is Mexico, adm1 is Yucatán, and approximate coordinates for Muna are imputed with geo_from_source = FALSE.
-
-## ISSUES
-# Coordinates are approximate for Muna, Yucatán (geo_from_source = FALSE).
-# One NDVI column is dated before the planting date recorded in the variable description.
-## NOT PROCESSED
-# Map sheet plot layout.
-# Phenology stage dates in the variable description.
-
-
 carob_script <- function(path) {
 
 "
@@ -24,6 +8,14 @@ Maize experiment with increasing rates of nitrogen to develop a calibration for 
 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Yucatan.
 "
+
+	notes <- "
+	Maize N-rate trial for GreenSeeker calibration at Muna, Yucatan (2012-13); approximate municipality centroid imputed.
+	Yield is kg/ha at 14% moisture; 70 kg/ha P2O5 converted to elemental P; potassium dash stored as 0.
+	Final NDVI column dated 2012-01-06 (following Nov-Dec 2012 readings after 2012-10-27 planting) corrected for year-rollover typo to 2013-01-06.
+	MISSING: harvest_date (not reported in workbook).
+	NOT PROCESSED: map sheet plot layout and phenology stage dates in Variable Description.
+	"
 
 	uri <- "hdl:11529/10548720"
 	group <- "agronomy"
@@ -105,6 +97,8 @@ This experiments were established with different rates of nitrogen in order to g
 
 	ndvi_cols <- which(hdr == "NDVI")
 	ndvi_dates <- excel_date(unit[ndvi_cols])
+	# Last NDVI date after Dec 2012 readings (planting 2012-10-27) has year-rollover typo 2012-01-06 -> 2013-01-06
+	ndvi_dates[ndvi_dates == "2012-01-06"] <- "2013-01-06"
 	long <- NULL
 	for (i in seq_along(ndvi_cols)) {
 		x <- data.frame(
@@ -118,5 +112,5 @@ This experiments were established with different rates of nitrogen in order to g
 
 	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
 	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
-	carobiner::write_files(path, meta, d, long=long)
+	carobiner::write_files(path, meta, d, long=long, notes=notes)
 }

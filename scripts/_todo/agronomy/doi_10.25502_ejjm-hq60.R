@@ -1,17 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Harvested plot area not recorded; grain weights are kg/plot so yield kg/ha cannot be computed.
-# Fertilizer product amounts not recorded (only type); N/P/K omitted.
-# GPS often 1 decimal degree; 538 records missing coordinates. One Uganda row with Ethiopian coordinates (7.7, 37.0) and blank farm_id/place had its coordinates set to NA; one NA-country row at (-3.3, 37.5) assigned to Tanzania.
-# Plot 1/2/3 assumed n2africa / own_legume / control (variable_definitions plot index).
-# farm_id is often NOT_KNOWN; trial_id uses farm_id_correction when present.
-
 ## NEW VARIABLES
-# plot_type_: experimental plot category ("n2africa", "own_legume", or "control")
-# grain_weight_plot_ (kg): shelled grain harvested from the plot (area unknown)
-# seed_amount_plot_ (kg): seed planted in the plot (area unknown)
+# plot_type: experimental plot category ("n2africa", "own_legume", or "control")
+# grain_weight_plot: shelled grain harvested from the plot (kg; area unknown)
+# seed_amount_plot: seed planted in the plot (kg; area unknown)
 
 
 carob_script <- function(path) {
@@ -24,6 +17,19 @@ N2Africa is to contribute to increasing biological nitrogen fixation and product
 The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries.
 "
 
+issues <- "
+	Harvested plot area is not recorded; grain weights kept as grain_weight_plot (kg/plot) rather than kg/ha.
+	538 records lack coordinates (left NA) and recorded GPS values are often rounded to 1 decimal degree.
+"
+
+notes <- "
+	N2Africa focal adapt on-farm trials, 2015; plots 1/2/3 mapped to n2africa, own_legume, control (per variable_definitions).
+	trial_id uses farm_id_correction when present (farm_id is often NOT_KNOWN); plots with neither grain nor seed dropped as unplanted.
+	One Uganda row with Ethiopian coordinates (7.7, 37.0) set to NA coordinates; one NA-country row at (-3.3, 37.5) assigned to Tanzania.
+	MISSING
+	plot_area, fertilizer amounts (only type reported; N/P/K omitted), yield_moisture, and harvest_date are not reported.
+"
+
 	uri <- "doi:10.25502/ejjm-hq60"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -34,8 +40,8 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 		project = "N2Africa",
 		design = "on-farm demonstration: N2Africa plot, farmer legume plot, control",
 		data_type = "on-farm experiment",
-		treatment_vars = "plot_type_;inoculated;fertilizer_type",
-		response_vars = "grain_weight_plot_",
+		treatment_vars = "plot_type;inoculated;fertilizer_type",
+		response_vars = "grain_weight_plot",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -90,30 +96,30 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	# Three experimental plots per farm
 	p1 <- data.frame(
 		treatment = "n2africa",
-		plot_type_ = "n2africa",
+		plot_type = "n2africa",
 		fertilizer_type = r$type_of_fertilizer_n2africa_plot,
 		inoculated = grepl("inoculant", r$inputs_n2a_plot),
 		irrigated = grepl("irrigation", r$inputs_n2a_plot),
-		grain_weight_plot_ = r$grain_weight_crop_1_plot_1_kg,
-		seed_amount_plot_ = r$amount_of_seed_planted_crop_1_plot_1_kg
+		grain_weight_plot = r$grain_weight_crop_1_plot_1_kg,
+		seed_amount_plot = r$amount_of_seed_planted_crop_1_plot_1_kg
 	)
 	p2 <- data.frame(
 		treatment = "own_legume",
-		plot_type_ = "own_legume",
+		plot_type = "own_legume",
 		fertilizer_type = r$type_of_fertilizer_own_legume_plot,
 		inoculated = grepl("inoculant", r$inputs_own_legume_plot),
 		irrigated = grepl("irrigation", r$inputs_own_legume_plot),
-		grain_weight_plot_ = r$grain_weight_crop_1_plot_2_kg,
-		seed_amount_plot_ = r$amount_of_seed_planted_crop_1_plot_2_kg
+		grain_weight_plot = r$grain_weight_crop_1_plot_2_kg,
+		seed_amount_plot = r$amount_of_seed_planted_crop_1_plot_2_kg
 	)
 	p3 <- data.frame(
 		treatment = "control",
-		plot_type_ = "control",
+		plot_type = "control",
 		fertilizer_type = r$type_of_fertilizer_control_plot,
 		inoculated = grepl("inoculant", r$inputs_control_plot),
 		irrigated = grepl("irrigation", r$inputs_control_plot),
-		grain_weight_plot_ = r$grain_weight_crop_1_plot_3_kg,
-		seed_amount_plot_ = r$amount_of_seed_planted_crop_1_plot_3_kg
+		grain_weight_plot = r$grain_weight_crop_1_plot_3_kg,
+		seed_amount_plot = r$amount_of_seed_planted_crop_1_plot_3_kg
 	)
 
 	d <- rbind(
@@ -140,11 +146,9 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	d$yield_part[is.na(d$crop)] <- NA
 
 	# Plots with neither grain nor seed were not planted
-	keep <- !is.na(d$grain_weight_plot_) | !is.na(d$seed_amount_plot_)
+	keep <- !is.na(d$grain_weight_plot) | !is.na(d$seed_amount_plot)
 	d <- d[keep, ]
 	d <- unique(d)
 
-	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
-	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

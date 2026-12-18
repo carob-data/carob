@@ -1,15 +1,16 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-## The amounts of fertilizer used are not specified (NPK as a dry bulk blend broadcasted and lime) 
-
 carob_script <- function(path) {
 
 "
 Optimum seeding rate for biomass sorghum in response to harvesting and planting dates in the Mid-Atlantic regions
 
 This dataset includes measurements from a field study evaluating biomass sorghum growth and performance at two sites over three years. The dataset contains dry matter yield (Mg ha⁻¹), plant height (cm), stem diameter (mm), disease severity (%), and lodging severity (%). It also includes biomass yields harvested at different times within the growing season. These data were used in the manuscript to assess the impact of seeding rate on biomass sorghum performance in the Mid-Atlantic region in response to planting date and harvest time.
+"
+
+issues <- "
+	The amounts of fertilizer used are not specified (NPK as a dry bulk blend broadcasted and lime)
 "
 
 	uri <- "doi:10.5061/dryad.jwstqjqnq"
@@ -94,6 +95,6 @@ This dataset includes measurements from a field study evaluating biomass sorghum
 	d$yield_moisture <- 0
 	d$yield_isfresh <- FALSE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }
 

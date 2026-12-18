@@ -1,50 +1,14 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# ICRISAT station trial of rabi sorghum at Patancheru. Destructively sampled plants are averaged to the plot. The long table is averaged within the plot and DAP, so sampling dates stay separate.
-# The wide table is the experiment sheet, with final-harvest total-crop measurements joined on plot and plant and then averaged to the plot. Weather is passed separately.
-# Plant density in the sheet is plants/m2 and is stored as plants/ha. Row spacing stays in cm.
-# A fertilizer grade in the sheet is N-P2O5-K2O. Elemental P is P2O5/2.29 and K is K2O/1.2051. Product amounts are kg/ha. Urea with no grade uses 46% N. DAP with no grade uses the terminag composition (18% N, 20.1% P). Ammonium phosphate with no grade is stored as MAP at the terminag composition (11% N, 26.9% P). K_fertilizer is 0 when only those products were applied.
-# Dates are Excel serials (origin 1899-12-30), a rabi day-of-year (1-366: day >= 180 is the season start year, otherwise the next year), or d-m-yyyy.
-# Harvest index is a fraction in the sheet and is stored as a percent. A 50-grain mass (g) times 20, or a 100-grain mass times 10, is the 1000-seed weight.
-# Biomass columns are not labeled fresh or dry. Harvest index matches grain/total, so grain and biomass are stored as dry matter (yield_isfresh FALSE). Moisture is not in the files and yield_moisture is omitted.
-# Solar radiation is about 6-22 in every year. The 2017-20 descriptions call that MJ/m2, and the older sheets have the same magnitude, so values below 100 are multiplied by 1000 to kJ/m2.
-# Flood, Flooded, Flood Irrigation, Full and Sprinkler are methods, not millimetres. irrigation_amount is omitted when any amount is one of those words. A plot irrigated both by flood and by sprinkler has no irrigation_method, because that variable takes one value.
-# Location PA in the sheet is Patancheru. adm1 Telangana and adm2 Sangareddy are the GADM units for that place; they are not written in the files. Latitude and longitude are copied only when the experiment sheet has numbers.
-# on_farm is FALSE, is_survey is FALSE, crop is sorghum, yield_part is grain, and trial_id is 1. The maturity date is used as the harvest date.
-# stress is drought only for a WS code or the words water stress, or when plot details name that water regime. Well-watered plots are left blank. A treatment that only says Stress is not labeled drought unless plot details say so.
-# Season 2018-19. Treatments are WS HN HD, WW HN HD and WW HN LD. The experiment sheet has no field name and no coordinates.
-# The complete-dataset workbook is not used when the experiment, growth, plot and weather files already exist.
-
-## ISSUES
-# The sheet never says whether biomass is fresh or dry. Dry matter is an assumption from the harvest index, and it should be confirmed.
-# Radiation is assumed to be MJ/m2 before converting to kJ/m2. Confirm for the years whose weather sheet does not name the unit.
-# adm1 and adm2 are not in the files.
-# Plants with no grain weight are kept. Flowering dates outside the terminag range are kept as recorded.
-# Ammonium phosphate has no grade. MAP at 11% N and 26.9% P is an assumption. N is a single rate (68 kg/ha), so the nitrogen contrast is only in the treatment code.
-# The description of plot details calls WW HN HD water stress. The growth description calls it well watered. Drought is set only where the treatment code is WS.
-# The abstract says 18 genotypes. The experiment sheet has 13 distinct variety names.
-# 12 plants have no grain yield. One flowering date is missing. Two flowering_days values exceed 250 (maximum 420).
-
-## NOT PROCESSED
-# Culm splits (Main Plant, Main stem, Tiller 1-3, All tillers, and the MS-, T1-, T2-, T3-, AT-, NT- columns): the same biomass measurements already taken from the total-crop columns.
-# g/plant columns where the matching kg/ha column was used.
-# Field plan: a spatial layout, not the measurements.
-# Soil chemistry sheets inside the complete workbook.
-# Genotype glossary: the variety names used here are already on the experiment sheet.
-# Weather wind, evaporation and sunshine. The 2014-15 wind column is labeled km/h. Julian day repeats the date.
-# Plot-details genotypes that were never sampled in the experiment or growth sheets.
-# Complete dataset workbook: it duplicates the standalone experiment, growth, plot and weather files.
-
 ## NEW VARIABLES
-# water_regime_, N_regime_, density_regime_: explicit factorial treatment levels unpacked from treatment code (when varied)
-# soil_sample_plot_: plot or field-corner label for multi-depth soil moisture (soil_GWC) samples in long table
-# grain_number_: grains per plant, total crop
-# sla_: specific leaf area (cm2/g)
-# panicle_yield_: panicle weight (kg/ha)
-# grain_seq_, stover_seq_, biomass_total_seq_: sequential plant-level grain, stover, and total biomass (kg/ha) in long table
-# Kept only when that sheet has the measurement.
+# water_regime: explicit water-regime treatment level unpacked from treatment code
+# soil_sample_plot: plot or field-corner label for multi-depth soil moisture (soil_GWC) samples in long table
+# sla: specific leaf area (cm2/g)
+# panicle_yield: panicle weight (kg/ha)
+# grain_seq: sequential plant-level grain biomass (kg/ha) in long table
+# stover_seq: sequential plant-level stover biomass (kg/ha) in long table
+# biomass_total_seq: sequential plant-level total biomass (kg/ha) in long table
 
 carob_script <- function(path) {
 
@@ -52,6 +16,22 @@ carob_script <- function(path) {
 Data on multi factorial treatments in Rabi Sorghum for 2018-19 at Patancheru, ICRISAT
 
 Sequential observations of agronomical important traits during cropping season for Rabi Sorghum Crop during 2018 and 2019 season in ICRISAT Patancheru campus research fields. This dataset has the agronomic details of 18 sorghum genotypes. These 18 genotypes were subjected to 3 different treatment combinations which are well-watered high nitrogen high density (WW HN HD), well-watered high nitrogen low density (WW HN LD), water stress high nitrogen high density (WS HN HD). In well-watered treatment all the genotypes were replicated thrice and in water stress treatment plants were replicated 6 times. Plants were sampled at 3 different crop growth stages (6 weeks, booting and at maturity) in all the treatment combinations. At each stage leaf biomass, stem biomass and grain biomass (for the samples at maturity) were measured. All the agronomic practices like irrigation and fertilization, etc are provided. Soil sampling was done before sowing and after harvesting to know the soil moisture. Weather data and field layout are also provided. Four plants were selected in each plot and were observed for 50% flowering. At maturity these 4 plants per plot were harvested and panicles were threshed and total seed weight, 50 seed weight were recorded.
+"
+
+	issues <- "
+	Biomass fresh/dry basis is unstated; dry matter (yield_isfresh = FALSE, yield_moisture = 0) is assumed from harvest index — confirm.
+	Ammonium phosphate has no grade; assumed MAP (11% N, 26.9% P).
+	Plot details description calls WW HN HD water stress while growth description calls it well watered; drought set only for WS.
+	Abstract says 18 genotypes but experiment sheet has 13 distinct varieties; two flowering_days exceed 250 (max 420), kept as recorded.
+"
+
+	notes <- "
+	ICRISAT Patancheru rabi sorghum trial (2018-19; treatments WS HN HD, WW HN HD, WW HN LD; uniform 68 kg N/ha).
+	Assigned ICRISAT Patancheru station coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m) and GADM Telangana/Sangareddy.
+	Destructively sampled final-harvest plants averaged to plot in d; sequential plant observations and multi-depth soil GWC in long; weather srad MJ/m2 -> kJ/m2.
+	Twelve plants without grain yield and 1 without flowering_date kept as recorded.
+	NOT PROCESSED
+	Culm splits (Main stem, Tillers), g/plant columns where kg/ha used, Field plan, Genotype glossary, weather wind/evaporation/sunshine, unsampled plot-details genotypes, duplicate complete workbook.
 "
 
 	# Shared reader for the ICRISAT Patancheru rabi-sorghum multi-factorial series.
@@ -411,7 +391,7 @@ Sequential observations of agronomical important traits during cropping season f
 		}
 		d <- data.frame(
 			plot_id = plot,
-			plant_number_ = plant,
+			plant_number = plant,
 			rep = repn,
 			variety = variety,
 			treatment = treatment,
@@ -579,7 +559,7 @@ Sequential observations of agronomical important traits during cropping season f
 	
 		out <- data.frame(
 			plot_id = id_chr(plot),
-			plant_number_ = plant,
+			plant_number = plant,
 			variety = variety,
 			treatment = treatment,
 			DAP = as.integer(round(das)),
@@ -589,13 +569,13 @@ Sequential observations of agronomical important traits during cropping season f
 			dmy_total = tot,
 			dmy_leaves = leaf,
 			dmy_stems = stem,
-			panicle_yield_ = pan,
+			panicle_yield = pan,
 			LAI = lai,
 			harvest_index = hi,
 			grain50 = g50,
 			grain100 = g100,
-			grain_number_ = gno,
-			sla_ = sla,
+			grain_number = gno,
+			sla = sla,
 			tiller_number = till,
 			density_m2 = dens
 		)
@@ -703,7 +683,7 @@ Sequential observations of agronomical important traits during cropping season f
 				date = dt,
 				depth_top = dp$top[ok],
 				depth_bottom = dp$bot[ok],
-				soil_sample_plot_ = pl,
+				soil_sample_plot = pl,
 				soil_GWC = 100 * (fr[ok] - dr[ok]) / (dr[ok] - cn[ok]),
 				soil_bd = NA_real_
 			))
@@ -728,7 +708,7 @@ Sequential observations of agronomical important traits during cropping season f
 						date = rep(dt_i, sum(ok)),
 						depth_top = dp$top[dcols[ok]],
 						depth_bottom = dp$bot[dcols[ok]],
-						soil_sample_plot_ = rep(pl_i, sum(ok)),
+						soil_sample_plot = rep(pl_i, sum(ok)),
 						soil_GWC = 100 * (fr[ok] - dr[ok]) / (dr[ok] - cn[ok]),
 						soil_bd = NA_real_
 					)
@@ -788,7 +768,7 @@ Sequential observations of agronomical important traits during cropping season f
 							date = cur_date,
 							depth_top = dp$top,
 							depth_bottom = dp$bot,
-							soil_sample_plot_ = cur_plot,
+							soil_sample_plot = cur_plot,
 							soil_GWC = 100 * (fr - dr) / (dr - cn),
 							soil_bd = bd
 						)
@@ -824,21 +804,21 @@ Sequential observations of agronomical important traits during cropping season f
 		# If the sheet never names a harvest, use the last sample that has grain weight.
 		if (!any(is_h)) {
 			okg <- !is.na(g$yield)
-			key <- paste(g$plot_id, g$plant_number_)
+			key <- paste(g$plot_id, g$plant_number)
 			dap <- ifelse(is.na(g$DAP), -1L, g$DAP)
 			dap[!okg] <- -1L
 			is_h <- ave(dap, key, FUN = function(z) z == max(z) & z >= 0) == 1
 		}
 		h <- g[is_h, ]
-		h <- h[order(h$plot_id, h$plant_number_, h$DAP), ]
-		h <- h[!duplicated(paste(h$plot_id, h$plant_number_), fromLast = TRUE), ]
-		meas <- c("yield", "dmy_residue", "dmy_total", "dmy_leaves", "dmy_stems", "panicle_yield_",
-			"LAI", "harvest_index", "seed_weight", "grain_number_", "sla_", "tiller_number")
+		h <- h[order(h$plot_id, h$plant_number, h$DAP), ]
+		h <- h[!duplicated(paste(h$plot_id, h$plant_number), fromLast = TRUE), ]
+		meas <- c("yield", "dmy_residue", "dmy_total", "dmy_leaves", "dmy_stems", "panicle_yield",
+			"LAI", "harvest_index", "seed_weight", "grain_number", "sla", "tiller_number")
 		meas <- meas[meas %in% names(h)]
-		d <- merge(d, h[, c("plot_id", "plant_number_", meas)], by = c("plot_id", "plant_number_"), all.x = TRUE)
+		d <- merge(d, h[, c("plot_id", "plant_number", meas)], by = c("plot_id", "plant_number"), all.x = TRUE)
 	
 		# Keep LAI/sla/leaf/stem dynamics in long; keep final-harvest totals/grain in wide d (no duplicate wide/long columns)
-		drop_d <- intersect(c("dmy_leaves", "dmy_stems", "LAI", "sla_"), names(d))
+		drop_d <- intersect(c("dmy_leaves", "dmy_stems", "LAI", "sla"), names(d))
 		for (v in drop_d) d[[v]] <- NULL
 		for (v in meas) {
 			if (v %in% names(d) && all(is.na(d[[v]]))) d[[v]] <- NULL
@@ -882,7 +862,7 @@ Sequential observations of agronomical important traits during cropping season f
 		# Average destructively sampled final-harvest plants to one wide row per plot (plain vectors, never 1D arrays).
 		mean_by <- function(x, by) {
 			if (!nrow(x)) return(x)
-			if ("plant_number_" %in% names(x)) x$plant_number_ <- NULL
+			if ("plant_number" %in% names(x)) x$plant_number <- NULL
 			if ("record_id" %in% names(x)) x$record_id <- NULL
 			by <- intersect(by, names(x))
 			key <- do.call(paste, c(lapply(by, function(v) ifelse(is.na(x[[v]]), "", as.character(x[[v]]))), list(sep = "\r")))
@@ -946,16 +926,16 @@ Sequential observations of agronomical important traits during cropping season f
 			record_id = d$record_id[match(g$plot_id, d$plot_id)],
 			DAP = g$DAP,
 			growth_stage = g$growth_stage,
-			order = g$plant_number_,
+			order = g$plant_number,
 			dmy_leaves = g$dmy_leaves,
 			dmy_stems = g$dmy_stems,
 			LAI = g$LAI,
-			sla_ = g$sla_,
-			grain_seq_ = g$yield,
-			stover_seq_ = g$dmy_residue,
-			biomass_total_seq_ = g$dmy_total
+			sla = g$sla,
+			grain_seq = g$yield,
+			stover_seq = g$dmy_residue,
+			biomass_total_seq = g$dmy_total
 		)
-		empty_meas <- c("dmy_leaves", "dmy_stems", "LAI", "sla_", "grain_seq_", "stover_seq_", "biomass_total_seq_")
+		empty_meas <- c("dmy_leaves", "dmy_stems", "LAI", "sla", "grain_seq", "stover_seq", "biomass_total_seq")
 		has <- apply(long[, empty_meas, drop = FALSE], 1, function(r) any(!is.na(r)))
 		long <- long[has, , drop = FALSE]
 		for (v in empty_meas) {
@@ -964,7 +944,7 @@ Sequential observations of agronomical important traits during cropping season f
 		if (!is.null(sbd_file) && file.exists(sbd_file)) {
 			sbd <- read_sbd(sbd_file, ex$start_year)
 			if (!is.null(sbd) && nrow(sbd) > 0) {
-				rid_s <- d$record_id[match(id_chr(sbd$soil_sample_plot_), id_chr(d$plot_id))]
+				rid_s <- d$record_id[match(id_chr(sbd$soil_sample_plot), id_chr(d$plot_id))]
 				rid_s[is.na(rid_s)] <- d$record_id[1]
 				sbd$record_id <- rid_s
 				if (all(is.na(sbd$soil_bd))) sbd$soil_bd <- NULL
@@ -1028,9 +1008,9 @@ Sequential observations of agronomical important traits during cropping season f
 	nr[grepl("\\bhn\\b", tr_low)] <- "high"
 	nr[grepl("\\bln\\b", tr_low)] <- "low"
 	tv <- c("variety")
-	if (length(unique(wr[!is.na(wr)])) > 1) { d$water_regime_ <- wr; tv <- c(tv, "water_regime_") }
-	if (length(unique(d$plant_density[!is.na(d$plant_density)])) > 1) tv <- c(tv, "plant_density") else if (length(unique(dr[!is.na(dr)])) > 1) { d$density_regime_ <- dr; tv <- c(tv, "density_regime_") }
-	if (length(unique(round(d$N_fertilizer[!is.na(d$N_fertilizer)], 1))) > 1) tv <- c(tv, "N_fertilizer") else if (length(unique(nr[!is.na(nr)])) > 1) { d$N_regime_ <- nr; tv <- c(tv, "N_regime_") }
+	if (length(unique(wr[!is.na(wr)])) > 1) { d$water_regime <- wr; tv <- c(tv, "water_regime") }
+	if (length(unique(d$plant_density[!is.na(d$plant_density)])) > 1) tv <- c(tv, "plant_density") else if (length(unique(dr[!is.na(dr)])) > 1) { d$density_regime <- dr; tv <- c(tv, "density_regime") }
+	if (length(unique(round(d$N_fertilizer[!is.na(d$N_fertilizer)], 1))) > 1) tv <- c(tv, "N_fertilizer") else if (length(unique(nr[!is.na(nr)])) > 1) { d$N_regime <- nr; tv <- c(tv, "N_regime") }
 	resp <- intersect(c("yield", "dmy_total", "dmy_leaves", "dmy_stems", "dmy_residue", "seed_weight", "harvest_index"), names(d))
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
@@ -1049,5 +1029,5 @@ Sequential observations of agronomical important traits during cropping season f
 		carob_effort = 0
 	)
 
-	carobiner::write_files(path, meta, d, long = long, wth = wth)
+	carobiner::write_files(path, meta, d, long = long, wth = wth, issues = issues, notes = notes)
 }

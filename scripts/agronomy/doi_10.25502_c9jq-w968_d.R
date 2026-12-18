@@ -1,17 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# On-station trial (IITA HQ, Ibadan), 2 site-seasons (WB_East=2018,
-# WB_West=2019), stake orientation x variety, 3-4 reps. Dates and 13 MAP 
-# harvest timing confirmed via Hauser et al. 2025 (J Plant Sci Phytopathol 9(1):011-022). 
-# Stem counts over time are in the long table (record_id, DAP, stem_density).
-
-## ISSUES
-# plant_survival, root_density: no terminag equivalent, suggested as new terms
-# Fertilizer rates are not in the data, so N, P, and K were not set to 0.
-
-
 carob_script <- function(path) {
   
 "
@@ -25,6 +14,18 @@ counts were tracked from 1 to 11 months after planting (WB_East only), with
 survival, root counts, and fresh/dry root yield recorded at final harvest.
 "
   
+issues <- "
+	plant_survival, root_density: no terminag equivalent, suggested as new terms
+	Fertilizer rates are not in the data, so N, P, and K were not set to 0.
+"
+
+notes <- "
+	On-station trial (IITA HQ, Ibadan), 2 site-seasons (WB_East=2018,
+	WB_West=2019), stake orientation x variety, 3-4 reps. Dates and 13 MAP
+	harvest timing confirmed via Hauser et al. 2025 (J Plant Sci Phytopathol 9(1):011-022).
+	Stem counts over time are in the long table (record_id, DAP, stem_density).
+"
+
   uri <- "doi:10.25502/c9jq-w968/d"
   group <- "agronomy"
   ff  <- carobiner::get_data(uri, path, group)
@@ -107,5 +108,5 @@ survival, root counts, and fresh/dry root yield recorded at final harvest.
 	dns$id <- NULL
 	dns <- dns[!is.na(dns$stem_density), ]
 	
-	carobiner::write_files(path, meta, d, long=dns)
+	carobiner::write_files(path, meta, d, long=dns, issues=issues, notes=notes)
 }

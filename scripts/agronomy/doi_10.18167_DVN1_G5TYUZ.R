@@ -1,38 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Paper: Kwenda et al. 2025 Field Crops Research (doi:10.1016/j.fcr.2025.109890); its rainfall and yield ranges match the data.
-# On-farm, Mutoko (Zimbabwe): 12 fields in 2021-22, 11 in 2022-23 (23 trials); 9 unreplicated plots per field.
-# 276 records (207 plots; intercrop plots have one record per crop); yields from sheet pLER_LER, management from other sheets.
-# Long table: 1157 LAI, soil water and N records, plus the soil profile (6 layers, Oct 2021) for each record; wth: station and rain gauges.
-
-## ISSUES
-# Grain yield and biomass column labels are swapped in pLER_LER (checked with pLER columns and paper); swapped back. Two maize plots (HOND_2021-22 SC403_CPA, SMAN_2022-23 SC403) still have yield > dmy_total after swapping; kept as reported.
-# No yield in the data for the unfertilised control and late-sown sole cowpea (46 records), and 16 others; NA.
-# Season 1 intercropped maize has one ammonium nitrate split (46.5 kg N/ha) in the data; paper says 80. Kept data.
-# Intercropped cowpea records get 0 N, P, K: fertilizer was applied on the maize rows. Keep?
-# Compound D at 200 kg/ha (data note) would give 14 N, 12.2 P, 11.6 K, not the 12-10-10 in the data. Data used.
-# SCHI 2021-22 has two "ZS500_CPA maize" rows; the one with cowpea sowing date and depth taken as SC403_CPA cowpea.
-# Year typos corrected: 5 harvest dates (CHIU, SMAN) and 2 BMAN top dressing dates in 2021-22.
-# BMAN and SCHI 2022-23: maize sown 2022-12-20 but basal fertilizer (at sowing) dated 2022-12-31. Kept.
-# Soil: available P about twice supplement Table S1; one SOC of 76 g/kg (Table S1 means about 10). Kept data.
-# Treatment descriptions in sheet Treatments contradict the codes for several farmers; codes used.
-# Rain gauge sheets repeat identical temperature, radiation, wind and humidity series; only their rainfall is used.
-# Rainfall missing for HOND, SAJP, SCHI, CHIU and PSMA 2021-22; KANB 2021-22 stops on 2021-12-31.
-# 48 long rows share plot, crop and date with another row (9 with conflicting LAI or N uptake); kept, numbered by order.
-# irrigated not stated (rainfed implied by the water stress analysis); left NA.
-
 ## NEW VARIABLES
 # Ndfa_: N in cowpea aboveground biomass derived from the atmosphere (15N natural abundance), % (checked: N_fixation = kg/ha, crop_N = kg/ha)
-
-## NOT PROCESSED
-# pLER_LER: simulated (STICS) water and N stress factors; pLER and LER (computed from the yields); planting day numbers (repeat Crop_management).
-# Climate_data at rain gauges: srad, tmax, tmin, wind speed, humidity (identical across gauges, not from the station).
-# Treatments: fertiliser flags and descriptions (repeat Fertilization); Fertilization: application depth (5 or 3 cm).
-# Paper: insecticides (carbaryl, malathion) and fortnightly hand weeding were advised; application left to farmers, not recorded.
-# Paper: plots kept in the same positions in both seasons (previous crop not set).
-
 
 carob_script <- function(path) {
 
@@ -40,6 +10,37 @@ carob_script <- function(path) {
 Data for 'Intercrop overyielding is maintained under estimated water and nitrogen stress in maize-cowpea on-farm trials in semi-arid Zimbabwe'
 
 These are the raw data of the paper 'Intercrop overyielding is maintained under estimated water and nitrogen stress in maize-cowpea on-farm trials in semi-arid Zimbabwe' authored by Illiana W. Kwenda, Gatien N. Falconnier, Rémi Cardinael, François Affholder, Antoine Couëdel, Frederic Baudron, Angelinus C. Franke, Isaiah Nyagumbo, Stanford Mabasa, Mathilde de Freitas, Valentin Pret, Souleymane Diop, Eleanor F. Magwaza, Regis Chikowo
+"
+
+issues <- "
+	Grain yield and biomass column labels are swapped in pLER_LER (checked with pLER columns and paper); swapped back. Two maize plots (HOND_2021-22 SC403_CPA, SMAN_2022-23 SC403) still have yield > dmy_total after swapping; kept as reported.
+	No yield in the data for the unfertilised control and late-sown sole cowpea (46 records), and 16 others; NA.
+	Season 1 intercropped maize has one ammonium nitrate split (46.5 kg N/ha) in the data; paper says 80. Kept data.
+	Intercropped cowpea records get 0 N, P, K: fertilizer was applied on the maize rows. Keep?
+	Compound D at 200 kg/ha (data note) would give 14 N, 12.2 P, 11.6 K, not the 12-10-10 in the data. Data used.
+	SCHI 2021-22 has two \"ZS500_CPA maize\" rows; the one with cowpea sowing date and depth taken as SC403_CPA cowpea.
+	Year typos corrected: 5 harvest dates (CHIU, SMAN) and 2 BMAN top dressing dates in 2021-22.
+	BMAN and SCHI 2022-23: maize sown 2022-12-20 but basal fertilizer (at sowing) dated 2022-12-31. Kept.
+	Soil: available P about twice supplement Table S1; one SOC of 76 g/kg (Table S1 means about 10). Kept data.
+	Treatment descriptions in sheet Treatments contradict the codes for several farmers; codes used.
+	Rain gauge sheets repeat identical temperature, radiation, wind and humidity series; only their rainfall is used.
+	Rainfall missing for HOND, SAJP, SCHI, CHIU and PSMA 2021-22; KANB 2021-22 stops on 2021-12-31.
+	48 long rows share plot, crop and date with another row (9 with conflicting LAI or N uptake); kept, numbered by order.
+	irrigated not stated (rainfed implied by the water stress analysis); left NA.
+"
+
+notes <- "
+	Paper: Kwenda et al. 2025 Field Crops Research (doi:10.1016/j.fcr.2025.109890); its rainfall and yield ranges match the data.
+	On-farm, Mutoko (Zimbabwe): 12 fields in 2021-22, 11 in 2022-23 (23 trials); 9 unreplicated plots per field.
+	276 records (207 plots; intercrop plots have one record per crop); yields from sheet pLER_LER, management from other sheets.
+	Long table: 1157 LAI, soil water and N records, plus the soil profile (6 layers, Oct 2021) for each record; wth: station and rain gauges.
+
+	NOT PROCESSED
+	pLER_LER: simulated (STICS) water and N stress factors; pLER and LER (computed from the yields); planting day numbers (repeat Crop_management).
+	Climate_data at rain gauges: srad, tmax, tmin, wind speed, humidity (identical across gauges, not from the station).
+	Treatments: fertiliser flags and descriptions (repeat Fertilization); Fertilization: application depth (5 or 3 cm).
+	Paper: insecticides (carbaryl, malathion) and fortnightly hand weeding were advised; application left to farmers, not recorded.
+	Paper: plots kept in the same positions in both seasons (previous crop not set).
 "
 
 	uri <- "doi:10.18167/DVN1/G5TYUZ"
@@ -292,5 +293,5 @@ These are the raw data of the paper 'Intercrop overyielding is maintained under 
 	wth <- wth[order(wth$location, wth$date), ]
 	rownames(wth) <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong, wth=wth)
+	carobiner::write_files(path, meta, d, long=dlong, wth=wth, issues=issues, notes=notes)
 }

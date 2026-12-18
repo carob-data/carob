@@ -1,16 +1,17 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Holtville was assigned -119.33, 40.01. Those coordinates were removed; the site coordinates are not in the data.
-# Seasonal CO2, N2O, and NO totals were not joined onto every fertigation row.
-
 carob_script <- function(path) {
 
 "
 Data from: Water-conscious management strategies reduce per-yield irrigation and soil emissions of CO2, N2O, and NO in high-temperature forage cropping systems.
 
 Agriculture produces large emissions of carbon dioxide (CO2), nitrous oxide (N2O), and nitric oxide (NO), especially in high-temperature agroecosystems, where management approaches for reducing these emissions are needed. A promising management solution to increase water infiltration and reduce trace gas emissions is subsurface drip irrigation, a method which increases rhizosphere access to water and nitrogenous fertilizers. In a multi-year field study, we compared per-yield irrigation and soil emissions for flood- and drip-irrigated field plots in southern California during two seasons and between two forage crops differing in fertilizer requirements: alfalfa (Medicago sativa L.) and sudangrass (Sorghum bicolor ssp. Sudanese). We monitored soil climate and emission responses to irrigation using a custom array of automated chambers connected to trace gas analyzers that measured gas fluxes continuously every 30 minutes. We found that, compared to flood-irrigated fields, drip irrigation in alfalfa increased yield by 7%, decreased irrigation demand by 11%, and decreased CO2 emissions by 59%, N2O by 14%, and NO by 27%. Drip irrigation in sudangrass increased yield by 6%, decreased irrigation by 68%, increased CO2 emissions by 3%, and decreased both N2O and NO emissions by 62%. In both crops, differences between irrigation types were strongest in the summer when flooded soil produced the largest pulses of N2O and NO relative to small drip-irrigated pulses. As agriculture continues to intensify in warmer climates, implementation of subsurface drip irrigation can help reduce agroecosystem contributions to climate change and air pollution while increasing crop yields.
+"
+
+issues <- "
+	Holtville was assigned -119.33, 40.01. Those coordinates were removed; the site coordinates are not in the data.
+	Seasonal CO2, N2O, and NO totals were not joined onto every fertigation row.
 "
 
 	uri <- "doi:10.6086/D1C10T"
@@ -90,7 +91,7 @@ Agriculture produces large emissions of carbon dioxide (CO2), nitrous oxide (N2O
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }
 
 

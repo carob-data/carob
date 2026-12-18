@@ -1,16 +1,18 @@
 # R script for "carob"
 
-## ISSUES
-# Hardcoded N/P/K rates (84, 56/2.29, 28/1.2051 kg/ha) applied to all farms and crops from a 200 kg/ha note need verification against the publication.
-
-## NOT PROCESSED
-# 30-60 cm soil data layer is not yet processed.
-
-
 carob_script <- function(path) {
    
 "The data set were generated through on-farm field trials that were established in Maluti-a-Phofung municipality, situated in the eastern Free State province of South Africa as part of a project entitled Innovations in Technology, Institutional and Extension Approaches towards Sustainable Agriculture and enhanced Food and Nutrition Security in Africa (Acronym-InnovAfrica). This project was implemented by a consortium of 16 institutions from Africa and Europe continents across six African countries (viz. Ethiopia, Kenya, Malawi, Rwanda, South Africa and Tanzania) from June 2017 to November 2021. Farmer-led trials were established for three planting seasons (2017/2018 to 2019/2020) to demonstrate, test and upscale the best-bet sustainable agricultural intensification practices for improved food and nutrition security in smallholder settings."
    
+issues <- "
+	Hardcoded N/P/K rates (84, 56/2.29, 28/1.2051 kg/ha) applied to all farms and crops from a 200 kg/ha note need verification against the publication.
+"
+
+notes <- "
+	NOT PROCESSED
+	30-60 cm soil data layer is not yet processed.
+"
+
    uri <- "doi:10.5061/dryad.8w9ghx3q6"
    group <- "agronomy"
    ff  <- carobiner::get_data(uri, path, group)
@@ -181,6 +183,6 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-   carobiner::write_files(path, meta, d, wth = dw)
+   carobiner::write_files(path, meta, d, wth = dw, issues=issues, notes=notes)
 }
 

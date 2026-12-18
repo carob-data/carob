@@ -1,40 +1,13 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Dry direct-seeded rice (DSR) N-management trial at IRRI (Hongyan Liu, CESD), 2016 dry and wet season.
-# 5 N management levels (N0-N4) x 2 varieties (V1, V2) x 4 reps; 40 plots per season.
-# "2016 DS.xlsx" (Sheet1) and "2016 WS.xlsx" (summary) are used; the RDM documentation sheets give units.
-# GY in t/ha -> kg/ha; TB (g/m2) -> kg/ha (*10); HI and GFP fractions -> %; N content % -> mg/g (*10).
-# Stage-wise observations (PI, BT, FL, FL+15 days, PM, MT) are in a long table.
-# The WS sheet has no rep column; the plot layout (plot numbers) matches the DS sheet, so rep is taken
-#   from the DS plot -> rep mapping.
-
-## ISSUES
-# N treatments N0-N4 are not described (rates, splits, timing); only N_fert_level is set. N_fertilizer missing.
-# Varieties are coded V1/V2 only; names unknown.
-# P/K fertilizer, seed rate, irrigation regime not documented.
-# planting_date/harvest_date taken from "Date Start"/"Date End" in the RDM documentation; confirm these are sowing/harvest dates.
-# Location only given as "Upland" (IRRI upland farm, Los Banos); georeferenced to IRRI, Los Banos, Laguna (14.1675, 121.2536; geo_from_source = FALSE).
-# yield moisture basis unknown.
-# PN_m2 (panicles/m2) mapped to head_density (panicles/ha); confirm convention for rice.
-# SLW unit documented as g/cm2 but values (40-70) suggest a different unit; kept as recorded in long table.
-# grain_N is out of bounds for some plots (0.88-1.41 % = 8.8-14.1 mg/g; valid_min 10); left as recorded.
-# Stage-wise biomass in the long table is stored as dmy_stage_ so it does not duplicate maturity dmy_total in wide records; growth_stage is
-#   not recognized as a time variable for the long table (no DAS/dates given).
-# Per-sample organ weights (STEM, GLA, DW_GLA, Y_L, Rachis, filled/unfilled grain weights and counts), and
-#   WS "PN" at PI/FL/FL-15/PM (unclear what is counted) and an unnamed PH column (10 values) are not mapped.
-
 ## NEW VARIABLES
-# spikelets_per_panicle_: number of spikelets per panicle
-# spikelet_density_: number of spikelets per m2
-# specific_leaf_weight_: SLW, as recorded (documented as g/cm2)
-# yellow_leaf_dw_: yellow (senesced) leaf dry weight (g, sample basis unclear)
+# spikelets_per_panicle: number of spikelets per panicle (count)
+# spikelet_density: number of spikelets per square meter (count/m2)
+# dmy_stage: stage-wise total above-ground dry matter in long table (kg/ha)
+# specific_leaf_weight: specific leaf weight as recorded in long table (documented as g/cm2; values 40-70)
+# yellow_leaf_dw: senesced (yellow) leaf dry weight in long table (g; sample basis unclear)
 
-
-
-
-## NOT PROCESSED
 
 carob_script <- function(path) {
 
@@ -42,6 +15,24 @@ carob_script <- function(path) {
 N management trial
 
 N management trial in DSR
+"
+
+	issues <- "
+	N treatments N0-N4 rates/timing and coded varieties V1/V2 are undocumented; N_fertilizer left missing.
+	Confirm whether RDM \"Date Start\"/\"Date End\" represent actual planting and harvest dates.
+	SLW unit documented as g/cm2 but values (40-70) suggest another unit; kept as recorded.
+	grain_N ranges 8.8-14.1 mg/g (some below terminag valid_min 10); kept as recorded.
+"
+
+	notes <- "
+	Dry direct-seeded rice N-management trial at IRRI (2016 DS & WS; 5 N levels x 2 varieties x 4 reps); WS rep matched from DS plot layout.
+	GY t/ha x 1000 -> kg/ha; TB g/m2 x 10 -> kg/ha; PN/m2 x 10000 -> head_density /ha; HI/GFP fractions -> %; N % x 10 -> mg/g.
+	Stage-wise measurements (PI, BT, FL, FL+15, PM, MT) stored in long (growth_stage lacks DAS/dates; stage biomass stored as dmy_stage).
+	IRRI Upland farm georeferenced to Los Banos, Laguna (14.1675, 121.2536; geo_from_source = FALSE).
+	MISSING
+	P/K fertilizer rates, seed rate, irrigation regime, and yield moisture basis not documented.
+	NOT PROCESSED
+	Per-sample organ weights (STEM, GLA, DW_GLA, Y_L, Rachis, filled/unfilled grain weights/counts), WS stage \"PN\" counts, and unnamed 10-value PH column.
 "
 
 	uri <- "doi:10.7910/DVN/1CZPHH"
@@ -55,8 +46,7 @@ N management trial in DSR
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "N_fert_level;variety",
-		response_vars = "yield;dmy_total;harvest_index;head_density;seed_weight;grain_fill", 
-		notes = NA,
+		response_vars = "yield;dmy_total;harvest_index;head_density;seed_weight;grain_fill",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -81,8 +71,8 @@ N management trial in DSR
 		dmy_total = r1[[53]] * 10,              # TB_m2 g/m2
 		harvest_index = r1[[54]] * 100,
 		head_density = r1[[55]] * 10000,       # PN_m2 panicles/m2
-		spikelet_density_ = r1[[56]],
-		spikelets_per_panicle_ = r1[[57]],
+		spikelet_density = r1[[56]],
+		spikelets_per_panicle = r1[[57]],
 		grain_fill = r1[[58]] * 100,
 		seed_weight = r1[[59]],                 # 1000-grain weight g
 		# straw and grain N %, stored as text in the sheet
@@ -103,8 +93,8 @@ N management trial in DSR
 		dmy_total = r2[[18]] * 10,              # TB g/m2
 		harvest_index = r2[[19]] * 100,
 		head_density = r2[[20]] * 10000,       # PN /m2
-		spikelets_per_panicle_ = r2[[21]],
-		spikelet_density_ = r2[[22]],
+		spikelets_per_panicle = r2[[21]],
+		spikelet_density = r2[[22]],
 		grain_fill = r2[[23]] * 100,
 		seed_weight = r2[[24]],                 # 1000-GW g
 		planting_date = "2016-06-15",
@@ -144,10 +134,10 @@ N management trial in DSR
 	st6 <- c("MT", "PI", "BT", "FL", "FL+15", "PM")
 	L1 <- rbind(
 		stack(r1, 4, 5:6, c("PI", "FL"), "plant_height"),
-		stack(r1, 4, 7:10, st4, "dmy_stage_", 10),
+		stack(r1, 4, 7:10, st4, "dmy_stage", 10),
 		stack(r1, 4, 11:14, st4, "LAI"),
-		stack(r1, 4, 15:18, st4, "specific_leaf_weight_"),
-		stack(r1, 4, 19:22, st4, "yellow_leaf_dw_"),
+		stack(r1, 4, 15:18, st4, "specific_leaf_weight"),
+		stack(r1, 4, 19:22, st4, "yellow_leaf_dw"),
 		stack(r1, 4, 23:27, st5, "SPAD"),
 		stack(r1, 4, 28:32, st5, "NDVI"),
 		stack(r1, 4, 33:38, st6, "frac_int_radiation")
@@ -167,5 +157,5 @@ N management trial in DSR
 	dlong$trial_id <- dlong$plot_id <- NULL
 	rownames(dlong) <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

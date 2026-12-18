@@ -1,13 +1,14 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Verify extreme yields computed from farm_size or assumed 0.01 ha plot size rather than capping by crop.
-
 carob_script <- function(path) {
   
 "N2Africa is to contribute to increasing biological nitrogen fixation and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project. The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries."
   
+issues <- "
+	Verify extreme yields computed from farm_size or assumed 0.01 ha plot size rather than capping by crop.
+"
+
   uri <- "doi:10.25502/rhfq-vk94"
   group <- "agronomy"
   ff <- carobiner::get_data(uri, path, group)
@@ -212,7 +213,7 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-  carobiner::write_files(meta, d, path=path)
+  carobiner::write_files(meta, d, path=path, issues=issues)
 }
 
 

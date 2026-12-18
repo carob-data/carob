@@ -1,16 +1,17 @@
 # R script for "carob"
 
-
-## ISSUES
-# Iburu and Zaria lack coordinates in the source file; coordinates are missing.
-
-## NOTES
-# Fertilizer types and K rates are unreported in the source data and omitted.
-
 carob_script <- function(path) {
   
 "Maize response to N and P. Tofa, A., Kamara, A. Y., Babaji, B. A., Ademulegun, T. D., & Aliyu, K. T. (2021). Maize response to N and P [Data set]. International Institute of Tropical Agriculture (IITA). doi:10.25502/07RT-7A40/D"
     
+issues <- "
+	Iburu and Zaria lack coordinates in the source file; coordinates are missing.
+"
+
+notes <- "
+	Fertilizer types and K rates are unreported in the source data and omitted.
+"
+
 	uri <- "doi:10.25502/07RT-7A40/d"
 	group <- "agronomy"
 	ff	 <- carobiner::get_data(uri, path, group)
@@ -57,6 +58,6 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 
 }	

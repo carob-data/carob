@@ -1,15 +1,15 @@
 # R script for "carob"
 
-## ISSUES
-# Premtoli coordinates are rounded to 25 N, 89 E with no geo_uncertainty or source.
-# irrigated and inoculated are set to FALSE without source confirmation.
-# treatment codes are not decomposed into explicit management columns.
-# K_fertilizer assumes K.kg.ha is K2O (divided by 1.2051), and Zn_fertilizer uses ZnSO4 rate.
-
-
 carob_script <- function(path) {
 
 "Farmer participatory on-farm trials with CA technologies comparing with farmers’ practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory validation trials were conducted comparing to existing practices and to find out suitable and more profitable crop production practices, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers.
+"
+
+issues <- "
+	Premtoli coordinates are rounded to 25 N, 89 E with no geo_uncertainty or source.
+	irrigated and inoculated are set to FALSE without source confirmation.
+	treatment codes are not decomposed into explicit management columns.
+	K_fertilizer assumes K.kg.ha is K2O (divided by 1.2051), and Zn_fertilizer uses ZnSO4 rate.
 "
 
 	uri <- "hdl:11529/10548007"
@@ -119,7 +119,7 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta, d, path=path)	
+	carobiner::write_files(meta, d, path=path, issues=issues)	
 }
 
 

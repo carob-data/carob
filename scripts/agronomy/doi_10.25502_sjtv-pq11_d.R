@@ -1,15 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Soil variables in raw data are given per dm3 (converted assuming 1 dm3 ~ 1 kg).
-# on_farm is TRUE; verify whether trials were conducted on research stations.
-# inoculated and innoculant are assigned as local variables rather than columns; check control plots before setting d$inoculated.
-
-## NOTES
-# Organic_P_mg_per_dm3 is organic phosphorus, not organic carbon, so soil_SOC is not assigned.
-# Site-level growth-stage temperature and rainfall are aggregated into temp and rain on plot rows.
-
 carob_script <- function(path) {
 
 "
@@ -17,6 +8,17 @@ Feasibility of transference of inoculation-related technologies: A case study of
 
 Science-based “research-in-development” project focused on putting nitrogen fixation to work for smallholder farmers growing legume crops in Africa
 "
+issues <- "
+	Soil variables in raw data are given per dm3 (converted assuming 1 dm3 ~ 1 kg).
+	on_farm is TRUE; verify whether trials were conducted on research stations.
+	inoculated and innoculant are assigned as local variables rather than columns; check control plots before setting d$inoculated.
+"
+
+notes <- "
+	Organic_P_mg_per_dm3 is organic phosphorus, not organic carbon, so soil_SOC is not assigned.
+	Site-level growth-stage temperature and rainfall are aggregated into temp and rain on plot rows.
+"
+
 	uri <- "doi:10.25502/sjtv-pq11/d"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -157,6 +159,6 @@ Science-based “research-in-development” project focused on putting nitrogen 
 	
 	d$K_fertilizer <- d$N_fertilizer <- d$P_fertilizer <- as.numeric(NA)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 

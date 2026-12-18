@@ -1,16 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Daily GHG fluxes are averaged per plot-season rather than stored in a long table.
-
-## NOTES
-# Crop Pro. & Cum GHG emissions has no yield column; Yield_scaled_CH4_kg_ha was not inverted to yield.
-
-## NOT PROCESSED
-# Sheet "Cover crops before Mz 2022-24" (cover crop biomass, C, and N inputs before maize).
-
-
 carob_script <- function(path) {
 
 "
@@ -19,6 +9,17 @@ N2O and CH4 dataset from a long-term cassava-based conservation agriculture expe
 These are the raw data of the paper 'Impacts of long-term cassava-based conservation agriculture systems on soil greenhouse gas emissions in Cambodia' authored by Vira Leng, Laurent Thuriès, Vang Seng, Florent Tivet, Phearum Mark, Chhay Ngin, Try Yorn, Titouan Filloux, Pascal Lienhard, Johan Six, Lyda Hok, Stéphane Boulakia, Manuel Reyes, P. V. Vara Prasad, Rémi Cardinael.
 
 More specifically, the data comprise nitrous oxide (N2O) and methane (CH4) emissions from 2 years of field measurement at the long-term experimental site at Bos Khnor Research station in Cambodia, comparing conventional cassava-based cropping systems to different no-till systems (including or not cover crops and rotation with maize). It also includes weather data, as well as measured driving variables of GHG emissions, such as water-filled pore space (WFPS) and soil mineral nitrogen at 0-20 and 20-40 cm.
+"
+
+issues <- "
+	Daily GHG fluxes are averaged per plot-season rather than stored in a long table.
+"
+
+notes <- "
+	Crop Pro. & Cum GHG emissions has no yield column; Yield_scaled_CH4_kg_ha was not inverted to yield.
+
+	NOT PROCESSED
+	Sheet \"Cover crops before Mz 2022-24\" (cover crop biomass, C, and N inputs before maize).
 "
 
 	uri <- "doi:10.18167/DVN1/66Z6JP"
@@ -150,7 +151,7 @@ More specifically, the data comprise nitrous oxide (N2O) and methane (CH4) emiss
 	   geo_from_source = FALSE
 	)
 
-	carobiner::write_files(path, meta, d, wth = dw)
+	carobiner::write_files(path, meta, d, wth = dw, issues=issues, notes=notes)
 }
 
 

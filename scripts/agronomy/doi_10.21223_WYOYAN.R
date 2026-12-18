@@ -1,66 +1,68 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# 1. Soil "K" is labelled meq/100g, but the values (142-560) exceed the CEC (15-22 meq/100g), and
-#    exchangeable K is reported separately ("K+", meq/100g). "K" is probably extractable K in mg/kg and
-#    is stored as soil_K (mg/kg). The data contact (D. Ramirez) was asked; no confirmation received.
-# 2. Total N by depth is reported in mg/g; the values (0.03-0.07, i.e. 30-70 mg/kg) are
-#    much too low for soils with 6-9% organic matter. With soil organic C of 3.7-4.7% and a C:N ratio
-#    of 10-15, total N would be about 2.5-4.5 mg/g; the reported values give a C:N ratio of about 900.
-#    Stored as soil_N_total (mg/kg) in the long table as reported; it can be excluded later. Two values
-#    "<0,01" (below the detection limit) are set to NA. The data contact (D. Ramirez) was asked; no
-#    confirmation received.
-# 3. Plastic and straw: 6 of the 12 treatments have plastic covering the soil ("Plastic") in addition to
-#    the oat/barley straw mulch (10, 20 or 30 cm). mulch_type is "plastic;straw" for these plots,
-#    but terminag does not allow multiple values for mulch_type. How should this be coded?
-# 4. Soil temperature sensors: the logger recorded soil temperature with 30 cm mulch or without mulch,
-#    but the plots with the sensors are not identified. The series are in the long table as soil_temp,
-#    depth and mulch_depth, linked by trial_id. Those rows have no plot_id. mulch_depth is also the
-#    treatment thickness in the wide table.
-
-## NOTES
-# 1. One variety (INIA 325 Poderosa). Factors: tillage (minimum or zero), plastic (yes or no)
-#    and oat/barley mulch thickness (10, 20, 30 cm), plus a control. Split-split plot, 4 blocks.
-#    Plots of 3 x 4 m; 0.3 m between plants and 1 m between rows. Sister trial of doi:10.21223/TIOWXR
-#    (same team, Chugay).
-# 2. The description says "conventional and zero tillage", but the data and the data dictionary have
-#    minimum tillage and zero tillage for the 12 treatments, and conventional tillage only for the
-#    control. The data are used.
-# 3. The control is "conventional practices in the area" (conventional tillage, no plastic, no mulch);
-#    other practices are not described. Fertilizer and irrigation are not reported for any treatment.
-# 4. Planting date from the description (23 October 2023); harvest at 175 days after planting
-#    (15 April 2024), consistent with the description.
-# 5. yield is total fresh tuber yield (FTY, t/ha), from the 16 inner plants (2.4 x 2 m = 4.8 m2) of
-#    each plot. The data dictionary gives FTY = (MTW + NoMTW) / 4.8 m2, but the FTY values equal
-#    (MTW + NoMTW + WDT) / 4.8 m2, i.e. they include damaged tubers. yield_marketable (MTY) excludes
-#    small tubers.
-# 6. yield_moisture is 100 - tuber dry matter content (DMCt, %), measured per plot.
-# 7. On-farm trial with the producers' association "Mi Licame Unido".
-# 8. Coordinates (-7.76, -77.85) and elevation (3586.8 m) of the trial field in Licame are not in the
-#    data; they were provided by the contributor (geo_from_source = FALSE).
-# 9. Base saturation (Bsat) is labelled meq/100g, but the values equal 100 * Sbas / CEC, so it is
-#    a percentage. Stored as soil_BS (%).
-# 10. Soil samples per plot at 145 days after planting. Organic and total carbon and total N at
-#    0-24 and 24-36 cm (long table); the other soil variables have no depth information.
-# 11. Gravimetric soil water content (%, at 30 cm depth) per plot at 36, 57, 68, 81 and 121 days after
-#    planting, in the long table.
-# 12. Tea bag decomposition rate (TBI_k), average of 3 bags per plot, 137 days after planting. The
-#    dictionary says the bags were extracted on "April 26, 2023", which is before the trial.
-# 13. A logger in the trial recorded air temperature, relative humidity and precipitation every
-#    15 minutes from 26 Oct 2023 to 11 Apr 2024 (weather table), and soil temperature at 0, 10 and
-#    25 cm depth (long table, ISSUES 4). On 2024-03-21 11:45 two soil temperature readings are not
-#    plausible (-7.3 deg C at 25 cm and 271.2 deg C at 10 cm, both without mulch); kept as reported.
-#    Air temperature and soil temperature at 10 cm under mulch have missing values ("NA").
-# 14. Not processed: benefit-cost ratio, carbon footprint (Cool Farm Tool estimates), tuber uniformity,
-#    OM2 by depth (= 1.72 * OC). Tuber counts by category are used only for tuber_density.
-
 carob_script <- function(path) {
 
 "
 Dataset for: Conservation agriculture trial in the locality of Licame, Chugay district, La Libertad - Peru (Second season 2023-2024)
 
 An experimental potato trial based on conservation agriculture in the second season (October 23rd, 2023 to April 15th, 2024) was conducted in a total area of 987 m2 with the support of the 'Asociación de Productores Agropecuarios Mi Licame Unido' of the locality of Licame, district of Chugay, province of Sánchez Carrión, La Libertad. For this trial, the improved potato variety INIA-325 Poderosa was used with a split-plit plot design considering three factors: tillage (conventional and zero tillage), plastic barriers (with and without barrier) and amount of oat/barley of mulching (10, 20 and 30 cm thickness). The combination of these factors generated a total of 12 treatments; and an additional control treatment (conventional practices in the area). Four replicates were established, with a total of 52 plots of 3x4 m2 each (distance between plant and furrow of 0.3 m and 1 m, respectively). The variables evaluated were: fresh tuber yield (t ha-1), cost-benefit ratio, carbon footprint (kg CO2e Total), descompositio rate, soil moisture (%), soil temperature (°C) and soil analysis at different times during the vegetative period of the crop.
+"
+
+issues <- "
+	1. Soil \"K\" is labelled meq/100g, but the values (142-560) exceed the CEC (15-22 meq/100g), and
+	   exchangeable K is reported separately (\"K+\", meq/100g). \"K\" is probably extractable K in mg/kg and
+	   is stored as soil_K (mg/kg). The data contact (D. Ramirez) was asked; no confirmation received.
+	2. Total N by depth is reported in mg/g; the values (0.03-0.07, i.e. 30-70 mg/kg) are
+	   much too low for soils with 6-9% organic matter. With soil organic C of 3.7-4.7% and a C:N ratio
+	   of 10-15, total N would be about 2.5-4.5 mg/g; the reported values give a C:N ratio of about 900.
+	   Stored as soil_N_total (mg/kg) in the long table as reported; it can be excluded later. Two values
+	   \"<0,01\" (below the detection limit) are set to NA. The data contact (D. Ramirez) was asked; no
+	   confirmation received.
+	3. Plastic and straw: 6 of the 12 treatments have plastic covering the soil (\"Plastic\") in addition to
+	   the oat/barley straw mulch (10, 20 or 30 cm). mulch_type is \"plastic;straw\" for these plots,
+	   but terminag does not allow multiple values for mulch_type. How should this be coded?
+	4. Soil temperature sensors: the logger recorded soil temperature with 30 cm mulch or without mulch,
+	   but the plots with the sensors are not identified. The series are in the long table as soil_temp,
+	   depth and mulch_depth, linked by trial_id. Those rows have no plot_id. mulch_depth is also the
+	   treatment thickness in the wide table.
+"
+
+notes <- "
+	1. One variety (INIA 325 Poderosa). Factors: tillage (minimum or zero), plastic (yes or no)
+	   and oat/barley mulch thickness (10, 20, 30 cm), plus a control. Split-split plot, 4 blocks.
+	   Plots of 3 x 4 m; 0.3 m between plants and 1 m between rows. Sister trial of doi:10.21223/TIOWXR
+	   (same team, Chugay).
+	2. The description says \"conventional and zero tillage\", but the data and the data dictionary have
+	   minimum tillage and zero tillage for the 12 treatments, and conventional tillage only for the
+	   control. The data are used.
+	3. The control is \"conventional practices in the area\" (conventional tillage, no plastic, no mulch);
+	   other practices are not described. Fertilizer and irrigation are not reported for any treatment.
+	4. Planting date from the description (23 October 2023); harvest at 175 days after planting
+	   (15 April 2024), consistent with the description.
+	5. yield is total fresh tuber yield (FTY, t/ha), from the 16 inner plants (2.4 x 2 m = 4.8 m2) of
+	   each plot. The data dictionary gives FTY = (MTW + NoMTW) / 4.8 m2, but the FTY values equal
+	   (MTW + NoMTW + WDT) / 4.8 m2, i.e. they include damaged tubers. yield_marketable (MTY) excludes
+	   small tubers.
+	6. yield_moisture is 100 - tuber dry matter content (DMCt, %), measured per plot.
+	7. On-farm trial with the producers' association \"Mi Licame Unido\".
+	8. Coordinates (-7.76, -77.85) and elevation (3586.8 m) of the trial field in Licame are not in the
+	   data; they were provided by the contributor (geo_from_source = FALSE).
+	9. Base saturation (Bsat) is labelled meq/100g, but the values equal 100 * Sbas / CEC, so it is
+	   a percentage. Stored as soil_BS (%).
+	10. Soil samples per plot at 145 days after planting. Organic and total carbon and total N at
+	   0-24 and 24-36 cm (long table); the other soil variables have no depth information.
+	11. Gravimetric soil water content (%, at 30 cm depth) per plot at 36, 57, 68, 81 and 121 days after
+	   planting, in the long table.
+	12. Tea bag decomposition rate (TBI_k), average of 3 bags per plot, 137 days after planting. The
+	   dictionary says the bags were extracted on \"April 26, 2023\", which is before the trial.
+	13. A logger in the trial recorded air temperature, relative humidity and precipitation every
+	   15 minutes from 26 Oct 2023 to 11 Apr 2024 (weather table), and soil temperature at 0, 10 and
+	   25 cm depth (long table, ISSUES 4). On 2024-03-21 11:45 two soil temperature readings are not
+	   plausible (-7.3 deg C at 25 cm and 271.2 deg C at 10 cm, both without mulch); kept as reported.
+	   Air temperature and soil temperature at 10 cm under mulch have missing values (\"NA\").
+	14. Not processed: benefit-cost ratio, carbon footprint (Cool Farm Tool estimates), tuber uniformity,
+	   OM2 by depth (= 1.72 * OC). Tuber counts by category are used only for tuber_density.
 "
 
 	uri <- "doi:10.21223/WYOYAN"
@@ -224,5 +226,5 @@ An experimental potato trial based on conservation agriculture in the second sea
 		prec = r6$PP
 	)
 	
-	carobiner::write_files(path, meta, d, long=long, wth=wth)
+	carobiner::write_files(path, meta, d, long=long, wth=wth, issues=issues, notes=notes)
 }

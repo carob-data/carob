@@ -1,26 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Yield is already kg/ha at 14% moisture. Nitrogen is the planting rate in the plot table.
-# Each Data sheet is one site. Planting date, variety, tillage, and irrigation come from the matching column of Variable Description.
-# The irrigation cell says Rainfull, so the trials are not irrigated.
-# Tillage is Conventional Tillage.
-# Harvest population is plants/m2. It is stored as plants/ha. In 2019 the numbers are already about 50,000 while the unit cell still says plants/m2, so those values are stored as plants/ha without a further conversion.
-# NDVI header cells are Excel serials or calendar dates. 9/26/2016 is month/day because 26 cannot be a month.
-# The title names Campeche, so country is Mexico and adm1 is Campeche. Approximate municipality/locality coordinates are imputed with geo_from_source = FALSE.
-
-## ISSUES
-# Coordinates are approximate locality/municipality centroids (geo_from_source = FALSE).
-# Elemental phosphorus is not stored. The variable description gives product rates, not a P2O5 percentage.
-
-## NOT PROCESSED
-# Map sheet and Wheather sheet.
-# Phenology stage names.
-# Phosphorus rows name a product and a kg/ha rate (triple superphosphate and diammonium phosphate) but not the P2O5 percentage, so elemental P is not calculated.
-# Potassium is not in the variable description.
-
-
 carob_script <- function(path) {
 
 "
@@ -28,6 +8,18 @@ Maize experiment with increasing rates of nitrogen to develop a calibration for 
 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Campeche.
 "
+
+	issues <- "
+	Variable Description P and K entries are ambiguous or contradictory (two P rows in 2016, \"Only in treatment 1\" in 2017, DAP in a 2017 K row), so P_fertilizer and K_fertilizer are omitted.
+	"
+
+	notes <- "
+	Maize N-rate trials for GreenSeeker calibration in Campeche, Mexico (2016-19); approximate locality/municipality centroids imputed.
+	Yield is kg/ha at 14% moisture; Rainfull/Rain fed entries stored as irrigated = FALSE; 2019 populations (~50,000) kept as plants/ha.
+	Daily temperatures from Wheather sheets stored in wth; NDVI readings stored in long table.
+	MISSING: P_fertilizer, K_fertilizer, harvest_date.
+	NOT PROCESSED: map sheet, phenology stage names, ambiguous P/K product entries.
+	"
 
 	uri <- "hdl:11529/10548684"
 	group <- "agronomy"
@@ -376,5 +368,5 @@ This experiments were established with different rates of nitrogen in order to g
 	d$geo_uncertainty <- 10000
 	d$geo_source <- "gazetteer"
 	wth <- read_gs_wth(ff, "Campeche", "Hopelchen", 19.745, -89.844, function(loc, dlat, dlon) { k <- tolower(loc); if (grepl("calkini", k)) c(20.371, -90.052) else if (grepl("pocyaxum", k)) c(19.740, -90.354) else if (grepl("nohacal", k)) c(19.776, -90.365) else c(dlat, dlon) })
-	if (is.null(wth)) carobiner::write_files(path, meta, d, long=long) else carobiner::write_files(path, meta, d, long=long, wth=wth)
+	if (is.null(wth)) carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes) else carobiner::write_files(path, meta, d, long=long, wth=wth, issues=issues, notes=notes)
 }

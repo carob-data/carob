@@ -1,25 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Site, soil, and design details come from the bundled paper (Hoque et al. 2023, Field Crops Research, doi:10.1016/j.fcr.2022.108791): BARI Regional Agricultural Research Station (RARS), Jamalpur, Mymensingh, Bangladesh (24.9419 N, 89.9279 E, 21.6 m), split-plot design, 120 m2 plots, loam soil (47.3% sand, 30.0% silt, 22.7% clay, pH 6.2, SOM 0.77%, total N 0.042% = 420 mg/kg).
-# Each row is one season of a cropping sequence. The System Yield sheet reports rice-equivalent yield (REY, t/ha -> kg/ha). For rice, REY equals actual grain yield and is stored in yield; for wheat, maize, and mung bean, yield is left NA and REY is stored in rice_equivalent_yield_ so price-scaled values are not mixed with actual grain yield.
-# Sequences from the description: RR rice-rice, RMb rice-mung bean, RW rice-wheat, RM rice-maize, RWMb rice-wheat-mung bean, RMMb rice-maize-mung bean.
-# CT is conventional tillage. CA is untilled. ALT is tilled monsoon rice and untilled winter and spring crops.
-# Monsoon is stored as kharif, winter as rabi, and spring/summer mung bean (March-June) as early wet.
-
-## ISSUES
-# Actual grain yields of wheat, maize, and mung bean are not reported directly in the System Yield sheet (only rice-equivalent yields are given), so yield is NA for non-rice crops.
-
 ## NEW VARIABLES
-# cropping_system_: sequence code from the System Yield sheet.
-# rice_equivalent_yield_: rice-equivalent yield (kg/ha) from the System Yield sheet.
-
-## NOT PROCESSED
-# Calorie and protein yields.
-# Costs, labor, and gross margins. The currency is not named in the sheet.
-# The layout sketch and the pooled summary tables.
-
+# cropping_system: cropping sequence code from the System Yield sheet
+# rice_equivalent_yield: rice-equivalent yield (kg/ha) from the System Yield sheet
 
 carob_script <- function(path) {
 
@@ -28,6 +12,15 @@ Reduced tillage and crop diversification can improve productivity and profitabil
 
 A field study in northern Bangladesh compared three tillage options and six rice-based cropping sequences. Grain yield in the table is rice-equivalent yield for the monsoon, winter, and summer crops.
 "
+
+	notes <- "
+	Split-plot tillage and rice-rotation study at BARI RARS, Jamalpur, Bangladesh (Hoque et al. 2023, Field Crops Research).
+	Site, coordinates, soil properties, and 120 m2 plot area come from bundled paper; monsoon mapped to kharif, winter to rabi, spring/summer mung bean to early wet.
+	System Yield reports rice-equivalent yield (REY, t/ha -> kg/ha); yield is filled for rice (where REY = grain yield) and NA for non-rice crops, with all REY kept in rice_equivalent_yield.
+	Tillage codes: CT conventional, CA none, ALT conventional in kharif and none in rabi/early wet.
+	MISSING: actual non-rice grain yields, N/P/K fertilizer, yield_moisture, planting_date, harvest_date (not in workbook).
+	NOT PROCESSED: calorie and protein yields, costs/labor/gross margins (currency unnamed), layout sketch, pooled summary tables.
+	"
 
 	uri <- "hdl:11529/10548910"
 	group <- "agronomy"
@@ -39,8 +32,8 @@ A field study in northern Bangladesh compared three tillage options and six rice
 		project = "CSISA-BD;SRFSI",
 		design = "split-plot",
 		data_type = "experiment",
-		treatment_vars = "land_prep_method;cropping_system_",
-		response_vars = "yield",
+		treatment_vars = "land_prep_method;cropping_system",
+		response_vars = "yield;rice_equivalent_yield",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -95,7 +88,7 @@ A field study in northern Bangladesh compared three tillage options and six rice
 			rep = rep[keep],
 			season = part,
 			crop = cr,
-			cropping_system_ = sys[keep],
+			cropping_system = sys[keep],
 			land_prep_method = prep_of(till, part)[keep],
 			treatment = paste(sys[keep], till[keep]),
 			plot_area = 120,
@@ -107,7 +100,7 @@ A field study in northern Bangladesh compared three tillage options and six rice
 			soil_SOM = 0.77,
 			soil_N_total = 420,
 			yield = ifelse(cr == "rice", ry, NA_real_),
-			rice_equivalent_yield_ = ry,
+			rice_equivalent_yield = ry,
 			yield_part = ifelse(cr == "mung bean", "seed", "grain"),
 			on_farm = FALSE,
 			is_survey = FALSE,
@@ -119,7 +112,7 @@ A field study in northern Bangladesh compared three tillage options and six rice
 		add("rabi", win),
 		add("early wet", summ)
 	)
-	d$plot_id <- paste(d$trial_id, d$rep, d$cropping_system_, d$treatment, d$season, sep="_")
+	d$plot_id <- paste(d$trial_id, d$rep, d$cropping_system, d$treatment, d$season, sep="_")
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

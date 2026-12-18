@@ -1,34 +1,27 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# IRRI Genebank accessions screened for yield under drought and well-watered conditions, 2006-2009 dry seasons.
-# Data are entry MEANS (not plot data) from the five sheets of "GBank_Data.xlsx":
-#   06DS_Lc: 2006DS lowland control, non-replicated; 06DS_U: 2006DS upland ("URV2a&b combined");
-#   07_DSU: 2007DS upland, control and stress blocks; 08DS: trt "c" and "r"; 09DS: control and stress blocks.
-# Units from sheet "Parameter_definition": GY14 = grain yield at 14% MC (kg/ha); TDMY = total above-ground
-# dry matter (kg/ha); HI = %; Ht = plant height at maturity (cm); DTF = days to flowering.
-# Associated paper (found by search, same title and authors): Torres et al. 2013, Field Crops Res. 147:12-22.
-
-## ISSUES
-# The paper is paywalled and was not read: site (IRRI, Los Banos assumed from authors), upland/lowland
-# environment of 08DS and 09DS, the meaning of 08DS trt "r" (assumed drought stress) and the stress type of
-# 06DS_U (control or stress?) need to be checked in the Methods. Planting dates, fertilizer and design also.
-# No coordinates in the data; georeferenced to IRRI experiment station, Los Banos, Laguna (14.1675, 121.2536; geo_from_source = FALSE).
-# Standard errors per entry (SE columns) are not mapped. 09DS yield frequency table not mapped (summary).
-# 06DS_U has negative TDMY and HI values for 4 entries (e.g. R 900), and many 0 yields (entries that did not
-#   flower/mature by 150 DAS per the sheet note); left as recorded.
-# "Unnamed" accession names kept. No IRGC accession numbers given, only entry numbers (kept as variety_code).
-# 06DS_Lc entry 134 has no name (variety NA); 06DS_U treatment unknown (stress NA).
-#   out of bounds dmy_total and harvest_index (negative values); missing values in treatment vars variety, stress.
-
-
 carob_script <- function(path) {
 
 "
 Screening of rice Genebank germplasm for yield and selection of new drought tolerance donors.
 
 N/A
+"
+
+	issues <- "
+	Associated paper (Torres et al. 2013, doi:10.1016/j.fcr.2013.03.016) is paywalled; verify site, 08DS/09DS hydrology, 08DS \"r\" (assumed drought), and 06DS_U treatment.
+	06DS_U has negative TDMY and HI for 4 entries (kept as recorded); 06DS_Lc entry 134 lacks variety name.
+"
+
+	notes <- "
+	Entry means from five dry-season IRRI Genebank rice drought-screening trials (2006-2009 DS, GBank_Data.xlsx).
+	Units from Parameter_definition: GY14 and TDMY kg/ha (14% MC), HI %, Ht cm, DTF days; 0 yields (failed to flower by 150 DAS) and \"Unnamed\" entries kept.
+	Georeferenced to IRRI experimental station, Los Banos, Laguna (14.1675, 121.2536; geo_from_source = FALSE).
+	MISSING
+	Exact planting/harvest dates, fertilizer rates, experimental design, and IRGC accession numbers not reported.
+	NOT PROCESSED
+	Standard error (SE) columns per entry and 09DS yield frequency summary table.
 "
 
 	uri <- "doi:10.7910/DVN/29135"
@@ -103,5 +96,5 @@ N/A
 	d$geo_uncertainty <- 2000
 	d$geo_source <- "gazetteer"
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

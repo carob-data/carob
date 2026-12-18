@@ -1,15 +1,17 @@
 # R script for "carob"
 
-## ISSUES
-# 1492 records with missing yield are dropped; verify whether they carry other useful measurements.
-
-## NOTES
-# Coordinates for Tai, Bihar, Chowk Azam, Margues, and Begusarai were estimated offline (geo_from_source = FALSE).
-
 carob_script <- function(path) {
   
 "Estimates of crop nitrogen (N) uptake and offtake are critical in estimating N balances, N use efficiencies and potential losses to the environment. Calculation of crop N uptake and offtake requires estimates of crop product yield (e.g. grain or beans) and crop residue yield (e.g. straw or stover) and the N concentration of both components. Yields of crop products are often reasonably well known, but those of crop residues are not. While the harvest index (HI) can be used to interpolate the quantity of crop residue from available data on crop product yields, harvest indices are known to vary across locations, as do N concentrations of residues and crop products. The increasing availability of crop data and advanced statistical and machine learning methods present us with an opportunity to move towards more locally relevant estimates of crop harvest index and N concentrations using more readily available data. This dataset includes maize field experiment data. It is a culmination of summary statistic data collected from the literature as well as raw data requested from various researchers and organisations from around the world. These data will enable more locally relevant estimates of crop nutrient offtake, nutrient balances and nutrient use efficiency at national, regional or global levels, as part of strategies towards more sustainable nutrient management."
   
+issues <- "
+	1492 records with missing yield are dropped; verify whether they carry other useful measurements.
+"
+
+notes <- "
+	Coordinates for Tai, Bihar, Chowk Azam, Margues, and Begusarai were estimated offline (geo_from_source = FALSE).
+"
+
 	uri <- "doi:10.5061/dryad.j3tx95xhc"
 	group <- "agronomy"
 	ff	 <- carobiner::get_data(uri, path, group)
@@ -155,5 +157,5 @@ carob_script <- function(path) {
 	x$yield_isfresh <- as.numeric(NA) #needs to be checked
 	x$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta, x, path=path)
+	carobiner::write_files(meta, x, path=path, issues=issues, notes=notes)
 }

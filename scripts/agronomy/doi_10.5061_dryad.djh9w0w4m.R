@@ -1,31 +1,32 @@
 # R script for "carob"
 
-## ISSUES
-# This is a global compilation of ~500 published articles. Clearly impossible 10x/100x/1000x/1e5x upstream
-# unit/decimal entry typos in specific articles are set to NA with explicit comments below:
-# - seed_density > 5e7 (Art397 maize 4.32e8, Art427 wheat 3.21e8: seeds/ha entered in seeds/m2)
-# - soil_bd < 0.1 or > 3 (Art351 141000; one study 1.41e-6)
-# - grain/residue nutrient 100x-1000x unit typos (high: Art453, Art54, Art339, Art27, Art217, Art88, Art343;
-#   double-divided 1000x low: Art4, Art101, Art103, Art209, Art306, Art315)
-# - soil 10x-1000x unit errors (soil_N_total > 10000 or < 50 mg/kg, proven by impossible C:N ratios of 0.3-1.5 or >1000;
-#   Art15/94 soil_P > 1500; Art96 soil_S > 1000; Art11 soil_Ca > 20000)
-# - yield 10x single-row decimal typos (Art468 rice 53224 vs median 5395; Art53 wheat 24850 vs median 2776)
-# - fertilizer upstream errors/non-fertilizer totals: Art210 mineral NPK row Cu=1040 & Zn=2795 (1000x unit typo);
-#   Art309 bulk zeolite rock oxide composition entered as K (up to 4303), Fe (up to 2609), and Ca (up to 1008);
-#   Art185 FYM P miscalculated 10-20x high (405-1276 kg P/ha); Art500 Zero-N control rows given Full-N rate (876-890).
-# - pure organic rows (280 rows across 30 articles, e.g. manure, compost, slurry, sewage sludge, biochar, blood meal)
-#   are moved from *_fertilizer into N/P/K/Ca/Fe/Mg_organic with OM_used=TRUE, OM_type, and N/P/K_fertilizer=0.
-# - mixed organic+mineral rows (~398 rows) have OM_used=TRUE and OM_type set, but the source CSV only reports a single
-#   combined nutrient total so *_fertilizer on those mixed rows still includes the organic share.
-# Remaining high rates are published trials kept as reported (e.g. Art534 potato N=1000, Art33/500 Full-N soybean
-# 640-894, Art86 soybean P=490/K=930, Art71/173 elemental S=300-1014, Art488 liming Ca=1214, Art413 peat SOM 49-59%).
-
-## Geographic coordinates (longitude and latitude) are missing for 198 rows because the corresponding location and ADM1 information are also missing.
-
 carob_script <- function(path) {
    
 "Estimates of cropland nutrient budgets and nutrient use efficiencies at national to global scales have generally relied on average nutrient concentrations for quantifying nutrients removed in crops and by-products. Calculation of crop nutrient removal requires estimates of the yield of crop products (e.g. grain or beans) and crop residues (e.g. straw or stover) and the nutrient concentration of these components. Data for yields of crop products are often readily available, but those of crop residues are not. The harvest index can be used to estimate the quantity of crop residue from available data on crop product yields. Nutrients removed in harvested crops are the major source of nutrient losses. The availability of more locally relevant crop coefficients can improve the granularity of estimates for nutrient budgets and use efficiencies.  To aid this, field experimental data were collated for major crops from August 2020 to improve estimates of crop harvest index and nutrient concentrations of crop products and crop residues. This dataset contains available data from published scientific articles or theses. Articles were manually checked for relevant data (generally as summary statistics) and transferred into a standardised format. Initially, these articles were selected based on relevance to maize, rice, soybeans and wheat and for nitrogen, phosphorus, potassium and sulphur. It is envisioned this dataset will increase in scope over time, in terms of included nutrients and crops to further improve crop nutrient budgets and use efficiency estimates across the world"
   
+issues <- "
+	This is a global compilation of ~500 published articles. Clearly impossible 10x/100x/1000x/1e5x upstream
+	unit/decimal entry typos in specific articles are set to NA with explicit comments below:
+	- seed_density > 5e7 (Art397 maize 4.32e8, Art427 wheat 3.21e8: seeds/ha entered in seeds/m2)
+	- soil_bd < 0.1 or > 3 (Art351 141000; one study 1.41e-6)
+	- grain/residue nutrient 100x-1000x unit typos (high: Art453, Art54, Art339, Art27, Art217, Art88, Art343;
+	  double-divided 1000x low: Art4, Art101, Art103, Art209, Art306, Art315)
+	- soil 10x-1000x unit errors (soil_N_total > 10000 or < 50 mg/kg, proven by impossible C:N ratios of 0.3-1.5 or >1000;
+	  Art15/94 soil_P > 1500; Art96 soil_S > 1000; Art11 soil_Ca > 20000)
+	- yield 10x single-row decimal typos (Art468 rice 53224 vs median 5395; Art53 wheat 24850 vs median 2776)
+	- fertilizer upstream errors/non-fertilizer totals: Art210 mineral NPK row Cu=1040 & Zn=2795 (1000x unit typo);
+	  Art309 bulk zeolite rock oxide composition entered as K (up to 4303), Fe (up to 2609), and Ca (up to 1008);
+	  Art185 FYM P miscalculated 10-20x high (405-1276 kg P/ha); Art500 Zero-N control rows given Full-N rate (876-890).
+	- pure organic rows (280 rows across 30 articles, e.g. manure, compost, slurry, sewage sludge, biochar, blood meal)
+	  are moved from *_fertilizer into N/P/K/Ca/Fe/Mg_organic with OM_used=TRUE, OM_type, and N/P/K_fertilizer=0.
+	- mixed organic+mineral rows (~398 rows) have OM_used=TRUE and OM_type set, but the source CSV only reports a single
+	  combined nutrient total so *_fertilizer on those mixed rows still includes the organic share.
+	Remaining high rates are published trials kept as reported (e.g. Art534 potato N=1000, Art33/500 Full-N soybean
+	640-894, Art86 soybean P=490/K=930, Art71/173 elemental S=300-1014, Art488 liming Ca=1214, Art413 peat SOM 49-59%).
+
+	Geographic coordinates (longitude and latitude) are missing for 198 rows because the corresponding location and ADM1 information are also missing.
+"
+
    uri <- "doi:10.5061/dryad.djh9w0w4m"
    group <- "agronomy"
    ff  <- carobiner::get_data(uri, path, group)
@@ -621,7 +622,7 @@ carob_script <- function(path) {
    d$geo_source[i] <- "Google Maps"	
 # removing one duplicate
 	d <- unique(d)
-	carobiner::write_files(path, meta, d, var_meta=soilmeta)
+	carobiner::write_files(path, meta, d, var_meta=soilmeta, issues=issues)
 }
 
 

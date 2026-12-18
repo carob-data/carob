@@ -1,10 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Treatment strings that are not parsed are left with unknown fertilizer rates.
-# 14 rows with missing location and Geo coordinates ( longitude and latitude)
-
 carob_script <- function(path) {
 
 "
@@ -13,6 +9,11 @@ Fertilizer response and nitrogen use efficiency in African smallholder maize far
 Improving fertilizer recommendations for farmers is essential to increase food security in smallholder landscapes. Currently, blanket recommendations are provided across agro-ecological zones, although fertilizer response and nutrient use efficiency by maize crop are spatially variable. We aimed to identify factors that could help to refine fertilizer recommendation by analyzing the variability in fertilizer response (FR) and the agronomic nitrogen use efficiency (N-AE). A literature search for on-farm studies across Kenya and Sub-Sahara Africa (SSA), excluding Kenya, yielded 71 publications. The variability in FR was studied using a meta-analysis whereas key factors that influence FR and N-AE were studied with linear regression models. On average, the FR was 2, but it varied considerably from 1 to 28.5 (excluding outliers). In SSA, 18% of the plots were non-responsive plots with an FR < 1. The main factors affecting N-AE for Kenya were P-Olsen, silt content, soil pH, clay and rainfall, whereas only soil pH, exchangeable K and texture were important for SSA. However, our study indicates that available data on soil, climate and management factors could explain only a small part (< 33%) of the variation in FR and N-AE. Soil pH, P-Olsen, silt content, and rainfall had significant but low levels of power in explaining variation in FR and N-AE. Our findings indicate that strategies to refine fertilizer recommendation should include information on soil types and soil properties.
 "
    
+issues <- "
+	Treatment strings that are not parsed are left with unknown fertilizer rates.
+	14 rows with missing location and Geo coordinates ( longitude and latitude)
+"
+
 	uri <- "doi:10.7910/DVN/TROYBD"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -230,7 +231,7 @@ Improving fertilizer recommendations for farmers is essential to increase food s
 	### drop duplicate rows
 	d <- unique(d)
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 
 }
 

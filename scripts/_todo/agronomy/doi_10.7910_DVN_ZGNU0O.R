@@ -1,29 +1,9 @@
 # R script for "carob"
-
-## NOTES
-# Three Maricopa cotton experiments: FACE (CO2 x irrigation, 1989-91), AgIIS (N x water, 1999), FISE (irrigation method x density x N, 2002-03).
-# Lint yield at 0% moisture used as yield (kg/ha). Replicate 0 rows are treatment means and were dropped.
-# Coordinates 33.0628, -111.9826 from FACE Treatment_Metadata. Extra package: readODS.
-
-## ISSUES
-# Requires readODS.
-# In-season growth, ET, reflectance, canopy temperature, and carbon isotope sheets not processed.
-# FACE harvest dates not in Plant_summary; harvest_date left missing except FISE (DATE column) and AgIIS (1999-11-12 from management notes).
-# Irrigation amounts not summed from Irrigation sheets (AgIIS 929 vs 993 mm in metadata not mapped).
-# FACE seed (GWAH) not stored separately; yield is lint (LIWAH).
-# FISE N includes ~2 ppm N in irrigation water as recorded in FEAMN.
-# CO2_concentration_ is FACE-only (NA for AgIIS/FISE), omitted from treatment_vars to avoid NA warning while kept in d. All plots irrigated so irrigated is not a treatment contrast.
-# University of Arizona is not in values_organization.csv; only USDA-ARS listed in data_organization. fertilizer_type mapped to "UAN" (urea ammonium nitrate, in terminag).
-# AZMET weather header lists LAT 35.069 (typo for Maricopa 33.0628); site coordinates 33.0628, -111.9826 used for wth.
+# license: GPL (>=3)
 
 ## NEW VARIABLES
-# CO2_concentration_: daytime canopy CO2 (µmol/mol) in FACE treatments
+# CO2_concentration: daytime canopy CO2 concentration in FACE treatments (umol/mol)
 
-## NOT PROCESSED
-# AgIIS+Cotton+Reflectance+SoilMoisture+ET.ods: canopy reflectance, soil moisture, and ET time series.
-# FACE+Cotton+Carbon+Isotopes+and+Tracing.ods: carbon isotope tracing data.
-# FISE+Cotton+Midday+Canopy+Temperatures.ods: midday canopy temperature time series.
-# FISE+Cotton+Reflectance+Factors+and+Multispectral+Vegetation+Indices.ods: multispectral reflectance and vegetation indices.
 
 carob_script <- function(path) {
 
@@ -31,6 +11,17 @@ carob_script <- function(path) {
 Cotton Response to CO2, Water, Nitrogen and Plant Density - A Repository of FACE, AgIIS and FISE Experiment Data
 
 Several cotton experiments have been conducted at the University of Arizona’s Maricopa Agricultural Center from which datasets have been obtained documenting cotton responses to elevated CO2 concentrations, water supply, nitrogen fertilizer, and planting density. In particular, these experiments included FACE (free-air CO2 enrichment; CO2, water; 10 treatment-years), AgIIS (Agricultural Irrigation Imaging System, pronounced Ag Eyes; nitrogen fertilizer, water supply; 4 treatment-years), and FISE (FAO-56 Irrigation Scheduling Experiments; irrigation scheduling method, planting density, nitrogen fertilizer; 24 treatment-years). Besides achieving the experimental objectives of determining cotton’s response to the several variables, as well as testing remote sensing techniques, the comprehensive datasets are suitable for validating plant growth models because they include weather, soils, management, growth, yield and other data.
+"
+
+	notes <- "
+	Three Maricopa Agricultural Center cotton trials: FACE (1989-1991), AgIIS (1999), and FISE (2002-2003); replicate 0 means dropped.
+	Dry lint yield (LIWAH, 0% MC) mapped as yield (FACE seed GWAH not stored separately); FISE N includes ~2 ppm irrigation-water N per FEAMN.
+	CO2_concentration kept in d for FACE only (omitted from treatment_vars to avoid NAs); University of Arizona omitted from data_organization (not in terminag).
+	Daily AZMET weather (1988-2003) included in wth using verified Maricopa latitude 33.0628 (header typo 35.069 corrected).
+	MISSING
+	FACE harvest dates not reported in Plant_summary.
+	NOT PROCESSED
+	Irrigation event sheets (FACE/AgIIS/FISE irrigation amounts), in-season growth/soil/ET sheets, and four ODS files for reflectance, canopy temperature, and carbon isotopes.
 "
 
 	uri <- "doi:10.7910/DVN/ZGNU0O"
@@ -80,7 +71,7 @@ Several cotton experiments have been conducted at the University of Arizona’s 
 		trial_id = paste0("FACE_", r1$DAYR),
 		rep = as.integer(r1[["R#"]]),
 		treatment = t1$Trt_name,
-		CO2_concentration_ = as.numeric(t1$CO2_day),
+		CO2_concentration = as.numeric(t1$CO2_day),
 		irrigated = TRUE,
 		N_fertilizer = n1,
 		P_fertilizer = 0,
@@ -132,7 +123,7 @@ Several cotton experiments have been conducted at the University of Arizona’s 
 		trial_id = "AgIIS_1999",
 		rep = if ("R#" %in% names(r5)) as.integer(r5[["R#"]]) else 1L,
 		treatment = if ("Trt_name" %in% names(t2)) t2$Trt_name else as.character(r5$TRNO),
-		CO2_concentration_ = as.numeric(NA),
+		CO2_concentration = as.numeric(NA),
 		irrigated = TRUE,
 		N_fertilizer = n2,
 		P_fertilizer = 0,
@@ -191,7 +182,7 @@ Several cotton experiments have been conducted at the University of Arizona’s 
 		trial_id = paste0("FISE_", substr(as.character(r9$DATE), 1, 4)),
 		rep = as.integer(r9[[3]]),
 		treatment = as.character(trtname),
-		CO2_concentration_ = as.numeric(NA),
+		CO2_concentration = as.numeric(NA),
 		irrigated = TRUE,
 		N_fertilizer = n3$N_fertilizer,
 		P_fertilizer = n3$P_fertilizer,
@@ -248,5 +239,5 @@ Several cotton experiments have been conducted at the University of Arizona’s 
 		vapr = as.numeric(rw$AVP) * 10
 	)
 
-	carobiner::write_files(path, meta, d, wth=wth)
+	carobiner::write_files(path, meta, d, wth=wth, notes=notes)
 }

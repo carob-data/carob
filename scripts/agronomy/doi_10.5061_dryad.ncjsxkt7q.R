@@ -1,15 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# First 5 rows of Pellet_field.csv are dropped without comment, and rows with missing yield are dropped (removing establishment records).
-# N_fertilizer = 45 and P/K_fertilizer = 0 lack a documented source in the script/abstract; verify against publication Methods.
-# Unrecognized Prepared.Tillage values map to "unknown", and previous_crop "stover" is assumed to be maize.
-# on_farm is TRUE for university/USDA sites, and GPS is parsed with fixed substr() widths.
-
-## NOT PROCESSED
-# Precipitation 7 days before planting and 14 days after planting.
-
 carob_script <- function(path) {
 
 "
@@ -18,6 +9,18 @@ Seed treatment affected establishment and yield in two pennycress lines
 This dataset contains data related to pennycress establishment, growth, and yield as affected by applied treatments and site effects. Data related to sites includes field location, management practices of tillage, rotational crop, and soil type, and precipitation before and after planting. Treatments tested include two genetic pennycress lines (black-seeded line called 'MN106NS' and a golden-seeded line called 'tt8-t/ARV1') and six seed treatments: 1) non-treated control, 2) a treatment where seeds were soaked for 12 hrs in 0.01% w/w solution of Gibberellic Acid A4+A7, 3) treament with fludioxonil fungicide at a rate of 50 μg ai per g of seed, 4) seeds were pelleted using a commercial binder and diatomaceous earth as the filler, 5) a combination of pelleting + fungicide, and 6) the pelleting treatment in 4) but added 0.01% w/w GA solution to the binding agent during pellet construction plus the fungicide. All combinations of pennycress line and seed treatment were assigned a unique value from 1-12 as described in the column header information for 'Treatment' within the dataset.
 "
 
+
+issues <- "
+	First 5 rows of Pellet_field.csv are dropped without comment, and rows with missing yield are dropped (removing establishment records).
+	N_fertilizer = 45 and P/K_fertilizer = 0 lack a documented source in the script/abstract; verify against publication Methods.
+	Unrecognized Prepared.Tillage values map to \"unknown\", and previous_crop \"stover\" is assumed to be maize.
+	on_farm is TRUE for university/USDA sites, and GPS is parsed with fixed substr() widths.
+"
+
+notes <- "
+	NOT PROCESSED
+	Precipitation 7 days before planting and 14 days after planting.
+"
 
 	uri <- "doi:10.5061/dryad.ncjsxkt7q"
 	group <- "agronomy"
@@ -118,6 +121,6 @@ This dataset contains data related to pennycress establishment, growth, and yiel
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 

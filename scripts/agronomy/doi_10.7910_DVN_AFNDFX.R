@@ -1,16 +1,18 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# inoculated = FALSE and planting dates lack a documented source.
-
-## NOTES
-# N, P, and K fertilizer rates are not reported in the dataset.
-
 carob_script <- function(path) {
    
 "Traits related with drought resistance in common beans. A set of 16 bean genotypes belonging to the Middle American gene pool were evaluated under field conditions with two levels of water supply (irrigated and drought) over two seasons. Lines SEN 56, BFS 29, NCB 226 and SER 16 showed high grain yield in both irrigated and terminal drought conditions, while RCB 593 and G 40001 showed high grain yield in drought. Drought resistant lines produced at least 15% and 50% more grain yield than EAP 9510-77, commercial check for Central America, in irrigated and drought condition, respectively. In addition, they were also superior to other commercial checks such as DOR 390 and Bribri."
    
+issues <- "
+	inoculated = FALSE and planting dates lack a documented source.
+"
+
+notes <- "
+	N, P, and K fertilizer rates are not reported in the dataset.
+"
+
    uri <- "doi:10.7910/DVN/AFNDFX"
    group <- "agronomy" 
    ff  <- carobiner::get_data(uri, path, group)
@@ -72,7 +74,7 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-   carobiner::write_files (path, meta, d)
+   carobiner::write_files (path, meta, d, issues=issues, notes=notes)
 }
 
 

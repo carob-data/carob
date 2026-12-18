@@ -1,33 +1,13 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# CIP experimental field, La Molina, Lima, Peru. Unica potato, October 5, 2017 to January 15, 2018 (exact window from Dataverse metadata, matching E2-CIP in doi:10.21223/LNLR9B). Irrigation is drip (DR) or furrow (FU).
-# T1 is full irrigation. T2, T3, and T4 are irrigated when CWSI is below 0.4, 0.6, and 0.7. Full irrigation is not stored as CWSI 0.
-# Biomass is the mean of 4 plants per plot, in g per plant (dictionary). Plot area 45 m2 is stated for irrigation volume only. Plant density is not stated, so g per plant is not converted to kg/ha.
-# Irrigation volume is m3 per plot: per-event depth (mm) = V / 45 * 1000 is stored in long as irrigation_event_depth_, and seasonal total irrigation_amount (mm) and irrigation_number are stored in wide d.
-# Canopy cover is percent ground cover (1.7 to 100%). Soil humidity is gravimetric percent at 30 cm (divided by 100 to g/g for soil_GWC).
-# Biomass covers plots 1 to 32 (blocks 1 to 4); canopy, irrigation, soil, and CWSI also include plots 33 to 40 (block 5).
-# Estimated CIP La Molina coordinates (-12.076289, -76.948417) added with geo_from_source = FALSE, geo_uncertainty = 1000 m, and geo_source = "gazetteer".
-
-## ISSUES
-# No fertilizer rate or yield moisture.
-# No yield in kg/ha, because biomass is g per plant and plant density is not stated.
-# Dry root biomass is often below 1 g per plant, as recorded.
-
-## NOT PROCESSED
-# CWSI sheet: wet-surface temperature, air temperature, relative humidity, vapor-pressure deficit, solar radiation, and wind speed (station readings repeated on every plot without calendar dates).
-# Days after treatment initiation (daTI): DAP is used as the common time variable.
-# Harvest number (matches the six biomass DAPs).
-# Data_Dictionary.xls: codebook.
-
 ## NEW VARIABLES
-# cwsi_rule_: full, or the CWSI threshold named in the dictionary (0.4, 0.6, 0.7).
-# tubers_per_plant_: tuber count, mean of 4 plants.
-# irrigation_event_: irrigation sequence number on the plot.
-# irrigation_event_depth_: per-event irrigation depth (mm = m3 / 45 * 1000).
-# cwsi_: crop water stress index.
-# foliage_air_dt_: foliage temperature minus air temperature (degrees C).
+# cwsi_rule: full, or the CWSI threshold named in the dictionary (0.4, 0.6, 0.7)
+# tubers_per_plant: tuber count, mean of 4 plants
+# irrigation_event: irrigation sequence number on the plot
+# irrigation_event_depth: per-event irrigation depth (mm = m3 / 45 * 1000)
+# cwsi: crop water stress index
+# foliage_air_dt: foliage temperature minus air temperature (degrees C)
 
 
 carob_script <- function(path) {
@@ -36,6 +16,17 @@ carob_script <- function(path) {
 Dataset for: Yield Estimation of Unica Potato Crop Variety (Solanum tuberosum L.) Using a crop growth model
 
 The objective of this study was to evaluate the performance of the SOLANUM model in the yield estimation of the UNICA potato crop variety subjected to different water stress levels and under two types of irrigation (drip and furrow irrigation). The trial was carried out in the experimental field of the International Potato Center during the months of October-2017 to January-2018. Four treatments of irrigation moments based on the Crop Water Stress Index (CWSI) were applied for this trial: Full irrigated (T1), CWSI less than 0.4 (T2), CWSI less than 0.6 (T3) and CWSI less than 0.7 (T4).
+"
+
+	notes <- "
+	UNICA potato drip/furrow CWSI irrigation trial at CIP La Molina, Lima, Peru (2017-10-05 to 2018-01-15, matching E2-CIP in doi:10.21223/LNLR9B).
+	Assigned CIP La Molina coordinates (-12.0763, -76.9484; geo_from_source = FALSE, geo_uncertainty = 1000 m).
+	Per-event irrigation volume (m3 per 45 m2 plot) converted to mm in long and summed to irrigation_amount in d; Hv (%) / 100 -> soil_GWC (g/g).
+	Biomass covers blocks 1-4 (mean of 4 plants, g/plant; dry root biomass < 1 g/plant is legitimate); canopy, irrigation, soil, and CWSI also cover block 5.
+	MISSING
+	N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture, plant_density (preventing conversion of g/plant biomass to kg/ha yield).
+	NOT PROCESSED
+	CWSI sheet hourly station weather columns (repeated per plot without calendar dates); daTI (DAP used); Harvest number; Data_Dictionary.xls.
 "
 
 	uri <- "doi:10.21223/P3/VLLFPK"
@@ -48,7 +39,7 @@ The objective of this study was to evaluate the performance of the SOLANUM model
 		project = "Effective use of water in the potato crop in arid zones: Improving the management of irrigation by monitoring the water status to face climate change",
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "irrigation_method;cwsi_rule_",
+		treatment_vars = "irrigation_method;cwsi_rule",
 		response_vars = "fw_tubers;ground_cover;soil_GWC;canopy_temperature",
 		notes = NA,
 		carob_contributor = NA,
@@ -91,7 +82,7 @@ The objective of this study was to evaluate the performance of the SOLANUM model
 		crop = "potato",
 		variety = "Unica",
 		treatment = as.character(plots$treatment),
-		cwsi_rule_ = unname(rule[as.character(plots$treatment)]),
+		cwsi_rule = unname(rule[as.character(plots$treatment)]),
 		irrigation_method = unname(meth[as.character(plots$irrigation)]),
 		rep = plots$block,
 		plot_id = as.character(plots$plot),
@@ -137,7 +128,7 @@ The objective of this study was to evaluate the performance of the SOLANUM model
 		dw_stems = as.numeric(r1$DS),
 		dw_roots = as.numeric(r1$DR),
 		dw_tubers = as.numeric(r1$DT),
-		tubers_per_plant_ = as.numeric(r1$nT)
+		tubers_per_plant = as.numeric(r1$nT)
 	)
 	lc <- data.frame(
 		record_id = rid(r2$plot),
@@ -147,8 +138,8 @@ The objective of this study was to evaluate the performance of the SOLANUM model
 	li <- data.frame(
 		record_id = rid(r3$plot),
 		DAP = as.integer(r3$dap),
-		irrigation_event_ = as.integer(r3$nIrri),
-		irrigation_event_depth_ = irr_mm_vec
+		irrigation_event = as.integer(r3$nIrri),
+		irrigation_event_depth = irr_mm_vec
 	)
 	ls <- data.frame(
 		record_id = rid(r4$plot),
@@ -161,12 +152,12 @@ The objective of this study was to evaluate the performance of the SOLANUM model
 		record_id = rid(r5$plot),
 		DAP = as.integer(r5$dap),
 		time = clock(r5$hour),
-		cwsi_ = as.numeric(r5$CWSI),
+		cwsi = as.numeric(r5$CWSI),
 		canopy_temperature = as.numeric(r5$Tf),
-		foliage_air_dt_ = as.numeric(r5$dT)
+		foliage_air_dt = as.numeric(r5$dT)
 	)
 
 	dlong <- carobiner::bindr(lb, lc, li, ls, lw)
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, notes=notes)
 }

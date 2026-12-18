@@ -1,14 +1,14 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# P_fertilizer is mapped from raw column pH_value; confirm in raw data that it contains kg P/ha and not soil pH.
-
-
 carob_script <- function(path) {
 
 "The project proposes to use win-win public-private partnership approaches to disseminate improved legume seeds and complementary crop management practices developed under PARTI collaboration over the past six years. Through PARTI partnerships, 5 varieties of soybean were released. Most of the varieties are drought tolerant, resistant to endemic pests and diseases, have end-user preferred traits, and show significant increases in yields on farmers’ fields."
   
+issues <- "
+	P_fertilizer is mapped from raw column pH_value; confirm in raw data that it contains kg P/ha and not soil pH.
+"
+
 	uri <- "doi:10.25502/HNKM-Y645/D"
 	group <- "agronomy"
 	ff	 <- carobiner::get_data(uri, path, group)
@@ -109,7 +109,7 @@ carob_script <- function(path) {
 	dd$yield_isfresh <- as.numeric(NA) #needs to be checked
 	dd$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta, dd, path=path)
+	carobiner::write_files(meta, dd, path=path, issues=issues)
 
 }
 	

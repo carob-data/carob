@@ -1,20 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# 1. Only NZ_AgMIP_dataset.xlsx is read. The .txt files are display-rounded exports of the same
-#    sheets (verified cell by cell) and are ignored.
-# 2. Harvest_events: Wakanui treatments (FARwak2016-2018) are coded "FARlee201x..." in TREAT_ID;
-#    corrected to "FARwak201x..." to match Treatments/Planting_events/Plots.
-# 3. Obs_crop_daily_plots: two PLTID errors -- "FARlee2014100..4..405" (missing "F") and plot 310 in
-#    FARwak2018 labelled EM150 although Plots sheet says LM150. Time records are therefore linked to
-#    plots by trial + plot number (EID + PLOTno), not by PLTID/TREAT_ID.
-# 4. Obs_crop_summary_means and Obs_crop_daily_means are treatment means of the plot sheets and are
-#    not used (except phenology dates, which exist only at treatment level). Daily_means also holds
-#    leaf area per leaf rank (LAL1D-LAL19D, <10 values each) that is not in the plot sheet -- dropped.
-# 5. Soil profile values are partly defaults/estimates (Comments sheet: pH set to 7 and C:N to 10 when
-#    missing; SOC estimated from SOM). Soil chemistry is therefore not included; only texture.
-
 carob_script <- function(path) {
 
 "
@@ -23,6 +9,21 @@ Leeston (2013-2015) and Wakanui (2016-2018), Mid Canterbury, New Zealand, testin
 early March, late March, April) and target plant density (50-250 plants/m2). Split-plot, 4 replicates.
 Data organised in the AgMIP/ICASA field-experiment template (v3.2) by the Foundation for Arable Research
 and Plant & Food Research. Includes final harvest components, in-season growth records and daily weather.
+"
+
+issues <- "
+	1. Only NZ_AgMIP_dataset.xlsx is read. The .txt files are display-rounded exports of the same
+	   sheets (verified cell by cell) and are ignored.
+	2. Harvest_events: Wakanui treatments (FARwak2016-2018) are coded \"FARlee201x...\" in TREAT_ID;
+	   corrected to \"FARwak201x...\" to match Treatments/Planting_events/Plots.
+	3. Obs_crop_daily_plots: two PLTID errors -- \"FARlee2014100..4..405\" (missing \"F\") and plot 310 in
+	   FARwak2018 labelled EM150 although Plots sheet says LM150. Time records are therefore linked to
+	   plots by trial + plot number (EID + PLOTno), not by PLTID/TREAT_ID.
+	4. Obs_crop_summary_means and Obs_crop_daily_means are treatment means of the plot sheets and are
+	   not used (except phenology dates, which exist only at treatment level). Daily_means also holds
+	   leaf area per leaf rank (LAL1D-LAL19D, <10 values each) that is not in the plot sheet -- dropped.
+	5. Soil profile values are partly defaults/estimates (Comments sheet: pH set to 7 and C:N to 10 when
+	   missing; SOC estimated from SOM). Soil chemistry is therefore not included; only texture.
 "
 
 	uri <- "doi:10.7910/DVN/XA4VA2"
@@ -191,5 +192,5 @@ and Plant & Food Research. Includes final harvest components, in-season growth r
   
 	wth <- unique(wth)
 	
-	carobiner::write_files(path, meta, d, long = tr, wth = wth)
+	carobiner::write_files(path, meta, d, long = tr, wth = wth, issues=issues)
 }

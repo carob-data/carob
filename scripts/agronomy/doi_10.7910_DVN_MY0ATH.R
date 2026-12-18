@@ -1,14 +1,16 @@
 # R script for "carob"
 
-## ISSUES
-# P rates (60 and 90) may be P2O5 rather than elemental P; verify against source.
-
-## NOTES
-# N and K fertilizer rates are not reported in the data.
-
 carob_script <- function(path) {
 
 "The data set evaluates adaptability and suitability of groundnut varieties to different ecozones."
+
+issues <- "
+	P rates (60 and 90) may be P2O5 rather than elemental P; verify against source.
+"
+
+notes <- "
+	N and K fertilizer rates are not reported in the data.
+"
 
 	uri <- "doi:10.7910/DVN/MY0ATH"
 	group <- "agronomy"
@@ -174,7 +176,7 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 
 

@@ -1,20 +1,22 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Verify raw units for GrainN (multiplied by 10) and Grain_P / grain micronutrients (divided by 1000) against data_dictionary.csv.
-
-## NOTES
-# Country centroids from GeoNames were used where locations were missing or not found on Google Maps.
-# Missing coordinates for known locations were filled from matching locations in the dataset.
-# "Akanyirandoli" could not be located on Google Maps; adm2 Gicumbi centroid (GADM 4.1) was used per ISSN 2168-8662.
-
 carob_script <- function(path) {
 
 "
 Bean grain yield and quality as influenced by different agronomic and soil health practices
 
 This dataset supports a global meta-analysis that investigates how agronomic practices and soil health characteristics influence bean grain yield and quality traits. Drawing on 13,684 data points compiled from 366 studies conducted across 43 countries, the analysis quantifies the probability of bean production meeting both agronomic performance and nutritional benchmarks. The dataset enables assessment of management interventions, including macro and micronutrient fertilizer applications, organic amendments, liming, and irrigation, as well as genetic and varietal differences under varying soil and climate conditions. Key biophysical drivers are captured alongside climatic variables such as rainfall, aridity, and temperature. Yield and quality responses are systematically documented, together with management practices like tillage, crop spacing, cropping system, and residue or manure incorporation. This rich dataset provides a foundation for evaluating the combined effects of soil fertility status, nutrient applications, and agronomic practices on bean productivity and nutritional quality. It also offers critical evidence for developing strategies in agronomic biofortification, sustainable intensification, and soil health management across diverse agroecological zones.
+"
+
+issues <- "
+	Verify raw units for GrainN (multiplied by 10) and Grain_P / grain micronutrients (divided by 1000) against data_dictionary.csv.
+"
+
+notes <- "
+	Country centroids from GeoNames were used where locations were missing or not found on Google Maps.
+	Missing coordinates for known locations were filled from matching locations in the dataset.
+	\"Akanyirandoli\" could not be located on Google Maps; adm2 Gicumbi centroid (GADM 4.1) was used per ISSN 2168-8662.
 "
 
 	uri <- "doi:10.25502/syv0-ye87/d"
@@ -461,7 +463,7 @@ d$geo_source[mw_miss]      <- "Geonames"
 d$geo_from_source[mw_miss] <- FALSE
 d$geo_uncertainty[mw_miss] <- 300000
 
-carobiner::write_files(path, meta, d, long = soilP)
+carobiner::write_files(path, meta, d, long = soilP, issues=issues, notes=notes)
 
 }
 

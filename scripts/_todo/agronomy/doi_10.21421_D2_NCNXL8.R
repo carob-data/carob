@@ -1,27 +1,19 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Groundnut (peanut) biofortification trial of 64 genotypes at ICRISAT Patancheru, India. Two of the eight environments described in the abstract are deposited: post-rainy (rabi) 2009-10 irrigated and rainfed.
-# Pod yield is in kg/ha (1848 to 6640 kg/ha); yield_part = "pod".
-# Seed Fe (30-60 ppm = mg/kg) and Zn (47-91 ppm = mg/kg) are divided by 1000 to mg/g for terminag grain_Fe and grain_Zn.
-# Seed oil (%) is multiplied by 10 to g/kg for terminag oil_content; seed protein (%) is mapped to grain_protein; 100-grain weight (g) * 10 = seed_weight (1000-seed weight, g).
-# Estimated ICRISAT Patancheru coordinates (17.511, 78.275) added with geo_from_source = FALSE and geo_uncertainty = 2000 m.
-
-## ISSUES
-# Only two of the eight environments described in the abstract are present in this Dataverse deposit.
-# Genotypes are numeric entry codes in the workbooks (stored as character).
-# Replication number is present in the rainfed workbook only; both workbooks have Block (mapped to block_id).
-# No fertilizer rates, yield moisture, or calendar harvest date in the files.
-
-## NOT PROCESSED
-# None.
-
-
 carob_script <- function(path) {
 
 "
 The data is on biofortification (delivery of micronutrients via micronutrient-dense crops) and this can be achieved through plant breeding and offers a cost-effective and sustainable approach to fighting micronutrient malnutrition. The present study was conducted to facilitate the initiation of a breeding programme to improve the concentration of iron (Fe) and zinc (Zn) in Peanut (Arachis hypogaea L.) seeds. The experiment was conducted with 64 diverse Peanut genotypes in eight different environments at the International Crops Research Institute for the Semi-Arid Tropics, Patancheru, India to assess the genetic variation for Fe and Zn concentrations in peanut seeds and their heritability and correlations with other traits.
+"
+
+notes <- "
+	Groundnut biofortification trial of 64 genotypes at ICRISAT Patancheru; deposit has 2 of 8 environments (rabi 2009-10 irrigated and rainfed).
+	Genotypes are numeric entry codes (stored as character); rep is present in rainfed workbook only, Block mapped to block_id in both.
+	Pod yield in kg/ha (yield_part = \"pod\"); Fe and Zn converted from mg/kg to mg/g; oil from % to g/kg; 100-grain weight x10 to 1000-seed weight.
+	ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m) assigned.
+	MISSING
+	Fertilizer rates, yield_moisture, and harvest_date are not reported in the files.
 "
 
 	uri <- "doi:10.21421/D2/NCNXL8"
@@ -40,8 +32,7 @@ The data is on biofortification (delivery of micronutrients via micronutrient-de
 		carob_completion = 90,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		notes = "Only two of eight environments are in the deposit. Fe and Zn converted from mg/kg to mg/g."
+		carob_LLM = "Gemini 4 Neon"
 	)
 
 	one <- function(f, trial, irrigated) {
@@ -91,5 +82,5 @@ The data is on biofortification (delivery of micronutrients via micronutrient-de
 	)
 	d$record_id <- seq_len(nrow(d))
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

@@ -1,13 +1,14 @@
 # R script for "carob"
 
-## ISSUES
-# Lemo latitude was a hard-coded 5.43 N and was removed; the woreda is in Hadiya and the file has no coordinates.
-# DAP at 100 kg/ha is not in the data file, so fertilizer rates were not written.
-
 carob_script <- function(path) {
    
 "Small land holdings are among the main constraints for smallholders to produce enough food and feed to meet household demands. During the main cropping season, when all the land is covered by stable crops, feed is critically in short supply. Africa RISING’s diagnostic surveys showed that during such times weeds growing with faba bean crop are used as important feed resource by farmers in Ethiopia. Farmers leave the weed to grow with the faba bean until a certain stage, which is against the recommended agronomic practice through the extension system. A series of experiments were conducted to explore the rationale behind farmers preference, involving three faba bean production practices: 1) the traditional management practice (where weeds are used as forage), 2) improved practice (where weeds are frequently removed from faba bean plots) and 3) intercropping faba bean with fodder oat. The dataset contains the grain yield, straw yield, forage yield and gross income from the different practices and faba bean varieties in the Lemo district of Africa RISING site."
   
+issues <- "
+	Lemo latitude was a hard-coded 5.43 N and was removed; the woreda is in Hadiya and the file has no coordinates.
+	DAP at 100 kg/ha is not in the data file, so fertilizer rates were not written.
+"
+
    uri <- "doi:10.7910/DVN/JAOXFJ"
    group <- "agronomy" 
    ff  <- carobiner::get_data(uri, path, group)
@@ -97,7 +98,7 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-   carobiner::write_files (path, meta, d)
+   carobiner::write_files (path, meta, d, issues=issues)
 }
 
 
