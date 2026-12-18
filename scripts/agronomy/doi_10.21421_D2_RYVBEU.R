@@ -2,6 +2,7 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# Coordinates estimated from Google Maps leave geo_uncertainty as NA.
 
 
 carob_script <- function(path) {
@@ -23,10 +24,10 @@ Experiment location on Google Maps-Federal University of Technology Akure(FUTA)
 		publication = NA,
 		project = NA,
 		design = NA,
-		data_type = "experiment",
+		data_type = "on-farm experiment",
 		treatment_vars = "land_prep_method",
 		response_vars = "yield", 
-		notes = "LLM-review: [medium, metadata] trial_id is the processing zone. data_type is experiment for on-farm demonstrations, and the estimated points leave geo_uncertainty NA.",
+		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-09-30",
 		carob_completion = 100,	
@@ -48,7 +49,9 @@ Experiment location on Google Maps-Federal University of Technology Akure(FUTA)
 		treatment = r1$Treatment,
 		land_prep_method = gsub("minimum","minimum tillage", tolower(r1$Treatment)),
 		yield = r1$GHvYld_C_kgha,
-		trial_id = r1$SCPZ,
+		trial_id = paste(carobiner::fix_name(r1$LGA, "title"),
+			ifelse(is.na(r1$Community) | r1$Community == "", "NA", carobiner::fix_name(r1$Community, "title")),
+			"2016", sep = "_"),
 		country = "Nigeria",
 		crop = "sorghum",
 		planting_date = "2016"

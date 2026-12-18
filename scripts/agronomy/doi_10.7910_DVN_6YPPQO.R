@@ -2,6 +2,8 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# geo lookup has both "Moleti" and "Mollet" with very different coordinates; verify spelling and location.
+# Yara Mila is mapped to N=0, P=30, K=0, and K_fertilizer is 0 across all treatments; verify fertilizer composition.
 
 
 carob_script <- function(path) {
@@ -18,7 +20,7 @@ Using appropriate fertilizer recommendations and effective fertilizer materials 
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=0,
 		data_organization = "ICRAF;SUA",
-		publication = "NA",
+		publication = NA,
 		project = "AfricaRISING",
 		carob_effort = NA,
 		carob_date = "2025-07-30",
@@ -28,7 +30,7 @@ Using appropriate fertilizer recommendations and effective fertilizer materials 
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes ="LLM-review: [medium, coordinates] publication is the string NA. The geo table has both Moleti and Mollet with very different coordinates. Yara Mila is mapped to N 0, P 30, K 0, and K is 0 across the board."
+		notes = NA
 	)
 	
 

@@ -1,5 +1,11 @@
 # R script for "carob"
 
+## ISSUES
+# One row with missing yield is dropped.
+
+## NOTES
+# P and K fertilizer rates are not reported in the dataset (stored as NA).
+
 carob_script <- function(path) {
 
 "This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Yaqui Valley. (2022-10-17)"
@@ -19,7 +25,7 @@ carob_script <- function(path) {
 		carob_contributor = "Blessing Dzuda",
 		carob_effort = NA,
 		carob_date = "2024-06-25",
-		notes = "LLM-review: [medium, dropped] The one missing yield is dropped. P and K are NA for every row."
+		notes = NA
 	)
 	
 	f <- ff[basename(ff) == "GreenSeeker Sonora 2000-2014.xlsx"]

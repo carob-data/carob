@@ -1,4 +1,8 @@
 # R script for "carob"
+# license: GPL (>=3)
+
+## ISSUES
+# on_farm is TRUE; verify whether Minjibir (Wasai) was an on-station ICRISAT trial.
 
 carob_script <- function(path) {
   
@@ -20,7 +24,7 @@ Abstract: Despite the recent release of several improved varieties of groundnut 
 		project=NA,
 		response_vars= "yield",
 		treatment_vars="plant_density;P_fertilizer",		
-		notes = "LLM-review: [medium, other] plant_density stores hills per hectare. The abstract says two plants per hill. fertilizer_type SSP is also applied to the zero-P treatment. on_farm is TRUE for the station, and trial_id has no year."
+		notes = NA
 	)
 	  
 	f <- ff[basename(ff) == "Data file of Groundnut to plant density and phosphorous application in Minjibir 2012-13.xlsx"]
@@ -47,17 +51,17 @@ Abstract: Despite the recent release of several improved varieties of groundnut 
 		seed_weight = r$seedgm,
 		crop = "groundnut",
 		yield_part = "pod",
-		trial_id = r$Location,
+		trial_id = paste(r$Location, r$Year, sep = "_"),
 		on_farm = TRUE,
 		is_survey = FALSE,	
 		row_spacing = 75,
 
 		flowering_days = r$Flw50,
 		plant_spacing = r$Spacing,
-		# as per the reference
-		plant_density = ifelse(r$Spacing == 30, 44444,
-					 ifelse(r$Spacing == 20, 66667, 133333)),
-		fertilizer_type = "SSP" 
+		# as per the reference (two plants per hill per abstract)
+		plant_density = round(2 * ifelse(r$Spacing == 30, 44444,
+					 ifelse(r$Spacing == 20, 66667, 133333))),
+		fertilizer_type = ifelse(r$Fertilizer == "F1", NA, "SSP")
 	)
 	
 	#soil properties from reference

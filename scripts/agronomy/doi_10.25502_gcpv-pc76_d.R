@@ -2,6 +2,8 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# N_fertilizer, P_fertilizer, and K_fertilizer are left NA; verify from the publication whether fertilizer was applied.
+# Check whether intercrops and herbicide_timing also vary as treatment variables.
 
 
 carob_script <- function(path) {
@@ -31,11 +33,11 @@ Results from this project showed that with appropriate weed management couple wi
 		carob_date = "2025-11-24",
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "herbicide_used",
+		treatment_vars = "herbicide_product",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = "LLM-review: [medium, treatment] treatment_vars is herbicide_used while the column that varies is the herbicide product and rate. trial_id is the plot id, and N/P/K are left NA rather than 0 or a cited rate."
+		notes = NA
 	)
 	
 
@@ -56,7 +58,7 @@ Results from this project showed that with appropriate weed management couple wi
 
 #### process 
 	d1 <- data.frame(
-		trial_id = r1$UniqueID,
+		uid = r1$UniqueID,
 		year = r1$Year,
 		adm1 = r1$Location,
 		location = r1$Site,
@@ -100,7 +102,7 @@ Results from this project showed that with appropriate weed management couple wi
 
 	d2 <- data.frame(
 	   record_id = as.integer(1:nrow(r2)),
-		trial_id = r2$UniqueID,
+		uid = r2$UniqueID,
 		year = r2$Year,
 		adm1 = r2$Location,
 		location = r2$Site,
@@ -152,7 +154,8 @@ Results from this project showed that with appropriate weed management couple wi
 	d$herbicide_product <- gsub("none;none", "none", paste(d$herbicide1, d$herbicide2, sep = ";")) 
 	d$herbicide_used <- !grepl("^none$", d$herbicide_product) 
 	
-	d$year <- d$crop_system <- d$herbicide1 <- d$herbicide2 <- NULL
+	d$trial_id <- paste(d$location, d$year, sep = "_")
+	d$uid <- d$year <- d$crop_system <- d$herbicide1 <- d$herbicide2 <- NULL
 	
 	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
 	

@@ -2,8 +2,13 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# the unit of soil is given /dm3
+# Soil variables in raw data are given per dm3 (converted assuming 1 dm3 ~ 1 kg).
+# on_farm is TRUE; verify whether trials were conducted on research stations.
+# inoculated and innoculant are assigned as local variables rather than columns; check control plots before setting d$inoculated.
+
+## NOTES
 # Organic_P_mg_per_dm3 is organic phosphorus, not organic carbon, so soil_SOC is not assigned.
+# Site-level growth-stage temperature and rainfall are aggregated into temp and rain on plot rows.
 
 carob_script <- function(path) {
 
@@ -25,7 +30,7 @@ Science-based “research-in-development” project focused on putting nitrogen 
 		data_type = "experiment",
 		treatment_vars = "seed_treatment",
 		response_vars = "yield", 
-		notes = "LLM-review: [low, metadata] Brazil is trial_id 1 and Mozambique is 2 across sites and seasons. on_farm is TRUE for station trials. Temperature and rainfall are written into the plot row. inoculated is assigned as a local variable, not a column.",
+		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-08-12",
 		carob_completion = 100,	
@@ -59,7 +64,7 @@ Science-based “research-in-development” project focused on putting nitrogen 
 		#residue_N = r1$TNS, # mg/plant
 		yield =  as.numeric(trimws(gsub(",", "", r1$GY))),
 		seed_weight = r1$GDW*10,
-		trial_id = "1"
+		trial_id = paste(r1$Location, substr(r1$Crop.Season, 1, 4), sep = "_")
 	)
 	
 	d1 <- d1[!is.na(d1$yield),]
@@ -76,7 +81,7 @@ Science-based “research-in-development” project focused on putting nitrogen 
 		fwy_total = as.numeric(trimws(gsub(",", "", r2$AGB))),
 		yield = as.numeric(trimws(gsub(",", "", r2$GY))),
 		seed_weight = r2$GDW*10,
-		trial_id = "2"
+		trial_id = paste(r2$Location, substr(r2$Crop_Season, 1, 4), sep = "_")
 	)
 	
 	d2 <- d2[!is.na(d2$yield),]
@@ -143,7 +148,7 @@ Science-based “research-in-development” project focused on putting nitrogen 
 	d$is_survey <- FALSE
 	d$on_farm <- TRUE
 	d$yield_moisture <- NA
-	d$yield_part <- "grain"
+	d$yield_part <- "seed"
 	d$irrigated <- NA
 	d$yield_isfresh <- TRUE
 	inoculated <- TRUE

@@ -2,6 +2,8 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# Soil carbon stock (d2) and WHC (d3) tables are stacked into d with yield = NA and yield_part = "none".
+# Verify trial_id consistency between yield records (ID_Farm_Season) and soil records (Site-ID).
 
 
 carob_script <- function(path) {
@@ -28,7 +30,7 @@ Author Thomas Kätterer reported that 'The dataset refers to the long-term trial
 		data_type = "experiment",
 		treatment_vars = "N_fertilizer;P_fertilizer;biochar",
 		response_vars = "yield", 
-		notes = "LLM-review: [low, metadata] trial_id is the farm id only, so several seasons share one trial. Soil tables are stacked as yield rows with yield_part none.",
+		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-07-28",
 		carob_completion = 70,	

@@ -1,4 +1,9 @@
 # R script for "carob"
+# license: GPL (>=3)
+
+## ISSUES
+# P_fertilizer is 30 kg/ha for DAP, TSP, and TSP/KCL; verify whether DAP rate is P2O5 and whether DAP N is missing.
+# Verify that no empty-string crop values remain after initializing crop to "".
 
 
 carob_script <- function(path){
@@ -19,7 +24,7 @@ carob_script <- function(path){
 		data_organization="IITA;ICRAF;WUR",
 		response_vars = "yield",
 		treatment_vars = "P_fertilizer",			
-		notes = "LLM-review: [medium, fertilizer] P_fertilizer is 30 for both DAP and TSP. The sister scripts treat DAP's 30 kg as P2O5. Crop is initialized to an empty string."
+		notes = NA
 	)
 
 	f <- ff[basename(ff) == "data.csv"]

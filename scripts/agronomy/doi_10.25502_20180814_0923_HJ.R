@@ -1,5 +1,11 @@
 # R script for "carob"
 
+## ISSUES
+# Hard-coded planting (2015-12-29) and harvest (2016-06-01) dates ignore field PlntDa and likely 4-year Mac-Excel shift (DT2011).
+
+## NOT PROCESSED
+# kasungu_dt2011_plant.csv (plant-level growth measurements) not processed.
+
 carob_script <- function(path) {
   
 "The AFSIS project aimed to establish an Africa Soil Information system. Data was collected in sentinel sites across sub-Saharan Africa using the Land Degradation Surveillance framework and included also multi-location diagnostic trials in selected sentinel sites to determine nutrient limitations and response to improved soil management practices (soil amendments)." 
@@ -19,7 +25,7 @@ carob_script <- function(path) {
 		response_vars = "yield",
 		treatment_vars = "N_fertilizer;K_fertilizer;P_fertilizer;Zn_fertilizer;S_fertilizer;lime",
 		related_to = "soil:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.7910_DVN_C6DIIC",
-		notes = "LLM-review: [medium, dates] Planting 2015-12-29 and harvest 2016-06-01 are hard-coded for the Kasungu trial."
+		notes = NA
     )
 
 	f1 <- ff[tolower(basename(ff)) == "kasungu_dt2011_field.csv"]

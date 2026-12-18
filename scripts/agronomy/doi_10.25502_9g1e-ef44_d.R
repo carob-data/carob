@@ -1,17 +1,17 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## ISSUES
+# Soil values from 6 sampled plots are averaged and copied onto the 58 unsampled plots in the long table.
+# Planting-stake dry matter (Planting_stake_DM) is assigned to seed_rate; verify whether this is appropriate.
+
 ## NOTES
 # On-station factorial trial (irrigation x fertilizer x variety x harvest
 # timing), Ibadan, Nigeria (IITA). All biomass values are dry matter.
 # Soil data (r3/r4) covers only 6 of 64 plots at 2 depths each, kept as its own table (d3) rather than
-# merged into d, to avoid duplicating biomass rows for a different- dimension measurement.
-
-## NOTES
-# Fert "75:20:90 NPK" treated as elemental kg/ha N:P:K (not oxide)
-
-# green_branch_DM/Stem_branches_DM combined into dmy_stems (no separate
-# terminag field for green vs woody branches); 
+# merged into d, to avoid duplicating biomass rows for a different-dimension measurement.
+# Fert "75:20:90 NPK" treated as elemental kg/ha N:P:K (not oxide).
+# green_branch_DM/Stem_branches_DM combined into dmy_stems (no separate terminag field for green vs woody branches).
 
 
 
@@ -43,7 +43,7 @@ depths each.
 		data_type = "on-station experiment",
 		treatment_vars = "irrigated;N_fertilizer;variety",
 		response_vars = "dmy_storage;dmy_total",
-		notes = "LLM-review: [medium, alignment] The six sampled plots are averaged and those means are pasted onto the other plots' soil rows. [low, fertilizer] fertilizer_type and a five-date fertilizer_date stay on the unfertilized F0 plots. Planting-stake dry matter is assigned to seed_rate.",
+		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-07-17",
 		carob_completion = 85,
@@ -73,8 +73,8 @@ depths each.
     N_fertilizer = ifelse(r1$Fert == "F0", 0, ifelse(r1$Fert == "F1", 75, NA)),
     P_fertilizer = ifelse(r1$Fert == "F0", 0, ifelse(r1$Fert == "F1", 20, NA)),
     K_fertilizer = ifelse(r1$Fert == "F0", 0, ifelse(r1$Fert == "F1", 90, NA)),
-    fertilizer_type = "NPK;urea;KCl",
-	fertilizer_date = "2020-06-08;2020-07-03;2020-08-18;2020-09-02;2020-09-17",
+    fertilizer_type = ifelse(r1$Fert == "F1", "NPK;urea;KCl", NA),
+	fertilizer_date = ifelse(r1$Fert == "F1", "2020-06-08;2020-07-03;2020-08-18;2020-09-02;2020-09-17", NA),
 	fertilizer_used = r1$Fert == "F1",
     irrigated = r1$Irrigate == "I1",
     variety = ifelse(r1$V == "V419", "TME 419", ifelse(r1$V == "V581", "TMS 0581", NA)),

@@ -1,7 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
+## NOTES
+# Yield and planting_date are not reported in this GHG flux dataset.
 
 carob_script <- function(path) {
 
@@ -23,10 +24,10 @@ Climate-smart agricultural practices, such as no-tillage (NT) and cover cropping
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "N_fertilizer;land_prep_method;cover_crop",
-		response_vars = "N2O_emission;CO2_emission", 
+		response_vars = "emission_N2O;emission_CO2", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = "LLM-review: [medium, treatment] response_vars names N2O_emission and CO2_emission, but the columns are emission_N2O and emission_CO2. Anything that is not CT becomes land_prep_method none, so no-till is coded as no land preparation. [low, metadata] trial_id is 1 for both seasons and on_farm is TRUE for the West Tennessee research center. yield and yield_part none are empty placeholders on a flux file.",
+		notes = NA,
 		carob_effort = 1
 	)
 	
@@ -74,15 +75,10 @@ Climate-smart agricultural practices, such as no-tillage (NT) and cover cropping
 	d$location <- "West Tennessee Research and Education Center"
 	d$longitude <- -88.85  # from paper
 	d$latitude <- 35.63
-	d$trial_id <- "1" 
-	d$on_farm <- TRUE
+	d$trial_id <- ifelse(d$date < "2022-11-01", "WTREC_2021-2022", "WTREC_2022-2023")
+	d$on_farm <- FALSE
 	d$is_survey <- FALSE
-	d$yield_part <- "none"
-	d$yield <- NA
-	d$yield_moisture <- NA_real_
-	d$yield_isfresh <- NA
 	d$geo_from_source <- TRUE # from paper 
-	d$planting_date <- NA_character_
 	d$irrigated <- NA
 	
 	carobiner::write_files(path, meta, d)

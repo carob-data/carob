@@ -2,8 +2,10 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# Application amounts for NAFAKA+ and YARA fertilizers are missing, so product nutrient percentages are not used as rates.
 
-#### The amount of NAFAKA+ and YARA fertilizer applied is missing, so product nutrient percentages are not used as rates. 
+## NOTES
+# Village coordinates assigned from offline lookup (geo_from_source = FALSE).
 
 
 carob_script <- function(path) {
@@ -30,7 +32,7 @@ The Africa RISING program adopts the mother-baby trial approach to test, validat
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = "LLM-review: [medium, fertilizer] The P2O5 divisor is 2.26. geo_from_source is TRUE although every coordinate comes from a hard-coded village lookup."
+		notes = NA
 	)
 	
 
@@ -55,7 +57,7 @@ The Africa RISING program adopts the mother-baby trial approach to test, validat
 		yield_moisture = as.numeric(NA),
 		yield_isfresh = NA, # Yield..t.ha. does not say fresh or dry
 		irrigated = NA, 
-		geo_from_source = TRUE,
+		geo_from_source = FALSE,
 		
 		## Application amounts for NAFAKA+ and YARA are not in the file. Control is zero.
 		N_fertilizer = ifelse(grepl("YARA|NAFAKA\\+", r$Treatment_Fertilizer.Type), NA_real_, 0),

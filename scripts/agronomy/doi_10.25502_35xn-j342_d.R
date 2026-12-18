@@ -48,7 +48,7 @@ The aim of this investment is to verify best planting practices for cassava and 
 		data_type = "on-station experiment",
 		treatment_vars = "variety;stake_diameter;stake_orientation;N_fertilizer;P_fertilizer;K_fertilizer",
 		response_vars = "yield",
-		notes = "LLM-review: [low, fertilizer] fertilizer_type is NPK, urea, and KCl on the unfertilized Nil plots as well. The rates themselves are 0.",
+		notes = NA,
 		carob_contributor = "Robert Hijmans",
 		carob_date = "2026-07-23",
 		carob_completion = 80,
@@ -88,7 +88,7 @@ The aim of this investment is to verify best planting practices for cassava and 
 		N_fertilizer = ifelse(fert, 75, 0),           # kg/ha, elemental (Methods)
 		P_fertilizer = ifelse(fert, 20, 0),           # kg/ha, elemental P (not P2O5)
 		K_fertilizer = ifelse(fert, 90, 0),           # kg/ha, elemental K (not K2O)
-		fertilizer_type = "NPK;urea;KCl",
+		fertilizer_type = ifelse(fert, "NPK;urea;KCl", NA),
 		plant_density = as.numeric(r2$plt_ha_52),     # plants/ha at harvest (52 WAP)
 		yield = as.numeric(r2$FRYield) * 1000,        # useful fresh root yield, Mg/ha -> kg/ha
 		yield_part = "roots",

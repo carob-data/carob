@@ -1,6 +1,11 @@
 # R script for "carob"
+# license: GPL (>=3)
 
+## ISSUES
+# inoculated = FALSE and planting dates lack a documented source.
 
+## NOTES
+# N, P, and K fertilizer rates are not reported in the dataset.
 
 carob_script <- function(path) {
    
@@ -20,7 +25,7 @@ carob_script <- function(path) {
       carob_contributor = "Cedric Ngakou", 
       carob_effort = NA,
       carob_date = "2024-10-13",
-      notes = "LLM-review: [low, metadata] on_farm is TRUE for a CIAT Palmira station trial. inoculated FALSE and the planting dates have no source. N, P, and K are NA placeholder columns."
+      notes = NA
    )
    
    f <- ff[basename(ff)=="02. Datos _Chaves.csv"]
@@ -54,15 +59,13 @@ carob_script <- function(path) {
      
    )
    
-   d$on_farm <- TRUE
+   d$on_farm <- FALSE
    d$is_survey <- FALSE
    d$inoculated <- FALSE
    d$yield_part <- "seed"
    d$latitude <- 3.53782
    d$longitude <- -76.2968
    d$geo_from_source <- FALSE
-   
-   d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
    
 #   d$harvest_index[d$harvest_index > 100] <- NA
    

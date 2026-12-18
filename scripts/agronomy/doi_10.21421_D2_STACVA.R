@@ -1,4 +1,8 @@
 # R script for "carob"
+# license: GPL (>=3)
+
+## NOTES
+# K_fertilizer is not reported in the dataset or abstract.
 
 carob_script <- function(path) {
   
@@ -20,7 +24,7 @@ Despite the recent release of several improved varieties of groundnut in Nigeria
 		project=NA,
 		response_vars = "yield",
 		treatment_vars = "variety;plant_density;P_fertilizer",
-		notes = "LLM-review: [medium, invented] K_fertilizer is 20. The abstract specifies 0 or 20 kg P/ha and does not give a potassium rate."
+		notes = NA
 	)
   
 	f <- ff[basename(ff) == "Data file of Groundnut fertilizer plant density of combine Wudil..xlsx"]
@@ -44,7 +48,7 @@ Despite the recent release of several improved varieties of groundnut in Nigeria
 	d$P_fertilizer[grep("F2", d$treatment)] <- 20
 
 	d$N_fertilizer <- 0
-	d$K_fertilizer <- 20
+	d$K_fertilizer <- as.numeric(NA)
 	d$fertilizer_type <- "unknown"
 
 	# 10 cm is the highest density, 30 cm the lowest

@@ -2,8 +2,10 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# Fertilizer types and application rates for fertilized plots are not in the source files.
 
-## Fertilizer amount applied and type are missing
+## NOTES
+# Missing coordinates (Makurdi, Otobi) and DMS-entered Umudike coordinates replaced from lookup (geo_from_source = FALSE); valid source coordinates kept for other sites.
 
 carob_script <- function(path) {
 
@@ -32,11 +34,11 @@ Results from this project showed that with appropriate weed management couple wi
 		carob_date = "2025-11-26",
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "land_prep_method",
+		treatment_vars = "land_prep_method;fertilizer_used;variety;intercrops",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = "LLM-review: [medium, coordinates] Source latitude and longitude are overwritten with a hard-coded lookup, with no comment on why. [medium, metadata] trial_id is the plot UniqueID. treatment_vars is only land_prep_method, while fertilizer, variety, and crop system also vary, and N/P/K are NA for every row including the no-fertilizer level."
+		notes = NA
 	)
 	
 
@@ -54,7 +56,7 @@ Results from this project showed that with appropriate weed management couple wi
 	
 	## first season
 	d1 <- data.frame(
-	   trial_id = r1$UniqueID,
+	   trial_id = paste(r1$Loc, r1$Site, r1$Year, r1$Season, sep = "_"),
 	   year = r1$Year,
 	   season = r1$Season,
 	   adm1 = r1$Loc,
@@ -99,7 +101,7 @@ Results from this project showed that with appropriate weed management couple wi
 
 	### second season
 	d2 <- data.frame(
-	   trial_id = r2$UniqueID,
+	   trial_id = paste(r2$Loc, r2$Site, r2$Year, r2$Season, sep = "_"),
 	   year = r2$Year,
 	   season = r2$Season,
 	   adm1 = r2$Loc,
@@ -135,12 +137,11 @@ Results from this project showed that with appropriate weed management couple wi
 	d$intercrops <- ifelse(grepl("CasMz", d$crop_system), "maize", "none") 
    d$record_id  <- as.integer(1:nrow(d)) 
    
-   ## Fixing long and lat 
-   
+   ## Fill missing coordinates (Makurdi, Otobi) and fix Umudike (source 5.29189, 7.31975 is DMS entered as DD)
    geo <- data.frame(
-      location = c("Umudike","Makurdi","Otobi", "Funaab" , "Isara","Ayedire", "Ido"),
-      lon = c(7.543, 8.540, 8.0582, 3.449, 3.678, 4.597, 4.489),
-      lat = c(5.479, 7.733, 7.1020, 7.228, 6.987, 7.803, 7.803),
+      location = c("Umudike", "Makurdi", "Otobi"),
+      lon = c(7.543, 8.540, 8.0582),
+      lat = c(5.479, 7.733, 7.1020),
       geo_from = FALSE
    )
    
@@ -152,7 +153,7 @@ Results from this project showed that with appropriate weed management couple wi
    
    d$year <- d$crop_system <- d$geo_from <- d$lon <- d$lat <- d$season <- NULL
    
-   d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA) 
+   d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- ifelse(d$fertilizer_used, NA_real_, 0)
    
    
 	### Record soil in long format based on depth

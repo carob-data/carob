@@ -2,7 +2,11 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# Omission-trial N, P, and K rates are not in the files (treatments are Control, PK, NK, NP, NPK, and hNPK). Previous-season fertilizer was not copied onto the plots.
+# Omission-trial N, P, and K rates are not in the files (treatments are Control, PK, NK, NP, NPK, and hNPK).
+
+## NOTES
+# Previous-season management history (E1) fertilizer/OM columns were not mapped to current-season plots.
+# Soil total N (%) converted to mg/kg in soil_N_total; grain yield is adjusted to 14% moisture.
 
 carob_script <- function(path) {
 
@@ -24,7 +28,7 @@ The objective of the EiA SAA Nigeria Use Case is to combine 3 fertilizer recomme
 		data_type = "on-farm experiment",
 		treatment_vars = "treatment",
 	    response_vars = "yield", 
-		notes = "LLM-review: [medium, yield] Total N in percent is stored in extractable soil_N (times 10000). That column is soil_N_total. yield_isfresh is TRUE while yield is fixed at 14 percent moisture. [low, metadata] trial_id is 1 for all 22 fields. Every row gets the same OM_type and fertilizer_type lists.",
+		notes = NA,
 		carob_contributor = "Mitchelle Njukuya",
 		carob_date = "2026-08-30",
 	    carob_completion = 100,	
@@ -56,7 +60,7 @@ The objective of the EiA SAA Nigeria Use Case is to combine 3 fertilizer recomme
 		soil_pH = r1$pH_H20_.1.2.5.,
 		soil_EC = r1$EC_Us_cm/1000,
 		soil_SOC = r1$OC,
-		soil_N = r1$N * 10000,
+		soil_N_total = r1$N * 10000,
 		soil_sand = r1$Sand,
 		soil_clay = r1$Clay,
 		soil_silt = r1$Silt,
@@ -125,8 +129,6 @@ The objective of the EiA SAA Nigeria Use Case is to combine 3 fertilizer recomme
 		treatment = r4$Trt,
 		variety_type = r4$Variety,
 		farmland = r4$Farm_Size_ha_E1,
-		OM_type = "farmyard manure; poultry manure; cattle dung; sewage sludge; compost",
-		fertilizer_type = "NPK; DAP; KCl; SSP; urea",
 		previous_crop_residue_management = r4$Crop_Residue_MGT_E1
 	)
 	
@@ -146,14 +148,13 @@ The objective of the EiA SAA Nigeria Use Case is to combine 3 fertilizer recomme
 	d6 <- merge(d5, d3, by = c("country","field_id","plot_id","hhid","treatment","variety_type"), all.x = TRUE)
 	d <-  merge(d6, d4, by = c("country","field_id","plot_id","hhid","treatment","variety_type"), all.x = TRUE)
 	
-	d$trial_id <- as.character(as.integer(as.factor(1)))
+	d$trial_id <- d$field_id
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 	d$irrigated <- FALSE
 	d$crop <- "maize"
 	d$geo_from_source <- TRUE
 	d$yield_part <- "grain"
-	d$yield_isfresh <- TRUE
 	d$country[d$country=="NG"] <- "Nigeria"
 	d$crop_rotation <- tolower(d$crop_rotation)
 	d$intercrops <- tolower(d$intercrops)

@@ -1,4 +1,8 @@
 # R script for "carob"
+# license: GPL (>=3)
+
+## NOTES
+# Coordinates come from a metadata bounding box (geo_from_source = FALSE).
 
 carob_script <- function(path) {
 
@@ -21,7 +25,7 @@ Phosphorus was applied at rate of 0 or 20 kg P ha-1. P fertilizer application in
 		project = NA,
 		response_vars= "yield",
 		treatment_vars="plant_density;P_fertilizer",		
-		notes = "LLM-review: [medium, coordinates] geo_from_source is TRUE because a bounding box was found in the JSON metadata. readxl::read_excel is used. trial_id collapses both years, and fertilizer_type SSP is applied where P is 0."
+		notes = NA
 	)
 
 	f <- ff[basename(ff) == "Data file of Groundnut to plant density and phosphorous application in Wudil 2012-13.xlsx"]
@@ -33,10 +37,10 @@ Phosphorus was applied at rate of 0 or 20 kg P ha-1. P fertilizer application in
 		adm1 = "Kano",
 		adm2 = "Wudil",
 		adm3 = "Wudil", #as per the reference
-		trial_id = as.character(as.integer(as.factor(r$Location))),
+		trial_id = paste(r$Location, r$Year, sep = "_"),
 		latitude = 11.793702,
 		longitude = 8.838846,
-		geo_from_source = TRUE, # Coordinates in metadata (JSON) as bounding box
+		geo_from_source = FALSE, # Coordinates in metadata (JSON) as bounding box
 		on_farm = FALSE,
 		is_survey = FALSE,
 		rep = as.integer(r$Replication.number),
@@ -46,7 +50,7 @@ Phosphorus was applied at rate of 0 or 20 kg P ha-1. P fertilizer application in
 		yield = r$PodKgHa,
 		fwy_residue = r$FdWtKgHa,
 		seed_weight = r$Seed.weight,
-		fertilizer_type = "SSP", # As indicated in the publication associated
+		fertilizer_type = ifelse(r$Fertilizer == "F1", NA, "SSP"), # As indicated in the publication associated
 		N_fertilizer = 0,
 		P_fertilizer = ifelse(r$Fertilizer == "F1", 0, 20),
 		K_fertilizer = 0,
@@ -58,8 +62,8 @@ Phosphorus was applied at rate of 0 or 20 kg P ha-1. P fertilizer application in
 	#sown during the growing seasons of 2012 and 2013 no actual dates mentioned
 	d$harvest_date <- d$planting_date <- ifelse(r$Year == "2012", "2012", "2013") 
 
-	d$plant_density <- ifelse(d$plant_spacing == 30, 44444,
-	                   ifelse(d$plant_spacing == 20, 66667, 133333))# from the reference
+	d$plant_density <- round(2 * ifelse(d$plant_spacing == 30, 44444,
+	                   ifelse(d$plant_spacing == 20, 66667, 133333))) # two plants per hill per abstract
 
 	#soil properties from reference
 	d$s1 <- paste(r$Year, d$adm2, sep = "_")

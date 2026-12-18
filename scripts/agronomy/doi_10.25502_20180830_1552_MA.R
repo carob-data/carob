@@ -1,8 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
+## NOTES
 # P_HARV is plants at harvest, not total dry matter, so it was not assigned to dmy_total.
+# SAPU is an agricultural research station (on_farm = FALSE).
 
 carob_script <- function(path) {
 
@@ -26,7 +27,7 @@ The study was carried out by the International Institute of Tropical Agriculture
 		carob_contributor = "Blessing Dzuda",
 		carob_effort = NA,
 		carob_date = "2026-04-09",
-		notes = "LLM-review: [low, metadata] on_farm is TRUE for SAPU, which is a research station.",
+		notes = NA,
 		design = NA
 	)
 	
@@ -49,7 +50,7 @@ The study was carried out by the International Institute of Tropical Agriculture
 	asi=r$ASI)
 	
 	d$trial_id <- paste(d$location, as.character(d$planting_date), sep = "_")	
-	d$on_farm <- TRUE
+	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 	d$irrigated <- FALSE
 	d$geo_from_source <- TRUE

@@ -2,6 +2,7 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# N_fertilizer, P_fertilizer, and K_fertilizer are set to NA; verify whether fertilizer was applied.
 
 
 carob_script <- function(path) {
@@ -30,11 +31,11 @@ Results from this project showed that with appropriate weed management couple wi
 		carob_date = "2025-11-25",
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "herbicide_used",
+		treatment_vars = "herbicide_product",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = "LLM-review: [medium, treatment] Same pattern: treatment_vars is herbicide_used, trial_id is the plot id, and N/P/K are left NA."
+		notes = NA
 	)
 	
 
@@ -46,7 +47,7 @@ Results from this project showed that with appropriate weed management couple wi
 
 
 	d1 <- data.frame(
-		trial_id = r$UniqueID,
+		trial_id = paste(r$Site, r$Year, sep = "_"),
 		year = r$Year,
 		adm1 = r$Location,
 		location = r$Site,

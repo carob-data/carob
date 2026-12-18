@@ -1,10 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-#1. P and K fertilizer data not available.
-#2. higher values in Prec;ETP;fwy_storage
-#3. 4 records with harvest_date within 45 days of planting_date
+## NOTES
+# P and K fertilizer data are not reported in the dataset.
+# High values in prec, ETP, and fwy_storage; 4 records have harvest_date within 45 days of planting due to sequential harvests.
 carob_script <- function(path) {
   
 
@@ -38,7 +37,7 @@ carob_script <- function(path) {
 	carob_effort = 7,
 	carob_contributor = "Blessing Dzuda",
 	carob_date = "2026-07-14",
-	notes = "LLM-review: [low, metadata] stringsAsFactors is passed, and trial_id includes the plot id rather than site and year."
+	notes = NA
   )
 
   ## read data 
@@ -54,14 +53,14 @@ carob_script <- function(path) {
   f9 <- ff[basename(ff) == "9_weather_data.csv"]
   
   #r1 <- read.table(f1) varoable definition sheet
-  r2 <- read.table(f2,sep = ";",header=TRUE,fileEncoding = "latin1", stringsAsFactors = FALSE)
-  r3 <- read.table(f3,sep = ";",header=TRUE,fileEncoding = "latin1", stringsAsFactors = FALSE)
-  r4 <- read.table(f4,sep = ";",header=TRUE,fileEncoding = "latin1", stringsAsFactors = FALSE)
-  r5 <- read.table(f5,sep = ";",header=TRUE,fileEncoding = "latin1", stringsAsFactors = FALSE)
-  r6 <- read.table(f6,sep = ";",header=TRUE,fileEncoding = "latin1", stringsAsFactors = FALSE)
-  r7 <- read.table(f7,sep = ";",header=TRUE,fileEncoding = "latin1", stringsAsFactors = FALSE)
-  r8 <- read.table(f8,sep = ";",header=TRUE,fileEncoding = "latin1", stringsAsFactors = FALSE)
-  r9 <- read.table(f9,sep = ";",header=TRUE,fileEncoding = "latin1", stringsAsFactors = FALSE)
+  r2 <- read.table(f2,sep = ";",header=TRUE,fileEncoding = "latin1")
+  r3 <- read.table(f3,sep = ";",header=TRUE,fileEncoding = "latin1")
+  r4 <- read.table(f4,sep = ";",header=TRUE,fileEncoding = "latin1")
+  r5 <- read.table(f5,sep = ";",header=TRUE,fileEncoding = "latin1")
+  r6 <- read.table(f6,sep = ";",header=TRUE,fileEncoding = "latin1")
+  r7 <- read.table(f7,sep = ";",header=TRUE,fileEncoding = "latin1")
+  r8 <- read.table(f8,sep = ";",header=TRUE,fileEncoding = "latin1")
+  r9 <- read.table(f9,sep = ";",header=TRUE,fileEncoding = "latin1")
   
   #field level
   field <- data.frame(
@@ -80,7 +79,7 @@ carob_script <- function(path) {
     yield_moisture=100 - r8$root_dry_matter, # root_dry_matter is dry-matter %
     fwy_storage=r8$root_yield*1000,
     yield_part="roots",
-    yield_isfresh=TRUE,
+    yield_isfresh=ifelse(is.na(r8$root_dry_matter), TRUE, NA),
     root_K=r8$K,
     root_Na=r8$Na,
     root_N=r8$soluble_Nt,
@@ -193,7 +192,7 @@ carob_script <- function(path) {
     ETP=r9$ET_grass)
   
 
-  d$trial_id <- paste(d$location,d$plot_id,sep = "_")
+  d$trial_id <- paste(d$location, d$year, sep = "_")
   
   d$on_farm <- TRUE #from the report
   d$is_survey <- FALSE

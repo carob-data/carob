@@ -2,9 +2,8 @@
 # license: GPL (>=3)
 
 ## ISSUES
-#1. dataset had several treatment variables linked to N,P,K but the values are empty including the yields, so i only picked the populated treatment variables with populated yield
-#2. there are some missing values in the N,P,K columns
-#3. there are some NA values in yield
+# Only populated treatment columns (control and nutrient expert) are extracted; other treatment columns were empty.
+# Some N, P, K fertilizer and yield values are missing.
 
 carob_script <- function(path) {
 
@@ -26,7 +25,7 @@ Tanzania Performance Trials 2016
 		data_type = "experiment",
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer",
 		response_vars = "yield", 
-		notes = "LLM-review: [medium, metadata] trial_id is the row number after stacking control and nutrient-expert rows, so the two treatments on one field get different trials.",
+		notes = NA,
 		carob_contributor = "Blessing Dzuda",
 		carob_date = "2026-09-24",
 		carob_completion = 90,	

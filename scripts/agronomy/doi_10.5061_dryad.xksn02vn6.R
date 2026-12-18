@@ -2,6 +2,10 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# Sodium nitrate is stored only as N_organic rather than mineral N.
+# P_fertilizer and K_fertilizer are NA for all treatments (including control) despite known starter grades.
+# Merging weekly SPAD/height rows onto yield without collapsing repeats yield once per week.
+# State names are stored in location; verify whether trials were on research stations (on_farm = TRUE).
 
 ## Treatment
 # 1- control with no banded fertilizer, 
@@ -28,7 +32,7 @@ No-till planting organic soybean (Glycine max [L.] Merr.) into rolled-crimped ce
 		data_type = "experiment",
 		treatment_vars = "N_organic;OM_type",
 		response_vars = "yield", 
-		notes = "LLM-review: [medium, fertilizer] Sodium nitrate is stored only as organic N. P and K are NA for every treatment, including the zero control, even though the grades determine them. Weekly rows are merged onto yield and then not collapsed, so each yield is repeated once per week. trial_id is 1 for all New York years and 2 for all Wisconsin years. State names are in location, and on_farm is TRUE for the research stations.",
+		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-07-20",
 		carob_completion = 100,	
@@ -94,9 +98,9 @@ No-till planting organic soybean (Glycine max [L.] Merr.) into rolled-crimped ce
   
   d$is_survey <- FALSE
   d$on_farm <- TRUE
-  d$trial_id <- ifelse(grepl("NY", d$year), "1", "2") 
+  d$trial_id <- as.character(d$year)
   d$yield_moisture <- NA_real_
-  d$yield_part <- "grain"
+  d$yield_part <- "seed"
   d$geo_from_source <- TRUE # from publication
   d$irrigated <- NA
   d$yield_isfresh <- TRUE

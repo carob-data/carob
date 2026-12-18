@@ -1,6 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## ISSUES
+# Two download.file() calls fetch supplementary files from the journal at runtime.
+# row_spacing is computed as the geometric mean of two hill spacings rather than separate row and plant spacings.
+# Negative yields are set to NA; verify source values.
 
 carob_script <- function(path) {
 
@@ -42,7 +46,7 @@ Result of a multi-location study across Africa and Asia where different varietie
 		response_vars = "yield", 
 		carob_contributor = "Robert Hijmans",
 		carob_completion = 0,
-		notes = "LLM-review: [medium, other] Two download.file calls fetch supplementary files at run time. Row spacing is the geometric mean of two spacings. Negative yields are set to NA. The geo merge has no all.x, so sites missing from the lookup disappear."
+		notes = NA
 	)
 	
 	f1 <- ff[basename(ff) == "216077_supplementary-materials_datasheets_1.xlsx"]
@@ -124,7 +128,7 @@ Result of a multi-location study across Africa and Asia where different varietie
 		latitude = c(7.185, 14.399, 7.504, 6.368, 11.0, 6.861, -6.437, -6.809, 36.076, 7.532, 13.350)
 	)
 
-	d <- merge(d, geo, by="location")
+	d <- merge(d, geo, by="location", all.x=TRUE)
 	d$is_survey <- FALSE
 	d$geo_from_source <- FALSE
 

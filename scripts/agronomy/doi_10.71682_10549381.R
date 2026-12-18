@@ -2,7 +2,14 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# Details on the fertilizer used are missing 
+# Details on the fertilizer used are missing; fertilizer presence is not in treatment_vars and unfertilized is NA instead of 0.
+# Check whether crop_rotation = "none" is appropriate for monocropping/intercropping systems.
+
+## NOTES
+# Crop yield is not reported in this biomass/weed dataset.
+
+## NOT PROCESSED
+# Sheet "WEED SPECIES" in Masamba et al_weeds_data 19_12_2025.xlsx.
 
 carob_script <- function(path) {
 
@@ -27,7 +34,7 @@ This database contains weed density, weed biomass, crop biomass, richness, evenn
 		response_vars = "fwy_total", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = "LLM-review: [medium, metadata] trial_id is the plot. Fertilizer with and without is in the data and is not a treatment variable, and the unfertilized level is NA rather than 0. yield and yield_part none are placeholders. Weed species is never used. Some systems get crop_rotation none."
+		notes = NA
 	)
 	
 
@@ -40,7 +47,8 @@ This database contains weed density, weed biomass, crop biomass, richness, evenn
 	d <- data.frame(
 		planting_date = substr(r3$year, 1, 4),
 		location = r3$site,
-		trial_id = r3$plot,
+		trial_id = paste(r3$site, substr(r3$year, 1, 4), sep = "_"),
+		plot_id = as.character(r3$plot),
 		rep = as.integer(gsub("DTC\\.|UZ\\.", "", r3$replicate)),
 		intercrops =ifelse(grepl("MZPP1|MZPP2", r3$cropping.system), "pigeon pea",
 		                   ifelse(grepl("MZCP2", r3$cropping.system), "cowpea", "none")) ,
@@ -54,15 +62,11 @@ This database contains weed density, weed biomass, crop biomass, richness, evenn
 		fwy_total = r3$crop.biomass,
 		weed_biomass = r3$weed.biomass,
 		weed_density = r3$density,
-		yield = as.numeric(NA),
 		country = "Zimbabwe",
 		on_farm = FALSE, 
 		is_survey = FALSE,
-		yield_part = "none", 
-		yield_moisture = as.numeric(NA), 
 		irrigated = NA, 
-		geo_from_source = TRUE, ## From description
-		yield_isfresh = TRUE	
+		geo_from_source = TRUE ## From description
 	)
 	
 	### Fixing crop names 

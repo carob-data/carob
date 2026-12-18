@@ -1,8 +1,9 @@
 # R script for "carob"
-
+# license: GPL (>=3)
 
 ## ISSUES
 # DMRoots is root dry matter (g/m2) and is stored as dmy_roots. Fresh root yield is not in the file.
+# Locations are Nigerian state codes (benue, crs, edo) with state-centroid coordinates and no geo_uncertainty.
 
 carob_script <- function(path) {
    
@@ -22,7 +23,7 @@ carob_script <- function(path) {
       carob_contributor= "Cedric Ngakou", 
       carob_effort = NA,
       carob_date="2024-11-22",
-      notes = "LLM-review: [low, coordinates] Locations are state codes with state-centroid coordinates and no geo_uncertainty."
+      notes = NA
    )
    
    f <- ff[grep("DMYield_.2016_2017.csv", tolower(basename(ff)), ignore.case=TRUE)]

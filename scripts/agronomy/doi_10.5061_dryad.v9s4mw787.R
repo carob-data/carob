@@ -2,6 +2,14 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# Verify raw unit of TN (multiplied by 10000 for ppm/mg per kg, which assumes % rather than g/kg or fraction).
+# on_farm is TRUE across 21 long-term US trials; verify which sites are research stations.
+
+## NOTES
+# Crop, yield, and planting_date are not reported in this soil-health dataset.
+
+## NOT PROCESSED
+# drainage treatment column (r2$drainage) is commented out.
 
 
 carob_script <- function(path) {
@@ -28,7 +36,7 @@ Recent studies highlight conservation management practices as an effective strat
 		response_vars = "soil_pH;soil_N_total;soil_SOC;soil_C_total;soil_P;soil_K;soil_protein", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = "LLM-review: [medium, yield] Total N is multiplied by 10000 under the comment ppm. That factor is percent to ppm. If the source is a fraction the factor is one million. yield and yield_part none are placeholders. on_farm is TRUE while geo_from_source is FALSE."
+		notes = NA
 	)
 	
 
@@ -65,13 +73,7 @@ Recent studies highlight conservation management practices as an effective strat
 	  
 	  on_farm = TRUE, 
 	  is_survey = FALSE, 
-	  crop = as.character(NA), 
-	  yield_part = "none", 
-	  yield = as.numeric(NA), 
-	  yield_moisture = as.numeric(NA), 
-	  planting_date = as.character(NA),
-	  irrigated = NA,
-	  yield_isfresh = NA
+	  irrigated = NA
 	)
 
 	###Fixing Crop rotation 

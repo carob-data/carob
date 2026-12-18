@@ -1,8 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-
 
 carob_script <- function(path) {
 
@@ -35,12 +33,12 @@ To facilitate interoperability and harmonization of agronomic terminology, a loo
 		carob_effort = NA,
 		carob_date = "2026-04-27",
 		design = "unitOfAnalysis",
-		data_type = "experiment",
+		data_type = "on-farm experiment",
 		treatment_vars = "lime",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = "LLM-review: [medium, crop] trial_id has no year, so both seasons share an id. yield_part is grain after beans have been renamed to common bean. data_type is experiment for on-farm lime trials."
+		notes = NA
 	)
 	
 
@@ -53,7 +51,7 @@ To facilitate interoperability and harmonization of agronomic terminology, a loo
 	#### process
 	
 	d <- data.frame(
-	   trial_id = paste(r2$fid,r2$trial_type, sep = "-"),
+	   trial_id = paste(r2$fid, r2$trial_type, r2$harvest_year, sep = "-"),
 	   country = r2$country,
 	   adm1 = carobiner::fix_name(r2$adm1, "title"),
 	   adm2 = carobiner::fix_name(r2$adm2, "title"),
@@ -91,6 +89,7 @@ To facilitate interoperability and harmonization of agronomic terminology, a loo
 	d$geo_from_source[!is.na(d$geo_from)] <- d$geo_from[!is.na(d$geo_from)]
 	d$lat <- d$lon <- d$geo_from <- NULL 
 	
+	d$yield_part <- ifelse(d$crop %in% c("common bean", "faba bean", "soybean"), "seed", "grain")
 	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
 
 	

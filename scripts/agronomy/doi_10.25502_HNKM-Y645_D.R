@@ -1,4 +1,8 @@
 # R script for "carob"
+# license: GPL (>=3)
+
+## ISSUES
+# P_fertilizer is mapped from raw column pH_value; confirm in raw data that it contains kg P/ha and not soil pH.
 
 
 carob_script <- function(path) {
@@ -19,7 +23,7 @@ carob_script <- function(path) {
 		data_type="on-farm experiment",
 		response_vars= "yield",
 		treatment_vars="N_fertilizer;P_fertilizer;inoculated",				
-		notes = "LLM-review: [medium, fertilizer] P_fertilizer is renamed from a column called pH_value. Worth confirming those values are kilograms of P and not pH."
+		notes = NA
 	)
 
 	f <- ff[grep("Canon.data.csv", basename(ff), ignore.case=TRUE)]

@@ -3,6 +3,7 @@
 
 ## ISSUES
 # Sadore T1 and T2 nutrient rates were removed: the file does not say which code is DAP and which is 15-15-15, and the previous rates were scrambled.
+# soil_SOC (2.6, 4.3) and soil_N (0.2, 0.3) appear to be in g/kg stored in % and mg/kg columns; verify units in publication.
 
 carob_script <- function(path) {
 
@@ -30,7 +31,7 @@ Yield stability assessment -- Rice and Pearl millet data
 		response_vars = "yield;fwy_total", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = "LLM-review: [medium, yield] soil_SOC of 2.6 and 4.3 and soil_N of 0.2 and 0.3 look like g/kg stored in percent and ppm columns."
+		notes = NA
 	)
 	
 	

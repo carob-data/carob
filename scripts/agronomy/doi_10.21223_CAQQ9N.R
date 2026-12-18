@@ -1,8 +1,11 @@
 # R script for "carob"
-
+# license: GPL (>=3)
 
 ## ISSUES
-## Fultola, Hogalbunia, and Moshamari are in Khulna, but the hardcoded coordinates are not. The file has no coordinates, so they were removed.
+# Fultola, Hogalbunia, and Moshamari (Khulna district) lack coordinates in the source files.
+
+## NOTES
+# yield_isfresh = TRUE per abstract (FTY = fresh tuber yield).
 
 carob_script <- function(path) {
    
@@ -22,7 +25,7 @@ carob_script <- function(path) {
       carob_contributor = "Cedric Ngakou", 
       carob_effort = NA,
       carob_date = "2024-09-06",
-      notes = "LLM-review: [low, metadata] trial_id is location, variety, and plot number."
+      notes = NA
    )
    
    f1 <- ff[basename(ff)=="02_Yield data.xlsx"]
@@ -40,7 +43,8 @@ carob_script <- function(path) {
      land_prep_method= ifelse(grepl("CM", r1$management), "conventional", "none"),
      yield_marketable= r1$MTY*1000, # kg/ha
      yield= r1$FTY*1000, # kg/ha
-     trial_id= paste(r1$location, r1$variety, r1$plot_number, sep="-")
+     plot_id = as.character(r1$plot_number),
+     trial_id= r1$location
    )
   
    # Processing soil data 
@@ -91,8 +95,8 @@ carob_script <- function(path) {
    
    d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
    
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- TRUE
+	d$yield_moisture <- as.numeric(NA)
 
    carobiner::write_files (path, meta, d)
 }

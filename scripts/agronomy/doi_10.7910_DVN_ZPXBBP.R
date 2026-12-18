@@ -1,5 +1,12 @@
 # R script for "carob"
 
+## ISSUES
+# adm1 is "Nafanga" (not a Mali region) and location is "Kani" for all rows despite Noumpinesso also being studied.
+# A single planting_date ("2017") and harvest_date ("2018") is assigned across two research years.
+
+## NOTES
+# N, P, and K fertilizer columns are all-NA placeholders.
+
 
 carob_script <- function(path) {
 
@@ -19,11 +26,11 @@ Data was taken in 40 fields (replications), for the two years of research we too
 		project = NA,
 		data_type = "on-farm experiment",
 		treatment_vars = "land_prep_method",
-		response_vars = "none", 
+		response_vars = "yield;fwy_total;plant_height", 
 		carob_contributor = "Mitchelle Njukuya",
 		carob_effort = NA,
 		carob_date = "2024-07-23",
-		notes = "LLM-review: [medium, admin] adm1 is Nafanga, which is not a Mali region, and every row is given location Kani although the study also covered Noumpinesso. response_vars is none although yield and biomass were measured. One planting and harvest date covers two years. Fertilizer columns are NA placeholders."
+		notes = NA
 	)
 	
 	process_data <-function(fname, crop, yield_part) {

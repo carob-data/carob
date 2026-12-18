@@ -1,7 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
+## NOTES
+# irrigated = TRUE per abstract ("grown on irrigated sandy soils").
 
 
 carob_script <- function(path) {
@@ -24,7 +25,7 @@ Optimizing nitrogen (N) application rate is essential for effective N management
 		data_type = "experiment",
 		treatment_vars = "N_fertilizer",
 		response_vars = "yield", 
-		notes = "LLM-review: [low, metadata] trial_id is 1 for 2015-2017. on_farm is TRUE at Hancock station. The abstract says the crop was irrigated and irrigated is NA. yield_part tubers is not in the vocabulary.",
+		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-07-12",
 		carob_completion = 100,	
@@ -52,12 +53,12 @@ Optimizing nitrogen (N) application rate is essential for effective N management
 	  tuber_N_75 = r1$TuberNC75,
 	  crop = "potato", 
 	  is_survey = FALSE, 
-	  on_farm = TRUE, 
-	  trial_id = "1", 
+	  on_farm = FALSE, 
+	  trial_id = paste0("Hancock_", r1$year), 
 	  yield_moisture = NA_real_, 
 	  yield_part = "tubers", 
 	  country = "United States", 
-	  irrigated = NA,
+	  irrigated = TRUE,
 	  location = "Hancock Agricultural Research Station",
 	  yield_isfresh = TRUE,
 	  record_id = as.integer(1:nrow(r1)),

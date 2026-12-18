@@ -1,5 +1,8 @@
 # R script for "carob"
+# license: GPL (>=3)
 
+## ISSUES
+# Fertilizer rates assume 100 kg/ha D-compound and 100 kg/ha urea without a documented source.
 
 carob_script <- function(path) {
 
@@ -16,13 +19,13 @@ carob_script <- function(path) {
 		project="AfricaRISING",
 		response_vars = "yield",
 		treatment_vars = "intercrops; crop_rotation",
-		data_type= "on-farm experiment",
+		data_type= "on-station experiment",
 		carob_contributor= "Shumirai Manzvera",
 		carob_effort = NA,
 		carob_date="2024-02-29",
 		carob_modified_by = "Siyabusa Mkuhlani",
 		carob_last_modified = "2024-07-07",
-		notes = "LLM-review: [medium, metadata] The file name says on-station ratooning, but data_type is on-farm experiment and on_farm is TRUE. Fertilizer math assumes 100 kg/ha of D-compound and 100 kg/ha of urea with no source."
+		notes = NA
 	)
 	
 	f <- ff[basename(ff) == "AR_ZAM_CIMMYT_ratooning_onstation_2020.csv"]
@@ -48,6 +51,7 @@ carob_script <- function(path) {
 
 	#Correct crop names   
 	d$crop <- carobiner::replace_values(d$crop,"pigeonpea","pigeon pea")
+	d$yield_part <- ifelse(d$crop == "pigeon pea", "seed", "grain")
 	d$intercrop <- carobiner::replace_values(d$intercrop,"Pigeonpea","pigeon pea")
 
 	##Add cropping systems information
@@ -59,7 +63,7 @@ carob_script <- function(path) {
 	#dropped earlier as it was neeeded  for the Intercrop and rotation columns.	
 		
 ## about the data
-	d$on_farm <- TRUE
+	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 	d$irrigated <- FALSE
 

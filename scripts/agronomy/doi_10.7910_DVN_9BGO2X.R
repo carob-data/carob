@@ -2,7 +2,11 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# land_prep_method is not is d2 dataframe so it created NA value for d dataframe after binding to d
+# land_prep_method is absent in d2 (INM3), creating NA values after binding.
+
+## NOTES
+# Coordinates are estimated offline (geo_from_source = FALSE).
+# Yield and planting/harvest dates are not reported in this soil-only dataset.
 
 carob_script <- function(path) {
   "
@@ -24,7 +28,7 @@ Soil organic carbon content of topsoil (0-15 cm depths) of two agronomic long-te
 		carob_date = "2026-08-04",
 		carob_completion = 85,	
 		carob_effort = 15,
-		notes = "LLM-review: [medium, metadata] yield, yield_part, moisture, and dates are empty placeholders on a dataset with no yield. geo_from_source is TRUE for hard-coded coordinates with no source comment."
+		notes = NA
   )
   
   #f1 <- ff[basename(ff) == "01.Dictionary.xls"]
@@ -154,19 +158,10 @@ Soil organic carbon content of topsoil (0-15 cm depths) of two agronomic long-te
   
   d$latitude  <- ifelse(d$trial_id == "CT1", 0.1297, 0.144)
   d$longitude <- ifelse(d$trial_id == "CT1", 34.405, 34.404)
-  d$geo_from_source <- TRUE
-  
-  d$planting_date <- as.character(as.Date(NA))
-  d$harvest_date  <- as.character(as.Date(NA))
+  d$geo_from_source <- FALSE
   
   d$fertilizer_type <- "urea; MOP; TSP"    #information obtained from publication but KCL was applied as muriate of potash.
   d$fertilizer_type <- gsub("MOP", "KCl", d$fertilizer_type) 
-  
-  d$yield <- NA
-  d$yield_part <- "grain"
-  d$yield_moisture <- as.numeric(NA)
-  d$yield_isfresh <- NA
-  
   
   carobiner::write_files(path, meta, d, long = d_lon)
 } 

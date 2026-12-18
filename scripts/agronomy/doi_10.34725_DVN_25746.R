@@ -1,9 +1,10 @@
 # R script for "carob"
 
 ## ISSUES
-# this seems to be an incomplete design; 
-# there is a "maize-Gliricidia/50% fertilizer" treatment, 
-# but there is no "50% fertilizer" treatment; only 0 or 100%. 
+# Incomplete design: "maize-Gliricidia/50% fertilizer" has no matching sole-maize 50% fertilizer treatment.
+
+## NOTES
+# Station coordinates converted from DMS reported in Sileshi et al. 2012 (Makoka: 15°30' S, 35°15' E; Msekera: 13°39' S, 32°34' E).
 
 
 carob_script <- function(path) {
@@ -27,7 +28,7 @@ Growing maize (Zea mays) in association with legume tree in agroforestry arrange
 		project=NA,
 		response_vars= "yield",
 		treatment_vars="N_fertilizer;P_fertilizer;K_fertilizer;intercrops",
-		notes = "LLM-review: [low, fertilizer] fertilizer_type TSP and CAN is written onto the zero-fertilizer rows. adm1 Machinga is a district, and Makoka is in Zomba."
+		notes = NA
 	)
 
 	f <- ff[basename(ff) == "Sileshi Stab analysis data.xlsx"]
@@ -45,11 +46,11 @@ Growing maize (Zea mays) in association with legume tree in agroforestry arrange
 	m$soil_clay <- 46
 	m$soil_SOC <- 8.8 
 	m$soil_pH <- 5.9
-	m$longitude <- 35.15
-	m$latitude <- -15.30
+	m$longitude <- 35.25 # 35°15' E (Sileshi et al. 2012)
+	m$latitude <- -15.50 # 15°30' S (Sileshi et al. 2012)
 	m$location <- "Makoka"
 	m$country <- "Malawi"
-	m$adm1 <- "Machinga"
+	m$adm1 <- "Zomba"
 	m$K_fertilizer <- m$P_fertilizer <- m$N_fertilizer <- 0
 	i <- m$treatment == "Fertilizer"
 	m$N_fertilizer[i] <- 92
@@ -62,11 +63,11 @@ Growing maize (Zea mays) in association with legume tree in agroforestry arrange
 	E1 <- data.frame(location="Msekera", exp=2, d[, 5:8])
 	E2 <- data.frame(location="Msekera", exp=3, d[,10:13])
 	e <- rbind(E1, E2)
-	e$longitude <- 32.34
-	e$latitude <- -13.39
+	e$longitude <- 32.5667 # 32°34' E (Sileshi et al. 2012)
+	e$latitude <- -13.65 # 13°39' S (Sileshi et al. 2012)
 	e$location <- "Msekera"
 	e$country <- "Zambia"
-	e$adm1 <- NA
+	e$adm1 <- "Eastern"
 	e$soil_type <- "Ferric luvisol"
 	e$soil_sand <- 61
 	e$soil_clay <- 28
@@ -88,7 +89,7 @@ Growing maize (Zea mays) in association with legume tree in agroforestry arrange
 
 	d <- rbind(m, e)
 
-	d$fertilizer_type <- "TSP; CAN"
+	d$fertilizer_type <- ifelse(d$N_fertilizer > 0 | d$P_fertilizer > 0 | d$K_fertilizer > 0, "TSP; CAN", NA)
 
 	d$yield <- round(as.numeric(d$yield) * 1000)
 	d$crop <- "maize"
@@ -119,7 +120,7 @@ Growing maize (Zea mays) in association with legume tree in agroforestry arrange
 	
 	d$is_survey <- FALSE
 	d$irrigated <- NA
-	d$geo_from_source <- FALSE
+	d$geo_from_source <- TRUE
 	
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked

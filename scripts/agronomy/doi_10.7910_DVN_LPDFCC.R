@@ -1,9 +1,14 @@
 # R script for "carob"
 
 
-#NOTE 
-#There is a variable "Trt.pattern" that is not used but seems important. Perhaps comparing that to what is in "cereal_legume_intercropping_protocol.pdf" can help understand what it means. 
-#The pdf has more info that is not captured. For example, plating date appears to be a treatment. The spatial arrangement is really important in intercropping and should be captured. 
+## ISSUES
+# na.omit() drops rows with any NA (including missing seed_weight), and unique() may drop real replicates.
+# Maize cob weight is stored with yield_part = "grain".
+# planting_date = "2019" has no cited source; protocol PDF indicates planting date and spatial arrangement matter.
+# Variable "Trt.pattern" is not processed; compare with cereal_legume_intercropping_protocol.pdf.
+
+## NOTES
+# N, P, and K fertilizer columns are all-NA placeholders.
 
 carob_script <- function(path) {
    
@@ -24,7 +29,7 @@ carob_script <- function(path) {
       carob_contributor = "Cedric Ngakou", 
       carob_effort = NA,
       carob_date = "2024-07-02",
-      notes = "LLM-review: [low, forbidden] na.omit drops any row with an NA. Rows are then deduplicated after dropping missing yield, which can delete real replicates. Cob weight is stored as grain. trial_id is 1 across 3 districts and 7 villages. planting_date 2019 has no source. Fertilizer columns are NA placeholders."
+      notes = NA
    )
    
    ff <- ff[grep("\\.csv$", basename(ff))]
@@ -79,7 +84,7 @@ carob_script <- function(path) {
    d$is_survey <- FALSE
    d$irrigated <- NA
    d$inoculated <- FALSE
-   d$trial_id <- "1"
+   d$trial_id <- paste(d$adm1, d$location, "2019", sep = "_")
    
    ### Fixing crop name 
    d$crop[grep("maize",d$crop)] <- "maize"

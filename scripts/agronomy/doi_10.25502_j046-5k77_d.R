@@ -2,6 +2,8 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# N_fertilizer, P_fertilizer, and K_fertilizer are set to NA; verify from the publication whether fertilizer was applied.
+# Verify herbicide_amount calculation (adding numbers from herbicide1 and herbicide2 gives NA when either lacks digits).
 
 
 carob_script <- function(path) {
@@ -29,11 +31,11 @@ Results from this project showed that with appropriate weed management couple wi
 		carob_date = "2025-11-19",
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "herbicide_used",
+		treatment_vars = "herbicide_product",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = "LLM-review: [medium, treatment] Same pattern: treatment_vars is herbicide_used, trial_id is the plot id, and N/P/K are left NA."
+		notes = NA
 	)
 	
 
@@ -50,7 +52,7 @@ Results from this project showed that with appropriate weed management couple wi
 	#### process cassava yield
 	
 	d1 <- data.frame(
-		trial_id = r1$UniqueID,
+		uid = r1$UniqueID,
 		year = r1$Year,
 		season = r1$Season,
 		adm1 = r1$Location,
@@ -118,7 +120,7 @@ Results from this project showed that with appropriate weed management couple wi
 	### process weed species
 	d2 <- data.frame(
 	   record_id = as.integer(1:nrow(r2)),
-		trial_id = r2$UniqueID,
+		uid = r2$UniqueID,
 		season = r2$Season ,
 		adm1 = r2$Location,
 		location = carobiner::fix_name(r2$Site, "title"),
@@ -173,7 +175,8 @@ Results from this project showed that with appropriate weed management couple wi
 	d$herbicide_product <- trimws(gsub("none;none", "none", paste(d$herbicide1, d$herbicide2, sep = ";")))
 	d$herbicide_used <- !grepl("^none$", d$herbicide_product)
 	
-	d$herbicide1 <- d$herbicide2 <- d$id <- d$crop_system <- d$season <- d$year <- NULL
+	d$trial_id <- paste(d$location, d$year, sep = "_")
+	d$uid <- d$herbicide1 <- d$herbicide2 <- d$id <- d$crop_system <- d$season <- d$year <- NULL
 	
 	### Fixing long and lat 
 	

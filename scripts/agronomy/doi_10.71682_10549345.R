@@ -2,6 +2,9 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# Verify is_survey = TRUE for non-demo plots within an on-farm trial dataset.
+# Dropping rows with NA yield after reshape may remove genuine zero yields if stored as missing.
+# Several geocoded village coordinates fall outside Dedza and Mzimba districts.
 
 
 carob_script <- function(path) {
@@ -23,12 +26,12 @@ This database comprises grain and nutritional yield data from on-farm trials imp
 		carob_effort = NA,
 		carob_date = "2026-05-04",
 		design = NA,
-		data_type = "experiment",
+		data_type = "on-farm experiment",
 		treatment_vars = "intercrops",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = "LLM-review: [medium, treatment] No-till becomes none. data_type is experiment while is_survey is TRUE for every non-demo plot. After the cereal and legume reshape, rows with missing yield are dropped, including a real zero stored as missing. Several village coordinates fall outside Dedza and Mzimba. yield_part stays grain for the legumes. trial_id has no year."
+		notes = NA
 	)
 	
 
@@ -43,7 +46,7 @@ This database comprises grain and nutritional yield data from on-farm trials imp
 	d1 <- data.frame(
 		adm2 = carobiner::fix_name(r2$district, "title"),
 		location = r2$village,
-		trial_id = paste(r2$farm_id, r2$site_name, sep = "-"),
+		trial_id = paste(r2$farm_id, r2$site_name, substr(r2$year, 1, 4), sep = "-"),
 		planting_date = substr(r2$year, 1, 4),
 		cropland_owned = r2$land_size*10000,#m2
 		rain = r2$rainfall,
@@ -62,7 +65,6 @@ This database comprises grain and nutritional yield data from on-farm trials imp
 		#grain_protein = r2$protein, given in kg/ha instead of % or related unit
 		country = "Malawi",
 		on_farm = TRUE, 
-		yield_part = "grain", 
 		yield_moisture = as.numeric(NA), 
 		irrigated = NA, 
 		geo_from_source = FALSE,
@@ -73,6 +75,7 @@ This database comprises grain and nutritional yield data from on-farm trials imp
 	    v.names = c("yield", "fwy_residue", "fwy_total", "crop", "intercrops"), 
 		direction = "long")
 	
+	d$yield_part <- ifelse(d$time == 2, "seed", "grain")
 	d$id <- d$time <- NULL
 	d <- d[!is.na(d$yield),]
 	

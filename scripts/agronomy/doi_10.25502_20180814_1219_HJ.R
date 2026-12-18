@@ -1,5 +1,8 @@
 # R script for "carob"
 
+## NOTES
+# Dry-weight TGrainYld converted to 15% moisture (yield_moisture = 15); adm1 set to Kayes from coordinates.
+
 carob_script <- function(path) {
   
 #The AFSIS project aimed to establish an  Africa Soil Information system. Data was collected in sentinel sites across sub-Saharan Africa using the Land Degradation Surveillance framework and included also multi-location diagnostic trials in selected sentinel sites to determine nutrient limitations and response to improved soil management practices (soil amendments)
@@ -20,7 +23,7 @@ carob_script <- function(path) {
 		carob_contributor = "Cedric Ngakou",
 		carob_effort = NA,
 		carob_date="2023-02-15",
-		notes = "LLM-review: [medium, yield] Grain yield is divided by 0.85 and yield_moisture is left NA. adm1 is the site name Kontela."
+		notes = NA
 	)
 
 	## read data 
@@ -42,7 +45,7 @@ carob_script <- function(path) {
 		treatment = r$TrtDesc,
 		rep = r$Rep,
 		country = "Mali",
-		adm1 = "Kontela",
+		adm1 = "Kayes",
 		location = trimws(r$Site.x),
 		site = trimws(gsub("Ž", "", r$Village)),
 		longitude = r$Flong,
@@ -87,8 +90,7 @@ carob_script <- function(path) {
 	d$emergence_date <- as.character(as.Date(r$EmDate))
 	
 	d <- d[!is.na(d$yield), ]
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_moisture <- 15
 
 	carobiner::write_files(path, meta, d)
 }

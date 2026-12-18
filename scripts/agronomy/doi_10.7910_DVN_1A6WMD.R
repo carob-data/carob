@@ -1,5 +1,9 @@
 # R script for "carob"
+# license: GPL (>=3)
 
+## ISSUES
+# plant_density (164000) and N_fertilizer (34.5) are hard-coded without a documented source.
+# K_fertilizer is NA even though protocol implies no K was applied.
 
 carob_script <- function(path) {
   
@@ -18,8 +22,8 @@ carob_script <- function(path) {
 		carob_effort = NA,
 		carob_date="2024-01-09",
 		response_vars = "yield",
-		treatment_vars = NA,
-		notes = "LLM-review: [medium, treatment] treatment_vars is NA although a residue treatment column exists and varies. A trial_id assignment uses a column that does not exist. Plant density and N are hard-coded with no source. K is NA where the protocol implies K was not applied."
+		treatment_vars = "treatment",
+		notes = NA
 	)
   
 	f <- ff[basename(ff) == "NewDesign_gnut yields.csv"]
@@ -41,7 +45,6 @@ carob_script <- function(path) {
 				  
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
-	d$trial_id <- d$Treatment.number
 	d$country <- "Malawi"
 
 	#planting dates sourced from publication

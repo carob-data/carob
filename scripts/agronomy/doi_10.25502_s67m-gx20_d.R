@@ -1,10 +1,16 @@
 # R script for "carob"
-#This study had different variables published under different doi's
-#this script (doi:10.25502/s67m-gx20/d) has photosynthetic active radiation
-# doi:10.25502/qm2j-4q10_d) has biomass
-# doi:10.25502/zbqv-k659/d) has land_prep_method
-# doi:10.25502/88g2-xc50/d has dry matter yield
-# doi:10.25502/vgf3-aj58/d has soil data
+# license: GPL (>=3)
+
+## ISSUES
+# response_vars is "none" because this dataset only reports fPAR (PAR); verify whether PAR should be listed.
+
+## NOTES
+# This study had different variables published under different DOIs:
+#   doi:10.25502/s67m-gx20/d has photosynthetic active radiation
+#   doi:10.25502/qm2j-4q10/d has biomass
+#   doi:10.25502/zbqv-k659/d has land_prep_method
+#   doi:10.25502/88g2-xc50/d has dry matter yield
+#   doi:10.25502/vgf3-aj58/d has soil data
 
 carob_script <- function(path) {
 
@@ -26,7 +32,7 @@ carob_script <- function(path) {
 		carob_contributor = "Mitchelle Njukuya",
 		carob_completion = 100,	
 		carob_effort = NA,	
-		notes = "LLM-review: [medium, metadata] response_vars is none, yield NA never becomes a column, and yield_part is tubers for cassava. trial_id is 1 for Benue and Edo across two years. fertilizer_type and N_splits 3 are applied to every treatment."
+		notes = NA
 	)
 	
 
@@ -63,8 +69,15 @@ carob_script <- function(path) {
 
 	d <- merge(d1, d2, by = "treatment", all.x = TRUE)
 	
-	d$N_splits <- as.integer(3)
-	d$fertilizer_type <- "urea;KCl;TSP"
+	d$N_splits <- ifelse(!is.na(d$N_fertilizer) & d$N_fertilizer > 0, 3L, NA_integer_)
+	ft <- paste(
+		ifelse(!is.na(d$N_fertilizer) & d$N_fertilizer > 0, "urea", ""),
+		ifelse(!is.na(d$P_fertilizer) & d$P_fertilizer > 0, "TSP", ""),
+		ifelse(!is.na(d$K_fertilizer) & d$K_fertilizer > 0, "KCl", ""),
+		sep = ";"
+	)
+	ft <- gsub("^;+|;+$", "", gsub(";+", ";", ft))
+	d$fertilizer_type <- ifelse(ft == "", NA, ft)
   
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
@@ -87,13 +100,12 @@ carob_script <- function(path) {
 	d$longitude[d$year=="2017" & d$location=="Benue"] <- 8.19
 	d$latitude[d$year=="2017" & d$location=="Benue"] <-7.27
 	d$geo_from_source <- FALSE
-  d$year <- NULL 
+	d$trial_id <- paste(d$location, d$year, sep = "_")
+	d$year <- NULL 
   
-	yield <- NA
-	d$yield_part <- "tubers"
+	d$yield_part <- "roots"
 	d$yield_moisture <- as.numeric(NA)
 	d$yield_isfresh <- NA
-	d$trial_id <- as.character(as.integer(as.factor(1)))
 
 	carobiner::write_files(path, meta, d)
 }

@@ -2,9 +2,12 @@
 # license: GPL (>=3)
 
 ## ISSUES
-#1. for countries without location,or locations that could not be located on google maps, the country coordinates were obtained from geonames 
-#2. other location coordinates were NA, but already exist in the dataset, so i just added them 
-#3. place name "Akanyirandoli" could not be located on google maps, instead i used the adm2 which a paper (ISSN: 2168-8662) suggested
+# Verify raw units for GrainN (multiplied by 10) and Grain_P / grain micronutrients (divided by 1000) against data_dictionary.csv.
+
+## NOTES
+# Country centroids from GeoNames were used where locations were missing or not found on Google Maps.
+# Missing coordinates for known locations were filled from matching locations in the dataset.
+# "Akanyirandoli" could not be located on Google Maps; adm2 Gicumbi centroid (GADM 4.1) was used per ISSN 2168-8662.
 
 carob_script <- function(path) {
 
@@ -30,7 +33,7 @@ This dataset supports a global meta-analysis that investigates how agronomic pra
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = "LLM-review: [medium, yield] Grain N is multiplied by 10 while grain P and the micronutrients are divided by 1000."
+		notes = NA
 	)
 	
 

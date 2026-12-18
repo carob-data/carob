@@ -1,4 +1,9 @@
 # R script for "carob"
+# license: GPL (>=3)
+
+## ISSUES
+# Yield is computed using an assumed 2 m plot length because harvested plot length is not reported.
+# Clarify the intercropping with banana situation.
 
 carob_script <- function(path) {
   
@@ -14,12 +19,11 @@ carob_script <- function(path) {
     publication= NA,
     project="N2Africa",
     data_type= "experiment",
-    treatment_vars = "variety; fertilizer_date; weeding_dates; weeding_dates; insecticide_dates",
+    treatment_vars = "variety;P_fertilizer;K_fertilizer",
     response_vars = "flowering_date; maturity_date; yield",
     carob_contributor= "Mitchelle Njukuya",
     carob_effort = NA,
-    carob_date="2024-03-19",
-    notes="Need to clarify the intercropping with banana situation LLM-review: [medium, dropped] Yield is replaced using an assumed 2 m plot length, and yield above 25000 is set to NA. treatment_vars includes fertilizer and weeding dates, listed twice." 
+    carob_date="2024-03-19"
   )
   
   f <- ff[basename(ff) == "data_table.csv"]
@@ -109,8 +113,6 @@ carob_script <- function(path) {
   # Remove rows where treatments 5 and 6 where not carried
   dd <- d[!(d$trial_id %in% c("UGAKAN_CBBI_28", "UGAKAN_CBBI_27") & d$treatment %in% c("treatment5", "treatment6")), 
           colnames(d)[!(colnames(d) %in% c("width"))]]
-  
-  dd$yield[which(dd$yield > 25000)] <- NA
   
 	dd$yield_isfresh <- as.numeric(NA) #needs to be checked
 	dd$yield_moisture <- as.numeric(NA) #needs to be checked

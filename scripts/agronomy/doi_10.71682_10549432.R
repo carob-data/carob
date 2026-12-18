@@ -6,6 +6,7 @@
 # Main table (d3b) = weed density (r3b) + averaged work-capacity/fuel (r4b, no Rep). 
 # Yield sub-samples (r1b, unspecified sub-sample area) kept as a separate long table. Spanish terms translated
 # (Primera/Segunda -> first/second pass; Criollo -> landrace).
+# Yield, planting/harvest dates, and N/P/K fertilizer are not reported in the dataset.
 
 ## ISSUES
 # land_prep_method (AC/LC/RQ) inferred.
@@ -13,9 +14,13 @@
 # El_Armadillo's 12 Ctrl rows lack weed_density (site-specific gap).
 # sample_weight not converted to yield - its sub-sample area doesn't match r4b's Area; 
 # most likely that the sample weight is from different sections of the plot with no area
-# weeding_cost = fuel + labor only, from r2b's fixed assumptions (fuel price, wage, workday) - excludes tool purchase/repair costs. r2b mixes
+# weeding_cost = fuel + labor only, from r2b's fixed assumptions (fuel price, wage, workday) - excludes tool purchase/repair costs, not direct measurements.
 # mach_cat, weeding_pass, weed_density_pre, work_area, work_time,
 # fuel_consumption, sample_weight: no terminag equivalent, suggested new terms.
+
+## NOT PROCESSED
+# Maize_Grain_Yield_VF.xlsx (sub-sample weights without area; commented out).
+# Weed_Control_Costs_VF.xlsx (cost-model reference table; not merged).
 
 carob_script <- function(path) {
 
@@ -47,7 +52,7 @@ ownership, maintenance, and operating cost of each tool.
 		data_type = "on-farm experiment",
 		treatment_vars = "weeding_method",
 		response_vars = "weed_density; weeding_cost",
-		notes = "LLM-review: [medium, invented] yield, yield_part, and N/P/K are filled with NA as placeholders, and the yield sheet is commented out with no note. Weeding cost uses assumed diesel and wage figures that are not measurements.",
+		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-07-24",
 		carob_completion = 60,
@@ -161,15 +166,6 @@ ownership, maintenance, and operating cost of each tool.
   d$is_survey <- FALSE
   d$crop <- "maize"
   d$irrigated <- NA
-  d$planting_date <- NA
-  d$harvest_date <- NA
-  d$N_fertilizer <- NA
-  d$P_fertilizer <- NA
-  d$K_fertilizer <- NA
-  d$yield <- NA
-  d$yield_part <- NA
-  d$yield_moisture <- NA
-  d$yield_isfresh <- NA
   d$weeding_pass <- NULL 
   
   ### Yield sub-samples (r1b).

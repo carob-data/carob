@@ -2,6 +2,7 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# K_fertilizer is set to 0 although the abstract states microdoses were applied as NPK.
 
 
 carob_script <- function(path) {
@@ -27,7 +28,7 @@ Most farmers and extension officers in Tanzania use blanket fertilizer recommend
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = "LLM-review: [medium, metadata] trial_id is plot number plus community, one id per plot. K is 0 although the abstract says microdoses were applied as NPK."
+		notes = NA
 	)
 	
    ff <- ff[grepl("csv", basename(ff))]
@@ -56,7 +57,7 @@ Most farmers and extension officers in Tanzania use blanket fertilizer recommend
              is_survey= FALSE,
              geo_from_source= FALSE,
              irrigated= NA,
-             trial_id= paste(r1$Plot.no, r1$Community, sep = "-")
+             trial_id= paste(r1$Community, "2016", sep = "_")
           )
        }
 	d <- lapply(ff, proc)

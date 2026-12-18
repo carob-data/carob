@@ -2,7 +2,10 @@
 # license: GPL (>=3)
 
 ## ISSUES
-#1. 2 entries from raw data have NA values in yield
+# 2 entries in raw data have NA values in yield.
+
+## NOTES
+# Converted lime from t/ha (lime_tha) to kg/ha (* 1000).
 
 
 carob_script <- function(path) {
@@ -24,10 +27,10 @@ To facilitate interoperability and harmonization of agronomic terminology, a loo
 		publication = NA,
 		project = "GAIA",
 		design = "Randomized Complete Block",#from description
-		data_type = "experiment",
+		data_type = "on-farm experiment",
 		treatment_vars = "lime",
 		response_vars = "yield", 
-		notes = "LLM-review: [medium, fertilizer] Lime in t/ha is not multiplied by 1000. The other GAIA scripts convert t/ha to kg/ha. fertilizer_type is on the zero-lime plots as well.",
+		notes = NA,
 		carob_contributor = "Blessing Dzuda",
 		carob_date = "2026-06-23",
 		carob_completion = 100,	
@@ -48,8 +51,8 @@ To facilitate interoperability and harmonization of agronomic terminology, a loo
 	  previous_crop=r$previous_crop,
 	  crop=r$crop,
 	  treatment=r$treatment,
-	  lime=r$lime_tha,
-	  fertilizer_type= "calcitic-lime", # CaCO3
+	  lime=r$lime_tha * 1000,
+	  fertilizer_type= ifelse(!is.na(r$lime_tha) & r$lime_tha > 0, "calcitic-lime", NA), # CaCO3
 	  liming_date=as.character(r$liming_date),
 	  planting_date=as.character(r$planting_date),
 	  trial_id=paste(r$fid, r$planting_date, sep="_"),

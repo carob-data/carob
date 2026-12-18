@@ -2,12 +2,13 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# Verify whether raw Nrate is a relative multiplier (0-1) and whether actual annual recommended rates (157-190 kg N/ha) are reported in the paper.
+# on_farm is TRUE and location is regional ("west central Minnesota"); verify exact research station.
+# design = "RCB" is not stated in the abstract; verify against Methods.
 
-
-# treatment 
-# - Cover crop and nitrogen rate management practices
-## - Urea ammonium nitrate-N was applied to obtain relative N rates (0×, 0.25×, 0.5×, and 1×) of the recommended 157–190 kg N ha−1 rate
-## - we used the mean(157–190 ) to get the amount 
+## NOTES
+# Relative N rates (0x, 0.25x, 0.5x, 1x of 157-190 kg N/ha as UAN) were multiplied by the midpoint 173.5 kg N/ha.
+# Grain yield is not reported in this dataset.
 
 carob_script <- function(path) {
 
@@ -29,7 +30,7 @@ Cover crops are rarely adopted in the northern Corn Belt because of short growin
 		data_type = "experiment",
 		treatment_vars = "cover_crop;N_fertilizer",
 		response_vars = "grain_N;grain_C;NDVI", 
-		notes = "LLM-review: [medium, fertilizer] N rate is multiplied by 173.5, which is right only if the column is a multiplier and not already kg/ha. trial_id is 1 for three years, on_farm is TRUE, and the location is the region west central Minnesota. yield and yield_part none are placeholders. design RCB is not stated in the abstract.",
+		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-07-27",
 		carob_completion = 100,	
@@ -142,10 +143,7 @@ Cover crops are rarely adopted in the northern Corn Belt because of short growin
 	d$is_survey <- FALSE
 	d$crop <- "maize"
 	d$on_farm <- TRUE
-	d$trial_id <- "1"
-	d$yield <- NA_real_
-	d$yield_moisture <- NA_real_
-	d$yield_part <- "none"
+	d$trial_id <- paste0("MN_", d$year)
 	d$country <- "United States"
 	d$geo_from_source <- TRUE ## from publication
 	d$location <- "west central Minnesota"
@@ -153,7 +151,6 @@ Cover crops are rarely adopted in the northern Corn Belt because of short growin
 	d$longitude <- -95.9
 	d$elevation <- 344 
 	d$irrigated <- NA
-	d$yield_isfresh <- TRUE	
 	d$K_fertilizer <- d$P_fertilizer <- as.numeric(NA)
 
 	d$year <- NULL

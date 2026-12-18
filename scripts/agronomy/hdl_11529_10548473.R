@@ -1,5 +1,11 @@
 # R script for "carob"
 
+## ISSUES
+# irrigation_fulfilment is not a terminag variable name.
+
+## NOTES
+# N, P, and K fertilizer columns are all-NA placeholders.
+
 carob_script <- function(path) {
   
 "CIMMYT’s durum wheat breeding program performed parallel selection in conventional tilled (CT) and zero tillage (ZT) soils with the aim to compare the effect of selection under either CT or ZT on the performance of selected progenies. From 16 initial crosses, 234 lines were selected under CT and 250 under ZT. All 484 lines were subsequently tested for yield and growth traits during three seasons (winter 2012-2013, 2013-2014 and 2014-2015) near Ciudad Obregon, Sonora, Mexico in three different testing environments. Those included ZT and CT with full irrigation and CT with reduced irrigation. The experiment was set-up as an alpha lattice design with three replications for each testing environment. Within each replication, genotypes were arranged randomly in three blocks of 160 and 170 genotypes. The dataset includes the following data: days to heading (DH), plant height (PHT), grain yield (GY) and two NDVI values (NDVI1 and NDVI2). Throughout the experiment, NDVI readings were recorded at regular intervals and growth curves were created based on the obtained data. For analysis, two values were selected, one measurement during early vegetative growth (NDVI1), around four weeks after planting, and the second at maximum growth (NDVI2)."  
@@ -19,13 +25,13 @@ carob_script <- function(path) {
 		carob_contributor="Fredy Chimire",
 		carob_effort = NA,
 		carob_date="2024-03-24",
-		treatment_vars="land_preparation;irrigation_fulfilment",
+		treatment_vars="land_prep_method;irrigation_fulfilment",
 		response_vars="yield",
-		notes = "LLM-review: [low, forbidden] readxl::read_excel is used. trial_id is 1 across three seasons. N, P, and K are all NA. Two column names are not terminag names."
+		notes = NA
 	)
   
 	f <- ff[basename(ff) == "Database_902-Selection-Honsdorf_et_al.xlsx"]
-	r <- readxl::read_excel(f, sheet = "Data")
+	r <- carobiner::read.excel(f, sheet = "Data")
   
 	d <- data.frame(
 		crop = "durum wheat", 
@@ -33,7 +39,7 @@ carob_script <- function(path) {
 		yield = r$YLD*1000, 
 		variety = as.character(r$Genotype),
 		treatment = r$TEnv,
-		trial_id = "1",
+		trial_id = paste0("CENEB_", r$Year),
 		planting_date = as.character(r$Year), 
 		rep = as.integer(r$Rep),
 		plant_height = as.numeric(r$PHT),
@@ -47,9 +53,9 @@ carob_script <- function(path) {
 		geo_from_source = FALSE
 	)
 
-  	d$land_preparation[d$treatment == "CT"] <- "conventional"
-	d$land_preparation[d$treatment == "ZT"] <- "none"
-	d$land_preparation[d$treatment == "RI"] <- "conventional"
+  	d$land_prep_method[d$treatment == "CT"] <- "conventional"
+	d$land_prep_method[d$treatment == "ZT"] <- "none"
+	d$land_prep_method[d$treatment == "RI"] <- "conventional"
 	d$irrigation_fulfilment  = "full"
 	d$irrigation_fulfilment[d$treatment == "RI"] <- "reduced"
   

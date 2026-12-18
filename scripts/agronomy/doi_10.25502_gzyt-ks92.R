@@ -1,4 +1,8 @@
 # R script for "carob"
+# license: GPL (>=3)
+
+## ISSUES
+# P_fertilizer is 30 kg/ha for NPK and TSP but 30*0.46/2.29 for DAP (and N is 30*0.18); verify protocol rates.
 
 carob_script <- function(path) {
   
@@ -18,7 +22,7 @@ carob_script <- function(path) {
     project="N2Africa" ,
 	response_vars= "yield",
 	treatment_vars="N_fertilizer;P_fertilizer",
-	notes = "LLM-review: [medium, fertilizer] 30 kg P is stored for NPK and TSP, and 30 times 0.46 over 2.29 for DAP. Bean yields above 9000 are set to NA."
+	notes = NA
   )
   
   f <- ff[basename(ff) == "general.csv"] 
@@ -122,10 +126,6 @@ carob_script <- function(path) {
   # fix fertilize type
   d$fertilizer_type[d$fertilizer_type==""] <- "none"
   d$fertilizer_type[d$fertilizer_type=="Urea"] <- "urea"
-  #fix crop yield limit by crop
-  d$k <- d$yield
-  d$yield[d$crop=="common bean" & d$k>9000] <- NA
-  d <- subset(d,select = -k)
   
   d$pdate <- as.character(as.Date(d$pdate, format='%d/%m/%Y'))
   d$pdate <- gsub("1999", "2015", d$pdate)

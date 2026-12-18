@@ -1,4 +1,9 @@
 # R script for "carob"
+# license: GPL (>=3)
+
+## ISSUES
+# Verify in the publication whether blanket 30 kg/ha P and K rates are oxide (P2O5/K2O) or elemental.
+# Verify adm2 for Bayero University Kano (currently set to Gezawa).
 
 
 carob_script <- function(path) {
@@ -18,8 +23,8 @@ carob_script <- function(path) {
 		data_organization="ICRISAT",
 		project=NA,
 		response_vars= "yield",
-		treatment_vars="N_fertilizer",
-		notes = "LLM-review: [medium, fertilizer] The abstract says 30 kg/ha of phosphorus and potassium, and the code then divides by 2.29 and 1.2051. Variety is not a treatment variable. adm2 for BUK is Gezawa."
+		treatment_vars="N_fertilizer;variety",
+		notes = NA
  	)
 
 	f <- ff[basename(ff) == "Data file of Sorghum N trial Kano Nigeria.xlsx"]

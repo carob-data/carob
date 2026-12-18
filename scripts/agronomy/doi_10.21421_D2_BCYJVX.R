@@ -1,4 +1,9 @@
 # R script for "carob"
+# license: GPL (>=3)
+
+## ISSUES
+# Rows with missing yield are dropped, removing sequential leaf and stem biomass observations.
+# suppressWarnings() is used when reading 1.Growth and development.xlsx; inspect non-numeric values explicitly.
 
 
 carob_script <- function(path) {
@@ -20,7 +25,7 @@ carob_script <- function(path) {
 		carob_contributor = "Mitchelle Njukuya",
 		carob_effort = NA,
 		carob_date = "2024-08-21",
-		notes = "LLM-review: [medium, dropped] Rows with missing yield are dropped, which removes the sequential leaf and stem biomass. [low, forbidden] suppressWarnings is used, and the state is spelled Telanyana. on_farm is TRUE for the ICRISAT fields."
+		notes = NA
 	)
 	
 	f1 <- ff[basename(ff) == "2.Experiment.xlsx"]
@@ -74,7 +79,7 @@ carob_script <- function(path) {
 	d$plot_Nr <- d$plot_id <- d$code <- NULL
 
 	d$country <- "India"
-	d$adm1 <- "Telanyana"
+	d$adm1 <- "Telangana"
 	d$adm2 <- "Sangareddy"
 	d$location <- "Patancheru"
 	d$site <- "ICRISAT Patancheru campus"
@@ -84,7 +89,7 @@ carob_script <- function(path) {
 
 	d$crop <- "sorghum"
 	d$yield_part <- "grain"
-	d$on_farm <- TRUE
+	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 	d <- d[!is.na(d$yield), ]
 	d$trial_id <- "1"
@@ -96,7 +101,7 @@ carob_script <- function(path) {
 	
 	dw <- data.frame(
 		country= "India",
-		adm1 = "Telanyana",
+		adm1 = "Telangana",
 		adm2 = "Sangareddy",
 		location = "Patancheru",
 		site = "ICRISAT Patancheru campus",

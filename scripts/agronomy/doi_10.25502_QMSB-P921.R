@@ -1,4 +1,8 @@
 # R script for "carob"
+# license: GPL (>=3)
+
+## ISSUES
+# Rows are dropped unless both treatment and yield are non-missing; verify whether non-yield plots should be retained.
 
 
 carob_script <- function(path){
@@ -21,7 +25,7 @@ Description: N2Africa is to contribute to increasing biological nitrogen fixatio
 		data_type="on-farm experiment",
 		treatment_vars = "N_fertilizer;P_fertilizer;inoculated",
 		response_vars = "yield",
-		notes = "LLM-review: [medium, metadata] is_survey is TRUE with data_type on-farm experiment. Rows are dropped unless both treatment and yield are present."
+		notes = NA
 	
 	)
   
@@ -224,7 +228,7 @@ Description: N2Africa is to contribute to increasing biological nitrogen fixatio
   z <- merge(r1,rr,by="trial_id",all.x = TRUE)
   z$fertilizer_type[!is.na(z$fertilizer_type)] <- "TSP"
   z$yield_part <- "seed"
-  z$is_survey <- TRUE
+  z$is_survey <- FALSE
   
   
   # dropping inputs without treatment, residue yield and yield information

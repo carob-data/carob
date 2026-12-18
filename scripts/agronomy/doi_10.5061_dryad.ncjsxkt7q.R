@@ -1,6 +1,15 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## ISSUES
+# First 5 rows of Pellet_field.csv are dropped without comment, and rows with missing yield are dropped (removing establishment records).
+# N_fertilizer = 45 and P/K_fertilizer = 0 lack a documented source in the script/abstract; verify against publication Methods.
+# Unrecognized Prepared.Tillage values map to "unknown", and previous_crop "stover" is assumed to be maize.
+# on_farm is TRUE for university/USDA sites, and GPS is parsed with fixed substr() widths.
+
+## NOT PROCESSED
+# Precipitation 7 days before planting and 14 days after planting.
+
 carob_script <- function(path) {
 
 "
@@ -25,8 +34,7 @@ This dataset contains data related to pennycress establishment, growth, and yiel
 		treatment_vars ="seed_treatment;variety",
 		response_vars ="yield;plant_density", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 100,	
-		notes ="Precipitation 7 days before planting and 14 days after planting has not been processed. LLM-review: [medium, dropped] The first five data rows are dropped with no comment, and rows with missing yield are dropped, which removes establishment records. [medium, invented] N is 45 and P and K are 0 with no source. The abstract does not give fertilizer rates. Unrecognized tillage is unknown, and a previous crop recorded as stover is maize. trial_id is the location across years. on_farm is TRUE for university sites. GPS is parsed with fixed substring widths."
+		carob_completion = 100
 	)
 	
 	f <- ff[basename(ff) == "Pellet_field.csv"]
@@ -59,7 +67,7 @@ This dataset contains data related to pennycress establishment, growth, and yiel
 		previous_crop_residue_perc= as.numeric(r$Residue.Coverage....), ## 
 		seed_weight= as.numeric(r$X1000.seed.weight),
 		yield = as.numeric(r$PC.Seed.Yield..kg.ha.),
-		trial_id = r$Location, 
+		trial_id = paste(r$Location, r$Year, sep = "_"),
 		on_farm= TRUE, 
 		is_survey= FALSE, 
 		yield_part= "seed",

@@ -2,6 +2,13 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# planting_date truncates year.org and year.conv to the first 4 characters; verify multi-year entries.
+
+## NOTES
+# K_fertilizer is not reported in the source data.
+
+## NOT PROCESSED
+# Rows with non-area yield units (kg/plant, lb/plant, kg/tree, trays/ha, boxes/ha, bales/ha, g, kg, kg/cm2) are dropped.
 
 carob_script <- function(path) {
 
@@ -27,7 +34,7 @@ Agriculture today places great strains on biodiversity, soils, water and the atm
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = "LLM-review: [medium, dropped] K is 0 for organic and conventional rows. yield_part is none. Rows in kg/plant, lb/plant, and bales/ha are deleted with no NOT PROCESSED note. No-till is recoded to minimum tillage. [low, forbidden] A suppressWarnings is not the main problem here. See the year substitution."
+		notes = NA
 	)
 	
 
@@ -93,8 +100,7 @@ Agriculture today places great strains on biodiversity, soils, water and the atm
 	
 	d <- carobiner::bindr(d1, d2)
 
-	d$yield_part <- "none"
-	d$K_fertilizer <- 0 
+	d$K_fertilizer <- as.numeric(NA)
 	d$geo_from_source <- TRUE
  ### Fixing crop names
  
@@ -116,6 +122,21 @@ Agriculture today places great strains on biodiversity, soils, water and the atm
 	P <- gsub("sweet corn", "maize", P)
 	P[P==""] <- NA
 	d$crop <- P
+	yp <- c(
+		apple = "fruit", apricot = "fruit", banana = "fruit", barley = "grain",
+		beetroot = "roots", buckwheat = "grain", cabbage = "leaves", cantaloupe = "fruit",
+		carrot = "roots", cauliflower = "flowers", "chili pepper" = "fruit", coffee = "seed",
+		"common bean" = "seed", cotton = "lint", cucumber = "fruit", endive = "leaves",
+		fig = "fruit", flax = "seed", grape = "fruit", hazelnut = "seed",
+		kiwi = "fruit", leek = "leaves", lettuce = "leaves", lucerne = "aboveground biomass",
+		maize = "grain", melon = "fruit", oats = "grain", onion = "bulbs",
+		pea = "seed", peach = "fruit", pepper = "fruit", "pigeon pea" = "seed",
+		potato = "tubers", pumpkin = "fruit", rice = "grain", rye = "grain",
+		safflower = "seed", sorghum = "grain", soybean = "seed", spinach = "leaves",
+		strawberry = "fruit", "sugar beet" = "roots", sunflower = "seed", sweetpotato = "roots",
+		tomato = "fruit", watermelon = "fruit", wheat = "grain", yam = "tubers"
+	)
+	d$yield_part <- unname(yp[d$crop])
 	## Fixing crop yield unit
 
 	d  <- d[!grepl("kg/ square centimeter|trays/ha|lb/plant|boxes/ha|kg/plant|kg Fw/plant|kg/tree|bales/ha|^g$|^kg$", d$unit), ]
@@ -141,7 +162,7 @@ Agriculture today places great strains on biodiversity, soils, water and the atm
 	
 	d$location <- iconv(d$location, from = "latin1", to = "UTF-8", sub = "byte")
 	### Fixing land_prep_method 
-	d$land_prep_method <- ifelse(grepl("no-till", d$land_prep_method), "minimum tillage",
+	d$land_prep_method <- ifelse(grepl("no-till", d$land_prep_method), "none",
 						  ifelse(grepl("reduced", d$land_prep_method), "reduced tillage", "tillage"))
 	### fixing country 
 	

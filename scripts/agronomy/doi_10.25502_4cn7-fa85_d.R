@@ -1,8 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-
 
 carob_script <- function(path) {
 
@@ -20,18 +18,18 @@ Results from this project showed that with appropriate weed management couple wi
 	ff  <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
-		data_organization = "AfricaRice",
+		data_organization = "IITA",
 		publication = "doi:10.1017/wet.2020.26",
 		project = NA,
 		carob_effort = NA,
 		carob_date = "2025-10-29",
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "herbicide_used",
+		treatment_vars = "herbicide_product;herbicide_amount",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = "LLM-review: [medium, treatment] treatment_vars is herbicide_used, which collapses the herbicide-by-rate treatments to a boolean. data_organization is AfricaRice on an IITA Nigeria cassava trial."
+		notes = NA
 	)
 	
 

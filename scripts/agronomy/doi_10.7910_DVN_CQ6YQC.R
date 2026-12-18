@@ -1,6 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## ISSUES
+# soil_EC (* 10) and soil_N_total (* 10000) unit conversions lack comments; verify source units in publication.
+
+## NOTES
+# N, P, and K fertilizer rates are not reported in the dataset.
 
 carob_script <- function(path) {
 
@@ -26,7 +31,7 @@ Participatory upland rice seed determination for row method of sowing
 		response_vars = "yield;fwy_total", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = "LLM-review: [medium, yield] soil_EC is multiplied by 10 with no comment, and soil total N is multiplied by 10000. N, P, and K are NA placeholder columns."
+		notes = NA
 	)
 	
 
@@ -113,7 +118,6 @@ Participatory upland rice seed determination for row method of sowing
    
 	d <- merge(d, soil, by= c("seed_rate", "location", "planting_method"), all.x = TRUE) 
  
-	d$N_fertilizer <- d$P_fertilizer <-  d$K_fertilizer <- as.numeric(NA)
 	carobiner::write_files(path, meta, d)
 }
 

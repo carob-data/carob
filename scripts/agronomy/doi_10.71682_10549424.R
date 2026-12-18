@@ -2,6 +2,8 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# Non-CT crop establishment methods are all mapped to land_prep_method = "none"; verify raw categories.
+# Confirm GrainYield is in t/ha before multiplying by 1000.
 
 
 
@@ -29,7 +31,7 @@ The dataset comprises information from 5,689 wheat fields, capturing crop manage
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = "LLM-review: [medium, fertilizer] DAP phosphorus uses the elemental fraction, but the middle number of the NPK grade is used as elemental P. Grade numbers are P2O5 and K2O. Establishment other than conventional becomes none. Grain yield times 1000 needs confirmation that the column is t/ha."
+		notes = NA
 	)
 	
 
@@ -86,8 +88,8 @@ The dataset comprises information from 5,689 wheat fields, capturing crop manage
 	)
 	
 	d$N_fertilizer <- ifelse(!is.na(d$NPKGrade), d$DAP*0.18 +  d$NPK *as.numeric(substr(d$NPKGrade, 1, 2))/100 + d$Urea *0.46,  d$DAP*0.18  + d$Urea *0.46)
-	d$P_fertilizer <- ifelse(!is.na(d$NPKGrade), d$DAP*0.201 + d$NPK *as.numeric(substr(d$NPKGrade, 4, 5))/100, d$DAP*0.201)
-	d$K_fertilizer <- ifelse(!is.na(d$NPKGrade), d$MOP*0.498 + d$NPK *as.numeric(substr(d$NPKGrade, 7, 8))/100, d$MOP*0.498)
+	d$P_fertilizer <- ifelse(!is.na(d$NPKGrade), d$DAP*0.201 + d$NPK *as.numeric(substr(d$NPKGrade, 4, 5))/100 / 2.29, d$DAP*0.201)
+	d$K_fertilizer <- ifelse(!is.na(d$NPKGrade), d$MOP*0.498 + d$NPK *as.numeric(substr(d$NPKGrade, 7, 8))/100 / 1.2051, d$MOP*0.498)
 
 	d$NPKGrade <- d$NPK <- d$Urea <- d$DAP <- d$MOP <- NULL 
 	

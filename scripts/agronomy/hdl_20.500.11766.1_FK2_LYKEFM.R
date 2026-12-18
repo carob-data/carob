@@ -1,5 +1,14 @@
 # R script for "carob"
 
+## ISSUES
+# Only Mandie biomass is divided by 1000; verify biomass units across both farms.
+# plant_height is multiplied by 10 although the dictionary already specifies cm.
+# Worku coordinates (38.056, 10.401) fall in southern Ethiopia rather than Gumara Maksegnit.
+# Verify crop (teff) and planting/harvest date mapping against the source dictionary.
+
+## NOTES
+# P and K fertilizer rates are not reported in the dataset (stored as NA).
+
 
 carob_script <- function(path) {
 
@@ -19,7 +28,7 @@ carob_script <- function(path) {
       carob_date="2023-11-10",
 	  response_vars = "yield",
 	  treatment_vars = "N_fertilizer;N_splits",
-	  notes = "LLM-review: [medium, yield] Only Mandie biomass is divided by 1000. Plant height is multiplied by 10 although the dictionary already calls the unit cm. trial_id splits the two farms by replicate. Worku's coordinates are in southern Ethiopia, not Gumara Maksegnit. [medium, invented] P and K are NA for every row, in addition to the teff and date errors above."
+	  notes = NA
    )
    
   ## process file(s)
@@ -76,7 +85,7 @@ carob_script <- function(path) {
 	d$irrigated <- FALSE
 	d$inoculated <- FALSE
 	d$yield_part <- "grain" 
-	d$trial_id <- paste(d$rep,d$location,sep = "_")
+	d$trial_id <- paste(d$site, substr(d$planting_date, 1, 4), sep = "_")
    ## add lon and lat
    # EGB:
    # EPSG:32637 (https://epsg.io/map#srs=32637&x=349106&y=1373852&z=5&layer=streets)

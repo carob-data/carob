@@ -2,6 +2,11 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# unique(d) may drop replicate plots with identical site, treatment, and yield.
+# Most geocoded locations have NA geo_uncertainty.
+
+## NOT PROCESSED
+# Sheet "Rainfall" in Data.xlsx (commented out because location mapping is missing).
 
 
 carob_script <- function(path) {
@@ -19,13 +24,13 @@ This is a data set of the of three years of field trial with sanitised human uri
 
 	meta <- carobiner::get_metadata(uri, path, group, major=3, minor=NA,
 		data_organization = "INRAN;UHoh;IDEMS", # INRNA: National Institute of Agricultural Research of Niger # UHO:University of Hohenheim
-		publication = "10.1007/s13593-021-00675-2",
+		publication = "doi:10.1007/s13593-021-00675-2",
 		project = NA,
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "N_organic;P_organic;K_organic;Mg_organic;Ca_organic",
 		response_vars = "yield", 
-		notes = "LLM-review: [medium, dropped] One trial_id per year for every village. unique can drop replicate rows with the same site, treatment, and yield. Rainfall is read and then fully commented out with no NOT PROCESSED note. The publication is missing the doi: prefix. Most geo_uncertainty values are NA.",
+		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-09-20",
 		carob_completion = 100,	
@@ -84,6 +89,7 @@ This is a data set of the of three years of field trial with sanitised human uri
 	)
 	
 	d <- carobiner::bindr(dd, d3)
+	d$trial_id <- paste(ifelse(is.na(d$site), d$location, d$site), d$planting_date, sep = "_")
 	
 	### From publication
 	## Oga composition: 10.0 kg N, 0.8 kg P, 4.0 kg K, 6.0 kg Mg, 60.0 kg Ca, and

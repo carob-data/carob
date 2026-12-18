@@ -2,7 +2,7 @@
 # license: GPL (>=3)
 
 ## ISSUES
-## Chinguluwe and Kamwendo coordinates were not in Salima and Mulanje. The file has no coordinates, so those two points were removed.
+# Verify Kamwendo coordinates (currently outside Salima/Mulanje districts); source files lack coordinates.
 
 
 carob_script <- function(path) {
@@ -23,10 +23,10 @@ On-farm trial dataset evaluating sweetpotato intercropped with soybean and pigeo
 		publication = NA,
 		project = NA,
 		design = NA,
-		data_type = "experiment",
+		data_type = "on-farm experiment",
 		treatment_vars = "intercrops;intercrop_fraction;intercrop_type",
 		response_vars = "yield", 
-		notes = "LLM-review: [low, metadata] data_type is experiment while on_farm is TRUE, and trial_id is the farmer id with no season.",
+		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-08-07",
 		carob_completion = 100,	
@@ -49,7 +49,7 @@ On-farm trial dataset evaluating sweetpotato intercropped with soybean and pigeo
    data.frame(
       adm2 = carobiner::fix_name(r$District, "title"),
       location = r$site,
-      trial_id = r$Farmer.ID,
+      trial_id = paste(r$Farmer.ID, substr(r$Season, 1, 4), sep = "_"),
       planting_date = substr(r$Season, 1, 4),
       treatment = r$Treatment,
       fwy_total_sp = r$Vine.wt.t.ha*1000,
@@ -105,10 +105,10 @@ On-farm trial dataset evaluating sweetpotato intercropped with soybean and pigeo
   
   d$is_survey <- FALSE
   d$on_farm <- TRUE
-  d$yield_isfresh <- TRUE
+  d$yield_isfresh <- ifelse(d$crop == "sweetpotato", TRUE, NA)
   d$irrigated <- NA
   d$yield_moisture <- NA_real_
-  d$yield_part <- ifelse(grepl("sweetpotato", d$crop), "roots", "grain")
+  d$yield_part <- ifelse(grepl("sweetpotato", d$crop), "roots", "seed")
   d$country <- "Malawi"
   d$geo_from_source <- FALSE
   d$harvest_date <- NA_character_

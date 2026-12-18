@@ -1,5 +1,9 @@
 # R script for "carob"
 
+## ISSUES
+# GrainYld is multiplied by 1000 across all country sheets; verify none of the sheets are already in kg/ha.
+# Kenya d0 is not bound into z (and lacks coordinates in geo).
+
 carob_script <- function(path) {
 
 "Title: Bean yield and economic response to fertilizer in eastern and southern Africa
@@ -20,7 +24,7 @@ Description: Bean (Phaseolus vulgaris L.) is important in sub-Saharan Africa for
 		data_type="experiment",
 		response_vars= "yield",
 		treatment_vars="N_fertilizer;P_fertilizer;K_fertilizer",		
-		notes = "LLM-review: [medium, yield] Every country's grain yield is multiplied by 1000. Confirm none of the sheets are already kg/ha. Kenya, Mozambique, and Zambia trial ids omit the year."
+		notes = NA
 	)
 
 	f <- ff[basename(ff) == "ESA Bean Nutrient Response Dataset.xlsx"]
@@ -35,7 +39,7 @@ Description: Bean (Phaseolus vulgaris L.) is important in sub-Saharan Africa for
 		adm2 = NA,
 		location = carobiner::fix_name(r0$S, "title"),
 		planting_date = r0$Yr,
-		trial_id = paste0("KE_", r0$S),
+		trial_id = paste0("KE_", r0$S, "_", r0$Yr),
 		variety = NA, # GLP2 bean variety from publication??
 		N_fertilizer = r0$Nrate,
 		P_fertilizer = r0$Prate,
@@ -55,7 +59,7 @@ Description: Bean (Phaseolus vulgaris L.) is important in sub-Saharan Africa for
 		adm2 = NA,
 		location=r1$District,
 		planting_date = r1$Y,
-		trial_id = paste0("MZ_", r1$District),
+		trial_id = paste0("MZ_", r1$District, "_", r1$Y),
 		variety = r1$v,
 		N_fertilizer = r1$n,
 		P_fertilizer = r1$p,
@@ -137,7 +141,7 @@ Description: Bean (Phaseolus vulgaris L.) is important in sub-Saharan Africa for
 		adm2 = NA,
 		location = r4$S,
 		planting_date = r4$Yr,
-		trial_id = paste0("ZM_", r4$S),
+		trial_id = paste0("ZM_", r4$S, "_", r4$Yr),
 		variety = NA,
 		N_fertilizer = r4$N,
 		P_fertilizer = r4$P,
@@ -154,7 +158,7 @@ Description: Bean (Phaseolus vulgaris L.) is important in sub-Saharan Africa for
 	z$rep <- as.integer(z$rep)
 	z$crop <- "common bean"
 	z$inoculated <- FALSE
-	z$yield_part <- "grain"
+	z$yield_part <- "seed"
 	z$irrigated <- FALSE
 	z$variety_type <- ifelse(z$variety %in% c("RWR2245", "GLP2"), "bush bean",
 						ifelse(z$variety == "MAC44", "climbing bean", NA))

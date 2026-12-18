@@ -1,4 +1,11 @@
 # R script for "carob"
+# license: GPL (>=3)
+
+## NOTES
+# Kept raw dry-matter Grain (kg/ha) with yield_moisture = 0 and mapped Veg_Biomass to dmy_residue.
+
+## NOT PROCESSED
+# Soil SOC/BD sheets (Soil_profile_BD_1m, SOC_conc_stocks, SOC_change_accum_rates) and C-input columns in Seasonal_OC_inputs.
 
 carob_script <- function(path) {
 
@@ -7,7 +14,7 @@ carob_script <- function(path) {
 #treatments: "NTMR" "NTR"  "CTR"  "NTM"  "CT"   "NT"  
 #NT = no till, CT = conventional till
 #M = +mulch
-#R = +residue
+#R = +rotation (maize-cowpea)
 
 	uri <- "doi:10.18167/DVN1/VPOCHN"
 	group <- "agronomy"
@@ -24,8 +31,8 @@ carob_script <- function(path) {
 		carob_modified_by = "Eduardo Garcia Bendito",
 		carob_last_modified = "2024-03-07",
 		response_vars = "yield",
-		treatment_vars = "land_prep_method;mulch",
-		notes = "LLM-review: [medium, treatment] The rotation contrast is commented out, so it survives only inside treatment. [medium, yield] Grain in kg/ha is multiplied by 1.125 and 1.13 and yield_moisture is left NA. Carbon-input columns are added into previous_crop_residue_weight."
+		treatment_vars = "land_prep_method;mulch;crop_rotation",
+		notes = NA
 	)
   
 	f <- ff[basename(ff) == "Shumba_et_al_Raw_data_SOC_paper_vf.xlsx"]
@@ -44,10 +51,8 @@ carob_script <- function(path) {
 		rep = as.integer(r$Rep), 
 		crop = tolower(r$Crop),
 		mulch = r$Mulch_kg_ha1,
-		previous_crop_residue_weight = r$C_input_mz_stubble_kg_ha1 + r$C_input_ABG_cwp_kg_ha1,
+		crop_rotation = ifelse(grepl("R$", r$Treatment), "maize;cowpea", "none"),
 		yield = r$`Grain (kg/ha)`
-#		crop_rotation = "maize", 
-#		previous_crop = "maize"
 	)
 
   # Assign trial_id
@@ -72,11 +77,8 @@ carob_script <- function(path) {
 	d$dmy_total <- r$Root_biomass_kg_ha1 + r$Total_AGB_kg_ha1
   
   # Yield variables
-	d$yield_part <- "grain"
-	d$fwy_residue <- r$`Veg_Biomass (kg/ha)`
-	# Adding fresh weight
-	d$yield[d$crop == "cowpea"] <- d$yield[d$crop == "cowpea"] * 1.125 
-	d$yield[d$crop == "maize"] <- d$yield[d$crop == "maize"] * 1.13
+	d$yield_part <- ifelse(d$crop == "cowpea", "seed", "grain")
+	d$dmy_residue <- r$`Veg_Biomass (kg/ha)`
   
   # Fertilizer variables
 	d$fertilizer_type <- "NPK; AN"
@@ -102,8 +104,8 @@ carob_script <- function(path) {
 	d$irrigated <- FALSE
 	
 
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
+	d$yield_moisture <- 0
 
 	carobiner::write_files(meta, d, path=path)
 }

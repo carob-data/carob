@@ -1,5 +1,9 @@
 # R script for "carob"
+# license: GPL (>=3)
 
+## ISSUES
+# carobiner::geocode_duplicates() is called inside the script.
+# Rows with missing yield are dropped.
 
 carob_script <- function(path) {
 	
@@ -23,7 +27,7 @@ Sustainable intensification of mixed crop-livestock systems is a key pathway tow
 	  carob_contributor="Siyabusa Mkuhlani",
 	  carob_effort = NA,
 	  carob_date="2024-07-23",
-	  notes = "LLM-review: [medium, metadata] on_farm is TRUE for everything, including files the comments call on-station. geocode_duplicates is called inside the script. Rows with missing yield are dropped."
+	  notes = NA
 	)
 	
 	#Read and process first data set
@@ -44,6 +48,7 @@ Sustainable intensification of mixed crop-livestock systems is a key pathway tow
 	  dmy_residue=r1$Biomassyield,
 	  yield=r1$Grainyield,
 	  yield_part = "grain",
+	  on_farm = TRUE,
 	  intercrops = NA)
 	
 	#Split the fertilizer data column  
@@ -93,6 +98,7 @@ Sustainable intensification of mixed crop-livestock systems is a key pathway tow
 	  dmy_residue=r2$Biomassyield,
 	  yield=r2$Grainyield,
 	  yield_part = "grain",
+	  on_farm = TRUE,
 	  planting_method = "manual")
 	
 	#Split the fertilizer data column  
@@ -122,7 +128,8 @@ Sustainable intensification of mixed crop-livestock systems is a key pathway tow
 	  treatment=r3$Residuemgm,
 	  dmy_residue=r3$Biomassyield+r3$Coreyield,
 	  yield=r3$Grainyield,
-	  yield_part = "grain")
+	  yield_part = "grain",
+	  on_farm = FALSE)
 	
 	#Split the fertilizer data column  
 	d3$fertilizer_type <- 'D-compound; urea'
@@ -158,7 +165,8 @@ Sustainable intensification of mixed crop-livestock systems is a key pathway tow
 	  treatment=r4$cropstrat,
 	  dmy_residue=NA,
 	  yield=r4$Grainyield,
-	  yield_part = "grain")
+	  yield_part = "grain",
+	  on_farm = TRUE)
 	
 	#Split the fertilizer data column  
 	d4$fertilizer_type <- 'D-compound; urea'
@@ -200,6 +208,7 @@ Sustainable intensification of mixed crop-livestock systems is a key pathway tow
 	  dmy_residue=NA,
 	  yield=r5$grainyield,
 	  yield_part = "grain",
+	  on_farm = FALSE,
 	  intercrops=r5$Intercrop)
 	
 	#Split the fertilizer data column  
@@ -235,7 +244,8 @@ Sustainable intensification of mixed crop-livestock systems is a key pathway tow
 	  treatment=r6$Treat,
 	  dmy_residue=r6$Biomassyield,
 	  yield=r6$Grainyield,
-	  yield_part = "grain")
+	  yield_part = "grain",
+	  on_farm = TRUE)
 	
 	#Split the fertilizer data column  
 	d6$fertilizer_type <- 'D-compound; urea'
@@ -272,6 +282,7 @@ Sustainable intensification of mixed crop-livestock systems is a key pathway tow
 	  dmy_residue=r7$Biomassyield+r7$Coreyield,
 	  yield=r7$Grainyield,
 	  yield_part = "grain",
+	  on_farm = FALSE,
 	  intercrops=tolower(r7$'Companion crop'))
 	
 	#Split the fertilizer data column  
@@ -327,12 +338,12 @@ Sustainable intensification of mixed crop-livestock systems is a key pathway tow
 	d$crop <- gsub("groundnuts", "groundnut", d$crop) 
 	d$crop <- gsub("pigeonpea", "pigeon pea", d$crop) 
 	d$crop <- gsub("soyabean", "soybean", d$crop) 
+	d$yield_part[d$crop %in% c("groundnut", "pigeon pea", "soybean", "cowpea", "common bean")] <- "seed"
 	d$intercrops <- gsub("pigeonpea", "pigeon pea", d$intercrops)
 	d$intercrops <- gsub("Gliricidia", "gliricidia", d$intercrops)
 	
 	#### about the data #####
 	#The data is a mixture of on farm and on station
-	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 	d$irrigated <- FALSE
 	

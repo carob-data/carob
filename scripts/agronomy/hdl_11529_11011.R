@@ -1,7 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
+## NOTES
+# N, P, and K fertilizer rates are not reported in the dataset (stored as NA).
 
 
 carob_script <- function(path) {
@@ -29,7 +30,7 @@ Experiments at five locations (Dedessa, Uke, Bako, Ambo, Holleta)  in Ethiopia o
 		response_vars = "emergence_date;flowering_date;maturity_date;yield", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = "LLM-review: [medium, metadata] trial_id is site plus plot number. N, P, and K are NA for the whole table."
+		notes = NA
 	)
 	
 
@@ -61,7 +62,7 @@ Experiments at five locations (Dedessa, Uke, Bako, Ambo, Holleta)  in Ethiopia o
 	  harvest_date = as.character(r5$`Harvest_date = HDATE`),
 	  yield = r5$`Grain yield t/ha = GRNyld`*1000,
 	  country = "Ethiopia",
-	  trial_id = paste(r5$`Site no. = EXPsit`, r5$`Plot number = PLOTnumb`, sep = "-"), 
+	  trial_id = paste0(r5$`Site no. = EXPsit`, "_2016"),
 	  on_farm = TRUE, 
 	  is_survey = FALSE, 
 	  crop = "maize", 

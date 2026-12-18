@@ -1,5 +1,8 @@
 # R script for "carob"
 
+## ISSUES
+# Rows with missing yield are dropped.
+
 
 carob_script <- function(path) {
 
@@ -20,7 +23,7 @@ carob_script <- function(path) {
 		carob_modified_by="Effie Ochieng';Robert Hijmans",
 		treatment_vars=NA,
 		response_vars="yield",
-		notes = "LLM-review: [medium, dropped] Rows with missing yield are dropped."
+		notes = NA
 	)
 
 

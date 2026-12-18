@@ -1,4 +1,13 @@
 # R script for "carob"
+# license: GPL (>=3)
+
+## ISSUES
+# sector_ward is split on spaces into adm4, adm5, and location; verify GADM administrative names.
+# Verify whether hard-coded row_spacing (50 cm) and plant_spacing (25 cm) come from the N2Africa protocol.
+# Column renaming relies on positional column indices rather than column names.
+
+## NOTES
+# Coordinates assigned from GeoNames lookup (geo_from_source = FALSE).
 
 carob_script <- function(path) {
   
@@ -15,10 +24,10 @@ carob_script <- function(path) {
 		carob_contributor="Samar Attaher",
 		carob_effort = NA,
 		carob_date="2023-08-06",
-		data_type="experiment",
+		data_type="on-farm experiment",
 		response_vars= "yield",
 		treatment_vars="N_fertilizer;P_fertilizer;K_fertilizer;Zn_fertilizer;B_fertilizer",
-		notes = "LLM-review: [medium, metadata] data_type is experiment with is_survey TRUE and on_farm TRUE. Ward fragments are put in adm4 and adm5. Row spacing 50 and plant spacing 25 are invented."
+		notes = NA
 	)
   
 	f <- ff[basename(ff) == "data_table.csv"] 
@@ -227,7 +236,7 @@ carob_script <- function(path) {
                   adm4 = c("Mpungu", "Rutenga"),
                   latitude = c(-0.99308, -0.99617),
                   longitude = c(29.72256, 29.84895),
-                  geo_from_source = TRUE)
+                  geo_from_source = FALSE)
   d5 <- merge(d4, s, by = c("adm1", "adm2", "adm4"), all.x=TRUE)
   d5$country <- "Uganda"
   d5$crop <- "common bean"

@@ -1,7 +1,9 @@
 # R script for "carob"
 
 ## ISSUES
-# lon/lat is missing for the fields. Needs to be requested. Without that of much less use.
+# Field-level coordinates are missing; a single department coordinate is used with no geo_uncertainty.
+# Missing planting dates are filled with "2015" without source support.
+# data_type is "experiment" and N/P/K are treatment_vars despite 804 observational farmer monitoring events.
 
 
 carob_script <- function(path) {
@@ -25,7 +27,7 @@ affect the variation in the yield of maize. The dataset was created through a co
 		carob_date="2024-04-02",
 		response_vars = "yield",
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer",
-		notes = "LLM-review: [medium, invented] Missing planting dates are filled with 2015. data_type is experiment and N, P, and K are treatment variables for 804 monitored farmer events. One department coordinate is used for all fields with no geo_uncertainty."
+		notes = NA
 	)
 	
 	f <- ff[basename(ff) == "Dataset_Maize_Cordoba.csv"]

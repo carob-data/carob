@@ -1,5 +1,9 @@
 # R script for "carob"
 
+## ISSUES
+# adm1 ("Siaya county") and adm2 ("Yala division") should be standardized to GADM names.
+# Coordinate (34.5167, 0.1072) for Nyamninia/KBC has no documented source.
+
 
 carob_script <- function(path) {
 
@@ -20,7 +24,7 @@ carob_script <- function(path) {
 		carob_contributor="Eduardo Garcia Bendito",
 		carob_effort = NA,
 		carob_date="2025-01-31",
-		notes = "LLM-review: [low, fertilizer] fertilizer_used and fertilizer_type DAP and urea are set on the zero-N control. adm1 is Siaya county and adm2 is Yala division. One trial_id per country across years. The coordinate 34.52, 0.107 has no source comment."
+		notes = NA
 	)
 
 	f1 <- ff[basename(ff) == "KETZ_harvest.xlsx"]
@@ -37,7 +41,7 @@ carob_script <- function(path) {
 		longitude = 34.5167,
 		latitude = 0.1072,
 		geo_from_source = FALSE,
-		trial_id = "1",
+		trial_id = paste0("Yala_", rk$Year),
 		on_farm = FALSE,
 		is_survey = FALSE,
 		crop = "maize",
@@ -48,9 +52,9 @@ carob_script <- function(path) {
 		season = "long rains",
 		planting_date = ifelse(rk$trt == 0 & rk$Year > 2011, paste0(rk$Year-1,"-10-15"), paste0(rk$Year,"-03-15")), # From publication: "In Yala, fertilized maize was cultivated during the long rains and unfertilized maize during the short rains"
 		harvest_date = ifelse(rk$trt == 0 & rk$Year > 2011, NA, paste0(rk$Year,"-08-25")),
-		fertilizer_used = TRUE,
-		fertilizer_type = "DAP;urea",
-		fertilizer_dap = "0;35",
+		fertilizer_used = rk$trt > 0,
+		fertilizer_type = ifelse(rk$trt > 0, "DAP;urea", NA),
+		fertilizer_dap = ifelse(rk$trt > 0, "0;35", NA),
 		fertilizer_amount = ((rk$trt*0.66)/0.46) + ((rk$trt*0.33)/0.18),
 		N_fertilizer = rk$trt,
 		N_splits = 2L,
@@ -89,7 +93,7 @@ carob_script <- function(path) {
 	  longitude = 32.6887,
 	  latitude = -5.071,
 	  geo_from_source = FALSE,
-	  trial_id = "2",
+	  trial_id = paste0("Tumbi_", rt$Year),
 	  on_farm = FALSE,
 	  is_survey = FALSE,
 	  crop = "maize",
@@ -101,9 +105,9 @@ carob_script <- function(path) {
 	  season = "Long",
 	  planting_date = paste0(rt$Year, "-11-01"),
 	  harvest_date = paste0(rt$Year+1, "-05-01"),
-	  fertilizer_used = TRUE,
-	  fertilizer_type = "DAP;urea",
-	  fertilizer_dap = "0;35",
+	  fertilizer_used = rt$trt > 0,
+	  fertilizer_type = ifelse(rt$trt > 0, "DAP;urea", NA),
+	  fertilizer_dap = ifelse(rt$trt > 0, "0;35", NA),
 	  fertilizer_amount = rt$trt*0.66/0.46 + rt$trt*0.33/0.18,
 	  N_fertilizer = rt$trt,
 	  N_splits = 2L,

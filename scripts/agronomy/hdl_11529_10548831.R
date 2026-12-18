@@ -21,7 +21,7 @@ carob_script <- function(path) {
 		carob_contributor = "Mitchelle Njukuya",
 		carob_effort = NA,
 		carob_date = "2024-06-24",
-		notes = "LLM-review: [medium, metadata] trial_id is the plot number, so sites and years collide or split on plot id."
+		notes = NA
 	)
 	
 
@@ -32,7 +32,8 @@ carob_script <- function(path) {
 		season=r$Period,
 		location=r$Location,
 		weed_species=r$Species,
-		trial_id=as.character(r$Plot),
+		trial_id=paste(r$Location, r$Period, sep = "_"),
+		plot_id=as.character(r$Plot),
 		rep=as.integer(r$Replicates),
 		root_AMF=r$Arbuscules
 	)

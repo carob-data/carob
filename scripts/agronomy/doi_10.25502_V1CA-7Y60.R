@@ -1,5 +1,8 @@
 # R script for "carob"
 
+## ISSUES
+# Yields above 6000 kg/ha are set to NA and dropped; verify whether these are data entry errors.
+
 
 carob_script <- function(path) {
   
@@ -19,7 +22,7 @@ carob_script <- function(path) {
 		data_type="experiment",
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;Zn_fertilizer;S_fertilizer;inoculated",		
 		response_vars = "yield",
-		notes = "LLM-review: [medium, dropped] Yield above 6000 is set to NA."
+		notes = NA
 	)
 	
 	

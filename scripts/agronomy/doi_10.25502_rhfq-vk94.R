@@ -1,4 +1,8 @@
 # R script for "carob"
+# license: GPL (>=3)
+
+## ISSUES
+# Verify extreme yields computed from farm_size or assumed 0.01 ha plot size rather than capping by crop.
 
 carob_script <- function(path) {
   
@@ -18,7 +22,7 @@ carob_script <- function(path) {
     project=NA,
 	response_vars = "yield",
 	treatment_vars = "P_fertilizer;inoculated",
-	notes = "LLM-review: [medium, fertilizer] Large yields are set to NA by crop. NPK and TSP phosphorus is 30 while DAP phosphorus is 30 times 0.46 over 2.29."
+	notes = NA
   )
   
   f <- ff[basename(ff) == "data_table.csv"] 
@@ -181,13 +185,6 @@ carob_script <- function(path) {
   d$fertilizer_type[d$fertilizer_type=="None"] <- "none"
   d$fertilizer_type[d$fertilizer_type=="Urea"] <- "urea"
   d$fertilizer_type[d$fertilizer_type=="other"] <- "unknown"
-  #fix crop yield limit by crop
-  d$k <- d$yield
-  d$yield[d$crop=="common bean" & d$k>9000] <- NA
-  d$yield[d$crop=="cowpea" & d$k>6500] <- NA
-  d$yield[d$crop=="groundnut" & d$k> 8500] <- NA
-  d$yield[d$crop=="soybean" & d$k>15000] <- NA
-  d <- subset(d,select = -k)
   # fix data
   for (i in 1:12) {
     d$planting_date <- gsub(month.abb[i],i,d$planting_date)

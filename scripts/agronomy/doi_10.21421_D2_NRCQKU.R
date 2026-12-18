@@ -1,4 +1,5 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 
 carob_script <- function(path) {
@@ -20,7 +21,7 @@ carob_script <- function(path) {
 		carob_contributor = "Mitchelle Njukuya",
 		carob_effort = NA,
 		carob_date = "2024-08-06",
-		notes = "LLM-review: [low, metadata] trial_id is a single value for both stations and both years, and on_farm is TRUE."
+		notes = NA
 	)
 	
 
@@ -56,9 +57,9 @@ carob_script <- function(path) {
 	
 	d$location <- gsub("BUK","Bayero University Kano",d$location)
 	
-	d$trial_id <- as.character(as.integer(as.factor(1)))
+	d$trial_id <- paste(r$Location, r$Year, sep = "_")
 	
-	d$on_farm <- TRUE
+	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 	d$irrigated <- FALSE
 

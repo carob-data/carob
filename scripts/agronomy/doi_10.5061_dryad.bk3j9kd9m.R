@@ -2,7 +2,13 @@
 # license: GPL (>=3)
 
 ## ISSUES
-# P and K rates are not in the data, so they are not set to 0 on fertilized plots.
+# Biomass_plant is multiplied by 1000 and stored as fwy_total (kg/ha); verify whether raw values are per plant or t/ha.
+# treatment_vars lists variety and land_prep_method, whereas the crossed experimental treatments in the abstract are insecticide and N_fertilizer.
+# Excel sowing dates use origin = "1899-12-31" instead of standard "1899-12-30"; verify whether dates are off by one day.
+# Single Würzburg coordinate is used for all 28 fields with geo_from_source = TRUE and no geo_uncertainty.
+
+## NOTES
+# P and K rates are not in the data, so they are omitted rather than set to 0.
 
 carob_script <- function(path) {
    
@@ -35,7 +41,7 @@ Sustainable landscape, soil and crop management practices enhance biodiversity a
          carob_date="2025-07-03",
          carob_completion=100,
          design = "Field data was collected in 2014 during repeated sampling campaigns. Additional data was acquired from soil maps, GIS data bases and farm management surveys. Please refer to main paper for details.",
-         notes="LLM-review: [medium, yield] Biomass per plant is multiplied by 1000 and stored as kg/ha. treatment_vars list variety and tillage, while the crossed treatments are insecticide and N. Insecticide product is set when insecticide is No. Excel dates use origin 1899-12-31. One Wurzburg coordinate is used for all 28 fields with geo_from_source TRUE."
+         notes=NA
    )
    
    f <- ff[basename(ff) == "Data_Redlich_et_al.xlsx"]
@@ -52,11 +58,11 @@ Sustainable landscape, soil and crop management practices enhance biodiversity a
       soil_type= r$Topsoil_type,
       soil_pH= r$Soil_pH,
       insecticide_used= ifelse(grepl("Yes", r$Insecticide), TRUE, FALSE),
-      insecticide_product= "beta-cyfluthrin",
+      insecticide_product= ifelse(grepl("Yes", r$Insecticide), "beta-cyfluthrin", NA),
       land_prep_method= ifelse(grepl("plough", r$Soil_prep), "ploughing", 
                          ifelse(grepl("harrow", r$Soil_prep),"tillage", "tillage")),
       planting_date= as.character(as.Date(r$Sowing_date, origin = "1899-12-31")),
-      plot_area= 12*14/10000, ## ha 
+      plot_area= 12*14, ## m2
       seed_rate= r$Seeding_rate,
       previous_crop= gsub("winter_|_", "", tolower(r$Previous_crop)),
       variety= r$Cultivar,

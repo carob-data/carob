@@ -1,4 +1,8 @@
 # R script for "carob"
+# license: GPL (>=3)
+
+## NOT PROCESSED
+# Bulk Density at Planting_use of Tractor Mounted trial 2019 Kiperesa.xlsx (unclear link to baby trials).
 
 carob_script <- function(path) {
 
@@ -19,7 +23,7 @@ carob_script <- function(path) {
 		carob_contributor = "Shumirai Manzvera",
 		carob_effort = NA,
 		carob_date = "2024-05-21",
-		notes = "LLM-review: [medium, admin] location is set to Manyara, which is the region. The village Kiperesa belongs in location."
+		notes = NA
 	)
 	
 	f1 <- ff[basename(ff) =="Grain yield 2019 Kiperesa.xlsx"]
@@ -54,8 +58,9 @@ carob_script <- function(path) {
 	d$harvest_date <- "2019"
 
 	d$country <- "Tanzania"
-	d$location <- "Manyara"
+	d$adm1 <- "Manyara"
 	d$adm2 <- "Kiteto"
+	d$location <- "Kiperesa"
 	d$longitude <- 36.29271 
 	d$latitude <- -5.24399
 	d$geo_from_source <- FALSE

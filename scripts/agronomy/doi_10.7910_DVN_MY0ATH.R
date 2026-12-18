@@ -1,7 +1,10 @@
 # R script for "carob"
 
 ## ISSUES
-# N and K rates are not in the data.
+# P rates (60 and 90) may be P2O5 rather than elemental P; verify against source.
+
+## NOTES
+# N and K fertilizer rates are not reported in the data.
 
 carob_script <- function(path) {
 
@@ -18,11 +21,11 @@ carob_script <- function(path) {
 		project = NA, 
 		data_type = "experiment", 
 		response_vars = "yield",
-		treatment_vars = "P_fertilizer;variety;longitude;latitude", 
+		treatment_vars = "P_fertilizer;variety", 
 		carob_contributor = "Mitchelle Njukuya", 
 		carob_effort = NA,
 		carob_date = "2024-06-20",
-		notes = "LLM-review: [medium, fertilizer] P rates of 60 and 90 are typical P2O5 rates and are stored as elemental P, with an unresolved comment. treatment_vars includes longitude and latitude. trial_id is 1 across 6 districts and 2 years."
+		notes = NA
 	)
 	
 ##### PROCESS data records
@@ -147,7 +150,6 @@ carob_script <- function(path) {
 	d$inoculated <- FALSE
 	d$crop <- "groundnut"
 	d$yield_part <- "seed"
-	d$trial_id <- "1"
 	d$planting_date <- d$date
 	
 
@@ -160,6 +162,7 @@ carob_script <- function(path) {
 	p <- gsub("Gyilli", "Gyilly", p)
 	p <- gsub("Nyangua", "Nyangai", p)
 	d$location <- p
+	d$trial_id <- paste(d$site, d$location, d$date, sep = "_")
 	geo <- data.frame(
 	  location=c("Bonia", "Nyangai", "Samboligo", "Tingoli", "Gbanjong", "Tibogunayili", "Duko", "Gorogori", "Gyilly", "Zanko", "Pase"), 
 	  latitude=c(10.9078, 10.8950, 10.9078, 9.3750, 9.4319, 9.6242, 9.5636, 10.0606, 10.0606, 10.0676, 10.0367), 

@@ -1,4 +1,8 @@
 # R script for "carob"
+# license: GPL (>=3)
+
+## NOTES
+# Converted B_fertilizer from B2O3 to elemental B (divided by 3.22).
 
 
 carob_script <- function(path) {
@@ -19,7 +23,7 @@ carob_script <- function(path) {
 		project=NA ,
 		response_vars= "yield",
 		treatment_vars="N_fertilizer;P_fertilizer;K_fertilizer;Zn_fertilizer;S_fertilizer",
-		notes = "LLM-review: [medium, fertilizer] B_fertilizer multiplies percent B2O3 by 1.50 and does not convert to elemental B. The 150 kg/ha product rate and the oxide conversion otherwise look right."
+		notes = NA
 	)
   
 	
@@ -86,7 +90,7 @@ carob_script <- function(path) {
 
 	d$B_fertilizer <- ifelse(d$treatment == "Control", 0, 
 					ifelse(d$treatment == "OCPF1", 0.8,
-					ifelse(d$treatment == "OCPF2", 1, 0))) * 1.50
+					ifelse(d$treatment == "OCPF2", 1, 0))) * 1.50 / 3.22
 
 
 	# planting dates from VT protocol pdf

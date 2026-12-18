@@ -1,4 +1,8 @@
 # R script for "carob"
+# license: GPL (>=3)
+
+## NOTES
+# K_fertilizer is not reported in the source file and omitted.
 
 
 carob_script <- function(path) {
@@ -12,7 +16,7 @@ carob_script <- function(path) {
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
 	   project=NA,
-	   publication= "doi:10.1038_s43016-020-0114-x",
+	   publication= "doi:10.1038/s43016-020-0114-x",
 	   data_organization = "CIRAD;ICRISAT;GAU",
 	   carob_contributor="Eduardo Garcia Bendito",
 	   carob_effort = NA,
@@ -20,7 +24,7 @@ carob_script <- function(path) {
 	   data_type="compilation",
 	   response_vars= "yield",
 	   treatment_vars="land_prep_method",
-	   notes = "LLM-review: [medium, crop] The hanfets intercrop (barley) is overwritten with the legume yes/no flag. [medium, invented] K_fertilizer is 0 for every record. The file has no potassium column. [low, metadata] Publication DOI uses underscores instead of slashes. [low, metadata] trial_id is the bibliographic reference, so different sites in one paper share an id."
+	   notes = NA
 	)
 
 	f <- ff[basename(ff) == "Donnees_meta-analyse_2020.txt"]
@@ -50,6 +54,7 @@ carob_script <- function(path) {
 	rr$Site <- trimws(gsub("\\.", ",", rr$Site))
 	d$country <- trimws(gsub(".*,", "", rr$Site))
 	d$location <- trimws(gsub("(.*),.*", "\\1", rr$Site))
+	d$trial_id <- paste(rr$ref, d$location, sep = "_")
 	
 	d$elevation <- round(as.numeric(rr$Altitude), 0)
 ## each site must have corresponding longitude and latitude
@@ -100,8 +105,6 @@ carob_script <- function(path) {
 ##### Crop #####
 ## normalize variety names
 	d$crop <- tolower(rr$Crop)
-	d$intercrops <- NA
-	d$intercrops[grep("hanfets (wheat+barley)", tolower(rr$Crop), fixed = T)] <- "barley"
 	d$crop[grep("hanfets (wheat+barley)", tolower(rr$Crop), fixed = T)] <- "wheat"
 	d$crop[grep("tef", tolower(rr$Crop), fixed = T)] <- "teff"
 	d$crop[grep("millet", tolower(rr$Crop), fixed = T)] <- "pearl millet"
@@ -109,6 +112,8 @@ carob_script <- function(path) {
 	
 # crop_rotation and intercrops are included but only as binary legume
 	d$intercrops <- ifelse(rr$Legume_intercropping == "Y", "legume", NA)
+	i <- grep("hanfets (wheat+barley)", tolower(rr$Crop), fixed = TRUE)
+	d$intercrops[i] <- ifelse(is.na(d$intercrops[i]), "barley", paste0(d$intercrops[i], ";barley"))
 	d$crop_rotation <- ifelse(rr$Legume_rotation == "Y", paste0(d$crop, ";legume"), NA)
 
 ##### Time #####
@@ -124,7 +129,6 @@ carob_script <- function(path) {
 ## P <- P2O5 / 2.29
 ## K <- K2O / 1.2051
    d$P_fertilizer <- as.numeric(gsub(",", ".", rr$Applied_P))
-   d$K_fertilizer <- 0
    d$N_fertilizer <- as.numeric(gsub(",", ".", rr$Applied_N))
 ## normalize names 
    d$fertilizer_type <- "unknown"
@@ -134,7 +138,7 @@ carob_script <- function(path) {
 	d$yield <- as.numeric(gsub(",", ".", rr$yield))
 	#d$crop %in% c("sorghum", "maize", "wheat", "teff", "barley", "pearl millet", "rice")
 	d$yield_part <- "grain"
-	i <- d$crop %in% c("grass pea", "cowpea", "common bean", "pigeon pea")
+	i <- d$crop %in% c("grass pea", "cowpea", "common bean", "pigeon pea", "soybean")
 	d$yield_part[i] <- "seed"
 	d$yield_part[d$crop=="cotton"] <- "fruit"
 

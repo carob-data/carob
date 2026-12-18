@@ -2,6 +2,8 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# planting_date is hard-coded as "2022" for a two-year dataset.
+# Rows with missing yield are dropped.
 
 
 carob_script <- function(path) {
@@ -34,12 +36,12 @@ To facilitate interoperability and harmonization of agronomic terminology, a loo
 		carob_effort = NA,
 		carob_date = "2026-04-28",
 		design = "unitOfAnalysis",
-		data_type = "experiment",
+		data_type = "on-farm experiment",
    	treatment_vars = "lime",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = "LLM-review: [medium, metadata] planting_date is 2022 for a two-year file. trial_id omits the year. Faba bean stays yield_part grain. Rows with missing yield are dropped. data_type is experiment for on-farm trials."
+		notes = NA
 	)
 	
 
@@ -50,7 +52,7 @@ To facilitate interoperability and harmonization of agronomic terminology, a loo
 	r2 <- read.csv(f2)
 
 	d <- data.frame(
-	   trial_id = paste(r1$fid,r1$trial_type, sep = "-"),
+	   trial_id = paste(r1$fid, r1$trial_type, r1$harvest_year, sep = "-"),
 	   country = r1$country,
 	   adm1 = carobiner::fix_name(r1$adm1, "title"),
 	   adm2 = carobiner::fix_name(r1$adm2, "title"),
@@ -73,6 +75,7 @@ To facilitate interoperability and harmonization of agronomic terminology, a loo
 	   geo_from_source = TRUE
 	)
 	
+	d$yield_part <- ifelse(d$crop %in% c("faba bean", "soybean", "common bean"), "seed", "grain")
 	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
 	
 	### remove rows with missing yield 

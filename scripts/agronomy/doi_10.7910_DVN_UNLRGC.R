@@ -1,8 +1,12 @@
 # R script for "carob"
 
-# ISSUE
-# 34 FAO trials have a whole-degree latitude or longitude in the source. 7 (Tanzania: Songea, Mtwara, Sumbawanga, Namtumbo, Milundikwa, Kate) were re-geocoded (links inline); Bokkos and Buba source coordinates were confirmed correct. 
-# The remaining 26 (9 Botswana Southern Region villages, 4 Ethiopia, 13 Tanzania) could not be verified and are kept as given with geo_uncertainty = 111000 m.
+## ISSUES
+# 26 FAO trials with whole-degree source coordinates could not be verified (geo_uncertainty = 111000 m).
+
+## NOTES
+# AFSIS data are omitted because they overlap with doi_10.7910_DVN_C6DIIC.
+# 7 Tanzania FAO trials with whole-degree coordinates were re-geocoded; Bokkos and Buba were confirmed correct.
+# Missing K_fertilizer values are not reported and left NA.
 
 
 carob_script <- function(path) {
@@ -33,7 +37,7 @@ AFSIS has data for five countries, each with one or two sites. Sites have subsit
 		response_vars = "yield",
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer",
 		related_to = "overlaps:doi_10.7910_DVN_C6DIIC",
-		notes = "LLM-review: [medium, invented] Missing K is set to 0 with only most likely as justification."
+		notes = NA
 	)
 
 	## the AFSIS data is not processed because it is also included elsewhere
@@ -265,9 +269,6 @@ AFSIS has data for five countries, each with one or two sites. Sites have subsit
 	i <- (zz$country == "Nigeria" & zz$location == "Bokkos") | (zz$country == "Guinea-Bissau" & zz$location == "Buba")
 	zz$geo_uncertainty[i] <- NA
 	
-	# most likely here
-	zz$K_fertilizer[is.na(zz$K_fertilizer)] <- 0
-
 	zz$irrigated <- NA
 	zz <- unique(zz)
 	

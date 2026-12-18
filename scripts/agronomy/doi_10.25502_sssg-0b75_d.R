@@ -2,8 +2,11 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# Topwtha (mapped to dmy_residue) may equal total aboveground dry matter (cobs, stems, leaves); verify against data dictionary and dmy_total.
 
-# Iburu location searched on Google Maps: 10.270535, 7.789725
+## NOTES
+# Iburu coordinates obtained from Google Maps (10.270535, 7.789725).
+# Gyieldtha is already in kg/ha despite column name.
 
 
 carob_script <- function(path) {
@@ -27,7 +30,7 @@ maize farmers in Ethiopia, Nigeria and Tanzania.
                                   data_type = "on-farm experiment",
                                   treatment_vars = "planting_date; variety",
                                   response_vars = "yield; dmy_residue; harvest_index; maturity_days",
-                                  notes = "LLM-review: [medium, yield] Top weight matches total dry matter of cobs, stems, and leaves, and is mapped to dmy_residue, so residue equals total biomass. Grain yield is already kg/ha.",
+                                  notes = NA,
                                   carob_contributor = "Stella Muthoni",
                                   carob_date = "2026-09-16",
                                   carob_completion = 80,

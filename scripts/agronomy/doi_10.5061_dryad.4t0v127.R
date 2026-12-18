@@ -1,5 +1,10 @@
 # R script for "carob"
 
+## ISSUES
+# Cowpea rows on BurkinaFasoDori and NigerOFT sheets are dropped via NA intercrops; verify whether those sheets contain cowpea yields.
+# soil_SOC (1.08-5.04) and soil_N (0.05-0.45) appear to be in g/kg rather than % and mg/kg; verify units in publication.
+# Coordinates from the publication are marked geo_from_source = FALSE; verify which locations came from the paper vs geocoding.
+
 
 carob_script <- function(path) {
    
@@ -20,7 +25,7 @@ carob_script <- function(path) {
       carob_contributor = "Cedric Ngakou", 
       carob_effort = NA,
       carob_date = "2024-08-31",
-      notes = "LLM-review: [medium, dropped] Cowpea intercrop rows are set to NA and then dropped, so cowpea yield on those sheets is discarded. yield_part is grain for cowpea. Paper coordinates are all marked geo_from_source FALSE. Sand is converted g/kg to percent, but soil organic carbon and soil N are not."
+      notes = NA
    )
    
    d  <- lapply(c("NigerOST","NigerOFT","Mali","BurkinaFasoDori"),\(i){
@@ -115,7 +120,7 @@ carob_script <- function(path) {
    d$is_survey <- FALSE
    d$inoculated <- FALSE
    d$geo_from_source <- FALSE
-   d$yield_part <- "grain"
+   d$yield_part <- ifelse(d$crop == "cowpea", "seed", "grain")
   
    ### removing duplicate rows ( occur probably during the data collection)  
    d <- unique(d)

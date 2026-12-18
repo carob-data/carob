@@ -1,5 +1,10 @@
 # R script for "carob"
 
+## ISSUES
+# Gliricidia spacing and half-rate fertilizer treatments are only in treatment text, not explicit columns.
+# Half-rate fertilizer treatment has NA for N, P, and K fertilizer rates.
+# irrigated is set to FALSE without source confirmation.
+
 carob_script <- function(path) {
   
 "The objective of the study is to test different plant arrangements between maize and Gliricidia sepium and evaluate its effects on soil quality and productivity. Below is the list of treatments applied during the experiment.
@@ -19,9 +24,9 @@ carob_script <- function(path) {
     carob_contributor="Fredy Chimire",
     carob_effort = NA,
     carob_date="2024-01-16",
-	treatment_vars = NA,
+	treatment_vars = "intercrops",
 	response_vars = "yield",
-	notes = "LLM-review: [medium, treatment] treatment_vars is NA although three cropping systems are in the treatment column and never become explicit columns. The half-rate fertilizer treatment is stored as NA N, P, and K. irrigated is FALSE."
+	notes = NA
   )
    
  

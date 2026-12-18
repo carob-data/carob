@@ -1,9 +1,11 @@
 # R script for "carob"
 
-##ISSUES
-### Soil information is missing in the data ( not clear in the protocol)
-### Need lon/lat data for sites
-# B grade is percent B2O3, not elemental B, so B_fertilizer was not recorded. 
+## ISSUES
+# Site coordinates and field-level planting/harvest dates are absent from CSV files; single dates (2017-06-01 / 2017-11-01) are hard-coded.
+# Soil properties are missing from the source files.
+
+## NOTES
+# B grade is percent B2O3, not elemental B, so B_fertilizer was omitted.
 
 
 carob_script <- function(path) {
@@ -24,7 +26,7 @@ carob_script <- function(path) {
       data_type="experiment",
       response_vars = "yield",
       treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;Zn_fertilizer;S_fertilizer",
-      notes = "LLM-review: [low, coordinates] No coordinates are written (the only pair is commented out). One planting date, 2017-06-01, is applied to every field."
+      notes = NA
    )
    
 	r <- read.csv(ff[grep("^IAR_VT_yield.harvest_summ.csv", basename(ff), ignore.case=TRUE)])

@@ -1,8 +1,8 @@
 # R script for "carob"
+# license: GPL (>=3)
 
-
-## To do:
-## check P fertilizer. It is very high for many records (400 kg/ha)
+## ISSUES
+# mineral_fert_amount (including SSP and urea) is scaled directly to P_fertilizer/N_fertilizer without converting product kg to elemental nutrient, causing very high P rates (up to ~400 kg/ha).
 
 
 carob_script <- function(path){
@@ -23,7 +23,7 @@ carob_script <- function(path){
 		carob_contributor = "Effie Ochieng'",
 		carob_effort = NA,
 		carob_date="2022-09-09",
-		notes = "LLM-review: [medium, fertilizer] mineral_fert_amount is treated as already-elemental P or N, including SSP, then scaled by 10000 over area. SSP product kilograms are not a P rate."
+		notes = NA
 	)
 	
 	#read the data

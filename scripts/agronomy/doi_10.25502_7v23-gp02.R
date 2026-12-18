@@ -1,4 +1,9 @@
 # R script for "carob"
+# license: GPL (>=3)
+
+## ISSUES
+# adm1 holds districts and adm2 holds wards/villages rather than GADM adm1/adm2 names.
+# variety is overwritten with "Lyamungo 90" for all rows; verify against raw data.
 
 
 carob_script <- function(path) {
@@ -20,7 +25,7 @@ carob_script <- function(path) {
 		data_type="experiment",
 		response_vars= "yield",
 		treatment_vars="N_fertilizer;P_fertilizer;K_fertilizer",		
-		notes = "LLM-review: [medium, metadata] is_survey is TRUE with data_type experiment. Plot is pasted onto trial_id. adm1 holds districts and adm2 holds villages. The geo merge has no all.x, so unmatched sites disappear. Variety is overwritten with Lyamungo 90 for every row."
+		notes = NA
 	)
 	
  
@@ -87,7 +92,7 @@ carob_script <- function(path) {
 	d <- merge(d, d1, by = "trial_id")
 	
 	# Standardization
-	d$trial_id <- paste(d$trial_id, d$plot, sep = "_")
+	d$plot_id <- as.character(d$plot)
 	d$country <- "Tanzania"
 	d$date <- paste(as.integer(d$obs_year),
 				ifelse(d$obs_month == 'December', as.integer(12), as.integer(11)),
@@ -110,7 +115,7 @@ carob_script <- function(path) {
 	d$planting_date <- "2014"
 	
 	d$on_farm <- TRUE
-	d$is_survey <- TRUE
+	d$is_survey <- FALSE
 	# d$treatment <- 
 	d$crop <- "common bean"
 	d$variety <- 'Lyamungo 90'
@@ -190,10 +195,10 @@ carob_script <- function(path) {
 		longitude = c(38.439, 38.328, 38.216, 38.439, 38.439, 38.313, 38.439, 37.57, 37.516, 37.583),
 		geo_from_source = FALSE)
 	
-	d <- merge(d,s, by = c("country", "adm1", "adm2"))
+	d <- merge(d, s, by = c("country", "adm1", "adm2"), all.x = TRUE)
 	
 	# Subset final
-	d <- d[,c('trial_id','treatment','country','adm1','adm2','longitude','latitude','geo_from_source',
+	d <- d[,c('trial_id','plot_id','treatment','country','adm1','adm2','longitude','latitude','geo_from_source',
 				'date','on_farm','is_survey','crop','variety',
 				'fertilizer_type','N_fertilizer','P_fertilizer','K_fertilizer','OM_used','OM_type','OM_amount', 'planting_date',
 				'yield', 'yield_part', 'fwy_residue', 'dmy_total',

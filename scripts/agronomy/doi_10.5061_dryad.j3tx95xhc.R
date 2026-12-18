@@ -1,5 +1,11 @@
 # R script for "carob"
 
+## ISSUES
+# 1492 records with missing yield are dropped; verify whether they carry other useful measurements.
+
+## NOTES
+# Coordinates for Tai, Bihar, Chowk Azam, Margues, and Begusarai were estimated offline (geo_from_source = FALSE).
+
 carob_script <- function(path) {
   
 "Estimates of crop nitrogen (N) uptake and offtake are critical in estimating N balances, N use efficiencies and potential losses to the environment. Calculation of crop N uptake and offtake requires estimates of crop product yield (e.g. grain or beans) and crop residue yield (e.g. straw or stover) and the N concentration of both components. Yields of crop products are often reasonably well known, but those of crop residues are not. While the harvest index (HI) can be used to interpolate the quantity of crop residue from available data on crop product yields, harvest indices are known to vary across locations, as do N concentrations of residues and crop products. The increasing availability of crop data and advanced statistical and machine learning methods present us with an opportunity to move towards more locally relevant estimates of crop harvest index and N concentrations using more readily available data. This dataset includes maize field experiment data. It is a culmination of summary statistic data collected from the literature as well as raw data requested from various researchers and organisations from around the world. These data will enable more locally relevant estimates of crop nutrient offtake, nutrient balances and nutrient use efficiency at national, regional or global levels, as part of strategies towards more sustainable nutrient management."
@@ -18,7 +24,7 @@ carob_script <- function(path) {
 		project=NA,
 		response_vars = "yield",
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer",
-		notes = "LLM-review: [medium, dropped] trial_id is one id per publication. Rows with missing yield are dropped (1492 rows the comment itself questions). Several hand-fixed coordinates stay geo_from_source TRUE."
+		notes = NA
 	)
 	
 	f <- ff[basename(ff) == "MAIZE_DATA_HI_CPN_CRN_FIELD_CROPS_RESEARCH_2022.csv"][1]
@@ -36,7 +42,7 @@ carob_script <- function(path) {
 	x$irrigated <- d$Water_regime == "Irrigated"
 	## the treatment code	
 	# x$reference <- d$Publication
-	x$trial_id <- paste0("lud_", as.integer(as.factor(d$Publication)))
+	x$trial_id <- paste0("lud_", as.integer(as.factor(paste(d$Publication, d$Country, d$Region_province, d$Site, d$Trial))))
 	
 	x$country <- d$Country
 	x$country[x$country == "Côte d\u0092Ivoire"] <- "Côte d'Ivoire"	
@@ -71,20 +77,20 @@ carob_script <- function(path) {
 	x$longitude[i] <- x$latitude[i]
 	x$latitude[i] <- temp
 	
-	i <- x$reference == "Van Reuler Janssen 1996"
+	i <- which(x$reference == "Van Reuler Janssen 1996")
 	# Tai, CdI
 	x$longitude[i] <- -7.4669
 	x$latitude[i] <- 5.8721
+	x$geo_from_source[i] <- FALSE
 
 	i <- which(x$adm1 == "Bihar" & x$longitude < 1)
 	x$longitude[i] <- 86
-
-	i <- which(x$adm1 == "Bihar" & x$latitude > 94)
-	x$latitude[i] <- 84.7
+	x$geo_from_source[i] <- FALSE
 
 	i <- which(x$country == "India" & x$location == "Chowk Azam")
 	x$country[i] <- "Pakistan"
 	x$latitude[i] <- 31.2
+	x$geo_from_source[i] <- FALSE
 
 	i <- which(x$country == "India" & x$location == "Multan")
 	x$country[i] <- "Pakistan"
@@ -98,9 +104,11 @@ carob_script <- function(path) {
 	i <- which(x$reference == "Setiyono et al 2010" & x$adm1 == "Maguindanao" & x$location=="Margues")
 	x$longitude[i] <- 124.3
 	x$latitude[i] <- 7.136
+	x$geo_from_source[i] <- FALSE
 	
 	i <- which(x$reference == "Setiyono et al 2010" & x$adm1 == "Bihar" & x$location=="Begusarai" & x$longitude > 94)
 	x$longitude[i] <- 86.14
+	x$geo_from_source[i] <- FALSE
 
 
 ## ????? why remove? 

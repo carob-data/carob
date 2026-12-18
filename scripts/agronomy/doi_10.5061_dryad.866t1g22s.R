@@ -2,6 +2,7 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# N_fertilizer, DAE, and treatment recoding index by integer 1:8; verify raw Treatment values.
 
 
 carob_script <- function(path) {
@@ -24,7 +25,7 @@ The potential for nitrogen (N) fertilization to increase soybean yield is known 
 		data_type = "experiment",
 		treatment_vars = "cover_crop;N_fertilizer",
 		response_vars = "yield", 
-		notes = "LLM-review: [low, metadata] trial_id is block and plot, one id per plot, shared by both years. The N-rate index only works if treatment is the integer 1 to 8.",
+		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-07-09",
 		carob_completion = 100,	
@@ -63,8 +64,8 @@ The potential for nitrogen (N) fertilization to increase soybean yield is known 
 		country = "United States",
 		is_survey = FALSE, 
 		on_farm = FALSE, 
-		trial_id = paste(r1$Block, r1$Plot, sep = "-"), 
-		yield_part = "grain", 
+		trial_id = paste0("Hancock_", r1$Year), 
+		yield_part = "seed", 
 		geo_from_source = TRUE, 
 		irrigated = TRUE, 
 		record_id = as.integer(1:nrow(r1))

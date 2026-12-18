@@ -2,6 +2,8 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# Yield is multiplied by 1000 without unit documentation; confirm raw Yield is in t/ha rather than kg/ha.
+# d1 reads plant_density from r1b$PD while other columns come from r1a; verify row alignment across sheets.
 
 carob_script <- function(path) {
 
@@ -28,7 +30,7 @@ A study was conducted in four different environments of Ghana. The aim was to op
 		carob_date = "2026-09-17",
 		carob_completion = 90,	
 		carob_effort = 5,
-		notes = "LLM-review: [medium, yield] Yield is multiplied by 1000 with no unit on the column and no comment. Confirm it is t/ha rather than kg/ha."
+		notes = NA
 	)
 	
 

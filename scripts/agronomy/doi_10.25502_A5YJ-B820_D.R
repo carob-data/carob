@@ -1,4 +1,5 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 ## ISSUES
 # NPK+(Ca,Mg,S,Zn) supplies Ca, Mg, S, and Zn, but those rates are not in the data and were not filled in.
@@ -23,7 +24,7 @@ The data support a research article which is under review “Increased cassava g
 		project=NA, 
 		response_vars= "yield",
 		treatment_vars="N_fertilizer;P_fertilizer;K_fertilizer",		
-		notes = "LLM-review: [medium, dropped] dmy_stems above 20000 and plant_height above 250 are set to NA. Height has mean 257 cm, so the cap drops most heights. trial_id is almost one id per row."
+		notes = NA
 	)
 	
 	
@@ -44,7 +45,7 @@ The data support a research article which is under review “Increased cassava g
 	d$country <- "Democratic Republic of the Congo"
 	d$crop <- "cassava" 
 	
-	d$trial_id <- paste(d$ID,d$location,sep = "-")
+	d$trial_id <- paste(d$location, d$season, sep = "_")
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 	d$irrigated <- FALSE
@@ -75,8 +76,6 @@ The data support a research article which is under review “Increased cassava g
 	
 	d <- merge(d,geoc,by="location")
 
-	d$fwy_stems[d$fwy_stems>20000] <- NA
-	d$plant_height[d$plant_height>250] <- NA
 	d$yield_part <- "roots" 
 	d$planting_date <- ifelse(d$season == "LR2014", "2014", "2015")
 	

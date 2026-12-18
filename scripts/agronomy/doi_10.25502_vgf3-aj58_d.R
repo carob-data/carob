@@ -2,7 +2,9 @@
 # license: GPL (>=3)
 
 ## ISSUES
-## The data mention 4 site but just one is given 
+# The dataset mentions 4 sites, but only one site is given in the data.
+# Four rows with yield <= 0 are dropped; verify whether zero yields are crop failures or missing values.
+# Yield sums root dry matter (DM_bad_roots + DM_ok_roots, yield_moisture = 0); confirm whether dry or fresh root weight is intended.
 
 carob_script <- function(path) {
 
@@ -28,7 +30,7 @@ The African Cassava Agronomy Initiative (ACAI) aims at improving cassava root yi
 	   response_vars = "yield;yield_marketable", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = "LLM-review: [medium, yield] Root dry matter (Mg/ha times 1000) is summed into yield. Rows with yield not above 0 are then dropped."
+		notes = NA
 	)
 	
 	f <- ff[basename(ff) == "bbp4_harvestdata.csv"]

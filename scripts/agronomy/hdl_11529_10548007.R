@@ -1,5 +1,11 @@
 # R script for "carob"
 
+## ISSUES
+# Premtoli coordinates are rounded to 25 N, 89 E with no geo_uncertainty or source.
+# irrigated and inoculated are set to FALSE without source confirmation.
+# treatment codes are not decomposed into explicit management columns.
+# K_fertilizer assumes K.kg.ha is K2O (divided by 1.2051), and Zn_fertilizer uses ZnSO4 rate.
+
 
 carob_script <- function(path) {
 
@@ -19,9 +25,9 @@ carob_script <- function(path) {
 		carob_date="2023-08-17", 
 		carob_modified_by="Cedric Ngakou, Robert Hijmans",
 		carob_last_modified="2023-11-03",
-		treatment_vars=NA, 
+		treatment_vars="treatment", 
 		response_vars="yield",
-		notes = "LLM-review: [medium, coordinates] Fertilizer is now read from the sheet. Premtoli is still exactly 25 N, 89 E, with no uncertainty and no source. irrigated and inoculated are FALSE with nothing in the file to support either. treatment_vars is NA while a treatment column is carried through. K is divided by 1.2051 under an assumption, and Zn is the sulfate rate."
+		notes = NA
 	)
 
 

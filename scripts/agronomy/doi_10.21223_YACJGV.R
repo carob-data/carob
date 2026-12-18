@@ -1,4 +1,8 @@
 # R script for "carob"
+# license: GPL (>=3)
+
+## NOTES
+# Two tuber yields > 100 t/ha divided by 10 as likely decimal errors based on within-trial yields.
 
 carob_script <- function(path) {
 	  
@@ -12,13 +16,13 @@ carob_script <- function(path) {
 		project=NA,
 		publication= NA,
 		data_organization = "CIP",
-		data_type="experiment", 
+		data_type="on-farm experiment", 
 		carob_contributor="Mary Njogu; Stephen Gichuhi",
 		carob_effort = NA,
 		carob_date="2023-01-22",
 		response_vars = "yield",
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer",
-		notes = "LLM-review: [low, metadata] data_type is experiment while on_farm is TRUE for trials the description calls on-farm. P and K and the two tuber corrections look right."
+		notes = NA
 	)
 	 
 	f1 <- ff[basename(ff) == "Scaling_AKILIMO_yield_data.csv"]
@@ -69,8 +73,8 @@ carob_script <- function(path) {
 	d$irrigated <- NA
 	d <- unique(d)
 	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
+	d$yield_moisture <- as.numeric(NA)
 
 	carobiner::write_files(meta, d, path=path)
 }

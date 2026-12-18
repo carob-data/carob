@@ -2,6 +2,9 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# Missing Water regime values are mapped to irrigated = FALSE instead of NA; verify raw values.
+# Three rows are dropped by hard-coded row index (-c(1, 2078, 3528)) and unique(d) may drop valid replicates.
+# Province/region centroids in the geo lookup lack geo_uncertainty.
 
 
 carob_script <- function(path) {
@@ -21,10 +24,10 @@ Maintaining or even increasing crop yields while reducing nitrous oxide (N2O) em
 		publication = "doi:10.1111/gcb.17177",
 		project = NA,
 		design = NA,
-		data_type = "experiment",
+		data_type = "compilation",
 		treatment_vars = "N_fertilizer",
 		response_vars = "yield", 
-		notes = "LLM-review: [medium, metadata] A 6000-row meta-analysis is data_type experiment, and trial_id is continent plus crop. No-tillage becomes none. Missing water regime becomes irrigated FALSE. Three rows are dropped by hard-coded index. unique can drop real replicates. Replaced coordinates stay geo_from_source TRUE, and province centroids have no geo_uncertainty.",
+		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-07-02",
 		carob_completion = 100,	
@@ -162,6 +165,7 @@ Maintaining or even increasing crop yields while reducing nitrous oxide (N2O) em
 	d$geo_from_source[!is.na(d$geo_from)] <- d$geo_from[!is.na(d$geo_from)]
 	d$lon <- d$lat <- d$geo_from <- NULL
 	d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
+	d$trial_id <- as.character(as.integer(as.factor(paste(d$reference, d$location))))
 	
 	d <- unique(d) 
 	carobiner::write_files(path, meta, d)

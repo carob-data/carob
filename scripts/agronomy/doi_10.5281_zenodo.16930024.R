@@ -2,6 +2,7 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# harvest_date is set to NA when finalYield is 0; verify whether 0 is a real harvested zero.
 
 
 
@@ -27,7 +28,7 @@ This dataset contains raw data collected during an experiment on maize-cowpea in
 		treatment_vars = "intercrops",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
-		notes = "LLM-review: [low, metadata] trial_id is 1 for all maize years and 2 for all cowpea years. Cowpea yield_part is grain. Harvest date is kept only when final yield is above 0, so a real zero loses its date.",
+		notes = NA,
 		carob_completion = 70,	
 		carob_effort = 3
 	)
@@ -65,6 +66,7 @@ This dataset contains raw data collected during an experiment on maize-cowpea in
 	
 	#### cowpea crop
 	d2 <- data.frame(
+	  obs_date = as.character(as.Date(r2$Date, "%d.%m.%Y")),
 	  year = substr(as.character(as.Date(r2$Date, "%d.%m.%Y")), 1, 4),
 	  harvest_date = ifelse(!is.na(r2$finalYield) & r2$finalYield > 0, as.character(as.Date(r2$Date, "%d.%m.%Y")), NA),
 	  plot_id = r2$PlotCode,
@@ -87,6 +89,7 @@ This dataset contains raw data collected during an experiment on maize-cowpea in
 	### maize crop
 	
 	d3 <- data.frame(
+	  obs_date = as.character(as.Date(r3$Date, "%d.%m.%Y")),
 	  year = substr(as.character(as.Date(r3$Date, "%d.%m.%Y")), 1, 4),
 	  harvest_date = ifelse(!is.na(r3$finalYield) & r3$finalYield > 0, as.character(as.Date(r3$Date, "%d.%m.%Y")), NA),
 	  plot_id = r3$PlotCode,
@@ -108,7 +111,11 @@ This dataset contains raw data collected during an experiment on maize-cowpea in
 	
 	d <- rbind(d2, d3) 
 	d$record_id <- as.integer(1:nrow(d))
-	d$trial_id <- ifelse(grepl("maize", d$crop), "1", "2")
+	seasons <- c("2019-08-03" = "Maktau_2019_LR", "2020-02-01" = "Maktau_2019_SR",
+		"2020-07-01" = "Maktau_2020_LR", "2021-02-01" = "Maktau_2020_SR",
+		"2021-06-12" = "Maktau_2021_LR", "2021-07-19" = "Maktau_2021_LR")
+	d$trial_id <- unname(seasons[d$obs_date])
+	d$obs_date <- NULL
 	## from publication
 	d$harvest_days <- c("2019"= 123 , "2020" = 135, "2021"= 111 )[d$year]
 	d$planting_date <- as.character(as.Date(d$harvest_date)-d$harvest_days)
@@ -144,7 +151,7 @@ This dataset contains raw data collected during an experiment on maize-cowpea in
 	d$on_farm <- TRUE
 	d$yield_isfresh <-  TRUE  
 	d$yield_moisture <- NA
-	d$yield_part <- "grain"
+	d$yield_part <- ifelse(d$crop == "cowpea", "seed", "grain")
 	d$geo_from_source <- TRUE
 	d$irrigated <- NA
 	d$K_fertilizer <- d$N_fertilizer <- d$P_fertilizer <- as.numeric(NA)

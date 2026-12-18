@@ -1,5 +1,7 @@
 # R script for "carob"
 
+## NOT PROCESSED
+# koloko_dt2009_plant.csv (plant-level measurements) not processed.
 
 carob_script <- function(path) {
   
@@ -20,16 +22,14 @@ carob_script <- function(path) {
 		response_vars = "yield",
 		treatment_vars = "N_fertilizer;K_fertilizer;P_fertilizer;Zn_fertilizer;S_fertilizer;Ca_fertilizer;Mg_fertilizer",
 		related_to = "soil:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.7910_DVN_C6DIIC",
-		notes = "LLM-review: [low, metadata] trial_id is one id per village."
+		notes = NA
 	)
 	
 	f1 <- ff[tolower(basename(ff)) == "koloko_dt2009_field.csv"] # get Field dataset 
-	f2 <- ff[tolower(basename(ff)) == "koloko_dt2009_plant.csv"] # get plant dataset
 	f3 <- ff[tolower(basename(ff)) == "koloko_dt2009_plot.csv"] # get plot dataset
 	
 	# read the dataset
 	r1 <- read.csv(f1)
-	r2 <- read.csv(f2)
 	r3 <- read.csv(f3)
 	
 	#process field dataset
@@ -43,8 +43,8 @@ carob_script <- function(path) {
 	#merge d1 and d2
 	d <- merge(d1,d2,by=c("cluster","FieldID","Field","site"), all.x = TRUE)
 	
-	# keep the relevant columm
-	d <- d[,c("country","location","site","latitude","longitude","variety","crop","previous_crop","planting_date","harvest_date","rep","treatment","yield","fwy_residue","season")]
+	# keep the relevant column
+	d <- d[,c("FieldID","country","location","site","latitude","longitude","variety","crop","previous_crop","planting_date","harvest_date","rep","treatment","yield","fwy_residue","season")]
 	
 	#fertilizer apply	 more information can be found here  10.1016/j.agee.2016.05.012
 	d$N_fertilizer <- ifelse(d$treatment=="Control",0,
@@ -67,7 +67,8 @@ carob_script <- function(path) {
 	d$OM_type <- NA
 	d$OM_used <- FALSE
 	
-	d$trial_id <- as.character(as.integer(as.factor(d$location)))
+	d$trial_id <- trimws(d$FieldID)
+	d$FieldID <- NULL
 	d$OM_type[grepl("Manure", d$treatment)] <- "farmyard manure"
 	d$OM_used[grepl("Manure", d$treatment)] <- TRUE
 	# previous crop name normalization 

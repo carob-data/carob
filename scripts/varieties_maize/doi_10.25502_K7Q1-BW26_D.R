@@ -55,7 +55,7 @@ Availability of multiple-stress tolerant maize is critical for improvement in ma
 		carob_LLM = "claude-opus-5-5"
 	)
 
-	f1 <- ff[basename(ff) == "ba15188-across.csv"]
+	f1 <- ff[tolower(basename(ff)) == "ba15188-across.csv"]
 
 	r1 <- read.csv(f1, na.strings=c("", "."))    # one row per plot; 17 environments (LOC = site, year, condition), 210 entries x 2 reps each
 

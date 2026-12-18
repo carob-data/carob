@@ -1,5 +1,9 @@
 # R script for "carob"
 
+## ISSUES
+# Rows with missing yield are dropped.
+# Lookup coordinates for Katheli and Udaynagar fall far west of the Purnea study area.
+
 carob_script <- function(path) {
   
 "Farmer participatory on-farm trials with CA technologies comparing with farmers’ practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory alternative cropping systems trials were conducted comparing to existing systems and to find out suitable and more profitable cropping systems, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers."
@@ -19,7 +23,7 @@ carob_script <- function(path) {
 		carob_date="2024-04-25",
 		response_vars = "yield",
 		treatment_vars = "land_prep_method",
-		notes = "LLM-review: [medium, dropped] Missing yield is dropped and then yield not above 0 is dropped. Katheli and Udaynagar are placed far west of the other sites in the lookup."
+		notes = NA
 	)
   
  
@@ -137,7 +141,6 @@ carob_script <- function(path) {
   
 	d <- merge(d, geo, by="location", all.x = TRUE)  
 	d <- d[!is.na(d$yield), ]
-	d <- d[d$yield > 0, ]
 	
 	d$fertilizer_type <- gsub(";NA|NA", "", d$fertilizer_type)
 	d$fertilizer_type[d$fertilizer_type == ""] <- "unknown"

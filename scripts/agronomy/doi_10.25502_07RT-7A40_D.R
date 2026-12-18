@@ -2,7 +2,10 @@
 
 
 ## ISSUES
-## Iburu and Zaria were both placed at one point that is not Zaria. The file has no coordinates, so the point was removed.
+# Iburu and Zaria lack coordinates in the source file; coordinates are missing.
+
+## NOTES
+# Fertilizer types and K rates are unreported in the source data and omitted.
 
 carob_script <- function(path) {
   
@@ -20,8 +23,8 @@ carob_script <- function(path) {
 		data_type="experiment",
 		project=NA,
 		response_vars = "yield",
-		treatment_vars = "N_fertilizer;P_fertilizer",
-		notes = "LLM-review: [medium, fertilizer] fertilizer_type lists urea, DAP, NPK, and SSP as one of these, and K_fertilizer is 0 with no potassium column. Two varieties are not treatment variables. [low, metadata] trial_id is 1 for Iburu and Zaria in 2015 and 2016. Yield units themselves look right."
+		treatment_vars = "N_fertilizer;P_fertilizer;variety",
+		notes = NA
 	)
 
 	f <- ff[grep("^n.and.p.maize.trial_2015_16.csv", basename(ff), ignore.case=TRUE)]
@@ -34,7 +37,7 @@ carob_script <- function(path) {
 		N_fertilizer = as.numeric(r$nrate),
 		P_fertilizer = as.numeric(r$prate),
 		country = "Nigeria",
-		trial_id = "1",
+		trial_id = paste(r$loc, r$year, sep = "_"),
 		# swt500 = Weight of 500 seeds (g)
 		seed_weight = r$swt500 * 2, 
 		# total biomass (dry matter) to kg/ha
@@ -45,9 +48,7 @@ carob_script <- function(path) {
 	)
 	
 	d$geo_from_source <- FALSE
-	d$K_fertilizer <- 0
-	d$fertilizer_type <- "urea;DAP;NPK;SSP" # One of these
-	d$treatment <- paste0("N", d$N_fertilizer, "P", d$P_fertilizer)
+	d$treatment <- paste0(d$variety, "_N", d$N_fertilizer, "P", d$P_fertilizer)
 	d$is_survey <- FALSE
 	d$crop <- "maize"
 	d$yield_part <- "grain"

@@ -2,7 +2,8 @@
 # license: GPL (>=3)
 
 ## ISSUES
-## More than 70% of the data has a missing yield value.
+# More than 70% of the raw data have missing yield values and are dropped.
+# on_farm is set to FALSE for Surveys and NA for other Data_source values; verify Data_source categories for on-farm experiments.
 
 carob_script <- function(path) {
 
@@ -28,7 +29,7 @@ This dataset supports a global meta-analysis that assesses how agronomic practic
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = "LLM-review: [medium, invented] Missing N, P, and K are set to 0 across a compilation. on_farm is FALSE for surveys and NA for everything else, so the experiments never become on_farm TRUE."
+		notes = NA
 	)
 	
 

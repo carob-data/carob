@@ -1,7 +1,12 @@
 # R script for "carob"
 
 ## ISSUES
-#need to find information on planting and harvesting dates from author
+# Planting and harvesting dates are missing from dataset and publication.
+# N, P, plant densities, and organic-matter amounts are hard-coded without a documented source.
+# Wood yield rows with yield <= 0 are dropped.
+
+## NOTES
+# K_fertilizer = 0 (only DAP and urea were applied).
 
 
 carob_script <- function(path) {
@@ -24,7 +29,7 @@ cropping system (sole maize, sole pigeonpea, maize-pigeonpea, maize-gliricidia, 
 		carob_date="2024-04-09",
 		response_vars= "yield",
 		treatment_vars="intercrops",
-		notes = "LLM-review: [medium, admin] adm2 is Kogwa, a typo for Kongwa. K is NA where DAP plus urea means K is a known 0. N, P, densities, and organic-matter amounts are hard-coded with no source. Wood yield not above 0 is dropped."
+		notes = NA
 	)
 
 	#use grep because the filename has a space on linux	
@@ -61,7 +66,7 @@ cropping system (sole maize, sole pigeonpea, maize-pigeonpea, maize-gliricidia, 
   # Location information was accessed from published paper
 	d$country <- "Tanzania"
 	d$adm1 <- "Dodoma"
-	d$adm2 <- "Kogwa"
+	d$adm2 <- "Kongwa"
 	d$location <- "Manyusi"
 	d$longitude <- 36.296
 	d$latitude <- -5.5656
@@ -123,7 +128,7 @@ cropping system (sole maize, sole pigeonpea, maize-pigeonpea, maize-gliricidia, 
 	d$intercrops[d$intercrops == ""] <- "none"
 	d$trial_id <- "1"
 	
-	d$K_fertilizer <- as.numeric(NA)
+	d$K_fertilizer <- 0
 	d$irrigated <- FALSE
 	
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked

@@ -1,5 +1,13 @@
 # R script for "carob"
 
+## ISSUES
+# Slow-release N formulation, MSN micronutrient rates (MSN, Cowpea Relay), and weather-guided maize cultivar are not quantified in the codebook and remain only in treatment.
+
+## NOTES
+# Treatment management (50 kg N/ha, 20 kg P/ha, varieties, tied ridges, cowpea relay) comes from 01_Codes_Trial_2_Data_2019.xlsx.
+# K_fertilizer, irrigated, and inoculated are not reported in the dataset.
+# Coordinates for Gallapo, Sabilo, and Long (weather table) are village-level estimates (geo_from_source = FALSE).
+
 
 carob_script <- function(path) {
 
@@ -27,12 +35,12 @@ carob_script <- function(path) {
       publication= NA, 
       data_organization = "ABC", 
       carob_contributor="Cedric Ngakou", 
-      treatment_vars="variety;intercrops",
+      treatment_vars="variety;intercrops;land_prep_method",
       response_vars= "yield;fwy_residue",
       carob_effort = NA,
       carob_date="2024-05-14", 
       data_type="experiment",
-      notes = "LLM-review: [medium, fertilizer] N 50 and P 20 are hard-coded with no source. Intercrops are assigned to all rows by crop. treatment_vars are variety and intercrops, which are not the treatments. trial_id is 1 across two ecozones. irrigated and inoculated are FALSE."
+      notes = NA
    )
    
    ### yield data 
@@ -41,6 +49,7 @@ carob_script <- function(path) {
 	d1 <- rbind(
 		data.frame(
 			crop = "maize",
+			farmer = r1$Farmer.Name,
 			location = r1$Ecozone,
 			rep = as.integer(r1$Rep),
 			treatment = r1$Trt_Descr,
@@ -49,6 +58,7 @@ carob_script <- function(path) {
 		),
 		data.frame(
 			crop = "common bean",
+			farmer = r1$Farmer.Name,
 			location = r1$Ecozone,
 			rep = as.integer(r1$Rep),
 			treatment = r1$Trt_Descr,
@@ -57,6 +67,7 @@ carob_script <- function(path) {
 		),
 		data.frame(
 			crop = "pigeon pea",
+			farmer = r1$Farmer.Name,
 			location = r1$Ecozone,
 			rep = as.integer(r1$Rep),
 			treatment = r1$Trt_Descr,
@@ -65,29 +76,38 @@ carob_script <- function(path) {
 		)
 	)
 
+	# Cowpea Relay replaces common bean with cowpea (no bean planted)
+	d1 <- d1[!(d1$crop == "common bean" & d1$treatment == "Cowpea Relay"), ]
+
 	d1$country <- "Tanzania"
+	d1$adm1 <- "Manyara"
+	d1$adm2 <- "Babati"
 	d1$on_farm <- TRUE
 	d1$is_survey <- FALSE
-	d1$irrigated <- FALSE
-	d1$inoculated <- FALSE
+	d1$irrigated <- NA
+	d1$inoculated <- NA
 	d1$yield_part <- "grain"  
 	d1$yield_part[d1$crop %in% c("common bean", "pigeon pea")] <- "seed"
 	d1$planting_date <- "2019"
-	d1$trial_id <- paste(d1$location, d1$planting_date, sep = "_")
+	d1$trial_id <- paste(d1$location, gsub(" ", "", d1$farmer), d1$planting_date, sep = "_")
 
-   ## get from data description 
-	
-	d1$intercrops[d1$crop=="maize"] <- "common bean; pigeon pea" 
-	d1$intercrops[d1$crop=="common bean"] <- "maize; pigeon pea"
-	d1$intercrops[d1$crop=="pigeon pea"] <- "common bean; maize"
-   
-	d1$variety <- ifelse(d1$crop=="maize", "Meru 513", 
-                  ifelse(d1$crop=="pigeon pea", "Karatu",
-                  ifelse(d1$crop=="common bean", "Jesica", NA))) 
-   
-   d1$N_fertilizer <- 50
-   d1$P_fertilizer <- 20 
-   d1$K_fertilizer <- 0
+   ## From 01_Codes_Trial_2_Data_2019.xlsx
+	d1$intercrops <- NA_character_
+	d1$intercrops[d1$crop == "maize"] <- ifelse(d1$treatment[d1$crop == "maize"] == "Cowpea Relay", "cowpea; pigeon pea", "common bean; pigeon pea")
+	d1$intercrops[d1$crop == "common bean"] <- "maize; pigeon pea"
+	d1$intercrops[d1$crop == "pigeon pea"] <- ifelse(d1$treatment[d1$crop == "pigeon pea"] == "Cowpea Relay", "cowpea; maize", "common bean; maize")
+
+	d1$variety <- NA_character_
+	d1$variety[d1$crop == "maize" & d1$treatment != "Maize variety guided by regional weather forecast"] <- "Meru 513"
+	d1$variety[d1$crop == "pigeon pea"] <- "Karatu"
+	d1$variety[d1$crop == "common bean"] <- ifelse(d1$treatment[d1$crop == "common bean"] == "Selian 11", "Selian 11", "Jesica")
+
+	d1$land_prep_method <- ifelse(d1$treatment == "Tied Ridges", "tied ridges", "conventional")
+
+	# From 01_Codes_Trial_2_Data_2019.xlsx (50 kg N/ha and 20 kg P/ha across all treatments)
+	d1$N_fertilizer <- 50
+	d1$P_fertilizer <- 20
+	d1$K_fertilizer <- as.numeric(NA)
 
    ## Add longitude and latitude    
 	geo <- data.frame(
@@ -101,14 +121,20 @@ carob_script <- function(path) {
 # merge soil data and yield data
 	r2 <- carobiner::read.excel(ff[basename(ff)=="05_Soil_Characterization_Trial_2_Data_2019.xlsx"], fix_names=TRUE)
 	d2 <- data.frame(
+		farmer = r2$Farmer.Name,
 		location = r2$Ecozone, 
 		rep = as.integer(r2$Reps),
+		depth_top = 0,
+		depth_bottom = 20,
 		soil_pH = r2$pH, 
 		soil_EC = r2$X.EC.Salts.uS.cm / 1000, # uS/cm -> mS/cm 
+		soil_N_total = r2$pctN * 10000, # % -> mg/kg
+		soil_SOC = r2$pctC,
 		soil_P = r2$X.Phosphorus.Olsen.ppm, 
 		soil_K = r2$Potassium.ppm, 
 		soil_Ca = r2$Calcium.ppm, 
 		soil_Mg = r2$Magnesium.ppm, 
+		soil_Mn = r2$Manganese.ppm,
 		soil_S = r2$Sulphur.ppm, 
 		soil_Cu = r2$Copper.ppm, 
 		soil_B = r2$Boron.ppm, 
@@ -117,10 +143,8 @@ carob_script <- function(path) {
 		soil_Na = r2$X.Sodium.ppm, 
 		soil_CEC = r2$X.C.E.C.meq.100g
 	)
-	d <- merge(d1, d2, by=c("location", "rep"), all.x = TRUE)  
-   
-	## removing duplicate records (12 rows) (occur probably during the data collection process)
-	d <- unique(d)
+	d <- merge(d1, d2, by=c("location", "farmer", "rep"), all.x = TRUE)
+	d$farmer <- NULL
 
 	w <- carobiner::read.excel(ff[basename(ff)=="07_Seasonal_Weather_2019_Trial_2_Data_2019.xlsx"], fix_names=TRUE)
 	dw <- data.frame(
@@ -137,8 +161,13 @@ carob_script <- function(path) {
 		irad = w$Solar.Rad.wat.m2 # W/m2 = J s-1 m-2
 	)
 	dw$date <- as.Date(carobiner::eng_months_to_nr(dw$date), format="%d-%m-%Y") |> as.character()
-	
-	## dw needs lon/lat as well
+	wgeo <- data.frame(
+		location = c("Gallapo 1", "Gallapo 2", "Sabilo", "Long"),
+		longitude = c(35.853, 35.853, 35.477, 35.4515),
+		latitude = c(-4.283, -4.283, -4.346, -4.23025),
+		geo_from_source = FALSE
+	)
+	dw <- merge(dw, wgeo, by = "location", all.x = TRUE)
 	
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked

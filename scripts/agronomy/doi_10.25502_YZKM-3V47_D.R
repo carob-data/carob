@@ -1,5 +1,10 @@
 # R script for "carob"
 
+## ISSUES
+# Verify on_farm for Ado-Awaye (Psaltry International Limited commercial farm).
+
+## NOTES
+
 # Fertilizer applied at 75 kg N, 20 kg P, and 90 kg K per hectare;
 # 12.20 g per plant of NPK 15-15-15 was applied at 4 and 8 WAP; 
 # 5.08 g of Urea was applied at 10 WAP ; 
@@ -32,7 +37,7 @@ carob_script <- function(path) {
 		data_type="experiment",
 		response_vars = "yield",
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer",
-		notes = "LLM-review: [low, metadata] trial_id is 1 for FUNAAB and Ado-Awaye. is_survey is TRUE with data_type experiment, and on_farm is TRUE for the university station."
+		notes = NA
 	)
 
 
@@ -44,7 +49,7 @@ carob_script <- function(path) {
 
 	d <- data.frame(
 		record_id =r$ID,
-		trial_id = "1",
+		trial_id = ifelse(r$Location == "fu", "FUNAAB_2017", "Ado-Awaye_2017"),
 		treatment= apply(r[, c("Planting_date", "Harvest_date", "Fertilizer", "Cassava_variety")], 1, paste, collapse="_"),
 		country="Nigeria",
 		location= ifelse(r$Location=="fu", "Federal University of Agriculture, Abeokuta, Ogun State (FUNNAB)", "Psaltry International Limited, Ado-Awaye, Oyo state (Ado Awaye)"),
@@ -86,8 +91,8 @@ carob_script <- function(path) {
 	pdates <- paste0("2017-", c("04", "06", "08"))
 	d$planting_date <- pdates[d$planting_date]
 	
-	d$on_farm <- TRUE
-	d$is_survey <- TRUE
+	d$on_farm <- r$Location != "fu"
+	d$is_survey <- FALSE
 	d$irrigated <- NA
 
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked

@@ -1,4 +1,8 @@
 # R script for "carob"
+# license: GPL (>=3)
+
+## ISSUES
+# Rows are filtered with complete.cases on treatment, fwy_residue, and yield; check whether plots missing only fwy_residue are dropped.
 
 
 carob_script <- function(path){
@@ -20,7 +24,7 @@ Description: N2Africa is to contribute to increasing biological nitrogen fixatio
     data_type="on-farm experiment",
 	response_vars = "yield",
 	treatment_vars = "inoculant;P_fertilizer",
-	notes = "LLM-review: [medium, metadata] data_type is on-farm experiment but is_survey is TRUE. Rows are kept only where treatment, residue, and yield are all present."
+	notes = NA
   )
   
   f <- ff[basename(ff) == "general.csv"]
@@ -183,7 +187,7 @@ Description: N2Africa is to contribute to increasing biological nitrogen fixatio
   
   z$yield_part <- "seed"
   z$on_farm <- TRUE
-  z$is_survey <- TRUE
+  z$is_survey <- FALSE
 
   # Adding the processed coordinates
   

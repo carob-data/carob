@@ -1,7 +1,8 @@
 # R script for "carob"
 
 ## ISSUES
-# efyrouwa: how do we incorporate weed information??
+# treatment_vars is NA and CA components are combined in treatment rather than explicit columns.
+# Weed community data in the workbook are not yet incorporated.
 
 carob_script <- function(path) {
 
@@ -15,14 +16,14 @@ carob_script <- function(path) {
 		project= NA,
 		publication= "doi:10.1016/j.fcr.2022.108724",
 		data_organization = "CIMMYT;SSSA",
-		data_type="on-farm experiment", 
+		data_type="experiment", 
 		carob_contributor="Hope Mazungunye"  ,
 		carob_effort = NA,
 		carob_date="2023-09-17",
 		carob_modified_by = "Effie Ochieng'",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = "LLM-review: [medium, metadata] trial_id is the row number plus treatment. on_farm is TRUE at the stations. adm1 is Mashonaland_east."
+		notes = NA
 	)
 
  # path <- ("C:/carob/wd/data/raw/maize_trials")
@@ -43,7 +44,7 @@ carob_script <- function(path) {
   ## process file
 	r$site <- r$Location
 	r$country <- "Zimbabwe"
-	r$adm1 <- ifelse(r$site == "DTC", "Mashonaland_east", "Harare")
+	r$adm1 <- ifelse(r$site == "DTC", "Mashonaland East", "Harare")
 	r$adm2 <- ifelse(r$site == "DTC","Goromonzi", "Harare")
 	r$latitude <- ifelse(r$site =="DTC", -17.4833, -17.7829)
 	r$longitude <- ifelse(r$site =="DTC", 31.1000, 31.0569)
@@ -61,8 +62,8 @@ carob_script <- function(path) {
 	g <- gsub("NT", "no_tillage", g)
 	r$treatment <- g
 	r$yield_part <- "grain"
-	r$trial_id <- paste(seq(1:nrow(r)),r$treatment)
-	r$on_farm <- TRUE
+	r$trial_id <- paste(r$site, r$planting_date, sep = "_")
+	r$on_farm <- FALSE
 	
 	# efyrouwa: Go through the reference to get more information, mostly in the materials and methods
 	# The soil at DTC has clay, sand, and silt contents of 220 g kg−1, 730 g kg−1, and 50 g kg−1, 
@@ -95,7 +96,7 @@ carob_script <- function(path) {
 
 	d$geo_from_source <- FALSE
 	d$is_survey <- FALSE
-	d$on_farm <- TRUE
+	d$on_farm <- FALSE
 	d$irrigated <- NA
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked

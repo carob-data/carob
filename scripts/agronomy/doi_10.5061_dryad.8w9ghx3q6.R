@@ -1,5 +1,11 @@
 # R script for "carob"
 
+## ISSUES
+# Hardcoded N/P/K rates (84, 56/2.29, 28/1.2051 kg/ha) applied to all farms and crops from a 200 kg/ha note need verification against the publication.
+
+## NOT PROCESSED
+# 30-60 cm soil data layer is not yet processed.
+
 
 carob_script <- function(path) {
    
@@ -18,8 +24,7 @@ carob_script <- function(path) {
       treatment_vars = "variety;intercrops", 
       carob_contributor= "Cedric Ngakou", 
       carob_effort = NA,
-      carob_date="2024-08-10",
-      notes="30-60cm soil data not yet processed LLM-review: [medium, fertilizer] 84, 56/2.29, and 28/1.2051 are applied to every farm and crop from a single 200 kg/ha note. yield_part is grain after beans have been renamed to common bean."	  
+      carob_date="2024-08-10"
    )
    
   
@@ -113,7 +118,7 @@ carob_script <- function(path) {
    d$on_farm <- TRUE
    d$is_survey <- FALSE
    d$inoculated <- FALSE
-   d$yield_part <- "grain"
+   d$yield_part <- ifelse(d$crop == "common bean", "seed", "grain")
    d$adm3 <- "Maluti a Phofung"
    d$adm2 <- "Thabo Mofutsanyana" # District Municipality
    d$adm1 <- "Free State"

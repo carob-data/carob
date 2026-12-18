@@ -47,10 +47,10 @@ This dataset was generated as part of the Guiding Acid Soil Management Investmen
 		publication = NA,
 		project = "GAIA",
 		design = "RCBD",
-		data_type = "on-station experiment",
+		data_type = "on-farm experiment",
 		treatment_vars = "lime",
 		response_vars = "yield",
-		notes = "LLM-review: [medium, metadata] data_type is on-station experiment while the file is the on-farm trials and on_farm is taken from the file. trial_id includes crop, so two crops on the same farm-season become two trials.",
+		notes = NA,
 		carob_contributor = "Robert Hijmans",
 		carob_LLM = "Cursor Grok 4.6",
 		carob_date = "2026-10-15",
@@ -66,7 +66,7 @@ This dataset was generated as part of the Guiding Acid Soil Management Investmen
 	# not processed (constant / redundant): trial_type, trial_year
 
 	d <- data.frame(
-		trial_id = paste(r$fid, r$crop, r$harvest_year, r$trial_season, sep = "_"),
+		trial_id = paste(r$fid, r$harvest_year, r$trial_season, sep = "_"),
 		field_id = r$fid,
 		country = r$country,
 		adm1 = carobiner::fix_name(r$adm1, "title"),

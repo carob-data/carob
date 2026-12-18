@@ -2,6 +2,7 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# Verify whether AfricaRice should be listed in data_organization for this cassava validation trial.
 
 
 carob_script <- function(path) {
@@ -27,12 +28,12 @@ The data were collected in the frame of the EiA Sasakawa Nigeria  Use Case in th
 		carob_effort = NA,
 		carob_date = "2025-09-24",
 		design = NA,
-		data_type = "experiment",
+		data_type = "on-farm experiment",
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer",
 	   response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
    	carob_completion = 100,	
-		notes = "LLM-review: [low, metadata] data_organization is AfricaRice and IITA and data_type is experiment for an on-farm cassava validation. The oxide split and yield times 1000 match the abstract."
+		notes = NA
 	)
 	
 	

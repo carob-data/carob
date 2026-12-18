@@ -1,5 +1,8 @@
 # R script for "carob"
 
+## NOTES
+# N, P, and K fertilizer rates are not reported in the dataset (stored as NA).
+
 
 carob_script <- function(path) {
 
@@ -20,7 +23,7 @@ carob_script <- function(path) {
 		carob_contributor = "Shumirai Manzvera",
 		carob_effort = NA,
 		carob_date = "2024-07-11",
-		notes = "LLM-review: [medium, invented] N, P, and K are NA for every row."
+		notes = NA
 	)
 
 	f <- ff[basename(ff) == "PUB-DAT-WeedsOaxaca.xlsx"]

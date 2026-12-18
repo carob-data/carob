@@ -2,12 +2,12 @@
 # license: GPL (>=3)
 
 ## ISSUES
-### fertilizer amount and OM_amount are given in kg/station
-# station size is not defined 
+# Intercropping experiment only reports cereal grain_yield; rows with missing crop or yield are dropped, removing legume rows without yield.
+# technology column (CA vs CONV) is commented out and omitted from treatment_vars.
+# Abstract mentions cowpea, but cowpea is not present in the data.
 
-# abstract mentions cowpea, but no cowpea in data
-
-# This is an intercropping experiment, but only "grain_yield" is given, presumably the yield for the "main_crop" which is always a cereal (maize, sorghum, or millet).  So we do not have the yield of the other (legume) intercrop?!
+## NOT PROCESSED
+# Basal bokashi and topdress urea rates (given in g/station with undefined station size), experience_crop_farming, crop_type, cropping_systems, and technology.
 
 
 carob_script <- function(path) {
@@ -30,7 +30,7 @@ Innovations in Technology, Institutional and Extension Approaches towards Sustai
 		data_type = "experiment",
 		treatment_vars = "intercrops",
 		response_vars = "yield", 
-		notes = "LLM-review: [medium, dropped] Rows with missing crop or yield are dropped, which removes legume rows the header says are absent from grain yield. The CA versus conventional technology column is commented out and is not a treatment variable.",
+		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-08-11",
 		carob_completion = 100,	

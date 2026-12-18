@@ -2,7 +2,13 @@
 # license: GPL (>=3)
 
 ## ISSUES
-## Crop Pro. & Cum GHG emissions has no yield column. Yield_scaled_CH4_kg_ha times cumulative methane was removed.
+# Daily GHG fluxes are averaged per plot-season rather than stored in a long table.
+
+## NOTES
+# Crop Pro. & Cum GHG emissions has no yield column; Yield_scaled_CH4_kg_ha was not inverted to yield.
+
+## NOT PROCESSED
+# Sheet "Cover crops before Mz 2022-24" (cover crop biomass, C, and N inputs before maize).
 
 
 carob_script <- function(path) {
@@ -28,10 +34,10 @@ More specifically, the data comprise nitrous oxide (N2O) and methane (CH4) emiss
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "land_prep_method;N_fertilizer;intercrops;crop_rotation",
-		response_vars = "yield;soil_N2O;soil_CH4", 
+		response_vars = "soil_N2O;soil_CH4", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = "LLM-review: [medium, other] On the 0-20 cm sheet depth_top is 20 and depth_bottom is 0, so the layer bounds are reversed. [medium, dropped] The daily gas sheet is averaged to one value per plot, and the cover-crop sheet is never used and is not listed under NOT PROCESSED. [low, metadata] The whole 2022-2024 Bos Khnor station trial is trial_id 1 and on_farm TRUE."
+		notes = NA
 	)
 	
 
@@ -54,8 +60,8 @@ More specifically, the data comprise nitrous oxide (N2O) and methane (CH4) emiss
 		soil_NO3 = r2$NO3_N_mg_kg_soil,
 		soil_NH4 = r2$NH4_N_mg_kg_soil,
 		soil_N = r2$Soil_minN_mg_kg_soil,
-		depth_top = 20,
-		depth_bottom = 0
+		depth_top = 0,
+		depth_bottom = 20
 		
 	)
 	
@@ -68,8 +74,8 @@ More specifically, the data comprise nitrous oxide (N2O) and methane (CH4) emiss
 	   soil_NO3 = r3$`NO3_N_mg_kg_ soil`,
 	   soil_NH4 = r3$NH4_N_mg_kg_soil,
 	   soil_N = r3$Soil_minN_mg_kg_soil,
-	   depth_top = 40,
-	   depth_bottom = 20
+	   depth_top = 20,
+	   depth_bottom = 40
 	)
 	
 	d <- carobiner::bindr(d1, d2)
@@ -105,10 +111,10 @@ More specifically, the data comprise nitrous oxide (N2O) and methane (CH4) emiss
 	   country = "Cambodia",
 	   longitude = 105.3180 ,
 	   latitude = 12.18248,
-	   trial_id = "1", 
-	   on_farm = TRUE, 
+	   trial_id = ifelse(substr(r5$Cropping_season, 1, 4) == "2022", "1", "2"), 
+	   on_farm = FALSE, 
 	   is_survey = FALSE, 
-	   yield_part = ifelse(grepl("Maize", r5$Main_crop), "grain", "tubers"), 
+	   yield_part = ifelse(grepl("Maize", r5$Main_crop), "grain", "roots"), 
 	   yield_moisture = as.numeric(NA),
 	   yield_isfresh = NA, # Yield_scaled_CH4_kg_ha does not say fresh or dry
 	   irrigated = NA, 

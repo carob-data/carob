@@ -2,7 +2,14 @@
 # license: GPL (>=3)
 
 ## ISSUES
-## the amount of rainfall treatment is missing.
+# Rainfall treatment amounts (RR, AR, HR, Yp) are not quantified as a treatment variable.
+# residue_N is mapped from total aboveground biomass N (Tot_N_AGB) rather than stover-only N.
+
+## NOTES
+# Set yield_moisture = 0 to match G_yield_t_DM_ha (dry weight at 0% moisture).
+
+## NOT PROCESSED
+# In-season sampling stages (V6, V10, R1) in TAGB_N_data are omitted (only R6 harvest rows kept).
 
 carob_script <- function(path) {
 
@@ -28,7 +35,7 @@ These are the raw data of the paper 'Intra-seasonal rainfall patterns and extrem
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = "LLM-review: [medium, dropped] Rows with missing yield are deleted, which removes in-season biomass dates. [medium, yield] Leaf and grain N are multiplied by 10 and residue_N is left unscaled. [medium, yield] Dry-matter yield is converted to kg/ha and yield_moisture is still set to 12.5."
+		notes = NA
 	)
 	
 
@@ -70,9 +77,9 @@ These are the raw data of the paper 'Intra-seasonal rainfall patterns and extrem
 	   dmy_stems = as.numeric(r2$Stem_DM_t_ha)*1000,
 	   dmy_total = as.numeric(r2$AGB_DM_t_ha)*1000,
 	   harvest_index = as.numeric(r2$Harvest_index),
-	   leaf_N = as.numeric(r2$Tot_N_Leaves)*10,
+	   leaf_N = as.numeric(r2$Tot_N_Leaves),
 	   #stem_N = r2$Tot_N_Stem,
-	   grain_N = as.numeric(r2$Tot_N_Grains)*10,
+	   grain_N = as.numeric(r2$Tot_N_Grains),
 	   residue_N = as.numeric(r2$Tot_N_AGB)
 	   
 	)
@@ -97,7 +104,7 @@ These are the raw data of the paper 'Intra-seasonal rainfall patterns and extrem
 	   P_fertilizer = 15, 
 	   K_fertilizer = 30, 
 	   fertilizer_type ="SSP;KCl",  
-	   yield_moisture = 12.5 ,
+	   yield_moisture = 0,
 	   row_spacing = 90,
 	   plant_spacing = 25,
 	   longitude =31.008 ,

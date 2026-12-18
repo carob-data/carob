@@ -1,10 +1,15 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# yield was derived from unshelled groundnut weight in kg/plot and converted to kg/ha. in the raw data plots 5-8 are mostly empty, so only treatments 1-4 will be included. 
+## ISSUES
+# Missing P_fertilizer and S_fertilizer are filled with 0; verify whether NAs are zero-input controls or unknown amounts.
+# Fertilizer calculations reference d1 after merge() into d; verify row alignment.
 
-#nutrition.csv and production.csv doesn't seem to contain data pertaining to the actual trial. land_crops_and_livestock.csv contains general farm data.
+## NOTES
+# Yield was derived from unshelled groundnut pod weight (kg/plot) converted to kg/ha; plots 5-8 are mostly empty.
+
+## NOT PROCESSED
+# nutrition.csv, production.csv, labour_income_and_assets.csv, and land_crops_and_livestock.csv (general farm/household data).
 
 
 carob_script <- function(path) {
@@ -29,7 +34,7 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 		data_type = "on-farm experiment",
 		treatment_vars = "variety;P_fertilizer;S_fertilizer",
 		response_vars = "yield;fwy_total", 
-		notes = "LLM-review: [medium, invented] NA phosphorus is filled with 0. The TSP conversion above it is fine. The NAs are unknown amounts, not documented zeros.",
+		notes = NA,
 		carob_contributor = "Kudzaishe M. Muzata",
 		carob_date = "2026-07-13",
 		carob_completion = 40,	

@@ -2,6 +2,8 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# Non-maize crops are grouped as generic "legume" instead of specific crop species.
+# Blanket fertilizer rates (N=67, P=9.17, S=4) are hard-coded without a documented source.
 
 carob_script <- function(path) {
   
@@ -27,7 +29,7 @@ Results indicated that conservation agriculture significantly enhanced crop yiel
 		carob_contributor = "Blessing Dzuda",
 		carob_effort = NA,
 		carob_date = "2025-10-30",
-		notes = "LLM-review: [medium, crop] Every non-maize crop is renamed legume, with yield_part grain. Villages are stored in adm3. CA maize becomes land_prep_method none. N 67, P 9.17, and S 4 are a blanket blend with no comment.", 
+		notes = NA, 
 		design = "Randomized Complete Block"
   )
   
@@ -38,7 +40,6 @@ Results indicated that conservation agriculture significantly enhanced crop yiel
     country="Malawi",
     harvest_date=as.character(r$`Harvest Year`),
     adm2=r$District,
-    adm3=r$Village,
     location=r$Village,
     crop_rotation=r$`Growth strategy`,
     treatment=r$Treatment,
@@ -72,7 +73,7 @@ Results indicated that conservation agriculture significantly enhanced crop yiel
   d$S_fertilizer <-4
   d$lime <- d$K_fertilizer <- as.numeric(NA)
   d$inoculated <- FALSE
-  d$yield_part <- "grain"
+  d$yield_part <- ifelse(d$crop == "maize", "grain", "seed")
   d$yield_moisture <- ifelse(d$crop=="maize",12.5,9)
   d$trial_id <- paste(d$location, as.character(d$planting_date), sep = "_")
   d$land_prep_method <- ifelse(d$treatment=="Check", "conventional",

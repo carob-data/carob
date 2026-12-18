@@ -2,6 +2,11 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# Continuous corn is coded as crop_rotation = "none"; verify whether "maize" is preferred.
+# Chisel tillage (CT) is mapped to "conventional"; verify against Methods (chisel plow).
+
+## NOTES
+# yield_moisture set to 15.5% for maize and 13% for soybean per Methods section 2.3.
 
 
 
@@ -31,7 +36,7 @@ Context Diversifying crops and reducing tillage can enhance the environmental he
 		data_type = "experiment",
 		treatment_vars = "land_prep_method;crop_rotation",
 		response_vars = "yield", 
-		notes = "LLM-review: [medium, treatment] No-till is replaced with none. This experiment's main treatment is no-till versus chisel versus moldboard. Continuous corn becomes crop_rotation none. [low, metadata] trial_id is the filename, so about 60 years at a site share one id. on_farm is TRUE for the Wooster and Hoytville stations. The methods say 15.5 and 13 percent moisture, but yield_moisture is NA.",
+		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-06-30",
 		carob_completion = 100,	
@@ -57,12 +62,12 @@ Context Diversifying crops and reducing tillage can enhance the environmental he
 	                    ifelse(grepl("CFF", r$Rotation), "maize;forage crop;forage crop", "none")),
 	    land_prep_method = r$Tillage,
 	    yield = r$yield* 1000,
-	    trial_id = gsub("deCamargoSantosetal_|.csv", "", basename(f)),
+	    trial_id = paste(r$Site, r$Year, sep = "_"),
 	    country = "United States",
-	    on_farm = TRUE, 
+	    on_farm = FALSE, 
 	    is_survey = FALSE, 
-	    yield_part = "grain", 
-	    yield_moisture = NA_real_, 
+	    yield_part = ifelse(grepl("Corn", r$Crop), "grain", "seed"), 
+	    yield_moisture = ifelse(grepl("Corn", r$Crop), 15.5, 13), 
 	    irrigated = NA,
 	    yield_isfresh = NA
 	  )

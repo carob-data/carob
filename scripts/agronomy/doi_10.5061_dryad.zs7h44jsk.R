@@ -2,6 +2,10 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# Verify whether N_fertilizer column is a 1-based code or already kg N/ha before indexing.
+# Deduplicating on record_id after merging soil data keeps only one soil depth per plot.
+# Yield is averaged across repeated rows without explanation.
+# Yield treatment labels are not recoded like soil labels (e.g. "clover always" vs "clover"), breaking merge matches.
 
 
 carob_script <- function(path) {
@@ -24,7 +28,7 @@ Inter-seeding red clover (Trifolium pratense L.) provides an alternative method 
 		data_type = "on-station experiment",
 		treatment_vars = "N_fertilizer;cover_crop;intercrops",
 		response_vars = "yield;soil_NO3;soil_NH4", 
-		notes = "LLM-review: [medium, fertilizer] N rates are indexed as if the column were a 1-based code. If it is already kg N/ha, the rates are wrong. Only one soil depth is kept. Yield is averaged with no note. Yield labels are not recoded the way soil labels are, so the merge does not match clover always to clover. trial_id is the field number across 2017-2020.",
+		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-10-23",
 		carob_completion = 100,	
@@ -96,6 +100,7 @@ Inter-seeding red clover (Trifolium pratense L.) provides an alternative method 
   )
   
   d <- merge(d, geo, by= c("trial_id", "year"), all.x = TRUE)
+  d$trial_id <- paste0("F", d$trial_id, "_", d$year)
   d$planting_date[is.na(d$planting_date)] <- d$year[is.na(d$planting_date)]
   d$year <- d$depth <- NULL
   

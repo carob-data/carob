@@ -1,6 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## ISSUES
+# P and K rates (40) have no oxide conversion check; Ca, Mg, Zn, and B rates (10, 10, 5, 5) have no cited source.
+
 
 carob_script <- function(path) {
 
@@ -26,7 +29,7 @@ Nutrient Ommission Trials (NOT's) conducted  in two zones (West Showa and Jimma)
 		carob_contributor = "Mitchelle Njukuya",
 		carob_effort = NA,
 		carob_date = "2025-07-31",
-		notes = "LLM-review: [medium, invented] P and K are 40 with no oxide conversion, and Ca, Mg, Zn, and B are 10, 10, 5, and 5 with no source. Total N percent is stored in soil_N, and soil_N above 10000 is set to NA.",
+		notes = NA,
 		design = NA
 	)
 	
@@ -100,12 +103,11 @@ Nutrient Ommission Trials (NOT's) conducted  in two zones (West Showa and Jimma)
 		depth_top = 0,
 		depth_bottom = 20,
 		soil_pH = r2$pH,
-		soil_N = r2$`TN (%)`*10000,
+		soil_N_total = r2$`TN (%)`*10000,
 		soil_P_total = r2$`P (ppm) or  mg/kg soil)`,
 		soil_SOC = r2$`OC (%)`,
 		soil_K = r2$`K (mg/kg soil)`
 	) 
-	d2$soil_N[d2$soil_N > 10000] <- NA
 	  
 	d <- merge(d1, d2, by = "code", all.x=TRUE)
 

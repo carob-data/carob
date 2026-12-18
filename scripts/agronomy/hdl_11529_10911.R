@@ -1,5 +1,12 @@
 # R script for "carob"
 
+## ISSUES
+# Rows with missing yield are dropped.
+# Zn_fertilizer multiplies ZNSO4 by 0.15 without a cited basis; B_fertilizer unit conversion is unverified.
+
+## NOTES
+# Missing B_fertilizer values are not reported and left NA.
+
 
 carob_script <- function(path) {
 
@@ -19,7 +26,7 @@ carob_script <- function(path) {
 		response_vars = "yield",
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;Zn_fertilizer;B_fertilizer;variety;irrigated",
 		project="CSISA",
-		notes = "LLM-review: [low, forbidden] Missing B is set to 0. Missing yields are dropped. Zinc sulfate is multiplied by 0.15 with no basis."
+		notes = NA
  	)
 
 	f1 <- ff[basename(ff) == "CSISA_NOPT_Rice_RawDataFINAL.csv"]
@@ -337,7 +344,7 @@ carob_script <- function(path) {
 		K_fertilizer = nut$K2O / 1.2051,
 		Zn_fertilizer = nut$ZNSO4 * 0.15,
 		# B_fertilizer <- nut$B / ??
-		B_fertilizer = ifelse(is.na(nut$B), 0, nut$B),
+		B_fertilizer = nut$B,
 		yield = nut$YLD * 1000
 	)
 

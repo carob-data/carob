@@ -1,4 +1,7 @@
-0# R script for "carob"
+# R script for "carob"
+
+## ISSUES
+# Rows with missing yield are dropped.
 
 
 
@@ -20,7 +23,7 @@ carob_script <- function(path) {
 		data_type="on-station experiment",
 		treatment_vars = "crop_rotation;planting_method;intercrops",
 		response_vars = "yield",		
-		notes = "LLM-review: [medium, dropped] Rows with missing yield are dropped."
+		notes = NA
     )
   
   	f <- ff[basename(ff) == "Summary Zambia On-farm Demonstration 2006-2015.xls"]

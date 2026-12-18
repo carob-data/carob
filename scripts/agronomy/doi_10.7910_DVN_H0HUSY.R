@@ -1,5 +1,9 @@
 # R script for "carob"
+# license: GPL (>=3)
 
+## ISSUES
+# soil_K conversion (* 39 * 10) lacks a comment; verify source unit (likely meq/100g to mg/kg).
+# Estimated coordinates lack geo_uncertainty.
 
 carob_script <- function(path){
   
@@ -17,11 +21,11 @@ Description: This dataset contains information of experiments carried out upland
 		carob_contributor="Jean-Martial Johnson",
 		carob_effort = NA,
 		carob_date="2022-12-09",
-		data_type="experiment",
+		data_type="on-farm experiment",
 		project=NA,
 		response_vars = "yield",
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer",		
-		notes = "LLM-review: [medium, admin] Communities are stored in adm3. They are villages and belong in location. The soil K conversion has no comment. Estimated coordinates have no geo_uncertainty."
+		notes = NA
     )
   
 	
@@ -30,7 +34,7 @@ Description: This dataset contains information of experiments carried out upland
 		data.frame(
 			adm1 = r$Departamento,
 			adm2 = r$Municipio,
-			adm3 = r$Comunidad,
+			location = r$Comunidad,
 	#		location = r1$Localidad,
 			treatment = as.character(r$ttos),
 			N_fertilizer = r$N,
@@ -60,7 +64,7 @@ Description: This dataset contains information of experiments carried out upland
 	d3 <- data.frame(
 		adm1 = r3$Departamento,
 		adm2 = r3$Municipio,
-		adm3 = r3$Comunidad,
+		location = r3$Comunidad,
 		soil_pH = as.numeric(r3$pH),
 		soil_SOC = as.numeric(r3$MO)/1.724, # This is a coefficient to convert SOC into OM
 		soil_sand = as.numeric(r3$Arena),
@@ -72,16 +76,16 @@ Description: This dataset contains information of experiments carried out upland
 	d3$adm2[grep("Kuka hill", d3$adm2)] <- "Kukrahill"
 
 	d <- carobiner::bindr(d1, d2)
-	d <- merge(x=d, y=d3, by = c("adm1", "adm2", "adm3"), all.x = TRUE)
+	d <- merge(x=d, y=d3, by = c("adm1", "adm2", "location"), all.x = TRUE)
 
 	geo <- data.frame(
-		adm3 = c("La Rebusca", "El Ensayo", "Rio chiquito", "El Tololar #1", "El Recreo", "El Panchon", "La Tortuga", "Montivideo"), 
+		location = c("La Rebusca", "El Ensayo", "Rio chiquito", "El Tololar #1", "El Recreo", "El Panchon", "La Tortuga", "Montivideo"), 
 		longitude = c(-85.764, -87.17, -86.909579, -85.764, -84.312, -83.863, -84.469, -84.609), 
 		latitude = c(13.08, 12.587, 12.318, 13.08, 12.17, 12.323, 11.999, 11.808),
 		geo_from_source = FALSE
 	)
 
-	d <- merge(d, geo, by="adm3", all.x=TRUE)
+	d <- merge(d, geo, by="location", all.x=TRUE)
 
 	
 	d$on_farm <- TRUE

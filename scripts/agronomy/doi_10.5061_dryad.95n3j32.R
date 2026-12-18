@@ -2,9 +2,8 @@
 # license: GPL (>=3)
 
 ## ISSUES
-### - Weather data is really ambiguous
-##  - maximum and minimum temperature contain extreme value 
-##  - we assume the data have been collected many time in the same year (at daily time scale)
+# P_fertilizer calculations (4.48*25, 35*5.9, 25*5.9, 118) and "Bray_3Replace_PP"/"Bray_2Replace_PP" labels lack unit/source verification.
+# Weather sheet structure is ambiguous (assumed daily observations; extreme tmax/tmin values may exist).
 
 carob_script <- function(path) {
    
@@ -29,7 +28,7 @@ Phosphorus removal in crop harvest has increased as yields have increased.  Fert
        response_vars = "yield", 
        carob_contributor = "Cedric Ngakou",
        carob_completion = 100,	
-        notes = "LLM-review: [medium, fertilizer] P rates such as 4.48 times 25 have no unit comment. No-till becomes minimum tillage. N and K are set to 0 on every plot with no source. One trial_id per research center for 2011-2016, and on_farm is TRUE."
+        notes = NA
    )
    
    

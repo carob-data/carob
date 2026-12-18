@@ -1,4 +1,14 @@
 # R script for "carob"
+# license: GPL (>=3)
+
+## ISSUES
+# plant_density multiplies plant counts by hard-coded 2222 and 3333 without explanation despite plot_area being available.
+# plant_density and cob_density values below 1000 are set to NA.
+# Rows with missing yield are dropped twice (in d3 and after binding).
+# Total biomass is mapped to fwy_total here vs dmy_total in sister script doi_10.7910_DVN_1A6WMD.R; verify fresh vs dry.
+
+## NOTES
+# planting_date is not reported in the dataset.
 
 carob_script <- function(path) {
 
@@ -19,7 +29,7 @@ carob_script <- function(path) {
 		carob_contributor = "Mitchelle Njukuya",
 		carob_effort = NA,
 		carob_date = "2024-11-29",
-		notes = "LLM-review: [medium, other] Plant density multiplies by 2222 and 3333 with no explanation, although plot area is in the same rows. Densities below 1000 are set to NA. Rows with missing yield are dropped twice. planting_date is an empty placeholder. Total biomass is fresh weight here and dry weight in the sister script 1A6WMD.",
+		notes = NA,
 		design = "RCBD"
 	)
 	
@@ -161,7 +171,6 @@ carob_script <- function(path) {
    d$plant_density[d$plant_density < 1000] <- NA
    d$cob_density[d$cob_density < 1000] <- NA
   d$rep <- as.integer(d$rep)
-  d$planting_date <- as.character(NA)
 
   d <- d[!is.na(d$yield), ]
   

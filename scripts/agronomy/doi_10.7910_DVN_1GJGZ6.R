@@ -2,6 +2,12 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# currency is set to "TZS" although missing from the raw data.
+# variety per crop and N/P/K fertilizer rates (50, 20, 0) are hard-coded without a documented source.
+# Dropping rows with NA yield after left merge may also drop LAI observations.
+
+## NOT PROCESSED
+# 07_Seasonal_Soil_Conditions_Trial_1_Data_2019.xlsx and 05_Soil_Water_Infiltration_Trial_1_Data_2019.xlsx (unsuitable for current Carob schema).
 
 
 carob_script <- function(path) {
@@ -25,12 +31,11 @@ The cropping system physiological characteristic datasheet contains data on maiz
 		carob_effort = NA,
 		carob_date = "2025-08-15",
 		design = "unitOfAnalysis: Plot level experimental data; universe: Experimental trials located in farmer fields in three ecologies (Sabilo, Riroda and Gallapo villages) in Babati District of Northern Tanzania.; samplingProcedure: The experimental trials were designed using randomized complete block designs with three replicates and in five farmer fields. All measurements were conducted at random points at either plot or field level.",
-		data_type = "experiment",
+		data_type = "on-farm experiment",
 		treatment_vars = "intercrops",
 		response_vars = "yield;fwy_total", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 75,	
-		notes = "Seasonal Soil Conditions  and Soil Water Infiltration Trial have not been processed, as thier contents are not suitable for this Carob version. LLM-review: [medium, invented] Currency is set to TZS with a comment that it is missing from the data. Variety is assigned per crop with no source. N, P, and K are hard-coded. Riroda weather coordinates disagree with the village geo table. Rows with missing yield are dropped after a left merge, which can drop LAI."
+		carob_completion = 75
 	)
 	
 

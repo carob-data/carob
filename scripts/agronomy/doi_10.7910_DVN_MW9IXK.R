@@ -1,7 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
+## NOTES
+# N, P, and K fertilizer rates and harvest_date are not reported in the dataset.
 
 carob_script <- function(path) {
 
@@ -28,7 +29,7 @@ This dataset contains raw and extrapolated yield data from on farm mother demos 
 		carob_date = "2026-09-17",
 		carob_completion = 90,	
 		carob_effort = 5,
-		notes = "LLM-review: [medium, metadata] trial_id is 1 for 57 on-farm demos. N, P, and K are NA placeholders although fertilizer is a treatment. Two subsample columns are not terminag names and have no new-variable note."
+		notes = NA
 )
 	
 
@@ -54,7 +55,7 @@ This dataset contains raw and extrapolated yield data from on farm mother demos 
 		yield = as.numeric(r1$`Yield per Hactare`)
 	)
 	
-	d$trial_id <- "1"
+	d$trial_id <- paste0(r1$District, "_", as.integer(as.factor(paste(r1$Latitude, r1$Longitude))))
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 	d$irrigated <- NA
@@ -62,15 +63,14 @@ This dataset contains raw and extrapolated yield data from on farm mother demos 
 
 
 	d$planting_date <- "2016"  #The demos were planted in 2016/2017 planting seasons and evaluated in 2017-based on the description
-	d$harvest_date  <- NA
 
-  d$P_fertilizer <- d$K_fertilizer <- d$N_fertilizer <- d$fertilizer_type <- NA
   d$inoculated <- NA
-	d$yield_part <- "grain"
+	d$yield_part <- "seed"
 	d$crop <- "common bean"
 	d$yield_moisture <- as.numeric(((d$subsample_fw_grain - d$subsample_dw_grain) / d$subsample_fw_grain) * 100)
 	d$yield_moisture[d$yield_moisture < 0] <- NA
 	d$yield_moisture[is.nan(d$yield_moisture)] <- NA
+	d$subsample_fw_grain <- d$subsample_dw_grain <- NULL
 
 
 	carobiner::write_files(path, meta, d)

@@ -2,10 +2,14 @@
 # license: GPL (>=3)
 
 ## ISSUES
-## The link between maize (intercropped with soybean) in rotation with rice and site information is absent.
-## Soil profiles have several depths per location and year, so they are not merged onto yield rows.
-## FertiSiteAnnee has nitrogen only. The blanket 150 kg TSP, 80 kg KCl, and 5 t manure were removed.
-# the num of records with missing coords has dropped from 1476 to about 40, they remain blank due to missing IDPArc & site info
+# ~40 rotation rows lack Parcelle (IDParc) site links and remain without coordinates.
+# Soil profiles have multiple depths per location-year and are not merged onto yield rows.
+
+## NOTES
+# FertiSiteAnnee reports nitrogen only; blanket TSP, KCl, and manure were omitted.
+
+## NOT PROCESSED
+# Intervention.txt, PyriFoliaire.txt, and PyriPaniculaire.txt.
 
 carob_script <- function(path) {
 
@@ -32,7 +36,7 @@ Data from GARP project in Madagascar highlands. 2 trials at different altitudes 
 		response_vars = "yield;fwy_total", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = "LLM-review: [medium, treatment] Every maize row is marked intercropped with soybean and pigeon pea. yield_part is grain for the rotation species, including legumes. on_farm is TRUE at both stations. [medium, dropped] trial_id is the plot id. Rows with missing yield are dropped, which also drops leaf nutrients and LAI."
+		notes = NA
 	)
 	
 
@@ -71,7 +75,7 @@ Data from GARP project in Madagascar highlands. 2 trials at different altitudes 
 	
 	### biomass
 	d1 <- data.frame(
-	   trial_id = as.character(r1$IDParc),
+	   id_parc = as.character(r1$IDParc),
 	   fwy_total = (r1$PoidsFrais/r1$Surface)*10000,
 	   dmy_total = (r1$PoidsSec/r1$Surface)*10000,
 	   ## this can't be right (residue <= 20% of biomass)
@@ -82,7 +86,7 @@ Data from GARP project in Madagascar highlands. 2 trials at different altitudes 
 	
 	##### yield
 	d2 <- data.frame(
-	   trial_id = as.character(r2$IDParc),
+	   id_parc = as.character(r2$IDParc),
 	   crop = r2$Culture,
 	   harvest_date = as.character(as.Date(r2$DateRecRotation, "%d/%m/%Y")), # "Rec" surely stands for "recolte"?
 	   plot_area = r2$SurfaceRecolte,
@@ -92,8 +96,8 @@ Data from GARP project in Madagascar highlands. 2 trials at different altitudes 
 
 
 
-	dr <- merge(d2, d1, by=c("trial_id", "crop", "plot_area"), all.y = TRUE ) 	
-	#dr <- merge(d2, d1, by=c("trial_id", "crop", "plot_area"), all.x = TRUE ) 	
+	dr <- merge(d2, d1, by=c("id_parc", "crop", "plot_area"), all.y = TRUE ) 	
+	#dr <- merge(d2, d1, by=c("id_parc", "crop", "plot_area"), all.x = TRUE ) 	
 	P <- carobiner::fix_name(dr$crop)
 	P <- gsub("Maïs|maïs", "maize",  P)
 	P <- gsub("Soja|soja", "soybean",  P)
@@ -105,23 +109,28 @@ Data from GARP project in Madagascar highlands. 2 trials at different altitudes 
 	dr$crop <- P
 	
 	dr <- dr[!is.na(dr$crop),]
-	dr$intercrops <- ifelse(grepl("maize$", dr$crop), "soybean;pigeon pea", 
-	                 ifelse(grepl("soybean$", dr$crop), "maize;pigeon pea", 
-	                 ifelse(grepl("pigeon pea$", dr$crop),"maize;soybean", 
-	                 ifelse(grepl("maize\\+", dr$crop), "soybean;pigeon pea;crotalaria;vetch", "none"))))	
+	# Determine actual intercrops per plot from companion species in the same IDParc
+	dr_sp <- split(dr$crop, dr$id_parc)
+	dr$intercrops <- mapply(function(pid, cr) {
+		this_sp <- unlist(strsplit(cr, "\\+"))
+		pool <- if (!is.na(pid) && !is.null(dr_sp[[pid]])) dr_sp[[pid]] else cr
+		all_sp <- unique(unlist(strsplit(pool, "\\+")))
+		others <- setdiff(all_sp, this_sp[1])
+		if (length(others) == 0) "none" else paste(sort(others), collapse = ";")
+	}, dr$id_parc, dr$crop, USE.NAMES = FALSE)
 	
 	dr$crop <- ifelse(grepl("maize\\+", dr$crop), "maize", dr$crop)
 	dr$crop_rotation <- "maize;rice" 
 	dr$row_spacing <- 120
 	dr$plant_spacing <- ifelse(grepl("maize", dr$crop), 50, 40)
     
-	dr$intercrop_type <- "mixed"
+	dr$intercrop_type <- ifelse(dr$intercrops == "none", "none", "mixed")
 	dr$country <- "Madagascar"
-	dr$on_farm <- TRUE 
+	dr$on_farm <- FALSE 
 	dr$is_survey <-  FALSE 
-	dr$yield_part <- "grain" 
-	dr$yield_isfresh <- as.numeric(NA) 
-	dr$yield_isfresh <- as.numeric(NA) 
+	dr$yield_part <- ifelse(dr$crop %in% c("soybean", "pigeon pea"), "seed",
+	                 ifelse(dr$crop %in% c("maize", "finger millet"), "grain", "aboveground biomass"))
+	dr$yield_isfresh <- NA 
 	dr$yield_moisture <- as.numeric(NA) 
 	dr$irrigated <- NA 
 	
@@ -130,7 +139,7 @@ Data from GARP project in Madagascar highlands. 2 trials at different altitudes 
 	
 		## date information
 	d3 <- data.frame(
-		trial_id = r3$IDParc,
+		id_parc = as.character(r3$IDParc),
 		planting_date = as.character(as.Date(r3$Date_Semis, "%d/%m/%Y")),
 		heading_date = as.character(as.Date(r3$Date_debut_epiaison, "%d/%m/%Y")),
 		flowering_date = as.character(as.Date(r3$Date_50_Floraison, "%d/%m/%Y"))
@@ -138,7 +147,7 @@ Data from GARP project in Madagascar highlands. 2 trials at different altitudes 
 		
 		#### leaf nutrient content
 	d4 <- data.frame(
-		trial_id = r4$IDParc,
+		id_parc = as.character(r4$IDParc),
 		leaf_N = as.numeric(r4$N)*10, ## % to mg/g
 		leaf_P = as.numeric(r4$P)*10,
 		leaf_K = as.numeric(r4$K)*10,
@@ -154,12 +163,12 @@ Data from GARP project in Madagascar highlands. 2 trials at different altitudes 
 		leaf_N_NO3 = as.numeric(r4$NNO3)
 	)
 		
-	dd	<- merge(d3, d4, by= "trial_id")
+	dd	<- merge(d3, d4, by= "id_parc", all = TRUE)
 
 	
 	#### Rice variety code
 	d5 <- data.frame(
-		trial_id = r5$IDParc,
+		id_parc = as.character(r5$IDParc),
 		#r5$Bloc,
 		land_prep_method = ifelse(grepl("Labour", r5$Systeme), "conventional", "none"),
 		variety_code = r5$Variete,
@@ -178,7 +187,7 @@ Data from GARP project in Madagascar highlands. 2 trials at different altitudes 
 	
 	dv <- merge(d5, d6, by = c("variety_code", "site_Nbr", "year"), all.x = TRUE)
 	
-	dd <- merge(dd, dv, by= "trial_id", all.x = TRUE)
+	dd <- merge(dd, dv, by= "id_parc", all.x = TRUE)
 	
 	### Treatment 
 	d7 <- data.frame(
@@ -198,7 +207,7 @@ Data from GARP project in Madagascar highlands. 2 trials at different altitudes 
 
 	#### yield
 	d8 <- data.frame(
-		trial_id = r8$IDParc,
+		id_parc = as.character(r8$IDParc),
 		harvest_date = r8$DateRecolte,
 		plot_area = as.numeric(r8$SurfRecolteParc),
 		yield = as.numeric(r8$RendementGrainParc)*1000,
@@ -211,18 +220,18 @@ Data from GARP project in Madagascar highlands. 2 trials at different altitudes 
 	d8$harvest_date <- gsub("avr", "04", d8$harvest_date)
 	d8$harvest_date <- as.character(as.Date(d8$harvest_date, "%d-%m-%y")) 
 
-	dd <- merge(dd, d8, by= c("trial_id"), all = TRUE)
+	dd <- merge(dd, d8, by= c("id_parc"), all = TRUE)
 
 
 	####	biomass and LAI
 	d9 <- data.frame(
-		trial_id = r9$IDParc,
+		id_parc = as.character(r9$IDParc),
 		fwy_total = as.numeric(r9$BiomPlanteTHa)*1000,
 		fwy_leaves = as.numeric(r9$BiomFeuilles)*1000,
 		LAI = as.numeric(r9$LAISunScan)
 	)
 	
-	dd <- merge(dd, d9, by= "trial_id", all = TRUE) 
+	dd <- merge(dd, d9, by= "id_parc", all = TRUE) 
 	## Keep only rows where the site of the experiment is specified.
 	dd <- dd[!is.na(dd$site_Nbr),] 
 	
@@ -256,10 +265,11 @@ Data from GARP project in Madagascar highlands. 2 trials at different altitudes 
 	)
 
 	# adding site info to crop rotation via parcelles
-	dp <- unique(data.frame(trial_id = as.character(r5$IDParc), site_Nbr = r5$NumSite))
-	dr <- merge(dr, dp, by="trial_id", all.x = TRUE)
+	dp <- unique(data.frame(id_parc = as.character(r5$IDParc), site_Nbr = r5$NumSite, year = r5$Annee))
+	dr <- merge(dr, dp, by="id_parc", all.x = TRUE)
 	dr <- merge(dr, d11, by="site_Nbr", all.x = TRUE)
-	dr$site_Nbr <- NULL
+	dr$trial_id <- ifelse(is.na(dr$location), "unknown", paste(dr$location, dr$year, sep = "_"))
+	dr$site_Nbr <- dr$year <- dr$id_parc <- NULL
 	
 	### Adding location in weather data 
 	dw <- merge(d10, d11, by= "site_Nbr", all.x = TRUE)
@@ -268,18 +278,19 @@ Data from GARP project in Madagascar highlands. 2 trials at different altitudes 
 	d <- merge(dd, d11, by= "site_Nbr", all.x = TRUE)
 	d$site_Nbr <-  d$treatment_nb <-  NULL
 	
-	## drop rows with missing yield
-	d <- d[!is.na(d$yield),]
+	## keep rows with yield, leaf nutrients, LAI, or biomass
+	d <- d[!is.na(d$yield) | !is.na(d$leaf_N) | !is.na(d$LAI) | !is.na(d$fwy_total),]
 	
 	d$crop <- "rice"
 	d$crop_rotation <- "rice;maize" 
 	d$country <- "Madagascar"
-	d$on_farm <- TRUE 
+	d$on_farm <- FALSE 
 	d$is_survey <-  FALSE 
 	d$yield_part <- "grain" 
 	d$yield_moisture <- as.numeric(NA) 
 	d$irrigated <- NA 
-	d$trial_id <- as.character(d$trial_id)
+	d$trial_id <- paste(d$location, d$year, sep = "_")
+	d$id_parc <- NULL
 	d$year <- substr(d$year, 1, 4)
 	
 	### Adding soil information

@@ -15,13 +15,13 @@ carob_script <- function(path) {
 		publication = NA,
 		project = NA,
 		data_type = "experiment",
-		treatment_vars = "fertilizer_used;land_prep_method;residue_prevcrop_used",
+		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;land_prep_method;residue_prevcrop_used",
 		response_vars = "yield", 
 		carob_completion = 100,
 		carob_contributor = "Mitchelle Njukuya",
 		carob_effort = NA,
 		carob_date = "2025-08-29",
-		notes = "LLM-review: [medium, fertilizer] Fertilizer type is taken from the main-plot treatment rather than the subtreatment, so fertilized residue plots get NA and zero-N tillage plots get a fertilizer type. treatment_vars does not separate 30 N from 90 N. trial_id is the country. on_farm is TRUE at the research stations.",
+		notes = NA,
 		design = NA
   )
   
@@ -43,8 +43,8 @@ carob_script <- function(path) {
 	  
   d$residue_prevcrop <- c(NA, 0, 2000, 4000, 6000, 8000)[d$treatment]
 
-  d$trial_id <- d$country #or  as.character(as.factor(d$country))
-  d$on_farm <- TRUE
+  d$trial_id <- paste(r$Site, r$Season, sep = "_")
+  d$on_farm <- FALSE
   d$is_survey <- FALSE
   d$irrigated <- FALSE
     
@@ -89,7 +89,7 @@ carob_script <- function(path) {
   d$N_fertilizer[r$subtreatment == 2] <- 29.64
   d$N_fertilizer[r$subtreatment == 3] <- 89.9
   d$fertilizer_type <- ifelse((r$subtreatment == 1), "none", 
-                      ifelse(d$treatment %in% c(2, 3), "D-compound;AN", NA))
+                      ifelse(r$subtreatment %in% c(2, 3), "D-compound;AN", NA))
 
 
 	d$yield_isfresh <- as.numeric(NA)

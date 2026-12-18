@@ -21,7 +21,7 @@ carob_script(path = "<root>/carob/carob")
 
 Inspect every message from `carobiner::write_files()` — many are false positives that should be accepted, while others expose real errors:
 
-- **`missing variables`**: add a real value if available; otherwise omit the column and list it in `## MISSING` (never add empty `NA`/`""` placeholder columns).
+- **`missing variables`**: add a real value if available; otherwise omit the column and note it in `## NOTES` (never add empty `NA`/`""` placeholder columns).
 - **`unknown variables`**: map to terminag if a term exists (see `carob-vocabulary`), or keep meaningful new variables with plain descriptive names (no trailing `_`) and document them in `## NEW VARIABLES`.
 - **`out of bounds`**: fix unit or calculation errors; **never set real outliers to `NA`** — keep them and, when many values are out of bounds, check *why* (few plots, median outside terminag limit, or treatment-driven) and state it in one short `## ISSUES` line.
 - **`bad datatype` / `empty` / `untrimmed`**: coerce explicitly and clean with `trimws()`.
@@ -31,21 +31,23 @@ Inspect every message from `carobiner::write_files()` — many are false positiv
 
 ## 3. Header Comment Blocks
 
-Keep each `## ISSUES` and `## NOTES` entry to **one short line (~15 words)** — never wrap a point across two lines (put settled facts and detailed evidence in `#` code comments, not `## ISSUES`):
+Draw a sharp line between **`## ISSUES`** (unresolved problems in the data or open questions needing human judgment) and **`## NOTES`** (what was done to process the data). Keep each `## ISSUES` and `## NOTES` entry to **one short line (~15 words)** — never wrap a point across two lines (put detailed evidence in `#` code comments):
 
 - **`## DUPLICATE`** *(if applicable)*: note when the same or overlapping data were already processed in another dataset (naming the other dataset), and explicitly ask the user for instructions on how to proceed.
-- **`## ISSUES`** *(most important)*: succinct items needing human action/judgment or worrisome data-quality issues. Group similar problems (e.g. all likely data errors) into one line. Omit settled facts, standard conversions, simply-unreported items (those go in `## NOTES`), routine implementation notes, and raw `write_files()` output.
-  - Good examples:
+- **`## ISSUES`** *(unresolved problems only)*: succinct **unresolved** data problems or open decisions that still need human judgment (e.g. suspected raw-data errors kept as reported, ambiguous units/treatments, unresolved source contradictions, paywalled papers preventing verification, unlocated sites left without coordinates). Group similar problems (e.g. all likely data errors) into one line. Do **not** list resolved processing actions here — assigning missing/erroneous coordinates, fixing verifiable typos, standard conversions, and simply-unreported items belong in `## NOTES`, never `## ISSUES`. Omit raw `write_files()` output.
+  - Good `## ISSUES` examples (genuinely unresolved):
     - `# S_fertilizer includes the S in SSP (12%), not mentioned in the papers. Keep?`
-    - `# 99 plots without yield (mostly not recorded). Kept as NA.`
     - `# Likely data errors, kept as reported: grain K up to 97 mg/g, negative residue P.`
-    - `# on_farm and irrigated are not stated in the paper; left NA.`
-  - Bad example (too long, mixes evidence and settled facts):
+    - `# Paper reports 60 kg/ha P and K without stating elements vs oxides; left NA.`
+  - Should be **`## NOTES`** (not `## ISSUES` — resolved actions explaining what was done):
+    - `# Celaya (Set 1) and Nueva Concepcion (Set 7) lacked coordinates; assigned town centroids (geo_from_source = FALSE).`
+    - `# Set 6 printed ocean coordinates (31°7' N, 30°48' W); replaced with Celaya coordinates and elevation = NA.`
+    - `# Fumesua planting date 2007-07-04 swapped to 2007-04-07 (DD/MM typo, harvest 2007-08-16).`
+  - Bad example (too long, mixes detailed evidence into header):
     - `# ground_cover is 106.5% for plot 55 on 2000-02-04 (164 of 154 grid points), likely a recording error; kept.`
 - **`## NEW VARIABLES`** *(most important)*: new column names only (meaning + unit; do not add `(checked ...)` notes).
 - **`## NEW VALUES`** *(most important)*: unmatched categorical values kept in existing controlled-vocabulary columns (column name, value, and meaning; do not add `(checked ...)` notes).
-- **`## MISSING`**: required variables genuinely unavailable from data, codebook, or paper.
-- **`## NOTES`** *(less critical)*: brief summary of non-obvious decisions, standard conversions, unreported items, and quirks; omit obvious code narration.
+- **`## NOTES`** *(what was done to the data)*: brief summary of how the script processes the raw data — georeferencing missing/corrupt coordinates, fixing verifiable raw-data date/spelling typos, non-obvious mapping decisions, standard conversions, required variables not reported in the dataset, and dataset quirks. Omit obvious code narration and **never** write script-editing changelogs (e.g. "Changed X to Y" or "Fixed previous script").
 - **`## NOT PROCESSED`**: possibly relevant raw columns/sheets/files left out and why (skip purely administrative or already-used columns).
 
 Formatting rules:

@@ -1,5 +1,12 @@
 # R script for "carob"
 
+## ISSUES
+# treatment_vars is "irrigated" although irrigated is TRUE for all rows.
+# planting_date mapping ("2015", "2016") may be shifted by a year relative to the data dictionary.
+
+## NOTES
+# N, P, and K fertilizer rates are not reported in the dataset (stored as NA).
+
 carob_script <- function(path) {
    
 "Final dataset from agronomic experiment in Gumara Maksegnit (2016), as elaborated by GARC researcher in charge for this trial (Muuz Gebretsadik). Please contact author and contact person at ICARDA to obtain more detailed metadata or to propose collaboration."
@@ -18,7 +25,7 @@ carob_script <- function(path) {
       carob_contributor= "Cedric Ngakou", 
       carob_effort = NA,
       carob_date="2024-11-06",
-      notes = "LLM-review: [medium, invented] N, P, and K are NA for every row, in addition to the onion and date errors above. [medium, crop] Onion bulb yield is stored with yield_part stems. treatment_vars is irrigated, but irrigated is TRUE for every row and the schedule is truncated to 35 characters. Dictionary dates are shifted by a year. The 2016 site name is the string 2016, so those rows miss the coordinate merge."
+      notes = NA
    )
    
    FF <- ff[grepl("Onion", basename(ff))]
@@ -29,7 +36,7 @@ carob_script <- function(path) {
       treat <- read.csv(ff[basename(ff)=="Treatment.csv"], sep=";")
       d1 <- data.frame(
          planting_date= c("2015", "2016")[r$Year],
-         treatment= substr(treat$Treatment_Detail, 1, 35)[r$Treatment],
+         treatment= trimws(sub(":.*$", "", treat$Treatment_Detail))[r$Treatment],
          rep= r$Replicate,
          location= r$Site_Name,
          yield_marketable= r$Yld_Marketable,
@@ -44,12 +51,11 @@ carob_script <- function(path) {
    d <- do.call(rbind, d)
    
    d$location[is.na(d$location)] <- "Gumara Maksegnit"
-   d$treatment <- gsub(": In the|: Only from |: From 90 d| T|: Throughout th|: Farmers use borde|: On", "", d$treatment)
    d$on_farm <- TRUE
    d$is_survey <- FALSE
    d$inoculated <- FALSE
    d$irrigated <- TRUE
-   d$yield_part <- "stems"
+   d$yield_part <- "bulbs"
    
    geo <- data.frame(
       location=c("Ambachew", "Abera", "Gumara Maksegnit"),

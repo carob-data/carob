@@ -1,5 +1,8 @@
 # R script for "carob"
 
+## ISSUES
+# Rows with missing yield are dropped.
+
 
 carob_script <- function(path) {
   
@@ -21,7 +24,7 @@ Randomized complete block design for four environments (ENV) that combined tilla
 		response_vars = "yield",
 		treatment_vars = "land_prep_method;N_fertilizer",
 		project=NA,
-		notes = "LLM-review: [low, metadata] trial_id is 1 for 2016-2018. Missing yields are dropped."
+		notes = NA
 	)
 	
 	
@@ -31,7 +34,7 @@ Randomized complete block design for four environments (ENV) that combined tilla
 	d$country <- "Mexico"
 	d$adm1 <- "Sonora"
 	d$adm2 <- "Cajeme"
-	d$trial_id <- "1"
+	d$trial_id <- paste0("CENEB_", d$Year)
 	d$latitude <- 27.369444
 	d$longitude <- -109.930833
 	# EGB: Adding planting_date

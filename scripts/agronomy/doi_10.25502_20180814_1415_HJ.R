@@ -1,18 +1,18 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES/NOTES
-# - join_key added due to mismatch (inconsistent zero padding) in the raw PlotID/FieldID strings in r3 and r4;
-# - "Season" set as "first" as confirmed from publication that Pampaida had one season
-# - r4$Season (values "d1"/"d2"/"d3") not a real cropping season, just "field" with a "d"; no documentation in metadata
-# - planting_date not given directly; back-calculated as r3$Date_Mac (measurement date) minus r3$Period (days after planting), using period=14 (earliest); converges to 2010-07-01 to 2010-07-17
-# - r3$Date is 4 years later than Date_Mac for every record (e.g. 7/31/2014 vs 7/30/2010), assumed a digitization date, not used
-# - fertilizer rates (N/P/K/Ca/Mg/S/Zn, manure amount) not in raw data, only treatment codes; taken from Kihara et al. 2016 (Table 2): 100N/30P/60K kg/ha for maize, +MN adds 10Ca/5Mg/5S/3Zn kg/ha + trace B, +MA adds 10 t/ha manure (dry matter basis), no lime used at Pampaida
-# - grain yield is on 12.5% moisture basis per the publication
-# - plant_spacing/row_spacing/plot_area taken from the publication's trial design (constant, not in raw data)
-# - Adj_StoverYld labelled "t/ha" in the metadata but confirmed (vs TStoverYld, and TGrainYld_adj + Adj_StoverYld/1000 ~= TPlntBiom) to already be kg/ha; not converted further
-# - cob fresh weight (CobFW/SSCobFW/AdjCobFW.kg.ha.) skipped - overlaps with grain/stover already captured
-# - harvest_date not set - growth measurements only go to 70 days after planting; too early for maize harvest.
+## ISSUES
+# variety = "Oba Super 2" is hard-coded and absent from raw files; verify source.
+
+## NOTES
+# Join keys normalized due to inconsistent zero-padding in PlotID/FieldID across r3 and r4.
+# Season set to "first" from publication; r4$Season ("d1"/"d2"/"d3") is a field code.
+# Planting dates back-calculated from r3$Date_Mac minus r3$Period (period = 14); r3$Date is shifted +4 years.
+# Fertilizer N/P/K/Ca/Mg/S/Zn rates, manure amount, 12.5% yield moisture, spacing, and 25 m2 plot_area taken from Kihara et al. 2016 (Table 2).
+# Adj_StoverYld is already in kg/ha despite "t/ha" label in metadata; harvest_date unreported.
+
+## NOT PROCESSED
+# Cob fresh weight (CobFW/SSCobFW/AdjCobFW.kg.ha.) skipped as overlapping with grain/stover.
 
 carob_script <- function(path) {
   
@@ -41,10 +41,6 @@ to NPK (no lime treatment at Pampaida)."
       treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;OM_used",
       response_vars = "yield;dmy_residue;dmy_total",
       related_to = "soil:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.7910_DVN_C6DIIC",
-      notes = "Fertilizer N/P/K/Ca/Mg/S/Zn rates and manure amount per treatment code 
-      were not in the raw data; they were taken from the associated publication (Kihara et al. 2016, Table 2) for maize. 
-      Grain yield is on a 12.5% moisture basis per the publication. 
-      Planting date was back-calculated from measurement dates minus days-after-planting. LLM-review: [medium, other] The Kihara rates and moisture basis look documented. plot_area is stored as 25 square metres in the hectare field, fertilizer_type NPK is on the control, and variety Oba Super 2 is hard-coded.",
       carob_contributor = "Stella Muthoni",
       carob_date = "2026-06-30",
       carob_completion = 90,
@@ -175,7 +171,7 @@ to NPK (no lime treatment at Pampaida)."
     Mg_fertilizer = master$Mg_fertilizer,
     S_fertilizer = master$S_fertilizer,
     Zn_fertilizer = master$Zn_fertilizer,
-    fertilizer_type = "NPK",
+    fertilizer_type = ifelse(master$TRT.Code == "Control", NA, "NPK"),
     OM_used = master$TRT.Code == "NPK+Manure",
     OM_type = ifelse(master$TRT.Code == "NPK+Manure", "farmyard manure", NA),
     OM_amount = master$OM_amount,

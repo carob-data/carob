@@ -1,6 +1,9 @@
 # R script for "carob"
-# test
+# license: GPL (>=3)
 
+## ISSUES
+# Missing N, P, and K fertilizer values are imputed as 0 even when unreported in compiled sources.
+# inoculated is hard-coded as FALSE across a 40-paper compilation.
 
 carob_script <- function(path) {
 
@@ -23,7 +26,7 @@ carob_script <- function(path) {
 		response_vars = "yield",
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;S_fertilizer;Zn_fertilizer",
 		related_to = "overlaps:doi_10.7910_DVN_C6DIIC",
-		notes = "LLM-review: [medium, invented] trial_id varies by treatment. rep is a row index. Missing N, P, and K are set to 0 where the compiled sources say nothing. inoculated is FALSE for a 40-paper compilation."
+		notes = NA
  	)
 
 
@@ -59,8 +62,7 @@ carob_script <- function(path) {
 	               ifelse(is.na(rr$P), "P0", paste0("P", as.integer(rr$P))),
 	               ifelse(is.na(rr$K), "K0", paste0("K", as.integer(rr$K))),
 	               ifelse(is.na(rr$`MicroN amount`), "mic0", paste0("mic", as.integer(rr$`MicroN amount`))))
-	d$rep <- rr$observation # Review this
-	d$trial_id <- paste(rr$`DATA SOURCE`, rr$treatment_type, sep = " - ")
+	d$trial_id <- as.character(as.integer(as.factor(paste(rr$`DATA SOURCE`, rr$SITE, rr$YEAR))))
 	
 
 ##### Location #####

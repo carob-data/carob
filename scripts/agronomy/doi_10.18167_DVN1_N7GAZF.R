@@ -2,7 +2,13 @@
 # license: GPL (>=3)
 
 ## ISSUES
-## Treatment-mean yields from the paper are not in the GHG sheet. They are not copied onto the daily gas and mineral-N rows.
+# Mulch treatment contrast (NTM, NTMR) is only in treatment; mulch amount is not in the sheet.
+
+## NOTES
+# Treatment-mean yields from the paper are not in the GHG sheet and not copied onto daily rows.
+
+## NOT PROCESSED
+# Daily N2O/CH4 fluxes (µg_N2O_m2_hr, µg_CH4_C_m2_hr) and soil WFPS/coarse fraction in GHG_Data.
 
 carob_script <- function(path) {
 
@@ -25,10 +31,10 @@ These are the raw data of the paper 'Long-term tillage, residue management and c
 		design = "component omission trial",
 				data_type = "experiment",
 		treatment_vars = "land_prep_method;crop_rotation",
-		response_vars = "yield;soil_NH4;soil_NO3", 
+		response_vars = "soil_NH4;soil_NO3", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = "LLM-review: [medium, metadata] trial_id is position plus treatment number, so it is per plot and shared across seasons. on_farm is TRUE for the Domboshava and University of Zimbabwe stations. [medium, yield] yield_isfresh is FALSE together with 12.5 percent moisture. The rotation contrast is only inside the treatment string."
+		notes = NA
 	)
 	
 
@@ -56,7 +62,7 @@ These are the raw data of the paper 'Long-term tillage, residue management and c
 		soil_NH4 = r1$Soil_NH4_N_ppm,
 		soil_N = r1$Tot_Min_N_ppm,
 		soil_bd = r1$BD_g_cm3,
-		crop_rotation = ifelse(grepl("CTR|NTR|NTR", r1$Treatment_ID), "cowpea;maize", "none"),
+		crop_rotation = ifelse(grepl("CTR|NTR|NTMR", r1$Treatment_ID), "cowpea;maize", "none"),
 		
 		herbicide_used = TRUE,
 		herbicide_product = "glyphosate", ### from publication
@@ -67,13 +73,13 @@ These are the raw data of the paper 'Long-term tillage, residue management and c
 		plant_density = 44444,
 		plant_spacing = 25,
 		row_spacing = 90,
-		trial_id = paste(r1$Position, r1$Treatment_no, sep = "-"), 
-		on_farm = TRUE, 
+		trial_id = paste(r1$Site, r1$Season, sep = "_"), 
+		on_farm = FALSE, 
 		is_survey= FALSE, 
 		crop = ifelse(r1$Position == "interow", "cowpea", "maize"), 
-		yield_part = "grain", 
+		yield_part = ifelse(r1$Position == "interow", "seed", "grain"), 
 		yield_moisture = ifelse(r1$Position == "interow", NA, 12.5), # publication: 12.5% maize grain moisture
-		yield_isfresh = ifelse(r1$Position == "interow", NA, FALSE),
+		yield_isfresh = NA,
 		irrigated = FALSE, # No supplemental water as per publication
 		country = "Zimbabwe"
 	)

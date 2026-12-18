@@ -2,6 +2,13 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# Seedcotton yield (lb/ac) is reshaped with yield_part = "seed", though seedcotton includes both lint and seed.
+# Interrow/cover-crop dry weight (Figure 2a & 2b) is stored as cotton dmy_total.
+# Weed counts from June to October are averaged rather than kept in long format.
+# on_farm is TRUE for a USDA-ARS study in Florence, SC.
+
+## NOT PROCESSED
+# Sheets "Figures 4a, 4b & 5a, 5b" and "Figure 6a, 6b, 6c, & 6d" (thrips and clover population figures).
 
 
 
@@ -25,7 +32,7 @@ This is digital research data corresponding to a published manuscript, Using per
 		data_type = "experiment",
 		treatment_vars = "cover_crop",
 		response_vars = "yield", 
-		notes = "LLM-review: [medium, crop] Seedcotton in lb/ac is reshaped to yield_part seed. Seedcotton is not seed. Weed counts from June to October are averaged. Thrips and clover figures are commented out with no NOT PROCESSED note. season is kharif for South Carolina. trial_id is 1 for two years. on_farm is TRUE at a USDA station. Cover-crop dry weight is stored as the cotton row's total biomass.",
+		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-09-11",
 		carob_completion = 80,	
@@ -100,19 +107,19 @@ This is digital research data corresponding to a published manuscript, Using per
 	d <- merge(d, d4, by= c("year","treatment", "cover_crop", "rep", "plot_id"), all.x  = TRUE)
 	
 	d <- reshape(d, varying = c("yield_lint", "yield_seed"), v.names = "yield", timevar = "yield_part", times = c("lint", "seed"), direction = "long")
+	d$trial_id <- paste0("Florence_", d$year)
 	d$id <- d$year <- NULL
 
-	d$season <- "kharif"
+	d$season <- NULL
 	d$location <- "Florence"
 	d$country <- "United States"
 	d$crop <- "cotton"
 	d$geo_from_source <- FALSE
-	d$geo_source = "Goole Maps"
+	d$geo_source = "Google Maps"
 	d$latitude <-  34.1981
 	d$longitude <- -79.7697
 	d$is_survey <-  FALSE
 	d$on_farm <-  TRUE 
-	d$trial_id <-  "1"
 	d$yield_moisture <- NA 
 	d$irrigated <- NA  
 	d$harvest_date <-  NA

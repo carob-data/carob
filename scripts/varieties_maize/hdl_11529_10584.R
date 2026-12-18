@@ -2,21 +2,17 @@
 # license: GPL (>=3)
 
 
-## ISSUES
-# Celaya, Gto. (Set 1, Mexico) has no coordinates or elevation in -Locations.xls; assigned Celaya centroid (20.523 N, -100.816 W, geo_from_source = FALSE).
-# Celaya, Gto. (2) (Set 6, Mexico) prints 31°7' N, 30°48' W (Atlantic Ocean; matches Giza, Egypt 31°7' N, 30°48' E, 300 masl from 05CHTSY) and has no grain yield or harvest date; its 2005-03-20 planting date, ~55 d flowering, and A. flavus/tar spot/weevil traits resemble CIMMYT's Agua Fria screening nursery, but location is kept as Celaya, Gto. with Celaya coordinates and elevation set to NA.
-# Nueva Concepcion-Escuintla (Set 7, Guatemala) is absent from -Locations.xls (no coordinates, elevation, or dates); assigned Nueva Concepcion centroid (14.200 N, -91.300 W, geo_from_source = FALSE).
-
-## MISSING
-# on_farm, irrigated, N_fertilizer, P_fertilizer, K_fertilizer are not reported in the dataset.
-
 ## NOTES
+# missing: on_farm, irrigated, N_fertilizer, P_fertilizer, K_fertilizer are not reported in the dataset.
 # Variety means (including the 3 local checks per site) are in the 6 standard Results workbooks plus secondary-trait screening data in 05TTWSCWL6.xls (Set 6, without grain yield); grain yield (kg/ha) is standardized to 15% moisture per CIMMYT 2005 IMTP protocol (yield_moisture = 15).
 # Hybrid codes (CMT/CMS/CMTQ/CMSQ) for entries 1-27 come from the standard Results sheets and pedigrees from 05TTWSCWL6.xls, harmonized across all 7 sets by entry number; Set 6 checks (entries 28-30) keep their named resistant/susceptible check pedigrees while standard sets use Local Check-1 to Local Check-3.
 # " (2)" is stripped from Celaya, Gto. (2) (Set 6) in location while trial_id preserves set_no.
 # Endo. Hard (1-5, Set 8) and Text (1-5, Set 6) are stored in grain_texture; Ear Asp. is on a 1-9 scale in Set 13 and 1-5 in other sets.
 # Disease and pest scores are stored in the long table (Fluorescence in Set 6 is stenocarpella ear rot per matching 2005 CIMMYT screening coding; FAW in Set 15 is Spodoptera frugiperda per sheet comment).
 # Site-level crop season, soil texture, drought stress, and management flags come from the Agroecological Information block at the bottom of each standard Results sheet.
+# Celaya, Gto. (Set 1, Mexico) has no coordinates or elevation in -Locations.xls; assigned Celaya centroid (20.523 N, -100.816 W, geo_from_source = FALSE).
+# Celaya, Gto. (2) (Set 6, Mexico) prints 31°7' N, 30°48' W (Atlantic Ocean; matches Giza, Egypt 31°7' N, 30°48' E, 300 masl from 05CHTSY) and has no grain yield or harvest date; its 2005-03-20 planting date, ~55 d flowering, and A. flavus/tar spot/weevil traits resemble CIMMYT's Agua Fria screening nursery, but location is kept as Celaya, Gto. with Celaya coordinates and elevation set to NA.
+# Nueva Concepcion-Escuintla (Set 7, Guatemala) is absent from -Locations.xls (no coordinates, elevation, or dates); assigned Nueva Concepcion centroid (14.200 N, -91.300 W, geo_from_source = FALSE).
 
 ## NOT PROCESSED
 # 05TTWSCWL-Combined.xls: across-site summary repeating location means.

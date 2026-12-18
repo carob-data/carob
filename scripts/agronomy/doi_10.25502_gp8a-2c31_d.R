@@ -2,8 +2,11 @@
 # license: GPL (>=3)
 
 ## ISSUES
-## added varible IPAR = intercepted photosynthetic active radiation
-#### location is confusing the dataset discription only mentions one study site, yet location data inside mentions two sites which are located in two different states
+# Dataset description mentions only Kano State, yet location data includes both Bayero University (Kano) and Zaria (Kaduna).
+# Verify whether Zaria was an on-station or on-farm trial (on_farm set to NA for Zaria).
+
+## NOTES
+# Added non-terminag variable IPAR (intercepted photosynthetically active radiation).
 
 carob_script <- function(path) {
 
@@ -25,12 +28,12 @@ A 5-year development project titled; Kano State Agro-Pastoral Development Projec
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "N_fertilizer",
-		response_vars = "yield;flowering_days;maturity_days;harvest_index", 
+		response_vars = "yield;silking_days;maturity_days;harvest_index", 
 		carob_contributor = "Illiana Kwenda",
 		carob_date = "2026-09-25",
 		carob_completion = 90,	
 		carob_effort = 5,
-		notes = "LLM-review: [low, metadata] trial_id is 1 for both Bayero University and Zaria. Grain moisture of about 10-19 percent is read and then yield_moisture is overwritten with NA. Flowering days is days to 50 percent silking. on_farm is TRUE for the university site."
+		notes = NA
 	)
 	
 	f1 <- ff[basename(ff) == "data_dictionary.csv"]
@@ -49,7 +52,7 @@ A 5-year development project titled; Kano State Agro-Pastoral Development Projec
 	  #treatment = r2$ID,
 	  plant_height = r2$PLHT,
 	  maturity_days = r2$maturity,
-	  flowering_days = r2$DYSK50,
+	  silking_days = r2$DYSK50,
 	  yield_moisture = r2$MC,
 	  harvest_index = r2$HI,
 	  rep = r2$rep,
@@ -63,9 +66,9 @@ A 5-year development project titled; Kano State Agro-Pastoral Development Projec
 	
 	d$location[d$location == "Buk"] <- "Bayero University"		
 	d$harvest_date <- NA
-	d$trial_id <- "1"
+	d$trial_id <- ifelse(is.na(d$planting_date), d$location, paste0(d$location, "_", substr(d$planting_date, 1, 4)))
 	
-	d$on_farm <- TRUE
+	d$on_farm <- ifelse(d$location == "Bayero University", FALSE, NA)
 	d$is_survey <- FALSE 
 	d$irrigated <- NA	
 
@@ -88,8 +91,6 @@ A 5-year development project titled; Kano State Agro-Pastoral Development Projec
    d$fertilizer_type <- NA
    
    d$yield_part <- "grain"
-   d$yield_moisture <- as.numeric(NA)
-   d$yield_isfresh <- TRUE
    
 	carobiner::write_files(path, meta, d)
 }

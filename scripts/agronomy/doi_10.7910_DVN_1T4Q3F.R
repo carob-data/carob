@@ -1,4 +1,8 @@
 # R script for "carob"
+# license: GPL (>=3)
+
+## ISSUES
+# Urea rate after groundnut (50 kg/ha) is applied to all rows because raw data do not identify any maize-maize plots (which received 100 kg/ha).
 
 carob_script <- function(path) {
 
@@ -24,7 +28,7 @@ This dataset is generated from maize response trials (legume/maize rotation syst
 		carob_date="2024-02-22",
 		carob_modified_by="Siyabusa Mkuhlani",
 		carob_last_modified = "2024-07-31",
-		notes = "LLM-review: [medium, fertilizer] The urea-after-groundnut rate is applied to all rows, including the maize-maize rate the comment says was 100 kg."
+		notes = NA
 	)
 	f0 <- ff[basename(ff) == "Linthipe_Dedza_MaizeResopnsetoGroundnut_2019_2020.csv"]
 	f1 <- ff[basename(ff) == "Mtubwi_Machinga_MaizeResopnsetoGroundnut_2019_2020.csv"]

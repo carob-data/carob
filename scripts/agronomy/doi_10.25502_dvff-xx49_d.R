@@ -3,10 +3,9 @@
 
 ## ISSUES
 # No location below country level exists in the source.
-# All rows have missing longitude and latitude coordinates.
+# All rows have missing longitude and latitude coordinates (geo_from_source is NA).
 # No planting_date in the source - only HarvestDate is available.
 # Root fresh weights are kilograms per plot and plot area is not in the file, so yield was not computed.
-#
 
 carob_script <- function(path) {
 
@@ -32,7 +31,7 @@ ACAI is a 5 year Bill & Melinda Gates Foundation funded project in 5 countries i
 		carob_date = "2026-07-17",
 		carob_completion = 80,	
 		carob_effort = 8,
-		notes = "LLM-review: [medium, crop] fertilizer_type is an empty string for the control. Maize rows are then labelled yield_part roots. geo_from_source is NA."
+		notes = NA
 	)
 	
 
@@ -94,7 +93,7 @@ ACAI is a 5 year Bill & Melinda Gates Foundation funded project in 5 countries i
 	d$longitude <- NA
 	d$latitude <- NA
 	d$geo_from_source <- NA
-	d$yield_part <- "roots"
+	d$yield_part <- ifelse(d$crop == "maize", "grain", "roots")
 	d$yield_moisture <- as.numeric(NA)
 	d$yield_isfresh <- TRUE
 	

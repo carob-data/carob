@@ -1,4 +1,11 @@
 # R script for "carob"
+# license: GPL (>=3)
+
+## ISSUES
+# Rows with yield <= 0 are dropped.
+# planting_date is hard-coded as "2012" across seasons up to 2016/17.
+# inoculated = FALSE is hard-coded without a documented source.
+# Treatment variable farmer_category (mother/baby/control) is dropped.
 
 carob_script <- function(path) {
    
@@ -12,13 +19,12 @@ carob_script <- function(path) {
       data_organization = "MSU",
       publication=NA, 
       project= "AfricaRISING",
-      data_type= "experiment", 
+      data_type= "on-farm experiment", 
       response_vars= "yield", 
       treatment_vars = "variety", 
       carob_contributor= "Cedric Ngakou", 
       carob_effort = NA,
-      carob_date="2024-08-18",
-      notes = "treatment farmer_category (mother/baby/control) not considered LLM-review: [medium, dropped] Rows with yield not above 0 are dropped. planting_date is 2012 for seasons through 2016/17. inoculated is FALSE with no source. Mother and baby on-farm demos are data_type experiment."
+      carob_date="2024-08-18"
    )
    
    ### process legume yield file
@@ -63,7 +69,7 @@ carob_script <- function(path) {
    d$on_farm <- TRUE
    d$is_survey <- FALSE
    d$inoculated <- FALSE
-   d$yield_part <- "grain"
+   d$yield_part <- ifelse(d$crop %in% c("soybean", "bambara groundnut", "common bean", "groundnut", "cowpea", "pigeon pea"), "seed", "grain")
    d$geo_from_source <- FALSE
    d$planting_date <- "2012"
    

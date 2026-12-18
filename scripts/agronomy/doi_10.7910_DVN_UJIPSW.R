@@ -1,13 +1,13 @@
 # R script for "carob"
 
-## EGB
-# Related to scripts/fertilizer/doi_10.7910_DVN_1A6WMD.R
+## ISSUES
+# Crop rotation treatments are not captured as an explicit column; paper suggests four years.
+# Soil properties from Table 1 of the publication are not yet added.
+# irrigated is set to FALSE without source confirmation.
+# Verify whether pigeon pea vs groundnut yield assignment in d2 matches the publication.
 
-# need to add soil properties from 
-# Table 1. Chemical and physical soil properties at six sites
-
-# this is a crop rotation experiment but that is not captured.
-# the paper also suggests that there are four years
+## NOTES
+# Related to scripts/fertilizer/doi_10.7910_DVN_1A6WMD.R.
 
 carob_script <- function(path) {
 
@@ -36,9 +36,9 @@ carob_script <- function(path) {
 		carob_contributor= "Eduardo Garcia Bendito",
 		carob_effort = NA,
 		carob_date="2024-05-07",
-		treatment_vars=NA, 
+		treatment_vars = "N_fertilizer;P_fertilizer;intercrops", 
 		response_vars = "yield",
-		notes = "LLM-review: [medium, treatment] treatment_vars is NA although six cropping systems and fertilizer rates are clear treatments. irrigated is FALSE."
+		notes = NA
 	)
 	
 	f1 <- ff[basename(ff) == "Old design_maize yields.csv"]

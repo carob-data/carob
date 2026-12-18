@@ -2,8 +2,11 @@
 # license: GPL (>=3)
 
 ## ISSUES
-#1. new crop added
-#2.new variables added
+# OM_amount (4000) and residue_prevcrop (2000) have no cited source.
+# Non-standard crop (tephrosia) and GHG flux variables (flux_CH4, flux_CO2, flux_N2O).
+
+## NOTES
+# Yield and planting/harvest dates are not reported in this GHG flux dataset.
 
 carob_script <- function(path) {
 
@@ -23,13 +26,13 @@ Four seasons of N2O and CO2 emission from four selected treatments of CIAT's lon
 		project = NA,
 		carob_date = "2026-07-19",
 		design = "split–split–split plot",
-		data_type = NA,
+		data_type = "experiment",
 		treatment_vars = "N_fertilizer;P_fertilizer;OM_used;residue_prevcrop_used;crop_rotation",
 		response_vars = "flux_CH4;flux_N2O;flux_CO2", 
 		carob_contributor = "Blessing Dzuda",
 		carob_completion = 100,	
 		carob_effort = 6,
-		notes = "LLM-review: [medium, metadata] data_type is NA. yield, moisture, and dates are all-NA columns. trial_id is admin area plus plot. Organic matter 4000 and previous residue 2000 have no source."
+		notes = NA
 	)
 	
 
@@ -47,11 +50,6 @@ Four seasons of N2O and CO2 emission from four selected treatments of CIAT's lon
 	  geo_source="GADM 4.1, adm3",
 	  plot_id=as.character(r$Plot),
 	  crop="maize",
-	  yield_part="grain",
-	  yield=as.numeric(NA),
-	  yield_moisture=as.numeric(NA),
-	  yield_isfresh=NA,
-	  planting_date=NA,
 	  rep=r$Rep.,
 	  #treatment=r$Treatm.,numeric codes not defined, silencing the column
 	  crop_rotation=r$Rotation,
@@ -61,7 +59,7 @@ Four seasons of N2O and CO2 emission from four selected treatments of CIAT's lon
 	)
 	
 	d$date <- as.character(as.Date(r$Date, format = "%d-%b-%y"))
-	d$trial_id <- paste(d$adm3,d$plot_id,sep = "_")
+	d$trial_id <- paste0("INM3_", substr(d$date, 1, 4))
 	d$OM_used <- r$FYM=="Plus FYM"
 	d$OM_type[d$OM_used==TRUE] <- "farmyard manure"
 	d$OM_amount[d$OM_type=="farmyard manure"] <- 4000
@@ -86,7 +84,6 @@ Four seasons of N2O and CO2 emission from four selected treatments of CIAT's lon
 	d$is_survey <- FALSE
   d$irrigated <- FALSE
   d$geo_from_source <- FALSE
-  d$harvest_date <- NA
   
 	carobiner::write_files(path, meta, d)
 	

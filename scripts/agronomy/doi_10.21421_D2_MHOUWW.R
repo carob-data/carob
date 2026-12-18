@@ -1,7 +1,9 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 ## ISSUES
 # The workbook has no harvest date. 2018-03-20 is the end of the Dataverse time period and collection period.
+# Pigeonpea intercrop varieties (long, medium, short duration) are collapsed to "pigeon pea" vs "none".
 
 
 carob_script <- function(path) {
@@ -22,7 +24,7 @@ carob_script <- function(path) {
 		carob_contributor = "Cedric Ngakou", 
 		carob_effort = NA,
 		carob_date = "2024-08-27",
-		notes = "LLM-review: [medium, crop] The pigeonpea variety comparison is reduced to pigeon pea versus none. yield_part is grain for groundnut. adm1 is Central Region, which is not the GADM name."
+		notes = NA
 	)
 
 	f <- ff[grep(".xlsx", basename(ff))]
@@ -61,8 +63,7 @@ carob_script <- function(path) {
     d$plot_nr <- NULL
 		
 	d$country <- "Malawi"
-	d$adm1 <- "Central Region"
-	d$adm2 <- "Lilongwe"  
+	d$adm1 <- "Lilongwe"
 	d$longitude <- 33.6538127
 	d$latitude <- -13.9788154
 	d$geo_from_source <- FALSE
@@ -73,7 +74,7 @@ carob_script <- function(path) {
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 	d$inoculated <- FALSE
-	d$yield_part <- "grain"
+	d$yield_part <- "seed"
 
 	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
 

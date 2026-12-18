@@ -3,6 +3,10 @@
 
 ## ISSUES
 
+## NOTES
+# CA maize yield is shared across lablab and vetch intercrops; intercrops is left NA on maize rows.
+# Fertilizer rates and planting/harvest dates are not reported in the dataset (stored as NA).
+
 
 carob_script <- function(path) {
 
@@ -26,7 +30,7 @@ Effect of intercropping forages with maize in conventional tillage and conservat
 		data_type = "experiment",
 		treatment_vars = "intercrops;land_prep_method",
 		response_vars = "yield", 
-		notes = "LLM-review: [medium, crop] All maize rows get intercrops lablab even where the companion was vetch. N, P, K, and the dates are all-NA placeholder columns.",
+		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-09-27",
 		carob_completion = 100,	

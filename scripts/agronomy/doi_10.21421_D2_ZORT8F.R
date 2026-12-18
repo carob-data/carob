@@ -1,8 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-
+## NOTES
+# Coordinates assigned from Google Maps or GADM adm2 centroids (geo_from_source = FALSE).
 
 carob_script <- function(path) {
 
@@ -25,10 +25,10 @@ Experiment location on Google Maps-Federal University of Technology Akure(FUTA)
 		publication = NA,
 		project = "AT ASP-1",
 		design = NA,
-		data_type = NA,
+		data_type = "on-farm experiment",
 		treatment_vars = "seed_treatment;variety",
 		response_vars = "yield", 
-		notes = "LLM-review: [medium, metadata] data_type is NA, and trial_id is the processing zone, so every community in a zone shares one id.",
+		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-09-30",
 		carob_completion = 100,	
@@ -50,7 +50,7 @@ Experiment location on Google Maps-Federal University of Technology Akure(FUTA)
 		treatment = r1$Treatment,
 		seed_treatment = tolower(r1$Treatment),
 		yield = r1$GHvYld_C_kgha,
-		trial_id = r1$SCPZ,
+		trial_id = paste(r1$SCPZ, carobiner::fix_name(r1$Community, "title"), sep = "_"),
 		country = "Nigeria",
 		crop = "sorghum",
 		planting_date = "2016"

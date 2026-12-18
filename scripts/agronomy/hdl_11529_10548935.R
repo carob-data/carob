@@ -1,5 +1,11 @@
 # R script for "carob"
 
+## ISSUES
+# Rows with missing yield are dropped.
+
+## NOTES
+# N, P, and K fertilizer rates are not reported in the dataset (stored as NA).
+
 carob_script <- function(path) {
 
 "Six seed treatments were tested for 2 growing cycles (summer of 2021 and 2022) in a field experiment with maize (Zea mays L.) and barley (Hordeum vulgare L.) under conservation agriculture in the Mexican highlands, at CIMMYT’s experiment station of El Batán Texcoco, the State of Mexico, Mexico. The experiment was a randomized complete block design with 3 replicates, with separate areas for maize and barley. The six seed treatments included a negative control, a chemical seed treatment (different for maize and barley, depending on common practices in the area), Trichoderma, Metarhizium, a commercial mixture of plant growth promoting rhizobacteria, and a combination of Trichoderma and Metarhizium. Soil and root samples were taken at two and three sampling times during the 2021 crop cycle for barley and maize, respectively. Yield and yield components were determined at the end of the crop cycle in 2021 and 2022. The soil and root samples were used to measure root growth (root biomass per core), root colonization with mycorrhizal fungi, root infection with pathogens (Polymyxa, Pythium, Microdochium), soil microbial communities in terms of biomarker fatty acids, and ecological guilds of soil nematodes (Bacterivores, fungivores, plant parasitic and predators). (2023-08-01)"
@@ -19,7 +25,7 @@ carob_script <- function(path) {
 		carob_contributor = "Blessing Dzuda",
 		carob_effort = NA,
 		carob_date = "2024-05-21",
-		notes = "LLM-review: [medium, dropped] Rows with missing yield are dropped, and N, P, and K are then set to NA."
+		notes = NA
 	)
 
 	f <- ff[basename(ff) == "DAT-BV234-Database-2021-2022-Micro and yield.xlsx"]

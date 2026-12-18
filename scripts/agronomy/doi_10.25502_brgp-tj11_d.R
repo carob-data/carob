@@ -1,11 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-
-## Treatment
-  # - combinations of whole tubers and minisetts and three tuber-size 
-  
+## NOTES
+# Six treatments combine whole tubers vs minisetts with three tuber-size classes.
 
 
 carob_script <- function(path) {
@@ -25,11 +22,11 @@ An experiment was conducted to investigate the effects of using whole tubers ver
 		data_organization = "IITA",
 		publication = NA,
 		project = NA,
-		design = NA,
+		design = "RCBD",
 		data_type = "experiment",
 		treatment_vars = "seed_treatment",
 		response_vars = "yield", 
-		notes = "LLM-review: [medium, metadata] trial_id is 1 or 2 according to whole-tuber versus minisett, so the id is the treatment. The abstract says RCBD, but design is NA. on_farm is TRUE for an Abuja station trial. A metadata file is read and unused.",
+		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-08-24",
 		carob_completion = 100,	
@@ -38,10 +35,8 @@ An experiment was conducted to investigate the effects of using whole tubers ver
 	
 
 	f1 <- ff[basename(ff) == "cut-vs-whole-trial-yiifswa_abj_data.csv"]
-	f2 <- ff[basename(ff) == "metadata_cut_whole_trials.csv"]
 
 	r1 <- read.csv(f1)
-	r2 <- read.csv(f2)
 
 #### process
 	
@@ -64,12 +59,12 @@ An experiment was conducted to investigate the effects of using whole tubers ver
 	  severity_scale ="1-5",
 	  crop = "yam",
 	  country = "Nigeria",
-	  trial_id = ifelse(grepl("Whole", r1$SettType), "1", "2")
+	  trial_id = paste(r1$Loc, r1$YearFull, sep = "_")
 	)
 	
 	
 	d$is_survey <- FALSE
-	d$on_farm <- TRUE
+	d$on_farm <- FALSE
 	d$yield_moisture <- NA
 	d$yield_isfresh <- NA
 	d$yield_part <- "tubers"

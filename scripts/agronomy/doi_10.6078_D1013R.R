@@ -1,6 +1,15 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## ISSUES
+# Main experimental contrast is cover crop vs fallow, but treatment_vars lists N, P, and land_prep_method.
+# on_farm is set to TRUE for every study in this compilation.
+# Locations not matched in country lookup fall back to the raw location string in country.
+# Rows missing coordinates or crop are dropped.
+
+## NOT PROCESSED
+# Encyclo.csv (no useful data for Carob).
+
 carob_script <- function(path) {
    
 "Cropland management practices that restore soil organic carbon (SOC) are increasingly presented as climate solutions that also enhance yields. But how often these benefits align at the farm level — the scale of farmers’ decision-making — remains uncertain. We examined concurrent SOC and yield responses to cover cropping, including their direct connection, with a global meta-analysis. Cover cropping simultaneously increased yields and SOC in 59.7% of 434 paired observations. Increases in SOC helped increase crop yields in soils with initial SOC concentrations below 11.6 g kg-1; for example, a change from 5 g kg-1 to 6 g kg-1 increased yields by 2.4%. These yield benefits of SOC did not decline as nitrogen inputs increased or when legume cover crops were used, suggesting fertility inputs cannot substitute for SOC effects. Integrating legume cover crops into systems with simplified rotations or with nitrogen inputs < 157 kg N ha-1 season-1 led to the largest yield increases (up to 24.3%), with legumes also increasing SOC more than non-legumes (up to 1.5 g C kg-1). By simultaneously increasing yields and SOC, targeting cover crops on low carbon soils is an opportunity to benefit both food security and climate."
@@ -20,8 +29,7 @@ carob_script <- function(path) {
          carob_contributor= "Cedric Ngakou", 
          carob_effort = NA,
          carob_date="2025-06-02",
-         carob_completion=75,
-         notes="The Encyclo.csv file has not been processed as it does not contain useful information. LLM-review: [medium, treatment] The contrast is cover crop versus fallow, but treatment_vars are N, P, and tillage. plot_area stores hectares in an m2 column. No-till becomes minimum tillage. Soil organic carbon and total N stay in g/kg. yield_part is none. on_farm is TRUE for every study. Locations that miss the country list are stored as the country name. Rows with no coordinates and rows with no crop are deleted."
+         carob_completion=75
    )
    
    f1 <- ff[basename(ff) == "study.csv"]
@@ -162,7 +170,9 @@ carob_script <- function(path) {
    
    #### long records 
    ds <- reshape(ds, direction="long", varying =list(mns, dph) , v.names=c("value", "depth"), timevar="step")
-   ds$variable <- c(rep("soil_SOC",3), rep("soil_NO3", 2), rep("soil_NH4", 2), rep("soil_N", 2))[ds$step]
+   ds$variable <- c(rep("soil_SOC",3), rep("soil_NO3", 2), rep("soil_NH4", 2), rep("soil_N_total", 2))[ds$step]
+   ds$value[ds$variable == "soil_SOC"] <- ds$value[ds$variable == "soil_SOC"] / 10 # g/kg -> %
+   ds$value[ds$variable == "soil_N_total"] <- ds$value[ds$variable == "soil_N_total"] * 1000 # g/kg -> mg/kg
    ds <- na.omit(ds)
    ds$step <- ds$id <- NULL
    depth <- do.call(rbind, lapply(strsplit(ds$depth, "_"), \(x) as.numeric(x[1:2])))
@@ -186,7 +196,7 @@ carob_script <- function(path) {
    #P <- gsub("zucchini", "zucchini", P)
    d$crop <- P
    
-   d$land_prep_method <- ifelse(grepl("No-Till", d$land_prep_method), "minimum tillage", 
+   d$land_prep_method <- ifelse(grepl("No-Till", d$land_prep_method), "none", 
                          ifelse(grepl("Strip-Till", d$land_prep_method), "strip tillage", 
                          ifelse(grepl("Standard|Chisel", d$land_prep_method), "tillage",
                          ifelse(grepl("Reduced", d$land_prep_method), "reduced tillage",
@@ -218,7 +228,16 @@ carob_script <- function(path) {
    d$K_fertilizer <- as.numeric(NA) 
    d$on_farm <- TRUE 
    d$is_survey <- FALSE 
-   d$yield_part <- "none"
+   yp <- c(
+      apple = "fruit", barley = "grain", cassava = "roots", chickpea = "seed",
+      "common bean" = "seed", cotton = "lint", cucumber = "fruit", grape = "fruit",
+      jicama = "roots", lettuce = "leaves", maize = "grain", mustard = "seed",
+      onion = "bulbs", pea = "seed", pepper = "fruit", pomegranate = "fruit",
+      potato = "tubers", rice = "grain", sorghum = "grain", soybean = "seed",
+      sugarcane = "stems", sunflower = "seed", sweetpotato = "roots", tomato = "fruit",
+      wheat = "grain", zucchini = "fruit"
+   )
+   d$yield_part <- unname(yp[d$crop])
    
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
