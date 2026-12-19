@@ -23,8 +23,7 @@ issues <- "
 		carob_date="2023-09-17",
 		carob_modified_by = "Effie Ochieng'",
 		treatment_vars = NA,
-		response_vars = "yield",
-		notes = NA
+		response_vars = "yield"
 	)
 
  # path <- ("C:/carob/wd/data/raw/maize_trials")

@@ -28,7 +28,6 @@ notes <- "
 		response_vars = "emission_N2O;emission_CO2", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
-		notes = NA,
 		carob_effort = 1
 	)
 	

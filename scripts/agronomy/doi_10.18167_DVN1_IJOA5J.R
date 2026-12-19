@@ -50,8 +50,7 @@ notes <- "
 		carob_contributor = "Effie Ochieng'",
 		carob_date = "2023-10-23",
 		carob_LLM = "Cursor Grok 4.7",
-		carob_effort = NA,
-		notes = NA
+		carob_effort = NA
 	)
 
 	f <- ff[basename(ff) == "Namatsheve_et_al_Dataset.xlsx"]

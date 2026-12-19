@@ -23,8 +23,7 @@ notes <- "
 		project=NA,
 		response_vars = "yield",
 		treatment_vars = "N_fertilizer;K_fertilizer;P_fertilizer;Zn_fertilizer;S_fertilizer;Ca_fertilizer;Mg_fertilizer",
-		related_to = "soil:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.7910_DVN_C6DIIC",
-		notes = NA
+		related_to = "soil:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.7910_DVN_C6DIIC"
 	)
 	
 	f1 <- ff[tolower(basename(ff)) == "koloko_dt2009_field.csv"] # get Field dataset 

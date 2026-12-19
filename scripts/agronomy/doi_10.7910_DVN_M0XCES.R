@@ -40,8 +40,7 @@ notes <- "
       response_vars= "yield;fwy_residue",
       carob_effort = NA,
       carob_date="2024-05-14", 
-      data_type="experiment",
-      notes = NA
+      data_type="experiment"
    )
    
    ### yield data 

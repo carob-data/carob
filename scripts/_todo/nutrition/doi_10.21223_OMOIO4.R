@@ -30,7 +30,7 @@ Dataset for: Efecto de una barra nutricional NUTRIBARRA ANDINA en el control de 
 		carob_effort = 0,
 		carob_contributor = "Your Name",
 		carob_date = "202?-??-??",
-		notes = "",
+		notes = ""
 		
 	)
 

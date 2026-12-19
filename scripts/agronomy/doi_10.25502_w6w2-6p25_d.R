@@ -29,8 +29,7 @@ issues <- "
 		treatment_vars = "Zn_fertilizer;Fe_fertilizer;N_fertilizer;K_fertilizer;P_fertilizer",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 100,	
-		notes = NA
+		carob_completion = 100	
 	)
 	
 

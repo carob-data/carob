@@ -23,8 +23,7 @@ issues <- "
 		carob_effort = NA,
 		carob_date="2024-04-25",
 		response_vars = "yield",
-		treatment_vars = "land_prep_method",
-		notes = NA
+		treatment_vars = "land_prep_method"
 	)
   
  

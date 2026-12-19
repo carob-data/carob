@@ -26,7 +26,6 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "seed_treatment",
 		response_vars = "yield", 
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-08-24",
 		carob_completion = 100,	

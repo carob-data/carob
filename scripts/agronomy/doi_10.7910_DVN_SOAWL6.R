@@ -18,8 +18,7 @@ carob_script <- function(path) {
 		treatment_vars="N_fertilizer;P_fertilizer;K_fertilizer;Zn_fertilizer;Fe_fertilizer",
 		carob_contributor="Fredy Chimire",
 		carob_effort = NA,
-		carob_date="2024-02-24",
-		notes = NA
+		carob_date="2024-02-24"
 	)
 
 	f <- ff[basename(ff) == "02a. Maize data for meta_analysis_updated.txt"]

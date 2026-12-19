@@ -30,8 +30,7 @@ issues <- "
 		treatment_vars = "variety;N_fertilizer;P_fertilizer;K_fertilizer",
 		response_vars = "yield", 
 		carob_contributor = "Blessing Dzuda",
-		carob_completion = 100,	
-		notes = NA
+		carob_completion = 100	
 	)
 	
 	f <- ff[basename(ff) == "data.xls"]

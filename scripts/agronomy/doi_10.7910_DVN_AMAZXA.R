@@ -46,8 +46,7 @@ issues <- "
 		treatment_vars = "P_fertilizer; variety",
 		response_vars = "yield", 
 		carob_contributor = "Robert Hijmans",
-		carob_completion = 0,
-		notes = NA
+		carob_completion = 0
 	)
 	
 	f1 <- ff[basename(ff) == "216077_supplementary-materials_datasheets_1.xlsx"]

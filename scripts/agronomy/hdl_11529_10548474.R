@@ -26,7 +26,6 @@ issues <- "
 		carob_contributor = "Blessing Dzuda",
 		carob_effort = NA,
 		carob_date = "2025-09-22",
-		notes = NA, 
 		design = NA)
 	
 	f <- ff[basename(ff) == "PUB-201-GxT-Database-2010-2015.xlsx"]

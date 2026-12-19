@@ -39,7 +39,6 @@ issues <- "
 		data_type = "experiment",
 		treatment_vars = "planting_date;plant_density",
 		response_vars = "yield;dmy_total",
-		notes = NA,
 		carob_contributor = "Mitchelle Njukuya",
 		carob_date = "2026-10-19",
 		carob_completion = 60,

@@ -32,8 +32,7 @@ notes <- "
 		carob_modified_by = "Eduardo Garcia Bendito",
 		carob_last_modified = "2024-03-07",
 		response_vars = "yield",
-		treatment_vars = "land_prep_method;mulch;crop_rotation",
-		notes = NA
+		treatment_vars = "land_prep_method;mulch;crop_rotation"
 	)
   
 	f <- ff[basename(ff) == "Shumba_et_al_Raw_data_SOC_paper_vf.xlsx"]

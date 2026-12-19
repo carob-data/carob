@@ -26,7 +26,6 @@ issues <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "intercrops;intercrop_fraction;intercrop_type",
 		response_vars = "yield", 
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-08-07",
 		carob_completion = 100,	

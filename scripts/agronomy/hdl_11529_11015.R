@@ -29,7 +29,6 @@ issues <- "
 		carob_contributor = "Mitchelle Njukuya",
 		carob_effort = NA,
 		carob_date = "2025-07-31",
-		notes = NA,
 		design = NA
 	)
 	

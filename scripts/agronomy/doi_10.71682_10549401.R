@@ -40,8 +40,7 @@ issues <- "
    	treatment_vars = "lime",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 100,	
-		notes = NA
+		carob_completion = 100	
 	)
 	
 

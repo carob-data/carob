@@ -25,8 +25,7 @@ issues <- "
 		response_vars = "yield; dmy_total",
 		carob_effort = NA,
 		carob_date = "2024-05-03",
-		carob_last_modified = "2024-07-31",
-		notes = NA
+		carob_last_modified = "2024-07-31"
 	)
 
 

@@ -38,8 +38,7 @@ notes <- "
 	carob_completion = 90,
 	carob_effort = 7,
 	carob_contributor = "Blessing Dzuda",
-	carob_date = "2026-07-14",
-	notes = NA
+	carob_date = "2026-07-14"
   )
 
   ## read data 

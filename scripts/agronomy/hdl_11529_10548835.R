@@ -21,8 +21,7 @@ notes <- "
 		treatment_vars = "land_prep_method", 
 		carob_contributor = "Blessing Dzuda",
 		carob_effort = NA,
-		carob_date = "2024-07-02",
-		notes = NA
+		carob_date = "2024-07-02"
 	)
 	
 	f <- ff[basename(ff) == "DATA 2006 - 2017.xlsx"]

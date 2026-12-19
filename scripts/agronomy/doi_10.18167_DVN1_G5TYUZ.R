@@ -55,7 +55,6 @@ notes <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "variety;intercrops;planting_date;N_fertilizer;P_fertilizer;K_fertilizer",
 		response_vars = "yield;dmy_total;N_fixation;Ndfa_;crop_N;LAI;soil_SWC",
-		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_LLM = "Claude Opus 5.5 (merged from 2 drafts)",
 		carob_date = "2026-11-24",

@@ -33,7 +33,6 @@ notes <- "
 		data_type = "compilation",
 		treatment_vars = "N_fertilizer;N_organic;irrigated;land_prep_method;cover_crop",
 		response_vars = "yield;emission_N2O", 
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-11-07",
 		carob_completion = 100,	

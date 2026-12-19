@@ -30,8 +30,7 @@ issues <- "
 		carob_contributor = "Premrose Masunungure",
 		carob_date = "2026-09-17",
 		carob_completion = 90,	
-		carob_effort = 5,
-		notes = NA
+		carob_effort = 5
 	)
 	
 

@@ -51,7 +51,6 @@ notes <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "lime",
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = "Robert Hijmans",
 		carob_LLM = "Cursor Grok 4.6",
 		carob_date = "2026-10-15",

@@ -31,7 +31,6 @@ notes <- "
 		carob_contributor = "Mitchelle Njukuya",
 		carob_effort = NA,
 		carob_date = "2024-11-29",
-		notes = NA,
 		design = "RCBD"
 	)
 	

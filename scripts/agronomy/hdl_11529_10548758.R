@@ -36,7 +36,6 @@ issues <- "
 		data_type = "experiment",
 		treatment_vars = "land_prep_method;planting_method",
 		response_vars = "soil_MBC;soil_SOC", 
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
 		carob_effort = 3

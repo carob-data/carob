@@ -23,8 +23,7 @@ issues <- "
 		data_type="experiment",
 		response_vars = "yield",
 		treatment_vars = "land_prep_method;N_fertilizer",
-		project=NA,
-		notes = NA
+		project=NA
 	)
 	
 	
@@ -86,7 +85,7 @@ issues <- "
 	## RH: this is the seeding method
 	## d$irrigated <- ifelse(d$IRR == 1 , "Dry seeding", "Wet seeding")
 	d$irrigated <- TRUE
-	d$land_prep_method <- ifelse(d$TIL == 1 , "Permanent beds", "Conventionally tilled beds")
+	d$land_prep_method <- ifelse(d$TIL == 1 , "permanent beds", "conventional tilled beds")
 	d$plant_density <- d$`PLANTS/m² Emerg`*10000 # Conversion m2 to ha
 	
 	# process file(s)
@@ -100,8 +99,7 @@ issues <- "
 	d$yield_part <- "grain"
 	d$geo_from_source <- TRUE
 	d <- d[!is.na(d$yield), ]
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_moisture <- 12
 
 	carobiner::write_files(meta, d, path=path, issues=issues)
 	

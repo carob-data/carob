@@ -36,8 +36,7 @@ notes <- "
 		treatment_vars = "N_fertilizer;mulch",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 100,	
-		notes = NA
+		carob_completion = 100	
 	)
 	
 

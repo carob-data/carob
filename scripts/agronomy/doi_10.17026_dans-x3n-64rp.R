@@ -84,7 +84,6 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "compost_amount",
 		response_vars = "yield;yield_marketable;yield_dry;fwy_residue;dmy_residue;soil_SOM;soil_N_min_total;water_NO3",
-		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_LLM = "Claude Opus 5.5",
 		carob_date = "2026-12-03",

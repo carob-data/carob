@@ -26,7 +26,6 @@ issues <- "
 		data_type = "experiment",
 		treatment_vars = "inoculated;N_organic;P_fertilizer;N_fertilizer",
 		response_vars = "yield;nodule_weight", 
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-08-04",
 		carob_completion = 100,	

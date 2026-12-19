@@ -26,7 +26,6 @@ issues <- "
 		data_type = "experiment",
 		treatment_vars = "crop_rotation;land_prep_method",
 		response_vars = "yield", 
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-07-07",
 		carob_completion = 80,	

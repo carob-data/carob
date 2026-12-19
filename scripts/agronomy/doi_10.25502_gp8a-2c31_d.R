@@ -34,8 +34,7 @@ notes <- "
 		carob_contributor = "Illiana Kwenda",
 		carob_date = "2026-09-25",
 		carob_completion = 90,	
-		carob_effort = 5,
-		notes = NA
+		carob_effort = 5
 	)
 	
 	f1 <- ff[basename(ff) == "data_dictionary.csv"]

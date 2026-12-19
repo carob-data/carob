@@ -21,8 +21,7 @@ issues <- "
 		carob_date="2023-08-02",
 		data_type="on-station experiment",
 		treatment_vars = "crop_rotation;planting_method;intercrops",
-		response_vars = "yield",		
-		notes = NA
+		response_vars = "yield"		
     )
   
   	f <- ff[basename(ff) == "Summary Zambia On-farm Demonstration 2006-2015.xls"]

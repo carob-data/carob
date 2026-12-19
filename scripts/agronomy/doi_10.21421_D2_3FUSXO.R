@@ -49,7 +49,6 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "mulch_type;variety",
 		response_vars = "yield;dmy_residue;seed_weight;flowering_days;maturity_days;germination_rate;SPAD;LAI;dw_biomass",
-		notes = NA, 
 		carob_contributor = "Stella Muthoni",
 		carob_LLM = "Claude Opus 5.5 (merged from 4 drafts)",
 		carob_date = "2026-11-15",

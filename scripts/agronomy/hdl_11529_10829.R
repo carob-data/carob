@@ -22,8 +22,7 @@ issues <- "
 		carob_date="2023-06-21",
 		carob_modified_by="Effie Ochieng';Robert Hijmans",
 		treatment_vars=NA,
-		response_vars="yield",
-		notes = NA
+		response_vars="yield"
 	)
 
 

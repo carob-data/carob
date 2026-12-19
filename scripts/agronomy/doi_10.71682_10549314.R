@@ -30,7 +30,6 @@ issues <- "
 		carob_contributor = "Blessing Dzuda",
 		carob_effort = NA,
 		carob_date = "2025-10-30",
-		notes = NA, 
 		design = "Randomized Complete Block"
   )
   

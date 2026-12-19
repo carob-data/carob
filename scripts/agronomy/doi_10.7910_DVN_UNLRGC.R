@@ -37,8 +37,7 @@ notes <- "
 		data_organization="CIAT",
 		response_vars = "yield",
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer",
-		related_to = "overlaps:doi_10.7910_DVN_C6DIIC",
-		notes = NA
+		related_to = "overlaps:doi_10.7910_DVN_C6DIIC"
 	)
 
 	## the AFSIS data is not processed because it is also included elsewhere

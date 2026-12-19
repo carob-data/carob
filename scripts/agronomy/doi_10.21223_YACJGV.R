@@ -22,8 +22,7 @@ notes <- "
 		carob_effort = NA,
 		carob_date="2023-01-22",
 		response_vars = "yield",
-		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer",
-		notes = NA
+		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer"
 	)
 	 
 	f1 <- ff[basename(ff) == "Scaling_AKILIMO_yield_data.csv"]

@@ -28,9 +28,8 @@ issues <- "
        treatment_vars = "P_fertilizer",
        response_vars = "yield", 
        carob_contributor = "Cedric Ngakou",
-       carob_completion = 100,	
-        notes = NA
-   )
+       carob_completion = 100	
+     )
    
    
    f1 <- ff[basename(ff) == "UNL STP data Oct 14 2018.xls"]

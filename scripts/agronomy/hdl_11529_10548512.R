@@ -24,8 +24,7 @@ On-farm trials were conducted from 2016 to 2018 in four districts of Odisha (May
 		treatment_vars = "planting_method;N_fertilizer;P_fertilizer;K_fertilizer;herbicide_used",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 100,	# how is it 100% if you do not process most variables???
-		notes = NA
+		carob_completion = 100	# how is it 100% if you do not process most variables???
 	)
 	
 

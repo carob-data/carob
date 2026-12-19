@@ -29,8 +29,7 @@ issues <- "
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 100,	
-		notes = NA
+		carob_completion = 100	
 	)
 	
 	f1 <- ff[basename(ff) == "Raw data_Fertilizer Response_metadata.csv"]

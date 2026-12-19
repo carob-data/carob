@@ -24,7 +24,6 @@ Data on rice, okra, cucumber, tomato, and green bean yields, system rice equival
 		data_type = "experiment",
 		treatment_vars = "irrigation_amount",
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-11-04",
 		carob_completion = 100,	

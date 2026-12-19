@@ -26,8 +26,7 @@ issues <- "
       treatment_vars = "irrigation_scheduling_;irrigation_amount;N_fertilizer;P_fertilizer;K_fertilizer", 
       carob_contributor= "Cedric Ngakou;Kiala Zolo", 
       carob_effort = NA,
-      carob_date="2024-11-04",
-      notes = NA
+      carob_date="2024-11-04"
    )
    
    f1 <- ff[basename(ff)=="yieldData.csv"]

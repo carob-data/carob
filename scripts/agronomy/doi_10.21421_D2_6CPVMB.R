@@ -48,7 +48,6 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "seed_treatment",
 		response_vars = "yield;dmy_residue;dmy_total;plant_height;nodule_plant",
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-12-07",
 		carob_LLM = "Gemini 4 Neon",

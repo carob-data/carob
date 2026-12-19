@@ -43,8 +43,7 @@ issues <- "
 	   data_organization="CIAT",
 	   project=NA,
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;Zn_fertilizer;S_fertilizer",
-		response_vars = "yield",
-		notes = NA
+		response_vars = "yield"
  	)
 
 

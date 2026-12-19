@@ -77,7 +77,6 @@ notes <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "land_prep_method;mulch_type;mulch_depth",
 		response_vars = "yield;yield_marketable",
-		notes = NA,
 		carob_contributor = "Vilma Hualla",
 		carob_LLM = "Claude Opus 5.5",
 		carob_date = "2026-11-06",

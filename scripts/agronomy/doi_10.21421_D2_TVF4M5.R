@@ -33,7 +33,6 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "seed_treatment;OM_used;fertilizer_used;N_fert_level;variety",
 		response_vars = "yield;dmy_residue",
-		notes = NA,
 		carob_date = "2026-11-08",
 		carob_contributor = "Ajith S",
 		carob_completion = 75,

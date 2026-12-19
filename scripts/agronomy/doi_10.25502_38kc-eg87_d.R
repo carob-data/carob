@@ -30,7 +30,6 @@ issues <- "
 		data_type = "experiment",
 		treatment_vars = "N_fertilizer;P_fertilizer;biochar",
 		response_vars = "yield", 
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-07-28",
 		carob_completion = 70,	

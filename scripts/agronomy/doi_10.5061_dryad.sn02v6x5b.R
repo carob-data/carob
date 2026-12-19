@@ -21,7 +21,6 @@ Winter cover crops (CC) may facilitate weed management by inhibiting weed seed g
 		data_type = "experiment",
 		treatment_vars = "cover_crop;irrigation_number;weeding_done",
 		response_vars = "yield", 
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-10-27",
 		carob_completion = 100,	

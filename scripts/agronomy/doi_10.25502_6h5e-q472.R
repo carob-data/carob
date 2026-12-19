@@ -28,8 +28,7 @@ notes <- "
 		carob_date="2023-08-06",
 		data_type="on-farm experiment",
 		response_vars= "yield",
-		treatment_vars="N_fertilizer;P_fertilizer;K_fertilizer;Zn_fertilizer;B_fertilizer",
-		notes = NA
+		treatment_vars="N_fertilizer;P_fertilizer;K_fertilizer;Zn_fertilizer;B_fertilizer"
 	)
   
 	f <- ff[basename(ff) == "data_table.csv"] 

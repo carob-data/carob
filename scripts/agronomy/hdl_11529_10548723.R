@@ -32,8 +32,7 @@ issues <- "
                                   carob_contributor = "Blessing Dzuda",
                                   carob_effort = NA,
                                   carob_date = "2025-05-29",
-                                  notes = NA,
-                                  design = "Randomized Complete Block Design"
+                                                                design = "Randomized Complete Block Design"
   )
   
   f <- ff[basename(ff) == "BD Ensayos Omision VF.xlsx"]

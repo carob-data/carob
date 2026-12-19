@@ -101,7 +101,6 @@ notes <- "
 		data_type = "experiment",   # on-station and on-farm
 		treatment_vars = "crop;N_fertilizer;N_organic;OM_used;inoculated",
 		response_vars = "yield;dmy_total;dmy_storage;dmy_stems;dmy_roots;grain_N;root_N;root_K;N_fixation",
-		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_LLM = "Claude Opus 5.5; Claude Fable 5; Gemini 4 Neon",
 		carob_date = "2026-09-22",

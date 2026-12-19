@@ -26,8 +26,7 @@ notes <- "
 		treatment_vars = "N_fertilizer", 
 		carob_contributor = "Blessing Dzuda",
 		carob_effort = NA,
-		carob_date = "2024-06-25",
-		notes = NA
+		carob_date = "2024-06-25"
 	)
 	
 	f <- ff[basename(ff) == "GreenSeeker Sonora 2000-2014.xlsx"]
@@ -44,7 +43,7 @@ notes <- "
 			land_prep_method=r$Tillage,
 			variety=r$Hibrid, 
 			planting_method=r$Planting.method,
-			seed_density=r$planting.density.Kg.ha,
+			seed_rate=r$planting.density.Kg.ha,
 			rep=r$Inf.Experiment_REP,
 			treatment=r$Number.of.Treatment,
 			Zn_fertilizer=r$Rate.Zn,
@@ -92,20 +91,25 @@ notes <- "
 	residue[grep("retain straw", d$planting_method)] <- "retained straw"
 	d$previous_crop_residue_management <- residue
 	
-	d$land_prep_method <- gsub("Conservation", "reduced tillage",d$land_prep_method)
-	d$land_prep_method <- gsub("Conventional", "conventional",d$land_prep_method)
-	d$land_prep_method <- gsub("-", "unknown",d$land_prep_method)
-	d$planting_method <- gsub("-", "unknown",d$planting_method)
-	d$planting_method <- gsub("Basin irrigation", "basins", d$planting_method)
-	d$planting_method[grep("Bed", d$planting_method)] <- "raised beds"
+	d$land_prep_method <- gsub("Conservation", "reduced tillage", d$land_prep_method)
+	d$land_prep_method <- gsub("Conventional", "conventional", d$land_prep_method)
+	d$land_prep_method[d$land_prep_method == "-"] <- NA
+
+	d$irrigation_method <- ifelse(d$planting_method == "Basin irrigation", "basin", NA_character_)
+	lp2 <- ifelse(d$planting_method == "Basin irrigation", "basins",
+		ifelse(grepl("Bed", d$planting_method), "raised beds", NA_character_))
+	d$land_prep_method <- ifelse(is.na(d$land_prep_method), lp2,
+		ifelse(is.na(lp2), d$land_prep_method, paste(d$land_prep_method, lp2, sep = "; ")))
+	d$land_prep_method[is.na(d$land_prep_method)] <- "unknown"
+	d$planting_method <- NULL
 
 	d$planting_date <- as.character(d$planting_date)
 	## avoid warnings
 	d$rep[d$rep == "-"] <- NA
 	d$rep <- as.integer(d$rep)
 
-	d$seed_density[d$seed_density == "-"] <- NA
-	d$seed_density <- as.numeric(d$seed_density)
+	d$seed_rate[d$seed_rate == "-"] <- NA
+	d$seed_rate <- as.numeric(d$seed_rate)
 
 ## you cannot just this and lose all the data!
 #	d$Zn_fertilizer <- as.numeric(d$Zn_fertilizer)
@@ -142,8 +146,7 @@ notes <- "
 
 	# removing one missing yield value
 	d <- d[!is.na(d$yield), ]
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_moisture <- 12
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

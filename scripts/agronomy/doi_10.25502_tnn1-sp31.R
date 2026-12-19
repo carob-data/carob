@@ -35,7 +35,6 @@ notes <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "variety;P_fertilizer;S_fertilizer",
 		response_vars = "yield;fwy_total", 
-		notes = NA,
 		carob_contributor = "Kudzaishe M. Muzata",
 		carob_date = "2026-07-13",
 		carob_completion = 40,	

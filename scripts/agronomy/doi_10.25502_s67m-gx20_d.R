@@ -33,8 +33,7 @@ notes <- "
 		response_vars = "none", 
 		carob_contributor = "Mitchelle Njukuya",
 		carob_completion = 100,	
-		carob_effort = NA,	
-		notes = NA
+		carob_effort = NA	
 	)
 	
 

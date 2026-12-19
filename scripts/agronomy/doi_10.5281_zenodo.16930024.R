@@ -27,7 +27,6 @@ issues <- "
 		treatment_vars = "intercrops",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
-		notes = NA,
 		carob_completion = 70,	
 		carob_effort = 3
 	)

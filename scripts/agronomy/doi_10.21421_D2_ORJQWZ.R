@@ -29,7 +29,6 @@ issues <- "
 		data_type = "experiment",
 		treatment_vars = "fertilizer_type;OM_type;variety",
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = "Mitchelle Njukuya",
 		carob_date = "2026-10-05",
 		carob_completion = 100,

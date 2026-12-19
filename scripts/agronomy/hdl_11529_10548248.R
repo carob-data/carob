@@ -28,7 +28,6 @@ issues <- "
 		carob_contributor = "Blessing Dzuda",
 		carob_effort = NA,
 		carob_date = "2025-09-30",
-		notes = NA,
 		design = "Randomized Complete Block Design")
 	
 	f <- ff[basename(ff) == "DAT-PUB-Soledad.xlsx"]

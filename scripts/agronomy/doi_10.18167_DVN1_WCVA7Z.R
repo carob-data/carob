@@ -32,8 +32,7 @@ issues <- "
 		treatment_vars = "land_prep_method;weeding_regime_",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 75,	
-		notes = NA
+		carob_completion = 75	
 	)
 	
    

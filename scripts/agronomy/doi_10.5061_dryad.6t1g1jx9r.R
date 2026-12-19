@@ -38,7 +38,6 @@ issues <- "
 		data_type = "on-station experiment",
 		treatment_vars = "previous_crop",
 		response_vars = "yield;SPAD", 
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 80,
 		carob_effort = 2

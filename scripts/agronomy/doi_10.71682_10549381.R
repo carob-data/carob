@@ -35,8 +35,7 @@ notes <- "
 		treatment_vars = "intercrops; crop_rotation",
 		response_vars = "fwy_total", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 100,	
-		notes = NA
+		carob_completion = 100	
 	)
 	
 

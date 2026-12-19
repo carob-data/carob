@@ -23,8 +23,7 @@ issues <- "
 		treatment_vars="N_fertilizer;P_fertilizer",
 		carob_contributor="Eduardo Garcia Bendito",
 		carob_effort = NA,
-		carob_date="2025-01-31",
-		notes = NA
+		carob_date="2025-01-31"
 	)
 
 	f1 <- ff[basename(ff) == "KETZ_harvest.xlsx"]

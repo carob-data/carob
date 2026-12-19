@@ -35,8 +35,7 @@ issues <- "
 	                                data_type = "on-station experiment",
 	                                treatment_vars = "planting_window; variety",
 	                                response_vars = "yield; dmy_total; dmy_leaves; dmy_stems; harvest_index; tassling_days; silking_days; maturity_days",
-	                                notes = NA,
-	                                carob_contributor = "Stella Muthoni",
+	                            	                                carob_contributor = "Stella Muthoni",
 	                                carob_date = "2026-09-21",
 	                                carob_completion = 80,
 	                                carob_effort = 3

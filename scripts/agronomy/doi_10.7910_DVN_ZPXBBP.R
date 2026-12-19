@@ -30,8 +30,7 @@ notes <- "
 		response_vars = "yield;fwy_total;plant_height", 
 		carob_contributor = "Mitchelle Njukuya",
 		carob_effort = NA,
-		carob_date = "2024-07-23",
-		notes = NA
+		carob_date = "2024-07-23"
 	)
 	
 	process_data <-function(fname, crop, yield_part) {

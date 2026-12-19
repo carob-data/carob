@@ -77,7 +77,6 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "planting_date;crop_rotation;rabi_mulch",
 		response_vars = "yield;dmy_residue;harvest_index;head_density",
-		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_LLM = "Claude Opus 5.5",
 		carob_date = "2026-12-03",

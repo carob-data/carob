@@ -21,7 +21,6 @@ Data were collected from on-farm trials, conducted with farmers, aiming at devel
 		data_type = "on-farm experiment",
 		treatment_vars = "fertilizer_used",
 		response_vars = "yield", 
-		notes = NA,
 		carob_contributor = "Premrose Masunungure",
 		carob_date = "2026-06-25",
 		carob_completion = 100,	

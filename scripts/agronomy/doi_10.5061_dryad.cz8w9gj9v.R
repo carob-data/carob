@@ -27,7 +27,6 @@ issues <- "
 		data_type = "compilation",
 		treatment_vars = "N_fertilizer",
 		response_vars = "yield", 
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-07-02",
 		carob_completion = 100,	

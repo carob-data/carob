@@ -24,8 +24,7 @@ issues <- "
 		carob_date="2023-07-06",
 		data_type="experiment",
 		response_vars= "yield",
-		treatment_vars="N_fertilizer;P_fertilizer;K_fertilizer",		
-		notes = NA
+		treatment_vars="N_fertilizer;P_fertilizer;K_fertilizer"		
 	)
 
 	f <- ff[basename(ff) == "ESA Bean Nutrient Response Dataset.xlsx"]

@@ -26,8 +26,7 @@ The smallholder farmers’ agri-food system in Malawi faces persistent and new b
 		treatment_vars = "N_fertilizer;intercrops",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 100,	
-		notes = NA
+		carob_completion = 100	
 	)
 	
 

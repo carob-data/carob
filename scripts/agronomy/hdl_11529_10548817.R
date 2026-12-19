@@ -18,8 +18,7 @@ carob_script <- function(path) {
     carob_effort = NA,
     carob_date="2023-09-18",
 	treatment_vars = "planting_date;variety",
-	response_vars="yield",
-	notes = NA
+	response_vars="yield"
   )
 
   f <- ff[basename(ff) == "CSISA_KVK_Wheat_DoS_Trial_Data.csv"]

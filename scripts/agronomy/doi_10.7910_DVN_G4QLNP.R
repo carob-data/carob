@@ -29,8 +29,7 @@ notes <- "
 		carob_effort = NA,
 		carob_date="2024-04-09",
 		response_vars= "yield",
-		treatment_vars="intercrops",
-		notes = NA
+		treatment_vars="intercrops"
 	)
 
 	#use grep because the filename has a space on linux	

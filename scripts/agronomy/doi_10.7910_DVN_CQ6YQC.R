@@ -32,8 +32,7 @@ notes <- "
 		treatment_vars = "seed_rate",
 		response_vars = "yield;fwy_total", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 100,	
-		notes = NA
+		carob_completion = 100	
 	)
 	
 

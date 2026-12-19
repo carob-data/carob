@@ -27,8 +27,7 @@ notes <- "
 		data_type="experiment",
 		response_vars = "yield",
 		treatment_vars = "N_fertilizer;K_fertilizer;P_fertilizer;Zn_fertilizer;S_fertilizer;lime",
-		related_to = "soil:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.7910_DVN_C6DIIC",
-		notes = NA
+		related_to = "soil:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.7910_DVN_C6DIIC"
     )
 
 	f1 <- ff[tolower(basename(ff)) == "kasungu_dt2011_field.csv"]

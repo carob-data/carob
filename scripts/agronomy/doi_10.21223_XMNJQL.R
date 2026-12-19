@@ -27,7 +27,6 @@ issues <- "
     data_type = "on-farm experiment",
     treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;fertilizer_type",
     response_vars = "yield;tuber_density",
-    notes = NA,
     carob_contributor = "Maryam Yahya",
     carob_date = "2026-11-30",
     carob_LLM = "Claude Opus 5.5",

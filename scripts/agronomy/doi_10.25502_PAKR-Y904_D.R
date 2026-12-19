@@ -22,8 +22,7 @@ notes <- "
 		data_type="experiment",
 		project=NA ,
 		response_vars= "yield",
-		treatment_vars="N_fertilizer;P_fertilizer;K_fertilizer;Zn_fertilizer;S_fertilizer",
-		notes = NA
+		treatment_vars="N_fertilizer;P_fertilizer;K_fertilizer;Zn_fertilizer;S_fertilizer"
 	)
   
 	

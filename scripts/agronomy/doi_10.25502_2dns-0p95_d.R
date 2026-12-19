@@ -30,7 +30,6 @@ notes <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "treatment",
 	    response_vars = "yield", 
-		notes = NA,
 		carob_contributor = "Mitchelle Njukuya",
 		carob_date = "2026-08-30",
 	    carob_completion = 100,	

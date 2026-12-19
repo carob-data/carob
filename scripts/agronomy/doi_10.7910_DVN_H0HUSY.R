@@ -25,8 +25,7 @@ issues <- "
 		data_type="on-farm experiment",
 		project=NA,
 		response_vars = "yield",
-		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer",		
-		notes = NA
+		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer"		
     )
   
 	

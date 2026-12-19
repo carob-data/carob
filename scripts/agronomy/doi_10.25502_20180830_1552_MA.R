@@ -28,7 +28,6 @@ notes <- "
 		carob_contributor = "Blessing Dzuda",
 		carob_effort = NA,
 		carob_date = "2026-04-09",
-		notes = NA,
 		design = NA
 	)
 	

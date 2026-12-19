@@ -25,8 +25,7 @@ issues <- "
 		carob_effort = NA,
 		carob_date="2024-02-29",
 		carob_modified_by = "Siyabusa Mkuhlani",
-		carob_last_modified = "2024-07-07",
-		notes = NA
+		carob_last_modified = "2024-07-07"
 	)
 	
 	f <- ff[basename(ff) == "AR_ZAM_CIMMYT_ratooning_onstation_2020.csv"]

@@ -26,7 +26,6 @@ issues <- "
     data_type = "on-farm experiment",
     treatment_vars = "variety;land_prep_method",
     response_vars = "yield;yield_marketable",
-    notes = NA,
     carob_contributor = "Maryam Yahya",
     carob_date = "2026-11-03",
     carob_completion = 70,

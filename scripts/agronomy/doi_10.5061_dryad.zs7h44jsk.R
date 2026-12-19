@@ -28,7 +28,6 @@ issues <- "
 		data_type = "on-station experiment",
 		treatment_vars = "N_fertilizer;cover_crop;intercrops",
 		response_vars = "yield;soil_NO3;soil_NH4", 
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-10-23",
 		carob_completion = 100,	

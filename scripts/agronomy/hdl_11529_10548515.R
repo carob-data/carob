@@ -26,8 +26,7 @@ In sub-Saharan Africa, maize is a staple crop but yields remain sub-optimal. A n
 		treatment_vars = "seed_treatment",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 100,	
-		notes = NA
+		carob_completion = 100	
 	)
 	
 

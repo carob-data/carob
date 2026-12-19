@@ -27,8 +27,7 @@ issues <- "
 		carob_modified_by = "Eduardo Garcia Bendito",
 		carob_last_modified = "2024-01-18",
 		response_vars= "yield",
-		treatment_vars= "P_fertilizer;variety",
-		notes = NA
+		treatment_vars= "P_fertilizer;variety"
 	)
   
 	f <- ff[basename(ff) == "Data file of Sorghum productivity and water use under phosphorous fertilization.xlsx"]

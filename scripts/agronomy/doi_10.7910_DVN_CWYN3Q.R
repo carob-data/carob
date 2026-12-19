@@ -24,8 +24,7 @@ notes <- "
 		treatment_vars = "land_prep_method;variety", 
 		carob_contributor = "Shumirai Manzvera",
 		carob_effort = NA,
-		carob_date = "2024-05-21",
-		notes = NA
+		carob_date = "2024-05-21"
 	)
 	
 	f1 <- ff[basename(ff) =="Grain yield 2019 Kiperesa.xlsx"]

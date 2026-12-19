@@ -26,8 +26,7 @@ issues <- "
 		carob_modified_by="Cedric Ngakou, Robert Hijmans",
 		carob_last_modified="2023-11-03",
 		treatment_vars="treatment", 
-		response_vars="yield",
-		notes = NA
+		response_vars="yield"
 	)
 
 

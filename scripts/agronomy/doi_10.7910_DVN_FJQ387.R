@@ -25,7 +25,6 @@ issues <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "contour_banks",
 		response_vars = "yield", 
-		notes = NA,
 		carob_contributor = "Blessing Dzuda",
 		carob_date = "2026-09-24",
 		carob_completion = 99,	

@@ -58,7 +58,6 @@ notes <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "intercrops;OM_amount;treatment",
 		response_vars = "yield;yield_marketable",
-		notes = NA,
 		carob_contributor = "Vilma Hualla",
 		carob_LLM = "Claude Opus 5.5",
 		carob_date = "2026-11-05",

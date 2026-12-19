@@ -33,8 +33,7 @@ notes <- "
 		response_vars = "flux_CH4;flux_N2O;flux_CO2", 
 		carob_contributor = "Blessing Dzuda",
 		carob_completion = 100,	
-		carob_effort = 6,
-		notes = NA
+		carob_effort = 6
 	)
 	
 

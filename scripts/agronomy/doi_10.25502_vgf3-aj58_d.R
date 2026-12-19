@@ -30,8 +30,7 @@ issues <- "
 		treatment_vars = "land_prep_method;weeding_method",
 	   response_vars = "yield;yield_marketable", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 100,	
-		notes = NA
+		carob_completion = 100	
 	)
 	
 	f <- ff[basename(ff) == "bbp4_harvestdata.csv"]

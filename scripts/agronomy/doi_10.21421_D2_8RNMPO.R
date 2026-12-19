@@ -25,8 +25,7 @@ The field trials were carried out in two consecutive post rainy seasons (2012−
 		treatment_vars = "seed_treatment",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 100,	
-		notes = NA
+		carob_completion = 100	
 	)
 	
 

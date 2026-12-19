@@ -23,8 +23,7 @@ The integrated BEM and e-Agrology dataset encompasses historical data from 2012 
 		treatment_vars = "none",
 		response_vars = "none", 
 		carob_contributor = "Robert Hijmans",
-		carob_completion = 15,	
-		notes = NA
+		carob_completion = 15	
 	)
 	
 

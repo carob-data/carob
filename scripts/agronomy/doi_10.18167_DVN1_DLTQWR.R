@@ -20,8 +20,7 @@ carob_script <- function(path) {
 	   carob_date="2023-04-20",
 	   data_type="compilation",
 	   response_vars= "yield",
-	   treatment_vars="land_prep_method",
-	   notes = NA
+	   treatment_vars="land_prep_method"
 	)
 
 	f <- ff[basename(ff) == "Donnees_meta-analyse_2020.txt"]

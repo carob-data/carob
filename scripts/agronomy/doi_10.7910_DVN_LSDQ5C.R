@@ -26,8 +26,7 @@ issues <- "
 		carob_effort = NA,
 		carob_date="2024-04-02",
 		response_vars = "yield",
-		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer",
-		notes = NA
+		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer"
 	)
 	
 	f <- ff[basename(ff) == "Dataset_Maize_Cordoba.csv"]

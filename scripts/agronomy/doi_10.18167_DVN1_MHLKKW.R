@@ -31,8 +31,7 @@ issues <- "
 		carob_contributor = "Illiana Kwenda",
 		carob_date = "2026-07-24",
 		carob_completion = 80,	
-		carob_effort = 5,
-		notes = NA
+		carob_effort = 5
 	)
 	
 

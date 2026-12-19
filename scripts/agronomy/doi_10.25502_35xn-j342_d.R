@@ -50,7 +50,6 @@ notes <- "
 		data_type = "on-station experiment",
 		treatment_vars = "variety;stake_diameter;stake_orientation;N_fertilizer;P_fertilizer;K_fertilizer",
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = "Robert Hijmans",
 		carob_date = "2026-07-23",
 		carob_completion = 80,

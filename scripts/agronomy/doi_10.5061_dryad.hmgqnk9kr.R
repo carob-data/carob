@@ -32,7 +32,6 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "intercrops",
 		response_vars = "yield", 
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-08-11",
 		carob_completion = 100,	

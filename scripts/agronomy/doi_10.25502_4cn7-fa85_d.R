@@ -28,8 +28,7 @@ Results from this project showed that with appropriate weed management couple wi
 		treatment_vars = "herbicide_product;herbicide_amount",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 100,	
-		notes = NA
+		carob_completion = 100	
 	)
 	
 

@@ -26,8 +26,7 @@ notes <- "
       treatment_vars = "variety;irrigated", 
       carob_contributor = "Cedric Ngakou", 
       carob_effort = NA,
-      carob_date = "2024-10-13",
-      notes = NA
+      carob_date = "2024-10-13"
    )
    
    f <- ff[basename(ff)=="02. Datos _Chaves.csv"]

@@ -23,8 +23,7 @@ issues <- "
     carob_date="2023-08-22",
     data_type="on-farm experiment",
 	response_vars = "yield",
-	treatment_vars = "inoculant;P_fertilizer",
-	notes = NA
+	treatment_vars = "inoculant;P_fertilizer"
   )
   
   f <- ff[basename(ff) == "general.csv"]

@@ -28,7 +28,6 @@ issues <- "
 		data_type = "experiment",
 		treatment_vars = "planting_date;soil_SOM",
 		response_vars = "yield", 
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-07-22",
 		carob_completion = 100,	

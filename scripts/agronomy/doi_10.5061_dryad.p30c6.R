@@ -26,8 +26,7 @@ issues <- "
 		carob_contributor= "Cedric Ngakou", 
 		carob_effort = NA,
 		carob_date="2025-06-12",
-		carob_completion=75,
-		notes = NA
+		carob_completion=75
    )
    
    f <- ff[basename(ff) == "Nebr_HiYieldCornNPKS_Feb_2021.xls"]

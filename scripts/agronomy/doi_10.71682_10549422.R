@@ -22,7 +22,6 @@ Data from experiments evaluating Biological Nitrification Inhibition (BNI) wheat
 		data_type = "experiment",
 		treatment_vars = "N_fertilizer;variety;nitrification_inhibitor",
 		response_vars = "NO3_trapped;NH4_trapped;flux_N2O;flux_CO2;soil_NO3;soil_NH4",
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_LLM = "Claude Fable 5",
 		carob_completion = 90,

@@ -26,7 +26,6 @@ issues <- "
 		data_type ="experiment",
 		treatment_vars = "variety;N_fertilizer;P_fertilizer;K_fertilizer",
 		response_vars = "yield", 
-		notes = NA,
 		carob_contributor = "Blessing Dzuda",
 		carob_date = "2026-07-18",
 		carob_completion = 90,	

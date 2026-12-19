@@ -22,8 +22,7 @@ notes <- "
 		treatment_vars = "land_prep_method;weeding_method", 
 		carob_contributor = "Shumirai Manzvera",
 		carob_effort = NA,
-		carob_date = "2024-07-11",
-		notes = NA
+		carob_date = "2024-07-11"
 	)
 
 	f <- ff[basename(ff) == "PUB-DAT-WeedsOaxaca.xlsx"]

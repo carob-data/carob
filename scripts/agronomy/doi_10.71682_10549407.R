@@ -31,7 +31,6 @@ notes <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "lime",
 		response_vars = "yield", 
-		notes = NA,
 		carob_contributor = "Blessing Dzuda",
 		carob_date = "2026-06-23",
 		carob_completion = 100,	

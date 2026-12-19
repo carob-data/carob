@@ -20,8 +20,7 @@ carob_script <- function(path) {
 		treatment_vars = "season;land_prep_method;crop_rotation;OM_used", 
 		carob_contributor = "Mitchelle Njukuya",
 		carob_effort = NA,
-		carob_date = "2024-06-24",
-		notes = NA
+		carob_date = "2024-06-24"
 	)
 	
 

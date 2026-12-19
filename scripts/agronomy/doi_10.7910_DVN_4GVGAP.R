@@ -26,7 +26,6 @@ issues <- "
 		data_type = "experiment",
 		treatment_vars = "land_prep_method;crop_rotation;intercrops;residue_prevcrop_used",
 		response_vars = "soil_MBC;soil_MBN;soil_MBP;taxon",
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-08-18",
 		carob_completion = 70,	

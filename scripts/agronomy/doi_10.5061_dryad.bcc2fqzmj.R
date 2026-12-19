@@ -31,7 +31,6 @@ Although Texas is not widely known for organic production, it is responsible for
 		data_type = "experiment",
 		treatment_vars = "land_prep_method;cover_crop",
 		response_vars = "yield;emission_CO2;flux_CO2;soil_PLFA_", 
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-10-13",
 		carob_completion = 90,	

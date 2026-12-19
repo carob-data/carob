@@ -34,8 +34,7 @@ issues <- "
 		treatment_vars = "herbicide_product",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 100,	
-		notes = NA
+		carob_completion = 100	
 	)
 	
 

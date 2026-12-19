@@ -38,7 +38,6 @@ notes <- "
 		data_type = "on-station experiment",
 		treatment_vars = "variety;treatment",
 		response_vars = "yield;dmy_storage",
-		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-07-20",
 		carob_completion = 75,

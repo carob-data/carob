@@ -26,8 +26,7 @@ notes <- "
 		data_type= "experiment",
 		response_vars = "yield",
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;Zn_fertilizer;B_fertilizer;variety;irrigated",
-		project="CSISA",
-		notes = NA
+		project="CSISA"
  	)
 
 	f1 <- ff[basename(ff) == "CSISA_NOPT_Rice_RawDataFINAL.csv"]

@@ -26,8 +26,7 @@ notes <- "
 		treatment_vars = "seed_treatment", 
 		carob_contributor = "Blessing Dzuda",
 		carob_effort = NA,
-		carob_date = "2024-05-21",
-		notes = NA
+		carob_date = "2024-05-21"
 	)
 
 	f <- ff[basename(ff) == "DAT-BV234-Database-2021-2022-Micro and yield.xlsx"]

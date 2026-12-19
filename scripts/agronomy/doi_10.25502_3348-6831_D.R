@@ -26,8 +26,7 @@ notes <- "
       carob_date="2024-06-04", 
       data_type="experiment",
       response_vars = "yield",
-      treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;Zn_fertilizer;S_fertilizer",
-      notes = NA
+      treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;Zn_fertilizer;S_fertilizer"
    )
    
 	r <- read.csv(ff[grep("^IAR_VT_yield.harvest_summ.csv", basename(ff), ignore.case=TRUE)])

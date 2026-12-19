@@ -59,7 +59,6 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "intercrops;seed_rate;planting_date",
 		response_vars = "yield;bored_stalks;herbicide_tfi;weeding_times;weed_cover;weed_cover_interrow;ground_cover;weed_species_cover",
-		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_LLM = "Claude Opus 5.5 (merged from 2 drafts)",
 		carob_date = "2026-11-23",

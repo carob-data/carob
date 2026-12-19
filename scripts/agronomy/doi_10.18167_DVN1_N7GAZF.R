@@ -35,8 +35,7 @@ notes <- "
 		treatment_vars = "land_prep_method;crop_rotation",
 		response_vars = "soil_NH4;soil_NO3", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 100,	
-		notes = NA
+		carob_completion = 100	
 	)
 	
 

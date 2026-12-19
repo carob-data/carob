@@ -29,8 +29,7 @@ notes <- "
 		carob_contributor = "Premrose Masunungure",
 		carob_date = "2026-08-04",
 		carob_completion = 85,	
-		carob_effort = 15,
-		notes = NA
+		carob_effort = 15
   )
   
   #f1 <- ff[basename(ff) == "01.Dictionary.xls"]

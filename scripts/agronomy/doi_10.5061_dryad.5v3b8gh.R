@@ -25,8 +25,7 @@ issues <- "
       treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;intercrops", 
       carob_contributor= "Cedric Ngakou", 
       carob_effort = NA,
-      carob_date="2024-06-21",
-      notes = NA
+      carob_date="2024-06-21"
    )
 
    d1 <- lapply(c("NigerOFT", "NigerOST", "Mali", "BurkinaFasoDori"), \(i){

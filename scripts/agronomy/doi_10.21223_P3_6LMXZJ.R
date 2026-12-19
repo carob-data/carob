@@ -33,7 +33,6 @@ notes <- "
     data_type = "on-farm experiment",
     treatment_vars = "variety;fungicide_used;insecticide_used;seed_source",
     response_vars = "yield",
-    notes = NA,
     carob_contributor = "Maryam Yahya",
     carob_date = "2026-11-30",
     carob_LLM = "Claude Opus 5.5",

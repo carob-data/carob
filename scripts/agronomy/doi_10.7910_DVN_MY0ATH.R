@@ -26,8 +26,7 @@ notes <- "
 		treatment_vars = "P_fertilizer;variety", 
 		carob_contributor = "Mitchelle Njukuya", 
 		carob_effort = NA,
-		carob_date = "2024-06-20",
-		notes = NA
+		carob_date = "2024-06-20"
 	)
 	
 ##### PROCESS data records

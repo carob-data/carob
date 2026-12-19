@@ -42,8 +42,7 @@ notes <- "
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;S_fertilizer;Mg_fertilizer;Zn_fertilizer;B_fertilizer",
 		carob_contributor = "Cedric Ngakou",
 		carob_effort = NA,
-		carob_date = "2024-06-29",
-		notes = NA
+		carob_date = "2024-06-29"
 	)
 
 	f <- ff[basename(ff) == "Grain Nutrient Conc Study for Tropical Africa 2018.xlsx"]

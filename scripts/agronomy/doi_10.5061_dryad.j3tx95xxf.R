@@ -28,7 +28,6 @@ issues <- "
 		data_type = "experiment",
 		treatment_vars = "variety_code;fungicide_used",
 		response_vars = "yield", 
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-09-15",
 		carob_completion = 100,	

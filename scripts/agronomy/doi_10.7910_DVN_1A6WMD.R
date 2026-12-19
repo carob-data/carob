@@ -23,8 +23,7 @@ issues <- "
 		carob_effort = NA,
 		carob_date="2024-01-09",
 		response_vars = "yield",
-		treatment_vars = "treatment",
-		notes = NA
+		treatment_vars = "treatment"
 	)
   
 	f <- ff[basename(ff) == "NewDesign_gnut yields.csv"]

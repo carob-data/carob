@@ -29,7 +29,7 @@ The historic crossing block (HCB) is a collection of the parents of the spring w
 		carob_effort = 0,
 		carob_contributor = "Your Name",
 		carob_date = "202?-??-??",
-		notes = "",
+		notes = ""
 		
 	)
 

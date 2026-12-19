@@ -26,7 +26,6 @@ issues <- "
 		data_type = "experiment",
 		treatment_vars = "N_fertilizer;irrigation_amount",
 		response_vars = "insect_abundance", 
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-10-19",
 		carob_completion = 100,	

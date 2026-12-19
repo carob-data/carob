@@ -23,8 +23,7 @@ issues <- "
 		data_type = "on-farm experiment",
 		data_organization="IITA;ICRAF;WUR",
 		response_vars = "yield",
-		treatment_vars = "P_fertilizer",			
-		notes = NA
+		treatment_vars = "P_fertilizer"			
 	)
 
 	f <- ff[basename(ff) == "data.csv"]

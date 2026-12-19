@@ -28,8 +28,7 @@ notes <- "
 		carob_effort = NA,
 		carob_date="2024-03-24",
 		treatment_vars="land_prep_method;irrigation_fulfilment",
-		response_vars="yield",
-		notes = NA
+		response_vars="yield"
 	)
   
 	f <- ff[basename(ff) == "Database_902-Selection-Honsdorf_et_al.xlsx"]

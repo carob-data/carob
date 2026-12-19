@@ -24,8 +24,7 @@ carob_script <- function(path) {
 		response_vars = "yield;NDVI", 
 		carob_contributor = "Shumirai Manzvera",
 		carob_effort = NA,
-		carob_date = "2024-09-03",
-		notes = NA
+		carob_date = "2024-09-03"
 	)
 	
 	f <- ff[basename(ff) == "GreenSeeker Chihuahua 2016.xlsx"]

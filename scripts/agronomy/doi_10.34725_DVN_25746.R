@@ -28,8 +28,7 @@ notes <- "
 		data_organization = "ICRAF",
 		project=NA,
 		response_vars= "yield",
-		treatment_vars="N_fertilizer;P_fertilizer;K_fertilizer;intercrops",
-		notes = NA
+		treatment_vars="N_fertilizer;P_fertilizer;K_fertilizer;intercrops"
 	)
 
 	f <- ff[basename(ff) == "Sileshi Stab analysis data.xlsx"]

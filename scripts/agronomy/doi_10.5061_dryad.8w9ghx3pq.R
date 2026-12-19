@@ -32,7 +32,6 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "cover_crop;N_fertilizer",
 		response_vars = "grain_N;grain_C;NDVI", 
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-07-27",
 		carob_completion = 100,	

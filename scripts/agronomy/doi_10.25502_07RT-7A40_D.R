@@ -24,8 +24,7 @@ notes <- "
 		data_type="experiment",
 		project=NA,
 		response_vars = "yield",
-		treatment_vars = "N_fertilizer;P_fertilizer;variety",
-		notes = NA
+		treatment_vars = "N_fertilizer;P_fertilizer;variety"
 	)
 
 	f <- ff[grep("^n.and.p.maize.trial_2015_16.csv", basename(ff), ignore.case=TRUE)]

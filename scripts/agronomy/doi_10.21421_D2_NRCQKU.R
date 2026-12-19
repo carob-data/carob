@@ -20,8 +20,7 @@ carob_script <- function(path) {
 		response_vars = "yield", 
 		carob_contributor = "Mitchelle Njukuya",
 		carob_effort = NA,
-		carob_date = "2024-08-06",
-		notes = NA
+		carob_date = "2024-08-06"
 	)
 	
 

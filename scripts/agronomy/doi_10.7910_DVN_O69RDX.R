@@ -26,8 +26,7 @@ issues <- "
     carob_effort = NA,
     carob_date="2024-01-16",
 	treatment_vars = "intercrops",
-	response_vars = "yield",
-	notes = NA
+	response_vars = "yield"
   )
    
  

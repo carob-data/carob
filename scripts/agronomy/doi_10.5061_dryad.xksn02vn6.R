@@ -33,7 +33,6 @@ issues <- "
 		data_type = "experiment",
 		treatment_vars = "N_organic;OM_type",
 		response_vars = "yield", 
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-07-20",
 		carob_completion = 100,	

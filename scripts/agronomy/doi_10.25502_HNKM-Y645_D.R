@@ -22,8 +22,7 @@ issues <- "
 		carob_date="2023-07-12",
 		data_type="on-farm experiment",
 		response_vars= "yield",
-		treatment_vars="N_fertilizer;P_fertilizer;inoculated",				
-		notes = NA
+		treatment_vars="N_fertilizer;P_fertilizer;inoculated"				
 	)
 
 	f <- ff[grep("Canon.data.csv", basename(ff), ignore.case=TRUE)]

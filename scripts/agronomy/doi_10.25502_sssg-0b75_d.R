@@ -31,8 +31,7 @@ notes <- "
                                   data_type = "on-farm experiment",
                                   treatment_vars = "planting_date; variety",
                                   response_vars = "yield; dmy_residue; harvest_index; maturity_days",
-                                  notes = NA,
-                                  carob_contributor = "Stella Muthoni",
+                                                                carob_contributor = "Stella Muthoni",
                                   carob_date = "2026-09-16",
                                   carob_completion = 80,
                                   carob_effort = 2

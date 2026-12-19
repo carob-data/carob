@@ -45,7 +45,6 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "land_prep_method;planting_implement;residue_prevcrop_used;crop_rotation;intercrops;biochar_used",
 		response_vars = "yield;maize_biomass_",
-		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_LLM = "Claude Opus 5.5 (merged from 3 drafts)",
 		carob_date = "2026-11-19",

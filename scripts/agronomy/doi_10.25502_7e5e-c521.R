@@ -18,8 +18,7 @@ carob_script <- function(path) {
 		data_type="experiment",
 		project="N2Africa",
 		response_vars= "yield",
-		treatment_vars="N_fertilizer;P_fertilizer;K_fertilizer",
-		notes = NA
+		treatment_vars="N_fertilizer;P_fertilizer;K_fertilizer"
 	)
 	
 	

@@ -22,8 +22,7 @@ issues <- "
 		data_organization="AfricaRice;IITA;ICRAF;WUR",
 		carob_contributor = "Effie Ochieng'",
 		carob_effort = NA,
-		carob_date="2022-09-09",
-		notes = NA
+		carob_date="2022-09-09"
 	)
 	
 	#read the data

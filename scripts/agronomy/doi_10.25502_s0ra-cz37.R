@@ -22,8 +22,7 @@ issues <- "
     data_type="experiment",
     project=NA,
 	response_vars = "yield",
-	treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;inoculated",
-	notes = NA
+	treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;inoculated"
   )
   
   f <- ff[basename(ff) == "a_general_1.csv"] 

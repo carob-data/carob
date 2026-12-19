@@ -28,8 +28,7 @@ issues <- "
 		treatment_vars = "irrigation_method; N_fertilizer",
 		response_vars = "fw_yield; fwy_total", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 100,	
-		notes = NA
+		carob_completion = 100	
 	)
 
 

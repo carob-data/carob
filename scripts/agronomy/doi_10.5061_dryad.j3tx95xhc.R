@@ -25,8 +25,7 @@ notes <- "
 		data_type="compilation",
 		project=NA,
 		response_vars = "yield",
-		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer",
-		notes = NA
+		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer"
 	)
 	
 	f <- ff[basename(ff) == "MAIZE_DATA_HI_CPN_CRN_FIELD_CROPS_RESEARCH_2022.csv"][1]

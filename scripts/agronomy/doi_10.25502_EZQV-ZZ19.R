@@ -18,8 +18,7 @@ carob_script <- function(path){
 		data_type = "on-farm experiment",
 		data_organization="IITA;ICRAF;WUR",
 		response_vars= "yield",
-		treatment_vars="inoculated;P_fertilizer",
-		notes = NA
+		treatment_vars="inoculated;P_fertilizer"
 	)
 
 	

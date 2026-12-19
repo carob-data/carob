@@ -79,7 +79,6 @@ notes <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "variety_type;harvest_area_type",
 		response_vars = "yield;frac_int_radiation",
-		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-07-14",
 		carob_completion = 50,

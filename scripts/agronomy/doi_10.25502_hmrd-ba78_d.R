@@ -44,7 +44,6 @@ issues <- "
 		data_type = "on-station experiment",
 		treatment_vars = "minisett_size;planting_date",
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = "Oscar Bautista",
 		carob_LLM = "Claude Sonnet 5",
 		carob_date = "2026-07-23",

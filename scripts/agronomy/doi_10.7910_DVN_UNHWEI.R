@@ -27,7 +27,6 @@ issues <- "
 		carob_contributor = "Kora Simperegui",
 		carob_effort = 12,
 		carob_date = "2026-08-26",
-		notes = NA, 
 		design = NA
   )
   

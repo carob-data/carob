@@ -20,7 +20,6 @@ This dataset includes raw data values used to determine the effects of cover cro
 		carob_date = "2026-08-11",
 		design = NA,
 		data_type = "experiment",
-		notes = NA,
 		treatment_vars = "cover_crop;biosolarized",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",

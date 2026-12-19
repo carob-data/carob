@@ -29,7 +29,6 @@ notes <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "seed_treatment;variety",
 		response_vars = "yield", 
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-09-30",
 		carob_completion = 100,	

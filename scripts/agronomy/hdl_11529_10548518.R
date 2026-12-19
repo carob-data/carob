@@ -27,7 +27,6 @@ issues <- "
 		carob_contributor = "Blessing Dzuda",
 		carob_effort = NA,
 		carob_date = "2025-10-27",
-		notes = NA, 
 		design = NA
 	)
 	

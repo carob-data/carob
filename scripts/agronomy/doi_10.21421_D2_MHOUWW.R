@@ -23,8 +23,7 @@ issues <- "
 		treatment_vars = "variety;intercrops", 
 		carob_contributor = "Cedric Ngakou", 
 		carob_effort = NA,
-		carob_date = "2024-08-27",
-		notes = NA
+		carob_date = "2024-08-27"
 	)
 
 	f <- ff[grep(".xlsx", basename(ff))]

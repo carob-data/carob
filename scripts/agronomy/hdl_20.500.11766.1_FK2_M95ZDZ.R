@@ -26,8 +26,7 @@ notes <- "
       treatment_vars = "irrigated", 
       carob_contributor= "Cedric Ngakou", 
       carob_effort = NA,
-      carob_date="2024-11-06",
-      notes = NA
+      carob_date="2024-11-06"
    )
    
    FF <- ff[grepl("Onion", basename(ff))]

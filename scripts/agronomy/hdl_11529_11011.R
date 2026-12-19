@@ -29,8 +29,7 @@ notes <- "
 		treatment_vars = "planting_date;variety",
 		response_vars = "emergence_date;flowering_date;maturity_date;yield", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 100,	
-		notes = NA
+		carob_completion = 100	
 	)
 	
 

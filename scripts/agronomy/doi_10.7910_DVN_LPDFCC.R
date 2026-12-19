@@ -29,8 +29,7 @@ notes <- "
       treatment_vars = "intercrops;variety", 
       carob_contributor = "Cedric Ngakou", 
       carob_effort = NA,
-      carob_date = "2024-07-02",
-      notes = NA
+      carob_date = "2024-07-02"
    )
    
    ff <- ff[grep("\\.csv$", basename(ff))]

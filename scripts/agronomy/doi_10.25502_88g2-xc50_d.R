@@ -23,8 +23,7 @@ issues <- "
       treatment_vars = "N_fertilizer; P_fertilizer; K_fertilizer; Mn_fertilizer", 
       carob_contributor= "Cedric Ngakou", 
       carob_effort = NA,
-      carob_date="2024-11-22",
-      notes = NA
+      carob_date="2024-11-22"
    )
    
    f <- ff[grep("DMYield_.2016_2017.csv", tolower(basename(ff)), ignore.case=TRUE)]

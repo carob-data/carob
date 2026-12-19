@@ -25,8 +25,7 @@ notes <- "
 		data_organization = "ICRISAT",
 		project = NA,
 		response_vars= "yield",
-		treatment_vars="plant_density;P_fertilizer",		
-		notes = NA
+		treatment_vars="plant_density;P_fertilizer"		
 	)
 
 	f <- ff[basename(ff) == "Data file of Groundnut to plant density and phosphorous application in Wudil 2012-13.xlsx"]

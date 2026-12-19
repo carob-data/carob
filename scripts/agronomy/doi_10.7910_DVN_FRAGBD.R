@@ -21,7 +21,6 @@ The push-pull system, a stimulo-deterrent cropping strategy consisting of interc
 		data_type = "experiment",
 		treatment_vars = "intercrops;trap_crop",
 		response_vars = "tunnelling_length;yield", 
-		notes = NA,
 		carob_contributor = "Blessing Dzuda",
 		carob_date = "2026-09-25",
 		carob_completion = 90,	

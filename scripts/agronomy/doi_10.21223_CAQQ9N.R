@@ -26,8 +26,7 @@ notes <- "
       treatment_vars = "land_prep_method;variety", 
       carob_contributor = "Cedric Ngakou", 
       carob_effort = NA,
-      carob_date = "2024-09-06",
-      notes = NA
+      carob_date = "2024-09-06"
    )
    
    f1 <- ff[basename(ff)=="02_Yield data.xlsx"]

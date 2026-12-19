@@ -54,7 +54,6 @@ notes <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "weeding_method",
 		response_vars = "weed_density; weeding_cost",
-		notes = NA,
 		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-07-24",
 		carob_completion = 60,

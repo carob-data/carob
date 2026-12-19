@@ -23,8 +23,7 @@ issues <- "
 		data_organization="ICRISAT",
 		project=NA,
 		response_vars= "yield",
-		treatment_vars="N_fertilizer;variety",
-		notes = NA
+		treatment_vars="N_fertilizer;variety"
  	)
 
 	f <- ff[basename(ff) == "Data file of Sorghum N trial Kano Nigeria.xlsx"]

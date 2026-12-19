@@ -28,8 +28,7 @@ issues <- "
 		carob_effort = NA,
 		carob_date="2024-02-22",
 		carob_modified_by="Siyabusa Mkuhlani",
-		carob_last_modified = "2024-07-31",
-		notes = NA
+		carob_last_modified = "2024-07-31"
 	)
 	f0 <- ff[basename(ff) == "Linthipe_Dedza_MaizeResopnsetoGroundnut_2019_2020.csv"]
 	f1 <- ff[basename(ff) == "Mtubwi_Machinga_MaizeResopnsetoGroundnut_2019_2020.csv"]

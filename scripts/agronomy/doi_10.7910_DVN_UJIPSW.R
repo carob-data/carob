@@ -39,8 +39,7 @@ notes <- "
 		carob_effort = NA,
 		carob_date="2024-05-07",
 		treatment_vars = "N_fertilizer;P_fertilizer;intercrops", 
-		response_vars = "yield",
-		notes = NA
+		response_vars = "yield"
 	)
 	
 	f1 <- ff[basename(ff) == "Old design_maize yields.csv"]

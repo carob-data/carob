@@ -94,8 +94,7 @@ notes <- "
           response_vars = "yield;dmy_total;LAI",
           carob_contributor = "Stella Muthoni;Robert Hijmans",
           carob_LLM = "Claude Fable 5",
-          notes = NA,
-          carob_completion = 90,
+                carob_completion = 90,
           carob_effort = 16
   )
   

@@ -24,8 +24,7 @@ issues <- "
 		carob_date="2023-08-21",
 		data_type="experiment",
 		response_vars= "yield",
-		treatment_vars="N_fertilizer;P_fertilizer;K_fertilizer",		
-		notes = NA
+		treatment_vars="N_fertilizer;P_fertilizer;K_fertilizer"		
 	)
 	
  

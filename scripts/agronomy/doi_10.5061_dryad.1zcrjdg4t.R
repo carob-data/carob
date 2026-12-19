@@ -36,7 +36,6 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "land_prep_method;crop_rotation",
 		response_vars = "yield", 
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-06-30",
 		carob_completion = 100,	

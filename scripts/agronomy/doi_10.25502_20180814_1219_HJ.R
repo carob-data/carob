@@ -23,8 +23,7 @@ notes <- "
 		related_to = "soil:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.7910_DVN_C6DIIC",
 		carob_contributor = "Cedric Ngakou",
 		carob_effort = NA,
-		carob_date="2023-02-15",
-		notes = NA
+		carob_date="2023-02-15"
 	)
 
 	## read data 
