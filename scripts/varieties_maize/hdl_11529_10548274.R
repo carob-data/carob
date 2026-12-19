@@ -1,6 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+
+#REJECTED
+#Dataset rejected because is a laboratory popping-trait assay of genebank seed rather than a field yield trial.
+
 ## NOTES
 # Microwave popping phenotyping assay of 873 popcorn accessions from the CIMMYT Maize Germplasm Bank conducted in 2014 at CIMMYT El Batan, Texcoco, Mexico (Methods_for_Phenotyping_Popping_Traits_in_Maize.pdf, p. 3).
 # Observation location is set to CIMMYT El Batan, Texcoco, Mexico; each accession's passport collection origin is stored in variety_origin and origin_* columns.
@@ -50,7 +54,7 @@ The Global Popcorn Project began in 2014, by asking the basic question: How many
 "
 
 	uri <- "hdl:11529/10548274"
-	group <- "varieties_maize"
+	group <- "rejected"
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
