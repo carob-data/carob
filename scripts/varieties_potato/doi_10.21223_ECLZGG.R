@@ -7,6 +7,8 @@
 
 ## ISSUES
 # No fertilizer, irrigation, harvest date, or yield moisture reported; Musanze coordinates from gazetteer (geo_from_source = FALSE).
+# YIELD is the tuber weight per harvested plant times 44,444 plants/ha, so it is high for clones with few surviving plants (CIP398193.511: 1 to 5 of 40 plants harvested).
+# Planting date 22 March 2016 is in season B in Rwanda, but the description says season 2016A.
 
 ## NOT PROCESSED
 # 01_Data_Mel_4798.xlsx: per-plot tuber counts (NT_I..III, NTT) and per-plot weights (NMT_I..III, TWTKG, TWTG, TWTH), NTP, NPH (no stated plot area to normalize to per-ha).
@@ -29,16 +31,16 @@ Evaluation of yield parameters of 6 clones introduced to Rwanda as processing va
 		data_organization = "CIP",
 		publication = NA,
 		project = NA,
-		design = NA,
+		design = "RCBD",
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield",
 		notes = NA,
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Maryam Yahya",
+		carob_date = "2026-12-19",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
-		carob_effort = 0
+		carob_effort = 1
 	)
 
 	f <- ff[basename(ff) == "01_Data_Mel_4798.xlsx"]
@@ -48,7 +50,8 @@ Evaluation of yield parameters of 6 clones introduced to Rwanda as processing va
 	rcat <- carobiner::read.excel(fcat, sheet="Catalogue description", na=c("", "NA"))
 	names(rcat) <- trimws(names(rcat))
 	norm_id <- function(x) gsub("\\s+", "", trimws(as.character(x)))
-	variety <- trimws(as.character(r$INSTN))
+	# one plot has "CIP 392797.22" (with a space)
+	variety <- gsub(" ", "", r$INSTN)
 	pop_map <- setNames(trimws(as.character(rcat$Population)), norm_id(rcat[["Clone ID"]]))
 	pop_map <- pop_map[!is.na(names(pop_map)) & nzchar(names(pop_map))]
 
@@ -79,7 +82,6 @@ Evaluation of yield parameters of 6 clones introduced to Rwanda as processing va
 		geo_uncertainty = 5000,
 		geo_source = "gazetteer"
 	)
-	d <- d[!is.na(d$variety) & nzchar(d$variety), ]
-
+	
 	carobiner::write_files(path, meta, d)
 }
