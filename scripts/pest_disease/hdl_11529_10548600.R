@@ -10,7 +10,7 @@ carob_script <- function(path) {
   
    meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 		publication= NA,
-		data_organization = "CIMMYT",
+		data_organization = "CIMMYT; GEA; ISDW",
 		carob_contributor="Cedric Ngakou",
 		carob_effort = NA,
 		carob_date="2023-09-27",

@@ -32,7 +32,7 @@ issues <- "
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=0,
 		authors = "Craigie, Rob; Brown, Hamish; George, Mike, McCloy, Bede, O'Hara, Mark", # NZ_AgMIP_Persons.txt
-        data_organization = "FAR; PFR; NZA", # NZ_AgMIP_Institutions.txt
+        data_organization = "FAR; PFR; NZA; PMAS-AAUR", # NZ_AgMIP_Institutions.txt
 		publication = NA,
 		project = "AgMIP",
 		design = "split plot; 4 replicates",

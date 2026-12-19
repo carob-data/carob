@@ -16,7 +16,7 @@ A large database of individual farmer field data (n = 4,107) for rice production
 	ff  <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
-		data_organization = "ICAR;IARI;CIMMYT;CSSRI",
+		data_organization = "ICAR;IARI;CIMMYT;CSSRI;BISA",
 		publication = NA,
 		project = NA,
 		carob_date = "2026-05-15",

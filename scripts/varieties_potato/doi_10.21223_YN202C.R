@@ -29,7 +29,7 @@ Dataset for: Open field assessment for late blight evaluation in HERLB populatio
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "CIP",
+		data_organization = "CIP; INIAP",
 		publication = NA,
 		project = NA,
 		design = "augmented row-column",

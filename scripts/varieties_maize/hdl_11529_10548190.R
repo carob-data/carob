@@ -16,7 +16,7 @@ This dataset provides supplementary files for the trials and sites described in 
 	ff  <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "BAU; CIMMYT",
+		data_organization = "BAU; CIMMYT; STANFORD",
 		publication = "doi:10.1038/nclimate1043",
 		project = NA,
 		carob_date = "2026-10-09",

@@ -12,7 +12,7 @@ carob_script <- function(path) {
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=4,
 		project= NA,
 		publication= NA,
-		data_organization = "CIAT",
+		data_organization = "CIAT; WWF",
 		data_type = "survey", 
 		response_vars = "none",
 		treatment_vars = "none",

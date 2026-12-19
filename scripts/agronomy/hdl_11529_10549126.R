@@ -15,7 +15,7 @@ Hybrid maize seed production in Africa can face reduced yields based on the dama
 	ff  <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
-		data_organization = "CIMMYT; ARC; KALRO",
+		data_organization = "CIMMYT; ARC; KALRO; CORTEVA",
 		publication = "doi:10.1038/s41598-024-83931-1",
 		project = NA,
 		design = NA,

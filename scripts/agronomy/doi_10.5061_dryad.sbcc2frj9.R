@@ -20,7 +20,7 @@ issues <- "
 
 
 	meta <- carobiner::get_metadata(uri, path, group, major=6, minor=NA,
-		data_organization = "MAK; UGHA; IARI",
+		data_organization = "MAK; UGHA; IARI; MEKU; CSIR-CRI; CSIR-SARI",
 		publication = "doi:10.1002/pei3.70046",
 		project = NA,
 		design = "8 x 6 alpha lattice with split plot",

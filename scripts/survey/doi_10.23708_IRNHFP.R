@@ -25,7 +25,7 @@ MX2301A sensor (ONSET)."
   ff  <- carobiner::get_data(uri, path, group)
   
   meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "IRD",
+		data_organization = "IRD; CNRS",
 		publication = NA,
 		project = NA,
 		design = "continuous pheromone-trap monitoring at a single site, 3 maize pest species, plus co-located weather station",

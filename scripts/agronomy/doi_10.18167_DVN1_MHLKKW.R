@@ -21,7 +21,7 @@ issues <- "
 	ff  <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "CIRAD",
+		data_organization = "CIRAD; UNA; CNRA",
 		publication = "doi:10.1016/j.fcr.2021.108335",
 		project = NA,
 		design = "randomized block design" ,

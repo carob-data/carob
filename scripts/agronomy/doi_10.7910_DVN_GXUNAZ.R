@@ -18,7 +18,7 @@ issues <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=2,
 		project=NA,
 		publication= NA,
-		data_organization = "CIAT",
+		data_organization = "CIAT; ICIPE",
 		carob_contributor="Rachel Mukami",
 		carob_effort = NA,
 		carob_date="2023-05-29",

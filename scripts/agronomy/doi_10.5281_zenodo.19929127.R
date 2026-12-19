@@ -68,7 +68,7 @@ notes <- "
 	ff  <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=6, minor=NA,
-	          data_organization = "ITIN",   # Ithaka Institute
+	          data_organization = "ITIN; HGU; HSO",   # Ithaka Institute
 	          publication = NA,
 	          project = "PyMiCCS",
 	          design = NA,

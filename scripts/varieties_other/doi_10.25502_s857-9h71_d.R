@@ -17,7 +17,7 @@ Data collected from a multi-location variety trial
 	ff  <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
-		data_organization = "IITA;NCRI", # NCRI: National Cereals Research Institute
+		data_organization = "IITA;NCRI;SEEDCO", # NCRI: National Cereals Research Institute
 		publication = NA,
 		project = NA,
 		design = NA,

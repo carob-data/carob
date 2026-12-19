@@ -26,7 +26,7 @@ notes <- "
 	ff  <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
-		data_organization = "CIRAD; INRAE; URCA; UZIM",
+		data_organization = "CIRAD; INRAE; URCA-FR; UZIM",
 		publication = "doi:10.1016/j.fcr.2025.110126",
 		project = NA,
 		carob_effort = NA,

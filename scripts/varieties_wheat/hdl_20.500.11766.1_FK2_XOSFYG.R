@@ -11,7 +11,7 @@ carob_script <- function(path) {
 	meta <- carobiner::get_metadata(uri, path, group, major=19, minor=0,
 		project=NA,
 		publication="hdl:20.500.11766/4516",
-		data_organization = "ICARDA;INAT;INRAMAR",
+		data_organization = "ICARDA;INRAT;INRAMAR",
 		carob_contributor="Samar Attaher",
 		carob_effort = NA,
 		carob_date="2023-03-15",

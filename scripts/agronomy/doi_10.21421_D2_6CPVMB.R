@@ -41,7 +41,7 @@ notes <- "
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=3,
-		data_organization = "ICRISAT",
+		data_organization = "ICRISAT; JNTUH",
 		publication = "doi:10.1007/s13165-015-0141-3",
 		project = NA,
 		design = NA,

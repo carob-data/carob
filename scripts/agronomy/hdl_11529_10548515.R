@@ -16,7 +16,7 @@ In sub-Saharan Africa, maize is a staple crop but yields remain sub-optimal. A n
 
 
 	meta <- carobiner::get_metadata(uri, path, group, major=3, minor=0,
-		data_organization = "CIMMYT;KALRO;ARC",
+		data_organization = "CIMMYT;KALRO;ARC;CORTEVA",
 		publication = "doi:10.1038/s42003-022-03680-7",
 		project = NA,
 		carob_effort = NA,

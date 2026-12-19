@@ -13,7 +13,7 @@ Potato cultivation is one of the three most important foods in the world's diet.
   ff <- carobiner::get_data(uri, path, group)
   
   meta <- carobiner::get_metadata(uri, path, group, major = 1, minor = 0,
-    data_organization = "CIP",
+    data_organization = "CIP; UNALM",
     publication = NA,
     project = NA,
     design = "RCBD",

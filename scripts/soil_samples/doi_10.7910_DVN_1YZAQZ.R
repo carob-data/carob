@@ -10,7 +10,7 @@ carob_script <- function(path) {
 	ff  <- carobiner::get_data(uri, path, group)
   
 	meta <- carobiner::get_metadata(uri, path, group, major=3,minor=7,
-		data_organization = "CIAT",
+		data_organization = "CIAT; LDC",
 		publication= "doi:10.1007/s10705-015-9750-1",
 		project="CCAFS",
 		data_type= "survey",

@@ -19,7 +19,7 @@ Eight CIP-bred potato clones (V1 = 392745.7, V2 = 392780.1, V3 = 397006.18, V4 =
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=5,
-		data_organization = "CIP",
+		data_organization = "CIP; CPRI",
 		publication = NA,
 		project = NA,
 		design = "split-plot RCBD",

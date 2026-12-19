@@ -25,7 +25,7 @@ notes <- "
 	ff  <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=3, minor=NA,
-		data_organization = "INRAN;UHoh;IDEMS", # INRNA: National Institute of Agricultural Research of Niger # UHO:University of Hohenheim
+		data_organization = "INRAN;UHoh;IDEMS;FUMA", # INRNA: National Institute of Agricultural Research of Niger # UHO:University of Hohenheim
 		publication = "doi:10.1007/s13593-021-00675-2",
 		project = NA,
 		design = NA,

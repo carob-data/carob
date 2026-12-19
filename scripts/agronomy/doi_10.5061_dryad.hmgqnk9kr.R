@@ -25,7 +25,7 @@ notes <- "
 	ff  <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=4, minor=NA,
-		data_organization = "CIMMYT; UNIMA; ILRI", 
+		data_organization = "CIMMYT; UNIMA; ILRI; SFHC", 
 		publication = NA,
 		project = "InnovAfrica",
 		design = NA,

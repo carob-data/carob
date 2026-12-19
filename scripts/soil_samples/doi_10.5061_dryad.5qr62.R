@@ -29,7 +29,7 @@ Fertilizer trials were established on a clayey soil in Yala, Kenya, and on a san
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=NA,
-		data_organization = "UMD",
+		data_organization = "UMD; COLU; BROWN",
 		publication = "doi:10.1890/15-1518.1",
 		project = NA,
 		design = "RCBD",

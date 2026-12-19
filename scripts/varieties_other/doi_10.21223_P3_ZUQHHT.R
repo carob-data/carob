@@ -17,7 +17,7 @@ The data set for the 'Transgressive Segregation for Continuous Storage Root Form
 	ff  <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
-		data_organization = "MAK; CIP",
+		data_organization = "MAK; CIP; ISABU",
 		publication = "10.12688/gatesopenres.12895.4",
 		project = NA,
 		design = NA,

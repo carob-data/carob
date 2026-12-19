@@ -34,7 +34,7 @@ Earthworm abundance and soil properties after 10 years of climate-smart agricult
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
-		data_organization = "CSSRI; CIMMYT",
+		data_organization = "CSSRI; CIMMYT; DAMU",
 		publication = "doi:10.3390/agronomy12030658",
 		project = "CSISA",
 		design = "RCBD",

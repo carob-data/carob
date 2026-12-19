@@ -11,7 +11,7 @@ carob_script <- function(path) {
   
   meta <- carobiner::get_metadata(uri, path, group, major=1, minor=2,
     publication= "doi:10.1017/S0014479714000155",
-    data_organization = "CIRAD",
+    data_organization = "CIRAD; BRL; AVSF; SD-Mad",
     carob_contributor="Cedric Ngakou",
     carob_date="2023-10-18",
     carob_effort = NA,

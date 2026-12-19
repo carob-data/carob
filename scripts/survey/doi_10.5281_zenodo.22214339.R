@@ -18,7 +18,7 @@ Dataset and reproducible analysis files supporting the study on Conservation Agr
 	ff  <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=3, minor=NA,
-		data_organization = "HARAU;UGRE;UEM;IIAM", # UEM: Eduardo Mondlane University, Mozambique
+		data_organization = "HARAU;UGRE;EMU;IIAM;PMAS-AAUR", # EMU: Eduardo Mondlane University, Mozambique
 		publication = NA,
 		project = NA,
 		design = NA,

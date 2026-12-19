@@ -22,7 +22,7 @@ All date and time data are in UTC. Measurements were taken using a Hobo MX2301A 
 
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "IRD",
+		data_organization = "IRD; CNRS",
 		publication = NA,
 		project = NA,
 		design = NA,

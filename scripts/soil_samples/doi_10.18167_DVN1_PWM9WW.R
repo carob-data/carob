@@ -34,7 +34,7 @@ Each sampled cacao plot was geolocated to be associated with the corresponding s
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=7,
-		data_organization = "CIRAD",
+		data_organization = "CIRAD; OCP; CNRA",
 		publication = NA,
 		project = NA,
 		design = NA,

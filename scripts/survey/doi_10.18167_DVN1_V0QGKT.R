@@ -29,7 +29,7 @@ yam, groundnut, and general food crop fields.
   ff  <- carobiner::get_data(uri, path, group)
   
   meta <- carobiner::get_metadata(uri, path, group, major=3, minor=0,
-		data_organization = "CIRAD",
+		data_organization = "CIRAD; UGA",
 		publication = NA,
 		project = "Amatrop",
 		design = "presence-only weed survey, 11 crop x location combinations",

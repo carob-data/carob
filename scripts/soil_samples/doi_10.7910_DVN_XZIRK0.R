@@ -11,7 +11,7 @@ carob_script <- function(path) {
 	ff  <- carobiner::get_data(uri, path, group)
   
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=4,
-		data_organization = "CIAT",
+		data_organization = "CIAT; WRaDAC; UNAM-NA; METNA; MAWF",
 		publication= "doi:10.3390/su10051610",
 		project="Baselines for land degradation neutrality indicators in the Omusati region, Namibia",
 		data_type= "survey",

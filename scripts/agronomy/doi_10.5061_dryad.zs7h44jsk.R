@@ -21,7 +21,7 @@ issues <- "
 	ff  <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=3, minor=NA,
-		data_organization = "UWM;SCSU", # South Carolina state university
+		data_organization = "UWM;USC", # University of South Carolina
 		publication = "doi:10.1002/agj2.70133",
 		project = NA,
 		design = NA,

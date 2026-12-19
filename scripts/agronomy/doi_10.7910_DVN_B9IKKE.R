@@ -55,7 +55,7 @@ notes <- "
 	ff  <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "IRRI",
+		data_organization = "IRRI; CISH; RCER",
 		publication = "doi:10.1186/s12284-023-00631-6",
 		project = NA,
 		design = NA,

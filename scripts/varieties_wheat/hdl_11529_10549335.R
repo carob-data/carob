@@ -38,7 +38,7 @@ Yield trial data of CIMMYT Elite Spring Wheat lines with the BNI short arm trans
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=3, minor=1,
-		data_organization = "CIMMYT; NARC",
+		data_organization = "CIMMYT; NARC; PARC",
 		publication = NA,
 		project = "CropSustaiN",
 		design = "split-plot / RCBD; 8 wheat lines (4 BNI translocation + 4 recurrent parents) x 3 N rates (0/75/150 kg/ha) x 3 reps",

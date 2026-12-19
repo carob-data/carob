@@ -31,7 +31,7 @@ The low grain iron and zinc densities are well documented problems in food crops
 	ff  <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=2,
-		data_organization = "ICRISAT",
+		data_organization = "ICRISAT; PJTSAU; IIMR-Millets; VNMKV",
 		publication = "doi:10.3389/fpls.2017.00712",
 		project = NA,
 		design = "alpha-lattice",

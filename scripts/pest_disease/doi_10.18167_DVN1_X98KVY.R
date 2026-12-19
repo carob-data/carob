@@ -40,7 +40,7 @@ Characterization of weed communities of food crops (groundnut, maize, sweet pota
   ff  <- carobiner::get_data(uri, path, group)
   
   meta <- carobiner::get_metadata(uri, path, group, major=2, minor=2,
-                                  data_organization = "CIRAD",
+                                  data_organization = "CIRAD; UGA",
                                   publication = NA,
                                   project = "Amatrop",
                                   design = NA,

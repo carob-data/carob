@@ -13,7 +13,7 @@ The assessment of late blight resistance in TON panel genotypes was conducted in
   ff <- carobiner::get_data(uri, path, group)
   
   meta <- carobiner::get_metadata(uri, path, group, major = 1, minor = 3,
-    data_organization = "CIP",
+    data_organization = "CIP; YAAS",
     publication = NA,
     project = NA,
     design = "RCBD",
