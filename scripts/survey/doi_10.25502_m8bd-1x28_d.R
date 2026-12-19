@@ -18,12 +18,6 @@
 ## MISSING
 # Planting and harvest dates, season, yield_moisture, variety names, and crop-specific fertilizer nutrient rates are unavailable.
 
-## NEW VARIABLES
-# municipality: post-2017 local municipality name (Gurbhakot, Halesi Tuwachung) (checked adm3, adm4, location)
-# ward: ward number within municipality (checked adm4, location, site)
-# fallow_area: total household fallow land, ha (checked farmland, cropland)
-# irrigation_share: share of crop area irrigated, % (checked irrigated, irrigation_amount)
-# crop_sold_share: share of crop production sold, % (checked crop_amount_sold, crop_price)
 
 ## NOT PROCESSED
 # Seasonal area columns (mon_*, sum_*, win_*), su_other (unspecified crop), and area shares (s_*).
@@ -51,13 +45,13 @@ Dataset processed of a household level survey to describe the main farm characte
 		design = NA,
 		data_type = "survey",
 		treatment_vars = "none",
-		response_vars = "yield;crop_sold_share",
+		response_vars = "yield",
 		notes = NA,
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Illiana Kwenda",
+		carob_date = "2026-10-29",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 45,
-		carob_effort = 0
+		carob_effort = 1
 	)
 
 	f1 <- ff[basename(ff) == "bd-nepal-houshold-processed-survey-2023-cimmyt.csv"]
@@ -112,13 +106,10 @@ Dataset processed of a household level survey to describe the main farm characte
 
 	d_hh <- data.frame(
 		hhid = hh_raw[ok_hh],
-		country = "Nepal",
-		# GADM v4.1 hierarchy for Nepal: Development Region (adm1), Zone (adm2), District (adm3)
-		adm1 = ifelse(dist == "Khotang", "East", ifelse(dist == "Surkhet", "Mid-Western", NA_character_)),
-		adm2 = ifelse(dist == "Khotang", "Sagarmatha", ifelse(dist == "Surkhet", "Bheri", NA_character_)),
+		country = "Nepal",# Administrative hierarchy
+		adm2 = ifelse(dist == "Khotang", "Koshi",ifelse(dist == "Surkhet", "Karnali", NA_character_)),
 		adm3 = dist,
-		municipality = muni,
-		ward = as.integer(r1$ward[ok_hh]),
+		#adm3 = muni, # Not an admistrative level in Nepal ( checked using adm_pointRadius)
 		location = loc,
 		latitude = as.numeric(r1$lat[ok_hh]),
 		longitude = as.numeric(r1$long[ok_hh]),
@@ -134,7 +125,8 @@ Dataset processed of a household level survey to describe the main farm characte
 		farmland = as.numeric(r1$surface[ok_hh]),
 		farmland_rentedin = as.numeric(r1$rentedinland_gen[ok_hh]),
 		farmland_rentedout = as.numeric(r1$rentedoutland_gen[ok_hh]),
-		fallow_area = as.numeric(r1$fallow_gen[ok_hh]),
+		farmland_owned = as.numeric(r1$ownland_gen[ok_hh]),
+		cropland_fallow = as.numeric(r1$fallow_gen[ok_hh]),
 		hh_income = as.numeric(r1$income[ok_hh]),
 		currency = "NPR",
 		TLU = as.numeric(r1$tlu_all[ok_hh]),
@@ -160,8 +152,13 @@ Dataset processed of a household level survey to describe the main farm characte
 		ymg <- as.numeric(r1[[spec$yield[k]]][ok_hh])
 		keep <- (!is.na(area) & area > 0) | (!is.na(ymg) & ymg > 0)
 		if (!any(keep)) next
+
+	
+		
 		pct <- as.numeric(r1[[spec$irri[k]]][ok_hh])
-		irr <- ifelse(!is.na(pct) & pct > 0, TRUE, ifelse(!is.na(pct) & pct == 0, FALSE, NA))
+		
+		irr <- ifelse(!is.na(pct) & pct > 0, TRUE,ifelse(!is.na(pct) & pct == 0, FALSE, NA))
+		
 		parts[[length(parts) + 1L]] <- data.frame(
 			hhid = hh_raw[ok_hh][keep],
 			crop = spec$crop[k],
@@ -169,12 +166,11 @@ Dataset processed of a household level survey to describe the main farm characte
 			field_size = area[keep],
 			yield = ymg[keep] * 1000,
 			yield_part = spec$yield_part[k],
-			irrigated = irr[keep],
-			irrigation_share = pct[keep],
-			crop_sold_share = as.numeric(r1[[spec$sell[k]]][ok_hh])[keep]
+			irrigated = irr[keep]
 		)
 	}
 
+	
 	d1 <- do.call(rbind, parts)
 	rownames(d1) <- NULL
 
@@ -182,6 +178,7 @@ Dataset processed of a household level survey to describe the main farm characte
 	stopifnot(nrow(d) == nrow(d1), !anyNA(d$latitude))
 	d$trial_id <- paste(d$hhid, d$crop, sep="_")
 	stopifnot(!anyDuplicated(d$trial_id))
+	d$yield[d$yield == 0] <- NA
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 
