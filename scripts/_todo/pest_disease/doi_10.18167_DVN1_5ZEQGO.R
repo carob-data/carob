@@ -43,7 +43,7 @@ Characterization of weed communities in cotton rotation (cotton, maiz, sorghum, 
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=5, minor=0,
-		data_organization = "CIRAD",
+		data_organization = "CIRAD; UGA",
 		publication = NA,
 		project = "Projet FAC regional malherbologie Garoua Cameroun",
 		design = NA,

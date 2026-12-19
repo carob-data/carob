@@ -27,7 +27,7 @@ A field study in northern Bangladesh compared three tillage options and six rice
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=1,
-		data_organization = "CIMMYT",
+		data_organization = "CIMMYT; BARI; BAUM",
 		publication = "doi:10.1016/j.fcr.2022.108791",
 		project = "CSISA-BD;SRFSI",
 		design = "split-plot",

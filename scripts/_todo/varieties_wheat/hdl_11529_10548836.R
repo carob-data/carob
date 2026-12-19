@@ -34,7 +34,7 @@ A standard quantitative genetic model was used to examine how genotype-environme
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=1,
-		data_organization = "CIMMYT",
+		data_organization = "CIMMYT; METEOBLUE",
 		publication = "doi:10.1038/s41477-021-00988-w",
 		project = "ESWYT, HTWYT, IDYN, and SAWYT",
 		design = NA,

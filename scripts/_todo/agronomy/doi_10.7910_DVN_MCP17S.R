@@ -38,7 +38,7 @@ The aus rice variety group originated in stress‐prone regions and is a promisi
 	ff  <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "IRRI",
+		data_organization = "IRRI; HUNAU; UABERDEEN",
 		publication = "doi:10.1111/pce.14272",
 		project = NA,
 		design = "alpha lattice (2019: RCBD); 3 replications",

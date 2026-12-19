@@ -28,7 +28,7 @@ The use of high quality seed is one of the current strategies to increase seed a
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=2,
-		data_organization = "CIP",
+		data_organization = "CIP; OAGRO",
 		publication = NA,
 		project = NA,
 		design = NA,

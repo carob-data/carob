@@ -29,7 +29,7 @@ The native potato varieties have been successfully marketed to consumers in Lima
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
-		data_organization = "CIP",
+		data_organization = "CIP; Yanapai",
 		publication = NA,
 		project = NA,
 		design = NA,

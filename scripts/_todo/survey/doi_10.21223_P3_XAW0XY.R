@@ -43,7 +43,7 @@ Promotion of Orange-Fleshed Sweet Potato Increased Vitamin A Intakes and Reduced
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
-		data_organization = "CIP",
+		data_organization = "CIP; EMORY; UTORONTO; UW",
 		publication = NA,
 		project = NA,
 		design = NA,

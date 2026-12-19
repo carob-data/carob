@@ -30,7 +30,7 @@ This dataset consists of Result of Grain Analysis for the 95 on-farm field trial
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=7,
-		data_organization = "CIMMYT",
+		data_organization = "CIMMYT; BUK; IITA",
 		publication = NA,
 		project = "TAMASA",
 		design = NA,

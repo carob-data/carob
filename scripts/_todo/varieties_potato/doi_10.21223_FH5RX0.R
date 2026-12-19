@@ -41,7 +41,7 @@ Statistical analyses included ANOVA to assess differences between genotypes and 
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "CIP",
+		data_organization = "CIP; Yanapai",
 		publication = NA,
 		project = NA,
 		design = "RCBD",

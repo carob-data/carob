@@ -37,7 +37,7 @@ Sweet potato (Ipomoea batatas L) is the main component in the diet of millions o
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=3, minor=1,
-		data_organization = "CIP",
+		data_organization = "CIP; UNALM",
 		publication = "hdl:10568/83093",
 		project = NA,
 		design = NA,

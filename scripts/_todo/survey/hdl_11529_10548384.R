@@ -36,7 +36,7 @@ Under SRFSI project objective 1, various socio-economic surveys to understand fa
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=1,
-		data_organization = "CIMMYT;IWMI",
+		data_organization = "CIMMYT;IWMI;CURTIN",
 		publication = NA,
 		project = "SRFSI",
 		design = NA,

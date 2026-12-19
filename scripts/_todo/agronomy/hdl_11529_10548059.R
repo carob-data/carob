@@ -29,7 +29,7 @@ The direct seeded maize in no-till/strip till/permanent beds or tilled soil with
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=3,
-		data_organization = "CIMMYT",
+		data_organization = "CIMMYT; UBKV; BARI; RDRS; BAUB; NARC",
 		publication = NA,
 		project = "SRFSI",
 		design = "split plot",

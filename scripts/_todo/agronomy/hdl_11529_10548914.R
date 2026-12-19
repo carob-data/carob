@@ -58,7 +58,7 @@ enhance the system adaptability.
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
-		data_organization = "ICAR;IARI;CIMMYT;ICRISAT;IWMI",
+		data_organization = "ICAR;IARI;CIMMYT;ICRISAT;IWMI;BISA",
 		publication = "doi:10.1016/j.agwat.2023.108308",
 		project = NA,
 		# Methods 2.3: randomized complete block design with three replications

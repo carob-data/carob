@@ -38,7 +38,7 @@ The Malawi project has local theme 'Agro-ecological intensification in Malawi th
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=0,
-		data_organization = "LUANAR; MSU; IFPRI",
+		data_organization = "LUANAR; MSU; IFPRI; MMOA",
 		publication = NA,
 		project = "Africa RISING",
 		design = NA,

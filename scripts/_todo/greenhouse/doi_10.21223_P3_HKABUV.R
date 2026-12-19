@@ -35,7 +35,7 @@ This data set includes information of late blight severity readings at 3 and 5 d
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=4,
-		data_organization = "CIP",
+		data_organization = "CIP; UNALM",
 		publication = NA,
 		project = NA,
 		design = NA,

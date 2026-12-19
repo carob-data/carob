@@ -40,7 +40,7 @@ Sorghum is a major cereal crop cultivated mainly for food, feed and fodder purpo
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major = 3, minor = 1,
-		data_organization = "ICRISAT",
+		data_organization = "ICRISAT; JNTUH",
 		publication = "doi:10.3389/fpls.2017.01494",
 		project = NA,
 		design = "RCBD",

@@ -28,7 +28,7 @@ This survey was implemented using a stratified sampling design where each canton
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=2,
-		data_organization = "CIP",
+		data_organization = "CIP; WUR",
 		publication = NA,
 		project = NA,
 		design = "stratified sampling",

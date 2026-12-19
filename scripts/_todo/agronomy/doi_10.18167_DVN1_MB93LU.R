@@ -39,7 +39,7 @@ Intercropping sorghum sp., cowpea and native evergreen woody shrub was tested du
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=2,
-		data_organization = "CIRAD",
+		data_organization = "CIRAD; IRD",
 		publication = NA,
 		project = "Crop-News",
 		design = "RCBD",

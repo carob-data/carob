@@ -51,7 +51,7 @@ This dataset provide data for calibration and evaluation of the model Stics in t
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
-		data_organization = "CIRAD",
+		data_organization = "CIRAD; FOFIFA",
 		publication = "doi:10.1016/j.agee.2021.107576",
 		project = NA,
 		design = NA,

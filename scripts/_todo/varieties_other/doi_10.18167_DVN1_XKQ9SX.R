@@ -39,7 +39,7 @@ The R code used for data processing, analysis, and visualization is available in
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "CIRAD; FOFIFA",
+		data_organization = "CIRAD; FOFIFA; CEFFEL; BIOV",
 		publication = NA,
 		project = "DINAAMICC; MAKIS",
 		design = NA,

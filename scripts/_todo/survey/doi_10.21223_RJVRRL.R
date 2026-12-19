@@ -29,7 +29,7 @@ This data set details information collected on preferred characteristics of urba
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
-		data_organization = "CIP",
+		data_organization = "CIP; BIOV",
 		publication = NA,
 		project = NA,
 		design = NA,

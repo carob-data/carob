@@ -30,7 +30,7 @@ On-farm pigeon pea, sole and intercropped with inoculated soybean, with and with
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=0,
-		data_organization = "LUANAR",
+		data_organization = "LUANAR; MMOA; CIAT",
 		publication = NA,
 		project = "Africa RISING",
 		design = NA,

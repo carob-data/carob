@@ -55,7 +55,7 @@ This study in general aims to look at the impacts of drought on rice production,
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=3, minor=1,
-		data_organization = "IRRI",
+		data_organization = "IRRI; UPLB; ICRR",
 		publication = NA,
 		project = "CURE",
 		design = NA,

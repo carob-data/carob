@@ -40,7 +40,7 @@ The wheat area and yield data were collated by the Cajeme District grain receiva
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
-		data_organization = "CIMMYT",
+		data_organization = "CIMMYT; CSIRO; CAU",
 		publication = "doi:10.1016/j.fcr.2021.108331",
 		project = NA,
 		design = NA,

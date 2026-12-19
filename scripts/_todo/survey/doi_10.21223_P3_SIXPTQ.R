@@ -56,7 +56,7 @@ The baseline survey is designed with an aim of determining the level of communit
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
-		data_organization = "CIP",
+		data_organization = "CIP; CIAT; GIZ",
 		publication = NA,
 		project = NA,
 		design = NA,

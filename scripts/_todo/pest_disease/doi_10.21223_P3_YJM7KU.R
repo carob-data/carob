@@ -38,7 +38,7 @@ As part of the GIZ–PZTM project, the trial was established in 2021, while the 
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "CIP;ICAR",
+		data_organization = "CIP;ICAR;CPRI;BISA",
 		publication = NA,
 		project = "GIZ-PZTM",
 		design = "Randomized Complete Block Design (RCBD)",

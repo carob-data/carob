@@ -40,7 +40,7 @@ Intercropping with legumes has attracted much attention worldwide, regarded as a
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "CIRAD",
+		data_organization = "CIRAD; eRcane",
 		publication = "doi:10.1016/j.fcr.2023.108882",
 		project = NA,
 		design = NA,

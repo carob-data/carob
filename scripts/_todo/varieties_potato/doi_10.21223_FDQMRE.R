@@ -32,7 +32,7 @@ Seed degeneration (PSD)  threats potato production in developing countries. PSD 
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=8, minor=1,
-		data_organization = "CIP",
+		data_organization = "CIP; WUR",
 		publication = NA,
 		project = NA,
 		design = NA,

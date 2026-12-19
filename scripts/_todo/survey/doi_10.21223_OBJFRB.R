@@ -37,7 +37,7 @@ Potatoes play an important role in rural livelihoods in Bangladesh. The study is
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "CIP",
+		data_organization = "CIP; BAUM",
 		publication = NA,
 		project = NA,
 		design = NA,

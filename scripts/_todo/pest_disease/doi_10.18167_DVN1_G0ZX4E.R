@@ -68,7 +68,7 @@ This dataset contains field observations of eleven banana genotypes conducted in
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "CIRAD",
+		data_organization = "CIRAD; IT2",
 		publication = "doi:10.1111/ppa.70062",
 		project = NA,
 		design = NA,

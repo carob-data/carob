@@ -29,6 +29,6 @@ harvester/
 other/
 private/
 misc/scripts/
-misc/authors_email.csv
+misc/authors.csv
 misc/authors_unmatched.csv
 __pycache__

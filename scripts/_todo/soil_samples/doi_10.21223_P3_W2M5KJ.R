@@ -40,7 +40,7 @@ Replication data for: Land Use Effects on Soil Fertility and Nutrient Cycling in
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
-		data_organization = "CIP",
+		data_organization = "CIP; UFL",
 		publication = "doi:10.2136/sssaj2017.07.0238",
 		project = NA,
 		design = NA,

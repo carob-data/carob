@@ -36,7 +36,7 @@ Five field trials where mineral and organic fertilizers were applied for a decad
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=3, minor=0,
-		data_organization = "CIRAD",
+		data_organization = "CIRAD; IRD",
 		publication = "doi:10.1111/sum.12457",
 		project = NA,
 		design = NA,

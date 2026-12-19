@@ -37,7 +37,7 @@ The goal of this study was to assess sweet potato seed (vine) transactions and a
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=6,
-		data_organization = "CIP",
+		data_organization = "CIP; UGRE; GULU",
 		publication = NA,
 		project = NA,
 		design = NA,

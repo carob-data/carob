@@ -57,7 +57,7 @@ This dataset describes how different tree species (monospecific vs. mixed) influ
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "CIRAD",
+		data_organization = "CIRAD; CIFOR-ICRAF; UDS",
 		publication = NA,
 		project = "DeSIRA INNOVACC",
 		design = NA,

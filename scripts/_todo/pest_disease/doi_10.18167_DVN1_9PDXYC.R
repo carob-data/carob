@@ -38,7 +38,7 @@ Comparative experimental study of the effect of mechanical weeding compared to m
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=2,
-		data_organization = "CIRAD",
+		data_organization = "CIRAD; UPEC",
 		publication = NA,
 		project = "PRASAC",
 		design = "on-farm; 22 fields x 2 weeding methods x ploughing/no-till",

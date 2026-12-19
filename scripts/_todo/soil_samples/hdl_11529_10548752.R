@@ -29,7 +29,7 @@ Soil enzyme activities measured after seven years of the same management practic
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "CSSRI; CIMMYT",
+		data_organization = "CSSRI; CIMMYT; HAU",
 		publication = "doi:10.5958/0974-0228.2021.00024.4",
 		project = "CSISA",
 		design = NA,

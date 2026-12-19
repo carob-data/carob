@@ -53,7 +53,7 @@ The Adoption Pathways project was part of a portfolio of projects that has contr
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=4,
-		data_organization = "CIMMYT",
+		data_organization = "CIMMYT; EIAR; SUA; EGERTON; EMU",
 		publication = NA,
 		project = "Adoption Pathways",
 		design = NA,

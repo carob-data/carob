@@ -34,7 +34,7 @@ All 258 genotypes of the potato association panel were grown in a field trial in
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "CIP",
+		data_organization = "CIP; PUCP",
 		publication = NA,
 		project = NA,
 		design = "augmented block",

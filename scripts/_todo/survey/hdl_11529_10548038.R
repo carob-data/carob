@@ -50,7 +50,7 @@ b. the determinants of farmer decision-making (i.e. in adopting particular agron
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=5,
-		data_organization = "CIMMYT",
+		data_organization = "CIMMYT; MSU; WUR; TARI",
 		publication = NA,
 		project = "TAMASA",
 		design = NA,

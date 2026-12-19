@@ -36,7 +36,7 @@ Intensive rice-wheat under conventional tillage is the main system of the Easter
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=1,
-		data_organization = "CIMMYT",
+		data_organization = "CIMMYT; BAUB; CSIRO",
 		publication = "doi:10.1016/j.agsy.2023.103641",
 		project = "SRFSI",
 		design = "RCBD",

@@ -33,7 +33,7 @@ Replication data for: Soil organic carbon stocks and fractionation under differe
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
-		data_organization = "CIP",
+		data_organization = "CIP; UFL; UNALM",
 		publication = "doi:10.1016/j.geoderma.2017.07.037",
 		project = NA,
 		design = NA,

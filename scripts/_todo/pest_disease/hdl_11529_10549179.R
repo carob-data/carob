@@ -35,7 +35,7 @@ Wheat blast disease, which began in South America, has now spread to Asia and Af
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "CIMMYT",
+		data_organization = "CIMMYT; BWMRI; Embrapa",
 		publication = "doi:10.1016/j.cropro.2024.106831",
 		project = NA,
 		design = "split plot",

@@ -55,7 +55,7 @@ Données collectées à La Dalia, Nicaragua, de 2017 à 2018. Données issues de
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "CIRAD",
+		data_organization = "CIRAD; CATIE",
 		publication = "doi:10.1016/j.cropro.2019.105036",
 		project = NA,
 		design = NA,

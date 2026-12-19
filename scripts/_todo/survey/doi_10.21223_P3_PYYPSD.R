@@ -69,7 +69,7 @@ Most local farmers practice traditional small scale agriculture with focus on po
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=5,
-		data_organization = "CIP",
+		data_organization = "CIP; UPEA; INIAP",
 		publication = NA,
 		project = NA,
 		design = NA,

@@ -38,7 +38,7 @@ Dry direct-seeded rice herbicide trials on research stations, comparing pre-emer
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=5,
-		data_organization = "CIMMYT;BARI;NARC;UBKV;RDRS",
+		data_organization = "CIMMYT;BARI;NARC;UBKV;RDRS;BAUB",
 		publication = NA,
 		project = "SRFSI",
 		design = NA,

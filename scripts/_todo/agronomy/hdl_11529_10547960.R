@@ -23,7 +23,7 @@ Farmers' participatory researcher-managed long-term trials of aman rice in Sunsa
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=2,
-		data_organization = "CIMMYT",
+		data_organization = "CIMMYT; NARC",
 		publication = NA,
 		project = "SRFSI",
 		design = NA,

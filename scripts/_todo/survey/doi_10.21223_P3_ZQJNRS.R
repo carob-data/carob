@@ -80,7 +80,7 @@ The Marando Bora endline survey was conducted from January to March 2013. The ob
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=5,
-		data_organization = "CIP",
+		data_organization = "CIP; WUR",
 		publication = NA,
 		project = NA,
 		design = NA,

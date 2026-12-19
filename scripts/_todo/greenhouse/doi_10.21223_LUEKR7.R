@@ -38,7 +38,7 @@ A total of 91 accessions representing eight wild Solanum species (S. acaule, S. 
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "CIP",
+		data_organization = "CIP; INIAP",
 		publication = NA,
 		project = NA,
 		design = NA,

@@ -45,7 +45,7 @@ IPM of aphid pests of vegetables
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
-		data_organization = "IITA",
+		data_organization = "IITA; CORAF",
 		publication = NA,
 		project = "IPM of aphid pests of vegetables",
 		design = NA,

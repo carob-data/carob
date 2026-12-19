@@ -36,7 +36,7 @@ The AgriecoH (Agro-equipment and low Herbicide innovation) project, an Ecophyto 
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=2,
-		data_organization = "CIRAD",
+		data_organization = "CIRAD; eRcane",
 		publication = NA,
 		project = "AgriecoH",
 		design = NA,

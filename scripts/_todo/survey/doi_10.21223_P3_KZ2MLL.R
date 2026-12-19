@@ -41,7 +41,7 @@ The key findings of the baseline survey are. In terms of socio-economic indicato
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
-		data_organization = "CIP",
+		data_organization = "CIP; CIAT; GIZ",
 		publication = NA,
 		project = NA,
 		design = NA,

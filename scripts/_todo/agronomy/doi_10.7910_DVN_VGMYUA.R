@@ -29,7 +29,7 @@ Although multi-location testing is rarely used to assess potential donor lines/l
 	ff  <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "IRRI",
+		data_organization = "IRRI; NARC; NRRI; BAUB; RCER; IIRR; BRRI; ICAR-NEH; IGKV; BHU; CIRAD",
 		publication = "doi:10.1002/csc2.70332",
 		project = NA,
 		design = "multilocation drought and disease donor screening",

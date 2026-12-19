@@ -39,7 +39,7 @@ Recycling the growing stock of organic waste products (OWP) from cities, factori
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=3, minor=1,
-		data_organization = "CIRAD",
+		data_organization = "CIRAD; IRD",
 		publication = "doi:10.1016/j.dib.2026.112456",
 		project = "SOERE PRO",
 		design = "RCBD",

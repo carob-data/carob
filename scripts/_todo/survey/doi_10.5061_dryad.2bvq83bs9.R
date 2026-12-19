@@ -37,7 +37,7 @@ A data set was generated thorugh surveys to establish a baseline inforamtion for
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=7, minor=NA,
-		data_organization = "ILRI; KALRO; SUA; ARC; RAB",
+		data_organization = "ILRI; KALRO; SUA; ARC; RAB; HARAU; SFHC; NIBIO; KIAG; UNIMA",
 		publication = NA,
 		project = "InnovAfrica",
 		design = "12 pilot sites (2 per country); paper questionnaire digitized in KIPUS",

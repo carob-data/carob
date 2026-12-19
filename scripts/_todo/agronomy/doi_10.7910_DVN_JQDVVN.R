@@ -39,7 +39,7 @@ Whereas many indica and rainfed rice-growing regions have historically been cons
 	ff  <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "IRRI",
+		data_organization = "IRRI; TARI-TW",
 		publication = "doi:10.1080/15427528.2025.2515047",
 		project = NA,
 		design = NA,

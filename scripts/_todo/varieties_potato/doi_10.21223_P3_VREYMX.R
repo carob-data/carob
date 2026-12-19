@@ -41,7 +41,7 @@ A survey and a field experiment were performed in Ecuador to: (1) determine the 
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
-		data_organization = "CIP",
+		data_organization = "CIP; INIAP; ESPOCH; UCE",
 		publication = NA,
 		project = NA,
 		design = NA,

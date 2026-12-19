@@ -46,7 +46,7 @@ water use related traits, flowering time and root system architecture in the fie
 	ff  <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "IRRI",
+		data_organization = "IRRI; ICRISAT; DUKE",
 		publication = "doi:10.1186/s12284-018-0234-1",
 		project = NA,
 		design = "RCBD; 4 replications",

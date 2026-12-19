@@ -34,7 +34,7 @@ During 2020, the challenges created by the COVID-19 health crisis were critical 
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=3,
-		data_organization = "CIP",
+		data_organization = "CIP; PATAZ",
 		publication = NA,
 		project = NA,
 		design = NA,

@@ -26,7 +26,7 @@ Farmers’ participatory researchers managed long-term trails aimed at improving
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
-		data_organization = "CIMMYT",
+		data_organization = "CIMMYT; NARC",
 		publication = NA,
 		project = "SRFSI",
 		design = NA,

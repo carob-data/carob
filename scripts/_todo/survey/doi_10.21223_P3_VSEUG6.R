@@ -49,7 +49,7 @@ The Mama SASHA baseline survey is a key part of a project evaluation strategy ai
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
-		data_organization = "CIP",
+		data_organization = "CIP; KALRO; KEMRI; UTORONTO; PATH",
 		publication = NA,
 		project = NA,
 		design = NA,

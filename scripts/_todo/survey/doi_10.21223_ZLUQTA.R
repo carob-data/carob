@@ -43,7 +43,7 @@ New LB-resistant potato varieties with improved yield, resistance, and nutrition
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "CIP",
+		data_organization = "CIP; LI-BIRD",
 		publication = NA,
 		project = NA,
 		design = NA,

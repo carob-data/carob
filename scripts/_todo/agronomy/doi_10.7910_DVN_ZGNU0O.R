@@ -16,7 +16,7 @@ Several cotton experiments have been conducted at the University of Arizona’s 
 	notes <- "
 	Three Maricopa Agricultural Center cotton trials: FACE (1989-1991), AgIIS (1999), and FISE (2002-2003); replicate 0 means dropped.
 	Dry lint yield (LIWAH, 0% MC) mapped as yield (FACE seed GWAH not stored separately); FISE N includes ~2 ppm irrigation-water N per FEAMN.
-	CO2_concentration kept in d for FACE only (omitted from treatment_vars to avoid NAs); University of Arizona omitted from data_organization (not in terminag).
+	CO2_concentration kept in d for FACE only (omitted from treatment_vars to avoid NAs).
 	Daily AZMET weather (1988-2003) included in wth using verified Maricopa latitude 33.0628 (header typo 35.069 corrected).
 	MISSING
 	FACE harvest dates not reported in Plant_summary.
@@ -29,7 +29,7 @@ Several cotton experiments have been conducted at the University of Arizona’s 
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "USDA-ARS",
+		data_organization = "USDA-ARS; COTTONINC; UWM; AGVIC; UCHILE; UAZ; BNL; WUR",
 		publication = NA,
 		project = NA,
 		design = NA,

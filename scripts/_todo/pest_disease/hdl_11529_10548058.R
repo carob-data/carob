@@ -32,7 +32,7 @@ Dry direct-seeded rice in no-till or tilled soil is an alternate option for tran
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=3,
-		data_organization = "CIMMYT;BARI;NARC;RDRS",
+		data_organization = "CIMMYT;BARI;NARC;RDRS;UBKV;BAUB",
 		publication = NA,
 		project = "SRFSI",
 		design = NA,

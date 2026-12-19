@@ -35,7 +35,7 @@ Wheat head blast index (%) data for four CIMMYT nurseries (15HLBSN, 15HZAN, 41SA
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "CIMMYT",
+		data_organization = "CIMMYT; INIAF; BWMRI",
 		publication = NA,
 		project = NA,
 		design = NA,

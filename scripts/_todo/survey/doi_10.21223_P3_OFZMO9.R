@@ -64,7 +64,7 @@ Biodiversity sustains a wide variety of genetic traits that are very valuable fo
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=4,
-		data_organization = "CIP",
+		data_organization = "CIP; CADEP",
 		publication = NA,
 		project = NA,
 		design = NA,

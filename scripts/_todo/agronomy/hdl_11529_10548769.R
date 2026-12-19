@@ -25,7 +25,7 @@ Measured rice grain yield for zero-till direct-seeded rice and puddled transplan
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "CIMMYT",
+		data_organization = "CIMMYT; IARI; DAMU; BISA",
 		publication = "doi:10.1016/j.fcr.2022.108519",
 		project = NA,
 		design = "RCBD",

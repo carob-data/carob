@@ -28,7 +28,7 @@ Rainfed maize production in southern Mexico is constrained by climate variabilit
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "CIMMYT",
+		data_organization = "CIMMYT; UACH",
 		publication = NA,
 		project = NA,
 		design = NA,

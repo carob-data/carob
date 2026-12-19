@@ -39,7 +39,7 @@ Roots and tuber crops (RTCs) play an important role in diverse Asian agri-food s
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "CIP",
+		data_organization = "CIP; BAUM",
 		publication = NA,
 		project = NA,
 		design = NA,

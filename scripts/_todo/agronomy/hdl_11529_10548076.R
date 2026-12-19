@@ -28,7 +28,7 @@ On-farm long-term maize and wheat trials at Rangpur, Bangladesh, rabi seasons 20
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=2,
-		data_organization = "CIMMYT",
+		data_organization = "CIMMYT; BARI; BRRI",
 		publication = NA,
 		project = "SRFSI",
 		design = NA,

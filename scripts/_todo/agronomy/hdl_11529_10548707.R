@@ -30,7 +30,7 @@ Agriculture’s contribution to the Sustainable Development Goals requires clima
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
-		data_organization = "CIMMYT",
+		data_organization = "CIMMYT; IARI; UCD; IRRI; CU",
 		publication = "doi:10.1038/s41893-020-0500-2",
 		project = NA,
 		design = NA,

@@ -38,7 +38,7 @@ The dataset can be used to study maize production, farming practices, and agricu
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=0,
-		data_organization = "CIMMYT",
+		data_organization = "CIMMYT; KUL",
 		publication = NA,
 		project = "TAMASA",
 		design = NA,

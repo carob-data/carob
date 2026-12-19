@@ -36,7 +36,7 @@ Vitamin A deficiency (VAD) is a widespread health problem among young children a
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=2,
-		data_organization = "CIP",
+		data_organization = "CIP; MSU",
 		publication = NA,
 		project = NA,
 		design = "randomized controlled trial",
