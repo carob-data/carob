@@ -1,6 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+#REJECTED
+#Script rejected primarily because it has no yield 
+
 ## NOTES
 # Phenology trial of maize varieties planted across three sowing dates at 10 experiment stations in Tanzania (2015/2016).
 # Row spacing (75 cm) and plant spacing (25 cm) come from the Protocol sheet of TAMASA_TZ_VT__2016.xlsx.
@@ -36,7 +39,7 @@ Experiments at multiple locations in Tanzania  (800 to 1500m)  to calibrate deve
 "
 
 	uri <- "hdl:11529/10548241"
-	group <- "varieties_maize"
+	group <- "rejected"
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=0,
@@ -48,10 +51,10 @@ Experiments at multiple locations in Tanzania  (800 to 1500m)  to calibrate deve
 		treatment_vars = "variety;planting_date;sowing_order",
 		response_vars = "emergence_days;flowering_days;maturity_days",
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_date = "2026-12-19",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
-		carob_effort = 0
+		carob_effort = 1
 	)
 
 	f <- ff[basename(ff) == "TAMASA_TZ_VT__2016.xlsx"]
@@ -164,3 +167,4 @@ Experiments at multiple locations in Tanzania  (800 to 1500m)  to calibrate deve
 
 	carobiner::write_files(path, meta, d)
 }
+
