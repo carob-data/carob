@@ -27,8 +27,7 @@ issues <- "
 	  response_vars="yield",
 	  carob_contributor="Siyabusa Mkuhlani",
 	  carob_effort = NA,
-	  carob_date="2024-07-23",
-	  notes = NA
+	  carob_date="2024-07-23"
 	)
 	
 	#Read and process first data set

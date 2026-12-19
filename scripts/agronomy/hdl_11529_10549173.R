@@ -23,7 +23,6 @@ Direct Seeded Rice (DSR) using seed-cum-fertilizer drill is an emerging rice est
 		carob_contributor = "Blessing Dzuda",
 		carob_effort = NA,
 		carob_date = "2025-11-18",
-		notes = NA, 
 		design = NA
 	)
 	

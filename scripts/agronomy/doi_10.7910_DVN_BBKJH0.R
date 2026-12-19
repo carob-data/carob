@@ -26,7 +26,6 @@ notes <- "
    carob_contributor = "Blessing Dzuda; Kora Simperegui",
    carob_effort = NA,
    carob_date = "2025-05-30",
-   notes = NA, 
    design = NA
   )
   
