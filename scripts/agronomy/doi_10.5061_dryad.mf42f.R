@@ -1,10 +1,31 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## NEW VALUES
+# herbicide_product: monolinuron, tebutam, thifensulfuron, tralkoxydim, trietazine
+# insecticide_product: pirimicarb
+# fungicide_product: carbendazim, fenpropimorph, fluquinconazole, prochloraz, tridemorph
+
 carob_script <- function(path) {
    
 "
 Grain legume crops are a significant component of the human diet and animal feed and have an important role in the environment, but the global diversity of agricultural legume species is currently underexploited. Experimental assessments of grain legume performances are required, to identify potential species with high yields. Here, we introduce a dataset including results of field experiments published in 173 articles. The selected experiments were carried out over five continents on 39 grain legume species. The dataset includes measurements of grain yield, aerial biomass, crop nitrogen content, residual soil nitrogen content and water use. When available, yields for cereals and oilseeds grown after grain legumes in the crop sequence are also included. The dataset is arranged into a relational database with nine structured tables and 198 standardized attributes. Tillage, fertilization, pest and irrigation management are systematically recorded for each of the 8,581 crop*field site*growing season*treatment combinations. The dataset is freely reusable and easy to update. We anticipate that it will provide valuable information for assessing grain legume production worldwide.
+"
+
+issues <- "
+	Six impossible grain_N values (>100 mg/g, up to 1408 mg/g from tiny grain yields vs high grain N uptake) set to NA.
+	48 lentil rows with Tillage_Seeding_Density = 100-400 labeled g.m-2 (1000-4000 kg/ha, likely seeds.m-2) set to NA for seed_rate.
+	High soil_N_total at Minkoameyos (2.25% N vs 0.21% C) is likely a raw 10x typo; kept as reported.
+	Verify non-standard pesticide product name mappings in Weed_Insect_Fungi.csv.
+"
+
+notes <- "
+	Crop.csv is merged with Crop_Sequence_Trt.csv on IDRotation (all 8,581 crop rows retained); Weed_Insect_Fungi.csv is aggregated per IDCrop_Crop to avoid duplicating yield rows.
+	grain_protein standardized to % from Percentage, g/kg, mg/g, kg/ha, and t/ha (0 on crop failure rows set to NA).
+	Tillage_Seeding_Density split by unit into seed_density (seeds/ha) and seed_rate (kg/ha); irrigation_amount converted from m3/ha to mm (/10).
+	Chemical doses converted from g/ha to kg/ha (/1000); volume, concentration, and seed-treatment dose units set to NA for *_amount.
+	High N (1300), P (455), and K (318.5 kg/ha) are genuine NifTAL +N control treatments on Maui, Hawaii.
+	Ten sites with erroneous raw coordinates (including Hojbakkegard, Denmark) were assigned approximate coordinates (geo_from_source = FALSE).
 "
 
    uri <- "doi:10.5061/dryad.mf42f"
@@ -40,9 +61,8 @@ Grain legume crops are a significant component of the human diet and animal feed
    
    d1 <- data.frame(
       IDRotation= r1$IDRotation,
-      treatment= r1$Crop_Sequence_Trt_Name,
-      crop= tolower(r1$Crop_Sequence_Trt_Species_Order),
-      variety= gsub(" ","", ifelse(grepl("Alexia|Express|Makwa|Rosetown", r1$Crop_Sequence_Trt_Cultivar_Name), NA,  r1$Crop_Sequence_Trt_Cultivar_Name)),
+      species_order= tolower(r1$Crop_Sequence_Trt_Species_Order),
+      cultivar_seq= ifelse(grepl("Alexia|Express|Makwa|Rosetown", r1$Crop_Sequence_Trt_Cultivar_Name), NA, r1$Crop_Sequence_Trt_Cultivar_Name),
       #season= as.character(r1$Crop_Sequence_Trt_Growing_Season_Number),
       site_id= r1$IDSite_Site
    )
@@ -51,11 +71,25 @@ Grain legume crops are a significant component of the human diet and animal feed
    ### Process crop file 
    
    r2 <- read.csv(f2)
+
+   # Standardize grain_protein to % using Crop_Protein_Quantity_Percentage_Grain_Unit
+   gp_raw <- r2$Crop_Protein_Quantity_Percentage_Grain
+   gp_u <- r2$Crop_Protein_Quantity_Percentage_Grain_Unit
+   gp_pct <- ifelse(gp_u == "Percentage", gp_raw,
+      ifelse(gp_u %in% c("g.kg-1", "mg.g-1"), gp_raw / 10,
+      ifelse(gp_u == "kg.ha-1" & !is.na(r2$Crop_Yield_Grain) & r2$Crop_Yield_Grain > 0, gp_raw / (r2$Crop_Yield_Grain * 10),
+      ifelse(gp_u == "t.ha-1" & !is.na(r2$Crop_Yield_Grain) & r2$Crop_Yield_Grain > 0, gp_raw / r2$Crop_Yield_Grain * 100, NA_real_))))
+   gp_pct[!is.na(gp_pct) & gp_pct == 0] <- NA_real_
+
+   # Crop_N_Quantity_Grain is N uptake (kg/ha); divide by yield (t/ha) for concentration (mg/g)
+   gn <- ifelse(!is.na(r2$Crop_Yield_Grain) & r2$Crop_Yield_Grain > 0, r2$Crop_N_Quantity_Grain / r2$Crop_Yield_Grain, NA_real_)
+   # 6 rows with impossible >100 mg/g (140-1408 mg/g) from tiny grain yields vs high grain N uptake
+   gn[!is.na(gn) & gn > 100] <- NA_real_
    
    d2 <- data.frame(
       IDRotation= r2$IDRotation_CropSystem,
       IDCrop_Crop= r2$IDCrop,
-      treatment= r2$Crop_Sequence_Treatment_Name,
+      treatment= trimws(r2$Crop_Sequence_Treatment_Name),
       crop= tolower(r2$Crop_Species_Common_Name),
       planting_date= substr(gsub("NA |\\.", "", r2$Crop_Date_Seeding), 1, 11),
       harvest_date= substr(gsub("NA |\\.", "", r2$Crop_Date_Harvest), 1, 11),
@@ -63,12 +97,10 @@ Grain legume crops are a significant component of the human diet and animal feed
       rep= as.integer(r2$Crop_Replicate_Number),
       yield= r2$Crop_Yield_Grain * 1000, # t/ha -> kg/ha
       yield_moisture= (1 - r2$Crop_Yield_Grain_DM_Percentage) * 100, # DM fraction -> moisture %
-      yield_isfresh= ifelse(r2$Crop_Yield_Grain_DM_Percentage == 1, FALSE, ifelse(!is.na(r2$Crop_Yield_Grain_DM_Percentage), TRUE, NA)),
       y_total= r2$Crop_Biomass_Aerial * 1000, # t/ha -> kg/ha
       harvest_index= r2$Crop_Harvest_Index * 100, # fraction -> %
-      # Crop_N_Quantity_Grain is N uptake (kg/ha); divide by yield (t/ha) for concentration (mg/g)
-      grain_N= ifelse(!is.na(r2$Crop_Yield_Grain) & r2$Crop_Yield_Grain > 0, r2$Crop_N_Quantity_Grain / r2$Crop_Yield_Grain, NA),
-      grain_protein= r2$Crop_Protein_Quantity_Percentage_Grain,
+      grain_N= gn,
+      grain_protein= gp_pct,
       on_farm= NA,
       is_survey= FALSE,
       yield_part= "grain"
@@ -101,8 +133,24 @@ Grain legume crops are a significant component of the human diet and animal feed
    ### removing harvest date less than 45 days from planting date (harvest day for crop related is more than 90 days after planting so it's probably an mistake)
    d2$harvest_date <- ifelse(grepl("2007-08-06|1989-02-28|1989-02-10|1989-01-26|1989-02-09", d2$harvest_date), NA, d2$harvest_date)
    
-   #### Merge d2 and d1
-   d <- merge(d2, d1, by=c("IDRotation", "crop", "treatment"), all.x = TRUE)
+   #### Merge d2 and d1 on IDRotation (1-to-1 with site_id)
+   d <- merge(d2, d1, by="IDRotation", all.x = TRUE)
+   # Extract crop-specific cultivar from single-crop or hyphen-separated rotation sequence
+   extract_variety <- function(crop, sp_ord, cv_seq) {
+      if (is.na(cv_seq) || !nzchar(trimws(cv_seq))) return(NA_character_)
+      if (!grepl("-", sp_ord, fixed = TRUE)) {
+         return(if (crop == sp_ord) gsub(" ", "", cv_seq) else NA_character_)
+      }
+      sps <- trimws(strsplit(sp_ord, "-", fixed = TRUE)[[1]])
+      cvs <- trimws(strsplit(cv_seq, "-", fixed = TRUE)[[1]])
+      if (length(sps) == length(cvs)) {
+         idx <- match(crop, sps)
+         if (!is.na(idx) && nzchar(cvs[idx]) && cvs[idx] != "NA") return(gsub(" ", "", cvs[idx]))
+      }
+      NA_character_
+   }
+   d$variety <- mapply(extract_variety, d$crop, d$species_order, d$cultivar_seq, USE.NAMES = FALSE)
+   d$species_order <- d$cultivar_seq <- NULL
    
    ### Process fertilizer file 
    
@@ -214,9 +262,13 @@ Grain legume crops are a significant component of the human diet and animal feed
    ### Process Irrigation file 
    
    r4 <- read.csv(f4)
+   ir_raw <- as.numeric(gsub(" or NA", "", r4$Irrigation_Presence_Irrigation_Dose))
+   ir_u <- r4$Irrigation_Presence_Irrigation_Dose_Unit
+   # Convert m3/ha to mm (/10); L/m2 equals mm
+   ir_mm <- ifelse(ir_u == "m3.ha-1", ir_raw / 10, ir_raw)
    
    d4 <- unique(data.frame(
-      irrigation_amount= as.numeric(gsub(" or NA", "",  r4$Irrigation_Presence_Irrigation_Dose)),
+      irrigation_amount= ir_mm,
       irrigation_method= r4$Irrigation_Presence_Irrigation_Method,
       IDCrop_Crop= r4$IDCrop_Crop,
       irrigated= ifelse(grepl("1", r4$Irrigation_Presence_Irrigation), TRUE, FALSE)
@@ -296,6 +348,7 @@ Grain legume crops are a significant component of the human diet and animal feed
    i <- grepl("Uganda", d5$country) & grepl("Tororo", d5$location) 
    d5$longitude[i] <- 34.185
    d5$latitude[i] <- 0.679
+   d5$geo_from_source[i] <- FALSE
    
    i <- grepl("Uganda", d5$country) & grepl("Abi", d5$location) 
    d5$longitude[i] <- 30.948
@@ -310,6 +363,12 @@ Grain legume crops are a significant component of the human diet and animal feed
    i <- grepl("Uzbekistan", d5$country) & grepl("Fergana Valley", d5$location) 
    d5$longitude[i] <- 71.798
    d5$latitude[i] <- 40.37373
+   d5$geo_from_source[i] <- FALSE
+
+   # Hojbakkegard raw coords (55.40, 12.80) land in Sweden; Univ. of Copenhagen farm is in Taastrup
+   i <- grepl("Denmark", d5$country) & grepl("Hojbakkegard", d5$location)
+   d5$longitude[i] <- 12.304
+   d5$latitude[i] <- 55.668
    d5$geo_from_source[i] <- FALSE
    ## merge d and d5 
    
@@ -336,17 +395,28 @@ Grain legume crops are a significant component of the human diet and animal feed
    P <- gsub("white lupine", "white lupin", P)
    P <- gsub("sweet tarwi", "tarwi", P)
    P <- gsub("oat", "oats", P) 
-   P <- gsub("fallow", "unknown", P) 
+   P <- gsub("fallow", "none", P) 
    P <- gsub("yellow lupine", "yellow lupin", P) 
    P <- gsub("horsegram", "lentil", P) ## not sure
+   P <- gsub("garden tomato", "tomato", P)
+   P <- gsub("rivet wheat|triticum sativum", "wheat", P)
+   P <- gsub("upland cotton", "cotton", P)
    d$crop <- P
    d$yield_part[d$crop == "sweetpotato"] <- "roots"
-   d$yield_part[d$crop %in% c("tomato", "garden tomato", "watermelon")] <- "fruit"
+   d$yield_part[d$crop %in% c("tomato", "watermelon")] <- "fruit"
    d$yield_part[d$crop == "pak choi"] <- "leaves"
-   d$yield_part[d$crop %in% c("upland cotton", "cotton")] <- "seed"
+   d$yield_part[d$crop == "cotton"] <- "seed"
    d$country[grepl("United States of America", d$country)] <- "United States"
 #####  Process tillage file
  r6 <- read.csv(f6)
+ rs_cm <- as.numeric(gsub(" or 100.0| or 36.0| or 36.0 or 100.0", "", r6$Tillage_Seeding_Row_Inter))
+ sd_raw <- as.numeric(gsub(" or 75 or 90", "", r6$Tillage_Seeding_Density))
+ sd_u <- r6$Tillage_Seeding_Density_Unit
+ # Separate seed_density (seeds/ha) from seed_rate (kg/ha) using Tillage_Seeding_Density_Unit
+ # 48 lentil rows labeled g.m-2 (100-400 -> 1000-4000 kg/ha, likely seeds.m-2) left NA
+ seed_density <- ifelse(sd_u == "seeds.m-2", sd_raw * 10000,
+    ifelse(sd_u == "seeds.m-1" & !is.na(rs_cm) & rs_cm > 0, sd_raw * 10000 / (rs_cm / 100), NA_real_))
+ seed_rate <- ifelse(sd_u == "kg.ha-1", sd_raw, NA_real_)
   
  d6 <- data.frame(
     land_prep_method= ifelse(grepl("no till|seeding|Seeding", r6$Tillage_Presence_Tillage_Tool), "minimum tillage",
@@ -357,55 +427,49 @@ Grain legume crops are a significant component of the human diet and animal feed
           ifelse(grepl("with hand", r6$Tillage_Presence_Tillage_Tool), "manual",
           ifelse(grepl("disc", r6$Tillage_Presence_Tillage_Tool), "disk tillage",
           ifelse(grepl("puddle", r6$Tillage_Presence_Tillage_Tool), "puddled", 
-          ifelse(grepl("burn", r6$Tillage_Presence_Tillage_Tool), "burn tillage", "unknown"))))))))),
-    row_spacing= as.numeric(gsub(" or 100.0| or 36.0| or 36.0 or 100.0", "", r6$Tillage_Seeding_Row_Inter)),
+          ifelse(grepl("burn", r6$Tillage_Presence_Tillage_Tool), "slash and burn", "unknown"))))))))),
+    row_spacing= rs_cm,
     plant_spacing= r6$Tillage_Seeding_Row_Intra,
-    seed_density= as.numeric(gsub(" or 75 or 90", "", r6$Tillage_Seeding_Density))*10000,
+    seed_density= seed_density,
+    seed_rate= seed_rate,
     inoculated= ifelse(grepl("1", r6$Tillage_Seeding_Inoculation), TRUE, FALSE),
     IDCrop_Crop= r6$IDCrop_Crop
  )
  
  ### merge d and d6
- df <- merge(d, d6, by="IDCrop_Crop", all = TRUE)
+ df <- merge(d, d6, by="IDCrop_Crop", all.x = TRUE)
  
- ### Process Fungicide file 
+ ### Process Fungicide/Herbicide/Insecticide file 
  
  r7 <- read.csv(f7, na=c("NULL", "NA"))
- r7$Weed_Insect_Fungi_Presence_Treatment_Chemical_Dose <- gsub(" or 104.00| or 600.00| or 450.00| or 212.00","", r7$Weed_Insect_Fungi_Presence_Treatment_Chemical_Dose)
+ dose_raw <- as.numeric(gsub(" or 104.00| or 600.00| or 450.00| or 212.00", "", r7$Weed_Insect_Fungi_Presence_Treatment_Chemical_Dose))
+ dose_u <- r7$Weed_Insect_Fungi_Presence_Treatment_Chemical_Dose_Unit
+ # Convert mass/area units to kg/ha; non-mass/concentration/seed-treatment units left NA
+ dose_kg_ha <- ifelse(dose_u == "kg.ha-1", dose_raw,
+    ifelse(dose_u == "g.ha-1", dose_raw / 1000, NA_real_))
+
  d7 <- data.frame(
     ###herbicide 
-    herbicide_used= r7$Weed_Insect_Fungi_Presence_Weed,
-    herbicide_amount= as.numeric(ifelse(grepl("1", r7$Weed_Insect_Fungi_Presence_Weed), r7$Weed_Insect_Fungi_Presence_Treatment_Chemical_Dose, NA)),
-    herbicide_product=  tolower(ifelse(grepl("1", r7$Weed_Insect_Fungi_Presence_Weed), r7$Weed_Insect_Fungi_Presence_Treatment_Chemical_Dose_Product_Name, NA)),
+    herbicide_used= grepl("1", r7$Weed_Insect_Fungi_Presence_Weed),
+    herbicide_amount= ifelse(grepl("1", r7$Weed_Insect_Fungi_Presence_Weed), dose_kg_ha, NA_real_),
+    herbicide_product= tolower(ifelse(grepl("1", r7$Weed_Insect_Fungi_Presence_Weed), r7$Weed_Insect_Fungi_Presence_Treatment_Chemical_Dose_Product_Name, NA)),
     
     #### insecticide
-    insecticide_used= r7$Weed_Insect_Fungi_Presence_Insect,
-    insecticide_amount= as.numeric(ifelse(grepl("1", r7$Weed_Insect_Fungi_Presence_Insect), r7$Weed_Insect_Fungi_Presence_Treatment_Chemical_Dose, NA)),
+    insecticide_used= grepl("1", r7$Weed_Insect_Fungi_Presence_Insect),
+    insecticide_amount= ifelse(grepl("1", r7$Weed_Insect_Fungi_Presence_Insect), dose_kg_ha, NA_real_),
     insecticide_product= tolower(ifelse(grepl("1", r7$Weed_Insect_Fungi_Presence_Insect), r7$Weed_Insect_Fungi_Presence_Treatment_Chemical_Dose_Product_Name, NA)),
     
     ### fungicide
-    fungicide_used= r7$Weed_Insect_Fungi_Presence_Fungi,
-    fungicide_amount= as.numeric(ifelse(grepl("1", r7$Weed_Insect_Fungi_Presence_Fungi), r7$Weed_Insect_Fungi_Presence_Treatment_Chemical_Dose, NA)),
+    fungicide_used= grepl("1", r7$Weed_Insect_Fungi_Presence_Fungi),
+    fungicide_amount= ifelse(grepl("1", r7$Weed_Insect_Fungi_Presence_Fungi), dose_kg_ha, NA_real_),
     fungicide_product= tolower(ifelse(grepl("1", r7$Weed_Insect_Fungi_Presence_Fungi), r7$Weed_Insect_Fungi_Presence_Treatment_Chemical_Dose_Product_Name, NA)),
-    IDCrop_Crop= r7$IDCrop_Crop,
-    id= r7$IDPDW
+    IDCrop_Crop= r7$IDCrop_Crop
  ) 
  cols <- c("fungicide_product", "insecticide_product", "herbicide_product")
  d7 <- d7[!apply(d7[cols], 1, function(row) all(is.na(row))), ]
- d7$herbicide_used <- ifelse(grepl("1", d7$herbicide_used), TRUE, FALSE)
- d7$insecticide_used <- ifelse(grepl("1", d7$insecticide_used), TRUE, FALSE)
- d7$fungicide_used <- ifelse(grepl("1", d7$fungicide_used), TRUE, FALSE)
- 
-
- ### merge df and d7 (keep all crop records even without pesticide records)
- df <- merge(df, d7, by="IDCrop_Crop", all.x = TRUE)
- 
- 
- ### Keep  only data with site information 
- df <- df[!is.na(df$site_id),]  
  
  ### Fixing herbicide (some check is still needed for unknown name)
- P <- carobiner::fix_name(df$herbicide_product)
+ P <- carobiner::fix_name(d7$herbicide_product)
  P <- gsub("2-4-d", "2,4-D", P)
  P <- gsub("ally", "mesosulfuron-methyl", P)
  P <- gsub("aryloxyphenoxypropionate or cyclohexanedione", "bensulfuron", P)
@@ -442,19 +506,26 @@ Grain legume crops are a significant component of the human diet and animal feed
  P <- gsub("trifluralin \\(trifluralin\\)", "trifluralin", P)
  P <- gsub("pursuit \\(imazethapyr, ammonium salt\\)", "imazethapyr, ammonium salt", P)
  P <- gsub("^bromoxynil$", "bromoxynil heptanoate", P)
- P <- gsub("diflufenican", "unknown", P)
  P <- gsub("sencor", "metribuzin", P)
- df$herbicide_product <- P
+ P <- gsub("brodal", "diflufenican", P)
+ P <- gsub("sertin", "sethoxydim", P)
+ P <- gsub("lontrel", "clopyralid", P)
+ P <- gsub("achieve|grasp", "tralkoxydim", P)
+ P <- gsub("^mecoprop$", "mecoprop-p", P)
+ P <- gsub("^tribenuron$", "tribenuron-methyl", P)
+ P <- gsub("^tigrex$", "diflufenican; mcpa", P)
+ P <- gsub("^jaguar$", "bromoxynil heptanoate; diflufenican", P)
+ P <- gsub(" or ", "; ", P)
+ d7$herbicide_product <- P
 
  ### Fixing insecticide (some check is still needed for unknown name)
- 
- P <- carobiner::fix_name(df$insecticide_product)
+ P <- carobiner::fix_name(d7$insecticide_product)
  P <- gsub("graal|agral", "unknown", P)
  P <- gsub("benzene hexachloride", "gamma-cyhalothrin", P)
  P <- gsub("ddt", "unknown", P)
  P <- gsub("dipel", "unknown", P)
  P <- gsub("dursban \\(chlorpyrifos\\)", "chlorpyrifos", P)
- P <- gsub("fastac", "alpha-cypermethrin", P)
+ P <- gsub("fastac|dominex", "alpha-cypermethrin", P)
  P <- gsub("imidan", "phosmet", P)
  P <- gsub("karate", "lambda-cyhalothrin", P)
  P <- gsub("le mat \\(omethoate\\)", "unknown", P)
@@ -465,11 +536,12 @@ Grain legume crops are a significant component of the human diet and animal feed
  P <- gsub("sumathion", "tetramethrin", P)
  P <- gsub("thiodan", "endosulfan", P)
  P <- gsub("pyrethrin", "pyrethrins", P)
- df$insecticide_product <- P
+ P <- gsub("sevin", "carbaryl", P)
+ P <- gsub("pirimor", "pirimicarb", P)
+ d7$insecticide_product <- P
 
  ### Fixing Fungicide (some check is still needed for unknown name)
- 
- P <- carobiner::fix_name(df$fungicide_product) 
+ P <- carobiner::fix_name(d7$fungicide_product) 
  P <- gsub("apron or crown", "metalaxyl", P)
  P <- gsub("apron", "metalaxyl", P)
  P <- gsub("bravo \\(chlorothalonil\\)", "chlorothalonil", P)
@@ -478,27 +550,60 @@ Grain legume crops are a significant component of the human diet and animal feed
  P <- gsub("dithane", "mancozeb", P)
  P <- gsub("dividend", "difenoconazole", P)
  P <- gsub("dursban \\(chlorpyrifos\\)", "chlorpyrifos", P)
- P <- gsub("germipro", "unknown", P)
+ P <- gsub("germipro|ortho", "unknown", P)
  P <- gsub("helix", "difenoconazole", P)
  P <- gsub("lindane", "unknown", P)
  P <- gsub("ridomil", "metalaxyl", P)
- P <- gsub("rovral \\(iprodione\\)", "iprodione", P)
+ P <- gsub("rovral \\(iprodione\\)|^rovral$", "iprodione", P)
+ P <- gsub("tebucanozole", "tebuconazole", P)
+ P <- gsub("^tilt$", "propiconazole", P)
+ P <- gsub("vincit \\(flutriafol\\)", "flutriafol", P)
+ P <- gsub("jockey \\(fluquinconazole\\)", "fluquinconazole", P)
  P <- gsub("vitaflo", "thiram", P)
  P <- gsub("wakil \\(cymoxanil\\)", "cymoxanil", P)
  P <- gsub("wakil \\(fludioxonil\\)", "fludioxonil", P)
  P <- gsub("wakil \\(metalaxyl\\)", "metalaxyl", P)
  P <- gsub("wakil", "metalaxyl", P)
- df$fungicide_product <- P
+ d7$fungicide_product <- P
 
-	i <- which(df$fungicide_product == "chlorpyrifos")
-	df$insecticide_product[i] <- "chlorpyrifos"
-	df$fungicide_product[i] <- NA
+ i <- which(d7$fungicide_product == "chlorpyrifos")
+ d7$insecticide_product[i] <- "chlorpyrifos"
+ d7$insecticide_used[i] <- TRUE
+ d7$fungicide_product[i] <- NA
 
+ # Aggregate pesticide applications per IDCrop_Crop so yield rows are not duplicated
+ agg_prod <- function(x) {
+    u <- unique(x[!is.na(x) & nzchar(x)])
+    if (length(u) == 0) NA_character_ else paste(u, collapse = "; ")
+ }
+ agg_amt <- function(x) {
+    if (all(is.na(x))) NA_real_ else sum(x, na.rm = TRUE)
+ }
+ d7_agg <- do.call(rbind, lapply(split(d7, d7$IDCrop_Crop), function(sub) {
+    data.frame(
+       IDCrop_Crop = sub$IDCrop_Crop[1],
+       herbicide_used = any(sub$herbicide_used, na.rm = TRUE),
+       herbicide_amount = agg_amt(sub$herbicide_amount),
+       herbicide_product = agg_prod(sub$herbicide_product),
+       insecticide_used = any(sub$insecticide_used, na.rm = TRUE),
+       insecticide_amount = agg_amt(sub$insecticide_amount),
+       insecticide_product = agg_prod(sub$insecticide_product),
+       fungicide_used = any(sub$fungicide_used, na.rm = TRUE),
+       fungicide_amount = agg_amt(sub$fungicide_amount),
+       fungicide_product = agg_prod(sub$fungicide_product),
+       stringsAsFactors = FALSE
+    )
+ }))
+
+ ### merge df and d7_agg (1-to-1 per IDCrop_Crop)
+ df <- merge(df, d7_agg, by="IDCrop_Crop", all.x = TRUE)
+ df <- df[!is.na(df$site_id), ]
+
+ df$trial_id <- paste0(df$site_id, "_", df$IDRotation)
+ df$plot_id <- as.character(df$IDCrop_Crop)
  
- df$trial_id <- paste(df$location, "-", df$id)
- 
- df$IDCrop_Crop <- df$IDRotation <- df$year <- df$month <- df$site_id <- df$id <- NULL
+ df$IDCrop_Crop <- df$IDRotation <- df$year <- df$month <- df$site_id <- NULL
 
- carobiner::write_files(path, meta, df)
+ carobiner::write_files(path, meta, df, issues=issues, notes=notes)
 }
 

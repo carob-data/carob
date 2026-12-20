@@ -21,50 +21,19 @@ hail, and disease (halo blight) damage."
   
 
 issues <- "
-	UGKAN-CBBISC -04 plot 2 has n_rows=2 (vs 12 elsewhere), giving an
-	implausible 24,000 kg/ha yield; UGKAN-CBBISC -01 plot 3 has n_rows=22.
-	Both kept as reported.
-
-	farm_id \"Ug\" is truncated but has a documented complete crop failure
-	(drought); yield set to 0, not NA.
-
-	date_of_final_harvest placeholder \"1-Jan-99\" converted to NA.
-
-	No fertilizer rates are in the files, so N, P, and K were not set to 0.
-
-	No crop-name column exists; crop inferred as \"common bean\" from the
-	dataset title, \"CBBISC\" farm_id code, and sole_climbing_beans_in_
-	experiment_this_farm (variety type: local/improved).
-
-	light_interception (%) is a suggested new terminag term: 1 - below_canopy_
-	reading/outside_canopy reference reading, averaged across all transect
-	locations (no-pruning state only).
-
-	longitude/latitude are district-level estimates (geocoded from adm2:
-	Kapchorwa/Kanungu) - sector_ward values are too inconsistent (multiple
-	place names per cell, mixed capitalization/punctuation) to geocode.
+	UGKAN-CBBISC -04 plot 2 has width=2 m and n_rows=2 (vs 6 m and 12 elsewhere), giving 24,000 kg/ha yield; UGKAN-CBBISC - 02 plot 1 has width=50 m (36.7 kg/ha); kept as reported.
+	Local and improved varieties were grown on the same farm, but plots cannot be linked to individual varieties.
+	farm_id 'Ug' is truncated in the source file.
 "
 
 notes <- "
-	shade observations commented out. Too vague.
-
-	This appears to be an ODK-collected dataset originally designed to study
-	light interception before and after pruning. This script focuses on bean
-	yield, which has multiple plots per farm_id and two common bean varieties
-	(local and improved) grown on the same farm, but there is no way to
-	identify which plot belongs to which variety.
-
-
-	For light interception, only the before-pruning state is used (pruning occurred
-	after harvest, so cannot be linked to yield).
-
-	yield_shaded, yield_least_shaded (kg/ha) are suggested new terminag terms:
-	yield from the most/least-shaded harvest subsamples within each plot.
-
-	RH: the approach would be to use \"yield\" and a new variable \"shaded\"
-	this could be  (TRUE/FALSE), but in this case it would be \"low/average/high\".
-	however that seems so generic that it may be not be worth capturing it.
-	perhaps we should just keep the (average) yield
+	Crop inferred as common bean from dataset title, CBBISC farm codes, and sole_climbing_beans_in_experiment_this_farm.
+	Set yield = 0 for all 10 farms with documented complete drought failure; kept one farm-level row for farms without plot harvest data.
+	Only before-pruning canopy light interception (frac_int_radiation) is used because pruning occurred after harvest.
+	Placeholder 1999 harvest dates (e.g. 1-Jan-99) set to NA.
+	Coordinates are district centroids (Kapchorwa, Kanungu; geo_from_source = FALSE) because sector_ward entries mix place names.
+	Missing: planting_date, yield_moisture, and fertilizer rates are not reported in the dataset.
+	Not processed: shaded/least-shaded harvest subsamples and post-pruning light readings.
 "
 
   uri <- "doi:10.25502/9kj5-mb56"
@@ -77,7 +46,7 @@ notes <- "
 		project = "N2Africa",
 		design = NA,
 		data_type = "on-farm experiment",
-		treatment_vars = "variety_type;harvest_area_type",
+		treatment_vars = "none",
 		response_vars = "yield;frac_int_radiation",
 		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-07-14",
@@ -86,10 +55,8 @@ notes <- "
   )
   
   f1 <- ff[basename(ff) == "data_table.csv"]
-  f2 <- ff[basename(ff) == "variable_definitions.csv"]
   
   r1 <- read.csv(f1)
-  r2 <- read.csv(f2)
   
   ### light_interception: below_canopy_reading vs. the transect's outside_canopy
   ### reference reading, averaged across all no-pruning transect locations
@@ -116,10 +83,10 @@ notes <- "
       location = carobiner::fix_name(r1$sector_ward, "title"), # this may contain adm3, but also village and other adm levels
       harvest_date = as.character(as.Date(r1$date_of_final_harvest_whole_n2a_field_date, format = "%d-%b-%y")),
 	  frac_int_radiation = light_interception,
-	  drought_stress = ifelse(grepl("drought", obs_text, ignore.case = TRUE), "severe", "none"),
-	  disease = ifelse(grepl("blight", obs_text, ignore.case = TRUE), "halo blight", "none"),
-	  pest_species = ifelse(grepl("pod borer", obs_text, ignore.case = TRUE), "pod borer", "none"),
-	  season_constraint = ifelse(grepl("hilstorm|hailstorm", obs_text, ignore.case = TRUE), "hail", "none"),
+	  drought_stress = ifelse(grepl("drought", obs_text, ignore.case = TRUE), "severe", NA_character_),
+	  disease = ifelse(grepl("blight", obs_text, ignore.case = TRUE), "halo blight", NA_character_),
+	  pest_species = ifelse(grepl("pod borer", obs_text, ignore.case = TRUE), "pod borer", NA_character_),
+	  season_constraint = ifelse(grepl("hilstorm|hailstorm", obs_text, ignore.case = TRUE), "hail", NA_character_),
 	  ### variety type, inferred from sole_climbing_beans_in_experiment_this_farm
 	  ### they all become "local;improved" --- not very helpful
 	  variety_type = ifelse(
@@ -165,31 +132,19 @@ notes <- "
  # plot_data$area_most_shaded_m2 <- plot_data$most_shaded_len * (plot_data$most_shaded_rows * plot_data$row_spacing_cm / 100)
  # plot_data$yield_most_shaded <- (plot_data$most_shaded_kg / plot_data$area_most_shaded_m2) * 10000
   
-  ## documented total crop failure (drought) - a real, informative zero, not NA
-  plot_data$yield[plot_data$farm_id == "Ug" & plot_data$plot_id == "1"] <- 0
+  ## documented total crop failure due to drought -> yield = 0 on plot 1
+  drought_failed <- r1$farm_id[grepl("no harvest|nothing harvested", obs_text, ignore.case = TRUE)]
+  plot_data$yield[plot_data$farm_id %in% drought_failed & plot_data$plot_id == "1"] <- 0
   plot_data$plant_density <- (plot_data$no_plants_hole / (plot_data$row_spacing_cm/100 * plot_data$plant_spacing_cm/100)) * 10000
-  
-  d2 <- rbind(
-    data.frame(
-      farm_id = plot_data$farm_id, plot_id = plot_data$plot_id,
-      harvest_area_type = "plot",
-      yield = plot_data$yield,
-      plot_area = plot_data$area_m2
-    )#,
-#    data.frame(
-#      farm_id = plot_data$farm_id[plot_data$plot_id %in% c("1","2","3","4")],
-#      plot_id = plot_data$plot_id[plot_data$plot_id %in% c("1","2","3","4")],
-#      harvest_area_type = "least shaded",
-#      yield = plot_data$yield_least_shaded[plot_data$plot_id %in% c("1","2","3","4")],
-#      plot_area = plot_data$area_least_shaded_m2[plot_data$plot_id %in% c("1","2","3","4")]
-#    ),
-#    data.frame(
-#      farm_id = plot_data$farm_id[plot_data$plot_id %in% c("1","2","3","4")],
-#      plot_id = plot_data$plot_id[plot_data$plot_id %in% c("1","2","3","4")],
-#      harvest_area_type = "most shaded",
-#      yield = plot_data$yield_most_shaded[plot_data$plot_id %in% c("1","2","3","4")],
-#      plot_area = plot_data$area_most_shaded_m2[plot_data$plot_id %in% c("1","2","3","4")]
-#    )
+
+  # keep measured plots plus plot 1 for farms with only farm-level light interception or total drought failure
+  keep <- !is.na(plot_data$yield) | !is.na(plot_data$area_m2) | plot_data$plot_id == "1"
+  d2 <- data.frame(
+      farm_id = plot_data$farm_id[keep],
+      plot_id = plot_data$plot_id[keep],
+      yield = plot_data$yield[keep],
+      plot_area = plot_data$area_m2[keep],
+      plant_density = plot_data$plant_density[keep]
   )
   
   ### Merge farm-level info into the plot-level table
@@ -224,11 +179,7 @@ notes <- "
   d$irrigated <- NA
   d$crop <- "common bean"
   d$yield_part <- "seed"
-  d$yield_moisture <- NA
   d$yield_isfresh <- NA
-  
-  ## no fertilizer or planting-date data exist anywhere in this dataset
-  d$planting_date <- NA
-    
+
   carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

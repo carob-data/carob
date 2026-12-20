@@ -6,7 +6,18 @@ carob_script <- function(path) {
 "N2Africa is to contribute to increasing biological nitrogen fixation and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project. The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries."
   
 issues <- "
-	Verify extreme yields computed from farm_size or assumed 0.01 ha plot size rather than capping by crop.
+	Three biologically impossible yields (>50,000 kg/ha from weights 815-1500 kg on 100-200 m2 plots) set to NA.
+	Remaining legume yields of 10,000-22,500 kg/ha are likely raw weight/area recording errors; kept as reported.
+	Fertilizer rates are estimated from N2Africa protocol rather than per-plot applied amounts; verify.
+"
+
+notes <- "
+	Three ODK test records (farm_id = 'Test') with no harvest data were dropped.
+	Plot area is computed as width x depth (harvested plot dimensions) with non-positive areas set to NA.
+	Missing minus signs fixed on manual GPS coordinates in Ghana (Nadowli/Savelugu/Yendi lon > 0.5), Tanzania (lat > 0), and Uganda (Kabale lat +1.2).
+	Kisoro 1-decimal GPS (29.6, -1.2) fell across the DRC border; replaced with finer village coordinates in Uganda (geo_from_source = FALSE).
+	Missing coordinates filled from district centroids (geo_from_source = FALSE).
+	Missing: harvest_date and yield_moisture are not reported in the dataset.
 "
 
   uri <- "doi:10.25502/rhfq-vk94"
@@ -20,7 +31,7 @@ issues <- "
     carob_effort = NA,
     carob_date="2023-07-20",
     data_type="experiment",
-    project=NA,
+    project="N2Africa",
 	response_vars = "yield",
 	treatment_vars = "P_fertilizer;inoculated"
   )
@@ -28,10 +39,12 @@ issues <- "
   f <- ff[basename(ff) == "data_table.csv"] 
   # read the dataset
   r <- read.csv(f)
+  # drop ODK test submissions with no harvest data
+  r <- r[is.na(r$farm_id) | r$farm_id != "Test", ]
   
-  d <- r[, c("country", "id", "lga_district_woreda", "sector_ward", "gps_field_device_latitude.decimal_degrees", "gps_latitude_field.decimal_degrees", "gps_field_device_longitude.decimal_degrees", "gps_longitude_field.decimal_degrees", "crop_1_previous_season", "inoculation_n2africa_field","pack_species","pack_variety","pack_mineral_fertilizer_type","farm_size.ha","farm_size_unit")] 
+  d <- r[, c("country", "id", "lga_district_woreda", "sector_ward", "gps_field_device_latitude.decimal_degrees", "gps_latitude_field.decimal_degrees", "gps_field_device_longitude.decimal_degrees", "gps_longitude_field.decimal_degrees", "crop_1_previous_season", "inoculation_n2africa_field","pack_species","pack_variety","pack_mineral_fertilizer_type")] 
   
-  colnames(d) <- c("country", "trial_id", "location", "site", "latitude1", "latitude2", "longitude1", "longitude2","previous_crop", "inoculated","crop","variety","fertilizer_type","farm_size","farm_size_unit")
+  colnames(d) <- c("country", "trial_id", "location", "site", "latitude1", "latitude2", "longitude1", "longitude2","previous_crop", "inoculated","crop","variety","fertilizer_type")
   
   # Fix long and lat columns 
   i <- is.na(d$latitude1)
@@ -41,13 +54,16 @@ issues <- "
   # keep the relevant column of long and lat
   d$latitude <- d$latitude1
   d$longitude <- d$longitude1
-  d$geo_from_source <- TRUE
+  # manual GPS entries dropped minus signs in Ghana (Nadowli +2.5..+2.7, Savelugu +0.8, Yendi +0.9; eastern Yendi +0.1 is genuinely East) and Tanzania (lat > 0)
+  i <- tolower(d$country) == "ghana" & !is.na(d$longitude) & d$longitude > 0.5
+  d$longitude[i] <- -d$longitude[i]
+  i <- tolower(d$country) == "tanzania" & !is.na(d$latitude) & d$latitude > 0
+  d$latitude[i] <- -d$latitude[i]
+  d$geo_from_source <- !is.na(d$longitude) & !is.na(d$latitude)
   
-  oldnms <- c("id", "lga_district_woreda", "country", "row_spacing_crop_1_plot_X.cm" , "plant_spacing_crop_1_plot_X.cm", "grain_weight_crop_1_plot_X.kg", "pod_weight_groundnut_crop_1_plot_X.kg", "width_of_harvested_plot_crop_1_plot_X.m", "no_plants_hole_crop_1_plot_X.nr", "date_of_planting_X.date","no_plants_plot_crop_1_plot_X","area_field_X")  
+  oldnms <- c("id", "lga_district_woreda", "country", "row_spacing_crop_1_plot_X.cm" , "plant_spacing_crop_1_plot_X.cm", "grain_weight_crop_1_plot_X.kg", "pod_weight_groundnut_crop_1_plot_X.kg", "width_of_harvested_plot_crop_1_plot_X.m", "depth_of_harvested_plot_crop_1_plot_X.m", "date_of_planting_X.date")  
   
-  newnms <- c("trial_id", "location", "country", "row_spacing", "plant_spacing", "yield1", "yield2", "width_size_plot", "number_plant_hole","planting_date","number_plant","area_field")
-  
-  r$no_plants_plot_crop_1_plot_2 <- NA ##
+  newnms <- c("trial_id", "location", "country", "row_spacing", "plant_spacing", "yield1", "yield2", "width_size_plot", "depth_size_plot", "planting_date")
   
   lst <- list()
   i <- c(1,2)  
@@ -55,6 +71,7 @@ issues <- "
     inms <- gsub("X", j, oldnms)
     ri <- r[, inms] 
     colnames(ri) <- newnms
+    ri$plot_id <- as.character(j)
     lst[[j]] <- ri
   }	
   
@@ -65,14 +82,13 @@ issues <- "
   i <- is.na(d1$yield1)
   d1$yield1[i] <- d1$yield2[i]
   
-  d1$row_spacing[d1$row_spacing >150] <- NA
-  
-  # Estimation of the number_of_rows
-  # can we used this ? to compute the number of rows ?
-  #d1$number_row <- d1$number_plant/((d1$plant_spacing +1)*d1$number_plant_hole)
-  # calculate the area 
-  #d1$area <- d1$width_size_plot * d1$number_row * d1$row_spacing / 100 # in m2
- # d1$yield <- ifelse(d1$area_field!=0, d1$yield1 / d1$area_field,d1$yield1) #kg/ha
+  d1$row_spacing[d1$row_spacing > 150] <- NA
+  # harvested plot area in m2 (width x depth)
+  d1$area <- d1$width_size_plot * d1$depth_size_plot
+  d1$area[!is.na(d1$area) & d1$area <= 0] <- NA
+  d1$yield <- 10000 * d1$yield1 / d1$area # kg/ha
+  # 3 corrupt weight entries (815-1500 kg on 100-200 m2 plots -> 75,000-149,000 kg/ha)
+  d1$yield[!is.na(d1$yield) & d1$yield > 50000] <- NA
   
   # merge d and d1
   d <- merge(d,d1,by=c("trial_id", "location", "country"),all.x = T)
@@ -85,25 +101,14 @@ issues <- "
   P <- gsub("faba_bean","faba bean",P)
   d$crop <- P
   
-  d$yield <- ifelse((d$crop!="common bean" & d$crop!="cowpea") & d$farm_size_unit=="hectare", d$yield1 / d$farm_size,
-                    ifelse((d$crop!="common bean" & d$crop!="cowpea") & d$farm_size_unit=="acre",d$yield1 / d$farm_size*0.4046,
-                           ifelse((d$crop!="common bean" & d$crop!="cowpea") & d$farm_size_unit=="meter_squared",d$yield1 / (d$farm_size/10000),d$yield1))) #kg/ha
-  # fix crop yield unit in Tanzania base on information from protocol 
-  i <- grepl("cowpea",d$crop)
-  d$yield[i] <- d$yield1[i]/0.01
-  
-  i <- grepl("common bean",d$crop)
-  d$yield[i] <- d$yield1[i]/0.01
-  
-  d <- d[, c("country", "trial_id", "location", "site", "longitude", "latitude", "planting_date"
+  d <- d[, c("country", "trial_id", "plot_id", "location", "site", "longitude", "latitude", "geo_from_source", "planting_date"
              , "crop", "previous_crop", "variety", "inoculated","row_spacing", "plant_spacing","yield","fertilizer_type")]
   # Add columns
   
   d$on_farm <- TRUE
   d$is_survey <- FALSE
   d$irrigated <- FALSE
-  d$inoculated[d$inoculated=="y"] <- TRUE
-  d$inoculated[d$inoculated=="n"] <- FALSE
+  d$inoculated <- ifelse(d$inoculated == "y", TRUE, ifelse(d$inoculated == "n", FALSE, NA))
   
   # Fix long and lat coordinate 
 
@@ -114,12 +119,28 @@ issues <- "
   geo <- geo[!is.na(geo$site) & !duplicated(geo$site), ]
   d <- merge(d, geo, by="site", all.x = TRUE)
   
-  d$geo_from_source <- FALSE
-  d$geo_from_source[!is.na(d$longitude)] <- TRUE
-  
-  d$longitude[is.na(d$longitude)] <- d$lon[is.na(d$longitude)]
-  d$latitude[is.na(d$latitude)] <- d$lat[is.na(d$latitude)]
+  miss <- is.na(d$longitude) | is.na(d$latitude)
+  d$longitude[miss] <- d$lon[miss]
+  d$latitude[miss] <- d$lat[miss]
+  # Kisoro 1-decimal GPS (29.6, -1.2) lands ~2 km across the border in DRC; use finer Ugandan village coords
+  k_drc <- tolower(d$country) == "uganda" & !is.na(d$longitude) & d$longitude == 29.6 & d$latitude == -1.2 & !is.na(d$lon)
+  d$longitude[k_drc] <- d$lon[k_drc]
+  d$latitude[k_drc] <- d$lat[k_drc]
+  d$geo_from_source[k_drc] <- FALSE
   d$lat <- d$lon <- NULL
+
+  # District centroid fallback for remaining sites without coordinates
+  geo_loc <- data.frame(
+    location = c("Bwari Area Council", "Dano", "Gairo", "HAWUL", "Kanungu", "Kapchorwa", "Kauru", "Kilosa", "Kisoro", "KWAYA KUSAR", "Lapai", "Makarfi", "Mariga", "Mokwa", "Moshi", "Rafi", "Rakai", "Soba", "Warawa", "yendi", "Zango Kataf"),
+    dlon = c(7.4719, 37.2943, 36.8711, 12.3078, 29.7143, 34.3962, 8.1828, 36.9886, 29.6850, 11.8543, 6.6754, 7.9454, 5.8670, 5.3233, 37.3400, 6.2071, 31.4040, 8.0299, 8.7934, -0.0100, 8.2582),
+    dlat = c(9.2357, 8.7387, -6.1400, 10.4545, -0.7064, 1.3311, 10.3558, -6.8333, -1.2850, 10.4857, 8.7811, 11.3293, 10.6074, 9.1219, -3.3500, 10.2139, -0.7090, 10.9580, 11.9046, 9.4427, 9.8968)
+  )
+  m <- match(d$location, geo_loc$location)
+  miss <- (is.na(d$longitude) | is.na(d$latitude)) & !is.na(m)
+  d$longitude[miss] <- geo_loc$dlon[m[miss]]
+  d$latitude[miss] <- geo_loc$dlat[m[miss]]
+  d$geo_from_source[miss] <- FALSE
+
   # fix long and lat Error 
   d$site[d$site=="Tabuhotel/ Chigela"] <- "Tabuhotel / Chigela"
   
@@ -177,9 +198,10 @@ issues <- "
   P1 <- gsub("other", "unknown",P1)
   P1 <- gsub("bush_bean|climbing_bean", "common bean",P1)
   P1 <- gsub("faba_bean", "faba bean",P1)
-  P1 <- gsub("bambara_nut|bambara", "bambara groundnut",P1)
+  P1 <- gsub("bambara_bean|bambara_nut|bambara", "bambara groundnut",P1)
   P1 <- gsub( "irish_potato", "potato",P1)
   P1 <- gsub( "fallow", "none",P1)
+  P1 <- gsub("vegetables", "vegetable", P1)
   d$previous_crop <- trimws(P1)
   # fix fertilize type
   d$fertilizer_type[d$fertilizer_type=="None"] <- "none"
@@ -194,9 +216,6 @@ issues <- "
   d$planting_date[d$planting_date=="2026-04-16"] <- "2016-04-16"
   d$planting_date[d$planting_date=="2026-03-24"] <- "2016-03-24"
    
-  # data type
-  d$inoculated <- as.logical(d$inoculated)
-  
   d$yield_part <- "seed"
   d$yield_part[grepl("groundnut",d$crop)] <- "pod"
   
@@ -207,12 +226,13 @@ issues <- "
 	i <- (d$location == "Kabale") & (d$longitude == 1.2)
 	d$longitude[i] <- 29.9
 	d$latitude[i] <- -1.2
+	# Kabale manual GPS missing minus sign (lat +1.2 lands in DRC)
+	i <- (d$location == "Kabale") & !is.na(d$latitude) & d$latitude > 0
+	d$latitude[i] <- -d$latitude[i]
   
-	d <- unique(d)
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA #needs to be checked
 
-  carobiner::write_files(meta, d, path=path, issues=issues)
+  carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }
 
 

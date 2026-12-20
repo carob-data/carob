@@ -6,7 +6,16 @@ carob_script <- function(path){
 "N2Africa was aimed at increasing biological nitrogen fixation and productivity of grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings which was aimed at increasing soil fertility.The trails were conducted in 11 African countries"
 
 issues <- "
-	mineral_fert_amount (including SSP and urea) is scaled directly to P_fertilizer/N_fertilizer without converting product kg to elemental nutrient, causing very high P rates (up to ~400 kg/ha).
+	FM_MOZ0149_IKU_CHITALA and FM_MOZ0149_IKU_MAMANE report harvest_date 2012-01-18 (2 days after planting, before weeding); set to NA.
+	FM_MOZ0063_ZAM reports crop_1_area_harvested = 10 m2 (vs plot_size = 100 m2), giving 10,750-13,500 kg/ha soybean; kept as reported.
+"
+
+notes <- "
+	Merged c_use_of_package_2.csv and e_harvest.csv on farm_id and plot_no.
+	Converted mineral fertilizer product weights to elemental nutrients (SSP 10.5% P as stated in raw labels; urea 46% N); handled SSP entered in organic_fert_type on FM_MOZ0471_TEC plot 2.
+	Imputed missing GPS coordinates in Gurue and Nametil (Mogovolas) and corrected misplaced Tete/Angonia/Macanga/Tsangano coordinates using GADM 4.1 centroids (geo_from_source = FALSE).
+	Missing: yield_moisture is not reported in the dataset.
+	Not processed: household demographics, livestock, farmer assessments, and crop spacing/germination tables.
 "
 
 	uri <- "doi:10.25502/dn04-c035"
@@ -18,7 +27,7 @@ issues <- "
 		publication = NA,
 		data_type = "on-farm experiment",
 		response_vars = "yield",
-		treatment_vars = "inoculated; N_fertilizer; P_fertilizer; K_fertilizer; lime; gypsum",
+		treatment_vars = "variety;inoculated;N_fertilizer;P_fertilizer;lime;gypsum",
 		data_organization="AfricaRice;IITA;ICRAF;WUR",
 		carob_contributor = "Effie Ochieng'",
 		carob_effort = NA,
@@ -59,12 +68,14 @@ issues <- "
 	                lat = c(-15.7088, -15.4651),
 	                geo_from_source = FALSE)
 	i <- is.na(d0$longitude) | is.na(d0$latitude)
-	d0[i & d0$adm2 == "Gurue", "longitude"] <- g[g$adm2 == "Gurue" & g$adm3 == "Gurue", "lon"]
-	d0[i & d0$adm2 == "Mogovolas" & d0$adm3 == "Nametil", "longitude"] <- g[g$adm2 == "Mogovolas" & g$adm3 == "Nametil", "lon"]
-	d0[i & d0$adm2 == "Gurue", "latitude"] <- g[g$adm2 == "Gurue" & g$adm3 == "Gurue", "lat"]
-	d0[i & d0$adm2 == "Mogovolas" & d0$adm3 == "Nametil", "latitude"] <- g[g$adm2 == "Mogovolas" & g$adm3 == "Nametil", "lat"]
-	d0$geo_from_source[d0$adm2 == "Gurue"] <- FALSE
-	d0$geo_from_source[d0$adm2 == "Mogovolas" & d0$adm3 == "Nametil"] <- FALSE
+	ig <- i & d0$adm2 == "Gurue"
+	im <- i & d0$adm2 == "Mogovolas" & d0$adm3 == "Nametil"
+	d0$longitude[ig] <- g[g$adm2 == "Gurue" & g$adm3 == "Gurue", "lon"]
+	d0$latitude[ig] <- g[g$adm2 == "Gurue" & g$adm3 == "Gurue", "lat"]
+	d0$geo_from_source[ig] <- FALSE
+	d0$longitude[im] <- g[g$adm2 == "Mogovolas" & g$adm3 == "Nametil", "lon"]
+	d0$latitude[im] <- g[g$adm2 == "Mogovolas" & g$adm3 == "Nametil", "lat"]
+	d0$geo_from_source[im] <- FALSE
 	
 	#processing the 2nd dataset
 	d1$trial_id <- d1$farm_id
@@ -79,18 +90,24 @@ issues <- "
 	d1 <- d1[, c("trial_id","crop_rotation")]
 	
 	d4 <- d4[, c("farm_id","plot_no","crop_1_area_harvested","crop_1_weight_grain")]
-	d2 <- merge(d2,d4, by = "farm_id")
+	d2 <- merge(d2, d4, by = c("farm_id", "plot_no"))
 	d2$trial_id <- d2$farm_id
+	d2$plot_id <- as.character(d2$plot_no)
 	d2$crop <- d2$crop_1
 	d2$variety <- d2$variety_1
 	
 	d2$inoculated <- ifelse(d2$inoculant_used %in% c("Biagro", "Y", "Yes"), TRUE, 
 					ifelse(d2$inoculant_used %in% c("N", "no"), FALSE, NA))
 	
+	# FM_MOZ0471_TEC plot 2 has SSP (4 kg) entered in organic_fert_type instead of mineral_fert_type
+	j <- !is.na(d2$organic_fert_type) & d2$organic_fert_type == "SSP"
+	d2$mineral_fert_type[j] <- "SSP"
+	d2$mineral_fert_amount[j] <- d2$organic_fert_amount[j]
+
 	#cleaning fertilizer types
 	d2$mineral_fert_type <- carobiner::fix_name(d2$mineral_fert_type, "lower")
 	
-	d2$mineral_fert_type[d2$mineral_fert_type %in% c("urea", "ureia", "ureia")] <- "urea"
+	d2$mineral_fert_type[d2$mineral_fert_type %in% c("urea", "ureia")] <- "urea"
 	d2$mineral_fert_type[d2$mineral_fert_type %in% "yes"] <- "ssp"
 	
 	i <- grep("ssp", d2$mineral_fert_type)
@@ -98,11 +115,6 @@ issues <- "
 	
 	i <- grep("no", d2$mineral_fert_type)
 	d2$mineral_fert_type[i] <- "none"
-	
-	## how much lime was applied?
-	#d2$lime <- 
-	## how much gypsum was applied?
-	#d2$gypsum <- 
 
 	i <- d2$mineral_fert_type %in% c("lime", "cal")
 	d2$mineral_fert_type[i] <- "lime"
@@ -111,32 +123,34 @@ issues <- "
 
 	d2$fertilizer_type[is.na(d2$fertilizer_type) & d2$mineral_fert_amount == 0] <- "none"
 
-		
+	d2$crop_1_area_harvested <- as.numeric(d2$crop_1_area_harvested)
+	d2$crop_1_weight_grain <- as.numeric(d2$crop_1_weight_grain)
+	
 	d2$gypsum <- ifelse(d2$fertilizer_type == "gypsum", d2$mineral_fert_amount, 0)
-	d2$gypsum <- 10000/as.numeric(d2$crop_1_area_harvested) * d2$gypsum
+	d2$gypsum <- (10000 / d2$crop_1_area_harvested) * d2$gypsum
 	
 	d2$lime <- ifelse(d2$fertilizer_type == "lime", d2$mineral_fert_amount, 0)
-	d2$lime <- 10000/as.numeric(d2$crop_1_area_harvested) * d2$lime
+	d2$lime <- (10000 / d2$crop_1_area_harvested) * d2$lime
 	
 	d2$K_fertilizer <- 0
 
-	d2$P_fertilizer <- ifelse(d2$fertilizer_type== "SSP", d2$mineral_fert_amount, 0) 
-	d2$P_fertilizer <- (10000/d2$crop_1_area_harvested) * d2$P_fertilizer
+	# SSP 10.5% elemental P (stated in raw mineral_fert_type labels "SSP 10,5%" / "P-SSP (10,5%)")
+	d2$P_fertilizer <- ifelse(d2$fertilizer_type == "SSP", d2$mineral_fert_amount * 0.105, 0) 
+	d2$P_fertilizer <- (10000 / d2$crop_1_area_harvested) * d2$P_fertilizer
 	
-	d2$N_fertilizer <- ifelse(d2$fertilizer_type== "urea", d2$mineral_fert_amount, 0) 
-	d2$N_fertilizer <- (10000/d2$crop_1_area_harvested) * d2$N_fertilizer
+	# Urea 46% elemental N
+	d2$N_fertilizer <- ifelse(d2$fertilizer_type == "urea", d2$mineral_fert_amount * 0.46, 0) 
+	d2$N_fertilizer <- (10000 / d2$crop_1_area_harvested) * d2$N_fertilizer
 	
+	d2$yield <- (10000 / d2$crop_1_area_harvested) * d2$crop_1_weight_grain
 	
-	d2$crop_1_area_harvested <- as.numeric(d2$crop_1_area_harvested)
-	d2$crop_1_weight_grain <- as.numeric(d2$crop_1_weight_grain)
-	d2$yield <- (10000/d2$crop_1_area_harvested)*d2$crop_1_weight_grain
-	
-		
-	d2 <- d2[, c("trial_id","crop","variety","inoculated","lime","gypsum","P_fertilizer", "K_fertilizer","N_fertilizer","fertilizer_type", "yield")]
+	d2 <- d2[, c("trial_id","plot_id","crop","variety","inoculated","lime","gypsum","P_fertilizer", "K_fertilizer","N_fertilizer","fertilizer_type", "yield")]
 	
 	d3$trial_id <- d3$farm_id
 	d3$planting_date <- ifelse(d3$date_planting_yyyy == 0, NA, paste(d3$date_planting_yyyy, sprintf("%02d", d3$date_planting_mm), sprintf("%02d", d3$date_planting_dd), sep = "-"))
 	d3$harvest_date <- ifelse(d3$date_harvest_yyyy == 0, NA, paste(d3$date_harvest_yyyy, sprintf("%02d", d3$date_harvest_mm), sprintf("%02d", d3$date_harvest_dd), sep = "-"))
+	# FM_MOZ0149_IKU_CHITALA & FM_MOZ0149_IKU_MAMANE have impossible harvest_date 2012-01-18 (2 days after planting, before weeding 2012-02-15)
+	d3$harvest_date[d3$trial_id %in% c("FM_MOZ0149_IKU_CHITALA", "FM_MOZ0149_IKU_MAMANE")] <- NA
 	
 	d3 <- d3[,c("trial_id","planting_date","harvest_date")]
 		
@@ -190,8 +204,7 @@ issues <- "
 	d$is_survey <- FALSE
 	d$irrigated <- NA
 	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
-	carobiner::write_files(path=path, meta, d, issues=issues)
+	carobiner::write_files(path=path, meta, d, issues=issues, notes=notes)
 }
