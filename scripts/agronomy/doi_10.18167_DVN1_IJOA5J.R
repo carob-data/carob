@@ -1,4 +1,5 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 ## NEW VARIABLES
 # field_position: homefield or outfield.
@@ -9,7 +10,7 @@ carob_script <- function(path) {
 "This dataset comprises data from on farm trials conducted in sub-humid Zimbabwe during two cropping seasons (2017/18-2018/19). The study investigated the effect of maize-cowpea intercropping on productivity, biological N2-fixation and grain mineral content compared to sole crops. The effect of soil characteristics (homefield vs outfield) and of cowpea varieties landrace) was also studied (2020-08-17)"
 
 issues <- "
-	A few ICP calcium values are below 1 mg/kg, and fine sand reaches 53%, so soil_Ca, soil_Mg, and soil_sand_fine stay out of bounds. The paper reports the same low Ca and Mg totals.
+	Fine sand reaches 53%, so soil_sand_fine stays above the terminag upper bound.
 	One maize yield is missing.
 	All 14 farms share one district coordinate, so there are fewer coordinates than sites.
 	Planting density is the population after thinning, not a counted stand.
@@ -23,7 +24,7 @@ notes <- "
 	Planting and harvest dates are the end of the window given in the paper, not a single recorded day.
 	N is 15 kg/ha as ammonium nitrate at sowing and at four and six weeks (45 kg/ha) on +N plots, and 0 on -N plots. All plots received 15 kg P/ha as SSP and 30 kg K/ha as muriate of potash.
 	Soil was sampled once in October 2017 at 0-20 cm, one composite per farm and field type, and is repeated on both seasons. Total N in the file is on the same scale as SOC percent (C:N about 14) and is stored as mg/kg.
-	Table 1 of the paper reports ICP total Ca of about 3.5-4.1 mg/kg and total Mg of about 2 mg/kg. Those are the Ca_ICP and Mg_ICP columns.
+	Table 1 of the paper reports ICP total Ca of about 3.5-4.1 mg/kg and total Mg of about 2 mg/kg; *_ICP_mg_kg columns are mapped to soil_*_total.
 
 	Not processed: Grain_minerals: Fe, Zn, Ca, Mg, Mn, Cu, P, K and phytate in maize and cowpea grain. The sheet has no unit.
 	Not processed: N2_fixation: %Ndfa, delta 15N, and fixed N. No plot-level cowpea biomass date.
@@ -93,8 +94,7 @@ notes <- "
 		geo_from_source = FALSE,
 		on_farm = TRUE,
 		is_survey = FALSE,
-		irrigated = FALSE,
-		yield_isfresh = FALSE
+		irrigated = FALSE
 	)
 
 	maize_row <- inter | grepl("maize", r1$Treatment_desc)
@@ -160,14 +160,14 @@ notes <- "
 		soil_Ca_exch = num(r2$Ca_exch),
 		soil_Mg_exch = num(r2$Mg_exch),
 		soil_CEC = num(r2$CEC),
-		soil_K = num(r2$K_ICP_mg_kg),
-		soil_Ca = num(r2$Ca_ICP_mg_kg),
-		soil_Mg = num(r2$Mg_ICP_mg_kg),
-		soil_Zn = num(r2$Zn_ICP_mg_kg),
-		soil_Cu = num(r2$Cu_ICP_mg_kg),
-		soil_Fe = num(r2$Fe_ICP_mg_kg),
-		soil_Mn = num(r2$Mn_ICP_mg_kg),
-		soil_Al = num(r2$Al_ICP_mg_kg)
+		soil_K_total = num(r2$K_ICP_mg_kg),
+		soil_Ca_total = num(r2$Ca_ICP_mg_kg),
+		soil_Mg_total = num(r2$Mg_ICP_mg_kg),
+		soil_Zn_total = num(r2$Zn_ICP_mg_kg),
+		soil_Cu_total = num(r2$Cu_ICP_mg_kg),
+		soil_Fe_total = num(r2$Fe_ICP_mg_kg),
+		soil_Mn_total = num(r2$Mn_ICP_mg_kg),
+		soil_Al_total = num(r2$Al_ICP_mg_kg)
 	)
 	soil <- soil[!duplicated(soil[, c("site", "field_position")]), ]
 	soil$previous_crop <- carobiner::replace_values(soil$previous_crop,
