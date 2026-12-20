@@ -7,7 +7,6 @@
 # site_status: 2016 field "New" or "Repeated"
 # previous_crops_2yr: crops grown in the past two years (2015)
 # farmer_yield: maize yield estimated by the farmer (kg/ha)
-# soil_sample_date: date of soil sampling (2015)
 
 carob_script <- function(path) {
 
@@ -27,7 +26,6 @@ issues <- "
 	Out of bounds: terminag minima look too strict for maize grain Mg/Ca and micronutrients (mg/kg-like); low grain N and leaf S fit the omission treatments.
 	Likely data errors, left as reported: grain K up to 97 mg/g, negative residue P/Mg, grain moisture of 0.3%.
 	variety_type taken from the variety name; NG_NOT_Yield_2016 agrees except one OBA SUP-1 plot labelled OPV.
-	pest_species \"fall armyworm\" is not in terminag (values_pest); please add.
 "
 
 notes <- "
@@ -299,7 +297,7 @@ notes <- "
 	## 2016 fall armyworm per plot (r3f); its other columns repeat Data_2016
 	d3f <- data.frame(
 	  sample_code = r3f$sample_code,
-	  pest_species = "fall armyworm",
+	  pest_species = "Spodoptera frugiperda",
 	  pest_severity = as.character(r3f$`Fall army warm infestation ranking`),
 	  severity_scale = "1-5"   # % plants affected: 1 = 0-10, 2 = 11-25, 3 = 26-50, 4 = 51-75, 5 = 76-100
 	)

@@ -5,6 +5,7 @@ carob_script <- function(path) {
 
 "Under CSISA Phase II, Nutrient Omission Plot Technique (NOPT) trials were conducted in eight districts of Bihar, ten districts of Uttar Pradesh and ten districts of Odisha. Partner institutions include Bihar Agriculture University (BAU), Banaras Hindu University (BHU), Orissa University of Agriculture and Technology (OUAT), Central Rice Research Institute (CRRI), Odisha."
 
+
 issues <- "
 	Rows with missing yield are dropped.
 	Zn_fertilizer multiplies ZNSO4 by 0.15 without a cited hydrate basis (ZnSO4.7H2O is 21% Zn, ZnSO4.H2O is 33% Zn).

@@ -10,8 +10,16 @@ This dataset supports a global meta-analysis that assesses how agronomic practic
 "
 
 issues <- "
-	More than 70% of the raw data have missing yield values and are dropped.
-	on_farm is set to FALSE for Surveys and NA for other Data_source values; verify Data_source categories for on-farm experiments.
+	Suspected source unit/reporting errors kept as reported: Israel et al. 2014 N_fertilizer = 655 kg/ha; Manzeke et al. 2020 soil_N_total = 15000 and 24000 mg/kg (1.5-2.4% vs 1.4% SOC, likely g/kg); El-Yazal 2019 Olsen soil_P = 419-426 mg/kg; Soil_K < 1 mg/kg in Wortman 2019, Mari 2015, Rahman 2017, Hirzel & Walter 2015 (likely cmol/kg) and 7800 mg/kg in Hossain 2008; Puga 2013 and Galani 2021 grain_protein < 1% (0.1-0.87%).
+	Two Watts et al. 2019 Tanzania GPS points fell outside Tanzania (-3.3063, 40.4058 in Indian Ocean; -4.0764, 38.7565 in Kenya) and were set to NA.
+	Data_source = Experiments does not distinguish on-farm vs on-station trials (on_farm left NA for experiments).
+"
+
+notes <- "
+	Retained all rows with at least one measured response (yield, grain_Zn, grain_Fe, grain_protein, or grain_N), preserving 4857 survey rows previously dropped when yield was NA.
+	Deduplicated repeated control rows after wide-to-long reshape using unique().
+	Derived fertilizer_used from N/P/K/Zn/Fe application rates rather than hardcoding TRUE; set on_farm = TRUE for Surveys.
+	Missing: harvest_date, yield_moisture, and coordinates for unlocated studies (not reported in compilation).
 "
 
 	uri <- "doi:10.25502/w6w2-6p25/d"
@@ -27,7 +35,7 @@ issues <- "
 		design = NA,
 		data_type = "compilation",
 		treatment_vars = "Zn_fertilizer;Fe_fertilizer;N_fertilizer;K_fertilizer;P_fertilizer",
-		response_vars = "yield", 
+		response_vars = "yield;grain_Zn;grain_Fe;grain_protein;grain_N",
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100	
 	)
@@ -116,15 +124,17 @@ issues <- "
       soil_Fe = r$Soil_Fe,
       #record_id = as.integer(1:nrow(r)),
       trial_id = paste(r$TrialSite, r$Yr_experiment, sep = "-"), 
-      on_farm = ifelse(grepl("Surveys", r$Data_source), FALSE, NA), ## 
+      on_farm = ifelse(grepl("Surveys", r$Data_source), TRUE, NA),
       is_survey = grepl("Surveys", r$Data_source), 
       crop = "maize", 
       yield_part = "grain",
-      yield_moisture = as.numeric(NA),
       yield_isfresh = NA, # yield does not say fresh or dry
-      geo_from_source = TRUE,
-      fertilizer_used = TRUE
+      geo_from_source = TRUE
    )	
+
+	fert_any_na <- is.na(d$N_fertilizer) & is.na(d$P_fertilizer) & is.na(d$K_fertilizer) & is.na(d$Zn_fertilizer) & is.na(d$Fe_fertilizer)
+	d$fertilizer_used <- ifelse(fert_any_na, NA,
+		rowSums(d[, c("N_fertilizer", "P_fertilizer", "K_fertilizer", "Zn_fertilizer", "Fe_fertilizer")], na.rm = TRUE) > 0)
 	
 	#soil <- d[, grepl("soil_P|soil_Zn|record_id", names(d))]   
 	  
@@ -234,7 +244,16 @@ issues <- "
 
 
 	i <- grepl("Bosnia and Herzegovina", d$country) & grepl("Northwest", d$location)
-	d$longitude[i] <-  abs(d$longitude[i])
+	d$longitude[i] <- abs(d$longitude[i])
+	# raw latitude "5°06'28\"N" drops leading 4 -> 45°06'28\"N (NW Bosnia & Herzegovina)
+	d$latitude[i & !is.na(d$latitude) & d$latitude < 10] <- d$latitude[i & !is.na(d$latitude) & d$latitude < 10] + 40
+	d$geo_from_source[i] <- FALSE
+
+	# two Watts et al. 2019 Tanzania points fall in Indian Ocean (40.41 E) or Kenya (38.76 E)
+	i <- grepl("Watts et al. 2019", d$reference) & !is.na(d$longitude) & d$longitude > 38.5
+	d$latitude[i] <- NA_real_
+	d$longitude[i] <- NA_real_
+	d$geo_from_source[i] <- NA
 
 
 	i <- grepl("Argentina", d$country) & grepl("Pampas", d$location)
@@ -255,12 +274,11 @@ issues <- "
 	d$country <- P
 
 
-	### drop rows with missing yield
-	d <- d[!is.na(d$yield),]
+	### drop rows with no measured response and deduplicate repeated control rows
+	has_resp <- !is.na(d$yield) | !is.na(d$grain_Zn) | !is.na(d$grain_Fe) | !is.na(d$grain_protein) | !is.na(d$grain_N)
+	d <- unique(d[has_resp, ])
 
-	## The missing values in longitude and latitude are due to the missing location in the raw data 
-
-	carobiner::write_files(path, meta, d, issues=issues)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 
 }
 

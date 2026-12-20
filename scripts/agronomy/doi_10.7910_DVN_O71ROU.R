@@ -1,9 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NEW VARIABLES
-# grain_Se: grain selenium concentration (mg/g)
-
 carob_script <- function(path) {
 
 "
@@ -15,12 +12,13 @@ This database compiles a globally representative, meta-analysis–ready collecti
 issues <- "
 	Zhao et al. 2011 pools three countries (USA, Bangladesh, UK) without site split; country and coordinates left NA.
 	950 rows lack trial coordinates and location (mostly Zhao et al. 2011 and unlocated studies).
-	Suspected source outliers kept as reported: soil_N_total 13000 mg/kg, soil_P up to 281 mg/kg, soil_K 0.5 mg/kg, soil_Zn 4045 mg/kg, low grain_Fe/B/K/protein/N.
+	Suspected source unit/reporting errors kept as reported: Kandil et al. 2022 soil_N_total = 13000 mg/kg (1.3% N vs 0.94% SOC, likely 1.3 g/kg); Bashir et al. 2021 soil_K = 0.5 mg/kg (likely wrong unit); Dey et al. 2023 low grain_protein (0.75-4.4%) and derived grain_N (1.26 mg/g); Suman et al. 2021 ultra-low grain_Fe (0.033 and 0.067 mg/kg).
 "
 
 notes <- "
 	Dropped two trailing blank/summary rows with missing study name in data.xls.
-	Fixed source unit/decimal errors: soil_bd 1510 kg/m3 -> 1.51 g/cm3 (Baral 2023); available_k >10000 ug/kg -> mg/kg (Gogoi 2016, Jat 2011, Kumar 2022); test_weight_control 2625 -> 26.25 g (Elshayb 2022).
+	Fixed source unit/decimal errors: soil_bd 1510 kg/m3 -> 1.51 g/cm3 (Baral 2023); available_k >10000 ug/kg -> mg/kg (Gogoi 2016, Jat 2011, Kumar 2022); test_weight_control 2625 -> 26.25 g (Elshayb 2022); recovered shifted grain_K (Shi 2020) and grain_Mn (Lei 2017) values stored in unit columns.
+	Mapped soil_zn_mg_kg with zn_form == 'Total' (Hussain 2021; Li 2012 Fankou Pb-Zn mine at 4045 mg/kg) to soil_Zn_total and extractable Zn to soil_Zn.
 	Converted Fakharzadeh et al. 2020 grain Cu uptake (kg/ha) to concentration (mg/g) using grain yield; set negative grain Cd/B readings (Joy 2017) to NA.
 	Assigned country = Pakistan for Farooq et al. 2018 (Faisalabad and Sialkot) and re-geocoded misplaced/whole-degree sites from GeoNames (geo_from_source = FALSE).
 	Missing: harvest_date and yield_moisture are not reported per study in the compilation.
@@ -81,9 +79,10 @@ notes <- "
 	# Elshayb et al. 2022 has test_weight_control_g = 2625 (missing decimal point for 26.25 g)
 	tw_crt <- as.numeric(r1$test_weight_control_g)
 	tw_crt[!is.na(tw_crt) & tw_crt == 2625] <- 26.25
-	# clean grain nutrient text artefacts and negative BDL readings (Joy et al. 2017)
+	# clean grain nutrient text artefacts, swapped unit/value columns (Lei 2017 Mn, Shi 2020 K), and negative BDL readings (Joy 2017)
 	g_fe <- as.numeric(ifelse(grepl("[^0-9.eE+-]", r1$value_grain_fe), NA, r1$value_grain_fe))
-	g_mn <- as.numeric(ifelse(r1$value_grain_manganese == "mg/kg", NA, r1$value_grain_manganese))
+	g_mn <- as.numeric(ifelse(!is.na(r1$value_grain_manganese) & r1$value_grain_manganese == "mg/kg", r1$unit_grain_manganese, r1$value_grain_manganese))
+	g_k <- as.numeric(ifelse(is.na(r1$value_grain_k) & grepl("^[0-9.]+$", r1$unit_grain_k), r1$unit_grain_k, r1$value_grain_k))
 	g_b <- as.numeric(ifelse(r1$value_grain_boron == "mg/kg", NA, r1$value_grain_boron))
 	g_b[!is.na(g_b) & g_b < 0] <- NA
 	g_cd <- as.numeric(r1$value_grain_cadmium)
@@ -124,7 +123,8 @@ notes <- "
 		soil_K_exch = as.numeric(soil_k_exch) / 390,
 		soil_CEC = as.numeric(r1$cec_cmolc_kg),
 		soil_bd = soil_bd,
-		soil_Zn = soil_zn,
+		soil_Zn = ifelse(!is.na(r1$zn_form) & r1$zn_form == "Total", NA_real_, soil_zn),
+		soil_Zn_total = ifelse(!is.na(r1$zn_form) & r1$zn_form == "Total", soil_zn, NA_real_),
 		soil_Cu = as.numeric(r1$soil_cu_mg_kg),
 		soil_S = soil_s,
 		soil_B = as.numeric(r1$soil_b_mg_kg),
@@ -184,7 +184,7 @@ notes <- "
 		grain_B_crt = NA_real_,
 		grain_Cu_trt = g_cu,
 		grain_Cu_crt = NA_real_,
-		grain_K_trt = as.numeric(r1$value_grain_k) / 1000,
+		grain_K_trt = g_k / 1000,
 		grain_K_crt = NA_real_,
 		# grain N is in % -> convert to mg/g (* 10)
 		grain_N_trt = as.numeric(r1$value_grain_n) * 10,
