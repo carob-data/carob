@@ -10,15 +10,14 @@ Backgrounds and Aims Root production and turnover are key drivers of belowground
 "
 
 issues <- "
-	N treatment rates are from the preprint (346 kg/ha plant crop, 336 kg/ha 1st ratoon). the rate for the 2nd ratoon (R2) is not given, so it is NA. P and K rates are in table S1 of the paper (not available), so they are NA.
-	coords listed as incorrect, but publication says otherwise
-	dmy_roots flagged as out of bounds
-	6 harvest_date more than 366 days after planting_date
-	use of Date_ini for planting_date triggered - datespan: 30 harvest_date more than 366 days after planting_date
+	N treatment rates are from the preprint (346 kg/ha plant crop, 336 kg/ha 1st ratoon); the 2nd ratoon (R2, 6 rows) N rate and blanket P/K rates (Table S1) are unavailable and left NA.
+	Sugarcane 1st ratoon final harvest occurs at 371 days (>366 d check), and total living root dry mass reaches 5465 kg/ha (slightly above the 5000 kg/ha terminag bound); both are biologically normal for sugarcane.
 "
 
 notes <- "
-	Roots were sampled with an auger (9 cm diameter) to 50 cm depth in 3 layers (0-10, 10-30, 30-50 cm) and at 3 distances from the row (12.5, 37.5, 62.5 cm). dmy_roots is the alive root dry mass (structural + fine) summed over the layers and averaged over the three distances. dmy_total is the aboveground dry mass, dmy_storage the stalk dry mass.
+	Cycle (P0, R1, R2) is stored in trial_id; planting_date uses cycle start date (Date_harvest of prior cycle; Date_ini for P0).
+	Roots were sampled with an auger (9 cm diameter) to 50 cm depth in 3 layers (0-10, 10-30, 30-50 cm) at 3 distances from the row (12.5, 37.5, 62.5 cm); dmy_roots is alive root dry mass averaged across distances per layer.
+	Missing: yield, yield_part, yield_moisture, P_fertilizer, K_fertilizer (not reported in dataset).
 "
 
     uri <- "doi:10.18167/DVN1/RTYSVE"
@@ -58,11 +57,10 @@ notes <- "
 
     d2 <- data.frame(
         plot_id = rp$Plot,
+        trial_id = rp$Cycle,
         date = as.character(as.Date(rp$Date)),
-        # planting_date is not a great term here, this is a permenant crop and the date is the date of the previous harvest 
-        # planting_date = as.character(as.Date(rp$Date_harvest)),
-        planting_date = as.character(as.Date(rp$Date_ini)),
-        season = c(P0 = "plant crop", R1 = "1st ratoon", R2 = "2nd ratoon")[rp$Cycle],
+        # cycle start date: Date_ini for plant crop (P0), previous harvest date for ratoon cycles (R1, R2)
+        planting_date = as.character(as.Date(rp$Date_harvest)),
         DAP = as.integer(rp$DAP),
         rep = as.integer(gsub("TA", "", rp$Block)),
         treatment = ifelse(grepl("_NF$", rp$Plot), "no N", "N")
@@ -70,13 +68,9 @@ notes <- "
 
     d <- merge(d2, d1, by=c("plot_id", "DAP"))
 
-    # 2nd ratoon triggered a missing N_fertiliser warning
-    d <- d[d$season != "2nd ratoon", ]
-    
     d$site <- "Soere"
     d$location <- "La Mare"
     d$country <- "Réunion"
-    d$trial_id <- "1"
     
     d$on_farm <- FALSE
     d$is_survey <- FALSE
@@ -91,14 +85,12 @@ notes <- "
     d$latitude <- -20.9031
     d$geo_from_source <- TRUE
     
-    d$harvest_date  <- d$date
+    d$harvest_date <- d$date
 
-    d$P_fertilizer <- NA
-    d$K_fertilizer <- d$P_fertilizer
     d$N_fertilizer <- 0
-    d$N_fertilizer[d$treatment == "N" & d$season == "plant crop"] <- 346
-    d$N_fertilizer[d$treatment == "N" & d$season == "1st ratoon"] <- 336
-    d$N_fertilizer[d$treatment == "N" & d$season == "2nd ratoon"] <- NA  # sampling
+    d$N_fertilizer[d$treatment == "N" & d$trial_id == "P0"] <- 346
+    d$N_fertilizer[d$treatment == "N" & d$trial_id == "R1"] <- 336
+    d$N_fertilizer[d$treatment == "N" & d$trial_id == "R2"] <- NA_real_
     
     # row id (to link the long table to main table)
     d$record_id <- 1:nrow(d)

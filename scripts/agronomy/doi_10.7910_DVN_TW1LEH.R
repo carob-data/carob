@@ -15,6 +15,7 @@ issues <- "
 
 notes <- "
 	Village coordinates assigned from offline lookup (geo_from_source = FALSE).
+	Missing: harvest_date, yield_moisture (not reported in source file).
 "
 
 	uri <- "doi:10.7910/DVN/TW1LEH"
@@ -28,8 +29,8 @@ notes <- "
 		carob_effort = NA,
 		carob_date = "2025-11-12",
 		design = NA,
-		data_type = "experiment",
-		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;S_fertilizer;variety",
+		data_type = "on-farm experiment",
+		treatment_vars = "treatment;fertilizer_used;variety",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100	
@@ -54,11 +55,11 @@ notes <- "
 		on_farm = TRUE, 
 		is_survey = FALSE, 
 		yield_part = "grain", 
-		yield_moisture = as.numeric(NA),
 		yield_isfresh = NA, # Yield..t.ha. does not say fresh or dry
 		irrigated = NA, 
 		geo_from_source = FALSE,
-		
+		fertilizer_used = trimws(r$Treatment_Fertilizer.Type) != "Control",
+		fertilizer_type = ifelse(trimws(r$Treatment_Fertilizer.Type) == "Control", "none", "NPK"),
 		## Application amounts for NAFAKA+ and YARA are not in the file. Control is zero.
 		N_fertilizer = ifelse(grepl("YARA|NAFAKA\\+", r$Treatment_Fertilizer.Type), NA_real_, 0),
 		P_fertilizer = ifelse(grepl("YARA|NAFAKA\\+", r$Treatment_Fertilizer.Type), NA_real_, 0),

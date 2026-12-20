@@ -9,16 +9,14 @@ carob_script <- function(path) {
 Two types of experiments conducted in multi-location on-farm trials to evaluate the mechanized crop establishment methods (Drill-Direct Seeded Rice and Mechanical Transplanted Rice) alternative to traditional crop establishment methods (Manual transplanted rice and broadcasting followed by beushening) in three districts of Odisha over three years (2017 to 2019). Two types of experiments were also conducted to evaluated the performance of short duration pulses or oilseeds in the rice-fallow areas for increasing the cropping intensity and system productivity. The yield data were collected manually from different treatments under each experiment over three years. We also combined multi-temporal Earth Observation (EO) data from Landsat-8 Operational Land Imager (OLI) and Sentinel-1 satellite sensors from 2018 to 2021 to identify rice-fallow areas and suitable rice-fallow areas for cultivation of short duration pulses and oilseeds. (2023-08-12)"
 
 issues <- "
-	Two harvest dates that may be day-month swapped were left as read.
-	\"Todanga\" and \"Neulia\" villages each occur in two different Bhadrak blocks -
-	disambiguated coordinate lookup by location+block/GP (carob-data/carob#749).
-	GP \"Ramchandra Pur\" mapped to block \"Bhandari Pokhari\" per official GP->
-	village list (village Neulia listed there, not under any Bonth-block GP);
-	small residual risk from a third-party source, max ~19 km off either way.
-	Todanga/Neulia block coords from OSM (block PHC/CD centroid, GP office) - see
-	geo_source column.
-	78 dry-season rows with GP/Village both NA kept, not dropped - geolocated to
-	adm2 centroid via carobiner::adm_pointRadius; adm3/adm4/location left NA.
+	GP \"Ramchandra Pur\" mapped to block \"Bhandari Pokhari\" per official GP->village list (village Neulia listed there, not under any Bonth-block GP); small residual risk from a third-party source, max ~19 km off either way.
+	78 dry-season rows with GP/Village both NA kept, not dropped; geolocated to adm2 centroid via carobiner::adm_pointRadius (adm3/adm4/location left NA).
+"
+
+notes <- "
+	Fixed two day-month swapped 2018 rice harvest dates (2018-07-12 -> 2018-12-07 and 2018-01-12 -> 2018-12-01 for Swarna sub-1 sown June-July 2018).
+	Disambiguated Todanga and Neulia villages by block/GP (OSM block/GP centroids; see geo_source).
+	Blanket rice fertilizer rates (80 N, 40 P2O5, 40 K2O) and 14% yield moisture from publication doi:10.1016/j.fcr.2023.109078.
 "
 
 	uri <- "hdl:11529/10548942"
@@ -160,44 +158,47 @@ issues <- "
 	d$geo_source[fill] <- d$geo_source2[fill]
 	d$longitude2 <- d$latitude2 <- d$geo_uncertainty2 <- d$geo_source2 <- NULL
 
+	# fix two day-month swapped 2018 Kharif Swarna sub-1 harvest dates (before June/July sowing)
+	d$harvest_date[d$planting_date == "2018-07-22" & d$harvest_date == "2018-07-12"] <- "2018-12-07"
+	d$harvest_date[d$planting_date == "2018-06-22" & d$harvest_date == "2018-01-12"] <- "2018-12-01"
+
 	#Publication data
 	d$P_fertilizer <- 40 / 2.29
-  d$K_fertilizer <- 40 / 1.2051
-  d$N_fertilizer <- 80
-  d$fertilizer_type <- "DAP;KCl;ZnSO4;urea"
-  d$S_fertilizer <-  d$lime <- as.numeric(NA)
+	d$K_fertilizer <- 40 / 1.2051
+	d$N_fertilizer <- 80
+	d$fertilizer_type <- "DAP;KCl;ZnSO4;urea"
 	d$yield_part <- ifelse(d$crop == "rice", "grain", "seed")
 	d$yield_moisture <- 14
-  d$crop_rotation <- gsub("-",";",d$crop_rotation)
-  d$crop_rotation <- gsub("greengram","mung bean", d$crop_rotation)
-  d$crop_rotation <- gsub("blackgram","black gram",d$crop_rotation)
-  d$crop_rotation <- gsub("toria","mustard",d$crop_rotation)
+	d$crop_rotation <- gsub("-",";",d$crop_rotation)
+	d$crop_rotation <- gsub("greengram","mung bean", d$crop_rotation)
+	d$crop_rotation <- gsub("blackgram","black gram",d$crop_rotation)
+	d$crop_rotation <- gsub("toria","mustard",d$crop_rotation)
   
-  #renaming values in planting_method
-  trt <- c("Beushening",
-           "Mechanical puddled transplanted Rice (PTR-M)",
-           "Dry-direct seeded rice (DSR)",
-           "Manual random puddled transplanted rice (PTR-R)",
-           "Manual line puddled transplanted rice (PTR-L)")
+	#renaming values in planting_method
+	trt <- c("Beushening",
+			"Mechanical puddled transplanted Rice (PTR-M)",
+			"Dry-direct seeded rice (DSR)",
+			"Manual random puddled transplanted rice (PTR-R)",
+			"Manual line puddled transplanted rice (PTR-L)")
   
-  plant_mthd <- c("direct seeding", # beushening is direct seeding with post-emergence tillage
-           "transplanted",
-           "direct seeding",
-           "transplanted",
-           "transplanted")
+	plant_mthd <- c("direct seeding", # beushening is direct seeding with post-emergence tillage
+			"transplanting",
+			"direct seeding",
+			"transplanting",
+			"transplanting")
 
-  land_mthd <- c("post-emergence tillage",
-           "mechanical puddling",
-           "none",
-           "manual puddling",
-           "line puddling")
+	land_mthd <- c("post-emergence tillage",
+			"mechanical puddling",
+			"none",
+			"manual puddling",
+			"line puddling")
 
-  it <- match(d$treatment, trt)
-  d$planting_method <- NA
-  d$land_prep_method <- NA
-  d$planting_method[!is.na(it)] <- plant_mthd[it[!is.na(it)]]  
-  d$land_prep_method[!is.na(it)] <- land_mthd[it[!is.na(it)]]  
+	it <- match(d$treatment, trt)
+	d$planting_method <- NA
+	d$land_prep_method <- NA
+	d$planting_method[!is.na(it)] <- plant_mthd[it[!is.na(it)]]  
+	d$land_prep_method[!is.na(it)] <- land_mthd[it[!is.na(it)]]  
 
-   d <- unique(d)  
-	carobiner::write_files(path, meta, d, issues=issues)
+	d <- unique(d)  
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

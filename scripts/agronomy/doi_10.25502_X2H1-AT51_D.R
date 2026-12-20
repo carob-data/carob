@@ -1,10 +1,24 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path){
 
 "N2Africa agronomy trials - Ethiopia, 2013
   
 Description: N2Africa is to contribute to increasing biological nitrogen fixation and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships toenable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project. The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries." 
+
+issues <- "
+	Several plots have main_treatment = '#NAME?' (Excel formula error in raw CSV), set to NA; their fertilizer/inoculant status defaults to 0/FALSE.
+	5 crop-failure plots have 0 plants harvested and 0 yield (plant_density = 0).
+"
+
+notes <- "
+	Added plot_id from plot_no to preserve distinct plots that share trial_id, rep, and variety.
+	Set plant_density to NA on 39 yielding plots where no_plants = 0 was a missing-count sentinel (yield > 0).
+	Renamed trial_id to station_id in weather table (wth).
+	Missing: yield_moisture (not reported).
+	Not processed: activities.csv, nutr_deficiency_pest_disease.csv, pesticide_biocide_use.csv.
+"
 
 	uri <- "doi:10.25502/X2H1-AT51/D"
 	group <- "agronomy"
@@ -18,7 +32,7 @@ Description: N2Africa is to contribute to increasing biological nitrogen fixatio
 		carob_effort = NA,
 		carob_date="2022-08-13",
 		data_type = "on-farm experiment",
-		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;inoculated",		
+		treatment_vars = "N_fertilizer;P_fertilizer;inoculated",
 		response_vars = "yield"		
     )
   
@@ -29,6 +43,7 @@ Description: N2Africa is to contribute to increasing biological nitrogen fixatio
 	# processing crop_observations.csv
 	f <- ff[basename(ff) == "crop_observations.csv"]
 	d <- read.csv(f)
+	d$plot_id <- as.character(d$plot_no)
 	d$rep <- d$replication_no
 	d$variety <- tolower(carobiner::fix_name(d$variety))
 	d$variety <- carobiner::replace_values(
@@ -65,12 +80,14 @@ Description: N2Africa is to contribute to increasing biological nitrogen fixatio
 	d$harvest_date[!is.na(d$planting_date) & !is.na(d$harvest_date) & d$harvest_date < d$planting_date] <- NA
 	# based on harvested plants from harvested area/ha
 	d$plant_density <- d$no_plants/(d$area_harvest_plot_m2/10000) 
-	d$plant_density[d$plant_density == "NaN"] <- NA
+	d$plant_density[is.nan(d$plant_density) | is.infinite(d$plant_density)] <- NA
 	d$yield <- as.numeric(d$grain_yield_kgperha)
+	# no_plants = 0 on yielding plots (Sinana faba bean) is a missing-count sentinel
+	d$plant_density[!is.na(d$plant_density) & d$plant_density == 0 & !is.na(d$yield) & d$yield > 0] <- NA
 	d$fwy_residue <- as.numeric(d$total_yield_stover_kg_per_ha)
 	d$dmy_total <- as.numeric(d$calc_weight_a_ground_biomass_kg)
 	d$seed_weight <- d$dry_weight_100_seed_g * 10
-	d <- d[,c("trial_id","rep","treatment","variety","planting_date","harvest_date","plant_density","yield",
+	d <- d[,c("trial_id","plot_id","rep","treatment","variety","planting_date","harvest_date","plant_density","yield",
 			"fwy_residue","dmy_total","seed_weight")]
 
 	# processing field_history.csv
@@ -162,7 +179,7 @@ Description: N2Africa is to contribute to increasing biological nitrogen fixatio
 	f$on_farm <- TRUE
 	f$yield_part <- "seed"
 	
-	f <- f[,c("trial_id","country","adm3","location","site","planting_date","harvest_date",
+	f <- f[,c("trial_id","plot_id","country","adm3","location","site","planting_date","harvest_date",
 			"rep","treatment","crop","variety","previous_crop","yield","fwy_residue","dmy_total",
 			"seed_weight","plant_density","soil_pH","soil_C_total","soil_N_total","soil_sand","soil_clay",
 			"fertilizer_type","P_fertilizer","N_fertilizer","K_fertilizer","inoculated","row_spacing",
@@ -178,12 +195,12 @@ Description: N2Africa is to contribute to increasing biological nitrogen fixatio
 	f$irrigated <- NA
 	
 	f$geo_from_source <- FALSE
-	
-	f$yield_isfresh <- as.numeric(NA) #needs to be checked
-	f$yield_moisture <- as.numeric(NA) #needs to be checked
+	f$yield_isfresh <- NA
+	f <- unique(f)
 
 	geo <- f[!duplicated(f$trial_id), c("trial_id", "country", "location", "latitude", "longitude")]
 	wth <- merge(wth, geo, by = "trial_id", all.x = TRUE)
-	carobiner::write_files(meta, f, path=path, wth=wth)
+	names(wth)[names(wth) == "trial_id"] <- "station_id"
+	carobiner::write_files(meta, f, path=path, wth=wth, issues=issues, notes=notes)
 }
 
