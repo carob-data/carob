@@ -1,32 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Field heat-tolerance screening of sweetpotato germplasm at Piura, Peru (coastal desert), alpha lattice, 2 reps, seasons 2013-2014.
-# treat HS = heat-stress season, NHS = non-heat-stress season; harvest at 120 and 150 DAP (description emphasizes 120 DAP).
-# Observation table is means across replications; CIP numbers used decimal commas in the CSV.
-# RYTHA/FYTHA/DMRY/DMVY are t/ha; HI is percent; dm is storage-root dry matter percent.
-# variety_type from morph_data_biostat2.csv; variety_origin and origin_elevation from passport files (collecting sites, not the trial).
-
-## ISSUES
-# Rows are means across replications, so plot/rep in the file are not plot ids.
-# Exact planting dates for the two 2013-2014 seasons are not in the harvest file.
-# Fresh storage-root yield reaches 134.6 t/ha (left as recorded).
-# 2 rows with blank CIP number dropped so variety is never blank.
-
 ## NEW VARIABLES
 # heat_stress: season treatment code (HS = heat stress, NHS = non-heat stress).
 # origin_elevation: accession collecting-site elevation (m).
-
-## MISSING
-# planting_date, harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer.
-
-## NOT PROCESSED
-# harvest_canopy_traits_mean_across_rep.csv: subset (~1963 rows) with LAI and canopy temperature; harvest_traits has the full means table.
-# Meteorol_data Piura.xlsb.xlsx: hourly HOBO station series, not joined to accession means.
-# Per-plot biomass (biom kg) and per-plant yield (ypp); plot area not used for conversion.
-# Data dictionary_swp_heat stress screening.xlsx: codebook only.
-
 
 carob_script <- function(path) {
 
@@ -35,6 +12,26 @@ Dataset for: Mass screening of sweetpotato germplasm for heat tolerance
 
 This dataset presents the results of a screening for heat stress tolerance of 1973 sweetpotato accessions under field conditions in the coastal desert of Northern Peru (Piura). The experiment was laid out as an alpha lattice design with two replications in two consecutive seasons (2013-2014) characterized by hot and moderate temperatures representing a heat stress and a non-heat stress treatment. Yield performance metrics such as storage root yield, vine yield, total biomass yield, number of marketable roots, harvest index, dry matter content and  normalized difference vegetation index (NDVI) were recorded at harvest at 120 days after planting. The dataset includes selected morhological descriptors and passportdata elements  (elevation of germplasm collecting site, country of origin) originating from the database of CIP genebank . The original datasets of the screened accessions can be found at http://genebank.cipotato.org/gringlobal/search.aspx or https://www.genesys-pgr.org/. Climatic data were recorded (air temperature, air humidity, precipitation, solar radiation, and wind speed) every hour with a HOBObase weather station U30 4.0 (Onset Computer Corporation, MA, USA).
 "
+
+	issues <- "
+	Rows are means across replications, so plot/rep in the file are not plot ids.
+	Exact planting dates for the two 2013-2014 seasons are not in the harvest file.
+	Fresh storage-root yield reaches 134.6 t/ha (left as recorded).
+	2 rows with blank CIP number dropped so variety is never blank.
+	"
+
+	notes <- "
+	Field heat-tolerance screening of sweetpotato germplasm at Piura, Peru (coastal desert), alpha lattice, 2 reps, seasons 2013-2014.
+	treat HS = heat-stress season, NHS = non-heat-stress season; harvest at 120 and 150 DAP (description emphasizes 120 DAP).
+	Observation table is means across replications; CIP numbers used decimal commas in the CSV.
+	RYTHA/FYTHA/DMRY/DMVY are t/ha; HI is percent; dm is storage-root dry matter percent.
+	variety_type from morph_data_biostat2.csv; variety_origin and origin_elevation from passport files (collecting sites, not the trial).
+	Missing: planting_date, harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer.
+	Not processed: harvest_canopy_traits_mean_across_rep.csv: subset (~1963 rows) with LAI and canopy temperature; harvest_traits has the full means table.
+	Not processed: Meteorol_data Piura.xlsb.xlsx: hourly HOBO station series, not joined to accession means.
+	Not processed: Per-plot biomass (biom kg) and per-plant yield (ypp); plot area not used for conversion.
+	Not processed: Data dictionary_swp_heat stress screening.xlsx: codebook only.
+	"
 
 	uri <- "doi:10.21223/72U7NB"
 	group <- "varieties_other"
@@ -145,5 +142,5 @@ This dataset presents the results of a screening for heat stress tolerance of 19
 	d$yield_part[is.na(d$yield)] <- NA_character_
 	rownames(d) <- NULL
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

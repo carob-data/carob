@@ -34,11 +34,9 @@ notes <- "
 	Crop is groundnut (Serenut 5/6 varieties) and yield_part = \"pod\" (unshelled Y); TSP (19.23% P, 2% S, 14% Ca) and gypsum (19% S, 22% Ca) converted (\"o.5\" -> 0.5 kg).
 	inoculant_used, chemicals_used, and organic fertilizer are all N/none; 3 weeding dates per farm; farm_size_acre * 0.4046863 -> farm_area (ha).
 	GPS lat/lon are empty; Oyam/Minakulu coordinates (2.4167, 32.4500; geo_from_source = FALSE, geo_uncertainty = 15000 m; CKAN point unused) assigned.
-	MISSING
-	yield_moisture and irrigated are not reported.
-	NOT PROCESSED
-	a_family_composition.csv, a_inputs.csv (units blank), a_livestock.csv, a_technician.csv, b_conservation_structure.csv, g_treatments_*.csv.
-	Household fields and gps_altitude in a_general.csv, remarks in f_farmer_assessment.csv, empty columns in c_use_of_package_2/3 and b_info_site_2.
+	Missing: yield_moisture and irrigated are not reported.
+	Not processed: a_family_composition.csv, a_inputs.csv (units blank), a_livestock.csv, a_technician.csv, b_conservation_structure.csv, g_treatments_*.csv.
+	Not processed: Household fields and gps_altitude in a_general.csv, remarks in f_farmer_assessment.csv, empty columns in c_use_of_package_2/3 and b_info_site_2.
 "
 
 	uri <- "doi:10.25502/zzzd-d180"
@@ -53,7 +51,6 @@ notes <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "variety;fertilizer_type",
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",

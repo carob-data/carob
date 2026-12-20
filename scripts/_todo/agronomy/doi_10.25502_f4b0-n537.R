@@ -16,11 +16,9 @@ notes <- "
 	Where weight_kg is 0/NA and weight_grain > 0, weight_grain/1000 used; TSP converted at 19.23% P (\"O.17\" parsed as 0.17 kg).
 	Manure mapped to \"farmyard manure\"; farm-level planting and harvest dates applied to all plots on each farm.
 	GPS columns are empty; Kapchorwa District centroid (1.4010, 34.4504; geo_from_source = FALSE, geo_uncertainty = 15000 m) assigned.
-	MISSING
-	yield_moisture and irrigated are not reported.
-	NOT PROCESSED
-	a_family_composition.csv, a_inputs.csv, a_livestock.csv, a_technician.csv, b_conservation_structure.csv, b_info_site_1.csv.
-	c_use_of_package_2.csv, f_farmer_assessment.csv, g_treatments_*.csv; household fields in a_general.csv, secondary crops/dates.
+	Missing: yield_moisture and irrigated are not reported.
+	Not processed: a_family_composition.csv, a_inputs.csv, a_livestock.csv, a_technician.csv, b_conservation_structure.csv, b_info_site_1.csv.
+	Not processed: c_use_of_package_2.csv, f_farmer_assessment.csv, g_treatments_*.csv; household fields in a_general.csv, secondary crops/dates.
 "
 
 	uri <- "doi:10.25502/f4b0-n537"

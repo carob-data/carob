@@ -1,19 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Coordinates and source_field_area_ refer to the 11 farmer source fields (geo_from_source = TRUE); grow-out at CIP-Quito (3058 m) has no plot area/spacing to convert progeny weights (g/plant) to kg/ha.
-# Geographic sheet does not number the two Calerita de Santa Rosa fields; sheet order is mapped to Localidad 4 and 5.
-# One Altura entry (108.5, row 1283) was clearly entered in cm rather than m (all others <= 1.18 m) and is stored as 108.5 cm.
-
-## ISSUES
-# No fertilizer, irrigation, harvest date, or CIP-Quito coordinates.
-# I_Agrietamiento has one value above 100 (140%), kept as recorded in defect_pct_.
-
-## NOT PROCESSED
-# Losses yield determination.xls: progeny per-plant tuber counts (Num_prim..Num_cuar) and per-plant weights in g/plant (P_prim..P_cuar) dropped because plot area/spacing at CIP-Quito is absent; Brote (undocumented) and CIC (quality index without formula).
-# Dictionary.xlsx: codebook.
-
 ## NEW VARIABLES
 # tuber_code_: tuber number on the sheet (not unique within a field).
 # source_field_area_: area of the farmer source field (m2).
@@ -27,7 +14,6 @@
 # defect_: physiological/mechanical tuber defect (cracking, misshapen, mechanical damage) in long table.
 # defect_pct_: percentage severity or incidence for physiological/mechanical tuber defects.
 
-
 carob_script <- function(path) {
 
 "
@@ -35,6 +21,19 @@ Dataset for: Replication Data for: Potato crop health quality and yield losses i
 
 A survey and a field experiment were performed in Ecuador to: (1) determine the incidence and severity of seed borne pests affecting the seed health quality, (2) understand how altitude and seed sources affect seed health quality, and (3) identify the influence of the seed health quality on the yield. The survey was performed, in 2010, in three provinces: Bolivar, Chimborazo and Tungurahua at an altitude between 2751 and 3634 meters above the sea level (m.a.s.l). It consisted on collecting tubers from farmers' fields, and assesing the prevalence of seed borne pests, and mechanical and physiological problems per tuber collected. These tubers were later planted (October 2010-December 2011) in a field experiment at CIP-Quito (altitude of 3058 m.a.s.l). Growth variables, yield and production quality were registered per tuber at harvest. The general characteristics of farmer fields (e.g., geographic information, farmer's seed sources, potato varieties and field sizes) are described in the \"Fields_Geographic_locations\" sheet, and the detailed information about the survey and field experiment is available in the \"Losses_yield_determination\" sheet.
 "
+
+	issues <- "
+	No fertilizer, irrigation, harvest date, or CIP-Quito coordinates.
+	I_Agrietamiento has one value above 100 (140%), kept as recorded in defect_pct_.
+	"
+
+	notes <- "
+	Coordinates and source_field_area_ refer to the 11 farmer source fields (geo_from_source = TRUE); grow-out at CIP-Quito (3058 m) has no plot area/spacing to convert progeny weights (g/plant) to kg/ha.
+	Geographic sheet does not number the two Calerita de Santa Rosa fields; sheet order is mapped to Localidad 4 and 5.
+	One Altura entry (108.5, row 1283) was clearly entered in cm rather than m (all others <= 1.18 m) and is stored as 108.5 cm.
+	Not processed: Losses yield determination.xls: progeny per-plant tuber counts (Num_prim..Num_cuar) and per-plant weights in g/plant (P_prim..P_cuar) dropped because plot area/spacing at CIP-Quito is absent; Brote (undocumented) and CIC (quality index without formula).
+	Not processed: Dictionary.xlsx: codebook.
+	"
 
 	uri <- "doi:10.21223/P3/VREYMX"
 	group <- "varieties_potato"
@@ -48,7 +47,6 @@ A survey and a field experiment were performed in Ecuador to: (1) determine the 
 		data_type = "survey",
 		treatment_vars = "variety",
 		response_vars = "plant_height;disease_incidence;disease_severity;pest_incidence;pest_severity",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -220,5 +218,5 @@ A survey and a field experiment were performed in Ecuador to: (1) determine the 
 	rownames(d) <- NULL
 	rownames(long) <- NULL
 
-	carobiner::write_files(path, meta, d, long=long)
+	carobiner::write_files(path, meta, d, long=long, issues = issues, notes = notes)
 }

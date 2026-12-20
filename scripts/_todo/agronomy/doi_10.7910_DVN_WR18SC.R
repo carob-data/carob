@@ -19,11 +19,9 @@ To organize the data, three big blocks were established: one block for hillsides
 	REND_TOT mapped as kg/ha (HUME = grain moisture %); Pasto llanero mapped to pasture (likely Urochloa humidicola) with NA yield kept.
 	Plot-matched multi-depth soil chemistry, bulk density/moisture, and texture stored in long; Carimagua daily weather stored in wth.
 	Georeferenced Finca Matazul (4.150, -72.650) and Carimagua weather station (4.57, -71.33) via gazetteer (geo_from_source = FALSE).
-	MISSING
-	Planting dates and fertilizer rates not reported for Matazul yield plots (07.FIS_FECHAS dates belong to Culticore; Pronata lime treatments lack yield rows).
-	NOT PROCESSED
-	01.DICTONARY.xls and 02-03/06-07 catalog/lookup tables; non-Matazul sites lacking yield rows in 36.FIS_RENDIMIE.csv.
-	09-21, 23-28, 30-35, 37-44: specialized soil physics and non-Matazul biomass/phenology tables not matched to 36.FIS_RENDIMIE.csv.
+	Missing: Planting dates and fertilizer rates not reported for Matazul yield plots (07.FIS_FECHAS dates belong to Culticore; Pronata lime treatments lack yield rows).
+	Not processed: 01.DICTONARY.xls and 02-03/06-07 catalog/lookup tables; non-Matazul sites lacking yield rows in 36.FIS_RENDIMIE.csv.
+	Not processed: 09-21, 23-28, 30-35, 37-44: specialized soil physics and non-Matazul biomass/phenology tables not matched to 36.FIS_RENDIMIE.csv.
 "
 
 	uri <- "doi:10.7910/DVN/WR18SC"

@@ -1,35 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# 656 farm households in Rangpur division (Dinajpur, Nilphamari, Rangpur), Bangladesh (Dec 2022-Jun 2023); Jahanara et al. (2023), hdl:10568/138991.
-# Reshaped to household x season (aman, boro, aus -> early wet) x crop where area (ha) or production (kg) > 0; yield = kg / ha.
-# crop_price computed as (crop sales income in thousand BDT * 1000) / crop_amount_sold where sales > 0; currency is BDT.
-# variety_type follows the codebook index (1 = hybrid, 0.5 = modern variety, 0.1 = traditional variety); variety names are not reported.
-# All 656 GPS points fall inside Rangpur division in GADM v4.1; OM_used is household-level sys_manure repeated per crop row.
-# Three impossible household-head ages (2, 3, and 5 years; IDs 502, 509, 548) recoded to NA.
-
-## ISSUES
-# Extreme calculated yields (e.g. rice > 300 t/ha, potato > 1000 t/ha) reflect 0.1 ha rounding or unit errors; kept as reported.
-# Unspecified gourds mapped to bottle gourd; aus season mapped to early wet.
-# Source *_yield columns appear scaled by ~1/11000 of production rather than Mg/ha and are not used as yield.
-# OM_used is household-level rather than crop-specific; irrigation columns are season averages and not mapped to irrigated.
-
-## MISSING
-# Planting and harvest dates, yield_moisture, variety names, and fertilizer nutrient rates are unavailable.
-
 ## NEW VARIABLES
 # crop_revenue_: gross crop sales revenue, BDT (checked crop_value, crop_price, crop_amount_sold)
 # union_: union administrative unit name below district (checked adm3, adm4, location; upazila is absent)
 # gps_from_: place where GPS coordinates were taken (hh, field, other) (checked geo_source)
 # fallow_area_: total household fallow land across seasons, ha (checked farmland, cropland)
-
-## NOT PROCESSED
-# Source *_yield columns (inconsistent with kg/ha) and annual crop totals (*_prod, *_surf, *_yi; seasonal data used instead).
-# Fodder, orchard, homestead, livestock production/sales, labour, gender control, food security, and climate-perception modules.
-# Season irrigation shares (*_maincrops_irri) and fertilizer type count (fertilizers_u).
-# data_dictionary.csv: codebook, not an observation table.
-
 
 carob_script <- function(path) {
 
@@ -38,6 +14,27 @@ BD North-Bangladesh Household processed survey 2023 CIMMYT
 
 Dataset processed of a household level survey to describe the main farm characteritics, production and resources allocation in North (Dinajpur, Nilphamari, Rangpur), collected on December 2022 -June 2023.
 "
+
+	issues <- "
+	Extreme calculated yields (e.g. rice > 300 t/ha, potato > 1000 t/ha) reflect 0.1 ha rounding or unit errors; kept as reported.
+	Unspecified gourds mapped to bottle gourd; aus season mapped to early wet.
+	Source *_yield columns appear scaled by ~1/11000 of production rather than Mg/ha and are not used as yield.
+	OM_used is household-level rather than crop-specific; irrigation columns are season averages and not mapped to irrigated.
+	"
+
+	notes <- "
+	656 farm households in Rangpur division (Dinajpur, Nilphamari, Rangpur), Bangladesh (Dec 2022-Jun 2023); Jahanara et al. (2023), hdl:10568/138991.
+	Reshaped to household x season (aman, boro, aus -> early wet) x crop where area (ha) or production (kg) > 0; yield = kg / ha.
+	crop_price computed as (crop sales income in thousand BDT * 1000) / crop_amount_sold where sales > 0; currency is BDT.
+	variety_type follows the codebook index (1 = hybrid, 0.5 = modern variety, 0.1 = traditional variety); variety names are not reported.
+	All 656 GPS points fall inside Rangpur division in GADM v4.1; OM_used is household-level sys_manure repeated per crop row.
+	Three impossible household-head ages (2, 3, and 5 years; IDs 502, 509, 548) recoded to NA.
+	Missing: Planting and harvest dates, yield_moisture, variety names, and fertilizer nutrient rates are unavailable.
+	Not processed: Source *_yield columns (inconsistent with kg/ha) and annual crop totals (*_prod, *_surf, *_yi; seasonal data used instead).
+	Not processed: Fodder, orchard, homestead, livestock production/sales, labour, gender control, food security, and climate-perception modules.
+	Not processed: Season irrigation shares (*_maincrops_irri) and fertilizer type count (fertilizers_u).
+	Not processed: data_dictionary.csv: codebook, not an observation table.
+	"
 
 	uri <- "doi:10.25502/0apf-2230/d"
 	group <- "survey"
@@ -51,7 +48,6 @@ Dataset processed of a household level survey to describe the main farm characte
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "yield;crop_price;crop_amount_sold",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -182,5 +178,5 @@ Dataset processed of a household level survey to describe the main farm characte
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

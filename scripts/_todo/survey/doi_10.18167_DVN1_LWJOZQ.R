@@ -1,14 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Maximum seedcotton yield is 5250 kg/ha, above the cotton check; kept as reported.
-# Two farms (312, 313) report own_mu > total_mu; kept as reported.
-# Six farms report cotton variety area exceeding total_mu; kept as reported.
-# One spray record (farm 617) lacks a spraying date; kept with NA date in long.
-# labour_mu_cost is 10 RMB/mu (150 CNY/ha) for all 264 farms; kept as reported.
-# 16 villages could not be geocoded; coordinates fall back to GADM adm3 centroids.
-
 ## NEW VARIABLES
 # labour_cost: seasonal labour cost (CNY/ha); checked labour, weeding_labour_cost.
 # mulch_cost: plastic mulching film cost (CNY/ha); checked mulch, mulch_type.
@@ -17,19 +9,6 @@
 # spray_target: purpose of chemical spray in long; checked pest_species, disease.
 # pest_species values not in terminag: mirid bug, Spodoptera litura.
 
-## NOTES
-# 264 cotton farms in Hebei, China (2011); 93 tracked for chemical sprays (long).
-# Units converted from List_variables: 1 Chinese pound = 0.5 kg, 1 mu = 1/15 ha.
-# Chinese admin, village, variety, education, and spray target strings translated to English.
-# County names mapped to GADM 4.1 adm3 (Jizhou=Ji, Shenzhou=Shen, Xinji=Shulu, etc.).
-# Multiple cotton varieties per farm (32 farms) joined with "; "; rates area-weighted.
-
-## NOT PROCESSED
-# Farmers_opinions_evol.xlsx (except disease_important?) and Opinions_pest_change.xlsx: qualitative opinions.
-# Farm_families.xlsx member-level off-farm work and residency columns.
-# Cot_var_used.xlsx seed quality and price satisfaction opinion columns.
-
-
 carob_script <- function(path) {
 
 "
@@ -37,6 +16,26 @@ Cotton farms and practices of insecticide sprays in Hebei, China, 15 years after
 
 Data on a sample of cotton farms in Hebei province, out of which a sub-sample was followed about farmers' practices in chemical sprays to control cotton pests
 "
+
+	issues <- "
+	Maximum seedcotton yield is 5250 kg/ha, above the cotton check; kept as reported.
+	Two farms (312, 313) report own_mu > total_mu; kept as reported.
+	Six farms report cotton variety area exceeding total_mu; kept as reported.
+	One spray record (farm 617) lacks a spraying date; kept with NA date in long.
+	labour_mu_cost is 10 RMB/mu (150 CNY/ha) for all 264 farms; kept as reported.
+	16 villages could not be geocoded; coordinates fall back to GADM adm3 centroids.
+	"
+
+	notes <- "
+	264 cotton farms in Hebei, China (2011); 93 tracked for chemical sprays (long).
+	Units converted from List_variables: 1 Chinese pound = 0.5 kg, 1 mu = 1/15 ha.
+	Chinese admin, village, variety, education, and spray target strings translated to English.
+	County names mapped to GADM 4.1 adm3 (Jizhou=Ji, Shenzhou=Shen, Xinji=Shulu, etc.).
+	Multiple cotton varieties per farm (32 farms) joined with \"; \"; rates area-weighted.
+	Not processed: Farmers_opinions_evol.xlsx (except disease_important?) and Opinions_pest_change.xlsx: qualitative opinions.
+	Not processed: Farm_families.xlsx member-level off-farm work and residency columns.
+	Not processed: Cot_var_used.xlsx seed quality and price satisfaction opinion columns.
+	"
 
 	uri <- "doi:10.18167/DVN1/LWJOZQ"
 	group <- "survey"
@@ -283,5 +282,5 @@ Data on a sample of cotton farms in Hebei province, out of which a sub-sample wa
 	d <- merge(d, d6, by="hhid", all.x=TRUE)
 	d <- merge(d, geo, by=c("adm2", "adm3"), all.x=TRUE)
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

@@ -1,30 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Coordinates not in the workbook; CIMMYT El Batan georeferenced from protocol ("Lote G6, El Batan").
-# Product rates (g or ml/ha) cannot be converted to kg a.i./ha; exact concentrations not stated.
-# Protocol notes two 0.50 m x 0.75 m quadrats per plot for weed counts/biomass but does not confirm per-quadrat vs summed; raw sample values kept in long.
-# Weed count headers are Spanish field-book abbreviations (Verd, Quint, Golon, Coquillo, etc.); kept as reported pending English species mapping.
-
 ## NEW VARIABLES
 # herbicide_product_dose: product application rate from the protocol (g or ml formulated product/ha; 0 for checks).
 # weed_count: weed count per plot sample for the given weed_species and date (count per sampling unit).
 # weed_dry_weight: oven-dry weed biomass per plot sample on the given date (g per sampling unit).
-
-## MISSING
-# K_fertilizer, harvest_date (planting_date is year-only "2016").
-
-## NOTES
-# Rainfed common bean (cv. Pinto Saltillo) herbicide trial (RCBD, 2 reps, 10 treatments) on 0.75 m permanent beds at CIMMYT El Batan (Lote G6), 2016.
-# Grain yield at 12% moisture in yield (yield_moisture = 12, yield_isfresh = TRUE) with yield_dry, dmy_total, dmy_residue, seed_weight, harvest_index.
-# Protocol blanket management: 50 kg/ha seed rate (150,000 seeds/ha), 50 kg N/ha urea and 40 kg P2O5/ha (17.47 kg P/ha) TSP pre-sowing.
-# Repeated weed counts by species and weed dry weights (two dates) stored in long.
-
-## NOT PROCESSED
-# Calculations sheet: test weight, grains per stem, stem dry weight, and single-date 45 DAS summaries already in weed workbooks.
-# Phytotoxicity scores: listed in protocol but absent from data workbooks.
-
 
 carob_script <- function(path) {
 
@@ -33,6 +13,23 @@ Evaluation of herbicides for weed control in beans in El Batán, México (2016)
 
 Effectiveness of herbicides were compared during 2016 in El Batan, Mexico. The results will be used to make recommendations to farmers for weed control.
 "
+
+	issues <- "
+	Coordinates not in the workbook; CIMMYT El Batan georeferenced from protocol (\"Lote G6, El Batan\").
+	Product rates (g or ml/ha) cannot be converted to kg a.i./ha; exact concentrations not stated.
+	Protocol notes two 0.50 m x 0.75 m quadrats per plot for weed counts/biomass but does not confirm per-quadrat vs summed; raw sample values kept in long.
+	Weed count headers are Spanish field-book abbreviations (Verd, Quint, Golon, Coquillo, etc.); kept as reported pending English species mapping.
+	"
+
+	notes <- "
+	Missing: K_fertilizer, harvest_date (planting_date is year-only \"2016\").
+	Rainfed common bean (cv. Pinto Saltillo) herbicide trial (RCBD, 2 reps, 10 treatments) on 0.75 m permanent beds at CIMMYT El Batan (Lote G6), 2016.
+	Grain yield at 12% moisture in yield (yield_moisture = 12, yield_isfresh = TRUE) with yield_dry, dmy_total, dmy_residue, seed_weight, harvest_index.
+	Protocol blanket management: 50 kg/ha seed rate (150,000 seeds/ha), 50 kg N/ha urea and 40 kg P2O5/ha (17.47 kg P/ha) TSP pre-sowing.
+	Repeated weed counts by species and weed dry weights (two dates) stored in long.
+	Not processed: Calculations sheet: test weight, grains per stem, stem dry weight, and single-date 45 DAS summaries already in weed workbooks.
+	Not processed: Phytotoxicity scores: listed in protocol but absent from data workbooks.
+	"
 
 	uri <- "hdl:11529/10548669"
 	group <- "pest_disease"
@@ -186,5 +183,5 @@ Effectiveness of herbicides were compared during 2016 in El Batan, Mexico. The r
 	long <- do.call(rbind, counts)
 	long <- merge(long, d[, c("plot_id", "record_id", "trial_id")], by="plot_id", sort=FALSE)
 
-	carobiner::write_files(path, meta, d, long=long)
+	carobiner::write_files(path, meta, d, long=long, issues = issues, notes = notes)
 }

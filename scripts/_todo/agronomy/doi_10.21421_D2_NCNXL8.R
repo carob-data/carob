@@ -12,8 +12,7 @@ notes <- "
 	Genotypes are numeric entry codes (stored as character); rep is present in rainfed workbook only, Block mapped to block_id in both.
 	Pod yield in kg/ha (yield_part = \"pod\"); Fe and Zn converted from mg/kg to mg/g; oil from % to g/kg; 100-grain weight x10 to 1000-seed weight.
 	ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m) assigned.
-	MISSING
-	Fertilizer rates, yield_moisture, and harvest_date are not reported in the files.
+	Missing: Fertilizer rates, yield_moisture, and harvest_date are not reported in the files.
 "
 
 	uri <- "doi:10.21421/D2/NCNXL8"

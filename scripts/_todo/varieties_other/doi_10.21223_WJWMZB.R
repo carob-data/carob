@@ -1,29 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Umbeluzi Research Station, Mozambique; planted 20-23 Dec 2018; row-column design, 2 reps, 25 m2 plots; 24 clones.
-# Five water/fertilizer regimes; UAV means on 2019-03-19 (87 DAP) and 2019-06-15 (175 DAP) stored in long.
-# Coordinates from Image_description_Moz1.xlsx (Lon/Lat). Check clones named in the description set in variety_type.
-# NPK fertilizer mentioned without rate for the fert treatment.
-
-## ISSUES
-# No yield in the files.
-# Replication is described but not labeled on the rows; genotypes repeat within a treatment.
-# Fertilizer rate not stated (fertilizer_type = NPK only on fertilized plots).
-
 ## NEW VARIABLES
 # irrigation_regime: water-stress regime from the five treatments.
-
-## MISSING
-# yield, yield_moisture, yield_part, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date.
-
-## NOT PROCESSED
-# Within-plot stdev columns on both flight dates.
-# Image_description_Moz1.xlsx metadata beyond coordinates (altitude, sensor, pixel size).
-# Data_Dictionary_Moz1.xlsx: codebook only.
-# Soil analysis mentioned in the description but not in these files.
-
 
 carob_script <- function(path) {
 
@@ -34,6 +13,24 @@ The trial had 24 clones. Check clones were 199062.1, Nhacoongo 1, Caromex, Xiadl
 
 Experimental design: row column design (6 rows x 8 columns per each treatment), 2 replications per treatment. Soil analysis done for each field. The trial was mainly supported by irrigation.
 "
+
+	issues <- "
+	No yield in the files.
+	Replication is described but not labeled on the rows; genotypes repeat within a treatment.
+	Fertilizer rate not stated (fertilizer_type = NPK only on fertilized plots).
+	"
+
+	notes <- "
+	Umbeluzi Research Station, Mozambique; planted 20-23 Dec 2018; row-column design, 2 reps, 25 m2 plots; 24 clones.
+	Five water/fertilizer regimes; UAV means on 2019-03-19 (87 DAP) and 2019-06-15 (175 DAP) stored in long.
+	Coordinates from Image_description_Moz1.xlsx (Lon/Lat). Check clones named in the description set in variety_type.
+	NPK fertilizer mentioned without rate for the fert treatment.
+	Missing: yield, yield_moisture, yield_part, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date.
+	Not processed: Within-plot stdev columns on both flight dates.
+	Not processed: Image_description_Moz1.xlsx metadata beyond coordinates (altitude, sensor, pixel size).
+	Not processed: Data_Dictionary_Moz1.xlsx: codebook only.
+	Not processed: Soil analysis mentioned in the description but not in these files.
+	"
 
 	uri <- "doi:10.21223/WJWMZB"
 	group <- "varieties_other"
@@ -134,5 +131,5 @@ Experimental design: row column design (6 rows x 8 columns per each treatment), 
 	)
 	dlong$record_key <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

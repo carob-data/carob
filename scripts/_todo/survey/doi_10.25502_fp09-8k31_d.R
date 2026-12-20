@@ -1,33 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# SWEF/CSAW baseline survey in Buzi, Caia and Machanga (Sofala Province, Mozambique).
-# Maize plots from section-c; other crops from section-e; harvest from section-d; land from section-a.
-# Land and other-crop areas in acres converted with x 0.404686. area_maize is the same acre figure used as fallback.
-# Harvest to kg only when unit is 100Kg (x100), Kg (as-is), or Metric ton (x1000). Maxi/Mini bag and Bowl omitted.
-# District "Busi" mapped to Buzi. One household without GPS uses the GADM 4.1 adm2 centroid.
-# Qtyfert_1st/2nd have no unit, so fertilizer_amount and elemental N/P/K are not computed.
-
-## ISSUES
-# Most harvests use Maxi bag; bag weights are not in the deposit, so yield is missing for those rows.
-# GPS altitudes include negative and extreme values; elevations outside 0-300 m are set to NA.
-# No publication DOI. Abstract also names NCBA CLUSA (not a data_organization term).
-
-## MISSING
-# planting_date, harvest_date, yield_moisture, irrigated, fertilizer_amount (no unit), variety for other crops
-
 ## NEW VARIABLES
 # None (all retained columns and categorical values match terminag).
-
-## NOT PROCESSED
-# section-b SAS adoption; section-f expenditure; section-g networks.
-# Maxi bag, Mini bag and Bowl harvest/sold quantities (no bag weights in deposit).
-# Qtyfert_1st and Qtyfert_.2nd (no unit); seed source, seed cost, herbicide/insecticide cost.
-# section-d consumed/sold/stored/gift quantities beyond the harvest total used for yield.
-# section-e soldGHS/Pric_unit (bag units; column name GHS is a questionnaire leftover).
-# responses.csv Age (all missing), Exp_farm (includes calendar years), food security and credit blocks.
-
 
 carob_script <- function(path) {
 
@@ -35,6 +10,29 @@ carob_script <- function(path) {
 
 The Sofala Province Water, Energy, and Food Security (SWEF) project and Climate Smart Agriculture and Water Project (CSAW) project are two 4-year – 1 August 2020 to 31 July 2024 – initiatives implemented by the International Institute of Tropical Agriculture (IITA) and the National Cooperative Business Association (NCBA), Cooperative League of the United States of America (CLUSA) in the Sofala province of Mozambique. Funded by the Austrian Development Agency (ADA), the initiatives aim to improve adaptive capacities to climate change, crop and livestock productivity and access to market, clean energy alternatives, safe water and sanitation facilities, and to reduce poverty among smallholder farmers in three districts of Sofala, namely, Búzi, Caia and Machanga.
 "
+
+	issues <- "
+	Most harvests use Maxi bag; bag weights are not in the deposit, so yield is missing for those rows.
+	GPS altitudes include negative and extreme values; elevations outside 0-300 m are set to NA.
+	No publication DOI. Abstract also names NCBA CLUSA (not a data_organization term).
+	"
+
+	notes <- "
+	SWEF/CSAW baseline survey in Buzi, Caia and Machanga (Sofala Province, Mozambique).
+	Maize plots from section-c; other crops from section-e; harvest from section-d; land from section-a.
+	Land and other-crop areas in acres converted with x 0.404686. area_maize is the same acre figure used as fallback.
+	Harvest to kg only when unit is 100Kg (x100), Kg (as-is), or Metric ton (x1000). Maxi/Mini bag and Bowl omitted.
+	District \"Busi\" mapped to Buzi. One household without GPS uses the GADM 4.1 adm2 centroid.
+	Qtyfert_1st/2nd have no unit, so fertilizer_amount and elemental N/P/K are not computed.
+	Missing: planting_date, harvest_date, yield_moisture, irrigated, fertilizer_amount (no unit), variety for other crops
+	Not processed: section-b SAS adoption; section-f expenditure; section-g networks.
+	Not processed: Maxi bag, Mini bag and Bowl harvest/sold quantities (no bag weights in deposit).
+	Not processed: Qtyfert_1st and Qtyfert_.2nd (no unit); seed source, seed cost, herbicide/insecticide cost.
+	Not processed: section-d consumed/sold/stored/gift quantities beyond the harvest total used for yield.
+	Not processed: section-e soldGHS/Pric_unit (bag units; column name GHS is a questionnaire leftover).
+	Not processed: responses.csv Age (all missing), Exp_farm (includes calendar years), food security and credit blocks.
+	Implemented with NCBA CLUSA
+	"
 
 	uri <- "doi:10.25502/fp09-8k31/d"
 	group <- "survey"
@@ -48,7 +46,6 @@ The Sofala Province Water, Energy, and Food Security (SWEF) project and Climate 
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "yield",
-		notes = "Implemented with NCBA CLUSA",
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
@@ -307,5 +304,5 @@ The Sofala Province Water, Energy, and Food Security (SWEF) project and Climate 
 	d$record_id <- seq_len(nrow(d))
 	d$trial_id <- paste0(d$hhid, "_", d$plot_id, "_", d$crop)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

@@ -20,10 +20,8 @@ The traditional transplanted and flooded rice cropping system is threatened by w
 	Harvest from 5 m2 area (g/m2 x 10 -> kg/ha at 14% MC); 2013DS sowing date (2012-12-11) derived from 2012-12-26 at 15 DAS.
 	Weekly plot biomass means (by DAS) in long; daily UZ weather in wth (GR MJ/m2 x 1000 -> srad kJ/m2); high-density stem_density (to 17M/ha) kept.
 	Georeferenced to IRRI, Los Banos, Laguna (14.1675, 121.2536; geo_from_source = FALSE).
-	MISSING
-	Fertilizer management not documented.
-	NOT PROCESSED
-	C11/UJ/UE files (no harvest yield here; mapped in doi:10.7910/DVN/28202), BG10 greenhouse trial, leaf/sheath/phenology/N detail files, Variable Dictionary.xlsx.
+	Missing: Fertilizer management not documented.
+	Not processed: C11/UJ/UE files (no harvest yield here; mapped in doi:10.7910/DVN/28202), BG10 greenhouse trial, leaf/sheath/phenology/N detail files, Variable Dictionary.xlsx.
 "
 
 	uri <- "doi:10.7910/DVN/QDITFO"

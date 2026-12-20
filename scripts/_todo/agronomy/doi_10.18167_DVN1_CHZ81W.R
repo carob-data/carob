@@ -27,11 +27,9 @@ Recycling the growing stock of organic waste products (OWP) from cities, factori
 	NPK 10-10-20 P2O5/K2O converted to elemental P and K; OWP nutrient inputs joined from batch analyses (absent in C4-C5).
 	Multi-depth annual soil data (including bare-soil BS reference plots and C0 baseline linked to C1) are stored in long.
 	Legitimate extreme values kept: K up to 405 kg/ha, vegetable moisture up to 98.9%, tomato yield 123.3 t/ha, zero plant_density, high OWP soil P/fine sand, zero soil mineral N.
-	MISSING
-	irrigation_method, irrigation_amount; C4-C5 OWP nutrient concentrations.
-	NOT PROCESSED
-	Crop observations sheets: per-plant morphology and binary pest/disease scores on 6-8 sampled plants; size-class sub-breakdowns.
-	2_DATA_FERTILIZATION data_CHEM_PROPERTIES: batch pH, C_tot, Ca_tot, Mg_tot, Na_tot, N_Kjeld.
+	Missing: irrigation_method, irrigation_amount; C4-C5 OWP nutrient concentrations.
+	Not processed: Crop observations sheets: per-plant morphology and binary pest/disease scores on 6-8 sampled plants; size-class sub-breakdowns.
+	Not processed: 2_DATA_FERTILIZATION data_CHEM_PROPERTIES: batch pH, C_tot, Ca_tot, Mg_tot, Na_tot, N_Kjeld.
 "
 
 	uri <- "doi:10.18167/DVN1/CHZ81W"

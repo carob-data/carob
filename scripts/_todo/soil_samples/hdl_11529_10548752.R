@@ -1,20 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Soil enzyme activities after 7 years of climate-smart agriculture (CSA) at ICAR-CSSRI, Karnal, Haryana, India (Datta et al., 2021, doi:10.5958/0974-0228.2021.00024.4; PDF bundled).
-# Site details from Methods: ICAR-CSSRI experimental farm, Karnal (29.7058 N, 76.9555 E, geo_uncertainty = 1000 m; paper prints 29°70' N, 76°95' E decimal-degree typo); 0-15 cm depth across 4 wheat growth stages during 2016-17.
-# Treatments (Sc1-Sc6, Table 1): Sc1 CT rice-wheat-fallow; Sc2 partial CA rice-wheat-mungbean; Sc3 partial CSA ZT rice-wheat-mungbean; Sc4 partial CSA ZT maize-wheat-mungbean; Sc5 full CSA Sc3+SDI; Sc6 full CSA Sc4+SDI.
-# Stage codes a-d = before sowing, maximum tillering, panicle initiation, harvest (verified against Table 2 DHA means); r/nr = rhizosphere / non-rhizosphere; sheet " PHOSPHATASE" is alkaline phosphatase (Table 3).
-# Enzyme units (Tables 2-3, Figs 1-4): dehydrogenase = ug TPF/g soil/h; acid/alkaline phosphatase, beta-glucosidase, arylsulphatase = ug PNP/g soil/h; FDA hydrolase = ug fluorescein/g soil/h; urease = ug urea/g soil/h; cellulase = ug glucose/g soil/h.
-
 ## NEW VARIABLES
 # rhizosphere: soil sampling zone relative to roots, "rhizosphere" or "non-rhizosphere" (checked variables_soil.csv, variables_soillife.csv)
 # soil_microbial_activity_unit: assay unit for soil_microbial_activity_value (checked soil_microbial_activity_category, soil_microbial_activity_value)
-
-## NOT PROCESSED
-# Absorbance readings, standard curves, and two-year mean summary blocks on each sheet.
-# 11-Ashim-Datta.pdf: published paper used for site metadata, coordinates, treatment decoding, depth, and units.
 
 carob_script <- function(path) {
 
@@ -23,6 +12,16 @@ Climate Smart Agriculture Influences Soil Enzymes Activity under Cereal-based Sy
 
 Soil enzyme activities measured after seven years of the same management practices in cereal-based systems of north-west India.
 "
+
+	notes <- "
+	Soil enzyme activities after 7 years of climate-smart agriculture (CSA) at ICAR-CSSRI, Karnal, Haryana, India (Datta et al., 2021, doi:10.5958/0974-0228.2021.00024.4; PDF bundled).
+	Site details from Methods: ICAR-CSSRI experimental farm, Karnal (29.7058 N, 76.9555 E, geo_uncertainty = 1000 m; paper prints 29°70' N, 76°95' E decimal-degree typo); 0-15 cm depth across 4 wheat growth stages during 2016-17.
+	Treatments (Sc1-Sc6, Table 1): Sc1 CT rice-wheat-fallow; Sc2 partial CA rice-wheat-mungbean; Sc3 partial CSA ZT rice-wheat-mungbean; Sc4 partial CSA ZT maize-wheat-mungbean; Sc5 full CSA Sc3+SDI; Sc6 full CSA Sc4+SDI.
+	Stage codes a-d = before sowing, maximum tillering, panicle initiation, harvest (verified against Table 2 DHA means); r/nr = rhizosphere / non-rhizosphere; sheet \" PHOSPHATASE\" is alkaline phosphatase (Table 3).
+	Enzyme units (Tables 2-3, Figs 1-4): dehydrogenase = ug TPF/g soil/h; acid/alkaline phosphatase, beta-glucosidase, arylsulphatase = ug PNP/g soil/h; FDA hydrolase = ug fluorescein/g soil/h; urease = ug urea/g soil/h; cellulase = ug glucose/g soil/h.
+	Not processed: Absorbance readings, standard curves, and two-year mean summary blocks on each sheet.
+	Not processed: 11-Ashim-Datta.pdf: published paper used for site metadata, coordinates, treatment decoding, depth, and units.
+	"
 
 	uri <- "hdl:11529/10548752"
 	group <- "soil_samples"
@@ -119,5 +118,5 @@ Soil enzyme activities measured after seven years of the same management practic
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes = notes)
 }

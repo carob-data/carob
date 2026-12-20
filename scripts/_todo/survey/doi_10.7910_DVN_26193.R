@@ -1,40 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# IRRI / Bogor Agricultural University survey of upland rice farmers (2002), districts Sukabumi, Tasikmalaya, Garut (West Java) and Lampung Selatan (Lampung), Indonesia; 220 farmers.
-# Two production tables:
-#  1. "Upland Rice Production.xls": up to 2 upland fields x 2 seasons x up to 5 crops (mixed cropping). Reshaped to one row per farmer x field x season x crop.
-#  2. "Wetland.xls": up to 4 wetland (sawah) rice parcels x 3 seasons. One row per farmer x parcel x season.
-# Areas are m2 (header) and converted to ha; yield = Prod (kg) / area. For mixed crops each crop's yield is on the full field area (intercropped = TRUE when the field has more than one crop).
-# Seasons are kept as "first", "second" (and "third" for wetland); the planting/harvest months of season 1 and 2 of the first upland field (CP1Plant etc.) are not mapped.
-# Fertilizer for the upland field selected for the input module ("Agric input of Upland Rice.xls", per season) is merged to the rice rows of that field and season by farmer, parcel and season.
-# Nutrient contents from the code description: urea 46% N, TSP 38%, KCl 48%, NPK 15-15-15; TSP and KCl taken as % P2O5 and % K2O; P = P2O5/2.29, K = K2O/1.2051.
-
-## MISSING
-# Unreported: irrigated.
-
-## ISSUES
-# Kecamatan coordinates are GADM point-radius centroids. Panengahan corrected to Penengahan. Rows with no subdistrict code use the kabupaten centroid.
-# Cidaun is a kecamatan of Cianjur in GADM, not of Garut, so those rows are left without coordinates. Rows with no district code are also left without coordinates. Village codes are only partly documented; not mapped.
-# TSP 38% and KCl 48% are unusual grades (SP-36 is 36% P2O5; KCl is ~60% K2O); verify the nutrient contents.
-# Wetland input use (variety, urea/TSP/KCl/NPK, manure, pesticide, columns 86-119) refers to one parcel without season; not merged. Wetland columns 120-189 have no names in the header (labor?); not processed.
-# Upland fertilizer is only for the field selected for the input module; other fields have NA N/P/K.
-# "red bean" (kidney bean? adzuki?) mapped to "common bean"; "leaf for silkworm" to mulberry; "vegetalbe-hiris" (pigeon pea? "hiris" is Sundanese for pigeon pea) kept as given; check.
-# Production disposal (seed kept, consumed, payment, sold, price) not processed except price.
-# Not processed: Farmer Profile education codes, Household consumption, Land ownership, Other Assets, Others Income and Others.
-# Wetland.xls contains a note in Area1 ("For farmer 52, the land is just bought, so still not produce"); set to NA.
-# Upland fertilizer matched to 146 of 241 upland rice rows (the input module covers one field per farmer).
-# write_files: invalid term season "third" (wetland third season), invalid crop "vegetalbe-hiris", unknown variable land_type_; NA detected: latitude, longitude (Cidaun, and rows with no district code).
-
 ## NEW VARIABLES
 # land_type_: upland or wetland (sawah) field
-
-
-
-## NOT PROCESSED
-# Household Consumption.xls: not read. sheet Household consumption: Filename:Household consumption. Observation records are missing from d until this file is standardized.
-# Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Economics of upland rice production in Indonesia. Observation records are missing from d until this file is standardized.
 
 carob_script <- function(path) {
 
@@ -43,6 +11,32 @@ Economics of Upland Rice Production in Indonesia
 
 The objective of the study is to review government policies on upland rice, evaluate the relationship between upland rice activities and poverty level, and identify scenarios to improve the role of upland areas in rice production in Indonesia.
 "
+
+	issues <- "
+	Kecamatan coordinates are GADM point-radius centroids. Panengahan corrected to Penengahan. Rows with no subdistrict code use the kabupaten centroid.
+	Cidaun is a kecamatan of Cianjur in GADM, not of Garut, so those rows are left without coordinates. Rows with no district code are also left without coordinates. Village codes are only partly documented; not mapped.
+	TSP 38% and KCl 48% are unusual grades (SP-36 is 36% P2O5; KCl is ~60% K2O); verify the nutrient contents.
+	Wetland input use (variety, urea/TSP/KCl/NPK, manure, pesticide, columns 86-119) refers to one parcel without season; not merged. Wetland columns 120-189 have no names in the header (labor?); not processed.
+	Upland fertilizer is only for the field selected for the input module; other fields have NA N/P/K.
+	\"red bean\" (kidney bean? adzuki?) mapped to \"common bean\"; \"leaf for silkworm\" to mulberry; \"vegetalbe-hiris\" (pigeon pea? \"hiris\" is Sundanese for pigeon pea) kept as given; check.
+	Production disposal (seed kept, consumed, payment, sold, price) not processed except price.
+	Not processed: Farmer Profile education codes, Household consumption, Land ownership, Other Assets, Others Income and Others.
+	Wetland.xls contains a note in Area1 (\"For farmer 52, the land is just bought, so still not produce\"); set to NA.
+	Upland fertilizer matched to 146 of 241 upland rice rows (the input module covers one field per farmer).
+	write_files: invalid term season \"third\" (wetland third season), invalid crop \"vegetalbe-hiris\", unknown variable land_type_; NA detected: latitude, longitude (Cidaun, and rows with no district code).
+	"
+
+	notes <- "
+	IRRI / Bogor Agricultural University survey of upland rice farmers (2002), districts Sukabumi, Tasikmalaya, Garut (West Java) and Lampung Selatan (Lampung), Indonesia; 220 farmers.
+	Two production tables: 1. \"Upland Rice Production.xls\": up to 2 upland fields x 2 seasons x up to 5 crops (mixed cropping). Reshaped to one row per farmer x field x season x crop. 2. \"Wetland.xls\": up to 4 wetland (sawah) rice parcels x 3 seasons. One row per farmer x parcel x season.
+	Areas are m2 (header) and converted to ha; yield = Prod (kg) / area. For mixed crops each crop's yield is on the full field area (intercropped = TRUE when the field has more than one crop).
+	Seasons are kept as \"first\", \"second\" (and \"third\" for wetland); the planting/harvest months of season 1 and 2 of the first upland field (CP1Plant etc.) are not mapped.
+	Fertilizer for the upland field selected for the input module (\"Agric input of Upland Rice.xls\", per season) is merged to the rice rows of that field and season by farmer, parcel and season.
+	Nutrient contents from the code description: urea 46% N, TSP 38%, KCl 48%, NPK 15-15-15; TSP and KCl taken as % P2O5 and % K2O; P = P2O5/2.29, K = K2O/1.2051.
+	Missing: Unreported: irrigated.
+	Not processed: Household Consumption.xls: not read. sheet Household consumption: Filename:Household consumption. Observation records are missing from d until this file is standardized.
+	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Economics of upland rice production in Indonesia. Observation records are missing from d until this file is standardized.
+	"
 
 	uri <- "doi:10.7910/DVN/26193"
 	group <- "survey"
@@ -56,7 +50,6 @@ The objective of the study is to review government policies on upland rice, eval
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
@@ -225,5 +218,5 @@ The objective of the study is to review government policies on upland rice, eval
 	d$lon2 <- d$lat2 <- d$unc2 <- d$src2 <- NULL
 	d$geo_from_source <- ifelse(is.na(d$longitude), NA, FALSE)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

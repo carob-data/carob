@@ -1,25 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Title says 1996 but Date/Annee include 1996-10-23, 1996-11-01 and 1997-08-01.
-# DOC.txt "23 septembre - 5 octobre 2018" line does not match data dates (likely typo).
-# Region coordinates are town/midpoint centers with 30-50 km uncertainty; author should refine.
-
 ## NEW VARIABLES
 # weed_family: botanical family of the weed species
-
-## MISSING
-# yield, yield_moisture, yield_part, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
-
-## NOTES
-# 110 cotton weed surveys in three Guinean cotton regions (1996-1997); species names from Origine sheet.
-# 1-9 abundance scores converted to % cover per DOC.
-
-## NOT PROCESSED
-# jour_de_mission, Observation_du_jour, Climat (constant tropical), Type_culture (same as Culture_origine).
-# Meta Donnees and FLO/FAC/PA-FLO .txt exports (duplicates).
-
 
 carob_script <- function(path) {
 
@@ -28,6 +11,20 @@ Weed survey in cotton crop in Guinea (1996)
 
 Characterization of weed flora of cotton crop in Guinea in 1996, within the framework of the projects PCGK (Projet Coton Gaoual - Koundara) and PCK (Projet Coton Kankan). Abundance index rating 1-9. This dataset covers 110 plant surveys for 158 weed species.
 "
+
+	issues <- "
+	Title says 1996 but Date/Annee include 1996-10-23, 1996-11-01 and 1997-08-01.
+	DOC.txt \"23 septembre - 5 octobre 2018\" line does not match data dates (likely typo).
+	Region coordinates are town/midpoint centers with 30-50 km uncertainty; author should refine.
+	"
+
+	notes <- "
+	Missing: yield, yield_moisture, yield_part, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
+	110 cotton weed surveys in three Guinean cotton regions (1996-1997); species names from Origine sheet.
+	1-9 abundance scores converted to % cover per DOC.
+	Not processed: jour_de_mission, Observation_du_jour, Climat (constant tropical), Type_culture (same as Culture_origine).
+	Not processed: Meta Donnees and FLO/FAC/PA-FLO .txt exports (duplicates).
+	"
 
 	uri <- "doi:10.18167/DVN1/EVCQFR"
 	group <- "pest_disease"
@@ -41,7 +38,6 @@ Characterization of weed flora of cotton crop in Guinea in 1996, within the fram
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "weed_cover;weed_species;weed_species_cover",
-		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
@@ -111,5 +107,5 @@ Characterization of weed flora of cotton crop in Guinea in 1996, within the fram
 	long <- merge(long, spp, by = "code", all.x = TRUE, sort = FALSE)
 	long$code <- NULL
 
-	carobiner::write_files(path, meta, d, long = long)
+	carobiner::write_files(path, meta, d, long = long, issues = issues, notes = notes)
 }

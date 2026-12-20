@@ -1,26 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Variety means of triticale, barley, and wheat from the Datos sheet. Yield is t/ha, stored as kg/ha.
-# Place names carry state abbreviations MEX, HGO, TLX.
-# Planting dates are Excel serials. Days to harvest are maturity_days; harvest_date is planting plus those days when present.
-# Observation notes are translated into variety_traits.
-# Site coordinates are approximate town centroids (geo_from_source = FALSE).
-
-## ISSUES
-# Excel planting serials fall in 2022 while the title says PV 2017; dates kept as recorded.
-# on_farm, irrigated, and fertilizer are not stated.
-
-## MISSING
-# yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer.
-
-## NOT PROCESSED
-# Resumen de datos: repeats variety means.
-# Trigo, Cebada, and Triticale sheets: not readable as tables (corrupt workbook refs).
-# Observaciones qualitative notes are mapped into variety_traits when present.
-
-
 carob_script <- function(path) {
 
 "
@@ -28,6 +8,23 @@ Evaluation of different varieties of wheat, barley and triticale in Valle Altos 
 
 Evaluation of different varieties of barley, triticale and wheat in Valles Altos region during agricultural cycle spring-summer 2017
 "
+
+	issues <- "
+	Excel planting serials fall in 2022 while the title says PV 2017; dates kept as recorded.
+	on_farm, irrigated, and fertilizer are not stated.
+	"
+
+	notes <- "
+	Variety means of triticale, barley, and wheat from the Datos sheet. Yield is t/ha, stored as kg/ha.
+	Place names carry state abbreviations MEX, HGO, TLX.
+	Planting dates are Excel serials. Days to harvest are maturity_days; harvest_date is planting plus those days when present.
+	Observation notes are translated into variety_traits.
+	Site coordinates are approximate town centroids (geo_from_source = FALSE).
+	Missing: yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer.
+	Not processed: Resumen de datos: repeats variety means.
+	Not processed: Trigo, Cebada, and Triticale sheets: not readable as tables (corrupt workbook refs).
+	Not processed: Observaciones qualitative notes are mapped into variety_traits when present.
+	"
 
 	uri <- "hdl:11529/10548675"
 	group <- "varieties_other"
@@ -126,5 +123,5 @@ Evaluation of different varieties of barley, triticale and wheat in Valles Altos
 	)
 	d <- merge(d1, geo, by="location", all.x=TRUE, sort=FALSE)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

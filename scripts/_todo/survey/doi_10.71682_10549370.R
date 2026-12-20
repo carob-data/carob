@@ -1,29 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Legend does not state land_area / crop_area units; magnitudes match hectares and were stored as such.
-# Seven records have crop_area > land_area; kept as reported.
-# 57 rows coded Bean monoculture while crop_name is a maize variety; crop kept as maize.
-# planting_method value "animal" (yunta) is not in terminag planting values.
-# data_organization term INIAP is not in terminag organization values.
-
 ## NEW VARIABLES
 # insect_loss_percent: percentage of maize grain losses caused by insects (0-100); checked pest_incidence, pest_severity.
 # rodent_loss_percent: percentage of maize grain losses caused by rodents (0-100); checked pest_incidence, pest_severity.
 # planting_method value not in terminag: animal.
-
-## NOTES
-# Postharvest diagnostic of small-scale maize farmers in Ecuador, 2021-2022 (INIAP and CIMMYT).
-# crop_name holds maize variety names; crop is maize and crop_name is stored as variety.
-# Spanish categorical values translated to English; GADM 4.1 province centroids used for coordinates.
-# Altitude values (12-3200 m) stored as elevation.
-
-## NOT PROCESSED
-# Gendered task participation columns (seed_seleccion_*, seeding_*, fertilizacion_*, harvest_*, sale_*, etc.).
-# Detailed storage construction attributes (roof/floor/wall type, ventilation, light, humidity).
-# Field-loss source multi-select options 1-6; seed preference free-text reasons.
-
 
 carob_script <- function(path) {
 
@@ -32,6 +13,24 @@ Data for: Postharvest grain system in Ecuador and small-scale farmers' perceptio
 
 INIAP (Instituto Nacional de Investigaciones Agropecuarias) and CIMMYT implemented a postharvest diagnostic in Ecuador to document grain production and postharvest practices among small-scale farmers in Ecuador. The survey was conducted between 2021 and 2022, to characterize production systems, identify determinants of postharvest loss, and understand gendered participation across the agricultural value chain.
 "
+
+	issues <- "
+	Legend does not state land_area / crop_area units; magnitudes match hectares and were stored as such.
+	Seven records have crop_area > land_area; kept as reported.
+	57 rows coded Bean monoculture while crop_name is a maize variety; crop kept as maize.
+	planting_method value \"animal\" (yunta) is not in terminag planting values.
+	data_organization term INIAP is not in terminag organization values.
+	"
+
+	notes <- "
+	Postharvest diagnostic of small-scale maize farmers in Ecuador, 2021-2022 (INIAP and CIMMYT).
+	crop_name holds maize variety names; crop is maize and crop_name is stored as variety.
+	Spanish categorical values translated to English; GADM 4.1 province centroids used for coordinates.
+	Altitude values (12-3200 m) stored as elevation.
+	Not processed: Gendered task participation columns (seed_seleccion_*, seeding_*, fertilizacion_*, harvest_*, sale_*, etc.).
+	Not processed: Detailed storage construction attributes (roof/floor/wall type, ventilation, light, humidity).
+	Not processed: Field-loss source multi-select options 1-6; seed preference free-text reasons.
+	"
 
 	uri <- "doi:10.71682/10549370"
 	group <- "survey"
@@ -156,5 +155,5 @@ INIAP (Instituto Nacional de Investigaciones Agropecuarias) and CIMMYT implement
 	d$geo_uncertainty <- geo$geo_uncertainty[i]
 	d$geo_source <- "GADM 4.1, adm1"	# province centroids; geo_from_source = FALSE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

@@ -21,11 +21,9 @@ notes <- "
 	crop_1_area_harvested (60) treated as m2 (matches plot_size) and weights as kg; bean unshelled = Y mapped to yield_part = \"pod\".
 	OM_type \"organic fertilizer\" mapped to \"unknown\" and \"synthetic\" to \"none\"; farm-level planting and separate bean/cassava harvest dates used.
 	GPS columns are empty; sector centroids assigned for Nyamirama and Rukara (geo_from_source = FALSE, geo_uncertainty = 15000 m).
-	MISSING
-	yield_moisture and irrigated are not reported.
-	NOT PROCESSED
-	a_farmer_group.csv, a_livestock.csv, b_info_site_1.csv, c_use_of_package_3.csv (inoculant N), c_use_of_package_5.csv (crop protection N).
-	f_treatments.csv (relative scores), g_visits_*.csv (remarks); household areas in a_general.csv, secondary crops in b_info_site_2.csv, weeding/fert dates in d_cropping_calendar.csv.
+	Missing: yield_moisture and irrigated are not reported.
+	Not processed: a_farmer_group.csv, a_livestock.csv, b_info_site_1.csv, c_use_of_package_3.csv (inoculant N), c_use_of_package_5.csv (crop protection N).
+	Not processed: f_treatments.csv (relative scores), g_visits_*.csv (remarks); household areas in a_general.csv, secondary crops in b_info_site_2.csv, weeding/fert dates in d_cropping_calendar.csv.
 "
 
 	uri <- "doi:10.25502/1tnr-jv20"

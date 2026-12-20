@@ -1,38 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# CPWF (Challenge Program on Water and Food) benchmark household survey in salt-affected (sodic) areas of Uttar Pradesh, India.
-# Mapped: "CPWF Final Baseline Survey - DTA MGT.xls", sheet "OWNLAND" = parcel-level kharif and rabi crops for the cropping year 2004-2005
-# (sheet title; the codebook says 2003-04), 50 households: 25 in Faizabad (DISTRICT 1) and 25 in Sultanpur (DISTRICT 2) (sheet "GENERAL").
-# OWNLAND includes rented-in parcels (OWNARNT 2; the same parcels are repeated in sheet "RLAND", which is not used).
-# One record per household x parcel x season (kharif, rabi). Fallow season-parcels (crop code 20) carry no production and are not included.
-# Codes from "Faizabad CPWF-Code book.doc": crop codes (KCROP/RCROP), rice varieties (KVAR), wheat varieties (RBVAR), soil, land type, irrigation, tenure.
-# Area: the authors' ha columns (KAREAHA, RAREAHA) are used; they equal bigha / 10 in this file.
-# yield = output (quintal) * 100 / area (ha). Output of intercrops (e.g. wheat + mustard) is the main crop output (ROUTPUT); MUSTARD column not used.
-# Household head sex and age from sheet "HHHead_Info + HHInc".
-# Crop code 17 "Curbi (kharif fodder)" -> "forage crop"; 21 linseed -> "flax"; 10 "pea+mustard/gram+mustard" -> "pea_mustard".
-
-## ISSUES
-# Village codes (1 in Faizabad, 2 in Sultanpur) have no names in the files; the codebook lists other villages (Zivpur, Pipari, ...) and
-#   district 2 as Siddharthnagar, not Sultanpur. Block is empty. Coordinates are the GADM point-radius centroid of adm2 Faizabad and Sultanpur.
-# Bigha conversion: this file uses 1 bigha = 0.1 ha, but the Lucknow file's "Conversions" sheet says 1.5 bigha = 1 acre (1 bigha = 0.27 ha). Verify.
-# Some yields are very high (kharif to 60 t/ha, rabi to 44 t/ha), e.g. sugarcane (code 3) and possible area/output entry errors.
-# Codebook RBVAR code 2 "Sambha Mahsuri" is a rice variety but is used for rabi (wheat) crops; set to NA.
-# Variety codes are decoded only for rice (kharif) and wheat (rabi); other crops' variety codes are not documented.
-# Not processed: "CPWF-Lucknow Dataset (Updated) - Jul. 28 DTA. MGT.xlsx" (50 households; columns are numbered variables and there is
-#   no codebook for its codes, e.g. CROPNAME, CULFCRPG, VARTYPE; probably Unnao district). It has parcel crops/yields (quintals/bigha) and
-#   costs and returns incl. urea and phosphate kg - worth mapping if a codebook is found.
-# Not processed: COSTRTN (costs and returns, urea/phosphate kg for the best parcel; phosphate product type unknown), labor, marketing,
-#   assets, basic needs, economic change sheets. "C_Guide.xls" describes an IRRI-CRRI Jagatsinghpur (Odisha) survey whose data are not in this dataset.
-# Iran data mentioned in the metadata are not in the files.
-# write_files: unknown variables (see NEW VARIABLES).
-
 ## NEW VARIABLES
 # land_type_: upland, midland, shallow lowland, lowland
 # sodic_percent_: percentage of the parcel affected by sodicity (PRCNTSDC), %
 # soil_saline_: TRUE if soil type is "saline alkaline" (STYPE 6)
-
 
 carob_script <- function(path) {
 
@@ -41,6 +13,31 @@ Development of Technologies to Harness the Productivity Potential of the Salt-af
 
 The benchmark survey was used to develop a systematic understanding of target environments and the livelihood of people as bases for exploring opportunities for improving water productivity and farmer's livelihood.   A paper was made to model the technical efficiency of the farmers using human capital (education), other socio-economic factors, degree of salinity/sodicity, and technology use, in explaining inefficiency of rice production system in selected districts of India.
 "
+
+	issues <- "
+	Village codes (1 in Faizabad, 2 in Sultanpur) have no names in the files; the codebook lists other villages (Zivpur, Pipari, ...) and district 2 as Siddharthnagar, not Sultanpur. Block is empty. Coordinates are the GADM point-radius centroid of adm2 Faizabad and Sultanpur.
+	Bigha conversion: this file uses 1 bigha = 0.1 ha, but the Lucknow file's \"Conversions\" sheet says 1.5 bigha = 1 acre (1 bigha = 0.27 ha). Verify.
+	Some yields are very high (kharif to 60 t/ha, rabi to 44 t/ha), e.g. sugarcane (code 3) and possible area/output entry errors.
+	Codebook RBVAR code 2 \"Sambha Mahsuri\" is a rice variety but is used for rabi (wheat) crops; set to NA.
+	Variety codes are decoded only for rice (kharif) and wheat (rabi); other crops' variety codes are not documented.
+	Not processed: \"CPWF-Lucknow Dataset (Updated) - Jul. 28 DTA. MGT.xlsx\" (50 households; columns are numbered variables and there is no codebook for its codes, e.g. CROPNAME, CULFCRPG, VARTYPE; probably Unnao district). It has parcel crops/yields (quintals/bigha) and costs and returns incl. urea and phosphate kg - worth mapping if a codebook is found.
+	Not processed: COSTRTN (costs and returns, urea/phosphate kg for the best parcel; phosphate product type unknown), labor, marketing, assets, basic needs, economic change sheets. \"C_Guide.xls\" describes an IRRI-CRRI Jagatsinghpur (Odisha) survey whose data are not in this dataset.
+	Iran data mentioned in the metadata are not in the files.
+	write_files: unknown variables (see NEW VARIABLES).
+	"
+
+	notes <- "
+	CPWF (Challenge Program on Water and Food) benchmark household survey in salt-affected (sodic) areas of Uttar Pradesh, India.
+	Mapped: \"CPWF Final Baseline Survey - DTA MGT.xls\", sheet \"OWNLAND\" = parcel-level kharif and rabi crops for the cropping year 2004-2005
+	(sheet title; the codebook says 2003-04), 50 households: 25 in Faizabad (DISTRICT 1) and 25 in Sultanpur (DISTRICT 2) (sheet \"GENERAL\").
+	OWNLAND includes rented-in parcels (OWNARNT 2; the same parcels are repeated in sheet \"RLAND\", which is not used).
+	One record per household x parcel x season (kharif, rabi). Fallow season-parcels (crop code 20) carry no production and are not included.
+	Codes from \"Faizabad CPWF-Code book.doc\": crop codes (KCROP/RCROP), rice varieties (KVAR), wheat varieties (RBVAR), soil, land type, irrigation, tenure.
+	Area: the authors' ha columns (KAREAHA, RAREAHA) are used; they equal bigha / 10 in this file.
+	yield = output (quintal) * 100 / area (ha). Output of intercrops (e.g. wheat + mustard) is the main crop output (ROUTPUT); MUSTARD column not used.
+	Household head sex and age from sheet \"HHHead_Info + HHInc\".
+	Crop code 17 \"Curbi (kharif fodder)\" -> \"forage crop\"; 21 linseed -> \"flax\"; 10 \"pea+mustard/gram+mustard\" -> \"pea_mustard\".
+	"
 
 	uri <- "doi:10.7910/DVN/26162"
 	group <- "survey"
@@ -54,7 +51,6 @@ The benchmark survey was used to develop a systematic understanding of target en
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
@@ -142,5 +138,5 @@ The benchmark survey was used to develop a systematic understanding of target en
 	d$is_survey <- TRUE
 	d$trial_id <- paste(d$hhid, d$field_id, d$season, sep="_")
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

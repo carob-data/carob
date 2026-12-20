@@ -19,11 +19,9 @@ A micronutrient analysis was conducted on iron, zinc, and vitamin C using three 
 	Below-detection ICP-OES strings set to 0 per CIP fieldbook Notes rule_8 (Cr, Se, Pb, Co below detection in all samples).
 	Andean tillage (Barbecho, Chacma, Chiwa) mapped to conventional, reduced tillage, and minimum tillage (originals kept in treatment).
 	DW minerals converted mg/kg -> mg/g; yield_moisture from TMIN subsample DM%; redundant FW minerals and DW ascorbic acid omitted.
-	MISSING
-	yield, irrigated, on_farm; NPK and guano application rates.
-	NOT PROCESSED
-	01_Fieldbook_*.txt through 04_Fieldbook_*.txt (lossy exports); 05_Material_list.txt, 06_Data_Dictionary.txt, summary/duplicate sheets.
-	TVIT Percentage Dry matter(%); Breeder Code or Collecting Number, Code laboratory (used for TMIN-TVIT merge).
+	Missing: yield, irrigated, on_farm; NPK and guano application rates.
+	Not processed: 01_Fieldbook_*.txt through 04_Fieldbook_*.txt (lossy exports); 05_Material_list.txt, 06_Data_Dictionary.txt, summary/duplicate sheets.
+	Not processed: TVIT Percentage Dry matter(%); Breeder Code or Collecting Number, Code laboratory (used for TMIN-TVIT merge).
 "
 
 	uri <- "doi:10.21223/NFVD8U"
@@ -39,7 +37,6 @@ A micronutrient analysis was conducted on iron, zinc, and vitamin C using three 
 		data_type = "experiment",
 		treatment_vars = "variety;land_prep_method;fertilizer_type;OM_type",
 		response_vars = "yield_moisture;tuber_Fe;tuber_Mn;tuber_B;tuber_Cu;tuber_Zn;tuber_Ca;tuber_Mg;tuber_K;tuber_P;tuber_S;tuber_Na;tuber_Al;tuber_Ti;tuber_Cr;tuber_Se;tuber_Pb;tuber_Cd;tuber_Mo;tuber_Co;tuber_Ni;vitamin_C",
-		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 3.1 Pro",
 		carob_date = "202?-??-??",

@@ -1,27 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Lime is a three-season total divided by current subplot area, so some rates exceed single-season bounds.
-# Yield, N, and P outliers from tiny subplot areas are kept as recorded.
-# Harvest codes -99 and 99999 set to missing, leaving some yield NA.
-# English province names remapped to GADM adm1; district centroids used when household GPS missing.
-
-## NOTES
-# Agricultural-lime profitability household survey on farm subplots in Rwanda, 2022 season A.
-# Dry grain or tuber weight (kg) divided by subplot area (ha) gives yield; yield_isfresh is FALSE.
-# DAP is 18 percent N and 20.1 percent elemental P; urea is 46 percent N. NPS/NPK grades are unstated.
-# Herbicide quantity is kg or litres, not active ingredient, so only herbicide_used is stored.
-# Fertilizer, lime, and herbicide recorded once per subplot and shared across intercrop component rows.
-# Livestock herd counts from Module_21 stored in long format; beehive counts omitted (not in terminag animals).
-
-## NOT PROCESSED
-# Costs, labour hours, stress scores, payment methods, and willingness-to-pay modules.
-# NPS/NPK/blended fertilizer quantities (nutrient grades not stated) and fresh-harvest columns.
-# Seed quantity (kg or number mixed), social-network, credit, extension, and asset modules.
-# Beehive counts, unspecified soil types, and confidential plot location names.
-
-
 carob_script <- function(path) {
 
 "
@@ -29,6 +8,26 @@ Agricultural Lime Profitability in Rwanda (2022)
 
 Household survey of lime use and crop harvest on farm subplots in Rwanda.
 "
+
+	issues <- "
+	Lime is a three-season total divided by current subplot area, so some rates exceed single-season bounds.
+	Yield, N, and P outliers from tiny subplot areas are kept as recorded.
+	Harvest codes -99 and 99999 set to missing, leaving some yield NA.
+	English province names remapped to GADM adm1; district centroids used when household GPS missing.
+	"
+
+	notes <- "
+	Agricultural-lime profitability household survey on farm subplots in Rwanda, 2022 season A.
+	Dry grain or tuber weight (kg) divided by subplot area (ha) gives yield; yield_isfresh is FALSE.
+	DAP is 18 percent N and 20.1 percent elemental P; urea is 46 percent N. NPS/NPK grades are unstated.
+	Herbicide quantity is kg or litres, not active ingredient, so only herbicide_used is stored.
+	Fertilizer, lime, and herbicide recorded once per subplot and shared across intercrop component rows.
+	Livestock herd counts from Module_21 stored in long format; beehive counts omitted (not in terminag animals).
+	Not processed: Costs, labour hours, stress scores, payment methods, and willingness-to-pay modules.
+	Not processed: NPS/NPK/blended fertilizer quantities (nutrient grades not stated) and fresh-harvest columns.
+	Not processed: Seed quantity (kg or number mixed), social-network, credit, extension, and asset modules.
+	Not processed: Beehive counts, unspecified soil types, and confidential plot location names.
+	"
 
 	uri <- "hdl:11529/10549162"
 	group <- "survey"
@@ -227,5 +226,5 @@ Household survey of lime use and crop harvest on farm subplots in Rwanda.
 	dlong <- aggregate(heads ~ hhid + animal, data=dlong, FUN=sum)
 	dlong <- dlong[dlong$hhid %in% d$hhid, ]
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

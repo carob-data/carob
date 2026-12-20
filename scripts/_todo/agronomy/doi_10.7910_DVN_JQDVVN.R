@@ -28,10 +28,8 @@ Whereas many indica and rainfed rice-growing regions have historically been cons
 	Excel float artifact \"4.0999999999999996\" in Expt 8 QTL column repaired to \"4.1\"; genotype name variants across files not harmonized.
 	Georeferenced to IRRI Los Banos (14.1675, 121.2536) and TARI Wufeng, Taichung (24.0315, 120.6950) (geo_from_source = FALSE).
 	Taiwan Agricultural Research Institute omitted from data_organization (terminag \"TARI\" is Tanzania).
-	MISSING
-	Fertilizer rates, and exact planting dates for IRRI CSV and TARI trials, not reported.
-	NOT PROCESSED
-	Diviner soil moisture, Licor gas exchange, per-hill heights, summary sheets (\"Computation\", \"DRI\"), 20 Mean TN without per-rep TN, TARI \"selected\"/\"order\".
+	Missing: Fertilizer rates, and exact planting dates for IRRI CSV and TARI trials, not reported.
+	Not processed: Diviner soil moisture, Licor gas exchange, per-hill heights, summary sheets (\"Computation\", \"DRI\"), 20 Mean TN without per-rep TN, TARI \"selected\"/\"order\".
 "
 
 	uri <- "doi:10.7910/DVN/JQDVVN"

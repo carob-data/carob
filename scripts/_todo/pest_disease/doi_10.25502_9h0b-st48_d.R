@@ -1,14 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Neem seed oil doses ("dose 1"-"dose 3") have no concentrations or rates in the dataset or dictionary.
-# Confirm exact IITA trial pad; Nkolbisson station coords used (geo_from_source = FALSE).
-# Eight aphid columns only take integers 1-5 (never 0) and IncTurnAphids/InCabAph = 0 when their sum equals 4 — stored as pest_severity with severity_scale = "1-5"; confirm scale definition.
-# Outnbre_de_chenilles_processionnaires mapped to "Spodoptera" per dictionary ("Number of spodopterans"), though French name means processionary caterpillars.
-# Entomopathogen counts include large spikes (100–1100); left as recorded.
-# Two duplicate plant-number entries (SN 56 & 59; SN 1561 & 1571); 29 rows in kale control block 4 have NA for all counts.
-
 ## NEW VARIABLES
 # insecticide_dose: neem seed oil dose level ("dose 1", "dose 2", "dose 3", "none"; concentration not reported)
 # plant_number: sampled plant index within plot (1-5)
@@ -20,20 +12,6 @@
 ## NEW VALUES
 # pest_species: entomopathogen (pathogen counts stored with pest columns for linkage)
 
-## MISSING
-# yield, yield_moisture, irrigated, planting_date, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer
-
-## NOTES
-# Weekly plant-level pest, predator, and damage observations on cabbage and kale in Cameroon (22 Nov 2016–18 Feb 2017; 4 blocks × 4 treatments × 2 crops × 5 plants × 13 weeks = 2080 rows).
-# Each d row is one sampled plant on one date; long dd holds outer/inner leaf pest counts, aphid scores, damage scores, and predator counts.
-# engrais is "fiente" (poultry manure) on every row without a rate. Growth stage recorded for cabbage only.
-# Coordinates hard-coded to IITA-Cameroon Nkolbisson; CKAN coverage (3.84803, 11.50208) not used as source GPS.
-
-## NOT PROCESSED
-# TotalHelula, TotPlutel, TotMchBlch, TotArrreign, TotSyrph, TotChenille, TotChP, TotEsc, TotEntomoP, IncTotTurnAphids, InTotCabAph, IncTotHelul, IncTotPlut: sums of outer/inner columns already in dd.
-# IncTurnAphids, InCabAph, IncHelul, IncPlut: 0/1 presence flags derived from counts/scores in dd.
-
-
 carob_script <- function(path) {
 
 "
@@ -41,6 +19,25 @@ Effect of neem seed oil at different doses on insect pests of cabbage
 
 Prelinimary testing of plant extracts as insecticides in organic cultivation
 "
+
+	issues <- "
+	Neem seed oil doses (\"dose 1\"-\"dose 3\") have no concentrations or rates in the dataset or dictionary.
+	Confirm exact IITA trial pad; Nkolbisson station coords used (geo_from_source = FALSE).
+	Eight aphid columns only take integers 1-5 (never 0) and IncTurnAphids/InCabAph = 0 when their sum equals 4 — stored as pest_severity with severity_scale = \"1-5\"; confirm scale definition.
+	Outnbre_de_chenilles_processionnaires mapped to \"Spodoptera\" per dictionary (\"Number of spodopterans\"), though French name means processionary caterpillars.
+	Entomopathogen counts include large spikes (100–1100); left as recorded.
+	Two duplicate plant-number entries (SN 56 & 59; SN 1561 & 1571); 29 rows in kale control block 4 have NA for all counts.
+	"
+
+	notes <- "
+	Missing: yield, yield_moisture, irrigated, planting_date, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer
+	Weekly plant-level pest, predator, and damage observations on cabbage and kale in Cameroon (22 Nov 2016–18 Feb 2017; 4 blocks × 4 treatments × 2 crops × 5 plants × 13 weeks = 2080 rows).
+	Each d row is one sampled plant on one date; long dd holds outer/inner leaf pest counts, aphid scores, damage scores, and predator counts.
+	engrais is \"fiente\" (poultry manure) on every row without a rate. Growth stage recorded for cabbage only.
+	Coordinates hard-coded to IITA-Cameroon Nkolbisson; CKAN coverage (3.84803, 11.50208) not used as source GPS.
+	Not processed: TotalHelula, TotPlutel, TotMchBlch, TotArrreign, TotSyrph, TotChenille, TotChP, TotEsc, TotEntomoP, IncTotTurnAphids, InTotCabAph, IncTotHelul, IncTotPlut: sums of outer/inner columns already in dd.
+	Not processed: IncTurnAphids, InCabAph, IncHelul, IncPlut: 0/1 presence flags derived from counts/scores in dd.
+	"
 
 	uri <- "doi:10.25502/9h0b-st48/d"
 	group <- "pest_disease"
@@ -54,7 +51,6 @@ Prelinimary testing of plant extracts as insecticides in organic cultivation
 		data_type = "experiment",
 		treatment_vars = "insecticide_used;insecticide_dose",
 		response_vars = "pest_incidence;pest_severity;insect_abundance",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -164,5 +160,5 @@ Prelinimary testing of plant extracts as insecticides in organic cultivation
 		make_pest(39, "entomopathogen", "inner", NA_character_, "pathogen", "count")
 	)
 
-	carobiner::write_files(path, meta, d, long=dd)
+	carobiner::write_files(path, meta, d, long=dd, issues = issues, notes = notes)
 }

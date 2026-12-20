@@ -1,38 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Household-head characteristics are from the household module matched by survey household ID.
-# CPWF-IFAD baseline household survey (2006), Luang Prabang, Laos; districts Xiengngen (village Silalek) and Pak Ou (village Fay), ~150 farmers.
-# Sheets are "Excel forms" with several header rows; short variable names are in the last header row.
-# Main records: "Landhold & Landuse.xls" sheet "Landuse" (lowland 2005 and upland parcels 2001-2005). One row per household x environment x year x season x parcel x plot x crop.
-# yield = Prod (kg) / Area (ha). Rice production is taken to be paddy (not stated explicitly).
-# Crop, variety, establishment codes decoded from "Code description.xls". Variety is sometimes a name (e.g. "Khaikhiet") or two codes ("2,3"); kept as given (codes decoded).
-# Fertilizer from "Rice input.xls" sheet RMatInput (rice, 2005), merged by district, farmer, land type, season, parcel and plot.
-# FertType1 was typed as N-P-K grade and Excel turned it into a time: "46:00:00" and 1.9166667 (= 46 hours) are urea 46-0-0; "16:20:00" is 16-20-0 (code description).
-# 16-20-0 taken as N-P2O5-K2O grade; P = P2O5 / 2.29.
-
-## MISSING
-# Unreported: irrigated.
-
-## ISSUES
-# No coordinates. Georeference villages Silalek (Xiengngen district) and Fay (Pak Ou district), Luang Prabang province. Check adm2 spellings against GADM.
-# Rice production may be paddy or milled; not stated.
-# Upland records 2001-2005; fertilizer only merged to 2005 rice records. Lowland plots with DS (dry season) are few (17).
-# Variety "2,3"/"7,3" and Glut "1,2" are mixtures on one plot; kept as "a; b".
-# Mixed cropping (Cropping = 2): unclear whether Area is the full plot or a share.
-# Not processed: Asset, Changes & Problems, Consumption, Credit, Crop disposal, Farm practices, Food security, HHInfo (head age/sex/ethnicity), Income, Landhold (tenure, irrigation source), Landuse-Garden, Landuse-Others, Nonrice (costs), Rice input RLabor, input costs.
-# write_files: missing coordinates; invalid crop "job's tears" and fertilizer_type "16-20-0" (not in terminag); NA yield where Prod is empty (many upland history records).
-# The "Wealth" sheet of Code description.xls lists household head names (personal data); not used.
-
 ## NEW VARIABLES
 # land_type_: lowland or upland parcel
 # establishment_method_: rice establishment code (WSR = wet seeded, DSR = dry seeded; "DSR-dibbled" = seeds in holes dug with a tool)
-
-
-
-## NOT PROCESSED
-# Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, CPWF-IFAD landscape management in Laos. Observation records are missing from d until this file is standardized.
 
 carob_script <- function(path) {
 
@@ -41,6 +12,31 @@ CPWF-IFAD Landscape Management in Laos
 
 This farm household survey is an activity under the socio-economic component of the project entitled 'Managing Rice Landscapes in the Marginal Uplands for Household Food Security and Environmental Sustainability'. The objective of the project is to improve food security of farming households in the marginal highlands through more efficient production over the rice landscape. The socio-economic component focuses on analyzing how various component technologies contribute to improving farmers' livelihoods. Specific objectives are: a)  to describe and understand existing farm practices and livelihoods in the marginal uplands; b) to identify possible points of intervention for improving productivity and food security and initiating income growth and c) to serves as a baseline for future impact assessment.
 "
+
+	issues <- "
+	No coordinates. Georeference villages Silalek (Xiengngen district) and Fay (Pak Ou district), Luang Prabang province. Check adm2 spellings against GADM.
+	Rice production may be paddy or milled; not stated.
+	Upland records 2001-2005; fertilizer only merged to 2005 rice records. Lowland plots with DS (dry season) are few (17).
+	Variety \"2,3\"/\"7,3\" and Glut \"1,2\" are mixtures on one plot; kept as \"a; b\".
+	Mixed cropping (Cropping = 2): unclear whether Area is the full plot or a share.
+	Not processed: Asset, Changes & Problems, Consumption, Credit, Crop disposal, Farm practices, Food security, HHInfo (head age/sex/ethnicity), Income, Landhold (tenure, irrigation source), Landuse-Garden, Landuse-Others, Nonrice (costs), Rice input RLabor, input costs.
+	write_files: missing coordinates; invalid crop \"job's tears\" and fertilizer_type \"16-20-0\" (not in terminag); NA yield where Prod is empty (many upland history records).
+	The \"Wealth\" sheet of Code description.xls lists household head names (personal data); not used.
+	"
+
+	notes <- "
+	Household-head characteristics are from the household module matched by survey household ID.
+	CPWF-IFAD baseline household survey (2006), Luang Prabang, Laos; districts Xiengngen (village Silalek) and Pak Ou (village Fay), ~150 farmers.
+	Sheets are \"Excel forms\" with several header rows; short variable names are in the last header row.
+	Main records: \"Landhold & Landuse.xls\" sheet \"Landuse\" (lowland 2005 and upland parcels 2001-2005). One row per household x environment x year x season x parcel x plot x crop.
+	yield = Prod (kg) / Area (ha). Rice production is taken to be paddy (not stated explicitly).
+	Crop, variety, establishment codes decoded from \"Code description.xls\". Variety is sometimes a name (e.g. \"Khaikhiet\") or two codes (\"2,3\"); kept as given (codes decoded).
+	Fertilizer from \"Rice input.xls\" sheet RMatInput (rice, 2005), merged by district, farmer, land type, season, parcel and plot.
+	FertType1 was typed as N-P-K grade and Excel turned it into a time: \"46:00:00\" and 1.9166667 (= 46 hours) are urea 46-0-0; \"16:20:00\" is 16-20-0 (code description).
+	16-20-0 taken as N-P2O5-K2O grade; P = P2O5 / 2.29.
+	Missing: Unreported: irrigated.
+	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, CPWF-IFAD landscape management in Laos. Observation records are missing from d until this file is standardized.
+	"
 
 	uri <- "doi:10.7910/DVN/26160"
 	group <- "survey"
@@ -54,7 +50,6 @@ This farm household survey is an activity under the socio-economic component of 
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
@@ -150,5 +145,5 @@ This farm household survey is an activity under the socio-economic component of 
 	dHh <- dHh[!repeated, ]
 	d <- merge(d, dHh, by="hhid", all.x=TRUE, sort=FALSE)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

@@ -1,29 +1,12 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# No coordinates in source; Mayotte village centroids used (2 km uncertainty).
-# Mixed Culture_origine strings: first crop in crop, rest in intercrops.
-# "Jardin mahorais" alone -> crop = "unknown", intercropped = TRUE.
-# on_farm FALSE only for Agriculteur "Station" or "Lycée agricole".
-
 ## NEW VARIABLES
 # weed_family: botanical family of the weed species
 
 ## NEW VALUES
 # crop / intercrops: ylang-ylang (Cananga odorata), sugar apple (Annona squamosa),
 # litsea (Litsea glutinosa)
-
-## MISSING
-# yield, yield_moisture, yield_part, planting_date, harvest_date.
-
-## NOTES
-# 476 weed surveys across Mayotte (2019-2020). d = plot factors; long = 6757
-# species x plot presence records with Latin names/families and cover %.
-
-## NOT PROCESSED
-# Facteurs: Auteur, Num_Relevé, Période, Zone, Climat, SdC, SdC regroupe.
-# Duplicate txt exports and Méta Données sheet.
 
 carob_script <- function(path) {
 
@@ -32,6 +15,21 @@ Weed survey in different cropping systems in Mayotte island (2019-2020)
 
 Study of weed communities composition and abundance in different cropping systems (tubers, orchards, pastures, food crops) of the Mayotte island. 2019-2020. Abundance scale notation 1-9. This dataset covers 476 plant surveys for 164 weed species.
 "
+
+	issues <- "
+	No coordinates in source; Mayotte village centroids used (2 km uncertainty).
+	Mixed Culture_origine strings: first crop in crop, rest in intercrops.
+	\"Jardin mahorais\" alone -> crop = \"unknown\", intercropped = TRUE.
+	on_farm FALSE only for Agriculteur \"Station\" or \"Lycée agricole\".
+	"
+
+	notes <- "
+	Missing: yield, yield_moisture, yield_part, planting_date, harvest_date.
+	476 weed surveys across Mayotte (2019-2020). d = plot factors; long = 6757
+	species x plot presence records with Latin names/families and cover %.
+	Not processed: Facteurs: Auteur, Num_Relevé, Période, Zone, Climat, SdC, SdC regroupe.
+	Not processed: Duplicate txt exports and Méta Données sheet.
+	"
 
 	uri <- "doi:10.18167/DVN1/VUFFWE"
 	group <- "pest_disease"
@@ -45,7 +43,6 @@ Study of weed communities composition and abundance in different cropping system
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "weed_cover;weed_species;weed_species_cover",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -242,5 +239,5 @@ Study of weed communities composition and abundance in different cropping system
 	long <- merge(long, spp, by="code", all.x=TRUE)
 	long$code <- NULL
 
-	carobiner::write_files(path, meta, d, long=long)
+	carobiner::write_files(path, meta, d, long=long, issues = issues, notes = notes)
 }

@@ -29,10 +29,8 @@ To evaluate the performance of stress-tolerant varieties in farmer's field and c
 	Overall performance joined to trial details (normalized variety names) and general info; exact duplicates removed with unique().
 	District centroids assigned for Bangladesh, India, and Nepal (Nepal districts -> adm3; geo_from_source = FALSE).
 	FIELDTYP 3 (semi-irrigated) -> irrigated = NA; combined soil textures kept in soil_type; 0 and NA yields kept.
-	MISSING
-	adm1, fertilizer rates, yield moisture, and actual harvest date (only expected harvest date recorded) not reported.
-	NOT PROCESSED
-	Farmer ratings vs local variety (files 4, 5), submergence/salinity conditions (3.1, 3.2), seed distribution (7), technology tracking (8), ranking remarks.
+	Missing: adm1, fertilizer rates, yield moisture, and actual harvest date (only expected harvest date recorded) not reported.
+	Not processed: Farmer ratings vs local variety (files 4, 5), submergence/salinity conditions (3.1, 3.2), seed distribution (7), technology tracking (8), ranking remarks.
 "
 
 	uri <- "doi:10.7910/DVN/27064"

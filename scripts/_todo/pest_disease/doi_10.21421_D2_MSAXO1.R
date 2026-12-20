@@ -1,12 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# planting_date uses Dataverse timePeriodCoveredStart (2015-06-15); timePeriodCoveredEnd is 2014-09-15 (before start), so harvest_date is omitted.
-# Field location conflict: Dataverse geographicUnit says RP 12B, docx says BP10, and the abstract coordinate is used here.
-# Seedling vigor scale conflict: the abstract states 1 = low to 5 = high, whereas ICRISAT sorghum shoot-fly screening typically scores 1 = high to 5 = low (values here are 1-3). Leaf sheath pigmentation (1-3) is not defined in the files.
-# Recurrent parents ICSB 29004 (entries 7, 14) and SPV 1411 (entries 22, 25) appear under two entry numbers each; entry_number is kept to distinguish them. Row 43 (Plot 6011, ICSB 29004, Rep 2) has NA for all measurements.
-
 ## NEW VARIABLES
 # entry_number: trial entry number (1-32; distinguishes duplicate recurrent-parent entries)
 # glossiness_score: leaf surface glossiness visual score (1 = glossy to 5 = non-glossy)
@@ -15,18 +9,6 @@
 # shoot_fly_egg_density: shoot fly eggs per hectare (eggs/ha; derived from SF Total eggs / 3 m2)
 # shoot_fly_egg_incidence: percentage of plants with shoot fly eggs (%)
 
-## MISSING
-# yield, yield_part, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
-
-## NOTES
-# Shoot-fly (Atherigona soccata) screening of sorghum MABC introgression lines at ICRISAT Patancheru, 2015 rainy season (kharif); RCBD, 2 replications, 2 rows x 2 m x 0.75 m = 3 m2 (from docx; docx filename says post-rainy but body and Excel sheet are 2015 rainy).
-# Associated publication: Gorthy et al. (2017), Front. Plant Sci. 8:1494 (doi:10.3389/fpls.2017.01494).
-# pest_severity stores percent deadhearts at 28 DAE (0-100 scale). Per-plot egg counts are normalized to eggs/ha (shoot_fly_egg_density); SF eggs per plant and plants with eggs are algebraically recoverable via plant_density and plot_area.
-# Coordinates from the abstract (17°30'39.8"N, 78°16'11.7"E); Dataverse bounding box not used.
-
-## NOT PROCESSED
-# Phenotypic data ... 2015 rainy season.xlsx: SF eggs per plant (redundant: shoot_fly_egg_density / plant_density); Pl.with SF eggs (redundant: shoot_fly_egg_incidence / 100 * plant_density * plot_area / 10000).
-
 carob_script <- function(path) {
 
 "
@@ -34,6 +16,22 @@ Phenotypic data of shoot fly introgression lines in Sorghum for the year 2015 ra
 
 Sorghum is a major cereal crop cultivated mainly for food, feed and fodder purpose. But the major constraint in its production is shoot fly, which effects the plant at very early stage resulting in lower yield. Hence, this study was focused to develop shoot fly resistant varieties using host plant resistance mechanism. In this study, three QTLs associated with shoot fly resistance were introgressed into elite cultivars Parbhani Moti (SPV1411) and ICSB29004 using marker assisted backcrossing (MABC) and IS 18551 and 296B/swarna are used as resistant and susceptible check respectively. This database includes the phenotypic data generated in the shoot fly screening field for the development of shoot fly resistance elite varieties using marker assisted back crossing at ICRISAT Center, Patancheru (17°30'39.8'N 78°16'11.7'E). The data on five component traits contributing to shoot fly resistance were recorded in shoot fly screening block using interlard fish meal techniquethe data was recorded for season viz., 2015 rainy, at ICRISAT-Patancheru, Hyderabad, India. The component traits recorded in the field trial were leaf surface glossiness (GS), trichome density on adaxial (upper; TDU) and abaxial (lower; TDL) leaf surfaces, seedling vigor (SV), oviposition at 28 DAE (EG28) and dead hearts percentage (DH%). Leaf glossiness was visually scored on a scale of 1–5 scores with 1 being glossy (light green, shiny, narrow, and erect leaves), and 5 -non-glossy (dark green, dull, broad, and drooping leaves). Seedling vigor was recorded on a 1–5 scale, where 1 stands for low vigor and 5 for high vigor. Oviposition non-preference is the number of eggs laid on each seedling from each plot at 14, 21, and 28 DAE. The overall shoot fly damage was calculated by taking the percentage of dead hearts (DH%) on 14, 21, and 28 DAE. To record the trichome density both trichomes on the adaxial leaf surface (TDU) and abaxial surface (TDL) were recorded at 14 DAE. Finally the few best progenies among them are being evaluated in on-farm trials (OFTs).        Experiment location on Google Map
 "
+
+	issues <- "
+	planting_date uses Dataverse timePeriodCoveredStart (2015-06-15); timePeriodCoveredEnd is 2014-09-15 (before start), so harvest_date is omitted.
+	Field location conflict: Dataverse geographicUnit says RP 12B, docx says BP10, and the abstract coordinate is used here.
+	Seedling vigor scale conflict: the abstract states 1 = low to 5 = high, whereas ICRISAT sorghum shoot-fly screening typically scores 1 = high to 5 = low (values here are 1-3). Leaf sheath pigmentation (1-3) is not defined in the files.
+	Recurrent parents ICSB 29004 (entries 7, 14) and SPV 1411 (entries 22, 25) appear under two entry numbers each; entry_number is kept to distinguish them. Row 43 (Plot 6011, ICSB 29004, Rep 2) has NA for all measurements.
+	"
+
+	notes <- "
+	Missing: yield, yield_part, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
+	Shoot-fly (Atherigona soccata) screening of sorghum MABC introgression lines at ICRISAT Patancheru, 2015 rainy season (kharif); RCBD, 2 replications, 2 rows x 2 m x 0.75 m = 3 m2 (from docx; docx filename says post-rainy but body and Excel sheet are 2015 rainy).
+	Associated publication: Gorthy et al. (2017), Front. Plant Sci. 8:1494 (doi:10.3389/fpls.2017.01494).
+	pest_severity stores percent deadhearts at 28 DAE (0-100 scale). Per-plot egg counts are normalized to eggs/ha (shoot_fly_egg_density); SF eggs per plant and plants with eggs are algebraically recoverable via plant_density and plot_area.
+	Coordinates from the abstract (17°30'39.8\"N, 78°16'11.7\"E); Dataverse bounding box not used.
+	Not processed: Phenotypic data ... 2015 rainy season.xlsx: SF eggs per plant (redundant: shoot_fly_egg_density / plant_density); Pl.with SF eggs (redundant: shoot_fly_egg_incidence / 100 * plant_density * plot_area / 10000).
+	"
 
 	uri <- "doi:10.21421/D2/MSAXO1"
 	group <- "pest_disease"
@@ -47,7 +45,6 @@ Sorghum is a major cereal crop cultivated mainly for food, feed and fodder purpo
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "pest_severity",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -106,5 +103,5 @@ Sorghum is a major cereal crop cultivated mainly for food, feed and fodder purpo
 		geo_from_source = TRUE
 	)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

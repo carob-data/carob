@@ -22,10 +22,8 @@ Partial root-zone drying (PRD) is an irrigation technique which has shown increa
 	Assigned CIP La Molina gazetteer coordinates (-12.0763, -76.9484; geo_from_source = FALSE, geo_uncertainty = 2000 m); planting/harvest month from Dataverse window.
 	TY converted t/ha -> kg/ha, WUE mapped to WP_irrigation, CWD m3/ha / 10 -> irrigation_amount (mm); WRIT6w/8w use abstract/paper definitions (Read me swaps them).
 	Repeated RWC, SPAD, and osmotic potential stored in long with DAP = 42/56 + DAT; daily weather GRad converted MJ/m2 -> kJ/m2.
-	MISSING
-	N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture; exact planting/harvest day.
-	NOT PROCESSED
-	Dictionary_OA_Yactayo.xlsx and Read me sheet (codebook).
+	Missing: N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture; exact planting/harvest day.
+	Not processed: Dictionary_OA_Yactayo.xlsx and Read me sheet (codebook).
 "
 
 	uri <- "doi:10.21223/P3/MIVGMU"
@@ -40,7 +38,6 @@ Partial root-zone drying (PRD) is an irrigation technique which has shown increa
 		data_type = "experiment",
 		treatment_vars = "irrigation_timing;irrigation_regime",
 		response_vars = "yield;WP_irrigation;SPAD",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",

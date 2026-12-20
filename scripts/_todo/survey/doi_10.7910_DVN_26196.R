@@ -1,36 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Impact assessment survey of "Three Reductions - Three Gains" (3R3G) in An Giang, Can Tho and Soc Trang provinces, Mekong Delta, Vietnam
-# (507 households). Sheets "DS" and "WS": one record per household x parcel x season. Sheet "CY" (crop year) is used for the household
-# variables (age, education, farm size, household size).
-# Seasons (code manual): DS = dry season 2006 for An Giang and Can Tho, 2007 for Soc Trang; WS = wet season 2006.
-# Village and district from the respondent-number ranges in the code manual ("Impact Assessment of 3R3G_CM.XLS").
-# Yield: the code manual says kg/ha, but the values (e.g. 6.2, 7.7) are in t/ha; multiplied by 1000.
-# N, P, K are the authors' elemental kg/ha (KgN, KgP, KgK). fertilizer_amount is the gross fertilizer weight (FRTGrWt, kg/ha).
-# Prices and costs in USD: crop_price and seed_price converted from USD/MT to USD/kg.
-
-## ISSUES
-# Fertilizer products per farm are not given (only prices of urea, DAP, Kali 30 and Kali 60); fertilizer_type not set.
-# Planting and harvest dates are not given; planting_date is the season year from the code manual.
-# Respondent 1199 is listed under Dao Huu Canh (Chau Phu); used as such.
-# Not mapped: labor costs per operation, material costs, molluscicide use, snail picking, gross/net income, average variable cost,
-#   3R3G awareness and information sources, adoption level details, per capita income.
-# Yield moisture content is not given (unmilled rice).
-# 5 records have fertilizer_amount > 1000 kg/ha (max 1920), flagged as out of bounds; kept as given.
-# Fungicide frequency is missing for 16 records.
-# No coordinates.
-
 ## NEW VARIABLES
 # farming_experience: years of farming reported by the respondent (YrsFarm).
 # adopt_3R3G_: adopter of 3R3G (Adpt3R)
 # adopt_seed_, adopt_fertilizer_, adopt_pesticide_: adopter of the seed, fertilizer and pesticide reductions
-
-
-
-## NOT PROCESSED
-# Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Impact Assessment of Three Reductions – Three Gains in South Vietnam. Observation records are missing from d until this file is standardized.
 
 carob_script <- function(path) {
 
@@ -39,6 +13,29 @@ Impact Assessment of Three Reductions  - Three Gains in South Vietnam
 
 Measure awareness and adoption of 3R3G in the Mekong Delta Region and assess differences in input use, productivity, farm costs and incomes between adopters and non-adopters.
 "
+
+	issues <- "
+	Fertilizer products per farm are not given (only prices of urea, DAP, Kali 30 and Kali 60); fertilizer_type not set.
+	Planting and harvest dates are not given; planting_date is the season year from the code manual.
+	Respondent 1199 is listed under Dao Huu Canh (Chau Phu); used as such.
+	Not mapped: labor costs per operation, material costs, molluscicide use, snail picking, gross/net income, average variable cost, 3R3G awareness and information sources, adoption level details, per capita income.
+	Yield moisture content is not given (unmilled rice).
+	5 records have fertilizer_amount > 1000 kg/ha (max 1920), flagged as out of bounds; kept as given.
+	Fungicide frequency is missing for 16 records.
+	No coordinates.
+	"
+
+	notes <- "
+	Impact assessment survey of \"Three Reductions - Three Gains\" (3R3G) in An Giang, Can Tho and Soc Trang provinces, Mekong Delta, Vietnam
+	(507 households). Sheets \"DS\" and \"WS\": one record per household x parcel x season. Sheet \"CY\" (crop year) is used for the household
+	variables (age, education, farm size, household size).
+	Seasons (code manual): DS = dry season 2006 for An Giang and Can Tho, 2007 for Soc Trang; WS = wet season 2006.
+	Village and district from the respondent-number ranges in the code manual (\"Impact Assessment of 3R3G_CM.XLS\").
+	Yield: the code manual says kg/ha, but the values (e.g. 6.2, 7.7) are in t/ha; multiplied by 1000.
+	N, P, K are the authors' elemental kg/ha (KgN, KgP, KgK). fertilizer_amount is the gross fertilizer weight (FRTGrWt, kg/ha).
+	Prices and costs in USD: crop_price and seed_price converted from USD/MT to USD/kg.
+	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Impact Assessment of Three Reductions – Three Gains in South Vietnam. Observation records are missing from d until this file is standardized.
+	"
 
 	uri <- "doi:10.7910/DVN/26196"
 	group <- "survey"
@@ -52,7 +49,6 @@ Measure awareness and adoption of 3R3G in the Mekong Delta Region and assess dif
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
@@ -152,5 +148,5 @@ Measure awareness and adoption of 3R3G in the Mekong Delta Region and assess dif
 	d$is_survey <- TRUE
 	d$trial_id <- paste(d$hhid, d$field_id, d$season, sep="_")
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

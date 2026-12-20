@@ -1,31 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Purchased input costs are in PHP per hectare for unambiguously matched crop and input records.
-# 1996 Laguna Village Farmer Resurvey of Tubuan village, Pila, Laguna (Hayami & Kikuchi; farming households only). Same village as doi:10.7910/DVN/26316 (1974), 26317 (1976) and 26322 (1995). Interviews in July 1996.
-# Records are household x season x parcel (rice area) from ProdnWS (wet season 1995) and ProdDS (dry season 1996). There is no parcel number in these sheets.
-# Production (TOTAL YIELD) and disposal columns are in cavans of palay; production kept in cavans (production_), yield not computed.
-# Water source shares (%, NIA irrigation, pump, rain/creek) are kept as new variables; irrigated = TRUE if NIA or pump share > 0, FALSE if only rain; irrigation_source lists NIA canal and/or pump.
-# Harvest dates are written in many ways ("2nd wk Oct", "Nov 6th", "Oct 30th-Nov 5th"); only year-month (first month mentioned) is kept. Wet season 1995 harvests in Jan are 1996.
-# Current inputs (CurrentWS, CurrentDS) are per household and season, not per parcel. Fertilizer types and pesticide names are attached to all parcels of the household in that season.
-# Fertilizer kinds: UREA -> urea, 14-14-14 and COMPLETE -> NPK, 21-0-0 -> DAS, 0-0-60 -> KCl; CHICKEN MANURE -> OM_type "poultry manure", PIG MANURE -> "animal dung".
-# MAJOR DAMAGE text mapped to stress: typhoon -> wind; flooded -> flood; drought, insufficient/lack of water, water shortage -> drought; rats -> rodents; snails, army worms, stem borer, insect damage, white heads -> pests. Raw text in damage_.
-
-## ISSUES
-# No coordinates. Single village: Tubuan, Pila, Laguna (location/adm2/adm1 set); georeference Tubuan manually.
-# kg per cavan not given in this dataset (the 1995 resurvey, doi:10.7910/DVN/26322, uses 45 kg/cavan in its summary rows); production_ is in cavans and yield is not computed.
-# Units of input quantities are not documented (numbers of bags? some entries "250ml"), so no fertilizer amounts, N rates or seed rates were computed.
-# Fertilizer kind "MRG" not mapped (kept in fertilizer_codes_).
-# Pesticide products are brand names (MACHETE, 2-4D, CYMBUSH, KARATE, PORSNAIL, BAYLUSCIDE, RACUMIN (rodenticide), ...); kept as text in herbicide_names_ and pesticide_names_ (insecticides, molluscicides, rodenticides together).
-# Typhoon mapped to "wind" (could also be flood); "Pump destroyed" not mapped.
-# Varieties kept as reported ("RC-14", "RC 14", "C-14" probably the same PSB Rc14; "RC-14,Burdogol" mixed).
-# Tenure codes (L, O, S, CLT, M, SBE.S, SBE.M.L) kept as codes.
-# Dropped: dry season rows "No dry season".
-# Unmapped: HMember, Assets, Landholdings, disposal and share columns, rent, NIA fee, OutletWS/OutletDS (sales, price per cavan), Costsharing, Power, Labor and Irrigmethod sheets; fuel and other costs.
-# Publication: IRRI Social Sciences Division discussion paper 98-06 (no DOI).
-# write_files: missing longitude/latitude/geo_from_source; unknown variables production_, damage_, fertilizer_codes_, herbicide_names_, pesticide_names_, irr_nia_perc_, irr_pump_perc_, irr_rain_perc_.
-
 ## NEW VARIABLES
 # production_: rice (palay) production of the parcel, cavans
 # damage_: major crop damage as reported (text)
@@ -36,11 +11,6 @@
 # irr_pump_perc_: share of water from pump irrigation, %
 # irr_rain_perc_: share of water from rain (dry season: rain/creek), %
 
-
-
-## NOT PROCESSED
-# LVFResurvey2.xls: not read. sheet PowerW (of 7): Filename:  POWERW. Observation records are missing from d until this file is standardized.
-
 carob_script <- function(path) {
 
 "
@@ -48,6 +18,34 @@ Laguna Village Farmer Resurvey
 
 To examine how the influence of various modernizing forces affect the income level of the villagers, and how income distribution among household has changed over time.
 "
+
+	issues <- "
+	No coordinates. Single village: Tubuan, Pila, Laguna (location/adm2/adm1 set); georeference Tubuan manually.
+	kg per cavan not given in this dataset (the 1995 resurvey, doi:10.7910/DVN/26322, uses 45 kg/cavan in its summary rows); production_ is in cavans and yield is not computed.
+	Units of input quantities are not documented (numbers of bags? some entries \"250ml\"), so no fertilizer amounts, N rates or seed rates were computed.
+	Fertilizer kind \"MRG\" not mapped (kept in fertilizer_codes_).
+	Pesticide products are brand names (MACHETE, 2-4D, CYMBUSH, KARATE, PORSNAIL, BAYLUSCIDE, RACUMIN (rodenticide), ...); kept as text in herbicide_names_ and pesticide_names_ (insecticides, molluscicides, rodenticides together).
+	Typhoon mapped to \"wind\" (could also be flood); \"Pump destroyed\" not mapped.
+	Varieties kept as reported (\"RC-14\", \"RC 14\", \"C-14\" probably the same PSB Rc14; \"RC-14,Burdogol\" mixed).
+	Tenure codes (L, O, S, CLT, M, SBE.S, SBE.M.L) kept as codes.
+	Dropped: dry season rows \"No dry season\".
+	Unmapped: HMember, Assets, Landholdings, disposal and share columns, rent, NIA fee, OutletWS/OutletDS (sales, price per cavan), Costsharing, Power, Labor and Irrigmethod sheets; fuel and other costs.
+	Publication: IRRI Social Sciences Division discussion paper 98-06 (no DOI).
+	write_files: missing longitude/latitude/geo_from_source; unknown variables production_, damage_, fertilizer_codes_, herbicide_names_, pesticide_names_, irr_nia_perc_, irr_pump_perc_, irr_rain_perc_.
+	"
+
+	notes <- "
+	Purchased input costs are in PHP per hectare for unambiguously matched crop and input records.
+	1996 Laguna Village Farmer Resurvey of Tubuan village, Pila, Laguna (Hayami & Kikuchi; farming households only). Same village as doi:10.7910/DVN/26316 (1974), 26317 (1976) and 26322 (1995). Interviews in July 1996.
+	Records are household x season x parcel (rice area) from ProdnWS (wet season 1995) and ProdDS (dry season 1996). There is no parcel number in these sheets.
+	Production (TOTAL YIELD) and disposal columns are in cavans of palay; production kept in cavans (production_), yield not computed.
+	Water source shares (%, NIA irrigation, pump, rain/creek) are kept as new variables; irrigated = TRUE if NIA or pump share > 0, FALSE if only rain; irrigation_source lists NIA canal and/or pump.
+	Harvest dates are written in many ways (\"2nd wk Oct\", \"Nov 6th\", \"Oct 30th-Nov 5th\"); only year-month (first month mentioned) is kept. Wet season 1995 harvests in Jan are 1996.
+	Current inputs (CurrentWS, CurrentDS) are per household and season, not per parcel. Fertilizer types and pesticide names are attached to all parcels of the household in that season.
+	Fertilizer kinds: UREA -> urea, 14-14-14 and COMPLETE -> NPK, 21-0-0 -> DAS, 0-0-60 -> KCl; CHICKEN MANURE -> OM_type \"poultry manure\", PIG MANURE -> \"animal dung\".
+	MAJOR DAMAGE text mapped to stress: typhoon -> wind; flooded -> flood; drought, insufficient/lack of water, water shortage -> drought; rats -> rodents; snails, army worms, stem borer, insect damage, white heads -> pests. Raw text in damage_.
+	Not processed: LVFResurvey2.xls: not read. sheet PowerW (of 7): Filename:  POWERW. Observation records are missing from d until this file is standardized.
+	"
 
 	uri <- "doi:10.7910/DVN/26323"
 	group <- "survey"
@@ -61,7 +59,6 @@ To examine how the influence of various modernizing forces affect the income lev
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = NA,
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
@@ -201,5 +198,5 @@ To examine how the influence of various modernizing forces affect the income lev
 	d$currency <- "PHP"
 	d$trial_id <- make.unique(d$trial_id)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

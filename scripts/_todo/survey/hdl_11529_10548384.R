@@ -1,28 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# SRFSI socioeconomic household plot surveys for Bangladesh, Bihar, West Bengal, and Nepal.
-# Country is taken from the workbook (Bangladesh, Nepal) or set to India for Bihar and West Bengal.
-# Bangladesh plot size and crop areas are in decimals (1 decimal = 0.004046863 ha); yield kg is divided by area.
-# Bihar/West Bengal/Nepal per-hectare yield columns are used where labeled kg/ha; unlabeled low medians are treated as t/ha (*1000).
-# Monsoon rice = kharif, wheat = rabi, winter paddy = boro, summer paddy = early wet.
-
-## ISSUES
-# Bangladesh crop-area unit is inferred from the plot-size header (decimals), not repeated on crop-area headers.
-# Pulse crops are not identified to species; terminag "pulse" is used.
-# One Bangladesh summer-paddy plot reaches about 75,000 kg/ha on a tiny area; kept as reported.
-# District centroids are used for georeferencing (no household GPS).
-# Survey year is not stated on the plot sheets; planting_date is omitted.
-
-## NOT PROCESSED
-# Household roster, migration, asset, and decision-making modules (HHs sheets and questionnaire/PDF).
-# Coded variety columns storing only 1/2/3 without a species/variety name.
-# Landlord cost-share percentages, pump hours, and vegetables/jute/spices/fallow areas without clear kg/ha yields.
-# Bangladesh HHs sheet has multi-row headers that are not machine-readable without a codebook rebuild.
-# Mixed irrigation text values without a single source term.
-
-
 carob_script <- function(path) {
 
 "
@@ -30,6 +8,27 @@ carob_script <- function(path) {
 
 Under SRFSI project objective 1, various socio-economic surveys to understand farmers’ socio-cultural settings, gender roles, issues and constraints, constraints to surface and groundwater availability, market structure and dynamics, constraints to machinery availability, existence and role of local and regional government and non-government organization partners in technology generation and dissemination, etc. were conducted using focus group discussions (FGDs); literature review, and formal and informal interviews and questionnaire.
 "
+
+	issues <- "
+	Bangladesh crop-area unit is inferred from the plot-size header (decimals), not repeated on crop-area headers.
+	Pulse crops are not identified to species; terminag \"pulse\" is used.
+	One Bangladesh summer-paddy plot reaches about 75,000 kg/ha on a tiny area; kept as reported.
+	District centroids are used for georeferencing (no household GPS).
+	Survey year is not stated on the plot sheets; planting_date is omitted.
+	"
+
+	notes <- "
+	SRFSI socioeconomic household plot surveys for Bangladesh, Bihar, West Bengal, and Nepal.
+	Country is taken from the workbook (Bangladesh, Nepal) or set to India for Bihar and West Bengal.
+	Bangladesh plot size and crop areas are in decimals (1 decimal = 0.004046863 ha); yield kg is divided by area.
+	Bihar/West Bengal/Nepal per-hectare yield columns are used where labeled kg/ha; unlabeled low medians are treated as t/ha (*1000).
+	Monsoon rice = kharif, wheat = rabi, winter paddy = boro, summer paddy = early wet.
+	Not processed: Household roster, migration, asset, and decision-making modules (HHs sheets and questionnaire/PDF).
+	Not processed: Coded variety columns storing only 1/2/3 without a species/variety name.
+	Not processed: Landlord cost-share percentages, pump hours, and vegetables/jute/spices/fallow areas without clear kg/ha yields.
+	Not processed: Bangladesh HHs sheet has multi-row headers that are not machine-readable without a codebook rebuild.
+	Not processed: Mixed irrigation text values without a single source term.
+	"
 
 	uri <- "hdl:11529/10548384"
 	group <- "survey"
@@ -272,5 +271,5 @@ Under SRFSI project objective 1, various socio-economic surveys to understand fa
 	d <- merge(d, geo, by="adm2", all.x=TRUE, sort=FALSE)
 	d <- unique(d)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

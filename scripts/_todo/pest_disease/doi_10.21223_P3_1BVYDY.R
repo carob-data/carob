@@ -1,11 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Dictionary labels FD1-FD7 as "Accumulated foliar damage", but they are weekly % parasitism (FD*INF/100 exact integers); stored as parasitism_percent.
-# Simple-landscape rows (Landscape S, rows 50-102): summary means shifted vs INF/FD on 37/54 rows; some S/P-G means divide by 6 not 7. Kept as recorded.
-# Sub-plot sampling rows lack an explicit row ID; numbered sequentially in observation.
-
 ## NEW VARIABLES
 # landscape: surrounding landscape vegetation structure (complex or simple)
 # conservation_strip: plant species in the 2-row conservation strip (Galinsoga parviflora or maize)
@@ -17,19 +12,6 @@
 # parasitism_overall: overall percent parasitism across seven sampling weeks (%)
 # parasitism_percent: weekly percent parasitism in long (%, from FD1-FD7)
 
-## MISSING
-# yield, yield_moisture, yield_part, N_fertilizer, P_fertilizer, K_fertilizer
-
-## NOTES
-# Field experiment in San Juan de Ihuanco (complex) and San Vicente de Cañete (simple), Cañete, Peru, winter 2007.
-# Potato cv. Canchan; 2/4/8/16-row subplots separated by 2-row maize or Galinsoga conservation strips; no insecticides.
-# Weekly INF1-INF7 (larval counts) and FD1-FD7 (% parasitism) in long with order = 1..7 and timing = "week 1".."week 7".
-# Co-produced by CIP and ICIPE (Mujica 2016, ISBN 978-3-8236-1727-3).
-
-## NOT PROCESSED
-# subchapter 2.2 dataset: total mean (equals mean flies + mean parasitoids + mean pupae)
-
-
 carob_script <- function(path) {
 
 "
@@ -37,6 +19,21 @@ Replication data for: Effect of Landscape Structure and Intercropping System on 
 
 Study area. The study was conducted through the winter cropping season (from June to November 2007), in the localities of San Juan de Ihuanco (referred to complex landscape) and Cañete valley (referred to simple landscape) in the Cañete region. These localities are situated 130 km south of Lima, at the central coast of Peru. During the potato vegetation period, the average temperature was 15.6 ºC (13.2-18.0 ºC), with a mean monthly rainfall of 0.6 mm and a relative humidity of >80%. Experimental design. Two experimental fields were installed in each type of landscape with two repetitions for each intercropping system. The intercropping systems consisted of a larger potato plot divided into four sub-plots of 2, 4, 8 and 16 rows of potato (variety Canchan) (0.90 m wide and 10 m long) as host plant of L. huidobrensis separated by 2 rows of conservation strips. The conservation strips consisted either of maize as host of Liriomyza graminivora or the weed Galinsoga parviflora as host of Liriomyza sabaziae. Conservation strips were established one week after potato planting. Standard cultural practices for fertilization, watering and disease control were applied but without insecticide applications.
 "
+
+	issues <- "
+	Dictionary labels FD1-FD7 as \"Accumulated foliar damage\", but they are weekly % parasitism (FD*INF/100 exact integers); stored as parasitism_percent.
+	Simple-landscape rows (Landscape S, rows 50-102): summary means shifted vs INF/FD on 37/54 rows; some S/P-G means divide by 6 not 7. Kept as recorded.
+	Sub-plot sampling rows lack an explicit row ID; numbered sequentially in observation.
+	"
+
+	notes <- "
+	Missing: yield, yield_moisture, yield_part, N_fertilizer, P_fertilizer, K_fertilizer
+	Field experiment in San Juan de Ihuanco (complex) and San Vicente de Cañete (simple), Cañete, Peru, winter 2007.
+	Potato cv. Canchan; 2/4/8/16-row subplots separated by 2-row maize or Galinsoga conservation strips; no insecticides.
+	Weekly INF1-INF7 (larval counts) and FD1-FD7 (% parasitism) in long with order = 1..7 and timing = \"week 1\"..\"week 7\".
+	Co-produced by CIP and ICIPE (Mujica 2016, ISBN 978-3-8236-1727-3).
+	Not processed: subchapter 2.2 dataset: total mean (equals mean flies + mean parasitoids + mean pupae)
+	"
 
 	uri <- "doi:10.21223/P3/1BVYDY"
 	group <- "pest_disease"
@@ -50,7 +47,6 @@ Study area. The study was conducted through the winter cropping season (from Jun
 		data_type = "experiment",
 		treatment_vars = "landscape;conservation_strip;potato_rows",
 		response_vars = "pest_incidence;parasitism_percent;flies_mean;parasitoids_mean;pupae_mean;parasitism_overall",
-		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
@@ -138,5 +134,5 @@ Study area. The study was conducted through the winter cropping season (from Jun
 	}))
 	rownames(dlong) <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

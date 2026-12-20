@@ -1,28 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Questionnaire G/4 defines crop yield as total harvest (kg) while README says kg/ha; verified 1:1 against postharvest totals, so yield = harvest / field_size.
-# GPS latitude/longitude were not digitized; coordinates are GADM 4.1 adm1 (or adm3 for Ethiopia) centroids.
-# Seven corrupt gps_alt values (two 0 m, five 6840-22287 m) were set to NA.
-# Five South Africa crop_other entries ("Perm"/"Purm") could not be identified and were set to NA.
-# Some computed yields (harvest/area) are extreme due to small reported areas or entry errors; kept as reported.
-
 ## NEW VARIABLES
 # none
-
-## NOTES
-# InnovAfrica baseline survey (2018), 3818 households across 12 pilot sites in 6 African countries.
-# Kenya (632/633) and Rwanda (616/616) households lack Section G crops; all 3818 households retained via all.x merge.
-# Spelling/admin reconciled to GADM 4.1: Ethiopia Kombolcha/Meta mapped to Oromia / Misraq Harerge (adm3).
-# Household roster (hoh + hhmem_1..15) aggregated to hh_size and age/sex counts; foods_24h summed to HDDS.
-# Livestock herd counts (cattle, goat, sheep, pig, poultry, donkey, etc.) stored in long (hhid, animal, heads).
-# Mixed intercrop entries (4 rows) separated with ";" and marked intercrop_type = "mixed".
-
-## NOT PROCESSED
-# Baseline_survey__data_16_May_2022.r1.rar: compressed archive duplicate of the Excel data file.
-# Fodder/pasture (fg_bfod_*), milk production/marketing (milk_*), crop marketing/prices (cs_*), postharvest utilization (cph_*), labour activities (ca_*, fa_*), inputs (inp_use_*), loans (cls_*), extension (es_*), climate perceptions (wx_*), and gender decision-making (decision_*).
-
 
 carob_script <- function(path) {
 
@@ -31,6 +11,25 @@ InnovAfrica project baseline survey data for Ethiopia, Kenya, Malawi, Rwanda, So
 
 A data set was generated thorugh surveys to establish a baseline inforamtion for a project entitled \"Innovations in Technology, Institutional and Extension Approaches towards Sustainable Agriculture and enhanced Food and Nutrition Security in Africa (Acronym - InnovAfrica)\". The InnovAfrica is a consortium of 16 institutions comprising five institutions from Europe and eleven institutions from Africa and the project was implemented in six countries of eastern and southern Africa namely Ethiopia, Kenya, Malawi, Rwanda, South Africa and Tanzania from June 2017 to November 2021.
 "
+
+	issues <- "
+	Questionnaire G/4 defines crop yield as total harvest (kg) while README says kg/ha; verified 1:1 against postharvest totals, so yield = harvest / field_size.
+	GPS latitude/longitude were not digitized; coordinates are GADM 4.1 adm1 (or adm3 for Ethiopia) centroids.
+	Seven corrupt gps_alt values (two 0 m, five 6840-22287 m) were set to NA.
+	Five South Africa crop_other entries (\"Perm\"/\"Purm\") could not be identified and were set to NA.
+	Some computed yields (harvest/area) are extreme due to small reported areas or entry errors; kept as reported.
+	"
+
+	notes <- "
+	InnovAfrica baseline survey (2018), 3818 households across 12 pilot sites in 6 African countries.
+	Kenya (632/633) and Rwanda (616/616) households lack Section G crops; all 3818 households retained via all.x merge.
+	Spelling/admin reconciled to GADM 4.1: Ethiopia Kombolcha/Meta mapped to Oromia / Misraq Harerge (adm3).
+	Household roster (hoh + hhmem_1..15) aggregated to hh_size and age/sex counts; foods_24h summed to HDDS.
+	Livestock herd counts (cattle, goat, sheep, pig, poultry, donkey, etc.) stored in long (hhid, animal, heads).
+	Mixed intercrop entries (4 rows) separated with \";\" and marked intercrop_type = \"mixed\".
+	Not processed: Baseline_survey__data_16_May_2022.r1.rar: compressed archive duplicate of the Excel data file.
+	Not processed: Fodder/pasture (fg_bfod_*), milk production/marketing (milk_*), crop marketing/prices (cs_*), postharvest utilization (cph_*), labour activities (ca_*, fa_*), inputs (inp_use_*), loans (cls_*), extension (es_*), climate perceptions (wx_*), and gender decision-making (decision_*).
+	"
 
 	uri <- "doi:10.5061/dryad.2bvq83bs9"
 	group <- "survey"
@@ -44,7 +43,6 @@ A data set was generated thorugh surveys to establish a baseline inforamtion for
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "yield;field_size;diet_diversity;hh_income",
-		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
@@ -341,5 +339,5 @@ A data set was generated thorugh surveys to establish a baseline inforamtion for
 	d$lon3 <- d$lat3 <- d$unc3 <- d$src3 <- NULL
 	d$trial_id <- paste0(d$hhid, "_", stats::ave(seq_len(nrow(d)), d$hhid, FUN=seq_along))
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

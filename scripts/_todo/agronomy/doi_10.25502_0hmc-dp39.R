@@ -21,12 +21,10 @@ notes <- "
 	When area_harvested_m2 is 0 or NA, numeric plot_size (m2, excluding drag-fill labels like \"6m10\") is used; TSP converted at 19.23% P.
 	GPS lat/lon columns are empty; district centroids assigned for Lushoto, Hai, Arumeru, and Moshi (geo_from_source = FALSE, geo_uncertainty = 15000 m).
 	Harvest month is missing for some farms (year-only harvest_date kept).
-	MISSING
-	irrigated and yield_moisture are not reported.
-	NOT PROCESSED
-	a_family_composition.csv, a_inputs.csv, a_livestock.csv, a_technician.csv: household, inputs, livestock, enumerator records.
-	b_conservation_structure.csv, b_info_site_1.csv, c_use_of_package_2.csv: conservation, soil perceptions, inoculant storage/chemicals.
-	f_farmer_assessment.csv, g_treatments_*.csv: farmer ratings, training, and opinion modules.
+	Missing: irrigated and yield_moisture are not reported.
+	Not processed: a_family_composition.csv, a_inputs.csv, a_livestock.csv, a_technician.csv: household, inputs, livestock, enumerator records.
+	Not processed: b_conservation_structure.csv, b_info_site_1.csv, c_use_of_package_2.csv: conservation, soil perceptions, inoculant storage/chemicals.
+	Not processed: f_farmer_assessment.csv, g_treatments_*.csv: farmer ratings, training, and opinion modules.
 "
 
 	uri <- "doi:10.25502/0hmc-dp39"

@@ -14,10 +14,8 @@ notes <- "
 	Treatment gives sorghum variety (standardized to ICSV 111, ICSV 400, Samsorg 44, local); grain yield in kg/ha (zeros kept).
 	LGA abbreviations expanded to GADM 4.1 (G/Mallam -> Garum Mallam, M/Madori -> Malam Maduri).
 	Community (GeoNames) and LGA fallback (GADM 4.1 adm2) coordinates reused from sister script doi:10.21421/D2/ORJQWZ (geo_from_source = FALSE).
-	MISSING
-	Fertilizer rates, exact planting/harvest dates, irrigation, yield_moisture, and plot_area are not reported.
-	NOT PROCESSED
-	Description .docx file: background text, no plot data.
+	Missing: Fertilizer rates, exact planting/harvest dates, irrigation, yield_moisture, and plot_area are not reported.
+	Not processed: Description .docx file: background text, no plot data.
 "
 
 	uri <- "doi:10.21421/D2/SJQNAI"
@@ -32,7 +30,6 @@ notes <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "variety",
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",

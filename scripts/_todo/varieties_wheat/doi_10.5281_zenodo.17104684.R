@@ -1,30 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# SLU OrganicYieldsUP winter wheat organic variety trials in Sweden (2015-2024; 35 varieties across 8 localities).
-# Yield is from harvest_variety_view (t/ha -> kg/ha); residue_moisture is 0% (dry weight) on all 182 rows; grain protein (%) is from harvest_quality_ind_tbl.
-# Trials are under organic management (fertilizer_used = FALSE, N/P/K_fertilizer = 0); organic fertilizers are aggregated per site-year in OM_amount (kg/ha), OM_type, and N_organic/P_organic/K_organic.
-# Swedish organic pelleted fertilizers declare elemental NPK: Biofer 10-3-1 = 10% N, 3% P, 1% K; Ekoväx 8-3-5-3 = 8% N, 3% P, 5% K (+ 3% S); Vinass 4-0-4 = 4% N, 0% P.
-# Planting dates/implement ("seed drill"), harvest dates, and mechanical weeding operations ("finger weeder") are merged per site-year; town coordinates and Swedish counties (adm1) are imputed from town names (geo_from_source = FALSE).
-
-## ISSUES
-# Requires DBI and RSQLite to read the SQLite archive.
-# Vinass 4-0-4 potassium grade (4% K vs K2O) is unconfirmed on WHE_Älvestad_2020; K_organic left NA on that site-year.
-# All 23,377 rows in weather_data_daily_tbl have weather_date = NA (plus corrupt temp/wind values up to 60 C and 75 m/s), so wth is omitted.
-
 ## NEW VALUES
 # OM_type: "biofer" (Biofer 10-3-1 pelleted organic fertilizer)
 # OM_type: "ekovax" (Ekoväx 8-3-5-3 pelleted organic fertilizer)
 # OM_type: "vinasse" (Vinass 4-0-4 liquid beet vinasse fertilizer)
 # weeding_implement: "finger weeder" (mechanical finger weeder)
-
-## MISSING
-# irrigated: irrigation management is not recorded in the SQLite tables.
-
-## NOT PROCESSED
-# weather_data_daily_tbl: all 23,377 rows lack weather_date (NA) and contain corrupt extreme values.
-# harvest_implement ("combine_harvester"): no corresponding variable in terminag.
 
 carob_script <- function(path) {
 
@@ -35,6 +16,23 @@ This dataset is part of the database compiled as an outcome of Work Area 1 in pr
 
 Data on winter wheat from a long term trial on cereal production for the period 2015-2024 (available for researchers on request). The dataset comprises yield information on 35 varieties, fertilisation operations in eight localities (not all present all years: Tjärby, Berg, Uppsala, Malmö, Tygelsjö, Älvestad, Borrby, Tomelilla).
 "
+
+	issues <- "
+	Requires DBI and RSQLite to read the SQLite archive.
+	Vinass 4-0-4 potassium grade (4% K vs K2O) is unconfirmed on WHE_Älvestad_2020; K_organic left NA on that site-year.
+	All 23,377 rows in weather_data_daily_tbl have weather_date = NA (plus corrupt temp/wind values up to 60 C and 75 m/s), so wth is omitted.
+	"
+
+	notes <- "
+	SLU OrganicYieldsUP winter wheat organic variety trials in Sweden (2015-2024; 35 varieties across 8 localities).
+	Yield is from harvest_variety_view (t/ha -> kg/ha); residue_moisture is 0% (dry weight) on all 182 rows; grain protein (%) is from harvest_quality_ind_tbl.
+	Trials are under organic management (fertilizer_used = FALSE, N/P/K_fertilizer = 0); organic fertilizers are aggregated per site-year in OM_amount (kg/ha), OM_type, and N_organic/P_organic/K_organic.
+	Swedish organic pelleted fertilizers declare elemental NPK: Biofer 10-3-1 = 10% N, 3% P, 1% K; Ekoväx 8-3-5-3 = 8% N, 3% P, 5% K (+ 3% S); Vinass 4-0-4 = 4% N, 0% P.
+	Planting dates/implement (\"seed drill\"), harvest dates, and mechanical weeding operations (\"finger weeder\") are merged per site-year; town coordinates and Swedish counties (adm1) are imputed from town names (geo_from_source = FALSE).
+	Missing: irrigated: irrigation management is not recorded in the SQLite tables.
+	Not processed: weather_data_daily_tbl: all 23,377 rows lack weather_date (NA) and contain corrupt extreme values.
+	Not processed: harvest_implement (\"combine_harvester\"): no corresponding variable in terminag.
+	"
 
 	uri <- "doi:10.5281/zenodo.17104684"
 	group <- "varieties_wheat"
@@ -48,7 +46,6 @@ Data on winter wheat from a long term trial on cereal production for the period 
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield;grain_protein",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -173,5 +170,5 @@ Data on winter wheat from a long term trial on cereal production for the period 
 	d$site_id <- NULL
 	d$spatial_id <- NULL
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

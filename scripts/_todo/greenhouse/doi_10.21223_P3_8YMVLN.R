@@ -1,24 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Harvest_isotopes.csv and Photosynthesis_isototes.csv (the file name is spelled isototes).
-# Dictionary: aboveground and tuber biomass are dry grams per plant. Leaf N is g/m2. They are not a yield in kg/ha.
-# Treatment C is the control and S is the stress treatment at 50% of the control soil moisture.
-# Days after TIO are days after tuber initiation onset.
-# Greenhouse at La Molina, Lima, Peru. southLatitude 12.1 and westLongitude 77 are stored as positive edge values. They are used as -12.1 and -77.
-
-## ISSUES
-# Biomass is per plant, so yield in kg/ha is not computed.
-# No fertilizer and no exact planting/harvest day (metadata window May-September 2013 stored as 2013-05 / 2013-09).
-# The bounding box gives only the south and west edges, to 0.1 degree.
-# The photosynthesis dictionary prints two different units on the intrinsic water-use row. A/gs is stored as recorded.
-
-## NOT PROCESSED
-# none beyond the dictionary workbooks, which were used for units.
-# Data_Dictionary_Harvest_isotopes.xlsx: documentation or a codebook, not an observation table.
-# Data_Dictionary_Photosynthesis_isotopes.xlsx: documentation or a codebook, not an observation table.
-
 ## NEW VARIABLES
 # water_regime_: water treatment (C = well-watered control, S = water-deficit stress at 50% of control soil moisture)
 # tio_days_: days after tuber initiation onset
@@ -40,6 +22,24 @@ Replication data for: Is Discrimination of 13C in Potato Leaflets and Tubers an 
 Greenhouse experiment to compare physiological performance and biomass accumulation among genotypes along the growing period and to test the reliability of 13C discrimination (∆) of leaflet and ∆tuber to determine key mechanisms responsible of the varietal differences in biomass accumulation and tuber yield under different water availability levels.
 "
 
+	issues <- "
+	Biomass is per plant, so yield in kg/ha is not computed.
+	No fertilizer and no exact planting/harvest day (metadata window May-September 2013 stored as 2013-05 / 2013-09).
+	The bounding box gives only the south and west edges, to 0.1 degree.
+	The photosynthesis dictionary prints two different units on the intrinsic water-use row. A/gs is stored as recorded.
+	"
+
+	notes <- "
+	Harvest_isotopes.csv and Photosynthesis_isototes.csv (the file name is spelled isototes).
+	Dictionary: aboveground and tuber biomass are dry grams per plant. Leaf N is g/m2. They are not a yield in kg/ha.
+	Treatment C is the control and S is the stress treatment at 50% of the control soil moisture.
+	Days after TIO are days after tuber initiation onset.
+	Greenhouse at La Molina, Lima, Peru. southLatitude 12.1 and westLongitude 77 are stored as positive edge values. They are used as -12.1 and -77.
+	Not processed: none beyond the dictionary workbooks, which were used for units.
+	Not processed: Data_Dictionary_Harvest_isotopes.xlsx: documentation or a codebook, not an observation table.
+	Not processed: Data_Dictionary_Photosynthesis_isotopes.xlsx: documentation or a codebook, not an observation table.
+	"
+
 	uri <- "doi:10.21223/P3/8YMVLN"
 	group <- "varieties_potato"
 	ff <- carobiner::get_data(uri, path, group)
@@ -52,7 +52,6 @@ Greenhouse experiment to compare physiological performance and biomass accumulat
 		data_type = "experiment",
 		treatment_vars = "variety;water_regime_",
 		response_vars = "agb_;tb_",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -113,5 +112,5 @@ Greenhouse experiment to compare physiological performance and biomass accumulat
 	d$is_survey <- FALSE
 	d$irrigated <- TRUE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

@@ -26,11 +26,9 @@ notes <- "
 	Plant density converted from plants/m2 to plants/ha; harvest index from fraction to %; 50-grain mass x20 to 1000-seed weight; solar radiation from MJ/m2 (Weather.docx) to kJ/m2.
 	N rate is uniform (91 kg/ha); 16 irrigation dates total ~374-382 mm; maturity date used as harvest_date; 10 sampled plants with no grain weight kept.
 	Location PA mapped to Patancheru (adm1 Telangana, adm2 Sangareddy); estimated ICRISAT coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m) assigned.
-	MISSING
-	Field name, coordinates, irrigation_method, yield_moisture, and experimental design are not reported.
-	NOT PROCESSED
-	Culm splits (Main Plant, Main stem, Tiller 1-3, All tillers, MS-/T1-/T2-/T3-/AT-/NT- columns) and g/plant duplicates of kg/ha total-crop columns.
-	5.Field plan.xlsx (spatial layout); weather wind, evaporation, sunshine, and Julian day; unsampled plot-details genotypes.
+	Missing: Field name, coordinates, irrigation_method, yield_moisture, and experimental design are not reported.
+	Not processed: Culm splits (Main Plant, Main stem, Tiller 1-3, All tillers, MS-/T1-/T2-/T3-/AT-/NT- columns) and g/plant duplicates of kg/ha total-crop columns.
+	Not processed: 5.Field plan.xlsx (spatial layout); weather wind, evaporation, sunshine, and Julian day; unsampled plot-details genotypes.
 "
 
 	# Shared reader for the ICRISAT Patancheru rabi-sorghum multi-factorial series.
@@ -1020,7 +1018,6 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = paste(tv, collapse = ";"),
 		response_vars = paste(resp, collapse = ";"),
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",

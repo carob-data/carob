@@ -29,10 +29,8 @@ Five most promising FOC antagonistic isolates (CAI-24, CAI-121, CAI-127, KAI-32 
 	Chickpea (JG-62) biocontrol trial of 5 actinomycetes against Fusarium wilt on ICRISAT wilt-sick field BIL 2C (RCBD) plus glasshouse pots.
 	Assigned ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m).
 	Repeated wilt incidence (% symptomatic plants at 17-28 DAS field, 15-29 DAS glasshouse) and glasshouse rhizosphere populations stored in long; 28 DAS field rhizosphere counts merged onto d.
-	MISSING
-	yield, fertilizer rates, irrigated, planting_date, harvest_date; glasshouse variety.
-	NOT PROCESSED
-	Enzymatic activities and secondary metabolite.xlsx (in vitro lab ratings); metadata docx files.
+	Missing: yield, fertilizer rates, irrigated, planting_date, harvest_date; glasshouse variety.
+	Not processed: Enzymatic activities and secondary metabolite.xlsx (in vitro lab ratings); metadata docx files.
 "
 
 	uri <- "doi:10.21421/D2/5FRCLM"
@@ -47,7 +45,6 @@ Five most promising FOC antagonistic isolates (CAI-24, CAI-121, CAI-127, KAI-32 
 		data_type = "experiment",
 		treatment_vars = "seed_treatment",
 		response_vars = "disease_incidence",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",

@@ -1,11 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Confirm exact IITA-Benin trial pad; station coords used (geo_from_source = FALSE).
-# Fruit weight (FW, 0.1-1.2) has no unit and no plot area, so not converted to yield (kg/ha).
-# Fruit class (FC, values 1 and 2; watermelon only 1) is undefined in the dictionary.
-
 ## NEW VARIABLES
 # plant_number: plant replicate index (1 or 2) on each resting host plant per block and date
 # petioles_with_exudate: number of petioles with exudate on the resting host plant (count)
@@ -18,20 +13,6 @@
 # pupae: total fruit fly pupae recovered from the incubated fruit sample (count)
 # insect_sex: insect sex (male or female) for fruit-fly counts in the long table
 
-## MISSING
-# yield, yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer, irrigated, planting_date, harvest_date
-
-## NOTES
-# On-station RCBD at IITA-Benin (2008-11-18 to 2009-02-01): GF-120 spinosad bait vs control on sorghum/castor bean borders protecting zucchini and watermelon (3 blocks).
-# ff-counts-on-resting-plants.csv (518 rows): plant-level adult fruit fly counts by species and sex; fruits-incubation-data.csv: 86 non-empty rows after dropping 40 all-NA rows.
-# Wide d keeps all 604 observations; long dd holds species x sex adult counts in pest_incidence linked by record_id.
-# Coordinates hard-coded to IITA-Benin, Abomey-Calavi (~6.421, 2.328); CKAN coverage (6.4428, 2.55) not used.
-
-## NOT PROCESSED
-# ff-counts-on-resting-plants.csv: Rain, Weather, Wind — qualitative daily flags (Yes/No, Sunny/Cloudy), not quantitative weather.
-# data_dictionary.csv: column documentation only.
-
-
 carob_script <- function(path) {
 
 "
@@ -39,6 +20,22 @@ GF-120 and Control of Cucurbit crops in Benin
 
 Fruit flies belong to family Tephritidae are the most destructive pests of horticultural crops in Benin, West Africa. Given their economic losses in zucchini and watermelon crops, the protein bait GF-120 was evaluated for its effectiveness to control cucurbits-infesting fruit flies The protein bait was applied to clusters of sorghum and castor bean planted in four corners alternately as a border crops. For over 2 years – 2008 to 2009, we conducted on-station trials at IITA-Benin to identify 1) the most attractive roosting hosts to fruit flies among 12 tested, and 2) evaluate the effectiveness of GF-120 bait spray on the selected roosting hosts. The benefit obtained in applying GF-120 to protect zucchini and watermelon plants was assessed. The experimental design consisted of a 'Complete Random Block Design' with two treatments – untreated and GF-120 treated plots, replicated three times. The results revealed that the castor bean and sorghum were identified as the best roosting hosts naturally attractive to fruit flies. The protein bait GF-120 was therefore applied to the underside of young leaves of castor bean and sorghum every Monday morning from 7am to 9am during the test period. The GF-120-treated castor bean, attracted more fruit flies than GF-120-treated sorghum. Infestation rates on the zucchini and watermelon were significantly lower (29% and 20%) on GF-120-treated plots than on untreated plots (73% and 77%) respectively. The use of GF-120 in integrated fruit flies management is therefore benefic and advantageous for the vegetable growers.
 "
+
+	issues <- "
+	Confirm exact IITA-Benin trial pad; station coords used (geo_from_source = FALSE).
+	Fruit weight (FW, 0.1-1.2) has no unit and no plot area, so not converted to yield (kg/ha).
+	Fruit class (FC, values 1 and 2; watermelon only 1) is undefined in the dictionary.
+	"
+
+	notes <- "
+	Missing: yield, yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer, irrigated, planting_date, harvest_date
+	On-station RCBD at IITA-Benin (2008-11-18 to 2009-02-01): GF-120 spinosad bait vs control on sorghum/castor bean borders protecting zucchini and watermelon (3 blocks).
+	ff-counts-on-resting-plants.csv (518 rows): plant-level adult fruit fly counts by species and sex; fruits-incubation-data.csv: 86 non-empty rows after dropping 40 all-NA rows.
+	Wide d keeps all 604 observations; long dd holds species x sex adult counts in pest_incidence linked by record_id.
+	Coordinates hard-coded to IITA-Benin, Abomey-Calavi (~6.421, 2.328); CKAN coverage (6.4428, 2.55) not used.
+	Not processed: ff-counts-on-resting-plants.csv: Rain, Weather, Wind — qualitative daily flags (Yes/No, Sunny/Cloudy), not quantitative weather.
+	Not processed: data_dictionary.csv: column documentation only.
+	"
 
 	uri <- "doi:10.25502/0sgw-3538/d"
 	group <- "pest_disease"
@@ -152,5 +149,5 @@ Fruit flies belong to family Tephritidae are the most destructive pests of horti
 	)
 	dd <- dd[!is.na(dd$pest_incidence), ]
 
-	carobiner::write_files(path, meta, d, long=dd)
+	carobiner::write_files(path, meta, d, long=dd, issues = issues, notes = notes)
 }

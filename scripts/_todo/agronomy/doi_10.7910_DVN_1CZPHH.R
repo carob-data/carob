@@ -29,10 +29,8 @@ N management trial in DSR
 	GY t/ha x 1000 -> kg/ha; TB g/m2 x 10 -> kg/ha; PN/m2 x 10000 -> head_density /ha; HI/GFP fractions -> %; N % x 10 -> mg/g.
 	Stage-wise measurements (PI, BT, FL, FL+15, PM, MT) stored in long (growth_stage lacks DAS/dates; stage biomass stored as dmy_stage).
 	IRRI Upland farm georeferenced to Los Banos, Laguna (14.1675, 121.2536; geo_from_source = FALSE).
-	MISSING
-	P/K fertilizer rates, seed rate, irrigation regime, and yield moisture basis not documented.
-	NOT PROCESSED
-	Per-sample organ weights (STEM, GLA, DW_GLA, Y_L, Rachis, filled/unfilled grain weights/counts), WS stage \"PN\" counts, and unnamed 10-value PH column.
+	Missing: P/K fertilizer rates, seed rate, irrigation regime, and yield moisture basis not documented.
+	Not processed: Per-sample organ weights (STEM, GLA, DW_GLA, Y_L, Rachis, filled/unfilled grain weights/counts), WS stage \"PN\" counts, and unnamed 10-value PH column.
 "
 
 	uri <- "doi:10.7910/DVN/1CZPHH"

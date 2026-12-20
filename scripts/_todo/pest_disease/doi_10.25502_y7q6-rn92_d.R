@@ -1,13 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# 1. No plot area is reported, so sampled fruit weight (fruit_weight, g) cannot be converted to yield (kg/ha). Neem seed oil application rate, concentration, and spray dates are not given.
-# 2. Both Block (1-4) and Replication (1 or NA) are present; Block is mapped to block_id and Replication to rep. Confirm whether Block should also be used as rep.
-# 3. 42 of 112 rows have NA for fruit count, fruit weight, sieving, replication, and all insect counts (no fruits sampled on that date); all rows are retained.
-# 4. Fruit flies and parasitoids are only identified to genus (Bactrocera sp., Dacus sp., Fopius sp.; dictionary spells "Bractocera").
-# 5. Exact IITA plot GPS not in the file; station location set to IITA Nkolbisson (geo_from_source = FALSE).
-
 ## NEW VARIABLES
 # fruit_number: number of fruits in the incubated sample (count)
 # fruit_weight: weight of sampled fruits (g)
@@ -20,16 +13,6 @@
 # insect_species: Fopius (parasitoid genus)
 # insect_species: fruit fly pupae; empty pupae (incubation residues)
 
-## MISSING
-# yield, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
-
-## NOTES
-# Field trial at IITA (Yaounde, Cameroon), 13-30 July 2016, comparing neem seed oil ("traité", mapped to insecticide_product = "margosa oil") against untreated ("non traité") cucumber (Concombre) and squash (Courgette) across 4 blocks.
-# Wide table d has one row per fruit sample (112 rows); long table dd retains all non-missing insect counts by genus/organism, sex, and stage (Bactrocera and Dacus in pest_species/pest_incidence; Fopius parasitoids, total pupae, and empty puparia in insect_species/insect_abundance).
-
-## NOT PROCESSED
-# fruit-fly-incidnce-n-abundanc-on-cucmber-n-squash.csv: Remarks (entirely empty).
-
 carob_script <- function(path) {
 
 "
@@ -37,6 +20,21 @@ Effect of neem seed oil incidence on fruit fly incidence and abondance on cucumb
 
 Preliminary testing of plant extracts as insecticides in organic cultivation
 "
+
+	issues <- "
+	1. No plot area is reported, so sampled fruit weight (fruit_weight, g) cannot be converted to yield (kg/ha). Neem seed oil application rate, concentration, and spray dates are not given.
+	2. Both Block (1-4) and Replication (1 or NA) are present; Block is mapped to block_id and Replication to rep. Confirm whether Block should also be used as rep.
+	3. 42 of 112 rows have NA for fruit count, fruit weight, sieving, replication, and all insect counts (no fruits sampled on that date); all rows are retained.
+	4. Fruit flies and parasitoids are only identified to genus (Bactrocera sp., Dacus sp., Fopius sp.; dictionary spells \"Bractocera\").
+	5. Exact IITA plot GPS not in the file; station location set to IITA Nkolbisson (geo_from_source = FALSE).
+	"
+
+	notes <- "
+	Missing: yield, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
+	Field trial at IITA (Yaounde, Cameroon), 13-30 July 2016, comparing neem seed oil (\"traité\", mapped to insecticide_product = \"margosa oil\") against untreated (\"non traité\") cucumber (Concombre) and squash (Courgette) across 4 blocks.
+	Wide table d has one row per fruit sample (112 rows); long table dd retains all non-missing insect counts by genus/organism, sex, and stage (Bactrocera and Dacus in pest_species/pest_incidence; Fopius parasitoids, total pupae, and empty puparia in insect_species/insect_abundance).
+	Not processed: fruit-fly-incidnce-n-abundanc-on-cucmber-n-squash.csv: Remarks (entirely empty).
+	"
 
 	uri <- "doi:10.25502/y7q6-rn92/d"
 	group <- "pest_disease"
@@ -147,5 +145,5 @@ Preliminary testing of plant extracts as insecticides in organic cultivation
 		stack_insect(r$Empty, "empty pupae", NA_character_, "empty pupa")
 	)
 
-	carobiner::write_files(path, meta, d, long = dd)
+	carobiner::write_files(path, meta, d, long = dd, issues = issues, notes = notes)
 }

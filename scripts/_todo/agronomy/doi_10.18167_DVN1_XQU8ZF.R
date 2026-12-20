@@ -42,8 +42,7 @@ The dataset includes cotton phenology, morphology, physiology, leaf area index, 
 	Biomass (g per 5 plants) converted to kg/ha using 12.5 plants/m2; Metadata sheet swapped reproductive_70/120 labels (column names used).
 	Replicate derived from plot numbering (six 16-plot blocks/year); moisture is HVI fiber moisture and length_uniformity is %.
 	Seedcotton yield reaches 8730 kg/ha (legitimate, 7.0 g/boll x 124.7 bolls/m2); 2020 plot 66 lacks anthesis date/DAP.
-	MISSING
-	yield_moisture; S_fertilizer (Table 2 lists 0-0-30 potassium sulphate without S/Mg content).
+	Missing: yield_moisture; S_fertilizer (Table 2 lists 0-0-30 potassium sulphate without S/Mg content).
 "
 
 	uri <- "doi:10.18167/DVN1/XQU8ZF"

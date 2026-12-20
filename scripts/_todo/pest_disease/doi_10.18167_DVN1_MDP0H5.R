@@ -1,12 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Mixes phytoecological surveys (200) and trial monitoring (163); Traitement blank for 21 plots.
-# Floristique uses EPPO/Bayer codes only (including uncertain ZANSP?); no species-name lookup.
-# Ban Cuon coordinates approximate (3 km); author should verify village point.
-# Traitement codes (F0-F3, 1 R/2 R, sel, paysan) not fully decoded; kept translated where clear.
-
 ## NEW VARIABLES
 # study_type: survey vs experiment monitoring (from Type_suivi)
 # observation_stage: timing/stage of weed observation (from Observation; French translated)
@@ -15,18 +9,6 @@
 # previous_land_use: prior fallow/forest/pasture land cover (from Precedent)
 # mulch_used: logical; whether mulch/paillage was explicitly applied
 
-## MISSING
-# yield, yield_moisture, yield_part, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
-
-## NOTES
-# 363 hillside weed surveys in rainfed upland rice and maize, Ban Cuon Valley, Bac Kan (1999).
-# 1-9 abundance scores converted to % cover per DOC.
-
-## NOT PROCESSED
-# Type_culture (redundant with Culture_origine), Climat (constant subtropical).
-# Meta Donnees and FLO/FAC/PA-FLO .txt exports (duplicates).
-
-
 carob_script <- function(path) {
 
 "
@@ -34,6 +16,21 @@ Weed survey in upland rice in Northern Viet Nam (1999)
 
 Characterization of weed communities in rain-fed crops on slopes (rice, corn) in the context of the use of cover plants. Northern Viet Nam, Bac Kan Province, Ban Cuon Valley. Study by phytoecological surveys with abundance scale. This dataset covers 363 plant surveys for 113 weed species.
 "
+
+	issues <- "
+	Mixes phytoecological surveys (200) and trial monitoring (163); Traitement blank for 21 plots.
+	Floristique uses EPPO/Bayer codes only (including uncertain ZANSP?); no species-name lookup.
+	Ban Cuon coordinates approximate (3 km); author should verify village point.
+	Traitement codes (F0-F3, 1 R/2 R, sel, paysan) not fully decoded; kept translated where clear.
+	"
+
+	notes <- "
+	Missing: yield, yield_moisture, yield_part, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
+	363 hillside weed surveys in rainfed upland rice and maize, Ban Cuon Valley, Bac Kan (1999).
+	1-9 abundance scores converted to % cover per DOC.
+	Not processed: Type_culture (redundant with Culture_origine), Climat (constant subtropical).
+	Not processed: Meta Donnees and FLO/FAC/PA-FLO .txt exports (duplicates).
+	"
 
 	uri <- "doi:10.18167/DVN1/MDP0H5"
 	group <- "pest_disease"
@@ -47,7 +44,6 @@ Characterization of weed communities in rain-fed crops on slopes (rice, corn) in
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "weed_species;weed_species_cover",
-		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
@@ -166,5 +162,5 @@ Characterization of weed communities in rain-fed crops on slopes (rice, corn) in
 		weed_species_cover = cover[as.integer(score[j])]
 	)
 
-	carobiner::write_files(path, meta, d, long = long)
+	carobiner::write_files(path, meta, d, long = long, issues = issues, notes = notes)
 }

@@ -1,34 +1,33 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# VISTA Tanzania monitoring, 2016. This script uses the decentralized vine multiplier (DVM) register. Respondent names are blank. Village code plus sheet number identifies each record.
-# Region, district, ward, and village are columns. Country is Tanzania in the geographic coverage (stored as the terminag name Tanzania).
-# Land areas are acres and are stored in hectares. Leased land employed by the multiplier is stored as farmland_rentedin. GPS columns on this file are empty.
-
-## ISSUES
-# Admin names are the recorded spellings, title case, and were not matched to GADM.
-# No latitude or longitude.
-# missing variables: latitude, longitude
-
-## NOT PROCESSED
-# VST1 vine distribution, VST2 farmer groups, VST3 agricultural monitoring, VST4 training, and VST8 community health worker files.
-# DVM names, phone, age band, other crops, irrigation equipment, and net-tunnel measurements.
-# Acreage in active production. The column is not clearly cropland rather than all land in use.
-# Codebooks.
-# VST1 - SP Distribution.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# VST2 - Farmer Group Assessment and Registration.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# VST3 - Monitoring of Agricultural Activities.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# VST4 - Training Event Register.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# VST8A - CHW Group Profile.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# VST8B - CHW Club Attendance.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-
-
 carob_script <- function(path) {
 
 "
 Datasets for: Monitoring Data for Viable Sweetpotato Technologies in Africa (VISTA)Tanzania
 "
+
+	issues <- "
+	Admin names are the recorded spellings, title case, and were not matched to GADM.
+	No latitude or longitude.
+	missing variables: latitude, longitude
+	"
+
+	notes <- "
+	VISTA Tanzania monitoring, 2016. This script uses the decentralized vine multiplier (DVM) register. Respondent names are blank. Village code plus sheet number identifies each record.
+	Region, district, ward, and village are columns. Country is Tanzania in the geographic coverage (stored as the terminag name Tanzania).
+	Land areas are acres and are stored in hectares. Leased land employed by the multiplier is stored as farmland_rentedin. GPS columns on this file are empty.
+	Not processed: VST1 vine distribution, VST2 farmer groups, VST3 agricultural monitoring, VST4 training, and VST8 community health worker files.
+	Not processed: DVM names, phone, age band, other crops, irrigation equipment, and net-tunnel measurements.
+	Not processed: Acreage in active production. The column is not clearly cropland rather than all land in use.
+	Not processed: Codebooks.
+	Not processed: VST1 - SP Distribution.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: VST2 - Farmer Group Assessment and Registration.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: VST3 - Monitoring of Agricultural Activities.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: VST4 - Training Event Register.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: VST8A - CHW Group Profile.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: VST8B - CHW Club Attendance.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	"
 
 	uri <- "doi:10.21223/P3/3NGJLV"
 	group <- "survey"
@@ -40,7 +39,6 @@ Datasets for: Monitoring Data for Viable Sweetpotato Technologies in Africa (VIS
 		project = NA,
 		design = NA,
 		data_type = "survey",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -93,5 +91,5 @@ Datasets for: Monitoring Data for Viable Sweetpotato Technologies in Africa (VIS
 	d$latitude <- geo$latitude[m]
 	d$longitude <- geo$longitude[m]
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

@@ -1,24 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# CARBAP station, Njombé, Littoral, Cameroon. On-station Optim trial; planting 2009-06-29 (Dataverse collection start).
-# Nine varieties: five natural plantains and four hybrids (CRBP39, FHIA21, DD248, DC535).
-# Bunch weight is kg/plant; plant density not in files, so yield kg/ha is not computed.
-# Mother-plant growth every 15 days is the long table (height cm; girth cm at 50 cm; leaf area m2).
-# Group codes Frh/Fre/Fah/Hyb mapped to French / False Horn / hybrid in variety_traits.
-
-## ISSUES
-# No plant density or plot area, so bunch weight kept as kg/plant (no yield kg/ha).
-# Fertilizer and irrigation not stated in captions; irrigated left NA.
-# Plantain harvest_date often >366 days after planting (write_files datespan warning).
-# Fingers per hand (NFH1-NFH13) and thermal-time columns not processed.
-
-## NOT PROCESSED
-# optim_mp-leaves-length.txt and optim_mp-leaves-width.txt (one column per leaf rank).
-# optim_sucker-growth.txt (sucker height/girth/leaves every 15 days).
-# NFH1-NFH13 (fingers per hand). FHP2, PHP2, F1FP, F1F2P, F2FP (thermal time / intervals).
-
 ## NEW VARIABLES
 # bunch_weight: bunch weight at harvest, kg/plant (BW).
 # flowering_height: pseudostem height at flowering, cm (Htf).
@@ -39,7 +21,6 @@
 # emitted_leaf_area: emitted leaf area, m2 (ELA).
 # green_leaf_area: green foliar area, m2 (GFA).
 
-
 carob_script <- function(path) {
 
 "
@@ -47,6 +28,24 @@ The 'Plantain-Optim' dataset: growth, development and yield of 405 plantains
 
 The 'Plantain-Optim' dataset contains growth, development and yield data of 405 plantain every 15 days from planting to harvest. These data represent 9 plantain varieties, included 5 natural plantains (Essong, Batard, French clair, Mbouroukou n°3 and Big Ebanga) and 4 plantain-like hybrids (CRBP39, FHIA21, DD248, DC535). These data come from the 'Optim' experiment conducted at CARBAP station (Cameroon) from 2009 to 2011.
 "
+
+	issues <- "
+	No plant density or plot area, so bunch weight kept as kg/plant (no yield kg/ha).
+	Fertilizer and irrigation not stated in captions; irrigated left NA.
+	Plantain harvest_date often >366 days after planting (write_files datespan warning).
+	Fingers per hand (NFH1-NFH13) and thermal-time columns not processed.
+	"
+
+	notes <- "
+	CARBAP station, Njombé, Littoral, Cameroon. On-station Optim trial; planting 2009-06-29 (Dataverse collection start).
+	Nine varieties: five natural plantains and four hybrids (CRBP39, FHIA21, DD248, DC535).
+	Bunch weight is kg/plant; plant density not in files, so yield kg/ha is not computed.
+	Mother-plant growth every 15 days is the long table (height cm; girth cm at 50 cm; leaf area m2).
+	Group codes Frh/Fre/Fah/Hyb mapped to French / False Horn / hybrid in variety_traits.
+	Not processed: optim_mp-leaves-length.txt and optim_mp-leaves-width.txt (one column per leaf rank).
+	Not processed: optim_sucker-growth.txt (sucker height/girth/leaves every 15 days).
+	Not processed: NFH1-NFH13 (fingers per hand). FHP2, PHP2, F1FP, F1F2P, F2FP (thermal time / intervals).
+	"
 
 	uri <- "doi:10.18167/DVN1/CBUVWU"
 	group <- "varieties_other"
@@ -146,5 +145,5 @@ The 'Plantain-Optim' dataset contains growth, development and yield data of 405 
 	)
 	dlong <- dlong[!is.na(dlong$DAP), ]
 
-	carobiner::write_files(path, meta, d, long = dlong)
+	carobiner::write_files(path, meta, d, long = dlong, issues = issues, notes = notes)
 }

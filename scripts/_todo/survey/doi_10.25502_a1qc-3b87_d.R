@@ -1,34 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# N2Africa baseline survey in four Ethiopian woredas (Boricha, Enemay, Pawe, Sinana), mostly 2014.
-# 157 harvests marked 99999.99 in harvest_amount_kg are recovered from harvest_amount_local_unit (kg or quintal = 100 kg).
-# One field size of 75 ha (7500 m2, 3 timad) is corrected to 0.75 ha; 10 zero size_ha rows use size_m2 / 10000.
-# 123 households lacking GPS use GADM 4.1 adm3 woreda centroids; 277 source GPS readings have 0.1-degree precision.
-# Household demographics, farmland, and livestock herd counts (in long) are merged on hhid.
-
-## ISSUES
-# Multi-crop fields (intercrops/sub-plots) report one combined field harvest rather than separate per-crop yields.
-# Source GPS (0.1 deg) places some border households in adjacent woredas; one altitude reading (5709 m) is set to NA.
-# Non-standard local harvest units (donkey cart, donkey back, chinet, zirba) cannot be converted to kg; yields are NA.
-# organic_input_applied and inoculant_applied contain non-Y/N letters (l, e, c, d, B) treated as NA.
-# No associated publication DOI is given in the deposit.
-
-## MISSING
-# planting_date, harvest_date, yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer, irrigated
-
 ## NEW VARIABLES
 # None (all retained columns and categorical values match terminag).
-
-## NOT PROCESSED
-# f_crop_production_1.csv: size_timad, size_m2, size_acres (redundant with size_ha), walking_distance_min (unconverted time), field_managed_by, harvest_sale_decided_by.
-# a_b_general_3.csv, a_b_general_4.csv: income source shares and household assets.
-# c_livestock_feed_avail_score.csv, c_livestock_last_year.csv, c_livestock_nutrition_score.csv: monthly feed scores.
-# d_labour_1.csv, d_labour_2.csv: qualitative labour constraints; e_land_use_2.csv: free-text field rotations.
-# f_crop_production_2.csv, g_legume_utilisation_1..3.csv: free-text constraints, farm-level sales, and residue shares.
-# h_labour_saving_tools_1..2.csv, i_information_access_1..3.csv, j_nutrition_1..3.csv: tools, extension, and diet modules.
-
 
 carob_script <- function(path) {
 
@@ -38,6 +12,29 @@ carob_script <- function(path) {
 
 The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries.'
 "
+
+	issues <- "
+	Multi-crop fields (intercrops/sub-plots) report one combined field harvest rather than separate per-crop yields.
+	Source GPS (0.1 deg) places some border households in adjacent woredas; one altitude reading (5709 m) is set to NA.
+	Non-standard local harvest units (donkey cart, donkey back, chinet, zirba) cannot be converted to kg; yields are NA.
+	organic_input_applied and inoculant_applied contain non-Y/N letters (l, e, c, d, B) treated as NA.
+	No associated publication DOI is given in the deposit.
+	"
+
+	notes <- "
+	N2Africa baseline survey in four Ethiopian woredas (Boricha, Enemay, Pawe, Sinana), mostly 2014.
+	157 harvests marked 99999.99 in harvest_amount_kg are recovered from harvest_amount_local_unit (kg or quintal = 100 kg).
+	One field size of 75 ha (7500 m2, 3 timad) is corrected to 0.75 ha; 10 zero size_ha rows use size_m2 / 10000.
+	123 households lacking GPS use GADM 4.1 adm3 woreda centroids; 277 source GPS readings have 0.1-degree precision.
+	Household demographics, farmland, and livestock herd counts (in long) are merged on hhid.
+	Missing: planting_date, harvest_date, yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer, irrigated
+	Not processed: f_crop_production_1.csv: size_timad, size_m2, size_acres (redundant with size_ha), walking_distance_min (unconverted time), field_managed_by, harvest_sale_decided_by.
+	Not processed: a_b_general_3.csv, a_b_general_4.csv: income source shares and household assets.
+	Not processed: c_livestock_feed_avail_score.csv, c_livestock_last_year.csv, c_livestock_nutrition_score.csv: monthly feed scores.
+	Not processed: d_labour_1.csv, d_labour_2.csv: qualitative labour constraints; e_land_use_2.csv: free-text field rotations.
+	Not processed: f_crop_production_2.csv, g_legume_utilisation_1..3.csv: free-text constraints, farm-level sales, and residue shares.
+	Not processed: h_labour_saving_tools_1..2.csv, i_information_access_1..3.csv, j_nutrition_1..3.csv: tools, extension, and diet modules.
+	"
 
 	uri <- "doi:10.25502/a1qc-3b87/d"
 	group <- "survey"
@@ -51,7 +48,6 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
@@ -370,5 +366,5 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 
 	dlong <- dlong[dlong$hhid %in% d$hhid, ]
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

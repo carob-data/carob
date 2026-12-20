@@ -1,24 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Extreme yield (up to 442,269 kg/ha) and N_fertilizer (up to 4,747 kg/ha) occur on 6 rows with tiny PlanArea_Maize* (0.0004-0.0034 ha); kept as reported.
-# 86 duplicate Form_ID values belong to distinct households; disambiguated with make.unique().
-# Seven Interview_Date entries outside Sep-Nov 2020 (2000-2021 tablet clock errors) were set to NA.
-# Source GPS columns are blank; rural municipality centroids assigned (geo_from_source = FALSE).
-
-## NOTES
-# Household maize survey across three rural municipalities in Nepal (Gandaki, Panchpokhari Thangpal, Ichchhyakamana) conducted Sep-Nov 2020.
-# Per Codebook row 144, all MaizeProd_* values are already converted to quintals (100 kg) regardless of original local unit; yield = production * 100 / area.
-# Four recall seasons included: BS 2077 (2020), BS 2076 (2019), BS 2075 (2018), and BS 2072 (2015); 2020 inputs and varieties attached only to 2020 rows.
-# Elemental fertilizer rates computed from whole-field kg / PlanArea_Maize2077 using standard grades (urea 46% N; DAP 18% N, 20.1% P; potash 49.8% K).
-# Admin hierarchy follows GADM 4.1 Nepal (adm1=Development Region, adm2=Zone, adm3=District, location=Palika); livestock herd counts stored in long format.
-
-## NOT PROCESSED
-# Migration, remittance, COVID-19 lockdown, gender decision-making, labor-hour breakdown, housing materials, food security, and perception modules.
-# Winter maize flag, maize products sold flags (no quantities/prices), and bio-pesticide product names (column empty).
-
-
 carob_script <- function(path) {
 
 "
@@ -26,6 +8,23 @@ Maize, Migration and Gender Dynamics in Nepal
 
 The gender dimension of the maize-based farming system is extremely important. The phenomenon of male out-migration has greatly impacted the dynamics of agricultural labor, leading to more complex gender roles and relationships within households. This research aims to fill this knowledge gap by examining the gendered relationship between maize producers and labor out-migration in Nepal's three agro-ecological regions, namely the mountain, hill, and terai areas.
 "
+
+	issues <- "
+	Extreme yield (up to 442,269 kg/ha) and N_fertilizer (up to 4,747 kg/ha) occur on 6 rows with tiny PlanArea_Maize* (0.0004-0.0034 ha); kept as reported.
+	86 duplicate Form_ID values belong to distinct households; disambiguated with make.unique().
+	Seven Interview_Date entries outside Sep-Nov 2020 (2000-2021 tablet clock errors) were set to NA.
+	Source GPS columns are blank; rural municipality centroids assigned (geo_from_source = FALSE).
+	"
+
+	notes <- "
+	Household maize survey across three rural municipalities in Nepal (Gandaki, Panchpokhari Thangpal, Ichchhyakamana) conducted Sep-Nov 2020.
+	Per Codebook row 144, all MaizeProd_* values are already converted to quintals (100 kg) regardless of original local unit; yield = production * 100 / area.
+	Four recall seasons included: BS 2077 (2020), BS 2076 (2019), BS 2075 (2018), and BS 2072 (2015); 2020 inputs and varieties attached only to 2020 rows.
+	Elemental fertilizer rates computed from whole-field kg / PlanArea_Maize2077 using standard grades (urea 46% N; DAP 18% N, 20.1% P; potash 49.8% K).
+	Admin hierarchy follows GADM 4.1 Nepal (adm1=Development Region, adm2=Zone, adm3=District, location=Palika); livestock herd counts stored in long format.
+	Not processed: Migration, remittance, COVID-19 lockdown, gender decision-making, labor-hour breakdown, housing materials, food security, and perception modules.
+	Not processed: Winter maize flag, maize products sold flags (no quantities/prices), and bio-pesticide product names (column empty).
+	"
 
 	uri <- "hdl:11529/10549020"
 	group <- "survey"
@@ -231,5 +230,5 @@ The gender dimension of the maize-based farming system is extremely important. T
 	)
 	dlong <- dlong[!is.na(dlong$heads) & dlong$heads > 0, ]
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

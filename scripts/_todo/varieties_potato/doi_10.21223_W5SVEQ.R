@@ -1,20 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Two-season Kenyan NPT means (2015-04 to 2016-02); TTWP (17.1-31.2) and MTWP (11.8-22.8) are mean yields in t/ha (converted to kg/ha) despite CIP's generic kg/plot ontology synonym.
-
-## ISSUES
-# Three candidate rows lack accession numbers (labeled "unlabeled candidate 1..3").
-# Multi-location national trial across Kenya with no site names, coordinates, fertilizer, irrigation, yield moisture, or single-season dates.
-
-## NOT PROCESSED
-# TYPE, SOURCE, TEST STATUS, NPT YRS, DUS YRS, percent above checks, CONTRAST, NMTP, TNTP, THINN, HARV: trial administration or counts without a plot area.
-# Disease columns PRLV, PVX, PVY, BLT and BWLT: the scale is not stated.
-# 4415_DataDictionary_ElementDescription.xlsx: documentation or a codebook, not an observation table.
-# 4415_DataDictionary_UniqueIdentifier.xlsx: documentation or a codebook, not an observation table.
-
-
 carob_script <- function(path) {
 
 "
@@ -22,6 +8,19 @@ Dataset for: National Performance Trials and Durability, Uniformity and Stabilit
 
 The results of National Performance trials in Kenya. It holds the average of 2 seasons: April-August 2015 and October 2015 to February 2016.
 "
+
+	issues <- "
+	Three candidate rows lack accession numbers (labeled \"unlabeled candidate 1..3\").
+	Multi-location national trial across Kenya with no site names, coordinates, fertilizer, irrigation, yield moisture, or single-season dates.
+	"
+
+	notes <- "
+	Two-season Kenyan NPT means (2015-04 to 2016-02); TTWP (17.1-31.2) and MTWP (11.8-22.8) are mean yields in t/ha (converted to kg/ha) despite CIP's generic kg/plot ontology synonym.
+	Not processed: TYPE, SOURCE, TEST STATUS, NPT YRS, DUS YRS, percent above checks, CONTRAST, NMTP, TNTP, THINN, HARV: trial administration or counts without a plot area.
+	Not processed: Disease columns PRLV, PVX, PVY, BLT and BWLT: the scale is not stated.
+	Not processed: 4415_DataDictionary_ElementDescription.xlsx: documentation or a codebook, not an observation table.
+	Not processed: 4415_DataDictionary_UniqueIdentifier.xlsx: documentation or a codebook, not an observation table.
+	"
 
 	uri <- "doi:10.21223/W5SVEQ"
 	group <- "varieties_potato"
@@ -35,7 +34,6 @@ The results of National Performance trials in Kenya. It holds the average of 2 s
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield;yield_marketable",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -88,5 +86,5 @@ The results of National Performance trials in Kenya. It holds the average of 2 s
 	d$is_survey <- FALSE
 	d$geo_from_source <- FALSE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

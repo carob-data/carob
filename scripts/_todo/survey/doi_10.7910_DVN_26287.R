@@ -1,32 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# IRRI survey of agriculture and livelihood in 4 villages of Ayeyarwady division, Myanmar, 1996 round.
-# Used Parcel96.xls and Cost&Return96.xls (ALL_DATA96.xls and "Working file.xls" contain the same tables with title rows). Codes from "Documentation of 1996 survey.xls".
-# Parcel and cost-and-return modules are joined by household, village, crop and season.
-# Parcel module: Parcel96, one row per parcel x season (monsoon season 1, monsoon season 2, dry season) with a crop; all crops. Area in acres -> ha.
-# HAR/NORM are labelled "yield baskets/acre" in the codebook but are total baskets per parcel: HAR/ACRE has median 50 baskets/acre for rice, matching Cost&Return96 (45), and HAR correlates 0.8 with ACRE. Yield = HAR / ACRE.
-# Cost-and-return module: Cost&Return96, one row per household x rice season with inputs and production. Area in acres -> ha.
-# Production is reported in baskets. For rice it is converted with the standard Myanmar paddy basket of 46 lb = 20.87 kg; 1 acre = 0.4046863 ha.
-# Fertilizer is in bags. Bag = 50 kg: the household file HHData96 gives urea in kg/ha (urh), which equals Cost&Return96 urea bags x 50 / area for every household. Urea 46% N, TSP 19.23% P, MOP (KCl) 49.8% K.
-# Season: monsoon 1 and 2 -> "wet", summer/dry -> "dry" (original label in season_label_).
-# Rice variety names decoded from the Cost&Return "VARIETY" code list; Vrty = MV/TV rice -> variety_type modern/traditional.
-# Labour = all family + hired man-days (carrying seedlings, transplanting, seeding, weeding, irrigation, fertilizer, pesticide, harvest, bundling, carrying, threshing, winnowing, drying, storage) per ha; animal and machine days not included.
-
-## ISSUES
-# No coordinates. The 4 villages (Natpay, Htonewa, Tazin Ye Kyaw, Tuchaung) are in Ayeyarwady division; township not given. Need georeferencing.
-# Basket weight (20.87 kg paddy) is the standard but not stated in the codebook; non-rice production (pulses, oilseeds, vegetables, ...) is only kept in baskets (production_baskets_) because basket weights differ by crop.
-# Parcel96 VAR codes are decoded for rice assuming the Cost&Return VARIETY list; VAR codes of other crops are not documented (kept in variety_code).
-# Planting/harvest month and week are given without year (crop year 1995/96 or 1996/97?); kept as new variables, no planting_date.
-# METHOD code 4 (7 rows) and parcel TYPE are undocumented. HIGH/LOW (expected production under best/worst conditions, "basket") not mapped: unclear if per acre.
-# Two household-season budgets have no matching parcel and are retained without a field ID.
-# FYM in carts (cart weight unknown): kept as FYM_carts_ (per ha), not converted to OM_amount.
-# Unmapped: HHData96 (income, capital and other household aggregates), Member96 (members), straw/bran by-product values, land tax, wage rates.
-# A few rice yields are very high (up to 17 t/ha on small parcels): probably recording errors, not removed.
-# soil type "others" (STY=4, 1 parcel) set to NA. Crop "Thatch" (5 rows) has no terminag crop name (crop NA).
-# write_files: no coordinates; NA yield for non-rice parcel rows; duplicate records (households reporting identical parcels); production_baskets_ up to 22000 for some dry-season non-rice crops (unit doubtful).
-
 ## NEW VARIABLES
 # season_label_: original season (monsoon 1, monsoon 2, dry/summer)
 # crop_label_: original crop group label (e.g. "Pulses", "Oilseeds")
@@ -38,11 +12,6 @@
 # fertilizer_times_: number of fertilizer applications
 # pesticide_times_: number of pesticide sprays
 
-
-
-## NOT PROCESSED
-# Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Survey for assessing changes in agriculture and livelihood in Ayeyarwardy division, Myanmar. Observation records are missing from d until this file is standardized.
-
 carob_script <- function(path) {
 
 "
@@ -50,6 +19,35 @@ Survey for assessing changes in agriculture and livelihood in Ayeyarwardy divisi
 
 To assess the impact of adoption of new rice-based technologies on income and employment of rural households under varying agro-ecosystems.
 "
+
+	issues <- "
+	No coordinates. The 4 villages (Natpay, Htonewa, Tazin Ye Kyaw, Tuchaung) are in Ayeyarwady division; township not given. Need georeferencing.
+	Basket weight (20.87 kg paddy) is the standard but not stated in the codebook; non-rice production (pulses, oilseeds, vegetables, ...) is only kept in baskets (production_baskets_) because basket weights differ by crop.
+	Parcel96 VAR codes are decoded for rice assuming the Cost&Return VARIETY list; VAR codes of other crops are not documented (kept in variety_code).
+	Planting/harvest month and week are given without year (crop year 1995/96 or 1996/97?); kept as new variables, no planting_date.
+	METHOD code 4 (7 rows) and parcel TYPE are undocumented. HIGH/LOW (expected production under best/worst conditions, \"basket\") not mapped: unclear if per acre.
+	Two household-season budgets have no matching parcel and are retained without a field ID.
+	FYM in carts (cart weight unknown): kept as FYM_carts_ (per ha), not converted to OM_amount.
+	Unmapped: HHData96 (income, capital and other household aggregates), Member96 (members), straw/bran by-product values, land tax, wage rates.
+	A few rice yields are very high (up to 17 t/ha on small parcels): probably recording errors, not removed.
+	soil type \"others\" (STY=4, 1 parcel) set to NA. Crop \"Thatch\" (5 rows) has no terminag crop name (crop NA).
+	write_files: no coordinates; NA yield for non-rice parcel rows; duplicate records (households reporting identical parcels); production_baskets_ up to 22000 for some dry-season non-rice crops (unit doubtful).
+	"
+
+	notes <- "
+	IRRI survey of agriculture and livelihood in 4 villages of Ayeyarwady division, Myanmar, 1996 round.
+	Used Parcel96.xls and Cost&Return96.xls (ALL_DATA96.xls and \"Working file.xls\" contain the same tables with title rows). Codes from \"Documentation of 1996 survey.xls\".
+	Parcel and cost-and-return modules are joined by household, village, crop and season.
+	Parcel module: Parcel96, one row per parcel x season (monsoon season 1, monsoon season 2, dry season) with a crop; all crops. Area in acres -> ha.
+	HAR/NORM are labelled \"yield baskets/acre\" in the codebook but are total baskets per parcel: HAR/ACRE has median 50 baskets/acre for rice, matching Cost&Return96 (45), and HAR correlates 0.8 with ACRE. Yield = HAR / ACRE.
+	Cost-and-return module: Cost&Return96, one row per household x rice season with inputs and production. Area in acres -> ha.
+	Production is reported in baskets. For rice it is converted with the standard Myanmar paddy basket of 46 lb = 20.87 kg; 1 acre = 0.4046863 ha.
+	Fertilizer is in bags. Bag = 50 kg: the household file HHData96 gives urea in kg/ha (urh), which equals Cost&Return96 urea bags x 50 / area for every household. Urea 46% N, TSP 19.23% P, MOP (KCl) 49.8% K.
+	Season: monsoon 1 and 2 -> \"wet\", summer/dry -> \"dry\" (original label in season_label_).
+	Rice variety names decoded from the Cost&Return \"VARIETY\" code list; Vrty = MV/TV rice -> variety_type modern/traditional.
+	Labour = all family + hired man-days (carrying seedlings, transplanting, seeding, weeding, irrigation, fertilizer, pesticide, harvest, bundling, carrying, threshing, winnowing, drying, storage) per ha; animal and machine days not included.
+	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Survey for assessing changes in agriculture and livelihood in Ayeyarwardy division, Myanmar. Observation records are missing from d until this file is standardized.
+	"
 
 	uri <- "doi:10.7910/DVN/26287"
 	group <- "survey"
@@ -63,7 +61,6 @@ To assess the impact of adoption of new rice-based technologies on income and em
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
@@ -224,5 +221,5 @@ To assess the impact of adoption of new rice-based technologies on income and em
 	repeated <- duplicated(dHh$hhid) | duplicated(dHh$hhid, fromLast=TRUE)
 	d <- merge(d, dHh[!repeated, ], by="hhid", all.x=TRUE, sort=FALSE)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

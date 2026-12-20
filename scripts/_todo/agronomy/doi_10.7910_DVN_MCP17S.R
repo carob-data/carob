@@ -27,10 +27,8 @@ The aus rice variety group originated in stress‐prone regions and is a promisi
 	Aus rice panel (~220 genotypes) field trials at IRRI (2010DS-2018DS genotype means; 2019WS plot-level; Liao et al. 2022, doi:10.1111/pce.14272).
 	Yield and straw g/m2 x 10 -> kg/ha (14% MC); management from paper (17-d transplanting, 25 x 20 cm, 3 m plots); root DW layers in long.
 	Genotype spelling variants across sheets kept as recorded (GS_accno -> variety_code, GS_varname -> variety_alt); georeferenced to IRRI (geo_from_source = FALSE).
-	MISSING
-	Exact planting/harvest dates (only season year given) and 2019WS plot rep not reported.
-	NOT PROCESSED
-	RGR (2011-2012, unclear treatment), Plas RDW, GY/straw reductions, 2019WS root sampling sheets, greenhouse studies (BG02, BG11, Aberdeen), Table S1.
+	Missing: Exact planting/harvest dates (only season year given) and 2019WS plot rep not reported.
+	Not processed: RGR (2011-2012, unclear treatment), Plas RDW, GY/straw reductions, 2019WS root sampling sheets, greenhouse studies (BG02, BG11, Aberdeen), Table S1.
 "
 
 	uri <- "doi:10.7910/DVN/MCP17S"

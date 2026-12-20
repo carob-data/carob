@@ -1,13 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Scoring columns say "Damages for diseases" in English but "Danos por fitotoxicidad" in Spanish (0-5); stored as phytotoxicity_score.
-# Weed counts use 2 quadrats of 0.75 m2 each; unclear if values are per quadrat or summed, so kept unscaled in long.
-# Exact planting date unstated (meta 2017-06 to 2017-12); maturity 183 DAE and harvest 2017-11-24 imply late-May emergence; planting_date="2017".
-# Raw ASI is Tasseling-Silking (-2); stored as Silking-Tasseling (+2) to match the standard ASI definition.
-# Herbicide doses in BV101-17-A-Maize.docx are product rates (g or mL/ha), not kg a.i./ha; kept in herbicide_product_dose.
-
 ## NEW VARIABLES
 # tasseling_dae: days from emergence to tasseling (days)
 # silking_dae: days from emergence to silking (days)
@@ -23,17 +16,6 @@
 # weed_dry_weight: total weed dry weight per sampled quadrat on observation date (g)
 # phytotoxicity_score: visual herbicide phytotoxicity score (0-5 scale, mean of 7 observations/plot)
 
-## NOTES
-# Herbicide efficacy trial in rainfed maize (cv. CHLHW09035) at CIMMYT El Batan (Lote J8), Mexico, 2017 (protocol BV101-17-A-Maize.docx).
-# RCBD with 2 replicates and 14 treatments on wide permanent beds (1.5 m); 150 kg N/ha urea, 40 kg P2O5/ha TSP, 1.5 kg/ha borax (~0.18 kg B/ha).
-# Coordinates estimated for CIMMYT El Batan research station (Texcoco, Mexico).
-# Yield at 12% H2O and yield_dry are in d; weed counts (3 dates), weed dry weight (3 dates), and phytotoxicity (3 dates) are in long.
-# Field-book weed codes translated to English common names; full scientific names are not in the legend.
-
-## NOT PROCESSED
-# DAT-BV101-17-Yield_Maize.xlsx (Calculations_Maize): Grains/m2, %GoodEars (derived from yield, seed_weight, and ear densities).
-
-
 carob_script <- function(path) {
 
 "
@@ -41,6 +23,23 @@ Evaluation of herbicides for weed control in maize in El Batán, México (2017)
 
 Effectiveness of 14 herbicides were compared during 2017 in El Batán, México. The results will be used to make recommendations to maize farmers for weed control.
 "
+
+	issues <- "
+	Scoring columns say \"Damages for diseases\" in English but \"Danos por fitotoxicidad\" in Spanish (0-5); stored as phytotoxicity_score.
+	Weed counts use 2 quadrats of 0.75 m2 each; unclear if values are per quadrat or summed, so kept unscaled in long.
+	Exact planting date unstated (meta 2017-06 to 2017-12); maturity 183 DAE and harvest 2017-11-24 imply late-May emergence; planting_date=\"2017\".
+	Raw ASI is Tasseling-Silking (-2); stored as Silking-Tasseling (+2) to match the standard ASI definition.
+	Herbicide doses in BV101-17-A-Maize.docx are product rates (g or mL/ha), not kg a.i./ha; kept in herbicide_product_dose.
+	"
+
+	notes <- "
+	Herbicide efficacy trial in rainfed maize (cv. CHLHW09035) at CIMMYT El Batan (Lote J8), Mexico, 2017 (protocol BV101-17-A-Maize.docx).
+	RCBD with 2 replicates and 14 treatments on wide permanent beds (1.5 m); 150 kg N/ha urea, 40 kg P2O5/ha TSP, 1.5 kg/ha borax (~0.18 kg B/ha).
+	Coordinates estimated for CIMMYT El Batan research station (Texcoco, Mexico).
+	Yield at 12% H2O and yield_dry are in d; weed counts (3 dates), weed dry weight (3 dates), and phytotoxicity (3 dates) are in long.
+	Field-book weed codes translated to English common names; full scientific names are not in the legend.
+	Not processed: DAT-BV101-17-Yield_Maize.xlsx (Calculations_Maize): Grains/m2, %GoodEars (derived from yield, seed_weight, and ear densities).
+	"
 
 	uri <- "hdl:11529/10548676"
 	group <- "pest_disease"
@@ -239,5 +238,5 @@ Effectiveness of 14 herbicides were compared during 2017 in El Batán, México. 
 	}
 
 	long <- do.call(rbind, long_list)
-	carobiner::write_files(path, meta, d, long=long)
+	carobiner::write_files(path, meta, d, long=long, issues = issues, notes = notes)
 }

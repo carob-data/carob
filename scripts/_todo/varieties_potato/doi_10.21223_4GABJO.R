@@ -1,20 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Raw latitud/longitud columns are UTM easting/northing (WGS84), converted to decimal degrees using the utm zone column; Imbabura col 4 ("Cotacachi") holds canton.
-# Interval temperature and day counts (<5 C, >25 C; values 0-20 despite dictionary's yes/no label) are joined from All_Databases_t.xlsx; Cotopaxi/Imbabura 2019 only have field 1 counts.
-# Weather_field_experiment.xlsx (124,156 readings, 25,391 missing hora_t; humedad is a constant 1 where non-NA) is aggregated to daily temp, tmin, tmax in wth for the 22 logger sites matching field locations (mean GPS coords from d).
-
-## ISSUES
-# No variety, yield, fertilizer, or irrigation reported; some evaluations lack interval temperature.
-# Bolivar normalized to Bolívar; verify other place spellings (e.g. Pujili) against GADM.
-# Phthorimaea operculella, Symmetrischema tangolias, and Tecia solanivora are not yet in terminag values_pest; kept in pest_species.
-# 6 weather logger localities (Chirihuasi Alto, Cuambo Pimiento, El Inca, Caucho, Fasumpamba, Rumipungo) do not match a field trap locality and are omitted from wth (no coordinates).
-
-## NOT PROCESSED
-# All_Databases_t_v.xlsx (long duplicate), td/tvar on All_Databases_t, Weather_field_experiment.xlsx humedad (constant 1) and 6 unmatched logger localities, trap comment columns, Dictionary.xlsx.
-
 ## NEW VARIABLES
 # trap_place_: field 1, field 2, or storage
 # interval_tmean_: mean temperature between evaluations (C)
@@ -23,7 +9,6 @@
 # days_below_5c_: days below 5 C between evaluations
 # days_above_25c_: days above 25 C between evaluations
 
-
 carob_script <- function(path) {
 
 "
@@ -31,6 +16,20 @@ Dataset for: Distribution of three species of potato moths in Ecuador
 
 A field study was carried out in the main potato-producing provinces of Ecuador to: (1) examine the distribution of three different species of potato tuber moths (PTM), Tecia solanivora (Ts), Symmetrischema tangolias (St) and Phthorimaea operculella (Po), in potato farm fields and adjacent storage units, and (2) update the Insect Life Cycle Modeling (ILCYM) software to further develop integrated pest management (IPM) strategies for the future. Field tests were carried out in the province of Chimborazo, Tungurahua, Cotopaxi and Bolivar in 2018, and in Cotopaxi and Imbabura in 2019. PTM traps were placed in different field sites selected per province that contained pheromones specific for each of the three PTM species. The traps were evaluated and cleaned over a period of about 6 to 8 months in 15-day intervals and data collected regarding the number of PTM adults trapped per device (data separated in sheets according to location with denomination “_moth_evaluation” per province). Data logger devices were also placed in the nearest canton/parish to the selected field sites in order to register soil temperature, and were evaluated over a similar interval of days (data in the “Wheather_field_experiment” sheet). Finally, two aggregate databases were crossed with temperatura, one with horizontal format  (data in \"All_Databases_t\") and another with vertical format (data in \"All_Databases_t_v\")
 "
+
+	issues <- "
+	No variety, yield, fertilizer, or irrigation reported; some evaluations lack interval temperature.
+	Bolivar normalized to Bolívar; verify other place spellings (e.g. Pujili) against GADM.
+	Phthorimaea operculella, Symmetrischema tangolias, and Tecia solanivora are not yet in terminag values_pest; kept in pest_species.
+	6 weather logger localities (Chirihuasi Alto, Cuambo Pimiento, El Inca, Caucho, Fasumpamba, Rumipungo) do not match a field trap locality and are omitted from wth (no coordinates).
+	"
+
+	notes <- "
+	Raw latitud/longitud columns are UTM easting/northing (WGS84), converted to decimal degrees using the utm zone column; Imbabura col 4 (\"Cotacachi\") holds canton.
+	Interval temperature and day counts (<5 C, >25 C; values 0-20 despite dictionary's yes/no label) are joined from All_Databases_t.xlsx; Cotopaxi/Imbabura 2019 only have field 1 counts.
+	Weather_field_experiment.xlsx (124,156 readings, 25,391 missing hora_t; humedad is a constant 1 where non-NA) is aggregated to daily temp, tmin, tmax in wth for the 22 logger sites matching field locations (mean GPS coords from d).
+	Not processed: All_Databases_t_v.xlsx (long duplicate), td/tvar on All_Databases_t, Weather_field_experiment.xlsx humedad (constant 1) and 6 unmatched logger localities, trap comment columns, Dictionary.xlsx.
+	"
 
 	uri <- "doi:10.21223/4GABJO"
 	group <- "varieties_potato"
@@ -44,7 +43,6 @@ A field study was carried out in the main potato-producing provinces of Ecuador 
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "pest_incidence",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -263,5 +261,5 @@ A field study was carried out in the main potato-producing provinces of Ecuador 
 	wth$geo_from_source <- TRUE
 	wth <- wth[, c("country", "adm1", "location", "latitude", "longitude", "geo_from_source", "date", "temp", "tmin", "tmax")]
 
-	carobiner::write_files(path, meta, d, long = long, wth = wth)
+	carobiner::write_files(path, meta, d, long = long, wth = wth, issues = issues, notes = notes)
 }

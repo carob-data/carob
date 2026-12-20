@@ -24,10 +24,8 @@ By responding to the variable soil environments in which they are grown, the roo
 	Yield and biomass g/m2 x 10 -> kg/ha (14% MC); N/P/K, spacing, transplanting dates, and coordinates (geo_from_source = TRUE) from Methods.
 	NDVI (with DAS), canopy temperature (year from experiment code), and RLD by depth stored in long; LOP2 merged per plot.
 	Trailing non-breaking spaces stripped from genotype names; plots with NDVI/CT but no harvest kept with NA yield; 0 yields (severe drought) kept.
-	MISSING
-	Harvest dates not reported.
-	NOT PROCESSED
-	Shoot N uptake block in XX for slope.csv (unclear 1- vs 4-hill sample basis), 1 unmatched LOP row (16WS_12W plot 21), greenhouse BG02 lysimeter files, supplementary soil PDF.
+	Missing: Harvest dates not reported.
+	Not processed: Shoot N uptake block in XX for slope.csv (unclear 1- vs 4-hill sample basis), 1 unmatched LOP row (16WS_12W plot 21), greenhouse BG02 lysimeter files, supplementary soil PDF.
 "
 
 	uri <- "doi:10.7910/DVN/LVYJQG"

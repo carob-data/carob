@@ -15,11 +15,9 @@ notes <- "
 	1962 high-lime plots received 15,000 kg CaCO3/ha (> terminag valid_max 10,000; legitimate); 1992-93 winter lupins cycle was 368 days.
 	Fallow rows (crop = \"none\", NA yield) are kept to preserve the rotation sequence.
 	Rothamsted Experimental Farm coordinates (51.810, -0.376; geo_from_source = FALSE, geo_uncertainty = 1000 m) assigned.
-	MISSING
-	irrigated is not explicitly stated in crop_data.csv (rainfed UK arable experiment; omitted).
-	NOT PROCESSED
-	cumulative_lime and p_rate_cumulative: cumulative totals across years (annual rates are standardized).
-	01-RothLTliming-yield.xlsx: Excel mirror of the standalone CSV files.
+	Missing: irrigated is not explicitly stated in crop_data.csv (rainfed UK arable experiment; omitted).
+	Not processed: cumulative_lime and p_rate_cumulative: cumulative totals across years (annual rates are standardized).
+	Not processed: 01-RothLTliming-yield.xlsx: Excel mirror of the standalone CSV files.
 "
 
 	uri <- "doi:10.23637/rcs10-rltlyields-01"

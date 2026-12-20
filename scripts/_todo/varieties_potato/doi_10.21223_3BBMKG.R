@@ -1,31 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Values below the ICP-OES detection limit (e.g. "< 0.3", "< 0.07", "< 5", "< 1", "< 0.1", "< 0.5", "< 0.6" mg/kg DW) are set to 0 per CIP fieldbook Notes rule_8; Cr, Se, Pb, and Co were below detection in all samples.
-# File 01 (Lambayeque) lists Departament/Province/District = Lambayeque (and TMIN200608_LAMBAY_LNP.xls gives coastal UNPRG campus coords -6.7018, -79.9067, 19 m), while Locality lists highland Cajamarca towns (Huagal, Cutervo, Llama, Chota) where UNPRG sourced the varieties; mapped here to their Cajamarca GADM units and coordinates (geo_from_source = FALSE).
-# In file 01, TMIN200608_LAMBAY_LNP.xls has conflicting dates (Minimal: 2006-12-15 to 2007-06-13; Installation: planting 2006-08-15, harvest 2005-05-10 [before planting]); the other 7 .xls workbooks are restricted, so planting_date uses the YYYY-MM encoded in each TMINYYYYMM trial code and harvest_date uses fieldbook Year = "2007".
-# Four small hamlets in Challabamba district, Cusco (Turuyuq, Kulluni, Rosasani, Atumi) and unspecified Huancavelica rows (Locality = "-") could not be located precisely and fall back to GADM adm3 point-radius coordinates.
-# File 05 (Huancavelica) lists District = Vilca for Ccasapata and Santa Rosa, whereas CIP coordinates from companion trial doi:10.21223/NFVD8U place them in Acobamba/Paucara and Huancavelica/Huancavelica respectively.
-# One sample in file 04 (Anta, Moro Orqo rep 2, lab code 833.1) has NA dry matter (yield_moisture = NA) despite numeric FW/DW mineral values.
-# 13 samples in Quichqui, Huánuco have tuber_Ca below the terminag lower bound (0.0035-0.0189 vs 0.02 mg/g DW), consistent across replicates and kept as reported.
-# Because individual varieties within files 01, 05, and 08 come from different localities, tubers may represent collected regional samples analyzed in duplicate rather than single-site randomized field trials (only the restricted/open Lambayeque .xls states CRD).
-
 ## NEW VARIABLES
 # data_organization: UNPRG (Universidad Nacional Pedro Ruiz Gallo, Lambayeque, Peru)
-
-## MISSING
-# yield, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
-
-## NOTES
-# Fresh-weight mineral columns (mg/100g FW) are omitted as exact algebraic conversions of DW concentrations and dry matter (per 09_Data_dictionary.xlsx).
-# All 8 unrestricted .txt fieldbooks are UTF-8 with BOM; TMIN200608_LAMBAY_LNP.xls has the same 14 mineral rows as 01_Fieldbook_TMIN200608_LAMBAY_LNP.txt and was used only for metadata inspection.
-
-## NOT PROCESSED
-# 09_Data_dictionary.xlsx: variable definitions and ontology metadata.
-# TMIN200608_LAMBAY_LNP.xls: duplicate of 01_Fieldbook_TMIN200608_LAMBAY_LNP.txt (the other 7 .xls workbooks are restricted on CIP Dataverse).
-# Breeder Code or Collecting Number, Code laboratory: redundant breeder codes (present only for varieties already having CIP numbers) and lab IDs.
-
 
 carob_script <- function(path) {
 
@@ -34,6 +11,26 @@ Dataset for: Assessing Micronutrient Concentrations in Highland Potato Varieties
 
 In various regions of Peru, collaborative studies were conducted in 2006 to assess local potato varieties, with the support of the National Institute of Agricultural Innovation (INIA), the Yanapai group, and Pedro Ruiz Gallo University, which provided the necessary materials for micronutrient analysis, including iron, zinc, and others. In Cusco, 19 varieties were evaluated in the Challabamba area and 41 varieties in the Anta region. Huancavelica assessed 18 varieties in Ccasapata. Puno examined 12 varieties, while Cajamarca studied 10. In Huanuco, 18 varieties were assessed, while Lambayeque conducted studies on 7 varieties, and Junin examined 17 local potato varieties.
 "
+
+	issues <- "
+	Values below the ICP-OES detection limit (e.g. \"< 0.3\", \"< 0.07\", \"< 5\", \"< 1\", \"< 0.1\", \"< 0.5\", \"< 0.6\" mg/kg DW) are set to 0 per CIP fieldbook Notes rule_8; Cr, Se, Pb, and Co were below detection in all samples.
+	File 01 (Lambayeque) lists Departament/Province/District = Lambayeque (and TMIN200608_LAMBAY_LNP.xls gives coastal UNPRG campus coords -6.7018, -79.9067, 19 m), while Locality lists highland Cajamarca towns (Huagal, Cutervo, Llama, Chota) where UNPRG sourced the varieties; mapped here to their Cajamarca GADM units and coordinates (geo_from_source = FALSE).
+	In file 01, TMIN200608_LAMBAY_LNP.xls has conflicting dates (Minimal: 2006-12-15 to 2007-06-13; Installation: planting 2006-08-15, harvest 2005-05-10 [before planting]); the other 7 .xls workbooks are restricted, so planting_date uses the YYYY-MM encoded in each TMINYYYYMM trial code and harvest_date uses fieldbook Year = \"2007\".
+	Four small hamlets in Challabamba district, Cusco (Turuyuq, Kulluni, Rosasani, Atumi) and unspecified Huancavelica rows (Locality = \"-\") could not be located precisely and fall back to GADM adm3 point-radius coordinates.
+	File 05 (Huancavelica) lists District = Vilca for Ccasapata and Santa Rosa, whereas CIP coordinates from companion trial doi:10.21223/NFVD8U place them in Acobamba/Paucara and Huancavelica/Huancavelica respectively.
+	One sample in file 04 (Anta, Moro Orqo rep 2, lab code 833.1) has NA dry matter (yield_moisture = NA) despite numeric FW/DW mineral values.
+	13 samples in Quichqui, Huánuco have tuber_Ca below the terminag lower bound (0.0035-0.0189 vs 0.02 mg/g DW), consistent across replicates and kept as reported.
+	Because individual varieties within files 01, 05, and 08 come from different localities, tubers may represent collected regional samples analyzed in duplicate rather than single-site randomized field trials (only the restricted/open Lambayeque .xls states CRD).
+	"
+
+	notes <- "
+	Missing: yield, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
+	Fresh-weight mineral columns (mg/100g FW) are omitted as exact algebraic conversions of DW concentrations and dry matter (per 09_Data_dictionary.xlsx).
+	All 8 unrestricted .txt fieldbooks are UTF-8 with BOM; TMIN200608_LAMBAY_LNP.xls has the same 14 mineral rows as 01_Fieldbook_TMIN200608_LAMBAY_LNP.txt and was used only for metadata inspection.
+	Not processed: 09_Data_dictionary.xlsx: variable definitions and ontology metadata.
+	Not processed: TMIN200608_LAMBAY_LNP.xls: duplicate of 01_Fieldbook_TMIN200608_LAMBAY_LNP.txt (the other 7 .xls workbooks are restricted on CIP Dataverse).
+	Not processed: Breeder Code or Collecting Number, Code laboratory: redundant breeder codes (present only for varieties already having CIP numbers) and lab IDs.
+	"
 
 	uri <- "doi:10.21223/3BBMKG"
 	group <- "varieties_potato"
@@ -48,7 +45,6 @@ In various regions of Peru, collaborative studies were conducted in 2006 to asse
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield_moisture;tuber_Fe;tuber_Mn;tuber_B;tuber_Cu;tuber_Zn;tuber_Ca;tuber_Mg;tuber_K;tuber_P;tuber_S;tuber_Na;tuber_Al;tuber_Ti;tuber_Cr;tuber_Se;tuber_Pb;tuber_Cd;tuber_Mo;tuber_Co;tuber_Ni",
-		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 3.1 Pro",
 		carob_date = "2026-12-10",
@@ -252,5 +248,5 @@ In various regions of Peru, collaborative studies were conducted in 2006 to asse
 	d$on_farm <- NA
 	d$is_survey <- FALSE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

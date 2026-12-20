@@ -26,10 +26,8 @@ The data sets reveal grain Zn biofortfication performance of Zn-efficient and Zn
 	Bay 2012WS NPK (100 N in 3 splits, 20 P2O5/2.29, 20 K2O/1.2051) and coordinates (geo_from_source = TRUE) from General MASTERFILE.xlsx.
 	IRRI (14.1675, 121.2536), Bohol (9.8500, 124.1435), and Maramag (7.7633, 125.0053) georeferenced via gazetteer (geo_from_source = FALSE).
 	Bay/IRRI 2014WS uses re-analysed grain Zn from first raw block (re-sorted second block ignored); genotype spelling variants kept as recorded.
-	MISSING
-	N/P/K fertilizer rates (except Bay 2012WS) and exact planting/harvest dates not reported.
-	NOT PROCESSED
-	General MASTERFILE modules (root counts, stage biomass, tissue Zn, soil redox, leaf bronzing, background soil, Schedule sheet).
+	Missing: N/P/K fertilizer rates (except Bay 2012WS) and exact planting/harvest dates not reported.
+	Not processed: General MASTERFILE modules (root counts, stage biomass, tissue Zn, soil redox, leaf bronzing, background soil, Schedule sheet).
 "
 
 	uri <- "doi:10.7910/DVN/KXD3QH"

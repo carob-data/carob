@@ -1,24 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Coordinates not in the data; Jashore and Okinawa Uno georeferenced from site names.
-# In 16HLBSN_WB.csv, entries 51-52 have parentage = "LOCAL CHECK" and blank germplasm name; retained with variety = "LOCAL CHECK".
-
 ## NEW VARIABLES
 # sowing: sowing cycle at a given location and year ("1st" or "2nd").
-
-## MISSING
-# yield, yield_moisture, irrigated, K_fertilizer, N_fertilizer, P_fertilizer, harvest_date.
-
-## NOTES
-# Wheat head blast index (%) for four CIMMYT nurseries (16HLBSN, 16HZAN, 42SAWSN, 57IBWSN) at Jashore (Bangladesh, two sowings) and Okinawa (Bolivia, one sowing), 2025 cycle.
-# Head blast index (0-100%, incidence x severity / 100) stored as disease_severity with disease = "blast severity" and severity_scale = "0-100%".
-# Nursery codes in trial_name, germplasm code in variety_code, germplasm name in variety, parentage in variety_pedigree.
-
-## NOT PROCESSED
-# Data Dictionary_Template_XHe.xlsx: empty dictionary template.
-
 
 carob_script <- function(path) {
 
@@ -27,6 +11,19 @@ Wheat Blast Data for four CIMMYT wheat nurseries during the 2025 cropping cycle
 
 Wheat head blast index (%) data for four CIMMYT nurseries (16HLBSN, 16HZAN, 42SAWSN, and 57IBWSN). Field trials took place in Okinawa (Bolivia) and Jashore (Bangladesh) during the 2025 cycles. Two sowings were made in Jashore while only one was made in Okinawa.
 "
+
+	issues <- "
+	Coordinates not in the data; Jashore and Okinawa Uno georeferenced from site names.
+	In 16HLBSN_WB.csv, entries 51-52 have parentage = \"LOCAL CHECK\" and blank germplasm name; retained with variety = \"LOCAL CHECK\".
+	"
+
+	notes <- "
+	Missing: yield, yield_moisture, irrigated, K_fertilizer, N_fertilizer, P_fertilizer, harvest_date.
+	Wheat head blast index (%) for four CIMMYT nurseries (16HLBSN, 16HZAN, 42SAWSN, 57IBWSN) at Jashore (Bangladesh, two sowings) and Okinawa (Bolivia, one sowing), 2025 cycle.
+	Head blast index (0-100%, incidence x severity / 100) stored as disease_severity with disease = \"blast severity\" and severity_scale = \"0-100%\".
+	Nursery codes in trial_name, germplasm code in variety_code, germplasm name in variety, parentage in variety_pedigree.
+	Not processed: Data Dictionary_Template_XHe.xlsx: empty dictionary template.
+	"
 
 	uri <- "doi:10.71682/10549431"
 	group <- "pest_disease"
@@ -127,5 +124,5 @@ Wheat head blast index (%) data for four CIMMYT nurseries (16HLBSN, 16HZAN, 42SA
 	d$variety_code[!nzchar(d$variety_code)] <- NA_character_
 	d$variety_pedigree[!nzchar(d$variety_pedigree)] <- NA_character_
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

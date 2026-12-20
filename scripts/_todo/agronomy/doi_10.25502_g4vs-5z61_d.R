@@ -35,10 +35,8 @@ notes <- "
 	Herbicides mapped to active ingredients (Lagon, Lifeline, Monsoon Active, Paraquat); product volumes (L/ha) stored in pre_/post_herbicide_rate rather than herbicide_amount (kg ai/ha).
 	PostApplWAT kept only where numeric (converted to days); hoe weeks not expanded to weeding_dates; one plot with plant_density/stem_density 0 kept.
 	GPS from source used as recorded; companion species densities are in doi:10.25502/yk2e-ny35/d.
-	MISSING
-	Crop injury, variety, fertilizer, irrigated, and plot_area are not reported.
-	NOT PROCESSED
-	ID, PlotNo (contained in UniqueID), data_dictionary.csv.
+	Missing: Crop injury, variety, fertilizer, irrigated, and plot_area are not reported.
+	Not processed: ID, PlotNo (contained in UniqueID), data_dictionary.csv.
 "
 
 	uri <- "doi:10.25502/g4vs-5z61/d"

@@ -1,24 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Long table stores accumulative % foliage damage (pest_severity) across 2 pressures x 2 exposures x 3 evaluations (order = 1..12).
-# Control block at bottom puts control class in col 2 and CIP number in col 3; 4 unnamed Set 1-2 control rows are omitted.
-
-## ISSUES
-# Dataverse names Cañete and Ica without linking sets to sites, so no coordinates are assigned.
-# No yield, fertilizer, irrigation, planting date, or harvest date.
-
 ## NEW VARIABLES
 # check_role_: control class on the check block.
 # reaction_: leaf miner fly resistance reaction class as recorded.
 # pressure_: pest infestation pressure ("intermediate" or "high").
 # exposure_: exposure season number (1 or 2).
-
-## NOT PROCESSED
-# Primary Trait in Leaf Miner Fly.xls.
-# Data_Dictionary.xls: codebook.
-
 
 carob_script <- function(path) {
 
@@ -27,6 +14,18 @@ Dataset for: Standard Evaluation Trial for Leaf Miner Fly
 
 Adult females of L. huidobrensis use their ovipositor to make holes on the top and bottom sides of the leaves, causing the production of exudates that feed adult males and females. The larval stage is the most destructive because the mining reduces the photosynthetic ability of the plant. Larval damage in a growing plant follows a well-established pattern: the larvae attack the plant from the bottom, and later the rest of the plant becomes infested as well. The rate and level of infestation of plants are affected by varietal differences, age, and the physiological state of the plant. The procedure for evaluation of advanced clones to Leaf Miner Fly (LMF) resistance involves trials over 2 seasons under moderate and high adult infestation. All evaluation trials include a susceptible local variety as a control. However, in the case of evaluation under high infestation, a resistant variety should be included as well. The LMF population level was monitored to study the population dynamic throughout the experimental exposure. Three readings of the accumulative percentage of foliage damage were made randomly on 5 individuals plants within each experimental plot to determine the level of resistance. Evaluation for Leaf Miner Fly resistance was conducted for 205 advance clones. The results showing different reaction types (susceptible, highly susceptible, resistant, moderately resistant and highly resistant).
 "
+
+	issues <- "
+	Dataverse names Cañete and Ica without linking sets to sites, so no coordinates are assigned.
+	No yield, fertilizer, irrigation, planting date, or harvest date.
+	"
+
+	notes <- "
+	Long table stores accumulative % foliage damage (pest_severity) across 2 pressures x 2 exposures x 3 evaluations (order = 1..12).
+	Control block at bottom puts control class in col 2 and CIP number in col 3; 4 unnamed Set 1-2 control rows are omitted.
+	Not processed: Primary Trait in Leaf Miner Fly.xls.
+	Not processed: Data_Dictionary.xls: codebook.
+	"
 
 	uri <- "doi:10.21223/P3/E6A7NG"
 	group <- "varieties_potato"
@@ -40,7 +39,6 @@ Adult females of L. huidobrensis use their ovipositor to make holes on the top a
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "pest_severity;reaction_",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -135,5 +133,5 @@ Adult females of L. huidobrensis use their ovipositor to make holes on the top a
 	rownames(d) <- NULL
 	rownames(dlong) <- NULL
 
-	carobiner::write_files(path, meta, d, long = dlong)
+	carobiner::write_files(path, meta, d, long = dlong, issues = issues, notes = notes)
 }

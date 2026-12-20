@@ -26,8 +26,7 @@ notes <- "
 	N2Africa focal adapt on-farm trials, 2015; plots 1/2/3 mapped to n2africa, own_legume, control (per variable_definitions).
 	trial_id uses farm_id_correction when present (farm_id is often NOT_KNOWN); plots with neither grain nor seed dropped as unplanted.
 	One Uganda row with Ethiopian coordinates (7.7, 37.0) set to NA coordinates; one NA-country row at (-3.3, 37.5) assigned to Tanzania.
-	MISSING
-	plot_area, fertilizer amounts (only type reported; N/P/K omitted), yield_moisture, and harvest_date are not reported.
+	Missing: plot_area, fertilizer amounts (only type reported; N/P/K omitted), yield_moisture, and harvest_date are not reported.
 "
 
 	uri <- "doi:10.25502/ejjm-hq60"

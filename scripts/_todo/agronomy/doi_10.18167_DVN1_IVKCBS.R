@@ -40,10 +40,8 @@ This dataset provide data for calibration and evaluation of the model Stics in t
 	NPK 11-22-16 P2O5/K2O converted to elemental P and K; N/P/K_organic derived from manure DM and nutrient percentages; grain_N from uptake / yield.
 	Sowing spanned two days per season, so planting_date is recorded at year-month precision; pre-sowing residues joined from DataResidues.
 	Long table holds periodic vegetative biomass/crop_N, periodic profile soil water/mineral N, and pre-sowing soil moisture/mineral N profiles.
-	MISSING
-	yield_moisture (grain moisture basis not stated).
-	NOT PROCESSED
-	Fertilization: manure Ca, Mg, C, OM, and %DM columns.
+	Missing: yield_moisture (grain moisture basis not stated).
+	Not processed: Fertilization: manure Ca, Mg, C, OM, and %DM columns.
 "
 
 	uri <- "doi:10.18167/DVN1/IVKCBS"

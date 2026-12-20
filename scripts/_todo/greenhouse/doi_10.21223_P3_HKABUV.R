@@ -1,26 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Greenhouse inoculations at CIP-Lima, May to November 2018. LB1 and LB2 are percent severity at 3 and 5 days after inoculation, stored in the long table (severity_scale = "0-100").
-# AUDPC in percent-days is divided by 100 to match the terminag fraction-days standard (0-150). rAUDPC is a decimal (two rows have 85 and 90, left as recorded). SAUDPC reaches 16.17 and is kept as late_blight_saudpc_.
-# The fieldbook has two identical Experiment columns; one is used. Genotype is an index within the accession (genotype_). Taxon full name is joined from Material_list into variety_type.
-# CIP-Lima coordinates (-12.078, -76.946, geo_from_source = FALSE) added from description.
-
-## ISSUES
-# Greenhouse variety screen. No yield, fertilizer, or field plot.
-# Two rAUDPC values are 85 and 90 (likely percentages instead of 0-1 proportions); left as recorded.
-
 ## NEW VARIABLES
 # genotype_: genotype index within an accession.
 # days_after_inoculation_: days after inoculation.
 # late_blight_saudpc_: SAUDPC column as recorded.
-
-## NOT PROCESSED
-# The second Experiment column duplicates the first.
-# Material-list taxon code, family, and genus. The full taxon name is variety_type.
-# Data_dictionary.xls: documentation or a codebook, not an observation table.
-
 
 carob_script <- function(path) {
 
@@ -29,6 +13,21 @@ Dataset for: Screening for resistance to late blight in Peruvian wild potato spe
 
 This data set includes information of late blight severity readings at 3 and 5 days after inoculation under greenhouse conditions, calculated values of Area Under Disease Progress Curve (AUDPC) and Relative Area Under Disease Progress Curve (rAUDPC)  from experiments carried out in CIP-Lima during May to November 2018. Vegetal material tested belonged to genotypes from wild potato landraces accessions hold in CIP's potato germplasm.
 "
+
+	issues <- "
+	Greenhouse variety screen. No yield, fertilizer, or field plot.
+	Two rAUDPC values are 85 and 90 (likely percentages instead of 0-1 proportions); left as recorded.
+	"
+
+	notes <- "
+	Greenhouse inoculations at CIP-Lima, May to November 2018. LB1 and LB2 are percent severity at 3 and 5 days after inoculation, stored in the long table (severity_scale = \"0-100\").
+	AUDPC in percent-days is divided by 100 to match the terminag fraction-days standard (0-150). rAUDPC is a decimal (two rows have 85 and 90, left as recorded). SAUDPC reaches 16.17 and is kept as late_blight_saudpc_.
+	The fieldbook has two identical Experiment columns; one is used. Genotype is an index within the accession (genotype_). Taxon full name is joined from Material_list into variety_type.
+	CIP-Lima coordinates (-12.078, -76.946, geo_from_source = FALSE) added from description.
+	Not processed: The second Experiment column duplicates the first.
+	Not processed: Material-list taxon code, family, and genus. The full taxon name is variety_type.
+	Not processed: Data_dictionary.xls: documentation or a codebook, not an observation table.
+	"
 
 	uri <- "doi:10.21223/P3/HKABUV"
 	group <- "varieties_potato"
@@ -42,7 +41,6 @@ This data set includes information of late blight severity readings at 3 and 5 d
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "AUDPC;rAUDPC",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -98,5 +96,5 @@ This data set includes information of late blight severity readings at 3 and 5 d
 	d <- merge(d, alias, by="variety", all.x=TRUE, sort=FALSE)
 	rownames(dlong) <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

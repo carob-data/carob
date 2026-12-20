@@ -1,30 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Confirm site name, maize variety, planting dates, and on_farm from Abang et al. (2021, doi:10.1111/jen.12827); IITA-Nkolbisson station coords used.
-# Dead_SB and Pupae are not assigned to a specific stemborer species, so they remain as plant-level columns on d.
-
 ## NEW VARIABLES
 # dead_stemborer: count of dead stemborer larvae per maize plant (unassigned to species)
 # lepidoptera_pupae: count of lepidopteran pupae per maize plant (unassigned to species)
 # coinfestation: co-infestation category on the plant (faw, sb, both, or none)
 # plant_part: maize plant part where the pest was found (leaf funnel, closed tassel, ear, or stem) in the long table
-
-## MISSING
-# hhid (field pest-monitoring survey without household units)
-
-## NOTES
-# Two-season (2017) maize pest-partitioning field study in Cameroon (4 blocks, Vegetative I through Senescence; Abang et al. 2021, doi:10.1111/jen.12827).
-# Two embedded Excel subtotal rows (Season = NA, rows 281 and 522) are removed, leaving 520 plant-level observations.
-# Six lepidopteran pest species counts stored in long table dd with plant_part.
-# Coordinates hard-coded to IITA-Cameroon Nkolbisson; CKAN coverage (3.87427, 11.462) not used as source GPS.
-
-## NOT PROCESSED
-# Total_SB: verified equal to sum of 5 stemborer species + Dead_SB + Pupae across all 520 rows (redundant).
-# FAW_P_A, SBP_A, BfP_A, ES_P_A, Mn_P_A, CL_P_A, SC_P_A: binary presence/absence flags redundant with the counts.
-# metadata.csv: column dictionary only.
-
 
 carob_script <- function(path) {
 
@@ -33,6 +14,22 @@ Spatiotemporal infestation of maize by FAW and stemborer in Cameroon
 
 Biological invasion is a global concern with species deployed out of native range, the most recent in Africa being the invasion by Fall armyworm (FAW) Spodoptera frugiperda J.E. Smith (Lepidoptera: Noctuidae). One of the most mentioned ecological consequences is the capacity of invaders to change native communities' structure. Busseola fusca Fuller (Lepidoptera: Noctuidae) has long been the most destructive pests of maize in Africa. Few or no studies have attempted to look at the interaction between FAW and native maize pests over a cropping cycle for sustainable management.
 "
+
+	issues <- "
+	Confirm site name, maize variety, planting dates, and on_farm from Abang et al. (2021, doi:10.1111/jen.12827); IITA-Nkolbisson station coords used.
+	Dead_SB and Pupae are not assigned to a specific stemborer species, so they remain as plant-level columns on d.
+	"
+
+	notes <- "
+	Missing: hhid (field pest-monitoring survey without household units)
+	Two-season (2017) maize pest-partitioning field study in Cameroon (4 blocks, Vegetative I through Senescence; Abang et al. 2021, doi:10.1111/jen.12827).
+	Two embedded Excel subtotal rows (Season = NA, rows 281 and 522) are removed, leaving 520 plant-level observations.
+	Six lepidopteran pest species counts stored in long table dd with plant_part.
+	Coordinates hard-coded to IITA-Cameroon Nkolbisson; CKAN coverage (3.87427, 11.462) not used as source GPS.
+	Not processed: Total_SB: verified equal to sum of 5 stemborer species + Dead_SB + Pupae across all 520 rows (redundant).
+	Not processed: FAW_P_A, SBP_A, BfP_A, ES_P_A, Mn_P_A, CL_P_A, SC_P_A: binary presence/absence flags redundant with the counts.
+	Not processed: metadata.csv: column dictionary only.
+	"
 
 	uri <- "doi:10.25502/4wdn-e812/d"
 	group <- "pest_disease"
@@ -112,5 +109,5 @@ Biological invasion is a global concern with species deployed out of native rang
 		make_pest("Sesamia calamistis", r$Sc_Larvae, part_sb)
 	)
 
-	carobiner::write_files(path, meta, d, long=dd)
+	carobiner::write_files(path, meta, d, long=dd, issues = issues, notes = notes)
 }

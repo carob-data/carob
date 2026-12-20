@@ -22,10 +22,8 @@ Yield and agronomic trait assessment
 	Multi-year groundnut reference-collection trials (WW/WS, 2008-2013) at ICRISAT Patancheru (non-SC sheets) and Sadore, Niger (SC sheets).
 	Assigned station coordinates for Patancheru (17.511, 78.275) and Sadore (13.237, 2.281; geo_from_source = FALSE, geo_uncertainty = 2000 m).
 	Pod and haulm g/m2 * 10 -> kg/ha (DW sheets to dmy_residue/yield_moisture = 0, others to fwy_residue); skipped old-wrong/2m2 columns; ~590 NA pod yields and 0 plant_density kept.
-	MISSING
-	N_fertilizer, P_fertilizer, K_fertilizer, harvest_date; yield_moisture on non-DW sheets.
-	NOT PROCESSED
-	Right-hand/lower genotype-mean blocks; old-wrong, weight/2m2, and g/plot columns; 2013-14 ambiguous No of plants and SS pod/seed counts; layout indexes.
+	Missing: N_fertilizer, P_fertilizer, K_fertilizer, harvest_date; yield_moisture on non-DW sheets.
+	Not processed: Right-hand/lower genotype-mean blocks; old-wrong, weight/2m2, and g/plot columns; 2013-14 ambiguous No of plants and SS pod/seed counts; layout indexes.
 "
 
 	uri <- "doi:10.21421/D2/BQV1XO"
@@ -40,7 +38,6 @@ Yield and agronomic trait assessment
 		data_type = "experiment",
 		treatment_vars = "variety;irrigated",
 		response_vars = "yield;dmy_residue;fwy_residue;shelling_percentage;flowering_days;maturity_days",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",

@@ -29,10 +29,8 @@ Intercropping with legumes has attracted much attention worldwide, regarded as a
 	Repeated monoculture controls within the same trial are deduplicated; fresh stem yields (t/ha * 1000) reach 192.9 t/ha and dual-line row spacing reaches 360 cm (legitimate).
 	Converted Initial_soil_C (g/kg -> %), Row_Distance (m -> cm); assigned approximate coordinates to all 36 locations (geo_from_source = FALSE, geo_uncertainty = 15000 m).
 	Records are treatment means (with rep_n and yield_sd); country names standardized (South-Africa -> South Africa, Reunion -> Réunion).
-	MISSING
-	P_fertilizer, K_fertilizer, yield_moisture, harvest_date; planting_date on 10 rows with Year = NA.
-	NOT PROCESSED
-	DB_VF.csv: derived meta-analysis indices (I_*, Ratio_PDS, Rec_*); redundant grouping columns; Row_Arr (Excel time-corrupted ratio strings).
+	Missing: P_fertilizer, K_fertilizer, yield_moisture, harvest_date; planting_date on 10 rows with Year = NA.
+	Not processed: DB_VF.csv: derived meta-analysis indices (I_*, Ratio_PDS, Rec_*); redundant grouping columns; Row_Arr (Excel time-corrupted ratio strings).
 "
 
 	uri <- "doi:10.18167/DVN1/RR8FQX"

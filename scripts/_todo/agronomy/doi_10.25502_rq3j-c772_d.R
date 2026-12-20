@@ -23,10 +23,8 @@ notes <- "
 	2015 elite yam clones (D. alata -> purple yam, D. rotundata -> yam) crossed with sett portion (head, middle, bottom) at IITA Ibadan.
 	Individual plant observations (Plant_NO) kept unaggregated; monthly virus and anthracnose scores (Sep-Nov 2015, incl. NG/JG codes) stored in long.
 	Planting dates parsed as m/d/y (8/21/2015 confirms order); IITA Ibadan coordinates (7.4918, 3.9087; geo_from_source = FALSE, geo_uncertainty = 2000 m) assigned.
-	MISSING
-	yield, fertilizer, and irrigated are not reported.
-	NOT PROCESSED
-	Mean_virus_sev, Mean_Anthrc_sev (means of monthly scores), ID, data-dictionary.csv, trailing empty columns.
+	Missing: yield, fertilizer, and irrigated are not reported.
+	Not processed: Mean_virus_sev, Mean_Anthrc_sev (means of monthly scores), ID, data-dictionary.csv, trailing empty columns.
 "
 
 	uri <- "doi:10.25502/rq3j-c772/d"
@@ -45,8 +43,7 @@ notes <- "
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 70,
-		carob_effort = 0,
-		notes = NA
+		carob_effort = 0
 	)
 
 	f1 <- ff[basename(ff) %in% c(

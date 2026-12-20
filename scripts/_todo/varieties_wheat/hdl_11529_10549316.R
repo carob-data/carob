@@ -1,37 +1,35 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# CIMMYT BNI spring wheat (T3BL.3NsbS translocation from Leymus racemosus) yield, grain quality, and soil mineral N trials across 3 stations in Mexico (El Batán 2023-2025, Obregón 2023/24-2024/25, Toluca 2023-2025; 168 plots per site-year = 1344 plots).
-# Each site-year has Exp 1 (144 plots, ammonium sulfate at 0, 75, 150, 225 kg N/ha) and Exp 2 (24 plots, ammonium sulfate + DMPP nitrification inhibitor at 0, 75, 150, 225 kg N/ha); N rate, fertilizer type/dates, sowing/harvest dates, soil pH/texture, and 0-15 cm soil NO3/NH4 time series come from the SOIL_N_DATA sheets (Exp 2 plots "1R"-"24R" match Yield/Quality plots 1-24).
-# Grain yield (kg/ha) is Grain weight (g/plot) / plot_area * 10 (El Batán 6.0 m2, Obregón 6.4 m2, Toluca 6.08 m2); harvest_index (%) is 100 * grain_dry / (stem_dry + grain_dry) from 100-stem dry weights.
-# Grain protein (%, DA7200 / 12.5% moisture basis), grain N (% -> mg/g, * 10), thousand kernel weight (seed_weight, g), and test weight (grain_test_weight, kg/hl) come from the 12 completed QUALITY sheets (El Batán 2025 and Toluca 2025 quality analyses are ongoing until May 2026).
-# Station coordinates (El Batán, CENEB Obregón, CIMMYT Toluca) are imputed with geo_uncertainty = 1000 m and geo_from_source = FALSE; split fertilizer_date strings are parsed from the SOIL_N_DATA headers.
-
-## ISSUES
-# El Batán 2023 SOIL_N_DATA omits exact sowing and harvest dates (planting_date set to "2023-05", matching 16-17 May baseline soil/fertilizer dates).
-# El Batán 2025 and Toluca 2025 grain quality analyses are ongoing until May 2026 (NA for grain_protein, grain_N, seed_weight, grain_test_weight).
-# Toluca 2025 SOIL_N_DATA has "N", "analysis", and "ongoing" placeholders in late-season NO3/NH4 columns (recoded to NA) and one likely typo in 100-stem grain dry weight (989 g vs 104 g fresh); Obregón 2023 uses "." and Obregón 2024 test weight uses "-" for missing values.
-# Post-fertilization topsoil mineral N peaks and blank-corrected negatives sit outside terminag bounds (soil_NO3 -0.93 to 341 mg/kg; soil_NH4 -19.5 to 642 mg/kg); kept as reported.
-# S_fertilizer from ammonium sulfate (DAS, 24% S) is not reported in the workbooks and is omitted (N_fertilizer and fertilizer_type recorded).
-
 ## NEW VARIABLES
 # grain_test_weight: grain test (hectoliter) weight, kg/hl
-
-## MISSING
-# yield_moisture, irrigated, P_fertilizer, K_fertilizer: not reported in the workbooks.
-
-## NOT PROCESSED
-# 100-stem fresh/dry weights individually (used to derive harvest_index; stem density per ha is not reported).
-# SKCS grain hardness index/class/distribution, glutenin allele scores (Glu-A1..D3, 1B/1R), Dumas duplicate N/protein columns in Obregón 2024.
-# leaf_NO3 (ppm nitrate) and PNR (potential nitrification rate) in SOIL_N_DATA sheets.
-# Data Dictionary_Yield_Trial+_El Batan_2023.xlsx: codebook, not an observation table.
 
 carob_script <- function(path) {
 
 "
 Grain Yield and Grain Protein data of CIMMYT Elite Spring Wheat lines with the BNI short arm translocation (T3BL.3NsbS) from Leymus racemosus.
 "
+
+	issues <- "
+	El Batán 2023 SOIL_N_DATA omits exact sowing and harvest dates (planting_date set to \"2023-05\", matching 16-17 May baseline soil/fertilizer dates).
+	El Batán 2025 and Toluca 2025 grain quality analyses are ongoing until May 2026 (NA for grain_protein, grain_N, seed_weight, grain_test_weight).
+	Toluca 2025 SOIL_N_DATA has \"N\", \"analysis\", and \"ongoing\" placeholders in late-season NO3/NH4 columns (recoded to NA) and one likely typo in 100-stem grain dry weight (989 g vs 104 g fresh); Obregón 2023 uses \".\" and Obregón 2024 test weight uses \"-\" for missing values.
+	Post-fertilization topsoil mineral N peaks and blank-corrected negatives sit outside terminag bounds (soil_NO3 -0.93 to 341 mg/kg; soil_NH4 -19.5 to 642 mg/kg); kept as reported.
+	S_fertilizer from ammonium sulfate (DAS, 24% S) is not reported in the workbooks and is omitted (N_fertilizer and fertilizer_type recorded).
+	"
+
+	notes <- "
+	CIMMYT BNI spring wheat (T3BL.3NsbS translocation from Leymus racemosus) yield, grain quality, and soil mineral N trials across 3 stations in Mexico (El Batán 2023-2025, Obregón 2023/24-2024/25, Toluca 2023-2025; 168 plots per site-year = 1344 plots).
+	Each site-year has Exp 1 (144 plots, ammonium sulfate at 0, 75, 150, 225 kg N/ha) and Exp 2 (24 plots, ammonium sulfate + DMPP nitrification inhibitor at 0, 75, 150, 225 kg N/ha); N rate, fertilizer type/dates, sowing/harvest dates, soil pH/texture, and 0-15 cm soil NO3/NH4 time series come from the SOIL_N_DATA sheets (Exp 2 plots \"1R\"-\"24R\" match Yield/Quality plots 1-24).
+	Grain yield (kg/ha) is Grain weight (g/plot) / plot_area * 10 (El Batán 6.0 m2, Obregón 6.4 m2, Toluca 6.08 m2); harvest_index (%) is 100 * grain_dry / (stem_dry + grain_dry) from 100-stem dry weights.
+	Grain protein (%, DA7200 / 12.5% moisture basis), grain N (% -> mg/g, * 10), thousand kernel weight (seed_weight, g), and test weight (grain_test_weight, kg/hl) come from the 12 completed QUALITY sheets (El Batán 2025 and Toluca 2025 quality analyses are ongoing until May 2026).
+	Station coordinates (El Batán, CENEB Obregón, CIMMYT Toluca) are imputed with geo_uncertainty = 1000 m and geo_from_source = FALSE; split fertilizer_date strings are parsed from the SOIL_N_DATA headers.
+	Missing: yield_moisture, irrigated, P_fertilizer, K_fertilizer: not reported in the workbooks.
+	Not processed: 100-stem fresh/dry weights individually (used to derive harvest_index; stem density per ha is not reported).
+	Not processed: SKCS grain hardness index/class/distribution, glutenin allele scores (Glu-A1..D3, 1B/1R), Dumas duplicate N/protein columns in Obregón 2024.
+	Not processed: leaf_NO3 (ppm nitrate) and PNR (potential nitrification rate) in SOIL_N_DATA sheets.
+	Not processed: Data Dictionary_Yield_Trial+_El Batan_2023.xlsx: codebook, not an observation table.
+	"
 
 	uri <- "hdl:11529/10549316"
 	group <- "varieties_wheat"
@@ -369,5 +367,5 @@ Grain Yield and Grain Protein data of CIMMYT Elite Spring Wheat lines with the B
 	d$year <- NULL
 	d$exp <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

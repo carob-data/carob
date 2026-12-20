@@ -1,22 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Two blocks in sheet Solid: 319 clones and a shifted control-variety block at the bottom (parsed separately).
-# Unnamed Set 1-2 control rows (no CIP number or cultivar name) and AVG / closing Dry Matter % summary columns are omitted.
-
-## ISSUES
-# No site names or coordinates linked to lowland/highland environments.
-# No yield, fertilizer, irrigation, planting/harvest dates, or row spacing to compute plot area.
-
-## NOT PROCESSED
-# Primary Trait, AVG columns, and closing Dry Matter % summary column in Solid.xls.
-# Data_Dictionary.xls: codebook.
-
 ## NEW VARIABLES
 # environment_: lowland winter, lowland spring, highland dry, or highland rain.
 # check_role_: control class on the check block (High or Low).
-
 
 carob_script <- function(path) {
 
@@ -26,6 +13,18 @@ Dataset for: Standard Evaluation Trial  to Assessing solid content of tuber
 The primary objective of evaluating post-harvest traits is to obtain information about the potential or aptitude of intermediate and advanced clones for diverse end-uses, ranging from fresh consumption to processed products. The interpretation of these evaluations provides important information to guide potato breeding and selection programs, as well as for the recommendation of varieties for specific uses. Therefore, CIP has adopted standard procedures for determining: specific gravity and dry matter content.
 These procedures serve for the evaluation of advanced clonal selections and may be adapted for the determination of parental value for post-harvest parameters. The experimental design is an RCBD with at least two replications. Each plot consists of 2 rows with 10 plants/row. Cultural management of the experimental area should be like that practiced locally for commercial potato production and/or as required for each experimental site. Assessing the solid content of tuber were conducted for 319 clones in 6 sets. The dry matter content and specific gravity were evaluated in 2 different environments: Lowland tropic (winter or spring) and highland tropic (dry or rain).
 "
+
+	issues <- "
+	No site names or coordinates linked to lowland/highland environments.
+	No yield, fertilizer, irrigation, planting/harvest dates, or row spacing to compute plot area.
+	"
+
+	notes <- "
+	Two blocks in sheet Solid: 319 clones and a shifted control-variety block at the bottom (parsed separately).
+	Unnamed Set 1-2 control rows (no CIP number or cultivar name) and AVG / closing Dry Matter % summary columns are omitted.
+	Not processed: Primary Trait, AVG columns, and closing Dry Matter % summary column in Solid.xls.
+	Not processed: Data_Dictionary.xls: codebook.
+	"
 
 	uri <- "doi:10.21223/P3/H3BHDR"
 	group <- "varieties_potato"
@@ -39,7 +38,6 @@ These procedures serve for the evaluation of advanced clonal selections and may 
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield_moisture;specific_gravity",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -108,5 +106,5 @@ These procedures serve for the evaluation of advanced clonal selections and may 
 	d <- d[!(is.na(d$yield_moisture) & is.na(d$specific_gravity)), ]
 	rownames(d) <- NULL
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

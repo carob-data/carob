@@ -36,11 +36,9 @@ The dataset contains experimental data on cereal-legume intercropping from four 
 	Wide yield/dmy_total use final/maximum mafruit and masec_n (* 1000 -> kg/ha); biomass/soil-water-only units have NA yield.
 	Long table holds 5-layer initial STICS soil profiles plus time-series canopy height (including < 10 cm early readings), LAI, biomass, N, and soil water.
 	Daily weather passed via wth (srad MJ/m2 -> kJ/m2, vapr mbar = hPa) with site coordinates from Site_location.
-	MISSING
-	P_fertilizer, K_fertilizer, yield_moisture.
-	NOT PROCESSED
-	Soil: albedo, CsurNsol; Crop management: orientrang, profmes, Crespc, CsurNres, Nminres, eaures, profres.
-	Crop_and_soil_measurements: ilaxs, idrps, QNrac, QNrac_sd, CNgrain_sd; Weather: CO2_content; Table_description, readme.txt.
+	Missing: P_fertilizer, K_fertilizer, yield_moisture.
+	Not processed: Soil: albedo, CsurNsol; Crop management: orientrang, profmes, Crespc, CsurNres, Nminres, eaures, profres.
+	Not processed: Crop_and_soil_measurements: ilaxs, idrps, QNrac, QNrac_sd, CNgrain_sd; Weather: CO2_content; Table_description, readme.txt.
 "
 
 	uri <- "doi:10.18167/DVN1/MMJPKW"

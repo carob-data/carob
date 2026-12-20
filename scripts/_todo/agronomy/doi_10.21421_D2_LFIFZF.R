@@ -22,10 +22,8 @@ This data set contain replicated observations on PGP capabilities of five strain
 	Assigned ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m).
 	Grain, stover, and total dry matter converted t/ha -> kg/ha (dry basis, yield_moisture = 0); 30/60 DAS growth and flowering/harvest 0-15 cm soil stored in long.
 	Plot numbers differ across sheets, so tables are linked by treatment and replication; harvest soil docx typo (flowering stage) resolved from filename.
-	MISSING
-	N_fertilizer, P_fertilizer, K_fertilizer, harvest_date, irrigated, soil_P_method, plant_density.
-	NOT PROCESSED
-	Treatment no, inconsistent secondary Plot no, lab Code no; per-plant dry/fresh weights at 30 DAS, 60 DAS, and harvest (no plant_density to convert to kg/ha).
+	Missing: N_fertilizer, P_fertilizer, K_fertilizer, harvest_date, irrigated, soil_P_method, plant_density.
+	Not processed: Treatment no, inconsistent secondary Plot no, lab Code no; per-plant dry/fresh weights at 30 DAS, 60 DAS, and harvest (no plant_density to convert to kg/ha).
 "
 
 	uri <- "doi:10.21421/D2/LFIFZF"
@@ -40,7 +38,6 @@ This data set contain replicated observations on PGP capabilities of five strain
 		data_type = "experiment",
 		treatment_vars = "inoculant;inoculated",
 		response_vars = "yield;dmy_residue;dmy_total;nodule_plant;plant_height",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",

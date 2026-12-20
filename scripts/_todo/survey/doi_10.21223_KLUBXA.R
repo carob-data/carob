@@ -1,19 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Rows are Encuesta Productores - La Libertad - Junin - Huancavelica - COVID-19.xlsx.
-# The dictionary maps P_01 to the interview date and P_03 to gender (Masculino, Femenino), stored as male/female.
-# Other P_ columns are mapped only when the dictionary description contains distrito, provincia, departamento, latitud, or longitud.
-# Country Peru is in the dataset description. Respondent names are not copied.
-
-## ISSUES
-# No yield in the columns mapped here.
-# write_files: ; geo_from_source, latitude, longitude.
-
-## NOT PROCESSED
-# Questionnaire items whose dictionary description is not a place, a coordinate, the interview date, or gender.
-
 carob_script <- function(path) {
 
 "
@@ -21,6 +8,19 @@ Dataset for: Health crisis and quarantine measures in Peru: Effects on livelihoo
 
 International Potato Center (CIP) and partners collaborated to develop strategies to improve welfare and nutrition of Andean potato producers in La Libertad, Juinin and Huancavelica. COVID-19 pandemic affected those interventions and there was a need to understand the project implication of COVID-19 measurements in production, consumption and commercialization of potatoes in those settings. A representative household survey  to Andean potato producers was conducted from June to July 2020. The sample size includes 214 households located in Andean communities from 8 provinces and 3 Departments.  The survey covered the four major domains: food security, labor availability, farm system resilience, and agricultural systems connectivity.
 "
+
+	issues <- "
+	No yield in the columns mapped here.
+	write_files: ; geo_from_source, latitude, longitude.
+	"
+
+	notes <- "
+	Rows are Encuesta Productores - La Libertad - Junin - Huancavelica - COVID-19.xlsx.
+	The dictionary maps P_01 to the interview date and P_03 to gender (Masculino, Femenino), stored as male/female.
+	Other P_ columns are mapped only when the dictionary description contains distrito, provincia, departamento, latitud, or longitud.
+	Country Peru is in the dataset description. Respondent names are not copied.
+	Not processed: Questionnaire items whose dictionary description is not a place, a coordinate, the interview date, or gender.
+	"
 
 	uri <- "doi:10.21223/KLUBXA"
 	group <- "survey"
@@ -34,7 +34,6 @@ International Potato Center (CIP) and partners collaborated to develop strategie
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "none",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -109,5 +108,5 @@ International Potato Center (CIP) and partners collaborated to develop strategie
 		}
 		d$geo_from_source <- FALSE
 	}
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

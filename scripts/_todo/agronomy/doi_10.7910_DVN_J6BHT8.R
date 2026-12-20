@@ -13,11 +13,9 @@ carob_script <- function(path) {
 	On-farm Zai and fertilizer microdosing trials on maize, millet, and sorghum in Kassena Nankana and Bongo, Upper East, Ghana.
 	Fodder and total biomass (fresh/dry unstated) mapped to y_residue and y_total; harvested plants/ha mapped to plant_density.
 	Community centroids assigned for Nyangua, Gia, and Samboligo (geo_from_source = FALSE); description mentions other districts not in Data.csv.
-	MISSING
-	Microdosing fertilizer rates (N/P/K left NA where fertilizer_used = TRUE), planting/harvest dates, irrigation, and yield moisture not reported.
-	NOT PROCESSED
-	PLNTHSD, NCOB, NPAN, and COBPAWT: per-plot counts/weights without plot area.
-	Community CSV files (Maize-Gia.csv etc.): repeat the same trials without units (Data.csv is the compiled table with Codebook.csv).
+	Missing: Microdosing fertilizer rates (N/P/K left NA where fertilizer_used = TRUE), planting/harvest dates, irrigation, and yield moisture not reported.
+	Not processed: PLNTHSD, NCOB, NPAN, and COBPAWT: per-plot counts/weights without plot area.
+	Not processed: Community CSV files (Maize-Gia.csv etc.): repeat the same trials without units (Data.csv is the compiled table with Codebook.csv).
 "
 
 	uri <- "doi:10.7910/DVN/J6BHT8"

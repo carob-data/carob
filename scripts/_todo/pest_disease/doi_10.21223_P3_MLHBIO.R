@@ -1,11 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Two DMS longitudes invalid (minutes/seconds >= 60): Piura "80°80'99\"" (5 rows) and Moquegua/Tacna "70°49'97\"" (4 rows); corrected, geo_from_source = FALSE on those 9 rows.
-# In 15 rows leafminer_adults exceeds L. sativae + L. huidobrensis; in 17 rows parasitoid_adults differs from taxon sum; totals and per-taxon counts kept.
-# Tmin and Tmax are site/season temperatures attached to each survey row, not a daily weather series.
-
 ## NEW VARIABLES
 # leafminer_adults: count of leafminer fly adults emerging from the ~30-leaflet field sample
 # parasitoid_adults: count of parasitoid adults emerging from the sample
@@ -15,18 +10,6 @@
 ## NEW VALUES
 # season: winter, autumn (Peruvian coastal cropping seasons)
 
-## NOTES
-# Field survey of leafminer flies and parasitoids across 459 fields in 10 coastal regions of Peru (Mujica & Kroschel 2011, doi:10.1603/EN10170).
-# Winter Jul-Aug 2003 (243 fields); autumn Apr-May 2004 (216 fields). Trailing Excel summary rows dropped.
-# Foliar damage in pest_severity (1-4 scale); per-taxon counts for 2 leafminers and 61 parasitoids in long.
-# Crop names standardized to terminag (bean->common bean, alfalfa->lucerne, etc.). DMS lack hemisphere; all Peruvian coast (S, W).
-
-## NOT PROCESSED
-# 1.1_dictionary.xls codebook.
-# Crop (Family plant); foliar damage text label (1-to-1 with pest_severity code).
-# Total (LMF + Par + Pupae) sum column.
-
-
 carob_script <- function(path) {
 
 "
@@ -34,6 +17,22 @@ Replication data for: Leafminer fly (Diptera: Agromyzidae) Occurrence, Distribut
 
 Surveys to study the occurrence and distribution of leafminer fly and their associated parasitoids were conducted in the winter, from July to August 2003, and autumn cropping season, from April to May 2004, in ten agricultural production regions along the Peruvian coast from Tumbes (0º01´11' S) in the north of Peru to Tacna (18°21'05' S) in the south in a total of 29 provinces. In the different regions the production of field and vegetable crops as host plants of leafminer flies are not equally important, hence the sample size varied in each region. The survey did not take into account the different plant-protection measures and pesticide applications by farmers and therefore does not reflect undisturbed herbivore-parasitoid relationships. On average, 30 leafminer fly-infested leaves were randomly collected from each field sampled, covering a total of 459 fields, with 243 and 216 fields in the winter and autumn cropping season, respectively. During the daily surveys, the leaf samples collected were immediately stored in paper bags and afterwards transferred onto damp paper towels into plastic containers (15x25x10 cm) to avoid drying of the leaves. Leaf layers were separated with dry paper towels and all towels were changed at 2-day intervals for the following 6 days. Boxes were closed with a lid containing muslin windows (20x12 cm) for ventilation and kept at temperatures of 20ºC. After 7 to 10 days pupae were collected from the boxes and stored in plastic Petri dishes until adults of either leafminer flies or endoparasitoids hatched. Leaves were returned to the container to identify the ectoparastoids. Specimens were identified using conventional taxonomic keys and reference collections. Infested fields were registered based on visual assessment of presence or ausence of leafminer foliar damage. In each field, the infestation intensity was estimated by using a rating scale of four levels of leaf damage: no infestation (0%), low (1-25%), middle (26-50%) and high (> 50%) leaf infestation. These parameters were calculated in 30 plants randomly selected per field.
 "
+
+	issues <- "
+	Two DMS longitudes invalid (minutes/seconds >= 60): Piura \"80°80'99\\\"\" (5 rows) and Moquegua/Tacna \"70°49'97\\\"\" (4 rows); corrected, geo_from_source = FALSE on those 9 rows.
+	In 15 rows leafminer_adults exceeds L. sativae + L. huidobrensis; in 17 rows parasitoid_adults differs from taxon sum; totals and per-taxon counts kept.
+	Tmin and Tmax are site/season temperatures attached to each survey row, not a daily weather series.
+	"
+
+	notes <- "
+	Field survey of leafminer flies and parasitoids across 459 fields in 10 coastal regions of Peru (Mujica & Kroschel 2011, doi:10.1603/EN10170).
+	Winter Jul-Aug 2003 (243 fields); autumn Apr-May 2004 (216 fields). Trailing Excel summary rows dropped.
+	Foliar damage in pest_severity (1-4 scale); per-taxon counts for 2 leafminers and 61 parasitoids in long.
+	Crop names standardized to terminag (bean->common bean, alfalfa->lucerne, etc.). DMS lack hemisphere; all Peruvian coast (S, W).
+	Not processed: 1.1_dictionary.xls codebook.
+	Not processed: Crop (Family plant); foliar damage text label (1-to-1 with pest_severity code).
+	Not processed: Total (LMF + Par + Pupae) sum column.
+	"
 
 	uri <- "doi:10.21223/P3/MLHBIO"
 	group <- "pest_disease"
@@ -47,7 +46,6 @@ Surveys to study the occurrence and distribution of leafminer fly and their asso
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "pest_severity;insect_abundance",
-		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
@@ -128,5 +126,5 @@ Surveys to study the occurrence and distribution of leafminer fly and their asso
 	}))
 	rownames(dlong) <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

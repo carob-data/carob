@@ -24,11 +24,9 @@ The AgriecoH (Agro-equipment and low Herbicide innovation) project, an Ecophyto 
 	NPK 15-10-24 and 15-8-22 P/K columns are P2O5/K2O and converted to elemental P (/ 2.29) and K (/ 1.2051).
 	Herbicide products in ITK.xlsx are mapped to active ingredients; baseline 0-30 cm soil (2017-09-18) is attached to all plots.
 	Long table holds repeated weed, species (EPPO -> scientific name), and cowpea cover; daily weather srad converted MJ/m2 to kJ/m2.
-	MISSING
-	yield_moisture; rep (P2 and P5 are both Tref with no explicit replicate column).
-	NOT PROCESSED
-	Observation.xlsx: IFTH_tot_cycle, Weeding_manual_number_tot_cycle (all 0), *_Weeding (sum of Weed + CC), Bordure/Chemins, soil_AWC_mm, soil_CN_dm_ratio.
-	ITK.xlsx: commercial herbicide product volumes (no ai concentration); sowing_nb_row_in_IR.
+	Missing: yield_moisture; rep (P2 and P5 are both Tref with no explicit replicate column).
+	Not processed: Observation.xlsx: IFTH_tot_cycle, Weeding_manual_number_tot_cycle (all 0), *_Weeding (sum of Weed + CC), Bordure/Chemins, soil_AWC_mm, soil_CN_dm_ratio.
+	Not processed: ITK.xlsx: commercial herbicide product volumes (no ai concentration); sowing_nb_row_in_IR.
 "
 
 	uri <- "doi:10.18167/DVN1/0LKVJU"

@@ -14,8 +14,7 @@ Farmers' participatory researcher-managed long-term trials of aman rice in Malda
 	Standard workbooks: air-dry yield t/ha x 1000 -> kg/ha; P2O5 / 2.29, K2O / 1.2051; irrigation ha-cm x 10 -> mm; daily rainfall in wth.
 	Manikchak 2017 uses non-standard layout (yield q/ha x 100 -> kg/ha; auto-incremented fertilizer grades omitted).
 	Row spacing < 1, negative anthesis/maturity DAS (Excel date artifacts), and harvest dates after 2018-06-05 set NA; Malda/Manikchak centroids assigned (geo_from_source = FALSE).
-	NOT PROCESSED
-	Ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, fertilizer product names, farmer names, and ZnSO4.kg.ha (hydrate unstated).
+	Not processed: Ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, fertilizer product names, farmer names, and ZnSO4.kg.ha (hydrate unstated).
 "
 
 	uri <- "hdl:11529/10547962"

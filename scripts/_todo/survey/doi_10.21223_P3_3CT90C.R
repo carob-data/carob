@@ -1,27 +1,12 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Field trials and farmer plots of seed degeneration in Ecuador. Tuber weight in the harvest file is g per plant (dictionary), so it is not stored as yield in kg/ha.
-# Harvest plants are averaged. Tuber counts and weight are means per plant, and the 0/1 symptom columns are the proportion of plants. ELISA and aphid rows are not plant records.
-# Coordinates, altitude, and planting and harvest dates come from Locations_Data. Virus columns are DAS-ELISA incidence coded 0 or 1.
-# Weather Temp is degrees C. The dictionary describes rain as cubic millimeters per hour and also labels the unit m3. The number is kept as recorded and is not stored as precipitation in mm. HR has no unit in the dictionary.
-
-## ISSUES
-# No fertilizer rates. Plot area in the description is 49 m2, and plants per plot are not in the harvest file, so g/plant was not converted to kg/ha.
-# write_files: missing carob_contributor, hhid. unknown variables: seed_management_, cycle_, plot_manager_, tuber_number_, tuber_weight_g_, the tuber-symptom columns, the virus columns, aphid_count_, humidity_, rain_recorded_.
-
-## NOT PROCESSED
-# None of the measurement sheets were dropped. The dictionary workbook is documentation.
-# Dictionary_Potato_seed_degeneration_in_Ecuador.xls: documentation or a codebook, not an observation table.
-
 ## NEW VARIABLES
 # seed_management_: positive selection, roguing, or random selection.
 # tuber_weight_g_, tuber_number_: mean grams and tubers per plant.
 # Harvest symptom columns are the proportion of plants. Virus columns stay 0/1 as recorded.
 # aphid_count_: aphids in the trap.
 # humidity_, rain_recorded_: weather columns whose units are not stated as percent and mm.
-
 
 carob_script <- function(path) {
 
@@ -30,6 +15,20 @@ Dataset for: Potato seed degeneration in Ecuador
 
 Vegetative multiplication of potato in the field can lead to an accumulation of pest and pathogens such as fungi, bacteria and mainly virus in the seed over successive cycles of reproduction. This process is known as seed degeneration, where the main vectors for virus infection and transmission are aphids. This study was carried out to evaluate the rate of seed degeneration in two potato cultivars, at different altitudes and considering the use of different on-farm seed management options in the Ecuadorian Andes with the aim to support the promotion of an integrated seed health strategy. The study involved the cultivars INIAP-Fripapa and Superchola (susceptible and resistant to degeneration, respectively, according to farmers' perceptions). The field trials were carried out at three altitudes ( 3400 masl) during 3 cropping cycles of successive vegetative reproduction. Twelve plots of 49 m2 were planted each year; 2 plots of each cultivar at each altitude/site, in which 3 types of seed management were carried out: positive selection, roguing and random selection. We evaluated: (1) virus incidence (PVX, PVY, PVS, PLRV, APLV and APMoV) in plants at emergence, flowering and in tubers using the DAS-ELISA; (2) abundance of aphids; (3) incidence and severity of pest damage and diseases in tubers; and (4) tuber yield. Similar data were taken from 10 farmers' fields, and separate trials were done to estimate the efficiency of auto-infection (percentage of infected progeny tubers from an infected mother tuber) of PVY at the three altitudes.
 "
+
+	issues <- "
+	No fertilizer rates. Plot area in the description is 49 m2, and plants per plot are not in the harvest file, so g/plant was not converted to kg/ha.
+	write_files: missing carob_contributor, hhid. unknown variables: seed_management_, cycle_, plot_manager_, tuber_number_, tuber_weight_g_, the tuber-symptom columns, the virus columns, aphid_count_, humidity_, rain_recorded_.
+	"
+
+	notes <- "
+	Field trials and farmer plots of seed degeneration in Ecuador. Tuber weight in the harvest file is g per plant (dictionary), so it is not stored as yield in kg/ha.
+	Harvest plants are averaged. Tuber counts and weight are means per plant, and the 0/1 symptom columns are the proportion of plants. ELISA and aphid rows are not plant records.
+	Coordinates, altitude, and planting and harvest dates come from Locations_Data. Virus columns are DAS-ELISA incidence coded 0 or 1.
+	Weather Temp is degrees C. The dictionary describes rain as cubic millimeters per hour and also labels the unit m3. The number is kept as recorded and is not stored as precipitation in mm. HR has no unit in the dictionary.
+	Not processed: None of the measurement sheets were dropped. The dictionary workbook is documentation.
+	Not processed: Dictionary_Potato_seed_degeneration_in_Ecuador.xls: documentation or a codebook, not an observation table.
+	"
 
 	uri <- "doi:10.21223/P3/3CT90C"
 	group <- "survey"
@@ -43,7 +42,6 @@ Vegetative multiplication of potato in the field can lead to an accumulation of 
 		data_type = "experiment",
 		treatment_vars = "variety;seed_management_",
 		response_vars = "tuber_weight_g_",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -238,5 +236,5 @@ Vegetative multiplication of potato in the field can lead to an accumulation of 
 	)
 	wth <- wth[!is.na(wth$date), ]
 
-	carobiner::write_files(path, meta, d, wth=wth)
+	carobiner::write_files(path, meta, d, wth=wth, issues = issues, notes = notes)
 }

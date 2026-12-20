@@ -1,30 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# USAID ERAAL / IITA-NARO 2022 annual outcome survey, Uganda (n = 531 households, interviewed Aug-Oct 2022).
-# Uses the same KoboToolbox instrument as 2024 ERAAL (doi:10.25502/1bst-0536/d): areas in acres (x 0.4046863 -> ha), harvests in kg.
-# CSV has duplicate column names; columns are indexed by position matching the data dictionary.
-# Reshaped to household x crop x season for coffee, common bean, and maize (Jul-Dec 2021 = second, Jan-May 2022 = first).
-# Coffee is perennial; one cultivated area covers both seasons (not to be summed across seasons).
-# Elevation 0 m (145 households) is a GPS altitude sentinel in highland Uganda and set to NA.
-# District mapped to adm1 (Luweero -> Luwero for GADM), sub-county to adm3, parish to adm4.
-
-## ISSUES
-# Duplicate of doi:10.25502/2fxj-4240/d (same 531 households, identical GPS; this file retains producer organization names); reject one.
-# Yield moisture and fresh/dry basis are not stated; yield_isfresh left NA.
-# Some interview_date entries show 2023 dates despite 2022 survey; kept as recorded.
-# No publication DOI in the deposit.
-
 ## NEW VARIABLES
 # irrigation_method: "bottle" (bottle/"Museveni" irrigation) not in terminag values_irrigation.
-
-## NOT PROCESSED
-# Practice-specific adoption areas, intra-household decision-maker columns, and summary scores (Crop_ha, SFM, CA, WM, PHM).
-# Post-harvest handling details, shock food-security perception items, and empty Actual_landsize_using_GPS.
-# Free-text other soil fertility/cultural practices, shade tree species/counts, and GPS precision.
-# data_dictionary_eraal-annual-outcome-survey.csv: column dictionary used to index duplicate CSV headers.
-
 
 carob_script <- function(path) {
 
@@ -33,6 +11,27 @@ Enhancing Resilient and Adaptive Agricultural Livelihoods In Uganda—Scaling of
 
 The Activity aims to improve smallholder farmers’ livelihoods through increased incomes resulting from increased yields, better organization, and coordination of farmers, improved post-harvest handling, and improved business models. The scaling will encompass the targeting of a broader geographical coverage, a more significant number of beneficiaries adopting and utilizing the successful technologies, tools, approaches, and lessons, and in engaging with more private and public stakeholders, thereby enhancing the resilience of agricultural livelihoods. The activity covers 18 districts in six regions of Uganda, which were selected based on the USAID GFSS ZOI.These include districts in Central Uganda (Luweero and Nakaseke); Northern Uganda (Gulu, Oyam, Lira, and Apac); Eastern Uganda (Mbale, Manafwa, Sironko, and Iganga); Karamoja (Abim); Southwestern Uganda (Rakai, Isingiro, Ntungamo, and Bushenyi); and Western Uganda (Kabarole, Kamwenge, and Bundibugyo).
 "
+
+	issues <- "
+	Duplicate of doi:10.25502/2fxj-4240/d (same 531 households, identical GPS; this file retains producer organization names); reject one.
+	Yield moisture and fresh/dry basis are not stated; yield_isfresh left NA.
+	Some interview_date entries show 2023 dates despite 2022 survey; kept as recorded.
+	No publication DOI in the deposit.
+	"
+
+	notes <- "
+	USAID ERAAL / IITA-NARO 2022 annual outcome survey, Uganda (n = 531 households, interviewed Aug-Oct 2022).
+	Uses the same KoboToolbox instrument as 2024 ERAAL (doi:10.25502/1bst-0536/d): areas in acres (x 0.4046863 -> ha), harvests in kg.
+	CSV has duplicate column names; columns are indexed by position matching the data dictionary.
+	Reshaped to household x crop x season for coffee, common bean, and maize (Jul-Dec 2021 = second, Jan-May 2022 = first).
+	Coffee is perennial; one cultivated area covers both seasons (not to be summed across seasons).
+	Elevation 0 m (145 households) is a GPS altitude sentinel in highland Uganda and set to NA.
+	District mapped to adm1 (Luweero -> Luwero for GADM), sub-county to adm3, parish to adm4.
+	Not processed: Practice-specific adoption areas, intra-household decision-maker columns, and summary scores (Crop_ha, SFM, CA, WM, PHM).
+	Not processed: Post-harvest handling details, shock food-security perception items, and empty Actual_landsize_using_GPS.
+	Not processed: Free-text other soil fertility/cultural practices, shade tree species/counts, and GPS precision.
+	Not processed: data_dictionary_eraal-annual-outcome-survey.csv: column dictionary used to index duplicate CSV headers.
+	"
 
 	uri <- "doi:10.25502/jwb9-3t24/d"
 	group <- "survey"
@@ -279,5 +278,5 @@ The Activity aims to improve smallholder farmers’ livelihoods through increase
 	d$is_survey <- TRUE
 	d$trial_id <- as.character(seq_len(nrow(d)))
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

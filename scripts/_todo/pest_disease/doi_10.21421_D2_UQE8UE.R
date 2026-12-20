@@ -1,27 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# REJECT CANDIDATE: Dataverse title/abstract are groundnut rosette 2017; uploaded files are pigeonpea trial.
-# Confirm with ICRISAT or reject; processed as the deposited pigeonpea workbook only.
-# Plot area unknown; grain_weight_plot and plant_stand cannot convert to kg/ha or plants/ha.
-# Rep 1 GWPT_Wgh_g (2.6-10.7) looks like kg/plot; Reps 2-3 (2225-10439) look like g/plot — Rep 1 ×1000.
-# Fusarium wilt score is 1 on every row (no variation). Dataverse dates omitted (may refer to groundnut trial).
-
 ## NEW VARIABLES
 # seeds_per_pod: seeds per pod (count)
 # plant_stand: final plant stand per plot (plants/plot; plot area unknown)
 # grain_weight_plot: grain weight per plot (g/plot; Rep 1 converted from kg/plot)
-
-## MISSING
-# yield, yield_part, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
-
-## NOTES
-# Deposited file is a pigeonpea variety trial (7 ICEAP/ICPL × 3 reps) attributed to Chitedze, Malawi.
-# 100-seed weight (docx wrongly says g/plot) ×10 for seed_weight. Coords: Chitedze gazetteer (not bbox).
-
-## NOT PROCESSED
-# Treatment: numeric codes 1-7 matching Variety Name 1-to-1.
 
 carob_script <- function(path) {
 
@@ -30,6 +13,21 @@ Reaction of selected medium duration breeding lines to groundnut rosette disease
 
 Research work carried out to identify promising groundnut breeding lines with resistance to groundnut rosette disease. The experiment was carried out in Chitedze research station during the 2016-2017 growing season. The infector row technique was used to induce a high disease pressure. At sowing time, one infector row of susceptible cultivar was sown after every two contiguous rows of test lines, such that every test row was adjacent to one infector row. Six weeks before planting on the field, a large number of seedlings were raised in the green house and inoculated with Groundnut Rosette Virus (GRV), using a greenhouse culture of viruliferous aphids, which had been reared on GRV-infected plants. These were then transplanted into the infector rows at 1.5-2 m spacing.  Each test line was assessed for disease incidence at 8 weeks and 12 weeks after sowing. The total number of plants in each plot and the number of plants showing rosette symptoms with severe stunting are counted and percentage of disease incidence computed. Plants showing severe symptoms are stunted and bushy in appearance due to reduced internodes length. Leaves of the infected plants are reduced in size and the plants do not produce pods. Breeding lines were considered resistant when no susceptible plants were found within the complete entry (0% incidence), highly susceptible when no resistant plants were present (100% incidence) and moderately resistant when at least one plant within the entry has mild symptoms (< 10% incidence).
 "
+
+	issues <- "
+	REJECT CANDIDATE: Dataverse title/abstract are groundnut rosette 2017; uploaded files are pigeonpea trial.
+	Confirm with ICRISAT or reject; processed as the deposited pigeonpea workbook only.
+	Plot area unknown; grain_weight_plot and plant_stand cannot convert to kg/ha or plants/ha.
+	Rep 1 GWPT_Wgh_g (2.6-10.7) looks like kg/plot; Reps 2-3 (2225-10439) look like g/plot — Rep 1 ×1000.
+	Fusarium wilt score is 1 on every row (no variation). Dataverse dates omitted (may refer to groundnut trial).
+	"
+
+	notes <- "
+	Missing: yield, yield_part, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
+	Deposited file is a pigeonpea variety trial (7 ICEAP/ICPL × 3 reps) attributed to Chitedze, Malawi.
+	100-seed weight (docx wrongly says g/plot) ×10 for seed_weight. Coords: Chitedze gazetteer (not bbox).
+	Not processed: Treatment: numeric codes 1-7 matching Variety Name 1-to-1.
+	"
 
 	uri <- "doi:10.21421/D2/UQE8UE"
 	group <- "pest_disease"
@@ -91,5 +89,5 @@ Research work carried out to identify promising groundnut breeding lines with re
 		geo_from_source = FALSE
 	)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

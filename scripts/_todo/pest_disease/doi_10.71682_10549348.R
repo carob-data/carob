@@ -1,26 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Rows do not indicate whether a Malaise trap was in a maize or wheat field, so crop cannot be assigned.
-# Raw Data sheet has 3,581 exact duplicate rows (deduplicated) plus 1,309 pairs sharing Site/Date/Plot/Distance/Replicate/Taxonomical_group with different counts; pairs kept unresolved.
-# Coordinates not in the workbook; CIMMYT El Batan and CENEB georeferenced from station names.
-
 ## NEW VARIABLES
 # flower_strip_distance: distance of the Malaise trap from the flower strip (m).
 # trap_days: number of days the Malaise trap remained active for sampling (days).
 # functional_group: ecological functional group assigned to the captured arthropod taxon.
-
-## MISSING
-# crop, yield, yield_moisture, yield_part, irrigated, K_fertilizer, N_fertilizer, P_fertilizer, planting_date, harvest_date.
-
-## NOTES
-# Malaise-trap arthropod counts at five distances from flower strips in maize and wheat at CIMMYT El Batan and CENEB, 2021-2024.
-# Taxonomic family/group in insect_species; captured individuals (including 0) in insect_abundance. Distance 0 m is inside the flower strip.
-
-## NOT PROCESSED
-# Overview sheet: workbook metadata and column definitions only.
-
 
 carob_script <- function(path) {
 
@@ -29,6 +13,19 @@ Replication Data for: Arthropods caught using malaise traps in maize and wheat i
 
 The database contains data on arthropods caught using Malaise traps in maize and wheat fields planted with flower strips across two agro-ecological regions of Mexico: El Batán in Estado de México, and Campo Experimental Norman E. Borlaug (CENEB) in Ciudad Obregón, Sonora. Over three years (2021-2024), arthropods were sampled regularly at five distances from the flower strips using Malaise traps, and were assigned to taxonomic and functional groups.
 "
+
+	issues <- "
+	Rows do not indicate whether a Malaise trap was in a maize or wheat field, so crop cannot be assigned.
+	Raw Data sheet has 3,581 exact duplicate rows (deduplicated) plus 1,309 pairs sharing Site/Date/Plot/Distance/Replicate/Taxonomical_group with different counts; pairs kept unresolved.
+	Coordinates not in the workbook; CIMMYT El Batan and CENEB georeferenced from station names.
+	"
+
+	notes <- "
+	Missing: crop, yield, yield_moisture, yield_part, irrigated, K_fertilizer, N_fertilizer, P_fertilizer, planting_date, harvest_date.
+	Malaise-trap arthropod counts at five distances from flower strips in maize and wheat at CIMMYT El Batan and CENEB, 2021-2024.
+	Taxonomic family/group in insect_species; captured individuals (including 0) in insect_abundance. Distance 0 m is inside the flower strip.
+	Not processed: Overview sheet: workbook metadata and column definitions only.
+	"
 
 	uri <- "doi:10.71682/10549348"
 	group <- "pest_disease"
@@ -98,5 +95,5 @@ The database contains data on arthropods caught using Malaise traps in maize and
 	d <- merge(d1, sites, by="site_key", all.x=TRUE, sort=FALSE)
 	d$site_key <- NULL
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

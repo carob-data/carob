@@ -29,11 +29,9 @@ notes <- "
 	30 DAS, 60 DAS, harvest pod counts, and rhizosphere soil (0-15 cm, flowering and harvest, 2 reps) stored in long.
 	One harvest row (CAI-17, rep 2) has NA grain/stover/DM (kept as recorded).
 	ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m) assigned.
-	MISSING
-	Fertilizer rates, harvest_date, irrigated, plant density, and available-P method are not reported.
-	NOT PROCESSED
-	Treatment no (numeric code); Plot no / Code no on non-harvest sheets (inconsistent IDs).
-	Per-plant weights (pod, seed, nodule, root, shoot, leaf, stem): plant density is unreported, so cannot convert to kg/ha.
+	Missing: Fertilizer rates, harvest_date, irrigated, plant density, and available-P method are not reported.
+	Not processed: Treatment no (numeric code); Plot no / Code no on non-harvest sheets (inconsistent IDs).
+	Not processed: Per-plant weights (pod, seed, nodule, root, shoot, leaf, stem): plant density is unreported, so cannot convert to kg/ha.
 "
 
 	uri <- "doi:10.21421/D2/VR7CIY"
@@ -48,7 +46,6 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "inoculant;inoculated",
 		response_vars = "yield;dmy_residue;dmy_total;nodule_plant;plant_height",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",

@@ -1,72 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Head age and household size come from HHINFO_96, matched by village and household number.
-# IRRI "Technology, Income Distribution and Poverty in the Philippines" (TIDP) resurvey, 1996 wet season - 1997 dry season, 4 villages: Tubuan (Pila, Laguna), Gabaldon (Muñoz, Nueva Ecija), Signe (Igbaras, Iloilo), Pandan (Dingle, Iloilo).
-# Codes from "Coding Manual TIDP 92-96.DOC" (shared with the 1992 round, doi:10.7910/DVN/26294).
-# One row per household x parcel x season x crop from LANDU_96 (area in ha, crop, rice variety, production in kg, price).
-#  Joined with CIR_96 (rice current inputs: fertilizer products in kg, organic fertilizer, seed, costs), LABOR_96 (man-days and hired labour cost per activity) by household, village, parcel and season,
-#  and with OPAR_96 (parcel topography, soil quality, irrigation source, tenure; wet season only) by household, village and parcel.
-# Seasons: 1 = 96 WS (wet), 2 = 97 DS (dry), 3 = third crop (season NA; season_label_).
-# N, P and K from fertilizer products: urea 46-0-0, ammonium sulfate 21-0-0, ammonium phosphate 16-20-0, complete 14-14-14, 18-46-0 (P = P2O5 x 0.4364, K = K2O x 0.8301). Products not in the file are counted as 0.
-# Labour = all family, exchange and hired man-days (pre-land preparation, land preparation, crop establishment, crop care, harvest and post-harvest) per ha; marketing excluded.
-# Negative values (-99, -999) are missing values.
-
-## ISSUES
-# No coordinates; villages, municipalities and provinces given. Need georeferencing.
-# Production is only used when UNIT is kg; other units (pesos, pieces, sacks, bundle, tali) give NA yield.
-# Zinc fertilizers and liquid fertilizer are not included in N/P/K; 17-0-17 (3 rows, quantity in "bag" with price per kg) is not used.
-# Organic fertilizer: TYPORG is free text ("Bio-organic", "organic", "Swire", ...) and ORGANIC values (1-16) look like bags rather than kg: only OM_used is mapped.
-# Non-rice inputs (CINR_96) are not mapped.
-# Duplicate keys in CIR/LABOR (same household, parcel and season) are reduced to the first record.
-# Crop code 13 (milled rice), 21 (tomatoes & stringbeans) and 24 (blank in manual) have no crop. Rice variety codes with mixtures are kept as given (e.g. "IR36 & IR64").
-# Production losses (LOSS1-3 with 60 reason codes), rent and by-product values are not mapped. YEAR kept as crop_year_ (meaning not documented).
-# fertilizer_type "16-20-0" is not in the vocabulary. No yield_part for garlic and onion (bulb is not in the vocabulary).
-# A few extreme yields on very small parcels (up to 500 t/ha) and high N rates (up to 767 kg/ha): not removed.
-# write_files: no coordinates; out of bounds yield and N_fertilizer; invalid fertilizer_type 16-20-0; NA yield/yield_part.
-# Unmapped: BASIC, HHINFO, HHCOMP, HHLOUT, ASSETS, RENTPAR, LABOR1-9 (detailed labour), CAPR, EMPINC, OTINC, BOR, INDEBT, LEND, MARKET, OPNION, CINR, NRice1-5.
-
 ## NEW VARIABLES
 # season_label_: original season (96 WS, 97 DS, 97 third crop)
 # crop_label_: original crop label
 # crop_year_: YEAR in LANDU
 # topography_: parcel topography class
-
-
-
-## NOT PROCESSED
-# ASSETS_96.xls: not read. sheet TASSETS: Filename:  ASSETS_96, ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
-# ASSETS_first version.xls: not read. sheet ASSETS: FILENAME:  ASSETS_96, ...2, ...3, ...4, ...5, ...6, ...7. Observation records are missing from d until this file is standardized.
-# BASIC_96.xls: not read. sheet basic96: Filename =BASIC96. Observation records are missing from d until this file is standardized.
-# BASIC_first version.xls: not read. sheet BASIC: Filename: BASIC_96, ...2, ...3, ...4, ...5, NOTE:   This file version was taken from Fe's file.. Observation records are missing from d until this file is standardized.
-# CAPR_96.xls: not read. sheet CAPR96 (of 2): Filename: CAPR_96. Observation records are missing from d until this file is standardized.
-# EMPINC_96.xls: not read. sheet EMPINC: Filename:   EMPINC_96. Observation records are missing from d until this file is standardized.
-# HHCOMP_96.xls: not read. sheet Sheet1: Filename: HHCOMP_96. Observation records are missing from d until this file is standardized.
-# HHINFO_96.xls: not read. sheet HHINFO96: Filename: HHINFO_96. Observation records are missing from d until this file is standardized.
-# HHLOUT_96.xls: not read. sheet HHLOUT: Filename:        HHLOUT_96. Observation records are missing from d until this file is standardized.
-# INDEBT_96.xls: not read. sheet INDEBT96: Filename: INDEBT_96. Observation records are missing from d until this file is standardized.
-# LABOR1_96.xls: not read. sheet LABOR1: Filename: LABOR1_96. Observation records are missing from d until this file is standardized.
-# LABOR2_96.xls: not read. sheet LABOR2: Filename: LABOR2. Observation records are missing from d until this file is standardized.
-# LABOR3_96.xls: not read. sheet LABOR3: Filename:  LABOR3. Observation records are missing from d until this file is standardized.
-# LABOR4_96.xls: not read. sheet LABOR3: Filename: LABOR4. Observation records are missing from d until this file is standardized.
-# LABOR5_96.xls: not read. sheet LABOR5: Filename:LABOR5. Observation records are missing from d until this file is standardized.
-# LABOR6_96.xls: not read. sheet LABOR6: Filename: LABOR6_96. Observation records are missing from d until this file is standardized.
-# LABOR7_96.xls: not read. sheet LABOR5A: Filename:LABOR7. Observation records are missing from d until this file is standardized.
-# LABOR8_96.xls: not read. sheet LABOR8: Filename:  LABOR8. Observation records are missing from d until this file is standardized.
-# LABOR9_96.xls: not read. sheet LABOR9: Filename:  LABOR9. Observation records are missing from d until this file is standardized.
-# LEND_96.xls: not read. sheet LEND: FILENAME: LEND_96, ...2, ...3, ...4, ...5, *Note = INTEND1.. 5 are interest for 6 months., ...7. Observation records are missing from d until this file is standardized.
-# List of file_96.xls: not read. sheet Sheet1 (of 3): TIDP96 match with coding manual. Observation records are missing from d until this file is standardized.
-# MARKET_96.xls: not read. sheet MARKET: Filename: MARKET_96. Observation records are missing from d until this file is standardized.
-# NRice1_96.xls: not read. sheet nrice1: Filename: NRice1_96. Observation records are missing from d until this file is standardized.
-# NRice2_96.xls: not read. sheet nrice2: Filename: NRice2_96. Observation records are missing from d until this file is standardized.
-# NRice3_96.xls: not read. sheet NRICE3: Filename: NRice3_96. Observation records are missing from d until this file is standardized.
-# NRice4_96.xls: not read. sheet GBHOONR2: Filename: NRice5_96. Observation records are missing from d until this file is standardized.
-# NRice5_96.xls: not read. sheet REPNR97: Filename: NRice5_96. Observation records are missing from d until this file is standardized.
-# OPNION_96.xls: not read. sheet Sheet1: FILENAME:  OPNION_96, ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
-# OTINC_96.xls: not read. sheet Sheet1 (of 2): Filename:  REMIT, ...2, ...3, ...4, ...5, ...6, ...7, Filename: OTINC_96. Observation records are missing from d until this file is standardized.
-# Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Technology, Income Distribution and Poverty in the Philippines. Observation records are missing from d until this file is standardized.
-# RENTPAR_96.xls: not read. sheet RENTPAR-96: FILENAME:  RENTPAR_96. Observation records are missing from d until this file is standardized.
 
 carob_script <- function(path) {
 
@@ -75,6 +14,63 @@ Technology, Income Distribution and Poverty in the Philippines (1996)
 
 The study is based on village full enumeration field surveys.  The main purpose of the study is to examine the changes in the structure of rural household income and its distribution over the past decade with primary data generated through in-depth household surveys in four villages with contrasting production environments.  This study also shed light on the changes in the poverty situation of rural households over the 1985-97 period.
 "
+
+	issues <- "
+	No coordinates; villages, municipalities and provinces given. Need georeferencing.
+	Production is only used when UNIT is kg; other units (pesos, pieces, sacks, bundle, tali) give NA yield.
+	Zinc fertilizers and liquid fertilizer are not included in N/P/K; 17-0-17 (3 rows, quantity in \"bag\" with price per kg) is not used.
+	Organic fertilizer: TYPORG is free text (\"Bio-organic\", \"organic\", \"Swire\", ...) and ORGANIC values (1-16) look like bags rather than kg: only OM_used is mapped.
+	Non-rice inputs (CINR_96) are not mapped.
+	Duplicate keys in CIR/LABOR (same household, parcel and season) are reduced to the first record.
+	Crop code 13 (milled rice), 21 (tomatoes & stringbeans) and 24 (blank in manual) have no crop. Rice variety codes with mixtures are kept as given (e.g. \"IR36 & IR64\").
+	Production losses (LOSS1-3 with 60 reason codes), rent and by-product values are not mapped. YEAR kept as crop_year_ (meaning not documented).
+	fertilizer_type \"16-20-0\" is not in the vocabulary. No yield_part for garlic and onion (bulb is not in the vocabulary).
+	A few extreme yields on very small parcels (up to 500 t/ha) and high N rates (up to 767 kg/ha): not removed.
+	write_files: no coordinates; out of bounds yield and N_fertilizer; invalid fertilizer_type 16-20-0; NA yield/yield_part.
+	Unmapped: BASIC, HHINFO, HHCOMP, HHLOUT, ASSETS, RENTPAR, LABOR1-9 (detailed labour), CAPR, EMPINC, OTINC, BOR, INDEBT, LEND, MARKET, OPNION, CINR, NRice1-5.
+	"
+
+	notes <- "
+	Head age and household size come from HHINFO_96, matched by village and household number.
+	IRRI \"Technology, Income Distribution and Poverty in the Philippines\" (TIDP) resurvey, 1996 wet season - 1997 dry season, 4 villages: Tubuan (Pila, Laguna), Gabaldon (Muñoz, Nueva Ecija), Signe (Igbaras, Iloilo), Pandan (Dingle, Iloilo).
+	Codes from \"Coding Manual TIDP 92-96.DOC\" (shared with the 1992 round, doi:10.7910/DVN/26294).
+	One row per household x parcel x season x crop from LANDU_96 (area in ha, crop, rice variety, production in kg, price). Joined with CIR_96 (rice current inputs: fertilizer products in kg, organic fertilizer, seed, costs), LABOR_96 (man-days and hired labour cost per activity) by household, village, parcel and season, and with OPAR_96 (parcel topography, soil quality, irrigation source, tenure; wet season only) by household, village and parcel.
+	Seasons: 1 = 96 WS (wet), 2 = 97 DS (dry), 3 = third crop (season NA; season_label_).
+	N, P and K from fertilizer products: urea 46-0-0, ammonium sulfate 21-0-0, ammonium phosphate 16-20-0, complete 14-14-14, 18-46-0 (P = P2O5 x 0.4364, K = K2O x 0.8301). Products not in the file are counted as 0.
+	Labour = all family, exchange and hired man-days (pre-land preparation, land preparation, crop establishment, crop care, harvest and post-harvest) per ha; marketing excluded.
+	Negative values (-99, -999) are missing values.
+	Not processed: ASSETS_96.xls: not read. sheet TASSETS: Filename:  ASSETS_96, ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
+	Not processed: ASSETS_first version.xls: not read. sheet ASSETS: FILENAME:  ASSETS_96, ...2, ...3, ...4, ...5, ...6, ...7. Observation records are missing from d until this file is standardized.
+	Not processed: BASIC_96.xls: not read. sheet basic96: Filename =BASIC96. Observation records are missing from d until this file is standardized.
+	Not processed: BASIC_first version.xls: not read. sheet BASIC: Filename: BASIC_96, ...2, ...3, ...4, ...5, NOTE:   This file version was taken from Fe's file.. Observation records are missing from d until this file is standardized.
+	Not processed: CAPR_96.xls: not read. sheet CAPR96 (of 2): Filename: CAPR_96. Observation records are missing from d until this file is standardized.
+	Not processed: EMPINC_96.xls: not read. sheet EMPINC: Filename:   EMPINC_96. Observation records are missing from d until this file is standardized.
+	Not processed: HHCOMP_96.xls: not read. sheet Sheet1: Filename: HHCOMP_96. Observation records are missing from d until this file is standardized.
+	Not processed: HHINFO_96.xls: not read. sheet HHINFO96: Filename: HHINFO_96. Observation records are missing from d until this file is standardized.
+	Not processed: HHLOUT_96.xls: not read. sheet HHLOUT: Filename:        HHLOUT_96. Observation records are missing from d until this file is standardized.
+	Not processed: INDEBT_96.xls: not read. sheet INDEBT96: Filename: INDEBT_96. Observation records are missing from d until this file is standardized.
+	Not processed: LABOR1_96.xls: not read. sheet LABOR1: Filename: LABOR1_96. Observation records are missing from d until this file is standardized.
+	Not processed: LABOR2_96.xls: not read. sheet LABOR2: Filename: LABOR2. Observation records are missing from d until this file is standardized.
+	Not processed: LABOR3_96.xls: not read. sheet LABOR3: Filename:  LABOR3. Observation records are missing from d until this file is standardized.
+	Not processed: LABOR4_96.xls: not read. sheet LABOR3: Filename: LABOR4. Observation records are missing from d until this file is standardized.
+	Not processed: LABOR5_96.xls: not read. sheet LABOR5: Filename:LABOR5. Observation records are missing from d until this file is standardized.
+	Not processed: LABOR6_96.xls: not read. sheet LABOR6: Filename: LABOR6_96. Observation records are missing from d until this file is standardized.
+	Not processed: LABOR7_96.xls: not read. sheet LABOR5A: Filename:LABOR7. Observation records are missing from d until this file is standardized.
+	Not processed: LABOR8_96.xls: not read. sheet LABOR8: Filename:  LABOR8. Observation records are missing from d until this file is standardized.
+	Not processed: LABOR9_96.xls: not read. sheet LABOR9: Filename:  LABOR9. Observation records are missing from d until this file is standardized.
+	Not processed: LEND_96.xls: not read. sheet LEND: FILENAME: LEND_96, ...2, ...3, ...4, ...5, *Note = INTEND1.. 5 are interest for 6 months., ...7. Observation records are missing from d until this file is standardized.
+	Not processed: List of file_96.xls: not read. sheet Sheet1 (of 3): TIDP96 match with coding manual. Observation records are missing from d until this file is standardized.
+	Not processed: MARKET_96.xls: not read. sheet MARKET: Filename: MARKET_96. Observation records are missing from d until this file is standardized.
+	Not processed: NRice1_96.xls: not read. sheet nrice1: Filename: NRice1_96. Observation records are missing from d until this file is standardized.
+	Not processed: NRice2_96.xls: not read. sheet nrice2: Filename: NRice2_96. Observation records are missing from d until this file is standardized.
+	Not processed: NRice3_96.xls: not read. sheet NRICE3: Filename: NRice3_96. Observation records are missing from d until this file is standardized.
+	Not processed: NRice4_96.xls: not read. sheet GBHOONR2: Filename: NRice5_96. Observation records are missing from d until this file is standardized.
+	Not processed: NRice5_96.xls: not read. sheet REPNR97: Filename: NRice5_96. Observation records are missing from d until this file is standardized.
+	Not processed: OPNION_96.xls: not read. sheet Sheet1: FILENAME:  OPNION_96, ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
+	Not processed: OTINC_96.xls: not read. sheet Sheet1 (of 2): Filename:  REMIT, ...2, ...3, ...4, ...5, ...6, ...7, Filename: OTINC_96. Observation records are missing from d until this file is standardized.
+	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Technology, Income Distribution and Poverty in the Philippines. Observation records are missing from d until this file is standardized.
+	Not processed: RENTPAR_96.xls: not read. sheet RENTPAR-96: FILENAME:  RENTPAR_96. Observation records are missing from d until this file is standardized.
+	"
 
 	uri <- "doi:10.7910/DVN/26295"
 	group <- "survey"
@@ -88,7 +84,6 @@ The study is based on village full enumeration field surveys.  The main purpose 
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
@@ -250,5 +245,5 @@ The study is based on village full enumeration field surveys.  The main purpose 
 	repeated <- duplicated(dHh$hhid) | duplicated(dHh$hhid, fromLast=TRUE)
 	d <- merge(d, dHh[!repeated, ], by="hhid", all.x=TRUE, sort=FALSE)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

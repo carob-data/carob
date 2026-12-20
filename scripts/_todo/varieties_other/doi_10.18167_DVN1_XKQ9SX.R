@@ -1,29 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Plot grain yield, flowering, and maturity from Field/data.csv, joined to Field/cov.csv and Pedigree/pedigree.csv.
-# GY is t/ha dry grain (README: GW dry grain weight; GY derived), stored as kg/ha with yield_moisture 0.
-# Farmer rank is General trait only (1-3; 4 = not in top 3), joined by ENV_ID and GEN.
-# Coordinates in cov.csv; some village approximations; all released coords jittered <1 km (geo_uncertainty 1000).
-# ELE is raster elevation at the recorded coordinates (README), not an independent field measurement.
-# Field type: Tanety = rainfed upland; Baiboho / Paddy Field = irrigated (README).
-
-## ISSUES
-# Mineral fertilizer is product mass (kg/ha) with unknown grade, so N/P/K left NA; fertilizer_amount used.
-# Organic fertilizer is product mass (t/ha) without product type (OM_type NA).
-# PRECEDENT_CATEGORY "Other" not mapped to previous_crop. Soil fertility class and farm area not mapped.
-# fertilizer_amount reaches 1875 kg/ha (above terminag max 1000); kept as reported.
-# on_farm=TRUE for all rows (farmer gender present); README also mentions research stations.
-
-## NOT PROCESSED
-# Pedigree/A.csv relationship matrix. Farmer preference traits other than General.
-# GY_m2, GW_m2, PSH, PSH_m2 (1 m2 sample / harvested hills; not plant density).
-# SOIL_FERTILITY (subjective Low/Medium/High). YEAR_OF_BIRTH. FARM_AREA. PRECEDENT free text.
-
 ## NEW VARIABLES
 # visual_score: EVAL visual assessment, 1 (worst) to 9 (best); 0 kept as recorded.
-
 
 carob_script <- function(path) {
 
@@ -33,6 +12,26 @@ Upland Rice Multi-Environment Trials in Madagascar (Field and Pedigree Data)
 This dataset contains data from multi-environment upland rice variety trials conducted in Madagascar between 2022 and 2025 as part of the DINAAMICC and MAKIS projects. The trials were carried out across multiple locations and farmer fields and include data on grain yield, flowering time, and farmers’ varietal appreciation.
 The R code used for data processing, analysis, and visualization is available in the associated CIRAD GitLab repository: https://gitlab.cirad.fr/agap/giv/MET-Madagascar.
 "
+
+	issues <- "
+	Mineral fertilizer is product mass (kg/ha) with unknown grade, so N/P/K left NA; fertilizer_amount used.
+	Organic fertilizer is product mass (t/ha) without product type (OM_type NA).
+	PRECEDENT_CATEGORY \"Other\" not mapped to previous_crop. Soil fertility class and farm area not mapped.
+	fertilizer_amount reaches 1875 kg/ha (above terminag max 1000); kept as reported.
+	on_farm=TRUE for all rows (farmer gender present); README also mentions research stations.
+	"
+
+	notes <- "
+	Plot grain yield, flowering, and maturity from Field/data.csv, joined to Field/cov.csv and Pedigree/pedigree.csv.
+	GY is t/ha dry grain (README: GW dry grain weight; GY derived), stored as kg/ha with yield_moisture 0.
+	Farmer rank is General trait only (1-3; 4 = not in top 3), joined by ENV_ID and GEN.
+	Coordinates in cov.csv; some village approximations; all released coords jittered <1 km (geo_uncertainty 1000).
+	ELE is raster elevation at the recorded coordinates (README), not an independent field measurement.
+	Field type: Tanety = rainfed upland; Baiboho / Paddy Field = irrigated (README).
+	Not processed: Pedigree/A.csv relationship matrix. Farmer preference traits other than General.
+	Not processed: GY_m2, GW_m2, PSH, PSH_m2 (1 m2 sample / harvested hills; not plant density).
+	Not processed: SOIL_FERTILITY (subjective Low/Medium/High). YEAR_OF_BIRTH. FARM_AREA. PRECEDENT free text.
+	"
 
 	uri <- "doi:10.18167/DVN1/XKQ9SX"
 	group <- "varieties_other"
@@ -191,5 +190,5 @@ The R code used for data processing, analysis, and visualization is available in
 		is_survey = FALSE
 	)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

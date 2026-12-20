@@ -1,28 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Only 25-line mean extract provided; replicate scores for 160 B-lines × 5 pathotypes × 3 reps not deposited.
-# Greenhouse screening (allowed for variety-trait experiments); sowing date unreported (Dataverse window 2014-2016).
-
 ## NEW VARIABLES
 # pathotype: Magnaporthe/Pyricularia grisea pathotype-isolate code (Pg 45, Pg 53, Pg 56, Pg 118, Pg 119)
 
 ## NEW VALUES
 # pathogen: Pyricularia grisea (anamorph of Magnaporthe grisea)
-
-## MISSING
-# yield, yield_part, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
-
-## NOTES
-# Greenhouse blast screening of pearl millet B-lines vs five Pyricularia grisea isolates at ICRISAT Patancheru (BP 07).
-# Publication (no DOI found): Yella Goud et al. (2016), Indian Journal of Plant Protection 44(1): 83-87.
-# Scores on 1-9 blast scale; typo "IICMB 97222" corrected to "ICMB 97222" (confirmed in paper).
-# Coords: estimated ICRISAT Patancheru station (geo_from_source = FALSE).
-
-## NOT PROCESSED
-# ANOVA ...xlsx: ANOVA summary only (DF, SS, MSS, F), not plot observations.
-# IJPP extract Mean column (mean of five pathotype scores per line).
 
 carob_script <- function(path) {
 
@@ -31,6 +14,21 @@ Evaluation of designated hybrid seed parents of Pearl millet for blast resistanc
 
 This database includes the research work carried out on evaluation of 160 Pearl millet seed parents designated in 1981 to 2011. The 160 B-lines were screened for for blast resistance under greenhouse conditions along with a resistant (ICMR 06444) and a susceptible (ICMB 95444) check against five pathotype-isolates (Pg 45, Pg 53, Pg 56, Pg 118 and Pg 119) of Magnaporthe grisea. Identified blast resistant B lines can be used as a parent for development of blast resistant hybrids in future.        Experiment location on Google Map
 "
+
+	issues <- "
+	Only 25-line mean extract provided; replicate scores for 160 B-lines × 5 pathotypes × 3 reps not deposited.
+	Greenhouse screening (allowed for variety-trait experiments); sowing date unreported (Dataverse window 2014-2016).
+	"
+
+	notes <- "
+	Missing: yield, yield_part, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
+	Greenhouse blast screening of pearl millet B-lines vs five Pyricularia grisea isolates at ICRISAT Patancheru (BP 07).
+	Publication (no DOI found): Yella Goud et al. (2016), Indian Journal of Plant Protection 44(1): 83-87.
+	Scores on 1-9 blast scale; typo \"IICMB 97222\" corrected to \"ICMB 97222\" (confirmed in paper).
+	Coords: estimated ICRISAT Patancheru station (geo_from_source = FALSE).
+	Not processed: ANOVA ...xlsx: ANOVA summary only (DF, SS, MSS, F), not plot observations.
+	Not processed: IJPP extract Mean column (mean of five pathotype scores per line).
+	"
 
 	uri <- "doi:10.21421/D2/R4TFQF"
 	group <- "pest_disease"
@@ -91,5 +89,5 @@ This database includes the research work carried out on evaluation of 160 Pearl 
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

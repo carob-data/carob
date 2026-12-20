@@ -27,10 +27,8 @@ This study contains data from different cereal legume rotation systems in northe
 	Strip/rotation plots split to one row per crop; 2015 per-plot kg converted using label areas (6.75 m2 in 002; 7.5 m2 maize / 4.0 m2 legumes in 005).
 	File 003 header says Northern Region, mapped to Upper East (Kassena Nankana, Bongo); Cheyoli No.2 / Cheyohi No2 spellings kept; stover/biomass stored as fresh.
 	NPK set to 0 only for unfertilized controls; Ghana SARI omitted from data_organization (terminag \"SARI\" is Tanzania); georeferenced via gazetteer (geo_from_source = FALSE).
-	MISSING
-	NPK and compost rates (fertilized treatments left NA), exact planting/harvest dates, and grain moisture (except file 001) not reported.
-	NOT PROCESSED
-	SAS analysis sheets and Sheet2 of file 001; cob/pod weights where grain yield/ha exists; undefined LNDSV (004 2015); total-grain TGYD sums; AEDO names.
+	Missing: NPK and compost rates (fertilized treatments left NA), exact planting/harvest dates, and grain moisture (except file 001) not reported.
+	Not processed: SAS analysis sheets and Sheet2 of file 001; cob/pod weights where grain yield/ha exists; undefined LNDSV (004 2015); total-grain TGYD sums; AEDO names.
 "
 
 	uri <- "doi:10.7910/dvn/ycmmvk"

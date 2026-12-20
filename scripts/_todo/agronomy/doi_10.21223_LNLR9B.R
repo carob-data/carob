@@ -28,9 +28,8 @@ This dataset has been specially created to estimate carbon footprint in potato f
 	Harvested and farm-gate kg per m2 converted to kg/ha; residue t DM/ha -> kg/ha; weekly litres/plot converted to mm (seasonal total in d, weekly in long).
 	Mineral P2O5/K2O converted to elemental P and K; Mg(NO3)2.6H2O (30 kg/ha) has no N/Mg % and is excluded; sheep digestate mapped to OM/N_organic.
 	Furrow irrigation or Flooding mapped to furrow per title and FI codes; sandy loam mapped to soil_texture.
-	NOT PROCESSED
-	Crop protection inputs (pesticides with mostly NA rates/ai; Vitavax seed_treatment captured in d); Energy and Transport sheets.
-	Cool Farm Tool categorical Soil moisture/drainage, fertiliser application method/inhibitors; Data_dictionary.xlsx.
+	Not processed: Crop protection inputs (pesticides with mostly NA rates/ai; Vitavax seed_treatment captured in d); Energy and Transport sheets.
+	Not processed: Cool Farm Tool categorical Soil moisture/drainage, fertiliser application method/inhibitors; Data_dictionary.xlsx.
 "
 
 	uri <- "doi:10.21223/LNLR9B"
@@ -45,7 +44,6 @@ This dataset has been specially created to estimate carbon footprint in potato f
 		data_type = "experiment",
 		treatment_vars = "irrigation_method;irrigation_regime",
 		response_vars = "yield;yield_marketable;dmy_residue",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",

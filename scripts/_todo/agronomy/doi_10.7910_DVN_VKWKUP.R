@@ -27,12 +27,10 @@ The dataset reported here was created to analyze the value of physiological trai
 	AgMIP-Wheat Phase 4 trials (Bacanora vs DH) across 11 seasons at Buenos Aires, Ciudad Obregon, and Valdivia (grain yield kg DM/ha, 0% MC).
 	Seasonal N summed from Fertilizer_events (UAN); daily in-season observations, soil profiles, and initial soil layers in long; daily weather in wth.
 	Wheat plant/seed densities up to 3.7M/ha exceed terminag bounds (legitimate high-density wheat); kept as reported.
-	MISSING
-	P and K fertilizer rates not reported in Fertilizer_events.
-	NOT PROCESSED
-	Simulated outputs from 29 wheat models (Step_1/Step_2, Dynamics_*, Summary_*, *CI*.txt) and R analysis scripts.
-	CIM_AgMIP_Obs_crop_summary_means.txt, CIM_AgMIP_Obs_crop_daily_means.txt, CIM_AgMIP.xlsx, CIM_AgMIP.rar (redundant summaries/archives).
-	CIM_AgMIP_Irrigation_events.txt (modeled irrigation depths, not field-measured).
+	Missing: P and K fertilizer rates not reported in Fertilizer_events.
+	Not processed: Simulated outputs from 29 wheat models (Step_1/Step_2, Dynamics_*, Summary_*, *CI*.txt) and R analysis scripts.
+	Not processed: CIM_AgMIP_Obs_crop_summary_means.txt, CIM_AgMIP_Obs_crop_daily_means.txt, CIM_AgMIP.xlsx, CIM_AgMIP.rar (redundant summaries/archives).
+	Not processed: CIM_AgMIP_Irrigation_events.txt (modeled irrigation depths, not field-measured).
 "
 
 	uri <- "doi:10.7910/DVN/VKWKUP"

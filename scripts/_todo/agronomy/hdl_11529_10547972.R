@@ -11,10 +11,8 @@ On-farm long-term jute trials at Rangpur, Bangladesh, 2015 and 2016.
 	On-farm SRFSI long-term kharif-I jute trials in Rangpur, Bangladesh (2015-2016); Rangpur centroid (25.746, 89.252) assigned (geo_from_source = FALSE).
 	Dry fiber yield (yield_part = \"stems\", since \"fiber\" is not in terminag), dry jute stick (dmy_stems), and dry biomass t/ha x 1000 -> kg/ha.
 	P2O5 / 2.29 and K2O / 1.2051 -> elemental P and K; row spacing 0 or ranges and harvest dates after 2018-06-05 set NA.
-	MISSING
-	Harvest plant height (empty column) and yield moisture not reported.
-	NOT PROCESSED
-	Irrigation, ponding, weeds, pesticides, prices, fertilizer product names, daily rainfall, farmer names, and zinc sulfate (hydrate unstated).
+	Missing: Harvest plant height (empty column) and yield moisture not reported.
+	Not processed: Irrigation, ponding, weeds, pesticides, prices, fertilizer product names, daily rainfall, farmer names, and zinc sulfate (hydrate unstated).
 "
 
 	uri <- "hdl:11529/10547972"

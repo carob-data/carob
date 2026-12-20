@@ -1,52 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Tanzania 2015 household survey, plot-level crop module. Geographic coverage is Tanzania, United Republic of. The blurred file has no coordinates and every plot location name is empty.
-# Sub-plot area is acres, converted with 0.404686 ha per acre. Dry harvest is labeled kg. Yield is that weight divided by the crop area. yield_isfresh is FALSE.
-# An intercrop area share, when present, scales the subplot. A share of 0 is treated as missing, so the full subplot area is used.
-# Long rains (Maskia 2015) is stored as long rains. Maskia is the file's spelling of Masika. Short rains (Vuli 2014/1015) is stored as short rains.
-# Haricot bean is common bean. Greengram is mung bean. Soyabean and soya lishe are soybean. Ngano is wheat. Linseed is flax. Cardamon is cardamom. Sweet potato is sweetpotato. Yams is yam. Gabbage is cabbage. Pepper and capsicum are chili pepper. African egg plant and nyanya chungu are eggplant. Desi chickpea is chickpea. Field pea is pea. Finger millet, pearl millet, and pigeonpea keep their usual names. Local vegetables is vegetable.
-# Bale, ngwala, ngwara, and rosera are kept as recorded.
-# The same household, plot, season, and crop slot occurs twice in a few rows. Both rows are kept, with a suffix on trial_id.
-
-## ISSUES
-# write_files: missing variables: latitude, longitude. out of bounds: yield (0, 308881.454). invalid terms: crop: bale, ngwala, ngwara, rosera. low yield (tons not kg?): cabbage, chili pepper, cotton, eggplant, flax, mango, ngwara, orange, pineapple, rosera, tobacco, watermelon, yam. NA detected: yield, yield_part.
-# Dry harvest is labeled kg and is stored that way. The low-yield warning is kept because the label says kilograms.
-# Plot location names are empty in the blurred file.
-
-## NOT PROCESSED
-# Fresh or green harvest. The dry weight is the yield.
-# Fertilizer, manure, seed, herbicide, and pesticide quantities. The urea and DAP labels say "e.g." and the column names do not match those labels.
-# Labour, costs, tenure, soil classes, and stress scores.
-# Trees and fruit trees, and rows coded none.
-# The other questionnaire modules.
-# Module 10 PART A CREDIT NEED AND SOURCES.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# Module 10 Part B saving.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# Module 10 Part C ACCESS TO EXTENSION SERVICES.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# Module 10 Part D PRODUCTION EQUIPMENT AND MAJOR HOUSEHOLD FURNITURE..dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# Module 11 PART A LIVESTOCK OWNERSHIP, MARKETING AND PRODUCTION.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# Module 12 HOUSEHOLD INCOME FOR THE LAST 12 MONTHS.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# Module 13 PART A RISK, LIVELIHOOD SHOCKS, AND COPPING STRATEGIES IN THE LAST 10 YEARS.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# Module 13 PART B RISK, LIVELIHOOD SHOCKS, AND COPPING STRATEGIES IN THE LAST 10 YEARS.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# Module 14 PART A ROLE IN HOUSEHOLD DECISION-MAKING on PRODUCTION, EXPENDITURE.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# MODULE 15 TIME ALLOCATION..dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# Module 2 Part A Current Household Composition and Characteristics - BLURRED 1.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-# Module 2 Part A Current Household Composition and Characteristics - BLURRED 2.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-# Module 2 Part B Housing conditions.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# Module 2 Part C Infrastracure.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# Module 3 Part B Utilization of crops harvested - BLURRED.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-# Module 3 Part B,C,D  Utilization of crops harvested.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# Module 4 Constraints in Accessing Key Inputs and Crop Production.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# Module 5 Crop Variety Knowledge, Sources of Information and Seed, Adoption and Disadoption.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# Module 6 Part A Food consumption.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# Module 6 Part B Expenditure on Non-food Items in the Last 12 Months.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# Module 7 Part A Social capital networks, Institiution.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# Module 7 Part B Social capital networks,Social network.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# MODULE 8 HOUSEHOLD DIETARY DIVERSITY SCORE.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# MODULE 9  HOUSEHOLD FOOD INSECURITY ACCESS SCALE.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-
-
 carob_script <- function(path) {
 
 "
@@ -54,6 +8,51 @@ Pathways to sustainable intensification in Eastern and Southern Africa - Tanzani
 
 The Adoption Pathways project was part of a portfolio of projects that has contributed to the broader theme of sustainable intensification research led by the International Maize and Wheat Improvement Center (CIMMYT) and made possible by the contribution of several teams from national and international research groups brought together by funding from the Australian Centre for International Agricultural Research (ACIAR). The project was undertaken in Ethiopia, Kenya, Malawi, Mozambique and Tanzania. This file is the Tanzania 2015 plot-level crop production module.
 "
+
+	issues <- "
+	write_files: missing variables: latitude, longitude. out of bounds: yield (0, 308881.454). invalid terms: crop: bale, ngwala, ngwara, rosera. low yield (tons not kg?): cabbage, chili pepper, cotton, eggplant, flax, mango, ngwara, orange, pineapple, rosera, tobacco, watermelon, yam. NA detected: yield, yield_part.
+	Dry harvest is labeled kg and is stored that way. The low-yield warning is kept because the label says kilograms.
+	Plot location names are empty in the blurred file.
+	"
+
+	notes <- "
+	Tanzania 2015 household survey, plot-level crop module. Geographic coverage is Tanzania, United Republic of. The blurred file has no coordinates and every plot location name is empty.
+	Sub-plot area is acres, converted with 0.404686 ha per acre. Dry harvest is labeled kg. Yield is that weight divided by the crop area. yield_isfresh is FALSE.
+	An intercrop area share, when present, scales the subplot. A share of 0 is treated as missing, so the full subplot area is used.
+	Long rains (Maskia 2015) is stored as long rains. Maskia is the file's spelling of Masika. Short rains (Vuli 2014/1015) is stored as short rains.
+	Haricot bean is common bean. Greengram is mung bean. Soyabean and soya lishe are soybean. Ngano is wheat. Linseed is flax. Cardamon is cardamom. Sweet potato is sweetpotato. Yams is yam. Gabbage is cabbage. Pepper and capsicum are chili pepper. African egg plant and nyanya chungu are eggplant. Desi chickpea is chickpea. Field pea is pea. Finger millet, pearl millet, and pigeonpea keep their usual names. Local vegetables is vegetable.
+	Bale, ngwala, ngwara, and rosera are kept as recorded.
+	The same household, plot, season, and crop slot occurs twice in a few rows. Both rows are kept, with a suffix on trial_id.
+	Not processed: Fresh or green harvest. The dry weight is the yield.
+	Not processed: Fertilizer, manure, seed, herbicide, and pesticide quantities. The urea and DAP labels say \"e.g.\" and the column names do not match those labels.
+	Not processed: Labour, costs, tenure, soil classes, and stress scores.
+	Not processed: Trees and fruit trees, and rows coded none.
+	Not processed: The other questionnaire modules.
+	Not processed: Module 10 PART A CREDIT NEED AND SOURCES.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: Module 10 Part B saving.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: Module 10 Part C ACCESS TO EXTENSION SERVICES.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: Module 10 Part D PRODUCTION EQUIPMENT AND MAJOR HOUSEHOLD FURNITURE..dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: Module 11 PART A LIVESTOCK OWNERSHIP, MARKETING AND PRODUCTION.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: Module 12 HOUSEHOLD INCOME FOR THE LAST 12 MONTHS.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: Module 13 PART A RISK, LIVELIHOOD SHOCKS, AND COPPING STRATEGIES IN THE LAST 10 YEARS.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: Module 13 PART B RISK, LIVELIHOOD SHOCKS, AND COPPING STRATEGIES IN THE LAST 10 YEARS.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: Module 14 PART A ROLE IN HOUSEHOLD DECISION-MAKING on PRODUCTION, EXPENDITURE.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: MODULE 15 TIME ALLOCATION..dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: Module 2 Part A Current Household Composition and Characteristics - BLURRED 1.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
+	Not processed: Module 2 Part A Current Household Composition and Characteristics - BLURRED 2.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
+	Not processed: Module 2 Part B Housing conditions.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: Module 2 Part C Infrastracure.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: Module 3 Part B Utilization of crops harvested - BLURRED.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
+	Not processed: Module 3 Part B,C,D  Utilization of crops harvested.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: Module 4 Constraints in Accessing Key Inputs and Crop Production.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: Module 5 Crop Variety Knowledge, Sources of Information and Seed, Adoption and Disadoption.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: Module 6 Part A Food consumption.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: Module 6 Part B Expenditure on Non-food Items in the Last 12 Months.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: Module 7 Part A Social capital networks, Institiution.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: Module 7 Part B Social capital networks,Social network.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: MODULE 8 HOUSEHOLD DIETARY DIVERSITY SCORE.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: MODULE 9  HOUSEHOLD FOOD INSECURITY ACCESS SCALE.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	"
 
 	uri <- "hdl:11529/11128"
 	group <- "survey"
@@ -195,5 +194,5 @@ The Adoption Pathways project was part of a portfolio of projects that has contr
 	seq <- ave(seq_along(id), id, FUN=seq_along)
 	id[n > 1] <- paste(id[n > 1], seq[n > 1], sep="_")
 	d$trial_id <- id
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

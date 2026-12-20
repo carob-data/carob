@@ -27,10 +27,8 @@ Weed pressure is a main biotic constraint in tropical agriculture. Cover crop mi
 	Fixed raw bugs: reassigned 32 mislabeled _GUIAB rows in Summer CNAEN height block, dropped duplicate L6_P5_Cover_crop, scaled Winter GUIAB leaf DM fraction * 100.
 	Bare plots and 5 unharvested summer units have NA yield; high fresh cover-crop biomass and early heights down to 1 cm are legitimate and kept.
 	Long table holds repeated per-species height/cover, plot-level weed/total cover, and identical site-level 0-15/15-30 cm soil chemistry; Meteo.csv RAD J/cm2 -> kJ/m2.
-	MISSING
-	P_fertilizer, K_fertilizer; winter cover-crop seed_rate.
-	NOT PROCESSED
-	NEARPLOT.csv (spatial adjacency); C_to_N_ratio, S_cmol_kg_dry_soil (used for soil_BS); Readme.xlsx, *_design.csv.
+	Missing: P_fertilizer, K_fertilizer; winter cover-crop seed_rate.
+	Not processed: NEARPLOT.csv (spatial adjacency); C_to_N_ratio, S_cmol_kg_dry_soil (used for soil_BS); Readme.xlsx, *_design.csv.
 "
 
 	uri <- "doi:10.18167/DVN1/WPGRAM"

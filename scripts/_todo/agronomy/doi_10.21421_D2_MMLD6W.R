@@ -22,11 +22,9 @@ notes <- "
 	Grain, stover, and total DM converted from t/ha to kg/ha on a dry basis (Dry matter = Grain + Stover; yield_moisture = 0).
 	Harvest rhizosphere soil (0-15 cm, reps 1-2 only; rep 3 NA) merged onto d; 30 and 60 DAS observations in long.
 	ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m) assigned.
-	MISSING
-	Fertilizer product/rate, harvest date, plant density, and available-P method are not reported.
-	NOT PROCESSED
-	30 DAS and 60 DAS columns that are structurally empty at that sampling date.
-	Per-plant weights (pod, seed, nodule, root, shoot, stem, leaf): plant density is unreported, so cannot convert to kg/ha.
+	Missing: Fertilizer product/rate, harvest date, plant density, and available-P method are not reported.
+	Not processed: 30 DAS and 60 DAS columns that are structurally empty at that sampling date.
+	Not processed: Per-plant weights (pod, seed, nodule, root, shoot, stem, leaf): plant density is unreported, so cannot convert to kg/ha.
 "
 
 	uri <- "doi:10.21421/D2/MMLD6W"
@@ -41,7 +39,6 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "inoculant;inoculated",
 		response_vars = "yield;dmy_residue;dmy_total;plant_height;nodule_plant",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",

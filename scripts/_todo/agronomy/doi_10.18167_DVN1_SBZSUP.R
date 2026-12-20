@@ -49,8 +49,7 @@ These data were collected as part of the INDICANTS project, which received fundi
 	Assigned subdistrict/canton/parish/campus coordinates (geo_from_source = FALSE) because none are in data or paper.
 	Fixed Hanoi encoding corruption and Rasltonia_solanacearum typo; generic variety descriptors moved to variety_type or crop (plantain).
 	Negative LAMP TTR = 31 and qPCR Ct = 36/41 sentinels kept verbatim per README; Jamaica UWI_Mona controls have on_farm = FALSE.
-	MISSING
-	Collection date for Comoros (8) and Vietnam (8); yield, fertilizer, irrigation, planting_date, harvest_date (diagnostic survey).
+	Missing: Collection date for Comoros (8) and Vietnam (8); yield, fertilizer, irrigation, planting_date, harvest_date (diagnostic survey).
 "
 
 	uri <- "doi:10.18167/DVN1/SBZSUP"
@@ -65,7 +64,6 @@ These data were collected as part of the INDICANTS project, which received fundi
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "lamp_result;lamp_ttr;ref_result;qpcr_ct",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",

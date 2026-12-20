@@ -1,19 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# SPAD value "50 .6" is fixed to 50.6; "NR" is treated as missing.
-# Chugay district centroid (-7.791, -77.893, Sánchez Carrión, La Libertad) from gazetteer (geo_from_source = FALSE).
-
-## ISSUES
-# Chugay district centroid used for both fields (La Soledad and San Salvador lack GPS coordinates); no kg/ha yield (raw yield is kg/row without row length), variety, fertilizer, irrigation, or calendar dates (DAP only).
-
-## NOT PROCESSED
-# 01_yield.xlsx: Yield (Kg/Row) and Number plants (cannot normalize per-row weight to kg/ha without row length).
-# Plano_La Soledad.png and Plano_San Salvador.png: field sketches.
-# 03_Data_dictionary.xlsx: codebook.
-
-
 carob_script <- function(path) {
 
 "
@@ -21,6 +8,18 @@ Dataset for: Dataset for potato yields and SPAD values recorded on two potato fi
 
 The aim of this dataset is to generate a database for estimating potato yield using remote sensing data and machine learning algorithms. The dataset includes potato yields per plot and SPAD measurements.
 "
+
+	issues <- "
+	Chugay district centroid used for both fields (La Soledad and San Salvador lack GPS coordinates); no kg/ha yield (raw yield is kg/row without row length), variety, fertilizer, irrigation, or calendar dates (DAP only).
+	"
+
+	notes <- "
+	SPAD value \"50 .6\" is fixed to 50.6; \"NR\" is treated as missing.
+	Chugay district centroid (-7.791, -77.893, Sánchez Carrión, La Libertad) from gazetteer (geo_from_source = FALSE).
+	Not processed: 01_yield.xlsx: Yield (Kg/Row) and Number plants (cannot normalize per-row weight to kg/ha without row length).
+	Not processed: Plano_La Soledad.png and Plano_San Salvador.png: field sketches.
+	Not processed: 03_Data_dictionary.xlsx: codebook.
+	"
 
 	uri <- "doi:10.21223/MMKKZ4"
 	group <- "varieties_potato"
@@ -34,7 +33,6 @@ The aim of this dataset is to generate a database for estimating potato yield us
 		data_type = "compilation",
 		treatment_vars = "none",
 		response_vars = "SPAD",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -80,5 +78,5 @@ The aim of this dataset is to generate a database for estimating potato yield us
 	rownames(d) <- NULL
 	rownames(dlong) <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

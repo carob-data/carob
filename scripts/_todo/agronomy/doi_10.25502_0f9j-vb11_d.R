@@ -29,11 +29,9 @@ notes <- "
 	FRY converted from t/ha to kg/ha; yield_marketable = (FRY - uMFRY_CBSD) * 1000 (>= 0); StpAcre / 0.4046863 -> stem_density; Avg_psh -> plant_height (cm).
 	Region \"Shinyanya\" fixed to Shinyanga; \"Ruaha\" (Newala district) fixed to Mtwara; missing Bunda coordinates filled with Bunda centroid (-2.0500, 33.8667; geo_from_source = FALSE).
 	plot_size values above 350 m2 kept as recorded.
-	MISSING
-	N/P/K fertilizer, irrigated, yield_moisture, and exact planting/harvest dates (year 2020 only) are not reported.
-	NOT PROCESSED
-	Age (unit unstated); tRwt_kg, Tnr, tSwt_kg, tNo_shoots (plot totals that do not reconcile with FRY/plot_size).
-	MaxSh_cm, AveExsh_cm, AvShtppt (alternative height/shoot summaries); CuttpAcre (AvgCutph kept); r2Inc, r3Inc (components of tCBSDinc); ID, FarmerID.
+	Missing: N/P/K fertilizer, irrigated, yield_moisture, and exact planting/harvest dates (year 2020 only) are not reported.
+	Not processed: Age (unit unstated); tRwt_kg, Tnr, tSwt_kg, tNo_shoots (plot totals that do not reconcile with FRY/plot_size).
+	Not processed: MaxSh_cm, AveExsh_cm, AvShtppt (alternative height/shoot summaries); CuttpAcre (AvgCutph kept); r2Inc, r3Inc (components of tCBSDinc); ID, FarmerID.
 "
 
 	uri <- "doi:10.25502/0f9j-vb11/d"
@@ -52,8 +50,7 @@ notes <- "
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 65,
-		carob_effort = 0,
-		notes = NA
+		carob_effort = 0
 	)
 
 	f <- ff[basename(ff) == "best-cassava-yield-study-data-2020.csv"]

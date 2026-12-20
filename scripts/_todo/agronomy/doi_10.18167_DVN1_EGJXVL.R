@@ -20,10 +20,9 @@ The dataset contains 15 soil crop model i) input and outputs on long-term experi
 	Mineral N/P/K are elemental kg/ha summed over splits; CaNH4NO2 at Machanga corrected to CAN; PK fertiliser kept as PK.
 	Organic amendments (t DW/ha * 1000) and % DW nutrients give N/P/K_organic; Gagnoa compost K_organic reaches 650 kg/ha (legitimate).
 	Topsoil SOC stocks (t C/ha * 100 -> g/m2) and 17 multi-depth soil profile layers are stored in long; daily weather srad MJ/m2 -> kJ/m2.
-	NOT PROCESSED
-	Trials_models_*_simulations.csv, Models_ouputs_simulation_scenarios.csv, Virtual_experiments_*: modeled outputs and virtual scenarios.
-	soil_layers_characterisctics_corrected.xlsx: van Genuchten hydraulic parameters (Or, alpha, n, coarse_fraction).
-	soil_layers_initial.csv, phenology_info.csv, residue_initial.csv (all 0), ICGA - Copie.txt (duplicate), READ.ME.txt, summary_data_definition.xlsx.
+	Not processed: Trials_models_*_simulations.csv, Models_ouputs_simulation_scenarios.csv, Virtual_experiments_*: modeled outputs and virtual scenarios.
+	Not processed: soil_layers_characterisctics_corrected.xlsx: van Genuchten hydraulic parameters (Or, alpha, n, coarse_fraction).
+	Not processed: soil_layers_initial.csv, phenology_info.csv, residue_initial.csv (all 0), ICGA - Copie.txt (duplicate), READ.ME.txt, summary_data_definition.xlsx.
 "
 
 	uri <- "doi:10.18167/DVN1/EGJXVL"

@@ -1,27 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# District wheat yield for the irrigated Cajeme district, Sonora, and daily weather at the CENEB (formerly CIANO) station in the Yaqui Valley.
-# Country and state are the geographic coverage. The title names the Yaqui Valley and says the wheat was irrigated and on-farm. The yield file names Cajeme District.
-# Yield is kg/ha of grain received by the district authority. Harvest area is stored in hectares (the file is in 1000 ha).
-# The yield sheet also has 1951-1959. Those years are included. The average row and the note row are not.
-# Daily radiation is MJ/m2/day and is stored as srad in kJ/m2. Day of year is converted with the calendar year, including day 366 in leap years.
-# One day in 2013 has solar radiation stored as question marks. That value is missing. Temperature for that day is kept.
-
-## ISSUES
-# Hybrid 60-year district wheat yield + CENEB weather compilation; monthly workbook (1960-2019, sole source for 1959-1967) is not yet processed.
-# CENEB/CIANO station coordinates are taken from sister dataset hdl:11529/10548098 (geo_from_source = FALSE).
-
 ## NEW VARIABLES
 # harvest_year_: harvest year of the district wheat record.
 # district_harvest_area_: harvested wheat area of the Cajeme district, in hectares.
-
-## NOT PROCESSED
-# The monthly workbook. It repeats the daily series as November-April means and is the only source for November 1959 to April 1967.
-# Frost days, January-March averages, and the text columns that name the weather source.
-# 2. Mean monthly wheat weather 1960 to 2019 Yaqui Valley.xlsx: not read. sheet Sheet1:   2. Mean monthly wheat weather 1960 to 2019 Yaqui Valley (Tony Fischer 14 Aug 2021), ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
-
 
 carob_script <- function(path) {
 
@@ -34,6 +16,23 @@ This dataset contains three data files that were obtained and/or constructed an 
 
 The wheat area and yield data were collated by the Cajeme District grain receival authority in Cd Obregon. The weather data come from the CIMMYT station at CIANO/CENEB, centrally located in the Yaqui Valley, with earlier and gap-filled values from other Sonora sources named in the files.
 "
+
+	issues <- "
+	Hybrid 60-year district wheat yield + CENEB weather compilation; monthly workbook (1960-2019, sole source for 1959-1967) is not yet processed.
+	CENEB/CIANO station coordinates are taken from sister dataset hdl:11529/10548098 (geo_from_source = FALSE).
+	"
+
+	notes <- "
+	District wheat yield for the irrigated Cajeme district, Sonora, and daily weather at the CENEB (formerly CIANO) station in the Yaqui Valley.
+	Country and state are the geographic coverage. The title names the Yaqui Valley and says the wheat was irrigated and on-farm. The yield file names Cajeme District.
+	Yield is kg/ha of grain received by the district authority. Harvest area is stored in hectares (the file is in 1000 ha).
+	The yield sheet also has 1951-1959. Those years are included. The average row and the note row are not.
+	Daily radiation is MJ/m2/day and is stored as srad in kJ/m2. Day of year is converted with the calendar year, including day 366 in leap years.
+	One day in 2013 has solar radiation stored as question marks. That value is missing. Temperature for that day is kept.
+	Not processed: The monthly workbook. It repeats the daily series as November-April means and is the only source for November 1959 to April 1967.
+	Not processed: Frost days, January-March averages, and the text columns that name the weather source.
+	Not processed: 2. Mean monthly wheat weather 1960 to 2019 Yaqui Valley.xlsx: not read. sheet Sheet1:   2. Mean monthly wheat weather 1960 to 2019 Yaqui Valley (Tony Fischer 14 Aug 2021), ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
+	"
 
 	uri <- "hdl:11529/10548614"
 	group <- "weather"
@@ -101,5 +100,5 @@ The wheat area and yield data were collated by the Cajeme District grain receiva
 	)
 	wth <- wth[!is.na(wth$date), ]
 
-	carobiner::write_files(path, meta, d, wth=wth)
+	carobiner::write_files(path, meta, d, wth=wth, issues = issues, notes = notes)
 }

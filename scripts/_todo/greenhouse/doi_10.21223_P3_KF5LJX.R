@@ -1,19 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Greenhouse late-blight assays of potato landraces at CIP Huancayo, Junin, Peru (-12.0264, -75.2449, geo_from_source = FALSE from Dataverse geographic coverage).
-# Severity at 3, 5, and 7 days after inoculation (% foliage affected) is stored in the long table under disease = "potato late blight", disease_severity, severity_scale = "0-100", with order = 1..3 and days_after_inoculation_.
-# rAUDPC on the sheet is on a 0 to 1 scale. One row (CIP702568 rep 1) is recorded as 5 although severities 0, 50, 100 imply 0.5; left as recorded.
-# Variety is the material-list name when the accession number matches, otherwise the screening-sheet label. Taxon full name is stored in variety_type.
-
-## ISSUES
-# Greenhouse screen: no fertilizer, irrigation, yield, or planting date.
-# One rAUDPC value is 5 (out of 0-1 bounds); kept as recorded.
-
 ## NEW VARIABLES
 # days_after_inoculation_: days after inoculation (3, 5, or 7).
-
 
 carob_script <- function(path) {
 
@@ -22,6 +11,18 @@ Dataset for: Replication data for: Wide phenotypic diversity for resistance to P
 
 The wild and cultivated species of potato have been utilized in potato breeding to good effect but only a very small sample of the available biodiversity has been exploited. In total, 468 accessions of wild and cultivated species of potato were assessed for resistance to the oomycete pathogen Phytophthora infestans using greenhouse assays. Wide phenotypic variation for resistance was found within a species (i.e., among accessions) but not among species which, on average, were similar. Nineteen accessions had resistance levels better than or similar to the variety Chucmarina, which is routinely used by the International Potato Center as a resistant control. Surprisingly, a number of accessions were significantly more susceptible than the susceptible control, Tomasa Condemayta. Frequency histograms of species indicated continuous variation for resistance with little evidence for functional resistance genes.
 "
+
+	issues <- "
+	Greenhouse screen: no fertilizer, irrigation, yield, or planting date.
+	One rAUDPC value is 5 (out of 0-1 bounds); kept as recorded.
+	"
+
+	notes <- "
+	Greenhouse late-blight assays of potato landraces at CIP Huancayo, Junin, Peru (-12.0264, -75.2449, geo_from_source = FALSE from Dataverse geographic coverage).
+	Severity at 3, 5, and 7 days after inoculation (% foliage affected) is stored in the long table under disease = \"potato late blight\", disease_severity, severity_scale = \"0-100\", with order = 1..3 and days_after_inoculation_.
+	rAUDPC on the sheet is on a 0 to 1 scale. One row (CIP702568 rep 1) is recorded as 5 although severities 0, 50, 100 imply 0.5; left as recorded.
+	Variety is the material-list name when the accession number matches, otherwise the screening-sheet label. Taxon full name is stored in variety_type.
+	"
 
 	uri <- "doi:10.21223/P3/KF5LJX"
 	group <- "varieties_potato"
@@ -35,7 +36,6 @@ The wild and cultivated species of potato have been utilized in potato breeding 
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "rAUDPC;disease_severity",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -102,5 +102,5 @@ The wild and cultivated species of potato have been utilized in potato breeding 
 	rownames(d) <- NULL
 	rownames(long) <- NULL
 
-	carobiner::write_files(path, meta, d, long=long)
+	carobiner::write_files(path, meta, d, long=long, issues = issues, notes = notes)
 }

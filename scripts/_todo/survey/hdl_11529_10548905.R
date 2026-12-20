@@ -1,29 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Three 2022 plots have undefined Kharif_Crop codes (0 and 23); left NA in previous_crop.
-# 2021 HH_head_gender uses code 2 (not 0 as in codebook) for the 2 female heads.
-# 2021 groundwater_depth (30-180) is stored as reported in m per questionnaire, though farmers may report feet.
-
 ## NEW VARIABLES
 # tillage_category: 2022 wheat tillage and residue category as recorded (checked terminag land_prep_method).
 # seeder_type: specific direct/conservation seeder used (checked terminag planting_implement).
 # border_observation: 2022 field-border weed/burning visual groundtruth (checked terminag weed_severity).
-
-## NOTES
-# Plot-level groundtruth surveys of wheat tillage and rice residue burning in Punjab, India (rabi 2021 and 2022).
-# Plot areas and landholdings converted from acres to ha (1 acre = 0.4046863 ha).
-# GPS coordinates are rounded to 0.01 degrees (geo_uncertainty = 750 m); 2022 trailing empty row dropped.
-# District Nawanshar mapped to GADM 4.1 Shahid Bhagat Singh Nagar; all coordinates fall within Punjab.
-# Code 14/16 in HH_head_edu mapped to education levels; Code 4 seed source 6 is listed as both University and NGO.
-
-## NOT PROCESSED
-# Household caste, straw spreader flag, off-plot residue burning, laser/conventional leveling after 2018, and KVK/cooperative meeting flags.
-# Total rice/wheat/fallow farm areas, number of wheat plots, spring crop flags, previous kharif sowing/harvest dates, and tube-well count.
-# 2022 recall of 2021 tillage/passes, enumerator residue visibility notes, corner GPS coordinates, and free-text comments.
-# Questionnaire PDFs (used for code definitions only).
-
 
 carob_script <- function(path) {
 
@@ -32,6 +13,24 @@ Plot-level datasets for groundtruthing and satellite detection of tillage operat
 
 The intensive, irrigated rice-wheat systems of the northwestern Indo-Gangetic Plains (NW IGP) are associated with the widespread burning of excess rice residue that cannot be otherwise disposed-off within the limited turn-around time. The second-generation direct seeders (SGDS) for wheat sowing, such as Happy Seeder, facilitate sowing under heavy stubble conditions, and thereby avoid the need for residue burning. The plot level datasets were constructed twice (for 2021 and 2022 Rabi seasons) for identifying tillage types and residue burning through remote sensing. These datasets were not from the same set of farmers, and the plot selection was not random.
 "
+
+	issues <- "
+	Three 2022 plots have undefined Kharif_Crop codes (0 and 23); left NA in previous_crop.
+	2021 HH_head_gender uses code 2 (not 0 as in codebook) for the 2 female heads.
+	2021 groundwater_depth (30-180) is stored as reported in m per questionnaire, though farmers may report feet.
+	"
+
+	notes <- "
+	Plot-level groundtruth surveys of wheat tillage and rice residue burning in Punjab, India (rabi 2021 and 2022).
+	Plot areas and landholdings converted from acres to ha (1 acre = 0.4046863 ha).
+	GPS coordinates are rounded to 0.01 degrees (geo_uncertainty = 750 m); 2022 trailing empty row dropped.
+	District Nawanshar mapped to GADM 4.1 Shahid Bhagat Singh Nagar; all coordinates fall within Punjab.
+	Code 14/16 in HH_head_edu mapped to education levels; Code 4 seed source 6 is listed as both University and NGO.
+	Not processed: Household caste, straw spreader flag, off-plot residue burning, laser/conventional leveling after 2018, and KVK/cooperative meeting flags.
+	Not processed: Total rice/wheat/fallow farm areas, number of wheat plots, spring crop flags, previous kharif sowing/harvest dates, and tube-well count.
+	Not processed: 2022 recall of 2021 tillage/passes, enumerator residue visibility notes, corner GPS coordinates, and free-text comments.
+	Not processed: Questionnaire PDFs (used for code definitions only).
+	"
 
 	uri <- "hdl:11529/10548905"
 	group <- "survey"
@@ -199,5 +198,5 @@ The intensive, irrigated rice-wheat systems of the northwestern Indo-Gangetic Pl
 
 	d <- carobiner::bindr(d1, d2)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

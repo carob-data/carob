@@ -1,29 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# One Floristique score (HPYSU in CAM-VAL-0889) is 11 outside the 1-9 scale; cover set to NA.
-# Floristique uses EPPO/Bayer codes only; no species-name lookup in the workbook.
-# Sol code "sc" (247 rows) not in Meta donnees legend; soil_texture NA, soil_type kept as "sc".
-# Mafa-Kilda coordinates from Mapcarta (5 km uncertainty); author should verify.
-
 ## NEW VARIABLES
 # quadrat_id: quadrat number (1-5) within each plot x weeding modality
 
 ## NEW VALUES
 # soil_type: sc (unlisted soil code; as/s/sa mapped to texture)
-
-## MISSING
-# yield, yield_moisture, yield_part, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
-
-## NOTES
-# On-farm cotton weeding trial at Mafa-Kilda (2001): mechanical vs hand weeding x ploughing/no-till.
-# Visit timing from Epoque mapped to terminag timing; 1-9 abundance -> % cover per DOC.
-
-## NOT PROCESSED
-# Stagiaire (observer) and Climat (constant tropical).
-# Meta donnees and FLO/FAC/PA-FLO .txt exports (duplicates).
-
 
 carob_script <- function(path) {
 
@@ -32,6 +14,21 @@ Effect of mechanical weeding compared to hand weeding on cotton weed flora in No
 
 Comparative experimental study of the effect of mechanical weeding compared to manual weeding on the weed flora of cotton in Northern Cameroon, within the framework of the project PRASAC. Abundance index rating 1-9. This dataset covers 1217 plant surveys for 71 weed species.
 "
+
+	issues <- "
+	One Floristique score (HPYSU in CAM-VAL-0889) is 11 outside the 1-9 scale; cover set to NA.
+	Floristique uses EPPO/Bayer codes only; no species-name lookup in the workbook.
+	Sol code \"sc\" (247 rows) not in Meta donnees legend; soil_texture NA, soil_type kept as \"sc\".
+	Mafa-Kilda coordinates from Mapcarta (5 km uncertainty); author should verify.
+	"
+
+	notes <- "
+	Missing: yield, yield_moisture, yield_part, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
+	On-farm cotton weeding trial at Mafa-Kilda (2001): mechanical vs hand weeding x ploughing/no-till.
+	Visit timing from Epoque mapped to terminag timing; 1-9 abundance -> % cover per DOC.
+	Not processed: Stagiaire (observer) and Climat (constant tropical).
+	Not processed: Meta donnees and FLO/FAC/PA-FLO .txt exports (duplicates).
+	"
 
 	uri <- "doi:10.18167/DVN1/9PDXYC"
 	group <- "pest_disease"
@@ -45,7 +42,6 @@ Comparative experimental study of the effect of mechanical weeding compared to m
 		data_type = "on-farm experiment",
 		treatment_vars = "weeding_method;land_prep_method",
 		response_vars = "weed_cover;weed_species;weed_species_cover",
-		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
@@ -139,5 +135,5 @@ Comparative experimental study of the effect of mechanical weeding compared to m
 		weed_species_cover = cover[match(sc_vals, 1:9)]
 	)
 
-	carobiner::write_files(path, meta, d, long = long)
+	carobiner::write_files(path, meta, d, long = long, issues = issues, notes = notes)
 }

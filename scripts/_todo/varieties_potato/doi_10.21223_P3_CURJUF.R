@@ -1,24 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Two blocks in sheet Chips: 319 clones and a shifted control-variety block at the bottom (parsed separately).
-# Unnamed Set 1-2 control rows (no CIP number or cultivar name) and AVG summary columns are omitted.
-
-## ISSUES
-# Dataverse names La Molina and San Agustín / La Victoria without linking them to lowland/highland rows, so no coordinates are assigned.
-# No yield, fertilizer, irrigation, or calendar dates.
-
-## NOT PROCESSED
-# Primary Trait, Pigment, and AVG columns in Standard Evaluation Trial for chipping quality Data.xls.
-# Standard Evaluation Trial for chipping quality Dictionary.xls: codebook.
-
 ## NEW VARIABLES
 # environment_: lowland winter, lowland spring, highland dry, or highland rain.
 # reducing_sugar_: reducing sugar content (mg/dL).
 # oil_absorption_: oil absorption rate (%).
 # check_role_: control class on the check block (Good or Other).
-
 
 carob_script <- function(path) {
 
@@ -27,6 +14,18 @@ Dataset for: Standard evaluation trial for chipping quality documentation of CIP
 
 The primary objective of evaluating post-harvest traits is obtain information about the potential or aptitude of advanced clones for diverse end-uses, ranging from fresh consumption to processed products. The interpretation of these evaluations provides important information to guide potato breeding and selection programs, as well as for the recommendation of varieties for specific uses. Procedures for determining chipping quality, reducing sugar content, and percentage of oil content have been standardized to document processing quality of advanced clones.
 "
+
+	issues <- "
+	Dataverse names La Molina and San Agustín / La Victoria without linking them to lowland/highland rows, so no coordinates are assigned.
+	No yield, fertilizer, irrigation, or calendar dates.
+	"
+
+	notes <- "
+	Two blocks in sheet Chips: 319 clones and a shifted control-variety block at the bottom (parsed separately).
+	Unnamed Set 1-2 control rows (no CIP number or cultivar name) and AVG summary columns are omitted.
+	Not processed: Primary Trait, Pigment, and AVG columns in Standard Evaluation Trial for chipping quality Data.xls.
+	Not processed: Standard Evaluation Trial for chipping quality Dictionary.xls: codebook.
+	"
 
 	uri <- "doi:10.21223/P3/CURJUF"
 	group <- "varieties_potato"
@@ -40,7 +39,6 @@ The primary objective of evaluating post-harvest traits is obtain information ab
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "chipping_color;reducing_sugar_;oil_absorption_",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -111,5 +109,5 @@ The primary objective of evaluating post-harvest traits is obtain information ab
 	d$geo_from_source <- FALSE
 	rownames(d) <- NULL
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

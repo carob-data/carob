@@ -50,10 +50,8 @@ notes <- "
 	Proximate data from all-crops-and-treatment.csv (2 lab reps per Lab_code); Fat_perc (%) x10 -> oil_content (g/kg).
 	Grain Aspergillus/mycotoxins merged onto d by normalized Lab_code; multi-depth soil Aspergillus (0-20, 20-40 cm) stored in long.
 	District centroids assigned for Chasefu, Chipangali, and Lumezi (geo_from_source = FALSE, geo_uncertainty = 30000 m; CKAN x/y are swapped).
-	MISSING
-	Grain yield, irrigated, and planting/harvest dates are not reported in this composition/mycotoxin deposit.
-	NOT PROCESSED
-	giliricidia-project-crop-nutrients-results-all-crops-17102020.csv: exact duplicate of all-crops-and-treatment.csv (plus empty Farmers column).
+	Missing: Grain yield, irrigated, and planting/harvest dates are not reported in this composition/mycotoxin deposit.
+	Not processed: giliricidia-project-crop-nutrients-results-all-crops-17102020.csv: exact duplicate of all-crops-and-treatment.csv (plus empty Farmers column).
 "
 
 	uri <- "doi:10.25502/0fa9-dm27/d"
@@ -68,7 +66,6 @@ notes <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "intercropped;OM_used",
 		response_vars = "grain_protein;oil_content;sugar_content;aflatoxin;fumonisin",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",

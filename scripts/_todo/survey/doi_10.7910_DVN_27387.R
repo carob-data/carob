@@ -1,26 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# IRRI / Zhanghe Irrigation System (ZIS) farm survey, Hubei, China, 2008 summer(-autumn) rice season; 137 farms in Jingmen, Shayang and Zhongxiang counties.
-# Main data: "China 2008 I-O and HH Data (HH Level).xls" (one row per farm, input-output already per ha; codebook in "Variable description_China.xls").
-# Variety, establishment date and seedling age from CROPESTAB_WA_08.xls sheet CESeeds (header row with codes located by "FARMID"); farms with several parcels/plots get varieties joined with ";" and the earliest establishment date.
-# areapltdha is area planted in ha (mu x m2 per mu / 10000). yield is kg/ha; pyuankg is paddy price (CNY/kg).
-# Seed rate qtyseedha (kg/ha), seed price (CNY/kg), manure maqtykgha (kg/ha), herbicide and insecticide active ingredient (kg ai/ha) taken as given.
-# irrigation_number = number of irrigation events during land preparation, transplanting and crop growth (irfreqlp + irfreqtp + irfreqcg).
-# Paper on this survey: Kajisa, Moya et al. (Variable description title page); no DOI in the metadata.
-
-## ISSUES
-# kgpha and kgkha are described as "Chem fertilizer P" and "K"; not clear whether these are elemental or P2O5/K2O. Mapped as elemental without conversion; verify (e.g. against FERTILIZER_WA_08.xls).
-# 21 farms have no input-output data (all I-O columns NA) but have yield.
-# netdepth* (net irrigation depth) is labelled "in cm" but values up to 1225 suggest mm; not mapped to irrigation_amount. Kept as new variables with the unit unresolved.
-# Crop establishment METHOD1 codes (1, 2) are undocumented; seedlings ages are given for both, so CEDATE is mapped to transplanting_date. Verify (2 may be seedling throwing). planting_date is only the year (2008); sowing date not given.
-# Season is "Summer-Autumn"/"Summer" in the files; kept as "summer" (not in season vocabulary).
-# write_files: missing longitude/latitude/geo_from_source; out of bounds transplanting_days (seedling age up to 55 d) and fertilizer_amount (one farm 4000 kg/ha product; check); invalid season "summer"; new variables.
-# No coordinates; county/town/village names given (adm2 = county; town and village in location). Human must georeference the 29 villages.
-# "pricing" categories (I, ANA, VS, VNA, VM ...) of irrigation water pricing are undocumented; kept as irrigation_pricing_.
-# Not mapped: labour and all cost/return columns (except seed, fertilizer, herbicide, insecticide, irrigation cost), household characteristics (nohh, schhh etc. mapped partly), parcel geometry/wells/pumps/ponds, surrounding parcel variables, and all parcel-level _WA_08 files (fertilizer, chemicals, irrigation schedule, land prep, harvest dates).
-
 ## NEW VARIABLES
 # land_prep_labour: reported family and hired land preparation (person-days/ha).
 # land_prep_equipment_cost: machinery rental for land preparation (CNY/ha).
@@ -32,23 +12,6 @@
 # irrigation_hours_: total duration of irrigation (durationcg + durationlp + durationtp, h)
 # water_user_group_: water user group code (wucode)
 
-
-
-## NOT PROCESSED
-# CHEMINPUT for SEEDBED_WA_08.xls: not read. sheet Raw Data: Fertilizer, Insecticide, and Herbicide application for seedbed. Observation records are missing from d until this file is standardized.
-# FARMERS_08.xls: not read. sheet Seedbed parcel_area (of 2): Seedbed parcel, ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12. Observation records are missing from d until this file is standardized.
-# FO1_DEMOG_08.xls: not read. sheet Demog (of 10): 1.Demographic Characteristics. Observation records are missing from d until this file is standardized.
-# FO1_SUPP_08.xls: not read. sheet FO1_Supp: HERB.WK1 (Weed Control - Herbicide Application). Observation records are missing from d until this file is standardized.
-# GO1_08.xls: not read. sheet Landchar1 (of 8): 1. Land charateristics of our sample group, ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
-# HARVEST_WA_O8.xls: not read. sheet SUMMARY_HT (of 6): YEAR, SEASON, TOWN, COUNTY, VILLAGE, HHCODE, AREAPLTD. Observation records are missing from d until this file is standardized.
-# HERBICIDE_WA_08.xls: not read. sheet Herbicide application 2008: HERB.WK1 (Weed Control - Herbicide Application), ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
-# INSECTICIDE_WA_08.xls: not read. sheet Insecticide application 2008: INS.WK1 (Insecticide Application), ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
-# IRRIGATION_WA_08.xls: not read. sheet Seedbed parcel_area (of 5): Seedbed parcel, ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
-# IRRIGATION_WA_08_kk_022509.xls: not read. sheet Irrigation_raw: IRRIGATION, ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
-# LANDPREP_WA_08.xls: not read. sheet SUMMARY_SB (of 9): SUMMARY SEEDBED LAND PREP, ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
-# MANHANDWEED_WA_08.xls: not read. sheet Manure (of 2): MANURE.xls, ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
-# Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Role of Institution and Policies for adoption of water saving technology in China. Observation records are missing from d until this file is standardized.
-
 carob_script <- function(path) {
 
 "
@@ -56,6 +19,41 @@ Role of Institution and Policies for adoption of water saving technology in Chin
 
 The farm survey data was used to explore the roles of pricing policy, institutions and infrastructures for rice farmers water saving behavior using the water users group, farmers input output and water use/management data in Zhanghe Irrigation System Hubei China.
 "
+
+	issues <- "
+	kgpha and kgkha are described as \"Chem fertilizer P\" and \"K\"; not clear whether these are elemental or P2O5/K2O. Mapped as elemental without conversion; verify (e.g. against FERTILIZER_WA_08.xls).
+	21 farms have no input-output data (all I-O columns NA) but have yield.
+	netdepth* (net irrigation depth) is labelled \"in cm\" but values up to 1225 suggest mm; not mapped to irrigation_amount. Kept as new variables with the unit unresolved.
+	Crop establishment METHOD1 codes (1, 2) are undocumented; seedlings ages are given for both, so CEDATE is mapped to transplanting_date. Verify (2 may be seedling throwing). planting_date is only the year (2008); sowing date not given.
+	Season is \"Summer-Autumn\"/\"Summer\" in the files; kept as \"summer\" (not in season vocabulary).
+	write_files: missing longitude/latitude/geo_from_source; out of bounds transplanting_days (seedling age up to 55 d) and fertilizer_amount (one farm 4000 kg/ha product; check); invalid season \"summer\"; new variables.
+	No coordinates; county/town/village names given (adm2 = county; town and village in location). Human must georeference the 29 villages.
+	\"pricing\" categories (I, ANA, VS, VNA, VM ...) of irrigation water pricing are undocumented; kept as irrigation_pricing_.
+	Not mapped: labour and all cost/return columns (except seed, fertilizer, herbicide, insecticide, irrigation cost), household characteristics (nohh, schhh etc. mapped partly), parcel geometry/wells/pumps/ponds, surrounding parcel variables, and all parcel-level _WA_08 files (fertilizer, chemicals, irrigation schedule, land prep, harvest dates).
+	"
+
+	notes <- "
+	IRRI / Zhanghe Irrigation System (ZIS) farm survey, Hubei, China, 2008 summer(-autumn) rice season; 137 farms in Jingmen, Shayang and Zhongxiang counties.
+	Main data: \"China 2008 I-O and HH Data (HH Level).xls\" (one row per farm, input-output already per ha; codebook in \"Variable description_China.xls\").
+	Variety, establishment date and seedling age from CROPESTAB_WA_08.xls sheet CESeeds (header row with codes located by \"FARMID\"); farms with several parcels/plots get varieties joined with \";\" and the earliest establishment date.
+	areapltdha is area planted in ha (mu x m2 per mu / 10000). yield is kg/ha; pyuankg is paddy price (CNY/kg).
+	Seed rate qtyseedha (kg/ha), seed price (CNY/kg), manure maqtykgha (kg/ha), herbicide and insecticide active ingredient (kg ai/ha) taken as given.
+	irrigation_number = number of irrigation events during land preparation, transplanting and crop growth (irfreqlp + irfreqtp + irfreqcg).
+	Paper on this survey: Kajisa, Moya et al. (Variable description title page); no DOI in the metadata.
+	Not processed: CHEMINPUT for SEEDBED_WA_08.xls: not read. sheet Raw Data: Fertilizer, Insecticide, and Herbicide application for seedbed. Observation records are missing from d until this file is standardized.
+	Not processed: FARMERS_08.xls: not read. sheet Seedbed parcel_area (of 2): Seedbed parcel, ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12. Observation records are missing from d until this file is standardized.
+	Not processed: FO1_DEMOG_08.xls: not read. sheet Demog (of 10): 1.Demographic Characteristics. Observation records are missing from d until this file is standardized.
+	Not processed: FO1_SUPP_08.xls: not read. sheet FO1_Supp: HERB.WK1 (Weed Control - Herbicide Application). Observation records are missing from d until this file is standardized.
+	Not processed: GO1_08.xls: not read. sheet Landchar1 (of 8): 1. Land charateristics of our sample group, ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
+	Not processed: HARVEST_WA_O8.xls: not read. sheet SUMMARY_HT (of 6): YEAR, SEASON, TOWN, COUNTY, VILLAGE, HHCODE, AREAPLTD. Observation records are missing from d until this file is standardized.
+	Not processed: HERBICIDE_WA_08.xls: not read. sheet Herbicide application 2008: HERB.WK1 (Weed Control - Herbicide Application), ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
+	Not processed: INSECTICIDE_WA_08.xls: not read. sheet Insecticide application 2008: INS.WK1 (Insecticide Application), ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
+	Not processed: IRRIGATION_WA_08.xls: not read. sheet Seedbed parcel_area (of 5): Seedbed parcel, ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
+	Not processed: IRRIGATION_WA_08_kk_022509.xls: not read. sheet Irrigation_raw: IRRIGATION, ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
+	Not processed: LANDPREP_WA_08.xls: not read. sheet SUMMARY_SB (of 9): SUMMARY SEEDBED LAND PREP, ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
+	Not processed: MANHANDWEED_WA_08.xls: not read. sheet Manure (of 2): MANURE.xls, ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
+	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Role of Institution and Policies for adoption of water saving technology in China. Observation records are missing from d until this file is standardized.
+	"
 
 	uri <- "doi:10.7910/DVN/27387"
 	group <- "survey"
@@ -69,7 +67,6 @@ The farm survey data was used to explore the roles of pricing policy, institutio
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
@@ -158,5 +155,5 @@ The farm survey data was used to explore the roles of pricing policy, institutio
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

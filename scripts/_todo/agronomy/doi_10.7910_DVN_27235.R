@@ -31,10 +31,8 @@ The demand for corn is increasing in Asia for feed and biofuel. It is grown in t
 	Per-species weed/corn counts and biomass at 13 and 35 DAP in long; total non-corn weed values kept as weed_density_total/weed_biomass_total on wide.
 	herbicide_amount set for single-product treatments only (sequential rates in herbicide_rates); stem_density up to 7.14M/ha kept as recorded.
 	Georeferenced to IRRI experimental farm, Los Banos, Laguna (14.1675, 121.2536; geo_from_source = FALSE).
-	MISSING
-	No final rice grain yield (early-season 35 DAP trial), Trial 1 rice stem/leaf biomass empty, and P/K fertilizer not reported.
-	NOT PROCESSED
-	Screenhouse POT EXPERIMENT and BLUE TRAY EXPERIMENT sheets (controlled-environment pot/tray studies).
+	Missing: No final rice grain yield (early-season 35 DAP trial), Trial 1 rice stem/leaf biomass empty, and P/K fertilizer not reported.
+	Not processed: Screenhouse POT EXPERIMENT and BLUE TRAY EXPERIMENT sheets (controlled-environment pot/tray studies).
 "
 
 	uri <- "doi:10.7910/DVN/27235"

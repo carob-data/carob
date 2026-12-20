@@ -35,10 +35,8 @@ It developed a field experiment, with the aim to analyze Crop Water Stress Index
 	Assigned CIP La Molina gazetteer coordinates (-12.0763, -76.9484; geo_from_source = FALSE, geo_uncertainty = 2000 m).
 	Data_dictionary.xls treatment labels (T1 full, T2 gs_max 0.15, T3 gs_max 0.05) used over abstract's shifted T1/T2 numbering.
 	Plot-level yield, yield_dry, yield_moisture, and tuber_density computed from plot mean PF, nT, and DBC; all 6 workbooks preserved in long.
-	MISSING
-	planting_date, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer.
-	NOT PROCESSED
-	Data_dictionary.xls (codebook); ldw and tdw (IRMS analytical sample weights).
+	Missing: planting_date, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer.
+	Not processed: Data_dictionary.xls (codebook); ldw and tdw (IRMS analytical sample weights).
 "
 
 	uri <- "doi:10.21223/P3_PNJBH6"
@@ -53,7 +51,6 @@ It developed a field experiment, with the aim to analyze Crop Water Stress Index
 		data_type = "experiment",
 		treatment_vars = "irrigation_regime",
 		response_vars = "yield;yield_dry;tuber_density;soil_GWC;soil_VWC;canopy_temperature",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",

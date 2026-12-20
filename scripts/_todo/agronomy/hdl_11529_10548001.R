@@ -17,8 +17,7 @@ Farmer participatory on-farm trials with CA technologies comparing with farmers'
 	On-farm SRFSI maize intercropping trials (red amaranth, spinach, pea) at Premtoli, Rajshahi, Bangladesh (rabi 2014-15, 2015-16).
 	Air-dry maize grain and fresh intercrop yields t/ha x 1000 -> kg/ha; P2O5 / 2.29, K2O / 1.2051, gypsum x 0.19 -> elemental P, K, S; ZnSO4 = 0 -> Zn = 0.
 	Irrigation (ha-cm x 10 -> mm) and daily rainfall (wth) included; on-farm plot_area = 400 m2 kept; Site 1-2 coordinates from source, Site 3 assigned Premtoli centroid (geo_from_source = FALSE).
-	NOT PROCESSED
-	Ponding, weeds, pesticides, biomass subsamples, straw yield, soil analysis, prices, fertilizer product names, farmer names, and field history.
+	Not processed: Ponding, weeds, pesticides, biomass subsamples, straw yield, soil analysis, prices, fertilizer product names, farmer names, and field history.
 "
 
 	uri <- "hdl:11529/10548001"

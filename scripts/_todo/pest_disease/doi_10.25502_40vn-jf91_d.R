@@ -1,13 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Four fields had corrupted or missing GPS coordinates (Eyanchang/Mamfe lon=23.338, Afane/Ambam lat=1/lon=2.3857, Nguette/Ntui lat=2/lon=4.4563, Akometan/Mbalmayo NA) and were imputed from other fields in the same villages in this dataset (geo_from_source = FALSE); verify these corrections.
-# The last 13 rows (Survey II, North and Far North, Plot = NA, Plant_no = 50) appear to be 50-plant field-level totals rather than single-plant records (flagged with plants_sampled = 50); verify whether they should stay in d or be separated.
-# Several Cameroon pesticide trade names could not be mapped unambiguously to active ingredients and are kept as recorded in insecticide_product / herbicide_product (with the original text preserved in pesticide_product_raw).
-# Maize development stage mixes numeric codes (0-7) with text (veg, flo, Tas, OT) with no key in the dictionary; Weddiness only takes values 2, 3, or 4 (dictionary says %); Pupae mixes counts (0-3) with ANT and Bug.
-# Confirm whether Location (camp town) should map to adm2 rather than camp_location, and check GADM spellings of adm1.
-
 ## NEW VARIABLES
 # survey_round: survey wave (I, II, or III)
 # camp_location: town where the survey team camped (raw column Location)
@@ -33,19 +26,6 @@
 # herbicide_product: antimais, herbimais
 # fertilizer_type: agrovert, sulphate
 
-## NOTES
-# Three-round farmer-field survey of maize across all 10 regions of Cameroon in 2017 (20,363 records; Fotso Kuate et al. 2019, doi:10.1371/journal.pone.0215749), typically 5 plots x 10 plants per field.
-# Planting dates are derived as sampling date minus age_day (PltingDate holds non-date integers 1-100). Region names are mapped to French GADM adm1 names. Farmer names are hashed into anonymous hhid values.
-# FAW (Spodoptera frugiperda) and stem borer counts are placed in long table dd (linked by record_id and date) instead of splitting stem borer into a custom wide column. Clear herbicides and fungicides reported in the pesticide column are separated into herbicide_product and fungicide_product, and well-known Cameroon insecticide trade names are mapped to active ingredients.
-
-## NOT PROCESSED
-# ID, Sampler, Time: row number, enumerator name, and time of day.
-# Farmer, CNI, telephone: personally identifiable information (used only to form anonymous hhid).
-# FAWpresenceabsence, stemborerpresenceabsence: presence/absence flags redundant with the counts (disagreements occur only on the 13 50-plant summary rows).
-# PltingDate: numeric codes (1-100), not calendar dates.
-# meta_maize_survey_database.csv: column dictionary only.
-
-
 carob_script <- function(path) {
 
 "
@@ -53,6 +33,25 @@ Fall armyworm in Cameroon: distribution, damage, pesticide use, genetic differen
 
 Maize farmers in sub-Saharan Africa recently experienced unusual damage in their farms, attributed to the fall armyworm (FAW) Spodoptera frugiperda (J. E. Smith). This pest was first recorded in Africa in 2016, but detailed information on its distribution and damage and farmer's response in invaded areas are largely lacking. In this study, we determined FAW distribution, genetic diversity, host plants, crop damage, and farmers' responses. S. frugiperda was recorded in the 10 regions of Cameroon. Average percentage of infested plants and damage severity (on a scale of 1 to 5) were lowest—20.7 ± 7.4% and 2.1 ± 0.1 respectively—in the Sahelian regions and greatest—69.0 ± 4.3% and 3.1 ± 0.1 respectively—in the Western Highlands. Altitude did not influence FAW incidence and severity and its larvae infrequently co-occurred with maize stemborers on the same plants, suggesting possible direct and/or indirect competition between the two groups of maize pests. In response to this new threat to maize production, farmers have opted for the application of synthetic pesticides. Although our experiments were not designed to determine pesticide efficacy, as parameters such as time since application were not considered, our observations suggest lack of a drastic effect on S. frugiperda infestations on maize. There were two haplotypes of FAW co-occurring in Cameroon corresponding to the rice and corn strains and separated by 1.7% sequence divergence, which does not support the existence of cryptic species. S. frugiperda larvae were also recorded on Sorghum bicolor (L.) Moench (10.6%), Solanum tuberosum L. (2.8%), Ipomoea batatas (L.) Lam. (1.9%), Saccharum officinarum L (0.8%), Phaseolus vulgaris L. (0.4%) and Gossypium hirsutum L. (1.9%). This study show that two strains are present in all agroecological zones in Cameroon, and probably in neighboring countries of central Africa sharing the same agroecologies. Management options should therefore consider the use of specific natural enemies and an informed decision of intervention based on strain capture and damage threshold, to avoid pesticide resistance that may arise from inadequate use of chemicals. Further studies should also be undertaken to assess the response of the two S. frugiperda strains to biopesticides and botanical insecticides.
 "
+
+	issues <- "
+	Four fields had corrupted or missing GPS coordinates (Eyanchang/Mamfe lon=23.338, Afane/Ambam lat=1/lon=2.3857, Nguette/Ntui lat=2/lon=4.4563, Akometan/Mbalmayo NA) and were imputed from other fields in the same villages in this dataset (geo_from_source = FALSE); verify these corrections.
+	The last 13 rows (Survey II, North and Far North, Plot = NA, Plant_no = 50) appear to be 50-plant field-level totals rather than single-plant records (flagged with plants_sampled = 50); verify whether they should stay in d or be separated.
+	Several Cameroon pesticide trade names could not be mapped unambiguously to active ingredients and are kept as recorded in insecticide_product / herbicide_product (with the original text preserved in pesticide_product_raw).
+	Maize development stage mixes numeric codes (0-7) with text (veg, flo, Tas, OT) with no key in the dictionary; Weddiness only takes values 2, 3, or 4 (dictionary says %); Pupae mixes counts (0-3) with ANT and Bug.
+	Confirm whether Location (camp town) should map to adm2 rather than camp_location, and check GADM spellings of adm1.
+	"
+
+	notes <- "
+	Three-round farmer-field survey of maize across all 10 regions of Cameroon in 2017 (20,363 records; Fotso Kuate et al. 2019, doi:10.1371/journal.pone.0215749), typically 5 plots x 10 plants per field.
+	Planting dates are derived as sampling date minus age_day (PltingDate holds non-date integers 1-100). Region names are mapped to French GADM adm1 names. Farmer names are hashed into anonymous hhid values.
+	FAW (Spodoptera frugiperda) and stem borer counts are placed in long table dd (linked by record_id and date) instead of splitting stem borer into a custom wide column. Clear herbicides and fungicides reported in the pesticide column are separated into herbicide_product and fungicide_product, and well-known Cameroon insecticide trade names are mapped to active ingredients.
+	Not processed: ID, Sampler, Time: row number, enumerator name, and time of day.
+	Not processed: Farmer, CNI, telephone: personally identifiable information (used only to form anonymous hhid).
+	Not processed: FAWpresenceabsence, stemborerpresenceabsence: presence/absence flags redundant with the counts (disagreements occur only on the 13 50-plant summary rows).
+	Not processed: PltingDate: numeric codes (1-100), not calendar dates.
+	Not processed: meta_maize_survey_database.csv: column dictionary only.
+	"
 
 	uri <- "doi:10.25502/40vn-jf91/d"
 	group <- "pest_disease"
@@ -380,5 +379,5 @@ Maize farmers in sub-Saharan Africa recently experienced unusual damage in their
 	)
 	dd <- dd[!is.na(dd$pest_incidence), ]
 
-	carobiner::write_files(path, meta, d, long=dd)
+	carobiner::write_files(path, meta, d, long=dd, issues = issues, notes = notes)
 }

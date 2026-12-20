@@ -1,22 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Clone-level summaries (not plot replicates): virus reactions (long) and Yunnan late blight rAUDPC (2015, 2016).
-# Virus trials are assigned to CIP-Lima (-12.078, -76.946) and late blight trials to Yunnan (25.04, 102.71) from gazetteer (geo_from_source = FALSE).
-# Raw virus infection proportions (0-1) are multiplied by 100 for disease_incidence (%); passport metadata (variety names, population, parents) is joined from 13394_Material_List.xlsx.
-
-## ISSUES
-# Two Yunnan 2016 resistant clones (CIP395017.242, CIP396023.109) have slightly negative rAUDPC (-0.0033, -0.0005) in raw data (likely adjusted clone means); left as recorded.
-# No calendar planting/harvest dates, yield in kg/ha, fertilizer, or irrigation reported.
-
-## NOT PROCESSED
-# MTW at 80-100-120 d sheet (MTWP per plot without stated unit or plot area; SLOPE and early-bulking label derived from MTWP).
-# Virus absorbance and infected-plant counts (resistance class and infection % kept); DataDictionary files.
-
 ## NEW VARIABLES
 # resistance_class_: virus resistance reaction class as recorded in the virus resistance sheet.
-
 
 carob_script <- function(path) {
 
@@ -25,6 +11,19 @@ Dataverse for: Evaluation of CIP advanced clones for late blight and virus resis
 
 This dataset contains the evaluation of the International Potato Center (CIP) advanced clones for late blight and virus resistance and early bulking
 "
+
+	issues <- "
+	Two Yunnan 2016 resistant clones (CIP395017.242, CIP396023.109) have slightly negative rAUDPC (-0.0033, -0.0005) in raw data (likely adjusted clone means); left as recorded.
+	No calendar planting/harvest dates, yield in kg/ha, fertilizer, or irrigation reported.
+	"
+
+	notes <- "
+	Clone-level summaries (not plot replicates): virus reactions (long) and Yunnan late blight rAUDPC (2015, 2016).
+	Virus trials are assigned to CIP-Lima (-12.078, -76.946) and late blight trials to Yunnan (25.04, 102.71) from gazetteer (geo_from_source = FALSE).
+	Raw virus infection proportions (0-1) are multiplied by 100 for disease_incidence (%); passport metadata (variety names, population, parents) is joined from 13394_Material_List.xlsx.
+	Not processed: MTW at 80-100-120 d sheet (MTWP per plot without stated unit or plot area; SLOPE and early-bulking label derived from MTWP).
+	Not processed: Virus absorbance and infected-plant counts (resistance class and infection % kept); DataDictionary files.
+	"
 
 	uri <- "doi:10.21223/DSRBEV"
 	group <- "varieties_potato"
@@ -38,7 +37,6 @@ This dataset contains the evaluation of the International Potato Center (CIP) ad
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "rAUDPC;disease_incidence",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -138,5 +136,5 @@ This dataset contains the evaluation of the International Potato Center (CIP) ad
 	d$pathogen <- NA_character_
 	d$pathogen[d$trial_id %in% c("late_blight_2015", "late_blight_2016")] <- "Phytophthora infestans"
 
-	carobiner::write_files(path, meta, d, long=vlong)
+	carobiner::write_files(path, meta, d, long=vlong, issues = issues, notes = notes)
 }

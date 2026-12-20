@@ -1,31 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# USAID ERAAL / IITA-NARO 2024 annual outcome survey, Uganda (n = 756 households).
-# Questionnaire PDF confirms land areas are in acres (x 0.4046863 -> ha) and harvests in kg.
-# Reshaped to household x crop x season for coffee, common bean, and maize (Jul-Dec 2023 = second, Jan-May 2024 = first).
-# Coffee is perennial; one cultivated area covers both seasons (not to be summed across seasons).
-# Elevation 0 m (186 households) is a GPS altitude sentinel in highland Uganda and set to NA.
-# 3 missing and 2 corrupted GPS points (ID 407, 471) imputed from peer parish/sub-county/district centroids.
-# District mapped to adm1 (Luweero -> Luwero for GADM), sub-county to adm3, parish to adm4.
-# Beneficiary age (ERAAL29) is completely empty in the raw file.
-
-## ISSUES
-# ~15 extreme 2024 yields (up to 7.7e6 kg/ha) match UGX on-farm income entries; kept as recorded.
-# Some GPS points fall in neighboring GADM districts (e.g. 40 Bushenyi rows in Kabarole); kept as recorded.
-# Yield moisture and fresh/dry basis are not stated in the questionnaire; yield_isfresh left NA.
-# No publication DOI in the deposit.
-
 ## NEW VARIABLES
 # irrigation_method: "bottle" (bottle/"Museveni" irrigation) not in terminag values_irrigation.
-
-## NOT PROCESSED
-# Practice-specific adoption areas and intra-household decision-maker columns (ERAAL4142-ERAAL433251).
-# Post-harvest handling details (sorting, grading, storage, drying) and shock food-security perception items (ERAAL52-ERAAL55).
-# Free-text other soil fertility and cultural practices, shade tree species/counts, and GPS precision.
-# data_dictionary.csv and questionnaire PDF: documentation used for units and column mapping.
-
 
 carob_script <- function(path) {
 
@@ -34,6 +11,28 @@ Enhancing Resilient and Adaptive Agricultural Livelihoods In Uganda—Scaling of
 
 The Activity aims to improve smallholder farmers’ livelihoods through increased incomes resulting from increased yields, better organization, and coordination of farmers, improved post-harvest handling, and improved business models. The scaling will encompass the targeting of a broader geographical coverage, a more significant number of beneficiaries adopting and utilizing the successful technologies, tools, approaches, and lessons, and in engaging with more private and public stakeholders, thereby enhancing the resilience of agricultural livelihoods. The activity covers 18 districts in six regions of Uganda, which were selected based on the USAID GFSS ZOI.These include districts in Central Uganda (Luweero and Nakaseke); Northern Uganda (Gulu, Oyam, Lira, and Apac); Eastern Uganda (Mbale, Manafwa, Sironko, and Iganga); Karamoja (Abim); Southwestern Uganda (Rakai, Isingiro, Ntungamo, and Bushenyi); and Western Uganda (Kabarole, Kamwenge, and Bundibugyo). v
 "
+
+	issues <- "
+	~15 extreme 2024 yields (up to 7.7e6 kg/ha) match UGX on-farm income entries; kept as recorded.
+	Some GPS points fall in neighboring GADM districts (e.g. 40 Bushenyi rows in Kabarole); kept as recorded.
+	Yield moisture and fresh/dry basis are not stated in the questionnaire; yield_isfresh left NA.
+	No publication DOI in the deposit.
+	"
+
+	notes <- "
+	USAID ERAAL / IITA-NARO 2024 annual outcome survey, Uganda (n = 756 households).
+	Questionnaire PDF confirms land areas are in acres (x 0.4046863 -> ha) and harvests in kg.
+	Reshaped to household x crop x season for coffee, common bean, and maize (Jul-Dec 2023 = second, Jan-May 2024 = first).
+	Coffee is perennial; one cultivated area covers both seasons (not to be summed across seasons).
+	Elevation 0 m (186 households) is a GPS altitude sentinel in highland Uganda and set to NA.
+	3 missing and 2 corrupted GPS points (ID 407, 471) imputed from peer parish/sub-county/district centroids.
+	District mapped to adm1 (Luweero -> Luwero for GADM), sub-county to adm3, parish to adm4.
+	Beneficiary age (ERAAL29) is completely empty in the raw file.
+	Not processed: Practice-specific adoption areas and intra-household decision-maker columns (ERAAL4142-ERAAL433251).
+	Not processed: Post-harvest handling details (sorting, grading, storage, drying) and shock food-security perception items (ERAAL52-ERAAL55).
+	Not processed: Free-text other soil fertility and cultural practices, shade tree species/counts, and GPS precision.
+	Not processed: data_dictionary.csv and questionnaire PDF: documentation used for units and column mapping.
+	"
 
 	uri <- "doi:10.25502/1bst-0536/d"
 	group <- "survey"
@@ -229,5 +228,5 @@ The Activity aims to improve smallholder farmers’ livelihoods through increase
 	d$is_survey <- TRUE
 	d$trial_id <- as.character(seq_len(nrow(d)))
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

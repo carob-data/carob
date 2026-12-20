@@ -1,36 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# IRRI RTOP ("Mega project") farm monitoring of intensive irrigated rice at 9 sites in 6 Asian countries, 1994-1999; 1544 farm x season records.
-# Only "Mega project process data_Pie Moya.xls" (sheet MegaAll) holds data; "Mega data_Pie Moya.doc" is the codebook. All "HA" variables are per hectare.
-# IDSITE codes and places from the codebook (e.g. PR = PhilRice, Nueva Ecija; JI = ZAU, Jinhua, Zhejiang). IDSEASON = 2-digit year + season code.
-# NHA, PHA, KHA are elemental N, P, K (kg/ha) according to the codebook, so no oxide conversion.
-# PRODHA is production per ha (kg/ha), used as yield. FSIZE is area planted to rice (ha).
-# Season codes: DS dry, WS wet, KH kharif, RB rabi; ER/LR = spring/summer rice (Hanoi) or early/late rice (Jinhua); TH thaladi, KR kuruvai, SM samba (Tamil Nadu).
-# planting_date is only the season year from IDSEASON.
-# Associated publications included in the dataset: Welch et al. 2010 PNAS (doi:10.1073/pnas.1001222107) and "The economics of intensively irrigated rice in Asia" (Moya et al.).
-
-## ISSUES
-# No coordinates or village names; only the 9 site names (Aduthurai, Thanjavur, Pantnagar, Omon, Hanoi, Sukamandi, Suphan Buri, Maligaya/Nueva Ecija, Jinhua). Human must georeference. Codebook lists PROVINCE, DISTRICT, VILLAGE but these columns are not in the xls.
-# Pantnagar: codebook says Uttar Pradesh (state at the time); adm1 set to current GADM "Uttarakhand".
-# Currency is not stated; assumed local currency per country (INR, VND, CNY, PHP, THB, IDR) based on price levels. Verify.
-# Season code "WD" (Suphan Buri 1998, 9 rows) is not in the codebook; kept as "WD". Season values "spring", "summer", "early", "late", "thaladi", "kuruvai" are not in the season vocabulary.
-# planting_date is the season year; thaladi/rabi crops may be sown in the previous calendar year. Verify against the season definitions.
-# Manure type is not given (MANQTYHA only), so OM_type not set; very large MANQTYHA (up to 51724 kg/ha at AD) kept as reported.
-# Pesticide active ingredient amounts (CRABAIHA, FUNGAIHA, HERAIHA, INSAIHA, MOLAIHA, RODAIHA; kg ai/ha assumed) mapped only for herbicide, insecticide, fungicide; crabicide, molluscicide, rodenticide kept as new variables.
-# Not processed: rodenticide, sticker, hormone, drainage, land preparation and harvest/threshing expenses and labour.
-# write_files: missing longitude/latitude/geo_from_source; invalid season terms listed above; new variables.
-
 ## NEW VARIABLES
 # crabicide_amount_: crabicide active ingredient (kg/ha)
 # molluscicide_amount_: molluscicide active ingredient (kg/ha)
 # rodenticide_amount_: rodenticide active ingredient (kg/ha)
-
-
-
-## NOT PROCESSED
-# Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Reaching Toward Optimal Productivity (RTOP) with Socio-economic component. Observation records are missing from d until this file is standardized.
 
 carob_script <- function(path) {
 
@@ -39,6 +13,30 @@ Reaching Toward Optimal Productivity (RTOP) with Socio-economic component
 
 The major objectives of this project are to  a) understand the socioeconomic and technological differences in intensive irrigated rice production system across Asia in order to provide information on the context within which technology adoption (ex. SSNM) takes place,   b) to assess the trends in productivity at the farm level in a large number of intensive irrigated farming systems.
 "
+
+	issues <- "
+	No coordinates or village names; only the 9 site names (Aduthurai, Thanjavur, Pantnagar, Omon, Hanoi, Sukamandi, Suphan Buri, Maligaya/Nueva Ecija, Jinhua). Human must georeference. Codebook lists PROVINCE, DISTRICT, VILLAGE but these columns are not in the xls.
+	Pantnagar: codebook says Uttar Pradesh (state at the time); adm1 set to current GADM \"Uttarakhand\".
+	Currency is not stated; assumed local currency per country (INR, VND, CNY, PHP, THB, IDR) based on price levels. Verify.
+	Season code \"WD\" (Suphan Buri 1998, 9 rows) is not in the codebook; kept as \"WD\". Season values \"spring\", \"summer\", \"early\", \"late\", \"thaladi\", \"kuruvai\" are not in the season vocabulary.
+	planting_date is the season year; thaladi/rabi crops may be sown in the previous calendar year. Verify against the season definitions.
+	Manure type is not given (MANQTYHA only), so OM_type not set; very large MANQTYHA (up to 51724 kg/ha at AD) kept as reported.
+	Pesticide active ingredient amounts (CRABAIHA, FUNGAIHA, HERAIHA, INSAIHA, MOLAIHA, RODAIHA; kg ai/ha assumed) mapped only for herbicide, insecticide, fungicide; crabicide, molluscicide, rodenticide kept as new variables.
+	Not processed: rodenticide, sticker, hormone, drainage, land preparation and harvest/threshing expenses and labour.
+	write_files: missing longitude/latitude/geo_from_source; invalid season terms listed above; new variables.
+	"
+
+	notes <- "
+	IRRI RTOP (\"Mega project\") farm monitoring of intensive irrigated rice at 9 sites in 6 Asian countries, 1994-1999; 1544 farm x season records.
+	Only \"Mega project process data_Pie Moya.xls\" (sheet MegaAll) holds data; \"Mega data_Pie Moya.doc\" is the codebook. All \"HA\" variables are per hectare.
+	IDSITE codes and places from the codebook (e.g. PR = PhilRice, Nueva Ecija; JI = ZAU, Jinhua, Zhejiang). IDSEASON = 2-digit year + season code.
+	NHA, PHA, KHA are elemental N, P, K (kg/ha) according to the codebook, so no oxide conversion.
+	PRODHA is production per ha (kg/ha), used as yield. FSIZE is area planted to rice (ha).
+	Season codes: DS dry, WS wet, KH kharif, RB rabi; ER/LR = spring/summer rice (Hanoi) or early/late rice (Jinhua); TH thaladi, KR kuruvai, SM samba (Tamil Nadu).
+	planting_date is only the season year from IDSEASON.
+	Associated publications included in the dataset: Welch et al. 2010 PNAS (doi:10.1073/pnas.1001222107) and \"The economics of intensively irrigated rice in Asia\" (Moya et al.).
+	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Reaching Toward Optimal Productivity (RTOP) with Socio-economic component. Observation records are missing from d until this file is standardized.
+	"
 
 	uri <- "doi:10.7910/DVN/26230"
 	group <- "survey"
@@ -52,7 +50,6 @@ The major objectives of this project are to  a) understand the socioeconomic and
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
@@ -136,5 +133,5 @@ The major objectives of this project are to  a) understand the socioeconomic and
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

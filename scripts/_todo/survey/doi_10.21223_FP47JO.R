@@ -1,22 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Household survey after typhoon Ompong, Philippines. Country is Philippines.
-# Section 0 is location and consent. The Codes sheet lists province, municipality, and barangay. 0.3, 0.4, and 0.5 match those code lists (1 = Apayo, 2 = Kalinga; municipalities Conner through Pinukpuk). The Codes sheet spells the first province Apayo.
-
-## ISSUES
-# No latitude or longitude.
-# The crop is roots and tubers as a group. No single crop is named for every household.
-# Sections B to G are not in this table.
-# missing variables: latitude, longitude
-
-## NOT PROCESSED
-# Section 0 columns 0.2, 0.7_1, 0.7_2, and 1.1. The Codes sheet does not define them.
-# Section B through Section G.
-# DataDictionary_Typhoon Philippines.xlsx and the questionnaire.
-
-
 carob_script <- function(path) {
 
 "
@@ -24,6 +8,21 @@ Dataset for: Agricultural Resilience through roots and tubers in typhoon prone r
 
 Root and tuber crops (RTC) play an important role in diverse Asian agri-food systems and contribute to the household resilience which is the capacity to recover from shocks and stressors, including the ones related to climate change and increasingly frequent extreme whether events like typhoons. The dataset was collected with the objective to perform a quantitative assessment of the contribution of RTCs for enhanced resilience and disaster recovery after typhoons. Data collection was implemented after the super typhoon Ompong hit the Philippines in September 2018. The information collected was divided in seven sections: (0) Location information and consent, (B) Household roster: socio-demograpghic characteristics, (C) Household characteristics and economic activity, (D) Farm characteristics, (E) Typhoon characteristics, (F) Typhoon response: inmediate resilience strategies, and (G) Typhoon response: General strategies.
 "
+
+	issues <- "
+	No latitude or longitude.
+	The crop is roots and tubers as a group. No single crop is named for every household.
+	Sections B to G are not in this table.
+	missing variables: latitude, longitude
+	"
+
+	notes <- "
+	Household survey after typhoon Ompong, Philippines. Country is Philippines.
+	Section 0 is location and consent. The Codes sheet lists province, municipality, and barangay. 0.3, 0.4, and 0.5 match those code lists (1 = Apayo, 2 = Kalinga; municipalities Conner through Pinukpuk). The Codes sheet spells the first province Apayo.
+	Not processed: Section 0 columns 0.2, 0.7_1, 0.7_2, and 1.1. The Codes sheet does not define them.
+	Not processed: Section B through Section G.
+	Not processed: DataDictionary_Typhoon Philippines.xlsx and the questionnaire.
+	"
 
 	uri <- "doi:10.21223/FP47JO"
 	group <- "survey"
@@ -35,7 +34,6 @@ Root and tuber crops (RTC) play an important role in diverse Asian agri-food sys
 		project = NA,
 		design = NA,
 		data_type = "survey",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -75,5 +73,5 @@ Root and tuber crops (RTC) play an important role in diverse Asian agri-food sys
 	)
 	d <- merge(d, geo, by = "adm2", all.x = TRUE)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

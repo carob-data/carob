@@ -1,22 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Genotype means from Data_Genotype_Phenotype_Gomis_et_al_2024.csv (r/qtl: row 1 chromosome, row 2 cM). One row per genotype x year.
-# Crop is groundnut (Arachis AB-QTL population; title says peanut). Country Senegal; location Nioro research station.
-# Pod, haulm, and biomass are g/plant means (no plot area/density), so yield kg/ha is not computed.
-# 100-seed weight (g) converted to seed_weight (g/1000 seeds). Pod length/width mm -> cm.
-# Rainy season July-October encoded as planting_date YYYY-07 and harvest_date YYYY-10.
-
-## ISSUES
-# No plot area or plant density, so no yield in kg/ha. Fertilizer rates not reported.
-# Exact planting/harvest days not stated; only rainy-season months used.
-# AUDPC 164-268 exceeds terminag max 150 (kept as reported; scale not stated in readme).
-# Plant height measured in 2021 only. Publication DOI for Frontiers 2024 paper not in metadata.
-
-## NOT PROCESSED
-# SNP genotype columns. D1F (days to first flower). Chromosome and cM header rows.
-
 ## NEW VARIABLES
 # biomass_plant: total plant biomass mean, g/plant (BT).
 # pod_weight: plant pod weight mean, g/plant (PGo).
@@ -25,7 +9,6 @@
 # pod_constriction: pod constriction score 2020 (Cons).
 # pod_beak: pod beak score 2020 (Bec).
 
-
 carob_script <- function(path) {
 
 "
@@ -33,6 +16,22 @@ Genotyping and phenotyping data of 250 individuals of the Fleur11 x IpaCor AB-QT
 
 This dataset relates to the paper \"Mapping QTLs for early leafspot resistance and yield component traits using an interspecific AB-QTL population in peanut\" published in 2024 in Frontiers in Plant Science. It gathers three years of phenotyping data collected during the rainy season (July-October) 2020, 2021, and 2022, including traits such as leafspot and yield components-related traits, as well as genotyping data for 2329 SNPs. The data is in a .csv file, with a format that fits the r/qtl package
 "
+
+	issues <- "
+	No plot area or plant density, so no yield in kg/ha. Fertilizer rates not reported.
+	Exact planting/harvest days not stated; only rainy-season months used.
+	AUDPC 164-268 exceeds terminag max 150 (kept as reported; scale not stated in readme).
+	Plant height measured in 2021 only. Publication DOI for Frontiers 2024 paper not in metadata.
+	"
+
+	notes <- "
+	Genotype means from Data_Genotype_Phenotype_Gomis_et_al_2024.csv (r/qtl: row 1 chromosome, row 2 cM). One row per genotype x year.
+	Crop is groundnut (Arachis AB-QTL population; title says peanut). Country Senegal; location Nioro research station.
+	Pod, haulm, and biomass are g/plant means (no plot area/density), so yield kg/ha is not computed.
+	100-seed weight (g) converted to seed_weight (g/1000 seeds). Pod length/width mm -> cm.
+	Rainy season July-October encoded as planting_date YYYY-07 and harvest_date YYYY-10.
+	Not processed: SNP genotype columns. D1F (days to first flower). Chromosome and cM header rows.
+	"
 
 	uri <- "doi:10.18167/DVN1/8LYUWO"
 	group <- "varieties_other"
@@ -124,5 +123,5 @@ This dataset relates to the paper \"Mapping QTLs for early leafspot resistance a
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

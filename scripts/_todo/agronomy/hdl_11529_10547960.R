@@ -14,8 +14,7 @@ Farmers' participatory researcher-managed long-term trials of aman rice in Sunsa
 	Air-dry grain yield t/ha x 1000 -> kg/ha (yield_isfresh = FALSE); P2O5 / 2.29, K2O / 1.2051, boric acid x 10.81/61.83 -> elemental P, K, B; irrigation ha-cm x 10 -> mm.
 	Daily rainfall from workbook sheets included in wth; Sunsari centroid (26.628, 87.175) assigned via gazetteer (geo_from_source = FALSE).
 	Row spacing 0 or \"20x15\" (plot size), plot area < 1, and harvest dates after 2018-06-05 set NA; duplicate site-treatment rows kept.
-	NOT PROCESSED
-	Ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, fertilizer product names, farmer names, and ZnSO4.kg.ha (hydrate unstated).
+	Not processed: Ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, fertilizer product names, farmer names, and ZnSO4.kg.ha (hydrate unstated).
 "
 
 	uri <- "hdl:11529/10547960"

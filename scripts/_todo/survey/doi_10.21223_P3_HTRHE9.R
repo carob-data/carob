@@ -1,20 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Consumer interviews about native colored potatoes outside supermarkets in San Isidro, La Molina, and Miraflores, Lima, June 2015. 114 respondents.
-# The title names those Lima districts and does not contain a country column. Country is Peru from that place. Sex is F = femenino and M = masculino in the dictionary. The respondent id is encuestado (encuesta restarts within a district).
-
-## ISSUES
-# No latitude or longitude.
-# missing variables: latitude, longitude
-
-## NOT PROCESSED
-# Enumerator name and the perception items v1 to v11 (knowledge, frequency, importance, and agreement with Wong).
-# The dictionary workbook and the questionnaire pdf.
-# 02_Data dictionary- La percepcion de los consumidores sobre las papas nativas de color.xlsx: documentation or a codebook, not an observation table.
-
-
 carob_script <- function(path) {
 
 "
@@ -22,6 +8,19 @@ Dataset for: Cuestionario sobre la percepción de los consumidores sobre las pap
 
 Conocer la percepción de los consumidores sobre las papas nativas de color en supermercados distritos San Isidro, La Molina y Miraflores en Lima. Se aplicaron encuestas a los consumidores – amas de casa que acuden a los supermercados en la ciudad de Lima en el mes de Junio del 2015 a 114 consumidores.
 "
+
+	issues <- "
+	No latitude or longitude.
+	missing variables: latitude, longitude
+	"
+
+	notes <- "
+	Consumer interviews about native colored potatoes outside supermarkets in San Isidro, La Molina, and Miraflores, Lima, June 2015. 114 respondents.
+	The title names those Lima districts and does not contain a country column. Country is Peru from that place. Sex is F = femenino and M = masculino in the dictionary. The respondent id is encuestado (encuesta restarts within a district).
+	Not processed: Enumerator name and the perception items v1 to v11 (knowledge, frequency, importance, and agreement with Wong).
+	Not processed: The dictionary workbook and the questionnaire pdf.
+	Not processed: 02_Data dictionary- La percepcion de los consumidores sobre las papas nativas de color.xlsx: documentation or a codebook, not an observation table.
+	"
 
 	uri <- "doi:10.21223/P3/HTRHE9"
 	group <- "survey"
@@ -33,7 +32,6 @@ Conocer la percepción de los consumidores sobre las papas nativas de color en s
 		project = NA,
 		design = NA,
 		data_type = "survey",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -70,5 +68,5 @@ Conocer la percepción de los consumidores sobre las papas nativas de color en s
 	d$latitude <- geo$latitude[m]
 	d$longitude <- geo$longitude[m]
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

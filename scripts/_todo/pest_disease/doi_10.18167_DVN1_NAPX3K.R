@@ -1,30 +1,12 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# No town/station coordinates in data or open abstract of Seye et al. 2023; country=Senegal only.
-# Trial 2 (2022) has one damage week and one seedling week vs four damage weeks in Trial 1.
-# on_farm not stated; left NA. Author should georeference the Senegal field site.
-
 ## NEW VARIABLES
 # plant_number: individual sampled plant number within plot and date
 # row_number: sampled row number (10 m line) for seedling stand count
 # larva_present: logical; fall armyworm larva presence on plant
 # damage_present: logical; fall armyworm foliar damage on plant
 # larval_instar: observed fall armyworm larval developmental stage (2-4)
-
-## MISSING
-# latitude, longitude, geo_from_source, on_farm, yield, yield_part, yield_moisture, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer
-
-## NOTES
-# Two Senegal field trials (2020, 2022): cyantraniliprole (Fortenza) maize seed treatment vs control.
-# Plot constants in d; plant damage (Davis 1-9) and seedling density over dates in long.
-# Cage/oviposition/tunnel sheets are semi-field insectary trials (not processed).
-
-## NOT PROCESSED
-# Data cage Seye.xlsx (oviposition and larval survival cage experiments).
-# Data_damage %plant_attaque (0/100 duplicate of Pres_degat) and Nb_plant_obs (always 1).
-
 
 carob_script <- function(path) {
 
@@ -33,6 +15,21 @@ Maize seed treatment for fall armyworm control
 
 Data on field and semi-field trials of maize seed treament for the control of fall armyworm
 "
+
+	issues <- "
+	No town/station coordinates in data or open abstract of Seye et al. 2023; country=Senegal only.
+	Trial 2 (2022) has one damage week and one seedling week vs four damage weeks in Trial 1.
+	on_farm not stated; left NA. Author should georeference the Senegal field site.
+	"
+
+	notes <- "
+	Missing: latitude, longitude, geo_from_source, on_farm, yield, yield_part, yield_moisture, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer
+	Two Senegal field trials (2020, 2022): cyantraniliprole (Fortenza) maize seed treatment vs control.
+	Plot constants in d; plant damage (Davis 1-9) and seedling density over dates in long.
+	Cage/oviposition/tunnel sheets are semi-field insectary trials (not processed).
+	Not processed: Data cage Seye.xlsx (oviposition and larval survival cage experiments).
+	Not processed: Data_damage %plant_attaque (0/100 duplicate of Pres_degat) and Nb_plant_obs (always 1).
+	"
 
 	uri <- "doi:10.18167/DVN1/NAPX3K"
 	group <- "pest_disease"
@@ -46,7 +43,6 @@ Data on field and semi-field trials of maize seed treament for the control of fa
 		data_type = "experiment",
 		treatment_vars = "seed_treatment",
 		response_vars = "pest_severity;plant_density",
-		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
@@ -119,5 +115,5 @@ Data on field and semi-field trials of maize seed treament for the control of fa
 
 	long <- carobiner::bindr(l1, l2)
 
-	carobiner::write_files(path, meta, d, long = long)
+	carobiner::write_files(path, meta, d, long = long, issues = issues, notes = notes)
 }

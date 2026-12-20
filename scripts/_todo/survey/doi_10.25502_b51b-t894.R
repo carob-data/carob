@@ -1,41 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# ISFM end-of-project household survey in Petauke, Katete and Chipata (Eastern Province, Zambia).
-# Production block hh_e10* reshaped to one row per household x crop x season (2015/16 and 2016/17).
-# Metadata labels hh_e10*area_* as hectares and hh_e10*yield_* as kilograms; yield = kg / ha.
-# Areas > 50 ha (nine values, up to 4200) are set to NA before computing yield and fertilizer rates.
-# Land units in hh_d02*: 1 = lima (0.25 ha), 2 = acre (0.404686 ha), 3 = hectare.
-# Fertilizer product flags hh_e14*: 1 = yes; soymix and other map to unknown.
-# Elemental N/P/K/S computed only when a single product is flagged; P2O5/K2O converted with /2.29 and /1.2051.
-# Fertilizer product rates > 1000 kg/ha and extreme yields set to NA (area/unit mismatch).
-# Livestock herd counts are stored in long; coordinates are the GADM 4.1 centroid of Petauke+Katete+Chipata.
-
-## ISSUES
-# No household-level district or GPS; all rows share the Petauke-Katete-Chipata centroid (geo_uncertainty 80000 m).
-# Nine area values > 50 (up to 4200) are not hectares and are set to NA; yields on those rows are also NA.
-# Fertilizer product soymix and other map to unknown; multi-product rows have NA elemental N/P/K.
-# Fertilizer rates reach 1000-4320 kg/ha on small plots; kept as reported (likely area or amount errors).
-# High yields kept as reported: maize up to 31707 kg/ha, soybean up to 20000 kg/ha.
-# hh_e13* basal/top-dress and hh_f3* fertilizer quantities are a second fertilizer block and are not added.
-# No associated publication DOI is given in the deposit.
-
-## MISSING
-# planting_date (only season year), harvest_date, yield_moisture, irrigated, location
-
 ## NEW VARIABLES
 # None (all retained columns and categorical values match terminag).
-
-## NOT PROCESSED
-# hh_d5 land acquisition codes (metadata Values truncated beyond code 1).
-# hh_j5_19* wall/roof/floor material codes (metadata Values truncated).
-# hh_e1* lima/acre crop areas (parallel to hh_e10* ha areas); hh_e5* to hh_e7* seed sources and payments.
-# hh_e8* unlabeled harvest year; hh_e11* reasons; hh_e12* influence factors; hh_e13* and hh_f3* fertilizer quantities.
-# hh_e16* preferred varieties (free text); hh_f* ISFM awareness; hh_g* inoculant/lime knowledge details.
-# hh_h* training; hh_i* household decisions and income; hh_j1* non-maize/soy crop sales; hh_j2* purchases.
-# hh_j4* preferred crops; hh_j5* asset ownership and values; hh_k* farmer-group names and services.
-
 
 carob_script <- function(path) {
 
@@ -43,6 +10,36 @@ carob_script <- function(path) {
 
 The integrated soil fertility management (ISFM) framework provides an opportunity to select sustainable practices and customize them to local farmer conditions. Integrated soil fertility management (ISFM) can be defined as “the application of a range of technologies that support key soil processes and optimal management of organic resources, mineral fertility inputs and soil organic matter that drive productivity. The Scaling Out Integrated Soil Fertility Management Technologies in Petauke, Katete and Chipata districts of Eastern province of Zambia was an intervention by Development Aid from People to People (DAPP) and International Institute of Tropical Agriculture (IITA) with support from AGRA which commenced in December 2014. The project aimed at contributing to increased and sustained agricultural productivity, food and income security of 20,000 smallholder farmers located in Petauke, Katete and Chipata districts of Eastern Province of Zambia  through dissemination and scaling out the uptake of improved and proven ISFM practices using a value-chain approach linking ISFM with better access to markets and credit.   A secondary target group includes local micro-entrepreneurs and agro-dealers. The project is focusing on key staple food crop (maize) to be rotated with soybeans.
 "
+
+	issues <- "
+	No household-level district or GPS; all rows share the Petauke-Katete-Chipata centroid (geo_uncertainty 80000 m).
+	Nine area values > 50 (up to 4200) are not hectares and are set to NA; yields on those rows are also NA.
+	Fertilizer product soymix and other map to unknown; multi-product rows have NA elemental N/P/K.
+	Fertilizer rates reach 1000-4320 kg/ha on small plots; kept as reported (likely area or amount errors).
+	High yields kept as reported: maize up to 31707 kg/ha, soybean up to 20000 kg/ha.
+	hh_e13* basal/top-dress and hh_f3* fertilizer quantities are a second fertilizer block and are not added.
+	No associated publication DOI is given in the deposit.
+	"
+
+	notes <- "
+	ISFM end-of-project household survey in Petauke, Katete and Chipata (Eastern Province, Zambia).
+	Production block hh_e10* reshaped to one row per household x crop x season (2015/16 and 2016/17).
+	Metadata labels hh_e10*area_* as hectares and hh_e10*yield_* as kilograms; yield = kg / ha.
+	Areas > 50 ha (nine values, up to 4200) are set to NA before computing yield and fertilizer rates.
+	Land units in hh_d02*: 1 = lima (0.25 ha), 2 = acre (0.404686 ha), 3 = hectare.
+	Fertilizer product flags hh_e14*: 1 = yes; soymix and other map to unknown.
+	Elemental N/P/K/S computed only when a single product is flagged; P2O5/K2O converted with /2.29 and /1.2051.
+	Fertilizer product rates > 1000 kg/ha and extreme yields set to NA (area/unit mismatch).
+	Livestock herd counts are stored in long; coordinates are the GADM 4.1 centroid of Petauke+Katete+Chipata.
+	Missing: planting_date (only season year), harvest_date, yield_moisture, irrigated, location
+	Not processed: hh_d5 land acquisition codes (metadata Values truncated beyond code 1).
+	Not processed: hh_j5_19* wall/roof/floor material codes (metadata Values truncated).
+	Not processed: hh_e1* lima/acre crop areas (parallel to hh_e10* ha areas); hh_e5* to hh_e7* seed sources and payments.
+	Not processed: hh_e8* unlabeled harvest year; hh_e11* reasons; hh_e12* influence factors; hh_e13* and hh_f3* fertilizer quantities.
+	Not processed: hh_e16* preferred varieties (free text); hh_f* ISFM awareness; hh_g* inoculant/lime knowledge details.
+	Not processed: hh_h* training; hh_i* household decisions and income; hh_j1* non-maize/soy crop sales; hh_j2* purchases.
+	Not processed: hh_j4* preferred crops; hh_j5* asset ownership and values; hh_k* farmer-group names and services.
+	"
 
 	uri <- "doi:10.25502/b51b-t894"
 	group <- "survey"
@@ -56,7 +53,6 @@ The integrated soil fertility management (ISFM) framework provides an opportunit
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
@@ -302,5 +298,5 @@ The integrated soil fertility management (ISFM) framework provides an opportunit
 	dlong <- do.call(rbind, lv_rows)
 	dlong <- dlong[dlong$hhid %in% d$hhid, ]
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

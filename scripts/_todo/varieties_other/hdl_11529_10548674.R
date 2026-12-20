@@ -1,31 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Wheat yields from three Guanajuato sites in the rendimientos workbook.
-# Irapuato Renkgha is kg/ha. Yuriria Rendimiento is t/ha. Manuel Doblado Rend is kg/ha.
-# Yuriria fertilizer is written N-P-K as 158-69-30 at sowing and 158-0-0 at first topdress; stored as written (oxide form not stated).
-# Yuriria sowing and harvest are Excel serials (2016-12-22 and 2017-05-16).
-# Town coordinates are approximate (geo_from_source = FALSE).
-# Manuel Doblado strip area is 1376 m2 (8 rows × 0.8 m × 215 m).
-
-## ISSUES
-# N, P, K, and dates are recorded for Yuriria only.
-# Whether Yuriria P and K are elemental or oxide is not stated; stored as written.
-# on_farm and irrigated are not stated for these sites.
-# ADT protocol fertilizer differs from the Yuriria sheet; sheet values are kept for Yuriria.
-
-## MISSING
-# yield_moisture.
-
-## NOT PROCESSED
-# Irapuato right-hand variety-mean block (duplicate summaries).
-# Irapuato PPP column: equals Renkgha/10, redundant with yield.
-# ADT_GTO cover sheet: planned entries and protocol rates, no yield table.
-# Quality Analyses Wheat: lab quality (TKW, color, hardness) not tied to site yields.
-# Trait Names of Quality: dictionary only.
-
-
 carob_script <- function(path) {
 
 "
@@ -33,6 +8,28 @@ Evaluation of wheat, barley and triticale elite lines for Bajio region in Centra
 
 Evaluation of wheat, barley and triticale elite lines for Bajio region in Central Mexico: OI 2016-17
 "
+
+	issues <- "
+	N, P, K, and dates are recorded for Yuriria only.
+	Whether Yuriria P and K are elemental or oxide is not stated; stored as written.
+	on_farm and irrigated are not stated for these sites.
+	ADT protocol fertilizer differs from the Yuriria sheet; sheet values are kept for Yuriria.
+	"
+
+	notes <- "
+	Wheat yields from three Guanajuato sites in the rendimientos workbook.
+	Irapuato Renkgha is kg/ha. Yuriria Rendimiento is t/ha. Manuel Doblado Rend is kg/ha.
+	Yuriria fertilizer is written N-P-K as 158-69-30 at sowing and 158-0-0 at first topdress; stored as written (oxide form not stated).
+	Yuriria sowing and harvest are Excel serials (2016-12-22 and 2017-05-16).
+	Town coordinates are approximate (geo_from_source = FALSE).
+	Manuel Doblado strip area is 1376 m2 (8 rows × 0.8 m × 215 m).
+	Missing: yield_moisture.
+	Not processed: Irapuato right-hand variety-mean block (duplicate summaries).
+	Not processed: Irapuato PPP column: equals Renkgha/10, redundant with yield.
+	Not processed: ADT_GTO cover sheet: planned entries and protocol rates, no yield table.
+	Not processed: Quality Analyses Wheat: lab quality (TKW, color, hardness) not tied to site yields.
+	Not processed: Trait Names of Quality: dictionary only.
+	"
 
 	uri <- "hdl:11529/10548674"
 	group <- "varieties_other"
@@ -155,5 +152,5 @@ Evaluation of wheat, barley and triticale elite lines for Bajio region in Centra
 	d$geo_from_source <- FALSE
 	d$seed_rate <- 100
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

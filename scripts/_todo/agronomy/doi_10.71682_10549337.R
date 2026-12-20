@@ -23,10 +23,8 @@ Research on the effect of split nitrogen application on wheat grain yield and qu
 	Bio t/ha x 1000 -> y_total kg/ha; spikes/m2 x 10000 -> head_density /ha; SPAD readings preserved in long.
 	Optical-sensor treatment 5 N totals and split counts taken from sheet \"Datos sensor\" by location, variety, and harvest year.
 	City centroids assigned for Irapuato (20.677, -101.356) and Pénjamo (20.431, -101.722) (geo_from_source = FALSE).
-	MISSING
-	Exact planting/harvest dates, P/K fertilizer rates, irrigation amounts, and yield moisture not reported.
-	NOT PROCESSED
-	Matriz CP and Matriz IGA descriptions (derived PCA/SREG matrices of Matriz ANOVA) and field randomization layout map.
+	Missing: Exact planting/harvest dates, P/K fertilizer rates, irrigation amounts, and yield moisture not reported.
+	Not processed: Matriz CP and Matriz IGA descriptions (derived PCA/SREG matrices of Matriz ANOVA) and field randomization layout map.
 "
 
 	uri <- "doi:10.71682/10549337"

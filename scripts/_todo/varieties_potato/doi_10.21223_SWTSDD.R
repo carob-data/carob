@@ -1,15 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# In Oxapampa, Crop_management shifts LB1-LB6 dates by one week (repeating 14/12/2016) and stores LB4 as Excel serial 42711, causing the workbook AUDPC to apply interval weights of (+7, +7, -141, +155, 0) days and produce rAUDPC up to 2.25; AUDPC (fraction-days) and rAUDPC are recomputed from LB1-LB6 using the actual weekly dates (2016-11-09 to 2016-12-14) recorded in Fieldbook-Select Cones Int-Popu.
-# Oxapampa planting date is 2016-09-23 in Minimal and Crop_management, but the Fieldbook-Select Cones Int-Popu header notes "Fs.3/10/2016"; 2016-09-23 is used.
-# Oxapampa has no yield or emergence data (late blight evaluation only), and Installation reports 6 plants/plot in 2.7 m2 whereas Fieldbook records NTP = 3 or 5.
-# In Santa Rita de Siguas, 5 plots have NPE or NPH greater than recorded NTP (e.g. NTP = 5, NPE = 8), and 15 planted plots had NTP < 10 while workbook yields use 2.7 m2 for all plots.
-# In San Ramon, Material List swaps the names and codes of check varieties CIP380389.1 (Canchan-INIA) and CIP374080.5 (Perricholi) relative to Fieldbook BREEDER CODE and Oxapampa Material_List; corrected to match Fieldbook and Oxapampa.
-# No fertilizer data for Santa Rita de Siguas or Oxapampa, and no soil or weather data for Oxapampa or San Ramon.
-# In Santa Rita de Siguas Weather_data, Excel swapped day and month on numeric serial dates for days 1-12 of Jan-Apr 2017; corrected to restore the continuous hourly series (2016-12-21 06:00 to 2017-04-04 16:00, GMT-05:00).
-
 ## NEW VARIABLES
 # plant_vigor: plant vigor score (CIP CO_330:0000276, 1 = very weak to 9 = very vigorous).
 # plant_uniformity: plant uniformity score (CIP CO_330:0000272, 1 = very heterogeneous to 9 = very uniform).
@@ -23,24 +14,6 @@
 # defoliation_score: defoliation score in Santa Rita de Siguas (3, 5, 7 scale from Original / txt export).
 # plant_wilting: repeated plant wilting score in long table (CIP CO_330:0000773, 1 = no wilting to 9 = very severe).
 
-## MISSING
-# yield, yield_moisture: not measured in Oxapampa (late blight trial); yield_moisture not measured in San Ramon.
-# N_fertilizer, P_fertilizer, K_fertilizer: not reported for Santa Rita de Siguas or Oxapampa.
-
-## NOTES
-# The three Excel workbooks (PTDrought122016_STRITA_LTLB.xlsx, PTLate blight092016_OXAPMP_LTLB.xlsx, PTYL201608_CIPSRM_LTLB.xls) are used as primary sources because the 01-06 .txt files are exports of their Fieldbook and Material_List sheets without soil, weather, crop management, or fertilization sheets.
-# In Santa Rita de Siguas, 5 unplanted plots (NTP = 0, all observations NA, noted as no seed tubers) are dropped.
-# In Santa Rita de Siguas Soil_analysis, cations labeled "Soluble" (meq/100g) sum exactly to ECEC (11.2 cmol/kg) and are mapped to exchangeable cations (soil_Ca_exch, soil_Mg_exch, soil_Na_exch, soil_K_exch).
-# In Oxapampa, 4 plots already at 100% late blight on LB5 have NA for LB6 and thus NA for AUDPC and rAUDPC; CIP SAUDPC (0-9 scale relative to Yungay = 6) is omitted because it differs from terminag sAUDPC (0-1).
-# In San Ramon, block_id is taken from Original1 (blocks 1-34, matching all 340 Fieldbook plots and accessions); Fertilizacion uses 180 kg N, 180 kg P2O5, and 160 kg K2O/ha split between planting and hilling.
-# Santa Rita de Siguas Color Chips are taken from Fieldbook (rounded integers matching 01_Fieldbook.txt; Original has 0.5 increments).
-
-## NOT PROCESSED
-# 01-06 .txt exports and 07_Data_dictionary.txt: duplicate Excel Fieldbook and Material_List sheets (except DEFO from 01_Fieldbook / Original, which is included) and codebook.
-# Santa Rita de Siguas Fieldbook: AP (1-9 score, undefined in Var_List and Data_dictionary), OBS (free-text plot notes), intermediate/derived yield and subsample columns (NPH, NNoMTP, NoMTWP, TNTPL, MTWPL, TTWPL, MTYNA, MTYA, TTYNA, TTYA, ATW, ATMW, FWTS1, DWTS1, TAFW, TADW, DMC).
-# San Ramon Tasting and Resultados sheets: genotype-level cooking sensory panel (57 genotypes x 5-7 panelists on 5-40/0-20/2.5-10 scales, including Yungay not grown in San Ramon and not linked to field plots).
-# San Ramon Fieldbook and Original_Cosecha: observ GW (asterisk selection marks), NPH, PPH, TNTPL, TTWPL, TTYNA, TTYA, ATW, rotten tuber count (podridas, mostly NA); Summary, croquis, ORD-WG, Etiquetas de Corbata sheets.
-
 carob_script <- function(path) {
 
 "
@@ -48,6 +21,31 @@ Dataset for: Evaluation of yield in advance potatoes clones of the Intermediate 
 
 Evaluation of potato yield in advance potato clones of the Intermediate LTLB population under normal irrigation in different locations in Peru. Field trials were conducted in Majes, Oxapampa, and San Ramon. In Majes, a total of 36 potato genotypes, including 35 Intermediate LTLB population clones and 1 check, were planted using an Unreplicated Design with No Randomization (UNDR). In Oxapampa, 128 potato genotypes, comprising 121 Intermediate LTLB population clones and 7 checks, were planted using a Randomized Complete Block (RCB) design. In San Ramon, 146 potato genotypes, consisting of 143 Intermediate LTLB population clones and 3 checks, were planted using an Alpha(0,1) Design (A01D) with replication
 "
+
+	issues <- "
+	In Oxapampa, Crop_management shifts LB1-LB6 dates by one week (repeating 14/12/2016) and stores LB4 as Excel serial 42711, causing the workbook AUDPC to apply interval weights of (+7, +7, -141, +155, 0) days and produce rAUDPC up to 2.25; AUDPC (fraction-days) and rAUDPC are recomputed from LB1-LB6 using the actual weekly dates (2016-11-09 to 2016-12-14) recorded in Fieldbook-Select Cones Int-Popu.
+	Oxapampa planting date is 2016-09-23 in Minimal and Crop_management, but the Fieldbook-Select Cones Int-Popu header notes \"Fs.3/10/2016\"; 2016-09-23 is used.
+	Oxapampa has no yield or emergence data (late blight evaluation only), and Installation reports 6 plants/plot in 2.7 m2 whereas Fieldbook records NTP = 3 or 5.
+	In Santa Rita de Siguas, 5 plots have NPE or NPH greater than recorded NTP (e.g. NTP = 5, NPE = 8), and 15 planted plots had NTP < 10 while workbook yields use 2.7 m2 for all plots.
+	In San Ramon, Material List swaps the names and codes of check varieties CIP380389.1 (Canchan-INIA) and CIP374080.5 (Perricholi) relative to Fieldbook BREEDER CODE and Oxapampa Material_List; corrected to match Fieldbook and Oxapampa.
+	No fertilizer data for Santa Rita de Siguas or Oxapampa, and no soil or weather data for Oxapampa or San Ramon.
+	In Santa Rita de Siguas Weather_data, Excel swapped day and month on numeric serial dates for days 1-12 of Jan-Apr 2017; corrected to restore the continuous hourly series (2016-12-21 06:00 to 2017-04-04 16:00, GMT-05:00).
+	"
+
+	notes <- "
+	Missing: yield, yield_moisture: not measured in Oxapampa (late blight trial); yield_moisture not measured in San Ramon.
+	Missing: N_fertilizer, P_fertilizer, K_fertilizer: not reported for Santa Rita de Siguas or Oxapampa.
+	The three Excel workbooks (PTDrought122016_STRITA_LTLB.xlsx, PTLate blight092016_OXAPMP_LTLB.xlsx, PTYL201608_CIPSRM_LTLB.xls) are used as primary sources because the 01-06 .txt files are exports of their Fieldbook and Material_List sheets without soil, weather, crop management, or fertilization sheets.
+	In Santa Rita de Siguas, 5 unplanted plots (NTP = 0, all observations NA, noted as no seed tubers) are dropped.
+	In Santa Rita de Siguas Soil_analysis, cations labeled \"Soluble\" (meq/100g) sum exactly to ECEC (11.2 cmol/kg) and are mapped to exchangeable cations (soil_Ca_exch, soil_Mg_exch, soil_Na_exch, soil_K_exch).
+	In Oxapampa, 4 plots already at 100% late blight on LB5 have NA for LB6 and thus NA for AUDPC and rAUDPC; CIP SAUDPC (0-9 scale relative to Yungay = 6) is omitted because it differs from terminag sAUDPC (0-1).
+	In San Ramon, block_id is taken from Original1 (blocks 1-34, matching all 340 Fieldbook plots and accessions); Fertilizacion uses 180 kg N, 180 kg P2O5, and 160 kg K2O/ha split between planting and hilling.
+	Santa Rita de Siguas Color Chips are taken from Fieldbook (rounded integers matching 01_Fieldbook.txt; Original has 0.5 increments).
+	Not processed: 01-06 .txt exports and 07_Data_dictionary.txt: duplicate Excel Fieldbook and Material_List sheets (except DEFO from 01_Fieldbook / Original, which is included) and codebook.
+	Not processed: Santa Rita de Siguas Fieldbook: AP (1-9 score, undefined in Var_List and Data_dictionary), OBS (free-text plot notes), intermediate/derived yield and subsample columns (NPH, NNoMTP, NoMTWP, TNTPL, MTWPL, TTWPL, MTYNA, MTYA, TTYNA, TTYA, ATW, ATMW, FWTS1, DWTS1, TAFW, TADW, DMC).
+	Not processed: San Ramon Tasting and Resultados sheets: genotype-level cooking sensory panel (57 genotypes x 5-7 panelists on 5-40/0-20/2.5-10 scales, including Yungay not grown in San Ramon and not linked to field plots).
+	Not processed: San Ramon Fieldbook and Original_Cosecha: observ GW (asterisk selection marks), NPH, PPH, TNTPL, TTWPL, TTYNA, TTYA, ATW, rotten tuber count (podridas, mostly NA); Summary, croquis, ORD-WG, Etiquetas de Corbata sheets.
+	"
 
 	uri <- "doi:10.21223/SWTSDD"
 	group <- "varieties_potato"
@@ -61,7 +59,6 @@ Evaluation of potato yield in advance potato clones of the Intermediate LTLB pop
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield;yield_marketable;yield_dry;yield_moisture;fwy_residue;dmy_residue;harvest_index;tuber_density;tuber_density_marketable;plant_density;chipping_color;AUDPC;rAUDPC;disease_severity;plant_wilting;plant_vigor;plant_uniformity;senescence_score;flowering_score;stolon_length_score;stolon_number_score;tuber_appearance;tuber_uniformity;tuber_size_score;defoliation_score",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-12-10",
 		carob_LLM = "Gemini 3.1 Pro",
@@ -418,5 +415,5 @@ Evaluation of potato yield in advance potato clones of the Intermediate LTLB pop
 		rhum = round(rhum_w[ok_w], 3)
 	)
 
-	carobiner::write_files(path, meta, d, long=dlong, wth=wth)
+	carobiner::write_files(path, meta, d, long=dlong, wth=wth, issues = issues, notes = notes)
 }

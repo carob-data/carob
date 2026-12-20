@@ -1,25 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# TTYA (t/ha) is converted to kg/ha; Data S2 genotype codes replace "_" with "." to match Data S1 INSTN codes (all 222 genotypes align).
-# Data S2 NMR metabolite samples lack plot IDs and have multiple replicates per genotype x treatment, so they are stacked with Data S1 plot records via bindr().
-# Repeated in-season evaluations (EV1: 41-45 DAP, EV2: 63-67 DAP, EV3: 84-88 DAP) of plant height, stem diameter (mm -> cm), SPAD, canopy reflectance NDVI, drone NDVI, and canopy cover (%) are stored in long linked via record_id.
-
-## ISSUES
-# No exact planting/harvest dates (year 2017 only), fertilizer rates, or field coordinates (Ica gazetteer used, geo_from_source = FALSE).
-# Data S2 metabolite rows have NA for yield because they cannot be joined 1:1 to Data S1 plots.
-# Some HI_DW values exceed 100% (up to 222.2%) in Data S1; left as recorded.
-
 ## NEW VARIABLES
 # water_regime_: NI (normal irrigation) or REC (water deficit with recovery).
 # drone_ndvi_: drone-measured normalized difference vegetation index (0-1).
 # Metabolite columns (names ending in underscore, from Data S2): NMR signal intensities (unit not stated).
-
-## NOT PROCESSED
-# Data S1: per-plot/per-plant weights and counts (TTWP, TTWPL, TNTP, TNTPL, TAFW, TADW, APFW, APDW, TFW, TDW, NPH, ATW, SNPP) with no stated plot area, derived slopes (*_Slp), HI_FW, APDMC, TTYNA, Plant_vigor, Plant_Unif.
-# Data S3 (SNP markers), Data S4 (fumarate-associated genes), and Data S6 (trait glossary).
-
 
 carob_script <- function(path) {
 
@@ -28,6 +13,20 @@ Replication Data for: Morphological and metabolic profiling of a tropical‐adap
 
 All 258 genotypes of the potato association panel were grown in a field trial in 2017 in Ica, Peru. The field trial was performed with triplicates in an augmented block design, with (i) control conditions (NI) and (ii) water-deficit conditions with recovery (REC), as  described in the handbook for evaluation and data management of potato clones.  All potato genotypes were profiled for 45 morphological traits and 42 central metabolites via nuclear magnetic resonance.
 "
+
+	issues <- "
+	No exact planting/harvest dates (year 2017 only), fertilizer rates, or field coordinates (Ica gazetteer used, geo_from_source = FALSE).
+	Data S2 metabolite rows have NA for yield because they cannot be joined 1:1 to Data S1 plots.
+	Some HI_DW values exceed 100% (up to 222.2%) in Data S1; left as recorded.
+	"
+
+	notes <- "
+	TTYA (t/ha) is converted to kg/ha; Data S2 genotype codes replace \"_\" with \".\" to match Data S1 INSTN codes (all 222 genotypes align).
+	Data S2 NMR metabolite samples lack plot IDs and have multiple replicates per genotype x treatment, so they are stacked with Data S1 plot records via bindr().
+	Repeated in-season evaluations (EV1: 41-45 DAP, EV2: 63-67 DAP, EV3: 84-88 DAP) of plant height, stem diameter (mm -> cm), SPAD, canopy reflectance NDVI, drone NDVI, and canopy cover (%) are stored in long linked via record_id.
+	Not processed: Data S1: per-plot/per-plant weights and counts (TTWP, TTWPL, TNTP, TNTPL, TAFW, TADW, APFW, APDW, TFW, TDW, NPH, ATW, SNPP) with no stated plot area, derived slopes (*_Slp), HI_FW, APDMC, TTYNA, Plant_vigor, Plant_Unif.
+	Not processed: Data S3 (SNP markers), Data S4 (fumarate-associated genes), and Data S6 (trait glossary).
+	"
 
 	uri <- "doi:10.21223/NT74IT"
 	group <- "varieties_potato"
@@ -41,7 +40,6 @@ All 258 genotypes of the potato association panel were grown in a field trial in
 		data_type = "experiment",
 		treatment_vars = "variety;water_regime_",
 		response_vars = "yield;yield_moisture;harvest_index;plant_height;stem_diameter;SPAD;NDVI;ground_cover",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -145,5 +143,5 @@ All 258 genotypes of the potato association panel were grown in a field trial in
 	rownames(d) <- NULL
 	rownames(dlong) <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

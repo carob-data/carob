@@ -1,11 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Dictionary Category 5 says "6=control" but 2005 data use codes 1-5; code 5 is untreated control (lowest yield, highest damage).
-# 2007 only codes 1-4 appear (mapped as abamectin/cyromazine/spinosad/neem); verify vs Mujica & Kroschel (2013) whether code 4 was control.
-# Check paywalled paper doi:10.1016/j.cropro.2012.12.019 for harvest dates, fertilizer, spray counts, and neem a.i.
-
 ## NEW VARIABLES
 # insecticide_regime: insecticide product or 2008 application-frequency schedule (including control)
 # leaf_stratum: canopy stratum of the evaluated leaf (bottom, medium, or top)
@@ -14,20 +9,6 @@
 ## NEW VALUES
 # insecticide_product: neem (active ingredient not specified; possibly azadirachtin)
 
-## MISSING
-# harvest_date, yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer
-
-## NOTES
-# Three RCBD field trials (2005 Quilmaná; 2007 and 2008 Imperial), Cañete valley, Lima, Peru.
-# Yield Ha-Total and Ha-First quality (t/ha) converted to kg/ha. Variety "Tambeña" -> "Maria Tambeña".
-# Leaf-level foliar damage (% leaf area mined) by plant, canopy stratum, and DAP is in long.
-# Coordinates georeferenced from locality names (not Dataverse bounding-box points); elevations from abstract.
-
-## NOT PROCESSED
-# Yield sheets: P-First/Second/Total (plot weights already scaled) and Ha-Second quality (= yield - yield_marketable).
-# Dictionary spray concentrations (0.15%, 0.035%, 0.1%) cannot be converted to kg a.i./ha without spray volume.
-
-
 carob_script <- function(path) {
 
 "
@@ -35,6 +16,22 @@ Replication data for: Pest intensity-crop loss relationships for the leafminer f
 
 In the years 2005, 2007 and 2008, three trials were carried out in the Cañete valley (central coast of Peru) at two localities (Quilmana and Imperial, 91 and 161 m.a.s.l., respectively) during the potato cropping season from June to November. Field experiments were planted on 14th July (2005) in Quilmana, and on 9th July (2007) and 24th June (2008) in Imperial. The experiments were set up in a randomized complete block design with four (2005 and 2007) and three repetitions (2008). The experimental plots had six rows of 6 m (32.4 m2) in 2005 and of 7 m (37.8 m2) in 2007 and 2008. Row spacing was 0.9 m and potato seed was spaced 0.3 m within rows. A 1-m buffer area was used to separate plots. Crop management (irrigation, fertilization, etc.) followed traditional methods commonly employed in the region. Potato varieties varied over the years in the present study. The Canchan variety was planted in 2005 as it is the most common variety in the Cañete valley and is considered highly susceptible to L. huidobrensis. In 2007, three new varieties were included with different maturation times: Revolucion (early, susceptible), Tomasa (middle-late, tolerant) and Capiro (late, unknown susceptibility). In 2008, another early variety, Desiree, was included as well as Maria Tambeña, as a L. huidobrensis resistant variety. Capiro was replaced by Yungay because of the availability of seed.
 "
+
+	issues <- "
+	Dictionary Category 5 says \"6=control\" but 2005 data use codes 1-5; code 5 is untreated control (lowest yield, highest damage).
+	2007 only codes 1-4 appear (mapped as abamectin/cyromazine/spinosad/neem); verify vs Mujica & Kroschel (2013) whether code 4 was control.
+	Check paywalled paper doi:10.1016/j.cropro.2012.12.019 for harvest dates, fertilizer, spray counts, and neem a.i.
+	"
+
+	notes <- "
+	Missing: harvest_date, yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer
+	Three RCBD field trials (2005 Quilmaná; 2007 and 2008 Imperial), Cañete valley, Lima, Peru.
+	Yield Ha-Total and Ha-First quality (t/ha) converted to kg/ha. Variety \"Tambeña\" -> \"Maria Tambeña\".
+	Leaf-level foliar damage (% leaf area mined) by plant, canopy stratum, and DAP is in long.
+	Coordinates georeferenced from locality names (not Dataverse bounding-box points); elevations from abstract.
+	Not processed: Yield sheets: P-First/Second/Total (plot weights already scaled) and Ha-Second quality (= yield - yield_marketable).
+	Not processed: Dictionary spray concentrations (0.15%, 0.035%, 0.1%) cannot be converted to kg a.i./ha without spray volume.
+	"
 
 	uri <- "doi:10.21223/P3/EGNLAF"
 	group <- "pest_disease"
@@ -48,7 +45,6 @@ In the years 2005, 2007 and 2008, three trials were carried out in the Cañete v
 		data_type = "experiment",
 		treatment_vars = "variety;insecticide_product;insecticide_regime",
 		response_vars = "yield;yield_marketable;pest_severity",
-		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
@@ -243,5 +239,5 @@ In the years 2005, 2007 and 2008, three trials were carried out in the Cañete v
 	rownames(d) <- NULL
 	rownames(dlong) <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

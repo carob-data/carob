@@ -27,10 +27,8 @@ The rapid progress in genotyping of rice must be matched by advances in phenotyp
 	IRRI yield and straw g/m2 x 10 -> kg/ha; TNAU already kg/ha; multi-depth root traits (RLD, RDW, % laterals) stored in long.
 	Georeferenced to IRRI Los Banos (14.1675, 121.2536) and ARS Paramakudi (9.5469, 78.5906) (geo_from_source = FALSE).
 	TNAU plot_area is 0.8 m2 (below terminag valid_min); TNAU omitted from data_organization (not in terminag).
-	MISSING
-	Fertilizer rates (only \"applied = yes\"), 2009WS rep, 2009DS height/straw, and 2010DS drought harvest dates not reported.
-	NOT PROCESSED
-	Ibadan 2012 (per-plant yield only), Barwale/lysimeter/Aberdeen/Nagoya/container studies, TNAU root/panicle traits, 2009WS canopy temp, SNP files, README.
+	Missing: Fertilizer rates (only \"applied = yes\"), 2009WS rep, 2009DS height/straw, and 2010DS drought harvest dates not reported.
+	Not processed: Ibadan 2012 (per-plant yield only), Barwale/lysimeter/Aberdeen/Nagoya/container studies, TNAU root/panicle traits, 2009WS canopy temp, SNP files, README.
 "
 
 	uri <- "doi:10.7910/DVN/28094"

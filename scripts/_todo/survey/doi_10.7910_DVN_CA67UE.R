@@ -1,35 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Household survey (Jan-Feb 2016) of 652 rice farmers in Puri district, Odisha, India, recalling the kharif (wet) season 2015
-# (Devkota et al., 2020, J. Cleaner Production 244: 118835). Stratified by establishment method: dry direct-seeded (DSR),
-# manual puddled transplanting (PTR) and machine transplanting (MTR). One record per household (selected rice patch).
-# Single sheet "Sheet1"; the last row is empty and is dropped.
-# Yield is "Grain yield (kg/ha)" (= Total fresh grain yield (kg) / patch area, checked).
-# N, P, K, S, Zn (kg/ha) are the authors' elemental columns (checked: P = P2O5/2.29, K = K2O/1.2051 per ha). B = Borax kg x 11% / patch area.
-# Dates are Excel serials that the authors derived from reported month & week (1st week -> 4th, 2nd -> 11th, 3rd -> 18th, 4th -> 26th);
-#   planting_date = sowing date for DSR and nursery establishment date for PTR/MTR; transplanting_date for PTR/MTR.
-# Rain (mm) is rainfall from land preparation to harvest from Odisha meteorological stations (paper, Methods 2.3).
-# irrigation_amount = "1.Total depth of irrigation (mm)", computed by the authors from number x approximate depth of irrigations.
-
-## ISSUES
-# No coordinates. Human must georeference the 102 villages (location) within blocks (block_) and gram panchayats (gram_panchayat_) of Puri district.
-#   Blocks and gram panchayats are not GADM admin units, so they are not put in adm3/adm4.
-# Dates are week-level approximations (see NOTES), not exact days.
-# 3 duplicated FID values; kept as separate records.
-# Not processed (derived/modelled by the authors): straw yield (40% harvest index), methane/CO2 emissions (IPCC), water productivity,
-#   NUE/PUE/PFP indicators, all USD/ha cost and profit columns (missing operation costs were imputed with block averages, paper 2.2),
-#   SRP scores and percentile categories, "nutrient 0" (farmer-guessed) yield.
-# Not processed: per-application fertilizer products, DAP and amounts (basal A-D, topdressings 1-3; some product cells hold numbers or
-#   "during puddling"); pesticide product names and amounts (ml or g, mixed); labor days by operation; land preparation machinery;
-#   organic amendment amounts (three columns, unclear units); women empowerment, child labour, health and safety items.
-# fertilizer_type lists product names; "Gromor", "Anusara", "Multiplex", "Hizinc", "Biozime", "Nagarjuna" are brands of unknown composition (kept as "unknown").
-# previous_crop "Others(name)" (44 records) left NA.
-# OM_type "green manure" and "straw" are not in the terminag OM list; kept.
-# write_files: missing longitude/latitude/geo_from_source; unknown variables (see NEW VARIABLES);
-#   out of bounds irrigation_amount up to 1100 mm (authors' number x depth estimate; check).
-
 ## NEW VARIABLES
 # block_: community development block (Puri district)
 # gram_panchayat_: gram panchayat (village council area)
@@ -40,7 +11,6 @@
 # harvest_method_: combine harvester, manual or reaper
 # rice_area_: total rice area of the household, ha
 
-
 carob_script <- function(path) {
 
 "
@@ -48,6 +18,30 @@ Assessing alternative crop establishment methods with a sustainability lens in r
 
 The dataset includes the raw data of the published manuscript https://doi.org/10.1016/j.jclepro.2019.118835.
 "
+
+	issues <- "
+	No coordinates. Human must georeference the 102 villages (location) within blocks (block_) and gram panchayats (gram_panchayat_) of Puri district. Blocks and gram panchayats are not GADM admin units, so they are not put in adm3/adm4.
+	Dates are week-level approximations (see NOTES), not exact days.
+	3 duplicated FID values; kept as separate records.
+	Not processed (derived/modelled by the authors): straw yield (40% harvest index), methane/CO2 emissions (IPCC), water productivity, NUE/PUE/PFP indicators, all USD/ha cost and profit columns (missing operation costs were imputed with block averages, paper 2.2), SRP scores and percentile categories, \"nutrient 0\" (farmer-guessed) yield.
+	Not processed: per-application fertilizer products, DAP and amounts (basal A-D, topdressings 1-3; some product cells hold numbers or \"during puddling\"); pesticide product names and amounts (ml or g, mixed); labor days by operation; land preparation machinery; organic amendment amounts (three columns, unclear units); women empowerment, child labour, health and safety items.
+	fertilizer_type lists product names; \"Gromor\", \"Anusara\", \"Multiplex\", \"Hizinc\", \"Biozime\", \"Nagarjuna\" are brands of unknown composition (kept as \"unknown\").
+	previous_crop \"Others(name)\" (44 records) left NA.
+	OM_type \"green manure\" and \"straw\" are not in the terminag OM list; kept.
+	write_files: missing longitude/latitude/geo_from_source; unknown variables (see NEW VARIABLES); out of bounds irrigation_amount up to 1100 mm (authors' number x depth estimate; check).
+	"
+
+	notes <- "
+	Household survey (Jan-Feb 2016) of 652 rice farmers in Puri district, Odisha, India, recalling the kharif (wet) season 2015
+	(Devkota et al., 2020, J. Cleaner Production 244: 118835). Stratified by establishment method: dry direct-seeded (DSR),
+	manual puddled transplanting (PTR) and machine transplanting (MTR). One record per household (selected rice patch).
+	Single sheet \"Sheet1\"; the last row is empty and is dropped.
+	Yield is \"Grain yield (kg/ha)\" (= Total fresh grain yield (kg) / patch area, checked).
+	N, P, K, S, Zn (kg/ha) are the authors' elemental columns (checked: P = P2O5/2.29, K = K2O/1.2051 per ha). B = Borax kg x 11% / patch area.
+	Dates are Excel serials that the authors derived from reported month & week (1st week -> 4th, 2nd -> 11th, 3rd -> 18th, 4th -> 26th); planting_date = sowing date for DSR and nursery establishment date for PTR/MTR; transplanting_date for PTR/MTR.
+	Rain (mm) is rainfall from land preparation to harvest from Odisha meteorological stations (paper, Methods 2.3).
+	irrigation_amount = \"1.Total depth of irrigation (mm)\", computed by the authors from number x approximate depth of irrigations.
+	"
 
 	uri <- "doi:10.7910/DVN/CA67UE"
 	group <- "survey"
@@ -61,7 +55,6 @@ The dataset includes the raw data of the published manuscript https://doi.org/10
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
@@ -168,5 +161,5 @@ The dataset includes the raw data of the published manuscript https://doi.org/10
 	d$is_survey <- TRUE
 	d$trial_id <- d$hhid
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

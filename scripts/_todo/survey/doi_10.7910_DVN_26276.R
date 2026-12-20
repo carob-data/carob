@@ -1,37 +1,12 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Age, sex and schooling are the roster respondent values joined by farmer ID.
-# STRASA baseline household survey, India (Chhattisgarh), 100 households in 4 drought-prone villages of Raipur district (Project details.xlsx: year 2008).
-# Same tables as the other STRASA country datasets, but as sheets of "CHATTISGARH_DATA 1.xls" (production, inputs) and "CHATTISGARH_DATA 2.xls" (social modules).
-# Codebook "STRASA_Baseline Var Lists.xls". Area in ha, production in kg, prices in Rs/kg.
-# Three record types are combined in d, identified by survey_module_:
-#   "rice variety" (sheet "Rice variety"): household x parcel x plot x subplot x season x rice variety; area, production, yield (= prod/area), establishment.
-#   "land use" (sheet "Land use"): household x parcel x plot x season x crop; all crops, including rice.
-#   "largest parcel" (sheet "Largest parcel"): largest rice parcel per household and season, with variety, planting/harvest month and week, grain and straw production;
-#     joined to sheets "Material inputs" and "Labor inputs" (household x season) for fertilizer, manure, seed, pesticide and labour.
-# Fertilizer: N/P/K = product rate (qtyPerHa, kg/ha; unit "kg" only) x nutrient fraction (terminag values_fertilizer_type: urea, DAP, SSP, KCl for Potash/MOP).
-#   The source NperHa/PperHa/KperHa are NOT used: P and K appear computed with swapped oxide factors, and SSP was given 17% N.
-#   N/P/K set to 0 when the household-season has material input records but no fertilizer record.
-# Soil names are local (Kanhar, Matasi, Dorsa, Bhata) and kept in soil_type; soil_texture not set.
-# irrigation_source, soil, tenure for "rice variety" and "land use" records from sheet "Landholding" (farmerid x parcel x plot).
-
-## ISSUES
-# No coordinates. Georeference villages Khairkunt, Saguni, Sankara, Tarpongi (location), Raipur district.
-# planting_date/harvest_date not set: only month and week are given (planting_month_, planting_week_, harvest_month_, harvest_week_). Crop year ambiguous (Project details "2008"; interviews Jan-Feb 2009; Rabi rice planted Jan, harvested Apr-May).
-# Record types overlap: rice in "land use" is also in "rice variety", and the "largest parcel" is one of those plots. Do not sum production across survey_module_.
-# Irrigation fees ("Monthly", "per hectare"), rental value and input costs not processed. Lathyrus is a relay crop sown before the rice harvest (comment in "Non-rice costs").
-# Unmapped sheets: household roster members other than the respondent, Non-farm labor, Non-rice costs, Work hours, Power use, Crop disposal, Reasons for growing, and all of DATA 2 (training, organizations, decisions, awareness, adjustment, consumption, borrowing, income, animal sales).
-# Remaining write_files messages: missing latitude/longitude; unknown (new) variables.
-
 ## NEW VARIABLES
 # survey_module_: source table of the record ("rice variety", "land use" or "largest parcel")
 # village_stress_: stress domain of the sampled village (Drought)
 # planting_month_, harvest_month_: month (3-letter abbreviation) of planting and harvest
 # planting_week_, harvest_week_: week of the month (1st-4th) of planting and harvest
 # residue_price_: price of rice straw (currency/kg)
-
 
 carob_script <- function(path) {
 
@@ -40,6 +15,26 @@ STRASA = Stress Tolerant Rice for poor farmers in Africa and South Asia (India, 
 
 1. Analyze patterns of varietal adoption and the factors that influence the adoption of improved varieties.   2. Analyze the economics of rice production and returns to varietal change.  3. Assess farmers' livelihood strategies in stress-prone rainfed environments. 4. Understand the gender roles in rice production and women's participation in decision making.  5. Derive implications for technology design, targeting, and policy reforms for enhancing the impact of improved technologies in stress-prone areas.
 "
+
+	issues <- "
+	No coordinates. Georeference villages Khairkunt, Saguni, Sankara, Tarpongi (location), Raipur district.
+	planting_date/harvest_date not set: only month and week are given (planting_month_, planting_week_, harvest_month_, harvest_week_). Crop year ambiguous (Project details \"2008\"; interviews Jan-Feb 2009; Rabi rice planted Jan, harvested Apr-May).
+	Record types overlap: rice in \"land use\" is also in \"rice variety\", and the \"largest parcel\" is one of those plots. Do not sum production across survey_module_.
+	Irrigation fees (\"Monthly\", \"per hectare\"), rental value and input costs not processed. Lathyrus is a relay crop sown before the rice harvest (comment in \"Non-rice costs\").
+	Unmapped sheets: household roster members other than the respondent, Non-farm labor, Non-rice costs, Work hours, Power use, Crop disposal, Reasons for growing, and all of DATA 2 (training, organizations, decisions, awareness, adjustment, consumption, borrowing, income, animal sales).
+	Remaining write_files messages: missing latitude/longitude; unknown (new) variables.
+	"
+
+	notes <- "
+	Age, sex and schooling are the roster respondent values joined by farmer ID.
+	STRASA baseline household survey, India (Chhattisgarh), 100 households in 4 drought-prone villages of Raipur district (Project details.xlsx: year 2008).
+	Same tables as the other STRASA country datasets, but as sheets of \"CHATTISGARH_DATA 1.xls\" (production, inputs) and \"CHATTISGARH_DATA 2.xls\" (social modules).
+	Codebook \"STRASA_Baseline Var Lists.xls\". Area in ha, production in kg, prices in Rs/kg.
+	Three record types are combined in d, identified by survey_module_: \"rice variety\" (sheet \"Rice variety\"): household x parcel x plot x subplot x season x rice variety; area, production, yield (= prod/area), establishment. \"land use\" (sheet \"Land use\"): household x parcel x plot x season x crop; all crops, including rice. \"largest parcel\" (sheet \"Largest parcel\"): largest rice parcel per household and season, with variety, planting/harvest month and week, grain and straw production; joined to sheets \"Material inputs\" and \"Labor inputs\" (household x season) for fertilizer, manure, seed, pesticide and labour.
+	Fertilizer: N/P/K = product rate (qtyPerHa, kg/ha; unit \"kg\" only) x nutrient fraction (terminag values_fertilizer_type: urea, DAP, SSP, KCl for Potash/MOP). The source NperHa/PperHa/KperHa are NOT used: P and K appear computed with swapped oxide factors, and SSP was given 17% N. N/P/K set to 0 when the household-season has material input records but no fertilizer record.
+	Soil names are local (Kanhar, Matasi, Dorsa, Bhata) and kept in soil_type; soil_texture not set.
+	irrigation_source, soil, tenure for \"rice variety\" and \"land use\" records from sheet \"Landholding\" (farmerid x parcel x plot).
+	"
 
 	uri <- "doi:10.7910/DVN/26276"
 	group <- "survey"
@@ -53,7 +48,6 @@ STRASA = Stress Tolerant Rice for poor farmers in Africa and South Asia (India, 
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
@@ -236,5 +230,5 @@ STRASA = Stress Tolerant Rice for poor farmers in Africa and South Asia (India, 
 	dHh <- dHh[!repeated, ]
 	d <- merge(d, dHh, by="hhid", all.x=TRUE, sort=FALSE)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

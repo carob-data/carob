@@ -18,10 +18,8 @@ Although multi-location testing is rarely used to assess potential donor lines/l
 	Multilocation rice drought-donor screening trials at IRRI and 12 sites across India, Bangladesh, and Nepal.
 	Sheet read with col_types = \"text\" to recover integer Rep values (1-3); \"NF\"/\"Missing\" read as NA; season year used as planting_date.
 	Station coordinates assigned via gazetteer (geo_from_source = FALSE).
-	MISSING
-	N/P/K fertilizer rates, exact planting/harvest dates, and yield moisture not reported.
-	NOT PROCESSED
-	Disease SES scores (blast and bacterial blight races in compiled disease sheet).
+	Missing: N/P/K fertilizer rates, exact planting/harvest dates, and yield moisture not reported.
+	Not processed: Disease SES scores (blast and bacterial blight races in compiled disease sheet).
 "
 
 	uri <- "doi:10.7910/DVN/VGMYUA"

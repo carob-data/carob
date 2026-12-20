@@ -1,33 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# 439 cotton farmers across 13 regions of Côte d'Ivoire (2013-14 season, surveyed July-August 2014); Koné & Fok (2021), doi:10.1051/cagri/2020051.
-# Uses Typo_base_data sheet of 000_group_perf_typo_data.xlsx; 000_regress_perf_data.xlsx is a subset of the same 439 farmers.
-# Yield is seed cotton sold divided by company-measured cotton area (Rdt_frm_cotco); crop_price is Val_Y_total_sole / Qauntite_coton_total (225-250 XOF/kg).
-# Input costs per ha are company input credits divided by cotton area; net_benefit is MARI_ha (crop_value minus input credit per ha).
-# Georeferenced at sous-préfecture level (263 villages not individually geocoded): 52 GADM v4.1 adm4 centroids and 13 Wikipedia/GeoNames sub-prefecture seats.
-# 999 sentinels in fallow area (D2_S_jachère) and fallow duration (D3_Duree_jachère) recoded to NA (4 rows each).
-
-## ISSUES
-# NPK fertilizer grade is not stated in files or paper; elemental N/P/K computed for no-NPK farms (120 rows) and left NA where NPK was applied (319 rows).
-# Individual village coordinates (263 villages) were not geocoded; sous-préfecture coordinates used instead.
-# Net benefit (MARI_ha) is negative for 16 farmers where input credit exceeded cotton sales; kept as reported.
-
-## MISSING
-# Planting and harvest dates (only crop year 2013 and unlabelled sowing-decade code), yield_moisture, and elemental N/P/K rates for NPK-treated farms are unavailable.
-
 ## NEW VARIABLES
 # farm_workers: number of household members working in the fields, count (checked hh_size, farm_labour_hh)
 # fallow_area: area of fallow land on the farm, ha (checked farmland, cropland)
 # fallow_years: typical fallow duration practiced, years (checked crop_rotation)
-
-## NOT PROCESSED
-# 000_regress_perf_data.xlsx: subset and recoded versions of variables already in 000_group_perf_typo_data.xlsx.
-# Farmer-stated cotton area, yield, and fertilizer doses (company credit/sales records used instead).
-# Attitude, opinion, knowledge, training, group-status, and demographic breakdown columns in Typo_base_data.
-# List_variables_perf.xlsx, List_variables_typo.xlsx, and Readme.txt: codebooks and documentation.
-
 
 carob_script <- function(path) {
 
@@ -36,6 +13,26 @@ Exploitations dans les zones cotonnières de Côte d'Ivoire, enquête 2014
 
 Enquête dans les treize régions administratives où la culture du coton a été enregistrée lors de la campagne 2013-14. Enquête réalisée dans le cadre de l'étude \"MISSION D’OBSERVATION DES EXPLOITATIONS COTONNIERES EN CÔTE D’IVOIRE\" sous le CONTRAT N°970 FIRCA / TECHNOSERVE. Le rapport de l'étude, propriété du FIRCA (Abidjan, Côte d'Ivoire), est disponible sur demande à ce dernier.
 "
+
+	issues <- "
+	NPK fertilizer grade is not stated in files or paper; elemental N/P/K computed for no-NPK farms (120 rows) and left NA where NPK was applied (319 rows).
+	Individual village coordinates (263 villages) were not geocoded; sous-préfecture coordinates used instead.
+	Net benefit (MARI_ha) is negative for 16 farmers where input credit exceeded cotton sales; kept as reported.
+	"
+
+	notes <- "
+	439 cotton farmers across 13 regions of Côte d'Ivoire (2013-14 season, surveyed July-August 2014); Koné & Fok (2021), doi:10.1051/cagri/2020051.
+	Uses Typo_base_data sheet of 000_group_perf_typo_data.xlsx; 000_regress_perf_data.xlsx is a subset of the same 439 farmers.
+	Yield is seed cotton sold divided by company-measured cotton area (Rdt_frm_cotco); crop_price is Val_Y_total_sole / Qauntite_coton_total (225-250 XOF/kg).
+	Input costs per ha are company input credits divided by cotton area; net_benefit is MARI_ha (crop_value minus input credit per ha).
+	Georeferenced at sous-préfecture level (263 villages not individually geocoded): 52 GADM v4.1 adm4 centroids and 13 Wikipedia/GeoNames sub-prefecture seats.
+	999 sentinels in fallow area (D2_S_jachère) and fallow duration (D3_Duree_jachère) recoded to NA (4 rows each).
+	Missing: Planting and harvest dates (only crop year 2013 and unlabelled sowing-decade code), yield_moisture, and elemental N/P/K rates for NPK-treated farms are unavailable.
+	Not processed: 000_regress_perf_data.xlsx: subset and recoded versions of variables already in 000_group_perf_typo_data.xlsx.
+	Not processed: Farmer-stated cotton area, yield, and fertilizer doses (company credit/sales records used instead).
+	Not processed: Attitude, opinion, knowledge, training, group-status, and demographic breakdown columns in Typo_base_data.
+	Not processed: List_variables_perf.xlsx, List_variables_typo.xlsx, and Readme.txt: codebooks and documentation.
+	"
 
 	uri <- "doi:10.18167/DVN1/HSKQQR"
 	group <- "survey"
@@ -49,7 +46,6 @@ Enquête dans les treize régions administratives où la culture du coton a ét�
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "yield;crop_price;crop_value;net_benefit",
-		notes = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
@@ -255,5 +251,5 @@ Enquête dans les treize régions administratives où la culture du coton a ét�
 	d$raw_sp <- NULL
 	stopifnot(nrow(d) == nrow(r1), !anyDuplicated(d$hhid), !anyNA(d$latitude))
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

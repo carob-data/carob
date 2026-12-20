@@ -27,11 +27,9 @@ The dataset contains five strains of Streptomyces (CAI-17, CAI-68, CAI-78, KAI-2
 	Assigned ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m).
 	Grain, stover, and total dry matter converted g/m2 * 10 -> kg/ha (dry basis, yield_moisture = 0); Total tillers/m2 * 10000 mapped to stem_density (4.8-6.5M stems/ha, legitimate for dense rice).
 	Harvest 0-15 cm rhizosphere soil kept in d; 0-15 and 15-30 cm root length, volume, and dry weight stored in long.
-	MISSING
-	planting_date, harvest_date, variety, N_fertilizer, P_fertilizer, K_fertilizer, irrigated, design.
-	NOT PROCESSED
-	Effect of Streptomyces strains on the morphology-3-4-6.xlsx (duplicate of Field harvest analysis.xlsx); in vitro tolerance assays; metadata docx files.
-	Field harvest analysis.xlsx: Filled grain weight (g, basis unstated and no plant/panicle density to convert to kg/ha).
+	Missing: planting_date, harvest_date, variety, N_fertilizer, P_fertilizer, K_fertilizer, irrigated, design.
+	Not processed: Effect of Streptomyces strains on the morphology-3-4-6.xlsx (duplicate of Field harvest analysis.xlsx); in vitro tolerance assays; metadata docx files.
+	Not processed: Field harvest analysis.xlsx: Filled grain weight (g, basis unstated and no plant/panicle density to convert to kg/ha).
 "
 
 	uri <- "doi:10.21421/D2/LYDOZ7"
@@ -46,7 +44,6 @@ The dataset contains five strains of Streptomyces (CAI-17, CAI-68, CAI-78, KAI-2
 		data_type = "experiment",
 		treatment_vars = "seed_treatment",
 		response_vars = "yield;dmy_residue;dmy_total;plant_height",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",

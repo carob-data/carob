@@ -1,39 +1,12 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# IRRI rural socio-economic survey in 4 villages of Zhejiang, Hunan, and Jiangxi, China (2004-05 round; 708 households); Li (2000) PhD dissertation framework.
-# Reads CHINA05.xls sheets (BASIC, LANDU, AGPRAC1-3, LABOR1-6, PRODL04/E05/M05); codes from CodingManual2005.doc.
-# Merges LANDU parcels (parcel x season) with household x season management/labour/production (AGPRAC/LABOR/PROD) by household, season, and crop (full outer join keeping 32 household-only rows without a LANDU parcel).
-# Parcel field_size and yield are kept where present (falling back to household values when parcel yield is NA or parcel record is absent); household-level per-ha rates, costs, labour, and prices attach to matching crop parcels.
-# Three cropping seasons: late (2004), early (2005), middle (2005); area unit inferred as mu (1/15 ha) from yields and 1994-95 round; costs in CNY/ha.
-# Non-numeric text entries inspected and handled explicitly: "复合" -> NPK fertilizer_type, "2沙"/"粘土" -> sandy/clay soil, "1；2"/"2—1" -> dual planting method, "4、5"/Chinese loss reasons mapped, "1400（中稻）" -> 1400 kg, "4至6天" -> 5 days, and Early 2005 HH 3_195 ("／"-delimited two-crop row) split into two rows.
-# All 4 villages georeferenced to GADM v4.1 counties/districts (Fangquan in Fuyang/Zhejiang, Xieleqiao in Ningxiang/Hunan, Changjiang in Jiashan/Zhejiang, Fuxia in Nanchang/Jiangxi).
-
-## ISSUES
-# Area unit (mu = 1/15 ha) is inferred from rice yields (~6-7 t/ha) and the 1994-95 round, not stated in CodingManual2005.doc.
-# Fertilizer N/P/K columns report product weights of unspecified type (not elemental nutrients); summarized in fertilizer_type with total product in fertilizer_amount.
-# Very high yields (vegetables up to 180 t/ha, rice 81 t/ha, groundnut 12.8 t/ha) and fertilizer_amount (up to 9000 kg/ha) occur on tiny parcels; kept as reported.
-# Planting and harvest times mix month numbers, Chinese text ("11初"), and Excel serials; harvest_date set to season year only.
-# Four LANDU parcels (HH 3_186) list two crops ("9、5") and two productions ("850、500") without area split; crop and yield left NA.
-# LANDU soil type code 3 is undocumented in CodingManual2005.doc and left NA; GEOG column is empty.
-
-## MISSING
-# Field coordinates (approximate village/county centroids used), exact planting/harvest dates, yield_moisture, and elemental N/P/K rates are unavailable.
-
 ## NEW VARIABLES
 # crop_label: original crop entry before parsing (checked crop, variety)
 # fertilizer_times: number of fertilizer applications (checked N_splits, herbicide_times)
 # production_status: farmer yield assessment ("on or above average yield" or "below average yield") (checked expected_yield)
 # season values "late", "early", "middle": Chinese triple-rice cropping seasons not yet in values_season.csv
 # fertilizer_type values "N", "P", "K": unspecified single-nutrient product classes not in values_fertilizer_type.csv
-
-## NOT PROCESSED
-# Seed quantity (QSL04, QSE05, QSM05 in LABOR1/3/5): unit is not stated in CodingManual2005.doc, so cannot be standardized to kg/ha.
-# Non-agronomic modules in CHINA05.xls: REMIT, ASSETS, INCC, INCLHG, CFEEDS, TIMEH, LSPROB, MKTG, INCNF, BORROW, DAILYEX, MAJOREX, CHANGE, COMPANY, ATTITUDE, INCOME.
-# Harvest/transport cost (HT: CNY/ha, whereas terminag harvest_cost is CNY/kg) and secondary loss reason R2 (partly Chinese free text).
-# Project details.xlsx and CodingManual2005.doc: study metadata and codebook.
-
 
 carob_script <- function(path) {
 
@@ -42,6 +15,30 @@ Survey for Assessment of Rural Socio-Economic Conditions in China (2004 - 2005)
 
 To examine and analyze the growth of rice production, economic inefficiency, as well as yield gaps caused by inefficiently using existing resources and technology in China.
 "
+
+	issues <- "
+	Area unit (mu = 1/15 ha) is inferred from rice yields (~6-7 t/ha) and the 1994-95 round, not stated in CodingManual2005.doc.
+	Fertilizer N/P/K columns report product weights of unspecified type (not elemental nutrients); summarized in fertilizer_type with total product in fertilizer_amount.
+	Very high yields (vegetables up to 180 t/ha, rice 81 t/ha, groundnut 12.8 t/ha) and fertilizer_amount (up to 9000 kg/ha) occur on tiny parcels; kept as reported.
+	Planting and harvest times mix month numbers, Chinese text (\"11初\"), and Excel serials; harvest_date set to season year only.
+	Four LANDU parcels (HH 3_186) list two crops (\"9、5\") and two productions (\"850、500\") without area split; crop and yield left NA.
+	LANDU soil type code 3 is undocumented in CodingManual2005.doc and left NA; GEOG column is empty.
+	"
+
+	notes <- "
+	IRRI rural socio-economic survey in 4 villages of Zhejiang, Hunan, and Jiangxi, China (2004-05 round; 708 households); Li (2000) PhD dissertation framework.
+	Reads CHINA05.xls sheets (BASIC, LANDU, AGPRAC1-3, LABOR1-6, PRODL04/E05/M05); codes from CodingManual2005.doc.
+	Merges LANDU parcels (parcel x season) with household x season management/labour/production (AGPRAC/LABOR/PROD) by household, season, and crop (full outer join keeping 32 household-only rows without a LANDU parcel).
+	Parcel field_size and yield are kept where present (falling back to household values when parcel yield is NA or parcel record is absent); household-level per-ha rates, costs, labour, and prices attach to matching crop parcels.
+	Three cropping seasons: late (2004), early (2005), middle (2005); area unit inferred as mu (1/15 ha) from yields and 1994-95 round; costs in CNY/ha.
+	Non-numeric text entries inspected and handled explicitly: \"复合\" -> NPK fertilizer_type, \"2沙\"/\"粘土\" -> sandy/clay soil, \"1；2\"/\"2—1\" -> dual planting method, \"4、5\"/Chinese loss reasons mapped, \"1400（中稻）\" -> 1400 kg, \"4至6天\" -> 5 days, and Early 2005 HH 3_195 (\"／\"-delimited two-crop row) split into two rows.
+	All 4 villages georeferenced to GADM v4.1 counties/districts (Fangquan in Fuyang/Zhejiang, Xieleqiao in Ningxiang/Hunan, Changjiang in Jiashan/Zhejiang, Fuxia in Nanchang/Jiangxi).
+	Missing: Field coordinates (approximate village/county centroids used), exact planting/harvest dates, yield_moisture, and elemental N/P/K rates are unavailable.
+	Not processed: Seed quantity (QSL04, QSE05, QSM05 in LABOR1/3/5): unit is not stated in CodingManual2005.doc, so cannot be standardized to kg/ha.
+	Not processed: Non-agronomic modules in CHINA05.xls: REMIT, ASSETS, INCC, INCLHG, CFEEDS, TIMEH, LSPROB, MKTG, INCNF, BORROW, DAILYEX, MAJOREX, CHANGE, COMPANY, ATTITUDE, INCOME.
+	Not processed: Harvest/transport cost (HT: CNY/ha, whereas terminag harvest_cost is CNY/kg) and secondary loss reason R2 (partly Chinese free text).
+	Not processed: Project details.xlsx and CodingManual2005.doc: study metadata and codebook.
+	"
 
 	uri <- "doi:10.7910/DVN/25899"
 	group <- "survey"
@@ -55,7 +52,6 @@ To examine and analyze the growth of rice production, economic inefficiency, as 
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "yield;expected_yield;crop_price",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -415,5 +411,5 @@ To examine and analyze the growth of rice production, economic inefficiency, as 
 	d$geo_from_source <- FALSE
 	d$trial_id <- as.character(seq_len(nrow(d)))
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

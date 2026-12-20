@@ -1,23 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Abstract says 140 surveys / 389 spp; data have 240 plots (2011) and 366 spp.
-# Crop species unrecorded (Culture_origine = vivrier); crop = "unknown".
-# Coordinates approximated as Dimbokro-Bongouanou midpoint (30 km uncertainty).
-# Three EPPO codes (DAGWE, MZUBN, SCPRU) lack Latin names; kept as codes.
-
-## MISSING
-# yield, yield_moisture, yield_part, weed_cover, planting_date, harvest_date.
-
-## NOTES
-# 240 on-farm weed surveys in rainfed food crops, Dimbokro-Bongouanou area
-# (Center-East Côte d'Ivoire). d = plot metadata; long = species cover %.
-
-## NOT PROCESSED
-# Facteurs: Auteur, Type_culture, Intensification, Climat (constants).
-# Duplicate txt exports and Méta Données sheet.
-
 carob_script <- function(path) {
 
 "
@@ -25,6 +8,21 @@ Weed surveys in food crops in Center-East Côte d'Ivoire (2011-2014)
 
 Inventory of weeds of food crops (cassava, maize, okra) in the Center-East of Côte d'Ivoire from 2011 to 2014. Rating in abundance index 1-5 transformed into scale 1-9. This dataset covers 140 plant surveys for 389 weed species.
 "
+
+	issues <- "
+	Abstract says 140 surveys / 389 spp; data have 240 plots (2011) and 366 spp.
+	Crop species unrecorded (Culture_origine = vivrier); crop = \"unknown\".
+	Coordinates approximated as Dimbokro-Bongouanou midpoint (30 km uncertainty).
+	Three EPPO codes (DAGWE, MZUBN, SCPRU) lack Latin names; kept as codes.
+	"
+
+	notes <- "
+	Missing: yield, yield_moisture, yield_part, weed_cover, planting_date, harvest_date.
+	240 on-farm weed surveys in rainfed food crops, Dimbokro-Bongouanou area
+	(Center-East Côte d'Ivoire). d = plot metadata; long = species cover %.
+	Not processed: Facteurs: Auteur, Type_culture, Intensification, Climat (constants).
+	Not processed: Duplicate txt exports and Méta Données sheet.
+	"
 
 	uri <- "doi:10.18167/DVN1/ZH4W5M"
 	group <- "pest_disease"
@@ -38,7 +36,6 @@ Inventory of weeds of food crops (cassava, maize, okra) in the Center-East of C�
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "weed_species;weed_species_cover",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -101,5 +98,5 @@ Inventory of weeds of food crops (cassava, maize, okra) in the Center-East of C�
 	long$weed_species[miss] <- long$code[miss]
 	long$code <- NULL
 
-	carobiner::write_files(path, meta, d, long=long)
+	carobiner::write_files(path, meta, d, long=long, issues = issues, notes = notes)
 }

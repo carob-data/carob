@@ -1,31 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Phenology trial of maize varieties planted across three sowing dates at 10 experiment stations in Tanzania (2015/2016).
-# Row spacing (75 cm) and plant spacing (25 cm) come from the Protocol sheet of TAMASA_TZ_VT__2016.xlsx.
-# Flowering date (tasseling/silking) and physiological maturity date are averages of 5-10 tagged plants (fractional Excel serials); dates and days after planting are rounded to the nearest day.
-# Variety type (hybrid or OPV) is extracted from parenthetical labels in the variety name column where reported.
-# TAMASA_TZ_VT__2016.xls is an older-format copy of TAMASA_TZ_VT__2016.xlsx (identical sheets and dimensions); only the .xlsx file is read.
-# The abstract mentions a separate daily min/max temperature file, which is not included in the repository download.
-
-## ISSUES
-# No yield or biomass weight data are present in any sheet (the Data history sheet confirms weight data were not yet added).
-# Source emergence dates are biologically impossible on 36 rows and were set to NA (both emergence_date and emergence_days): 1 Monduli juu plot has planting_date 2016-05-03 vs emergence 2016-04-22 (-11 d; likely a planting_date typo for 2016-04-15), 2 plots at Suluti and Uyole have emergence equal to planting (0 d), and 33 third-sowing plots at Miwaleni (7) and Minja SS (26) have emergence dates 98-190 days after planting (month entry typos, often after flowering or maturity).
-# One plot_id is duplicated in the source at SARI First PLNdat (rep 1, plot 3 has both DKC 8031 and MERU HB 515).
-# Coordinates and elevation equal to 0 represent missing values (75 rows at Miwaleni, 50 at West Kilimanjaro, 2 at Uyole) and were filled from the station mean in the same workbook (geo_from_source = FALSE).
-
 ## NEW VARIABLES
 # sowing_order: planting date treatment level at each station ("first", "second", or "third").
-
-## MISSING
-# yield, yield_moisture, yield_part, harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer.
-
-## NOT PROCESSED
-# Experiment Zone. = EXPzon (Raw data): agroecological zone grouping (Northern, Southern Highlands); geography is captured by adm1, adm2, location, and coordinates.
-# experiment_year=EXPyer (Raw data): 2015/2016 and 2016 (plus 9 stray 2017-2025 Excel drag-fill rows); actual dates are captured in planting_date.
-# Data history sheet: administrative review log.
-
 
 carob_script <- function(path) {
 
@@ -34,6 +11,26 @@ Tanzania VT TAMASA MetaData
 
 Experiments at multiple locations in Tanzania  (800 to 1500m)  to calibrate development or phenology of maize varieties. Locations are Igeri, Minja, Mitalula, Mlaaleni, Monduli, Selian, Seatondale, Suluti, Uyole, W. Kilimanjaro. Observations include dates of emergence, tassel, silking and maturity;  Daily min & max temperatures are in a separate file
 "
+
+	issues <- "
+	No yield or biomass weight data are present in any sheet (the Data history sheet confirms weight data were not yet added).
+	Source emergence dates are biologically impossible on 36 rows and were set to NA (both emergence_date and emergence_days): 1 Monduli juu plot has planting_date 2016-05-03 vs emergence 2016-04-22 (-11 d; likely a planting_date typo for 2016-04-15), 2 plots at Suluti and Uyole have emergence equal to planting (0 d), and 33 third-sowing plots at Miwaleni (7) and Minja SS (26) have emergence dates 98-190 days after planting (month entry typos, often after flowering or maturity).
+	One plot_id is duplicated in the source at SARI First PLNdat (rep 1, plot 3 has both DKC 8031 and MERU HB 515).
+	Coordinates and elevation equal to 0 represent missing values (75 rows at Miwaleni, 50 at West Kilimanjaro, 2 at Uyole) and were filled from the station mean in the same workbook (geo_from_source = FALSE).
+	"
+
+	notes <- "
+	Phenology trial of maize varieties planted across three sowing dates at 10 experiment stations in Tanzania (2015/2016).
+	Row spacing (75 cm) and plant spacing (25 cm) come from the Protocol sheet of TAMASA_TZ_VT__2016.xlsx.
+	Flowering date (tasseling/silking) and physiological maturity date are averages of 5-10 tagged plants (fractional Excel serials); dates and days after planting are rounded to the nearest day.
+	Variety type (hybrid or OPV) is extracted from parenthetical labels in the variety name column where reported.
+	TAMASA_TZ_VT__2016.xls is an older-format copy of TAMASA_TZ_VT__2016.xlsx (identical sheets and dimensions); only the .xlsx file is read.
+	The abstract mentions a separate daily min/max temperature file, which is not included in the repository download.
+	Missing: yield, yield_moisture, yield_part, harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer.
+	Not processed: Experiment Zone. = EXPzon (Raw data): agroecological zone grouping (Northern, Southern Highlands); geography is captured by adm1, adm2, location, and coordinates.
+	Not processed: experiment_year=EXPyer (Raw data): 2015/2016 and 2016 (plus 9 stray 2017-2025 Excel drag-fill rows); actual dates are captured in planting_date.
+	Not processed: Data history sheet: administrative review log.
+	"
 
 	uri <- "hdl:11529/10548241"
 	group <- "varieties_maize"
@@ -162,5 +159,5 @@ Experiments at multiple locations in Tanzania  (800 to 1500m)  to calibrate deve
 	miss_el <- is.na(d$elevation)
 	d$elevation[miss_el] <- unname(st_el[d$location[miss_el]])
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

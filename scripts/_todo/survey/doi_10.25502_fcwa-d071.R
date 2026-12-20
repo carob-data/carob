@@ -1,33 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# N2Africa 2013 impact survey in four Central Malawi districts (Dedza, Dowa, Ntcheu, Salima).
-# Intercropped fields with crop-labeled harvests ("900 (Maize), 50 (Beans)") are split into one row per crop.
-# Unsigned source gps_latitude (13.2-14.9) are sign-flipped to negative; one missing latitude uses Salima GADM centroid.
-# Source GPS has 0.1-degree precision (~11 km); one corrupt altitude (0.09 m in Dedza) is set to NA.
-# Household demographics, farmland, and livestock herd counts (in long) are merged on hhid.
-
-## ISSUES
-# Coarse 0.1-degree source GPS places 10 border/lakeshore households in Mozambique or Lake Malawi.
-# Likely data errors, kept as reported: soybean yield 250 t/ha and groundnut yields up to 90 t/ha on 0.01 ha plots.
-# Multi-crop fields without crop-labeled harvests have NA component yields to avoid mixing crop weights.
-# No associated publication DOI is given in the deposit.
-
-## MISSING
-# planting_date, harvest_date, yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer, irrigated
-
 ## NEW VARIABLES
 # None (all retained columns and categorical values match terminag).
-
-## NOT PROCESSED
-# c_land_holding_management_2.csv: min_fert_amount (unit missing from codebook), size_m2 and size_acres (redundant with size_ha).
-# a_general_1.csv: sector_state (NGO/extension partner organisation, not an administrative unit).
-# a_general_3.csv, a_general_4.csv: income source shares and household asset values.
-# b_inputs_1.csv, b_inputs_2.csv: N2Africa inputs received by season; c_land_holding_management.csv: free-text rotations and input sources.
-# d_crop_production_use.csv: farm-level aggregate production and sales (parallel to plot harvests).
-# e_changes_*.csv, e_legumes_produced_4_years_ago.csv, f_nutrition_1..4.csv: four-year recall and diet modules.
-
 
 carob_script <- function(path) {
 
@@ -37,6 +12,28 @@ N2Africa is to contribute to increasing biological nitrogen fixation and product
 
 The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries.
 "
+
+	issues <- "
+	Coarse 0.1-degree source GPS places 10 border/lakeshore households in Mozambique or Lake Malawi.
+	Likely data errors, kept as reported: soybean yield 250 t/ha and groundnut yields up to 90 t/ha on 0.01 ha plots.
+	Multi-crop fields without crop-labeled harvests have NA component yields to avoid mixing crop weights.
+	No associated publication DOI is given in the deposit.
+	"
+
+	notes <- "
+	N2Africa 2013 impact survey in four Central Malawi districts (Dedza, Dowa, Ntcheu, Salima).
+	Intercropped fields with crop-labeled harvests (\"900 (Maize), 50 (Beans)\") are split into one row per crop.
+	Unsigned source gps_latitude (13.2-14.9) are sign-flipped to negative; one missing latitude uses Salima GADM centroid.
+	Source GPS has 0.1-degree precision (~11 km); one corrupt altitude (0.09 m in Dedza) is set to NA.
+	Household demographics, farmland, and livestock herd counts (in long) are merged on hhid.
+	Missing: planting_date, harvest_date, yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer, irrigated
+	Not processed: c_land_holding_management_2.csv: min_fert_amount (unit missing from codebook), size_m2 and size_acres (redundant with size_ha).
+	Not processed: a_general_1.csv: sector_state (NGO/extension partner organisation, not an administrative unit).
+	Not processed: a_general_3.csv, a_general_4.csv: income source shares and household asset values.
+	Not processed: b_inputs_1.csv, b_inputs_2.csv: N2Africa inputs received by season; c_land_holding_management.csv: free-text rotations and input sources.
+	Not processed: d_crop_production_use.csv: farm-level aggregate production and sales (parallel to plot harvests).
+	Not processed: e_changes_*.csv, e_legumes_produced_4_years_ago.csv, f_nutrition_1..4.csv: four-year recall and diet modules.
+	"
 
 	uri <- "doi:10.25502/fcwa-d071"
 	group <- "survey"
@@ -50,7 +47,6 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
@@ -345,5 +341,5 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 
 	dlong <- dlong[dlong$hhid %in% d$hhid, ]
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

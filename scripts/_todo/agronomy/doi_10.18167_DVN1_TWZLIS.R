@@ -29,11 +29,9 @@ Essais mis en place chez des producteurs dans deux grappes de villages du Nord C
 	Standardized typos Ngalaba -> Ngabala and NgF20 -> NgD20; 6 Gashiga NP rows with blank urea and Dose totale == Dose NPK set to 0 urea.
 	Ngong BIOM converted t/ha -> kg/ha and Gashiga NBEPI converted per 64 m2 -> cobs/ha; 4 failed NP plots keep 0 traits with shelling_percentage = NA (1 Gashiga row 90.54%).
 	Long table holds 20/40 DAP plant height, CEB 1-10 weed scores, and emergence/harvest plant density; daily weather from Garoua Bocklé and Bibol (estimated coordinates, geo_from_source = FALSE) in wth.
-	MISSING
-	yield_moisture; harvest_date on 4 failed Ngong NP plots; OM_amount on 6 NP plots with OM_used = TRUE.
-	NOT PROCESSED
-	analyses sols and saisie_ph_sols workbooks (restricted on Dataverse); Gashiga 2013 decadal rainfall only.
-	operations culturales: derivable delay columns, OM/hilling dates, and redundant Dose totale engrais.
+	Missing: yield_moisture; harvest_date on 4 failed Ngong NP plots; OM_amount on 6 NP plots with OM_used = TRUE.
+	Not processed: analyses sols and saisie_ph_sols workbooks (restricted on Dataverse); Gashiga 2013 decadal rainfall only.
+	Not processed: operations culturales: derivable delay columns, OM/hilling dates, and redundant Dose totale engrais.
 "
 
 	uri <- "doi:10.18167/DVN1/TWZLIS"

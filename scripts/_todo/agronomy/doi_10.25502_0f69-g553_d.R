@@ -24,10 +24,8 @@ notes <- "
 	On-farm vegetable seedling trial (HS tray vs FP ground seedling) in Murang'a, Kenya, season 1 2022 (Githiga nightshade/managu, Jijenge kale, Njothi amaranth).
 	Weekly harvests (weeks 1 and 3 of Dec 2022 and Jan-Mar 2023) stored in long; dictionary \"1kg, ksh.35\" not applied as bunch weight or price.
 	Murang'a County centroid (-0.7210, 37.1526; geo_from_source = FALSE, geo_uncertainty = 15000 m) assigned (village GPS absent).
-	MISSING
-	plot_area, N/P/K fertilizer, irrigated, and exact planting/harvest dates are not reported.
-	NOT PROCESSED
-	Farmers_name (empty in every row); dictionary.csv.
+	Missing: plot_area, N/P/K fertilizer, irrigated, and exact planting/harvest dates are not reported.
+	Not processed: Farmers_name (empty in every row); dictionary.csv.
 "
 
 	uri <- "doi:10.25502/0f69-g553/d"
@@ -46,8 +44,7 @@ notes <- "
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 55,
-		carob_effort = 0,
-		notes = NA
+		carob_effort = 0
 	)
 
 	files <- data.frame(

@@ -24,11 +24,9 @@ notes <- "
 	SSP converted at 8.74% P; one cow dung entry (10 kg) in min_fertilizer_type moved to OM_type = \"farmyard manure\" and OM_amount; SSP in OM ignored.
 	Harvested area 0 m2 and GPS zeros set to NA; action_site LGA names mapped to adm2; soil n.perc * 10000 -> soil_N_total (mg/kg).
 	Season \"2012\" omitted (planting_date holds year); \"Phosphorus\" mapped to fertilizer_type = \"unknown\".
-	MISSING
-	yield_moisture and irrigated are not reported.
-	NOT PROCESSED
-	a_family_composition.csv, a_livestock.csv, a_technician.csv, a_inputs.csv, b_conservation_structure.csv, b_info_site_1.csv.
-	c_use_of_package_2.csv, f_farmer_assessment.csv, g_treatments_*.csv; sector_ward, plot_size text, weight_grain strings, weeding dates, secondary previous crops.
+	Missing: yield_moisture and irrigated are not reported.
+	Not processed: a_family_composition.csv, a_livestock.csv, a_technician.csv, a_inputs.csv, b_conservation_structure.csv, b_info_site_1.csv.
+	Not processed: c_use_of_package_2.csv, f_farmer_assessment.csv, g_treatments_*.csv; sector_ward, plot_size text, weight_grain strings, weeding dates, secondary previous crops.
 "
 
 	uri <- "doi:10.25502/1zxn-yy75"

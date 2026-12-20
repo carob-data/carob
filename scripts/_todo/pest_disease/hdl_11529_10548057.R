@@ -1,29 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Several workbooks contain copy-paste or template errors:
-# - Aman rice 2015-herbicide trial-DSR-Dhanusha.xlsx lists "Country: Bangladesh" in sheet 2 even though the station is NRRP-Hardinath (Dhanusha, Nepal); corrected to Nepal.
-# - Aman rice 2016-herbicides trial-SRFSI-WRC-Rajshahi.xlsx has WRC-Dinajpur coordinates in sheet 2, Year = 2015 on the harvest sheet, and identical plant height, panicle density, grains/panicle, and weed biomass values to the 2016 WRC-Dinajpur workbook (grain yield, straw, and TGW differ); verify with the data provider.
-# - Aman rice 2016-herbicide trial-SRFSI-BAU-Bihar.xlsx has identical plant height and TGW columns to the 2015 BAU-Bihar workbook, while panicle density and grain yield differ.
-# - Aman rice 2016-herbicide trial-SRFSI-RARS-Nepal.xlsx row 1 (plot 1) has weighing moisture entered as 154 instead of 15.4, which caused the Excel formula to calculate a depressed grain yield (1.133 t/ha instead of ~2.50 t/ha); original spreadsheet yield is kept here for reviewer decision.
-# - Fertilizer sheets are blank or incomplete for RARS-Sunsari 2015, WRC-Dinajpur 2015/2016, WRC-Rajshahi 2016, and UBKV 2015/2016 (no N reported); RWRC-Rajshahi 2015 g/plot amounts appear to apply to a 90 m2 main plot rather than 15 m2 subplots and are left NA.
-# - In UBKV 2016 and Rangpur 2016 (TGW only), Excel formulas returned 0 where raw measurement cells were empty; those formula zeros are set to NA.
-# - Excel autofill date drags (+1 day per row across all 45-60 rows) occur in planting_date for RARS-Nepal 2016 (starting 2016-07-27) and harvest_date for Dhanusha 2015 (starting 2015-11-06) and Dinajpur 2016 (starting 2016-10-16); corrected to the first date of each series.
-
 ## NEW VARIABLES
 # dry_weed_biomass: oven-dry weed biomass at harvest (kg/ha).
-
-## NOTES
-# On-station dry direct-seeded aman rice herbicide trials under SRFSI (2015 and 2016) across seven research stations in Bangladesh, India, and Nepal (12 workbooks, 572 plots).
-# Grain yield is reported at 14% moisture in most workbooks and at 12% moisture in WRC-Dinajpur 2016 and WRC-Rajshahi 2016 (converted from t/ha to kg/ha).
-# Shifted treatment/plot columns in RWRC-Rajshahi 2015, WRC-Rajshahi 2016, and WRC-Dinajpur 2015/2016 are aligned by content rather than column position so no trials are dropped.
-# Coordinates come from sheet 2 (geo_from_source = TRUE) for OFRD-Rangpur, RARS-Tarahara, and WRC-Dinajpur, and are georeferenced from station names (geo_from_source = FALSE) for NRRP-Hardinath, RWRC-Rajshahi, BAU-Purnea, and UBKV Cooch Behar.
-
-## NOT PROCESSED
-# Sheets 1 (Daily rainfall: mostly empty templates), 3 (Land Prep Operations), 5 (Crop Mgmt Operations), 8 (Water ponding), 9 (Pesticide applications), 10 (Weeds, pests and diseases), 11 (Harvest operations), 12-14 (intermediate weed counts/biomass at 15/30/60 DAS with inconsistent layouts across workbooks), 15 (Visual scores), 17 (Soil analysis: empty across all workbooks).
-# Individual herbicide doses: only pendimethalin (1000 g a.i./ha) is stated consistently across the 11 main workbooks.
-
 
 carob_script <- function(path) {
 
@@ -32,6 +11,26 @@ carob_script <- function(path) {
 
 Dry direct-seeded rice herbicide trials on research stations, comparing pre-emergence and post-emergence weed-control options.
 "
+
+	issues <- "
+	Several workbooks contain copy-paste or template errors:
+	Aman rice 2015-herbicide trial-DSR-Dhanusha.xlsx lists \"Country: Bangladesh\" in sheet 2 even though the station is NRRP-Hardinath (Dhanusha, Nepal); corrected to Nepal.
+	Aman rice 2016-herbicides trial-SRFSI-WRC-Rajshahi.xlsx has WRC-Dinajpur coordinates in sheet 2, Year = 2015 on the harvest sheet, and identical plant height, panicle density, grains/panicle, and weed biomass values to the 2016 WRC-Dinajpur workbook (grain yield, straw, and TGW differ); verify with the data provider.
+	Aman rice 2016-herbicide trial-SRFSI-BAU-Bihar.xlsx has identical plant height and TGW columns to the 2015 BAU-Bihar workbook, while panicle density and grain yield differ.
+	Aman rice 2016-herbicide trial-SRFSI-RARS-Nepal.xlsx row 1 (plot 1) has weighing moisture entered as 154 instead of 15.4, which caused the Excel formula to calculate a depressed grain yield (1.133 t/ha instead of ~2.50 t/ha); original spreadsheet yield is kept here for reviewer decision.
+	Fertilizer sheets are blank or incomplete for RARS-Sunsari 2015, WRC-Dinajpur 2015/2016, WRC-Rajshahi 2016, and UBKV 2015/2016 (no N reported); RWRC-Rajshahi 2015 g/plot amounts appear to apply to a 90 m2 main plot rather than 15 m2 subplots and are left NA.
+	In UBKV 2016 and Rangpur 2016 (TGW only), Excel formulas returned 0 where raw measurement cells were empty; those formula zeros are set to NA.
+	Excel autofill date drags (+1 day per row across all 45-60 rows) occur in planting_date for RARS-Nepal 2016 (starting 2016-07-27) and harvest_date for Dhanusha 2015 (starting 2015-11-06) and Dinajpur 2016 (starting 2016-10-16); corrected to the first date of each series.
+	"
+
+	notes <- "
+	On-station dry direct-seeded aman rice herbicide trials under SRFSI (2015 and 2016) across seven research stations in Bangladesh, India, and Nepal (12 workbooks, 572 plots).
+	Grain yield is reported at 14% moisture in most workbooks and at 12% moisture in WRC-Dinajpur 2016 and WRC-Rajshahi 2016 (converted from t/ha to kg/ha).
+	Shifted treatment/plot columns in RWRC-Rajshahi 2015, WRC-Rajshahi 2016, and WRC-Dinajpur 2015/2016 are aligned by content rather than column position so no trials are dropped.
+	Coordinates come from sheet 2 (geo_from_source = TRUE) for OFRD-Rangpur, RARS-Tarahara, and WRC-Dinajpur, and are georeferenced from station names (geo_from_source = FALSE) for NRRP-Hardinath, RWRC-Rajshahi, BAU-Purnea, and UBKV Cooch Behar.
+	Not processed: Sheets 1 (Daily rainfall: mostly empty templates), 3 (Land Prep Operations), 5 (Crop Mgmt Operations), 8 (Water ponding), 9 (Pesticide applications), 10 (Weeds, pests and diseases), 11 (Harvest operations), 12-14 (intermediate weed counts/biomass at 15/30/60 DAS with inconsistent layouts across workbooks), 15 (Visual scores), 17 (Soil analysis: empty across all workbooks).
+	Not processed: Individual herbicide doses: only pendimethalin (1000 g a.i./ha) is stated consistently across the 11 main workbooks.
+	"
 
 	uri <- "hdl:11529/10548057"
 	group <- "pest_disease"
@@ -458,5 +457,5 @@ Dry direct-seeded rice herbicide trials on research stations, comparing pre-emer
 	}
 
 	d <- do.call(rbind, lapply(seq_len(nrow(stn_meta)), one))
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

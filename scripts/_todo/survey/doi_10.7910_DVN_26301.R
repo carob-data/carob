@@ -1,30 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# TRIVSA household surveys on adoption of rice varieties. Coding manual: CodingManualTRIVSA.xlsx.
-# "HH survey-Data.xlsx", sheet "Varieties": household x parcel x plot x subplot x season x variety for Bangladesh, Nepal (Eastern, Western)
-#   and the Indian states West Bengal, Orissa and Chhattisgarh: land type, irrigated/rainfed, variety (names revised by IRRI to match release names),
-#   release year, MV/TV, area (ha), establishment method, years growing the variety, seed source. No production or yield.
-#   Area is already in ha (sheet "Notes" says West Bengal area is in acre and Orissa in decimal, but the values equal acre/2.47 and dec/250).
-#   Household head sex and age from sheet "Basic-Land profile".
-#   Crop year per country from sheet "Notes" (crop_year_): Bangladesh 2011-2012, Nepal (Eastern) 2010-2011, Nepal (Western) 2009-2010, West Bengal 2011-2012, Orissa 2010-2011; not given for Chhattisgarh.
-# "Bhutan HH survey-Data.xlsx", sheet "Landhold&MVs": household x improved variety (up to 4) with area (acre -> ha) and yield (kg/acre -> kg/ha).
-# Records from both files are combined; district -> adm2 (India, Bangladesh) or adm3 (Nepal); Bhutan Dzongkhag -> adm1, Gewog -> adm2.
-
-## ISSUES
-# No coordinates. Georeference villages (location) with district and block_ (India: block; Bangladesh: upazila-union; Nepal: ward) or Bhutan gewog.
-# planting_date not set; only the crop year per country is known (crop_year_). Bhutan interview dates (mixed Excel serials and "18-2-2011") not processed.
-# Bhutan: area grown to traditional varieties (TVArea), landholding, adoption/non-adoption, farming practices (fertilizer as Qty with local units drey/hkawo/pathi), traits, sales not processed.
-# HH survey sheets "Adoption", "Disadoption-MV", "Disadoption-TV" (year of first adoption, area in 1st/2nd year, traits, reasons for disadoption) not processed.
-# Community survey, Expert estimates, Researchers' survey and Varietal releases files are village-, expert- or variety-level data, not farm records; not processed.
-# Seasons "aus" and "spring" are not terminag values. Land types with combinations (e.g. "mediumland, highland") kept as is.
-# "Irrigated coastal" (Orissa) mapped to irrigated TRUE.
-# Variety names "Hybrids", unknown or local names kept as given; variety_release_note_ holds the IRRI comment on the release status.
-# YrsGrown 0 kept (probably first year).
-# Remaining write_files messages: missing latitude/longitude; new variables (trailing _) reported as unknown; invalid season aus, spring;
-#   duplicate records (same household, field, season, variety and area listed more than once in the source); NA yield (no yield in the South Asia sheet).
-
 ## NEW VARIABLES
 # farming_experience: years spent farming as recorded in Basic-Land profile.
 # household_rice_area: total household rice area (ha).
@@ -34,14 +10,6 @@
 # variety_release_note_: comment on the release of the variety (e.g. "Released in Andhra Pradesh")
 # altitude_class_: altitude category of the village (Bhutan: High/Mid/Low)
 
-
-
-## NOT PROCESSED
-# Community survey-Data.xlsx: not read. sheet Form 1 (of 2): Community-level survey, ...2, ...3, ...4, ...5, ...6, ...7, ...8. Observation records are missing from d until this file is standardized.
-# Expert estimates-Data.xlsx: not read. sheet Expert estimates: Expert estimates of varietal adoption. Observation records are missing from d until this file is standardized.
-# Researchers' survey-Data.xlsx: not read. sheet Data by Discipline (of 3): Data by discipline, ...2, ...3, ...4, ...5, ...6, ...7, ...8. Observation records are missing from d until this file is standardized.
-# Varietal releases-Data.xlsx: not read. sheet Compiled by NARES (of 2): Varietal releases compiled by NARES collaborators. Observation records are missing from d until this file is standardized.
-
 carob_script <- function(path) {
 
 "
@@ -49,6 +17,30 @@ Tracking Improved Varieties in South Asia (TRIVSA)
 
 To devise practical means for the regular monitoring of variety diffusion and for the generation of widely accessible databases on rice varietal improvement in South Asia.
 "
+
+	issues <- "
+	No coordinates. Georeference villages (location) with district and block_ (India: block; Bangladesh: upazila-union; Nepal: ward) or Bhutan gewog.
+	planting_date not set; only the crop year per country is known (crop_year_). Bhutan interview dates (mixed Excel serials and \"18-2-2011\") not processed.
+	Bhutan: area grown to traditional varieties (TVArea), landholding, adoption/non-adoption, farming practices (fertilizer as Qty with local units drey/hkawo/pathi), traits, sales not processed.
+	HH survey sheets \"Adoption\", \"Disadoption-MV\", \"Disadoption-TV\" (year of first adoption, area in 1st/2nd year, traits, reasons for disadoption) not processed.
+	Community survey, Expert estimates, Researchers' survey and Varietal releases files are village-, expert- or variety-level data, not farm records; not processed.
+	Seasons \"aus\" and \"spring\" are not terminag values. Land types with combinations (e.g. \"mediumland, highland\") kept as is.
+	\"Irrigated coastal\" (Orissa) mapped to irrigated TRUE.
+	Variety names \"Hybrids\", unknown or local names kept as given; variety_release_note_ holds the IRRI comment on the release status.
+	YrsGrown 0 kept (probably first year).
+	Remaining write_files messages: missing latitude/longitude; new variables (trailing _) reported as unknown; invalid season aus, spring; duplicate records (same household, field, season, variety and area listed more than once in the source); NA yield (no yield in the South Asia sheet).
+	"
+
+	notes <- "
+	TRIVSA household surveys on adoption of rice varieties. Coding manual: CodingManualTRIVSA.xlsx.
+	\"HH survey-Data.xlsx\", sheet \"Varieties\": household x parcel x plot x subplot x season x variety for Bangladesh, Nepal (Eastern, Western) and the Indian states West Bengal, Orissa and Chhattisgarh: land type, irrigated/rainfed, variety (names revised by IRRI to match release names), release year, MV/TV, area (ha), establishment method, years growing the variety, seed source. No production or yield. Area is already in ha (sheet \"Notes\" says West Bengal area is in acre and Orissa in decimal, but the values equal acre/2.47 and dec/250). Household head sex and age from sheet \"Basic-Land profile\". Crop year per country from sheet \"Notes\" (crop_year_): Bangladesh 2011-2012, Nepal (Eastern) 2010-2011, Nepal (Western) 2009-2010, West Bengal 2011-2012, Orissa 2010-2011; not given for Chhattisgarh.
+	\"Bhutan HH survey-Data.xlsx\", sheet \"Landhold&MVs\": household x improved variety (up to 4) with area (acre -> ha) and yield (kg/acre -> kg/ha).
+	Records from both files are combined; district -> adm2 (India, Bangladesh) or adm3 (Nepal); Bhutan Dzongkhag -> adm1, Gewog -> adm2.
+	Not processed: Community survey-Data.xlsx: not read. sheet Form 1 (of 2): Community-level survey, ...2, ...3, ...4, ...5, ...6, ...7, ...8. Observation records are missing from d until this file is standardized.
+	Not processed: Expert estimates-Data.xlsx: not read. sheet Expert estimates: Expert estimates of varietal adoption. Observation records are missing from d until this file is standardized.
+	Not processed: Researchers' survey-Data.xlsx: not read. sheet Data by Discipline (of 3): Data by discipline, ...2, ...3, ...4, ...5, ...6, ...7, ...8. Observation records are missing from d until this file is standardized.
+	Not processed: Varietal releases-Data.xlsx: not read. sheet Compiled by NARES (of 2): Varietal releases compiled by NARES collaborators. Observation records are missing from d until this file is standardized.
+	"
 
 	uri <- "doi:10.7910/DVN/26301"
 	group <- "survey"
@@ -62,7 +54,6 @@ To devise practical means for the regular monitoring of variety diffusion and fo
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
@@ -159,5 +150,5 @@ To devise practical means for the regular monitoring of variety diffusion and fo
 	d$geo_from_source <- FALSE
 	d <- unique(d)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

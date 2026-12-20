@@ -1,23 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Plot area unreported; NPLE/NPH kept as per-plot counts (cannot convert to plants/ha).
-# Pykg_ha used as yield; DPWkgha = Pykg_ha×128/NPH on 39/54 rows (stand-adjusted); kept as pod_yield_adjusted.
-
 ## NEW VARIABLES
 # plant_population: emerged plants per plot (NPLE; count/plot, plot area unknown)
 # plants_harvested: harvested plants per plot (NPH; count/plot, plot area unknown)
 # pod_yield_adjusted: stand-adjusted dry pod yield (DPWkgha; kg/ha)
 # sound_mature_kernel: sound mature kernel score/count (SMK; values 75-98, unit unstated)
-
-## MISSING
-# N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
-
-## NOTES
-# Medium-duration groundnut trial at Bayero University Kano (BUK), Nigeria, 2015, rainfed.
-# 18 entries (15 breeding lines + SAMNUT22/24/25) × 3 reps. Pykg_ha = dry pod; DFWkgha = dry fodder.
-# Early/late leaf spot and rust (1-9) in long. Coords: gazetteer (not Dataverse bbox).
 
 carob_script <- function(path) {
 
@@ -26,6 +14,18 @@ Evaluation of medium duration lines for agronomic traits and Foliar diseases und
 
 Medium-Duration Groundnut for Multi-location evaluation comprises 15 breeding lines of groundnut and 3 released Varieties. The trial was conducted under rainfed condition and it was aimed to test their adaptability, yield superiority, resistance and tolerance to biotic and abiotic stresses location which includes; Buk to confirm their        Experimental location on Google Maps
 "
+
+	issues <- "
+	Plot area unreported; NPLE/NPH kept as per-plot counts (cannot convert to plants/ha).
+	Pykg_ha used as yield; DPWkgha = Pykg_ha×128/NPH on 39/54 rows (stand-adjusted); kept as pod_yield_adjusted.
+	"
+
+	notes <- "
+	Missing: N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
+	Medium-duration groundnut trial at Bayero University Kano (BUK), Nigeria, 2015, rainfed.
+	18 entries (15 breeding lines + SAMNUT22/24/25) × 3 reps. Pykg_ha = dry pod; DFWkgha = dry fodder.
+	Early/late leaf spot and rust (1-9) in long. Coords: gazetteer (not Dataverse bbox).
+	"
 
 	uri <- "doi:10.21421/D2/R2DZ6K"
 	group <- "pest_disease"
@@ -102,5 +102,5 @@ Medium-Duration Groundnut for Multi-location evaluation comprises 15 breeding li
 	)
 	long$order <- as.integer(ave(seq_len(nrow(long)), long$record_id, FUN = seq_along))
 
-	carobiner::write_files(path, meta, d, long = long)
+	carobiner::write_files(path, meta, d, long = long, issues = issues, notes = notes)
 }

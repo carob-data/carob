@@ -1,25 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Extreme yields (e.g. potato up to 1,126,400 kg/ha, rice up to 396,000 kg/ha) reflect *_ta rounded to 0.1 ha and raw production outliers; kept as reported.
-# Three household head ages below 12 (2, 3, and 5 years) were set to NA as likely entry errors.
-
 ## NEW VARIABLES
 # crop: "gourds" (3 records) is not yet in values_crop.csv (no species specified).
-
-## NOTES
-# SI-MFS household survey in North, West, and South Bangladesh (Dec 2022 - Jun 2023); combined workbook used (regional files are exact subsets).
-# Seasons aman, boro, and aus mapped to terminag "aman", "boro", and "early wet"; jute yield_part set to "stems".
-# Crop price derived from crop income (thousands of BDT) divided by kg sold where both are positive; currency is BDT.
-# Source *_yield columns are inconsistent with production/area (median 0.2 Mg/ha for rice) and were not used; yields computed as kg/ha.
-# Zero production rows with positive area are retained; rows with zero/missing area are omitted.
-
-## NOT PROCESSED
-# Regional subset workbooks (BD North/South/West), which duplicate the combined Bangladesh workbook.
-# incom_gen (mixes BDT and thousands of BDT across sub-components), gender decision-making indices, food security, climate perception, and TAPE scores.
-# Per-crop labor indices, aggregated all-season crop totals/shares, livestock 0/1 presence flags (TLU retained), orchard/homestead/fodder/aquaculture summaries, and union names.
-
 
 carob_script <- function(path) {
 
@@ -28,6 +11,22 @@ Analysis of Household-Level Survey Data: Farm Characteristics and Resource Alloc
 
 Dataset processed from a household-level survey to describe the main farm characteristics, production, and resource allocation in two municipalities across three regions of Bangladesh: North (Dinajpur, Nilphamari, Rangpur), West (Nawabganj, Rajshahi), and South (Barguna, Barisal, Patuakhali). Data was collected between December 2022 and June 2023.
 "
+
+	issues <- "
+	Extreme yields (e.g. potato up to 1,126,400 kg/ha, rice up to 396,000 kg/ha) reflect *_ta rounded to 0.1 ha and raw production outliers; kept as reported.
+	Three household head ages below 12 (2, 3, and 5 years) were set to NA as likely entry errors.
+	"
+
+	notes <- "
+	SI-MFS household survey in North, West, and South Bangladesh (Dec 2022 - Jun 2023); combined workbook used (regional files are exact subsets).
+	Seasons aman, boro, and aus mapped to terminag \"aman\", \"boro\", and \"early wet\"; jute yield_part set to \"stems\".
+	Crop price derived from crop income (thousands of BDT) divided by kg sold where both are positive; currency is BDT.
+	Source *_yield columns are inconsistent with production/area (median 0.2 Mg/ha for rice) and were not used; yields computed as kg/ha.
+	Zero production rows with positive area are retained; rows with zero/missing area are omitted.
+	Not processed: Regional subset workbooks (BD North/South/West), which duplicate the combined Bangladesh workbook.
+	Not processed: incom_gen (mixes BDT and thousands of BDT across sub-components), gender decision-making indices, food security, climate perception, and TAPE scores.
+	Not processed: Per-crop labor indices, aggregated all-season crop totals/shares, livestock 0/1 presence flags (TLU retained), orchard/homestead/fodder/aquaculture summaries, and union names.
+	"
 
 	uri <- "hdl:11529/10548993"
 	group <- "survey"
@@ -144,5 +143,5 @@ Dataset processed from a household-level survey to describe the main farm charac
 	dc <- do.call(rbind, parts)
 	d <- merge(dh, dc, by="hhid")
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

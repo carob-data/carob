@@ -48,9 +48,8 @@ This dataset describes 21 species of cover crops (17 sp.), wild plant species (2
 	Code P is Momordica charantia (mapped to bitter gourd); g/plant dry weights converted to kg/ha (* 0.625) with BMa in dmy_total and yield.
 	LNC (%) is leaf N concentration (* 10 -> mg/g); 50 g urea/plant = 14.375 kg N/ha, rainfed, 0 P/K; coordinates from Damour et al. (2020).
 	Planting date derived as harvest_date minus DAS; low creeping heights (7-9 cm) and single-plant biomass < 100 kg/ha are legitimate and kept.
-	NOT PROCESSED
-	data_CC_indiv_plant.txt: subsample leaf weights (DWb_we, DWp_we, DWleaf_we) and derived ratios (PBR, LMF*, LDMCps, SLA*, LAR*).
-	data_CC_indiv_plant_variables.txt (codebook).
+	Not processed: data_CC_indiv_plant.txt: subsample leaf weights (DWb_we, DWp_we, DWleaf_we) and derived ratios (PBR, LMF*, LDMCps, SLA*, LAR*).
+	Not processed: data_CC_indiv_plant_variables.txt (codebook).
 "
 
 	uri <- "doi:10.18167/DVN1/HIEXNF"
@@ -65,7 +64,6 @@ This dataset describes 21 species of cover crops (17 sp.), wild plant species (2
 		data_type = "experiment",
 		treatment_vars = "crop;variety",
 		response_vars = "yield;dmy_total;plant_height;leaf_N;rooting_depth",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",

@@ -23,10 +23,8 @@ A total of 89 actinomycetes were screened for their antago-nistic activity again
 	Chickpea (ICCV 2) trial of 4 actinomycete inoculants plus control at ICRISAT BP-13B, Patancheru (2013-14 post-rainy season).
 	Assigned ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m).
 	Grain, stover, and total dry matter converted t/ha -> kg/ha (dry basis, yield_moisture = 0); 60 and 100 DAS rhizosphere 0-15 cm soil stored in long.
-	MISSING
-	N_fertilizer, P_fertilizer, K_fertilizer, irrigated, design, harvest_date, plot_area (4 m x 3 ridges), plant_density.
-	NOT PROCESSED
-	In vitro antagonist/enzyme workbooks; metadata docx files; 60 DAS per-plant leaf and shoot weights (no plant_density to convert to kg/ha).
+	Missing: N_fertilizer, P_fertilizer, K_fertilizer, irrigated, design, harvest_date, plot_area (4 m x 3 ridges), plant_density.
+	Not processed: In vitro antagonist/enzyme workbooks; metadata docx files; 60 DAS per-plant leaf and shoot weights (no plant_density to convert to kg/ha).
 "
 
 	uri <- "doi:10.21421/D2/GJF2XR"
@@ -41,7 +39,6 @@ A total of 89 actinomycetes were screened for their antago-nistic activity again
 		data_type = "experiment",
 		treatment_vars = "seed_treatment",
 		response_vars = "yield;dmy_residue;dmy_total;plant_height;seed_weight",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",

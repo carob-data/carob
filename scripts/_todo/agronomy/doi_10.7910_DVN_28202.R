@@ -23,10 +23,8 @@ As the human population continues to grow and competition for natural resources 
 	Wide table stores plot-mean harvest data (C11 2012 yield from 5.76 m2 Harvest_area); weekly LAI, shoot DM, and tiller density in long.
 	UE 2012 sowing date (2012-01-27) derived from 2012-02-08 at 12 DAS; UD3 flash flooding -> \"flood\"; UJ/UE direct-seeded per abstract.
 	Daily weather from four Meteo_*.csv files included in wth (GR MJ/m2 x 1000 -> srad kJ/m2); georeferenced to IRRI (geo_from_source = FALSE).
-	MISSING
-	C11 2011 sowing/transplanting dates, fertilizer rates, UJ 2011 14% seed weight, HI, and grain_fill not documented.
-	NOT PROCESSED
-	Organ-level development, leaf/sheath/internode/tiller, N analysis, tensiometer files, and treatment-means summaries.
+	Missing: C11 2011 sowing/transplanting dates, fertilizer rates, UJ 2011 14% seed weight, HI, and grain_fill not documented.
+	Not processed: Organ-level development, leaf/sheath/internode/tiller, N analysis, tensiometer files, and treatment-means summaries.
 "
 
 	uri <- "doi:10.7910/DVN/28202"

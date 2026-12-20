@@ -1,42 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Associated paper (cites this dataset): Menkir et al. 2022, Frontiers in Genetics 13:1023318, doi:10.3389/fgene.2022.1023318.
-# Regional collaborative hybrid trials conducted for 8 years (2012-2019) across five files: full irrigation (WW), managed drought stress (MDS), Striga infested/non-infested (STRIN/STRNO), and rainfed multi-environment trials (MET, plus Kadawa 2017 in m28multiloc-data-ii.csv).
-# Paper Methods: MDS and WW were conducted at IITA Ikenne (6 deg 53 min N, 3 deg 42 min E, 60 m; two 4 m x 0.75 m rows, 0.25 m intra-row; 60 kg N/ha basal + 60 kg N/ha at 4 WAP; paraquat + atrazine pre-emergence + manual weeding; MDS irrigated weekly until 35 DAP then withheld).
-# Paper Methods: Striga trials at Abuja (Kubwa) and Mokwa used two 5 m x 0.75 m rows (0.25 m intra-row; 30 kg N/ha at planting + 30 kg N/ha at 4 WAP; manual weeding of non-Striga weeds). MET trials used two 5 m x 0.75 m rows (0.50 m intra-row, rainfed).
-# Paper Methods: grain yield in all five environments was adjusted to 15% moisture (yield_moisture = 15).
-# m28fulli_irrigation-data.csv has 336,953 trailing empty rows (dropped); its unnamed column between REP and PLOT is identical to BLK in m28drought_stress-data.csv and is mapped to block_id.
-# ENTRY (1-143) is a consistent hybrid ID across all 8 years; the 44 hybrid names in m28multiloc-data-ii.csv (including Entry 34 = "Local check") were mapped across all five files (unnamed entries retain their entry number as variety).
-# In m28multiloc-data-ii.csv, SD satisfies SD - AD == ASI on all 176 rows (mapped to silking_days), and NP <= PL with EPP * NP integer (harvested plants per 7.5 m2 plot, converted to plant_density).
-# Repeated/in-season observations are stored in long: leaf_senescence (drought file plus SENES1/SENES2 with order = 1, 2 in Kadawa), Striga weed_severity (1-9) and weed_density (plants/ha) at 8 and 10 WAP (DAP = 56, 70), and MSV / Curvularia leaf spot disease_severity from MET.
-# Missing-value codes verified in raw CSVs and recoded to NA: anthesis_days = 0 (19 rows in 2014 Ejiba, with silking_days = 0 and normal yield), silking_days = 0 (19 rows in Ejiba + 3 rows in 2017 Mokwa Striga, also recoding their asi to NA), plant_height = 0 (2 rows), ear_height = 0 (3 rows), ear_aspect = 0 (1 row), and aspect = -9 or 0 (3 rows in MET).
-
-## ISSUES
-# Paper reports 60 kg/ha each of P and K at Ikenne and Striga sites without clarifying elements vs oxides; P_fertilizer and K_fertilizer left NA.
-# In m28striga-data.csv, 2015 Abuja (ENV 7) Plant aspect non-infested contains values 0-29 across all 96 rows (median ~9, whereas all other 15 ENVs are 1-8), indicating a different trait/scale was entered; recoded ENV 7 aspect to NA.
-# Striga counts (STRCO) in m28striga-data.csv were converted to weed_density using the 2-row infested plot area (7.5 m2); paper wording ("counted in each infested row") should be confirmed (7.5 vs 3.75 m2).
-# Some 2014 NARS MET sites (Gandajika, Kalenda, Kashile, Nalweyo) record husk cover up to 30 (and 0) and MSV up to 14, likely counts of affected ears/plants rather than 1-5 scores; left as recorded.
-# One MET plot (2014 Ejiba, ENV 68, Plot 91) has silking_days = 3 alongside anthesis_days = 58 and asi = 3 (likely ASI entered in the silking column); left as recorded.
-# Estimated coordinates (geo_from_source = FALSE) for MET sites and Abuja/Mokwa were assigned from place names and station records (including Angwan Malami, Dalabani, Jangeme, Kalenda-Kashila, Magada, Panda, Tanina, Yamtake, and Gambia country centroid); verify exact trial stations.
-# Hybrid names are missing for 99 of the 143 entries (only the 44 entries in Kadawa 2017 have names); entries without names use their ENTRY number.
-# m28multiloc-data.csv has 217 rows with missing yield (and 2 in Kadawa 2017) that contain other agronomic measurements; kept as recorded.
-
 ## NEW VARIABLES
 # leaf_senescence: leaf senescence rating (1-10 scale in drought trials; scale unstated for SENES1/SENES2 in Kadawa 2017), stored in long.
-
-## MISSING
-# harvest_date, P_fertilizer, K_fertilizer (and N_fertilizer, on_farm for MET partner trials).
-
-## NOT PROCESSED
-# m28fulli_irrigation-data.csv, blank trailing rows: 336,953 empty export rows.
-# m28multiloc-data.csv, trailing unnamed column: empty.
-# m28multiloc-data-ii.csv, MOI: harvest grain moisture (0-17.7%, with 32 zeros in Kadawa_1); grain yield is already adjusted to 15% moisture (paper).
-# m28multiloc-data-ii.csv, PL: plant stand count per plot (29-36); harvested plant density is stored in plant_density from NP.
-# m28multiloc-data-ii.csv, PS, MSV, HM, CUR, ER: entirely missing.
-# Herbicide application rate 5 L/ha of paraquat + atrazine product at Ikenne (paper): herbicide_amount requires kg a.i./ha and concentrations are not stated.
-
 
 carob_script <- function(path) {
 
@@ -45,6 +11,37 @@ Regional trials of Striga resistant and drought tolerant maize hybrids conducted
 
 Breeding for stress resilient maize varieties and hybrids
 "
+
+	issues <- "
+	Paper reports 60 kg/ha each of P and K at Ikenne and Striga sites without clarifying elements vs oxides; P_fertilizer and K_fertilizer left NA.
+	In m28striga-data.csv, 2015 Abuja (ENV 7) Plant aspect non-infested contains values 0-29 across all 96 rows (median ~9, whereas all other 15 ENVs are 1-8), indicating a different trait/scale was entered; recoded ENV 7 aspect to NA.
+	Striga counts (STRCO) in m28striga-data.csv were converted to weed_density using the 2-row infested plot area (7.5 m2); paper wording (\"counted in each infested row\") should be confirmed (7.5 vs 3.75 m2).
+	Some 2014 NARS MET sites (Gandajika, Kalenda, Kashile, Nalweyo) record husk cover up to 30 (and 0) and MSV up to 14, likely counts of affected ears/plants rather than 1-5 scores; left as recorded.
+	One MET plot (2014 Ejiba, ENV 68, Plot 91) has silking_days = 3 alongside anthesis_days = 58 and asi = 3 (likely ASI entered in the silking column); left as recorded.
+	Estimated coordinates (geo_from_source = FALSE) for MET sites and Abuja/Mokwa were assigned from place names and station records (including Angwan Malami, Dalabani, Jangeme, Kalenda-Kashila, Magada, Panda, Tanina, Yamtake, and Gambia country centroid); verify exact trial stations.
+	Hybrid names are missing for 99 of the 143 entries (only the 44 entries in Kadawa 2017 have names); entries without names use their ENTRY number.
+	m28multiloc-data.csv has 217 rows with missing yield (and 2 in Kadawa 2017) that contain other agronomic measurements; kept as recorded.
+	"
+
+	notes <- "
+	Associated paper (cites this dataset): Menkir et al. 2022, Frontiers in Genetics 13:1023318, doi:10.3389/fgene.2022.1023318.
+	Regional collaborative hybrid trials conducted for 8 years (2012-2019) across five files: full irrigation (WW), managed drought stress (MDS), Striga infested/non-infested (STRIN/STRNO), and rainfed multi-environment trials (MET, plus Kadawa 2017 in m28multiloc-data-ii.csv).
+	Paper Methods: MDS and WW were conducted at IITA Ikenne (6 deg 53 min N, 3 deg 42 min E, 60 m; two 4 m x 0.75 m rows, 0.25 m intra-row; 60 kg N/ha basal + 60 kg N/ha at 4 WAP; paraquat + atrazine pre-emergence + manual weeding; MDS irrigated weekly until 35 DAP then withheld).
+	Paper Methods: Striga trials at Abuja (Kubwa) and Mokwa used two 5 m x 0.75 m rows (0.25 m intra-row; 30 kg N/ha at planting + 30 kg N/ha at 4 WAP; manual weeding of non-Striga weeds). MET trials used two 5 m x 0.75 m rows (0.50 m intra-row, rainfed).
+	Paper Methods: grain yield in all five environments was adjusted to 15% moisture (yield_moisture = 15).
+	m28fulli_irrigation-data.csv has 336,953 trailing empty rows (dropped); its unnamed column between REP and PLOT is identical to BLK in m28drought_stress-data.csv and is mapped to block_id.
+	ENTRY (1-143) is a consistent hybrid ID across all 8 years; the 44 hybrid names in m28multiloc-data-ii.csv (including Entry 34 = \"Local check\") were mapped across all five files (unnamed entries retain their entry number as variety).
+	In m28multiloc-data-ii.csv, SD satisfies SD - AD == ASI on all 176 rows (mapped to silking_days), and NP <= PL with EPP * NP integer (harvested plants per 7.5 m2 plot, converted to plant_density).
+	Repeated/in-season observations are stored in long: leaf_senescence (drought file plus SENES1/SENES2 with order = 1, 2 in Kadawa), Striga weed_severity (1-9) and weed_density (plants/ha) at 8 and 10 WAP (DAP = 56, 70), and MSV / Curvularia leaf spot disease_severity from MET.
+	Missing-value codes verified in raw CSVs and recoded to NA: anthesis_days = 0 (19 rows in 2014 Ejiba, with silking_days = 0 and normal yield), silking_days = 0 (19 rows in Ejiba + 3 rows in 2017 Mokwa Striga, also recoding their asi to NA), plant_height = 0 (2 rows), ear_height = 0 (3 rows), ear_aspect = 0 (1 row), and aspect = -9 or 0 (3 rows in MET).
+	Missing: harvest_date, P_fertilizer, K_fertilizer (and N_fertilizer, on_farm for MET partner trials).
+	Not processed: m28fulli_irrigation-data.csv, blank trailing rows: 336,953 empty export rows.
+	Not processed: m28multiloc-data.csv, trailing unnamed column: empty.
+	Not processed: m28multiloc-data-ii.csv, MOI: harvest grain moisture (0-17.7%, with 32 zeros in Kadawa_1); grain yield is already adjusted to 15% moisture (paper).
+	Not processed: m28multiloc-data-ii.csv, PL: plant stand count per plot (29-36); harvested plant density is stored in plant_density from NP.
+	Not processed: m28multiloc-data-ii.csv, PS, MSV, HM, CUR, ER: entirely missing.
+	Not processed: Herbicide application rate 5 L/ha of paraquat + atrazine product at Ikenne (paper): herbicide_amount requires kg a.i./ha and concentrations are not stated.
+	"
 
 	uri <- "doi:10.25502/4xv7-bc93/d"
 	group <- "varieties_maize"
@@ -62,8 +59,7 @@ Breeding for stress resilient maize varieties and hybrids
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
-		carob_effort = 0,
-		notes = NA
+		carob_effort = 0
 	)
 
 	# canonical station names prevent duplicate coordinates across numbered site codes (trial_id keeps raw LOC)
@@ -540,5 +536,5 @@ Breeding for stress resilient maize varieties and hybrids
 
 	d[c("plot_num", "msv_raw", "curv_raw", "str_rat1", "str_rat2", "str_co1", "str_co2", "senes_raw", "senes1_raw", "senes2_raw")] <- NULL
 
-	carobiner::write_files(path, meta, d, long = long)
+	carobiner::write_files(path, meta, d, long = long, issues = issues, notes = notes)
 }

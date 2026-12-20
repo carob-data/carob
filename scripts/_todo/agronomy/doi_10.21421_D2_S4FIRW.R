@@ -30,11 +30,9 @@ notes <- "
 	Plant density converted from plants/m2 to plants/ha; harvest index from fraction to %; 50/100-grain mass to 1000-seed weight; maturity date used as harvest_date.
 	Plot-details water regime marks Stress rows as stress = \"drought\"; weather dates behave as Excel serials (origin 1899-12-30); 6 plants without grain yield kept.
 	Coordinates from sheet (17.53 N, 78.27 E; geo_from_source = TRUE); location PA mapped to Patancheru (adm1 Telangana, adm2 Sangareddy).
-	MISSING
-	yield_moisture and experimental design are not reported in the files.
-	NOT PROCESSED
-	Culm splits (Main Plant, Main stem, Tiller 1-3, All tillers, MS-/T1-/T2-/T3-/AT-/NT- columns) and g/plant duplicates of kg/ha total-crop columns.
-	Field plan.xls, Genotype.xls (varieties already on experiment sheet), Rabi Sorghum 2015 Complete Dataset.xls (duplicates standalone files, plus soil chemistry sheets); weather wind, evaporation, sunshine, Julian day; unsampled plot-details genotypes.
+	Missing: yield_moisture and experimental design are not reported in the files.
+	Not processed: Culm splits (Main Plant, Main stem, Tiller 1-3, All tillers, MS-/T1-/T2-/T3-/AT-/NT- columns) and g/plant duplicates of kg/ha total-crop columns.
+	Not processed: Field plan.xls, Genotype.xls (varieties already on experiment sheet), Rabi Sorghum 2015 Complete Dataset.xls (duplicates standalone files, plus soil chemistry sheets); weather wind, evaporation, sunshine, Julian day; unsampled plot-details genotypes.
 "
 
 	# Shared reader for the ICRISAT Patancheru rabi-sorghum multi-factorial series.
@@ -1025,7 +1023,6 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = paste(tv, collapse = ";"),
 		response_vars = paste(resp, collapse = ";"),
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",

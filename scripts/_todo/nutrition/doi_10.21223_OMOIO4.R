@@ -1,18 +1,18 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# The previous draft assigned coordinates that are not in the workbook and set
-# geo_from_source to FALSE: Chugay -7.78167, -77.8683 and Curgos -7.75000, -77.8500.
-# Hemoglobin and anemia columns are not yet standard vocabulary names.
-# Dates mix text (d-m-y) and Excel serial numbers.
-
-
 carob_script <- function(path) {
 
 "
 Dataset for: Efecto de una barra nutricional NUTRIBARRA ANDINA en el control de la anemia en niños menores de 5 años en Chugay y Curgos, La Libertad, Peru.
 "
+
+	issues <- "
+	The previous draft assigned coordinates that are not in the workbook and set
+	geo_from_source to FALSE: Chugay -7.78167, -77.8683 and Curgos -7.75000, -77.8500.
+	Hemoglobin and anemia columns are not yet standard vocabulary names.
+	Dates mix text (d-m-y) and Excel serial numbers.
+	"
 
 	uri <- "doi:10.21223/OMOIO4"
 	group <- "nutrition"
@@ -29,8 +29,7 @@ Dataset for: Efecto de una barra nutricional NUTRIBARRA ANDINA en el control de 
 		carob_completion = 20,
 		carob_effort = 0,
 		carob_contributor = "Your Name",
-		carob_date = "202?-??-??",
-		notes = ""
+		carob_date = "202?-??-??"
 		
 	)
 
@@ -62,5 +61,5 @@ Dataset for: Efecto de una barra nutricional NUTRIBARRA ANDINA en el control de 
 		anemia_month3_ = r$Nivel_Anemia_Tamizado4
 	)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues)
 }

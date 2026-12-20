@@ -1,26 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Site name and coordinates are not stated explicitly in the file or Dataverse metadata; "SA" in AFVT-SA.xls was inferred as ICRISAT Sahelian Center (Sadoré, Niger) where Farid Waliyar conducted groundnut aflatoxin trials — needs human confirmation.
-# Trial year is not stated in the metadata; companion file G2008.dta suggests 2008, so planting_date was left omitted pending verification.
-# Moisture basis for pod yield and haulm yield (y_residue) is not stated.
-
 ## NEW VARIABLES
 # aflatoxin: aflatoxin concentration in groundnut pods/kernels, ppb
-
-## MISSING
-# planting_date, harvest_date, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
-
-## NOTES
-# Advanced groundnut breeding lines (15 ICGV lines plus resistant check 55-437 and susceptible check JL 24; 17 entries x 3 reps) evaluated in Niger for aflatoxin contamination.
-# Sheet1 of AFVT-SA.xls contains the full 51-row table; Sheets 2-5 are empty, and G2008.dta is an identical copy of Sheet1.
-# Pod yield and haulm yield (t/ha) were converted to kg/ha and mapped to yield (yield_part = "pod") and y_residue.
-
-## NOT PROCESSED
-# AFVT-SA.xls, Entrées!: entry number (1-17), redundant with genotype.
-# AFVT-SA.xls, Sheets 2-5: empty.
-# G2008.dta: exact duplicate of AFVT-SA.xls Sheet1.
 
 carob_script <- function(path) {
 
@@ -29,6 +11,22 @@ Replicated Data for Advanced Breeding Lines Evaluated at Niger for Aflatoxin
 
 Advanced Groundnut Breeding Lines Niger Aflatoxin
 "
+
+	issues <- "
+	Site name and coordinates are not stated explicitly in the file or Dataverse metadata; \"SA\" in AFVT-SA.xls was inferred as ICRISAT Sahelian Center (Sadoré, Niger) where Farid Waliyar conducted groundnut aflatoxin trials — needs human confirmation.
+	Trial year is not stated in the metadata; companion file G2008.dta suggests 2008, so planting_date was left omitted pending verification.
+	Moisture basis for pod yield and haulm yield (y_residue) is not stated.
+	"
+
+	notes <- "
+	Missing: planting_date, harvest_date, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
+	Advanced groundnut breeding lines (15 ICGV lines plus resistant check 55-437 and susceptible check JL 24; 17 entries x 3 reps) evaluated in Niger for aflatoxin contamination.
+	Sheet1 of AFVT-SA.xls contains the full 51-row table; Sheets 2-5 are empty, and G2008.dta is an identical copy of Sheet1.
+	Pod yield and haulm yield (t/ha) were converted to kg/ha and mapped to yield (yield_part = \"pod\") and y_residue.
+	Not processed: AFVT-SA.xls, Entrées!: entry number (1-17), redundant with genotype.
+	Not processed: AFVT-SA.xls, Sheets 2-5: empty.
+	Not processed: G2008.dta: exact duplicate of AFVT-SA.xls Sheet1.
+	"
 
 	uri <- "doi:10.21421/D2/DBWPC4"
 	group <- "pest_disease"
@@ -42,7 +40,6 @@ Advanced Groundnut Breeding Lines Niger Aflatoxin
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "aflatoxin;yield;y_residue",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -81,5 +78,5 @@ Advanced Groundnut Breeding Lines Niger Aflatoxin
 		geo_source = "ICRISAT Sahelian Center, Sadoré (inferred from AFVT-SA)"
 	)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

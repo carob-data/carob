@@ -1,20 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# IRRI MISTIR / RICE area-based farm household survey, Myanmar, crop calendar 2016, n=200 (Ayeyarwady and Sagaing).
-# SPSS modules share a structure. Improved_rice_varieties.sav is one row per household x variety slot.
-# Labelled codes converted with haven label attributes (same approach as carobiner::unlabel).
-# adoption_C_PlotSize is already hectares. Variety from adoption_my_rice_var (Myanmar list); "Others (specify)" uses adoption_other_variety.
-
-## ISSUES
-# No coordinates or admin names in the .sav files (only country). Human must georeference Ayeyarwady and Sagaing; do not geocode in-script.
-# Adoption years, area units, training details and reasons are not linked to variety records.
-# year_adoption is variety adoption year, not planting_date of the 2016 crop. Some values are 2-digit (e.g. 18).
-# c_year_adoption mixes "years using" and calendar years.
-# Improved_rice_varieties 1-4 is slot number, not a variety name.
-# write_files: missing latitude/longitude/geo_from_source; unknown variables variety_trait_, variety_source_, variety_adoption_year_, years_using_variety_; duplicate HH x variety slots possible.
-
 ## NEW VARIABLES
 # adopted_crop_management: reported crop management practices adopted by the household.
 # adopted_farm_machinery: reported machinery technologies adopted by the household.
@@ -26,7 +12,6 @@
 # variety_source_: information source for the variety
 # variety_adoption_year_: year the household started using the variety
 # years_using_variety_: reported years using the variety (c_year_adoption)
-
 
 carob_script <- function(path) {
 
@@ -49,6 +34,22 @@ The area of focus is in 2 regions of Myanmar (see below) with a total sampling s
 
 Trained Partner Enumerators to perform Data Collection: Yezin Agricultrual Universtity (YAU)"
 
+	issues <- "
+	No coordinates or admin names in the .sav files (only country). Human must georeference Ayeyarwady and Sagaing; do not geocode in-script.
+	Adoption years, area units, training details and reasons are not linked to variety records.
+	year_adoption is variety adoption year, not planting_date of the 2016 crop. Some values are 2-digit (e.g. 18).
+	c_year_adoption mixes \"years using\" and calendar years.
+	Improved_rice_varieties 1-4 is slot number, not a variety name.
+	write_files: missing latitude/longitude/geo_from_source; unknown variables variety_trait_, variety_source_, variety_adoption_year_, years_using_variety_; duplicate HH x variety slots possible.
+	"
+
+	notes <- "
+	IRRI MISTIR / RICE area-based farm household survey, Myanmar, crop calendar 2016, n=200 (Ayeyarwady and Sagaing).
+	SPSS modules share a structure. Improved_rice_varieties.sav is one row per household x variety slot.
+	Labelled codes converted with haven label attributes (same approach as carobiner::unlabel).
+	adoption_C_PlotSize is already hectares. Variety from adoption_my_rice_var (Myanmar list); \"Others (specify)\" uses adoption_other_variety.
+	"
+
 	uri <- "doi:10.7910/DVN/MAO1ZJ"
 	group <- "survey"
 	ff <- carobiner::get_data(uri, path, group)
@@ -61,7 +62,6 @@ Trained Partner Enumerators to perform Data Collection: Yezin Agricultrual Unive
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = NA,
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
@@ -166,5 +166,5 @@ Trained Partner Enumerators to perform Data Collection: Yezin Agricultrual Unive
 	d$is_survey <- TRUE
 	d$geo_from_source <- FALSE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

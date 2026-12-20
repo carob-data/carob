@@ -1,44 +1,42 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Head age, sex and cultivated land come from the household workbook keyed by sample ID.
-# IRRI/BIDS "Livelihood Systems in Bangladesh" panel, 1987 round (62 villages, ~1230 households).
-# Parcel87.xls is an Excel 2.1 (BIFF2) worksheet (exported from SPSS), read via carobiner::read.excel() BIFF2 fallback.
-# Parcel87 has one row per household parcel with crop, variety code and production for the Boro, Aus and Aman seasons. Reshaped to one row per parcel x season (seasons without a crop dropped).
-# Parcel area "land": the codebook says "decimal", but values are hectares (= decimals / 247; parcel sums equal household clvt in ha).
-# Production prdbr/prdas/prdam: tonnes (values are multiples of 1 maund = 0.03732 t; household totals elsewhere are labelled "tons"). yield = production * 1000 / land.
-# Crop codes (Parcel_val) hard-coded below; TV/MV in the crop label = traditional/modern variety (variety_type). B-Aus/B-Aman = broadcast, T-Aman = transplanted.
-# Variety and village/union/upazila/zila names are decoded from the codebook "Documentation of 1987_Bangladesh.xls".
-# zila = district (adm2), upazila = adm3, union = adm4, village = location. Zila spellings adjusted to GADM.
-
-## ISSUES
-# No coordinates. 62 villages (location) with upazila/zila names need georeferencing; upazila/union spellings not checked against GADM.
-# Survey year 1987 but crop year/season dates not given (Boro 1986/87?); planting_date not set.
-# Production unit for non-rice crops (jute, potato, vegetables, ...) assumed tonnes like rice; not documented.
-# Variety code 999 (and any code not in the codebook) has no label; left as NA. Code 0 = not mentioned.
-# "irg" is the parcel's irrigation facility, not necessarily used in every season; irrigated is only set to FALSE for "No irrigation".
-# "B-Aus & Aman" (mixed broadcast aus + aman rice) mapped to rice; original crop label kept in crop_label_. Variety is given for few parcels.
-# yield_part left NA for jute, vegetables, onion, garlic, spices (fibre/bulb/mixed products; unit and part unclear).
-# Unmapped: HHDataY1987 part 1/2 (household aggregates and income), Member87 (demography), Emp4days87 (time use), most household background columns repeated in Parcel87.
-# write_files: no coordinates; season "aus" is not in the season vocabulary; yield_part NA; high yields on tiny parcels (e.g. vegetable 276 t/ha on 0.008 ha, lentil 24.9 t/ha) left as is, check.
-
 ## NEW VARIABLES
 # land_type_: flooding land type of the parcel (high, medium high, low, very low land)
 # crop_label_: original crop/season label from the codebook (e.g. "MV Boro", "B-Aman", "Kaon etc")
-
-
-
-## NOT PROCESSED
-# HHDataY1987_part 1.xls: not read. sheet Ecosystem (of 2): zila...1, ecosystem, ...3, sample, survey, splithh, village, union, upazila, ctrl, zila...11, Ecosystem. Observation records are missing from d until this file is standardized.
-# HHDataY1987_part 2.xls: not read. sheet HHDataY1987_part 2 (of 2): sample, survey, splithh, village, union, upazila, ctrl, zila, Ecosystem, incpc, inchh, incagr, .... Observation records are missing from d until this file is standardized.
-# Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Livelihood Systems in Bangladesh --for each year of study and the panel households created for all the years of study. Observation records are missing from d until this file is standardized.
 
 carob_script <- function(path) {
 
 "Livelihood Systems in Bangladesh (1987)
 
 a)  Understand the operation of the Bangladesh rural household economy;  b) Analyze the drivers of change in income distribution and poverty;  c)  Prepare technical background papers to facilitating policy dialogues under the project 'Poverty Elimination Through Rice Research Assistance (PETRRA)' in Bangladesh;  d) Assess the impact of rice research on poverty reduction in Bangladesh using the Sustainable Livelihood Framework; and  e)  Estimating parameters on the determinants of rural household incomes for use in poverty mapping for Bangladesh."
+
+	issues <- "
+	No coordinates. 62 villages (location) with upazila/zila names need georeferencing; upazila/union spellings not checked against GADM.
+	Survey year 1987 but crop year/season dates not given (Boro 1986/87?); planting_date not set.
+	Production unit for non-rice crops (jute, potato, vegetables, ...) assumed tonnes like rice; not documented.
+	Variety code 999 (and any code not in the codebook) has no label; left as NA. Code 0 = not mentioned.
+	\"irg\" is the parcel's irrigation facility, not necessarily used in every season; irrigated is only set to FALSE for \"No irrigation\".
+	\"B-Aus & Aman\" (mixed broadcast aus + aman rice) mapped to rice; original crop label kept in crop_label_. Variety is given for few parcels.
+	yield_part left NA for jute, vegetables, onion, garlic, spices (fibre/bulb/mixed products; unit and part unclear).
+	Unmapped: HHDataY1987 part 1/2 (household aggregates and income), Member87 (demography), Emp4days87 (time use), most household background columns repeated in Parcel87.
+	write_files: no coordinates; season \"aus\" is not in the season vocabulary; yield_part NA; high yields on tiny parcels (e.g. vegetable 276 t/ha on 0.008 ha, lentil 24.9 t/ha) left as is, check.
+	"
+
+	notes <- "
+	Head age, sex and cultivated land come from the household workbook keyed by sample ID.
+	IRRI/BIDS \"Livelihood Systems in Bangladesh\" panel, 1987 round (62 villages, ~1230 households).
+	Parcel87.xls is an Excel 2.1 (BIFF2) worksheet (exported from SPSS), read via carobiner::read.excel() BIFF2 fallback.
+	Parcel87 has one row per household parcel with crop, variety code and production for the Boro, Aus and Aman seasons. Reshaped to one row per parcel x season (seasons without a crop dropped).
+	Parcel area \"land\": the codebook says \"decimal\", but values are hectares (= decimals / 247; parcel sums equal household clvt in ha).
+	Production prdbr/prdas/prdam: tonnes (values are multiples of 1 maund = 0.03732 t; household totals elsewhere are labelled \"tons\"). yield = production * 1000 / land.
+	Crop codes (Parcel_val) hard-coded below; TV/MV in the crop label = traditional/modern variety (variety_type). B-Aus/B-Aman = broadcast, T-Aman = transplanted.
+	Variety and village/union/upazila/zila names are decoded from the codebook \"Documentation of 1987_Bangladesh.xls\".
+	zila = district (adm2), upazila = adm3, union = adm4, village = location. Zila spellings adjusted to GADM.
+	Not processed: HHDataY1987_part 1.xls: not read. sheet Ecosystem (of 2): zila...1, ecosystem, ...3, sample, survey, splithh, village, union, upazila, ctrl, zila...11, Ecosystem. Observation records are missing from d until this file is standardized.
+	Not processed: HHDataY1987_part 2.xls: not read. sheet HHDataY1987_part 2 (of 2): sample, survey, splithh, village, union, upazila, ctrl, zila, Ecosystem, incpc, inchh, incagr, .... Observation records are missing from d until this file is standardized.
+	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Livelihood Systems in Bangladesh --for each year of study and the panel households created for all the years of study. Observation records are missing from d until this file is standardized.
+	"
 
 	uri <- "doi:10.7910/DVN/26200"
 	group <- "survey"
@@ -52,7 +50,6 @@ a)  Understand the operation of the Bangladesh rural household economy;  b) Anal
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
@@ -168,5 +165,5 @@ a)  Understand the operation of the Bangladesh rural household economy;  b) Anal
 	dHh <- dHh[!repeated, ]
 	d <- merge(d, dHh, by="hhid", all.x=TRUE, sort=FALSE)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

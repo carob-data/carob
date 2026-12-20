@@ -35,10 +35,8 @@ water use related traits, flowering time and root system architecture in the fie
 	GY kg/ha (14% MC); SDW g/m2 x 10 -> dmy_residue kg/ha; Tiller (mean of 3 plants/plot) -> tiller_number; depth-layer roots in long.
 	Management and coordinates (14 11'N, 121 15'E; geo_from_source = TRUE) from paper: 40-40-40 N-P2O5-K2O basal + 40 kg N/ha AS (45.7 kg S/ha).
 	Dry-season planting_date uses season year (sowing may fall in Dec of previous year); Duke University omitted from data_organization (not in terminag).
-	MISSING
-	Exact sowing/transplanting/harvest dates and canopy temperature measurement dates not reported.
-	NOT PROCESSED
-	Derived sheets (\"HI\", \"%_Shoot_Reduc\", \"%_Tiller_Reduc\"); greenhouse lysimeter and growth-chamber data not included in dataset.
+	Missing: Exact sowing/transplanting/harvest dates and canopy temperature measurement dates not reported.
+	Not processed: Derived sheets (\"HI\", \"%_Shoot_Reduc\", \"%_Tiller_Reduc\"); greenhouse lysimeter and growth-chamber data not included in dataset.
 "
 
 	uri <- "doi:10.7910/DVN/MBSKRB"

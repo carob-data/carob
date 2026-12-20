@@ -1,37 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# IRRI / OUAT survey on rice varietal adoption in Orissa (Odisha), India, survey year 2005; 300 households in 6 districts (Cuttack, Bargarh, Puri, Jagatsinghpur, Angul, Nuapada), stratified by farm size (Type: L, M, S, Mg).
-# Farmers are numbered within district and farm size class; hhid = district-type-farmer.
-# Land use (Landuse.XLS, LandUse) gives one row per season x parcel x plot x subplot with crop, rice variety, area (ha), establishment method, planting and harvest month/week and production (qtl). yield = Prod * 100 / Area (kg/ha).
-# Plot characteristics (topography, soil type, irrigation source, tenure) from Landhold.XLS were merged by farmer, parcel and plot.
-# Fertilizer (RiceInp.xls, Material) is for selected rice parcels; each column block is a fixed product (urea, "Super" P 16%, DAP 18-46-0, potash 60%, Gromor 28-28-0, Rocord, ammonium sulphate 21-0-0, Iffco 10-26-26; all in kg). Grades were taken as N-P2O5-K2O, P = P2O5/2.29, K = K2O/1.2051. FYM was given in kg (column "Qty in kg") and mapped to OM_amount.
-# Village names (from Demog.xlsx, household head row) and block names come from the code description.
-
-## ISSUES
-# GADM 4.1 India has no adm4. Angul matches taluk Anugul (spelling corrected). Other blocks are not GADM taluks, so those coordinates are the district centroid: Salipur, Attabira, Puri Sadar, Ersama, Nuapada Sadar.
-# Villages are not GADM units: Pikala, Godabhanga, Bhuintikira, Gadtiapalli, Kujapalli, Khandighar, Rua, Talajanga, Ersama, Siha, Baluakata, Mahua Bhat. Jagatsinghpur corrected to Jagatsinghapur.
-# Season years are not given (survey year 2005; Kharif probably 2004 or 2005). Planting and harvest month and week are kept as planting_month_, planting_week_, harvest_month_, harvest_week_ instead of dates.
-# "Rocord" (fertilizer code 8, 7 records) has unknown composition; N/P/K set to NA for those records.
-# The second "Crop" column in LandUse ("use this variable") is used; it differs from the first for 6 records.
-# Production of non-rice crops is also in qtl; crop codes 6 (gulji / horse gram) and 7 (arhar = pigeon pea).
-# Fertilizer and seed data only for rice parcels covered by the Material sheet.
-# Not processed: individual household members, Income, Labor, Nonrice-Inputs and Labor, RiceTech, SeedRep, insecticides and machinery.
-# Fertilizer data matched to 950 of 2901 land use records (the selected rice parcels).
-# write_files: unknown variables (the NEW VARIABLES below, and establishment_method_), invalid crop "horse gram", invalid fertilizer_type terms "10-26-26", "28-28-0", "AS", "Rocord"; NA yield for some records; duplicate coordinates (villages share a district or taluk centroid).
-# read warnings: Demog Occup1 has multiple codes ("9, 10") read as NA (not used); LandUse Remarks column read as logical (text "Damaged due to flood" lost; not used).
-# 6 plots damaged by flood (Remarks) have yield 0 or low.
-
 ## NEW VARIABLES
 # farm_size_class_: sampling stratum (L=large, M=medium, S=small, Mg=marginal)
 # topography_: plot topography (upland bunded, upland unbunded, medium, lowland, very lowland)
 # planting_month_, planting_week_, harvest_month_, harvest_week_: month (1-12) and week (1-4) of planting and harvest
-
-
-
-## NOT PROCESSED
-# Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Rice technology adoption in Orissa. Observation records are missing from d until this file is standardized.
 
 carob_script <- function(path) {
 
@@ -40,6 +13,31 @@ Rice Technology Adoption in Orissa
 
 Objectives of the study are to identify rice varieties that are recently being adopted by the farmers in the past 5 years, to estimate the extent of adoption and to identify factors influencing farmers to shift to new varieties.
 "
+
+	issues <- "
+	GADM 4.1 India has no adm4. Angul matches taluk Anugul (spelling corrected). Other blocks are not GADM taluks, so those coordinates are the district centroid: Salipur, Attabira, Puri Sadar, Ersama, Nuapada Sadar.
+	Villages are not GADM units: Pikala, Godabhanga, Bhuintikira, Gadtiapalli, Kujapalli, Khandighar, Rua, Talajanga, Ersama, Siha, Baluakata, Mahua Bhat. Jagatsinghpur corrected to Jagatsinghapur.
+	Season years are not given (survey year 2005; Kharif probably 2004 or 2005). Planting and harvest month and week are kept as planting_month_, planting_week_, harvest_month_, harvest_week_ instead of dates.
+	\"Rocord\" (fertilizer code 8, 7 records) has unknown composition; N/P/K set to NA for those records.
+	The second \"Crop\" column in LandUse (\"use this variable\") is used; it differs from the first for 6 records.
+	Production of non-rice crops is also in qtl; crop codes 6 (gulji / horse gram) and 7 (arhar = pigeon pea).
+	Fertilizer and seed data only for rice parcels covered by the Material sheet.
+	Not processed: individual household members, Income, Labor, Nonrice-Inputs and Labor, RiceTech, SeedRep, insecticides and machinery.
+	Fertilizer data matched to 950 of 2901 land use records (the selected rice parcels).
+	write_files: unknown variables (the NEW VARIABLES below, and establishment_method_), invalid crop \"horse gram\", invalid fertilizer_type terms \"10-26-26\", \"28-28-0\", \"AS\", \"Rocord\"; NA yield for some records; duplicate coordinates (villages share a district or taluk centroid).
+	read warnings: Demog Occup1 has multiple codes (\"9, 10\") read as NA (not used); LandUse Remarks column read as logical (text \"Damaged due to flood\" lost; not used).
+	6 plots damaged by flood (Remarks) have yield 0 or low.
+	"
+
+	notes <- "
+	IRRI / OUAT survey on rice varietal adoption in Orissa (Odisha), India, survey year 2005; 300 households in 6 districts (Cuttack, Bargarh, Puri, Jagatsinghpur, Angul, Nuapada), stratified by farm size (Type: L, M, S, Mg).
+	Farmers are numbered within district and farm size class; hhid = district-type-farmer.
+	Land use (Landuse.XLS, LandUse) gives one row per season x parcel x plot x subplot with crop, rice variety, area (ha), establishment method, planting and harvest month/week and production (qtl). yield = Prod * 100 / Area (kg/ha).
+	Plot characteristics (topography, soil type, irrigation source, tenure) from Landhold.XLS were merged by farmer, parcel and plot.
+	Fertilizer (RiceInp.xls, Material) is for selected rice parcels; each column block is a fixed product (urea, \"Super\" P 16%, DAP 18-46-0, potash 60%, Gromor 28-28-0, Rocord, ammonium sulphate 21-0-0, Iffco 10-26-26; all in kg). Grades were taken as N-P2O5-K2O, P = P2O5/2.29, K = K2O/1.2051. FYM was given in kg (column \"Qty in kg\") and mapped to OM_amount.
+	Village names (from Demog.xlsx, household head row) and block names come from the code description.
+	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Rice technology adoption in Orissa. Observation records are missing from d until this file is standardized.
+	"
 
 	uri <- "doi:10.7910/DVN/26233"
 	group <- "survey"
@@ -53,7 +51,6 @@ Objectives of the study are to identify rice varieties that are recently being a
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
@@ -206,5 +203,5 @@ Objectives of the study are to identify rice varieties that are recently being a
 	d$yield_part[d$crop == "jute"] <- "stems"
 	d$yield_part[d$crop == "none"] <- "none"
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

@@ -1,46 +1,12 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Age, sex and schooling are the roster respondent values joined by farmer ID.
-# STRASA baseline household survey, India (Orissa/Odisha), 508 households in Kendrapara, Bhadrak, Jajpur, Dhenkanal and Bolangir districts (Project details: year 2008).
-# Same tables as the other STRASA country datasets, as sheets of "ORISSA_DATA 1.xlsx" (production, inputs) and "ORISSA_DATA 2.xlsx" (social modules).
-# Codebook "STRASA_Baseline Var Lists.xls". Area in ha, production in kg, prices in Rs/kg.
-# Three record types are combined in d, identified by survey_module_:
-#   "rice variety" (sheet "Rice variety"): household x parcel x plot x subplot x season x rice variety; area, production, yield (= prod/area), establishment.
-#   "land use" (sheet "Land use"): household x parcel x plot x season x crop; all crops, including rice.
-#   "largest parcel" (sheet "Largest parcel"): largest rice parcel per household, season and variety type; some households report two parcels (one MV, one TV) in the same season.
-#     Joined to sheets "Material inputs" and "Labor inputs" by household x season x area x variety type (MV/TV).
-# Fertilizer: N/P/K = product rate (qtyPerHa, kg/ha; units kg/Kg/KG) x nutrient fraction (terminag values_fertilizer_type: urea, DAP, KCl for MOP/Potash).
-#   Gromor taken as 28-28-0 (28% N, 28% P2O5 = 12.23% P), as the composition implied by the source NperHa/PperHa columns.
-#   The source NperHa/PperHa/KperHa are NOT used otherwise: P and K appear computed with swapped oxide factors.
-#   N/P/K set to 0 when the parcel has material input records but no fertilizer record; NA when a fertilizer of unknown composition (Navratna) was used.
-# WSR (wet seeded rice) mapped to planting_method "direct seeding".
-# irrigation_source, soil, tenure for "rice variety" and "land use" records from sheet "Landholding" (farmerid x parcel x plot).
-
-## ISSUES
-# No coordinates. Georeference villages (location) in the districts (Bolangir = GADM Balangir).
-# planting_date/harvest_date not set: only month and week are given (planting_month_, planting_week_, harvest_month_, harvest_week_). Crop year ambiguous (Project details "2008"; interviews mostly Feb-Apr 2009).
-# Record types overlap: rice in "land use" is also in "rice variety", and "largest parcel" records are among those plots. Do not sum production across survey_module_.
-# Two largest-parcel records share household x season x area x variety type; their inputs cannot be separated (both get the same inputs).
-# Gromor composition (28-28-0) taken from the source calculation, not from a label; check. Micronutrients (Zinc etc.) not processed.
-# Organic fertilizer "specify" is mostly the source (own/purchased); OM_type set only for FYM and oilcakes.
-# Soil "laterite", "grey", "red" kept in soil_type, soil_texture NA.
-# write_files flags low yields for "fallow" and jute; check.
-# Crops not matched kept as is ("horsegram", "pointedgourd", "poi", "fallow"); yield_part NA for crops without an obvious harvested part. Season "summer" not a terminag value.
-# Some largest-parcel and land-use yields are 0 (crop failure); land-use yields up to 125000 kg/ha; left as reported.
-# interviewdate has implausible values (1899) and NAs; not processed.
-# Unmapped sheets: household roster members other than the respondent, Non-farm labor, Non-rice costs, Work hours, Power use, Crop disposal, Reasons for growing, and all of DATA 2.
-# Irrigation fees, land rent, input costs not processed.
-# Remaining write_files messages: missing latitude/longitude; unknown (new) variables; invalid terms (season, crop, fertilizer_type Gromor/Navratna); NA yield_part; high yields.
-
 ## NEW VARIABLES
 # survey_module_: source table of the record ("rice variety", "land use" or "largest parcel")
 # village_stress_: stress domain of the sampled village (Submergence, Drought, Saline-affected, Salinity-controlled)
 # planting_month_, harvest_month_: month (3-letter abbreviation) of planting and harvest
 # planting_week_, harvest_week_: week of the month (1st-4th) of planting and harvest
 # residue_price_: price of rice straw (currency/kg)
-
 
 carob_script <- function(path) {
 
@@ -49,6 +15,34 @@ STRASA = Stress Tolerant Rice for poor farmers in Africa and South Asia (India, 
 
 1. Analyze patterns of varietal adoption and the factors that influence the adoption of improved varieties.   2. Analyze the economics of rice production and returns to varietal change.  3. Assess farmers' livelihood strategies in stress-prone rainfed environments. 4. Understand the gender roles in rice production and women's participation in decision making.  5. Derive implications for technology design, targeting, and policy reforms for enhancing the impact of improved technologies in stress-prone areas.
 "
+
+	issues <- "
+	No coordinates. Georeference villages (location) in the districts (Bolangir = GADM Balangir).
+	planting_date/harvest_date not set: only month and week are given (planting_month_, planting_week_, harvest_month_, harvest_week_). Crop year ambiguous (Project details \"2008\"; interviews mostly Feb-Apr 2009).
+	Record types overlap: rice in \"land use\" is also in \"rice variety\", and \"largest parcel\" records are among those plots. Do not sum production across survey_module_.
+	Two largest-parcel records share household x season x area x variety type; their inputs cannot be separated (both get the same inputs).
+	Gromor composition (28-28-0) taken from the source calculation, not from a label; check. Micronutrients (Zinc etc.) not processed.
+	Organic fertilizer \"specify\" is mostly the source (own/purchased); OM_type set only for FYM and oilcakes.
+	Soil \"laterite\", \"grey\", \"red\" kept in soil_type, soil_texture NA.
+	write_files flags low yields for \"fallow\" and jute; check.
+	Crops not matched kept as is (\"horsegram\", \"pointedgourd\", \"poi\", \"fallow\"); yield_part NA for crops without an obvious harvested part. Season \"summer\" not a terminag value.
+	Some largest-parcel and land-use yields are 0 (crop failure); land-use yields up to 125000 kg/ha; left as reported.
+	interviewdate has implausible values (1899) and NAs; not processed.
+	Unmapped sheets: household roster members other than the respondent, Non-farm labor, Non-rice costs, Work hours, Power use, Crop disposal, Reasons for growing, and all of DATA 2.
+	Irrigation fees, land rent, input costs not processed.
+	Remaining write_files messages: missing latitude/longitude; unknown (new) variables; invalid terms (season, crop, fertilizer_type Gromor/Navratna); NA yield_part; high yields.
+	"
+
+	notes <- "
+	Age, sex and schooling are the roster respondent values joined by farmer ID.
+	STRASA baseline household survey, India (Orissa/Odisha), 508 households in Kendrapara, Bhadrak, Jajpur, Dhenkanal and Bolangir districts (Project details: year 2008).
+	Same tables as the other STRASA country datasets, as sheets of \"ORISSA_DATA 1.xlsx\" (production, inputs) and \"ORISSA_DATA 2.xlsx\" (social modules).
+	Codebook \"STRASA_Baseline Var Lists.xls\". Area in ha, production in kg, prices in Rs/kg.
+	Three record types are combined in d, identified by survey_module_: \"rice variety\" (sheet \"Rice variety\"): household x parcel x plot x subplot x season x rice variety; area, production, yield (= prod/area), establishment. \"land use\" (sheet \"Land use\"): household x parcel x plot x season x crop; all crops, including rice. \"largest parcel\" (sheet \"Largest parcel\"): largest rice parcel per household, season and variety type; some households report two parcels (one MV, one TV) in the same season. Joined to sheets \"Material inputs\" and \"Labor inputs\" by household x season x area x variety type (MV/TV).
+	Fertilizer: N/P/K = product rate (qtyPerHa, kg/ha; units kg/Kg/KG) x nutrient fraction (terminag values_fertilizer_type: urea, DAP, KCl for MOP/Potash). Gromor taken as 28-28-0 (28% N, 28% P2O5 = 12.23% P), as the composition implied by the source NperHa/PperHa columns. The source NperHa/PperHa/KperHa are NOT used otherwise: P and K appear computed with swapped oxide factors. N/P/K set to 0 when the parcel has material input records but no fertilizer record; NA when a fertilizer of unknown composition (Navratna) was used.
+	WSR (wet seeded rice) mapped to planting_method \"direct seeding\".
+	irrigation_source, soil, tenure for \"rice variety\" and \"land use\" records from sheet \"Landholding\" (farmerid x parcel x plot).
+	"
 
 	uri <- "doi:10.7910/DVN/26277"
 	group <- "survey"
@@ -62,7 +56,6 @@ STRASA = Stress Tolerant Rice for poor farmers in Africa and South Asia (India, 
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
@@ -269,5 +262,5 @@ STRASA = Stress Tolerant Rice for poor farmers in Africa and South Asia (India, 
 	dHh <- dHh[!repeated, ]
 	d <- merge(d, dHh, by="hhid", all.x=TRUE, sort=FALSE)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

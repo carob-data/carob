@@ -37,11 +37,9 @@ This dataset correponds to physiological measurements conducted in a vineyard tr
 	Raimat Chardonnay vineyard trial 2024 (cover crop vs tillage x full vs deficit irrigation, 12 plots); coordinates from readme.txt.
 	Individual vine harvests, stem water potential (-bar/10 MPa), canopy geometry, FIPAR, neutron-probe soil_GWC, and LI-600 porometry in long.
 	Variety Chardonnay taken from ET4DROUGHT_IRTA_Intercepcio radiacio_2024.xls header.
-	MISSING
-	Vine spacing/plant density (yield kg/ha omitted; kg/vine kept), fertilizer rates, planting date, yield moisture, and cover-crop species not reported.
-	NOT PROCESSED
-	ET4DROUGHT_IRTA_2024_07_16_porometro.xlsx (56 unremarked rows) and extra LI-600 sensor diagnostics.
-	Raw neutron-probe calibration count sheets (Summary sheet already applies calibration to % H).
+	Missing: Vine spacing/plant density (yield kg/ha omitted; kg/vine kept), fertilizer rates, planting date, yield moisture, and cover-crop species not reported.
+	Not processed: ET4DROUGHT_IRTA_2024_07_16_porometro.xlsx (56 unremarked rows) and extra LI-600 sensor diagnostics.
+	Not processed: Raw neutron-probe calibration count sheets (Summary sheet already applies calibration to % H).
 "
 
 	uri <- "doi:10.5281/zenodo.17472134"

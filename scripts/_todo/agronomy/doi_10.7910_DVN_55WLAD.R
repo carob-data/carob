@@ -14,8 +14,7 @@ Rice is an increasingly important commodity in sub-Saharan Africa. In Tanzania, 
 	GAP fertilizer from paper (80 kg N/ha, 40 kg P2O5/ha / 2.29 as urea and DAP, 0 K); FP unfertilized (0 NPK); yield at 14% MC.
 	Yield t/ha x 1000 -> kg/ha; panicles/m2 x 10000 -> head_density; weed g/m2 x 10 -> kg/ha.
 	Village centroids assigned for Mkula, Msufini, Ichonde, Kisawasawa, Idete, and Namwawala (geo_from_source = FALSE).
-	NOT PROCESSED
-	Dictionary.xls (codebook) and Questionnaire2-6 (adoption, field-day opinions, and ~0.2 ha farmer field sizes).
+	Not processed: Dictionary.xls (codebook) and Questionnaire2-6 (adoption, field-day opinions, and ~0.2 ha farmer field sizes).
 "
 
 	uri <- "doi:10.7910/DVN/55WLAD"

@@ -1,33 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Varietal tracking (Phase II) under STRASA: adoption of Swarna-Sub1 (India: Odisha, Uttar Pradesh) and BRRI dhan51/52 (Bangladesh).
-# Codes decoded with "Coding Manual - India and Bangladesh.xlsx".
-# India: one record per household x parcel x plot ("Plot list" files), joined with "Parcel list" (tenure, land type, irrigation)
-#   and "Household" (district, village). Production = q_prod x unit_prod (kg, gauni = 2.5 kg, bags of 40/75/100 kg).
-#   Plot size converted to ha only for documented units: decimal (1/100 acre), acre, ha.
-# Bangladesh: one record per household x parcel ("Parcel_list"): area in decimal (/247.1 for ha), tenure, irrigation, variety,
-#   variety type, planting method, submergence and reported rice sales in kilograms from Rice_variety.
-# Interviews: Odisha April 2012, Uttar Pradesh May 2012, Bangladesh April 2013; the plot data refer to the preceding kharif/aman season.
-
-## ISSUES
-# The NEPAL_2011_* files (Crop, Plot_list, Variety_list) are identical to the NEPAL_2014_* files of doi:10.7910/DVN/0VPRGD
-#   (they refer to the 2013 kharif season); they are processed in that script and not here.
-# No coordinates. Georeference with adm1/adm2/location. Uttar Pradesh village codes (1-6 within district) have no names; location NA.
-# Odisha plot unit 16 "Guntha" (510 plots) has no conversion in the coding manual ("1 Guntha= Decimal"); unit 90 "other";
-#   Uttar Pradesh unit 13 (203 plots) and 253 are not in the India coding manual (in the Nepal manual 13 = Bisswa, 253 = Bigha).
-#   For these field_size and yield are NA; the reported size and unit code are kept in plot_size_local_ and plot_unit_code_.
-# Season year not given in the plot files; planting_date not set.
-# Bangladesh Parcel_list "quantity" (0-120) and "irrigated_2012" are not documented; not processed.
-# Rice sales (quantity, price), seed transfers, animals, assets, individual lists and household attitude/perception scores not processed.
-# India price_sold units (per kg or per sold unit) unclear; not processed.
-# Second crop in intercropped India plots not processed (crop_id_2nd mostly "other").
-# variety codes "Don't know" -> NA; "Others" -> unlisted variety name when given.
-# Remaining write_files messages: missing latitude/longitude; new variables (trailing _) reported as unknown;
-#   yield out of bounds / high crop yield (Uttar Pradesh rice up to 679525 kg/ha, sugarcane 535383 kg/ha: production or plot size probably
-#   recorded in other units than coded); NA yield (Bangladesh, undocumented units); NA yield_part for crop "other" (crop NA).
-
 ## NEW VARIABLES
 # survey_month_: month and year of the household interview
 # plot_size_local_: plot size in the reported (local) unit
@@ -39,28 +12,6 @@
 # irrigated_percent_: % of the parcel area irrigated
 # intercropped_: plot was intercropped (second crop not processed)
 
-
-
-## NOT PROCESSED
-# BANGLADESH_2011_Animals_BD.xls: not read. sheet Sheet1: household, livestock_id, livestock_yesno, n_livestock, v_livestock. Observation records are missing from d until this file is standardized.
-# BANGLADESH_2011_Rice sales_BD.xls: not read. sheet Sheet1: household, district, upazila_kurigram, village_kurigram, upazila_rangpur, village_rangpur, upazila_lalmonirhat, village_lalmonirhat, ou_yes_no, plot_list, plot_name, plot_are_dec, .... Observation records are missing from d until this file is standardized.
-# Bangladesh rice sale prices are omitted because the price unit is unclear.
-# BANGLADESH_2011_Transfer_list_BD.xls: not read. sheet Sheet1: household, transfer_id, transfer_whom, transfer_where, transfer_kg, transfer_method, transfer_kg_rice, transfer_taka, transfer_whom_NH, transfer_where_NH, transfer_kg_NH, transfer_method_NH, .... Observation records are missing from d until this file is standardized.
-# INDIA_2011_Animal_Odisha.xls: not read. sheet Sheet1: HHID, Animal_ID, animal_own, n_animal, v_animals. Observation records are missing from d until this file is standardized.
-# INDIA_2011_Animals_UP.xls: not read. sheet Sheet1: HHID, Animal_ID, animal_own, n_animal, v_animals. Observation records are missing from d until this file is standardized.
-# INDIA_2011_Asset_Odisha.xls: not read. sheet Sheet1: HHID, Asset_ID, asset_yesno, n_asset, v_asset. Observation records are missing from d until this file is standardized.
-# INDIA_2011_Asset_UP.xls: not read. sheet Sheet1: HHID, Asset_ID, asset_yesno, n_asset, v_asset. Observation records are missing from d until this file is standardized.
-# INDIA_2011_Individual list_Odisha.xls: not read. sheet Sheet1: HHID, Indiv_ID, gender, age_member, Relationship_head, marital_stat, edu_mem, vote_registered, schooling_yes, schooling_grade, school_type. Observation records are missing from d until this file is standardized.
-# INDIA_2011_Individual_list_UP.xls: not read. sheet Sheet1: HHID, Indiv_ID, gender, age_member, Relationship_head, marital_stat, edu_mem, vote_registered, schooling_yes, schooling_grade, school_type. Observation records are missing from d until this file is standardized.
-# INDIA_2011_Transfer_list_UP.xls: not read. sheet Sheet1: HHID, Transfer_ID, transfer_whom, gender_transfer, transfer_where, transfer_kgs, transfer_method, transfer_kgs_rice, transfer_rupee, transfer_whom_NH, gender_neighbor_transfer, transfer_where_NH, .... Observation records are missing from d until this file is standardized.
-# INDIA_2011_Transfer_Odisha.xls: not read. sheet Sheet1: HHID, Transfer_ID, transfer_whom_NH, gender_neighbor_transfer, transfer_where_NH, transfer_kgs_NH, transfer_method_NH, transfer_kgs_rice_NH, transfer_rupee_NH, transfer_whom, gender_transfer, transfer_where, .... Observation records are missing from d until this file is standardized.
-# NEPAL_2011_Animal.xls: not read. sheet Raw data (of 2): Region_ID, District_ID, VDC_ID, Household_ID, Animal_ID, animal_own, n_animal. Observation records are missing from d until this file is standardized.
-# NEPAL_2011_Asset.xls: not read. sheet Raw data (of 2): Region_ID, District_ID, VDC_ID, Household_ID, Asset_ID, asset_yesno, n_asset. Observation records are missing from d until this file is standardized.
-# NEPAL_2011_Crop.xls: not read. sheet Raw data (of 2): Region_ID, District_ID, VDC_ID, Household_ID, Plot_ID, Crop_2013, crop_which, prop_plot_area, variety_name_rice, not_coded, method_planting, unit_prod, .... Observation records are missing from d until this file is standardized.
-# NEPAL_2011_Household.xls: not read. sheet Raw data (of 3): Region_ID, District_ID, VDC_ID, Household_ID, region, district, VDC, village_name, rice_producer, available, original_respondent_yes, starting_time, .... Observation records are missing from d until this file is standardized.
-# NEPAL_2011_Plot_list.xls: not read. sheet Raw data (of 2): Region_ID, District_ID, VDC_ID, Household_ID, Plot_ID, plot_name, unit_plot, plot_size, tenure, land_type, irrigation_source, irrigation_percent. Observation records are missing from d until this file is standardized.
-# NEPAL_2011_Variety_list.xls: not read. sheet Raw data (of 2): Region_ID, District_ID, VDC_ID, Household_ID, variety_list, variety_name_rice2, not_coded2, own_seeds, replenish_year, replenish_source, why_seed_source, seed_exchange, .... Observation records are missing from d until this file is standardized.
-
 carob_script <- function(path) {
 
 "
@@ -68,6 +19,45 @@ Varietal tracking and impact assessment (Phase II) under the Stress-tolerant Ric
 
 (1)To investigate the farmer-to-farmer seed distribution, we conducted a neighbor survey of farmers who have adopted Swarna-Sub1 rice seeds in Eastern India (Odisha and Uttar Pradesh (2) To analyze the factors that determine the adoption of Swarna-Sub1 (3) To understand the perception of farmers regarding the characteristics of Swarna-Sub1
 "
+
+	issues <- "
+	The NEPAL_2011_* files (Crop, Plot_list, Variety_list) are identical to the NEPAL_2014_* files of doi:10.7910/DVN/0VPRGD (they refer to the 2013 kharif season); they are processed in that script and not here.
+	No coordinates. Georeference with adm1/adm2/location. Uttar Pradesh village codes (1-6 within district) have no names; location NA.
+	Odisha plot unit 16 \"Guntha\" (510 plots) has no conversion in the coding manual (\"1 Guntha= Decimal\"); unit 90 \"other\"; Uttar Pradesh unit 13 (203 plots) and 253 are not in the India coding manual (in the Nepal manual 13 = Bisswa, 253 = Bigha). For these field_size and yield are NA; the reported size and unit code are kept in plot_size_local_ and plot_unit_code_.
+	Season year not given in the plot files; planting_date not set.
+	Bangladesh Parcel_list \"quantity\" (0-120) and \"irrigated_2012\" are not documented; not processed.
+	Rice sales (quantity, price), seed transfers, animals, assets, individual lists and household attitude/perception scores not processed.
+	India price_sold units (per kg or per sold unit) unclear; not processed.
+	Second crop in intercropped India plots not processed (crop_id_2nd mostly \"other\").
+	variety codes \"Don't know\" -> NA; \"Others\" -> unlisted variety name when given.
+	Remaining write_files messages: missing latitude/longitude; new variables (trailing _) reported as unknown; yield out of bounds / high crop yield (Uttar Pradesh rice up to 679525 kg/ha, sugarcane 535383 kg/ha: production or plot size probably recorded in other units than coded); NA yield (Bangladesh, undocumented units); NA yield_part for crop \"other\" (crop NA).
+	"
+
+	notes <- "
+	Varietal tracking (Phase II) under STRASA: adoption of Swarna-Sub1 (India: Odisha, Uttar Pradesh) and BRRI dhan51/52 (Bangladesh).
+	Codes decoded with \"Coding Manual - India and Bangladesh.xlsx\".
+	India: one record per household x parcel x plot (\"Plot list\" files), joined with \"Parcel list\" (tenure, land type, irrigation) and \"Household\" (district, village). Production = q_prod x unit_prod (kg, gauni = 2.5 kg, bags of 40/75/100 kg). Plot size converted to ha only for documented units: decimal (1/100 acre), acre, ha.
+	Bangladesh: one record per household x parcel (\"Parcel_list\"): area in decimal (/247.1 for ha), tenure, irrigation, variety, variety type, planting method, submergence and reported rice sales in kilograms from Rice_variety.
+	Interviews: Odisha April 2012, Uttar Pradesh May 2012, Bangladesh April 2013; the plot data refer to the preceding kharif/aman season.
+	Not processed: BANGLADESH_2011_Animals_BD.xls: not read. sheet Sheet1: household, livestock_id, livestock_yesno, n_livestock, v_livestock. Observation records are missing from d until this file is standardized.
+	Not processed: BANGLADESH_2011_Rice sales_BD.xls: not read. sheet Sheet1: household, district, upazila_kurigram, village_kurigram, upazila_rangpur, village_rangpur, upazila_lalmonirhat, village_lalmonirhat, ou_yes_no, plot_list, plot_name, plot_are_dec, .... Observation records are missing from d until this file is standardized.
+	Not processed: Bangladesh rice sale prices are omitted because the price unit is unclear.
+	Not processed: BANGLADESH_2011_Transfer_list_BD.xls: not read. sheet Sheet1: household, transfer_id, transfer_whom, transfer_where, transfer_kg, transfer_method, transfer_kg_rice, transfer_taka, transfer_whom_NH, transfer_where_NH, transfer_kg_NH, transfer_method_NH, .... Observation records are missing from d until this file is standardized.
+	Not processed: INDIA_2011_Animal_Odisha.xls: not read. sheet Sheet1: HHID, Animal_ID, animal_own, n_animal, v_animals. Observation records are missing from d until this file is standardized.
+	Not processed: INDIA_2011_Animals_UP.xls: not read. sheet Sheet1: HHID, Animal_ID, animal_own, n_animal, v_animals. Observation records are missing from d until this file is standardized.
+	Not processed: INDIA_2011_Asset_Odisha.xls: not read. sheet Sheet1: HHID, Asset_ID, asset_yesno, n_asset, v_asset. Observation records are missing from d until this file is standardized.
+	Not processed: INDIA_2011_Asset_UP.xls: not read. sheet Sheet1: HHID, Asset_ID, asset_yesno, n_asset, v_asset. Observation records are missing from d until this file is standardized.
+	Not processed: INDIA_2011_Individual list_Odisha.xls: not read. sheet Sheet1: HHID, Indiv_ID, gender, age_member, Relationship_head, marital_stat, edu_mem, vote_registered, schooling_yes, schooling_grade, school_type. Observation records are missing from d until this file is standardized.
+	Not processed: INDIA_2011_Individual_list_UP.xls: not read. sheet Sheet1: HHID, Indiv_ID, gender, age_member, Relationship_head, marital_stat, edu_mem, vote_registered, schooling_yes, schooling_grade, school_type. Observation records are missing from d until this file is standardized.
+	Not processed: INDIA_2011_Transfer_list_UP.xls: not read. sheet Sheet1: HHID, Transfer_ID, transfer_whom, gender_transfer, transfer_where, transfer_kgs, transfer_method, transfer_kgs_rice, transfer_rupee, transfer_whom_NH, gender_neighbor_transfer, transfer_where_NH, .... Observation records are missing from d until this file is standardized.
+	Not processed: INDIA_2011_Transfer_Odisha.xls: not read. sheet Sheet1: HHID, Transfer_ID, transfer_whom_NH, gender_neighbor_transfer, transfer_where_NH, transfer_kgs_NH, transfer_method_NH, transfer_kgs_rice_NH, transfer_rupee_NH, transfer_whom, gender_transfer, transfer_where, .... Observation records are missing from d until this file is standardized.
+	Not processed: NEPAL_2011_Animal.xls: not read. sheet Raw data (of 2): Region_ID, District_ID, VDC_ID, Household_ID, Animal_ID, animal_own, n_animal. Observation records are missing from d until this file is standardized.
+	Not processed: NEPAL_2011_Asset.xls: not read. sheet Raw data (of 2): Region_ID, District_ID, VDC_ID, Household_ID, Asset_ID, asset_yesno, n_asset. Observation records are missing from d until this file is standardized.
+	Not processed: NEPAL_2011_Crop.xls: not read. sheet Raw data (of 2): Region_ID, District_ID, VDC_ID, Household_ID, Plot_ID, Crop_2013, crop_which, prop_plot_area, variety_name_rice, not_coded, method_planting, unit_prod, .... Observation records are missing from d until this file is standardized.
+	Not processed: NEPAL_2011_Household.xls: not read. sheet Raw data (of 3): Region_ID, District_ID, VDC_ID, Household_ID, region, district, VDC, village_name, rice_producer, available, original_respondent_yes, starting_time, .... Observation records are missing from d until this file is standardized.
+	Not processed: NEPAL_2011_Plot_list.xls: not read. sheet Raw data (of 2): Region_ID, District_ID, VDC_ID, Household_ID, Plot_ID, plot_name, unit_plot, plot_size, tenure, land_type, irrigation_source, irrigation_percent. Observation records are missing from d until this file is standardized.
+	Not processed: NEPAL_2011_Variety_list.xls: not read. sheet Raw data (of 2): Region_ID, District_ID, VDC_ID, Household_ID, variety_list, variety_name_rice2, not_coded2, own_seeds, replenish_year, replenish_source, why_seed_source, seed_exchange, .... Observation records are missing from d until this file is standardized.
+	"
 
 	uri <- "doi:10.7910/DVN/VVGCH7"
 	group <- "survey"
@@ -81,7 +71,6 @@ Varietal tracking and impact assessment (Phase II) under the Stress-tolerant Ric
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
@@ -217,5 +206,5 @@ Varietal tracking and impact assessment (Phase II) under the Stress-tolerant Ric
 	d$is_survey <- TRUE
 	d$geo_from_source <- FALSE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

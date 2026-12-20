@@ -21,11 +21,9 @@ notes <- "
 	N2Africa on-farm legume monitoring in Ethiopia, 2013, with soil analyses (pH, soil_C_total, texture, soil_N_total, Olsen P, cations, CEC, Zn).
 	Bush bean -> common bean (variety_type \"bush bean\"); \"Field pea\" -> pea; season \"2013\" omitted (planting_date holds year).
 	Harvested area (m2) used for yield and DAP rates (18% N, 20.1% P); swapped lat/lon where lat > 20 and lon < 20; GPS zeros set NA.
-	MISSING
-	yield_moisture and irrigated are not reported.
-	NOT PROCESSED
-	a_family_composition.csv, a_livestock.csv, a_technician.csv, a_inputs.csv, b_conservation_structure.csv, b_info_site_1.csv.
-	c_use_of_package_2.csv, f_farmer_assessment.csv, g_treatments_*.csv; plot_size text, action_site, household fields, germination, weeding/fert dates.
+	Missing: yield_moisture and irrigated are not reported.
+	Not processed: a_family_composition.csv, a_livestock.csv, a_technician.csv, a_inputs.csv, b_conservation_structure.csv, b_info_site_1.csv.
+	Not processed: c_use_of_package_2.csv, f_farmer_assessment.csv, g_treatments_*.csv; plot_size text, action_site, household fields, germination, weeding/fert dates.
 "
 
 	uri <- "doi:10.25502/m5h6-cj32/d"

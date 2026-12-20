@@ -1,30 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# TAMASA Tanzania APS: 2015 BYS baseline crop cuts, 2016 and 2017 corrected maize crop cuts, 2017 stover biomass, and soil profiles.
-# Grain yields labeled @12.5% use yield_moisture = 12.5 (yield_isfresh omitted). 2015 Grain yield (kg/ha) has no moisture label, so yield_moisture is NA.
-# Plant stands and cob counts are per 25 m2 quadrat (x400 for per-ha densities). Area by GPS is acres (x 0.4046863 -> ha).
-# Soil layers (0-20 and 20-50 cm) go in long. Total N (% by weight) is converted to mg/kg (*10000). EC.S is treated as uS/cm (/1000 -> mS/cm).
-# 2017 Region/District/Ward are codes; admin/village names are filled from the 2016 soil HHID lookup (525 of 578 households match).
-# TZ_TAMASA_APS_2017_Maize_Yield_MetaData_v2 matches the 2016 corrected yields after HHID recoding and is not used.
-
-## ISSUES
-# Published EC.S unit is dS/m but values (about 9-320) match uS/cm; soil_EC uses EC.S/1000 as mS/cm.
-# Korogwe village Mahenge-Gounguza has Excel autofill latitudes -5/-4/-3; corrected rows use -5.0 (geo_from_source = FALSE).
-# Ngorongoro village Losoito-Maaloni (-2.2, 35.5) sits on the Kenya border and may flag as outside Tanzania GADM.
-# Three 2017 HHID+QID keys are duplicated in biomass V2; dmy_residue uses the mean of duplicates.
-# Five 2017 crop-cut rows lack GPS; filled from other quadrats of the same household.
-# One BYS soil_Ca value (29959 mg/kg) exceeds the terminag max and is kept as reported.
-# 2015 grain yield moisture basis is unlabeled; yield_moisture is left NA for BYS crop cuts.
-
-## NOT PROCESSED
-# Community survey (TAMASA_TZ_APS_CS_2016) and household roster (TAMASA_TZ_APS_HH_2016): no crop cuts or focal-plot management.
-# Uncorrected 2016/2017 crop-cut workbooks, 2017 maize metadata v2 (recoded 2016), and the first PP biomass workbook.
-# Farmer names, farmer-estimated area, cob subsample weights, shelling factor, and raw grain-moisture columns.
-# Zone field (agro-ecological zone label, not a GADM unit).
-
-
 carob_script <- function(path) {
 
 "
@@ -32,6 +8,29 @@ Tamasa APS Tanzania 2017
 
 Tamasa Agronomy Panel Survey Tanzania 2017
 "
+
+	issues <- "
+	Published EC.S unit is dS/m but values (about 9-320) match uS/cm; soil_EC uses EC.S/1000 as mS/cm.
+	Korogwe village Mahenge-Gounguza has Excel autofill latitudes -5/-4/-3; corrected rows use -5.0 (geo_from_source = FALSE).
+	Ngorongoro village Losoito-Maaloni (-2.2, 35.5) sits on the Kenya border and may flag as outside Tanzania GADM.
+	Three 2017 HHID+QID keys are duplicated in biomass V2; dmy_residue uses the mean of duplicates.
+	Five 2017 crop-cut rows lack GPS; filled from other quadrats of the same household.
+	One BYS soil_Ca value (29959 mg/kg) exceeds the terminag max and is kept as reported.
+	2015 grain yield moisture basis is unlabeled; yield_moisture is left NA for BYS crop cuts.
+	"
+
+	notes <- "
+	TAMASA Tanzania APS: 2015 BYS baseline crop cuts, 2016 and 2017 corrected maize crop cuts, 2017 stover biomass, and soil profiles.
+	Grain yields labeled @12.5% use yield_moisture = 12.5 (yield_isfresh omitted). 2015 Grain yield (kg/ha) has no moisture label, so yield_moisture is NA.
+	Plant stands and cob counts are per 25 m2 quadrat (x400 for per-ha densities). Area by GPS is acres (x 0.4046863 -> ha).
+	Soil layers (0-20 and 20-50 cm) go in long. Total N (% by weight) is converted to mg/kg (*10000). EC.S is treated as uS/cm (/1000 -> mS/cm).
+	2017 Region/District/Ward are codes; admin/village names are filled from the 2016 soil HHID lookup (525 of 578 households match).
+	TZ_TAMASA_APS_2017_Maize_Yield_MetaData_v2 matches the 2016 corrected yields after HHID recoding and is not used.
+	Not processed: Community survey (TAMASA_TZ_APS_CS_2016) and household roster (TAMASA_TZ_APS_HH_2016): no crop cuts or focal-plot management.
+	Not processed: Uncorrected 2016/2017 crop-cut workbooks, 2017 maize metadata v2 (recoded 2016), and the first PP biomass workbook.
+	Not processed: Farmer names, farmer-estimated area, cob subsample weights, shelling factor, and raw grain-moisture columns.
+	Not processed: Zone field (agro-ecological zone label, not a GADM unit).
+	"
 
 	uri <- "hdl:11529/10548308"
 	group <- "survey"
@@ -450,5 +449,5 @@ Tamasa Agronomy Panel Survey Tanzania 2017
 	d$geo_from_source[is.na(d$latitude) | is.na(d$longitude)] <- FALSE
 	d$site[is.na(d$location)] <- NA_character_
 
-	carobiner::write_files(path, meta, d, long=long)
+	carobiner::write_files(path, meta, d, long=long, issues = issues, notes = notes)
 }

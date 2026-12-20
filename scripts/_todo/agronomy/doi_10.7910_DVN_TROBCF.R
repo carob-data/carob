@@ -19,10 +19,8 @@ On-farm pigeon pea, sole and intercropped with inoculated soybean, with and with
 	On-farm pigeon pea sole vs inoculated-soybean intercrop x P level trials in Golomoti, Linthipe, and Nsipe, Malawi (Africa RISING).
 	All three CSVs merged by Site + Rep + Treatment No.; grain yield adjusted to 10% moisture (yield_moisture = 10); P_fertilizer = 0 for p0, NA for p1.
 	Georeferenced Golomoti (-14.433, 34.600), Linthipe (-14.183, 34.117), and Nsipe (-14.883, 34.733) via gazetteer (geo_from_source = FALSE).
-	MISSING
-	Phosphorus rate for p1, planting/harvest dates, and Linthipe grain yield rows (BNF and nodulation only) not reported.
-	NOT PROCESSED
-	Intermediate plot sample weights (all three data files merged).
+	Missing: Phosphorus rate for p1, planting/harvest dates, and Linthipe grain yield rows (BNF and nodulation only) not reported.
+	Not processed: Intermediate plot sample weights (all three data files merged).
 "
 
 	uri <- "doi:10.7910/DVN/TROBCF"

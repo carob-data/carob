@@ -1,29 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Morphological scores for 91 wild potato accessions, recorded in a greenhouse. The abstract names eight Solanum species and 39 descriptors.
-# Descriptor columns D1 to D39 follow the dictionary order. The stored names are the dictionary variable names. Scores are the codes in the fieldbook.
-# Average tuber weight is the dictionary item AvTbWg_Cp_g, in grams. It is not a yield in kg/ha.
-# The dataset geographic coverage is one point at Quito. That point is the place published for the record. It is not a coordinate for each collection site.
-
-## ISSUES
-# Collection sites of the accessions are not in the fieldbook.
-# No fertilizer, irrigation, planting date, harvest date, or plot yield.
-# Legend/footnote rows at the bottom of the fieldbook (id is NA) are excluded.
-
 ## NEW VARIABLES
 # species_: Solanum species name.
 # tuber_weight_: average tuber weight (g, AvTbWg_Cp_g).
 # Plus 38 morphological descriptor score columns (ending in _) named after the data dictionary.
-
-## NOT PROCESSED
-# 02 and 03 material lists: the same accessions summarized.
-# Dictionary category labels. The fieldbook codes are kept.
-# Days and size descriptors are included under their names. They are not converted to dates.
-# 02_Material_list_Morphological characterization of wild potato_ECU.xlsx: not read. sheet Material_List: Ord, Code, AccNumber, ID, Seed_Source, Genus, Species. Observation records are missing from d until this file is standardized.
-# 03_Material_List_summary_Morphological characterization of wild potato_ECU.xlsx: not read. sheet Material_List_summary: ord, genus, specie, number of accesions. Observation records are missing from d until this file is standardized.
-
 
 carob_script <- function(path) {
 
@@ -32,6 +13,24 @@ Dataset for: Morphological  and ecogeographical characterization of potato wild 
 
 A total of 91 accessions representing eight wild Solanum species (S. acaule, S. albicans, S. albornozii, S. andreanum, S. chilliasense, S.chomatophilum, S. colombianum and S. minutifoliolum) collected and preserved at the National Germplasm Bank, INIAP in Ecuador were comprehensive characterized involved the utilization of 39 morphological descriptors under controlled greenhouse conditions. The data collection spanned various developmental stages of the plants.
 "
+
+	issues <- "
+	Collection sites of the accessions are not in the fieldbook.
+	No fertilizer, irrigation, planting date, harvest date, or plot yield.
+	Legend/footnote rows at the bottom of the fieldbook (id is NA) are excluded.
+	"
+
+	notes <- "
+	Morphological scores for 91 wild potato accessions, recorded in a greenhouse. The abstract names eight Solanum species and 39 descriptors.
+	Descriptor columns D1 to D39 follow the dictionary order. The stored names are the dictionary variable names. Scores are the codes in the fieldbook.
+	Average tuber weight is the dictionary item AvTbWg_Cp_g, in grams. It is not a yield in kg/ha.
+	The dataset geographic coverage is one point at Quito. That point is the place published for the record. It is not a coordinate for each collection site.
+	Not processed: 02 and 03 material lists: the same accessions summarized.
+	Not processed: Dictionary category labels. The fieldbook codes are kept.
+	Not processed: Days and size descriptors are included under their names. They are not converted to dates.
+	Not processed: 02_Material_list_Morphological characterization of wild potato_ECU.xlsx: not read. sheet Material_List: Ord, Code, AccNumber, ID, Seed_Source, Genus, Species. Observation records are missing from d until this file is standardized.
+	Not processed: 03_Material_List_summary_Morphological characterization of wild potato_ECU.xlsx: not read. sheet Material_List_summary: ord, genus, specie, number of accesions. Observation records are missing from d until this file is standardized.
+	"
 
 	uri <- "doi:10.21223/LUEKR7"
 	group <- "varieties_potato"
@@ -45,7 +44,6 @@ A total of 91 accessions representing eight wild Solanum species (S. acaule, S. 
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "plant_growth_habit_",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -98,5 +96,5 @@ A total of 91 accessions representing eight wild Solanum species (S. acaule, S. 
 	wt <- d$tuber_weight_
 	d$tuber_weight_ <- as.numeric(ifelse(grepl("^[0-9.]+$", wt), wt, NA))
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

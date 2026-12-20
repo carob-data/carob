@@ -21,11 +21,9 @@ notes <- "
 	mineral_fert_amount treated as kg product per plot (DAP 18% N, 20.1% P; urea 46% N); stover weights are all 0.
 	Soil chemistry (pH, SOC, soil_N_total from n.perc * 10000, texture, Olsen P, Mg_exch) merged onto d (Mehlich columns empty).
 	GPS lat/lon are empty; district centroids assigned for Burera (-1.4833, 29.8333) and Gakenke (-1.7000, 29.7833; geo_from_source = FALSE, geo_uncertainty = 15000 m).
-	MISSING
-	irrigated and yield_moisture are not reported.
-	NOT PROCESSED
-	a_farmer_group.csv, a_livestock.csv, b_info_site_1.csv, c_use_of_package_3.csv, c_use_of_package_5.csv.
-	f_treatments.csv, g_visits_farmer.csv, g_visits_officer.csv.
+	Missing: irrigated and yield_moisture are not reported.
+	Not processed: a_farmer_group.csv, a_livestock.csv, b_info_site_1.csv, c_use_of_package_3.csv, c_use_of_package_5.csv.
+	Not processed: f_treatments.csv, g_visits_farmer.csv, g_visits_officer.csv.
 "
 
 	uri <- "doi:10.25502/jn3v-pr28"

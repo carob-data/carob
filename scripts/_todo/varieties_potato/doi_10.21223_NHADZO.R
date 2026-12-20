@@ -1,23 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# KaZARDI and BugiZARDI appear in the source District column; they are mapped to location ("Kachwekano ZARDI" in Kabale, "Buginyanya ZARDI" in Bulambuli).
-# Sex "Research" is set to NA; Individual seed businesses are on-farm, Government plots are off-farm.
-
-## ISSUES
-# 33 villages share 7 district centroids (causing duplicate coordinates: fewer coordinates than locations); village-level geocoding is needed.
-# Source sheet does not name the crop explicitly (inferred as potato from tubers of Kachpot 1 and Victoria).
-# No fertilizer, irrigation, or bed area information (bed area implied by weight / Tons/ha varies 0.2-17.8 m2).
-
 ## NEW VARIABLES
 # dehaulming_date_: date of dehaulming (YYYY-MM-DD).
 # survival_rate_: proportion of cuttings surviving to harvest (0-1).
-
-## NOT PROCESSED
-# Sheet1..Sheet4 and Sheet8: pivot summaries of RAC 2019A.
-# RAC 2019A: per-bed cutting counts (# cuttings planted/harvested) and per-bed size-class tuber counts/weights (no bed area column to normalize to per-ha); average per-plant counts/weights, Off Type, rows in a bed, and supplier.
-
 
 carob_script <- function(path) {
 
@@ -26,6 +12,19 @@ Dataset for: Data production of seed from cuttings 2019
 
 Data production of seed from cuttings 2019.  This estudy was evaluated  in 9 districts of Uganda (Bugizardi, Kabale, Kanungu, Kapchorwa, Kazardi, Kisoro, Kween, Mbale and Rubanda ) in two varieties (Kachpot1  and Victoria).
 "
+
+	issues <- "
+	33 villages share 7 district centroids (causing duplicate coordinates: fewer coordinates than locations); village-level geocoding is needed.
+	Source sheet does not name the crop explicitly (inferred as potato from tubers of Kachpot 1 and Victoria).
+	No fertilizer, irrigation, or bed area information (bed area implied by weight / Tons/ha varies 0.2-17.8 m2).
+	"
+
+	notes <- "
+	KaZARDI and BugiZARDI appear in the source District column; they are mapped to location (\"Kachwekano ZARDI\" in Kabale, \"Buginyanya ZARDI\" in Bulambuli).
+	Sex \"Research\" is set to NA; Individual seed businesses are on-farm, Government plots are off-farm.
+	Not processed: Sheet1..Sheet4 and Sheet8: pivot summaries of RAC 2019A.
+	Not processed: RAC 2019A: per-bed cutting counts (# cuttings planted/harvested) and per-bed size-class tuber counts/weights (no bed area column to normalize to per-ha); average per-plant counts/weights, Off Type, rows in a bed, and supplier.
+	"
 
 	uri <- "doi:10.21223/NHADZO"
 	group <- "varieties_potato"
@@ -39,7 +38,6 @@ Data production of seed from cuttings 2019.  This estudy was evaluated  in 9 dis
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield;survival_rate_",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -109,5 +107,5 @@ Data production of seed from cuttings 2019.  This estudy was evaluated  in 9 dis
 	d <- merge(d, geo, by="geo_key", all.x=TRUE)
 	d$geo_key <- NULL
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

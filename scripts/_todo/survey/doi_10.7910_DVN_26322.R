@@ -1,35 +1,12 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Purchased input costs are in PHP per hectare for unambiguously matched crop and input records.
-# 1995 resurvey of Tubuan village, Pila, Laguna (Hayami & Kikuchi). Same village as doi:10.7910/DVN/26316 (1974), 26317 (1976) and 26323 (1996).
-# Records are household x season x parcel (rice area) from ProdnWS94 (wet season 1994) and ProdnDS95 (dry season 1994/95). There is no parcel number in these sheets.
-# Production is in cavans of palay. The sheets have summary rows giving both "Yield cav/ha" and "Yield kg/ha", which imply 45 kg per cavan; that conversion is used here for yield (kg/ha, moisture not given).
-# Harvest dates are given as month and week of month ("Oct 2nd"); only year-month is kept. Wet season harvests in Sep-Dec are 1994, in Jan 1995; dry season harvests (Mar-May) are 1995.
-# Current inputs (CurrentWS, CurrentDS in "Tubuan 1995_2.xls") are listed per household and season, not per parcel. Fertilizer types and pesticide product names were attached to all parcels of the household in that season.
-# Fertilizer kinds: UREA -> urea, 14-14-14 -> NPK, 21-0-0 -> DAS, 0-0-60 -> KCl, CHICKEN MANURE -> OM_type "poultry manure".
-
-## ISSUES
-# No coordinates. Single village: Tubuan, Pila, Laguna (location/adm2/adm1 set); georeference Tubuan manually.
-# Units of input quantities (QTYWS/QTYDS) are not documented (cost per unit of urea is ~375 pesos, which suggests 50 kg bags, but this is not stated), so no fertilizer amounts, N rates or seed rates were computed.
-# Fertilizer kind "143" (8 records, dry season) and "LIQUID FERT(MRG)" not mapped to fertilizer_type (kept in fertilizer_codes_).
-# Pesticide products are brand names (MACHETE, 2-4D, CYMBUSH, KARATE, BRODAN, PORSNAIL, ...); kept as text (herbicide_names_, insecticide_names_) as herbicide_product/insecticide_product need active ingredients. PORSNAIL/POLSNAIL/BAYLUSIDE are molluscicides listed under insecticides/pesticides.
-# CROPDMWS/CROPDMDS only say "Yes" (crop damaged), without the type of damage; kept as crop_damage_.
-# Dry-season records with "DID NOT HARVEST" have production NA (yield not set to 0); write_files reports "NA detected: yield" for these 4 records.
-# Highest yields (up to 10.5 t/ha, 233.6 cavans/ha) should be checked.
-# Varieties kept as reported (RC10, R10, C10 are probably the same PSB Rc10 etc.; "RC40/RC14/Mlagkit" mixed).
-# Tenure codes (L, O, S, CLT, M, SBE.S, "O-ovseer", ...) kept as codes; "NO DATA" set to NA.
-# Unmapped: Basicinfo, Householdmember, Assets, Nonriceincome, Landholdings, rent and harvest/thresher shares, OutletWD/OutletDS (palay sales, price per cavan), CostShare, Power, Labor, Hired, Gama and credit sheets; fuel and irrigation fees in the input sheets.
-# write_files: missing longitude/latitude/geo_from_source; unknown variables production_, crop_damage_, fertilizer_codes_, herbicide_names_, insecticide_names_.
-
 ## NEW VARIABLES
 # production_: rice (palay) production of the parcel, cavans
 # crop_damage_: "Yes" if the respondent reported crop damage (type not given)
 # fertilizer_codes_: fertilizer kinds as reported by the household for the season
 # herbicide_names_: herbicide (brand) names reported by the household for the season
 # insecticide_names_: insecticide/molluscicide (brand) names reported by the household for the season
-
 
 carob_script <- function(path) {
 
@@ -38,6 +15,30 @@ Laguna Village Resurvey
 
 To examine how such a pattern of agrarian change has emerged through the interaction of land reform with strong population pressure and the development of new technology.  To trace the sudden surge of cottage manufacturing that occurred in the village - that increased employment opportunities for villagers and pulled significant amount of external labor into the village.
 "
+
+	issues <- "
+	No coordinates. Single village: Tubuan, Pila, Laguna (location/adm2/adm1 set); georeference Tubuan manually.
+	Units of input quantities (QTYWS/QTYDS) are not documented (cost per unit of urea is ~375 pesos, which suggests 50 kg bags, but this is not stated), so no fertilizer amounts, N rates or seed rates were computed.
+	Fertilizer kind \"143\" (8 records, dry season) and \"LIQUID FERT(MRG)\" not mapped to fertilizer_type (kept in fertilizer_codes_).
+	Pesticide products are brand names (MACHETE, 2-4D, CYMBUSH, KARATE, BRODAN, PORSNAIL, ...); kept as text (herbicide_names_, insecticide_names_) as herbicide_product/insecticide_product need active ingredients. PORSNAIL/POLSNAIL/BAYLUSIDE are molluscicides listed under insecticides/pesticides.
+	CROPDMWS/CROPDMDS only say \"Yes\" (crop damaged), without the type of damage; kept as crop_damage_.
+	Dry-season records with \"DID NOT HARVEST\" have production NA (yield not set to 0); write_files reports \"NA detected: yield\" for these 4 records.
+	Highest yields (up to 10.5 t/ha, 233.6 cavans/ha) should be checked.
+	Varieties kept as reported (RC10, R10, C10 are probably the same PSB Rc10 etc.; \"RC40/RC14/Mlagkit\" mixed).
+	Tenure codes (L, O, S, CLT, M, SBE.S, \"O-ovseer\", ...) kept as codes; \"NO DATA\" set to NA.
+	Unmapped: Basicinfo, Householdmember, Assets, Nonriceincome, Landholdings, rent and harvest/thresher shares, OutletWD/OutletDS (palay sales, price per cavan), CostShare, Power, Labor, Hired, Gama and credit sheets; fuel and irrigation fees in the input sheets.
+	write_files: missing longitude/latitude/geo_from_source; unknown variables production_, crop_damage_, fertilizer_codes_, herbicide_names_, insecticide_names_.
+	"
+
+	notes <- "
+	Purchased input costs are in PHP per hectare for unambiguously matched crop and input records.
+	1995 resurvey of Tubuan village, Pila, Laguna (Hayami & Kikuchi). Same village as doi:10.7910/DVN/26316 (1974), 26317 (1976) and 26323 (1996).
+	Records are household x season x parcel (rice area) from ProdnWS94 (wet season 1994) and ProdnDS95 (dry season 1994/95). There is no parcel number in these sheets.
+	Production is in cavans of palay. The sheets have summary rows giving both \"Yield cav/ha\" and \"Yield kg/ha\", which imply 45 kg per cavan; that conversion is used here for yield (kg/ha, moisture not given).
+	Harvest dates are given as month and week of month (\"Oct 2nd\"); only year-month is kept. Wet season harvests in Sep-Dec are 1994, in Jan 1995; dry season harvests (Mar-May) are 1995.
+	Current inputs (CurrentWS, CurrentDS in \"Tubuan 1995_2.xls\") are listed per household and season, not per parcel. Fertilizer types and pesticide product names were attached to all parcels of the household in that season.
+	Fertilizer kinds: UREA -> urea, 14-14-14 -> NPK, 21-0-0 -> DAS, 0-0-60 -> KCl, CHICKEN MANURE -> OM_type \"poultry manure\".
+	"
 
 	uri <- "doi:10.7910/DVN/26322"
 	group <- "survey"
@@ -51,7 +52,6 @@ To examine how such a pattern of agrarian change has emerged through the interac
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
@@ -169,5 +169,5 @@ To examine how such a pattern of agrarian change has emerged through the interac
 	d$currency <- "PHP"
 	d$trial_id <- make.unique(d$trial_id)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

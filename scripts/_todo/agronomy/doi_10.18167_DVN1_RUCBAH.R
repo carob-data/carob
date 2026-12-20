@@ -32,11 +32,9 @@ Data from a field experiment in the banana agroecosystems of Martinique (Lesser 
 	Assigned bioclimatic-zone coordinates (Le Vauclin Vertisol vs Saint-Joseph/Lézarde Ferrisol; geo_from_source = FALSE, geo_uncertainty = 5000 m).
 	Soil codes verti/niti standardized to Vertisol/Ferrisol; Plant variables C-EX1..3 normalized to C-EXC1..3 to match Decomposition.csv.
 	Initial/final litter mass, vegetation cover/shade, earthworm, and macroarthropod samples stored in long linked by trial_id; daily microclimate in wth.
-	MISSING
-	yield, yield_part, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date (not measured in litter-bag study).
-	NOT PROCESSED
-	Decomposition.csv: intermediate moisture/ash columns summarized in ash-free mass_i/mass_f/mass_loss.
-	Temperature & humidity.csv: Temp_range; *_labels.csv codebooks.
+	Missing: yield, yield_part, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date (not measured in litter-bag study).
+	Not processed: Decomposition.csv: intermediate moisture/ash columns summarized in ash-free mass_i/mass_f/mass_loss.
+	Not processed: Temperature & humidity.csv: Temp_range; *_labels.csv codebooks.
 "
 
 	uri <- "doi:10.18167/DVN1/RUCBAH"
@@ -51,7 +49,6 @@ Data from a field experiment in the banana agroecosystems of Martinique (Lesser 
 		data_type = "on-farm experiment",
 		treatment_vars = "farming;mesh;glyphosate",
 		response_vars = "decomposition;litter_mass_loss;faunal_contribution;ground_cover",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",

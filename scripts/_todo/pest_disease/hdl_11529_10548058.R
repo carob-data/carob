@@ -1,23 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# On the harvest sheet, the Season column says "Rabi (winter)" in three workbooks while sheet 2, filenames, and planting dates (July 2015) confirm these are Kharif/Aman wet-season rice trials; season is stored as "kharif".
-# In Dhanusha (NRRP), fertilizer sheet 6 lists DAP and Muriate amounts but leaves Urea application amounts blank, so N_fertilizer is not computed for Dhanusha. In Rajshahi and Sunsari, fertilizer amounts are blank.
-# Coordinates are absent in Dhanusha and Rajshahi workbooks and were georeferenced from the research station names (NRRP Hardinath and RWRC Rajshahi).
-
 ## NEW VARIABLES
 # dry_weed_biomass: oven-dry weed biomass at harvest (kg/ha).
-
-## NOTES
-# Dry direct-seeded zero-tillage rice weed-management learning-module trials across four SRFSI nodes in 2015 (Rangpur at two farms, Dhanusha, Rajshahi, Sunsari; 31 plots total).
-# Grain yield (t/ha, standardized to 14% moisture in Excel) and dry straw yield (t/ha) are converted to kg/ha; oven-dry weed biomass (g/m2) is converted to kg/ha (* 10).
-# Herbicide active-ingredient doses (g a.i./ha) from the treatment columns are summed across pre- and post-emergence applications and converted to kg a.i./ha in herbicide_amount.
-# Coordinates from sheet 2 are used for RDRS Farm Rangpur, OFRD Farm Rangpur, and RARS Tarahara Sunsari (geo_from_source = TRUE).
-
-## NOT PROCESSED
-# Sheets 1 (Daily rainfall: only Sunsari has 32 daily rows), 3 (Land Prep Operations), 5 (Crop Mgmt Operations), 8 (Water ponding), 9 (Pesticide applications), 10 (Weeds, pests and diseases), 11 (Harvest operations), 12-14 (intermediate quadrat weed counts/biomass at 15, 35, 60 DAS), 15 (Visual scores), 17 (Soil analysis: empty).
-
 
 carob_script <- function(path) {
 
@@ -26,6 +11,20 @@ carob_script <- function(path) {
 
 Dry direct-seeded rice in no-till or tilled soil is an alternate option for transplanting rice but due to weed management constraints, farmers hesitate to adopt the direct seeded rice. To address the weed management problems in dry direct seeded rice, different weed management options trial is designed to convince different stakeholders including farmers, input dealers, extension officers, private sectors, researchers, and policymakers.
 "
+
+	issues <- "
+	On the harvest sheet, the Season column says \"Rabi (winter)\" in three workbooks while sheet 2, filenames, and planting dates (July 2015) confirm these are Kharif/Aman wet-season rice trials; season is stored as \"kharif\".
+	In Dhanusha (NRRP), fertilizer sheet 6 lists DAP and Muriate amounts but leaves Urea application amounts blank, so N_fertilizer is not computed for Dhanusha. In Rajshahi and Sunsari, fertilizer amounts are blank.
+	Coordinates are absent in Dhanusha and Rajshahi workbooks and were georeferenced from the research station names (NRRP Hardinath and RWRC Rajshahi).
+	"
+
+	notes <- "
+	Dry direct-seeded zero-tillage rice weed-management learning-module trials across four SRFSI nodes in 2015 (Rangpur at two farms, Dhanusha, Rajshahi, Sunsari; 31 plots total).
+	Grain yield (t/ha, standardized to 14% moisture in Excel) and dry straw yield (t/ha) are converted to kg/ha; oven-dry weed biomass (g/m2) is converted to kg/ha (* 10).
+	Herbicide active-ingredient doses (g a.i./ha) from the treatment columns are summed across pre- and post-emergence applications and converted to kg a.i./ha in herbicide_amount.
+	Coordinates from sheet 2 are used for RDRS Farm Rangpur, OFRD Farm Rangpur, and RARS Tarahara Sunsari (geo_from_source = TRUE).
+	Not processed: Sheets 1 (Daily rainfall: only Sunsari has 32 daily rows), 3 (Land Prep Operations), 5 (Crop Mgmt Operations), 8 (Water ponding), 9 (Pesticide applications), 10 (Weeds, pests and diseases), 11 (Harvest operations), 12-14 (intermediate quadrat weed counts/biomass at 15, 35, 60 DAS), 15 (Visual scores), 17 (Soil analysis: empty).
+	"
 
 	uri <- "hdl:11529/10548058"
 	group <- "pest_disease"
@@ -321,5 +320,5 @@ Dry direct-seeded rice in no-till or tilled soil is an alternate option for tran
 	}
 
 	d <- do.call(rbind, lapply(seq_len(nrow(file_meta)), one))
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

@@ -1,24 +1,12 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Two blocks in sheet Boiling: 319 clones and a shifted control-variety block (2 unnamed Set 1-2 control rows omitted).
-# flesh_color records tuber flesh color assessed after boiling (normalized to lowercase).
-
-## ISSUES
-# Dataverse names La Molina and Huancayo without linking them to rows, so no coordinates are assigned.
-# No yield, fertilizer, irrigation, or calendar dates (collection window 2000-2016).
-
 ## NEW VARIABLES
 # cooking_time_: boiling time category (minutes, e.g., "16-20", ">30").
 # cooking_type_: cooking type/quality code (A, AB, B, C, etc.).
 # cooking_darkening_: after-cooking darkening score.
 # cooking_class_: texture classification text (e.g., slightly soggy, mealy).
 # record_type_: "clone" or "control".
-
-## NOT PROCESSED
-# Primary Trait in Boiling sheet.
-# Standard Evaluation Trial for cooking quality Dictionary.xls: codebook.
 
 carob_script <- function(path) {
 
@@ -27,6 +15,18 @@ Dataset for:  Standard evaluation trial  for cooking quality documentation of CI
 
 The primary objective of evaluating post-harvest traits is obtain information about the potential or aptitude of  advanced clones for diverse end-uses, ranging from fresh consumption to processed products. The interpretation of these evaluations provides important information to guide potato breeding and selection programs, as well as for the recommendation of varieties for specific uses. Therefore, CIP has adopted standard procedure for determining cooking quality for evaluation of advanced clonal selections. Variables such as  cooking time, cooking type/quality, darkening and flesh color were evaluated for each clone. In addition if a taste panel is available taste and texture is are assessed. The clones are classified as: slightly soggy, moderately soggy  and very mealy.
 "
+
+	issues <- "
+	Dataverse names La Molina and Huancayo without linking them to rows, so no coordinates are assigned.
+	No yield, fertilizer, irrigation, or calendar dates (collection window 2000-2016).
+	"
+
+	notes <- "
+	Two blocks in sheet Boiling: 319 clones and a shifted control-variety block (2 unnamed Set 1-2 control rows omitted).
+	flesh_color records tuber flesh color assessed after boiling (normalized to lowercase).
+	Not processed: Primary Trait in Boiling sheet.
+	Not processed: Standard Evaluation Trial for cooking quality Dictionary.xls: codebook.
+	"
 
 	uri <- "doi:10.21223/P3/RM1D5W"
 	group <- "varieties_potato"
@@ -40,7 +40,6 @@ The primary objective of evaluating post-harvest traits is obtain information ab
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "cooking_time_;cooking_type_;cooking_darkening_;flesh_color;tuber_flavor;tuber_texture;cooking_class_",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -124,5 +123,5 @@ The primary objective of evaluating post-harvest traits is obtain information ab
 	d$plot_id <- as.character(seq_len(nrow(d)))
 	rownames(d) <- NULL
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

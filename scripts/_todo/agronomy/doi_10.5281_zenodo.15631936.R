@@ -24,9 +24,8 @@ The dataset contains yields and field management data of two adjacent randomised
 	N_organic computed as fertiliser_quantity x n_total_content summed by treatment-year-crop; CF1 weed biomass includes undersown clover.
 	Plot soil (5-10 cm; soil_N_total % x 10000 -> mg/kg) and weed biomass joined by spatial design ID and year; daily weather in wth.
 	Trenthorst station coordinates (53.786, 10.517) estimated via gazetteer (geo_from_source = FALSE).
-	NOT PROCESSED
-	weather_data_monthly_tbl: monthly summary redundant with daily weather_data_daily_tbl.
-	Tillage, transport, and weed-management operation logs without standardized numeric outputs.
+	Not processed: weather_data_monthly_tbl: monthly summary redundant with daily weather_data_daily_tbl.
+	Not processed: Tillage, transport, and weed-management operation logs without standardized numeric outputs.
 "
 
 	uri <- "doi:10.5281/zenodo.15631936"

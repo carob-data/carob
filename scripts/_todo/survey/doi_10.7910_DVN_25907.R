@@ -1,33 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Costs are in PHP per hectare. Labour is in person-days per hectare.
-# Budget joins require a unique parcel and matching reported area. Unmatched totals are missing.
-# IRRI SSD Central Luzon Loop Survey, 1974 wet season (SEASON 1) and 1975 dry season (SEASON 2). One workbook with 9 sheets; coding manual in "Central Luzon Coding Manual.xlsx".
-# Unit of record is the Production sheet (rice only): household (HHCODE) x season x parcel (PARNO); keys are unique there.
-# yield = PRODNKG / FSIZE. PRODNKG is total rough rice (palay) in kg at harvest (cavans x KGCAV, kg per cavan at harvest); FSIZE is area planted (ha).
-# Farm Char is matched on key + FSIZE (some keys are duplicated there, e.g. two different parcels both coded PARNO 1), else on key only.
-# IRRTYPE: "Irrigated" = gravity irrigation system (manual lists gravity irrigation expenses), "Pump" = pump irrigation, "Rainfed".
-# Fertilizer: TOT_N is kg N on the parcel; TOT_P and TOT_K are already elemental P and K (checked: TOT_P = QTYKG * P% / 2.29, TOT_K = QTYKG * K% / 1.2051). Summed over inorganic applications and divided by FSIZE.
-# N/P/K = 0 for parcels whose only fertilizer record is "no operation" (or organic only).
-# planting_method from Crop Estab activities (TRANSPLANTING / DIRECT SEEDING); no dates in Crop Estab for this round.
-# sex and age are of the household head (HHInfo, collected in the 1974 wet season round only).
-# date is the survey YEAR of the season record (not a planting or harvest date).
-
-## ISSUES
-# No coordinates or admin names in the data. Dataset metadata only lists Bulacan, Nueva Ecija, Pampanga, Tarlac, Pangasinan and La Union. HHCODE first digit (1-6) may be a province/village code; verify with IRRI (not in coding manual) before georeferencing.
-# 7 parcels have PRODN = PRODNKG = KGCAV = 0 (yield 0, price 0), all with a variety: crop failure? (Farm Char has one variety entry "sinceflooded:noIRRIvariety")
-# Parcels with an inorganic product lacking nutrient content (TOT_N empty: brand names, foliars) or an unnamed product with kg applied get NA for N/P/K rather than an underestimate.
-# Unknown products 270, 273, 276 (bags, no nutrient content) make N/P/K NA for those parcels.
-# Farm Char has 4 parcel records without a Production record (rice varieties C12, IR1529, MILAGROSA). Not included; check whether dry-season rice production is missing from the Production sheet.
-# Varieties kept as recorded (IR lines, BPI76, C4, traditional names; numeric codes 1529, 1561 possibly IR1529, IR1561).
-# SOLDKG (crop_amount_sold) is 0 for all records in this round; check if sales were recorded.
-# HOG MANURE amount given in TRAILOR units; not converted.
-# yield_moisture unknown (rough rice at harvest; KGCAV, kg per cavan, varies between records).
-# Not processed: harvest and threshing labour and costs, output shares (thresher/harvester/landlord), seed quantity (Seeds QTYSEED, unit not given), Farm Char rents/irrigation costs, organic fertilizer amounts.
-# write_files: missing longitude/latitude/geo_from_source; unknown variable cavan_weight_; invalid fertilizer_type terms 16-20-0, 270, 273, 276; invalid OM_type terms hog manure (no terminag term; 16-20-0 is ammonium phosphate sulfate).
-
 ## NEW VARIABLES
 # land_prep_labour: land preparation labour (person-days/ha).
 # crop_amount_home_consumption: paddy kept for household consumption (kg per parcel).
@@ -35,16 +8,41 @@
 # crop_amount_stored: paddy reported as stored (kg per parcel).
 # cavan_weight_: kilograms per cavan at harvest (KGCAV), used by the data providers to convert cavans to kg
 
-
-
-## NOT PROCESSED
-# Read Me.txt: not read. columns: These publications are compiled publications of Central Luzon Loop Survey conducted on the following time series:. Observation records are missing from d until this file is standardized.
-
 carob_script <- function(path) {
 
 "Central Luzon Loop Survey (1974-1975)
 
 The objective of the study is to monitor the changes in rice farming in the major rice producing area of the Philippines - the Central Luzon region, which is called as the 'rice bowl of the Philippines.'"
+
+	issues <- "
+	No coordinates or admin names in the data. Dataset metadata only lists Bulacan, Nueva Ecija, Pampanga, Tarlac, Pangasinan and La Union. HHCODE first digit (1-6) may be a province/village code; verify with IRRI (not in coding manual) before georeferencing.
+	7 parcels have PRODN = PRODNKG = KGCAV = 0 (yield 0, price 0), all with a variety: crop failure? (Farm Char has one variety entry \"sinceflooded:noIRRIvariety\")
+	Parcels with an inorganic product lacking nutrient content (TOT_N empty: brand names, foliars) or an unnamed product with kg applied get NA for N/P/K rather than an underestimate.
+	Unknown products 270, 273, 276 (bags, no nutrient content) make N/P/K NA for those parcels.
+	Farm Char has 4 parcel records without a Production record (rice varieties C12, IR1529, MILAGROSA). Not included; check whether dry-season rice production is missing from the Production sheet.
+	Varieties kept as recorded (IR lines, BPI76, C4, traditional names; numeric codes 1529, 1561 possibly IR1529, IR1561).
+	SOLDKG (crop_amount_sold) is 0 for all records in this round; check if sales were recorded.
+	HOG MANURE amount given in TRAILOR units; not converted.
+	yield_moisture unknown (rough rice at harvest; KGCAV, kg per cavan, varies between records).
+	Not processed: harvest and threshing labour and costs, output shares (thresher/harvester/landlord), seed quantity (Seeds QTYSEED, unit not given), Farm Char rents/irrigation costs, organic fertilizer amounts.
+	write_files: missing longitude/latitude/geo_from_source; unknown variable cavan_weight_; invalid fertilizer_type terms 16-20-0, 270, 273, 276; invalid OM_type terms hog manure (no terminag term; 16-20-0 is ammonium phosphate sulfate).
+	"
+
+	notes <- "
+	Costs are in PHP per hectare. Labour is in person-days per hectare.
+	Budget joins require a unique parcel and matching reported area. Unmatched totals are missing.
+	IRRI SSD Central Luzon Loop Survey, 1974 wet season (SEASON 1) and 1975 dry season (SEASON 2). One workbook with 9 sheets; coding manual in \"Central Luzon Coding Manual.xlsx\".
+	Unit of record is the Production sheet (rice only): household (HHCODE) x season x parcel (PARNO); keys are unique there.
+	yield = PRODNKG / FSIZE. PRODNKG is total rough rice (palay) in kg at harvest (cavans x KGCAV, kg per cavan at harvest); FSIZE is area planted (ha).
+	Farm Char is matched on key + FSIZE (some keys are duplicated there, e.g. two different parcels both coded PARNO 1), else on key only.
+	IRRTYPE: \"Irrigated\" = gravity irrigation system (manual lists gravity irrigation expenses), \"Pump\" = pump irrigation, \"Rainfed\".
+	Fertilizer: TOT_N is kg N on the parcel; TOT_P and TOT_K are already elemental P and K (checked: TOT_P = QTYKG * P% / 2.29, TOT_K = QTYKG * K% / 1.2051). Summed over inorganic applications and divided by FSIZE.
+	N/P/K = 0 for parcels whose only fertilizer record is \"no operation\" (or organic only).
+	planting_method from Crop Estab activities (TRANSPLANTING / DIRECT SEEDING); no dates in Crop Estab for this round.
+	sex and age are of the household head (HHInfo, collected in the 1974 wet season round only).
+	date is the survey YEAR of the season record (not a planting or harvest date).
+	Not processed: Read Me.txt: not read. columns: These publications are compiled publications of Central Luzon Loop Survey conducted on the following time series:. Observation records are missing from d until this file is standardized.
+	"
 
 	uri <- "doi:10.7910/DVN/25907"
 	group <- "survey"
@@ -58,7 +56,6 @@ The objective of the study is to monitor the changes in rice farming in the majo
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
@@ -217,5 +214,5 @@ The objective of the study is to monitor the changes in rice farming in the majo
 	d$weeding_labour <- care_total(row_total(rCare, person_days), "handweeding")
 	d$weeding_labour_cost <- care_total(care_wage, "handweeding")
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

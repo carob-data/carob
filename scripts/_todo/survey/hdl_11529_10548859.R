@@ -1,24 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# HIES wheat-growing households in 46 blast-vulnerable Bangladesh districts for 2010 and 2016 (doi:10.1017/aae.2023.2).
-# District centroids are assigned for georeferencing (no household GPS); geo_from_source = FALSE.
-# blast_affected marks districts in the 2016 wheat-blast outbreak treatment group; disease is set for 2016 affected rows.
-# Wheat price (whpri1) is BDT/kg; soldkg is kg sold; insxp/wheha is insecticide cost per ha.
-
-## ISSUES
-# Extreme wheat yields (max 24,710 kg/ha) are kept as reported.
-# Jamalpur is stored under adm1 Mymensingh to match GADM 4.1 division boundaries.
-
 ## NEW VARIABLES
 # blast_affected: logical; household district is in the 2016 wheat-blast treatment group (checked terminag disease/stress).
-
-## NOT PROCESSED
-# Climate/weather controls (huj/huf/hum, rnj/rnf/rnm, txj/txf/txm) and DID interaction dummies (y16, afd16, fem16).
-# Crop income shares, insurance expenditure, and spouse demographics (sscl, sage).
-# prodlossfinal.do: Stata analysis script (inspected for variable labels).
-
 
 carob_script <- function(path) {
 
@@ -27,6 +11,21 @@ Quantifying wheat blast disease induced yield and production losses of wheat: A 
 
 Household wheat yield in Bangladesh before and after the 2016 wheat blast outbreak.
 "
+
+	issues <- "
+	Extreme wheat yields (max 24,710 kg/ha) are kept as reported.
+	Jamalpur is stored under adm1 Mymensingh to match GADM 4.1 division boundaries.
+	"
+
+	notes <- "
+	HIES wheat-growing households in 46 blast-vulnerable Bangladesh districts for 2010 and 2016 (doi:10.1017/aae.2023.2).
+	District centroids are assigned for georeferencing (no household GPS); geo_from_source = FALSE.
+	blast_affected marks districts in the 2016 wheat-blast outbreak treatment group; disease is set for 2016 affected rows.
+	Wheat price (whpri1) is BDT/kg; soldkg is kg sold; insxp/wheha is insecticide cost per ha.
+	Not processed: Climate/weather controls (huj/huf/hum, rnj/rnf/rnm, txj/txf/txm) and DID interaction dummies (y16, afd16, fem16).
+	Not processed: Crop income shares, insurance expenditure, and spouse demographics (sscl, sage).
+	Not processed: prodlossfinal.do: Stata analysis script (inspected for variable labels).
+	"
 
 	uri <- "hdl:11529/10548859"
 	group <- "survey"
@@ -124,5 +123,5 @@ Household wheat yield in Bangladesh before and after the 2016 wheat blast outbre
 	)
 	d <- merge(d, geo, by="adm2", all.x=TRUE, sort=FALSE)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

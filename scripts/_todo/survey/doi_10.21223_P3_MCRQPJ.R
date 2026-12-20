@@ -1,25 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Baseline of potato-seed agripreneurs in Nakuru County, Kenya, October 2025. The title and geographic coverage place the survey in Kenya, Nakuru County.
-# The sub-county code is not defined in the dictionary. Each record fills exactly one ward block, and the block name is the sub-county: Njoroward, Molowards, KuresoiSouth, or KuresoiNorth_Ward.
-# Village is text. The crop is potato.
-
-## ISSUES
-# Agripreneur id 54 is on two rows.
-# Gender is coded 1 and 2. The dictionary does not define the codes.
-# The dictionary lists gps_latitude and gps_longitude. Those columns are not in the anonymized workbook.
-# No latitude or longitude.
-# missing variables: latitude, longitude
-
-## NOT PROCESSED
-# Education, marital status, and the coded seed-source, storage, labour, and variety blocks. Units for quantity and price are codes.
-# Plot sizes. The unit code is not defined in the dictionary.
-# Phone numbers and the Word questionnaire.
-# 02_Data_dictionary_seed.xlsx: documentation or a codebook, not an observation table.
-
-
 carob_script <- function(path) {
 
 "
@@ -27,6 +8,24 @@ Dataset for: Agripreneurs in Potato Seed Multiplication: Baseline Evidence from 
 
 This baseline survey assesses the conditions, capacities, and constraints influencing the production, distribution, and adoption of potato innovations in Kenya. The study focuses on identifying opportunities to support youth- and non-youth-led agribusinesses—both female and male—as certified seed entrepreneurs within a decentralized and inclusive seed multiplication model.
 "
+
+	issues <- "
+	Agripreneur id 54 is on two rows.
+	Gender is coded 1 and 2. The dictionary does not define the codes.
+	The dictionary lists gps_latitude and gps_longitude. Those columns are not in the anonymized workbook.
+	No latitude or longitude.
+	missing variables: latitude, longitude
+	"
+
+	notes <- "
+	Baseline of potato-seed agripreneurs in Nakuru County, Kenya, October 2025. The title and geographic coverage place the survey in Kenya, Nakuru County.
+	The sub-county code is not defined in the dictionary. Each record fills exactly one ward block, and the block name is the sub-county: Njoroward, Molowards, KuresoiSouth, or KuresoiNorth_Ward.
+	Village is text. The crop is potato.
+	Not processed: Education, marital status, and the coded seed-source, storage, labour, and variety blocks. Units for quantity and price are codes.
+	Not processed: Plot sizes. The unit code is not defined in the dictionary.
+	Not processed: Phone numbers and the Word questionnaire.
+	Not processed: 02_Data_dictionary_seed.xlsx: documentation or a codebook, not an observation table.
+	"
 
 	uri <- "doi:10.21223/P3/MCRQPJ"
 	group <- "survey"
@@ -38,7 +37,6 @@ This baseline survey assesses the conditions, capacities, and constraints influe
 		project = NA,
 		design = NA,
 		data_type = "survey",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -79,5 +77,5 @@ This baseline survey assesses the conditions, capacities, and constraints influe
 	d$latitude <- geo$latitude[m]
 	d$longitude <- geo$longitude[m]
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

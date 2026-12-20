@@ -1,34 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Fertilizer and yield on the main/fert sheets refer to one primary plot per season; attached by hhid+season+crop.
-# Nano urea, Zyme, Gromor, Sagarika, Micro Raja, Zinc, and Sulphur lack usable nutrient fractions; omitted from NPK.
-# Unlabelled NPK blend rows contribute fertilizer_type only (N/P/K left 0 for those products).
-# One household reports altitude 0 m; treated as missing GPS altitude.
-# Sugarcane yields up to ~185 t/ha kept as reported fresh cane; chili/vegetable highs also kept.
-# Two livestock-only households (Other / Oth_vegetables crops) omitted from long.
-# Some computed yields and N rates exceed terminag bounds (small areas or entry errors); kept as reported.
-# One household reports hh_size 63 (above terminag max 50); kept as reported.
-
 ## NEW VARIABLES
 # none
-
-## NOTES
-# 2023 carbon-farming household survey in Haryana and Madhya Pradesh, India (841 households, 983 plots).
-# Plot area converted to ha: local units / Land_unit_convertion * 0.4046863 (1 acre = 0.4046863 ha).
-# Acre rows have missing Land_unit_convertion; treated as 1 (already in acres).
-# Production in quintals (100 kg); crop_price from Rs/quintal / 100 (INR/kg).
-# NPK from urea, DAP, SSP, Potash (KCl), NPK 19:19:19, MKP 00:52:34, and NOP 13:00:45 using terminag fractions.
-# Livestock heads in long (hhid, animal, heads); buffalo/cattle age classes collapsed by species.
-# Publication: doi:10.1080/14693062.2024.2416497.
-
-## NOT PROCESSED
-# Herbicide, pesticide, lime, machinery, planting-material, climate-change, agri-tech, assets, and income sheets.
-# Carbon Farming Lead Farmer 2023 CIMMYT Survey Data.xlsx (village-level lead-farmer questionnaire).
-# Carbon-credit awareness and participation opinion columns on the main sheet.
-# Grouped Other / Oth_vegetables / oth_Pulses / Oth_oil-crops / Fallow plot crops.
-
 
 carob_script <- function(path) {
 
@@ -37,6 +11,31 @@ From farms to carbon markets: Farmers’ awareness, motivation, determinants, an
 
 This dataset was collected using two questionnaires developed by CIMMYT: the \"Household Survey Questionnaire\" and the \"Lead Farmer Survey Questionnaire\". The dataset includes comprehensive household-level, farm-level, plot-level, and village-level information related to carbon farming in India.
 "
+
+	issues <- "
+	Fertilizer and yield on the main/fert sheets refer to one primary plot per season; attached by hhid+season+crop.
+	Nano urea, Zyme, Gromor, Sagarika, Micro Raja, Zinc, and Sulphur lack usable nutrient fractions; omitted from NPK.
+	Unlabelled NPK blend rows contribute fertilizer_type only (N/P/K left 0 for those products).
+	One household reports altitude 0 m; treated as missing GPS altitude.
+	Sugarcane yields up to ~185 t/ha kept as reported fresh cane; chili/vegetable highs also kept.
+	Two livestock-only households (Other / Oth_vegetables crops) omitted from long.
+	Some computed yields and N rates exceed terminag bounds (small areas or entry errors); kept as reported.
+	One household reports hh_size 63 (above terminag max 50); kept as reported.
+	"
+
+	notes <- "
+	2023 carbon-farming household survey in Haryana and Madhya Pradesh, India (841 households, 983 plots).
+	Plot area converted to ha: local units / Land_unit_convertion * 0.4046863 (1 acre = 0.4046863 ha).
+	Acre rows have missing Land_unit_convertion; treated as 1 (already in acres).
+	Production in quintals (100 kg); crop_price from Rs/quintal / 100 (INR/kg).
+	NPK from urea, DAP, SSP, Potash (KCl), NPK 19:19:19, MKP 00:52:34, and NOP 13:00:45 using terminag fractions.
+	Livestock heads in long (hhid, animal, heads); buffalo/cattle age classes collapsed by species.
+	Publication: doi:10.1080/14693062.2024.2416497.
+	Not processed: Herbicide, pesticide, lime, machinery, planting-material, climate-change, agri-tech, assets, and income sheets.
+	Not processed: Carbon Farming Lead Farmer 2023 CIMMYT Survey Data.xlsx (village-level lead-farmer questionnaire).
+	Not processed: Carbon-credit awareness and participation opinion columns on the main sheet.
+	Not processed: Grouped Other / Oth_vegetables / oth_Pulses / Oth_oil-crops / Fallow plot crops.
+	"
 
 	uri <- "doi:10.71682/10549340"
 	group <- "survey"
@@ -285,5 +284,5 @@ This dataset was collected using two questionnaires developed by CIMMYT: the \"H
 	d$geo_source <- ifelse(is.na(d$longitude), NA_character_, "survey GPS")
 	dlong <- dlong[dlong$hhid %in% d$hhid, ]
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

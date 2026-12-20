@@ -14,10 +14,8 @@ Farmer participatory on-farm trials with CA technologies comparing with farmersâ
 	Air-dry yield t/ha x 1000 -> kg/ha; P2O5 / 2.29 and K2O / 1.2051 -> elemental P and K; HI fraction -> %; irrigation ha-cm x 10 -> mm.
 	Biomass/straw (fresh/dry unstated) mapped to y_total/y_residue; on-farm plot_area = 400 m2 kept; broadcast row spacing 0 and TGW 0 set NA.
 	Sinojoda phenology aligned by site and order; mustard failure rows (yield = 0) take crop from treatment; \"Bean\" in Rice-Maize+Bean mapped to common bean.
-	MISSING
-	Yield moisture not reported (site-sheet coordinate columns empty or hold text in Phulgama).
-	NOT PROCESSED
-	Daily rainfall, land preparation operations, ponding, pesticides, weeds, pests, diseases, biomass subsamples, soil analysis, prices, farmer names, field history, plant counts.
+	Missing: Yield moisture not reported (site-sheet coordinate columns empty or hold text in Phulgama).
+	Not processed: Daily rainfall, land preparation operations, ponding, pesticides, weeds, pests, diseases, biomass subsamples, soil analysis, prices, farmer names, field history, plant counts.
 "
 
 	uri <- "hdl:11529/10547996"

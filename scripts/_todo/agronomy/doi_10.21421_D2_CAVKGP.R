@@ -30,10 +30,8 @@ Sequential observations of agronomicaly important traits during cropping season 
 	DAP (200 kg/ha) and urea (100 + 100 kg/ha) use terminag default compositions (no grade stated); radiation assumed MJ/m2 (* 1000 -> kJ/m2) matching sister Patancheru years.
 	Destructively sampled final-harvest plants averaged to plot in d; sequential plant observations and multi-depth soil GWC in long; weather in wth.
 	Harvest index converted fraction -> %, 50/100-grain mass -> seed_weight, maturity_date used as harvest_date; plants without grain yield kept.
-	MISSING
-	rep on 36 of 60 experiment plots (144 plants) absent from Plot details.
-	NOT PROCESSED
-	Culm splits (Main stem, Tillers), g/plant columns where kg/ha used, Field plan, Genotype glossary, weather wind/evaporation/sunshine, unsampled plot-details genotypes, duplicate complete workbook.
+	Missing: rep on 36 of 60 experiment plots (144 plants) absent from Plot details.
+	Not processed: Culm splits (Main stem, Tillers), g/plant columns where kg/ha used, Field plan, Genotype glossary, weather wind/evaporation/sunshine, unsampled plot-details genotypes, duplicate complete workbook.
 "
 
 	# Shared reader for the ICRISAT Patancheru rabi-sorghum multi-factorial series.
@@ -1023,7 +1021,6 @@ Sequential observations of agronomicaly important traits during cropping season 
 		data_type = "experiment",
 		treatment_vars = paste(tv, collapse = ";"),
 		response_vars = paste(resp, collapse = ";"),
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",

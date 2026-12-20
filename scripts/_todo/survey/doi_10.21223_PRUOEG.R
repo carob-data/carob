@@ -1,22 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Household survey of the Papas Puño de Hierro seed pilot in La Libertad, Peru. Country is stated in the dataset description. Region, province, district, and town are the survey columns.
-# P21a is the quantity of seed the household plans to plant next season, with its own unit column. It is not a harvest yield.
-# P03 is coded M or F.
-
-## ISSUES
-# No coordinates. Towns need georeferencing.
-# write_files: missing carob_contributor, geo_from_source, latitude, longitude. unknown variables are the p07_ to p40_ answer columns, seed_quantity_, and seed_unit_.
-
-## NOT PROCESSED
-# 03_Cuestionario_Encuesta_EvaluacionPPH_20 Jul_2021.docx: the questionnaire, not the answers.
-# 02_Datadictionary_PPH La Libertad_2021.xlsx: documentation or a codebook, not an observation table.
-
 ## NEW VARIABLES
 # The p07_ to p40_ columns are the questionnaire answers as recorded. seed_quantity_ and seed_unit_ are the planned seed amount and its unit.
-
 
 carob_script <- function(path) {
 
@@ -25,6 +11,19 @@ Dataset for: Monitoreo del piloto de intervención Papas “Puño de Hierro” D
 
 Through a gender-responsive pilot intervention, the project Anemia Zero is contributing to improve food security, nutrition, gender equality, and empowerment in potato-based production systems in high Andean regions of Peru (Curgos and Julcan Districts, Province Sanchez Carrion, Department of La Libertad) and to scale agricultural and nutrition innovations in coordination with the social protection programs (SPP) Juntos and Cuna Mas (both overseen by the Ministry of Development and Social Inclusion (MIDIS), as well as with other stakeholders. This survey aims to measure the perception and preliminary adoption of biofortified potato clones and varieties with iron. The survey corresponds to the following sections: (1) General information, (2) Informed consent, (3) potato planting information, (4) potato harvesting information, (5) biofortified seed distribution, (6) biofortified potato consumption, (7) general comments.
 "
+
+	issues <- "
+	No coordinates. Towns need georeferencing.
+	write_files: missing carob_contributor, geo_from_source, latitude, longitude. unknown variables are the p07_ to p40_ answer columns, seed_quantity_, and seed_unit_.
+	"
+
+	notes <- "
+	Household survey of the Papas Puño de Hierro seed pilot in La Libertad, Peru. Country is stated in the dataset description. Region, province, district, and town are the survey columns.
+	P21a is the quantity of seed the household plans to plant next season, with its own unit column. It is not a harvest yield.
+	P03 is coded M or F.
+	Not processed: 03_Cuestionario_Encuesta_EvaluacionPPH_20 Jul_2021.docx: the questionnaire, not the answers.
+	Not processed: 02_Datadictionary_PPH La Libertad_2021.xlsx: documentation or a codebook, not an observation table.
+	"
 
 	uri <- "doi:10.21223/PRUOEG"
 	group <- "survey"
@@ -38,7 +37,6 @@ Through a gender-responsive pilot intervention, the project Anemia Zero is contr
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "none",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -141,5 +139,5 @@ Through a gender-responsive pilot intervention, the project Anemia Zero is contr
 	d$latitude <- geo$latitude[m]
 	d$longitude <- geo$longitude[m]
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

@@ -1,28 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Eight January harvest dates and one May ploughing date had 1-year typos (1997/1996); corrected to 1998/1997.
-# Nutrient grades of CMDT cotton and cereal compound fertilizers are unstated; N/P/K left NA when compound NPK used.
-# 55 harvest and 51 emergence plant density values recorded as 0 on yielding plots treated as missing (NA).
-# 16 intercropped plots split into two rows sharing plot_id; second crop has NA yield.
-# 25 plots have no reported yield and 12 lack Surface; kept as NA (one completely empty row BE22 dropped).
-# Village coordinates are approximate (GeoNames); verify against local maps.
-
 ## NEW VARIABLES
 # none
-
-## NOTES
-# 545 cultivated plots across 55 farms in four Sikasso villages, Mali (1997-98 season).
-# Farm structure (farmland, hh_size, hh_elders) merged from ML_97_Struc.xlsx on hhid.
-# fertilizer_amount computed from plot-level urea and compound NPK quantities divided by Surface; FM columns omitted.
-# Repeated weed severity ratings (0-10, 8 times) and emergence/harvest plant densities stored in long.
-# Previous crops 1992-1996 mapped to previous_crop (1996) and crop_rotation; jachère mapped to none.
-
-## NOT PROCESSED
-# ML_97_Struc.xlsx: farm equipment counts, cattle/donkey counts, active workers, children <14, farm-level mean yields, total farm manure.
-# ML_97_parcelles.xlsx: herbicide and insecticide product volume (litres, no a.i. concentration), manure transport units, thinning/resowing dates, CMDT typology.
-
 
 carob_script <- function(path) {
 
@@ -31,6 +11,25 @@ Exploitations cotonnières et pratiques culturales dans quatre villages de la zo
 
 Données issues du suivi de 55 exploitations dans quatre villages pour cerner leurs caractéristiques structurelles et connaître les opérations culturales réalisées dans toutes les parcelles des exploitations, soit une dizaine en moyenne, portant du coton et les cultures venant en rotation. Les informations collectées ont correspondu aux dates et aux modes de réalisation des opérations, aux quantités d'intrants utilisées et aux productions obtenues
 "
+
+	issues <- "
+	Eight January harvest dates and one May ploughing date had 1-year typos (1997/1996); corrected to 1998/1997.
+	Nutrient grades of CMDT cotton and cereal compound fertilizers are unstated; N/P/K left NA when compound NPK used.
+	55 harvest and 51 emergence plant density values recorded as 0 on yielding plots treated as missing (NA).
+	16 intercropped plots split into two rows sharing plot_id; second crop has NA yield.
+	25 plots have no reported yield and 12 lack Surface; kept as NA (one completely empty row BE22 dropped).
+	Village coordinates are approximate (GeoNames); verify against local maps.
+	"
+
+	notes <- "
+	545 cultivated plots across 55 farms in four Sikasso villages, Mali (1997-98 season).
+	Farm structure (farmland, hh_size, hh_elders) merged from ML_97_Struc.xlsx on hhid.
+	fertilizer_amount computed from plot-level urea and compound NPK quantities divided by Surface; FM columns omitted.
+	Repeated weed severity ratings (0-10, 8 times) and emergence/harvest plant densities stored in long.
+	Previous crops 1992-1996 mapped to previous_crop (1996) and crop_rotation; jachère mapped to none.
+	Not processed: ML_97_Struc.xlsx: farm equipment counts, cattle/donkey counts, active workers, children <14, farm-level mean yields, total farm manure.
+	Not processed: ML_97_parcelles.xlsx: herbicide and insecticide product volume (litres, no a.i. concentration), manure transport units, thinning/resowing dates, CMDT typology.
+	"
 
 	uri <- "doi:10.18167/DVN1/PKCW2S"
 	group <- "survey"
@@ -297,5 +296,5 @@ Données issues du suivi de 55 exploitations dans quatre villages pour cerner le
 	d <- merge(d, geo, by="location", all.x=TRUE, sort=FALSE)
 	d <- d[order(d$record_id), ]
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

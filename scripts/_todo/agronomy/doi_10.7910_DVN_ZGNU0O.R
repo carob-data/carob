@@ -18,10 +18,8 @@ Several cotton experiments have been conducted at the University of Arizona’s 
 	Dry lint yield (LIWAH, 0% MC) mapped as yield (FACE seed GWAH not stored separately); FISE N includes ~2 ppm irrigation-water N per FEAMN.
 	CO2_concentration kept in d for FACE only (omitted from treatment_vars to avoid NAs).
 	Daily AZMET weather (1988-2003) included in wth using verified Maricopa latitude 33.0628 (header typo 35.069 corrected).
-	MISSING
-	FACE harvest dates not reported in Plant_summary.
-	NOT PROCESSED
-	Irrigation event sheets (FACE/AgIIS/FISE irrigation amounts), in-season growth/soil/ET sheets, and four ODS files for reflectance, canopy temperature, and carbon isotopes.
+	Missing: FACE harvest dates not reported in Plant_summary.
+	Not processed: Irrigation event sheets (FACE/AgIIS/FISE irrigation amounts), in-season growth/soil/ET sheets, and four ODS files for reflectance, canopy temperature, and carbon isotopes.
 "
 
 	uri <- "doi:10.7910/DVN/ZGNU0O"

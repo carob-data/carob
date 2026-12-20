@@ -22,11 +22,9 @@ notes <- "
 	TSP converted at 19.23% P; mixed products (TSP with urea/KCl/S) keep fertilizer_type without splitting one amount into N/P/K.
 	\"cyperdicot\" (pesticide) in organic fertilizer column mapped to \"none\"; Excel \"#NAME?\" in plot_treatment set NA; season \"2012\" omitted (planting_date holds year).
 	GPS zeros set to NA; sector_ward mixes region names and local codes so not mapped to adm3.
-	MISSING
-	yield_moisture and irrigated are not reported.
-	NOT PROCESSED
-	a_family_composition.csv, a_livestock.csv, a_inputs.csv, b_info_site_1.csv, c_use_of_package_1.csv (farm plot_size), c_use_of_package_3.csv.
-	f_treatments.csv, g_farmer_assessment.csv; household fields in a_general.csv, secondary crops/dates, germination in c_use_of_package_4.csv.
+	Missing: yield_moisture and irrigated are not reported.
+	Not processed: a_family_composition.csv, a_livestock.csv, a_inputs.csv, b_info_site_1.csv, c_use_of_package_1.csv (farm plot_size), c_use_of_package_3.csv.
+	Not processed: f_treatments.csv, g_farmer_assessment.csv; household fields in a_general.csv, secondary crops/dates, germination in c_use_of_package_4.csv.
 "
 
 	uri <- "doi:10.25502/hqss-2192/d"

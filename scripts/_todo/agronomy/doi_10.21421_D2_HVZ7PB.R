@@ -30,10 +30,8 @@ Sequential observations of agronomicaly important traits during cropping season 
 	Assigned ICRISAT Patancheru station coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m) and GADM Telangana/Sangareddy.
 	Destructively sampled final-harvest plants averaged to plot in d; sequential plant observations and multi-depth soil GWC in long; radiation assumed MJ/m2 (* 1000 -> kJ/m2).
 	Every plot records both Flood and Sprinkler words without mm values, so irrigation_method and irrigation_amount are omitted; 1 plant lacks grain yield.
-	MISSING
-	rep, irrigation_amount, irrigation_method.
-	NOT PROCESSED
-	Culm splits (Main stem, Tillers), g/plant columns where kg/ha used, Field plan, Genotype glossary, weather wind/evaporation/sunshine, other sheets of Complete Dataset.xls.
+	Missing: rep, irrigation_amount, irrigation_method.
+	Not processed: Culm splits (Main stem, Tillers), g/plant columns where kg/ha used, Field plan, Genotype glossary, weather wind/evaporation/sunshine, other sheets of Complete Dataset.xls.
 "
 
 	# Shared reader for the ICRISAT Patancheru rabi-sorghum multi-factorial series.
@@ -1024,7 +1022,6 @@ Sequential observations of agronomicaly important traits during cropping season 
 		data_type = "experiment",
 		treatment_vars = paste(tv, collapse = ";"),
 		response_vars = paste(resp, collapse = ";"),
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",

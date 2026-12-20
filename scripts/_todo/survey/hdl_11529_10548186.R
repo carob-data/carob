@@ -1,25 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Survey of 556 boro rice client farmers buying irrigation from water-market providers in Bangladesh (2013/14).
-# Administrative names reconciled to GADM 4.1 (Jamalpur moved to Mymensingh division; upazila names standardized).
-# Irrigated land (iriland) is in decimals (tland/landfha = 247 exact across all rows); converted by /247 to ha.
-# Pump power (hpp) is converted from horsepower to kW (* 0.746); alcost and phafu are joined from 07052019all.dta.
-# Seven GPS points falling in water or India (typos in Char Fasson, Sharsha, Kala Para) replaced with GADM adm3 centroids.
-
-## ISSUES
-# Extreme boro rice yields (20 rows > 12 t/ha, max 34,306 kg/ha on small plots) are kept as reported.
-
 ## NEW VARIABLES
 # irrigation_payment_method: water-market payment contract (hourly with farmer fuel, seasonal with farmer fuel, seasonal flat rate, crop share); checked terminag irrigation_* and economic variables.
-
-## NOT PROCESSED
-# 07052019serviceprovider.dta: business interviews of 139 irrigation service providers (no client crop yield records).
-# Provider pricing rationale, social-capital/risk indices, regression dummies, and unlabelled numeric codes (HH_water, occupation).
-# Non-agricultural GIS land-type classes (Forest, Rivers, Settlement, Water Bodies) omitted from land_type.
-# farmers.do, serviceprovider.do, descriptivetables.do: Stata analysis scripts (inspected for variable definitions).
-
 
 carob_script <- function(path) {
 
@@ -28,6 +11,22 @@ Understanding clients, providers and the institutional dimensions of irrigation 
 
 The average Bangladeshi consumes more than 171kg of rice per year. Despite the is ranked 93rd among 239 countries of the world in terms of the physical size, the country is the 8th largest populace country in terms of the total population which is more than 164 million in 2017. Bangladesh has nonetheless largely achieved rice self-sufficiency. This development has been enabled in part by the rapid proliferation of small-scale irrigation pumps that enabled double rice cropping, as well as by a commercialized and competitive market system in which farmers purchase water from irrigation service providers. Excess groundwater abstraction in areas of high shallow tube-well density and increased fuel costs for pumping have however questioned the sustainability of Bangladesh's groundwater irrigation economy. To ensure sustainability, cost-saving agronomic methods can be widely deployed aligning with policies, markets, and farmers' incentives. We consequently studied the different institutions and water-pricing methods for irrigation services that have emerged in Bangladesh, each of which varies in their incentive structure for water conservation, and the level of economic risk involved for farmers and service providers. Using primary data collected from 139 irrigation service providers and 556 client farmers, we empirically examine the structure of irrigation services (hourly, seasonal with/without client pump fuel and crop sharing) and associated market and institutional dimensions. Our findings demonstrate that competition among pump owners, social capital and personal relationships, and economic and agronomic risk perceptions of both pump owners and farmers significantly influence the structure of irrigation service and water pricing method. Greater competition among pump owners increases the likelihood of hourly services and reduces the likelihood of crop-sharing arrangements. Based on these findings, we explore some policy implications for enhancing irrigation services and sustainability in Bangladesh.
 "
+
+	issues <- "
+	Extreme boro rice yields (20 rows > 12 t/ha, max 34,306 kg/ha on small plots) are kept as reported.
+	"
+
+	notes <- "
+	Survey of 556 boro rice client farmers buying irrigation from water-market providers in Bangladesh (2013/14).
+	Administrative names reconciled to GADM 4.1 (Jamalpur moved to Mymensingh division; upazila names standardized).
+	Irrigated land (iriland) is in decimals (tland/landfha = 247 exact across all rows); converted by /247 to ha.
+	Pump power (hpp) is converted from horsepower to kW (* 0.746); alcost and phafu are joined from 07052019all.dta.
+	Seven GPS points falling in water or India (typos in Char Fasson, Sharsha, Kala Para) replaced with GADM adm3 centroids.
+	Not processed: 07052019serviceprovider.dta: business interviews of 139 irrigation service providers (no client crop yield records).
+	Not processed: Provider pricing rationale, social-capital/risk indices, regression dummies, and unlabelled numeric codes (HH_water, occupation).
+	Not processed: Non-agricultural GIS land-type classes (Forest, Rivers, Settlement, Water Bodies) omitted from land_type.
+	Not processed: farmers.do, serviceprovider.do, descriptivetables.do: Stata analysis scripts (inspected for variable definitions).
+	"
 
 	uri <- "hdl:11529/10548186"
 	group <- "survey"
@@ -189,5 +188,5 @@ The average Bangladeshi consumes more than 171kg of rice per year. Despite the i
 	d$lon_fix <- NULL
 	d$unc_fix <- NULL
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

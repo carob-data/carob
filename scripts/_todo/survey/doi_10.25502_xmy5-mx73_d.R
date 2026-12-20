@@ -1,36 +1,12 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# 413 farm households in Surkhet (Gurbhakot), Nepal (Mar-Jun 2023); 390 trailing blank CSV rows omitted.
-# Reshaped to household x crop where annual area (su_*, ha) or yield (yield_*, Mg/ha) > 0; yield = Mg/ha * 1000.
-# adm1-adm3 follow GADM v4.1 (Mid-Western/Bheri/Surkhet); post-2017 municipality (Gurbhakot) kept separately.
-# ashare rice (rice_as/riceasha) mapped to rice; 6 zero-altitude GPS readings set to NA; no Surkhet household grew ricebean.
-# OM_used and fertilizer_used are household-level indicators (manure_sys, chemfert_inp > 0) repeated per crop row.
-
-## ISSUES
-# Duplicate subset of doi:10.25502/m8bd-1x28/d (all 413 Surkhet households match on hh_id2 and crop data); reject candidate.
-# HH_gender has 0/1 values while the codebook states male 1 and female 2; sex omitted rather than guessed.
-# Extreme yields (mango up to 94 t/ha, rice up to 79 t/ha) reflect tiny/rounded areas; kept as reported.
-# Yield is annual rather than seasonal; seasonal areas (mon_*, sum_*, win_*) were not expanded to avoid double-counting yield.
-# OM_used and fertilizer_used are household-level rather than crop-specific.
-
-## MISSING
-# Planting and harvest dates, season, yield_moisture, variety names, and crop-specific fertilizer nutrient rates are unavailable.
-
 ## NEW VARIABLES
 # municipality: post-2017 local municipality name (Gurbhakot) (checked adm3, adm4, location)
 # ward: ward number within municipality (checked adm4, location, site)
 # fallow_area: total household fallow land, ha (checked farmland, cropland)
 # irrigation_share: share of crop area irrigated, % (checked irrigated, irrigation_amount)
 # crop_sold_share: share of crop production sold, % (checked crop_amount_sold, crop_price)
-
-## NOT PROCESSED
-# Seasonal area columns (mon_*, sum_*, win_*), su_other (unspecified crop), and area shares (s_*).
-# Whole-household input totals (chemfert_inp, manure_inp, seed_inp, pest_inp; not crop-specific per-ha rates).
-# Homestead, fodder, livestock products, mechanization indices, labour/gender, food security, climate perception, and TAPE modules.
-# data_dictionary2.csv: codebook, not an observation table.
-
 
 carob_script <- function(path) {
 
@@ -39,6 +15,27 @@ BD Surkhet-Nepal Household processed survey 2023 CIMMYT
 
 Dataset processed of a household level survey to describe the main farm characteritics, production and resources allocation in Surkhet (Gurbhakot) and Khotang (Tuwachung) districts, collected between March -June 2023.
 "
+
+	issues <- "
+	Duplicate subset of doi:10.25502/m8bd-1x28/d (all 413 Surkhet households match on hh_id2 and crop data); reject candidate.
+	HH_gender has 0/1 values while the codebook states male 1 and female 2; sex omitted rather than guessed.
+	Extreme yields (mango up to 94 t/ha, rice up to 79 t/ha) reflect tiny/rounded areas; kept as reported.
+	Yield is annual rather than seasonal; seasonal areas (mon_*, sum_*, win_*) were not expanded to avoid double-counting yield.
+	OM_used and fertilizer_used are household-level rather than crop-specific.
+	"
+
+	notes <- "
+	413 farm households in Surkhet (Gurbhakot), Nepal (Mar-Jun 2023); 390 trailing blank CSV rows omitted.
+	Reshaped to household x crop where annual area (su_*, ha) or yield (yield_*, Mg/ha) > 0; yield = Mg/ha * 1000.
+	adm1-adm3 follow GADM v4.1 (Mid-Western/Bheri/Surkhet); post-2017 municipality (Gurbhakot) kept separately.
+	ashare rice (rice_as/riceasha) mapped to rice; 6 zero-altitude GPS readings set to NA; no Surkhet household grew ricebean.
+	OM_used and fertilizer_used are household-level indicators (manure_sys, chemfert_inp > 0) repeated per crop row.
+	Missing: Planting and harvest dates, season, yield_moisture, variety names, and crop-specific fertilizer nutrient rates are unavailable.
+	Not processed: Seasonal area columns (mon_*, sum_*, win_*), su_other (unspecified crop), and area shares (s_*).
+	Not processed: Whole-household input totals (chemfert_inp, manure_inp, seed_inp, pest_inp; not crop-specific per-ha rates).
+	Not processed: Homestead, fodder, livestock products, mechanization indices, labour/gender, food security, climate perception, and TAPE modules.
+	Not processed: data_dictionary2.csv: codebook, not an observation table.
+	"
 
 	uri <- "doi:10.25502/xmy5-mx73/d"
 	group <- "survey"
@@ -52,7 +49,6 @@ Dataset processed of a household level survey to describe the main farm characte
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "yield;crop_sold_share",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
@@ -184,5 +180,5 @@ Dataset processed of a household level survey to describe the main farm characte
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

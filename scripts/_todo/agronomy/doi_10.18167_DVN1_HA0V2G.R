@@ -41,9 +41,8 @@ Cover plant and weed control experimental data from field trials in Reunion (201
 	Wide d covers all 12 trial units with one row per component crop in mixtures; collection trials, trials 7-8, and weed controls have NA yield (unharvested).
 	Fresh cover-crop biomass (cowpea up to 11.8 t/ha, pearl millet 47.0 t/ha) and early heights < 10 cm are legitimate and kept as measured.
 	Long table holds repeated ground cover, weed cover, bare soil cover, height, and leaf number; daily weather srad converted MJ/m2 -> kJ/m2.
-	NOT PROCESSED
-	DATA_calculated_*.xlsx: derived summary rates/means/WCE (used only as species dictionary).
-	DATARAW_phenology.xlsx: Emerg_SDD, Flo_SDD, Fru_SDD (derived thermal time sums); Readme.txt.
+	Not processed: DATA_calculated_*.xlsx: derived summary rates/means/WCE (used only as species dictionary).
+	Not processed: DATARAW_phenology.xlsx: Emerg_SDD, Flo_SDD, Fru_SDD (derived thermal time sums); Readme.txt.
 "
 
 	uri <- "doi:10.18167/DVN1/HA0V2G"
