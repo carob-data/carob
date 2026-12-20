@@ -4,36 +4,36 @@
 ## NOTES
 # Associated paper (cites this dataset): Menkir et al. 2022, Frontiers in Genetics 13:1023318, doi:10.3389/fgene.2022.1023318.
 # Regional collaborative hybrid trials conducted for 8 years (2012-2019) across five files: full irrigation (WW), managed drought stress (MDS), Striga infested/non-infested (STRIN/STRNO), and rainfed multi-environment trials (MET, plus Kadawa 2017 in m28multiloc-data-ii.csv).
-# Paper Methods: MDS and WW were conducted at IITA Ikenne (6 deg 53 min N, 3 deg 42 min E, 60 m; two 4 m x 0.75 m rows, 0.25 m intra-row; 60 kg N/ha basal + 60 kg N/ha at 4 WAP; paraquat + atrazine pre-emergence + manual weeding; MDS irrigated weekly until 35 DAP then withheld).
-# Paper Methods: Striga trials at Abuja (Kubwa) and Mokwa used two 5 m x 0.75 m rows (0.25 m intra-row; 30 kg N/ha at planting + 30 kg N/ha at 4 WAP; manual weeding of non-Striga weeds). MET trials used two 5 m x 0.75 m rows (0.50 m intra-row, rainfed).
-# Paper Methods: grain yield in all five environments was adjusted to 15% moisture (yield_moisture = 15).
-# m28fulli_irrigation-data.csv has 336,953 trailing empty rows (dropped); its unnamed column between REP and PLOT is identical to BLK in m28drought_stress-data.csv and is mapped to block_id.
+# Paper Methods: MDS and WW were conducted at IITA Ikenne (6 deg 53 min N, 3 deg 42 min E, 60 m; two 4 m x 0.75 m rows, 0.25 m intra-row; 60-60-60 kg N-P-K/ha basal + 60 kg N/ha at 4 WAP; paraquat + atrazine pre-emergence + manual weeding; MDS irrigated weekly until 35 DAP then withheld).
+# Paper Methods: Striga trials at Abuja (Kubwa) and Mokwa used two 5 m x 0.75 m rows (0.25 m intra-row; 30-60-60 kg N-P-K/ha at planting + 30 kg N/ha at 4 WAP; manual weeding of non-Striga weeds). MET trials used two 5 m x 0.75 m rows (0.50 m intra-row, rainfed).
+# Paper Methods: grain yield adjusted to 15% moisture in all trials (yield_moisture = 15); in Striga and MET trials estimated from ear weight assuming 80% shelling.
+# m28fulli_irrigation-data.csv has 336,953 trailing empty rows (dropped); its unnamed column between REP and PLOT is the block (same as BLK in the drought file for 2012-2017, different layout in 2018-2019) and is mapped to block_id.
 # ENTRY (1-143) is a consistent hybrid ID across all 8 years; the 44 hybrid names in m28multiloc-data-ii.csv (including Entry 34 = "Local check") were mapped across all five files (unnamed entries retain their entry number as variety).
-# In m28multiloc-data-ii.csv, SD satisfies SD - AD == ASI on all 176 rows (mapped to silking_days), and NP <= PL with EPP * NP integer (harvested plants per 7.5 m2 plot, converted to plant_density).
+# In m28multiloc-data-ii.csv, SD is days to silking (SD - AD = ASI); PL (plant stand) and NP (plants harvested, NP <= PL) per 7.5 m2 plot are converted to plant_density and harvest_plant_density.
 # Repeated/in-season observations are stored in long: leaf_senescence (drought file plus SENES1/SENES2 with order = 1, 2 in Kadawa), Striga weed_severity (1-9) and weed_density (plants/ha) at 8 and 10 WAP (DAP = 56, 70), and MSV / Curvularia leaf spot disease_severity from MET.
 # Missing-value codes verified in raw CSVs and recoded to NA: anthesis_days = 0 (19 rows in 2014 Ejiba, with silking_days = 0 and normal yield), silking_days = 0 (19 rows in Ejiba + 3 rows in 2017 Mokwa Striga, also recoding their asi to NA), plant_height = 0 (2 rows), ear_height = 0 (3 rows), ear_aspect = 0 (1 row), and aspect = -9 or 0 (3 rows in MET).
 
 ## ISSUES
-# Paper reports 60 kg/ha each of P and K at Ikenne and Striga sites without clarifying elements vs oxides; P_fertilizer and K_fertilizer left NA.
-# In m28striga-data.csv, 2015 Abuja (ENV 7) Plant aspect non-infested contains values 0-29 across all 96 rows (median ~9, whereas all other 15 ENVs are 1-8), indicating a different trait/scale was entered; recoded ENV 7 aspect to NA.
-# Striga counts (STRCO) in m28striga-data.csv were converted to weed_density using the 2-row infested plot area (7.5 m2); paper wording ("counted in each infested row") should be confirmed (7.5 vs 3.75 m2).
+# P and K taken as 60 kg/ha elemental at Ikenne and Striga sites, as written in the paper ("60 kg P and 60 kg K"); paper does not say if oxides were meant.
+# 2015 Abuja (ENV 7) plant aspect (non-infested) is 0-29 in whole numbers (median 7), while the other 15 ENVs are 1-8 in half steps; likely another trait, set to NA.
+# Striga counts converted to weed_density with the 2-row infested plot (7.5 m2); paper says "total" counted "in each infested row", so per row (3.75 m2) is possible.
 # Some 2014 NARS MET sites (Gandajika, Kalenda, Kashile, Nalweyo) record husk cover up to 30 (and 0) and MSV up to 14, likely counts of affected ears/plants rather than 1-5 scores; left as recorded.
 # One MET plot (2014 Ejiba, ENV 68, Plot 91) has silking_days = 3 alongside anthesis_days = 58 and asi = 3 (likely ASI entered in the silking column); left as recorded.
-# Estimated coordinates (geo_from_source = FALSE) for MET sites and Abuja/Mokwa were assigned from place names and station records (including Angwan Malami, Dalabani, Jangeme, Kalenda-Kashila, Magada, Panda, Tanina, Yamtake, and Gambia country centroid); verify exact trial stations.
+# 2013 Kano (ENV 50) flowered late at all plots (anthesis 85-92, silking 90-97 days); kept, values are consistent across the site.
+# Only Ikenne coordinates are from the paper; others estimated from place names (least certain: Angwan Malami, Dalabani, Jangeme, Kalenda-Kashila, Magada, Panda, Tanina, Yamtake; Gambia = country centroid).
 # Hybrid names are missing for 99 of the 143 entries (only the 44 entries in Kadawa 2017 have names); entries without names use their ENTRY number.
-# m28multiloc-data.csv has 217 rows with missing yield (and 2 in Kadawa 2017) that contain other agronomic measurements; kept as recorded.
+# 25 MET plots and 2 Kadawa 2017 plots have no yield but other measurements; kept. 192 MET plots with no measurement at all dropped.
 
 ## NEW VARIABLES
-# leaf_senescence: leaf senescence rating (1-10 scale in drought trials; scale unstated for SENES1/SENES2 in Kadawa 2017), stored in long.
+# leaf_senescence: leaf senescence score (scale not stated; values 1.5-9), stored in long.
+# harvest_plant_density: number of plants harvested per ha (Kadawa 2017 NP), plants/ha.
 
 ## MISSING
-# harvest_date, P_fertilizer, K_fertilizer (and N_fertilizer, on_farm for MET partner trials).
+# harvest_date; N_fertilizer, P_fertilizer, K_fertilizer and on_farm for the MET partner trials.
 
 ## NOT PROCESSED
-# m28fulli_irrigation-data.csv, blank trailing rows: 336,953 empty export rows.
 # m28multiloc-data.csv, trailing unnamed column: empty.
 # m28multiloc-data-ii.csv, MOI: harvest grain moisture (0-17.7%, with 32 zeros in Kadawa_1); grain yield is already adjusted to 15% moisture (paper).
-# m28multiloc-data-ii.csv, PL: plant stand count per plot (29-36); harvested plant density is stored in plant_density from NP.
 # m28multiloc-data-ii.csv, PS, MSV, HM, CUR, ER: entirely missing.
 # Herbicide application rate 5 L/ha of paraquat + atrazine product at Ikenne (paper): herbicide_amount requires kg a.i./ha and concentrations are not stated.
 
@@ -57,12 +57,12 @@ Breeding for stress resilient maize varieties and hybrids
 		design = "alpha lattice",
 		data_type = "experiment",
 		treatment_vars = "variety;striga_infected",
-		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;plant_density;ears_plant;husk;aspect;ear_aspect;root_lodging;stalk_lodging;disease_severity;weed_severity;weed_density;leaf_senescence",
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;plant_density;harvest_plant_density;ears_plant;husk;aspect;ear_aspect;root_lodging;stalk_lodging;disease_severity;weed_severity;weed_density;leaf_senescence",
+		carob_contributor = "Stella Muthoni",
+		carob_date = "2026-12-19",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90,
-		carob_effort = 0,
+		carob_effort = 1,
 		notes = NA
 	)
 
@@ -200,6 +200,9 @@ Breeding for stress resilient maize varieties and hybrids
 		row_spacing = 75,
 		plant_spacing = 25,
 		N_fertilizer = 120,
+		# paper: "60 kg N, 60 kg P and 60 kg K ha-1" at sowing; taken as elemental, as written
+		P_fertilizer = 60,
+		K_fertilizer = 60,
 		fertilizer_dap = "0;28",
 		weeding_done = TRUE,
 		weeding_method = "herbicide;manual",
@@ -260,6 +263,10 @@ Breeding for stress resilient maize varieties and hybrids
 		curv_raw = as.numeric(r2$Curvularia.leaf.spot)
 	)
 	d2$trial_id <- paste("MET", loc2, d2$planting_date, r2$ENV, sep = "_")
+	
+	# 192 MET plots hold no measurement at all (160 are entries 2, 5, 8, 10, 17 in 2016); dropped
+	meas2 <- c("yield", "anthesis_days", "silking_days", "asi", "plant_height", "ear_height", "ears_plant", "husk", "ear_aspect", "aspect", "msv_raw", "curv_raw")
+	d2 <- d2[rowSums(!is.na(d2[, meas2])) > 0, ]
 
 	# 3. Kadawa 2017 multi-environment trials (m28multiloc-data-ii.csv)
 	loc3 <- trimws(as.character(r3$LOC))
@@ -280,8 +287,10 @@ Breeding for stress resilient maize varieties and hybrids
 		asi = as.numeric(r3$ASI),
 		plant_height = as.numeric(r3$PH),
 		ear_height = as.numeric(r3$EH),
-		# NP = harvested plants per 7.5 m2 plot (verified NP <= PL and EPP * NP integer)
-		plant_density = as.numeric(r3$NP) / 7.5 * 10000,
+		# PL = plant stand per 7.5 m2 plot; terminag plant_density is plants that emerged/survived
+		plant_density = as.numeric(r3$PL) / 7.5 * 10000,
+		# NP = plants harvested per 7.5 m2 plot (NP <= PL); kept apart from the stand count
+		harvest_plant_density = as.numeric(r3$NP) / 7.5 * 10000,
 		root_lodging = as.character(r3$RL),
 		stalk_lodging = as.character(r3$SL),
 		ears_plant = as.numeric(r3$EPP),
@@ -338,6 +347,9 @@ Breeding for stress resilient maize varieties and hybrids
 		row_spacing = 75,
 		plant_spacing = 25,
 		N_fertilizer = 60,
+		# paper: N, P and K "at the rate of 30, 60, and 60 kg ha-1 at planting"; taken as elemental, as written
+		P_fertilizer = 60,
+		K_fertilizer = 60,
 		fertilizer_dap = "0;28",
 		weeding_done = TRUE,
 		weeding_method = "manual",
@@ -377,6 +389,9 @@ Breeding for stress resilient maize varieties and hybrids
 		row_spacing = 75,
 		plant_spacing = 25,
 		N_fertilizer = 60,
+		# paper: N, P and K "at the rate of 30, 60, and 60 kg ha-1 at planting"; taken as elemental, as written
+		P_fertilizer = 60,
+		K_fertilizer = 60,
 		fertilizer_dap = "0;28",
 		weeding_done = TRUE,
 		weeding_method = "manual"
@@ -420,6 +435,9 @@ Breeding for stress resilient maize varieties and hybrids
 		row_spacing = 75,
 		plant_spacing = 25,
 		N_fertilizer = 120,
+		# paper: "60 kg N, 60 kg P and 60 kg K ha-1" at sowing; taken as elemental, as written
+		P_fertilizer = 60,
+		K_fertilizer = 60,
 		fertilizer_dap = "0;28",
 		weeding_done = TRUE,
 		weeding_method = "herbicide;manual",
