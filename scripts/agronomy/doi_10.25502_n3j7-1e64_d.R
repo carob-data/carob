@@ -16,7 +16,12 @@ Results from this project showed that with appropriate weed management couple wi
 "
 
 issues <- "
-	N_fertilizer, P_fertilizer, and K_fertilizer are set to NA; verify whether fertilizer was applied.
+	N_fertilizer, P_fertilizer, and K_fertilizer are not reported in the dataset; verify whether fertilizer was applied.
+"
+
+notes <- "
+	Cassava root yield (RootYldtha) is mapped to fwy_storage (fresh storage roots) rather than fwy_roots.
+	Herbicide trade names mapped to active ingredients: Lagon (isoxaflutole;aclonifene), Primextra (atrazine;s-metolachlor), MaisterPower (foramsulfuron;iodosulfuron;thiencarbazone-methyl), Roundup (glyphosate), Fusilade+lifeline (fluazifop-p-butyl;glufosinate-ammonium). Hand-weeding treatments (HoeWeeding, 1HW, HW_4_8_12WAP) are recorded under weeding_done = TRUE rather than herbicide_product.
 "
 
 	uri <- "doi:10.25502/n3j7-1e64/d"
@@ -36,14 +41,9 @@ issues <- "
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100	
 	)
-	
 
 	f <- ff[basename(ff) == "onfarm2018_all_locations_datafile_rft.csv"]
-	#f2 <- ff[basename(ff) == "metadata_onfarm2018_all_locations_datafile_rft.csv"]
-
 	r <- read.csv(f)
-	#r2 <- read.csv(f2)
-
 
 	d1 <- data.frame(
 		trial_id = paste(r$Site, r$Year, sep = "_"),
@@ -58,69 +58,59 @@ issues <- "
 		herbicide_timing = as.character(r$PostApplWAT),
 		latitude = r$Latitude,
 		longitude = r$Longitude,
-		fwy_stems_c = r$Wtstemtha*1000,
-		fwy_roots_c = r$RootYldtha*1000,
-		yield_c = r$RootYldtha*1000 ,
-		yield_moisture = as.numeric(NA),
-		yield_isfresh = TRUE,
+		fwy_stems_c = r$Wtstemtha * 1000,
+		fwy_storage_c = r$RootYldtha * 1000,
+		yield_c = r$RootYldtha * 1000,
 		planting_date_c = as.character(as.Date(r$Date_Planted_Cas, "%m/%d/%Y")),
 		harvest_date_c = as.character(as.Date(r$Date_Harvested_Cas, "%m/%d/%Y")),
-		yield_m= r$MzGrainYld_tha*1000,
+		yield_m = r$MzGrainYld_tha * 1000,
 		planting_date_m = as.character(as.Date(r$Date_Planted_Mz, "%m/%d/%Y")),
 		harvest_date_m = as.character(as.Date(r$Date_Harvested_Mz, "%m/%d/%Y")),
-		fwy_stems_m = NA,
-		fwy_roots_m = NA,
-		country = "Nigeria", 
-		on_farm = TRUE, 
-		is_survey = FALSE, 
-		crop = "cassava", 
-		irrigated = NA, 
+		fwy_stems_m = NA_real_,
+		fwy_storage_m = NA_real_,
+		country = "Nigeria",
+		on_farm = TRUE,
+		is_survey = FALSE,
 		geo_from_source = TRUE
-		
 	)
 
-	d <- reshape(d1, varying = list(c("yield_c", "yield_m"), c("fwy_stems_c", "fwy_stems_m"), c("fwy_roots_c", "fwy_roots_m"), c("planting_date_c", "planting_date_m"), c("harvest_date_c", "harvest_date_m")),
-	             v.names = c("yield", "fwy_stems", "fwy_roots", "planting_date", "harvest_date"),
-	             timevar = "crop",
-	             time= c("cassava", "maize"),
-	             direction = "long")
-	
-	d$intercrops <- ifelse(grepl("cassava", d$crop) & grepl("Intercrop", d$crop_system), "maize", 
-	                       ifelse(grepl("cassava", d$crop) & grepl("Monocrop", d$crop_system), "none", "cassava"))
-	d$yield_part <- ifelse(grepl("cassava", d$crop), "roots", "grain")
-	d$yield_moisture <- ifelse(grepl("maize", d$crop), 12, d$yield_moisture)
-	d$yield_isfresh <- !grepl("maize", d$crop)  
-	### drop rows with NA in yield 
-	d <- d[!is.na(d$yield),]
-	
-	### Fixing herbicide product
-	
-	P <- carobiner::fix_name(d$herbicide1)
-	P <- gsub("Lagon", "isoxaflutole", P)
-	P <- gsub("Primextra", "s-metolachlor", P)
-	P <- gsub("HoeWeeding", "none", P)
-	P <- gsub("Untreated", "none", P)
-	P <- gsub("FarmerPractice", "none", P)
-	d$herbicide1 <- P
-	
-	P <- carobiner::fix_name(d$herbicide2)
-	P <- gsub("1HW", "unknown", P)
-	P <- gsub("MaisterPower", "iodosulfuron-methyl-sodium", P)
-	P <- gsub("ZeroPost|Untreated|FarmerPractice", "none", P)
-	P <- gsub("HW_4_8_12WAP", "unknown", P)
-	P <- gsub("Roundup", "glyphosate", P)
-	P <- gsub("Fusilade\\+lifelin", "fluazifop-p-butyl", P)
-	d$herbicide2 <- P
-	
-	d$herbicide_product <- gsub("none;none", "none", paste(d$herbicide1, d$herbicide2, sep = ";")) 
-	d$herbicide_used <- !grepl("^none$", d$herbicide_product) 
-	
+	d <- reshape(d1,
+		varying = list(c("yield_c", "yield_m"), c("fwy_stems_c", "fwy_stems_m"), c("fwy_storage_c", "fwy_storage_m"), c("planting_date_c", "planting_date_m"), c("harvest_date_c", "harvest_date_m")),
+		v.names = c("yield", "fwy_stems", "fwy_storage", "planting_date", "harvest_date"),
+		timevar = "crop",
+		times = c("cassava", "maize"),
+		direction = "long"
+	)
+
+	d$intercrops <- ifelse(d$crop == "cassava" & grepl("Intercrop", d$crop_system), "maize",
+		ifelse(d$crop == "cassava" & grepl("Monocrop", d$crop_system), "none", "cassava"))
+	d$yield_part <- ifelse(d$crop == "cassava", "roots", "grain")
+	d$yield_moisture <- ifelse(d$crop == "maize", 12, NA_real_)
+	d$yield_isfresh <- d$crop == "cassava"
+
+	### drop rows with NA in yield
+	d <- d[!is.na(d$yield), ]
+
+	### Fixing herbicide products and hand weeding
+	d$weeding_done <- grepl("HoeWeeding|1HW|HW_4_8_12WAP", d$herbicide1) | grepl("HoeWeeding|1HW|HW_4_8_12WAP", d$herbicide2)
+
+	h1 <- carobiner::replace_values(carobiner::fix_name(d$herbicide1),
+		c("Lagon", "Primextra", "HoeWeeding", "Untreated", "FarmerPractice"),
+		c("isoxaflutole;aclonifene", "atrazine;s-metolachlor", "none", "none", "none"))
+
+	h2 <- carobiner::replace_values(carobiner::fix_name(d$herbicide2),
+		c("MaisterPower", "Roundup", "Fusilade+lifeline", "1HW", "HW_4_8_12WAP", "ZeroPost", "Untreated", "FarmerPractice"),
+		c("foramsulfuron;iodosulfuron;thiencarbazone-methyl", "glyphosate", "fluazifop-p-butyl;glufosinate-ammonium", "none", "none", "none", "none", "none"))
+
+	hp <- ifelse(h1 == "none" & h2 == "none", "none",
+		ifelse(h1 == "none", h2,
+		ifelse(h2 == "none", h1, paste(h1, h2, sep = ";"))))
+	d$herbicide_product <- hp
+	d$herbicide_used <- hp != "none"
+
 	d$year <- d$crop_system <- d$herbicide1 <- d$herbicide2 <- d$id <- NULL
-	
-	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
-	
-	
-carobiner::write_files(path, meta, d, issues=issues)
+
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 
 

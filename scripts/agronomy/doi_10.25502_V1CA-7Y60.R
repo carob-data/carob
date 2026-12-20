@@ -1,4 +1,5 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
   
@@ -6,6 +7,12 @@ carob_script <- function(path) {
   
 issues <- "
 	Yields above 6000 kg/ha are set to NA and dropped; verify whether these are data entry errors.
+	Treatment NPK does not have a specified N rate in the dataset; N_fertilizer is set to NA on NPK plots and 0 elsewhere.
+"
+
+notes <- "
+	Fixed fwy_residue scaling (* 10000 / area to convert kg/m2 to kg/ha), and set fwy_residue to NA for 5 Ghana cowpea trials (23 plots) with implausible values (21,610-983,500 kg/ha; 200x-1900x grain yield) whose unit error cannot be reliably fixed.
+	Removed constant N_fertilizer from treatment_vars, mapped previous_crop vegetables -> vegetable, and set yield_part = pod only when unshelled pod_weight was used for groundnut.
 "
 
 	uri <- "doi:10.25502/V1CA-7Y60"
@@ -20,7 +27,7 @@ issues <- "
 		carob_effort = NA,
 		carob_date="2023-06-01",
 		data_type="experiment",
-		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;Zn_fertilizer;S_fertilizer;inoculated",		
+		treatment_vars = "P_fertilizer;K_fertilizer;Zn_fertilizer;S_fertilizer;inoculated",		
 		response_vars = "yield"
 	)
 	
@@ -65,8 +72,9 @@ issues <- "
 	#remove rows with no treatment
 	dd <- dd[complete.cases(dd$treatment), ] 
 	
-	# fix	yield column 
+	# fix yield column and track whether pod weight was used
 	i <- is.na(dd$yield1)
+	dd$used_pod <- i & !is.na(dd$yield2)
 	dd$yield1[i] <- dd$yield2[i]
 	
 # calculate the yield value using area of different plot 
@@ -85,7 +93,11 @@ issues <- "
 	dd$yield <- 10000 * dd$yield1 / dd$area #kg/ha
 	dd$yield[dd$yield > 6000] <- NA
 	
-	dd$fwy_residue <- dd$fwy_residue / dd$area
+	dd$fwy_residue <- 10000 * dd$fwy_residue / dd$area
+	# 5 Ghana cowpea trials have implausible above_ground_biomass_weight (200x-1900x grain yield; unit error not reliably fixable)
+	bad_fwy <- c("02d70d64-2ad4-4fbb-93e0-f2b3b6930019", "565e27f3-0330-47d9-ac07-d5d166ba72ba",
+		"e045879d-b480-4e74-aa3e-ed14c0ed4dd3", "0a3b65f7-800b-4a6b-a38c-85c8b77cf3f6", "e2196fd9-5532-45ca-a6fa-5e14c81bb5e5")
+	dd$fwy_residue[dd$trial_id %in% bad_fwy] <- NA
 
 	#plant density
 	dd$plant_spacing[dd$plant_spacing > 30] <- NA
@@ -113,8 +125,8 @@ issues <- "
 # merge d and dd
 	d	 <- merge(d, dd, by=c("country", "location", "trial_id"))
 
-	d <- d[, c("country", "trial_id", "location", "site", "longitude", "latitude", "planting_date"
-			, "harvest_date", "crop", "previous_crop", "variety", "inoculated", "treatment", "row_spacing", "plant_spacing", "yield", "fwy_residue", "plant_density")]
+	d <- d[, c("country", "trial_id", "location", "site", "longitude", "latitude", "planting_date",
+			"harvest_date", "crop", "previous_crop", "variety", "inoculated", "treatment", "row_spacing", "plant_spacing", "yield", "used_pod", "fwy_residue", "plant_density")]
 
 # Add columns
 		 
@@ -124,7 +136,7 @@ issues <- "
 	
 	# Add fertilizer
 	
-	d$N_fertilizer	 <- 0	 # 
+	d$N_fertilizer <- ifelse(grepl("NPK", d$treatment), NA_real_, 0)
 	d$K_fertilizer <- 	ifelse(grepl("K", d$treatment), 20, 0)
 	d$P_fertilizer <- 	ifelse(grepl("P", d$treatment) & (!grepl("Pendo", d$treatment)), 30, 0)
 	d$Zn_fertilizer <- 	ifelse(grepl("Zn", d$treatment), 2.5, 0)
@@ -182,6 +194,7 @@ issues <- "
 	b <- gsub("pigeon_pea", "pigeon pea", b)
 	b <- gsub("climbing_bean", "common bean", b)
 	b <- gsub("green_gram", "mung bean", b)
+	b <- gsub("vegetables", "vegetable", b)
 	d$previous_crop <- b 
  ###RH ? b2 <- carobiner::fix_name(d$planting_date) 
  ## b2 <- gsub("2025-07-08", , b2)
@@ -238,13 +251,10 @@ issues <- "
 	d$inoculated <- as.logical(d$inoculated)
 
 	d <- d[!is.na(d$yield), ]
-	d$yield_part <- "seed"
-	d$yield_part[d$crop == "groundnut"] <- "pod"
-	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_part <- ifelse(d$used_pod, "pod", "seed")
+	d$used_pod <- NULL
 
-	carobiner::write_files(meta, d, path=path, issues=issues)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 	
 }
 	

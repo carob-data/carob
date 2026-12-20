@@ -7,7 +7,7 @@ carob_script <- function(path) {
 (2020-10-27)   "
 
 notes <- "
-	Mapped Season codes DS -> dry, WS -> wet, and DS and WS (pooled across seasons) -> NA.
+	Mapped Season codes DS -> dry, WS -> wet, and DS and WS (pooled across seasons) -> dry;wet (multiple_allowed is no for season in terminag, kept rather than discarding to NA).
 	Missing: yield_moisture (not reported in compilation).
 "
   
@@ -207,7 +207,7 @@ notes <- "
 	d$land_prep_method <- ifelse(is.na(d$land_prep_method), NA,
 	                      ifelse(grepl("Conventional tillage", d$land_prep_method), "conventional", "none"))
 	
-	d$season <- carobiner::replace_values(d$season, c("DS", "WS", "DS and WS"), c("dry", "wet", NA_character_))
+	d$season <- carobiner::replace_values(d$season, c("DS", "WS", "DS and WS"), c("dry", "wet", "dry;wet"))
 	d$yield_isfresh <- NA
 
   carobiner::write_files(meta, d, path=path, notes=notes)

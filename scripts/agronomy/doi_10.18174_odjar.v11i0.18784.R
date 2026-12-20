@@ -8,7 +8,10 @@ carob_script <- function(path) {
   
 notes <- "
 	P and K fertilizer data are not reported in the dataset.
-	High values in prec, ETP, and fwy_storage; 4 records have harvest_date within 45 days of planting due to sequential harvests.
+	root_K, root_Na, and root_N (total soluble N, soluble_Nt) are converted from mmol/kg root fresh matter to mg/g dry matter using atomic weights (K=39.0983, Na=22.9898, N=14.007) and root_dry_matter (%).
+	sugar_content is mapped from polarimetric sugar (% of root fresh matter); invert_sugar, amino_N, NO3, betaine, marc, and 3-depth soil moisture / PAW columns are not processed.
+	4 records have harvest_date within 45 days of planting due to early sequential harvests; high fwy_storage values (up to 113,950 kg/ha) are genuine late-season irrigated sugar beet fresh root yields.
+	Catch crops grown between the previous crop and sugar beet (4_site_field_information.csv intercrop column) are mapped to cover_crop.
 "
 
   uri <- "doi:10.18174/odjar.v11i0.18784"
@@ -70,21 +73,26 @@ notes <- "
     country="Germany",
     location=r8$site,
     crop="sugar beet",
-    irrigated=r8$irrigation,
+    irrigated=tolower(trimws(r8$irrigation)) == "yes",
     plot_id=as.character(r8$plot),
     rep=r8$rep,
     harvest_date=r8$date,
     DAP=r8$dps,
     LAI=r8$LAI,
-    yield=r8$root_yield*1000,
+    plant_density=r8$n * 1000, # n/10 m2 -> plants/ha
+    yield=r8$root_yield * 1000,
     yield_moisture=100 - r8$root_dry_matter, # root_dry_matter is dry-matter %
-    fwy_storage=r8$root_yield*1000,
+    fwy_storage=r8$root_yield * 1000,
+    dmy_storage=r8$root_yield * 1000 * r8$root_dry_matter / 100,
+    fwy_leaves=r8$leaf_yield * 1000,
+    dmy_leaves=r8$leaf_yield * 1000 * r8$leaf_dry_matter / 100,
     yield_part="roots",
-    yield_isfresh=ifelse(is.na(r8$root_dry_matter), TRUE, NA),
-    root_K=r8$K,
-    root_Na=r8$Na,
-    root_N=r8$soluble_Nt,
-    sugar_content=r8$invert_sugar)
+    yield_isfresh=TRUE,
+    # K, Na, soluble_Nt are mmol/kg fresh matter -> mg/g dry matter
+    root_K=r8$K * 39.0983 / 1000 / (r8$root_dry_matter / 100),
+    root_Na=r8$Na * 22.9898 / 1000 / (r8$root_dry_matter / 100),
+    root_N=r8$soluble_Nt * 14.007 / 1000 / (r8$root_dry_matter / 100),
+    sugar_content=r8$sugar)
 
   ##soil attributes
   site <- data.frame(
@@ -118,7 +126,7 @@ notes <- "
     location=r4$site,
     year=r4$year,
     previous_crop=r4$precrop,
-    intercrops=r4$intercrop,
+    cover_crop=r4$intercrop,
     soil_N=r4$soil_mineral_N,
     depth_top=0,
     depth_bottom=r4$depth,
@@ -137,7 +145,7 @@ notes <- "
     year=sowing$year,
     variety=tolower(sowing$variety),
     planting_date=sowing$date,
-    plant_density=sowing$sowing_density)
+    seed_density=sowing$sowing_density)
   
   counts <- r5[r5$measure != "sowing", ]
   germ_agg <- aggregate(rate_emergence ~ site_no + site + year, data=counts, FUN=max, na.rm=TRUE)
@@ -190,17 +198,15 @@ notes <- "
     temp=(r9$min_temp + r9$max_temp) / 2,
     prec=r9$precipitation,
     srad=r9$glob_radiation*1000,
-    ETP=r9$ET_grass)
-  
+    ETo=r9$ET_grass)
+
 
   d$trial_id <- paste(d$location, d$year, sep = "_")
   
   d$on_farm <- TRUE #from the report
   d$is_survey <- FALSE
-  d$irrigated <- tolower(trimws(d$irrigated)) == "yes"    
+  d$irrigation_amount[!d$irrigated] <- 0
   d$geo_from_source <- TRUE # latitude and longitude from 2_site_information.csv
-  d$K_fertilizer <- as.numeric(NA)
-  d$P_fertilizer <- as.numeric(NA)
   d$yield_part <- "roots"
 
   ##quality fixes
@@ -250,9 +256,9 @@ notes <- "
   
   d$previous_crop <- crop_values[as.character(d$previous_crop)]
   
-  #intercrops
-  d$intercrops <- ifelse(d$intercrops == "phacelia","phacelia",
-    ifelse(d$intercrops == "oil radish","radish",NA))
+  #cover_crop (catch crop grown before sugar beet)
+  d$cover_crop <- ifelse(d$cover_crop == "phacelia","phacelia",
+    ifelse(d$cover_crop == "oil radish","radish",NA))
   
   #soil_texture
   soil_values <- c(

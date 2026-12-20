@@ -7,7 +7,7 @@ Yield in potato and sweetpotato in one cropping season along altitude gradients 
 "
   
   uri <- "doi:10.21223/FOZT2L"
-  group <- "varieties_potato"
+  group <- "varieties_other"
   ff  <- carobiner::get_data(uri, path, group)
   
 meta <- carobiner::get_metadata(uri, path, group, major=2, minor=1,

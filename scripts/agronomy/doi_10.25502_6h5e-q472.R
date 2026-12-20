@@ -7,19 +7,22 @@ carob_script <- function(path) {
 
 issues <- "
 	sector_ward is split on spaces into adm4, adm5, and location; verify GADM administrative names.
-	Verify whether hard-coded row_spacing (50 cm) and plant_spacing (25 cm) come from the N2Africa protocol.
-	Column renaming relies on positional column indices rather than column names.
+	Mineral fertilizer (TSP) and organic manure (farmyard manure) application rates are not recorded in data_table.csv; confirm rates from the N2Africa Uganda 2016 climbing bean + banana intercrop protocol.
+	Yield uses a fixed 36 m2 harvested plot area (6 m x 6 m) per protocol, though a few plots have non-standard width_of_harvested_plot or row_spacing values and one plot (SN=2, plot 4) records 30.01 kg (8,336 kg/ha).
 "
 
 notes <- "
+	Replaced positional column indexing with explicit raw column names.
+	Removed previously hard-coded P/K/Zn/B fertilizer and OM_amount treatments that belonged to a different N2Africa protocol; actual treatments in data_table.csv are banana pruning x bean variety x intercropping (sole vs banana intercrop).
 	Coordinates assigned from GeoNames lookup (geo_from_source = FALSE).
+	Not processed: banana mat counts, banana girths, shaded/unshaded net-plot subsamples, and previous-season survey columns.
 "
 
 	uri <- "doi:10.25502/6h5e-q472"
 	group <- "agronomy"
 	ff <- carobiner::get_data(uri, path, group)
-  
-	meta <- carobiner::get_metadata(uri,path,group,major=NA, minor=NA,
+
+	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
 		project="N2Africa",
 		publication=NA,
 		data_organization = "IITA;ICRAF;WUR",
@@ -28,229 +31,99 @@ notes <- "
 		carob_date="2023-08-06",
 		data_type="on-farm experiment",
 		response_vars= "yield",
-		treatment_vars="N_fertilizer;P_fertilizer;K_fertilizer;Zn_fertilizer;B_fertilizer"
+		treatment_vars="variety;intercrops;treatment"
 	)
-  
-	f <- ff[basename(ff) == "data_table.csv"] 
-	d <- read.csv(f)
 
-##RH this should not be done using column indices. There is no way to recover if the data changes
+	f <- ff[basename(ff) == "data_table.csv"]
+	r <- read.csv(f)
 
-  #change the columns names...********issue: the original names returns errors in columns selection**********  
-	colnames(d)[2] <- "trial_id"
-	colnames(d)[8:9] <- c("country","adm2")
-	colnames(d)[11:13] <- c("latitude","longitude","elevation")
-	colnames(d)[16:19] <- c("site","farm_size_ha","farm_size_unit","crop")
-	colnames(d)[28:29] <- c("fertilizer_type","OM_type")
-	colnames(d)[83:86] <- c("field_slop","farmer_perception_fertility","relative_fertility","drainage_level")
-	colnames(d)[92:109] <- c("previous_crop","other_previous_crop","fertilizer_type_previous_season",		"organic_fertilizer_previous_season",
-                          "inoculated_previous_season","area_harvested_previous_season","unit_area_harvested_previous_season",
-                          "yield_previous_season","unit_yield_previous_season","previous_crop_before_previous_season",
-                          "other_previous_crop_before_previous_season","fertilizer_type_before_previous_season",
-                          "OM_type_before_previous_season","inoculated_before_previous_season","area_harvested_before_previous_season",
-                          "unit_area_harvested_before_previous_season","yield_crop_before_previous_season",
-                          "unit_yield_crop_before_previous_season")
-  
-  colnames(d)[122:127] <- c("land_preparation_date","OM_application_date","planting_date",
-                          "fertilizer_application_date","frist_weeding_date","second_weeding_date")
-  colnames(d)[130:132] <- c("insecticide_application_date","drought_period_beginning_date","drought_period_end_date")
-  colnames(d)[136:139] <- c("pest_disease_date","flowering_date","maturity_date","harvest_date_date")
- 
+	# Build base farm-level data using explicit column names
+	loc_parts <- strsplit(trimws(gsub(",", " ", r$sector_ward)), "\\s+")
+	adm4 <- sapply(loc_parts, function(x) if (length(x) >= 1) carobiner::fix_name(x[1], "title") else NA_character_)
+	adm5 <- sapply(loc_parts, function(x) if (length(x) >= 2) carobiner::fix_name(x[2], "title") else NA_character_)
+	location <- sapply(loc_parts, function(x) if (length(x) >= 3) carobiner::fix_name(paste(x[3:length(x)], collapse = " "), "title") else NA_character_)
 
- #new dataframe for the selected columns that descrip the full experiment (without plots data) 
+	pdate <- ifelse(r$date_of_planting_whole_n2africa_field.date == "1-Jan-99", NA, r$date_of_planting_whole_n2africa_field.date)
+	hdate <- ifelse(r$date_of_final_harvest_whole_n2a_field.date == "1-Jan-99", NA, r$date_of_final_harvest_whole_n2a_field.date)
+	pdate <- as.character(as.Date(pdate, format = "%d-%b-%y"))
+	hdate <- as.character(as.Date(hdate, format = "%d-%b-%y"))
+	# planted 2016-10-12, harvested 2017-02-16 (year typo 2016 in raw data)
+	hdate[pdate == "2016-10-12" & hdate == "2016-02-16"] <- "2017-02-16"
 
-  d1 <- d[,c("SN", "trial_id","country","adm2","sector_ward","latitude","longitude","elevation",
-            "site","farm_size_ha","farm_size_unit","field_slop","drainage_level"
-            ,"crop", "fertilizer_type","OM_type","land_preparation_date",
-            "OM_application_date","planting_date", "fertilizer_application_date",
-            "frist_weeding_date","second_weeding_date", "insecticide_application_date",
-            "drought_period_beginning_date","drought_period_end_date", 
-            "pest_disease_date","flowering_date","maturity_date","harvest_date_date",
-            "severity_drought","severity_water_logging","severity_pests","severity_weeds",
-            "severity_disease", "type_of_pest","type_of_disease","type_of_weeds",
-            "previous_crop","other_previous_crop","fertilizer_type_previous_season",
-            "organic_fertilizer_previous_season","inoculated_previous_season",
-            "area_harvested_previous_season","unit_area_harvested_previous_season",
-            "yield_previous_season","unit_yield_previous_season",
-            "previous_crop_before_previous_season","other_previous_crop_before_previous_season",
-            "fertilizer_type_before_previous_season", "OM_type_before_previous_season",
-            "inoculated_before_previous_season","area_harvested_before_previous_season",
-            "unit_area_harvested_before_previous_season","yield_crop_before_previous_season",
-            "unit_yield_crop_before_previous_season","ownership_field",
-            "gender_of_farmer","farmer_perception_fertility","relative_fertility",
-            "treatment1","treatment2","treatment3","treatment4", "treatment5","treatment6")] 
-
- # add and correct location names and georeferance colunms
-  d1$adm1 <- "Western"
-   
-  d1[c('adm4', 'adm5', "location")] <- stringr::str_split_fixed(d1$sector_ward,' ',3)
-  d1$adm4 [d1$adm4=="Rutenga,"] <- "Rutenga"
-  d1$adm4 [d1$adm4=="Mpungu,"] <- "Mpungu"
-  
-  d1$adm5 [d1$adm5=="Katojo,"] <- "Katojo"
-  d1$adm5 [d1$adm5==",Muramba"] <- "Muramba"
-  d1$adm5 [d1$adm5=="Muramba,"] <- "Muramba"
-  d1$adm5 [d1$adm5=="muramba,"] <- "Muramba"
-  
-  d1$adm3 [d1$adm4=="Rutenga"] <- "Kinkizi East"
-  d1$adm3 [d1$adm4=="Mpungu"] <- "Kinkizi West"
-  
-  # converting the farm size to ha....#issue: the results of some rows are not correct!
-  d1$farm_size_ha[d1$farm_size_unit=="acre"] <- as.numeric(d1$farm_size_ha[d1$farm_size_unit=="acre"]*0.4) 
-  
-  #correct the crop name
-  d1$crop <- "climbing beans"
-  
-  #new columns for row & plant spacing
-  d1$row_spacing <- 50   
-  d1$plant_spacing <- 25
-  
-  #correction of "none" in 
-  d1$fertilizer_type_previous_season [d1$fertilizer_type_previous_season =="None"] <- NA
-  d1$OM_type_before_previous_season [d1$OM_type_before_previous_season=="none"] <- NA
-  d1$drought_period_beginning_date[d1$drought_period_beginning_date=='1-Jan-99'] <- NA
-  d1$drought_period_end_date[d1$drought_period_end_date=='1-Jan-99'] <- NA
-  d1$fertilizer_application_date[d1$fertilizer_application_date=='1-Jan-99'] <- NA
-  d1$flowering_date[d1$flowering_date=='1-Jan-99'] <- NA
-  d1$harvest_date_date[d1$harvest_date_date=='1-Jan-99'] <- NA
-  d1$maturity_date[d1$maturity_date=='1-Jan-99'] <- NA 
-  d1$OM_application_date[d1$OM_application_date=='1-Jan-99'] <- NA
-  d1$pest_disease_date[d1$pest_disease_date=='1-Jan-99'] <- NA
-  d1$planting_date[d1$planting_date=='1-Jan-99'] <- NA
-  d1$land_preparation_date [d1$land_preparation_date =='1-Jan-99'] <- NA
-  d1$second_weeding_date [d1$second_weeding_date =='1-Jan-99'] <- NA
-  d1$frist_weeding_date[d1$frist_weeding_date =='1-Jan-99'] <- NA
-  d1$insecticide_application_date[d1$insecticide_application_date=='1-Jan-99'] <- NA
-  
-  
-  #reshape d1 to stack the six treatments in one colunm
-  
-  d2 <- d1[,c("SN", "trial_id","country","adm1","adm2","adm3","adm4","adm5",
-            "location","latitude","longitude","elevation",
-            "site","farm_size_ha","field_slop","drainage_level",
-            "crop", "fertilizer_type","OM_type","land_preparation_date",
-            "OM_application_date","planting_date", "fertilizer_application_date",
-            "row_spacing","plant_spacing","frist_weeding_date","second_weeding_date", 
-            "insecticide_application_date","drought_period_beginning_date",
-            "drought_period_end_date", "pest_disease_date","flowering_date",
-            "maturity_date","harvest_date_date", "severity_drought",
-            "severity_water_logging","severity_pests","severity_weeds",
-            "severity_disease", "type_of_pest","type_of_disease","type_of_weeds",
-            "previous_crop","other_previous_crop","fertilizer_type_previous_season",
-            "organic_fertilizer_previous_season","inoculated_previous_season",
-            "area_harvested_previous_season","unit_area_harvested_previous_season",
-            "yield_previous_season","unit_yield_previous_season",
-            "previous_crop_before_previous_season","other_previous_crop_before_previous_season",
-            "fertilizer_type_before_previous_season", "OM_type_before_previous_season",
-            "inoculated_before_previous_season","area_harvested_before_previous_season",
-            "unit_area_harvested_before_previous_season","yield_crop_before_previous_season",
-            "unit_yield_crop_before_previous_season","ownership_field",
-            "gender_of_farmer","farmer_perception_fertility","relative_fertility",
-            "treatment1","treatment2","treatment3","treatment4", "treatment5","treatment6")]
-  
-  
-  d3 <- data.frame(d2[1:64], stack(d2[65:ncol(d2)]))
-  colnames(d3)[65:66] <- c("treatments","treatments_code")
-
- 	d3$variety <- "Nabe12c"
-	tr125 <- c("treatment1", "treatment2", "treatment5")
-	d3$variety [d3$treatments_code %in% tr125] <- "Kabweseri" 
-	d3$variety [d3$SN==1 & d3$treatments_code %in% tr125] <- "Nabe12c"
-	d3$variety [d3$SN==1 & (d3$treatments_code %in% c("treatment3", "treatment4", "treatment6"))] <- "Mubano;Kabweseri"
-	d3$variety [(d3$SN %in% c(2,6,10,12)) & (d3$treatments_code %in% tr125)] <- "Mubano;Kabweseri"
-
-  
-  #collecting grain yield per plots and converting it to yield per hectar for each treatment
-	dy <- data.frame(
-		yield_plot1 = d$grain_weight_crop_1_plot_1.kg,
-		yield_plot2 = d$grain_weight_crop_1_plot_2.kg,
-		yield_plot3 = d$grain_weight_crop_1_plot_3.kg,
-		yield_plot4 = d$grain_weight_crop_1_plot_4.kg,
-		yield_plot5 = d$grain_weight_crop_1_plot_5.kg,
-		yield_plot6 = d$grain_weight_crop_1_plot_6.kg
+	dis <- carobiner::replace_values(trimws(r$type_of_disease),
+		c("Angular leaf spot", "Anthracnose", "Anthracnose, angular leaf spot",
+		  "Bean common mosaic virus", "Hall bright, angular leaf spot",
+		  "Hallow blight ,angular leaf spot, anthracnose"),
+		c("angular leaf spot", "anthracnose", "anthracnose;angular leaf spot",
+		  "bean common mosaic virus", "halo blight;angular leaf spot",
+		  "halo blight;angular leaf spot;anthracnose")
 	)
-	# reference reports the area of the plot is 36 meter square
-	d3$yield <- stack(dy)$values * (10000 / 36)
-  
-  # # EGB: Fixing and adding
-	  d3$on_farm <- TRUE
-	  d3$is_survey <- FALSE
-	  d3$variety_type <- "climbing"
-	  d3$yield_part <- "seed"
-	  # Add dates
-		d3$planting_date <- as.character(as.Date(as.character(d3$planting_date), format = "%d-%b-%y"))
-		d3$harvest_date <- as.character(as.Date(as.character(d3$harvest_date_date), format = "%d-%b-%y"))
-		# planted 2016-10-12, harvested 2017-02-16 (year typo 2016 in raw data)
-		d3$harvest_date[d3$planting_date == "2016-10-12" & d3$harvest_date == "2016-02-16"] <- "2017-02-16"
 
-## do not compute new variables at this point of processing.
-#	  d3$flowering <- as.integer(difftime(as.Date(as.character(d3$flowering_date), format = "%d-%b-%y"),
- #                                     as.Date(as.character(d3$planting_date), format = "%Y-%m-%d"),
-#                                      units = "days"))
-#  d3$maturity <- as.integer(difftime(as.Date(as.character(d3$maturity_date), format = "%d-%b-%y"),
-#                                     as.Date(as.character(d3$planting_date), format = "%Y-%m-%d"),
-#                                     units = "days"))
-#  d3$maturity <- ifelse(d3$maturity < 0, 365 + d3$maturity, d3$maturity) # Due to negative erroneous values (?)
-#  d3$harvest <- as.integer(difftime(as.Date(as.character(d3$harvest_date_date), format = "%d-%b-%y"),
-#                                    as.Date(as.character(d3$planting_date), format = "%Y-%m-%d"),
-#                                    units = "days"))
-#  d3$harvest <- ifelse(d3$harvest < 0, 365 + d3$harvest, d3$harvest) # Due to negative erroneous values (?)
-  # Add treatments and fertilizers
-  d3$treatment <- NA
-  d3$treatment[d3$treatments_code %in% c("treatment1", "treatment2")] <- "N0P0K0"
-  d3$N_fertilizer <- 0
-  d3$P_fertilizer <- 0
-  # Following protocol and P content in TSP
-  d3$P_fertilizer[d3$treatments_code %in% c("treatment3","treatment4","treatment5","treatment6")] <- 10 * 0.1923 
-  d3$K_fertilizer <- 0
-  # Following protocol and K content in KCl
-  d3$K_fertilizer[d3$treatments_code %in% c("treatment4","treatment5","treatment6")] <- 30 * 0.498 
-  d3$Zn_fertilizer <- 0
-  # Following protocol and Zn content in ZnSO4
-  d3$Zn_fertilizer[d3$treatments_code %in% c("treatment5","treatment6")] <- 5 * 0.365 
-  d3$B_fertilizer <- 0
-  # Following protocol and K content in Borax
-  d3$B_fertilizer[d3$treatments_code %in% c("treatment5","treatment6")] <- 5 * 0.11 
-  d3$treatment[d3$treatments_code %in% c("treatment3")] <- paste0("N0", "P", round(d3$P_fertilizer[d3$treatments_code %in% c("treatment4")], 0), "K0")
-  d3$treatment[d3$treatments_code %in% c("treatment4", "treatment5", "treatment6")] <- 
-		paste0("N0", "P", round(d3$P_fertilizer[d3$treatments_code %in% c("treatment4", "treatment5", "treatment6")], 0), "K", round(d3$K_fertilizer[d3$treatments_code %in% c("treatment4", "treatment5", "treatment6")], 0))
-  # # EGB: Process OM
-  d3$OM_used <- TRUE
-  d3$OM_used[d3$treatments_code == "treatment1"] <- FALSE # Assumed to be control in protocol
-  d3$OM_type <- NA
-  d3$OM_type[d3$treatments_code != "treatment1"] <- "farmyard manure"
-  d3$OM_amount[d3$treatments_code != "treatment1"] <- 2 * 1000 # According to protocol
+	d0 <- data.frame(
+		SN = r$SN,
+		trial_id = as.character(r$id),
+		country = "Uganda",
+		adm1 = "Western",
+		adm2 = r$lga_district_woreda,
+		adm3 = ifelse(adm4 == "Rutenga", "Kinkizi East", ifelse(adm4 == "Mpungu", "Kinkizi West", NA_character_)),
+		adm4 = adm4,
+		adm5 = adm5,
+		location = location,
+		elevation = r$gps_homestead_device_altitude.m,
+		previous_crop = r$crop_1_previous_season,
+		planting_date = pdate,
+		harvest_date = hdate,
+		fertilizer_type = r$type_mineral_fertilizer_experiment,
+		OM_used = r$type_organic_fertilizer_experiment == "farmyard_manure",
+		OM_type = ifelse(r$type_organic_fertilizer_experiment == "farmyard_manure", "farmyard manure", NA_character_),
+		disease = dis,
+		local_var = carobiner::fix_name(r$local_variety_name),
+		improved_var = carobiner::fix_name(r$improved_variety_name)
+	)
 
-  d3$diseases <- d3$type_of_disease
-  
-  d4 <- d3[,c("trial_id", "on_farm", "is_survey",
-              "country", "adm1", "adm2", "adm3", "adm4", "adm5", "location", "site", "elevation",
-              "crop", "variety", "variety_type", "previous_crop",
-              "planting_date", "harvest_date",
-              "treatment", "fertilizer_type", "N_fertilizer", "P_fertilizer", "K_fertilizer", "Zn_fertilizer", "B_fertilizer",
-              "OM_used", "OM_type", "OM_amount", "diseases",
-              "yield", "yield_part", "row_spacing", "plant_spacing")]
-  
-  # # EGB: Improved georeferencing
-  s <- data.frame(adm1 = c("Western", "Western"),
-                  adm2 = c("Kanungu", "Kanungu"),
-                  adm4 = c("Mpungu", "Rutenga"),
-                  latitude = c(-0.99308, -0.99617),
-                  longitude = c(29.72256, 29.84895),
-                  geo_from_source = FALSE)
-  d5 <- merge(d4, s, by = c("adm1", "adm2", "adm4"), all.x=TRUE)
-  d5$country <- "Uganda"
-  d5$crop <- "common bean"
-  
-  d5 <- d5[!is.na(d5$yield), ]
- 
-	d5$irrigated <- NA
- 
-	d5$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d5$yield_moisture <- as.numeric(NA) #needs to be checked
+	# Stack the 6 plots per farm
+	lst <- lapply(1:6, function(i) {
+		tr <- r[[paste0("treatment", i)]]
+		gw <- r[[paste0("grain_weight_crop_1_plot_", i, ".kg")]]
+		rs <- r[[paste0("row_spacing_crop_1_plot_", i, ".cm")]]
+		di <- d0
+		di$plot_id <- as.character(i)
+		di$treatment <- tr
+		di$intercrops <- ifelse(grepl("^sole_", tr), "none", ifelse(tr == "not_planted", NA_character_, "banana"))
+		di$variety <- ifelse(grepl("local_variety", tr), di$local_var,
+			ifelse(grepl("improved_variety", tr), di$improved_var, NA_character_))
+		di$row_spacing <- rs
+		# reference protocol plot area is 36 m2 (6 m x 6 m)
+		di$yield <- gw * (10000 / 36)
+		di
+	})
+	d <- do.call(rbind, lst)
 
-  carobiner::write_files (meta, d5, path=path, issues=issues, notes=notes)
-  
+	d$variety <- carobiner::replace_values(d$variety,
+		c("Mubano / kabweseri", "Mubano/kabweseri", "Nabe 12c"),
+		c("Mubano;Kabweseri", "Mubano;Kabweseri", "Nabe12c")
+	)
+
+	s <- data.frame(
+		adm1 = c("Western", "Western"),
+		adm2 = c("Kanungu", "Kanungu"),
+		adm4 = c("Mpungu", "Rutenga"),
+		latitude = c(-0.99308, -0.99617),
+		longitude = c(29.72256, 29.84895),
+		geo_from_source = FALSE
+	)
+	d <- merge(d, s, by = c("adm1", "adm2", "adm4"), all.x = TRUE, sort = FALSE)
+
+	d$on_farm <- TRUE
+	d$is_survey <- FALSE
+	d$crop <- "common bean"
+	d$variety_type <- "climbing"
+	d$yield_part <- "seed"
+	d$SN <- d$local_var <- d$improved_var <- NULL
+
+	d <- d[!is.na(d$yield), ]
+
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 
 # # EGB: Georeferencing

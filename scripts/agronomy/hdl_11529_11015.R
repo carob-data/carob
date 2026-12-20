@@ -11,6 +11,12 @@ Nutrient Ommission Trials (NOT's) conducted  in two zones (West Showa and Jimma)
 
 issues <- "
 	P and K rates (40) have no oxide conversion check; Ca, Mg, Zn, and B rates (10, 10, 5, 5) have no cited source.
+	Farm Code 3 reports TN (%) = 1.118 (soil_N_total = 11,180 mg/kg) with OC = 1.4%, likely a 10x decimal error for 0.1118% in Pre_soil sample analysis; kept as reported.
+"
+
+notes <- "
+	Fixed cob_density to use Cobs (Number of Cobs/18m2) instead of Crop Stand, and used exact 10000/18 scaling factor.
+	Mapped P (ppm) or mg/kg soil in Pre_soil sample analysis to extractable soil_P (range 3.9-189.7 mg/kg) rather than soil_P_total, and standardized borax -> Borax.
 "
 
 	uri <- "hdl:11529/11015"
@@ -49,18 +55,20 @@ issues <- "
 	  }
 	}
 	
+	cobs_col <- grep("^Cobs", names(r1), value = TRUE)[1]
 	d1 <- data.frame(
 		country = "Ethiopia",
-		crop= "maize",
+		crop = "maize",
 		code = r1$Code,
 		location = r1$Location,
 		site = r1$District,
 		elevation = r1$`Altitude (m.a.s.l)`,
 		treatment = r1$Treatment,
-		fwy_total = r1$`Biomass Weight (kg/18m2)` * 556,
+		fwy_total = r1$`Biomass Weight (kg/18m2)` * (10000 / 18),
 		yield_moisture = r1$`Grain moisture content(%)`,
-		plant_density = r1$`Crop Stand (Number/18m2)` * 556,
-		cob_density = r1$`Crop Stand (Number/18m2)` * 556,
+		yield_isfresh = FALSE,
+		plant_density = r1$`Crop Stand (Number/18m2)` * (10000 / 18),
+		cob_density = r1[[cobs_col]] * (10000 / 18),
 		yield_part = "grain",
 		yield = r1$`Grain Yield (kg/ha)`
 	)
@@ -93,7 +101,7 @@ issues <- "
 	d1$Mg_fertilizer[i] <- 10
 	d1$Zn_fertilizer[i] <- 5
 	d1$B_fertilizer[i] <- 5
-	d1$fertilizer_type[i] <- paste0(d1$fertilizer_type[i], ";gypsum;MgSO4;ZnSO4;borax")
+	d1$fertilizer_type[i] <- paste0(d1$fertilizer_type[i], ";gypsum;MgSO4;ZnSO4;Borax")
 	d1$fertilizer_type <- gsub("^;",  "", d1$fertilizer_type)
 	d1$fertilizer_type[d1$fertilizer_type == ""] <- "none"
 
@@ -102,11 +110,11 @@ issues <- "
 		depth_top = 0,
 		depth_bottom = 20,
 		soil_pH = r2$pH,
-		soil_N_total = r2$`TN (%)`*10000,
-		soil_P_total = r2$`P (ppm) or  mg/kg soil)`,
+		soil_N_total = r2$`TN (%)` * 10000,
+		soil_P = r2$`P (ppm) or  mg/kg soil)`,
 		soil_SOC = r2$`OC (%)`,
 		soil_K = r2$`K (mg/kg soil)`
-	) 
+	)
 	  
 	d <- merge(d1, d2, by = "code", all.x=TRUE)
 
@@ -121,6 +129,6 @@ issues <- "
 	d$code <- NULL
 	d$geo_from_source <- FALSE
 
-	carobiner::write_files(path, meta, d, issues=issues)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 

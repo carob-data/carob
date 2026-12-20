@@ -21,6 +21,8 @@ issues <- "
 "
 
 notes <- "
+	Fixed fertilizer_used to exact match Fertilizer == 'Fert' (previous grepl('Fert', ...) matched 'NoFert' as TRUE).
+	Mapped cassava storage root yield to fwy_storage instead of fwy_roots; stored 0-10 cm and 10-20 cm soil profile layers in partly-wide long format with depth_top/depth_bottom and soil_N_total.
 	Missing coordinates (Makurdi, Otobi) and DMS-entered Umudike coordinates replaced from lookup (geo_from_source = FALSE); valid source coordinates kept for other sites.
 "
 
@@ -65,12 +67,12 @@ notes <- "
 	   rep = r1$Rep,
 	   land_prep_method = ifelse(grepl("Ridge", r1$Tillage), "ridge tillage", "reduced tillage"),
 	   crop_system = r1$cropSystem,
-	   fertilizer_used= grepl("Fert", r1$Fertilizer) ,
+	   fertilizer_used = r1$Fertilizer == "Fert",
 	   variety = r1$Variety,
-	   plant_density = r1$plantsm2*10000,
-	   fwy_roots = r1$YLDOKfr_kgm2*10000,
-	   yield = r1$YLDOKfr_kgm2*10000,
-	   fwy_stems = r1$mstemfr_kgm2*10000,
+	   plant_density = r1$plantsm2 * 10000,
+	   fwy_storage = r1$YLDOKfr_kgm2 * 10000,
+	   yield = r1$YLDOKfr_kgm2 * 10000,
+	   fwy_stems = r1$mstemfr_kgm2 * 10000,
 	   latitude = r1$Lat,
 	   longitude = r1$Long,
 	   planting_date = as.character(as.Date(r1$Date_Planted_Cas, "%m/%d/%Y")),
@@ -81,8 +83,8 @@ notes <- "
 	   soil_pH1 = r1$pH_d20,
 	   soil_SOC = r1$OC_d10,
 	   soil_SOC1 = r1$OC_d20,
-	   soil_N = r1$N_d10*10000,
-	   soil_N1 = r1$N_d20*10000,
+	   soil_N_total = r1$N_d10 * 10000,
+	   soil_N_total1 = r1$N_d20 * 10000,
 	   soil_P = r1$P_d10,
 	   soil_P1 = r1$P_d20,
 	   soil_Ca_exch = r1$Ca_d10,
@@ -94,10 +96,8 @@ notes <- "
 	   on_farm = TRUE, 
 	   is_survey = FALSE, 
 	   yield_part = "roots", 
-	   yield_moisture = as.numeric(NA), 
 	   yield_isfresh = TRUE,
-	   irrigated = NA, 
-	   geo_from_source= TRUE
+	   geo_from_source = TRUE
 	)
 
 	### second season
@@ -110,12 +110,12 @@ notes <- "
 	   rep = r2$Rep,
 	   land_prep_method = ifelse(grepl("Ridge", r2$Tillage), "ridge tillage", "reduced tillage"),
 	   crop_system = r2$cropSystem,
-	   fertilizer_used= grepl("Fert", r2$Fertilizer) ,
+	   fertilizer_used = r2$Fertilizer == "Fert",
 	   variety = r2$Variety,
-	   plant_density = r2$Plantsm2*10000,
-	   fwy_roots = r2$Yldokfr_Kgm2*10000,
-	   yield = r2$Yldokfr_Kgm2*10000,
-	   fwy_stems = r2$Mstemfr_Kgm2*10000,
+	   plant_density = r2$Plantsm2 * 10000,
+	   fwy_storage = r2$Yldokfr_Kgm2 * 10000,
+	   yield = r2$Yldokfr_Kgm2 * 10000,
+	   fwy_stems = r2$Mstemfr_Kgm2 * 10000,
 	   latitude = r2$Lat,
 	   longitude = r2$Long,
 	   planting_date = as.character(as.Date(r2$Date_Planted_Cas, "%m/%d/%Y")),
@@ -125,10 +125,8 @@ notes <- "
 	   on_farm = TRUE, 
 	   is_survey = FALSE, 
 	   yield_part = "roots", 
-	   yield_moisture = as.numeric(NA), 
 	   yield_isfresh = TRUE,
-	   irrigated = NA, 
-	   geo_from_source= TRUE
+	   geo_from_source = TRUE
 	)
 	
 	#### join d1 and d2
@@ -157,23 +155,38 @@ notes <- "
    d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- ifelse(d$fertilizer_used, NA_real_, 0)
    
    
-	### Record soil in long format based on depth
-	
-   soil_var <- d[, grepl("soil|record_id", names(d))]
-	var <- names(d)[grep("soil", names(d))]
-   
-	dsoil <- reshape(soil_var, varying = var, v.names = "value",
-	                 timevar = "step",
-	                  direction = "long" )
-	dsoil$depth <- c(rep(c(10, 20), time= 7))[dsoil$step]
-	dsoil$variable <- c("soil_pH", "soil_pH", "soil_SOC", "soil_SOC", "soil_N", "soil_N", "soil_P","soil_P", "soil_Ca_exch", "soil_Ca_exch", "soil_Mg_exch", "soil_Mg_exch", "soil_K_exch", "soil_K_exch")[dsoil$step]
-   
-	dsoil <- dsoil[!is.na(dsoil$value),]
-	dsoil$id <- dsoil$step <- NULL
- 	
-	d <- d[, !grepl("soil", names(d))]
-	
-carobiner::write_files(path, meta, d, long = dsoil, issues=issues, notes=notes)
+	### Record soil in partly-wide long format (0-10 cm and 10-20 cm)
+	s10 <- data.frame(
+		record_id = d$record_id,
+		depth_top = 0,
+		depth_bottom = 10,
+		soil_pH = d$soil_pH,
+		soil_SOC = d$soil_SOC,
+		soil_N_total = d$soil_N_total,
+		soil_P = d$soil_P,
+		soil_Ca_exch = d$soil_Ca_exch,
+		soil_Mg_exch = d$soil_Mg_exch,
+		soil_K_exch = d$soil_K_exch
+	)
+	s20 <- data.frame(
+		record_id = d$record_id,
+		depth_top = 10,
+		depth_bottom = 20,
+		soil_pH = d$soil_pH1,
+		soil_SOC = d$soil_SOC1,
+		soil_N_total = d$soil_N_total1,
+		soil_P = d$soil_P1,
+		soil_Ca_exch = d$soil_Ca1_exch,
+		soil_Mg_exch = d$soil_Mg1_exch,
+		soil_K_exch = d$soil_K1_exch
+	)
+	dsoil <- rbind(s10, s20)
+	svals <- c("soil_pH", "soil_SOC", "soil_N_total", "soil_P", "soil_Ca_exch", "soil_Mg_exch", "soil_K_exch")
+	dsoil <- dsoil[rowSums(!is.na(dsoil[, svals])) > 0, ]
+
+	d <- d[, !grepl("^soil_", names(d))]
+
+	carobiner::write_files(path, meta, d, long = dsoil, issues=issues, notes=notes)
 
 }
 

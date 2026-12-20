@@ -1,6 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## NEW VALUES
+# previous_crop: cornsalad (Valerianella locusta, corn salad / lamb's lettuce grown for seed in Canterbury, NZ)
+
 carob_script <- function(path) {
 
 "
@@ -11,19 +14,14 @@ Data organised in the AgMIP/ICASA field-experiment template (v3.2) by the Founda
 and Plant & Food Research. Includes final harvest components, in-season growth records and daily weather.
 "
 
-issues <- "
-	1. Only NZ_AgMIP_dataset.xlsx is read. The .txt files are display-rounded exports of the same
-	   sheets (verified cell by cell) and are ignored.
-	2. Harvest_events: Wakanui treatments (FARwak2016-2018) are coded \"FARlee201x...\" in TREAT_ID;
-	   corrected to \"FARwak201x...\" to match Treatments/Planting_events/Plots.
-	3. Obs_crop_daily_plots: two PLTID errors -- \"FARlee2014100..4..405\" (missing \"F\") and plot 310 in
-	   FARwak2018 labelled EM150 although Plots sheet says LM150. Time records are therefore linked to
-	   plots by trial + plot number (EID + PLOTno), not by PLTID/TREAT_ID.
-	4. Obs_crop_summary_means and Obs_crop_daily_means are treatment means of the plot sheets and are
-	   not used (except phenology dates, which exist only at treatment level). Daily_means also holds
-	   leaf area per leaf rank (LAL1D-LAL19D, <10 values each) that is not in the plot sheet -- dropped.
-	5. Soil profile values are partly defaults/estimates (Comments sheet: pH set to 7 and C:N to 10 when
-	   missing; SOC estimated from SOM). Soil chemistry is therefore not included; only texture.
+notes <- "
+	Only NZ_AgMIP_dataset.xlsx is read; the .txt files are display-rounded exports of the same sheets.
+	Harvest_events: Wakanui treatments (FARwak2016-2018) are coded FARlee201x in TREAT_ID; corrected to FARwak201x to match Treatments/Planting_events/Plots.
+	Obs_crop_daily_plots: linked to plots by trial + plot number (EID + PLOTno) due to two PLTID/TREAT_ID typos in the daily sheet.
+	dmy_total and dmy_stems are stored only in long (both in-season and final-harvest records) to avoid duplicating variables between wide and long tables.
+	Soil profile chemistry is omitted because Comments sheet indicates default/estimated values (pH=7, C:N=10); only soil_texture is kept.
+	Weather srad converted from MJ/m2/d to kJ/m2/d (* 1000) and vapr from kPa to hPa (* 10).
+	Not processed: Obs_crop_summary_means / Obs_crop_daily_means (treatment means except phenology dates), leaf area per leaf rank (LAL1D-LAL19D), P_fertilizer, K_fertilizer.
 "
 
 	uri <- "doi:10.7910/DVN/XA4VA2"
@@ -31,14 +29,14 @@ issues <- "
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=0,
-		authors = "Craigie, Rob; Brown, Hamish; George, Mike, McCloy, Bede, O'Hara, Mark", # NZ_AgMIP_Persons.txt
-        data_organization = "FAR; PFR; NZA; PMAS-AAUR", # NZ_AgMIP_Institutions.txt
+		authors = "Craigie, Rob; Brown, Hamish; George, Mike; McCloy, Bede; O'Hara, Mark", # NZ_AgMIP_Persons.txt
+		data_organization = "FAR; PFR; NZA; PMAS-AAUR", # NZ_AgMIP_Institutions.txt
 		publication = NA,
 		project = "AgMIP",
 		design = "split plot; 4 replicates",
 		data_type = "experiment",
 		treatment_vars = "planting_date;plant_density",
-		response_vars = "yield;dmy_total",
+		response_vars = "yield",
 		carob_contributor = "Mitchelle Njukuya",
 		carob_date = "2026-10-19",
 		carob_completion = 60,
@@ -57,7 +55,7 @@ issues <- "
 	r7 <- carobiner::read.excel(f, sheet = "Obs_crop_summary_plots", skip = 2)
 	r8 <- carobiner::read.excel(f, sheet = "Fertilizer_events", skip = 2)
 	r9 <- carobiner::read.excel(f, sheet = "Irrigation_events", skip = 2)
-	r10 <- suppressWarnings(carobiner::read.excel(f, sheet = "Obs_crop_daily_plots", skip = 2))
+	r10 <- carobiner::read.excel(f, sheet = "Obs_crop_daily_plots", skip = 2, col_types = "text")
 	r11 <- carobiner::read.excel(f, sheet = "Weather_stations", skip = 2)
 	r12 <- carobiner::read.excel(f, sheet = "Weather_daily", skip = 2)
 
@@ -75,11 +73,10 @@ issues <- "
 		yield_part = "grain",
 		yield_moisture = 0,
 		yield_isfresh = FALSE,
-		dmy_total = r7$CWAM,
-		dmy_stems = r7$SWAM,
 		dmy_leaves = r7$LWAM,
-		harvest_index = r7$HIAM
-		#grain_weight = r7$GWGM   # mg/grain == g/1000 grains
+		harvest_index = r7$HIAM,
+		cwam_ = r7$CWAM,
+		swam_ = r7$SWAM
 	)
 
 	## treatment information
@@ -138,7 +135,6 @@ issues <- "
 		)
 	})
 	d <- merge(d, do.call(rbind, fs), by = "trial_id", all.x = TRUE)
-	d$P_fertilizer <- d$K_fertilizer <- NA
 
 	#irrigation (experiment level)
 	r9$IDATE <- as.Date(r9$IDATE)
@@ -159,18 +155,31 @@ issues <- "
 	d$TREAT_ID <- NULL
 	d$record_id <- seq_len(nrow(d))
 
-	#in-season time records (plot level)
+	#in-season + final-harvest time records (plot level)
 	key_d <- paste(d$trial_id, d$plot_id)
-	key_x <- paste(r10$EID, r10$PLOTno)        # ISSUE 4
+	key_x <- paste(r10$EID, r10$PLOTno)
 	tr <- data.frame(
 		record_id = d$record_id[match(key_x, key_d)],
-		date = as.character(as.Date(r10$date)),
-		dmy_total = r10$CWAD,
-		dmy_stems = r10$SWAD,
+		date = as.character(as.Date(as.numeric(r10$date), origin = "1899-12-30")),
+		dmy_total = as.numeric(r10$CWAD),
+		dmy_stems = as.numeric(r10$SWAD),
 		LAI = as.numeric(r10$LAID),
-		NDVI = r10$NDVI
+		NDVI = as.numeric(r10$NDVI)
 	)
-	tr <- tr[rowSums(!is.na(tr[, -(1:2)])) > 0, ]   # drop dates with only unmapped variables (ISSUE 7)
+	tr <- tr[rowSums(!is.na(tr[, -(1:2)])) > 0, ]
+	# Add final-harvest CWAM/SWAM for any plot whose harvest_date is not already in daily observations
+	tr_h <- data.frame(
+		record_id = d$record_id,
+		date = d$harvest_date,
+		dmy_total = d$cwam_,
+		dmy_stems = d$swam_,
+		LAI = NA_real_,
+		NDVI = NA_real_
+	)
+	tr_h <- tr_h[!(paste(tr_h$record_id, tr_h$date) %in% paste(tr$record_id, tr$date)), ]
+	tr_h <- tr_h[rowSums(!is.na(tr_h[, c("dmy_total", "dmy_stems")])) > 0, ]
+	tr <- rbind(tr, tr_h)
+	d$cwam_ <- d$swam_ <- NULL
 
 	#weather
 	wid <- substr(r12$WST_DATASET, 1, 6)
@@ -181,15 +190,15 @@ issues <- "
 		latitude = r11$WST_LAT[i],
 		elevation = r11$WST_ELEV[i],
 		date = as.character(as.Date(r12$W_DATE)),
-		srad = r12$SRAD,        # MJ/m2/d
+		srad = r12$SRAD * 1000, # MJ/m2/d -> kJ/m2/d
 		tmax = r12$TMAX,
 		tmin = r12$TMIN,
 		prec = r12$RAIN,        # mm/d
-		vapr = r12$VPRSD,       # kPa
+		vapr = r12$VPRSD * 10,  # kPa -> hPa
 		wspd = r12$WIND / 86.4  # km/d -> m/s
 	)
   
 	wth <- unique(wth)
 	
-	carobiner::write_files(path, meta, d, long = tr, wth = wth, issues=issues)
+	carobiner::write_files(path, meta, d, long = tr, wth = wth, notes=notes)
 }
