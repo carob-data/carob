@@ -14,7 +14,9 @@ Data was collected at two field locations in the Netherlands: on the clayey soil
 
 
 notes <- "
-	We process only files with useful information for carob
+	Switched tissue N, P, K from digest-extract ppm columns to tissue percentage columns (leaves_%_* and tubers_%_*, * 10 -> mg/g); set zero readings where NPK_leaves_DW == 0 (no live leaf sample) to NA.
+	Weather ETo reaches 10.3 mm/day on hot summer days (slightly above terminag's 10 mm/day bound); kept as reported.
+	Not processed: Groundwaterlevel.xlsx, Penetrologger.xlsx, Photosynthesis.xlsx, Reflection.xlsx, Waterpotential.xlsx.
 "
 
 	uri <- "doi:10.7910/DVN/1LC6W7"
@@ -98,12 +100,13 @@ notes <- "
 		                ifelse(grepl("N2", r3b$Nitrogen) & !grepl("Premiere", r3b$Cultivar), 265, 0)))) ,
 		irrigated = r3b$Irrigation,
 		treatment = r3b$Treatment,
-		leaf_N = r3b$leaves_ppm_N, # values are already on the mg/g scale; do not divide by 1000
-		leaf_P = r3b$leaves_ppm_P/1000,
-		leaf_K = r3b$leaves_ppm_K/1000,
-		tuber_N = r3b$tubers_ppm_N/1000,
-		tuber_P = r3b$tubers_ppm_P/1000,
-		tuber_K = r3b$tubers_ppm_K/1000
+		# use tissue percentage columns (% * 10 -> mg/g); zero values where NPK_leaves_DW == 0 are missing samples
+		leaf_N = ifelse(!is.na(r3b$NPK_leaves_DW) & r3b$NPK_leaves_DW == 0, NA_real_, as.numeric(r3b$`leaves_%_N-tot.`) * 10),
+		leaf_P = ifelse(!is.na(r3b$NPK_leaves_DW) & r3b$NPK_leaves_DW == 0, NA_real_, as.numeric(r3b$`leaves_%_P-tot.`) * 10),
+		leaf_K = ifelse(!is.na(r3b$NPK_leaves_DW) & r3b$NPK_leaves_DW == 0, NA_real_, as.numeric(r3b$`leaves_%_K-tot.`) * 10),
+		tuber_N = as.numeric(r3b$`tubers_%_N-tot.`) * 10,
+		tuber_P = as.numeric(r3b$`tubers_%_P-tot.`) * 10,
+		tuber_K = as.numeric(r3b$`tubers_%_K-tot.`) * 10
 	)
 
 ## process yield data

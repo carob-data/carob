@@ -13,8 +13,9 @@ This zipped folder contains the code and datasets used for an experiment conduct
 
 
 notes <- "
-	Impact of four planting dates, seeding rates, and nitrogen application rates on rye cover crop performance.
-	Cotton and peanut grown in rotation following the rye cover crop.
+	Impact of four planting dates, seeding rates, and nitrogen application rates on rye cover crop performance, with cotton and groundnut (peanut) grown in rotation following rye.
+	Fixed residue_C and residue_N conversion (% * 10 -> mg/g, previously /100), mapped peanut to groundnut (yield_part = pod), and set Alabama cash-crop season to summer.
+	Missing: yield_moisture, P_fertilizer, K_fertilizer (not reported in source files).
 "
 
 
@@ -24,14 +25,13 @@ notes <- "
 
 
 	meta <- carobiner::get_metadata(uri, path, group, major=7, minor=NA,
-		data_organization = "USDA-ARS; AUB", # 
+		data_organization = "USDA-ARS;AUB",
 		publication = "doi:10.1002/agj2.21418",
 		project = NA,
 		design = "RCBD",
 		data_type = "experiment",
 		treatment_vars = "cover_crop;crop_rotation;N_fertilizer;planting_date",
 		response_vars = "yield;dmy_total",
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-10-15",
 		carob_completion = 80,	
@@ -67,8 +67,8 @@ notes <- "
 	  N_fertilizer = r1$n_rate,
 	  harvest_date = as.character(r1$biomass_date),
 	  dmy_total = r1$dm_kgha,
-	  residue_C = r1$pct_C/100, # mg/g
-	  residue_N = r1$pct_N/100,
+	  residue_C = r1$pct_C * 10, # % -> mg/g
+	  residue_N = r1$pct_N * 10, # % -> mg/g
 	  seed_cost = r1$seed_cost_ac/0.405,
 	  planting_cost = r1$plant_cost_ac/0.405,
 	  fertilizer_cost = r1$fert_cost_ac/0.405,
@@ -107,10 +107,10 @@ notes <- "
 	  residue_prevcrop = r1$dm_kgha,
 	  yield = as.numeric(gsub("NA", NA, ifelse(is.na(r1$peanut_kgha), r1$cotton_kgha, r1$peanut_kgha))),
 	  cover_crop = "rye",
-	  season = "kharif",
+	  season = "summer",
 	  N_fertilizer = 0,
-	  yield_part = ifelse(grepl("cotton", r1$crop), "lint", "grain"),
-	  crop_rotation = ifelse(grepl("cotton", r1$crop), "cotton;rhizoma peanut", "rhizoma peanut;cotton")
+	  yield_part = ifelse(grepl("cotton", r1$crop), "lint", "pod"),
+	  crop_rotation = ifelse(grepl("cotton", r1$crop), "cotton;groundnut", "groundnut;cotton")
 	  
 	)
 	
@@ -125,7 +125,7 @@ notes <- "
 	d2 <- merge(d21, d22, by = c("year", "crop"), all.x = TRUE)
 	
   d <- carobiner::bindr(d1, d2)
-	d$crop <- gsub("peanut", "rhizoma peanut", d$crop)
+	d$crop <- gsub("peanut", "groundnut", d$crop)
 
 	
 	## process soil SOC data 
@@ -170,17 +170,14 @@ notes <- "
 	
 	
 	d$is_survey <- FALSE
-	d$on_farm <- TRUE
-	d$yield_moisture <- NA
+	d$on_farm <- FALSE
 	d$yield_isfresh <- NA
 	d$country <- "United States"
 	d$geo_from_source <- TRUE
 	d$latitude <- 31.35667
 	d$longitude <- -85.32333
 	d$irrigated <- !is.na(d$irrigation_amount)
-	d$K_fertilizer <- d$P_fertilizer <- as.numeric(NA)
-	
-	
-	carobiner::write_files(path, meta, d, wth = dw, long = ds)
+
+	carobiner::write_files(path, meta, d, wth = dw, long = ds, notes=notes)
 }
 
