@@ -27,19 +27,19 @@ Raw data for Nibouche et al. 2019 Crop Protection Erianthus arundinaceus as a tr
 The aim of this study was to determine the efficiency of using Erianthus arundinaceus as a trap crop to control Chilo sacchariphagus in sugarcane in commercial field conditions and to assess the susceptibility of Erianthus arundinaceus to three major sugarcane diseases: smut, leaf-scald and gumming. The raw data presented here were collected in Reunion (1) in a three-year field trial and (2) in three on-station trials.
 "
 
-	issues <- "
+issues <- "
 	Exact farm/station coordinates absent; La Mare station used (author should refine).
 	Leaf-scald variable docx copies gumming wording; mapped to disease = leaf scald.
 	Gumming/leaf-scald observation years absent from CSVs; smut has cropping season.
 	Leaf damage and stalk damage are on-farm PTC; disease screens are on-station.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_moisture, yield_part, irrigated, N_fertilizer, P_fertilizer,
 	Missing: K_fertilizer, planting_date, harvest_date.
 	Nibouche et al. 2019 (Crop Protection 124: 104877), Réunion. Stalk-level and
 	repeated disease assessments are in long; plot-level summaries in d.
-	"
+"
 
 	uri <- "doi:10.18167/DVN1/WQQI0X"
 	group <- "pest_disease"

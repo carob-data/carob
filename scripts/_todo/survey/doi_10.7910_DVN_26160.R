@@ -13,7 +13,7 @@ CPWF-IFAD Landscape Management in Laos
 This farm household survey is an activity under the socio-economic component of the project entitled 'Managing Rice Landscapes in the Marginal Uplands for Household Food Security and Environmental Sustainability'. The objective of the project is to improve food security of farming households in the marginal highlands through more efficient production over the rice landscape. The socio-economic component focuses on analyzing how various component technologies contribute to improving farmers' livelihoods. Specific objectives are: a)  to describe and understand existing farm practices and livelihoods in the marginal uplands; b) to identify possible points of intervention for improving productivity and food security and initiating income growth and c) to serves as a baseline for future impact assessment.
 "
 
-	issues <- "
+issues <- "
 	No coordinates. Georeference villages Silalek (Xiengngen district) and Fay (Pak Ou district), Luang Prabang province. Check adm2 spellings against GADM.
 	Rice production may be paddy or milled; not stated.
 	Upland records 2001-2005; fertilizer only merged to 2005 rice records. Lowland plots with DS (dry season) are few (17).
@@ -22,9 +22,9 @@ This farm household survey is an activity under the socio-economic component of 
 	Not processed: Asset, Changes & Problems, Consumption, Credit, Crop disposal, Farm practices, Food security, HHInfo (head age/sex/ethnicity), Income, Landhold (tenure, irrigation source), Landuse-Garden, Landuse-Others, Nonrice (costs), Rice input RLabor, input costs.
 	write_files: missing coordinates; invalid crop \"job's tears\" and fertilizer_type \"16-20-0\" (not in terminag); NA yield where Prod is empty (many upland history records).
 	The \"Wealth\" sheet of Code description.xls lists household head names (personal data); not used.
-	"
+"
 
-	notes <- "
+notes <- "
 	Household-head characteristics are from the household module matched by survey household ID.
 	CPWF-IFAD baseline household survey (2006), Luang Prabang, Laos; districts Xiengngen (village Silalek) and Pak Ou (village Fay), ~150 farmers.
 	Sheets are \"Excel forms\" with several header rows; short variable names are in the last header row.
@@ -36,7 +36,7 @@ This farm household survey is an activity under the socio-economic component of 
 	16-20-0 taken as N-P2O5-K2O grade; P = P2O5 / 2.29.
 	Missing: Unreported: irrigated.
 	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, CPWF-IFAD landscape management in Laos. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26160"
 	group <- "survey"

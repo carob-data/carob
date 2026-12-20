@@ -9,13 +9,13 @@ Dataset for: Integrated management of late blight on potato
 Integrated management of late blight on potato
 "
 
-	issues <- "
+issues <- "
 	Coordinates from GeoNames links in 4296_Localities.xlsx; UoN may be Kabete field station (~9 km west of campus GeoNames 6533921).
 	Only marketable tuber yield (MTYA) is reported; stored in both yield_marketable and yield.
 	UoN has two 2011 trials (YEAR 2011a/2011b); both planting_date = \"2011\", season = \"long rains\", kept separate in trial_id.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: harvest_date, irrigated, on_farm, yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer
 	Multi-site potato late blight management trials in Kenya (Koibatek, Limuru, Njabini, University of Nairobi), 2010-2014.
 	Ten varieties x three fungicide regimes (Control, Metalaxyl + Mancozeb, Phosphonate).
@@ -23,7 +23,7 @@ Integrated management of late blight on potato
 	RLB is a variety-level resistance class, mapped to variety_traits (not plot-level severity).
 	Not processed: 4296_Data.xlsx Data sheet: Disease_Pressure, Pressure, Disease_reduction, Relative_to_Asante, Yield_increase_relative_to_control (derived).
 	Not processed: Calculate_Efficacy and results sheets: derived efficacy and susceptibility summaries.
-	"
+"
 
 	uri <- "doi:10.21223/6RV436"
 	group <- "pest_disease"

@@ -17,12 +17,12 @@ Socio-Economic Evaluation of Hybrid Rice Cultivation in the Philippines
 To estimate yield and profitability of gains in the cultivation of hybrids compared to inbreds.
 "
 
-	issues <- "
+issues <- "
 	Metadata gives collection in 2005–2006. Project details labels both cropping seasons 2005.
 	Verify barangay coordinate uncertainty against survey parcel locations if available.
-	"
+"
 
-	notes <- "
+notes <- "
 	325 cost-and-return records for 128 households. RECNO identifies the household.
 	Codes and units follow the Costs & Return and Household variables sheets of the XLS codebook.
 	All six locations use approximate barangay points from PhilAtlas.
@@ -34,7 +34,7 @@ To estimate yield and profitability of gains in the cultivation of hybrids compa
 	Not processed: Household income components and other household variables without standardized equivalents.
 	Not processed: Household information (roster), Farmer's perception and hybrid seed availability are separate survey modules.
 	Not processed: Utilization.xlsx has parcel records without a parcel key in costs and return.xlsx.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26246"
 	group <- "survey"

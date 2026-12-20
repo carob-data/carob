@@ -13,20 +13,20 @@ Characterization of weed communities of vegetable crops in Mauritius in 2019 wit
 Abundance scale notation 1-9. This dataset covers 69 plant surveys for 131 weed species.
 "
 
-	issues <- "
+issues <- "
 	Title/DOC/Facteurs say 2020; repository abstract says 2019; year set from data (2020).
 	Town-center coordinates (3 km uncertainty); author should refine plot points.
 	Two cultivated plots (MAU-PAY-04, -05) lack Culture_origine; crop set to unknown.
 	Five genus-level Floristique codes mapped to *SS codes in Donnees origine.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_part, yield_moisture, planting_date, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer
 	69 vegetable/border weed surveys in Mauritius (2020), Smart Agriculture Project.
 	Intercrops split from multi-crop Culture_origine; 1-9 abundance -> % cover per DOC.
 	Not processed: Auteur, survey sequence n, Type_culture (all maraichage), Climat (all tropical-humide).
 	Not processed: FLO/FAC/PA-FLO/DOC .txt exports (duplicates).
-	"
+"
 
 	uri <- "doi:10.18167/DVN1/MWLOQ0"
 	group <- "pest_disease"

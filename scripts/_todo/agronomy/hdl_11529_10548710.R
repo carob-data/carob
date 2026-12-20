@@ -9,14 +9,14 @@ Maize experiment with increasing rates of nitrogen to develop a calibration for 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Edo. México.
 "
 
-	notes <- "
+notes <- "
 	Maize N-rate trials for GreenSeeker calibration in Edo. Mexico (plus Huamantla, Tlaxcala); approximate municipality centroids imputed.
 	Yield is kg/ha at 14% moisture; P2O5, TSP, SSP, DAP, and KCl converted to elemental P and K; daily weather stored in wth.
 	Texcoco 2012 conservation agriculture mapped to reduced tillage; Tejupilgo matched to Tejupilco; 2015 two-day planting range left NA.
 	Non-numeric NDVI cells (one period and two date strings) dropped from long table; 2014 \"41780 after rain fed\" stored as rainfed.
 	MISSING: harvest_date (not reported in workbooks).
 	NOT PROCESSED: map sheets and phenology stage names.
-	"
+"
 
 	uri <- "hdl:11529/10548710"
 	group <- "agronomy"

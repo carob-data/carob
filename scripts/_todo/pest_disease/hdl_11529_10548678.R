@@ -15,21 +15,21 @@ Evaluation of herbicides for weed control in beans in El Batán, México (2017)
 Effectiveness of 10 herbicides were compared during 2017 in El Batán, México. The results will be used to make recommendations to maize farmers for weed control.
 "
 
-	issues <- "
+issues <- "
 	Protocol BV101-17-C-Bean.docx lists 10 treatments (incl. 3 Pivot doses and Basagran), but yield workbook only has treatments 1-7 (14 plots).
 	Exact planting date unreported; planting_date=\"2017\" (harvest 2017-09-18, maturity 94-97 DAE imply mid-June emergence).
 	Herbicide doses in the protocol are product rates (g or mL/ha), not kg a.i./ha; kept in herbicide_product_dose.
 	Repository abstract says \"recommendations to maize farmers\" but title, protocol, and data are for common bean.
-	"
+"
 
-	notes <- "
+notes <- "
 	Herbicide efficacy trial in rainfed common bean (cv. Pinto Saltillo) at CIMMYT El Batan (Lote J9), Mexico, 2017 (protocol BV101-17-C-Bean.docx).
 	RCBD with 2 replicates on narrow permanent beds (0.75 m); 25 kg N/ha urea, 40 kg P2O5/ha TSP, 1 kg/ha borax (~0.12 kg B/ha); 50 kg/ha seed (150,000 seeds/ha).
 	Coordinates estimated for CIMMYT El Batan research station (Texcoco, Mexico).
 	No weed-count or weed-biomass workbooks are bundled with this dataset (unlike the maize/wheat companion trials).
 	Not processed: DAT-BV107-17-Yield_Bean.xlsx (Calculations): Grains/m2, DaysGrain, GrainRateA, GrainRateB, KernelRate (derived yield-component and grain-filling rates).
 	Not processed: Protocol treatments 8-10 (Pivot 400, Pivot 300, Basagran): absent from the yield workbook.
-	"
+"
 
 	uri <- "hdl:11529/10548678"
 	group <- "pest_disease"

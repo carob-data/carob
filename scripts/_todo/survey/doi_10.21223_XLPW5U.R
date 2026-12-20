@@ -9,16 +9,16 @@ Dataset for: Farmer agroecological knowledge - CA3561
 This dataset included information on 83 farmers' agroecological knowledge in  Phu Tho Phu Yen and Tay Ninh (CA3561).
 "
 
-	issues <- "
+issues <- "
 	The dataset geographic coverage does not name a country, and the tables do not either.
 	No latitude or longitude.
 	Cassava area questions do not state a unit.
 	missing variables: country, latitude, longitude
 	unknown variables: npk_basal_kg_ha_, npk_second_kg_ha_, urea_second_kg_ha_, cassava_harvest_t_
 	out of bounds: P_fertilizer (0, 750)
-	"
+"
 
-	notes <- "
+notes <- "
 	Farmer agroecological-knowledge survey. The dictionary codes province as 1 Phu Tho, 2 Phu Yen, and 3 Tay Ninh, and sex as 1 male and 2 female.
 	Q26FERTILIZERN is kg of N per hectare. Q26FERTILIZERP is kg of P per hectare. NPK and urea questions are kg of product per hectare, not elemental K.
 	Q27TOTALHARVEST is tonnes of cassava in the previous season, not tonnes per hectare. The dictionary missing code for that question is 99.
@@ -27,7 +27,7 @@ This dataset included information on 83 farmers' agroecological knowledge in  Ph
 	Not processed: Q26 product rates other than the N, P, NPK, and urea items named above are not in the file.
 	Not processed: 02_CA3561 dictionary: the definitions used above.
 	Not processed: 02_CA3561_datadictionary_of_farmer_agroecological_knowledge.xlsx: documentation or a codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/XLPW5U"
 	group <- "survey"

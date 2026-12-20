@@ -13,15 +13,15 @@ N2Africa is to contribute to increasing biological nitrogen fixation and product
 The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries.
 "
 
-	issues <- "
+issues <- "
 	Deposit title/metadata say Ghana, whereas microdata are Sud-Kivu, DRC; confirm deposit was not swapped.
 	Coarse 0.1-degree source GPS places 29 border households (Mumosho, Nyangezi, Birava) slightly inside Rwanda/Burundi.
 	Two farmland values are extreme (80.9 and 2175 ha); kept as reported.
 	Thirty slash-harvest rows have mismatched crop and harvest counts; their yields are set to NA.
 	No associated publication DOI is given in the deposit.
-	"
+"
 
-	notes <- "
+notes <- "
 	Deposit title says Ghana, but all 300 households are in Sud-Kivu, DRC (two mislabeled Rwanda).
 	Intercropped fields with slash-separated crops and harvests are split into one row per crop.
 	Sixteen positive Sud-Kivu latitudes (2.2-2.8) are sign-flipped to negative; 40 missing/corrupt GPS use site centroids.
@@ -34,7 +34,7 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	Not processed: d_crop_production_use.csv: farm-level aggregate production and sales (parallel to plot harvests).
 	Not processed: e_changes_*.csv, e_legumes_produced_4_years_ago.csv: four-year recall of land/yield changes and processing.
 	Not processed: f_nutrition_1.csv to f_nutrition_4.csv: monthly food availability, dish frequencies, and ingredients.
-	"
+"
 
 	uri <- "doi:10.25502/8pgw-td42"
 	group <- "survey"

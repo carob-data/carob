@@ -16,14 +16,14 @@ Distribution and impact of the predatory mite Typhlodromalus aripo on cassava gr
 Biological control of Mononychellus tanajoa.
 "
 
-	issues <- "
+issues <- "
 	Genotype \"I090521\" appears twice at every location and sampling time (30 plants each) with two different fixed Hairiness scores (2 vs 4), indicating one of the two entries is likely a mislabeled genotype (12 genotypes total per site, 360 plants per site-time). Both entries are kept distinct via plot_id and leaf_hairiness.
 	CGM_Sev (observed 2-4) and Hairiness (observed 2-4) scales are not defined in the data dictionary (likely standard IITA 1-5 scales).
 	At Bambui, Foumbot, and Meyomessala, two different MAP ages (3MAP with 9MAP or 6MAP) were both recorded in January 2017, indicating two planting cohorts at those sites; planting dates are not reported.
 	Meyomessala January 6MAP has only 200 rows (7 genotypes, with 20 plants for I071026) instead of 360.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
 	Multi-location cassava trial across 7 sites in Cameroon (dry season 2016-2017; October 2016 and January 2017) evaluating cassava green mite (Mononychellus tanajoa) abundance/severity and presence of the predatory mite Typhlodromalus aripo across 12 genotype entries (3 blocks x 10 plants per entry).
 	Wide table d has one row per trial cohort x genotype entry (distinguishing the two I090521 hairiness levels) x block; long table dd preserves all 4,520 individual plant-level observations linked by record_id without aggregation.
@@ -33,7 +33,7 @@ Biological control of Mononychellus tanajoa.
 	Not processed: cgm-data.csv: T_aripo_perc (redundant helper column = T_aripo * 100 / 30, i.e., 0 or 3.3333%).
 	Not processed: cgm-data.csv: Taripo_30plants (redundant summary = sum of T_aripo_perc across the 30 plants of each genotype entry, recorded only on row 1 of each 30-plant group).
 	Not processed: data-dictionary.csv: codebook only.
-	"
+"
 
 	uri <- "doi:10.25502/xdsh-hd67/d"
 	group <- "pest_disease"

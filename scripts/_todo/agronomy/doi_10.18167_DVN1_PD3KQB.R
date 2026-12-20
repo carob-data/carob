@@ -33,12 +33,12 @@ Assessing the impact of agroforestry trees species on microclimate, fiber qualit
 This dataset describes how different tree species (monospecific vs. mixed) influence microclimate regulation, soil properties, crop productivity, and fiber quality. It includes microclimatic, agronomic, and fiber quality data collected under and outside the tree canopy across different parkland models. This dataset is part of the [DeSIRA INNOVACC](https://capacity4dev.europa.eu/info/innovacc-cameroun_en) Project.
 "
 
-	issues <- "
+issues <- "
 	In Mixed parkland cotton 2023, some emergence_date values precede sowing_date (e.g. 2023-06-10 vs 2023-06-14); kept as recorded.
 	fertilisation_levels contains site names in Faidherbia maize and uncoded integers in Mixed cotton; N/P/K_fertilizer omitted.
 "
 
-	notes <- "
+notes <- "
 	Agroforestry parkland study (DeSIRA INNOVACC, 2023-2024) on maize and cotton at Langui, Djiddé, and Bamé, northern Cameroon.
 	Coordinates, elevation, soil type/texture, tree density, and maize-cotton rotation are from site_description.csv; plots sampled at 0.5r, 2.5r, 5r.
 	Faidherbia maize 2023 total_biomass_kg_ha is in t/ha (1.46-13.14) and multiplied by 1000; cotton Density_at_harvest converted plants/m2 to plants/ha.

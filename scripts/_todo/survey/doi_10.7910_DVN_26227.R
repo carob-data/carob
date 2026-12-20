@@ -17,7 +17,7 @@ A Survey on Livelihood System of Rural Household in the Philippines
 The study examines the changes in the livelihood of the rural household that comprises data on household's basic information, migration, landholdings, costs and return of rice production, sources of income, borrowing, lending, assets holding, decision making in farming, calamity and accident and the coping mechanism, Integrated Pest Management (IPM), formal and informal relationship with different agencies/institutions, and about trust and sociability.
 "
 
-	issues <- "
+issues <- "
 	No coordinates. Village codes 1-3 are not documented (the manual only names Pandan, Dingle, Iloilo, here assumed to be code 4); probably the TIDP villages (Tubuan, Gabaldon, Signe), see doi:10.7910/DVN/26294. Kept as village_code_.
 	Season codes (SSN 1, 2, 3) are not documented: season not mapped (season_code_).
 	N/P/K rates not computed: NP and NPK nutrient totals would need the product grades (16-20-0 and 14-14-14 are the most common FRTYPE entries, but others are listed).
@@ -28,9 +28,9 @@ The study examines the changes in the livelihood of the rural household that com
 	Extreme values not removed: yield up to 57.6 t/ha and seed rate up to 5333 kg/ha on small parcels.
 	write_files: no coordinates; out of bounds seed_rate; high rice yield; NA yield.
 	Unmapped: all other modules (HUCAP, ASSETS, BORROW, LENDNG, EMPINC1-4, INCHMSTD, INCLDMCH, IPM, LABMDYS, PRODISP, MKTCRP, LIVESTK, TRUST, ...).
-	"
+"
 
-	notes <- "
+notes <- "
 	Household-head characteristics are from the household module matched by survey household ID.
 	IRRI/FASID/TODAI survey on the livelihood system of rural households in the Philippines, 2000-01 (Laguna, Nueva Ecija and Iloilo provinces).
 	Codes from \"Coding Manual LIVELIHOOD Phils_2000-01.docx\".
@@ -64,7 +64,7 @@ The study examines the changes in the livelihood of the rural household that com
 	Not processed: RENTOUT.xls: not read. sheet All: Filename:    RENTOUT. Observation records are missing from d until this file is standardized.
 	Not processed: ROLES.xls: not read. sheet All: Filename:  ROLES. Observation records are missing from d until this file is standardized.
 	Not processed: STRUCTR.xls: not read. sheet All: Filename : STRUCTR. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26227"
 	group <- "survey"

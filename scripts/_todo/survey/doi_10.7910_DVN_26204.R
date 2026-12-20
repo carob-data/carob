@@ -16,7 +16,7 @@ carob_script <- function(path) {
 
 a)  Understand the operation of the Bangladesh rural household economy;  b) Analyze the drivers of change in income distribution and poverty;  c)  Prepare technical background papers to facilitating policy dialogues under the project 'Poverty Elimination Through Rice Research Assistance (PETRRA)' in Bangladesh;  d) Assess the impact of rice research on poverty reduction in Bangladesh using the Sustainable Livelihood Framework; and  e)  Estimating parameters on the determinants of rural household incomes for use in poverty mapping for Bangladesh."
 
-	issues <- "
+issues <- "
 	No coordinates; 62 villages (location) and upazila/zila need georeferencing; upazila/union spellings not checked against GADM.
 	Crop year/season dates not given; planting_date not set.
 	Cost & return records cannot be linked to a specific Parcel_2000 parcel (no parcel id); kept as separate rows without yield. The value of main product (prdr, Tk) is mapped to crop_value; no quantity.
@@ -27,9 +27,9 @@ a)  Understand the operation of the Bangladesh rural household economy;  b) Anal
 	Pest type codes (ptyp) mapped to labels in pest_species_; dmg mapped to stress (pests, flood, drought, hail, other).
 	Unmapped: HHDataY2000 parts 1-5 (household aggregates, income), MemDemog_2000 (members), StockExp_2000 (storage, food, expenses); household background columns.
 	write_files: no coordinates; season \"aus\" not in vocabulary; yield NA for cost_return rows and NA yield_part; extreme yields on very small parcels (vegetable, sugarcane > 100 t/ha); seed_rate up to 11 t/ha (probably potato seed tubers or a small-area typo) and N_fertilizer up to 874 kg/ha left as is, check.
-	"
+"
 
-	notes <- "
+notes <- "
 	Head age, sex and cultivated land come from the household workbook keyed by sample ID.
 	IRRI/BIDS \"Livelihood Systems in Bangladesh\" panel, 2000 round (62 villages; sam#87 links to the 1987 households).
 	Parcel_2000.xls and CostRet_2000.xls are Excel 2.1 (BIFF2) worksheets, read via carobiner::read.excel() BIFF2 fallback.
@@ -44,7 +44,7 @@ a)  Understand the operation of the Bangladesh rural household economy;  b) Anal
 	Not processed: HHDataY2000.xls_part4.xls: not read. sheet HHDataY2000.xls_part4: sample, survey, sam#87, splithh, village, union, upazila, Ecosystem, zila, hyvinfo, ao_know, ao_vilv, .... Observation records are missing from d until this file is standardized.
 	Not processed: HHDataY2000.xls_part5.xls: not read. sheet HHDataY2000.xls_part5 (of 2): Filename:    HHDataY2000_part 5. Observation records are missing from d until this file is standardized.
 	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Livelihood Systems in Bangladesh --for each year of study and the panel households created for all the years of study. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26204"
 	group <- "survey"

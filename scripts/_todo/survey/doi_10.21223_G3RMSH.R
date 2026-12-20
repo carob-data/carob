@@ -9,14 +9,14 @@ Dataset for: Linea de base de Conocimientos, Actitudes y Prácticas (CAP) sobre 
 Through a gender-responsive pilot intervention, the project Anemia Zero is contributing to improve food security, nutrition, gender equality, and empowerment in potato-based production systems in high Andean regions of Peru (Curgos and Julcan Districts, Province Sanchez Carrion, Department of La Libertad) and to scale agricultural and nutrition innovations in coordination with the social protection programs (SPP) Juntos and Cuna Mas (both overseen by the Ministry of Development and Social Inclusion (MIDIS), as well as with other stakeholders. This survey was conducted between October 10th and December 21st, 2020 to measure current knowledge, attitude and practices corresponding to Anemia among 242 potato producing households (142 households from the intervention group and 100 households from the control group. The survey presented 75 questions divided in the following sections: (1) Informed consent (2 questions), (A) Socioeconomic information from both parents and children (21 questions), (B) knowledge, attitude and practices corresponding to Anemia (31 questions), (C) crop production aspects (20 questions).
 "
 
-	issues <- "
+issues <- "
 	No GPS coordinates. Communities need georeferencing.
 	Seed quantity has no unit in the column name, so it is not a seed rate.
 	A repeated header cell (the column name itself) in the hectare and tonne columns is treated as missing.
 	write_files: missing carob_contributor, latitude, longitude. NA detected: yield, yield_part.
-	"
+"
 
-	notes <- "
+notes <- "
 	Baseline CAP survey of  potato-producing households in Curgos and Julcan, Sanchez Carrion, La Libertad, Peru, 10 October to 21 December 2020. Country Peru is the geographic coverage. Department, province, district, and community are columns.
 	Up to three potato varieties are recorded per household. P61.Has, P67.Has, and P73a Has are hectares. P62a, P68a, and P74a are tonnes harvested. Yield (kg/ha) is tonnes / hectares * 1000 when both numbers are present. Each variety is its own row.
 	Grupo is the survey arm (intervention or control). It is kept as treatment.
@@ -24,7 +24,7 @@ Through a gender-responsive pilot intervention, the project Anemia Zero is contr
 	Not processed: Seed amount columns and the tonne columns for sale, consumption, and seed of each variety. Harvest tonnes are the yield.
 	Not processed: The total cropped-area question, because the column mixes a quantity and a unit.
 	Not processed: 02_DataDictionary_CAP Anemia - La Libertad 2021 - Linea de Base v3.xlsx: documentation or a codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/G3RMSH"
 	group <- "survey"

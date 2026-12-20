@@ -17,16 +17,16 @@ Cotton farms and practices of insecticide sprays in Hebei, China, 15 years after
 Data on a sample of cotton farms in Hebei province, out of which a sub-sample was followed about farmers' practices in chemical sprays to control cotton pests
 "
 
-	issues <- "
+issues <- "
 	Maximum seedcotton yield is 5250 kg/ha, above the cotton check; kept as reported.
 	Two farms (312, 313) report own_mu > total_mu; kept as reported.
 	Six farms report cotton variety area exceeding total_mu; kept as reported.
 	One spray record (farm 617) lacks a spraying date; kept with NA date in long.
 	labour_mu_cost is 10 RMB/mu (150 CNY/ha) for all 264 farms; kept as reported.
 	16 villages could not be geocoded; coordinates fall back to GADM adm3 centroids.
-	"
+"
 
-	notes <- "
+notes <- "
 	264 cotton farms in Hebei, China (2011); 93 tracked for chemical sprays (long).
 	Units converted from List_variables: 1 Chinese pound = 0.5 kg, 1 mu = 1/15 ha.
 	Chinese admin, village, variety, education, and spray target strings translated to English.
@@ -35,7 +35,7 @@ Data on a sample of cotton farms in Hebei province, out of which a sub-sample wa
 	Not processed: Farmers_opinions_evol.xlsx (except disease_important?) and Opinions_pest_change.xlsx: qualitative opinions.
 	Not processed: Farm_families.xlsx member-level off-farm work and residency columns.
 	Not processed: Cot_var_used.xlsx seed quality and price satisfaction opinion columns.
-	"
+"
 
 	uri <- "doi:10.18167/DVN1/LWJOZQ"
 	group <- "survey"

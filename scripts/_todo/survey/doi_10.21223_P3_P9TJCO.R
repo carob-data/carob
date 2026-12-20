@@ -13,14 +13,14 @@ Dataset for: GROWING Baseline Survey (2022/2023)
 This dataset presents baseline data collected by GROWING, which is being implemented in Northern Ghana by the International Potato Centre (CIP) and CARE International. The baseline data was collected in November 2022 and February 2023. The primary purpose of the dataset is to establish pre-intervention reference conditions for the project's key intervention areas. The project was designed to implement integrated interventions, including agriculture, nutrition, women's empowerment, marketing, financial inclusion, agro-processing, and small livestock rearing. Therefore, the baseline questionnaire was developed with a focus on the project's key performance indicators (KPIs) drawn from this implementation sector. The main purpose of the baseline data collection was to establish pre-intervention conditions for project participants, serve as a benchmark for annual performance monitoring and a point of comparison for longitudinal impact assessment.
 "
 
-	issues <- "
+issues <- "
 	No coordinates and no yield in this crop-detail table.
 	get_data warns that GROWING Baseline Data - nopii.rar could not be extracted (an archive entry is marked as a directory). The dta tables were already on disk.
 	write_files: ; geo_from_source, latitude, longitude.
 	write_files: unknown variables: plot_size_recorded_, plot_unit_.
-	"
+"
 
-	notes <- "
+notes <- "
 	Crop rows are C02bs_m015_1_Crops_Details_Table_nopii.dta.
 	Country Ghana is in the dataset description.
 	Plot size is crop_plot_size_r with crop_unit_r. Hectares, acres (times 0.404685642), and square meters (divided by 10000) are stored as field_size. Other unit text is not converted.
@@ -43,7 +43,7 @@ This dataset presents baseline data collected by GROWING, which is being impleme
 	Not processed: C06bs_Nutritional knowledge_nopii.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
 	Not processed: GROWING Household Survey Questionnaire Dictionary.xlsx: documentation or a codebook, not an observation table.
 	Not processed: GROWING Pro-WEAI Survey Questionnaire Dictionary.xlsx: documentation or a codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/P3/P9TJCO"
 	group <- "survey"

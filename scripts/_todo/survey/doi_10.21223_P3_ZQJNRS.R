@@ -10,12 +10,12 @@ The Marando Bora (MB) project was implemented by the International Potato Center
 The Marando Bora endline survey was conducted from January to March 2013. The objective was to understand dietary diversity of households and children between six(6) to 24 months of age; production and marketing of sweetpotatoes and other crops; vines diffusion and access to quality planting materials; farmers' knowledge about sweetpotato production including diseases, vines conservation, and sweetpotato storage methods; labour-use; membership to farmer associations, access to credit, and access to information; households' food security status, knowledge about vitamin A; nutritional knowledge and dietary habits; frequency of consumption of vitamin A foods; farmers' attitudes and perceptions about sweetpotatoes in general and OFSP in particular; sweetpotato varietal preferences; household's exposure to shocks; and household's asset endowment.
 "
 
-	issues <- "
+issues <- "
 	No coordinates.
 	write_files: missing variables: latitude, longitude.
-	"
+"
 
-	notes <- "
+notes <- "
 	Marando Bora endline, January-March 2013, plus three interviews dated 2012. Country is Tanzania from geographicCoverage and from the abstract (Lake Zone, Tanzania).
 	Region, district, ward, and village are the value labels. There is no latitude or longitude. The elevation column runs from 81 to 1589 and is stored as meters. One record is 81.
 	Household size is the number of resident people.
@@ -72,7 +72,7 @@ The Marando Bora endline survey was conducted from January to March 2013. The ob
 	Not processed: mbend_pg9_HH_gaveout_sold_vines.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
 	Not processed: mbend_pg9_vine_diffusion.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
 	Not processed: mbend_questionnaire.xlsx: design, layout, or protocol sheet, not plot or survey records.
-	"
+"
 
 	uri <- "doi:10.21223/P3/ZQJNRS"
 	group <- "survey"

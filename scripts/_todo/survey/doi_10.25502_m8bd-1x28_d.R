@@ -16,15 +16,15 @@ BD Nepal Household processed survey 2023 CIMMYT
 Dataset processed of a household level survey to describe the main farm characteritics, production and resources allocation in Surkhet (Gurbhakot) and Khotang (Tuwachung) districts, collected between March -June 2023.
 "
 
-	issues <- "
+issues <- "
 	HH_gender has 0/1 values while the codebook states male 1 and female 2; sex omitted rather than guessed.
 	Extreme yields (mango up to 629 t/ha, banana up to 283 t/ha, rice up to 79 t/ha) reflect tiny/rounded areas; kept as reported.
 	Yield is annual rather than seasonal; seasonal areas (mon_*, sum_*, win_*) were not expanded to avoid double-counting yield.
 	OM_used and fertilizer_used are household-level rather than crop-specific; 3 Khotang border points fall in Okhaldhunga in GADM.
 	doi:10.25502/xmy5-mx73/d contains the same 413 Surkhet households as this dataset; avoid combining both.
-	"
+"
 
-	notes <- "
+notes <- "
 	820 farm households in Khotang (407) and Surkhet (413), Nepal (Mar-Jun 2023); 390 trailing blank CSV rows omitted.
 	Reshaped to household x crop where annual area (su_*, ha) or yield (yield_*, Mg/ha) > 0; yield = Mg/ha * 1000.
 	adm1-adm3 follow GADM v4.1 (East/Sagarmatha/Khotang and Mid-Western/Bheri/Surkhet); post-2017 municipality kept separately.
@@ -35,7 +35,7 @@ Dataset processed of a household level survey to describe the main farm characte
 	Not processed: Whole-household input totals (chemfert_inp, manure_inp, seed_inp, pest_inp; not crop-specific per-ha rates).
 	Not processed: Homestead, fodder, livestock products, mechanization indices, labour/gender, food security, climate perception, and TAPE modules.
 	Not processed: data_dictionary.csv: codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.25502/m8bd-1x28/d"
 	group <- "survey"

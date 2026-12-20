@@ -15,13 +15,13 @@ Dataset for: Continuous Storage Root Formation and Bulking in Sweetpotato
 The data set for the 'Continuous Storage Root Formation and Bulking in sweetpotato ' Gates Open Research paper has on-station plant breeding trials conducted at Namulonge and Serere in Wakiso and Serere districts respectively between 2016 and 2017 leading to an original research article. The on-station data are in Excel format for Sweetpotato Breeding Protocol (manual) http://www.sweetpotatoknowledge.org/). The on-station data on Continuous storage root formation and bulking scores, root numbers, vegetative growth data, and root weight from plots over 4 harvesting times used to estimate growth overtime and compute root yield, and biomass yield was the basis for the article. The pdf file has details on background information, site description, materials and methods, analysis, results and discussion, and relevant tables and illustrations. Supporting raw data and analysis tables include spreadsheets for singles harvests (at 90, 120, 150 and 180 Days after planting), the combined data sheet for all seasons and locations, and its respective analysis tables, summary means and breeding value estimations.
 "
 
-	issues <- "
+issues <- "
 	Coordinates are approximate research station locations (geo_from_source = FALSE).
 	Commercial/non-commercial root weights are kg/plot without plot area, so not converted to kg/ha.
 	SRY reaches about 112 t/ha; left as recorded.
-	"
+"
 
-	notes <- "
+notes <- "
 	On-station sweetpotato bulking trials at Namulonge (Wakiso) and Serere, Uganda; seasons 2017A/2017B.
 	HT 1-4 map to harvest at 90/120/150/180 DAP from workbook structure; SRY and VY are t/ha.
 	Variety names from material list; entry code kept when the list has no name.
@@ -30,7 +30,7 @@ The data set for the 'Continuous Storage Root Formation and Bulking in sweetpota
 	Not processed: ANOVA, means, and regression sheets.
 	Not processed: Root counts, root length/diameter, vine weight kg/plot, senescence (plot area or units missing).
 	Not processed: Continuous_Storage_Root_Bulking_Data_Dictionary.xls: codebook only.
-	"
+"
 
 	uri <- "doi:10.21223/WBC9WC"
 	group <- "varieties_other"

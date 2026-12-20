@@ -17,16 +17,16 @@ Dataset for:  Asian table potato early maturing. Observation trials
 Evaluation of abiotic stress tolerance in advance potatoes clones of the lowland tropic virus resistant population (LTVR - Cycle 7) under heat conditions
 "
 
-	issues <- "
+issues <- "
 	Only 3,256 of 15,263 field-planted single-hill clones have individual yield and tuber counts (1,857 selected clones weighed individually; 1,399 clones that failed to tuberize recorded as 0); the remaining 11,993 unselected clones that tuberized were harvested in family bulk (Familias sheet) and have NA yield here, and 14 clones died in the field (OBS1 = \"Muerto\").
 	Plot size per single-hill clone is computed from the reported plant and row spacing (0.35 m x 0.90 m = 0.315 m2, matching Installation planting density of 31,746 plants/ha); Installation also lists 144 plants/plot and 15.75 m2 (row/family dimensions) and Area_fertilization lists 666 sub-plots of 24 plants (7.245 m2).
 	Because yields are extrapolated from single-plant hills (0.315 m2), maximum fresh tuber yield reaches 96,508 kg/ha (3.04 kg/plant); kept as recorded.
 	Weather_data WINDS and GUSTS are recorded in 0.90 km/h HOBO increments (max 14.51 and 29.02) and converted to m/s (/ 3.6); PAR is instantaneous PPFD (umol m-2 s-1, up to 2231.2) and converted to iPAR (J s-1 m-2) via / 4.57 (McCree 1972).
 	Weather_data WCONT1 has 1,008 negative readings (-0.1246 to -0.0004) during 2018-01-08 to 2018-01-22 and 2018-04-09 to 2018-04-18 (sensor out of soil / dry-air offset); set to NA before hourly aggregation.
 	Dataset description and filename state \"LTVR - Cycle 7\", whereas Material_List_Clones lists \"Cycle 6\" for all clones (and Material_List_Fam lists \"Cycle 7\" for row 1 and \"Cycle 6\" for rows 2-111); kept as recorded in Material_List_Clones.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield_moisture: dry matter content was not measured.
 	01_PTYield012018_CIPHQ_VHW_Cycle7.xlsx is used instead of 01_Data_PTYield012018_CIPHQ.txt because both contain the identical 16,650-row Fieldbook while the workbook also includes Material_List_Clones, PVY_Screen, Genotypes, Area_fertilization, and Weather_data.
 	Of 16,650 clones in Fieldbook, 1,387 unplanted clones (1,198 with NTP = 0 / No Sembrado LM and 189 with OBS1 = \"No Sembrado\" / No Sembrado Campo LM) are dropped.
@@ -37,7 +37,7 @@ Evaluation of abiotic stress tolerance in advance potatoes clones of the lowland
 	Not processed: Familias sheet: family-level bulk harvest totals (111 rows, including non-selected clones bulked by family, tuber uniformity and skin-color proportions, and marker summaries).
 	Not processed: Genotypes sheet: mostly duplicates Fieldbook and PVY_Screen; greenhouse tuber count (Ntub_Inv11) and San Ramon pre-trial notes (No Sembrado SR, No Tub en San Ramon) are not field measurements of this trial.
 	Not processed: Croquis, Var_List, Material_List_Fam, FAM - NTP, and empty Crop_management / Fieldbook columns (NPE, NPH, TNTPL).
-	"
+"
 
 	uri <- "doi:10.21223/YUDVIG"
 	group <- "varieties_potato"

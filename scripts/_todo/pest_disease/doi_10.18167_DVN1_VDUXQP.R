@@ -25,21 +25,21 @@ Replication Data for: Does fertilization type drive soil and mulch macroinverteb
 Macroinvertebrates play a central role in processes supporting soil fertility. In the framework of the ecological intensification of agriculture, the choice of management practices should be guided by their ability to support these beneficial organisms supplying ecosystem services. This study aims at investigating the specific effect of partial substitution of synthetic fertilizers by locally produced organic fertilizers at a similar level of major nutrient inputs on macroinvertebrate’s abundance and diversity in sugarcane agroecosystems, on a Nitisol. Invertebrates visible to the naked eye were sampled in 2013, 2016, 2019 and 2023 using the standardized TSBF method on a long term experimental field trial in Réunion island. The individuals were identified and soil samples were analyzed for physico-chemical properties. Despite the low response of macroinvertebrates to the fertilizer type, total macroinvertebrate abundance increased over time, especially isopods and earthworms. The input of organic carbon via the return of litter to the soil surface and the root turnover after each harvest enables soil macroinvertebrates to be more abundant even after the replanting tillage. Mulching and root turnover are therefore important levers to consider for promoting macroinvertebrates in sugarcane agroecosystems.
 "
 
-	issues <- "
+issues <- "
 	Elemental N/P/K rates for SF/PL/PS/SS1/SS2 not in workbook (see publication).
 	16 soil plot-years lack Macrofauna Densities rows (zero vs unsampled unclear).
 	Five Sample.bis pairs share taxon with different abundances; kept via order.
 	Coordinates approximated to SOERE PRO La Mare station (2 km uncertainty).
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_moisture, yield_part, irrigated, N_fertilizer, P_fertilizer,
 	Missing: K_fertilizer, planting_date, harvest_date.
 	Long-term sugarcane fertilization trial (SOERE PRO Réunion, La Mare), RCBD
 	5 blocks x 5 treatments, plots 28 x 9 m. d = plot-year soil; long = TSBF fauna.
 	soil_pH_KCl = pH.H2O - delta.pH. Group is pest_disease but content is soil fauna.
 	Not processed: Abundance_indiv_625cm2 (1/16 of Abundance_indiv_m2); Site (redundant French code).
-	"
+"
 
 	uri <- "doi:10.18167/DVN1/VDUXQP"
 	group <- "pest_disease"

@@ -13,16 +13,16 @@ Dataset for: Sweetpotato value chain actors in Mbale and Gulu markets, Uganda
 112 traders in different markets, in Mbale and Gulu of Norther and Tororo, Bugiri, Busia in the Eastern regions of Uganda, were surveyed about the value chain  Orange-fleshed Sweetpotato (OFSP)
 "
 
-	issues <- "
+issues <- "
 	No coordinates. Markets need georeferencing.
 	Bag weight is not stated, so bags are not converted to kilograms. \"1.5bags\" is 1.5 and \"1/2 bag\" is 0.5. One answer, \"less than one bag\", has no number and is missing.
 	write_files: , latitude, longitude. unknown variables: bags_sold_, loan_amount_.
 	Loan amounts have no currency.
 	Northern Region and Eastern Region are the survey regions in the file, not necessarily GADM names.
 	write_files messages follow the test.
-	"
+"
 
-	notes <- "
+notes <- "
 	Trader survey in northern and eastern Uganda. Biofort_crop is OFSP, stored as sweetpotato.
 	Sex codes in the dictionary: F female, M male.
 	loan_access is \"None\" or a number. None is stored as 0. The currency is not stated.
@@ -31,7 +31,7 @@ Dataset for: Sweetpotato value chain actors in Mbale and Gulu markets, Uganda
 	Not processed: month_data collection on the eastern file: interview month, not a planting date.
 	Not processed: 003 dictionary: definitions already used.
 	Not processed: 003­_Data_dictioanry_of_OFSP_traders_UG.xlsx: not read. sheet dictionary: Abbreviature, Name, Category. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.21223/2WEYHB"
 	group <- "survey"

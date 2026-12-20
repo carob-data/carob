@@ -20,14 +20,14 @@ Evaluation of herbicides for weed control in wheat in El Batán, México (2016)
 Effectiveness of 14 herbicides were compared during 2016 in El Batán, México. The results will be used to make recommendations to wheat farmers for weed control.
 "
 
-	issues <- "
+issues <- "
 	Lodging described as plant count in English legend and \"% de plantas acamadas\" in Spanish; values 0-80 by 5 stored as lodging (%).
 	Exact planting/harvest dates not recorded; only 2016 summer season known (phytotoxicity scored 2016-06-27); dates set to \"2016\".
 	Herbicide doses are product rates (g or mL/ha), not kg a.i./ha; kept in herbicide_product_dose.
 	Weed counts/dry weight at 30 DAS do not specify quadrat area or per-quadrat vs summed; stored unscaled in long.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: K_fertilizer: potassium application is not mentioned in the workbook or protocol.
 	Herbicide efficacy trial in rainfed wheat (cv. Zinc Mutus) at CIMMYT El Batan (Lote J9), Mexico, 2016 (protocol BV101-16-B-Wheat.docx).
 	RCBD with 2 replicates and 14 treatments on narrow permanent zero-till beds (0.75 m), 150 kg N/ha urea and 40 kg P2O5/ha TSP pre-sowing.
@@ -35,7 +35,7 @@ Effectiveness of 14 herbicides were compared during 2016 in El Batán, México. 
 	Yield_12%H2O mapped to yield and Yield_Dry to yield_dry; 30-DAS weed counts/biomass and 2016-06-27 phytotoxicity in long.
 	Not processed: DAT-BV101_WHEAT-16.xlsx (Calculations): Grains/m2, WStem, WGrain/spike, DaysGrain, BioRate, GrainRateA, GrainRateB, VegRate, KernelRate (derived ratios).
 	Not processed: DAT-BV101_WHEAT-16.xlsx (Calculations): Plants/m2 (all values are NA).
-	"
+"
 
 	uri <- "hdl:11529/10548670"
 	group <- "pest_disease"

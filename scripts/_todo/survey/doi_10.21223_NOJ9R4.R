@@ -9,12 +9,12 @@ Dataset for: Adoption and Impact of Salt Tolerant Potato and Sweetpotato Varieti
 Roots and tuber crops (RTCs) play an important role in diverse Asian agri-food systems and contribute to their resilience and capacity to adapt to different challenging environments.The study is a quantitative assessment to better understand the current farming practice including potato and sweetpotato farming in salt prone areas to finally increase the potato and sweetpotato yield in those areas. The information collected was divided in sixteen sections: A) Basic information and consent, (B) Household Roster, (C) Roster of land and pond/water bodies owned or under operation, (D1) Agriculture Plot Utilization, (D2) Irrigation method (in the last 12 months), (D3) Usage of Agricultural Chemicals, Fertilizers and Pesticides (in the last 12 months), (D4) Rental Cost of Tools, Machinery and Draft Animal (in the last 12 months), (D5) Labor Usage by Gender for Crop Plantation and Harvesting, (D6) Post Harvest Labor, Animal and Tools/ Machinery Usage, (E) Household Assets, (F) Household Access to Resources, (G) Household Access to Extension and Credit, (H) Livestock and Aquaculture, (I) Household annual off-farm Income, (J) Household annual Expenditures, (K) Social networks, (L) Migration, (M) Household Food Security, (N) Constraints to POTATO AND SWEETPOTATO production and Marketing, (O) Risk Perception, (P) Nutrition and Hygiene, (Q) Knowledge, exposure and behavioral responses to Covid-19, (R) Labour and other inputs use in the last harvest and transplant, (S) Potato and Sweet potato and last cyclone (Amphan) related information.
 "
 
-	issues <- "
+issues <- "
 	No coordinates and no yield.
 	write_files: ; geo_from_source, latitude, longitude.
-	"
+"
 
-	notes <- "
+notes <- "
 	Rows are 01-General Non-Roster Dataset.xlsx.
 	Country Bangladesh is in the dataset description. District, upazilla, union, and village are in the sheet.
 	Interview date is day-month-year.
@@ -32,7 +32,7 @@ Roots and tuber crops (RTCs) play an important role in diverse Asian agri-food s
 	Not processed: 09-Household Expenditures, Roster.xlsx: not read. sheet Sheet1: Household ID, Baseline Household ID, Interview date (DD-MM-YYYY), Gender, J2.1. Item spent, J2.1. Item spent  (OTHER), J2.2. Annual expenditure (Tk), District / province, Upazilla / Subdistrict, Union / commune, Village, Remarks by Enumerator. Observation records are missing from d until this file is standardized.
 	Not processed: 10-Household Food Consumption, Roster.xlsx: not read. sheet Sheet1: Household ID, Baseline Household ID, Interview date (DD-MM-YYYY), Gender, M2.1 Food item - past 24 hour, M2. How often consume these items, M2.2 Who consumed the food item, District / province, Upazilla / Subdistrict, Union / commune, Village, Remarks by Enumerator. Observation records are missing from d until this file is standardized.
 	Not processed: 11_Datadictionary_Salt Tolerant Bangladesh_2020.xlsx: documentation or a codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/NOJ9R4"
 	group <- "survey"

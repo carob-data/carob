@@ -21,20 +21,20 @@ Données brutes sur l'effet du taux d'ecimage de cotonniers sur les populations 
 The aim of the experiment was to study the effect of different pest control strategies (most of them involving plant topping) on the population of cotton bollworms, Helicoverpa armigera, Diparopsis watersi and Earias spp, in Mali. The impact of these pest control practices on the percentage of yellow cotton and cotton yield was also assessed.
 "
 
-	issues <- "
+issues <- "
 	NPK grade unstated (200 kg/ha + 50 kg/ha urea); elemental N/P/K omitted.
 	Plot numbers differ across sheets; linked by Station|Year|Block|Treatment.
 	No coordinates in source; IER Farako/Finkolo approx. (geo_uncertainty = 5000 m).
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer,
 	Missing: planting_date, harvest_date.
 	Four on-station RCBD trials (6 treatments x 6 blocks) at Farako (2011, 2012,
 	2014) and Finkolo (2012), Sikasso, Mali. Related: Renou et al. 2011.
 	d = plot yield/yellow cotton; long = dated bollworm and shedding counts.
 	Not processed: Per-spray insecticide rates (g/ha) from ExperimentalDesign_ToppingCotton.docx.
-	"
+"
 
 	uri <- "doi:10.18167/DVN1/PCTL8J"
 	group <- "pest_disease"

@@ -16,12 +16,12 @@ Harvestplus household survey, Zambia 2011, section on storage and climate
 In this data base, representative georeferenced farmer survey data from Zambia from 2011 are combined with climate data to estimate storage losses, analyze their relationship with climate, and estimate the effect of climate change on storage losses. The storage loss data include importance of different pests (maize weevils and larger grain borer), and farmers' estimates of storage loss due to both pests, in grain and cobs. The climate data include temperature (from WorldClim) and relative humidity (from CHIRTS) over the storage season in 2011.
 "
 
-	issues <- "
+issues <- "
 	54 duplicate raw hhid values belong to distinct households; disambiguated with make.unique().
 	Eight GPS elevations below 300 m (12-136 m vs DEM 1072-1347 m) were set to NA.
-	"
+"
 
-	notes <- "
+notes <- "
 	HarvestPlus household survey in Zambia (June-September 2011) on 2010-2011 maize storage losses.
 	GPS coordinates are blurred to 0.01 degrees for privacy (geo_uncertainty = 800 m).
 	District spelling errors fixed and Chinsali/Mpika updated from Northern to Muchinga for GADM 4.1.
@@ -30,7 +30,7 @@ In this data base, representative georeferenced farmer survey data from Zambia f
 	Not processed: WorldClim/CHIRTS secondary climate grids (avtemp, mintemp, maxtemp, rainfall_1, Relhum_*, LGP1, elevation1).
 	Not processed: Sampling cluster codes (SEA, NewSEA_ID, p_d_sea, p_ds_sea), AEZ flags, marketacc (unitless index), and shell_apr10/shell_may10.
 	Not processed: Zambia storage analysis v4.sps (analysis syntax only, no additional data) and SM1 questionnaire PDF.
-	"
+"
 
 	uri <- "hdl:11529/10548892"
 	group <- "survey"

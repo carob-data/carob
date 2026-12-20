@@ -14,16 +14,16 @@ This data study contains household and community survey data in support of Afric
 About the project   Project title: Africa RISING- Sustainable Intensification of Maize-Legume-Livestock Integrated Farming Systems in East and Southern Africa   Project abstract   Sustainable intensification of mixed crop livestock systems is a key pathway towards better food security, improved livelihoods and a healthy environment. As part of the US government's Feed the Future initiative to address hunger and food security issues in sub-Saharan Africa, the US Agency for International Development (USAID) is supporting three multi-stakeholder agricultural research projects to sustainably intensify key African farming systems. In East and Southern Africa the project is being implemented in Tanzania and Malawi, and Zambia. In Tanzania the project is being implemented in Babati and Kongwa districts in the Manyara region of northern Tanzania and Kiteto district in Dodoma region, central Tanzania. The action sites were selected to acknowledge agroecological differences, allow appropriate targeting of technologies and strategies, and complement the development efforts of another USAID-supported program, the Tanzania Staples Value Chain (NAFAKA) project. In Malawi, the project is being implemented in Ntechu and Dedza districts in central Malawi where maize-based productions systems are dominant. Agroecological considerations guided the identification of research action sites. The pilot site for the study will be Eastern and Lusaka Provinces in Zambia.  Project website:  http://africa-rising.net   Project start date: 01/04/2013    Project end date : 01/04/2014
 "
 
-	issues <- "
+issues <- "
 	Layout is a form, not a table. Rows that do not have a bare crop code in column 1 are missed. Multi-field workbooks contribute area only when a single area cell is found.
 	No coordinates. Georeference villages: Long, Sabilo, Seloto, Shaurimoyo, Matufa, Hallu (Babati); Njoro (Kiteto); Chitego, Laikala, Mlali, Moleti (Kongwa).
 	Code 28 \"ground bean (nzama)\" is left as ground bean (code 29 is the bambara line). Code 34 nkhwani is mapped to pumpkin because it is the pumpkin-leaf vegetable; confirm.
 	Fertiliser text and crop-product percentages (home, sold, feed) are not standardised.
 	No year and no publication DOI in the files used.
 	write_files: missing carob_contributor, geo_from_source, latitude, longitude; unknown fertilizer_note_. Code 28 \"ground bean\" did not occur in this run.
-	"
+"
 
-	notes <- "
+notes <- "
 	Workbook sheet names are \"C Crops\" / \"B Fields\" or, on the .xls copies, \"CROP\", \"CCROP\" and \"FIELD\".
 	Codes follow sheet \"J Codes\" (11 maize, 13 pearl millet, 14 sorghum, 15 finger millet, 21 bean -> common bean, 22 soybean, 23 pigeon pea, 25 cowpea, 27 groundnut, 29 bambara, 33 tanaposi -> amaranth, 34 nkhwani -> pumpkin, 35 okra, 43 sweet potato, 45 cassava, and the other food crops on that sheet). Codes for \"other\", fallow and pasture are skipped.
 	I is variety_type improved. T (Traditional on the form) is landrace.
@@ -35,7 +35,7 @@ About the project   Project title: Africa RISING- Sustainable Intensification of
 	Not processed: A People (household roster and labour days), D Animals, E Manures (beyond the free-text line on C Crops), F Imports, G Tools, H Buildings, I Monthly, J Codes (used only as the crop-code list above).
 	Not processed: B Fields columns other than the single area cell: rent, productivity score, intercrop percentages.
 	Not processed: C Crops labour days, cultivation costs, product-use percentages and prices.
-	"
+"
 
 	uri <- "doi:10.7910/dvn/2bsyup"
 	group <- "survey"

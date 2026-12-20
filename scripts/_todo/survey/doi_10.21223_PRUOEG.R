@@ -12,18 +12,18 @@ Dataset for: Monitoreo del piloto de intervención Papas “Puño de Hierro” D
 Through a gender-responsive pilot intervention, the project Anemia Zero is contributing to improve food security, nutrition, gender equality, and empowerment in potato-based production systems in high Andean regions of Peru (Curgos and Julcan Districts, Province Sanchez Carrion, Department of La Libertad) and to scale agricultural and nutrition innovations in coordination with the social protection programs (SPP) Juntos and Cuna Mas (both overseen by the Ministry of Development and Social Inclusion (MIDIS), as well as with other stakeholders. This survey aims to measure the perception and preliminary adoption of biofortified potato clones and varieties with iron. The survey corresponds to the following sections: (1) General information, (2) Informed consent, (3) potato planting information, (4) potato harvesting information, (5) biofortified seed distribution, (6) biofortified potato consumption, (7) general comments.
 "
 
-	issues <- "
+issues <- "
 	No coordinates. Towns need georeferencing.
 	write_files: missing carob_contributor, geo_from_source, latitude, longitude. unknown variables are the p07_ to p40_ answer columns, seed_quantity_, and seed_unit_.
-	"
+"
 
-	notes <- "
+notes <- "
 	Household survey of the Papas Puño de Hierro seed pilot in La Libertad, Peru. Country is stated in the dataset description. Region, province, district, and town are the survey columns.
 	P21a is the quantity of seed the household plans to plant next season, with its own unit column. It is not a harvest yield.
 	P03 is coded M or F.
 	Not processed: 03_Cuestionario_Encuesta_EvaluacionPPH_20 Jul_2021.docx: the questionnaire, not the answers.
 	Not processed: 02_Datadictionary_PPH La Libertad_2021.xlsx: documentation or a codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/PRUOEG"
 	group <- "survey"

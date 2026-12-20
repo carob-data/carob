@@ -9,19 +9,19 @@ Phenotypic data of the CNA6 population from cycle 3 to cycle 7
 The CNA6 population, evaluated over five cycles (3 to 7) of selection, including 20 field trials, was used to assess the realized genetic gain. The experimental data used in this study was generated in multisite trials conducted on S0:2 families from five cycles of recurrent selection in the CNA6 population. The following traits were analyzed: grain yield (YLD, kg‧ha−1), days to flowering (FLW, days) and plant height (PHT, cm).
 "
 
-	issues <- "
+issues <- "
 	Exact planting/harvest days and fertilizer rates not in the file.
 	Plant height includes a 2 cm value (kept as reported).
 	Some yield values are NA (kept). irrigated=FALSE from upland-rice context; confirm with paper.
-	"
+"
 
-	notes <- "
+notes <- "
 	One row per plot in CNA6_phenotypic_data.csv. Yield already kg/ha (YLD).
 	Crop is upland rice (dataset alternative title, keyword, Oryza sativa).
 	Locations decoded from Pereira de Castro et al. (2023). Year stored as planting_date YYYY.
 	Design codes BAF and LAT are not defined in the deposit; design left NA.
 	Not processed: design column (BAF, LAT) — meanings not given in the deposit.
-	"
+"
 
 	uri <- "doi:10.18167/DVN1/O9TJEO"
 	group <- "varieties_other"

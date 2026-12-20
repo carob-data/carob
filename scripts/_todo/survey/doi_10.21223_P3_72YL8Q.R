@@ -7,13 +7,13 @@ carob_script <- function(path) {
 Replication Data for: Rwanda Super Foods Project Baseline Survey
 "
 
-	issues <- "
+issues <- "
 	Province is stored as North or South, not the GADM names Northern Province and Southern Province.
 	Four elevation values are 0 or below, which is not plausible for these highland districts. They are kept.
 	missing variables: latitude, longitude
-	"
+"
 
-	notes <- "
+notes <- "
 	Rwanda Super Foods baseline, November-December 2011, five districts. This script uses the cover page. Household number is unique in the file.
 	A07 is the status of the household head. Man is stored as male. The three woman-headed statuses are stored as female. Missing is left blank.
 	A08B1 is the number of resident people. A15G is elevation in meters. Country is Rwanda in the geographic coverage. There is no latitude or longitude column.
@@ -57,7 +57,7 @@ Replication Data for: Rwanda Super Foods Project Baseline Survey
 	Not processed: RW_sf_base_dictionary.do: documentation or a codebook, not an observation table.
 	Not processed: RW_sf_base_questionnaire.xlsx: design, layout, or protocol sheet, not plot or survey records.
 	Not processed: sp_conv.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.21223/P3/72YL8Q"
 	group <- "survey"

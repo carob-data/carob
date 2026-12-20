@@ -14,7 +14,7 @@ carob_script <- function(path) {
 
 The objective of the study is to monitor the changes in rice farming in the major rice producing area of the Philippines - the Central Luzon region, which is called as the 'rice bowl of the Philippines'."
 
-	issues <- "
+issues <- "
 	No coordinates or admin names in the data. Dataset metadata only lists Bulacan, Nueva Ecija, Pampanga, Tarlac, Pangasinan and La Union. HHCODE first digit (1-6) may be a province/village code; verify with IRRI (not in coding manual) before georeferencing.
 	18 Production rows (e.g. HHCODE 107, 150-152, 205, 270-282) have PRODN (cavans) empty and a non-integer PRODNKG that looks derived from value / price; yields from these rows need checking.
 	3 parcels have PRODN = PRODNKG = KGCAV = 0 (yield 0; 2 of them without variety); check whether these are crop failures or parcels not planted to rice.
@@ -24,9 +24,9 @@ The objective of the study is to monitor the changes in rice farming in the majo
 	Not processed: harvest and threshing labour and costs, output shares (thresher/harvester/landlord shares), seed quantity (Seeds QTYSEED, unit not given, one value \"2 GANTAL\"), Farm Char rents/irrigation costs, compost amount (500 BAG, no kg).
 	fertilizer_type \"16-20-0\" (ammonium phosphate sulfate) has no terminag term.
 	write_files: missing longitude/latitude/geo_from_source; unknown variable cavan_weight_.
-	"
+"
 
-	notes <- "
+notes <- "
 	Costs are in PHP per hectare. Labour is in person-days per hectare.
 	Budget joins require a unique parcel and matching reported area. Unmatched totals are missing.
 	IRRI SSD Central Luzon Loop Survey, 1966 wet season (SEASON 1) and 1967 dry season (SEASON 2). One workbook with 9 sheets; coding manual in \"Central Luzon Coding Manual.xlsx\".
@@ -40,7 +40,7 @@ The objective of the study is to monitor the changes in rice farming in the majo
 	sex and age are of the household head (HHInfo, collected in the 1966 wet season round only).
 	date is the survey YEAR of the season record (not a planting or harvest date).
 	Not processed: Read Me.txt: not read. columns: These publications are compiled publications of Central Luzon Loop Survey conducted on the following time series:. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/25904"
 	group <- "survey"

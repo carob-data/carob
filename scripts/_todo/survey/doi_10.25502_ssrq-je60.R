@@ -13,15 +13,15 @@ N2Africa is to contribute to increasing biological nitrogen fixation and product
 The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries.
 "
 
-	issues <- "
+issues <- "
 	production_field_kg is entirely empty, so no yield observations are available in this dataset.
 	Fifteen Malawi farm_size_ha entries (516-646744 ha) are likely m2 or entry errors; kept as reported in farmland.
 	Eleven fields with 0 < area < 10 have ambiguous units and are left NA for field_size, seed_rate, and fertilizer_amount.
 	Six Chereponi GPS readings had latitudes 10.8-11.0 (in Togo) and were replaced by the Chereponi GADM centroid.
 	No associated publication DOI is given in the deposit.
-	"
+"
 
-	notes <- "
+notes <- "
 	N2Africa use survey in Ghana and Malawi (2010-2011 seasons; interviews mostly 2012).
 	Field area has no codebook unit but values (mode 150, 1225, 100, 2450, 4900) and seed/fertilizer rates prove m2.
 	Eleven fields with 0 < area < 10 (likely acres/ha) have NA field_size to avoid 10000x conversion errors.
@@ -34,7 +34,7 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	Not processed: reasons_adoptation_a.csv, reasons_adoptation_b.csv: qualitative constraints and reasons for adoption.
 	Not processed: general.csv: sector_ward (mixes Ghana regions and Malawi EPAs), organisation_diss_n2africa_tech, farmer_role_previous_season.
 	Not processed: legumes_area_and_management.csv: perc_legume_versus_non_legume (mostly blank), inoculant_source, other_n2africa_tech_applied.
-	"
+"
 
 	uri <- "doi:10.25502/ssrq-je60"
 	group <- "survey"

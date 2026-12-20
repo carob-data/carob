@@ -23,7 +23,7 @@ Terminal Survey - Anatomy of Peasant Economy
 The project 'Anatomy of Peasant Economy' seeks to document the production, income-expenditure, and saving-investment activities of rural households .
 "
 
-	issues <- "
+issues <- "
 	No coordinates. Single village: Tubuan, Pila, Laguna (location/adm2/adm1 set); georeference Tubuan manually.
 	kg per cavan of palay not documented; production_ is in cavans. The 1995 resurvey of the same village (doi:10.7910/DVN/26322) uses 45 kg/cavan in its summary rows; confirm this applies to 1976 before computing yield.
 	Unclear which calendar years the \"dry season 1976\" refers to (1975/76 or 1976/77). No planting or harvest dates.
@@ -36,16 +36,16 @@ The project 'Anatomy of Peasant Economy' seeks to document the production, incom
 	Tenure codes (L, S, O, M, SBR-L, SBR-S, L-S/SBR, ...) kept as codes; meaning of SBR/SBE not documented in the dataset.
 	Unmapped: HHold76, ASSET76, Tenure76, labour sheets, PowerWs76, OwnCTr, CRetWs76 (costs/returns), WageWs76, OffarmInc76, NRiceInc76, Debt76 and other production-disposal columns including the landlord share.
 	write_files: missing longitude/latitude/geo_from_source; unknown variables farm_no_, production_, crop_price_cavan_, damage_, fertilizer_codes_, insecticide_codes_, herbicide_codes_; invalid fertilizer_type \"16-20-0\".
-	"
+"
 
-	notes <- "
+notes <- "
 	Terminal (1976) survey of Tubuan village, Pila, Laguna (\"Anatomy of Peasant Economy\"). Same village as doi:10.7910/DVN/26316 (1974), 26322 (1995) and 26323 (1996); same file structure and codes as the 1974 survey.
 	Records are household x season x parcel from sheets ProdnWs76 (wet season 1976) and ProdnDs76 (dry season 1976). SEAS 1 = wet, 0 = dry.
 	AREA is ha. PRODN and the disposal columns are in cavans of palay; kg per cavan is not given, so production is kept in cavans (production_) and yield is not computed.
 	Current inputs (CurrWs76) are for the wet season only and reported per household, in kg of product (FERT KG, SEED KG). They were divided by the household wet-season rice area (sum of ProdnWs76 AREA) and assigned to every wet-season parcel of the household (uniform rate assumed).
 	Fertilizer codes: UREA -> urea; SULP -> DAS (ammonium sulfate, assumed); COMP -> NPK (complete fertilizer, grade not given); T162 -> \"16-20-0\" (assumed from the code). N_fertilizer only computed for households that used only urea and/or ammonium sulfate.
 	DAMAGE text mapped to stress (leafhoppers -> pests, Tungro -> disease, flooded -> flood, rats -> rodents); raw text kept in damage_. \"due to\" and \"infected\" are incomplete and not mapped.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26317"
 	group <- "survey"

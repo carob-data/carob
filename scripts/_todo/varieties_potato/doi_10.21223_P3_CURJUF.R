@@ -15,17 +15,17 @@ Dataset for: Standard evaluation trial for chipping quality documentation of CIP
 The primary objective of evaluating post-harvest traits is obtain information about the potential or aptitude of advanced clones for diverse end-uses, ranging from fresh consumption to processed products. The interpretation of these evaluations provides important information to guide potato breeding and selection programs, as well as for the recommendation of varieties for specific uses. Procedures for determining chipping quality, reducing sugar content, and percentage of oil content have been standardized to document processing quality of advanced clones.
 "
 
-	issues <- "
+issues <- "
 	Dataverse names La Molina and San Agustín / La Victoria without linking them to lowland/highland rows, so no coordinates are assigned.
 	No yield, fertilizer, irrigation, or calendar dates.
-	"
+"
 
-	notes <- "
+notes <- "
 	Two blocks in sheet Chips: 319 clones and a shifted control-variety block at the bottom (parsed separately).
 	Unnamed Set 1-2 control rows (no CIP number or cultivar name) and AVG summary columns are omitted.
 	Not processed: Primary Trait, Pigment, and AVG columns in Standard Evaluation Trial for chipping quality Data.xls.
 	Not processed: Standard Evaluation Trial for chipping quality Dictionary.xls: codebook.
-	"
+"
 
 	uri <- "doi:10.21223/P3/CURJUF"
 	group <- "varieties_potato"

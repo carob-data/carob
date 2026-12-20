@@ -13,18 +13,18 @@ Dataset for: Presence of seed-borne pest and pathogens on/in the seed produced b
 Seed degeneration (PSD)  threats potato production in developing countries. PSD is defined as the accumulation of pest and pathogens in/on the seed tuber due to the successive cycles of vegetative propagation leading potentially to a yield and quality reduction (Thomas-Sharma et al., 2016; Pl. Path. [vol 65, issue 1]). However, the understanding of PSD in the Andes is deficient due to the limited comprehension of the spatial distribution of potato seed- and soil- borne pests and pathogens. For this reason, 260 farmers´ seed lots and fields were surveyed in the province of Cotopaxi-Ecuador from September to October 2018.   The survey was implemented using a stratified sampling design (stratum = Cantons of Latacunga, Pujilí, Salcedo and Saquisilí). The sample size was defined based on the seed replacement rate reported by farmers in a pilot study previously implemented. In each place, farmers kindly provided a sample of (1 to 10) potato seed tubers depending on their willingness. In addition to it, a soil sample was collected from the closest field to the house after farmers provided oral consent. Symptoms and damages on the seed tubers caused by insects and fungi were visually inspected following the methodology suggested by James (1971, [Canadian pl. dis. survey {vol. 51}]) and the photography guide of the main pests and pathogens of the potato crop in Ecuador (Montesdeoca et al., 2013)(Reported in sheet coined 'Insects and Fungi').   Virus identification was carried out on plantlets coming from the tubers assessed previously. This was performed by using the kits and the protocol for DAS-ELISA manufactured and suggested by CIP (2007). Six viruses were identified: PVX, PVS, PVY, APLV, PLRV, and APMoV (Reported in sheet coined 'Virus'). Forty three soil samples out of the 260 were selected depending on the farmers' field altitude and landscape location (Reported in sheet coined 'nematodes'). These were sent to the laboratory of Plant Protection of the National Agriculture Research Center (INIAP) for nematodes identification. Nematodes were identified according to the methodologies of Oostenbrink (1960) and Fenwick (1940).   It is expected that this database contributes to a deeper knowledge about the presence of seed-borne pests and pathogens in the tropical highlands of Ecuador and to design better seed system interventions.;The dataset contains data about presence of seed-borne pest and pathogens on/in the seed produced by farmers in the province of Cotopaxi.
 "
 
-	issues <- "
+issues <- "
 	Andean potato latent virus and Andean potato mottle virus are not yet in terminag values_disease; kept in disease.
 	156 pilot-study rows (piloto1-16) are absent from ID_Information (canton/altitude NA; Latacunga/Cotopaxi capital centroid used).
 	No planting/harvest dates (survey Sep-Oct 2018), yield, fertilizer, or irrigation reported.
 	Insects_Fungi.csv (no header; 16 fields vs 15 dictionary scores) and Nematodes.csv (43-sample soil subset) are not processed.
-	"
+"
 
-	notes <- "
+notes <- "
 	Six DAS-ELISA virus presence columns (0/1) are stored in long as disease_incidence (0 or 100 %); sample_id_ is the farmer/field seed-lot ID (not a soil/water sample_id).
 	ID_Information lookup matches on ID+Variety and falls back to ID alone for 35 rows where Virus records Variety=\"Otra\" (resolved via Other_Name); canton centroids are from gazetteer (geo_from_source = FALSE).
 	Not processed: Insects_Fungi.csv, Nematodes.csv, DataDictionary files, Index.
-	"
+"
 
 	uri <- "doi:10.21223/FDQMRE"
 	group <- "varieties_potato"

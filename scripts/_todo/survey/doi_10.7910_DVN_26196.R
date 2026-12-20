@@ -14,7 +14,7 @@ Impact Assessment of Three Reductions  - Three Gains in South Vietnam
 Measure awareness and adoption of 3R3G in the Mekong Delta Region and assess differences in input use, productivity, farm costs and incomes between adopters and non-adopters.
 "
 
-	issues <- "
+issues <- "
 	Fertilizer products per farm are not given (only prices of urea, DAP, Kali 30 and Kali 60); fertilizer_type not set.
 	Planting and harvest dates are not given; planting_date is the season year from the code manual.
 	Respondent 1199 is listed under Dao Huu Canh (Chau Phu); used as such.
@@ -23,9 +23,9 @@ Measure awareness and adoption of 3R3G in the Mekong Delta Region and assess dif
 	5 records have fertilizer_amount > 1000 kg/ha (max 1920), flagged as out of bounds; kept as given.
 	Fungicide frequency is missing for 16 records.
 	No coordinates.
-	"
+"
 
-	notes <- "
+notes <- "
 	Impact assessment survey of \"Three Reductions - Three Gains\" (3R3G) in An Giang, Can Tho and Soc Trang provinces, Mekong Delta, Vietnam
 	(507 households). Sheets \"DS\" and \"WS\": one record per household x parcel x season. Sheet \"CY\" (crop year) is used for the household
 	variables (age, education, farm size, household size).
@@ -35,7 +35,7 @@ Measure awareness and adoption of 3R3G in the Mekong Delta Region and assess dif
 	N, P, K are the authors' elemental kg/ha (KgN, KgP, KgK). fertilizer_amount is the gross fertilizer weight (FRTGrWt, kg/ha).
 	Prices and costs in USD: crop_price and seed_price converted from USD/MT to USD/kg.
 	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Impact Assessment of Three Reductions – Three Gains in South Vietnam. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26196"
 	group <- "survey"

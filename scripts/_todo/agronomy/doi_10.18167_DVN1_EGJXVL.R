@@ -13,7 +13,7 @@ Data for 'Beyond climate change: the role of integrated soil fertility managemen
 The dataset contains 15 soil crop model i) input and outputs on long-term experimental data on maize growth and soil organic carbon and ii) climate change and integrated soil fertility management simulation outputs at four sites in sub-Saharan Africa (2026)
 "
 
-	notes <- "
+notes <- "
 	Measured grain yields and SOC stocks from four long-term rainfed maize trials (Gagnoa, Embu, Machanga, Murewa; Couëdel et al. 2026).
 	Only observed trial data and calibration inputs are processed; crop model simulations and virtual scenarios are excluded.
 	Yield is t DM/ha (* 1000 -> kg/ha, yield_moisture = 0, yield_isfresh = FALSE); ten rows with NA yield are kept.

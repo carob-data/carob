@@ -19,13 +19,13 @@ Data on multi factorial treatments in Rabi sorghum for 2012-13 at Patancheru
 Sequential observations of agronomicaly important traits during cropping season for Rabi Sorghum Crop during 2012 and 2013 season in ICRISAT Patancheru campus research fields.
 "
 
-	issues <- "
+issues <- "
 	Biomass fresh/dry basis is unstated; dry matter (yield_isfresh = FALSE, yield_moisture = 0) is assumed from harvest index — confirm.
 	Treatment Control vs Stress is undefined on the experiment sheet (2 vs 4 irrigations); stress is left blank.
 	Three plants have flowering_date before sowing (flowering_days down to -6); kept as recorded.
 "
 
-	notes <- "
+notes <- "
 	ICRISAT Patancheru rabi sorghum trial (2012-13, field BM8C; Control vs Stress); source coordinates 17.53, 78.27 with GADM Telangana/Sangareddy.
 	DAP (200 kg/ha) and urea (100 + 100 kg/ha) use terminag default compositions (no grade stated); radiation assumed MJ/m2 (* 1000 -> kJ/m2) matching sister Patancheru years.
 	Destructively sampled final-harvest plants averaged to plot in d; sequential plant observations and multi-depth soil GWC in long; weather in wth.

@@ -12,7 +12,7 @@ Regional trials of Striga resistant and drought tolerant maize hybrids conducted
 Breeding for stress resilient maize varieties and hybrids
 "
 
-	issues <- "
+issues <- "
 	Paper reports 60 kg/ha each of P and K at Ikenne and Striga sites without clarifying elements vs oxides; P_fertilizer and K_fertilizer left NA.
 	In m28striga-data.csv, 2015 Abuja (ENV 7) Plant aspect non-infested contains values 0-29 across all 96 rows (median ~9, whereas all other 15 ENVs are 1-8), indicating a different trait/scale was entered; recoded ENV 7 aspect to NA.
 	Striga counts (STRCO) in m28striga-data.csv were converted to weed_density using the 2-row infested plot area (7.5 m2); paper wording (\"counted in each infested row\") should be confirmed (7.5 vs 3.75 m2).
@@ -21,9 +21,9 @@ Breeding for stress resilient maize varieties and hybrids
 	Estimated coordinates (geo_from_source = FALSE) for MET sites and Abuja/Mokwa were assigned from place names and station records (including Angwan Malami, Dalabani, Jangeme, Kalenda-Kashila, Magada, Panda, Tanina, Yamtake, and Gambia country centroid); verify exact trial stations.
 	Hybrid names are missing for 99 of the 143 entries (only the 44 entries in Kadawa 2017 have names); entries without names use their ENTRY number.
 	m28multiloc-data.csv has 217 rows with missing yield (and 2 in Kadawa 2017) that contain other agronomic measurements; kept as recorded.
-	"
+"
 
-	notes <- "
+notes <- "
 	Associated paper (cites this dataset): Menkir et al. 2022, Frontiers in Genetics 13:1023318, doi:10.3389/fgene.2022.1023318.
 	Regional collaborative hybrid trials conducted for 8 years (2012-2019) across five files: full irrigation (WW), managed drought stress (MDS), Striga infested/non-infested (STRIN/STRNO), and rainfed multi-environment trials (MET, plus Kadawa 2017 in m28multiloc-data-ii.csv).
 	Paper Methods: MDS and WW were conducted at IITA Ikenne (6 deg 53 min N, 3 deg 42 min E, 60 m; two 4 m x 0.75 m rows, 0.25 m intra-row; 60 kg N/ha basal + 60 kg N/ha at 4 WAP; paraquat + atrazine pre-emergence + manual weeding; MDS irrigated weekly until 35 DAP then withheld).
@@ -41,7 +41,7 @@ Breeding for stress resilient maize varieties and hybrids
 	Not processed: m28multiloc-data-ii.csv, PL: plant stand count per plot (29-36); harvested plant density is stored in plant_density from NP.
 	Not processed: m28multiloc-data-ii.csv, PS, MSV, HM, CUR, ER: entirely missing.
 	Not processed: Herbicide application rate 5 L/ha of paraquat + atrazine product at Ikenne (paper): herbicide_amount requires kg a.i./ha and concentrations are not stated.
-	"
+"
 
 	uri <- "doi:10.25502/4xv7-bc93/d"
 	group <- "varieties_maize"

@@ -14,14 +14,14 @@ Evaluation of herbicides for weed control in beans in El Batán, México (2016)
 Effectiveness of herbicides were compared during 2016 in El Batan, Mexico. The results will be used to make recommendations to farmers for weed control.
 "
 
-	issues <- "
+issues <- "
 	Coordinates not in the workbook; CIMMYT El Batan georeferenced from protocol (\"Lote G6, El Batan\").
 	Product rates (g or ml/ha) cannot be converted to kg a.i./ha; exact concentrations not stated.
 	Protocol notes two 0.50 m x 0.75 m quadrats per plot for weed counts/biomass but does not confirm per-quadrat vs summed; raw sample values kept in long.
 	Weed count headers are Spanish field-book abbreviations (Verd, Quint, Golon, Coquillo, etc.); kept as reported pending English species mapping.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: K_fertilizer, harvest_date (planting_date is year-only \"2016\").
 	Rainfed common bean (cv. Pinto Saltillo) herbicide trial (RCBD, 2 reps, 10 treatments) on 0.75 m permanent beds at CIMMYT El Batan (Lote G6), 2016.
 	Grain yield at 12% moisture in yield (yield_moisture = 12, yield_isfresh = TRUE) with yield_dry, dmy_total, dmy_residue, seed_weight, harvest_index.
@@ -29,7 +29,7 @@ Effectiveness of herbicides were compared during 2016 in El Batan, Mexico. The r
 	Repeated weed counts by species and weed dry weights (two dates) stored in long.
 	Not processed: Calculations sheet: test weight, grains per stem, stem dry weight, and single-date 45 DAS summaries already in weed workbooks.
 	Not processed: Phytotoxicity scores: listed in protocol but absent from data workbooks.
-	"
+"
 
 	uri <- "hdl:11529/10548669"
 	group <- "pest_disease"

@@ -14,7 +14,7 @@ Reaching Toward Optimal Productivity (RTOP) with Socio-economic component
 The major objectives of this project are to  a) understand the socioeconomic and technological differences in intensive irrigated rice production system across Asia in order to provide information on the context within which technology adoption (ex. SSNM) takes place,   b) to assess the trends in productivity at the farm level in a large number of intensive irrigated farming systems.
 "
 
-	issues <- "
+issues <- "
 	No coordinates or village names; only the 9 site names (Aduthurai, Thanjavur, Pantnagar, Omon, Hanoi, Sukamandi, Suphan Buri, Maligaya/Nueva Ecija, Jinhua). Human must georeference. Codebook lists PROVINCE, DISTRICT, VILLAGE but these columns are not in the xls.
 	Pantnagar: codebook says Uttar Pradesh (state at the time); adm1 set to current GADM \"Uttarakhand\".
 	Currency is not stated; assumed local currency per country (INR, VND, CNY, PHP, THB, IDR) based on price levels. Verify.
@@ -24,9 +24,9 @@ The major objectives of this project are to  a) understand the socioeconomic and
 	Pesticide active ingredient amounts (CRABAIHA, FUNGAIHA, HERAIHA, INSAIHA, MOLAIHA, RODAIHA; kg ai/ha assumed) mapped only for herbicide, insecticide, fungicide; crabicide, molluscicide, rodenticide kept as new variables.
 	Not processed: rodenticide, sticker, hormone, drainage, land preparation and harvest/threshing expenses and labour.
 	write_files: missing longitude/latitude/geo_from_source; invalid season terms listed above; new variables.
-	"
+"
 
-	notes <- "
+notes <- "
 	IRRI RTOP (\"Mega project\") farm monitoring of intensive irrigated rice at 9 sites in 6 Asian countries, 1994-1999; 1544 farm x season records.
 	Only \"Mega project process data_Pie Moya.xls\" (sheet MegaAll) holds data; \"Mega data_Pie Moya.doc\" is the codebook. All \"HA\" variables are per hectare.
 	IDSITE codes and places from the codebook (e.g. PR = PhilRice, Nueva Ecija; JI = ZAU, Jinhua, Zhejiang). IDSEASON = 2-digit year + season code.
@@ -36,7 +36,7 @@ The major objectives of this project are to  a) understand the socioeconomic and
 	planting_date is only the season year from IDSEASON.
 	Associated publications included in the dataset: Welch et al. 2010 PNAS (doi:10.1073/pnas.1001222107) and \"The economics of intensively irrigated rice in Asia\" (Moya et al.).
 	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Reaching Toward Optimal Productivity (RTOP) with Socio-economic component. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26230"
 	group <- "survey"

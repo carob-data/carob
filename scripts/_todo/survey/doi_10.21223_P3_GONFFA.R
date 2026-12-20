@@ -9,18 +9,18 @@ Dataset for: Characterizing local potato seed systems in the province of Cotopax
 This survey was implemented using a stratified sampling design where each canton (Latacunga, Pujili, Salcedo and Saquisili) was considered as a different stratum. From September to October 2018, 118 farmers were surveyed in Latacunga, 67 in Pujili, 56 in Salcedo, and 19 in Saquisili.
 "
 
-	issues <- "
+issues <- "
 	No latitude or longitude. Land area is not mapped because the unit column mixes hectare, solar (1764 m2), cuadra (7056 m2), and other.
 	missing variables: latitude, longitude
-	"
+"
 
-	notes <- "
+notes <- "
 	Potato seed-system household survey in Cotopaxi, Ecuador, September-October 2018. Stratified by canton. 260 rows.
 	OBS is the observation number in Dictionary.xls. The canton is SECTION_META.sublocation (Latacunga, Saquisili, Salcedo, Pujili). Cotopaxi is the province named in the title and in that dictionary entry.
 	Sex is F = female and M = male. The respondent-is-head item is Y/N. Education labels are in the dictionary. n/a is missing.
 	Not processed: Crop flags, potato variety and seed-source repeats, livestock, wild foods, food security, and poverty items in Survey_raw.xls. Those crop flags are not reshaped.
 	Not processed: Dictionary.xls is the codebook used for the columns above.
-	"
+"
 
 	uri <- "doi:10.21223/P3/GONFFA"
 	group <- "survey"

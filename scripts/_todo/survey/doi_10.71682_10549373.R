@@ -12,13 +12,13 @@ Agricultural mechanization in Honduras: characterization, challenges, and opport
 CIMMYT and Universidad Zamorano carried out a study across five departments of Honduras (Lempira, Copán, Intibucá, Olancho, and El Paraíso) to characterize farmers’ use of tools and machinery in maize, bean, and coffee systems, and to identify key challenges and opportunities for mechanization. In total, 112 structured surveys of farmers were conducted.
 "
 
-	issues <- "
+issues <- "
 	No yield data in the mechanization survey.
 	Four maize area values recorded as \"<0.0629\" ha were set to missing.
 	data_organization term Zamorano is not in terminag organization values.
-	"
+"
 
-	notes <- "
+notes <- "
 	Mechanization survey of 112 farmers in Honduras, 2023 (CIMMYT and Universidad Zamorano).
 	One row per crop the farmer reported planting (maize, common bean, coffee).
 	Superficie_* is crop area in hectares per the legend.
@@ -27,7 +27,7 @@ CIMMYT and Universidad Zamorano carried out a study across five departments of H
 	Not processed: Named hand tools, machines, harvest and postharvest equipment lists.
 	Not processed: Tractor access, tractor type/implements, machinery ownership, and perceived constraints.
 	Not processed: Crop-cycle stages when tools are used and priority stages for mechanization.
-	"
+"
 
 	uri <- "doi:10.71682/10549373"
 	group <- "survey"

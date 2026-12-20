@@ -16,20 +16,20 @@ Weed survey in different cropping systems in Mayotte island (2019-2020)
 Study of weed communities composition and abundance in different cropping systems (tubers, orchards, pastures, food crops) of the Mayotte island. 2019-2020. Abundance scale notation 1-9. This dataset covers 476 plant surveys for 164 weed species.
 "
 
-	issues <- "
+issues <- "
 	No coordinates in source; Mayotte village centroids used (2 km uncertainty).
 	Mixed Culture_origine strings: first crop in crop, rest in intercrops.
 	\"Jardin mahorais\" alone -> crop = \"unknown\", intercropped = TRUE.
 	on_farm FALSE only for Agriculteur \"Station\" or \"Lycée agricole\".
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_moisture, yield_part, planting_date, harvest_date.
 	476 weed surveys across Mayotte (2019-2020). d = plot factors; long = 6757
 	species x plot presence records with Latin names/families and cover %.
 	Not processed: Facteurs: Auteur, Num_Relevé, Période, Zone, Climat, SdC, SdC regroupe.
 	Not processed: Duplicate txt exports and Méta Données sheet.
-	"
+"
 
 	uri <- "doi:10.18167/DVN1/VUFFWE"
 	group <- "pest_disease"

@@ -11,14 +11,14 @@ Biodiversity sustains a wide variety of genetic traits that are very valuable fo
 Most local farmers practice traditional small scale agriculture with focus on potato production, partly organized in sectoral fellow systems. Because of the high biological diversity, coexistence of wild potato species and the extensive local knowledge owned by the potato farmers, communities of this study site contribute to generate knowledge on dynamics of potato diversity in situ and complement the diversity hotspot network 'Chirapaq Ñan' for long-term in situ monitoring of cultivated potato. This dataset contributes to i) elaborate robust baseline to assess spatial and temporal dynamics and distribution ranges of potato diversity within and among fields, families and altitudinal belts, ii) elaborate on the application of utilized diversity indexes for red listing of potato landraces and cultivar types. The dataset contains parcel and community maps, geographic distribution of cultivated potato populations, red listing of potato landraces and cultivar types and supplementary files (surveys, protocols) used for this study.
 "
 
-	issues <- "
+issues <- "
 	No household latitude or longitude in the workbook.
 	Age and the adult and child counts are written as \"no data\" in a few cells. Those cells are missing.
 	missing variables: latitude, longitude
 	unknown variables: neighborhood_, n_plots_
-	"
+"
 
-	notes <- "
+notes <- "
 	Household table for the participatory mapping of cultivated potato in La Paz, Bolivia. The workbook has two title rows and then a header row. Country in the file is Bolivia. Region is La Paz. The crop is potato.
 	AgeHousHead is years. GenHousHead is the sex of the household head. Household size is the sum of the adult and child counts on the family block.
 	Community boundaries are shapefiles. They are not a household coordinate.
@@ -61,7 +61,7 @@ Most local farmers practice traditional small scale agriculture with focus on po
 	Not processed: CommunityBoundaries_Bolivia_Pongonhuyo.shp: not read. .shp file. Observation records are missing from d until this file is standardized.
 	Not processed: CommunityBoundaries_Bolivia_Pongonhuyo.shp.xml: not read. .xml file. Observation records are missing from d until this file is standardized.
 	Not processed: CommunityBoundaries_Bolivia_Pongonhuyo.shx: not read. .shx file. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.21223/P3_PYYPSD"
 	group <- "survey"

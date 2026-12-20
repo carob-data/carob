@@ -9,13 +9,13 @@ Pathways to sustainable intensification in Eastern and Southern Africa - Mozambi
 The Adoption Pathways project was part of a portfolio of projects that has contributed to the broader theme of sustainable intensification research led by the International Maize and Wheat Improvement Center (CIMMYT). The project was undertaken in Ethiopia, Kenya, Malawi, Mozambique and Tanzania. This file is the Mozambique 2015 crop-production module.
 "
 
-	issues <- "
+issues <- "
 	No coordinates and no plot location names. The dried-harvest unit is not stated. Area of 0 leaves yield empty.
 	Code -99 is treated as missing. Long and short seasons are stored as long rains and short rains. Couve and repolho are cabbage. Peanut classes are groundnut. Pumpkin leaf is pumpkin. Sugar cane is sugarcane. Paprika is chili pepper. Sweet orange flesh potatoes are sweetpotato. Yoke beans is not in the crop vocabulary.
 	write_files: missing variables: latitude, longitude. out of bounds: yield (0, 385600). invalid terms: crop: yoke beans. low yield (tons not kg?): banana, cabbage, cassava, chili pepper, ginger, lettuce, pumpkin, sugarcane, yam. duplicates: duplicate records detected. NA detected: yield, yield_part.
-	"
+"
 
-	notes <- "
+notes <- "
 	Mozambique household survey, 2015/16, crop-production module. Geographic coverage is Mozambique. Plot location names in this module are empty, and the file has no coordinates.
 	Dried harvest divided by subplot area in hectares is stored as yield. The label does not state the harvest unit. The per-hectare figures sit in a kilograms-per-hectare range, so the harvest was treated as kilograms. yield_isfresh is FALSE.
 	Fresh harvest per hectare is not in that range and is not used.
@@ -45,7 +45,7 @@ The Adoption Pathways project was part of a portfolio of projects that has contr
 	Not processed: MODULE 8_FOOD CONSUMPTION.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
 	Not processed: MODULE 8B_ NON FOOD CONSUMPTION.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
 	Not processed: MODULE 9_HOUSEHOLD FOOD INSECURITY ACCESS.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "hdl:11529/11127"
 	group <- "survey"

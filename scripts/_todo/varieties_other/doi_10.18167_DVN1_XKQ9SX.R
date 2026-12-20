@@ -13,15 +13,15 @@ This dataset contains data from multi-environment upland rice variety trials con
 The R code used for data processing, analysis, and visualization is available in the associated CIRAD GitLab repository: https://gitlab.cirad.fr/agap/giv/MET-Madagascar.
 "
 
-	issues <- "
+issues <- "
 	Mineral fertilizer is product mass (kg/ha) with unknown grade, so N/P/K left NA; fertilizer_amount used.
 	Organic fertilizer is product mass (t/ha) without product type (OM_type NA).
 	PRECEDENT_CATEGORY \"Other\" not mapped to previous_crop. Soil fertility class and farm area not mapped.
 	fertilizer_amount reaches 1875 kg/ha (above terminag max 1000); kept as reported.
 	on_farm=TRUE for all rows (farmer gender present); README also mentions research stations.
-	"
+"
 
-	notes <- "
+notes <- "
 	Plot grain yield, flowering, and maturity from Field/data.csv, joined to Field/cov.csv and Pedigree/pedigree.csv.
 	GY is t/ha dry grain (README: GW dry grain weight; GY derived), stored as kg/ha with yield_moisture 0.
 	Farmer rank is General trait only (1-3; 4 = not in top 3), joined by ENV_ID and GEN.
@@ -31,7 +31,7 @@ The R code used for data processing, analysis, and visualization is available in
 	Not processed: Pedigree/A.csv relationship matrix. Farmer preference traits other than General.
 	Not processed: GY_m2, GW_m2, PSH, PSH_m2 (1 m2 sample / harvested hills; not plant density).
 	Not processed: SOIL_FERTILITY (subjective Low/Medium/High). YEAR_OF_BIRTH. FARM_AREA. PRECEDENT free text.
-	"
+"
 
 	uri <- "doi:10.18167/DVN1/XKQ9SX"
 	group <- "varieties_other"

@@ -12,15 +12,15 @@ Dataset for: Development of LB-Resistant Potato Varieties Through Participatory 
 New LB-resistant potato varieties with improved yield, resistance, and nutritional traits identified and proposed for release through multistakeholder participatory selection (Participatory variety selection of varieties)
 "
 
-	issues <- "
+issues <- "
 	The dataset is a variety-selection trial filed under the survey group, so a household id is still required and is not in the yield sheets.
 	No fertilizer and no planting or harvest date in the yield sheets.
 	The bounding box has only one corner.
 	write_files: ; hhid.
 	write_files: unknown variables: tuber_class_.
-	"
+"
 
-	notes <- "
+notes <- "
 	Plot rows are 04_data_yield_F4_ Harvest_Mother.xlsx and 05_data_yield_F5_harvest_Baby.xlsx.
 	TTYNA and MTYNA are the CIP fieldbook names for unadjusted total and marketable tuber yield in t/ha. Stored as kg/ha.
 	Country Nepal, state Mid-Western, and place Jumla, Chandannath are the geographic coverage.
@@ -36,7 +36,7 @@ New LB-resistant potato varieties with improved yield, resistance, and nutrition
 	Not processed: 08_data_Data_organoleptic_Baby.xlsx: not read. sheet Data_organoleptic_Baby: INSTN, PanelNo, Sex, appearance, taste, texture. Observation records are missing from d until this file is standardized.
 	Not processed: 09_Material_list.xlsx: not read. sheet Sheet1: Numeration, Institutional number, Clone or variety name, Code of clone, Family Institutional number, Female Institutional number, Female code, Male Institutional number, Male code. Observation records are missing from d until this file is standardized.
 	Not processed: 10_Data_dictionary.xlsx: documentation or a codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/ZLUQTA"
 	group <- "survey"

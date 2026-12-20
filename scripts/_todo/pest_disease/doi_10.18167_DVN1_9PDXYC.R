@@ -15,20 +15,20 @@ Effect of mechanical weeding compared to hand weeding on cotton weed flora in No
 Comparative experimental study of the effect of mechanical weeding compared to manual weeding on the weed flora of cotton in Northern Cameroon, within the framework of the project PRASAC. Abundance index rating 1-9. This dataset covers 1217 plant surveys for 71 weed species.
 "
 
-	issues <- "
+issues <- "
 	One Floristique score (HPYSU in CAM-VAL-0889) is 11 outside the 1-9 scale; cover set to NA.
 	Floristique uses EPPO/Bayer codes only; no species-name lookup in the workbook.
 	Sol code \"sc\" (247 rows) not in Meta donnees legend; soil_texture NA, soil_type kept as \"sc\".
 	Mafa-Kilda coordinates from Mapcarta (5 km uncertainty); author should verify.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_moisture, yield_part, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
 	On-farm cotton weeding trial at Mafa-Kilda (2001): mechanical vs hand weeding x ploughing/no-till.
 	Visit timing from Epoque mapped to terminag timing; 1-9 abundance -> % cover per DOC.
 	Not processed: Stagiaire (observer) and Climat (constant tropical).
 	Not processed: Meta donnees and FLO/FAC/PA-FLO .txt exports (duplicates).
-	"
+"
 
 	uri <- "doi:10.18167/DVN1/9PDXYC"
 	group <- "pest_disease"

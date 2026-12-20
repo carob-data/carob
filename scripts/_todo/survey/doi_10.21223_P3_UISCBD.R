@@ -13,19 +13,19 @@ Dataset for: Estudio de Mercado para variedades resistentes, baculovirus y ferom
 El Estudio de Mercado para variedades de papa resistentes, baculovirus y feromonas, se realizó en los departamentos Huánuco, Junin, Cuzco, La Libertad y Cajamarca, en cada departamento se consideró a cuatro comunidades de 25 encuestados cada una, haciendo un total de 500 agricultores encuestados. Las encuestas fueron tomadas del mes de Setiembre-Noviembre del 2003.
 "
 
-	issues <- "
+issues <- "
 	No latitude or longitude. Altitude is elevation when the cell is numeric.
 	Area unit is not stated.
 	write_files: missing carob_contributor, country, latitude, longitude. unknown variables: local_crop_, harvest_kg_.
-	"
+"
 
-	notes <- "
+notes <- "
 	Market survey, September to November 2003, in Huánuco, Junin, Cuzco, La Libertad, and Cajamarca. Department, province, district, and community are columns. The file does not contain a country column, and the title does not name the country, so country is omitted.
 	Up to three crops are recorded. p1cantcul1(kg), p1cantcul2(kg), and p1cantcul3(kg) are kilograms. The area columns do not state a unit, so yield is not computed. Respondent names are not copied.
 	Papa is mapped to potato. Other crop names stay in local_crop_ when they are not in the crop list used below.
 	Not processed: Respondent names, the rest of the attitude and market questions, and crop area, because the area unit is not in the column name.
 	Not processed: 02_Data dictionary.xlsx: documentation or a codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/P3/UISCBD"
 	group <- "survey"

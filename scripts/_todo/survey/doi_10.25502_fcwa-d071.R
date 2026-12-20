@@ -13,14 +13,14 @@ N2Africa is to contribute to increasing biological nitrogen fixation and product
 The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries.
 "
 
-	issues <- "
+issues <- "
 	Coarse 0.1-degree source GPS places 10 border/lakeshore households in Mozambique or Lake Malawi.
 	Likely data errors, kept as reported: soybean yield 250 t/ha and groundnut yields up to 90 t/ha on 0.01 ha plots.
 	Multi-crop fields without crop-labeled harvests have NA component yields to avoid mixing crop weights.
 	No associated publication DOI is given in the deposit.
-	"
+"
 
-	notes <- "
+notes <- "
 	N2Africa 2013 impact survey in four Central Malawi districts (Dedza, Dowa, Ntcheu, Salima).
 	Intercropped fields with crop-labeled harvests (\"900 (Maize), 50 (Beans)\") are split into one row per crop.
 	Unsigned source gps_latitude (13.2-14.9) are sign-flipped to negative; one missing latitude uses Salima GADM centroid.
@@ -33,7 +33,7 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	Not processed: b_inputs_1.csv, b_inputs_2.csv: N2Africa inputs received by season; c_land_holding_management.csv: free-text rotations and input sources.
 	Not processed: d_crop_production_use.csv: farm-level aggregate production and sales (parallel to plot harvests).
 	Not processed: e_changes_*.csv, e_legumes_produced_4_years_ago.csv, f_nutrition_1..4.csv: four-year recall and diet modules.
-	"
+"
 
 	uri <- "doi:10.25502/fcwa-d071"
 	group <- "survey"

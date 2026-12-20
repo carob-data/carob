@@ -13,7 +13,7 @@ Risk management in rice production in inland areas of Orissa
 The purpose of the project is to analyze the nature of risk in rice production in Orissa and draw out implications for technology design and policy improvement to help farmers better manage the climatic risk in rice production. Although the risk associated with uncertainty in prices may also be important to some farmers, the focus of the paper is on climatic risk and how farmers have adapted to such risk.
 "
 
-	issues <- "
+issues <- "
 	No coordinates. Georeference villages Taraboi (Khurda) and Thailo (Jagatsinghpur), Odisha.
 	Fertilizer code \"0.5\" (1 record) is not in the code description; that record has NA N/P/K.
 	The code description of 26233 (same team) lists Grommer as 28-28-0 and Iffco as 10-26-26, here Grommer is 10-26-26 and Shymala 28-28-0; check.
@@ -25,9 +25,9 @@ The purpose of the project is to analyze the nature of risk in rice production i
 	Landtype LRENTKG has text values (\"Purchased\") read as NA; not used.
 	write_files: invalid season \"summer\" (zaid), crops \"cabbage; cauliflower\", \"horse gram\", \"mung bean; lentil\", \"vegetables\"; fertilizer types \"10-26-26\", \"28-28-0\"; OM_type \"manure\"; low yields (groundnut, mixed crops); NA yield for some records.
 	Mixed crop records (\"Mung + Lentil\", \"Cabbage + Cauliflower\") kept as \"crop1; crop2\" with intercropped = TRUE; \"-Continuing\" crops (perennial crops from previous season) set to the crop.
-	"
+"
 
-	notes <- "
+notes <- "
 	Age, sex and years in school refer to the household head in the demographic roster.
 	IRRI / OUAT panel survey on risk in rice production, 1996-2001, villages Taraboi (Khurda district) and Thailo (Jagatsinghpur district), Orissa (Odisha), India. Farmers stratified by farm size (TYPE: marginal, small, large).
 	Farmers are numbered within village and farm-size class; hhid = village-type-farmer.
@@ -39,7 +39,7 @@ The purpose of the project is to analyze the nature of risk in rice production i
 	Not processed: Hhinfo-Income-Asset.xlsx: not read. sheet HHInfo (of 3): Filename:HHINFO. Observation records are missing from d until this file is standardized.
 	Not processed: Nonrice-Inputs and Labor.xls: not read. sheet MatInp (of 2): Filename:MATINP, ...2, ...3, ...4, Filename:FORM C\\MATINP.WK1. Observation records are missing from d until this file is standardized.
 	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Risk management in rice production in inland areas of Orissa. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26234"
 	group <- "survey"

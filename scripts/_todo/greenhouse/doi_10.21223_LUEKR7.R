@@ -14,13 +14,13 @@ Dataset for: Morphological  and ecogeographical characterization of potato wild 
 A total of 91 accessions representing eight wild Solanum species (S. acaule, S. albicans, S. albornozii, S. andreanum, S. chilliasense, S.chomatophilum, S. colombianum and S. minutifoliolum) collected and preserved at the National Germplasm Bank, INIAP in Ecuador were comprehensive characterized involved the utilization of 39 morphological descriptors under controlled greenhouse conditions. The data collection spanned various developmental stages of the plants.
 "
 
-	issues <- "
+issues <- "
 	Collection sites of the accessions are not in the fieldbook.
 	No fertilizer, irrigation, planting date, harvest date, or plot yield.
 	Legend/footnote rows at the bottom of the fieldbook (id is NA) are excluded.
-	"
+"
 
-	notes <- "
+notes <- "
 	Morphological scores for 91 wild potato accessions, recorded in a greenhouse. The abstract names eight Solanum species and 39 descriptors.
 	Descriptor columns D1 to D39 follow the dictionary order. The stored names are the dictionary variable names. Scores are the codes in the fieldbook.
 	Average tuber weight is the dictionary item AvTbWg_Cp_g, in grams. It is not a yield in kg/ha.
@@ -30,7 +30,7 @@ A total of 91 accessions representing eight wild Solanum species (S. acaule, S. 
 	Not processed: Days and size descriptors are included under their names. They are not converted to dates.
 	Not processed: 02_Material_list_Morphological characterization of wild potato_ECU.xlsx: not read. sheet Material_List: Ord, Code, AccNumber, ID, Seed_Source, Genus, Species. Observation records are missing from d until this file is standardized.
 	Not processed: 03_Material_List_summary_Morphological characterization of wild potato_ECU.xlsx: not read. sheet Material_List_summary: ord, genus, specie, number of accesions. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.21223/LUEKR7"
 	group <- "varieties_potato"

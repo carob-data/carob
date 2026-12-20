@@ -12,15 +12,15 @@ Evaluation of medium duration lines for agronomic traits and Foliar diseases und
 Medium-Duration Groundnut for Multi-location evaluation comprises 15 breeding lines of groundnut and 3 released Varieties. The trial was conducted under rainfed condition and it was aimed to test their adaptability, yield superiority, resistance and tolerance to biotic and abiotic stresses location which includes; Gumel
 "
 
-	issues <- "
+issues <- "
 	Title mentions foliar diseases but file has no disease scores; moved from pest_disease.
 	Plot 102 DFWkgha = 19982.2 kg/ha (others 1280-2564); likely 10x typo; left as recorded.
 	First plant-count pair: NPLE - NPH = 25 on all non-missing plots; second count/weight block incompatible.
 	Plot 312 (FDRF7-57) has NA for all measured traits; kept as recorded.
 	Plot area unreported; NPLE/NPH cannot be converted to plant_density.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: harvest_date, N_fertilizer, P_fertilizer, K_fertilizer
 	Rainfed medium-duration groundnut trial (15 breeding lines + 3 SAMNUT) at Gumel, Nigeria, 2015.
 	Dataverse timePeriodCovered repeats across 2015 deposits; planting year \"2015\" only.
@@ -28,7 +28,7 @@ Medium-Duration Groundnut for Multi-location evaluation comprises 15 breeding li
 	Coordinates from sister Gumel trial doi:10.21421/D2/26DKAT; Dataverse bbox not used.
 	Not processed: NPLE...9, NPH...10: plants emerged/harvested per plot; plot area unknown.
 	Not processed: NPLE...17, NPH...18, DFW, DPWg, DPWKg, DPWKg_h: second incompatible count/weight block.
-	"
+"
 
 	uri <- "doi:10.21421/D2/H2GX2F"
 	group <- "varieties_other"

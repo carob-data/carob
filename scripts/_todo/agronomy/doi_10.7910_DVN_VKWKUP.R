@@ -18,12 +18,12 @@ Data from the AgMIP-Wheat high-yielding traits experiment for modeling potential
 The dataset reported here was created to analyze the value of physiological traits identified by the International Wheat Yield Partnership (IWYP) to improve wheat potential in high-yielding environments. This dataset consists of 11 growing seasons at three high-yielding locations in Buenos Aires (Argentina), Ciudad Obregon (Mexico), and Valdivia (Chile) with the spring wheat cultivar Bacanora and a high-yielding genotype selected from a doubled haploid (DH) population developed from the cross between the Bacanora and Weebil cultivars from the International Maize and Wheat Improvement Center (CIMMYT). This dataset was used in the Agricultural Model Intercomparison and Improvement Project (AgMIP) Wheat Phase 4 to evaluate crop model performance when simulating high-yielding physiological traits and to determine the potential production of wheat using an ensemble of 29 wheat crop models. The field trials were managed for non-stress conditions with full irrigation, fertilizer application, and without biotic stress. Data include local daily weather, soil characteristics and initial soil conditions, cultivar information, and crop measurements (anthesis and maturity dates, total above-ground biomass, final grain yield, yield components, and photosynthetically active radiation interception). Simulations include both daily in-season and end-of-season results for 25 crop variables simulated by 29 wheat crop models. The R code and formatted data used for the statistical analyses are included.
 "
 
-	issues <- "
+issues <- "
 	Some seasons have a single plot row (possibly treatment means) rather than three replicates.
 	Weather station files carry \"use limited, no secondary distribution\" notes; verify redistribution permission.
 "
 
-	notes <- "
+notes <- "
 	AgMIP-Wheat Phase 4 trials (Bacanora vs DH) across 11 seasons at Buenos Aires, Ciudad Obregon, and Valdivia (grain yield kg DM/ha, 0% MC).
 	Seasonal N summed from Fertilizer_events (UAN); daily in-season observations, soil profiles, and initial soil layers in long; daily weather in wth.
 	Wheat plant/seed densities up to 3.7M/ha exceed terminag bounds (legitimate high-density wheat); kept as reported.

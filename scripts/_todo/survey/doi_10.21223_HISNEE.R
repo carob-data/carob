@@ -9,13 +9,13 @@ Dataset for: Jump-starting Orange-Fleshed Sweetpotato In West Africa Through Div
 The Jump-starting project had the goal of sustainable and inclusive market-driven approaches for orange-fleshed sweetpotato (OFSP) to increase incomes, and improve health through consumption of vitamin A rich OFSP, especially in women and children. The project started in 2014 and was implemented in 3 West African countries, namely Burkina Faso, Ghana and Nigeria. This baseline survey data is from Ghana and was conducted with the aim of characterizing the households targeted. It specifically focused on, among others; household demographics, asset ownership, nutrition knowledge and dietary diversity, crops produced, knowledge, attitudes and practices and sources of vines
 "
 
-	issues <- "
+issues <- "
 	No coordinates.
 	No yield. The production modules were not decoded.
 	write_files: ; geo_from_source, latitude, longitude.
-	"
+"
 
-	notes <- "
+notes <- "
 	Household rows are Module A - Household Identication.dta.
 	country_code is a labelled code. carobiner::read.dta turns 21 into Ghana.
 	The file has no column named hhid. The household key is a01-a06 from that module, concatenated.
@@ -79,7 +79,7 @@ The Jump-starting project had the goal of sustainable and inclusive market-drive
 	Not processed: Module T01 - Household Assets.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
 	Not processed: Module T02 - Main Housing.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
 	Not processed: Module T02 - Main Housing.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.21223/HISNEE"
 	group <- "survey"

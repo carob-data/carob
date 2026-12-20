@@ -21,7 +21,7 @@ Crop-News: Experimenting intercropping Sorghum sp., cowpea and native evergreen 
 Intercropping sorghum sp., cowpea and native evergreen woody shrub was tested during this period, using 2 soil tillage methods : Zai vs No-tillage, and 4 shrub densities (0, low, medium and high).
 "
 
-	notes <- "
+notes <- "
 	Crop-News agroforestry trial (2018-2022) at CREAF/INERA Kamboinsé, Burkina Faso: sorghum, cowpea, and Piliostigma sp. under zaï vs no-till and 4 shrub densities.
 	Assigned CREAF/INERA Kamboinsé station coordinates (12.4467, -1.5625; geo_from_source = FALSE, geo_uncertainty = 2000 m).
 	No mineral fertilizer applied (0 kg/ha); plots received sorghum straw and coppiced shrub mulch (OM_used = TRUE); plot 26 is hors bloc (rep = NA).

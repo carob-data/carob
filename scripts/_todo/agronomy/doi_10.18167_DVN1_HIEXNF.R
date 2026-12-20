@@ -39,11 +39,11 @@ A dataset on above- and below-ground traits of 17 cover crops, two wild plant sp
 This dataset describes 21 species of cover crops (17 sp.), wild plant species (2 sp.) and bananas (2 sp.), each repeated four times and cultivated individually under non-limiting conditions, on 16m² plots. Data were acquired at flowering (annuals with short cycle) or after six months of growth (other species/varieties). The traits and variables measured refer to whole plant (7 variables), leaves (21 variables), and roots (12 variables). This dataset is made available to enable comparisons between datasets, extended analysis and meta-analysis on cover crops
 "
 
-	issues <- "
+issues <- "
 	Nodule activity (Nod) uses codes 0, 2, 3 whose scale is undefined in variables.txt; kept as nodule_score.
 "
 
-	notes <- "
+notes <- "
 	Individual-plant RCBD trial of 21 species (1 plant per 16 m2 plot, 625 plants/ha) at CIRAD Neufchâteau, Guadeloupe (2013; Damour et al. 2020).
 	Code P is Momordica charantia (mapped to bitter gourd); g/plant dry weights converted to kg/ha (* 0.625) with BMa in dmy_total and yield.
 	LNC (%) is leaf N concentration (* 10 -> mg/g); 50 g urea/plant = 14.375 kg N/ha, rainfed, 0 P/K; coordinates from Damour et al. (2020).

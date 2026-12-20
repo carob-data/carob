@@ -9,12 +9,12 @@ Replication Data for: Selection of rice (Oryza sativa L.) genebank accessions ba
 Although multi-location testing is rarely used to assess potential donor lines/landraces, it may improve the rigor of pinpointing the most promising stress-tolerant accessions. Furthermore, consideration of additional traits such as disease resistance and agronomic traits may reduce the amount of further improvement required after crossing landraces with an elite line. This study was conducted to address these factors that affect the efficiency and effectiveness of using rice (Oryza sativa L.) landraces as stress tolerance donors. We conducted a series of drought donor screenings starting with six separate batches of ∼100 accessions (one batch per year) at the International Rice Research Institute, Philippines, that were evaluated under reproductive stage lowland and upland drought, seedling stage upland drought, lowland well-watered conditions, and in response to bacterial blight and blast, followed by multi-location testing across 11 drought-prone sites in India, Bangladesh, and Nepal. The selected lines from all batches were then evaluated together under the three types of drought and in a natural blast nursery in India. Genome-wide association study was conducted on yield data from the ∼100 selections per year with available sequence data. Total genetic values and genomically estimated breeding values were determined, and example target yield and agronomic values were used to calculate selection index values for each accession. This dataset could be used by any breeding program by adjusting the target agronomic values based on the specific aims of individual breeding programs in order to identify donors for drought tolerance while taking into account the needs of the targeted market segment.
 "
 
-	issues <- "
+issues <- "
 	GY and Biomass treated as g/m2 (x 10 -> kg/ha); confirm units in publication.
 	PlantHt contains extreme values up to 1888 cm (likely raw-data typos); kept as recorded.
 "
 
-	notes <- "
+notes <- "
 	Multilocation rice drought-donor screening trials at IRRI and 12 sites across India, Bangladesh, and Nepal.
 	Sheet read with col_types = \"text\" to recover integer Rep values (1-3); \"NF\"/\"Missing\" read as NA; season year used as planting_date.
 	Station coordinates assigned via gazetteer (geo_from_source = FALSE).

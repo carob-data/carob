@@ -32,11 +32,11 @@ Cotton dataset collected on HAO-DEMETER research station in Thessaloniki, Greece
 The dataset includes cotton phenology, morphology, physiology, leaf area index, biomass, yield components and fiber quality.
 "
 
-	issues <- "
+issues <- "
 	2019 plot 25 (Assos, HF, 0.5) has biomass_leaf_70 = 0 despite LAI = 2.95 and height = 70.6 cm; kept as reported.
 "
 
-	notes <- "
+notes <- "
 	Associated publication (found by search): Tsaliki et al. (2024), Sustainability 16(1):347 (doi:10.3390/su16010347, TomorrowS project).
 	Paper supplies coordinates, split-split-plot design, plot size, 0-30 cm soil (Table 1), fertilizers (Table 2), irrigation (400 mm at 100%), pesticides, wheat previous crop, and harvest dates.
 	Biomass (g per 5 plants) converted to kg/ha using 12.5 plants/m2; Metadata sheet swapped reproductive_70/120 labels (column names used).

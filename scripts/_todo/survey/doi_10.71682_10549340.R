@@ -12,7 +12,7 @@ From farms to carbon markets: Farmers’ awareness, motivation, determinants, an
 This dataset was collected using two questionnaires developed by CIMMYT: the \"Household Survey Questionnaire\" and the \"Lead Farmer Survey Questionnaire\". The dataset includes comprehensive household-level, farm-level, plot-level, and village-level information related to carbon farming in India.
 "
 
-	issues <- "
+issues <- "
 	Fertilizer and yield on the main/fert sheets refer to one primary plot per season; attached by hhid+season+crop.
 	Nano urea, Zyme, Gromor, Sagarika, Micro Raja, Zinc, and Sulphur lack usable nutrient fractions; omitted from NPK.
 	Unlabelled NPK blend rows contribute fertilizer_type only (N/P/K left 0 for those products).
@@ -21,9 +21,9 @@ This dataset was collected using two questionnaires developed by CIMMYT: the \"H
 	Two livestock-only households (Other / Oth_vegetables crops) omitted from long.
 	Some computed yields and N rates exceed terminag bounds (small areas or entry errors); kept as reported.
 	One household reports hh_size 63 (above terminag max 50); kept as reported.
-	"
+"
 
-	notes <- "
+notes <- "
 	2023 carbon-farming household survey in Haryana and Madhya Pradesh, India (841 households, 983 plots).
 	Plot area converted to ha: local units / Land_unit_convertion * 0.4046863 (1 acre = 0.4046863 ha).
 	Acre rows have missing Land_unit_convertion; treated as 1 (already in acres).
@@ -35,7 +35,7 @@ This dataset was collected using two questionnaires developed by CIMMYT: the \"H
 	Not processed: Carbon Farming Lead Farmer 2023 CIMMYT Survey Data.xlsx (village-level lead-farmer questionnaire).
 	Not processed: Carbon-credit awareness and participation opinion columns on the main sheet.
 	Not processed: Grouped Other / Oth_vegetables / oth_Pulses / Oth_oil-crops / Fallow plot crops.
-	"
+"
 
 	uri <- "doi:10.71682/10549340"
 	group <- "survey"

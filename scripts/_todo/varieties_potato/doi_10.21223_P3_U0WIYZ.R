@@ -18,17 +18,17 @@ Dataset for: Standard evaluation trial for bacterial wilt (BW) resistance docume
 Bacterial wilt (BW) or brown rot is caused by the bacteria Ralstonia solanacearum (Smith), previously called Pseudomonas solanacearum. The disease is a major constraint to potato production in most tropical and subtropical regions and a threat to the potato seed industry in European countries (EPPO/CABI 1997; Elphinstone 2005). Latent infection is responsible for spread of the disease and overcoming of resistance. Disease symptoms include wilting, stunting and yellowing of the foliage and external symptoms on the tuber are visible at the harvest when infection is severe. Tuber symptoms are often described as brown rot. Clones or varieties are evaluated in fields naturally infested by R. solanacearum or inoculated with the bacteria. Wilt severity is evaluated using a three point scale (1=healthy plant, 2= below or equal to 50% plan wilted, 3= above 50% plant wilted and eventually dead). Al harvest, the percentage of symptomatic tubers is computed by recording the number of symptomatic tubers and the number of the healthy looking tubers in all plants of the experimental unit. To measure latent infections of tubers only asymptomatic tubers of selected clones are analyzed infecting with bacteria. For each clone and over all replications, a minimum of 30 tubers of any size above 30mm and without visible symptoms is selected and random in the field. Individual asymptomatic tuber are analyzed with the ELISA test or NCM- ELISA.
 "
 
-	issues <- "
+issues <- "
 	Dataverse lists Carhuaz and La Molina without linking them to sets, so no coordinates are assigned.
 	No yield, fertilizer, irrigation, or calendar dates (collection window 1998-2001).
-	"
+"
 
-	notes <- "
+notes <- "
 	Two blocks in sheet Bacterial Wilt: main clones and a shifted control-variety block at the bottom (parsed separately).
 	Long table stores 3 evaluations x 3 trials on the dictionary's 1-5 SES scale (abstract text mentions a 3-point scale).
 	Not processed: Derived wilt averages (Aver., Last Evaluation Mean/Max, # eval, Mean All Evaluation) in the data sheet.
 	Not processed: Standard Evaluation Trial for Bacterial Wilt Resistance Dictionary.xls: codebook.
-	"
+"
 
 	uri <- "doi:10.21223/P3/U0WIYZ"
 	group <- "varieties_potato"

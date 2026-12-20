@@ -14,7 +14,7 @@ Socio-economic dynamics of rice production system in inland areas of Orissa
 The objectives of the project are: (1) to analyze the spatial patterns of rice productivity growth in the context of broader changes taking place in agriculture; (2) to analyze the patterns of rice technology adoption, constraints to adoption and importance of rice in rural livelihoods; and (3) to draw implications for technology design and policy reforms needed to accelerate rice productivity growth.
 "
 
-	issues <- "
+issues <- "
 	No coordinates; georeference villages Sergad (Narla block) and Pasticudi (Kesinga block) in Kalahandi; Masinakati (Betonati block) and Tulasichaura (Suliapada block) in Mayurbhanj.
 	No planting or harvest dates; only the survey year (1999, 2000) is used as planting_date.
 	Variety codes 1000 and 2000 are \"unknown modern/traditional variety\" (variety NA). Some variety entries are names (\"Asu\", \"Bhutia\") instead of codes; these are kept.
@@ -23,9 +23,9 @@ The objectives of the project are: (1) to analyze the spatial patterns of rice p
 	Crop missing for 36 land use records (probably fallow); kept as NA.
 	write_files: invalid crops \"horse gram\", \"sabai grass\", \"vegetables\"; fertilizer type \"10-26-26\"; yield_part \"bulbs\" (onion); NA yield for 2 records.
 	Not processed: access, assets, changes, constraints, credit, crop changes, demography, disposal, employment, feeds, income, migration, non-rice inputs, labor, rice features/preferences, rice production changes.
-	"
+"
 
-	notes <- "
+notes <- "
 	Age, sex and years in school refer to the household head in the demographic roster.
 	NCAP/IRRI/OUAT survey \"Socio-economic dynamics of rice production systems in eastern India\", Orissa (Odisha) component: 200 farmers in 4 villages of Kalahandi and Mayurbhanj districts, 1999 and 2000.
 	Farmers are numbered within district, village and farm-size class (Type); hhid = district-village-type-farmer.
@@ -49,7 +49,7 @@ The objectives of the project are: (1) to analyze the spatial patterns of rice p
 	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Socio-economic Dynamics of Changes in Rice Production System in inland areas of Orissa-NATP. Observation records are missing from d until this file is standardized.
 	Not processed: RiceFeature-2000.xls: not read. sheet Variety (of 4): File: RiceFeature, ...2, ...3, ...4, Worksheet: Variety. Observation records are missing from d until this file is standardized.
 	Not processed: RiceProd.xls: not read. sheet Variety (of 4): File: RiceProd, ...2, Worksheet: Variety. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26270"
 	group <- "survey"

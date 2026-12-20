@@ -46,7 +46,7 @@ Trials were conducted at IRRI starting in 2011 until current date of upload.
 Trials were also conducted in conjunction with PhilRice at their stations,    Nueva Ecjia (NE),  Agusan del Norte (ADN), and  Negros (NEG).
 "
 
-	issues <- "
+issues <- "
 	1. 24 restricted Dataverse files (11 IRRI 2014 WS raw workbooks, 1 IRRI 2015 DS workbook, 12 ADN 2012 FP/PRI workbooks, and the concept note PDF) were not downloaded; ADN 2012 DS/WS therefore only include the RICE-PRE treatment.
 	2. Yields are missing for: IRRI 2012 DS (blank in Form 1), IRRI 2014 WS (restricted workbooks), PhilRice NE/ADN 2015 WS (\"WS2015 harvest data.gsheet\" is only a Google Sheets link), 3 ADN 2015 DS plots, and 2014 DS ADN (9 files report whole-plot fresh weights of 121-362 kg at 22.33% MC without stating plot area; if 750 m2 as in other ADN seasons, adjusted yields would be 1.46-4.36 t/ha).
 	3. Yield / harvest anomalies kept as reported for review:
@@ -64,9 +64,9 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 	6. Duplicate/incomplete ODK submissions remain: 2015 DS IRRI FP rep 2 visit 2 submitted 3 times (PRI/RP rep 2 missing at visit 2); some 2015 DS visit 3 records dated 2015-04-13 (= visit 4 date); 2015 WS PhilRice NE FP visit 1 has rep 3 twice and no rep 2; 2015 WS rat form IRRI RP rep 1 stratum 3 point 4 has 2025 total tillers (likely typo).
 	7. Unlabeled ADN 2014 DS / 2014 WS / 2015 DS workbooks (\"Farmers Practice R1..3.xls\", \"Primitive R1..3.xls\", \"Rice Pre R1..3.xls\") have blank village/field fields; station assigned to PhilRice Agusan (ADN) based on the chronological station upload sequence (ADN -> IRRI -> NE -> NEG) in the Dataverse manifest. One 2014 WS ADN file (\"Farmers practice R2.xls\") was overwritten/absent due to case-insensitive filename collision on download.
 	8. Weed cover ratings use two documented scales: 0-4 classes in Excel Form 2 and 2014/2015 DS ODK (0=0%, 1=<10%, 2=10-30%, 3=30-60%, 4=>60% per DP18 p. 11) vs % cover class midpoints (0/5/15/45/80) in 2015 WS ODK. Weed species use free-text scientific/common names in Excel and 2014/2015 DS ODK vs EPPO codes in 2015 WS ODK.
-	"
+"
 
-	notes <- "
+notes <- "
 	Multi-season RICE-PRE station experiments (2011 WS - 2015 WS, 9 seasons) at IRRI Los Baños (Laguna) and three PhilRice
 	stations (Central Experiment Station in Nueva Ecija, Agusan del Norte, and Negros Occidental), comparing three management
 	packages: farmers' practice (FP), primitive yield (PRI), and RICE-PRE prescription (RP) in 3-4 replicates.
@@ -80,7 +80,7 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 	Not processed: Form 1 chemical dose/volume strings (mixed tank-load units) and individual fertilizer/pesticide application dates.
 	Not processed: Form 2 free-text \"Others [2]\" remarks, beneficial insect remarks, and ODK area_pest_others / area_disease_others free text.
 	Not processed: Non-data reference documents: DP18_rev_survey_portfolio.pdf, RICE-PRE Generic Protocol.docx, RICE-PRE Prescriptions.doc, Snail management.doc, Crop Health Abbreviation Key.doc, WS2015 harvest data.gsheet (broken link), Icon (0 bytes).
-	"
+"
 
 	uri <- "doi:10.7910/DVN/VZP5CG"
 	group <- "pest_disease"

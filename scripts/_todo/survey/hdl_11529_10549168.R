@@ -9,14 +9,14 @@ Gender Intentional Wheat Seed Delivery Pathways
 Household survey of wheat plots in Ethiopia, meher season 2020/21, with grain quantity recorded in kilograms per plot and plot area in local units convertible to hectares.
 "
 
-	issues <- "
+issues <- "
 	Two household GPS records are invalid (lon 27.87 should be ~37.87; lat/lon as UTM-like integers) and were set to NA.
 	Plot_GrainYield_Qnt mixes harvested and expected yield with no flag; stored as yield.
 	Some seed_rate and fertilizer rates are high when plot area in LU is small; kept as reported.
 	Previous-crop codes 0 (fallow), 97, and 99 left as NA.
-	"
+"
 
-	notes <- "
+notes <- "
 	Gender-intentional wheat seed delivery pathways household survey in Ethiopia, meher 2020/21.
 	Plot area converted from local units (LU) to ha with household LU_Convrsn_Rate (1 ha = X LU).
 	Grain and seed quantities are kg per plot; chemical fertilizer Input3 quantities are kg per plot.
@@ -26,7 +26,7 @@ Household survey of wheat plots in Ethiopia, meher season 2020/21, with grain qu
 	Not processed: Gender decision-making modules (F*/M* sheets), social networks, constraints Likert items, and prices.
 	Not processed: Organic/herbicide/pesticide input blocks with mixed or unclear units beyond chemical fertilizer.
 	Not processed: CHIRPS rainfall distance workbook (not a station series) and questionnaire PDF.
-	"
+"
 
 	uri <- "hdl:11529/10549168"
 	group <- "survey"

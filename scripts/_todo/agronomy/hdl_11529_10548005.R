@@ -9,17 +9,17 @@ carob_script <- function(path) {
 Farmer participatory on-farm trials with CA technologies comparing with farmers' practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory alternative cropping systems trials were conducted comparing to exiting systems and to find out suitable and more profitable cropping systems, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers.
 "
 
-	issues <- "
+issues <- "
 	The 2016-17 workbook repeats Durganagar site 12 treatments twice and labels 13 Maize+Napashak rows as year 2016-18.
-	"
+"
 
-	notes <- "
+notes <- "
 	On-farm maize and leafy-vegetable intercropping in Cooch Behar, West Bengal (2015-16, 2016-17); 2015 header says Bangladesh/Rangpur.
 	Air-dry grain yield (yield_isfresh = FALSE) and fresh intercrop yield converted from t/ha to kg/ha; plot size is 666.5 or 1333 m2.
 	P2O5 divided by 2.29 to elemental P; K is elemental; Napashak standardized to napa shak; district centroid imputed.
 	MISSING: yield_moisture (not reported in workbooks).
 	NOT PROCESSED: ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, fertilizer product names, empty B/Zn columns, farmer names.
-	"
+"
 
 	uri <- "hdl:11529/10548005"
 	group <- "agronomy"

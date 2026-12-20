@@ -13,14 +13,14 @@ Reduced tillage and crop diversification can improve productivity and profitabil
 A field study in northern Bangladesh compared three tillage options and six rice-based cropping sequences. Grain yield in the table is rice-equivalent yield for the monsoon, winter, and summer crops.
 "
 
-	notes <- "
+notes <- "
 	Split-plot tillage and rice-rotation study at BARI RARS, Jamalpur, Bangladesh (Hoque et al. 2023, Field Crops Research).
 	Site, coordinates, soil properties, and 120 m2 plot area come from bundled paper; monsoon mapped to kharif, winter to rabi, spring/summer mung bean to early wet.
 	System Yield reports rice-equivalent yield (REY, t/ha -> kg/ha); yield is filled for rice (where REY = grain yield) and NA for non-rice crops, with all REY kept in rice_equivalent_yield.
 	Tillage codes: CT conventional, CA none, ALT conventional in kharif and none in rabi/early wet.
 	MISSING: actual non-rice grain yields, N/P/K fertilizer, yield_moisture, planting_date, harvest_date (not in workbook).
 	NOT PROCESSED: calorie and protein yields, costs/labor/gross margins (currency unnamed), layout sketch, pooled summary tables.
-	"
+"
 
 	uri <- "hdl:11529/10548910"
 	group <- "agronomy"

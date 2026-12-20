@@ -11,12 +11,12 @@ carob_script <- function(path) {
 Replication data for: Soil organic carbon stocks and fractionation under different land uses in the Peruvian high-Andean Puna
 "
 
-	issues <- "
+issues <- "
 	Bulk density was sampled at 15-20 cm while SOC stock is 0-30 cm (depth_top = 0, depth_bottom = 30).
 	Dictionary gives MBC unit as mg C/kg, but values (0-0.693) suggest g C/kg; kept as reported.
-	"
+"
 
-	notes <- "
+notes <- "
 	Soil organic carbon under maca and pasture in the Peruvian high-Andean Puna (Lake Junín / Chinchaycocha basin, Junín; Rolando et al., 2017, doi:10.1016/j.geoderma.2017.07.037).
 	X and Y are WGS84 UTM Zone 18S (EPSG:32718), converted to decimal degrees (-76.21 to -75.87 E, -11.38 to -10.99 S).
 	Data_dictionary.xls prints g C/kg for TC, SOC, and SIC, but values (TC 2.69-10.18, SOC 2.17-9.24) are % (verified against SOC stock and companion doi:10.21223/P3/W2M5KJ).
@@ -26,7 +26,7 @@ Replication data for: Soil organic carbon stocks and fractionation under differe
 	Not processed: Carbonates: presence dummy (Yes/No) with no quantitative unit.
 	Not processed: Aggregate and particulate fractions (WSA, POC, s+c C, and fraction d13C across 2 mm, 250 um, and 53 um classes).
 	Not processed: Data_dictionary.xls: codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/P3/JJTLCR"
 	group <- "soil_samples"

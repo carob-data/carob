@@ -13,14 +13,14 @@ Pathways to sustainable intensification in Eastern and Southern Africa - Ethiopi
 The Adoption Pathways project was part of a portfolio of projects that has contributed to the broader theme of sustainable intensification research led by the International Maize and Wheat Improvement Center (CIMMYT) and made possible by the contribution of several teams from national and international research groups brought together by funding from the Australian Centre for International Agricultural Research (ACIAR). The project was undertaken in the five Eastern and Southern African countries of Ethiopia, Kenya, Malawi, Mozambique and Tanzania. This file is the Ethiopia 2015 plot-level crop production module.
 "
 
-	issues <- "
+issues <- "
 	No coordinates. Plot location names in this blurred file are blank.
 	Cabbage, carrot, and onion have no yield part in the vocabulary.
 	Niger is reported as invalid because the vocabulary name has a trailing space.
 	write_files: missing variables: latitude, longitude. unknown variables: dry_harvest_local_, fresh_harvest_local_. invalid terms: crop: niger. NA detected: yield_part. contributor:
-	"
+"
 
-	notes <- "
+notes <- "
 	Ethiopia 2015 household survey, plot-level crop production module. Geographic coverage is Ethiopia. Plot location names are blank in this blurred file, and there are no coordinates.
 	Dried and fresh harvest are recorded in a local unit. The unit is not named, so they are not converted to kilograms per hectare.
 	Belg is stored as short rains and Meher as long rains.
@@ -57,7 +57,7 @@ The Adoption Pathways project was part of a portfolio of projects that has contr
 	Not processed: Module 7 PART C. SOCIAL NETWORKS.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
 	Not processed: MODULE 8. HOUSEHOLD DIETARY DIVERSITY SCORE.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
 	Not processed: MODULE 9.  PART A HOUSEHOLD FOOD INSECURITY.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "hdl:11529/11123"
 	group <- "survey"

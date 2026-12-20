@@ -31,14 +31,14 @@ Raw data: Bagny Beilhe et al 2020: \"Pest-regulating networks of the coffee berr
 Données collectées à La Dalia, Nicaragua, de 2017 à 2018. Données issues de 3 systèmes agroforestiers à base de caféiers avec des niveaux de diversification végétale différents et trois types de pratiques (conventionnelles, durables et organiques). Dans chaque ferme 20 parcelles ont été suivies. Données collectées durant une année et demi pour suivre la dynamique des fruits scolytés dans les parcelles, les fourmis arboricoles, l'évolution de la température, de l'ombrage, du rendement et des dégâts associés aux scolytes dans les parcelles.
 "
 
-	issues <- "
+issues <- "
 	Nicaglobale.xlsx repeats each of 49 plots 4 times; deduplicated by plot_id.
 	Spatial X/Z are UTM Zone 16N (EPSG:32616); converted to WGS84 lon/lat.
 	Three (plant_id, date) pairs duplicated in antarbre; visit distinguishes them.
 	brocaarbre.csv farm_id case mixed; standardized to title case.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_part, yield_moisture, irrigated, planting_date, harvest_date,
 	Missing: N_fertilizer, P_fertilizer, K_fertilizer.
 	Coffee agroforestry CBB survey, 49 plots in 3 farms, El Tuma - La Dalia,
@@ -46,7 +46,7 @@ Données collectées à La Dalia, Nicaragua, de 2017 à 2018. Données issues de
 	count per ~153 m2 circular plot. Ants stored as insect_species/insect_abundance.
 	Not processed: Nicaglobale diversity indices and aggregated ant/fruit summaries (redundant).
 	Not processed: Script_BagnyBeilhe_et_al_2020.R, ExplicationNicaglobal.docx, Readme.txt.
-	"
+"
 
 	uri <- "doi:10.18167/DVN1/QVTOBA"
 	group <- "pest_disease"

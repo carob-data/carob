@@ -13,13 +13,13 @@ Dataset for: Dataset for Determination of smallholder dairy farmers feeding prac
 Smallholder dairy farmers constitute up to 85% of dairy farmers in Uganda (Atuhaire, 2014). However, this category of farmers is challenged and faced by unstable feed quality and quantity supply year-round (Kiggundu et al., 2014). This therefore has led to unstable milk production and productivity which has dare effects on the milk prices and incomes of this category of dairy farmers. Studies have indicated that crop residues have a high potential to bridge the feed gap and provide a cheaper option to maintain a stable feed supply when well preserved (Dione et al., 2015). A study funded by International Potato Center (CIP) was conducted in three districts of Wakaiso, Masaka, and Kamuli to determine prevalent smallholder dairy farmers feeding practices and their perceptions on the use of sweetpotato vines silage (SPVS) as a feed resource in their production cycle. The local government structures were used to select potential farmer respondents. A list of smallholder dairy farmers in a district was obtained from the District Veterinary Officer (DVO), five sub-counties in Wakiso and two each from Masaka and Kamuli were selected based on the population density of the smallholder dairy farmers in these districts.  Systematically using an interval of five, farmers were selected and a structured questionnaire designed in the CSEntry data tool was administered to the selected farmers. A total of 147 farmers with the help of a local language translator were interviewed, on-farm observations were made, data were screened for any misrepresentations and follow-up questions were posed and saved. Preliminary findings during the study indicated that zero-grazing (58.59%) is most commonly practiced. Farmers reported contamination of sweetpotato vines with soil that hinders the use of the feed resource for feeding livestock. Significant amounts of vines are lost by some farmers after being brought to the farm for the luck of chopping and other forms of feed manipulations to facilitate intake. The majority of women (76.2%) and men (80.9%) agree to the statement 'I have a say over how household income from dairy products is spent' Data analysis is underway and a complete report will be produced documenting findings from the study.  Financial support from (CIP) is highly appreciated.
 "
 
-	issues <- "
+issues <- "
 	Two Wakiso GPS altitude readings (0.11 m and 0.76 m) are invalid and recoded to NA.
 	No crop yield or fertilizer rates are reported; this is a dairy feeding-practices survey.
 	Five respondents reported silage sweetpotato plot costs (e14* columns); not normalized due to tiny subsample.
-	"
+"
 
-	notes <- "
+notes <- "
 	146 smallholder dairy households in Wakiso, Kamuli, and Masaka districts, Uganda (Nov-Dec 2020); CIP sweetpotato vine silage survey.
 	Coordinates and elevation are interview GPS readings (geo_from_source = TRUE); 7 Wakiso-border GPS points fall just inside Kampala in GADM v4.1.
 	Land areas converted to ha (1 acre = 0.4046863 ha; 1 m2 = 1e-4 ha; 1 yd2 = 8.36127e-5 ha); cropland sums food, cash, and fodder crop areas.
@@ -30,7 +30,7 @@ Smallholder dairy farmers constitute up to 85% of dairy farmers in Uganda (Atuha
 	Not processed: Milk production/prices (c1b-c4b), detailed feed-source matrices (d3-d8), silage/vine perception rankings (e4-e17), and gender decision scores (g11-g34).
 	Not processed: Silage-making plot cost subsample (e14a-e14n, n = 5).
 	Not processed: 02_dictionary.xlsx: codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/1J1YDL"
 	group <- "survey"

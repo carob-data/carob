@@ -14,7 +14,7 @@ carob_script <- function(path) {
 The direct seeded maize in no-till/strip till/permanent beds or tilled soil with fresh beds is an alternate option through mechanized precision planting in a single pass. The CA-based crop management techniques will be faced major concern of weed management initially. To address the weed management problems in CA-based maize production under no-till systems, different weed management options trial is designed to convince different stakeholders including farmers, input dealers, extension officers, private sectors, researchers, and policymakers.
 "
 
-	notes <- "
+notes <- "
 	On-station split-plot maize herbicide trials across six stations in Bangladesh, India, and Nepal (rabi 2015-16, 2016-17).
 	Station country, administrative names, and approximate coordinates are assigned from station names (Sunsari site sheet mislists Bangladesh).
 	Grain and dry stover yields converted from t/ha to kg/ha; oven-dry weed biomass converted from g/m2 to kg/ha; harvest index to percent.
@@ -22,7 +22,7 @@ The direct seeded maize in no-till/strip till/permanent beds or tilled soil with
 	Some plots have blank yield in raw sheets; daily rainfall from BAU-Bihar and Sunsari sheets is stored in weather table.
 	MISSING: N_fertilizer, P_fertilizer, K_fertilizer (fertilizer sheets have empty rates), harvest_date.
 	NOT PROCESSED: weed counts at 15/30/60 DAS and Rangpur counts, quadrat biomass subsamples, cob counts, prices, contact names.
-	"
+"
 
 	uri <- "hdl:11529/10548059"
 	group <- "agronomy"

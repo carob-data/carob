@@ -9,17 +9,17 @@ Maize experiment with increasing rates of nitrogen to develop a calibration for 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Campeche.
 "
 
-	issues <- "
+issues <- "
 	Variable Description P and K entries are ambiguous or contradictory (two P rows in 2016, \"Only in treatment 1\" in 2017, DAP in a 2017 K row), so P_fertilizer and K_fertilizer are omitted.
-	"
+"
 
-	notes <- "
+notes <- "
 	Maize N-rate trials for GreenSeeker calibration in Campeche, Mexico (2016-19); approximate locality/municipality centroids imputed.
 	Yield is kg/ha at 14% moisture; Rainfull/Rain fed entries stored as irrigated = FALSE; 2019 populations (~50,000) kept as plants/ha.
 	Daily temperatures from Wheather sheets stored in wth; NDVI readings stored in long table.
 	MISSING: P_fertilizer, K_fertilizer, harvest_date.
 	NOT PROCESSED: map sheet, phenology stage names, ambiguous P/K product entries.
-	"
+"
 
 	uri <- "hdl:11529/10548684"
 	group <- "agronomy"

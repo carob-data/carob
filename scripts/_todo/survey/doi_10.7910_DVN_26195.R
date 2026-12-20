@@ -14,7 +14,7 @@ Green Super Rice for the Resource Poor of Asia and Africa (GSR) - Phase 2
 1. Assessing the performance of GSR varieties;   2. Initial tracking of seed distribution among farmers of their first harvest;   3. Identify farmers' response and reaction to the performance of GSR varieties;   4. Similar approach will be implemented in Bangladesh as soon as the seeds are available and  5. Monitoring of GSR varieties performance across seasons.
 "
 
-	issues <- "
+issues <- "
 	The survey year of the seasons is not explicit (data collection \"2012\", interviews Jan-Mar 2013). Planting and harvest months are kept as planting_month_ and harvest_month_; planting_date and harvest_date are not set. Confirm the season years with IRRI before building dates.
 	yield = prodloc * kgperunit / area (kg/ha of fresh paddy, moisture unknown). Records with unit \"999\" or kgperunit 0 or area 0 have NA yield; there are also 0 production records (kept as 0).
 	Fertilizer: product grades taken as N-P2O5-K2O (Philippine labelling) and converted to elemental P and K. N, P, K are NA for farmer x variety x season with a non-kg unit or a product with unknown nutrient content (\"crop giant\", \"foliar\", \"yara\", \"plant care\"). 16-20-0 (ammonium phosphate sulfate) is not in the fertilizer_type vocabulary and is not listed in fertilizer_type (its nutrients are included).
@@ -24,9 +24,9 @@ Green Super Rice for the Resource Poor of Asia and Africa (GSR) - Phase 2
 	Very small reported areas give extreme per-ha values (yield up to 25000 kg/ha, N up to 650 kg/ha, e.g. farmer 3436 112A WS on 0.0173 ha); left as computed. Fertilizer for 191 of 687 records is NA (no match or non-kg/unknown product).
 	Farmer 3428 plot A1 variety 134 has an exact duplicate record (kept).
 	write_files remaining: missing coordinates and yield_moisture; NA yield; out of bounds N_fertilizer; high yield; duplicate record; unknown (new) variable.
-	"
+"
 
-	notes <- "
+notes <- "
 	Household survey (IRRI Social Sciences Division) of 185 rice farmers in 5 municipalities of Laguna, Philippines
 	(Famy, Mabitac, Majayjay, Siniloan, Santa Maria), interviewed January-March 2013, on the rice varieties
 	grown (including Green Super Rice, GSR, varieties) in the dry (DS) and wet (WS) season.
@@ -57,7 +57,7 @@ Green Super Rice for the Resource Poor of Asia and Africa (GSR) - Phase 2
 	Not processed: tbl09credit_x.xlsx: not read. sheet tbl09credit_x: farmerid, season, itemborrowed, source, loanterm, amountkind, unit, amountcash, paymentcash, paymentharvest, unitperkg. Observation records are missing from d until this file is standardized.
 	Not processed: tbl10training_x.xlsx: not read. sheet tbl10training_x: farmerid, training, trainingmo, duration, whoprovided, whoattended. Observation records are missing from d until this file is standardized.
 	Yield is farmer-reported production (fresh paddy) per reported area
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26195"
 	group <- "survey"

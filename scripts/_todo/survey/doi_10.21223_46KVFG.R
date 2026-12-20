@@ -9,13 +9,13 @@ Dataset for: Health crisis and quarantine measures in Peru: Effects on livelihoo
 International Potato Center (CIP) and partners collaborated to develop strategies to improve welfare and nutrition of Andean potato producers in La Libertad, Juinin and Huancavelica. COVID-19 pandemic affected those interventions and there was a need to understand the project implication of COVID-19 measurements in production, consumption and commercialization of potatoes in those settings. A stakeholder survey from Andean potato producing areas was conducted from June to July 2020. The sample size includes 44 stakeholders located in Andean communities from 8 provinces and 3 Departments. The survey covered the four major domains: food security, labor availability, farm system resilience, and agricultural systems connectivity.
 "
 
-	issues <- "
+issues <- "
 	No plot coordinates, yield, or crop measurements.
 	The description spells the department Juinin. The region column is kept as recorded.
 	write_files: missing carob_contributor, latitude, longitude.
-	"
+"
 
-	notes <- "
+notes <- "
 	Stakeholder interviews, June to July 2020. The rows are authorities, not potato plots. Country Peru is in the title. Region, province, district, and populated center are P07a to P07d.
 	Interview dates are day-month-year. 26-6-2020 and 06-07-2020 both occur. Day-month-year fits the June to July window in the description.
 	Names and telephone numbers are not copied.
@@ -23,7 +23,7 @@ International Potato Center (CIP) and partners collaborated to develop strategie
 	Not processed: P03 Cargo, P03a Genero, P03b Sector, P04 Institución, P06 Código de la Encuesta: respondent and form fields.
 	Not processed: P08 through P16: open answers on consent, COVID effects on crops and sales, mobility, migration, aid, health, and food supply. They are not standardized measurements.
 	Not processed: Diccionario_Encuesta_Autoridades.xlsx and the PDF questionnaire repeat the dictionary in the workbook.
-	"
+"
 
 	uri <- "doi:10.21223/46KVFG"
 	group <- "survey"

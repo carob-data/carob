@@ -9,13 +9,13 @@ Dataset for: Soil Analysis Compilation Dataset
 Soil characterization of diverse localities from Peru (1989-2012) with the following variables collected: soil pH, electrical conductivity, calcium carbonate, organic matter, extractable phosporus, extractable potassium (kg/ha), sand, lime, clay, soil texture, cation exchange capacity, exchangable calcium, exchangable magnesium, exchangable potassium, exchangable sodium, exchangable aluminium + hidrogenum, total nitrogen and altitude.
 "
 
-	issues <- "
+issues <- "
 	pH method is not identified per row, so soil_pH may mix water and KCl suspensions.
 	6 rows have Country = \"Peru\" and Adm1 = \"Paraguay\" with no GPS; coordinates left NA for human review.
 	Extreme soil_pH, soil_EC, soil_SOM, soil_P, and soil_BS values outside terminag bounds are kept as reported.
-	"
+"
 
-	notes <- "
+notes <- "
 	CIP compilation of soil characterization records across Peru (1989-2012, 1753 rows).
 	Dictionary: EC is dS/m; CaCO3, OM, sand, silt (\"Lime\"), clay, and total N are %; P is modified Olsen (ppm); K is NH4OAc (ppm or kg/ha, never overlapping); CEC and exchangeable cations are meq/100g (NH4OAc pH 7); Fe, Cu, Zn are DTPA (ppm); B is hot-water curcumin (ppm).
 	CaCO3 (%) -> g/kg (* 10); Total N (%) -> mg/kg (* 10000); Extractable K (kg/ha) -> mg/kg (/ 1.1).
@@ -30,7 +30,7 @@ Soil characterization of diverse localities from Peru (1989-2012) with the follo
 	Not processed: Total Cations, Total Bases: sums of already-mapped exchangeable cations.
 	Not processed: Soluble Magnesium: completely empty column.
 	Not processed: data_dictionary.xlsx: codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/SVQF9U"
 	group <- "soil_samples"

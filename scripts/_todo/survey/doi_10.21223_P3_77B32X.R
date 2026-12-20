@@ -10,15 +10,15 @@ carob_script <- function(path) {
 Dataset for: Endline Survey: Jumpstarting Orange-fleshed Sweetpotato in West Africa through Diversified Markets
 "
 
-	issues <- "
+issues <- "
 	Burkina Faso is in the geographic coverage and there is no Burkina Faso file.
 	Some Nigeria communities stay Other because the specify field is not a place name.
 	Admin names were not matched to GADM.
 	missing variables: latitude, longitude
 	unknown variables: survey_group_
-	"
+"
 
-	notes <- "
+notes <- "
 	Endline household identification for Jumpstarting OFSP in West Africa, 2017. Ghana and Nigeria are separate files with the same columns. num_iid is unique inside each file, so the household id is the country plus that number.
 	Admin codes are stored with the place name (for example \"1006 - Northern\"). The name after the code is used. Where the community is Other and the specify field is a name, that name is used.
 	Country is Ghana or Nigeria, matching the file and the geographic coverage. Walking minutes to the nearest market are minutes.
@@ -76,7 +76,7 @@ Dataset for: Endline Survey: Jumpstarting Orange-fleshed Sweetpotato in West Afr
 	Not processed: Part 8.3 - OFSP Production Constraints (Nigeria).sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
 	Not processed: Part 8.4 - SP Marketing Constraints (Ghana).sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
 	Not processed: Part 8.4 - SP Marketing Constraints (Nigeria).sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.21223/P3/77B32X"
 	group <- "survey"

@@ -9,14 +9,14 @@ Evaluation of wheat, barley and triticale elite lines for Bajio region in Centra
 Evaluation of wheat, barley and triticale elite lines for Bajio region in Central Mexico: OI 2016-17
 "
 
-	issues <- "
+issues <- "
 	N, P, K, and dates are recorded for Yuriria only.
 	Whether Yuriria P and K are elemental or oxide is not stated; stored as written.
 	on_farm and irrigated are not stated for these sites.
 	ADT protocol fertilizer differs from the Yuriria sheet; sheet values are kept for Yuriria.
-	"
+"
 
-	notes <- "
+notes <- "
 	Wheat yields from three Guanajuato sites in the rendimientos workbook.
 	Irapuato Renkgha is kg/ha. Yuriria Rendimiento is t/ha. Manuel Doblado Rend is kg/ha.
 	Yuriria fertilizer is written N-P-K as 158-69-30 at sowing and 158-0-0 at first topdress; stored as written (oxide form not stated).
@@ -29,7 +29,7 @@ Evaluation of wheat, barley and triticale elite lines for Bajio region in Centra
 	Not processed: ADT_GTO cover sheet: planned entries and protocol rates, no yield table.
 	Not processed: Quality Analyses Wheat: lab quality (TKW, color, hardness) not tied to site yields.
 	Not processed: Trait Names of Quality: dictionary only.
-	"
+"
 
 	uri <- "hdl:11529/10548674"
 	group <- "varieties_other"

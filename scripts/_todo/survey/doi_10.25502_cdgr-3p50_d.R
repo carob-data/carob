@@ -14,15 +14,15 @@ carob_script <- function(path) {
 It is widely recognized that female farmers have considerably less access to productive assets and support services than male farmers. There is limited evidence of gender gaps in technology adoption and agricultural productivity after accounting for the differential access to factors of production between males and females. This study investigates the gender differences in the adoption of improved technologies and agricultural productivity in Malawi using nationally representative data collected from 1600 households and 5238 plots. We used a multivariate probit model to analyze the gender differences in the adoption of improved technologies, including intercropping, use of improved varieties, crop rotation and residue retention, manure use, and minimum tillage. To analyze gender differences in agricultural productivity, we used an exogenous switching regression (ESR) model and re-centered influence function decomposition. We found that female plot managers were more likely to adopt intercropping and minimum tillage but less likely to adopt crop rotation and use improved varieties than male plot managers. The ESR model estimation results showed that female-managed plots were 14.6–23.1% less productive than male- managed plots. The gender productivity gaps also indicated that female plot managers had an 8.2% endowment advantage but a 23.1% structural disadvantage than male plot managers. The importance of structural effects in accounting for the gender productivity gap highlights the need for policies and agricultural development programs that consider the underlying factors shaping gender productivity gaps rather than focusing solely on agricultural production factors.
 "
 
-	issues <- "
+issues <- "
 	Main_crop contains 26 undocumented numeric codes (no value labels); kept as main_crop_code rather than guessed.
 	Plot yield in kg/ha and crop names are absent from the file; only monetary crop_value (MWK/ha) is reported.
 	Fertilizer product is unstated so elemental N/P/K rates cannot be computed; fertilizer_amount reaches 10,000 kg/ha (kept as reported).
 	Village coordinates are missing (323 villages); district GADM centroids used (geo_uncertainty 36-107 km) — author should georeference villages via Google Maps.
 	Plot_managerSexNew and Marital_stat are 0/1 with no legend in the codebook; age_manger and Agehh2 are all NA.
-	"
+"
 
-	notes <- "
+notes <- "
 	Plot-level household survey across 6 soybean-growing districts of Malawi (1,608 households, 5,277 plots), 2016/17 season; Tufa et al. (2022), doi:10.1016/j.worlddev.2022.106027.
 	District recovered from mutually exclusive dummies matching District_Malawi and mapped to GADM v4.1 adm1; Village_Malawi placed in location.
 	TLcrop_value_plot105_ha_w mapped to crop_value (MWK/ha); Qty_fertilizer_per mapped to fertilizer_amount (kg/ha, product unstated).
@@ -33,7 +33,7 @@ It is widely recognized that female farmers have considerably less access to pro
 	Not processed: Empty age columns (age_manger, Agehh2), household crop flags (soybeanBI, maize_cbeansInt, TabaccoDummy), and extension/social-network/asset/expenditure columns.
 	Not processed: Log-transformed duplicates (LNTLcrop_value_plot105_ha_w, lnVAsset_adult, lnTValue_asset_percap, lnper_cap_exp) and extension admin codes (EPA_Malawi, Section_Malawi).
 	Not processed: data_dictionary.csv: codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.25502/cdgr-3p50/d"
 	group <- "survey"

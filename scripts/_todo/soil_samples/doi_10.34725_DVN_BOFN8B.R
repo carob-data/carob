@@ -11,11 +11,11 @@ The LDSF is a spatially stratified, randomized sampling design, developed to pro
 Measured variables include: land cover, tree and shrub densities, tree biodiversity, erosion prevalence, infiltration capacity, along with an assessment of impact to habitat and occurrence of soil conservation structures. Soil samples were also collected (320 top (0-20 cm) and sub (20-50 cm) soil samples per site) and were processed in Burkina Faso.  Processed samples were subjected to infrared spectroscopy and wet chemistry analysis. These combined data sets will be used to assess soil and ecosystem health for the landscape in more detail.
 "
 
-	issues <- "
+issues <- "
 	Soil IR spectra and wet-chemistry analyses mentioned in the abstract are not included in this deposit.
-	"
+"
 
-	notes <- "
+notes <- "
 	Kericho LDSF field protocol survey (156 plots of 1000 m2 in Kericho, Kenya, Aug-Sep 2015).
 	Plot area (1000 m2) comes from the LDSF codebook (4. ldsf_description of codesv4.tab).
 	land_slope is the mean of downhill and uphill slope measurements (SlopeDn, SlopeUp); VegStructure is mapped to land_use.
@@ -23,7 +23,7 @@ Measured variables include: land cover, tree and shrub densities, tree biodivers
 	Not processed: Tree and shrub subplot counts, heights, DBH, and species lists (Tr*/Sh*).
 	Not processed: Vegetation presence flags, land-use history text, human impact scores, and observer notes.
 	Not processed: 0.Disclaimer.pdf, 1. ldsfFieldGuide_2013_v4.pdf, 4. ldsf_description of codesv4.tab: field guide and codebook, not data tables.
-	"
+"
 
 	uri <- "doi:10.34725/DVN/BOFN8B"
 	group <- "soil_samples"

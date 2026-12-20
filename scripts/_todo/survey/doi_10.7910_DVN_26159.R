@@ -13,7 +13,7 @@ CPWF-IFAD baseline survey in Vietnam
 This farm household survey is an activity under the socio-economic component of the project entitled 'Managing Rice Landscapes in Marginal Uplands for Household Food Security and Environmental Sustainability'. The objective of the project is to improve food security of farming households in the marginal highlands through more efficient production over the rice landscape. The socio-economic component focuses on analyzing how various component technologies contribute to improving farmers' livelihoods. Specific objectives are a) to describe and understand existing farm practices and livelihoods in the marginal uplands; b) to identify possible points of intervention for improving productivity and food security and initiating income growth; and c) to serve as a baseline for future impact assessment studies. Results of the survey were used in another project entitled 'Rice Landscape Management for Raising Water Productivity, Conserving Resources, and Improving Livelihoods in Upper Catchments of the Mekong and Red River Basins'.
 "
 
-	issues <- "
+issues <- "
 	No coordinates. Georeference villages Suoi Giang and Nam Bung (Van Chan district, Yen Bai province) manually.
 	The code-table grades (P 22, NPK 3-10-5, K 51) are assumed to be oxide grades; verify. NPK 3-10-5 may be a mis-ordered 5-10-3.
 	Lowland plot area = parcel area; when a parcel has several plots in a season, yield may be underestimated. Verify.
@@ -24,9 +24,9 @@ This farm household survey is an activity under the socio-economic component of 
 	Upland \"Plot\" contains \"1&2\" in one row (read as NA by read.excel: \"Expecting numeric\" warning).
 	Not processed: Assets, Consumption-Food security, Crop disposal, Family info (head age/sex/education), Income, Nonrice inputs (costs), Others (credit, practices, irrigation), Rice inputs Labor, seed/organic/pesticide costs.
 	write_files: missing coordinates; crop \"acacia\" invalid; yield out of bounds and \"high crop yield\" (cassava/maize/taro up to 900000 kg/ha) on very small upland plots (0.002-0.05 ha) - check area units/typos; seed_rate up to 24000 kg/ha for the same reason; 5 exact duplicate records (e.g. hh 1-26 tea) in Upland use; NA yield where Prod is empty.
-	"
+"
 
-	notes <- "
+notes <- "
 	Household-head characteristics are from the household module matched by survey household ID.
 	CPWF-IFAD baseline household survey (2006), Van Chan district, North Vietnam; 2 villages (code description: 1 = Suoi Giang, 2 = Nam Bung), ~200 farmers.
 	Sheets are \"Excel forms\": several descriptive header rows, short variable names in the last header row (skip=8 or 7). Some leading helper columns (UpLow, x, Sort) are ignored.
@@ -38,7 +38,7 @@ This farm household survey is an activity under the socio-economic component of 
 	Nutrient contents from the code description: urea 46-0-0; \"Phosphorus\" 0-22-0; mixed NPK 3-10-5; potassium 0-0-51. These are treated as N-P2O5-K2O grades and converted to elemental P (/2.29) and K (/1.2051).
 	Missing: Unreported: irrigated.
 	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, CPWF-IFAD baseline survey in Vietnam. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26159"
 	group <- "survey"

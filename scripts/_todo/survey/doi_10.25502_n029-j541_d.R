@@ -13,14 +13,14 @@ carob_script <- function(path) {
 This data was collected under a project called “Sustainable Intensification of the Maize-Legume Systems of the Eastern Province of Zambia. The objective of the study was to assess the awareness and adoption of agricultural technologies promoted by SIMLEZA Project. The study was conducted by the IITA and CIMMYT in collaboration with the Zambia Agricultural Research Institute (ZARI).
 "
 
-	issues <- "
+issues <- "
 	Province-only georeference (Eastern Province centroid, geo_uncertainty 267 km) and no yield column; potential reject candidate for low spatial resolution.
 	Five numeric-only variety entries (17, 18, 44, 45, 70) placed in variety_code rather than variety; 3 corrupt first-planted years (12, 20, 99) set to NA.
 	One household (interviewed in 2012) has YEAR = 2012 while 1,022 have YEAR = 2013; kept as reported.
 	Management-practice adoption slots (NAMG_01-08) and SIMLEZA demo expansion blocks (PRACTICE_*, VARIETY_1-5) are separate household modules and not stacked.
-	"
+"
 
-	notes <- "
+notes <- "
 	SIMLEZA variety-adoption household survey in Eastern Province, Zambia (1,023 households, mainly May 2013); 10 crop-variety slots per household.
 	Filtered to varieties ever planted (EVER_PLANTED == \"Yes\" or current planted area > 0); slot 7 crop recovered from CROPCODE_07 (CROP_07 has corrupted labels).
 	Household head demographics combined from respondent fields (when HhHEAD == \"Yes\") and HH-head fields; 9 impossible head ages (< 12 yr) set to NA.
@@ -31,7 +31,7 @@ This data was collected under a project called “Sustainable Intensification of
 	Not processed: Management-practice adoption slots (NAMG_01-08) and SIMLEZA demonstration-plot expansion blocks (PRACTICE_1-5, VARIETY_1-5).
 	Not processed: Household age-sex brackets, durable assets (TV/radio/phone), detailed group history (MEMBER_2-8), and open-ended feedback (Q39-Q46).
 	Not processed: metadata_simleza.csv: codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.25502/n029-j541/d"
 	group <- "survey"

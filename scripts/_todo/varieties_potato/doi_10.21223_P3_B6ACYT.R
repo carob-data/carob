@@ -12,18 +12,18 @@ Replication data for: Pests and diseases affecting potato landraces and bred var
 The major pests and diseases were identified and quantified on thirteen potato landraces and three bred varieties cultivated in Peru. Late blight (Phytophthora infestans) was the primary biotic constraint affecting plants before flowering with an average severity of 24%. No other pathogens caused severe foliar disease, but black scurf (Rhizoctonia solani) was relatively common on tubers of some genotypes with incidence ranging from 4.30 to 33.33%. The viruses most generally considered important in potato seed degeneration, PVY and PLRV, were extremely rare, with 1.11 and 0.12 % incidence, respectively. Other viruses considered mild, such as PVX and PVS, were more common, with incidence of 28.23 and 22.29 %, respectively. Potato flea beetle (Epitrix spp.), potato leaf beetle (Diabrotica spp.) and Andean potato weevil (Premnotrypes spp.) were common, with incidence of 28.14, 18.75 and 13.61%, respectively. Potato landraces known as Ishkupuru, Lengua de vaca, Chaulina, Chaulina Tajacaja and Negro cayash were identified as potentially resistant to P. infestans.
 "
 
-	issues <- "
+issues <- "
 	Fields_Geographic_locations (Quinua, Quichas, Candelaria, Gochachupan; DMS without hemisphere) has no crosswalk to incidence Place codes (CC, KL1, KL2, KPP, KT, QA, QC, QE, QJ), so coordinates are omitted.
 	SFLate Blight on the incidence sheet has 26 values > 100 (101..126 in KL2) and sequential +1 increments on IFLate Blight = 0 rows (likely Excel autofill); kept as recorded for author review.
-	"
+"
 
-	notes <- "
+notes <- "
 	Screening sheet planting date is derived from evaluation dates minus DAP; AUDPC is divided by 100 to fraction-days.
 	Incidence sheet has one row per sampled plant with IFLate Blight (0/1) mapped to 0/100% incidence.
 	Not processed: Data_pests_and_diseases_incidence.xls (Database incidence & severity): Tuber number harvested (per-plant count without plot area/density), and early blight, weevil, flea/leaf beetle, Rhizoctonia, virus, and tuber-rot columns (visual estimations without clear units).
 	Not processed: Data_pests_and_diseases_incidence.xls (Fields_Geographic_locations): coordinates and plot areas (no crosswalk to place_code_).
 	Not processed: Data_dictionary.xls: codebook.
-	"
+"
 
 	uri <- "doi:10.21223/P3/B6ACYT"
 	group <- "varieties_potato"

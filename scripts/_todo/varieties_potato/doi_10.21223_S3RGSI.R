@@ -32,7 +32,7 @@ Evaluation of abiotic stress tolerance in advance potato clones of the lowland t
 3) Huancayo -2022. 3) Huancayo -2022. A field trial of 643 potato genotypes, among 480 LVTR C7 genotypes, 13 LTVR C5 genotypes; 70 LTVR C6 genotypes; 50 LDM genotypes; 20 LTLB genotypes, and 10 varieties, were planted using a row an column design at Huancayo during the months of November 2022 to March 2023.
 "
 
-	issues <- "
+issues <- "
 	San Ramon 2021 fertilizer rates contradict between sheets: Fertilizacion specifies 180-180-160 kg/ha N-P2O5-K2O (DAP, KCl, AN), whereas Crop_management lists two applications of 4 g/plant ammonium nitrate (33% N, 3% P2O5, ~98 kg/ha N); N_fertilizer, P_fertilizer, and K_fertilizer are left NA for San Ramon 2021.
 	San Ramon 2021 Weather_data appears to map soil temperature into TMAX (lags air temp by 1 h, warmer by ~5.7 C at night, TMIN > TMAX on 844 midday rows) and air temperature into TMIN, with TMEAN = (TMAX + TMIN)/2; TMIN is mapped to temp/tmin/tmax.
 	San Ramon 2021 Weather_data RHMEAN is stuck at 1.0% on 246 readings between 2021-08-27 and 2021-09-04 (sensor startup fault); these 246 readings are set to NA.
@@ -41,9 +41,9 @@ Evaluation of abiotic stress tolerance in advance potato clones of the lowland t
 	Huancayo 2022 Original sheet has AVDM = 0 on 2 plots with no dry-matter samples (PLOT 450, 453) and CHIP_COLOR = 12 on PLOT 928 (OBS: \"1y42y3 ,2da fritura\", garbled multi-chip score on 1-5 scale); these invalid values are set to NA.
 	Unstandardized pesticide active ingredient kept in fungicide_product: propineb (Huancayo 2022).
 	Out-of-bounds values kept as recorded: plant_density = 0 and stem_density = 0 on plots with zero emergence, and 1 plot with yield_moisture = 90.003% (9.997% dry matter).
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: San Ramon 2021: unambiguous NPK fertilizer rates (see ISSUES) and irrigation method.
 	Missing: Huancayo 2022: weather data (Weather_data sheet is empty) and organic manure mass in kg/ha.
 	01_LTVR_Majes_2022_Cycle 7.xlsx (md5 a74f5c6d247280c282d1d47d1ec0430d) is byte-for-byte identical to the workbook in doi:10.21223/PNCHJP and is skipped here to avoid duplicating records in Carob; see doi_10.21223_PNCHJP.R.
@@ -54,7 +54,7 @@ Evaluation of abiotic stress tolerance in advance potato clones of the lowland t
 	Not processed: 01_LTVR_Majes_2022_Cycle 7.xlsx: exact duplicate of file in doi:10.21223/PNCHJP (processed in doi_10.21223_PNCHJP.R).
 	Not processed: San Ramon 2021: Fieldbook (subset of Original), Croquis/Area/Lista Insumos/Almacen/Sheet1/Cronograma/LTVR_GS/Nueva Lista sheets, HOBO PAR (constant 1.2) and WCONT1 (undocumented depth, negative values), soluble soil ions (mEq/L), Hunter plant-extract nematicide, selection/lab flags (Selecto SR, Laboratorio Glico, OBS2), per-plant/derived/intermediate columns.
 	Not processed: Huancayo 2022: Fieldbook (corrupted zeros on 9 empty plots, missing NPE 1ra), Seleccion para eva organoleptic, Lista de clones Eva Organ, empty Weather_data and Organoleptica sheets, Data3 sheep guano analysis and soluble soil ions (mEq/L) in Soil_analysis, Hunter plant-extract nematicide, Cronograma/Randomizacion/Croquis/Area/Seed Store_Stock/Scale sheets, selection/observation columns, per-plant/derived/intermediate columns.
-	"
+"
 
 	uri <- "doi:10.21223/S3RGSI"
 	group <- "varieties_potato"

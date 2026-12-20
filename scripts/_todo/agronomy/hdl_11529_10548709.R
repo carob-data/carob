@@ -9,13 +9,13 @@ Maize experiment with increasing rates of nitrogen to develop a calibration for 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in San Luis Potosí.
 "
 
-	notes <- "
+notes <- "
 	Maize N-rate trials for GreenSeeker calibration in San Luis Potosi, Mexico; approximate municipality centroids imputed.
 	Yield is kg/ha at 14% moisture; DAP (20.1% P, N not added to treatment N), TSP (19.23% P), KCl (49.8% K) converted; dash stored as 0.
 	Drip irrigation stored as irrigated = TRUE without dates; conservation agriculture mapped to reduced tillage; NDVI stored in long table.
 	MISSING: harvest_date (not reported in workbooks).
 	NOT PROCESSED: map sheets, phenology notes, P rates without product name.
-	"
+"
 
 	state <- "San Luis Potosí"
 	uri <- "hdl:11529/10548709"

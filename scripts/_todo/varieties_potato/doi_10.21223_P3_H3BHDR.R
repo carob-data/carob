@@ -14,17 +14,17 @@ The primary objective of evaluating post-harvest traits is to obtain information
 These procedures serve for the evaluation of advanced clonal selections and may be adapted for the determination of parental value for post-harvest parameters. The experimental design is an RCBD with at least two replications. Each plot consists of 2 rows with 10 plants/row. Cultural management of the experimental area should be like that practiced locally for commercial potato production and/or as required for each experimental site. Assessing the solid content of tuber were conducted for 319 clones in 6 sets. The dry matter content and specific gravity were evaluated in 2 different environments: Lowland tropic (winter or spring) and highland tropic (dry or rain).
 "
 
-	issues <- "
+issues <- "
 	No site names or coordinates linked to lowland/highland environments.
 	No yield, fertilizer, irrigation, planting/harvest dates, or row spacing to compute plot area.
-	"
+"
 
-	notes <- "
+notes <- "
 	Two blocks in sheet Solid: 319 clones and a shifted control-variety block at the bottom (parsed separately).
 	Unnamed Set 1-2 control rows (no CIP number or cultivar name) and AVG / closing Dry Matter % summary columns are omitted.
 	Not processed: Primary Trait, AVG columns, and closing Dry Matter % summary column in Solid.xls.
 	Not processed: Data_Dictionary.xls: codebook.
-	"
+"
 
 	uri <- "doi:10.21223/P3/H3BHDR"
 	group <- "varieties_potato"

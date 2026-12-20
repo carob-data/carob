@@ -15,19 +15,19 @@ Replication data for evaluation of blast resistance (FMBN-3) in finger millet co
 The trial contains information on blast scores (Leaf blast, neck blast and finger blast) carried out on a set of 18 entries at ARS, ANGRAU, Vizianagaram during rainy 2020 season. Blast resistant materials identified from the study could be promoted for release as a variety or as parent in crossing program.
 "
 
-	issues <- "
+issues <- "
 	Coordinates for ARS Vizianagaram (Gajularega) are not in the file or Dataverse metadata and were georeferenced externally.
 	ENTRY_TYPE is \"T\" on every row, including \"Local check\", \"GPU 28\", and \"VR 708\"; only \"Local check\" was flagged in variety_type.
 	Panicle and finger counts are decimal plot means (likely 5-plant averages), but the sampling unit is not stated in the file.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_part, yield_moisture, harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
 	Finger millet blast resistance nursery (FMBN-3) with 18 entries x 3 reps at ARS (ANGRAU), Vizianagaram, Andhra Pradesh during rainy (kharif) 2020.
 	Sowing date from sheet header is 2020-07-29; Dataverse timePeriodCovered ends 2020-11-06 (not assumed to be harvest_date).
 	Leaf blast severity (0-9 scale at 30 DAS and soft dough stage) and neck/finger blast incidence (%) are stored in the long table without wide duplication.
 	Not processed: FMBN-3 Angrau Viziainagram.xlsx, ENTRY_TYPE: constant \"T\" across all rows (including checks).
-	"
+"
 
 	uri <- "doi:10.21421/D2/8PJM79"
 	group <- "pest_disease"

@@ -15,19 +15,19 @@ Dataset for: Adoption and Impact of Salt Tolerant Potato and Sweetpotato Varieti
 RTCs play an important role in diverse Asian agri-food systems and contribute to their resilience and capacity to adapt to different challenging environments.The study is a quantitative assessment to better understand the current farming practice including potato and sweetpotato farming in salt prone areas to finally increase the potato and sweetpotato yield in those areas. The information collected was divided in sixteen sections: A) Basic information and consent, (B) Household Roster, (C) Roster of land and pond/water bodies owned or under operation, (D1) Agriculture Plot Utilization, (D2) Irrigation method (in the last 12 months), (D3) Usage of Agricultural Chemicals, Fertilizers and Pesticides (in the last 12 months), (D4) Rental Cost of Tools, Machinery and Draft Animal (in the last 12 months), (D5) Labor Usage by Gender for Crop Plantation and Harvesting, (D6) Post Harvest Labor, Animal and Tools/ Machinery Usage, (E) Household Assets, (F) Household Access to Resources, (G) Household Access to Extension and Credit, (H) Livestock and Aquaculture, (I) Household annual off-farm Income, (J) Household annual Expenditures, (K) Social networks, (L) Migration, (M) Household Food Security, (N) Constraints to POTATO AND SWEETPOTATO production and Marketing, (O) Risk Perception, (P) Nutrition and Hygiene.
 "
 
-	issues <- "
+issues <- "
 	No latitude or longitude. GPS altitude from section A is elevation when that column is filled.
 	A decimal of land is not converted to hectares.
 	write_files: missing carob_contributor, latitude, longitude. unknown variable: local_crop_ (crop?). unknown variables: area_decimal_, harvest_kg_, seed_kg_.
-	"
+"
 
-	notes <- "
+notes <- "
 	Household survey of salt-prone farms in Khulna and Satkhira, Bangladesh, interviewed in 2018. Country Bangladesh is the title. District, upazila, union, and village are columns. District is stored as adm2 because the division is not in the file.
 	Section D1 is one row per crop. Area is recorded in decimals. The dictionary unit cell says Number and does not give the hectare factor, so area is not converted and yield is not computed. Harvest and seed amounts that the column name states in kg are kept as kilograms, not as kg/ha.
 	Crop names are mapped only where the English name is clear (potato, sweetpotato, rice for Boro and T. Aman, and the vegetable names in the crop list). Other names stay in local_crop_. Child nutrition questions are not copied.
 	Not processed: Sections other than A (location and altitude) and D1 (crop plot). Chemicals, irrigation, labor, assets, food security, and child feeding are not crop measurements with a stated rate.
 	Not processed: DataDictionary_Salt Tolerant Bangladesh.xlsx: documentation or a codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/JHMUZN"
 	group <- "survey"

@@ -13,7 +13,7 @@ The Effects of Pumping on Water Use and Profitability in dry season rice:  A cas
 To compare economic performance of rice production and water management practices of farmers in different water delivery systems in UPRIIS.
 "
 
-	issues <- "
+issues <- "
 	Area basis of yield is uncertain: AREAPLT in PARCPLOT often equals the total cultivated area of the farm (DEMOG TCULAREA) and differs from the parcel area in FARMCHAR (e.g. HH 102: 15.1 vs 3 ha; HH 114: 5 vs 0.5 ha). Yields range 521-8521 kg/ha. Check which area the production refers to.
 	Fertilizer (CHEMFERT.XLS) is mostly in bags; bag mass is not documented, so N/P/K are not computed. BRAND holds grades (14-14-14, 16-20, 18-46, 0-0-60, ...) and foliar products (CropGiant, Agruel, Wocosim, in liters). Only fertilizer_type is set; human must decide bag mass and add nutrient totals. Application timing (DAT/DAS/DAB) is not processed.
 	fertilizer_type values \"16-20-0\", \"0-17-0\", \"17-0-0\", \"20-0-0\", \"CropGiant\", \"Agruel\", \"Wocosim\" are kept as given (not in vocabulary).
@@ -21,9 +21,9 @@ To compare economic performance of rice production and water management practice
 	Planting/establishment dates (CEDATE) are empty; planting_date not set. Season is DS 2000 (one CROPESTA row says 2001).
 	Not mapped: H2OSKED1/2 (irrigation event schedules), IRRIG fees and water delivery, land preparation files (LP*), HANDWEED, HERB, INS, MOLL, RODENT, PESTCTRL, HAULDRCL, LABORUSE, INCOME, OTNUTINP, FARMCHAR (tenure codes undocumented, wet season variety and non-rice crops), labour columns in all files.
 	write_files: missing longitude/latitude/geo_from_source; invalid fertilizer_type terms listed above; NA yield for HH 210 (no AREAPLT in PARCPLOT; FARMCHAR gives 1.06 ha); new variables.
-	"
+"
 
-	notes <- "
+notes <- "
 	IRRI farm survey of 60 rice farmers in the Upper Pampanga River Irrigation System (UPRIIS), Nueva Ecija, Philippines, dry season 2000.
 	Files are Lotus WK1 exports with multi-row headers; the row with the variable codes (first cell \"COUNTRY\") is used as header.
 	Records are household x parcel (HHCODE 1xx/2xx/3xx = upper/middle/lower part of the system, coding guide in the .doc).
@@ -41,7 +41,7 @@ To compare economic performance of rice production and water management practice
 	Not processed: LPPLOW.XLS: not read. sheet LPPLOW: LPPLOW.WK1 Land Preparation (Plowing), ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
 	Not processed: LPROTAV.XLS: not read. sheet LPROTAV: LPROTAV.WK1 Land Preparation (Rotavating), ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
 	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, The Effects of Pumping on Water Use and Profitability in dry season rice:  A case study in Upper Pampanga River Irrigation System (UPRIIS), Philippines. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26298"
 	group <- "survey"

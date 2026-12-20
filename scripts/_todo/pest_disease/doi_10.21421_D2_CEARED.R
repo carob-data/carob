@@ -34,16 +34,16 @@ Aflatoxin contamination problem in Anantapur district
 Aflatoxin contamination problem studies  in Anantapur district of Andhra Pradesh of South India
 "
 
-	issues <- "
+issues <- "
 	No coordinates in the file or Dataverse metadata; 6 villages were georeferenced to village centroids (2-3 km uncertainty) and 6 hamlets to their mandal centroids (10 km uncertainty).
 	Most fertilizer rate entries list alternative products (e.g., \"17:17:17, 20:20:0 (OR) DAP 100kg / per acre\"), so elemental N/P/K rates could not be computed; only fertilizer_used, fertilizer_amount, and unambiguous fertilizer_type are populated.
 	Land holdings in Agricultural information do not sum for hhid 47 (total is NA) and hhid 55 (0 irrigated + 6 rain-fed vs 5 total); values are kept as recorded.
 	In Biotic constraints, hhid 123 listed \"Helicoverpa\" under 1st disease (moved to pest_species) and one storage pest value is truncated (\"Groundnut bru\", interpreted as \"groundnut bruchid\").
 	In GAP's, hhid 35 reports 90% commercial and 90% self-consumption (kept as recorded for commercial_share); two rows reported proportions (0.9, 0.95) and were scaled to percentages.
 	Currency for Yearly Income is not printed in the header; assumed INR based on Indian comma notation (2,00,000) and Andhra Pradesh location.
-	"
+"
 
-	notes <- "
+notes <- "
 	Household survey of 280 groundnut farmers across 12 villages in 4 mandals of Anantapur district, Andhra Pradesh, India (crops recorded for 2011-2013; no aflatoxin lab measurements).
 	Personal names and mobile numbers are excluded. Land holdings (acres) and GAP application rates (tons or kg per acre) were converted to ha and kg/ha (1 acre = 0.4046863 ha).
 	Regional Telugu crop names were standardized to terminag: chini -> orange (sweet orange), korra -> foxtail millet, kurbuja -> muskmelon, paddy -> rice, vegetables -> vegetable.
@@ -51,7 +51,7 @@ Aflatoxin contamination problem studies  in Anantapur district of Andhra Pradesh
 	Not processed: Personal information: Name of the Farmer, Mobile number (PII); No.Children (no age cutoff to map to hh_child_18 and mixes counts with \"NoChildren\"/\"N0\"/\"Nil\").
 	Not processed: GAP's: who-does-this-work gender/labour columns, constant/near-constant questions (crop rotation all No, optimum maturity harvest all Yes, sun drying all Sun drying, manual moisture check all Yes, desire/willingness to invest all Yes), seed selection criteria, pod stripping/segregation details, and 5-year consumption trend reasons.
 	Not processed: Market: who sells and immediate sale flag/reason (all Yes, \"Lack of money in hand\").
-	"
+"
 
 	uri <- "doi:10.21421/D2/CEARED"
 	group <- "pest_disease"

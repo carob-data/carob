@@ -9,13 +9,13 @@ Evaluation of different varieties of barley, triticale and wheat under irrigatio
 Different varieties of barley (4 varieties), triticale (4 varieties) and wheat (8 varieties) where evaluated under irrigation conditions in Valle del Mezquital, Hidalgo, México, during 2016 and 2017.
 "
 
-	issues <- "
+issues <- "
 	Emergence year was 2017 in the sheet; corrected to 2016 to match planting_date 2016-12-15.
 	Fertilizer rates are not stated in Antecedentes.
 	on_farm is not stated.
-	"
+"
 
-	notes <- "
+notes <- "
 	Yields from the barley, triticale, and wheat sheets are t/ha, stored as kg/ha.
 	Antecedentes: planted 2016-12-15 at Progreso de Obregón, Hidalgo; harvest mid-late May; irrigated comparative strips.
 	Emergence dates were written day/Spanish-month/2017; with planting in Dec 2016 they are treated as 2016.
@@ -25,7 +25,7 @@ Different varieties of barley (4 varieties), triticale (4 varieties) and wheat (
 	Not processed: ADT_VA workbook: entry list and seed amounts (kg) without plot area.
 	Not processed: Croquis sheet: empty map.
 	Not processed: Observaciones rust notes kept only where mapped into variety_traits.
-	"
+"
 
 	uri <- "hdl:11529/10548673"
 	group <- "varieties_other"

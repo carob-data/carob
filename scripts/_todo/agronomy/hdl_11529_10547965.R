@@ -7,7 +7,7 @@ carob_script <- function(path) {
 On-farm long-term wheat trials at Madhubani, Bihar, rabi seasons 2014-15, 2015-16, and 2016-17.
 "
 
-	notes <- "
+notes <- "
 	On-farm SRFSI long-term rabi wheat trials in Madhubani, Bihar, India (2014-15 to 2016-17); Madhubani centroid (26.354, 86.071) assigned (geo_from_source = FALSE).
 	Air-dry grain yield t/ha x 1000 -> kg/ha (yield_isfresh = FALSE); P2O5 / 2.29, K2O (2014 typo K2O5) / 1.2051, boric acid x 10.81/61.83 -> elemental P, K, B; irrigation ha-cm x 10 -> mm.
 	Zero plot area, anthesis/maturity DAS, and row spacing (or range strings) and harvest dates after 2018-06-05 set NA; duplicate site-treatment rows kept.

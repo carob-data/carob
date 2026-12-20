@@ -13,7 +13,7 @@ Socio-economic dynamics of rice production system in rainfed areas of Uttar Prad
 The objectives of the project are: (1) to analyze the spatial patterns of rice productivity growth in the context of broader changes taking place in agriculture; (2) to analyze the patterns of rice technology adoption, constraints to adoption and importance of rice in rural livelihoods; and (3) to draw implications for technology design and policy reforms needed to accelerate rice productivity growth.
 "
 
-	issues <- "
+issues <- "
 	GADM 4.1 India has no adm4, and the blocks are not GADM taluks (Nautanwa, Mithaura, Phakharpur, Shivpur). Coordinates are the GADM point-radius centroid of the district. Mahrajganj corrected to Maharajganj.
 	Villages are not GADM units: Sukrauli, Deoghatti, Harakhpur, Jugauli, Khairati, Hardee, Bhulna, Rajwal, Morwan Sonadi, Baswar, Agnapara, Nandwal, Dhakherwa, Sisaura, Sarai Jagna, Intaha, Matera Kala, Kotawa, Chandela Kala, Behara.
 	No planting/harvest dates; the survey refers to 2000-2001 (kharif 2000, rabi 2000-01); planting_date not set.
@@ -27,9 +27,9 @@ The objectives of the project are: (1) to analyze the spatial patterns of rice p
 	write_files: invalid season \"zaid\", invalid crop terms (mixed crops, berseem, forage, pointed gourd, vegetables, onion; garlic), fertilizer type \"Zn\", yield out of bounds (above), 2 duplicate records, NA yield for unsplit mixed crops; duplicate coordinates (villages share a district centroid).
 	Records with codes 0 (crop, cropping, MVTV, CEMethod) are not documented; set to NA.
 	Not processed: access, assets, changes, constraints, credit, crop changes, demography, disposal, employment, feeds, income, migration, non-rice inputs (wheat etc.; NonRiceInp.xls), labor, rice features, rice production changes.
-	"
+"
 
-	notes <- "
+notes <- "
 	Age, sex and years in school refer to the household head in the demographic roster.
 	NCAP/IRRI/NDUAT survey \"Socio-economic dynamics of rice production systems in eastern India\", Uttar Pradesh component, 2000-2001: 200 farmers in 20 villages of 4 blocks in Mahrajganj and Bahraich districts.
 	Farmers are numbered 1-200 across the sample (hhid = farmer number).
@@ -53,7 +53,7 @@ The objectives of the project are: (1) to analyze the spatial patterns of rice p
 	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Socio-economic Dynamics of Changes in Rice Production System in Uttar Pradesh-NATP. Observation records are missing from d until this file is standardized.
 	Not processed: RiceFeature.xls: not read. sheet Variety (of 4): File: RiceFeature, ...2, ...3, Worksheet: Variety, ...5, This is supposed to be 2000 data which was conducted in 2001. Observation records are missing from d until this file is standardized.
 	Not processed: RiceProd.xls: not read. sheet Variety (of 4): File: RiceProd, ...2, Worksheet: Variety, ...4, ...5. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26271"
 	group <- "survey"

@@ -13,12 +13,12 @@ Dataset for: The Viable Sweetpotato Technologies in Africa (VISTA)-Mozambique: T
 The baseline survey for Viable Sweetpotato Technologies in Africa (VISTA) project in Mozambique was conducted in May-June 2015 in four districts of Nampula province (Monapo, Meconta, Nampula-Rapale and Murrupula) and two of Zambezia province (Alto Molocue and Gurue) in Mozambique.  About 640 households were interviewed. Most of the visited households had at least one child less than 5 years old, and 54% of them were female. The average age of the household heads was 39 years, and most of them with fourth grade education level. Overall, about 10% of the household heads were women. Other relevant items included were related to farmer organizations, crop production, Seed system and related activities, farmers' practices, attitude and perception on sweetpotato, Vitamin A and other nutrition knowledge and household and individually dietary diversity.
 "
 
-	issues <- "
+issues <- "
 	No coordinates and no yield. Fertilizer quantities are on another file and the unit is not applied here.
 	write_files: missing carob_contributor, latitude, longitude. unknown variables: upland_fields_, lowland_fields_.
-	"
+"
 
-	notes <- "
+notes <- "
 	VISTA baseline, Nampula and Zambezia, Mozambique, May-June 2015. Country Mozambique is the title. Province, district, administrative post, and locality are on the household identification file. Labelled SPSS codes are converted with their value labels.
 	Sweetpotato field counts are on the sweetpotato production file: upland and lowland fields planted last season. Those counts are not an area and not a yield. The one published bounding-box corner is not assigned to every household.
 	Names of respondents and enumerators are not copied.
@@ -39,7 +39,7 @@ The baseline survey for Viable Sweetpotato Technologies in Africa (VISTA) projec
 	Not processed: PAGE 5_Baseline Survey VISTA_2015_Crop production_Area and use of fertilizer.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
 	Not processed: PAGE 9_Baseline Survey VISTA_2015_Sweetpotato marketing and selling.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
 	Not processed: Questionnaires for VISTA Modules of the  Baseline Survey in Portuguese.xls: design, layout, or protocol sheet, not plot or survey records.
-	"
+"
 
 	uri <- "doi:10.21223/P3/NN00OC"
 	group <- "survey"

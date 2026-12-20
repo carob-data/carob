@@ -13,13 +13,13 @@ Replication data for: B-Carotene, Iron and Zinc Content, Effect of Storage and T
 Sweet potato (Ipomoea batatas L) is the main component in the diet of millions of people living in tropical countries, and an improvement in β-carotene content could increase the supply of vitamin A to meet a greater part of the daily requirements of people. In the present study, the content of β-carotene (BC), iron (Fe) and zinc (Zn) were determined in 25 genotypes of sweet potato from two localities: La Molina and San Ramón. Furthermore, the changes in BC content in seven sweet potato genotypes were investigated using different cooking methods and storage times. The content of BC was measured via absorbance at 450 nm and identified through HPLC while Fe and Zn content were determined through ICP-OES techniques. The results show significant variation between genotype, environment and in the genotype-environment interaction. BC content in freshly harvested raw root ranged from 7.62 to 18.93 mg /100 g in fresh weight (PF), iron content ranged from 0.40 to 0.9 6mg/100 g PF and the zinc content ranged from 0.25 to 0.51 mg/100 mg PF. Genotypes 440442 and 440518 showed the highest levels of BC in both localities. Differences in BC content were found among cooking methods and storage times. BC concentration in boiled roots (15.15 mg/100 g PF) evaluated was higher than in baked roots (14.29 mg/100 g PF); however, without differences between genotypes 440442 and 420081 due to the cooking methods. BC content of root increased with storage time, where genotype 440442 showed the highest levels of BC during storage time, while genotypes 440413 and 440513 did not differ during storage time.
 "
 
-	issues <- "
+issues <- "
 	Cooking and storage sheets have no trial site, so coordinates are NA on those rows.
 	No field yield, fertilizer, irrigation, or dates.
 	Storage treatment duration for T0-T3 is not defined in the workbook.
-	"
+"
 
-	notes <- "
+notes <- "
 	Sweetpotato root composition (beta-carotene, Fe, Zn) from La Molina and San Ramon; cooking and storage subsets for selected genotypes.
 	BCFW is mg/100 g FW (terminag beta_carotene); FeFW/ZnFW are mg/100 g FW converted to mg/g DW as value/DM.
 	roots_moisture = 100 - DM (%). Cooking TYPE is Raw/Boiled/Baked; storage codes T0-T3 (duration not defined in workbook).
@@ -27,7 +27,7 @@ Sweet potato (Ipomoea batatas L) is the main component in the diet of millions o
 	Related paper cited as hdl:10568/83093 (no DOI in metadata).
 	Missing: yield, yield_moisture, yield_part, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date.
 	Not processed: Data_dictionary.xls: codebook only.
-	"
+"
 
 	uri <- "doi:10.21223/P3/TMFHKL"
 	group <- "varieties_other"

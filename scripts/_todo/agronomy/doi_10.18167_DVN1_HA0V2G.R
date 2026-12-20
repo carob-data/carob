@@ -34,7 +34,7 @@ Cover plant and weed control experimental data from field trials in Reunion (201
 </ul>
 "
 
-	notes <- "
+notes <- "
 	Ten cover-crop collection and weed-control trials across 3 CIRAD stations in Réunion (2016-2018; doi:10.1016/j.eja.2021.126316).
 	Trial metadata forward-filled across merged cells (including Fertilization for trials 3, 4b, 4c, 6, 8, 10); NPK P2O5/K2O converted to elemental P and K.
 	All trials received pre-sowing herbicide; all sites except Colimaçons were irrigated (Readme.txt).

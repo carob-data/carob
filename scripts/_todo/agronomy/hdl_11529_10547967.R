@@ -9,7 +9,7 @@ carob_script <- function(path) {
 Farmers' participatory researcher-managed long-term trials of wheat and lentil in Dhanusha, Nepal.
 "
 
-	notes <- "
+notes <- "
 	On-farm SRFSI long-term rabi wheat and lentil trials in Dhanusha, Madhesh, Nepal (2014-2017); Dhanusha centroid (26.820, 85.970) assigned (geo_from_source = FALSE).
 	Air-dry grain yield t/ha x 1000 -> kg/ha (yield_isfresh = FALSE); P2O5 / 2.29 and K2O / 1.2051 -> elemental P and K; irrigation ha-cm x 10 -> mm.
 	Row spacing < 1, negative anthesis/maturity DAS (Excel date artifacts), and harvest dates after 2018-06-05 set NA; duplicate site-treatment rows kept.

@@ -26,11 +26,11 @@ Data for 'The STICS intercrop model accurately reproduces interspecific interact
 The dataset contains experimental data on cereal-legume intercropping from four sites in West Africa (two sites in Senegal, Mali and Burkina Faso) for crop modelling calibration and use. The dataset contains observed data on sorghum, millet, and cowpea in sole crop and intercrops, soil properties and observed soil water content, management data and weather data.
 "
 
-	issues <- "
+issues <- "
 	On Mali_Ntarla intercropped cowpea rows, QNgrain (37-123 kg N/ha) is implausibly high relative to grain mass (0.12-0.62 t/ha); grain_N uses measured CNgrain only.
 "
 
-	notes <- "
+notes <- "
 	Multi-site cereal-legume intercropping observations across 4 West African stations (Saria, N'Tarla, Bambey, Sob; 2017-2021; De Freitas et al. 2026).
 	Saria and Sob units are 3-replicate treatment means (with SDs); Bambey and N'Tarla are single replicates; millet_souna3 mapped to pearl millet.
 	Wide yield/dmy_total use final/maximum mafruit and masec_n (* 1000 -> kg/ha); biomass/soil-water-only units have NA yield.

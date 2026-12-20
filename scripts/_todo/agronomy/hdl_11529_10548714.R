@@ -9,17 +9,17 @@ Maize experiment with increasing rates of nitrogen to develop a calibration for 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Zacatecas.
 "
 
-	issues <- "
+issues <- "
 	2017 and 2018 trials applied 400 kg/ha Plantifor (composition not reported), so P_fertilizer is left NA on those rows.
-	"
+"
 
-	notes <- "
+notes <- "
 	Maize N-rate trials for GreenSeeker calibration in Zacatecas, Mexico (2013, 2017-18); approximate municipality centroids imputed.
 	Yield is kg/ha at 14% moisture; 2013 Cieneguillas DAP (100 kg/ha) converted to elemental P (20.1 kg/ha; DAP N not added to treatment N).
 	2013 sheets lack harvest population and plot size; NDVI stored in long table; daily temperatures stored in wth.
 	MISSING: K_fertilizer (not reported), harvest_date.
 	NOT PROCESSED: map sheet, phenology stage names, Plantifor product rate (unknown nutrient composition).
-	"
+"
 
 	uri <- "hdl:11529/10548714"
 	group <- "agronomy"

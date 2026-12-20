@@ -12,15 +12,15 @@ Dataset for: Pest Dynamics in Conservation Agriculture-Based Zero Tillage Potato
 As part of the GIZ–PZTM project, the trial was established in 2021, while the pest dynamics study was conducted over three consecutive potato-growing seasons (2022–23, 2023–24, and 2024–25) at the ICAR–Central Potato Research Institute, Regional Station, Patna, Bihar, India, along with complementary farmer-field trials in Patna and Nalanda districts. The experiment was laid out in a randomized complete block design (RCBD) with four treatments combining different tillage, crop establishment, and residue mulch practices, each replicated four times. The potato variety Kufri Pukhraj was used across treatments, with maize included in one treatment. Complementary farmer-field trials were carried out in six villages of Patna district (Kurkuri, Faridpur, Korji, Maner, Danapur, Phulelpur) and two villages of Nalanda district (Kari, Meyar).
 "
 
-	issues <- "
+issues <- "
 	Pooled 3-year summary blocks exclude everything from first \"Pooled (3 years)\" row (some rows mislabeled \"2024-25\").
 	Treatment codes CT/ZT/MT/PBs map to land_prep_method; mulch rates and which on-station treatment included maize are not stated.
 	Abstract says CPRS RCBD with four replicates; data sheets have three replicate columns (R1-R3).
 	Pest/arthropod counts include non-integer decimals (likely means); stored in pest_count and insect_abundance, not pest_incidence.
 	Village/station coordinates georeferenced externally (geo_from_source = FALSE); verify Kurkuri, Faridpur, Korji, Phulelpur, Kari, Meyar if higher precision needed.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_moisture, yield_part, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
 	Three rabi potato seasons (2022-23 to 2024-25) in Bihar: on-farm CT vs ZT in Patna/Nalanda villages plus on-station RCBD at ICAR-CPRI RS Patna.
 	Disease severity (%) and arthropod counts in long (farmer: order 1-10; station: growth_stage vegetative/reproductive/harvesting).
@@ -28,7 +28,7 @@ As part of the GIZ–PZTM project, the trial was established in 2021, while the 
 	Not processed: Pooled (3 years) summary blocks and Average / SE columns in all four raw sheets.
 	Not processed: Summary-only sheets: disease average data, Average Agronomic trial_CPRS., Insect average data, Agronomic trial CPRS-Average.
 	Not processed: 03_data_dictionary_pest_population.xlsx codebook.
-	"
+"
 
 	uri <- "doi:10.21223/P3/YJM7KU"
 	group <- "pest_disease"

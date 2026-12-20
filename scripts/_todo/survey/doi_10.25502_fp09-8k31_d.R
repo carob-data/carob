@@ -11,13 +11,13 @@ carob_script <- function(path) {
 The Sofala Province Water, Energy, and Food Security (SWEF) project and Climate Smart Agriculture and Water Project (CSAW) project are two 4-year – 1 August 2020 to 31 July 2024 – initiatives implemented by the International Institute of Tropical Agriculture (IITA) and the National Cooperative Business Association (NCBA), Cooperative League of the United States of America (CLUSA) in the Sofala province of Mozambique. Funded by the Austrian Development Agency (ADA), the initiatives aim to improve adaptive capacities to climate change, crop and livestock productivity and access to market, clean energy alternatives, safe water and sanitation facilities, and to reduce poverty among smallholder farmers in three districts of Sofala, namely, Búzi, Caia and Machanga.
 "
 
-	issues <- "
+issues <- "
 	Most harvests use Maxi bag; bag weights are not in the deposit, so yield is missing for those rows.
 	GPS altitudes include negative and extreme values; elevations outside 0-300 m are set to NA.
 	No publication DOI. Abstract also names NCBA CLUSA (not a data_organization term).
-	"
+"
 
-	notes <- "
+notes <- "
 	SWEF/CSAW baseline survey in Buzi, Caia and Machanga (Sofala Province, Mozambique).
 	Maize plots from section-c; other crops from section-e; harvest from section-d; land from section-a.
 	Land and other-crop areas in acres converted with x 0.404686. area_maize is the same acre figure used as fallback.
@@ -32,7 +32,7 @@ The Sofala Province Water, Energy, and Food Security (SWEF) project and Climate 
 	Not processed: section-e soldGHS/Pric_unit (bag units; column name GHS is a questionnaire leftover).
 	Not processed: responses.csv Age (all missing), Exp_farm (includes calendar years), food security and credit blocks.
 	Implemented with NCBA CLUSA
-	"
+"
 
 	uri <- "doi:10.25502/fp09-8k31/d"
 	group <- "survey"

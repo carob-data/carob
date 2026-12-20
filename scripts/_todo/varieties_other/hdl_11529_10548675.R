@@ -9,12 +9,12 @@ Evaluation of different varieties of wheat, barley and triticale in Valle Altos 
 Evaluation of different varieties of barley, triticale and wheat in Valles Altos region during agricultural cycle spring-summer 2017
 "
 
-	issues <- "
+issues <- "
 	Excel planting serials fall in 2022 while the title says PV 2017; dates kept as recorded.
 	on_farm, irrigated, and fertilizer are not stated.
-	"
+"
 
-	notes <- "
+notes <- "
 	Variety means of triticale, barley, and wheat from the Datos sheet. Yield is t/ha, stored as kg/ha.
 	Place names carry state abbreviations MEX, HGO, TLX.
 	Planting dates are Excel serials. Days to harvest are maturity_days; harvest_date is planting plus those days when present.
@@ -24,7 +24,7 @@ Evaluation of different varieties of barley, triticale and wheat in Valles Altos
 	Not processed: Resumen de datos: repeats variety means.
 	Not processed: Trigo, Cebada, and Triticale sheets: not readable as tables (corrupt workbook refs).
 	Not processed: Observaciones qualitative notes are mapped into variety_traits when present.
-	"
+"
 
 	uri <- "hdl:11529/10548675"
 	group <- "varieties_other"

@@ -7,12 +7,12 @@ carob_script <- function(path) {
 Dataset for: Efecto de una barra nutricional NUTRIBARRA ANDINA en el control de la anemia en niños menores de 5 años en Chugay y Curgos, La Libertad, Peru.
 "
 
-	issues <- "
+issues <- "
 	The previous draft assigned coordinates that are not in the workbook and set
 	geo_from_source to FALSE: Chugay -7.78167, -77.8683 and Curgos -7.75000, -77.8500.
 	Hemoglobin and anemia columns are not yet standard vocabulary names.
 	Dates mix text (d-m-y) and Excel serial numbers.
-	"
+"
 
 	uri <- "doi:10.21223/OMOIO4"
 	group <- "nutrition"

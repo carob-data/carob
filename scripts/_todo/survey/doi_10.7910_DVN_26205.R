@@ -11,7 +11,7 @@ carob_script <- function(path) {
 
 a)  Understand the operation of the Bangladesh rural household economy;  b) Analyze the drivers of change in income distribution and poverty;  c)  Prepare technical background papers to facilitating policy dialogues under the project 'Poverty Elimination Through Rice Research Assistance (PETRRA)' in Bangladesh;  d) Assess the impact of rice research on poverty reduction in Bangladesh using the Sustainable Livelihood Framework; and  e)  Estimating parameters on the determinants of rural household incomes for use in poverty mapping for Bangladesh."
 
-	issues <- "
+issues <- "
 	Household-level aggregates only (field_size is the total area of that crop group in the season, not a plot). No varieties, inputs or dates.
 	No coordinates; 62 villages (location) and upazila/zila need georeferencing; upazila/union spellings not checked against GADM.
 	Crop groups \"other\", \"mixed\" (mixed rabi crops) have no single crop: crop NA (group in crop_label_). Oilseeds/pulses/spices/vegetables mapped to generic terms.
@@ -20,9 +20,9 @@ a)  Understand the operation of the Bangladesh rural household economy;  b) Anal
 	Seasonal columns do not include wheat; wheat rows use the annual totals and have no season. Totals in part 2 (TVRLand, MVRLand, PotaLand, ...) duplicate part 3 and are not used.
 	Unmapped: part 1 and 2 demography/education/labour, irrigated and rainfed area (irglnd, rfdlndo), land types, part 3 capital/livestock, part 4 housing/loans, part 5 income.
 	write_files: no coordinates; season \"aus\" not in vocabulary; yield_part NA for jute, vegetables, onion, spices, mixed/other.
-	"
+"
 
-	notes <- "
+notes <- "
 	IRRI/BIDS \"Livelihood Systems in Bangladesh\" panel, 2004 round (62 villages; sam#20 links to the 2000 households).
 	This dataset only contains the household file HHDataY2004 (5 parts). The Parcel and Cost&Return files described in the codebook are not included.
 	HHDataY2004 parts 1-4 are Excel 2.1 (BIFF2) worksheets, read via carobiner::read.excel() BIFF2 fallback.
@@ -33,7 +33,7 @@ a)  Understand the operation of the Bangladesh rural household economy;  b) Anal
 	Not processed: HHDataY2004_part 4.xls: not read. could not read the header. Observation records are missing from d until this file is standardized.
 	Not processed: HHDataY2004_part 5.xls: not read. sheet HHDataY2004_part 5: Filename:    HHDataY2004_part 5. Observation records are missing from d until this file is standardized.
 	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Livelihood Systems in Bangladesh --for each year of study and the panel households created for all the years of study. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26205"
 	group <- "survey"

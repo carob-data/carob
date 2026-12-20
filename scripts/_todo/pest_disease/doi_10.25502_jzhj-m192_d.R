@@ -22,16 +22,16 @@ Don’t panic, maize plants can compensate significant damage by the Fall Armywo
 Assessing how maize plants damage at different injury levels can recover and reproduce
 "
 
-	issues <- "
+issues <- "
 	1. Grain yield in kg/ha is not directly harvested per plot: t_h_kernel_factor (stored in yield_est) is a yield-component estimate calculated from kernels per cob assuming 5 ears per sample row and a fixed kernel-per-bushel factor (90,000 in rainy seasons, 110,000 in dry seasons; doi:10.1093/jee/toae235), while Yield (grain_ear_weight) is measured ear grain weight in g (Experiment 1 only). Decide whether yield_est should be mapped to yield.
 	2. Fertilizer rates (290.4 kg N/ha, 19.21 kg P/ha, 36.51 kg K/ha) are calculated from doi:10.1093/jee/toae235 Methods (11 g/plant NPK 20-10-10 at 2 WAP + 11 g/plant urea at 4 WAP, at 50 x 50 cm = 40,000 plants/ha assuming 1 plant/hill after thinning); verify plants/hill in the full text.
 	3. In Experiment 4, raw column Average equals the mean of Observation1-4 rather than all 7 non-missing observations; all weekly observations (Observation1-8) are preserved in the long table dd.
 	4. SB_damage values range 0-90 (% stem borer damage?); exact scale is not stated in the dictionary.
 	5. Cob_length (up to 31.5) and Cob_Width (up to 6) units are not stated (likely cm).
 	6. One GPS typo in Experiment 2 (ID 131, Long = 44.46291) corrected to 11.46291; Exp 1/4 lack row GPS so IITA Nkolbisson station coords are used (geo_from_source = FALSE).
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_moisture, harvest_date
 	Four rainfed seasonal trials of maize (variety ACR 06 TZL COMP4C4F2) at IITA Nkolbisson, Cameroon (2020-2021; published in Abang et al. 2024, doi:10.1093/jee/toae235).
 	In each trial, 20 plants were tagged per natural FAW defoliation class (Scale 1-5) plus an insecticide-protected Control (480 plants total; 117 trailing empty rows removed).
@@ -39,7 +39,7 @@ Assessing how maize plants damage at different injury levels can recover and rep
 	Not processed: Average: summary of Observation1-8 (or 1-4 in Exp 4); individual weekly observations are in dd.
 	Not processed: g_ha, Grain_yield: intermediate steps of the bushel-formula estimate (t_h_kernel_factor = Grain_yield x 60 = g_ha x 480).
 	Not processed: Number_of_ears (constant 5), Conver_sample_area_to_ha (constant 500), Kernel_size (90000 or 110000): formula constants.
-	"
+"
 
 	uri <- "doi:10.25502/jzhj-m192/d"
 	group <- "pest_disease"

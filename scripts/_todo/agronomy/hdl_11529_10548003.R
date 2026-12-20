@@ -9,14 +9,14 @@ carob_script <- function(path) {
 Farmer participatory on-farm intercropping of leafy vegetables in maize, compared with existing practices, Madhubani, Bihar.
 "
 
-	notes <- "
+notes <- "
 	On-farm maize and potato intercropping trial in Madhubani, Bihar (2015-16); site sheet lists Bihar in country cell.
 	Grain and tuber yield (t/ha) converted to kg/ha; intercrop biomass subsample is fresh (yield_isfresh = TRUE).
 	P2O5 divided by 2.29 to elemental P; K and Zn are elemental; boric acid converted to elemental B (10.81/61.83).
 	Row spacing below 1 cm and harvest dates after publication (2018-06-05) are set to NA; district centroid imputed.
 	MISSING: yield_moisture (not reported in workbook).
 	NOT PROCESSED: ponding, weeds, pesticides, soil analysis, prices, fertilizer product names, farmer names, daily rainfall, ZnSO4.kg.ha.
-	"
+"
 
 	uri <- "hdl:11529/10548003"
 	group <- "agronomy"

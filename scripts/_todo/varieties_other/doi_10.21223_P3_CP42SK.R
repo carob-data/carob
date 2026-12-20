@@ -12,13 +12,13 @@ Replication data for: Characterizing the diversity of sweetpotato through growth
 The objective of this study was to assess the main factors that explain the functional diversity of eight representative sweetpotato genotypes through a multivariate ordination based on growth parameters and physiological leaf traits. Growth parameters were determined from the biomass (leaves, stems, and storage roots), dry matter fraction and canopy cover assessed in a field experiment at the Kiboko Crop Research Station (Kenya, during 2010). Physiological leaf traits were determined by leaf mass per area (LMA), N and P content in leaves, light response curve parameters and carbon discrimination assessed in potted plants at the CIP-La Molina Experimental Station (Peru, during 2016)
 "
 
-	issues <- "
+issues <- "
 	No planting day, fertilizer, or irrigation in the biomass sheet; planting_date set to year 2010 from the abstract.
 	Root biomass missing on early harvests (kept as NA).
 	Kiboko coordinates are approximate station location (geo_from_source = FALSE).
-	"
+"
 
-	notes <- "
+notes <- "
 	Field growth analysis of 8 sweetpotato genotypes at Kiboko Crop Research Station, Kenya, 2010; biomass and canopy cover by DAP.
 	Dictionary: FML/FMS/FMR/DML/DMS/DMR in t/ha; CC in percent; multiplied by 1000 for kg/ha.
 	Jewel pedigree from Material_list.xls (CENTENNIAL x NUGGET); other accessions lack parents.
@@ -26,7 +26,7 @@ The objective of this study was to assess the main factors that explain the func
 	Missing: yield, yield_moisture, yield_part, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date.
 	Not processed: Leaf Traits Data - La Molina and Light Curves Data - La Molina: potted plants in Peru (LMA, leaf N/P, light-response curves), not Kiboko field plots.
 	Not processed: Data_dictionary.xls: codebook only.
-	"
+"
 
 	uri <- "doi:10.21223/P3/CP42SK"
 	group <- "varieties_other"

@@ -14,13 +14,13 @@ Dataset of the paper entitled \"Phosphorus sorption capacity and availability al
 Five field trials where mineral and organic fertilizers were applied for a decade along a toposequence (two andosols, one andic cambisol, one nitisol and one arenosol) were investigated. Legacy phosphorus (i‧e. phosphorus accumulated in soil with fertilizer applications minus phosphorus lost by plant uptake, erosion and leaching) was used to study the effect of fertilizer application rate. Phosphorus availability was determined by classic extractions and by the diffusive gradients in thin films technique. The solid-solution partitioning coefficient of inorganic phosphorus was determined to assess the soil Pi sorption capacity.
 "
 
-	issues <- "
+issues <- "
 	Fertilizer history, trial site names, and exact plot coordinates are absent from data and paper.
 	Sampling depths (0-15 cm on no-till Andosols/Arenosol, incorporation depth on tilled soils) are not in the data table.
 	Olsen, Olsen-Dabin, and total P exceed terminag maxima on volcanic Andosols; Pi-DGT has one slightly negative value (-0.00036 mg/L).
-	"
+"
 
-	notes <- "
+notes <- "
 	Laboratory phosphorus extractions on soil collected from five field trials along a toposequence in Réunion (Nobile et al., 2018, doi:10.1111/sum.12457).
 	Dataverse_Nobile et al_SUM_230323.xlsx is used; the older 180919 file has the same extractions without P-total.
 	All three mg/kg inorganic P extractions (Pi-Olsen, Pi-Olsen-Dabin, Pi-CaCl2) are stored in long format (soil_P + soil_P_method).
@@ -29,7 +29,7 @@ Five field trials where mineral and organic fertilizers were applied for a decad
 	Approximate Réunion Island centroid is used (geo_from_source = FALSE, geo_uncertainty = 30000 m).
 	Not processed: Dataverse_Nobile et al_SUM_180919.xlsx: older version of the 230323 workbook without P-total.
 	Not processed: Pr-24h and Pr-1min: calculated isotopic-exchange values (Eq. 2 in paper).
-	"
+"
 
 	uri <- "doi:10.18167/DVN1/CUII08"
 	group <- "soil_samples"

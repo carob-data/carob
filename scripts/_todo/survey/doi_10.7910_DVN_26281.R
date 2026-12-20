@@ -16,7 +16,7 @@ STRASA = Stress Tolerant Rice for poor farmers in Africa and South Asia (Nepal)
 1. Analyze patterns of varietal adoption and the factors that influence the adoption of improved varieties.   2. Analyze the economics of rice production and returns to varietal change.  3. Assess farmers' livelihood strategies in stress-prone rainfed environments. 4. Understand the gender roles in rice production and women's participation in decision making.  5. Derive implications for technology design, targeting, and policy reforms for enhancing the impact of improved technologies in stress-prone areas.
 "
 
-	issues <- "
+issues <- "
 	No coordinates. Georeference villages (location) Puraina, Parbatipur (Banke), Baluwa (Siraha), Bhanu, Purkot (Tanahun).
 	planting_date/harvest_date not set: only month and week are given (planting_month_, planting_week_, harvest_month_, harvest_week_). Crop year ambiguous (Project details \"2008\"; interviews Dec 2008 - Feb 2009).
 	Record types overlap: rice in \"land use\" is also in \"rice variety\", and the \"largest parcel\" is one of those plots. Do not sum production across survey_module_.
@@ -27,9 +27,9 @@ STRASA = Stress Tolerant Rice for poor farmers in Africa and South Asia (Nepal)
 	Unmapped modules: household roster members other than the respondent, tbl04breasonsgrowing, tbl05cropsdisposal, tbl06poweruse, tbl06workhours, tbl07-tbl13.
 	Land rent, irrigation fees and input costs not processed.
 	Remaining write_files messages: missing latitude/longitude; unknown (new) variables; invalid season and crop terms; NA yield and yield_part.
-	"
+"
 
-	notes <- "
+notes <- "
 	Age, sex and schooling are the roster respondent values joined by farmer ID.
 	STRASA baseline household survey, Nepal, 300 households in drought-prone villages of Banke, Siraha and Tanahun districts (Project details.xlsx: year 2008).
 	Same table layout as the other STRASA country datasets (codebook \"STRASA_Baseline Var Lists.xls\"). Area in ha, production in kg, prices in NPR/kg.
@@ -51,7 +51,7 @@ STRASA = Stress Tolerant Rice for poor farmers in Africa and South Asia (Nepal)
 	Not processed: tbl13borganization.xls: not read. sheet tbl13borganization: farmerid, district, village, husbandwife, organization, position, activity. Observation records are missing from d until this file is standardized.
 	Not processed: tbl13bparticipate.xls: not read. sheet tbl13bparticipate: farmerid, district, village, husbandwife, participate. Observation records are missing from d until this file is standardized.
 	Not processed: tbl13ctraining.xls: not read. sheet tbl13ctraining: farmerid, district, village, husbandwife, training. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26281"
 	group <- "survey"

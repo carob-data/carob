@@ -13,7 +13,7 @@ Climate Smart Agriculture Influences Soil Enzymes Activity under Cereal-based Sy
 Soil enzyme activities measured after seven years of the same management practices in cereal-based systems of north-west India.
 "
 
-	notes <- "
+notes <- "
 	Soil enzyme activities after 7 years of climate-smart agriculture (CSA) at ICAR-CSSRI, Karnal, Haryana, India (Datta et al., 2021, doi:10.5958/0974-0228.2021.00024.4; PDF bundled).
 	Site details from Methods: ICAR-CSSRI experimental farm, Karnal (29.7058 N, 76.9555 E, geo_uncertainty = 1000 m; paper prints 29°70' N, 76°95' E decimal-degree typo); 0-15 cm depth across 4 wheat growth stages during 2016-17.
 	Treatments (Sc1-Sc6, Table 1): Sc1 CT rice-wheat-fallow; Sc2 partial CA rice-wheat-mungbean; Sc3 partial CSA ZT rice-wheat-mungbean; Sc4 partial CSA ZT maize-wheat-mungbean; Sc5 full CSA Sc3+SDI; Sc6 full CSA Sc4+SDI.
@@ -21,7 +21,7 @@ Soil enzyme activities measured after seven years of the same management practic
 	Enzyme units (Tables 2-3, Figs 1-4): dehydrogenase = ug TPF/g soil/h; acid/alkaline phosphatase, beta-glucosidase, arylsulphatase = ug PNP/g soil/h; FDA hydrolase = ug fluorescein/g soil/h; urease = ug urea/g soil/h; cellulase = ug glucose/g soil/h.
 	Not processed: Absorbance readings, standard curves, and two-year mean summary blocks on each sheet.
 	Not processed: 11-Ashim-Datta.pdf: published paper used for site metadata, coordinates, treatment decoding, depth, and units.
-	"
+"
 
 	uri <- "hdl:11529/10548752"
 	group <- "soil_samples"

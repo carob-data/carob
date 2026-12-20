@@ -13,15 +13,15 @@ Okra adaptation and yield stability of various germplasms under diversed agroeco
 IPM of aphid pests of vegetables
 "
 
-	issues <- "
+issues <- "
 	No plot area, so TotWt/pod counts cannot become yield or densities.
 	Second-season DayCoMat is mostly 0-22 while First is 60-150 DAP; kept as recorded.
 	DayCoMat includes 0 and many values below maturity_days minimum 45.
 	on_farm, fertilizer and irrigation are not stated; left NA.
 	Confirm assumed units: height/pod size cm; pod_weight g.
-	"
+"
 
-	notes <- "
+notes <- "
 	Okra germplasm at Foumbot, Buea, Evodoula and Maroua, Cameroon (2014).
 	Season First/Second mapped to terminag first/second. Sowing dates are DMY.
 	Plot means used for height, stem diameter, pod length/width/weight.
@@ -32,7 +32,7 @@ IPM of aphid pests of vegetables
 	Not processed: AvgNoPodsPerPlt: derived from pod counts.
 	Not processed: ID: row number. data_dictionary_*.csv: codebook only.
 	Missing: yield, yield_moisture, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer, irrigated
-	"
+"
 
 	uri <- "doi:10.25502/4faf-mr44/d"
 	group <- "varieties_other"

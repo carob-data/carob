@@ -15,7 +15,7 @@ Dataset for: A potato seed system from CONPAPA, a consortium of small potato pro
 This contains potato seed system data collected for a network analysis. It is from CONPAPA, a consortium of small potato producers in Tungurahua Ecuador. It documents the movement of potato seed, and potato product for several potato varieties. Information is from 48 farmers, and documents stakeholders involved in the seed system, and in the buying and selling of potatoes for food. Data are anonymized to protect the identities of the participants. In addition, the data documents the farmers' main sources of information for integrated pest management. Data was collected in November 2015, but documents information from several planting seasons.
 "
 
-	issues <- "
+issues <- "
 	Volume is not converted to yield.
 	No fertilizer. Coordinates are the Tungurahua province centroid.
 	Two records have a harvest date within 45 days of planting. Those dates are kept.
@@ -23,9 +23,9 @@ This contains potato seed system data collected for a network analysis. It is fr
 	write_files: unknown variables: seed_or_product_, volume_, price_min_, price_max_.
 	write_files: datespan: 2 records with harvest_date within 45 days of planting_date.
 	write_files: duplicates: duplicate records detected.
-	"
+"
 
-	notes <- "
+notes <- "
 	Rows are relationships_csv in Seed_system_CONPAPA_for_Dataverse_20160120.xlsx.
 	DateOfInterview, DatePlanting, and DateHarvest are Excel serials (origin 1899-12-30). 42325 is 2015-11-17, the November 2015 interview named in the abstract.
 	The token NR, and the typo NRff, are missing. Volume is kept as recorded. The sheet does not say whether volume is kilograms.
@@ -33,7 +33,7 @@ This contains potato seed system data collected for a network analysis. It is fr
 	Not processed: stakeholder_csv, IPM_Advice_Stakeholders_csv, and IPM_Advice_relationships_csv: network and advice tables, not plot yields.
 	Not processed: PriceMin and PriceMax have no currency in the sheet.
 	Not processed: Data_Dictionary.xlsx: documentation or a codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/P3/XKHUTL"
 	group <- "survey"

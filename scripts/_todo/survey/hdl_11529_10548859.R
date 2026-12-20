@@ -12,12 +12,12 @@ Quantifying wheat blast disease induced yield and production losses of wheat: A 
 Household wheat yield in Bangladesh before and after the 2016 wheat blast outbreak.
 "
 
-	issues <- "
+issues <- "
 	Extreme wheat yields (max 24,710 kg/ha) are kept as reported.
 	Jamalpur is stored under adm1 Mymensingh to match GADM 4.1 division boundaries.
-	"
+"
 
-	notes <- "
+notes <- "
 	HIES wheat-growing households in 46 blast-vulnerable Bangladesh districts for 2010 and 2016 (doi:10.1017/aae.2023.2).
 	District centroids are assigned for georeferencing (no household GPS); geo_from_source = FALSE.
 	blast_affected marks districts in the 2016 wheat-blast outbreak treatment group; disease is set for 2016 affected rows.
@@ -25,7 +25,7 @@ Household wheat yield in Bangladesh before and after the 2016 wheat blast outbre
 	Not processed: Climate/weather controls (huj/huf/hum, rnj/rnf/rnm, txj/txf/txm) and DID interaction dummies (y16, afd16, fem16).
 	Not processed: Crop income shares, insurance expenditure, and spouse demographics (sscl, sage).
 	Not processed: prodlossfinal.do: Stata analysis script (inspected for variable labels).
-	"
+"
 
 	uri <- "hdl:11529/10548859"
 	group <- "survey"

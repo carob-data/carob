@@ -20,7 +20,7 @@ Role of Institution and Policies for adoption of water saving technology in Chin
 The farm survey data was used to explore the roles of pricing policy, institutions and infrastructures for rice farmers water saving behavior using the water users group, farmers input output and water use/management data in Zhanghe Irrigation System Hubei China.
 "
 
-	issues <- "
+issues <- "
 	kgpha and kgkha are described as \"Chem fertilizer P\" and \"K\"; not clear whether these are elemental or P2O5/K2O. Mapped as elemental without conversion; verify (e.g. against FERTILIZER_WA_08.xls).
 	21 farms have no input-output data (all I-O columns NA) but have yield.
 	netdepth* (net irrigation depth) is labelled \"in cm\" but values up to 1225 suggest mm; not mapped to irrigation_amount. Kept as new variables with the unit unresolved.
@@ -30,9 +30,9 @@ The farm survey data was used to explore the roles of pricing policy, institutio
 	No coordinates; county/town/village names given (adm2 = county; town and village in location). Human must georeference the 29 villages.
 	\"pricing\" categories (I, ANA, VS, VNA, VM ...) of irrigation water pricing are undocumented; kept as irrigation_pricing_.
 	Not mapped: labour and all cost/return columns (except seed, fertilizer, herbicide, insecticide, irrigation cost), household characteristics (nohh, schhh etc. mapped partly), parcel geometry/wells/pumps/ponds, surrounding parcel variables, and all parcel-level _WA_08 files (fertilizer, chemicals, irrigation schedule, land prep, harvest dates).
-	"
+"
 
-	notes <- "
+notes <- "
 	IRRI / Zhanghe Irrigation System (ZIS) farm survey, Hubei, China, 2008 summer(-autumn) rice season; 137 farms in Jingmen, Shayang and Zhongxiang counties.
 	Main data: \"China 2008 I-O and HH Data (HH Level).xls\" (one row per farm, input-output already per ha; codebook in \"Variable description_China.xls\").
 	Variety, establishment date and seedling age from CROPESTAB_WA_08.xls sheet CESeeds (header row with codes located by \"FARMID\"); farms with several parcels/plots get varieties joined with \";\" and the earliest establishment date.
@@ -53,7 +53,7 @@ The farm survey data was used to explore the roles of pricing policy, institutio
 	Not processed: LANDPREP_WA_08.xls: not read. sheet SUMMARY_SB (of 9): SUMMARY SEEDBED LAND PREP, ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
 	Not processed: MANHANDWEED_WA_08.xls: not read. sheet Manure (of 2): MANURE.xls, ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
 	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Role of Institution and Policies for adoption of water saving technology in China. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/27387"
 	group <- "survey"

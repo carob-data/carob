@@ -9,7 +9,7 @@ carob_script <- function(path) {
 Farmers' participatory researcher-managed long-term trials of aman rice in Madhubani, Bihar, India.
 "
 
-	notes <- "
+notes <- "
 	On-farm SRFSI long-term aman rice trials in Madhubani, Bihar, India (2015-2017); site header \"Bihar\" mapped to India / adm1 Bihar.
 	Air-dry grain yield t/ha x 1000 -> kg/ha (yield_isfresh = FALSE); P2O5 / 2.29 and K2O / 1.2051 -> elemental P and K; irrigation ha-cm x 10 -> mm.
 	Daily rainfall from workbook sheets included in wth; Madhubani centroid (26.354, 86.071) assigned via gazetteer (geo_from_source = FALSE).

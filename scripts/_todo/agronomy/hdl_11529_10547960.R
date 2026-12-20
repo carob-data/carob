@@ -9,7 +9,7 @@ carob_script <- function(path) {
 Farmers' participatory researcher-managed long-term trials of aman rice in Sunsari, Nepal.
 "
 
-	notes <- "
+notes <- "
 	On-farm SRFSI long-term aman rice trials in Sunsari, Koshi, Nepal (2014-2017); Simariya node taken from filename.
 	Air-dry grain yield t/ha x 1000 -> kg/ha (yield_isfresh = FALSE); P2O5 / 2.29, K2O / 1.2051, boric acid x 10.81/61.83 -> elemental P, K, B; irrigation ha-cm x 10 -> mm.
 	Daily rainfall from workbook sheets included in wth; Sunsari centroid (26.628, 87.175) assigned via gazetteer (geo_from_source = FALSE).

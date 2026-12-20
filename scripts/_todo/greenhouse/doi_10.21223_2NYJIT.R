@@ -15,12 +15,12 @@ Dataset for: Screening for resistance to late blight in Peruvian wild potato spe
 This data set includes information of late blight severity readings at 4 and 6 days after inoculation under greenhouse conditions, calculated values of Area Under Disease Progress Curve (AUDPC) and Relative Area Under Disease Progress Curve (rAUDPC) from experiments carried out in CIP-Lima during Jun to December 2019.
 "
 
-	issues <- "
+issues <- "
 	Greenhouse variety screen. No yield, fertilizer, or field plot.
 	SAUDPC reaches 11.8, so it is not the 0-1 sAUDPC term and not a 0-9 scale. It is kept as late_blight_saudpc_.
-	"
+"
 
-	notes <- "
+notes <- "
 	Greenhouse inoculations at CIP-Lima, June to December 2019. The description says severity was read 4 and 6 days after inoculation. Those are LB1 and LB2, kept in the long table (severity_scale = \"0-100\").
 	AUDPC in percent-days is divided by 100 to match the terminag fraction-days standard (0-150).
 	Genotype is a within-accession index (1 to 180) reused across accessions. It is stored as genotype_, not as a field replicate. The accession number is the variety. Four experiment-accession-genotype combinations occur twice. record_id keeps those rows.
@@ -29,7 +29,7 @@ This data set includes information of late blight severity readings at 4 and 6 d
 	Not processed: Taxon code, family, and genus. The full taxon name is variety_type.
 	Not processed: 02_Material_list_Screening for resistance to late blight in Peruvian wild potato species  2019.xlsx: not read. sheet Material_list: Accession number, Collecting number/Breeder code/Biosafety code, Accession name, Population Group, Crop Name CIP, Genus, Taxon full name, Biological Status CIP, Parent Female, Parent Male. Observation records are missing from d until this file is standardized.
 	Not processed: 03_Data_dictionary_Screening for resistance to late blight in Peruvian wild potato species 2019.xlsx: documentation or a codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/2NYJIT"
 	group <- "varieties_potato"

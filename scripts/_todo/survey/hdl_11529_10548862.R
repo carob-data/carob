@@ -12,14 +12,14 @@ Varietal turn-over and their effect on yield and food security – evidence from
 The International Maize and Wheat Improvement Centre (CIMMYT), in collaboration with the Kenya Agriculture and Livestock Research Organization (KALRO) (previously the Kenya Agricultural Research Institute or KARI), conducted four nationally representative household surveys in the major maize growing areas during the last 30 years. All surveys used the same two-stage stratified design with maize production zones or agroecological zones (AEZs) as strata, census clusters or sublocations as primary sampling units, and maize-growing households as secondary sampling units.
 "
 
-	issues <- "
+issues <- "
 	Source file has no latitude/longitude; AEZ centroids are approximate (geo_uncertainty about 150 km).
 	Sublocations (355 names) are not point-georeferenced; authors should geocode them via a gazetteer.
 	Fertilizer amount is product mass (kg/ha), not elemental N/P/K.
 	Rainfall and elevation outliers beyond physical Kenya farm ranges were set to NA.
-	"
+"
 
-	notes <- "
+notes <- "
 	Four Kenya maize household surveys (1992, 2002, 2010, 2013) with a two-stage stratified AEZ design.
 	MAIZE_Y_KH is maize yield (kg/ha); MAIZE_A_HA is maize area (ha). Fertilizer dose FERT_D_KH is product kg/ha (not elemental N).
 	Coordinates are approximate AEZ centroids (no source GPS); sublocations are stored in location.
@@ -27,7 +27,7 @@ The International Maize and Wheat Improvement Centre (CIMMYT), in collaboration 
 	Not processed: Seasonally weighted yield/production/area/fertilizer columns, survey weights, and variety-area percentage shares.
 	Not processed: Food-insecurity scores (HFIA/HFIAS), credit, extension, livestock head counts, and panel match IDs.
 	Not processed: Kenya Rural Household Panel Survey Tool PDF (questionnaire reference only).
-	"
+"
 
 	uri <- "hdl:11529/10548862"
 	group <- "survey"

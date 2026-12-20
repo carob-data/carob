@@ -9,15 +9,15 @@ Dataset for: Agripreneurs in Potato Seed Multiplication: Baseline Evidence from 
 This baseline survey assesses the conditions, capacities, and constraints influencing the production, distribution, and adoption of potato innovations in Kenya. The study focuses on identifying opportunities to support youth- and non-youth-led agribusinesses—both female and male—as certified seed entrepreneurs within a decentralized and inclusive seed multiplication model.
 "
 
-	issues <- "
+issues <- "
 	Agripreneur id 54 is on two rows.
 	Gender is coded 1 and 2. The dictionary does not define the codes.
 	The dictionary lists gps_latitude and gps_longitude. Those columns are not in the anonymized workbook.
 	No latitude or longitude.
 	missing variables: latitude, longitude
-	"
+"
 
-	notes <- "
+notes <- "
 	Baseline of potato-seed agripreneurs in Nakuru County, Kenya, October 2025. The title and geographic coverage place the survey in Kenya, Nakuru County.
 	The sub-county code is not defined in the dictionary. Each record fills exactly one ward block, and the block name is the sub-county: Njoroward, Molowards, KuresoiSouth, or KuresoiNorth_Ward.
 	Village is text. The crop is potato.
@@ -25,7 +25,7 @@ This baseline survey assesses the conditions, capacities, and constraints influe
 	Not processed: Plot sizes. The unit code is not defined in the dictionary.
 	Not processed: Phone numbers and the Word questionnaire.
 	Not processed: 02_Data_dictionary_seed.xlsx: documentation or a codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/P3/MCRQPJ"
 	group <- "survey"

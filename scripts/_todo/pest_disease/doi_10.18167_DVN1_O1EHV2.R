@@ -12,13 +12,13 @@ Weed survey in various cropping systems in Madagascar (1998)
 Characterization of weed communities in the cotton rotation (cotton, maize, cassava, groundnut) in South West Madagascar, within the framework of the PSO (Projet Sud-Ouest). Phytoecological study in abundance scale 1-9. This dataset covers 198 plant surveys for 120 weed species.
 "
 
-	issues <- "
+issues <- "
 	No coordinates in source; town centroids used (geo_uncertainty = 10000 m).
 	Facteurs \"Irrigation\" is pluvial for all plots; irrigated from Facteur hydrique.
 	No species lookup sheet; weed_species keeps 5-letter EPPO/CIRAD codes.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_part, yield_moisture, planting_date, harvest_date, N_fertilizer,
 	Missing: P_fertilizer, K_fertilizer (weed survey; rates/dates not recorded).
 	198 weed surveys (120 species) in cotton, maize, cassava, groundnut fields,
@@ -29,7 +29,7 @@ Characterization of weed communities in the cotton rotation (cotton, maize, cass
 	Not processed: Pente, Profondeur, Recouvrement culture2, Roche mère, Ruissellement, Structure,
 	Not processed: Surface de la parcelle, Zone, Age après la dernière jac, Age dela parcelle).
 	Not processed: Redundant txt exports duplicating the workbook.
-	"
+"
 
 	uri <- "doi:10.18167/DVN1/O1EHV2"
 	group <- "pest_disease"

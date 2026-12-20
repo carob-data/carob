@@ -10,14 +10,14 @@ carob_script <- function(path) {
 Dataset for: Nutritious Orange-Fleshed Sweetpotato (OFSP) For Niassa - Endline Household Survey
 "
 
-	issues <- "
+issues <- "
 	The latitude and longitude columns are 7-digit integers, not decimal degrees, and the ranges do not fit one encoding, so they were not converted.
 	Admin names were not matched to GADM.
 	missing variables: latitude, longitude
 	unknown variables: survey_group_
-	"
+"
 
-	notes <- "
+notes <- "
 	Endline household survey of the Nutritious Sweetpotato for Niassa project, Mozambique, 2016. This script uses the household demographic file. hh_id_new is unique.
 	The dictionary codes household-head sex as 1 = Masculino and 2 = Feminino. Province, district, administrative post, and village are text in the file.
 	Country is Mozambique in the geographic coverage. Children under 5 years are the sum of the under-5-month, 6-23-month, and 24-59-month counts. Elders are the count aged 65 or older.
@@ -46,7 +46,7 @@ Dataset for: Nutritious Orange-Fleshed Sweetpotato (OFSP) For Niassa - Endline H
 	Not processed: N1to_N16_C4_Comsuption_24_hours_control_group_HDDS.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
 	Not processed: Niassa Endline Survey - Data Dictionary.txt: documentation or a codebook, not an observation table.
 	Not processed: O01_Roots_Storage.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.21223/P3/7TRXLT"
 	group <- "survey"

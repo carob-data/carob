@@ -7,14 +7,14 @@ carob_script <- function(path) {
 Replication Data for: Rapid market assessment: Viable Sweetpotato Technologies in Africa – Tanzania
 "
 
-	issues <- "
+issues <- "
 	Admin names are the recorded spellings, title case, and were not matched to GADM.
 	Waging'ombe is stored with a Windows-1252 apostrophe. It is converted to UTF-8.
 	No latitude or longitude.
 	missing variables: latitude, longitude
-	"
+"
 
-	notes <- "
+notes <- "
 	Rapid market assessment in the VISTA Tanzania districts, July 2016. This script uses the trader and distributor interviews.
 	Trader number repeats across markets. Village code plus trader number is unique. The trading centre is the location.
 	Country is Tanzania in the geographic coverage (stored as the terminag name Tanzania). Interview dates are already year-month-day.
@@ -24,7 +24,7 @@ Replication Data for: Rapid market assessment: Viable Sweetpotato Technologies i
 	Not processed: Customers Data Dictionary: documentation or a codebook, not an observation table.
 	Not processed: Market Survey - Customers.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
 	Not processed: Traders & Distributors Data Dictionary: documentation or a codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/P3/4FOANL"
 	group <- "survey"

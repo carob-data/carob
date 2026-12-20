@@ -20,7 +20,7 @@ Survey for assessing changes in agriculture and livelihood in Ayeyarwardy divisi
 To assess the impact of adoption of new rice-based technologies on income and employment of rural households under varying agro-ecosystems.
 "
 
-	issues <- "
+issues <- "
 	No coordinates. The 4 villages (Natpay, Htonewa, Tazin Ye Kyaw, Tuchaung) are in Ayeyarwady division; township not given. Need georeferencing.
 	Basket weight (20.87 kg paddy) is the standard but not stated in the codebook; non-rice production (pulses, oilseeds, vegetables, ...) is only kept in baskets (production_baskets_) because basket weights differ by crop.
 	Parcel96 VAR codes are decoded for rice assuming the Cost&Return VARIETY list; VAR codes of other crops are not documented (kept in variety_code).
@@ -32,9 +32,9 @@ To assess the impact of adoption of new rice-based technologies on income and em
 	A few rice yields are very high (up to 17 t/ha on small parcels): probably recording errors, not removed.
 	soil type \"others\" (STY=4, 1 parcel) set to NA. Crop \"Thatch\" (5 rows) has no terminag crop name (crop NA).
 	write_files: no coordinates; NA yield for non-rice parcel rows; duplicate records (households reporting identical parcels); production_baskets_ up to 22000 for some dry-season non-rice crops (unit doubtful).
-	"
+"
 
-	notes <- "
+notes <- "
 	IRRI survey of agriculture and livelihood in 4 villages of Ayeyarwady division, Myanmar, 1996 round.
 	Used Parcel96.xls and Cost&Return96.xls (ALL_DATA96.xls and \"Working file.xls\" contain the same tables with title rows). Codes from \"Documentation of 1996 survey.xls\".
 	Parcel and cost-and-return modules are joined by household, village, crop and season.
@@ -47,7 +47,7 @@ To assess the impact of adoption of new rice-based technologies on income and em
 	Rice variety names decoded from the Cost&Return \"VARIETY\" code list; Vrty = MV/TV rice -> variety_type modern/traditional.
 	Labour = all family + hired man-days (carrying seedlings, transplanting, seeding, weeding, irrigation, fertilizer, pesticide, harvest, bundling, carrying, threshing, winnowing, drying, storage) per ha; animal and machine days not included.
 	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Survey for assessing changes in agriculture and livelihood in Ayeyarwardy division, Myanmar. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26287"
 	group <- "survey"

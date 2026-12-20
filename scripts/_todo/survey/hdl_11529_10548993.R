@@ -12,12 +12,12 @@ Analysis of Household-Level Survey Data: Farm Characteristics and Resource Alloc
 Dataset processed from a household-level survey to describe the main farm characteristics, production, and resource allocation in two municipalities across three regions of Bangladesh: North (Dinajpur, Nilphamari, Rangpur), West (Nawabganj, Rajshahi), and South (Barguna, Barisal, Patuakhali). Data was collected between December 2022 and June 2023.
 "
 
-	issues <- "
+issues <- "
 	Extreme yields (e.g. potato up to 1,126,400 kg/ha, rice up to 396,000 kg/ha) reflect *_ta rounded to 0.1 ha and raw production outliers; kept as reported.
 	Three household head ages below 12 (2, 3, and 5 years) were set to NA as likely entry errors.
-	"
+"
 
-	notes <- "
+notes <- "
 	SI-MFS household survey in North, West, and South Bangladesh (Dec 2022 - Jun 2023); combined workbook used (regional files are exact subsets).
 	Seasons aman, boro, and aus mapped to terminag \"aman\", \"boro\", and \"early wet\"; jute yield_part set to \"stems\".
 	Crop price derived from crop income (thousands of BDT) divided by kg sold where both are positive; currency is BDT.
@@ -26,7 +26,7 @@ Dataset processed from a household-level survey to describe the main farm charac
 	Not processed: Regional subset workbooks (BD North/South/West), which duplicate the combined Bangladesh workbook.
 	Not processed: incom_gen (mixes BDT and thousands of BDT across sub-components), gender decision-making indices, food security, climate perception, and TAPE scores.
 	Not processed: Per-crop labor indices, aggregated all-season crop totals/shares, livestock 0/1 presence flags (TLU retained), orchard/homestead/fodder/aquaculture summaries, and union names.
-	"
+"
 
 	uri <- "hdl:11529/10548993"
 	group <- "survey"

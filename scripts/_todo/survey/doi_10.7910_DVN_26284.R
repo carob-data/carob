@@ -14,7 +14,7 @@ Benchmark survey of upland rice farmers in Pak Ou district, Luang Prabang, Laos
 The Integrated Upland Agriculture and Forestry Research Project (IUARP) is a multidisciplinary research project implemented by NAFRI. IUARP is designed to support the upland agricultural development strategy of the government of Laos. The major components of the strategy are to improve food security, alleviate poverty, and stabilize the environment. The project aims to collect farm-level data on household resource endowment, land use, resource allocation, and livelihood strategies for use in fine-tuning the research, delineating the target domain and establishing a benchmark for future monitoring of project impact.
 "
 
-	issues <- "
+issues <- "
 	No coordinates; georeference villages Hatzoa, Houaylueng, Pakcheak, Latthahea, Houaytham, Houaykha, Houaythoum and Mokmueng (Pak Ou district, Louangphrabang).
 	Production is only available for 2001 (193 of 764 records); 1999, 2000 and 2002 records have NA yield (Yieldnew = 0 for those; not used).
 	Crop code 30 \"Large ground\" is unclear (large gourd?); kept as \"large ground\".
@@ -25,9 +25,9 @@ The Integrated Upland Agriculture and Forestry Research Project (IUARP) is a mul
 	No fertilizer or other input quantities by plot (Cost-Crops has only total cash costs per household); not processed.
 	Not processed: demography, upland/lowland landholding details, garden, plantation, other resources, livestock, livelihood matrix, changes, food security, costs, use of products, income, credit.
 	Remarks fields in Lao script are in a legacy font encoding and unreadable.
-	"
+"
 
-	notes <- "
+notes <- "
 	Household size is the sum of male, female and child counts in Demog.
 	IRRI/NAFRI benchmark survey (2002) of upland rice farmers in Pak Ou district, Louangphrabang, Laos: 8 villages, farmers grouped by well-being (well-off, average, poor).
 	Farmers are numbered within village; hhid = village-farmer.
@@ -35,7 +35,7 @@ The Integrated Upland Agriculture and Forestry Research Project (IUARP) is a mul
 	Lowland land use (\"Landuse-Lowland\"): rice in wet/dry season 2001, area (ha) and production (kg); irrigation status from \"Landhold-Lowland\".
 	Year is used as planting_date (upland rice is grown in the wet season of that year).
 	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Study report: Benchmark survey of upland rice farmers in Pak Ou district, Luang Prabang, Laos. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26284"
 	group <- "survey"

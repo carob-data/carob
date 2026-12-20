@@ -12,7 +12,7 @@ Tanzania Rice Socio Economic Survey
 To investigate the determinants of technology adoption in rice cultivation by focusing on the role of credit in selected Tanzania households.
 "
 
-	issues <- "
+issues <- "
 	Rice production is not mapped: hh6_1_cleaned.xlsx q611/q615/q619 (quantity, unit, kg per unit) look like harvest amounts, and hh5_18_cleaned.xlsx has wet season area and harvest by year 2004-2008, but without the questionnaire it is unclear which plot/season they refer to. The human should obtain the questionnaire (Yuko Nakano) before mapping yield. Consider moving to _pending.
 	Fertilizer (hh5_7_cleaned.xlsx: product cf02, quantity cf04qty, unit, kg per unit cf04cf) is not mapped; plot link unclear. Only about 80 households used fertilizer (urea, DAP, CAN, NPK, Minjingu, booster).
 	hh5_1.xlsx q5114-q5117 look like projected coordinates (e.g. 810721 / 3664040), but the CRS is not documented and northings do not fit UTM south for Tanzania. Not used. Human must georeference the 72 villages (no coordinates).
@@ -21,9 +21,9 @@ To investigate the determinants of technology adoption in rice cultivation by fo
 	Not mapped: all other hh modules (demography hh1, plots hh2_2, other crops hh3, livestock, labour hh5_9-hh5_17, credit, income, extension) and all village files.
 	Season/year of the reported crop is not documented (survey 2009, interviews Sep-Dec 2009); planting_date not set.
 	write_files: missing longitude/latitude/geo_from_source; new variables.
-	"
+"
 
-	notes <- "
+notes <- "
 	IRRI/JICA-related Tanzania Rice Socio Economic Survey 2009 (Nakano & Kajisa), 760 rice households in Morogoro, Mbeya and Shinyanga regions.
 	The \"Raw Data\" folder has 47 household files (hh*.xlsx) and 51 village files; only Code_sheet_Final.doc documents codes. There is no questionnaire, so most column meanings (q511, s04, cf04 ...) are not documented.
 	Used: hh0.xlsx (household location codes) and hh5_3.xlsx (rice seed/variety module, one row per household x variety slot s01, 3 slots).
@@ -124,7 +124,7 @@ To investigate the determinants of technology adoption in rice cultivation by fo
 	Not processed: village_72_marketaccess_modified.xlsx: not read. sheet Sheet1: village, avtrader, ricemill, ferdeal, seeddeal, machrepair, region, district, ward, ricemillacs, fertacs, seedacs, .... Observation records are missing from d until this file is standardized.
 	Not processed: village_81_cleaned.xlsx: not read. sheet Sheet1: village, region, district, ward, eg00, eg01, eg02, eg03, code. Observation records are missing from d until this file is standardized.
 	Not processed: village_82_cleaned.xlsx: not read. sheet Sheet1: region, district, ward, village, q81. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26293"
 	group <- "survey"

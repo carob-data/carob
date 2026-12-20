@@ -13,21 +13,21 @@ Evaluation of elite lines for productivity diseases and drought resistance in th
 Multilocation evaluation of elite breeding lines conducted at three locations viz; BUK, with 20 entries (18 elite lines from ICRISAT and 2 check varieties) was aimed to identify genotypes with high yield potential, dorught resistant and resistant to foliar diseases.        Experimental location on Google Maps
 "
 
-	issues <- "
+issues <- "
 	Plot area (6 m2) not in description; exact from DPWg/DPWkgha and DFWg/DFWkgha on every row.
 	DPWkgha80/DFWkgha80 labeled \"at 80 days\" but equal stand-adjusted yields (×64/NPH); excluded.
 	Sheet 2 SW_ M_g100sd (46-186 g) differs from Sheet 1 100-seed weight (30-50 g); basis undefined.
 	Drought visual score (3-5) scale undefined. CT/SPAD \"150/250days\" exceed a groundnut cycle; stored as timing.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
 	Elite groundnut trial at Bayero University Kano (BUK), Nigeria, 2016; 20 entries × 3 reps × 4 blocks.
 	Two sheets of the same 60 plots joined by Plot No. DPWkgha = dry pod yield; DFWkgha = dry fodder.
 	Foliar diseases (1-9) and repeated CT/SPAD/NDVI stored in long. Coords: gazetteer (not Dataverse bbox).
 	Not processed: DPWkgha80, podadjusted, DFWkgha80, fodderadjusted (stand-adjusted; see ISSUES); HPWg, NSP, NMP (undefined).
 	Not processed: Sheet 2 SW_ M_g100sd (undefined sample; differs from Sheet 1).
-	"
+"
 
 	uri <- "doi:10.21421/D2/NC420W"
 	group <- "pest_disease"

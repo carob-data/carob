@@ -17,20 +17,20 @@ Efficacy of botanical oils and cutting dipping in insecticides for control of ca
 The project evaluated efficacy of crude formulation of neem oil, commercial neem oil in combination with cutting dipping in insecticides solutions for control of whiteflies in cassava.
 "
 
-	issues <- "
+issues <- "
 	Exact trial station (e.g. Chambezi/Bagamoyo vs Dar es Salaam) and planting/harvest dates, variety, spacing need confirmation from Issa et al. (2025, doi:10.1111/jen.70046).
 	2023 Month is coded 1-6 without \"MAP\"; treated as months_after_planting matching 2024 (\"1MAP\"-\"6MAP\") — confirm from the paper.
 	Root_weight is fresh g/plant with no plant spacing, so it cannot yet be converted to yield (kg/ha).
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer, irrigated, planting_date, harvest_date
 	Two-year cassava whitefly (Bemisia tabaci) management trials (2023–2024; 4 blocks, 12 plants/plot) evaluating neem oil foliar sprays and Mandiplus cutting dip (Issa et al. 2025, doi:10.1111/jen.70046).
 	In 2024-whitefly-virus.csv, Block and Treatment headers are swapped relative to the other three files; corrected here.
 	All 384 plants preserved in d with per-plant root harvest data; long dd holds monthly adult/nymph counts and 1-5 CMD/CBSD severity scores.
 	Georeferenced to Dar es Salaam (data dictionary coverage); CKAN country-centroid coverage not used.
 	Not processed: data_dictionary.csv: column documentation only.
-	"
+"
 
 	uri <- "doi:10.25502/34f2-0h91/d"
 	group <- "pest_disease"

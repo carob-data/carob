@@ -18,12 +18,12 @@ Essai intensification du maïs au Nord Cameroun (2013)
 Essais mis en place chez des producteurs dans deux grappes de villages du Nord Cameroun en 2013 dans l'objectif d'étudier la faisabilité de l'intensification de la culture du maïs. Des résultats d'analyses de sols sur chaque essai sont parvenus après ces valorisations qui peuvent donner lieu à d'autres interprétations
 "
 
-	issues <- "
+issues <- "
 	ZnSO4 hydration state is unspecified in protocol/paper; Zn (40.5%) and S (19.9%) use terminag anhydrous ZnSO4 defaults.
 	Soil analysis workbooks (analyses sols and saisie_ph_sols) are restricted on Dataverse and unavailable.
 "
 
-	notes <- "
+notes <- "
 	On-farm maize intensification RCBD in Ngong (18 fields) and Gashiga (17 fields), northern Cameroon (2013; Guibert et al. 2016 + protocols).
 	Protocol/paper supply coordinates, plot area (128 m2; 64 m2 harvested), CMS 2019 variety and 80x25 cm spacing (NI1/NI2), NPKSB 22-10-15-5-2, ZnSO4, manure (4 t/ha NI2), and fipronil seed treatment.
 	Standardized typos Ngalaba -> Ngabala and NgF20 -> NgD20; 6 Gashiga NP rows with blank urea and Dose totale == Dose NPK set to 0 urea.

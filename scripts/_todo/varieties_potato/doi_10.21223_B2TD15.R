@@ -9,17 +9,17 @@ Dataset for: Late blight resistant varieties adapted to humid highland sub-tropi
 Yield data of nine selected clones in Rwanda 2014B-2016A
 "
 
-	issues <- "
+issues <- "
 	Nyabihu Summary lists Plot size = 2.1 with 3 rows and 30 tubers/plot; confirm whether 2.1 m2 is full plot or one row (yields reach 87 t/ha with 2.1 m2).
 	Bugeshi has no Plot size, so yield in kg/ha cannot be computed from TTWP (kg/plot).
 	No fertilizer, irrigation, or yield moisture reported.
-	"
+"
 
-	notes <- "
+notes <- "
 	yield = TTWP * 10000 / plot_area for the 4 sites with Plot size; Bugeshi lacks Plot size (yield NA).
 	Site coordinates are degrees + decimal minutes from Minimal/Summary sheets; Bugeshi coordinates are from gazetteer (geo_from_source = FALSE).
 	Not processed: Bugeshi TTWP (kg/plot without plot area); 4034_Summary_yield2014.xlsx (site means without stated unit), 4034_Summary_minerals2013_2014.xlsx (means without clean units), Map sheets, DataDictionary files.
-	"
+"
 
 	uri <- "doi:10.21223/B2TD15"
 	group <- "varieties_potato"

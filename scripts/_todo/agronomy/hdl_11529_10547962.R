@@ -9,7 +9,7 @@ carob_script <- function(path) {
 Farmers' participatory researcher-managed long-term trials of aman rice in Malda, West Bengal, India.
 "
 
-	notes <- "
+notes <- "
 	On-farm SRFSI long-term aman rice trials in Malda, West Bengal, India (2014-2017); site header \"West Bengal\" mapped to India / adm1 West Bengal.
 	Standard workbooks: air-dry yield t/ha x 1000 -> kg/ha; P2O5 / 2.29, K2O / 1.2051; irrigation ha-cm x 10 -> mm; daily rainfall in wth.
 	Manikchak 2017 uses non-standard layout (yield q/ha x 100 -> kg/ha; auto-incremented fertilizer grades omitted).

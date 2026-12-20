@@ -12,15 +12,15 @@ Enhancing Resilient and Adaptive Agricultural Livelihoods in Uganda - Endline Su
 This Activity was anchored on the most promising tools and approaches that IITA, NARO, and their partners developed during an earlier USAID-funded Activity (Phase I). Various outputs were tested, such as the seasonal characteristics tool (SCT)/cropping calendar, Shade Tree Advice Smartphone Application, and the Stepwise approach to climate-smart investment pathways for smallholder coffee farmers. The districts targeted for this Activity were Sironko, Luweero, Ntungamo, Lira, Oyam, Mbale, Nakaseke, Apac, Rakai, Isingiro, Gulu, and Mubende. Activity goal was to enhance the climate resilience of farming enterprises and households in Uganda by scaling up knowledge, technologies, and practices for CSA in selected ZOI of the USAID GFSS (2017–2021).
 "
 
-	issues <- "
+issues <- "
 	Duplicate of doi:10.25502/jwb9-3t24/d (same 531 households, identical GPS; minor diffs in 1 yield and coffee practice areas); reject one.
 	Producer organization column is completely empty here (filled in doi:10.25502/jwb9-3t24/d).
 	Yield moisture and fresh/dry basis are not stated; yield_isfresh left NA.
 	Some interview_date entries show 2023 dates despite 2022 survey; kept as recorded.
 	No publication DOI in the deposit.
-	"
+"
 
-	notes <- "
+notes <- "
 	USAID ERAAL / IITA-NARO endline survey, Uganda (n = 531 households, interviewed Aug-Oct 2022).
 	Uses the same KoboToolbox instrument as 2024 ERAAL (doi:10.25502/1bst-0536/d): areas in acres (x 0.4046863 -> ha), harvests in kg.
 	CSV has duplicate column names; columns are indexed by position matching the data dictionary.
@@ -32,7 +32,7 @@ This Activity was anchored on the most promising tools and approaches that IITA,
 	Not processed: Post-harvest handling details, shock food-security perception items, and empty Actual_landsize_using_GPS.
 	Not processed: Free-text other soil fertility/cultural practices, shade tree species/counts, and GPS precision.
 	Not processed: data_dictionary_eraal-endline-survey.csv: column dictionary used to index duplicate CSV headers.
-	"
+"
 
 	uri <- "doi:10.25502/2fxj-4240/d"
 	group <- "survey"

@@ -18,15 +18,15 @@ Rice Monitoring Survey: South Asia
 Rice Monitoring Survey: South Asia (RMS-SA) Project was IRRI implemented with support from the Bill and Melinda Gates Foundation (BMGF) to monitor rice system that captures varietal turnovers over time. The project consisted of (a) household surveys of about 9,000 rice farmers in India, Bangladesh, and Nepal, (b) rice seeds collection from 20 % of the sample households, and (c) DNA fingerprinting of the sampled rice seeds.
 "
 
-	issues <- "
+issues <- "
 	NEPAL_2014 Crop, PlotList, and VarietyList duplicate NEPAL_2011 files in doi:10.7910/DVN/VVGCH7; retained here.
 	Katha, Dhur, Ropani, and Other plot units disagree with coding-manual conversions; field_size and yield left NA (2992 Nepal and 1604 India plots).
 	Extreme calculated yields (up to > 2 million kg/ha) and prop_plot_area > 1 (India) reflect raw unit or entry errors; kept as reported.
 	Duplicate household/plot keys exist in raw India (19 hh, 47 plots) and Nepal (30 hh, 58 plots) lookup tables; first row kept on merge.
 	Bangladesh boro irrigation_times reaches 28880 (corrupt/mixed values) and is left unprocessed; boro planting_date left NA (2013-14).
-	"
+"
 
-	notes <- "
+notes <- "
 	Rice Monitoring Survey South Asia (RMS-SA), 2014 household and plot survey in India, Nepal, and Bangladesh (2013 kharif/aman and 2013-14 boro seasons).
 	Joins crop, plot, and household tables by household and plot IDs; crop area = plot area (ha) x prop_plot_area; production converted to kg via coding-manual bag/unit weights.
 	Georeferenced with GADM v4.1 centroids: India at state level (4 states; sub-state IDs unlabelled), Nepal at district level (10 CBS district codes verified by village names), Bangladesh at thana level (75 thanas).
@@ -37,7 +37,7 @@ Rice Monitoring Survey: South Asia (RMS-SA) Project was IRRI implemented with su
 	Not processed: Animal and Asset tables (*_Animal_*.xls, *_Asset_*.xls): livestock and asset inventories.
 	Not processed: Household opinion, demo/minikit awareness, and time-preference modules; Bangladesh irrigation_times (corrupt values up to 28880).
 	Not processed: Rice Monitoring Survey South Asia.docx: project summary document.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/0VPRGD"
 	group <- "survey"

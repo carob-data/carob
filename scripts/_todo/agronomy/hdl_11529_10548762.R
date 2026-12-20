@@ -10,14 +10,14 @@ carob_script <- function(path) {
 Intensive tillage operations, indiscriminate use of irrigation water, chemical fertilizers, and pesticides and crop biomass burning have made the conventional rice-wheat (RW) system highly energy intensive and inefficient. In the recent past, portfolios of climate-smart agricultural practices (CSAP) have been promoted as a potential alternative to improve the energy efficiency in conventional RW system. Therefore, to evaluate the energy input-output relation, energy flow and economic efficiency in various combinations of crop management options, a 3-year (2014-2017) on-farm study was conducted at Karnal, India. Various portfolio of management practices; Sc1-Business as usual (BAU) or Conventional tillage (CT) without residue, Sc2-CT with residue, Sc3-Reduce tillage (RT) with residue + recommended dose of fertilizer (RDF), Sc4-RT/Zero tillage (ZT) with residue + RDF, Sc5-ZT with residue + RDF + GreenSeeker + Tensiometer, Sc6-Sc5 + Nutrient expert were investigated.
 "
 
-	notes <- "
+notes <- "
 	On-farm 3-year mean rice-wheat scenarios across three villages in Karnal, Haryana, India, 2014-2017 (Kakraliya et al. 2022, Scientific Reports).
 	RCBD, 1000 m2 plots, irrigated system from Methods; Karnal district centroid imputed because replicates 1-3 omit village names.
 	Table 5 specifies Sc4 tillage as reduced tillage in rice and zero tillage (none) in wheat (confirmed by tillage energy columns).
 	Grain yield is kg/ha; workbook Fertilizers column is energy input (MJ/ha), not nutrient rate; Sc1-Sc6 summary rows excluded.
 	MISSING: N_fertilizer, P_fertilizer, K_fertilizer (Table 5 reports scenario averages only), yield_moisture, planting_date, harvest_date.
 	NOT PROCESSED: calculated energy, GHG, and economic columns; System, RW energy, and Economics sheets; bundled paper PDF.
-	"
+"
 
 	uri <- "hdl:11529/10548762"
 	group <- "agronomy"

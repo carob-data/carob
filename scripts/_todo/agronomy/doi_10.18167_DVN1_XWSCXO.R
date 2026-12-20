@@ -40,12 +40,12 @@ The dataset includes three crop cycles and contains measurements of banana growt
 A tropical cyclone occurring in September 2022 affected the experiment, resulting in missing end-of-cycle banana growth measurements for some plots.
 "
 
-	issues <- "
+issues <- "
 	Associated paper (doi:10.1016/j.eja.2025.127670) is paywalled; irrigated is omitted pending verification (likely rainfed).
 	Raw data anomalies kept verbatim: Cycle 1 OL2-8 Inflorescence_Emergence_date 2021-01-06 before planting; ML2 Weeds negative DM (-867.69%) and biomass (-593.5 kg/ha); BS weeding date 2021-01-01.
 "
 
-	notes <- "
+notes <- "
 	Three-cycle CIRAD 925 banana RCBD (4 blocks, 5 cover-crop x fertilization treatments) on Andosol at CIRAD Neufchâteau, Guadeloupe (2021-2022).
 	Assigned CIRAD Neufchâteau station coordinates (16.0808, -61.6029; geo_from_source = FALSE, geo_uncertainty = 500 m).
 	2.management.xlsx plant population 1250 plant/m2 is a typo for 1250 plants/ha (confirmed by fertilizer math); Bunch_FM_g measured directly and Fruit/DM derived from subsample.

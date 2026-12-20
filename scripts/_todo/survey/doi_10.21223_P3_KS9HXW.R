@@ -9,13 +9,13 @@ Dataset for: Desarrollo Organizacional para la Innovación” (DOI): Caso HABA -
 El presente es un informe del estudio de base de la metodología “Desarrollo Organizacional para la Innovación” (DOI) que viene implementando el Instituto Nacional de Innovación Agrícola (INIA) del Cusco, en el marco del Proyecto Alianza Cambio Andino, en las Asociación de productores de haba en seco del Cusco: APHAC y CUSCA Purispa. En el marco de este proceso se implementará la metodología participativa DOI, que busca Promover la organización de pequeños productores para procesos de innovación rural participativa, promover el desarrollo de liderazgos participativos, colectivos y autogestionarios que contribuyan a fortalecer las capacidades administrativas y de gestión de las organizaciones comunitarias de los pequeños productores. Convertir los grupos de pequeños productores en asociaciones formales, y consolidarlas con proyección empresarial. Para la realización del estudio se ha aplicado técnicas e instrumentos cuantitativos y cualitativos. En el primer caso se ha utilizado un cuestionario semiestructurado de preguntas cerradas y estuvo dirigido a los jefes de familia de dos grupos de estudio: factual quienes aplicarán la metodología DOI y contrafactual quienes no aplicarán la metodología. El instrumento utilizado ha sido un cuestionario generalmente de preguntas cerradas, dirigido a productores (agricultores), de aproximadamente 76 preguntas. Se han aplicado un total de 93 cuestionarios, de los cuales 65 corresponde al grupo factual (las dos asociaciones de cusco) y 28 al grupo contrafactual (asociación wankarumi de cusco). La duración de la aplicación de cada cuestionario fue entre 30 a 60 minutos aproximadamente.
 "
 
-	issues <- "
+issues <- "
 	One district is blank. Pampa marca and Pampamarca, and Cay cay, are stored as written.
 	No latitude or longitude.
 	missing variables: latitude, longitude
-	"
+"
 
-	notes <- "
+notes <- "
 	Baseline of the dry-faba DOI study in Cusco, Peru, 2008. Country, department, province, district, and community are columns. The crop is faba bean.
 	The sheet has two columns named NroEnc. The first is the questionnaire number.
 	The dictionary codes household-member sex as 1 = Masculino and 2 = Femenino. Sex here is member 01.
@@ -25,7 +25,7 @@ El presente es un informe del estudio de base de la metodología “Desarrollo O
 	Not processed: Locality is blank for 35 of 93 rows, so the community is the location.
 	Not processed: Dictionary, the pdf questionnaire, and the pdf report.
 	Not processed: 02_Data dictionary_Caso DOI (HABA).xlsx: documentation or a codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/P3/KS9HXW"
 	group <- "survey"

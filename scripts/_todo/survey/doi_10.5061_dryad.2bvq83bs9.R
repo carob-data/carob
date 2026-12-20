@@ -12,15 +12,15 @@ InnovAfrica project baseline survey data for Ethiopia, Kenya, Malawi, Rwanda, So
 A data set was generated thorugh surveys to establish a baseline inforamtion for a project entitled \"Innovations in Technology, Institutional and Extension Approaches towards Sustainable Agriculture and enhanced Food and Nutrition Security in Africa (Acronym - InnovAfrica)\". The InnovAfrica is a consortium of 16 institutions comprising five institutions from Europe and eleven institutions from Africa and the project was implemented in six countries of eastern and southern Africa namely Ethiopia, Kenya, Malawi, Rwanda, South Africa and Tanzania from June 2017 to November 2021.
 "
 
-	issues <- "
+issues <- "
 	Questionnaire G/4 defines crop yield as total harvest (kg) while README says kg/ha; verified 1:1 against postharvest totals, so yield = harvest / field_size.
 	GPS latitude/longitude were not digitized; coordinates are GADM 4.1 adm1 (or adm3 for Ethiopia) centroids.
 	Seven corrupt gps_alt values (two 0 m, five 6840-22287 m) were set to NA.
 	Five South Africa crop_other entries (\"Perm\"/\"Purm\") could not be identified and were set to NA.
 	Some computed yields (harvest/area) are extreme due to small reported areas or entry errors; kept as reported.
-	"
+"
 
-	notes <- "
+notes <- "
 	InnovAfrica baseline survey (2018), 3818 households across 12 pilot sites in 6 African countries.
 	Kenya (632/633) and Rwanda (616/616) households lack Section G crops; all 3818 households retained via all.x merge.
 	Spelling/admin reconciled to GADM 4.1: Ethiopia Kombolcha/Meta mapped to Oromia / Misraq Harerge (adm3).
@@ -29,7 +29,7 @@ A data set was generated thorugh surveys to establish a baseline inforamtion for
 	Mixed intercrop entries (4 rows) separated with \";\" and marked intercrop_type = \"mixed\".
 	Not processed: Baseline_survey__data_16_May_2022.r1.rar: compressed archive duplicate of the Excel data file.
 	Not processed: Fodder/pasture (fg_bfod_*), milk production/marketing (milk_*), crop marketing/prices (cs_*), postharvest utilization (cph_*), labour activities (ca_*, fa_*), inputs (inp_use_*), loans (cls_*), extension (es_*), climate perceptions (wx_*), and gender decision-making (decision_*).
-	"
+"
 
 	uri <- "doi:10.5061/dryad.2bvq83bs9"
 	group <- "survey"

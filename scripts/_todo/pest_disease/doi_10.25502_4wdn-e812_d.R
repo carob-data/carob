@@ -15,12 +15,12 @@ Spatiotemporal infestation of maize by FAW and stemborer in Cameroon
 Biological invasion is a global concern with species deployed out of native range, the most recent in Africa being the invasion by Fall armyworm (FAW) Spodoptera frugiperda J.E. Smith (Lepidoptera: Noctuidae). One of the most mentioned ecological consequences is the capacity of invaders to change native communities' structure. Busseola fusca Fuller (Lepidoptera: Noctuidae) has long been the most destructive pests of maize in Africa. Few or no studies have attempted to look at the interaction between FAW and native maize pests over a cropping cycle for sustainable management.
 "
 
-	issues <- "
+issues <- "
 	Confirm site name, maize variety, planting dates, and on_farm from Abang et al. (2021, doi:10.1111/jen.12827); IITA-Nkolbisson station coords used.
 	Dead_SB and Pupae are not assigned to a specific stemborer species, so they remain as plant-level columns on d.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: hhid (field pest-monitoring survey without household units)
 	Two-season (2017) maize pest-partitioning field study in Cameroon (4 blocks, Vegetative I through Senescence; Abang et al. 2021, doi:10.1111/jen.12827).
 	Two embedded Excel subtotal rows (Season = NA, rows 281 and 522) are removed, leaving 520 plant-level observations.
@@ -29,7 +29,7 @@ Biological invasion is a global concern with species deployed out of native rang
 	Not processed: Total_SB: verified equal to sum of 5 stemborer species + Dead_SB + Pupae across all 520 rows (redundant).
 	Not processed: FAW_P_A, SBP_A, BfP_A, ES_P_A, Mn_P_A, CL_P_A, SC_P_A: binary presence/absence flags redundant with the counts.
 	Not processed: metadata.csv: column dictionary only.
-	"
+"
 
 	uri <- "doi:10.25502/4wdn-e812/d"
 	group <- "pest_disease"

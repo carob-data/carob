@@ -18,11 +18,11 @@ Replication Data for: Estimating carbon footprint in potato trials under drip an
 This dataset has been specially created to estimate carbon footprint in potato field trials using Cool Farm Tool (CFT) Online. Includes three field trials were performed at CIP and National Agrarian University La Molina (UNALM) experimental stations in Lima during July 5th to October 10th, 2017 (E1-CIP), October 5th, 2017 to January 15th, 2018 (E2-CIP), and June 13th to September 13th, 2018 (E3-UNALM).
 "
 
-	issues <- "
+issues <- "
 	Seed amount (57.6 kg on 45 m2 = 12,800-15,190 kg/ha) far exceeds typical potato seed rates, likely a unit or total-trial entry; kept as calculated.
 "
 
-	notes <- "
+notes <- "
 	Cool Farm Tool records for three UNICA potato trials at CIP La Molina (E1-CIP, E2-CIP) and UNALM (E3-UNALM), Lima, Peru (2017-2018).
 	Assigned station coordinates for CIP La Molina (-12.0763, -76.9484) and UNALM (-12.082, -76.943; geo_from_source = FALSE, geo_uncertainty = 1000 m).
 	Harvested and farm-gate kg per m2 converted to kg/ha; residue t DM/ha -> kg/ha; weekly litres/plot converted to mm (seasonal total in d, weekly in long).

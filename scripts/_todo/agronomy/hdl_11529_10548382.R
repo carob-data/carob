@@ -12,14 +12,14 @@ Farmers’ participatory researchers managed long-term trails aimed at improving
 3.	Facilitate widespread adoption of sustainable, resilient, and more profitable farming systems.
 "
 
-	notes <- "
+notes <- "
 	On-farm long-term rabi trials in Sunsari, Nepal (2014-17); district centroid coordinates imputed; district typo Sunsaril fixed.
 	Air-dry grain yield (yield_isfresh = FALSE) converted from t/ha to kg/ha; plot area is 400-440 m2; some grain-yield cells are blank.
 	P2O5 and K2O converted to elemental P and K; N is elemental; harvest dates outside 2010-2020 and formula-artifact anthesis/maturity days (0 or >365) set to NA.
 	Three 2016-17 wheat workbooks number the grain-harvest sheet 13; daily rainfall sheets stored in weather table.
 	MISSING: yield_moisture (not reported in workbooks).
 	NOT PROCESSED: land preparation, irrigation, ponding, pesticides, weeds, biomass subsamples, soil analysis, prices, farmer names, gypsum/ZnSO4 (unstated hydrate), unlabeled straw/biomass.
-	"
+"
 
 	uri <- "hdl:11529/10548382"
 	group <- "agronomy"

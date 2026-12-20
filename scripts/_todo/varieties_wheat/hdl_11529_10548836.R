@@ -9,13 +9,13 @@ Replication data for: Increased ranking change in wheat breeding under climate c
 A standard quantitative genetic model was used to examine how genotype-environment interactions have changed over the past decades from four spring wheat trial data sets. The variability of cross interactions for yield from one year to another is explained in more than 70% by climatic factors.
 "
 
-	issues <- "
+issues <- "
 	Secondary compilation of ESWYT, HTWYT, IDYN, and SAWYT trials that overlaps with individual CIMMYT nursery scripts in scripts/varieties_wheat/.
 	No country column in the CSVs (678 unique global lat/lon sites).
 	Corrupt values set to NA: 18 negative yields, heading < 25 d, anthesis < 30 d, maturity < 45 d, and dayofhar outside 45-365 d.
-	"
+"
 
-	notes <- "
+notes <- "
 	Cleaned line means from four CIMMYT international spring wheat nurseries (ESWYT, HTWYT, IDYN, SAWYT) used in Xiong et al. (2021, Nature Plants, doi:10.1038/s41477-021-00988-w).
 	yld is in t/ha, converted to kg/ha (* 1000); 18 negative yields (down to -0.074 t/ha) are set to NA.
 	yearofsow and dayofsow give planting_date; dayofhar is days from sowing to harvest, so harvest_date = planting_date + round(dayofhar) for plausible 45-365 days.
@@ -25,7 +25,7 @@ A standard quantitative genetic model was used to examine how genotype-environme
 	Not processed: head_mean, anth_mean, matu_mean: environment-level mean phenology.
 	Not processed: *_sea, *_veg, *_rep, *_gfi weather summaries: seasonal/stage climate aggregates without units.
 	Not processed: r_p: derived ranking/correlation index.
-	"
+"
 
 	uri <- "hdl:11529/10548836"
 	group <- "varieties_wheat"

@@ -9,13 +9,13 @@ carob_script <- function(path) {
 Farmer participatory on-farm trials with CA technologies comparing with farmers’ practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory alternative cropping systems trials were conducted comparing to exiting systems to find out suitable and more profitable cropping systems, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitored and acquired data. Where possible, collaborating farmers were selected by the community, and the project worked with already existed farmer groups, with groups of both men and women farmers.
 "
 
-	notes <- "
+notes <- "
 	On-farm alternative cropping-system trials in Malda, West Bengal (rabi 2015-16, 2016-17); district centroid coordinates imputed.
 	2015-16 P.kg.ha (46% of DAP) and K.kg.ha (60% of MOP) are oxides converted to elemental P and K; 2016-17 yield converted from q/ha to kg/ha.
 	Invalid harvest dates (non-leap 29-02-2017 and 2016-17 lentil serial outside 2014-2018) set to NA; 2016-17 plot size is 666.5 m2.
 	MISSING: yield_moisture (not reported); 2016-17 N/P/K fertilizer and irrigation (repeated management blocks not read).
 	NOT PROCESSED: 2015-16 rainfall, land prep, crop management, ponding, pesticides, weeds, unlabeled biomass, soil, prices, ZnSO4; 2016-17 repeated Crop Management/Land Prep/Summary costs/pivot sheets and kharif/pre-kharif stat yields.
-	"
+"
 
 	uri <- "hdl:11529/10548383"
 	group <- "agronomy"

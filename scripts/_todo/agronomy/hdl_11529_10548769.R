@@ -12,13 +12,13 @@ Water budgeting in conservation agriculture-based sub-surface drip irrigation us
 Measured rice grain yield for zero-till direct-seeded rice and puddled transplanted rice under flood irrigation and subsurface drip, with several nitrogen rates.
 "
 
-	notes <- "
+notes <- "
 	Rice N-rate and irrigation trial at BISA-CIMMYT farm, Ladhowal, Ludhiana, Punjab, 2019 (Rana et al. 2022, Field Crops Research).
 	Site, soil (sandy loam, pH 8.3, EC 0.51 dS/m), design (RCBD, 135 m2), cultivar PR-126, sowing/transplanting dates, and 14% yield moisture come from bundled PDF.
 	ZTDSR is zero-till direct-seeded rice with flood irrigation; SSD uses subsurface drip; PTR is puddled transplanted rice (120 kg N/ha).
 	MISSING: P_fertilizer, K_fertilizer (blanket doses not reported in sheet or paper), harvest_date.
 	NOT PROCESSED: HYDRUS-2D modeled water-balance sheets, figures, and bundled paper PDF.
-	"
+"
 
 	uri <- "hdl:11529/10548769"
 	group <- "agronomy"

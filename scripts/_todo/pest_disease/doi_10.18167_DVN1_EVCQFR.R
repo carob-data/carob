@@ -12,19 +12,19 @@ Weed survey in cotton crop in Guinea (1996)
 Characterization of weed flora of cotton crop in Guinea in 1996, within the framework of the projects PCGK (Projet Coton Gaoual - Koundara) and PCK (Projet Coton Kankan). Abundance index rating 1-9. This dataset covers 110 plant surveys for 158 weed species.
 "
 
-	issues <- "
+issues <- "
 	Title says 1996 but Date/Annee include 1996-10-23, 1996-11-01 and 1997-08-01.
 	DOC.txt \"23 septembre - 5 octobre 2018\" line does not match data dates (likely typo).
 	Region coordinates are town/midpoint centers with 30-50 km uncertainty; author should refine.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_moisture, yield_part, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
 	110 cotton weed surveys in three Guinean cotton regions (1996-1997); species names from Origine sheet.
 	1-9 abundance scores converted to % cover per DOC.
 	Not processed: jour_de_mission, Observation_du_jour, Climat (constant tropical), Type_culture (same as Culture_origine).
 	Not processed: Meta Donnees and FLO/FAC/PA-FLO .txt exports (duplicates).
-	"
+"
 
 	uri <- "doi:10.18167/DVN1/EVCQFR"
 	group <- "pest_disease"

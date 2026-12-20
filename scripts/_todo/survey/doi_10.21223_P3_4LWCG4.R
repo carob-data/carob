@@ -7,12 +7,12 @@ carob_script <- function(path) {
 Dataset for: Participatory mapping for long-term monitoring and red listing of cultivated potato populations in Cusco, Peru.
 "
 
-	issues <- "
+issues <- "
 	Parcel areas above the vocabulary maximum of 350 m2 are kept. These are farmer parcels.
 	out of bounds: plot_area (7.506, 20575.589)
-	"
+"
 
-	notes <- "
+notes <- "
 	Participatory mapping of cultivated potato parcels in three communities of Challabamba, Paucartambo, Cusco, Peru.
 	Metada Plots.txt: Codigo is community-family-parcel. Latitud and longitud are UTM zone 18 south. They are converted here to WGS84 decimal degrees (EPSG:32718).
 	Area_m2 is the parcel area. Altitud is meters above sea level.
@@ -57,7 +57,7 @@ Dataset for: Participatory mapping for long-term monitoring and red listing of c
 	Not processed: Plots_Cusco.shp.xml: not read. .xml file. Observation records are missing from d until this file is standardized.
 	Not processed: Plots_Cusco.shx: same table as the file of this name that is read.
 	Not processed: RotationRatio_Cusco.xlsx: not read. sheet data (of 2): R_Alt_100m, R_Alt_200, CategoriaFinal, Area, Country, Region, Community, Code...8, Fam, Par, Code...11, latitud, .... Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.21223/P3/4LWCG4"
 	group <- "survey"

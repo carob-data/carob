@@ -37,19 +37,19 @@ The area of focus is in 5 regions (Part of Mekong Delta region) of Southern Viet
 
 Trained Partner Enumerators to perform Data Collection: Institute of Policy and Strategy for Agriculture and Rural Development - IPSARD"
 
-	issues <- "
+issues <- "
 	No coordinates or admin names in the .sav files (only country). Human must georeference the five Mekong Delta provinces; do not geocode in-script.
 	Adoption years, area units, training details and reasons are not linked to variety records.
 	year_adoption is variety adoption year, not 2016 planting_date. Some values are 2-digit.
 	write_files: missing latitude/longitude/geo_from_source; unknown variables variety_trait_, variety_source_, variety_adoption_year_, years_using_variety_.
-	"
+"
 
-	notes <- "
+notes <- "
 	IRRI MISTIR / RICE area-based farm household survey, Vietnam Mekong Delta, crop calendar 2016, n=205 (An Giang, Long An, Dong Thap, Soc Trang, Can Tho).
 	SPSS modules share a structure. Improved_rice_varieties.sav is one row per household x variety slot.
 	Labelled codes converted with haven label attributes.
 	Variety from adoption_vn_rice_var; \"Others (specify)\" uses adoption_other_variety. adoption_C_PlotSize is hectares.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/JG34OJ"
 	group <- "survey"

@@ -10,12 +10,12 @@ The Marando Bora (MB) project was implemented by the International Potato Center
 The Marando Bora Baseline survey objective was to address the main problems associated with sweetpotato vine availability and distribution by developing a sustainable seed system for sweetpotato. It used voucher and mass distribution strategies to address these problems. Using decentralized vine multipliers in the communities and mass distribution, the project ensured timely access to planting vines at the beginning of the rainy season.
 "
 
-	issues <- "
+issues <- "
 	No coordinates in the cover file.
 	write_files: missing variables: latitude, longitude.
-	"
+"
 
-	notes <- "
+notes <- "
 	Marando Bora baseline, September 2010. Country is Tanzania from geographicCoverage and from the abstract (Lake Zone, Tanzania).
 	Region, district, ward, and village are the value labels on A01-A04. There is no latitude or longitude column. A15G is labeled Elevation and the values are 950-1644, stored as meters.
 	Year code 10 is 2010. Every interview is in month 9. L01 is land owned and L02 is land used, both labeled as hectares for the 2008/9 season.
@@ -49,7 +49,7 @@ The Marando Bora Baseline survey objective was to address the main problems asso
 	Not processed: mbbase_pg7_sp_cassava_sales.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
 	Not processed: mbbase_pg8_labour_and_credit.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
 	Not processed: mbbase_pg9_attitude_practice_knowledge.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.21223/P3/QWFBBZ"
 	group <- "survey"

@@ -22,18 +22,18 @@ Forty native potato cultivars were evaluated to analyze the magnitude and nature
 Statistical analyses included ANOVA to assess differences between genotypes and environments, as well as the AMMI model (Additive Main Effects and Multiplicative Interaction) to study genotype stability and adaptability. This comprehensive approach provides critical information for breeding programs, strategies to conserve native varieties, and the development of cultivars with outstanding nutritional characteristics that meet market demands and contribute to agricultural biodiversity.'
 "
 
-	issues <- "
+issues <- "
 	Only 5 of the 6 sites named in the abstract (Rangra is absent) and 8 of the 40 cultivars are present in Results all; only Conayca and Sotopampa have Soil_analysis, dates, and source coordinates.
 	No yield, fertilizer, or irrigation reported; Conayca exchangeable K (4.87 meq/100g) equals total bases (does not match cation sum) and is left as recorded.
-	"
+"
 
-	notes <- "
+notes <- "
 	Uses sheet \"Results all\" (8 native potato cultivars x 5 locations x 3 field reps x 2 lab samples = 238 rows) rather than only the 2 Fieldbook sheets (Conayca/Mariscal Caceres and Sotopampa), which match Results all identically.
 	Source coordinates, planting/harvest dates, plot layout, and 24 Soil_analysis variables from the two site workbooks are joined to Conayca and Sotopampa; the other 3 sites (La Victoria, Ccasapata, Ccollpaccasa) use abstract elevations and gazetteer coordinates (geo_from_source = FALSE).
 	Results all defines CFT = total phenolics, AT = total anthocyanins, Chlo acid = chlorogenic acid, Trip = tryptophan, Ac. Caf. = caffeic acid, and Ant. Cap = antioxidant capacity (all mg/100 g DW).
 	Soil_analysis: NITR (blank unit cell) is % (0.60% at 10.28% SOM, 0.13% at 2.28% SOM; C:N ~10), converted to mg/kg (* 10000) for soil_N_total; CaCO3 (%) * 10 = g/kg; \"Lime\" is silt.
 	Not processed: Fieldbook *_FW columns (redundant DW * DM / 100; Sotopampa Trip_FW also has a formula error referencing CH_FW), Summary by clone, empty Weather_data, Var List, Data_dictionary, Crop_management (vine killing without product), soil soluble ions (blank units), soil admin codes.
-	"
+"
 
 	uri <- "doi:10.21223/FH5RX0"
 	group <- "varieties_potato"

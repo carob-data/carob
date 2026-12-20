@@ -14,16 +14,16 @@ HumidTropic Baseline and Impact assessment of CIALCA project in Burundi
 The objectives of this activity were: (1) to insure that the households surveyed in 2006 are still living in their respective villages and are available for the survey in preparation. (2) To identify a group of about 12 farmers that are supposed to know CIALCA technologies so that they participate in Focus Group Discussions to be organised at the village level.'
 "
 
-	issues <- "
+issues <- "
 	crop_area_ha is 0 on most rows, so many harvests have no yield; 0 treated as not recorded.
 	Extreme banana yield 1e11 kg/ha kept as recorded (likely unit/entry error).
 	A few household place-name spellings conflict across district codes; modal cleaned commune name kept.
 	input_use.csv has no season label (short rains are explicit); left as season NA.
 	Yield moisture not stated; yield_isfresh TRUE when fresh harvest used, FALSE when dry.
 	No publication DOI in the deposit.
-	"
+"
 
-	notes <- "
+notes <- "
 	Humidtropics / CIALCA baseline, Burundi. Plot production from input_use.csv and input_short_rainy_season.csv.
 	Village_Sun_colline is the household ID (matches HHID in hh_compostion_characteristic.csv), not a village code.
 	Place names and demographics come from the household file; district codes map to communes Mugina, Giheta, Mutaho, Kirundo, Busoni, Bugendana, Nyabiraba.
@@ -38,7 +38,7 @@ The objectives of this activity were: (1) to insure that the households surveyed
 	Not processed: land_use_management* (parcel soil conservation; link to plot ids unclear).
 	Not processed: Seed cost, hired labour cost (currency unstated), fertilizer specify-fields, decision-maker columns.
 	Not processed: All *_metadata.csv documentation files.
-	"
+"
 
 	uri <- "doi:10.25502/9x39-9768/d"
 	group <- "survey"

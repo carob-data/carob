@@ -16,17 +16,17 @@ Dataset for:  Standard evaluation trial  for cooking quality documentation of CI
 The primary objective of evaluating post-harvest traits is obtain information about the potential or aptitude of  advanced clones for diverse end-uses, ranging from fresh consumption to processed products. The interpretation of these evaluations provides important information to guide potato breeding and selection programs, as well as for the recommendation of varieties for specific uses. Therefore, CIP has adopted standard procedure for determining cooking quality for evaluation of advanced clonal selections. Variables such as  cooking time, cooking type/quality, darkening and flesh color were evaluated for each clone. In addition if a taste panel is available taste and texture is are assessed. The clones are classified as: slightly soggy, moderately soggy  and very mealy.
 "
 
-	issues <- "
+issues <- "
 	Dataverse names La Molina and Huancayo without linking them to rows, so no coordinates are assigned.
 	No yield, fertilizer, irrigation, or calendar dates (collection window 2000-2016).
-	"
+"
 
-	notes <- "
+notes <- "
 	Two blocks in sheet Boiling: 319 clones and a shifted control-variety block (2 unnamed Set 1-2 control rows omitted).
 	flesh_color records tuber flesh color assessed after boiling (normalized to lowercase).
 	Not processed: Primary Trait in Boiling sheet.
 	Not processed: Standard Evaluation Trial for cooking quality Dictionary.xls: codebook.
-	"
+"
 
 	uri <- "doi:10.21223/P3/RM1D5W"
 	group <- "varieties_potato"

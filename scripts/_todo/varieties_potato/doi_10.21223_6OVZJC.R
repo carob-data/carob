@@ -17,17 +17,17 @@ Dataset for: Sensory analysis of boiled potato samples from wild species, landra
 15 native potato cultivars,  15 improved native potato hybrids, 29 advanced tetraploid breeding lines or cultivars and 4 wild Solanum accessions were planted in the field in 2015, in Huancavelica, Peru. The harvest was divided for immediate analysis (fresh) and analysis after a four month storage period (stored). The potatoes were boiled and peeled before serving. A trained panel of 15 people (6 women, 9 men) evaluated the sensory attributes sourness, bitterness, sweetness, potato flavour (tastiness), savouriness and texture (mealiness) on an unstructured interval scale, ranging from 0 till 10.
 "
 
-	issues <- "
+issues <- "
 	Huancavelica coordinates (-12.787, -74.973) from gazetteer (geo_from_source = FALSE).
 	No yield, fertilizer, irrigation, or exact planting/harvest dates (year 2015 only).
 	Genotype dry-matter replicates are genotype-level (2 columns) and not joined to panelist rows.
-	"
+"
 
-	notes <- "
+notes <- "
 	Each row is one panelist score (0-10 scale) for one sensory attribute; variety and flesh_color are joined from genotypes table by sample code.
 	Not processed: Dataset Sensory Analysis - genotypes.xlsx: dry matter replicates, species/background, and group.
 	Not processed: N column in data table (undefined sequence/count).
-	"
+"
 
 	uri <- "doi:10.21223/6OVZJC"
 	group <- "varieties_potato"

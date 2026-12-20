@@ -17,11 +17,11 @@ Experimental data set of cover crop mixture and weed control in tropical summer 
 Weed pressure is a main biotic constraint in tropical agriculture. Cover crop mixtures have increased in popularity to limit weed growth through competition for shared resources but the relation between cover crop diversity and weed suppression is still under debate. This study aimed to assess the impact of increasing cover crops diversity (one to four species) on weed control during two 4-month growing seasons (tropical summer and winter) in Reunion Island. Weed control was expressed in terms of ground cover by weeds and weed aboveground dry mass and linked to cover crop traits in the mixtures.
 "
 
-	issues <- "
+issues <- "
 	Winter_itk.xlsx repeats summer Seed_sowing_density_kgha rows (summer species and 2019-11-12 date); winter seed_rate is left NA.
 "
 
-	notes <- "
+notes <- "
 	Two 4-month cover-crop mixture CRD trials (summer 2019-2020, winter 2020) at CIRAD Bassin Plat, Réunion (Négrier et al. 2023).
 	Wide d has one row per component species per plot (8 m2) plus observed bare controls (3 m2); 10 unmeasured summer bare plots omitted.
 	Fixed raw bugs: reassigned 32 mislabeled _GUIAB rows in Summer CNAEN height block, dropped duplicate L6_P5_Cover_crop, scaled Winter GUIAB leaf DM fraction * 100.

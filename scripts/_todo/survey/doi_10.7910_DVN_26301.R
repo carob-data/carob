@@ -18,7 +18,7 @@ Tracking Improved Varieties in South Asia (TRIVSA)
 To devise practical means for the regular monitoring of variety diffusion and for the generation of widely accessible databases on rice varietal improvement in South Asia.
 "
 
-	issues <- "
+issues <- "
 	No coordinates. Georeference villages (location) with district and block_ (India: block; Bangladesh: upazila-union; Nepal: ward) or Bhutan gewog.
 	planting_date not set; only the crop year per country is known (crop_year_). Bhutan interview dates (mixed Excel serials and \"18-2-2011\") not processed.
 	Bhutan: area grown to traditional varieties (TVArea), landholding, adoption/non-adoption, farming practices (fertilizer as Qty with local units drey/hkawo/pathi), traits, sales not processed.
@@ -29,9 +29,9 @@ To devise practical means for the regular monitoring of variety diffusion and fo
 	Variety names \"Hybrids\", unknown or local names kept as given; variety_release_note_ holds the IRRI comment on the release status.
 	YrsGrown 0 kept (probably first year).
 	Remaining write_files messages: missing latitude/longitude; new variables (trailing _) reported as unknown; invalid season aus, spring; duplicate records (same household, field, season, variety and area listed more than once in the source); NA yield (no yield in the South Asia sheet).
-	"
+"
 
-	notes <- "
+notes <- "
 	TRIVSA household surveys on adoption of rice varieties. Coding manual: CodingManualTRIVSA.xlsx.
 	\"HH survey-Data.xlsx\", sheet \"Varieties\": household x parcel x plot x subplot x season x variety for Bangladesh, Nepal (Eastern, Western) and the Indian states West Bengal, Orissa and Chhattisgarh: land type, irrigated/rainfed, variety (names revised by IRRI to match release names), release year, MV/TV, area (ha), establishment method, years growing the variety, seed source. No production or yield. Area is already in ha (sheet \"Notes\" says West Bengal area is in acre and Orissa in decimal, but the values equal acre/2.47 and dec/250). Household head sex and age from sheet \"Basic-Land profile\". Crop year per country from sheet \"Notes\" (crop_year_): Bangladesh 2011-2012, Nepal (Eastern) 2010-2011, Nepal (Western) 2009-2010, West Bengal 2011-2012, Orissa 2010-2011; not given for Chhattisgarh.
 	\"Bhutan HH survey-Data.xlsx\", sheet \"Landhold&MVs\": household x improved variety (up to 4) with area (acre -> ha) and yield (kg/acre -> kg/ha).
@@ -40,7 +40,7 @@ To devise practical means for the regular monitoring of variety diffusion and fo
 	Not processed: Expert estimates-Data.xlsx: not read. sheet Expert estimates: Expert estimates of varietal adoption. Observation records are missing from d until this file is standardized.
 	Not processed: Researchers' survey-Data.xlsx: not read. sheet Data by Discipline (of 3): Data by discipline, ...2, ...3, ...4, ...5, ...6, ...7, ...8. Observation records are missing from d until this file is standardized.
 	Not processed: Varietal releases-Data.xlsx: not read. sheet Compiled by NARES (of 2): Varietal releases compiled by NARES collaborators. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26301"
 	group <- "survey"

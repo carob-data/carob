@@ -9,14 +9,14 @@ Agricultural Lime Profitability in Rwanda (2022)
 Household survey of lime use and crop harvest on farm subplots in Rwanda.
 "
 
-	issues <- "
+issues <- "
 	Lime is a three-season total divided by current subplot area, so some rates exceed single-season bounds.
 	Yield, N, and P outliers from tiny subplot areas are kept as recorded.
 	Harvest codes -99 and 99999 set to missing, leaving some yield NA.
 	English province names remapped to GADM adm1; district centroids used when household GPS missing.
-	"
+"
 
-	notes <- "
+notes <- "
 	Agricultural-lime profitability household survey on farm subplots in Rwanda, 2022 season A.
 	Dry grain or tuber weight (kg) divided by subplot area (ha) gives yield; yield_isfresh is FALSE.
 	DAP is 18 percent N and 20.1 percent elemental P; urea is 46 percent N. NPS/NPK grades are unstated.
@@ -27,7 +27,7 @@ Household survey of lime use and crop harvest on farm subplots in Rwanda.
 	Not processed: NPS/NPK/blended fertilizer quantities (nutrient grades not stated) and fresh-harvest columns.
 	Not processed: Seed quantity (kg or number mixed), social-network, credit, extension, and asset modules.
 	Not processed: Beehive counts, unspecified soil types, and confidential plot location names.
-	"
+"
 
 	uri <- "hdl:11529/10549162"
 	group <- "survey"

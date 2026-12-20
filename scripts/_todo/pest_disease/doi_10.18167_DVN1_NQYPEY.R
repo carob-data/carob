@@ -9,22 +9,22 @@ Weed survey in upland rice cropping system in Madagascar (2015)
 Characterization of weed communities in rain-fed rice-based cropping systems in the Middle West area of Vakinankaratra in Madagascar. Abundance scale notation 1-9. Intership within DP SPAD (FOFIFA - Cirad). This dataset covers 544 plant surveys for 79 weed species.
 "
 
-	issues <- "
+issues <- "
 	Facteurs Latitude unsigned; negated for Madagascar. Habitation lon/lat swapped; unused (plot GPS exist).
 	Facteurs soil_pH Excel-corrupted on 92 columns; clean pH taken from Enherbement_paysans (4.57-5.68).
 	Four \"40cm\" entries in seed treatment set to NA (misplaced row spacing).
 	Invalid second-weeding dates (non, 0.0, 02/29/15, serials 37312/37314) excluded from weeding_dates.
 	Floristique STRLU mapped to Striga asiatica (STRAS synonym in Enherbement_paysans).
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_part, yield_moisture, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer
 	544 weed surveys (136 plots x 4 dates) in upland rice systems, Mandoto, Vakinankaratra (2014-2015).
 	Striga kept as weed_species in long. plant_density is hills (poquets)/ha. DAP from Enherbement_paysans.
 	Not processed: Farmer names, Type_roche, Nombres_satellites, Munsell hue/value/chroma, Cailloux, Age_parcelle.
 	Not processed: Couverture_sol (Excel-date anomaly), culture 2 density/variety/spacing/seed treatment, weeding Hj/ha, Richesse.
 	Not processed: FLO/FAC/PA-FLO/DOC .txt exports (duplicates).
-	"
+"
 
 	uri <- "doi:10.18167/DVN1/NQYPEY"
 	group <- "pest_disease"

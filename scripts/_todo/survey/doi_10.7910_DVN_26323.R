@@ -19,7 +19,7 @@ Laguna Village Farmer Resurvey
 To examine how the influence of various modernizing forces affect the income level of the villagers, and how income distribution among household has changed over time.
 "
 
-	issues <- "
+issues <- "
 	No coordinates. Single village: Tubuan, Pila, Laguna (location/adm2/adm1 set); georeference Tubuan manually.
 	kg per cavan not given in this dataset (the 1995 resurvey, doi:10.7910/DVN/26322, uses 45 kg/cavan in its summary rows); production_ is in cavans and yield is not computed.
 	Units of input quantities are not documented (numbers of bags? some entries \"250ml\"), so no fertilizer amounts, N rates or seed rates were computed.
@@ -32,9 +32,9 @@ To examine how the influence of various modernizing forces affect the income lev
 	Unmapped: HMember, Assets, Landholdings, disposal and share columns, rent, NIA fee, OutletWS/OutletDS (sales, price per cavan), Costsharing, Power, Labor and Irrigmethod sheets; fuel and other costs.
 	Publication: IRRI Social Sciences Division discussion paper 98-06 (no DOI).
 	write_files: missing longitude/latitude/geo_from_source; unknown variables production_, damage_, fertilizer_codes_, herbicide_names_, pesticide_names_, irr_nia_perc_, irr_pump_perc_, irr_rain_perc_.
-	"
+"
 
-	notes <- "
+notes <- "
 	Purchased input costs are in PHP per hectare for unambiguously matched crop and input records.
 	1996 Laguna Village Farmer Resurvey of Tubuan village, Pila, Laguna (Hayami & Kikuchi; farming households only). Same village as doi:10.7910/DVN/26316 (1974), 26317 (1976) and 26322 (1995). Interviews in July 1996.
 	Records are household x season x parcel (rice area) from ProdnWS (wet season 1995) and ProdDS (dry season 1996). There is no parcel number in these sheets.
@@ -45,7 +45,7 @@ To examine how the influence of various modernizing forces affect the income lev
 	Fertilizer kinds: UREA -> urea, 14-14-14 and COMPLETE -> NPK, 21-0-0 -> DAS, 0-0-60 -> KCl; CHICKEN MANURE -> OM_type \"poultry manure\", PIG MANURE -> \"animal dung\".
 	MAJOR DAMAGE text mapped to stress: typhoon -> wind; flooded -> flood; drought, insufficient/lack of water, water shortage -> drought; rats -> rodents; snails, army worms, stem borer, insect damage, white heads -> pests. Raw text in damage_.
 	Not processed: LVFResurvey2.xls: not read. sheet PowerW (of 7): Filename:  POWERW. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26323"
 	group <- "survey"

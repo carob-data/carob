@@ -14,13 +14,13 @@ Background:Orange-fleshed sweet potato (OFSP) improves vitamin A (VA) status of 
 Promotion of Orange-Fleshed Sweet Potato Increased Vitamin A Intakes and Reduced the Odds of Low Retinol-Binding Protein among Postpartum Kenyan Women. Available from: https://www.researchgate.net/publication/316111399_Promotion_of_Orange-Fleshed_Sweet_Potato_Increased_Vitamin_A_Intakes_and_Reduced_the_Odds_of_Low_Retinol-Binding_Protein_among_Postpartum_Kenyan_Women [accessed Jul 23 2018].
 "
 
-	issues <- "
+issues <- "
 	No coordinates. Villages need georeferencing.
 	No yield.
 	write_files: missing carob_contributor, geo_from_source, latitude, longitude. unknown variables: facility_, intervention_, sublocation_.
-	"
+"
 
-	notes <- "
+notes <- "
 	Mama SASHA cohort in Western Kenya. Country Kenya is the Dataverse geographic coverage and the description.
 	The location file names the facility, district, location, sublocation, and village. Personal names were not copied.
 	INTVGPNAME is the intervention or comparison arm. This file does not contain the retinol-binding protein results.
@@ -35,7 +35,7 @@ Promotion of Orange-Fleshed Sweet Potato Increased Vitamin A Intakes and Reduced
 	Not processed: COVA_FC_LONGREPORT_MR_RR_VERSION2_22FEB14_FINAL.xlsx: not read. sheet Data (of 2): DROUND, SN, FAC_ID2, HHID, PID, FOODTYPE, PERIOD, RECNUM, RECIPE_CODE, RECIPE_DESCR, GCODE, GDESCR, .... Observation records are missing from d until this file is standardized.
 	Not processed: COVA_FC_SHORTREPORT_MR_RR_22FEB14_FINAL.xlsx: not read. sheet Data (of 2): DROUND, FAC_ID1, FAC_NAME, INTVGP, INTVGPNAME, FAC_ID2, HHID, PID, PNAME, SEX, AGEY, AGEM, .... Observation records are missing from d until this file is standardized.
 	Not processed: fc_merge_ea.sas7bdat: not read. .sas7bdat file. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.21223/P3/XAW0XY"
 	group <- "survey"

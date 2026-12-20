@@ -11,13 +11,13 @@ carob_script <- function(path) {
 Several varieties of Low-ODAP grass pea were evaluated. Some of the variables measured were Total biomass weight (g), Fresh weigth of the subsample (g), Dry weight of the subsample (g) and Harvest area (m²). The experiment was conducted in El Batán, México.
 "
 
-	issues <- "
+issues <- "
 	Some harvest areas are well below the nominal 6 m2 plot (minimum 0.15 m2); sheet areas kept.
 	Some grain yields are missing.
 	Spikes/m2 equals plant count / count area for every row (cereal template); not stored separately.
-	"
+"
 
-	notes <- "
+notes <- "
 	Low-ODAP grasspea lines at El Batán, Mexico, 2017. Protocol places the trial in lote G5.
 	Alpha design with two replicates. Land preparation is narrow permanent beds (0.75 m).
 	Fertilizer: 40 kg P2O5/ha as TSP and 20 kg N/ha as urea. P stored as P2O5/2.29. K is 0.
@@ -32,7 +32,7 @@ Several varieties of Low-ODAP grass pea were evaluated. Some of the variables me
 	Not processed: Spikes/m2: identical to plant_density / 10000.
 	Not processed: Subsample fresh and dry weights used to compute yield and biomass.
 	Not processed: BV105-17-Grasspea.docx: protocol constants hard-coded.
-	"
+"
 
 	uri <- "hdl:11529/10548680"
 	group <- "varieties_other"

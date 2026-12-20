@@ -12,13 +12,13 @@ carob_script <- function(path) {
 Replication data for: Land Use Effects on Soil Fertility and Nutrient Cycling in the Peruvian High-Andean Puna Grasslands
 "
 
-	issues <- "
+issues <- "
 	Sampling depth for chemical analyses is not stated in the data dictionary (bulk density core is 15-20 cm).
 	Bray-1 P (max 517.2 mg/kg) and total N (max 10860 mg/kg) exceed terminag maxima on organic-rich/manured Puna soils; kept as reported.
 	\"maca\" (crop) and \"sheep manure\" (OM_type) are not yet in terminag controlled vocabularies; kept as exact terms.
-	"
+"
 
-	notes <- "
+notes <- "
 	Soil fertility under maca, fallow, native grassland, and cultivated pasture in the Lake Junín / Chinchaycocha basin, Peru (Rolando et al., 2018, doi:10.2136/sssaj2017.07.0238).
 	X and Y are WGS84 UTM Zone 18S (EPSG:32718), converted to decimal degrees (-76.21 to -75.87 E, -11.38 to -10.99 S).
 	TOC (%) -> soil_SOC; TN (%) -> soil_N_total (mg/kg, * 10000); Bray-1 P (mg/kg) -> soil_P (Bray1); Ca, Mg, K, Na, Al+H, CEC are cmol(+)/kg (NH4OAc pH 7).
@@ -33,7 +33,7 @@ Replication data for: Land Use Effects on Soil Fertility and Nutrient Cycling in
 	Not processed: WSA: soil water stable aggregates (%).
 	Not processed: BG biomass, AG biomass, Total biomass, Ntotal, N15.R: greenhouse pot-experiment guineagrass bioassay (g/pot).
 	Not processed: Data_dictionary.xls: codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/P3/W2M5KJ"
 	group <- "soil_samples"

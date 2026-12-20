@@ -40,7 +40,7 @@ Essai agronomique visant à déterminer les variétés les plus adaptées aux co
 An agronomic trial designed to identify the varieties best suited to the grower's cultivation conditions. Data on growth, yield, and weevil damage (Villardebo) for 8 plantain varieties over two growing cycles. This trial included 3 nitrogen fertilization treatments and 2 irrigation treatments.
 "
 
-	notes <- "
+notes <- "
 	On-farm plantain trial (B2A project, 8 varieties x 2 irrigation x 3 fertilization regimes, cycles 1-3) at Akoupé-Zeudji, Côte d'Ivoire.
 	Village centroid coordinates assigned for Akoupé-Zeudji (5.483, -4.150; geo_from_source = FALSE, geo_uncertainty = 5000 m).
 	Fertilization regimes (0/M/P) and per-tree monthly NPK/KCl doses stored explicitly; bunch weight stored as bunch_weight (kg/plant) in long.

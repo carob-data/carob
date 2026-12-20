@@ -13,12 +13,12 @@ Modifications in development and growth of a dual-adapted tropical rice variety 
 As the human population continues to grow and competition for natural resources increases, there is a consequent need to produce more food with fewer resources. Flooded rice crops use large quantities of water, which become scarcer for farmers. New methods of saving irrigation water have been tested and released but they often suffer from a yield trade-off. A comparative study was carried out with a recent dual-adapted variety cultivated as either a flooded transplanted crop or a direct-seeded and soil water-saturated crop, referred to as an aerobic crop, to dissect the crop physiological differences induced by crop management. Experiments were conducted at IRRI's experiment station in Los Banos, Philippines, in the dry seasons of 2011 and 2012. Grain yields were 2 tons/ha or 25% lower in the aerobic crop as a result of a complex series of modifications and adjustments in plant architecture and yield components. Four main changes-- higher plant density, slower rate of leaf appearance, lower nitrogen content, and reduced size of all organs--induced by the aerobic crop environment were responsible for three chains of modifications that resulted in lower biomass accumulation and finally lower grain yield. Leaf appearance rates were bilinear in both environments, initially similar in both environments and slower after an inflection point that occurred at the appearance of the 8th leaf in aerobic crops instead of the 11th leaf in flooded crops. As a consequence, two fewer leaves were produced by main tillers in aerobic crops, whose individual leaf area was much lower. In 2012, plant nitrogen content was about 1% lower in the aerobic crop than in the flooded crop during the entire crop duration. Biomass accumulation of the variety used was biphasic in both environments, with high radiation use efficiency during the two phases of effective biomass accumulation in flooded crops,  and the standard radiation use efficiency expected with C3 species in aerobic crops during the same phases.
 "
 
-	issues <- "
+issues <- "
 	C11 2011 protocol lists variety \"I 45\" while data list \"SacG7\" (kept as in data); treatments have 1 plot each (sub-reps A/B within plot).
 	UE 2012 KFiGr14 (~26000) divided by 1000 assuming mg; FilledPC_nb is 0.5 in 4 of 6 plots (suspected placeholder, set NA).
 "
 
-	notes <- "
+notes <- "
 	Four flooded vs aerobic rice trials at IRRI (2011-2012 DS; protocols in companion dataset doi:10.7910/DVN/QDITFO).
 	Wide table stores plot-mean harvest data (C11 2012 yield from 5.76 m2 Harvest_area); weekly LAI, shoot DM, and tiller density in long.
 	UE 2012 sowing date (2012-01-27) derived from 2012-02-08 at 12 DAS; UD3 flash flooding -> \"flood\"; UJ/UE direct-seeded per abstract.

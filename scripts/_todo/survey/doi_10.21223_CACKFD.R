@@ -12,18 +12,18 @@ Dataset for: Potato native Miskipapa market survey in 2022
 The native potato varieties have been successfully marketed to consumers in Lima - 2022 who wish to support the small farmer and the conservation of biodiversity.  The survey was carried out on 100 consumers of native potatoes of the Miskipapa brand from different districts of Lima.  This dataset included information about the demand of Miskipapa Consumers by gender, Product demand analysis, Percentage of delivery and pickup method, Percentage of distribution by districts, Major districts of distributions in Lima, Number of kilos of native potatoes that consumers buy, and Frequency of purchase of native potatoes.
 "
 
-	issues <- "
+issues <- "
 	No coordinates. Districts need georeferencing.
 	write_files: missing carob_contributor, geo_from_source, latitude, longitude. unknown variables are the questionnaire columns listed under NEW VARIABLES.
-	"
+"
 
-	notes <- "
+notes <- "
 	Consumer survey of Miskipapa native potatoes in Lima, 2022. Country Peru and city Lima are the Dataverse geographic coverage.
 	P.03 is the country and city of birth, not the place of the interview.
 	P.20 is kilos bought per occasion, not a field yield. P.01 is an age range, not years.
 	Not processed: Comparison 2020 - 2021 consumer surveys (key indicators) (4).docx: a summary note, not the microdata.
 	Not processed: 02_Diccionario_Encuesta_sobre_demanda_Miskipapa_2022.xlsx: not read. sheet Diccionario: Grupo, Nro., Pregunta, Categorias. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.21223/CACKFD"
 	group <- "survey"

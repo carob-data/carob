@@ -20,16 +20,16 @@ Effect of neem seed oil at different doses on insect pests of cabbage
 Prelinimary testing of plant extracts as insecticides in organic cultivation
 "
 
-	issues <- "
+issues <- "
 	Neem seed oil doses (\"dose 1\"-\"dose 3\") have no concentrations or rates in the dataset or dictionary.
 	Confirm exact IITA trial pad; Nkolbisson station coords used (geo_from_source = FALSE).
 	Eight aphid columns only take integers 1-5 (never 0) and IncTurnAphids/InCabAph = 0 when their sum equals 4 — stored as pest_severity with severity_scale = \"1-5\"; confirm scale definition.
 	Outnbre_de_chenilles_processionnaires mapped to \"Spodoptera\" per dictionary (\"Number of spodopterans\"), though French name means processionary caterpillars.
 	Entomopathogen counts include large spikes (100–1100); left as recorded.
 	Two duplicate plant-number entries (SN 56 & 59; SN 1561 & 1571); 29 rows in kale control block 4 have NA for all counts.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_moisture, irrigated, planting_date, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer
 	Weekly plant-level pest, predator, and damage observations on cabbage and kale in Cameroon (22 Nov 2016–18 Feb 2017; 4 blocks × 4 treatments × 2 crops × 5 plants × 13 weeks = 2080 rows).
 	Each d row is one sampled plant on one date; long dd holds outer/inner leaf pest counts, aphid scores, damage scores, and predator counts.
@@ -37,7 +37,7 @@ Prelinimary testing of plant extracts as insecticides in organic cultivation
 	Coordinates hard-coded to IITA-Cameroon Nkolbisson; CKAN coverage (3.84803, 11.50208) not used as source GPS.
 	Not processed: TotalHelula, TotPlutel, TotMchBlch, TotArrreign, TotSyrph, TotChenille, TotChP, TotEsc, TotEntomoP, IncTotTurnAphids, InTotCabAph, IncTotHelul, IncTotPlut: sums of outer/inner columns already in dd.
 	Not processed: IncTurnAphids, InCabAph, IncHelul, IncPlut: 0/1 presence flags derived from counts/scores in dd.
-	"
+"
 
 	uri <- "doi:10.25502/9h0b-st48/d"
 	group <- "pest_disease"

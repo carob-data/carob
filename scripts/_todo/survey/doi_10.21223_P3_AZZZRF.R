@@ -9,20 +9,20 @@ Dataset for: Metodología del Enfoque Participativo de Cadenas Productivas (EPCP
 El presente informe tiene como objetivo principal describir la situación inicial de la población objetivo y control previo a la implementación de la metodología participativa 'Enfoque Participativo de Cadenas Productivas (EPCP)' ejecutado por la Corporación PBA y en el marco del proyecto de Cambio Andino, 2007-2010. El ámbito de la intervención fue la zona atlántica de Colombia, en los Municipios de Ovejas, Sampues, San Jacinto, Toluviejo, Los Palmitos, El Carmen, en los departamentos de Sucre y Bolívar. La población objetivo fueron los productores que conforman cinco asociaciones: APROS, ASOPROMAPES, ASOMUDEPAS, ASOPROYUS Y NAPOLES VENECIA y como grupo control otras asociaciones que no forman parte del proyecto del EPC. En el primer caso se aplicó un cuestionario de preguntas cerradas y fue aplicado a los jefes de familia pertenecientes a las asociaciones del grupo objetivo y a los jefes de familias de otras asociaciones del grupo control. En total se realizaron 71 encuestas al grupo objetivo y 35 al grupo control, en el año 2008.
 "
 
-	issues <- "
+issues <- "
 	No latitude or longitude.
 	missing variables: latitude, longitude
 	unknown variables: survey_group_
-	"
+"
 
-	notes <- "
+notes <- "
 	Baseline of the yam EPCP study in Sucre and Bolivar, Colombia, 2008. The crop is yam (ñame). Country, department, and municipality are columns on the survey.
 	The dictionary codes household-member sex as 1 = Masculino and 2 = Femenino. Sex here is member 01, the first person listed.
 	7NroMiembros is the number of household members.
 	Not processed: Names of people, the member roster after person 01, association and production questions. Area and production units are not mapped from the closed questionnaire.
 	Not processed: Dictionary, pdf questionnaire, and the pdf report.
 	Not processed: 02_Data dictionary_Caso Name - EPCP - COLOMBIA.xlsx: documentation or a codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/P3_AZZZRF"
 	group <- "survey"

@@ -15,14 +15,14 @@ BD North-Bangladesh Household processed survey 2023 CIMMYT
 Dataset processed of a household level survey to describe the main farm characteritics, production and resources allocation in North (Dinajpur, Nilphamari, Rangpur), collected on December 2022 -June 2023.
 "
 
-	issues <- "
+issues <- "
 	Extreme calculated yields (e.g. rice > 300 t/ha, potato > 1000 t/ha) reflect 0.1 ha rounding or unit errors; kept as reported.
 	Unspecified gourds mapped to bottle gourd; aus season mapped to early wet.
 	Source *_yield columns appear scaled by ~1/11000 of production rather than Mg/ha and are not used as yield.
 	OM_used is household-level rather than crop-specific; irrigation columns are season averages and not mapped to irrigated.
-	"
+"
 
-	notes <- "
+notes <- "
 	656 farm households in Rangpur division (Dinajpur, Nilphamari, Rangpur), Bangladesh (Dec 2022-Jun 2023); Jahanara et al. (2023), hdl:10568/138991.
 	Reshaped to household x season (aman, boro, aus -> early wet) x crop where area (ha) or production (kg) > 0; yield = kg / ha.
 	crop_price computed as (crop sales income in thousand BDT * 1000) / crop_amount_sold where sales > 0; currency is BDT.
@@ -34,7 +34,7 @@ Dataset processed of a household level survey to describe the main farm characte
 	Not processed: Fodder, orchard, homestead, livestock production/sales, labour, gender control, food security, and climate-perception modules.
 	Not processed: Season irrigation shares (*_maincrops_irri) and fertilizer type count (fertilizers_u).
 	Not processed: data_dictionary.csv: codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.25502/0apf-2230/d"
 	group <- "survey"

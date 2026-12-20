@@ -9,13 +9,13 @@ Pathways to sustainable intensification in Eastern and Southern Africa - Tanzani
 The Adoption Pathways project was part of a portfolio of projects that has contributed to the broader theme of sustainable intensification research led by the International Maize and Wheat Improvement Center (CIMMYT) and made possible by the contribution of several teams from national and international research groups brought together by funding from the Australian Centre for International Agricultural Research (ACIAR). The project was undertaken in Ethiopia, Kenya, Malawi, Mozambique and Tanzania. This file is the Tanzania 2015 plot-level crop production module.
 "
 
-	issues <- "
+issues <- "
 	write_files: missing variables: latitude, longitude. out of bounds: yield (0, 308881.454). invalid terms: crop: bale, ngwala, ngwara, rosera. low yield (tons not kg?): cabbage, chili pepper, cotton, eggplant, flax, mango, ngwara, orange, pineapple, rosera, tobacco, watermelon, yam. NA detected: yield, yield_part.
 	Dry harvest is labeled kg and is stored that way. The low-yield warning is kept because the label says kilograms.
 	Plot location names are empty in the blurred file.
-	"
+"
 
-	notes <- "
+notes <- "
 	Tanzania 2015 household survey, plot-level crop module. Geographic coverage is Tanzania, United Republic of. The blurred file has no coordinates and every plot location name is empty.
 	Sub-plot area is acres, converted with 0.404686 ha per acre. Dry harvest is labeled kg. Yield is that weight divided by the crop area. yield_isfresh is FALSE.
 	An intercrop area share, when present, scales the subplot. A share of 0 is treated as missing, so the full subplot area is used.
@@ -52,7 +52,7 @@ The Adoption Pathways project was part of a portfolio of projects that has contr
 	Not processed: Module 7 Part B Social capital networks,Social network.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
 	Not processed: MODULE 8 HOUSEHOLD DIETARY DIVERSITY SCORE.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
 	Not processed: MODULE 9  HOUSEHOLD FOOD INSECURITY ACCESS SCALE.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "hdl:11529/11128"
 	group <- "survey"

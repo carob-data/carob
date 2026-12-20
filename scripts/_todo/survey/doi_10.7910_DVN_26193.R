@@ -12,7 +12,7 @@ Economics of Upland Rice Production in Indonesia
 The objective of the study is to review government policies on upland rice, evaluate the relationship between upland rice activities and poverty level, and identify scenarios to improve the role of upland areas in rice production in Indonesia.
 "
 
-	issues <- "
+issues <- "
 	Kecamatan coordinates are GADM point-radius centroids. Panengahan corrected to Penengahan. Rows with no subdistrict code use the kabupaten centroid.
 	Cidaun is a kecamatan of Cianjur in GADM, not of Garut, so those rows are left without coordinates. Rows with no district code are also left without coordinates. Village codes are only partly documented; not mapped.
 	TSP 38% and KCl 48% are unusual grades (SP-36 is 36% P2O5; KCl is ~60% K2O); verify the nutrient contents.
@@ -24,9 +24,9 @@ The objective of the study is to review government policies on upland rice, eval
 	Wetland.xls contains a note in Area1 (\"For farmer 52, the land is just bought, so still not produce\"); set to NA.
 	Upland fertilizer matched to 146 of 241 upland rice rows (the input module covers one field per farmer).
 	write_files: invalid term season \"third\" (wetland third season), invalid crop \"vegetalbe-hiris\", unknown variable land_type_; NA detected: latitude, longitude (Cidaun, and rows with no district code).
-	"
+"
 
-	notes <- "
+notes <- "
 	IRRI / Bogor Agricultural University survey of upland rice farmers (2002), districts Sukabumi, Tasikmalaya, Garut (West Java) and Lampung Selatan (Lampung), Indonesia; 220 farmers.
 	Two production tables: 1. \"Upland Rice Production.xls\": up to 2 upland fields x 2 seasons x up to 5 crops (mixed cropping). Reshaped to one row per farmer x field x season x crop. 2. \"Wetland.xls\": up to 4 wetland (sawah) rice parcels x 3 seasons. One row per farmer x parcel x season.
 	Areas are m2 (header) and converted to ha; yield = Prod (kg) / area. For mixed crops each crop's yield is on the full field area (intercropped = TRUE when the field has more than one crop).
@@ -36,7 +36,7 @@ The objective of the study is to review government policies on upland rice, eval
 	Missing: Unreported: irrigated.
 	Not processed: Household Consumption.xls: not read. sheet Household consumption: Filename:Household consumption. Observation records are missing from d until this file is standardized.
 	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Economics of upland rice production in Indonesia. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26193"
 	group <- "survey"

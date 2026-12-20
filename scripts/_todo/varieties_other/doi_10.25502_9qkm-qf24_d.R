@@ -18,14 +18,14 @@ Okra performance and effect of agroecology on resistance of various germplasms t
 IPM of aphid pests of vegetables
 "
 
-	issues <- "
+issues <- "
 	Aphid columns are labeled counts but only reach 0-6; may be a score.
 	Leaf length/width unit not stated (values about 0-48); treated as cm.
 	on_farm, fertilizer and irrigation are not stated; left NA.
 	Some ObsDate values fall before the April sowing window; kept as recorded.
-	"
+"
 
-	notes <- "
+notes <- "
 	Okra germplasm scored for aphids and other insects at four Cameroon sites.
 	Rows are plant x observation day; pests and leaf size by stratum are in long.
 	Season 1/2 mapped to first/second. ObsDate is DMY. Country from dictionary.
@@ -35,7 +35,7 @@ IPM of aphid pests of vegetables
 	Not processed: Num, Dam, Num.1, Dam.1: unlabeled number and damage columns.
 	Not processed: ID: row number. data_dictionary_*.csv: codebook only.
 	Missing: yield, yield_moisture, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer, irrigated
-	"
+"
 
 	uri <- "doi:10.25502/9qkm-qf24/d"
 	group <- "varieties_other"

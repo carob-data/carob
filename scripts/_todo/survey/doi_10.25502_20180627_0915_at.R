@@ -9,15 +9,15 @@ The Cassava Monitoring Survey (CMS) in Nigeria household and plot level data
 The Cassava Monitoring Survey (CMS) in Nigeria household and plot level data.
 "
 
-	issues <- "
+issues <- "
 	REJECT CANDIDATE: all 2,487 coordinates in gps_data_offset.csv carry an undocumented ~+10 deg privacy offset outside Nigeria, and ZoneID/StateID/LgaID lack a codebook.
 	Most area and harvest records use unstandardizable local units (plot, pickup, wheelbarrow, basin, igba); left NA for field_size and expected_yield.
 	Some expected_yield values reach 4e6 kg/ha (e.g. 5 m2 with 40 bags or 0.5 ha with 8000 bags); kept as recorded.
 	Yield moisture and fresh/dry basis are not stated in the metadata; yield_isfresh left NA.
 	No publication DOI in the deposit.
-	"
+"
 
-	notes <- "
+notes <- "
 	Cassava Monitoring Survey (CMS), Nigeria (2015, n = 2,483 households across 16 states).
 	Merges 9 modules (variety/plot, GPS/dates, traits/fertilizer, PPI, household roster, land categories, institutions, associations, livestock).
 	Variety-level harvest asks \"how much cassava root will you harvest\", so standardized estimates map to expected_yield.
@@ -30,7 +30,7 @@ The Cassava Monitoring Survey (CMS) in Nigeria household and plot level data.
 	Not processed: dna.csv (leaf DNA adoption samples), farmer_preference1-4_all-regions.csv (trait ranking scores).
 	Not processed: household_assets_all-regions.csv, production_asset_all-regions.csv, processing_machines_all-regions.csv (asset inventories).
 	Not processed: metadata_*.csv and keys_land_category_all_region.csv: codebooks used for column mapping.
-	"
+"
 
 	uri <- "doi:10.25502/20180627/0915/at"
 	group <- "survey"

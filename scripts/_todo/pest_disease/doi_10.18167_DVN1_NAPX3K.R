@@ -16,20 +16,20 @@ Maize seed treatment for fall armyworm control
 Data on field and semi-field trials of maize seed treament for the control of fall armyworm
 "
 
-	issues <- "
+issues <- "
 	No town/station coordinates in data or open abstract of Seye et al. 2023; country=Senegal only.
 	Trial 2 (2022) has one damage week and one seedling week vs four damage weeks in Trial 1.
 	on_farm not stated; left NA. Author should georeference the Senegal field site.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: latitude, longitude, geo_from_source, on_farm, yield, yield_part, yield_moisture, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer
 	Two Senegal field trials (2020, 2022): cyantraniliprole (Fortenza) maize seed treatment vs control.
 	Plot constants in d; plant damage (Davis 1-9) and seedling density over dates in long.
 	Cage/oviposition/tunnel sheets are semi-field insectary trials (not processed).
 	Not processed: Data cage Seye.xlsx (oviposition and larval survival cage experiments).
 	Not processed: Data_damage %plant_attaque (0/100 duplicate of Pres_degat) and Nb_plant_obs (always 1).
-	"
+"
 
 	uri <- "doi:10.18167/DVN1/NAPX3K"
 	group <- "pest_disease"

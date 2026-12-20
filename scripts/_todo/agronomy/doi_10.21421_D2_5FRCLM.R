@@ -19,13 +19,13 @@ Data on evaluation of actinomycete isolates obtained from herbal vermi compost f
 Five most promising FOC antagonistic isolates (CAI-24, CAI-121, CAI-127, KAI-32 and KAI-90) were characterized for the production of siderophore, cellulase, protease, hydrocyanic acid (HCN), indole acetic acid (IAA) and antagonistic potential against Rhizoctonia bataticola, which causes dry root rot in chickpea (three strains viz. RB-6, RB-24 and RB-115) and sorghum (one strain). All of the five FOC antagonistic isolates produced siderophore and HCN, four of them (except KAI-90) produced IAA, KAI-32 and KAI-90 produced cellulase and CAI-24 and CAI-127 produced protease. In the dual-culture assay, three of the isolates, CAI-24, KAI-32 and KAI-90, also inhibited all three strains of R. bataticola in chickpea, while two of them (KAI-32 and KAI-90) inhibited the tested strain in sorghum. When the FOC antagonistic isolates were evaluated further for their antagonistic potential in the greenhouse and wilt sick field conditions on chickpea. The five most potential antagonistic actinomycetes from the in vitro and greenhouse studies were further evaluated individually for their antagonistic potential in Fusarium-infested field at ICRISAT. The field was maintained as wilt sick plot since 1980. Actinomycete isolate was inoculated by four different methods. Thus, the combination of actinomycete isolates x four methods of inoculation constituted 20 independent treatments in addition to one positive control, where no actinomycete was inoculated. Each treatment was replicated three times in randomized complete block design (RCBD). Chickpea seeds of a Fusarium wilt highly susceptible cultivar JG-62 were surface-sterilized with sodium hypochlorite (2.5% for 5 min) and rinsed with sterilized water (eight times) before being sown into the field. Incidence of Fusarium wilt disease (number of plants showing wilt symptoms to total number of plants in a plot) was recorded on 17, 21, 24 and 28 DAS till the susceptible check showed 100% mortality. Actinomycete population was also enumerated, as explained earlier, from the rhizosphere soils at 28 DAS for all the treatments.        Experiment location on Google Map
 "
 
-	issues <- "
+issues <- "
 	Inoculation methods M1-M4 are undefined in files (paper doi:10.1016/j.cropro.2011.03.006 is paywalled).
 	Positive control described in the abstract is absent from the field wilt-count sheet (present only in rhizosphere population sheet).
 	Glasshouse Treatment 1-5 is assumed to be rep, cultivar is unstated, and FOC code (1 or 2) is undefined in the docx.
 "
 
-	notes <- "
+notes <- "
 	Chickpea (JG-62) biocontrol trial of 5 actinomycetes against Fusarium wilt on ICRISAT wilt-sick field BIL 2C (RCBD) plus glasshouse pots.
 	Assigned ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m).
 	Repeated wilt incidence (% symptomatic plants at 17-28 DAS field, 15-29 DAS glasshouse) and glasshouse rhizosphere populations stored in long; 28 DAS field rhizosphere counts merged onto d.

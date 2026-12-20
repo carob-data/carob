@@ -13,7 +13,7 @@ Green Super Rice for the Resource Poor of Asia and Africa (GSR) - Phase 1
 1. To analyze the patterns of adoption and diffusion of existing improved varieties, and identify constraints to adoption;            2.  To analyze the economics of rice production and farmer livelihood strategies and understand the gender roles in rice production and women's participation in decision making;   3. To estimate the potential impact of improved varieties being developed under the project on rice production, farmer income and poverty reduction; and     4.  To draw implications for technology development, targeting and policy reforms.
 "
 
-	issues <- "
+issues <- "
 	The _5 (Philippines) files are the 2012-2013 Laguna survey of GSR Phase 2 (doi:10.7910/DVN/26195, mapped there); the _5 rice variety file also has a different layout (production in local units). Not used here.
 	Not mapped: tbl06a/b/c \"largest parcel\" tables (planting and harvest month, grain and straw production, price for the largest parcel per season), material inputs (fertilizer, pesticides; tbl06matinputs*), labour, power, costs, consumption, income, credit, decisions, training, stress-tolerant variety and household tables. The largest parcel and input tables could be added to give planting/harvest month and N/P/K.
 	Year of the seasons is not given (survey year 2010, interview dates mostly mid-2010, with some clear entry errors, e.g. 2001, 2020, 6474); planting_date and harvest_date are NA.
@@ -24,9 +24,9 @@ Green Super Rice for the Resource Poor of Asia and Africa (GSR) - Phase 1
 	Variety names are as recorded (local names and codes), not harmonized.
 	No coordinates; only district and village are given.
 	write_files remaining: NA coordinates (and NA planting_date, N/P/K fertilizer, yield_moisture); unknown (new) variables.
-	"
+"
 
-	notes <- "
+notes <- "
 	Respondent age, sex and schooling are joined by workbook suffix and farmer number.
 	Household survey (2010) of rice farmers in Cambodia, Pakistan and Sri Lanka. The 290 files are 30 survey
 	tables, most split into up to 11 files (no suffix and suffixes _1 to _10), one per survey area:
@@ -316,7 +316,7 @@ Green Super Rice for the Resource Poor of Asia and Africa (GSR) - Phase 1
 	Not processed: tbl13ctraining_x_8.xlsx: not read. sheet tbl13ctraining_x: farmerid, husbandwife, training. Observation records are missing from d until this file is standardized.
 	Not processed: tbl13ctraining_x_9.xlsx: not read. sheet tbl13ctraining_x: farmerid, husbandwife, training. Observation records are missing from d until this file is standardized.
 	Yield is farmer-reported production per reported area
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26194"
 	group <- "survey"

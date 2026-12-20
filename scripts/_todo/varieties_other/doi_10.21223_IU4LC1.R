@@ -18,13 +18,13 @@ Dataset for: Sensory attributes and consumer acceptance of sweetpotato and potat
 Sensory attributes and consumer acceptance of sweetpotato and potato genotypes in East Africa
 "
 
-	issues <- "
+issues <- "
 	No field yield, fertilizer, irrigation, or planting dates (consumer survey).
 	Town coordinates are approximate district/town centres (geo_from_source = FALSE).
 	Check-all-that-apply sensory descriptors were not reshaped.
-	"
+"
 
-	notes <- "
+notes <- "
 	Consumer sensory tests of sweetpotato (Kamwenge, Lira) and potato (Rakai, Kabale) in Uganda.
 	Sweetpotato Color/Sweetness/Firmness/Mealiness are 1-3 hedonic scores (dictionary); reshaped to one row per consumer x genotype.
 	Potato workbooks record most-liked and most-disliked product only (no hedonic score columns).
@@ -32,7 +32,7 @@ Sensory attributes and consumer acceptance of sweetpotato and potato genotypes i
 	Missing: yield, yield_moisture, yield_part, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date (survey).
 	Not processed: Check-all-that-apply descriptor columns in the sweetpotato workbooks.
 	Not processed: 05/06 data dictionary workbooks (codebooks only).
-	"
+"
 
 	uri <- "doi:10.21223/IU4LC1"
 	group <- "varieties_other"

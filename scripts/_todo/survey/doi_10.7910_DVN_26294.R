@@ -15,7 +15,7 @@ Technology, Income Distribution and Poverty in the Philippines (1992)
 The study is based on village full enumeration field surveys.  The main purpose of the study is to examine the changes in the structure of rural household income and its distribution over the past decade with primary data generated through in-depth household surveys in four villages with contrasting production environments.  This study also shed light on the changes in the poverty situation of rural households over the 1985-97 period.
 "
 
-	issues <- "
+issues <- "
 	No coordinates; villages, municipalities and provinces given. Need georeferencing.
 	Production is only used when UNIT is kg; other units (pesos, pieces, cavans, kaing) give NA yield.
 	The \"2nd type of complete fertilizer\" (COMP2), zinc fertilizers and liquid fertilizer have no stated grade: not included in N/P/K.
@@ -27,9 +27,9 @@ The study is based on village full enumeration field surveys.  The main purpose 
 	A few extreme yields on very small parcels (e.g. 0.002 ha); duplicate records (identical parcel rows in LANDU92).
 	write_files: no coordinates; invalid fertilizer_type 16-20-0; low cowpea yield; duplicates; NA yield/yield_part.
 	Unmapped: BASIC, HHINFO, HHCOMP, HHLOUT, ASSETS, RENTPAR, LABOR1-9 (detailed labour), CAPR, EMPINC, OTINC, BOR, INDEBT, LEND, MARKET, DRECORD, INC, INCOME93, OPNION, CINR, NRice1-5, ?LabNrice.
-	"
+"
 
-	notes <- "
+notes <- "
 	Head age and household size come from HHINFO_92, matched by village and household number.
 	IRRI \"Technology, Income Distribution and Poverty in the Philippines\" (TIDP) benchmark survey, 1992 wet season - 1993 dry season, 4 villages: Tubuan (Pila, Laguna), Gabaldon (Muñoz, Nueva Ecija), Signe (Igbaras, Iloilo), Pandan (Dingle, Iloilo).
 	Codes from \"Coding Manual TIDP 92-96.DOC\" (shared with the 1996 round, doi:10.7910/DVN/26295).
@@ -78,7 +78,7 @@ The study is based on village full enumeration field surveys.  The main purpose 
 	Not processed: SLabNrice.xls: not read. sheet Chili (of 10): FILENAME: ICHILID. Observation records are missing from d until this file is standardized.
 	Not processed: SLabNrice_92.xls: not read. sheet Chili (of 10): FILENAME: ICHILID. Observation records are missing from d until this file is standardized.
 	Not processed: SUMMARY.DOC: not read. .doc file. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26294"
 	group <- "survey"

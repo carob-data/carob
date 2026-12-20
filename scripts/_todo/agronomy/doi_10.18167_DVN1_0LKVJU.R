@@ -13,11 +13,11 @@ Experimental dataset for the evaluation of mechanical weed control methods with 
 The AgriecoH (Agro-equipment and low Herbicide innovation) project, an Ecophyto experimentation project with innovative micromechanisation techniques to reduce the use of herbicides in cane. This project is based on trials conducted in experimental stations or in co-design with growers in Réunion. This is an experimental dataset from an irrigated sugarcane trial (R1) set up in 2018 and harvested in 2019, at the La Mare experimental site.
 "
 
-	issues <- "
+issues <- "
 	Individual herbicide applications for P2 and P5 (Tref) are missing in ITK.xlsx despite IFTH_tot_cycle = 5.6; herbicide_product is NA.
 "
 
-	notes <- "
+notes <- "
 	Irrigated ratoon-1 sugarcane trial (P12, 2018-2019, R587) at CIRAD La Mare, Réunion (Projet AgriecoH).
 	Cycle start is 2018-10-02 and harvest is 2019-09-18; plots P1-P6 are 234 m2 and weedy control TE is 121 m2.
 	P3 cowpea intercrop (sown 2018-11-19, 22 kg/ha) has its own row sharing plot_id; P3 cowpea and TE have NA yield (unharvested).

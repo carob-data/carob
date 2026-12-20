@@ -9,7 +9,7 @@ Maize experiment with increasing rates of nitrogen to develop a calibration for 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Querétaro.
 "
 
-	notes <- "
+notes <- "
 	Maize N-rate trials for GreenSeeker calibration in Queretaro, Mexico (2012-16); approximate municipality centroids imputed.
 	Yield is kg/ha at 14% moisture; some plots have blank yield; 3 Pedro Escobedo 2016 plots had 0 plants and 0 yield (crop failure).
 	TSP (19.23% P), SSP (8.74% P), and KCl (49.8% K) converted to elemental P and K across all Variable Description site blocks.
@@ -17,7 +17,7 @@ This experiments were established with different rates of nitrogen in order to g
 	Pedro Escobedo 2016 harvest population is already plants/ha; comma decimal NDVI 0,893 parsed as 0.893; weather stored in wth.
 	MISSING: harvest_date (not reported in workbooks).
 	NOT PROCESSED: map sheets and phenology stage dates in Variable Description.
-	"
+"
 
 	uri <- "hdl:11529/10548712"
 	group <- "agronomy"

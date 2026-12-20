@@ -23,12 +23,12 @@ Dataset for: The photosynthesis recovery, a key trait as indicator of an appropr
 Field experiment to compare physiological performance and crop yield among different water stress levels before and after rehidratation periods in UNICA potato variety, to test the reliability of photosynthesis recovery as key trait for indicate an appropriate irrigation criteria, under two irrigation types.
 "
 
-	issues <- "
+issues <- "
 	Harvest fw-tuber contains raw typo 20.3.4 (read as NA); Canopy cover CC reaches 112.69% (kept as recorded).
 	Plot area and plant density are absent here (companion doi:10.21223/LNLR9B E1-CIP states 45 m2), so per-plant weights and per-plot volumes are not converted to kg/ha or mm.
 "
 
-	notes <- "
+notes <- "
 	UNICA potato water-stress and photosynthesis recovery trial at CIP La Molina (24 plots, 2 irrigation methods x 3 stress thresholds; consolidated v2 workbook).
 	Assigned CIP La Molina gazetteer coordinates (-12.0763, -76.9484; geo_from_source = FALSE, geo_uncertainty = 2000 m).
 	Exact planting_date (2017-07-05) verified from date - dap in Irrigation Vol; final harvest at 97 DAP gives harvest_date 2017-10-10.

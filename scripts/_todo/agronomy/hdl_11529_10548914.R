@@ -38,20 +38,20 @@ grains and commercial crops such as maize. Concurrently, government support and 
 enhance the system adaptability.
 "
 
-	issues <- "
+issues <- "
 	Biological yield (y_total) replicate means are 4-6% lower than Table 4 two-year means, and the 2018 Mean column is about half the replicate mean (replicates used).
 	seed_weight of N0-CA+ differs from Table 3b (workbook 19.6 and 19.1 vs paper 18.8 and 19.6 g/100 grains; workbook values used).
 	Methods 2.5 state N0 plots received SSP instead of DAP without restating the P2O5 rate; 60 kg P2O5/ha is assumed for N0.
-	"
+"
 
-	notes <- "
+notes <- "
 	Maize subsurface drip fertigation and CA trial at BISA-CIMMYT farm, Ladhowal, Punjab, 2018-19 (Patra et al. 2023, Agric. Water Manag.).
 	Coordinates (30.99 N, 75.44 E, 229 m), plot area, sowing dates, seasonal rain, and N_splits (SSD 5, furrow 3, N0 0) come from Methods.
 	harvest_date uses the cropping period end in Results 3.1 (same dates as hdl:11529/10548767); previous_crop = wheat from Table 1.
 	Second N-uptake block (row 207, labeled \"2018 N Uptake\") holds 2019 values matching Table 5 and is assigned to 2019.
 	y_residue and y_total (cobs + stover) are sun-dried with unreported moisture; 25% wheat residue retention has no mass reported.
 	NOT PROCESSED: Sheet1 physiological blocks (SLN, photosynthesis, transpiration, PWUE, PNUE), total water/WP blocks, protein yield, vegetative N uptake/remobilization, economics, paper-only LAI/fIPAR/DMA/soil/NUE/weather.
-	"
+"
 
 	uri <- "hdl:11529/10548914"
 	group <- "agronomy"

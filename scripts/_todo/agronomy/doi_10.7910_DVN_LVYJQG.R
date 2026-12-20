@@ -15,11 +15,11 @@ Establishment method affects rice root plasticity in response to drought and its
 By responding to the variable soil environments in which they are grown, the roots of rice crops are likely to contribute to yield stability across a range of soil moistures, nutrient levels, and establishment methods. In this study, we explored different approaches to quantification of root plasticity and characterization of its relationship with yield stability. Using four different statistical approaches (plasticity index, slope, AMMI, and factor analytic) on a set of 17 genotypes including several recently-developed breeding lines targeted to dry direct-seeding, we identified only very few direct relationships between root plasticity and yield stability. However, genotypes identified as having combined yield stability and root plasticity showed higher grain yields across trials. Furthermore, root plasticity was expressed to a greater degree in puddled transplanted trials rather than under dry direct-seeding. Significant interactions between nitrogen and water resulted in contrasting relationships between nitrogen-use efficiency and biomass stability between puddled-transplanted and direct-seeded conditions. These results reflect the complex interaction between nitrogen, drought, and even different types of drought (as a result of the establishment method) on rice root growth, and suggest that although rice root plasticity may confer stable yield across a range of environments, it might be necessary to more narrowly define the targeted environments to which it will be most beneficial.
 "
 
-	issues <- "
+issues <- "
 	RLD units are not stated in data (assumed cm/cm3) and depth assignments A-D (0-15 to 45-60 cm) are inferred from Methods.
 "
 
-	notes <- "
+notes <- "
 	Sixteen IRRI rice trials (2016DS-2017DS): 17 genotypes x establishment (PTR vs DSR) x water x N rate (Xie et al. 2021, doi:10.1093/jxb/erab214).
 	Yield and biomass g/m2 x 10 -> kg/ha (14% MC); N/P/K, spacing, transplanting dates, and coordinates (geo_from_source = TRUE) from Methods.
 	NDVI (with DAS), canopy temperature (year from experiment code), and RLD by depth stored in long; LOP2 merged per plot.

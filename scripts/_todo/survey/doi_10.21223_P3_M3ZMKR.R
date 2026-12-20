@@ -37,15 +37,15 @@ Sample size:  The sample size calculation was made to allow for comparison of pr
 The survey included interview modules for household characteristics, household food security and dietary diversity, nutrition and health knowledge, attitudes and practices, agriculture and project exposure and uptake.  In addition, weight and height were collected for both children and their mothers.  Dried blood spot samples were obtained from the children to determine levels of retinol binding protein (an indicator of vitamin A status) and degree of inflammation (C-Reactive protein).
 "
 
-	issues <- "
+issues <- "
 	Country is not set. The title does not name a country, geographic coverage is empty, and there is no country column.
 	No latitude or longitude. The file asks whether GPS was taken at the census and stores elevation, not coordinates.
 	District names were not checked against GADM.
 	missing variables: country, latitude, longitude
 	unknown variables: survey_group_
-	"
+"
 
-	notes <- "
+notes <- "
 	Mama SASHA cross-sectional endline, March to May 2014. Household id, district, village, elevation, and interview date are in MAMA_SASHA_end_pg1_hh_id.dta.
 	The description says Bungoma and Busia, Kenya. The title does not name a country, geographic coverage is empty, and there is no country column, so country is not set.
 	Elevation codes -8 and -9 are the missing codes used in this file (the same codes are used for unused callback dates). They are set to missing.
@@ -77,7 +77,7 @@ The survey included interview modules for household characteristics, household f
 	Not processed: MAMA_SASHA_end_pg6_nutrition.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
 	Not processed: MAMA_SASHA_end_pg8_attitudes.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
 	Not processed: MAMA_SASHA_end_pg9_health_nutrition.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.21223/P3/M3ZMKR"
 	group <- "survey"

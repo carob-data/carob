@@ -9,17 +9,17 @@ Maize experiment with increasing rates of nitrogen to develop a calibration for 
 The experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Oaxaca.
 "
 
-	issues <- "
+issues <- "
 	Zaachila 2013 P and K rates omit the numeric dose before \"kg/ha\", leaving non-T8 rows NA for P_fertilizer and K_fertilizer.
-	"
+"
 
-	notes <- "
+notes <- "
 	Maize N-rate trials for GreenSeeker calibration in Oaxaca, Mexico (2012-13); approximate municipality centroids imputed.
 	Yield is kg/ha at 14% moisture; TSP (19.23% P) and KCl (49.8% K) converted to elemental rates; 2013 T8 received 0 P and 0 K.
 	Huixtepec matched to San Pablo Huixtepec; Zaachila 2013 rep 3 T1/T6 were replanted; daily weather from both workbooks stored in wth.
 	MISSING: harvest_date (not reported in workbooks).
 	NOT PROCESSED: map sheet and phenology stage dates in Variable Description.
-	"
+"
 
 	uri <- "hdl:11529/10548679"
 	group <- "agronomy"

@@ -14,11 +14,11 @@ Dataset for: Screening for resistance to late blight in traditional landraces un
 This data set includes information of late blight severity readings at 4 and 6 days after inoculation under greenhouse conditions, calculated values of Area Under Disease Progress Curve (AUDPC) and Relative Area Under Disease Progress Curve (rAUDPC) from experiments carried out in CIP-Lima during May to December 2019. Vegetal material tested was potato landraces accessions hold in CIP's potato germplasm.
 "
 
-	issues <- "
+issues <- "
 	Greenhouse screen: no yield, fertilizer, irrigation, or harvest date.
-	"
+"
 
-	notes <- "
+notes <- "
 	Greenhouse late-blight screen of potato landraces at CIP-Lima, May to December 2019.
 	The description says severity was read 4 and 6 days after inoculation (stored with order 1, 2 and days_after_inoculation_ = 4, 6).
 	AUDPC in percent-days is divided by 100 to match the terminag fraction-days standard (0-150).
@@ -27,7 +27,7 @@ This data set includes information of late blight severity readings at 4 and 6 d
 	Not processed: Material list parents and biological status, except the accession name used as variety_alt.
 	Not processed: SAUDPC is kept.
 	Not processed: 03_Datadictionary_Screening for resistance to late blight in traditional landraces under greenhouse conditions.xlsx: documentation or a codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/66XOT9"
 	group <- "varieties_potato"

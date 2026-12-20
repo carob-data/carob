@@ -9,18 +9,18 @@ Dataset for: 100 promising diploid clones from biofortification cycle III select
 Summary of mineral content for Iron, Zinc and yield parameters over 3 sites in Rwanda, 2015.
 "
 
-	issues <- "
+issues <- "
 	No yield in kg/ha (TTWPL is in g/plant with no plot area or plant density), fertilizer, irrigation, or exact planting/harvest dates (year 2015 only).
 	Coordinates for Kinigi, Rwerere, and Sigira RAB stations are from gazetteer (geo_from_source = FALSE).
 	One clone has yield_moisture = 90.32% (DM = 9.68%); kept as recorded.
-	"
+"
 
-	notes <- "
+notes <- "
 	Uses sheet \"Summary 3 sites 2015\" (79 clones x 3 sites: Kinigi, Rwerere, Sigira) rather than the across-site mean on sheet 1.
 	Not processed: 4030_Data.xlsx (Summary 3 sites 2015): TTWPL (g/plant) and NMTP (marketable tuber count per plot) dropped because plot area and plant density are absent; Summary table 2015 is the redundant 3-site mean.
 	Not processed: 4030_Kinigi_2016_.xlsx and 4030_Sigira_2016.xlsx: 2016 planting lists with no measurement columns.
 	Not processed: 4030_DataDictionary_ElementDescription.xlsx and 4030_DataDictionary_UniqueIdentifier.xlsx: codebooks.
-	"
+"
 
 	uri <- "doi:10.21223/MBBV5A"
 	group <- "varieties_potato"

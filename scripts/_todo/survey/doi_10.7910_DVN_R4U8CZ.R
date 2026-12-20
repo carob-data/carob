@@ -15,7 +15,7 @@ This study contains data from a survey about yield cuts in Malawi.
 
 The Malawi project has local theme 'Agro-ecological intensification in Malawi through action research with smallholder farmers' with a lot of emphasis on co-learning with farmers and other stakeholders. The purpose of the Africa RISING Malawi component is to enhance farmer knowledge and support sustainable intensification (SI) pathways for productivity gains in maize-legume diversified systems, that also integrates livestock-related enterprises such as improved fodder for intensified dairy production. The project is setting up a research approach that systematically assesses SI best-bet options that appropriately respond to the needs of resource-poor farmers - particularly female headed households. Building on successful examples of participatory action research and experiences from biophysical research on smallholder farms in Malawi over the past 2 decades, the research team has begun taping into these products of agricultural research to move towards more sustainable smallholder production systems. We envisage that farm-scale production strategies employed by different farm/farmer typologies will be further distilled through scenario analyses using farming systems simulation modeling approaches. The project works with an alliance of actors, (agro-dealers, extension services, NGOs, local government structures, etc) as R4D platforms for the two districts."
 
-	issues <- "
+issues <- "
 	No crop-code codebook in the files; maize codes 1-4 and legume/other codes 5-19 are unmapped. Human should recover the instrument codes.
 	Yield (kg/ha) not computed: harvest length for the three ridge samples is not in the file. Ridge spacing is in PART C/J.
 	PART E/G (legume pods) and H/P (weed ratings and biomass) remain unprocessed.
@@ -24,15 +24,15 @@ The Malawi project has local theme 'Agro-ecological intensification in Malawi th
 	Plot names are field names, not admin units. No district in the file (Africa RISING Malawi is typically Dedza/Ntcheu); human may add adm from project docs.
 	write_files: missing carob_contributor; unknown variables cob_weight_, maize_code_, intercrop_code_; herbicide_product names are trade names not active ingredients; possible duplicate high/low plots when SAME GPS=1.
 	One PART I longitude is 0.34°E (Angola/Atlantic); likely a 34°E recording error. Left as reported. HHID 3116 low plot has no GPS.
-	"
+"
 
-	notes <- "
+notes <- "
 	Africa RISING Malawi crop-cut survey, May 2015. Each household has a HIGH and a LOW plot.
 	Plot GPS is DMS in PART B (high) and PART I (low); converted to decimal degrees (S negative, E positive).
 	PART C LOCATION 1/2/3 are ridge spacing (m), not geographic locations.
 	Herbicide this year: 1 = used, 2 = not used (matches presence/absence of product names).
 	Maize cob/stover weights are plot samples at three ridge locations, not kg/ha.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/R4U8CZ"
 	group <- "survey"

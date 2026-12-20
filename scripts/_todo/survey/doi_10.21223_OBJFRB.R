@@ -9,14 +9,14 @@ Dataset for: COVID-19 and agricultural value chains: Impacts and adaptation of v
 Potatoes play an important role in rural livelihoods in Bangladesh. The study is a quantitative assessment to better understand the effects of the COVID-19 pandemic on potato production, post-harvest and marketing, using data from 5 potato value chain actors. 700 potato farmers, 120 potato traders, 52 cold storage owners, 7 seed producers, and 2 potato processors were interviewed between July and November 2021. The information collected was divided into eight sections: A) Introduction, socioeconomic information of respondent, and business basic information (13 questions), (B) Reason for stopping business operations (15 questions), (C) Crop mix and scale of operations (Farmers) / Operations (Other Value Chain actors) (15 questions), (D) Labour use (13 questions for farmers, 8 questions for the rest of the actors), (E) Purchase of inputs and credit for farmers (20 questions) / Procurement for the rest of the actors (24 questions), (F) Sales and marketing (14 questions for farmers and Cold storage owners / 9 questions for the rest of the value chain actors), (G) Overall welfare (15 questions), (H) Adaptation strategies (2 questions).
 "
 
-	issues <- "
+issues <- "
 	Baseline ID Number is empty. Household id is Data ID.
 	No latitude or longitude.
 	missing variables: latitude, longitude
 	unknown variables: potato_produced_kg_2019_, potato_produced_kg_2021_
-	"
+"
 
-	notes <- "
+notes <- "
 	Potato farmers in the Bangladesh COVID value-chain survey, July to November 2021. Country is the Country column. The crop is potato.
 	C5 and C6 are kilograms of potato produced in 2019 and 2021, summed across seasons. They are not kilograms per hectare. Farm land is recorded with a separate unit, so it is not converted.
 	Not processed: Land area and its unit, prices in taka, labour, credit, and the rest of the farmer questionnaire.
@@ -29,7 +29,7 @@ Potatoes play an important role in rural livelihoods in Bangladesh. The study is
 	Not processed: 06_Datadictionary_Bangladesh_Potato_COVID_ValueChain_2021.xlsx: documentation or a codebook, not an observation table.
 	Not processed: 07_QUESTIONNAIRE- Bangladesh COVID Potato.xlsx: design, layout, or protocol sheet, not plot or survey records.
 	Not processed: 09_CODEBOOK- Bangladesh Potato COVID.xlsx: documentation or a codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/OBJFRB"
 	group <- "survey"

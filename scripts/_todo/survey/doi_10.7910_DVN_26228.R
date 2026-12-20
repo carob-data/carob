@@ -16,7 +16,7 @@ Policy Oriented Research Impact Assessment (PORIA):  Economic Assessment of a Ch
 This is a follow-up survey on Rola & Pingali's 1989/90 pesticide health cost study. The survey documented changes in farmers' knowledge about, attitude towards, and practices in pesticide use.
 "
 
-	issues <- "
+issues <- "
 	No coordinates; province (adm1), municipality (adm2) and barangay (location) given. Human must georeference.
 	Fertilizer: applications with unknown grade (e.g. \"Granular\", \"Nitrogen 45\") have 0 or NA nutrients in the source; a household-season total is NA if any application is NA.
 	Pesticide AI amounts mix kg and L of active ingredient as computed by the data providers; not verified.
@@ -26,9 +26,9 @@ This is a follow-up survey on Rola & Pingali's 1989/90 pesticide health cost stu
 	Three dry season records have area 0, so yield is NA.
 	write_files: missing longitude/latitude; new variables listed below.
 	Not mapped: labour and costs per activity, land preparation, irrigation, seedbed, weeding, handpicking, capital, farm investment, parcels/tenure, pest knowledge/management/health questions, training.
-	"
+"
 
-	notes <- "
+notes <- "
 	PORIA survey of 151 rice farm households in Laguna, Nueva Ecija and Quezon (Philippines), wet season 2006 (files without suffix) and dry season 2006/07 (files with suffix \"_1\"), interviews March and May 2007.
 	Codes from \"Manual of documentation PORIA.doc\": CROPES / Methodcrop 1 transplanting, 2 direct seeding; SEEDBED 1 dapog, 2 wet bed, 3 dry bed.
 	One record per household and season. Area (ha), harvest (kg, fresh palay) and YIELD (kg/ha = TotHarvestkg / area) from PRODUCTION; PRICE is the palay price (PHP/kg).
@@ -66,7 +66,7 @@ This is a follow-up survey on Rola & Pingali's 1989/90 pesticide health cost stu
 	Not processed: TRAINING ORG.xlsx: not read. sheet TRAINING ORG: ID, TTITLE1, TDUR1, TSPON1, TTOPICa1, TTOPICb1, TTITLE2, TDUR2, TSPON2, TTOPICa2, TTOPICb2, TTITLE3, .... Observation records are missing from d until this file is standardized.
 	Not processed: WEEDING.xlsx: not read. sheet WEEDING: ID, Area, W1APLCN, W1DATE, W1WEED1, W1WEED2, IFAM, IEXC, IHIR, IGAMA, ITOTLAB, ITOTLABHA, .... Observation records are missing from d until this file is standardized.
 	Not processed: WEEDING_1.xlsx: not read. sheet WEEDING: ID, weedingno, wDateDAT, Area, IFAM, IEXC, IHIR, ITOTLAB, ITOTLABHA, wtarget, wFperm, wFperf, .... Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26228"
 	group <- "survey"

@@ -11,7 +11,7 @@ carob_script <- function(path) {
 
 a)  Understand the operation of the Bangladesh rural household economy;  b) Analyze the drivers of change in income distribution and poverty;  c)  Prepare technical background papers to facilitating policy dialogues under the project 'Poverty Elimination Through Rice Research Assistance (PETRRA)' in Bangladesh;  d) Assess the impact of rice research on poverty reduction in Bangladesh using the Sustainable Livelihood Framework; and  e)  Estimating parameters on the determinants of rural household incomes for use in poverty mapping for Bangladesh."
 
-	issues <- "
+issues <- "
 	No coordinates. 62 villages (location) with upazila/zila names need georeferencing; upazila/union spellings not checked against GADM.
 	Survey year 1987 but crop year/season dates not given (Boro 1986/87?); planting_date not set.
 	Production unit for non-rice crops (jute, potato, vegetables, ...) assumed tonnes like rice; not documented.
@@ -21,9 +21,9 @@ a)  Understand the operation of the Bangladesh rural household economy;  b) Anal
 	yield_part left NA for jute, vegetables, onion, garlic, spices (fibre/bulb/mixed products; unit and part unclear).
 	Unmapped: HHDataY1987 part 1/2 (household aggregates and income), Member87 (demography), Emp4days87 (time use), most household background columns repeated in Parcel87.
 	write_files: no coordinates; season \"aus\" is not in the season vocabulary; yield_part NA; high yields on tiny parcels (e.g. vegetable 276 t/ha on 0.008 ha, lentil 24.9 t/ha) left as is, check.
-	"
+"
 
-	notes <- "
+notes <- "
 	Head age, sex and cultivated land come from the household workbook keyed by sample ID.
 	IRRI/BIDS \"Livelihood Systems in Bangladesh\" panel, 1987 round (62 villages, ~1230 households).
 	Parcel87.xls is an Excel 2.1 (BIFF2) worksheet (exported from SPSS), read via carobiner::read.excel() BIFF2 fallback.
@@ -36,7 +36,7 @@ a)  Understand the operation of the Bangladesh rural household economy;  b) Anal
 	Not processed: HHDataY1987_part 1.xls: not read. sheet Ecosystem (of 2): zila...1, ecosystem, ...3, sample, survey, splithh, village, union, upazila, ctrl, zila...11, Ecosystem. Observation records are missing from d until this file is standardized.
 	Not processed: HHDataY1987_part 2.xls: not read. sheet HHDataY1987_part 2 (of 2): sample, survey, splithh, village, union, upazila, ctrl, zila, Ecosystem, incpc, inchh, incagr, .... Observation records are missing from d until this file is standardized.
 	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Livelihood Systems in Bangladesh --for each year of study and the panel households created for all the years of study. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26200"
 	group <- "survey"

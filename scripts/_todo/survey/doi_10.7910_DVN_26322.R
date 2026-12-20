@@ -16,7 +16,7 @@ Laguna Village Resurvey
 To examine how such a pattern of agrarian change has emerged through the interaction of land reform with strong population pressure and the development of new technology.  To trace the sudden surge of cottage manufacturing that occurred in the village - that increased employment opportunities for villagers and pulled significant amount of external labor into the village.
 "
 
-	issues <- "
+issues <- "
 	No coordinates. Single village: Tubuan, Pila, Laguna (location/adm2/adm1 set); georeference Tubuan manually.
 	Units of input quantities (QTYWS/QTYDS) are not documented (cost per unit of urea is ~375 pesos, which suggests 50 kg bags, but this is not stated), so no fertilizer amounts, N rates or seed rates were computed.
 	Fertilizer kind \"143\" (8 records, dry season) and \"LIQUID FERT(MRG)\" not mapped to fertilizer_type (kept in fertilizer_codes_).
@@ -28,9 +28,9 @@ To examine how such a pattern of agrarian change has emerged through the interac
 	Tenure codes (L, O, S, CLT, M, SBE.S, \"O-ovseer\", ...) kept as codes; \"NO DATA\" set to NA.
 	Unmapped: Basicinfo, Householdmember, Assets, Nonriceincome, Landholdings, rent and harvest/thresher shares, OutletWD/OutletDS (palay sales, price per cavan), CostShare, Power, Labor, Hired, Gama and credit sheets; fuel and irrigation fees in the input sheets.
 	write_files: missing longitude/latitude/geo_from_source; unknown variables production_, crop_damage_, fertilizer_codes_, herbicide_names_, insecticide_names_.
-	"
+"
 
-	notes <- "
+notes <- "
 	Purchased input costs are in PHP per hectare for unambiguously matched crop and input records.
 	1995 resurvey of Tubuan village, Pila, Laguna (Hayami & Kikuchi). Same village as doi:10.7910/DVN/26316 (1974), 26317 (1976) and 26323 (1996).
 	Records are household x season x parcel (rice area) from ProdnWS94 (wet season 1994) and ProdnDS95 (dry season 1994/95). There is no parcel number in these sheets.
@@ -38,7 +38,7 @@ To examine how such a pattern of agrarian change has emerged through the interac
 	Harvest dates are given as month and week of month (\"Oct 2nd\"); only year-month is kept. Wet season harvests in Sep-Dec are 1994, in Jan 1995; dry season harvests (Mar-May) are 1995.
 	Current inputs (CurrentWS, CurrentDS in \"Tubuan 1995_2.xls\") are listed per household and season, not per parcel. Fertilizer types and pesticide product names were attached to all parcels of the household in that season.
 	Fertilizer kinds: UREA -> urea, 14-14-14 -> NPK, 21-0-0 -> DAS, 0-0-60 -> KCl, CHICKEN MANURE -> OM_type \"poultry manure\".
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26322"
 	group <- "survey"

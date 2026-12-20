@@ -15,7 +15,7 @@ Technology, Income Distribution and Poverty in the Philippines (1996)
 The study is based on village full enumeration field surveys.  The main purpose of the study is to examine the changes in the structure of rural household income and its distribution over the past decade with primary data generated through in-depth household surveys in four villages with contrasting production environments.  This study also shed light on the changes in the poverty situation of rural households over the 1985-97 period.
 "
 
-	issues <- "
+issues <- "
 	No coordinates; villages, municipalities and provinces given. Need georeferencing.
 	Production is only used when UNIT is kg; other units (pesos, pieces, sacks, bundle, tali) give NA yield.
 	Zinc fertilizers and liquid fertilizer are not included in N/P/K; 17-0-17 (3 rows, quantity in \"bag\" with price per kg) is not used.
@@ -28,9 +28,9 @@ The study is based on village full enumeration field surveys.  The main purpose 
 	A few extreme yields on very small parcels (up to 500 t/ha) and high N rates (up to 767 kg/ha): not removed.
 	write_files: no coordinates; out of bounds yield and N_fertilizer; invalid fertilizer_type 16-20-0; NA yield/yield_part.
 	Unmapped: BASIC, HHINFO, HHCOMP, HHLOUT, ASSETS, RENTPAR, LABOR1-9 (detailed labour), CAPR, EMPINC, OTINC, BOR, INDEBT, LEND, MARKET, OPNION, CINR, NRice1-5.
-	"
+"
 
-	notes <- "
+notes <- "
 	Head age and household size come from HHINFO_96, matched by village and household number.
 	IRRI \"Technology, Income Distribution and Poverty in the Philippines\" (TIDP) resurvey, 1996 wet season - 1997 dry season, 4 villages: Tubuan (Pila, Laguna), Gabaldon (Muñoz, Nueva Ecija), Signe (Igbaras, Iloilo), Pandan (Dingle, Iloilo).
 	Codes from \"Coding Manual TIDP 92-96.DOC\" (shared with the 1992 round, doi:10.7910/DVN/26294).
@@ -70,7 +70,7 @@ The study is based on village full enumeration field surveys.  The main purpose 
 	Not processed: OTINC_96.xls: not read. sheet Sheet1 (of 2): Filename:  REMIT, ...2, ...3, ...4, ...5, ...6, ...7, Filename: OTINC_96. Observation records are missing from d until this file is standardized.
 	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Technology, Income Distribution and Poverty in the Philippines. Observation records are missing from d until this file is standardized.
 	Not processed: RENTPAR_96.xls: not read. sheet RENTPAR-96: FILENAME:  RENTPAR_96. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26295"
 	group <- "survey"

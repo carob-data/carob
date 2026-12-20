@@ -14,7 +14,7 @@ A Baseline Study of Autonomous Adaptation Against Drought Among Indonesian Rice 
 This study in general aims to look at the impacts of drought on rice production, assess risk/vulnerability, and determine adaptation strategies of rice farming households for better targeting of planned adaptation strategies. The emphasis would be on the possibility of rice varietal introduction as a planned adaptive strategy. It is guided by the following research questions:  1.	Is drought a hazard farmer's face in the study areas?  2.	What are the possible impacts of drought in the selected study areas? 3.	What factors determine household choice of adaptive and coping mechanisms during drought episodes? 4.	How is household vulnerability to drought impacts using the concept of Vulnerability to Expected Poverty (VEP) measured? 5.	What household characteristics (or types) are most vulnerable to drought impacts? Special reference will be made to gender related issues or aspects. 6.	Does adaptive or coping mechanisms including social networks and the level of social capital, reduce the vulnerability of rice farming households?
 "
 
-	issues <- "
+issues <- "
 	No coordinates. Human must georeference villages (location) within kecamatan (adm3) and kabupaten (adm2): see the code lists below. Village 1 (Sumber mulya) appears once with commune 4 (Praya Barat) and village 11 (Mantingan Tengah) once with commune 5; probably entry errors. Commune 7 \"Sumber\" is coded under district 2 (Pati); check the name (Sumber is a kecamatan of Rembang).
 	Fertilizer is household x season, not plot: N/P/K kg/ha assume equal rates on all rice plots of that season.
 	Products of unknown grade (NPK, PELANGI, NPK PELANGI, KUJANG, PUSRI, CANTIK, MAHKOTA, liquid/foliar products, ZN) give NA nutrient totals for that household-season. Phonska and SP36 contents are from product labels, not the dataset; verify.
@@ -28,9 +28,9 @@ This study in general aims to look at the impacts of drought on rice production,
 	Not processed: demography beyond head sex/age, consumption, assets, 6.2 machine use, pesticides, 6.5 gender labor, 10.1 non-rice crops, income, credit, stress, coping, perception, social capital, access, decision making.
 	fertilizer_type \"SP36\" (SP-36, 36% P2O5) is not in terminag; kept.
 	write_files: missing longitude/latitude/geo_from_source; unknown seeding_type_, percent_irrigated_; NA yield; out of bounds N_fertilizer (to 1128) and S_fertilizer, yield 50000 (tiny plot areas); duplicate records (hh 288).
-	"
+"
 
-	notes <- "
+notes <- "
 	IRRI-CESD / UPLB / ICRR baseline household survey on drought adaptation in Indonesia (Indramayu - West Java, Pati - Central Java,
 	Central Lombok - West Nusa Tenggara), 280 households, interviews 2012. Same questionnaire as the Philippine survey (doi:10.7910/DVN/26917).
 	Record = household x season x parcel x plot, from \"Section 4. Rice crops\" joined to \"Section 5. Output and disposal\".
@@ -39,7 +39,7 @@ This study in general aims to look at the impacts of drought on rice production,
 	Planting date = month/day/year from \"Section 6.1. Seed use\" (matched on hh, season, parcel, plot).
 	Fertilizer (\"Section 6.3\", f3chemical == 1): unit KW = kuintal = 100 kg (f3kgperunit is 0 for these rows); KG = 1 kg. Nutrient contents: urea 46% N; ZA = ammonium sulfate 21% N, 24% S; TSP, KCl from terminag (P 19.23%, K 49.8%); SP36 36% P2O5 (P = P2O5/2.29), 5% S; Phonska NPK 15-15-15 with 10% S (Petrokimia Gresik label, https://petrokimia-gresik.com). Fertilizer is recorded per household x season (no parcel/plot); kg were divided by the household's total rice area that season. Organic products (ORGANIC, ORGANIK, PETROGANIC, ...) are counted as organic matter, not as N/P/K.
 	Soil texture, tenure and water source from \"Section 2. Landholdings\" (household x parcel x plot).
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26916"
 	group <- "survey"

@@ -34,21 +34,21 @@ The area of focus is in 2 regions of Myanmar (see below) with a total sampling s
 
 Trained Partner Enumerators to perform Data Collection: Yezin Agricultrual Universtity (YAU)"
 
-	issues <- "
+issues <- "
 	No coordinates or admin names in the .sav files (only country). Human must georeference Ayeyarwady and Sagaing; do not geocode in-script.
 	Adoption years, area units, training details and reasons are not linked to variety records.
 	year_adoption is variety adoption year, not planting_date of the 2016 crop. Some values are 2-digit (e.g. 18).
 	c_year_adoption mixes \"years using\" and calendar years.
 	Improved_rice_varieties 1-4 is slot number, not a variety name.
 	write_files: missing latitude/longitude/geo_from_source; unknown variables variety_trait_, variety_source_, variety_adoption_year_, years_using_variety_; duplicate HH x variety slots possible.
-	"
+"
 
-	notes <- "
+notes <- "
 	IRRI MISTIR / RICE area-based farm household survey, Myanmar, crop calendar 2016, n=200 (Ayeyarwady and Sagaing).
 	SPSS modules share a structure. Improved_rice_varieties.sav is one row per household x variety slot.
 	Labelled codes converted with haven label attributes (same approach as carobiner::unlabel).
 	adoption_C_PlotSize is already hectares. Variety from adoption_my_rice_var (Myanmar list); \"Others (specify)\" uses adoption_other_variety.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/MAO1ZJ"
 	group <- "survey"

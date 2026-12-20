@@ -12,13 +12,13 @@ Replicated Data for Advanced Breeding Lines Evaluated at Niger for Aflatoxin
 Advanced Groundnut Breeding Lines Niger Aflatoxin
 "
 
-	issues <- "
+issues <- "
 	Site name and coordinates are not stated explicitly in the file or Dataverse metadata; \"SA\" in AFVT-SA.xls was inferred as ICRISAT Sahelian Center (Sadoré, Niger) where Farid Waliyar conducted groundnut aflatoxin trials — needs human confirmation.
 	Trial year is not stated in the metadata; companion file G2008.dta suggests 2008, so planting_date was left omitted pending verification.
 	Moisture basis for pod yield and haulm yield (y_residue) is not stated.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: planting_date, harvest_date, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
 	Advanced groundnut breeding lines (15 ICGV lines plus resistant check 55-437 and susceptible check JL 24; 17 entries x 3 reps) evaluated in Niger for aflatoxin contamination.
 	Sheet1 of AFVT-SA.xls contains the full 51-row table; Sheets 2-5 are empty, and G2008.dta is an identical copy of Sheet1.
@@ -26,7 +26,7 @@ Advanced Groundnut Breeding Lines Niger Aflatoxin
 	Not processed: AFVT-SA.xls, Entrées!: entry number (1-17), redundant with genotype.
 	Not processed: AFVT-SA.xls, Sheets 2-5: empty.
 	Not processed: G2008.dta: exact duplicate of AFVT-SA.xls Sheet1.
-	"
+"
 
 	uri <- "doi:10.21421/D2/DBWPC4"
 	group <- "pest_disease"

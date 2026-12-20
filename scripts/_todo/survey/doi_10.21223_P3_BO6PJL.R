@@ -13,19 +13,19 @@ Dataset for: Estudio de Base de Metodologías Participativas: “Seguimiento y E
 El presente estudio de base de la metodología Seguimiento y Evaluación Participativo (SEP) implementada por el Consorcio de Productores de Papa de la Región Central del Ecuador (CONPAPA), y da cuenta del valor inicial de los principales indicadores de alcances e impactos que se promueve con la aplicación de la metodología antes citada. CONPAPA implementa la metodología del SEP en dos proyectos que viene ejecutando en dos provincias del Ecuador, Bolívar y Tungurahua. El primero de ellos es el Proyecto 'Sistema de multiplicación de semillas de la Asociación San Francisco de Rumipampa' ejecutado en el cantón San Miguel de la provincia de Bolívar. El segundo es el Proyecto 'Producción y Comercialización de la Papa en la Asociación Señor de la Justicia de la localidad Shaushi', implementado en el cantón Quero de la provincia de Tungurahua. El número de agricultores (familias) encuestadas del Grupo Objetivo fueron de la comunidad de San Fco. de Rumipampa (30), Shaushi (26) y del Grupo Control de la comunidad de Cochabamba.
 "
 
-	issues <- "
+issues <- "
 	No coordinates. Communities need georeferencing.
 	No fertilizer rate.
 	write_files: missing carob_contributor, geo_from_source, latitude, longitude. unknown variables: household_size_, area_total_, crop_name_, crop_area_, crop_harvest_.
-	"
+"
 
-	notes <- "
+notes <- "
 	Baseline household survey of CONPAPA in Bolivar and Tungurahua, Ecuador, 2009. Country, province, canton, parish, and community are columns in the database. The province column is spelled 2Provinvia in the file.
 	10Area01 and 10CantCosec01 have no unit in the column name, so they were not converted to hectares or kg/ha. Crop is set to potato only when the first crop name contains \"papa\".
 	Not processed: Household-member blocks 8Nombre_01 through 8Educacion_13, the later crop columns 10Cultivo02 to 10Cultivo06, variety sale blocks, and the association and housing modules in 01_Database SEP CONPAPA Ecuador.xlsx.
 	Not processed: The questionnaire document and PDF.
 	Not processed: 02_Data_dictionary SEP CONPAPA Ecuador.xlsx: documentation or a codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/P3/BO6PJL"
 	group <- "survey"

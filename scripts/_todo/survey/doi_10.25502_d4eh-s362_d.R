@@ -15,16 +15,16 @@ carob_script <- function(path) {
 The West African Sahel and dry savannahs cover a large northern sector of the sub-region from Nigeria through Benin, Niger, Burkina Faso, Mali, to Senegal where natural resource limitations, especially water scarcity and land degradation, are expected to be exacerbated by climate change. The main goal of the proposed project is to introduce climate smart agricultural technologies and innovations in the Sahel and dry savannah regions of Mali and Niger that will improve rural livelihoods and food security. In the first of the two components of the project, we will use innovation platforms (IPs) to scale out exisitng technologies along the value  chain of key commodities. In Niger the delivery mechanisms that the current Norwegian project (RED/SAACC-Niger) is applying will also be adopted. In the second project component  we  will conduct research  to develop and adapt additional technological options to expand the pool from which farmers and other value chain actors get to choose from.
 "
 
-	issues <- "
+issues <- "
 	Elemental N/P/K rates set only where NPK compound is 0 (NPK grade unstated); fertilizer_amount and fertilizer_type recorded for all plots.
 	78 plots report field_size = 0 (per-ha yield/input rates left NA); 65 plots with \"Other, specify\" crop omitted.
 	529 of 4,191 plots do not match field_m.csv on (HOUSEHOLD, FieldID); field-level soil/irrigation variables are NA on unmatched rows.
 	Extreme values kept as reported: fertilizer_amount up to 4,900 kg/ha, sorghum yield 50 t/ha, and polygamous hh_size above terminag max 50.
 	hhSize == 99 replaced by male+female when those disagree (99 treated as a cap/sentinel); ~300 missing/corrupt/DMS GPS use GADM v4.1 adm2 centroids.
 	pests_and_diseases_m.csv and climate_smart_training_m.csv have broken download URLs in the repository and are ignored.
-	"
+"
 
-	notes <- "
+notes <- "
 	CSAT baseline household survey in Mali (2,217 households, 4,191 plots across 4 regions and 10 cercles); 2018 cropping season interviewed mainly Jul-Nov 2019.
 	Questionnaire PDF confirms harvest (fresh/dry) in kg/plot, plot area in ha/acre, and costs in XOF (CFA); fertilizer/seed/manure quantities are kg/plot (verified from prices ~240 XOF/kg).
 	REGION (1-4) and CERCLE (101-403) decoded 1-to-1 against GADM v4.1 Mali using household GPS (PDF region numbering differs from CSV coding).
@@ -35,7 +35,7 @@ The West African Sahel and dry savannahs cover a large northern sector of the su
 	Not processed: Adoption-awareness tables (adoption_of_improved_practices_m.csv, improved_crop_storage_technology_m.csv, other_improved_practices_m.csv).
 	Not processed: production_consumption_demand.csv, utilization_of_crop_revenue.csv, and empty household_income_m.csv.
 	Not processed: csat_iita_baseline_questionnaire_mali_niger.pdf: survey instrument used to verify units and codes.
-	"
+"
 
 	uri <- "doi:10.25502/d4eh-s362/d"
 	group <- "survey"

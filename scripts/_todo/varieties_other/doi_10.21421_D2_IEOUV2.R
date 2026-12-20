@@ -13,13 +13,13 @@ Phenotypic evaluation data of medium duration disease resistant Pigeonpea hybrid
 This database includes the research work carried out on development of medium duration disease resistant Pigeonpea hybrids trail including elite hybrids at ICRISAT Center, Patancheru (17°30'N 78°16'46E). Pigeonpea is a very important grain legume crop for food other uses in Asia and Africa. It is often cross-pollinated species with a diploid number of 2n= 2x22 and genome size of 858Mbp.  Every year 50 to 100 and above new crosses (and also CMS hybrids) will be made  evaluated in nurseries to develop new high yielding cultivars with adaptability to different climatic/agronomic zones. Based on their agronomic performance in nurseries for maturity time, branching pattern and number of branches,  pod color, pod yield and other pest and diseases tolerance characters etc, the superior progenies will be selected and advanced to further generations (to F5s). The F5 progenies selected based on preliminary/nursery data will be evaluated along with controls in replicated (twice or thrice) trials every year for further agronomic evaluation and selection. The agronomic data (days to 50% flowering and/or maturity, plant height, grain yield, grain size and color etc) of the progenies evaluated in years 2015 were presented herewith. The trial details and plot sizes were given. This data helps us to select and advance further. Finally the few best progenies among them will be evaluated in on-farm trials (OFTs) and in multi-location trials. The best performed progenies will be considered to promote/release in respective agronomic zones.
 "
 
-	issues <- "
+issues <- "
 	Trial name says disease-resistant but workbook has no disease scores; moved from pest_disease.
 	Rep 1 Total plants = Final plant stand + 8; Rep 2 totals equal Final plant stand.
 	irrigated not stated; left NA.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
 	Medium-duration disease-resistant pigeonpea hybrid trial MLT-MDDRPHT-2 (Test No 24), Patancheru 2015.
 	Gross plot 4x4x0.75 m = 12 m2; net 4x3.4x0.75 m = 10.2 m2. Yield and density use net area.
@@ -27,7 +27,7 @@ This database includes the research work carried out on development of medium du
 	Coordinates from the abstract (17°30'N, 78°16'46\"E).
 	Not processed: Entry number (1:1 with hybrid name).
 	Not processed: Total fertiles and Total steriles (redundant; all plots 100% fertile).
-	"
+"
 
 	uri <- "doi:10.21421/D2/IEOUV2"
 	group <- "varieties_other"

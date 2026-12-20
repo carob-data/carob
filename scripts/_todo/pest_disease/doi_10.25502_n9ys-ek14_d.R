@@ -15,21 +15,21 @@ Performance of Beauveria bassiana and Metarhizium anisopliae based biopesticide 
 The project aims to develop environmentally friendly management strategies to enable continued banana-plantain production in areas affected by banana bunchy top disease, by targeting the banana aphid which is the primary vector.
 "
 
-	issues <- "
+issues <- "
 	No trial locality or site name is reported; provisional country-level coverage coordinates need human georeferencing.
 	Confirm the crop (\"plantain\" vs \"banana\"; the abstract refers to \"banana-plantain production\") and verify that counted aphids are Pentalonia nigronervosa (banana aphid).
 	Spore concentration exponent was corrupted in the source CSV (\"3.2x 10?\"); related lab bioassays by the same group (Enoh et al. 2024, PLOS ONE) used 3.2 x 10^6 conidia/ml. In the source CSV this string was also filled down on Control and INSECTICIDE rows (set to NA here for those treatments).
 	Active ingredient and rate of the chemical INSECTICIDE treatment are not named.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
 	Field efficacy trial in Cameroon (2024, dry and wet seasons) evaluating 3 entomopathogenic fungal isolates (Metarhizium anisopliae MIITAC6.2.2; Beauveria bassiana BIITAC6.2.2, BIITAC10.3.3) in water or oil formulations against an untreated control and an unnamed chemical insecticide (20 replications each; 320 plots/plants).
 	Repeated weekly aphid counts per plant (initial count through week 4) are stored in the long table linked by record_id and order/week.
 	Year (2024) is the evaluation year (stored as date in the long table), not planting_date.
 	Not processed: field-assessment-2024.csv: ID (row number).
 	Not processed: data_dictionary.csv: metadata/codebook only.
-	"
+"
 
 	uri <- "doi:10.25502/n9ys-ek14/d"
 	group <- "pest_disease"

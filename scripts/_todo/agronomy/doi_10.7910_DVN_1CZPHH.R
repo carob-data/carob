@@ -17,14 +17,14 @@ N management trial
 N management trial in DSR
 "
 
-	issues <- "
+issues <- "
 	N treatments N0-N4 rates/timing and coded varieties V1/V2 are undocumented; N_fertilizer left missing.
 	Confirm whether RDM \"Date Start\"/\"Date End\" represent actual planting and harvest dates.
 	SLW unit documented as g/cm2 but values (40-70) suggest another unit; kept as recorded.
 	grain_N ranges 8.8-14.1 mg/g (some below terminag valid_min 10); kept as recorded.
 "
 
-	notes <- "
+notes <- "
 	Dry direct-seeded rice N-management trial at IRRI (2016 DS & WS; 5 N levels x 2 varieties x 4 reps); WS rep matched from DS plot layout.
 	GY t/ha x 1000 -> kg/ha; TB g/m2 x 10 -> kg/ha; PN/m2 x 10000 -> head_density /ha; HI/GFP fractions -> %; N % x 10 -> mg/g.
 	Stage-wise measurements (PI, BT, FL, FL+15, PM, MT) stored in long (growth_stage lacks DAS/dates; stage biomass stored as dmy_stage).

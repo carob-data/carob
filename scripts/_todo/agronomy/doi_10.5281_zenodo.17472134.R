@@ -29,11 +29,11 @@ Field data collection in a vineyard experiment with cover crop and tillage durin
 This dataset correponds to physiological measurements conducted in a vineyard trial with different treatments including cover crop and tillage, as well as full and deficit irrigation. Measurements include stem water potential, leaf gas exchanges, harvest and also soil water content measured with neutron probe.
 "
 
-	issues <- "
+issues <- "
 	Porometer file 2024-07-16 has 56 rows without plot remarks and was omitted to avoid misassigning plots.
 "
 
-	notes <- "
+notes <- "
 	Raimat Chardonnay vineyard trial 2024 (cover crop vs tillage x full vs deficit irrigation, 12 plots); coordinates from readme.txt.
 	Individual vine harvests, stem water potential (-bar/10 MPa), canopy geometry, FIPAR, neutron-probe soil_GWC, and LI-600 porometry in long.
 	Variety Chardonnay taken from ET4DROUGHT_IRTA_Intercepcio radiacio_2024.xls header.

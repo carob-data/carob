@@ -23,7 +23,7 @@ Survey for Assessment of Rural Socio-Economic Conditions in China (1994 - 1995)
 To examine and analyze the growth of rice production, economic inefficiency, as well as yield gaps caused by inefficiently using existing resources and technology in China
 "
 
-	issues <- "
+issues <- "
 	No coordinates. 4 villages (Fangquan, Xieleqiao, Changjiang, Fuxia), but which village is in which province (Zhejiang, Hunan, Jiangxi) is not given. Need georeferencing.
 	Area unit (mu) inferred from yields, not documented.
 	Fertilizer quantities (\"nitrogen/phosphate/potash fertilizer use (kg)\") are product amounts of unknown type, so no N/P/K rates: kept as product kg/ha (new variables).
@@ -34,9 +34,9 @@ To examine and analyze the growth of rice production, economic inefficiency, as 
 	Crop codes 10 (cash crop) and 11 (others) have no crop name (crop NA); a few non-numeric crop entries in LANDU (e.g. \"11,9\", \"M\", \"rice\", \"single\") set to NA.
 	Labour (man-days) only given for plowing, crop establishment, weeding and irrigation: not mapped.
 	Unmapped: BASIC (members), REMIT, ASSETS, INCLHG (livestock/homestead income), CFEEDS, TIMEH, LSPROB, MKTG, INCNF, BORROW, DAILYEX, MAJOREX, CHANGE, INCOME.
-	"
+"
 
-	notes <- "
+notes <- "
 	Household-head characteristics are from the household module matched by survey household ID.
 	IRRI survey of rural socio-economic conditions in 4 villages in China (Zhejiang, Hunan and Jiangxi provinces), 1994-95. Single workbook CHINA95(060624).xls with one sheet per module; codes from \"Coding Manual 1994-95.doc\".
 	Three cropping seasons: late 1994, early 1995, middle 1995 (season_label_). Rice types: japonica, indica, hybrid (rice_type_).
@@ -44,7 +44,7 @@ To examine and analyze the growth of rice production, economic inefficiency, as 
 	Area unit is not given in the manual; it is mu (1/15 ha): parcel and household rice yields are then ~420 kg/mu (6.2 t/ha), in hectares they would be 0.4 t/ha.
 	Costs are in Yuan (CNY) and converted to per ha.
 	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Survey for Assessment of Rural Socio-Economic Conditions in China. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26631"
 	group <- "survey"

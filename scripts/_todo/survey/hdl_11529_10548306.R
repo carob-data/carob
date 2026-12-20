@@ -14,14 +14,14 @@ The data were collected through the Agronomy Panel Survey (APS) and include info
 The dataset can be used to study maize production, farming practices, and agricultural productivity in northern Nigeria.
 "
 
-	issues <- "
+issues <- "
 	GPS coordinates are blurred in both files and LGA/ward/village are codes, so georeferencing is only state-level (adm1).
 	Two crop-cut rows (KT03010105, KD01010206) have likely q2 stand-count typos (2275, 3100) giving extreme plant_density; kept as reported.
 	Eighteen crop-cut hhids are duplicated in the household file and could not be linked to household management records.
 	One crop-cut plant_spacing value (230 cm) exceeds terminag max (100 cm); kept as reported.
-	"
+"
 
-	notes <- "
+notes <- "
 	TAMASA Nigeria Agronomy Panel Survey 2016 (Kaduna, Kano, Katsina): crop-cut and household focal-plot workbooks.
 	Dry grain yield (dry_yield(kg/ha)) is stored with yield_moisture = 0 (25 m2 quadrats); plant_density and cob_density = count * 400.
 	GPS coordinates are blurred (empty) and LGA/ward/village are anonymized codes; GADM 4.1 adm1 centroids are assigned.
@@ -30,7 +30,7 @@ The dataset can be used to study maize production, farming practices, and agricu
 	Not processed: Focal-plot input amount (amnd4) and seed amount (mseed3): partial single-input records with mixed Naira-cost/quantity entry errors.
 	Not processed: Crop-cut raw cob weights, 12%-moisture yield (dry yield used), raw grain moisture (avgmc), and unnamed quadrat intercrop weights.
 	Not processed: Household choice-experiment, asset, livestock, food-security, social-capital, and 2014-2015 plot-history modules.
-	"
+"
 
 	uri <- "hdl:11529/10548306"
 	group <- "survey"

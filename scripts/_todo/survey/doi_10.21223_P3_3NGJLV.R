@@ -7,13 +7,13 @@ carob_script <- function(path) {
 Datasets for: Monitoring Data for Viable Sweetpotato Technologies in Africa (VISTA)Tanzania
 "
 
-	issues <- "
+issues <- "
 	Admin names are the recorded spellings, title case, and were not matched to GADM.
 	No latitude or longitude.
 	missing variables: latitude, longitude
-	"
+"
 
-	notes <- "
+notes <- "
 	VISTA Tanzania monitoring, 2016. This script uses the decentralized vine multiplier (DVM) register. Respondent names are blank. Village code plus sheet number identifies each record.
 	Region, district, ward, and village are columns. Country is Tanzania in the geographic coverage (stored as the terminag name Tanzania).
 	Land areas are acres and are stored in hectares. Leased land employed by the multiplier is stored as farmland_rentedin. GPS columns on this file are empty.
@@ -27,7 +27,7 @@ Datasets for: Monitoring Data for Viable Sweetpotato Technologies in Africa (VIS
 	Not processed: VST4 - Training Event Register.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
 	Not processed: VST8A - CHW Group Profile.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
 	Not processed: VST8B - CHW Club Attendance.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.21223/P3/3NGJLV"
 	group <- "survey"

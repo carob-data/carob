@@ -9,17 +9,17 @@ Maize experiment with increasing rates of nitrogen to develop a calibration for 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Chiapas.
 "
 
-	issues <- "
+issues <- "
 	Three sheets (Frontera Comalapa 2012-13, Villaflores La Union 2014, Villaflores Villa Hidalgo 2017) record harvest populations of 39-66 under unit plants/m2 (giving 390,000-660,000 plants/ha; likely plants/plot or thousands/ha), kept as reported.
-	"
+"
 
-	notes <- "
+notes <- "
 	Maize N-rate trials for GreenSeeker calibration in Chiapas, Mexico; 2012 Ocozocoautla uses source DMS coordinates (west longitude), remaining sites use municipality centroids.
 	Yield is kg/ha at 14% moisture; DAP (20.1% P, N not added to treatment N), TSP (19.23% P), KCl (49.8% K) converted; zero stand kept as 0.
 	Conservation agriculture mapped to reduced tillage; NDVI stored in long table; daily weather stored in wth.
 	MISSING: harvest_date (not reported in workbooks).
 	NOT PROCESSED: map sheets, phenology notes, P rates without product name.
-	"
+"
 
 	state <- "Chiapas"
 	uri <- "hdl:11529/10548713"

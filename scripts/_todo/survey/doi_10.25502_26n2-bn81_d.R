@@ -12,15 +12,15 @@ Baseline and Needs Assessment of BATN Farmers
 British America Tobacco Nigeria Limited (BATNL) wish to mitigate their former leaf farmers from hardship and ensure a thriving and sustainable future for them. A letter from BATNL to IITA presented BATNL’s intention for 365 farmers in Oke-Ogun area of Oyo State. The plan is to support the farmers develop profitable and sustainable cassava/maize intercrop business without recourse to BAT.
 "
 
-	issues <- "
+issues <- "
 	C35 unit (tons/ha) inferred from magnitude and preferred-yield N27; questionnaire asks units of roots/plot.
 	Fertilizer bag weight (50 kg) assumed; product grades NPK20-20-10 and NPK20-10-10 kept as NPK.
 	Some GPS strings are OCR-corrupted (e.g. E003 431'); 22 Itesiwaju points fall in Akinyele GADM.
 	Comm (village) is empty; location left NA. N* preference columns are not mapped.
 	No publication DOI in the deposit.
-	"
+"
 
-	notes <- "
+notes <- "
 	BATN baseline needs assessment, Oke-Ogun, Oyo State, Nigeria (n = 352 households).
 	Questionnaire PDF maps C* = cassava, M* = maize, N* = needs; Community/Village (Comm) is empty.
 	Split into cassava and maize rows; households with both crops share hhid (N37 yes = intercrop).
@@ -33,7 +33,7 @@ British America Tobacco Nigeria Limited (BATNL) wish to mitigate their former le
 	Not processed: Chemical application charges C33/M23 (currency/plot, not /ha).
 	Not processed: Maize storage chemical M27 and insecticide age M21 (product names, not active ingredients).
 	Not processed: Empty Comm/Name columns and QID. Other Mcrop species without cassava/maize detail blocks.
-	"
+"
 
 	uri <- "doi:10.25502/26n2-bn81/d"
 	group <- "survey"

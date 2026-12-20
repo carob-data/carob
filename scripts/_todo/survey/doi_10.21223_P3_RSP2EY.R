@@ -9,18 +9,18 @@ Dataset for: Metodología Participativa Seguimiento y Evaluación Participativa 
 La metodología SEP, es una herramienta de gestión de proyectos que se aplica con el fin de contribuir a fortalecer a las organizaciones de base. Por sus características es altamente participativa, ya que permite que los beneficiarios en los distintos niveles –desde el nivel directivo hasta el de base- participen en el seguimiento y evaluación de un proyecto idea o emprendimiento colectivo. En el presente estudio el grupo objetivo del proyecto Agricultura Sostenible y Competitiva está conformado por las siguientes dos asociaciones: Asociación de Agricultores de Granada (ASOAGRA) y la Asociación Criolla Oro de Sibaté, quienes a su vez implementarán la Metodología Participativa SEP durante el proceso de implementación del proyecto, en el año 2008.
 "
 
-	issues <- "
+issues <- "
 	No coordinates. Production quantities in the later questions are not mapped because the unit is not taken from a dictionary row here.
 	write_files: missing carob_contributor, latitude, longitude.
-	"
+"
 
-	notes <- "
+notes <- "
 	Participatory monitoring baseline for papa criolla growers, Colombia, 2008. Country, department, municipality, and vereda are columns (1Pais, 2Departam, 3Municipio, 4Vereda). Names stored in capitals are written in title case, so COLOMBIA is Colombia.
 	Person names and household-member rosters are not copied. The study crop is potato.
 	Not processed: Household member names, ages, and occupations.
 	Not processed: Input, price, and production modules. Their units are not applied in this table.
 	Not processed: 02_Data dictionary_SEP_Colombia.xlsx: documentation or a codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/P3/RSP2EY"
 	group <- "survey"

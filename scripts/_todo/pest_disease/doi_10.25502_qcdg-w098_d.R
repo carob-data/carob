@@ -19,15 +19,15 @@ BBTD containment by phytosanitation of infected plants in Cameroon
 Banana and plantain (Musa spp.) contribute to livelihood and income in Central Africa, they are amongst,the most important food crops. BBTDwere first reported in Cameroon in 2009, Under the BBTV Alliance for banana bunchy top disease control in Africa, works were done on (1) characterization of banana farming system in BBTD affected area, (2) assessment of disease effect on farm, (3) Evaluation of the reduction in BBTD incidence after rouging and subsequent follow up visits (4) assessment of the effect of farming system on phytosanitation of BBTV infected mats and implication on BBTD management in smallholder farms in three locations in BBTD endemic area of South Cameroon.This work showed that, three sources of seeds; existing fields, buying from neighbor fields or village, and Extension service were identified with existing field as the main source of plantain seeds without any insurance of phytosanitary quality. The most frequent or popular varieties are AAB plantains Ebang, Essong and Elat, all susceptible to BBTD. Three type of farms were identified during this work; household, fallow and forest farms. BBTD incidence is greater in Mengama than Abang Minko’o and Nlono; The reinfection rate was progressively slow down with the increase of number of follow-up visit, while the lowest reinfection rate was obtained in the forest farms in low BBTD pressure area. In general, phytosanitation has contributed to reduce BBTD incidence in all the three locations and types of fields. Reduction in BBTD incidence achieved but 100% reduction was limited to fewer fields Reduction in BBTD incidence easily achieved in low disease pressure area. Frequent follow-up visits are needed for phytosanitation to be effective for BBTD control in Cameroon.
 "
 
-	issues <- "
+issues <- "
 	The dataset abstract describes BBTD containment by phytosanitation, but the uploaded CSV files contain only aphid counts on host plants within/around fields and a quadrat host-plant inventory (no BBTD incidence, roguing dates, or yield).
 	In aphid-around-field.csv, 39 rows have an empty Host_plant (38 have all aphid counts NA, likely no host plant present at that distance; ID 1 has Total_aphids = 0).
 	In aphid-within-field.csv, rows 296 and 297 (Abang Minko'o, Field 6, Costus afer) appear to have swapped total_aphids vs apterous_aphids (row 296: apterous = 0, alate = 0, total = 3; row 297: apterous = 3, alate = 0, total = 0); kept as recorded.
 	Aphid species is not named in the files (a companion IITA study notes Pentalonia nigronervosa on Musa and Pentalonia caladii on alternative hosts); stored as \"aphid\".
 	Quadrat area is not given in host-plant-inventory.csv, so counts cannot be converted to plant density per ha.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_moisture, yield_part, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date (not applicable to this aphid and host-plant survey)
 	Survey of aphids on cultivated and wild host plants within and around plantain fields in three localities of Vallée-du-Ntem, Sud, Cameroon (Mengama, Abang Minko'o, Nlono; 2017-2018), plus a 2017 quadrat host-plant inventory.
 	Musa sp is mapped to plantain, Xanthosoma spp. to tannia, and Carica papaya to papaya; wild alternative hosts remain in host_plant with crop = NA.
@@ -36,7 +36,7 @@ Banana and plantain (Musa spp.) contribute to livelihood and income in Central A
 	Not processed: aphid-around-field.csv: \"Percent alates\" (entirely empty).
 	Not processed: aphid-within-field.csv: percent_alates (redundant ratio 100 * alate_aphids / total_aphids).
 	Not processed: data_dictionary.csv: codebook only.
-	"
+"
 
 	uri <- "doi:10.25502/qcdg-w098/d"
 	group <- "pest_disease"

@@ -12,12 +12,12 @@ Wheat Blast Data for four CIMMYT wheat nurseries during the 2024 cropping cycle
 Wheat head blast index (%) data for four CIMMYT nurseries (15HLBSN, 15HZAN, 41SAWSN, and 56IBWSN) is presented. Field trials took place in Quirusillas and Okinawa (Bolivia) and Jashore (Bangladesh) during the 2024 cycles. Two sowings were made in each location/cycle except for Quirusillas where only one sowing was made.
 "
 
-	issues <- "
+issues <- "
 	Coordinates not in the data; Jashore, Okinawa Uno, Quirusillas georeferenced from site names.
 	15HZAN_WB.csv reports 2023 sowings though the dataset title specifies the 2024 cycle.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_moisture, irrigated, K_fertilizer, N_fertilizer, P_fertilizer, harvest_date.
 	Wheat head blast index (%) for four CIMMYT nurseries (15HLBSN, 15HZAN, 41SAWSN, 56IBWSN) at Quirusillas and Okinawa (Bolivia) and Jashore (Bangladesh), 2023-2024.
 	Head blast index (0-100%, incidence x severity / 100) stored as disease_severity with disease = \"blast severity\" and severity_scale = \"0-100%\"; 0 is a recorded score.
@@ -25,7 +25,7 @@ Wheat head blast index (%) data for four CIMMYT nurseries (15HLBSN, 15HZAN, 41SA
 	Not processed: Data Dictionary_Template_XHe.xlsx: empty dictionary template.
 	Not processed: Cid, Sid in each *_WB.csv: internal CIMMYT identifiers (GID kept in variety_code).
 	Not processed: Trailing blank columns in 15HZAN_WB.csv.
-	"
+"
 
 	uri <- "doi:10.71682/10549333"
 	group <- "pest_disease"

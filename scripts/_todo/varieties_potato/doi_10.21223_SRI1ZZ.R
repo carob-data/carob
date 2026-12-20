@@ -9,17 +9,17 @@ Dataset for: 100 promising diploid clones from biofortification cycle III select
 Summary of selected genotypes from cycle III bio-fortified genotypes at Holetta/Ethiopia  during 2015 irrigation season. Based on Fe-Zn content 40 clones were selected, of which 5 were also comparatively high yielding
 "
 
-	issues <- "
+issues <- "
 	No plot area or plant density is reported, so yield in kg/ha cannot be computed from per-plot TTWP/MTWP in sheet Yield (TTYA is empty); no fertilizer rates reported.
 	Begin_date in Minimal is Excel serial 42250 (2015-09-03), after End_date (2015-07-15); omitted as planting_date.
-	"
+"
 
-	notes <- "
+notes <- "
 	FeDW, ZnDw (mg/kg DW -> mg/g DW), and DM are accession-level mineral measurements (63 clones) from 4029_2015_Minerals.xlsx, joined with pedigree and population from Material_list.
 	Coordinates and elevation are from sheet Minimal of 4029_PTYield2015_Hole_Harvesting_parameters.xlsx.
 	Not processed: 4029_PTYield2015_Hole_Harvesting_parameters.xlsx (Yield): per-plot/per-plant weights (TTWP, MTWP, TTWPL, MTWPL) and counts (NTP, NPH, NMTP, TNTP, size classes, insect counts) dropped because plot area is absent.
 	Not processed: 4029_DataDictionary_ElementDescription.xlsx, 4029_DataDictionary_UniqueIdentifier.xlsx: codebooks.
-	"
+"
 
 	uri <- "doi:10.21223/SRI1ZZ"
 	group <- "varieties_potato"

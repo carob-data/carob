@@ -13,13 +13,13 @@ Dataset for: Homa Bay preschooler caregiver Survey-data
 Background: Persistent prevalence of high malnutrition in poor households in developing countries calls for enhancement of cost-effective nutrition interventions among the vulnerable groups. One responsive way is to promote regular consumption of home-grown biofortified foods, particularly in the micronutrient-deficient groups. Previous nutrition interventions have targeted adults with behavior change education, but have rarely explored the potential of nutrition education of preschoolers as change agents. Objectives: This study sought to assess the effect of nutrition education targeting preschool children and their caregivers on their consumption of vitamin A–biofortified orange-fleshed sweetpotato (OFSP) in rural farm households in Homa Bay County, Kenya. Methods: A total of 431 preschooler-caregiver pairs from 15 village-level clusters were recruited into a randomized controlled trial. The sample was randomized into 1 control (3 villages) and 3 treatment groups (4 villages each). Treatments involved channeling nutrition education to preschoolers through their learning materials (preschooler treatment); the caregivers through their mobile phones (caregiver treatment); and to both preschoolers and their caregivers simultaneously (integrated treatment). Baseline and follow-up household-level surveys were conducted with the caregivers, and consumption data were collected from the preschoolers using a child dietary diversity register. Class teachers sought 24-h consumption recalls of the preschoolers for 19 consecutive schooldays. Results: The results of a zero-inflated Poisson regression showed that the phone-mediated and multichanneled nutrition education approaches significantly increased the number of days of OFSP consumption. The integrated nutrition education approach significantly increased the preschoolers' likelihood to consume OFSP, number of OFSP consumption days, and likelihood to consume it more than once per week by 11%, 77%, and 20%, respectively. Conclusions: Nutrition education through OFSP-branded preschoolers' learning materials and phone-mediated messages provides effective nudges to the caregivers to feed their preschoolers regularly with OFSP. This could have implications for realizing sustainable nutrition programs in biofortified crop-growing areas.
 "
 
-	issues <- "
+issues <- "
 	Coordinates are the Homa Bay county centroid. Village (center_) and subcounty names are not adm units and were not geocoded separately.
 	No kg/ha yield and no fertilizer rate.
 	write_files: missing carob_contributor. unknown variables: center_, subcounty_, study_group_, grew_ofsp_, sale_quantity_, sale_units_, sale_price_.
-	"
+"
 
-	notes <- "
+notes <- "
 	Caregiver survey in Homa Bay County, Kenya. County and country are named in the description. The subcounty is scounty_name.
 	study_grp is the randomized arm. quantity, units, and price are OFSP sales, not field yield. Names of children, caregivers, and enumerators were not copied.
 	Not processed: Coordonne_es_GPS_Adamaoua csv: columns X and Y are decimal degrees, and the file has no country column. The dataset description does not name that survey, so the points were not given a country.
@@ -29,7 +29,7 @@ Background: Persistent prevalence of high malnutrition in poor households in dev
 	Not processed: DATA_ADAMAOUA (Dataset_from_Baseline_survey).sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
 	Not processed: DATA_ADAMAOUA_PG (Dataset_from_Baseline_survey).sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
 	Not processed: DATA_ADAMAOUA_TECH (Dataset_from_Baseline_survey).sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.21223/KJY3XI"
 	group <- "survey"

@@ -16,15 +16,15 @@ While there is evidence that the number of farmers engaged in commercial maize p
 The objectives of this study are: (1) current maize growing practices, (2) marketing practices and profitability of maize production, and (3) livelihood impacts of commercial maize production in a remote tribal area of Odisha.
 "
 
-	issues <- "
+issues <- "
 	Rows with land unit Mana lack area and per-ha rates because Mana varies locally in Odisha.
 	On dual-harvest plots (dry grain and green cobs), yield covers only dry grain; green_cob_yield holds cobs.
 	Nine plots applied NPK of unspecified grade; elemental N, P, and K are set to NA for those plots.
 	Three plots applied zinc sulfate of unspecified hydrate form; Zn_fertilizer is NA for those plots.
 	Five corrupt GPS altitudes (<50 m in Mayurbhanj plateau) and one Andhra Pradesh GPS point were set to NA.
-	"
+"
 
-	notes <- "
+notes <- "
 	Household and focal-plot maize survey in Mayurbhanj, Odisha, India (Kharif 2015-2017, CSISA).
 	WheatPlot.dta stores the Kharif 2017 focal maize plot module (recycled wheat questionnaire template).
 	Acre = 0.4046863 ha, decimal = 1/100 acre, guntha = 1/40 acre; Mana is unconverted (undefined locally).
@@ -33,7 +33,7 @@ The objectives of this study are: (1) current maize growing practices, (2) marke
 	Not processed: WheatPlot.dta organic manure amounts recorded in bullock/tractor carts (no weight conversion) and shelling/drying details.
 	Not processed: Non-maize plot modules, maize marketing transactions, food/fuel consumption, non-farm income, credit, assets, and ZT opinions.
 	Not processed: Comments.dta, InfoSources.dta, SocialCap.dta, ServiceAvailable.dta, Machinery.dta, Things.dta, ImprovedWheat.dta, ZTW_Use.dta, ZT_SP_Details.dta, MaizeMkt.dta, Ag_Income_Source.dta, First_NonFarm_Income.dta, Second_NonFarm_Income.dta, Credit.dta, Durable_Cons.dta, *_FoodFuel_Cons.dta, Non_HH_Family - Blurred.dta.
-	"
+"
 
 	uri <- "hdl:11529/10548161"
 	group <- "survey"

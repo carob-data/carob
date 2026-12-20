@@ -14,11 +14,11 @@ Impact of nitrogen split application on wheat grain yield and protein content in
 Research on the effect of split nitrogen application on wheat grain yield and quality under conservation agriculture. The study was conducted during the 2016-2017 and 2017-2018 fall-winter cycles in the Bajío region of Guanajuato.
 "
 
-	issues <- "
+issues <- "
 	Sheet \"Introducción\" labels both spad 1 and spad 2 as 65 DAS (likely typo); kept as order 1 (DAP = 65) and order 2.
 "
 
-	notes <- "
+notes <- "
 	Split-N strong-gluten wheat split-plot RCBD trials at Irapuato and Pénjamo, Guanajuato (2016-2018; 3 m2 harvest area).
 	Bio t/ha x 1000 -> y_total kg/ha; spikes/m2 x 10000 -> head_density /ha; SPAD readings preserved in long.
 	Optical-sensor treatment 5 N totals and split counts taken from sheet \"Datos sensor\" by location, variety, and harvest year.

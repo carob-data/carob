@@ -9,12 +9,12 @@ Dataset for: Baseline Survey: The Sustained Diet Quality Improvement by Fortific
 The QDBH project is being implemented by the International Potato Center (CIP) and partners in the Southern Nations, Nationalities and Peoples’ Region (SNNPR) in Southern Ethiopia. The project tests new OFSP varieties and nutrition training approaches using three treatments: full (Healthy Baby Toolkit, training, and OFSP planting stock), partial (training and OFSP planting stock), and control. Treatments are organized by kebeles.
 "
 
-	issues <- "
+issues <- "
 	No coordinates in the released module. Kebele (admin3) is a code with no value list in the dictionary. Wonega is the dictionary spelling.
 	missing variables: latitude, longitude
-	"
+"
 
-	notes <- "
+notes <- "
 	QDBH baseline household module, SNNPR, Ethiopia. Module 1 has 1451 interview numbers. Sampling is described as stratified random sampling by kebele.
 	Woreda codes in the CSPro dictionary are 1 Chuko, 2 Dilla, and 3 Wonega. Sex is the head's status: 1 man, and 2, 3, or 4 a woman head. Education codes are the school grades in that dictionary.
 	The longitude, latitude, and elevation columns in Module 1 are empty in both the dta and the sav. The interview year column is 2010 for every row, while the deposit dates the survey to November-December 2017, so the date parts are not used.
@@ -46,7 +46,7 @@ The QDBH project is being implemented by the International Potato Center (CIP) a
 	Not processed: Module 8 - Consumption of Vitamin A Rich Foods.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
 	Not processed: Module 9 - Consumption of SP and OFSP.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
 	Not processed: Module 9 - Consumption of SP and OFSP.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.21223/P3/HBCVUN"
 	group <- "survey"

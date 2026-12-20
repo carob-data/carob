@@ -9,13 +9,13 @@ Maize experiment with increasing rates of nitrogen to develop a calibration for 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Tlaxcala.
 "
 
-	notes <- "
+notes <- "
 	Maize N-rate trials for GreenSeeker calibration in Tlaxcala, Mexico; approximate municipality centroids imputed.
 	Yield is kg/ha at 14% moisture; some plots have blank yield in raw sheets; TSP, SSP, DAP, and KCl converted to elemental P and K.
 	Huamantla preplant irrigation date parsed alongside \"irrigation tip\" note; NDVI readings stored in long table.
 	MISSING: harvest_date (not reported in workbooks).
 	NOT PROCESSED: map sheet, Wheather sheet (no weather data parsed), phenology stage names.
-	"
+"
 
 	uri <- "hdl:11529/10548715"
 	group <- "agronomy"

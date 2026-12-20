@@ -13,18 +13,18 @@ Dataset for: Data production of seed from cuttings 2019
 Data production of seed from cuttings 2019.  This estudy was evaluated  in 9 districts of Uganda (Bugizardi, Kabale, Kanungu, Kapchorwa, Kazardi, Kisoro, Kween, Mbale and Rubanda ) in two varieties (Kachpot1  and Victoria).
 "
 
-	issues <- "
+issues <- "
 	33 villages share 7 district centroids (causing duplicate coordinates: fewer coordinates than locations); village-level geocoding is needed.
 	Source sheet does not name the crop explicitly (inferred as potato from tubers of Kachpot 1 and Victoria).
 	No fertilizer, irrigation, or bed area information (bed area implied by weight / Tons/ha varies 0.2-17.8 m2).
-	"
+"
 
-	notes <- "
+notes <- "
 	KaZARDI and BugiZARDI appear in the source District column; they are mapped to location (\"Kachwekano ZARDI\" in Kabale, \"Buginyanya ZARDI\" in Bulambuli).
 	Sex \"Research\" is set to NA; Individual seed businesses are on-farm, Government plots are off-farm.
 	Not processed: Sheet1..Sheet4 and Sheet8: pivot summaries of RAC 2019A.
 	Not processed: RAC 2019A: per-bed cutting counts (# cuttings planted/harvested) and per-bed size-class tuber counts/weights (no bed area column to normalize to per-ha); average per-plant counts/weights, Off Type, rows in a bed, and supplier.
-	"
+"
 
 	uri <- "doi:10.21223/NHADZO"
 	group <- "varieties_potato"

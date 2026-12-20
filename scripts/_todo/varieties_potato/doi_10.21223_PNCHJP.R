@@ -33,16 +33,16 @@ Evaluation of abiotic stress tolerance in advance potato clones of the lowland t
 3) Arequipa, Santa Rita de Siguas - 2022. A field trial of 676  potato genotypes, among 522 LVTR C7 genotypes, 13 LTVR C5 genotypes; 67 LTVR C6 genotypes; 31 LDM genotypes; 26 LTLB genotypes and 17 varieties, were planted using a row and column design at Arequipa Majes during the months of December 2022 to February 2023. Two irrigation treatments were applied: normal irrigation (NI) and deficit Irrigation (DI)).
 "
 
-	issues <- "
+issues <- "
 	La Molina 2020 fertilization rates contradict between sheets: Fertilization All Exp specifies 180-100-160 kg/ha N-P2O5-K2O (200 kg DAP, 245.33 kg K, 141.82 + 250.91 kg AN across 9200 m2), whereas Crop_management RN/DI lists 260 kg DAP, 245.33 kg KCl, 181.42 kg AN at planting and 52.85 kg AN at hilling; N_fertilizer, P_fertilizer, and K_fertilizer are left NA for La Molina 2020.
 	Majes 2018 and Majes 2022 fertilizer sheets mislabel DAP (18-46-0) as \"Super Fosfato triple de calcio\" and use net plot areas excluding end-spacings (0.81 vs 1.08 m2 in 2018; 1.35 vs 1.62 m2 in 2022); nominal 180-180-160 kg/ha N-P2O5-K2O rates are recorded.
 	Majes 2022 Weather_data_NI anemometer reads 0.0 for all 4085 records (set to NA for wspd and wgst); Weather_data_DI soil sensors drop to -0.33 and -74.6 C (soil sensor columns not processed).
 	Majes 2022 Enmiendas_Compost-Majes sheet (80 plots, 5 varieties x 4 treatments T0-T3 x 2 irrigation regimes) lacks definitions for T0-T3 compost doses and is not processed.
 	Unstandardized pesticide active ingredients kept in product columns: thiocyclam (La Molina 2020), lufenuron and profenofos (Majes 2022).
 	Out-of-bounds values kept as recorded: plant_density = 0 and stem_density = 0 on plots with zero emergence/harvest, 13 Majes 2018 plots with yield_moisture > 90% (up to 92.5%), and 21 Majes 2018 plots with fwy_total > 100 t/ha (up to 130.4 t/ha).
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: La Molina 2020: soil analysis, weather data, irrigation dates/counts (Cronograma sheets contain copy-pasted 2018 serial dates), and unambiguous NPK fertilizer rates.
 	Missing: Majes 2018: irrigation method, irrigation dates separated by NI vs DI, and pesticide records.
 	doi:10.21223/HZTMZI is a duplicate subset of this dataset; 01_LTVR_Majes_2022_Cycle 7.xlsx is also duplicated verbatim in doi:10.21223/S3RGSI and is processed only here.
@@ -56,7 +56,7 @@ Evaluation of abiotic stress tolerance in advance potato clones of the lowland t
 	Not processed: La Molina 2020: Croquis, Cronograma NI/DI (copy-pasted 2018 dates), LTVR_GS, Nueva Lista, Almacen, duplicate TNTP column, TNPL_Lab Calidad, TNTPL1, per-plant/derived columns.
 	Not processed: Majes 2022: Fieldbook NI/DI (subsets of Original RN/DI), Enmiendas_Compost-Majes (80-plot compost sub-trial with undefined T0-T3), Humedad del Suelo (field/rep-level gravimetric soil moisture across 18 NI/DI dates and 14 compost dates, not plot-level), Compost100_PS column in Soil_analysis, soluble soil ions (mEq/L), Cronogra NI-DI (used for irrigation dates), layout/seed-stock/selection sheets, and per-plant/derived/observation columns.
 	Not processed: Weather sheets: HOBO PAR (umol/m2/s with 1.2 dark baseline), WCONT1..2, TSOIL1..2 (depths undocumented; sensor removal/fault values).
-	"
+"
 
 	uri <- "doi:10.21223/PNCHJP"
 	group <- "varieties_potato"

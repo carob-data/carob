@@ -18,12 +18,12 @@ Dataset for: Agro-morphological Evaluation of Quinoa Germplasm from the Cusco Qu
 Twenty-five quinoa accessions belonging to the Cusco Quinoa Collection (QC), native to the inter-Andean valleys, obtained from the Germplasm Bank of the Andean Crops Research Center (CICA), Faculty of Agricultural Sciences, National University of San Antonio Abad of Cusco (FCA-UNSAAC), were used to conduct a field trial under a randomized complete block design with four replications, resulting in a total of 100 experimental units evenly distributed across four blocks. For each experimental unit, 10 plants were randomly selected from the central row, excluding those located at the borders and row ends. The selected plants were properly labeled at the middle third of the stem, and several phenotypic (agro-morphological) traits, including panicle diameter, panicle density, plant height, number of primary branches, among others, were evaluated according to the descriptors proposed by Bioversity International et al. (2013), Descriptors for Quinoa and Wild Relatives.
 "
 
-	issues <- "
+issues <- "
 	Coordinates are approximate for UNSAAC, Cusco (geo_from_source = FALSE).
 	No planting calendar date, fertilizer, or irrigation statement.
-	"
+"
 
-	notes <- "
+notes <- "
 	Quinoa germplasm trial (25 accessions) at UNSAAC/CICA, Cusco; RCBD with 4 blocks; 10 plants measured per plot (1000 plant rows kept).
 	data_organization kept as CIP (UNSAAC not in terminag organization values).
 	SY is t/ha (dictionary); TSW is g/1000 seeds (dictionary) but 998/1000 values are 2123-6035 (mg scale) and are divided by 1000.
@@ -31,7 +31,7 @@ Twenty-five quinoa accessions belonging to the Cusco Quinoa Collection (QC), nat
 	SPAD at 98 and 123 DAP stored in long.
 	Missing: planting_date, harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture.
 	Not processed: 02_Data_dictionary_Agro-morphological.xlsx: codebook only.
-	"
+"
 
 	uri <- "doi:10.21223/P3/STJM66"
 	group <- "varieties_other"

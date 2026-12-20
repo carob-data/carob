@@ -19,20 +19,20 @@ Dataset for: Farmers' perception on late blight in Peruvian highlands - Ulcumayo
 A questionnaire with 25 questions, many with multiple answers, was used in the village of Ulcumayo (Junin) in the Central Peruvian highlands to learn more about the perceptions of farmers regarding potato production with particular emphasis on management practices for the disease late blight (LB), caused by the oomycete, Phytophthora infestans.
 "
 
-	issues <- "
+issues <- "
 	The dictionary formula for Difyield does not match its description. The column is kept as recorded.
 	Pest and spray-timing columns are the numeric codes in the file.
 	Some GPS cells are empty. Some data-number cells are empty; those rows use rowN as hhid.
 	write_files: missing carob_contributor. unknown variables are the questionnaire columns in NEW VARIABLES (farmer_age_, education_, cause_rain_, fungicide_humid_, and the code, cultivar, dose, and bag-count columns). NA detected: latitude, longitude.
-	"
+"
 
-	notes <- "
+notes <- "
 	Farmer survey in Ulcumayo, Junin, Peru. Same questionnaire as the Paucartambo survey. Coordinates in the file are degrees, minutes and seconds (S and W) and were converted to decimal degrees.
 	Potyield and Lbyield are counts of 70 kg bags, not kg/ha. Plot area is not in the file, so they were not converted.
 	The farmer-name column was not copied. hhid is the data number.
 	Not processed: Farmer name was not copied.
 	Not processed: 02_DataDictionary_Ulcumayo (1).xlsx: documentation or a codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/ZGHXVU"
 	group <- "survey"

@@ -13,17 +13,17 @@ Dataset for: Decentralised seed multiplier gross margin data
 This study was conducted during the years of 2016, 2017 and 2018 in the countries of  Nandi, Uasin Gishu, Elgeyo Marakwet and Meru.   Here economic aspects of potato production were evaluated as the value of production by yield.
 "
 
-	issues <- "
+issues <- "
 	County centroids from gazetteer (geo_from_source = FALSE); no variety, fertilizer, or irrigation reported, and 3 rows lack yield.
-	"
+"
 
-	notes <- "
+notes <- "
 	Source column \"country\" holds Kenyan county names (mapped to adm1); gender \"A\" (joint M/F per dictionary) is set to NA in sex.
 	Season mixes LR/SR codes and month ranges; planting_date and harvest_date are parsed where month ranges appear, and raw strings kept in season_code_.
 	Seed rate (total_seed_planted_kg / field_size), variable_cost (ic_ksh_total_recurrent_cash_input_costs / field_size), net_benefit (gross_margin_per_ha_ksh), and crop_price (ware_selling_price_kg) are in KES.
 	Not processed: Redundant USD conversions, raw production/sales kg totals (derivable from yield/area), seed retention quantities, and percent seed.
 	Not processed: 16940_data_dictionary.xlsx: codebook.
-	"
+"
 
 	uri <- "doi:10.21223/ZTO9TF"
 	group <- "varieties_potato"

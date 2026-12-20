@@ -16,20 +16,20 @@ Dataset for: Use of faba bean as trap crop on potato crop protection
 Habitat manipulation by trap crops establishes a management component which allows to decrease insect pressure in main crop reducing the requirement of chemical pesticides. In the central coast of Peru, leafminer is one of the major biotic constraints in the production of potato (Solanum tuberosum L.), representing the harmfulest pest. Because of there is no information on the use of trap crop on potato crop protection in our conditions, the following research is to assess the effectiveness of faba bean (Vicia faba L.) around potato crop to control leafminer Liriomyza huidobrensis under field conditions. The research was conducted using an experimental randomized block design with six treatments and three replications. The activity of the leafminer (adults/trap, feeding and oviposition stings) was higher in trap crop than potato plots, displaying bean crop is attractive to adults of that specie.
 "
 
-	issues <- "
+issues <- "
 	Dataverse accessToSources \"-76.4, -12.083333\" is a longitude typo; CIP/UNALM La Molina coords used with geo_from_source = FALSE.
 	Adult yellow sticky trap counts (tramp1-tramp10) are exact multiples of 16/3 (likely scaled); kept as recorded in adult_trap_count.
 	Full methods (variety, insecticide a.i., fertilizer, irrigation, yield) are in Caytuiro 2015 thesis (hdl:20.500.12996/1414), not in raw files.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_moisture, yield_part, harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
 	Field experiment at La Molina, Lima, Peru: faba bean trap-crop strips vs Liriomyza huidobrensis on potato (RCBD, 6 treatments x 3 reps).
 	Evaluation dates and DAP recovered from summary block below row 162 of Larval Infestation sheet (planting 2009-07-08).
 	Weekly larvae and feeding punctures (9 leaflets x 12 weeks) and sticky-trap adults (weeks 1-10) stored in long.
 	Not processed: Variables sheet (definitions).
 	Not processed: Summary blocks below row 162 on Larval Infestation (per-plot sums and treatment means; dates/DAP extracted from rows 165 and 194).
-	"
+"
 
 	uri <- "doi:10.21223/P3/OX1RXM"
 	group <- "pest_disease"

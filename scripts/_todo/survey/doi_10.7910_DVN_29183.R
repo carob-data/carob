@@ -17,7 +17,7 @@ carob_script <- function(path) {
 
 The Laguna Loop survey is a farm household level data set collected by the IRRI - Agricultural Economics Department prior to the introduction of the high yielding varieties of rice. This initial survey refers to 1965 dry season - data that provided excellent benchmark information from rice farming respondents. The study was based upon a survey in which information was obtained regarding farm practices and costs and returns and other associated data related to rice production. The subsequent surveys have been taken every two to four years to note the pattern of adoption of the high yielding varieties, paddy yield, prices, various farming inputs, labor use, land tenure arrangement and the changes that have occurred in farming practices and costs and returns that have occurred overtime. These data are extremely useful historical records of the changes that have occurred during the four decades, the dynamic period of Philippine rice production. The sample farms are selected from the six municipalities in Laguna province - namely: Calauan, Bay, Calamba, Cabuyao, Sta. Rosa and Binan . In the later years - some of the farmers discontinue farming because their rice farms were converted into industrial and residential purpose. Hence, there was a reduction in the number of respondents per year or per season in the later years. Generally, the focal objective of this study is to track the changes in the farmer's rice technology, cultural practices, land tenure, mechanization, and labor practices that occurred during the survey period from 1965 to 2008. A number of publications, research papers, reports, and vast collections of Masters and Dissertations theses have already been published that utilized this very exhaustive panel data sets."
 
-	issues <- "
+issues <- "
 	No coordinates, and no municipality/barangay per household. The sample covers six Laguna municipalities (Calauan, Bay, Calamba, Cabuyao, Sta. Rosa, Binan), but they are not on the records. Longitude/latitude are the GADM point-radius centroid of Laguna province.
 	QTYSEED unit is not given in the coding manual; treated as kg (values are often multiples of a cavan). Verify.
 	The meaning of the dry-season YEAR label differs between rounds (planting year in 2007-08, harvest year in 1995), so dry-season text dates without a year are not parsed.
@@ -32,9 +32,9 @@ The Laguna Loop survey is a farm household level data set collected by the IRRI 
 	Hninfo covers only 1966 WS; household head sex/age/size are attached to both seasons by HHCODE.
 	Fallow parcels (crop 'none') are kept for their parcel data; yield is NA for them.
 	write_files: new variables; invalid previous_crop '410'; invalid fertilizer_type AMMOPHOS, GERMANY, NO NAME; NA in yield/yield_part (fallow).
-	"
+"
 
-	notes <- "
+notes <- "
 	Costs are in PHP per hectare. Labour is in person-days per hectare.
 	Budget joins require a unique parcel and matching reported area. Unmatched totals are missing.
 	IRRI SSD Laguna Loop Survey, 1965 dry season and 1966 wet season (Laguna province, Philippines). One record per household x season x parcel of the Production sheet (347 records).
@@ -46,7 +46,7 @@ The Laguna Loop survey is a farm household level data set collected by the IRRI 
 	Seeds METHOD (dapog/wetbed/drybed are nursery types of transplanted rice) -> planting_method; QTYSEED / FSIZE -> seed_rate.
 	The Seeds sheet title says 1999-2000 but its records are 1965 DS and 1966 WS.
 	Not processed: Laguna Loop Survey_ Coding Manual.xlsx: not read. sheet HH Info (of 9): SEASON, Season. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/29183"
 	group <- "survey"

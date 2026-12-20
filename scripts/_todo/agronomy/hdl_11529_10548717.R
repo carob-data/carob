@@ -9,18 +9,18 @@ Maize experiment with increasing rates of nitrogen to develop a calibration for 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Jalisco.
 "
 
-	issues <- "
+issues <- "
 	Talpa de Allende and Mascota 2015 include N rates up to 625 kg/ha (kept as reported).
-	"
+"
 
-	notes <- "
+notes <- "
 	Maize N-rate trials for GreenSeeker calibration in Jalisco, Mexico (2012-21); approximate municipality centroids imputed.
 	Yield is kg/ha at 14% moisture; TSP (19.23% P), SSP (8.74% P), DAP (20.1% P, N not added to treatment N), and KCl (49.8% K) converted across all Variable Description site blocks; dash stored as 0.
 	Rain fed entries stored as irrigated = FALSE; harvest population below 100 treated as plants/m2.
 	One invalid NDVI value of 80 at Zapotlan del Rey dropped; daily temperatures stored in wth.
 	MISSING: harvest_date (not reported in workbooks).
 	NOT PROCESSED: map sheets and phenology stage dates in Variable Description.
-	"
+"
 
 	uri <- "hdl:11529/10548717"
 	group <- "agronomy"

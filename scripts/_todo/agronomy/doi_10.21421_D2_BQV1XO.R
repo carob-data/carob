@@ -13,12 +13,12 @@ Multi-year assessment of Groundnut reference collection in field conditions (wat
 Yield and agronomic trait assessment
 "
 
-	issues <- "
+issues <- "
 	Sheet suffix HT is undefined in the workbook (kept in trial_id).
 	Suspected raw-data anomalies kept as reported: negative pod (-3 g/m2) and 9 negative haulm weights in SC 2008, plant_density 3,882,500 plants/ha (ICG 928 WS 09-10), shelling ~100%, and WW-SC 2009 pod weights up to 12.3 t/ha.
 "
 
-	notes <- "
+notes <- "
 	Multi-year groundnut reference-collection trials (WW/WS, 2008-2013) at ICRISAT Patancheru (non-SC sheets) and Sadore, Niger (SC sheets).
 	Assigned station coordinates for Patancheru (17.511, 78.275) and Sadore (13.237, 2.281; geo_from_source = FALSE, geo_uncertainty = 2000 m).
 	Pod and haulm g/m2 * 10 -> kg/ha (DW sheets to dmy_residue/yield_moisture = 0, others to fwy_residue); skipped old-wrong/2m2 columns; ~590 NA pod yields and 0 plant_density kept.

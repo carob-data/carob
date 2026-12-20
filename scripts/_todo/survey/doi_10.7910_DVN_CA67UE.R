@@ -19,7 +19,7 @@ Assessing alternative crop establishment methods with a sustainability lens in r
 The dataset includes the raw data of the published manuscript https://doi.org/10.1016/j.jclepro.2019.118835.
 "
 
-	issues <- "
+issues <- "
 	No coordinates. Human must georeference the 102 villages (location) within blocks (block_) and gram panchayats (gram_panchayat_) of Puri district. Blocks and gram panchayats are not GADM admin units, so they are not put in adm3/adm4.
 	Dates are week-level approximations (see NOTES), not exact days.
 	3 duplicated FID values; kept as separate records.
@@ -29,9 +29,9 @@ The dataset includes the raw data of the published manuscript https://doi.org/10
 	previous_crop \"Others(name)\" (44 records) left NA.
 	OM_type \"green manure\" and \"straw\" are not in the terminag OM list; kept.
 	write_files: missing longitude/latitude/geo_from_source; unknown variables (see NEW VARIABLES); out of bounds irrigation_amount up to 1100 mm (authors' number x depth estimate; check).
-	"
+"
 
-	notes <- "
+notes <- "
 	Household survey (Jan-Feb 2016) of 652 rice farmers in Puri district, Odisha, India, recalling the kharif (wet) season 2015
 	(Devkota et al., 2020, J. Cleaner Production 244: 118835). Stratified by establishment method: dry direct-seeded (DSR),
 	manual puddled transplanting (PTR) and machine transplanting (MTR). One record per household (selected rice patch).
@@ -41,7 +41,7 @@ The dataset includes the raw data of the published manuscript https://doi.org/10
 	Dates are Excel serials that the authors derived from reported month & week (1st week -> 4th, 2nd -> 11th, 3rd -> 18th, 4th -> 26th); planting_date = sowing date for DSR and nursery establishment date for PTR/MTR; transplanting_date for PTR/MTR.
 	Rain (mm) is rainfall from land preparation to harvest from Odisha meteorological stations (paper, Methods 2.3).
 	irrigation_amount = \"1.Total depth of irrigation (mm)\", computed by the authors from number x approximate depth of irrigations.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/CA67UE"
 	group <- "survey"

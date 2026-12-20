@@ -16,13 +16,13 @@ Dataset for: Ecophysiological and remotely sensed measurements taken in a trial 
 Field experiment to assess physiological performance of 24 different genotypes, using ecophysiologial traits (net photosynthesis, stomatal conductance, carbon isotope discrimination, fluorescence), yield and remotely sensed variables (leaf area, canopy cover, NDVI) taken by octocopter (drone - 14 multiespectral aerial images were adquired) along the growing season of the first trial of potato minicore carried out under an Augmented design during July-November 2017 at La Molina CIP experimental station (Lima-Peru)
 "
 
-	issues <- "
+issues <- "
 	No area-basis yield (kg/ha), fertilizer, irrigation, or exact calendar planting/harvest dates.
 	Sheet D13 has incremented INSTN codes (e.g. CIP704501, CIP704502, CIP704503 for CODE 39) so only 59/360 rows match YIELD; omitted from long rather than force-joining.
 	get_data warns that Images_v2.rar fails extraction (archive entry marked as directory).
-	"
+"
 
-	notes <- "
+notes <- "
 	FTW and DTW are per-plant tuber weights (g) mapped to fw_tubers and dw_tubers; no spacing/plot area is given to convert to kg/ha.
 	DM is recorded as a proportion (0.16-0.294, matching DTW/FTW) and converted to yield_moisture (%).
 	Repeated in-season ecophysiology and drone remote sensing sheets (CC: canopy cover 0-1 -> ground_cover % and leaf area m2/plant; NDVI; A & gs_max: net photosynthesis and max stomatal conductance; PRI) are merged into long by (record_id, DAP) with 100% key match.
@@ -30,7 +30,7 @@ Field experiment to assess physiological performance of 24 different genotypes, 
 	Not processed: Image_description_v2.xlsx: drone flight/image metadata.
 	Not processed: MINICORE 2017 DATA SET.xls (v1), MINICORE 2017 NOTES.pdf, Data_dictionary.xls, Data_dictionary_v2.xlsx.
 	Not processed: Images/Minicore_NIRRG_*.tif (14 multispectral drone images) and Images_v2.rar.
-	"
+"
 
 	uri <- "doi:10.21223/P3/DCCPQH"
 	group <- "varieties_potato"

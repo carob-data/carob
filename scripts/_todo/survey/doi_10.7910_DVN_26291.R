@@ -13,7 +13,7 @@ Survey on Rice Cultivar Diversity and Yield Losses from Pests
 A survey covering 19 major rice-producing provinces in the Philippines was conducted to determine rice yield loss caused by major insect pests, diseases and other biotic and abiotic stresses.  Analysis was done at the national and at the provincial level, the latter will determine the 'hot spots' for major pests.
 "
 
-	issues <- "
+issues <- "
 	No coordinates. Locations are villages (location) in municipalities (adm2) and provinces (adm1). Georeference manually.
 	Crop area of the dry season crop (CPAREA2) is 0 or missing for many records although production is reported; yield and yield_loss_ are NA there (EA8PTP has these areas).
 	Some yields are implausible (up to 264 t/ha; e.g. 600 cavans on 0.1 ha in the wet season, and many dry season records with CPAREA2 0.5 ha and 100-550 cavans, RECNO ~180-250); not removed. In EA8PTP the maximum yield is 15 t/ha (not checked record by record).
@@ -26,9 +26,9 @@ A survey covering 19 major rice-producing provinces in the Philippines was condu
 	Reason codes not documented; only the text was used.
 	Unmapped sheets: BASICNFO, TENURE, SEEDS, WSLASTYR, DSLASTYR, WS10YR, DS10YR (yields last year and 10 years ago), PERCEPTION, IPMKAP, BORROWING, SPRDAS, PRIORTY420K, FRNDLYINS, PESTUSE (pesticide use).
 	write_files: missing longitude/latitude/geo_from_source; unknown variables yield_loss_, loss_reason_; out of bounds yield (0, 264000); high crop yield; NA detected: yield.
-	"
+"
 
-	notes <- "
+notes <- "
 	Household-head characteristics are from the household module matched by survey household ID.
 	Nationwide survey of 769 rice farmers in 38 villages of 19 municipalities in 19 provinces, on rice cultivar diversity and yield losses.
 	DUPLICATION: doi:10.7910/DVN/EA8PTP (\"Land use, livelihoods and rice variety diversity...\") uses \"the same data set\" (its Project Details); its Landholdings.xls is a cleaned, coded version of the LANDHOLDING sheet used here (same RECNO, same parcels). A human should decide which of the two to keep; EA8PTP has the crop areas filled in that are 0 or missing here.
@@ -37,7 +37,7 @@ A survey covering 19 major rice-producing provinces in the Philippines was condu
 	Provinces from the province code (PCODE, matching the codebook order); municipality and village names from the text columns (MUNPLTY, VILLAGE), with abbreviations spelled out (\"Sn\" -> \"San\").
 	Reasons for crop loss (free text) mapped to stress with the same keyword rules as the EA8PTP script; raw text in loss_reason_.
 	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Survey on Rice Cultivar Diversity and Yield Losses from Pests. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26291"
 	group <- "survey"

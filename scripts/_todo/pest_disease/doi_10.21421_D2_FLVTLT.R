@@ -12,13 +12,13 @@ Evaluation of medium duration lines for agronomic traits and Foliar diseases und
 Medium-Duration Multi-location trial conducted under Post-season .The trial was aimed to test their adaptability, yield superiority, resistance and tolerance to biotic and abiotic stresses across the location which includes, Minjibir
 "
 
-	issues <- "
+issues <- "
 	Plot area is not reported, so NPLE and NPH could not be converted to plant_density (plants/ha) and were left unprocessed.
 	The codebook labels disease traits ELS80 (80 DAP) and LLS90 (90 DAP) whereas the spreadsheet columns are named ELS, LLS, and RUST; DAP = 80 and 90 were applied from the codebook.
 	on_farm and irrigated are not stated; left NA.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
 	Medium-duration groundnut variety trial (15 varieties x 3 reps in 5 blocks per rep) at ICRISAT Minjibir (Kano State, Nigeria), post-rainy 2015.
 	Dataverse timePeriodCovered is 2015-06-14 to 2015-12-25 (repeated across companion 2015 deposits), so only planting year \"2015\" is used.
@@ -27,7 +27,7 @@ Medium-Duration Multi-location trial conducted under Post-season .The trial was 
 	Coordinates from sister Minjibir ICRISAT paper (Wasai station, 12.14 N, 8.67 E); Dataverse bounding box not used.
 	Not processed: DPWg: plot dry pod weight in g, redundant with DPWkgha (DPWkgha = 10 * DPWg / (NPH * 0.05)).
 	Not processed: NPLE, NPH: plants emerged/harvested per plot; plot area unknown so plant_density cannot be computed.
-	"
+"
 
 	uri <- "doi:10.21421/D2/FLVTLT"
 	group <- "pest_disease"

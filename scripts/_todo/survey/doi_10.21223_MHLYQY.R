@@ -14,19 +14,19 @@ Dataset for: Eliciting farmers’ demand for quality and nutritionally enhanced 
 Sweetpotato (Ipomoea batatas L.) is an important staple and food security crop in Rwanda. It is widely consumed by many households, mostly in boiled form . Per capita sweetpotato production in Rwanda is among the highest in SSA. Sweetpotato, especially the biofortified orange-fleshed varieties with proven efficacy , can play a greater role on the immediate and long-term food and nutrition security in Rwanda. However, improving the productivity of sweetpotato is hindered by several factors, most importantly, the access to quality planting material. The existing material, mainly sourced informally from farmers, is recycled, hence oftentimes heavily infected with yield-degenerating virus diseases and pests (especially weevils). To date, however, projects and NGOs are the major buyers of quality vines from Descentralized Vine Multipliers while the majority of farmers obtain their sweetpotato planting material from own sources or neighboring farmers. This leads to the following research questions: what premium price are farmers willing to pay for quality vines and what are the drivers of the demand for quality vines? Are farmers willing to pay a premium for the high beta carotene nutritious biofortified varieties? The database present the data of the a willingness to pay (WTP) approach using auctions. Based on this design, each participant had a total of 11 bids (3 bids in Round 1 and 2 bids in the subsequent 4 rounds). In addition to estimating the average WTP for quality seed and a biofortified sweetpotato (i.e., OFSP) variety, econometric models will be estimated to examine the factors that affect WTP for quality seed and the biofortified sweetpotato variety.
 "
 
-	issues <- "
+issues <- "
 	No coordinates.
 	Bid currency is not stated.
 	write_files: missing carob_contributor, latitude, longitude. unknown variable: bid_.
-	"
+"
 
-	notes <- "
+notes <- "
 	Willingness-to-pay auctions for sweetpotato planting material in Rwanda. Country Rwanda is the geographic coverage. District, sector, cell, and village are columns. District is stored as adm2 and sector as adm3 (Rwanda's province is not in the file). Village is the location. The sheets use capital letters for place names; those are written in title case.
 	Each bidding sheet is a round. p1, p2, and p3 are the bids in that round. The sheet does not name the currency, so the bids stay as bid_.
 	The crop is sweetpotato, including orange-fleshed varieties, from the description. Beta-carotene was not measured.
 	Not processed: monitoring.xls: the monitoring questionnaire (demographics and perceptions), not the auction prices.
 	Not processed: The docx bidding forms and the questionnaire document.
-	"
+"
 
 	uri <- "doi:10.21223/MHLYQY"
 	group <- "survey"

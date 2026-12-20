@@ -43,22 +43,22 @@ Field observations of eleven banana genotypes used to estimate their resistance 
 This dataset contains field observations of eleven banana genotypes conducted in 2021 and 2022 at the CIRAD experimental station in Neufchâteau, Guadeloupe (details of the experimental design are provided in the associated publication). These observations were used to estimate different quantitative resistance components of banana to Pseudocercospora fijiensis infectious cycle.
 "
 
-	issues <- "
+issues <- "
 	Title says 11 genotypes in 2021-2022; data have 19 genotypes and dates 2017-2023.
 	Global Gaulh mixes 0-1 proportions (mostly 2017-2020) and 0-100 % (mostly 2021-2023); kept as reported.
 	Rows 2730-3395 are leaf-fragment lesion/necrosis measurements (Gaulh NA); retained in long.
 	Coordinates is plant grid ID (not geography); 1043 rows lack it (unk_* plot_id fallbacks).
 	Neufchateau station georeferenced (1 km). Growth-stage codes P/R/C undefined; kept lowercase.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_moisture, yield_part, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
 	Field BLSD resistance screening at CIRAD Neufchateau, Guadeloupe (Jolivet et al. 2025).
 	Plant-level constants in d; repeated disease and lesion measurements in long by date.
 	Non-numeric symptom tokens (non, pas de PJFN/L/M, REF) set to NA before coercion.
 	Not processed: Observer, add_obs, MLR (used to derive LER), YLS+1 / YLmstL+1 adjacent-leaf ranks.
 	Not processed: df_field_dictionary.csv and README.txt (documentation).
-	"
+"
 
 	uri <- "doi:10.18167/DVN1/G0ZX4E"
 	group <- "pest_disease"

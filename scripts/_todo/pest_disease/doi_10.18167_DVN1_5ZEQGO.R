@@ -18,22 +18,22 @@ Weed survey in cotton rotation in Northern Cameroon (1988-1992)
 Characterization of weed communities in cotton rotation (cotton, maiz, sorghum, groundnut) in Northern Cameroon, within the framework of the Projet FAC Regional Malherbologie Garoua Cameroun. Phytoecological study in abundance scale 1-5 transformed to scale 1-9. This dataset covers 540 surveys of plants and environmental factors for 157 weed species.
 "
 
-	issues <- "
+issues <- "
 	Standardized Facteurs soil/climate/altitude rows are unit-variance z-scores; physical units unrecoverable.
 	Title spans 1988-1992 but Date_obs only has three 1990 dates (Jun/Aug/Oct).
 	Floristique has 155 EPPO codes (description says 157); no species-name lookup in the workbook.
 	Fumure NPK grade unknown; elemental N/P/K only recoverable for 0-fumure and urea-only plots.
 	Locality coordinates are commune/town centers (geo_from_source=FALSE); author should verify.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_moisture, yield_part, planting_date, harvest_date (weed survey; not collected)
 	540 phytoecological weed surveys in Northern Cameroon cotton rotation (cotton, maize, sorghum, groundnut).
 	1-9 abundance scores converted to % cover per DOC; species remain as EPPO/Bayer codes in long.
 	Not processed: Standardized numeric Facteurs rows (Altitude, Prof sol, pH, MO, texture fractions, Pluvio, Date semis).
 	Not processed: Climat and Epoque_obs (redundant with Date_obs).
 	Not processed: Meta donnees, Facteurs origine, and FLO/FAC/PA-FLO .txt exports (duplicates).
-	"
+"
 
 	uri <- "doi:10.18167/DVN1/5ZEQGO"
 	group <- "pest_disease"

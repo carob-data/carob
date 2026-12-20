@@ -9,13 +9,13 @@ Maize experiment with increasing rates of nitrogen to develop a calibration for 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Yucatan.
 "
 
-	notes <- "
+notes <- "
 	Maize N-rate trial for GreenSeeker calibration at Muna, Yucatan (2012-13); approximate municipality centroid imputed.
 	Yield is kg/ha at 14% moisture; 70 kg/ha P2O5 converted to elemental P; potassium dash stored as 0.
 	Final NDVI column dated 2012-01-06 (following Nov-Dec 2012 readings after 2012-10-27 planting) corrected for year-rollover typo to 2013-01-06.
 	MISSING: harvest_date (not reported in workbook).
 	NOT PROCESSED: map sheet plot layout and phenology stage dates in Variable Description.
-	"
+"
 
 	uri <- "hdl:11529/10548720"
 	group <- "agronomy"

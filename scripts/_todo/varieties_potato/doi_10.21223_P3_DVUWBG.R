@@ -17,18 +17,18 @@ Replication data for: Effect of Landscape Structure on the Arthropod Community i
 The study was conducted during the winter cropping season (from July to November 2006) in the localities of San Juan de Ihuanco and Cañete in the Cañete province. The valley is situated 130 km south of Lima at the central coast of Peru. During the study period, the average temperature was 15.6 ºC (13.2-18.0 ºC) with a mean monthly rainfall of 0.6 mm and a relative humidity of >80%. Three experimental potato fields were set-up in each landscape (complex and simple), with two plots by field. The experiment was laid out in a completely randomized design with two treatments (complex and simple landscapes) and six replicates. Each replicated plot had a size of 25 x 25 m (625 m2). All plots were separated with a 4-m distance between each of the plots and a 4-m vegetation-free area around the plots. The commercial potato variety Canchan was planted at a density of 0.3 m between plants and 0.9 m between rows. No insecticides were used in all plots. The trial was performed from July to November corresponding to the planting cycle of the winter season. Two stationary insect sampling methods (Malaise and pitfall traps) that provide information on different arthropod groups in the same habitat were employed. Pitfall traps used consisted of a transparent plastic container (500 ml), half-filled with a solution of water, formalin (4 %), and detergent. A set of 3 pitfall traps were installed at the center of each experimental plot, forming a line with a minimum distance between traps of 5 m. Pitfall trapping comprised periods of seven consecutive days at two-weekly intervals for 7 times during the potato growing season. Counts from pitfall traps within each plot were pooled and treated as one observation for analyses. Malaise traps were used to sample aerial arthropods. They consisted of open-sided nylon-mesh tents with a collecting jar on top to intercept flying arthropods. The slanted roof of the trap directs arthropods upwards towards the highest point of the trap, into the collecting jar. One Malaise trap was installed per plot and used in two-week intervals for a period of 5 days of sampling for a total of 5 times from vegetation (GS30) to crop maturity (GS80) growth stages. Arthropods collected from potato plots using the two methods were identified and classified into the smallest possible taxa using available keys and guides for the different taxa.
 "
 
-	issues <- "
+issues <- "
 	Landscape treatment (simple Cañete vs. complex Ihuanco) appears only in the separate trophic-group totals file (not joined to avoid double counting).
 	Cañete coordinates (-13.077, -76.386) are from gazetteer (geo_from_source = FALSE).
 	No sampling dates (order = sheet row), yield, fertilizer, or irrigation.
-	"
+"
 
-	notes <- "
+notes <- "
 	The specimen sheet lacks locality, landscape treatment, plot, and date, so all counts are stored in long linked to one seasonal record without plot area.
 	Some source rows repeat genus in the species column (e.g. Epitrix Epitrix); duplicated genus names are collapsed to genus.
 	Not processed: subchapter 2.1_Trophic groups dataset.xlsx: landscape-level totals of the specimen counts.
 	Not processed: 2.1_dictionary.xls: codebook.
-	"
+"
 
 	uri <- "doi:10.21223/P3/DVUWBG"
 	group <- "varieties_potato"

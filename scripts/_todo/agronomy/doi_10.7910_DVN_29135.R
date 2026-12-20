@@ -9,12 +9,12 @@ Screening of rice Genebank germplasm for yield and selection of new drought tole
 N/A
 "
 
-	issues <- "
+issues <- "
 	Associated paper (Torres et al. 2013, doi:10.1016/j.fcr.2013.03.016) is paywalled; verify site, 08DS/09DS hydrology, 08DS \"r\" (assumed drought), and 06DS_U treatment.
 	06DS_U has negative TDMY and HI for 4 entries (kept as recorded); 06DS_Lc entry 134 lacks variety name.
 "
 
-	notes <- "
+notes <- "
 	Entry means from five dry-season IRRI Genebank rice drought-screening trials (2006-2009 DS, GBank_Data.xlsx).
 	Units from Parameter_definition: GY14 and TDMY kg/ha (14% MC), HI %, Ht cm, DTF days; 0 yields (failed to flower by 150 DAS) and \"Unnamed\" entries kept.
 	Georeferenced to IRRI experimental station, Los Banos, Laguna (14.1675, 121.2536; geo_from_source = FALSE).

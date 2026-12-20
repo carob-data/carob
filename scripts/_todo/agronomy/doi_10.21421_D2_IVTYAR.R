@@ -20,13 +20,13 @@ Data on multi factorial treatments in Rabi sorghum for 2015-16 at Patancheru
 Sequential observations of agronomicaly important traits during cropping season for Rabi Sorghum Crop during 2015 and 2016 season in ICRISAT Patancheru campus research fields.
 "
 
-	issues <- "
+issues <- "
 	Biomass fresh/dry basis is unstated; dry matter (yield_isfresh = FALSE, yield_moisture = 0) is assumed from harvest index — confirm.
 	WS HD LN rows report the same fertilizer amounts as HN rows in the raw sheet.
 	Raw date anomalies kept as recorded: one irrigation serial (42030 = 2015-01-26) and one flowering_date (flowering_days = -299) precede sowing.
 "
 
-	notes <- "
+notes <- "
 	ICRISAT Patancheru rabi sorghum trial (2015-16, field BM8-B); source coordinates 17.48314, 78.26030 with GADM Telangana/Sangareddy.
 	Experiment header spans two rows; ammonium phosphate grade 11-48-0 converted via P2O5/2.29; radiation assumed MJ/m2 (* 1000 -> kJ/m2).
 	Destructively sampled final-harvest plants averaged to plot in d; sequential plant observations and multi-depth soil GWC in long; 24 plants without grain yield kept.

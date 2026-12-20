@@ -14,11 +14,11 @@ Yields and field management data of two adjacent field trials with different inp
 The dataset contains yields and field management data of two adjacent randomised block trials from 2019 to 2021 at fixed plot locations at the research station of the Thünen-Institute of Organic Farming in North Germany. Different techniques to enrich soil organic matter where applied in field beans, oats and silage maize (trial CF1) or in spring wheat, oats and silage maize (trial CF4). Both field trials followed spring wheat. In trial CF 1 undersown clover grass and harvest residues were incorporated or not. In trial CF4 different organic materials were applied to the soil before cultivation and seeding in spring. This dataset is part of the database compiled as an outcome of Work Area 1 in project OrganicYieldsUP. Variable definitions can be found here: https://doi.org/10.5281/zenodo.15276082
 "
 
-	issues <- "
+issues <- "
 	Confirm units of n_total_content (schema says kg/t DM, applied in m3/ha or t FM/ha) against OrganicYieldsUP codebook.
 "
 
-	notes <- "
+notes <- "
 	Two adjacent organic RCBD trials (CF1 undersown clover-grass; CF4 organic amendments) at Trenthorst, Germany (2019-2021).
 	Yield, residue, and weed biomass (residual_moisture = 0) are dry matter (t/ha x 1000 -> kg/ha); mineral NPK = 0.
 	N_organic computed as fertiliser_quantity x n_total_content summed by treatment-year-crop; CF1 weed biomass includes undersown clover.

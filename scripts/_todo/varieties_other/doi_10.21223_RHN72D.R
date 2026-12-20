@@ -16,13 +16,13 @@ Dataset for: Phenotypic characterization of 142 Tarwi accessions using agro-morp
 Tarwi (Lupinus mutabilis S.) is a legume native to the andes that stands out for its nutritional value and potential in food security programs. In the experimental fields of the National Institute of Agrarian Innovation (INIA) - Santa Ana, in the period from 2022 to 2023, 140 accessions from the INIA national collection of Tarwi germoplasm were evaluated, along with 2 reference cultivars, 'INIA 445 Masacan-chino' and 'Andenes 90', selected for their high adaptation and genetic stability. The agromorphological characterization was carried out using 40 qualitative descriptors based on the Lupin descriptors (https://hdl.handle.net/10568/73417).
 "
 
-	issues <- "
+issues <- "
 	No fertilizer rate and no irrigation statement.
 	sos/eos/los/mgs are NDVI season metrics, not calendar planting/harvest dates; years 2022-2023 used.
 	Qualitative descriptor codes (40 traits) lack category labels in the data table.
-	"
+"
 
-	notes <- "
+notes <- "
 	Tarwi (Lupinus mutabilis) accession trial at INIA Santa Ana (Huancayo), 2022-2023; 140 accessions + 2 check cultivars.
 	YPLO is kg/ha (dictionary); YPLA is g/plant; TSWHS is 100-seed weight (g) converted to seed_weight (*10).
 	Latitude/longitude/altitude in the file are accession collecting sites (variety_origin coords), not the Santa Ana trial.
@@ -32,7 +32,7 @@ Tarwi (Lupinus mutabilis S.) is a legume native to the andes that stands out for
 	Not processed: Qualitative descriptor codes (flower/stem/seed colour and related 1-10 scores) without state labels.
 	Not processed: sos, eos, los, mgs (NDVI metrics); Cluster.
 	Not processed: 03_Data_dictionary.xlsx: codebook only.
-	"
+"
 
 	uri <- "doi:10.21223/RHN72D"
 	group <- "varieties_other"

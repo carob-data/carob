@@ -14,16 +14,16 @@ IITA is implementing a baseline survey of Humid Tropic program in Rwanda, Congo 
 The objectives of this activity were: (1) to insure that the households surveyed in 2006 are still living in their respective villages and are available for the survey in preparation. (2) To identify a group of about 12 farmers that are supposed to know CIALCA technologies so that they participate in Focus Group Discussions to be organised at the village level.
 "
 
-	issues <- "
+issues <- "
 	Do not use dataset JSON coverage point; georeference is district centroid only.
 	input_use.csv season unlabeled (not coded as long rains); confirm Rwanda season A/B.
 	Area missing on most rows so yield often NA despite harvest kg; extreme yields kept as recorded.
 	Compost quantity reaches 900000 kg/plot; OM_amount per ha extreme where area is small.
 	Percent_area not used to split intercrop area (values include 0, 100, 1000).
 	Citation without DOI: Dontsop-Nguezet et al., Food and Energy Security, 2020; publication left NA.
-	"
+"
 
-	notes <- "
+notes <- "
 	HumidTropics / CIALCA household baseline, Rwanda. Plot files read as latin1.
 	Production from input_use.csv (no season label) and input_short_rainy_season.csv (season short rains).
 	Country code 3 is Rwanda. Empty crop-roster rows (no area, harvest, fertilizer, OM, or seed) dropped.
@@ -41,7 +41,7 @@ The objectives of this activity were: (1) to insure that the households surveyed
 	Not processed: land_use_management*, livestock_products, market_access, meat_animalproducts, month_food_scarcity.
 	Not processed: nonfood_items*, other_income, other_livestock, others, platform_type, staple_food.
 	Not processed: utilzationshortrainyseason, vegetable_fat_others, warrantage_use, and all *_metadata.csv files.
-	"
+"
 
 	uri <- "doi:10.25502/avx4-zj82/d"
 	group <- "survey"

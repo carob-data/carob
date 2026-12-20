@@ -14,13 +14,13 @@ Exploitations dans les zones cotonnières de Côte d'Ivoire, enquête 2014
 Enquête dans les treize régions administratives où la culture du coton a été enregistrée lors de la campagne 2013-14. Enquête réalisée dans le cadre de l'étude \"MISSION D’OBSERVATION DES EXPLOITATIONS COTONNIERES EN CÔTE D’IVOIRE\" sous le CONTRAT N°970 FIRCA / TECHNOSERVE. Le rapport de l'étude, propriété du FIRCA (Abidjan, Côte d'Ivoire), est disponible sur demande à ce dernier.
 "
 
-	issues <- "
+issues <- "
 	NPK fertilizer grade is not stated in files or paper; elemental N/P/K computed for no-NPK farms (120 rows) and left NA where NPK was applied (319 rows).
 	Individual village coordinates (263 villages) were not geocoded; sous-préfecture coordinates used instead.
 	Net benefit (MARI_ha) is negative for 16 farmers where input credit exceeded cotton sales; kept as reported.
-	"
+"
 
-	notes <- "
+notes <- "
 	439 cotton farmers across 13 regions of Côte d'Ivoire (2013-14 season, surveyed July-August 2014); Koné & Fok (2021), doi:10.1051/cagri/2020051.
 	Uses Typo_base_data sheet of 000_group_perf_typo_data.xlsx; 000_regress_perf_data.xlsx is a subset of the same 439 farmers.
 	Yield is seed cotton sold divided by company-measured cotton area (Rdt_frm_cotco); crop_price is Val_Y_total_sole / Qauntite_coton_total (225-250 XOF/kg).
@@ -32,7 +32,7 @@ Enquête dans les treize régions administratives où la culture du coton a ét�
 	Not processed: Farmer-stated cotton area, yield, and fertilizer doses (company credit/sales records used instead).
 	Not processed: Attitude, opinion, knowledge, training, group-status, and demographic breakdown columns in Typo_base_data.
 	Not processed: List_variables_perf.xlsx, List_variables_typo.xlsx, and Readme.txt: codebooks and documentation.
-	"
+"
 
 	uri <- "doi:10.18167/DVN1/HSKQQR"
 	group <- "survey"

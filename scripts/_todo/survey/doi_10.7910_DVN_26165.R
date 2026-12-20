@@ -17,7 +17,7 @@ Dissemination of Submergence-Tolerant Varieties and Associated New Production Pr
 This is a household baseline survey that will measure ex-post and ex-ante economic impact of submergence to the rice farming communities in Southeast Asia. The survey has 1,173 samples that collected rice, non-rice and non-farm economic activities and production output during flood and non-flood years. Demographic characteristics, land holding, rice and non-rice production, sources of income and production practices are some of the basic variables used in the survey. In addition, mitigating measures during flood year and gender roles were also collected.
 "
 
-	issues <- "
+issues <- "
 	Units of Area and Prod are not given in the variable list (\"BaselineVarList.xls\"); values imply ha and kg (yields 0-7.9 t/ha). Verify.
 	Indonesia (676 households) is numerically coded (Landtype, Season, MVTV, CEM, PlMonth) and there is no code list; only district, variety, flood/normal, area and yield are mapped; its codes are kept as \"code n\" in land_type_ and crop_establishment_ and in season_code_, so a human can decode them. Indonesia Intro has duplicated FarmerIDs and no Normal/Flood years.
 	Thailand province is unknown (districts \"Sahatart\" and \"Sampanta\"; the project lists Prachinburi and Ubon Ratchathani).
@@ -27,9 +27,9 @@ This is a household baseline survey that will measure ex-post and ex-ante econom
 	Not processed: Part 20 (largest parcel: soil type, tenure, price), 20A (material inputs incl. fertilizer quantities for the largest parcel; product names in free text), 20B/20C (power, labor), Part 03 (other crops), 05 (crop disposal), 06 (coping practices), income, assets, consumption, relief, information modules. Fertilizer N/P/K are therefore not mapped.
 	Several varieties are recorded together (\"RD10 and TDK1\"); kept as given.
 	No coordinates (GeogDegree/GeogMins are empty).
-	"
+"
 
-	notes <- "
+notes <- "
 	Baseline household survey (2008) of the \"Dissemination of submergence-tolerant varieties\" project (STRASA), exported from Access as one
 	set of tables per country. Files without suffix, with \"_1\", \"_2\" and with prefix \"1\" are different countries (not duplicates): Laos: \"Tbl_Part 04 Rice Varieties Grow.xlsx\" + \"Tbl_Part 0 Intro.xlsx\" Central Vietnam: \"..._1.xlsx\"; South Vietnam: \"..._2.xlsx\" Cambodia: \"Tbl_Part 04 Rice Varieties Grow.xls\" + \"Tbl_Part 0 Intro.xls\" Thailand: \"Tbl_Part 04 Rice Varieties Grown_1.xls\" + \"Tbl_Part 0 Intro_2.xls\" Indonesia: \"1Tbl_Part 04 Rice Varieties Grow.xls\" (numerically coded)
 	Mapped: Part 04 \"Rice varieties grown\" = household x flood/normal year x season x variety, with land type, crop establishment method,
@@ -277,7 +277,7 @@ This is a household baseline survey that will measure ex-post and ex-ante econom
 	Not processed: Tbl_Part 21B Other_Income_1.xlsx: not read. sheet Tbl_Part_21B_Other_Income: FarmerID, District, Village, OtherIncomeGen, Husband, Wife, Comments. Observation records are missing from d until this file is standardized.
 	Not processed: Tbl_Part 21B Other_Income_2.xls: not read. sheet Tbl_Part 21B Other_Income: FarmerID, District, Village, OtherIncomeGen, Husband, Wife, Comments. Observation records are missing from d until this file is standardized.
 	Not processed: Tbl_Part 21B Other_Income_2.xlsx: not read. sheet Tbl_Part_21B_Other_Income: FarmerID, District, Village, OtherIncomeGen, Husband, Wife, Comments. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26165"
 	group <- "survey"

@@ -10,7 +10,7 @@ carob_script <- function(path) {
 Farmer participatory on-farm trials with CA technologies comparing with farmers' practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory validation trials were conducted comparing to existing practices and to find out suitable and more profitable crop production practices, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners.
 "
 
-	notes <- "
+notes <- "
 	On-farm validation trials in Rangpur, Bangladesh (four 2014-17 field books and one 2016-17 validation workbook).
 	Field-book coordinates imputed at Rangpur district level; validation-sheet swapped Lat/Long headers corrected on mustard, wheat, maize, jute, boro.
 	Node spellings harmonized (Lakkhitari, Mohanpur); tillage codes mapped (CT conventional, ZT none, ST strip tillage, BP raised beds).
@@ -19,7 +19,7 @@ Farmer participatory on-farm trials with CA technologies comparing with farmers'
 	Harvest index stored as percent; implausible 2007-07-25 jute harvest date set to NA; rotation codes expanded.
 	MISSING: yield_moisture (not reported in workbooks).
 	NOT PROCESSED: Rjshahi note sheet, ponding, weeds, pesticides, prices, rainfall, soil analysis, fertilizer products, ZnSO4, redundant gypsum, Roundup/Affinity, farmer names, unlabeled field-book straw.
-	"
+"
 
 	uri <- "hdl:11529/10548008"
 	group <- "agronomy"

@@ -14,13 +14,13 @@ The trial had 24 clones. Check clones were 199062.1, Nhacoongo 1, Caromex, Xiadl
 Experimental design: row column design (6 rows x 8 columns per each treatment), 2 replications per treatment. Soil analysis done for each field. The trial was mainly supported by irrigation.
 "
 
-	issues <- "
+issues <- "
 	No yield in the files.
 	Replication is described but not labeled on the rows; genotypes repeat within a treatment.
 	Fertilizer rate not stated (fertilizer_type = NPK only on fertilized plots).
-	"
+"
 
-	notes <- "
+notes <- "
 	Umbeluzi Research Station, Mozambique; planted 20-23 Dec 2018; row-column design, 2 reps, 25 m2 plots; 24 clones.
 	Five water/fertilizer regimes; UAV means on 2019-03-19 (87 DAP) and 2019-06-15 (175 DAP) stored in long.
 	Coordinates from Image_description_Moz1.xlsx (Lon/Lat). Check clones named in the description set in variety_type.
@@ -30,7 +30,7 @@ Experimental design: row column design (6 rows x 8 columns per each treatment), 
 	Not processed: Image_description_Moz1.xlsx metadata beyond coordinates (altitude, sensor, pixel size).
 	Not processed: Data_Dictionary_Moz1.xlsx: codebook only.
 	Not processed: Soil analysis mentioned in the description but not in these files.
-	"
+"
 
 	uri <- "doi:10.21223/WJWMZB"
 	group <- "varieties_other"

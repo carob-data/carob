@@ -16,15 +16,15 @@ Potato virus X (PVX) although less important alone, is commonly found in combine
 Field evaluation trials for relative resistance requires the testing material to be exposed to virus infection during two seasons in a location and season of high aphid population and virus incidence. The extreme resistance test is conducted under greenhouse conditions to complement the whole set of evaluations. A total of 319 advanced clones divided into 6 Subset was evaluated until now showing the percentage of field infection and extreme resistance results turning out on six levels of resistance: Hypersensitive, highly susceptible, susceptible, resistant and extreme resistance. The interpretation of these evaluations provides important information to guide potato breeding and selection programs, as well as for the recommendation of varieties for specific uses.
 "
 
-	issues <- "
+issues <- "
 	No yield, fertilizer, irrigation, or calendar dates (Dataverse collection window is 1999-2017).
-	"
+"
 
-	notes <- "
+notes <- "
 	Two blocks in sheet Potato Virus X: 319 clones and a shifted control-variety block at the bottom (parsed separately).
 	Natural field infection (% infected plants, 3 trials) is stacked in long as disease_incidence; Dataverse coverage is CIP La Molina (-12.078, -76.946 from gazetteer).
 	Not processed: Data_Dictionary.xls: codebook.
-	"
+"
 
 	uri <- "doi:10.21223/P3/R0TADB"
 	group <- "varieties_potato"

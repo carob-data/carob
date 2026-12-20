@@ -14,15 +14,15 @@ Data for: Postharvest grain system in Ecuador and small-scale farmers' perceptio
 INIAP (Instituto Nacional de Investigaciones Agropecuarias) and CIMMYT implemented a postharvest diagnostic in Ecuador to document grain production and postharvest practices among small-scale farmers in Ecuador. The survey was conducted between 2021 and 2022, to characterize production systems, identify determinants of postharvest loss, and understand gendered participation across the agricultural value chain.
 "
 
-	issues <- "
+issues <- "
 	Legend does not state land_area / crop_area units; magnitudes match hectares and were stored as such.
 	Seven records have crop_area > land_area; kept as reported.
 	57 rows coded Bean monoculture while crop_name is a maize variety; crop kept as maize.
 	planting_method value \"animal\" (yunta) is not in terminag planting values.
 	data_organization term INIAP is not in terminag organization values.
-	"
+"
 
-	notes <- "
+notes <- "
 	Postharvest diagnostic of small-scale maize farmers in Ecuador, 2021-2022 (INIAP and CIMMYT).
 	crop_name holds maize variety names; crop is maize and crop_name is stored as variety.
 	Spanish categorical values translated to English; GADM 4.1 province centroids used for coordinates.
@@ -30,7 +30,7 @@ INIAP (Instituto Nacional de Investigaciones Agropecuarias) and CIMMYT implement
 	Not processed: Gendered task participation columns (seed_seleccion_*, seeding_*, fertilizacion_*, harvest_*, sale_*, etc.).
 	Not processed: Detailed storage construction attributes (roof/floor/wall type, ventilation, light, humidity).
 	Not processed: Field-loss source multi-select options 1-6; seed preference free-text reasons.
-	"
+"
 
 	uri <- "doi:10.71682/10549370"
 	group <- "survey"

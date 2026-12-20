@@ -15,14 +15,14 @@ BD West-Bangladesh Household processed survey 2023 CIMMYT
 Dataset processed of a household level survey to describe the main farm characteritics, production and resources allocation in three regions of country in West (Nawabganj, Rajshashi), collected on December 2022 -June 2023.
 "
 
-	issues <- "
+issues <- "
 	One household (f419, Vognagar, labelled Rajshahi) has GPS in Dinajpur, Rangpur division; kept as reported.
 	Unspecified gourds mapped to bottle gourd; aus season mapped to early wet.
 	Source *_yield columns disagree with production / area and are not used as yield.
 	OM_used is household-level rather than crop-specific; irrigation shares are season averages and not mapped to irrigated.
-	"
+"
 
-	notes <- "
+notes <- "
 	432 farm households in Rajshahi division (Nawabganj, Rajshahi), Bangladesh (Dec 2022-Jun 2023).
 	Reshaped to household x season (aman, boro, aus -> early wet) x crop where area (ha) or production (kg) > 0; yield = kg / ha.
 	crop_price computed as (crop sales income in thousand BDT * 1000) / crop_amount_sold where sales > 0; currency is BDT.
@@ -33,7 +33,7 @@ Dataset processed of a household level survey to describe the main farm characte
 	Not processed: Fodder, orchard, homestead, livestock production/sales, labour, gender control, food security, and climate-perception modules.
 	Not processed: Season irrigation shares (*_maincrops_irri), fertilizer type count (fertilizers_u), and constant region column (\"West\").
 	Not processed: data_dictionary1.csv: codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.25502/1k81-d724/d"
 	group <- "survey"

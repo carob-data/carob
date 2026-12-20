@@ -19,22 +19,22 @@ Effect of neem seed oil on insect pests of cucumber and squash and yield
 Preliminary testing of plant extracts as insecticides in organic cultivation
 "
 
-	issues <- "
+issues <- "
 	No plot area or plant spacing, so per-harvest fruit weight (g) cannot be converted to kg/ha yield.
 	Neem seed oil concentration/rate, spray schedule, and fertilizer/irrigation management are not in the dataset.
 	Confirm exact IITA trial pad; Nkolbisson station coords used (geo_from_source = FALSE).
 	Units of fruit length (L1-L5) and diameter (D1-D5) are not stated; D values nearly equal length, suggesting circumference (cm).
 	Pest species causing fruit punctures (likely tephritid fruit flies; companion doi:10.25502/y7q6-rn92/d) are not identified here.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_moisture, irrigated, planting_date, N_fertilizer, P_fertilizer, K_fertilizer
 	Repeated harvests on cucumber and squash across 14 dates (12 Jul–22 Aug 2016; 13 harvest dates per crop), 4 replicates, neem seed oil vs untreated control in Yaoundé, Cameroon.
 	Each d row is one plot on one harvest date; long dd holds individual fruit measurements (order 1-5) linked by record_id.
 	Dictionary shifts fruit column names by one (L2-L6 for fruits 1-5); CSV uses L1-L5.
 	Coordinates hard-coded to IITA-Cameroon Nkolbisson; CKAN coverage (3.84803, 11.50208) not used as source GPS.
 	Not processed: None (all measurement columns processed; only row counter SN and codebook omitted).
-	"
+"
 
 	uri <- "doi:10.25502/amgf-wv22/d"
 	group <- "pest_disease"

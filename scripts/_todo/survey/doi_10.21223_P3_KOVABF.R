@@ -9,12 +9,12 @@ Dataset for: Accelerated Value Chain Development (AVCD) Program - The Baseline S
 The baseline survey for the Accelerated Value Chain Development (AVCD) program was carried out in some randomly selected wards of Bungoma, Busia, Homa-Bay and Migori counties in March 2016. Average number of members per household was 4.5 with majority being female (56.2). Most households (78.3%) were male headed with average age of household head at 44.9 years.
 "
 
-	issues <- "
+issues <- "
 	One GPS altitude is about -506 m and is left as recorded. Ward names were not checked against GADM.
 	out of bounds: elevation (-505.924, 1990.752)
-	"
+"
 
-	notes <- "
+notes <- "
 	AVCD orange-fleshed sweetpotato baseline in Bungoma, Busia, Homa Bay, and Migori, Kenya, March 2016. Kenya is named in the title and in geographic coverage.
 	Household id, county, sub-county, ward, and sex of the household head are taken from geninfo.sav. The file labels county Homabay; that is Homa Bay.
 	a15_gpsloc is latitude, longitude, altitude, and accuracy, separated by spaces. One row has no accuracy. The crop is sweetpotato.
@@ -98,7 +98,7 @@ The baseline survey for the Accelerated Value Chain Development (AVCD) program w
 	Not processed: sec6b_mnthsinadequatefood.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
 	Not processed: sec6b_mnthsrelieffood.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
 	Not processed: sec6b_mnthsspconsumed2times.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.21223/P3/KOVABF"
 	group <- "survey"

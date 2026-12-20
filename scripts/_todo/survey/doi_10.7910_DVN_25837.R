@@ -18,7 +18,7 @@ Genetic Diversity for Sustainable Rice Blast Management in China: Adoption and I
 To analyze the effects of genetic diversity on rice blast management and to determine the socio-economics of using genetic diversity, rice inter-planting, in this case, in explaining the adoption and impact on farmers' pest management, productivity and income.
 "
 
-	issues <- "
+issues <- "
 	Village, county and prefecture are numeric codes without names (14 villages, 5 counties, 2 prefectures); kept as codes in village_code_ and county_code_. Coordinates are the GADM point-radius centroid of Yunnan (adm1).
 	\"After\" records have no planting/harvest date and no area. The \"Before\" planting dates are in 1998 and 2000; the year of the \"After\" season is not given (the dataset metadata says 2000).
 	In the mixture (After), the GR yield is low (median 50 kg/mu) and probably per mu of the whole mixed field; verify.
@@ -29,9 +29,9 @@ To analyze the effects of genetic diversity on rice blast management and to dete
 	One insecticide count (73) is likely an error; kept.
 	Some Before dates are inconsistent: 3 records harvested within 45 days and 10 more than 366 days after planting (date entry errors).
 	Yield is missing for some records that have a variety.
-	"
+"
 
-	notes <- "
+notes <- "
 	Adoption and impact survey (Yunnan, China; 130 households: 50 old adopters, 50 new adopters, 30 non-adopters) of rice variety
 	mixtures (inter-planting of glutinous (GR) and hybrid (HR) rice) for blast management. Not a field experiment.
 	Codes and units from \"YUNNAN_CodingManual.xlsx\": area in mu (1 mu = 1/15 ha), yield and seed rate in kg/mu.
@@ -39,7 +39,7 @@ To analyze the effects of genetic diversity on rice blast management and to dete
 	Sheet \"After\" (adopters only, mixture): one record per household x rice type with variety, yield and seed rate. It has no area, dates or pesticide counts per type; the pesticide counts in \"After\" refer to the mixed field and are used for both types.
 	Records without variety and yield are dropped (a household without GR or HR).
 	Operator sex, age, education (years) and household size from sheet \"demo char & income\".
-	"
+"
 
 	uri <- "doi:10.7910/DVN/25837"
 	group <- "survey"

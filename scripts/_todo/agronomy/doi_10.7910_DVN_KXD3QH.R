@@ -14,13 +14,13 @@ Raw data: Grain Zn concentrations and yields of Zn-biofortified and Zn-efficient
 The data sets reveal grain Zn biofortfication performance of Zn-efficient and Zn-biofortified rice genotypes grown in different seasons in contrasting soils. Specifically, This study investigated grain yields and grain Zn concentrations of Zn-biofortified rice genotypes compared with Zn-efficient and -inefficient genotypes in field experiments in the Philippines in four contrasting paddy soils: one Zn-sufficient and three Zn-deficient with deficiency associated with (1) strongly reducing conditions and high soil organic C content; (2) high soil pH and presence of free calcium carbonate; and (3) strongly-weathered soil. In wet season 2012, results revealed that Zn-biofortified genotypes achieved both grain yield (4.0 t ha-1) and grain Zn  concentration (30 mg kg-1) targets compared with Zn-efficient, Check and Zn-inefficient genotypes when grown under Zn-sufficient conditions (IRRI soils). Conversely, when grown in Zn-deficient soils (Bohol and Bukidnon), only the  Zn-biofortified genotypes were able to achieve, or come close to, the Zn concentration requirement but not the yield target. Zn fertilization during the wet season 2014 significantly improved grain Zn concentration in Zn deficient soils but not the grain yield suggesting that grain yield was limited by other soil constraints rather than Zn deficiency. Further, results from two seasons in Zn-sufficient IRRI soils revealed that only the Zn fertilized rice genotypes  were able to achieve the Zn biofortification target during the wet season, while during dry season, regardless of Zn treatments (no Zn and plus Zn), grain Zn levels were all above the threshold. This suggests that Zn fertilization should be given more importance during the wet season than the dry season particularly in soils with adequate levels of Zn that could become readily available to plants as a result of greater oxidation.  
 "
 
-	issues <- "
+issues <- "
 	Zn treatment codes (T1/T2, Z0/Z1, Z0/Z10, Zn0-Zn3) lack documented rates (Zn_fertilizer = 0 only for Z0/Zn0).
 	Bay 2012WS \"14%MC (kg/ha)\" treats g/m2 as g/plot; used \"GRAIN YIELD (g/m2)\" x 10 at measured moisture, verify g/m2 formula.
 	Bay 2013DS grain Zn is in a separate block assumed row-aligned; Bohol 2012WS IR26 T2 rep 1 is duplicated while T1 rep 1 is missing.
 "
 
-	notes <- "
+notes <- "
 	Zn biofortification trials with 10-14 rice genotypes across IRRI, Bay, Bohol, and Maramag (Bukidnon), Philippines (2012WS-2015DS).
 	Yield t/ha x 1000 -> kg/ha (14% MC except Bay 2012WS measured moisture); grain Zn mg/kg / 1000 -> mg/g; \"-NS-\" set NA.
 	Bay 2012WS NPK (100 N in 3 splits, 20 P2O5/2.29, 20 K2O/1.2051) and coordinates (geo_from_source = TRUE) from General MASTERFILE.xlsx.

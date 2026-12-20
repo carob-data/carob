@@ -9,13 +9,13 @@ Dataset for: Adoption and Effects of Orange-Fleshed Sweetpotato in Malawi
 International Potato Center (CIP) and partners collaborated to develop orange-fleshed sweetpotato varieties, such as Chipika, Ana-Kwanire, Kadyaubwerere, Mathuthu, Kaphulira and Zondeni . These varieties were formally released in Malawi between 2009 and 2011 and they were heavily promoted by different development organizations in the country. Its success was attributed to its health related attributes, high yield, high seed quality, and good taste. A representative household survey  to Malawian sweetpotato producers was conducted from May to July 2019. The sample size includes 2492 households located in 166 villages in 27 Districts.  Information was gathered on household and farm characteristics, adoption of sweetpotato varieties, potato production, and market participation, among others.
 "
 
-	issues <- "
+issues <- "
 	No latitude or longitude in the roster.
 	missing variables: latitude, longitude
 	unknown variables: ofsp_ever_
-	"
+"
 
-	notes <- "
+notes <- "
 	Household survey of sweetpotato producers in Malawi, May to July 2019. The crop is sweetpotato. Country is Malawi.
 	Adop02 is one row per household member. The table here is one row per Respondent ID. Sex is the household head. One household has no row marked Household head, so sex is missing there.
 	District, EPA, and section are the place names on that roster. EPA is the extension planning area.
@@ -36,7 +36,7 @@ International Potato Center (CIP) and partners collaborated to develop orange-fl
 	Not processed: Adop13- PartJI_Production Equipment, Roster - v1.xlsx: not read. sheet Sheet1: Respondent ID, rank of (ji1_agric_equip_owned)    by respid, JI.1. Agricultural equipment owned, JI.1. [OTHER] Agricultural equipment owned, JI.2. Number of [ASSET] owned, JI.3. If you were to buy EACH of the ASSET your household owns from someone else, 1d. Interview date (DD-MM-YYYY), 2. District, 3. EPA, 4. Section, 10. Respondent is, Sex of [RESPONDENT], .... Observation records are missing from d until this file is standardized.
 	Not processed: Adop14- PartJII_Livestock, Roster - v1.xlsx: not read. sheet Sheet1: Respondent ID, rank of (jii1_lvstk)    by respid, JII.1. Livestock owned, JII.1. [OTHER]  Livestock owned, JII.2. Number of [LIVESTOCK] owned, JII.3. If you were to buy EACH of the LIVESTOCK your household owns from someone, 1d. Interview date (DD-MM-YYYY), 2. District, 3. EPA, 4. Section, 10. Respondent is, Sex of [RESPONDENT], .... Observation records are missing from d until this file is standardized.
 	Not processed: Adop15- PartJIII_Household Belongings, Roster - v1.xlsx: not read. sheet Sheet1: Respondent ID, rank of (jiii1_durable_good)    by respid, JIII.1.Durable goods owned, JIII.1. [OTHER] Durable goods owned, JIII.2. Number of [DURABLE_GOOD] owned, JIII.3. If we were to buy ONE of your [DURABLE_GOOD] in its current condition, h, 1d. Interview date (DD-MM-YYYY), 2. District, 3. EPA, 4. Section, 10. Respondent is, Sex of [RESPONDENT], .... Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.21223/AIFASC"
 	group <- "survey"

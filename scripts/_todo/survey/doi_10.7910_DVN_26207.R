@@ -18,7 +18,7 @@ carob_script <- function(path) {
 
 a)  Understand the operation of the Bangladesh rural household economy;  b) Analyze the drivers of change in income distribution and poverty;  c)  Prepare technical background papers to facilitating policy dialogues under the project 'Poverty Elimination Through Rice Research Assistance (PETRRA)' in Bangladesh;  d) Assess the impact of rice research on poverty reduction in Bangladesh using the Sustainable Livelihood Framework; and  e)  Estimating parameters on the determinants of rural household incomes for use in poverty mapping for Bangladesh."
 
-	issues <- "
+issues <- "
 	No coordinates; 62 villages need georeferencing; upazila spellings not checked against GADM. No union labels in the 2008 codebook (adm4 not set).
 	Transplanting week/month (trnsw, trnsm) and harvest week/month (hrvw, hrvm, undocumented \"<none>\") have no year; kept as new variables, no planting_date. The months are Bengali calendar months (1 = Baishakh, from mid-April): boro is transplanted in 9-10 (Poush/Magh) and harvested in 1-2, aman transplanted in 4-5 and harvested in 8 (Agrahayan). Converting to dates needs the crop year (2007/08?). Some months > 12 (17, 19, 59, 60, 112) are errors.
 	Seed quantity sdq has no unit in the 2008 codebook; assumed kg as in 2000 (seed_rate kg/ha). Check.
@@ -30,9 +30,9 @@ a)  Understand the operation of the Bangladesh rural household economy;  b) Anal
 	Crop codes 7 \"Potato/Sweet potato\", 11 \"Mixed Rabi crops\", 12 \"Others\" have no single crop (crop NA, label in crop_label_). \"Indian MV\" and \"Hybrid\" rice: variety_type \"modern\"/\"hybrid\".
 	Unmapped: HHDataY08 (household aggregates, income, land), Member08, Housing_Stock_Exp08, pump ownership (irgpump, nopump, price), by-product values.
 	write_files: no coordinates; season \"aus\" not in vocabulary; 4 fully duplicated rows in the source; out of bounds yield (741 t/ha, crop \"Others\"), seed_rate (13 t/ha), K_fertilizer (1076 kg/ha), transplanting_days (90) left as is, check.
-	"
+"
 
-	notes <- "
+notes <- "
 	Head age, sex and cultivated land come from the household workbook keyed by sample ID.
 	IRRI/BIDS \"Livelihood Systems in Bangladesh\" panel, 2008 round (62 villages).
 	Cost&Return08.xls (and the other data files) are Excel 2.1 (BIFF2) worksheets, read via carobiner::read.excel() BIFF2 fallback.
@@ -44,7 +44,7 @@ a)  Understand the operation of the Bangladesh rural household economy;  b) Anal
 	Damage dmg1/dmg2 -> stress; pest types -> pest_species_ (labels).
 	zila = adm2 (spellings adjusted to GADM), upazila = adm3, village = location.
 	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Livelihood Systems in Bangladesh --for each year of study and the panel households created for all the years of study. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26207"
 	group <- "survey"

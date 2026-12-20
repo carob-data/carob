@@ -9,15 +9,15 @@ Dataset for: Monitoring of Native potato varieties in Patacancha - Cusco
 This dataset contains information from the monitoring of native potatoes registered by students from the Patacancha school, in Cusco -Peru. Nine students participated, recording around 338 observations with 100 unique varieties.
 "
 
-	issues <- "
+issues <- "
 	No yield or crop management reported.
 	Multiple distinct variety_observation_id entries share identical attributes; preserved via record_id.
-	"
+"
 
-	notes <- "
+notes <- "
 	Not processed: numeration, variety_id, user_id, location_id: internal ids. The second latitude and longitude copy the first.
 	Not processed: Nota: contest label, not a measurement.
-	"
+"
 
 	uri <- "doi:10.21223/HLRIVB"
 	group <- "varieties_potato"

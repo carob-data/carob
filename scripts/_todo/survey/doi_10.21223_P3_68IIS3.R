@@ -7,14 +7,14 @@ carob_script <- function(path) {
 Dataset for: Baseline Survey for the OFDA 2016 Mitigating Drought Impacts on Livelihoods in Mozambique through Resilient, Nutritious Sweetpotato Project in the South of Mozambique
 "
 
-	issues <- "
+issues <- "
 	Latitude and longitude are not decimal degrees. Digit length and minutes are inconsistent, so they were not converted.
 	Admin and village spellings are as recorded and were not matched to GADM.
 	Interview dates are stored as integers of mixed length.
 	missing variables: latitude, longitude
-	"
+"
 
-	notes <- "
+notes <- "
 	Baseline household survey for the 2016 OFDA sweetpotato project in southern Mozambique. This script uses the household location module. hh_id is unique.
 	The codebook codes household-head sex as 1 = Masculino and 2 = Feminino. Province, district, administrative post, and village are columns.
 	Country is Mozambique in the geographic coverage. Altitude is meters.
@@ -128,7 +128,7 @@ Dataset for: Baseline Survey for the OFDA 2016 Mitigating Drought Impacts on Liv
 	Not processed: SP_Production_Field_Owner_v5.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
 	Not processed: SP_Roots_Production_1_v4.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
 	Not processed: SP_Roots_Production_1_v5.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.21223/P3/68IIS3"
 	group <- "survey"

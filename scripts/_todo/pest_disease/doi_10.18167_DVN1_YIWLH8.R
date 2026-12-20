@@ -26,21 +26,21 @@ Abundance, Biomass, and Functional Traits of Macroinvertebrates and Environmenta
 This dataset includes values for abundance, biomass, and functional traits of macroinvertebrates (arthropods and earthworms), as well as data on soil physicochemical properties, canopy cover and litter traits. A total of 144 samples were collected from the soil of 6 banana fields (3 conventional and 3 agroforestry) in Martinique. Three sampling campaigns were conducted over three consecutive years (2019, 2020, and 2021). Eight independent sampling points were defined per plot for each of which two distinct methods were used: (i) the litter quadrat followed by Tullgren extraction of macroarthropods and (ii) the soil quadrat followed by manual sorting of soil to collect earthworms until 30 cm depth. The individuals were identified to the most precise taxonomic level possible. Soil physico-chemical properties and vegetation cover were measured only during the last campaign.
 "
 
-	issues <- "
+issues <- "
 	Exact field coordinates absent; Basse-Pointe (N Martinique) used (15 km).
 	Author should georeference Bourguignon, Petite Barrière, Canal Fanny pairs.
 	Campaigns 2/3/4 mapped to 2019/2020/2021; soil/canopy only in campaign 4Q.
 	diversity.csv omits Replicate; fauna record_id = first sample of plot x year.
 	soil_infiltrability (mm/h) exceeds soil_Ksat valid_max if converted to cm/h.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_moisture, yield_part, planting_date, harvest_date.
 	Paired agroforestry vs conventional banana fields in Martinique (2019-2021).
 	d = litter (+ canopy); soil layers and macrofauna are in long.
 	Group is pest_disease but content is soil/macrofauna ecology (stress = none).
 	Not processed: ImageJ particle measurements and codebook spreadsheets (*_labels.xlsx, etc.).
-	"
+"
 
 	uri <- "doi:10.18167/DVN1/YIWLH8"
 	group <- "pest_disease"

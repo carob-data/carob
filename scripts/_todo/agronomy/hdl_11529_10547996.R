@@ -9,7 +9,7 @@ carob_script <- function(path) {
 Farmer participatory on-farm trials with CA technologies comparing with farmers’ practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory alternative cropping systems trials were conducted comparing to existing systems and to find out suitable and more profitable cropping systems, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers.
 "
 
-	notes <- "
+notes <- "
 	On-farm SRFSI alternative cropping-system rabi trials in five Dhanusha nodes, Madhesh, Nepal (2015-16); Dhanusha centroid (26.820, 85.970) assigned (geo_from_source = FALSE).
 	Air-dry yield t/ha x 1000 -> kg/ha; P2O5 / 2.29 and K2O / 1.2051 -> elemental P and K; HI fraction -> %; irrigation ha-cm x 10 -> mm.
 	Biomass/straw (fresh/dry unstated) mapped to y_total/y_residue; on-farm plot_area = 400 m2 kept; broadcast row spacing 0 and TGW 0 set NA.

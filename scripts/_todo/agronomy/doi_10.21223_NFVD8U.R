@@ -9,12 +9,12 @@ Dataset for: Micronutrient Concentration Assessment in Potato Varieties with Var
 A micronutrient analysis was conducted on iron, zinc, and vitamin C using three potato varieties: Canchan, Peruanita, and Suytu shiri. This was done under a factorial design with three tillage treatments: Barcheccho, Chacma, and Chiwa, and two fertilizer treatments: guano and NPK, in the Ccasapata and Santa Rosa locality in the Huancavelica region.
 "
 
-	issues <- "
+issues <- "
 	Installation sheets state Two-way Factorial Design (12 reps, 2 treatments), whereas data are a 3-way factorial (3 varieties x 3 tillage x 2 fertilizers x 4 reps).
 	Raw Minerals/VitaminC sheets list Huancavelica/Vilca, conflicting with Minimal/Identification sheets and source coordinates (GADM Acobamba/Paucara for Ccasapata; Huancavelica/Huancavelica for Santa Rosa).
 "
 
-	notes <- "
+notes <- "
 	Excel workbooks (.xls) used over lossy .txt exports (which strip '<' below-detection prefixes and drop 11 minerals in Ccasapata).
 	Below-detection ICP-OES strings set to 0 per CIP fieldbook Notes rule_8 (Cr, Se, Pb, Co below detection in all samples).
 	Andean tillage (Barbecho, Chacma, Chiwa) mapped to conventional, reduced tillage, and minimum tillage (originals kept in treatment).

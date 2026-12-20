@@ -22,21 +22,21 @@ Understanding cassava rotting and underlying pathogens across major production r
 Diagnostic and surveillance network established for characterization, monitoring and surveillance of Cassava root rot. The present initiative aims at assessing the situation of cassava rotting and underlying pathogens  in major cassava production regions in Cameroon to inform priority actions.
 "
 
-	issues <- "
+issues <- "
 	ID 69 (FieldNo 14, plant 4): Rotten_root = 5 out of Total_root = 4 → root_infection 125%; left as recorded.
 	Surf_area unit not stated (values 600-40000, likely m2); FieldNo 3 has 2500–2504 across plants 1-5 (likely Excel drag-fill).
 	FieldNo 5 plant 5 (Mbam essoombam) longitude 11.16602 vs 11.39218 on plants 1-4; left as recorded.
 	ARTS_presence is 0/1 presence/absence (2 NAs), not a count; pest_species set when present and arts_present preserves absence/NA.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: planting_date
 	Diagnostic survey of cassava root rot across 45 fields (5 plants/field = 225 plant observations) in Sud, Centre, and Littoral, Cameroon, October 2022.
 	All 225 plant-level records kept without aggregation, grouped by field_id/hhid.
 	Dates mix d/m/yyyy (4-9 Oct in South/Centre) and m/d/yyyy (12-16 Oct in Littoral); parsed accordingly.
 	Weediness (code 2 = 25% weedy) and MC (code 2 = humid) constant across rows.
 	Not processed: Rotting_presence: 0/1 flag completely redundant with Rotten_root > 0.
-	"
+"
 
 	uri <- "doi:10.25502/h68d-gh32/d"
 	group <- "pest_disease"

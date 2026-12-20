@@ -9,18 +9,18 @@ Replication data for: Demand of high quality seed in Ecuador
 The use of high quality seed is one of the current strategies to increase seed and food security in the highlands of Ecuador. Unfortunately, poor information about farmers' demand of high quality seed limits the implementation of this strategy. For this reason, this study aimed to investigate the characteristics of the demand of high quality seed in the country. To do this, 150 potato producers were surveyed using the rapid market assessment in five Ecuadorian provinces: Cañar, Carchi, Chimborazo, Cotopaxi, and Tungurahua (data in 'survey_answers1' and 'survey_answers2' sheet). Also, 13 interviews were carried out with experts that are involved in the seed value chain (data in the sheets referring to interviews and in the report associated to this study).
 "
 
-	issues <- "
+issues <- "
 	No yield, fertilizer rates, or dates; coordinates are province centroids (geo_from_source = FALSE).
 	Interviews.xls sheets interview1 to interview13 are empty.
-	"
+"
 
-	notes <- "
+notes <- "
 	Dictionary codes: a3_sexo 1 = female / 0 = male; c9_riego 0 = yes / 1 = no; c8_papa is potato area planted (ha, mapped to field_size).
 	Not processed: survey_answers2 and the parcel-by-variety block on survey_answers1. Those columns are preference and plot codes, not a yield.
 	Not processed: X2 and X3 repeat the region and province already stored as adm1.
 	Not processed: Interviews.xls sheets interview1 to interview13 are empty.
 	Not processed: Dictionary.xlsx: the definitions used above.
-	"
+"
 
 	uri <- "doi:10.21223/P3/ZP9LYT"
 	group <- "varieties_potato"

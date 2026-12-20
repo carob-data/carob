@@ -12,14 +12,14 @@ Dataset for: Agronomic log of small potato farmers during the 2021-2022 campaign
 This dataset corresponds to the records of small potato farmers carried out during the 2021-2022 campaign in the districts of Chugay, Pataz, Pías, and Tayabamba, in the department of La Libertad - Peru. Corresponding to the different activities in their agricultural plots, such as field preparation, planting, agronomic management, pest and disease management, and harvest. This dataset has been developed considering the e-Agrology platform and using the modules: Farmers-crops-site (n=759), sowing (n=684), visit (n=794), harvest (n=592), productivity (n=592), and soil analysis (n=204).
 "
 
-	issues <- "
+issues <- "
 	No coordinates.
 	The yield unit is not stated.
 	write_files: ; geo_from_source, latitude, longitude.
 	write_files: unknown variable: previous_yield_.
-	"
+"
 
-	notes <- "
+notes <- "
 	Rows are sheet 5-Productivity. Country Peru and department La Libertad are in the title.
 	previous_year_yield is kept as recorded. The sheet does not give the unit, so it is not converted to kg/ha.
 	crop_name papa or potato is stored as potato. Other names are kept.
@@ -34,7 +34,7 @@ This dataset corresponds to the records of small potato farmers carried out duri
 	Not processed: 05.1_Data-Agronomic-La Libertad-2021-2022-Products.xlsx: not read. sheet 5.1-producto: product_obtained, estimated_yield, real_yield, percentage_for_sale, percentage_to_self-consumption, percentage_to_seed, sold_product, sale_price, parent_key3. Observation records are missing from d until this file is standardized.
 	Not processed: 06_Data-Agronomic-La Libertad-2021-2022-Soil analysis.xlsx: not read. sheet 6-Soil anlysis: N, Site, pH, EC, CaCo3, OM, P, K, Sand, Silt, Clay, TC, .... Observation records are missing from d until this file is standardized.
 	Not processed: 07_Data_dictionary.xlsx: documentation or a codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/7PDQEB"
 	group <- "survey"

@@ -14,7 +14,7 @@ carob_script <- function(path) {
 The soil physics (PE-2: Soils project of CIAT) had several field experiments in both tropical savannas and hillsides agroecosystems.
 To organize the data, three big blocks were established: one block for hillsides agroecosystem and two blocks (Culticore and Plains (Altillanura)) for savannas agroecosystem. For hillsides agroecosystem, data from 1995 to 2000 were organized systematically. For savannas, data from 1993 to 1999 were completed."
 
-	notes <- "
+notes <- "
 	CIAT Soil Physics (PE-2) compaction and harrow-intensity trials (rice and Pasto llanero pasture) at Finca Matazul, Meta, Colombia (60 plot rows).
 	REND_TOT mapped as kg/ha (HUME = grain moisture %); Pasto llanero mapped to pasture (likely Urochloa humidicola) with NA yield kept.
 	Plot-matched multi-depth soil chemistry, bulk density/moisture, and texture stored in long; Carimagua daily weather stored in wth.

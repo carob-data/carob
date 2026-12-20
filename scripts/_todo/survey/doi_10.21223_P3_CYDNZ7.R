@@ -9,14 +9,14 @@ Dataset for: Estudio de base de la metodología Madre&Bebe Caso: Red Latinpapa -
 El presente es un informe del estudio de base de la metodología 'Mamá y Bebé' (M&B), desde 2008, la Red Latinpapa formó un equipo de trabajo para seleccionar un grupo de clones avanzados del programa de mejoramiento del CIP, integrando a varias instituciones como los programas nacionales de investigación (INIA, universidades e institutos), las ONGs, grupos de agricultores y empresas privadas (tiendas, procesadoras y restaurantes). Cada equipo, por región o lugar, se llama 'Consorcio de SPV'. Con estos consorcios, la Red Latinpapa halló como aliado al Proyecto Alianza Cambio Andino, para difundir el método Mamá y Bebé (MyB) en Perú. En 2008, el método se implementó en cuatro regiones productoras de papa en los Andes centrales, a una altitud mayor de 3 000 msnm, donde prevalecen los pequeños agricultores: Cusco, Huancavelica, Huánuco y Junín. En el primer año, solo tres consorcios establecieron los ensayos en las parcelas Mamá y Bebé según los lineamientos del método: el consorcio Junín (liderado por el Instituto Nacional de Innovación Agraria/Santa Ana), el consorcio Huancavelica-Junín (liderado por la ONG Grupo Yanapai) y el consorcio Huancavelica (liderado por la Universidad para el Desarrollo Andino - UDEA). Los consorcios cuentan con un estudio de línea de base y un estudio de monitoreo e impacto, elaborados por Cambio Andino. La capacitación se realizó en junio de 2008, en la estación experimental del CIP en Huancayo, Junín. Participaron 14 técnicos y 3 agricultores. Luego, los técnicos ejecutaron el método. Establecieron los ensayos a finales de 2008, en la época de lluvias. En 2009, se hicieron las evaluaciones en floración (en febrero) y las evaluaciones en cosecha (en mayo). En este ciclo, los consorcios de Cusco, Huancavelica, Junín y Huancavelica-Junín establecieron los ensayos en siete lugares.
 "
 
-	issues <- "
+issues <- "
 	No latitude or longitude. The abstract describes several sites above 3000 m, not one coordinate.
 	Sex is coded 1 and 2. This dictionary does not print which code is male or female, so sex is not mapped.
 	missing variables: latitude, longitude
 	unknown variables: survey_group_
-	"
+"
 
-	notes <- "
+notes <- "
 	Baseline of the Mama y Bebe potato method in Peru, 2008-2009. Country is the 1Pais column. The crop is potato.
 	Department, province, district, and community are columns. Grupo_Encuest is objetivo or control.
 	9NroMiembros is the number of household members.
@@ -24,7 +24,7 @@ El presente es un informe del estudio de base de la metodología 'Mamá y Bebé'
 	Not processed: Production and plot questions. Units are not taken from the closed questionnaire.
 	Not processed: Dictionary, the docx questionnaire, and the pdf.
 	Not processed: 02_Data dictionary - Metodologia Mama&Bebe - Peru.xlsx: documentation or a codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/P3_CYDNZ7"
 	group <- "survey"

@@ -39,20 +39,20 @@ The area of focus is in 7 provinces of Indonesia (see below) with a total sampli
 
 Trained Partner Enumerators to perform Data Collection: Indonesian Center for Rice Research"
 
-	issues <- "
+issues <- "
 	No coordinates or admin names in the .sav files (only country). Human must georeference the seven provinces; do not geocode in-script.
 	Adoption years, area units, training details and reasons are not linked to variety records.
 	year_adoption is variety adoption year, not 2016 planting_date. Some values are 2-digit.
 	write_files: missing latitude/longitude/geo_from_source; unknown variables variety_trait_, variety_source_, variety_adoption_year_, years_using_variety_; duplicate HH x variety slots possible.
-	"
+"
 
-	notes <- "
+notes <- "
 	IRRI MISTIR / RICE area-based farm household survey, Indonesia, crop calendar 2016, n=800 (West Java, Yogyakarta, South Kalimantan, South Sulawesi, South Sumatera, Lampung, Papua).
 	SPSS modules share a structure. Crop-management file is adopt_crop_mgt_clean.sav (not adopt_crop_mgt.sav).
 	Improved_rice_varieties.sav is one row per household x variety slot.
 	Labelled codes converted with haven label attributes.
 	Variety from adoption_is_rice_var (Indonesia list); \"Others (specify)\" uses adoption_other_variety. adoption_C_PlotSize is hectares.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/F6R3HR"
 	group <- "survey"

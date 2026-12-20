@@ -16,16 +16,16 @@ STRASA = Stress Tolerant Rice for poor farmers in Africa and South Asia (India, 
 1. Analyze patterns of varietal adoption and the factors that influence the adoption of improved varieties.   2. Analyze the economics of rice production and returns to varietal change.  3. Assess farmers' livelihood strategies in stress-prone rainfed environments. 4. Understand the gender roles in rice production and women's participation in decision making.  5. Derive implications for technology design, targeting, and policy reforms for enhancing the impact of improved technologies in stress-prone areas.
 "
 
-	issues <- "
+issues <- "
 	No coordinates. Georeference villages Khairkunt, Saguni, Sankara, Tarpongi (location), Raipur district.
 	planting_date/harvest_date not set: only month and week are given (planting_month_, planting_week_, harvest_month_, harvest_week_). Crop year ambiguous (Project details \"2008\"; interviews Jan-Feb 2009; Rabi rice planted Jan, harvested Apr-May).
 	Record types overlap: rice in \"land use\" is also in \"rice variety\", and the \"largest parcel\" is one of those plots. Do not sum production across survey_module_.
 	Irrigation fees (\"Monthly\", \"per hectare\"), rental value and input costs not processed. Lathyrus is a relay crop sown before the rice harvest (comment in \"Non-rice costs\").
 	Unmapped sheets: household roster members other than the respondent, Non-farm labor, Non-rice costs, Work hours, Power use, Crop disposal, Reasons for growing, and all of DATA 2 (training, organizations, decisions, awareness, adjustment, consumption, borrowing, income, animal sales).
 	Remaining write_files messages: missing latitude/longitude; unknown (new) variables.
-	"
+"
 
-	notes <- "
+notes <- "
 	Age, sex and schooling are the roster respondent values joined by farmer ID.
 	STRASA baseline household survey, India (Chhattisgarh), 100 households in 4 drought-prone villages of Raipur district (Project details.xlsx: year 2008).
 	Same tables as the other STRASA country datasets, but as sheets of \"CHATTISGARH_DATA 1.xls\" (production, inputs) and \"CHATTISGARH_DATA 2.xls\" (social modules).
@@ -34,7 +34,7 @@ STRASA = Stress Tolerant Rice for poor farmers in Africa and South Asia (India, 
 	Fertilizer: N/P/K = product rate (qtyPerHa, kg/ha; unit \"kg\" only) x nutrient fraction (terminag values_fertilizer_type: urea, DAP, SSP, KCl for Potash/MOP). The source NperHa/PperHa/KperHa are NOT used: P and K appear computed with swapped oxide factors, and SSP was given 17% N. N/P/K set to 0 when the household-season has material input records but no fertilizer record.
 	Soil names are local (Kanhar, Matasi, Dorsa, Bhata) and kept in soil_type; soil_texture not set.
 	irrigation_source, soil, tenure for \"rice variety\" and \"land use\" records from sheet \"Landholding\" (farmerid x parcel x plot).
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26276"
 	group <- "survey"

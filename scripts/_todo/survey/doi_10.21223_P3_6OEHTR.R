@@ -13,16 +13,16 @@ Dataset for: Sweet potato vine transactions in Northern Uganda collected in 2013
 The goal of this study was to assess sweet potato seed (vine) transactions and associated actors in the Gulu region of northern Uganda. Sellers and multipliers were surveyed for all vine sales that occurred during the growing season (April-August) in 2013 and 2014. Transactions include seller location, seller type, buyer location, buyer type, point of sale, variety, volume, and cost. This work will help to better model and understand key actors in this system, with methods developed being transferable to other seed systems.
 "
 
-	issues <- "
+issues <- "
 	No coordinates.
 	No fertilizer and no tuber yield.
 	Some seller ages are blank. Some transactions are identical on the columns kept here.
 	write_files: ; geo_from_source, latitude, longitude.
 	write_files: unknown variables: bundles_sold_, bundle_price_.
 	write_files: duplicates: duplicate records detected.
-	"
+"
 
-	notes <- "
+notes <- "
 	Seller rows from sheets \"2014 All Data\" and \"2013 All Data\".
 	Sale_Date is an Excel serial (origin 1899-12-30). 41845 is 2014-07-25, inside the April-August 2014 season named in the abstract.
 	Bundles are vine bundles, not a yield in kg/ha.
@@ -30,7 +30,7 @@ The goal of this study was to assess sweet potato seed (vine) transactions and a
 	Not processed: Customer village, buyer type, selling point, and distance travelled. The row is the seller's transaction.
 	Not processed: Number of small bundles, kept out because the unit relative to BundlesSold is not defined.
 	Not processed: Data_dictionary.xlsx: documentation or a codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/P3/6OEHTR"
 	group <- "survey"

@@ -9,19 +9,19 @@ Preliminary yield and agronomic data for CIMMYT elite spring wheat lines carryin
 Preliminary yield and agronomic trial data collected from 6 different trials carried out in the 2024/2025 season at CENEB Obregon field station.
 "
 
-	issues <- "
+issues <- "
 	Agronomic traits (plant height, heading, flowering, maturity) were recorded on Rep 1 only (NA on Rep 2).
 	Exact sowing and harvest dates, irrigation, and fertilizer rates are not reported in the workbooks (planting_date set to \"2024\").
-	"
+"
 
-	notes <- "
+notes <- "
 	Six preliminary yield trials of CIMMYT elite spring wheat lines with Leymus racemosus (N, H) and Leymus mollis (I) chromosome introgressions at CENEB Obregón, Sonora, Mexico (2024-25 season; 60 plots per experiment = 360 plots).
 	Coordinates (27.371 N, -109.930 E, geo_uncertainty = 1000 m) are for the CENEB Obregón research station (geo_from_source = FALSE).
 	Yield is in kg/ha across all 6 files (EXP 4 header says \"Yield in kg\" and EXP 5 has typo \"Yied kg/ha\", both verified on the same ~2000-5000 kg/ha scale).
 	Chromosome translocation code (IL, NS.3BL, 7BS.HL, RL.5BL, 5Lr#1S.5BL, Recurrent parent) is stored in variety_traits; plant height is cm; heading, flowering, and maturity are days after sowing (recorded on Rep 1 only).
 	Missing: yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date: not reported in the workbooks.
 	Not processed: Sheet2 in EXP 1-3: 30-row Rep 1 subset duplicating Sheet1 Yield under column PESO.
-	"
+"
 
 	uri <- "hdl:11529/10549342"
 	group <- "varieties_wheat"

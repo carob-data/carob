@@ -11,7 +11,7 @@ carob_script <- function(path) {
 The integrated soil fertility management (ISFM) framework provides an opportunity to select sustainable practices and customize them to local farmer conditions. Integrated soil fertility management (ISFM) can be defined as “the application of a range of technologies that support key soil processes and optimal management of organic resources, mineral fertility inputs and soil organic matter that drive productivity. The Scaling Out Integrated Soil Fertility Management Technologies in Petauke, Katete and Chipata districts of Eastern province of Zambia was an intervention by Development Aid from People to People (DAPP) and International Institute of Tropical Agriculture (IITA) with support from AGRA which commenced in December 2014. The project aimed at contributing to increased and sustained agricultural productivity, food and income security of 20,000 smallholder farmers located in Petauke, Katete and Chipata districts of Eastern Province of Zambia  through dissemination and scaling out the uptake of improved and proven ISFM practices using a value-chain approach linking ISFM with better access to markets and credit.   A secondary target group includes local micro-entrepreneurs and agro-dealers. The project is focusing on key staple food crop (maize) to be rotated with soybeans.
 "
 
-	issues <- "
+issues <- "
 	No household-level district or GPS; all rows share the Petauke-Katete-Chipata centroid (geo_uncertainty 80000 m).
 	Nine area values > 50 (up to 4200) are not hectares and are set to NA; yields on those rows are also NA.
 	Fertilizer product soymix and other map to unknown; multi-product rows have NA elemental N/P/K.
@@ -19,9 +19,9 @@ The integrated soil fertility management (ISFM) framework provides an opportunit
 	High yields kept as reported: maize up to 31707 kg/ha, soybean up to 20000 kg/ha.
 	hh_e13* basal/top-dress and hh_f3* fertilizer quantities are a second fertilizer block and are not added.
 	No associated publication DOI is given in the deposit.
-	"
+"
 
-	notes <- "
+notes <- "
 	ISFM end-of-project household survey in Petauke, Katete and Chipata (Eastern Province, Zambia).
 	Production block hh_e10* reshaped to one row per household x crop x season (2015/16 and 2016/17).
 	Metadata labels hh_e10*area_* as hectares and hh_e10*yield_* as kilograms; yield = kg / ha.
@@ -39,7 +39,7 @@ The integrated soil fertility management (ISFM) framework provides an opportunit
 	Not processed: hh_e16* preferred varieties (free text); hh_f* ISFM awareness; hh_g* inoculant/lime knowledge details.
 	Not processed: hh_h* training; hh_i* household decisions and income; hh_j1* non-maize/soy crop sales; hh_j2* purchases.
 	Not processed: hh_j4* preferred crops; hh_j5* asset ownership and values; hh_k* farmer-group names and services.
-	"
+"
 
 	uri <- "doi:10.25502/b51b-t894"
 	group <- "survey"

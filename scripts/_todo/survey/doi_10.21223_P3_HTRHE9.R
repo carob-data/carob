@@ -9,18 +9,18 @@ Dataset for: Cuestionario sobre la percepción de los consumidores sobre las pap
 Conocer la percepción de los consumidores sobre las papas nativas de color en supermercados distritos San Isidro, La Molina y Miraflores en Lima. Se aplicaron encuestas a los consumidores – amas de casa que acuden a los supermercados en la ciudad de Lima en el mes de Junio del 2015 a 114 consumidores.
 "
 
-	issues <- "
+issues <- "
 	No latitude or longitude.
 	missing variables: latitude, longitude
-	"
+"
 
-	notes <- "
+notes <- "
 	Consumer interviews about native colored potatoes outside supermarkets in San Isidro, La Molina, and Miraflores, Lima, June 2015. 114 respondents.
 	The title names those Lima districts and does not contain a country column. Country is Peru from that place. Sex is F = femenino and M = masculino in the dictionary. The respondent id is encuestado (encuesta restarts within a district).
 	Not processed: Enumerator name and the perception items v1 to v11 (knowledge, frequency, importance, and agreement with Wong).
 	Not processed: The dictionary workbook and the questionnaire pdf.
 	Not processed: 02_Data dictionary- La percepcion de los consumidores sobre las papas nativas de color.xlsx: documentation or a codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/P3/HTRHE9"
 	group <- "survey"

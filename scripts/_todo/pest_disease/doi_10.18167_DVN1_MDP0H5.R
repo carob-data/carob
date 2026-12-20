@@ -17,20 +17,20 @@ Weed survey in upland rice in Northern Viet Nam (1999)
 Characterization of weed communities in rain-fed crops on slopes (rice, corn) in the context of the use of cover plants. Northern Viet Nam, Bac Kan Province, Ban Cuon Valley. Study by phytoecological surveys with abundance scale. This dataset covers 363 plant surveys for 113 weed species.
 "
 
-	issues <- "
+issues <- "
 	Mixes phytoecological surveys (200) and trial monitoring (163); Traitement blank for 21 plots.
 	Floristique uses EPPO/Bayer codes only (including uncertain ZANSP?); no species-name lookup.
 	Ban Cuon coordinates approximate (3 km); author should verify village point.
 	Traitement codes (F0-F3, 1 R/2 R, sel, paysan) not fully decoded; kept translated where clear.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_moisture, yield_part, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
 	363 hillside weed surveys in rainfed upland rice and maize, Ban Cuon Valley, Bac Kan (1999).
 	1-9 abundance scores converted to % cover per DOC.
 	Not processed: Type_culture (redundant with Culture_origine), Climat (constant subtropical).
 	Not processed: Meta Donnees and FLO/FAC/PA-FLO .txt exports (duplicates).
-	"
+"
 
 	uri <- "doi:10.18167/DVN1/MDP0H5"
 	group <- "pest_disease"

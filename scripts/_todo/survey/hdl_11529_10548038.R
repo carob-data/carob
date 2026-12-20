@@ -21,15 +21,15 @@ b. the determinants of farmer decision-making (i.e. in adopting particular agron
 4. To serve as a baseline for the evaluation of site-specific nutrient management tools, using randomized control experimental approaches, combined with econometric analysis of panel survey data
 "
 
-	issues <- "
+issues <- "
 	All GPS coordinates and GPS plot areas are masked as 999 in the public data; GADM v4.1 district centroids used instead.
 	Non-mass harvest units (debe, buckets, crates, bunches, pieces) and fieldshare code 5 (< 1/4) cannot be converted to kg/ha; yield/expected_yield left NA.
 	Four focal plots have N_fertilizer > 2800 kg/ha (likely kg entered as 50 kg bags); kept as reported.
 	Three focal-plot inputs (Minjingu Mazao, foliar feeds, manure carts/pickups) lack exact nutrient fractions or kg weights; elemental rates left NA where affected.
 	Some main-season plots in plotmc (24 of 2142) lack a matching plot record; 3 orphan hh_index values (6, 91, 528; 12 rows) lack a TZAPS17_hh record and have NA geography.
-	"
+"
 
-	notes <- "
+notes <- "
 	TAMASA Tanzania Agronomy Panel Survey (APS) 2017 (second wave): 580 households, 2118 plots, 2999 plot x season x crop records across 9 regions and 25 districts.
 	Merges household (TZAPS17_hh), roster (TZAPS17_hh_mroster), plot (TZAPS17_hh_plot), main/short season plot-crop (plotmc/plotmcc, plotsc/plotscc), and 578 focal-plot management tables (fp, fp_othinp, fp_weed).
 	Region (rcode) and district (dcode) codes decoded from TZAPS17_ODK_fp.xlsx; all raw GPS fields are masked as 999, so GADM v4.1 district centroids are used (geo_from_source = FALSE).
@@ -40,7 +40,7 @@ b. the determinants of farmer decision-making (i.e. in adopting particular agron
 	Not processed: TZAPS17_cmty.dta (community-level survey), TZAPS17_hh_cropsales.dta, TZAPS17_hh_fertavail.dta, TZAPS17_hh_groupmemb.dta, TZAPS17_hh_plotml.dta, TZAPS17_hh_plotsl.dta (labour/sales/group modules).
 	Not processed: TZAPS17_fp_seed.dta (focal-plot seed types/quantities in mixed packet/debe units) and multi-year recall crop-history flags in TZAPS17_fp.dta.
 	Not processed: TZAPS17_metadata.xlsx, TZAPS17_ODK_*.xls*, TZAPS17_questionnaires.pdf, TZAPS_description_and_SOPs.pdf: codebooks and questionnaires.
-	"
+"
 
 	uri <- "hdl:11529/10548038"
 	group <- "survey"

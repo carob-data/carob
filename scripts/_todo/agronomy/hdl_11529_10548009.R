@@ -9,13 +9,13 @@ carob_script <- function(path) {
 Farmer participatory on-farm trials with CA technologies comparing with farmers’ practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory validation trials were conducted comparing to existing practices and to find out suitable and more profitable crop production practices, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers.
 "
 
-	notes <- "
+notes <- "
 	On-farm validation of zero tillage vs farmer practice (CT) in Purnea, Bihar (2015-16, 2016-17); ctry cell lists Bihar.
 	Grain yield (gy) and unlabeled biomass (bm -> y_total) converted from t/ha to kg/ha; irri-cm converted to mm; district centroid imputed.
 	Node spellings harmonized across years (Puranigarel, Dogachi, Tikapati); 2015-16 file lacks sowing date.
 	MISSING: N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture, harvest_date (not in summary files).
 	NOT PROCESSED: tillage/irrigation hours, fuel, labor, costs, returns, BCR, energy, diesel/emission columns, farmer names.
-	"
+"
 
 	uri <- "hdl:11529/10548009"
 	group <- "agronomy"

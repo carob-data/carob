@@ -15,17 +15,17 @@ Evaluation of medium duration lines for agronomic traits and Foliar diseases und
 Medium-Duration Groundnut for Multi-location evaluation comprises 15 breeding lines of groundnut and 3 released Varieties. The trial was conducted under rainfed condition and it was aimed to test their adaptability, yield superiority, resistance and tolerance to biotic and abiotic stresses location which includes; Buk to confirm their        Experimental location on Google Maps
 "
 
-	issues <- "
+issues <- "
 	Plot area unreported; NPLE/NPH kept as per-plot counts (cannot convert to plants/ha).
 	Pykg_ha used as yield; DPWkgha = Pykg_ha×128/NPH on 39/54 rows (stand-adjusted); kept as pod_yield_adjusted.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
 	Medium-duration groundnut trial at Bayero University Kano (BUK), Nigeria, 2015, rainfed.
 	18 entries (15 breeding lines + SAMNUT22/24/25) × 3 reps. Pykg_ha = dry pod; DFWkgha = dry fodder.
 	Early/late leaf spot and rust (1-9) in long. Coords: gazetteer (not Dataverse bbox).
-	"
+"
 
 	uri <- "doi:10.21421/D2/R2DZ6K"
 	group <- "pest_disease"

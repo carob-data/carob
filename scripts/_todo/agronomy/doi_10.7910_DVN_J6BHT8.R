@@ -5,11 +5,11 @@ carob_script <- function(path) {
 
 "In Ghana, Zai has been successfully been introduced on a limited scale to farmers in the East Gonja, East Mamprusi districts in the Northern region and Guru and Builsa district in Upper East region Presbyterian Agricultural Services. However, Zai farming is an innovative technology which involves the burial of manure/organic matter in holes/ pits and planting the crop later on top of the pit. The objectives of this study are to evaluate and disseminate the Zai and fertilizer Micro-dosing techniques on-farm; to undertake cost benefit analysis of the Zai and fertilizer Micro-dosing; to explore the potential increase in grain yield of Zai and fertilizer Micro-dosing over farmers practice in the Africa RISING intervention communities; to undertake comparative analysis of the effect of Zai and fertilizer Micro-dosing on maize,sorghum, and millet."
 
-	issues <- "
+issues <- "
 	Days to maturity are 48-68 d (including maize), unusually short for physiological maturity; kept as recorded.
 "
 
-	notes <- "
+notes <- "
 	On-farm Zai and fertilizer microdosing trials on maize, millet, and sorghum in Kassena Nankana and Bongo, Upper East, Ghana.
 	Fodder and total biomass (fresh/dry unstated) mapped to y_residue and y_total; harvested plants/ha mapped to plant_density.
 	Community centroids assigned for Nyangua, Gia, and Samboligo (geo_from_source = FALSE); description mentions other districts not in Data.csv.

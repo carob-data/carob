@@ -19,19 +19,19 @@ Hand weeding is the predominant weed control practice on smallholder cassava far
 Results from this project showed that with appropriate weed management couple with best cassava agronomy cassava growers in can more than double the national yield average in Nigeria.
 "
 
-	issues <- "
+issues <- "
 	17 plot records have harvest_date within 45 days of planting_date (likely year/month typos); kept as reported.
 	Some cassava plant_density, stem_density, fwy_stems, and maize cob_density values exceed terminag valid_max (kept as reported).
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: N_fertilizer, P_fertilizer, K_fertilizer, irrigated, yield_moisture (for cassava)
 	2017 multi-location on-farm cassava and cassava-maize intercrop weed-management trials across Abia, Benue, Ogun, Oyo (Nigeria).
 	Herbicides mapped from Pretreat/Posttreat trade names to active ingredients.
 	Intercrop plots split into cassava and maize rows sharing plot_id; weed species densities (4–12 WAP), plot-level weed density (4–14 WAP), weed biomass (15 WAP), weed control %, and emergence plant_density series are in long.
 	Not processed: CasSprt_pct_*, MzGerm_pct_*: percentage sprouting/germination (redundant with stand counts already stored as plant_density in long).
 	Not processed: codelist_onfarm2017_all_locations_weedspecies_rft.csv, metadata_*: documentation/codebooks only.
-	"
+"
 
 	uri <- "doi:10.25502/7k15-wy47/d"
 	group <- "pest_disease"

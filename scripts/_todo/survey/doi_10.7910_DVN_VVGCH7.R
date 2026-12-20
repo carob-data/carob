@@ -20,7 +20,7 @@ Varietal tracking and impact assessment (Phase II) under the Stress-tolerant Ric
 (1)To investigate the farmer-to-farmer seed distribution, we conducted a neighbor survey of farmers who have adopted Swarna-Sub1 rice seeds in Eastern India (Odisha and Uttar Pradesh (2) To analyze the factors that determine the adoption of Swarna-Sub1 (3) To understand the perception of farmers regarding the characteristics of Swarna-Sub1
 "
 
-	issues <- "
+issues <- "
 	The NEPAL_2011_* files (Crop, Plot_list, Variety_list) are identical to the NEPAL_2014_* files of doi:10.7910/DVN/0VPRGD (they refer to the 2013 kharif season); they are processed in that script and not here.
 	No coordinates. Georeference with adm1/adm2/location. Uttar Pradesh village codes (1-6 within district) have no names; location NA.
 	Odisha plot unit 16 \"Guntha\" (510 plots) has no conversion in the coding manual (\"1 Guntha= Decimal\"); unit 90 \"other\"; Uttar Pradesh unit 13 (203 plots) and 253 are not in the India coding manual (in the Nepal manual 13 = Bisswa, 253 = Bigha). For these field_size and yield are NA; the reported size and unit code are kept in plot_size_local_ and plot_unit_code_.
@@ -31,9 +31,9 @@ Varietal tracking and impact assessment (Phase II) under the Stress-tolerant Ric
 	Second crop in intercropped India plots not processed (crop_id_2nd mostly \"other\").
 	variety codes \"Don't know\" -> NA; \"Others\" -> unlisted variety name when given.
 	Remaining write_files messages: missing latitude/longitude; new variables (trailing _) reported as unknown; yield out of bounds / high crop yield (Uttar Pradesh rice up to 679525 kg/ha, sugarcane 535383 kg/ha: production or plot size probably recorded in other units than coded); NA yield (Bangladesh, undocumented units); NA yield_part for crop \"other\" (crop NA).
-	"
+"
 
-	notes <- "
+notes <- "
 	Varietal tracking (Phase II) under STRASA: adoption of Swarna-Sub1 (India: Odisha, Uttar Pradesh) and BRRI dhan51/52 (Bangladesh).
 	Codes decoded with \"Coding Manual - India and Bangladesh.xlsx\".
 	India: one record per household x parcel x plot (\"Plot list\" files), joined with \"Parcel list\" (tenure, land type, irrigation) and \"Household\" (district, village). Production = q_prod x unit_prod (kg, gauni = 2.5 kg, bags of 40/75/100 kg). Plot size converted to ha only for documented units: decimal (1/100 acre), acre, ha.
@@ -57,7 +57,7 @@ Varietal tracking and impact assessment (Phase II) under the Stress-tolerant Ric
 	Not processed: NEPAL_2011_Household.xls: not read. sheet Raw data (of 3): Region_ID, District_ID, VDC_ID, Household_ID, region, district, VDC, village_name, rice_producer, available, original_respondent_yes, starting_time, .... Observation records are missing from d until this file is standardized.
 	Not processed: NEPAL_2011_Plot_list.xls: not read. sheet Raw data (of 2): Region_ID, District_ID, VDC_ID, Household_ID, Plot_ID, plot_name, unit_plot, plot_size, tenure, land_type, irrigation_source, irrigation_percent. Observation records are missing from d until this file is standardized.
 	Not processed: NEPAL_2011_Variety_list.xls: not read. sheet Raw data (of 2): Region_ID, District_ID, VDC_ID, Household_ID, variety_list, variety_name_rice2, not_coded2, own_seeds, replenish_year, replenish_source, why_seed_source, seed_exchange, .... Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/VVGCH7"
 	group <- "survey"

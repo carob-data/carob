@@ -14,14 +14,14 @@ Dataset for: Screenhouse SPVD evaluations of 53 unique accessions of sweetpotato
 A total of 53 accessions were evaluated for sweetpotato virus disease resistance. Virus carriers with SPVD were grafted on plants of parental accessions used for the crossing study. After four weeks of growth, plants were cut below the grafted node removing the virus carrier. Subsequently, plants were left to re-grow for another four weeks. On completion of the re-growth period plant samples were subjected to ELISA screening. Genotypes that were negative (no virus detected) for SPCSV or both virus were re-grafted with infected material and tested again for resistance. A negative control consisting of five I. trifida plants were grafted with healthy I. batatas (cv. Beauregard) scions which were tested negative. Scions of plants of those accessions that remained resistant were grafted on I. setosa as indicator plant to validate results.
 "
 
-	issues <- "
+issues <- "
 	No yield or fertilizer. This is a screenhouse ELISA assay.
 	Column roles are positions, because the file has no header.
 	write_files: ; yield, yield_moisture, yield_part, country, geo_from_source, latitude, longitude, K_fertilizer, N_fertilizer, P_fertilizer, planting_date, harvest_date.
 	write_files: unknown variables: species_recorded_, elisa_1_, elisa_2_.
-	"
+"
 
-	notes <- "
+notes <- "
 	CIPVIR_2018_2020.csv has no header. Each line is one quoted record of semicolon-separated fields.
 	Positions used here: record number, accession, plant, name, species, then the following result fields.
 	Tokens POS, NEG, and SS are kept as recorded. Crop is sweetpotato because the assay is sweetpotato virus disease on crop wild relatives.
@@ -29,7 +29,7 @@ A total of 53 accessions were evaluated for sweetpotato virus disease resistance
 	Not processed: DataDictionary_ElementDescription.csv: documentation or a codebook, not an observation table.
 	Not processed: DataDictionary_Introduction.csv: documentation or a codebook, not an observation table.
 	Not processed: DataDictionary_UniqueIdentifier.csv: documentation or a codebook, not an observation table.
-	"
+"
 
 	uri <- "doi:10.21223/MCB28H"
 	group <- "varieties_other"

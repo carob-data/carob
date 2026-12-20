@@ -15,15 +15,15 @@ Dataset for: Tackling Food Insecurity and Malnutrition through Diversification: 
 The baseline survey is designed with an aim of determining the level of community involvement in potato and sweetpotato production, consumption and marketing and as a means of improving livelihoods of the communities in SNNPR and Tigray regions. It looks at the general household demographic profile, livelihood, income, production and marketing realities and constraints affecting the potato and sweetpotato yields in the two regions prior to CIPUSAID project intervention. Food insecurity is the major problem of smallholder farmers in many areas of rural Ethiopia. The data is expected to set benchmark values to serve as initial measure to assess the outcomes or impact of the 'Better Potato for a Better Life' project interventions and will be used as a reference by the project and the donor, USAID. The data from the baseline survey will be incorporated directly into the programmatic decision making process to ensure that best strategies are employed during implementation of the project. The baseline survey was conducted from August 2010 to December 2010 in the two project intervention regions namely, Southern Nations, Nationalities and Peoples Region (SNNPR) and Tigray. The survey was carried out in the eleven administrative zones, twenty two woredas (districts) and forty four kebeles/tabias (Peasant Associations-PAs) of these two regions. The first criterion used was potato and sweetpotato potential producing areas as sampling frame. These areas were identified in collaboration with partner institutions Bureau of Agriculture from both regions, GOAL Ethiopia and Vita-RT. Different administrative levels were considered for stratification which included region, zone, woreda and kebele/tabia (the lowest administrative unit). All the woredas in which the project is being implemented in the two regions and the eleven zones were considered during the baseline study. The sample size distribution between the two regions was done proportionally with respect to the potato and sweetpotato production potential across all project intervention woredas and kebeles/tabias. In each of the project kebeles/tabias, twenty four participating farm households were interviewed. These were selected randomly from the list of project participating households if their total number was more than twenty four. In case there were less than twenty four participating farmers in a selected intervention kebele/tabia, all participating  farmers plus additional farmers who were selected to participate the next season were interviewed to meet the total twenty four samples of households. Another nearby kebele/tabia was selected randomly as non-participant from which twelve farmers were  selected randomly for the interview. In case the farmer targeted for an interview was not found at home during the visit, a spouse was recommended to answer on behalf of the farmer. If both of them were not able to be located during the day, additional reserve samples were drawn to meet the required number of households to be interviewed. Data entry and cleaning was done from December 2010 - August 2011 and data analysis and report writing was done September 2011 - December 2011.
 "
 
-	issues <- "
+issues <- "
 	Region, zone, and woreda are codes. They are stored as recorded and are not expanded to names.
 	Sexagesimal values were kept only when latitude hours were 3-15, longitude hours were 30-48, and minutes and seconds were below 60. Other GPS cells were left missing.
 	No kg/ha yield and no fertilizer rate.
 	Some converted coordinates fall in Eritrea rather than Ethiopia. They were left as recorded.
 	write_files: missing carob_contributor. unknown variables: region_code_, zone_code_, woreda_code_, kebele_code_, crop_type_, farm_type_, the area columns, variety_2_, variety_3_, fertilizer_inorganic_. coordinates in wrong country (Ethiopia/Eritrea). NA detected: latitude, longitude.
-	"
+"
 
-	notes <- "
+notes <- "
 	Baseline household survey in Ethiopia, August to December 2010. Country is the Dataverse geographic coverage.
 	Big-plot latitude and longitude are stored as hours, minutes, and seconds (BPLG/BPLS/BPLM and BPLOG/BPLOS/BPLOM) and were converted to decimal degrees. Ethiopia is north and east of the origin, and the hour values in the file are positive.
 	Potato plot area is labelled m2. It is not a yield. Variety used_1 is the variety column. Inorganic fertilizer is a yes/no question, not a rate.
@@ -48,7 +48,7 @@ The baseline survey is designed with an aim of determining the level of communit
 	Not processed: MODULE H FREQUENCY OF CONSUMPTION OF VITAMIN A RICH FOODS.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
 	Not processed: MODULE I HOUSEHOLD LEVEL DIETARY DIVERSITY AND YOUNG CHILD DIET DIVERSITY-1.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
 	Not processed: MODULE I HOUSEHOLD LEVEL DIETARY DIVERSITY AND YOUNG CHILD DIET DIVERSITY.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-	"
+"
 
 	uri <- "doi:10.21223/P3/SIXPTQ"
 	group <- "survey"

@@ -16,16 +16,16 @@ Survey for Assessment of Rural Socio-Economic Conditions in China (2004 - 2005)
 To examine and analyze the growth of rice production, economic inefficiency, as well as yield gaps caused by inefficiently using existing resources and technology in China.
 "
 
-	issues <- "
+issues <- "
 	Area unit (mu = 1/15 ha) is inferred from rice yields (~6-7 t/ha) and the 1994-95 round, not stated in CodingManual2005.doc.
 	Fertilizer N/P/K columns report product weights of unspecified type (not elemental nutrients); summarized in fertilizer_type with total product in fertilizer_amount.
 	Very high yields (vegetables up to 180 t/ha, rice 81 t/ha, groundnut 12.8 t/ha) and fertilizer_amount (up to 9000 kg/ha) occur on tiny parcels; kept as reported.
 	Planting and harvest times mix month numbers, Chinese text (\"11初\"), and Excel serials; harvest_date set to season year only.
 	Four LANDU parcels (HH 3_186) list two crops (\"9、5\") and two productions (\"850、500\") without area split; crop and yield left NA.
 	LANDU soil type code 3 is undocumented in CodingManual2005.doc and left NA; GEOG column is empty.
-	"
+"
 
-	notes <- "
+notes <- "
 	IRRI rural socio-economic survey in 4 villages of Zhejiang, Hunan, and Jiangxi, China (2004-05 round; 708 households); Li (2000) PhD dissertation framework.
 	Reads CHINA05.xls sheets (BASIC, LANDU, AGPRAC1-3, LABOR1-6, PRODL04/E05/M05); codes from CodingManual2005.doc.
 	Merges LANDU parcels (parcel x season) with household x season management/labour/production (AGPRAC/LABOR/PROD) by household, season, and crop (full outer join keeping 32 household-only rows without a LANDU parcel).
@@ -38,7 +38,7 @@ To examine and analyze the growth of rice production, economic inefficiency, as 
 	Not processed: Non-agronomic modules in CHINA05.xls: REMIT, ASSETS, INCC, INCLHG, CFEEDS, TIMEH, LSPROB, MKTG, INCNF, BORROW, DAILYEX, MAJOREX, CHANGE, COMPANY, ATTITUDE, INCOME.
 	Not processed: Harvest/transport cost (HT: CNY/ha, whereas terminag harvest_cost is CNY/kg) and secondary loss reason R2 (partly Chinese free text).
 	Not processed: Project details.xlsx and CodingManual2005.doc: study metadata and codebook.
-	"
+"
 
 	uri <- "doi:10.7910/DVN/25899"
 	group <- "survey"

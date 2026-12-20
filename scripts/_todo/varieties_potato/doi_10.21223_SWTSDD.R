@@ -22,7 +22,7 @@ Dataset for: Evaluation of yield in advance potatoes clones of the Intermediate 
 Evaluation of potato yield in advance potato clones of the Intermediate LTLB population under normal irrigation in different locations in Peru. Field trials were conducted in Majes, Oxapampa, and San Ramon. In Majes, a total of 36 potato genotypes, including 35 Intermediate LTLB population clones and 1 check, were planted using an Unreplicated Design with No Randomization (UNDR). In Oxapampa, 128 potato genotypes, comprising 121 Intermediate LTLB population clones and 7 checks, were planted using a Randomized Complete Block (RCB) design. In San Ramon, 146 potato genotypes, consisting of 143 Intermediate LTLB population clones and 3 checks, were planted using an Alpha(0,1) Design (A01D) with replication
 "
 
-	issues <- "
+issues <- "
 	In Oxapampa, Crop_management shifts LB1-LB6 dates by one week (repeating 14/12/2016) and stores LB4 as Excel serial 42711, causing the workbook AUDPC to apply interval weights of (+7, +7, -141, +155, 0) days and produce rAUDPC up to 2.25; AUDPC (fraction-days) and rAUDPC are recomputed from LB1-LB6 using the actual weekly dates (2016-11-09 to 2016-12-14) recorded in Fieldbook-Select Cones Int-Popu.
 	Oxapampa planting date is 2016-09-23 in Minimal and Crop_management, but the Fieldbook-Select Cones Int-Popu header notes \"Fs.3/10/2016\"; 2016-09-23 is used.
 	Oxapampa has no yield or emergence data (late blight evaluation only), and Installation reports 6 plants/plot in 2.7 m2 whereas Fieldbook records NTP = 3 or 5.
@@ -30,9 +30,9 @@ Evaluation of potato yield in advance potato clones of the Intermediate LTLB pop
 	In San Ramon, Material List swaps the names and codes of check varieties CIP380389.1 (Canchan-INIA) and CIP374080.5 (Perricholi) relative to Fieldbook BREEDER CODE and Oxapampa Material_List; corrected to match Fieldbook and Oxapampa.
 	No fertilizer data for Santa Rita de Siguas or Oxapampa, and no soil or weather data for Oxapampa or San Ramon.
 	In Santa Rita de Siguas Weather_data, Excel swapped day and month on numeric serial dates for days 1-12 of Jan-Apr 2017; corrected to restore the continuous hourly series (2016-12-21 06:00 to 2017-04-04 16:00, GMT-05:00).
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_moisture: not measured in Oxapampa (late blight trial); yield_moisture not measured in San Ramon.
 	Missing: N_fertilizer, P_fertilizer, K_fertilizer: not reported for Santa Rita de Siguas or Oxapampa.
 	The three Excel workbooks (PTDrought122016_STRITA_LTLB.xlsx, PTLate blight092016_OXAPMP_LTLB.xlsx, PTYL201608_CIPSRM_LTLB.xls) are used as primary sources because the 01-06 .txt files are exports of their Fieldbook and Material_List sheets without soil, weather, crop management, or fertilization sheets.
@@ -45,7 +45,7 @@ Evaluation of potato yield in advance potato clones of the Intermediate LTLB pop
 	Not processed: Santa Rita de Siguas Fieldbook: AP (1-9 score, undefined in Var_List and Data_dictionary), OBS (free-text plot notes), intermediate/derived yield and subsample columns (NPH, NNoMTP, NoMTWP, TNTPL, MTWPL, TTWPL, MTYNA, MTYA, TTYNA, TTYA, ATW, ATMW, FWTS1, DWTS1, TAFW, TADW, DMC).
 	Not processed: San Ramon Tasting and Resultados sheets: genotype-level cooking sensory panel (57 genotypes x 5-7 panelists on 5-40/0-20/2.5-10 scales, including Yungay not grown in San Ramon and not linked to field plots).
 	Not processed: San Ramon Fieldbook and Original_Cosecha: observ GW (asterisk selection marks), NPH, PPH, TNTPL, TTWPL, TTYNA, TTYA, ATW, rotten tuber count (podridas, mostly NA); Summary, croquis, ORD-WG, Etiquetas de Corbata sheets.
-	"
+"
 
 	uri <- "doi:10.21223/SWTSDD"
 	group <- "varieties_potato"

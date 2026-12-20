@@ -17,23 +17,23 @@ Efficacy and cost-effectiveness of different technologies against Spodoptera fru
 Assess the field biophysical efficacy of different products against FAW and determine the cost-effectiveness of different technologies;
 "
 
-	issues <- "
+issues <- "
 	No yield in this file (yield components in companion doi:10.25502/zsnk-kk83/d).
 	Fertilizer rates (N/P/K) not reported; fertilizer_used = NA for the 6 local-innovation pest-control treatments.
 	Application rates/schedules for GREMEC, OMO, Tithonia, Thevetia, wood ash, and soil treatment are not stated.
 	FAWSev, SBSev, LeafFolderSev range 0-100 (appearing % severity) but exact scale is undocumented.
 	Planting dates back-calculated from Sampling_date minus WAP/WAS × 7; confirm against trial records.
 	1,837 rows share identical location/field/year/season/date/WAP/treatment/variety/block/method/plant keys (461 exact duplicates excluding ID); kept as recorded.
-	"
+"
 
-	notes <- "
+notes <- "
 	Missing: yield, yield_part, yield_moisture, irrigated, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer
 	Plant-level FAW, stem borer, leaf folder, cricket, and natural-enemy counts on maize at Batchenga (Ndjie, Okongolo) and Mbalmayo (Avebe, Memiam), Centre, Cameroon (2020 season 2 and 2021 season 1).
 	Trailing 29,018 empty rows removed, leaving 36,517 plant records.
 	Field GPS from Nanga et al. (2024, doi:10.1093/jee/toae102) companion yield paper (same four fields); CKAN coverage (2.3232, 11.43653) not used.
 	GREMEC active ingredient is emamectin benzoate. Variety \"CMS8704-fertilized\"/\"CMS8704-unfertilized\" normalized to \"CMS8704\" with fertilizer_used set.
 	Not processed: ID: sequential row number; 29,018 trailing empty rows.
-	"
+"
 
 	uri <- "doi:10.25502/h02h-bq18/d"
 	group <- "pest_disease"

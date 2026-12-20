@@ -12,16 +12,16 @@ Dataset for: Potential new varieties of biofortified potato with high iron and z
 In total 30 tetraploid BIOT clones and 4 commercial varieties were evaluated in multi-location trials in nine field experiments, in five departments of Peru using participatory varietal selection. Trials were planted according to local practices using 40 plants per plot with a randomized complete block design with 3 replications at each location. The plot size was 9.72m2, with 4 rows of 2.7m long and 0.9m between rows. Nitrogen, Phosphorus, Potassium (NPK) (180-180-160) and organic amendment ('guano de corral') was applied before planting. Soil samples of 1 kg each were collected before planting and sent to the agricultural chemistry laboratory Valle Grande – Cañete for soil, salinity and micronutrient content analysis. Participatory varietal selection (PVS) evaluations were conducted following the protocol 'Participatory Varietal Selection of Potato Using the Mother & Baby Trial Design: A Gender-responsive Trainer's Guide'. The data was collected using Highly Interactive Data Analysis Platform, i.e. HIDAP, software. Evaluations at the flowering, harvest and post-harvest (storage) phase were performed. Farmers identified and ranked characteristics of potato that they considered important, and afterwards they selected the genotype they preferred. Each farmer's varietal selection and the criteria for selection were recorded.
 "
 
-	issues <- "
+issues <- "
 	Multi-location summary across 9 sites (2018-2020) without per-site yield/mineral rows, coordinates, or single-site dates.
-	"
+"
 
-	notes <- "
+notes <- "
 	Tabla 12 reports multi-location genotype means across 9 field trials in 5 Peruvian departments (Nov 2018 - Jun 2020 per Tabla 03; no per-site rows); NPK 180-180-160 in the abstract does not state elemental vs oxide basis, so fertilizer columns are omitted.
 	Mean_FLABOIL (26.2-33.3) and Mean_TEXTABL (18.3-31.9) are not on terminag's 1-5 scale and are omitted.
 	Not processed: Tabla 12_data: n/Sd/Min/Max summary statistics, Tuber_Size (g), Tuber_Apper, PGLU, FLABOIL, TEXTABL, DAR, STFLA (organoleptic/appearance scores on unstated scales).
 	Not processed: Tabla 01..11, 13..16: per-site soil analyses (cannot link to multi-location means), trial calendars, PVS farmer voting/organoleptic sheets, correlations, and 12-clone selection subset.
-	"
+"
 
 	uri <- "doi:10.21223/N11QJS"
 	group <- "varieties_potato"

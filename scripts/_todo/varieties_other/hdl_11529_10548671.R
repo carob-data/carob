@@ -9,14 +9,14 @@ Evaluation of international Low-ODAP grasspea lines for highlands in El Batán, 
 Several international varieties of Low-ODAP grass pea were evaluated. Some of the variables measured were Total biomass weight (g), Fresh weigth of the subsample (g), Dry weight of the subsample (g) and Harvest area (m²). The experiment was conducted in El Batán, México.
 "
 
-	issues <- "
+issues <- "
 	Reject candidate: duplicate biomass file of finished hdl:11529/10548650 (keep/replace that script?).
 	Four harvest dates (2017-04-28 to 2017-05-22) are not assigned to plots.
 	Field-book seed rate (200 seeds / 4.8 m2) conflicts with companion abstract (333333 seeds/ha); left NA.
 	Fresh biomass reaches about 34 t/ha; kept as recorded from weight and area.
-	"
+"
 
-	notes <- "
+notes <- "
 	Same biomass workbook as finished hdl:11529/10548650 (identical MD5); this deposit also has the field book.
 	Entry (not VAR) is the genotype number; VAR does not match the field-book plot map.
 	Yield_Dry/plot equals fresh biomass × (1 − subsample moisture). yld kg/ha does not and is unused.
@@ -27,7 +27,7 @@ Several international varieties of Low-ODAP grass pea were evaluated. Some of th
 	Not processed: Field-book STAND, DFLR, DMAT, PTHT, YLD, BYLD: empty observation columns.
 	Not processed: Subsample WFresh and WDry, except as used for moisture.
 	Not processed: FB-Grasspea 2016.xls: entry list hard-coded; observation columns empty.
-	"
+"
 
 	uri <- "hdl:11529/10548671"
 	group <- "varieties_other"

@@ -14,7 +14,7 @@ Development of Technologies to Harness the Productivity Potential of the Salt-af
 The benchmark survey was used to develop a systematic understanding of target environments and the livelihood of people as bases for exploring opportunities for improving water productivity and farmer's livelihood.   A paper was made to model the technical efficiency of the farmers using human capital (education), other socio-economic factors, degree of salinity/sodicity, and technology use, in explaining inefficiency of rice production system in selected districts of India.
 "
 
-	issues <- "
+issues <- "
 	Village codes (1 in Faizabad, 2 in Sultanpur) have no names in the files; the codebook lists other villages (Zivpur, Pipari, ...) and district 2 as Siddharthnagar, not Sultanpur. Block is empty. Coordinates are the GADM point-radius centroid of adm2 Faizabad and Sultanpur.
 	Bigha conversion: this file uses 1 bigha = 0.1 ha, but the Lucknow file's \"Conversions\" sheet says 1.5 bigha = 1 acre (1 bigha = 0.27 ha). Verify.
 	Some yields are very high (kharif to 60 t/ha, rabi to 44 t/ha), e.g. sugarcane (code 3) and possible area/output entry errors.
@@ -24,9 +24,9 @@ The benchmark survey was used to develop a systematic understanding of target en
 	Not processed: COSTRTN (costs and returns, urea/phosphate kg for the best parcel; phosphate product type unknown), labor, marketing, assets, basic needs, economic change sheets. \"C_Guide.xls\" describes an IRRI-CRRI Jagatsinghpur (Odisha) survey whose data are not in this dataset.
 	Iran data mentioned in the metadata are not in the files.
 	write_files: unknown variables (see NEW VARIABLES).
-	"
+"
 
-	notes <- "
+notes <- "
 	CPWF (Challenge Program on Water and Food) benchmark household survey in salt-affected (sodic) areas of Uttar Pradesh, India.
 	Mapped: \"CPWF Final Baseline Survey - DTA MGT.xls\", sheet \"OWNLAND\" = parcel-level kharif and rabi crops for the cropping year 2004-2005
 	(sheet title; the codebook says 2003-04), 50 households: 25 in Faizabad (DISTRICT 1) and 25 in Sultanpur (DISTRICT 2) (sheet \"GENERAL\").
@@ -37,7 +37,7 @@ The benchmark survey was used to develop a systematic understanding of target en
 	yield = output (quintal) * 100 / area (ha). Output of intercrops (e.g. wheat + mustard) is the main crop output (ROUTPUT); MUSTARD column not used.
 	Household head sex and age from sheet \"HHHead_Info + HHInc\".
 	Crop code 17 \"Curbi (kharif fodder)\" -> \"forage crop\"; 21 linseed -> \"flax\"; 10 \"pea+mustard/gram+mustard\" -> \"pea_mustard\".
-	"
+"
 
 	uri <- "doi:10.7910/DVN/26162"
 	group <- "survey"
