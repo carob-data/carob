@@ -1,18 +1,20 @@
 name: Update to-do list
 
-# Removes a dataset from misc/todo/to-do.csv on main when a pull request
-# includes its script. Reads the pull request file list from the API only.
-# Does not check out or run the pull request.
+# Marks datasets in misc/todo/to-do.csv on main as PR=TRUE when an open pull
+# request includes their script (or once merged on main before build_carob
+# removes them), and sets PR=FALSE again if an unmerged pull request is closed.
+# Reads pull request metadata from the GitHub API only; does not check out PRs.
 
 on:
   pull_request_target:
-    types: [opened, reopened, ready_for_review, synchronize]
+    types: [opened, reopened, ready_for_review, synchronize, closed]
     paths:
       - "scripts/**"
   push:
     branches: [main]
     paths:
       - "scripts/**/*.R"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -37,11 +39,10 @@ jobs:
         with:
           python-version: "3.x"
 
-      - name: Drop datasets that have a script or a pull request
+      - name: Mark datasets with open pull requests in to-do list
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: python3 misc/todo/update_todo.py
 
       - name: Commit the to-do list
@@ -53,5 +54,5 @@ jobs:
             echo "To-do list unchanged"
             exit 0
           fi
-          git commit -m "edited todo list for datasets with a pull request"
+          git commit -m "update PR status in to-do list"
           git push

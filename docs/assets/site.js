@@ -69,11 +69,19 @@
 		return `${repoUrl}/blob/${encodeURIComponent(branch).replace(/%2F/g, "/")}/${p.split("/").map(encodeURIComponent).join("/")}`;
 	}
 
+	function isUnderReview(v) {
+		const s = String(v == null ? "" : v).trim().toLowerCase();
+		return s !== "" && s !== "false" && s !== "na" && s !== "0";
+	}
+
 	function transformTodoTable(headers, rows) {
 		const colKeys = headers.map(h => String(h).trim().toLowerCase());
 		const idx = name => colKeys.indexOf(name);
+		const prIdx = idx("pr");
 
-		const records = rows.map(row => ({
+		const visibleRows = prIdx >= 0 ? rows.filter(row => !isUnderReview(row[prIdx])) : rows;
+
+		const records = visibleRows.map(row => ({
 			title: idx("title") >= 0 ? String(row[idx("title")] ?? "").trim() : "",
 			uri: idx("uri") >= 0 ? String(row[idx("uri")] ?? "").trim() : "",
 			source: formatSource(
@@ -155,8 +163,7 @@
 		const visibleCols = colKeys.filter(k => k !== "uri" && k !== "source" && k !== "script").length;
 
 		if (subtitle) {
-			const rowCount = meta ? meta.rows : rows.length;
-			subtitle.textContent = `${rowCount.toLocaleString()} rows \u00b7 ${visibleCols} columns`;
+			subtitle.textContent = `${rows.length.toLocaleString()} rows \u00b7 ${visibleCols} columns`;
 		}
 
 		host.innerHTML = "";
