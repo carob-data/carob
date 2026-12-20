@@ -18,8 +18,7 @@ issues <- "
 notes <- "
 	Crop Pro. & Cum GHG emissions has no yield column; Yield_scaled_CH4_kg_ha was not inverted to yield.
 
-	NOT PROCESSED
-	Sheet \"Cover crops before Mz 2022-24\" (cover crop biomass, C, and N inputs before maize).
+	Not processed: Sheet \"Cover crops before Mz 2022-24\" (cover crop biomass, C, and N inputs before maize).
 "
 
 	uri <- "doi:10.18167/DVN1/66Z6JP"

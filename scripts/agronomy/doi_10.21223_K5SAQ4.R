@@ -13,6 +13,10 @@ issues <- "
 	Keringet-Sabtet and Keringet-Pompo had the same point and the data file has no coordinates, so those two points were removed. The remaining points are not from the file.
 "
 
+notes <- "
+	Percent damage columns are kept as disease incidence. Per-site planting dates are commented out, so planting_date stays NA.
+"
+
 	uri <- "doi:10.21223/K5SAQ4"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -25,7 +29,6 @@ issues <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "seed_source",
 		response_vars = "yield", 
-		notes = "Percent damage columns are kept as disease incidence. Per-site planting dates are commented out, so planting_date stays NA.",
 		carob_contributor = "Blessing Dzuda",
 		carob_date = "2026-08-27",
 		carob_completion = 90,	
@@ -135,6 +138,6 @@ issues <- "
   # Source columns are percent of plants, not a 1-10 severity score.
   disease$disease_incidence <- as.character(disease$disease_incidence)
 
-  carobiner::write_files(path, meta, d, long=disease, issues=issues)
+  carobiner::write_files(path, meta, d, long=disease, issues=issues, notes = notes)
 }
 

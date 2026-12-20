@@ -13,6 +13,10 @@ issues <- "
 	Irrigation is not reported.
 "
 
+notes <- "
+	cropping systems need to be captured
+"
+
   uri <- "doi:10.7910/DVN/NZW56Q"
   group <- "agronomy"
   ff <- carobiner::get_data(uri, path, group)
@@ -26,8 +30,7 @@ issues <- "
     response_vars= "yield;fwy_residue",
     carob_contributor="Mitchelle Njukuya",
     carob_effort = NA,
-    carob_date="2024-01-16",
-    notes="cropping systems need to be captured"
+    carob_date="2024-01-16"
   )
    
   f <- ff[basename(ff) == "003_AR_MAL_CIMMYT_CAmother_onfarm_2019_Data.csv"]
@@ -99,6 +102,6 @@ issues <- "
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-    carobiner::write_files(meta, d, path=path, issues=issues)
+    carobiner::write_files(meta, d, path=path, issues=issues, notes = notes)
 }
 

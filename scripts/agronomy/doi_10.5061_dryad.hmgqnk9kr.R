@@ -16,8 +16,7 @@ issues <- "
 "
 
 notes <- "
-	NOT PROCESSED
-	Basal bokashi and topdress urea rates (given in g/station with undefined station size), experience_crop_farming, crop_type, cropping_systems, and technology.
+	Not processed: Basal bokashi and topdress urea rates (given in g/station with undefined station size), experience_crop_farming, crop_type, cropping_systems, and technology.
 "
 
 	uri <- "doi:10.5061/dryad.hmgqnk9kr"

@@ -18,8 +18,7 @@ issues <- "
 notes <- "
 	FertiSiteAnnee reports nitrogen only; blanket TSP, KCl, and manure were omitted.
 
-	NOT PROCESSED
-	Intervention.txt, PyriFoliaire.txt, and PyriPaniculaire.txt.
+	Not processed: Intervention.txt, PyriFoliaire.txt, and PyriPaniculaire.txt.
 "
 
 	uri <- "doi:10.18167/DVN1/Y5HADO"

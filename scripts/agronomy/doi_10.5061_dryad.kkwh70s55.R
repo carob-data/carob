@@ -21,8 +21,7 @@ issues <- "
 		treatment_vars = "plant_spacing; row_spacing", 
 		carob_contributor= "Cedric Ngakou", 
 		carob_effort = NA,
-		carob_date="2025-06-10",
-		notes=NA
+		carob_date="2025-06-10"
    )
    
    

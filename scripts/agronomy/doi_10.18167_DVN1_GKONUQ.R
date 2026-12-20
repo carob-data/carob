@@ -17,8 +17,7 @@ issues <- "
 notes <- "
 	Set yield_moisture = 0 to match G_yield_t_DM_ha (dry weight at 0% moisture).
 
-	NOT PROCESSED
-	In-season sampling stages (V6, V10, R1) in TAGB_N_data are omitted (only R6 harvest rows kept).
+	Not processed: In-season sampling stages (V6, V10, R1) in TAGB_N_data are omitted (only R6 harvest rows kept).
 "
 
 	uri <- "doi:10.18167/DVN1/GKONUQ"

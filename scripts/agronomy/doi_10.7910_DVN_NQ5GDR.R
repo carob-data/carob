@@ -67,26 +67,20 @@ notes <- "
 	  harvest without grain yield, and 2001-02-11 grain harvest); both are kept in d
 	  sharing plot_id and distinguished by harvest_date.
 
-	MISSING
-	planting_date, irrigated, P_fertilizer, K_fertilizer: not reported in the dataset.
-	yield, yield_part, yield_moisture: only recorded for RFN60 maize (2001-02-11 harvest);
-	  other trials measured biomass, N fixation, litter decomposition, tree growth, or soil N.
+	Missing: planting_date, irrigated, P_fertilizer, K_fertilizer: not reported in the dataset.
+	Missing: yield, yield_part, yield_moisture: only recorded for RFN60 maize (2001-02-11 harvest); other trials measured biomass, N fixation, litter decomposition, tree growth, or soil N.
 
-	NOT PROCESSED
-	03.MBIO_ENSAYOS.csv: trial lookup, descriptions nearly all empty.
-	09.MBIO_15N.csv: 15N-labeled litter tracer study (atom% 15N, recovery); specialized
-	  isotope data without terminag terms; grass dry matter per m2 also present.
-	11.MBIO_INOC_INV.csv, 14.MBIO_FIJA_N_INV.csv: greenhouse experiments.
-	19.MBIO_DETERMIN.csv: index of which determinations exist per trial (administrative).
-	f5: MATE_SEC, CENIZA, MATE_SEC_COR (per-bag g; residue_remaining_ is derived from them).
-	f8: N_TOT_LEG/N_TOT_GRAM (redundant: dm x N%), AT15* (isotope raw data),
-	  N_FIJ_SAB/N_DA_SAB (same with savanna reference; grass reference kept),
-	  N_FER_GRAM/N_SUE_GRAM (% N from fertilizer/soil).
-	f10: PORC_* (redundant shares), N_PLA*/AT15*/N_ABO_VER (isotope/green manure tracer).
-	f12: 15N tracer columns (CANT_15N, AT15*, RECU_15N), sample weights.
-	f13: NNH4_T0 etc per fresh soil (dry-soil values used), N_TOT_SS_T0, N_SS_T7_T0 (redundant).
-	f15/f16: per fresh soil and sample weight columns (dry-soil values used).
-	f17: *_HUM (part moistures), *_SUB (subsample weights), GRANO/GRAN_12 (RENDIMIENTO used).
+	Not processed: 03.MBIO_ENSAYOS.csv: trial lookup, descriptions nearly all empty.
+	Not processed: 09.MBIO_15N.csv: 15N-labeled litter tracer study (atom% 15N, recovery); specialized isotope data without terminag terms; grass dry matter per m2 also present.
+	Not processed: 11.MBIO_INOC_INV.csv, 14.MBIO_FIJA_N_INV.csv: greenhouse experiments.
+	Not processed: 19.MBIO_DETERMIN.csv: index of which determinations exist per trial (administrative).
+	Not processed: f5: MATE_SEC, CENIZA, MATE_SEC_COR (per-bag g; residue_remaining_ is derived from them).
+	Not processed: f8: N_TOT_LEG/N_TOT_GRAM (redundant: dm x N%), AT15* (isotope raw data), N_FIJ_SAB/N_DA_SAB (same with savanna reference; grass reference kept), N_FER_GRAM/N_SUE_GRAM (% N from fertilizer/soil).
+	Not processed: f10: PORC_* (redundant shares), N_PLA*/AT15*/N_ABO_VER (isotope/green manure tracer).
+	Not processed: f12: 15N tracer columns (CANT_15N, AT15*, RECU_15N), sample weights.
+	Not processed: f13: NNH4_T0 etc per fresh soil (dry-soil values used), N_TOT_SS_T0, N_SS_T7_T0 (redundant).
+	Not processed: f15/f16: per fresh soil and sample weight columns (dry-soil values used).
+	Not processed: f17: *_HUM (part moistures), *_SUB (subsample weights), GRANO/GRAN_12 (RENDIMIENTO used).
 "
 
 	uri <- "doi:10.7910/DVN/NQ5GDR"

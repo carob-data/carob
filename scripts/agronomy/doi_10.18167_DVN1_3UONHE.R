@@ -39,10 +39,9 @@ notes <- "
 	One field per season: 2016 and 2018 on the same plots, 2017 on the adjacent field (rice-maize rotation).
 	540 plots in d; long table: 1188 cover records (plot x 30-120 DAS) and 4751 per-species records (5939 total). Metadata file is the codebook.
 
-	NOT PROCESSED
-	Paper: rainfall 1220, 1231, 1241 mm in 2016-2018 (period not clear: season or year).
-	Paper: 7-10 seeds per hill (a range).
-	Paper: CT ploughed in May and tilled 5 cm deep in October; NT stylosanthes rolled 3 times (June, September).
+	Not processed: Paper: rainfall 1220, 1231, 1241 mm in 2016-2018 (period not clear: season or year).
+	Not processed: Paper: 7-10 seeds per hill (a range).
+	Not processed: Paper: CT ploughed in May and tilled 5 cm deep in October; NT stylosanthes rolled 3 times (June, September).
 "
 
 	uri <- "doi:10.18167/DVN1/3UONHE"

@@ -18,8 +18,7 @@ carob_script <- function(path) {
 		treatment_vars = "plant_density; variety", 
 		carob_contributor= "Cedric Ngakou", 
 		carob_effort = NA,
-		carob_date="2025-06-09",
-		notes=NA
+		carob_date="2025-06-09"
    )
    
    ff <- ff[grepl("csv", basename(ff))] 

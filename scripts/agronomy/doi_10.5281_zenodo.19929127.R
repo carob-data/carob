@@ -51,16 +51,10 @@ notes <- "
 
 	ignored the \"per plot\" and \"per plant\" data
 
-	NOT PROCESSED
-	- Data_Meyer_zu_Drewer_P-sorption.csv: in-vitro laboratory batch experiment
-	  (P sorption in centrifuge tubes), not field data; out of scope for carob.
-	- Data_Meyer_zu_Drewer_Kenya.csv, parameter \"Soil pH in-situ season 1\" (243 rows, two
-	  depths plus the amendment application zone): recorded with replicates 1-9 per
-	  treatment that cannot be linked to the 3 field plots.
-	- Data_Meyer_zu_Drewer_Kenya.csv, parameters \"TFP Grain/Stover\" and \"TPP Grain\":
-	  total factor / total phosphorus productivity, derived as yield divided by the
-	  fertilizer input already recorded (verified, e.g. TFP 34.8 = 3130 kg / 90 kg N), redundant.
-	- readme_Meyer-zu-Drewer_fin.rtf: codebook (treatment and parameter definitions), no data.
+	Not processed: Data_Meyer_zu_Drewer_P-sorption.csv: in-vitro laboratory batch experiment (P sorption in centrifuge tubes), not field data; out of scope for carob.
+	Not processed: Data_Meyer_zu_Drewer_Kenya.csv, parameter \"Soil pH in-situ season 1\" (243 rows, two depths plus the amendment application zone): recorded with replicates 1-9 per treatment that cannot be linked to the 3 field plots.
+	Not processed: Data_Meyer_zu_Drewer_Kenya.csv, parameters \"TFP Grain/Stover\" and \"TPP Grain\": total factor / total phosphorus productivity, derived as yield divided by the fertilizer input already recorded (verified, e.g. TFP 34.8 = 3130 kg / 90 kg N), redundant.
+	Not processed: readme_Meyer-zu-Drewer_fin.rtf: codebook (treatment and parameter definitions), no data.
 "
 
 	uri <- "doi:10.5281/zenodo.19929127"

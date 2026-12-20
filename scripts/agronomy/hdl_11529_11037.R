@@ -26,11 +26,9 @@ notes <- "
 	UJIRPUR is stored as Uzirpur. SADAR is stored with its district name.
 	Recorded rainfall is 1 to 24 mm.
 
-	MISSING
-	P_fertilizer, K_fertilizer, harvest_date, yield_moisture.
+	Missing: P_fertilizer, K_fertilizer, harvest_date, yield_moisture.
 
-	NOT PROCESSED
-	Analysis scripts (restricted), growing degree days, class/code columns, mixed soil-texture classes, computed C:N ratio, and MetaData.csv dictionary.
+	Not processed: Analysis scripts (restricted), growing degree days, class/code columns, mixed soil-texture classes, computed C:N ratio, and MetaData.csv dictionary.
 "
 
 	uri <- "hdl:11529/11037"

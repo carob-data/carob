@@ -17,6 +17,10 @@ issues <- "
 	use of Date_ini for planting_date triggered - datespan: 30 harvest_date more than 366 days after planting_date
 "
 
+notes <- "
+	Roots were sampled with an auger (9 cm diameter) to 50 cm depth in 3 layers (0-10, 10-30, 30-50 cm) and at 3 distances from the row (12.5, 37.5, 62.5 cm). dmy_roots is the alive root dry mass (structural + fine) summed over the layers and averaged over the three distances. dmy_total is the aboveground dry mass, dmy_storage the stalk dry mass.
+"
+
     uri <- "doi:10.18167/DVN1/RTYSVE"
     group <- "agronomy"
     ff  <- carobiner::get_data(uri, path, group)
@@ -29,7 +33,6 @@ issues <- "
         data_type = "experiment",
         treatment_vars = "N_fertilizer",
         response_vars = "dmy_roots;dmy_storage;dmy_total", 
-        notes = "Roots were sampled with an auger (9 cm diameter) to 50 cm depth in 3 layers (0-10, 10-30, 30-50 cm) and at 3 distances from the row (12.5, 37.5, 62.5 cm). dmy_roots is the alive root dry mass (structural + fine) summed over the layers and averaged over the three distances. dmy_total is the aboveground dry mass, dmy_storage the stalk dry mass.",
         carob_contributor = "Kudzaishe M. Muzata",
         carob_date = "2026-10-26",
         carob_completion = 80,  
@@ -116,6 +119,6 @@ issues <- "
     dl$depth_bottom <- as.numeric(layers[, 2])
     dl <- dl[order(dl$plot_id, dl$depth_top), c("record_id", "date", "depth_top", "depth_bottom", "dmy_roots")]
 
-    carobiner::write_files(path, meta, d, long=dl, issues=issues)
+    carobiner::write_files(path, meta, d, long=dl, issues=issues, notes = notes)
     
 }

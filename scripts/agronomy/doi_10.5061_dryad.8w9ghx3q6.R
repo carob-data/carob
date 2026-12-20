@@ -9,8 +9,7 @@ issues <- "
 "
 
 notes <- "
-	NOT PROCESSED
-	30-60 cm soil data layer is not yet processed.
+	Not processed: 30-60 cm soil data layer is not yet processed.
 "
 
    uri <- "doi:10.5061/dryad.8w9ghx3q6"

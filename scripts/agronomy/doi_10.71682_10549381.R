@@ -16,8 +16,7 @@ issues <- "
 notes <- "
 	Crop yield is not reported in this biomass/weed dataset.
 
-	NOT PROCESSED
-	Sheet \"WEED SPECIES\" in Masamba et al_weeds_data 19_12_2025.xlsx.
+	Not processed: Sheet \"WEED SPECIES\" in Masamba et al_weeds_data 19_12_2025.xlsx.
 "
 
 	uri <- "doi:10.71682/10549381"

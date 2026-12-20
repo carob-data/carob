@@ -42,26 +42,15 @@ notes <- "
 	  (3) lab water retention soil_GWC (g/g) at 5-10 cm across soil_water_tension = 10, 300, 500, 1500 kPa;
 	  (4) cone penetrometer depth profiles (0-78 cm every 2 cm) from penetrometer.csv.
 
-	MISSING
-	N_fertilizer, P_fertilizer, K_fertilizer: per-site doses not reported (paper gives \"ranging up to 90-60-40\").
-	yield_moisture: grain moisture content not stated in dataset or publication.
-	harvest_date (and exact planting_date month/day): only Year is reported; drought-stress planting was delayed
-	  0-26 days relative to control (Table 1).
+	Missing: N_fertilizer, P_fertilizer, K_fertilizer: per-site doses not reported (paper gives \"ranging up to 90-60-40\").
+	Missing: yield_moisture: grain moisture content not stated in dataset or publication.
+	Missing: harvest_date (and exact planting_date month/day): only Year is reported; drought-stress planting was delayed 0-26 days relative to control (Table 1).
 
-	NOT PROCESSED
-	all data for PCA w imputed.xlsx (sheet \"Imputed\"): MICE-imputed values; ignored (measured data only).
-	all data for PCA summary columns (\"% yield reduction\", \"Rainfall 60-100 DAS\", \"ave tensiom 60-100\",
-	  \"max tensiom 60-100\", \"aver water table 60-100 DAS\", \"max penetrom\", \"depth of max penetrom\",
-	  \"penetrom 30 cm\"): redundant summaries of yields and long-table daily/depth profiles (note: a few site-years
-	  such as Coimbatore 2012/2013, Hardinath 2012, IIRR 2013/2014, Sabour 2013/2014, Raipur 2012 have PCA
-	  summary values where daily series are missing or incomplete in rainfall tensiom water table.csv).
-	soil texture.csv: duplicates % Clay, % Silt, % Sand in \"all data for PCA\" (except Paramakudi, which has no
-	  yield rows in the raw data).
-	rainfall tensiom water table.csv rows for Paramakudi (2012, 2013), Ranchi (2013), and Rewa (2013): no matching
-	  yield records in \"all data for PCA\".
-	penetrometer.csv profiles for Ranchi (Res. station) and 6 nearby on-farm comparison sites (Faizabad/Murcchipur,
-	  Hardinath/Paraiya Siraha, Hardinath/Sahorwa, Hazaribag/Soan Pura Chotra, Nepalgunj/Mainapokhar,
-	  Tripura/Mirza): no matching yield records in \"all data for PCA\".
+	Not processed: all data for PCA w imputed.xlsx (sheet \"Imputed\"): MICE-imputed values; ignored (measured data only).
+	Not processed: all data for PCA summary columns (\"% yield reduction\", \"Rainfall 60-100 DAS\", \"ave tensiom 60-100\", \"max tensiom 60-100\", \"aver water table 60-100 DAS\", \"max penetrom\", \"depth of max penetrom\", \"penetrom 30 cm\"): redundant summaries of yields and long-table daily/depth profiles (note: a few site-years such as Coimbatore 2012/2013, Hardinath 2012, IIRR 2013/2014, Sabour 2013/2014, Raipur 2012 have PCA summary values where daily series are missing or incomplete in rainfall tensiom water table.csv).
+	Not processed: soil texture.csv: duplicates % Clay, % Silt, % Sand in \"all data for PCA\" (except Paramakudi, which has no yield rows in the raw data).
+	Not processed: rainfall tensiom water table.csv rows for Paramakudi (2012, 2013), Ranchi (2013), and Rewa (2013): no matching yield records in \"all data for PCA\".
+	Not processed: penetrometer.csv profiles for Ranchi (Res. station) and 6 nearby on-farm comparison sites (Faizabad/Murcchipur, Hardinath/Paraiya Siraha, Hardinath/Sahorwa, Hazaribag/Soan Pura Chotra, Nepalgunj/Mainapokhar, Tripura/Mirza): no matching yield records in \"all data for PCA\".
 "
 
 	uri <- "doi:10.7910/DVN/SNQZTT"

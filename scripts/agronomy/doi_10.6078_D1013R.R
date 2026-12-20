@@ -13,8 +13,7 @@ issues <- "
 "
 
 notes <- "
-	NOT PROCESSED
-	Encyclo.csv (no useful data for Carob).
+	Not processed: Encyclo.csv (no useful data for Carob).
 "
 
    uri <- "doi:10.6078/D1013R"

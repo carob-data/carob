@@ -17,8 +17,7 @@ issues <- "
 notes <- "
 	Crop, yield, and planting_date are not reported in this soil-health dataset.
 
-	NOT PROCESSED
-	drainage treatment column (r2$drainage) is commented out.
+	Not processed: drainage treatment column (r2$drainage) is commented out.
 "
 
   uri <- "doi:10.5061/dryad.v9s4mw787"

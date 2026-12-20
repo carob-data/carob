@@ -18,8 +18,7 @@ issues <- "
 "
 
 notes <- "
-	NOT PROCESSED
-	07_Seasonal_Soil_Conditions_Trial_1_Data_2019.xlsx and 05_Soil_Water_Infiltration_Trial_1_Data_2019.xlsx (unsuitable for current Carob schema).
+	Not processed: 07_Seasonal_Soil_Conditions_Trial_1_Data_2019.xlsx and 05_Soil_Water_Infiltration_Trial_1_Data_2019.xlsx (unsuitable for current Carob schema).
 "
 
    uri <- "doi:10.7910/DVN/1GJGZ6"

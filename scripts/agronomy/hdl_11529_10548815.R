@@ -22,11 +22,10 @@ notes <- "
 	Conservation agriculture is mapped to \"reduced tillage\" in terminag.
 	Sheet O.I. 15-16 (HB1) has the variable dictionary pasted over the first plots. Rows without a nitrogen rate are left out.
 
-	NOT PROCESSED
-	Variable Description sheet.
-	Growing degree days.
-	SPAD readings on the 2018-19 sheets.
-	Treatment numbers that share one nitrogen rate. The 2008 to 2012 sheet has no treatment number.
+	Not processed: Variable Description sheet.
+	Not processed: Growing degree days.
+	Not processed: SPAD readings on the 2018-19 sheets.
+	Not processed: Treatment numbers that share one nitrogen rate. The 2008 to 2012 sheet has no treatment number.
 "
 
 	uri <- "hdl:11529/10548815"

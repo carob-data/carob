@@ -18,8 +18,7 @@ issues <- "
 "
 
 notes <- "
-	NOT PROCESSED
-	Precipitation 7 days before planting and 14 days after planting.
+	Not processed: Precipitation 7 days before planting and 14 days after planting.
 "
 
 	uri <- "doi:10.5061/dryad.ncjsxkt7q"

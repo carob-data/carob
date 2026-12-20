@@ -29,8 +29,7 @@ issues <- "
       response_vars = "yield", 
       carob_contributor= "Cedric Ngakou", 
       carob_effort = NA,
-      carob_date="2025-05-30",
-      notes=NA
+      carob_date="2025-05-30"
    )
    
    

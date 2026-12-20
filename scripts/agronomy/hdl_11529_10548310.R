@@ -35,15 +35,14 @@ notes <- "
 	Each field had an OPV and a hybrid set of 6 nutrient omission treatments (one plot each); fields are the replicates.
 	2016 soil, site history, N dates and fall armyworm scores come from the separate 2016 files.
 
-	NOT PROCESSED
-	2015 stover and biomass dry weights: fresh weight x a fixed 0.48, not measured
-	2016 above-ground biomass: sum of grain and stover
-	2015 farmer practice: manure rate has no unit; fertilizer rate is kg product/ha (NPK, or urea and DAP together)
-	ear-leaf sampling dates: unreliable (some on or after harvest)
-	2016 farmer recall: mineral fertilizer is three unlabelled kg/ha columns; residue management mixes words and fractions; soil depth is Deep or Shallow. Organic fertilizer is previous practice, not a trial treatment
-	15 fields in 2016 with soil data but no plot data
-	NG_NOT_Yield_2016 \"Yield Data\": same 1039 plots and values as Data_2016 (only the armyworm score is used)
-	2015 NG_NOT_* files (Grain, Stover, Yield) and the second TAMASA file: older copies of Data_2015
+	Not processed: 2015 stover and biomass dry weights: fresh weight x a fixed 0.48, not measured
+	Not processed: 2016 above-ground biomass: sum of grain and stover
+	Not processed: 2015 farmer practice: manure rate has no unit; fertilizer rate is kg product/ha (NPK, or urea and DAP together)
+	Not processed: ear-leaf sampling dates: unreliable (some on or after harvest)
+	Not processed: 2016 farmer recall: mineral fertilizer is three unlabelled kg/ha columns; residue management mixes words and fractions; soil depth is Deep or Shallow. Organic fertilizer is previous practice, not a trial treatment
+	Not processed: 15 fields in 2016 with soil data but no plot data
+	Not processed: NG_NOT_Yield_2016 \"Yield Data\": same 1039 plots and values as Data_2016 (only the armyworm score is used)
+	Not processed: 2015 NG_NOT_* files (Grain, Stover, Yield) and the second TAMASA file: older copies of Data_2015
 "
 
 	uri <- "hdl:11529/10548310"

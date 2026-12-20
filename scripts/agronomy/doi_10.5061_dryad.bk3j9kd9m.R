@@ -42,8 +42,7 @@ notes <- "
          carob_effort = NA,
          carob_date="2025-07-03",
          carob_completion=100,
-         design = "Field data was collected in 2014 during repeated sampling campaigns. Additional data was acquired from soil maps, GIS data bases and farm management surveys. Please refer to main paper for details.",
-         notes=NA
+         design = "Field data was collected in 2014 during repeated sampling campaigns. Additional data was acquired from soil maps, GIS data bases and farm management surveys. Please refer to main paper for details."
    )
    
    f <- ff[basename(ff) == "Data_Redlich_et_al.xlsx"]

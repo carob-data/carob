@@ -10,6 +10,10 @@ Hybrid maize seed production in Africa can face reduced yields based on the dama
 "
 
 
+notes <- "
+	The leaf count files have not been processed because they do not contain useful information for carob
+"
+
 	uri <- "hdl:11529/10549126"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -22,7 +26,6 @@ Hybrid maize seed production in Africa can face reduced yields based on the dama
 		data_type = "experiment",
 		treatment_vars = "seed_treatment",
 		response_vars = "yield", 
-		notes = "The leaf count files have not been processed because they do not contain useful information for carob",
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-06-19",
 		carob_completion = 80,	
@@ -73,7 +76,7 @@ Hybrid maize seed production in Africa can face reduced yields based on the dama
 	
 	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes = notes)
 }
 
 

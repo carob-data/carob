@@ -62,19 +62,12 @@ notes <- "
 	RWBU weather spans two seasons across calendar years.
 	harvest_date is not reported (maturity_date is physiological maturity).
 
-	NOT PROCESSED
-	- Agmip_LowInput_template_variable_definition0717-2.xlsx: codebook only (variable
-	  definitions and units); used to interpret the observation files, no data.
-	- readme_dataverse.txt: file inventory, no data.
-	- Weather sheet station rows, \"tav\" and \"tamp\": long-term average temperature and
-	  amplitude (model inputs, not measurements).
-	- AgMIP_Smallholder_Observation_SoilWN_layers_*.txt: \"SoilW.layer.mm\" and
-	  \"SoilN.layer.kg.ha\" are derived from the processed cm3/cm3 and ppm values
-	  (x layer thickness / x bulk density), redundant.
-	- AgMIP_Smallholder_Observation_summary_*.txt: Planting.date, Ant.date and Mat.date
-	  duplicate the Field-mgmt sheet values already processed; MaxLAI (and its sd) is
-	  exactly the maximum of the daily LAI series (verified), redundant.
-	- Field-mgmt sheets: institution, suite_name, local_name, exp_dur (administrative).
+	Not processed: Agmip_LowInput_template_variable_definition0717-2.xlsx: codebook only (variable definitions and units); used to interpret the observation files, no data.
+	Not processed: readme_dataverse.txt: file inventory, no data.
+	Not processed: Weather sheet station rows, \"tav\" and \"tamp\": long-term average temperature and amplitude (model inputs, not measurements).
+	Not processed: AgMIP_Smallholder_Observation_SoilWN_layers_*.txt: \"SoilW.layer.mm\" and \"SoilN.layer.kg.ha\" are derived from the processed cm3/cm3 and ppm values (x layer thickness / x bulk density), redundant.
+	Not processed: AgMIP_Smallholder_Observation_summary_*.txt: Planting.date, Ant.date and Mat.date duplicate the Field-mgmt sheet values already processed; MaxLAI (and its sd) is exactly the maximum of the daily LAI series (verified), redundant.
+	Not processed: Field-mgmt sheets: institution, suite_name, local_name, exp_dur (administrative).
 "
 
   uri <- "doi:10.18167/DVN1/CIN8PB"

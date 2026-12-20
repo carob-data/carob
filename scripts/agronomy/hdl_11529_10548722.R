@@ -6,7 +6,7 @@ carob_script <- function(path) {
 
 "This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Chihuahua. (2022-07-06)"
 
-	notes <- "
+notes <- "
 		phenology from metadata: V4-V5 6/22/2016, V7-V8 6/28/2016, V9-V10 7/1/2016, V11 7/6/2016, V-12 7/14/2016
 	"
 

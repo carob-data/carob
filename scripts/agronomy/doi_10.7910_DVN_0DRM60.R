@@ -23,6 +23,5 @@ carob_script <- function(path) {
 	irri_lte <- carobiner::get_function("IRRI_LTE", path, group)
 	d <- irri_lte(ff, path)
 
-	meta$notes <- d$comm
-	carobiner::write_files(path, meta, d$x)
+	carobiner::write_files(path, meta, d$x, notes = d$comm)
 }

@@ -16,8 +16,7 @@ issues <- "
 notes <- "
 	K_fertilizer is not reported in the source data.
 
-	NOT PROCESSED
-	Rows with non-area yield units (kg/plant, lb/plant, kg/tree, trays/ha, boxes/ha, bales/ha, g, kg, kg/cm2) are dropped.
+	Not processed: Rows with non-area yield units (kg/plant, lb/plant, kg/tree, trays/ha, boxes/ha, bales/ha, g, kg, kg/cm2) are dropped.
 "
 
 	uri <- "doi:10.5061/dryad.hf305"

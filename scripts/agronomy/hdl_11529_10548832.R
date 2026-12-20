@@ -27,10 +27,9 @@ notes <- "
 	Six on-station long-term CA trials (RCBD, 4 reps; HRS 5 from 2007); one row per maize plot and season.
 	\"Season\" is the harvest year (paper 2.2, Table S3).
 
-	NOT PROCESSED
-	Table S1: legume and companion crop populations (no data for those crops)
-	Table S2: glyphosate 2.5 l/ha product (concentration unknown)
-	biochar rate, fertilizer products and maize variety names: not reported
+	Not processed: Table S1: legume and companion crop populations (no data for those crops)
+	Not processed: Table S2: glyphosate 2.5 l/ha product (concentration unknown)
+	Not processed: biochar rate, fertilizer products and maize variety names: not reported
 "
 
 	uri <- "hdl:11529/10548832"

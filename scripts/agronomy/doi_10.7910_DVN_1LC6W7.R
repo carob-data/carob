@@ -13,6 +13,10 @@ Data was collected at two field locations in the Netherlands: on the clayey soil
 "
 
 
+notes <- "
+	We process only files with useful information for carob
+"
+
 	uri <- "doi:10.7910/DVN/1LC6W7"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -28,8 +32,7 @@ Data was collected at two field locations in the Netherlands: on the clayey soil
 		treatment_vars = "N_fertilizer;variety;irrigation_regime_",
 		response_vars = "yield;dmy_roots;fwy_roots;dmy_storage;fwy_storage", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 70,	
-		notes = "We process only files with useful information for carob"
+		carob_completion = 70	
 	)
 	
 
@@ -210,7 +213,7 @@ Data was collected at two field locations in the Netherlands: on the clayey soil
 	dw$date <- as.character(as.Date(as.numeric(dw$date), "1899-12-30"))
 	
    
-	carobiner::write_files(path, meta, d, wth = dw)
+	carobiner::write_files(path, meta, d, wth = dw, notes = notes)
 }
 
 

@@ -58,18 +58,17 @@ notes <- "
 	Mixtures harvested as one crop (grass-clover, barley-pea green manure) stored in crop with \";\" and intercrop_type = \"mixed\".
 	High maize yield (up to 62380 kg/ha) is fresh silage maize (aboveground biomass); yield_moisture up to 92.4% is fresh vegetables.
 
-	NOT PROCESSED
-	OVERZICHT, OVERZICHT COMPOST: copies of other sheets, sums, ratios and averages.
-	GEWAS: relative yield (H), fixed OM and humification factors (X-AC, AK-AN), DM production, NPK removal, N fixation, EOS, N in residues (computed).
-	GEWAS quality: astilbe yield > 4 eyes, nursery quality 1+2 (single records); maize \"vocht%\"/\"ds%\" (DM of quality sample); barley/triticale \"vocht%\" used only to fill NA yield_moisture.
-	GEWAS product NPK without a terminag organ term: astilbe rhizome N/P (1 row), and green bean/broccoli product-only NPK where residue weight is NA (above-ground totals stored in crop_N/P/K).
-	BODEM: N-min sums, \"Pw berekend\", second P-CaCl2 (\"P-PAE alg\"), C/N, C/S, NLV, SLV, S-aanvoer, \"bodemleven\", Ca in kg/ha.
-	NEMATODEN: saprophytic nematodes (non-pest free-living soil nematodes, not a pest_species).
-	MEST: NH3 loss, humification and N efficiency factors, effective N, N use norm, deposition and seed N (fixed values).
-	NAWERKING: modelled N mineralisation (MINIP). NEERSLAGOVERSCHOT: rainfall (Mar-Mar), evaporation, precipitation surplus.
-	NO3 GRONDWATER and GRONDWATERSTAND: field means and leaching corrections (derived); Grafiek_grondwaterstand.jpg (same data).
-	OS 1998-2016: SOM 1988-1999 (before this system); 2000-2016 identical to BODEM.
-	Paper: monthly rainfall (Vredepeel) and temperature (Volkel, 20 km) tables; N2O emissions (not in the data).
+	Not processed: OVERZICHT, OVERZICHT COMPOST: copies of other sheets, sums, ratios and averages.
+	Not processed: GEWAS: relative yield (H), fixed OM and humification factors (X-AC, AK-AN), DM production, NPK removal, N fixation, EOS, N in residues (computed).
+	Not processed: GEWAS quality: astilbe yield > 4 eyes, nursery quality 1+2 (single records); maize \"vocht%\"/\"ds%\" (DM of quality sample); barley/triticale \"vocht%\" used only to fill NA yield_moisture.
+	Not processed: GEWAS product NPK without a terminag organ term: astilbe rhizome N/P (1 row), and green bean/broccoli product-only NPK where residue weight is NA (above-ground totals stored in crop_N/P/K).
+	Not processed: BODEM: N-min sums, \"Pw berekend\", second P-CaCl2 (\"P-PAE alg\"), C/N, C/S, NLV, SLV, S-aanvoer, \"bodemleven\", Ca in kg/ha.
+	Not processed: NEMATODEN: saprophytic nematodes (non-pest free-living soil nematodes, not a pest_species).
+	Not processed: MEST: NH3 loss, humification and N efficiency factors, effective N, N use norm, deposition and seed N (fixed values).
+	Not processed: NAWERKING: modelled N mineralisation (MINIP). NEERSLAGOVERSCHOT: rainfall (Mar-Mar), evaporation, precipitation surplus.
+	Not processed: NO3 GRONDWATER and GRONDWATERSTAND: field means and leaching corrections (derived); Grafiek_grondwaterstand.jpg (same data).
+	Not processed: OS 1998-2016: SOM 1988-1999 (before this system); 2000-2016 identical to BODEM.
+	Not processed: Paper: monthly rainfall (Vredepeel) and temperature (Volkel, 20 km) tables; N2O emissions (not in the data).
 "
 
 	uri <- "doi:10.17026/dans-x3n-64rp"

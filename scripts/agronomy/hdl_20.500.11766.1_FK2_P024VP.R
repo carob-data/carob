@@ -25,11 +25,10 @@ notes <- "
 	Latitude_Location 346012 and Longitude_Location 1373577 are a projected grid. The dictionary says the coordinate reference system is unknown, so they are not stored as latitude and longitude.
 	Stover is ton/ha and is not labeled fresh or dry, so it is not dmy_residue or fwy_residue.
 
-	NOT PROCESSED
-	Stand count is plants per field, and the field area is not given.
-	DataDictionary_ElementDescription.csv: documentation or a codebook, not an observation table.
-	DataDictionary_Introduction.csv: documentation or a codebook, not an observation table.
-	DataDictionary_UniqueIdentifier.csv: documentation or a codebook, not an observation table.
+	Not processed: Stand count is plants per field, and the field area is not given.
+	Not processed: DataDictionary_ElementDescription.csv: documentation or a codebook, not an observation table.
+	Not processed: DataDictionary_Introduction.csv: documentation or a codebook, not an observation table.
+	Not processed: DataDictionary_UniqueIdentifier.csv: documentation or a codebook, not an observation table.
 "
 
 	uri <- "hdl:20.500.11766.1/FK2/P024VP"

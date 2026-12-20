@@ -19,8 +19,7 @@ issues <- "
 notes <- "
 	Yield was derived from unshelled groundnut pod weight (kg/plot) converted to kg/ha; plots 5-8 are mostly empty.
 
-	NOT PROCESSED
-	nutrition.csv, production.csv, labour_income_and_assets.csv, and land_crops_and_livestock.csv (general farm/household data).
+	Not processed: nutrition.csv, production.csv, labour_income_and_assets.csv, and land_crops_and_livestock.csv (general farm/household data).
 "
 
 	uri <- "doi:10.25502/tnn1-sp31"

@@ -16,8 +16,7 @@ issues <- "
 notes <- "
 	Treatment-mean yields from the paper are not in the GHG sheet and not copied onto daily rows.
 
-	NOT PROCESSED
-	Daily N2O/CH4 fluxes (µg_N2O_m2_hr, µg_CH4_C_m2_hr) and soil WFPS/coarse fraction in GHG_Data.
+	Not processed: Daily N2O/CH4 fluxes (µg_N2O_m2_hr, µg_CH4_C_m2_hr) and soil WFPS/coarse fraction in GHG_Data.
 "
 
 	uri <- "doi:10.18167/DVN1/N7GAZF"

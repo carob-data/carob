@@ -24,16 +24,14 @@ notes <- "
 	Estimated ICRISAT Patancheru coordinates (17.511, 78.275) added with geo_from_source = FALSE and geo_uncertainty = 2000 m.
 	Planting date (2013-11-02) is from the publication (doi:10.1007/s13165-015-0141-3); field harvest date is computed as planting_date + 100 days.
 
-	MISSING
-	N_fertilizer, P_fertilizer, K_fertilizer, irrigated.
+	Missing: N_fertilizer, P_fertilizer, K_fertilizer, irrigated.
 
-	NOT PROCESSED
-	Glasshouse rows in Effect of the four selected bacterial isolated from compost and rhizosphere soils .xlsx: greenhouse/pot trial data (not field agronomic observations).
-	Effect of bacterial isolated from compost and rhizosphere soils.xlsx: in vitro dual-culture antagonism scores.
-	Plant growth promoting and biocontrol traits of bacterial isolates.xlsx: in vitro biochemical ratings (siderophore, cellulase, lipase, protease, HCN, IAA, glucanase).
-	Soil column Time (\"At flowering\" / \"At harvesting\") duplicates Days after sowing (60 / 100).
-	Metadata docx files: documentation used to verify units.
-	Agronomic sheet: Leaf area (cm2/plant), Pod number (per plant), Root length (cm/plant), Root volume (cm2/plant), Nodule weight (mg/plant), Leaf weight (g/plant), Stem weight (g/plant), Pod dry weight (g/plant) — per-plant measurements without plant density cannot be converted to per-hectare values.
+	Not processed: Glasshouse rows in Effect of the four selected bacterial isolated from compost and rhizosphere soils .xlsx: greenhouse/pot trial data (not field agronomic observations).
+	Not processed: Effect of bacterial isolated from compost and rhizosphere soils.xlsx: in vitro dual-culture antagonism scores.
+	Not processed: Plant growth promoting and biocontrol traits of bacterial isolates.xlsx: in vitro biochemical ratings (siderophore, cellulase, lipase, protease, HCN, IAA, glucanase).
+	Not processed: Soil column Time (\"At flowering\" / \"At harvesting\") duplicates Days after sowing (60 / 100).
+	Not processed: Metadata docx files: documentation used to verify units.
+	Not processed: Agronomic sheet: Leaf area (cm2/plant), Pod number (per plant), Root length (cm/plant), Root volume (cm2/plant), Nodule weight (mg/plant), Leaf weight (g/plant), Stem weight (g/plant), Pod dry weight (g/plant) — per-plant measurements without plant density cannot be converted to per-hectare values.
 "
 
 	uri <- "doi:10.21421/D2/6CPVMB"

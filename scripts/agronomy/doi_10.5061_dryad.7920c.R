@@ -15,9 +15,8 @@ carob_script <- function(path) {
       response_vars = "yield", 
       carob_contributor= "Cedric Ngakou", 
       carob_effort = NA,
-      carob_date="2025-06-06",
+      carob_date="2025-06-06"
       #completeness=75, # files f3
-      notes=NA
    )
    
    f1 <- ff[basename(ff) == "BRC_TxF_Plant_tissue_1990_2014 Corn.csv"]

@@ -9,8 +9,7 @@ issues <- "
 "
 
 notes <- "
-	NOT PROCESSED
-	kasungu_dt2011_plant.csv (plant-level growth measurements) not processed.
+	Not processed: kasungu_dt2011_plant.csv (plant-level growth measurements) not processed.
 "
 
 	uri <- "doi:10.25502/20180814/0923/HJ"

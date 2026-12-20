@@ -25,14 +25,13 @@ notes <- "
 	Soil was sampled once in October 2017 at 0-20 cm, one composite per farm and field type, and is repeated on both seasons. Total N in the file is on the same scale as SOC percent (C:N about 14) and is stored as mg/kg.
 	Table 1 of the paper reports ICP total Ca of about 3.5-4.1 mg/kg and total Mg of about 2 mg/kg. Those are the Ca_ICP and Mg_ICP columns.
 
-	NOT PROCESSED
-	Grain_minerals: Fe, Zn, Ca, Mg, Mn, Cu, P, K and phytate in maize and cowpea grain. The sheet has no unit.
-	N2_fixation: %Ndfa, delta 15N, and fixed N. No plot-level cowpea biomass date.
-	Nodules: nodule counts and weights, six rows per plot. No observation date.
-	Soil_characteristics: Mineral_N_initital and Mineral_N_after_incubation. Two laboratory measurements with no date.
-	Soil_characteristics: P_ICP_mg_kg. It is lower than resin-extractable P, and the paper does not list P among the ICP totals.
-	Soil_characteristics: Previous_land_use, Soil_colour. Not used.
-	Yield_LER: unadjusted seed masses and the plot grain weights already used for yield. LER is the sum of the partial ratios stored here.
+	Not processed: Grain_minerals: Fe, Zn, Ca, Mg, Mn, Cu, P, K and phytate in maize and cowpea grain. The sheet has no unit.
+	Not processed: N2_fixation: %Ndfa, delta 15N, and fixed N. No plot-level cowpea biomass date.
+	Not processed: Nodules: nodule counts and weights, six rows per plot. No observation date.
+	Not processed: Soil_characteristics: Mineral_N_initital and Mineral_N_after_incubation. Two laboratory measurements with no date.
+	Not processed: Soil_characteristics: P_ICP_mg_kg. It is lower than resin-extractable P, and the paper does not list P among the ICP totals.
+	Not processed: Soil_characteristics: Previous_land_use, Soil_colour. Not used.
+	Not processed: Yield_LER: unadjusted seed masses and the plot grain weights already used for yield. LER is the sum of the partial ratios stored here.
 "
 
 	uri <- "doi:10.18167/DVN1/IJOA5J"

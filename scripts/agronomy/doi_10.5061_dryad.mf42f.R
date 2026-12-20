@@ -21,8 +21,7 @@ Grain legume crops are a significant component of the human diet and animal feed
       carob_contributor= "Cedric Ngakou", 
       carob_effort = NA,
       carob_date="2025-06-28",
-      carob_completion=100,
-      notes=NA
+      carob_completion=100
    )
    
    

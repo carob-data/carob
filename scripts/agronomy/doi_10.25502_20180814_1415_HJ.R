@@ -26,8 +26,7 @@ notes <- "
 	Fertilizer N/P/K/Ca/Mg/S/Zn rates, manure amount, 12.5% yield moisture, spacing, and 25 m2 plot_area taken from Kihara et al. 2016 (Table 2).
 	Adj_StoverYld is already in kg/ha despite \"t/ha\" label in metadata; harvest_date unreported.
 
-	NOT PROCESSED
-	Cob fresh weight (CobFW/SSCobFW/AdjCobFW.kg.ha.) skipped as overlapping with grain/stover.
+	Not processed: Cob fresh weight (CobFW/SSCobFW/AdjCobFW.kg.ha.) skipped as overlapping with grain/stover.
 "
 
   uri <- "doi:10.25502/20180814/1415/HJ"

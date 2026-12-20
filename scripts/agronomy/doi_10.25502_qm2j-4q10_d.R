@@ -17,7 +17,7 @@ issues <- "
 notes <- "
 	Publication found by search (not in the metadata): same six field-years, treatments and harvest dates.
 	\"time\" (called \"replication\" in the dictionary) is the day of the year, from 1 January of the planting year: it reproduces the publication's harvest dates to within a day.
-	HarvestNumber 1 and 2 are destructive samples at about 4 and 8 months. yield is HarvestNumber 3 only. Earlier root dry matter stays in dmy_storage.
+	HarvestNumber 1 and 2 are destructive samples at about 4 and 8 months (covering four of the twelve treatments); each sampling is a record with its own date. yield is HarvestNumber 3 only. Earlier root dry matter stays in dmy_storage.
 "
 
 	uri <- "doi:10.25502/qm2j-4q10/d"
@@ -35,8 +35,7 @@ notes <- "
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;S_fertilizer;Ca_fertilizer;Mg_fertilizer;Zn_fertilizer;B_fertilizer",
 		response_vars = "yield;dmy_storage;dmy_stems;dmy_leaves;dmy_total",
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 100,
-		notes = "Each sampling is a record with its own date. yield is the final harvest only (HarvestNumber 3). The 4- and 8-month samples keep root dry matter in dmy_storage and cover four of the twelve treatments."
+		carob_completion = 100
 	)
 
 	f <- ff[basename(ff) == "plantparts_totalbiomass.csv"]

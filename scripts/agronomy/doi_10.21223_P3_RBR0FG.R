@@ -9,6 +9,10 @@ issues <- "
 	The description is the Agoro scheme. NaCRRI coordinates near Kampala were removed because the file has no coordinates.
 "
 
+notes <- "
+	rice data are not available
+"
+
    uri <- "doi:10.21223/P3/RBR0FG"
    group <- "agronomy" 
    ff  <- carobiner::get_data(uri, path, group)
@@ -23,7 +27,6 @@ issues <- "
       carob_contributor = "Cedric Ngakou", 
       carob_effort = NA,
       carob_date = "2024-10-02",
-      notes= "rice data are not available",
 	  design= "RCBD"
    )
    
@@ -66,7 +69,7 @@ issues <- "
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-   carobiner::write_files (path, meta, d, issues=issues)
+   carobiner::write_files (path, meta, d, issues=issues, notes = notes)
 }
 
 

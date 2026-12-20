@@ -4,13 +4,14 @@
 ## NEW VARIABLES
 # prior_yield: farmer-reported grain yield in the previous year (kg/ha)
 
+
 carob_script <- function(path) {
 
 "
 The integrated BEM and e-Agrology dataset encompasses historical data from 2012 to 2022, compiled in Mexico. This dataset contains detailed information on farmers' field data, plots, and specific details of plots related to various crops grouped in nearly five hundred variables, covering different stages of the agronomic cycle. By sharing it with the community, invaluable insights can be extracted, aiding in the dissemination of knowledge. Additionally, it supports farmers in improving their production practices
 "
 
-	issues <- "
+issues <- "
 	Six physically impossible yields (> 150,000 kg/ha, likely kg/ha entered with unit TON: quinoa 600 t/ha, chickpea 400 t/ha, pumpkin seed 400 t/ha, maize forage 480 and 350 t/ha, jack bean seed 170 t/ha) were set to NA.
 	Negative crop durations (harvest_date before planting_date) were set to NA on harvest_date; remaining short (< 45 d) and long (> 366 d) durations are kept as reported.
 	Some irrigated/intensive plots report high total N (> 500 kg/ha, up to 756 kg/ha) or K (> 300 kg/ha, up to 329 kg/ha); kept as reported.
@@ -18,7 +19,7 @@ The integrated BEM and e-Agrology dataset encompasses historical data from 2012 
 	All 19 aloe vera records report yield = 0, and amaranth reports very low yields (0-60 kg/ha); kept as reported.
 	"
 
-	notes <- "
+notes <- "
 	BEM and e-Agrology farmer-plot logbook survey across Mexico (2012-2022).
 	Joined file 1 (farmer/plot metadata) and file 4 (inorganic/foliar fertilizer applications in kg/ha) to file 2 (sowing, harvest, yields) on INNOVATION/CONVENTIONAL_PRACTICES_ID rather than (FARMER ID, LOGBOOK ID) to avoid Cartesian row multiplication across paired innovation/conventional plots and missing logbook IDs.
 	PHOSPHORUS (P) and POTASSIUM (K) percentages in file 4 are P2O5 and K2O (e.g., DAP 18-46-00, KCl 0-0-60) and are converted to elemental P (/ 2.29) and K (/ 1.2051).

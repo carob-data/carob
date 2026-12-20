@@ -35,12 +35,11 @@ notes <- "
 	276 records (207 plots; intercrop plots have one record per crop); yields from sheet pLER_LER, management from other sheets.
 	Long table: 1157 LAI, soil water and N records, plus the soil profile (6 layers, Oct 2021) for each record; wth: station and rain gauges.
 
-	NOT PROCESSED
-	pLER_LER: simulated (STICS) water and N stress factors; pLER and LER (computed from the yields); planting day numbers (repeat Crop_management).
-	Climate_data at rain gauges: srad, tmax, tmin, wind speed, humidity (identical across gauges, not from the station).
-	Treatments: fertiliser flags and descriptions (repeat Fertilization); Fertilization: application depth (5 or 3 cm).
-	Paper: insecticides (carbaryl, malathion) and fortnightly hand weeding were advised; application left to farmers, not recorded.
-	Paper: plots kept in the same positions in both seasons (previous crop not set).
+	Not processed: pLER_LER: simulated (STICS) water and N stress factors; pLER and LER (computed from the yields); planting day numbers (repeat Crop_management).
+	Not processed: Climate_data at rain gauges: srad, tmax, tmin, wind speed, humidity (identical across gauges, not from the station).
+	Not processed: Treatments: fertiliser flags and descriptions (repeat Fertilization); Fertilization: application depth (5 or 3 cm).
+	Not processed: Paper: insecticides (carbaryl, malathion) and fortnightly hand weeding were advised; application left to farmers, not recorded.
+	Not processed: Paper: plots kept in the same positions in both seasons (previous crop not set).
 "
 
 	uri <- "doi:10.18167/DVN1/G5TYUZ"

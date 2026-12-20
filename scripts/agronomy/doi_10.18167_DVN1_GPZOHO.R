@@ -18,6 +18,10 @@ issues <- "
 	Exchangeable cations stay in meq/100g, which is the same number as cmol(+)/kg. There is no terminag name for exchangeable Mn.
 "
 
+notes <- "
+	The DataNtarla_1965_90_dataversev1.xlsx file includes all the data. Wind speed units in Climat sheet are noted as uncertain in source metadata.
+"
+
 	uri <- "doi:10.18167/DVN1/GPZOHO"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -33,8 +37,7 @@ issues <- "
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 100,	
-		notes = "The DataNtarla_1965_90_dataversev1.xlsx file includes all the data. Wind speed units in Climat sheet are noted as uncertain in source metadata."
+		carob_completion = 100	
 	)
 	
 
@@ -200,7 +203,7 @@ issues <- "
    
 
 
-carobiner::write_files(path, meta, df, wth = d3, issues=issues)
+carobiner::write_files(path, meta, df, wth = d3, issues=issues, notes = notes)
 
 }
 

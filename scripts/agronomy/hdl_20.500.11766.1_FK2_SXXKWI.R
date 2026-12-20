@@ -22,14 +22,12 @@ notes <- "
 	The dictionary gives collection periods (March 2014 to February 2015, and March 2015 to January 2016), not exact planting/harvest dates, so only planting year (\"2014\", \"2015\") is set.
 	ICARDA-ARARI project on land degradation in north-western Ethiopia (Gumara-Maksegnit watershed, North Gondar, Amhara; approximate watershed coordinates imputed with geo_from_source = FALSE).
 
-	MISSING
-	N_fertilizer, P_fertilizer, K_fertilizer, irrigated, harvest_date.
+	Missing: N_fertilizer, P_fertilizer, K_fertilizer, irrigated, harvest_date.
 
-	NOT PROCESSED
-	Head weight and head length are per-head measurements, not a per-hectare yield.
-	DataDictionary_ElementDescription.csv: documentation or a codebook, not an observation table.
-	DataDictionary_Introduction.csv: documentation or a codebook, not an observation table.
-	DataDictionary_UniqueIdentifier.csv: documentation or a codebook, not an observation table.
+	Not processed: Head weight and head length are per-head measurements, not a per-hectare yield.
+	Not processed: DataDictionary_ElementDescription.csv: documentation or a codebook, not an observation table.
+	Not processed: DataDictionary_Introduction.csv: documentation or a codebook, not an observation table.
+	Not processed: DataDictionary_UniqueIdentifier.csv: documentation or a codebook, not an observation table.
 "
 
 	uri <- "hdl:20.500.11766.1/FK2/SXXKWI"

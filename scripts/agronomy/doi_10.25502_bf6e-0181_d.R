@@ -13,6 +13,10 @@ issues <- "
 	The data description is not clear for some variables ( For example, the file 1-varietyfertilizer_effect_data.csv contains r5$FW_StorageRoot.1 and r5$FW_StorageRoot.2, but there is no explanation in the description.)
 "
 
+notes <- "
+	VCR files were not processed because they were deemed less relevant for data reuse
+"
+
 	uri <- "doi:10.25502/bf6e-0181/d"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -28,8 +32,7 @@ issues <- "
 		treatment_vars = "N_fertilizer;K_fertilizer;P_fertilizer;Ca_fertilizer;Mg_fertilizer;S_fertilizer;Zn_fertilizer",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 50,
-		notes = "VCR files were not processed because they were deemed less relevant for data reuse"
+		carob_completion = 50
 	)
 	
 
@@ -170,7 +173,7 @@ d4$date <- as.character(as.Date(d4$date, "%Y-%m-%d"))
 ## drop duplicate rows
 	d <- unique(d)
 
-	carobiner::write_files(path, meta, d, wth = d4, issues=issues)
+	carobiner::write_files(path, meta, d, wth = d4, issues=issues, notes = notes)
 
 }
 

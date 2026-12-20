@@ -46,8 +46,7 @@ notes <- "
 	Patna GY, straw and biological yield in g/m2 x10 -> kg/ha; tillers/m2 x10000 -> stem_density.
 	Photosynthesis / gs from the csv files (flowering) are merged for IRRI 2018WS-2019DS; Patna values are in the xlsx.
 
-	NOT PROCESSED
-	Patna gs ME.csv: not read. columns: Expt, Expt2, Site, Season, Plot, Ent#, Genotype, Pair, HI.class, selected, selected2, stableHI, .... Observation records are missing from d until this file is standardized.
+	Not processed: Patna gs ME.csv: not read. columns: Expt, Expt2, Site, Season, Plot, Ent#, Genotype, Pair, HI.class, selected, selected2, stableHI, .... Observation records are missing from d until this file is standardized.
 "
 
 	uri <- "doi:10.7910/DVN/B9IKKE"

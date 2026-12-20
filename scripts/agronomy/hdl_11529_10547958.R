@@ -44,17 +44,16 @@ notes <- "
 	Empty sheets: water ponding, weeds/pests/diseases, soil analysis, kernel weights, general notes.
 	Irrigation events (date, start and end time) in the long table; costs from the sheets' INR/ha columns.
 
-	NOT PROCESSED
-	Labour and time columns of all operation sheets (no terminag variable for land preparation or harvest labour); product prices.
-	Land preparation fuel (L/ha) and threshing cost (mostly empty).
-	Site sheet: previous seasons' fertilizer, manure and yields (farmer recall); land type and soil problem empty.
-	Phenology sheet: 100% emergence date, row/broadcast flag (all 1), calculated DAS columns.
-	Fertilizer, irrigation, pesticide sheets: calculated totals (recomputed here from the applications).
-	Irrigation: area irrigated, container filling times, pump discharge (inputs of the authors' ha-cm, which is used).
-	Biomass samples sheet: layouts shift between workbooks; straw and biomass taken from the grain sheet.
-	Grain sheet: five sample weights (g/1.2 m2), harvest index (computed).
-	Harvest operations: dates (harvest date from phenology sheet used) and threshing implement.
-	Output price sheet: straw price (INR/kg). \"Julian Days\" sheets (lookup tables).
+	Not processed: Labour and time columns of all operation sheets (no terminag variable for land preparation or harvest labour); product prices.
+	Not processed: Land preparation fuel (L/ha) and threshing cost (mostly empty).
+	Not processed: Site sheet: previous seasons' fertilizer, manure and yields (farmer recall); land type and soil problem empty.
+	Not processed: Phenology sheet: 100% emergence date, row/broadcast flag (all 1), calculated DAS columns.
+	Not processed: Fertilizer, irrigation, pesticide sheets: calculated totals (recomputed here from the applications).
+	Not processed: Irrigation: area irrigated, container filling times, pump discharge (inputs of the authors' ha-cm, which is used).
+	Not processed: Biomass samples sheet: layouts shift between workbooks; straw and biomass taken from the grain sheet.
+	Not processed: Grain sheet: five sample weights (g/1.2 m2), harvest index (computed).
+	Not processed: Harvest operations: dates (harvest date from phenology sheet used) and threshing implement.
+	Not processed: Output price sheet: straw price (INR/kg). \"Julian Days\" sheets (lookup tables).
 "
 
 	uri <- "hdl:11529/10547958"

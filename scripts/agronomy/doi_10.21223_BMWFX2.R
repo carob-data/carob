@@ -10,6 +10,10 @@ Junin, Peru, in 2021. Data include tuber number and weight per plot, marketable 
 total tuber yield, tuber appearance, uniformity and size scores, and dry matter.
 "
 
+notes <- "
+	Yields in the source are in t/ha, adjusted for plot stand (TTYA, MTYA). Tuber scores, tuber counts and dry matter not yet processed.
+"
+
 	uri <- "doi:10.21223/BMWFX2"
 	group <- "agronomy"
 	ff <- carobiner::get_data(uri, path, group)
@@ -23,7 +27,6 @@ total tuber yield, tuber appearance, uniformity and size scores, and dry matter.
 		project = NA,
 		treatment_vars = "variety",
 		response_vars = "yield;yield_marketable",
-		notes = "Yields in the source are in t/ha, adjusted for plot stand (TTYA, MTYA). Tuber scores, tuber counts and dry matter not yet processed.",
 		design = NA,
 		carob_completion = 60,
 		carob_LLM = "Claude Opus 5.5"
@@ -65,5 +68,5 @@ total tuber yield, tuber appearance, uniformity and size scores, and dry matter.
 	d$is_survey <- FALSE
 	d$irrigated <- NA
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes = notes)
 }
