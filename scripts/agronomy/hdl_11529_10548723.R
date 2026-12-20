@@ -6,15 +6,15 @@ carob_script <- function(path) {
 "Nutrient omission experiments aim to identify nutritional deficiencies in maize production systems in different regions of Mexico. (2022-07-06)"
   
 issues <- "
-	1. location(probably research centers) in raw dataset are all uppercase.
-	2. missing values in the treatment's variables is because there were \"ND\" (no data) from the trial dataset
-	3. yield raw data contains empty values
-	4. # no coordinates in source; points sourced from GeoNames
-	CEVAF (INIFAP Campo Experimental Valle del Fuerte): town of Juan José Ríos
-	  https://www.geonames.org/4005864/juan-jose-rios.html
-	farmer-named sites: only the state is known; GeoNames ADM1 point
-	  Sinaloa:  https://www.geonames.org/3983035/estado-de-sinaloa.html
-	  Tlaxcala: https://www.geonames.org/3515359/estado-de-tlaxcala.html
+	Missing values in N_fertilizer, P_fertilizer, and K_fertilizer correspond to '*' (2011) and 'ND' (2012) on farmer-practice rows where fertilizer rates were not reported.
+	Several location codes (DU1OH, DU2OT, FMOH, FVOH, GGBOT, TOOT) are opaque station/site acronyms in the source.
+"
+
+notes <- "
+	fertilizer_type is built per plot from actual positive nutrient rates (urea, TSP/DAP, KCl, ZnSO4, Borax/Ultrasol microboro; 'none' when all rates are 0).
+	No coordinates in source; points sourced from GeoNames (CEVAF = Juan Jose Rios, https://www.geonames.org/4005864/juan-jose-rios.html; farmer-named sites in Sinaloa/Tlaxcala use ADM1 points).
+	Removed yield_isfresh because yield_moisture = 14% is stated in the raw yield header.
+	Not reported in source: harvest_date.
 "
 
   uri <- "hdl:11529/10548723"
@@ -82,9 +82,25 @@ issues <- "
       P_fertilizer = clean_num(P_col) / 2.29,
       K_fertilizer = clean_num(r$K2O.kg.ha.aplicado.como.cloruro.de.potasio) / 1.2051,
       Zn_fertilizer=clean_num(r$Zn.kg.ha.aplicado.como.sulfato.de.zinc),
-      B_fertilizer=clean_num(B_col),
-      fertilizer_type=P_type
+      B_fertilizer=clean_num(B_col)
     )
+    ft <- apply(cbind(
+      ifelse(!is.na(d$N_fertilizer) & d$N_fertilizer > 0, "urea", NA),
+      ifelse(!is.na(d$P_fertilizer) & d$P_fertilizer > 0, P_type, NA),
+      ifelse(!is.na(d$K_fertilizer) & d$K_fertilizer > 0, "KCl", NA),
+      ifelse(!is.na(d$Zn_fertilizer) & d$Zn_fertilizer > 0, "ZnSO4", NA),
+      ifelse(!is.na(d$B_fertilizer) & d$B_fertilizer > 0, if (B_type == "Borax") "Borax" else "H3BO3", NA)
+    ), 1, function(x) {
+      x <- stats::na.omit(x)
+      if (length(x) == 0) NA_character_ else paste(x, collapse = ";")
+    })
+    all_zero <- !is.na(d$N_fertilizer) & d$N_fertilizer == 0 &
+                !is.na(d$P_fertilizer) & d$P_fertilizer == 0 &
+                !is.na(d$K_fertilizer) & d$K_fertilizer == 0 &
+                (is.na(d$Zn_fertilizer) | d$Zn_fertilizer == 0) &
+                (is.na(d$B_fertilizer) | d$B_fertilizer == 0)
+    ft[all_zero] <- "none"
+    d$fertilizer_type <- ft
     
     # season constraints
     
@@ -195,10 +211,9 @@ issues <- "
   d$irrigated <- TRUE
   d$geo_from_source <- FALSE
   d$yield_part <- "grain"
-  d$yield_moisture <- 14# from original variable name r$Rendimiento.14pct.hum._.kg.ha
-  d$yield_isfresh <- TRUE
+  d$yield_moisture <- 14 # from original variable name r$Rendimiento.14pct.hum._.kg.ha
   d <- unique(d)
   
-  carobiner::write_files(path, meta, d, issues=issues)
+  carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 

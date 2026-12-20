@@ -1,11 +1,16 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
    
 "To identify the main limiting factors to maize and bean production in Central America, field trials were established in six maize- and bean-producing regions in Guatemala, Honduras and El Salvador. Potential yield-limiting factors were evaluated in the 2017 growing season, and included: water stress, nutrient deficiency, pest and disease pressure, and/or interplant competition. The data set contains daily weather data for the six sites for the duration of the growing season (rainfall, minimum and maximum temperature), crop data (grain yield, emergence and flowering dates) and economic data (costs associated with the different treatments, gross and net profit). Detailed descriptions of the experiments are also provided (in Spanish). (2018-12-17)"
    
 issues <- "
-	N, P, and K rates are not in the data files, so the unsourced rate table was removed.
+	Site-specific N, P, and K fertilizer rates are described only in the Spanish PDF protocols, not in the Excel workbook; the Fertilization (O/L), Pest and Disease Control (O/L), and Planting Arrangement (O/L) treatment levels are encoded in treatment.
+"
+
+notes <- "
+	Not reported in Excel data sheets: harvest_date, yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer.
 "
 
    uri <- "hdl:11529/10548162"
@@ -18,7 +23,7 @@ issues <- "
       project =NA, 
       data_type = "experiment",
       response_vars = "yield",
-      treatment_vars = "variety;irrigated;N_fertilizer;P_fertilizer;K_fertilizer;row_spacing;insecticide_used", 
+      treatment_vars = "irrigated", 
       carob_contributor = "Cedric Ngakou", 
       carob_effort = NA,
       carob_date = "2024-10-19"
@@ -150,7 +155,8 @@ issues <- "
    )
    d$geo_from_source <- FALSE
    d <- merge(d, geo, by="location", all.x = TRUE)
-
+   d$treatment <- paste0("Irr_", ifelse(d$irrigated, "Y", "N"), "_Fert_", d$fert, "_Pest_", d$pest, "_Plt_", d$plt_arr)
+   d$rep <- match(d$block, c("A", "B", "C"))
    d$fert <- d$plt_arr <- d$block <- d$pest <- NULL
    
    ## Adding weather data 
@@ -174,13 +180,10 @@ issues <- "
       )}
 	)
    wd <- do.call(rbind, W)
-	wd <- merge(wd, geo, by="location")
-    wd$geo_from_source <- FALSE
+   wd <- merge(wd, geo, by="location")
+   wd$geo_from_source <- FALSE
 
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
-
-   carobiner::write_files (path, meta, d, wth = wd, issues=issues)
+   carobiner::write_files(path, meta, d, wth = wd, issues=issues, notes=notes)
 }
 
 

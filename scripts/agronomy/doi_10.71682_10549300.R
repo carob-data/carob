@@ -13,6 +13,13 @@ This database contains grain, biomasss and nutritional yield data from on-farm t
   
 issues <- "
 	Farmer-practice N, P, and S rates are not in the script, so the CA rates were not copied onto those rows.
+	Several cowpea rows report grain yields up to 5,316 kg/ha exceeding reported biomass (e.g. 5,316 vs 1,197 kg/ha); verify whether biomass is stover rather than total above-ground biomass and whether extreme cowpea yields are accurate.
+"
+
+notes <- "
+	Phyllophaga spp. standardized to 'white grub' (valid terminag pest term).
+	grain_protein is derived from crop_protein / grain_yield * 100 in the source (fixed crop protein factors: 14% cowpea, 12.9% groundnut, 18.25% soybean, 4.71% or 9.42% maize).
+	Not reported in source: K_fertilizer.
 "
 
   uri <- "doi:10.71682/10549300"
@@ -103,7 +110,6 @@ issues <- "
   d$yield_moisture <- 12.5
   fp <- d$treatment == "True_Farmer_practice"
   d$P_fertilizer <- ifelse(fp, NA_real_, 21/2.29)
-  d$K_fertilizer <- as.numeric(NA)
   d$N_fertilizer <- ifelse(fp, NA_real_, 92)
   d$S_fertilizer <- ifelse(fp, NA_real_, 4)
   d$herbicide_used <- !(d$treatment %in% c("True_Farmer_practice", "CA_Sole_Maize_No_Herbicide"))
@@ -113,10 +119,10 @@ issues <- "
   d$weeding_times <- as.integer(3)
   d$row_spacing <- 75
   d$plant_spacing <- 25
-  d$pest_species <- "Busseola fusca;Phyllophaga spp."
+  d$pest_species <- "Busseola fusca;white grub"
   
   #removing duplicates
   d <- d[!duplicated(d), ]
    
-  carobiner::write_files(path, meta, d, issues=issues)
+  carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
