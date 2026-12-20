@@ -128,7 +128,7 @@ notes <- "
 		OM_amount = r3$Qt_FYM,
 		fertilizer_type = "urea;TSP;KCl;CaCO3;MgSO4;ZnSO4",
 		fertilizer_amount = rowSums(r3[, c("Urea", "TSP", "KCl", "CaCO3", "MgSO4", "ZnSO4")]),
-		fertilizer_cost_ = as.numeric(r3$Total_Applied_fertilizer) # total fertilizer cost in USD/ha, not per-kg price
+		fertilizer_cost = as.numeric(r3$Total_Applied_fertilizer) # total fertilizer cost in USD/ha, not per-kg price
 	)
 	
 

@@ -2,7 +2,7 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# weeding_regime_: critical-period weeding regime from the readme (T1-T8)
+# weeding_regime: critical-period weeding regime from the readme (T1-T8)
 # The readme gives no-till sowing and harvest only for 2018, so 2017 no-till dates are left empty.
 
 carob_script <- function(path) {
@@ -29,7 +29,7 @@ issues <- "
 		carob_date = "2025-12-04",
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "land_prep_method;weeding_regime_",
+		treatment_vars = "land_prep_method;weeding_regime",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 75	
@@ -145,7 +145,7 @@ wr <- c(
 	"T7" = "weedy 0-40 DAS",
 	"T8" = "weedy 0-20 DAS"
 )
-d$weeding_regime_ <- wr[as.character(d$weeding_reg)]
+d$weeding_regime <- wr[as.character(d$weeding_reg)]
 d$trial_id <- paste("Ivory-vakinankaratra", d$year, sep = "-")
 d$year <- d$weeding_reg <- NULL
 

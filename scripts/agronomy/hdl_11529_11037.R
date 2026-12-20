@@ -2,7 +2,7 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# soil_water_storage_: soil moisture storage at each growth stage (mm).
+# soil_water_storage: soil moisture storage at each growth stage (mm).
 
 carob_script <- function(path) {
 
@@ -120,11 +120,11 @@ notes <- "
 			record_id = d$record_id,
 			growth_stage = st,
 			soil_EC = if (!is.null(sp$sal)) as.numeric(r[[sp$sal]]) else NA_real_,
-			soil_water_storage_ = if (!is.null(sp$moist)) as.numeric(r[[sp$moist]]) else NA_real_,
+			soil_water_storage = if (!is.null(sp$moist)) as.numeric(r[[sp$moist]]) else NA_real_,
 			groundwater_depth = if (!is.null(sp$gw)) as.numeric(r[[sp$gw]]) / 100 else NA_real_
 		)
 	}))
-	long <- long[!(is.na(long$soil_EC) & is.na(long$soil_water_storage_) & is.na(long$groundwater_depth)), ]
+	long <- long[!(is.na(long$soil_EC) & is.na(long$soil_water_storage) & is.na(long$groundwater_depth)), ]
 	rownames(long) <- NULL
 
 	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)

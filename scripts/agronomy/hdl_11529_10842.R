@@ -1,5 +1,5 @@
 # R script for "carob"
-
+# license: GPL (>=3)
 
 carob_script <- function(path) {
 
@@ -17,94 +17,98 @@ T9: Crop rotation B1 (B1M): direct seeding with animal drawn seeder, maize-sunfl
 T10: Crop rotation B2 (B2S): direct seeding with animal drawn seeder, maize-sunflower rotation (Phase 2), residue retention; Sunflower-Maize. (2016)]
 "
 
+issues <- "
+	In sheet 'All legumes DTC', 2014 and 2015 intercropped cowpea rows are labeled Tmnt. = 5 (Labels DSMP/MDSS, Plot Nos. 5, 19, 26, 32) whereas the maize-legume intercrop is T6 (Plot Nos. 5, 13, 27, 39) in all years and in 2016 cowpea; these rows are treated as intercropped with maize (not biochar) while retaining raw treatment = '5'.
+	Verify whether 'Biomass yield (kg/ha)' is fresh or dry stover biomass (median Biomass - Grain is -90 kg/ha, indicating stover rather than total above-ground biomass; mapped to fwy_residue).
+	Verify whether groundnut yield is shelled seed or unshelled pods.
+"
+
+notes <- "
+	Design (RCBD, 4 replications) and plot area (24 m x 18 m = 432 m2) are taken from the bundled Protocol LT Trial at DTC 2015.doc.
+	Treatment factors mapped for all 10 treatments: T1 conventional mouldboard plough (0% residue retained); T2-T10 conservation agriculture (100% residue retained; T3 basins, T4 jab planter/dibbling, T5 biochar, T6 maize intercropped with pigeon pea in 2010-2013 and cowpea in 2014-2016, T7-T8 maize-groundnut rotation, T9-T10 maize-sunflower rotation).
+	Not reported in source: harvest_date, N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture.
+"
+
 	uri <- "hdl:11529/10842"
 	group <- "agronomy"
 
-	ff  <- carobiner::get_data(uri, path, group)
+	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=2,
-		data_organization = "CIMMYT",
-		publication= NA,
+		data_organization="CIMMYT",
+		publication=NA,
 		project=NA,
-		data_type= "experiment",
-		carob_contributor= "Blessing Dzuda",
-		carob_effort = NA,
+		design="RCBD",
+		data_type="experiment",
+		carob_contributor="Blessing Dzuda",
+		carob_effort=NA,
 		carob_date="2024-04-12",
-		treatment_vars = "crop_rotation;planting_method;residue_prevcrop",
-		response_vars = "yield"
+		treatment_vars="land_prep_method;planting_method;crop_rotation;intercrops;OM_used;previous_crop_residue_perc",
+		response_vars="yield;fwy_residue"
 	)
 
 	f <- ff[basename(ff) == "Domboshawa 2010.2016.xlsx"]
 
-#### Maize
+	r1 <- carobiner::read.excel(f, sheet="All Maize yields Domboshawa")
+	r2 <- carobiner::read.excel(f, sheet="All legumes DTC")
 
-	r1 <- carobiner::read.excel(f)
+	#### Maize
 	d1 <- data.frame(
 		planting_date=as.character(r1$year),
 		country=r1$Country,
 		location=r1$Location,
 		site="Domboshawa Training Centre",
-		treatment=r1$Tmnt.,
-#		crop=tolower(r1$Crop),
+		plot_id=as.character(r1$`Plot No.`),
+		tmnt=as.integer(r1$Tmnt.),
 		crop="maize",
+		intercrops=ifelse(r1$Tmnt. == 6, ifelse(r1$year <= 2013, "pigeon pea", "cowpea"), "none"),
 		rep=as.integer(r1$Rep),
 		yield_part="grain",
 		yield=r1$`Grain/cotton yield (kg/ha)`,
-		fwy_residue = r1$`Biomass yield (kg/ha)`,
-		latitude= -17.60527,
-		longitude= 31.13669,
-		trial_id="1"
+		fwy_residue=r1$`Biomass yield (kg/ha)`,
+		latitude=-17.60527,
+		longitude=31.13669
 	)
-#	d1$crop <- gsub("maize/ppea", "maize;pigeon pea", d1$crop)
-#	d1$crop <- carobiner::replace_values(d1$crop, "maize+cowpea", "maize;cowpea")
-	
-	
-#### Other crops
-	
-	r2 <- carobiner::read.excel(f, sheet ="All legumes DTC")
+
+	#### Legumes & sunflower
 	d2 <- data.frame(
 		planting_date=as.character(r2$Year),
 		country=r2$Country,
 		location=r2$Location,
 		site="Domboshawa Training Centre",
-		treatment=r2$Tmnt.,
+		plot_id=as.character(r2$`Plot No.`),
+		tmnt=as.integer(r2$Tmnt.),
 		crop=tolower(r2$Crop),
+		intercrops=ifelse(tolower(r2$Strategy) == "intercropped", "maize", "none"),
 		rep=as.integer(r2$Rep),
 		yield_part="seed",
 		yield=r2$`Grain yield (kg/ha)`,
-		fwy_residue = r2$`Biomass yield (kg/ha)`,
-		latitude= -17.60527,
-		longitude= 31.13669,
-		trial_id="2"
+		fwy_residue=r2$`Biomass yield (kg/ha)`,
+		latitude=-17.60527,
+		longitude=31.13669
 	)
 	d2$crop <- gsub("groundnuts|grountnuts", "groundnut", d2$crop)
-	
+
 	d <- rbind(d1, d2)
+	d$trial_id <- paste0("DTC_", d$planting_date)
+	d$plot_area <- 24 * 18 # 432 m2 from Protocol LT Trial at DTC 2015.doc
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 	d$irrigated <- FALSE
 	d$soil_type <- "sandy"
-
-	d$previous_crop_residue_perc <- 100
-
-## this could be added by using the residue from the previous year for the same plot
-##	d$residue_prevcrop <- 
-	
-	d$land_prep_implement <- ifelse(d$treatment == 1, "mouldboard plough", "none") 
-	d$planting_method <- ifelse(d$treatment == 1, "unknown", "direct") 
-	rotations <- c(rep("none", 5), "maize;pigeon pea", "maize;pigeon pea", "maize;sunflower", "maize;sunflower")
-	d$crop_rotation <- rotations[d$treatment]
-	d$OM_used <- d$treatment == 5
-	d$OM_type <- ifelse(d$treatment == 5, "biochar", "none")
-
-	d$treatment <- as.character(d$treatment)
 	d$geo_from_source <- FALSE
-	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
 
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
-	d$yield_isfresh <- NA
-	
-	carobiner::write_files(path, meta,d)
+	d$previous_crop_residue_perc <- ifelse(d$tmnt == 1, 0, 100)
+	d$land_prep_method <- c("ploughing", "none", "basins", rep("none", 7))[d$tmnt]
+	d$land_prep_implement <- ifelse(d$tmnt == 1, "mouldboard plough", "none")
+	d$planting_method <- c("unknown", "direct seeding", "manual", "dibbling", rep("direct seeding", 6))[d$tmnt]
+	d$crop_rotation <- c(rep("none", 6), "maize;groundnut", "maize;groundnut", "maize;sunflower", "maize;sunflower")[d$tmnt]
+	d$OM_used <- d$tmnt == 5 & d$intercrops == "none"
+	d$OM_type <- ifelse(d$OM_used, "biochar", "none")
+	d$treatment <- as.character(d$tmnt)
+	d$tmnt <- NULL
+
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 
 

@@ -2,7 +2,7 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# Ndfa_: N in cowpea aboveground biomass derived from the atmosphere (15N natural abundance), % (checked: N_fixation = kg/ha, crop_N = kg/ha)
+# Ndfa: N in cowpea aboveground biomass derived from the atmosphere (15N natural abundance), % (checked: N_fixation = kg/ha, crop_N = kg/ha)
 
 carob_script <- function(path) {
 
@@ -53,7 +53,7 @@ notes <- "
 		design = "one unreplicated plot per treatment per field",
 		data_type = "on-farm experiment",
 		treatment_vars = "variety;intercrops;planting_date;N_fertilizer;P_fertilizer;K_fertilizer",
-		response_vars = "yield;dmy_total;N_fixation;Ndfa_;crop_N;LAI;soil_SWC",
+		response_vars = "yield;dmy_total;N_fixation;Ndfa;crop_N;LAI;soil_SWC",
 		carob_contributor = "Stella Muthoni",
 		carob_LLM = "Claude Opus 5.5 (merged from 2 drafts)",
 		carob_date = "2026-11-24",
@@ -191,7 +191,7 @@ notes <- "
 		treatment = r1h$treatment,
 		crop = tolower(r1h$Plant),
 		date = r1h$Date,
-		Ndfa_ = r1h[["%Ndfa"]],                         # cowpea at peak flowering
+		Ndfa = r1h[["%Ndfa"]],                         # cowpea at peak flowering
 		N_fixation = r1h$N2_fixation,                   # kg/ha, cowpea aboveground biomass at peak flowering
 		crop_N = r1h$N_uptake                           # kg/ha, aboveground N uptake (flowering or maturity)
 	)
@@ -267,7 +267,7 @@ notes <- "
 
 ## long table: LAI, soil water, N uptake and N fixation
 	dlong <- merge(d1i, d1h, by=c("row", "location", "season", "treatment", "crop", "date"))
-	vars <- c("LAI", "soil_SWC", "Ndfa_", "N_fixation", "crop_N")
+	vars <- c("LAI", "soil_SWC", "Ndfa", "N_fixation", "crop_N")
 	dlong <- dlong[rowSums(!is.na(dlong[, vars])) > 0, ]
 	dlong$trial_id <- paste(dlong$location, ifelse(dlong$season == "Season 1", "2021-22", "2022-23"), sep="_")
 	dlong$plot_id <- paste(dlong$trial_id, dlong$treatment, sep="_")

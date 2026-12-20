@@ -2,12 +2,12 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# striga_count_       number of emerged striga plants counted per plot (plot area unknown)
-# root_biomass_       root biomass per plant (g dry weight)
-# root_length_        root length per plant (cm)
-# root_angle_         root opening angle (degrees)
-# root_shoot_ratio_   root:shoot ratio (dimensionless)
-# root_area_          root surface area per plant (cm2)
+# striga_count       number of emerged striga plants counted per plot (plot area unknown)
+# root_biomass       root biomass per plant (g dry weight)
+# root_length        root length per plant (cm)
+# root_angle         root opening angle (degrees)
+# root_shoot_ratio   root:shoot ratio (dimensionless)
+# root_area          root surface area per plant (cm2)
 
 carob_script <- function(path) {
 
@@ -129,11 +129,11 @@ notes <- "
 	roots <- data.frame(
 		treatment = roots$treatment,
 		rep = as.integer(roots$replicate),
-		root_biomass_ = roots$`value.Root Biomass g dw`,    # g dry weight per plant
-		root_length_ = roots$`value.Root length cm`,
-		root_angle_ = roots$`value.Root opening angle`,
-		root_shoot_ratio_ = roots$`value.Root Shoot factor`,
-		root_area_ = roots$`value.Root surface area cm2`
+		root_biomass = roots$`value.Root Biomass g dw`,    # g dry weight per plant
+		root_length = roots$`value.Root length cm`,
+		root_angle = roots$`value.Root opening angle`,
+		root_shoot_ratio = roots$`value.Root Shoot factor`,
+		root_area = roots$`value.Root surface area cm2`
 	)
 	d <- merge(d, roots, by=c("treatment", "rep"), all.x=TRUE)
 	
@@ -166,7 +166,7 @@ notes <- "
 		plot_id = paste(gsub("\\D", "", striga$parameter), striga$treatment, striga$replicate, sep="_"),
 		# DAP assumed as week number x 7 (counting weeks are given, not dates)
 		DAP = as.integer(gsub("\\D", "", striga$subgroup)) * 7L,
-		striga_count_ = striga$value
+		striga_count = striga$value
 	)
 	
 	## ex-situ soil pH at two depths (seasons 1-2), per plot and depth (not averaged).

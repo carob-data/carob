@@ -1,8 +1,8 @@
 # R script for "carob"
 
 ## NEW VARIABLES
-# field_position_: homefield or outfield.
-# partial_ler_: partial land equivalent ratio of this crop. Unitless.
+# field_position: homefield or outfield.
+# partial_ler: partial land equivalent ratio of this crop. Unitless.
 
 carob_script <- function(path) {
 
@@ -44,7 +44,7 @@ notes <- "
 		data_type = "on-farm experiment",
 		project = NA,
 		design = "split-plot",
-		treatment_vars = "field_position_;variety;intercrops;N_fertilizer",
+		treatment_vars = "field_position;variety;intercrops;N_fertilizer",
 		response_vars = "yield",
 		carob_contributor = "Effie Ochieng'",
 		carob_date = "2023-10-23",
@@ -71,7 +71,7 @@ notes <- "
 	plus_n <- r1$Fertilizer == "+N"
 	base <- data.frame(
 		site = as.character(r1$Site),
-		field_position_ = tolower(trimws(r1$Field)),
+		field_position = tolower(trimws(r1$Field)),
 		treatment = trimws(as.character(r1$Treatment_desc)),
 		season = ifelse(r1$Year == 1, "first", "second"),
 		plot_area = num(r1$Net_plot_m2),
@@ -82,7 +82,7 @@ notes <- "
 		K_fertilizer = 30,
 		variety = variety,
 		variety_type = variety_type,
-		partial_ler_ = NA_real_,
+		partial_ler = NA_real_,
 		country = "Zimbabwe",
 		adm1 = "Mashonaland East",
 		adm2 = "Goromonzi",
@@ -110,7 +110,7 @@ notes <- "
 	d1$yield_moisture <- 12.5
 	# 100-seed mass (g) to g per 1000 seeds
 	d1$seed_weight <- num(r1[["100_seed_mass_maize_12.5"]])[maize_row] * 10
-	d1$partial_ler_ <- num(r1$Partial_LER_maize)[maize_row]
+	d1$partial_ler <- num(r1$Partial_LER_maize)[maize_row]
 	d1$row_spacing <- 90
 	d1$plant_spacing <- 25
 	d1$plant_density <- 44444
@@ -125,7 +125,7 @@ notes <- "
 	d2$yield_part <- "seed"
 	d2$yield_moisture <- 9.7
 	d2$seed_weight <- num(r1[["100_seed_mass_cowpeas_9.7"]])[cowpea_row] * 10
-	d2$partial_ler_ <- num(r1$Partial_LER_cowpeas)[cowpea_row]
+	d2$partial_ler <- num(r1$Partial_LER_cowpeas)[cowpea_row]
 	d2$plant_spacing <- 25
 	sole <- d2$intercrops == "none"
 	d2$row_spacing <- ifelse(sole, 45, 90)
@@ -141,7 +141,7 @@ notes <- "
 	# One composite per farm and field type, measured before the first season.
 	soil <- data.frame(
 		site = as.character(r2$Site),
-		field_position_ = tolower(trimws(r2$Field)),
+		field_position = tolower(trimws(r2$Field)),
 		previous_crop = tolower(trimws(as.character(r2$Previous_crop))),
 		depth_top = 0,
 		depth_bottom = 20,
@@ -169,12 +169,12 @@ notes <- "
 		soil_Mn = num(r2$Mn_ICP_mg_kg),
 		soil_Al = num(r2$Al_ICP_mg_kg)
 	)
-	soil <- soil[!duplicated(soil[, c("site", "field_position_")]), ]
+	soil <- soil[!duplicated(soil[, c("site", "field_position")]), ]
 	soil$previous_crop <- carobiner::replace_values(soil$previous_crop,
 		c("sweet_potatoes", "groundnuts", "velvet_beans", "fallow"),
 		c("sweetpotato", "groundnut", "velvet bean", "none"))
 
-	d <- merge(d, soil, by = c("site", "field_position_"), all.x = TRUE)
+	d <- merge(d, soil, by = c("site", "field_position"), all.x = TRUE)
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

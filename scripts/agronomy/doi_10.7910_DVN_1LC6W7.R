@@ -2,7 +2,7 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# irrigation_regime_: W1 optimal irrigation or W2 drought stress, from the irrigation file
+# irrigation_regime: W1 optimal irrigation or W2 drought stress, from the irrigation file
 
 carob_script <- function(path) {
 
@@ -31,7 +31,7 @@ notes <- "
 		carob_date = "2025-12-17",
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "N_fertilizer;variety;irrigation_regime_",
+		treatment_vars = "N_fertilizer;variety;irrigation_regime",
 		response_vars = "yield;dmy_roots;fwy_roots;dmy_storage;fwy_storage", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 70	
@@ -157,8 +157,8 @@ notes <- "
 	d$K_fertilizer <- 275/1.2051
 	d$Mg_fertilizer <- ifelse(grepl("Lelystad", d$location), 60, NA ) 
 	
-	d$irrigation_regime_ <- c("W1" = "optimal", "W2" = "drought stress")[as.character(d$irrigated)]
-	d$irrigated <- ifelse(is.na(d$irrigation_regime_), NA, TRUE)
+	d$irrigation_regime <- c("W1" = "optimal", "W2" = "drought stress")[as.character(d$irrigated)]
+	d$irrigated <- ifelse(is.na(d$irrigation_regime), NA, TRUE)
 	d$longitude <- ifelse(grepl("Vredepeel", d$location),  5.8584, 5.55)
 	d$latitude <- ifelse(grepl("Vredepeel", d$location),  51.5431, 52.54)
 	d$country <- "Netherlands"

@@ -2,7 +2,7 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# dehydrogenase_: soil dehydrogenase activity (ug TPF g-1 soil 24 h-1).
+# dehydrogenase: soil dehydrogenase activity (ug TPF g-1 soil 24 h-1).
 
 carob_script <- function(path) {
 
@@ -114,7 +114,7 @@ notes <- "
 		soil_SOC = as.numeric(r1[["Organic Carbon"]]),
 		soil_N_total = as.numeric(r1$Nitrogen),
 		soil_P = as.numeric(r1$Phosphorus),
-		dehydrogenase_ = as.numeric(r1[["Dehydogen activity"]]),
+		dehydrogenase = as.numeric(r1[["Dehydogen activity"]]),
 		soil_MBC = as.numeric(r1[["Microbial Biological Carbon"]])
 	)
 

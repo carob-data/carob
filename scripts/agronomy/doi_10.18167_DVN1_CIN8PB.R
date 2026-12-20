@@ -2,14 +2,14 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# yield_sd_           sd of grain yield across replicates (kg/ha)
-# dmy_total_sd_       sd of above-ground biomass (kg/ha)
-# LAI_sd_             sd of in-season leaf area index
-# crop_N_sd_          sd of N in above-ground plant parts (kg/ha)
-# soil_SWC_sd_        sd of soil water in the profile up to the max measurement depth (mm)
-# soil_N_min_total_sd_ sd of mineral N in the profile up to the max measurement depth (kg/ha)
-# soil_VWC_sd_        sd of volumetric soil water content of a layer (cm3/cm3)
-# soil_N_sd_          sd of layer mineral N concentration (mg/kg)
+# yield_sd           sd of grain yield across replicates (kg/ha)
+# dmy_total_sd       sd of above-ground biomass (kg/ha)
+# LAI_sd             sd of in-season leaf area index
+# crop_N_sd          sd of N in above-ground plant parts (kg/ha)
+# soil_SWC_sd        sd of soil water in the profile up to the max measurement depth (mm)
+# soil_N_min_total_sd sd of mineral N in the profile up to the max measurement depth (kg/ha)
+# soil_VWC_sd        sd of volumetric soil water content of a layer (cm3/cm3)
+# soil_N_sd          sd of layer mineral N concentration (mg/kg)
 
 carob_script <- function(path) {
   
@@ -23,51 +23,27 @@ with average and standard deviation) are provided for 10 experiments
 (2 seasons per site)."
   
 issues <- "
-	- on_farm = TRUE is kept from the earlier draft; the five source experiments are described
-	  in separate papers and it was not verified for each site whether the trial was on a
-	  farmer's field or a research station.
-	- fertilization_method \"broadcast; incorporated\" was taken over from the earlier draft;
-	  verify against the fertilizer-application method codes in the Field-mgmt sheets.
-	- BEOU1401 above-ground biomass at maturity differs between the daily file (4.24 t/ha)
-	  and the season summary (3.963 t/ha); both are kept (the in-season series as
-	  dmy_total in the long table, the maturity value as dmy_total in the wide table).
-	- The long table combines four record types (daily crop observations, in-season soil
-	  water/N by layer, initial soil conditions by layer, and the static soil profile by
-	  layer). Static soil-profile rows have no date (depth is their key).
-	- soil_FC and soil_PWP are volumetric fractions (cm3/cm3) as in the source; terminag
-	  does not specify a unit for these.
+	on_farm = TRUE is kept from the earlier draft; the five source experiments are described in separate papers and it was not verified for each site whether the trial was on a farmer's field or a research station.
+	BEOU1401 above-ground biomass at maturity differs between the daily file (4.24 t/ha) and the season summary (3.963 t/ha); the daily value is kept at the maturity date in the long table.
+	The long table combines four record types (daily crop observations, in-season soil water/N by layer, initial soil conditions by layer, and the static soil profile by layer); static soil-profile rows have no date (depth is their key).
+	soil_FC and soil_PWP are volumetric fractions (cm3/cm3) as in the source; terminag does not specify a unit for these.
 "
 
 notes <- "
-	Compilation of 5 published maize experiments used for AgMIP crop model calibration:
-	BEOU (Benin; Amouzou et al. 2018), ETBA (Ethiopia; Sida et al. 2018), GHKP (Ghana;
-	MacCarthy et al. 2015), MANT (Mali; Traore et al. 2014), RWBU (Rwanda; Ndoli et al. 2018);
-	2 experiments (seasons) each.
-	The publication (Falconnier et al. 2020, doi:10.1111/gcb.15261) confirms: total N applied
-	was 0 (Benin), 64 (Rwanda), 80 (Ghana), 85 (Mali), 87 (Ethiopia) kg/ha; no irrigation
-	anywhere; open-pollinated varieties everywhere except Ethiopia (hybrid). The N totals
-	computed here from the fertilizer tables match these values exactly.
-	The original site experiments are described in (per Falconnier et al. 2020):
-	  BEOU: Amouzou, Naab, Lamers & Becker (2018), Field Crops Research 217, 134-149, doi:10.1016/j.fcr.2017.12.017
-	  ETBA: Sida, Baudron, Hadgu, Derero & Giller (2018), Agriculture, Ecosystems & Environment 260, 36-46, doi:10.1016/j.agee.2018.03.011
-	  GHKP: MacCarthy, Akponikpe, Narh & Tegbe (2015), Nutrient Cycling in Agroecosystems 102, 45-64, doi:10.1007/s10705-015-9701-x
-	  MANT: Traore, van Wijk, Descheemaeker, Corbeels, Rufino & Giller (2014), Field Crops Research 156, 63-75, doi:10.1016/j.fcr.2013.10.014
-	  RWBU: Ndoli, Baudron, Sida, Schut, van Heerwaarden & Giller (2018), Field Crops Research 221, 238-244, doi:10.1016/j.fcr.2018.03.003
-	GHKP TRT_NAME encodes N-P rate and residue as free text, kept verbatim in \"treatment\".
-	GHKP had no tillage (\"!No Tillage\" in source).
-	Maximum measurement depths for the profile totals in the long table
-	(soil_SWC / soil_N_min_total): BEOU 60/60 cm (water/N), ETBA 100 cm (water; no
-	in-season N measured), GHKP 100/100 cm, MANT 80 cm (water), RWBU 100 cm (water).
-	RWBU initial-conditions NH4/NO3 are NA in the source.
-	RWBU weather spans two seasons across calendar years.
+	Compilation of 5 published maize experiments used for AgMIP crop model calibration: BEOU (Benin; Amouzou et al. 2018, doi:10.1016/j.fcr.2017.12.017), ETBA (Ethiopia; Sida et al. 2018, doi:10.1016/j.agee.2018.03.011), GHKP (Ghana; MacCarthy et al. 2015, doi:10.1007/s10705-015-9701-x), MANT (Mali; Traore et al. 2014, doi:10.1016/j.fcr.2013.10.014), RWBU (Rwanda; Ndoli et al. 2018, doi:10.1016/j.fcr.2018.03.003); 2 experiments (seasons) each.
+	The publication (Falconnier et al. 2020, doi:10.1111/gcb.15261) confirms total N applied was 0 (Benin), 64 (Rwanda), 80 (Ghana), 85 (Mali), 87 (Ethiopia) kg/ha, no irrigation anywhere, and open-pollinated varieties everywhere except Ethiopia (hybrid); N totals computed from the fertilizer tables match exactly.
+	fertilization_method 'broadcast; incorporated' was verified against the Field-mgmt fertilizer application codes ('Broadcast, incorporated') in all four fertilized sites (ETBA, GHKP, MANT, RWBU).
+	land_prep_traction 'Animal-drawn implement' in BEOU, ETBA, MANT, and RWBU was standardized to 'animal'.
+	GHKP TRT_NAME encodes N-P rate and residue as free text, kept verbatim in treatment; GHKP had no tillage ('!No Tillage' in source).
+	Maximum measurement depths for the profile totals in the long table (soil_SWC / soil_N_min_total): BEOU 60/60 cm (water/N), ETBA 100 cm (water; no in-season N measured), GHKP 100/100 cm, MANT 80 cm (water), RWBU 100 cm (water).
+	RWBU initial-conditions NH4/NO3 are NA in the source; RWBU weather spans two seasons across calendar years.
 	harvest_date is not reported (maturity_date is physiological maturity).
-
-	Not processed: Agmip_LowInput_template_variable_definition0717-2.xlsx: codebook only (variable definitions and units); used to interpret the observation files, no data.
-	Not processed: readme_dataverse.txt: file inventory, no data.
-	Not processed: Weather sheet station rows, \"tav\" and \"tamp\": long-term average temperature and amplitude (model inputs, not measurements).
-	Not processed: AgMIP_Smallholder_Observation_SoilWN_layers_*.txt: \"SoilW.layer.mm\" and \"SoilN.layer.kg.ha\" are derived from the processed cm3/cm3 and ppm values (x layer thickness / x bulk density), redundant.
-	Not processed: AgMIP_Smallholder_Observation_summary_*.txt: Planting.date, Ant.date and Mat.date duplicate the Field-mgmt sheet values already processed; MaxLAI (and its sd) is exactly the maximum of the daily LAI series (verified), redundant.
-	Not processed: Field-mgmt sheets: institution, suite_name, local_name, exp_dur (administrative).
+	Not processed: Agmip_LowInput_template_variable_definition0717-2.xlsx (codebook only; used to interpret the observation files, no data).
+	Not processed: readme_dataverse.txt (file inventory, no data).
+	Not processed: Weather sheet station rows, tav and tamp (long-term average temperature and amplitude; model inputs, not measurements).
+	Not processed: AgMIP_Smallholder_Observation_SoilWN_layers_*.txt SoilW.layer.mm and SoilN.layer.kg.ha (derived from processed cm3/cm3 and ppm values, redundant).
+	Not processed: AgMIP_Smallholder_Observation_summary_*.txt Planting.date, Ant.date, Mat.date (duplicate Field-mgmt sheet values) and MaxLAI/sd (equals max of daily LAI series, redundant).
+	Not processed: Field-mgmt sheets institution, suite_name, local_name, exp_dur (administrative).
 "
 
   uri <- "doi:10.18167/DVN1/CIN8PB"
@@ -874,7 +850,7 @@ notes <- "
   i11 <- match(d$trial_id, r11$Experiment.name)
   i12 <- match(d$trial_id, r12$Experiment.name)
   d$yield <- r11$Yield[i11] * 1000          # t/ha -> kg/ha
-  d$yield_sd_ <- r12$Yield[i12] * 1000
+  d$yield_sd <- r12$Yield[i12] * 1000
   d$yield_part <- "grain"
   d$yield_moisture <- 0
   # summary MaxLAI (and its sd) is exactly the maximum of the daily LAI series (verified),
@@ -895,16 +871,16 @@ notes <- "
     trial_id = r7a$Experiment.name,
     date = as.character(as.Date(r7a$Date)),
     dmy_total = r7a$Biom * 1000,        # t/ha -> kg/ha
-    dmy_total_sd_ = r7a$Biom_sd * 1000,
+    dmy_total_sd = r7a$Biom_sd * 1000,
     LAI = r7a$LAI,
-    LAI_sd_ = r7a$LAI_sd,
+    LAI_sd = r7a$LAI_sd,
     crop_N = r7a$CroN,
-    crop_N_sd_ = r7a$CroN_sd,
+    crop_N_sd = r7a$CroN_sd,
     crop_P = r7a$CroP,
     soil_SWC = r7a$SoilWTot.MaxMeasDepth,
-    soil_SWC_sd_ = r7a$SoilWTot.MaxMeasDepth_sd,
+    soil_SWC_sd = r7a$SoilWTot.MaxMeasDepth_sd,
     soil_N_min_total = r7a$SoilNTot.MaxMeasDepth,
-    soil_N_min_total_sd_ = r7a$SoilNTot.MaxMeasDepth_sd
+    soil_N_min_total_sd = r7a$SoilNTot.MaxMeasDepth_sd
   )
   value_cols <- c("dmy_total", "LAI", "crop_N", "crop_P", "soil_SWC", "soil_N_min_total")
   # drop only rows where every measured variable is NA
@@ -920,13 +896,13 @@ notes <- "
     trial_id = r11$Experiment.name,
     date = r11$Mat.date,
     dmy_total = r11$Biom.ma * 1000,        # t/ha -> kg/ha
-    dmy_total_sd_ = r12$Biom.ma[i_sd] * 1000,
+    dmy_total_sd = r12$Biom.ma[i_sd] * 1000,
     crop_N = r11$CroN.ma,
-    crop_N_sd_ = r12$CroN.ma[i_sd],
+    crop_N_sd = r12$CroN.ma[i_sd],
     crop_P = r11$CroP.ma,
     soil_N_min_total = r11$SoilN
   )
-  mat_vars <- c("dmy_total", "dmy_total_sd_", "crop_N", "crop_N_sd_", "crop_P", "soil_N_min_total")
+  mat_vars <- c("dmy_total", "dmy_total_sd", "crop_N", "crop_N_sd", "crop_P", "soil_N_min_total")
   i_mat <- match(paste(d_mat$trial_id, d_mat$date), paste(d_daily$trial_id, d_daily$date))
   for (v in mat_vars) {
     j <- which(!is.na(i_mat) & !is.na(d_mat[[v]]))
@@ -950,9 +926,9 @@ notes <- "
     depth = r9_10$Soil.layer.base.depth,
     date  = as.character(r9_10$Date),
     soil_VWC = r9_10$SoilW.layer.cm3.cm3,
-    soil_VWC_sd_ = r9_10$SoilW.layer.cm3.cm3_sd,
+    soil_VWC_sd = r9_10$SoilW.layer.cm3.cm3_sd,
     soil_N = r9_10$SoilN.layer.ppm,      # mineral N (NO3+NH4), mg/kg
-    soil_N_sd_ = r9_10$SoilN.layer.ppm_sd
+    soil_N_sd = r9_10$SoilN.layer.ppm_sd
   )
   d_soilwn <- d_soilwn[!is.na(d_soilwn$soil_VWC) | !is.na(d_soilwn$soil_N), ]
   
@@ -974,6 +950,7 @@ notes <- "
   d$previous_crop <- ifelse(
     d$previous_crop %in% names(prevcrop_term_lookup),
     prevcrop_term_lookup[d$previous_crop], d$previous_crop)
+  d$land_prep_traction <- ifelse(d$land_prep_traction == "Animal-drawn implement", "animal", d$land_prep_traction)
   
   d_weather$date <- as.character(d_weather$date)
   

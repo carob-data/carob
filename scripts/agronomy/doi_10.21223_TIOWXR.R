@@ -15,7 +15,7 @@ issues <- "
 	   N, P and K fertilizer are NA for the control. For the 12 organic treatments, no mineral fertilizer
 	   is assumed (organic agriculture trial), so N, P and K fertilizer are 0.
 	2. Soil \"K\" is reported in meq/100g, but the values (68-190) are not plausible in that unit (maybe mg/kg).
-	   It is kept as soil_K_meq_ (as reported).
+	   It is kept as soil_K_meq (as reported).
 	3. Total N by depth is reported in mg/g, but the values (0.01-0.08; one \"<0,01\") are much too low for
 	   soils with 6-10% organic matter. Not processed.
 	4. Base saturation (Bsat) is reported in meq/100g, but the values equal 100 * Sbas / CEC, so it is a
@@ -142,7 +142,7 @@ notes <- "
 		soil_CaCO3 = r4$CaCO3 * 10,  # % to g/kg
 		soil_SOM = r4$OM1,
 		soil_P = r4$P,  # ug/g = mg/kg
-		soil_K_meq_ = r4$K,  # see ISSUES 2
+		soil_K_meq = r4$K,  # see ISSUES 2
 		soil_sand = r4$Sand,
 		soil_silt = r4$Silt,
 		soil_clay = r4$Clay,

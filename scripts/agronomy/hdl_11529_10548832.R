@@ -2,7 +2,7 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# maize_biomass_: maize "aboveground biomass" as reported, probably stover (kg/ha)
+# maize_biomass: maize "aboveground biomass" as reported, probably stover (kg/ha)
 # biochar_used: biochar applied (DS-MBio at DTC)
 
 carob_script <- function(path) {
@@ -16,7 +16,7 @@ Grain yield data collected from Conservation Agriculture (CA) systems across exp
 issues <- "
 	Repeated years kept: DTC 2017 = 2018 and CRS 2009 = 2012 have identical yields (the paper also gives DTC DS-MG 4.0 t/ha in both). Drop one year of each?
 	MFTC 2012-2019 has a second CP-MCt set (plot_id suffix \"_b\"), probably the DS maize-sunnhemp rotation that started in 2012. Relabel?
-	\"Biomass\" is below grain in 56% of rows, so it is not total biomass (probably stover); kept as maize_biomass_ (t/ha assumed).
+	\"Biomass\" is below grain in 56% of rows, so it is not total biomass (probably stover); kept as maize_biomass (t/ha assumed).
 	Soil and rain values look partly copied or rescaled: soil N/P/K repeated across sites; OrgC 6-11 labelled \"%\" (taken as g/kg); rainfall in multiples of 100/33 at CRS, HRS, MFTC.
 	Other data issues, left as reported: CRS 2011 plots 15 and 17 used twice; one CRS 2010 plot missing; 4 MFTC 2019 plots with zero yield; two CRS seasons with unusual sowing-to-harvest times.
 	Irrigation and yield moisture not reported; set to NA.
@@ -43,7 +43,7 @@ notes <- "
 		design = "RCBD (4 reps; HRS 5 from 2007)",
 		data_type = "experiment",
 		treatment_vars = "land_prep_method;planting_implement;residue_prevcrop_used;crop_rotation;intercrops;biochar_used",
-		response_vars = "yield;maize_biomass_",
+		response_vars = "yield;maize_biomass",
 		carob_contributor = "Stella Muthoni",
 		carob_LLM = "Claude Opus 5.5 (merged from 3 drafts)",
 		carob_date = "2026-11-19",
@@ -76,7 +76,7 @@ notes <- "
 		soil_clay = r1b$Clay,
 		soil_sand = r1b$Sand,
 		soil_SOC = r1b$OrgC / 10,              # labelled %, values 6-11: assumed g/kg
-		maize_biomass_ = r1b$Biomass * 1000,   # t/ha -> kg/ha (unit assumed)
+		maize_biomass = r1b$Biomass * 1000,   # t/ha -> kg/ha (unit assumed)
 		yield = r1b$Grain * 1000,              # t/ha -> kg/ha (paper means in t/ha match)
 		crop = "maize",
 		yield_part = "grain",

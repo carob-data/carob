@@ -4,9 +4,9 @@
 ## NEW VARIABLES
 # photosynthesis: leaf photosynthesis at flowering (umol/m2/s)
 # gs: stomatal conductance at flowering (mol/m2/s)
-# mobilization_eff_: stem carbohydrate mobilization efficiency (ME, %)
-# stem_reserve_mob_: stem reserve mobilization (SRM, %), Patna
-# plant_height_flowering_: plant height at flowering (cm), IRRI
+# mobilization_eff: stem carbohydrate mobilization efficiency (ME, %)
+# stem_reserve_mob: stem reserve mobilization (SRM, %), Patna
+# plant_height_flowering: plant height at flowering (cm), IRRI
 # stem_dw10, stem_dw10: dry weight of 10 stems (g), IRRI
 # stem_dw, stem_dw: stem dry weight (g), Patna
 # stem_length, stem_length: stem length (cm), Patna

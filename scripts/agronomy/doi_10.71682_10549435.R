@@ -2,7 +2,7 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# yield_outlier_: source flag for whether the yield value is an outlier (unlikely, likely, surely)
+# yield_outlier: source flag for whether the yield value is an outlier (unlikely, likely, surely)
 
 carob_script <- function(path) {
 
@@ -90,7 +90,7 @@ notes <- "
 		irrigated = r$is_irrigated,
 		is_survey = FALSE,
 		yield = r$yield_tha * 1000,
-		yield_outlier_ = r$is_outlier
+		yield_outlier = r$is_outlier
 	)
 
 	d$yield_part <- "grain"

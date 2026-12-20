@@ -2,7 +2,7 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# intercrop_sowing_timing_: vetch sowing time relative to sorghum ("none", "simultaneous", "2 weeks after sorghum", "3 weeks after sorghum").
+# intercrop_sowing_timing: vetch sowing time relative to sorghum ("none", "simultaneous", "2 weeks after sorghum", "3 weeks after sorghum").
 
 carob_script <- function(path) {
 
@@ -40,7 +40,7 @@ notes <- "
 		project = "Reducing land degradation and farmers' vulnerability to climate change in the highland dry areas of north-western Ethiopia",
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "intercrops;row_spacing;intercrop_sowing_timing_",
+		treatment_vars = "intercrops;row_spacing;intercrop_sowing_timing",
 		response_vars = "yield;y_residue;plant_height;seed_weight",
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-12-02",
@@ -84,7 +84,7 @@ notes <- "
 		crop = "sorghum",
 		treatment = unname(lab[as.character(r1$Treatment)]),
 		row_spacing = unname(space[as.character(r1$Treatment)]),
-		intercrop_sowing_timing_ = unname(timing_map[as.character(r1$Treatment)]),
+		intercrop_sowing_timing = unname(timing_map[as.character(r1$Treatment)]),
 		intercropped = r1$Treatment != 1,
 		intercrops = ifelse(r1$Treatment == 1, "none", "vetch"),
 		yield = as.numeric(r1$Grain_yield),
@@ -115,7 +115,7 @@ notes <- "
 		crop = "vetch",
 		treatment = unname(lab[as.character(r2$Treatment)]),
 		row_spacing = unname(space[as.character(r2$Treatment)]),
-		intercrop_sowing_timing_ = unname(timing_map[as.character(r2$Treatment)]),
+		intercrop_sowing_timing = unname(timing_map[as.character(r2$Treatment)]),
 		intercropped = TRUE,
 		intercrops = "sorghum",
 		yield = as.numeric(r2$Dry_matter_forage_yield) * 1000,

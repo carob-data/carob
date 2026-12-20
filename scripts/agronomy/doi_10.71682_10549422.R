@@ -115,7 +115,7 @@ Data from experiments evaluating Biological Nitrification Inhibition (BNI) wheat
 		date = as.character(as.Date(r3$`SAMPLING DATE`)),
 		depth_top = as.numeric(sub("-.*", "", r3$`SOIL DEPTH (cm)`)),
 		depth_bottom = as.numeric(sub(".*-", "", r3$`SOIL DEPTH (cm)`)),
-		sample_position_ = c(B="bed", F="furrow")[r3$`FURROW/BED`],
+		sample_position = c(B="bed", F="furrow")[r3$`FURROW/BED`],
 		soil_NO3 = r3$`NO3-N  mg/kg DW`,
 		soil_NH4 = r3$`NH4-N  mg/kg DW`
 	)
@@ -131,7 +131,7 @@ Data from experiments evaluating Biological Nitrification Inhibition (BNI) wheat
 		date = dt,
 		depth_top = as.numeric(sub("-.*", "", r4$`SOIL DEPTH (cm)`)),
 		depth_bottom = as.numeric(sub(".*-", "", r4$`SOIL DEPTH (cm)`)),
-		sample_position_ = c(B="bed", F="furrow")[r4$`FURROW/BED`],
+		sample_position = c(B="bed", F="furrow")[r4$`FURROW/BED`],
 		soil_NO3 = as.numeric(r4$`mg NO3-N/kg DW`),
 		soil_NH4 = as.numeric(r4$`mg NH4-N /kgDW`)
 	)
@@ -149,7 +149,7 @@ Data from experiments evaluating Biological Nitrification Inhibition (BNI) wheat
 			trial = r$ENSAYO,
 			plot_id = as.character(r$Plot_No_Act),
 			date = datefun(r$DATE),
-			chamber_no_ = r$Chamber_No,
+			chamber_no = r$Chamber_No,
 			# nmol N2O/m2/s -> mg N2O/m2/h
 			flux_N2O = fN2O * 44.013 * 3.6 / 1000,
 			# umol CO2/m2/s -> mg C/m2/h (terminag unit is mg C, not mg CO2)
