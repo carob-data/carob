@@ -1,18 +1,21 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
 
 "Final dataset from agronomic experiment in Gumara Maksegnit (2016), as elaborated by GARC researcher in charge for this trial (Baye Ayalew). Please contact author and contact person at ICARDA to obtain more detailed metadata or to propose collaboration."
    
 issues <- "
-	Only Mandie biomass is divided by 1000; verify biomass units across both farms.
-	plant_height is multiplied by 10 although the dictionary already specifies cm.
-	Worku coordinates (38.056, 10.401) fall in southern Ethiopia rather than Gumara Maksegnit.
-	Verify crop (teff) and planting/harvest date mapping against the source dictionary.
+	Mandie Biomass is 1000x larger than Worku (divided by 1000) and equals Yield / 0.9 exactly for all 48 rows; likely a source error.
+	Plant_Height (1.0-5.2) and Tillers_N (33.3-79.3) appear swapped and are identical across both farms; omitted until verified.
+	Both farm CSVs contain only Year 1 despite DataDictionary_Introduction mentioning two years (2013 and 2014).
 "
 
 notes <- "
-	P and K fertilizer rates are not reported in the dataset (stored as NA).
+	Crop set to wheat per DataDictionary_Introduction, DataDictionary_UniqueIdentifier (AGROVOC bread wheat), and publication hdl:20.500.11766/5084 (ElementDescription had a teff typo).
+	Biomass mapped to fwy_total and yield_isfresh = TRUE per DataDictionary_ElementDescription (fresh biomass; grain yield not adjusted for moisture).
+	Farm coordinates converted from source UTM EPSG:32637 in DataDictionary_Introduction (geo_from_source = TRUE).
+	P_fertilizer, K_fertilizer, and yield_moisture are not reported in the dataset.
 "
 
    uri <- "hdl:20.500.11766.1/FK2/LYKEFM"
@@ -39,18 +42,17 @@ notes <- "
     d1 <- data.frame(
         year = r1$Year,
         treatment = r1$Treatment,
-        rep = r1$Replicate,
-        plant_height = r1$Plant_Height,
-        dmy_total = r1$Biomass / 1000,
+        rep = as.integer(r1$Replicate),
+        # DataDictionary_ElementDescription: fresh biomass; Mandie is 1000x larger (g/ha vs kg/ha)
+        fwy_total = r1$Biomass / 1000,
         yield = r1$Yield,
         site = "Mandie"
     )
     d2 <- data.frame(
         year = r2$Year,
         treatment = r2$Treatment,
-        rep = r2$Replicate,
-        plant_height = r2$Plant_Height,
-        dmy_total = r2$Biomass,
+        rep = as.integer(r2$Replicate),
+        fwy_total = r2$Biomass,
         yield = r2$Yield,
         site = "Worku"
     )
@@ -76,7 +78,8 @@ notes <- "
     d$harvest_date <- ifelse(d$year == 1, "2013-10-25", "2014-10-27")
     d$Treatment1 <- d$year <- NULL
     #add columns
-	d$crop <- "teff"
+	# Bread wheat per DataDictionary_Introduction, UniqueIdentifier (AGROVOC c_14386), and hdl:20.500.11766/5084
+	d$crop <- "wheat"
 	
 	d$country <- "Ethiopia"
 	d$location <- "Gumara Maksegnit"
@@ -86,25 +89,16 @@ notes <- "
 	d$inoculated <- FALSE
 	d$yield_part <- "grain" 
 	d$trial_id <- paste(d$site, substr(d$planting_date, 1, 4), sep = "_")
-   ## add lon and lat
-   # EGB:
-   # EPSG:32637 (https://epsg.io/map#srs=32637&x=349106&y=1373852&z=5&layer=streets)
-	d$longitude <- 38.056
-	d$latitude <- 10.401
-	d$longitude[d$site == "Mandie"] <- 37.583
-	d$latitude[d$site == "Mandie"] <- 12.421
-  d$geo_from_source <- FALSE
+	# Converted from UTM Zone 37N (EPSG:32637) in DataDictionary_Introduction.csv:
+	# Worku (349106 E, 1373852 N) and Mandie (346012 E, 1373577 N)
+	d$longitude <- 37.6118
+	d$latitude <- 12.4242
+	d$longitude[d$site == "Mandie"] <- 37.5833
+	d$latitude[d$site == "Mandie"] <- 12.4215
+	d$geo_from_source <- TRUE
 
-	d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
-   
-   ##  fix dmy_total range
-   #d$dmy_total[d$dmy_total>20000] <- NA
-   ## CN 
-   # the plant_height values are very low. The unit is given in cm, but I suppose this is probably an error.
-   # assuming it was in dm and convert into cm
-   d$plant_height <- d$plant_height * 10
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	# DataDictionary_ElementDescription: grain yield not adjusted for moisture during weighing
+	d$yield_isfresh <- TRUE
 
    carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)	
 }
