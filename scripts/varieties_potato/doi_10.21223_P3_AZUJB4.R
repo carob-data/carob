@@ -1,9 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NEW VARIABLES
-# tuber_ascorbate_dw_: tuber ascorbic acid concentration (mg/100g dry weight).
-
 carob_script <- function(path) {
 
 "
@@ -13,15 +10,14 @@ Iron (Fe), zinc (Zn) and vitamins A and C are among the most widespread nutrient
 "
 
 issues <- "
-	CIP Huancayo coordinates (-12.0264, -75.2449) are from gazetteer (geo_from_source = FALSE).
-	Abstract mentions Fe and Zn, but this dataset contains only dry matter and vitamin C; no yield, fertilizer, irrigation, or exact planting/harvest dates (year only; multi-year \"Huancayo-2005-2006\" rows have planting_date = NA).
+	No yield, fertilizer, irrigation or exact planting and harvest dates (year only); the clone evaluated in \"Huancayo-2005-2006\" has no planting_date.
 "
 
 notes <- "
-	Column \"Highland Tropic\" holds tuber dry matter (%) with \"Pend\" (pending) on 29 rows treated as NA.
-	Vict. C (mg/100DW) is kept in tuber_ascorbate_dw_ because DM is missing on 29 rows and FW vs DW*DM/100 differs on summary means.
-	Not processed: Standard Evaluation Trial for Vitamin C Content Data.xls (VIT.C): S.D. columns, Primary Trait, and duplicate inner Vict. C columns.
-	Not processed: Standard Evaluation Trial for Vitamin C Content Dictionary.xls: codebook.
+	Coordinates are for the CIP Huancayo station (gazetteer).
+	Dry matter is \"Pend\" (pending) for 29 clones evaluated in 2008, so yield_moisture is NA for them.
+	vitamin_C is from the first fresh-weight column; the repeated column at the end of the sheet has a typo for CIP391930.1 (20 instead of 29; 125 mg/100g DW x 23% DM = 28.75).
+	Not processed: S.D. columns, Vict. C (mg/100DW) (dry-weight basis of vitamin_C), and the two control rows (high and low for dw/fw) at the end of the sheet.
 "
 
 	uri <- "doi:10.21223/P3/AZUJB4"
@@ -35,9 +31,9 @@ notes <- "
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "vitamin_C;tuber_ascorbate_dw_;yield_moisture",
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		response_vars = "vitamin_C;yield_moisture",
+		carob_contributor = "Maryam Yahya",
+		carob_date = "2026-12-20",
 		carob_LLM = "Gemini 4 Neon",
 		carob_completion = 90
 	)
@@ -64,7 +60,6 @@ notes <- "
 		adm1 = "Junín",
 		adm2 = "Huancayo",
 		location = place,
-		# CIP Huancayo gazetteer coordinates
 		latitude = -12.0264,
 		longitude = -75.2449,
 		geo_uncertainty = 2000,
@@ -74,9 +69,9 @@ notes <- "
 		variety = clone,
 		variety_code = clone,
 		treatment = clone,
+		variety_population = r[["Primary Trait"]],
 		yield_moisture = 100 - as.numeric(r[["Highland Tropic"]]),
-		tuber_ascorbate_dw_ = as.numeric(r[["Vict. C (mg/100DW)"]]),
-		vitamin_C = as.numeric(r[["Vict. C (mg/100FW)"]]),
+		vitamin_C = as.numeric(r[["...8"]]),
 		on_farm = FALSE,
 		is_survey = FALSE,
 		geo_from_source = FALSE
