@@ -43,8 +43,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 35,
-		carob_effort = 0
+		carob_completion = 35
 	)
 
 	f <- ff[basename(ff) == "01_DataSet_COVID-19_La Libertad_2021.xlsx"]

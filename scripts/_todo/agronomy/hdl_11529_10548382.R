@@ -36,8 +36,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 72,
-		carob_effort = 0
+		carob_completion = 72
 	)
 
 	read_rain <- function(files, country, adm1, adm2, lat, lon, unc = 15000) {

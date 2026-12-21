@@ -67,8 +67,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 100,
-		carob_effort = 0
+		carob_completion = 100
 	)
 
 	f <- ff[basename(ff) == "Multi_country_field_data.csv"]

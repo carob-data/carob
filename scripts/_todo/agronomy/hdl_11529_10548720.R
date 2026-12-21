@@ -32,8 +32,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 80,
-		carob_effort = 0
+		carob_completion = 80
 	)
 
 	f <- ff[basename(ff) == "GreenSeeker Yucatan 2012-2013.xlsx"]

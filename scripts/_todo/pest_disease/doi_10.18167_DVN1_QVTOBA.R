@@ -63,8 +63,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	# WGS84 UTM Zone 16N (EPSG:32616) inverse to decimal longitude/latitude

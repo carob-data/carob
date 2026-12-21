@@ -43,8 +43,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 65,
-		carob_effort = 0
+		carob_completion = 65
 	)
 
 	f <- ff[basename(ff) == "BD Bangladesh Houshold processed survey 2023 CIMMYT.xlsx"]

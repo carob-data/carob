@@ -29,7 +29,6 @@ issues <- "
 		treatment_vars = "variety;irrigated",
 		response_vars = "yield",
 		carob_completion = 25,
-		carob_effort = 0,
 		carob_contributor = "Your Name",
 		carob_date = "202?-??-??"
 		

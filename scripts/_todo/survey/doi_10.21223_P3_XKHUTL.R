@@ -50,8 +50,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 40,
-		carob_effort = 0
+		carob_completion = 40
 	)
 
 	f <- ff[basename(ff) == "Seed_system_CONPAPA_for_Dataverse_20160120.xlsx"]

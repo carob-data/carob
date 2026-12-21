@@ -47,8 +47,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	na_vals <- c("", "NA", "na", "<QL", "no_thinning")

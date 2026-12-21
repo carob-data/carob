@@ -43,8 +43,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 65,
-		carob_effort = 0
+		carob_completion = 65
 	)
 
 	f <- ff[basename(ff) == "AGG_HH_Wheat_Survey_2021_Ethiopia.xlsx"]

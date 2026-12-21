@@ -39,8 +39,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Cursor Grok 4.7",
-		carob_completion = 70,
-		carob_effort = 0
+		carob_completion = 70
 	)
 
 	f <- ff[basename(ff) == "NG_NOT_GRAIN_2015 (2).xlsx"]

@@ -54,8 +54,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "2026-12-10",
 		carob_LLM = "Gemini 3.1 Pro",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f <- ff[basename(ff) == "01_PTYield012018_CIPHQ_VHW_Cycle7.xlsx"]

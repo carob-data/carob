@@ -69,8 +69,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Composer",
-		carob_completion = 80,
-		carob_effort = NA
+		carob_completion = 80
 	)
 
 	f <- ff[basename(ff) == "AGWAT_Kiran_Data.xlsx"]

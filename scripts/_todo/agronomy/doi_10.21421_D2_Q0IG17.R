@@ -47,8 +47,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f2 <- ff[basename(ff) == "Effect of Streptomyces strains on soil chemical.xlsx"]

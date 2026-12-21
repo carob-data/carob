@@ -46,8 +46,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 45,
-		carob_effort = 0
+		carob_completion = 45
 	)
 
 	f1 <- ff[basename(ff) == "Baseline survey  data_16 May 2022.r1.xlsx"]

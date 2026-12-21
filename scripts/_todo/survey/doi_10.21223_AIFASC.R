@@ -51,8 +51,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 30,
-		carob_effort = 0
+		carob_completion = 30
 	)
 
 	f <- ff[basename(ff) == "Adop02- PartA_Household Composition, Roster - v1.xlsx"]

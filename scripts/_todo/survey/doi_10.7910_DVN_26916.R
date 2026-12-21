@@ -56,8 +56,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
-		carob_completion = 35,
-		carob_effort = 0
+		carob_completion = 35
 	)
 
 	f <- ff[basename(ff) == "A Baseline Study of Autonomous Adaptation Against Drought Among Indonesian Rice Farmers_Dataset_DManzanilla et al.xlsx"]

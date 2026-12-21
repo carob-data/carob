@@ -45,8 +45,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f1 <- ff[basename(ff) == "01_PZTM_Disease_Dynamics_2025.xlsx"]

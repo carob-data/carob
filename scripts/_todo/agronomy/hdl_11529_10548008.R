@@ -36,8 +36,7 @@ notes <- "
 		carob_contributor = "Fredy Chimire",
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 72,
-		carob_effort = 0
+		carob_completion = 72
 	)
 
 	read_irr <- function(f, site_no, tmnt, seq_id, tmnt_no = NULL) {

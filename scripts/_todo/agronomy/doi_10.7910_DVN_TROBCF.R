@@ -38,8 +38,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	r1 <- read.csv(ff[basename(ff) == "001_pigeonpeaProductivityParameters_PPBNF.csv"], check.names=FALSE)

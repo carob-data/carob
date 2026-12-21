@@ -46,8 +46,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_LLM = "Claude Opus 4.6",
 		carob_date = "202?-??-??",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	f1 <- ff[basename(ff) == "Final_PZTM_Survey_Data.xlsx"]

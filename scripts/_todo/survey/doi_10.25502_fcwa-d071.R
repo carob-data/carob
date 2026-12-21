@@ -50,8 +50,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 70,
-		carob_effort = 0
+		carob_completion = 70
 	)
 
 	f1 <- ff[basename(ff) == "a_general_1.csv"]

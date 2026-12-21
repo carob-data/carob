@@ -52,8 +52,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
-		carob_completion = 30,
-		carob_effort = 0
+		carob_completion = 30
 	)
 
 	f <- ff[basename(ff) == "Upland-1.xls"]

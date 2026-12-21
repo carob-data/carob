@@ -51,8 +51,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
-		carob_completion = 65,
-		carob_effort = 0
+		carob_completion = 65
 	)
 
 	f1 <- ff[basename(ff) == "costs and return.xlsx"]

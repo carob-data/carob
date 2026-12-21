@@ -49,8 +49,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 50,
-		carob_effort = 0
+		carob_completion = 50
 	)
 
 	f <- ff[basename(ff) == "01_Data_Tarwi_accesions.xlsx"]

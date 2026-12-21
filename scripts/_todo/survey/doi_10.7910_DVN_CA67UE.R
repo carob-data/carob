@@ -58,8 +58,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
-		carob_completion = 45,
-		carob_effort = 0
+		carob_completion = 45
 	)
 
 	f <- ff[basename(ff) == "Rdata_Sustainability indicators_Odisha data.xlsx"]

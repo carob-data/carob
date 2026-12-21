@@ -46,8 +46,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
-		carob_effort = 0
+		carob_completion = 75
 	)
 
 	f <- ff[basename(ff) == "01_Data_Screening for resistance to late blight in Peruvian wild potato species  2019.xlsx"]

@@ -46,8 +46,7 @@ notes <- "
 		carob_LLM = "Gemini 4 Neon",
 		carob_contributor = "Robert Hijmans",
 		carob_date = "202?-??-??",
-		carob_completion = 70,
-		carob_effort = 0
+		carob_completion = 70
 	)
 
 	f <- ff[basename(ff) == "Dataverse_Nobile et al_SUM_230323.xlsx"]

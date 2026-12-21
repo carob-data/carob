@@ -41,8 +41,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 95,
-		carob_effort = 0
+		carob_completion = 95
 	)
 
 	f <- ff[basename(ff) == "Datos Yactayo et al_2013 (PRD).xlsx"]

@@ -54,8 +54,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
-		carob_completion = 40,
-		carob_effort = 0
+		carob_completion = 40
 	)
 
 	f <- ff[basename(ff) == "allfiles-as of dec905.xls"]

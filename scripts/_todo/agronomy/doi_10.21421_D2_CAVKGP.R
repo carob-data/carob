@@ -1024,8 +1024,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	carobiner::write_files(path, meta, d, long = long, wth = wth, issues = issues, notes = notes)

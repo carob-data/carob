@@ -33,8 +33,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 55,
-		carob_effort = 0
+		carob_completion = 55
 	)
 
 	f <- ff[basename(ff) == "Inter-cropping 2015-16-LT-all nodes-Purnea.xlsx"]

@@ -69,8 +69,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 30,
-		carob_effort = 0
+		carob_completion = 30
 	)
 
 	f <- ff[basename(ff) == "Household_Dataset_Junin.xlsx"]

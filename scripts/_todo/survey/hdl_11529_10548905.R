@@ -47,8 +47,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 75,
-		carob_effort = 0
+		carob_completion = 75
 	)
 
 	f1 <- ff[basename(ff) == "Punjab_plot_owner_2021 No PII.xlsx"]

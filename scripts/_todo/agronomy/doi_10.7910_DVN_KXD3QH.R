@@ -45,8 +45,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 62,
-		carob_effort = 0
+		carob_completion = 62
 	)
 
 	# some raw sheets have a second (re-sorted, analysis) block below the first; only the first block is used

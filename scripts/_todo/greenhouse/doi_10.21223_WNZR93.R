@@ -46,8 +46,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 45,
-		carob_effort = 0
+		carob_completion = 45
 	)
 
 	f <- ff[basename(ff) == "Data_CWR_Sweetpotato2018.xlsx"]

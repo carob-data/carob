@@ -27,7 +27,6 @@ issues <- "
 		treatment_vars = "treatment",
 		response_vars = "",
 		carob_completion = 20,
-		carob_effort = 0,
 		carob_contributor = "Your Name",
 		carob_date = "202?-??-??"
 		

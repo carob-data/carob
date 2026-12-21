@@ -48,8 +48,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	f1 <- ff[basename(ff) == "CIM_AgMIP_Obs_crop_summary_plots.txt"]

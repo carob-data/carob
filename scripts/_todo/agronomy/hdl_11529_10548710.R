@@ -33,8 +33,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	read_gs_wth <- function(files, adm1, default_loc, default_lat, default_lon, coord_fn) {

@@ -28,7 +28,6 @@ notes <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "land_prep_method;fertilizer_used",
 		response_vars = "yield;y_residue;y_total;plant_height",
-		carob_effort = 0,
 		carob_completion = 85,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",

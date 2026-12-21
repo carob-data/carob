@@ -56,8 +56,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 88,
-		carob_effort = 0
+		carob_completion = 88
 	)
 
 	f1 <- ff[basename(ff) == "DAT-BV101-17-Yield_Maize.xlsx"]

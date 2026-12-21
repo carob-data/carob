@@ -60,8 +60,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 30,
-		carob_effort = 0
+		carob_completion = 30
 	)
 
 	f <- ff[basename(ff) == "C02bs_m015_1_Crops_Details_Table_nopii.dta"]

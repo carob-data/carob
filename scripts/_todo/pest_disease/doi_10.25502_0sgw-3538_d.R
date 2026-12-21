@@ -52,8 +52,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 80,
-		carob_effort = 0
+		carob_completion = 80
 	)
 
 	f1 <- ff[basename(ff) == "ff-counts-on-resting-plants.csv"]

@@ -45,8 +45,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 60,
-		carob_effort = 0
+		carob_completion = 60
 	)
 
 	f <- ff[basename(ff) == "subchapter 2.1_Arthropod community dataset.xls"]

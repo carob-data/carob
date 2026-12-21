@@ -48,8 +48,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 10,
-		carob_effort = 0
+		carob_completion = 10
 	)
 
 	f <- ff[basename(ff) == "09142011  Data for Baseline Nutrition Project Tigray-1.dta"]

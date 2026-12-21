@@ -53,8 +53,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 74,
-		carob_effort = 0
+		carob_completion = 74
 	)
 
 	f <- ff[basename(ff) == "onstation2018_lagon_all_locations_datafile_rft.csv"]

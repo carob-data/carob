@@ -69,8 +69,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 40,
-		carob_effort = 0
+		carob_completion = 40
 	)
 
 	f <- ff[basename(ff) == "Module 3 Part A1,A2,A3,A4,A5,A6,A7 merged_Plot level (2) - BLURRED.sav"]

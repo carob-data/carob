@@ -47,8 +47,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 55,
-		carob_effort = 0
+		carob_completion = 55
 	)
 
 	f1 <- ff[basename(ff) == "TZ_TAMASA_APS_2016_Yield_MetaData_11July17 (Blurred).xlsx"]

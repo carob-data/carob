@@ -42,8 +42,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	f1 <- ff[basename(ff) == "Effect of Plant growth-promoting Streptomyces sp 30 DAS, 60 DAS.xlsx"]

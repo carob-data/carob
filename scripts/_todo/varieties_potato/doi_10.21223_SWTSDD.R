@@ -62,8 +62,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "2026-12-10",
 		carob_LLM = "Gemini 3.1 Pro",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	na_vals <- c("", "NA", ".", "-")

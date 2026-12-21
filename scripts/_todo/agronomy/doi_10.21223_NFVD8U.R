@@ -40,8 +40,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_LLM = "Gemini 3.1 Pro",
 		carob_date = "202?-??-??",
-		carob_completion = 95,
-		carob_effort = 0
+		carob_completion = 95
 	)
 
 	parse_num <- function(x) {
