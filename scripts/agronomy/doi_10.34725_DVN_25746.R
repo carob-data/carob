@@ -1,4 +1,5 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
 
@@ -13,6 +14,7 @@ issues <- "
 
 notes <- "
 	Station coordinates converted from DMS reported in Sileshi et al. 2012 (Makoka: 15°30' S, 35°15' E; Msekera: 13°39' S, 32°34' E).
+	Irrigation status, yield moisture, and yield_isfresh are not reported in the dataset.
 "
 
 	uri <- "doi:10.34725/DVN/25746"
@@ -108,7 +110,7 @@ notes <- "
 	d$treatment <- "no Gliricidia"
 	d$intercrops <- "none"
 	d$treatment[gli] <- "Gliricidia"
-	d$intercrops[gli] <- "Gliricidia"
+	d$intercrops[gli] <- "gliricidia"
 	
 	d$trial_id <- as.character(as.integer(as.factor(paste(d$location, d$exp, d$planting_date))))
 	d$exp <- NULL
@@ -119,11 +121,7 @@ notes <- "
 	d <- d[!is.na(d$yield), ]
 	
 	d$is_survey <- FALSE
-	d$irrigated <- NA
 	d$geo_from_source <- TRUE
-	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
 	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }

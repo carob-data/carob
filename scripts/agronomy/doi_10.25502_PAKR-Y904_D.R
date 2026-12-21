@@ -7,6 +7,8 @@ carob_script <- function(path) {
   
 notes <- "
 	Converted B_fertilizer from B2O3 to elemental B (divided by 3.22).
+	Removed non-standard season = '2017' (year is already recorded in planting_date and harvest_date).
+	Yield moisture and yield_isfresh are not reported in the dataset.
 "
 
 	uri <- "doi:10.25502/pakr-y904/d"
@@ -98,15 +100,11 @@ notes <- "
 	i <- !(d$adm1 %in% c("Nassarawa", "Plateau", "Taraba"))
 	d$planting_date[i] <- "2017-06"
 	d$harvest_date <- "2017-11-01"
-	d$season <- "2017"
-	
+
 	d$trial_id <- as.character(as.integer(as.factor(paste0(paste(d$longitude, d$latitude)))))
 
 	d$yield <- as.numeric(d$yield)
 	d$soil_SOC <- d$soil_SOC / 10
-
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
 	carobiner::write_files(meta, d, path=path, notes=notes)
 	
