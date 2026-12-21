@@ -73,7 +73,6 @@ notes <- "
 		soil_ECEC = r1$ECEC.cmol.kg,
 		soil_N_total = r1$N.pct * 10000, # % -> mg/kg
 		soil_P = r1$Meh.P.ppm,
-		soil_P_method = ifelse(is.na(r1$Meh.P.ppm), NA_character_, "Mehlich"),
 		soil_K = r1$K.ppm,
 		soil_K_exch = r1$K.cmol.kg,
 		soil_Ca = r1$Ca.ppm,
@@ -157,5 +156,7 @@ notes <- "
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 
-	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
+	soilmeta <- data.frame(variable = "soil_P", method = "Mehlich")
+
+	carobiner::write_files(path, meta, d, var_meta=soilmeta, issues=issues, notes=notes)
 }

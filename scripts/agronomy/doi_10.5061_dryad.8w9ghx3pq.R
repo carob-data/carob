@@ -147,7 +147,6 @@ notes <- "
 		soil_pH_CaCl2 = c(7.7, 7.34, NA_real_)
 	)
 	d <- merge(d, yr_meta, by="year", all.x=TRUE)
-	d$soil_P_method <- "Olsen"
 
 	d$is_survey <- FALSE
 	d$crop <- "maize"
@@ -176,5 +175,7 @@ notes <- "
 	d$year <- NULL
 	d$plot_id <- as.character(d$plot_id)
 
-	carobiner::write_files(path, meta, d, long = d_long, issues=issues, notes=notes)
+	soilmeta <- data.frame(variable = "soil_P", method = "Olsen")
+
+	carobiner::write_files(path, meta, d, long = d_long, var_meta = soilmeta, issues=issues, notes=notes)
 }

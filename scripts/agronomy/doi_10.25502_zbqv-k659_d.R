@@ -113,7 +113,6 @@ notes <- "
 		soil_SOC = r1$OC_perc,
 		soil_N_total = r1$N_perc * 10000,
 		soil_P = r1$MehP_ppm,
-		soil_P_method = "Mehlich",
 		soil_K_exch = r1$K_coml_kg,
 		soil_Ca_exch = r1$Ca_coml_kg,
 		soil_Mg_exch = r1$Mg_coml_kg,
@@ -127,7 +126,9 @@ notes <- "
 	dlong$location <- dlong$rep <- dlong$trt <- NULL
 	d$trt <- NULL
 
-	carobiner::write_files(path, meta, d, long = dlong, issues = issues, notes = notes)
+	soilmeta <- data.frame(variable = "soil_P", method = "Mehlich")
+
+	carobiner::write_files(path, meta, d, long = dlong, var_meta = soilmeta, issues = issues, notes = notes)
 
 }
 

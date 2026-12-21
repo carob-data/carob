@@ -98,7 +98,6 @@ notes <- "
 		soil_pH_CaCl2 = r1d$pH_water,                                   # labelled water, but paper and Table S1 (means match): CaCl2
 		soil_N_total = r1d[["Ntotal_g_kg of soil"]] * 1000,             # g/kg -> mg/kg, micro-Kjeldahl
 		soil_P = r1d[["Available_P_mg_Kg of soil"]],                    # resin extractable (paper)
-		soil_P_method = "resin",
 		soil_K = r1d[["Available _K_mg_kg_soil"]],                      # ammonium acetate (paper)
 		soil_Ca = r1d[["Total Ca__mg_kg of soil"]],                     # "total" in codebook, exchangeable (EDTA) in paper
 		soil_Mg = r1d[["Total Mg_mg_kg of soil"]],
@@ -284,5 +283,7 @@ notes <- "
 	wth <- wth[order(wth$location, wth$date), ]
 	rownames(wth) <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong, wth=wth, issues=issues, notes=notes)
+	soilmeta <- data.frame(variable = "soil_P", method = "resin")
+
+	carobiner::write_files(path, meta, d, long=dlong, wth=wth, var_meta=soilmeta, issues=issues, notes=notes)
 }

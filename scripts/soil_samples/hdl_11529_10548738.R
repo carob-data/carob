@@ -116,7 +116,6 @@ Soil sampling with 1x1 km grid in the agricultural area of the Jantetelco Munici
 		soil_SOM = num(r$`Materia Orgánica`),
 		soil_NO3 = num(r$`Nitrógeno (N-NO3)`),
 		soil_P = num(r$`Fosforo Bray 1`),
-		soil_P_method = "Bray 1",
 		soil_K = num(r$`Potasio (K)`),
 		soil_Ca = num(r$`Calcio (Ca)`),
 		soil_Mg = num(r$`Magnesio (Mg)`),
@@ -133,5 +132,9 @@ Soil sampling with 1x1 km grid in the agricultural area of the Jantetelco Munici
 		on_farm = TRUE
 	)
 	d$record_id <- as.integer(seq_len(nrow(d)))
-	carobiner::write_files(path, meta, d)
+	soilmeta <- data.frame(
+		variable = "soil_P",
+		method = "Bray1"
+	)
+	carobiner::write_files(path, meta, d, var_meta=soilmeta)
 }

@@ -82,7 +82,6 @@ Earthworm abundance and soil properties after 10 years of climate-smart agricult
 		# Available N, P, K reported in kg/ha for 0-15 cm; / 2.24 -> mg/kg
 		soil_N = as.numeric(r4[[3]]) / 2.24,
 		soil_P = as.numeric(r5[[3]]) / 2.24,
-		soil_P_method = "Olsen",
 		soil_K = as.numeric(r6[[3]]) / 2.24,
 		soil_Zn = as.numeric(r7[[3]]),
 		soil_Cu = as.numeric(r7[[5]]),
@@ -124,5 +123,10 @@ Earthworm abundance and soil properties after 10 years of climate-smart agricult
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 
-	carobiner::write_files(path, meta, d)
+	soilmeta <- data.frame(
+		variable = "soil_P",
+		method = "Olsen"
+	)
+
+	carobiner::write_files(path, meta, d, var_meta=soilmeta)
 }

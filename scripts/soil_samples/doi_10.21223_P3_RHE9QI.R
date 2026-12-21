@@ -70,7 +70,6 @@ The measured variables included pH (1:1 soil–water suspension), electrical con
 		soil_EC = r$EC,
 		soil_SOM = r$OM,
 		soil_P = r$P,
-		soil_P_method = "modified Olsen",
 		soil_K = r$K,
 		soil_sand = r$Sa,
 		soil_silt = r$Si,
@@ -88,5 +87,10 @@ The measured variables included pH (1:1 soil–water suspension), electrical con
 		is_survey = TRUE
 	)
 
-	carobiner::write_files(path, meta, d)
+	soilmeta <- data.frame(
+		variable = "soil_P",
+		method = "modified Olsen"
+	)
+
+	carobiner::write_files(path, meta, d, var_meta=soilmeta)
 }

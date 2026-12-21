@@ -133,7 +133,6 @@ notes <- "
 	}, na.action=na.pass)
 
 	d <- merge(d, soil_agg, by="trial_id", all.x=TRUE)
-	d$soil_P_method <- ifelse(!is.na(d$soil_P), "Mehlich3", NA_character_)
 	d$depth_top <- ifelse(!is.na(d$soil_pH) | !is.na(d$soil_P), 0, NA_real_)
 	d$depth_bottom <- ifelse(!is.na(d$soil_pH) | !is.na(d$soil_P), 20, NA_real_)
 
@@ -174,5 +173,7 @@ notes <- "
 	d$yield_part <- "grain"
 	d$yield_moisture <- 0
 
-	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
+	soilmeta <- data.frame(variable = "soil_P", method = "Mehlich3")
+
+	carobiner::write_files(path, meta, d, var_meta=soilmeta, issues=issues, notes=notes)
 }

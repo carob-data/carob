@@ -108,7 +108,6 @@ notes <- "
 	   soil_SOC = r1$OC_perc,
 	   soil_N_total = r1$N_perc * 10000, # % -> mg/kg
 	   soil_P = r1$MehP_ppm,
-	   soil_P_method = "Mehlich3",
 	   soil_K_exch = r1$K_coml_kg,
 	   soil_Ca_exch = r1$Ca_coml_kg,
 	   soil_Mg_exch = r1$Mg_coml_kg,
@@ -117,12 +116,14 @@ notes <- "
 	   soil_clay = r1$Caly_perc
 	)
 	
-	agg <- aggregate(. ~ rep + location + country+ soil_P_method , d1, function(x) mean(x))
+	agg <- aggregate(. ~ rep + location + country, d1, function(x) mean(x))
 	
 	### merge soil data and yield data 
 	d <- merge(d, agg, by= c("rep", "location", "country"), all.x = TRUE)
 	
-	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
+	soilmeta <- data.frame(variable = "soil_P", method = "Mehlich3")
+
+	carobiner::write_files(path, meta, d, var_meta=soilmeta, issues=issues, notes=notes)
 
 }
 

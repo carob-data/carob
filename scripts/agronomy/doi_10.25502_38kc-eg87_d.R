@@ -147,7 +147,6 @@ issues <- "
 	  soil_C_total = c(1.82, 1.90),
 	  soil_N_total = c(0.16, 0.11) * 10000, # % -> mg/kg
 	  soil_P = c(8.60, 0.54),
-	  soil_P_method = "Olsen",
 	  # exchangeable cations are cmol/kg (meq/100g); mg/kg = cmol/kg * equivalent weight * 10
 	  soil_K = c(0.13,  0.12) * 391,
 	  soil_Ca = c(3.04, 4.41) * 200.4,
@@ -174,7 +173,9 @@ issues <- "
   ### combine with carbon stock and WHC data
   d <- carobiner::bindr(d, d2, d3)
 	
-	carobiner::write_files(path, meta, d, issues=issues)
+	soilmeta <- data.frame(variable = "soil_P", method = "Olsen")
+
+	carobiner::write_files(path, meta, d, var_meta=soilmeta, issues=issues)
 }
 
 

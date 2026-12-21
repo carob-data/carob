@@ -199,10 +199,10 @@ notes <- "
               ifelse(!is.na(r$Soil_P_Bray_1_mg_P_kg), r$Soil_P_Bray_1_mg_P_kg,
               ifelse(!is.na(r$Soil_P_Mehlich.3_mg_P_kg) & r$Soil_P_Mehlich.3_mg_P_kg > 0, r$Soil_P_Mehlich.3_mg_P_kg,
                      r$Soil_P_Bray_2_mg_P_kg))),
-      soil_P_method = ifelse(!is.na(r$Soil_P_Olsen_mg_kg), "Olsen",
-                      ifelse(!is.na(r$Soil_P_Bray_1_mg_P_kg), "Bray 1",
-                      ifelse(!is.na(r$Soil_P_Mehlich.3_mg_P_kg) & r$Soil_P_Mehlich.3_mg_P_kg > 0, "Mehlich 3",
-                      ifelse(!is.na(r$Soil_P_Bray_2_mg_P_kg), "Bray 2", NA)))),
+      p_method = ifelse(!is.na(r$Soil_P_Olsen_mg_kg), "Olsen",
+                 ifelse(!is.na(r$Soil_P_Bray_1_mg_P_kg), "Bray1",
+                 ifelse(!is.na(r$Soil_P_Mehlich.3_mg_P_kg) & r$Soil_P_Mehlich.3_mg_P_kg > 0, "Mehlich3",
+                 ifelse(!is.na(r$Soil_P_Bray_2_mg_P_kg), "Bray2", NA_character_)))),
       #r$Soil_K_dry_mg_K_kg,
       #r$Soil_K_wet_mg_K_kg,
       soil_K_exch= r$Soil_K_exchangeable_mg_K_kg / 390.983, # mg/kg -> cmol(+)/kg
@@ -224,7 +224,7 @@ notes <- "
       #r$Soil_K_.ammonium_acetate._mg_kg
    )
    
-	soilmeta <- data.frame(variable=c("K", "Ca", "Fe", "Zn", "Cu", "Mn"), method=c("Mehlich3", "Mehlich3", rep("DTPA", 4)))
+	soilmeta <- data.frame(variable=c("soil_K", "soil_Ca", "soil_Fe", "soil_Zn", "soil_Cu", "soil_Mn"), method=c("Mehlich3", "Mehlich3", rep("DTPA", 4)))
 
 	# Separate purely organic rows from inorganic *_fertilizer (must run before merge(d, geo) reorders rows)
 	ft_raw <- r$Fertiliser_type_Name
@@ -611,7 +611,16 @@ notes <- "
    d$geo_source[i] <- "Google Maps"	
 # removing one duplicate
 	d <- unique(d)
-	carobiner::write_files(path, meta, d, var_meta=soilmeta, issues=issues, notes=notes)
+	d$record_id <- seq_len(nrow(d))
+	dlong <- data.frame(
+		record_id = d$record_id,
+		soil_P = d$soil_P,
+		method = d$p_method
+	)
+	dlong <- dlong[!is.na(dlong$soil_P), ]
+	d$soil_P <- d$p_method <- NULL
+
+	carobiner::write_files(path, meta, d, long=dlong, var_meta=soilmeta, issues=issues, notes=notes)
 }
 
 

@@ -75,7 +75,6 @@ notes <- "
 		soil_pH = c(6.6, 6.5, 6.4),
 		soil_SOM = c(8, 7, 9),
 		soil_P = c(42, 66, 66),
-		soil_P_method = "BrayI",
 		soil_K_exch = c(73, 72, 85) / 390,
 		soil_Ca_exch = c(318, 359, 366) / 200,
 		soil_Mg_exch = c(66, 72, 94) / 120,
@@ -104,5 +103,7 @@ notes <- "
 
 	d <- d[, !names(d) %in% c(lvars, "year")]
 
-	carobiner::write_files(path, meta, d, long = dlon, notes = notes)
+	soilmeta <- data.frame(variable = "soil_P", method = "Bray1")
+
+	carobiner::write_files(path, meta, d, long = dlon, var_meta = soilmeta, notes = notes)
 }

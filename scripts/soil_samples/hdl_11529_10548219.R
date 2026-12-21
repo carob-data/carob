@@ -80,7 +80,6 @@ This dataset consists of soil data from Baseline Yield Survey conducted in South
 		soil_S = r$S,
 		soil_Mn = r$Mn,
 		soil_P = r$P,
-		soil_P_method = "Mehlich 3",
 		soil_Zn = r$Zn,
 		soil_K = r$K,
 		soil_Mg = r$Mg,
@@ -94,5 +93,10 @@ This dataset consists of soil data from Baseline Yield Survey conducted in South
 		geo_from_source = TRUE
 	)
 
-	carobiner::write_files(path, meta, d)
+	soilmeta <- data.frame(
+		variable = "soil_P",
+		method = "Mehlich3"
+	)
+
+	carobiner::write_files(path, meta, d, var_meta=soilmeta)
 }

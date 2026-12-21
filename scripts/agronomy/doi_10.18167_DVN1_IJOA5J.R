@@ -153,7 +153,6 @@ notes <- "
 		soil_sand_coarse = num(r2$Coarse_sand_perc),
 		soil_pH_CaCl2 = num(r2$pH_CaCl2),
 		soil_P = num(r2$Available_P),
-		soil_P_method = "resin",
 		soil_N_total = num(r2$Total_Nitrogen) * 10000,
 		soil_SOC = num(r2$SOC_perc),
 		soil_K_exch = num(r2$K_exch),
@@ -176,5 +175,7 @@ notes <- "
 
 	d <- merge(d, soil, by = c("site", "field_position"), all.x = TRUE)
 
-	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
+	soilmeta <- data.frame(variable = "soil_P", method = "resin")
+
+	carobiner::write_files(path, meta, d, var_meta=soilmeta, issues=issues, notes=notes)
 }

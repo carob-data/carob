@@ -97,7 +97,6 @@ notes <- "
 		soil_Fe = as.numeric(r$FE),
 		soil_Mn = as.numeric(r$MN),
 		soil_P = as.numeric(r$m3P),
-		soil_P_method = "Mehlich3",
 		soil_S = as.numeric(r$S...26),
 		soil_Zn = as.numeric(r$Zn...27),
 		soil_Ca_exch = as.numeric(r$ExCa),
@@ -183,7 +182,9 @@ notes <- "
 	d$yield_part[d$crop %in% c("common bean", "cowpea", "groundnut", "pigeon pea", "soybean")] <- "seed"
 	d$yield_part[d$crop == "cassava"] <- "roots"
 
-	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
+	soilmeta <- data.frame(variable = "soil_P", method = "Mehlich3")
+
+	carobiner::write_files(path, meta, d, var_meta=soilmeta, issues=issues, notes=notes)
 }
 
 

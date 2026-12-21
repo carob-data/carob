@@ -95,7 +95,7 @@ notes <- "
 
 	d$previous_crop <- carobiner::replace_values(d$previous_crop,
 		c("corn sillage", "sweetcorn", "spring wheat", "stover", "alfalfa residue", "fallow"),
-		c("maize", "maize", "wheat", "maize", "lucerne", "none")
+		c("silage maize", "sweet corn", "wheat", "maize", "lucerne", "none")
 	)
 
 	d$N_fertilizer <- 45

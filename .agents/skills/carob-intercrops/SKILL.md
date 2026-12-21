@@ -20,7 +20,7 @@ description: >-
 
 ## Mixtures Harvested Together as One Crop
 
-- For mixtures harvested together (e.g. grass-clover, barley-pea), keep a **single row** with all mixed species in `crop` separated by `";"` (e.g. `"barley;pea"` — accept the `invalid terms` message from `write_files()`), and set `intercrop_type = "mixed"`.
+- For mixtures harvested together (e.g. grass-clover, barley-pea), keep a **single row** with all mixed species in `crop` separated by `";"` (e.g. `"barley;pea"`), and set `intercrop_type = "mixed"`.
 
 ## Multiple Crops in Sequence
 

@@ -157,8 +157,7 @@ notes <- "
 		rep = as.integer(substr(r7$Replicate, 2, 2)),
 		depth_top = 0,
 		depth_bottom = 25,
-		soil_P = as.numeric(r7$phosphorus_milligramsPerGram),
-		soil_P_method = "Bray I"
+		soil_P = as.numeric(r7$phosphorus_milligramsPerGram)
 	)
 
 	d <- merge(d2, d1, by=c("planting_date", "treatment", "rep"), all.x=TRUE)
@@ -191,7 +190,9 @@ notes <- "
 	d$is_survey <- FALSE
 	d$irrigated <- FALSE
 
-	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
+	soilmeta <- data.frame(variable = "soil_P", method = "Bray1")
+
+	carobiner::write_files(path, meta, d, var_meta=soilmeta, issues=issues, notes=notes)
 }
 
 

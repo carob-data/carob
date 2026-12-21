@@ -106,13 +106,14 @@ notes <- "
 		depth_bottom = 15,
 		soil_SOC = as.numeric(r2[["Organic Carbon"]]),
 		soil_N_total = as.numeric(r2$Nitrogen),
-		soil_P = as.numeric(r2$Phosphorus),
-		soil_P_method = "Olsen"
+		soil_P = as.numeric(r2$Phosphorus)
 	)
 
 	dlong <- merge(l1, lsoil, by = c("record_id", "DAP"), all = TRUE)
 	rownames(d) <- NULL
 	rownames(dlong) <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
+	soilmeta <- data.frame(variable = "soil_P", method = "Olsen")
+
+	carobiner::write_files(path, meta, d, long=dlong, var_meta=soilmeta, issues=issues, notes=notes)
 }

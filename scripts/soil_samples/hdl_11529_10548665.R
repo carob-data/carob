@@ -69,7 +69,6 @@ Soil sampling with 1x1 km grid in the agricultural area of the Coroneo Municipal
   )
   
    d$soil_P <- as.numeric(r$`Fosforo Bray 1`)
-   d$soil_P_method <- "Bray1"
    
    #splitting depth column
    depth <- do.call(rbind, strsplit(r$Profundidad, "-"))
@@ -81,9 +80,9 @@ Soil sampling with 1x1 km grid in the agricultural area of the Coroneo Municipal
    d$soil_texture <- gsub("Arcilla","clay",d$soil_texture)
    
    soilmeta <- data.frame(
-     variable = c("soil_Al", "soil_B", "soil_Ca", "soil_Fe", "soil_K", "soil_Mg", "soil_Mn", "soil_Na", "soil_S", "soil_Zn", "soil_Cu","soil_N"),
-     method = c("Mehlich3"))
-   soilmeta$soil_P <- "Bray1"
+     variable = c("soil_Al", "soil_B", "soil_Ca", "soil_Fe", "soil_K", "soil_Mg", "soil_Mn", "soil_Na", "soil_S", "soil_Zn", "soil_Cu", "soil_N", "soil_P"),
+     method = c("Potassium Chloride", "DTPA+Sorbitol pH 7", "Ammonium Acetate", "DTPA+Sorbitol pH 7", "Ammonium Acetate", "Ammonium Acetate", "DTPA+Sorbitol pH 7", "Ammonium Acetate", "Turbidimetric", "DTPA+Sorbitol pH 7", "DTPA+Sorbitol pH 7", "Salicylic Acid Nitration", "Bray1")
+   )
    
-  carobiner::write_files(path, meta, d)
+  carobiner::write_files(path, meta, d, var_meta=soilmeta)
 }

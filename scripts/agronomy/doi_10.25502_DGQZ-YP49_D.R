@@ -107,7 +107,6 @@ notes <- "
 	d2$soil_pH[d2$soil_pH == 0] <- NA
 	d2$soil_P <- d2$p_o
 	d2$soil_P[d2$soil_P == 0] <- NA
-	d2$soil_P_method <- ifelse(is.na(d2$soil_P), NA, "Olsen")
 	# all zero  d2$soil_K <- d2$k
 	d2$soil_sand <- d2$sand
 	d2$soil_sand[d2$soil_sand == 0] <- NA
@@ -121,7 +120,7 @@ notes <- "
 	d2$soil_N_total[d2$soil_N_total == 0] <- NA
 	
 	#subset the processed variables
-	d2 <- d2[, c("trial_id", "soil_pH", "soil_P", "soil_P_method", "soil_sand", "soil_silt", "soil_clay", "soil_C_total", "soil_N_total")]
+	d2 <- d2[, c("trial_id", "soil_pH", "soil_P", "soil_sand", "soil_silt", "soil_clay", "soil_C_total", "soil_N_total")]
 	
 	# combining the processed data sets to one
 	s <- merge(d, d1, by = "trial_id")
@@ -147,7 +146,9 @@ notes <- "
 	i <- (q$planting_date == "2013-08-23") & (q$harvest_date == "2013-01-16")
 	q$planting_date[i] <- "2012-08-23"
 
-	carobiner::write_files(meta, q, path=path, notes=notes)
+	soilmeta <- data.frame(variable = "soil_P", method = "Olsen")
+
+	carobiner::write_files(meta, q, path=path, var_meta=soilmeta, notes=notes)
 }  
   
   

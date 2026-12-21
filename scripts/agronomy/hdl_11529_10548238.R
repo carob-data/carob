@@ -99,7 +99,6 @@ notes <- "
 		soil_SOC = r1$OC.pct,
 		soil_N = r1$N.pct * 10000, # % -> mg/kg
 		soil_P = r1$MehP.ppm,
-		soil_P_method = ifelse(!is.na(r1$MehP.ppm), "Mehlich3", NA_character_),
 		soil_sand = r1$Sand.pct,
 		soil_clay = r1$Clay.pct,
 		soil_silt = r1$Silt.pct,
@@ -241,6 +240,8 @@ notes <- "
 	# Maize is not harvested more than 1 year after planting (typo in 2016 sheet)
 	d$harvest_date <- gsub("2017-09-30", "2016-09-30", d$harvest_date)
 
-	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
+	soilmeta <- data.frame(variable = "soil_P", method = "Mehlich3")
+
+	carobiner::write_files(path, meta, d, var_meta=soilmeta, issues=issues, notes=notes)
 }
 

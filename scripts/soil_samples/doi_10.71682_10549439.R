@@ -83,9 +83,6 @@ The file contains the coordinates for 6338 soil samples taken from 2016 to 2026 
 	bray[bray == 0] <- NA
 	olsen <- r$P_Olsen
 	olsen[olsen == 0] <- NA
-	soil_P <- bray
-	soil_P[is.na(soil_P)] <- olsen[is.na(soil_P)]
-	soil_P_method <- ifelse(!is.na(bray), "Bray-1", ifelse(!is.na(olsen), "Olsen", NA))
 
 	# complementary texture methods
 	soil_sand <- r$Arena
@@ -122,8 +119,6 @@ The file contains the coordinates for 6338 soil samples taken from 2016 to 2026 
 		soil_CaCO3 = r$Carbonatos * 10,
 		soil_SOM = r$Mat_Org,
 		soil_NO3 = r$Nitratos,
-		soil_P = soil_P,
-		soil_P_method = soil_P_method,
 		soil_K = r$Potasio,
 		soil_Ca = r$Calcio,
 		soil_Mg = r$Magnesio,
@@ -209,5 +204,12 @@ The file contains the coordinates for 6338 soil samples taken from 2016 to 2026 
 		d$geo_uncertainty[use] <- 1
 	}
 
-	carobiner::write_files(path, meta, d)
+	d$record_id <- seq_len(nrow(d))
+	dlong <- rbind(
+		data.frame(record_id = d$record_id[!is.na(bray)], soil_P = bray[!is.na(bray)], method = "Bray1"),
+		data.frame(record_id = d$record_id[!is.na(olsen)], soil_P = olsen[!is.na(olsen)], method = "Olsen")
+	)
+	dlong <- dlong[order(dlong$record_id, dlong$method), ]
+
+	carobiner::write_files(path, meta, d, long=dlong)
 }

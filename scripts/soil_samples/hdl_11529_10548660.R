@@ -67,11 +67,9 @@ Soil sampling with 1x1 km grid in the agricultural area of the Axochiapan Munici
 	  geo_uncertainty = 111000
 	)
 	
-	#cleaning and combining phosphorus from 2 diff tests
-	   r$`Fosforo Bray 1` <- as.numeric(r$`Fosforo Bray 1`)
-	   r$`Fosforo Olsen`  <- as.numeric(r$`Fosforo Olsen`)
-	   d$soil_P <- ifelse(!is.na(r$`Fosforo Bray 1`), r$`Fosforo Bray 1`, r$`Fosforo Olsen`)
-	   d$soil_P_method <- ifelse(!is.na(r$`Fosforo Bray 1`), "Bray1", "Olsen")
+	# phosphorus from 2 methods stored in long table
+	bray <- as.numeric(r$`Fosforo Bray 1`)
+	olsen <- as.numeric(r$`Fosforo Olsen`)
 	
 	#splitting depth column
 	depth <- do.call(rbind, strsplit(r$Profundidad, "-"))
@@ -84,9 +82,16 @@ Soil sampling with 1x1 km grid in the agricultural area of the Axochiapan Munici
 	d$soil_texture <- gsub("Arcilla","clay",d$soil_texture)
 
 	soilmeta <- data.frame(
-	  variable = c("soil_P", "soil_Al", "soil_B", "soil_Ca", "soil_Fe", "soil_K", "soil_Mg", "soil_Mn", "soil_Na", "soil_S", "soil_Zn", "soil_Cu","soil_N"),
-	  method = c("Bray1", "Potassium Chloride", "DTPA+Sorbitol pH 7", "Ammonium Acetate", "DTPA+Sorbitol pH 7", "Ammonium Acetate", "Ammonium Acetate", "DTPA+Sorbitol pH 7", "Ammonium Acetate", "Turbidimetric", "DTPA+Sorbitol pH 7", "DTPA+Sorbitol pH 7", "Salicylic Acid Nitration")
+	  variable = c("soil_Al", "soil_B", "soil_Ca", "soil_Fe", "soil_K", "soil_Mg", "soil_Mn", "soil_Na", "soil_S", "soil_Zn", "soil_Cu", "soil_N"),
+	  method = c("Potassium Chloride", "DTPA+Sorbitol pH 7", "Ammonium Acetate", "DTPA+Sorbitol pH 7", "Ammonium Acetate", "Ammonium Acetate", "DTPA+Sorbitol pH 7", "Ammonium Acetate", "Turbidimetric", "DTPA+Sorbitol pH 7", "DTPA+Sorbitol pH 7", "Salicylic Acid Nitration")
 	)
-	
-	carobiner::write_files(path, meta, d)
+
+	d$record_id <- seq_len(nrow(d))
+	dlong <- rbind(
+	  data.frame(record_id = d$record_id[!is.na(bray)], soil_P = bray[!is.na(bray)], method = "Bray1"),
+	  data.frame(record_id = d$record_id[!is.na(olsen)], soil_P = olsen[!is.na(olsen)], method = "Olsen")
+	)
+	dlong <- dlong[order(dlong$record_id, dlong$method), ]
+
+	carobiner::write_files(path, meta, d, long=dlong, var_meta=soilmeta)
 }

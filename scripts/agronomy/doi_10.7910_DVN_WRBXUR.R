@@ -111,7 +111,6 @@ notes <- "
 		soil_pH = c(5.4, 5.1, 6.25),
 		soil_N_total = c(0.076, 0.102, 0.094) * 10000,
 		soil_P = c(82.95, 44.1, 35.1),
-		soil_P_method = "Mehlich3",
 		soil_SOM = c(1.5, 2.50, 2.25),
 		soil_Zn = c(0.30, 0.25, 0.29),
 		soil_clay = c(12.4, 24.1, 21.85),
@@ -122,5 +121,7 @@ notes <- "
 	)
 	d <- merge(d, geo, by = "location", all.x = TRUE)
 
-	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
+	soilmeta <- data.frame(variable = "soil_P", method = "Mehlich3")
+
+	carobiner::write_files(path, meta, d, var_meta=soilmeta, issues=issues, notes=notes)
 }

@@ -5,7 +5,7 @@
 # Soil samples on a 1 km grid, 0-30 cm. Latitude and longitude are in the file.
 # The first row of each data sheet is the unit line.
 # Nitrate is the N-NO3 column, in ppm. Electric conductivity is dS/m, equal to mS/cm.
-# Where both Bray and Olsen phosphorus are filled, Bray is kept.
+# Both Bray 1 and Olsen phosphorus are stored in the long table with method.
 # Geographic coverage is empty. Country is Mexico from the state.
 # The rainfed workbook is the Valle de Santiago samples in doi:10.71682/10549439 (all 93 rows, 2022). It is not read. Three of its rows are not in that compilation; they use the same whole-degree coordinate as the rest.
 # Coordinates are reported only in whole degrees and are therefore very imprecise (geo_uncertainty = 111000 m). We are not improving them because approximate locations are not very useful for soil samples.
@@ -87,7 +87,7 @@ Soil sampling with 1x1 km grid in the agricultural area of the Valle de Santiago
 			lat <- num("Longitud")
 			lon <- num("Latitud")
 		}
-		data.frame(
+		d <- data.frame(
 			country = "Mexico",
 			sample_id = as.character(r$Folio),
 			adm1 = carobiner::fix_name(r$Estado, "title"),
@@ -108,8 +108,6 @@ Soil sampling with 1x1 km grid in the agricultural area of the Valle de Santiago
 			soil_pH_buffer = num("pH Buffer"),
 			soil_SOM = num("Materia Orgánica"),
 			soil_NO3 = num(c("Nitrógeno (N-NO3)", "Nitratos")),
-			soil_P = ifelse(!is.na(bray), bray, olsen),
-			soil_P_method = ifelse(!is.na(bray), "Bray1", ifelse(!is.na(olsen), "Olsen", NA_character_)),
 			soil_K = num("Potasio (K)"),
 			soil_Ca = num("Calcio (Ca)"),
 			soil_Mg = num("Magnesio (Mg)"),
@@ -126,13 +124,25 @@ Soil sampling with 1x1 km grid in the agricultural area of the Valle de Santiago
 			geo_from_source = TRUE,
 			geo_uncertainty = 111000
 		)
+		keep <- !is.na(d$latitude) & !is.na(d$longitude)
+		d <- d[keep, ]
+		bray <- bray[keep]
+		olsen <- olsen[keep]
+		d$record_id <- seq_len(nrow(d))
+		dlong <- rbind(
+			data.frame(record_id = d$record_id[!is.na(bray)], soil_P = bray[!is.na(bray)], method = "Bray1"),
+			data.frame(record_id = d$record_id[!is.na(olsen)], soil_P = olsen[!is.na(olsen)], method = "Olsen")
+		)
+		dlong <- dlong[order(dlong$record_id, dlong$method), ]
+		list(d = d, long = dlong)
 	}
 
 	f <- ff[basename(ff) == "BD_Suelo_Valle de Santiago Riego.xls"]
-	d <- one(f, "Suelos", swap=TRUE)
-	d <- d[!is.na(d$latitude) & !is.na(d$longitude), ]
+	res <- one(f, "Suelos", swap=TRUE)
+	d <- res$d
+	dlong <- res$long
 	d$is_survey <- TRUE
 	d$on_farm <- TRUE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, long=dlong)
 }

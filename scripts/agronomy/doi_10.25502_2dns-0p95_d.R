@@ -14,7 +14,7 @@ issues <- "
 "
 
 notes <- "
-	Soil total N (%) converted to mg/kg, EC from uS/cm to mS/cm, exchangeable cations from cmol+/kg to mg/kg, and Mehlich P mapped to soil_P (soil_P_method = Mehlich).
+	Soil total N (%) converted to mg/kg, EC from uS/cm to mS/cm, exchangeable cations from cmol+/kg to mg/kg, and Mehlich P mapped to soil_P (var_meta method = Mehlich).
 	Grain yield is adjusted to 14% moisture; fwy_residue is fresh stalk field weight per ha, dmy_residue is dry stalk yield (StalkYield_kg_per_ha_C), and harvest_index converted from fraction to %.
 	Flowering-stage pest severity ratings (stem borer, fall armyworm, termites; 1-5 scale) are stored in the long table.
 	Previous-season crops (E1) are mapped to previous_crop (and crop_rotation when under rotation); Field_Drainage_E1 mapped to soil_drainage.
@@ -69,7 +69,6 @@ notes <- "
 		soil_SOC = r1$OC,
 		soil_N_total = r1$N * 10000,
 		soil_P = r1$Meh_P_ppm,
-		soil_P_method = "Mehlich",
 		soil_sand = r1$Sand,
 		soil_clay = r1$Clay,
 		soil_silt = r1$Silt,
@@ -212,5 +211,7 @@ notes <- "
 	d$country[d$country == "NG"] <- "Nigeria"
 	d$variety_type[d$variety_type == "Hybrid"] <- "hybrid"
 
-	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
+	soilmeta <- data.frame(variable = "soil_P", method = "Mehlich")
+
+	carobiner::write_files(path, meta, d, long=dlong, var_meta=soilmeta, issues=issues, notes=notes)
 }

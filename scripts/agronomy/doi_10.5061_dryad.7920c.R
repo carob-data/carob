@@ -8,7 +8,7 @@ carob_script <- function(path) {
 notes <- "
 	Leaf micronutrient concentrations (B, Fe, Cu, Mn, Zn, Al, Na) converted from ppm (mg/kg) to mg/g (/1000).
 	soil_SOM is kept directly in % (OM_percent); TEC (meq/100g) is mapped to soil_CEC rather than soil_EC.
-	soil_P uses Mehlich-3 P (2013) where available and Bray-1 P (1978-2011) otherwise, with soil_P_method recording Mehlich3 vs Bray1.
+	soil_P uses Mehlich-3 P (2013) where available and Bray-1 P (1978-2011) otherwise, stored in long with method (Mehlich3 vs Bray1).
 	Fixed exact matching on Fert_st so NPKplusNPKst is no longer masked by grepl('NPK', ...).
 	Not processed: BRC_TxF_soils_increments_1990_2013.csv (multi-depth soil stratification), Lodging_pct, irrigated.
 "
@@ -73,7 +73,7 @@ notes <- "
 		soil_pH = r2$pH_water,
 		soil_SOM = r2$OM_percent, # already %
 		soil_P = ifelse(!is.na(r2$M3.P_ppm), r2$M3.P_ppm, r2$Bray.I.P_ppm),
-		soil_P_method = ifelse(!is.na(r2$M3.P_ppm), "Mehlich3", ifelse(!is.na(r2$Bray.I.P_ppm), "Bray1", NA_character_)),
+		p_method = ifelse(!is.na(r2$M3.P_ppm), "Mehlich3", ifelse(!is.na(r2$Bray.I.P_ppm), "Bray1", NA_character_)),
 		soil_K = r2$M3.K_ppm,
 		soil_S = r2$M3.S_ppm,
 		soil_Ca = r2$M3.Ca_ppm,
@@ -87,7 +87,7 @@ notes <- "
 		soil_Al = r2$M3.Al_ppm
 	)
 
-	soilmeta <- data.frame(variable = c("K", "S", "Ca", "Mg", "Na", "B", "Fe", "Mn", "Cu", "Zn", "Al"), method = "Mehlich3")
+	soilmeta <- data.frame(variable = c("soil_K", "soil_S", "soil_Ca", "soil_Mg", "soil_Na", "soil_B", "soil_Fe", "soil_Mn", "soil_Cu", "soil_Zn", "soil_Al"), method = "Mehlich3")
 
 	##### Process yield data
 	d3 <- data.frame(
@@ -165,5 +165,14 @@ notes <- "
 	dd$trial_id <- dd$planting_date
 	dd$date <- dd$fert_code <- NULL
 
-	carobiner::write_files(path, meta, dd, var_meta=soilmeta, notes=notes)
+	dd$record_id <- seq_len(nrow(dd))
+	dlong <- data.frame(
+		record_id = dd$record_id,
+		soil_P = dd$soil_P,
+		method = dd$p_method
+	)
+	dlong <- dlong[!is.na(dlong$soil_P), ]
+	dd$soil_P <- dd$p_method <- NULL
+
+	carobiner::write_files(path, meta, dd, long=dlong, var_meta=soilmeta, notes=notes)
 }

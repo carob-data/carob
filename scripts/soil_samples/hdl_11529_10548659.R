@@ -3,7 +3,7 @@
 
 ## NOTES
 # Soil samples, 0-30 cm, from the agricultural area of Ayala, Morelos. The Estado column is Morelos. Rancho is empty.
-# Phosphorus is Bray 1 or Olsen. Two rows have both. Olsen is soil_P on those rows and Bray is kept beside it. Carbonates are percent CaCO3, stored as g/kg.
+# Phosphorus is Bray 1 or Olsen (two rows have both); all P values are stored in the long table with method. Carbonates are percent CaCO3, stored as g/kg.
 # Nutrients are ppm. Electric conductivity is dS/m.
 # Coordinates are reported only in whole degrees and are therefore very imprecise (geo_uncertainty = 111000 m). We are not improving them because approximate locations are not very useful for soil samples.
 # pH is a 1:2 soil:water ratio.
@@ -11,10 +11,7 @@
 ## ISSUES
 # Coordinates are whole degrees. Some sodium, calcium, zinc, and sulfur values are outside the vocabulary range and are kept.
 # Hydraulic conductivity, milliequivalents, saturation percentages, and CIC are calculated.
-# write_files: unknown variable: soil_P_bray_ (soil_P?). out of bounds: soil_Ca (1217.979, 10043.181), soil_Na (6.792, 902.964), soil_Zn (-0.002, 8.358), soil_S (1.542, 625.952). duplicate coordinates: fewer coordinates than locations.
-
-## NEW VARIABLES
-# soil_P_bray_: Bray 1 phosphorus, mg/kg, on rows that also have Olsen phosphorus.
+# write_files: out of bounds: soil_Ca (1217.979, 10043.181), soil_Na (6.792, 902.964), soil_Zn (-0.002, 8.358), soil_S (1.542, 625.952). duplicate coordinates: fewer coordinates than locations.
 
 
 ## NOT PROCESSED
@@ -104,11 +101,6 @@ Soil sampling with 1x1 km grid in the agricultural area of the Ayala Municipalit
 
 	bray <- num(r$`Fosforo Bray 1`)
 	olsen <- num(r$`Fosforo Olsen`)
-	p <- bray
-	p[!is.na(olsen)] <- olsen[!is.na(olsen)]
-	method <- ifelse(!is.na(olsen), "Olsen", "Bray 1")
-	method[is.na(p)] <- NA_character_
-	bray_extra <- ifelse(!is.na(olsen) & !is.na(bray), bray, NA_real_)
 
 	d <- data.frame(
 		sample_id = trimws(as.character(r$Folio)),
@@ -132,9 +124,6 @@ Soil sampling with 1x1 km grid in the agricultural area of the Ayala Municipalit
 		soil_CaCO3 = num(r$Carbonatos) * 10,
 		soil_SOM = num(r$`Materia Orgánica`),
 		soil_NO3 = num(r$`Nitrógeno (N-NO3)`),
-		soil_P = p,
-		soil_P_method = method,
-		soil_P_bray_ = bray_extra,
 		soil_K = num(r$`Potasio (K)`),
 		soil_Ca = num(r$`Calcio (Ca)`),
 		soil_Mg = num(r$`Magnesio (Mg)`),
@@ -151,5 +140,10 @@ Soil sampling with 1x1 km grid in the agricultural area of the Ayala Municipalit
 		on_farm = TRUE
 	)
 	d$record_id <- as.integer(seq_len(nrow(d)))
-	carobiner::write_files(path, meta, d)
+	dlong <- rbind(
+		data.frame(record_id = d$record_id[!is.na(bray)], soil_P = bray[!is.na(bray)], method = "Bray1"),
+		data.frame(record_id = d$record_id[!is.na(olsen)], soil_P = olsen[!is.na(olsen)], method = "Olsen")
+	)
+	dlong <- dlong[order(dlong$record_id, dlong$method), ]
+	carobiner::write_files(path, meta, d, long=dlong)
 }

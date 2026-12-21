@@ -120,7 +120,6 @@ notes <- "
 	P <- gsub("pidgeon pea", "pigeon pea", P)
 	P <- gsub("raisins", "grape", P)
 	P <- gsub("spring wheat", "wheat", P)
-	P <- gsub("sweet corn", "maize", P)
 	P[P==""] <- NA
 	d$crop <- P
 	yp <- c(
@@ -134,7 +133,7 @@ notes <- "
 		pea = "seed", peach = "fruit", "pigeon pea" = "seed",
 		potato = "tubers", pumpkin = "fruit", rice = "grain", rye = "grain",
 		safflower = "seed", sorghum = "grain", soybean = "seed", spinach = "leaves",
-		strawberry = "fruit", "sugar beet" = "roots", sunflower = "seed", sweetpotato = "roots",
+		strawberry = "fruit", "sugar beet" = "roots", sunflower = "seed", "sweet corn" = "cob", sweetpotato = "roots",
 		tomato = "fruit", watermelon = "fruit", wheat = "grain", yam = "tubers"
 	)
 	d$yield_part <- unname(yp[d$crop])

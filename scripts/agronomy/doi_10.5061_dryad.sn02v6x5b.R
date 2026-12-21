@@ -10,7 +10,7 @@ Winter cover crops (CC) may facilitate weed management by inhibiting weed seed g
 "
 
 notes <- "
-	README confirms cash crop is sweet corn harvested as cob weight (yield_part = 'cob' is retained because terminag values_yield_part has no cob/ear value).
+	README confirms cash crop is sweet corn harvested as cob weight (yield_part = 'cob').
 	Fertilizer rates and yield moisture are not reported in the dataset; Los Lunas 2020 planting/harvest dates are not reported.
 	Not processed: Water_mm (includes rainfall + irrigation), Weed_Bio_CC_plot, WC_b4_corn, Cob_count_W, Cob_count_NW, Weed_Bio_CPWC_Corn.
 "

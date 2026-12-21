@@ -97,8 +97,7 @@ notes <- "
 		soil_sand = r5$Sand,
 		soil_silt = r5$Silt....,
 		soil_clay = r5$Clay....,
-		soil_texture = trimws(gsub("\u00A0", " ", tolower(r5$Textural.Class))),
-		soil_P_method = "Bray-1"
+		soil_texture = trimws(gsub("\u00A0", " ", tolower(r5$Textural.Class)))
 	)
 
 	d <- merge(d, soil, by="treatment", all.x=TRUE)
@@ -122,5 +121,7 @@ notes <- "
 	d$yield_part <- "grain"
 	d$yield_isfresh <- NA
 
-	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
+	soilmeta <- data.frame(variable = "soil_P", method = "Bray1")
+
+	carobiner::write_files(path, meta, d, var_meta=soilmeta, issues=issues, notes=notes)
 }

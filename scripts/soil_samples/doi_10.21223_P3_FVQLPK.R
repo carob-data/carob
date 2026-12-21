@@ -99,7 +99,6 @@ This dataset corresponds to a study that evaluated the use of visible and near-i
 		soil_Na_exch = as.numeric(r$Na),
 		# Available P (Olsen) and K in mg/kg (LABSAF-INIA)
 		soil_P = as.numeric(r$P),
-		soil_P_method = "Olsen",
 		soil_K = as.numeric(r$K),
 		# Dictionary and Table 2 state dS/m (= mS/cm); see ## ISSUES regarding possible mS/m scale
 		soil_EC = as.numeric(r$EC),

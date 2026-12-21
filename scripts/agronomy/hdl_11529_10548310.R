@@ -334,7 +334,6 @@ notes <- "
 	d$plant_spacing <- 25
 	d$depth_top <- 0
 	d$depth_bottom <- 20   # paper: 0-20 cm
-	d$soil_P_method <- "Mehlich3"   # sheet "Soil_analysis_methods"
 	
 	## fertilizer (paper and rate sheet): N-P2O5-K2O 140-50-50 (Northern Guinea Savanna), 120-40-40 (Sudan Savanna)
 	ss <- d$agroecological_zone == "Sudan Savanna"
@@ -446,6 +445,8 @@ notes <- "
 	d$seed_weight[d$seed_weight == 0] <- NA
 	d$seed_weight[d$seed_weight > 1000] <- NA
 	
-	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
+	soilmeta <- data.frame(variable = "soil_P", method = "Mehlich3")   # sheet "Soil_analysis_methods"
+
+	carobiner::write_files(path, meta, d, var_meta=soilmeta, issues=issues, notes=notes)
 }
 

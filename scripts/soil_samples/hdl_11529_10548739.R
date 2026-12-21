@@ -5,7 +5,7 @@
 # Soil samples on a 1 km grid, 0-30 cm. Latitude and longitude are in the file.
 # The first row of the sheet is the unit line.
 # Nitrate is the N-NO3 column, in ppm. Electric conductivity is dS/m, equal to mS/cm.
-# Where both Bray and Olsen phosphorus are filled, Bray is kept.
+# Both Bray 1 and Olsen phosphorus are stored in the long table with method.
 # Geographic coverage is empty. The state column is Morelos. Country is Mexico.
 # Coordinates are reported only in whole degrees and are therefore very imprecise (geo_uncertainty = 111000 m). We are not improving them because approximate locations are not very useful for soil samples.
 
@@ -83,8 +83,6 @@ Soil sampling with 1x1 km grid in the agricultural area of the Jonacatepec Munic
 		soil_pH_buffer = as.numeric(r$`pH Buffer`),
 		soil_SOM = as.numeric(r$`Materia Orgánica`),
 		soil_NO3 = as.numeric(r$`Nitrógeno (N-NO3)`),
-		soil_P = ifelse(!is.na(bray), bray, olsen),
-		soil_P_method = ifelse(!is.na(bray), "Bray1", ifelse(!is.na(olsen), "Olsen", NA_character_)),
 		soil_K = as.numeric(r$`Potasio (K)`),
 		soil_Ca = as.numeric(r$`Calcio (Ca)`),
 		soil_Mg = as.numeric(r$`Magnesio (Mg)`),
@@ -101,9 +99,18 @@ Soil sampling with 1x1 km grid in the agricultural area of the Jonacatepec Munic
 		geo_from_source = TRUE,
 		geo_uncertainty = 111000
 	)
-	d <- d[!is.na(d$latitude) & !is.na(d$longitude), ]
+	keep <- !is.na(d$latitude) & !is.na(d$longitude)
+	d <- d[keep, ]
+	bray <- bray[keep]
+	olsen <- olsen[keep]
 	d$is_survey <- TRUE
 	d$on_farm <- TRUE
+	d$record_id <- seq_len(nrow(d))
+	dlong <- rbind(
+		data.frame(record_id = d$record_id[!is.na(bray)], soil_P = bray[!is.na(bray)], method = "Bray1"),
+		data.frame(record_id = d$record_id[!is.na(olsen)], soil_P = olsen[!is.na(olsen)], method = "Olsen")
+	)
+	dlong <- dlong[order(dlong$record_id, dlong$method), ]
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, long=dlong)
 }

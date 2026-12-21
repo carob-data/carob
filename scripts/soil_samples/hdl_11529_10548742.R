@@ -9,7 +9,7 @@
 # "Estado de Mexico" is stored as México, the GADM state name.
 # Nitrate-N, P, and the other nutrients are ppm, stored as mg/kg. Electrical conductivity is dS/m, equal to mS/cm.
 # CEC is meq/100g, equal to cmol/kg.
-# Bray-1 is the P method when that column is filled. Olsen is used only on rows where Bray-1 is empty.
+# Phosphorus is measured with Bray 1 (Olsen column is empty).
 # "." in the sheet is a missing value.
 # Coordinates are reported only in whole degrees and are therefore very imprecise (geo_uncertainty = 111000 m). We are not improving them because approximate locations are not very useful for soil samples.
 
@@ -92,15 +92,6 @@ Soil sampling with 1x1 km grid in the agricultural area of the Zacualpan Municip
 	texture <- gsub("^Arena$", "sand", texture)
 	texture <- gsub("^Limo$", "silt", texture)
 
-	bray <- as.numeric(r$`Fosforo Bray 1`)
-	olsen <- as.numeric(r$`Fosforo Olsen`)
-	p <- bray
-	method <- rep("Bray1", length(p))
-	use_olsen <- is.na(p) & !is.na(olsen)
-	p[use_olsen] <- olsen[use_olsen]
-	method[use_olsen] <- "Olsen"
-	method[is.na(p)] <- NA
-
 	adm <- trimws(as.character(r$Estado))
 	adm[adm %in% c("Estado de Mexico", "Estado de México")] <- "México"
 	adm[adm == "Michoacan"] <- "Michoacán"
@@ -129,8 +120,7 @@ Soil sampling with 1x1 km grid in the agricultural area of the Zacualpan Municip
 		soil_pH_buffer = as.numeric(r$`pH Buffer`),
 		soil_SOM = as.numeric(r$`Materia Orgánica`),
 		soil_N = as.numeric(r$`Nitrógeno (N-NO3)`),
-		soil_P = p,
-		soil_P_method = method,
+		soil_P = as.numeric(r$`Fosforo Bray 1`),
 		soil_K = as.numeric(r$`Potasio (K)`),
 		soil_Ca = as.numeric(r$`Calcio (Ca)`),
 		soil_Mg = as.numeric(r$`Magnesio (Mg)`),
@@ -150,6 +140,11 @@ Soil sampling with 1x1 km grid in the agricultural area of the Zacualpan Municip
 		on_farm = TRUE
 	)
 
-	carobiner::write_files(path, meta, d)
+	soilmeta <- data.frame(
+		variable = "soil_P",
+		method = "Bray1"
+	)
+
+	carobiner::write_files(path, meta, d, var_meta=soilmeta)
 }
 

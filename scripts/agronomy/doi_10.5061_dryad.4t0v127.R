@@ -12,7 +12,7 @@ issues <- "
 
 notes <- "
 	Per Readme sheet: NigerOST Trt 1-16 (intercrop, 2.5 t/ha manure), 17-21 (sole, 2.5 t/ha manure), 22-26 (intercrop, 0 manure); NigerOFT Trt 1-16 (intercrop, 2.5 t/ha manure), 17-18 (sole, 2.5 t/ha manure), 19-22 (intercrop, 0 manure; cowpea yield not recorded); Mali Trt 1-17 (sole, 0 manure), 18-22 (intercrop, 0 manure); BurkinaFasoDori all sole pearl millet with 0 or 5 t/ha manure.
-	Soil properties from publication (doi:10.2134/agronj2017.03.0139): SOC converted from g/kg to % (/10), total N from g/kg to mg/kg (*1000, soil_N_total), Mehlich P mapped to soil_P + soil_P_method = Mehlich, and Ca/Mg (cmol/kg) mapped to soil_Ca_exch and soil_Mg_exch.
+	Soil properties from publication (doi:10.2134/agronj2017.03.0139): SOC converted from g/kg to % (/10), total N from g/kg to mg/kg (*1000, soil_N_total), Mehlich P mapped to soil_P (var_meta method = Mehlich), and Ca/Mg (cmol/kg) mapped to soil_Ca_exch and soil_Mg_exch.
 	Coordinates assigned from publication/geocoding (geo_from_source = FALSE).
 	Not processed: PMPlCount, CPPlCou (plant counts per plot without plot area), yield_moisture, irrigated.
 "
@@ -135,7 +135,6 @@ notes <- "
 		soil_SOC = c(2.97, 1.54, 1.08, 1.22, rep(NA, 4), 5.04) / 10, # g/kg -> %
 		soil_N_total = c(0.175, 0.065, 0.45, 0.05, rep(NA, 4), 0.38) * 1000, # g/kg -> mg/kg
 		soil_P = c(57.8, 22.45, 11.3, 13.1, rep(NA, 4), 4.6655),
-		soil_P_method = c(rep("Mehlich", 4), rep(NA, 4), "Mehlich"),
 		soil_K = c(69.45, 56.10, 37.05, 42.50, rep(NA, 4), 70.35),
 		soil_Ca_exch = c(2.515, 1.380, 1.000, 1.160, rep(NA, 4), 2.655),
 		soil_Mg_exch = c(0.750, 0.475, 0.350, 0.405, rep(NA, 4), 1.085),
@@ -153,6 +152,8 @@ notes <- "
 
 	d <- unique(d)
 
-	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
+	soilmeta <- data.frame(variable = "soil_P", method = "Mehlich")
+
+	carobiner::write_files(path, meta, d, var_meta=soilmeta, issues=issues, notes=notes)
 }
 

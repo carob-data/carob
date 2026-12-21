@@ -118,7 +118,7 @@ notes <- "
 		soil_SOM = as.numeric(som),
 		soil_N_total = as.numeric(total_n) * 10000,
 		soil_P = as.numeric(soil_p),
-		soil_P_method = r1$available_p_method,
+		p_method = r1$available_p_method,
 		soil_K = soil_k,
 		soil_K_exch = as.numeric(soil_k_exch) / 390,
 		soil_CEC = as.numeric(r1$cec_cmolc_kg),
@@ -362,7 +362,18 @@ notes <- "
 	}
 	
 	d <- unique(d)
-	
-	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
+
+	d$record_id <- seq_len(nrow(d))
+	pm <- trimws(d$p_method)
+	pm[!nzchar(pm)] <- NA_character_
+	dlong <- data.frame(
+		record_id = d$record_id,
+		soil_P = d$soil_P,
+		method = pm
+	)
+	dlong <- dlong[!is.na(dlong$soil_P), ]
+	d$soil_P <- d$p_method <- NULL
+
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }
 

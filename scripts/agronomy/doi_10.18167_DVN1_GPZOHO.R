@@ -163,7 +163,6 @@ notes <- "
 		FUN = function(x) if (all(is.na(x))) NA_real_ else mean(x, na.rm = TRUE))
 	dd$depth_top <- 0
 	dd$depth_bottom <- 40
-	dd$soil_P_method <- ifelse(!is.na(dd$soil_P), "Olsen-Dabin", NA_character_)
 
 	#### process yield data
 	d6 <- data.frame(
@@ -213,7 +212,9 @@ notes <- "
 	d$yield_part[d$crop == "groundnut"] <- "pod"
 	d$yield_isfresh <- NA
 
-	carobiner::write_files(path, meta, d, wth = d3, issues = issues, notes = notes)
+	soilmeta <- data.frame(variable = "soil_P", method = "Olsen-Dabin")
+
+	carobiner::write_files(path, meta, d, wth = d3, var_meta = soilmeta, issues = issues, notes = notes)
 }
 
 

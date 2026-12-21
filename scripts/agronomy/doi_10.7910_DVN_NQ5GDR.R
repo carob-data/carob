@@ -62,7 +62,7 @@ notes <- "
 	  sites, and dates; the only exact plot x date x depth overlap is 60 rows between
 	  13.MBIO_POTE_MIN (day-0 anaerobic incubation) and 15.MBIO_NIVE_N (direct extraction),
 	  which give different lab values for soil_NH4 and soil_NO3 and are distinguished by
-	  soil_N_method.
+	  method.
 	In 17.MBIO_PRODUCCI.csv, RFN60 maize was harvested in two seasons (1999-12-01 biomass
 	  harvest without grain yield, and 2001-02-11 grain harvest); both are kept in d
 	  sharing plot_id and distinguished by harvest_date.
@@ -313,7 +313,7 @@ notes <- "
 		depth_top = as.numeric(sub("-.*", "", r13$PROF)),
 		depth_bottom = as.numeric(sub(".*-", "", r13$PROF)),
 		sampling_no = r13$EVAL,
-		soil_N_method = "incubation_t0",
+		method = "incubation_t0",
 		soil_NH4 = r13$NNH4_SS_T0,
 		soil_NO3 = r13$NNO3_SS_T0,
 		soil_NH4_7d = r13$NNH4_SS_T7,
@@ -332,7 +332,7 @@ notes <- "
 		date = as.character(as.Date(r15$FECH_EVA, "%d-%b-%y")),
 		depth_top = as.numeric(sub("-.*", "", r15$PROF)),
 		depth_bottom = as.numeric(sub(".*-", "", r15$PROF)),
-		soil_N_method = "direct_extraction",
+		method = "direct_extraction",
 		soil_NH4 = r15$NNH4_SS,
 		soil_NO3 = r15$NNO3_SS
 	)

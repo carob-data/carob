@@ -94,7 +94,7 @@ notes <- "
 		soil_type = ifelse(is.na(r2$WRG), r2$SoilType, r2$WRG) ,
 		soil_P = r2$OlsenP,
 		soil_P1 = r2$Avail_P,
-		soil_P_method = trimws(r2$Avail_P_Method),
+		p_method = trimws(r2$Avail_P_Method),
 		soil_pH = ifelse(grepl("H2O", r2$pH_Method) & is.na(r2$pH_H2O),r2$Soil_pH , r2$pH_H2O) ,
 		soil_pH_KCl = ifelse(grepl("KCl|KCL", r2$pH_Method),r2$Soil_pH, NA ),
 		soil_pH_CaCl2 = ifelse(grepl("CaCl2", r2$pH_Method),r2$Soil_pH, NA ), 
@@ -424,21 +424,20 @@ d$latitude[i] <- -8.896
 d$longitude[i] <- 33.544
 
 
-#### record soil P in long format
+### remove duplicate rows
+d <- unique(d)
 
-d$record_id <- as.integer(1:nrow(d)) 
-soil_P_var <- d[, grepl("soil_P|record_id", names(d))] 
+#### record soil P in long format
+d$record_id <- seq_len(nrow(d))
+soil_P_var <- d[, c("record_id", "soil_P", "soil_P1", "p_method")]
+soil_P_var$p_method[!nzchar(soil_P_var$p_method)] <- NA_character_
 soil_P_var$soil_P1_method <- "Olsen"
-soilP <- reshape(soil_P_var, varying = list(c("soil_P","soil_P1"), c("soil_P1_method", "soil_P_method")), v.names = c("soil_P", "soil_P_method"),
-                 direction = "long") 
-soilP <- soilP[!is.na(soilP$soil_P),]
+soilP <- reshape(soil_P_var, varying = list(c("soil_P", "soil_P1"), c("soil_P1_method", "p_method")), v.names = c("soil_P", "method"),
+                 direction = "long")
+soilP <- soilP[!is.na(soilP$soil_P), ]
 soilP$id <- soilP$time <- NULL
 
-d <- d[, !grepl("soil_P", names(d))]
-
-### remove duplicate rows
-
-d <- unique(d)
+d$soil_P <- d$soil_P1 <- d$p_method <- NULL
 
 geo <- data.frame(
 	country = c("Zimbabwe", "Ethiopia", "Tanzania", "Tanzania", "Kosovo", "Democratic Republic of the Congo",

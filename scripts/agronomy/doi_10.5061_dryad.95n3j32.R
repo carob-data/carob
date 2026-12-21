@@ -139,7 +139,7 @@ notes <- "
 		depth_top = rep(d2$depth_top, 3),
 		depth_bottom = rep(d2$depth_bottom, 3),
 		timing = rep(d2$timing, 3),
-		soil_P_method = rep(c("Bray1", "Olsen", "Mehlich3"), each = nrow(d2)),
+		method = rep(c("Bray1", "Olsen", "Mehlich3"), each = nrow(d2)),
 		soil_P = c(d2$Bray1, d2$Olsen, d2$Mehlich3)
 	)
 	dlong_stp <- dlong_stp[!is.na(dlong_stp$soil_P), ]

@@ -128,7 +128,6 @@ notes <- "
 	d2$trial_id <- d2$experiment_id
 	d2$soil_pH <- ifelse(d2$ph == 0, NA, d2$ph)
 	d2$soil_P <- ifelse(d2$p_o == 0, NA, d2$p_o)
-	d2$soil_P_method <- ifelse(is.na(d2$soil_P), NA, "Olsen")
 	d2$soil_CEC <- ifelse(d2$cec == 0, NA, d2$cec)
 	d2$soil_K_exch <- ifelse(d2$k == 0, NA, d2$k)
 	d2$soil_Ca_exch <- ifelse(d2$ca == 0, NA, d2$ca)
@@ -138,7 +137,7 @@ notes <- "
 	d2$soil_silt <- ifelse(d2$silt == 0, NA, d2$silt)
 	d2$soil_N_total <- ifelse(d2$tot_nitrogen == 0, NA, d2$tot_nitrogen * 10000) # % -> mg/kg
 	d2$soil_C_total <- ifelse(d2$tot_carbon == 0, NA, d2$tot_carbon)
-	x2 <- d2[, c("trial_id", "soil_pH", "soil_P", "soil_P_method", "soil_CEC", "soil_K_exch", "soil_Ca_exch", "soil_Mg_exch", "soil_sand", "soil_clay", "soil_silt", "soil_N_total", "soil_C_total")]
+	x2 <- d2[, c("trial_id", "soil_pH", "soil_P", "soil_CEC", "soil_K_exch", "soil_Ca_exch", "soil_Mg_exch", "soil_sand", "soil_clay", "soil_silt", "soil_N_total", "soil_C_total")]
 	 
 	
 	# combining into 1 data set
@@ -207,6 +206,8 @@ notes <- "
 	i <- (w$planting_date == "2010-03-04") & (w$harvest_date == "2010-03-18")
 	w$harvest_date[i] <- "2010-06-18"
 
-	carobiner::write_files(meta, w, path=path, issues=issues, notes=notes)
+	soilmeta <- data.frame(variable = "soil_P", method = "Olsen")
+
+	carobiner::write_files(meta, w, path=path, var_meta=soilmeta, issues=issues, notes=notes)
 }
 

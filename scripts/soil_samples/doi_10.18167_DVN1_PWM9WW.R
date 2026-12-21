@@ -69,7 +69,6 @@ Each sampled cacao plot was geolocated to be associated with the corresponding s
 		# Kjeldahl total N: % -> mg/kg
 		soil_N_total = r1$N_tot * 10000,
 		soil_P = r1$P_avail,
-		soil_P_method = "Olsen-Dabin",
 		soil_K_exch = r1$K,
 		soil_Ca_exch = r1$Ca,
 		soil_Mg_exch = r1$Mg,
@@ -110,5 +109,10 @@ Each sampled cacao plot was geolocated to be associated with the corresponding s
 	d$is_survey <- TRUE
 	d$geo_from_source <- TRUE
 
-	carobiner::write_files(path, meta, d)
+	soilmeta <- data.frame(
+		variable = "soil_P",
+		method = "Olsen-Dabin"
+	)
+
+	carobiner::write_files(path, meta, d, var_meta=soilmeta)
 }

@@ -8,7 +8,7 @@
 # Estado is "Estado de Mexico", the state. Country is Mexico. There is no country column and geographicCoverage is empty.
 # Nitrate-N, P, and the other nutrients are ppm, stored as mg/kg. Electrical conductivity is dS/m, equal to mS/cm.
 # CEC is meq/100g, equal to cmol/kg. Punto de saturación is the gravimetric saturation percentage.
-# Bray-1 is the P method when that column is filled. Olsen is used only on rows where Bray-1 is empty.
+# Phosphorus is measured with Bray 1 (Olsen column is empty).
 # "." in the sheet is a missing value.
 
 ## ISSUES
@@ -68,15 +68,6 @@ Soil sampling with 1x1 km grid in the agricultural area of the Ixtlahuaca Munici
 	texture <- gsub("^Arena$", "sand", texture)
 	texture <- gsub("^Limo$", "silt", texture)
 
-	bray <- as.numeric(r$`Fosforo Bray 1`)
-	olsen <- as.numeric(r$`Fosforo Olsen`)
-	p <- bray
-	method <- rep("Bray1", length(p))
-	use_olsen <- is.na(p) & !is.na(olsen)
-	p[use_olsen] <- olsen[use_olsen]
-	method[use_olsen] <- "Olsen"
-	method[is.na(p)] <- NA
-
 	d <- data.frame(
 		country = "Mexico",
 		sample_id = as.character(r$Folio),
@@ -98,8 +89,7 @@ Soil sampling with 1x1 km grid in the agricultural area of the Ixtlahuaca Munici
 		soil_pH_buffer = as.numeric(r$`pH Buffer`),
 		soil_SOM = as.numeric(r$`Materia Orgánica`),
 		soil_N = as.numeric(r$`Nitrógeno (N-NO3)`),
-		soil_P = p,
-		soil_P_method = method,
+		soil_P = as.numeric(r$`Fosforo Bray 1`),
 		soil_K = as.numeric(r$`Potasio (K)`),
 		soil_Ca = as.numeric(r$`Calcio (Ca)`),
 		soil_Mg = as.numeric(r$`Magnesio (Mg)`),
@@ -120,5 +110,10 @@ Soil sampling with 1x1 km grid in the agricultural area of the Ixtlahuaca Munici
 	)
 	# The sheet writes the state as "Estado de Mexico". GADM calls that state México.
 
-	carobiner::write_files(path, meta, d)
+	soilmeta <- data.frame(
+		variable = "soil_P",
+		method = "Bray1"
+	)
+
+	carobiner::write_files(path, meta, d, var_meta=soilmeta)
 }

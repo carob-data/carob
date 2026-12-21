@@ -14,7 +14,7 @@ issues <- "
 	  plots, 20 x 15-20 cm spacing, 21-25 day old seedlings); entry- and plot-level data are not provided.
 	Inorganic NPK rates are omitted: Methods state \"doses ranging up to 90-60-40 kg ha-1\" without reporting
 	  per-site rates or whether P and K are oxide vs elemental; fertilizer_used = TRUE and N_splits = 3L are set.
-	Soil P extraction method (Olsen vs Bray) is not stated in the publication (soil_P_method omitted).
+	Soil P extraction method (Olsen vs Bray) is not stated in the publication.
 	In rainfall tensiom water table.csv, Rainfall is cumulative from 60 DAS (monotonically non-decreasing). Daily
 	  prec is derived by differencing consecutive days; on the first non-NA day (usually 60 DAS), prec is set to 0
 	  when cumulative Rainfall == 0 and NA when > 0 because prior cumulative rain may be included.

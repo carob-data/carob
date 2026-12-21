@@ -64,7 +64,6 @@ notes <- "
 		soil_S = r1$sulfate_s_ppm_s,
 		soil_K = r1$potassium_ppm_k,
 		soil_P = r1$mehlich_p_iii_ppm_p,
-		soil_P_method = "Mehlich3",
 		soil_Zn = r1$zinc_ppm_zn,
 		soil_Ca = r1$calcium_ppm_ca,
 		soil_Mg = r1$magnesium_ppm_mg,
@@ -152,7 +151,9 @@ notes <- "
 	d$longitude <- -100.9156 
 	d$planting_date <- "2022"
 
-	carobiner::write_files(path, meta, d, long=d3, notes=notes)
+	soilmeta <- data.frame(variable = "soil_P", method = "Mehlich3")
+
+	carobiner::write_files(path, meta, d, long=d3, var_meta=soilmeta, notes=notes)
 }
 
 

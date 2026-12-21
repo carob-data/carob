@@ -112,15 +112,11 @@ notes <- "
       soil_SOC = r$SOC,
       soil_SOM = r$SOM,
       soil_N_total = r$Tot_N * 10000, # % -> mg/kg
-#      soil_P = ifelse(!grepl("Mehlich", r$AveP_method), r$Avail_P, NA) ,
-#      soil_P_method = ifelse(!grepl("Mehlich", r$AveP_method), r$AveP_method, NA),
-#     soil_P_mehlich3 = ifelse(grepl("Mehlich", r$AveP_method) & is.na(r$Avail_P_Mehlich), r$Avail_P, r$Avail_P_Mehlich),
-#      soil_P_method_Mch3 = "Mehlich3",
 	  soil_P = r$Avail_P,
-	  soil_P_method = r$AveP_method,
+	  p_method = r$AveP_method,
       soil_K = r$Soil_K,
       soil_Zn = r$Soil_Zn,
-      soil_Zn_method= r$Zn_method,
+      zn_method = r$Zn_method,
       soil_Fe = r$Soil_Fe,
       #record_id = as.integer(1:nrow(r)),
       trial_id = paste(r$TrialSite, r$Yr_experiment, sep = "-"), 
@@ -136,22 +132,6 @@ notes <- "
 	d$fertilizer_used <- ifelse(fert_any_na, NA,
 		rowSums(d[, c("N_fertilizer", "P_fertilizer", "K_fertilizer", "Zn_fertilizer", "Fe_fertilizer")], na.rm = TRUE) > 0)
 	
-	#soil <- d[, grepl("soil_P|soil_Zn|record_id", names(d))]   
-	  
-	### We transform soil_P and soil_Zn  into a long format to capture different method of extraction
-	## This need to be check( can we have a value inside var_meta ?)
-    
-## No, we cannot.
-#	soilmeta <- reshape(soil, varying = list(c("soil_P", "soil_P_mehlich3", "soil_Zn"), c("soil_P_method", "soil_P_method_Mch3", "soil_Zn_method")),
-#			  v.names = c("value", "method") , 
-#			  timevar = "variable",
-#			  times = c("P", "P", "Zn"),
-#			 direction = "long")
-#	soilmeta <- soilmeta[!is.na(soilmeta$value),]  
-#	soilmeta$method <- ifelse(is.na(soilmeta$method), "unspecified", soilmeta$method)
-#	soilmeta$id <- d$soil_P_method <- d$soil_P_method_Mch3 <- d$soil_Zn_method <- d$soil_P_mehlich3 <- d$soil_P <- d$soil_Zn <- NULL
-	 
-
 	### Fixing country
 	d$country <- gsub("USA", "United States" , d$country)
 
@@ -278,7 +258,19 @@ notes <- "
 	has_resp <- !is.na(d$yield) | !is.na(d$grain_Zn) | !is.na(d$grain_Fe) | !is.na(d$grain_protein) | !is.na(d$grain_N)
 	d <- unique(d[has_resp, ])
 
-	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
+	d$record_id <- seq_len(nrow(d))
+	pm <- trimws(d$p_method)
+	pm[!nzchar(pm)] <- NA_character_
+	zm <- trimws(d$zn_method)
+	zm[!nzchar(zm)] <- NA_character_
+	dlong_p <- data.frame(record_id = d$record_id, soil_P = d$soil_P, method = pm)
+	dlong_p <- dlong_p[!is.na(dlong_p$soil_P), ]
+	dlong_zn <- data.frame(record_id = d$record_id, soil_Zn = d$soil_Zn, method = zm)
+	dlong_zn <- dlong_zn[!is.na(dlong_zn$soil_Zn), ]
+	dlong <- carobiner::bindr(dlong_p, dlong_zn)
+	d$soil_P <- d$p_method <- d$soil_Zn <- d$zn_method <- NULL
+
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 
 }
 

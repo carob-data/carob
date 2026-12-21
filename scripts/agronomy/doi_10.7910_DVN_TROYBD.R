@@ -92,7 +92,7 @@ notes <- "
    d1$soil_P = r1$AvaP_mg.kg
    i <- is.na(d1$soil_P)
    d1$soil_P[i] = r1$ExtrP_mg.kg[i]
-   d1$soil_P_method <- ifelse(i, "Olsen", "Bray1")
+   d1$p_method <- ifelse(i, "Olsen", "Bray1")
 
 
 	d <- reshape(d1, varying = list(c("treatment_trt", "treatment_crt"), c("yield_trt", "yield_crt"),
@@ -233,8 +233,17 @@ notes <- "
 	
 	### drop duplicate rows
 	d <- unique(d)
-	
-	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
+
+	d$record_id <- seq_len(nrow(d))
+	dlong <- data.frame(
+		record_id = d$record_id,
+		soil_P = d$soil_P,
+		method = d$p_method
+	)
+	dlong <- dlong[!is.na(dlong$soil_P), ]
+	d$soil_P <- d$p_method <- NULL
+
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 
 }
 

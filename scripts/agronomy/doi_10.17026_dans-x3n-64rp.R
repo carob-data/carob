@@ -10,13 +10,12 @@
 # class1: broccoli yield in class 1, % (checked: yield_marketable)
 # compost_amount: compost applied, kg/ha fresh (checked: OM_amount, OM_type in long table)
 # soil_SOM_NIRS: soil organic matter by NIRS, % (checked: soil_SOM = loss on ignition here)
-# soil_P_Pw: Pw value (water extractable P), mg P2O5/L soil (checked: soil_P with soil_P_method, one method per record)
+# soil_P_Pw: Pw value (water extractable P), mg P2O5/L soil (checked: soil_P with method in long)
 # soil_K_index: Dutch K-getal (checked: soil_K, soil_K_exch)
 # cyst_count, cyst_juveniles: Globodera/Heterodera cysts per 500 ml soil and live juveniles in them (checked: pest_incidence)
 # sampling_point: groundwater tube or sampling point (checked: sample_id = one sample, well_type, well_depth)
 # OM_N, OM_NH4, OM_P, OM_K, OM_OM: total N, mineral N, P, K and organic matter in manure, kg per m3 or t (checked: N_organic etc. = kg/ha)
 # OM_date: month(s) of manure application, "yyyy-mm;yyyy-mm" (checked: fertilizer_date = inorganic; 4 rows span 2 months)
-# Unmatched vocab values: crop "astilbe", "tree nursery"; OM_type "vinasse".
 
 carob_script <- function(path) {
 
@@ -56,7 +55,7 @@ notes <- "
 	Only the xlsx is used; the csv files are lower-precision exports of its sheets and lose the cell colours.
 	yield: gross fresh main product (column M); yield_marketable: column G (barley at 15% moisture); yield_dry: column G of forage crops (kg DM/ha).
 	Mixtures harvested as one crop (grass-clover, barley-pea green manure) stored in crop with \";\" and intercrop_type = \"mixed\".
-	High maize yield (up to 62380 kg/ha) is fresh silage maize (aboveground biomass); yield_moisture up to 92.4% is fresh vegetables.
+	Silage maize (Snijmaïs) yields up to 62380 kg/ha fresh weight (~18 t DM/ha at 65-74% moisture); yield_moisture up to 92.4% is fresh vegetables.
 
 	Not processed: OVERZICHT, OVERZICHT COMPOST: copies of other sheets, sums, ratios and averages.
 	Not processed: GEWAS: relative yield (H), fixed OM and humification factors (X-AC, AK-AN), DM production, NPK removal, N fixation, EOS, N in residues (computed).
@@ -171,7 +170,7 @@ notes <- "
 
 	crops <- data.frame(
 		crop_nl = c("Aardappel", "Waspeen", "Peen", "Suikerbiet", "Snijmaïs", "Korrelmais", "Triticale", "Conservenerwt", "Stamslaboon", "Zomergerst", "Broccoli", "Luzerne", "Grasklaver", "Astilbe", "Prei", "Boshaag jr1", "Boshaag jr2"),
-		crop = c("potato", "carrot", "carrot", "sugar beet", "maize", "maize", "triticale", "pea", "green bean", "barley", "broccoli", "lucerne", "rye grass;white clover", "astilbe", "leek", "tree nursery", "tree nursery"),
+		crop = c("potato", "carrot", "carrot", "sugar beet", "silage maize", "maize", "triticale", "pea", "green bean", "barley", "broccoli", "lucerne", "rye grass;white clover", "astilbe", "leek", "tree nursery", "tree nursery"),
 		yield_part = c("tubers", "roots", "roots", "roots", "aboveground biomass", "grain", "grain", "seed", "pod", "grain", "flowers", "aboveground biomass", "aboveground biomass", "rhizome", "leaves", "stems", "stems")
 	)
 	# "Waspeen" is washed carrot, "Peen" carrot; "Conservenerwt" processing pea; "Stamslaboon" dwarf French bean; "Boshaag" forest and hedge nursery plants (year 1 and 2)
@@ -588,7 +587,7 @@ year,f4,crop2,planting_date,emergence_date,harvest_date,gm_sow,gm_inc
 		depth_bottom = 30,
 		soil_P = c(as.numeric(g1e[[24]]),                    # P-CaCl2 (PAE) measured with Pw, mg P/kg (used in paper)
 			as.numeric(g1e[[26]]) * 10 / 2.29),              # P-AL, mg P2O5/100 g -> mg P/kg
-		soil_P_method = rep(c("CaCl2", "ammonium lactate"), each=nrow(g1e))
+		method = rep(c("CaCl2", "ammonium lactate"), each=nrow(g1e))
 	)
 	d1eP <- d1eP[!is.na(d1eP$soil_P), ]
 	dlong <- carobiner::bindr(d1elong, d1eP, d1flong, d1i, d1k)

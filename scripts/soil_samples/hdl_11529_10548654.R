@@ -64,8 +64,8 @@ Soil sampling with 1x1 km grid in the agricultural area of the Tlalquiltenango M
     geo_from_source = TRUE
   )
   
-  d$soil_P <- as.numeric(r$`Fosforo Bray 1`)
-  d$soil_P_method <- "Bray1"
+  bray <- as.numeric(r$`Fosforo Bray 1`)
+  olsen <- as.numeric(r$`Fosforo Olsen`)
   
   
   depth <- do.call(rbind, strsplit(r$Profundidad, "-"))
@@ -77,9 +77,9 @@ Soil sampling with 1x1 km grid in the agricultural area of the Tlalquiltenango M
   d$soil_texture <- gsub("Arcilla","clay",d$soil_texture)
   
   soilmeta <- data.frame(
-    variable = c("soil_Al", "soil_B", "soil_Ca", "soil_Fe", "soil_K", "soil_Mg", "soil_Mn", "soil_Na", "soil_S", "soil_Zn", "soil_Cu","soil_N"),
-    method = c("Mehlich3"))
-  soilmeta$soil_P <- "Bray1"
+    variable = c("soil_Al", "soil_B", "soil_Ca", "soil_Fe", "soil_K", "soil_Mg", "soil_Mn", "soil_Na", "soil_S", "soil_Zn", "soil_Cu", "soil_N"),
+    method = c("Potassium Chloride", "DTPA+Sorbitol pH 7", "Ammonium Acetate", "DTPA+Sorbitol pH 7", "Ammonium Acetate", "Ammonium Acetate", "DTPA+Sorbitol pH 7", "Ammonium Acetate", "Turbidimetric", "DTPA+Sorbitol pH 7", "DTPA+Sorbitol pH 7", "Salicylic Acid Nitration")
+  )
   
   #fix geolocation names and add coordinates
   x <- tolower(trimws(gsub("\\s+", " ", d$location)))
@@ -135,5 +135,12 @@ Soil sampling with 1x1 km grid in the agricultural area of the Tlalquiltenango M
   d$geo_uncertainty <- as.numeric(geo$geo_uncertainty[i])
   d$geo_from_source <- FALSE
   
-  carobiner::write_files(path, meta, d)
+  d$record_id <- seq_len(nrow(d))
+  dlong <- rbind(
+    data.frame(record_id = d$record_id[!is.na(bray)], soil_P = bray[!is.na(bray)], method = "Bray1"),
+    data.frame(record_id = d$record_id[!is.na(olsen)], soil_P = olsen[!is.na(olsen)], method = "Olsen")
+  )
+  dlong <- dlong[order(dlong$record_id, dlong$method), ]
+
+  carobiner::write_files(path, meta, d, long=dlong, var_meta=soilmeta)
 }

@@ -56,7 +56,6 @@ notes <- "
 		soil_SOM = r1$`OM-LOI`, # amount of organic matter in soil sample
 		soil_protein = r1$`ACE-N`, # Autoclave citrate extractable soil protein (g/kg)
 		soil_POXC = r1$POXC, # Permanganate oxidizable carbon (mg/kg)
-		soil_P_method = "Bray-1",
 		adm2 = gsub(" \\(IL\\)| \\(IA\\)", "", r1$County),
 		country = "United States",
 		crop = "soybean", 
@@ -87,6 +86,8 @@ notes <- "
   
 	d <- merge(d1, geo, by = c("adm1", "adm2"), all.x = TRUE)
 	
-	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
+	soilmeta <- data.frame(variable = "soil_P", method = "Bray1")
+
+	carobiner::write_files(path, meta, d, var_meta=soilmeta, issues=issues, notes=notes)
 }
 

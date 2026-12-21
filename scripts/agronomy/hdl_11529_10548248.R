@@ -87,10 +87,26 @@ notes <- "
 	  soil_Cu=s_chem$`Copper (ppm)`,
 	  soil_B=s_chem$`Boron (ppm)`,
 	  soil_S=s_chem$`Sulphur (ppm)`,
-	  soil_EC=s_chem$`Electric conductivity (ds/m)`,
-	  soil_P=ifelse(!is.na(s_chem$`Phosphorous Bray (ppm)`), s_chem$`Phosphorous Bray (ppm)`, s_chem$`Phosphorous Olsen (ppm)`),
-	  soil_P_method=ifelse(!is.na(s_chem$`Phosphorous Bray (ppm)`), "Bray1", "Olsen")
+	  soil_EC=s_chem$`Electric conductivity (ds/m)`
 	)
+	soil_P <- carobiner::bindr(
+	  data.frame(
+	    plot_id = paste(s_chem$Treatment, s_chem$Repetition, sep="_"),
+	    depth_top = ifelse(s_chem$Depth == 5, 0, 5),
+	    depth_bottom = s_chem$Depth,
+	    soil_P = s_chem$`Phosphorous Bray (ppm)`,
+	    method = "Bray1"
+	  ),
+	  data.frame(
+	    plot_id = paste(s_chem$Treatment, s_chem$Repetition, sep="_"),
+	    depth_top = ifelse(s_chem$Depth == 5, 0, 5),
+	    depth_bottom = s_chem$Depth,
+	    soil_P = s_chem$`Phosphorous Olsen (ppm)`,
+	    method = "Olsen"
+	  )
+	)
+	soil_P <- soil_P[!is.na(soil_P$soil_P), ]
+	soil_chem <- carobiner::bindr(soil_chem, soil_P)
 
 	d$plot_id <- paste(d$treatment, d$rep, sep = "_")
 	d$land_prep_method <- d$treatment

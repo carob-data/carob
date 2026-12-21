@@ -108,7 +108,6 @@ Omission trials conducted in 5 countries under AfSIS Phase 1 under CIAT
 		# Kandara Total_Nitrogen (0.94-4.72%) is corrupted upstream; set to NA
 		soil_N_total = ifelse(r$Site == "Kandara", NA_real_, r$Total_Nitrogen * 10000)
 	)
-	d$soil_P_method <- ifelse(!is.na(d$soil_P), "Mehlich3", NA_character_)
 	d$is_survey <- FALSE
 	d$on_farm <- TRUE
 
@@ -129,5 +128,10 @@ Omission trials conducted in 5 countries under AfSIS Phase 1 under CIAT
 	d$latitude[bad_geo] <- d$lat_c[bad_geo]
 	d$lon_c <- d$lat_c <- NULL
 
-	carobiner::write_files(path, meta, d)
+	soilmeta <- data.frame(
+		variable = "soil_P",
+		method = "Mehlich3"
+	)
+
+	carobiner::write_files(path, meta, d, var_meta=soilmeta)
 }

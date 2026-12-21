@@ -114,7 +114,6 @@ notes <- "
 	
 	### Process soil data
 	ds <- data.frame(
-	   soil_P_method = "Olsen",
 	   soil_depth = as.numeric(gsub("-", "", substr(gsub(" ", "", r1a$Soil.Layer.cm), 3, 5))),
 	   soil_pH = as.numeric(stringr::str_extract(r1a$pH.H2O, "\\d+\\.?\\d*")),
 	   soil_P = as.numeric(stringr::str_extract(r1a$Olsen.P.mg.kg.1, "\\d+\\.?\\d*")),
@@ -126,7 +125,7 @@ notes <- "
 	   soil_silt = as.numeric(stringr::str_extract(r1a$Silt.pct, "\\d+\\.?\\d*")),
 	   soil_sand = as.numeric(stringr::str_extract(r1a$Sand.pct, "\\d+\\.?\\d*"))
 	)
-	agg <- aggregate(. ~ soil_P_method , ds, function(x) mean(x))
+	agg <- as.data.frame(lapply(stats::na.omit(ds), mean))
 	
 	d <- cbind(d, agg)
 	### process climate data 
@@ -150,6 +149,8 @@ notes <- "
 
 	d$season <- "wet" #rainy according to publication
 	
-	carobiner::write_files(path, meta, d, wth = dw, notes = notes)
+	soilmeta <- data.frame(variable = "soil_P", method = "Olsen")
+
+	carobiner::write_files(path, meta, d, wth = dw, var_meta = soilmeta, notes = notes)
    
 }

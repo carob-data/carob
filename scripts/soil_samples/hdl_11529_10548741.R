@@ -5,7 +5,7 @@
 # 1 km soil grid. The units row under the header is dropped.
 # Estado is a Mexican state name. country is Mexico from that column.
 # Longitud is stored as positive degrees in some files. Values east of 0 are set west of Greenwich because these municipalities are in Mexico.
-# Where both Bray and Olsen P are filled, Bray is stored and Olsen is not.
+# Both Bray 1 and Olsen P values are stored in the long table with method.
 # Carbonatos are percent CaCO3, stored as g/kg.
 # CE (Extracto) is dS/m, the same scale as mS/cm.
 # Exchangeable cations are meq/100g, stored as cmol/kg.
@@ -98,8 +98,6 @@ Soil sampling with 1x1 km grid in the agricultural area of the Yecapixtla Munici
 
 	bray <- num("Fosforo Bray 1")
 	olsen <- num("Fosforo Olsen")
-	p <- ifelse(!is.na(bray), bray, olsen)
-	pmethod <- ifelse(!is.na(bray), "Bray1", ifelse(!is.na(olsen), "Olsen", NA_character_))
 
 	parts <- strsplit(as.character(r$Profundidad), "-")
 	depth_top <- as.numeric(vapply(parts, function(z) trimws(z[1]), character(1)))
@@ -130,8 +128,6 @@ Soil sampling with 1x1 km grid in the agricultural area of the Yecapixtla Munici
 		soil_CaCO3 = num("Carbonatos") * 10,
 		soil_SOM = num("Materia Orgánica"),
 		soil_NO3 = num("Nitrógeno (N-NO3)"),
-		soil_P = p,
-		soil_P_method = pmethod,
 		soil_K = num("Potasio (K)"),
 		soil_Ca = num("Calcio (Ca)"),
 		soil_Mg = num("Magnesio (Mg)"),
@@ -158,5 +154,12 @@ Soil sampling with 1x1 km grid in the agricultural area of the Yecapixtla Munici
 	d$is_survey <- TRUE
 	d$on_farm <- NA
 
-	carobiner::write_files(path, meta, d)
+	d$record_id <- seq_len(nrow(d))
+	dlong <- rbind(
+		data.frame(record_id = d$record_id[!is.na(bray)], soil_P = bray[!is.na(bray)], method = "Bray1"),
+		data.frame(record_id = d$record_id[!is.na(olsen)], soil_P = olsen[!is.na(olsen)], method = "Olsen")
+	)
+	dlong <- dlong[order(dlong$record_id, dlong$method), ]
+
+	carobiner::write_files(path, meta, d, long=dlong)
 }

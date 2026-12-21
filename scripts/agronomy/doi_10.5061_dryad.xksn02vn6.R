@@ -74,7 +74,6 @@ notes <- "
 	)
 	agg <- aggregate(. ~ year + previous_crop, d2, mean, na.rm=TRUE)
 	d <- merge(d1, agg, by="year", all.x=TRUE)
-	d$soil_P_method <- "Morgan"
 	d$record_id <- seq_len(nrow(d))
 
 	# Link weekly SPAD/height/growth_stage measurements to unique plot records
@@ -124,5 +123,7 @@ notes <- "
 	d$geo_from_source <- TRUE # from publication
 	d$year <- NULL
 
-	carobiner::write_files(path, meta, d, long=d_long, notes=notes)
+	soilmeta <- data.frame(variable = "soil_P", method = "Morgan")
+
+	carobiner::write_files(path, meta, d, long=d_long, var_meta=soilmeta, notes=notes)
 }
