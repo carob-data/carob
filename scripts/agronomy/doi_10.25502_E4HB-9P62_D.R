@@ -1,10 +1,21 @@
 # R script for "carob"
+# license: GPL (>=3)
+
+carob_script <- function(path) {
 
 "Title: N2Africa agronomy trials - Rwanda, 2010
   
 Description: N2Africa is to contribute to increasing biological nitrogen fixation and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project. The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries."
 
-carob_script <- function(path) {
+issues <- "
+	In soil_properties.csv, row RW_INP01_LR_2010 has column-shifted values matching RW001_INPUT_BB_SR_2010 (e.g. tot_nitrogen = 66.05 is silt %, k = 4.89 is ca); its shifted soil values are set to NA.
+"
+
+notes <- "
+	Zero values in soil_properties.csv are missing-value sentinels and are recoded to NA.
+	tot_nitrogen (%) converted to soil_N_total (mg/kg, * 10000); k (cmol(+)/kg) mapped to soil_K_exch; tot_carbon (%) mapped to soil_C_total.
+	yield_moisture and irrigated are not reported in the dataset.
+"
   
 	uri <- "doi:10.25502/E4HB-9P62/D"
 	group <- "agronomy"
@@ -111,15 +122,23 @@ carob_script <- function(path) {
 	# reading the soil_properties.csv data
 	f <- ff[basename(ff) == "soil_properties.csv"]
 	d2 <- read.csv(f)
+	# RW_INP01_LR_2010 has columns shifted right (matching RW001_INPUT_BB_SR_2010); clear shifted fields
+	shifted <- d2$experiment_id == "RW_INP01_LR_2010"
+	d2[shifted, c("cec", "k", "ca", "mg", "na", "sand", "silt", "clay", "tot_nitrogen", "tot_carbon")] <- NA
 	d2$trial_id <- d2$experiment_id
-	d2$soil_pH <- d2$ph
-	d2$soil_sand <- d2$sand
-	d2$soil_clay <- d2$clay
-	d2$soil_silt <- d2$silt
-	d2$soil_N <- d2$tot_nitrogen
-	d2$soil_K <- d2$k
-	d2$soil_SOC <- d2$tot_carbon
-	x2 <- d2[,c("trial_id","soil_pH","soil_sand","soil_clay","soil_silt","soil_N","soil_K","soil_SOC")]
+	d2$soil_pH <- ifelse(d2$ph == 0, NA, d2$ph)
+	d2$soil_P <- ifelse(d2$p_o == 0, NA, d2$p_o)
+	d2$soil_P_method <- ifelse(is.na(d2$soil_P), NA, "Olsen")
+	d2$soil_CEC <- ifelse(d2$cec == 0, NA, d2$cec)
+	d2$soil_K_exch <- ifelse(d2$k == 0, NA, d2$k)
+	d2$soil_Ca_exch <- ifelse(d2$ca == 0, NA, d2$ca)
+	d2$soil_Mg_exch <- ifelse(d2$mg == 0, NA, d2$mg)
+	d2$soil_sand <- ifelse(d2$sand == 0, NA, d2$sand)
+	d2$soil_clay <- ifelse(d2$clay == 0, NA, d2$clay)
+	d2$soil_silt <- ifelse(d2$silt == 0, NA, d2$silt)
+	d2$soil_N_total <- ifelse(d2$tot_nitrogen == 0, NA, d2$tot_nitrogen * 10000) # % -> mg/kg
+	d2$soil_C_total <- ifelse(d2$tot_carbon == 0, NA, d2$tot_carbon)
+	x2 <- d2[, c("trial_id", "soil_pH", "soil_P", "soil_P_method", "soil_CEC", "soil_K_exch", "soil_Ca_exch", "soil_Mg_exch", "soil_sand", "soil_clay", "soil_silt", "soil_N_total", "soil_C_total")]
 	 
 	
 	# combining into 1 data set
@@ -170,31 +189,24 @@ carob_script <- function(path) {
 	v <- ifelse(grepl("climbing",ignore.case = T,v),"common bean",v)
 	w$crop <- v
 	w$crop[grepl("BB",w$trial_id)] <- "common bean"
-	w$fertilizer_type <- gsub("/","; ",w$fertilizer_type)
+	w$fertilizer_type <- gsub("/", ";", w$fertilizer_type)
 	
 	# data type fixed
 	w$harvest_date <- as.character(w$harvest_date)
 	w$planting_date <- as.character(w$planting_date)
 	w$fwy_residue <- as.numeric(w$fwy_residue)
  
-	d <- w[,c("trial_id","country","adm2","location","latitude", "longitude","rep", "treatment","crop", "variety", "planting_date","harvest_date","inoculated","seed_weight","dmy_total","fwy_residue","yield","fertilizer_type", "N_fertilizer","N_splits","P_fertilizer","K_fertilizer","soil_pH","soil_sand","soil_clay","soil_silt","soil_N", "soil_K","soil_SOC", "on_farm")]
-
-	d$yield_part <- "seed"
 	w$N_fertilizer[is.na(w$N_fertilizer)] <- 0
 	w$geo_from_source <- FALSE
   
 	w$soil_pH[w$soil_pH < 3] <- NA
 
 	w$is_survey <- FALSE
-	w$irrigated <- NA
 	w$yield_part <- "seed"
 
 	i <- (w$planting_date == "2010-03-04") & (w$harvest_date == "2010-03-18")
 	w$harvest_date[i] <- "2010-06-18"
-    	
-	w$yield_isfresh <- as.numeric(NA) #needs to be checked
-	w$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta, w, path=path)
+	carobiner::write_files(meta, w, path=path, issues=issues, notes=notes)
 }
 

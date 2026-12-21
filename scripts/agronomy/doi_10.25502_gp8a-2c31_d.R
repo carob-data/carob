@@ -15,7 +15,8 @@ issues <- "
 "
 
 notes <- "
-	Added non-terminag variable IPAR (intercepted photosynthetically active radiation).
+	Two physically impossible silking_days values (> maturity_days: Plot 218 = 175 d vs maturity 106 d; Plot 219 = 174 d vs maturity 103 d) and one negative anthesis_days value (Plot 123: D50TAS = -38) are set to NA.
+	harvest_date, P_fertilizer, K_fertilizer, fertilizer_type, and irrigated are not reported in the dataset.
 "
 
 	uri <- "doi:10.25502/gp8a-2c31/d"
@@ -37,41 +38,40 @@ notes <- "
 		carob_effort = 5
 	)
 	
-	f1 <- ff[basename(ff) == "data_dictionary.csv"]
 	f2 <- ff[basename(ff) == "maize-experimental-data.csv"]
 
-	#r1 <- read.csv(f1)
 	r2 <- read.csv(f2)
 
 	d <- data.frame(
-	  country = "Nigeria",
-	  location = r2$loc,
-	  plot_id = as.character(r2$Plot_No),
-	  variety = r2$Variety,
-	  planting_date = as.character(as.Date(r2$Planting_Date, format = "%m/%d/%Y")),
-	  yield = r2$yield,
-	  #treatment = r2$ID,
-	  plant_height = r2$PLHT,
-	  maturity_days = r2$maturity,
-	  silking_days = r2$DYSK50,
-	  yield_moisture = r2$MC,
-	  harvest_index = r2$HI,
-	  rep = r2$rep,
-	  LAI = r2$LAI,
-	  IPAR = r2$IPAR, ### added variable intercepted photosynthetic active radiation
-	  seed_weight = r2$swt100 * 10,
-	  SPAD = r2$SPAD,
-	  N_fertilizer = as.numeric(sub("N", "", r2$Nrate)),
-	  crop = "maize"
+		country = "Nigeria",
+		location = r2$loc,
+		plot_id = as.character(r2$Plot_No),
+		variety = r2$Variety,
+		planting_date = as.character(as.Date(r2$Planting_Date, format = "%m/%d/%Y")),
+		yield = r2$yield,
+		plant_height = r2$PLHT,
+		anthesis_days = ifelse(r2$D50TAS > 0, r2$D50TAS, NA),
+		silking_days = ifelse(r2$DYSK50 > r2$maturity, NA, r2$DYSK50),
+		maturity_days = r2$maturity,
+		yield_moisture = r2$MC,
+		dmy_stems = r2$stmwt_m2 * 10, # g/m2 -> kg/ha
+		dmy_leaves = r2$lvwt_m2 * 10, # g/m2 -> kg/ha
+		dmy_total = r2$tdm_m2 * 10, # g/m2 -> kg/ha
+		harvest_index = r2$HI,
+		rep = r2$rep,
+		LAI = r2$LAI,
+		IPAR = r2$IPAR,
+		seed_weight = r2$swt100 * 10,
+		SPAD = r2$SPAD,
+		N_fertilizer = as.numeric(sub("N", "", r2$Nrate)),
+		crop = "maize"
 	)
 	
 	d$location[d$location == "Buk"] <- "Bayero University"		
-	d$harvest_date <- NA
 	d$trial_id <- ifelse(is.na(d$planting_date), d$location, paste0(d$location, "_", substr(d$planting_date, 1, 4)))
 	
 	d$on_farm <- ifelse(d$location == "Bayero University", FALSE, NA)
 	d$is_survey <- FALSE 
-	d$irrigated <- NA	
 
 	### The dataset discription says the study was done in Kano state, yet the data has two locations Buk and Zaria. With Buk = University Kano but Zaria is Kuduna State
 	 ## 
@@ -87,11 +87,7 @@ notes <- "
 
 	d <- merge(d, geo, by = "location", all.x = TRUE) 
 	d$geo_from_source <- FALSE
-		 
-   d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
-   d$fertilizer_type <- NA
-   
-   d$yield_part <- "grain"
+	d$yield_part <- "grain"
    
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

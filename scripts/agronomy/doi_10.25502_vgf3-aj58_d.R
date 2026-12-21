@@ -15,6 +15,12 @@ issues <- "
 	Yield sums root dry matter (DM_bad_roots + DM_ok_roots, yield_moisture = 0); confirm whether dry or fresh root weight is intended.
 "
 
+notes <- "
+	Fresh cassava storage root weight mapped to fwy_storage (220-28,339 kg/ha); fwy_stems up to 23,794 kg/ha is plausible for cassava.
+	One positive-yield plot (ID 161) with plants_m2 = 0 has plant_density set to NA.
+	harvest_date, fertilizer rates, and irrigated are not reported in the dataset.
+"
+
 	uri <- "doi:10.25502/vgf3-aj58/d"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -26,7 +32,7 @@ issues <- "
 		carob_effort = NA,
 		carob_date = "2025-11-10",
 		design = NA,
-		data_type = "experiment",
+		data_type = "on-farm experiment",
 		treatment_vars = "land_prep_method;weeding_method",
 	   response_vars = "yield;yield_marketable", 
 		carob_contributor = "Cedric Ngakou",
@@ -50,14 +56,14 @@ issues <- "
 		treatment = r$plough,
 		land_prep_method = paste(ifelse(grepl("HARROW", r$Harrow), "harrowing", "none"), ifelse(grepl("RIDGE", r$RIDGE), "ridge tillage", "none"), sep = ";"),
 		weeding_method = ifelse(grepl("manual", r$Weed_control), "hoeing", "herbicide") ,
-		plant_density = r$plants_m2*10000,
-		fwy_stems = r$main_stem_kg_m2*10000,
-		dmy_stems = r$DM_main_stem_Mg_ha*1000,
-		fwy_leaves = r$leaves_branches_kg_m2*10000,
-		dmy_leaves = r$DM_leaves_branches_Mg_ha*1000,
-		fwy_roots = rowSums(r[, c("mass_ok_roots_kg_m2", "mass_bad_roots_kg_m2")])*10000,
-		yield_marketable = r$DM_ok_roots_Mg_ha*1000,
-		yield = rowSums(r[, c("DM_bad_roots_Mg_ha", "DM_ok_roots_Mg_ha")])*1000 ,
+		plant_density = ifelse(r$plants_m2 == 0, NA, r$plants_m2 * 10000),
+		fwy_stems = r$main_stem_kg_m2 * 10000,
+		dmy_stems = r$DM_main_stem_Mg_ha * 1000,
+		fwy_leaves = r$leaves_branches_kg_m2 * 10000,
+		dmy_leaves = r$DM_leaves_branches_Mg_ha * 1000,
+		fwy_storage = rowSums(r[, c("mass_ok_roots_kg_m2", "mass_bad_roots_kg_m2")]) * 10000,
+		yield_marketable = r$DM_ok_roots_Mg_ha * 1000,
+		yield = rowSums(r[, c("DM_bad_roots_Mg_ha", "DM_ok_roots_Mg_ha")]) * 1000,
 		dmy_total = (r$DM_above + r$DM_bad_roots_Mg_ha + r$DM_ok_roots_Mg_ha) * 1000,
 		harvest_index = r$HI_total,
 		latitude = 7.378,
@@ -69,15 +75,16 @@ issues <- "
 		crop = "cassava", 
 		yield_part = "roots", 
 		yield_moisture = 0,
-		irrigated = NA, 
 		geo_from_source = FALSE
 	)
 	
 	d$treatment <- ifelse(grepl("DP", d$treatment), "double plough", 
 	                      ifelse(grepl("SP", d$treatment), "Single plough", "Zero plough"))
-	d$land_prep_method <- gsub("none;none", "none", ifelse(grepl("Zero plough", d$treatment), d$land_prep_method, paste("ploughing", d$land_prep_method, sep = ";"))) 
-	
-	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
+	lp <- ifelse(grepl("Zero plough", d$treatment), d$land_prep_method, paste("ploughing", d$land_prep_method, sep = ";"))
+	lp <- gsub("(^|;)none(?=;|$)", "", lp, perl = TRUE)
+	lp <- gsub("^;|;$", "", gsub(";+", ";", lp))
+	lp[lp == ""] <- "none"
+	d$land_prep_method <- lp
 	
 	
 	## remove 4 rows with yield == 0
@@ -99,7 +106,7 @@ issues <- "
 	   depth_bottom = as.numeric(gsub("-", "", substr(r1$DEPTH_CM, 2, 5))),
 	   soil_pH = r1$pH_H20_1_2_5,
 	   soil_SOC = r1$OC_perc,
-	   soil_N = r1$N_perc*10000,
+	   soil_N_total = r1$N_perc * 10000, # % -> mg/kg
 	   soil_P = r1$MehP_ppm,
 	   soil_P_method = "Mehlich3",
 	   soil_K_exch = r1$K_coml_kg,
@@ -115,7 +122,7 @@ issues <- "
 	### merge soil data and yield data 
 	d <- merge(d, agg, by= c("rep", "location", "country"), all.x = TRUE)
 	
-	carobiner::write_files(path, meta, d, issues=issues)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 
 }
 

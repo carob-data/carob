@@ -17,8 +17,13 @@ Results from this project showed that with appropriate weed management couple wi
 
 
 issues <- "
-	N_fertilizer, P_fertilizer, and K_fertilizer are left NA; verify from the publication whether fertilizer was applied.
+	Verify from the publication whether fertilizer was applied (N/P/K_fertilizer not reported in the data files).
 	Check whether intercrops and herbicide_timing also vary as treatment variables.
+"
+
+notes <- "
+	Fresh cassava storage root weight (RootYldtha) mapped to fwy_storage (up to 64,350 kg/ha) and stem weight (Wtstemtha) to fwy_stems (up to 30,010 kg/ha), both plausible for cassava.
+	irrigated and yield_moisture are not reported in the dataset.
 "
 
 	uri <- "doi:10.25502/gcpv-pc76/d"
@@ -32,7 +37,7 @@ issues <- "
 		carob_effort = NA,
 		carob_date = "2025-11-24",
 		design = NA,
-		data_type = "experiment",
+		data_type = "on-farm experiment",
 		treatment_vars = "herbicide_product",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
@@ -69,14 +74,14 @@ issues <- "
 		herbicide_timing = as.character(r1$PostApplWAT),
 		latitude = r1$Latitude,
 		longitude = r1$Longitude,
-		fwy_stems = r1$Wtstemtha*1000,
-		fwy_roots = r1$RootYldtha*1000,
-		yield = r1$RootYldtha*1000 ,
+		fwy_stems = r1$Wtstemtha * 1000,
+		fwy_storage = r1$RootYldtha * 1000,
+		yield = r1$RootYldtha * 1000,
 		planting_date = as.character(as.Date(r1$Date_Planted_Cas, "%m/%d/%Y")),
 		harvest_date= as.character(as.Date(r1$Date_Harvested_Cas, "%m/%d/%Y")),
 		soil_pH = r1$pH_H2O,
 		soil_SOC = r1$OC,
-		soil_N = r1$N*10000,
+		soil_N_total = r1$N * 10000, # % -> mg/kg
 		soil_P = r1$P,
 		soil_Ca_exch= r1$Ca,
 		soil_Mg_exch = r1$Mg,
@@ -89,9 +94,7 @@ issues <- "
 		is_survey = FALSE, 
 		crop = "cassava", 
 		yield_part = "roots", 
-		yield_moisture = as.numeric(NA), 
 		yield_isfresh = TRUE,
-		irrigated = NA, 
 		geo_from_source = TRUE
 	)
 
@@ -150,13 +153,14 @@ issues <- "
 	P <- gsub("SelectMax\\+Cobra", "clethodim", P)
 	d$herbicide2 <- P
 	
-	d$herbicide_product <- gsub("none;none", "none", paste(d$herbicide1, d$herbicide2, sep = ";")) 
-	d$herbicide_used <- !grepl("^none$", d$herbicide_product) 
+	hp <- paste(d$herbicide1, d$herbicide2, sep = ";")
+	hp <- gsub("^none;none$", "none", hp)
+	hp <- gsub("^none;|;none$", "", hp)
+	d$herbicide_product <- hp
+	d$herbicide_used <- d$herbicide_product != "none"
 	
 	d$trial_id <- paste(d$location, d$year, sep = "_")
 	d$uid <- d$year <- d$crop_system <- d$herbicide1 <- d$herbicide2 <- NULL
-	
-	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
 	
   ## Fixing geo-coordinate errors 
   
@@ -176,7 +180,7 @@ issues <- "
 	d$geo_from_source[i] <- FALSE
 	
 
-	carobiner::write_files(path, meta, d, issues=issues)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 
 }
 
