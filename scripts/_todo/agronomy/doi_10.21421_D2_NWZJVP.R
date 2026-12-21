@@ -27,10 +27,8 @@ notes <- "
 	Harvest rhizosphere soil (0-15 cm, reps 1-3; rep 4 NA, one soil N missing) merged onto d; root depth profile (0-15, 15-30 cm) in long.
 	Four yield-file rows have missing grain/shoot/dry matter (kept with NA yield).
 	ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m) assigned.
-	MISSING
-	Season/year, variety name, fertilizer rates, and planting/harvest dates are not reported in the files.
-	NOT PROCESSED
-	Effect of salinity, pH, temperature and Fungi.xlsx: in vitro tolerance assays of isolates.
+	Missing: Season/year, variety name, fertilizer rates, and planting/harvest dates are not reported in the files.
+	Not processed: Effect of salinity, pH, temperature and Fungi.xlsx: in vitro tolerance assays of isolates.
 "
 
 	uri <- "doi:10.21421/D2/NWZJVP"
@@ -45,12 +43,10 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "seed_treatment",
 		response_vars = "yield;dmy_residue;dmy_total;plant_height;SPAD;seed_weight",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f <- ff[basename(ff) == "Effect of the six actinomycetes and yield of Rice.xlsx"]

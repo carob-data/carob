@@ -4,9 +4,9 @@
 ## NEW VARIABLES
 # photosynthesis: leaf photosynthesis at flowering (umol/m2/s)
 # gs: stomatal conductance at flowering (mol/m2/s)
-# mobilization_eff_: stem carbohydrate mobilization efficiency (ME, %)
-# stem_reserve_mob_: stem reserve mobilization (SRM, %), Patna
-# plant_height_flowering_: plant height at flowering (cm), IRRI
+# mobilization_eff: stem carbohydrate mobilization efficiency (ME, %)
+# stem_reserve_mob: stem reserve mobilization (SRM, %), Patna
+# plant_height_flowering: plant height at flowering (cm), IRRI
 # stem_dw10, stem_dw10: dry weight of 10 stems (g), IRRI
 # stem_dw, stem_dw: stem dry weight (g), Patna
 # stem_length, stem_length: stem length (cm), Patna
@@ -46,8 +46,7 @@ notes <- "
 	Patna GY, straw and biological yield in g/m2 x10 -> kg/ha; tillers/m2 x10000 -> stem_density.
 	Photosynthesis / gs from the csv files (flowering) are merged for IRRI 2018WS-2019DS; Patna values are in the xlsx.
 
-	NOT PROCESSED
-	Patna gs ME.csv: not read. columns: Expt, Expt2, Site, Season, Plot, Ent#, Genotype, Pair, HI.class, selected, selected2, stableHI, .... Observation records are missing from d until this file is standardized.
+	Not processed: Patna gs ME.csv: not read. columns: Expt, Expt2, Site, Season, Plot, Ent#, Genotype, Pair, HI.class, selected, selected2, stableHI, .... Observation records are missing from d until this file is standardized.
 "
 
 	uri <- "doi:10.7910/DVN/B9IKKE"

@@ -1,26 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# IRRI farm survey of AWD (alternate wetting and drying) adoption in the Zhanghe Irrigation System (ZIS), Hubei, China; 1999 and 2000 rice season.
-# Only IOMERGE.xls holds data (one row per household x year x parcel, 112 rows, 60 households). Variable descriptions are in "AWD on Rice Productivity and Profitability.xls".
-# All inputs are already per ha in the source (AREAPLT is ha). YIELDHA is kg/ha (PRODN kg/parcel / AREAPLT, checked).
-# PHA and KHA are P2O5 and K2O (codebook); converted to elemental P (/2.29) and K (/1.2051).
-# CEDATE is the transplanting date (METHOD is TPR for all rows); planting_date (seedbed sowing) = CEDATE - SEEDAGE (seedling age, days).
-# Labour columns are 8-hr person-days/ha; fertilizer_labour and weeding_labour sum family + hired + exchange labour.
-# Prices and costs are Yuan (CNY).
-# Associated papers (Project details.xlsx, no DOI given): Moya et al. 2004, Paddy and Water Environment 2(4):207-216; Moya et al. 2001, in Barker et al. (eds) Water Saving Irrigation for Rice, Wuhan.
-
-## ISSUES
-# WJX denotes Wenjiaxiang in the 2001 proceedings. The coordinates represent the survey area approximately.
-# SEASON code "WSRICE" mapped to season "wet"; verify it means wet season (single mid-season rice, May-Sep).
-# ELEV is the toposequence position of the field (UPPER/MIDDLE/LOWER/COMBI), not elevation in m; kept as field_position_.
-# PWSOURCE (animal/tractor/cow) spellings normalized to "animal"/"tractor"; land_prep_traction values may not be in the vocabulary.
-# HDATE is missing for all 2000 rows (60); harvest_date only for 1999.
-# Manure type is not given (MANQTYHA only); OM_type not set.
-# Not mapped: most labour and cost detail (LP*, CE*, HT*, HDC*, IN*/HE*/MA* labour, fuel, machine rental, food costs), water depth by stage (DEPGROW, DEPLPREP, DEPSBED, DEPTPL), FREQWH2O/FREQDRY/FREQWET (codebook descriptions are duplicated, meaning unclear), AWDSCORE2.
-# write_files: missing longitude/latitude/geo_from_source; land_prep_traction reported as unknown variable (although listed in terminag management); out of bounds transplanting_days (seedling age up to 60 d, valid max 50), K_fertilizer (one parcel 409 kg K2O/ha), irrigation_amount (TOTDEPTH up to 1290 mm, valid max 1000). Values left as reported.
-
 ## NEW VARIABLES
 # land_prep_labour: family, hired and exchange land-preparation work (8-hour person-days/ha).
 # land_prep_contract_cost: contracted land preparation (CNY/ha).
@@ -33,13 +13,34 @@
 # awd_group_: AWD classification of the parcel (AWD, CF = continuous flooding, COMB = combination)
 # irrigation_hours_: total hours of irrigation (IRRGHOUR, h)
 
-
 carob_script <- function(path) {
 
 "
 The Impact of AWD on rice productivity and profitability in ZIS, Hubei, China
 
 This is a component of a big research project in China whose objective is to develop irrigation management strategies and techniques  for rice based systems that are high in water efficiency, productivity and cost effective. This research is an interdisciplinary collaboration among scientists from Wuhan University, Zhanghe irrigation System, IWMI in Sri Lanka and IRRI.  This particular study was undertaken to evaluate the impact of AWD on crop management practices and the profitability of rice production in Zhnaghe Irrigation system.
+"
+
+issues <- "
+	WJX denotes Wenjiaxiang in the 2001 proceedings. The coordinates represent the survey area approximately.
+	SEASON code \"WSRICE\" mapped to season \"wet\"; verify it means wet season (single mid-season rice, May-Sep).
+	ELEV is the toposequence position of the field (UPPER/MIDDLE/LOWER/COMBI), not elevation in m; kept as field_position_.
+	PWSOURCE (animal/tractor/cow) spellings normalized to \"animal\"/\"tractor\"; land_prep_traction values may not be in the vocabulary.
+	HDATE is missing for all 2000 rows (60); harvest_date only for 1999.
+	Manure type is not given (MANQTYHA only); OM_type not set.
+	Not mapped: most labour and cost detail (LP*, CE*, HT*, HDC*, IN*/HE*/MA* labour, fuel, machine rental, food costs), water depth by stage (DEPGROW, DEPLPREP, DEPSBED, DEPTPL), FREQWH2O/FREQDRY/FREQWET (codebook descriptions are duplicated, meaning unclear), AWDSCORE2.
+	write_files: missing longitude/latitude/geo_from_source; land_prep_traction reported as unknown variable (although listed in terminag management); out of bounds transplanting_days (seedling age up to 60 d, valid max 50), K_fertilizer (one parcel 409 kg K2O/ha), irrigation_amount (TOTDEPTH up to 1290 mm, valid max 1000). Values left as reported.
+"
+
+notes <- "
+	IRRI farm survey of AWD (alternate wetting and drying) adoption in the Zhanghe Irrigation System (ZIS), Hubei, China; 1999 and 2000 rice season.
+	Only IOMERGE.xls holds data (one row per household x year x parcel, 112 rows, 60 households). Variable descriptions are in \"AWD on Rice Productivity and Profitability.xls\".
+	All inputs are already per ha in the source (AREAPLT is ha). YIELDHA is kg/ha (PRODN kg/parcel / AREAPLT, checked).
+	PHA and KHA are P2O5 and K2O (codebook); converted to elemental P (/2.29) and K (/1.2051).
+	CEDATE is the transplanting date (METHOD is TPR for all rows); planting_date (seedbed sowing) = CEDATE - SEEDAGE (seedling age, days).
+	Labour columns are 8-hr person-days/ha; fertilizer_labour and weeding_labour sum family + hired + exchange labour.
+	Prices and costs are Yuan (CNY).
+	Associated papers (Project details.xlsx, no DOI given): Moya et al. 2004, Paddy and Water Environment 2(4):207-216; Moya et al. 2001, in Barker et al. (eds) Water Saving Irrigation for Rice, Wuhan.
 "
 
 	uri <- "doi:10.7910/DVN/26299"
@@ -54,12 +55,10 @@ This is a component of a big research project in China whose objective is to dev
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
-		carob_completion = 55,
-		carob_effort = 0
+		carob_completion = 55
 	)
 
 	f <- ff[basename(ff) == "IOMERGE.xls"]
@@ -130,5 +129,5 @@ This is a component of a big research project in China whose objective is to dev
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

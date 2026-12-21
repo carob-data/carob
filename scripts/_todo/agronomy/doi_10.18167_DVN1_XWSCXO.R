@@ -40,23 +40,21 @@ The dataset includes three crop cycles and contains measurements of banana growt
 A tropical cyclone occurring in September 2022 affected the experiment, resulting in missing end-of-cycle banana growth measurements for some plots.
 "
 
-	issues <- "
+issues <- "
 	Associated paper (doi:10.1016/j.eja.2025.127670) is paywalled; irrigated is omitted pending verification (likely rainfed).
 	Raw data anomalies kept verbatim: Cycle 1 OL2-8 Inflorescence_Emergence_date 2021-01-06 before planting; ML2 Weeds negative DM (-867.69%) and biomass (-593.5 kg/ha); BS weeding date 2021-01-01.
 "
 
-	notes <- "
+notes <- "
 	Three-cycle CIRAD 925 banana RCBD (4 blocks, 5 cover-crop x fertilization treatments) on Andosol at CIRAD Neufchâteau, Guadeloupe (2021-2022).
 	Assigned CIRAD Neufchâteau station coordinates (16.0808, -61.6029; geo_from_source = FALSE, geo_uncertainty = 500 m).
 	2.management.xlsx plant population 1250 plant/m2 is a typo for 1250 plants/ha (confirmed by fertilizer math); Bunch_FM_g measured directly and Fruit/DM derived from subsample.
 	Annual NPK 14-4-26 (1500 kg/ha/yr, 323.6 kg K/ha/yr) and AB'Flor 7-5-7 (4500 kg/ha/yr) converted to elemental N/P/K and repeated per overlapping ratoon cycle.
 	NA yields (3 in C1, 99 in C2, all 200 in C3 due to Hurricane Fiona), perennial datespan > 366 d, and zero soil_NH4 are legitimate and kept.
 	Long table holds repeated C10 growth/LAI/leaf N-C, flowering circumference, cover-crop biomass/C/N, and 0-30/30-60 cm soil N; weather srad MJ/m2 -> kJ/m2.
-	MISSING
-	irrigated (not explicitly stated in raw files).
-	NOT PROCESSED
-	2.management.xlsx: non-fertilizer/non-weeding operations; banana C10: modeled BAN_DM_g and WAP; HARVEST: secondary reproductive organ partitions; DM_ratio calibration table.
-	6.cover_crop.xlsx: Biomass_g_m2 and WAP; 7.Soil_N.xlsx: redundant NO3_kg_ha, NH4_kg_ha, and WAP.
+	Missing: irrigated (not explicitly stated in raw files).
+	Not processed: 2.management.xlsx: non-fertilizer/non-weeding operations; banana C10: modeled BAN_DM_g and WAP; HARVEST: secondary reproductive organ partitions; DM_ratio calibration table.
+	Not processed: 6.cover_crop.xlsx: Biomass_g_m2 and WAP; 7.Soil_N.xlsx: redundant NO3_kg_ha, NH4_kg_ha, and WAP.
 "
 
 	uri <- "doi:10.18167/DVN1/XWSCXO"
@@ -71,12 +69,10 @@ A tropical cyclone occurring in September 2022 affected the experiment, resultin
 		data_type = "experiment",
 		treatment_vars = "cover_crop;OM_used;N_fertilizer;P_fertilizer;K_fertilizer;N_organic;P_organic;K_organic",
 		response_vars = "yield;plant_height;pseudostem_circ10;leaf_N;cover_biomass;soil_NO3;soil_NH4;soil_N_min_total",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 88,
-		carob_effort = 0
+		carob_completion = 88
 	)
 
 	as_day <- function(x) {

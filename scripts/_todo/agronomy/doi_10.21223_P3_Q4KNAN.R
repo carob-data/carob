@@ -23,21 +23,19 @@ Dataset for: The photosynthesis recovery, a key trait as indicator of an appropr
 Field experiment to compare physiological performance and crop yield among different water stress levels before and after rehidratation periods in UNICA potato variety, to test the reliability of photosynthesis recovery as key trait for indicate an appropriate irrigation criteria, under two irrigation types.
 "
 
-	issues <- "
+issues <- "
 	Harvest fw-tuber contains raw typo 20.3.4 (read as NA); Canopy cover CC reaches 112.69% (kept as recorded).
 	Plot area and plant density are absent here (companion doi:10.21223/LNLR9B E1-CIP states 45 m2), so per-plant weights and per-plot volumes are not converted to kg/ha or mm.
 "
 
-	notes <- "
+notes <- "
 	UNICA potato water-stress and photosynthesis recovery trial at CIP La Molina (24 plots, 2 irrigation methods x 3 stress thresholds; consolidated v2 workbook).
 	Assigned CIP La Molina gazetteer coordinates (-12.0763, -76.9484; geo_from_source = FALSE, geo_uncertainty = 2000 m).
 	Exact planting_date (2017-07-05) verified from date - dap in Irrigation Vol; final harvest at 97 DAP gives harvest_date 2017-10-10.
 	All sequential harvests, canopy cover, irrigation events, ecophysiology, PRI, and isotopes stored in long; hourly weather aggregated to daily wth.
-	MISSING
-	N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture, plot_area, plant_density.
-	NOT PROCESSED
-	Legacy v1 individual workbooks (superseded by Photosynthesis recovery-2017_v2.xlsx); Data_Dictionary.xlsx, Documentation_v2.xlsx.
-	Weather PAR (umol/s/m2); isotope analytical dry weight dw (mg).
+	Missing: N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture, plot_area, plant_density.
+	Not processed: Legacy v1 individual workbooks (superseded by Photosynthesis recovery-2017_v2.xlsx); Data_Dictionary.xlsx, Documentation_v2.xlsx.
+	Not processed: Weather PAR (umol/s/m2); isotope analytical dry weight dw (mg).
 "
 
 	uri <- "doi:10.21223/P3/Q4KNAN"
@@ -52,12 +50,10 @@ Field experiment to compare physiological performance and crop yield among diffe
 		data_type = "experiment",
 		treatment_vars = "irrigation_method;irrigation_regime",
 		response_vars = "fw_tubers;dw_tubers;ground_cover",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 95,
-		carob_effort = 0
+		carob_completion = 95
 	)
 
 	f <- ff[basename(ff) == "Photosynthesis recovery-2017_v2.xlsx"]

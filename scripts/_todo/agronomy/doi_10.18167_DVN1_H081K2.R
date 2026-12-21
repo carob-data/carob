@@ -40,16 +40,14 @@ Essai agronomique visant à déterminer les variétés les plus adaptées aux co
 An agronomic trial designed to identify the varieties best suited to the grower's cultivation conditions. Data on growth, yield, and weevil damage (Villardebo) for 8 plantain varieties over two growing cycles. This trial included 3 nitrogen fertilization treatments and 2 irrigation treatments.
 "
 
-	notes <- "
+notes <- "
 	On-farm plantain trial (B2A project, 8 varieties x 2 irrigation x 3 fertilization regimes, cycles 1-3) at Akoupé-Zeudji, Côte d'Ivoire.
 	Village centroid coordinates assigned for Akoupé-Zeudji (5.483, -4.150; geo_from_source = FALSE, geo_uncertainty = 5000 m).
 	Fertilization regimes (0/M/P) and per-tree monthly NPK/KCl doses stored explicitly; bunch weight stored as bunch_weight (kg/plant) in long.
 	Wide d has 1,152 trees (including 19 dead trees); long holds stage-dated observations across cycles 1-3 linked by record_id.
 	Cycle 1 flowering_days (172-617) and harvest_days (256-616) naturally exceed annual bounds; Cycle 2/3 follower heights include 0-9 cm.
-	MISSING
-	yield (kg/ha), yield_part, yield_moisture, plant_density, N_fertilizer, P_fertilizer, K_fertilizer (planting density and NPK grade unreported).
-	NOT PROCESSED
-	INoVar_Dataverse.csv: Name of the observer; INoVar_Dataverse_data meanings.csv (codebook).
+	Missing: yield (kg/ha), yield_part, yield_moisture, plant_density, N_fertilizer, P_fertilizer, K_fertilizer (planting density and NPK grade unreported).
+	Not processed: INoVar_Dataverse.csv: Name of the observer; INoVar_Dataverse_data meanings.csv (codebook).
 "
 
 	uri <- "doi:10.18167/DVN1/H081K2"
@@ -64,12 +62,10 @@ An agronomic trial designed to identify the varieties best suited to the grower'
 		data_type = "on-farm experiment",
 		treatment_vars = "variety;irrigated;fertiliser_regime",
 		response_vars = "plant_height;bunch_weight;SPAD;pest_severity",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "INoVar_Dataverse.csv"]

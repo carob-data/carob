@@ -19,16 +19,11 @@ notes <- "
 	  NPK+Manure adds 10,000 kg/ha farmyard manure (dry weight basis).
 	TGrainYld and TStoverYld are observed dry weights in t/ha (confirmed against doi:10.7910/DVN/C6DIIC dictionary).
 
-	MISSING
-	harvest_date: not reported in field.csv; plant measurements run only to 91 DAP.
+	Missing: harvest_date: not reported in field.csv; plant measurements run only to 91 DAP.
 
-	NOT PROCESSED
-	nkhata-bay_s2_plant.csv: repeated plant height / leaf count / basal diameter measurements (used only to
-	  back-calculate planting_date).
-	nkhata-bay_s2_field.csv historical/administrative fields (DH, Postn, YrsCult, FalTyp, CS, P2Crop..P5Crop,
-	  FType1, Famt, FertMet, ManYrs, MType1, MAmt1, Yield, Comment).
-	nkhata-bay_s2_plot.csv intermediate harvest sub-sample weights and adjusted yields (AdjHarea, StoverFW,
-	  StSSFW, StDWSS, StFW5Plants, AdjTStoverYld, CobNo, CobFW, SSCobFW, GrainFWSS, GrainDWSS, TGrainYld_adj).
+	Not processed: nkhata-bay_s2_plant.csv: repeated plant height / leaf count / basal diameter measurements (used only to back-calculate planting_date).
+	Not processed: nkhata-bay_s2_field.csv historical/administrative fields (DH, Postn, YrsCult, FalTyp, CS, P2Crop..P5Crop, FType1, Famt, FertMet, ManYrs, MType1, MAmt1, Yield, Comment).
+	Not processed: nkhata-bay_s2_plot.csv intermediate harvest sub-sample weights and adjusted yields (AdjHarea, StoverFW, StSSFW, StDWSS, StFW5Plants, AdjTStoverYld, CobNo, CobFW, SSCobFW, GrainFWSS, GrainDWSS, TGrainYld_adj).
 "
 
 	uri <- "doi:10.25502/20180814/1355/HJ"

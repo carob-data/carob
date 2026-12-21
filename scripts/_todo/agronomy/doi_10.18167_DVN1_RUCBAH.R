@@ -27,16 +27,14 @@ Dataset on the effect of organic farming on microbial and macrofaunal litter dec
 Data from a field experiment in the banana agroecosystems of Martinique (Lesser Antilles). Six organic and six conventional banana plantations located in two bioclimatic zones of the island were studied. To measure the microbial and macrofaunal contribution to decomposition, 264 bags of small- and large-mesh litter were placed and left in the field for three months. The chemical composition and decomposition of glyphosate-contaminated and glyphosate-free banana leaf litter were studied. Biotic (plant cover, abundance and composition of detritivorous macrofauna) and abiotic (microclimatic variables) characteristics were also measured.
 "
 
-	notes <- "
+notes <- "
 	Litter-bag decomposition, vegetation cover, soil fauna, and microclimate trial across 12 Martinique banana plantations (2020-2021; El Jaouhari et al. 2024).
 	Assigned bioclimatic-zone coordinates (Le Vauclin Vertisol vs Saint-Joseph/Lézarde Ferrisol; geo_from_source = FALSE, geo_uncertainty = 5000 m).
 	Soil codes verti/niti standardized to Vertisol/Ferrisol; Plant variables C-EX1..3 normalized to C-EXC1..3 to match Decomposition.csv.
 	Initial/final litter mass, vegetation cover/shade, earthworm, and macroarthropod samples stored in long linked by trial_id; daily microclimate in wth.
-	MISSING
-	yield, yield_part, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date (not measured in litter-bag study).
-	NOT PROCESSED
-	Decomposition.csv: intermediate moisture/ash columns summarized in ash-free mass_i/mass_f/mass_loss.
-	Temperature & humidity.csv: Temp_range; *_labels.csv codebooks.
+	Missing: yield, yield_part, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date (not measured in litter-bag study).
+	Not processed: Decomposition.csv: intermediate moisture/ash columns summarized in ash-free mass_i/mass_f/mass_loss.
+	Not processed: Temperature & humidity.csv: Temp_range; *_labels.csv codebooks.
 "
 
 	uri <- "doi:10.18167/DVN1/RUCBAH"
@@ -51,12 +49,10 @@ Data from a field experiment in the banana agroecosystems of Martinique (Lesser 
 		data_type = "on-farm experiment",
 		treatment_vars = "farming;mesh;glyphosate",
 		response_vars = "decomposition;litter_mass_loss;faunal_contribution;ground_cover",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	f_dec <- ff[basename(ff) == "Decomposition.csv"]

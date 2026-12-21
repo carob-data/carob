@@ -39,12 +39,11 @@ notes <- "
 	Desmodium plots have no plot number; plot_id is built from trial, treatment and rep (rep = row order, checked on shared rows).
 	Weed species codes matched to the names in Supp. Table S3 by their initials (e.g. Pafoe = Paederia foetida, Pasfoe = Passiflora foetida).
 
-	NOT PROCESSED
-	ground cover by species: pres (equals cover > 0) and growth_type (species attribute).
-	ground coverage dynamics: 629 rows identical to global ground cover (all values match on trial, treatment, rep, date).
-	Paper Table 1: 10-year mean rainfall and temperature per site.
-	Supp. Table S2: herbicide compounds and doses (not linked to trials or treatments).
-	Paper: intercrop sowing lines (30 cm apart, Canavalia poquets 20 cm), harvested area 30 m2.
+	Not processed: ground cover by species: pres (equals cover > 0) and growth_type (species attribute).
+	Not processed: ground coverage dynamics: 629 rows identical to global ground cover (all values match on trial, treatment, rep, date).
+	Not processed: Paper Table 1: 10-year mean rainfall and temperature per site.
+	Not processed: Supp. Table S2: herbicide compounds and doses (not linked to trials or treatments).
+	Not processed: Paper: intercrop sowing lines (30 cm apart, Canavalia poquets 20 cm), harvested area 30 m2.
 "
 
 	uri <- "doi:10.18167/DVN1/NVW8ZV"
@@ -227,7 +226,6 @@ notes <- "
 	d$row_spacing <- 150      # 4 rows of 10 m, 1.5 m apart
 	d$plot_area <- 60
 	d$yield_part <- "stems"
-	d$yield_moisture <- as.numeric(NA)   # not reported; fresh cane weight
 	d$yield_isfresh <- TRUE
 	# inter-row sprays are recorded on the intercrop. With no intercrop they stay on the cane.
 	alone <- !d$intercropped
@@ -246,7 +244,6 @@ notes <- "
 	di$variety <- NA
 	di$yield <- NA
 	di$yield_part <- NA
-	di$yield_moisture <- NA
 	di$yield_isfresh <- NA
 	di$bored_stalks <- NA
 	di$pest_species <- NA

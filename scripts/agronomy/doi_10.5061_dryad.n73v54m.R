@@ -10,6 +10,10 @@ issues <- "
 	On-farm status is not known for this literature compilation.
 "
 
+notes <- "
+	N_fertilizer applied is not recorded.
+"
+
    uri <- "doi:10.5061/dryad.n73v54m"
    group <- "agronomy"
    ff <- carobiner::get_data(uri, path, group)
@@ -24,8 +28,7 @@ issues <- "
       carob_contributor= "Cedric Ngakou", 
       carob_effort = NA,
       carob_date="2025-06-19",
-      carob_completion=100,
-      notes="N_fertilizer applied is not recorded."
+      carob_completion=100
    )
    
    
@@ -224,7 +227,7 @@ issues <- "
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-   carobiner::write_files(path, meta, d, issues=issues)
+   carobiner::write_files(path, meta, d, issues=issues, notes = notes)
    
 }
 

@@ -1,39 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# 1. 24 restricted Dataverse files (11 IRRI 2014 WS raw workbooks, 1 IRRI 2015 DS workbook, 12 ADN 2012 FP/PRI workbooks,
-#    and the concept note PDF) were not downloaded; ADN 2012 DS/WS therefore only include the RICE-PRE treatment.
-# 2. Yields are missing for: IRRI 2012 DS (blank in Form 1), IRRI 2014 WS (restricted workbooks), PhilRice NE/ADN 2015 WS
-#    ("WS2015 harvest data.gsheet" is only a Google Sheets link), 3 ADN 2015 DS plots, and 2014 DS ADN (9 files report
-#    whole-plot fresh weights of 121-362 kg at 22.33% MC without stating plot area; if 750 m2 as in other ADN seasons,
-#    adjusted yields would be 1.46-4.36 t/ha).
-# 3. Yield / harvest anomalies kept as reported for review:
-#    - 2014 WS PhilRice NE "Famers practice II_1.xlsx": 2nd crop-cut area is entered as 53 (vs 5600 and 5800 g/10 m2),
-#      likely missing two zeros (5300); included as reported.
-#    - 2015 WS IRRI ODK crop cut: primitive yield rep 4 has 674 kg/ha with three identical crop cuts.
-#    - 2015 DS IRRI harvest xlsx: plot 402 harvest moisture is 14.7% vs ~25% for all other plots.
-# 4. Fertilizer rates are missing (NA) for ODK-only seasons (IRRI 2014 WS, IRRI 2015 DS, all 2015 WS), 2014 DS ADN,
-#    2013 WS ADN (except 2 plots), and 2014 WS / 2015 DS ADN (product weights per plot are given without plot area).
-#    Form 1 N/P/K rates follow Philippine oxide convention (N-P2O5-K2O) and are converted to elemental P (/2.29) and K (/1.2051).
-# 5. Date typos corrected from station/season context:
-#    - 2011 WS IRRI (7 .xls files): Form 2 Visit 3/4 dates entered as 2010-09-14/24/28 -> corrected to 2011.
-#    - 2012 DS PhilRice Negros (9 .xls files): CED entered as 2012-12-27 (Visit 1 is 2012-02-09) -> corrected to 2011-12-27.
-#    - 2013 DS PhilRice NE: Form 2 Visit dates "3/115/2013" and "4/116/2013" -> corrected to "2013-03-15" / "2013-04-16".
-#    - 2014 DS PhilRice NE: Form 2 Visit 2/3 dates entered as 2013-03-12 / 2013-04-01 in 2 files -> corrected to 2014.
-#    - 2015 DS PhilRice ADN ("Primitive R1_1.xls"): Form 2 Visit 2 date entered as 2020-04-14 -> corrected to 2015-04-14.
-#    - 2015 WS PhilRice NE ODK: one assessment date "10-Sep-04" -> corrected to "2015-09-10".
-# 6. Duplicate/incomplete ODK submissions remain: 2015 DS IRRI FP rep 2 visit 2 submitted 3 times (PRI/RP rep 2 missing at
-#    visit 2); some 2015 DS visit 3 records dated 2015-04-13 (= visit 4 date); 2015 WS PhilRice NE FP visit 1 has rep 3
-#    twice and no rep 2; 2015 WS rat form IRRI RP rep 1 stratum 3 point 4 has 2025 total tillers (likely typo).
-# 7. Unlabeled ADN 2014 DS / 2014 WS / 2015 DS workbooks ("Farmers Practice R1..3.xls", "Primitive R1..3.xls",
-#    "Rice Pre R1..3.xls") have blank village/field fields; station assigned to PhilRice Agusan (ADN) based on the
-#    chronological station upload sequence (ADN -> IRRI -> NE -> NEG) in the Dataverse manifest. One 2014 WS ADN file
-#    ("Farmers practice R2.xls") was overwritten/absent due to case-insensitive filename collision on download.
-# 8. Weed cover ratings use two documented scales: 0-4 classes in Excel Form 2 and 2014/2015 DS ODK (0=0%, 1=<10%,
-#    2=10-30%, 3=30-60%, 4=>60% per DP18 p. 11) vs % cover class midpoints (0/5/15/45/80) in 2015 WS ODK.
-#    Weed species use free-text scientific/common names in Excel and 2014/2015 DS ODK vs EPPO codes in 2015 WS ODK.
-
 ## NEW VARIABLES
 # fallow_weeks: duration of fallow period prior to rice crop (weeks)
 # lodging: percentage of field area lodged at last visit (%)
@@ -65,25 +32,6 @@
 # pest_species: armyworm, brown planthopper, defoliators, gall midge, golden apple snail, green leafhopper, leafminer, planthoppers, rats, rice black bug, rice bug, rice caseworm, rice grain bug, rice hispa, rice leaffolder, rice whorl maggot, thrips, white leafhopper, whitebacked planthopper, zigzag leafhopper
 # disease: bacterial leaf blight, bacterial leaf streak, bakanae, brown spot, dirty panicle, false smut, leaf blast, leaf scald, leaf smut, narrow brown spot, neck blast, red stripe, rice grassy stunt, rice orange leaf, rice ragged stunt, rice tungro, rice yellow dwarf, sheath rot, yellowing syndrome
 
-## NOTES
-# Multi-season RICE-PRE station experiments (2011 WS - 2015 WS, 9 seasons) at IRRI Los Baños (Laguna) and three PhilRice
-# stations (Central Experiment Station in Nueva Ecija, Agusan del Norte, and Negros Occidental), comparing three management
-# packages: farmers' practice (FP), primitive yield (PRI), and RICE-PRE prescription (RP) in 3-4 replicates.
-# Standardizes ALL downloadable data files: 251 Excel crop-health workbooks (Form 1 management/yield + Form 2 Visit 1-4
-# hill/area/weed/insect assessments), the 2014 DS PhilRice NE ODK workbook (Crop_and_Injuries_Oct_23_2014_03_27.xlsx,
-# which supplies Visits 1 & 4 complementing Excel Visits 2 & 3), 5 ODK CSVs (2014 WS - 2015 WS), and 2015 DS IRRI harvest xlsx.
-# Scales and abbreviations follow bundled "DP18_rev_survey_portfolio.pdf" (Savary & Castilla 2009) and "Crop Health Abbreviation Key.doc".
-# Coordinates use recorded GPS where available (geo_from_source = TRUE) and station coordinates otherwise (geo_from_source = FALSE).
-
-## NOT PROCESSED
-# - Summary Visit 1-4 and Synthesis sheets in the 251 Excel workbooks: redundant formula summaries of Form 1 and Form 2.
-# - Individual crop-cut sub-samples (3 cuts per plot in Form 1, RICE_PRE_Crop_Cut.csv, RICEPRE 2015DS- harvest.xlsx):
-#   averaged to plot-level yield (kg/ha at 14% MC); individual cut weights not stored separately.
-# - Form 1 chemical dose/volume strings (mixed tank-load units) and individual fertilizer/pesticide application dates.
-# - Form 2 free-text "Others [2]" remarks, beneficial insect remarks, and ODK area_pest_others / area_disease_others free text.
-# - Non-data reference documents: DP18_rev_survey_portfolio.pdf, RICE-PRE Generic Protocol.docx, RICE-PRE Prescriptions.doc,
-#   Snail management.doc, Crop Health Abbreviation Key.doc, WS2015 harvest data.gsheet (broken link), Icon (0 bytes).
-
 carob_script <- function(path) {
 
 "
@@ -96,6 +44,42 @@ Bibliography  Serge Savary, Asimina Mila, Laetitia Willocquet, Paul Esker, Odile
 Trials were conducted at IRRI starting in 2011 until current date of upload.
 
 Trials were also conducted in conjunction with PhilRice at their stations,    Nueva Ecjia (NE),  Agusan del Norte (ADN), and  Negros (NEG).
+"
+
+issues <- "
+	1. 24 restricted Dataverse files (11 IRRI 2014 WS raw workbooks, 1 IRRI 2015 DS workbook, 12 ADN 2012 FP/PRI workbooks, and the concept note PDF) were not downloaded; ADN 2012 DS/WS therefore only include the RICE-PRE treatment.
+	2. Yields are missing for: IRRI 2012 DS (blank in Form 1), IRRI 2014 WS (restricted workbooks), PhilRice NE/ADN 2015 WS (\"WS2015 harvest data.gsheet\" is only a Google Sheets link), 3 ADN 2015 DS plots, and 2014 DS ADN (9 files report whole-plot fresh weights of 121-362 kg at 22.33% MC without stating plot area; if 750 m2 as in other ADN seasons, adjusted yields would be 1.46-4.36 t/ha).
+	3. Yield / harvest anomalies kept as reported for review:
+	2014 WS PhilRice NE \"Famers practice II_1.xlsx\": 2nd crop-cut area is entered as 53 (vs 5600 and 5800 g/10 m2), likely missing two zeros (5300); included as reported.
+	2015 WS IRRI ODK crop cut: primitive yield rep 4 has 674 kg/ha with three identical crop cuts.
+	2015 DS IRRI harvest xlsx: plot 402 harvest moisture is 14.7% vs ~25% for all other plots.
+	4. Fertilizer rates are missing (NA) for ODK-only seasons (IRRI 2014 WS, IRRI 2015 DS, all 2015 WS), 2014 DS ADN, 2013 WS ADN (except 2 plots), and 2014 WS / 2015 DS ADN (product weights per plot are given without plot area). Form 1 N/P/K rates follow Philippine oxide convention (N-P2O5-K2O) and are converted to elemental P (/2.29) and K (/1.2051).
+	5. Date typos corrected from station/season context:
+	2011 WS IRRI (7 .xls files): Form 2 Visit 3/4 dates entered as 2010-09-14/24/28 -> corrected to 2011.
+	2012 DS PhilRice Negros (9 .xls files): CED entered as 2012-12-27 (Visit 1 is 2012-02-09) -> corrected to 2011-12-27.
+	2013 DS PhilRice NE: Form 2 Visit dates \"3/115/2013\" and \"4/116/2013\" -> corrected to \"2013-03-15\" / \"2013-04-16\".
+	2014 DS PhilRice NE: Form 2 Visit 2/3 dates entered as 2013-03-12 / 2013-04-01 in 2 files -> corrected to 2014.
+	2015 DS PhilRice ADN (\"Primitive R1_1.xls\"): Form 2 Visit 2 date entered as 2020-04-14 -> corrected to 2015-04-14.
+	2015 WS PhilRice NE ODK: one assessment date \"10-Sep-04\" -> corrected to \"2015-09-10\".
+	6. Duplicate/incomplete ODK submissions remain: 2015 DS IRRI FP rep 2 visit 2 submitted 3 times (PRI/RP rep 2 missing at visit 2); some 2015 DS visit 3 records dated 2015-04-13 (= visit 4 date); 2015 WS PhilRice NE FP visit 1 has rep 3 twice and no rep 2; 2015 WS rat form IRRI RP rep 1 stratum 3 point 4 has 2025 total tillers (likely typo).
+	7. Unlabeled ADN 2014 DS / 2014 WS / 2015 DS workbooks (\"Farmers Practice R1..3.xls\", \"Primitive R1..3.xls\", \"Rice Pre R1..3.xls\") have blank village/field fields; station assigned to PhilRice Agusan (ADN) based on the chronological station upload sequence (ADN -> IRRI -> NE -> NEG) in the Dataverse manifest. One 2014 WS ADN file (\"Farmers practice R2.xls\") was overwritten/absent due to case-insensitive filename collision on download.
+	8. Weed cover ratings use two documented scales: 0-4 classes in Excel Form 2 and 2014/2015 DS ODK (0=0%, 1=<10%, 2=10-30%, 3=30-60%, 4=>60% per DP18 p. 11) vs % cover class midpoints (0/5/15/45/80) in 2015 WS ODK. Weed species use free-text scientific/common names in Excel and 2014/2015 DS ODK vs EPPO codes in 2015 WS ODK.
+"
+
+notes <- "
+	Multi-season RICE-PRE station experiments (2011 WS - 2015 WS, 9 seasons) at IRRI Los Baños (Laguna) and three PhilRice
+	stations (Central Experiment Station in Nueva Ecija, Agusan del Norte, and Negros Occidental), comparing three management
+	packages: farmers' practice (FP), primitive yield (PRI), and RICE-PRE prescription (RP) in 3-4 replicates.
+	Standardizes ALL downloadable data files: 251 Excel crop-health workbooks (Form 1 management/yield + Form 2 Visit 1-4
+	hill/area/weed/insect assessments), the 2014 DS PhilRice NE ODK workbook (Crop_and_Injuries_Oct_23_2014_03_27.xlsx,
+	which supplies Visits 1 & 4 complementing Excel Visits 2 & 3), 5 ODK CSVs (2014 WS - 2015 WS), and 2015 DS IRRI harvest xlsx.
+	Scales and abbreviations follow bundled \"DP18_rev_survey_portfolio.pdf\" (Savary & Castilla 2009) and \"Crop Health Abbreviation Key.doc\".
+	Coordinates use recorded GPS where available (geo_from_source = TRUE) and station coordinates otherwise (geo_from_source = FALSE).
+	Not processed: Summary Visit 1-4 and Synthesis sheets in the 251 Excel workbooks: redundant formula summaries of Form 1 and Form 2.
+	Not processed: Individual crop-cut sub-samples (3 cuts per plot in Form 1, RICE_PRE_Crop_Cut.csv, RICEPRE 2015DS- harvest.xlsx): averaged to plot-level yield (kg/ha at 14% MC); individual cut weights not stored separately.
+	Not processed: Form 1 chemical dose/volume strings (mixed tank-load units) and individual fertilizer/pesticide application dates.
+	Not processed: Form 2 free-text \"Others [2]\" remarks, beneficial insect remarks, and ODK area_pest_others / area_disease_others free text.
+	Not processed: Non-data reference documents: DP18_rev_survey_portfolio.pdf, RICE-PRE Generic Protocol.docx, RICE-PRE Prescriptions.doc, Snail management.doc, Crop Health Abbreviation Key.doc, WS2015 harvest data.gsheet (broken link), Icon (0 bytes).
 "
 
 	uri <- "doi:10.7910/DVN/VZP5CG"
@@ -113,8 +97,7 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	bn <- basename(ff)
@@ -1487,5 +1470,5 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 	d$station <- NULL
 	d$year <- NULL
 
-	carobiner::write_files(path, meta, d, long=dd)
+	carobiner::write_files(path, meta, d, long=dd, issues = issues, notes = notes)
 }

@@ -1,12 +1,14 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
   
 "The AFSIS project aimed to establish an  Africa Soil Information system. Data was collected in sentinel sites across sub-Saharan Africa using the Land Degradation Surveillance framework and included also multi-location diagnostic trials in selected sentinel sites to determine nutrient limitations and response to improved soil management practices (soil amendments)"
   
 notes <- "
-	NOT PROCESSED
-	koloko_dt2009_plant.csv (plant-level measurements) not processed.
+	Mapped raw numeric Season 1 to 'first'.
+	Irrigation status, yield moisture, and yield_isfresh are not reported in the dataset.
+	Not processed: koloko_dt2009_plant.csv (plant-level measurements).
 "
 
 	uri <- "doi:10.25502/20180814/1154/HJ"
@@ -85,24 +87,20 @@ notes <- "
 	# fix yield unit
 	d$yield <- d$yield*1000
 	d$fwy_residue <- d$fwy_residue*1000
-		# data type
-	d$season <- as.character(d$season)
+	# data type
+	d$season <- ifelse(d$season == 1, "first", as.character(d$season))
 	# change date format
 	d$planting_date <- format(as.Date(d$planting_date, format = "%m/%d/%Y"), "%Y-%m-%d")
-	
+
 	d$harvest_date <- format(as.Date(d$harvest_date, format = "%m/%d/%Y"), "%Y-%m-%d")
-	# fill whitespace in observation 
-	d[d==""] <- NA
+	# fill whitespace in observation
+	d[d == ""] <- NA
 	d$yield_part <- "grain"
 	d <- d[!is.na(d$yield), ]
-	
+
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
-	d$irrigated <- NA
 	d$geo_from_source <- TRUE
-	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
 	carobiner::write_files(meta, d, path=path, notes=notes)
 }

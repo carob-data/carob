@@ -9,18 +9,17 @@ Results of a 7-Year Conservation Agriculture Experiment at the San Miguel Tlacam
 Rainfed maize production in southern Mexico is constrained by climate variability and soil fertility limitations. This dataset contains seven years of data from a long-term field experiment conducted at the San Miguel Tlacamama Research Platform, Oaxaca, Mexico, evaluating the effects of crop diversification (maize monoculture vs. maize–cowpea intercropping), stubble management (remove vs. keep), and fertilization (organic vs. organic–mineral fertilization).
 "
 
-	issues <- "
+issues <- "
 	Raw Fert_N/P/K list 51-12-15 on organic-only (OF) rows too, contradicting Legend; set to 0 on OF per Legend and abstract.
 "
 
-	notes <- "
+notes <- "
 	Seven-year CA trial (2017-2023) at San Miguel Tlacamama, Oaxaca: maize vs maize-cowpea intercrop x stubble x organic/mineral fertilization.
 	Coordinates parsed from DMS (west longitude negated); \"Bean\" rows mapped to cowpea; Yield_moist (14% maize, 12% cowpea) -> yield, Yield_dry -> yield_dry.
 	Zero tillage -> land_prep_method = \"none\"; rainfed -> irrigated = FALSE; plant heights < 10 m converted to cm (typo \"3.09.8\" -> 309.8 cm).
-	NOT PROCESSED
-	Soil data (24 plots) and Grain Quality Data (12 samples): no sampling/harvest year to link to main seasons.
-	Yearly operations sheets (2017-2023): qualitative activity logs.
-	Cost, Price, Gross, Profit (ambiguous \"$/ha\" currency); Flower_days (flowering-to-maturity interval); unstandardizable Count, Row_dist, Intrarow; empty Precip, Irrig.
+	Not processed: Soil data (24 plots) and Grain Quality Data (12 samples): no sampling/harvest year to link to main seasons.
+	Not processed: Yearly operations sheets (2017-2023): qualitative activity logs.
+	Not processed: Cost, Price, Gross, Profit (ambiguous \"$/ha\" currency); Flower_days (flowering-to-maturity interval); unstandardizable Count, Row_dist, Intrarow; empty Precip, Irrig.
 "
 
 	uri <- "doi:10.71682/10549438"
@@ -38,8 +37,7 @@ Rainfed maize production in southern Mexico is constrained by climate variabilit
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 80,
-		carob_effort = 0
+		carob_completion = 80
 	)
 
 	dms <- function(x) {

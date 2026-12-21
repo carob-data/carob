@@ -1,16 +1,23 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
 
 "Under CSISA Phase II, Nutrient Omission Plot Technique (NOPT) trials were conducted in eight districts of Bihar, ten districts of Uttar Pradesh and ten districts of Odisha. Partner institutions include Bihar Agriculture University (BAU), Banaras Hindu University (BHU), Orissa University of Agriculture and Technology (OUAT), Central Rice Research Institute (CRRI), Odisha."
 
+
 issues <- "
 	Rows with missing yield are dropped.
-	Zn_fertilizer multiplies ZNSO4 by 0.15 without a cited basis; B_fertilizer unit conversion is unverified.
+	Zn_fertilizer multiplies ZNSO4 by 0.15 without a cited hydrate basis (ZnSO4.7H2O is 21% Zn, ZnSO4.H2O is 33% Zn).
+	BH109 harvest_date (2013-08-16, 12 days after transplanting) is a likely month typo; set to NA.
 "
 
 notes <- "
-	Missing B_fertilizer values are not reported and left NA.
+	Non-+B omission plots did not receive boron; B_fertilizer is set to 0 for those treatments and uses reported Total Boron (kg/ha) in +B wheat plots.
+	Wheat yields are reported at 13.5% moisture per codebook; rice yield moisture is unreported (NA).
+	Rice previous crop (PRCP) and land preparation (LPRP), and wheat climate stress (STRS), were combined with wheat PCRP and rice CSTR.
+	Pump entries in IRRS (diesel pump, electric pump) were mapped to irrigation_lifting with irrigation_source = unknown.
+	Sites OD122 and OD131 had missing latitude and were assigned the Mayurbhanj district HQ coordinates (geo_from_source = FALSE).
 "
 
 	uri <- "hdl:11529/10911"
@@ -34,6 +41,9 @@ notes <- "
 
 	r1 <- read.csv(f1, check.names=FALSE)
 	r2 <- read.csv(f2, check.names=FALSE)
+	# Rice uses PRCP for previous crop (codebook calls it PCRP); wheat uses STRS for climate stress (rice uses CSTR)
+	names(r1)[names(r1) == "PRCP"] <- "PCRP"
+	names(r2)[names(r2) == "STRS"] <- "CSTR"
 	r <- carobiner::bindr(r1, r2)
 
 	id1 <- c('UP038','UP037','BH013','OD130','BH012','UP058','UP041','UP040','BH010','BH014','UP047','UP083','OD127','UP035','BH011','OD124','UP039','OD128','BH058','OD129','OD207','UP082','UP080','OD122','UP036','OD118','UP053','OD155','BH052','UP055','OD120','BH015','BH057','OD114','OD195','OD195','OD189','OD189','OD123','UP069','OD147','OD192','OD131','UP076','UP056','OD190','OD202','UP072','UP079','BH028','BH056','OD113','OD201','OD201','OD205','OD205','BH059','UP049','BH055','UP050','UP073','OD204','UP070','UP066','UP062','UP059','OD016','UP057','OD126','BH051','UP064','UP077','OD125','UP067','OD151','UP075', 'BH054','UP068','OD145','OD103','BH114','OD116','OD059','OD206','UP029','UP060','OD053','OD117','UP052','UP027','UP074','OD198','UP046','BH053','OD171','UP033','UP026','UP084','UP086','UP061','BH023','OD054','OD119','UP071','UP063','OD058','OD229','OD055','OD115','BH024','UP030','UP051','UP088','OD021','BH115','BH116','BH111','UP043','OD153','BH030','UP065','OD019','UP032','OD061','OD224','BH009','BH005','BH027','UP048','OD203','UP042','OD144','OD146','BH018','OD230','OD236','OD056','OD149','OD149','OD036','OD036','UP054','OD228','OD154','OD154','OD138','OD138','OD226','BH036','UP028','UP034','OD170','BH050','OD225','UP087','UP085','OD223','OD152','OD111','BH022','OD232','OD227','OD235','OD141','OD141','OD012','OD012','OD057','OD157','UP045','OD231','OD196','OD197','BH029','OD222','OD051','OD233','OD135','OD200','OD200','OD191','OD191','BH021','BH035','UP025','OD199','OD199','OD199','OD139','OD139','OD139','OD042','OD042','OD042','BH049','OD060','OD025','OD234','BH032','OD136','BH002','UP044','UP031','OD046','OD067','OD211','OD050','OD052','OD142','BH045','OD049','OD049','OD188','OD188','OD150','OD134','OD035','OD238','OD048','BH020','BH025','OD089','OD194','OD194','OD217','OD217','OD112','UP081','OD047','OD239','UP007','BH017','OD121','OD156','OD045','OD092','BH039','OD245','OD133','OD137','OD086','OD041','OD015','OD005','OD026','OD085','OD148','OD091','OD044','BH041','UP002','OD084','OD158','OD143','OD132','BH038','OD237','OD140','OD090','BH047','OD244','BH026','BH043','OD013','OD034','OD066','OD043','OD252','OD087','BH007','OD040','OD088','OD022','OD218','OD242','BH016','OD063','OD065','BH033','OD101','OD033','OD033','OD193','OD193','OD240','OD029','BH040','UP078','BH044','BH019','OD062','OD162','BH055','BH001','OD068','BH006','BH095','BH096','BH051','OD093','OD069','OD032','OD094','OD024','OD071','OD017','UP008','OD215','OD081','BH054','BH058','BH057','BH028','BH034','OD159','OD020','BH008','OD220','OD220','OD214','OD214','OD095','BH046','UP004','OD010','BH099','BH056','BH052','OD208','BH037','OD246','OD038','OD009','BH042','OD064','OD172','BH048','OD241','OD166','BH109','BH059','OD212','UP003','OD070','OD007','OD096','OD030','OD098','OD253','OD037','OD097','OD011','OD099','BH004','UP006','UP005','OD219','OD219','OD023','OD023','OD082','OD004','OD083','OD247','UP019','OD163','OD002','BH031','UP014','UP018','OD031','BH003','UP001','OD221','OD106','OD243','BH100','UP020','OD080','OD014','OD169','UP015','UP010','UP017','OD027','OD107','OD168','OD209','OD182','UP023','OD008','OD100','OD001','OD102','OD104','OD003','UP021','UP011','OD006','UP024','OD167','UP012','OD018','OD075','UP016','OD105','OD073','OD210','OD254','OD249','UP022','OD180','UP009','OD039','BH085','OD164','BH079','OD165','OD216','OD109','OD213','BH053','OD074','OD028','OD177','OD183','OD183','OD181','OD181','BH074','OD250')
@@ -286,6 +296,24 @@ notes <- "
 	d$geo_from_source <- FALSE 
   
 	d[d==""] <- NA
+
+	# Standardize previous_crop
+	d$previous_crop <- carobiner::replace_values(d$previous_crop,
+		c("fallow", "green gram", "moongbean", "ground nut", "pulses"),
+		c("none", "mung bean", "mung bean", "groundnut", "pulse")
+	)
+
+	# Standardize irrigation_source and extract pump types into irrigation_lifting
+	d$irrigation_lifting <- NA_character_
+	d$irrigation_lifting[d$irrigation_source == "diesel pump"] <- "diesel pump"
+	d$irrigation_lifting[d$irrigation_source %in% c("electric pump", "electric tubewell")] <- "electric pump"
+	d$irrigation_source <- carobiner::replace_values(d$irrigation_source,
+		c("bore well", "tubewell", "electric tubewell", "canal & tube well", "canal & tubewell",
+		  "tubewell & stored water", "rain", "diesel pump", "electric pump", "lift irrigation"),
+		c("groundwater", "groundwater", "groundwater", "canal;groundwater", "canal;groundwater",
+		  "groundwater;pond", "none", "unknown", "unknown", "unknown")
+	)
+
 	adm1 <- substr(r$SiteID, 1, 2)
 	adm1 <- gsub("UP", "Uttar Pradesh", adm1)
 	adm1 <- gsub("BH", "Bihar", adm1)
@@ -300,14 +328,24 @@ notes <- "
 	# Continuous flooding and rainfed are regimes, not a count of irrigations.
 	irn[!is.na(irn) & !grepl("^\\d+$", irn)] <- NA
 	d$irrigation_number <- as.integer(irn)
-	d$land_prep_method[d$crop=="wheat"] <- r$ESTM[d$crop=="wheat"]
+
+	d$land_prep_method <- NA_character_
+	d$land_prep_method[d$crop == "wheat"] <- r$ESTM[d$crop == "wheat"]
+	d$land_prep_method[d$crop == "rice"] <- trimws(r$LPRP[d$crop == "rice"])
+	d$land_prep_method[d$land_prep_method == ""] <- NA
 	d$land_prep_method[d$land_prep_method == "ZeroTill"] <- "none"
 	d$land_prep_method <- gsub("reduced till", "reduced tillage", tolower(d$land_prep_method))
 	d$land_prep_method <- gsub(" till$", "", d$land_prep_method)
+	d$land_prep_method[d$land_prep_method == "nonpuddled"] <- "not puddled"
 
-	d$transplanting_method[d$crop=="rice"] <- r$ESTM[d$crop=="rice"]
-	d$transplanting_method[	d$transplanting_method == "" ] <- NA
-	d$transplanting_method <- gsub(" rice| transplanting", "", tolower(d$transplanting_method))
+	d$transplanting_method <- NA_character_
+	d$transplanting_method[d$crop == "rice"] <- trimws(r$ESTM[d$crop == "rice"])
+	d$transplanting_method[d$transplanting_method == ""] <- NA
+	# "Mechanical transplanting Nonpuddled" encodes both mechanized transplanting and not puddled land prep
+	i_np <- !is.na(d$transplanting_method) & grepl("nonpuddled", d$transplanting_method, ignore.case = TRUE)
+	d$land_prep_method[i_np & is.na(d$land_prep_method)] <- "not puddled"
+	d$transplanting_method <- gsub(" nonpuddled", "", tolower(d$transplanting_method))
+	d$transplanting_method <- gsub(" rice| transplanting", "", d$transplanting_method)
 	d$transplanting_method <- gsub("mechanical", "mechanized", d$transplanting_method)
 	d$transplanting_method <- gsub("direct seeded", "none", d$transplanting_method)
 	
@@ -317,6 +355,8 @@ notes <- "
 	for (v in c("planting_date", "transplanting_date", "harvest_date")) {
 		d[[v]] <- as.character(as.Date(d[[v]], "%m/%d/%y"))
 	}
+	# BH109 harvest date (2013-08-16) is only 12 days after transplanting (likely month typo)
+	d$harvest_date[d$trial_id == "BH109" & d$crop == "rice"] <- NA
 
 	getM <- function(v) {
 		x <- r[, c(colnames(r)[grep(v, colnames(r))])]
@@ -336,6 +376,8 @@ notes <- "
 	colnames(b) <- gsub("\\.$", "", colnames(b))
 	colnames(b)[6] <- "B"
 	nut <- rbind(n, p, k, z, kk, zz)
+	# Non-+B omission plots did not receive boron
+	nut$B <- 0
 	nut <- carobiner::bindr(nut, b)
 	nut <- data.frame(
 		id = nut$id,
@@ -343,7 +385,7 @@ notes <- "
 		P_fertilizer = nut$P2O5 / 2.29,
 		K_fertilizer = nut$K2O / 1.2051,
 		Zn_fertilizer = nut$ZNSO4 * 0.15,
-		# B_fertilizer <- nut$B / ??
+		# Codebook specifies Total Boron in kg/ha
 		B_fertilizer = nut$B,
 		yield = nut$YLD * 1000
 	)
@@ -351,30 +393,31 @@ notes <- "
 	d <- cbind(d[nut$id, ], nut[,-1])
 	d <- d[!is.na(d$yield), ]
 
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	# Wheat codebook specifies yield at 13.5% moisture; rice moisture is unreported
+	d$yield_moisture <- ifelse(d$crop == "wheat", 13.5, NA_real_)
   
-	# District HQ town coordinates (GeoNames) for sites without coordinates
-	d$latitude[d$adm2 == "Bhojpur" & is.na(d$longitude)] <- 25.5563         # https://www.geonames.org/1278483/arrah.html
-	d$longitude[d$adm2 == "Bhojpur" & is.na(d$longitude)] <- 84.6633
-	d$latitude[d$adm2 == "Bhagalpur" & is.na(d$longitude)] <- 25.2445       # https://www.geonames.org/1276300/bhagalpur.html
-	d$longitude[d$adm2 == "Bhagalpur" & is.na(d$longitude)] <- 86.9718
-	d$latitude[d$adm2 == "Rohtas" & is.na(d$longitude)] <- 24.9494          # https://www.geonames.org/1257086/sasaram.html
-	d$longitude[d$adm2 == "Rohtas" & is.na(d$longitude)] <- 84.0164
-	d$latitude[d$adm2 == "Bhadrak" & is.na(d$longitude)] <- 21.0545         # https://www.geonames.org/1276325/bhadrak.html
-	d$longitude[d$adm2 == "Bhadrak" & is.na(d$longitude)] <- 86.5156
-	d$latitude[d$adm2 == "Dhenkanal" & is.na(d$longitude)] <- 20.6574       # https://www.geonames.org/1272780/dhenkanal.html
-	d$longitude[d$adm2 == "Dhenkanal" & is.na(d$longitude)] <- 85.5969
-	d$latitude[d$adm2 == "Kendrapara" & is.na(d$longitude)] <- 20.5017      # https://www.geonames.org/1267283/kendraparha.html
-	d$longitude[d$adm2 == "Kendrapara" & is.na(d$longitude)] <- 86.4223
-	d$latitude[d$adm2 == "Mayurbhanj" & is.na(d$longitude)] <- 21.9346      # https://www.geonames.org/1276942/baripada.html
-	d$longitude[d$adm2 == "Mayurbhanj" & is.na(d$longitude)] <- 86.7285
-	d$latitude[d$adm2 == "Sambalpur" & is.na(d$longitude)] <- 21.4653       # https://www.geonames.org/1257542/sambalpur.html
-	d$longitude[d$adm2 == "Sambalpur" & is.na(d$longitude)] <- 83.9757
+	# District HQ town coordinates (GeoNames) for sites without complete coordinates
+	miss <- is.na(d$longitude) | is.na(d$latitude)
+	d$latitude[d$adm2 == "Bhojpur" & miss] <- 25.5563         # https://www.geonames.org/1278483/arrah.html
+	d$longitude[d$adm2 == "Bhojpur" & miss] <- 84.6633
+	d$latitude[d$adm2 == "Bhagalpur" & miss] <- 25.2445       # https://www.geonames.org/1276300/bhagalpur.html
+	d$longitude[d$adm2 == "Bhagalpur" & miss] <- 86.9718
+	d$latitude[d$adm2 == "Rohtas" & miss] <- 24.9494          # https://www.geonames.org/1257086/sasaram.html
+	d$longitude[d$adm2 == "Rohtas" & miss] <- 84.0164
+	d$latitude[d$adm2 == "Bhadrak" & miss] <- 21.0545         # https://www.geonames.org/1276325/bhadrak.html
+	d$longitude[d$adm2 == "Bhadrak" & miss] <- 86.5156
+	d$latitude[d$adm2 == "Dhenkanal" & miss] <- 20.6574       # https://www.geonames.org/1272780/dhenkanal.html
+	d$longitude[d$adm2 == "Dhenkanal" & miss] <- 85.5969
+	d$latitude[d$adm2 == "Kendrapara" & miss] <- 20.5017      # https://www.geonames.org/1267283/kendraparha.html
+	d$longitude[d$adm2 == "Kendrapara" & miss] <- 86.4223
+	d$latitude[d$adm2 == "Mayurbhanj" & miss] <- 21.9346      # https://www.geonames.org/1276942/baripada.html
+	d$longitude[d$adm2 == "Mayurbhanj" & miss] <- 86.7285
+	d$latitude[d$adm2 == "Sambalpur" & miss] <- 21.4653       # https://www.geonames.org/1257542/sambalpur.html
+	d$longitude[d$adm2 == "Sambalpur" & miss] <- 83.9757
 	# Sites with only adm1: state centroid (GeoNames ADM1), very approximate
-	i <- d$adm1 == "Bihar" & is.na(d$adm2) & is.na(d$longitude)
+	i <- d$adm1 == "Bihar" & is.na(d$adm2) & miss
 	d$longitude[i] <- 85.75; d$latitude[i] <- 25.75                         # https://www.geonames.org/1275715/state-of-bihar.html
-	i <- d$adm1 == "Uttar Pradesh" & is.na(d$adm2) & is.na(d$longitude)
+	i <- d$adm1 == "Uttar Pradesh" & is.na(d$adm2) & miss
 	d$longitude[i] <- 80.75; d$latitude[i] <- 27.25                         # https://www.geonames.org/1253626/uttar-pradesh.html
 	
 	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)

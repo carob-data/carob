@@ -2,7 +2,7 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# irrigation_regime_: W1 optimal irrigation or W2 drought stress, from the irrigation file
+# irrigation_regime: W1 optimal irrigation or W2 drought stress, from the irrigation file
 
 carob_script <- function(path) {
 
@@ -12,6 +12,12 @@ Agronomic dataset on potato growth and yield in the Netherlands
 Data was collected at two field locations in the Netherlands: on the clayey soils in Lelystad and the sandy soils of Vredepeel during 2019 and 2020. The original aim of this dataset was to calibrate and evaluate crop growth models for estimating potential, water-limited and nitrogen-limited yield levels for modern potato cultivars. Therefore, treatments include different cultivars, irrigation regimes, nitrogen fertilization and light interception. During the two seasons extensive data was collected either passively, via non-destructive or via destructive measurements. Passive measurements consisted of weather and soil moisture data and were taken continuously throughout the season. Non-destructive data was collected on photosynthesis, reflection / light intensity, SPAD chlorophyll values, plant height, crop phenology and groundwater level roughly every other week throughout the seasons. Destructive measurements were taken on biomass (leaves, stems and tubers), leaf area, NPK content (leaves) and the number of tubers between five and seven times per season. Additionally, during the final harvest data was collected on the tuber size distribution, marketability and NPK content of the tubers.
 "
 
+
+notes <- "
+	Switched tissue N, P, K from digest-extract ppm columns to tissue percentage columns (leaves_%_* and tubers_%_*, * 10 -> mg/g); set zero readings where NPK_leaves_DW == 0 (no live leaf sample) to NA.
+	Weather ETo reaches 10.3 mm/day on hot summer days (slightly above terminag's 10 mm/day bound); kept as reported.
+	Not processed: Groundwaterlevel.xlsx, Penetrologger.xlsx, Photosynthesis.xlsx, Reflection.xlsx, Waterpotential.xlsx.
+"
 
 	uri <- "doi:10.7910/DVN/1LC6W7"
 	group <- "agronomy"
@@ -25,11 +31,10 @@ Data was collected at two field locations in the Netherlands: on the clayey soil
 		carob_date = "2025-12-17",
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "N_fertilizer;variety;irrigation_regime_",
+		treatment_vars = "N_fertilizer;variety;irrigation_regime",
 		response_vars = "yield;dmy_roots;fwy_roots;dmy_storage;fwy_storage", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 70,	
-		notes = "We process only files with useful information for carob"
+		carob_completion = 70	
 	)
 	
 
@@ -95,12 +100,13 @@ Data was collected at two field locations in the Netherlands: on the clayey soil
 		                ifelse(grepl("N2", r3b$Nitrogen) & !grepl("Premiere", r3b$Cultivar), 265, 0)))) ,
 		irrigated = r3b$Irrigation,
 		treatment = r3b$Treatment,
-		leaf_N = r3b$leaves_ppm_N, # values are already on the mg/g scale; do not divide by 1000
-		leaf_P = r3b$leaves_ppm_P/1000,
-		leaf_K = r3b$leaves_ppm_K/1000,
-		tuber_N = r3b$tubers_ppm_N/1000,
-		tuber_P = r3b$tubers_ppm_P/1000,
-		tuber_K = r3b$tubers_ppm_K/1000
+		# use tissue percentage columns (% * 10 -> mg/g); zero values where NPK_leaves_DW == 0 are missing samples
+		leaf_N = ifelse(!is.na(r3b$NPK_leaves_DW) & r3b$NPK_leaves_DW == 0, NA_real_, as.numeric(r3b$`leaves_%_N-tot.`) * 10),
+		leaf_P = ifelse(!is.na(r3b$NPK_leaves_DW) & r3b$NPK_leaves_DW == 0, NA_real_, as.numeric(r3b$`leaves_%_P-tot.`) * 10),
+		leaf_K = ifelse(!is.na(r3b$NPK_leaves_DW) & r3b$NPK_leaves_DW == 0, NA_real_, as.numeric(r3b$`leaves_%_K-tot.`) * 10),
+		tuber_N = as.numeric(r3b$`tubers_%_N-tot.`) * 10,
+		tuber_P = as.numeric(r3b$`tubers_%_P-tot.`) * 10,
+		tuber_K = as.numeric(r3b$`tubers_%_K-tot.`) * 10
 	)
 
 ## process yield data
@@ -151,8 +157,8 @@ Data was collected at two field locations in the Netherlands: on the clayey soil
 	d$K_fertilizer <- 275/1.2051
 	d$Mg_fertilizer <- ifelse(grepl("Lelystad", d$location), 60, NA ) 
 	
-	d$irrigation_regime_ <- c("W1" = "optimal", "W2" = "drought stress")[as.character(d$irrigated)]
-	d$irrigated <- ifelse(is.na(d$irrigation_regime_), NA, TRUE)
+	d$irrigation_regime <- c("W1" = "optimal", "W2" = "drought stress")[as.character(d$irrigated)]
+	d$irrigated <- ifelse(is.na(d$irrigation_regime), NA, TRUE)
 	d$longitude <- ifelse(grepl("Vredepeel", d$location),  5.8584, 5.55)
 	d$latitude <- ifelse(grepl("Vredepeel", d$location),  51.5431, 52.54)
 	d$country <- "Netherlands"
@@ -210,7 +216,7 @@ Data was collected at two field locations in the Netherlands: on the clayey soil
 	dw$date <- as.character(as.Date(as.numeric(dw$date), "1899-12-30"))
 	
    
-	carobiner::write_files(path, meta, d, wth = dw)
+	carobiner::write_files(path, meta, d, wth = dw, notes = notes)
 }
 
 

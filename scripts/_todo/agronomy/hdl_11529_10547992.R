@@ -13,12 +13,11 @@ carob_script <- function(path) {
 Farmer participatory on-farm trials with CA technologies comparing with farmers' practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory cropping systems trials were conducted comparing to exiting systems and to find out suitable and more profitable cropping systems, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers.
 "
 
-	notes <- "
+notes <- "
 	On-farm SRFSI alternative cropping-system rabi trials in Rajshahi, Bangladesh (2014-15); Rajshahi centroid (24.374, 88.604) assigned (geo_from_source = FALSE).
 	Air-dry grain yield t/ha x 1000 -> kg/ha (yield_isfresh = FALSE); P2O5 / 2.29 -> elemental P; K, S, Zn, and B columns already elemental.
 	On-farm plot_area up to 400 m2 (above terminag valid_max 350) kept as recorded; repeated site-treatment rows kept via sequence index and exact duplicates dropped.
-	NOT PROCESSED
-	Irrigation, ponding, weeds, pesticides, biomass, soil analysis, prices, fertilizer product names, farmer names, and daily rainfall sheets.
+	Not processed: Irrigation, ponding, weeds, pesticides, biomass, soil analysis, prices, fertilizer product names, farmer names, and daily rainfall sheets.
 "
 
 	uri <- "hdl:11529/10547992"
@@ -36,8 +35,7 @@ Farmer participatory on-farm trials with CA technologies comparing with farmers'
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 60,
-		carob_effort = 0
+		carob_completion = 60
 	)
 
 	as_date <- function(x) {

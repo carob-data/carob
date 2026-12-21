@@ -15,18 +15,16 @@ Data on exploring plant growth-promotion actinomycetes from vermicompost and rhi
 A total of 89 actinomycetes were screened for their antago-nistic activity against S. rolfsii, M. phaseolina (three strains viz.MP-6, MP-24 and MP-115) and FOC by dual culture assay asper the protocols on glucose casamino acid yeast extract agar plates. The culture filtrates of the promising isolates, based on the dual culture assay, were extracted by partitioning against ethyl acetate and the resultant organic and aqueous fractions were evaporated on a rotary evaporator and collected in a minimal volume of methanol. Both the fractions were evaluated for their antagonistic potential against the three fungal pathogens of Chickpea (M. phaseolina, FOC and S. rolfsii). For this, a fungal disc of 6 mm diameter was bored and kept at center of the potato dextrose agar plate amended with either organic or aqueous fractions.  The selected actinomycetes were evaluated for PGP potential on chickpea under on station field conditions in 2013–14 post-rainy season at Chickpea variety ICCV 2 was used for this trial. The actinomycete cultures were grown in SCB at 28 ± 2◦C for 5 days. Chickpea seeds were treated with the actinomycete cultures (108CFU per mL) for 50 min and sown. At 60 DAS, the nodule number, stem weight, pod number, pod weight, leaf weight and leaf area were noted and compared with un-inoculated control. The crop was harvested manually, stover yield, grain yield and total dry matter were noted.          Experiment location on Google Map
 "
 
-	issues <- "
+issues <- "
 	Confirm seed_weight (194-204 mapped as 1000-seed weight in g vs docx label g/plant) and soil_N_total (650-790 ppm).
 "
 
-	notes <- "
+notes <- "
 	Chickpea (ICCV 2) trial of 4 actinomycete inoculants plus control at ICRISAT BP-13B, Patancheru (2013-14 post-rainy season).
 	Assigned ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m).
 	Grain, stover, and total dry matter converted t/ha -> kg/ha (dry basis, yield_moisture = 0); 60 and 100 DAS rhizosphere 0-15 cm soil stored in long.
-	MISSING
-	N_fertilizer, P_fertilizer, K_fertilizer, irrigated, design, harvest_date, plot_area (4 m x 3 ridges), plant_density.
-	NOT PROCESSED
-	In vitro antagonist/enzyme workbooks; metadata docx files; 60 DAS per-plant leaf and shoot weights (no plant_density to convert to kg/ha).
+	Missing: N_fertilizer, P_fertilizer, K_fertilizer, irrigated, design, harvest_date, plot_area (4 m x 3 ridges), plant_density.
+	Not processed: In vitro antagonist/enzyme workbooks; metadata docx files; 60 DAS per-plant leaf and shoot weights (no plant_density to convert to kg/ha).
 "
 
 	uri <- "doi:10.21421/D2/GJF2XR"
@@ -41,12 +39,10 @@ A total of 89 actinomycetes were screened for their antago-nistic activity again
 		data_type = "experiment",
 		treatment_vars = "seed_treatment",
 		response_vars = "yield;dmy_residue;dmy_total;plant_height;seed_weight",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f <- ff[basename(ff) == "Effect of the four actinomycetes on agronomic performance.xlsx"]

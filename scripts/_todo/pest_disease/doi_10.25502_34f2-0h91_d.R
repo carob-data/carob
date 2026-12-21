@@ -1,11 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Exact trial station (e.g. Chambezi/Bagamoyo vs Dar es Salaam) and planting/harvest dates, variety, spacing need confirmation from Issa et al. (2025, doi:10.1111/jen.70046).
-# 2023 Month is coded 1-6 without "MAP"; treated as months_after_planting matching 2024 ("1MAP"-"6MAP") — confirm from the paper.
-# Root_weight is fresh g/plant with no plant spacing, so it cannot yet be converted to yield (kg/ha).
-
 ## NEW VARIABLES
 # trial_year: trial year (2023 or 2024)
 # plant_number: individual plant number (1-12) within each block x treatment plot
@@ -14,25 +9,27 @@
 # months_after_planting: observation time in months after planting (1-6) in the long table
 # insect_stage: whitefly life stage (adult or nymph) in the long table
 
-## MISSING
-# yield, yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer, irrigated, planting_date, harvest_date
-
-## NOTES
-# Two-year cassava whitefly (Bemisia tabaci) management trials (2023–2024; 4 blocks, 12 plants/plot) evaluating neem oil foliar sprays and Mandiplus cutting dip (Issa et al. 2025, doi:10.1111/jen.70046).
-# In 2024-whitefly-virus.csv, Block and Treatment headers are swapped relative to the other three files; corrected here.
-# All 384 plants preserved in d with per-plant root harvest data; long dd holds monthly adult/nymph counts and 1-5 CMD/CBSD severity scores.
-# Georeferenced to Dar es Salaam (data dictionary coverage); CKAN country-centroid coverage not used.
-
-## NOT PROCESSED
-# data_dictionary.csv: column documentation only.
-
-
 carob_script <- function(path) {
 
 "
 Efficacy of botanical oils and cutting dipping in insecticides for control of cassava Bemisia tabaci whitefly
 
 The project evaluated efficacy of crude formulation of neem oil, commercial neem oil in combination with cutting dipping in insecticides solutions for control of whiteflies in cassava.
+"
+
+issues <- "
+	Exact trial station (e.g. Chambezi/Bagamoyo vs Dar es Salaam) and planting/harvest dates, variety, spacing need confirmation from Issa et al. (2025, doi:10.1111/jen.70046).
+	2023 Month is coded 1-6 without \"MAP\"; treated as months_after_planting matching 2024 (\"1MAP\"-\"6MAP\") — confirm from the paper.
+	Root_weight is fresh g/plant with no plant spacing, so it cannot yet be converted to yield (kg/ha).
+"
+
+notes <- "
+	Missing: yield, yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer, irrigated, planting_date, harvest_date
+	Two-year cassava whitefly (Bemisia tabaci) management trials (2023–2024; 4 blocks, 12 plants/plot) evaluating neem oil foliar sprays and Mandiplus cutting dip (Issa et al. 2025, doi:10.1111/jen.70046).
+	In 2024-whitefly-virus.csv, Block and Treatment headers are swapped relative to the other three files; corrected here.
+	All 384 plants preserved in d with per-plant root harvest data; long dd holds monthly adult/nymph counts and 1-5 CMD/CBSD severity scores.
+	Georeferenced to Dar es Salaam (data dictionary coverage); CKAN country-centroid coverage not used.
+	Not processed: data_dictionary.csv: column documentation only.
 "
 
 	uri <- "doi:10.25502/34f2-0h91/d"
@@ -50,8 +47,7 @@ The project evaluated efficacy of crude formulation of neem oil, commercial neem
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f1 <- ff[basename(ff) == "2023-whitefly-virus.csv"]
@@ -173,5 +169,5 @@ The project evaluated efficacy of crude formulation of neem oil, commercial neem
 	# 2024 whitefly file has Block and Treatment headers swapped
 	dd <- rbind(make_long(r1, 2023, swapped=FALSE), make_long(r3, 2024, swapped=TRUE))
 
-	carobiner::write_files(path, meta, d, long=dd)
+	carobiner::write_files(path, meta, d, long=dd, issues = issues, notes = notes)
 }

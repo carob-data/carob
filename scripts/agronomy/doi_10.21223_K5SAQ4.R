@@ -9,8 +9,12 @@ Dataset for: Innovations to improve on farm seed quality in potato production sy
 Farmer managed on-farm trials, with 8 sites, each site is a replication"
 
 issues <- "
-	1 whats left is to add the season
 	Keringet-Sabtet and Keringet-Pompo had the same point and the data file has no coordinates, so those two points were removed. The remaining points are not from the file.
+"
+
+notes <- "
+	Percent damage columns are kept as disease incidence in long format.
+	Per-site planting dates in 4095_05_Layout-and-Replications.xlsx do not specify which season they correspond to, so planting_date, harvest_date, yield_moisture, and fertilizer rates are omitted.
 "
 
 	uri <- "doi:10.21223/K5SAQ4"
@@ -25,7 +29,6 @@ issues <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "seed_source",
 		response_vars = "yield", 
-		notes = "Percent damage columns are kept as disease incidence. Per-site planting dates are commented out, so planting_date stays NA.",
 		carob_contributor = "Blessing Dzuda",
 		carob_date = "2026-08-27",
 		carob_completion = 90,	
@@ -46,8 +49,6 @@ issues <- "
     trial_id = paste(r$Site, gsub("Season ", "S", r$Season), sep = "_"),
 	  yield = r$`Yield_t/ha`*1000,
 	  yield_part ="tubers",
-	  yield_moisture = NA,
-	  yield_isfresh = NA,
 	  record_id = seq_len(nrow(r))
 	)
 
@@ -74,10 +75,7 @@ issues <- "
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 	d$irrigated <- FALSE
-	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
-    d$planting_date <- NA
-    d$harvest_date <- NA
-    d$season <- r$Season
+	d$season <- r$Season
   
   season <- c(
     "Season 1" = "first", 
@@ -135,6 +133,6 @@ issues <- "
   # Source columns are percent of plants, not a 1-10 severity score.
   disease$disease_incidence <- as.character(disease$disease_incidence)
 
-  carobiner::write_files(path, meta, d, long=disease, issues=issues)
+  carobiner::write_files(path, meta, d, long=disease, issues=issues, notes = notes)
 }
 

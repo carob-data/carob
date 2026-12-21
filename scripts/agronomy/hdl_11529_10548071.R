@@ -9,6 +9,11 @@ carob_script <- function(path) {
 Farmers' participatory researchers managed long-term trials aimed to improve the productivity, profitability, and sustainability of smallholder agriculture in the EGP by activities carried out to address the objectives:   1.	Understand farmer circumstances with respect to cropping systems, natural and economic resources base, livelihood strategies, and capacity to bear the risk and undertake technological innovation.   2.	Develop with farmers more productive and sustainable technologies that are resilient to climate risks and profitable for smallholders.   3.	Facilitate the widespread adoption of sustainable, resilient, and more profitable farming systems.
 "
 
+notes <- "
+	Mapped boric acid application (Boric.Acid..kg.ha.) to fertilizer_type = 'H3BO3' and converted to elemental B (* 0.1748).
+	Irrigation status and yield_moisture are not reported in the dataset.
+"
+
 	uri <- "hdl:11529/10548071"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -340,12 +345,12 @@ Farmers' participatory researchers managed long-term trials aimed to improve the
 	    fertilizer_amount7 = (as.numeric(r7$Fertilizer.applied.g.plot.6)/as.numeric(r7$Plot.size..m2.))*10,
 	    fertilizer_price7 = as.numeric(r7$Farm.gate.price.per.kg.6),
 	    
-	    fertilizer_type8 = "borax",
+	    fertilizer_type8 = "H3BO3",
 	    rep8 = "8",
 	    N_fertilizer8 = 0,
 	    P_fertilizer8 = 0,
 	    K_fertilizer8 = 0,
-	    B_fertilizer8 = as.numeric(r7$Boric.Acid..kg.ha.),
+	    B_fertilizer8 = as.numeric(r7$Boric.Acid..kg.ha.) * 0.1748,
 	    Zn_fertilizer8 = 0,
 	    gypsum8 = 0,
 	    fertilizer_price8 = as.numeric(r7$Farm.gate.price.per.kg.7),
@@ -595,10 +600,8 @@ Farmers' participatory researchers managed long-term trials aimed to improve the
 	d$currency <- "BDT"
 	d$is_survey <- FALSE 
 	d$yield_part <- "grain" 
-	d$country <- "Bangladesh" 
-	d$yield_moisture <- NA_real_
+	d$country <- "Bangladesh"
 	d$geo_from_source <- FALSE
-	d$irrigated <- NA
 	d$yield_isfresh <- TRUE
 	
 	d <- unique(d)
@@ -636,6 +639,6 @@ Farmers' participatory researchers managed long-term trials aimed to improve the
 	Nm1 <- names(d)[i]
 	d <- d[, !names(d) %in% Nm1]
 	
-	carobiner::write_files(path, meta, d, long=fw)
+	carobiner::write_files(path, meta, d, long=fw, notes=notes)
 }
 

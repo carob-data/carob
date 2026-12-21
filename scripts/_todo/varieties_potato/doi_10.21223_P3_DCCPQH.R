@@ -1,22 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# FTW and DTW are per-plant tuber weights (g) mapped to fw_tubers and dw_tubers; no spacing/plot area is given to convert to kg/ha.
-# DM is recorded as a proportion (0.16-0.294, matching DTW/FTW) and converted to yield_moisture (%).
-# Repeated in-season ecophysiology and drone remote sensing sheets (CC: canopy cover 0-1 -> ground_cover % and leaf area m2/plant; NDVI; A & gs_max: net photosynthesis and max stomatal conductance; PRI) are merged into long by (record_id, DAP) with 100% key match.
-
-## ISSUES
-# No area-basis yield (kg/ha), fertilizer, irrigation, or exact calendar planting/harvest dates.
-# Sheet D13 has incremented INSTN codes (e.g. CIP704501, CIP704502, CIP704503 for CODE 39) so only 59/360 rows match YIELD; omitted from long rather than force-joining.
-# get_data warns that Images_v2.rar fails extraction (archive entry marked as directory).
-
-## NOT PROCESSED
-# Minicore_2017_v2.xlsx sheet D13 (carbon isotope discrimination, mismatched INSTN codes) and NDVI standard error (SE).
-# Image_description_v2.xlsx: drone flight/image metadata.
-# MINICORE 2017 DATA SET.xls (v1), MINICORE 2017 NOTES.pdf, Data_dictionary.xls, Data_dictionary_v2.xlsx.
-# Images/Minicore_NIRRG_*.tif (14 multispectral drone images) and Images_v2.rar.
-
 ## NEW VARIABLES
 # plant_id_: individual plant identifier within block (1-10).
 # leaf_area_: canopy leaf area per plant from drone imagery (m2).
@@ -32,6 +16,22 @@ Dataset for: Ecophysiological and remotely sensed measurements taken in a trial 
 Field experiment to assess physiological performance of 24 different genotypes, using ecophysiologial traits (net photosynthesis, stomatal conductance, carbon isotope discrimination, fluorescence), yield and remotely sensed variables (leaf area, canopy cover, NDVI) taken by octocopter (drone - 14 multiespectral aerial images were adquired) along the growing season of the first trial of potato minicore carried out under an Augmented design during July-November 2017 at La Molina CIP experimental station (Lima-Peru)
 "
 
+issues <- "
+	No area-basis yield (kg/ha), fertilizer, irrigation, or exact calendar planting/harvest dates.
+	Sheet D13 has incremented INSTN codes (e.g. CIP704501, CIP704502, CIP704503 for CODE 39) so only 59/360 rows match YIELD; omitted from long rather than force-joining.
+	get_data warns that Images_v2.rar fails extraction (archive entry marked as directory).
+"
+
+notes <- "
+	FTW and DTW are per-plant tuber weights (g) mapped to fw_tubers and dw_tubers; no spacing/plot area is given to convert to kg/ha.
+	DM is recorded as a proportion (0.16-0.294, matching DTW/FTW) and converted to yield_moisture (%).
+	Repeated in-season ecophysiology and drone remote sensing sheets (CC: canopy cover 0-1 -> ground_cover % and leaf area m2/plant; NDVI; A & gs_max: net photosynthesis and max stomatal conductance; PRI) are merged into long by (record_id, DAP) with 100% key match.
+	Not processed: Minicore_2017_v2.xlsx sheet D13 (carbon isotope discrimination, mismatched INSTN codes) and NDVI standard error (SE).
+	Not processed: Image_description_v2.xlsx: drone flight/image metadata.
+	Not processed: MINICORE 2017 DATA SET.xls (v1), MINICORE 2017 NOTES.pdf, Data_dictionary.xls, Data_dictionary_v2.xlsx.
+	Not processed: Images/Minicore_NIRRG_*.tif (14 multispectral drone images) and Images_v2.rar.
+"
+
 	uri <- "doi:10.21223/P3/DCCPQH"
 	group <- "varieties_potato"
 	ff <- carobiner::get_data(uri, path, group)
@@ -44,12 +44,10 @@ Field experiment to assess physiological performance of 24 different genotypes, 
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "fw_tubers;dw_tubers;yield_moisture;ground_cover;NDVI;photosynthesis_;stomatal_conductance_;PRI_",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "Minicore_2017_v2.xlsx"]
@@ -127,5 +125,5 @@ Field experiment to assess physiological performance of 24 different genotypes, 
 	dlong <- dlong[rowSums(!is.na(dlong[, mcols])) > 0, ]
 	rownames(dlong) <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

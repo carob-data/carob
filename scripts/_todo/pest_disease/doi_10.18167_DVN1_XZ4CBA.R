@@ -1,12 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# No coordinates in source; five SW Madagascar zone centroids (15 km uncertainty).
-# Five Floristique cells are 11 or 22 (outside 1-9); weed_species_cover set NA.
-# No code-to-Latin lookup; weed_species keeps 5-letter Amatrop/EPPO codes.
-# Intensite_sarclage "4 sarclages et plus" mapped to weeding_times = 4.
-
 ## NEW VARIABLES
 # plot_age: plot cultivation age class ("1-10 years" or ">=11 years")
 # rotation_pattern: cropping rotation pattern (monoculture / crop-fallow / etc.)
@@ -14,23 +8,27 @@
 # soil_depth_class: categorical soil depth ("<10 cm", "10-15 cm", ">=15 cm")
 # soil_structure: qualitative topsoil structure description
 
-## MISSING
-# yield, yield_moisture, yield_part, planting_date, harvest_date.
-
-## NOTES
-# 210 on-farm weed surveys (1999) in cotton rotation, SW Madagascar (PSO).
-# d = plot factors; long = species cover % from 1-9 abundance scale.
-
-## NOT PROCESSED
-# Facteurs: Auteur, Type_culture, Climat, Intensification (composite).
-# Duplicate txt exports and Méta Données sheet.
-
 carob_script <- function(path) {
 
 "
 Weed survey in various cropping systems in Madagascar (1999)
 
 Characterization of weed communities in the cotton rotation (cotton, maize, cassava, groundnut) in South West Madagascar, within the framework of the PSO (Projet Sud-Ouest). Phytoecological study in abundance scale 1-9. This dataset covers 210 plant surveys for 140 weed species.
+"
+
+issues <- "
+	No coordinates in source; five SW Madagascar zone centroids (15 km uncertainty).
+	Five Floristique cells are 11 or 22 (outside 1-9); weed_species_cover set NA.
+	No code-to-Latin lookup; weed_species keeps 5-letter Amatrop/EPPO codes.
+	Intensite_sarclage \"4 sarclages et plus\" mapped to weeding_times = 4.
+"
+
+notes <- "
+	Missing: yield, yield_moisture, yield_part, planting_date, harvest_date.
+	210 on-farm weed surveys (1999) in cotton rotation, SW Madagascar (PSO).
+	d = plot factors; long = species cover % from 1-9 abundance scale.
+	Not processed: Facteurs: Auteur, Type_culture, Climat, Intensification (composite).
+	Not processed: Duplicate txt exports and Méta Données sheet.
 "
 
 	uri <- "doi:10.18167/DVN1/XZ4CBA"
@@ -45,12 +43,10 @@ Characterization of weed communities in the cotton rotation (cotton, maize, cass
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "weed_cover;weed_species;weed_species_cover",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "MAD-JA2-1999-DIV-AD.xlsx"]
@@ -183,5 +179,5 @@ Characterization of weed communities in the cotton rotation (cotton, maize, cass
 		weed_species_cover = rating_to_cover[match(sc, 1:9)]
 	)
 
-	carobiner::write_files(path, meta, d, long=long)
+	carobiner::write_files(path, meta, d, long=long, issues = issues, notes = notes)
 }

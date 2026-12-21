@@ -1,24 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# 1. Crop is not a column in the CSV; description refers to "banana-plantain" and "banana aphid" (Pentalonia nigronervosa, BBTV vector). Crop is set to "plantain" and pest_species to "Pentalonia nigronervosa"; confirm both.
-# 2. Spore concentration exponents were corrupted to "?" during CSV export ("3.2x 10?" for MIITAC6.2.2; "x 10?" for all other rows, including Control and INSECTICIDE where concentration is set to NA).
-# 3. No site name is given; provisional country-level coverage coordinates need human georeferencing.
-# 4. The active ingredient and rate of the synthetic "INSECTICIDE" treatment are not reported (mapped to insecticide_product = "unknown").
-
 ## NEW VARIABLES
 # formulation: biopesticide formulation carrier ("water" or "oil")
 # isolate: entomopathogenic fungal isolate code (MIITAC6.2.2 = Metarhizium anisopliae; BIITAC6.2.2 and BIITAC10.3.3 = Beauveria bassiana)
 # concentration: fungal spore concentration text as recorded (corrupted exponent in source CSV)
 # week: weeks after treatment (0 = initial pre-treatment count, 1-4 = weekly post-treatment counts)
-
-## MISSING
-# yield, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
-
-## NOTES
-# Field evaluation in 2023 (dry and wet seasons, 320 plots = 2 seasons x 8 treatments x 20 repetitions) of Metarhizium anisopliae (MIITAC6.2.2) and Beauveria bassiana (BIITAC6.2.2, BIITAC10.3.3) in water and oil formulations versus an untreated control and synthetic insecticide against banana aphid in Cameroon. Companion dataset for 2024 is doi:10.25502/n9ys-ek14/d.
-# Year is evaluation year (date = "2023"), not planting_date. Weekly aphid counts per plant (Initial_count, week1-week4) are stored in long table dd with order (1-5) and week (0-4).
 
 carob_script <- function(path) {
 
@@ -26,6 +13,19 @@ carob_script <- function(path) {
 Performance of Beauveria bassiana and Metarhizium anisopliae based biopesticide formulations under field conditions (2023)
 
 The project aims to develop environmentally friendly management strategies to enable continued banana-plantain production in areas affected by banana bunchy top disease, by targeting the banana aphid which is the primary vector.
+"
+
+issues <- "
+	1. Crop is not a column in the CSV; description refers to \"banana-plantain\" and \"banana aphid\" (Pentalonia nigronervosa, BBTV vector). Crop is set to \"plantain\" and pest_species to \"Pentalonia nigronervosa\"; confirm both.
+	2. Spore concentration exponents were corrupted to \"?\" during CSV export (\"3.2x 10?\" for MIITAC6.2.2; \"x 10?\" for all other rows, including Control and INSECTICIDE where concentration is set to NA).
+	3. No site name is given; provisional country-level coverage coordinates need human georeferencing.
+	4. The active ingredient and rate of the synthetic \"INSECTICIDE\" treatment are not reported (mapped to insecticide_product = \"unknown\").
+"
+
+notes <- "
+	Missing: yield, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
+	Field evaluation in 2023 (dry and wet seasons, 320 plots = 2 seasons x 8 treatments x 20 repetitions) of Metarhizium anisopliae (MIITAC6.2.2) and Beauveria bassiana (BIITAC6.2.2, BIITAC10.3.3) in water and oil formulations versus an untreated control and synthetic insecticide against banana aphid in Cameroon. Companion dataset for 2024 is doi:10.25502/n9ys-ek14/d.
+	Year is evaluation year (date = \"2023\"), not planting_date. Weekly aphid counts per plant (Initial_count, week1-week4) are stored in long table dd with order (1-5) and week (0-4).
 "
 
 	uri <- "doi:10.25502/yv51-k695/d"
@@ -43,8 +43,7 @@ The project aims to develop environmentally friendly management strategies to en
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f <- ff[basename(ff) == "field-assessment-2023.csv"]
@@ -109,5 +108,5 @@ The project aims to develop environmentally friendly management strategies to en
 	}
 	dd <- do.call(rbind, pieces)
 
-	carobiner::write_files(path, meta, d, long = dd)
+	carobiner::write_files(path, meta, d, long = dd, issues = issues, notes = notes)
 }

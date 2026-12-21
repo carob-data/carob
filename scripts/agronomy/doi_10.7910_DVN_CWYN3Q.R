@@ -6,8 +6,7 @@ carob_script <- function(path) {
 "This dataset presents the data used in the study undertaken in the semi-arid area of Kiteto District in the Babati Region to address the challenge of soil plow layer compaction mainly associated with continued use of tractor mounted plow discs and cattle trampling. Trials were arranged in a mother-baby set up during the 2018/2019 cropping season whereby baby trials allow wide exposure that enables appropriate socio-economic study conditions. The mother factorial experiment was arranged in a split-plot design with two tillage treatments: Conventional farmer practice i.e. conventional tillage which involves tractor-mounted plow (CT) and rip tillage (RT) and two improved maize varieties (commercial maize variety & DT maize Variety) thus giving a total of four treatment combinations."
 
 notes <- "
-	NOT PROCESSED
-	Bulk Density at Planting_use of Tractor Mounted trial 2019 Kiperesa.xlsx (unclear link to baby trials).
+	Not processed: Bulk Density at Planting_use of Tractor Mounted trial 2019 Kiperesa.xlsx (unclear link to baby trials).
 "
 
 	uri <- "doi:10.7910/DVN/CWYN3Q"

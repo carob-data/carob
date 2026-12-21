@@ -1,27 +1,26 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Site columns in 01_Yield-data.xlsx are fresh tuber yields in t/ha (per 03_2YR COMBINED MEANS.xlsx header "TOTAL TUBER WGT T_HA"); empty "." cells are omitted.
-
-## ISSUES
-# No planting/harvest dates, fertilizer rates, irrigation, yield moisture, or replicate-level rows.
-# Coordinates for the six Kenyan NPT sites are from gazetteer (geo_from_source = FALSE).
-# The MEAN column is the mean of Embu, Kianjai, Mabanga and Maragua only; Kabete and Mois Bridge are not included, and the reason is not given.
-# Five site yields are 0 (4 at Maragua, 1 at Mabanga); they are kept because MEAN includes them.
-# The year of the trials is not given.
-
-## NOT PROCESSED
-# 01_Yield-data.xlsx: TYPE (TABLE/PROCESSING), NPT YRS, DUS YRS, and MEAN (across-site mean).
-# 02_COMBINED_MEANS.xlsx, 03_2YR COMBINED MEANS.xlsx, 04_Stability.xlsx: across-site combined means, disease scores, and stability statistics.
-
-
 carob_script <- function(path) {
 
 "
 Dataset for: National Performance Trials and Durability, Uniformity and Stability data
 
 National performance trials and durability data.
+"
+
+issues <- "
+	No planting/harvest dates, fertilizer rates, irrigation, yield moisture, or replicate-level rows.
+	Coordinates for the six Kenyan NPT sites are from gazetteer (geo_from_source = FALSE).
+	The MEAN column is the mean of Embu, Kianjai, Mabanga and Maragua only; Kabete and Mois Bridge are not included, and the reason is not given.
+	Five site yields are 0 (4 at Maragua, 1 at Mabanga); they are kept because MEAN includes them.
+	The year of the trials is not given.
+"
+
+notes <- "
+	Site columns in 01_Yield-data.xlsx are fresh tuber yields in t/ha (per 03_2YR COMBINED MEANS.xlsx header \"TOTAL TUBER WGT T_HA\"); empty \".\" cells are omitted.
+	Not processed: 01_Yield-data.xlsx: TYPE (TABLE/PROCESSING), NPT YRS, DUS YRS, and MEAN (across-site mean).
+	Not processed: 02_COMBINED_MEANS.xlsx, 03_2YR COMBINED MEANS.xlsx, 04_Stability.xlsx: across-site combined means, disease scores, and stability statistics.
 "
 
 	uri <- "doi:10.21223/OICQA8"
@@ -36,7 +35,6 @@ National performance trials and durability data.
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = "Maryam Yahya",
 		carob_date = "2026-12-21",
 		carob_LLM = "Gemini 4 Neon",
@@ -81,5 +79,5 @@ National performance trials and durability data.
 	d$on_farm <- NA
 	d$is_survey <- FALSE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

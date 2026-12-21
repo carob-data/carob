@@ -1,27 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Two of four trials are greenhouse FHB screens (greenhouse_2023, greenhouse_2024); kept with field trials and flagged via environment/trial_id (greenhouse variety-trait exception; reviewer may still reject greenhouse rows).
-# Field scores (FHB23, FHB24) are FHB index (%) while greenhouse scores (GH_FHB23, GH_FHB24) are FHB severity (%); both stored in disease_severity with severity_scale noting the distinction.
-# No yield, fertilizer, irrigation, design, or exact planting/harvest dates (disease and mycotoxin resistance screening only).
-
 ## NEW VARIABLES
 # deoxynivalenol: grain deoxynivalenol (DON) mycotoxin content (ppm)
 # environment: test environment ("field" or "greenhouse")
-
-## MISSING
-# yield, yield_moisture, yield_part, harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer: not reported in this FHB/DON screening dataset
-
-## NOTES
-# Field (2023, 2024) and greenhouse (2023, 2024) FHB and DON screening for 47 African wheat varieties at CIMMYT El Batan, Mexico.
-# Coordinates estimated for CIMMYT El Batan research station (Texcoco, Mexico).
-# Cross -> variety, GID -> variety_code, Sel_Hist -> variety_pedigree; planting_date is trial year ("2023" / "2024").
-
-## NOT PROCESSED
-# African_panel.csv: Ent, CID, SID (internal CIMMYT entry/cross/source IDs; GID kept in variety_code)
-# Data Dictionary_Template_XHe.xlsx: codebook only (no additional measured variables)
-
 
 carob_script <- function(path) {
 
@@ -29,6 +11,21 @@ carob_script <- function(path) {
 Fusarium head blight data for a panel of African wheat varieties
 
 Field and greenhouse FHB resistance evaluation for a panel of African wheat varieties, with deoxynivalenol (DON) toxin data provided.
+"
+
+issues <- "
+	Two of four trials are greenhouse FHB screens (greenhouse_2023, greenhouse_2024); kept with field trials and flagged via environment/trial_id (greenhouse variety-trait exception; reviewer may still reject greenhouse rows).
+	Field scores (FHB23, FHB24) are FHB index (%) while greenhouse scores (GH_FHB23, GH_FHB24) are FHB severity (%); both stored in disease_severity with severity_scale noting the distinction.
+	No yield, fertilizer, irrigation, design, or exact planting/harvest dates (disease and mycotoxin resistance screening only).
+"
+
+notes <- "
+	Missing: yield, yield_moisture, yield_part, harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer: not reported in this FHB/DON screening dataset
+	Field (2023, 2024) and greenhouse (2023, 2024) FHB and DON screening for 47 African wheat varieties at CIMMYT El Batan, Mexico.
+	Coordinates estimated for CIMMYT El Batan research station (Texcoco, Mexico).
+	Cross -> variety, GID -> variety_code, Sel_Hist -> variety_pedigree; planting_date is trial year (\"2023\" / \"2024\").
+	Not processed: African_panel.csv: Ent, CID, SID (internal CIMMYT entry/cross/source IDs; GID kept in variety_code)
+	Not processed: Data Dictionary_Template_XHe.xlsx: codebook only (no additional measured variables)
 "
 
 	uri <- "hdl:11529/10549125"
@@ -46,8 +43,7 @@ Field and greenhouse FHB resistance evaluation for a panel of African wheat vari
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	f1 <- ff[basename(ff) == "African_panel.csv"]
@@ -93,5 +89,5 @@ Field and greenhouse FHB resistance evaluation for a panel of African wheat vari
 	d <- d[!is.na(d$disease_severity) | !is.na(d$deoxynivalenol), ]
 	d$record_id <- as.integer(seq_len(nrow(d)))
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

@@ -1,34 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Household-head characteristics are from the household module matched by survey household ID.
-# IRRI / Khon Kaen University farm survey on rice establishment methods (TPR, DSR, WSR), Khon Kaen, northeast Thailand; wet season 1998 and dry season 1998/99; rainfed (Grp 0) and irrigated (Grp 1) groups.
-# Main records: "FormA.xls" sheet "LandUse": per farmer x parcel x plot x subplot, three crop slots: 1 = wet season 1998, 2 = dry season, 3 = second dry-season crop. Reshaped to one row per slot.
-# Areas are in rai; converted to ha (6.25 rai = 1 ha, code description). yield = Prod (kg) / Areal (ha). Rice production is paddy.
-# Dates: week numbers (CEDate, HarDate) with code description "Date of farm activities": week 1 = 1st week of Jan 1998, 4 weeks per month, 49-64 = Jan-Apr 1999. Converted to "yyyy-mm".
-# Village codes (FormA "Village" sheet) decoded with the code description (village, tambon, district).
-# Fertilizer from "FormB.XLS" sheet "Fert" (rice only; up to 3 products, kg per subplot; Area in rai), merged by group, season, farmer, parcel, plot, subplot. Grades from the code description, taken as N-P2O5-K2O; P = P2O5/2.29, K = K2O/1.2051.
-
-## ISSUES
-# No coordinates. Georeference the 6 villages (Ban Pumoonlbao, Ban Nongkaunchang in Tambon Non Tong, Nong Ruea district; Ban Sinemoon in Tambon Sinemoon, Nam Phong district; Khon Kaen). Check district/tambon spelling against GADM.
-# Crop codes 1 and 2 are glutinous and non-glutinous rice; mapped to crop "rice" with variety_traits. Other crop codes from the "Crop Price" list.
-# Fertilizer type 9 "Polymer" has unknown nutrient content: N/P/K set to NA for those records.
-# FormB (inputs) covers only 242 rice subplots (all match land-use records); other rice records have NA N/P/K.
-# One record has CEDate1 = -11 (CEMon1 = 10), giving planting_date 1997-10; check.
-# write_files: missing coordinates; invalid crops "eucalyptus", "mango; tamarind"; fertilizer_type grades (16-20-0, 16-16-8, ...) and "polymer" not in terminag; NA yield for empty Prod.
-# Crop slot 3 has no establishment method (CE3 all empty).
-# Not processed: HHInfo (members), Origin, Migrate, LandHold (soil, topography, tenure, irrigation source per parcel), CEHist (1996-98 establishment history), Switch, Income, FormB Seedbed/Plow/Harrow/OtherLP/Cropest (seed rate, labor)/Insect/Fungi/Weed/Irrig/Harvest (labor and costs), FormC (decision process, perceptions).
-# Publication: Pandey S, Velasco LE, Suphanchaimat N (2000) Economics of direct seeding in Northeast Thailand. Workshop on Direct Seeding in Asian Rice Systems, Bangkok (no DOI).
-
 ## NEW VARIABLES
 # establishment_method_: rice establishment method (TPR, DSR = dry seeded, WSR = wet seeded)
 # crop_slot_: crop slot in the land use form (1 = wet season, 2 = dry season, 3 = second dry-season crop)
-
-
-
-## NOT PROCESSED
-# Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Economics of direct seeding in Northeast Thailand. Observation records are missing from d until this file is standardized.
 
 carob_script <- function(path) {
 
@@ -36,6 +11,29 @@ carob_script <- function(path) {
 Economics of Direct Seeding in Northeast Thailand
 
 The objective of the study is to conduct an economic assessment of direct seeding practices in Khon Kaen, northeast Thailand. Specifically, the study aims to compare the economics of direct seeding methods with transplanting methods in rainfed and irrigated environments. It also aims to identify factors that determine adoption of alternative methods of rice establishment.
+"
+
+issues <- "
+	No coordinates. Georeference the 6 villages (Ban Pumoonlbao, Ban Nongkaunchang in Tambon Non Tong, Nong Ruea district; Ban Sinemoon in Tambon Sinemoon, Nam Phong district; Khon Kaen). Check district/tambon spelling against GADM.
+	Crop codes 1 and 2 are glutinous and non-glutinous rice; mapped to crop \"rice\" with variety_traits. Other crop codes from the \"Crop Price\" list.
+	Fertilizer type 9 \"Polymer\" has unknown nutrient content: N/P/K set to NA for those records.
+	FormB (inputs) covers only 242 rice subplots (all match land-use records); other rice records have NA N/P/K.
+	One record has CEDate1 = -11 (CEMon1 = 10), giving planting_date 1997-10; check.
+	write_files: missing coordinates; invalid crops \"eucalyptus\", \"mango; tamarind\"; fertilizer_type grades (16-20-0, 16-16-8, ...) and \"polymer\" not in terminag; NA yield for empty Prod.
+	Crop slot 3 has no establishment method (CE3 all empty).
+	Not processed: HHInfo (members), Origin, Migrate, LandHold (soil, topography, tenure, irrigation source per parcel), CEHist (1996-98 establishment history), Switch, Income, FormB Seedbed/Plow/Harrow/OtherLP/Cropest (seed rate, labor)/Insect/Fungi/Weed/Irrig/Harvest (labor and costs), FormC (decision process, perceptions).
+	Publication: Pandey S, Velasco LE, Suphanchaimat N (2000) Economics of direct seeding in Northeast Thailand. Workshop on Direct Seeding in Asian Rice Systems, Bangkok (no DOI).
+"
+
+notes <- "
+	Household-head characteristics are from the household module matched by survey household ID.
+	IRRI / Khon Kaen University farm survey on rice establishment methods (TPR, DSR, WSR), Khon Kaen, northeast Thailand; wet season 1998 and dry season 1998/99; rainfed (Grp 0) and irrigated (Grp 1) groups.
+	Main records: \"FormA.xls\" sheet \"LandUse\": per farmer x parcel x plot x subplot, three crop slots: 1 = wet season 1998, 2 = dry season, 3 = second dry-season crop. Reshaped to one row per slot.
+	Areas are in rai; converted to ha (6.25 rai = 1 ha, code description). yield = Prod (kg) / Areal (ha). Rice production is paddy.
+	Dates: week numbers (CEDate, HarDate) with code description \"Date of farm activities\": week 1 = 1st week of Jan 1998, 4 weeks per month, 49-64 = Jan-Apr 1999. Converted to \"yyyy-mm\".
+	Village codes (FormA \"Village\" sheet) decoded with the code description (village, tambon, district).
+	Fertilizer from \"FormB.XLS\" sheet \"Fert\" (rice only; up to 3 products, kg per subplot; Area in rai), merged by group, season, farmer, parcel, plot, subplot. Grades from the code description, taken as N-P2O5-K2O; P = P2O5/2.29, K = K2O/1.2051.
+	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Economics of direct seeding in Northeast Thailand. Observation records are missing from d until this file is standardized.
 "
 
 	uri <- "doi:10.7910/DVN/26171"
@@ -50,12 +48,10 @@ The objective of the study is to conduct an economic assessment of direct seedin
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
-		carob_completion = 35,
-		carob_effort = 0
+		carob_completion = 35
 	)
 
 	f1 <- ff[basename(ff) == "FormA.xls"]
@@ -183,5 +179,5 @@ The objective of the study is to conduct an economic assessment of direct seedin
 	dHh <- dHh[!repeated, ]
 	d <- merge(d, dHh, by="hhid", all.x=TRUE, sort=FALSE)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

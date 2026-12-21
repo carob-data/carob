@@ -1,30 +1,28 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Wet chemistry (160 samples) and MIR spectra (160 samples, 158 overlapping SSNs) from the Western Kenya Integrated Ecosystem Management Project (Sila et al., 2017, doi:10.1016/j.geodrs.2017.04.003).
-# Total C and acidified C (soil_SOC) are %; Total N (%) -> soil_N_total (mg/kg, * 10000); pH is 1:1 water; EC is dS/m (= mS/cm).
-# Al, B, Cu, Fe, Mn, P, S, Zn are Mehlich-3 (mg/kg); exchangeable Ca, Mg, K, Na, and acidity are cmolc/kg (units confirmed against Sila 2016 Table 1).
-# Infrared MIR.csv absorbance spectra (~600-7500 cm-1) are stored in long format (record_id, wavenumber, absorbance).
-# Approximate Western Kenya study-area centroid (Nyando, Yala, Nzoia basins; geo_from_source = FALSE, geo_uncertainty = 60000 m) is used.
-
-## ISSUES
-# Site table has no shared SSN and mixes coordinate scales without CRS, so samples cannot be joined to plot GPS.
-# Two MIR spectra (2248_545, 2248_546) lack wet chemistry and two wet-chemistry samples (2248_563, 2248_564) lack MIR spectra.
-# Mehlich-3 soil_P reaches 467 mg/kg (above terminag valid_max 200 mg/kg); kept as reported.
-
-## MISSING
-# on_farm: land-use/cultivation flag is in the unjoinable site table.
-# depth_top, depth_bottom: samples are 0-20 cm and 20-50 cm SSN pairs (Sila et al., 2017), but the file does not label which SSN is topsoil.
-
-## NOT PROCESSED
-# Wkiemp site chracteristics.csv: LDSF plot metadata with no SSN key to link to Wet Chemistry.csv or Infrared MIR.csv.
-# Acidified nitrogen, sum of exchangeable bases, exchangeable sodium ratio/percentage, and Ca:Mg ratio (derived indices).
-
 carob_script <- function(path) {
 
 "
 Data for soil samples collected from WKIEMP project and analyzed at ICRAF using infrared spectroscopy methods and wet chemistry at Crop Nutrition labs
+"
+
+issues <- "
+	Site table has no shared SSN and mixes coordinate scales without CRS, so samples cannot be joined to plot GPS.
+	Two MIR spectra (2248_545, 2248_546) lack wet chemistry and two wet-chemistry samples (2248_563, 2248_564) lack MIR spectra.
+	Mehlich-3 soil_P reaches 467 mg/kg (above terminag valid_max 200 mg/kg); kept as reported.
+"
+
+notes <- "
+	Wet chemistry (160 samples) and MIR spectra (160 samples, 158 overlapping SSNs) from the Western Kenya Integrated Ecosystem Management Project (Sila et al., 2017, doi:10.1016/j.geodrs.2017.04.003).
+	Total C and acidified C (soil_SOC) are %; Total N (%) -> soil_N_total (mg/kg, * 10000); pH is 1:1 water; EC is dS/m (= mS/cm).
+	Al, B, Cu, Fe, Mn, P, S, Zn are Mehlich-3 (mg/kg); exchangeable Ca, Mg, K, Na, and acidity are cmolc/kg (units confirmed against Sila 2016 Table 1).
+	Infrared MIR.csv absorbance spectra (~600-7500 cm-1) are stored in long format (record_id, wavenumber, absorbance).
+	Approximate Western Kenya study-area centroid (Nyando, Yala, Nzoia basins; geo_from_source = FALSE, geo_uncertainty = 60000 m) is used.
+	Missing: on_farm: land-use/cultivation flag is in the unjoinable site table.
+	Missing: depth_top, depth_bottom: samples are 0-20 cm and 20-50 cm SSN pairs (Sila et al., 2017), but the file does not label which SSN is topsoil.
+	Not processed: Wkiemp site chracteristics.csv: LDSF plot metadata with no SSN key to link to Wet Chemistry.csv or Infrared MIR.csv.
+	Not processed: Acidified nitrogen, sum of exchangeable bases, exchangeable sodium ratio/percentage, and Ca:Mg ratio (derived indices).
 "
 
 	uri <- "doi:10.7910/DVN/FPPDCG"
@@ -42,8 +40,7 @@ Data for soil samples collected from WKIEMP project and analyzed at ICRAF using 
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
-		carob_effort = 0
+		carob_completion = 75
 	)
 
 	f1 <- ff[basename(ff) == "Wet Chemistry.csv"]
@@ -107,5 +104,5 @@ Data for soil samples collected from WKIEMP project and analyzed at ICRAF using 
 		absorbance = as.vector(as.matrix(r2[, -1]))
 	)
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

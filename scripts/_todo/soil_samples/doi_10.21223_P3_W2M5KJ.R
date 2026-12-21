@@ -1,38 +1,38 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Soil fertility under maca, fallow, native grassland, and cultivated pasture in the Lake Junín / Chinchaycocha basin, Peru (Rolando et al., 2018, doi:10.2136/sssaj2017.07.0238).
-# X and Y are WGS84 UTM Zone 18S (EPSG:32718), converted to decimal degrees (-76.21 to -75.87 E, -11.38 to -10.99 S).
-# TOC (%) -> soil_SOC; TN (%) -> soil_N_total (mg/kg, * 10000); Bray-1 P (mg/kg) -> soil_P (Bray1); Ca, Mg, K, Na, Al+H, CEC are cmol(+)/kg (NH4OAc pH 7).
-# Soil D15N and D13SOC (IRMS, per mil) are stored as soil_d15N and soil_d13C; Slope (degrees) -> land_slope; Cover (%) -> ground_cover.
-# Where Fertilization is "No", OM_used = FALSE, OM_amount = 0, OM_type = "none"; "Did not answer" is NA. Manure rate (Mg/ha/yr) -> kg/ha (* 1000).
-# Maca.yield (Mg/ha/yr, farmer estimate for previous season on 8 maca plots) -> yield (kg/ha, * 1000) with crop = "maca" and yield_part = "roots".
-
-## ISSUES
-# Sampling depth for chemical analyses is not stated in the data dictionary (bulk density core is 15-20 cm).
-# Bray-1 P (max 517.2 mg/kg) and total N (max 10860 mg/kg) exceed terminag maxima on organic-rich/manured Puna soils; kept as reported.
-# "maca" (crop) and "sheep manure" (OM_type) are not yet in terminag controlled vocabularies; kept as exact terms.
-
 ## NEW VARIABLES
 # case_study: maca cropping system or cultivated pasture study system (checked land_use, crop_system, treatment)
 # soil_d15N: soil nitrogen stable isotope ratio delta-15N by IRMS, per mil (checked variables_soil.csv, variables_soillife.csv)
 # soil_d13C: soil organic carbon stable isotope ratio delta-13C by IRMS, per mil (checked variables_soil.csv, variables_soillife.csv)
 
-## NOT PROCESSED
-# Paires: paired-plot ANOVA block label.
-# Land use years: years under current land use.
-# Carbonates: presence dummy (Yes/No) with no quantitative unit.
-# NH4-N and NO3-N: 14-day incubation mineralization rates (ug/cm2/day), not soil concentrations.
-# TOC:N ratio: derived ratio of already-mapped TOC and TN.
-# WSA: soil water stable aggregates (%).
-# BG biomass, AG biomass, Total biomass, Ntotal, N15.R: greenhouse pot-experiment guineagrass bioassay (g/pot).
-# Data_dictionary.xls: codebook, not an observation table.
-
 carob_script <- function(path) {
 
 "
 Replication data for: Land Use Effects on Soil Fertility and Nutrient Cycling in the Peruvian High-Andean Puna Grasslands
+"
+
+issues <- "
+	Sampling depth for chemical analyses is not stated in the data dictionary (bulk density core is 15-20 cm).
+	Bray-1 P (max 517.2 mg/kg) and total N (max 10860 mg/kg) exceed terminag maxima on organic-rich/manured Puna soils; kept as reported.
+	\"maca\" (crop) and \"sheep manure\" (OM_type) are not yet in terminag controlled vocabularies; kept as exact terms.
+"
+
+notes <- "
+	Soil fertility under maca, fallow, native grassland, and cultivated pasture in the Lake Junín / Chinchaycocha basin, Peru (Rolando et al., 2018, doi:10.2136/sssaj2017.07.0238).
+	X and Y are WGS84 UTM Zone 18S (EPSG:32718), converted to decimal degrees (-76.21 to -75.87 E, -11.38 to -10.99 S).
+	TOC (%) -> soil_SOC; TN (%) -> soil_N_total (mg/kg, * 10000); Bray-1 P (mg/kg) -> soil_P (Bray1); Ca, Mg, K, Na, Al+H, CEC are cmol(+)/kg (NH4OAc pH 7).
+	Soil D15N and D13SOC (IRMS, per mil) are stored as soil_d15N and soil_d13C; Slope (degrees) -> land_slope; Cover (%) -> ground_cover.
+	Where Fertilization is \"No\", OM_used = FALSE, OM_amount = 0, OM_type = \"none\"; \"Did not answer\" is NA. Manure rate (Mg/ha/yr) -> kg/ha (* 1000).
+	Maca.yield (Mg/ha/yr, farmer estimate for previous season on 8 maca plots) -> yield (kg/ha, * 1000) with crop = \"maca\" and yield_part = \"roots\".
+	Not processed: Paires: paired-plot ANOVA block label.
+	Not processed: Land use years: years under current land use.
+	Not processed: Carbonates: presence dummy (Yes/No) with no quantitative unit.
+	Not processed: NH4-N and NO3-N: 14-day incubation mineralization rates (ug/cm2/day), not soil concentrations.
+	Not processed: TOC:N ratio: derived ratio of already-mapped TOC and TN.
+	Not processed: WSA: soil water stable aggregates (%).
+	Not processed: BG biomass, AG biomass, Total biomass, Ntotal, N15.R: greenhouse pot-experiment guineagrass bioassay (g/pot).
+	Not processed: Data_dictionary.xls: codebook, not an observation table.
 "
 
 	uri <- "doi:10.21223/P3/W2M5KJ"
@@ -45,12 +45,10 @@ Replication data for: Land Use Effects on Soil Fertility and Nutrient Cycling in
 		project = NA,
 		design = NA,
 		data_type = "survey",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 70,
-		carob_effort = 0
+		carob_completion = 70
 	)
 
 	f <- ff[basename(ff) == "Database_fertility.csv"]
@@ -141,5 +139,5 @@ Replication data for: Land Use Effects on Soil Fertility and Nutrient Cycling in
 		geo_from_source = TRUE
 	)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

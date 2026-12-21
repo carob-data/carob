@@ -9,6 +9,17 @@ Nitrous oxide (N2O) emission, leaching and soil mineral N data for BNI and Non-B
 Data from experiments evaluating Biological Nitrification Inhibition (BNI) wheat. A pair of Roelfs wheat variety (with and without the BNI trait) was planted in June 2024 in Batan and December 2024 in Obregon in a split plot randomized design. Main plot was nitrogen fertilizer rate (0, 75, 150, 225 kg/ha) in the form of ammonium sulphate while split plots were variety. Additionally, synthetic nitrification inhibition (SNI) was applied to non BNI variety for N rates of 75, 150, 225 kg/ha to act as an external control. Nitrous oxide emissions (N2O) were measured throughout the season with static chambers using laser gas analyzers (Aeris Ultra Mira). Leaching was measured by burying 7 g of ionic resin in plastic tubes (5 cm diameter) at 60 cm below the wheat. Mineral N was measured at the beginning, mid, and end of each season.
 "
 
+issues <- "
+	One El Batan soil_NH4 reading (-14.96 mg/kg; ENSAYO 904, plot 131, 2024-08-13, 0-10 cm) was set to NA.
+"
+
+notes <- "
+	Two missing-decimal soil temperature typos (El Batan 278 -> 27.8 C on 2024-09-17 plot 35; Obregon 273 -> 27.3 C on 2025-02-26 plot 5) were corrected based on adjacent probe readings.
+	Five small negative Obregon blank-corrected soil_NH4 values (-1.52 to -0.12 mg/kg) were clamped to 0.
+	Seven Obregon soil_temp readings on 2025-04-16 are 45.1-46.0 C (above the 40 C terminag bound) and retained as reported.
+	Irrigation status, P_fertilizer, and K_fertilizer are not reported in the dataset.
+"
+
 	uri <- "doi:10.71682/10549422"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -115,7 +126,7 @@ Data from experiments evaluating Biological Nitrification Inhibition (BNI) wheat
 		date = as.character(as.Date(r3$`SAMPLING DATE`)),
 		depth_top = as.numeric(sub("-.*", "", r3$`SOIL DEPTH (cm)`)),
 		depth_bottom = as.numeric(sub(".*-", "", r3$`SOIL DEPTH (cm)`)),
-		sample_position_ = c(B="bed", F="furrow")[r3$`FURROW/BED`],
+		sample_position = c(B="bed", F="furrow")[r3$`FURROW/BED`],
 		soil_NO3 = r3$`NO3-N  mg/kg DW`,
 		soil_NH4 = r3$`NH4-N  mg/kg DW`
 	)
@@ -131,7 +142,7 @@ Data from experiments evaluating Biological Nitrification Inhibition (BNI) wheat
 		date = dt,
 		depth_top = as.numeric(sub("-.*", "", r4$`SOIL DEPTH (cm)`)),
 		depth_bottom = as.numeric(sub(".*-", "", r4$`SOIL DEPTH (cm)`)),
-		sample_position_ = c(B="bed", F="furrow")[r4$`FURROW/BED`],
+		sample_position = c(B="bed", F="furrow")[r4$`FURROW/BED`],
 		soil_NO3 = as.numeric(r4$`mg NO3-N/kg DW`),
 		soil_NH4 = as.numeric(r4$`mg NH4-N /kgDW`)
 	)
@@ -143,13 +154,16 @@ Data from experiments evaluating Biological Nitrification Inhibition (BNI) wheat
 		r <- r[!is.na(r$ReEval) & r$ReEval != "M", ]
 		fN2O <- ifelse(r$ReEval == "Z", 0.5 * r$MDF_N2O, r$LM.flux_N2O)
 		sm <- rowMeans(r[, grep("^Soil_moisture", names(r))], na.rm=TRUE)
-		st <- rowMeans(r[, grep("^Soil_temp", names(r))], na.rm=TRUE)
+		# fix missing-decimal typos verified against adjacent probe (278 -> 27.8, 273 -> 27.3)
+		st_cols <- as.matrix(r[, grep("^Soil_temp", names(r)), drop=FALSE])
+		st_cols[!is.na(st_cols) & st_cols %in% c(273, 278)] <- st_cols[!is.na(st_cols) & st_cols %in% c(273, 278)] / 10
+		st <- rowMeans(st_cols, na.rm=TRUE)
 		data.frame(
 			location = location,
 			trial = r$ENSAYO,
 			plot_id = as.character(r$Plot_No_Act),
 			date = datefun(r$DATE),
-			chamber_no_ = r$Chamber_No,
+			chamber_no = r$Chamber_No,
 			# nmol N2O/m2/s -> mg N2O/m2/h
 			flux_N2O = fN2O * 44.013 * 3.6 / 1000,
 			# umol CO2/m2/s -> mg C/m2/h (terminag unit is mg C, not mg CO2)
@@ -163,6 +177,9 @@ Data from experiments evaluating Biological Nitrification Inhibition (BNI) wheat
 	g6 <- gas(r6, "Obregon", as.character)
 
 	long <- carobiner::bindr(s3, s4, g5, g6)
+	# El Batan plot 131 has an invalid -14.96 mg/kg NH4 reading; Obregon has five small negative blank-corrected readings (-1.52 to -0.12)
+	long$soil_NH4[!is.na(long$soil_NH4) & long$soil_NH4 < -2] <- NA
+	long$soil_NH4[!is.na(long$soil_NH4) & long$soil_NH4 < 0] <- 0
 	long$trial_id <- paste0(ifelse(long$location == "El Batan", "Batan_", "Obregon_"), long$trial)
 	long <- merge(long, d[, c("trial_id", "plot_id", "record_id")], by=c("trial_id", "plot_id"), all.x=TRUE)
 	long <- long[, !names(long) %in% c("location", "trial", "trial_id", "plot_id")]
@@ -184,9 +201,7 @@ Data from experiments evaluating Biological Nitrification Inhibition (BNI) wheat
 	d$is_survey <- FALSE
 	# both sites are CIMMYT experiment stations
 	d$on_farm <- FALSE
-	d$irrigated <- NA
 	d$yield_part <- "none"   # no yield data in this dataset
-	d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
 
-	carobiner::write_files(path, meta, d, long=long)
+	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

@@ -1,30 +1,29 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Rapid market assessment in the VISTA Tanzania districts, July 2016. This script uses the trader and distributor interviews.
-# Trader number repeats across markets. Village code plus trader number is unique. The trading centre is the location.
-# Country is Tanzania in the geographic coverage (stored as the terminag name Tanzania). Interview dates are already year-month-day.
-
-## ISSUES
-# Admin names are the recorded spellings, title case, and were not matched to GADM.
-# Waging'ombe is stored with a Windows-1252 apostrophe. It is converted to UTF-8.
-# No latitude or longitude.
-# missing variables: latitude, longitude
-
-## NOT PROCESSED
-# Customer interviews. Customer number plus village is not unique.
-# Product, price, credit, and practice questions on the trader file.
-# Data dictionaries and the pdf tools.
-# Customers Data Dictionary: documentation or a codebook, not an observation table.
-# Market Survey - Customers.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# Traders & Distributors Data Dictionary: documentation or a codebook, not an observation table.
-
-
 carob_script <- function(path) {
 
 "
 Replication Data for: Rapid market assessment: Viable Sweetpotato Technologies in Africa – Tanzania
+"
+
+issues <- "
+	Admin names are the recorded spellings, title case, and were not matched to GADM.
+	Waging'ombe is stored with a Windows-1252 apostrophe. It is converted to UTF-8.
+	No latitude or longitude.
+	missing variables: latitude, longitude
+"
+
+notes <- "
+	Rapid market assessment in the VISTA Tanzania districts, July 2016. This script uses the trader and distributor interviews.
+	Trader number repeats across markets. Village code plus trader number is unique. The trading centre is the location.
+	Country is Tanzania in the geographic coverage (stored as the terminag name Tanzania). Interview dates are already year-month-day.
+	Not processed: Customer interviews. Customer number plus village is not unique.
+	Not processed: Product, price, credit, and practice questions on the trader file.
+	Not processed: Data dictionaries and the pdf tools.
+	Not processed: Customers Data Dictionary: documentation or a codebook, not an observation table.
+	Not processed: Market Survey - Customers.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: Traders & Distributors Data Dictionary: documentation or a codebook, not an observation table.
 "
 
 	uri <- "doi:10.21223/P3/4FOANL"
@@ -37,12 +36,10 @@ Replication Data for: Rapid market assessment: Viable Sweetpotato Technologies i
 		project = NA,
 		design = NA,
 		data_type = "survey",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 20,
-		carob_effort = 0
+		carob_completion = 20
 	)
 
 	f <- ff[basename(ff) == "Market Survey - Traders & Distributors.dta"]
@@ -86,5 +83,5 @@ Replication Data for: Rapid market assessment: Viable Sweetpotato Technologies i
 	d$latitude <- geo$latitude[m]
 	d$longitude <- geo$longitude[m]
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

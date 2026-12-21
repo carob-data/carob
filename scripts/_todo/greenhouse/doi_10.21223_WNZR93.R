@@ -1,22 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Harvest sheet of Data_CWR_Sweetpotato2018.xlsx. fw and dw are kept as recorded. The sheet does not name the unit, so they are not converted to kg/ha.
-# The abstract states a completely randomized design at San Ramon. Coordinates are the bounding box, already signed: southLatitude -11.1275, westLongitude -75.356389.
-# Publication doi:10.3389/fpls.2020.567507 is the paper DOI in the metadata.
-
-## ISSUES
-# Fresh and dry weights are not a per-hectare yield. Plot area is not in the harvest sheet.
-# No fertilizer. dat is kept as recorded and is not labeled as a calendar date.
-# write_files: ; yield, yield_moisture, yield_part, K_fertilizer, N_fertilizer, P_fertilizer, planting_date, harvest_date.
-# write_files: unknown variables: dat_, fw_, dw_.
-
-## NOT PROCESSED
-# Foliar area, Gravimetric hum, Leaf temp, Stomatal cond, Spad, and Isotopes sheets: repeated leaf measurements, not joined to the harvest rows here.
-# Weather_data_CRW_Sweepotato2018.xlsx and Material_list_Sweetpotato2018.xlsx.
-# Data_dictionary_CWR_Sweetpotato.xlsx: documentation or a codebook, not an observation table.
-
 ## NEW VARIABLES
 # water_regime_: water stress priming treatment (primed vs non-primed).
 # dat_: value in the dat column.
@@ -31,6 +15,22 @@ Replication data for: Potential Short-term Memory Induction as a Promising Metho
 Potted experiment to develop water stress resilience and productivity in 59 accessions of sweetpotato crop wild relatives (eight plants per accession) through short-term memory induction (four plants in potencial conditions and four underwent a water stress priming process as non-primed and primed treatment, respectively) using ecophysiological traits (Chl_SPAD, foliar area, leaf-minus-air temperature and leaf isotopic discrimination). Experiment was carried out durind July-December 2018 in a completely randomized desing at San Ramón CIP experimental station (Junin-Peru).
 "
 
+issues <- "
+	Fresh and dry weights are not a per-hectare yield. Plot area is not in the harvest sheet.
+	No fertilizer. dat is kept as recorded and is not labeled as a calendar date.
+	write_files: ; yield, yield_moisture, yield_part, K_fertilizer, N_fertilizer, P_fertilizer, planting_date, harvest_date.
+	write_files: unknown variables: dat_, fw_, dw_.
+"
+
+notes <- "
+	Harvest sheet of Data_CWR_Sweetpotato2018.xlsx. fw and dw are kept as recorded. The sheet does not name the unit, so they are not converted to kg/ha.
+	The abstract states a completely randomized design at San Ramon. Coordinates are the bounding box, already signed: southLatitude -11.1275, westLongitude -75.356389.
+	Publication doi:10.3389/fpls.2020.567507 is the paper DOI in the metadata.
+	Not processed: Foliar area, Gravimetric hum, Leaf temp, Stomatal cond, Spad, and Isotopes sheets: repeated leaf measurements, not joined to the harvest rows here.
+	Not processed: Weather_data_CRW_Sweepotato2018.xlsx and Material_list_Sweetpotato2018.xlsx.
+	Not processed: Data_dictionary_CWR_Sweetpotato.xlsx: documentation or a codebook, not an observation table.
+"
+
 	uri <- "doi:10.21223/WNZR93"
 	group <- "varieties_other"
 	ff <- carobiner::get_data(uri, path, group)
@@ -43,12 +43,10 @@ Potted experiment to develop water stress resilience and productivity in 59 acce
 		data_type = "experiment",
 		treatment_vars = "variety;water_regime_",
 		response_vars = "fw_;dw_",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 45,
-		carob_effort = 0
+		carob_completion = 45
 	)
 
 	f <- ff[basename(ff) == "Data_CWR_Sweetpotato2018.xlsx"]
@@ -90,5 +88,5 @@ Potted experiment to develop water stress resilience and productivity in 59 acce
 		irrigated = NA
 	)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

@@ -1,23 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Shop survey of fertilizers on sale in potato districts of Rwanda. Rows are products in a shop, not field plots.
-# Prices are Rwandan francs per kg as recorded. Composition is the product label, not a rate applied to a crop.
-# District and sector come from the availability sheet, joined on Agrodealer_index.
-
-## ISSUES
-# No coordinates. Sites need georeferencing. The geographic coverage names Northern and Western Province together, so adm1 is not set per shop.
-# write_files: missing carob_contributor, latitude, longitude. unknown variables: fertilizer_type_, product_name_, composition_, manufacturer_, origin_country_, package_quantity_, package_unit_, price_per_kg_, subsidized_price_per_kg_.
-
-## NOT PROCESSED
-# 02_Assessment_availability_fertilizers.xlsx columns "Availability of fertilizer1" to "Availability of fertilizer24": the sheet does not name which product each flag is.
-# 04_Assessment_fertilizers_ODK survey tool.xlsx: the form, not the responses.
-# 03_DataDictionary_Template_AssessmentFertilizers.xlsx: documentation or a codebook, not an observation table.
-
 ## NEW VARIABLES
 # fertilizer_type_, product_name_, composition_, manufacturer_, origin_country_, package_quantity_, package_unit_, price_per_kg_, subsidized_price_per_kg_: product label and shop price. hhid is the agrodealer index.
-
 
 carob_script <- function(path) {
 
@@ -25,6 +10,20 @@ carob_script <- function(path) {
 Dataset for: Assessment of fertilizer availability in potato producing areas in Rwanda
 
 An assessment of fertilizer availability in potato producing areas in Rwanda was conducted. The five districts with the highest area under potato cultivation in Rwanda were selected: Nyabihu, Rubavu, Musanze, Burera and Gicumbi, representing > 70% of the annual potato production in Rwanda. Twelve sectors were randomly selected across these districts. Per sector, three agrodealer shops (or less if there are less than 3) were visited to collect data on available fertilizers. Data were collected by an enumerator and entered in an ODK form.
+"
+
+issues <- "
+	No coordinates. Sites need georeferencing. The geographic coverage names Northern and Western Province together, so adm1 is not set per shop.
+	write_files: missing carob_contributor, latitude, longitude. unknown variables: fertilizer_type_, product_name_, composition_, manufacturer_, origin_country_, package_quantity_, package_unit_, price_per_kg_, subsidized_price_per_kg_.
+"
+
+notes <- "
+	Shop survey of fertilizers on sale in potato districts of Rwanda. Rows are products in a shop, not field plots.
+	Prices are Rwandan francs per kg as recorded. Composition is the product label, not a rate applied to a crop.
+	District and sector come from the availability sheet, joined on Agrodealer_index.
+	Not processed: 02_Assessment_availability_fertilizers.xlsx columns \"Availability of fertilizer1\" to \"Availability of fertilizer24\": the sheet does not name which product each flag is.
+	Not processed: 04_Assessment_fertilizers_ODK survey tool.xlsx: the form, not the responses.
+	Not processed: 03_DataDictionary_Template_AssessmentFertilizers.xlsx: documentation or a codebook, not an observation table.
 "
 
 	uri <- "doi:10.21223/NNN80U"
@@ -39,12 +38,10 @@ An assessment of fertilizer availability in potato producing areas in Rwanda was
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "none",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 55,
-		carob_effort = 0
+		carob_completion = 55
 	)
 
 	f1 <- ff[basename(ff) == "01_Assessment_fertilizers_details.xlsx"]
@@ -93,5 +90,5 @@ An assessment of fertilizer availability in potato producing areas in Rwanda was
 	)
 	d <- merge(d, geo, by = "adm2", all.x = TRUE)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

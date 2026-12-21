@@ -1,6 +1,14 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## NEW VARIABLES
+# Se_fertilizer: Selenium fertilizer applied (kg/ha)
+# grain_starch: Grain starch concentration (%)
+# grain_Se: Grain selenium concentration (mg/g)
+
+## NEW VALUES
+# intercrops: dragonhead (Moldavian dragonhead, Dracocephalum moldavica)
+
 carob_script <- function(path) {
 
 "
@@ -10,13 +18,19 @@ This dataset supports a global meta-analysis that investigates how agronomic pra
 "
 
 issues <- "
-	Verify raw units for GrainN (multiplied by 10) and Grain_P / grain micronutrients (divided by 1000) against data_dictionary.csv.
+	Grain_P units vary by study: <1.2 assumed % (*10), >500 assumed ppm (/1000); 2 studies with ambiguous units (Massa et al. 2020; Etana & Nebiyu 2023) set to NA.
+	Fageria et al. 2007 GrainS_Cnt = 32 (ambiguous unit/typo) and 4 Harvest_index values >100% set to NA.
+	Verify Bortolheiro & Silva 2021 GrainMo (0.008-0.011, very low after /1000) and Opala et al. 2020 Harvest_index (0.88-2.41).
 "
 
 notes <- "
+	GrainN (% -> mg/g, *10), Oil (% -> g/kg, *10), GrainS (% -> mg/g, *10), and grain micronutrients (ppm -> mg/g, /1000) were standardized; zero sentinels in control GrainN/Proteins/GrainS set to NA.
+	Harvest_index fraction values (<=1 in Legesse et al. 2013 and Kaya et al. 2005) were converted to %.
+	Cropping_system (Monocrop/Intercrop) was folded into intercrops where Crop_in_intercrop was missing.
 	Country centroids from GeoNames were used where locations were missing or not found on Google Maps.
 	Missing coordinates for known locations were filled from matching locations in the dataset.
 	\"Akanyirandoli\" could not be located on Google Maps; adm2 Gicumbi centroid (GADM 4.1) was used per ISSN 2168-8662.
+	Missing: harvest_date and yield_moisture are not reported in the dataset.
 "
 
 	uri <- "doi:10.25502/syv0-ye87/d"
@@ -38,16 +52,30 @@ notes <- "
 	)
 	
 
-	f1 <- ff[basename(ff) == "data_dictionary.csv"]
 	f2 <- ff[basename(ff) == "bean-grain-yield-and-quality.csv"]
 
-	r1 <- read.csv(f1)
 	r2 <- read.csv(f2, fileEncoding = "latin1", na= c(""))
 	r2$Soil_Ca <- gsub(",", "", r2$Soil_Ca)
 	soil_depth <- trimws(gsub("cm", "", r2$Soil_depth, ignore.case = TRUE))
 	soil_depth[!nzchar(soil_depth)] <- NA
 	depth_top <- as.numeric(sub("-.*", "", soil_depth))
 	depth_bottom <- as.numeric(ifelse(grepl("-", soil_depth), sub(".*-", "", soil_depth), NA))
+
+	# Convert Harvest_index fractions (<=1 in Legesse 2013 & Kaya 2005) to %; drop impossible >100%
+	hi <- r2$Harvest_index
+	hi[r2$Study %in% c("Legesse et al. 2013", "Kaya et al. 2005") & !is.na(hi)] <- hi[r2$Study %in% c("Legesse et al. 2013", "Kaya et al. 2005") & !is.na(hi)] * 100
+	hi[!is.na(hi) & hi > 100] <- NA
+
+	# Standardize Grain_P (most studies %, two studies ppm, two studies ambiguous -> NA)
+	fix_grain_P <- function(x) {
+		ifelse(is.na(x) | x == 0, NA_real_,
+			ifelse(x < 1.2, x * 10,
+				ifelse(x > 500, x / 1000, NA_real_)))
+	}
+	# Standardize Grain_S (% -> mg/g; 0 sentinel and Fageria 2007 value 32 -> NA)
+	fix_grain_S <- function(x) {
+		ifelse(is.na(x) | x == 0 | x > 2, NA_real_, x * 10)
+	}
 
 	d1 <- data.frame(
 		trial_id = paste(r2$Trial_type, r2$Code, sep = "-"),
@@ -146,7 +174,7 @@ notes <- "
 		weeding_method = trimws(r2$Weed_control),
 		row_spacing = r2$Row_spacing,
 		plant_spacing = r2$Plant_spacing,
-		crop_system = r2$Cropping_system,
+		crop_system = trimws(tolower(r2$Cropping_system)),
 		#r2$Organic_matter_added,
 		OM_type_cnt = tolower(ifelse(grepl("Yes", r2$FYM_Cnt),r2$Organic_matter_type, "none")),
 		OM_type_trt = tolower(ifelse(grepl("Yes", r2$FYM_Trt),r2$Organic_matter_type, "none")),
@@ -156,17 +184,17 @@ notes <- "
 		treatment_cnt = "control",
 		yield_trt = r2$GrainYld_Trt,
 		yield_cnt = ifelse(is.na(r2$GrainYld_noinput_control), r2$GrainYld_Recommfert_control, r2$GrainYld_noinput_control),
-		harvest_index = r2$Harvest_index,
-		proteins_trt = r2$Proteins_Trt,
-		proteins_cnt = r2$Proteins_Cnt,
-		grain_N_trt = r2$GrainN_Trt*10,
-		grain_N_cnt = r2$GrainN_Cnt*10,
+		harvest_index = hi,
+		proteins_trt = ifelse(r2$Proteins_Trt == 0, NA, r2$Proteins_Trt),
+		proteins_cnt = ifelse(r2$Proteins_Cnt == 0, NA, r2$Proteins_Cnt),
+		grain_N_trt = ifelse(r2$GrainN_Trt == 0, NA, r2$GrainN_Trt * 10),
+		grain_N_cnt = ifelse(r2$GrainN_Cnt == 0, NA, r2$GrainN_Cnt * 10),
 		starch_trt = r2$Starch_Trt,
 		starch_cnt = r2$Starch_Cnt,
-		oil_trt = r2$Oil_Trt,
-		oil_cnt = r2$Oil_Cnt,
-		grain_P_trt = r2$Grain_P_Trt_ /1000,
-		grain_P_cnt = r2$Grain_P_Cnt /1000,
+		oil_trt = r2$Oil_Trt * 10, # % -> g/kg
+		oil_cnt = r2$Oil_Cnt * 10, # % -> g/kg
+		grain_P_trt = fix_grain_P(r2$Grain_P_Trt_),
+		grain_P_cnt = fix_grain_P(r2$Grain_P_Cnt),
 		grain_Zn_trt = r2$GrainZn_Trt_ /1000,
 		grain_Zn_cnt = r2$GrainZn_Cnt_ /1000,
 		grain_Fe_trt = r2$Grain_Fe_Trt /1000,
@@ -177,8 +205,8 @@ notes <- "
 		grain_Mn_cnt = r2$GrainMn_Cnt /1000,
 		grain_Cu_trt = r2$GrainCu_Trt /1000,
 		grain_Cu_cnt = r2$GrainCu_Cnt /1000,
-		grain_S_trt = r2$GrainS_Trt /1000,
-		grain_S_cnt = r2$GrainS_Cnt /1000,
+		grain_S_trt = fix_grain_S(r2$GrainS_Trt),
+		grain_S_cnt = fix_grain_S(r2$GrainS_Cnt),
 		grain_Mo_trt = r2$GrainMo_Trt /1000, ## from ppm to mg/g
 		grain_Mo_cnt = r2$GrainMo_Cnt /1000,
 		grain_se_trt = r2$GrainSe_Trt /1000,
@@ -188,8 +216,7 @@ notes <- "
 		is_survey = FALSE, 
 		crop = "common bean", 
 		yield_part = "seed", 
-		yield_moisture = as.numeric(NA),
-		yield_isfresh = NA, # GrainYld does not say fresh or dry
+		yield_isfresh = NA, # GrainYld is dry grain; exact moisture not stated
 		geo_from_source = TRUE
 	)
 	
@@ -209,7 +236,7 @@ notes <- "
 	                                c("grain_S_trt", "grain_S_cnt"), c("grain_Mo_trt","grain_Mo_cnt"), c("grain_se_trt", "grain_se_cnt")),
 	             v.names = c("N_fertilizer","P_fertilizer", "K_fertilizer","Zn_fertilizer", "Fe_fertilizer", "Cu_fertilizer", "Se_fertilizer",
 	                         "S_fertilizer", "B_fertilizer", "Mg_fertilizer", "Ca_fertilizer", "Mn_fertilizer", "Mo_fertilizer", "OM_type","irrigated", "treatment",
-	                         "yield", "grain_protein", "grain_N", "grain_starch_", "oil_rate", "grain_P", "grain_Zn", "grain_Fe", "grain_B", "grain_Mn", "grain_Cu", "grain_S",
+	                         "yield", "grain_protein", "grain_N", "grain_starch", "oil_content", "grain_P", "grain_Zn", "grain_Fe", "grain_B", "grain_Mn", "grain_Cu", "grain_S",
 	                         "grain_Mo", "grain_Se"),
 	             direction = "long",
 	             times = c(1,2))
@@ -221,13 +248,18 @@ notes <- "
 ### Fixing intercrops names	
 
 P <- carobiner::fix_name(d$intercrops)	
-P <- gsub("beans|castor bean", "common bean", P)	
-P <- gsub("fennel + dragonhead", "fennel", P)	
+P <- gsub("^beans$", "common bean", P)	
+P <- gsub("fennel \\+ dragonhead", "fennel;dragonhead", P)	
 P <- gsub("potato \\(b53 variety\\)|potato \\(annette variety\\)", "potato", P)	
 P <- gsub("maize and cassava", "maize;cassava", P)	
-P <- gsub("monocrop|ntercrop", "none", P)	
+P <- gsub("^monocrop$", "none", P)	
+P <- gsub("^intercrop$", "unknown", P)	
 P[!is.na(P) & !nzchar(P)] <- NA	
-d$intercrops <- P 
+# fold Cropping_system into intercrops where Crop_in_intercrop is missing
+P[is.na(P) & d$crop_system == "monocrop"] <- "none"
+P[is.na(P) & d$crop_system == "intercrop"] <- "unknown"
+d$intercrops <- P
+d$crop_system <- NULL
 
 ### Fixing country names 
 P <- carobiner::fix_name(d$country)
@@ -239,31 +271,20 @@ d$country <- P
 
 ### Fixing fertilizer type 
 
-P <- carobiner::fix_name(d$fertilizer_type)
-P <- gsub("Triple superphosphate|Triple Superphosphate|Tripple superphosphate", "TSP", P)
-P <- gsub("Diammonium phosphate|Di- ammonium phosphate\\)|Diammonium Phosphate|Diammonium phosphate |Diamonium phosphate", "DAP", P)
-P <- gsub("Nitrogen Phosphate Fertilizer", "NPK", P)
-P <- gsub("simple superphosphate|Simple superphosphate|Single superphosphate|Single super phosphate|Single Super phosphate|Sinle Super Phosphate|Single Super Phosphate|Super phosphate", "SSP", P)
-P <- gsub("Nitrogen, Phosphorus and Potassium |Nitrogen,Phosphorous,Potassium|Nitrogen, Phosphorous and Potassium", "NPK", P)
+P <- trimws(gsub("\u00a0", " ", d$fertilizer_type))
+P <- carobiner::fix_name(P)
+P <- gsub("Diammonium phosphate \\+Nitrogen, Phosphorous and Potassium|Diammonium phosphate \\+Nitrogen", "DAP;NPK", P)
+P <- gsub("Triple superphosphate|Triple Superphosphate|Tripple superphosphate|TSP \\(46% P2O5\\)", "TSP", P)
+P <- gsub("Diammonium phosphate|Di- ammonium phosphate\\)|Diammonium Phosphate|Diamonium phosphate", "DAP", P)
+P <- gsub("Nitrogen Phosphate Fertilizer", "NP", P)
+P <- gsub("simple superphosphate|Simple superphosphate|Single superphosphate|Single super phosphate|Single Super phosphate|Sinle Super Phosphate|Single Super Phosphate|Single Superphosphate|Super phosphate|Superphosphate|Calcium Superphosphate", "SSP", P)
+P <- gsub("Nitrogen, Phosphorus and Potassium|Nitrogen,Phosphorous,Potassium|Nitrogen, Phosphorous and Potassium", "NPK", P)
 P <- gsub("Ammonium Phosphate|Monoammonium phosphate", "MAP", P)
 P <- gsub("P-K", "NPK", P)
 P <- gsub("NPK \\(4:25:15\\)|NPK \\(0:30:10\\)|NPK \\(17-17-17\\)|7 N: 14 P: 7 K", "NPK", P)
-P <- gsub("Diammonium phosphate +Nitrogen, Phosphorous and Potassium|Diammonium phosphate +Nitrogen", "DAP;NPK", P)
-P <- gsub("Calcium Superphosphate", "SSP", P)
-P <- gsub("Single Superphosphate|Superphosphate", "SSP", P)
-P <- gsub("NPS blend \\(19%N, 38%P2O5\\)", "NPS", P)
-P <- gsub("calcium dihydrogen phosphate", "unknown", P)
-P <- gsub("Mavuno fertilizer|Fertilizer", "unknown", P)
-P <- gsub("IAPAR \\(2003\\)", "IAPAR", P)
-P <- gsub("121 NPS Kg ha|200 NPS|201 NPS|204 NPS|203 NPS|202 NPS", "NPS", P)
-P <- gsub("NPSB blend|^NPSB$", "NPS", P)
-P <- gsub("TSP \\(46% P2O5\\)", "TSP", P)
-P <- gsub("Nitrogen, Phosphorus and Potassium", "NPK", P)
-P <- gsub("DAP ", "DAP", P)
-P <- gsub("NSPB", "NPS", P)
-d$fertilizer_type <- P
-d$fertilizer_type[grepl("+Nitrogen|+NPK", d$fertilizer_type)] <- "DAP;NPK" 
-d$fertilizer_type[which(nchar(d$fertilizer_type)==4)] <- "DAP"
+P <- gsub("NPS blend \\(19%N, 38%P2O5\\)|121 NPS Kg ha|200 NPS|201 NPS|204 NPS|203 NPS|202 NPS|NPSB blend|^NPSB$|^NSPB$", "NPS", P)
+P <- gsub("calcium dihydrogen phosphate|Mavuno fertilizer|Fertilizer|Foliar|IAPAR \\(2003\\)", "unknown", P)
+d$fertilizer_type <- trimws(P)
 ### Fixing OM type
 
 P <- carobiner::fix_name(d$OM_type)

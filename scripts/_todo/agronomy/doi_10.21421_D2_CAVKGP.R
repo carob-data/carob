@@ -19,21 +19,19 @@ Data on multi factorial treatments in Rabi sorghum for 2012-13 at Patancheru
 Sequential observations of agronomicaly important traits during cropping season for Rabi Sorghum Crop during 2012 and 2013 season in ICRISAT Patancheru campus research fields.
 "
 
-	issues <- "
+issues <- "
 	Biomass fresh/dry basis is unstated; dry matter (yield_isfresh = FALSE, yield_moisture = 0) is assumed from harvest index — confirm.
 	Treatment Control vs Stress is undefined on the experiment sheet (2 vs 4 irrigations); stress is left blank.
 	Three plants have flowering_date before sowing (flowering_days down to -6); kept as recorded.
 "
 
-	notes <- "
+notes <- "
 	ICRISAT Patancheru rabi sorghum trial (2012-13, field BM8C; Control vs Stress); source coordinates 17.53, 78.27 with GADM Telangana/Sangareddy.
 	DAP (200 kg/ha) and urea (100 + 100 kg/ha) use terminag default compositions (no grade stated); radiation assumed MJ/m2 (* 1000 -> kJ/m2) matching sister Patancheru years.
 	Destructively sampled final-harvest plants averaged to plot in d; sequential plant observations and multi-depth soil GWC in long; weather in wth.
 	Harvest index converted fraction -> %, 50/100-grain mass -> seed_weight, maturity_date used as harvest_date; plants without grain yield kept.
-	MISSING
-	rep on 36 of 60 experiment plots (144 plants) absent from Plot details.
-	NOT PROCESSED
-	Culm splits (Main stem, Tillers), g/plant columns where kg/ha used, Field plan, Genotype glossary, weather wind/evaporation/sunshine, unsampled plot-details genotypes, duplicate complete workbook.
+	Missing: rep on 36 of 60 experiment plots (144 plants) absent from Plot details.
+	Not processed: Culm splits (Main stem, Tillers), g/plant columns where kg/ha used, Field plan, Genotype glossary, weather wind/evaporation/sunshine, unsampled plot-details genotypes, duplicate complete workbook.
 "
 
 	# Shared reader for the ICRISAT Patancheru rabi-sorghum multi-factorial series.
@@ -1023,12 +1021,10 @@ Sequential observations of agronomicaly important traits during cropping season 
 		data_type = "experiment",
 		treatment_vars = paste(tv, collapse = ";"),
 		response_vars = paste(resp, collapse = ";"),
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	carobiner::write_files(path, meta, d, long = long, wth = wth, issues = issues, notes = notes)

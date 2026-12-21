@@ -31,10 +31,9 @@ notes <- "
 	M = white polythene mulch on broad beds; WM = bare broad beds.
 	Codebook gives \"nmol/mg\" for SCMR and LAI; both are unitless (codebook error).
 
-	NOT PROCESSED
-	herbicide amount: only product rate given (3 L/ha), no active ingredient
-	weeding: \"where necessary\", frequency unknown
-	rainfall and temperature: annual totals and a figure only, not for the crop season
+	Not processed: herbicide amount: only product rate given (3 L/ha), no active ingredient
+	Not processed: weeding: \"where necessary\", frequency unknown
+	Not processed: rainfall and temperature: annual totals and a figure only, not for the crop season
 "
 
 	uri <- "doi:10.21421/D2/3FUSXO"

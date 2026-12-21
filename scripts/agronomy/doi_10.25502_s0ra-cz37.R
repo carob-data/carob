@@ -1,12 +1,20 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
   
 "N2Africa is to contribute to increasing biological nitrogen fixation and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project. The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries."
 
-  
 issues <- "
 	Yield units Bunches, Bags, and blank cannot be converted to kg/ha, so those yields are left NA.
+	d_crop_production_use.csv reports farm-level production without crop area; dividing by total farm_size_ha underestimates minor-crop yields.
+	Dataset is an impact survey (N2Africa impact survey - Kenya, 2013); mineral fertilizer rates are assumed from N2Africa protocol rather than measured per plot.
+"
+
+notes <- "
+	IS_KEN148 had two NA-yield bean rows (Beans and Climbing beans) in e_changes_production_use_2.csv; deduplicated after mapping both to common bean.
+	Missing: planting_date, harvest_date, and yield_moisture are not reported in the dataset.
+	Not processed: c_land_holding_management_2.csv (field-level table with column-shifted entries), e_changes_legume_haulm_process.csv, and household nutrition/input tables.
 "
 
   uri <- "doi:10.25502/s0ra-cz37"
@@ -28,13 +36,11 @@ issues <- "
   f <- ff[basename(ff) == "a_general_1.csv"] 
   f6 <- ff[basename(ff) == "c_land_holding_management.csv"]
   f7 <- ff[basename(ff) == "d_crop_production_use.csv"]
-  f10 <- ff[basename(ff) == "e_changes_legume_haulm_process.csv"]
   f12 <- ff[basename(ff) == "e_changes_production_use_2.csv"]
   # read the dataset
   r <- read.csv(f)
   r6 <- read.csv(f6)
   r7 <- read.csv(f7)
-  r10 <- read.csv(f10)
   r12 <- read.csv(f12)
   
   
@@ -80,8 +86,9 @@ issues <- "
   d3$yield[i] <- d3$yield1[i] / 0.404686
   # merge d and d3
   d <- merge(d, d3, by="trial_id", all.y = TRUE)
-  d$inoculated <- FALSE
-  d$inoculated[!is.na(d$inoculation_type)| d$inoculation_type !=""] <- TRUE
+  # MPK and NPK in inoculant_type are fertilizers mistakenly entered as inoculants
+  ino <- trimws(d$inoculation_type)
+  d$inoculated <- !is.na(ino) & ino != "" & !(ino %in% c("MPK", "NPK"))
   d <- d[, c("country", "trial_id", "location","adm1","adm2","longitude", "latitude","crop", "yield","fertilizer_type","inoculated")]
   # # EGB: These are not OM applications, but more like the residue management.
   # # In any case none of the values indicate it was integrated in the field. Therefore, removing.
@@ -140,8 +147,7 @@ issues <- "
   p <- gsub("potatoes","potato",p)
   p <- gsub("cow pea","cowpea",p)
   p <- gsub("beams","common bean",p)
-  p <- gsub("vegetable","vegetables",p)
-  p <- gsub("vegetabless","vegetables",p)
+  p <- gsub("vegetables","vegetable",p)
   p <- gsub("simsim","sesame",p)
   p <- gsub("green grams","mung bean",p)
   p <- gsub("greengrams","mung bean",p)
@@ -214,11 +220,12 @@ issues <- "
   d$yield_part[d$crop %in% c("cassava", "sweetpotato")] <- "roots"
   d$yield_part[d$crop == "potato"] <- "tubers"
   d$yield_part[d$crop == "banana"] <- "fruit"
-  d$yield_part[d$crop %in% c("kale", "tobacco", "vegetables")] <- "leaves"
+  d$yield_part[d$crop %in% c("kale", "tobacco", "vegetable")] <- "leaves"
   d$yield_part[d$crop == "sugarcane"] <- "stems"
-  d$planting_date <- as.character(NA)
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+  d$yield_isfresh <- NA
 
-  carobiner::write_files(meta, d, path=path, issues=issues)
+  # IS_KEN148 has both "Beans" and "Climbing beans" with NA yield in r12
+  d <- unique(d)
+
+  carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }

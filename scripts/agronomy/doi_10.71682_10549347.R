@@ -14,8 +14,7 @@ notes <- "
 	Planting/harvest stored as day-of-year; mapped to 2022/2023 (season 2022-2023).
 	Two soybean uuids not in raw survey so GPS/variety missing (used means for the location).
 
-	NOT PROCESSED
-	EiA_2022_survey_2025-09-26_v0.rds: same table as the file of this name that is read.
+	Not processed: EiA_2022_survey_2025-09-26_v0.rds: same table as the file of this name that is read.
 "
 
 	uri <- "doi:10.71682/10549347"
@@ -23,7 +22,6 @@ notes <- "
 	ff  <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-	 carob_contributor = "Royette Santos",
 		data_organization = "CIMMYT;IITA;ICRAF;DARS;ZARI;IIAM",
 		publication = "doi:10.1016/j.agsy.2026.104740",
 		project = "Excellence in Agronomy",

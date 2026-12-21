@@ -19,14 +19,12 @@ Dataset for: Analyze the use of thresholds based on crop water stress index calc
 The objective of this study was to evaluate the UNICA potato crop variety's yield relate with the threshold of Crop Water Stress Index subjected to different water stress levels and under drip of irrigation. The trial was carried out in the experimental field of National Agrarian University La Molina during the months of June-2018 to September-2018. Three treatments of irrigation moments based on the Crop Water Stress Index (CWSI) were applied for this trial: Full irrigated (T1), CWSI less than 0.4 (T2), CWSI less than 0.7 (T3).
 "
 
-	notes <- "
+notes <- "
 	UNICA potato drip-irrigation CWSI trial (5 blocks; T1 full, T2 CWSI < 0.4, T3 CWSI < 0.7) at UNALM La Molina, Lima, Peru (Jun-Sep 2018).
 	Assigned UNALM gazetteer coordinates (-12.082, -76.943; geo_from_source = FALSE, geo_uncertainty = 2000 m).
 	Sequential per-plant biomass (g/plant), canopy cover (%), soil humidity (Hv % / 100 -> g/g), per-plot irrigation (m3), and CWSI thermography stored in long.
-	MISSING
-	plot_area, plant_density (preventing conversion to kg/ha yield and mm irrigation), fertilizer rates, exact planting/harvest day.
-	NOT PROCESSED
-	CWSI sheet hourly meteorological columns (repeated per plot without calendar dates); Irrigation daTI (DAP used); Dictionary.xls.
+	Missing: plot_area, plant_density (preventing conversion to kg/ha yield and mm irrigation), fertilizer rates, exact planting/harvest day.
+	Not processed: CWSI sheet hourly meteorological columns (repeated per plot without calendar dates); Irrigation daTI (DAP used); Dictionary.xls.
 "
 
 	uri <- "doi:10.21223/P3_2VCYRQ"
@@ -41,12 +39,10 @@ The objective of this study was to evaluate the UNICA potato crop variety's yiel
 		data_type = "experiment",
 		treatment_vars = "cwsi_rule",
 		response_vars = "fw_tubers;dw_tubers;ground_cover;soil_GWC;canopy_temperature",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "Data.xls"]

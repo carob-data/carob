@@ -1,27 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Plot area is not reported, so NPLE and NPH could not be converted to plant_density (plants/ha) and were left unprocessed.
-# The codebook labels disease traits ELS80 (80 DAP) and LLS90 (90 DAP) whereas the spreadsheet columns are named ELS, LLS, and RUST; DAP = 80 and 90 were applied from the codebook.
-# on_farm and irrigated are not stated; left NA.
-
 ## NEW VARIABLES
 # sound_mature_kernel: SMK, sound mature kernels, %
-
-## MISSING
-# harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
-
-## NOTES
-# Medium-duration groundnut variety trial (15 varieties x 3 reps in 5 blocks per rep) at ICRISAT Minjibir (Kano State, Nigeria), post-rainy 2015.
-# Dataverse timePeriodCovered is 2015-06-14 to 2015-12-25 (repeated across companion 2015 deposits), so only planting year "2015" is used.
-# DPWkgha is dry pod yield (yield_moisture = 0), DFWkgha is dry fodder (dmy_residue), HSW * 10 is 1000-seed weight (seed_weight), and DEM/DFF/DM are days to emergence, flowering, and maturity.
-# Foliar disease severity scores (1-9 scale) for early leaf spot (80 DAP), late leaf spot (90 DAP), and rust are stored in the long table.
-# Coordinates from sister Minjibir ICRISAT paper (Wasai station, 12.14 N, 8.67 E); Dataverse bounding box not used.
-
-## NOT PROCESSED
-# DPWg: plot dry pod weight in g, redundant with DPWkgha (DPWkgha = 10 * DPWg / (NPH * 0.05)).
-# NPLE, NPH: plants emerged/harvested per plot; plot area unknown so plant_density cannot be computed.
 
 carob_script <- function(path) {
 
@@ -29,6 +10,23 @@ carob_script <- function(path) {
 Evaluation of medium duration lines for agronomic traits and Foliar diseases under post rainy season in Minjibir
 
 Medium-Duration Multi-location trial conducted under Post-season .The trial was aimed to test their adaptability, yield superiority, resistance and tolerance to biotic and abiotic stresses across the location which includes, Minjibir
+"
+
+issues <- "
+	Plot area is not reported, so NPLE and NPH could not be converted to plant_density (plants/ha) and were left unprocessed.
+	The codebook labels disease traits ELS80 (80 DAP) and LLS90 (90 DAP) whereas the spreadsheet columns are named ELS, LLS, and RUST; DAP = 80 and 90 were applied from the codebook.
+	on_farm and irrigated are not stated; left NA.
+"
+
+notes <- "
+	Missing: harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
+	Medium-duration groundnut variety trial (15 varieties x 3 reps in 5 blocks per rep) at ICRISAT Minjibir (Kano State, Nigeria), post-rainy 2015.
+	Dataverse timePeriodCovered is 2015-06-14 to 2015-12-25 (repeated across companion 2015 deposits), so only planting year \"2015\" is used.
+	DPWkgha is dry pod yield (yield_moisture = 0), DFWkgha is dry fodder (dmy_residue), HSW * 10 is 1000-seed weight (seed_weight), and DEM/DFF/DM are days to emergence, flowering, and maturity.
+	Foliar disease severity scores (1-9 scale) for early leaf spot (80 DAP), late leaf spot (90 DAP), and rust are stored in the long table.
+	Coordinates from sister Minjibir ICRISAT paper (Wasai station, 12.14 N, 8.67 E); Dataverse bounding box not used.
+	Not processed: DPWg: plot dry pod weight in g, redundant with DPWkgha (DPWkgha = 10 * DPWg / (NPH * 0.05)).
+	Not processed: NPLE, NPH: plants emerged/harvested per plot; plot area unknown so plant_density cannot be computed.
 "
 
 	uri <- "doi:10.21421/D2/FLVTLT"
@@ -43,12 +41,10 @@ Medium-Duration Multi-location trial conducted under Post-season .The trial was 
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield;dmy_residue;disease_severity;seed_weight;shelling_percentage;emergence_days;flowering_days;maturity_days",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "Data file of medium duration multi-location trial post rainy in Minjibir.xlsx"]
@@ -99,5 +95,5 @@ Medium-Duration Multi-location trial conducted under Post-season .The trial was 
 		severity_scale = rep("1-9", 3 * n)
 	)
 
-	carobiner::write_files(path, meta, d, long = long)
+	carobiner::write_files(path, meta, d, long = long, issues = issues, notes = notes)
 }

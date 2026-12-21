@@ -1,15 +1,16 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 ## NEW VARIABLES
-# field_position_: homefield or outfield.
-# partial_ler_: partial land equivalent ratio of this crop. Unitless.
+# field_position: homefield or outfield.
+# partial_ler: partial land equivalent ratio of this crop. Unitless.
 
 carob_script <- function(path) {
 
 "This dataset comprises data from on farm trials conducted in sub-humid Zimbabwe during two cropping seasons (2017/18-2018/19). The study investigated the effect of maize-cowpea intercropping on productivity, biological N2-fixation and grain mineral content compared to sole crops. The effect of soil characteristics (homefield vs outfield) and of cowpea varieties landrace) was also studied (2020-08-17)"
 
 issues <- "
-	A few ICP calcium values are below 1 mg/kg, and fine sand reaches 53%, so soil_Ca, soil_Mg, and soil_sand_fine stay out of bounds. The paper reports the same low Ca and Mg totals.
+	Fine sand reaches 53%, so soil_sand_fine stays above the terminag upper bound.
 	One maize yield is missing.
 	All 14 farms share one district coordinate, so there are fewer coordinates than sites.
 	Planting density is the population after thinning, not a counted stand.
@@ -23,16 +24,15 @@ notes <- "
 	Planting and harvest dates are the end of the window given in the paper, not a single recorded day.
 	N is 15 kg/ha as ammonium nitrate at sowing and at four and six weeks (45 kg/ha) on +N plots, and 0 on -N plots. All plots received 15 kg P/ha as SSP and 30 kg K/ha as muriate of potash.
 	Soil was sampled once in October 2017 at 0-20 cm, one composite per farm and field type, and is repeated on both seasons. Total N in the file is on the same scale as SOC percent (C:N about 14) and is stored as mg/kg.
-	Table 1 of the paper reports ICP total Ca of about 3.5-4.1 mg/kg and total Mg of about 2 mg/kg. Those are the Ca_ICP and Mg_ICP columns.
+	Table 1 of the paper reports ICP total Ca of about 3.5-4.1 mg/kg and total Mg of about 2 mg/kg; *_ICP_mg_kg columns are mapped to soil_*_total.
 
-	NOT PROCESSED
-	Grain_minerals: Fe, Zn, Ca, Mg, Mn, Cu, P, K and phytate in maize and cowpea grain. The sheet has no unit.
-	N2_fixation: %Ndfa, delta 15N, and fixed N. No plot-level cowpea biomass date.
-	Nodules: nodule counts and weights, six rows per plot. No observation date.
-	Soil_characteristics: Mineral_N_initital and Mineral_N_after_incubation. Two laboratory measurements with no date.
-	Soil_characteristics: P_ICP_mg_kg. It is lower than resin-extractable P, and the paper does not list P among the ICP totals.
-	Soil_characteristics: Previous_land_use, Soil_colour. Not used.
-	Yield_LER: unadjusted seed masses and the plot grain weights already used for yield. LER is the sum of the partial ratios stored here.
+	Not processed: Grain_minerals: Fe, Zn, Ca, Mg, Mn, Cu, P, K and phytate in maize and cowpea grain. The sheet has no unit.
+	Not processed: N2_fixation: %Ndfa, delta 15N, and fixed N. No plot-level cowpea biomass date.
+	Not processed: Nodules: nodule counts and weights, six rows per plot. No observation date.
+	Not processed: Soil_characteristics: Mineral_N_initital and Mineral_N_after_incubation. Two laboratory measurements with no date.
+	Not processed: Soil_characteristics: P_ICP_mg_kg. It is lower than resin-extractable P, and the paper does not list P among the ICP totals.
+	Not processed: Soil_characteristics: Previous_land_use, Soil_colour. Not used.
+	Not processed: Yield_LER: unadjusted seed masses and the plot grain weights already used for yield. LER is the sum of the partial ratios stored here.
 "
 
 	uri <- "doi:10.18167/DVN1/IJOA5J"
@@ -45,7 +45,7 @@ notes <- "
 		data_type = "on-farm experiment",
 		project = NA,
 		design = "split-plot",
-		treatment_vars = "field_position_;variety;intercrops;N_fertilizer",
+		treatment_vars = "field_position;variety;intercrops;N_fertilizer",
 		response_vars = "yield",
 		carob_contributor = "Effie Ochieng'",
 		carob_date = "2023-10-23",
@@ -72,7 +72,7 @@ notes <- "
 	plus_n <- r1$Fertilizer == "+N"
 	base <- data.frame(
 		site = as.character(r1$Site),
-		field_position_ = tolower(trimws(r1$Field)),
+		field_position = tolower(trimws(r1$Field)),
 		treatment = trimws(as.character(r1$Treatment_desc)),
 		season = ifelse(r1$Year == 1, "first", "second"),
 		plot_area = num(r1$Net_plot_m2),
@@ -83,7 +83,7 @@ notes <- "
 		K_fertilizer = 30,
 		variety = variety,
 		variety_type = variety_type,
-		partial_ler_ = NA_real_,
+		partial_ler = NA_real_,
 		country = "Zimbabwe",
 		adm1 = "Mashonaland East",
 		adm2 = "Goromonzi",
@@ -94,8 +94,7 @@ notes <- "
 		geo_from_source = FALSE,
 		on_farm = TRUE,
 		is_survey = FALSE,
-		irrigated = FALSE,
-		yield_isfresh = FALSE
+		irrigated = FALSE
 	)
 
 	maize_row <- inter | grepl("maize", r1$Treatment_desc)
@@ -111,7 +110,7 @@ notes <- "
 	d1$yield_moisture <- 12.5
 	# 100-seed mass (g) to g per 1000 seeds
 	d1$seed_weight <- num(r1[["100_seed_mass_maize_12.5"]])[maize_row] * 10
-	d1$partial_ler_ <- num(r1$Partial_LER_maize)[maize_row]
+	d1$partial_ler <- num(r1$Partial_LER_maize)[maize_row]
 	d1$row_spacing <- 90
 	d1$plant_spacing <- 25
 	d1$plant_density <- 44444
@@ -126,7 +125,7 @@ notes <- "
 	d2$yield_part <- "seed"
 	d2$yield_moisture <- 9.7
 	d2$seed_weight <- num(r1[["100_seed_mass_cowpeas_9.7"]])[cowpea_row] * 10
-	d2$partial_ler_ <- num(r1$Partial_LER_cowpeas)[cowpea_row]
+	d2$partial_ler <- num(r1$Partial_LER_cowpeas)[cowpea_row]
 	d2$plant_spacing <- 25
 	sole <- d2$intercrops == "none"
 	d2$row_spacing <- ifelse(sole, 45, 90)
@@ -142,7 +141,7 @@ notes <- "
 	# One composite per farm and field type, measured before the first season.
 	soil <- data.frame(
 		site = as.character(r2$Site),
-		field_position_ = tolower(trimws(r2$Field)),
+		field_position = tolower(trimws(r2$Field)),
 		previous_crop = tolower(trimws(as.character(r2$Previous_crop))),
 		depth_top = 0,
 		depth_bottom = 20,
@@ -161,21 +160,21 @@ notes <- "
 		soil_Ca_exch = num(r2$Ca_exch),
 		soil_Mg_exch = num(r2$Mg_exch),
 		soil_CEC = num(r2$CEC),
-		soil_K = num(r2$K_ICP_mg_kg),
-		soil_Ca = num(r2$Ca_ICP_mg_kg),
-		soil_Mg = num(r2$Mg_ICP_mg_kg),
-		soil_Zn = num(r2$Zn_ICP_mg_kg),
-		soil_Cu = num(r2$Cu_ICP_mg_kg),
-		soil_Fe = num(r2$Fe_ICP_mg_kg),
-		soil_Mn = num(r2$Mn_ICP_mg_kg),
-		soil_Al = num(r2$Al_ICP_mg_kg)
+		soil_K_total = num(r2$K_ICP_mg_kg),
+		soil_Ca_total = num(r2$Ca_ICP_mg_kg),
+		soil_Mg_total = num(r2$Mg_ICP_mg_kg),
+		soil_Zn_total = num(r2$Zn_ICP_mg_kg),
+		soil_Cu_total = num(r2$Cu_ICP_mg_kg),
+		soil_Fe_total = num(r2$Fe_ICP_mg_kg),
+		soil_Mn_total = num(r2$Mn_ICP_mg_kg),
+		soil_Al_total = num(r2$Al_ICP_mg_kg)
 	)
-	soil <- soil[!duplicated(soil[, c("site", "field_position_")]), ]
+	soil <- soil[!duplicated(soil[, c("site", "field_position")]), ]
 	soil$previous_crop <- carobiner::replace_values(soil$previous_crop,
 		c("sweet_potatoes", "groundnuts", "velvet_beans", "fallow"),
 		c("sweetpotato", "groundnut", "velvet bean", "none"))
 
-	d <- merge(d, soil, by = c("site", "field_position_"), all.x = TRUE)
+	d <- merge(d, soil, by = c("site", "field_position"), all.x = TRUE)
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

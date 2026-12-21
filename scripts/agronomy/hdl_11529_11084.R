@@ -1,4 +1,5 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
 
@@ -12,6 +13,11 @@ issues <- "
 	1. Unspecified districts and subdisticts --> EGB: added some spatial information (2024-02-28)
 	1.1. One of the districts and sub-districts is not reported in the paper, where there are only 4 sites. Information on farmers not available.
 	1.2 The metadata (MetaSheet.csv) has the emergence date is not in %m/%d/%y but instead in %d/%m/%y.
+"
+
+notes <- "
+	Standardized fertilizer_type capitalization ('borax' -> 'Borax') and fixed district spelling ('Kuhlna' -> 'Khulna').
+	Yield moisture and yield_isfresh are not reported in the dataset.
 "
 
 	uri <- "hdl:11529/11084"
@@ -78,7 +84,7 @@ issues <- "
 	d$irrigation_dates[d$irrigation_dates == ""] <- NA
 	d$irrigation_number <- as.integer(rowSums(!is.na(ird)))
 
-	d$fertilizer_type <- ifelse(!is.na(d$N_fertilizer), "urea;DAP;TSP;KCl;borax", "TSP;KCl;borax;gypsum")
+	d$fertilizer_type <- ifelse(!is.na(d$N_fertilizer), "urea;DAP;TSP;KCl;Borax", "TSP;KCl;Borax;gypsum")
 	d$N_splits <- as.integer(NA)
 	d$N_splits[d$N_fertilizer < 100] <- as.integer(2)
 	d$K_fertilizer <- 50
@@ -116,7 +122,7 @@ issues <- "
 	# # EGB:
 	# # Based on above table, subdistrict 1 = Dumuria; subdistrict 2 = Fultala; subdistrict 3 = Kaligonj; subdistrict 4 = Sadar
 	d$adm1 <- NA
-	d$adm1[r$DISTRICT_NAME == "DISTRICT 1"] <- "Kuhlna"
+	d$adm1[r$DISTRICT_NAME == "DISTRICT 1"] <- "Khulna"
 	d$adm1[r$DISTRICT_NAME == "DISTRICT 2"] <- "Satkhira"
 	d$adm2 <- NA
 	d$adm2[r$UPAZILLA_NAME == "SUBDISTRICT 1"] <- "Dumuria"
@@ -142,8 +148,5 @@ issues <- "
 	d$season <- "rabi"
 	d <- d[!is.na(d$planting_date), ]
 
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
-
-	carobiner::write_files(meta, d, path=path, issues=issues)
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }

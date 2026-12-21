@@ -13,17 +13,16 @@ Data for 'Beyond climate change: the role of integrated soil fertility managemen
 The dataset contains 15 soil crop model i) input and outputs on long-term experimental data on maize growth and soil organic carbon and ii) climate change and integrated soil fertility management simulation outputs at four sites in sub-Saharan Africa (2026)
 "
 
-	notes <- "
+notes <- "
 	Measured grain yields and SOC stocks from four long-term rainfed maize trials (Gagnoa, Embu, Machanga, Murewa; Couëdel et al. 2026).
 	Only observed trial data and calibration inputs are processed; crop model simulations and virtual scenarios are excluded.
 	Yield is t DM/ha (* 1000 -> kg/ha, yield_moisture = 0, yield_isfresh = FALSE); ten rows with NA yield are kept.
 	Mineral N/P/K are elemental kg/ha summed over splits; CaNH4NO2 at Machanga corrected to CAN; PK fertiliser kept as PK.
 	Organic amendments (t DW/ha * 1000) and % DW nutrients give N/P/K_organic; Gagnoa compost K_organic reaches 650 kg/ha (legitimate).
 	Topsoil SOC stocks (t C/ha * 100 -> g/m2) and 17 multi-depth soil profile layers are stored in long; daily weather srad MJ/m2 -> kJ/m2.
-	NOT PROCESSED
-	Trials_models_*_simulations.csv, Models_ouputs_simulation_scenarios.csv, Virtual_experiments_*: modeled outputs and virtual scenarios.
-	soil_layers_characterisctics_corrected.xlsx: van Genuchten hydraulic parameters (Or, alpha, n, coarse_fraction).
-	soil_layers_initial.csv, phenology_info.csv, residue_initial.csv (all 0), ICGA - Copie.txt (duplicate), READ.ME.txt, summary_data_definition.xlsx.
+	Not processed: Trials_models_*_simulations.csv, Models_ouputs_simulation_scenarios.csv, Virtual_experiments_*: modeled outputs and virtual scenarios.
+	Not processed: soil_layers_characterisctics_corrected.xlsx: van Genuchten hydraulic parameters (Or, alpha, n, coarse_fraction).
+	Not processed: soil_layers_initial.csv, phenology_info.csv, residue_initial.csv (all 0), ICGA - Copie.txt (duplicate), READ.ME.txt, summary_data_definition.xlsx.
 "
 
 	uri <- "doi:10.18167/DVN1/EGJXVL"
@@ -41,8 +40,7 @@ The dataset contains 15 soil crop model i) input and outputs on long-term experi
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	read_semi <- function(f) {

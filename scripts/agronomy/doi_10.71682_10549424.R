@@ -9,9 +9,9 @@ Field-level crop management, weather, and yield data of wheat from eastern India
 The dataset comprises information from 5,689 wheat fields, capturing crop management from sowing to harvesting, including detailed field-level inputs and production practices. Collected over six years (2016–17 to 2021–22) across Bihar and the eastern part of Uttar Pradesh, it includes yield measurements obtained through physical crop-cutting experiments. Complementing this, field-specific weather data such as temperature and solar radiation were accessed from secondary source (global gridded meteorological product AgERA5 v2.0) to align with the wheat-growing season, providing a comprehensive view of yield performance under varying management and weather conditions.
 "
 
-issues <- "
-	Non-CT crop establishment methods are all mapped to land_prep_method = \"none\"; verify raw categories.
-	Confirm GrainYield is in t/ha before multiplying by 1000.
+notes <- "
+	Verified CropEstablishment has only CT (conventional) and ZT (none) and GrainYield is in t/ha (1.39-6.96 t/ha, multiplied by 1000).
+	Yield moisture and yield_isfresh are not reported in the dataset.
 "
 
 	uri <- "doi:10.71682/10549424"
@@ -34,10 +34,7 @@ issues <- "
 	
 
 	f1 <- ff[basename(ff) == "Wheat_Yld_Eastern_IND_Data.xlsx"]
-	f2 <- ff[basename(ff) == "Wheat_Yld_Eastern_IND_Variables.xlsx"]
-
 	r1 <- carobiner::read.excel(f1, na= "NA")
-	r2 <- carobiner::read.excel(f2)
 
 	### process
 	
@@ -76,12 +73,10 @@ issues <- "
 	  tmax = rowMeans(r1[, c("Apr_Tmax", "Dec_Tmax", "Mar_Tmax", "Nov_Tmax")], na.rm = TRUE),
 	  srad = rowMeans(sapply(r1[, c("Feb_Srad", "Jan_Srad")], as.numeric), na.rm = TRUE),
 	  trial_id = paste(r1$Field_ID, r1$LandType, sep = "-"), 
-	  on_farm = TRUE, 
-	  is_survey = FALSE, 
-	  yield_part = "grain", 
-	  yield_moisture = as.numeric(NA), 
-	  yield_isfresh = NA,
-	  irrigated = TRUE, 
+	  on_farm = TRUE,
+	  is_survey = FALSE,
+	  yield_part = "grain",
+	  irrigated = TRUE,
 	  geo_from_source = TRUE
 	)
 	
@@ -118,24 +113,23 @@ issues <- "
 	P <- gsub("2,4-d, affinity", "2,4-D;carfentrazone-ethyl", P)
 	P <- gsub("metsulfuron 20 w.p. \\(algrip\\)", "metsulfuron", P)
 	P <- gsub("2,4-d\\+leader", "2,4-D;sulfosulfuron", P)
-	P <- gsub("broadway", "sulphosulfuron", P)
+	P <- gsub("broadway", "sulfosulfuron", P)
 	P <- gsub("topik\\+metsulfuron", "clodinafop;metsulfuron", P)
 	P <- gsub("carfentrazone ethyl 40df \\(affinity\\)\\+clodinofop 15w.p. \\(topic\\)", "carfentrazone-ethyl;clodinafop", P)
-	P <- gsub("metsulfuron\\+sulphosulfuron \\(total\\)\\+carfentrazone ethyl 40df \\(affinity\\)", "metsulfuron;sulphosulfuron;carfentrazone-ethyl", P)
-	P <- gsub("carfentrazone\\+sulphosulfuron 45% \\(broadway\\)", "carfentrazone-ethyl;sulphosulfuron", P)
+	P <- gsub("metsulfuron\\+sulphosulfuron \\(total\\)\\+carfentrazone ethyl 40df \\(affinity\\)", "metsulfuron;sulfosulfuron;carfentrazone-ethyl", P)
+	P <- gsub("carfentrazone\\+sulphosulfuron 45% \\(broadway\\)", "carfentrazone-ethyl;sulfosulfuron", P)
 	P <- gsub("clodinafop 15 w.p. \\(topik\\)\\+metsulfuron 20 w.p. \\(algrip\\)", "clodinafop;metsulfuron", P)
 	P <- gsub("sulfosulfuon, 2,4-d", "2,4-D;sulfosulfuron", P)
 	P <- gsub("metsulfuron\\+sulfosulfuron, 2,4-d", "2,4-D;metsulfuron;sulfosulfuron", P)
 	P <- gsub("caretrazone\\+sulfosulfuron", "carfentrazone-ethyl;sulfosulfuron", P)
 	P <- gsub("carfentrazone-ethyl\\+clodinofop 15w.p. \\(topic\\)", "carfentrazone-ethyl;clodinafop", P)
-	P <- gsub("carfentrazone\\+sulphosulfuron 45% \\(sulphosulfuron\\)", "carfentrazone-ethyl;sulphosulfuron", P)
+	P <- gsub("carfentrazone\\+sulphosulfuron 45% \\(sulfosulfuron\\)", "carfentrazone-ethyl;sulfosulfuron", P)
 	P <- gsub("clodinafob\\+2,4-d", "2,4-D;clodinafop", P)
 	P <- gsub("clodinafop\\+metsulfuron", "metsulfuron;clodinafop", P)
-	P <- gsub("metsulfuron\\+sulphosulfuron \\(total\\)\\+carfentrazone-ethyl", "metsulfuron;sulphosulfuron;carfentrazone-ethyl", P)
+	P <- gsub("metsulfuron\\+sulphosulfuron \\(total\\)\\+carfentrazone-ethyl", "metsulfuron;sulfosulfuron;carfentrazone-ethyl", P)
 	d$herbicide_product <- P
-	
-	
-	carobiner::write_files(path, meta, d, issues=issues)
+
+	carobiner::write_files(path, meta, d, notes=notes)
 }
 
 

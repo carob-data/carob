@@ -1,23 +1,23 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Fresh-weight Fe/Zn columns (mg/100g FW) are omitted because they equal DW * DM / 1000.
-# La Victoria is CIP's Huancayo station; Fe CONT. labels 2005-2006 rows Huancayo and Zn CONT. labels them La Victoria.
-
-## ISSUES
-# No yield, fertilizer, irrigation, or exact calendar dates (single evaluation years mapped to planting_date; multi-year "2005-2006" left NA); Vitamin C (mentioned in abstract) is absent from the workbook.
-# CIP Huancayo coordinates (-12.0264, -75.2449) are from gazetteer (geo_from_source = FALSE).
-
-## NOT PROCESSED
-# Standard Evaluation Trial for micronutrient content Dictionary.xls: documentation or a codebook, not an observation table.
-
 carob_script <- function(path) {
 
 "
 Dataset for: Standard Evaluation Trial for micronutrient content
 
 Iron (Fe), zinc (Zn) and vitamins A and C are among the most widespread nutrient deficiencies in developing countries. Potato genotypes display from moderate to large ranges of mineral content. A survey of advanced breeding clones and cultivars showed broad range of iron contents extending from 18 to 65 μg/g DW, while less overall variation of Zinc contents was true, ranging from 12.5 to 20 μg/g DW. Some evidence of consistency of genotype effects across environments suggest that significant gains for iron and zinc can be expected through breeding, particularly for iron if coupled with a high content of vitamin C considering the close association between iron availability and vitamin C. Concentration of vitamin C in potatoes is moderate to low compared with fruits and other vegetables, yet as a staple food, potatoes may be one of the highest contributors of vitamin C in the diets of people in many places around the world. Inheritance study using low and high concentration parents suggested that vitamin C concentration in tubers is highly heritable and hence increased levels could rapidly be achieved through selection of high concentration parents  Standard evaluation trials assessed iron, zinc and vitamin C contents in tuber samples from advanced breeding clones to document their nutritional values. Healthy and representative tubers with regard to tuber size of each clone  are picked up  from plots of two replications of 10 hill plots from trials conducted in pathogen and pest protected fields and grown following local procedures. Iron and Zinc content are determined by inductively coupled plasma–optical emission spectrophotometry (ICP) and concentrations expressed in mg/kg, dry weight (DW), while vitamin C is quantified by the spectrophotometric method and expressed in mg/100 g, fresh weight (FW).
+"
+
+issues <- "
+	No yield, fertilizer, irrigation, or exact calendar dates (single evaluation years mapped to planting_date; multi-year \"2005-2006\" left NA); Vitamin C (mentioned in abstract) is absent from the workbook.
+	CIP Huancayo coordinates (-12.0264, -75.2449) are from gazetteer (geo_from_source = FALSE).
+"
+
+notes <- "
+	Fresh-weight Fe/Zn columns (mg/100g FW) are omitted because they equal DW * DM / 1000.
+	La Victoria is CIP's Huancayo station; Fe CONT. labels 2005-2006 rows Huancayo and Zn CONT. labels them La Victoria.
+	Not processed: Standard Evaluation Trial for micronutrient content Dictionary.xls: documentation or a codebook, not an observation table.
 "
 
 	uri <- "doi:10.21223/P3/YLQUNF"
@@ -32,12 +32,10 @@ Iron (Fe), zinc (Zn) and vitamins A and C are among the most widespread nutrient
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield_moisture;tuber_Fe;tuber_Zn",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "Standard Evaluation Trial for micronutrient content Data.xls"]
@@ -104,5 +102,5 @@ Iron (Fe), zinc (Zn) and vitamins A and C are among the most widespread nutrient
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

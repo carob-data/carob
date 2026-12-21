@@ -1,27 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Coordinates for ARS Vizianagaram (Gajularega) are not in the file or Dataverse metadata and were georeferenced externally.
-# ENTRY_TYPE is "T" on every row, including "Local check", "GPU 28", and "VR 708"; only "Local check" was flagged in variety_type.
-# Panicle and finger counts are decimal plot means (likely 5-plant averages), but the sampling unit is not stated in the file.
-
 ## NEW VARIABLES
 # neck_blast_panicles: mean panicle count recorded for neck blast (sampling unit not stated)
 # neck_blast_infected_panicles: mean infected panicle count for neck blast (sampling unit not stated)
 # finger_blast_fingers: mean finger count recorded for finger blast (sampling unit not stated)
 # finger_blast_infected_fingers: mean infected finger count for finger blast (sampling unit not stated)
-
-## MISSING
-# yield, yield_part, yield_moisture, harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
-
-## NOTES
-# Finger millet blast resistance nursery (FMBN-3) with 18 entries x 3 reps at ARS (ANGRAU), Vizianagaram, Andhra Pradesh during rainy (kharif) 2020.
-# Sowing date from sheet header is 2020-07-29; Dataverse timePeriodCovered ends 2020-11-06 (not assumed to be harvest_date).
-# Leaf blast severity (0-9 scale at 30 DAS and soft dough stage) and neck/finger blast incidence (%) are stored in the long table without wide duplication.
-
-## NOT PROCESSED
-# FMBN-3 Angrau Viziainagram.xlsx, ENTRY_TYPE: constant "T" across all rows (including checks).
 
 carob_script <- function(path) {
 
@@ -29,6 +13,20 @@ carob_script <- function(path) {
 Replication data for evaluation of blast resistance (FMBN-3) in finger millet conducted at ARS, Vizianagaram during rainy 2020 season
 
 The trial contains information on blast scores (Leaf blast, neck blast and finger blast) carried out on a set of 18 entries at ARS, ANGRAU, Vizianagaram during rainy 2020 season. Blast resistant materials identified from the study could be promoted for release as a variety or as parent in crossing program.
+"
+
+issues <- "
+	Coordinates for ARS Vizianagaram (Gajularega) are not in the file or Dataverse metadata and were georeferenced externally.
+	ENTRY_TYPE is \"T\" on every row, including \"Local check\", \"GPU 28\", and \"VR 708\"; only \"Local check\" was flagged in variety_type.
+	Panicle and finger counts are decimal plot means (likely 5-plant averages), but the sampling unit is not stated in the file.
+"
+
+notes <- "
+	Missing: yield, yield_part, yield_moisture, harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
+	Finger millet blast resistance nursery (FMBN-3) with 18 entries x 3 reps at ARS (ANGRAU), Vizianagaram, Andhra Pradesh during rainy (kharif) 2020.
+	Sowing date from sheet header is 2020-07-29; Dataverse timePeriodCovered ends 2020-11-06 (not assumed to be harvest_date).
+	Leaf blast severity (0-9 scale at 30 DAS and soft dough stage) and neck/finger blast incidence (%) are stored in the long table without wide duplication.
+	Not processed: FMBN-3 Angrau Viziainagram.xlsx, ENTRY_TYPE: constant \"T\" across all rows (including checks).
 "
 
 	uri <- "doi:10.21421/D2/8PJM79"
@@ -43,12 +41,10 @@ The trial contains information on blast scores (Leaf blast, neck blast and finge
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "disease_severity;disease_incidence",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f <- ff[basename(ff) == "FMBN-3 Angrau Viziainagram.xlsx"]
@@ -132,5 +128,5 @@ The trial contains information on blast scores (Leaf blast, neck blast and finge
 		)
 	)
 
-	carobiner::write_files(path, meta, d, long = long)
+	carobiner::write_files(path, meta, d, long = long, issues = issues, notes = notes)
 }

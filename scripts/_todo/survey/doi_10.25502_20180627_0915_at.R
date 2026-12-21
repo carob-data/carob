@@ -1,38 +1,35 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Cassava Monitoring Survey (CMS), Nigeria (2015, n = 2,483 households across 16 states).
-# Merges 9 modules (variety/plot, GPS/dates, traits/fertilizer, PPI, household roster, land categories, institutions, associations, livestock).
-# Variety-level harvest asks "how much cassava root will you harvest", so standardized estimates map to expected_yield.
-# Only standardized area (Hectare, Acre, Meter square) and harvest (Bag 50kg, Bag 100kg) units are converted.
-# Livestock herd counts are stored in the auxiliary long table (hhid, animal, heads).
-# Corrupt GPS altitudes (<= 0 m or > 2500 m; Nigeria max is 2419 m) are set to NA.
-
-## ISSUES
-# REJECT CANDIDATE: all 2,487 coordinates in gps_data_offset.csv carry an undocumented ~+10 deg privacy offset outside Nigeria, and ZoneID/StateID/LgaID lack a codebook.
-# Most area and harvest records use unstandardizable local units (plot, pickup, wheelbarrow, basin, igba); left NA for field_size and expected_yield.
-# Some expected_yield values reach 4e6 kg/ha (e.g. 5 m2 with 40 bags or 0.5 ha with 8000 bags); kept as recorded.
-# Yield moisture and fresh/dry basis are not stated in the metadata; yield_isfresh left NA.
-# No publication DOI in the deposit.
-
-## MISSING
-# latitude, longitude (offset outside Nigeria), adm1, adm2 (unlabeled numeric codes).
-
-## NOT PROCESSED
-# Unstandardizable local area/harvest units (plot, football field, igba, chain, rope, pickup, wheelbarrow, basin, basket, caster, headpan, truck).
-# Unlabeled numeric location codes (ZoneID, StateID, LgaID, LocalityID, EnumerationID).
-# dna.csv (leaf DNA adoption samples), farmer_preference1-4_all-regions.csv (trait ranking scores).
-# household_assets_all-regions.csv, production_asset_all-regions.csv, processing_machines_all-regions.csv (asset inventories).
-# metadata_*.csv and keys_land_category_all_region.csv: codebooks used for column mapping.
-
-
 carob_script <- function(path) {
 
 "
 The Cassava Monitoring Survey (CMS) in Nigeria household and plot level data
 
 The Cassava Monitoring Survey (CMS) in Nigeria household and plot level data.
+"
+
+issues <- "
+	REJECT CANDIDATE: all 2,487 coordinates in gps_data_offset.csv carry an undocumented ~+10 deg privacy offset outside Nigeria, and ZoneID/StateID/LgaID lack a codebook.
+	Most area and harvest records use unstandardizable local units (plot, pickup, wheelbarrow, basin, igba); left NA for field_size and expected_yield.
+	Some expected_yield values reach 4e6 kg/ha (e.g. 5 m2 with 40 bags or 0.5 ha with 8000 bags); kept as recorded.
+	Yield moisture and fresh/dry basis are not stated in the metadata; yield_isfresh left NA.
+	No publication DOI in the deposit.
+"
+
+notes <- "
+	Cassava Monitoring Survey (CMS), Nigeria (2015, n = 2,483 households across 16 states).
+	Merges 9 modules (variety/plot, GPS/dates, traits/fertilizer, PPI, household roster, land categories, institutions, associations, livestock).
+	Variety-level harvest asks \"how much cassava root will you harvest\", so standardized estimates map to expected_yield.
+	Only standardized area (Hectare, Acre, Meter square) and harvest (Bag 50kg, Bag 100kg) units are converted.
+	Livestock herd counts are stored in the auxiliary long table (hhid, animal, heads).
+	Corrupt GPS altitudes (<= 0 m or > 2500 m; Nigeria max is 2419 m) are set to NA.
+	Missing: latitude, longitude (offset outside Nigeria), adm1, adm2 (unlabeled numeric codes).
+	Not processed: Unstandardizable local area/harvest units (plot, football field, igba, chain, rope, pickup, wheelbarrow, basin, basket, caster, headpan, truck).
+	Not processed: Unlabeled numeric location codes (ZoneID, StateID, LgaID, LocalityID, EnumerationID).
+	Not processed: dna.csv (leaf DNA adoption samples), farmer_preference1-4_all-regions.csv (trait ranking scores).
+	Not processed: household_assets_all-regions.csv, production_asset_all-regions.csv, processing_machines_all-regions.csv (asset inventories).
+	Not processed: metadata_*.csv and keys_land_category_all_region.csv: codebooks used for column mapping.
 "
 
 	uri <- "doi:10.25502/20180627/0915/at"
@@ -50,8 +47,7 @@ The Cassava Monitoring Survey (CMS) in Nigeria household and plot level data.
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 55,
-		carob_effort = 0
+		carob_completion = 55
 	)
 
 	f1 <- ff[basename(ff) == "cassava_variety_all-regions.csv"]
@@ -242,5 +238,5 @@ The Cassava Monitoring Survey (CMS) in Nigeria household and plot level data.
 	dlong <- dlong[dlong$hhid %in% d$hhid, ]
 	rownames(dlong) <- NULL
 
-	carobiner::write_files(path, meta, d, long = dlong)
+	carobiner::write_files(path, meta, d, long = dlong, issues = issues, notes = notes)
 }

@@ -1,27 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Plot area (6 m2) not in description; exact from DPWg/DPWkgha and DFWg/DFWkgha on every row.
-# DPWkgha80/DFWkgha80 labeled "at 80 days" but equal stand-adjusted yields (×64/NPH); excluded.
-# Sheet 2 SW_ M_g100sd (46-186 g) differs from Sheet 1 100-seed weight (30-50 g); basis undefined.
-# Drought visual score (3-5) scale undefined. CT/SPAD "150/250days" exceed a groundnut cycle; stored as timing.
-
 ## NEW VARIABLES
 # harvested_plant_density: harvested plant stand (plants/ha; NPH / 6 m2)
 # sound_mature_kernel: sound mature kernel score/count (SMK; docx "Number", values 75-97)
-
-## MISSING
-# irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
-
-## NOTES
-# Elite groundnut trial at Bayero University Kano (BUK), Nigeria, 2016; 20 entries × 3 reps × 4 blocks.
-# Two sheets of the same 60 plots joined by Plot No. DPWkgha = dry pod yield; DFWkgha = dry fodder.
-# Foliar diseases (1-9) and repeated CT/SPAD/NDVI stored in long. Coords: gazetteer (not Dataverse bbox).
-
-## NOT PROCESSED
-# DPWkgha80, podadjusted, DFWkgha80, fodderadjusted (stand-adjusted; see ISSUES); HPWg, NSP, NMP (undefined).
-# Sheet 2 SW_ M_g100sd (undefined sample; differs from Sheet 1).
 
 carob_script <- function(path) {
 
@@ -29,6 +11,22 @@ carob_script <- function(path) {
 Evaluation of elite lines for productivity diseases and drought resistance in the location Buk
 
 Multilocation evaluation of elite breeding lines conducted at three locations viz; BUK, with 20 entries (18 elite lines from ICRISAT and 2 check varieties) was aimed to identify genotypes with high yield potential, dorught resistant and resistant to foliar diseases.        Experimental location on Google Maps
+"
+
+issues <- "
+	Plot area (6 m2) not in description; exact from DPWg/DPWkgha and DFWg/DFWkgha on every row.
+	DPWkgha80/DFWkgha80 labeled \"at 80 days\" but equal stand-adjusted yields (×64/NPH); excluded.
+	Sheet 2 SW_ M_g100sd (46-186 g) differs from Sheet 1 100-seed weight (30-50 g); basis undefined.
+	Drought visual score (3-5) scale undefined. CT/SPAD \"150/250days\" exceed a groundnut cycle; stored as timing.
+"
+
+notes <- "
+	Missing: irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
+	Elite groundnut trial at Bayero University Kano (BUK), Nigeria, 2016; 20 entries × 3 reps × 4 blocks.
+	Two sheets of the same 60 plots joined by Plot No. DPWkgha = dry pod yield; DFWkgha = dry fodder.
+	Foliar diseases (1-9) and repeated CT/SPAD/NDVI stored in long. Coords: gazetteer (not Dataverse bbox).
+	Not processed: DPWkgha80, podadjusted, DFWkgha80, fodderadjusted (stand-adjusted; see ISSUES); HPWg, NSP, NMP (undefined).
+	Not processed: Sheet 2 SW_ M_g100sd (undefined sample; differs from Sheet 1).
 "
 
 	uri <- "doi:10.21421/D2/NC420W"
@@ -46,8 +44,7 @@ Multilocation evaluation of elite breeding lines conducted at three locations vi
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 80,
-		carob_effort = 0
+		carob_completion = 80
 	)
 
 	f <- ff[basename(ff) == "Data file of Elite groundnut trial in Buk 2016.xlsx"]
@@ -124,5 +121,5 @@ Multilocation evaluation of elite breeding lines conducted at three locations vi
 	long <- rbind(dis, ph)
 	long$order <- as.integer(ave(seq_len(nrow(long)), long$record_id, FUN = seq_along))
 
-	carobiner::write_files(path, meta, d, long = long)
+	carobiner::write_files(path, meta, d, long = long, issues = issues, notes = notes)
 }

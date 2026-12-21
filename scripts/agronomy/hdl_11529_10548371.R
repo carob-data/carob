@@ -1,4 +1,5 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
   
@@ -6,6 +7,10 @@ carob_script <- function(path) {
   
 issues <- "
 	ZnSO4 product rate was not stored as Zn_fertilizer because the hydrate, and therefore the Zn fraction, is not given.
+"
+
+notes <- "
+	Reclassified pesticide applications (P1/P2) by active-ingredient class: Roundup (glyphosate) and Get-cut (pyrazosulfuron) to herbicide_product; Darsban (chlorpyrifos) and Virtako (chlorantraniliprole;thiamethoxam) to insecticide_product; Folikur (tebuconazole) and Tilt (propiconazole) to fungicide_product.
 "
 
   uri <- "hdl:11529/10548371"
@@ -145,24 +150,45 @@ issues <- "
     
     d <- merge(d,d5,by=c("location", "crop_sys", "treatment", "year", "season", "farmer_name"), all.x = TRUE)
     
-    ## Pesticide applications
+    ## Pesticide applications (P1 and P2 can be herbicide, insecticide, or fungicide)
     r5 <- carobiner::read.excel.hdr(f, sheet = "9 - Pesticide applications", skip=4)
-    
+    p1_prod <- trimws(as.character(r5$Product.applied))
+    p2_prod <- trimws(as.character(r5$Product.applied.1))
+    p1_date <- as.character(r5$Pesticide.application.1.herbicide.insecticide.or.fungicide._Date.of.application.dd.mm.yy)
+    p2_date <- as.character(r5$Pesticide.application.2.herbicide.insecticide.or.fungicide._Date.of.application.dd.mm.yy)
+    p1_amt <- as.numeric(r5$Pesticides.g.or.ml.ha._P1) / 1000
+    p2_amt <- as.numeric(r5$P2) / 1000
+    p1_imp <- as.character(r5$Method.of.application)
+    p2_imp <- as.character(r5$Method.of.application.1)
+
+    is_h1 <- grepl("round", p1_prod, ignore.case = TRUE)
+    is_h2 <- grepl("get-cut", p2_prod, ignore.case = TRUE)
+    is_i1 <- grepl("virtako", p1_prod, ignore.case = TRUE)
+    is_i2 <- grepl("darsban|chloropyriphos", p2_prod, ignore.case = TRUE)
+    is_f2 <- grepl("folikur|tilt", p2_prod, ignore.case = TRUE)
+
     d6 <- data.frame(
-      year= r5$Year,
-      season= r5$Season,
-      location= r5$Node,
-      crop_sys= r5$Cropping.systems,
-      treatment= r5$Tmnt,
-      farmer_name= r5$Farmer.s.name,
-      herbicide_dates=  as.character(r5$Pesticide.application.1.herbicide.insecticide.or.fungicide._Date.of.application.dd.mm.yy),
-      insecticide_dates= as.character(r5$Pesticide.application.2.herbicide.insecticide.or.fungicide._Date.of.application.dd.mm.yy),
-      herbicide_product= r5$Product.applied,
-      insecticide_product= r5$Product.applied.1,
-      herbicide_implement= r5$Method.of.application,
-      insecticide_implement= r5$Method.of.application.1,
-      herbicide_amount= r5$Pesticides.g.or.ml.ha._P1/1000, ## kg/ha
-      insecticide_amount= r5$P2/1000 ## kg/ha
+      year = r5$Year,
+      season = r5$Season,
+      location = r5$Node,
+      crop_sys = r5$Cropping.systems,
+      treatment = r5$Tmnt,
+      farmer_name = r5$Farmer.s.name,
+      herbicide_product = ifelse(is_h1 & is_h2, "glyphosate;pyrazosulfuron",
+                          ifelse(is_h1, "glyphosate", ifelse(is_h2, "pyrazosulfuron", NA_character_))),
+      herbicide_dates = ifelse(is_h1 & is_h2, paste(p1_date, p2_date, sep = ";"),
+                        ifelse(is_h1, p1_date, ifelse(is_h2, p2_date, NA_character_))),
+      herbicide_amount = ifelse(is_h1 & is_h2, p1_amt + p2_amt,
+                         ifelse(is_h1, p1_amt, ifelse(is_h2, p2_amt, NA_real_))),
+      herbicide_implement = ifelse(is_h1, p1_imp, ifelse(is_h2, p2_imp, NA_character_)),
+      insecticide_product = ifelse(is_i1, "chlorantraniliprole;thiamethoxam",
+                            ifelse(is_i2, "chlorpyrifos", NA_character_)),
+      insecticide_dates = ifelse(is_i1, p1_date, ifelse(is_i2, p2_date, NA_character_)),
+      insecticide_amount = ifelse(is_i1, p1_amt, ifelse(is_i2, p2_amt, NA_real_)),
+      insecticide_implement = ifelse(is_i1, p1_imp, ifelse(is_i2, p2_imp, NA_character_)),
+      fungicide_product = ifelse(is_f2, "tebuconazole;propiconazole", NA_character_),
+      fungicide_dates = ifelse(is_f2, p2_date, NA_character_),
+      fungicide_amount = ifelse(is_f2, p2_amt, NA_real_)
     )
     
     d <- merge(d, d6, by=c("location", "crop_sys", "treatment", "year", "season", "farmer_name"), all.x = TRUE)
@@ -216,11 +242,10 @@ issues <- "
   d$fertilizer_type <- gsub("MOP", "KCl", d$fertilizer_type)
   d$fertilizer_type <- gsub("Urea", "urea", d$fertilizer_type)
   
-  ## Fixing insecticide variables 
-  d$herbicide_implement <- gsub("Spray", "backpack sprayer", d$herbicide_implement)  
-  d$herbicide_implement <- gsub("NA", "none", d$herbicide_implement)  
-  
-  d$herbicide_product <-  gsub("Round up","glyphosate", d$herbicide_product)
+  ## Fixing pesticide implements and flags
+  d$herbicide_implement <- gsub("Spray", "backpack sprayer", d$herbicide_implement)
+  d$insecticide_implement <- gsub("Spray", "backpack sprayer", d$insecticide_implement)
+  d$fungicide_used <- !is.na(d$fungicide_product)
   
   ## Adding longitude and latitude 
   
@@ -272,7 +297,7 @@ issues <- "
   d$season <- "kharif"
   d$maturity_days[d$maturity_days < 0] <- NA
   
-  carobiner::write_files(path, meta, d, issues=issues)
+  carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 
 

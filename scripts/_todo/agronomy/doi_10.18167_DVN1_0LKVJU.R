@@ -13,22 +13,20 @@ Experimental dataset for the evaluation of mechanical weed control methods with 
 The AgriecoH (Agro-equipment and low Herbicide innovation) project, an Ecophyto experimentation project with innovative micromechanisation techniques to reduce the use of herbicides in cane. This project is based on trials conducted in experimental stations or in co-design with growers in Réunion. This is an experimental dataset from an irrigated sugarcane trial (R1) set up in 2018 and harvested in 2019, at the La Mare experimental site.
 "
 
-	issues <- "
+issues <- "
 	Individual herbicide applications for P2 and P5 (Tref) are missing in ITK.xlsx despite IFTH_tot_cycle = 5.6; herbicide_product is NA.
 "
 
-	notes <- "
+notes <- "
 	Irrigated ratoon-1 sugarcane trial (P12, 2018-2019, R587) at CIRAD La Mare, Réunion (Projet AgriecoH).
 	Cycle start is 2018-10-02 and harvest is 2019-09-18; plots P1-P6 are 234 m2 and weedy control TE is 121 m2.
 	P3 cowpea intercrop (sown 2018-11-19, 22 kg/ha) has its own row sharing plot_id; P3 cowpea and TE have NA yield (unharvested).
 	NPK 15-10-24 and 15-8-22 P/K columns are P2O5/K2O and converted to elemental P (/ 2.29) and K (/ 1.2051).
 	Herbicide products in ITK.xlsx are mapped to active ingredients; baseline 0-30 cm soil (2017-09-18) is attached to all plots.
 	Long table holds repeated weed, species (EPPO -> scientific name), and cowpea cover; daily weather srad converted MJ/m2 to kJ/m2.
-	MISSING
-	yield_moisture; rep (P2 and P5 are both Tref with no explicit replicate column).
-	NOT PROCESSED
-	Observation.xlsx: IFTH_tot_cycle, Weeding_manual_number_tot_cycle (all 0), *_Weeding (sum of Weed + CC), Bordure/Chemins, soil_AWC_mm, soil_CN_dm_ratio.
-	ITK.xlsx: commercial herbicide product volumes (no ai concentration); sowing_nb_row_in_IR.
+	Missing: yield_moisture; rep (P2 and P5 are both Tref with no explicit replicate column).
+	Not processed: Observation.xlsx: IFTH_tot_cycle, Weeding_manual_number_tot_cycle (all 0), *_Weeding (sum of Weed + CC), Bordure/Chemins, soil_AWC_mm, soil_CN_dm_ratio.
+	Not processed: ITK.xlsx: commercial herbicide product volumes (no ai concentration); sowing_nb_row_in_IR.
 "
 
 	uri <- "doi:10.18167/DVN1/0LKVJU"

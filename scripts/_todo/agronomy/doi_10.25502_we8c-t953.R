@@ -20,10 +20,8 @@ notes <- "
 	One wide row per plot x species; counts at 4-12 WAP converted from plants/m2 to plants/ha in long (DAP = WAP * 7; blanks stay NA).
 	Herbicides mapped to active ingredients; product volumes (L/ha) stored in pre_/post_herbicide_rate; species names kept as recorded.
 	Station coordinates copied from companion doi:10.25502/rnbm-3x44/d (geo_from_source = FALSE, geo_uncertainty = 2000 m).
-	MISSING
-	yield, planting_date, harvest_date, crop injury, fertilizer, variety, irrigated, and raw coordinates are not reported.
-	NOT PROCESSED
-	ID, SpeciesCode (1:1 with WeedSpecies), data_dictionary.csv.
+	Missing: yield, planting_date, harvest_date, crop injury, fertilizer, variety, irrigated, and raw coordinates are not reported.
+	Not processed: ID, SpeciesCode (1:1 with WeedSpecies), data_dictionary.csv.
 "
 
 	uri <- "doi:10.25502/we8c-t953"
@@ -41,8 +39,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 65,
-		carob_effort = 0
+		carob_completion = 65
 	)
 
 	f <- ff[basename(ff) == "onstation2018_lagon_all_loc_weedspecies_datafile_rft.csv"]

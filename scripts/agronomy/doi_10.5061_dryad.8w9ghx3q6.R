@@ -1,4 +1,5 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
    
@@ -9,8 +10,10 @@ issues <- "
 "
 
 notes <- "
-	NOT PROCESSED
-	30-60 cm soil data layer is not yet processed.
+	Removed year-range strings (2017-2018, 2018-2019, 2019-2020) from season (set season = summer for Free State summer rainfed cropping); renamed weather eto to ETo.
+	Low extractable soil_Na values (0.021-0.3 mg/kg in 2017-19) are reported in mg/kg in the source soil sheets and kept as reported.
+	Missing: yield_moisture (not reported).
+	Not processed: 30-60 cm soil data layer.
 "
 
    uri <- "doi:10.5061/dryad.8w9ghx3q6"
@@ -57,7 +60,7 @@ notes <- "
          weeding_dates= paste0(as.Date(r1$First.weeding.date, "%d/%m/%Y"), ";", as.Date(r1$Second.weeding.date, "%d/%m/%Y")),
          harvest_date=  as.character(as.Date(r1$Harvest.date, "%d/%m/%Y")),
          yield= r1$Yield.production.Ton.ha*1000, # kg/ha
-         season= substr(gsub("_", "-", basename(f)), 26, 34),
+         season= "summer",
          country= "South Africa",
 		 f = f
        )
@@ -168,7 +171,7 @@ notes <- "
         rhmx = as.numeric(w$RHx), 
         wspd = as.numeric(w$U2), 
         srad = as.numeric(w$Rs),
-		eto = as.numeric(w$ET0)
+		ETo = as.numeric(w$ET0)
      )
    }
    
@@ -180,8 +183,7 @@ notes <- "
 	d$soil_pH[d$soil_pH < 1] <- NA
 	d$geo_from_source <- TRUE
 	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
    carobiner::write_files(path, meta, d, wth = dw, issues=issues, notes=notes)
 }

@@ -17,15 +17,13 @@ Replication data for: Effect of partial root-zone drying irrigation timing on po
 Partial root-zone drying (PRD) is an irrigation technique which has shown increased water use efficiency (WUE) without yield reductions in potato and other crops. However, questions remain as to the effect of the water restriction initiation timing and the level of alternate water restriction on the response of the potato crop. In this study, we tested: two PRD treatments with 25% (PRD25) and 50% (PRD50) of total water used in full irrigation (FI, as control), and a deficit irrigation treatment with 50% of water restriction (DI50). Two water restriction initiation timings were tested at: 6 weeks (WRIT6w) and 8 weeks (WRIT8w) after planting. Osmotic potential, osmotic adjustment, relative water content and chlorophyll concentration were assessed in four dates during the growing period. PRD50 initiated at WRIT6w showed the highest WUE without a tuber yield reduction respect to the control. While plants under PRDs and DI50 showed lower   than FI, PRDs treatments promoted higher osmotic adjustment particularly in WRIT6w. Our study suggests that early PRDs with mild water restriction allow drought hardiness (improving water stress response) and water saving avoiding a dramatic yield tuber reduction.
 "
 
-	notes <- "
+notes <- "
 	Associated publication (found by search): Yactayo et al. (2013), Agric. Water Manage. 123:65-72 (doi:10.1016/j.agwat.2013.03.009).
 	Assigned CIP La Molina gazetteer coordinates (-12.0763, -76.9484; geo_from_source = FALSE, geo_uncertainty = 2000 m); planting/harvest month from Dataverse window.
 	TY converted t/ha -> kg/ha, WUE mapped to WP_irrigation, CWD m3/ha / 10 -> irrigation_amount (mm); WRIT6w/8w use abstract/paper definitions (Read me swaps them).
 	Repeated RWC, SPAD, and osmotic potential stored in long with DAP = 42/56 + DAT; daily weather GRad converted MJ/m2 -> kJ/m2.
-	MISSING
-	N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture; exact planting/harvest day.
-	NOT PROCESSED
-	Dictionary_OA_Yactayo.xlsx and Read me sheet (codebook).
+	Missing: N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture; exact planting/harvest day.
+	Not processed: Dictionary_OA_Yactayo.xlsx and Read me sheet (codebook).
 "
 
 	uri <- "doi:10.21223/P3/MIVGMU"
@@ -40,12 +38,10 @@ Partial root-zone drying (PRD) is an irrigation technique which has shown increa
 		data_type = "experiment",
 		treatment_vars = "irrigation_timing;irrigation_regime",
 		response_vars = "yield;WP_irrigation;SPAD",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 95,
-		carob_effort = 0
+		carob_completion = 95
 	)
 
 	f <- ff[basename(ff) == "Datos Yactayo et al_2013 (PRD).xlsx"]

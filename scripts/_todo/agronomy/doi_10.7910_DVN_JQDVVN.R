@@ -16,22 +16,20 @@ qDTY introgression to improve the drought tolerance of Taiwanese japonica rice v
 Whereas many indica and rainfed rice-growing regions have historically been considered drought-prone, lowland japonica growing regions have typically not been considered to be affected by drought. However, the increasing incidence of drought in japonica rice-growing regions necessitates breeding for future climate scenarios. Several major-effect drought tolerance yield QTLs (qDTYs) have been introgressed into indica backgrounds, but further improvement of japonica varieties is now needed. In this study, we introgressed seven qDTYs and their combinations through crossing four qDTY donor lines with the Taiwanese japonica variety Tainan 11 (TN 11). BC3F6 - BC3F8 progeny were evaluated in agronomic trials under drought. Although no single group of introgression lines with the same qDTY stood out as best performing, we observed that the higher yield under drought appeared to correspond with earlier time to flowering. Selected lines for yield under drought showed similar height and grain type to TN 11. We identified three lines that could be evaluated for deployment in Taiwan or as pre-breeding material for developing other drought tolerant japonica varieties.
 "
 
-	issues <- "
+issues <- "
 	Expt 10 plot 114 has 126% MC giving negative yield (-42.7 kg/ha); kept as recorded.
 	TARI cross names \"-82\" to \"-90\" look like spreadsheet auto-increment errors of \"-81\" (kept); drought management undocumented.
 	Expt 10 Description says 4 reps but data have 3; Expt 8 is labeled \"Upland\" though transplanted and drained.
 "
 
-	notes <- "
+notes <- "
 	Tainan 11 qDTY introgression trials combined from IRRI 2015WS-2017DS CSV, IRRI Expt 10 (2018DS), IRRI Expt 8 (2019DS), and TARI Taiwan (2017-2019).
 	Yields g/m2 x 10 -> kg/ha (14% MC); tensiometer readings for Expt 10 and Expt 8 drought plots stored in long.
 	Excel float artifact \"4.0999999999999996\" in Expt 8 QTL column repaired to \"4.1\"; genotype name variants across files not harmonized.
 	Georeferenced to IRRI Los Banos (14.1675, 121.2536) and TARI Wufeng, Taichung (24.0315, 120.6950) (geo_from_source = FALSE).
 	Taiwan Agricultural Research Institute omitted from data_organization (terminag \"TARI\" is Tanzania).
-	MISSING
-	Fertilizer rates, and exact planting dates for IRRI CSV and TARI trials, not reported.
-	NOT PROCESSED
-	Diviner soil moisture, Licor gas exchange, per-hill heights, summary sheets (\"Computation\", \"DRI\"), 20 Mean TN without per-rep TN, TARI \"selected\"/\"order\".
+	Missing: Fertilizer rates, and exact planting dates for IRRI CSV and TARI trials, not reported.
+	Not processed: Diviner soil moisture, Licor gas exchange, per-hill heights, summary sheets (\"Computation\", \"DRI\"), 20 Mean TN without per-rep TN, TARI \"selected\"/\"order\".
 "
 
 	uri <- "doi:10.7910/DVN/JQDVVN"
@@ -49,8 +47,7 @@ Whereas many indica and rainfed rice-growing regions have historically been cons
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
-		carob_effort = 0
+		carob_completion = 75
 	)
 
 ## 1. IRRI 2015WS-2017DS, two reps in columns

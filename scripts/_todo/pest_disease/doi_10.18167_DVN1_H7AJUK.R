@@ -1,13 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Facteurs Annee is a corrupted Excel auto-fill (1999-2050); real dates from the date row (1999-2000).
-# Lieu "Sjapai" corrected to Djapai (matches village code Dj in Meta Donnees).
-# Floristique STRLU remapped to Striga asiatica (STRAS synonym Striga lutea in Donnee originales).
-# Village coordinates are centers with 5 km uncertainty; author should verify.
-# inondation2 code "no" left as NA for flood/flooded (meaning unclear vs n/o).
-
 ## NEW VARIABLES
 # bunds: field water-retention bunding (none, bunds, paddy bunds)
 # field_age: years of cultivation (from an.culture; mixed numeric/class text)
@@ -15,25 +8,29 @@
 ## NEW VALUES
 # soil_type: local karal soil names (harde, baleewal, luggere, sadoore, mbuluwol, ...)
 
-## MISSING
-# yield, yield_moisture, yield_part, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
-
-## NOTES
-# 52 muskwari (flood-recession sorghum) weed surveys on karal vertisols near Maroua (1999-2000).
-# Striga recorded as weed_species in long (not pest_*). 1-9 abundance -> % cover per DOC.
-
-## NOT PROCESSED
-# Annee (corrupted), Type_culture (constant vivrier), Climat (constant tropical-sec).
-# village/code_karal/code_simple_karal/an.culture2/code date (redundant), free-text inondation.
-# Meta Donnees and FLO/FAC/PA-FLO .txt exports (duplicates).
-
-
 carob_script <- function(path) {
 
 "
 Weed surveys in muskwari sorghum in Northern Cameroon (1999)
 
 Study of the weed flora of flood sorghum (Muskwari) in the karal soil areas in Northern Cameroon, within the framework of the PRASAC project. Abundance index rating 1-9. This dataset covers 52 plant surveys for 64 weed species.
+"
+
+issues <- "
+	Facteurs Annee is a corrupted Excel auto-fill (1999-2050); real dates from the date row (1999-2000).
+	Lieu \"Sjapai\" corrected to Djapai (matches village code Dj in Meta Donnees).
+	Floristique STRLU remapped to Striga asiatica (STRAS synonym Striga lutea in Donnee originales).
+	Village coordinates are centers with 5 km uncertainty; author should verify.
+	inondation2 code \"no\" left as NA for flood/flooded (meaning unclear vs n/o).
+"
+
+notes <- "
+	Missing: yield, yield_moisture, yield_part, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
+	52 muskwari (flood-recession sorghum) weed surveys on karal vertisols near Maroua (1999-2000).
+	Striga recorded as weed_species in long (not pest_*). 1-9 abundance -> % cover per DOC.
+	Not processed: Annee (corrupted), Type_culture (constant vivrier), Climat (constant tropical-sec).
+	Not processed: village/code_karal/code_simple_karal/an.culture2/code date (redundant), free-text inondation.
+	Not processed: Meta Donnees and FLO/FAC/PA-FLO .txt exports (duplicates).
 "
 
 	uri <- "doi:10.18167/DVN1/H7AJUK"
@@ -48,12 +45,10 @@ Study of the weed flora of flood sorghum (Muskwari) in the karal soil areas in N
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "weed_cover;weed_species;weed_species_cover",
-		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "CAM-MAR-1999-MSK-AD.xlsx"]
@@ -128,5 +123,5 @@ Study of the weed flora of flood sorghum (Muskwari) in the karal soil areas in N
 	long <- merge(long, spp, by = "code", all.x = TRUE, sort = FALSE)
 	long$code <- NULL
 
-	carobiner::write_files(path, meta, d, long = long)
+	carobiner::write_files(path, meta, d, long = long, issues = issues, notes = notes)
 }

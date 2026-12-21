@@ -52,17 +52,16 @@ notes <- "
 	Files \"2012-14\" and \"2013-15\" hold sunflower 2012-13 and 2013-14 (codes say C1; stages and heads show sunflower).
 	Aman 2012 data are per main plot (rep x sowing); all later seasons per subplot.
 
-	NOT PROCESSED
-	Tensiometer readings (f33-f35 S1-S4): day numbers without dates or origin.
-	Water depth of R4S4 subplots (plots 55-58, three seasons): not in tensiometer plot lists, cannot be linked.
-	Aman 2013 plant height, tillers and LAI: subplot rows unlabelled.
-	Sunflower LAI and plant height sheets: plot codes unusable (almost all R1).
-	Aman 2012 biomass at PI and flowering: impossible values (up to 760,000 kg/ha).
-	Fresh weights and subsamples in yield sheets: used to compute stover; REY columns: computed.
-	Rain and irrigation rows in water-depth sheets; monthly weather summaries and duplicate Wind (Kmh) sheet in weather workbooks.
-	Economics workbook: budgets only for best and worst systems (costs exist in terminag but not per plot).
-	Paper soil ranges (pH 5.4-7, SOM 13-17 g/kg, EC 1-2 dS/m): ranges, not values.
-	Paper: rice seedbed rate 30 kg/ha and seedbed urea 32 kg N/ha; earthing up of maize 2012-13.
+	Not processed: Tensiometer readings (f33-f35 S1-S4): day numbers without dates or origin.
+	Not processed: Water depth of R4S4 subplots (plots 55-58, three seasons): not in tensiometer plot lists, cannot be linked.
+	Not processed: Aman 2013 plant height, tillers and LAI: subplot rows unlabelled.
+	Not processed: Sunflower LAI and plant height sheets: plot codes unusable (almost all R1).
+	Not processed: Aman 2012 biomass at PI and flowering: impossible values (up to 760,000 kg/ha).
+	Not processed: Fresh weights and subsamples in yield sheets: used to compute stover; REY columns: computed.
+	Not processed: Rain and irrigation rows in water-depth sheets; monthly weather summaries and duplicate Wind (Kmh) sheet in weather workbooks.
+	Not processed: Economics workbook: budgets only for best and worst systems (costs exist in terminag but not per plot).
+	Not processed: Paper soil ranges (pH 5.4-7, SOM 13-17 g/kg, EC 1-2 dS/m): ranges, not values.
+	Not processed: Paper: rice seedbed rate 30 kg/ha and seedbed urea 32 kg N/ha; earthing up of maize 2012-13.
 "
 
 	uri <- "doi:10.7910/DVN/KN56TV"

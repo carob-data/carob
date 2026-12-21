@@ -12,13 +12,13 @@ carob_script <- function(path) {
 Farmer participatory on-farm trials with CA technologies comparing with farmersâ€™ practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory validation trials were conducted comparing to existing practices and to find out suitable and more profitable crop production practices, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers.
 "
 
-	notes <- "
+notes <- "
 	Rabi 2014-15 maize validation trial in Cooch Behar, West Bengal (sheet Opp-Maize); approximate district coordinates imputed.
 	Grain, unlabeled stover (y_residue), and biomass (y_total) converted from t/ha to kg/ha; harvest index converted to percent.
 	Tillage mapped as CT conventional and ZT none; harvesting area is 2 m2 on all rows.
 	MISSING: N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture, planting_date, harvest_date (not in workbook).
 	NOT PROCESSED: summary means to right of HI, pv summary sheet, code lookup sheet, raw cob/grain/straw gram weights.
-	"
+"
 
 	uri <- "hdl:11529/10548010"
 	group <- "agronomy"
@@ -35,8 +35,7 @@ Farmer participatory on-farm trials with CA technologies comparing with farmersâ
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 60,
-		carob_effort = 0
+		carob_completion = 60
 	)
 
 	f <- ff[basename(ff) == "Rabi 2014-15-validation trials-all nodes-Choochbehar.xlsx"]

@@ -14,19 +14,18 @@ Yields and field management data of two adjacent field trials with different inp
 The dataset contains yields and field management data of two adjacent randomised block trials from 2019 to 2021 at fixed plot locations at the research station of the Thünen-Institute of Organic Farming in North Germany. Different techniques to enrich soil organic matter where applied in field beans, oats and silage maize (trial CF1) or in spring wheat, oats and silage maize (trial CF4). Both field trials followed spring wheat. In trial CF 1 undersown clover grass and harvest residues were incorporated or not. In trial CF4 different organic materials were applied to the soil before cultivation and seeding in spring. This dataset is part of the database compiled as an outcome of Work Area 1 in project OrganicYieldsUP. Variable definitions can be found here: https://doi.org/10.5281/zenodo.15276082
 "
 
-	issues <- "
+issues <- "
 	Confirm units of n_total_content (schema says kg/t DM, applied in m3/ha or t FM/ha) against OrganicYieldsUP codebook.
 "
 
-	notes <- "
+notes <- "
 	Two adjacent organic RCBD trials (CF1 undersown clover-grass; CF4 organic amendments) at Trenthorst, Germany (2019-2021).
 	Yield, residue, and weed biomass (residual_moisture = 0) are dry matter (t/ha x 1000 -> kg/ha); mineral NPK = 0.
 	N_organic computed as fertiliser_quantity x n_total_content summed by treatment-year-crop; CF1 weed biomass includes undersown clover.
 	Plot soil (5-10 cm; soil_N_total % x 10000 -> mg/kg) and weed biomass joined by spatial design ID and year; daily weather in wth.
 	Trenthorst station coordinates (53.786, 10.517) estimated via gazetteer (geo_from_source = FALSE).
-	NOT PROCESSED
-	weather_data_monthly_tbl: monthly summary redundant with daily weather_data_daily_tbl.
-	Tillage, transport, and weed-management operation logs without standardized numeric outputs.
+	Not processed: weather_data_monthly_tbl: monthly summary redundant with daily weather_data_daily_tbl.
+	Not processed: Tillage, transport, and weed-management operation logs without standardized numeric outputs.
 "
 
 	uri <- "doi:10.5281/zenodo.15631936"
@@ -44,8 +43,7 @@ The dataset contains yields and field management data of two adjacent randomised
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "TI_TI-SOC-Enrichment_2025_06_13.sqlite"]

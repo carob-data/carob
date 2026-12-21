@@ -1,21 +1,22 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# No yield or crop management reported.
-# Multiple distinct variety_observation_id entries share identical attributes; preserved via record_id.
-
-## NOT PROCESSED
-# numeration, variety_id, user_id, location_id: internal ids. The second latitude and longitude copy the first.
-# Nota: contest label, not a measurement.
-
-
 carob_script <- function(path) {
 
 "
 Dataset for: Monitoring of Native potato varieties in Patacancha - Cusco
 
 This dataset contains information from the monitoring of native potatoes registered by students from the Patacancha school, in Cusco -Peru. Nine students participated, recording around 338 observations with 100 unique varieties.
+"
+
+issues <- "
+	No yield or crop management reported.
+	Multiple distinct variety_observation_id entries share identical attributes; preserved via record_id.
+"
+
+notes <- "
+	Not processed: numeration, variety_id, user_id, location_id: internal ids. The second latitude and longitude copy the first.
+	Not processed: Nota: contest label, not a measurement.
 "
 
 	uri <- "doi:10.21223/HLRIVB"
@@ -30,12 +31,10 @@ This dataset contains information from the monitoring of native potatoes registe
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "none",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 100,
-		carob_effort = 0
+		carob_completion = 100
 	)
 
 	f <- ff[basename(ff) == "01_data_monitoreo_Patacancha_Cusco.xlsx"]
@@ -70,5 +69,5 @@ This dataset contains information from the monitoring of native potatoes registe
 		is_survey = TRUE
 	)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

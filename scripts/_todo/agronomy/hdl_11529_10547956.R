@@ -9,13 +9,12 @@ carob_script <- function(path) {
 Farmers' participatory researcher-managed long-term trials of aman rice in Madhubani, Bihar, India.
 "
 
-	notes <- "
+notes <- "
 	On-farm SRFSI long-term aman rice trials in Madhubani, Bihar, India (2015-2017); site header \"Bihar\" mapped to India / adm1 Bihar.
 	Air-dry grain yield t/ha x 1000 -> kg/ha (yield_isfresh = FALSE); P2O5 / 2.29 and K2O / 1.2051 -> elemental P and K; irrigation ha-cm x 10 -> mm.
 	Daily rainfall from workbook sheets included in wth; Madhubani centroid (26.354, 86.071) assigned via gazetteer (geo_from_source = FALSE).
 	Row spacing < 1, negative anthesis/maturity DAS (Excel date artifacts), and harvest dates after 2018-06-05 set NA; duplicate site-treatment rows kept.
-	NOT PROCESSED
-	Ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, fertilizer product names, farmer names, and ZnSO4.kg.ha (hydrate unstated).
+	Not processed: Ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, fertilizer product names, farmer names, and ZnSO4.kg.ha (hydrate unstated).
 "
 
 	uri <- "hdl:11529/10547956"
@@ -33,8 +32,7 @@ Farmers' participatory researcher-managed long-term trials of aman rice in Madhu
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
-		carob_effort = 0
+		carob_completion = 75
 	)
 
 	read_rain <- function(files, country, adm1, adm2, lat, lon, unc = 15000) {

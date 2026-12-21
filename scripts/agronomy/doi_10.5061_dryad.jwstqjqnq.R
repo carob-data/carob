@@ -10,7 +10,13 @@ This dataset includes measurements from a field study evaluating biomass sorghum
 "
 
 issues <- "
-	The amounts of fertilizer used are not specified (NPK as a dry bulk blend broadcasted and lime)
+	The amounts of fertilizer used (lime, NPK dry bulk blend, ammonium sulfate 24-0-0-2) are not specified in the dataset.
+	2019Holland October harvest rows in the sequential harvest table (cols 1-5) share identical dry-matter yields with 2019Holland Early planting rows in the planting-date table (cols 6-14); kept in separate trial_id groups (_planting vs _harvest).
+"
+
+notes <- "
+	High plant_height (274-634 cm) and high dry aboveground biomass yield (up to 63,100 kg/ha) are genuine values for photoperiod-sensitive biomass sorghum (yield_part = aboveground biomass).
+	Not processed: lodging.severity.... (%), N_fertilizer, P_fertilizer, K_fertilizer, irrigated (unreported).
 "
 
 	uri <- "doi:10.5061/dryad.jwstqjqnq"
@@ -86,14 +92,12 @@ issues <- "
 	d$latitude <- 36.6850
 	d$geo_from_source <- FALSE
 	d$fertilizer_type <- "lime;NPK;DAS" # (ammonium sulfate 24-0-0-2) from reference; amounts not specified
-	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
-	d$irrigated <- NA
 	d$yield_part <- "aboveground biomass"
 	d$yield_moisture <- 0
 	d$yield_isfresh <- FALSE
 
-	carobiner::write_files(path, meta, d, issues=issues)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 

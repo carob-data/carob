@@ -1,20 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# AUDPC (%-days, 0-3030) is divided by 100 to match terminag fraction-days.
-# RLB (Resistant / Moderately Resistant / Susceptible) is stored in disease_severity.
-# Fungicide treatments are unpacked into fungicide_used, fungicide_product (active ingredients: Ridomil+Mancozeb -> metalaxyl; mancozeb, Oshothane+Mistress -> mancozeb; cymoxanil, Agrifos/Agriphite -> phosphonate), and fungicide_class_ (from CLASS); original product/rate label stays in treatment.
-
-## ISSUES
-# No planting/harvest dates, fertilizer rates, irrigation, or yield moisture; Kenya site coordinates from gazetteer (geo_from_source = FALSE).
-
 ## NEW VARIABLES
 # fungicide_class_: fungicide management class ("control", "conventional", or "phosphonate").
-
-## NOT PROCESSED
-# Material_List Accession_Code.
-# 12582_DataDictionary_ElementDescription.xlsx, 17582_DataDictionary_UniqueIdentifier.xls: codebooks.
 
 carob_script <- function(path) {
 
@@ -22,6 +10,18 @@ carob_script <- function(path) {
 Dataset for: Integrated management of late blight data
 
 The integrated management of late blight was assessed in 3 sites: Njabini, Limuru and University of Nairobi in Kenya. The experiment consisted of 3 repetitions, 8 treatments and 1 control with 9 varieties, where the yield and late blight resistance were calculated
+"
+
+issues <- "
+	No planting/harvest dates, fertilizer rates, irrigation, or yield moisture; Kenya site coordinates from gazetteer (geo_from_source = FALSE).
+"
+
+notes <- "
+	AUDPC (%-days, 0-3030) is divided by 100 to match terminag fraction-days.
+	RLB (Resistant / Moderately Resistant / Susceptible) is stored in disease_severity.
+	Fungicide treatments are unpacked into fungicide_used, fungicide_product (active ingredients: Ridomil+Mancozeb -> metalaxyl; mancozeb, Oshothane+Mistress -> mancozeb; cymoxanil, Agrifos/Agriphite -> phosphonate), and fungicide_class_ (from CLASS); original product/rate label stays in treatment.
+	Not processed: Material_List Accession_Code.
+	Not processed: 12582_DataDictionary_ElementDescription.xlsx, 17582_DataDictionary_UniqueIdentifier.xls: codebooks.
 "
 
 	uri <- "doi:10.21223/R694DO"
@@ -36,12 +36,10 @@ The integrated management of late blight was assessed in 3 sites: Njabini, Limur
 		data_type = "experiment",
 		treatment_vars = "variety;fungicide_used;fungicide_product;fungicide_class_",
 		response_vars = "yield;AUDPC;rAUDPC;disease_severity",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "12582_Data.xlsx"]
@@ -110,5 +108,5 @@ The integrated management of late blight was assessed in 3 sites: Njabini, Limur
 	d <- merge(d, mat, by="variety_code", all.x=TRUE, sort=FALSE)
 	rownames(d) <- NULL
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

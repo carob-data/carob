@@ -1,34 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# N2Africa use survey in Ghana and Malawi (2010-2011 seasons; interviews mostly 2012).
-# Field area has no codebook unit but values (mode 150, 1225, 100, 2450, 4900) and seed/fertilizer rates prove m2.
-# Eleven fields with 0 < area < 10 (likely acres/ha) have NA field_size to avoid 10000x conversion errors.
-# Source GPS (46 farms) had latitude/longitude swapped and unsigned west/south signs; corrected and checked against GADM.
-# Remaining 448 households without GPS use GADM 4.1 district centroids (adm2 in Ghana, adm1 in Malawi).
-# Three households coded as Kenya (districts Wa East and Dowa) are corrected to Ghana and Malawi.
-
-## ISSUES
-# production_field_kg is entirely empty, so no yield observations are available in this dataset.
-# Fifteen Malawi farm_size_ha entries (516-646744 ha) are likely m2 or entry errors; kept as reported in farmland.
-# Eleven fields with 0 < area < 10 have ambiguous units and are left NA for field_size, seed_rate, and fertilizer_amount.
-# Six Chereponi GPS readings had latitudes 10.8-11.0 (in Togo) and were replaced by the Chereponi GADM centroid.
-# No associated publication DOI is given in the deposit.
-
-## MISSING
-# yield, yield_part, yield_moisture, harvest_date, irrigated
-
 ## NEW VARIABLES
 # None (all retained columns and categorical values match terminag).
-
-## NOT PROCESSED
-# awareness.csv: farmer knowledge of nodules, inoculant storage, and brand names (non-plot module).
-# inputs_received.csv: binary checklist of N2Africa inputs received across three seasons.
-# reasons_adoptation_a.csv, reasons_adoptation_b.csv: qualitative constraints and reasons for adoption.
-# general.csv: sector_ward (mixes Ghana regions and Malawi EPAs), organisation_diss_n2africa_tech, farmer_role_previous_season.
-# legumes_area_and_management.csv: perc_legume_versus_non_legume (mostly blank), inoculant_source, other_n2africa_tech_applied.
-
 
 carob_script <- function(path) {
 
@@ -37,6 +11,29 @@ carob_script <- function(path) {
 N2Africa is to contribute to increasing biological nitrogen fixation and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project.
 
 The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries.
+"
+
+issues <- "
+	production_field_kg is entirely empty, so no yield observations are available in this dataset.
+	Fifteen Malawi farm_size_ha entries (516-646744 ha) are likely m2 or entry errors; kept as reported in farmland.
+	Eleven fields with 0 < area < 10 have ambiguous units and are left NA for field_size, seed_rate, and fertilizer_amount.
+	Six Chereponi GPS readings had latitudes 10.8-11.0 (in Togo) and were replaced by the Chereponi GADM centroid.
+	No associated publication DOI is given in the deposit.
+"
+
+notes <- "
+	N2Africa use survey in Ghana and Malawi (2010-2011 seasons; interviews mostly 2012).
+	Field area has no codebook unit but values (mode 150, 1225, 100, 2450, 4900) and seed/fertilizer rates prove m2.
+	Eleven fields with 0 < area < 10 (likely acres/ha) have NA field_size to avoid 10000x conversion errors.
+	Source GPS (46 farms) had latitude/longitude swapped and unsigned west/south signs; corrected and checked against GADM.
+	Remaining 448 households without GPS use GADM 4.1 district centroids (adm2 in Ghana, adm1 in Malawi).
+	Three households coded as Kenya (districts Wa East and Dowa) are corrected to Ghana and Malawi.
+	Missing: yield, yield_part, yield_moisture, harvest_date, irrigated
+	Not processed: awareness.csv: farmer knowledge of nodules, inoculant storage, and brand names (non-plot module).
+	Not processed: inputs_received.csv: binary checklist of N2Africa inputs received across three seasons.
+	Not processed: reasons_adoptation_a.csv, reasons_adoptation_b.csv: qualitative constraints and reasons for adoption.
+	Not processed: general.csv: sector_ward (mixes Ghana regions and Malawi EPAs), organisation_diss_n2africa_tech, farmer_role_previous_season.
+	Not processed: legumes_area_and_management.csv: perc_legume_versus_non_legume (mostly blank), inoculant_source, other_n2africa_tech_applied.
 "
 
 	uri <- "doi:10.25502/ssrq-je60"
@@ -51,12 +48,10 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "none",
-		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 65,
-		carob_effort = 0
+		carob_completion = 65
 	)
 
 	f1 <- ff[basename(ff) == "general.csv"]
@@ -315,5 +310,5 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	d$record_id <- seq_len(nrow(d))
 	d$trial_id <- paste0(d$hhid, "_", d$field_id)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

@@ -6,15 +6,16 @@ carob_script <- function(path) {
 "Cropland management practices that restore soil organic carbon (SOC) are increasingly presented as climate solutions that also enhance yields. But how often these benefits align at the farm level — the scale of farmers’ decision-making — remains uncertain. We examined concurrent SOC and yield responses to cover cropping, including their direct connection, with a global meta-analysis. Cover cropping simultaneously increased yields and SOC in 59.7% of 434 paired observations. Increases in SOC helped increase crop yields in soils with initial SOC concentrations below 11.6 g kg-1; for example, a change from 5 g kg-1 to 6 g kg-1 increased yields by 2.4%. These yield benefits of SOC did not decline as nitrogen inputs increased or when legume cover crops were used, suggesting fertility inputs cannot substitute for SOC effects. Integrating legume cover crops into systems with simplified rotations or with nitrogen inputs < 157 kg N ha-1 season-1 led to the largest yield increases (up to 24.3%), with legumes also increasing SOC more than non-legumes (up to 1.5 g C kg-1). By simultaneously increasing yields and SOC, targeting cover crops on low carbon soils is an opportunity to benefit both food security and climate."
   
 issues <- "
-	Main experimental contrast is cover crop vs fallow, but treatment_vars lists N, P, and land_prep_method.
-	on_farm is set to TRUE for every study in this compilation.
-	Locations not matched in country lookup fall back to the raw location string in country.
 	Rows missing coordinates or crop are dropped.
+	Ali_2019 total soil N values in soilraw.csv (120-144 g/kg vs 11.7-14.3 g/kg SOC, C:N ~0.1) are 100x too high and set to NA.
 "
 
 notes <- "
-	NOT PROCESSED
-	Encyclo.csv (no useful data for Carob).
+	Main experimental contrast (treatment: fallow vs No fallow cover crop) added to treatment_vars; on_farm set to NA for this multi-study compilation.
+	Red Pepper (Selvakumar_2018) mapped to chili pepper (was pepper).
+	High yields (sugarcane up to 154 t/ha, tomato up to 147 t/ha) and P_fertilizer (1005.8 kg/ha in Tian_2011 greenhouse cucumber) are kept as reported.
+	K_fertilizer, harvest_date, and yield_moisture are not reported in the dataset.
+	Not processed: Encyclo.csv (no useful data for Carob).
 "
 
    uri <- "doi:10.6078/D1013R"
@@ -27,7 +28,7 @@ notes <- "
          publication="doi:10.1038/s41893-023-01131-7", 
          project=NA, 
          data_type= "compilation", 
-         treatment_vars= "N_fertilizer; P_fertilizer; land_prep_method", 
+         treatment_vars= "treatment;N_fertilizer;P_fertilizer;land_prep_method", 
          response_vars = "yield", 
          carob_contributor= "Cedric Ngakou", 
          carob_effort = NA,
@@ -39,7 +40,6 @@ notes <- "
    f2 <- ff[basename(ff) == "yield.csv"]
    f3 <- ff[basename(ff) == "Plotlvl.csv"]
    f4 <- ff[basename(ff) == "soilraw.csv"]
-   f5 <- ff[basename(ff) == "Encyclo.csv"]
    
    ## process study file 
    r1 <- read.csv(f1)
@@ -100,9 +100,9 @@ notes <- "
       trial_id= r3$Study_Site.ID,
       plot_id= r3$Plot.ID,
       id= r3$Plot.Level.Data.Source.ID,
-      OM_used= ifelse(grepl("Yes", r3$CC.Incorporation..Green.Manure.), TRUE, FALSE),
+      OM_used= ifelse(grepl("Yes", r3$CC.Incorporation..Green.Manure.), TRUE, ifelse(grepl("No", r3$CC.Incorporation..Green.Manure.), FALSE, NA)),
       land_prep_method= r3$Tillage,
-      irrigated= ifelse(grepl("Yes", r3$Irrigation), TRUE, FALSE),
+      irrigated= ifelse(grepl("Yes", r3$Irrigation), TRUE, ifelse(grepl("No", r3$Irrigation), FALSE, NA)),
       N_fertilizer= r3$N.kg.ha,
       P_fertilizer= r3$P.kg.ha,
       rep= r3$Reps
@@ -175,7 +175,7 @@ notes <- "
    ds <- reshape(ds, direction="long", varying =list(mns, dph) , v.names=c("value", "depth"), timevar="step")
    ds$variable <- c(rep("soil_SOC",3), rep("soil_NO3", 2), rep("soil_NH4", 2), rep("soil_N_total", 2))[ds$step]
    ds$value[ds$variable == "soil_SOC"] <- ds$value[ds$variable == "soil_SOC"] / 10 # g/kg -> %
-   ds$value[ds$variable == "soil_N_total"] <- ds$value[ds$variable == "soil_N_total"] * 1000 # g/kg -> mg/kg
+   ds$value[ds$variable == "soil_N_total"] <- ifelse(ds$value[ds$variable == "soil_N_total"] > 20, NA, ds$value[ds$variable == "soil_N_total"] * 1000) # g/kg -> mg/kg; drop Ali_2019 100x error (120-144 g/kg)
    ds <- na.omit(ds)
    ds$step <- ds$id <- NULL
    depth <- do.call(rbind, lapply(strsplit(ds$depth, "_"), \(x) as.numeric(x[1:2])))
@@ -193,7 +193,7 @@ notes <- "
    P <- gsub("garbanzo", "chickpea", P)
    P <- gsub("grain sorghum", "sorghum", P)
    P <- gsub("pinto bean", "common bean", P)
-   P <- gsub("red pepper", "pepper", P)
+   P <- gsub("red pepper", "chili pepper", P)
    P <- gsub("russet potato", "potato", P)
    P <- gsub("sweet potato", "sweetpotato", P)
    #P <- gsub("zucchini", "zucchini", P)
@@ -228,22 +228,18 @@ notes <- "
    d$location <- gsub(" ", "", d$location)
    d$id <- NULL
    
-   d$K_fertilizer <- as.numeric(NA) 
-   d$on_farm <- TRUE 
+   d$on_farm <- NA 
    d$is_survey <- FALSE 
    yp <- c(
       apple = "fruit", barley = "grain", cassava = "roots", chickpea = "seed",
-      "common bean" = "seed", cotton = "lint", cucumber = "fruit", grape = "fruit",
+      "chili pepper" = "fruit", "common bean" = "seed", cotton = "lint", cucumber = "fruit", grape = "fruit",
       jicama = "roots", lettuce = "leaves", maize = "grain", mustard = "seed",
-      onion = "bulbs", pea = "seed", pepper = "fruit", pomegranate = "fruit",
+      onion = "bulbs", pea = "seed", pomegranate = "fruit",
       potato = "tubers", rice = "grain", sorghum = "grain", soybean = "seed",
       sugarcane = "stems", sunflower = "seed", sweetpotato = "roots", tomato = "fruit",
       wheat = "grain", zucchini = "fruit"
    )
    d$yield_part <- unname(yp[d$crop])
-   
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
    carobiner::write_files(path, meta, d, long = ds, issues=issues, notes=notes)
 }

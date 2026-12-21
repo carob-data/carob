@@ -34,10 +34,8 @@ notes <- "
 	RootYldtha -> fresh roots (kg/ha); weed dry matter g/m2 x10 -> kg/ha (15 WAP total mapped to weed_biomass); weed density plants/m2 x10000; DAP = WAP * 7.
 	Herbicides mapped to active ingredients; product volumes (L/ha) stored in pre_/post_herbicide_rate rather than herbicide_amount (kg ai/ha).
 	Three zero-yield/zero-stand plots kept as recorded; hoe weeks not expanded to weeding_dates; species densities are in doi:10.25502/we8c-t953.
-	MISSING
-	Crop injury, variety, fertilizer, irrigated, and plot_area are not reported.
-	NOT PROCESSED
-	ID, data_dictionary.csv, two trailing empty rows with no plot id.
+	Missing: Crop injury, variety, fertilizer, irrigated, and plot_area are not reported.
+	Not processed: ID, data_dictionary.csv, two trailing empty rows with no plot id.
 "
 
 	uri <- "doi:10.25502/rnbm-3x44/d"
@@ -55,8 +53,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 74,
-		carob_effort = 0
+		carob_completion = 74
 	)
 
 	f <- ff[basename(ff) == "onstation2018_lagon_all_locations_datafile_rft.csv"]

@@ -7,9 +7,14 @@ carob_script <- function(path) {
 
    
 issues <- "
-	GY.Mg is multiplied by 1000, but GDM, VDM, and TDM are not; verify whether dry matter columns are in kg/ha or Mg/ha.
-	Tillage values other than RT or CT are mapped to \"minimum tillage\"; verify whether no-till (should be \"none\") is included.
 	Verify whether all 34 Nebraska trials were on_farm = TRUE or included research stations.
+"
+
+notes <- "
+	Verified GDM, VDM, and TDM are already in kg/ha (matching GY.Mg * 1000 at 15.5% moisture); mapped GY.Mg * 1000 to yield and GDM to dmy_storage.
+	Mapped Till NT -> none, RT -> ridge tillage, CT -> conventional; mapped Bray P in long table to soil_P.
+	One grain_S value (0.088 mg/g) is slightly below terminag's 0.1 mg/g bound; kept as reported.
+	Missing: harvest_date (not reported in source file).
 "
 
    uri <- "doi:10.5061/dryad.p30c6"
@@ -21,8 +26,8 @@ issues <- "
 		publication="doi:10.2134/agronj2008.0103x", 
 		project=NA, 
 		data_type= "experiment", 
-		treatment_vars= "N_fertilizer; P_fertilizer; K_fertilizer; S_fertilizer; land_prep_method", 
-		response_vars = "fw_yield; dm_yield; dmy_total; dmy_residue", 
+		treatment_vars= "N_fertilizer;P_fertilizer;K_fertilizer;S_fertilizer;land_prep_method", 
+		response_vars = "yield;dmy_storage;dmy_total;dmy_residue", 
 		carob_contributor= "Cedric Ngakou", 
 		carob_effort = NA,
 		carob_date="2025-06-12",
@@ -70,7 +75,7 @@ issues <- "
       previous_crop= ifelse(grepl("corn", r2$prevCrop), "maize", 
             ifelse(grepl("drybean", r2$prevCrop), "common bean", r2$prevCrop)),
       land_prep_method= ifelse(grepl("RT", r2$Till), "ridge tillage", 
-                  ifelse(grepl("CT", r2$Till), "conventional", "minimum tillage")),
+                  ifelse(grepl("CT", r2$Till), "conventional", "none")),
       treatment= r2$Treatment,
       rep= as.integer(r2$Rep),
       N_fertilizer= r2$FN,
@@ -78,9 +83,9 @@ issues <- "
       K_fertilizer= r2$FK,
       S_fertilizer= r2$FS,
       plant_density= r2$POP.ha,
-      fw_yield= r2$GY.Mg*1000, #kg/ha
+      yield= r2$GY.Mg*1000, # kg/ha at 15.5% moisture
       yield_moisture= 15.5,
-      dm_yield= r2$GDM,
+      dmy_storage= r2$GDM, # kg/ha dry matter
       #cob_dmy= r2$CDM,
       dmy_residue= r2$VDM,
       dmy_total= r2$TDM,
@@ -128,9 +133,9 @@ issues <- "
    x$depth_top <- c(rep(c(0, 4, 0, 8), times = 10))[x$step]	
    x$depth_bottom <- c(rep(c(4, 8, 8, 16), times = 10))[x$step]	
 
-   x$variable <- c(rep(c("soil_Fe", "soil_Zn", "soil_Mn", "soil_Cu", "soil_S", "soil_bd", "soil_SOM", "soil_pH", "soil_P_available", "soil_K"), each= 4))[x$step]
+   x$variable <- c(rep(c("soil_Fe", "soil_Zn", "soil_Mn", "soil_Cu", "soil_S", "soil_bd", "soil_SOM", "soil_pH", "soil_P", "soil_K"), each= 4))[x$step]
    x$step <- x$id <- NULL    
 
-   carobiner::write_files(path, meta, d, long = x, issues=issues)
+   carobiner::write_files(path, meta, d, long = x, issues=issues, notes=notes)
 
 }

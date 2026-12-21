@@ -17,20 +17,18 @@ Aus rice root architecture variation contributing to grain yield under drought s
 The aus rice variety group originated in stress‐prone regions and is a promising source for the development of new stress‐tolerant rice cultivars. In this study, an aus panel (~220 genotypes) was evaluated in field trials under well‐watered and drought conditions and in the greenhouse (basket, herbicide and lysimeter studies) to investigate relationships between grain yield and root architecture, and to identify component root traits behind the composite trait of deep root growth. In the field trials, high and stable grain yield was positively related to high and stable deep root growth (r = 0.16), which may indicate response to within‐season soil moisture fluctuations (i.e., plasticity). When dissecting component traits related to deep root growth (including angle, elongation and branching), the number of nodal roots classified as 'large‐diameter' was positively related to deep root growth (r = 0.24), and showed the highest number of colocated genome‐wide association study (GWAS) peaks with grain yield under drought. The role of large‐diameter nodal roots in deep root growth may be related to their branching potential. Two candidate loci that colocated for yield and root traits were identified that showed distinct haplotype distributions between contrasting yield/stability groups and could be good candidates to contribute to rice improvement.
 "
 
-	issues <- "
+issues <- "
 	Fertilizer wording in paper is ambiguous (product vs elemental for AS/SSP); 15w is \"WW0N+P\" in paper vs \"0P+0N\" in descriptors (descriptors used; non-zero NPK left NA).
 	2018DS \"Biomass\" is inconsistent with GY14/HI as either total or straw biomass; kept as biomass.
 	Some genotype means are negative (yield to -700, straw to -3800 kg/ha, likely model BLUEs/BLUPs); kept as recorded.
 "
 
-	notes <- "
+notes <- "
 	Aus rice panel (~220 genotypes) field trials at IRRI (2010DS-2018DS genotype means; 2019WS plot-level; Liao et al. 2022, doi:10.1111/pce.14272).
 	Yield and straw g/m2 x 10 -> kg/ha (14% MC); management from paper (17-d transplanting, 25 x 20 cm, 3 m plots); root DW layers in long.
 	Genotype spelling variants across sheets kept as recorded (GS_accno -> variety_code, GS_varname -> variety_alt); georeferenced to IRRI (geo_from_source = FALSE).
-	MISSING
-	Exact planting/harvest dates (only season year given) and 2019WS plot rep not reported.
-	NOT PROCESSED
-	RGR (2011-2012, unclear treatment), Plas RDW, GY/straw reductions, 2019WS root sampling sheets, greenhouse studies (BG02, BG11, Aberdeen), Table S1.
+	Missing: Exact planting/harvest dates (only season year given) and 2019WS plot rep not reported.
+	Not processed: RGR (2011-2012, unclear treatment), Plas RDW, GY/straw reductions, 2019WS root sampling sheets, greenhouse studies (BG02, BG11, Aberdeen), Table S1.
 "
 
 	uri <- "doi:10.7910/DVN/MCP17S"
@@ -48,8 +46,7 @@ The aus rice variety group originated in stress‐prone regions and is a promisi
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 65,
-		carob_effort = 0
+		carob_completion = 65
 	)
 
 	f1 <- ff[basename(ff) == "aus compilation for Dataverse.xlsx"]

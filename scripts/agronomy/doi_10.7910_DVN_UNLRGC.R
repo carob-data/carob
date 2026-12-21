@@ -1,4 +1,10 @@
 # R script for "carob"
+# license: GPL (>=3)
+
+## NEW VALUES
+# season: summer (Sudan irrigated Nile summer/Seifi season)
+# season: winter (Sudan irrigated Nile winter/Shitwi season)
+# season: autumn (Sudan Nile flood/Demira fall season)
 
 carob_script <- function(path) {
 
@@ -18,8 +24,9 @@ issues <- "
 
 notes <- "
 	AFSIS data are omitted because they overlap with doi_10.7910_DVN_C6DIIC.
-	7 Tanzania FAO trials with whole-degree coordinates were re-geocoded; Bokkos and Buba were confirmed correct.
-	Missing K_fertilizer values are not reported and left NA.
+	Re-geocoded misplaced Botswana sites (Pelotshetla was in South Africa; Ditlharapa) and 7 Tanzania whole-degree sites; Bokkos and Buba were confirmed correct.
+	Standardized FAO season codes (1ST RAIN/A -> first, 2ND RAIN/B -> second, L/LONG/LRS -> long rains, RAIN/RAINY -> wet).
+	Missing: yield_moisture and K_fertilizer (for unreported trials) are left omitted or NA.
 "
 
 	uri <- "doi:10.7910/DVN/UNLRGC"
@@ -110,7 +117,6 @@ notes <- "
 	names(z) <- tolower(names(z))
 	z$soiltype <- carobiner::fix_name(z$soiltype, "title")
 	z$zone <- carobiner::fix_name(z$zone, "title")
-	z$location <- carobiner::fix_name(z$location, "title")
 	z$year[z$year=="87B"] <- "1987"
 	z$year[z$year=="88A"] <- "1988"
 
@@ -231,12 +237,20 @@ notes <- "
 	i <- zz$country=="Botswana" & zz$adm1=="Southern Region" & zz$location=="DITLHARAPA" 
 	zz$longitude[i] <- 25.287
 	zz$latitude[i] <- -25.750
-	zz$geo_uncertainty[i] <- NA
-	
-	# source coordinates confirmed correct for these two
-	# https://bamwor.com/en/countries/nigeria/cities/bokkos ; https://www.geodatos.net/en/coordinates/guinea-bissau/buba
-	i <- (zz$country == "Nigeria" & zz$location == "Bokkos") | (zz$country == "Guinea-Bissau" & zz$location == "Buba")
-	zz$geo_uncertainty[i] <- NA
+	zz$geo_from_source[i] <- FALSE
+
+	# Pelotshetla source coords (-25.67, 24.10) fell in South Africa; re-geocoded to Pelotshetlha, Southern District, Botswana
+	i <- zz$country=="Botswana" & zz$adm1=="Southern Region" & zz$location=="PELOTSHETLA"
+	zz$longitude[i] <- 25.3305
+	zz$latitude[i] <- -25.2002
+	zz$geo_from_source[i] <- FALSE
+
+	# standardize FAO season codes
+	zz$season <- carobiner::replace_values(
+		zz$season,
+		c("1ST RAIN", "2ND RAIN", "A", "B", "L", "LONG", "LRS", "RAIN", "RAINY", "SUMMER", "WINTER", "FALL"),
+		c("first", "second", "first", "second", "long rains", "long rains", "long rains", "wet", "wet", "summer", "winter", "autumn")
+	)
 	
 	zz$location <- carobiner::fix_name(zz$location, "title")
   
@@ -272,8 +286,7 @@ notes <- "
 	zz$irrigated <- NA
 	zz <- unique(zz)
 	
-	zz$yield_isfresh <- as.numeric(NA) #needs to be checked
-	zz$yield_moisture <- as.numeric(NA) #needs to be checked
+	zz$yield_isfresh <- NA
 
 	carobiner::write_files(meta, zz, path=path, issues=issues, notes=notes)
 ##	affao <- carobiner::bindr(afsis_data, zz)

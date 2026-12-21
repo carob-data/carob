@@ -9,14 +9,14 @@ carob_script <- function(path) {
 Farmer participatory intercropping of leafy vegetables in maize, Purnea, Bihar, rabi 2015-16.
 "
 
-	notes <- "
+notes <- "
 	On-farm maize and vegetable intercropping in Purnea, Bihar (2015-16); ctry cell lists Bihar rather than India.
 	Grain yield (gy), intercrop yield (incy, fresh leaves), and unlabeled biomass (bm -> y_total) converted from t/ha to kg/ha.
 	Coordinates come from Cost sheet (latitude 0 set to NA, district centroid imputed where missing); irri-cm converted to mm.
 	Cost sheet uses different treatment labels and larger plots (>350 m2), so Cost fertilizer rates are not joined.
 	MISSING: yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date (not joinable or not reported).
 	NOT PROCESSED: labor, fuel, costs, returns, BCR, energy, emission columns, and farmer names.
-	"
+"
 
 	uri <- "hdl:11529/10548004"
 	group <- "agronomy"
@@ -33,8 +33,7 @@ Farmer participatory intercropping of leafy vegetables in maize, Purnea, Bihar, 
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 55,
-		carob_effort = 0
+		carob_completion = 55
 	)
 
 	f <- ff[basename(ff) == "Inter-cropping 2015-16-LT-all nodes-Purnea.xlsx"]

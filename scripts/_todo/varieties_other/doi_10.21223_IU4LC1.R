@@ -1,17 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Consumer sensory tests of sweetpotato (Kamwenge, Lira) and potato (Rakai, Kabale) in Uganda.
-# Sweetpotato Color/Sweetness/Firmness/Mealiness are 1-3 hedonic scores (dictionary); reshaped to one row per consumer x genotype.
-# Potato workbooks record most-liked and most-disliked product only (no hedonic score columns).
-# Country of the trial is Uganda; residence/nationality codes from the sweetpotato dictionary ([1] country = Uganda).
-
-## ISSUES
-# No field yield, fertilizer, irrigation, or planting dates (consumer survey).
-# Town coordinates are approximate district/town centres (geo_from_source = FALSE).
-# Check-all-that-apply sensory descriptors were not reshaped.
-
 ## NEW VARIABLES
 # color_score: hedonic color score 1-3 (1 = too clear/pale, 2 = as I like, 3 = too dark).
 # sweetness_score: hedonic sweetness score 1-3.
@@ -21,20 +10,28 @@
 # disliked_variety: potato product the consumer disliked most.
 # nationality: consumer nationality (Uganda / other / free text).
 
-## MISSING
-# yield, yield_moisture, yield_part, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date (survey).
-
-## NOT PROCESSED
-# Check-all-that-apply descriptor columns in the sweetpotato workbooks.
-# 05/06 data dictionary workbooks (codebooks only).
-
-
 carob_script <- function(path) {
 
 "
 Dataset for: Sensory attributes and consumer acceptance of sweetpotato and potato genotypes in East Africa
 
 Sensory attributes and consumer acceptance of sweetpotato and potato genotypes in East Africa
+"
+
+issues <- "
+	No field yield, fertilizer, irrigation, or planting dates (consumer survey).
+	Town coordinates are approximate district/town centres (geo_from_source = FALSE).
+	Check-all-that-apply sensory descriptors were not reshaped.
+"
+
+notes <- "
+	Consumer sensory tests of sweetpotato (Kamwenge, Lira) and potato (Rakai, Kabale) in Uganda.
+	Sweetpotato Color/Sweetness/Firmness/Mealiness are 1-3 hedonic scores (dictionary); reshaped to one row per consumer x genotype.
+	Potato workbooks record most-liked and most-disliked product only (no hedonic score columns).
+	Country of the trial is Uganda; residence/nationality codes from the sweetpotato dictionary ([1] country = Uganda).
+	Missing: yield, yield_moisture, yield_part, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date (survey).
+	Not processed: Check-all-that-apply descriptor columns in the sweetpotato workbooks.
+	Not processed: 05/06 data dictionary workbooks (codebooks only).
 "
 
 	uri <- "doi:10.21223/IU4LC1"
@@ -52,8 +49,7 @@ Sensory attributes and consumer acceptance of sweetpotato and potato genotypes i
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 55,
-		carob_effort = 0
+		carob_completion = 55
 	)
 
 	f1 <- ff[basename(ff) == "01_Sweetpotato_Kamwenge_data (Dataset_for_Sensory_attributes_and_consumer_accept...).xlsx"]
@@ -150,5 +146,5 @@ Sensory attributes and consumer acceptance of sweetpotato and potato genotypes i
 	d$on_farm <- FALSE
 	d$trial_id <- paste(d$location, d$crop, sep="_")
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

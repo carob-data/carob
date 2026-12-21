@@ -1,23 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Greenhouse pot test Trial 1 scores (CIP 1-7 ordinal scale per Data_Dictionary.xls) are mapped to pest_severity.
-# Shifted control block at bottom is parsed separately; 3 unnamed Set 1-2 control rows without cultivar/CIP ID are omitted.
-
-## ISSUES
-# Sites are not linked to sets in the workbook, so no coordinates are assigned.
-# No yield, fertilizer, irrigation, or calendar dates.
-
-## NOT PROCESSED
-# Field Infection (Rep I-III, AVG) and Greenhouse Second Trial columns in Root Knot Nematode.xls: entirely empty or "Pend".
-# Data_Dictionary.xls: codebook.
-
 ## NEW VARIABLES
 # primary_trait_: breeding group on the clone row.
 # check_role_: control class on the check block.
 # reaction_: root-knot nematode resistance reaction class.
-
 
 carob_script <- function(path) {
 
@@ -25,6 +12,18 @@ carob_script <- function(path) {
 Dataset for: Standard Evaluation Trial for Root Knot Nematode
 
 Plant aboveground symptoms are not specific. Weak to growth and small, chlorotic leaves that wilt quickly in warm weather is typical. Infected roots show knots or galls of variable size depending on the extent of the damage. Tubers may also become infected and show galls, deformations, or internal symptoms of nematode disease. Strong attacks cause the early death of infected plants (CIP, 1996). Root Knot Nematode (Meloidogyne incognita) resistance trials were conducted for 205 clones at two endemic places. The set experiments include natural field exposure and greenhouse pot test. Different reactions type was recording: highly susceptible, moderately susceptible, susceptible and moderately resistant.
+"
+
+issues <- "
+	Sites are not linked to sets in the workbook, so no coordinates are assigned.
+	No yield, fertilizer, irrigation, or calendar dates.
+"
+
+notes <- "
+	Greenhouse pot test Trial 1 scores (CIP 1-7 ordinal scale per Data_Dictionary.xls) are mapped to pest_severity.
+	Shifted control block at bottom is parsed separately; 3 unnamed Set 1-2 control rows without cultivar/CIP ID are omitted.
+	Not processed: Field Infection (Rep I-III, AVG) and Greenhouse Second Trial columns in Root Knot Nematode.xls: entirely empty or \"Pend\".
+	Not processed: Data_Dictionary.xls: codebook.
 "
 
 	uri <- "doi:10.21223/P3/U7PHJX"
@@ -39,12 +38,10 @@ Plant aboveground symptoms are not specific. Weak to growth and small, chlorotic
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "pest_severity;reaction_",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f <- ff[basename(ff) == "Root Knot Nematode.xls"]
@@ -119,5 +116,5 @@ Plant aboveground symptoms are not specific. Weak to growth and small, chlorotic
 	d <- rbind(d1, d2)
 	rownames(d) <- NULL
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

@@ -1,16 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# San Ramon 2021 fertilizer rates contradict between sheets: Fertilizacion specifies 180-180-160 kg/ha N-P2O5-K2O (DAP, KCl, AN), whereas Crop_management lists two applications of 4 g/plant ammonium nitrate (33% N, 3% P2O5, ~98 kg/ha N); N_fertilizer, P_fertilizer, and K_fertilizer are left NA for San Ramon 2021.
-# San Ramon 2021 Weather_data appears to map soil temperature into TMAX (lags air temp by 1 h, warmer by ~5.7 C at night, TMIN > TMAX on 844 midday rows) and air temperature into TMIN, with TMEAN = (TMAX + TMIN)/2; TMIN is mapped to temp/tmin/tmax.
-# San Ramon 2021 Weather_data RHMEAN is stuck at 1.0% on 246 readings between 2021-08-27 and 2021-09-04 (sensor startup fault); these 246 readings are set to NA.
-# Huancayo 2022 Minimal sheet gives Elevation = 3.304 (km) and Admin3/Admin4 = "UNALM"/"earth.google.com"; corrected to elevation = 3304 m and official GADM units (Junín / Jauja / San Lorenzo).
-# Huancayo 2022 sheep manure (guano de ovino) rate is reported as 125 sacks/ha without kg/sack weight (OM_amount omitted).
-# Huancayo 2022 Original sheet has AVDM = 0 on 2 plots with no dry-matter samples (PLOT 450, 453) and CHIP_COLOR = 12 on PLOT 928 (OBS: "1y42y3 ,2da fritura", garbled multi-chip score on 1-5 scale); these invalid values are set to NA.
-# Unstandardized pesticide active ingredient kept in fungicide_product: propineb (Huancayo 2022).
-# Out-of-bounds values kept as recorded: plant_density = 0 and stem_density = 0 on plots with zero emergence, and 1 plot with yield_moisture = 90.003% (9.997% dry matter).
-
 ## NEW VARIABLES
 # plant_vigor_: plant vigor score (1 = very weak to 9 = very vigorous, CIP scale).
 # plant_uniformity_: plant uniformity score (1 = very poor to 9 = very uniform, CIP scale).
@@ -31,23 +21,6 @@
 # nematicide_product_: nematicide active ingredient applied (cadusafos).
 # Unmatched vocabulary terms: fungicide_product ("propineb").
 
-## MISSING
-# San Ramon 2021: unambiguous NPK fertilizer rates (see ISSUES) and irrigation method.
-# Huancayo 2022: weather data (Weather_data sheet is empty) and organic manure mass in kg/ha.
-
-## NOTES
-# 01_LTVR_Majes_2022_Cycle 7.xlsx (md5 a74f5c6d247280c282d1d47d1ec0430d) is byte-for-byte identical to the workbook in doi:10.21223/PNCHJP and is skipped here to avoid duplicating records in Carob; see doi_10.21223_PNCHJP.R.
-# Plot areas are computed as plants_per_plot x 0.3 m x 0.9 m: 1.62 m2 (6 plants) in San Ramon 2021 (matches Installation and TTYNA) and 1.35 m2 (5 plants) in Huancayo 2022 (corrects the 1.08 m2 = (5-1)*0.3*0.9 fencepost error in Installation/TTYNA so yield matches TTYA when all 5 plants are harvested).
-# Both trials read the Original sheet: repeated/timed emergence counts (plant_density) and senescence scores (senescence_score_) are stored in long (San Ramon: 2 senescence evals + 1 emergence count; Huancayo: 2 emergence counts NPE 1ra/2da + 1 senescence eval) to avoid duplicating variables across wide and long tables; Huancayo Original avoids 9 spurious 0 values in Fieldbook where NPH = 0.
-# San Ramon 2021 15-min HOBO weather (WINDS SPEED and GUSTS already in m/s; RAIN in mm) is aggregated to hourly via aggregate_hourly().
-# Soil_analysis uses per-rep samples (DATA 1/2 in San Ramon; Data1/Data2 in Huancayo, excluding Data3 sheep guano analysis); Potassium in San Ramon is in ppm (mislabeled %) and CICE in mEq/100g (mislabeled %); CaCO3 (< 0.01% in all samples) is omitted.
-
-## NOT PROCESSED
-# 01_LTVR_Majes_2022_Cycle 7.xlsx: exact duplicate of file in doi:10.21223/PNCHJP (processed in doi_10.21223_PNCHJP.R).
-# San Ramon 2021: Fieldbook (subset of Original), Croquis/Area/Lista Insumos/Almacen/Sheet1/Cronograma/LTVR_GS/Nueva Lista sheets, HOBO PAR (constant 1.2) and WCONT1 (undocumented depth, negative values), soluble soil ions (mEq/L), Hunter plant-extract nematicide, selection/lab flags (Selecto SR, Laboratorio Glico, OBS2), per-plant/derived/intermediate columns.
-# Huancayo 2022: Fieldbook (corrupted zeros on 9 empty plots, missing NPE 1ra), Seleccion para eva organoleptic, Lista de clones Eva Organ, empty Weather_data and Organoleptica sheets, Data3 sheep guano analysis and soluble soil ions (mEq/L) in Soil_analysis, Hunter plant-extract nematicide, Cronograma/Randomizacion/Croquis/Area/Seed Store_Stock/Scale sheets, selection/observation columns, per-plant/derived/intermediate columns.
-
-
 carob_script <- function(path) {
 
 "
@@ -57,6 +30,30 @@ Evaluation of abiotic stress tolerance in advance potato clones of the lowland t
 1) San Ramon - 2021. A field trial of 744 potato genotypes, among 689 VHW C7 genotypes, 42 parentals, and 13  checks, were planted using a row and column design at San Ramon during the months of August 2021 to November 2021 under heat conditions in a field experiment. 
 2) Arequipa - 2022. A field trial of 676  potato genotypes, among 522 LVTR C7 genotypes, 13 LTVR C5 genotypes; 67 LTVR C6 genotypes; 31 LDM genotypes; 26 LTLB genotypes and 17 varieties, were planted using a row and column design at Arequipa Majes during the months of December 2022 to February 2023. Two irrigation treatments were applied: normal irrigation (NI) and deficit Irrigation (DI)).
 3) Huancayo -2022. 3) Huancayo -2022. A field trial of 643 potato genotypes, among 480 LVTR C7 genotypes, 13 LTVR C5 genotypes; 70 LTVR C6 genotypes; 50 LDM genotypes; 20 LTLB genotypes, and 10 varieties, were planted using a row an column design at Huancayo during the months of November 2022 to March 2023.
+"
+
+issues <- "
+	San Ramon 2021 fertilizer rates contradict between sheets: Fertilizacion specifies 180-180-160 kg/ha N-P2O5-K2O (DAP, KCl, AN), whereas Crop_management lists two applications of 4 g/plant ammonium nitrate (33% N, 3% P2O5, ~98 kg/ha N); N_fertilizer, P_fertilizer, and K_fertilizer are left NA for San Ramon 2021.
+	San Ramon 2021 Weather_data appears to map soil temperature into TMAX (lags air temp by 1 h, warmer by ~5.7 C at night, TMIN > TMAX on 844 midday rows) and air temperature into TMIN, with TMEAN = (TMAX + TMIN)/2; TMIN is mapped to temp/tmin/tmax.
+	San Ramon 2021 Weather_data RHMEAN is stuck at 1.0% on 246 readings between 2021-08-27 and 2021-09-04 (sensor startup fault); these 246 readings are set to NA.
+	Huancayo 2022 Minimal sheet gives Elevation = 3.304 (km) and Admin3/Admin4 = \"UNALM\"/\"earth.google.com\"; corrected to elevation = 3304 m and official GADM units (Junín / Jauja / San Lorenzo).
+	Huancayo 2022 sheep manure (guano de ovino) rate is reported as 125 sacks/ha without kg/sack weight (OM_amount omitted).
+	Huancayo 2022 Original sheet has AVDM = 0 on 2 plots with no dry-matter samples (PLOT 450, 453) and CHIP_COLOR = 12 on PLOT 928 (OBS: \"1y42y3 ,2da fritura\", garbled multi-chip score on 1-5 scale); these invalid values are set to NA.
+	Unstandardized pesticide active ingredient kept in fungicide_product: propineb (Huancayo 2022).
+	Out-of-bounds values kept as recorded: plant_density = 0 and stem_density = 0 on plots with zero emergence, and 1 plot with yield_moisture = 90.003% (9.997% dry matter).
+"
+
+notes <- "
+	Missing: San Ramon 2021: unambiguous NPK fertilizer rates (see ISSUES) and irrigation method.
+	Missing: Huancayo 2022: weather data (Weather_data sheet is empty) and organic manure mass in kg/ha.
+	01_LTVR_Majes_2022_Cycle 7.xlsx (md5 a74f5c6d247280c282d1d47d1ec0430d) is byte-for-byte identical to the workbook in doi:10.21223/PNCHJP and is skipped here to avoid duplicating records in Carob; see doi_10.21223_PNCHJP.R.
+	Plot areas are computed as plants_per_plot x 0.3 m x 0.9 m: 1.62 m2 (6 plants) in San Ramon 2021 (matches Installation and TTYNA) and 1.35 m2 (5 plants) in Huancayo 2022 (corrects the 1.08 m2 = (5-1)*0.3*0.9 fencepost error in Installation/TTYNA so yield matches TTYA when all 5 plants are harvested).
+	Both trials read the Original sheet: repeated/timed emergence counts (plant_density) and senescence scores (senescence_score_) are stored in long (San Ramon: 2 senescence evals + 1 emergence count; Huancayo: 2 emergence counts NPE 1ra/2da + 1 senescence eval) to avoid duplicating variables across wide and long tables; Huancayo Original avoids 9 spurious 0 values in Fieldbook where NPH = 0.
+	San Ramon 2021 15-min HOBO weather (WINDS SPEED and GUSTS already in m/s; RAIN in mm) is aggregated to hourly via aggregate_hourly().
+	Soil_analysis uses per-rep samples (DATA 1/2 in San Ramon; Data1/Data2 in Huancayo, excluding Data3 sheep guano analysis); Potassium in San Ramon is in ppm (mislabeled %) and CICE in mEq/100g (mislabeled %); CaCO3 (< 0.01% in all samples) is omitted.
+	Not processed: 01_LTVR_Majes_2022_Cycle 7.xlsx: exact duplicate of file in doi:10.21223/PNCHJP (processed in doi_10.21223_PNCHJP.R).
+	Not processed: San Ramon 2021: Fieldbook (subset of Original), Croquis/Area/Lista Insumos/Almacen/Sheet1/Cronograma/LTVR_GS/Nueva Lista sheets, HOBO PAR (constant 1.2) and WCONT1 (undocumented depth, negative values), soluble soil ions (mEq/L), Hunter plant-extract nematicide, selection/lab flags (Selecto SR, Laboratorio Glico, OBS2), per-plant/derived/intermediate columns.
+	Not processed: Huancayo 2022: Fieldbook (corrupted zeros on 9 empty plots, missing NPE 1ra), Seleccion para eva organoleptic, Lista de clones Eva Organ, empty Weather_data and Organoleptica sheets, Data3 sheep guano analysis and soluble soil ions (mEq/L) in Soil_analysis, Hunter plant-extract nematicide, Cronograma/Randomizacion/Croquis/Area/Seed Store_Stock/Scale sheets, selection/observation columns, per-plant/derived/intermediate columns.
 "
 
 	uri <- "doi:10.21223/S3RGSI"
@@ -71,12 +68,10 @@ Evaluation of abiotic stress tolerance in advance potato clones of the lowland t
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield;yield_marketable;yield_moisture;plant_density;stem_density;tuber_density;tuber_density_marketable;chipping_color",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-12-10",
 		carob_LLM = "Gemini 3.1 Pro",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	chr <- function(x) {
@@ -453,5 +448,5 @@ Evaluation of abiotic stress tolerance in advance potato clones of the lowland t
 
 	rownames(wth) <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong, wth=wth)
+	carobiner::write_files(path, meta, d, long=dlong, wth=wth, issues = issues, notes = notes)
 }

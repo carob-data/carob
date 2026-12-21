@@ -1,41 +1,39 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# IRRI/BIDS "Livelihood Systems in Bangladesh" panel, 2004 round (62 villages; sam#20 links to the 2000 households).
-# This dataset only contains the household file HHDataY2004 (5 parts). The Parcel and Cost&Return files described in the codebook are not included.
-# HHDataY2004 parts 1-4 are Excel 2.1 (BIFF2) worksheets, read via carobiner::read.excel() BIFF2 fallback.
-# Crop production is only available as household totals: part 3 has area (ha) and production (tons) per season (Aus, Aman, Boro) and crop group (MV rice, TV rice, jute, sugarcane, oilseeds, pulses, potato, onion, spices, vegetables, mixed, other).
-# One row per household x season x crop group with area > 0; yield = production * 1000 / area. MV/TV = modern/traditional rice varieties (variety_type).
-# Wheat is only given as an annual household total in part 2 (Whetland, WhetProd); added with season NA.
-# zila = adm2 (spellings adjusted to GADM), upazila = adm3, union = adm4, village = location; names from the codebook "Genral_val" sheet.
-
-## ISSUES
-# Household-level aggregates only (field_size is the total area of that crop group in the season, not a plot). No varieties, inputs or dates.
-# No coordinates; 62 villages (location) and upazila/zila need georeferencing; upazila/union spellings not checked against GADM.
-# Crop groups "other", "mixed" (mixed rabi crops) have no single crop: crop NA (group in crop_label_). Oilseeds/pulses/spices/vegetables mapped to generic terms.
-# Non-rice yields cluster on round constants (sugarcane 25 or 70 t/ha, vegetables 4 or 15 t/ha, oilseeds 0.4 t/ha, potato 10 t/ha): production was probably imputed as area x standard yield, not measured. Check before use.
-# Sugarcane appears in Aus, Aman and Boro seasons (likely the same annual crop counted per season).
-# Seasonal columns do not include wheat; wheat rows use the annual totals and have no season. Totals in part 2 (TVRLand, MVRLand, PotaLand, ...) duplicate part 3 and are not used.
-# Unmapped: part 1 and 2 demography/education/labour, irrigated and rainfed area (irglnd, rfdlndo), land types, part 3 capital/livestock, part 4 housing/loans, part 5 income.
-# write_files: no coordinates; season "aus" not in vocabulary; yield_part NA for jute, vegetables, onion, spices, mixed/other.
-
 ## NEW VARIABLES
 # crop_label_: crop group label (e.g. "MV rice", "TV rice", "Oilseeds", "Mixed crop")
 # hhid_2000_: household sample number in the 2000 round
-
-
-
-## NOT PROCESSED
-# HHDataY2004_part 4.xls: not read. could not read the header. Observation records are missing from d until this file is standardized.
-# HHDataY2004_part 5.xls: not read. sheet HHDataY2004_part 5: Filename:    HHDataY2004_part 5. Observation records are missing from d until this file is standardized.
-# Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Livelihood Systems in Bangladesh --for each year of study and the panel households created for all the years of study. Observation records are missing from d until this file is standardized.
 
 carob_script <- function(path) {
 
 "Livelihood Systems in Bangladesh (2004)
 
 a)  Understand the operation of the Bangladesh rural household economy;  b) Analyze the drivers of change in income distribution and poverty;  c)  Prepare technical background papers to facilitating policy dialogues under the project 'Poverty Elimination Through Rice Research Assistance (PETRRA)' in Bangladesh;  d) Assess the impact of rice research on poverty reduction in Bangladesh using the Sustainable Livelihood Framework; and  e)  Estimating parameters on the determinants of rural household incomes for use in poverty mapping for Bangladesh."
+
+issues <- "
+	Household-level aggregates only (field_size is the total area of that crop group in the season, not a plot). No varieties, inputs or dates.
+	No coordinates; 62 villages (location) and upazila/zila need georeferencing; upazila/union spellings not checked against GADM.
+	Crop groups \"other\", \"mixed\" (mixed rabi crops) have no single crop: crop NA (group in crop_label_). Oilseeds/pulses/spices/vegetables mapped to generic terms.
+	Non-rice yields cluster on round constants (sugarcane 25 or 70 t/ha, vegetables 4 or 15 t/ha, oilseeds 0.4 t/ha, potato 10 t/ha): production was probably imputed as area x standard yield, not measured. Check before use.
+	Sugarcane appears in Aus, Aman and Boro seasons (likely the same annual crop counted per season).
+	Seasonal columns do not include wheat; wheat rows use the annual totals and have no season. Totals in part 2 (TVRLand, MVRLand, PotaLand, ...) duplicate part 3 and are not used.
+	Unmapped: part 1 and 2 demography/education/labour, irrigated and rainfed area (irglnd, rfdlndo), land types, part 3 capital/livestock, part 4 housing/loans, part 5 income.
+	write_files: no coordinates; season \"aus\" not in vocabulary; yield_part NA for jute, vegetables, onion, spices, mixed/other.
+"
+
+notes <- "
+	IRRI/BIDS \"Livelihood Systems in Bangladesh\" panel, 2004 round (62 villages; sam#20 links to the 2000 households).
+	This dataset only contains the household file HHDataY2004 (5 parts). The Parcel and Cost&Return files described in the codebook are not included.
+	HHDataY2004 parts 1-4 are Excel 2.1 (BIFF2) worksheets, read via carobiner::read.excel() BIFF2 fallback.
+	Crop production is only available as household totals: part 3 has area (ha) and production (tons) per season (Aus, Aman, Boro) and crop group (MV rice, TV rice, jute, sugarcane, oilseeds, pulses, potato, onion, spices, vegetables, mixed, other).
+	One row per household x season x crop group with area > 0; yield = production * 1000 / area. MV/TV = modern/traditional rice varieties (variety_type).
+	Wheat is only given as an annual household total in part 2 (Whetland, WhetProd); added with season NA.
+	zila = adm2 (spellings adjusted to GADM), upazila = adm3, union = adm4, village = location; names from the codebook \"Genral_val\" sheet.
+	Not processed: HHDataY2004_part 4.xls: not read. could not read the header. Observation records are missing from d until this file is standardized.
+	Not processed: HHDataY2004_part 5.xls: not read. sheet HHDataY2004_part 5: Filename:    HHDataY2004_part 5. Observation records are missing from d until this file is standardized.
+	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Livelihood Systems in Bangladesh --for each year of study and the panel households created for all the years of study. Observation records are missing from d until this file is standardized.
+"
 
 	uri <- "doi:10.7910/DVN/26205"
 	group <- "survey"
@@ -49,12 +47,10 @@ a)  Understand the operation of the Bangladesh rural household economy;  b) Anal
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
-		carob_completion = 30,
-		carob_effort = 0
+		carob_completion = 30
 	)
 
 	f1 <- ff[basename(ff) == "Documentation of 2004_Bangladesh.xls"]
@@ -151,5 +147,5 @@ a)  Understand the operation of the Bangladesh rural household economy;  b) Anal
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

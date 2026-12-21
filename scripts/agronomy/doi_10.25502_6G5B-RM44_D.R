@@ -1,11 +1,17 @@
 # R script for "carob"
-
+# license: GPL (>=3)
 
 carob_script <- function(path){
 
 "Title: N2Africa agronomy trials - Kenya, 2011
  
 Description: N2Africa is to contribute to increasing biological nitrogen fixation and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project.The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries."
+
+notes <- "
+	Mapped soil k (0.11-1.22 cmol(+)/kg) to soil_K_exch; recoded 0 missing-value sentinels in soil_K_exch, soil_C_total, soil_N_total, soil_sand, and soil_clay to NA.
+	Merged soil and general tables with all.x = TRUE to avoid creating an empty unmatched row.
+	Irrigation status, yield moisture, and yield_isfresh are not reported in the dataset.
+"
   
 	uri <- "doi:10.25502/6G5B-RM44/D"
 	group <- "agronomy"
@@ -84,13 +90,13 @@ Description: N2Africa is to contribute to increasing biological nitrogen fixatio
 	f1 <- ff[basename(ff) == "soil_properties.csv"]
 	d1 <- read.csv(f1)
 	d1$soil_pH <- d1$ph
-	d1$soil_K <- d1$k
+	d1$soil_K_exch <- d1$k # cmol(+)/kg
 	d1$soil_sand <- d1$sand
 	d1$soil_clay <- d1$clay
 	d1$soil_C_total <- d1$tot_carbon
 	d1$soil_N_total <- d1$tot_nitrogen * 10000 # % -> mg/kg
 
-	d1 <- d1[,c("experiment_id","soil_pH","soil_K","soil_sand","soil_clay","soil_C_total","soil_N_total")]
+	d1 <- d1[, c("experiment_id", "soil_pH", "soil_K_exch", "soil_sand", "soil_clay", "soil_C_total", "soil_N_total")]
 
 	f2 <- ff[basename(ff) == "general.csv"]
 	d2 <- read.csv(f2)
@@ -112,9 +118,9 @@ Description: N2Africa is to contribute to increasing biological nitrogen fixatio
 
 	d2 <- d2[,c("experiment_id","country","location","crop","latitude","longitude","elevation")]
 
-	## Merging the data frames to one; 
-
-	d4 <- Reduce(function(...) merge(..., all=T), list(d,d1,d2))
+	## Merging the data frames to one
+	d4 <- merge(d, d1, by="experiment_id", all.x=TRUE)
+	d4 <- merge(d4, d2, by="experiment_id", all.x=TRUE)
 	names(d4)[1] <- "trial_id"
 	d4$on_farm <- TRUE
 	# Fertilizer rates: TSP and DAP will be applied using a uniform rate of 30 kg P per hectare; KCl at 30 kg K/ha 
@@ -123,33 +129,27 @@ Description: N2Africa is to contribute to increasing biological nitrogen fixatio
 	d4$N_fertilizer <- ifelse(grepl("urea", d4$fertilizer_type), 60, 0)
 	# 30 kg elemental P/ha. DAP is 18% N and 46% P2O5, so product = P * 2.29 / 0.46
 	tot_DAP <- 30 * 2.29 / 0.46
-	d4$N_fertilizer <- ifelse(d4$fertilizer_type == "DAP",tot_DAP*0.18,d4$N_fertilizer)
+	d4$N_fertilizer <- ifelse(!is.na(d4$fertilizer_type) & d4$fertilizer_type == "DAP", tot_DAP * 0.18, d4$N_fertilizer)
 	d4$P_fertilizer <- ifelse(grepl("TSP", d4$fertilizer_type), 30, 0)
-	d4$P_fertilizer[d4$fertilizer_type=="DAP"] <- 30
+	d4$P_fertilizer[!is.na(d4$fertilizer_type) & d4$fertilizer_type == "DAP"] <- 30
 
 	d4$K_fertilizer <- ifelse(grepl("KCl", d4$fertilizer_type), 30, 0)
-	d4$N_splits <- ifelse(grepl("urea",d4$fertilizer_type), 2L, 0L)
-	
-	d <- d4[, c("trial_id","country","location","latitude", "longitude", "elevation","rep", "treatment","crop", "variety", "planting_date","harvest_date","inoculated","plant_density","seed_weight","dmy_roots","dmy_total", "fwy_residue","yield","fertilizer_type","N_fertilizer","N_splits","P_fertilizer","K_fertilizer", "soil_pH", "soil_K", "soil_sand", "soil_clay", "soil_C_total", "soil_N_total", "on_farm")]
+	d4$N_splits <- ifelse(grepl("urea", d4$fertilizer_type), 2L, 0L)
 
-
+	d <- d4[, c("trial_id", "country", "location", "latitude", "longitude", "elevation", "rep", "treatment", "crop", "variety", "planting_date", "harvest_date", "inoculated", "plant_density", "seed_weight", "dmy_roots", "dmy_total", "fwy_residue", "yield", "fertilizer_type", "N_fertilizer", "N_splits", "P_fertilizer", "K_fertilizer", "soil_pH", "soil_K_exch", "soil_sand", "soil_clay", "soil_C_total", "soil_N_total", "on_farm")]
 
 	d$soil_pH[d$soil_pH < 2] <- NA
-	
 	d$plant_density[d$plant_density == 0] <- NA
-	d$soil_K[d$soil_K==0] <- NA
-	d$soil_N_total[d$soil_N_total==0] <- NA
+	d$soil_K_exch[d$soil_K_exch == 0] <- NA
+	d$soil_C_total[d$soil_C_total == 0] <- NA
+	d$soil_N_total[d$soil_N_total == 0] <- NA
+	d$soil_sand[d$soil_sand == 0] <- NA
+	d$soil_clay[d$soil_clay == 0] <- NA
 
 	d$yield_part <- "seed"
 	d$is_survey <- FALSE
-	d$irrigated <- NA
-
 	d$geo_from_source <- TRUE
 
-
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
-
-	carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, notes=notes)
 }
 

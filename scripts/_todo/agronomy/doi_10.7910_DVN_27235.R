@@ -19,22 +19,20 @@ Management of Volunteer Corn Seedlings in Dry-Seeded Rice
 The demand for corn is increasing in Asia for feed and biofuel. It is grown in the rice-corn cropping system. During harvest of corn, however, seeds drop on the soil surface and become problems as volunteer corn seedlings in the subsequent dry-seeded rice crop, in which the suppressive effect of standing water is absent. A study was conducted in screenhouse and field conditions to evaluate the effect of rice herbicides on the management of volunteer corn seedlings. In the screenhouse experiment, bispyribac-sodium at 0.030 and 0.045 kg ai/ha provided complete control of corn seedlings. Fenoxaprop + ethoxysulfuron and penoxsulam + cyhalofop did not provide effective control of corn seedlings. In the field, the sole application of bispyribac and sequential application of oxadiazon and bispyribac suppressed corn biomass by 60% - 82% and 89% - 91%, respectively, as compared with the nontreated control. The results of this study demonstrate that, in the absence of other management strategies, volunteer corn seedlings in dry-seeded rice systems can be managed by using bispyribac-sodium.
 "
 
-	issues <- "
+issues <- "
 	Trial 2 has LEFT/RIGHT POSITION (6 rows/treatment) not explained in paper (3 reps).
 	Rice stand count at 14 DAS uses mean(4 counts) x 5; assumed 1 m row x 5 rows/m (20 cm rows), confirm plant_density.
 	Weed-free (WF) treatment sheet lists oxadiazon fb bispyribac without corn; paper only calls it weed-free.
 "
 
-	notes <- "
+notes <- "
 	Volunteer glyphosate-resistant corn herbicide trials in dry-seeded rice (cv. Rc222) at IRRI, 2013 (2 RCBD field trials, 35 DAP harvest only).
 	Management from Chauhan & Opena 2013 (doi:10.4236/ajps.2013.412294): 100 kg/ha seed, 20 cm rows, 60 kg N/ha (2 splits), irrigated.
 	Per-species weed/corn counts and biomass at 13 and 35 DAP in long; total non-corn weed values kept as weed_density_total/weed_biomass_total on wide.
 	herbicide_amount set for single-product treatments only (sequential rates in herbicide_rates); stem_density up to 7.14M/ha kept as recorded.
 	Georeferenced to IRRI experimental farm, Los Banos, Laguna (14.1675, 121.2536; geo_from_source = FALSE).
-	MISSING
-	No final rice grain yield (early-season 35 DAP trial), Trial 1 rice stem/leaf biomass empty, and P/K fertilizer not reported.
-	NOT PROCESSED
-	Screenhouse POT EXPERIMENT and BLUE TRAY EXPERIMENT sheets (controlled-environment pot/tray studies).
+	Missing: No final rice grain yield (early-season 35 DAP trial), Trial 1 rice stem/leaf biomass empty, and P/K fertilizer not reported.
+	Not processed: Screenhouse POT EXPERIMENT and BLUE TRAY EXPERIMENT sheets (controlled-environment pot/tray studies).
 "
 
 	uri <- "doi:10.7910/DVN/27235"
@@ -52,8 +50,7 @@ The demand for corn is increasing in Asia for feed and biofuel. It is grown in t
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 65,
-		carob_effort = 0
+		carob_completion = 65
 	)
 
 	f <- ff[basename(ff) == "Effect of pre and post emergence herbicide on survival and growth of rice and 2nd generation round up ready corn.xls"]

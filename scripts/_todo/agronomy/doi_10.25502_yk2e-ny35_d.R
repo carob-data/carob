@@ -23,10 +23,8 @@ notes <- "
 	Shifted columns mapped as PlotNo -> Pretreat, Replicate -> Posttreat, Posttreat -> rep (UniqueID used as plot_id).
 	One wide row per plot x species (intercrops kept as cassava with intercrops = \"maize\"); 4-15 WAP densities (plants/m2 x10000) in long.
 	Station coordinates copied from companion doi:10.25502/g4vs-5z61/d (geo_from_source = FALSE, geo_uncertainty = 2000 m).
-	MISSING
-	yield, planting/harvest dates, PostApplWAT/herbicide_timing, crop injury, fertilizer, variety, irrigated, and raw coordinates are not reported.
-	NOT PROCESSED
-	Id, SpeciesCode (1:1 with WeedSpecies), data_dictionary.csv.
+	Missing: yield, planting/harvest dates, PostApplWAT/herbicide_timing, crop injury, fertilizer, variety, irrigated, and raw coordinates are not reported.
+	Not processed: Id, SpeciesCode (1:1 with WeedSpecies), data_dictionary.csv.
 "
 
 	uri <- "doi:10.25502/yk2e-ny35/d"
@@ -44,8 +42,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 62,
-		carob_effort = 0
+		carob_completion = 62
 	)
 
 	f <- ff[basename(ff) == "onstation2019_lagon_all_locs_wdspecies_datafile_rft.csv"]

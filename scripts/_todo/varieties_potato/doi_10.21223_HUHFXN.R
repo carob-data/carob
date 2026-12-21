@@ -1,26 +1,25 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Household survey file has 289 records (abstract states 288); date is the interview date (part_1/q003).
-# Field area (part_3/q060) is in m2 (median 832 m2) and converted to ha in field_size; hh_size is the sum of male adults, female adults, and children (<16).
-# Fertilizer types (part_3/q101) map NPK 17:17:17 / NPK (unknown composition) -> NPK, DAP -> DAP, Urea -> urea.
-
-## ISSUES
-# No yield in kg/ha, fertilizer nutrient rates, or planting/harvest dates.
-
-## NOT PROCESSED
-# 001_Rwanda_Potato_Production_Rapid.xlsx: remaining questionnaire modules (assets, crops grown, pest/disease perceptions, seed selection, marketing).
-# 003..006_fertilizer(s)_of_Rwanda_*.xlsx: fertilizer and pesticide product repeat tables (no kg/ha nutrient rates).
-# 007_Data_dictionary_of_Rwanda.xlsx and Rwanda_Potato_Production_Rapid_Appraisal_V7.xlsx: codebook and XLSForm.
-
-
 carob_script <- function(path) {
 
 "
 Dataset for: Rapid appraisal of potato production practices in Rwanda
 
 Assessment of the current status of agronomy practices in potato cultivation in Rwanda through a farm survey with 288 households. Five districts in Rwanda were selected for the study based on the total area under potato cultivation: Nyabihu, Rubavu, Musanze, Burera and Gicumbi. Most of the sectors in those districts are located in two major agroecological zones: the Cone and High Volcanic Plains and the Buberuka Highlands.
+"
+
+issues <- "
+	No yield in kg/ha, fertilizer nutrient rates, or planting/harvest dates.
+"
+
+notes <- "
+	Household survey file has 289 records (abstract states 288); date is the interview date (part_1/q003).
+	Field area (part_3/q060) is in m2 (median 832 m2) and converted to ha in field_size; hh_size is the sum of male adults, female adults, and children (<16).
+	Fertilizer types (part_3/q101) map NPK 17:17:17 / NPK (unknown composition) -> NPK, DAP -> DAP, Urea -> urea.
+	Not processed: 001_Rwanda_Potato_Production_Rapid.xlsx: remaining questionnaire modules (assets, crops grown, pest/disease perceptions, seed selection, marketing).
+	Not processed: 003..006_fertilizer(s)_of_Rwanda_*.xlsx: fertilizer and pesticide product repeat tables (no kg/ha nutrient rates).
+	Not processed: 007_Data_dictionary_of_Rwanda.xlsx and Rwanda_Potato_Production_Rapid_Appraisal_V7.xlsx: codebook and XLSForm.
 "
 
 	uri <- "doi:10.21223/HUHFXN"
@@ -35,12 +34,10 @@ Assessment of the current status of agronomy practices in potato cultivation in 
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "none",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 60,
-		carob_effort = 0
+		carob_completion = 60
 	)
 
 	f <- ff[basename(ff) == "001_Rwanda_Potato_Production_Rapid.xlsx"]
@@ -103,5 +100,5 @@ Assessment of the current status of agronomy practices in potato cultivation in 
 		is_survey = TRUE
 	)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

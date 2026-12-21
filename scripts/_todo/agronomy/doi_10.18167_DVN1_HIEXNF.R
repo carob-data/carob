@@ -39,18 +39,17 @@ A dataset on above- and below-ground traits of 17 cover crops, two wild plant sp
 This dataset describes 21 species of cover crops (17 sp.), wild plant species (2 sp.) and bananas (2 sp.), each repeated four times and cultivated individually under non-limiting conditions, on 16m² plots. Data were acquired at flowering (annuals with short cycle) or after six months of growth (other species/varieties). The traits and variables measured refer to whole plant (7 variables), leaves (21 variables), and roots (12 variables). This dataset is made available to enable comparisons between datasets, extended analysis and meta-analysis on cover crops
 "
 
-	issues <- "
+issues <- "
 	Nodule activity (Nod) uses codes 0, 2, 3 whose scale is undefined in variables.txt; kept as nodule_score.
 "
 
-	notes <- "
+notes <- "
 	Individual-plant RCBD trial of 21 species (1 plant per 16 m2 plot, 625 plants/ha) at CIRAD Neufchâteau, Guadeloupe (2013; Damour et al. 2020).
 	Code P is Momordica charantia (mapped to bitter gourd); g/plant dry weights converted to kg/ha (* 0.625) with BMa in dmy_total and yield.
 	LNC (%) is leaf N concentration (* 10 -> mg/g); 50 g urea/plant = 14.375 kg N/ha, rainfed, 0 P/K; coordinates from Damour et al. (2020).
 	Planting date derived as harvest_date minus DAS; low creeping heights (7-9 cm) and single-plant biomass < 100 kg/ha are legitimate and kept.
-	NOT PROCESSED
-	data_CC_indiv_plant.txt: subsample leaf weights (DWb_we, DWp_we, DWleaf_we) and derived ratios (PBR, LMF*, LDMCps, SLA*, LAR*).
-	data_CC_indiv_plant_variables.txt (codebook).
+	Not processed: data_CC_indiv_plant.txt: subsample leaf weights (DWb_we, DWp_we, DWleaf_we) and derived ratios (PBR, LMF*, LDMCps, SLA*, LAR*).
+	Not processed: data_CC_indiv_plant_variables.txt (codebook).
 "
 
 	uri <- "doi:10.18167/DVN1/HIEXNF"
@@ -65,12 +64,10 @@ This dataset describes 21 species of cover crops (17 sp.), wild plant species (2
 		data_type = "experiment",
 		treatment_vars = "crop;variety",
 		response_vars = "yield;dmy_total;plant_height;leaf_N;rooting_depth",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f <- ff[basename(ff) == "data_CC_indiv_plant.txt"]

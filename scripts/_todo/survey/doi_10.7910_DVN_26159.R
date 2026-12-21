@@ -1,40 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Household-head characteristics are from the household module matched by survey household ID.
-# CPWF-IFAD baseline household survey (2006), Van Chan district, North Vietnam; 2 villages (code description: 1 = Suoi Giang, 2 = Nam Bung), ~200 farmers.
-# Sheets are "Excel forms": several descriptive header rows, short variable names in the last header row (skip=8 or 7). Some leading helper columns (UpLow, x, Sort) are ignored.
-# Main records: Landhold-Landuse.xls "Lowland use" (crops grown in the lowland in 2005) and "Upland use" (crops grown on upland parcels 2001-2005, column Year).
-# One row per household x land type x parcel x plot x season x year x crop. yield = Prod (kg) / Area (ha). Rice production is rough rice (paddy) per the code description.
-# Lowland "Area" in the plot columns is empty; the parcel area from the land resource sheet (helper column 2) is used instead.
-# Crop, variety, establishment codes decoded from "Code description.xls".
-# Fertilizer from "Rice inputs.xls" Input sheet (rice only, 2005), merged by village, farmer, parcel, plot, season and land type; kg product / Area (ha).
-# Nutrient contents from the code description: urea 46-0-0; "Phosphorus" 0-22-0; mixed NPK 3-10-5; potassium 0-0-51. These are treated as N-P2O5-K2O grades and converted to elemental P (/2.29) and K (/1.2051).
-
-## MISSING
-# Unreported: irrigated.
-
-## ISSUES
-# No coordinates. Georeference villages Suoi Giang and Nam Bung (Van Chan district, Yen Bai province) manually.
-# The code-table grades (P 22, NPK 3-10-5, K 51) are assumed to be oxide grades; verify. NPK 3-10-5 may be a mis-ordered 5-10-3.
-# Lowland plot area = parcel area; when a parcel has several plots in a season, yield may be underestimated. Verify.
-# Upland use covers 2001-2005; fertilizer data are only merged to 2005 records (Rice inputs refers to the reference year). Check that this is right.
-# Mixed cropping (Cropping = 2): the code description gives area shares used to "estimate area for mixed crops"; unclear if Area already reflects this split.
-# Crop code 20 "Keo (glue tree)" (Acacia) mapped to "acacia", which is not a terminag crop. Crop code 33 "Rong" mapped to taro (code description: "Rong (Taro)").
-# yield_part for tea (leaves), cinnamon (bark? set to "stems"), and acacia ("wood") needs checking.
-# Upland "Plot" contains "1&2" in one row (read as NA by read.excel: "Expecting numeric" warning).
-# Not processed: Assets, Consumption-Food security, Crop disposal, Family info (head age/sex/education), Income, Nonrice inputs (costs), Others (credit, practices, irrigation), Rice inputs Labor, seed/organic/pesticide costs.
-# write_files: missing coordinates; crop "acacia" invalid; yield out of bounds and "high crop yield" (cassava/maize/taro up to 900000 kg/ha) on very small upland plots (0.002-0.05 ha) - check area units/typos; seed_rate up to 24000 kg/ha for the same reason; 5 exact duplicate records (e.g. hh 1-26 tea) in Upland use; NA yield where Prod is empty.
-
 ## NEW VARIABLES
 # land_type_: lowland or upland parcel
 # establishment_method_: rice crop establishment code (TPR = transplanted, DSR = dry direct seeded, WSR = wet direct seeded)
-
-
-
-## NOT PROCESSED
-# Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, CPWF-IFAD baseline survey in Vietnam. Observation records are missing from d until this file is standardized.
 
 carob_script <- function(path) {
 
@@ -42,6 +11,33 @@ carob_script <- function(path) {
 CPWF-IFAD baseline survey in Vietnam
 
 This farm household survey is an activity under the socio-economic component of the project entitled 'Managing Rice Landscapes in Marginal Uplands for Household Food Security and Environmental Sustainability'. The objective of the project is to improve food security of farming households in the marginal highlands through more efficient production over the rice landscape. The socio-economic component focuses on analyzing how various component technologies contribute to improving farmers' livelihoods. Specific objectives are a) to describe and understand existing farm practices and livelihoods in the marginal uplands; b) to identify possible points of intervention for improving productivity and food security and initiating income growth; and c) to serve as a baseline for future impact assessment studies. Results of the survey were used in another project entitled 'Rice Landscape Management for Raising Water Productivity, Conserving Resources, and Improving Livelihoods in Upper Catchments of the Mekong and Red River Basins'.
+"
+
+issues <- "
+	No coordinates. Georeference villages Suoi Giang and Nam Bung (Van Chan district, Yen Bai province) manually.
+	The code-table grades (P 22, NPK 3-10-5, K 51) are assumed to be oxide grades; verify. NPK 3-10-5 may be a mis-ordered 5-10-3.
+	Lowland plot area = parcel area; when a parcel has several plots in a season, yield may be underestimated. Verify.
+	Upland use covers 2001-2005; fertilizer data are only merged to 2005 records (Rice inputs refers to the reference year). Check that this is right.
+	Mixed cropping (Cropping = 2): the code description gives area shares used to \"estimate area for mixed crops\"; unclear if Area already reflects this split.
+	Crop code 20 \"Keo (glue tree)\" (Acacia) mapped to \"acacia\", which is not a terminag crop. Crop code 33 \"Rong\" mapped to taro (code description: \"Rong (Taro)\").
+	yield_part for tea (leaves), cinnamon (bark? set to \"stems\"), and acacia (\"wood\") needs checking.
+	Upland \"Plot\" contains \"1&2\" in one row (read as NA by read.excel: \"Expecting numeric\" warning).
+	Not processed: Assets, Consumption-Food security, Crop disposal, Family info (head age/sex/education), Income, Nonrice inputs (costs), Others (credit, practices, irrigation), Rice inputs Labor, seed/organic/pesticide costs.
+	write_files: missing coordinates; crop \"acacia\" invalid; yield out of bounds and \"high crop yield\" (cassava/maize/taro up to 900000 kg/ha) on very small upland plots (0.002-0.05 ha) - check area units/typos; seed_rate up to 24000 kg/ha for the same reason; 5 exact duplicate records (e.g. hh 1-26 tea) in Upland use; NA yield where Prod is empty.
+"
+
+notes <- "
+	Household-head characteristics are from the household module matched by survey household ID.
+	CPWF-IFAD baseline household survey (2006), Van Chan district, North Vietnam; 2 villages (code description: 1 = Suoi Giang, 2 = Nam Bung), ~200 farmers.
+	Sheets are \"Excel forms\": several descriptive header rows, short variable names in the last header row (skip=8 or 7). Some leading helper columns (UpLow, x, Sort) are ignored.
+	Main records: Landhold-Landuse.xls \"Lowland use\" (crops grown in the lowland in 2005) and \"Upland use\" (crops grown on upland parcels 2001-2005, column Year).
+	One row per household x land type x parcel x plot x season x year x crop. yield = Prod (kg) / Area (ha). Rice production is rough rice (paddy) per the code description.
+	Lowland \"Area\" in the plot columns is empty; the parcel area from the land resource sheet (helper column 2) is used instead.
+	Crop, variety, establishment codes decoded from \"Code description.xls\".
+	Fertilizer from \"Rice inputs.xls\" Input sheet (rice only, 2005), merged by village, farmer, parcel, plot, season and land type; kg product / Area (ha).
+	Nutrient contents from the code description: urea 46-0-0; \"Phosphorus\" 0-22-0; mixed NPK 3-10-5; potassium 0-0-51. These are treated as N-P2O5-K2O grades and converted to elemental P (/2.29) and K (/1.2051).
+	Missing: Unreported: irrigated.
+	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, CPWF-IFAD baseline survey in Vietnam. Observation records are missing from d until this file is standardized.
 "
 
 	uri <- "doi:10.7910/DVN/26159"
@@ -56,12 +52,10 @@ This farm household survey is an activity under the socio-economic component of 
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
-		carob_completion = 35,
-		carob_effort = 0
+		carob_completion = 35
 	)
 
 	f1 <- ff[basename(ff) == "Landhold-Landuse.xls"]
@@ -184,5 +178,5 @@ This farm household survey is an activity under the socio-economic component of 
 	dHh <- dHh[!repeated, ]
 	d <- merge(d, dHh, by="hhid", all.x=TRUE, sort=FALSE)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

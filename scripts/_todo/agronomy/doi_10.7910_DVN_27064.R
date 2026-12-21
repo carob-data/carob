@@ -17,22 +17,20 @@ Baby Trial Monitoring Survey of Participatory Varietal Selection under STRASA
 To evaluate the performance of stress-tolerant varieties in farmer's field and compared it with the common varieties (local check).
 "
 
-	issues <- "
+issues <- "
 	General info lists 2009 season for all rows, but sowing dates span 2006-2011 (Bangladesh mostly 2011); verify years.
 	About 15% of yield rows lack general info, ~18% fail to match trial details, 44 lack variety name, and some duplicate trial-variety rows remain.
 	TYPSTRESS code 3 is sodicity in codebook but drought in questionnaire; mapped to \"other\".
 	plot_area reaches 40000 m2 (above terminag valid_max 350); some values may use another unit, kept as recorded.
 "
 
-	notes <- "
+notes <- "
 	STRASA PVS on-farm baby trials in Bangladesh, India, and Nepal comparing 1-3 stress-tolerant varieties vs local check per farmer.
 	Overall performance joined to trial details (normalized variety names) and general info; exact duplicates removed with unique().
 	District centroids assigned for Bangladesh, India, and Nepal (Nepal districts -> adm3; geo_from_source = FALSE).
 	FIELDTYP 3 (semi-irrigated) -> irrigated = NA; combined soil textures kept in soil_type; 0 and NA yields kept.
-	MISSING
-	adm1, fertilizer rates, yield moisture, and actual harvest date (only expected harvest date recorded) not reported.
-	NOT PROCESSED
-	Farmer ratings vs local variety (files 4, 5), submergence/salinity conditions (3.1, 3.2), seed distribution (7), technology tracking (8), ranking remarks.
+	Missing: adm1, fertilizer rates, yield moisture, and actual harvest date (only expected harvest date recorded) not reported.
+	Not processed: Farmer ratings vs local variety (files 4, 5), submergence/salinity conditions (3.1, 3.2), seed distribution (7), technology tracking (8), ranking remarks.
 "
 
 	uri <- "doi:10.7910/DVN/27064"
@@ -50,8 +48,7 @@ To evaluate the performance of stress-tolerant varieties in farmer's field and c
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 55,
-		carob_effort = 0
+		carob_completion = 55
 	)
 
 	rd <- function(name) carobiner::read.excel(ff[basename(ff) == name], na=c("", "."))

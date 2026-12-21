@@ -15,22 +15,20 @@ Africa RISING - A Two Year Cereal Legume in Northern Ghana
 This study contains data from different cereal legume rotation systems in northern Ghana.   About the project   Project title: A Two Year Cereal Legume Rotation in Northern Ghana   Project abstract   This project compares different cereal legume rotation systems and determines farmers' preferences.  Project website:    http://africa-rising.net/where-we-work/west-africa/   Project start date: 01/06/2015   Project end date : 11/01/2015
 "
 
-	issues <- "
+issues <- "
 	File 002 treatment codes 1-8 are undefined in label (several listed as \"MAIZE\"); kept as \"code N\".
 	File 001 (Malawi) 3.75 m2 harvest area is printed only on first form; confirm area for later forms, right-hand copies, and very high scaled yields (maize ~32 t/ha, soybean ~20 t/ha).
 	File 003 plant counts are tens of plants despite \"No./ha\" label (divided by 7.5 m2); harvest index omitted (inconsistent with yield/biomass).
 	Verify small village coordinates (especially GUO in Upper West, absent from 2014 label, and Malawi sections).
 "
 
-	notes <- "
+notes <- "
 	Africa RISING cereal-legume rotation and strip trials across northern Ghana (files 002-005) and Ntcheu/Dedza, Malawi (file 001), 2013-2015.
 	Strip/rotation plots split to one row per crop; 2015 per-plot kg converted using label areas (6.75 m2 in 002; 7.5 m2 maize / 4.0 m2 legumes in 005).
 	File 003 header says Northern Region, mapped to Upper East (Kassena Nankana, Bongo); Cheyoli No.2 / Cheyohi No2 spellings kept; stover/biomass stored as fresh.
 	NPK set to 0 only for unfertilized controls; Ghana SARI omitted from data_organization (terminag \"SARI\" is Tanzania); georeferenced via gazetteer (geo_from_source = FALSE).
-	MISSING
-	NPK and compost rates (fertilized treatments left NA), exact planting/harvest dates, and grain moisture (except file 001) not reported.
-	NOT PROCESSED
-	SAS analysis sheets and Sheet2 of file 001; cob/pod weights where grain yield/ha exists; undefined LNDSV (004 2015); total-grain TGYD sums; AEDO names.
+	Missing: NPK and compost rates (fertilized treatments left NA), exact planting/harvest dates, and grain moisture (except file 001) not reported.
+	Not processed: SAS analysis sheets and Sheet2 of file 001; cob/pod weights where grain yield/ha exists; undefined LNDSV (004 2015); total-grain TGYD sums; AEDO names.
 "
 
 	uri <- "doi:10.7910/dvn/ycmmvk"
@@ -48,8 +46,7 @@ This study contains data from different cereal legume rotation systems in northe
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Cursor Grok 4.7",
-		carob_completion = 55,
-		carob_effort = 0
+		carob_completion = 55
 	)
 
 	f <- function(bn) ff[basename(ff) == bn][1]

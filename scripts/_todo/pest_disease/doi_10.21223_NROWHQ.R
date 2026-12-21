@@ -1,12 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# 18 records lack province name and parish code (DPA_PARROQ = NA) and therefore lack coordinates.
-# 45 other rows missing nameprovincia were recovered from the first two digits of DPA_PARROQ.
-# Row 951 (tree tomato, missing parish) has altitude = 0 m (likely missing GPS elevation); kept as recorded.
-# Coordinates are province-level (GADM adm1) centroids; parish-level georeferencing possible from DPA_PARROQ.
-
 ## NEW VARIABLES
 # pest_incidence_pct: percentage of plants/field with potato psyllid incidence (%)
 
@@ -14,23 +8,28 @@
 # crop: tree tomato (Solanum betaceum; raw tomate_arbol)
 # crop: cape gooseberry (Physalis peruviana; raw uvilla)
 
-## NOTES
-# Agrocalidad surveillance (with CIP and Technical University of Cotopaxi) in Ecuador, 2018-2021.
-# Potato psyllid n = 951; potato purple top n = 309; six Solanaceae host crops.
-# Crop map from 03_Data_dictionary: prinontomate->tomato, pimiento->bell pepper, papa->potato, pepino_dulce->pepino.
-# Purple top dates in 02 are Excel serial numbers (origin 1899-12-30).
-
-## NOT PROCESSED
-# 01 and 02: 38 parish botanical-family land-cover percentages and superficie_can_total / num_superficietotal_par.
-# 01 and 02: presencia (redundant with incidencia > 0), year (redundant with fecha), raw admin codes.
-
-
 carob_script <- function(path) {
 
 "
 Dataset for: Surveillance of the potato psyllid and purple top associated to the agricultural landscape in Ecuador from 2018 to 2021
 
 The psyllid (Bactericera cockerelli) and purple top are serious productivity concerns for the potato production in Ecuador. Unfortunately, it is still unknown the drivers that facilitate or limit the presence of the psyllid or the purple top in the farmers fields. To contribute to this gap of knowledge, we constructed a dataset with: (1) the surveillance information provided by Agrocalidad since 2018 until 2021 and (2) the surveys of agricultural area and productivity of Ecuador from 2018 until 2021. In this file, you can find two databases. The 'surveillance_psyllid' sheet refers to the surveillance of potato psyllid and the agricultural landscape composition present during the moment of data collection with 951 observations. The 'surveillance_pmp' sheet contains information of purple top and the agricultural landscape composition present during the moment of data collection with 309 observations. It is expected that this information contributes to understand better the drivers that affect the presence of the potato psyllid and purple top in the  Andes, and support the decision making to manage the potato psyllid and purple top.
+"
+
+issues <- "
+	18 records lack province name and parish code (DPA_PARROQ = NA) and therefore lack coordinates.
+	45 other rows missing nameprovincia were recovered from the first two digits of DPA_PARROQ.
+	Row 951 (tree tomato, missing parish) has altitude = 0 m (likely missing GPS elevation); kept as recorded.
+	Coordinates are province-level (GADM adm1) centroids; parish-level georeferencing possible from DPA_PARROQ.
+"
+
+notes <- "
+	Agrocalidad surveillance (with CIP and Technical University of Cotopaxi) in Ecuador, 2018-2021.
+	Potato psyllid n = 951; potato purple top n = 309; six Solanaceae host crops.
+	Crop map from 03_Data_dictionary: prinontomate->tomato, pimiento->bell pepper, papa->potato, pepino_dulce->pepino.
+	Purple top dates in 02 are Excel serial numbers (origin 1899-12-30).
+	Not processed: 01 and 02: 38 parish botanical-family land-cover percentages and superficie_can_total / num_superficietotal_par.
+	Not processed: 01 and 02: presencia (redundant with incidencia > 0), year (redundant with fecha), raw admin codes.
 "
 
 	uri <- "doi:10.21223/NROWHQ"
@@ -45,12 +44,10 @@ The psyllid (Bactericera cockerelli) and purple top are serious productivity con
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "disease_incidence;pest_incidence_pct",
-		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 55,
-		carob_effort = 0
+		carob_completion = 55
 	)
 
 	f1 <- ff[basename(ff) == "01_Data_Surveillance_of_the_potato_psyllid.xlsx"]
@@ -130,5 +127,5 @@ The psyllid (Bactericera cockerelli) and purple top are serious productivity con
 	d <- merge(d, geo, by="adm1", all.x=TRUE, sort=FALSE)
 	d$geo_from_source <- ifelse(is.na(d$longitude), NA, FALSE)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

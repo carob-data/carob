@@ -18,15 +18,13 @@ Dataset for: Yield Estimation of Unica Potato Crop Variety (Solanum tuberosum L.
 The objective of this study was to evaluate the performance of the SOLANUM model in the yield estimation of the UNICA potato crop variety subjected to different water stress levels and under two types of irrigation (drip and furrow irrigation). The trial was carried out in the experimental field of the International Potato Center during the months of October-2017 to January-2018. Four treatments of irrigation moments based on the Crop Water Stress Index (CWSI) were applied for this trial: Full irrigated (T1), CWSI less than 0.4 (T2), CWSI less than 0.6 (T3) and CWSI less than 0.7 (T4).
 "
 
-	notes <- "
+notes <- "
 	UNICA potato drip/furrow CWSI irrigation trial at CIP La Molina, Lima, Peru (2017-10-05 to 2018-01-15, matching E2-CIP in doi:10.21223/LNLR9B).
 	Assigned CIP La Molina coordinates (-12.0763, -76.9484; geo_from_source = FALSE, geo_uncertainty = 1000 m).
 	Per-event irrigation volume (m3 per 45 m2 plot) converted to mm in long and summed to irrigation_amount in d; Hv (%) / 100 -> soil_GWC (g/g).
 	Biomass covers blocks 1-4 (mean of 4 plants, g/plant; dry root biomass < 1 g/plant is legitimate); canopy, irrigation, soil, and CWSI also cover block 5.
-	MISSING
-	N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture, plant_density (preventing conversion of g/plant biomass to kg/ha yield).
-	NOT PROCESSED
-	CWSI sheet hourly station weather columns (repeated per plot without calendar dates); daTI (DAP used); Harvest number; Data_Dictionary.xls.
+	Missing: N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture, plant_density (preventing conversion of g/plant biomass to kg/ha yield).
+	Not processed: CWSI sheet hourly station weather columns (repeated per plot without calendar dates); daTI (DAP used); Harvest number; Data_Dictionary.xls.
 "
 
 	uri <- "doi:10.21223/P3/VLLFPK"
@@ -41,12 +39,10 @@ The objective of this study was to evaluate the performance of the SOLANUM model
 		data_type = "experiment",
 		treatment_vars = "irrigation_method;cwsi_rule",
 		response_vars = "fw_tubers;ground_cover;soil_GWC;canopy_temperature",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "Yield estimation of Unica potato.xls"]

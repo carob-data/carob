@@ -1,39 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Age, sex and years in school refer to the household head in the demographic roster.
-# IRRI / OUAT panel survey on risk in rice production, 1996-2001, villages Taraboi (Khurda district) and Thailo (Jagatsinghpur district), Orissa (Odisha), India. Farmers stratified by farm size (TYPE: marginal, small, large).
-# Farmers are numbered within village and farm-size class; hhid = village-type-farmer.
-# Land use ("Land profile.xlsx", Landuse): one row per year x season x parcel x plot x subplot with land type, soil, crop, variety, establishment method, area (ha), production (qt). yield = PROD * 100 / AREA (kg/ha). Price is Rs/qt and converted to Rs/kg.
-# Parcel irrigation and tenure from the Landtype sheet merged by year, farmer and parcel (irrigated = IRAREA > 0).
-# Fertilizer ("Rice-Inputs and Labor.xlsx", Fert) for rice plots (kharif): basal + up to 4 top dressings x 3 products, all in kg. Grades from the code description: urea 46% N, Super 16% P, DAP 18-46-0, potash (MOP) 58% K, Grommer 10-26-26, Shymala 28-28-0, CAN 26% N, Raja Ammonia 20% N. "P" and "K" contents were taken as P2O5 and K2O (as is usual for these products); P = P2O5/2.29, K = K2O/1.2051.
-# Manure (kg) from the same sheet mapped to OM_amount.
-# Planting and harvest dates from the Harvest sheet (week codes 1-48: month = (code-1) %/% 4 + 1) as "yyyy-mm".
-
-## ISSUES
-# No coordinates. Georeference villages Taraboi (Khurda) and Thailo (Jagatsinghpur), Odisha.
-# Fertilizer code "0.5" (1 record) is not in the code description; that record has NA N/P/K.
-# The code description of 26233 (same team) lists Grommer as 28-28-0 and Iffco as 10-26-26, here Grommer is 10-26-26 and Shymala 28-28-0; check.
-# Fert, Harvest sheets have no season column; assumed kharif rice and merged to kharif rice records only.
-# Variety code 105 ("- By - ???") set to NA. Variety codes for non-rice crops only indicate modern/local.
-# Not processed: household info, income, assets, labor and power use, seedbed, herbicide, insecticide, irrigation details, risk modules (Risk1-3, Risk management), non-rice inputs (MatInp).
-# Some rice plots have several varieties ("6&11", "52,81 & 96"); these are kept as "variety1; variety2" (area and yield are not split).
-# Fertilizer and dates matched to 1132 of 6999 rice records (the rice input module covers selected plots).
-# Landtype LRENTKG has text values ("Purchased") read as NA; not used.
-# write_files: invalid season "summer" (zaid), crops "cabbage; cauliflower", "horse gram", "mung bean; lentil", "vegetables"; fertilizer types "10-26-26", "28-28-0"; OM_type "manure"; low yields (groundnut, mixed crops); NA yield for some records.
-# Mixed crop records ("Mung + Lentil", "Cabbage + Cauliflower") kept as "crop1; crop2" with intercropped = TRUE; "-Continuing" crops (perennial crops from previous season) set to the crop.
-
 ## NEW VARIABLES
 # farm_size_class_: sampling stratum (marginal, small, large)
 # land_type_: upland, medium land, lowland
-
-
-
-## NOT PROCESSED
-# Hhinfo-Income-Asset.xlsx: not read. sheet HHInfo (of 3): Filename:HHINFO. Observation records are missing from d until this file is standardized.
-# Nonrice-Inputs and Labor.xls: not read. sheet MatInp (of 2): Filename:MATINP, ...2, ...3, ...4, Filename:FORM C\MATINP.WK1. Observation records are missing from d until this file is standardized.
-# Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Risk management in rice production in inland areas of Orissa. Observation records are missing from d until this file is standardized.
 
 carob_script <- function(path) {
 
@@ -41,6 +11,34 @@ carob_script <- function(path) {
 Risk management in rice production in inland areas of Orissa
 
 The purpose of the project is to analyze the nature of risk in rice production in Orissa and draw out implications for technology design and policy improvement to help farmers better manage the climatic risk in rice production. Although the risk associated with uncertainty in prices may also be important to some farmers, the focus of the paper is on climatic risk and how farmers have adapted to such risk.
+"
+
+issues <- "
+	No coordinates. Georeference villages Taraboi (Khurda) and Thailo (Jagatsinghpur), Odisha.
+	Fertilizer code \"0.5\" (1 record) is not in the code description; that record has NA N/P/K.
+	The code description of 26233 (same team) lists Grommer as 28-28-0 and Iffco as 10-26-26, here Grommer is 10-26-26 and Shymala 28-28-0; check.
+	Fert, Harvest sheets have no season column; assumed kharif rice and merged to kharif rice records only.
+	Variety code 105 (\"- By - ???\") set to NA. Variety codes for non-rice crops only indicate modern/local.
+	Not processed: household info, income, assets, labor and power use, seedbed, herbicide, insecticide, irrigation details, risk modules (Risk1-3, Risk management), non-rice inputs (MatInp).
+	Some rice plots have several varieties (\"6&11\", \"52,81 & 96\"); these are kept as \"variety1; variety2\" (area and yield are not split).
+	Fertilizer and dates matched to 1132 of 6999 rice records (the rice input module covers selected plots).
+	Landtype LRENTKG has text values (\"Purchased\") read as NA; not used.
+	write_files: invalid season \"summer\" (zaid), crops \"cabbage; cauliflower\", \"horse gram\", \"mung bean; lentil\", \"vegetables\"; fertilizer types \"10-26-26\", \"28-28-0\"; OM_type \"manure\"; low yields (groundnut, mixed crops); NA yield for some records.
+	Mixed crop records (\"Mung + Lentil\", \"Cabbage + Cauliflower\") kept as \"crop1; crop2\" with intercropped = TRUE; \"-Continuing\" crops (perennial crops from previous season) set to the crop.
+"
+
+notes <- "
+	Age, sex and years in school refer to the household head in the demographic roster.
+	IRRI / OUAT panel survey on risk in rice production, 1996-2001, villages Taraboi (Khurda district) and Thailo (Jagatsinghpur district), Orissa (Odisha), India. Farmers stratified by farm size (TYPE: marginal, small, large).
+	Farmers are numbered within village and farm-size class; hhid = village-type-farmer.
+	Land use (\"Land profile.xlsx\", Landuse): one row per year x season x parcel x plot x subplot with land type, soil, crop, variety, establishment method, area (ha), production (qt). yield = PROD * 100 / AREA (kg/ha). Price is Rs/qt and converted to Rs/kg.
+	Parcel irrigation and tenure from the Landtype sheet merged by year, farmer and parcel (irrigated = IRAREA > 0).
+	Fertilizer (\"Rice-Inputs and Labor.xlsx\", Fert) for rice plots (kharif): basal + up to 4 top dressings x 3 products, all in kg. Grades from the code description: urea 46% N, Super 16% P, DAP 18-46-0, potash (MOP) 58% K, Grommer 10-26-26, Shymala 28-28-0, CAN 26% N, Raja Ammonia 20% N. \"P\" and \"K\" contents were taken as P2O5 and K2O (as is usual for these products); P = P2O5/2.29, K = K2O/1.2051.
+	Manure (kg) from the same sheet mapped to OM_amount.
+	Planting and harvest dates from the Harvest sheet (week codes 1-48: month = (code-1) %/% 4 + 1) as \"yyyy-mm\".
+	Not processed: Hhinfo-Income-Asset.xlsx: not read. sheet HHInfo (of 3): Filename:HHINFO. Observation records are missing from d until this file is standardized.
+	Not processed: Nonrice-Inputs and Labor.xls: not read. sheet MatInp (of 2): Filename:MATINP, ...2, ...3, ...4, Filename:FORM C\\MATINP.WK1. Observation records are missing from d until this file is standardized.
+	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Risk management in rice production in inland areas of Orissa. Observation records are missing from d until this file is standardized.
 "
 
 	uri <- "doi:10.7910/DVN/26234"
@@ -55,12 +53,10 @@ The purpose of the project is to analyze the nature of risk in rice production i
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
-		carob_completion = 40,
-		carob_effort = 0
+		carob_completion = 40
 	)
 
 	f1 <- ff[basename(ff) == "Land profile.xlsx"]
@@ -217,5 +213,5 @@ The purpose of the project is to analyze the nature of risk in rice production i
 	d$yield_part[d$crop == "groundnut"] <- "pod"
 	d$yield_part[d$crop == "none"] <- "none"
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

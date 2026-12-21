@@ -45,8 +45,8 @@ issues <- "
     location=r$Village,
     crop=tolower(r$Crop),
     field_size=r$`Field size`,
-    plant_density_class_=r$FP_PD, # categorical range ("<50, 000", "> 55, 000"), not numeric
-    soil_depth_class_=r$Soil_depth, # categorical range ("<50 cm", ">50 cm"), not numeric
+    plant_density_class=r$FP_PD, # categorical range ("<50, 000", "> 55, 000"), not numeric
+    soil_depth_class=r$Soil_depth, # categorical range ("<50 cm", ">50 cm"), not numeric
     previous_crop_residue_management=tolower(r$Residue_tc),
     soil_P=r$P_soil_value,
     soil_K=r$K_soil_value,

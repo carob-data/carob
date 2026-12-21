@@ -1,10 +1,15 @@
 # R script for "carob"
-
+# license: GPL (>=3)
 
 carob_script <- function(path) {
   
 "Data sets included in the database evaluated Site-Specific Nutrient Management (SSNM) and Farmers’  Fertilizer Practice (FFP) on maize, rice and wheat in Africa and Asia. Information captured includes, with countries, cropping systems, crop type, seasons, climatic conditions, number of replications, number of nitrogen (N) splits, N, phosphorus (P) and potassium (K) fertilizer rates, grain yield, agronomic efficiency of N (AEN), partial factor of productivity N (PFP N), total fertilizer cost (TFC), gross return, and gross return above fertilizer cost (GRF).
 (2020-10-27)   "
+
+notes <- "
+	Mapped Season codes DS -> dry, WS -> wet, and DS and WS (pooled across seasons) -> dry;wet (multiple_allowed is no for season in terminag, kept rather than discarding to NA).
+	Missing: yield_moisture (not reported in compilation).
+"
   
 	uri <- "doi:10.7910/DVN/H23MVL"
 	group <- "agronomy"
@@ -202,10 +207,10 @@ carob_script <- function(path) {
 	d$land_prep_method <- ifelse(is.na(d$land_prep_method), NA,
 	                      ifelse(grepl("Conventional tillage", d$land_prep_method), "conventional", "none"))
 	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$season <- carobiner::replace_values(d$season, c("DS", "WS", "DS and WS"), c("dry", "wet", "dry;wet"))
+	d$yield_isfresh <- NA
 
-  carobiner::write_files(meta, d, path=path)
+  carobiner::write_files(meta, d, path=path, notes=notes)
   
 }
 

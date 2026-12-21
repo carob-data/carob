@@ -1,29 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# No coordinates in source; town centroids used (geo_uncertainty = 10000 m).
-# Facteurs "Irrigation" is pluvial for all plots; irrigated from Facteur hydrique.
-# No species lookup sheet; weed_species keeps 5-letter EPPO/CIRAD codes.
-
 ## NEW VALUES
 # intercrops: legume (generic companion legumes; Culture_origine2 légumineuses)
-
-## MISSING
-# yield, yield_part, yield_moisture, planting_date, harvest_date, N_fertilizer,
-# P_fertilizer, K_fertilizer (weed survey; rates/dates not recorded).
-
-## NOTES
-# 198 weed surveys (120 species) in cotton, maize, cassava, groundnut fields,
-# SW Madagascar 1998 (Projet Sud-Ouest). d = plot factors; long = species cover %.
-
-## NOT PROCESSED
-# Facteurs categorical/range variables without numeric equivalents (Altitude,
-# Assolement, Type_culture, Climat, Date de semis/labour, Etat de surface,
-# Gravier, Hauteur culture1/2, Intensification, Nature sarclage1-3, Orientation,
-# Pente, Profondeur, Recouvrement culture2, Roche mère, Ruissellement, Structure,
-# Surface de la parcelle, Zone, Age après la dernière jac, Age dela parcelle).
-# Redundant txt exports duplicating the workbook.
 
 carob_script <- function(path) {
 
@@ -31,6 +10,25 @@ carob_script <- function(path) {
 Weed survey in various cropping systems in Madagascar (1998)
 
 Characterization of weed communities in the cotton rotation (cotton, maize, cassava, groundnut) in South West Madagascar, within the framework of the PSO (Projet Sud-Ouest). Phytoecological study in abundance scale 1-9. This dataset covers 198 plant surveys for 120 weed species.
+"
+
+issues <- "
+	No coordinates in source; town centroids used (geo_uncertainty = 10000 m).
+	Facteurs \"Irrigation\" is pluvial for all plots; irrigated from Facteur hydrique.
+	No species lookup sheet; weed_species keeps 5-letter EPPO/CIRAD codes.
+"
+
+notes <- "
+	Missing: yield, yield_part, yield_moisture, planting_date, harvest_date, N_fertilizer,
+	Missing: P_fertilizer, K_fertilizer (weed survey; rates/dates not recorded).
+	198 weed surveys (120 species) in cotton, maize, cassava, groundnut fields,
+	SW Madagascar 1998 (Projet Sud-Ouest). d = plot factors; long = species cover %.
+	Not processed: Facteurs categorical/range variables without numeric equivalents (Altitude,
+	Not processed: Assolement, Type_culture, Climat, Date de semis/labour, Etat de surface,
+	Not processed: Gravier, Hauteur culture1/2, Intensification, Nature sarclage1-3, Orientation,
+	Not processed: Pente, Profondeur, Recouvrement culture2, Roche mère, Ruissellement, Structure,
+	Not processed: Surface de la parcelle, Zone, Age après la dernière jac, Age dela parcelle).
+	Not processed: Redundant txt exports duplicating the workbook.
 "
 
 	uri <- "doi:10.18167/DVN1/O1EHV2"
@@ -45,12 +43,10 @@ Characterization of weed communities in the cotton rotation (cotton, maize, cass
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "weed_cover;weed_species;weed_species_cover;ground_cover",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f <- ff[basename(ff) == "MAD-JAR-1998-DIV-AD.xlsx"]
@@ -180,5 +176,5 @@ Characterization of weed communities in the cotton rotation (cotton, maize, cass
 		weed_species_cover = cover[match(as.integer(score[j]), 1:9)]
 	)
 
-	carobiner::write_files(path, meta, d, long = long)
+	carobiner::write_files(path, meta, d, long = long, issues = issues, notes = notes)
 }

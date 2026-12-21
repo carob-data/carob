@@ -21,7 +21,6 @@ carob_script <- function(path) {
 		carob_contributor = "Mitchelle Njukuya",
 		carob_effort = NA,
 		carob_date = "2025-08-29",
-		notes = NA,
 		design = NA
   )
   

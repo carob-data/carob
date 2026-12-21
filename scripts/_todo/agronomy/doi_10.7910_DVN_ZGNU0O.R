@@ -13,15 +13,13 @@ Cotton Response to CO2, Water, Nitrogen and Plant Density - A Repository of FACE
 Several cotton experiments have been conducted at the University of Arizona’s Maricopa Agricultural Center from which datasets have been obtained documenting cotton responses to elevated CO2 concentrations, water supply, nitrogen fertilizer, and planting density. In particular, these experiments included FACE (free-air CO2 enrichment; CO2, water; 10 treatment-years), AgIIS (Agricultural Irrigation Imaging System, pronounced Ag Eyes; nitrogen fertilizer, water supply; 4 treatment-years), and FISE (FAO-56 Irrigation Scheduling Experiments; irrigation scheduling method, planting density, nitrogen fertilizer; 24 treatment-years). Besides achieving the experimental objectives of determining cotton’s response to the several variables, as well as testing remote sensing techniques, the comprehensive datasets are suitable for validating plant growth models because they include weather, soils, management, growth, yield and other data.
 "
 
-	notes <- "
+notes <- "
 	Three Maricopa Agricultural Center cotton trials: FACE (1989-1991), AgIIS (1999), and FISE (2002-2003); replicate 0 means dropped.
 	Dry lint yield (LIWAH, 0% MC) mapped as yield (FACE seed GWAH not stored separately); FISE N includes ~2 ppm irrigation-water N per FEAMN.
 	CO2_concentration kept in d for FACE only (omitted from treatment_vars to avoid NAs).
 	Daily AZMET weather (1988-2003) included in wth using verified Maricopa latitude 33.0628 (header typo 35.069 corrected).
-	MISSING
-	FACE harvest dates not reported in Plant_summary.
-	NOT PROCESSED
-	Irrigation event sheets (FACE/AgIIS/FISE irrigation amounts), in-season growth/soil/ET sheets, and four ODS files for reflectance, canopy temperature, and carbon isotopes.
+	Missing: FACE harvest dates not reported in Plant_summary.
+	Not processed: Irrigation event sheets (FACE/AgIIS/FISE irrigation amounts), in-season growth/soil/ET sheets, and four ODS files for reflectance, canopy temperature, and carbon isotopes.
 "
 
 	uri <- "doi:10.7910/DVN/ZGNU0O"
@@ -39,8 +37,7 @@ Several cotton experiments have been conducted at the University of Arizona’s 
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 70,
-		carob_effort = 0
+		carob_completion = 70
 	)
 
 	bn <- basename(ff)

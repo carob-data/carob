@@ -1,26 +1,25 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# End-line survey of 89 Marando Bora decentralised sweetpotato vine multipliers in the Lake Zone, Tanzania, interviewed in February-March 2013.
-# Respondent code is unique. Region, district, and village are names. Sex is the respondent (MAN/WOMAN in the file; the dictionary codes 0 = woman and 1 = man).
-# Latitude, longitude, and elevation are the missing codes 99, 999.999, and 9999, so they are not used. Irrigation is YES/NO.
-
-## ISSUES
-# No usable coordinates.
-# missing variables: latitude, longitude
-
-## NOT PROCESSED
-# Ward, partner, group officers, vine beds and sales by variety, inspection, and the other technology questions in MB_DVM_dataset.xlsx.
-# MB_DVM_questionnaire.xlsx and MB_DVM_data_dictionary.docx.
-
-
 carob_script <- function(path) {
 
 "
 Dataset for: Replication Data for: Marando Bora Decentralised Vine Multiplier Study (Tanzania)
 
 The implementation of the large- scale planting material dissemination component, Marando Bora (better vines) aimed to develop and test cost effective sweetpotato variety distribution models at scale. The survey of decentralised vine multipliers (DVMs) was conducted as part of the Marando Bora project end line survey. All 89 DVMs were interviewed by one data collector, February-March 2013.
+"
+
+issues <- "
+	No usable coordinates.
+	missing variables: latitude, longitude
+"
+
+notes <- "
+	End-line survey of 89 Marando Bora decentralised sweetpotato vine multipliers in the Lake Zone, Tanzania, interviewed in February-March 2013.
+	Respondent code is unique. Region, district, and village are names. Sex is the respondent (MAN/WOMAN in the file; the dictionary codes 0 = woman and 1 = man).
+	Latitude, longitude, and elevation are the missing codes 99, 999.999, and 9999, so they are not used. Irrigation is YES/NO.
+	Not processed: Ward, partner, group officers, vine beds and sales by variety, inspection, and the other technology questions in MB_DVM_dataset.xlsx.
+	Not processed: MB_DVM_questionnaire.xlsx and MB_DVM_data_dictionary.docx.
 "
 
 	uri <- "doi:10.21223/P3/BVBCD6"
@@ -33,12 +32,10 @@ The implementation of the large- scale planting material dissemination component
 		project = NA,
 		design = NA,
 		data_type = "survey",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 20,
-		carob_effort = 0
+		carob_completion = 20
 	)
 
 	f <- ff[basename(ff) == "MB_DVM_dataset.xlsx"]
@@ -79,5 +76,5 @@ The implementation of the large- scale planting material dissemination component
 	d$latitude <- geo$latitude[m]
 	d$longitude <- geo$longitude[m]
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

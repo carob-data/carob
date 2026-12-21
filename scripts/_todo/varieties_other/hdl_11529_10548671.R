@@ -1,35 +1,32 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Same biomass workbook as finished hdl:11529/10548650 (identical MD5); this deposit also has the field book.
-# Entry (not VAR) is the genotype number; VAR does not match the field-book plot map.
-# Yield_Dry/plot equals fresh biomass × (1 − subsample moisture). yld kg/ha does not and is unused.
-# Harvest widths are mostly 1.5 m (two 0.75 m beds). Companion abstract for this file: planted 2016-11-23 on raised beds.
-# CIMMYT El Batán coordinates are approximate (geo_from_source = FALSE).
-
-## ISSUES
-# Reject candidate: duplicate biomass file of finished hdl:11529/10548650 (keep/replace that script?).
-# Four harvest dates (2017-04-28 to 2017-05-22) are not assigned to plots.
-# Field-book seed rate (200 seeds / 4.8 m2) conflicts with companion abstract (333333 seeds/ha); left NA.
-# Fresh biomass reaches about 34 t/ha; kept as recorded from weight and area.
-
-## MISSING
-# N_fertilizer, P_fertilizer, K_fertilizer, harvest_date (four harvest days not plot-linked).
-
-## NOT PROCESSED
-# yld kg/ha: does not match dry biomass from total weight, area, and moisture.
-# Field-book STAND, DFLR, DMAT, PTHT, YLD, BYLD: empty observation columns.
-# Subsample WFresh and WDry, except as used for moisture.
-# FB-Grasspea 2016.xls: entry list hard-coded; observation columns empty.
-
-
 carob_script <- function(path) {
 
 "
 Evaluation of international Low-ODAP grasspea lines for highlands in El Batán, México (2016)
 
 Several international varieties of Low-ODAP grass pea were evaluated. Some of the variables measured were Total biomass weight (g), Fresh weigth of the subsample (g), Dry weight of the subsample (g) and Harvest area (m²). The experiment was conducted in El Batán, México.
+"
+
+issues <- "
+	Reject candidate: duplicate biomass file of finished hdl:11529/10548650 (keep/replace that script?).
+	Four harvest dates (2017-04-28 to 2017-05-22) are not assigned to plots.
+	Field-book seed rate (200 seeds / 4.8 m2) conflicts with companion abstract (333333 seeds/ha); left NA.
+	Fresh biomass reaches about 34 t/ha; kept as recorded from weight and area.
+"
+
+notes <- "
+	Same biomass workbook as finished hdl:11529/10548650 (identical MD5); this deposit also has the field book.
+	Entry (not VAR) is the genotype number; VAR does not match the field-book plot map.
+	Yield_Dry/plot equals fresh biomass × (1 − subsample moisture). yld kg/ha does not and is unused.
+	Harvest widths are mostly 1.5 m (two 0.75 m beds). Companion abstract for this file: planted 2016-11-23 on raised beds.
+	CIMMYT El Batán coordinates are approximate (geo_from_source = FALSE).
+	Missing: N_fertilizer, P_fertilizer, K_fertilizer, harvest_date (four harvest days not plot-linked).
+	Not processed: yld kg/ha: does not match dry biomass from total weight, area, and moisture.
+	Not processed: Field-book STAND, DFLR, DMAT, PTHT, YLD, BYLD: empty observation columns.
+	Not processed: Subsample WFresh and WDry, except as used for moisture.
+	Not processed: FB-Grasspea 2016.xls: entry list hard-coded; observation columns empty.
 "
 
 	uri <- "hdl:11529/10548671"
@@ -47,8 +44,7 @@ Several international varieties of Low-ODAP grass pea were evaluated. Some of th
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 70,
-		carob_effort = 0
+		carob_completion = 70
 	)
 
 	f1 <- ff[basename(ff) == "DAT-BV105-OI2016-17-Grasspea-BiomassYield.xlsx"]
@@ -116,5 +112,5 @@ Several international varieties of Low-ODAP grass pea were evaluated. Some of th
 	d <- merge(d1, key, by="variety_code", all.x=TRUE, sort=FALSE)
 	d$treatment <- d$variety
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

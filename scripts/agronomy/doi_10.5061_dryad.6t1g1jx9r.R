@@ -20,8 +20,12 @@ Data from: Legacy effects of alfalfa monocultures or annual crop/alfalfa mixture
 Interseeding annual crops into existing alfalfa (Medicago sativaL.) stands is gaining interest, and one reason may be that alfalfa lowers nitrogen requirements for subsequent crops. However, little is known about the legacy impact of this practice on subsequent corn (Zea mays L.) production. An experiment involving interseeding annual cool‐season crops into alfalfa was conducted between 2017 and 2021, which serendipitously allowed us to evaluate the legacy impact of this practice on subsequent corn grain production. This follow‐up study compared corn grain yield and quality of corn planted subsequently on positive control plots (alfalfa monoculture), negative control plots (annual crop monoculture), and experimental treatment polyculture plots (annual crops planted into alfalfa). We found that corn yield was lower following annual monocultures compared to corn following alfalfa monoculture and polyculture plots. The treatments did not have a significant effect on grain protein or starch percentage, but grain oil percentage was higher following polyculture compared to annual monoculture. Corn grain zinc concentration was positively associated with previous alfalfa density and corn ear leaf chlorophyll concentration. These findings indicate that alfalfa monoculture and alfalfa‐annual crop polycultures can have different positive legacy effects on corn yield, near‐surface soil attributes, and grain quality. Future research aimed at evaluating the legacy of crop/alfalfa mixtures on subsequent corn crops in the northern Great Plains in multiple locations over several years are needed.
 "
 
-issues <- "
-	Grain moisture is not in the data, so 13% is not stored.
+notes <- "
+	grain_Fe and grain_Zn converted from ug/g to mg/g (/ 1000); P_mg_m confirmed as mg/g in README.md.
+	nitrate_n_ppm_n mapped to soil_NO3 (previously soil_N).
+	grain_starch (%) and oil_content (g/kg, dry_basis_oil_percent * 10) added from Grain sheet.
+	yield_moisture, harvest_date, fertilizer rates, and irrigated are not reported in the data files.
+	Not processed: Alfalfa Density sheet (previous-year intercrop alfalfa density).
 "
 
 	uri <- "doi:10.5061/dryad.6t1g1jx9r"
@@ -45,10 +49,8 @@ issues <- "
 	
 
 	f1 <- ff[basename(ff) == "AGE_Whippo_et_al_2025_Data.xlsx"]
-	#f2 <- ff[basename(ff) == "README.md"]
 
 	r1 <- carobiner::read.excel(f1, sheet="Soil Analysis", fix_names = TRUE)
-	r2 <- carobiner::read.excel(f1, sheet="Alfalfa Density")
 	r3 <- carobiner::read.excel(f1, sheet="Relative Chlorophyll")
 	r4 <- carobiner::read.excel(f1, sheet="Grain")
 
@@ -56,17 +58,13 @@ issues <- "
 	### soil data
 	d1 <- data.frame(
 		plot_id = as.character(r1$plot),
-		#rep = as.integer(r1$block),
-		#previous_crop = tolower(r1$X2021_crop),
-		#crop = gsub("Corn", "maize", r1$X2022_crop),
-		#treatment = r1$treatment,
 		soil_SOM = r1$organic_matter_loi_percent,
 		soil_pH = r1$soil_ph,
-		soil_N = r1$nitrate_n_ppm_n,
+		soil_NO3 = r1$nitrate_n_ppm_n,
 		soil_S = r1$sulfate_s_ppm_s,
 		soil_K = r1$potassium_ppm_k,
 		soil_P = r1$mehlich_p_iii_ppm_p,
-		soil_P_method = "mehlich",
+		soil_P_method = "Mehlich3",
 		soil_Zn = r1$zinc_ppm_zn,
 		soil_Ca = r1$calcium_ppm_ca,
 		soil_Mg = r1$magnesium_ppm_mg,
@@ -107,14 +105,16 @@ issues <- "
 	  treatment = r4$treatment,
 	  yield = r4$yield_kg_ha,
 	  grain_protein = as.numeric(r4$dry_basis_protein_percent),
-	  grain_P = r4$P_mg_m,
+	  grain_starch = as.numeric(r4$dry_basis_starch_percent),
+	  oil_content = as.numeric(r4$dry_basis_oil_percent) * 10, # % -> g/kg
+	  grain_P = r4$P_mg_m, # README confirms mg/g
 	  grain_S = r4$S_mg_g,
 	  grain_K = r4$K_mg_g,
 	  grain_Mg = r4$Mg_mg_g,
-	  grain_Fe = r4$Fe_ug_g,
-	  grain_Zn = r4$Zn_ug_g
+	  grain_Fe = r4$Fe_ug_g / 1000, # ug/g -> mg/g
+	  grain_Zn = r4$Zn_ug_g / 1000  # ug/g -> mg/g
 	)
-	d4$crop_rotation <- apply(r4[, grep("crop$", tolower(names(r4)), ignore.case=TRUE)], 1, function(x) paste(x, collapse=";	"))
+	d4$crop_rotation <- apply(r4[, grep("crop$", tolower(names(r4)), ignore.case=TRUE)], 1, function(x) paste(x, collapse=";"))
 	
 	# aggregate over two combine passes
 	d4 <- aggregate(. ~ rep + plot_id + previous_crop + crop + treatment + crop_rotation, d4, mean)
@@ -141,8 +141,6 @@ issues <- "
 	#d$intercropped_prevcrop <- d$previous_crop=="wheat;lucerne"
 	#d$intercrop_prevcrop_type <- "mixed"  
 		
-	d$K_fertilizer <- d$N_fertilizer <- d$P_fertilizer <-  as.numeric(NA)
-
 	d$is_survey <- FALSE
 	d$on_farm <- FALSE
 	d$trial_id <- "1"
@@ -151,12 +149,10 @@ issues <- "
 	d$geo_from_source <- TRUE # from publication
 	d$location <- "Mandan"
 	d$latitude <- 46.80806  
-	d$longitude <- - 100.9156 
-	d$irrigated <- NA 
+	d$longitude <- -100.9156 
 	d$planting_date <- "2022"
-	d$harvest_date <- NA
 
-	carobiner::write_files(path, meta, d, long=d3, issues=issues)
+	carobiner::write_files(path, meta, d, long=d3, notes=notes)
 }
 
 

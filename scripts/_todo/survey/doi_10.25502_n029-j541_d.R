@@ -1,39 +1,36 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# SIMLEZA variety-adoption household survey in Eastern Province, Zambia (1,023 households, mainly May 2013); 10 crop-variety slots per household.
-# Filtered to varieties ever planted (EVER_PLANTED == "Yes" or current planted area > 0); slot 7 crop recovered from CROPCODE_07 (CROP_07 has corrupted labels).
-# Household head demographics combined from respondent fields (when HhHEAD == "Yes") and HH-head fields; 9 impossible head ages (< 12 yr) set to NA.
-# Herd counts stored in long (cattle summed from cows/oxen/bulls; TOTAL_NUMBER_OF_DONKEYS and MULES_HORSES follow metadata_simleza.csv column-shift descriptions).
-# Province centroid and radius from GADM v4.1 adm1 used because district, camp, village, and GPS columns were stripped from simleza.csv.
-
-## ISSUES
-# Province-only georeference (Eastern Province centroid, geo_uncertainty 267 km) and no yield column; potential reject candidate for low spatial resolution.
-# Five numeric-only variety entries (17, 18, 44, 45, 70) placed in variety_code rather than variety; 3 corrupt first-planted years (12, 20, 99) set to NA.
-# One household (interviewed in 2012) has YEAR = 2012 while 1,022 have YEAR = 2013; kept as reported.
-# Management-practice adoption slots (NAMG_01-08) and SIMLEZA demo expansion blocks (PRACTICE_*, VARIETY_1-5) are separate household modules and not stacked.
-
-## MISSING
-# Sub-province location names, GPS coordinates, yield, yield_moisture, and fertilizer/management inputs per crop are unavailable.
-
 ## NEW VARIABLES
 # fallow_area: uncultivated farm area owned by household, ha (checked farmland, cropland, cropland_used)
 # still_growing: whether the household was still growing the adopted variety at survey time, logical (checked variety)
 # first_planted_year: year the household first planted the variety, year (checked planting_date, variety_release_year)
-
-## NOT PROCESSED
-# Non-adopted awareness-only crop slots (EVER_PLANTED != "Yes" and area == 0), information sources, decision makers, and preference rankings.
-# Management-practice adoption slots (NAMG_01-08) and SIMLEZA demonstration-plot expansion blocks (PRACTICE_1-5, VARIETY_1-5).
-# Household age-sex brackets, durable assets (TV/radio/phone), detailed group history (MEMBER_2-8), and open-ended feedback (Q39-Q46).
-# metadata_simleza.csv: codebook, not an observation table.
-
 
 carob_script <- function(path) {
 
 "Monitoring Adoption of Agriculture Technologies in Eastern Zambia
 
 This data was collected under a project called “Sustainable Intensification of the Maize-Legume Systems of the Eastern Province of Zambia. The objective of the study was to assess the awareness and adoption of agricultural technologies promoted by SIMLEZA Project. The study was conducted by the IITA and CIMMYT in collaboration with the Zambia Agricultural Research Institute (ZARI).
+"
+
+issues <- "
+	Province-only georeference (Eastern Province centroid, geo_uncertainty 267 km) and no yield column; potential reject candidate for low spatial resolution.
+	Five numeric-only variety entries (17, 18, 44, 45, 70) placed in variety_code rather than variety; 3 corrupt first-planted years (12, 20, 99) set to NA.
+	One household (interviewed in 2012) has YEAR = 2012 while 1,022 have YEAR = 2013; kept as reported.
+	Management-practice adoption slots (NAMG_01-08) and SIMLEZA demo expansion blocks (PRACTICE_*, VARIETY_1-5) are separate household modules and not stacked.
+"
+
+notes <- "
+	SIMLEZA variety-adoption household survey in Eastern Province, Zambia (1,023 households, mainly May 2013); 10 crop-variety slots per household.
+	Filtered to varieties ever planted (EVER_PLANTED == \"Yes\" or current planted area > 0); slot 7 crop recovered from CROPCODE_07 (CROP_07 has corrupted labels).
+	Household head demographics combined from respondent fields (when HhHEAD == \"Yes\") and HH-head fields; 9 impossible head ages (< 12 yr) set to NA.
+	Herd counts stored in long (cattle summed from cows/oxen/bulls; TOTAL_NUMBER_OF_DONKEYS and MULES_HORSES follow metadata_simleza.csv column-shift descriptions).
+	Province centroid and radius from GADM v4.1 adm1 used because district, camp, village, and GPS columns were stripped from simleza.csv.
+	Missing: Sub-province location names, GPS coordinates, yield, yield_moisture, and fertilizer/management inputs per crop are unavailable.
+	Not processed: Non-adopted awareness-only crop slots (EVER_PLANTED != \"Yes\" and area == 0), information sources, decision makers, and preference rankings.
+	Not processed: Management-practice adoption slots (NAMG_01-08) and SIMLEZA demonstration-plot expansion blocks (PRACTICE_1-5, VARIETY_1-5).
+	Not processed: Household age-sex brackets, durable assets (TV/radio/phone), detailed group history (MEMBER_2-8), and open-ended feedback (Q39-Q46).
+	Not processed: metadata_simleza.csv: codebook, not an observation table.
 "
 
 	uri <- "doi:10.25502/n029-j541/d"
@@ -48,12 +45,10 @@ This data was collected under a project called “Sustainable Intensification of
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "field_size;still_growing",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 45,
-		carob_effort = 0
+		carob_completion = 45
 	)
 
 	f1 <- ff[basename(ff) == "simleza.csv"]
@@ -198,5 +193,5 @@ This data was collected under a project called “Sustainable Intensification of
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

@@ -9,14 +9,14 @@ wheat experiment with increasing rates of nitrogen to develop a calibration for 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Guanajuato.
 "
 
-	notes <- "
+notes <- "
 	On-farm and station wheat N-rate trials in Guanajuato, Mexico (2009-13); several plots have blank yield in raw sheets.
 	Source coordinates are coarse integer degrees (unsigned longitude stored west); missing sites (e.g. Zempoala) use municipality centroids.
 	Yield is kg/ha (12% moisture in 2009-12, 14% in 2012-13); trailing N stripped (0N -> 0); NDVI stored in long table.
 	Conservation tillage mapped to reduced tillage; direct planting mapped to none.
 	MISSING: P_fertilizer, K_fertilizer, harvest_date (not reported in workbook).
 	NOT PROCESSED: algorithm Wheat-Guanajuato.xlsx, Curated data sheet, undefined phenology codes, planting method, pre-plant irrigation date, Meta data sheet.
-	"
+"
 
 	uri <- "hdl:11529/10548734"
 	group <- "agronomy"
@@ -33,8 +33,7 @@ This experiments were established with different rates of nitrogen in order to g
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 60,
-		carob_effort = 0
+		carob_completion = 60
 	)
 
 	as_date <- function(x) {

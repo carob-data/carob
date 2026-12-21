@@ -1,17 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Tarwi (Lupinus mutabilis) accession trial at INIA Santa Ana (Huancayo), 2022-2023; 140 accessions + 2 check cultivars.
-# YPLO is kg/ha (dictionary); YPLA is g/plant; TSWHS is 100-seed weight (g) converted to seed_weight (*10).
-# Latitude/longitude/altitude in the file are accession collecting sites (variety_origin coords), not the Santa Ana trial.
-# Trial site coordinates are approximate for INIA Santa Ana, Huancayo.
-
-## ISSUES
-# No fertilizer rate and no irrigation statement.
-# sos/eos/los/mgs are NDVI season metrics, not calendar planting/harvest dates; years 2022-2023 used.
-# Qualitative descriptor codes (40 traits) lack category labels in the data table.
-
 ## NEW VARIABLES
 # origin_latitude: accession collecting-site latitude (decimal degrees).
 # origin_longitude: accession collecting-site longitude (decimal degrees).
@@ -19,22 +8,30 @@
 # yield_plant: seed yield per plant (g/plant).
 # pods_per_plant: total number of pods per plant.
 
-## MISSING
-# irrigated, N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture.
-
-## NOT PROCESSED
-# 02_Frequency of QC.xlsx: qualitative score frequencies, not one row per accession.
-# Qualitative descriptor codes (flower/stem/seed colour and related 1-10 scores) without state labels.
-# sos, eos, los, mgs (NDVI metrics); Cluster.
-# 03_Data_dictionary.xlsx: codebook only.
-
-
 carob_script <- function(path) {
 
 "
 Dataset for: Phenotypic characterization of 142 Tarwi accessions using agro-morphological cualitiative traits.
 
 Tarwi (Lupinus mutabilis S.) is a legume native to the andes that stands out for its nutritional value and potential in food security programs. In the experimental fields of the National Institute of Agrarian Innovation (INIA) - Santa Ana, in the period from 2022 to 2023, 140 accessions from the INIA national collection of Tarwi germoplasm were evaluated, along with 2 reference cultivars, 'INIA 445 Masacan-chino' and 'Andenes 90', selected for their high adaptation and genetic stability. The agromorphological characterization was carried out using 40 qualitative descriptors based on the Lupin descriptors (https://hdl.handle.net/10568/73417).
+"
+
+issues <- "
+	No fertilizer rate and no irrigation statement.
+	sos/eos/los/mgs are NDVI season metrics, not calendar planting/harvest dates; years 2022-2023 used.
+	Qualitative descriptor codes (40 traits) lack category labels in the data table.
+"
+
+notes <- "
+	Tarwi (Lupinus mutabilis) accession trial at INIA Santa Ana (Huancayo), 2022-2023; 140 accessions + 2 check cultivars.
+	YPLO is kg/ha (dictionary); YPLA is g/plant; TSWHS is 100-seed weight (g) converted to seed_weight (*10).
+	Latitude/longitude/altitude in the file are accession collecting sites (variety_origin coords), not the Santa Ana trial.
+	Trial site coordinates are approximate for INIA Santa Ana, Huancayo.
+	Missing: irrigated, N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture.
+	Not processed: 02_Frequency of QC.xlsx: qualitative score frequencies, not one row per accession.
+	Not processed: Qualitative descriptor codes (flower/stem/seed colour and related 1-10 scores) without state labels.
+	Not processed: sos, eos, los, mgs (NDVI metrics); Cluster.
+	Not processed: 03_Data_dictionary.xlsx: codebook only.
 "
 
 	uri <- "doi:10.21223/RHN72D"
@@ -52,8 +49,7 @@ Tarwi (Lupinus mutabilis S.) is a legume native to the andes that stands out for
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 50,
-		carob_effort = 0
+		carob_completion = 50
 	)
 
 	f <- ff[basename(ff) == "01_Data_Tarwi_accesions.xlsx"]
@@ -107,5 +103,5 @@ Tarwi (Lupinus mutabilis S.) is a legume native to the andes that stands out for
 		stringsAsFactors = FALSE
 	)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

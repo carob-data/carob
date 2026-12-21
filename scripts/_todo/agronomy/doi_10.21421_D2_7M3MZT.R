@@ -18,21 +18,19 @@ Data on multi factorial treatments in Rabi Sorghum for 2017-18 in Plant Quaranti
 Sequential observations of agronomical important traits during cropping season for Rabi Sorghum Crop during 2017 and 2018 season in ICRISAT Patancheru campus research fields at Plant Quarantine E2 field. This dataset includes the research on the evaluation of 31 genotypes of Sorghum. Out of these 31 entries, 5 genotypes were studied in detail for the plant growth dynamics for which sequential sampling was done at different stages of plant growth like at 6 weeks (vegetative) stage, flowering and at maturity. At each stage leaf biomass, stem biomass and grain biomass (for the samples at maturity) were measured. Leaf area was measured for the samples that were taken at 6 weeks and flowering stages with the help this specific leaf area was calculated. For the rest of the 26 genotypes date of fifty percent flowering was recorded and were harvested at maturity. For all the samples that were harvested at maturity, panicles were threshed, total grain weight, 50 grain weight were recorded.
 "
 
-	issues <- "
+issues <- "
 	Biomass fresh/dry basis is unstated; dry matter (yield_isfresh = FALSE, yield_moisture = 0) is assumed from harvest index — confirm.
 	Ammonium phosphate has no grade; assumed MAP (11% N, 26.9% P vs 11-52-0 at 22.7% P).
 	On 242 of 257 plants flowering_date equals sowing date (2017-11-22, flowering_days = 0); kept as recorded.
 "
 
-	notes <- "
+notes <- "
 	ICRISAT Patancheru rabi sorghum trial (2017-18, Plant Quarantine E2; treatments WS HD, WW HD, WW LD).
 	Assigned ICRISAT Patancheru station coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m) and GADM Telangana/Sangareddy.
 	Destructively sampled final-harvest plants averaged to plot in d; sequential plant observations and multi-depth soil GWC stored in long; weather srad MJ/m2 -> kJ/m2.
 	Harvest index converted fraction -> %, 50-grain mass * 20 -> seed_weight, maturity_date used as harvest_date; 17 plants without grain yield kept.
-	MISSING
-	irrigation_amount (only word Full plus one event 5); rep for 77 plants; flowering_date on 4 plants.
-	NOT PROCESSED
-	Culm splits (Main stem, Tillers), g/plant columns where kg/ha used, Field plan, Genotype glossary, weather wind/evaporation/sunshine, unsampled plot-details genotypes, duplicate complete workbook.
+	Missing: irrigation_amount (only word Full plus one event 5); rep for 77 plants; flowering_date on 4 plants.
+	Not processed: Culm splits (Main stem, Tillers), g/plant columns where kg/ha used, Field plan, Genotype glossary, weather wind/evaporation/sunshine, unsampled plot-details genotypes, duplicate complete workbook.
 "
 
 	# Shared reader for the ICRISAT Patancheru rabi-sorghum multi-factorial series.
@@ -1022,12 +1020,10 @@ Sequential observations of agronomical important traits during cropping season f
 		data_type = "experiment",
 		treatment_vars = paste(tv, collapse = ";"),
 		response_vars = paste(resp, collapse = ";"),
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	carobiner::write_files(path, meta, d, long = long, wth = wth, issues = issues, notes = notes)

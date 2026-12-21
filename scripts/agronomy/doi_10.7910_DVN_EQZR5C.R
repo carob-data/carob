@@ -9,6 +9,10 @@ issues <- "
 	Fertilizer rates assume 100 kg/ha D-compound and 100 kg/ha urea without a documented source.
 "
 
+notes <- "
+	Yield moisture and yield_isfresh are not reported in the dataset.
+"
+
 	uri <- "doi:10.7910/DVN/EQZR5C"
 	group <- "agronomy"
 
@@ -45,22 +49,18 @@ issues <- "
 		yield_part = "grain",
 		longitude = 32.6447,
 		latitude = -13.64451,
-		geo_from_source = FALSE,
-		intercrop=r$Intercrop
+		geo_from_source = FALSE
 	)
 
-	#Correct crop names   
-	d$crop <- carobiner::replace_values(d$crop,"pigeonpea","pigeon pea")
+	# Correct crop names
+	d$crop <- carobiner::replace_values(d$crop, "pigeonpea", "pigeon pea")
 	d$yield_part <- ifelse(d$crop == "pigeon pea", "seed", "grain")
-	d$intercrop <- carobiner::replace_values(d$intercrop,"Pigeonpea","pigeon pea")
 
-	##Add cropping systems information
-	d$crop_rotation <- NA
-	d$crop_rotation[grep('rotation',d$treatment)] <- d$intercrop[grep('rotation',d$treatment)]
-	d$intercrops <- NA
-	d$intercrops[grep('Mz/Pp|Mz/PP|MZ/Pp|MZ/PP',d$treatment)] <- d$intercrop[grep('Mz/Pp|Mz/PP|MZ/Pp|MZ/PP',d$treatment)]
-	d <- d[,!names(d) %in% "intercrop"] #Droppig variable here. Could not be 
-	#dropped earlier as it was neeeded  for the Intercrop and rotation columns.	
+	## Add cropping systems information
+	is_rot <- grepl("rotation", d$treatment, ignore.case=TRUE)
+	is_ic <- grepl("Mz/Pp", d$treatment, ignore.case=TRUE)
+	d$crop_rotation <- ifelse(is_rot, "maize;pigeon pea", "none")
+	d$intercrops <- ifelse(is_ic, ifelse(d$crop == "maize", "pigeon pea", "maize"), "none")
 		
 ## about the data
 	d$on_farm <- FALSE
@@ -73,10 +73,7 @@ issues <- "
 	d$P_fertilizer <- (20/100 * 100) * 0.437
 	d$K_fertilizer <- (10/100 * 100) * 0.83
 
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
-
-	carobiner::write_files(meta, d, path=path, issues=issues)
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }
 
 

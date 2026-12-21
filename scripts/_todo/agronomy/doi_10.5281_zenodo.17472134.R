@@ -29,19 +29,17 @@ Field data collection in a vineyard experiment with cover crop and tillage durin
 This dataset correponds to physiological measurements conducted in a vineyard trial with different treatments including cover crop and tillage, as well as full and deficit irrigation. Measurements include stem water potential, leaf gas exchanges, harvest and also soil water content measured with neutron probe.
 "
 
-	issues <- "
+issues <- "
 	Porometer file 2024-07-16 has 56 rows without plot remarks and was omitted to avoid misassigning plots.
 "
 
-	notes <- "
+notes <- "
 	Raimat Chardonnay vineyard trial 2024 (cover crop vs tillage x full vs deficit irrigation, 12 plots); coordinates from readme.txt.
 	Individual vine harvests, stem water potential (-bar/10 MPa), canopy geometry, FIPAR, neutron-probe soil_GWC, and LI-600 porometry in long.
 	Variety Chardonnay taken from ET4DROUGHT_IRTA_Intercepcio radiacio_2024.xls header.
-	MISSING
-	Vine spacing/plant density (yield kg/ha omitted; kg/vine kept), fertilizer rates, planting date, yield moisture, and cover-crop species not reported.
-	NOT PROCESSED
-	ET4DROUGHT_IRTA_2024_07_16_porometro.xlsx (56 unremarked rows) and extra LI-600 sensor diagnostics.
-	Raw neutron-probe calibration count sheets (Summary sheet already applies calibration to % H).
+	Missing: Vine spacing/plant density (yield kg/ha omitted; kg/vine kept), fertilizer rates, planting date, yield moisture, and cover-crop species not reported.
+	Not processed: ET4DROUGHT_IRTA_2024_07_16_porometro.xlsx (56 unremarked rows) and extra LI-600 sensor diagnostics.
+	Not processed: Raw neutron-probe calibration count sheets (Summary sheet already applies calibration to % H).
 "
 
 	uri <- "doi:10.5281/zenodo.17472134"
@@ -59,8 +57,7 @@ This dataset correponds to physiological measurements conducted in a vineyard tr
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "ET4DROUGHT_IRTA_Cosecha_2024.xls"]

@@ -18,22 +18,20 @@ Essai intensification du maïs au Nord Cameroun (2013)
 Essais mis en place chez des producteurs dans deux grappes de villages du Nord Cameroun en 2013 dans l'objectif d'étudier la faisabilité de l'intensification de la culture du maïs. Des résultats d'analyses de sols sur chaque essai sont parvenus après ces valorisations qui peuvent donner lieu à d'autres interprétations
 "
 
-	issues <- "
+issues <- "
 	ZnSO4 hydration state is unspecified in protocol/paper; Zn (40.5%) and S (19.9%) use terminag anhydrous ZnSO4 defaults.
 	Soil analysis workbooks (analyses sols and saisie_ph_sols) are restricted on Dataverse and unavailable.
 "
 
-	notes <- "
+notes <- "
 	On-farm maize intensification RCBD in Ngong (18 fields) and Gashiga (17 fields), northern Cameroon (2013; Guibert et al. 2016 + protocols).
 	Protocol/paper supply coordinates, plot area (128 m2; 64 m2 harvested), CMS 2019 variety and 80x25 cm spacing (NI1/NI2), NPKSB 22-10-15-5-2, ZnSO4, manure (4 t/ha NI2), and fipronil seed treatment.
 	Standardized typos Ngalaba -> Ngabala and NgF20 -> NgD20; 6 Gashiga NP rows with blank urea and Dose totale == Dose NPK set to 0 urea.
 	Ngong BIOM converted t/ha -> kg/ha and Gashiga NBEPI converted per 64 m2 -> cobs/ha; 4 failed NP plots keep 0 traits with shelling_percentage = NA (1 Gashiga row 90.54%).
 	Long table holds 20/40 DAP plant height, CEB 1-10 weed scores, and emergence/harvest plant density; daily weather from Garoua Bocklé and Bibol (estimated coordinates, geo_from_source = FALSE) in wth.
-	MISSING
-	yield_moisture; harvest_date on 4 failed Ngong NP plots; OM_amount on 6 NP plots with OM_used = TRUE.
-	NOT PROCESSED
-	analyses sols and saisie_ph_sols workbooks (restricted on Dataverse); Gashiga 2013 decadal rainfall only.
-	operations culturales: derivable delay columns, OM/hilling dates, and redundant Dose totale engrais.
+	Missing: yield_moisture; harvest_date on 4 failed Ngong NP plots; OM_amount on 6 NP plots with OM_used = TRUE.
+	Not processed: analyses sols and saisie_ph_sols workbooks (restricted on Dataverse); Gashiga 2013 decadal rainfall only.
+	Not processed: operations culturales: derivable delay columns, OM/hilling dates, and redundant Dose totale engrais.
 "
 
 	uri <- "doi:10.18167/DVN1/TWZLIS"
@@ -51,8 +49,7 @@ Essais mis en place chez des producteurs dans deux grappes de villages du Nord C
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f <- ff[basename(ff) == "operations culturales ensemble parcelles.xlsx"]

@@ -33,23 +33,21 @@ Assessing the impact of agroforestry trees species on microclimate, fiber qualit
 This dataset describes how different tree species (monospecific vs. mixed) influence microclimate regulation, soil properties, crop productivity, and fiber quality. It includes microclimatic, agronomic, and fiber quality data collected under and outside the tree canopy across different parkland models. This dataset is part of the [DeSIRA INNOVACC](https://capacity4dev.europa.eu/info/innovacc-cameroun_en) Project.
 "
 
-	issues <- "
+issues <- "
 	In Mixed parkland cotton 2023, some emergence_date values precede sowing_date (e.g. 2023-06-10 vs 2023-06-14); kept as recorded.
 	fertilisation_levels contains site names in Faidherbia maize and uncoded integers in Mixed cotton; N/P/K_fertilizer omitted.
 "
 
-	notes <- "
+notes <- "
 	Agroforestry parkland study (DeSIRA INNOVACC, 2023-2024) on maize and cotton at Langui, Djiddé, and Bamé, northern Cameroon.
 	Coordinates, elevation, soil type/texture, tree density, and maize-cotton rotation are from site_description.csv; plots sampled at 0.5r, 2.5r, 5r.
 	Faidherbia maize 2023 total_biomass_kg_ha is in t/ha (1.46-13.14) and multiplied by 1000; cotton Density_at_harvest converted plants/m2 to plants/ha.
 	Cotton yield is un-ginned seed cotton (ginning_outturn 38-42%), coded yield_part = seedcotton; 3 blank trailing cotton rows dropped, 1 maize NA yield kept.
 	Faidherbia maize 2023 lacks exact dates (planting_date = 2023, harvest_date NA); zero soil_NH4/NO3 readings kept as measured.
 	Long table stores 60/90-DAP plant height and SPAD (column names used over swapped dictionary labels) plus 20/40 cm monthly soil water; microclimate in wth.
-	MISSING
-	N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture; Faidherbia maize 2023 sowing and harvest dates.
-	NOT PROCESSED
-	raw_data/ (duplicate of data_raw/ inside tar); data_cotton.xlsx node/branch/leaf counts; secondary fiber_quality.xlsx columns.
-	microclimate.xlsx: solar radiation (no unit stated) and rain A/P presence flag.
+	Missing: N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture; Faidherbia maize 2023 sowing and harvest dates.
+	Not processed: raw_data/ (duplicate of data_raw/ inside tar); data_cotton.xlsx node/branch/leaf counts; secondary fiber_quality.xlsx columns.
+	Not processed: microclimate.xlsx: solar radiation (no unit stated) and rain A/P presence flag.
 "
 
 	uri <- "doi:10.18167/DVN1/PD3KQB"
@@ -64,12 +62,10 @@ This dataset describes how different tree species (monospecific vs. mixed) influ
 		data_type = "on-farm experiment",
 		treatment_vars = "tree_species;plot_position",
 		response_vars = "yield;dmy_total;plant_height;SPAD;seed_weight",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f1 <- ff[basename(ff) == "README.txt"]

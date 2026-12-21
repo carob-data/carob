@@ -1,12 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Nicaglobale.xlsx repeats each of 49 plots 4 times; deduplicated by plot_id.
-# Spatial X/Z are UTM Zone 16N (EPSG:32616); converted to WGS84 lon/lat.
-# Three (plant_id, date) pairs duplicated in antarbre; visit distinguishes them.
-# brocaarbre.csv farm_id case mixed; standardized to title case.
-
 ## NEW VARIABLES
 # farm_practice: coffee farm management system (Conventional, Organic, Sustainable)
 # shade: mean canopy shade cover in 2017 (%)
@@ -29,25 +23,29 @@
 ## NEW VALUES
 # pest_species: Hypothenemus hampei
 
-## MISSING
-# yield, yield_part, yield_moisture, irrigated, planting_date, harvest_date,
-# N_fertilizer, P_fertilizer, K_fertilizer.
-
-## NOTES
-# Coffee agroforestry CBB survey, 49 plots in 3 farms, El Tuma - La Dalia,
-# Matagalpa, Nicaragua (2017-2018; Bagny Beilhe et al. 2020). density is plant
-# count per ~153 m2 circular plot. Ants stored as insect_species/insect_abundance.
-
-## NOT PROCESSED
-# Nicaglobale diversity indices and aggregated ant/fruit summaries (redundant).
-# Script_BagnyBeilhe_et_al_2020.R, ExplicationNicaglobal.docx, Readme.txt.
-
 carob_script <- function(path) {
 
 "
 Raw data: Bagny Beilhe et al 2020: \"Pest-regulating networks of the coffee berry borer (Hypothenemus hampei) in agroforestry systems. Crop Protection, 131 : 10 p.\"
 
 Données collectées à La Dalia, Nicaragua, de 2017 à 2018. Données issues de 3 systèmes agroforestiers à base de caféiers avec des niveaux de diversification végétale différents et trois types de pratiques (conventionnelles, durables et organiques). Dans chaque ferme 20 parcelles ont été suivies. Données collectées durant une année et demi pour suivre la dynamique des fruits scolytés dans les parcelles, les fourmis arboricoles, l'évolution de la température, de l'ombrage, du rendement et des dégâts associés aux scolytes dans les parcelles.
+"
+
+issues <- "
+	Nicaglobale.xlsx repeats each of 49 plots 4 times; deduplicated by plot_id.
+	Spatial X/Z are UTM Zone 16N (EPSG:32616); converted to WGS84 lon/lat.
+	Three (plant_id, date) pairs duplicated in antarbre; visit distinguishes them.
+	brocaarbre.csv farm_id case mixed; standardized to title case.
+"
+
+notes <- "
+	Missing: yield, yield_part, yield_moisture, irrigated, planting_date, harvest_date,
+	Missing: N_fertilizer, P_fertilizer, K_fertilizer.
+	Coffee agroforestry CBB survey, 49 plots in 3 farms, El Tuma - La Dalia,
+	Matagalpa, Nicaragua (2017-2018; Bagny Beilhe et al. 2020). density is plant
+	count per ~153 m2 circular plot. Ants stored as insect_species/insect_abundance.
+	Not processed: Nicaglobale diversity indices and aggregated ant/fruit summaries (redundant).
+	Not processed: Script_BagnyBeilhe_et_al_2020.R, ExplicationNicaglobal.docx, Readme.txt.
 "
 
 	uri <- "doi:10.18167/DVN1/QVTOBA"
@@ -62,12 +60,10 @@ Données collectées à La Dalia, Nicaragua, de 2017 à 2018. Données issues de
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "pest_incidence;insect_species;insect_abundance",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	# WGS84 UTM Zone 16N (EPSG:32616) inverse to decimal longitude/latitude
@@ -182,5 +178,5 @@ Données collectées à La Dalia, Nicaragua, de 2017 à 2018. Données issues de
 
 	long <- carobiner::bindr(l_cbb, l_ant)
 
-	carobiner::write_files(path, meta, d, long = long)
+	carobiner::write_files(path, meta, d, long = long, issues = issues, notes = notes)
 }

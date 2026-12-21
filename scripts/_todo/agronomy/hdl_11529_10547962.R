@@ -9,13 +9,12 @@ carob_script <- function(path) {
 Farmers' participatory researcher-managed long-term trials of aman rice in Malda, West Bengal, India.
 "
 
-	notes <- "
+notes <- "
 	On-farm SRFSI long-term aman rice trials in Malda, West Bengal, India (2014-2017); site header \"West Bengal\" mapped to India / adm1 West Bengal.
 	Standard workbooks: air-dry yield t/ha x 1000 -> kg/ha; P2O5 / 2.29, K2O / 1.2051; irrigation ha-cm x 10 -> mm; daily rainfall in wth.
 	Manikchak 2017 uses non-standard layout (yield q/ha x 100 -> kg/ha; auto-incremented fertilizer grades omitted).
 	Row spacing < 1, negative anthesis/maturity DAS (Excel date artifacts), and harvest dates after 2018-06-05 set NA; Malda/Manikchak centroids assigned (geo_from_source = FALSE).
-	NOT PROCESSED
-	Ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, fertilizer product names, farmer names, and ZnSO4.kg.ha (hydrate unstated).
+	Not processed: Ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, fertilizer product names, farmer names, and ZnSO4.kg.ha (hydrate unstated).
 "
 
 	uri <- "hdl:11529/10547962"
@@ -33,8 +32,7 @@ Farmers' participatory researcher-managed long-term trials of aman rice in Malda
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
-		carob_effort = 0
+		carob_completion = 75
 	)
 
 	read_rain <- function(files, country, adm1, adm2, lat, lon, unc = 15000) {

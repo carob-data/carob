@@ -1,17 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Quinoa germplasm trial (25 accessions) at UNSAAC/CICA, Cusco; RCBD with 4 blocks; 10 plants measured per plot (1000 plant rows kept).
-# data_organization kept as CIP (UNSAAC not in terminag organization values).
-# SY is t/ha (dictionary); TSW is g/1000 seeds (dictionary) but 998/1000 values are 2123-6035 (mg scale) and are divided by 1000.
-# Plant height, panicle/stem/leaf/petiole lengths are cm; panicle density is panicles/m2.
-# SPAD at 98 and 123 DAP stored in long.
-
-## ISSUES
-# Coordinates are approximate for UNSAAC, Cusco (geo_from_source = FALSE).
-# No planting calendar date, fertilizer, or irrigation statement.
-
 ## NEW VARIABLES
 # plant_sample: plant number measured within the plot (from REP).
 # panicle_diameter: panicle diameter (cm).
@@ -21,19 +10,27 @@
 # primary_branches: number of primary branches.
 # head_density: panicles per m2.
 
-## MISSING
-# planting_date, harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture.
-
-## NOT PROCESSED
-# 02_Data_dictionary_Agro-morphological.xlsx: codebook only.
-
-
 carob_script <- function(path) {
 
 "
 Dataset for: Agro-morphological Evaluation of Quinoa Germplasm from the Cusco Quinoa Collection
 
 Twenty-five quinoa accessions belonging to the Cusco Quinoa Collection (QC), native to the inter-Andean valleys, obtained from the Germplasm Bank of the Andean Crops Research Center (CICA), Faculty of Agricultural Sciences, National University of San Antonio Abad of Cusco (FCA-UNSAAC), were used to conduct a field trial under a randomized complete block design with four replications, resulting in a total of 100 experimental units evenly distributed across four blocks. For each experimental unit, 10 plants were randomly selected from the central row, excluding those located at the borders and row ends. The selected plants were properly labeled at the middle third of the stem, and several phenotypic (agro-morphological) traits, including panicle diameter, panicle density, plant height, number of primary branches, among others, were evaluated according to the descriptors proposed by Bioversity International et al. (2013), Descriptors for Quinoa and Wild Relatives.
+"
+
+issues <- "
+	Coordinates are approximate for UNSAAC, Cusco (geo_from_source = FALSE).
+	No planting calendar date, fertilizer, or irrigation statement.
+"
+
+notes <- "
+	Quinoa germplasm trial (25 accessions) at UNSAAC/CICA, Cusco; RCBD with 4 blocks; 10 plants measured per plot (1000 plant rows kept).
+	data_organization kept as CIP (UNSAAC not in terminag organization values).
+	SY is t/ha (dictionary); TSW is g/1000 seeds (dictionary) but 998/1000 values are 2123-6035 (mg scale) and are divided by 1000.
+	Plant height, panicle/stem/leaf/petiole lengths are cm; panicle density is panicles/m2.
+	SPAD at 98 and 123 DAP stored in long.
+	Missing: planting_date, harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture.
+	Not processed: 02_Data_dictionary_Agro-morphological.xlsx: codebook only.
 "
 
 	uri <- "doi:10.21223/P3/STJM66"
@@ -51,8 +48,7 @@ Twenty-five quinoa accessions belonging to the Cusco Quinoa Collection (QC), nat
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f <- ff[basename(ff) == "01_Data_Agro-morphological.xlsx"]
@@ -108,5 +104,5 @@ Twenty-five quinoa accessions belonging to the Cusco Quinoa Collection (QC), nat
 	dlong <- rbind(spad1, spad2)
 	dlong <- dlong[!is.na(dlong$SPAD), ]
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

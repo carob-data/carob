@@ -19,15 +19,13 @@ notes <- "
 	Field 60 DAS nodule counts and field rhizosphere soil measurements (60 and 100 DAS, 0-15 cm, 2 replicates) are stored in the long table linked via record_id.
 	Coordinates, elevation, variety (ICCV 2), soil texture (0-15 cm), Olsen P method, and irrigation are from the associated paper (doi:10.1007/s40003-017-0278-2).
 
-	MISSING
-	N_fertilizer, P_fertilizer, K_fertilizer, harvest_date.
+	Missing: N_fertilizer, P_fertilizer, K_fertilizer, harvest_date.
 
-	NOT PROCESSED
-	Biological control and plant growth-promotion traits of glasshouse.xlsx: glasshouse/pot trial data (not field agronomic observations).
-	Antagonistic potential of the seven actinomycetes.xlsx: in vitro dual-culture ratings.
-	Effect of temperature of seven actinomycetes.xlsx: in vitro temperature/pH/salinity/fungicide/metabolite assays.
-	Metadata docx files: unit notes used above.
-	Field agronomic sheet: Leaf area (cm2/plant), Pod number (per plant), Seed number (per plant), Seed weight (g/plant), Leaf weight (g/plant), Shoot weight (g/plant), Root weight (g/plant), Pod weight (g/plant) — per-plant measurements without plant density cannot be converted to per-hectare values.
+	Not processed: Biological control and plant growth-promotion traits of glasshouse.xlsx: glasshouse/pot trial data (not field agronomic observations).
+	Not processed: Antagonistic potential of the seven actinomycetes.xlsx: in vitro dual-culture ratings.
+	Not processed: Effect of temperature of seven actinomycetes.xlsx: in vitro temperature/pH/salinity/fungicide/metabolite assays.
+	Not processed: Metadata docx files: unit notes used above.
+	Not processed: Field agronomic sheet: Leaf area (cm2/plant), Pod number (per plant), Seed number (per plant), Seed weight (g/plant), Leaf weight (g/plant), Shoot weight (g/plant), Root weight (g/plant), Pod weight (g/plant) — per-plant measurements without plant density cannot be converted to per-hectare values.
 "
 
 	uri <- "doi:10.21421/D2/LQWL2I"

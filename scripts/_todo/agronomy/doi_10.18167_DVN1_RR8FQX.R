@@ -24,15 +24,13 @@ Sugarcane yield response to legume intercropped: data from experimental network 
 Intercropping with legumes has attracted much attention worldwide, regarded as a sustainable alternative to chemical N-fertilizer. Many studies have investigated the effects of introducing legumes into sugarcane systems. However, how agro-environmental conditions influence the effect of legumes on sugarcane yield is still unclear. These data were compiled to performed a meta-analysis which i) quantify the effect of legume intercropping on sugarcane yield, ii) assess how agro-environmental and management conditions influence the response of sugarcane yield to intercropping, and iii) assess the influence of legumes in interaction with weeds on sugarcane yield. We combined data from a systematic literature review and experimental data from a network of trials conducted in the tropical island of La Reunion.
 "
 
-	notes <- "
+notes <- "
 	Compilation of 315 paired sugarcane monoculture vs legume-intercrop study means from global review and Réunion eRcane network (Viaud et al. 2023).
 	Repeated monoculture controls within the same trial are deduplicated; fresh stem yields (t/ha * 1000) reach 192.9 t/ha and dual-line row spacing reaches 360 cm (legitimate).
 	Converted Initial_soil_C (g/kg -> %), Row_Distance (m -> cm); assigned approximate coordinates to all 36 locations (geo_from_source = FALSE, geo_uncertainty = 15000 m).
 	Records are treatment means (with rep_n and yield_sd); country names standardized (South-Africa -> South Africa, Reunion -> Réunion).
-	MISSING
-	P_fertilizer, K_fertilizer, yield_moisture, harvest_date; planting_date on 10 rows with Year = NA.
-	NOT PROCESSED
-	DB_VF.csv: derived meta-analysis indices (I_*, Ratio_PDS, Rec_*); redundant grouping columns; Row_Arr (Excel time-corrupted ratio strings).
+	Missing: P_fertilizer, K_fertilizer, yield_moisture, harvest_date; planting_date on 10 rows with Year = NA.
+	Not processed: DB_VF.csv: derived meta-analysis indices (I_*, Ratio_PDS, Rec_*); redundant grouping columns; Row_Arr (Excel time-corrupted ratio strings).
 "
 
 	uri <- "doi:10.18167/DVN1/RR8FQX"
@@ -50,8 +48,7 @@ Intercropping with legumes has attracted much attention worldwide, regarded as a
 		carob_LLM = "Gemini 4 Neon",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f <- ff[basename(ff) == "DB_VF.csv"]

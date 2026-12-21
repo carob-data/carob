@@ -15,14 +15,12 @@ carob_script <- function(path) {
 On-farm pigeon pea, sole and intercropped with inoculated soybean, with and without phosphorus fertilizer. Sites are Golomoti and Nsipe in Malawi. Africa RISING.
 "
 
-	notes <- "
+notes <- "
 	On-farm pigeon pea sole vs inoculated-soybean intercrop x P level trials in Golomoti, Linthipe, and Nsipe, Malawi (Africa RISING).
 	All three CSVs merged by Site + Rep + Treatment No.; grain yield adjusted to 10% moisture (yield_moisture = 10); P_fertilizer = 0 for p0, NA for p1.
 	Georeferenced Golomoti (-14.433, 34.600), Linthipe (-14.183, 34.117), and Nsipe (-14.883, 34.733) via gazetteer (geo_from_source = FALSE).
-	MISSING
-	Phosphorus rate for p1, planting/harvest dates, and Linthipe grain yield rows (BNF and nodulation only) not reported.
-	NOT PROCESSED
-	Intermediate plot sample weights (all three data files merged).
+	Missing: Phosphorus rate for p1, planting/harvest dates, and Linthipe grain yield rows (BNF and nodulation only) not reported.
+	Not processed: Intermediate plot sample weights (all three data files merged).
 "
 
 	uri <- "doi:10.7910/DVN/TROBCF"
@@ -40,8 +38,7 @@ On-farm pigeon pea, sole and intercropped with inoculated soybean, with and with
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	r1 <- read.csv(ff[basename(ff) == "001_pigeonpeaProductivityParameters_PPBNF.csv"], check.names=FALSE)

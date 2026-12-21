@@ -1,53 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Age, sex and years in school refer to the household head in the demographic roster.
-# NCAP/IRRI/NDUAT survey "Socio-economic dynamics of rice production systems in eastern India", Uttar Pradesh component, 2000-2001: 200 farmers in 20 villages of 4 blocks in Mahrajganj and Bahraich districts.
-# Farmers are numbered 1-200 across the sample (hhid = farmer number).
-# Land use (Landuse.XLS): one row per season x parcel (x plot) with crop, variety, area (ha), establishment method, production (qtl). yield = Prod * 100 / Area (kg/ha).
-# Parcel topography, soil type, irrigation source and tenure from Landhold.XLS (LandDescrip) merged by farmer and parcel.
-# Fertilizer from Riceinp.xls (Material), one kharif rice parcel per farmer; up to 3 products in kg. Grades: urea 46% N, Super 16% P, DAP 18-46-0, potash (MOP) 58% K; "P" and "K" taken as P2O5 and K2O; P = P2O5/2.29, K = K2O/1.2051. FYM given as a fertilizer (code 7) is mapped to OM_amount.
-# Mixed crops: Prod/Byprod are text like "2.0+0.5" with one value per component crop. When the number of values equals the number of crops in the crop code, the record is split into one row per crop (yield on the full plot area, intercropped = TRUE); otherwise the mixed crop is kept as "crop1; crop2" with the total if a single number is given.
-# Villages and blocks from the code description.
-
-## ISSUES
-# GADM 4.1 India has no adm4, and the blocks are not GADM taluks (Nautanwa, Mithaura, Phakharpur, Shivpur). Coordinates are the GADM point-radius centroid of the district. Mahrajganj corrected to Maharajganj.
-# Villages are not GADM units: Sukrauli, Deoghatti, Harakhpur, Jugauli, Khairati, Hardee, Bhulna, Rajwal, Morwan Sonadi, Baswar, Agnapara, Nandwal, Dhakherwa, Sisaura, Sarai Jagna, Intaha, Matera Kala, Kotawa, Chandela Kala, Behara.
-# No planting/harvest dates; the survey refers to 2000-2001 (kharif 2000, rabi 2000-01); planting_date not set.
-# Fertilizer code 8 "Zn" (1 record) has no amount of Zn given; not converted to Zn_fertilizer.
-# Riceinp Plot has values like "1-3" or "1,2" (several plots); merged by farmer, season and parcel only.
-# Irrigation source code 0 (160 parcels) is not in the code description; set to NA.
-# Crop name translations to check: "Lahi/Mustard/Alsi" mapped to "mustard; flax", "Patsan" to kenaf, "Karbi" (sorghum fodder) to sorghum, "Barseem" to berseem, "Parval" to pointed gourd, "Fodder" kept as "forage".
-# Prod entries that are formulas (e.g. "(8+3.25)*(.25/1.25)", apparently allocating production of a parcel over plots) or whose number of components does not match the crops, are set to NA. "GF" (green fodder, fresh weight) values are used as given. Decimal commas ("1,5+2,0") were read as decimal points.
-# Outliers: sugarcane yields of 375-400 t/ha (farmers 110, 118) and pigeon pea 112 t/ha on 0.04 ha (farmer 134); probably area or production errors; kept.
-# Fertilizer is merged by farmer x parcel x season, so it is assigned to all rice plots of the input parcel (320 of 461 rice records).
-# write_files: invalid season "zaid", invalid crop terms (mixed crops, berseem, forage, pointed gourd, vegetables, onion; garlic), fertilizer type "Zn", yield out of bounds (above), 2 duplicate records, NA yield for unsplit mixed crops; duplicate coordinates (villages share a district centroid).
-# Records with codes 0 (crop, cropping, MVTV, CEMethod) are not documented; set to NA.
-# Not processed: access, assets, changes, constraints, credit, crop changes, demography, disposal, employment, feeds, income, migration, non-rice inputs (wheat etc.; NonRiceInp.xls), labor, rice features, rice production changes.
-
 ## NEW VARIABLES
 # farm_size_class_: sampling stratum (Mg=marginal, S=small, M=medium, L=large)
 # topography_: parcel topography (upland, medium, lowland)
-
-
-
-## NOT PROCESSED
-# Access.XLS: not read. sheet Market (of 2): File: Access, ACCESS, Worksheet: Market, ...4, 2000-01. Observation records are missing from d until this file is standardized.
-# Asset99.XLS: not read. sheet Asset (of 3): File: Asset, ...2, Worksheet: Asset, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
-# Changes.XLS: not read. sheet Landhold (of 4): File: Changes, Landhold, ...3, Worksheet: Landhold. Observation records are missing from d until this file is standardized.
-# Constraints.xls: not read. sheet Rice: File: Rice, ...2, Worksheet:Constraints, ...4, 2000-2001. Observation records are missing from d until this file is standardized.
-# Credit.XLS: not read. sheet Credit: Farmsize categories, ...2, File: Credit, ...4, Worksheet: Credit, ...6. Observation records are missing from d until this file is standardized.
-# CropChange.xls: not read. sheet CropChange: File: CropChange, ...2, Worksheet:  CropChange, ...4, ...5, 2000-2001. Observation records are missing from d until this file is standardized.
-# Disposal.XLS: not read. sheet Disposal: File:Disposal, ...2, Worksheet: Disposal, ...4, 2000-2001, ...6, Sort and add category and district. Use Ddisposal1. Observation records are missing from d until this file is standardized.
-# Employment.xls: not read. sheet Employment: File: Employment, ...2, Worksheet: Employment, ...4, 2000-2001. Observation records are missing from d until this file is standardized.
-# Feeds.xls: not read. sheet Feeds: File: Feeds, ...2, ...3, Worksheet: Feeds, ...5, 2000-2001. Observation records are missing from d until this file is standardized.
-# HHInfo99.XLS: not read. sheet HHInfo: File: HHInfo, ...2, ...3, Worksheet: HHInfo, ...5, 1999-2000. Observation records are missing from d until this file is standardized.
-# Income.XLS: not read. sheet Income (of 3): File: Income, ...2, Worksheet: Income. Observation records are missing from d until this file is standardized.
-# Migration.xls: not read. sheet Migration: File: Migration, ...2, ...3, Worksheet: Migration, ...5, 2000-2001. Observation records are missing from d until this file is standardized.
-# Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Socio-economic Dynamics of Changes in Rice Production System in Uttar Pradesh-NATP. Observation records are missing from d until this file is standardized.
-# RiceFeature.xls: not read. sheet Variety (of 4): File: RiceFeature, ...2, ...3, Worksheet: Variety, ...5, This is supposed to be 2000 data which was conducted in 2001. Observation records are missing from d until this file is standardized.
-# RiceProd.xls: not read. sheet Variety (of 4): File: RiceProd, ...2, Worksheet: Variety, ...4, ...5. Observation records are missing from d until this file is standardized.
 
 carob_script <- function(path) {
 
@@ -55,6 +11,48 @@ carob_script <- function(path) {
 Socio-economic dynamics of rice production system in rainfed areas of Uttar Pradesh
 
 The objectives of the project are: (1) to analyze the spatial patterns of rice productivity growth in the context of broader changes taking place in agriculture; (2) to analyze the patterns of rice technology adoption, constraints to adoption and importance of rice in rural livelihoods; and (3) to draw implications for technology design and policy reforms needed to accelerate rice productivity growth.
+"
+
+issues <- "
+	GADM 4.1 India has no adm4, and the blocks are not GADM taluks (Nautanwa, Mithaura, Phakharpur, Shivpur). Coordinates are the GADM point-radius centroid of the district. Mahrajganj corrected to Maharajganj.
+	Villages are not GADM units: Sukrauli, Deoghatti, Harakhpur, Jugauli, Khairati, Hardee, Bhulna, Rajwal, Morwan Sonadi, Baswar, Agnapara, Nandwal, Dhakherwa, Sisaura, Sarai Jagna, Intaha, Matera Kala, Kotawa, Chandela Kala, Behara.
+	No planting/harvest dates; the survey refers to 2000-2001 (kharif 2000, rabi 2000-01); planting_date not set.
+	Fertilizer code 8 \"Zn\" (1 record) has no amount of Zn given; not converted to Zn_fertilizer.
+	Riceinp Plot has values like \"1-3\" or \"1,2\" (several plots); merged by farmer, season and parcel only.
+	Irrigation source code 0 (160 parcels) is not in the code description; set to NA.
+	Crop name translations to check: \"Lahi/Mustard/Alsi\" mapped to \"mustard; flax\", \"Patsan\" to kenaf, \"Karbi\" (sorghum fodder) to sorghum, \"Barseem\" to berseem, \"Parval\" to pointed gourd, \"Fodder\" kept as \"forage\".
+	Prod entries that are formulas (e.g. \"(8+3.25)*(.25/1.25)\", apparently allocating production of a parcel over plots) or whose number of components does not match the crops, are set to NA. \"GF\" (green fodder, fresh weight) values are used as given. Decimal commas (\"1,5+2,0\") were read as decimal points.
+	Outliers: sugarcane yields of 375-400 t/ha (farmers 110, 118) and pigeon pea 112 t/ha on 0.04 ha (farmer 134); probably area or production errors; kept.
+	Fertilizer is merged by farmer x parcel x season, so it is assigned to all rice plots of the input parcel (320 of 461 rice records).
+	write_files: invalid season \"zaid\", invalid crop terms (mixed crops, berseem, forage, pointed gourd, vegetables, onion; garlic), fertilizer type \"Zn\", yield out of bounds (above), 2 duplicate records, NA yield for unsplit mixed crops; duplicate coordinates (villages share a district centroid).
+	Records with codes 0 (crop, cropping, MVTV, CEMethod) are not documented; set to NA.
+	Not processed: access, assets, changes, constraints, credit, crop changes, demography, disposal, employment, feeds, income, migration, non-rice inputs (wheat etc.; NonRiceInp.xls), labor, rice features, rice production changes.
+"
+
+notes <- "
+	Age, sex and years in school refer to the household head in the demographic roster.
+	NCAP/IRRI/NDUAT survey \"Socio-economic dynamics of rice production systems in eastern India\", Uttar Pradesh component, 2000-2001: 200 farmers in 20 villages of 4 blocks in Mahrajganj and Bahraich districts.
+	Farmers are numbered 1-200 across the sample (hhid = farmer number).
+	Land use (Landuse.XLS): one row per season x parcel (x plot) with crop, variety, area (ha), establishment method, production (qtl). yield = Prod * 100 / Area (kg/ha).
+	Parcel topography, soil type, irrigation source and tenure from Landhold.XLS (LandDescrip) merged by farmer and parcel.
+	Fertilizer from Riceinp.xls (Material), one kharif rice parcel per farmer; up to 3 products in kg. Grades: urea 46% N, Super 16% P, DAP 18-46-0, potash (MOP) 58% K; \"P\" and \"K\" taken as P2O5 and K2O; P = P2O5/2.29, K = K2O/1.2051. FYM given as a fertilizer (code 7) is mapped to OM_amount.
+	Mixed crops: Prod/Byprod are text like \"2.0+0.5\" with one value per component crop. When the number of values equals the number of crops in the crop code, the record is split into one row per crop (yield on the full plot area, intercropped = TRUE); otherwise the mixed crop is kept as \"crop1; crop2\" with the total if a single number is given.
+	Villages and blocks from the code description.
+	Not processed: Access.XLS: not read. sheet Market (of 2): File: Access, ACCESS, Worksheet: Market, ...4, 2000-01. Observation records are missing from d until this file is standardized.
+	Not processed: Asset99.XLS: not read. sheet Asset (of 3): File: Asset, ...2, Worksheet: Asset, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
+	Not processed: Changes.XLS: not read. sheet Landhold (of 4): File: Changes, Landhold, ...3, Worksheet: Landhold. Observation records are missing from d until this file is standardized.
+	Not processed: Constraints.xls: not read. sheet Rice: File: Rice, ...2, Worksheet:Constraints, ...4, 2000-2001. Observation records are missing from d until this file is standardized.
+	Not processed: Credit.XLS: not read. sheet Credit: Farmsize categories, ...2, File: Credit, ...4, Worksheet: Credit, ...6. Observation records are missing from d until this file is standardized.
+	Not processed: CropChange.xls: not read. sheet CropChange: File: CropChange, ...2, Worksheet:  CropChange, ...4, ...5, 2000-2001. Observation records are missing from d until this file is standardized.
+	Not processed: Disposal.XLS: not read. sheet Disposal: File:Disposal, ...2, Worksheet: Disposal, ...4, 2000-2001, ...6, Sort and add category and district. Use Ddisposal1. Observation records are missing from d until this file is standardized.
+	Not processed: Employment.xls: not read. sheet Employment: File: Employment, ...2, Worksheet: Employment, ...4, 2000-2001. Observation records are missing from d until this file is standardized.
+	Not processed: Feeds.xls: not read. sheet Feeds: File: Feeds, ...2, ...3, Worksheet: Feeds, ...5, 2000-2001. Observation records are missing from d until this file is standardized.
+	Not processed: HHInfo99.XLS: not read. sheet HHInfo: File: HHInfo, ...2, ...3, Worksheet: HHInfo, ...5, 1999-2000. Observation records are missing from d until this file is standardized.
+	Not processed: Income.XLS: not read. sheet Income (of 3): File: Income, ...2, Worksheet: Income. Observation records are missing from d until this file is standardized.
+	Not processed: Migration.xls: not read. sheet Migration: File: Migration, ...2, ...3, Worksheet: Migration, ...5, 2000-2001. Observation records are missing from d until this file is standardized.
+	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Socio-economic Dynamics of Changes in Rice Production System in Uttar Pradesh-NATP. Observation records are missing from d until this file is standardized.
+	Not processed: RiceFeature.xls: not read. sheet Variety (of 4): File: RiceFeature, ...2, ...3, Worksheet: Variety, ...5, This is supposed to be 2000 data which was conducted in 2001. Observation records are missing from d until this file is standardized.
+	Not processed: RiceProd.xls: not read. sheet Variety (of 4): File: RiceProd, ...2, Worksheet: Variety, ...4, ...5. Observation records are missing from d until this file is standardized.
 "
 
 	uri <- "doi:10.7910/DVN/26271"
@@ -69,12 +67,10 @@ The objectives of the project are: (1) to analyze the spatial patterns of rice p
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
-		carob_completion = 40,
-		carob_effort = 0
+		carob_completion = 40
 	)
 
 	f1 <- ff[basename(ff) == "Landuse.XLS"]
@@ -249,5 +245,5 @@ The objectives of the project are: (1) to analyze the spatial patterns of rice p
 	d$yield_part[d$crop == "none"] <- "none"
 	d <- unique(d)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

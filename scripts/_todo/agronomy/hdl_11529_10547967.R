@@ -9,13 +9,12 @@ carob_script <- function(path) {
 Farmers' participatory researcher-managed long-term trials of wheat and lentil in Dhanusha, Nepal.
 "
 
-	notes <- "
+notes <- "
 	On-farm SRFSI long-term rabi wheat and lentil trials in Dhanusha, Madhesh, Nepal (2014-2017); Dhanusha centroid (26.820, 85.970) assigned (geo_from_source = FALSE).
 	Air-dry grain yield t/ha x 1000 -> kg/ha (yield_isfresh = FALSE); P2O5 / 2.29 and K2O / 1.2051 -> elemental P and K; irrigation ha-cm x 10 -> mm.
 	Row spacing < 1, negative anthesis/maturity DAS (Excel date artifacts), and harvest dates after 2018-06-05 set NA; duplicate site-treatment rows kept.
 	Four Lalgadh site 427 rows marked \"Crop failure\" with no variety, planting date, or yield measurements are omitted.
-	NOT PROCESSED
-	Daily rainfall sheets, ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, fertilizer product names, farmer names, and ZnSO4.kg.ha (hydrate unstated).
+	Not processed: Daily rainfall sheets, ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, fertilizer product names, farmer names, and ZnSO4.kg.ha (hydrate unstated).
 "
 
 	uri <- "hdl:11529/10547967"
@@ -33,8 +32,7 @@ Farmers' participatory researcher-managed long-term trials of wheat and lentil i
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 70,
-		carob_effort = 0
+		carob_completion = 70
 	)
 
 	read_irr <- function(f, site_no, tmnt, seq_id, tmnt_no = NULL) {

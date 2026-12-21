@@ -2,17 +2,17 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# weed_management_: weeding regime ("weedy", "weed-free", "weed-stylo-free" = weeds and stylosanthes regrowth removed)
-# weed_dmy_: total weed dry biomass at harvest, kg/ha (terminag weed_biomass is fresh weight)
-# weed_dmy_grass_, weed_dmy_broadleaf_, weed_dmy_sedge_: weed dry biomass at harvest by group, kg/ha
-# cover_crop_dmy_: stylosanthes regrowth dry biomass at harvest, kg/ha
-# cover_crop_cover_: ground cover by stylosanthes, %
-# weed_cover_crop_cover_: ground cover by weeds and stylosanthes together, %
-# missing_hills_: sown hills without rice plants, % of hills
-# hills_no_panicle_: hills without panicles, % of hills
-# striga_hills_: hills with Striga asiatica, % of hills
-# white_head_density_: white (empty) panicles, panicles/ha
-# empty_grain_weight_: weight of 1000 empty grains, g
+# weed_management: weeding regime ("weedy", "weed-free", "weed-stylo-free" = weeds and stylosanthes regrowth removed)
+# weed_dmy: total weed dry biomass at harvest, kg/ha (terminag weed_biomass is fresh weight)
+# weed_dmy_grass, weed_dmy_broadleaf, weed_dmy_sedge: weed dry biomass at harvest by group, kg/ha
+# cover_crop_dmy: stylosanthes regrowth dry biomass at harvest, kg/ha
+# cover_crop_cover: ground cover by stylosanthes, %
+# weed_cover_crop_cover: ground cover by weeds and stylosanthes together, %
+# missing_hills: sown hills without rice plants, % of hills
+# hills_no_panicle: hills without panicles, % of hills
+# striga_hills: hills with Striga asiatica, % of hills
+# white_head_density: white (empty) panicles, panicles/ha
+# empty_grain_weight: weight of 1000 empty grains, g
 
 carob_script <- function(path) {
 
@@ -39,10 +39,9 @@ notes <- "
 	One field per season: 2016 and 2018 on the same plots, 2017 on the adjacent field (rice-maize rotation).
 	540 plots in d; long table: 1188 cover records (plot x 30-120 DAS) and 4751 per-species records (5939 total). Metadata file is the codebook.
 
-	NOT PROCESSED
-	Paper: rainfall 1220, 1231, 1241 mm in 2016-2018 (period not clear: season or year).
-	Paper: 7-10 seeds per hill (a range).
-	Paper: CT ploughed in May and tilled 5 cm deep in October; NT stylosanthes rolled 3 times (June, September).
+	Not processed: Paper: rainfall 1220, 1231, 1241 mm in 2016-2018 (period not clear: season or year).
+	Not processed: Paper: 7-10 seeds per hill (a range).
+	Not processed: Paper: CT ploughed in May and tilled 5 cm deep in October; NT stylosanthes rolled 3 times (June, September).
 "
 
 	uri <- "doi:10.18167/DVN1/3UONHE"
@@ -55,8 +54,8 @@ notes <- "
 		project = NA,
 		design = "split-split-plot, 6 blocks",
 		data_type = "experiment",
-		treatment_vars = "land_prep_method;cover_crop;N_fertilizer;P_fertilizer;K_fertilizer;weed_management_",
-		response_vars = "yield;weed_dmy_;weed_cover;weed_species_cover;cover_crop_dmy_",
+		treatment_vars = "land_prep_method;cover_crop;N_fertilizer;P_fertilizer;K_fertilizer;weed_management",
+		response_vars = "yield;weed_dmy;weed_cover;weed_species_cover;cover_crop_dmy",
 		carob_contributor = "Stella Muthoni",
 		carob_LLM = "Claude Opus 5.5 (merged from 2 drafts)",
 		carob_date = "2026-11-24",
@@ -79,23 +78,23 @@ notes <- "
 		rep = match(r1$block, LETTERS),                         # block A-F
 		soil = r1$soil,
 		ferti = r1$ferti,
-		weed_management_ = weeds1,
+		weed_management = weeds1,
 		treatment = paste(r1$soil, r1$ferti, weeds1, sep="_"),
-		missing_hills_ = 100 * r1$missing.plant / r1$nb.holes,  # 105 hills per sub-subplot
-		hills_no_panicle_ = 100 * r1$zero.panic / r1$nb.holes,
-		striga_hills_ = 100 * r1$striga / r1$nb.holes,
+		missing_hills = 100 * r1$missing.plant / r1$nb.holes,  # 105 hills per sub-subplot
+		hills_no_panicle = 100 * r1$zero.panic / r1$nb.holes,
+		striga_hills = 100 * r1$striga / r1$nb.holes,
 		striga_infected = r1$striga > 0,
 		stem_density = r1$nb.till * 10000 / 6.3,                # tillers per 6.3 m2 -> per ha
 		head_density = r1$nb.panic * 10000 / 6.3,              # panicles per 6.3 m2 -> per ha
-		white_head_density_ = r1$white.panic * 10000 / 6.3,
-		weed_dmy_grass_ = r1$grass * 10,                        # g/m2 -> kg/ha; DM (paper 2.5)
-		weed_dmy_broadleaf_ = r1$broadleaved * 10,
-		weed_dmy_sedge_ = r1$sedge * 10,
-		weed_dmy_ = r1$tot.weeds * 10,
-		cover_crop_dmy_ = r1$stylo * 10,                        # DM: paper 53 g/m2 = mean over NT weed-free and weed-stylo-free
+		white_head_density = r1$white.panic * 10000 / 6.3,
+		weed_dmy_grass = r1$grass * 10,                        # g/m2 -> kg/ha; DM (paper 2.5)
+		weed_dmy_broadleaf = r1$broadleaved * 10,
+		weed_dmy_sedge = r1$sedge * 10,
+		weed_dmy = r1$tot.weeds * 10,
+		cover_crop_dmy = r1$stylo * 10,                        # DM: paper 53 g/m2 = mean over NT weed-free and weed-stylo-free
 		y_residue = as.numeric(r1$`shoot t/ha`) * 1000,         # t/ha -> kg/ha; fresh/dry basis not stated
 		seed_weight = as.numeric(r1$`200 grains full`) * 5,     # g per 200 grains (codebook "g.m-2" is wrong) -> 1000 grains
-		empty_grain_weight_ = as.numeric(r1$`200 grains empty`) * 5,
+		empty_grain_weight = as.numeric(r1$`200 grains empty`) * 5,
 		sterility_index = as.numeric(r1$pourcent.empty),        # % empty grains
 		yield = as.numeric(r1$yield) * 1000                     # t/ha -> kg/ha, at 14% moisture (paper 2.5)
 	)
@@ -106,9 +105,9 @@ notes <- "
 	d2 <- data.frame(
 		plot_id = plot2,
 		DAP = as.integer(r2$DAS),                               # days after sowing
-		weed_cover_crop_cover_ = r2$WeedStyloCover,
+		weed_cover_crop_cover = r2$WeedStyloCover,
 		weed_cover = r2$WeedCover,
-		cover_crop_cover_ = r2$`Stylosanthes guianensis`
+		cover_crop_cover = r2$`Stylosanthes guianensis`
 	)
 
 ## d2species from r2: cover per weed species (long); empty cells = species not recorded
@@ -156,7 +155,7 @@ notes <- "
 		K_fertilizer = c(0, 80 * 0.16 / 1.2051)             # grade is K2O: paper's "12.8 kg K" = 80 x 16%
 	)
 	dweed <- data.frame(
-		weed_management_ = c("weedy", "weed-free", "weed-stylo-free"),
+		weed_management = c("weedy", "weed-free", "weed-stylo-free"),
 		weeding_done = c(FALSE, TRUE, TRUE),
 		weeding_times = c(0L, 12L, 12L),                    # weekly, 12 times per cycle
 		weeding_method = c(NA, "manual", "manual")          # by hand and/or angady (spade)
@@ -165,7 +164,7 @@ notes <- "
 ## build d and the long table
 	d <- merge(d1, dsoil, by="soil", all.x=TRUE)
 	d <- merge(d, dferti, by="ferti", all.x=TRUE)
-	d <- merge(d, dweed, by="weed_management_", all.x=TRUE)
+	d <- merge(d, dweed, by="weed_management", all.x=TRUE)
 	d$soil <- d$ferti <- NULL
 	d$planting_date <- paste0(d$year - 1, "-11")          # sown in late November
 	d$year <- NULL
@@ -205,7 +204,6 @@ notes <- "
 	d$depth_bottom <- 10
 	d$yield_part <- "grain"
 	d$yield_moisture <- 14
-	d$yield_isfresh <- TRUE
 
 	dlong <- carobiner::bindr(d2, d2species)
 	rownames(dlong) <- NULL

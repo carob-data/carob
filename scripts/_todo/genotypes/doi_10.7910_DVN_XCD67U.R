@@ -1,19 +1,19 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# The previous draft assigned coordinates and set geo_from_source to TRUE:
-# Palmira 3.53782, -76.2968 and Darien 3.932135, -76.4938. They are not in the
-# phenotypic file. Confirm them before using them.
-# 100-seed weight was previously multiplied by 10. The source column is kept as recorded.
-# The GBS VCF (5820 SNPs) is not processed here.
-# Rows with missing yield were previously dropped. They are kept.
-
-
 carob_script <- function(path) {
 
 "
 These datasets contain phenotypic and genotypic data of a panel of elite Andean breeding lines of common bean (Phaseolus vulgaris L.) from CIAT. This population has been tested in twelve yield trials carried out in Palmira and Darien (Colombia) between 2013 and 2018 to assess its performance under irrigated, drought and variable soil P conditions.
+"
+
+issues <- "
+	The previous draft assigned coordinates and set geo_from_source to TRUE:
+	Palmira 3.53782, -76.2968 and Darien 3.932135, -76.4938. They are not in the
+	phenotypic file. Confirm them before using them.
+	100-seed weight was previously multiplied by 10. The source column is kept as recorded.
+	The GBS VCF (5820 SNPs) is not processed here.
+	Rows with missing yield were previously dropped. They are kept.
 "
 
 	uri <- "doi:10.7910/DVN/XCD67U"
@@ -29,10 +29,8 @@ These datasets contain phenotypic and genotypic data of a panel of elite Andean 
 		treatment_vars = "variety;irrigated",
 		response_vars = "yield",
 		carob_completion = 25,
-		carob_effort = 0,
 		carob_contributor = "Your Name",
-		carob_date = "202?-??-??",
-		notes = ""
+		carob_date = "202?-??-??"
 		
 	)
 
@@ -77,5 +75,5 @@ These datasets contain phenotypic and genotypic data of a panel of elite Andean 
 		vapr = r1$Total.evaporation
 	)
 
-	carobiner::write_files(path, meta, d, wth = wh)
+	carobiner::write_files(path, meta, d, wth = wh, issues = issues)
 }

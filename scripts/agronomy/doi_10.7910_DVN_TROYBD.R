@@ -11,7 +11,12 @@ Improving fertilizer recommendations for farmers is essential to increase food s
    
 issues <- "
 	Treatment strings that are not parsed are left with unknown fertilizer rates.
-	14 rows with missing location and Geo coordinates ( longitude and latitude)
+	14 rows with missing location and coordinates (longitude and latitude).
+"
+
+notes <- "
+	Mapped TotalCarbon_g.kg (/10 -> %) to soil_C_total, TotalNitrogen_g.kg (*1000 -> mg/kg) to soil_N_total, and ExchK/ExchCa/ExchMg (cmol(+)/kg) to soil_K_exch, soil_Ca_exch, soil_Mg_exch.
+	Missing: harvest_date, yield_moisture (not reported in compilation).
 "
 
 	uri <- "doi:10.7910/DVN/TROYBD"
@@ -65,18 +70,17 @@ issues <- "
 		soil_texture = tolower(r1$Soiltexture),
 		soil_type = r1$Soiltype,
 		soil_pH = r1$pHw,
-		soil_C = r1$TotalCarbon_g.kg/10,
-		soil_N = r1$TotalNitrogen_g.kg,
-		soil_K = r1$ExchK,
-		soil_Ca = r1$ExchCa,
-		soil_Mg = r1$ExchMg,
+		soil_C_total = r1$TotalCarbon_g.kg / 10, # g/kg -> %
+		soil_N_total = r1$TotalNitrogen_g.kg * 1000, # g/kg -> mg/kg
+		soil_K_exch = r1$ExchK,
+		soil_Ca_exch = r1$ExchCa,
+		soil_Mg_exch = r1$ExchMg,
 		soil_clay = r1$Clay,
 		soil_sand = r1$Sand,
 		soil_silt = r1$Silt,
 		on_farm = grepl("On-farm", r1$DesignExp),
 		is_survey = FALSE, 
 		yield_part = "grain", 
-		yield_moisture= as.numeric(NA),
 		yield_isfresh = NA, # ContYield and TrtmtYield do not say fresh or dry
 		irrigated = NA, 
 		geo_from_source = TRUE,
@@ -230,7 +234,7 @@ issues <- "
 	### drop duplicate rows
 	d <- unique(d)
 	
-	carobiner::write_files(path, meta, d, issues=issues)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 
 }
 

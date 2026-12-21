@@ -9,18 +9,18 @@ Maize experiment with increasing rates of nitrogen to develop a calibration for 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Michoacán.
 "
 
-	issues <- "
+issues <- "
 	Source Wheather sheet contains a tmin outlier of 75.5 C (likely decimal typo), kept as reported.
-	"
+"
 
-	notes <- "
+notes <- "
 	Maize N-rate trials for GreenSeeker calibration in Michoacan, Mexico (2012-21); approximate municipality centroids imputed.
 	Yield is kg/ha at 14% moisture; DAP (20.1% P, N not added to treatment N), SSP (8.74% P), and KCl (49.8% K) converted; dash stored as 0.
 	Rainfed stored as irrigated = FALSE; irrigation dates and text \"Irrigation\"/\"Irrigation tip\" stored as irrigated = TRUE.
 	NDVI readings stored in long table; daily temperatures from Wheather sheets stored in wth.
 	MISSING: harvest_date (not reported in workbooks).
 	NOT PROCESSED: map sheet and phenology stage names.
-	"
+"
 
 	uri <- "hdl:11529/10548719"
 	group <- "agronomy"
@@ -37,8 +37,7 @@ This experiments were established with different rates of nitrogen in order to g
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	read_gs_wth <- function(files, adm1, default_loc, default_lat, default_lon, coord_fn) {

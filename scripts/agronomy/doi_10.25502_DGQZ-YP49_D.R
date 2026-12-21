@@ -1,9 +1,14 @@
 # R script for "carob"
-
+# license: GPL (>=3)
 
 carob_script <- function(path){
 
 "N2Africa was aimed at increasing biological nitrogen fixation and productivity of grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings which was aimed at increasing soil fertility.The trails were conducted in 11 african countries"
+
+notes <- "
+	Zero values in soil_properties.csv (8 trials without soil measurements) are recoded to NA.
+	yield_moisture and irrigated are not reported in the dataset.
+"
   
 	uri <- "doi:10.25502/DGQZ-YP49/D"
 	group <- "agronomy"
@@ -61,8 +66,8 @@ carob_script <- function(path){
 	 
 	d$fertilizer_type <- "none"
 	d$fertilizer_type[d$P_fertilizer > 0] <- "TSP"
-	d$fertilizer_type[d$K_fertilizer > 0 & d$P_fertilizer > 0] <- "TSP; KCl"
-	d$fertilizer_type[d$N_fertilizer > 0] <- "TSP; KCl; urea"
+	d$fertilizer_type[d$K_fertilizer > 0 & d$P_fertilizer > 0] <- "TSP;KCl"
+	d$fertilizer_type[d$N_fertilizer > 0] <- "TSP;KCl;urea"
 	
 	d$yield <- d$grain_yield_ha_calc
 	
@@ -100,15 +105,23 @@ carob_script <- function(path){
 	d2$trial_id <- d2$experiment_id
 	d2$soil_pH <- d2$ph
 	d2$soil_pH[d2$soil_pH == 0] <- NA
+	d2$soil_P <- d2$p_o
+	d2$soil_P[d2$soil_P == 0] <- NA
+	d2$soil_P_method <- ifelse(is.na(d2$soil_P), NA, "Olsen")
 	# all zero  d2$soil_K <- d2$k
 	d2$soil_sand <- d2$sand
+	d2$soil_sand[d2$soil_sand == 0] <- NA
+	d2$soil_silt <- d2$silt
+	d2$soil_silt[d2$soil_silt == 0] <- NA
 	d2$soil_clay <- d2$clay
+	d2$soil_clay[d2$soil_clay == 0] <- NA
 	d2$soil_C_total <- d2$tot_carbon
+	d2$soil_C_total[d2$soil_C_total == 0] <- NA
 	d2$soil_N_total <- d2$tot_nitrogen * 10000 # % -> mg/kg
 	d2$soil_N_total[d2$soil_N_total == 0] <- NA
 	
 	#subset the processed variables
-	d2 <- d2[, c("trial_id", "soil_pH", "soil_sand","soil_clay","soil_C_total","soil_N_total")]
+	d2 <- d2[, c("trial_id", "soil_pH", "soil_P", "soil_P_method", "soil_sand", "soil_silt", "soil_clay", "soil_C_total", "soil_N_total")]
 	
 	# combining the processed data sets to one
 	s <- merge(d, d1, by = "trial_id")
@@ -128,19 +141,13 @@ carob_script <- function(path){
 	q$latitude[i] <- -0.55
 
 	q$is_survey <- FALSE
-	q$irrigated <- NA
-	
 	
 	i <- (q$planting_date == "2012-10-12") & (q$harvest_date == "2012-02-18")
 	q$harvest_date[i] <- "2013-02-18"
 	i <- (q$planting_date == "2013-08-23") & (q$harvest_date == "2013-01-16")
 	q$planting_date[i] <- "2012-08-23"
-		
-	# all scripts should end like this
-	q$yield_isfresh <- NA #needs to be checked
-	q$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta, q, path=path)
+	carobiner::write_files(meta, q, path=path, notes=notes)
 }  
   
   

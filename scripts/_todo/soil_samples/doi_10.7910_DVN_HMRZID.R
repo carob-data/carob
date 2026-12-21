@@ -1,20 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Soil survey (Oct-Nov 2014) of 96 rice fields in the Central Luzon Loop Survey (CLLS), Philippines (Silva et al., 2017, doi:10.1016/j.eja.2016.06.017; PDF bundled).
-# HHCODE, PARNO, and FSIZE (ha) link to CLLS households and parcels; soil measurements are distinct from the CLLS crop/management datasets.
-# Composite auger samples (0-15 cm: hydrometer texture, Walkley-Black SOC, Olsen P, NH4OAc exch. K in meq/100g = cmol(+)/kg, 1:1 water pH) and bulk-density core samples (5-10 cm) are stored as separate records per field; 10 fields without cores have composite records only.
-# Field observations (land use, phenology, straw management, moisture, plough pan, bund height, soil colour) are stored on the composite record.
-# Region = province (adm1), Municip = municipality (adm2); Cabanatuan, Gapan, San Jose, and Urdaneta aligned to GADM 4.1 City names; Pozzorubio matches GADM 4.1 spelling.
-# Coordinates and radii are GADM 4.1 adm2 municipality centroids (geo_from_source = FALSE, 21/21 municipalities matched).
-
-## ISSUES
-# Field GPS coordinates mentioned in the methodology note are absent from the workbook; GADM municipality centroids are used.
-# Methodology note states 0-20 cm composite depth while workbook records "0 - 15"; data value used.
-# Plough pan depth includes range text "15 - 20" on 2 fields; kept as character in plough_pan_depth.
-# Two composite samples are missing pH and two are missing dry soil colour.
-
 ## NEW VARIABLES
 # soil_color_dry: air-dried laboratory soil colour (checked soil_color)
 # straw_management: rice straw management at sampling, e.g. Burnt, Removed, Incorporated (checked crop_residue, residue_management)
@@ -24,16 +10,30 @@
 # n_auger_samples: number of auger subsamples composited (checked variables_soil.csv)
 # n_cores: number of core rings sampled for bulk density (checked variables_soil.csv)
 
-## NOT PROCESSED
-# Auger_B: derived auger sampling density (#/ha = Auger_A / FSIZE).
-# METHODOLOGY DESCRIPTION.pdf, Project Description.docx, Silva et al. (2017).pdf: documentation and paper, not observation tables.
-
 carob_script <- function(path) {
 
 "
 Explaining rice yields and yield gaps in Central Luzon, Philippines: An application of stochastic frontier analysis and crop modelling
 
 The objective of the study was to decompose the rice yield gap into an efficiency, resource and technology yield gaps and to explain those using information related to crop management, farmers' objectives and constraints and production technology employed. Soil samples were collected to assess the influence of key soil properties on the efficiency yield gap.
+"
+
+issues <- "
+	Field GPS coordinates mentioned in the methodology note are absent from the workbook; GADM municipality centroids are used.
+	Methodology note states 0-20 cm composite depth while workbook records \"0 - 15\"; data value used.
+	Plough pan depth includes range text \"15 - 20\" on 2 fields; kept as character in plough_pan_depth.
+	Two composite samples are missing pH and two are missing dry soil colour.
+"
+
+notes <- "
+	Soil survey (Oct-Nov 2014) of 96 rice fields in the Central Luzon Loop Survey (CLLS), Philippines (Silva et al., 2017, doi:10.1016/j.eja.2016.06.017; PDF bundled).
+	HHCODE, PARNO, and FSIZE (ha) link to CLLS households and parcels; soil measurements are distinct from the CLLS crop/management datasets.
+	Composite auger samples (0-15 cm: hydrometer texture, Walkley-Black SOC, Olsen P, NH4OAc exch. K in meq/100g = cmol(+)/kg, 1:1 water pH) and bulk-density core samples (5-10 cm) are stored as separate records per field; 10 fields without cores have composite records only.
+	Field observations (land use, phenology, straw management, moisture, plough pan, bund height, soil colour) are stored on the composite record.
+	Region = province (adm1), Municip = municipality (adm2); Cabanatuan, Gapan, San Jose, and Urdaneta aligned to GADM 4.1 City names; Pozzorubio matches GADM 4.1 spelling.
+	Coordinates and radii are GADM 4.1 adm2 municipality centroids (geo_from_source = FALSE, 21/21 municipalities matched).
+	Not processed: Auger_B: derived auger sampling density (#/ha = Auger_A / FSIZE).
+	Not processed: METHODOLOGY DESCRIPTION.pdf, Project Description.docx, Silva et al. (2017).pdf: documentation and paper, not observation tables.
 "
 
 	uri <- "doi:10.7910/DVN/HMRZID"
@@ -48,12 +48,10 @@ The objective of the study was to decompose the rice yield gap into an efficienc
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = NA,
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "DATA SOIL SURVEY CLLS_FINAL.xlsx"]
@@ -132,5 +130,5 @@ The objective of the study was to decompose the rice yield gap into an efficienc
 	d <- merge(d, geo, by=c("adm1", "adm2"), all.x=TRUE, sort=FALSE)
 	d$geo_from_source <- FALSE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

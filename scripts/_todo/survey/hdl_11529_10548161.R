@@ -1,29 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Household and focal-plot maize survey in Mayurbhanj, Odisha, India (Kharif 2015-2017, CSISA).
-# WheatPlot.dta stores the Kharif 2017 focal maize plot module (recycled wheat questionnaire template).
-# Acre = 0.4046863 ha, decimal = 1/100 acre, guntha = 1/40 acre; Mana is unconverted (undefined locally).
-# Labour hours are converted to person-days assuming 8 hours per person-day.
-# Household GPS coordinates are used where valid, falling back to source village GPS for 18 missing/corrupt rows.
-
-## ISSUES
-# Rows with land unit Mana lack area and per-ha rates because Mana varies locally in Odisha.
-# On dual-harvest plots (dry grain and green cobs), yield covers only dry grain; green_cob_yield holds cobs.
-# Nine plots applied NPK of unspecified grade; elemental N, P, and K are set to NA for those plots.
-# Three plots applied zinc sulfate of unspecified hydrate form; Zn_fertilizer is NA for those plots.
-# Five corrupt GPS altitudes (<50 m in Mayurbhanj plateau) and one Andhra Pradesh GPS point were set to NA.
-
 ## NEW VARIABLES
 # green_cob_yield: fresh green-cob maize yield (kg/ha); terminag yield_part has no cob value for dual harvests.
 # land_prep_implement: "traditional plough" not in terminag values_implement.
-
-## NOT PROCESSED
-# WheatPlot.dta organic manure amounts recorded in bullock/tractor carts (no weight conversion) and shelling/drying details.
-# Non-maize plot modules, maize marketing transactions, food/fuel consumption, non-farm income, credit, assets, and ZT opinions.
-# Comments.dta, InfoSources.dta, SocialCap.dta, ServiceAvailable.dta, Machinery.dta, Things.dta, ImprovedWheat.dta, ZTW_Use.dta, ZT_SP_Details.dta, MaizeMkt.dta, Ag_Income_Source.dta, First_NonFarm_Income.dta, Second_NonFarm_Income.dta, Credit.dta, Durable_Cons.dta, *_FoodFuel_Cons.dta, Non_HH_Family - Blurred.dta.
-
 
 carob_script <- function(path) {
 
@@ -34,6 +14,25 @@ Large tracts of land in the upland plateau ecology of Odisha are not suitable fo
 Since 2013, CSISA has been engaged in efforts to sustainably intensify maize production in Mayurbhanj district, working towards enhancing farmers' access to modern inputs (especially hybrid seed and machinery services for line-sowing), providing training on best agronomic practices, and linking them with output markets, especially poultry feed mills located in the coastal area of Odisha.
 While there is evidence that the number of farmers engaged in commercial maize production is rapidly growing, there has been no systematic and representative assessment of farmers' maize growing practices and the impacts that commercial maize production has had on farmers' livelihoods.
 The objectives of this study are: (1) current maize growing practices, (2) marketing practices and profitability of maize production, and (3) livelihood impacts of commercial maize production in a remote tribal area of Odisha.
+"
+
+issues <- "
+	Rows with land unit Mana lack area and per-ha rates because Mana varies locally in Odisha.
+	On dual-harvest plots (dry grain and green cobs), yield covers only dry grain; green_cob_yield holds cobs.
+	Nine plots applied NPK of unspecified grade; elemental N, P, and K are set to NA for those plots.
+	Three plots applied zinc sulfate of unspecified hydrate form; Zn_fertilizer is NA for those plots.
+	Five corrupt GPS altitudes (<50 m in Mayurbhanj plateau) and one Andhra Pradesh GPS point were set to NA.
+"
+
+notes <- "
+	Household and focal-plot maize survey in Mayurbhanj, Odisha, India (Kharif 2015-2017, CSISA).
+	WheatPlot.dta stores the Kharif 2017 focal maize plot module (recycled wheat questionnaire template).
+	Acre = 0.4046863 ha, decimal = 1/100 acre, guntha = 1/40 acre; Mana is unconverted (undefined locally).
+	Labour hours are converted to person-days assuming 8 hours per person-day.
+	Household GPS coordinates are used where valid, falling back to source village GPS for 18 missing/corrupt rows.
+	Not processed: WheatPlot.dta organic manure amounts recorded in bullock/tractor carts (no weight conversion) and shelling/drying details.
+	Not processed: Non-maize plot modules, maize marketing transactions, food/fuel consumption, non-farm income, credit, assets, and ZT opinions.
+	Not processed: Comments.dta, InfoSources.dta, SocialCap.dta, ServiceAvailable.dta, Machinery.dta, Things.dta, ImprovedWheat.dta, ZTW_Use.dta, ZT_SP_Details.dta, MaizeMkt.dta, Ag_Income_Source.dta, First_NonFarm_Income.dta, Second_NonFarm_Income.dta, Credit.dta, Durable_Cons.dta, *_FoodFuel_Cons.dta, Non_HH_Family - Blurred.dta.
 "
 
 	uri <- "hdl:11529/10548161"
@@ -51,8 +50,7 @@ The objectives of this study are: (1) current maize growing practices, (2) marke
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 45,
-		carob_effort = 0
+		carob_completion = 45
 	)
 
 	f1 <- ff[basename(ff) == "MaizeAgronomy.dta"]
@@ -459,5 +457,5 @@ The objectives of this study are: (1) current maize growing practices, (2) marke
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

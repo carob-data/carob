@@ -1,29 +1,28 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Source GPS columns are blank; municipality centroids assigned (geo_from_source = FALSE).
-# Production in doko/bhari/bora lacks kg equivalents and was omitted from yield.
-# Tiny areas push some seed_rate and yield values above typical bounds; kept as reported.
-
-## NOTES
-# Gender and household seed security survey of maize and wheat in Mandan Deupur and Panchpokhari Thangpal (Oct-Nov 2021).
-# Area converted from ropani to ha (1 ropani = 508.74 m2). Seed quantities are kg; germination is percent.
-# Maize production: muri=63 kg and pathi=3.15 kg; wheat: muri=68 kg and pathi=3.4 kg (Nepal grain volumes).
-# Variety, seed_source, and germination taken from the R1/R2 block whose selected crop matches the crop row.
-# Livestock herd counts stored in long format. Admin follows GADM 4.1 (adm1=Central, adm2=Bagmati).
-
-## NOT PROCESSED
-# Seed-quality/gender perception Likert items, diet recall, agro-biodiversity flags, and free-text comments.
-# Variety B/C names, agrovet travel time (hours not km), abandoned land area, and questionnaire PDF.
-
-
 carob_script <- function(path) {
 
 "
 Gender and Household Seed Security in Nepal
 
 The study of women's involvement and responsibilities within seed systems in Nepal is scarce, despite the widely held belief that women possess extensive knowledge regarding seed selection and preservation, especially concerning maize and wheat, which are vital staple grains in remote mountain communities. Women play various crucial roles in maize and wheat farming, yet major decisions regarding crops management, such as variety selection, are predominantly made by men.
+"
+
+issues <- "
+	Source GPS columns are blank; municipality centroids assigned (geo_from_source = FALSE).
+	Production in doko/bhari/bora lacks kg equivalents and was omitted from yield.
+	Tiny areas push some seed_rate and yield values above typical bounds; kept as reported.
+"
+
+notes <- "
+	Gender and household seed security survey of maize and wheat in Mandan Deupur and Panchpokhari Thangpal (Oct-Nov 2021).
+	Area converted from ropani to ha (1 ropani = 508.74 m2). Seed quantities are kg; germination is percent.
+	Maize production: muri=63 kg and pathi=3.15 kg; wheat: muri=68 kg and pathi=3.4 kg (Nepal grain volumes).
+	Variety, seed_source, and germination taken from the R1/R2 block whose selected crop matches the crop row.
+	Livestock herd counts stored in long format. Admin follows GADM 4.1 (adm1=Central, adm2=Bagmati).
+	Not processed: Seed-quality/gender perception Likert items, diet recall, agro-biodiversity flags, and free-text comments.
+	Not processed: Variety B/C names, agrovet travel time (hours not km), abandoned land area, and questionnaire PDF.
 "
 
 	uri <- "hdl:11529/10549067"
@@ -41,8 +40,7 @@ The study of women's involvement and responsibilities within seed systems in Nep
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 55,
-		carob_effort = 0
+		carob_completion = 55
 	)
 
 	f <- ff[basename(ff) == "Seed Security Nepal.xlsx"]
@@ -189,5 +187,5 @@ The study of women's involvement and responsibilities within seed systems in Nep
 	)
 	dlong <- dlong[!is.na(dlong$heads) & dlong$heads > 0 & dlong$hhid %in% d$hhid, ]
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

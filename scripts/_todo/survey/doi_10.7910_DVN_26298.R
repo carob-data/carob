@@ -1,41 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# IRRI farm survey of 60 rice farmers in the Upper Pampanga River Irrigation System (UPRIIS), Nueva Ecija, Philippines, dry season 2000.
-# Files are Lotus WK1 exports with multi-row headers; the row with the variable codes (first cell "COUNTRY") is used as header.
-# Records are household x parcel (HHCODE 1xx/2xx/3xx = upper/middle/lower part of the system, coding guide in the .doc).
-# Production (PRODN.XLS, kg) is reported per disposal lot, so lots are summed by household x parcel; crop_price is the quantity-weighted mean price (PHP/kg).
-# yield = production / AREAPLT (PARCPLOT.XLS, area planted, ha).
-# Seed (QSEEDTP, kg) divided by AREAPLT to get seed_rate.
-# Method codes: TPR transplanted, DDS dry direct seeded, WDS wet direct seeded; mixed codes (TPR/DDS etc.) kept as "transplanting;direct seeding".
-# Water source codes from the coding guide: 1 canal gravity, 2 canal pumping, 3 shallow tubewell pumping, 4 river/creek pumping, 5 others.
-# Household head age, years of education, household size and total cultivated area from DEMOG.xlsx.
-
-## ISSUES
-# Area basis of yield is uncertain: AREAPLT in PARCPLOT often equals the total cultivated area of the farm (DEMOG TCULAREA) and differs from the parcel area in FARMCHAR (e.g. HH 102: 15.1 vs 3 ha; HH 114: 5 vs 0.5 ha). Yields range 521-8521 kg/ha. Check which area the production refers to.
-# Fertilizer (CHEMFERT.XLS) is mostly in bags; bag mass is not documented, so N/P/K are not computed. BRAND holds grades (14-14-14, 16-20, 18-46, 0-0-60, ...) and foliar products (CropGiant, Agruel, Wocosim, in liters). Only fertilizer_type is set; human must decide bag mass and add nutrient totals. Application timing (DAT/DAS/DAB) is not processed.
-# fertilizer_type values "16-20-0", "0-17-0", "17-0-0", "20-0-0", "CropGiant", "Agruel", "Wocosim" are kept as given (not in vocabulary).
-# No coordinates. Locations: province Nueva Ecija (adm1), municipalities Talavera, Sto. Domingo, Muñoz (GADM "Science City of Muñoz"), San Jose (adm2), sitio/barangay names in location. HH 318 has no village. Human must georeference.
-# Planting/establishment dates (CEDATE) are empty; planting_date not set. Season is DS 2000 (one CROPESTA row says 2001).
-# Not mapped: H2OSKED1/2 (irrigation event schedules), IRRIG fees and water delivery, land preparation files (LP*), HANDWEED, HERB, INS, MOLL, RODENT, PESTCTRL, HAULDRCL, LABORUSE, INCOME, OTNUTINP, FARMCHAR (tenure codes undocumented, wet season variety and non-rice crops), labour columns in all files.
-# write_files: missing longitude/latitude/geo_from_source; invalid fertilizer_type terms listed above; NA yield for HH 210 (no AREAPLT in PARCPLOT; FARMCHAR gives 1.06 ha); new variables.
-
 ## NEW VARIABLES
 # field_position_: location of the farm along the lateral (Upper, Middle, Lower)
 # distance_lateral_: distance of the parcel from the irrigation lateral (m)
-
-
-
-## NOT PROCESSED
-# H2OSKED2.XLS: not read. sheet PRODN: H2OSKED2.WK1 (CONTINUATION...), ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
-# LPDIKEREPAIR.xls: not read. sheet LPPLOW: LPPLOW.WK1 Land Preparation (Cleaning and Repair of Dikes), ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
-# LPDUKIT.XLS: not read. sheet LPPLOW: LPPLOW.WK1 Land Preparation (Dukit), ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
-# LPHARROW.XLS: not read. sheet LPHARROW: LPHARROW.WK1 Land Preparation (Harrowing), ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
-# LPLEVEL.XLS: not read. sheet LPLEVEL: LPLEVEL.WK1 Land Preparation (Levelling), ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
-# LPPLOW.XLS: not read. sheet LPPLOW: LPPLOW.WK1 Land Preparation (Plowing), ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
-# LPROTAV.XLS: not read. sheet LPROTAV: LPROTAV.WK1 Land Preparation (Rotavating), ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
-# Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, The Effects of Pumping on Water Use and Profitability in dry season rice:  A case study in Upper Pampanga River Irrigation System (UPRIIS), Philippines. Observation records are missing from d until this file is standardized.
 
 carob_script <- function(path) {
 
@@ -43,6 +11,36 @@ carob_script <- function(path) {
 The Effects of Pumping on Water Use and Profitability in dry season rice:  A case study in Upper Pampanga River Irrigation System (UPRIIS), Philippines
 
 To compare economic performance of rice production and water management practices of farmers in different water delivery systems in UPRIIS.
+"
+
+issues <- "
+	Area basis of yield is uncertain: AREAPLT in PARCPLOT often equals the total cultivated area of the farm (DEMOG TCULAREA) and differs from the parcel area in FARMCHAR (e.g. HH 102: 15.1 vs 3 ha; HH 114: 5 vs 0.5 ha). Yields range 521-8521 kg/ha. Check which area the production refers to.
+	Fertilizer (CHEMFERT.XLS) is mostly in bags; bag mass is not documented, so N/P/K are not computed. BRAND holds grades (14-14-14, 16-20, 18-46, 0-0-60, ...) and foliar products (CropGiant, Agruel, Wocosim, in liters). Only fertilizer_type is set; human must decide bag mass and add nutrient totals. Application timing (DAT/DAS/DAB) is not processed.
+	fertilizer_type values \"16-20-0\", \"0-17-0\", \"17-0-0\", \"20-0-0\", \"CropGiant\", \"Agruel\", \"Wocosim\" are kept as given (not in vocabulary).
+	No coordinates. Locations: province Nueva Ecija (adm1), municipalities Talavera, Sto. Domingo, Muñoz (GADM \"Science City of Muñoz\"), San Jose (adm2), sitio/barangay names in location. HH 318 has no village. Human must georeference.
+	Planting/establishment dates (CEDATE) are empty; planting_date not set. Season is DS 2000 (one CROPESTA row says 2001).
+	Not mapped: H2OSKED1/2 (irrigation event schedules), IRRIG fees and water delivery, land preparation files (LP*), HANDWEED, HERB, INS, MOLL, RODENT, PESTCTRL, HAULDRCL, LABORUSE, INCOME, OTNUTINP, FARMCHAR (tenure codes undocumented, wet season variety and non-rice crops), labour columns in all files.
+	write_files: missing longitude/latitude/geo_from_source; invalid fertilizer_type terms listed above; NA yield for HH 210 (no AREAPLT in PARCPLOT; FARMCHAR gives 1.06 ha); new variables.
+"
+
+notes <- "
+	IRRI farm survey of 60 rice farmers in the Upper Pampanga River Irrigation System (UPRIIS), Nueva Ecija, Philippines, dry season 2000.
+	Files are Lotus WK1 exports with multi-row headers; the row with the variable codes (first cell \"COUNTRY\") is used as header.
+	Records are household x parcel (HHCODE 1xx/2xx/3xx = upper/middle/lower part of the system, coding guide in the .doc).
+	Production (PRODN.XLS, kg) is reported per disposal lot, so lots are summed by household x parcel; crop_price is the quantity-weighted mean price (PHP/kg).
+	yield = production / AREAPLT (PARCPLOT.XLS, area planted, ha).
+	Seed (QSEEDTP, kg) divided by AREAPLT to get seed_rate.
+	Method codes: TPR transplanted, DDS dry direct seeded, WDS wet direct seeded; mixed codes (TPR/DDS etc.) kept as \"transplanting;direct seeding\".
+	Water source codes from the coding guide: 1 canal gravity, 2 canal pumping, 3 shallow tubewell pumping, 4 river/creek pumping, 5 others.
+	Household head age, years of education, household size and total cultivated area from DEMOG.xlsx.
+	Not processed: H2OSKED2.XLS: not read. sheet PRODN: H2OSKED2.WK1 (CONTINUATION...), ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
+	Not processed: LPDIKEREPAIR.xls: not read. sheet LPPLOW: LPPLOW.WK1 Land Preparation (Cleaning and Repair of Dikes), ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
+	Not processed: LPDUKIT.XLS: not read. sheet LPPLOW: LPPLOW.WK1 Land Preparation (Dukit), ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
+	Not processed: LPHARROW.XLS: not read. sheet LPHARROW: LPHARROW.WK1 Land Preparation (Harrowing), ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
+	Not processed: LPLEVEL.XLS: not read. sheet LPLEVEL: LPLEVEL.WK1 Land Preparation (Levelling), ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
+	Not processed: LPPLOW.XLS: not read. sheet LPPLOW: LPPLOW.WK1 Land Preparation (Plowing), ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
+	Not processed: LPROTAV.XLS: not read. sheet LPROTAV: LPROTAV.WK1 Land Preparation (Rotavating), ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
+	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, The Effects of Pumping on Water Use and Profitability in dry season rice:  A case study in Upper Pampanga River Irrigation System (UPRIIS), Philippines. Observation records are missing from d until this file is standardized.
 "
 
 	uri <- "doi:10.7910/DVN/26298"
@@ -57,12 +55,10 @@ To compare economic performance of rice production and water management practice
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
-		carob_completion = 35,
-		carob_effort = 0
+		carob_completion = 35
 	)
 
 	read_wk1 <- function(name) {
@@ -156,5 +152,5 @@ To compare economic performance of rice production and water management practice
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

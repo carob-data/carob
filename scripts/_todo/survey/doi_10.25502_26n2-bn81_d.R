@@ -1,32 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# BATN baseline needs assessment, Oke-Ogun, Oyo State, Nigeria (n = 352 households).
-# Questionnaire PDF maps C* = cassava, M* = maize, N* = needs; Community/Village (Comm) is empty.
-# Split into cassava and maize rows; households with both crops share hhid (N37 yes = intercrop).
-# Lat/Long columns are swapped relative to hemisphere letters (Lat holds E, Long holds N).
-# Cassava C35 and preferred N27 are tons/ha (median 15-20); maize M29 is bags/plot with M03 plot size.
-# Fertilizer bag assumed 50 kg (Nigeria standard); C27/M13 are bags per plot divided by plot area.
-# LGA names title-cased to GADM (ATISBO -> Atisbo). One unparsed longitude uses LGA centroid.
-
-## ISSUES
-# C35 unit (tons/ha) inferred from magnitude and preferred-yield N27; questionnaire asks units of roots/plot.
-# Fertilizer bag weight (50 kg) assumed; product grades NPK20-20-10 and NPK20-10-10 kept as NPK.
-# Some GPS strings are OCR-corrupted (e.g. E003 431'); 22 Itesiwaju points fall in Akinyele GADM.
-# Comm (village) is empty; location left NA. N* preference columns are not mapped.
-# No publication DOI in the deposit.
-
 ## NEW VARIABLES
 # weeding_dap: days after planting of first weeding (C25/M11); checked weeding_dates, herbicide_timing.
-
-## NOT PROCESSED
-# Needs-assessment preference block N01-N36 and N39-N41 (desired farm size, preferred methods).
-# Cassava C36a/b sale/use shares, C37-C41 market form/buyers/stem sales; maize M30-M36 market.
-# Chemical application charges C33/M23 (currency/plot, not /ha).
-# Maize storage chemical M27 and insecticide age M21 (product names, not active ingredients).
-# Empty Comm/Name columns and QID. Other Mcrop species without cassava/maize detail blocks.
-
 
 carob_script <- function(path) {
 
@@ -34,6 +10,29 @@ carob_script <- function(path) {
 Baseline and Needs Assessment of BATN Farmers
 
 British America Tobacco Nigeria Limited (BATNL) wish to mitigate their former leaf farmers from hardship and ensure a thriving and sustainable future for them. A letter from BATNL to IITA presented BATNL’s intention for 365 farmers in Oke-Ogun area of Oyo State. The plan is to support the farmers develop profitable and sustainable cassava/maize intercrop business without recourse to BAT.
+"
+
+issues <- "
+	C35 unit (tons/ha) inferred from magnitude and preferred-yield N27; questionnaire asks units of roots/plot.
+	Fertilizer bag weight (50 kg) assumed; product grades NPK20-20-10 and NPK20-10-10 kept as NPK.
+	Some GPS strings are OCR-corrupted (e.g. E003 431'); 22 Itesiwaju points fall in Akinyele GADM.
+	Comm (village) is empty; location left NA. N* preference columns are not mapped.
+	No publication DOI in the deposit.
+"
+
+notes <- "
+	BATN baseline needs assessment, Oke-Ogun, Oyo State, Nigeria (n = 352 households).
+	Questionnaire PDF maps C* = cassava, M* = maize, N* = needs; Community/Village (Comm) is empty.
+	Split into cassava and maize rows; households with both crops share hhid (N37 yes = intercrop).
+	Lat/Long columns are swapped relative to hemisphere letters (Lat holds E, Long holds N).
+	Cassava C35 and preferred N27 are tons/ha (median 15-20); maize M29 is bags/plot with M03 plot size.
+	Fertilizer bag assumed 50 kg (Nigeria standard); C27/M13 are bags per plot divided by plot area.
+	LGA names title-cased to GADM (ATISBO -> Atisbo). One unparsed longitude uses LGA centroid.
+	Not processed: Needs-assessment preference block N01-N36 and N39-N41 (desired farm size, preferred methods).
+	Not processed: Cassava C36a/b sale/use shares, C37-C41 market form/buyers/stem sales; maize M30-M36 market.
+	Not processed: Chemical application charges C33/M23 (currency/plot, not /ha).
+	Not processed: Maize storage chemical M27 and insecticide age M21 (product names, not active ingredients).
+	Not processed: Empty Comm/Name columns and QID. Other Mcrop species without cassava/maize detail blocks.
 "
 
 	uri <- "doi:10.25502/26n2-bn81/d"
@@ -51,8 +50,7 @@ British America Tobacco Nigeria Limited (BATNL) wish to mitigate their former le
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 55,
-		carob_effort = 0
+		carob_completion = 55
 	)
 
 	f <- ff[basename(ff) == "batn-baseline-needs-assess-data-all-excel.csv"]
@@ -347,5 +345,5 @@ British America Tobacco Nigeria Limited (BATNL) wish to mitigate their former le
 	d$is_survey <- TRUE
 	d$trial_id <- as.character(seq_len(nrow(d)))
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

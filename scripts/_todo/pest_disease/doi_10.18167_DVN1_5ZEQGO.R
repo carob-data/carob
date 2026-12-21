@@ -1,13 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Standardized Facteurs soil/climate/altitude rows are unit-variance z-scores; physical units unrecoverable.
-# Title spans 1988-1992 but Date_obs only has three 1990 dates (Jun/Aug/Oct).
-# Floristique has 155 EPPO codes (description says 157); no species-name lookup in the workbook.
-# Fumure NPK grade unknown; elemental N/P/K only recoverable for 0-fumure and urea-only plots.
-# Locality coordinates are commune/town centers (geo_from_source=FALSE); author should verify.
-
 ## NEW VARIABLES
 # earthing_up: earthing-up / ridging practice (none, manual, mechanical)
 # bare_soil: bare soil cover class (<10%, 10-25%, 25-50%, 50-75%, >75%)
@@ -17,25 +10,29 @@
 ## NEW VALUES
 # herbicide_product: dipropetryn (with metolachlor)
 
-## MISSING
-# yield, yield_moisture, yield_part, planting_date, harvest_date (weed survey; not collected)
-
-## NOTES
-# 540 phytoecological weed surveys in Northern Cameroon cotton rotation (cotton, maize, sorghum, groundnut).
-# 1-9 abundance scores converted to % cover per DOC; species remain as EPPO/Bayer codes in long.
-
-## NOT PROCESSED
-# Standardized numeric Facteurs rows (Altitude, Prof sol, pH, MO, texture fractions, Pluvio, Date semis).
-# Climat and Epoque_obs (redundant with Date_obs).
-# Meta donnees, Facteurs origine, and FLO/FAC/PA-FLO .txt exports (duplicates).
-
-
 carob_script <- function(path) {
 
 "
 Weed survey in cotton rotation in Northern Cameroon (1988-1992)
 
 Characterization of weed communities in cotton rotation (cotton, maiz, sorghum, groundnut) in Northern Cameroon, within the framework of the Projet FAC Regional Malherbologie Garoua Cameroun. Phytoecological study in abundance scale 1-5 transformed to scale 1-9. This dataset covers 540 surveys of plants and environmental factors for 157 weed species.
+"
+
+issues <- "
+	Standardized Facteurs soil/climate/altitude rows are unit-variance z-scores; physical units unrecoverable.
+	Title spans 1988-1992 but Date_obs only has three 1990 dates (Jun/Aug/Oct).
+	Floristique has 155 EPPO codes (description says 157); no species-name lookup in the workbook.
+	Fumure NPK grade unknown; elemental N/P/K only recoverable for 0-fumure and urea-only plots.
+	Locality coordinates are commune/town centers (geo_from_source=FALSE); author should verify.
+"
+
+notes <- "
+	Missing: yield, yield_moisture, yield_part, planting_date, harvest_date (weed survey; not collected)
+	540 phytoecological weed surveys in Northern Cameroon cotton rotation (cotton, maize, sorghum, groundnut).
+	1-9 abundance scores converted to % cover per DOC; species remain as EPPO/Bayer codes in long.
+	Not processed: Standardized numeric Facteurs rows (Altitude, Prof sol, pH, MO, texture fractions, Pluvio, Date semis).
+	Not processed: Climat and Epoque_obs (redundant with Date_obs).
+	Not processed: Meta donnees, Facteurs origine, and FLO/FAC/PA-FLO .txt exports (duplicates).
 "
 
 	uri <- "doi:10.18167/DVN1/5ZEQGO"
@@ -50,12 +47,10 @@ Characterization of weed communities in cotton rotation (cotton, maiz, sorghum, 
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "weed_species;weed_species_cover",
-		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 70,
-		carob_effort = 0
+		carob_completion = 70
 	)
 
 	f <- ff[basename(ff) == "CAM-LEB-1990-DIV-AD.xlsx"]
@@ -191,5 +186,5 @@ Characterization of weed communities in cotton rotation (cotton, maiz, sorghum, 
 		weed_species_cover = cover[as.integer(score[j])]
 	)
 
-	carobiner::write_files(path, meta, d, long = long)
+	carobiner::write_files(path, meta, d, long = long, issues = issues, notes = notes)
 }

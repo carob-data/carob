@@ -1,29 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Household-head characteristics are from the household module matched by survey household ID.
-# IRRI survey of rural socio-economic conditions in 4 villages in China (Zhejiang, Hunan and Jiangxi provinces), 1994-95. Single workbook CHINA95(060624).xls with one sheet per module; codes from "Coding Manual 1994-95.doc".
-# Three cropping seasons: late 1994, early 1995, middle 1995 (season_label_). Rice types: japonica, indica, hybrid (rice_type_).
-# Two record types are combined in d (record_type_):
-#  "parcel": LANDU, one row per parcel x season with a crop: parcel area, crop and production (kg), soil quality, irrigation.
-#  "household": AGPRAC/LABOR/PROD sheets, one row per household x season: area, crop, crop establishment, operations, fertilizer quantities, costs, production (kg), price, losses.
-#  The household sheets of a season are joined by row when they have the same households in the same order, else by village and household number.
-# Area unit is not given in the manual; it is mu (1/15 ha): parcel and household rice yields are then ~420 kg/mu (6.2 t/ha), in hectares they would be 0.4 t/ha.
-# Costs are in Yuan (CNY) and converted to per ha.
-
-## ISSUES
-# No coordinates. 4 villages (Fangquan, Xieleqiao, Changjiang, Fuxia), but which village is in which province (Zhejiang, Hunan, Jiangxi) is not given. Need georeferencing.
-# Area unit (mu) inferred from yields, not documented.
-# Fertilizer quantities ("nitrogen/phosphate/potash fertilizer use (kg)") are product amounts of unknown type, so no N/P/K rates: kept as product kg/ha (new variables).
-# Very high yields on very small parcels (e.g. vegetables up to 300 t/ha, groundnut 12.8 t/ha): area or production recording errors, not removed.
-# Seed quantity has no unit in the manual: kept as seed_quantity_ (per ha).
-# Planting and harvest times are Excel date serials with wrong years (1996, 1998) or mmdd numbers; not mapped. harvest_date is only the year of the season.
-# Seasons (late, early, middle) not mapped to season vocabulary (season NA).
-# Crop codes 10 (cash crop) and 11 (others) have no crop name (crop NA); a few non-numeric crop entries in LANDU (e.g. "11,9", "M", "rice", "single") set to NA.
-# Labour (man-days) only given for plowing, crop establishment, weeding and irrigation: not mapped.
-# Unmapped: BASIC (members), REMIT, ASSETS, INCLHG (livestock/homestead income), CFEEDS, TIMEH, LSPROB, MKTG, INCNF, BORROW, DAILYEX, MAJOREX, CHANGE, INCOME.
-
 ## NEW VARIABLES
 # record_type_: "parcel" (LANDU) or "household" (AGPRAC/LABOR/PROD sheets)
 # season_label_: late 1994, early 1995, middle 1995
@@ -38,17 +15,35 @@
 # seed_quantity_: quantity of seed used per ha (unit not given)
 # production_status_: "on or above average yield" or "below average yield"
 
-
-
-## NOT PROCESSED
-# Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Survey for Assessment of Rural Socio-Economic Conditions in China. Observation records are missing from d until this file is standardized.
-
 carob_script <- function(path) {
 
 "
 Survey for Assessment of Rural Socio-Economic Conditions in China (1994 - 1995)
 
 To examine and analyze the growth of rice production, economic inefficiency, as well as yield gaps caused by inefficiently using existing resources and technology in China
+"
+
+issues <- "
+	No coordinates. 4 villages (Fangquan, Xieleqiao, Changjiang, Fuxia), but which village is in which province (Zhejiang, Hunan, Jiangxi) is not given. Need georeferencing.
+	Area unit (mu) inferred from yields, not documented.
+	Fertilizer quantities (\"nitrogen/phosphate/potash fertilizer use (kg)\") are product amounts of unknown type, so no N/P/K rates: kept as product kg/ha (new variables).
+	Very high yields on very small parcels (e.g. vegetables up to 300 t/ha, groundnut 12.8 t/ha): area or production recording errors, not removed.
+	Seed quantity has no unit in the manual: kept as seed_quantity_ (per ha).
+	Planting and harvest times are Excel date serials with wrong years (1996, 1998) or mmdd numbers; not mapped. harvest_date is only the year of the season.
+	Seasons (late, early, middle) not mapped to season vocabulary (season NA).
+	Crop codes 10 (cash crop) and 11 (others) have no crop name (crop NA); a few non-numeric crop entries in LANDU (e.g. \"11,9\", \"M\", \"rice\", \"single\") set to NA.
+	Labour (man-days) only given for plowing, crop establishment, weeding and irrigation: not mapped.
+	Unmapped: BASIC (members), REMIT, ASSETS, INCLHG (livestock/homestead income), CFEEDS, TIMEH, LSPROB, MKTG, INCNF, BORROW, DAILYEX, MAJOREX, CHANGE, INCOME.
+"
+
+notes <- "
+	Household-head characteristics are from the household module matched by survey household ID.
+	IRRI survey of rural socio-economic conditions in 4 villages in China (Zhejiang, Hunan and Jiangxi provinces), 1994-95. Single workbook CHINA95(060624).xls with one sheet per module; codes from \"Coding Manual 1994-95.doc\".
+	Three cropping seasons: late 1994, early 1995, middle 1995 (season_label_). Rice types: japonica, indica, hybrid (rice_type_).
+	Two record types are combined in d (record_type_): \"parcel\": LANDU, one row per parcel x season with a crop: parcel area, crop and production (kg), soil quality, irrigation. \"household\": AGPRAC/LABOR/PROD sheets, one row per household x season: area, crop, crop establishment, operations, fertilizer quantities, costs, production (kg), price, losses. The household sheets of a season are joined by row when they have the same households in the same order, else by village and household number.
+	Area unit is not given in the manual; it is mu (1/15 ha): parcel and household rice yields are then ~420 kg/mu (6.2 t/ha), in hectares they would be 0.4 t/ha.
+	Costs are in Yuan (CNY) and converted to per ha.
+	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Survey for Assessment of Rural Socio-Economic Conditions in China. Observation records are missing from d until this file is standardized.
 "
 
 	uri <- "doi:10.7910/DVN/26631"
@@ -63,12 +58,10 @@ To examine and analyze the growth of rice production, economic inefficiency, as 
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
-		carob_completion = 40,
-		carob_effort = 0
+		carob_completion = 40
 	)
 
 	f <- ff[basename(ff) == "CHINA95(060624).xls"]
@@ -217,5 +210,5 @@ To examine and analyze the growth of rice production, economic inefficiency, as 
 	dHh <- dHh[!repeated, ]
 	d <- merge(d, dHh, by="hhid", all.x=TRUE, sort=FALSE)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

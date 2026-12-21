@@ -21,17 +21,15 @@ Crop-News: Experimenting intercropping Sorghum sp., cowpea and native evergreen 
 Intercropping sorghum sp., cowpea and native evergreen woody shrub was tested during this period, using 2 soil tillage methods : Zai vs No-tillage, and 4 shrub densities (0, low, medium and high).
 "
 
-	notes <- "
+notes <- "
 	Crop-News agroforestry trial (2018-2022) at CREAF/INERA Kamboinsé, Burkina Faso: sorghum, cowpea, and Piliostigma sp. under zaï vs no-till and 4 shrub densities.
 	Assigned CREAF/INERA Kamboinsé station coordinates (12.4467, -1.5625; geo_from_source = FALSE, geo_uncertainty = 2000 m).
 	No mineral fertilizer applied (0 kg/ha); plots received sorghum straw and coppiced shrub mulch (OM_used = TRUE); plot 26 is hors bloc (rep = NA).
 	Rendement-niebe_2018-2022.xlsx swaps column order between 2018-2019 and 2020-2022; columns are matched by row-2 headers.
 	Per-coppicing shrub dry biomass and dates are stored in long linked by record_id; daily Kamboinsé weather passed via wth.
-	MISSING
-	Exact numeric shrub densities (plants/ha); yield_moisture for sorghum and cowpea; cowpea 2018 harvest_date; single harvest_date for multi-coppiced shrub.
-	NOT PROCESSED
-	Crop-Shrub-Operations_2018-2022.xlsx (Fertilization sheet): trial-wide mulch averages (plot-specific biomass is in d).
-	Climat_Daily_2018-2022.xlsx: calculated Tmoy; French .txt documentation files.
+	Missing: Exact numeric shrub densities (plants/ha); yield_moisture for sorghum and cowpea; cowpea 2018 harvest_date; single harvest_date for multi-coppiced shrub.
+	Not processed: Crop-Shrub-Operations_2018-2022.xlsx (Fertilization sheet): trial-wide mulch averages (plot-specific biomass is in d).
+	Not processed: Climat_Daily_2018-2022.xlsx: calculated Tmoy; French .txt documentation files.
 "
 
 	uri <- "doi:10.18167/DVN1/MB93LU"
@@ -49,8 +47,7 @@ Intercropping sorghum sp., cowpea and native evergreen woody shrub was tested du
 		carob_LLM = "Gemini 4 Neon",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	excel_date <- function(x) {

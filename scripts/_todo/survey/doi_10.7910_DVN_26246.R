@@ -1,19 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# 325 cost-and-return records for 128 households. RECNO identifies the household.
-# Codes and units follow the Costs & Return and Household variables sheets of the XLS codebook.
-# All six locations use approximate barangay points from PhilAtlas.
-# Project details.xlsx cites the companion conference paper. A full text was not located.
-
-## ISSUES
-# Metadata gives collection in 2005–2006. Project details labels both cropping seasons 2005.
-# Verify barangay coordinate uncertainty against survey parcel locations if available.
-
-## MISSING
-# Planting and harvest dates, yield moisture, and fertilizer nutrient rates are unavailable.
-
 ## NEW VARIABLES
 # fungicide_molluscicide_cost: combined product cost (PHP/ha)
 # fungicide_molluscicide_app_cost: combined hired application cost (PHP/ha)
@@ -22,21 +9,31 @@
 # threshing_labour_cost: hired threshing labour cost (PHP/ha)
 # household_workers: workers in the household (count)
 
-## NOT PROCESSED
-# Pesticide amounts, unit prices and timings have mixed units or ambiguous compound entries.
-# Grain disposal quantities lack units in the codebook.
-# Remaining operation-specific labour, food and fuel are separate budget components.
-# Household income components and other household variables without standardized equivalents.
-# Household information (roster), Farmer's perception and hybrid seed availability are separate survey modules.
-# Utilization.xlsx has parcel records without a parcel key in costs and return.xlsx.
-
-
 carob_script <- function(path) {
 
 "
 Socio-Economic Evaluation of Hybrid Rice Cultivation in the Philippines
 
 To estimate yield and profitability of gains in the cultivation of hybrids compared to inbreds.
+"
+
+issues <- "
+	Metadata gives collection in 2005–2006. Project details labels both cropping seasons 2005.
+	Verify barangay coordinate uncertainty against survey parcel locations if available.
+"
+
+notes <- "
+	325 cost-and-return records for 128 households. RECNO identifies the household.
+	Codes and units follow the Costs & Return and Household variables sheets of the XLS codebook.
+	All six locations use approximate barangay points from PhilAtlas.
+	Project details.xlsx cites the companion conference paper. A full text was not located.
+	Missing: Planting and harvest dates, yield moisture, and fertilizer nutrient rates are unavailable.
+	Not processed: Pesticide amounts, unit prices and timings have mixed units or ambiguous compound entries.
+	Not processed: Grain disposal quantities lack units in the codebook.
+	Not processed: Remaining operation-specific labour, food and fuel are separate budget components.
+	Not processed: Household income components and other household variables without standardized equivalents.
+	Not processed: Household information (roster), Farmer's perception and hybrid seed availability are separate survey modules.
+	Not processed: Utilization.xlsx has parcel records without a parcel key in costs and return.xlsx.
 "
 
 	uri <- "doi:10.7910/DVN/26246"
@@ -51,12 +48,10 @@ To estimate yield and profitability of gains in the cultivation of hybrids compa
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield;crop_price",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
-		carob_completion = 65,
-		carob_effort = 0
+		carob_completion = 65
 	)
 
 	f1 <- ff[basename(ff) == "costs and return.xlsx"]
@@ -149,5 +144,5 @@ To estimate yield and profitability of gains in the cultivation of hybrids compa
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

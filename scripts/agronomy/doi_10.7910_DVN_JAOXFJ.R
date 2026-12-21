@@ -1,12 +1,20 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
    
 "Small land holdings are among the main constraints for smallholders to produce enough food and feed to meet household demands. During the main cropping season, when all the land is covered by stable crops, feed is critically in short supply. Africa RISING’s diagnostic surveys showed that during such times weeds growing with faba bean crop are used as important feed resource by farmers in Ethiopia. Farmers leave the weed to grow with the faba bean until a certain stage, which is against the recommended agronomic practice through the extension system. A series of experiments were conducted to explore the rationale behind farmers preference, involving three faba bean production practices: 1) the traditional management practice (where weeds are used as forage), 2) improved practice (where weeds are frequently removed from faba bean plots) and 3) intercropping faba bean with fodder oat. The dataset contains the grain yield, straw yield, forage yield and gross income from the different practices and faba bean varieties in the Lemo district of Africa RISING site."
   
 issues <- "
-	Lemo latitude was a hard-coded 5.43 N and was removed; the woreda is in Hadiya and the file has no coordinates.
-	DAP at 100 kg/ha is not in the data file, so fertilizer rates were not written.
+	DAP at 100 kg/ha is mentioned in project documentation but not in the data file, so fertilizer rates were not written.
+	crop_price is derived as Gross Return (ETB/ha) / Grain Yield (kg/ha), which includes straw and forage returns on rows with non-zero forage yield.
+"
+
+notes <- "
+	Lemo (Limu) woreda, Hadiya zone geocoded from GADM 4.1 adm3 centroid (7.5336 N, 37.8478 E, uncertainty 18,146 m).
+	High faba bean yields (up to 8,719 kg/ha) are consistent with Gross Return in data.xlsx and kept as reported.
+	yield_part set to \"seed\" for faba bean and \"aboveground biomass\" for fodder oats.
+	harvest_date, yield_moisture, and irrigated are not reported in the dataset.
 "
 
    uri <- "doi:10.7910/DVN/JAOXFJ"
@@ -42,6 +50,7 @@ issues <- "
       weed_biomass = r1$`Forage Yield (t/ha)` * 1000,
       crop_price= r1$`Gross Return (ETB/ha)`,
       crop="faba bean",
+      yield_part="seed",
       currency= "ETB",
       intercrops= ifelse(r1$`Management practice` == "Intercropped", "oats", "none"),
       weeding_times= 2L,
@@ -58,6 +67,7 @@ issues <- "
       farmer_gender= r2$`Gender of HH`,
       fwy_total = r2$`Forage Yield (t/ha)` * 1000,
       crop="oats",
+      yield_part="aboveground biomass",
       intercrops= "faba bean",
       weeding_times= 2L,
       weeding_done= TRUE 
@@ -71,6 +81,8 @@ issues <- "
       farmer_gender= r3$`Gender of HH`,
       variety= r3$`Faba bean Variety`,
       crop= "faba bean",
+      yield_part= "seed",
+      intercrops= "none",
       yield= r3$`Grain Yield (t/ha)` * 1000,
       fwy_residue= r3$`Straw Yield (t/ha)` * 1000,
       weed_biomass = r3$`Forage Yield (t/ha)` * 1000,
@@ -82,23 +94,23 @@ issues <- "
    d3$crop_price <- d3$crop_price/d3$yield ### ETB/kg 
    
    d <- carobiner::bindr(d1, d2, d3)
-   d$country= "Ethiopia"
+   d$country <- "Ethiopia"
+   d$adm1 <- "Southern Nations, Nationalities"
+   d$adm2 <- "Hadiya"
+   d$adm3 <- "Limu"
    d$location <- "Lemo"
    d$trial_id <- d$planting_date
    d$row_spacing <- 40
    d$on_farm <- TRUE
    d$is_survey <- FALSE
    d$inoculated <- FALSE
-   d$irrigated <- NA
-   d$yield_part <- "grain"
-   d$latitude <- NA_real_
-   d$longitude <- 37.8433
+   d$latitude <- 7.5336
+   d$longitude <- 37.8478
+   d$geo_uncertainty <- 18146
+   d$geo_source <- "GADM 4.1, adm3"
    d$geo_from_source <- FALSE
 
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
-
-   carobiner::write_files (path, meta, d, issues=issues)
+   carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 
 

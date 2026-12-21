@@ -17,9 +17,10 @@ issues <- "
 
 notes <- "
 	FertiSiteAnnee reports nitrogen only; blanket TSP, KCl, and manure were omitted.
-
-	NOT PROCESSED
-	Intervention.txt, PyriFoliaire.txt, and PyriPaniculaire.txt.
+	Converted leaf Cu, Mn, Zn, B, N-NH4, N-NO3 (mg/kg -> mg/g by /1000) and mixed leaf Na (% * 10 vs ppm / 1000 for values > 1).
+	Deduplicated records with unique().
+	Missing: yield_moisture (not reported).
+	Not processed: Intervention.txt, PyriFoliaire.txt, and PyriPaniculaire.txt.
 "
 
 	uri <- "doi:10.18167/DVN1/Y5HADO"
@@ -147,21 +148,23 @@ notes <- "
 	)
 		
 		#### leaf nutrient content
+	na_raw <- as.numeric(r4$Na)
 	d4 <- data.frame(
 		id_parc = as.character(r4$IDParc),
-		leaf_N = as.numeric(r4$N)*10, ## % to mg/g
-		leaf_P = as.numeric(r4$P)*10,
-		leaf_K = as.numeric(r4$K)*10,
-		leaf_Ca = as.numeric(r4$Ca)*10,
-		leaf_Mg = as.numeric(r4$Mg)*10,
-		leaf_Na = as.numeric(r4$Na)*10,
-		leaf_S = as.numeric(r4$S)*10,
-		leaf_Cu = as.numeric(r4$Cu),
-		leaf_Mn = as.numeric(r4$Mn)/100,
-		leaf_Zn = as.numeric(r4$Zn),
-		leaf_B = as.numeric(r4$B),
-		leaf_N_NH4 = as.numeric(r4$NNH4)/10,
-		leaf_N_NO3 = as.numeric(r4$NNO3)
+		leaf_N = as.numeric(r4$N) * 10, # % -> mg/g
+		leaf_P = as.numeric(r4$P) * 10,
+		leaf_K = as.numeric(r4$K) * 10,
+		leaf_Ca = as.numeric(r4$Ca) * 10,
+		leaf_Mg = as.numeric(r4$Mg) * 10,
+		# leaf Na is in % (<= 1) in 2012-13 and in mg/kg (37-131) in 2014
+		leaf_Na = ifelse(!is.na(na_raw) & na_raw > 1, na_raw / 1000, na_raw * 10),
+		leaf_S = as.numeric(r4$S) * 10,
+		leaf_Cu = as.numeric(r4$Cu) / 1000, # mg/kg -> mg/g
+		leaf_Mn = as.numeric(r4$Mn) / 1000,
+		leaf_Zn = as.numeric(r4$Zn) / 1000,
+		leaf_B = as.numeric(r4$B) / 1000,
+		leaf_N_NH4 = as.numeric(r4$NNH4) / 1000,
+		leaf_N_NO3 = as.numeric(r4$NNO3) / 1000
 	)
 		
 	dd	<- merge(d3, d4, by= "id_parc", all = TRUE)
@@ -322,6 +325,8 @@ notes <- "
 	df <- carobiner::bindr(d, dr)
 	
 	df$plant_density[df$plant_density == 0] <- NA
+	df <- unique(df)
+	dw <- unique(dw)
 	
 	### Missing values in longitude and latitude are due to the missing site information in the maize raw data.
 	carobiner::write_files(path, meta, df, wth = dw, issues=issues, notes=notes)

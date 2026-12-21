@@ -13,8 +13,7 @@ carob_script <- function(path) {
 notes <- "
 	Kept raw dry-matter Grain (kg/ha) with yield_moisture = 0 and mapped Veg_Biomass to dmy_residue.
 
-	NOT PROCESSED
-	Soil SOC/BD sheets (Soil_profile_BD_1m, SOC_conc_stocks, SOC_change_accum_rates) and C-input columns in Seasonal_OC_inputs.
+	Not processed: Soil SOC/BD sheets (Soil_profile_BD_1m, SOC_conc_stocks, SOC_change_accum_rates) and C-input columns in Seasonal_OC_inputs.
 "
 
 	uri <- "doi:10.18167/DVN1/VPOCHN"

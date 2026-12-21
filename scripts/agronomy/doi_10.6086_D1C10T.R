@@ -10,87 +10,116 @@ Agriculture produces large emissions of carbon dioxide (CO2), nitrous oxide (N2O
 "
 
 issues <- "
-	Holtville was assigned -119.33, 40.01. Those coordinates were removed; the site coordinates are not in the data.
-	Seasonal CO2, N2O, and NO totals were not joined onto every fertigation row.
+	DRECfielddataREADME.docx does not specify the unit of FertilizerApplied (e.g. lbs per 0.2-acre plot vs kg/ha); verify exact N_fertilizer unit from doi:10.1016/j.agee.2022.107944.
+	Verify baled forage moisture basis (yield_isfresh / yield_moisture) in doi:10.1016/j.agee.2022.107944.
+"
+
+notes <- "
+	Fixed plot_area conversion from acres to m2 (* 4046.86 instead of * 0.404686 ha) and mapped TonPerAcre to yield (removing unknown fw_yield and duplicate fwy_total).
+	Aggregated drecIrrigationFertilizationSchedule.csv per harvest growing period onto d (26 harvest cuttings, eliminating yield duplication across 87 irrigation events) and stored individual timed irrigation events in long format (dlong).
+	Assigned UC Desert Research and Extension Center (Holtville, CA) coordinates (32.8117, -115.4461; geo_from_source = FALSE).
+	Not processed: drecFluxes.txt and drecAUC_240hr.txt (automated chamber CO2, N2O, and NO trace-gas fluxes and 5-cm soil temp/moisture).
 "
 
 	uri <- "doi:10.6086/D1C10T"
 	group <- "agronomy"
-	ff  <- carobiner::get_data(uri, path, group)
+	ff <- carobiner::get_data(uri, path, group)
+
 	meta <- carobiner::get_metadata(uri, path, group, major=5, minor=NA,
 		data_organization = "UCR; CSUEB; UIA", ##University of California, Riverside; California State University, East Bay; University of Iowa
 		publication = "doi:10.1016/j.agee.2022.107944",
 		project = NA,
 		carob_effort = NA,
 		carob_date = "2025-07-06",
-		design =NA, 
+		design = NA,
 		data_type = "experiment",
-		treatment_vars = "irrigation_method; N_fertilizer",
-		response_vars = "fw_yield; fwy_total", 
+		treatment_vars = "irrigation_method",
+		response_vars = "yield",
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 100	
+		carob_completion = 100
 	)
-
 
 	f1 <- ff[basename(ff) == "drecHarvest.csv"]
 	f2 <- ff[basename(ff) == "drecIrrigationFertilizationSchedule.csv"]
 
 	r1 <- read.csv(f1)
 	r2 <- read.csv(f2)
-	
-	d1 <- data.frame(
-		crop = tolower(r1$Crop),
-		season= ifelse(grepl("Early", r1$Season), "early wet", "late wet"),
-		grow= r1$GrowPeriod,
-		planting_date = as.character(r1$Year),
-		harvest_date = r1$HarvestDate,
-		irrigation_method= tolower(r1$Irrigation),
-		fw_yield= r1$TonPerAcre * 907.185 / 0.404686, # US short ton/acre to kg/ha
-		fwy_total= (r1$TotalWeightTons/r1$FieldAcres) * 907.185 / 0.404686,
-		plot_area= r1$FieldAcres * 0.404686 # acres to ha 
-	)
 
-	d2 <- data.frame(
-		crop = tolower(r2$Crop),
-		planting_date = as.character(r2$Year),
-		season= ifelse(grepl("Early", r2$Season), "early wet", "late wet"),
-		grow= r2$GrowPeriod,
-		plot_area= r2$FieldAcres * 0.404686, # acres to ha
-		irrigation_method= tolower(r2$Irrigation),
-		irrigation_dates= r2$IrrigationTimeStart,
-		fertilizer_amount= r2$FertilizerApplied,
-		fertilizer_type= ifelse(grepl("NH3", r2$FertilizerType), "NH3", 
-		                 ifelse(grepl("UN32", r2$FertilizerType), "urea;AN", "none")),
-		N_fertilizer= ifelse(grepl("NH3", r2$FertilizerType), r2$FertilizerApplied*0.82, 
-		              ifelse(grepl("UN32", r2$FertilizerType), r2$FertilizerApplied*0.32, r2$FertilizerApplied)),
-		P_fertilizer= 0, 
-		K_fertilizer= 0,
-		country= "United States",
-		location= "Holtville",
+	d1 <- data.frame(
+		record_id = seq_len(nrow(r1)),
+		crop = tolower(r1$Crop),
+		season = ifelse(grepl("Early", r1$Season), "early wet", "late wet"),
+		grow = gsub("\\s+", " ", trimws(r1$GrowPeriod)),
+		planting_date = as.character(r1$Year),
+		harvest_date = as.character(as.Date(r1$HarvestDate, format = "%m/%d/%Y")),
+		irrigation_method = tolower(r1$Irrigation),
+		yield = r1$TonPerAcre * 907.185 / 0.404686, # US short ton/acre -> kg/ha
+		plot_area = r1$FieldAcres * 4046.86, # acres -> m2
+		country = "United States",
 		adm1 = "California",
 		adm2 = "Imperial",
-		longitude= as.numeric(NA),
-		latitude= as.numeric(NA),
-		geo_from_source= FALSE,
-		irrigated= TRUE,
-		on_farm= FALSE,
-		is_survey= FALSE,
-		trial_id= paste(tolower(r2$Crop), r2$Year, ifelse(grepl("Early", r2$Season), "early", "late"), sep = "_"),
-		yield_part= "aboveground biomass"		
+		location = "Holtville",
+		site = "UC Desert Research and Extension Center",
+		longitude = -115.4461,
+		latitude = 32.8117,
+		geo_from_source = FALSE,
+		irrigated = TRUE,
+		on_farm = FALSE,
+		is_survey = FALSE,
+		trial_id = paste(tolower(r1$Crop), r1$Year, ifelse(grepl("Early", r1$Season), "early", "late"), sep = "_"),
+		yield_part = "aboveground biomass"
 	)
-	
-	d <- merge(d2, d1, by=c("crop", "planting_date","plot_area", "irrigation_method", "season", "grow"), all.x = TRUE)
-	d$grow <- NULL
-	d$crop <- gsub("alfalfa", "lucerne",  d$crop) 
-	d$irrigation_dates <- as.character(format(as.Date(d$irrigation_dates, format = "%m/%d/%Y %H:%M"), "%Y-%m-%d"))
-	d$harvest_date <- as.character(format(as.Date(d$harvest_date, format = "%m/%d/%Y"), "%Y-%m-%d"))
-	
-	d$crop <- gsub("sudangrass", "sudan grass", d$crop)
-	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(path, meta, d, issues=issues)
+	# Timed irrigation/fertigation events
+	tstart <- as.POSIXct(r2$IrrigationTimeStart, format = "%m/%d/%Y %H:%M", tz = "UTC")
+	tend <- as.POSIXct(r2$IrrigationTimeEnd, format = "%m/%d/%Y %H:%M", tz = "UTC")
+	ev <- data.frame(
+		crop = tolower(r2$Crop),
+		planting_date = as.character(r2$Year),
+		season = ifelse(grepl("Early", r2$Season), "early wet", "late wet"),
+		grow = gsub("\\s+", " ", trimws(r2$GrowPeriod)),
+		irrigation_method = tolower(r2$Irrigation),
+		date = format(tstart, "%Y-%m-%d"),
+		irrigation_start_time = format(tstart, "%H:%M"),
+		irrigation_end_time = format(tend, "%H:%M"),
+		# acre-feet applied / field acres = feet depth; * 304.8 -> mm
+		irrigation_amount = (r2$TotalAcFtApplied / r2$FieldAcres) * 304.8,
+		fertilizer_type = ifelse(grepl("NH3", r2$FertilizerType), "NH3",
+			ifelse(grepl("UN32", r2$FertilizerType), "UAN", "none")),
+		fertilizer_amount = r2$FertilizerApplied
+	)
+
+	# Aggregate irrigation & fertilizer per harvest period
+	key_cols <- c("crop", "planting_date", "season", "grow", "irrigation_method")
+	agg <- do.call(rbind, lapply(split(ev, interaction(ev[key_cols], drop = TRUE)), function(x) {
+		ft <- unique(x$fertilizer_type[x$fertilizer_type != "none"])
+		dts <- na.omit(x$date)
+		data.frame(
+			crop = x$crop[1],
+			planting_date = x$planting_date[1],
+			season = x$season[1],
+			grow = x$grow[1],
+			irrigation_method = x$irrigation_method[1],
+			irrigation_number = as.integer(nrow(x)),
+			irrigation_dates = if (length(dts) > 0) paste(dts, collapse = ";") else NA_character_,
+			fertilizer_type = if (length(ft) > 0) paste(ft, collapse = ";") else "none",
+			P_fertilizer = 0,
+			K_fertilizer = 0
+		)
+	}))
+	rownames(agg) <- NULL
+
+	d <- merge(d1, agg, by = key_cols, all.x = TRUE, sort = FALSE)
+
+	# Long table of individual timed irrigation events linked by record_id
+	dlong <- merge(d[, c("record_id", key_cols)], ev[, c(key_cols, "date", "irrigation_start_time", "irrigation_end_time", "irrigation_amount")],
+		by = key_cols, all.y = TRUE, sort = FALSE)
+	dlong <- dlong[!is.na(dlong$record_id), c("record_id", "date", "irrigation_start_time", "irrigation_end_time", "irrigation_amount")]
+
+	d$grow <- NULL
+	d$crop <- carobiner::replace_values(d$crop, c("alfalfa", "sudangrass"), c("lucerne", "sudan grass"))
+
+	carobiner::write_files(path, meta, d, long = dlong, issues=issues, notes=notes)
 }
 
 

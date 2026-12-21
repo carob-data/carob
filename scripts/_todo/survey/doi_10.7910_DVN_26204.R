@@ -1,30 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Head age, sex and cultivated land come from the household workbook keyed by sample ID.
-# IRRI/BIDS "Livelihood Systems in Bangladesh" panel, 2000 round (62 villages; sam#87 links to the 1987 households).
-# Parcel_2000.xls and CostRet_2000.xls are Excel 2.1 (BIFF2) worksheets, read via carobiner::read.excel() BIFF2 fallback.
-# Parcel and cost-and-return modules are joined by household, village, crop and season.
-#  "parcel": Parcel_2000, one row per parcel x season. Boro season has two crop slots (crpbr1, crpbr2). land in ha, production in tonnes (codebook); yield = production * 1000 / land.
-#  "cost_return": CostRet_2000, one parcel per household with inputs and value of output (no production quantity, so no yield). land in decimals (/247 -> ha).
-# Crop codes: 1-11 are non-rice crops (codebook Cost&Retrn_val), 12 and higher are rice varieties (names decoded from the codebook). vrty = local / modern (HYV) / hybrid -> variety_type.
-# Cost & return: N_fertilizer = urea kg * 0.46 / ha. Costs (Tk) divided by area -> BDT/ha. Labour = family + hired person-days for ploughing, sowing/transplanting, weeding, harvesting, threshing, per ha.
-# Seed quantity (kg; "seed/for seedling") -> seed_rate kg/ha. crop loss qdmg in maund -> kg (1 maund = 37.32 kg) per ha.
-# zila = adm2 (spellings adjusted to GADM), upazila = adm3, union = adm4, village = location; names from the codebook "Genral_val" sheet.
-
-## ISSUES
-# No coordinates; 62 villages (location) and upazila/zila need georeferencing; upazila/union spellings not checked against GADM.
-# Crop year/season dates not given; planting_date not set.
-# Cost & return records cannot be linked to a specific Parcel_2000 parcel (no parcel id); kept as separate rows without yield. The value of main product (prdr, Tk) is mapped to crop_value; no quantity.
-# "Phosphet" (phq) product is not named (probably TSP, as in the 2008 round); kept as P_product_ (kg/ha) and not converted to P_fertilizer. Other chemical fertilizers only as cost (ofcst), so N_fertilizer is urea-N only.
-# Crop codes 6 "Potato/Sweet potato", 10 "Mix spring harvest" and 11 "Others" have no single crop: crop left NA (label in crop_label_).
-# Production unit for non-rice crops assumed tonnes (codebook says "in ton" for all). yield_part left NA for jute, vegetables, onion, spices, oilseeds/others.
-# Parcel "irg" is the irrigation source of the parcel, not necessarily used in every season; irrigated only set to FALSE for "Without irrigation".
-# Pest type codes (ptyp) mapped to labels in pest_species_; dmg mapped to stress (pests, flood, drought, hail, other).
-# Unmapped: HHDataY2000 parts 1-5 (household aggregates, income), MemDemog_2000 (members), StockExp_2000 (storage, food, expenses); household background columns.
-# write_files: no coordinates; season "aus" not in vocabulary; yield NA for cost_return rows and NA yield_part; extreme yields on very small parcels (vegetable, sugarcane > 100 t/ha); seed_rate up to 11 t/ha (probably potato seed tubers or a small-area typo) and N_fertilizer up to 874 kg/ha left as is, check.
-
 ## NEW VARIABLES
 # land_type_: flooding land type of the parcel (high, medium, low, very low land)
 # crop_label_: original crop or rice variety label from the codebook
@@ -34,21 +10,41 @@
 # crop_loss_: crop loss due to damage, kg/ha
 # pest_species_: labelled insect/pest causing damage
 
-
-
-## NOT PROCESSED
-# HHDataY2000.xls_part1.xls: not read. sheet HHDataY2000.xls_part1: sample, survey, sam#87, splithh, village, union, upazila, ctrl, zila, Ecosystem, religion, selfeco, .... Observation records are missing from d until this file is standardized.
-# HHDataY2000.xls_part2.xls: not read. sheet HHDataY2000.xls_part2: sample, survey, sam#87, splithh, village, union, upazila, Ecosystem, zila, edwrkr, edwrm, edwrf, .... Observation records are missing from d until this file is standardized.
-# HHDataY2000.xls_part3.xls: not read. sheet HHDataY2000.xls_part3: sample, survey, sam#87, splithh, village, union, upazila, Ecosystem, zila, homsland, grdnland, clvtland, .... Observation records are missing from d until this file is standardized.
-# HHDataY2000.xls_part4.xls: not read. sheet HHDataY2000.xls_part4: sample, survey, sam#87, splithh, village, union, upazila, Ecosystem, zila, hyvinfo, ao_know, ao_vilv, .... Observation records are missing from d until this file is standardized.
-# HHDataY2000.xls_part5.xls: not read. sheet HHDataY2000.xls_part5 (of 2): Filename:    HHDataY2000_part 5. Observation records are missing from d until this file is standardized.
-# Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Livelihood Systems in Bangladesh --for each year of study and the panel households created for all the years of study. Observation records are missing from d until this file is standardized.
-
 carob_script <- function(path) {
 
 "Livelihood Systems in Bangladesh (2000)
 
 a)  Understand the operation of the Bangladesh rural household economy;  b) Analyze the drivers of change in income distribution and poverty;  c)  Prepare technical background papers to facilitating policy dialogues under the project 'Poverty Elimination Through Rice Research Assistance (PETRRA)' in Bangladesh;  d) Assess the impact of rice research on poverty reduction in Bangladesh using the Sustainable Livelihood Framework; and  e)  Estimating parameters on the determinants of rural household incomes for use in poverty mapping for Bangladesh."
+
+issues <- "
+	No coordinates; 62 villages (location) and upazila/zila need georeferencing; upazila/union spellings not checked against GADM.
+	Crop year/season dates not given; planting_date not set.
+	Cost & return records cannot be linked to a specific Parcel_2000 parcel (no parcel id); kept as separate rows without yield. The value of main product (prdr, Tk) is mapped to crop_value; no quantity.
+	\"Phosphet\" (phq) product is not named (probably TSP, as in the 2008 round); kept as P_product_ (kg/ha) and not converted to P_fertilizer. Other chemical fertilizers only as cost (ofcst), so N_fertilizer is urea-N only.
+	Crop codes 6 \"Potato/Sweet potato\", 10 \"Mix spring harvest\" and 11 \"Others\" have no single crop: crop left NA (label in crop_label_).
+	Production unit for non-rice crops assumed tonnes (codebook says \"in ton\" for all). yield_part left NA for jute, vegetables, onion, spices, oilseeds/others.
+	Parcel \"irg\" is the irrigation source of the parcel, not necessarily used in every season; irrigated only set to FALSE for \"Without irrigation\".
+	Pest type codes (ptyp) mapped to labels in pest_species_; dmg mapped to stress (pests, flood, drought, hail, other).
+	Unmapped: HHDataY2000 parts 1-5 (household aggregates, income), MemDemog_2000 (members), StockExp_2000 (storage, food, expenses); household background columns.
+	write_files: no coordinates; season \"aus\" not in vocabulary; yield NA for cost_return rows and NA yield_part; extreme yields on very small parcels (vegetable, sugarcane > 100 t/ha); seed_rate up to 11 t/ha (probably potato seed tubers or a small-area typo) and N_fertilizer up to 874 kg/ha left as is, check.
+"
+
+notes <- "
+	Head age, sex and cultivated land come from the household workbook keyed by sample ID.
+	IRRI/BIDS \"Livelihood Systems in Bangladesh\" panel, 2000 round (62 villages; sam#87 links to the 1987 households).
+	Parcel_2000.xls and CostRet_2000.xls are Excel 2.1 (BIFF2) worksheets, read via carobiner::read.excel() BIFF2 fallback.
+	Parcel and cost-and-return modules are joined by household, village, crop and season. \"parcel\": Parcel_2000, one row per parcel x season. Boro season has two crop slots (crpbr1, crpbr2). land in ha, production in tonnes (codebook); yield = production * 1000 / land. \"cost_return\": CostRet_2000, one parcel per household with inputs and value of output (no production quantity, so no yield). land in decimals (/247 -> ha).
+	Crop codes: 1-11 are non-rice crops (codebook Cost&Retrn_val), 12 and higher are rice varieties (names decoded from the codebook). vrty = local / modern (HYV) / hybrid -> variety_type.
+	Cost & return: N_fertilizer = urea kg * 0.46 / ha. Costs (Tk) divided by area -> BDT/ha. Labour = family + hired person-days for ploughing, sowing/transplanting, weeding, harvesting, threshing, per ha.
+	Seed quantity (kg; \"seed/for seedling\") -> seed_rate kg/ha. crop loss qdmg in maund -> kg (1 maund = 37.32 kg) per ha.
+	zila = adm2 (spellings adjusted to GADM), upazila = adm3, union = adm4, village = location; names from the codebook \"Genral_val\" sheet.
+	Not processed: HHDataY2000.xls_part1.xls: not read. sheet HHDataY2000.xls_part1: sample, survey, sam#87, splithh, village, union, upazila, ctrl, zila, Ecosystem, religion, selfeco, .... Observation records are missing from d until this file is standardized.
+	Not processed: HHDataY2000.xls_part2.xls: not read. sheet HHDataY2000.xls_part2: sample, survey, sam#87, splithh, village, union, upazila, Ecosystem, zila, edwrkr, edwrm, edwrf, .... Observation records are missing from d until this file is standardized.
+	Not processed: HHDataY2000.xls_part3.xls: not read. sheet HHDataY2000.xls_part3: sample, survey, sam#87, splithh, village, union, upazila, Ecosystem, zila, homsland, grdnland, clvtland, .... Observation records are missing from d until this file is standardized.
+	Not processed: HHDataY2000.xls_part4.xls: not read. sheet HHDataY2000.xls_part4: sample, survey, sam#87, splithh, village, union, upazila, Ecosystem, zila, hyvinfo, ao_know, ao_vilv, .... Observation records are missing from d until this file is standardized.
+	Not processed: HHDataY2000.xls_part5.xls: not read. sheet HHDataY2000.xls_part5 (of 2): Filename:    HHDataY2000_part 5. Observation records are missing from d until this file is standardized.
+	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Livelihood Systems in Bangladesh --for each year of study and the panel households created for all the years of study. Observation records are missing from d until this file is standardized.
+"
 
 	uri <- "doi:10.7910/DVN/26204"
 	group <- "survey"
@@ -62,12 +58,10 @@ a)  Understand the operation of the Bangladesh rural household economy;  b) Anal
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = NA,
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
-		carob_completion = 45,
-		carob_effort = 0
+		carob_completion = 45
 	)
 
 	f1 <- ff[basename(ff) == "Documentation of 2000_Bangladesh.xls"]
@@ -234,5 +228,5 @@ a)  Understand the operation of the Bangladesh rural household economy;  b) Anal
 	dHh <- dHh[!repeated, ]
 	d <- merge(d, dHh, by="hhid", all.x=TRUE, sort=FALSE)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

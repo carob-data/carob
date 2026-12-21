@@ -10,7 +10,7 @@ Performance trials (N=52) in two zones (West Shewa and Jimma) in Ethiopia. Trial
 "
 
 
-issues <- "
+notes <- "
 	Some files have not been processed because the fertilizer rate information is missing.
 "
 
@@ -29,8 +29,7 @@ issues <- "
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 80,	
-		notes = "Some files have not been processed because the fertilizer rate information is missing."
+		carob_completion = 80	
 	)
 	
 
@@ -246,6 +245,6 @@ issues <- "
 	d$longitude[r] <- woreda_pt$lon[i[r]]
 	d$latitude[r]  <- woreda_pt$lat[i[r]]
 	
-	carobiner::write_files(path, meta, d, issues=issues)
+	carobiner::write_files(path, meta, d, notes = notes)
 }
 

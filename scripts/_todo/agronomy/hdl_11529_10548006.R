@@ -9,13 +9,13 @@ carob_script <- function(path) {
 Farmer participatory on-farm trials with CA technologies comparing with farmers' practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory intercropping leafy vegetables in maize trials were conducted comparing to exiting practices and to find out suitable and more profitable crop production practices, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers.
 "
 
-	notes <- "
+notes <- "
 	On-farm maize and leafy-vegetable intercropping in Malda, West Bengal (2016-17); site sheet puts West Bengal in country cell.
 	Air-dry grain yield (yield_isfresh = FALSE) and fresh intercrop leaf yield (including high-yielding fenugreek) converted from t/ha to kg/ha.
 	P2O5 divided by 2.29 to elemental P; K is elemental; Napashak standardized to napa shak; district centroid imputed.
 	MISSING: yield_moisture (not reported in workbook).
 	NOT PROCESSED: ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, fertilizer product names, farmer names, daily rainfall sheet.
-	"
+"
 
 	uri <- "hdl:11529/10548006"
 	group <- "agronomy"
@@ -32,8 +32,7 @@ Farmer participatory on-farm trials with CA technologies comparing with farmers'
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 70,
-		carob_effort = 0
+		carob_completion = 70
 	)
 
 	read_irr <- function(f, site_no, tmnt, seq_id, tmnt_no = NULL) {

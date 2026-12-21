@@ -1,13 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Yield Legend Harvest is Excel serial 43078 (2017-12-09); same DD/MM↔MM/DD swap pattern as other legend dates; set harvest_date="2017-09-12" (matches ~111 DAE after late-May emergence).
-# Scoring column says "Damages for diseases" in English but "Danos por fitotoxicidad" in Spanish (1-6); stored as phytotoxicity_score.
-# Weed counts use 2 quadrats of 0.75 m2 each; unclear if values are per quadrat or summed, so kept unscaled in long.
-# Exact planting date unstated; planting_date="2017".
-# Herbicide doses in BV101-17-B-Wheat.docx are product rates (g or mL/ha), not kg a.i./ha; kept in herbicide_product_dose.
-
 ## NEW VARIABLES
 # heading_dae: days from emergence to heading/tasseling (days)
 # flowering_dae: days from emergence to flowering (days)
@@ -19,23 +12,29 @@
 # weed_dry_weight: total weed dry weight per sampled quadrat on observation date (g)
 # phytotoxicity_score: visual herbicide phytotoxicity score (1-6 scale, recorded 2017-06-29)
 
-## NOTES
-# Herbicide efficacy trial in rainfed wheat (BV232-2016-Ent 13, GID 6569899) at CIMMYT El Batan (Lote J8), Mexico, 2017 (protocol BV101-17-B-Wheat.docx).
-# RCBD with 2 replicates and 14 treatments on wide permanent beds (1.5 m); 150 kg N/ha urea, 40 kg P2O5/ha TSP, 1.5 kg/ha borax (~0.18 kg B/ha).
-# Coordinates estimated for CIMMYT El Batan research station (Texcoco, Mexico).
-# Yield at 12% H2O and yield_dry are in d; weed counts (3 dates), weed dry weight (3 dates), and phytotoxicity (2017-06-29) are in long.
-# Field-book weed codes translated to English common names; full scientific names are not in the legend.
-
-## NOT PROCESSED
-# DAT-BV101-17-Yield_Wheat.xlsx (Calculations): Grains/m2, WGrain/spike, DaysGrain, GrainRateA, GrainRateB, KernelRate (derived ratios and grain-filling rates).
-
-
 carob_script <- function(path) {
 
 "
 Evaluation of herbicides for weed control in wheat in El Batán, México (2017)
 
 Effectiveness of 14 herbicides were compared during 2017 in El Batán, México. The results will be used to make recommendations to wheat farmers for weed control.
+"
+
+issues <- "
+	Yield Legend Harvest is Excel serial 43078 (2017-12-09); same DD/MM↔MM/DD swap pattern as other legend dates; set harvest_date=\"2017-09-12\" (matches ~111 DAE after late-May emergence).
+	Scoring column says \"Damages for diseases\" in English but \"Danos por fitotoxicidad\" in Spanish (1-6); stored as phytotoxicity_score.
+	Weed counts use 2 quadrats of 0.75 m2 each; unclear if values are per quadrat or summed, so kept unscaled in long.
+	Exact planting date unstated; planting_date=\"2017\".
+	Herbicide doses in BV101-17-B-Wheat.docx are product rates (g or mL/ha), not kg a.i./ha; kept in herbicide_product_dose.
+"
+
+notes <- "
+	Herbicide efficacy trial in rainfed wheat (BV232-2016-Ent 13, GID 6569899) at CIMMYT El Batan (Lote J8), Mexico, 2017 (protocol BV101-17-B-Wheat.docx).
+	RCBD with 2 replicates and 14 treatments on wide permanent beds (1.5 m); 150 kg N/ha urea, 40 kg P2O5/ha TSP, 1.5 kg/ha borax (~0.18 kg B/ha).
+	Coordinates estimated for CIMMYT El Batan research station (Texcoco, Mexico).
+	Yield at 12% H2O and yield_dry are in d; weed counts (3 dates), weed dry weight (3 dates), and phytotoxicity (2017-06-29) are in long.
+	Field-book weed codes translated to English common names; full scientific names are not in the legend.
+	Not processed: DAT-BV101-17-Yield_Wheat.xlsx (Calculations): Grains/m2, WGrain/spike, DaysGrain, GrainRateA, GrainRateB, KernelRate (derived ratios and grain-filling rates).
 "
 
 	uri <- "hdl:11529/10548677"
@@ -53,8 +52,7 @@ Effectiveness of 14 herbicides were compared during 2017 in El Batán, México. 
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 88,
-		carob_effort = 0
+		carob_completion = 88
 	)
 
 	f1 <- ff[basename(ff) == "DAT-BV101-17-Yield_Wheat.xlsx"]
@@ -224,5 +222,5 @@ Effectiveness of 14 herbicides were compared during 2017 in El Batán, México. 
 	)
 
 	long <- do.call(rbind, long_list)
-	carobiner::write_files(path, meta, d, long=long)
+	carobiner::write_files(path, meta, d, long=long, issues = issues, notes = notes)
 }

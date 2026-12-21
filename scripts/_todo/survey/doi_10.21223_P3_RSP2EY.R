@@ -1,26 +1,25 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Participatory monitoring baseline for papa criolla growers, Colombia, 2008. Country, department, municipality, and vereda are columns (1Pais, 2Departam, 3Municipio, 4Vereda). Names stored in capitals are written in title case, so COLOMBIA is Colombia.
-# Person names and household-member rosters are not copied. The study crop is potato.
-
-## ISSUES
-# No coordinates. Production quantities in the later questions are not mapped because the unit is not taken from a dictionary row here.
-# write_files: missing carob_contributor, latitude, longitude.
-
-## NOT PROCESSED
-# Household member names, ages, and occupations.
-# Input, price, and production modules. Their units are not applied in this table.
-# 02_Data dictionary_SEP_Colombia.xlsx: documentation or a codebook, not an observation table.
-
-
 carob_script <- function(path) {
 
 "
 Dataset for: Metodología Participativa Seguimiento y Evaluación Participativa (SEP), Papa Criolla Colombia, 2008.
 
 La metodología SEP, es una herramienta de gestión de proyectos que se aplica con el fin de contribuir a fortalecer a las organizaciones de base. Por sus características es altamente participativa, ya que permite que los beneficiarios en los distintos niveles –desde el nivel directivo hasta el de base- participen en el seguimiento y evaluación de un proyecto idea o emprendimiento colectivo. En el presente estudio el grupo objetivo del proyecto Agricultura Sostenible y Competitiva está conformado por las siguientes dos asociaciones: Asociación de Agricultores de Granada (ASOAGRA) y la Asociación Criolla Oro de Sibaté, quienes a su vez implementarán la Metodología Participativa SEP durante el proceso de implementación del proyecto, en el año 2008.
+"
+
+issues <- "
+	No coordinates. Production quantities in the later questions are not mapped because the unit is not taken from a dictionary row here.
+	write_files: missing carob_contributor, latitude, longitude.
+"
+
+notes <- "
+	Participatory monitoring baseline for papa criolla growers, Colombia, 2008. Country, department, municipality, and vereda are columns (1Pais, 2Departam, 3Municipio, 4Vereda). Names stored in capitals are written in title case, so COLOMBIA is Colombia.
+	Person names and household-member rosters are not copied. The study crop is potato.
+	Not processed: Household member names, ages, and occupations.
+	Not processed: Input, price, and production modules. Their units are not applied in this table.
+	Not processed: 02_Data dictionary_SEP_Colombia.xlsx: documentation or a codebook, not an observation table.
 "
 
 	uri <- "doi:10.21223/P3/RSP2EY"
@@ -35,12 +34,10 @@ La metodología SEP, es una herramienta de gestión de proyectos que se aplica c
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "none",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 20,
-		carob_effort = 0
+		carob_completion = 20
 	)
 
 	f <- ff[basename(ff) == "01_DataBase  SEP Colombia - Papa Criolla.xlsx"]
@@ -83,5 +80,5 @@ La metodología SEP, es una herramienta de gestión de proyectos que se aplica c
 	d$longitude <- geo$longitude[m]
 	rownames(d) <- NULL
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

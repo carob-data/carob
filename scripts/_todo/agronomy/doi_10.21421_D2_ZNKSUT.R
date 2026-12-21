@@ -22,10 +22,8 @@ notes <- "
 	Stover, grain, and total DM converted from t/ha to kg/ha on a dry basis (Grain + Stover = Dry matter; yield_moisture = 0); 1 missing 1000-seed weight.
 	Harvest rhizosphere soil (0-15 cm, 2 reps) merged onto d; 30 and 60 DAS observations in long (2013/14 transposed Leaf area/Leaf weight swapped back).
 	ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m) assigned.
-	MISSING
-	Fertilizer rates, irrigated, design, harvest_date, and plot area (\"4 m x 3 ridges\", ridge spacing unstated) are not reported.
-	NOT PROCESSED
-	Per-plant weights (pod, seed, nodule, root, shoot, leaf, stem): plant density is unreported, so cannot convert to kg/ha.
+	Missing: Fertilizer rates, irrigated, design, harvest_date, and plot area (\"4 m x 3 ridges\", ridge spacing unstated) are not reported.
+	Not processed: Per-plant weights (pod, seed, nodule, root, shoot, leaf, stem): plant density is unreported, so cannot convert to kg/ha.
 "
 
 	uri <- "doi:10.21421/D2/ZNKSUT"
@@ -40,12 +38,10 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "seed_treatment",
 		response_vars = "yield;dmy_residue;dmy_total;seed_weight;plant_height;nodule_plant",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	season_yr <- function(x) substr(trimws(as.character(x)), 1, 4)

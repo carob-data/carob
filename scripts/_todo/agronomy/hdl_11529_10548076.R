@@ -10,18 +10,18 @@ carob_script <- function(path) {
 On-farm long-term maize and wheat trials at Rangpur, Bangladesh, rabi seasons 2014-15, 2015-16, and 2016-17. Treatments are the field-book codes.
 "
 
-	issues <- "
+issues <- "
 	The 2014-15 and 2015-16 maize workbooks contain the identical yield sequence despite different sites and treatments.
 	Field-book treatment codes are unexpanded in the files, and Wheat 2014-15 includes treatment code 0.
-	"
+"
 
-	notes <- "
+notes <- "
 	On-farm long-term maize and wheat trials in Rangpur, Bangladesh (rabi 2014-17); district centroid coordinates imputed.
 	Sun-dry grain yield and unlabeled biomass (y_total) converted from t/ha to kg/ha; harvest index stored as percent.
 	P2O5 divided by 2.29; maize K2O divided by 1.2051 while wheat K.kg.ha is elemental; boric acid converted to B (10.81/61.83).
 	Row spacing 0 and implausible 2026-05-18 harvest date set to NA; Mohonpur site 27 lacks a grain-harvest row.
 	NOT PROCESSED: ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, fertilizer product names, ZnSO4 (hydrate unstated).
-	"
+"
 
 	uri <- "hdl:11529/10548076"
 	group <- "agronomy"
@@ -38,8 +38,7 @@ On-farm long-term maize and wheat trials at Rangpur, Bangladesh, rabi seasons 20
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 70,
-		carob_effort = 0
+		carob_completion = 70
 	)
 
 	read_irr <- function(f, site_no, tmnt, seq_id, tmnt_no = NULL) {

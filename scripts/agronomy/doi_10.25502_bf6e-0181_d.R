@@ -13,6 +13,12 @@ issues <- "
 	The data description is not clear for some variables ( For example, the file 1-varietyfertilizer_effect_data.csv contains r5$FW_StorageRoot.1 and r5$FW_StorageRoot.2, but there is no explanation in the description.)
 "
 
+notes <- "
+	FW_StorageRoot is cassava fresh storage-root yield (t/ha * 1000 -> kg/ha), mapped to yield and fwy_storage (reaches 53,300 kg/ha, slightly above the 50,000 kg/ha fwy_storage bound); fwy_stems reaches 42,700 kg/ha (retained as reported for 12-MAP cassava).
+	Irrigation status and yield_moisture are not reported in the dataset.
+	Not processed: VCR files (less relevant for agronomic reuse).
+"
+
 	uri <- "doi:10.25502/bf6e-0181/d"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -28,8 +34,7 @@ issues <- "
 		treatment_vars = "N_fertilizer;K_fertilizer;P_fertilizer;Ca_fertilizer;Mg_fertilizer;S_fertilizer;Zn_fertilizer",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 50,
-		notes = "VCR files were not processed because they were deemed less relevant for data reuse"
+		carob_completion = 50
 	)
 	
 
@@ -64,21 +69,19 @@ issues <- "
 		treatment = r1$Fertilizer,
 		variety = r1$Variety,
 		plant_height = r1$H12MAP,
-		fwy_roots =  r1$FW_StorageRoot*1000,
-		yield = r1$FW_StorageRoot*1000,
+		fwy_storage = r1$FW_StorageRoot * 1000,
+		yield = r1$FW_StorageRoot * 1000,
 		harvest_index = r1$Harvest_Index_HI,
-		fwy_stems = r1$FW_Stem*1000,
+		fwy_stems = r1$FW_Stem * 1000,
 		OM_used = grepl("FYM", r1$Fertilizer),
-		
-		##from publication
+
+		## from publication
 		land_prep_method = "hoeing",
 		crop = "cassava",
 		country = "Democratic Republic of the Congo",
 		yield_part = "roots",
 		on_farm = TRUE,
 		is_survey = FALSE,
-		irrigated = NA,
-		yield_moisture = as.numeric(NA),
 		yield_isfresh = TRUE, # FW_StorageRoot is fresh weight
 		trial_id = paste(r1$Village, r1$ID, sep = "-")
 	)
@@ -125,7 +128,7 @@ issues <- "
 		OM_amount = r3$Qt_FYM,
 		fertilizer_type = "urea;TSP;KCl;CaCO3;MgSO4;ZnSO4",
 		fertilizer_amount = rowSums(r3[, c("Urea", "TSP", "KCl", "CaCO3", "MgSO4", "ZnSO4")]),
-		fertilizer_cost_ = as.numeric(r3$Total_Applied_fertilizer) # total fertilizer cost in USD/ha, not per-kg price
+		fertilizer_cost = as.numeric(r3$Total_Applied_fertilizer) # total fertilizer cost in USD/ha, not per-kg price
 	)
 	
 
@@ -170,7 +173,7 @@ d4$date <- as.character(as.Date(d4$date, "%Y-%m-%d"))
 ## drop duplicate rows
 	d <- unique(d)
 
-	carobiner::write_files(path, meta, d, wth = d4, issues=issues)
+	carobiner::write_files(path, meta, d, wth = d4, issues=issues, notes = notes)
 
 }
 

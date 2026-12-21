@@ -1,33 +1,30 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Yields from the barley, triticale, and wheat sheets are t/ha, stored as kg/ha.
-# Antecedentes: planted 2016-12-15 at Progreso de Obregón, Hidalgo; harvest mid-late May; irrigated comparative strips.
-# Emergence dates were written day/Spanish-month/2017; with planting in Dec 2016 they are treated as 2016.
-# Herbicide/insecticide/fungicide products are from Antecedentes (blanket management).
-# Approximate coordinates for Progreso de Obregón (geo_from_source = FALSE).
-
-## ISSUES
-# Emergence year was 2017 in the sheet; corrected to 2016 to match planting_date 2016-12-15.
-# Fertilizer rates are not stated in Antecedentes.
-# on_farm is not stated.
-
-## MISSING
-# N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture.
-
-## NOT PROCESSED
-# ADT_VA workbook: entry list and seed amounts (kg) without plot area.
-# Croquis sheet: empty map.
-# Observaciones rust notes kept only where mapped into variety_traits.
-
-
 carob_script <- function(path) {
 
 "
 Evaluation of different varieties of barley, triticale and wheat under irrigation conditions in Valle del Mezquital, Hidalgo, México.
 
 Different varieties of barley (4 varieties), triticale (4 varieties) and wheat (8 varieties) where evaluated under irrigation conditions in Valle del Mezquital, Hidalgo, México, during 2016 and 2017.
+"
+
+issues <- "
+	Emergence year was 2017 in the sheet; corrected to 2016 to match planting_date 2016-12-15.
+	Fertilizer rates are not stated in Antecedentes.
+	on_farm is not stated.
+"
+
+notes <- "
+	Yields from the barley, triticale, and wheat sheets are t/ha, stored as kg/ha.
+	Antecedentes: planted 2016-12-15 at Progreso de Obregón, Hidalgo; harvest mid-late May; irrigated comparative strips.
+	Emergence dates were written day/Spanish-month/2017; with planting in Dec 2016 they are treated as 2016.
+	Herbicide/insecticide/fungicide products are from Antecedentes (blanket management).
+	Approximate coordinates for Progreso de Obregón (geo_from_source = FALSE).
+	Missing: N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture.
+	Not processed: ADT_VA workbook: entry list and seed amounts (kg) without plot area.
+	Not processed: Croquis sheet: empty map.
+	Not processed: Observaciones rust notes kept only where mapped into variety_traits.
 "
 
 	uri <- "hdl:11529/10548673"
@@ -45,8 +42,7 @@ Different varieties of barley (4 varieties), triticale (4 varieties) and wheat (
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 75,
-		carob_effort = 0
+		carob_completion = 75
 	)
 
 	f1 <- ff[basename(ff) == "Resultados Multiplicación VA OI16-17.xlsx"]
@@ -141,5 +137,5 @@ Different varieties of barley (4 varieties), triticale (4 varieties) and wheat (
 	d$fungicide_product <- "tebuconazole;trifloxystrobin"
 	d$fungicide_times <- 2L
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

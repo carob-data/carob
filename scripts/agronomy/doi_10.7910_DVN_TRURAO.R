@@ -14,6 +14,12 @@ issues <- "
 	Blanket P and K are applied in the IRRI trial but the rates are not in the yield files.
 "
 
+notes <- "
+	Mapped grain and straw tissue N, P, and K from Percent.*.in.Grain / Percent.*.in.Straw (* 10 -> mg/g) instead of Grain.N.kg.ha / Straw.N.kg.ha uptake columns.
+	Used standard 14% moisture rice grain yield (yield_moisture = 14, yield_isfresh = FALSE) instead of stacking duplicate 14% and 3% moisture rows per plot.
+	Renamed spad -> SPAD and fixed 2015 planting year extraction in LCC/SPAD files.
+"
+
 	uri <- "doi:10.7910/DVN/TRURAO"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -225,14 +231,13 @@ issues <- "
 	  
 	  g <- carobiner::bindr(g1, g2, g3, g4)
 	  names(g) <- gsub("dmy$", "dmy_total", names(g))
-	  g$planting_date <- ifelse(grepl("2017", g$season), "2017", "2016") 
-	  
+	  names(g) <- gsub("^spad$", "SPAD", names(g))
+	  g$planting_date <- sub(".*(20[0-9]{2}).*", "\\1", g$season)
 	  g$id <- NULL
-	
+
 	  #------------ process grain yield files------------------------------
 	  #### process f4
-	 
-	  r6 <- carobiner::read.excel.hdr(f4, , skip = 10, hdr = 9, sheet = "LTCCE_GY&YC RJB")
+	  r6 <- carobiner::read.excel.hdr(f4, skip = 10, hdr = 9, sheet = "LTCCE_GY&YC RJB")
 
 	  d6 <- data.frame(
 	    trial_id = r6$LTE_Year.Season_Cropping.Number_Barcode.ID_ID,
@@ -240,114 +245,113 @@ issues <- "
 	    N_fertilizer = r6$N.Rate_N.Rate,
 	    variety = r6$Variety_Variety,
 	    rep = r6$Rep_Rep,
-	    yield_14 = as.numeric(r6$Grain.yield.14pct.t.ha)*1000,
-	    yield_3 = as.numeric(r6$Grain.Yield.at.3pct)*1000,
-	    dmy_total = as.numeric(r6$Total.DM.t.ha)*1000,
+	    yield = as.numeric(r6$Grain.yield.14pct.t.ha) * 1000,
+	    dmy_total = as.numeric(r6$Total.DM.t.ha) * 1000,
 	    plant_height = r6$Plant.Ht.cm_PLTHTx,
 	    harvest_index = r6$Harvest.index.2_HI2,
 	    harvest_days = r6$Growth.duration,
 	    DAP = as.integer(r6$Growth.duration),
 	    dmy_residue = r6$Straw.yield.kg.ha._SYKHA,
-	    grain_N = r6$Grain.N.kg.ha,
-	    residue_N = r6$Straw.N.kg.ha,
+	    grain_N = as.numeric(r6$Percent.N.in.Grain_pNgr) * 10,
+	    residue_N = as.numeric(r6$Percent.N.in.Straw_pNst) * 10,
+	    grain_P = as.numeric(r6$Percent.P.in.Grain_pPgr) * 10,
+	    residue_P = as.numeric(r6$Percent.P.in.Straw_pPSt) * 10,
+	    grain_K = as.numeric(r6$Percent.K.in.Grain_pKgr) * 10,
+	    residue_K = as.numeric(r6$Percent.K.in.Straw_pKSt) * 10,
 	    planting_date = as.character(r6$Seedling.Date),
 	    harvest_date = as.character(r6$Harvest.Date.dd.mmm.yyyy._HarvDate)
 	  )
-    
-	  #### remove empty rows
-	  d6 <- d6[!is.na(d6$plot_id),]
-	  
+	  d6 <- d6[!is.na(d6$plot_id), ]
+
 	  #### process f5
-	  
-	  r7 <- carobiner::read.excel.hdr(f5, skip= 10, hdr= 3, sheet = "LTCCE_GY&YC RJB")
-	  
+	  r7 <- carobiner::read.excel.hdr(f5, skip = 10, hdr = 3, sheet = "LTCCE_GY&YC RJB")
+
 	  d7 <- data.frame(
 	    trial_id = r7$Barcode.ID_ID,
 	    plot_id = r7$Plot.Number_PlotNo,
 	    N_fertilizer = r7$N.Rate_N.Rate,
 	    variety = r7$Variety_Variety,
 	    rep = r7$Rep_Rep,
-	    yield_14 = as.numeric(r7$Grain.yield.14pct.t.ha)*1000,
-	    yield_3 = as.numeric(r7$Grain.Yield.at.3pct),
-	    dmy_total = as.numeric(r7$Total.DM.t.ha)*1000,
+	    yield = as.numeric(r7$Grain.yield.14pct.t.ha) * 1000,
+	    dmy_total = as.numeric(r7$Total.DM.t.ha) * 1000,
 	    plant_height = r7$Plant.Ht.cm_PLTHTx,
 	    dmy_residue = r7$Straw.yield.kg.ha._SYKHA,
 	    harvest_index = r7$Harvest.index.2_HI2,
 	    harvest_days = r7$Growth.duration,
 	    DAP = as.integer(r7$Growth.duration),
-	    grain_N = r7$Grain.N.kg.ha,
-	    residue_N = r7$Straw.N.kg.ha,
+	    grain_N = as.numeric(r7$Percent.N.in.Grain_pNgr) * 10,
+	    residue_N = as.numeric(r7$Percent.N.in.Straw_pNst) * 10,
+	    grain_P = as.numeric(r7$Percent.P.in.Grain_pPgr) * 10,
+	    residue_P = as.numeric(r7$Percent.P.in.Straw_pPSt) * 10,
+	    grain_K = as.numeric(r7$Percent.K.in.Grain_pKgr) * 10,
+	    residue_K = as.numeric(r7$Percent.K.in.Straw_pKSt) * 10,
 	    planting_date = as.character(r7$Seedling.Date),
 	    harvest_date = as.character(r7$Harvest.Date.dd.mmm.yyyy._HarvDate)
 	  )
-	  
+
 	  ### process f7
-	  r8 <- carobiner::read.excel.hdr(f7, skip= 10, hdr= 2, sheet = "LTCCE_GY&YC RJB")
-	  
+	  r8 <- carobiner::read.excel.hdr(f7, skip = 10, hdr = 2, sheet = "LTCCE_GY&YC RJB")
+
 	  d8 <- data.frame(
 	    trial_id = r8$Barcode.ID_ID,
 	    plot_id = r8$Plot.Number_PlotNo,
 	    N_fertilizer = r8$N.Rate_N.Rate,
 	    variety = r8$Variety_Variety,
 	    rep = r8$Rep_Rep,
-	    yield_14 = as.numeric(r8$Grain.yield.14pct.t.ha)*1000,
-	    yield_3 = as.numeric(r8$Grain.Yield.at.3pct),
+	    yield = as.numeric(r8$Grain.yield.14pct.t.ha) * 1000,
 	    plant_height = r8$Plant.Ht.cm_PLTHTx,
 	    dmy_residue = r8$Straw.yield.kg.ha._SYKHA,
-	    dmy_total = as.numeric(r8$Total.DM.t.ha)*1000,
+	    dmy_total = as.numeric(r8$Total.DM.t.ha) * 1000,
 	    harvest_index = r8$Harvest.index.2_HI2,
 	    harvest_days = r8$Growth.duration,
 	    DAP = as.integer(r8$Growth.duration),
-	    grain_N = r8$Grain.N.kg.ha,
-	    residue_N = r8$Straw.N.kg.ha,
+	    grain_N = as.numeric(r8$Percent.N.in.Grain_pNgr) * 10,
+	    residue_N = as.numeric(r8$Percent.N.in.Straw_pNst) * 10,
+	    grain_P = as.numeric(r8$Percent.P.in.Grain_pPgr) * 10,
+	    residue_P = as.numeric(r8$Percent.P.in.Straw_pPSt) * 10,
+	    grain_K = as.numeric(r8$Percent.K.in.Grain_pKgr) * 10,
+	    residue_K = as.numeric(r8$Percent.K.in.Straw_pKSt) * 10,
 	    planting_date = as.character(r8$Seedling.Date),
 	    harvest_date = as.character(r8$Harvest.Date.dd.mmm.yyyy._HarvDate)
 	  )
-	  
-	  #### remove empty rows
-	  d8 <- d8[!is.na(d8$plot_id),]
-	  
+	  d8 <- d8[!is.na(d8$plot_id), ]
+
 	  dy <- carobiner::bindr(d6, d7, d8)
-	  
-	  dy <- reshape(dy, varying = c("yield_14", "yield_3"), v.names = "yield", timevar = "yield_moisture", times = c(14, 3), direction = "long")
-	  dy$id <- NULL
-	  
-	  ### merge data with yield 
-	  
+	  dy$yield_moisture <- 14
+	  dy$yield_isfresh <- FALSE
+
+	  ### merge data with yield
 	  d <- merge(dy, g, by = intersect(names(dy), names(g)), all = TRUE)
-	  
+
 	  i <- grepl("EWS", d$trial_id)
 	  d$season <- ifelse(i, "wet", "dry")
 	  yr <- sub(".*?([0-9]{4}).*", "\\1", d$trial_id)
 	  d$trial_id <- paste("LTCCE", yr, ifelse(i, "EWS", "DS"), sep = "-")
 	  d$rep <- as.integer(d$rep)
-	  cols <- c("dmy_residue","N_fertilizer", "dmy_total", "LAI", "dmy_stems", "dmy_leaves", "plant_height", "harvest_index", "grain_N", "residue_N")
+	  cols <- c("dmy_residue", "N_fertilizer", "dmy_total", "LAI", "SPAD", "dmy_stems", "dmy_leaves", "plant_height", "harvest_index", "grain_N", "residue_N", "grain_P", "residue_P", "grain_K", "residue_K")
 	  d[cols] <- sapply(d[cols], as.numeric)
-	  
-	  ######
+
 	  d$country <- "Philippines"
 	  d$location <- "Laguna, Los Baños, IRRI"
 	  d$latitude <- 14.167
 	  d$longitude <- 121.254
-	  
 	  d$crop <- "rice"
 	  d$is_survey <- FALSE
 	  d$on_farm <- FALSE
 	  d$yield_part <- "grain"
 	  d$geo_from_source <- FALSE
-	  d$irrigated <- NA  
-	  
-	  ### keep DAP depending variables in the long format
-	  d$record_id <- as.integer(1:nrow(d))
-	  
-	  cols <- grep("LA|spad|record_id|DAP|dmy", names(d)) 
+
+	  ### keep DAP-dependent variables in long format
+	  d$record_id <- seq_len(nrow(d))
+
+	  cols <- grep("LAI|SPAD|record_id|DAP|dmy", names(d))
 	  d_lon <- d[, cols]
-	  d_lon <- d_lon[!is.na(d_lon$DAP),]
-	  
-	  col <- grep("LA|spad|DAP|dmy", names(d)) 
+	  d_lon <- d_lon[!is.na(d_lon$DAP), ]
+
+	  col <- grep("LAI|SPAD|DAP|dmy", names(d))
 	  d <- d[, -col]
-	  
-	carobiner::write_files(path, meta, d, long = d_lon, issues=issues)
+
+	carobiner::write_files(path, meta, d, long = d_lon, issues=issues, notes=notes)
 }
 
 

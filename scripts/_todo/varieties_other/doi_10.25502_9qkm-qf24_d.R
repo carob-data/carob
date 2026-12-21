@@ -1,24 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Aphid columns are labeled counts but only reach 0-6; may be a score.
-# Leaf length/width unit not stated (values about 0-48); treated as cm.
-# on_farm, fertilizer and irrigation are not stated; left NA.
-# Some ObsDate values fall before the April sowing window; kept as recorded.
-
-## NOTES
-# Okra germplasm scored for aphids and other insects at four Cameroon sites.
-# Rows are plant x observation day; pests and leaf size by stratum are in long.
-# Season 1/2 mapped to first/second. ObsDate is DMY. Country from dictionary.
-# Planting dates taken from companion doi:10.25502/4faf-mr44/d.
-# Crop pests in pest_species; natural enemies and ants in insect_species.
-# Metadata also lists CORAF/WECARD; data_organization kept as IITA.
-
-## NOT PROCESSED
-# Num, Dam, Num.1, Dam.1: unlabeled number and damage columns.
-# ID: row number. data_dictionary_*.csv: codebook only.
-
 ## NEW VARIABLES
 # plant_number: individual plant number within plot (1-5).
 # stratum: bottom, middle, top or apex for insect counts and leaf size.
@@ -28,16 +10,31 @@
 ## NEW VALUES
 # insect_species: syrphid; ladybird beetle; parasitoid; aphid mummy; Pheidole; Camponotus species 1; Camponotus species 2; Myrmicaria; small red ant.
 
-## MISSING
-# yield, yield_moisture, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer, irrigated
-
-
 carob_script <- function(path) {
 
 "
 Okra performance and effect of agroecology on resistance of various germplasms to aphids
 
 IPM of aphid pests of vegetables
+"
+
+issues <- "
+	Aphid columns are labeled counts but only reach 0-6; may be a score.
+	Leaf length/width unit not stated (values about 0-48); treated as cm.
+	on_farm, fertilizer and irrigation are not stated; left NA.
+	Some ObsDate values fall before the April sowing window; kept as recorded.
+"
+
+notes <- "
+	Okra germplasm scored for aphids and other insects at four Cameroon sites.
+	Rows are plant x observation day; pests and leaf size by stratum are in long.
+	Season 1/2 mapped to first/second. ObsDate is DMY. Country from dictionary.
+	Planting dates taken from companion doi:10.25502/4faf-mr44/d.
+	Crop pests in pest_species; natural enemies and ants in insect_species.
+	Metadata also lists CORAF/WECARD; data_organization kept as IITA.
+	Not processed: Num, Dam, Num.1, Dam.1: unlabeled number and damage columns.
+	Not processed: ID: row number. data_dictionary_*.csv: codebook only.
+	Missing: yield, yield_moisture, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer, irrigated
 "
 
 	uri <- "doi:10.25502/9qkm-qf24/d"
@@ -55,8 +52,7 @@ IPM of aphid pests of vegetables
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 70,
-		carob_effort = 0
+		carob_completion = 70
 	)
 
 	f <- ff[basename(ff) == "okra_performance_and_effect_of_agroecology.csv"]
@@ -186,5 +182,5 @@ IPM of aphid pests of vegetables
 	d <- merge(d, geo, by="location", all.x=TRUE)
 	d$date <- NULL
 
-	carobiner::write_files(path, meta, d, long=long)
+	carobiner::write_files(path, meta, d, long=long, issues = issues, notes = notes)
 }

@@ -1,22 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Two blocks in sheet Potato Virus X: 319 clones and a shifted control-variety block at the bottom (parsed separately).
-# Natural field infection (% infected plants, 3 trials) is stacked in long as disease_incidence; Dataverse coverage is CIP La Molina (-12.078, -76.946 from gazetteer).
-
-## ISSUES
-# No yield, fertilizer, irrigation, or calendar dates (Dataverse collection window is 1999-2017).
-
-## NOT PROCESSED
-# Data_Dictionary.xls: codebook.
-
 ## NEW VARIABLES
 # primary_trait_: breeding group on the clone row (TPS, LB, BW, etc.).
 # check_role_: control class on the check block (Resistant, Susceptible, Resistant2).
 # pvx_test_1_: first extreme-resistance greenhouse observation, as written.
 # pvx_test_2_: second extreme-resistance greenhouse observation, as written.
-
 
 carob_script <- function(path) {
 
@@ -25,6 +14,16 @@ Dataset for: Standard Evaluation Trial for Potato Virus X
 
 Potato virus X (PVX) although less important alone, is commonly found in combined infections with other viruses thereby increasing the disease effect. PVX is easily transmitted by contact through knives; secateurs or movement of equipment, people and animals across a field. As PVY three different types of resistance to PVX have recognize: Extreme resistance, hypersensitive and relative resistance. Plants infected by PVX symptoms include mild leaf mottle or yellow mosaic between veins.
 Field evaluation trials for relative resistance requires the testing material to be exposed to virus infection during two seasons in a location and season of high aphid population and virus incidence. The extreme resistance test is conducted under greenhouse conditions to complement the whole set of evaluations. A total of 319 advanced clones divided into 6 Subset was evaluated until now showing the percentage of field infection and extreme resistance results turning out on six levels of resistance: Hypersensitive, highly susceptible, susceptible, resistant and extreme resistance. The interpretation of these evaluations provides important information to guide potato breeding and selection programs, as well as for the recommendation of varieties for specific uses.
+"
+
+issues <- "
+	No yield, fertilizer, irrigation, or calendar dates (Dataverse collection window is 1999-2017).
+"
+
+notes <- "
+	Two blocks in sheet Potato Virus X: 319 clones and a shifted control-variety block at the bottom (parsed separately).
+	Natural field infection (% infected plants, 3 trials) is stacked in long as disease_incidence; Dataverse coverage is CIP La Molina (-12.078, -76.946 from gazetteer).
+	Not processed: Data_Dictionary.xls: codebook.
 "
 
 	uri <- "doi:10.21223/P3/R0TADB"
@@ -39,12 +38,10 @@ Field evaluation trials for relative resistance requires the testing material to
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "disease_incidence;virus_severity",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "Potato Virus X.xls"]
@@ -141,5 +138,5 @@ Field evaluation trials for relative resistance requires the testing material to
 	rownames(d) <- NULL
 	rownames(long) <- NULL
 
-	carobiner::write_files(path, meta, d, long=long)
+	carobiner::write_files(path, meta, d, long=long, issues = issues, notes = notes)
 }

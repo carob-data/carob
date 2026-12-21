@@ -1,27 +1,25 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Title mentions foliar diseases but workbook has only pod yield; moved from pest_disease.
-# Dataverse point is IAR&T Ibadan; description names IAR — Samaru coords used pending confirmation.
-
-## MISSING
-# yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
-
-## NOTES
-# Rainfed medium-duration groundnut trial at IAR Nigeria (2015): 15 breeding lines + SAMNUT22/24/25.
-# Same entry set as Gumel sister trial doi:10.21421/D2/H2GX2F. Pykg_h is pod yield kg/ha.
-# Dataverse timePeriodCovered year only; planting year "2015". Dataverse bbox not used.
-
-## NOT PROCESSED
-# S.no and Entry number: row/entry indexes only.
-
 carob_script <- function(path) {
 
 "
 Evaluation of medium duration lines for agronomic traits and Foliar diseases under rainfed condition in IAR
 
 Medium-Duration Groundnut for Multi-location evaluation comprises 15 breeding lines of groundnut and 3 released Varieties. The trial was conducted under rainfed condition and it was aimed to test their adaptability, yield superiority, resistance and tolerance to biotic and abiotic stresses location which includes.        Experimental location on Google Maps
+"
+
+issues <- "
+	Title mentions foliar diseases but workbook has only pod yield; moved from pest_disease.
+	Dataverse point is IAR&T Ibadan; description names IAR — Samaru coords used pending confirmation.
+"
+
+notes <- "
+	Missing: yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
+	Rainfed medium-duration groundnut trial at IAR Nigeria (2015): 15 breeding lines + SAMNUT22/24/25.
+	Same entry set as Gumel sister trial doi:10.21421/D2/H2GX2F. Pykg_h is pod yield kg/ha.
+	Dataverse timePeriodCovered year only; planting year \"2015\". Dataverse bbox not used.
+	Not processed: S.no and Entry number: row/entry indexes only.
 "
 
 	uri <- "doi:10.21421/D2/U80KCS"
@@ -39,8 +37,7 @@ Medium-Duration Groundnut for Multi-location evaluation comprises 15 breeding li
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
-		carob_effort = 0
+		carob_completion = 75
 	)
 
 	f <- ff[basename(ff) == "Data file of Medium duration lines for agronomic traits in the location IAR.xlsx"]
@@ -76,5 +73,5 @@ Medium-Duration Groundnut for Multi-location evaluation comprises 15 breeding li
 		geo_source = "IAR Samaru gazetteer"
 	)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

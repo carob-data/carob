@@ -18,20 +18,19 @@ Data on multi factorial treatments in Rabi Sorghum for 2018-19 at Patancheru, IC
 Sequential observations of agronomical important traits during cropping season for Rabi Sorghum Crop during 2018 and 2019 season in ICRISAT Patancheru campus research fields. This dataset has the agronomic details of 18 sorghum genotypes. These 18 genotypes were subjected to 3 different treatment combinations which are well-watered high nitrogen high density (WW HN HD), well-watered high nitrogen low density (WW HN LD), water stress high nitrogen high density (WS HN HD). In well-watered treatment all the genotypes were replicated thrice and in water stress treatment plants were replicated 6 times. Plants were sampled at 3 different crop growth stages (6 weeks, booting and at maturity) in all the treatment combinations. At each stage leaf biomass, stem biomass and grain biomass (for the samples at maturity) were measured. All the agronomic practices like irrigation and fertilization, etc are provided. Soil sampling was done before sowing and after harvesting to know the soil moisture. Weather data and field layout are also provided. Four plants were selected in each plot and were observed for 50% flowering. At maturity these 4 plants per plot were harvested and panicles were threshed and total seed weight, 50 seed weight were recorded.
 "
 
-	issues <- "
+issues <- "
 	Biomass fresh/dry basis is unstated; dry matter (yield_isfresh = FALSE, yield_moisture = 0) is assumed from harvest index — confirm.
 	Ammonium phosphate has no grade; assumed MAP (11% N, 26.9% P).
 	Plot details description calls WW HN HD water stress while growth description calls it well watered; drought set only for WS.
 	Abstract says 18 genotypes but experiment sheet has 13 distinct varieties; two flowering_days exceed 250 (max 420), kept as recorded.
 "
 
-	notes <- "
+notes <- "
 	ICRISAT Patancheru rabi sorghum trial (2018-19; treatments WS HN HD, WW HN HD, WW HN LD; uniform 68 kg N/ha).
 	Assigned ICRISAT Patancheru station coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m) and GADM Telangana/Sangareddy.
 	Destructively sampled final-harvest plants averaged to plot in d; sequential plant observations and multi-depth soil GWC in long; weather srad MJ/m2 -> kJ/m2.
 	Twelve plants without grain yield and 1 without flowering_date kept as recorded.
-	NOT PROCESSED
-	Culm splits (Main stem, Tillers), g/plant columns where kg/ha used, Field plan, Genotype glossary, weather wind/evaporation/sunshine, unsampled plot-details genotypes, duplicate complete workbook.
+	Not processed: Culm splits (Main stem, Tillers), g/plant columns where kg/ha used, Field plan, Genotype glossary, weather wind/evaporation/sunshine, unsampled plot-details genotypes, duplicate complete workbook.
 "
 
 	# Shared reader for the ICRISAT Patancheru rabi-sorghum multi-factorial series.
@@ -1021,12 +1020,10 @@ Sequential observations of agronomical important traits during cropping season f
 		data_type = "experiment",
 		treatment_vars = paste(tv, collapse = ";"),
 		response_vars = paste(resp, collapse = ";"),
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	carobiner::write_files(path, meta, d, long = long, wth = wth, issues = issues, notes = notes)

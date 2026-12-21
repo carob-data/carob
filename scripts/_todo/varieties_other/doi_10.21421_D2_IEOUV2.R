@@ -1,27 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Trial name says disease-resistant but workbook has no disease scores; moved from pest_disease.
-# Rep 1 Total plants = Final plant stand + 8; Rep 2 totals equal Final plant stand.
-# irrigated not stated; left NA.
-
 ## NEW VARIABLES
 # seeds_per_pod: average number of seeds per pod (count)
 # fertility_plants: plants scored for pollen fertility per plot (count)
-
-## MISSING
-# yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
-
-## NOTES
-# Medium-duration disease-resistant pigeonpea hybrid trial MLT-MDDRPHT-2 (Test No 24), Patancheru 2015.
-# Gross plot 4x4x0.75 m = 12 m2; net 4x3.4x0.75 m = 10.2 m2. Yield and density use net area.
-# "(C)" stripped from variety into variety_type/variety_traits. All plots 100% fertile (sterility_index = 0).
-# Coordinates from the abstract (17°30'N, 78°16'46"E).
-
-## NOT PROCESSED
-# Entry number (1:1 with hybrid name).
-# Total fertiles and Total steriles (redundant; all plots 100% fertile).
 
 carob_script <- function(path) {
 
@@ -29,6 +11,22 @@ carob_script <- function(path) {
 Phenotypic evaluation data of medium duration disease resistant Pigeonpea hybrids trail
 
 This database includes the research work carried out on development of medium duration disease resistant Pigeonpea hybrids trail including elite hybrids at ICRISAT Center, Patancheru (17°30'N 78°16'46E). Pigeonpea is a very important grain legume crop for food other uses in Asia and Africa. It is often cross-pollinated species with a diploid number of 2n= 2x22 and genome size of 858Mbp.  Every year 50 to 100 and above new crosses (and also CMS hybrids) will be made  evaluated in nurseries to develop new high yielding cultivars with adaptability to different climatic/agronomic zones. Based on their agronomic performance in nurseries for maturity time, branching pattern and number of branches,  pod color, pod yield and other pest and diseases tolerance characters etc, the superior progenies will be selected and advanced to further generations (to F5s). The F5 progenies selected based on preliminary/nursery data will be evaluated along with controls in replicated (twice or thrice) trials every year for further agronomic evaluation and selection. The agronomic data (days to 50% flowering and/or maturity, plant height, grain yield, grain size and color etc) of the progenies evaluated in years 2015 were presented herewith. The trial details and plot sizes were given. This data helps us to select and advance further. Finally the few best progenies among them will be evaluated in on-farm trials (OFTs) and in multi-location trials. The best performed progenies will be considered to promote/release in respective agronomic zones.
+"
+
+issues <- "
+	Trial name says disease-resistant but workbook has no disease scores; moved from pest_disease.
+	Rep 1 Total plants = Final plant stand + 8; Rep 2 totals equal Final plant stand.
+	irrigated not stated; left NA.
+"
+
+notes <- "
+	Missing: yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
+	Medium-duration disease-resistant pigeonpea hybrid trial MLT-MDDRPHT-2 (Test No 24), Patancheru 2015.
+	Gross plot 4x4x0.75 m = 12 m2; net 4x3.4x0.75 m = 10.2 m2. Yield and density use net area.
+	\"(C)\" stripped from variety into variety_type/variety_traits. All plots 100% fertile (sterility_index = 0).
+	Coordinates from the abstract (17°30'N, 78°16'46\"E).
+	Not processed: Entry number (1:1 with hybrid name).
+	Not processed: Total fertiles and Total steriles (redundant; all plots 100% fertile).
 "
 
 	uri <- "doi:10.21421/D2/IEOUV2"
@@ -46,8 +44,7 @@ This database includes the research work carried out on development of medium du
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f <- ff[basename(ff) == "Multi location trial - medium duration disease resistant Pigeonpea hybrids trial (MLT-MDDRPHT).xlsx"]
@@ -102,5 +99,5 @@ This database includes the research work carried out on development of medium du
 		geo_from_source = TRUE
 	)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

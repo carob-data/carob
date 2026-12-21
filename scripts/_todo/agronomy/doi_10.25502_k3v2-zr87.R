@@ -16,11 +16,9 @@ notes <- "
 	Harvested area is 25 m2 (matches plot_size \"5X5M2\") and weight_kg in kg; TSP converted at 19.23% P; manure mapped to \"farmyard manure\".
 	Farm-level planting and harvest dates applied to all plots; invalid years (e.g. 503) dropped by date check.
 	GPS columns and sector_ward are empty; Kole/Bala coordinates (2.2667, 32.7833; geo_from_source = FALSE, geo_uncertainty = 15000 m) assigned.
-	MISSING
-	yield_moisture and irrigated are not reported.
-	NOT PROCESSED
-	a_family_composition.csv, a_livestock.csv, a_technician.csv, a_inputs.csv, b_conservation_structure.csv, b_info_site_1.csv.
-	c_use_of_package_2.csv (source_inoculant is Y/N), f_farmer_assessment.csv, g_treatments_*.csv; household fields in a_general.csv, germination, weeding/fert dates.
+	Missing: yield_moisture and irrigated are not reported.
+	Not processed: a_family_composition.csv, a_livestock.csv, a_technician.csv, a_inputs.csv, b_conservation_structure.csv, b_info_site_1.csv.
+	Not processed: c_use_of_package_2.csv (source_inoculant is Y/N), f_farmer_assessment.csv, g_treatments_*.csv; household fields in a_general.csv, germination, weeding/fert dates.
 "
 
 	uri <- "doi:10.25502/k3v2-zr87"
@@ -38,8 +36,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 65,
-		carob_effort = 0
+		carob_completion = 65
 	)
 
 	ymd <- function(dd, mm, yyyy) {

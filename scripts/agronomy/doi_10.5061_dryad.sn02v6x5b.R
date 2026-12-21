@@ -9,6 +9,12 @@ Cover crop and irrigation impacts on weeds and maize yield
 Winter cover crops (CC) may facilitate weed management by inhibiting weed seed germination and seedling emergence and suppressing weed growth within the cash crop. In southern New Mexico, with scarce winter precipitation and limited irrigation water, producing sufficient CC biomass for effective weed suppression while conserving water resources is challenging. This study assessed the water requirement to produce a CC with enough biomass for weed suppression benefits during cash crop growth at two locations in New Mexico. Three winter CC species, barley, Austrian winter pea and mustard, grown singly and in a three‐way mix, under three differential irrigation treatments (one, two or three irrigations after emergence) were evaluated for their weed‐suppressive potential. Maize was planted as a cash crop four weeks after winter CC termination. Number of irrigations had no effect on the CC and weed biomass production. All CCs had lower weed density prior to maize planting compared with fallow. Barley and the three‐way mix reduced weed density by 56–96% and 68–95%, respectively. All CC treatments had lower weed biomass at the end of critical period for weed control in maize compared with fallow. Weed biomass at maize harvest did not differ between treatments. The maize yield was consistently higher in conventionally managed, weed‐free subplots, than in unsprayed weedy subplots, suggesting that CCs did not suppress weeds throughout the maize growing season. Except for barley, CCs did not cause reductions in maize yield compared with fallow. Overall, the study suggested that with adequate winter precipitation, weed‐suppressive winter cover crop stands can be produced with just one irrigation at seeding and one supplemental irrigation, making them a viable option in water‐limited agroecosystems.
 "
 
+notes <- "
+	README confirms cash crop is sweet corn harvested as cob weight (yield_part = 'cob' is retained because terminag values_yield_part has no cob/ear value).
+	Fertilizer rates and yield moisture are not reported in the dataset; Los Lunas 2020 planting/harvest dates are not reported.
+	Not processed: Water_mm (includes rainfall + irrigation), Weed_Bio_CC_plot, WC_b4_corn, Cob_count_W, Cob_count_NW, Weed_Bio_CPWC_Corn.
+"
+
 	uri <- "doi:10.5061/dryad.sn02v6x5b"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -49,7 +55,8 @@ Winter cover crops (CC) may facilitate weed management by inhibiting weed seed g
 		weeding_done = TRUE,
 		weed_biomass = r1$Weed_Bio_Corn_Harvest*10,
 		country = "United States",
-		crop = "maize"
+		adm1 = "New Mexico",
+		crop = "sweet corn"
 	)
 	d_w <- d1
 	d_w$yield <- r1$Cob_Wt_W*1000
@@ -69,19 +76,15 @@ Winter cover crops (CC) may facilitate weed management by inhibiting weed seed g
 	)
 
 	d <- merge(d1, geo, by = c("location", "year"), all.x = TRUE)
+	d$trial_id <- paste(d$location, d$year, sep = "_")
 	d$year <- NULL
-	
+
 	d$is_survey <- FALSE
 	d$on_farm <- FALSE
-	d$trial_id <- ifelse(grepl("Leyendecker", d$location), "1", "2")
-	d$yield_moisture <- NA
 	d$yield_part <- "cob"
 	d$irrigated <- TRUE
-	d$yield_isfresh <- NA
-	d$K_fertilizer <- d$N_fertilizer <- d$P_fertilizer <- as.numeric(NA)
-	
-	
-	carobiner::write_files(path, meta, d)
+
+	carobiner::write_files(path, meta, d, notes=notes)
 }
 
 

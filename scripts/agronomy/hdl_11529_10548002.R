@@ -1,11 +1,20 @@
 # R script for "carob"
-
+# license: GPL (>=3)
 
 carob_script <- function(path) {
   
 "Farmer participatory on-farm trials with CA technologies comparing with farmers’ practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory intercropping leafy vegetables in maize trials were conducted comparing to exiting practices and to find out suitable and more profitable crop production practices, prioritized to increase visibility and to avoid implementation and  management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers."
- 
- 
+
+issues <- "
+	2014-15 fertilizer sheet reports ZnSO4 product (12.5 kg/ha) without hydrate composition; Zn_fertilizer set to NA for 2014-15.
+"
+
+notes <- "
+	Fixed 2015-16 intercrop date parsing: US-locale swapped Excel serial dates (42xxx) and year typos (4/2/216, 6/1/116, 29/12/16 -> 2015-12-29).
+	Short planting-to-harvest spans (<45 days) are genuine for leafy vegetable intercrops (amaranth, spinach, napa shak).
+	Missing: yield_moisture (not reported).
+"
+
 	uri <- "hdl:11529/10548002"
 	group <- "agronomy"
 	ff	<- carobiner::get_data(uri, path, group)
@@ -14,11 +23,11 @@ carob_script <- function(path) {
 		data_organization = "CIMMYT;RDRS;BARI",
 		publication= NA,
 		project=NA,
-		data_type= "experiment",
+		data_type= "on-farm experiment",
 		carob_contributor= "Mitchelle Njukuya",
 		carob_effort = NA,
 		carob_date="2024-04-19",
-		treatment_vars=NA, 
+		treatment_vars="treatment",
 		response_vars="yield"
 	)
 	
@@ -57,7 +66,7 @@ carob_script <- function(path) {
 			N_fertilizer=r3$N.kg.ha, 
 			P_fertilizer=r3$P2O5.kg.ha / 2.29, 
 			gypsum=r3$Gypsum.Kg.ha,
-			Zn_fertilizer=r3$ZnSO4.kg.ha,
+			Zn_fertilizer=NA_real_, # ZnSO4.kg.ha is product (12.5 kg/ha), hydrate unstated
 			K_fertilizer=r3$K2O.kg.ha / 1.2051,
 			S_fertilizer = NA
 		)
@@ -172,12 +181,19 @@ carob_script <- function(path) {
 	)
 	
 	dfun <- function(x) {
+		x <- trimws(as.character(x))
+		x[x == "4/2/216"] <- "4/2/16"
+		x[x == "6/1/116"] <- "6/1/16"
+		x[x == "29/12/16"] <- "29/12/15"
+		out <- rep(NA_character_, length(x))
 		i <- grep("/15$", x)
-		x[i] <- as.character(as.Date(gsub("/15", "/2015", x[i]), "%d/%m/%Y"))
+		out[i] <- as.character(as.Date(gsub("/15$", "/2015", x[i]), "%d/%m/%Y"))
 		i <- grep("/16$", x)
-		x[i] <- as.character(as.Date(gsub("/16", "/2016", x[i]), "%d/%m/%Y"))
-		i <- grep("^42", x)
-		x[i] <- as.character(as.Date("1899-12-31") + as.numeric(x[i]))
+		out[i] <- as.character(as.Date(gsub("/16$", "/2016", x[i]), "%d/%m/%Y"))
+		# Excel serial numbers (42xxx) were stored with US-locale day/month swapped
+		i <- grep("^42[0-9]{3}$", x)
+		out[i] <- format(as.Date(as.numeric(x[i]), origin = "1899-12-30"), "%Y-%d-%m")
+		out
 	}
 	dd2$planting_date = dfun(dd2$planting_date)
 	dd2$harvest_date = dfun(dd2$harvest_date)
@@ -188,6 +204,7 @@ carob_script <- function(path) {
 
 	d <- carobiner::bindr(x1, x2)
 
+	d$season <- "rabi"
 	d$fertilizer_type <- gsub("Urea", "urea", d$fertilizer_type)
 	d$fertilizer_type <- gsub("Gypsum", "gypsum", d$fertilizer_type)
 	d$fertilizer_type <- gsub("MOP", "KCl", d$fertilizer_type)
@@ -218,9 +235,7 @@ carob_script <- function(path) {
 	d <- merge(d, geo, by="location", all.x = TRUE)	
 
 	d$irrigated <- NA
-	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- ifelse(d$crop == "maize", NA, TRUE)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

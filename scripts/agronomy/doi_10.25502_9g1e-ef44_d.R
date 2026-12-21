@@ -1,6 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## NEW VARIABLES
+# dmy_planting_stake: dry matter of original cassava planting stake recovered at harvest (kg/ha)
+
 carob_script <- function(path) {
   
 "
@@ -19,16 +22,14 @@ depths each.
   
 issues <- "
 	Soil values from 6 sampled plots are averaged and copied onto the 58 unsampled plots in the long table.
-	Planting-stake dry matter (Planting_stake_DM) is assigned to seed_rate; verify whether this is appropriate.
 "
 
 notes <- "
-	On-station factorial trial (irrigation x fertilizer x variety x harvest
-	timing), Ibadan, Nigeria (IITA). All biomass values are dry matter.
-	Soil data (r3/r4) covers only 6 of 64 plots at 2 depths each, kept as its own table (d3) rather than
-	merged into d, to avoid duplicating biomass rows for a different-dimension measurement.
+	On-station factorial trial (irrigation x fertilizer x variety x harvest timing), Ibadan, Nigeria (IITA). All biomass values are dry matter.
+	Soil data (r3) covers only 6 of 64 plots at 2 depths each, kept as its own long table rather than merged into d.
 	Fert \"75:20:90 NPK\" treated as elemental kg/ha N:P:K (not oxide).
-	green_branch_DM/Stem_branches_DM combined into dmy_stems (no separate terminag field for green vs woody branches).
+	green_branch_DM and Stem_branches_DM combined into dmy_stems.
+	Planting_stake_DM (recovered planting stake dry matter at harvest, previously mapped to seed_rate) mapped to dmy_planting_stake.
 "
 
   uri <- "doi:10.25502/9g1e-ef44/d"
@@ -83,7 +84,6 @@ notes <- "
 	
     yield = r1$OK_Root_DM * 1000,
     yield_part = "roots",
-    yield_isfresh = FALSE,
     yield_moisture = 0,
     
     dmy_leaves = r1$leaf_DM * 1000,
@@ -91,7 +91,7 @@ notes <- "
     dmy_storage = (r1$OK_Root_DM + r1$bad_root_DM) * 1000,
     dmy_total = r1$TOTAL * 1000,
 
-    seed_rate = r1$Planting_stake_DM * 1000,  # DM not captured
+    dmy_planting_stake = r1$Planting_stake_DM * 1000,
     
 	harvest_index = r1$HI_total,
 	## not that important as it is a derived value

@@ -1,32 +1,31 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Two household GPS records are invalid (lon 27.87 should be ~37.87; lat/lon as UTM-like integers) and were set to NA.
-# Plot_GrainYield_Qnt mixes harvested and expected yield with no flag; stored as yield.
-# Some seed_rate and fertilizer rates are high when plot area in LU is small; kept as reported.
-# Previous-crop codes 0 (fallow), 97, and 99 left as NA.
-
-## NOTES
-# Gender-intentional wheat seed delivery pathways household survey in Ethiopia, meher 2020/21.
-# Plot area converted from local units (LU) to ha with household LU_Convrsn_Rate (1 ha = X LU).
-# Grain and seed quantities are kg per plot; chemical fertilizer Input3 quantities are kg per plot.
-# DAP = 18 percent N and 20.1 percent P; NPS = 19 percent N and 16.6 percent P; urea = 46 percent N.
-# Household GPS used when valid; adm2 names title-cased and matched to Oromia/Amhara/SNNPR.
-# Previous-season crop from Code 14; seed source from Code 21; soil texture and tenure from Codes 16 and 18.
-
-## NOT PROCESSED
-# Gender decision-making modules (F*/M* sheets), social networks, constraints Likert items, and prices.
-# Organic/herbicide/pesticide input blocks with mixed or unclear units beyond chemical fertilizer.
-# CHIRPS rainfall distance workbook (not a station series) and questionnaire PDF.
-
-
 carob_script <- function(path) {
 
 "
 Gender Intentional Wheat Seed Delivery Pathways
 
 Household survey of wheat plots in Ethiopia, meher season 2020/21, with grain quantity recorded in kilograms per plot and plot area in local units convertible to hectares.
+"
+
+issues <- "
+	Two household GPS records are invalid (lon 27.87 should be ~37.87; lat/lon as UTM-like integers) and were set to NA.
+	Plot_GrainYield_Qnt mixes harvested and expected yield with no flag; stored as yield.
+	Some seed_rate and fertilizer rates are high when plot area in LU is small; kept as reported.
+	Previous-crop codes 0 (fallow), 97, and 99 left as NA.
+"
+
+notes <- "
+	Gender-intentional wheat seed delivery pathways household survey in Ethiopia, meher 2020/21.
+	Plot area converted from local units (LU) to ha with household LU_Convrsn_Rate (1 ha = X LU).
+	Grain and seed quantities are kg per plot; chemical fertilizer Input3 quantities are kg per plot.
+	DAP = 18 percent N and 20.1 percent P; NPS = 19 percent N and 16.6 percent P; urea = 46 percent N.
+	Household GPS used when valid; adm2 names title-cased and matched to Oromia/Amhara/SNNPR.
+	Previous-season crop from Code 14; seed source from Code 21; soil texture and tenure from Codes 16 and 18.
+	Not processed: Gender decision-making modules (F*/M* sheets), social networks, constraints Likert items, and prices.
+	Not processed: Organic/herbicide/pesticide input blocks with mixed or unclear units beyond chemical fertilizer.
+	Not processed: CHIRPS rainfall distance workbook (not a station series) and questionnaire PDF.
 "
 
 	uri <- "hdl:11529/10549168"
@@ -44,8 +43,7 @@ Household survey of wheat plots in Ethiopia, meher season 2020/21, with grain qu
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 65,
-		carob_effort = 0
+		carob_completion = 65
 	)
 
 	f <- ff[basename(ff) == "AGG_HH_Wheat_Survey_2021_Ethiopia.xlsx"]
@@ -184,5 +182,5 @@ Household survey of wheat plots in Ethiopia, meher season 2020/21, with grain qu
 	d <- merge(dh, dp, by="hhid")
 	d <- d[!is.na(d$field_size) & d$field_size > 0, ]
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

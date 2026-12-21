@@ -1,31 +1,28 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Coordinates from GeoNames links in 4296_Localities.xlsx; UoN may be Kabete field station (~9 km west of campus GeoNames 6533921).
-# Only marketable tuber yield (MTYA) is reported; stored in both yield_marketable and yield.
-# UoN has two 2011 trials (YEAR 2011a/2011b); both planting_date = "2011", season = "long rains", kept separate in trial_id.
-
-## MISSING
-# harvest_date, irrigated, on_farm, yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer
-
-## NOTES
-# Multi-site potato late blight management trials in Kenya (Koibatek, Limuru, Njabini, University of Nairobi), 2010-2014.
-# Ten varieties x three fungicide regimes (Control, Metalaxyl + Mancozeb, Phosphonate).
-# Raw AUDPC is in percent-days (0-4645); divided by 100 to fraction-days. rAUDPC already fraction.
-# RLB is a variety-level resistance class, mapped to variety_traits (not plot-level severity).
-
-## NOT PROCESSED
-# 4296_Data.xlsx Data sheet: Disease_Pressure, Pressure, Disease_reduction, Relative_to_Asante, Yield_increase_relative_to_control (derived).
-# Calculate_Efficacy and results sheets: derived efficacy and susceptibility summaries.
-
-
 carob_script <- function(path) {
 
 "
 Dataset for: Integrated management of late blight on potato
 
 Integrated management of late blight on potato
+"
+
+issues <- "
+	Coordinates from GeoNames links in 4296_Localities.xlsx; UoN may be Kabete field station (~9 km west of campus GeoNames 6533921).
+	Only marketable tuber yield (MTYA) is reported; stored in both yield_marketable and yield.
+	UoN has two 2011 trials (YEAR 2011a/2011b); both planting_date = \"2011\", season = \"long rains\", kept separate in trial_id.
+"
+
+notes <- "
+	Missing: harvest_date, irrigated, on_farm, yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer
+	Multi-site potato late blight management trials in Kenya (Koibatek, Limuru, Njabini, University of Nairobi), 2010-2014.
+	Ten varieties x three fungicide regimes (Control, Metalaxyl + Mancozeb, Phosphonate).
+	Raw AUDPC is in percent-days (0-4645); divided by 100 to fraction-days. rAUDPC already fraction.
+	RLB is a variety-level resistance class, mapped to variety_traits (not plot-level severity).
+	Not processed: 4296_Data.xlsx Data sheet: Disease_Pressure, Pressure, Disease_reduction, Relative_to_Asante, Yield_increase_relative_to_control (derived).
+	Not processed: Calculate_Efficacy and results sheets: derived efficacy and susceptibility summaries.
 "
 
 	uri <- "doi:10.21223/6RV436"
@@ -40,12 +37,10 @@ Integrated management of late blight on potato
 		data_type = "experiment",
 		treatment_vars = "variety;fungicide_product",
 		response_vars = "yield;yield_marketable;AUDPC;rAUDPC",
-		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f1 <- ff[basename(ff) == "4296_Data.xlsx"]
@@ -117,5 +112,5 @@ Integrated management of late blight on potato
 		is_survey = FALSE
 	)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

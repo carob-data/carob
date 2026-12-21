@@ -32,18 +32,17 @@ Cotton dataset collected on HAO-DEMETER research station in Thessaloniki, Greece
 The dataset includes cotton phenology, morphology, physiology, leaf area index, biomass, yield components and fiber quality.
 "
 
-	issues <- "
+issues <- "
 	2019 plot 25 (Assos, HF, 0.5) has biomass_leaf_70 = 0 despite LAI = 2.95 and height = 70.6 cm; kept as reported.
 "
 
-	notes <- "
+notes <- "
 	Associated publication (found by search): Tsaliki et al. (2024), Sustainability 16(1):347 (doi:10.3390/su16010347, TomorrowS project).
 	Paper supplies coordinates, split-split-plot design, plot size, 0-30 cm soil (Table 1), fertilizers (Table 2), irrigation (400 mm at 100%), pesticides, wheat previous crop, and harvest dates.
 	Biomass (g per 5 plants) converted to kg/ha using 12.5 plants/m2; Metadata sheet swapped reproductive_70/120 labels (column names used).
 	Replicate derived from plot numbering (six 16-plot blocks/year); moisture is HVI fiber moisture and length_uniformity is %.
 	Seedcotton yield reaches 8730 kg/ha (legitimate, 7.0 g/boll x 124.7 bolls/m2); 2020 plot 66 lacks anthesis date/DAP.
-	MISSING
-	yield_moisture; S_fertilizer (Table 2 lists 0-0-30 potassium sulphate without S/Mg content).
+	Missing: yield_moisture; S_fertilizer (Table 2 lists 0-0-30 potassium sulphate without S/Mg content).
 "
 
 	uri <- "doi:10.18167/DVN1/XQU8ZF"
@@ -61,8 +60,7 @@ The dataset includes cotton phenology, morphology, physiology, leaf area index, 
 		carob_LLM = "Gemini 4 Neon",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_completion = 100,
-		carob_effort = 0
+		carob_completion = 100
 	)
 
 	f <- ff[basename(ff) == "Cotton dataset Greece 2018 to 2020"]

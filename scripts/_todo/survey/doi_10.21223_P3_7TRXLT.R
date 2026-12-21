@@ -1,52 +1,51 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Endline household survey of the Nutritious Sweetpotato for Niassa project, Mozambique, 2016. This script uses the household demographic file. hh_id_new is unique.
-# The dictionary codes household-head sex as 1 = Masculino and 2 = Feminino. Province, district, administrative post, and village are text in the file.
-# Country is Mozambique in the geographic coverage. Children under 5 years are the sum of the under-5-month, 6-23-month, and 24-59-month counts. Elders are the count aged 65 or older.
-
-## ISSUES
-# The latitude and longitude columns are 7-digit integers, not decimal degrees, and the ranges do not fit one encoding, so they were not converted.
-# Admin names were not matched to GADM.
-# missing variables: latitude, longitude
-# unknown variables: survey_group_
-
 ## NEW VARIABLES
 # survey_group_: intervention area or control area, as recorded.
-
-## NOT PROCESSED
-# Community, the place between the administrative post and the village.
-# Education of the household head. The dictionary does not list the codes.
-# Altitude. Values include 0 and 9995.
-# Crop area, production, sales, diet modules, the questionnaire, and the pdf report.
-# B02c-B042-Crop_Area.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-# B02c_Production culture_.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-# B044and_B046_OFSPsold_and_price.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-# B07_Criteria_for_Varieties_Selection.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-# B09_Name_of_Varieties_per_HHs.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-# Endline Questionary Niassa.xls: not read. sheet Cover page (of 7): AVALIACAO INTERNA - BATATA DOCE NUTRITIVA PARA NIASSA, ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
-# FSC_Compsution_7days_6to-59monthly_Control_Group.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-# FSC_Compsution_7days_6to-59monthly_Intervention_Group.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-# FSC_Compsution_7days_HHs_Control_Area.xlsx.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-# FSC_Compsution_7days_HHs_Intervention_Area.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-# N19 to_N20_Source diet Information.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-# N1to_N16_C1_Comsuption_24_hours_benificiary_group _6to23_monthy.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-# N1to_N16_C1_Comsuption_24_hours_control_group _6to23_monthy.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-# N1to_N16_C2_Comsuption_24_hours_benificiary_group _24to59_monthly.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-# N1to_N16_C2_Comsuption_24_hours_control_group _24to59_monthly.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-# N1to_N16_C3_Comsuption_24_hours_benificiary_group_MDD-W15to49years.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-# N1to_N16_C3_Comsuption_24_hours_control_group_MDD-W15to49years.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-# N1to_N16_C4_Comsuption_24_hours_benificiary_group_HDDS.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-# N1to_N16_C4_Comsuption_24_hours_control_group_HDDS.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-# Niassa Endline Survey - Data Dictionary.txt: documentation or a codebook, not an observation table.
-# O01_Roots_Storage.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
-
 
 carob_script <- function(path) {
 
 "
 Dataset for: Nutritious Orange-Fleshed Sweetpotato (OFSP) For Niassa - Endline Household Survey
+"
+
+issues <- "
+	The latitude and longitude columns are 7-digit integers, not decimal degrees, and the ranges do not fit one encoding, so they were not converted.
+	Admin names were not matched to GADM.
+	missing variables: latitude, longitude
+	unknown variables: survey_group_
+"
+
+notes <- "
+	Endline household survey of the Nutritious Sweetpotato for Niassa project, Mozambique, 2016. This script uses the household demographic file. hh_id_new is unique.
+	The dictionary codes household-head sex as 1 = Masculino and 2 = Feminino. Province, district, administrative post, and village are text in the file.
+	Country is Mozambique in the geographic coverage. Children under 5 years are the sum of the under-5-month, 6-23-month, and 24-59-month counts. Elders are the count aged 65 or older.
+	Not processed: Community, the place between the administrative post and the village.
+	Not processed: Education of the household head. The dictionary does not list the codes.
+	Not processed: Altitude. Values include 0 and 9995.
+	Not processed: Crop area, production, sales, diet modules, the questionnaire, and the pdf report.
+	Not processed: B02c-B042-Crop_Area.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
+	Not processed: B02c_Production culture_.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
+	Not processed: B044and_B046_OFSPsold_and_price.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
+	Not processed: B07_Criteria_for_Varieties_Selection.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
+	Not processed: B09_Name_of_Varieties_per_HHs.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
+	Not processed: Endline Questionary Niassa.xls: not read. sheet Cover page (of 7): AVALIACAO INTERNA - BATATA DOCE NUTRITIVA PARA NIASSA, ...2, ...3, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
+	Not processed: FSC_Compsution_7days_6to-59monthly_Control_Group.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
+	Not processed: FSC_Compsution_7days_6to-59monthly_Intervention_Group.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
+	Not processed: FSC_Compsution_7days_HHs_Control_Area.xlsx.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
+	Not processed: FSC_Compsution_7days_HHs_Intervention_Area.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
+	Not processed: N19 to_N20_Source diet Information.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
+	Not processed: N1to_N16_C1_Comsuption_24_hours_benificiary_group _6to23_monthy.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
+	Not processed: N1to_N16_C1_Comsuption_24_hours_control_group _6to23_monthy.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
+	Not processed: N1to_N16_C2_Comsuption_24_hours_benificiary_group _24to59_monthly.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
+	Not processed: N1to_N16_C2_Comsuption_24_hours_control_group _24to59_monthly.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
+	Not processed: N1to_N16_C3_Comsuption_24_hours_benificiary_group_MDD-W15to49years.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
+	Not processed: N1to_N16_C3_Comsuption_24_hours_control_group_MDD-W15to49years.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
+	Not processed: N1to_N16_C4_Comsuption_24_hours_benificiary_group_HDDS.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
+	Not processed: N1to_N16_C4_Comsuption_24_hours_control_group_HDDS.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
+	Not processed: Niassa Endline Survey - Data Dictionary.txt: documentation or a codebook, not an observation table.
+	Not processed: O01_Roots_Storage.sav: not read. SPSS .sav table. Observation records are missing from d until this file is standardized.
 "
 
 	uri <- "doi:10.21223/P3/7TRXLT"
@@ -59,12 +58,10 @@ Dataset for: Nutritious Orange-Fleshed Sweetpotato (OFSP) For Niassa - Endline H
 		project = NA,
 		design = NA,
 		data_type = "survey",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 20,
-		carob_effort = 0
+		carob_completion = 20
 	)
 
 	f <- ff[basename(ff) == "A01 to A23 HH Demographic Data.sav"]
@@ -113,5 +110,5 @@ Dataset for: Nutritious Orange-Fleshed Sweetpotato (OFSP) For Niassa - Endline H
 	d$latitude <- geo$latitude[m]
 	d$longitude <- geo$longitude[m]
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

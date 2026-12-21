@@ -9,6 +9,10 @@ Cassava best planting practices set 5
 The African Cassava Agronomy Initiative (ACAI) aims at improving cassava root yield and quality, and cassava supply to the processing sector. The project has 6 use cases of which best planting practices (BPP) is one. BPP is focusing on guiding farmers in choosing best-suited planting practices for cassava, with a focus on tillage operations and in close relation with improved weed control recommendations.
 "
 
+notes <- "
+	there also is soils data but it is not clear how to join it
+"
+
 	uri <- "doi:10.25502/zbqv-k659/d"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -24,8 +28,7 @@ The African Cassava Agronomy Initiative (ACAI) aims at improving cassava root yi
 		treatment_vars = "land_prep_method",
 		response_vars = "yield;yield_marketable", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 100,	
-		notes = "there also is soils data but it is not clear how to join it"
+		carob_completion = 100	
 	)
 	
 
@@ -137,7 +140,7 @@ The African Cassava Agronomy Initiative (ACAI) aims at improving cassava root yi
 	d$trt <- d$loc <- NULL
 	
 	
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes = notes)
 
 }
 

@@ -7,7 +7,12 @@ carob_script <- function(path) {
   
 issues <- "
 	plant_density (164000) and N_fertilizer (34.5) are hard-coded without a documented source.
-	K_fertilizer is NA even though protocol implies no K was applied.
+	P_fertilizer and K_fertilizer are not reported in the dataset.
+"
+
+notes <- "
+	All 27 records share one cropping system treatment ('groundnut/pigeonpea', residue generation phase) across two groundnut varieties (CG7, JL 24); treatment_vars is set to variety.
+	Yield moisture and harvest_date are not reported in the dataset.
 "
 
 	uri <- "doi:10.7910/DVN/1A6WMD"
@@ -23,7 +28,7 @@ issues <- "
 		carob_effort = NA,
 		carob_date="2024-01-09",
 		response_vars = "yield",
-		treatment_vars = "treatment"
+		treatment_vars = "variety"
 	)
   
 	f <- ff[basename(ff) == "NewDesign_gnut yields.csv"]
@@ -47,29 +52,23 @@ issues <- "
 	d$is_survey <- FALSE
 	d$country <- "Malawi"
 
-	#planting dates sourced from publication
+	# planting dates sourced from publication
 	d$planting_date <- "2017"
 	d$N_fertilizer <- 34.5
-	### not in publication ???
-	d$P_fertilizer <- as.numeric(NA)
-	d$K_fertilizer <- as.numeric(NA)
 	d$yield_part <- "seed"
 	d$plant_density <- 164000
-  
+
 	d$trial_id <- as.character(as.integer(as.factor(d$location)))
 	geo <- data.frame(
-		location = c("Mbizi", "Mkambiri", "Tambula"), 
+		location = c("Mbizi", "Mkambiri", "Tambula"),
 		latitude = c(-14.176, -14.567, -14.623),
-		longitude= c(34.125, 35.538, 35.6456 ),
+		longitude = c(34.125, 35.538, 35.6456),
 		geo_from_source = FALSE
 	)
-	
-	d <- merge(d, geo, by="location", all.x=TRUE)   
+
+	d <- merge(d, geo, by="location", all.x=TRUE)
 	d$irrigated <- FALSE
 
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
-
-    carobiner::write_files(meta, d, path=path, issues=issues)
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }
 

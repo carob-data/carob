@@ -2,29 +2,28 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# agrozone_: agroecological zone of the site ("savanna" or "hillside").
-# plant_species_: plant species as recorded in CULT.
-# residue_placement_: litterbag placement ("surface", "incorporated", "initial sample").
-# plant_part_: plant part in litterbag.
-# sampling_no_: evaluation (sampling) number.
-# bag_batch_: litterbag distribution number.
-# plant_no_: tree number within plot.
-# residue_days_: days after litterbag placement (days).
-# residue_remaining_: dry matter remaining in litterbag (% of initial).
-# residue_OM_, residue_lignin_, residue_digestibility_, residue_hemicellulose_,
-#   residue_tannin_, residue_phenols_, residue_tannin_soluble_, residue_tannin_insoluble_:
+# agrozone: agroecological zone of the site ("savanna" or "hillside").
+# plant_species: plant species as recorded in CULT.
+# residue_placement: litterbag placement ("surface", "incorporated", "initial sample").
+# plant_part: plant part in litterbag.
+# sampling_no: evaluation (sampling) number.
+# bag_batch: litterbag distribution number.
+# plant_no: tree number within plot.
+# residue_days: days after litterbag placement (days).
+# residue_remaining: dry matter remaining in litterbag (% of initial).
+# residue_OM, residue_lignin, residue_digestibility, residue_hemicellulose,
+#   residue_tannin, residue_phenols, residue_tannin_soluble, residue_tannin_insoluble:
 #   litter quality (% of dry matter).
-# frame_no_: quadrat (subsample) number; trap_days_: days of litter accumulation (days).
-# litterfall_: litter/root production (kg/ha dry matter, ash-corrected).
-# Ndfa_: % N derived from the atmosphere (15N isotope dilution, grass reference).
-# dmy_legume_, dmy_grass_: dry matter of legume and grass component (kg/ha).
-# legume_N_, grass_N_: N content of legume and grass component (mg/g).
-# legume_fraction_: legume % of total dry matter (%).
-# soil_N_method_: lab method for soil_NH4/soil_NO3 ("incubation_t0" vs "direct_extraction").
-# soil_NH4_7d_, soil_NO3_7d_: after 7-day anaerobic incubation (ug/g dry soil).
-# soil_N_mineralization_: potentially mineralizable N (ug/g dry soil per day).
-# dmy_husk_, dmy_cob_, dmy_ear_: maize husk, cob, and whole-ear dry matter (kg/ha).
-# stem_N_, stem_P_, stem_K_, husk_N_, cob_N_, straw_N_, root_P_: tissue nutrients (mg/g).
+# frame_no: quadrat (subsample) number; trap_days: days of litter accumulation (days).
+# litterfall: litter/root production (kg/ha dry matter, ash-corrected).
+# Ndfa: % N derived from the atmosphere (15N isotope dilution, grass reference).
+# dmy_legume, dmy_grass: dry matter of legume and grass component (kg/ha).
+# legume_N, grass_N: N content of legume and grass component (mg/g).
+# legume_fraction: legume % of total dry matter (%).
+# soil_NH4_7d, soil_NO3_7d: after 7-day anaerobic incubation (ug/g dry soil).
+# soil_N_mineralization: potentially mineralizable N (ug/g dry soil per day).
+# dmy_husk, dmy_cob, dmy_ear: maize husk, cob, and whole-ear dry matter (kg/ha).
+# stem_N, stem_K, husk_N, cob_N, straw_N: tissue nutrients (mg/g).
 # Missing crop terms in terminag values_crop.csv: centrosema, gamba grass, pinto peanut, tropical kudzu.
 
 carob_script <- function(path) {
@@ -42,6 +41,7 @@ issues <- "
 	- f16 C_MIC_SS: 2 rows have negative values (down to -125.8 ug C/g) where non-fumigated > fumigated; kept as reported.
 	- f17 dictionary labels HUME \"Soil Moisture\" but values (12-17%) next to GRAN_12
 	  (grain at 12.5%) indicate it is grain moisture at harvest (stored as storage_moisture).
+	- f6 (06.MBIO_PROD_HOJ_RAI.csv): 53 rows in RFN25 (Introduccion II) have N = MATE_SEC_COR_M2 / 0.75 (dry matter g/m2 shifted into the N column); residue_N is set to NA on those shifted rows.
 	- Out of bounds left as is: residue_C (191-617 mg/g; terminag valid_max is 10), residue_K,
 	  grain_N (9.3-18 mg/g), soil_NO3 (0-53.25), stem_diameter (0.01-10.59 cm on seedlings),
 	  and tree plant_height (up to 578 cm).
@@ -62,31 +62,25 @@ notes <- "
 	  sites, and dates; the only exact plot x date x depth overlap is 60 rows between
 	  13.MBIO_POTE_MIN (day-0 anaerobic incubation) and 15.MBIO_NIVE_N (direct extraction),
 	  which give different lab values for soil_NH4 and soil_NO3 and are distinguished by
-	  soil_N_method_.
+	  soil_N_method.
 	In 17.MBIO_PRODUCCI.csv, RFN60 maize was harvested in two seasons (1999-12-01 biomass
 	  harvest without grain yield, and 2001-02-11 grain harvest); both are kept in d
 	  sharing plot_id and distinguished by harvest_date.
 
-	MISSING
-	planting_date, irrigated, P_fertilizer, K_fertilizer: not reported in the dataset.
-	yield, yield_part, yield_moisture: only recorded for RFN60 maize (2001-02-11 harvest);
-	  other trials measured biomass, N fixation, litter decomposition, tree growth, or soil N.
+	Missing: planting_date, irrigated, P_fertilizer, K_fertilizer: not reported in the dataset.
+	Missing: yield, yield_part, yield_moisture: only recorded for RFN60 maize (2001-02-11 harvest); other trials measured biomass, N fixation, litter decomposition, tree growth, or soil N.
 
-	NOT PROCESSED
-	03.MBIO_ENSAYOS.csv: trial lookup, descriptions nearly all empty.
-	09.MBIO_15N.csv: 15N-labeled litter tracer study (atom% 15N, recovery); specialized
-	  isotope data without terminag terms; grass dry matter per m2 also present.
-	11.MBIO_INOC_INV.csv, 14.MBIO_FIJA_N_INV.csv: greenhouse experiments.
-	19.MBIO_DETERMIN.csv: index of which determinations exist per trial (administrative).
-	f5: MATE_SEC, CENIZA, MATE_SEC_COR (per-bag g; residue_remaining_ is derived from them).
-	f8: N_TOT_LEG/N_TOT_GRAM (redundant: dm x N%), AT15* (isotope raw data),
-	  N_FIJ_SAB/N_DA_SAB (same with savanna reference; grass reference kept),
-	  N_FER_GRAM/N_SUE_GRAM (% N from fertilizer/soil).
-	f10: PORC_* (redundant shares), N_PLA*/AT15*/N_ABO_VER (isotope/green manure tracer).
-	f12: 15N tracer columns (CANT_15N, AT15*, RECU_15N), sample weights.
-	f13: NNH4_T0 etc per fresh soil (dry-soil values used), N_TOT_SS_T0, N_SS_T7_T0 (redundant).
-	f15/f16: per fresh soil and sample weight columns (dry-soil values used).
-	f17: *_HUM (part moistures), *_SUB (subsample weights), GRANO/GRAN_12 (RENDIMIENTO used).
+	Not processed: 03.MBIO_ENSAYOS.csv: trial lookup, descriptions nearly all empty.
+	Not processed: 09.MBIO_15N.csv: 15N-labeled litter tracer study (atom% 15N, recovery); specialized isotope data without terminag terms; grass dry matter per m2 also present.
+	Not processed: 11.MBIO_INOC_INV.csv, 14.MBIO_FIJA_N_INV.csv: greenhouse experiments.
+	Not processed: 19.MBIO_DETERMIN.csv: index of which determinations exist per trial (administrative).
+	Not processed: f5: MATE_SEC, CENIZA, MATE_SEC_COR (per-bag g; residue_remaining is derived from them).
+	Not processed: f8: N_TOT_LEG/N_TOT_GRAM (redundant: dm x N%), AT15* (isotope raw data), N_FIJ_SAB/N_DA_SAB (same with savanna reference; grass reference kept), N_FER_GRAM/N_SUE_GRAM (% N from fertilizer/soil).
+	Not processed: f10: PORC_* (redundant shares), N_PLA*/AT15*/N_ABO_VER (isotope/green manure tracer).
+	Not processed: f12: 15N tracer columns (CANT_15N, AT15*, RECU_15N), sample weights.
+	Not processed: f13: NNH4_T0 etc per fresh soil (dry-soil values used), N_TOT_SS_T0, N_SS_T7_T0 (redundant).
+	Not processed: f15/f16: per fresh soil and sample weight columns (dry-soil values used).
+	Not processed: f17: *_HUM (part moistures), *_SUB (subsample weights), GRANO/GRAN_12 (RENDIMIENTO used).
 "
 
 	uri <- "doi:10.7910/DVN/NQ5GDR"
@@ -146,7 +140,7 @@ notes <- "
 		adm2 = r2$CIUDAD,
 		location = loc,
 		site = r2$SITIO,
-		agrozone_ = unname(c(Llanos = "savanna", Laderas = "hillside")[r2$ZONA]),
+		agrozone = unname(c(Llanos = "savanna", Laderas = "hillside")[r2$ZONA]),
 		longitude = unname(c(
 			"Estacion Experimental - Carimagua" = -71.3358,
 			"Estacion Experimental - S.Quilichao" = -76.4940,
@@ -163,12 +157,12 @@ notes <- "
 	)
 	d2 <- d2[!d2$site %in% gh, ]
 
-	# treatments (joins to d by site, trial_name, treatment, plant_species_)
+	# treatments (joins to d by site, trial_name, treatment, plant_species)
 	d4 <- data.frame(
 		site = r4$SITIO,
 		trial_name = r4$ENSAYO,
 		treatment = ifelse(r4$TRAT == "#NAME?", "+ N", r4$TRAT),
-		plant_species_ = r4$CULT
+		plant_species = r4$CULT
 	)
 	td <- r4$DESC_TRAT
 	i <- grepl("N Inorg kg/ha", td)
@@ -192,29 +186,29 @@ notes <- "
 		site = r5$SITIO,
 		trial_name = r5$ENSAYO,
 		treatment = r5$TRAT,
-		plant_species_ = r5$CULT,
+		plant_species = r5$CULT,
 		rep = as.integer(r5$REPI),
 		date = as.character(as.Date(r5$FECH_EVA, "%d-%b-%y")),
-		residue_placement_ = unname(pl[r5$SUBTRAT]),
-		plant_part_ = unname(pp[r5$PARTE]),
-		sampling_no_ = r5$EVAL,
-		bag_batch_ = r5$DISTRIBUCION,
-		residue_days_ = r5$DIA_DES_DIS,
-		residue_remaining_ = r5$MATE_SEC_RES,   # % of initial dry matter
+		residue_placement = unname(pl[r5$SUBTRAT]),
+		plant_part = unname(pp[r5$PARTE]),
+		sampling_no = r5$EVAL,
+		bag_batch = r5$DISTRIBUCION,
+		residue_days = r5$DIA_DES_DIS,
+		residue_remaining = r5$MATE_SEC_RES,   # % of initial dry matter
 		residue_N = r5$N * 10,
 		residue_P = r5$P * 10,
 		residue_K = r5$K * 10,
 		residue_Ca = r5$CA * 10,
 		residue_Mg = r5$MG * 10,
 		residue_C = r5$C * 10,
-		residue_OM_ = r5$MO,
-		residue_lignin_ = r5$LIGNINA,
-		residue_digestibility_ = r5$DIGE_MAT,   # in vitro dry matter digestibility (%)
-		residue_hemicellulose_ = r5$HEMICELU,
-		residue_tannin_ = r5$TANINO,
-		residue_phenols_ = r5$FENOLE,
-		residue_tannin_soluble_ = r5$TANI_SOL,
-		residue_tannin_insoluble_ = r5$TANI_INS
+		residue_OM = r5$MO,
+		residue_lignin = r5$LIGNINA,
+		residue_digestibility = r5$DIGE_MAT,   # in vitro dry matter digestibility (%)
+		residue_hemicellulose = r5$HEMICELU,
+		residue_tannin = r5$TANINO,
+		residue_phenols = r5$FENOLE,
+		residue_tannin_soluble = r5$TANI_SOL,
+		residue_tannin_insoluble = r5$TANI_INS
 	)
 	d5 <- d5[!d5$site %in% gh, ]
 
@@ -224,13 +218,14 @@ notes <- "
 		site = r6$SITIO,
 		trial_name = r6$ENSAYO,
 		treatment = r6$TRAT,
-		plant_species_ = r6$CULT,
+		plant_species = r6$CULT,
 		rep = as.integer(r6$REPI),
 		date = as.character(as.Date(r6$FECH_EVA, "%d-%b-%y")),
-		frame_no_ = r6$MARCO,
-		trap_days_ = r6$DIA_DES_DIS,
-		litterfall_ = r6$MATE_SEC_COR_M2 * 10,   # ash-corrected g/m2 -> kg/ha
-		residue_N = r6$N * 10                    # % -> mg/g
+		frame_no = r6$MARCO,
+		trap_days = r6$DIA_DES_DIS,
+		litterfall = r6$MATE_SEC_COR_M2 * 10,   # ash-corrected g/m2 -> kg/ha
+		# 53 rows in RFN25 have dry matter g/m2 (= MATE_SEC_COR_M2 / 0.75) shifted into N
+		residue_N = ifelse(!is.na(r6$N) & !is.na(r6$MATE_SEC_COR_M2) & abs(r6$N * 0.75 - r6$MATE_SEC_COR_M2) < 0.01, NA_real_, r6$N * 10) # % -> mg/g
 	)
 
 	# soil N and organic matter
@@ -239,7 +234,7 @@ notes <- "
 		site = r7$SITIO,
 		trial_name = r7$ENSAYO,
 		treatment = r7$TRAT,
-		plant_species_ = r7$CULT,
+		plant_species = r7$CULT,
 		rep = as.integer(r7$REPI),
 		date = as.character(as.Date(r7$FECH_EVA, "%d-%b-%y")),
 		depth_top = as.numeric(sub("-.*", "", r7$PROF)),
@@ -254,16 +249,16 @@ notes <- "
 		site = r8$SITIO,
 		trial_name = r8$ENSAYO,
 		treatment = r8$TRAT,
-		plant_species_ = r8$CULT,
+		plant_species = r8$CULT,
 		rep = as.integer(r8$REPI),
 		date = as.character(as.Date(r8$FECH_EVA, "%d-%b-%y")),
 		N_fixation = r8$N_FIJ_GRAM,        # kg/ha, 15N isotope dilution (grass reference)
-		Ndfa_ = r8$N_DA_GRAM,              # % N derived from atmosphere (grass reference)
-		dmy_legume_ = r8$MATE_SEC_LEG,     # kg/ha
-		dmy_grass_ = r8$MATE_SEC_GRAM,     # kg/ha
-		legume_N_ = r8$N_LEG * 10,         # % -> mg/g
-		grass_N_ = r8$N_GRAM * 10,
-		legume_fraction_ = r8$PORC_LEG     # legume % of total dry matter
+		Ndfa = r8$N_DA_GRAM,              # % N derived from atmosphere (grass reference)
+		dmy_legume = r8$MATE_SEC_LEG,     # kg/ha
+		dmy_grass = r8$MATE_SEC_GRAM,     # kg/ha
+		legume_N = r8$N_LEG * 10,         # % -> mg/g
+		grass_N = r8$N_GRAM * 10,
+		legume_fraction = r8$PORC_LEG     # legume % of total dry matter
 	)
 
 	# N balance at harvest (1995-08-14); kg per sampling area -> kg/ha
@@ -272,7 +267,7 @@ notes <- "
 		site = r10$SITIO,
 		trial_name = r10$ENSAYO,
 		treatment = r10$TRAT,
-		plant_species_ = r10$CULT,
+		plant_species = r10$CULT,
 		rep = as.integer(r10$REPI),
 		harvest_date = as.character(as.Date(r10$FECH_EVA, "%d-%b-%y")),
 		sampled_plot_area = r10$AREA_MUE,
@@ -280,14 +275,14 @@ notes <- "
 		dmy_leaves = r10$HOJA * 10000 / r10$AREA_MUE,
 		dmy_residue = r10$TAMO * 10000 / r10$AREA_MUE,   # rice straw
 		dmy_storage = r10$GRANO * 10000 / r10$AREA_MUE,
-		dmy_husk_ = r10$CAPACHO * 10000 / r10$AREA_MUE,
-		dmy_cob_ = r10$TUSA * 10000 / r10$AREA_MUE,
+		dmy_husk = r10$CAPACHO * 10000 / r10$AREA_MUE,
+		dmy_cob = r10$TUSA * 10000 / r10$AREA_MUE,
 		dmy_total = r10$MATE_SEC_TOT * 10000 / r10$AREA_MUE,
-		stem_N_ = r10$N_TAL * 10,   # % -> mg/g
+		stem_N = r10$N_TAL * 10,   # % -> mg/g
 		leaf_N = r10$N_HOJ * 10,
-		husk_N_ = r10$N_CAP * 10,
-		cob_N_ = r10$N_TUS * 10,
-		straw_N_ = r10$N_TAM * 10,
+		husk_N = r10$N_CAP * 10,
+		cob_N = r10$N_TUS * 10,
+		straw_N = r10$N_TAM * 10,
 		grain_N = r10$N_GRA * 10
 	)
 
@@ -298,7 +293,7 @@ notes <- "
 		site = r12$SITIO[i12],
 		trial_name = r12$ENSAYO[i12],
 		treatment = r12$TRAT[i12],
-		plant_species_ = r12$CULT[i12],
+		plant_species = r12$CULT[i12],
 		rep = as.integer(r12$REPI[i12]),
 		date = as.character(as.Date(r12$FECH_EVA[i12], "%d-%b-%y")),
 		depth_top = as.numeric(sub("-.*", "", r12$PROF[i12])),
@@ -312,18 +307,18 @@ notes <- "
 		site = r13$SITIO,
 		trial_name = r13$ENSAYO,
 		treatment = r13$TRAT,
-		plant_species_ = r13$CULT,
+		plant_species = r13$CULT,
 		rep = as.integer(r13$REPI),
 		date = as.character(as.Date(r13$FECH_EVA, "%d-%b-%y")),
 		depth_top = as.numeric(sub("-.*", "", r13$PROF)),
 		depth_bottom = as.numeric(sub(".*-", "", r13$PROF)),
-		sampling_no_ = r13$EVAL,
-		soil_N_method_ = "incubation_t0",
+		sampling_no = r13$EVAL,
+		soil_N_method = "incubation_t0",
 		soil_NH4 = r13$NNH4_SS_T0,
 		soil_NO3 = r13$NNO3_SS_T0,
-		soil_NH4_7d_ = r13$NNH4_SS_T7,
-		soil_NO3_7d_ = r13$NNO3_SS_T7,
-		soil_N_mineralization_ = r13$N_POT_SS   # ug/g dry soil per day
+		soil_NH4_7d = r13$NNH4_SS_T7,
+		soil_NO3_7d = r13$NNO3_SS_T7,
+		soil_N_mineralization = r13$N_POT_SS   # ug/g dry soil per day
 	)
 
 	# soil mineral N (direct extraction)
@@ -332,12 +327,12 @@ notes <- "
 		site = r15$SITIO,
 		trial_name = r15$ENSAYO,
 		treatment = r15$TRAT,
-		plant_species_ = r15$CULT,
+		plant_species = r15$CULT,
 		rep = as.integer(r15$REPI),
 		date = as.character(as.Date(r15$FECH_EVA, "%d-%b-%y")),
 		depth_top = as.numeric(sub("-.*", "", r15$PROF)),
 		depth_bottom = as.numeric(sub(".*-", "", r15$PROF)),
-		soil_N_method_ = "direct_extraction",
+		soil_N_method = "direct_extraction",
 		soil_NH4 = r15$NNH4_SS,
 		soil_NO3 = r15$NNO3_SS
 	)
@@ -348,7 +343,7 @@ notes <- "
 		site = r16$SITIO,
 		trial_name = r16$ENSAYO,
 		treatment = r16$TRAT,
-		plant_species_ = r16$CULT,
+		plant_species = r16$CULT,
 		rep = as.integer(r16$REPI),
 		date = as.character(as.Date(r16$FECH_EVA, "%d-%b-%y")),
 		depth_top = as.numeric(sub("-.*", "", r16$PROF)),
@@ -363,7 +358,7 @@ notes <- "
 		site = r17$SITIO,
 		trial_name = r17$ENSAYO,
 		treatment = r17$TRAT,
-		plant_species_ = r17$CULT,
+		plant_species = r17$CULT,
 		rep = as.integer(r17$REPI),
 		harvest_date = as.character(as.Date(r17$FECH_EVA, "%d-%b-%y")),
 		yield = r17$RENDIMIENTO,
@@ -373,15 +368,15 @@ notes <- "
 		sampled_plot_area = r17$AREA_MUE,
 		dmy_stems = r17$MATE_SEC_CAN_HEC,
 		dmy_roots = r17$MATE_SEC_RAI_HEC,
-		dmy_ear_ = r17$MATE_SEC_MAZ * 10 / r17$AREA_MUE,   # g/area -> kg/ha (1999-12-01)
-		dmy_husk_ = r17$MATE_SEC_CAP_HEC,
-		dmy_cob_ = r17$MATE_SEC_TUS_HEC,
+		dmy_ear = r17$MATE_SEC_MAZ * 10 / r17$AREA_MUE,   # g/area -> kg/ha (1999-12-01)
+		dmy_husk = r17$MATE_SEC_CAP_HEC,
+		dmy_cob = r17$MATE_SEC_TUS_HEC,
 		grain_N = r17$N_GRA * 10,
-		stem_N_ = r17$N_CAN * 10,   # % -> mg/g
-		stem_P_ = r17$P_CAN * 10,
-		stem_K_ = r17$K_CAN * 10,
+		stem_N = r17$N_CAN * 10,   # % -> mg/g
+		stem_P = r17$P_CAN * 10,
+		stem_K = r17$K_CAN * 10,
 		root_N = r17$N_RAI * 10,
-		root_P_ = r17$P_RAI * 10,
+		root_P = r17$P_RAI * 10,
 		root_K = r17$K_RAI * 10
 	)
 
@@ -391,9 +386,9 @@ notes <- "
 		site = r18$SITIO,
 		trial_name = r18$ENSAYO,
 		treatment = r18$TRAT,
-		plant_species_ = r18$CULT,
+		plant_species = r18$CULT,
 		date = as.character(as.Date(r18$FECH_EVA, "%d-%b-%y")),
-		plant_no_ = r18$NUME_PLA,
+		plant_no = r18$NUME_PLA,
 		DAP = r18$DIA_DES_TRA,
 		stem_diameter = r18$DIAM_PLA,   # cm
 		plant_height = r18$ALTU_PLA     # cm
@@ -408,9 +403,9 @@ notes <- "
 	hv$trial_id <- paste(hv$trial_id, hv$site, sep = "_")
 
 	# unique plots
-	k <- c("trial_id", "site", "trial_name", "treatment", "plant_species_", "rep")
+	k <- c("trial_id", "site", "trial_name", "treatment", "plant_species", "rep")
 	d <- unique(rbind(long[, k], hv[, k]))
-	d <- merge(d, d4, by = c("site", "trial_name", "treatment", "plant_species_"), all.x = TRUE)
+	d <- merge(d, d4, by = c("site", "trial_name", "treatment", "plant_species"), all.x = TRUE)
 	d <- merge(d, d2, by = "site", all.x = TRUE)
 	d$plot_id <- as.character(seq_len(nrow(d)))
 
@@ -418,7 +413,7 @@ notes <- "
 	long <- long[, !names(long) %in% k]
 	d <- merge(d, hv, by = k, all.x = TRUE)
 
-	# plant_species_ to crop; trees, prunings, and "SZ"/"Forest" left NA
+	# plant_species to crop; trees, prunings, and "SZ"/"Forest" left NA
 	cr <- c(
 		Maiz = "maize", Arroz = "rice", Soya = "soybean", Caupi = "cowpea", Yuca = "cassava",
 		B.brizantha = "brachiaria", B.decubens = "brachiaria", B.decumbens = "brachiaria",
@@ -433,7 +428,7 @@ notes <- "
 		"B.dictyoneura + S.capitata" = "brachiaria_stylosanthes",
 		"B.humidicola + A.pintoi" = "brachiaria_pinto peanut"
 	)
-	d$crop <- unname(cr[d$plant_species_])
+	d$crop <- unname(cr[d$plant_species])
 
 	d$on_farm <- d$location %in% c("Finca Matazul", "Vereda Pescador")
 	d$is_survey <- FALSE

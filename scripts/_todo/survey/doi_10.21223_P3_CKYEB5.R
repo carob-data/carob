@@ -1,27 +1,26 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Kisima Farm certified-seed household survey, Kenya, seasons 2013-2014. 408 households. Country is Kenya from the title and geographic coverage.
-# The household tables are inside kisima_data.tar-1.gz, which get_data downloads but does not return. Part 0 has the district and the interview timestamp. Part 1 has the village. They are joined on qnno.
-# The dictionary codes Treatment 0 = Non-treated and 1 = Treated. dateintr is seconds since 1582-10-14, and the converted dates fall in 2013 and 2014.
-
-## ISSUES
-# No latitude or longitude.
-# missing variables: latitude, longitude
-
-## NOT PROCESSED
-# Parts 2 to 20 of the household tar (composition, land, inputs, production, credit, seed quality) and the gender subsample.
-# The village tar Part A. General_anonymized.tar and both data dictionaries.
-# Data_Dictionary_Village_v2.xlsx: documentation or a codebook, not an observation table.
-
-
 carob_script <- function(path) {
 
 "
 Dataset for: Impact of Certified Seed Potato on Farm Household Welfare — Kisima Farm Study, Kenya 2013/2014
 
 This dataset contains primary survey data collected as part of a study on the impact of certified potato seed produced and distributed by Kisima Farm on farm household welfare in Kenya. Household-level survey: 408 farm households were interviewed. Data collection covers the agricultural seasons 2013-2014.
+"
+
+issues <- "
+	No latitude or longitude.
+	missing variables: latitude, longitude
+"
+
+notes <- "
+	Kisima Farm certified-seed household survey, Kenya, seasons 2013-2014. 408 households. Country is Kenya from the title and geographic coverage.
+	The household tables are inside kisima_data.tar-1.gz, which get_data downloads but does not return. Part 0 has the district and the interview timestamp. Part 1 has the village. They are joined on qnno.
+	The dictionary codes Treatment 0 = Non-treated and 1 = Treated. dateintr is seconds since 1582-10-14, and the converted dates fall in 2013 and 2014.
+	Not processed: Parts 2 to 20 of the household tar (composition, land, inputs, production, credit, seed quality) and the gender subsample.
+	Not processed: The village tar Part A. General_anonymized.tar and both data dictionaries.
+	Not processed: Data_Dictionary_Village_v2.xlsx: documentation or a codebook, not an observation table.
 "
 
 	uri <- "doi:10.21223/P3/CKYEB5"
@@ -34,12 +33,10 @@ This dataset contains primary survey data collected as part of a study on the im
 		project = NA,
 		design = NA,
 		data_type = "survey",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 15,
-		carob_effort = 0
+		carob_completion = 15
 	)
 
 	f <- ff[basename(ff) == "Data_Dictionary_Kisima_Household-v1.xlsx"]
@@ -85,5 +82,5 @@ This dataset contains primary survey data collected as part of a study on the im
 	d$latitude <- geo$latitude[m]
 	d$longitude <- geo$longitude[m]
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

@@ -1,37 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Age, sex and schooling are the roster respondent values joined by farmer ID.
-# STRASA baseline household survey, India (West Bengal), 300 households in Nadia, Purulia and North 24 Parganas districts (Project details.xlsx: year 2008).
-# Same table layout as the other STRASA country datasets (codebook "STRASA_Baseline Var Lists.xls"). Area in ha, production in kg, prices in Rs/kg.
-# Three record types are combined in d, identified by survey_module_:
-#   "rice variety" (tbl04aricevariety): household x parcel x plot x subplot x season x rice variety; area, production, yield (= prod/area), establishment.
-#   "land use" (tbl03landuse): household x parcel x plot x season x crop; all crops, including rice.
-#   "largest parcel" (tbl06largestparcel): largest rice parcel per household and season, with variety, planting/harvest month and week, grain and straw production;
-#     joined to tbl06matinputs and tbl06laborinput (household x season) for fertilizer, manure, seed, pesticide and labour.
-# Fertilizer: N/P/K = product rate (qtyPerHa, kg/ha; unit "kg" only) x nutrient fraction (terminag values_fertilizer_type: urea, DAP, SSP, KCl, DAS for ammonium sulphate; 10-26-26 from its grade).
-#   Zinc/micronutrient products are counted as 0 N/P/K.
-#   The source NperHa/PperHa/KperHa are NOT used: P and K appear computed with swapped oxide factors, and DAP was given 10% N and 26% P2O5.
-#   N/P/K set to 0 when the household-season has material input records but no fertilizer record; NA when a fertilizer of unknown composition was used ("14-35", "NPK", "Grow more", "Others").
-# irrigation_source, soil, tenure for "rice variety" and "land use" records from tbl02landholding (farmerid x parcel x plot).
-# District "North 24_Con" (salinity-control villages) and "North 24paraganas" -> North 24 Parganas.
-
-## ISSUES
-# No coordinates. Georeference villages (location) in Nadia, Purulia and North 24 Parganas districts.
-# planting_date/harvest_date not set: only month and week are given (planting_month_, planting_week_, harvest_month_, harvest_week_). Crop year ambiguous (Project details "2008"; interviews mostly Mar-Aug 2009; dry-season rice planted Jan).
-# Record types overlap: rice in "land use" is also in "rice variety", and the "largest parcel" is one of those plots. Do not sum production across survey_module_.
-# "14-35" may be 14-35-14 (source assumed no K); composition unverified, so N/P/K NA for those parcels.
-# Land-use seasons "pre wet" and "wet and dry season" are not terminag values.
-# Crops not matched kept as is ("mixed crops", "night queen", "parwal" (pointed gourd), "tube rose"); yield_part NA for crops without an obvious harvested part.
-# Land-use yields up to 40000 kg/ha and some 0 yields left as reported; some NA yields.
-# interviewdate has implausible values (1930, 2029); not processed.
-# Unmapped modules: household roster members other than the respondent, tbl04breasonsgrowing, tbl05cropsdisposal, tbl06poweruse, tbl06workhours, tbl07-tbl13.
-# Irrigation fees (hours, Rs), land rent and input costs not processed.
-# The labour table has no laborPerHa column here; labour = totallabor / area summed over activities.
-# fertilizer_type "NPK" is the 10-26-26 grade.
-# Remaining write_files messages: missing latitude/longitude; unknown (new) variables; invalid season, crop and fertilizer_type terms (14-35, Estozinc, Grow more, Micronutrient, Others, Zinc); NA yield and yield_part.
-
 ## NEW VARIABLES
 # survey_module_: source table of the record ("rice variety", "land use" or "largest parcel")
 # village_stress_: stress domain of the sampled village (Submergence, Drought, Saline-affected, Salinity-controlled)
@@ -40,28 +9,50 @@
 # planting_week_, harvest_week_: week of the month (1st-4th) of planting and harvest
 # residue_price_: price of rice straw (currency/kg)
 
-
-
-## NOT PROCESSED
-# tbl07nonricecost.xls: not read. sheet tbl07nonricecost: farmerid, district, village, plotsize, nonricecrop, seedplant, fertilizer, pesticide, hiredlabor, others, otherspecify, comments. Observation records are missing from d until this file is standardized.
-# tbl08afarmnonfarmlabor.xls: not read. sheet tbl08afarmnonfarmlabor: farmerid, district, village, gender, incomesource, activitytype, worktype, hhmembers, workplace, daysworked, kindpayment, cashpayment, .... Observation records are missing from d until this file is standardized.
-# tbl08banimalsales.xls: not read. sheet tbl08banimalsales: farmerid, district, village, incomesource, items, unit, quantity, salevalue, price, whosold, comments. Observation records are missing from d until this file is standardized.
-# tbl08cotherincome.xls: not read. sheet tbl08cotherincome: farmerid, district, village, incomesource, qty, price, male, female, both, income, comments. Observation records are missing from d until this file is standardized.
-# tbl09borrowing.xls: not read. sheet tbl09borrowing: farmerid, district, village, itemborrwed, quantity, unit, itemvalue, price, source, interestrate, collateral, purpose. Observation records are missing from d until this file is standardized.
-# tbl10consumption.xls: not read. sheet tbl10consumption: farmerid, district, village, fooditem, normalyear, ndaily, noccassion, stressyear, sdaily, soccassion, comments. Observation records are missing from d until this file is standardized.
-# tbl11adjustment.xls: not read. sheet tbl11adjustment: farmerid, district, village, normal, stress, normalmeal, stressmeal, eatless, eatlesswhy, consumeseed, consumeseedwhy, sellmore, .... Observation records are missing from d until this file is standardized.
-# tbl12aawareness.xls: not read. sheet tbl12aawareness: farmerid, district, village, stresstolheard, stresstolerantyes, stresstolplanted, stresstolwilling, stresstolwillingyes. Observation records are missing from d until this file is standardized.
-# tbl13adecisions.xls: not read. sheet tbl13adecisions: farmerid, district, village, ricevar, hiredlabor, eatorsell, qty2eatorsell, whenwhere2sell, price2sell, farmimpl, slaughorsell, adoptech, .... Observation records are missing from d until this file is standardized.
-# tbl13borganization.xls: not read. sheet tbl13borganization: farmerid, district, village, husbandwife, organization, position, activity. Observation records are missing from d until this file is standardized.
-# tbl13bparticipate.xls: not read. sheet tbl13bparticipate: farmerid, district, village, husbandwife, participate. Observation records are missing from d until this file is standardized.
-# tbl13ctraining.xls: not read. sheet tbl13ctraining: farmerid, district, village, husbandwife, training. Observation records are missing from d until this file is standardized.
-
 carob_script <- function(path) {
 
 "
 STRASA = Stress Tolerant Rice for poor farmers in Africa and South Asia (India, West Bengal)
 
 1. Analyze patterns of varietal adoption and the factors that influence the adoption of improved varieties.   2. Analyze the economics of rice production and returns to varietal change.  3. Assess farmers' livelihood strategies in stress-prone rainfed environments. 4. Understand the gender roles in rice production and women's participation in decision making.  5. Derive implications for technology design, targeting, and policy reforms for enhancing the impact of improved technologies in stress-prone areas.
+"
+
+issues <- "
+	No coordinates. Georeference villages (location) in Nadia, Purulia and North 24 Parganas districts.
+	planting_date/harvest_date not set: only month and week are given (planting_month_, planting_week_, harvest_month_, harvest_week_). Crop year ambiguous (Project details \"2008\"; interviews mostly Mar-Aug 2009; dry-season rice planted Jan).
+	Record types overlap: rice in \"land use\" is also in \"rice variety\", and the \"largest parcel\" is one of those plots. Do not sum production across survey_module_.
+	\"14-35\" may be 14-35-14 (source assumed no K); composition unverified, so N/P/K NA for those parcels.
+	Land-use seasons \"pre wet\" and \"wet and dry season\" are not terminag values.
+	Crops not matched kept as is (\"mixed crops\", \"night queen\", \"parwal\" (pointed gourd), \"tube rose\"); yield_part NA for crops without an obvious harvested part.
+	Land-use yields up to 40000 kg/ha and some 0 yields left as reported; some NA yields.
+	interviewdate has implausible values (1930, 2029); not processed.
+	Unmapped modules: household roster members other than the respondent, tbl04breasonsgrowing, tbl05cropsdisposal, tbl06poweruse, tbl06workhours, tbl07-tbl13.
+	Irrigation fees (hours, Rs), land rent and input costs not processed.
+	The labour table has no laborPerHa column here; labour = totallabor / area summed over activities.
+	fertilizer_type \"NPK\" is the 10-26-26 grade.
+	Remaining write_files messages: missing latitude/longitude; unknown (new) variables; invalid season, crop and fertilizer_type terms (14-35, Estozinc, Grow more, Micronutrient, Others, Zinc); NA yield and yield_part.
+"
+
+notes <- "
+	Age, sex and schooling are the roster respondent values joined by farmer ID.
+	STRASA baseline household survey, India (West Bengal), 300 households in Nadia, Purulia and North 24 Parganas districts (Project details.xlsx: year 2008).
+	Same table layout as the other STRASA country datasets (codebook \"STRASA_Baseline Var Lists.xls\"). Area in ha, production in kg, prices in Rs/kg.
+	Three record types are combined in d, identified by survey_module_: \"rice variety\" (tbl04aricevariety): household x parcel x plot x subplot x season x rice variety; area, production, yield (= prod/area), establishment. \"land use\" (tbl03landuse): household x parcel x plot x season x crop; all crops, including rice. \"largest parcel\" (tbl06largestparcel): largest rice parcel per household and season, with variety, planting/harvest month and week, grain and straw production; joined to tbl06matinputs and tbl06laborinput (household x season) for fertilizer, manure, seed, pesticide and labour.
+	Fertilizer: N/P/K = product rate (qtyPerHa, kg/ha; unit \"kg\" only) x nutrient fraction (terminag values_fertilizer_type: urea, DAP, SSP, KCl, DAS for ammonium sulphate; 10-26-26 from its grade). Zinc/micronutrient products are counted as 0 N/P/K. The source NperHa/PperHa/KperHa are NOT used: P and K appear computed with swapped oxide factors, and DAP was given 10% N and 26% P2O5. N/P/K set to 0 when the household-season has material input records but no fertilizer record; NA when a fertilizer of unknown composition was used (\"14-35\", \"NPK\", \"Grow more\", \"Others\").
+	irrigation_source, soil, tenure for \"rice variety\" and \"land use\" records from tbl02landholding (farmerid x parcel x plot).
+	District \"North 24_Con\" (salinity-control villages) and \"North 24paraganas\" -> North 24 Parganas.
+	Not processed: tbl07nonricecost.xls: not read. sheet tbl07nonricecost: farmerid, district, village, plotsize, nonricecrop, seedplant, fertilizer, pesticide, hiredlabor, others, otherspecify, comments. Observation records are missing from d until this file is standardized.
+	Not processed: tbl08afarmnonfarmlabor.xls: not read. sheet tbl08afarmnonfarmlabor: farmerid, district, village, gender, incomesource, activitytype, worktype, hhmembers, workplace, daysworked, kindpayment, cashpayment, .... Observation records are missing from d until this file is standardized.
+	Not processed: tbl08banimalsales.xls: not read. sheet tbl08banimalsales: farmerid, district, village, incomesource, items, unit, quantity, salevalue, price, whosold, comments. Observation records are missing from d until this file is standardized.
+	Not processed: tbl08cotherincome.xls: not read. sheet tbl08cotherincome: farmerid, district, village, incomesource, qty, price, male, female, both, income, comments. Observation records are missing from d until this file is standardized.
+	Not processed: tbl09borrowing.xls: not read. sheet tbl09borrowing: farmerid, district, village, itemborrwed, quantity, unit, itemvalue, price, source, interestrate, collateral, purpose. Observation records are missing from d until this file is standardized.
+	Not processed: tbl10consumption.xls: not read. sheet tbl10consumption: farmerid, district, village, fooditem, normalyear, ndaily, noccassion, stressyear, sdaily, soccassion, comments. Observation records are missing from d until this file is standardized.
+	Not processed: tbl11adjustment.xls: not read. sheet tbl11adjustment: farmerid, district, village, normal, stress, normalmeal, stressmeal, eatless, eatlesswhy, consumeseed, consumeseedwhy, sellmore, .... Observation records are missing from d until this file is standardized.
+	Not processed: tbl12aawareness.xls: not read. sheet tbl12aawareness: farmerid, district, village, stresstolheard, stresstolerantyes, stresstolplanted, stresstolwilling, stresstolwillingyes. Observation records are missing from d until this file is standardized.
+	Not processed: tbl13adecisions.xls: not read. sheet tbl13adecisions: farmerid, district, village, ricevar, hiredlabor, eatorsell, qty2eatorsell, whenwhere2sell, price2sell, farmimpl, slaughorsell, adoptech, .... Observation records are missing from d until this file is standardized.
+	Not processed: tbl13borganization.xls: not read. sheet tbl13borganization: farmerid, district, village, husbandwife, organization, position, activity. Observation records are missing from d until this file is standardized.
+	Not processed: tbl13bparticipate.xls: not read. sheet tbl13bparticipate: farmerid, district, village, husbandwife, participate. Observation records are missing from d until this file is standardized.
+	Not processed: tbl13ctraining.xls: not read. sheet tbl13ctraining: farmerid, district, village, husbandwife, training. Observation records are missing from d until this file is standardized.
 "
 
 	uri <- "doi:10.7910/DVN/26280"
@@ -76,12 +67,10 @@ STRASA = Stress Tolerant Rice for poor farmers in Africa and South Asia (India, 
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
-		carob_completion = 45,
-		carob_effort = 0
+		carob_completion = 45
 	)
 
 	fHh <- ff[basename(ff) == "tbl01hhinfo.xls"]
@@ -282,5 +271,5 @@ STRASA = Stress Tolerant Rice for poor farmers in Africa and South Asia (India, 
 	dHh <- dHh[!repeated, ]
 	d <- merge(d, dHh, by="hhid", all.x=TRUE, sort=FALSE)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

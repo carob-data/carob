@@ -1,21 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Farmer survey in Ulcumayo, Junin, Peru. Same questionnaire as the Paucartambo survey. Coordinates in the file are degrees, minutes and seconds (S and W) and were converted to decimal degrees.
-# Potyield and Lbyield are counts of 70 kg bags, not kg/ha. Plot area is not in the file, so they were not converted.
-# The farmer-name column was not copied. hhid is the data number.
-
-## ISSUES
-# The dictionary formula for Difyield does not match its description. The column is kept as recorded.
-# Pest and spray-timing columns are the numeric codes in the file.
-# Some GPS cells are empty. Some data-number cells are empty; those rows use rowN as hhid.
-# write_files: missing carob_contributor. unknown variables are the questionnaire columns in NEW VARIABLES (farmer_age_, education_, cause_rain_, fungicide_humid_, and the code, cultivar, dose, and bag-count columns). NA detected: latitude, longitude.
-
-## NOT PROCESSED
-# Farmer name was not copied.
-# 02_DataDictionary_Ulcumayo (1).xlsx: documentation or a codebook, not an observation table.
-
 ## NEW VARIABLES
 # education_, farmer_gender: as recorded.
 # lb_code_ and the other pest and spray-timing codes: numeric codes from the questionnaire.
@@ -26,13 +11,27 @@
 # dose_humid_1_ to dose_humid_5_ and dose_early_1_ to dose_early_4_: tablespoons per 20 L.
 # n_fungicides_humid_, n_fungicides_early_, n_sprays_humid_, n_sprays_early_: counts as recorded.
 
-
 carob_script <- function(path) {
 
 "
 Dataset for: Farmers' perception on late blight in Peruvian highlands - Ulcumayo (Junin, Peru)
 
 A questionnaire with 25 questions, many with multiple answers, was used in the village of Ulcumayo (Junin) in the Central Peruvian highlands to learn more about the perceptions of farmers regarding potato production with particular emphasis on management practices for the disease late blight (LB), caused by the oomycete, Phytophthora infestans.
+"
+
+issues <- "
+	The dictionary formula for Difyield does not match its description. The column is kept as recorded.
+	Pest and spray-timing columns are the numeric codes in the file.
+	Some GPS cells are empty. Some data-number cells are empty; those rows use rowN as hhid.
+	write_files: missing carob_contributor. unknown variables are the questionnaire columns in NEW VARIABLES (farmer_age_, education_, cause_rain_, fungicide_humid_, and the code, cultivar, dose, and bag-count columns). NA detected: latitude, longitude.
+"
+
+notes <- "
+	Farmer survey in Ulcumayo, Junin, Peru. Same questionnaire as the Paucartambo survey. Coordinates in the file are degrees, minutes and seconds (S and W) and were converted to decimal degrees.
+	Potyield and Lbyield are counts of 70 kg bags, not kg/ha. Plot area is not in the file, so they were not converted.
+	The farmer-name column was not copied. hhid is the data number.
+	Not processed: Farmer name was not copied.
+	Not processed: 02_DataDictionary_Ulcumayo (1).xlsx: documentation or a codebook, not an observation table.
 "
 
 	uri <- "doi:10.21223/ZGHXVU"
@@ -47,12 +46,10 @@ A questionnaire with 25 questions, many with multiple answers, was used in the v
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "none",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f <- ff[basename(ff) == "01_Data_survey_Ulcumayo.xlsx"]
@@ -180,5 +177,5 @@ A questionnaire with 25 questions, many with multiple answers, was used in the v
 	d$latitude[na_g] <- -10.9711
 	d$longitude[na_g] <- -75.7022
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

@@ -9,16 +9,15 @@ carob_script <- function(path) {
 Farmer participatory on-farm trials with CA technologies comparing with farmers' practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory intercropping leafy vegetables in maize trials were conducted comparing to existing practices and to find out suitable and more profitable crop production practices, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers.
 "
 
-	issues <- "
+issues <- "
 	Raw 50% anthesis (DAS) equals 80% maturity (DAS) (127-164 d), likely a raw-data copy error; kept as recorded.
 "
 
-	notes <- "
+notes <- "
 	On-farm SRFSI maize intercropping trials (red amaranth, spinach, pea) at Premtoli, Rajshahi, Bangladesh (rabi 2014-15, 2015-16).
 	Air-dry maize grain and fresh intercrop yields t/ha x 1000 -> kg/ha; P2O5 / 2.29, K2O / 1.2051, gypsum x 0.19 -> elemental P, K, S; ZnSO4 = 0 -> Zn = 0.
 	Irrigation (ha-cm x 10 -> mm) and daily rainfall (wth) included; on-farm plot_area = 400 m2 kept; Site 1-2 coordinates from source, Site 3 assigned Premtoli centroid (geo_from_source = FALSE).
-	NOT PROCESSED
-	Ponding, weeds, pesticides, biomass subsamples, straw yield, soil analysis, prices, fertilizer product names, farmer names, and field history.
+	Not processed: Ponding, weeds, pesticides, biomass subsamples, straw yield, soil analysis, prices, fertilizer product names, farmer names, and field history.
 "
 
 	uri <- "hdl:11529/10548001"
@@ -36,8 +35,7 @@ Farmer participatory on-farm trials with CA technologies comparing with farmers'
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
-		carob_effort = 0
+		carob_completion = 75
 	)
 
 	read_rain <- function(files, country, adm1, adm2, lat, lon, unc = 15000) {

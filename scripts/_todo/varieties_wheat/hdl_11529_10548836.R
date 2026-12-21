@@ -1,32 +1,30 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Cleaned line means from four CIMMYT international spring wheat nurseries (ESWYT, HTWYT, IDYN, SAWYT) used in Xiong et al. (2021, Nature Plants, doi:10.1038/s41477-021-00988-w).
-# yld is in t/ha, converted to kg/ha (* 1000); 18 negative yields (down to -0.074 t/ha) are set to NA.
-# yearofsow and dayofsow give planting_date; dayofhar is days from sowing to harvest, so harvest_date = planting_date + round(dayofhar) for plausible 45-365 days.
-# IDYN rows are durum wheat (variety_type = "durum"); other nurseries are spring bread wheat (variety_type = "spring").
-
-## ISSUES
-# Secondary compilation of ESWYT, HTWYT, IDYN, and SAWYT trials that overlaps with individual CIMMYT nursery scripts in scripts/varieties_wheat/.
-# No country column in the CSVs (678 unique global lat/lon sites).
-# Corrupt values set to NA: 18 negative yields, heading < 25 d, anthesis < 30 d, maturity < 45 d, and dayofhar outside 45-365 d.
-
-## MISSING
-# country, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer: not present in the compilation CSVs.
-
-## NOT PROCESSED
-# sim_head, sim_anth, sim_matu, matu1, head1: simulated/derived phenology columns.
-# head_mean, anth_mean, matu_mean: environment-level mean phenology.
-# *_sea, *_veg, *_rep, *_gfi weather summaries: seasonal/stage climate aggregates without units.
-# r_p: derived ranking/correlation index.
-
 carob_script <- function(path) {
 
 "
 Replication data for: Increased ranking change in wheat breeding under climate change
 
 A standard quantitative genetic model was used to examine how genotype-environment interactions have changed over the past decades from four spring wheat trial data sets. The variability of cross interactions for yield from one year to another is explained in more than 70% by climatic factors.
+"
+
+issues <- "
+	Secondary compilation of ESWYT, HTWYT, IDYN, and SAWYT trials that overlaps with individual CIMMYT nursery scripts in scripts/varieties_wheat/.
+	No country column in the CSVs (678 unique global lat/lon sites).
+	Corrupt values set to NA: 18 negative yields, heading < 25 d, anthesis < 30 d, maturity < 45 d, and dayofhar outside 45-365 d.
+"
+
+notes <- "
+	Cleaned line means from four CIMMYT international spring wheat nurseries (ESWYT, HTWYT, IDYN, SAWYT) used in Xiong et al. (2021, Nature Plants, doi:10.1038/s41477-021-00988-w).
+	yld is in t/ha, converted to kg/ha (* 1000); 18 negative yields (down to -0.074 t/ha) are set to NA.
+	yearofsow and dayofsow give planting_date; dayofhar is days from sowing to harvest, so harvest_date = planting_date + round(dayofhar) for plausible 45-365 days.
+	IDYN rows are durum wheat (variety_type = \"durum\"); other nurseries are spring bread wheat (variety_type = \"spring\").
+	Missing: country, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer: not present in the compilation CSVs.
+	Not processed: sim_head, sim_anth, sim_matu, matu1, head1: simulated/derived phenology columns.
+	Not processed: head_mean, anth_mean, matu_mean: environment-level mean phenology.
+	Not processed: *_sea, *_veg, *_rep, *_gfi weather summaries: seasonal/stage climate aggregates without units.
+	Not processed: r_p: derived ranking/correlation index.
 "
 
 	uri <- "hdl:11529/10548836"
@@ -44,8 +42,7 @@ A standard quantitative genetic model was used to examine how genotype-environme
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 65,
-		carob_effort = 0
+		carob_completion = 65
 	)
 
 	f1 <- ff[basename(ff) == "ESWYT_ALL_LINES_clean_ARC5.csv"]
@@ -116,5 +113,5 @@ A standard quantitative genetic model was used to examine how genotype-environme
 	d <- d[!is.na(d$variety_code) | !is.na(d$yield), ]
 	d <- unique(d)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

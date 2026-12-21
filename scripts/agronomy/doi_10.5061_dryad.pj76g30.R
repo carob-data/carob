@@ -24,8 +24,7 @@ notes <- "
 	Units follow the Readme sheet: grain/root % -> mg/g (* 10), ppm -> mg/g (/ 1000); soil TotN g/kg -> mg/kg (* 1000), TotCarbon and Clay/Silt/Sand g/kg -> % (/ 10).
 	Elemental fertilizer rates follow the Readme sheet: NPK = 90/15/20 kg/ha (30/15/20 for common bean; 0/15/20 PK for other pulses); MgSZnB adds 10 Mg, 15 S, 2.5 Zn, 0.5 B kg/ha to the macronutrient treatment.
 
-	MISSING
-	yield, yield_moisture, harvest_date.
+	Missing: yield, yield_moisture, harvest_date.
 "
 
 	uri <- "doi:10.5061/dryad.pj76g30"

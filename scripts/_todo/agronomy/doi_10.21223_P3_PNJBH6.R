@@ -26,19 +26,17 @@ Replication Data for: Analyze Crop Water Stress Index (CWSI) values for an optim
 It developed a field experiment, with the aim to analyze Crop Water Stress Index (CWSI) under humid conditions with testing two irrigation timing treatments with pre-established gs_max threshold (0.15 [T1] and 0.050 [T2] mol H2O m−2 s−1) against a control (frequently irrigated). The experiment was conducted in a 416 m2 total area, divided in 12 plots (3.6×5 m2 each) and sixty plants per plot were sown in five rows with a plant and furrow distance of 0.3 and 1 m, respectively. Seven furrow irrigations were provided at 0, 4, 7, 11, 17, 22 and 30 days after planting watering every plot with approximately 67 mm per irrigation; after that, a drip irrigation system was set up independently for each plot.
 "
 
-	issues <- "
+issues <- "
 	irrigation_amount reflects measured drip irrigation (39 DAP onward) and excludes ~469 mm approximate pre-drip furrow irrigations from the abstract; confirm whether to include.
 "
 
-	notes <- "
+notes <- "
 	Potato CWSI drip-irrigation trial at CIP La Molina, Lima, Peru (12 plots of 18 m2; 0.3 x 1.0 m -> 33,333.33 plants/ha).
 	Assigned CIP La Molina gazetteer coordinates (-12.0763, -76.9484; geo_from_source = FALSE, geo_uncertainty = 2000 m).
 	Data_dictionary.xls treatment labels (T1 full, T2 gs_max 0.15, T3 gs_max 0.05) used over abstract's shifted T1/T2 numbering.
 	Plot-level yield, yield_dry, yield_moisture, and tuber_density computed from plot mean PF, nT, and DBC; all 6 workbooks preserved in long.
-	MISSING
-	planting_date, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer.
-	NOT PROCESSED
-	Data_dictionary.xls (codebook); ldw and tdw (IRMS analytical sample weights).
+	Missing: planting_date, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer.
+	Not processed: Data_dictionary.xls (codebook); ldw and tdw (IRMS analytical sample weights).
 "
 
 	uri <- "doi:10.21223/P3_PNJBH6"
@@ -53,12 +51,10 @@ It developed a field experiment, with the aim to analyze Crop Water Stress Index
 		data_type = "experiment",
 		treatment_vars = "irrigation_regime",
 		response_vars = "yield;yield_dry;tuber_density;soil_GWC;soil_VWC;canopy_temperature",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 95,
-		carob_effort = 0
+		carob_completion = 95
 	)
 
 	nas <- c("", "NA")

@@ -1,8 +1,20 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
 
 "Human Zn and Fe deficiencies can be reduced through agronomic biofortification, but information on factors influencing maize grain-Zn and -Fe levels remains scant. This analysis: (1) Establishes the global distribution of Zn and Fe concentrations in maize grain; (2) Assesses different agronomic practices’ contributions to increasing maize-grain Zn and Fe levels; and (3) Identifies key biophysical factors to guide agronomic biofortification. Using 1,332 data points in 102 published papers from 24 countries, we estimated a 24% probability of grain-Zn concentrations exceeding the benchmark target of 38 mg kg−1."
+
+issues <- "
+	Proteins_Trt values < 2% in Puga et al. (2013; 0.77-0.87) and Galani et al. (2021; 0.10-0.60) are implausible for maize grain protein and set to NA.
+	One Hossain et al. (2008) grain_P row (0.003 vs 0.26-0.29% in other rows) is set to NA.
+"
+
+notes <- "
+	Soil_K values < 2 (0.11-1.53 cmol(+)/kg in Wortman et al., Mari et al., Rahman et al., Hirzel & Walter) moved from soil_K (mg/kg) to soil_K_exch (cmol(+)/kg).
+	InorgP values < 1 (21 of 22 studies reported in %, 0.19-0.51%) converted to mg/g (* 10) for grain_P; Verma et al. (2021, 3.92 mg/g) kept as mg/g.
+	harvest_date and yield_moisture are not reported in the dataset.
+"
 
 	uri <- "doi:10.7910/DVN/SOAWL6"
 	group <- "agronomy"
@@ -14,7 +26,7 @@ carob_script <- function(path) {
 		publication= NA,
 		data_organization = "CIAT",
 		data_type="compilation",
-		response_vars= "yield",
+		response_vars= "yield;grain_Zn;grain_Fe",
 		treatment_vars="N_fertilizer;P_fertilizer;K_fertilizer;Zn_fertilizer;Fe_fertilizer",
 		carob_contributor="Fredy Chimire",
 		carob_effort = NA,
@@ -56,7 +68,8 @@ carob_script <- function(path) {
 		soil_SOC=r$SOC....,
 		soil_SOM=r$SOM,
 		soil_pH=r$pH,
-		soil_K = r$Soil_K,
+		soil_K = ifelse(r$Soil_K < 2, NA, r$Soil_K), # mg/kg (< 2 are cmol(+)/kg)
+		soil_K_exch = ifelse(r$Soil_K < 2, r$Soil_K, NA), # cmol(+)/kg
 		soil_Fe = r$Soil_Fe,
 		soil_Zn = r$Soil_Zn,
 		soil_texture = gsub("_", " ", tolower(r$Texture)),
@@ -65,7 +78,7 @@ carob_script <- function(path) {
 		grain_Zn = r$GrainZn_Trt / 1000, # mg/kg -> mg/g
 		grain_Fe = r$GrainFe.mgkg.1._Trt / 1000, # mg/kg -> mg/g
 		grain_N = r$GrainN_Trt * 10, # % -> mg/g
-		grain_protein = r$Proteins_Trt,
+		grain_protein = ifelse(r$Proteins_Trt < 2, NA, r$Proteins_Trt),
 		
 		yield_cnt = r$GrainYld_Cnt*1000, 
 		N_fertilizer_cnt = r$N_Applied_Cnt,
@@ -75,10 +88,12 @@ carob_script <- function(path) {
 		Zn_fertilizer_cnt = r$Zn_Applied_Cnt, 
 		grain_Zn_cnt = r$GrainZn_Cnt / 1000, # mg/kg -> mg/g
 		grain_Fe_cnt = r$GrainFe.mgkg.1._Cnt / 1000, # mg/kg -> mg/g
-		grain_P_cnt = r$InorgP_Cnt
+		grain_P_cnt = ifelse(r$InorgP_Cnt < 1, r$InorgP_Cnt * 10, r$InorgP_Cnt) # % -> mg/g
 	)
 
-	d$grain_P = rowMeans(r[, c("InorgP_Trt", "InorgP_Trt.1")], na.rm=TRUE)
+	gp <- rowMeans(r[, c("InorgP_Trt", "InorgP_Trt.1")], na.rm=TRUE)
+	gp[is.nan(gp) | gp < 0.05] <- NA # drop Hossain 2008 0.003 typo
+	d$grain_P <- ifelse(gp < 1, gp * 10, gp) # % -> mg/g (Verma 2021 already mg/g)
 
 	d$trial_id <- as.character(as.integer(as.factor(paste(d$country, d$location))))
 	d$land_prep_method <- c("conventional", "none", "reduced tillage", "unknown")[r$Tillage]
@@ -180,9 +195,6 @@ carob_script <- function(path) {
 	d$on_farm <- NA
 	d$is_survey <- FALSE
 
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
-
 	d <- unique(d)
 	
 	# fixing NA and erroneous coordinates
@@ -214,6 +226,6 @@ carob_script <- function(path) {
 	d$geo_uncertainty[miss] <- geo$geo_uncertainty[i[miss]]
 	d$geo_from_source[miss] <- FALSE
 
-	carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }
 

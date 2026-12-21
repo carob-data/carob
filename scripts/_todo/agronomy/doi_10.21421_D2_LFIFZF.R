@@ -17,15 +17,13 @@ Data on plant growth-promoting broad-spectrum Streptomyces sp. in chickpea and i
 This data set contain replicated observations on PGP capabilities of five strains (CAI-17, CAI-68, CAI-78, KAI-26 and KAI-27) under field conditions in chickpea in the 2013-14, post-rainy seasons on Vertisols. All experiments were carried out at the International Crops Research Institute for the Semi-Arid Tropics. The experiment were laid out in a randomized complete block design (RCBD) with three replicates and subplot sizes of 4 m × 3 ridges (rows). In both the 2013-14 seasons, the nodule number, nodule weight, root weight and shoot weight were recorded at 30 days after sowing (DAS), and at 60 DAS, the plant height, pod number, pod weight, leaf area and stem weight were recorded. At both harvests, stover yield, grain yield, total dry matter, 1000-seed weight, pod weight, seed number and seed weight were recorded. Soil samples were collected from the top 15 cm of the soil profile at the harvest stage and analysed for total nitrogen, available phosphorous and % organic carbon, microbial biomass carbon and dehydrogenase activity. Data sets were analysed and published. Publication details can be found below in publication section.         Experiment location on Google Map
 "
 
-	notes <- "
+notes <- "
 	Chickpea Streptomyces inoculant RCBD on Vertisol at ICRISAT BP 13, Patancheru, rabi 2013-14 (sister trial to doi:10.21421/D2/VR7CIY).
 	Assigned ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m).
 	Grain, stover, and total dry matter converted t/ha -> kg/ha (dry basis, yield_moisture = 0); 30/60 DAS growth and flowering/harvest 0-15 cm soil stored in long.
 	Plot numbers differ across sheets, so tables are linked by treatment and replication; harvest soil docx typo (flowering stage) resolved from filename.
-	MISSING
-	N_fertilizer, P_fertilizer, K_fertilizer, harvest_date, irrigated, soil_P_method, plant_density.
-	NOT PROCESSED
-	Treatment no, inconsistent secondary Plot no, lab Code no; per-plant dry/fresh weights at 30 DAS, 60 DAS, and harvest (no plant_density to convert to kg/ha).
+	Missing: N_fertilizer, P_fertilizer, K_fertilizer, harvest_date, irrigated, soil_P_method, plant_density.
+	Not processed: Treatment no, inconsistent secondary Plot no, lab Code no; per-plant dry/fresh weights at 30 DAS, 60 DAS, and harvest (no plant_density to convert to kg/ha).
 "
 
 	uri <- "doi:10.21421/D2/LFIFZF"
@@ -40,12 +38,10 @@ This data set contain replicated observations on PGP capabilities of five strain
 		data_type = "experiment",
 		treatment_vars = "inoculant;inoculated",
 		response_vars = "yield;dmy_residue;dmy_total;nodule_plant;plant_height",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	f1 <- ff[basename(ff) == "Data on plant growth-promoting broad-spectrum Streptomyces sp. in chickpea harvesting.xlsx"]

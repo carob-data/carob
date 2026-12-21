@@ -1,38 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# HumidTropics / CIALCA household baseline, Rwanda. Plot files read as latin1.
-# Production from input_use.csv (no season label) and input_short_rainy_season.csv (season short rains).
-# Country code 3 is Rwanda. Empty crop-roster rows (no area, harvest, fertilizer, OM, or seed) dropped.
-# crop_area_ha / Crops_area of 0 treated as not recorded. Yield = harvest kg / field_size when area > 0.
-# Where both dry and fresh harvests are > 0, yield uses dry kg and yield_isfresh is FALSE.
-# DAP 18% N / 20.1% P, urea 46% N, MAP 11% N / 26.9% P. NPK grade unknown so nutrients NA.
-# Animal manure -> farmyard manure; Crop residues -> crop residue; Compost -> compost.
-# Place names from household_identifies.csv (modal cleaned name per village code).
-# District centroids used for coordinates (geo_from_source = FALSE). HH_type -> farmer_gender.
-
-## ISSUES
-# Do not use dataset JSON coverage point; georeference is district centroid only.
-# input_use.csv season unlabeled (not coded as long rains); confirm Rwanda season A/B.
-# Area missing on most rows so yield often NA despite harvest kg; extreme yields kept as recorded.
-# Compost quantity reaches 900000 kg/plot; OM_amount per ha extreme where area is small.
-# Percent_area not used to split intercrop area (values include 0, 100, 1000).
-# Citation without DOI: Dontsop-Nguezet et al., Food and Energy Security, 2020; publication left NA.
-
 ## NEW VARIABLES
 # (none)
-
-## NOT PROCESSED
-# Decision-maker, seed cost, hired labour cost (currency unstated), fertilizer specify-fields.
-# Pesticide/herbicide quantities (unit is kg or litres with no product name).
-# crop_harvestd_utilizatn.csv (household disposal/sales; would double-count).
-# agricultural_activities, asset_roaster*, comments, communal_property_resources, credit_source.
-# fruit_beverages, household_diseases, improved_crop_management, improved_crop_varieties, ipm.
-# land_use_management*, livestock_products, market_access, meat_animalproducts, month_food_scarcity.
-# nonfood_items*, other_income, other_livestock, others, platform_type, staple_food.
-# utilzationshortrainyseason, vegetable_fat_others, warrantage_use, and all *_metadata.csv files.
-
 
 carob_script <- function(path) {
 
@@ -42,6 +12,35 @@ HumidTropic Baseline and Impact assessment of CIALCA project in Rwanda
 IITA is implementing a baseline survey of Humid Tropic program in Rwanda, Congo and Burundi. The survey will serve not only as the baseline against which the HumidTropic program could be evaluated but will also serve as avenue to evaluate the impact of CIALCA project implemented since 2006 in the same area. The idea is to go back to some of the farmers that were interviewed in 2006 and see changes that have happened in their agricultural livelihoods and wellbeing after about 8 years of CIALCA implementation. 
 
 The objectives of this activity were: (1) to insure that the households surveyed in 2006 are still living in their respective villages and are available for the survey in preparation. (2) To identify a group of about 12 farmers that are supposed to know CIALCA technologies so that they participate in Focus Group Discussions to be organised at the village level.
+"
+
+issues <- "
+	Do not use dataset JSON coverage point; georeference is district centroid only.
+	input_use.csv season unlabeled (not coded as long rains); confirm Rwanda season A/B.
+	Area missing on most rows so yield often NA despite harvest kg; extreme yields kept as recorded.
+	Compost quantity reaches 900000 kg/plot; OM_amount per ha extreme where area is small.
+	Percent_area not used to split intercrop area (values include 0, 100, 1000).
+	Citation without DOI: Dontsop-Nguezet et al., Food and Energy Security, 2020; publication left NA.
+"
+
+notes <- "
+	HumidTropics / CIALCA household baseline, Rwanda. Plot files read as latin1.
+	Production from input_use.csv (no season label) and input_short_rainy_season.csv (season short rains).
+	Country code 3 is Rwanda. Empty crop-roster rows (no area, harvest, fertilizer, OM, or seed) dropped.
+	crop_area_ha / Crops_area of 0 treated as not recorded. Yield = harvest kg / field_size when area > 0.
+	Where both dry and fresh harvests are > 0, yield uses dry kg and yield_isfresh is FALSE.
+	DAP 18% N / 20.1% P, urea 46% N, MAP 11% N / 26.9% P. NPK grade unknown so nutrients NA.
+	Animal manure -> farmyard manure; Crop residues -> crop residue; Compost -> compost.
+	Place names from household_identifies.csv (modal cleaned name per village code).
+	District centroids used for coordinates (geo_from_source = FALSE). HH_type -> farmer_gender.
+	Not processed: Decision-maker, seed cost, hired labour cost (currency unstated), fertilizer specify-fields.
+	Not processed: Pesticide/herbicide quantities (unit is kg or litres with no product name).
+	Not processed: crop_harvestd_utilizatn.csv (household disposal/sales; would double-count).
+	Not processed: agricultural_activities, asset_roaster*, comments, communal_property_resources, credit_source.
+	Not processed: fruit_beverages, household_diseases, improved_crop_management, improved_crop_varieties, ipm.
+	Not processed: land_use_management*, livestock_products, market_access, meat_animalproducts, month_food_scarcity.
+	Not processed: nonfood_items*, other_income, other_livestock, others, platform_type, staple_food.
+	Not processed: utilzationshortrainyseason, vegetable_fat_others, warrantage_use, and all *_metadata.csv files.
 "
 
 	uri <- "doi:10.25502/avx4-zj82/d"
@@ -59,8 +58,7 @@ The objectives of this activity were: (1) to insure that the households surveyed
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 50,
-		carob_effort = 0
+		carob_completion = 50
 	)
 
 	na_str <- c("", "NA", "N/A")
@@ -385,5 +383,5 @@ The objectives of this activity were: (1) to insure that the households surveyed
 	)
 	dlong <- dlong[!is.na(dlong$heads) & dlong$heads > 0 & dlong$hhid %in% d$hhid, ]
 
-	carobiner::write_files(path, meta, d, long = dlong)
+	carobiner::write_files(path, meta, d, long = dlong, issues = issues, notes = notes)
 }

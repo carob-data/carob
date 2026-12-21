@@ -1,22 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Title mentions foliar diseases but file has only dry pod yield; moved from pest_disease.
-# Dataverse bbox is IAR&T Ibadan; description names IAR — Samaru coords used pending confirmation.
-# irrigated not stated; left NA.
-
 ## NEW VALUES
 # season: post-rainy (Nigeria post-rainy / dry-season planting)
-
-## MISSING
-# harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
-
-## NOTES
-# Medium-duration groundnut trial (15 varieties x 3 reps, 5 blocks/rep) at IAR Nigeria, post-rainy 2015.
-# Dataverse timePeriodCovered repeats across 2015 deposits; planting year "2015" only.
-# DPWkgha is dry pod weight (yield_part = "pod", yield_moisture = 0).
-# Dataverse bounding-box coordinates were not used as point coordinates.
 
 carob_script <- function(path) {
 
@@ -24,6 +10,20 @@ carob_script <- function(path) {
 Evaluation of medium duration lines for agronomic traits and Foliar diseases under post rainy season in IAR
 
 Medium-Duration Multi-location trial conducted under Post-season .The trial was aimed to test their adaptability, yield superiority, resistance and tolerance to biotic and abiotic stresses across the location which includes, IAR(Institute for Agriculture Research),Nigeria
+"
+
+issues <- "
+	Title mentions foliar diseases but file has only dry pod yield; moved from pest_disease.
+	Dataverse bbox is IAR&T Ibadan; description names IAR — Samaru coords used pending confirmation.
+	irrigated not stated; left NA.
+"
+
+notes <- "
+	Missing: harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
+	Medium-duration groundnut trial (15 varieties x 3 reps, 5 blocks/rep) at IAR Nigeria, post-rainy 2015.
+	Dataverse timePeriodCovered repeats across 2015 deposits; planting year \"2015\" only.
+	DPWkgha is dry pod weight (yield_part = \"pod\", yield_moisture = 0).
+	Dataverse bounding-box coordinates were not used as point coordinates.
 "
 
 	uri <- "doi:10.21421/D2/EUDKST"
@@ -41,8 +41,7 @@ Medium-Duration Multi-location trial conducted under Post-season .The trial was 
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
-		carob_effort = 0
+		carob_completion = 75
 	)
 
 	f <- ff[basename(ff) == "Data file of medium duration multi-location trial post rainy in IAR.xlsx"]
@@ -82,5 +81,5 @@ Medium-Duration Multi-location trial conducted under Post-season .The trial was 
 		geo_source = "IAR Samaru gazetteer"
 	)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

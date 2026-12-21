@@ -1,27 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# 2013 Peru potato-adoption survey. The measurements are in STC_Survey_2017_Febrero09-2018.accdb, read with RODBC and the Access ACE driver.
-# GPS strings have no hemisphere. The study is in Peru, so latitude is stored south and longitude west.
-# P4ACosMed is the kilograms of one harvest unit, as stored (1 for KG, 1000 for TN, and the recorded sack or arroba weight). Production in kg is quantity times that factor. Status values such as NO COSECHO have no factor and are left missing.
-# P3AMedida is the square meters of one land unit, as stored (10000 for HA, 1 for M2). Area in hectares is quantity times that factor, divided by 10000.
-
-## ISSUES
-# Yield is production divided by parcel area only when that parcel has a single potato row. A parcel with several varieties keeps production_kg_ and does not get the whole parcel area as its yield. One potato yield reaches 1,020,000 kg/ha; it is left as recorded.
-# A few GPS strings fall outside Peru, including in Brazil, or not on land. They are left as parsed.
-# CodigoGeog is a code, not a place name.
-# Farmer names are not copied.
-# write_files: missing carob_contributor. unknown variables: production_kg_. out of bounds: yield (17.25, 1020000). high crop yield: potato: 1020000. coordinates not on land: Peru. coordinates in wrong country: Peru/Brazil. duplicates. NA detected: yield, latitude, longitude.
-
-## NOT PROCESSED
-# Pag03 capital social, Pag06 adoption knowledge, Pag09 variety scores, Pag10 inputs, Pag11 labor and chemicals, Pag12-16 constraints, market, assets, extension.
-# Seed quantity on the potato-production page.
-# Data_dictionary_STC_Survey.xls.
-
 ## NEW VARIABLES
 # production_kg_: harvested quantity times the recorded kilograms per unit.
-
 
 carob_script <- function(path) {
 
@@ -29,6 +10,24 @@ carob_script <- function(path) {
 Replication data for: Adoption and diffusion of potato varieties in Peru
 
 For more than 40 years CIP has worked with the potato breeding program of the National Institute of Agriculture Innovation (INIA) in Peru to develop new genetic material. More than 34 improved varieties have been released in the country under this collaborative framework. Canchan (released in 1990) and Amarilis (1993) are amongst the most popular. Recently released varieties such as Unica (1998) and Serranita (2006) seem to be increasing their adoption rates. Besides meeting market needs, these varieties have higher yields and reduce production costs, increasing farmers' income and reducing the environmental footprint through lower pesticide use. Estimates of adoption of these varieties have been obtained in the past from expert opinions, or are only partial approximations based on local level studies. Lack of a nationally representative sample has constrained the validity of these estimations and the ability of drawing rigorous conclusions about farmers' drivers of adoption. These estimates and conclusions are a crucial feedback to adjust breeding strategies while developing new varieties. This database collected during the 2013 growing season were conducted from a nationally representative sample of 1098 potato farmers in 120 communities. The objectives of these database were to quantify adoption and diffusion of improved potato varieties in the most representative production regions of Peru; and to identify adoption determinants of improved potato varieties in Peru and estimate their impacts.
+"
+
+issues <- "
+	Yield is production divided by parcel area only when that parcel has a single potato row. A parcel with several varieties keeps production_kg_ and does not get the whole parcel area as its yield. One potato yield reaches 1,020,000 kg/ha; it is left as recorded.
+	A few GPS strings fall outside Peru, including in Brazil, or not on land. They are left as parsed.
+	CodigoGeog is a code, not a place name.
+	Farmer names are not copied.
+	write_files: missing carob_contributor. unknown variables: production_kg_. out of bounds: yield (17.25, 1020000). high crop yield: potato: 1020000. coordinates not on land: Peru. coordinates in wrong country: Peru/Brazil. duplicates. NA detected: yield, latitude, longitude.
+"
+
+notes <- "
+	2013 Peru potato-adoption survey. The measurements are in STC_Survey_2017_Febrero09-2018.accdb, read with RODBC and the Access ACE driver.
+	GPS strings have no hemisphere. The study is in Peru, so latitude is stored south and longitude west.
+	P4ACosMed is the kilograms of one harvest unit, as stored (1 for KG, 1000 for TN, and the recorded sack or arroba weight). Production in kg is quantity times that factor. Status values such as NO COSECHO have no factor and are left missing.
+	P3AMedida is the square meters of one land unit, as stored (10000 for HA, 1 for M2). Area in hectares is quantity times that factor, divided by 10000.
+	Not processed: Pag03 capital social, Pag06 adoption knowledge, Pag09 variety scores, Pag10 inputs, Pag11 labor and chemicals, Pag12-16 constraints, market, assets, extension.
+	Not processed: Seed quantity on the potato-production page.
+	Not processed: Data_dictionary_STC_Survey.xls.
 "
 
 	uri <- "doi:10.21223/P3/MDNLI6"
@@ -43,12 +42,10 @@ For more than 40 years CIP has worked with the potato breeding program of the Na
 		data_type = "survey",
 		treatment_vars = "variety",
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 45,
-		carob_effort = 0
+		carob_completion = 45
 	)
 
 	f <- ff[basename(ff) == "STC_Survey_2017_Febrero09-2018.accdb"]
@@ -131,5 +128,5 @@ For more than 40 years CIP has worked with the potato breeding program of the Na
 	keep <- !is.na(d$variety) | !is.na(d$production_kg_)
 	d <- unique(d[keep, ])
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

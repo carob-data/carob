@@ -12,13 +12,13 @@ Sustainability, productivity, profitability and nutritional diversity of six cro
 Intensive rice-wheat under conventional tillage is the main system of the Eastern Gangetic Plains. This workbook reports kharif, rabi, and whole-system maize-equivalent yield, rainfall, labour, costs, returns, water, and protein for six cropping systems and three tillage methods.
 "
 
-	issues <- "
+issues <- "
 	In 2018-19, the workbook's maize-equivalent yield and gross return (crop_value) columns retain 2017-18 MSPs for maize (14.25 vs 17.0 INR/kg), soybean (30.0 vs 34.0), brown mustard (40.0 vs 42.0), chickpea (44.0 vs 46.2), and MW wheat (17.35 vs 18.4), and 2017-18 soybean used 30.0 vs 30.5 INR/kg; reported maize_equivalent_yield, crop_value, and net_benefit are kept verbatim while crop yield is recovered via protein_yield / protein_fraction (Table 2), which matches MEY * MSP_maize / MSP_crop identically in 2013-14 to 2017-18 and matches published grain yields in Table 3 and Supplementary Table 3 across all 6 years (except ZT chickpea 2013-14 and 2014-15: 1.40 t/ha from both workbook MEY and protein vs 1.29 and 1.31 t/ha in Supplementary Table 3).
 	Table 1 lists BAU recommended NPK doses (e.g. 120:60:40, 150:90:60 kg/ha) with footnote 'NPK: nitrogen, phosphorus, potassium' without explicitly stating oxide form; P2O5/2.29 and K2O/1.2051 conversion was applied per Indian BAU RDF convention (verify whether elemental or oxide rates were intended).
 	Table 1 and Section 2.3 disagree on whether pre-emergence herbicides were applied in CT plots; herbicide products and rates are omitted.
 	"
 
-	notes <- "
+notes <- "
 	Long-term conservation-agriculture cropping-system trial (2013-14 to 2018-19, 6 years x 2 seasons) at Bihar Agricultural University, Sabour, Bhagalpur, Bihar, India (Dutta et al. 2023, Agricultural Systems 207:103641).
 	Site, coordinates (25d15'40\"N, 87d2'42\"E), 37 m elevation, RCBD, 48 m2 plots, clay loam soil (0-30 cm), crop varieties, seed rates, flat-plot row/plant spacings (NA on permanent raised beds with 67.5 cm furrow-to-furrow beds), fertilizer rates/products, residue retention (30% in ZT and PB from 2013-14 rabi onwards; 0% in CT and initial 2013-14 kharif after uniform ploughing), yield moisture contents (14% maize/rice, 12% wheat/chickpea, 10% soybean/brown mustard), and Government of India MSPs (Supplementary Table 1; 1 USD = 74 INR) come from the bundled PDF and supplementary Word document.
 	Single-crop grain/seed yield (kg/ha) is recovered from protein_yield / grain_protein_fraction (Eq. 2, Table 2 / Longvah et al. 2017: maize 8.80%, paddy rice 7.02% = 0.8*7.9 + 0.2*3.5, wheat 10.59%, brown mustard 19.51%, chickpea 18.77%, soybean 35.58%), avoiding the 2018-19 MSP formula error in the workbook's MEY column; verified to 0.00-0.01 t/ha against all 21 cells of Table 3 and Supplementary Table 3.
@@ -40,7 +40,7 @@ Intensive rice-wheat under conventional tillage is the main system of the Easter
 		design = "RCBD",
 		data_type = "experiment",
 		treatment_vars = "land_prep_method;crop_rotation",
-		response_vars = "yield;maize_equivalent_yield;protein_yield;crop_value;net_benefit",
+		response_vars = "yield;protein_yield;crop_value;net_benefit",
 		carob_contributor = "Blessing Dzuda",
 		carob_date = "2026-12-15",
 		carob_LLM = "Gemini 4 Neon",

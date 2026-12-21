@@ -34,11 +34,9 @@ notes <- "
 	Onne lacks cassava harvest and Ago-Owu lacks intercrop maize harvest; net plot area from NetPltm2 (19.2 m2).
 	Weed efficacy (%), weed dry biomass (g/m2 x10 -> kg/ha; total mapped to weed_biomass), sprout/maize stands, and species densities stored in long (DAP = WAP * 7).
 	Station coordinates assigned for IITA, Ijaye, Ago-Owu, and Onne (geo_from_source = FALSE, geo_uncertainty = 2000 m; CKAN coverage point unused).
-	MISSING
-	Crop injury, fertilizer, variety, irrigated, planting_date, and raw coordinates are not reported.
-	NOT PROCESSED
-	cassava-harvest-intercrop.csv (duplicates intercrop rows in monocrop file); TrtNo, Id/ID, BdRtWttha, per-plot counts/weights (per-ha used).
-	Row sprout counts, quadrat counts, maize subsample weights/StGraintha/GrainsMC, dictionary.
+	Missing: Crop injury, fertilizer, variety, irrigated, planting_date, and raw coordinates are not reported.
+	Not processed: cassava-harvest-intercrop.csv (duplicates intercrop rows in monocrop file); TrtNo, Id/ID, BdRtWttha, per-plot counts/weights (per-ha used).
+	Not processed: Row sprout counts, quadrat counts, maize subsample weights/StGraintha/GrainsMC, dictionary.
 "
 
 	uri <- "doi:10.25502/drav-rw21"
@@ -56,8 +54,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 65,
-		carob_effort = 0
+		carob_completion = 65
 	)
 
 	readf <- function(bn) {

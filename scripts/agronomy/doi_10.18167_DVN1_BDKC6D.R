@@ -46,7 +46,6 @@ notes <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "N_fertilizer",
 		response_vars = "yield;dmy_total;LAI;harvest_index;N_fixation",
-		notes = "Longitude is one Murehwa geocode because sta.csv has no longitude. Trials with no station match keep missing coordinates",
 		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-07-13",
 		carob_completion = 70,	

@@ -14,19 +14,17 @@ Impact of nitrogen split application on wheat grain yield and protein content in
 Research on the effect of split nitrogen application on wheat grain yield and quality under conservation agriculture. The study was conducted during the 2016-2017 and 2017-2018 fall-winter cycles in the Bajío region of Guanajuato.
 "
 
-	issues <- "
+issues <- "
 	Sheet \"Introducción\" labels both spad 1 and spad 2 as 65 DAS (likely typo); kept as order 1 (DAP = 65) and order 2.
 "
 
-	notes <- "
+notes <- "
 	Split-N strong-gluten wheat split-plot RCBD trials at Irapuato and Pénjamo, Guanajuato (2016-2018; 3 m2 harvest area).
 	Bio t/ha x 1000 -> y_total kg/ha; spikes/m2 x 10000 -> head_density /ha; SPAD readings preserved in long.
 	Optical-sensor treatment 5 N totals and split counts taken from sheet \"Datos sensor\" by location, variety, and harvest year.
 	City centroids assigned for Irapuato (20.677, -101.356) and Pénjamo (20.431, -101.722) (geo_from_source = FALSE).
-	MISSING
-	Exact planting/harvest dates, P/K fertilizer rates, irrigation amounts, and yield moisture not reported.
-	NOT PROCESSED
-	Matriz CP and Matriz IGA descriptions (derived PCA/SREG matrices of Matriz ANOVA) and field randomization layout map.
+	Missing: Exact planting/harvest dates, P/K fertilizer rates, irrigation amounts, and yield moisture not reported.
+	Not processed: Matriz CP and Matriz IGA descriptions (derived PCA/SREG matrices of Matriz ANOVA) and field randomization layout map.
 "
 
 	uri <- "doi:10.71682/10549337"
@@ -44,8 +42,7 @@ Research on the effect of split nitrogen application on wheat grain yield and qu
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 95,
-		carob_effort = 0
+		carob_completion = 95
 	)
 
 	f <- ff[basename(ff) == "BD-TrigoFuerte-Baj-2024 b.xlsx"]

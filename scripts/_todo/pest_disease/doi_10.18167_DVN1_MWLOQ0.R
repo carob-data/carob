@@ -1,26 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Title/DOC/Facteurs say 2020; repository abstract says 2019; year set from data (2020).
-# Town-center coordinates (3 km uncertainty); author should refine plot points.
-# Two cultivated plots (MAU-PAY-04, -05) lack Culture_origine; crop set to unknown.
-# Five genus-level Floristique codes mapped to *SS codes in Donnees origine.
-
 ## NEW VARIABLES
 # weed_family: botanical family of the weed species
-
-## MISSING
-# yield, yield_part, yield_moisture, planting_date, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer
-
-## NOTES
-# 69 vegetable/border weed surveys in Mauritius (2020), Smart Agriculture Project.
-# Intercrops split from multi-crop Culture_origine; 1-9 abundance -> % cover per DOC.
-
-## NOT PROCESSED
-# Auteur, survey sequence n, Type_culture (all maraichage), Climat (all tropical-humide).
-# FLO/FAC/PA-FLO/DOC .txt exports (duplicates).
-
 
 carob_script <- function(path) {
 
@@ -29,6 +11,21 @@ Weed survey in vegetable growing in Mauritius (2020)
 
 Characterization of weed communities of vegetable crops in Mauritius in 2019 within the framework of the Smart Agriculture Project.
 Abundance scale notation 1-9. This dataset covers 69 plant surveys for 131 weed species.
+"
+
+issues <- "
+	Title/DOC/Facteurs say 2020; repository abstract says 2019; year set from data (2020).
+	Town-center coordinates (3 km uncertainty); author should refine plot points.
+	Two cultivated plots (MAU-PAY-04, -05) lack Culture_origine; crop set to unknown.
+	Five genus-level Floristique codes mapped to *SS codes in Donnees origine.
+"
+
+notes <- "
+	Missing: yield, yield_part, yield_moisture, planting_date, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer
+	69 vegetable/border weed surveys in Mauritius (2020), Smart Agriculture Project.
+	Intercrops split from multi-crop Culture_origine; 1-9 abundance -> % cover per DOC.
+	Not processed: Auteur, survey sequence n, Type_culture (all maraichage), Climat (all tropical-humide).
+	Not processed: FLO/FAC/PA-FLO/DOC .txt exports (duplicates).
 "
 
 	uri <- "doi:10.18167/DVN1/MWLOQ0"
@@ -43,12 +40,10 @@ Abundance scale notation 1-9. This dataset covers 69 plant surveys for 131 weed 
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "weed_cover;weed_species;weed_species_cover",
-		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 95,
-		carob_effort = 0
+		carob_completion = 95
 	)
 
 	f <- ff[basename(ff) == "MAU-PAY-2020-MAR-AD.xlsx"]
@@ -196,5 +191,5 @@ Abundance scale notation 1-9. This dataset covers 69 plant surveys for 131 weed 
 		weed_species_cover = cover[match(as.integer(score[j]), 1:9)]
 	)
 
-	carobiner::write_files(path, meta, d, long = long)
+	carobiner::write_files(path, meta, d, long = long, issues = issues, notes = notes)
 }

@@ -1,27 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Title says disease resistant but workbook has no disease scores; moved from pest_disease.
-# Seeds per pod plot 110 (ICPH 3496, rep 1) is 0.6 vs 3.4-4.2 elsewhere; left as recorded.
-# irrigated not stated; left NA.
-
 ## NEW VARIABLES
 # seeds_per_pod: seeds per pod (count)
 # fertility_plants: plants scored for pollen fertility per plot (count)
-
-## MISSING
-# yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
-
-## NOTES
-# Medium-duration pigeonpea hybrid trial MLT-MDDRPHT-1 at ICRISAT Patancheru BP 14A, 2016-17.
-# 12 ICPH hybrids + checks Asha/Maruti, 2 reps. Net plot 4x3.4x0.75 m = 10.2 m2.
-# "(C)" stripped from variety into variety_type/variety_traits. All plots 100% fertile.
-# Coords: ICRISAT Patancheru gazetteer (Dataverse field bbox not used).
-
-## NOT PROCESSED
-# Entry no (1-to-1 with ICPH No).
-# Total fertiles/steriles: redundant with fertility_plants and Fertile percentage (0 steriles).
 
 carob_script <- function(path) {
 
@@ -29,6 +11,22 @@ carob_script <- function(path) {
 Phenotypic evaluation data of medium duration disease resistant Pigeonpea hybrids trial for year 2016-17
 
 This dataset contains phenotypic evaluation data of medium duration disease resistant Pigeonpea hybrids trials. Research work was conducted at ICRISAT Center, Patancheru . Pigeonpea is a very important grain legume crop for food and other uses in Asia and Africa. It is often cross-pollinated species with a diploid number of 2n= 2x22 and genome size of 858Mbp. Every year 50 to 100 and above new crosses (and also CMS hybrids) will be made evaluated in nurseries to develop new high yielding cultivars with adaptability to different climatic/agronomic zones. Based on their agronomic performance in nurseries for maturity time, branching pattern and number of branches, pod color, pod yield and other pest and diseases tolerance characters etc, the superior progenies will be selected and advanced to further generations. Progenies selected based on preliminary/nursery data will be evaluated along with controls in replicated (twice or thrice) trials every year for further agronomic evaluation and selection. The agronomic data (days to 50% flowering and/or maturity, plant height, grain yield, grain size and color etc) of the progenies evaluated were presented herewith. The trial details and plot sizes were given. This data helps us to select and advance further. Finally the few best progenies among them will be evaluated in on-farm trials (OFTs). The best performed progenies will be considered to promote/release in respective agronomic zones.
+"
+
+issues <- "
+	Title says disease resistant but workbook has no disease scores; moved from pest_disease.
+	Seeds per pod plot 110 (ICPH 3496, rep 1) is 0.6 vs 3.4-4.2 elsewhere; left as recorded.
+	irrigated not stated; left NA.
+"
+
+notes <- "
+	Missing: yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
+	Medium-duration pigeonpea hybrid trial MLT-MDDRPHT-1 at ICRISAT Patancheru BP 14A, 2016-17.
+	12 ICPH hybrids + checks Asha/Maruti, 2 reps. Net plot 4x3.4x0.75 m = 10.2 m2.
+	\"(C)\" stripped from variety into variety_type/variety_traits. All plots 100% fertile.
+	Coords: ICRISAT Patancheru gazetteer (Dataverse field bbox not used).
+	Not processed: Entry no (1-to-1 with ICPH No).
+	Not processed: Total fertiles/steriles: redundant with fertility_plants and Fertile percentage (0 steriles).
 "
 
 	uri <- "doi:10.21421/D2/UXYVWE"
@@ -46,8 +44,7 @@ This dataset contains phenotypic evaluation data of medium duration disease resi
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f <- ff[basename(ff) == "Multi loction trial - medium duration disease resistant Pigeonpea hybrids trial (MLT-MDDRPHT-1.xlsx"]
@@ -103,5 +100,5 @@ This dataset contains phenotypic evaluation data of medium duration disease resi
 		geo_from_source = FALSE
 	)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

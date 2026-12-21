@@ -1,29 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Umbeluzi Research Station, Mozambique; planted 20-23 Dec 2018; row-column design, 2 reps, 25 m2 plots; 24 clones.
-# Five water/fertilizer regimes; UAV means on 2019-03-19 (87 DAP) and 2019-06-15 (175 DAP) stored in long.
-# Coordinates from Image_description_Moz1.xlsx (Lon/Lat). Check clones named in the description set in variety_type.
-# NPK fertilizer mentioned without rate for the fert treatment.
-
-## ISSUES
-# No yield in the files.
-# Replication is described but not labeled on the rows; genotypes repeat within a treatment.
-# Fertilizer rate not stated (fertilizer_type = NPK only on fertilized plots).
-
 ## NEW VARIABLES
 # irrigation_regime: water-stress regime from the five treatments.
-
-## MISSING
-# yield, yield_moisture, yield_part, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date.
-
-## NOT PROCESSED
-# Within-plot stdev columns on both flight dates.
-# Image_description_Moz1.xlsx metadata beyond coordinates (altitude, sensor, pixel size).
-# Data_Dictionary_Moz1.xlsx: codebook only.
-# Soil analysis mentioned in the description but not in these files.
-
 
 carob_script <- function(path) {
 
@@ -33,6 +12,24 @@ Dataset for: Remote sensing and agronomic data for drought trials evaluated at U
 The trial had 24 clones. Check clones were 199062.1, Nhacoongo 1, Caromex, Xiadlaxakau, TIS2534, Irene and Xitsekele. The remaining 17 are parents from Gurue and Umbeluzi. The trials were planted at Umbeluzi from 20 to 23 December 2018. Each plot was 25m2. In this trial, there were 5 treatments namely, (i) optimum irrigation & fertilizer (ii) optimum irrigation (iii) early season drought (iv) mid-season drought & (v) late season drought. The treatments are defined as follows;  (i)	Irrigation + fertilizer – no water stress and fertilizer (NPK) applied at 35 days after planting in the treatment. (irrigation to water holding capacity of the soil)  (ii)	Irrigation – no water stress in the treatment (irrigation to water holding capacity of the soil)  (iii)	Early season drought – water withheld at 40 days after planting for 15 days. Drought intensity targetted is moderate to severe (40 to 70 % stress). Irrigation resumed at 50 to 56 days after planting.    (iv)	Mid-season drought – water withheld at 65 days after planting for 15 days. Drought intensity targetted is moderate to severe (40 to 70 % stress). Irrigation resumed at 80 to 86 days after planting.  (v)	Terminal drought - water withheld at 120 days after planting. No irrigation applied thereafter. Drought intensity targetted is moderate to severe (40 to 70 % stress). 
 
 Experimental design: row column design (6 rows x 8 columns per each treatment), 2 replications per treatment. Soil analysis done for each field. The trial was mainly supported by irrigation.
+"
+
+issues <- "
+	No yield in the files.
+	Replication is described but not labeled on the rows; genotypes repeat within a treatment.
+	Fertilizer rate not stated (fertilizer_type = NPK only on fertilized plots).
+"
+
+notes <- "
+	Umbeluzi Research Station, Mozambique; planted 20-23 Dec 2018; row-column design, 2 reps, 25 m2 plots; 24 clones.
+	Five water/fertilizer regimes; UAV means on 2019-03-19 (87 DAP) and 2019-06-15 (175 DAP) stored in long.
+	Coordinates from Image_description_Moz1.xlsx (Lon/Lat). Check clones named in the description set in variety_type.
+	NPK fertilizer mentioned without rate for the fert treatment.
+	Missing: yield, yield_moisture, yield_part, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date.
+	Not processed: Within-plot stdev columns on both flight dates.
+	Not processed: Image_description_Moz1.xlsx metadata beyond coordinates (altitude, sensor, pixel size).
+	Not processed: Data_Dictionary_Moz1.xlsx: codebook only.
+	Not processed: Soil analysis mentioned in the description but not in these files.
 "
 
 	uri <- "doi:10.21223/WJWMZB"
@@ -50,8 +47,7 @@ Experimental design: row column design (6 rows x 8 columns per each treatment), 
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 70,
-		carob_effort = 0
+		carob_completion = 70
 	)
 
 	f <- ff[basename(ff) == "Umbeluzi_2019_Moz1.xlsx"]
@@ -134,5 +130,5 @@ Experimental design: row column design (6 rows x 8 columns per each treatment), 
 	)
 	dlong$record_key <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

@@ -7,7 +7,6 @@
 # site_status: 2016 field "New" or "Repeated"
 # previous_crops_2yr: crops grown in the past two years (2015)
 # farmer_yield: maize yield estimated by the farmer (kg/ha)
-# soil_sample_date: date of soil sampling (2015)
 
 carob_script <- function(path) {
 
@@ -27,7 +26,6 @@ issues <- "
 	Out of bounds: terminag minima look too strict for maize grain Mg/Ca and micronutrients (mg/kg-like); low grain N and leaf S fit the omission treatments.
 	Likely data errors, left as reported: grain K up to 97 mg/g, negative residue P/Mg, grain moisture of 0.3%.
 	variety_type taken from the variety name; NG_NOT_Yield_2016 agrees except one OBA SUP-1 plot labelled OPV.
-	pest_species \"fall armyworm\" is not in terminag (values_pest); please add.
 "
 
 notes <- "
@@ -35,15 +33,14 @@ notes <- "
 	Each field had an OPV and a hybrid set of 6 nutrient omission treatments (one plot each); fields are the replicates.
 	2016 soil, site history, N dates and fall armyworm scores come from the separate 2016 files.
 
-	NOT PROCESSED
-	2015 stover and biomass dry weights: fresh weight x a fixed 0.48, not measured
-	2016 above-ground biomass: sum of grain and stover
-	2015 farmer practice: manure rate has no unit; fertilizer rate is kg product/ha (NPK, or urea and DAP together)
-	ear-leaf sampling dates: unreliable (some on or after harvest)
-	2016 farmer recall: mineral fertilizer is three unlabelled kg/ha columns; residue management mixes words and fractions; soil depth is Deep or Shallow. Organic fertilizer is previous practice, not a trial treatment
-	15 fields in 2016 with soil data but no plot data
-	NG_NOT_Yield_2016 \"Yield Data\": same 1039 plots and values as Data_2016 (only the armyworm score is used)
-	2015 NG_NOT_* files (Grain, Stover, Yield) and the second TAMASA file: older copies of Data_2015
+	Not processed: 2015 stover and biomass dry weights: fresh weight x a fixed 0.48, not measured
+	Not processed: 2016 above-ground biomass: sum of grain and stover
+	Not processed: 2015 farmer practice: manure rate has no unit; fertilizer rate is kg product/ha (NPK, or urea and DAP together)
+	Not processed: ear-leaf sampling dates: unreliable (some on or after harvest)
+	Not processed: 2016 farmer recall: mineral fertilizer is three unlabelled kg/ha columns; residue management mixes words and fractions; soil depth is Deep or Shallow. Organic fertilizer is previous practice, not a trial treatment
+	Not processed: 15 fields in 2016 with soil data but no plot data
+	Not processed: NG_NOT_Yield_2016 \"Yield Data\": same 1039 plots and values as Data_2016 (only the armyworm score is used)
+	Not processed: 2015 NG_NOT_* files (Grain, Stover, Yield) and the second TAMASA file: older copies of Data_2015
 "
 
 	uri <- "hdl:11529/10548310"
@@ -300,7 +297,7 @@ notes <- "
 	## 2016 fall armyworm per plot (r3f); its other columns repeat Data_2016
 	d3f <- data.frame(
 	  sample_code = r3f$sample_code,
-	  pest_species = "fall armyworm",
+	  pest_species = "Spodoptera frugiperda",
 	  pest_severity = as.character(r3f$`Fall army warm infestation ranking`),
 	  severity_scale = "1-5"   # % plants affected: 1 = 0-10, 2 = 11-25, 3 = 26-50, 4 = 51-75, 5 = 76-100
 	)

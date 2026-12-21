@@ -8,6 +8,12 @@ carob_script <- function(path) {
 Direct Seeded Rice (DSR) using seed-cum-fertilizer drill is an emerging rice establishment technique in India. How the two versions of DSR (zero-till & dust mulch) are comparable with the most common conventionally transplanted rice is less known. To fill the knowledge gap, CSISA in collaboration with Krishi Vigyan Kendra (KVK) conducted on-farm agronomic trial in eastern India covering different agro-climatic zones. The trial was conducted with 10 KVKs continuously for five years starting from 2017. Across the years and geographies, it was done on 1,315 farmers' fields. The dataset formed the foundational evidence to inform initial policy handles and invites researchers to plan further research. (2024-12-30)
 "
 
+notes <- "
+	Converted BiomassYield from t/ha (7.4-18.8 t/ha) to kg/ha (* 1000) for dmy_total.
+	Mapped PTR(Check) to land_prep_method = 'puddled' and planting_method = 'transplanting'; DSR treatments to 'none' and 'direct seeding'.
+	Yield moisture and yield_isfresh are not reported in the dataset.
+"
+
 	uri <- "hdl:11529/10549173"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -23,7 +29,6 @@ Direct Seeded Rice (DSR) using seed-cum-fertilizer drill is an emerging rice est
 		carob_contributor = "Blessing Dzuda",
 		carob_effort = NA,
 		carob_date = "2025-11-18",
-		notes = NA, 
 		design = NA
 	)
 	
@@ -54,8 +59,8 @@ Direct Seeded Rice (DSR) using seed-cum-fertilizer drill is an emerging rice est
 		weeding_times=as.integer(r$ManualWeeding),
 		irrigation_number=as.integer(r$IrrigationNumber),
 		harvest_date=as.character(r$HarvestDate),
-		dmy_total=r$BiomassYield,
-		yield=r$GrainYield*1000,
+		dmy_total=r$BiomassYield * 1000,
+		yield=r$GrainYield * 1000,
 		#fertilizer_dap=as.character(r$TotalDAP),
 		N_fertilizer=r$TotalNitrogen, # r$TotalUrea * .46 + r$TotalDAP *.18
 		P_fertilizer=r$TotalDAP * .2, # r$TotalPhosphorus is P2O5
@@ -69,14 +74,12 @@ Direct Seeded Rice (DSR) using seed-cum-fertilizer drill is an emerging rice est
 	d$geo_from_source <- TRUE
 
 	d$yield_part <- "grain"
-	d$yield_isfresh <- as.numeric(NA) #rice grain moisture is not stated in the dataset...how proceed?
-	d$yield_moisture <- as.numeric(NA) #rice grain moisture is not stated in the dataset...how proceed?
-	d$land_prep_method <- ifelse(d$treatment=="PTR(Check)","conventional","none")
-	d$planting_method <- ifelse(d$treatment=="PTR(Check)","transplanted","direct seeding")
-	d$latitude <- ifelse(d$adm4=="Ekamba", 25.64, d$latitude)
-	d$longitude<- ifelse(d$adm4=="Ekamba", 86.14, d$longitude)
-	d$trial_id <- paste(d$location, as.character(d$planting_date), sep = "_")
+	d$land_prep_method <- ifelse(d$treatment == "PTR(Check)", "puddled", "none")
+	d$planting_method <- ifelse(d$treatment == "PTR(Check)", "transplanting", "direct seeding")
+	d$latitude <- ifelse(d$adm4 == "Ekamba", 25.64, d$latitude)
+	d$longitude <- ifelse(d$adm4 == "Ekamba", 86.14, d$longitude)
+	d$trial_id <- paste(d$adm2, d$adm4, as.character(d$planting_date), sep = "_")
 	d <- unique(d)
-  
-	carobiner::write_files(path, meta, d)
+
+	carobiner::write_files(path, meta, d, notes=notes)
 }

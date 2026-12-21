@@ -17,21 +17,19 @@ Data on evaluation of Streptomyces spp. for their plant-growth promotion traits 
 The dataset contains five strains of Streptomyces (CAI-17, CAI-68, CAI-78, KAI-26, and KAI-27) were previously reported to have potential for charcoal rot control and plant growth promotion (PGP) in sorghum. In this study, those 5 Streptomyces strains were characterized for their enzymatic activities and evaluated for their PGP capabilities on rice. All the Streptomyces strains were able to produce lipase and β-1,3-glucanase; grew in NaCl (up to 8%), at pH 5–13, and at temperatures 20–40 °C; and were resistant to ampicillin, sensitive to nalidixic acid, and highly sensitive to chloramphenicol, kanamycin, streptomycin, and tetracycline. They were highly tolerant to the fungicide bavistin but were highly sensitive to benlate, benomyl, and radonil. When evaluated on Rice in the field, Streptomyces significantly enhanced tiller and panicle numbers, stover and grain yields, dry matter, root length, volume and dry weight, compared with the control. In the rhizosphere at harvest, microbial biomass carbon and nitrogen, dehydrogenase activity, total nitrogen, available phosphorus, and % organic carbon were also found significantly higher in Streptomyces-treated plots than in the control plots.         Experiment location on Google Map
 "
 
-	issues <- "
+issues <- "
 	Root length docx unit says mm-2 (ambiguous; range 400-8000 matches m/m2 in sister doi:10.21421/D2/NWZJVP); kept as recorded in root_length.
 	Filled grain count has no stated per-panicle vs per-plant basis in docx; kept in filled_grain_count.
 "
 
-	notes <- "
+notes <- "
 	Rice Streptomyces inoculant trial (5 strains + control) on ICRISAT field B1, Patancheru, India.
 	Assigned ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m).
 	Grain, stover, and total dry matter converted g/m2 * 10 -> kg/ha (dry basis, yield_moisture = 0); Total tillers/m2 * 10000 mapped to stem_density (4.8-6.5M stems/ha, legitimate for dense rice).
 	Harvest 0-15 cm rhizosphere soil kept in d; 0-15 and 15-30 cm root length, volume, and dry weight stored in long.
-	MISSING
-	planting_date, harvest_date, variety, N_fertilizer, P_fertilizer, K_fertilizer, irrigated, design.
-	NOT PROCESSED
-	Effect of Streptomyces strains on the morphology-3-4-6.xlsx (duplicate of Field harvest analysis.xlsx); in vitro tolerance assays; metadata docx files.
-	Field harvest analysis.xlsx: Filled grain weight (g, basis unstated and no plant/panicle density to convert to kg/ha).
+	Missing: planting_date, harvest_date, variety, N_fertilizer, P_fertilizer, K_fertilizer, irrigated, design.
+	Not processed: Effect of Streptomyces strains on the morphology-3-4-6.xlsx (duplicate of Field harvest analysis.xlsx); in vitro tolerance assays; metadata docx files.
+	Not processed: Field harvest analysis.xlsx: Filled grain weight (g, basis unstated and no plant/panicle density to convert to kg/ha).
 "
 
 	uri <- "doi:10.21421/D2/LYDOZ7"
@@ -46,12 +44,10 @@ The dataset contains five strains of Streptomyces (CAI-17, CAI-68, CAI-78, KAI-2
 		data_type = "experiment",
 		treatment_vars = "seed_treatment",
 		response_vars = "yield;dmy_residue;dmy_total;plant_height",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f <- ff[basename(ff) == "Field harvest analysis.xlsx"]

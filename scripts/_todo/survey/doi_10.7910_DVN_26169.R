@@ -1,36 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# IRRI farm survey on rice crop establishment (TPR, WSR, DSR) in the UPRIIS irrigated command area, Nueva Ecija, Philippines; wet season 1998 and dry season 1998-99, 114 farmers.
-# Main records: "Form A.xls" sheet "LInvent-Landuse-Riceland": one row per farmer x parcel x plot x subplot x season (1 = wet, 2 = dry).
-# yield = PRODKG / PlantArea (PRODKG = cavans x kg/cavan). Rice is paddy.
-# Planting and harvest dates are week codes (code description "Dates": 1-24 = Jan-Jun, 25-48 = Jul-Dec, 49-72 = Jan-Jun of the next year, 4 weeks per month).
-#   Converted to "yyyy-mm", taking codes 1-48 as 1998 (wet season 1998 per Form C and the documentation).
-# Barangay from HHInfo (Brgy code) decoded with the code description; variety and other codes decoded from "Code description.doc".
-# Fertilizer from "Form B.xls" sheet "Fert" (up to 5 products per subplot, kg), merged by farmer, season, parcel, plot, subplot; nutrient grades from the code description (N-P2O5-K2O), P = P2O5/2.29, K = K2O/1.2051.
-
-## ISSUES
-# No coordinates. Georeference barangays (Bantug, Sapang Kawayan, Maragol, ... in Munoz, Talavera, Aliaga, Jaen, Cabanatuan; Nueva Ecija).
-# The base year of the week codes (1998) is inferred, not stated. Week codes > 72 (e.g. 73) are mapped to July 1999.
-# District codes 1-3 are not described in the code description (not mapped).
-# Fertilizer products with unknown nutrient content (code 11 "Crop giant", code 21 not in code list, foliar, organic) make N/P/K NA for that record.
-# Form B Cropest "Variety" disagrees with Form A VARIETY for some plots (e.g. farmer 1 plot 2: 18 vs 1); Form A was used.
-# Many variety codes are mixtures ("IR64 + IR68"); kept as given.
-# Crop failure reason (Fail: 1 drought, 2 floods, 3 rats, 4 snail, 5 weeds) kept as season_constraint.
-# Not processed: HHInfo (members other than the head), CEHist (establishment history 1996-99 and reasons for switching), Income, Livestock, OthInc, Form B Seedbed/Plow/Harrow/OtherLP/Cropest (labor, seed rate)/Insect/Fungi/Snails/Rats/Weed/Irrig/Harvest, Form C (perceptions).
-# Only 268 of 432 land-use records have a matching Fert record; others have NA N/P/K.
-# write_files: missing coordinates; fertilizer_type grades 0-17-0, 0-18-0, 16-20-0, 17-0-17 and "code 11", "code 21" not in terminag; NA yield for fallow/failed subplots; "low yield" for asparagus bean (sitao), check units.
-# The Documentation.docx file table describes another (Orissa risk) dataset; only the header is relevant.
-# Publication: Velasco, Cenas and Pandey (2000) Dryseeding Rice: The Emerging Trend in Fully Irrigated Areas. IRRI monograph (no DOI).
-
 ## NEW VARIABLES
 # establishment_method_: rice establishment method code (TPR, WSR = wet seeded, DSR = dry seeded)
-
-
-
-## NOT PROCESSED
-# Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Dry Seeding Rice: The Emerging Trend in Fully Irrigated Area. Observation records are missing from d until this file is standardized.
 
 carob_script <- function(path) {
 
@@ -38,6 +10,31 @@ carob_script <- function(path) {
 Dry Seeding Rice: The Emerging Trend in Fully Irrigated Area
 
 The objective of the study is to document the changes in rice establishment methods in the command area of UPRIIS. It also aims to examine the economics of the 3 methods of rice establishment; transplanting (TPR), wetseeding (WSR) and dryseeding (DSR) in the irrigated areas and to determine farmer's reasons for their choice of method of rice establishment.
+"
+
+issues <- "
+	No coordinates. Georeference barangays (Bantug, Sapang Kawayan, Maragol, ... in Munoz, Talavera, Aliaga, Jaen, Cabanatuan; Nueva Ecija).
+	The base year of the week codes (1998) is inferred, not stated. Week codes > 72 (e.g. 73) are mapped to July 1999.
+	District codes 1-3 are not described in the code description (not mapped).
+	Fertilizer products with unknown nutrient content (code 11 \"Crop giant\", code 21 not in code list, foliar, organic) make N/P/K NA for that record.
+	Form B Cropest \"Variety\" disagrees with Form A VARIETY for some plots (e.g. farmer 1 plot 2: 18 vs 1); Form A was used.
+	Many variety codes are mixtures (\"IR64 + IR68\"); kept as given.
+	Crop failure reason (Fail: 1 drought, 2 floods, 3 rats, 4 snail, 5 weeds) kept as season_constraint.
+	Not processed: HHInfo (members other than the head), CEHist (establishment history 1996-99 and reasons for switching), Income, Livestock, OthInc, Form B Seedbed/Plow/Harrow/OtherLP/Cropest (labor, seed rate)/Insect/Fungi/Snails/Rats/Weed/Irrig/Harvest, Form C (perceptions).
+	Only 268 of 432 land-use records have a matching Fert record; others have NA N/P/K.
+	write_files: missing coordinates; fertilizer_type grades 0-17-0, 0-18-0, 16-20-0, 17-0-17 and \"code 11\", \"code 21\" not in terminag; NA yield for fallow/failed subplots; \"low yield\" for asparagus bean (sitao), check units.
+	The Documentation.docx file table describes another (Orissa risk) dataset; only the header is relevant.
+	Publication: Velasco, Cenas and Pandey (2000) Dryseeding Rice: The Emerging Trend in Fully Irrigated Areas. IRRI monograph (no DOI).
+"
+
+notes <- "
+	IRRI farm survey on rice crop establishment (TPR, WSR, DSR) in the UPRIIS irrigated command area, Nueva Ecija, Philippines; wet season 1998 and dry season 1998-99, 114 farmers.
+	Main records: \"Form A.xls\" sheet \"LInvent-Landuse-Riceland\": one row per farmer x parcel x plot x subplot x season (1 = wet, 2 = dry).
+	yield = PRODKG / PlantArea (PRODKG = cavans x kg/cavan). Rice is paddy.
+	Planting and harvest dates are week codes (code description \"Dates\": 1-24 = Jan-Jun, 25-48 = Jul-Dec, 49-72 = Jan-Jun of the next year, 4 weeks per month). Converted to \"yyyy-mm\", taking codes 1-48 as 1998 (wet season 1998 per Form C and the documentation).
+	Barangay from HHInfo (Brgy code) decoded with the code description; variety and other codes decoded from \"Code description.doc\".
+	Fertilizer from \"Form B.xls\" sheet \"Fert\" (up to 5 products per subplot, kg), merged by farmer, season, parcel, plot, subplot; nutrient grades from the code description (N-P2O5-K2O), P = P2O5/2.29, K = K2O/1.2051.
+	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Dry Seeding Rice: The Emerging Trend in Fully Irrigated Area. Observation records are missing from d until this file is standardized.
 "
 
 	uri <- "doi:10.7910/DVN/26169"
@@ -52,12 +49,10 @@ The objective of the study is to document the changes in rice establishment meth
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
-		carob_completion = 35,
-		carob_effort = 0
+		carob_completion = 35
 	)
 
 	f1 <- ff[basename(ff) == "Form A.xls"]
@@ -167,5 +162,5 @@ The objective of the study is to document the changes in rice establishment meth
 	d$yield_part <- "grain"
 	d$yield_part[d$crop %in% c("asparagus bean", "mung bean", "pigeon pea")] <- "seed"
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

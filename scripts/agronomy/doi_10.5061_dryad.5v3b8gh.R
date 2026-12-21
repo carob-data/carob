@@ -1,5 +1,5 @@
 # R script for "carob"
-
+# license: GPL (>=3)
 
 carob_script <- function(path) {
      
@@ -8,8 +8,12 @@ carob_script <- function(path) {
 
 issues <- "
 	Verify whether groundnut yield (GNGrYd) is shelled seed or unshelled pods (abstract mentions groundnut pod yield).
-	soil_SOC and soil_N appear to be in g/kg rather than % and mg/kg, and soil_K (~0.2) appears to be cmol/kg rather than mg/kg; verify Table 1 units.
 	Cam coordinates are assumed near Bema based on the paper; verify actual site location.
+"
+
+notes <- "
+	Converted Table 1 soil properties (doi:10.2134/agronj2017.02.0120): SOC g/kg -> % (/10), total N g/kg -> soil_N_total mg/kg (*1000), and exchangeable K, Ca, Mg (cmol(+)/kg) -> soil_K_exch, soil_Ca_exch, soil_Mg_exch.
+	Missing: harvest_date, yield_moisture (not reported).
 "
 
    uri <- "doi:10.5061/dryad.5v3b8gh"
@@ -124,19 +128,17 @@ issues <- "
    d <- merge(d, geo, by="location", all.x = TRUE)
 	d$geo_from_source <- FALSE
  
-	#from Table 1
+	# from Table 1 (doi:10.2134/agronj2017.02.0120): SOC and total N in g/kg; K, Ca, Mg in cmol/kg
 	soil <- data.frame(
 		location=c("Bengou", "Maradi", "Konni", "Bema", "Kolombada", "Kebila"),
-		#Latitude=c(11.983, 13.460, 13.814, 15.058, 12.694, 11.258),
-		#Longitude=c(3.559, 7.107, 5.192, -9.340, -7.013, -7.020),
 		elevation=c(175, 356, 270, 295, 280, 360),
 		soil_pH = c(6.48, 5.96, 5.91, 7.73, 5.53, 5.45),
-		soil_SOC = c(1.60, 1.26, 1.57, 4.76, 2.80, 3.80),
-		soil_N = c(0.27, 0.11, 0.17, 0.35, 0.22, 0.35),
+		soil_SOC = c(1.60, 1.26, 1.57, 4.76, 2.80, 3.80) / 10, # g/kg -> %
+		soil_N_total = c(0.27, 0.11, 0.17, 0.35, 0.22, 0.35) * 1000, # g/kg -> mg/kg
 		soil_P  = c(87.6, 14.4, 32.3, 8.13, 12.9, 13.5),
-		soil_K = c(0.19, 0.14, 0.20, 0.37, 0.19, 0.16),
-		soil_Ca = c(4.70, 1.07, 1.26, 13.2, 1.22, 1.35),
-		soil_Mg = c(1.30, 0.41, 0.46, 0.30, 0.53, 0.48),
+		soil_K_exch = c(0.19, 0.14, 0.20, 0.37, 0.19, 0.16),
+		soil_Ca_exch = c(4.70, 1.07, 1.26, 13.2, 1.22, 1.35),
+		soil_Mg_exch = c(1.30, 0.41, 0.46, 0.30, 0.53, 0.48),
 		soil_S = c(18.5, 11.0, 16.8, 8.2, 9.1, 12.0),
 		soil_Zn = c(10.3, 7.9, 6.4, 1.5, 1.1, 2.1),
 		soil_B = c(0.17, 0.22, 0.14, 0.19, 0.29, 0.09),
@@ -146,13 +148,9 @@ issues <- "
 	)
 
    d <- merge(d, soil, by="location", all.x = TRUE)
+	d$yield_isfresh <- NA
 
-
- 
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
-
-    carobiner::write_files(path, meta, d, issues=issues)
+    carobiner::write_files(path, meta, d, issues=issues, notes=notes)
    
 }
 

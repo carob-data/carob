@@ -36,7 +36,7 @@ Multi-country field data from the INDICANTS project from 2022 to 2024
 These data were collected as part of the INDICANTS project, which received funding from the European Union's Horizon 2020 research and innovation programme under grant agreement No. 890856. The project aimed to develop point-of-care LAMP (Loop-mediated isothermal amplification) assays for field diagnosis of four vascular banana diseases: Fusarium wilt, caused by Fusarium oxysporum f. sp. cubense (Foc); Moko disease and banana blood disease (BDB), caused by Ralstonia solanacearum and Ralstonia syzygii subsp. celebesensis, respectively; Xanthomonas wilt of banana (BXW), caused by Xanthomonas vasicola pv. musacearum. The four LAMP protocols have been validated on field samples. MOKO disease was diagnosed by a MOKO duplex-LAMP in Jamaica and from DNA samples supplied by Ecuador. Missions in Mozambique and Indonesia have been carried out for FocTR4 LAMP, in Uganda for BXW-LAMP, Indonesia for BDB-LAMP. Samples collected in banana plantations were directly tested by LAMP in the field or in non-laboratory environment after a simplified extraction method. Reference PCR/qPCR detection were carried out by the local partners in their laboratory to compare the results. Additionally, samples from Vietnam and Comoros have been collected by the Stellenbosch University in collaboration with local partners. Stellenbosch University determined the Vegetative Compatibility Group (VCG) of the isolated fungi, and performed both LAMP and qPCR on the samples. This table includes data for all countries on banana cultivars, their locations, the tissues sampled, and the results of LAMP and PCR/qPCR tests performed on the banana samples.
 "
 
-	issues <- "
+issues <- "
 	Consider moving this script from agronomy to pest_disease or survey (banana disease diagnostic survey).
 	Mozambique Jacaranda_farm placed at Fazenda Rio Monapo (Monapo district), though Jacaranda also operates in Erati district.
 	Source date/assay anomalies kept verbatim: LAMP_date precedes Date on MP4 (18 rows) and 4 Indonesian rows; Indonesia qPCR dates in Oct 2025; I15.1 negative Ct = 41 vs 36.
@@ -44,13 +44,12 @@ These data were collected as part of the INDICANTS project, which received fundi
 	Cross-row conflicts in raw data: Indonesia I25/25.5 Date (used 2023-10-25), I11/11.7 Tissue (used peduncle); Uganda UP5 records two varieties across samples.
 "
 
-	notes <- "
+notes <- "
 	Multi-country banana vascular disease diagnostic survey (INDICANTS project, 2022-2024; Robene et al. 2026); 203 samples in d, 370 assays in long.
 	Assigned subdistrict/canton/parish/campus coordinates (geo_from_source = FALSE) because none are in data or paper.
 	Fixed Hanoi encoding corruption and Rasltonia_solanacearum typo; generic variety descriptors moved to variety_type or crop (plantain).
 	Negative LAMP TTR = 31 and qPCR Ct = 36/41 sentinels kept verbatim per README; Jamaica UWI_Mona controls have on_farm = FALSE.
-	MISSING
-	Collection date for Comoros (8) and Vietnam (8); yield, fertilizer, irrigation, planting_date, harvest_date (diagnostic survey).
+	Missing: Collection date for Comoros (8) and Vietnam (8); yield, fertilizer, irrigation, planting_date, harvest_date (diagnostic survey).
 "
 
 	uri <- "doi:10.18167/DVN1/SBZSUP"
@@ -65,12 +64,10 @@ These data were collected as part of the INDICANTS project, which received fundi
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "lamp_result;lamp_ttr;ref_result;qpcr_ct",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 100,
-		carob_effort = 0
+		carob_completion = 100
 	)
 
 	f <- ff[basename(ff) == "Multi_country_field_data.csv"]

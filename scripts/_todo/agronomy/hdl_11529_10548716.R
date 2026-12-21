@@ -9,13 +9,13 @@ Maize experiment with increasing rates of nitrogen to develop a calibration for 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Guerrero.
 "
 
-	notes <- "
+notes <- "
 	Maize N-rate trials for GreenSeeker calibration in Guerrero, Mexico; approximate municipality centroids imputed.
 	Yield is kg/ha at 14% moisture; DAP (20.1% P, N not added to treatment N), TSP (19.23% P), KCl (49.8% K) converted; dash stored as 0.
 	Conservation agriculture mapped to reduced tillage; NDVI stored in long table.
 	MISSING: harvest_date (not reported in workbooks).
 	NOT PROCESSED: map sheets, phenology notes, P rates without product name.
-	"
+"
 
 	state <- "Guerrero"
 	uri <- "hdl:11529/10548716"
@@ -33,8 +33,7 @@ This experiments were established with different rates of nitrogen in order to g
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75,
-		carob_effort = 0
+		carob_completion = 75
 	)
 
 	num <- function(z) {

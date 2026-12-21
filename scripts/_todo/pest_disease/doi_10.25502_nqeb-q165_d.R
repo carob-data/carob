@@ -1,14 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# - No district/village names or farm GPS; provisional country-level coverage coordinates need human georeferencing.
-# - Confirm whether this dataset corresponds to the on-farm component of Amour et al. (2025, Frontiers in Agronomy, doi:10.3389/fagro.2025.1623632) and verify MandiPlus active ingredients (thiamethoxam + mefenoxam + fludioxonil) and Lecatech active ingredient (Lecanicillium lecanii).
-# - Root weight (Total_Yield) is fresh root weight in grams per plant (stored in root_weight) and cannot be converted to kg/ha without plant spacing or harvested plot area.
-# - Data-entry anomalies in yield-data.csv (kept as recorded): row 134 (Farmer BL-1, Plant 14, Imidacloprid + Lecatech) has Total_Infected_Roots = 180 despite Total_Root_Number = 4, Total_Healthy_Roots = 4, and CBSD_Incidence_infected = 0 (likely copied from Stem_Height = 180); row 276 (Farmer AL-2, Plant 6) has Stem_Height = 2 cm.
-# - Disease and mite severity scales are not defined in the data dictionary (likely the standard IITA 1-5 cassava scale, where 1 = no symptoms; CMD severity is 1 on all 10,000 rows).
-# - parasitism-data.csv identifies blocks 1-10 without farmer codes (BL-1 to MS-10) and is therefore kept as separate records rather than joined to the farmer plots.
-
 ## NEW VARIABLES
 # plant_number: sequential plant number sampled within each plot (1-50 in pest/yield data, 1-100 in parasitism data)
 # months_after_planting: months after planting at assessment (1, 3, 6, 10 from Period; 3 from parasitism Month)
@@ -21,26 +13,31 @@
 # nymphs_healthy: unparasitized whitefly nymphs per plant (count)
 # nymphs_parasitized: parasitized whitefly nymphs per plant (count)
 
-## MISSING
-# yield, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
-
-## NOTES
-# Farmer participatory cassava whitefly (Bemisia tabaci) IPM trial in Tanzania across 10 farmers (BL-1 to MS-10) testing 5 cutting-dip / biopesticide treatments (Control, Mandiplus, Imidacloprid, Mandiplus + Lecatech, Imidacloprid + Lecatech).
-# Wide table d preserves individual plant-level records without aggregation: 2,500 plants (10 farmers x 5 treatments x 50 plants, with yield/root/stem measurements merged for plants 1-30) plus 5,000 plants from parasitism-data.csv (10 blocks x 5 treatments x 100 plants; hhid set to "block_<n>").
-# Long table dd holds all pest, disease, and parasitism observations linked by record_id: 1, 3, 6, and 10 MAP assessments for the 2,500 plants (whitefly adults/nymphs, cassava green mite Mononychellus tanajoa, CMD, CBSD) plus 3-month nymph parasitism counts for the 5,000 parasitism plants.
-# Abbreviated treatment labels in parasitism-data.csv (MandiLeca, ImidaLeca) and spacing typo in yield-data.csv ("Imidacloprid+ Lecatech") are standardized to match pest-and-disease-data.csv.
-
-## NOT PROCESSED
-# pest-and-disease-data.csv, yield-data.csv, parasitism-data.csv: ID (row number).
-# data_dictionary.csv: codebook only.
-
-
 carob_script <- function(path) {
 
 "
 IPM of cassava whiteflies and whitefly-transmitted viruses through farmer participatory trials using insecticidal cutting
 
 RTB crops are of strategic importance to the future food security of Africa under predicted climate change scenarios. Cassava is the most important RTB crop in Africa, and its production and consumption are projected to increase due to its adaptability to climate change. Currently cassava is threatened by two viral diseases, cassava mosaic (CMD) and cassava brown streak (CBSD) disease. To boost and sustain cassava production there is a need to develop and deploy strategies that will halt/slow the spread of pandemics of these viruses. Approaches to achieve this include participatory surveillance based on digital tools as well as the promotion of IPM solutions such as use of clean planting materials and control of virus vectors. This project will seek to scale out the use of digital tools for diagnosis of pests and diseases (PlantVillage NURU), access to modern agronomic practices (AKILIMO) and access to clean seed planting material (SeedTracker). This study will strengthen surveillance methods for monitoring virus disease spread and develop early warning strategies that will facilitate tracking of disease fronts. IPM packages for control of cassava whiteflies will be developed through the evaluation and validation of insecticidal cutting dip treatments and spraying with entomopathogens.
+"
+
+issues <- "
+	No district/village names or farm GPS; provisional country-level coverage coordinates need human georeferencing.
+	Confirm whether this dataset corresponds to the on-farm component of Amour et al. (2025, Frontiers in Agronomy, doi:10.3389/fagro.2025.1623632) and verify MandiPlus active ingredients (thiamethoxam + mefenoxam + fludioxonil) and Lecatech active ingredient (Lecanicillium lecanii).
+	Root weight (Total_Yield) is fresh root weight in grams per plant (stored in root_weight) and cannot be converted to kg/ha without plant spacing or harvested plot area.
+	Data-entry anomalies in yield-data.csv (kept as recorded): row 134 (Farmer BL-1, Plant 14, Imidacloprid + Lecatech) has Total_Infected_Roots = 180 despite Total_Root_Number = 4, Total_Healthy_Roots = 4, and CBSD_Incidence_infected = 0 (likely copied from Stem_Height = 180); row 276 (Farmer AL-2, Plant 6) has Stem_Height = 2 cm.
+	Disease and mite severity scales are not defined in the data dictionary (likely the standard IITA 1-5 cassava scale, where 1 = no symptoms; CMD severity is 1 on all 10,000 rows).
+	parasitism-data.csv identifies blocks 1-10 without farmer codes (BL-1 to MS-10) and is therefore kept as separate records rather than joined to the farmer plots.
+"
+
+notes <- "
+	Missing: yield, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
+	Farmer participatory cassava whitefly (Bemisia tabaci) IPM trial in Tanzania across 10 farmers (BL-1 to MS-10) testing 5 cutting-dip / biopesticide treatments (Control, Mandiplus, Imidacloprid, Mandiplus + Lecatech, Imidacloprid + Lecatech).
+	Wide table d preserves individual plant-level records without aggregation: 2,500 plants (10 farmers x 5 treatments x 50 plants, with yield/root/stem measurements merged for plants 1-30) plus 5,000 plants from parasitism-data.csv (10 blocks x 5 treatments x 100 plants; hhid set to \"block_<n>\").
+	Long table dd holds all pest, disease, and parasitism observations linked by record_id: 1, 3, 6, and 10 MAP assessments for the 2,500 plants (whitefly adults/nymphs, cassava green mite Mononychellus tanajoa, CMD, CBSD) plus 3-month nymph parasitism counts for the 5,000 parasitism plants.
+	Abbreviated treatment labels in parasitism-data.csv (MandiLeca, ImidaLeca) and spacing typo in yield-data.csv (\"Imidacloprid+ Lecatech\") are standardized to match pest-and-disease-data.csv.
+	Not processed: pest-and-disease-data.csv, yield-data.csv, parasitism-data.csv: ID (row number).
+	Not processed: data_dictionary.csv: codebook only.
 "
 
 	uri <- "doi:10.25502/nqeb-q165/d"
@@ -58,8 +55,7 @@ RTB crops are of strategic importance to the future food security of Africa unde
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	f1 <- ff[basename(ff) == "pest-and-disease-data.csv"]
@@ -188,5 +184,5 @@ RTB crops are of strategic importance to the future food security of Africa unde
 	d$is_survey <- FALSE
 	d$stress <- "pests;disease"
 
-	carobiner::write_files(path, meta, d, long = dd)
+	carobiner::write_files(path, meta, d, long = dd, issues = issues, notes = notes)
 }

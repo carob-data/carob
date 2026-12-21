@@ -1,12 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# 1. No plot area is reported, so sample cob weight (Cobwt) and grain weight (GWT) cannot be converted to kg/ha yield. Units are not stated in the dictionary, though values (~100 g cob and ~78 g grain per cob; EL ~13.7 cm) indicate grams and centimeters.
-# 2. Fertilizer rates (N/P/K) and application rates for GREMEC (emamectin benzoate 50 g/kg), OMO detergent, Tithonia diversifolia leaves, Thevetia neriifolia leaves, wood ash, and soil treatment are not reported in the data.
-# 3. Three rows (ID 158, 183, 217) have NA for Cobwt and GWT despite non-missing NumCobs and ear measurements.
-# 4. Verify whether any separate publication reports this 12-treatment local-innovation trial; coordinates and elevations were taken from the companion paper at the same four experimental fields (doi:10.1093/jee/toae102).
-
 ## NEW VARIABLES
 # agroecosystem: agroecological zone as recorded ("forest" or "transition forest-savannah")
 # pest_control: FAW management innovation applied ("emamectin benzoate", "OMO detergent", "Tithonia diversifolia leaf", "Thevetia neriifolia leaf", "soil", "wood ash", or "none")
@@ -17,20 +11,26 @@
 # kernel_rows: mean number of kernel rows per ear (count)
 # kernels_per_row: mean number of kernels per row (count)
 
-## MISSING
-# yield, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
-
-## NOTES
-# Maize yield-component data (312 plots) from on-farm fall armyworm (Spodoptera frugiperda) management trials across 4 fields in Centre Region, Cameroon: Batchenga (Ndjie, Okongolo; transition forest-savannah) and Mbalmayo (Avebe, Memiam; forest) in 2020 (season 2) and 2021 (season 1). Companion pest/damage dataset is doi:10.25502/h02h-bq18/d.
-# Field GPS coordinates and elevations are from Nanga et al. (2024, doi:10.1093/jee/toae102), which evaluated the same four fields and seasons; CKAN coverage coordinates (2.3232, 11.43653) do not match these districts.
-# Treatment "ACRO6TZCOP4F2-fertilized" is normalized to variety "ACRO6TZCOMP4F2" (spelling typo missing "M"). Insecticide "GREMEC" (GREMEC 050 WG) is mapped to active ingredient "emamectin benzoate".
-
 carob_script <- function(path) {
 
 "
 Impact of different technologies against Spodoptera frugiperda (Lepidoptera: Noctuidae) on the maize yield in the Tropical humid forest of Cameroon
 
 Assess the link between damage, abundance and yield
+"
+
+issues <- "
+	1. No plot area is reported, so sample cob weight (Cobwt) and grain weight (GWT) cannot be converted to kg/ha yield. Units are not stated in the dictionary, though values (~100 g cob and ~78 g grain per cob; EL ~13.7 cm) indicate grams and centimeters.
+	2. Fertilizer rates (N/P/K) and application rates for GREMEC (emamectin benzoate 50 g/kg), OMO detergent, Tithonia diversifolia leaves, Thevetia neriifolia leaves, wood ash, and soil treatment are not reported in the data.
+	3. Three rows (ID 158, 183, 217) have NA for Cobwt and GWT despite non-missing NumCobs and ear measurements.
+	4. Verify whether any separate publication reports this 12-treatment local-innovation trial; coordinates and elevations were taken from the companion paper at the same four experimental fields (doi:10.1093/jee/toae102).
+"
+
+notes <- "
+	Missing: yield, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
+	Maize yield-component data (312 plots) from on-farm fall armyworm (Spodoptera frugiperda) management trials across 4 fields in Centre Region, Cameroon: Batchenga (Ndjie, Okongolo; transition forest-savannah) and Mbalmayo (Avebe, Memiam; forest) in 2020 (season 2) and 2021 (season 1). Companion pest/damage dataset is doi:10.25502/h02h-bq18/d.
+	Field GPS coordinates and elevations are from Nanga et al. (2024, doi:10.1093/jee/toae102), which evaluated the same four fields and seasons; CKAN coverage coordinates (2.3232, 11.43653) do not match these districts.
+	Treatment \"ACRO6TZCOP4F2-fertilized\" is normalized to variety \"ACRO6TZCOMP4F2\" (spelling typo missing \"M\"). Insecticide \"GREMEC\" (GREMEC 050 WG) is mapped to active ingredient \"emamectin benzoate\".
 "
 
 	uri <- "doi:10.25502/zsnk-kk83/d"
@@ -48,8 +48,7 @@ Assess the link between damage, abundance and yield
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "yield-data.csv"]
@@ -126,5 +125,5 @@ Assess the link between damage, abundance and yield
 		yield_part = "grain"
 	)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

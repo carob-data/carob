@@ -1,4 +1,5 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
 
@@ -6,8 +7,12 @@ carob_script <- function(path) {
 Maize grain and bio-mass yield were increased by application of different rates of blended fertilizers (2020-12-02)"
 
 issues <- "
-	Treatment B is calibrated phosphorus plus recommended N, but the phosphorus rate is not in the file.
-	K, Zn, and S rates are not in the file.
+	Treatment B is calibrated phosphorus plus recommended N, but the phosphorus rate and blended fertilizer nutrient composition (e.g. S, Zn, B) are not reported in the file.
+"
+
+notes <- "
+	No K fertilizer is part of the trial treatments; treatment_vars is set to N_fertilizer because P_fertilizer is missing on Treatment B.
+	Irrigation, exact planting/harvest dates, fertilizer product names, and yield moisture are not reported in the dataset.
 "
 
 	uri <- "doi:10.7910/DVN/LTS278"
@@ -20,18 +25,17 @@ issues <- "
 		carob_date="2021-08-26",
 		data_type="experiment",
 		response_vars = "yield",
-		treatment_vars = "N_fertilizer; P_fertilizer; K_fertilizer",
+		treatment_vars = "N_fertilizer",
 		data_organization="EIAR",
 		project=NA
 	)
 
-	## treatment level data 
+	## treatment level data
+	f <- ff[basename(ff) == "AGP II 2017.18 RAW DATA.xlsx"]
+	r <- carobiner::read.excel(f)
 
-	f <- ff[basename(ff) == "AGP II 2017.18 RAW DATA.xlsx"] 
-	d <- carobiner::read.excel(f)
-
-	##Skip early rows(Descriptive rows)
-	dd <- carobiner::read.excel(f)[,-c(1:11)]
+	## Skip descriptive columns
+	dd <- r[, -c(1:11)]
 
 	#transfer columns
 	dd$country <- "Ethiopia"
@@ -82,31 +86,20 @@ issues <- "
 	dv$N_fertilizer[i] <- 92
 	dv$P_fertilizer[i] <- 30
 
-	dv$fertilizer_type <- "unknown" # Unknown fertilizer
+	dv$fertilizer_type <- ifelse(dv$treatment == "Ctrl/FP", "none", "unknown")
 
-	## RH: N_fertilizer, P_fertilizer and K_fertilizer need to be 
-	## RH: updated based on this (if this includes any fertilizer) 
-	## RH: see what I have done above for treatment "C"
-	## RH: also, avoid non-standard abbreviations
-
-	# message("    NPK treatments incomplete. SM please fix\n")
-	# dv$treatment[dv$treatment=='A'] <- 'Ctrl/FP'
-	# dv$treatment[dv$treatment=='B'] <- 'Cal. P & rec. N'
-
-
-	##Correct date
-	i <- dv$planting_date=='2016/17'
+	## Correct date
+	i <- dv$planting_date == '2016/17'
 	dv$planting_date[i] <- '2016'
 	dv$harvest_date[i] <- '2017'
-	i <- dv$planting_date=='2017/18'
+	i <- dv$planting_date == '2017/18'
 	dv$planting_date[i] <- '2017'
 	dv$harvest_date[i] <- '2018'
 
 	dv$crop <- 'maize'
 	dv$on_farm <- TRUE
 	dv$is_survey <- FALSE
-	dv$irrigated <- NA
-	dv$trial_id <- 'Blendedfert'
+	dv$trial_id <- paste(dv$adm3, dv$planting_date, sep = "_")
 
 	dv$yield <- as.numeric(dv$yield)
 	dv$dmy_total <- as.numeric(dv$dmy_total)
@@ -116,16 +109,13 @@ issues <- "
 	dv$longitude <- 0
 	dv$latitude <- 0
 
-	dv$longitude[dv$adm3=='Limmu Sekka'] <- 36.945489
-	dv$latitude[dv$adm3=='Limmu Sekka'] <- 8.191739
-	dv$longitude[dv$adm3=='Omo Nada'] <- 37.25
-	dv$latitude[dv$adm3=='Omo Nada'] <- 7.6333333
+	dv$longitude[dv$adm3 == 'Limmu Sekka'] <- 36.945489
+	dv$latitude[dv$adm3 == 'Limmu Sekka'] <- 8.191739
+	dv$longitude[dv$adm3 == 'Omo Nada'] <- 37.25
+	dv$latitude[dv$adm3 == 'Omo Nada'] <- 7.6333333
 	dv$geo_from_source <- FALSE
 	dv$yield_part <- "grain"
 
-	dv$yield_isfresh <- as.numeric(NA) #needs to be checked
-	dv$yield_moisture <- as.numeric(NA) #needs to be checked
-
-	carobiner::write_files(meta, dv, path=path, issues=issues)
+	carobiner::write_files(meta, dv, path=path, issues=issues, notes=notes)
 }
 

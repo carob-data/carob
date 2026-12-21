@@ -11,6 +11,8 @@ An experiment was conducted to investigate the effects of using whole tubers ver
 
 notes <- "
 	Six treatments combine whole tubers vs minisetts with three tuber-size classes.
+	Mapped Day50_perc_Sprout to emergence_days, ANTHRAC to disease = anthracnose / disease_severity, and INSECT (1-5 score) to pest_species = insect / pest_severity.
+	Missing: harvest_date, yield_moisture, and fertilizer rates (not reported in source file).
 "
 
 	uri <- "doi:10.25502/brgp-tj11/d"
@@ -46,16 +48,17 @@ notes <- "
 	  planting_date = as.character(r1$YearFull),
 	  #seed_size = r1$Size,
 	  seed_treatment = paste(r1$SettType,r1$Size, sep = "-"),
-	  germination_days = r1$Day50_perc_Sprout, #Duration of 50% Sprout
-  	yield = r1$tha*1000,
+	  emergence_days = r1$Day50_perc_Sprout, # days to 50% sprouting
+	  yield = r1$tha*1000,
 	  LAI = r1$LAI,
 	  virus_severity = as.character(r1$VIRUS),
-	  disease = "Anthracnose",
+	  disease = "anthracnose",
 	  disease_severity = as.character(r1$ANTHRAC),
 	  root_infection = r1$C_ROOT,
 	  #crack_severity = r1$CRACK,
-	  insect = r1$INSECT,
-	  severity_scale ="1-5",
+	  pest_species = "insect",
+	  pest_severity = as.character(r1$INSECT),
+	  severity_scale = "1-5",
 	  crop = "yam",
 	  country = "Nigeria",
 	  trial_id = paste(r1$Loc, r1$YearFull, sep = "_")
@@ -64,17 +67,13 @@ notes <- "
 	
 	d$is_survey <- FALSE
 	d$on_farm <- FALSE
-	d$yield_moisture <- NA
-	d$yield_isfresh <- NA
+	d$yield_isfresh <- TRUE
 	d$yield_part <- "tubers"
 	d$geo_from_source <- FALSE
 	d$latitude <- 9.0547
 	d$longitude <- 7.4917
 	d$geo_source <- "Google Maps" 
 	d$irrigated <- NA
-	d$K_fertilizer <- d$N_fertilizer <- d$P_fertilizer <- as.numeric(NA)
-	d$harvest_date <- NA_character_
-	
 
 	carobiner::write_files(path, meta, d, notes=notes)
 }

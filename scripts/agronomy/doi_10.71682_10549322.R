@@ -22,8 +22,7 @@ issues <- "
 "
 
 notes <- "
-	NOT PROCESSED
-	system_data: cropping-system totals and stability calculations, not plot measurements.
+	Not processed: system_data: cropping-system totals and stability calculations, not plot measurements.
 "
 
 	uri <- "doi:10.71682/10549322"

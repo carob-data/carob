@@ -1,26 +1,25 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Uses sheet "Summary 3 sites 2015" (79 clones x 3 sites: Kinigi, Rwerere, Sigira) rather than the across-site mean on sheet 1.
-
-## ISSUES
-# No yield in kg/ha (TTWPL is in g/plant with no plot area or plant density), fertilizer, irrigation, or exact planting/harvest dates (year 2015 only).
-# Coordinates for Kinigi, Rwerere, and Sigira RAB stations are from gazetteer (geo_from_source = FALSE).
-# One clone has yield_moisture = 90.32% (DM = 9.68%); kept as recorded.
-
-## NOT PROCESSED
-# 4030_Data.xlsx (Summary 3 sites 2015): TTWPL (g/plant) and NMTP (marketable tuber count per plot) dropped because plot area and plant density are absent; Summary table 2015 is the redundant 3-site mean.
-# 4030_Kinigi_2016_.xlsx and 4030_Sigira_2016.xlsx: 2016 planting lists with no measurement columns.
-# 4030_DataDictionary_ElementDescription.xlsx and 4030_DataDictionary_UniqueIdentifier.xlsx: codebooks.
-
-
 carob_script <- function(path) {
 
 "
 Dataset for: 100 promising diploid clones from biofortification cycle III selected and assessed in Rwanda
 
 Summary of mineral content for Iron, Zinc and yield parameters over 3 sites in Rwanda, 2015.
+"
+
+issues <- "
+	No yield in kg/ha (TTWPL is in g/plant with no plot area or plant density), fertilizer, irrigation, or exact planting/harvest dates (year 2015 only).
+	Coordinates for Kinigi, Rwerere, and Sigira RAB stations are from gazetteer (geo_from_source = FALSE).
+	One clone has yield_moisture = 90.32% (DM = 9.68%); kept as recorded.
+"
+
+notes <- "
+	Uses sheet \"Summary 3 sites 2015\" (79 clones x 3 sites: Kinigi, Rwerere, Sigira) rather than the across-site mean on sheet 1.
+	Not processed: 4030_Data.xlsx (Summary 3 sites 2015): TTWPL (g/plant) and NMTP (marketable tuber count per plot) dropped because plot area and plant density are absent; Summary table 2015 is the redundant 3-site mean.
+	Not processed: 4030_Kinigi_2016_.xlsx and 4030_Sigira_2016.xlsx: 2016 planting lists with no measurement columns.
+	Not processed: 4030_DataDictionary_ElementDescription.xlsx and 4030_DataDictionary_UniqueIdentifier.xlsx: codebooks.
 "
 
 	uri <- "doi:10.21223/MBBV5A"
@@ -35,12 +34,10 @@ Summary of mineral content for Iron, Zinc and yield parameters over 3 sites in R
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "tuber_Fe;tuber_Zn;yield_moisture",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f <- ff[basename(ff) == "4030_Data.xlsx"]
@@ -92,5 +89,5 @@ Summary of mineral content for Iron, Zinc and yield parameters over 3 sites in R
 	d$treatment <- d$variety
 	rownames(d) <- NULL
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

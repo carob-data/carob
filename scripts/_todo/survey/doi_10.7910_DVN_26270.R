@@ -1,49 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Age, sex and years in school refer to the household head in the demographic roster.
-# NCAP/IRRI/OUAT survey "Socio-economic dynamics of rice production systems in eastern India", Orissa (Odisha) component: 200 farmers in 4 villages of Kalahandi and Mayurbhanj districts, 1999 and 2000.
-# Farmers are numbered within district, village and farm-size class (Type); hhid = district-village-type-farmer.
-# Land use (Landuse.XLS, LandUse): one row per year x season x parcel x plot; crop, variety, area (ha), establishment method, production (qtl). yield = Prod * 100 / Area (kg/ha).
-# Parcel topography, soil, irrigation source and tenure from Landhold.XLS (LandDescrip) merged by year, farmer and parcel.
-# Fertilizer from RiceInp.xls (Material), for selected rice plots: up to 4 products, all in kg (unit code 1). Grades from the code description: urea 46% N, Super 16% P, DAP 18-46-0, potash (MOP) 58% K, Grommer 10-26-26, Shymala 28-28-0, gypsum. "P" and "K" were taken as P2O5 and K2O; P = P2O5/2.29, K = K2O/1.2051. FYM (kg) mapped to OM_amount.
-# Villages and blocks from the code description.
-
-## ISSUES
-# No coordinates; georeference villages Sergad (Narla block) and Pasticudi (Kesinga block) in Kalahandi; Masinakati (Betonati block) and Tulasichaura (Suliapada block) in Mayurbhanj.
-# No planting or harvest dates; only the survey year (1999, 2000) is used as planting_date.
-# Variety codes 1000 and 2000 are "unknown modern/traditional variety" (variety NA). Some variety entries are names ("Asu", "Bhutia") instead of codes; these are kept.
-# Fertilizer data only for the selected rice plots in RiceInp (804 of 1713 rice records).
-# FYM quantities (header says kg, unit code 1 = kg) are very low (median 15 kg/ha); the unit may be qtl or cartloads. Check before use.
-# Crop missing for 36 land use records (probably fallow); kept as NA.
-# write_files: invalid crops "horse gram", "sabai grass", "vegetables"; fertilizer type "10-26-26"; yield_part "bulbs" (onion); NA yield for 2 records.
-# Not processed: access, assets, changes, constraints, credit, crop changes, demography, disposal, employment, feeds, income, migration, non-rice inputs, labor, rice features/preferences, rice production changes.
-
 ## NEW VARIABLES
 # farm_size_class_: sampling stratum (marginal, small, medium, large)
 # topography_: parcel topography (upland bunded, upland unbunded, medium, lowland, very lowland)
 # land_quality_: land quality class of the Revenue Department (very good to very poor)
-
-
-
-## NOT PROCESSED
-# Access.XLS: not read. sheet Market (of 2): File: Access, ACCESS, Worksheet: Market. Observation records are missing from d until this file is standardized.
-# Asset.XLS: not read. sheet Asset (of 3): File: Asset, ...2, Worksheet: Asset. Observation records are missing from d until this file is standardized.
-# Changes.XLS: not read. sheet Landhold (of 4): File: Changes, ...2, Worksheet: Landhold. Observation records are missing from d until this file is standardized.
-# Constraints-2000.xls: not read. sheet Rice (of 2): File: Rice, ...2, Worksheet:Constraints. Observation records are missing from d until this file is standardized.
-# Credit.XLS: not read. sheet Credit: File: Credit, ...2, Worksheet: Credit. Observation records are missing from d until this file is standardized.
-# CropChange.xls: not read. sheet CropChange: File: CropChange, ...2, Worksheet:  CropChange. Observation records are missing from d until this file is standardized.
-# Demog.xls: not read. sheet HHInfo (of 3): File: Demog, ...2, ...3, ...4, Worksheet: HHInfo. Observation records are missing from d until this file is standardized.
-# Disposal.XLS: not read. sheet Disposal (of 2): File:Disposal, ...2, Worksheet: Disposal, ...4, ...5, ...6, ...7, ...8, ...9, No data for Kalahandi 1999 on Qty stored for the year's consumption. Observation records are missing from d until this file is standardized.
-# Employment.xls: not read. sheet Employment: ...1, ...2, ...3, ...4, File: Employment, ...6, Worksheet: Employment. Observation records are missing from d until this file is standardized.
-# Feeds-2000.xls: not read. sheet Feeds: File: Feeds, ...2, ...3, Worksheet: Feeds. Observation records are missing from d until this file is standardized.
-# Income.XLS: not read. sheet Income (of 3): File: Income, ...2, Worksheet: Income. Observation records are missing from d until this file is standardized.
-# Migration.xls: not read. sheet Migration: File: Migration, ...2, Worksheet: Migration. Observation records are missing from d until this file is standardized.
-# NonRiceInp.xls: not read. sheet Material (of 2): File: NonriceInp, ...2, Worksheet: Material. Observation records are missing from d until this file is standardized.
-# Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Socio-economic Dynamics of Changes in Rice Production System in inland areas of Orissa-NATP. Observation records are missing from d until this file is standardized.
-# RiceFeature-2000.xls: not read. sheet Variety (of 4): File: RiceFeature, ...2, ...3, ...4, Worksheet: Variety. Observation records are missing from d until this file is standardized.
-# RiceProd.xls: not read. sheet Variety (of 4): File: RiceProd, ...2, Worksheet: Variety. Observation records are missing from d until this file is standardized.
 
 carob_script <- function(path) {
 
@@ -51,6 +12,43 @@ carob_script <- function(path) {
 Socio-economic dynamics of rice production system in inland areas of Orissa
 
 The objectives of the project are: (1) to analyze the spatial patterns of rice productivity growth in the context of broader changes taking place in agriculture; (2) to analyze the patterns of rice technology adoption, constraints to adoption and importance of rice in rural livelihoods; and (3) to draw implications for technology design and policy reforms needed to accelerate rice productivity growth.
+"
+
+issues <- "
+	No coordinates; georeference villages Sergad (Narla block) and Pasticudi (Kesinga block) in Kalahandi; Masinakati (Betonati block) and Tulasichaura (Suliapada block) in Mayurbhanj.
+	No planting or harvest dates; only the survey year (1999, 2000) is used as planting_date.
+	Variety codes 1000 and 2000 are \"unknown modern/traditional variety\" (variety NA). Some variety entries are names (\"Asu\", \"Bhutia\") instead of codes; these are kept.
+	Fertilizer data only for the selected rice plots in RiceInp (804 of 1713 rice records).
+	FYM quantities (header says kg, unit code 1 = kg) are very low (median 15 kg/ha); the unit may be qtl or cartloads. Check before use.
+	Crop missing for 36 land use records (probably fallow); kept as NA.
+	write_files: invalid crops \"horse gram\", \"sabai grass\", \"vegetables\"; fertilizer type \"10-26-26\"; yield_part \"bulbs\" (onion); NA yield for 2 records.
+	Not processed: access, assets, changes, constraints, credit, crop changes, demography, disposal, employment, feeds, income, migration, non-rice inputs, labor, rice features/preferences, rice production changes.
+"
+
+notes <- "
+	Age, sex and years in school refer to the household head in the demographic roster.
+	NCAP/IRRI/OUAT survey \"Socio-economic dynamics of rice production systems in eastern India\", Orissa (Odisha) component: 200 farmers in 4 villages of Kalahandi and Mayurbhanj districts, 1999 and 2000.
+	Farmers are numbered within district, village and farm-size class (Type); hhid = district-village-type-farmer.
+	Land use (Landuse.XLS, LandUse): one row per year x season x parcel x plot; crop, variety, area (ha), establishment method, production (qtl). yield = Prod * 100 / Area (kg/ha).
+	Parcel topography, soil, irrigation source and tenure from Landhold.XLS (LandDescrip) merged by year, farmer and parcel.
+	Fertilizer from RiceInp.xls (Material), for selected rice plots: up to 4 products, all in kg (unit code 1). Grades from the code description: urea 46% N, Super 16% P, DAP 18-46-0, potash (MOP) 58% K, Grommer 10-26-26, Shymala 28-28-0, gypsum. \"P\" and \"K\" were taken as P2O5 and K2O; P = P2O5/2.29, K = K2O/1.2051. FYM (kg) mapped to OM_amount.
+	Villages and blocks from the code description.
+	Not processed: Access.XLS: not read. sheet Market (of 2): File: Access, ACCESS, Worksheet: Market. Observation records are missing from d until this file is standardized.
+	Not processed: Asset.XLS: not read. sheet Asset (of 3): File: Asset, ...2, Worksheet: Asset. Observation records are missing from d until this file is standardized.
+	Not processed: Changes.XLS: not read. sheet Landhold (of 4): File: Changes, ...2, Worksheet: Landhold. Observation records are missing from d until this file is standardized.
+	Not processed: Constraints-2000.xls: not read. sheet Rice (of 2): File: Rice, ...2, Worksheet:Constraints. Observation records are missing from d until this file is standardized.
+	Not processed: Credit.XLS: not read. sheet Credit: File: Credit, ...2, Worksheet: Credit. Observation records are missing from d until this file is standardized.
+	Not processed: CropChange.xls: not read. sheet CropChange: File: CropChange, ...2, Worksheet:  CropChange. Observation records are missing from d until this file is standardized.
+	Not processed: Demog.xls: not read. sheet HHInfo (of 3): File: Demog, ...2, ...3, ...4, Worksheet: HHInfo. Observation records are missing from d until this file is standardized.
+	Not processed: Disposal.XLS: not read. sheet Disposal (of 2): File:Disposal, ...2, Worksheet: Disposal, ...4, ...5, ...6, ...7, ...8, ...9, No data for Kalahandi 1999 on Qty stored for the year's consumption. Observation records are missing from d until this file is standardized.
+	Not processed: Employment.xls: not read. sheet Employment: ...1, ...2, ...3, ...4, File: Employment, ...6, Worksheet: Employment. Observation records are missing from d until this file is standardized.
+	Not processed: Feeds-2000.xls: not read. sheet Feeds: File: Feeds, ...2, ...3, Worksheet: Feeds. Observation records are missing from d until this file is standardized.
+	Not processed: Income.XLS: not read. sheet Income (of 3): File: Income, ...2, Worksheet: Income. Observation records are missing from d until this file is standardized.
+	Not processed: Migration.xls: not read. sheet Migration: File: Migration, ...2, Worksheet: Migration. Observation records are missing from d until this file is standardized.
+	Not processed: NonRiceInp.xls: not read. sheet Material (of 2): File: NonriceInp, ...2, Worksheet: Material. Observation records are missing from d until this file is standardized.
+	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Socio-economic Dynamics of Changes in Rice Production System in inland areas of Orissa-NATP. Observation records are missing from d until this file is standardized.
+	Not processed: RiceFeature-2000.xls: not read. sheet Variety (of 4): File: RiceFeature, ...2, ...3, ...4, Worksheet: Variety. Observation records are missing from d until this file is standardized.
+	Not processed: RiceProd.xls: not read. sheet Variety (of 4): File: RiceProd, ...2, Worksheet: Variety. Observation records are missing from d until this file is standardized.
 "
 
 	uri <- "doi:10.7910/DVN/26270"
@@ -65,12 +63,10 @@ The objectives of the project are: (1) to analyze the spatial patterns of rice p
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
-		carob_completion = 40,
-		carob_effort = 0
+		carob_completion = 40
 	)
 
 	f1 <- ff[basename(ff) == "Landuse.XLS"]
@@ -217,5 +213,5 @@ The objectives of the project are: (1) to analyze the spatial patterns of rice p
 	d$yield_part[d$crop == "onion"] <- "bulbs"
 	d$yield_part[d$crop == "groundnut"] <- "pod"
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

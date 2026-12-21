@@ -1,23 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# AUDPC (%-days) is divided by 100 to match terminag fraction-days.
-# sAUDPC here is the 1-9 standard-cultivar susceptibility scale (not terminag's 0-1 sAUDPC), so it is kept as late_blight_saudpc_.
-# The bottom control block reuses column 3 as Cultivar Name (mapped to variety_alt) instead of Primary Trait.
-
-## ISSUES
-# No yield, fertilizer, irrigation, or calendar dates (year only; site coordinates from gazetteer).
-
 ## NEW VARIABLES
 # late_blight_saudpc_: susceptibility scale printed as sAUDPC (1 to 9 standard-cultivar scale).
 # primary_trait_: the PT code (for example TPS or LB).
-
-## NOT PROCESSED
-# Reaction columns and ENV 1 / ENV 2 averages. They summarize the same site trials.
-# The YEAR columns beside each AUDPC are kept as planting_date only when the cell is a four-digit year. Otherwise the year is not a date.
-# Standard Evaluation Trial for Late Blight Resistance_Dictionary.xls: documentation or a codebook, not an observation table.
-
 
 carob_script <- function(path) {
 
@@ -25,6 +11,19 @@ carob_script <- function(path) {
 Dataset for: Standard evaluation trial for late blight  resistance documentation of CIP advanced breeding clones
 
 One of the most notorious and economically devastating  disease of potatoes is late blight caused by Phytophthora infestans (Pi). Pi  is a hemibiotroph that can affect most parts of the potato plant, leaves  stems flowers fruits stolons and tubers.  Late blight is a polycyclic disease, having several cycles of infection and inoculum production during one growing season. Infection may increase proportionally to both the initial amount of inoculum and the amount of new inoculum produced during the growing season. The disease appears as water-soaked irregular pale green lesions mostly near tips and margins of leaves that rapidly grow into large brown to purplish black necrotic spots. When stems are attacked light and dark brown lesions appear  that elongate and stems become brittle at lesion areas and break.  Infected tuber show irregular reddish-brown to purplish slightly depressed areas that extend deep into internal tissue of the tubers.  Standard evaluation trial (SET)  for assessment late blight resistance in  advanced clones are conducted  in experimental trials under field conditions in endemic locations of the subtropical highlands. The percentage of leaf area affected by late blight infection is recorded by plot throughout the season to subsequently compute the area under the disease progress curve (AUDPC). Since AUDPC is subject to variation from factors that are experiment specific it is not appropriate for use as a measure to determine the level of resistance of a genotype across trials. However, AUDPC values are used to compute the predicted susceptibility scale value of any candidate genotype within a scale where increasing numbers represent increasing susceptibility. The predicted susceptibility scale value of any candidate genotype is calculated as the scale value of the standard cultivar (1 =for the most resistance standard cultivar -9 = for the most susceptible one) multiplied by the observed disease measure (AUDPC)  of the candidate genotype divided by the disease measure (AUDPC) of the standard genotype.  This predicted susceptibility scale (sAUDPC) is a  disease measure used by SET for  classifying potato genotypes for susceptibility to P. infestans with the advantage that its calculation  is not affected by the  inoculum, location, season,  and host susceptibility variation. Thus  sAUDPC allows to compare the level of resistance of a genotype under different environments and determine its overall performance
+"
+
+issues <- "
+	No yield, fertilizer, irrigation, or calendar dates (year only; site coordinates from gazetteer).
+"
+
+notes <- "
+	AUDPC (%-days) is divided by 100 to match terminag fraction-days.
+	sAUDPC here is the 1-9 standard-cultivar susceptibility scale (not terminag's 0-1 sAUDPC), so it is kept as late_blight_saudpc_.
+	The bottom control block reuses column 3 as Cultivar Name (mapped to variety_alt) instead of Primary Trait.
+	Not processed: Reaction columns and ENV 1 / ENV 2 averages. They summarize the same site trials.
+	Not processed: The YEAR columns beside each AUDPC are kept as planting_date only when the cell is a four-digit year. Otherwise the year is not a date.
+	Not processed: Standard Evaluation Trial for Late Blight Resistance_Dictionary.xls: documentation or a codebook, not an observation table.
 "
 
 	uri <- "doi:10.21223/P3/ZYYGPX"
@@ -39,12 +38,10 @@ One of the most notorious and economically devastating  disease of potatoes is l
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "AUDPC;disease_severity;late_blight_saudpc_",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f <- ff[basename(ff) == "Standard Evaluation Trial for Late Blight Resistance_Data.xls"]
@@ -156,5 +153,5 @@ One of the most notorious and economically devastating  disease of potatoes is l
 	rownames(d) <- NULL
 	rownames(dlong) <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

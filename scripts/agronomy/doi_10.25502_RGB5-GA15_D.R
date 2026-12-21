@@ -1,9 +1,14 @@
 # R script for "carob"
-
+# license: GPL (>=3)
 
 carob_script <- function(path) {
-  
+
 "Developing efficient and affordable fertilizer products for increased and sustained yields in the maize belt of Nigeria. Maize belt of Nigeria that covers 8 states: Bauchi, Kaduna, Kano, Katsina, Nasarawa, Niger, Plateau and Taraba"
+
+notes <- "
+	Removed non-standard season = '2017' (year is already recorded in planting_date and harvest_date).
+	Yield moisture and yield_isfresh are not reported in the dataset.
+"
 
   uri <- "doi:10.25502/RGB5-GA15/D"
   group <- "agronomy"
@@ -101,17 +106,13 @@ carob_script <- function(path) {
 # planting date is June 2017  get from VT protocol
   d$planting_date <- "2017-06-01"
   d$harvest_date <- "2017-11-01"
-  d$season <- "2017"
-  
+
   d$trial_id <- paste(d$location, d$field_id, sep = "_")
   d$field_id <- NULL
 #data type
   d$yield <- as.numeric(d$yield)
 
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
-
- carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, notes=notes)
  
 }
 

@@ -1,26 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# 17 plot records have harvest_date within 45 days of planting_date (likely year/month typos); kept as reported.
-# Some cassava plant_density, stem_density, fwy_stems, and maize cob_density values exceed terminag valid_max (kept as reported).
-
 ## NEW VARIABLES
 # marketable_root_density: number of marketable cassava roots harvested per hectare (roots/ha; NoOKRootsha)
 # weed_control: herbicide weed-control efficacy (%) by weed class in long table
-
-## MISSING
-# N_fertilizer, P_fertilizer, K_fertilizer, irrigated, yield_moisture (for cassava)
-
-## NOTES
-# 2017 multi-location on-farm cassava and cassava-maize intercrop weed-management trials across Abia, Benue, Ogun, Oyo (Nigeria).
-# Herbicides mapped from Pretreat/Posttreat trade names to active ingredients.
-# Intercrop plots split into cassava and maize rows sharing plot_id; weed species densities (4–12 WAP), plot-level weed density (4–14 WAP), weed biomass (15 WAP), weed control %, and emergence plant_density series are in long.
-
-## NOT PROCESSED
-# CasSprt_pct_*, MzGerm_pct_*: percentage sprouting/germination (redundant with stand counts already stored as plant_density in long).
-# codelist_onfarm2017_all_locations_weedspecies_rft.csv, metadata_*: documentation/codebooks only.
-
 
 carob_script <- function(path) {
 
@@ -34,6 +17,20 @@ Though Nigeria is still the global leader in the overall production of cassava w
 Hand weeding is the predominant weed control practice on smallholder cassava farms. Conventionally, farmers weed cassava three times, but in cassava farms where perennial weeds, such as Imperata, are predominant, extra hoe weeding may be required. Weeding takes 50 to 80% of the total labor budget. Up to 200-500 hours of labor for mostly women and children per ha are needed to prevent economic cassava root losses in Nigeria. IITA and its partners are therefore, through this project conducted research that developed innovative weed management practices, combining improved varieties, proper planting dates, plant populations, and plant nutrition, all coupled to intercropping and tillage options, through well-focused trials in the three agro-ecologies where cassava dominates in Nigeria. Herbicides, meeting globally accepted conventions and safety thresholds appropriate for smallholders, were tested for efficacy and economic merit. Multi-location on-station/off-station trials were followed with participatory farmer evaluations. Extension manuals and other tools for farmer and applicator learning were developed.
 
 Results from this project showed that with appropriate weed management couple with best cassava agronomy cassava growers in can more than double the national yield average in Nigeria.
+"
+
+issues <- "
+	17 plot records have harvest_date within 45 days of planting_date (likely year/month typos); kept as reported.
+	Some cassava plant_density, stem_density, fwy_stems, and maize cob_density values exceed terminag valid_max (kept as reported).
+"
+
+notes <- "
+	Missing: N_fertilizer, P_fertilizer, K_fertilizer, irrigated, yield_moisture (for cassava)
+	2017 multi-location on-farm cassava and cassava-maize intercrop weed-management trials across Abia, Benue, Ogun, Oyo (Nigeria).
+	Herbicides mapped from Pretreat/Posttreat trade names to active ingredients.
+	Intercrop plots split into cassava and maize rows sharing plot_id; weed species densities (4–12 WAP), plot-level weed density (4–14 WAP), weed biomass (15 WAP), weed control %, and emergence plant_density series are in long.
+	Not processed: CasSprt_pct_*, MzGerm_pct_*: percentage sprouting/germination (redundant with stand counts already stored as plant_density in long).
+	Not processed: codelist_onfarm2017_all_locations_weedspecies_rft.csv, metadata_*: documentation/codebooks only.
 "
 
 	uri <- "doi:10.25502/7k15-wy47/d"
@@ -51,8 +48,7 @@ Results from this project showed that with appropriate weed management couple wi
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f1 <- ff[tolower(basename(ff)) == "onfarm2017_all_locations_datafile_rft.csv"]
@@ -282,5 +278,5 @@ Results from this project showed that with appropriate weed management couple wi
 	dlong <- dlong[!(is.na(dlong$weed_density) & is.na(dlong$weed_biomass) & is.na(dlong$weed_control) & is.na(dlong$plant_density)), ]
 	d$unique_id <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

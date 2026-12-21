@@ -1,16 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Uses sheet "Results all" (8 native potato cultivars x 5 locations x 3 field reps x 2 lab samples = 238 rows) rather than only the 2 Fieldbook sheets (Conayca/Mariscal Caceres and Sotopampa), which match Results all identically.
-# Source coordinates, planting/harvest dates, plot layout, and 24 Soil_analysis variables from the two site workbooks are joined to Conayca and Sotopampa; the other 3 sites (La Victoria, Ccasapata, Ccollpaccasa) use abstract elevations and gazetteer coordinates (geo_from_source = FALSE).
-# Results all defines CFT = total phenolics, AT = total anthocyanins, Chlo acid = chlorogenic acid, Trip = tryptophan, Ac. Caf. = caffeic acid, and Ant. Cap = antioxidant capacity (all mg/100 g DW).
-# Soil_analysis: NITR (blank unit cell) is % (0.60% at 10.28% SOM, 0.13% at 2.28% SOM; C:N ~10), converted to mg/kg (* 10000) for soil_N_total; CaCO3 (%) * 10 = g/kg; "Lime" is silt.
-
-## ISSUES
-# Only 5 of the 6 sites named in the abstract (Rangra is absent) and 8 of the 40 cultivars are present in Results all; only Conayca and Sotopampa have Soil_analysis, dates, and source coordinates.
-# No yield, fertilizer, or irrigation reported; Conayca exchangeable K (4.87 meq/100g) equals total bases (does not match cation sum) and is left as recorded.
-
 ## NEW VARIABLES
 # lab_sample_: laboratory analytical replicate number (1-4) for the same plot.
 # tuber_phenolics_dw_: total phenolic compounds (CFT, mg/100 g dry weight).
@@ -19,10 +9,6 @@
 # tuber_caffeic_dw_: caffeic acid (mg/100 g dry weight).
 # tuber_tryptophan_dw_: tryptophan (mg/100 g dry weight).
 # tuber_antioxidant_capacity_dw_: antioxidant capacity (Ant. Cap, mg/100 g dry weight).
-
-## NOT PROCESSED
-# Fieldbook *_FW columns (redundant DW * DM / 100; Sotopampa Trip_FW also has a formula error referencing CH_FW), Summary by clone, empty Weather_data, Var List, Data_dictionary, Crop_management (vine killing without product), soil soluble ions (blank units), soil admin codes.
-
 
 carob_script <- function(path) {
 
@@ -34,6 +20,19 @@ Dataset for: Stability analysis for nutritional contents (phenolics) on 40 nativ
 Forty native potato cultivars were evaluated to analyze the magnitude and nature of Genotype (G), Environment (E), and GxE interaction effects on phenolic compound concentrations in the tropical highlands of Peru, as well as to study the contribution of soil fertility to the phenolic content in potato tubers. The cultivars were grown in randomized complete block designs with three replications of one hill per plot in six sites in the central Peruvian Andes in 2010: Ccasapata (3765 masl), Sotopampa (3754 masl), Ccollpaccasa (4067 masl), Conayca (4178 masl), La Victoria (3265 masl), and Rangra (3323 masl). Fully matured tubers were harvested at 150 and 180 days and analyzed via spectrophotometry to determine their phenolic content. This analysis explored the effects of genetic and environmental factors on tuber quality.
 
 Statistical analyses included ANOVA to assess differences between genotypes and environments, as well as the AMMI model (Additive Main Effects and Multiplicative Interaction) to study genotype stability and adaptability. This comprehensive approach provides critical information for breeding programs, strategies to conserve native varieties, and the development of cultivars with outstanding nutritional characteristics that meet market demands and contribute to agricultural biodiversity.'
+"
+
+issues <- "
+	Only 5 of the 6 sites named in the abstract (Rangra is absent) and 8 of the 40 cultivars are present in Results all; only Conayca and Sotopampa have Soil_analysis, dates, and source coordinates.
+	No yield, fertilizer, or irrigation reported; Conayca exchangeable K (4.87 meq/100g) equals total bases (does not match cation sum) and is left as recorded.
+"
+
+notes <- "
+	Uses sheet \"Results all\" (8 native potato cultivars x 5 locations x 3 field reps x 2 lab samples = 238 rows) rather than only the 2 Fieldbook sheets (Conayca/Mariscal Caceres and Sotopampa), which match Results all identically.
+	Source coordinates, planting/harvest dates, plot layout, and 24 Soil_analysis variables from the two site workbooks are joined to Conayca and Sotopampa; the other 3 sites (La Victoria, Ccasapata, Ccollpaccasa) use abstract elevations and gazetteer coordinates (geo_from_source = FALSE).
+	Results all defines CFT = total phenolics, AT = total anthocyanins, Chlo acid = chlorogenic acid, Trip = tryptophan, Ac. Caf. = caffeic acid, and Ant. Cap = antioxidant capacity (all mg/100 g DW).
+	Soil_analysis: NITR (blank unit cell) is % (0.60% at 10.28% SOM, 0.13% at 2.28% SOM; C:N ~10), converted to mg/kg (* 10000) for soil_N_total; CaCO3 (%) * 10 = g/kg; \"Lime\" is silt.
+	Not processed: Fieldbook *_FW columns (redundant DW * DM / 100; Sotopampa Trip_FW also has a formula error referencing CH_FW), Summary by clone, empty Weather_data, Var List, Data_dictionary, Crop_management (vine killing without product), soil soluble ions (blank units), soil admin codes.
 "
 
 	uri <- "doi:10.21223/FH5RX0"
@@ -48,12 +47,10 @@ Statistical analyses included ANOVA to assess differences between genotypes and 
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield_moisture;tuber_phenolics_dw_;tuber_anthocyanin_dw_;tuber_chlorogenic_dw_;tuber_tryptophan_dw_;tuber_caffeic_dw_;tuber_antioxidant_capacity_dw_",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	num <- function(x) {
@@ -216,5 +213,5 @@ Statistical analyses included ANOVA to assess differences between genotypes and 
 	d$is_survey <- FALSE
 	rownames(d) <- NULL
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

@@ -1,9 +1,14 @@
 # R script for "carob"
-
+# license: GPL (>=3)
 
 carob_script <- function(path) {
-  
-"The objective of this work set is to demonstrate the best options currently available for the management of conservation agriculture (CA) practices in different communities in Mozambique. Eleven communities were selected from the districts of Sofala, Tete and Manica (approximately 100 to 200 families in each community) to host these demonstration sites and six demo fields were installed in each community from 2006-2015 (9 seasons). The treatments in each community were as follows: 1. Farmers' practice (control)- Traditional management with removal of stubble. 2. Conservation agriculture- The stubble is kept in the ground, there is no preparation of the ground, and the sowing is done manually in covachos previamento open (see the management of the covachos) and with SULCADOR in Nhamatiquite. 3. Direct sowing (SD): The stubble is kept in the soil, the direct sowing is done with Matraca or sharp bread. (2016-12-08)" 
+
+"The objective of this work set is to demonstrate the best options currently available for the management of conservation agriculture (CA) practices in different communities in Mozambique. Eleven communities were selected from the districts of Sofala, Tete and Manica (approximately 100 to 200 families in each community) to host these demonstration sites and six demo fields were installed in each community from 2006-2015 (9 seasons). The treatments in each community were as follows: 1. Farmers' practice (control)- Traditional management with removal of stubble. 2. Conservation agriculture- The stubble is kept in the ground, there is no preparation of the ground, and the sowing is done manually in covachos previamento open (see the management of the covachos) and with SULCADOR in Nhamatiquite. 3. Direct sowing (SD): The stubble is kept in the soil, the direct sowing is done with Matraca or sharp bread. (2016-12-08)"
+
+notes <- "
+	Extracted land_prep_method (conventional, basins, ripping, none), planting_method (manual, dibbling, direct seeding), and herbicide_used/herbicide_product (glyphosate on CA plots per Methods) from raw treatment labels.
+	Yield moisture and yield_isfresh are not reported in the dataset.
+"
   
 	uri <- "hdl:11529/10830" 
 	group <- "agronomy"
@@ -13,12 +18,12 @@ carob_script <- function(path) {
 		project=NA,
 		publication= "doi:10.1017/S1742170515000332",
 		data_organization = "CIMMYT",
-		data_type="experiment", 
+		data_type="on-farm experiment",
 		carob_contributor="Effie Ochieng'",
 		carob_effort = NA,
 		carob_date="2023-11-21",
-		treatment_vars=NA,
-		response_vars="yield"		
+		treatment_vars="land_prep_method;planting_method",
+		response_vars="yield"
 	)
 	
 	f <- ff[basename(ff) == "Summary Mozambique On-farm Demonstration 2006-2015.xlsx" ]
@@ -57,12 +62,24 @@ carob_script <- function(path) {
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 	
-	trmt <- carobiner::fix_name(d$treatment, "lower")
-	trmt[trmt %in% c("conventional control","tradicional","conventional","conevntional","convencional","check")] <- "control"
-	trmt[trmt %in% c("basins","bacio","bacia", "matraca","sulcador","coavacho","couvacho","covacho")] <- "conservation_agriculture"
-	trmt[trmt %in% c("direct seeding","ds", "direct seeder","siembra directa","pao")] <- "direct_sowing"
+	raw_trmt <- carobiner::fix_name(d$treatment, "lower")
+	d$land_prep_method <- "none"
+	d$land_prep_method[raw_trmt %in% c("conventional control", "tradicional", "conventional", "conevntional", "convencional", "check")] <- "conventional"
+	d$land_prep_method[raw_trmt %in% c("basins", "bacio", "bacia", "coavacho", "couvacho", "covacho")] <- "basins"
+	d$land_prep_method[raw_trmt %in% c("sulcador", "ripper")] <- "ripping"
+
+	d$planting_method <- "direct seeding"
+	d$planting_method[raw_trmt %in% c("conventional control", "tradicional", "conventional", "conevntional", "convencional", "check", "basins", "bacio", "bacia", "coavacho", "couvacho", "covacho")] <- "manual"
+	d$planting_method[raw_trmt %in% c("matraca", "pao")] <- "dibbling"
+
+	d$herbicide_used <- d$land_prep_method != "conventional"
+	d$herbicide_product <- ifelse(d$herbicide_used, "glyphosate", "none")
+
+	trmt <- raw_trmt
+	trmt[trmt %in% c("conventional control", "tradicional", "conventional", "conevntional", "convencional", "check")] <- "control"
+	trmt[trmt %in% c("basins", "bacio", "bacia", "matraca", "sulcador", "coavacho", "couvacho", "covacho")] <- "conservation_agriculture"
+	trmt[trmt %in% c("direct seeding", "ds", "direct seeder", "siembra directa", "pao")] <- "direct_sowing"
 	d$treatment <- trmt
-	# efyrouwa: "ripper treatment meaning??"
 	
 	fam <- tolower(d$farmer)
 	fam <- gsub("\\.", " ", fam)
@@ -114,11 +131,8 @@ carob_script <- function(path) {
 
 	d <- unique(d[!is.na(d$yield), ])
 	d$plant_density[d$plant_density < 1] <- NA
-	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, notes=notes)
 }
 
 

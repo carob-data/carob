@@ -27,11 +27,9 @@ notes <- "
 	Rhizosphere soil (0-15 cm) at 60 DAS (\"Vegitative\", N and OC swapped back to match units) and 120 DAS stored in long.
 	Plots with NA grain yield but other measurements are kept as recorded.
 	ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m) assigned.
-	MISSING
-	Variety, year/dates, fertilizer rates, irrigation, yield_moisture, and experimental design are not reported.
-	NOT PROCESSED
-	Effect of Streptomyces strains on Rice seed.xlsx: laboratory seed germination assay (10 reps).
-	Panicle weight and Filled grain weight (g/plant): plant density is unreported, so cannot convert to kg/ha.
+	Missing: Variety, year/dates, fertilizer rates, irrigation, yield_moisture, and experimental design are not reported.
+	Not processed: Effect of Streptomyces strains on Rice seed.xlsx: laboratory seed germination assay (10 reps).
+	Not processed: Panicle weight and Filled grain weight (g/plant): plant density is unreported, so cannot convert to kg/ha.
 "
 
 	uri <- "doi:10.21421/D2/Q0IG17"
@@ -46,12 +44,10 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "inoculant;inoculated",
 		response_vars = "yield;fwy_residue;plant_height;stem_density;dmy_roots",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f2 <- ff[basename(ff) == "Effect of Streptomyces strains on soil chemical.xlsx"]

@@ -26,21 +26,19 @@ Data for 'The STICS intercrop model accurately reproduces interspecific interact
 The dataset contains experimental data on cereal-legume intercropping from four sites in West Africa (two sites in Senegal, Mali and Burkina Faso) for crop modelling calibration and use. The dataset contains observed data on sorghum, millet, and cowpea in sole crop and intercrops, soil properties and observed soil water content, management data and weather data.
 "
 
-	issues <- "
+issues <- "
 	On Mali_Ntarla intercropped cowpea rows, QNgrain (37-123 kg N/ha) is implausibly high relative to grain mass (0.12-0.62 t/ha); grain_N uses measured CNgrain only.
 "
 
-	notes <- "
+notes <- "
 	Multi-site cereal-legume intercropping observations across 4 West African stations (Saria, N'Tarla, Bambey, Sob; 2017-2021; De Freitas et al. 2026).
 	Saria and Sob units are 3-replicate treatment means (with SDs); Bambey and N'Tarla are single replicates; millet_souna3 mapped to pearl millet.
 	Wide yield/dmy_total use final/maximum mafruit and masec_n (* 1000 -> kg/ha); biomass/soil-water-only units have NA yield.
 	Long table holds 5-layer initial STICS soil profiles plus time-series canopy height (including < 10 cm early readings), LAI, biomass, N, and soil water.
 	Daily weather passed via wth (srad MJ/m2 -> kJ/m2, vapr mbar = hPa) with site coordinates from Site_location.
-	MISSING
-	P_fertilizer, K_fertilizer, yield_moisture.
-	NOT PROCESSED
-	Soil: albedo, CsurNsol; Crop management: orientrang, profmes, Crespc, CsurNres, Nminres, eaures, profres.
-	Crop_and_soil_measurements: ilaxs, idrps, QNrac, QNrac_sd, CNgrain_sd; Weather: CO2_content; Table_description, readme.txt.
+	Missing: P_fertilizer, K_fertilizer, yield_moisture.
+	Not processed: Soil: albedo, CsurNsol; Crop management: orientrang, profmes, Crespc, CsurNres, Nminres, eaures, profres.
+	Not processed: Crop_and_soil_measurements: ilaxs, idrps, QNrac, QNrac_sd, CNgrain_sd; Weather: CO2_content; Table_description, readme.txt.
 "
 
 	uri <- "doi:10.18167/DVN1/MMJPKW"
@@ -58,8 +56,7 @@ The dataset contains experimental data on cereal-legume intercropping from four 
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 95,
-		carob_effort = 0
+		carob_completion = 95
 	)
 
 	f <- ff[basename(ff) == "Database_DeFreitas_et_al_2026.xlsx"]

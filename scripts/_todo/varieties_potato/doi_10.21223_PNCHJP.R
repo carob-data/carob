@@ -1,14 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# La Molina 2020 fertilization rates contradict between sheets: Fertilization All Exp specifies 180-100-160 kg/ha N-P2O5-K2O (200 kg DAP, 245.33 kg K, 141.82 + 250.91 kg AN across 9200 m2), whereas Crop_management RN/DI lists 260 kg DAP, 245.33 kg KCl, 181.42 kg AN at planting and 52.85 kg AN at hilling; N_fertilizer, P_fertilizer, and K_fertilizer are left NA for La Molina 2020.
-# Majes 2018 and Majes 2022 fertilizer sheets mislabel DAP (18-46-0) as "Super Fosfato triple de calcio" and use net plot areas excluding end-spacings (0.81 vs 1.08 m2 in 2018; 1.35 vs 1.62 m2 in 2022); nominal 180-180-160 kg/ha N-P2O5-K2O rates are recorded.
-# Majes 2022 Weather_data_NI anemometer reads 0.0 for all 4085 records (set to NA for wspd and wgst); Weather_data_DI soil sensors drop to -0.33 and -74.6 C (soil sensor columns not processed).
-# Majes 2022 Enmiendas_Compost-Majes sheet (80 plots, 5 varieties x 4 treatments T0-T3 x 2 irrigation regimes) lacks definitions for T0-T3 compost doses and is not processed.
-# Unstandardized pesticide active ingredients kept in product columns: thiocyclam (La Molina 2020), lufenuron and profenofos (Majes 2022).
-# Out-of-bounds values kept as recorded: plant_density = 0 and stem_density = 0 on plots with zero emergence/harvest, 13 Majes 2018 plots with yield_moisture > 90% (up to 92.5%), and 21 Majes 2018 plots with fwy_total > 100 t/ha (up to 130.4 t/ha).
-
 ## NEW VARIABLES
 # tuber_appearance_: visual tuber appearance score (1 = very poor to 9 = excellent, CIP scale).
 # tuber_uniformity_: visual tuber uniformity score (1 = very poor to 9 = excellent, CIP scale).
@@ -30,26 +22,6 @@
 # nematicide_product_: nematicide active ingredient applied (cadusafos).
 # Unmatched vocabulary terms: insecticide_product ("thiocyclam", "lufenuron", "profenofos").
 
-## MISSING
-# La Molina 2020: soil analysis, weather data, irrigation dates/counts (Cronograma sheets contain copy-pasted 2018 serial dates), and unambiguous NPK fertilizer rates.
-# Majes 2018: irrigation method, irrigation dates separated by NI vs DI, and pesticide records.
-
-## NOTES
-# doi:10.21223/HZTMZI is a duplicate subset of this dataset; 01_LTVR_Majes_2022_Cycle 7.xlsx is also duplicated verbatim in doi:10.21223/S3RGSI and is processed only here.
-# Plot areas are computed as plants_per_plot x 0.3 m x 0.9 m (1.08 m2 for 4-plant plots in Majes 2018 and La Molina 2020; 1.62 m2 for 6-plant plots in Majes 2022), correcting the (n-1)*0.3*0.9 fencepost error in La Molina 2020 (0.81 m2) and Majes 2022 (1.35 m2) so yield matches TTYA when all plants are harvested.
-# Majes 2018 reads the Original sheet to retain both plant wilting evaluations (PW_EV1, PW_EV2) alongside CR_EV1..3, NDVI_EV1..2, and CC_EV1..2 in long (order 1-3; drone/CR dates 2019-01-23 and 2019-02-07 from Actividades_Exps); TAFW, TADW, TBFW, TBDW are g/plot (TBFW = TTWP*1000 + TAFW) and converted to kg/ha.
-# Majes 2022 reads Original RN and Original DI to retain Flower_color alongside all Fieldbook traits; chipping_color from Majes 2018 and Majes 2022 (DI and NI cold-storage 60d at 4C + 3d or 21d ambient) is stored in long to avoid duplicating the variable across wide and long tables.
-# La Molina 2020 has 163 NI plots and 1078 DI plots with NPT = 0 (no tuberized plants) and NA tuber weight (kept as NA).
-# Sub-hourly HOBO weather (Majes 2018 10-min; Majes 2022 NI & DI 30-min) is aggregated to hourly via aggregate_hourly(); wind/gust speeds in km/h (0.33/0.25 m/s * 3.6 steps) are converted to m/s, and Majes 2022 RAIN in inches (0.008 in = 0.2032 mm tips) is converted to mm.
-# Soil_analysis Potassium is in ppm (mislabeled % in Majes 2018/2022) and CICE in mEq/100g (mislabeled % in Majes 2018); values below detection limit (< 0.01) are left NA.
-
-## NOT PROCESSED
-# Majes 2018: Fieldbook (subset of Original), Croquis_general, Field_Layout, Actividades_Exps (used only for dates), standard (unstated metric), per-plant/derived/intermediate columns (TNTPL, TTWPL, TTYNA, TTYA, ATW, FWAPS1, DWAPS1, APDMC, FWTS1..2, DWTS1..2, DM1..2, CR_AV, CR_SLP, NDVI_AV, NDVIsd_EV1..2, HI_FW, OBS).
-# La Molina 2020: Croquis, Cronograma NI/DI (copy-pasted 2018 dates), LTVR_GS, Nueva Lista, Almacen, duplicate TNTP column, TNPL_Lab Calidad, TNTPL1, per-plant/derived columns.
-# Majes 2022: Fieldbook NI/DI (subsets of Original RN/DI), Enmiendas_Compost-Majes (80-plot compost sub-trial with undefined T0-T3), Humedad del Suelo (field/rep-level gravimetric soil moisture across 18 NI/DI dates and 14 compost dates, not plot-level), Compost100_PS column in Soil_analysis, soluble soil ions (mEq/L), Cronogra NI-DI (used for irrigation dates), layout/seed-stock/selection sheets, and per-plant/derived/observation columns.
-# Weather sheets: HOBO PAR (umol/m2/s with 1.2 dark baseline), WCONT1..2, TSOIL1..2 (depths undocumented; sensor removal/fault values).
-
-
 carob_script <- function(path) {
 
 "
@@ -59,6 +31,31 @@ Evaluation of abiotic stress tolerance in advance potato clones of the lowland t
 1) Arequipa, Majes -2018. A field trial of 1585 potato genotypes, among 1542 LVTR C7 genotypes, 41 parentals, and 2 checks, was planted using an Incomplete block design (Alpha design) of 264 blocks of 12 genotypes each, at Majes - Arequipa during the months of November 2018 to February 2019. Two irrigation treatments were applied: normal irrigation (NI) and deficit Irrigation (DI)).
 2) Lima, La Molina - 2020. A field trial of 2554 potato genotypes, among 2237 LVTR C7 genotypes, 41 parentals, and 7  checks, were planted using a row and column design at La Molina - Lima during the months of November 2020 to February 2021. Two irrigation treatments were applied: normal irrigation (NI) and deficit Irrigation (DI)).
 3) Arequipa, Santa Rita de Siguas - 2022. A field trial of 676  potato genotypes, among 522 LVTR C7 genotypes, 13 LTVR C5 genotypes; 67 LTVR C6 genotypes; 31 LDM genotypes; 26 LTLB genotypes and 17 varieties, were planted using a row and column design at Arequipa Majes during the months of December 2022 to February 2023. Two irrigation treatments were applied: normal irrigation (NI) and deficit Irrigation (DI)).
+"
+
+issues <- "
+	La Molina 2020 fertilization rates contradict between sheets: Fertilization All Exp specifies 180-100-160 kg/ha N-P2O5-K2O (200 kg DAP, 245.33 kg K, 141.82 + 250.91 kg AN across 9200 m2), whereas Crop_management RN/DI lists 260 kg DAP, 245.33 kg KCl, 181.42 kg AN at planting and 52.85 kg AN at hilling; N_fertilizer, P_fertilizer, and K_fertilizer are left NA for La Molina 2020.
+	Majes 2018 and Majes 2022 fertilizer sheets mislabel DAP (18-46-0) as \"Super Fosfato triple de calcio\" and use net plot areas excluding end-spacings (0.81 vs 1.08 m2 in 2018; 1.35 vs 1.62 m2 in 2022); nominal 180-180-160 kg/ha N-P2O5-K2O rates are recorded.
+	Majes 2022 Weather_data_NI anemometer reads 0.0 for all 4085 records (set to NA for wspd and wgst); Weather_data_DI soil sensors drop to -0.33 and -74.6 C (soil sensor columns not processed).
+	Majes 2022 Enmiendas_Compost-Majes sheet (80 plots, 5 varieties x 4 treatments T0-T3 x 2 irrigation regimes) lacks definitions for T0-T3 compost doses and is not processed.
+	Unstandardized pesticide active ingredients kept in product columns: thiocyclam (La Molina 2020), lufenuron and profenofos (Majes 2022).
+	Out-of-bounds values kept as recorded: plant_density = 0 and stem_density = 0 on plots with zero emergence/harvest, 13 Majes 2018 plots with yield_moisture > 90% (up to 92.5%), and 21 Majes 2018 plots with fwy_total > 100 t/ha (up to 130.4 t/ha).
+"
+
+notes <- "
+	Missing: La Molina 2020: soil analysis, weather data, irrigation dates/counts (Cronograma sheets contain copy-pasted 2018 serial dates), and unambiguous NPK fertilizer rates.
+	Missing: Majes 2018: irrigation method, irrigation dates separated by NI vs DI, and pesticide records.
+	doi:10.21223/HZTMZI is a duplicate subset of this dataset; 01_LTVR_Majes_2022_Cycle 7.xlsx is also duplicated verbatim in doi:10.21223/S3RGSI and is processed only here.
+	Plot areas are computed as plants_per_plot x 0.3 m x 0.9 m (1.08 m2 for 4-plant plots in Majes 2018 and La Molina 2020; 1.62 m2 for 6-plant plots in Majes 2022), correcting the (n-1)*0.3*0.9 fencepost error in La Molina 2020 (0.81 m2) and Majes 2022 (1.35 m2) so yield matches TTYA when all plants are harvested.
+	Majes 2018 reads the Original sheet to retain both plant wilting evaluations (PW_EV1, PW_EV2) alongside CR_EV1..3, NDVI_EV1..2, and CC_EV1..2 in long (order 1-3; drone/CR dates 2019-01-23 and 2019-02-07 from Actividades_Exps); TAFW, TADW, TBFW, TBDW are g/plot (TBFW = TTWP*1000 + TAFW) and converted to kg/ha.
+	Majes 2022 reads Original RN and Original DI to retain Flower_color alongside all Fieldbook traits; chipping_color from Majes 2018 and Majes 2022 (DI and NI cold-storage 60d at 4C + 3d or 21d ambient) is stored in long to avoid duplicating the variable across wide and long tables.
+	La Molina 2020 has 163 NI plots and 1078 DI plots with NPT = 0 (no tuberized plants) and NA tuber weight (kept as NA).
+	Sub-hourly HOBO weather (Majes 2018 10-min; Majes 2022 NI & DI 30-min) is aggregated to hourly via aggregate_hourly(); wind/gust speeds in km/h (0.33/0.25 m/s * 3.6 steps) are converted to m/s, and Majes 2022 RAIN in inches (0.008 in = 0.2032 mm tips) is converted to mm.
+	Soil_analysis Potassium is in ppm (mislabeled % in Majes 2018/2022) and CICE in mEq/100g (mislabeled % in Majes 2018); values below detection limit (< 0.01) are left NA.
+	Not processed: Majes 2018: Fieldbook (subset of Original), Croquis_general, Field_Layout, Actividades_Exps (used only for dates), standard (unstated metric), per-plant/derived/intermediate columns (TNTPL, TTWPL, TTYNA, TTYA, ATW, FWAPS1, DWAPS1, APDMC, FWTS1..2, DWTS1..2, DM1..2, CR_AV, CR_SLP, NDVI_AV, NDVIsd_EV1..2, HI_FW, OBS).
+	Not processed: La Molina 2020: Croquis, Cronograma NI/DI (copy-pasted 2018 dates), LTVR_GS, Nueva Lista, Almacen, duplicate TNTP column, TNPL_Lab Calidad, TNTPL1, per-plant/derived columns.
+	Not processed: Majes 2022: Fieldbook NI/DI (subsets of Original RN/DI), Enmiendas_Compost-Majes (80-plot compost sub-trial with undefined T0-T3), Humedad del Suelo (field/rep-level gravimetric soil moisture across 18 NI/DI dates and 14 compost dates, not plot-level), Compost100_PS column in Soil_analysis, soluble soil ions (mEq/L), Cronogra NI-DI (used for irrigation dates), layout/seed-stock/selection sheets, and per-plant/derived/observation columns.
+	Not processed: Weather sheets: HOBO PAR (umol/m2/s with 1.2 dark baseline), WCONT1..2, TSOIL1..2 (depths undocumented; sensor removal/fault values).
 "
 
 	uri <- "doi:10.21223/PNCHJP"
@@ -73,12 +70,10 @@ Evaluation of abiotic stress tolerance in advance potato clones of the lowland t
 		data_type = "experiment",
 		treatment_vars = "variety;irrigation_fulfullment",
 		response_vars = "yield;yield_marketable;yield_moisture;plant_density;stem_density;tuber_density;tuber_density_marketable;fwy_residue;dmy_residue;fwy_total;dmy_total;harvest_index;chipping_color;reflectance;NDVI;ground_cover",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-12-10",
 		carob_LLM = "Gemini 3.1 Pro",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	chr <- function(x) {
@@ -620,5 +615,5 @@ Evaluation of abiotic stress tolerance in advance potato clones of the lowland t
 	wth <- rbind(w1, w3n, w3d)
 	rownames(wth) <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong, wth=wth)
+	carobiner::write_files(path, meta, d, long=dlong, wth=wth, issues = issues, notes = notes)
 }

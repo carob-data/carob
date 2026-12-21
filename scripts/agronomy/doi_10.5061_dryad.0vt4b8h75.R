@@ -10,7 +10,10 @@ Climate-smart agricultural practices, such as no-tillage (NT) and cover cropping
 "
 
 notes <- "
-	Yield and planting_date are not reported in this GHG flux dataset.
+	Daily N2O flux (g N/ha/day) converted to flux_N2O (mg N2O/m2/h, * (44/28) / 240); daily CO2 flux (kg C/ha/day) converted to flux_CO2 (mg C/m2/h, * 100 / 24).
+	Volumetric soil moisture (%, 0-20 cm) converted to soil_VWC (cm3/cm3); soil_temp (0-20 cm) and soil_POXC (0-10 cm) included.
+	Zero soil_NH4 and soil_NO3 values are genuine below-detection-limit readings.
+	Yield, yield_moisture, yield_part, planting_date, harvest_date, P/K_fertilizer, and irrigated are not reported in this GHG flux dataset.
 "
 
 	uri <- "doi:10.5061/dryad.0vt4b8h75"
@@ -22,10 +25,10 @@ notes <- "
 		publication = "doi:10.1002/agj2.21661",
 		project = NA,
 		carob_date = "2026-07-06",
-		design = NA,
+		design = "split-split plot",
 		data_type = "experiment",
 		treatment_vars = "N_fertilizer;land_prep_method;cover_crop",
-		response_vars = "emission_N2O;emission_CO2", 
+		response_vars = "flux_N2O;flux_CO2;soil_NH4;soil_NO3;soil_POXC",
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 100,	
 		carob_effort = 1
@@ -33,7 +36,6 @@ notes <- "
 	
 
 	f1 <- ff[basename(ff) == "Dhaliwal_et_al_2024_AGRONJ.xlsx"]
-	f2 <- ff[basename(ff) == "README.md"]
 
 	r1 <- carobiner::read.excel(f1, sheet="N2O+CO2+VWC+temp", na= "NA")
 	r2 <- carobiner::read.excel(f1, sheet="Soil biogeochemical", na= "NA")
@@ -41,45 +43,42 @@ notes <- "
 	### process
 	
 	d1 <- data.frame(
-	  N_fertilizer = ifelse(grepl("67", r1$`N rate`), 67, 0) ,
-	  cover_crop = ifelse(grepl("HV", r1$`Cover crop`), "vetch", "none"),
-	  land_prep_method = ifelse(grepl("CT", r1$Tillage), "conventional", "none") ,
-	  rep = as.integer(gsub("R", "", r1$Replications)),
-	  emission_N2O = as.numeric(r1$`N2O flux`),
-	  emission_CO2 = as.numeric(r1$`CO2 flux`),
-	  #soil_temperature = as.numeric(r1$`Soil temperature`),
-	  date = as.character(r1$`Sampling date`)
+		N_fertilizer = ifelse(grepl("67", r1$`N rate`), 67, 0),
+		cover_crop = ifelse(grepl("HV", r1$`Cover crop`), "vetch", "none"),
+		land_prep_method = ifelse(grepl("CT", r1$Tillage), "conventional", "none"),
+		rep = as.integer(gsub("R", "", r1$Replications)),
+		flux_N2O = as.numeric(r1$`N2O flux`) * (44 / 28) / 240, # g N/ha/day -> mg N2O/m2/h
+		flux_CO2 = as.numeric(r1$`CO2 flux`) * 100 / 24, # kg C/ha/day -> mg C/m2/h
+		soil_VWC = as.numeric(r1$`Volumetric soil moisture`) / 100, # % -> cm3/cm3 (0-20 cm)
+		soil_temp = as.numeric(r1$`Soil temperature`), # deg C (0-20 cm)
+		date = as.character(r1$`Sampling date`)
 	)
-	
-	dd <- aggregate(. ~ date + N_fertilizer+ cover_crop + land_prep_method + rep,d1, function(X) mean(X) )
 	
 	#####
 	d2 <- data.frame(
-	  N_fertilizer = ifelse(grepl("67", r2$`N rate`), 67, 0),
-	  cover_crop =  ifelse(grepl("HV", r2$`Cover crop`), "vetch", "none"),
-	  land_prep_method = ifelse(grepl("CT", r2$Tillage), "conventional", "none"),
-	  rep =  as.integer(gsub("R", "", r2$Replications)),
-	  soil_NH4 = r2$`Soil NH4+`,
-	  soil_NO3 = r2$`Soil NO3-`,
-	  depth = 10,
-	  date = as.character(r2$`Sampling date`)
-	  
+		N_fertilizer = ifelse(grepl("67", r2$`N rate`), 67, 0),
+		cover_crop = ifelse(grepl("HV", r2$`Cover crop`), "vetch", "none"),
+		land_prep_method = ifelse(grepl("CT", r2$Tillage), "conventional", "none"),
+		rep = as.integer(gsub("R", "", r2$Replications)),
+		soil_NH4 = r2$`Soil NH4+`,
+		soil_NO3 = r2$`Soil NO3-`,
+		soil_POXC = r2$POXC,
+		depth_top = 0,
+		depth_bottom = 10,
+		date = as.character(r2$`Sampling date`)
 	)
 	
-	d <- merge(dd, d2, by= intersect(names(dd), names(d2)), all = TRUE)
+	d <- merge(d1, d2, by = intersect(names(d1), names(d2)), all = TRUE)
 	
-	d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
-	
-	d$crop <-"cotton"
+	d$crop <- "cotton"
 	d$country <- "United States"
 	d$location <- "West Tennessee Research and Education Center"
-	d$longitude <- -88.85  # from paper
+	d$longitude <- -88.85 # from paper
 	d$latitude <- 35.63
 	d$trial_id <- ifelse(d$date < "2022-11-01", "WTREC_2021-2022", "WTREC_2022-2023")
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
-	d$geo_from_source <- TRUE # from paper 
-	d$irrigated <- NA
+	d$geo_from_source <- TRUE # from paper
 	
 	carobiner::write_files(path, meta, d, notes=notes)
 }

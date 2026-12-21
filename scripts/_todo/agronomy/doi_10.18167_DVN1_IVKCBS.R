@@ -30,20 +30,18 @@ Dataset for modelling agronomic and environmental performances of rainfed rice b
 This dataset provide data for calibration and evaluation of the model Stics in the specific context of malagasy higlands with rice cultivar Nerica 4. Data include soil moisture and N initialization, fertilization applied (quality and quantity), cropping practices, data on rice biomass and grain, N in biomass and grain for two cropping seasons (2016/217 and 2017/2018) at Ivory station (19°33’18.90’’ lat. S, 46°24'53.83’’ long. E, 930 m a‧s‧l.).
 "
 
-	issues <- "
+issues <- "
 	Cropping practices notes 7.5 t/ha manure in both seasons, while Fertilization sheet gives 5.0 t DM/ha in 2017-2018; Fertilization values are used.
 "
 
-	notes <- "
+notes <- "
 	Rainfed upland rice (Nerica 4) rotation x fertilization trial at Ivory, Madagascar (2016-2018; Ripoche et al. 2021).
 	Records are measured treatment means with standard errors (not simulated outputs); coordinates and elevation are from description.
 	NPK 11-22-16 P2O5/K2O converted to elemental P and K; N/P/K_organic derived from manure DM and nutrient percentages; grain_N from uptake / yield.
 	Sowing spanned two days per season, so planting_date is recorded at year-month precision; pre-sowing residues joined from DataResidues.
 	Long table holds periodic vegetative biomass/crop_N, periodic profile soil water/mineral N, and pre-sowing soil moisture/mineral N profiles.
-	MISSING
-	yield_moisture (grain moisture basis not stated).
-	NOT PROCESSED
-	Fertilization: manure Ca, Mg, C, OM, and %DM columns.
+	Missing: yield_moisture (grain moisture basis not stated).
+	Not processed: Fertilization: manure Ca, Mg, C, OM, and %DM columns.
 "
 
 	uri <- "doi:10.18167/DVN1/IVKCBS"
@@ -61,8 +59,7 @@ This dataset provide data for calibration and evaluation of the model Stics in t
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 95,
-		carob_effort = 0
+		carob_completion = 95
 	)
 
 	f <- ff[basename(ff) == "DatasetModellingRiceLegume.xlsx"]

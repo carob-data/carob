@@ -37,9 +37,8 @@ notes <- "
 	(Primera/Segunda -> first/second pass; Criollo -> landrace).
 	Yield, planting/harvest dates, and N/P/K fertilizer are not reported in the dataset.
 
-	NOT PROCESSED
-	Maize_Grain_Yield_VF.xlsx (sub-sample weights without area; commented out).
-	Weed_Control_Costs_VF.xlsx (cost-model reference table; not merged).
+	Not processed: Maize_Grain_Yield_VF.xlsx (sub-sample weights without area; commented out).
+	Not processed: Weed_Control_Costs_VF.xlsx (cost-model reference table; not merged).
 "
 
   uri <- "doi:10.71682/10549432"

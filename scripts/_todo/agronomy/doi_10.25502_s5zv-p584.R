@@ -28,11 +28,9 @@ notes <- "
 	Two general.csv rows coded ethiopia/nigeria despite Ugandan districts set to Uganda; duplicate farm_ids deduplicated with unique(d).
 	Own-plot areas converted from acres to m2 where unit is \"acre\"; fertilizer \"other\" mapped to \"unknown\"; intercrops standardized.
 	Field GPS coordinates used as recorded (negative latitudes in Kabale/Kanungu south of equator); sector_ward stored in location unsplit.
-	MISSING
-	Grain/biomass yield, fertilizer amounts (N/P/K left NA except \"none\" = 0), current-season inoculant, irrigated, and planting/harvest dates are not reported.
-	NOT PROCESSED
-	experiment.csv: stake lengths and plants per stake (5 subsamples), plot width/length, soil depth/drainage/slope, control-plot size, previous-season fert.
-	general.csv household fields; labour_income_and_assets.csv, land_crops_and_livestock.csv, nutrition.csv; empty production.csv and production_constraints.csv.
+	Missing: Grain/biomass yield, fertilizer amounts (N/P/K left NA except \"none\" = 0), current-season inoculant, irrigated, and planting/harvest dates are not reported.
+	Not processed: experiment.csv: stake lengths and plants per stake (5 subsamples), plot width/length, soil depth/drainage/slope, control-plot size, previous-season fert.
+	Not processed: general.csv household fields; labour_income_and_assets.csv, land_crops_and_livestock.csv, nutrition.csv; empty production.csv and production_constraints.csv.
 "
 
 	uri <- "doi:10.25502/s5zv-p584"
@@ -50,8 +48,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 45,
-		carob_effort = 0
+		carob_completion = 45
 	)
 
 	f1 <- ff[basename(ff) == "experiment.csv"]

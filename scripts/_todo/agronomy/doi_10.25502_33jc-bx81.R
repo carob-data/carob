@@ -17,11 +17,9 @@ notes <- "
 	Season \"Raining season/ 2011\" mapped to \"wet\" (bare year \"2011\" set NA); insecticide names (incl. \"Upper cort\") in organic fertilizer column set to \"none\".
 	GPS columns are empty; LGA centroids assigned for all 11 Kaduna/Kano LGAs (geo_from_source = FALSE, geo_uncertainty = 15000 m).
 	Soil n.perc * 10000 -> soil_N_total (mg/kg); Olsen P mapped to soil_P (Cu, Mn, Fe, exch_acidity columns are all NA).
-	MISSING
-	yield_moisture and irrigated are not reported.
-	NOT PROCESSED
-	a_livestock.csv, b_info_site_1.csv, c_use_of_package_1.csv, c_use_of_package_3.csv, c_use_of_package_4.csv (germination), f_treatments.csv.
-	Household fields in a_general.csv, secondary crops in b_info_site_2.csv, emergence/weeding/pesticide dates in d_cropping_calendar.csv.
+	Missing: yield_moisture and irrigated are not reported.
+	Not processed: a_livestock.csv, b_info_site_1.csv, c_use_of_package_1.csv, c_use_of_package_3.csv, c_use_of_package_4.csv (germination), f_treatments.csv.
+	Not processed: Household fields in a_general.csv, secondary crops in b_info_site_2.csv, emergence/weeding/pesticide dates in d_cropping_calendar.csv.
 "
 
 	uri <- "doi:10.25502/33jc-bx81"
@@ -39,8 +37,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 65,
-		carob_effort = 0
+		carob_completion = 65
 	)
 
 	ymd <- function(dd, mm, yyyy) {

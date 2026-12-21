@@ -12,19 +12,17 @@ carob_script <- function(path) {
 Farmer participatory on-farm trials with CA technologies comparing with farmersâ€™ practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory alternative cropping systems trials were conducted comparing to exiting systems and to find out suitable and more profitable cropping systems, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers.
 "
 
-	issues <- "
+issues <- "
 	Letter \"B\" in R-L-B and R-M-B is undefined in both workbooks (crop left NA).
 	Letter \"M\" in R-M-J and R-M-B has ~0.6 t/ha rabi yield at ~38 Rs/kg (unlike ~6 t/ha maize in R-M); crop left NA (likely mustard).
 "
 
-	notes <- "
+notes <- "
 	On-farm SRFSI alternative cropping-system trials in Cooch Behar, West Bengal, India (2015-16); Cooch Behar centroid (26.324, 89.448) assigned (geo_from_source = FALSE).
 	System letters (R = rice, W = wheat, M = maize in R-M, L = lentil, J = jute) taken from 2016-17 CSE-2017 sheet; jute yield_part mapped to \"stems\".
 	Yields t/ha x 1000 -> kg/ha; farm-gate price kept in INR/kg; zero-yield empty third-season cells in two-crop systems omitted.
-	MISSING
-	Fertilizer rates, exact planting/harvest dates, and grain moisture not reported.
-	NOT PROCESSED
-	2015-16 Sheet1 and stat (pivot/duplicate copies), AUD costs/returns, 2016-17 CSE-2017/Cal-syst (no yields), and 2016-17 Incrop-17 (mixed layouts, vegetable returns).
+	Missing: Fertilizer rates, exact planting/harvest dates, and grain moisture not reported.
+	Not processed: 2015-16 Sheet1 and stat (pivot/duplicate copies), AUD costs/returns, 2016-17 CSE-2017/Cal-syst (no yields), and 2016-17 Incrop-17 (mixed layouts, vegetable returns).
 "
 
 	uri <- "hdl:11529/10547998"
@@ -42,8 +40,7 @@ Farmer participatory on-farm trials with CA technologies comparing with farmersâ
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 50,
-		carob_effort = 0
+		carob_completion = 50
 	)
 
 	f <- ff[basename(ff) == "Rabi crops 2015-16-ACST-All nodes-Chochbehar.xlsx"]

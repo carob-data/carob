@@ -65,7 +65,7 @@ issues <- "
 		weeding_method = df$Weedmgt_type,
 		plant_density = df$PN,
 		yield = df$GY*1000,
-		fertilizer_cost_ = as.numeric(df$Fert_cost), # total fertilizer cost in USD/ha, not per-kg price
+		fertilizer_cost = as.numeric(df$Fert_cost), # total fertilizer cost in USD/ha, not per-kg price
 		crop_price = df$Price,
 		currency = "USD"
 	  )

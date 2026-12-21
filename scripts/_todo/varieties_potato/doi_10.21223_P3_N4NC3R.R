@@ -1,19 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Measured total harvest is kept in kg because no plot area is recorded to convert to kg/ha.
-# Mashua is not in values_crop, so its harvest is kept in mashua_harvest_; Pazos and Quilcas district centroids are from gazetteer (geo_from_source = FALSE).
-# Unit prices (PEN/kg) are mapped to crop_price (1st-grade sale price where single potato type), seed_price, and fertilizer_price; plant_spacing is mapped where a single potato type is planted.
-
-## ISSUES
-# District centroids used for 21 plots in Pazos and Quilcas (geo_from_source = FALSE); no plot area to compute yield in kg/ha.
-# No elemental N/P/K rates (guano and blended fertilizers are reported only in product kg without nutrient analysis).
-
-## NOT PROCESSED
-# Labor days/costs, pesticide applications, expected/historical harvests, 2nd/3rd grade prices, and remaining economic columns (of 163 total).
-# 02_Data_dictionary_costs.xlsx: codebook.
-
 ## NEW VARIABLES
 # harvest_improved_: measured improved-potato harvest (kg).
 # harvest_native_: measured native-potato harvest (kg).
@@ -29,6 +16,19 @@ Dataset for: Exploratory field study of economic profitability among native pota
 This dataset comes from an exploratory field study with 21 farmers in the districts of Pazos (Huancavelica) and Quilcas (Junín), Peru. Semi-structured interviews were conducted with 11 farmers in Pazos and 10 farmers in Quilcas to capture and compare information on production costs and revenues for two groups of target plots with specific cropping combinations: (a) plots with improved potato varieties and (b) plots with native potato varieties grown with mashua. The data are provided at plot level.
 "
 
+issues <- "
+	District centroids used for 21 plots in Pazos and Quilcas (geo_from_source = FALSE); no plot area to compute yield in kg/ha.
+	No elemental N/P/K rates (guano and blended fertilizers are reported only in product kg without nutrient analysis).
+"
+
+notes <- "
+	Measured total harvest is kept in kg because no plot area is recorded to convert to kg/ha.
+	Mashua is not in values_crop, so its harvest is kept in mashua_harvest_; Pazos and Quilcas district centroids are from gazetteer (geo_from_source = FALSE).
+	Unit prices (PEN/kg) are mapped to crop_price (1st-grade sale price where single potato type), seed_price, and fertilizer_price; plant_spacing is mapped where a single potato type is planted.
+	Not processed: Labor days/costs, pesticide applications, expected/historical harvests, 2nd/3rd grade prices, and remaining economic columns (of 163 total).
+	Not processed: 02_Data_dictionary_costs.xlsx: codebook.
+"
+
 	uri <- "doi:10.21223/P3/N4NC3R"
 	group <- "varieties_potato"
 	ff <- carobiner::get_data(uri, path, group)
@@ -41,12 +41,10 @@ This dataset comes from an exploratory field study with 21 farmers in the distri
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "harvest_improved_;harvest_native_;mashua_harvest_",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 55,
-		carob_effort = 0
+		carob_completion = 55
 	)
 
 	f <- ff[basename(ff) == "01_Data_ economic profitability.xlsx"]
@@ -106,5 +104,5 @@ This dataset comes from an exploratory field study with 21 farmers in the distri
 	)
 	d <- merge(d, geo, by="adm3", all.x=TRUE, sort=FALSE)
 	rownames(d) <- NULL
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

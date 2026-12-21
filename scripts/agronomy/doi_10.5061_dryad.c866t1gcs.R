@@ -17,8 +17,7 @@ issues <- "
 "
 
 notes <- "
-	NOT PROCESSED
-	Sheets \"Figures 4a, 4b & 5a, 5b\" and \"Figure 6a, 6b, 6c, & 6d\" (thrips and clover population figures).
+	Not processed: Sheets \"Figures 4a, 4b & 5a, 5b\" and \"Figure 6a, 6b, 6c, & 6d\" (thrips and clover population figures).
 "
 
 	uri <- "doi:10.5061/dryad.c866t1gcs"

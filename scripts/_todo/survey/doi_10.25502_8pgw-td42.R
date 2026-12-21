@@ -1,34 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Deposit title says Ghana, but all 300 households are in Sud-Kivu, DRC (two mislabeled Rwanda).
-# Intercropped fields with slash-separated crops and harvests are split into one row per crop.
-# Sixteen positive Sud-Kivu latitudes (2.2-2.8) are sign-flipped to negative; 40 missing/corrupt GPS use site centroids.
-# Elevations come from gps_altitude (gps_altitude_dec is empty); source GPS has 0.1-degree precision (~11 km).
-# Household demographics, farmland, crop rotations, and livestock counts (in long) are merged on hhid.
-
-## ISSUES
-# Deposit title/metadata say Ghana, whereas microdata are Sud-Kivu, DRC; confirm deposit was not swapped.
-# Coarse 0.1-degree source GPS places 29 border households (Mumosho, Nyangezi, Birava) slightly inside Rwanda/Burundi.
-# Two farmland values are extreme (80.9 and 2175 ha); kept as reported.
-# Thirty slash-harvest rows have mismatched crop and harvest counts; their yields are set to NA.
-# No associated publication DOI is given in the deposit.
-
-## MISSING
-# planting_date, harvest_date, yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer, irrigated
-
 ## NEW VARIABLES
 # None (all retained columns and categorical values match terminag).
-
-## NOT PROCESSED
-# c_land_holding_management_2.csv: min_fert_amount (unit missing from codebook), size_m2 and size_acres (redundant with size_ha).
-# a_general_3.csv: household income source rankings; b_inputs_1.csv, b_inputs_2.csv: N2Africa inputs received by season.
-# c_land_holding_management.csv: fallow flag/duration and input procurement sources (non-plot management).
-# d_crop_production_use.csv: farm-level aggregate production and sales (parallel to plot harvests).
-# e_changes_*.csv, e_legumes_produced_4_years_ago.csv: four-year recall of land/yield changes and processing.
-# f_nutrition_1.csv to f_nutrition_4.csv: monthly food availability, dish frequencies, and ingredients.
-
 
 carob_script <- function(path) {
 
@@ -37,6 +11,29 @@ carob_script <- function(path) {
 N2Africa is to contribute to increasing biological nitrogen fixation and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project.
 
 The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries.
+"
+
+issues <- "
+	Deposit title/metadata say Ghana, whereas microdata are Sud-Kivu, DRC; confirm deposit was not swapped.
+	Coarse 0.1-degree source GPS places 29 border households (Mumosho, Nyangezi, Birava) slightly inside Rwanda/Burundi.
+	Two farmland values are extreme (80.9 and 2175 ha); kept as reported.
+	Thirty slash-harvest rows have mismatched crop and harvest counts; their yields are set to NA.
+	No associated publication DOI is given in the deposit.
+"
+
+notes <- "
+	Deposit title says Ghana, but all 300 households are in Sud-Kivu, DRC (two mislabeled Rwanda).
+	Intercropped fields with slash-separated crops and harvests are split into one row per crop.
+	Sixteen positive Sud-Kivu latitudes (2.2-2.8) are sign-flipped to negative; 40 missing/corrupt GPS use site centroids.
+	Elevations come from gps_altitude (gps_altitude_dec is empty); source GPS has 0.1-degree precision (~11 km).
+	Household demographics, farmland, crop rotations, and livestock counts (in long) are merged on hhid.
+	Missing: planting_date, harvest_date, yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer, irrigated
+	Not processed: c_land_holding_management_2.csv: min_fert_amount (unit missing from codebook), size_m2 and size_acres (redundant with size_ha).
+	Not processed: a_general_3.csv: household income source rankings; b_inputs_1.csv, b_inputs_2.csv: N2Africa inputs received by season.
+	Not processed: c_land_holding_management.csv: fallow flag/duration and input procurement sources (non-plot management).
+	Not processed: d_crop_production_use.csv: farm-level aggregate production and sales (parallel to plot harvests).
+	Not processed: e_changes_*.csv, e_legumes_produced_4_years_ago.csv: four-year recall of land/yield changes and processing.
+	Not processed: f_nutrition_1.csv to f_nutrition_4.csv: monthly food availability, dish frequencies, and ingredients.
 "
 
 	uri <- "doi:10.25502/8pgw-td42"
@@ -51,12 +48,10 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 70,
-		carob_effort = 0
+		carob_completion = 70
 	)
 
 	f1 <- ff[basename(ff) == "a_general_1.csv"]
@@ -432,5 +427,5 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 
 	dlong <- dlong[dlong$hhid %in% d$hhid, ]
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

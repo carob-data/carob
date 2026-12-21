@@ -16,8 +16,7 @@ issues <- "
 "
 
 notes <- "
-	NOT PROCESSED
-	Sheet \"Rainfall\" in Data.xlsx (commented out because location mapping is missing).
+	Not processed: Sheet \"Rainfall\" in Data.xlsx (commented out because location mapping is missing).
 "
 
 	uri <- "doi:10.5281/zenodo.4071827"

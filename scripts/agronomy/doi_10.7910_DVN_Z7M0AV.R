@@ -1,11 +1,10 @@
 # R script for "carob"
-
-
+# license: GPL (>=3)
 
 carob_script <- function(path) {
-  
+
 "The present data is from a long-term trial set at Msekera Research Station in Zambia to monitor and evaluate the long-term effects of conservation agriculture practices on soil quality, soil water dynamics, weeds, pests/diseases, and crop yield. This trial was conducted from 2012 to 2020. The ten treatments including control were:
-  
+
 T1: Control plot 1 (CPM1): traditional farmers practice mouldboard plough on the flat, maize as a sole crop, no residue retention, stubble incorporated into the row for the following season.
 T2: Control plot 2 (CPM2); ridge and furrow system dug by hand, maize as a sole crop, no residue retention, stubble incorporated into the row for the following season
 T3: Basins (BAM), residue retention on the surface, maize as a sole crop
@@ -16,6 +15,11 @@ T7: Direct seeding cowpea (Cowpea-maize rotation) (DS-MC), residue retention on 
 T8:Direct seeding maize (Maize-cowpea rotation) (DS-CM), residue retention on the surface
 T9:Direct seeding soya (Soybean-maize rotation) (DS-MS), residue retention on the surface
 T10: Direct seeding maize (Maize-soybean rotation) (DS-SM), residue retention on the surface"
+
+notes <- "
+	Separated land_prep_method (ploughing, ridge tillage, basins, none) from planting_method (manual, dibbling, direct seeding) and extracted intercrops and crop_rotation from treatment descriptions.
+	Irrigation status, yield moisture, and yield_isfresh are not reported in the dataset.
+"
   
   uri <- "doi:10.7910/DVN/Z7M0AV"
   group <- "agronomy"
@@ -30,7 +34,7 @@ T10: Direct seeding maize (Maize-soybean rotation) (DS-SM), residue retention on
     carob_effort = NA,
     carob_date="2024-01-16",
 	response_vars = "yield",
-	treatment_vars = "land_prep_method"
+	treatment_vars = "land_prep_method;planting_method;intercrops;crop_rotation"
   )
   
   f <- ff[basename(ff) == "AR_ZAM_CIMMYT_Msekera_LT trial_2020.csv"]
@@ -58,38 +62,36 @@ T10: Direct seeding maize (Maize-soybean rotation) (DS-SM), residue retention on
 	d$P_fertilizer <- fert[,1] * .20 / 2.29
 	d$K_fertilizer <- fert[,1] * .10 / 1.2051
   
-	d$fertilizer_type <- "none"
-	d$fertilizer_type[fert[,1] > 0] <- "NPK"
-	d$fertilizer_type[fert[,2] > 0] <- paste0(d$fertilizer_type[fert[,2] > 0], ";urea")
+	d$fertilizer_type <- ifelse(fert[, 1] > 0 & fert[, 2] > 0, "D-compound;urea",
+		ifelse(fert[, 1] > 0, "D-compound",
+		ifelse(fert[, 2] > 0, "urea", "none")))
 
-	d$land_prep_method <- ifelse(d$treatment == "CPM1", "ploughing",
-		ifelse(d$treatment == "CPM2", "ridge tillage",
-		ifelse(d$treatment == "BAM", "basins",
-		ifelse(d$treatment == "DISM", "dibbling", "direct seeding"))))
-
-  d$is_survey <- FALSE
-  d$on_farm <- FALSE
-     
-  d$yield_part <- "grain"
-  
 	d$crop <- tolower(d$crop)
 	d$crop <- gsub("soyabeans", "soybean", d$crop)
 	d$yield <- as.numeric(gsub(",", "", d$yield))
 	d$dmy_total <- as.numeric(gsub(",", "", d$dmy_total))
 
-  
-  # https://www.findlatitudeandlongitude.com/l/Msekera+Chipata+Zambia/5548305/
-  d$latitude <- -13.64451
-  d$longitude <- 32.6447
-  d$geo_from_source <- FALSE
+	d$land_prep_method <- ifelse(d$treatment == "CPM1", "ploughing",
+		ifelse(d$treatment == "CPM2", "ridge tillage",
+		ifelse(d$treatment == "BAM", "basins", "none")))
+	d$planting_method <- ifelse(d$treatment %in% c("CPM1", "CPM2", "BAM"), "manual",
+		ifelse(d$treatment == "DISM", "dibbling", "direct seeding"))
+	d$intercrops <- ifelse(d$treatment == "DS-M/C",
+		ifelse(d$crop == "maize", "cowpea", "maize"), "none")
+	d$crop_rotation <- ifelse(d$treatment == "DS-CM", "maize;cowpea",
+		ifelse(d$treatment == "DS-SM", "maize;soybean", "none"))
 
+	d$is_survey <- FALSE
+	d$on_farm <- FALSE
+	d$yield_part <- ifelse(d$crop == "maize", "grain", "seed")
+
+	# https://www.findlatitudeandlongitude.com/l/Msekera+Chipata+Zambia/5548305/
+	d$latitude <- -13.64451
+	d$longitude <- 32.6447
+	d$geo_from_source <- FALSE
 	d$trial_id <- d$planting_date
-	d$irrigated <- NA
-	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-  carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, notes=notes)
 }
 
 

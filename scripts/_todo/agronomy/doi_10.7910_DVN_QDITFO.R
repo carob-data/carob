@@ -15,15 +15,13 @@ Replication Data for: Leaf emergence, tillering, plant growth, and yield in resp
 The traditional transplanted and flooded rice cropping system is threatened by water shortage and labor cost increase in many Asian countries and is currently evolving toward direct-seeded and water-saving systems. However, yield penalties generally accompany this evolution and ongoing research targets their mitigation. In a previous research, slower plant development rate was observed in aerobic crops, possibly caused by the increased plant density. This possible factor was tested in experiments conducted at IRRI's farm, Los Banos, Philippines, in 2012 and 2013. One elite variety was direct-seeded at three plant distances (6, 10, and 20 cm × 20 cm) and sprinkler-irrigated to keep the soil water potential above−10 kPa. Weekly measurements were made to dissect crop and plant physiological differences. Data from previous experiments on tillering in the greenhouse of four varieties and in fields in aerobic and flooded conditions were added to strengthen the results from the current experiment. The last upper leaves of the main stem appeared faster at higher plant density, thus increase plant density was not the cause for the slower leaf appearance in aerobic than in flooded crops. Plants at higher plant density also had earlier panicle initiation, earlier earing, and 0.8 leaf less than plants at low density. The number of outgrowing tillers was linked to the number of leaves on the main stem by a variety-specific relationship that is independent from plant density and water management. Tiller density was regulated by the cessation of the outgrowth of tillers triggered by the onset of stem elongation at 20-cm plant distance and occurred earlier at shorter distances probably in response to the high root density. Grain yields were significantly higher at higher plant density (6-cm and 10-cm plant distances) and correlated with a higher tiller density. Thus for aerobic crops, seedling density higher than 50 plants per sq meter remains the way to get high yields for the type of variety used in this study.
 "
 
-	notes <- "
+notes <- "
 	Aerobic rice (cv. RC222) plant density RCBD trials at IRRI UZ field (2012DS, 2013DS; 20 cm rows x 6-20 cm spacing, sprinkler-irrigated).
 	Harvest from 5 m2 area (g/m2 x 10 -> kg/ha at 14% MC); 2013DS sowing date (2012-12-11) derived from 2012-12-26 at 15 DAS.
 	Weekly plot biomass means (by DAS) in long; daily UZ weather in wth (GR MJ/m2 x 1000 -> srad kJ/m2); high-density stem_density (to 17M/ha) kept.
 	Georeferenced to IRRI, Los Banos, Laguna (14.1675, 121.2536; geo_from_source = FALSE).
-	MISSING
-	Fertilizer management not documented.
-	NOT PROCESSED
-	C11/UJ/UE files (no harvest yield here; mapped in doi:10.7910/DVN/28202), BG10 greenhouse trial, leaf/sheath/phenology/N detail files, Variable Dictionary.xlsx.
+	Missing: Fertilizer management not documented.
+	Not processed: C11/UJ/UE files (no harvest yield here; mapped in doi:10.7910/DVN/28202), BG10 greenhouse trial, leaf/sheath/phenology/N detail files, Variable Dictionary.xlsx.
 "
 
 	uri <- "doi:10.7910/DVN/QDITFO"
@@ -41,8 +39,7 @@ The traditional transplanted and flooded rice cropping system is threatened by w
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 55,
-		carob_effort = 0
+		carob_completion = 55
 	)
 
 	harv <- function(year) {

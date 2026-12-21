@@ -28,8 +28,7 @@ notes <- "
       carob_effort = NA,
       carob_date="2023-11-10",
 	  response_vars = "yield",
-	  treatment_vars = "N_fertilizer;N_splits",
-	  notes = NA
+	  treatment_vars = "N_fertilizer;N_splits"
    )
    
   ## process file(s)

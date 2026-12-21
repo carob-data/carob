@@ -1,26 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Two wheat blast severity values at ZGS 85 exceed 100% (Rawdata1Y plot 9: 100.44%; Rawdata2Y plot 33: 108.10%); kept as recorded.
-# Exact harvest dates are unrecorded; harvest_date is the harvest year ("2019", "2020", "2021") after March ZGS 85 scoring.
-# Both surface irrigation (3 dates) and daily sprinkler from heading were used; irrigation_method="sprinkler" (single terminag value) with surface dates in irrigation_dates.
-
 ## NEW VARIABLES
 # lodging: visual plot lodging score at 62-65 DAS (%)
 # wb_visual_severity: plot-level visual wheat blast severity (%)
 # wb_disease_index: calculated wheat blast disease index, incidence x severity / 100 (%)
-
-## NOTES
-# Three-season (2018-19 to 2020-21) split-plot wheat cultivar-mixture trial at RARS/BWMRI Jashore, Bangladesh (Krupnik et al. 2024, doi:10.1016/j.cropro.2024.106831).
-# Main plots: fungicide (6 sprays Nativo 75 WG = tebuconazole + trifloxystrobin) vs none; subplots: 10 pure stands/mixtures of BARI Gom 26/30/33 (5 reps, 300 plots).
-# Yield from Kg/ha with matching moisture (col 53 Ave, not col 47 TGW moisture); basal + top-dress fertilizers converted to elemental N, P, K, S, B.
-# Plot-level wheat blast and Bipolaris leaf blight (helminthosporium sativum leaf) across ZGS 75/80/85 are in long with scoring dates.
-
-## NOT PROCESSED
-# Rawdata1Y/2Y/3Y: plant-level spikelet and flag-leaf scores for 30 tagged plants/plot (plot means are in long).
-# Agdata1Y/2Y/3Y: moisture- and lodging-loss-adjusted yields (measured yield, yield_moisture, lodging kept), border inoculation dates, BpLB AUDPC (derivable from dated BpLB in long).
-
 
 carob_script <- function(path) {
 
@@ -28,6 +12,21 @@ carob_script <- function(path) {
 Replication Data for: Mix and manage: Cultivar mixtures can maintain yield under high wheat blast disease pressure
 
 Wheat blast disease, which began in South America, has now spread to Asia and Africa, posing a serious threat to food security. The first outbreak in Bangladesh occurred in 2016, leading to the release of the blast-resistant wheat variety BARI Gom 33. Although seeds for this variety are limited, it remains crucial due to the ongoing threat of the disease. Our research assessed using BARI Gom 33 in mixture with other varieties under high disease pressure. Over three growing seasons, we tested combinations of BARI Gom 26, BARI Gom 30, and BARI Gom 33 to evaluate disease symptoms and crop yield.
+"
+
+issues <- "
+	Two wheat blast severity values at ZGS 85 exceed 100% (Rawdata1Y plot 9: 100.44%; Rawdata2Y plot 33: 108.10%); kept as recorded.
+	Exact harvest dates are unrecorded; harvest_date is the harvest year (\"2019\", \"2020\", \"2021\") after March ZGS 85 scoring.
+	Both surface irrigation (3 dates) and daily sprinkler from heading were used; irrigation_method=\"sprinkler\" (single terminag value) with surface dates in irrigation_dates.
+"
+
+notes <- "
+	Three-season (2018-19 to 2020-21) split-plot wheat cultivar-mixture trial at RARS/BWMRI Jashore, Bangladesh (Krupnik et al. 2024, doi:10.1016/j.cropro.2024.106831).
+	Main plots: fungicide (6 sprays Nativo 75 WG = tebuconazole + trifloxystrobin) vs none; subplots: 10 pure stands/mixtures of BARI Gom 26/30/33 (5 reps, 300 plots).
+	Yield from Kg/ha with matching moisture (col 53 Ave, not col 47 TGW moisture); basal + top-dress fertilizers converted to elemental N, P, K, S, B.
+	Plot-level wheat blast and Bipolaris leaf blight (helminthosporium sativum leaf) across ZGS 75/80/85 are in long with scoring dates.
+	Not processed: Rawdata1Y/2Y/3Y: plant-level spikelet and flag-leaf scores for 30 tagged plants/plot (plot means are in long).
+	Not processed: Agdata1Y/2Y/3Y: moisture- and lodging-loss-adjusted yields (measured yield, yield_moisture, lodging kept), border inoculation dates, BpLB AUDPC (derivable from dated BpLB in long).
 "
 
 	uri <- "hdl:11529/10549179"
@@ -45,8 +44,7 @@ Wheat blast disease, which began in South America, has now spread to Asia and Af
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	f1 <- ff[basename(ff) == "221002 1st, 2nd and 3rd years data of Cultivar Mixture Trial_Jashore.xlsx"]
@@ -208,5 +206,5 @@ Wheat blast disease, which began in South America, has now spread to Asia and Af
 	d$key_id <- NULL
 	long$key_id <- NULL
 
-	carobiner::write_files(path, meta, d, long=long)
+	carobiner::write_files(path, meta, d, long=long, issues = issues, notes = notes)
 }

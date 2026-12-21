@@ -16,21 +16,19 @@ Environmental response and genomic regions correlated with rice root growth and 
 The rapid progress in genotyping of rice must be matched by advances in phenotyping.  A better understanding of the genetic variation in rice for drought response and root  traits as well as practical methods for studying them are needed. In this study, the  OryzaSNP set (a set of 20 diverse genotypes that have been mapped for SNP  markers) was phenotyped in a range of field and container studies to better  characterize the diversity of rice root responses to drought. Of the root traits measured  across more than 20 root experiments, root dry weight showed the most stable  genotypic performance across studies. The environment (E) component had the  strongest effect on yield and root traits. Based on the SNP data, we identified genomic  regions correlated with root dry weight, percent deep roots, maximum root depth, and  grain yield. Two genomic regions were identified as hot spots in which root traits and  grain yield were co-located; on chromosome 1 (39.7 - 40.7 Mb) and on chromosome 8  (20.3-21.9 Mb). Rice root and drought-yield QTL have been previously identified in  these regions. Across experiments, the particular soil type or growth medium used  likely had just as strong of an effect on plant growth as the type of setup and/or  container dimensions. The correlation and co-location of root traits from a range of  study syste ms points to the potential utility of container root study systems to represent  responses in field studies, but the best correlations between field and container studies  were observed when the two setups had some similar properties. Due to the co- location of the identified genomic regions with QTL for a number of previously reported  root and drought traits, these regions are good candidates for detailed characterization  to contribute to understanding rice improvement for response to drought.
 "
 
-	issues <- "
+issues <- "
 	Yield moisture note is truncated in Description (14% not set); 2008DS yields are very low (<1.5 t/ha), verify units.
 	2008DS treatment \"vr\" assumed to be drought stress; TNAU 2010WS has one DFF = 0 (kept as recorded).
 	TNAU row spacing is listed as \"200\" without units (omitted).
 "
 
-	notes <- "
+notes <- "
 	Six OryzaSNP panel (20 genotypes) field trials (Wade et al. 2015): IRRI 2008DS-2010DS (transplanted) and TNAU Paramakudi 2010WS-2011WS (direct-seeded).
 	IRRI yield and straw g/m2 x 10 -> kg/ha; TNAU already kg/ha; multi-depth root traits (RLD, RDW, % laterals) stored in long.
 	Georeferenced to IRRI Los Banos (14.1675, 121.2536) and ARS Paramakudi (9.5469, 78.5906) (geo_from_source = FALSE).
 	TNAU plot_area is 0.8 m2 (below terminag valid_min); TNAU omitted from data_organization (not in terminag).
-	MISSING
-	Fertilizer rates (only \"applied = yes\"), 2009WS rep, 2009DS height/straw, and 2010DS drought harvest dates not reported.
-	NOT PROCESSED
-	Ibadan 2012 (per-plant yield only), Barwale/lysimeter/Aberdeen/Nagoya/container studies, TNAU root/panicle traits, 2009WS canopy temp, SNP files, README.
+	Missing: Fertilizer rates (only \"applied = yes\"), 2009WS rep, 2009DS height/straw, and 2010DS drought harvest dates not reported.
+	Not processed: Ibadan 2012 (per-plant yield only), Barwale/lysimeter/Aberdeen/Nagoya/container studies, TNAU root/panicle traits, 2009WS canopy temp, SNP files, README.
 "
 
 	uri <- "doi:10.7910/DVN/28094"
@@ -48,8 +46,7 @@ The rapid progress in genotyping of rice must be matched by advances in phenotyp
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 52,
-		carob_effort = 0
+		carob_completion = 52
 	)
 
 	obs <- function(name) {

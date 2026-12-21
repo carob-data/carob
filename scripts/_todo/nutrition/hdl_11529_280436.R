@@ -1,28 +1,27 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Grain from the 2015 TAMASA Nigeria nutrient-omission trials. The grain file does not name the crop. It is the maize trial series (hybrid and OPV) described with the companion soil set.
-# The variable sheet says the percentages are soil concentrations. The dataset title and the DATA sheet are grain, with variety and treatment. Values are stored as grain concentrations.
-# Percent N, P, K, Ca, and Mg are converted to mg/g by multiplying by 10. Na, Mn, Fe, Cu, and Zn are ppm, divided by 1000 to mg/g.
-# Latitude and longitude are decimal degrees with a hemisphere letter. Nigeria longitudes in this file are east.
-# Sites are the 95 on-farm trial sites named in the dataset description.
-
-## ISSUES
-# Grain concentrations below the vocabulary minimum are left as calculated. The variable sheet text still says soil.
-# write_files: missing variables: yield, yield_moisture, irrigated, K_fertilizer, N_fertilizer, P_fertilizer, planting_date, harvest_date. out of bounds: grain_N (3.892, 20.588), grain_P (0.528, 4.631), grain_K (0.694, 7.293), grain_Ca (0.403, 5.422), grain_Mg (0.131, 1.928), grain_Na (0.001, 0.086), grain_Mn (0.001, 0.047), grain_Fe (0.008, 0.463), grain_Cu (0, 0.009), grain_Zn (0.002, 0.073).
-
-## NOT PROCESSED
-# DATA HISTORY.
-# The variable sheet's summary statistics.
-
-
 carob_script <- function(path) {
 
 "
 TAMASA Nigeria. Nutrient omission trials (NOT) grain nutrient analysis, 2015
 
 This dataset consists of Result of Grain Analysis for the 95 on-farm field trial sites x 2 varieties (Hybrid and OPV) x 6 treatments (Control, PK, NK, NP, NPK, NPK+S+Ca+Mg+Zn+B).
+"
+
+issues <- "
+	Grain concentrations below the vocabulary minimum are left as calculated. The variable sheet text still says soil.
+	write_files: missing variables: yield, yield_moisture, irrigated, K_fertilizer, N_fertilizer, P_fertilizer, planting_date, harvest_date. out of bounds: grain_N (3.892, 20.588), grain_P (0.528, 4.631), grain_K (0.694, 7.293), grain_Ca (0.403, 5.422), grain_Mg (0.131, 1.928), grain_Na (0.001, 0.086), grain_Mn (0.001, 0.047), grain_Fe (0.008, 0.463), grain_Cu (0, 0.009), grain_Zn (0.002, 0.073).
+"
+
+notes <- "
+	Grain from the 2015 TAMASA Nigeria nutrient-omission trials. The grain file does not name the crop. It is the maize trial series (hybrid and OPV) described with the companion soil set.
+	The variable sheet says the percentages are soil concentrations. The dataset title and the DATA sheet are grain, with variety and treatment. Values are stored as grain concentrations.
+	Percent N, P, K, Ca, and Mg are converted to mg/g by multiplying by 10. Na, Mn, Fe, Cu, and Zn are ppm, divided by 1000 to mg/g.
+	Latitude and longitude are decimal degrees with a hemisphere letter. Nigeria longitudes in this file are east.
+	Sites are the 95 on-farm trial sites named in the dataset description.
+	Not processed: DATA HISTORY.
+	Not processed: The variable sheet's summary statistics.
 "
 
 	uri <- "hdl:11529/280436"
@@ -40,8 +39,7 @@ This dataset consists of Result of Grain Analysis for the 95 on-farm field trial
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Cursor Grok 4.7",
-		carob_completion = 70,
-		carob_effort = 0
+		carob_completion = 70
 	)
 
 	f <- ff[basename(ff) == "NG_NOT_GRAIN_2015 (2).xlsx"]
@@ -101,5 +99,5 @@ This dataset consists of Result of Grain Analysis for the 95 on-farm field trial
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 	d$geo_from_source <- TRUE
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

@@ -1,30 +1,29 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Baseline of the native-potato EPCP study in Chimborazo, Ecuador, 2009. Country, province, canton, parish, and community are columns. The crop is potato.
-# One province value is stored as Chimboraazo. That is Chimborazo.
-# Interview dates are day-month-year (FecApl).
-
-## ISSUES
-# One canton value is the word Canton.
-# No latitude or longitude. The dictionary names sex but does not give the codes, so sex is not mapped.
-# missing variables: latitude, longitude
-
-## NOT PROCESSED
-# Names, the member roster, and the sex, occupation, and education codes.
-# Plot tenure, irrigation codes, crop names, production, and area. Area is recorded in cuadras and solares as well as hectares, in a wide block of up to eight plots.
-# Livestock counts, costs, and the remaining opinion questions.
-# Dictionary, the Word questionnaire, and the Word report.
-# 02_Data dictionary_Caso Papa Nativa - EPCP - ECUADOR.xlsx: documentation or a codebook, not an observation table.
-
-
 carob_script <- function(path) {
 
 "
 Dataset for: Metodología del Enfoque Participativo de Cadenas Productivas (EPCP) en Ecuador: Caso Papas Nativas, 2009.
 
 El presente estudio de base de la metodología del Enfoque Participativo de Cadenas Productivas (EPCP) es implementada por la Fundación Marco en el cultivo de papa nativa. El ámbito de la intervención fue ejecutado en Ecuador, en las comunidades de El Belén, Labranza y San Isidro en la parroquia Sicalpa, cantón Colta, provincia de Chimborazo. La población objetivo fueron los productores que conforman las tres comunidades El Belén (17), Labranza (36) y San Isidro (36) y como grupo control otra comunidad Culluctus (50) que no forma parte del proyecto del EPCP. El objetivo del presente estudio es describir e ilustrar la situación inicial de la población objetivo involucrado en la implementación de la metodología “Enfoque Productivo de Cadenas Productivas” que se viene implementando en diferentes Comunidades productores de papa nativa en el Ecuador.
+"
+
+issues <- "
+	One canton value is the word Canton.
+	No latitude or longitude. The dictionary names sex but does not give the codes, so sex is not mapped.
+	missing variables: latitude, longitude
+"
+
+notes <- "
+	Baseline of the native-potato EPCP study in Chimborazo, Ecuador, 2009. Country, province, canton, parish, and community are columns. The crop is potato.
+	One province value is stored as Chimboraazo. That is Chimborazo.
+	Interview dates are day-month-year (FecApl).
+	Not processed: Names, the member roster, and the sex, occupation, and education codes.
+	Not processed: Plot tenure, irrigation codes, crop names, production, and area. Area is recorded in cuadras and solares as well as hectares, in a wide block of up to eight plots.
+	Not processed: Livestock counts, costs, and the remaining opinion questions.
+	Not processed: Dictionary, the Word questionnaire, and the Word report.
+	Not processed: 02_Data dictionary_Caso Papa Nativa - EPCP - ECUADOR.xlsx: documentation or a codebook, not an observation table.
 "
 
 	uri <- "doi:10.21223/P3/K0Z7CO"
@@ -37,12 +36,10 @@ El presente estudio de base de la metodología del Enfoque Participativo de Cade
 		project = NA,
 		design = NA,
 		data_type = "survey",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 20,
-		carob_effort = 0
+		carob_completion = 20
 	)
 
 	f <- ff[basename(ff) == "01_DataBase Caso Papa Nativa - EPCP Ecuador.xlsx"]
@@ -80,5 +77,5 @@ El presente estudio de base de la metodología del Enfoque Participativo de Cade
 	d$latitude[na_g] <- -1.6636
 	d$longitude[na_g] <- -78.6546
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

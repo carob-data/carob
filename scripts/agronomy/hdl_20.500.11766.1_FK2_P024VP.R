@@ -4,7 +4,7 @@
 ## NEW VARIABLES
 # head_length: head length, cm.
 # head_weight: head weight, g.
-# tillers_per_plant_: tillers per plant at harvest.
+# tillers_per_plant: tillers per plant at harvest.
 
 carob_script <- function(path) {
 
@@ -15,7 +15,7 @@ Effect of ridging and tie-ridging time on the yield performance of sorghum at Gu
 issues <- "
 	Grain yield is not adjusted for moisture. No moisture value is given.
 	No coordinates in decimal degrees, and on-farm is not stated.
-	write_files: , on_farm, yield_moisture, latitude, longitude, irrigated, K_fertilizer, N_fertilizer, P_fertilizer. unknown variables: stover_yield_kg_ha_, head_length_cm_, head_weight_g_, tillers_per_plant_.
+	write_files: , on_farm, yield_moisture, latitude, longitude, irrigated, K_fertilizer, N_fertilizer, P_fertilizer. unknown variables: stover_yield_kg_ha, head_length_cm, head_weight_g, tillers_per_plant.
 "
 
 notes <- "
@@ -25,11 +25,10 @@ notes <- "
 	Latitude_Location 346012 and Longitude_Location 1373577 are a projected grid. The dictionary says the coordinate reference system is unknown, so they are not stored as latitude and longitude.
 	Stover is ton/ha and is not labeled fresh or dry, so it is not dmy_residue or fwy_residue.
 
-	NOT PROCESSED
-	Stand count is plants per field, and the field area is not given.
-	DataDictionary_ElementDescription.csv: documentation or a codebook, not an observation table.
-	DataDictionary_Introduction.csv: documentation or a codebook, not an observation table.
-	DataDictionary_UniqueIdentifier.csv: documentation or a codebook, not an observation table.
+	Not processed: Stand count is plants per field, and the field area is not given.
+	Not processed: DataDictionary_ElementDescription.csv: documentation or a codebook, not an observation table.
+	Not processed: DataDictionary_Introduction.csv: documentation or a codebook, not an observation table.
+	Not processed: DataDictionary_UniqueIdentifier.csv: documentation or a codebook, not an observation table.
 "
 
 	uri <- "hdl:20.500.11766.1/FK2/P024VP"

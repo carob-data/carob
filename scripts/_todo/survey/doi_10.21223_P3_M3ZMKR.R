@@ -1,51 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Mama SASHA cross-sectional endline, March to May 2014. Household id, district, village, elevation, and interview date are in MAMA_SASHA_end_pg1_hh_id.dta.
-# The description says Bungoma and Busia, Kenya. The title does not name a country, geographic coverage is empty, and there is no country column, so country is not set.
-# Elevation codes -8 and -9 are the missing codes used in this file (the same codes are used for unused callback dates). They are set to missing.
-# a06b is intervention or control.
-
-## ISSUES
-# Country is not set. The title does not name a country, geographic coverage is empty, and there is no country column.
-# No latitude or longitude. The file asks whether GPS was taken at the census and stores elevation, not coordinates.
-# District names were not checked against GADM.
-# missing variables: country, latitude, longitude
-# unknown variables: survey_group_
-
 ## NEW VARIABLES
 # survey_group_: intervention or control household, from a06b
-
-## NOT PROCESSED
-# Phone numbers and the other interview-time fields.
-# Division, location, and sublocation names.
-# The other modules: adult and child demography, diet, food security, nutrition, attitudes, crop production, sweetpotato sales and practice, seed system, project exposure, assets, housing, and anthropometry.
-# haconver.dta, sp_conv.dta, the questionnaire workbook, and the Stata dictionary.
-# MAMA SASHA _end_questionnaire.xlsx: design, layout, or protocol sheet, not plot or survey records.
-# MAMA SASHA end_data_dictionary.do: documentation or a codebook, not an observation table.
-# MAMA_SASHA-end_pg17_seedsystem_02.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# MAMA_SASHA_end_pg10_parity_woman.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# MAMA_SASHA_end_pg11_consumption_VitA.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# MAMA_SASHA_end_pg12_crop_production.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# MAMA_SASHA_end_pg13_sp_sales_01.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# MAMA_SASHA_end_pg13_sp_sales_02.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# MAMA_SASHA_end_pg15_project_exposure.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# MAMA_SASHA_end_pg17_seedsystem_01.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# MAMA_SASHA_end_pg18_SP_practise_01.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# MAMA_SASHA_end_pg2_adult_demog.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# MAMA_SASHA_end_pg20_sp_practice_02.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# MAMA_SASHA_end_pg21_assets.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# MAMA_SASHA_end_pg22_housing.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# MAMA_SASHA_end_pg23_anthropometry.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# MAMA_SASHA_end_pg3A_child_demog.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# MAMA_SASHA_end_pg3B_refchild.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# MAMA_SASHA_end_pg4_dietdiversity.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# MAMA_SASHA_end_pg5_food_security.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# MAMA_SASHA_end_pg6_nutrition.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# MAMA_SASHA_end_pg8_attitudes.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-# MAMA_SASHA_end_pg9_health_nutrition.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-
 
 carob_script <- function(path) {
 
@@ -80,6 +37,48 @@ Sample size:  The sample size calculation was made to allow for comparison of pr
 The survey included interview modules for household characteristics, household food security and dietary diversity, nutrition and health knowledge, attitudes and practices, agriculture and project exposure and uptake.  In addition, weight and height were collected for both children and their mothers.  Dried blood spot samples were obtained from the children to determine levels of retinol binding protein (an indicator of vitamin A status) and degree of inflammation (C-Reactive protein).
 "
 
+issues <- "
+	Country is not set. The title does not name a country, geographic coverage is empty, and there is no country column.
+	No latitude or longitude. The file asks whether GPS was taken at the census and stores elevation, not coordinates.
+	District names were not checked against GADM.
+	missing variables: country, latitude, longitude
+	unknown variables: survey_group_
+"
+
+notes <- "
+	Mama SASHA cross-sectional endline, March to May 2014. Household id, district, village, elevation, and interview date are in MAMA_SASHA_end_pg1_hh_id.dta.
+	The description says Bungoma and Busia, Kenya. The title does not name a country, geographic coverage is empty, and there is no country column, so country is not set.
+	Elevation codes -8 and -9 are the missing codes used in this file (the same codes are used for unused callback dates). They are set to missing.
+	a06b is intervention or control.
+	Not processed: Phone numbers and the other interview-time fields.
+	Not processed: Division, location, and sublocation names.
+	Not processed: The other modules: adult and child demography, diet, food security, nutrition, attitudes, crop production, sweetpotato sales and practice, seed system, project exposure, assets, housing, and anthropometry.
+	Not processed: haconver.dta, sp_conv.dta, the questionnaire workbook, and the Stata dictionary.
+	Not processed: MAMA SASHA _end_questionnaire.xlsx: design, layout, or protocol sheet, not plot or survey records.
+	Not processed: MAMA SASHA end_data_dictionary.do: documentation or a codebook, not an observation table.
+	Not processed: MAMA_SASHA-end_pg17_seedsystem_02.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: MAMA_SASHA_end_pg10_parity_woman.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: MAMA_SASHA_end_pg11_consumption_VitA.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: MAMA_SASHA_end_pg12_crop_production.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: MAMA_SASHA_end_pg13_sp_sales_01.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: MAMA_SASHA_end_pg13_sp_sales_02.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: MAMA_SASHA_end_pg15_project_exposure.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: MAMA_SASHA_end_pg17_seedsystem_01.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: MAMA_SASHA_end_pg18_SP_practise_01.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: MAMA_SASHA_end_pg2_adult_demog.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: MAMA_SASHA_end_pg20_sp_practice_02.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: MAMA_SASHA_end_pg21_assets.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: MAMA_SASHA_end_pg22_housing.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: MAMA_SASHA_end_pg23_anthropometry.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: MAMA_SASHA_end_pg3A_child_demog.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: MAMA_SASHA_end_pg3B_refchild.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: MAMA_SASHA_end_pg4_dietdiversity.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: MAMA_SASHA_end_pg5_food_security.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: MAMA_SASHA_end_pg6_nutrition.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: MAMA_SASHA_end_pg8_attitudes.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	Not processed: MAMA_SASHA_end_pg9_health_nutrition.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+"
+
 	uri <- "doi:10.21223/P3/M3ZMKR"
 	group <- "survey"
 	ff <- carobiner::get_data(uri, path, group)
@@ -90,12 +89,10 @@ The survey included interview modules for household characteristics, household f
 		project = NA,
 		design = "quasi-experimental",
 		data_type = "survey",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 8,
-		carob_effort = 0
+		carob_completion = 8
 	)
 
 	f <- ff[basename(ff) == "MAMA_SASHA_end_pg1_hh_id.dta"]
@@ -127,5 +124,5 @@ The survey included interview modules for household characteristics, household f
 		geo_from_source = FALSE
 	)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

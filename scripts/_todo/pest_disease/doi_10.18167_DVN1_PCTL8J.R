@@ -1,11 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# NPK grade unstated (200 kg/ha + 50 kg/ha urea); elemental N/P/K omitted.
-# Plot numbers differ across sheets; linked by Station|Year|Block|Treatment.
-# No coordinates in source; IER Farako/Finkolo approx. (geo_uncertainty = 5000 m).
-
 ## NEW VARIABLES
 # topping_rate: percentage of cotton plants topped manually (%)
 # yellow_cotton: percentage of harvested cotton classified as yellow (%)
@@ -18,24 +13,27 @@
 ## NEW VALUES
 # pest_species: Helicoverpa armigera, Diparopsis watersi, Earias
 
-## MISSING
-# yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer,
-# planting_date, harvest_date.
-
-## NOTES
-# Four on-station RCBD trials (6 treatments x 6 blocks) at Farako (2011, 2012,
-# 2014) and Finkolo (2012), Sikasso, Mali. Related: Renou et al. 2011.
-# d = plot yield/yellow cotton; long = dated bollworm and shedding counts.
-
-## NOT PROCESSED
-# Per-spray insecticide rates (g/ha) from ExperimentalDesign_ToppingCotton.docx.
-
 carob_script <- function(path) {
 
 "
 Données brutes sur l'effet du taux d'ecimage de cotonniers sur les populations de chenilles de la capsule
 
 The aim of the experiment was to study the effect of different pest control strategies (most of them involving plant topping) on the population of cotton bollworms, Helicoverpa armigera, Diparopsis watersi and Earias spp, in Mali. The impact of these pest control practices on the percentage of yellow cotton and cotton yield was also assessed.
+"
+
+issues <- "
+	NPK grade unstated (200 kg/ha + 50 kg/ha urea); elemental N/P/K omitted.
+	Plot numbers differ across sheets; linked by Station|Year|Block|Treatment.
+	No coordinates in source; IER Farako/Finkolo approx. (geo_uncertainty = 5000 m).
+"
+
+notes <- "
+	Missing: yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer,
+	Missing: planting_date, harvest_date.
+	Four on-station RCBD trials (6 treatments x 6 blocks) at Farako (2011, 2012,
+	2014) and Finkolo (2012), Sikasso, Mali. Related: Renou et al. 2011.
+	d = plot yield/yellow cotton; long = dated bollworm and shedding counts.
+	Not processed: Per-spray insecticide rates (g/ha) from ExperimentalDesign_ToppingCotton.docx.
 "
 
 	uri <- "doi:10.18167/DVN1/PCTL8J"
@@ -50,12 +48,10 @@ The aim of the experiment was to study the effect of different pest control stra
 		data_type = "experiment",
 		treatment_vars = "topping_rate;insecticide_used",
 		response_vars = "yield;yellow_cotton;pest_incidence",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "RawData_ToppingCotton.xlsx"]
@@ -141,5 +137,5 @@ The aim of the experiment was to study the effect of different pest control stra
 
 	long <- carobiner::bindr(long_pests, long_shed)
 
-	carobiner::write_files(path, meta, d, long = long)
+	carobiner::write_files(path, meta, d, long = long, issues = issues, notes = notes)
 }

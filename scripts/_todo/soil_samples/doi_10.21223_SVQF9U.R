@@ -1,37 +1,35 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# CIP compilation of soil characterization records across Peru (1989-2012, 1753 rows).
-# Dictionary: EC is dS/m; CaCO3, OM, sand, silt ("Lime"), clay, and total N are %; P is modified Olsen (ppm); K is NH4OAc (ppm or kg/ha, never overlapping); CEC and exchangeable cations are meq/100g (NH4OAc pH 7); Fe, Cu, Zn are DTPA (ppm); B is hot-water curcumin (ppm).
-# CaCO3 (%) -> g/kg (* 10); Total N (%) -> mg/kg (* 10000); Extractable K (kg/ha) -> mg/kg (/ 1.1).
-# Workbook is read with col_types = "text" so sparse micronutrient columns (Fe, Cu, Zn, B, non-NA after row 1000) are not coerced to logical.
-# Latitude and longitude are decimal degrees (dictionary mislabels unit as sexagesimal). Altitude -9999 is recoded to NA.
-# 10 Peru rows missing GPS are filled with province centroids (geo_from_source = FALSE, geo_uncertainty = 25000 m); 6 rows with Soil texture = "Organic soil" are moved to soil_type.
-
-## ISSUES
-# pH method is not identified per row, so soil_pH may mix water and KCl suspensions.
-# 6 rows have Country = "Peru" and Adm1 = "Paraguay" with no GPS; coordinates left NA for human review.
-# Extreme soil_pH, soil_EC, soil_SOM, soil_P, and soil_BS values outside terminag bounds are kept as reported.
-
-## MISSING
-# on_farm: compilation mixes CIP La Molina station fields and external/farmer fields without a uniform flag.
-# depth_top, depth_bottom: sampling depth is not reported in the workbook.
-
-## NOT PROCESSED
-# Date of submittion, Date of reporting, Sheet Reception, Researcher, Laboratory code: lab administration fields.
-# Type of Analysis: nearly all rows are "Soil characterization".
-# Field, Sampling area, Observation: free text notes (some rows mark "Coordenada centroide").
-# Total Cations, Total Bases: sums of already-mapped exchangeable cations.
-# Soluble Magnesium: completely empty column.
-# data_dictionary.xlsx: codebook, not an observation table.
-
 carob_script <- function(path) {
 
 "
 Dataset for: Soil Analysis Compilation Dataset
 
 Soil characterization of diverse localities from Peru (1989-2012) with the following variables collected: soil pH, electrical conductivity, calcium carbonate, organic matter, extractable phosporus, extractable potassium (kg/ha), sand, lime, clay, soil texture, cation exchange capacity, exchangable calcium, exchangable magnesium, exchangable potassium, exchangable sodium, exchangable aluminium + hidrogenum, total nitrogen and altitude.
+"
+
+issues <- "
+	pH method is not identified per row, so soil_pH may mix water and KCl suspensions.
+	6 rows have Country = \"Peru\" and Adm1 = \"Paraguay\" with no GPS; coordinates left NA for human review.
+	Extreme soil_pH, soil_EC, soil_SOM, soil_P, and soil_BS values outside terminag bounds are kept as reported.
+"
+
+notes <- "
+	CIP compilation of soil characterization records across Peru (1989-2012, 1753 rows).
+	Dictionary: EC is dS/m; CaCO3, OM, sand, silt (\"Lime\"), clay, and total N are %; P is modified Olsen (ppm); K is NH4OAc (ppm or kg/ha, never overlapping); CEC and exchangeable cations are meq/100g (NH4OAc pH 7); Fe, Cu, Zn are DTPA (ppm); B is hot-water curcumin (ppm).
+	CaCO3 (%) -> g/kg (* 10); Total N (%) -> mg/kg (* 10000); Extractable K (kg/ha) -> mg/kg (/ 1.1).
+	Workbook is read with col_types = \"text\" so sparse micronutrient columns (Fe, Cu, Zn, B, non-NA after row 1000) are not coerced to logical.
+	Latitude and longitude are decimal degrees (dictionary mislabels unit as sexagesimal). Altitude -9999 is recoded to NA.
+	10 Peru rows missing GPS are filled with province centroids (geo_from_source = FALSE, geo_uncertainty = 25000 m); 6 rows with Soil texture = \"Organic soil\" are moved to soil_type.
+	Missing: on_farm: compilation mixes CIP La Molina station fields and external/farmer fields without a uniform flag.
+	Missing: depth_top, depth_bottom: sampling depth is not reported in the workbook.
+	Not processed: Date of submittion, Date of reporting, Sheet Reception, Researcher, Laboratory code: lab administration fields.
+	Not processed: Type of Analysis: nearly all rows are \"Soil characterization\".
+	Not processed: Field, Sampling area, Observation: free text notes (some rows mark \"Coordenada centroide\").
+	Not processed: Total Cations, Total Bases: sums of already-mapped exchangeable cations.
+	Not processed: Soluble Magnesium: completely empty column.
+	Not processed: data_dictionary.xlsx: codebook, not an observation table.
 "
 
 	uri <- "doi:10.21223/SVQF9U"
@@ -46,12 +44,10 @@ Soil characterization of diverse localities from Peru (1989-2012) with the follo
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = NA,
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f <- ff[basename(ff) == "01_soil_data.xlsx"]
@@ -135,5 +131,5 @@ Soil characterization of diverse localities from Peru (1989-2012) with the follo
 	d$geo_from_source[fill] <- FALSE
 	d$geo_uncertainty[fill] <- 25000
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

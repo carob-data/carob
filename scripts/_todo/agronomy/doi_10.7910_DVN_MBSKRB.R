@@ -25,20 +25,18 @@ water use related traits, flowering time and root system architecture in the fie
 (lysimeters in a greenhouse, and gel imaging platform in a growth chamber).
 "
 
-	issues <- "
+issues <- "
 	Root variable units are unstated in raw Excel (RLD assumed cm/cm3, Fine_* assumed %, Length assumed cm/core); verify.
 	One plot has SDW = 9575 g/m2 (likely raw-data typo); kept as recorded.
 "
 
-	notes <- "
+notes <- "
 	Moroberekan x Swarna qDTY3.2 rice trials (7 seasons, 2013DS-2015DS) at IRRI (Grondin et al. 2018, doi:10.1186/s12284-018-0234-1).
 	GY kg/ha (14% MC); SDW g/m2 x 10 -> dmy_residue kg/ha; Tiller (mean of 3 plants/plot) -> tiller_number; depth-layer roots in long.
 	Management and coordinates (14 11'N, 121 15'E; geo_from_source = TRUE) from paper: 40-40-40 N-P2O5-K2O basal + 40 kg N/ha AS (45.7 kg S/ha).
 	Dry-season planting_date uses season year (sowing may fall in Dec of previous year); Duke University omitted from data_organization (not in terminag).
-	MISSING
-	Exact sowing/transplanting/harvest dates and canopy temperature measurement dates not reported.
-	NOT PROCESSED
-	Derived sheets (\"HI\", \"%_Shoot_Reduc\", \"%_Tiller_Reduc\"); greenhouse lysimeter and growth-chamber data not included in dataset.
+	Missing: Exact sowing/transplanting/harvest dates and canopy temperature measurement dates not reported.
+	Not processed: Derived sheets (\"HI\", \"%_Shoot_Reduc\", \"%_Tiller_Reduc\"); greenhouse lysimeter and growth-chamber data not included in dataset.
 "
 
 	uri <- "doi:10.7910/DVN/MBSKRB"
@@ -56,8 +54,7 @@ water use related traits, flowering time and root system architecture in the fie
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 82,
-		carob_effort = 0
+		carob_completion = 82
 	)
 
 	f <- ff[basename(ff) == "MoroxSwarna_RawData_All.xlsx"]

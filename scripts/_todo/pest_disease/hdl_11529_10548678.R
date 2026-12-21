@@ -1,28 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Protocol BV101-17-C-Bean.docx lists 10 treatments (incl. 3 Pivot doses and Basagran), but yield workbook only has treatments 1-7 (14 plots).
-# Exact planting date unreported; planting_date="2017" (harvest 2017-09-18, maturity 94-97 DAE imply mid-June emergence).
-# Herbicide doses in the protocol are product rates (g or mL/ha), not kg a.i./ha; kept in herbicide_product_dose.
-# Repository abstract says "recommendations to maize farmers" but title, protocol, and data are for common bean.
-
 ## NEW VARIABLES
 # flowering_dae: days from emergence to flowering (days)
 # maturity_dae: days from emergence to maturity (days)
 # grain_test_weight: hectoliter test weight (kg/hL)
 # herbicide_product_dose: commercial herbicide product dose (g or mL product/ha)
-
-## NOTES
-# Herbicide efficacy trial in rainfed common bean (cv. Pinto Saltillo) at CIMMYT El Batan (Lote J9), Mexico, 2017 (protocol BV101-17-C-Bean.docx).
-# RCBD with 2 replicates on narrow permanent beds (0.75 m); 25 kg N/ha urea, 40 kg P2O5/ha TSP, 1 kg/ha borax (~0.12 kg B/ha); 50 kg/ha seed (150,000 seeds/ha).
-# Coordinates estimated for CIMMYT El Batan research station (Texcoco, Mexico).
-# No weed-count or weed-biomass workbooks are bundled with this dataset (unlike the maize/wheat companion trials).
-
-## NOT PROCESSED
-# DAT-BV107-17-Yield_Bean.xlsx (Calculations): Grains/m2, DaysGrain, GrainRateA, GrainRateB, KernelRate (derived yield-component and grain-filling rates).
-# Protocol treatments 8-10 (Pivot 400, Pivot 300, Basagran): absent from the yield workbook.
-
 
 carob_script <- function(path) {
 
@@ -30,6 +13,22 @@ carob_script <- function(path) {
 Evaluation of herbicides for weed control in beans in El Batán, México (2017)
 
 Effectiveness of 10 herbicides were compared during 2017 in El Batán, México. The results will be used to make recommendations to maize farmers for weed control.
+"
+
+issues <- "
+	Protocol BV101-17-C-Bean.docx lists 10 treatments (incl. 3 Pivot doses and Basagran), but yield workbook only has treatments 1-7 (14 plots).
+	Exact planting date unreported; planting_date=\"2017\" (harvest 2017-09-18, maturity 94-97 DAE imply mid-June emergence).
+	Herbicide doses in the protocol are product rates (g or mL/ha), not kg a.i./ha; kept in herbicide_product_dose.
+	Repository abstract says \"recommendations to maize farmers\" but title, protocol, and data are for common bean.
+"
+
+notes <- "
+	Herbicide efficacy trial in rainfed common bean (cv. Pinto Saltillo) at CIMMYT El Batan (Lote J9), Mexico, 2017 (protocol BV101-17-C-Bean.docx).
+	RCBD with 2 replicates on narrow permanent beds (0.75 m); 25 kg N/ha urea, 40 kg P2O5/ha TSP, 1 kg/ha borax (~0.12 kg B/ha); 50 kg/ha seed (150,000 seeds/ha).
+	Coordinates estimated for CIMMYT El Batan research station (Texcoco, Mexico).
+	No weed-count or weed-biomass workbooks are bundled with this dataset (unlike the maize/wheat companion trials).
+	Not processed: DAT-BV107-17-Yield_Bean.xlsx (Calculations): Grains/m2, DaysGrain, GrainRateA, GrainRateB, KernelRate (derived yield-component and grain-filling rates).
+	Not processed: Protocol treatments 8-10 (Pivot 400, Pivot 300, Basagran): absent from the yield workbook.
 "
 
 	uri <- "hdl:11529/10548678"
@@ -47,8 +46,7 @@ Effectiveness of 10 herbicides were compared during 2017 in El Batán, México. 
 		carob_contributor = NA,
 		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	f1 <- ff[basename(ff) == "DAT-BV107-17-Yield_Bean.xlsx"]
@@ -125,5 +123,5 @@ Effectiveness of 10 herbicides were compared during 2017 in El Batán, México. 
 	d$trt <- NULL
 	d$record_id <- as.integer(seq_len(nrow(d)))
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

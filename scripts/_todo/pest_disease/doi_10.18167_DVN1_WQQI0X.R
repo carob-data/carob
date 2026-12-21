@@ -1,12 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Exact farm/station coordinates absent; La Mare station used (author should refine).
-# Leaf-scald variable docx copies gumming wording; mapped to disease = leaf scald.
-# Gumming/leaf-scald observation years absent from CSVs; smut has cropping season.
-# Leaf damage and stalk damage are on-farm PTC; disease screens are on-station.
-
 ## NEW VARIABLES
 # trap_crop: perimeter trap crop treatment ("none" or "erianthus")
 # cropping_season: multi-year sugarcane cropping season (e.g. "2014/2015")
@@ -25,20 +19,26 @@
 # pest_species: Chilo sacchariphagus
 # disease: gumming, leaf scald
 
-## MISSING
-# yield, yield_moisture, yield_part, irrigated, N_fertilizer, P_fertilizer,
-# K_fertilizer, planting_date, harvest_date.
-
-## NOTES
-# Nibouche et al. 2019 (Crop Protection 124: 104877), Réunion. Stalk-level and
-# repeated disease assessments are in long; plot-level summaries in d.
-
 carob_script <- function(path) {
 
 "
 Raw data for Nibouche et al. 2019 Crop Protection Erianthus arundinaceus as a trap crop for the sugarcane stem borer Chilo sacchariphagus: field validation and disease risk assessment
 
 The aim of this study was to determine the efficiency of using Erianthus arundinaceus as a trap crop to control Chilo sacchariphagus in sugarcane in commercial field conditions and to assess the susceptibility of Erianthus arundinaceus to three major sugarcane diseases: smut, leaf-scald and gumming. The raw data presented here were collected in Reunion (1) in a three-year field trial and (2) in three on-station trials.
+"
+
+issues <- "
+	Exact farm/station coordinates absent; La Mare station used (author should refine).
+	Leaf-scald variable docx copies gumming wording; mapped to disease = leaf scald.
+	Gumming/leaf-scald observation years absent from CSVs; smut has cropping season.
+	Leaf damage and stalk damage are on-farm PTC; disease screens are on-station.
+"
+
+notes <- "
+	Missing: yield, yield_moisture, yield_part, irrigated, N_fertilizer, P_fertilizer,
+	Missing: K_fertilizer, planting_date, harvest_date.
+	Nibouche et al. 2019 (Crop Protection 124: 104877), Réunion. Stalk-level and
+	repeated disease assessments are in long; plot-level summaries in d.
 "
 
 	uri <- "doi:10.18167/DVN1/WQQI0X"
@@ -56,8 +56,7 @@ The aim of this study was to determine the efficiency of using Erianthus arundin
 		carob_LLM = "Gemini 4 Neon",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	parse_date <- function(x) {
@@ -216,5 +215,5 @@ The aim of this study was to determine the efficiency of using Erianthus arundin
 	d$geo_from_source <- FALSE
 	d$is_survey <- FALSE
 
-	carobiner::write_files(path, meta, d, long = long)
+	carobiner::write_files(path, meta, d, long = long, issues = issues, notes = notes)
 }

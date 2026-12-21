@@ -1,35 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# Household size is the sum of male, female and child counts in Demog.
-# IRRI/NAFRI benchmark survey (2002) of upland rice farmers in Pak Ou district, Louangphrabang, Laos: 8 villages, farmers grouped by well-being (well-off, average, poor).
-# Farmers are numbered within village; hhid = village-farmer.
-# Upland land use ("Landuse-Upland"): crops grown per year (1999-2002) and parcel, with crop area (Areapro = parcel area x crop area %), seed amount and production (kg, mostly only for recent years). yield = Prod / Areapro (kg/ha).
-# Lowland land use ("Landuse-Lowland"): rice in wet/dry season 2001, area (ha) and production (kg); irrigation status from "Landhold-Lowland".
-# Year is used as planting_date (upland rice is grown in the wet season of that year).
-
-## ISSUES
-# No coordinates; georeference villages Hatzoa, Houaylueng, Pakcheak, Latthahea, Houaytham, Houaykha, Houaythoum and Mokmueng (Pak Ou district, Louangphrabang).
-# Production is only available for 2001 (193 of 764 records); 1999, 2000 and 2002 records have NA yield (Yieldnew = 0 for those; not used).
-# Crop code 30 "Large ground" is unclear (large gourd?); kept as "large ground".
-# write_files: unknown variables (NEW VARIABLES below), invalid crops "job's tears", "large ground", "paper mulberry"; NA yield.
-# Upland crop codes include text entries "Fallow", "improfallow", "improve fallow", "Improffalow crop"; mapped to "none" with fallow_ = "fallow" or "improved fallow".
-# Parcel numbers in Landuse-Upland are decimals like 4.1 (parcel 4, sub-plot 1?); kept as plot_id.
-# Seed amounts in "trees" (perennials) not mapped to seed_rate.
-# No fertilizer or other input quantities by plot (Cost-Crops has only total cash costs per household); not processed.
-# Not processed: demography, upland/lowland landholding details, garden, plantation, other resources, livestock, livelihood matrix, changes, food security, costs, use of products, income, credit.
-# Remarks fields in Lao script are in a legacy font encoding and unreadable.
-
 ## NEW VARIABLES
 # wellbeing_: household well-being class (well-off, average, poor)
 # land_type_: upland or lowland
 # fallow_: fallow or improved fallow (for crop = "none")
-
-
-
-## NOT PROCESSED
-# Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Study report: Benchmark survey of upland rice farmers in Pak Ou district, Luang Prabang, Laos. Observation records are missing from d until this file is standardized.
 
 carob_script <- function(path) {
 
@@ -37,6 +12,29 @@ carob_script <- function(path) {
 Benchmark survey of upland rice farmers in Pak Ou district, Luang Prabang, Laos
 
 The Integrated Upland Agriculture and Forestry Research Project (IUARP) is a multidisciplinary research project implemented by NAFRI. IUARP is designed to support the upland agricultural development strategy of the government of Laos. The major components of the strategy are to improve food security, alleviate poverty, and stabilize the environment. The project aims to collect farm-level data on household resource endowment, land use, resource allocation, and livelihood strategies for use in fine-tuning the research, delineating the target domain and establishing a benchmark for future monitoring of project impact.
+"
+
+issues <- "
+	No coordinates; georeference villages Hatzoa, Houaylueng, Pakcheak, Latthahea, Houaytham, Houaykha, Houaythoum and Mokmueng (Pak Ou district, Louangphrabang).
+	Production is only available for 2001 (193 of 764 records); 1999, 2000 and 2002 records have NA yield (Yieldnew = 0 for those; not used).
+	Crop code 30 \"Large ground\" is unclear (large gourd?); kept as \"large ground\".
+	write_files: unknown variables (NEW VARIABLES below), invalid crops \"job's tears\", \"large ground\", \"paper mulberry\"; NA yield.
+	Upland crop codes include text entries \"Fallow\", \"improfallow\", \"improve fallow\", \"Improffalow crop\"; mapped to \"none\" with fallow_ = \"fallow\" or \"improved fallow\".
+	Parcel numbers in Landuse-Upland are decimals like 4.1 (parcel 4, sub-plot 1?); kept as plot_id.
+	Seed amounts in \"trees\" (perennials) not mapped to seed_rate.
+	No fertilizer or other input quantities by plot (Cost-Crops has only total cash costs per household); not processed.
+	Not processed: demography, upland/lowland landholding details, garden, plantation, other resources, livestock, livelihood matrix, changes, food security, costs, use of products, income, credit.
+	Remarks fields in Lao script are in a legacy font encoding and unreadable.
+"
+
+notes <- "
+	Household size is the sum of male, female and child counts in Demog.
+	IRRI/NAFRI benchmark survey (2002) of upland rice farmers in Pak Ou district, Louangphrabang, Laos: 8 villages, farmers grouped by well-being (well-off, average, poor).
+	Farmers are numbered within village; hhid = village-farmer.
+	Upland land use (\"Landuse-Upland\"): crops grown per year (1999-2002) and parcel, with crop area (Areapro = parcel area x crop area %), seed amount and production (kg, mostly only for recent years). yield = Prod / Areapro (kg/ha).
+	Lowland land use (\"Landuse-Lowland\"): rice in wet/dry season 2001, area (ha) and production (kg); irrigation status from \"Landhold-Lowland\".
+	Year is used as planting_date (upland rice is grown in the wet season of that year).
+	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Study report: Benchmark survey of upland rice farmers in Pak Ou district, Luang Prabang, Laos. Observation records are missing from d until this file is standardized.
 "
 
 	uri <- "doi:10.7910/DVN/26284"
@@ -51,12 +49,10 @@ The Integrated Upland Agriculture and Forestry Research Project (IUARP) is a mul
 		data_type = "survey",
 		treatment_vars = NA,
 		response_vars = "yield",
-		notes = NA,
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
 		carob_LLM = "Codex GPT-6",
-		carob_completion = 30,
-		carob_effort = 0
+		carob_completion = 30
 	)
 
 	f <- ff[basename(ff) == "Upland-1.xls"]
@@ -156,5 +152,5 @@ The Integrated Upland Agriculture and Forestry Research Project (IUARP) is a mul
 	d <- merge(d, dHh[!repeated, ], by="hhid", all.x=TRUE, sort=FALSE)
 	d$trial_id <- make.unique(paste(d$hhid, d$season, d$plot_id, sep="-"))
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

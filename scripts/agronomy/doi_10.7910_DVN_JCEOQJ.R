@@ -11,8 +11,8 @@ Effect of intercropping forages with maize in conventional tillage and conservat
 
 
 notes <- "
-	CA maize yield is shared across lablab and vetch intercrops; intercrops is left NA on maize rows.
-	Fertilizer rates and planting/harvest dates are not reported in the dataset (stored as NA).
+	CA maize yield is shared across lablab and vetch intercrops; intercrops is set to 'lablab;vetch' on CA maize rows and 'none' on CT sole maize rows.
+	Fertilizer rates, irrigation, yield moisture, and planting/harvest dates are not reported in the dataset.
 "
 
 	uri <- "doi:10.7910/DVN/JCEOQJ"
@@ -56,31 +56,23 @@ notes <- "
 	)
 	
 	d <- reshape(d1, varying = c("yield_mz_CT", "yield_mz_CA", "lab_CA", "vect_CA"), v.names = "yield",
-	             timevar = "treatment",
-	             direction = "long")
-  d$intercrops <- c(NA, NA, "maize", "maize")[d$treatment]
-  d$crop <- c("maize", "maize", "lablab", "vetch")[d$treatment]
-  d$land_prep_method <- c("conventional", "minimum tillage", "minimum tillage", "minimum tillage")[d$treatment]
-  d$treatment <- d$land_prep_method
-  d$yield <- as.numeric(gsub(" ", "", d$yield))
-  d$id <- NULL
- 
-  d <- d[!is.na(d$plot_id),]
- 
-  d$is_survey <- FALSE
-  d$on_farm <- TRUE
-  d$yield_moisture <- NA
-  d$yield_isfresh <- NA
-  d$yield_part <- "grain"
-  d$yield_part <- ifelse(grepl("lablab|vetch", d$crop), "aboveground biomass", d$yield_part)
-  d$geo_from_source <- FALSE
-  d$geo_source <- "Google Maps"
-  d$irrigated <- NA
-  d$K_fertilizer <- d$N_fertilizer <- d$P_fertilizer <- as.numeric(NA)
-  d$planting_date <- NA
-  d$harvest_date <- NA
- 
- 
+		timevar = "treatment",
+		direction = "long")
+	d$intercrops <- c("none", "lablab;vetch", "maize", "maize")[d$treatment]
+	d$crop <- c("maize", "maize", "lablab", "vetch")[d$treatment]
+	d$land_prep_method <- c("conventional", "minimum tillage", "minimum tillage", "minimum tillage")[d$treatment]
+	d$treatment <- c("CT_maize", "CA_maize", "CA_lablab", "CA_vetch")[d$treatment]
+	d$yield <- as.numeric(gsub(" ", "", d$yield))
+	d$id <- NULL
+
+	d <- d[!is.na(d$plot_id), ]
+
+	d$is_survey <- FALSE
+	d$on_farm <- TRUE
+	d$yield_part <- ifelse(grepl("lablab|vetch", d$crop), "aboveground biomass", "grain")
+	d$geo_from_source <- FALSE
+	d$geo_source <- "Google Maps"
+
 	carobiner::write_files(path, meta, d, notes=notes)
 }
 

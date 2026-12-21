@@ -12,18 +12,18 @@ Conservation agriculture for sustainable intensification in South Asia
 Agriculture’s contribution to the Sustainable Development Goals requires climate-smart and profitable farm innovations. In the past decade, attention has been given to conservation agriculture as a ‘sustainable intensification’ strategy, although a lack of evidence-based consensus on the merits of conservation agriculture prevails in the context of intensive smallholder farming in South Asia. A meta-analysis using 9,686 paired site–year comparisons representing different indicators of cropping-system performance suggest significant (P < 0.05) benefits when conservation agriculture was implemented.
 "
 
-	issues <- "
+issues <- "
 	Compilation workbook has no coordinates across 266 locations (left without coordinates).
 	Cotton yield is stored with yield_part = \"seed\" because the sheet does not specify lint vs seed cotton.
-	"
+"
 
-	notes <- "
+notes <- "
 	Meta-analysis of paired conventional and conservation-agriculture yields in South Asia (Jat et al. 2020, Nature Sustainability).
 	Each pair produces two rows sharing plot_id; OF_Data_yld is on-farm and OS_Data_YLD is on-station; yield converted from t/ha to kg/ha.
 	CT_N and CA_N are study sample sizes, not nitrogen rates; Sheikhupura and Sialkot corrected from India to Pakistan.
 	MISSING: latitude, longitude, N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture, harvest_date (not in compilation workbook).
 	NOT PROCESSED: partial-factor productivity, water, cost, net return, standard deviations, treatment/soil-texture codes, on-station publication year.
-	"
+"
 
 	uri <- "hdl:11529/10548707"
 	group <- "agronomy"
@@ -40,8 +40,7 @@ Agriculture’s contribution to the Sustainable Development Goals requires clima
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 35,
-		carob_effort = 0
+		carob_completion = 35
 	)
 
 	texture_name <- function(x) {

@@ -27,10 +27,8 @@ notes <- "
 	Coordinates and geo_uncertainty are GADM v4.1 level-4 union centroids for all 10 unions (geo_from_source = FALSE, geo_source = \"GADM\"); 64 village names are preserved in location (cleaned typo Kism0t Fultola -> Kismot Fultola).
 	Adopting households used zero tillage with rice straw mulch (land_prep_method = \"none\", mulch_type = \"straw\"); field_size converts Equivalent Investment Plot Size from decimals to ha (1 decimal = 0.004046863 ha).
 	Variety code 72 mapped to BARI-72 (present in the same column); Diamod/Daiamond fixed to Diamond.
-	MISSING
-	yield, yield_part, yield_moisture, planting_date, harvest_date, irrigated, and fertilizer rates are not collected in this adoption survey.
-	NOT PROCESSED
-	Redundant ODK union/village branch columns (already consolidated in Union name and Village name); Adoption (Field demonstration) (matches Adoption on demo subset); raw investment value/unit and Equivalent Investment Seed (kg) / Amount (taka) (fixed multiples 8 kg/decimal and 35 BDT/kg of Equivalent Investment Plot Size); Data_dictionary_PZTM_Bangladesh_survey.csv.
+	Missing: yield, yield_part, yield_moisture, planting_date, harvest_date, irrigated, and fertilizer rates are not collected in this adoption survey.
+	Not processed: Redundant ODK union/village branch columns (already consolidated in Union name and Village name); Adoption (Field demonstration) (matches Adoption on demo subset); raw investment value/unit and Equivalent Investment Seed (kg) / Amount (taka) (fixed multiples 8 kg/decimal and 35 BDT/kg of Equivalent Investment Plot Size); Data_dictionary_PZTM_Bangladesh_survey.csv.
 "
 
 	uri <- "doi:10.21223/P3/LO6RK6"
@@ -48,8 +46,7 @@ notes <- "
 		carob_contributor = NA,
 		carob_LLM = "Claude Opus 4.6",
 		carob_date = "202?-??-??",
-		carob_completion = 90,
-		carob_effort = 0
+		carob_completion = 90
 	)
 
 	f1 <- ff[basename(ff) == "Final_PZTM_Survey_Data.xlsx"]

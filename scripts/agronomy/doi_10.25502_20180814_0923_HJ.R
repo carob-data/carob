@@ -1,4 +1,5 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
   
@@ -9,8 +10,9 @@ issues <- "
 "
 
 notes <- "
-	NOT PROCESSED
-	kasungu_dt2011_plant.csv (plant-level growth measurements) not processed.
+	Mapped raw numeric Season 1 to 'first'.
+	Yield moisture and yield_isfresh are not reported in the dataset.
+	Not processed: kasungu_dt2011_plant.csv (plant-level growth measurements) not processed.
 "
 
 	uri <- "doi:10.25502/20180814/0923/HJ"
@@ -114,14 +116,11 @@ notes <- "
 	d$location <- carobiner::fix_name(d$location, "title")
 	d$planting_date <- "2015-12-29"
 	d$harvest_date <- "2016-06-01"
-	d$season <- as.character(d$season) 
+	d$season <- ifelse(d$season == 1, "first", as.character(d$season))
 	d$crop <- "maize"
 	d$yield_part <- "grain"
 	d$geo_from_source <- TRUE
 	d$site <- trimws(d$site)
-
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

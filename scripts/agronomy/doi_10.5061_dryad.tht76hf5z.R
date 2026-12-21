@@ -1,6 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## NEW VARIABLES
+# biochar_used: whether biochar was applied (logical; application rate not reported)
+
 carob_script <- function(path) {
 
 "
@@ -10,14 +13,15 @@ The data were extracted from published studies. All references and data sources 
 "
 
 issues <- "
-	Some rows indicate the use of both inorganic and organic fertilizers (Inorganic + organic), but the application rates for either fertilizer were not provided.
-	missing data in treatment variables ( N_fertilizer, Cover_crop, and land_prep_method)
+	Rows with combined Inorganic+Organic fertilizer are dropped because separate inorganic and organic N rates were not reported.
+	Two Germany potato rows (Ruser et al., 366 and 428 Mg/ha, likely dt/ha entered as Mg/ha) have yield set to NA.
+	High annual multi-rotation vegetable yields (up to 251 t/ha/yr across 2-3 rotations/yr) and high N rates (up to 2600 kg/ha/yr in Chinese orchards/vegetables) are annual totals kept as reported.
 "
 
 notes <- "
-	New variable added:
-
-	biochar_used: The raw data indicate whether biochar was used, recorded as a logical variable. The amount of biochar applied was not reported.
+	Annual cumulative N2O-N (kg N/ha/yr) converted to emission_N2O in kg CO2 equivalent/ha using (44/28) * 273 (IPCC AR6 GWP100).
+	yield_part assigned by crop (previously \"none\" for all crops).
+	planting_date, harvest_date, yield_moisture, P_fertilizer, and K_fertilizer are not reported in the dataset.
 "
 
 	uri <- "doi:10.5061/dryad.tht76hf5z"
@@ -47,8 +51,8 @@ notes <- "
 	
 
 	d <- data.frame(
-	  emission_N2O = r1$Annual.cumulative.N2O.N.kg.ha.1.year.1,
-		yield = r1$Annual.crop.yield.fresh.weight.Mg.ha.1.year.1*1000,
+		emission_N2O = r1$Annual.cumulative.N2O.N.kg.ha.1.year.1 * (44 / 28) * 273, # kg N2O-N/ha/yr -> kg CO2e/ha (IPCC AR6 GWP100)
+		yield = r1$Annual.crop.yield.fresh.weight.Mg.ha.1.year.1 * 1000,
 		#r1$Yield.scaled.N2O.N.kg.N.Mg.yield.1,
 		N_organic = ifelse(grepl("^Organic$", r1$Fertilizer.type), r1$Fertilizer.rate.kg.N.ha.1.year.1, 0),
 		N_fertilizer =ifelse(grepl("^Inorganic$", r1$Fertilizer.type), r1$Fertilizer.rate.kg.N.ha.1.year.1, 0),
@@ -100,6 +104,20 @@ notes <- "
 	P <- gsub("choy sum", "pak choi", P)
 	P <- gsub("garland chrysanthemum", "tonghao", P)
 	d$crop <- P
+	# Two upstream 10x unit errors in Germany potato (Ruser et al., 366 and 428 Mg/ha, likely dt/ha)
+	d$yield[d$crop == "potato" & !is.na(d$yield) & d$yield > 200000] <- NA
+	yp <- c(
+		almond = "seed", apple = "fruit", banana = "fruit", blueberry = "fruit",
+		broccoli = "flowers", cabbage = "leaves", carrot = "roots", cauliflower = "flowers",
+		celery = "stems", cherry = "fruit", chestnut = "seed", citrus = "fruit",
+		cocoa = "seed", coffee = "seed", date = "fruit", garlic = "bulbs",
+		grape = "fruit", lettuce = "leaves", longan = "fruit", lychee = "fruit",
+		mango = "fruit", none = "none", olive = "fruit", onion = "bulbs",
+		"pak choi" = "leaves", papaya = "fruit", peach = "fruit", pecan = "seed",
+		pineapple = "fruit", potato = "tubers", radish = "roots", "sugar beet" = "roots",
+		tea = "leaves", tomato = "fruit", tonghao = "leaves", walnut = "seed"
+	)
+	d$yield_part <- unname(yp[d$crop])
 	
 	P <-  carobiner::fix_name(d$crop_rotation)
 	P <- gsub("bare fallow", "none", P)
@@ -129,14 +147,8 @@ notes <- "
 	
 	d$is_survey <- FALSE
 	d$on_farm <- NA
-	d$yield_moisture <- NA
 	d$yield_isfresh <- TRUE
-	d$yield_part <- "none"
 	d$geo_from_source <- TRUE
-	d$planting_date <- NA
-	d$harvest_date <- NA
-	
-	d$K_fertilizer <- d$P_fertilizer <- as.numeric(NA)  
 	
 	# Set the longitude and latitude coordinates that are in conflict to NA, as there is no location information available to correct them.
 	x <- which((d$longitude %in% c(119.633, 12.683, 119.767, 119.167, 139.567)) & (d$latitude %in% c(49.567, 22.683, -31.233, 48.500, 34.8)))

@@ -10,8 +10,18 @@ This database compiles a globally representative, meta-analysis–ready collecti
 "
 
 issues <- "
-	947 rows have missing location and Geo coordinates (longitude and latitude)
-	3 rows with missing geo coordinates and location
+	Zhao et al. 2011 pools three countries (USA, Bangladesh, UK) without site split; country and coordinates left NA.
+	950 rows lack trial coordinates and location (mostly Zhao et al. 2011 and unlocated studies).
+	Suspected source unit/reporting errors kept as reported: Kandil et al. 2022 soil_N_total = 13000 mg/kg (1.3% N vs 0.94% SOC, likely 1.3 g/kg); Bashir et al. 2021 soil_K = 0.5 mg/kg (likely wrong unit); Dey et al. 2023 low grain_protein (0.75-4.4%) and derived grain_N (1.26 mg/g); Suman et al. 2021 ultra-low grain_Fe (0.033 and 0.067 mg/kg).
+"
+
+notes <- "
+	Dropped two trailing blank/summary rows with missing study name in data.xls.
+	Fixed source unit/decimal errors: soil_bd 1510 kg/m3 -> 1.51 g/cm3 (Baral 2023); available_k >10000 ug/kg -> mg/kg (Gogoi 2016, Jat 2011, Kumar 2022); test_weight_control 2625 -> 26.25 g (Elshayb 2022); recovered shifted grain_K (Shi 2020) and grain_Mn (Lei 2017) values stored in unit columns.
+	Mapped soil_zn_mg_kg with zn_form == 'Total' (Hussain 2021; Li 2012 Fankou Pb-Zn mine at 4045 mg/kg) to soil_Zn_total and extractable Zn to soil_Zn.
+	Converted Fakharzadeh et al. 2020 grain Cu uptake (kg/ha) to concentration (mg/g) using grain yield; set negative grain Cd/B readings (Joy 2017) to NA.
+	Assigned country = Pakistan for Farooq et al. 2018 (Faisalabad and Sialkot) and re-geocoded misplaced/whole-degree sites from GeoNames (geo_from_source = FALSE).
+	Missing: harvest_date and yield_moisture are not reported per study in the compilation.
 "
 
 	uri <- "doi:10.7910/DVN/O71ROU"
@@ -34,147 +44,168 @@ issues <- "
 	
 
 	f1 <- ff[basename(ff) == "data.xls"]
-	#f2 <- ff[basename(ff) == "dictionary.xls"]
-	#f3 <- ff[basename(ff) == "Rice_Biofortification_data_meta-analysis.xls"]
 
-	r1 <- suppressWarnings(carobiner::read.excel(f1, na= c("NA", "?", "N/A", "na")))
-	#r2 <- carobiner::read.excel(f2)
-	#r3 <- carobiner::read.excel(f3)
+	# read as text to prevent column type guessing from corrupting numeric columns (e.g. value_grain_selenium)
+	r1 <- carobiner::read.excel(f1, col_types = "text", na = c("NA", "?", "N/A", "na", "??", ""))
+	# drop two trailing blank/summary rows without study name
+	r1 <- r1[!is.na(r1$study), ]
 
+	# clean mixed text/range/unit entries before numeric coercion
+	elev <- gsub("700-4000", "2350", r1$elevation_masl)
+	rain <- ifelse(r1$mean_annual_rainfall_mm == "1015-1115", "1065",
+	        ifelse(r1$mean_annual_rainfall_mm == "1300-1500", "1400", r1$mean_annual_rainfall_mm))
+	soil_ph <- ifelse(r1$soil_ph == "4.32 - 8.5", NA, r1$soil_ph)
+	soc <- ifelse(r1$soc_pct == "5.6 g/ha", NA, r1$soc_pct)
+	som <- ifelse(r1$som_pct == "21 g dm-3", NA, r1$som_pct)
+	total_n <- ifelse(r1$total_n_pct %in% c("Low", "N"), NA, r1$total_n_pct)
+	# soil P, K, exch K, S entries given in kg/ha or qualitative classes cannot be converted reliably without depth/BD -> NA
+	soil_p <- ifelse(grepl("kg|Medium", r1$soil_available_p_mg_kg), NA, r1$soil_available_p_mg_kg)
+	soil_k <- as.numeric(ifelse(grepl("kg|Medium", r1$available_k_mg_kg), NA, r1$available_k_mg_kg))
+	# Gogoi 2016 (56250), Kumar 2022 (99107), Jat 2011 (123437.5) are in ug/kg (1000x mg/kg from kg/ha / 2.24 * 1000)
+	soil_k[!is.na(soil_k) & soil_k > 10000] <- soil_k[!is.na(soil_k) & soil_k > 10000] / 1000
+	soil_k_exch <- ifelse(grepl("kg|Ammonium", r1$exchangeable_k_mg_kg), NA, r1$exchangeable_k_mg_kg)
+	# Baral et al. 2023 reports soil_bd in kg/m3 (1510 -> 1.51 g/cm3); "1.33 g/m3" is a unit typo for g/cm3
+	soil_bd <- as.numeric(gsub(" g/m3", "", r1$soil_bulk_density_g_cm3))
+	soil_bd[!is.na(soil_bd) & soil_bd > 100] <- soil_bd[!is.na(soil_bd) & soil_bd > 100] / 1000
+	soil_zn <- as.numeric(gsub(" mg/ha", "", r1$soil_zn_mg_kg))
+	soil_s <- as.numeric(ifelse(grepl("kg/ha", r1$soil_s_mg_kg), NA, r1$soil_s_mg_kg))
+	# fertilizer rates: "No" -> 0; uncertain ("50?", "12.5?", "25?") or text labels -> NA
+	p_rate <- as.numeric(ifelse(r1$p_application_rate_kg_ha %in% c("All", "50?"), NA, r1$p_application_rate_kg_ha))
+	zn_rate <- as.numeric(ifelse(r1$zn_application_rate_soil_kg_ha %in% c("12.5?", "25?"), NA, r1$zn_application_rate_soil_kg_ha))
+	fe_rate <- as.numeric(ifelse(r1$fe_application_rate_soil_kg_ha == "No", "0",
+	           ifelse(r1$fe_application_rate_soil_kg_ha %in% c("Soil", "Fe Sulphate"), NA, r1$fe_application_rate_soil_kg_ha)))
+	mn_rate <- as.numeric(ifelse(r1$mn_application_rate_soil_kg_ha == "No", "0", r1$mn_application_rate_soil_kg_ha))
+	fym_rate <- as.numeric(ifelse(r1$fym_rate_kg_ha == "No", "0", r1$fym_rate_kg_ha))
+	# Elshayb et al. 2022 has test_weight_control_g = 2625 (missing decimal point for 26.25 g)
+	tw_crt <- as.numeric(r1$test_weight_control_g)
+	tw_crt[!is.na(tw_crt) & tw_crt == 2625] <- 26.25
+	# clean grain nutrient text artefacts, swapped unit/value columns (Lei 2017 Mn, Shi 2020 K), and negative BDL readings (Joy 2017)
+	g_fe <- as.numeric(ifelse(grepl("[^0-9.eE+-]", r1$value_grain_fe), NA, r1$value_grain_fe))
+	g_mn <- as.numeric(ifelse(!is.na(r1$value_grain_manganese) & r1$value_grain_manganese == "mg/kg", r1$unit_grain_manganese, r1$value_grain_manganese))
+	g_k <- as.numeric(ifelse(is.na(r1$value_grain_k) & grepl("^[0-9.]+$", r1$unit_grain_k), r1$unit_grain_k, r1$value_grain_k))
+	g_b <- as.numeric(ifelse(r1$value_grain_boron == "mg/kg", NA, r1$value_grain_boron))
+	g_b[!is.na(g_b) & g_b < 0] <- NA
+	g_cd <- as.numeric(r1$value_grain_cadmium)
+	g_cd[!is.na(g_cd) & g_cd < 0] <- NA
+	# Fakharzadeh et al. 2020 reports grain Cu uptake in kg/ha -> convert to concentration (mg/g = kg/ha / t/ha)
+	gy_t <- as.numeric(r1$grain_yield_t_ha)
+	g_cu_raw <- as.numeric(r1$value_grain_copper)
+	g_cu <- ifelse(!is.na(r1$unit_grain_copper) & r1$unit_grain_copper == "kg/ha", g_cu_raw / gy_t, g_cu_raw / 1000)
 
 	d1 <- data.frame(
 		reference = r1$study,
 		trial_id = paste(r1$code, r1$climate_zone, r1$study_type, sep = "-"),
-		#publication = r1$doi_url,
-		#title = r1$study_title,
-		#journal = r1$`Journal name`,
 		country = r1$country,
 		location = r1$trialsite,
-		latitude = r1$latitude,
-		longitude = r1$longitude,
-		elevation = as.numeric(gsub("700-4000", (700+4000)/2, r1$elevation_masl)),
-		planting_date = gsub("NA-Y|Year", NA,  substr(r1$yr_experiment, 1, 4)),
+		latitude = as.numeric(r1$latitude),
+		longitude = as.numeric(r1$longitude),
+		elevation = as.numeric(elev),
+		planting_date = ifelse(substr(r1$yr_experiment, 1, 4) %in% c("NA-Y", "Year"), NA, substr(r1$yr_experiment, 1, 4)),
 		season = tolower(r1$season),
-		#r1$seasonal_rainfall_mm,
-		rain = as.numeric(ifelse(grepl("1015-1115", r1$mean_annual_rainfall_mm), (1015+1115)/2, 
-		                  ifelse(grepl("1300-1500", r1$mean_annual_rainfall_mm),  (1300+1500)/2, r1$mean_annual_rainfall_mm))),
-		temp = r1$mean_annual_temp_c,
-		tmin = r1$mean_annual_min_temp_c,
-		tmax = r1$mean_annual_max_temp_c,
+		rain = as.numeric(rain),
+		temp = as.numeric(r1$mean_annual_temp_c),
+		tmin = as.numeric(r1$mean_annual_min_temp_c),
+		tmax = as.numeric(r1$mean_annual_max_temp_c),
 		soil_type = r1$soiltype_reported,
-		soil_depth = trimws(gsub("0-|cm$|0–", "", r1$soil_depth_cm_range)),
-		soil_pH =  ifelse(grepl("H2O|water|Buckman pH meter", r1$ph_method), r1$soil_ph, NA),
-		soil_pH_KCl = ifelse(grepl("KCl", r1$ph_method), r1$soil_ph, NA),
-		soil_pH_CaCl2 = ifelse(grepl("CaCl2", r1$ph_method), r1$soil_ph, NA),
-		#soil_pH_method = r1$ph_method,
-		soil_sand = r1$sand_pct,
-		soil_clay = r1$clay_pct,
+		soil_depth = trimws(gsub("0-|cm$|0–|\u00a0", "", r1$soil_depth_cm_range)),
+		soil_pH = ifelse(grepl("H2O|water|Buckman pH meter", r1$ph_method), as.numeric(soil_ph), NA),
+		soil_pH_KCl = ifelse(grepl("KCl", r1$ph_method), as.numeric(soil_ph), NA),
+		soil_pH_CaCl2 = ifelse(grepl("CaCl2", r1$ph_method), as.numeric(soil_ph), NA),
+		soil_sand = as.numeric(r1$sand_pct),
+		soil_clay = as.numeric(r1$clay_pct),
 		soil_texture = gsub("clayey", "clay", tolower(r1$texture_recoded)),
-		soil_SOC = as.numeric(gsub(" g/ha", NA, r1$soc_pct)),
-		soil_SOM = as.numeric(r1$som_pct),
-		soil_N_total = as.numeric(r1$total_n_pct)*10000,
-		soil_P = as.numeric(gsub("Medium", NA, trimws(gsub("kg/ha|kg ha", NA, r1$soil_available_p_mg_kg)))),
+		soil_SOC = as.numeric(soc),
+		soil_SOM = as.numeric(som),
+		soil_N_total = as.numeric(total_n) * 10000,
+		soil_P = as.numeric(soil_p),
 		soil_P_method = r1$available_p_method,
-		soil_K = as.numeric(gsub("Medium|kg/ha| kg/ha| kg/ha \\(K2O\\)|kg ha| kg ha| K2O| kg ha", NA, r1$available_k_mg_kg)),
-		soil_K_exch= r1$exchangeable_k_mg_kg/390,# com/kg
-		#r1$exchangeable_k_method,
-		soil_CEC = r1$cec_cmolc_kg,
-		soil_bd	 = as.numeric(gsub(" g/m3", "", r1$soil_bulk_density_g_cm3)),
-		soil_Zn = as.numeric(gsub(" mg/ha", "", r1$soil_zn_mg_kg)),
-		soil_Cu = r1$soil_cu_mg_kg,
-		soil_S = as.numeric(gsub(" kg/ha", "", r1$soil_s_mg_kg)),
-		soil_B = r1$soil_b_mg_kg,
-		#soil_Se = r1$soil_se_mg_kg,
-		soil_Ca_exch = r1$soil_exchangeable_ca_mg_kg/200,
-		soil_Mg_exch = r1$soil_exchangeable_mg_mg_kg/120,
-		soil_Mn_exch = r1$soil_mn_mg_kg/275,
-		#soil_Mo = r1$soil_mo_mg_kg,
-		soil_Na_exch = r1$soil_exchangeable_na_mg_kg/230,
+		soil_K = soil_k,
+		soil_K_exch = as.numeric(soil_k_exch) / 390,
+		soil_CEC = as.numeric(r1$cec_cmolc_kg),
+		soil_bd = soil_bd,
+		soil_Zn = ifelse(!is.na(r1$zn_form) & r1$zn_form == "Total", NA_real_, soil_zn),
+		soil_Zn_total = ifelse(!is.na(r1$zn_form) & r1$zn_form == "Total", soil_zn, NA_real_),
+		soil_Cu = as.numeric(r1$soil_cu_mg_kg),
+		soil_S = soil_s,
+		soil_B = as.numeric(r1$soil_b_mg_kg),
+		soil_Ca_exch = as.numeric(r1$soil_exchangeable_ca_mg_kg) / 200,
+		soil_Mg_exch = as.numeric(r1$soil_exchangeable_mg_mg_kg) / 120,
+		soil_Mn = as.numeric(r1$soil_mn_mg_kg),
+		soil_Na_exch = as.numeric(r1$soil_exchangeable_na_mg_kg) / 230,
 		irrigated = grepl("Irrigated", r1$production_environment),
-		#r1$rice_species,
-		planting_method =  tolower(r1$crop_establishment),
-		#hill_density = r1$hill_density_hills_m2,
+		planting_method = tolower(r1$crop_establishment),
 		variety = r1$rice_cultivar_name,
-		#r1$landrace_improved,
 		variety_type = r1$variety_type,
-		on_farm = as.logical(ifelse(!is.na(r1$experiment_type), grepl("On-farm", r1$experiment_type), r1$experiment_type)),
+		on_farm = as.logical(ifelse(!is.na(r1$experiment_type), grepl("On-farm", r1$experiment_type), NA)),
 		treatment_trt = r1$treatment_description,
 		treatment_crt = "control",
-		#treatment_code = r1$old_trt_code,
-		rep = as.integer(r1$replications_n),
-		N_fertilizer_trt = r1$n_application_rate_kg_ha,
+		rep = as.integer(as.numeric(r1$replications_n)),
+		N_fertilizer_trt = as.numeric(r1$n_application_rate_kg_ha),
 		N_fertilizer_crt = 0,
-		P_fertilizer_trt = as.numeric(gsub("50\\?|All", NA, r1$p_application_rate_kg_ha)),
+		P_fertilizer_trt = p_rate,
 		P_fertilizer_crt = 0,
-		K_fertilizer_trt = r1$k_application_rate_kg_ha,
+		K_fertilizer_trt = as.numeric(r1$k_application_rate_kg_ha),
 		K_fertilizer_crt = 0,
-		Zn_fertilizer_trt = r1$zn_application_rate_soil_kg_ha,
+		Zn_fertilizer_trt = zn_rate,
 		Zn_fertilizer_crt = 0,
-		Fe_fertilizer_trt = r1$fe_application_rate_soil_kg_ha,
+		Fe_fertilizer_trt = fe_rate,
 		Fe_fertilizer_crt = 0,
-		Mn_fertilizer_trt = r1$mn_application_rate_soil_kg_ha,
+		Mn_fertilizer_trt = mn_rate,
 		Mn_fertilizer_crt = 0,
-		residue_prevcrop_used = as.logical(ifelse(!is.na(r1$crop_residue_returned), grepl("yes", tolower(r1$crop_residue_returned)), r1$crop_residue_returned)) ,
-		OM_used = as.logical(ifelse(!is.na(r1$farmyard_manure_applied), grepl("yes", tolower(r1$farmyard_manure_applied)), r1$farmyard_manure_applied)) ,
-		OM_amount = as.numeric(r1$fym_rate_kg_ha),
-		OM_type = ifelse(grepl("yes", tolower(r1$farmyard_manure_applied)),"farmyard manure", "none"),
-		#r1$inoculation,
+		residue_prevcrop_used = as.logical(ifelse(!is.na(r1$crop_residue_returned), grepl("yes", tolower(r1$crop_residue_returned)), NA)),
+		OM_used = as.logical(ifelse(!is.na(r1$farmyard_manure_applied), grepl("yes", tolower(r1$farmyard_manure_applied)), NA)),
+		OM_amount = fym_rate,
+		OM_type = ifelse(grepl("yes", tolower(r1$farmyard_manure_applied)), "farmyard manure", "none"),
 		land_prep_method = gsub("zero-tillage", "none", tolower(r1$tillage)),
-		fwy_total_trt = r1$total_aboveground_biomass_t_ha,
-		fwy_total_crt = NA,
-		harvest_index_trt = r1$harvest_index,
-		harvest_index_crt = r1$harvest_index_control,
-		seed_weight_trt = r1$test_weight_1000_seed_g,
-		seed_weight_crt = r1$test_weight_control_g,
-		yield_trt = r1$grain_yield_t_ha*1000,
-		yield_crt = r1$grain_yield_control_t_ha*1000,
-		#r1$unit_grain_zn,
-		grain_Zn_trt = r1$value_grain_zn/1000,
-		grain_Zn_crt = r1$grain_zn_control/1000,
-		#r1$unit_grain_fe,
-		grain_fe_trt = r1$value_grain_fe/1000,
-		grain_fe_crt = r1$grain_fe_control/1000,
-		#r1$unit_grain_protein,
-		grain_protein_trt = r1$value_protein/1000,
-		grain_protein_crt = r1$protein_control/1000,
-		#r1$unit_grain_p,
-		grain_P_trt = r1$value_grain_p/1000,
-		grain_P_crt = NA,
-		#r1$unit_grain_calcium,
-		grain_Cd_crt = r1$cadmium_control/1000,
-		grain_Cd_trt = r1$value_grain_cadmium/1000,
-		#r1$unit_grain_magnesium,
-		grain_Mn_trt = r1$value_grain_manganese/1000,
-		grain_Mn_crt = NA,
-		#r1$unit_grain_selenium,
-		grain_Se_trt = r1$value_grain_selenium/1000,
-		grain_Se_crt = NA,
-		grain_B_trt = as.numeric(gsub("mg/kg", NA, r1$value_grain_boron))/1000,
-		grain_B_crt = NA,
-		grain_Cu_trt = r1$value_grain_copper/1000,
-		grain_Cu_crt = NA, 
-		grain_K_trt = r1$value_grain_k/1000,
-		grain_K_crt = NA,
-		grain_N_trt = r1$value_grain_n/1000,
-		grain_N_crt = NA,
-		grain_S_trt = r1$value_grain_sulphur/1000,
-		grain_S_crt = NA,
-		is_survey = FALSE, 
-		crop = "rice", 
-		yield_part = "grain", 
-		yield_moisture = NA_real_, 
+		y_total_trt = as.numeric(r1$total_aboveground_biomass_t_ha) * 1000,
+		y_total_crt = NA_real_,
+		harvest_index_trt = as.numeric(r1$harvest_index),
+		harvest_index_crt = as.numeric(r1$harvest_index_control),
+		seed_weight_trt = as.numeric(r1$test_weight_1000_seed_g),
+		seed_weight_crt = tw_crt,
+		yield_trt = gy_t * 1000,
+		yield_crt = as.numeric(r1$grain_yield_control_t_ha) * 1000,
+		grain_Zn_trt = as.numeric(r1$value_grain_zn) / 1000,
+		grain_Zn_crt = as.numeric(r1$grain_zn_control) / 1000,
+		grain_fe_trt = g_fe / 1000,
+		grain_fe_crt = as.numeric(r1$grain_fe_control) / 1000,
+		# grain protein is already in %
+		grain_protein_trt = as.numeric(r1$value_protein),
+		grain_protein_crt = as.numeric(r1$protein_control),
+		grain_P_trt = as.numeric(r1$value_grain_p) / 1000,
+		grain_P_crt = NA_real_,
+		grain_Cd_crt = as.numeric(r1$cadmium_control) / 1000,
+		grain_Cd_trt = g_cd / 1000,
+		grain_Mn_trt = g_mn / 1000,
+		grain_Mn_crt = NA_real_,
+		grain_Se_trt = as.numeric(r1$value_grain_selenium) / 1000,
+		grain_Se_crt = NA_real_,
+		grain_B_trt = g_b / 1000,
+		grain_B_crt = NA_real_,
+		grain_Cu_trt = g_cu,
+		grain_Cu_crt = NA_real_,
+		grain_K_trt = g_k / 1000,
+		grain_K_crt = NA_real_,
+		# grain N is in % -> convert to mg/g (* 10)
+		grain_N_trt = as.numeric(r1$value_grain_n) * 10,
+		grain_N_crt = NA_real_,
+		grain_S_trt = as.numeric(r1$value_grain_sulphur) / 1000,
+		grain_S_crt = NA_real_,
+		is_survey = FALSE,
+		crop = "rice",
+		yield_part = "grain",
 		geo_from_source = TRUE,
 		yield_isfresh = NA
 	)
 
-	d <- reshape(d1, varying = list(c("fwy_total_trt", "fwy_total_crt"), c("harvest_index_trt", "harvest_index_crt"), c("seed_weight_trt", "seed_weight_crt"),
+	d <- reshape(d1, varying = list(c("y_total_trt", "y_total_crt"), c("harvest_index_trt", "harvest_index_crt"), c("seed_weight_trt", "seed_weight_crt"),
 	                                c("yield_trt", "yield_crt"), c("grain_Zn_trt", "grain_Zn_crt"), c("grain_fe_trt", "grain_fe_crt"), c("grain_protein_trt", "grain_protein_crt"),
 	                                c("grain_P_trt", "grain_P_crt"), c("grain_Cd_trt", "grain_Cd_crt"), c("grain_Mn_trt", "grain_Mn_crt"),c("grain_Se_trt", "grain_Se_crt"),
 	                                c("grain_B_trt", "grain_B_crt"), c("grain_Cu_trt", "grain_Cu_crt"), c("grain_K_trt", "grain_K_crt"),
 	                                c("grain_N_trt", "grain_N_crt"), c("grain_S_trt", "grain_S_crt"), c("treatment_trt", "treatment_crt"),
 	                                c("N_fertilizer_trt", "N_fertilizer_crt"), c("P_fertilizer_trt", "P_fertilizer_crt"), c("K_fertilizer_trt", "K_fertilizer_crt"), 
 	                                c("Zn_fertilizer_trt", "Zn_fertilizer_crt"), c("Fe_fertilizer_trt", "Fe_fertilizer_crt"), c("Mn_fertilizer_trt", "Mn_fertilizer_crt")),
-	             v.names = c("fwy_total", "harvest_index", "seed_weight", "yield", "grain_Zn", "grain_Fe", "grain_protein", "grain_P", "grain_Cd", "grain_Mn", "grain_Se", "grain_B", "grain_Cu", "grain_K", "grain_N", "grain_S", "treatment", "N_fertilizer",
+	             v.names = c("y_total", "harvest_index", "seed_weight", "yield", "grain_Zn", "grain_Fe", "grain_protein", "grain_P", "grain_Cd", "grain_Mn", "grain_Se", "grain_B", "grain_Cu", "grain_K", "grain_N", "grain_S", "treatment", "N_fertilizer",
 	                         "P_fertilizer", "K_fertilizer", "Zn_fertilizer", "Fe_fertilizer", "Mn_fertilizer"),
 	             direction = "long")
 	
@@ -188,6 +219,8 @@ issues <- "
 	P <- gsub("USA, Bangladesh, UK", NA, P)
 	P <- gsub("USA", "United States", P)
 	d$country <- P
+	# Farooq et al. 2018 sites (Faisalabad and Sialkot) are in Pakistan
+	d$country[is.na(d$country) & d$reference == "Farooq et al. 2018"] <- "Pakistan"
 	
 	### 
 	d$season <- ifelse(grepl("wet|cool|boro", d$season), "wet", 
@@ -207,11 +240,12 @@ issues <- "
 	P <- gsub("dibbled", "dibbling", P)
 	P <- gsub("drill sowing", "drilling", P)
 	P <- gsub("drilled sowing", "drilling", P)
-	P <- gsub("puddled-transplanted", "transplanted", P)
+	P <- gsub("puddled-transplanted", "transplanting", P)
 	P <- gsub("seed drilling", "drilling", P)
-	P <- gsub("tpr, dsr, ar", "transplanted", P)
+	P <- gsub("tpr, dsr, ar", "transplanting; direct seeding", P)
+	P <- gsub("^transplanted$", "transplanting", P)
 	d$planting_method <- P
-	d$soil_depth <- as.numeric(ifelse(grepl("30", d$soil_depth), 30, d$soil_depth))
+	d$soil_depth <- as.numeric(d$soil_depth)
 	
 	
 	### Fixing lon and lat error 
@@ -323,11 +357,12 @@ issues <- "
 		# replace with corrected coordinates
 		d$latitude[m]  <- f$lat_new
 		d$longitude[m] <- f$lon_new
+		d$geo_from_source[m] <- FALSE
 		if (sum(m) == 0) message("no match: ", f$pattern, " ", f$lat_old, ", ", f$lon_old)
 	}
 	
 	d <- unique(d)
 	
-	carobiner::write_files(path, meta, d, issues=issues)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 

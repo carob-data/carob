@@ -9,21 +9,19 @@ Dataset for: Micronutrient Concentration Assessment in Potato Varieties with Var
 A micronutrient analysis was conducted on iron, zinc, and vitamin C using three potato varieties: Canchan, Peruanita, and Suytu shiri. This was done under a factorial design with three tillage treatments: Barcheccho, Chacma, and Chiwa, and two fertilizer treatments: guano and NPK, in the Ccasapata and Santa Rosa locality in the Huancavelica region.
 "
 
-	issues <- "
+issues <- "
 	Installation sheets state Two-way Factorial Design (12 reps, 2 treatments), whereas data are a 3-way factorial (3 varieties x 3 tillage x 2 fertilizers x 4 reps).
 	Raw Minerals/VitaminC sheets list Huancavelica/Vilca, conflicting with Minimal/Identification sheets and source coordinates (GADM Acobamba/Paucara for Ccasapata; Huancavelica/Huancavelica for Santa Rosa).
 "
 
-	notes <- "
+notes <- "
 	Excel workbooks (.xls) used over lossy .txt exports (which strip '<' below-detection prefixes and drop 11 minerals in Ccasapata).
 	Below-detection ICP-OES strings set to 0 per CIP fieldbook Notes rule_8 (Cr, Se, Pb, Co below detection in all samples).
 	Andean tillage (Barbecho, Chacma, Chiwa) mapped to conventional, reduced tillage, and minimum tillage (originals kept in treatment).
 	DW minerals converted mg/kg -> mg/g; yield_moisture from TMIN subsample DM%; redundant FW minerals and DW ascorbic acid omitted.
-	MISSING
-	yield, irrigated, on_farm; NPK and guano application rates.
-	NOT PROCESSED
-	01_Fieldbook_*.txt through 04_Fieldbook_*.txt (lossy exports); 05_Material_list.txt, 06_Data_Dictionary.txt, summary/duplicate sheets.
-	TVIT Percentage Dry matter(%); Breeder Code or Collecting Number, Code laboratory (used for TMIN-TVIT merge).
+	Missing: yield, irrigated, on_farm; NPK and guano application rates.
+	Not processed: 01_Fieldbook_*.txt through 04_Fieldbook_*.txt (lossy exports); 05_Material_list.txt, 06_Data_Dictionary.txt, summary/duplicate sheets.
+	Not processed: TVIT Percentage Dry matter(%); Breeder Code or Collecting Number, Code laboratory (used for TMIN-TVIT merge).
 "
 
 	uri <- "doi:10.21223/NFVD8U"
@@ -39,12 +37,10 @@ A micronutrient analysis was conducted on iron, zinc, and vitamin C using three 
 		data_type = "experiment",
 		treatment_vars = "variety;land_prep_method;fertilizer_type;OM_type",
 		response_vars = "yield_moisture;tuber_Fe;tuber_Mn;tuber_B;tuber_Cu;tuber_Zn;tuber_Ca;tuber_Mg;tuber_K;tuber_P;tuber_S;tuber_Na;tuber_Al;tuber_Ti;tuber_Cr;tuber_Se;tuber_Pb;tuber_Cd;tuber_Mo;tuber_Co;tuber_Ni;vitamin_C",
-		notes = NA,
 		carob_contributor = NA,
 		carob_LLM = "Gemini 3.1 Pro",
 		carob_date = "202?-??-??",
-		carob_completion = 95,
-		carob_effort = 0
+		carob_completion = 95
 	)
 
 	parse_num <- function(x) {

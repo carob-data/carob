@@ -14,10 +14,12 @@ issues <- "
 "
 
 notes <- "
+	Daily rainfall uses Rainfall_mm (corrected from Cumul_Rainfall_mm).
+	Tot_Min_N_ppm (derived sum of soil_NO3 and soil_NH4) is omitted.
+	Zero soil_NO3 and soil_NH4 values are genuine below-detection-limit readings.
 	Treatment-mean yields from the paper are not in the GHG sheet and not copied onto daily rows.
-
-	NOT PROCESSED
-	Daily N2O/CH4 fluxes (µg_N2O_m2_hr, µg_CH4_C_m2_hr) and soil WFPS/coarse fraction in GHG_Data.
+	Yield and harvest_date are not reported in the raw data sheets.
+	Not processed: Daily N2O/CH4 fluxes (µg_N2O_m2_hr, µg_CH4_C_m2_hr), gravimetric water content, and soil WFPS/coarse fraction in GHG_Data.
 "
 
 	uri <- "doi:10.18167/DVN1/N7GAZF"
@@ -61,7 +63,6 @@ notes <- "
 		DAP = as.integer(r1$Days_after_sowing),
 		soil_NO3 = r1$Soil_NO3_N_ppm,
 		soil_NH4 = r1$Soil_NH4_N_ppm,
-		soil_N = r1$Tot_Min_N_ppm,
 		soil_bd = r1$BD_g_cm3,
 		crop_rotation = ifelse(grepl("CTR|NTR|NTMR", r1$Treatment_ID), "cowpea;maize", "none"),
 		
@@ -78,9 +79,8 @@ notes <- "
 		on_farm = FALSE, 
 		is_survey= FALSE, 
 		crop = ifelse(r1$Position == "interow", "cowpea", "maize"), 
-		yield_part = ifelse(r1$Position == "interow", "seed", "grain"), 
+		yield_part = ifelse(r1$Position == "interow", "seed", "grain"),
 		yield_moisture = ifelse(r1$Position == "interow", NA, 12.5), # publication: 12.5% maize grain moisture
-		yield_isfresh = NA,
 		irrigated = FALSE, # No supplemental water as per publication
 		country = "Zimbabwe"
 	)
@@ -104,15 +104,14 @@ notes <- "
 	### Process weather data 
 	
 	dw <- data.frame(
-	  location = ifelse(grepl("DTC", r2$Site), "Domboshava Training Centre", "University of Zimbabwe Farm"),
-	  date = as.character(r2$Date),
-	  prec = r2$Cumul_Rainfall_mm,
-	  temp = as.numeric(NA),
-	  longitude = ifelse(grepl("DTC", r2$Site),31.1372, 31.01318 ),
-	  latitude = ifelse(grepl("DTC", r2$Site),-17.6072, -17.7101 ),
-	  country = "Zimbabwe",
-	  geo_from_source = FALSE
-	) 
+		location = ifelse(grepl("DTC", r2$Site), "Domboshava Training Centre", "University of Zimbabwe Farm"),
+		date = as.character(r2$Date),
+		prec = r2$Rainfall_mm,
+		longitude = ifelse(grepl("DTC", r2$Site), 31.1372, 31.01318),
+		latitude = ifelse(grepl("DTC", r2$Site), -17.6072, -17.7101),
+		country = "Zimbabwe",
+		geo_from_source = FALSE
+	)
 	
 carobiner::write_files(path, meta, d, wth = dw, issues=issues, notes=notes)
 

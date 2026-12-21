@@ -9,13 +9,13 @@ Maize experiment with increasing rates of nitrogen to develop a calibration for 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Quintana Roo.
 "
 
-	notes <- "
+notes <- "
 	Maize N-rate trials for GreenSeeker calibration in Othon P. Blanco, Quintana Roo (2013); approximate municipality centroid imputed.
 	Yield is kg/ha at 14% moisture; N is Total N; Variable Description records dashes for P and K (stored as 0 kg/ha).
 	Unusable NDVI header date 26/08/203 dropped; valid NDVI readings stored in long table; daily temperatures stored in wth.
 	MISSING: harvest_date (not reported in workbook).
 	NOT PROCESSED: map sheet and phenology stage names.
-	"
+"
 
 	uri <- "hdl:11529/10548721"
 	group <- "agronomy"
@@ -32,8 +32,7 @@ This experiments were established with different rates of nitrogen in order to g
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85,
-		carob_effort = 0
+		carob_completion = 85
 	)
 
 	read_gs_wth <- function(files, adm1, default_loc, default_lat, default_lon, coord_fn) {

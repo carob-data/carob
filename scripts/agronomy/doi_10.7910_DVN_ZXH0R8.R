@@ -1,4 +1,5 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
 
@@ -6,6 +7,12 @@ carob_script <- function(path) {
 
 issues <- "
 	Lemo latitude was 5.44 N and was removed; the file does not give coordinates for Lemo.
+"
+
+notes <- "
+	2014-2015 Wheat Sinana harvest_date 2016-01-15 (509 days after 2014-08-24 planting) was corrected to 2015-01-15 (144 days).
+	2014-2015 stover yields above 100,000 kg/ha were divided by 1000 (entered in g/ha); negative stover yields in 2016 were set to NA.
+	Irrigation status is not reported in the dataset.
 "
 
 	uri <- "doi:10.7910/DVN/ZXH0R8"
@@ -108,6 +115,8 @@ issues <- "
 	d2$K_fertilizer <- ifelse(is.na(d$K.fertilizer.amount..K2O.kg.ha..), 0, d$K.fertilizer.amount..K2O.kg.ha.. / 1.2051)
 	d2$Zn_fertilizer <- ifelse(is.na(d$Zn.fertilizer.amount..Zn.kg.ha..), 0, d$Zn.fertilizer.amount..Zn.kg.ha..)
 	d2$S_fertilizer <- ifelse(is.na(d$S.fertilizer.amount..S.kg.ha..), 0, d$S.fertilizer.amount..S.kg.ha..)
+	# 2016-01-15 is a 1-year typo for 2015-01-15 (144 days after 2014-08-24 planting at Sinana)
+	d2$harvest_date[d2$planting_date == "2014-08-24" & d2$harvest_date == "2016-01-15"] <- "2015-01-15"
 ## process 002_2016_Wheat_ ICRISAT-AR_ETH.xlsx
 	f <- ff[basename(ff) == "002_2016_Wheat_ ICRISAT-AR_ETH.xlsx"]
 	d <- read.file(f)
@@ -157,11 +166,9 @@ issues <- "
 	# 2016 file has negative stover yields where Biomass - Grain < 0
 	d$dmy_residue[!is.na(d$dmy_residue) & d$dmy_residue < 0] <- NA
 
-	d$irrigated <- NA
-	
-	d$yield_isfresh <- FALSE # yield is reported as dry weight
+	# yield is reported as dry weight
 	d$yield_moisture <- 0
 
-	carobiner::write_files(meta, d, path=path, issues=issues)
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }
 

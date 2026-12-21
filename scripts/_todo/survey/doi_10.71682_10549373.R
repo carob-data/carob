@@ -1,26 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# No yield data in the mechanization survey.
-# Four maize area values recorded as "<0.0629" ha were set to missing.
-# data_organization term Zamorano is not in terminag organization values.
-
 ## NEW VARIABLES
 # tool_type: class of tools used for the crop (manual, motorized, animal traction, or combinations); checked implement, traction, planting_method.
-
-## NOTES
-# Mechanization survey of 112 farmers in Honduras, 2023 (CIMMYT and Universidad Zamorano).
-# One row per crop the farmer reported planting (maize, common bean, coffee).
-# Superficie_* is crop area in hectares per the legend.
-# Topography mapped to landscape_position (plain / hillside / mixed).
-# GADM 4.1 municipality centroids used for coordinates (department+municipality match).
-
-## NOT PROCESSED
-# Named hand tools, machines, harvest and postharvest equipment lists.
-# Tractor access, tractor type/implements, machinery ownership, and perceived constraints.
-# Crop-cycle stages when tools are used and priority stages for mechanization.
-
 
 carob_script <- function(path) {
 
@@ -28,6 +10,23 @@ carob_script <- function(path) {
 Agricultural mechanization in Honduras: characterization, challenges, and opportunities for maize, beans, and coffee production systems.
 
 CIMMYT and Universidad Zamorano carried out a study across five departments of Honduras (Lempira, Copán, Intibucá, Olancho, and El Paraíso) to characterize farmers’ use of tools and machinery in maize, bean, and coffee systems, and to identify key challenges and opportunities for mechanization. In total, 112 structured surveys of farmers were conducted.
+"
+
+issues <- "
+	No yield data in the mechanization survey.
+	Four maize area values recorded as \"<0.0629\" ha were set to missing.
+	data_organization term Zamorano is not in terminag organization values.
+"
+
+notes <- "
+	Mechanization survey of 112 farmers in Honduras, 2023 (CIMMYT and Universidad Zamorano).
+	One row per crop the farmer reported planting (maize, common bean, coffee).
+	Superficie_* is crop area in hectares per the legend.
+	Topography mapped to landscape_position (plain / hillside / mixed).
+	GADM 4.1 municipality centroids used for coordinates (department+municipality match).
+	Not processed: Named hand tools, machines, harvest and postharvest equipment lists.
+	Not processed: Tractor access, tractor type/implements, machinery ownership, and perceived constraints.
+	Not processed: Crop-cycle stages when tools are used and priority stages for mechanization.
 "
 
 	uri <- "doi:10.71682/10549373"
@@ -45,8 +44,7 @@ CIMMYT and Universidad Zamorano carried out a study across five departments of H
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 45,
-		carob_effort = 0
+		carob_completion = 45
 	)
 
 	f1 <- ff[basename(ff) == "Caracterizacion_de_la_mecanizacion_en_Honduras_database_revJPE.xlsx"]
@@ -113,5 +111,5 @@ CIMMYT and Universidad Zamorano carried out a study across five departments of H
 	)
 	d <- merge(d, geo, by=c("adm1", "adm2"), all.x=TRUE, sort=FALSE)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

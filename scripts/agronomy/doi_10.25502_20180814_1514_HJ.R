@@ -21,13 +21,9 @@ notes <- "
 	  two garbled \"1/14/2004\" / \"2/14/2004\" entries are set to NA.
 	TGrainYld and TStoverYld are observed dry weights in t/ha (confirmed against doi:10.7910/DVN/C6DIIC dictionary).
 
-	NOT PROCESSED
-	tuchila_s1_plant.csv: repeated plant height / leaf count measurements (could be added as long table).
-	tuchila_s1_field.csv historical/administrative fields (DH, Postn, YrsCult, FalTyp, CS, Freq_OR, FType1, FType2,
-	  MType1, MType2, FertMet, ThinDa_mac, FNAppln_mac, PKAppln_mac, SNAppln_mac, WdgFda_mac, WdgSDa_mac).
-	tuchila_s1_plot.csv intermediate harvest sub-sample weights and adjusted yields (AdjHarea, TStoverFW, StoverFW,
-	  StFWbp, StFWSS, StDWSS, AdjStoverYld, CobNo, CobFW, CobFWbp, TCobFW, SSCobFW, GrainFWSS, GrainDWSS,
-	  TGrainYld_adj, GrainFWbp, GrainDWbp, StgPltsinWP, BirdD, TermiteD, Lodged).
+	Not processed: tuchila_s1_plant.csv: repeated plant height / leaf count measurements (could be added as long table).
+	Not processed: tuchila_s1_field.csv historical/administrative fields (DH, Postn, YrsCult, FalTyp, CS, Freq_OR, FType1, FType2, MType1, MType2, FertMet, ThinDa_mac, FNAppln_mac, PKAppln_mac, SNAppln_mac, WdgFda_mac, WdgSDa_mac).
+	Not processed: tuchila_s1_plot.csv intermediate harvest sub-sample weights and adjusted yields (AdjHarea, TStoverFW, StoverFW, StFWbp, StFWSS, StDWSS, AdjStoverYld, CobNo, CobFW, CobFWbp, TCobFW, SSCobFW, GrainFWSS, GrainDWSS, TGrainYld_adj, GrainFWbp, GrainDWbp, StgPltsinWP, BirdD, TermiteD, Lodged).
 "
 
 	uri <- "doi:10.25502/20180814/1514/HJ"
