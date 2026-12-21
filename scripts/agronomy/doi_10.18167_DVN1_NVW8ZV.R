@@ -226,7 +226,6 @@ notes <- "
 	d$row_spacing <- 150      # 4 rows of 10 m, 1.5 m apart
 	d$plot_area <- 60
 	d$yield_part <- "stems"
-	d$yield_moisture <- as.numeric(NA)   # not reported; fresh cane weight
 	d$yield_isfresh <- TRUE
 	# inter-row sprays are recorded on the intercrop. With no intercrop they stay on the cane.
 	alone <- !d$intercropped
@@ -245,7 +244,6 @@ notes <- "
 	di$variety <- NA
 	di$yield <- NA
 	di$yield_part <- NA
-	di$yield_moisture <- NA
 	di$yield_isfresh <- NA
 	di$bored_stalks <- NA
 	di$pest_species <- NA

@@ -11,11 +11,13 @@ Agriculture today places great strains on biodiversity, soils, water and the atm
 
 issues <- "
 	planting_date truncates year.org and year.conv to the first 4 characters; verify multi-year entries.
+	Two studies with >300 t/ha upstream unit errors (Herencia et al. chard 316.4-316.8 Mg/ha; Szafirowska et al. bell pepper 30-35.8 kg/m2) have yield set to NA.
 "
 
 notes <- "
-	K_fertilizer is not reported in the source data.
-
+	Fixed dt/ha unit conversion (previously matched t/ha and multiplied by 1000 instead of 100).
+	Retained fennel (valid terminag crop) and mapped sweet pepper (Appireddy et al., Szafirowska et al.) to bell pepper.
+	K_fertilizer, harvest_date, and yield_moisture are not reported in the source data.
 	Not processed: Rows with non-area yield units (kg/plant, lb/plant, kg/tree, trays/ha, boxes/ha, bales/ha, g, kg, kg/cm2) are dropped.
 "
 
@@ -100,7 +102,6 @@ notes <- "
 	
 	d <- carobiner::bindr(d1, d2)
 
-	d$K_fertilizer <- as.numeric(NA)
 	d$geo_from_source <- TRUE
  ### Fixing crop names
  
@@ -110,8 +111,8 @@ notes <- "
 	P <- gsub("^bean$", "common bean", P)
 	P <- gsub("chard", "beetroot", P)
 	P <- gsub("chili", "chili pepper", P)
+	P <- gsub("^pepper$", "bell pepper", P)
 	P <- gsub("elephant foot yam", "yam", P)
-	P <- gsub("fennel", "", P)
 	P <- gsub("grapes", "grape", P)
 	P <- gsub("muskmellon", "cantaloupe", P)
 	P <- gsub("oat", "oats", P)
@@ -124,13 +125,13 @@ notes <- "
 	d$crop <- P
 	yp <- c(
 		apple = "fruit", apricot = "fruit", banana = "fruit", barley = "grain",
-		beetroot = "roots", buckwheat = "grain", cabbage = "leaves", cantaloupe = "fruit",
+		beetroot = "roots", "bell pepper" = "fruit", buckwheat = "grain", cabbage = "leaves", cantaloupe = "fruit",
 		carrot = "roots", cauliflower = "flowers", "chili pepper" = "fruit", coffee = "seed",
 		"common bean" = "seed", cotton = "lint", cucumber = "fruit", endive = "leaves",
-		fig = "fruit", flax = "seed", grape = "fruit", hazelnut = "seed",
+		fennel = "bulbs", fig = "fruit", flax = "seed", grape = "fruit", hazelnut = "seed",
 		kiwi = "fruit", leek = "leaves", lettuce = "leaves", lucerne = "aboveground biomass",
 		maize = "grain", melon = "fruit", oats = "grain", onion = "bulbs",
-		pea = "seed", peach = "fruit", pepper = "fruit", "pigeon pea" = "seed",
+		pea = "seed", peach = "fruit", "pigeon pea" = "seed",
 		potato = "tubers", pumpkin = "fruit", rice = "grain", rye = "grain",
 		safflower = "seed", sorghum = "grain", soybean = "seed", spinach = "leaves",
 		strawberry = "fruit", "sugar beet" = "roots", sunflower = "seed", sweetpotato = "roots",
@@ -144,15 +145,18 @@ notes <- "
 	d$unit[d$reference == "Teasdale et al."] <- "kg/ha"
 	
 	d$yield <- ifelse(grepl("Kg/ha|kg/ha|ka/ha", d$unit), d$yield, 
-				ifelse(grepl("Mg/ha|t/ha", d$unit), d$yield*1000, 
-				ifelse(grepl("t/A|t/acre", d$unit), d$yield*1000*2.471, 
-				ifelse(grepl("g/m\\^2", d$unit), d$yield*10, #!! d$yield*1000, 
-				ifelse(grepl("kg/m2", d$unit), d$yield*10000,
-				ifelse(grepl("dt/ha", d$unit), d$yield*100,
-				ifelse(grepl("bu/acre|bushel/a|Bu/acre|bu/ac", d$unit) & grepl("maize", d$crop), d$yield*62.74,
-				ifelse(grepl("bu/acre|bushel/a|Bu/acre|bu/ac", d$unit) & grepl("soybean|wheat", d$crop), d$yield*67.25, 
-				ifelse(grepl("bu/acre|bushel/a|Bu/acre|bu/ac", d$unit) & grepl("oat", d$crop), d$yield*35.86, 
-				ifelse(grepl("lb/A", d$unit), d$yield*1.12085, -99))))))))))
+				ifelse(grepl("dt/ha", d$unit), d$yield * 100,
+				ifelse(grepl("Mg/ha|t/ha", d$unit), d$yield * 1000, 
+				ifelse(grepl("t/A|t/acre", d$unit), d$yield * 1000 * 2.471, 
+				ifelse(grepl("g/m\\^2", d$unit), d$yield * 10,
+				ifelse(grepl("kg/m2", d$unit), d$yield * 10000,
+				ifelse(grepl("bu/acre|bushel/a|Bu/acre|bu/ac", d$unit) & grepl("maize", d$crop), d$yield * 62.74,
+				ifelse(grepl("bu/acre|bushel/a|Bu/acre|bu/ac", d$unit) & grepl("soybean|wheat", d$crop), d$yield * 67.25, 
+				ifelse(grepl("bu/acre|bushel/a|Bu/acre|bu/ac", d$unit) & grepl("oat", d$crop), d$yield * 35.86, 
+				ifelse(grepl("lb/A", d$unit), d$yield * 1.12085, NA))))))))))
+	# Two upstream 10x unit errors (>300 t/ha): Herencia et al. chard (316 Mg/ha) and Szafirowska et al. bell pepper (30-35.8 kg/m2)
+	d$yield[(d$reference == "Herencia et al." & d$crop == "beetroot" & d$yield > 200000) |
+	        (d$reference == "Szafirowska et al." & d$crop == "bell pepper" & d$yield > 150000)] <- NA
 
 	
 	d$planting_date <- d$year 
@@ -246,10 +250,6 @@ notes <- "
 	d$geo_from_source[!is.na(d$geo_from)] <- d$geo_from[!is.na(d$geo_from)]
 	
 	d$lon <- d$lat <- d$geo_from <- NULL
-	
-	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

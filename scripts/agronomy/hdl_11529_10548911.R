@@ -90,7 +90,7 @@ notes <- "
 		season = "rabi",
 		crop = unname(ra_crop[trimws(r$CS)]),
 		rep = as.integer(r$Replication),
-		maize_equivalent_yield = r$Rabi.Maize.Equivalent.yld.t.ha * 1000,
+		#maize_equivalent_yield = r$Rabi.Maize.Equivalent.yld.t.ha * 1000,
 		protein_yield = r$Rabi.Protein.content.t.ha * 1000,
 		rain = r$Rainfall.received.Rabi,
 		irrigation_amount = r$Input.water.mm.R.I.Rabi - r$Rainfall.received.Rabi,

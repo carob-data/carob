@@ -204,7 +204,6 @@ notes <- "
 	d$depth_bottom <- 10
 	d$yield_part <- "grain"
 	d$yield_moisture <- 14
-	d$yield_isfresh <- TRUE
 
 	dlong <- carobiner::bindr(d2, d2species)
 	rownames(dlong) <- NULL
