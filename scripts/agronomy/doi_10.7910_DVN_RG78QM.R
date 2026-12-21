@@ -3,7 +3,11 @@
 
 carob_script <- function(path) {
 
-"This study contains grain yield data collected from IRRI's long term continuous cropping experiment, year"
+"
+Replication Data: IRRI Long Term Continuous Cropping Experiment 1991
+
+This study contains grain yield data collected from IRRI's long term continuous cropping experiment, 1991
+"
 
 	uri <- "doi:10.7910/DVN/RG78QM"
 	group <- "agronomy"

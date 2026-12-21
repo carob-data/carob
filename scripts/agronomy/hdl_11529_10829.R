@@ -1,4 +1,5 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
 
@@ -6,6 +7,11 @@ carob_script <- function(path) {
 
 issues <- "
 	Rows with missing yield are dropped.
+"
+
+notes <- "
+	Set treatment_vars = 'treatment;intercrops;crop_rotation' and extracted land_prep_method (ridge tillage for check/control, none for CA/direct seeding) and crop_rotation for rotation treatments.
+	Planting date, fertilizer rates, irrigation status, yield moisture, and yield_isfresh are not reported in the dataset.
 "
 
 	uri <- "hdl:11529/10829"
@@ -21,7 +27,7 @@ issues <- "
 		carob_effort = NA,
 		carob_date="2023-06-21",
 		carob_modified_by="Effie Ochieng';Robert Hijmans",
-		treatment_vars=NA,
+		treatment_vars="treatment;intercrops;crop_rotation",
 		response_vars="yield"
 	)
 
@@ -115,15 +121,26 @@ issues <- "
 	##"ds_maize" "ds_intercrop" "sc_719", "zm523", "mh_30", "pan53", "dkc5053")
  
 
-	d$intercrops <- NA
-	i <- d$crop != "maize"
+	d$yield_part <- ifelse(d$crop == "maize", "grain", "seed")
+
+	d$land_prep_method <- ifelse(grepl("^(check|control|conventional)", d$treatment), "ridge tillage",
+		ifelse(grepl("^(CA|ds_)", d$treatment), "none", NA_character_))
+
+	is_rot <- grepl("rotation", d$treatment)
+	d$crop_rotation <- "none"
+	d$crop_rotation[is_rot & grepl("cowpea", d$treatment)] <- "maize;cowpea"
+	d$crop_rotation[is_rot & grepl("groundnut", d$treatment)] <- "maize;groundnut"
+	d$crop_rotation[is_rot & grepl("legume", d$treatment)] <- "maize;legume"
+
+	d$intercrops <- "none"
+	i <- d$crop != "maize" & !is_rot
 	d$intercrops[i & grepl("maize", d$treatment)] <- "maize"
-	i <- d$crop == "maize"
+	i <- d$crop == "maize" & !is_rot
 	d$intercrops[i & grepl("pigeon", d$treatment)] <- "pigeon pea"
 	d$intercrops[i & grepl("velvet", d$treatment)] <- "velvet bean"
 	d$intercrops[i & grepl("cowpea", d$treatment)] <- "cowpea"
 	d$intercrops[i & grepl("soybean", d$treatment)] <- "soybean"
-	d$intercrops[i & grepl("legume", d$treatment)] <- "legume"
+	d$intercrops[i & grepl("legume|intercrop", d$treatment)] <- "legume"
 
 
 	d$adm1 <- carobiner::replace_values(d$adm1, 
@@ -156,33 +173,9 @@ issues <- "
 
 	d <- merge(d, geo, by ="location", all.x = TRUE)
 
-	d$planting_date <- as.character(NA)
 	d$plant_density[d$plant_density < 1] <- NA
-	
-	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
-	d$irrigated <- NA
-	
 	d <- d[!is.na(d$yield), ]
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta,  d,  path=path, issues=issues)
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }
-
-
-
-
-
-  # efyrouwa: finding the coordinates, this part should not be in the script or be commented out
-  ##RH  this loop should not be necessary; should be done by carobiner
-  # 	loc <- unique(d[c("country", "site")])
-  #  for (i in 1:nrow(l)) {
-  #     ll <- carobiner::geocode(country = l$country[i],location = l$site[i], service = "geonames", username = "efyrouwa")
-  #     ii <- unlist(jsonlite::fromJSON(ll))
-  #     c <- as.integer(ii["totalResultsCount"][[1]])
-  #     l$latitude[i] <- as.numeric(ifelse(c == 1, ii["geonames.lat"][1], ii["geonames.lat1"][1]))
-  #     l$longitude[i] <- as.numeric(ifelse(c == 1, ii["geonames.lng"][1], ii["geonames.lng1"][1]))
-  #   }
-  #  code below will print the cordinates then copy paste to make make a data frame
-  #   sss <- dput(l) 
 

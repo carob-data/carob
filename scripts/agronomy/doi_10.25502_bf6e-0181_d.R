@@ -14,7 +14,9 @@ issues <- "
 "
 
 notes <- "
-	VCR files were not processed because they were deemed less relevant for data reuse
+	FW_StorageRoot is cassava fresh storage-root yield (t/ha * 1000 -> kg/ha), mapped to yield and fwy_storage (reaches 53,300 kg/ha, slightly above the 50,000 kg/ha fwy_storage bound); fwy_stems reaches 42,700 kg/ha (retained as reported for 12-MAP cassava).
+	Irrigation status and yield_moisture are not reported in the dataset.
+	Not processed: VCR files (less relevant for agronomic reuse).
 "
 
 	uri <- "doi:10.25502/bf6e-0181/d"
@@ -67,21 +69,19 @@ notes <- "
 		treatment = r1$Fertilizer,
 		variety = r1$Variety,
 		plant_height = r1$H12MAP,
-		fwy_roots =  r1$FW_StorageRoot*1000,
-		yield = r1$FW_StorageRoot*1000,
+		fwy_storage = r1$FW_StorageRoot * 1000,
+		yield = r1$FW_StorageRoot * 1000,
 		harvest_index = r1$Harvest_Index_HI,
-		fwy_stems = r1$FW_Stem*1000,
+		fwy_stems = r1$FW_Stem * 1000,
 		OM_used = grepl("FYM", r1$Fertilizer),
-		
-		##from publication
+
+		## from publication
 		land_prep_method = "hoeing",
 		crop = "cassava",
 		country = "Democratic Republic of the Congo",
 		yield_part = "roots",
 		on_farm = TRUE,
 		is_survey = FALSE,
-		irrigated = NA,
-		yield_moisture = as.numeric(NA),
 		yield_isfresh = TRUE, # FW_StorageRoot is fresh weight
 		trial_id = paste(r1$Village, r1$ID, sep = "-")
 	)

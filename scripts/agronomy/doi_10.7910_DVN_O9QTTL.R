@@ -1,8 +1,13 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
 
-"This study contains grain yield data collected from IRRI's long term continuous cropping experiment, year"
+"
+Replication Data: IRRI Long Term Continuous Cropping Experiment 2014
+
+This study contains grain yield data collected from IRRI's long term continuous cropping experiment, 2014
+"
 
 	uri <- "doi:10.7910/DVN/O9QTTL"
 	group <- "agronomy"

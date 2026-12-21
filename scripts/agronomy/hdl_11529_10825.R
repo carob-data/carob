@@ -1,11 +1,17 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
-  
+
 "On-farm demonstration plots were set in Zambia to demonstrate the effects of conservation agriculture (CA) technologies as compared to the traditional farmers practice (ploughing with a mouldboard plough). The CA treatments included basins (BA), ripping (RI) and direct seeding with a direct seeder (DS) and direct seeding with a jab planter (JP). Also superimposed to the treatments are rotations and intercropping of maize with a grain legume (either soyabean or cowpea) and these are compared with continuous maize planting. The study is carried out in various communities of Zambia. Thus, the data set presents yields for maize and the legumes from these sites over 9 seasons (2006-2015). (2016-12-08)"
-  
+
 issues <- "
 	Rows with missing yield are dropped.
+"
+
+notes <- "
+	Separated land_prep_method (ploughing, ripping, basins, none) from planting_method (manual, dibbling, direct seeding).
+	Fertilizer rates, harvest_date, yield moisture, and yield_isfresh are not reported in the dataset.
 "
 
 	uri <- "hdl:11529/10825"
@@ -19,9 +25,9 @@ issues <- "
 		carob_contributor="Cedric Ngakou",
 		carob_effort = NA,
 		carob_date="2023-08-02",
-		data_type="on-station experiment",
-		treatment_vars = "crop_rotation;planting_method;intercrops",
-		response_vars = "yield"		
+		data_type="on-farm experiment",
+		treatment_vars = "land_prep_method;planting_method;crop_rotation;intercrops",
+		response_vars = "yield"
     )
   
   	f <- ff[basename(ff) == "Summary Zambia On-farm Demonstration 2006-2015.xls"]
@@ -67,38 +73,38 @@ issues <- "
 
 	d$trial_id <- paste0(d$crop, "_", d$location)
 	
-	p <- carobiner::fix_name(d$treatment)
-	p <- gsub("DS", "direct seeder", p)
-	## probably hand seeding?
-	p <- gsub("Control plot", "control", p)
-	p <- gsub("check", "control", p)
+	p <- tolower(carobiner::fix_name(d$treatment))
+	p <- gsub("^ds$", "direct seeder", p)
+	p <- gsub("^ds,", "direct seeder,", p)
+	p <- gsub("control plot|check", "control", p)
 	p <- gsub("dibble stick", "dibbling stick", p)
 	p <- gsub("jabplanter", "jab planter", p)
-	p <- tolower(gsub("^Direct$", "direct seeder",p))
+	p <- gsub("^direct$", "direct seeder", p)
+	p[p == "basin"] <- "basins"
 
-	p[p=="basin"] <- "basins"
-
-	d$planting_method <- p
-
-	pp <- sapply(strsplit(p, ","), \(i) i[1])
+	pp <- trimws(sapply(strsplit(p, ","), \(i) i[1]))
 
 	d$planting_implement <- pp
 	d$planting_implement[!(d$planting_implement %in% c("direct seeder", "jab planter", "dibbling stick"))] <- NA
 
 	d$land_prep_method <- "none"
-	d$land_prep_method[pp=="control"] <- "ploughing"
-	d$land_prep_method[pp=="ripper"] <- "ripping"
-	d$land_prep_method[pp=="basins"] <- "basins"
+	d$land_prep_method[pp == "control"] <- "ploughing"
+	d$land_prep_method[pp == "ripper"] <- "ripping"
+	d$land_prep_method[pp == "basins"] <- "basins"
+
+	d$planting_method <- "direct seeding"
+	d$planting_method[pp %in% c("control", "basins")] <- "manual"
+	d$planting_method[pp %in% c("dibbling stick", "jab planter")] <- "dibbling"
 
 	d$land_prep_implement <- "none"
-	d$land_prep_implement[pp=="control"] <- "mouldboard plough" 
-	d$land_prep_implement[pp=="ripper"] <- "ripper"
+	d$land_prep_implement[pp == "control"] <- "mouldboard plough"
+	d$land_prep_implement[pp == "ripper"] <- "ripper"
 
-	d$intercrops <- ifelse(grepl("maize/cowpea int", p), "cowpea", "none")
-	
-	d$crop_rotation <- ifelse(grepl("maize-cowpea rotation", p), "maize; cowpea",
-			ifelse(grepl("maize-soybean rotation", p), "maize; soybean",
-			ifelse(grepl("soybean-maize rotation", p), "maize; soybean", "none")))
+	d$intercrops <- ifelse(grepl("maize/cowpea int", p),
+		ifelse(d$crop == "maize", "cowpea", "maize"), "none")
+
+	d$crop_rotation <- ifelse(grepl("maize-cowpea rotation|cowpea-maize rotation", p), "maize;cowpea",
+			ifelse(grepl("maize-soybean rotation|soybean-maize rotation", p), "maize;soybean", "none"))
 													 
 	# add longitude and	latitude
 	geo <- data.frame(
@@ -115,13 +121,8 @@ issues <- "
 	d$plant_density[d$plant_density == 0] <- NA
 	d <- d[!is.na(d$yield), ]
 	d <- unique(d)
-	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
-	
-	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(meta, d, path=path, issues=issues)
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }
 
 

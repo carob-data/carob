@@ -14,6 +14,11 @@ issues <- "
 	Fert.Grade columns are product analyses (%). They are converted to elemental kg/ha with the g/plot amount and plot area. The separate N/P2O5/K2O kg/ha columns stay as the reported totals.
 "
 
+notes <- "
+	Converted fertilizer_amount1..7 from g/plot to kg/ha (* 10 / plot_area); recoded plot_area = 0 (5 rows) and empty weeding_implement strings to NA.
+	Irrigation status and yield_moisture are not reported in the dataset.
+"
+
 	uri <- "hdl:11529/10547959"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -324,14 +329,16 @@ issues <- "
 	  
 	  # Fert.Grade.* is percent nutrient in the product, not kg/ha.
 	  # kg/ha = g/plot * 10 / plot_area_m2 * (percent/100) / oxide factor
+	  area <- ifelse(!is.na(d5$plot_area) & d5$plot_area > 0, d5$plot_area, NA_real_)
 	  to_rate <- function(grams, area, percent, oxide) {
 	    as.numeric(grams) * 10 / as.numeric(area) * as.numeric(percent) / 100 / oxide
 	  }
 	  for (i in 1:7) {
 	    grams <- d5[[paste0("fertilizer_amount", i)]]
-	    d5[[paste0("N_fertilizer", i)]] <- to_rate(grams, d5$plot_area, d5[[paste0("N_fertilizer", i)]], 1)
-	    d5[[paste0("P_fertilizer", i)]] <- to_rate(grams, d5$plot_area, d5[[paste0("P_fertilizer", i)]], 2.29)
-	    d5[[paste0("K_fertilizer", i)]] <- to_rate(grams, d5$plot_area, d5[[paste0("K_fertilizer", i)]], 1.2051)
+	    d5[[paste0("N_fertilizer", i)]] <- to_rate(grams, area, d5[[paste0("N_fertilizer", i)]], 1)
+	    d5[[paste0("P_fertilizer", i)]] <- to_rate(grams, area, d5[[paste0("P_fertilizer", i)]], 2.29)
+	    d5[[paste0("K_fertilizer", i)]] <- to_rate(grams, area, d5[[paste0("K_fertilizer", i)]], 1.2051)
+	    d5[[paste0("fertilizer_amount", i)]] <- as.numeric(grams) * 10 / area
 	  }
 	  
 	  d5 <- d5[!is.na(d5$year),]
@@ -534,6 +541,8 @@ issues <- "
 	d$herbicide_dates <- gsub("", NA, d$herbicide_dates)
 	d$season <- "kharif"
 	d$weeding_implement <- gsub("sprayer", "manual", d$weeding_implement)
+	d$weeding_implement[!is.na(d$weeding_implement) & trimws(d$weeding_implement) == ""] <- NA
+	d$plot_area[!is.na(d$plot_area) & d$plot_area <= 0] <- NA
   ### fixing herbicide product
 	
 	P <- carobiner::fix_name(d$herbicide_product)
@@ -565,10 +574,8 @@ issues <- "
 	d$crop <- "rice"
 	d$is_survey <- FALSE 
 	d$yield_part <- "grain" 
-	d$country <- "Nepal" 
-	d$yield_moisture <- NA_real_
+	d$country <- "Nepal"
 	d$geo_from_source <- FALSE
-	d$irrigated <- NA
 	d$yield_isfresh <- TRUE
 	
 	d <- unique(d)
@@ -590,7 +597,7 @@ issues <- "
 	Nm1 <- names(d)[i]
   d <- d[, !names(d) %in% Nm1]
 
-	carobiner::write_files(path, meta, d, long= fert_long, issues=issues)
+	carobiner::write_files(path, meta, d, long=fert_long, issues=issues, notes=notes)
 }
 
 
