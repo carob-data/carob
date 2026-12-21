@@ -144,13 +144,20 @@ notes <- "
 		loc <- carobiner::fix_name(r14$Node, "title")
 		loc[loc == "Folimari"] <- "Falimari"
 
-		# Derive per-plot fertilizer_type from products applied in splits 1..8
+		# Derive per-plot fertilizer_date and N_splits from splits 1..8
 		pcols <- grep("^Product\\.used", names(r7), value = TRUE)
-		pmat <- sapply(pcols, function(col) map_fert_prod(r7[[col]]))
-		ftype <- apply(pmat, 1, function(v) {
+		dcols <- grep("^Date\\.of\\.application", names(r7), value = TRUE)
+		stopifnot(length(dcols) == 8, length(pcols) == 8)
+		dmat <- sapply(dcols, function(col) excel_date(r7[[col]]))
+		fdate <- apply(dmat, 1, function(v) {
 			u <- unique(v[!is.na(v)])
-			if (length(u)) paste(u, collapse = ";") else NA_character_
+			if (length(u)) paste(u, collapse = "; ") else NA_character_
 		})
+		gncols <- paste0("Fert.Grade.N", c("", paste0(".", 1:7)))
+		nsplits <- rowSums(sapply(gncols, function(col) {
+			x <- as.numeric(r7[[col]])
+			!is.na(x) & x > 0
+		}))
 
 		d <- data.frame(
 			year = as.character(r14$Year),
@@ -188,8 +195,10 @@ notes <- "
 			N_fertilizer = as.numeric(r7$N....kg.ha.),
 			P_fertilizer = as.numeric(r7$P2O5..kg.ha.) / 2.29,
 			K_fertilizer = as.numeric(r7$K2O..kg.ha.) / 1.2051,
-			fertilizer_type = ftype,
+			N_splits = as.integer(nsplits),
+			fertilizer_date = fdate,
 			fertilizer_cost = as.numeric(r7$Fertilizer.cost..INR.ha.),
+			currency = "INR",
 			harvest_cost = as.numeric(r11$Operation.cost.thresher..INR.ha.),
 			yield = as.numeric(r14$grain.yield.t.ha.) * 1000,
 			fwy_total = as.numeric(r14$Biomass..t.ha.) * 1000,
@@ -203,9 +212,7 @@ notes <- "
 		d$anthesis_days[d$anthesis_days < 0] <- NA_real_
 		d$plot_idx <- seq_len(n)
 
-		# Split fertilizer applications 1..8 (using grep for date/product cols because 2016/2017 column names differ)
-		dcols <- grep("^Date\\.of\\.application", names(r7), value = TRUE)
-		stopifnot(length(dcols) == 8, length(pcols) == 8)
+		# Split fertilizer applications 1..8 in tall long format with per-split fertilizer_type
 		flist <- lapply(1:8, function(k) {
 			suf <- if (k == 1) "" else paste0(".", k - 1)
 			grams <- as.numeric(r7[[paste0("Fertilizer.applied.g.plot", suf)]])
@@ -214,20 +221,18 @@ notes <- "
 			gk <- as.numeric(r7[[paste0("Fert.Grade.K2O", suf)]])
 			pr <- as.numeric(r7[[paste0("Farm.gate.price.per.kg", suf)]])
 			amt <- grams * 10 / area # g/plot -> kg/ha
-			data.frame(
-				plot_idx = seq_len(n),
-				order = as.integer(k),
-				date = excel_date(r7[[dcols[k]]]),
-				fertilizer_type = map_fert_prod(r7[[pcols[k]]]),
-				fertilizer_amount = amt,
-				N_fertilizer = amt * gn / 100,
-				P_fertilizer = amt * gp / 100 / 2.29,
-				K_fertilizer = amt * gk / 100 / 1.2051,
-				fertilizer_price = pr
+			dt <- excel_date(r7[[dcols[k]]])
+			ft <- map_fert_prod(r7[[pcols[k]]])
+			rbind(
+				data.frame(plot_idx = seq_len(n), order = as.integer(k), date = dt, fertilizer_type = ft, variable = "fertilizer_amount", value = amt),
+				data.frame(plot_idx = seq_len(n), order = as.integer(k), date = dt, fertilizer_type = ft, variable = "N_fertilizer", value = amt * gn / 100),
+				data.frame(plot_idx = seq_len(n), order = as.integer(k), date = dt, fertilizer_type = ft, variable = "P_fertilizer", value = amt * gp / 100 / 2.29),
+				data.frame(plot_idx = seq_len(n), order = as.integer(k), date = dt, fertilizer_type = ft, variable = "K_fertilizer", value = amt * gk / 100 / 1.2051),
+				data.frame(plot_idx = seq_len(n), order = as.integer(k), date = dt, fertilizer_type = ft, variable = "fertilizer_price", value = pr)
 			)
 		})
 		fl <- do.call(rbind, flist)
-		fl <- fl[!is.na(fl$fertilizer_amount) | !is.na(fl$N_fertilizer) | !is.na(fl$P_fertilizer) | !is.na(fl$K_fertilizer), ]
+		fl <- fl[!is.na(fl$value), ]
 
 		# Sheet 9 (Pesticide applications; 2015 has 104 rows for 112 plots)
 		p_loc <- carobiner::fix_name(r10$Node, "title")
@@ -328,7 +333,7 @@ notes <- "
 	d$yield_isfresh <- FALSE
 
 	stopifnot(!anyDuplicated(d$record_id))
-	stopifnot(!anyDuplicated(fert_long[, c("record_id", "order")]))
+	stopifnot(!anyDuplicated(fert_long[, c("record_id", "order", "variable")]))
 
 	carobiner::write_files(path, meta, d, long = fert_long, issues=issues, notes=notes)
 }
