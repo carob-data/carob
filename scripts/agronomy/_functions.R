@@ -20,6 +20,7 @@ get_elements_from_product <- function(fertab, products) {
 
 
 
+# UNUSED: superseded by scripts/agronomy/doi_10.7910_DVN_HKX9SF.R (50 yearly scripts moved to scripts/_rejected/agronomy/)
 IRRI_LTE <- function(f, path) {
 
 	uri2 <- "doi:10.7910/DVN/HKX9SF"
