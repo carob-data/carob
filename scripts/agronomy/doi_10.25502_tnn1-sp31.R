@@ -12,14 +12,16 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 "
 
 issues <- "
-	Missing P_fertilizer and S_fertilizer are filled with 0; verify whether NAs are zero-input controls or unknown amounts.
-	Fertilizer calculations reference d1 after merge() into d; verify row alignment.
+	Some plots have contradictions between description_treatment and recorded TSP/gypsum weights (e.g. weights entered on plots described as no fertilizer, or NA on fertilized plots); weights are used when present and NAs on plots described as fertilized remain NA.
 "
 
 notes <- "
-	Yield was derived from unshelled groundnut pod weight (kg/plot) converted to kg/ha; plots 5-8 are mostly empty.
-
-	Not processed: nutrition.csv, production.csv, labour_income_and_assets.csv, and land_crops_and_livestock.csv (general farm/household data).
+	Yield is derived from unshelled groundnut pod weight (kg/plot) converted to kg/ha; plots 5-8 are present on only 4 farms.
+	Variety is extracted per plot from description_treatment (Serenut 5 vs Serenut 6); row_spacing is computed as plot_width / number_of_rows * 100 (cm).
+	Missing or erroneous household GPS coordinates (farm 8 lon 33.0, farm 9 NA) were filled from field GPS coordinates; source GPS coordinates are rounded to 0.1 degree.
+	Farm 11 harvest date 2015-12-22 was corrected to 2014-12-22 (1-year typo in 2014 Season II trial); partial YYYY-MM harvest dates are preserved; planting_date set to 2014 from trial title.
+	yield_moisture, irrigation status, and exact planting dates are not reported.
+	NOT PROCESSED: relative_performance_plot_* (qualitative farmer comparison), germination ratings, and household files (nutrition.csv, production.csv, labour_income_and_assets.csv, land_crops_and_livestock.csv).
 "
 
 	uri <- "doi:10.25502/tnn1-sp31"
@@ -33,136 +35,137 @@ notes <- "
 		design = NA,
 		data_type = "on-farm experiment",
 		treatment_vars = "variety;P_fertilizer;S_fertilizer",
-		response_vars = "yield;fwy_total", 
+		response_vars = "yield;fwy_storage;fwy_total",
 		carob_contributor = "Kudzaishe M. Muzata",
 		carob_date = "2026-07-13",
-		carob_completion = 40,	
+		carob_completion = 40,
 		carob_effort = 18
 	)
-	
+
 	f1 <- ff[basename(ff) == "experiment.csv"]
 	f2 <- ff[basename(ff) == "general.csv"]
-	# f3 <- ff[basename(ff)  == "labour_income_and_assets.csv"]
-	# f4 <- ff[basename(ff) == "land_crops_and_livestock.csv"]
-	# f5 <- ff[basename(ff) == "variable_definitions.csv"]
 
 	r1 <- read.csv(f1)
 	r2 <- read.csv(f2)
-	# r3 <- read.csv(f3)
-	# r4 <- read.csv(f4)
-	# r5 <- read.csv(f5)
 
-	# constructing a function to extract data for each experimental plot
-	make_plot <- function(i){ 
-		width_col <- grep(paste0("width_of_harvested_plot_crop_1_plot_", i), names(r1), value = TRUE) 	
+	# extract data for each experimental plot (1-8)
+	make_plot <- function(i) {
+		width_col <- grep(paste0("width_of_harvested_plot_crop_1_plot_", i), names(r1), value = TRUE)
 		pod_col <- grep(paste0("pod_weight.*crop_1.*plot_", i, "\\.kg$"), names(r1), value = TRUE)
+		trt <- trimws(as.character(r1[[paste0("description_treatment_", i)]]))
+		trt[trt == ""] <- NA_character_
+		var_from_trt <- ifelse(grepl("SERENUT\\s*6", trt, ignore.case = TRUE), "Serenut 6",
+			ifelse(grepl("SERENUT\\s*5", trt, ignore.case = TRUE), "Serenut 5", NA_character_))
+		var_fallback <- trimws(as.character(r1[["experimental_treatments_variety_crop_1"]]))
+		var_fallback[tolower(var_fallback) %in% c("", "groundnut")] <- NA_character_
+		variety <- ifelse(!is.na(var_from_trt), var_from_trt, carobiner::fix_name(var_fallback, "title"))
+
+		plot_width <- as.numeric(r1[[width_col[1]]])
+		plot_length <- as.numeric(r1[[paste0("depth_of_harvested_plot_perpen_dicular_to_rows_crop_1_plot_", i, ".m")]])
+		plot_area <- plot_width * plot_length
+		num_rows <- as.numeric(r1[[paste0("number_of_rows_in_plot_crop_1_plot_", i)]])
+		tsp <- as.numeric(r1[[paste0("fert_1_kg_plot_plot_", i, ".kg_per_plot")]])
+		gyp <- as.numeric(r1[[paste0("fert_2_kg_plot_plot_", i, ".kg_per_plot")]])
+
+		# TSP = 46% P2O5 (P = P2O5 / 2.29); gypsum = 18.5% S
+		p_fert <- (tsp / plot_area) * 0.46 / 2.29 * 10000
+		s_fert <- (gyp / plot_area) * 0.185 * 10000
+		no_fert <- !is.na(trt) & grepl("no fertilizer", trt, ignore.case = TRUE)
+		has_tsp <- !is.na(trt) & grepl("TSP", trt, ignore.case = TRUE)
+		has_gyp <- !is.na(trt) & grepl("GYPSUM", trt, ignore.case = TRUE)
+		p_fert[is.na(p_fert) & (no_fert | (has_gyp & !has_tsp))] <- 0
+		s_fert[is.na(s_fert) & (no_fert | (has_tsp & !has_gyp))] <- 0
+
+		pod_weight <- as.numeric(r1[[pod_col[1]]])
+		biomass_kg <- as.numeric(r1[[paste0("above_ground_biomass_weight_husks_stover_res_crop_1_plot_", i, ".kg")]])
+		yld <- (pod_weight / plot_area) * 10000
+
 		d <- data.frame(
 			hhid = as.character(r1[["id"]]),
-			trial_id = r1[["farm_id"]], # could be field_id (not sure as it identifies specific fields on farm and not the whole farm)
-			treatment = r1[[paste0("description_treatment_", i)]], 
+			trial_id = r1[["farm_id"]],
+			treatment = trt,
 			plot_id = as.character(i),
-			variety = tolower(r1[["experimental_treatments_variety_crop_1"]]),
-			plot_width = as.numeric(r1[[width_col[1]]]),
-			plot_length = as.numeric(r1[[paste0("depth_of_harvested_plot_perpen_dicular_to_rows_crop_1_plot_", i, ".m")]]),
-			TSP = as.numeric(r1[[paste0("fert_1_kg_plot_plot_", i, ".kg_per_plot")]]), # measured in kg
-			gypsum = as.numeric(r1[[paste0("fert_2_kg_plot_plot_", i, ".kg_per_plot")]]), # measured in kg
-			inoculated = tolower(r1[[paste0("inoculant_y_n_plot_", i)]]) == "y",
-			relative_performance = r1[[paste0("relative_performance_plot_", i, "_yield")]]
-			#germination_rate = as.numeric(r1[[paste0("germination_crop_1_treatment_", i)]])
+			variety = variety,
+			plot_width = plot_width,
+			plot_length = plot_length,
+			plot_area = plot_area,
+			row_spacing = (plot_width / num_rows) * 100, # m -> cm
+			N_fertilizer = 0,
+			P_fertilizer = p_fert,
+			K_fertilizer = 0,
+			S_fertilizer = s_fert,
+			lime = 0,
+			inoculated = tolower(trimws(as.character(r1[[paste0("inoculant_y_n_plot_", i)]]))) == "y",
+			yield = yld,
+			fwy_storage = yld,
+			fwy_total = (biomass_kg / plot_area) * 10000
 		)
-		d$plot_area = d$plot_width * d$plot_length
-		num_rows <- as.numeric(r1[[paste0("number_of_rows_in_plot_crop_1_plot_", i)]])
-		d$row_spacing = num_rows / d$plot_width
-
-#NOTE: yield is the _fresh weight_ production (kg/ha) of the "yield_part 
-		pod_weight = as.numeric(r1[[pod_col[1]]])
-		biomass_kg = as.numeric(r1[[paste0("above_ground_biomass_weight_husks_stover_res_crop_1_plot_", i, ".kg")]])
-		d$fwy_storage <- d$yield <- (pod_weight/d$plot_area) * 10000 # converted to kg/ha
-		d$fwy_total <- (biomass_kg/d$plot_area) * 10000
 		d[!is.na(d$yield), ]
 	}
-	# creating plot records for treatments 1-4 and stacking them
+
 	d1 <- do.call(rbind, lapply(1:8, make_plot))
-	
-	# normalising treatment
+
+	# normalise treatment text
 	d1$treatment <- gsub("ground nut variety | applied", "", trimws(d1$treatment))
 	d1$treatment <- gsub(" with | plus ", ", ", d1$treatment)
 	d1$treatment <- gsub("fertilizers", "fertilizer", d1$treatment)
 	d1$treatment <- gsub(", fertilizer", ",", d1$treatment)
-	d1$treatment[d1$treatment == ""] <- NA
+	d1$treatment[d1$treatment == ""] <- NA_character_
+
+	# build ISO harvest dates preserving YYYY-MM when day is missing
+	h_yr <- as.integer(r2[["date_harvest_yyyy_technician_1"]])
+	h_mo <- match(tolower(trimws(as.character(r2[["date_harvest_mm_technician_1"]]))), tolower(month.name))
+	h_dy <- as.integer(r2[["date_harvest_dd_technician_1"]])
+	# farm 11 recorded 22 December 2015 in this 2014 Season II trial (1-year typo)
+	h_yr[r2[["id"]] == 11 & !is.na(h_yr) & h_yr == 2015 & !is.na(h_mo) & h_mo == 12] <- 2014L
+	hdate <- ifelse(!is.na(h_yr) & !is.na(h_mo) & !is.na(h_dy), sprintf("%04d-%02d-%02d", h_yr, h_mo, h_dy),
+		ifelse(!is.na(h_yr) & !is.na(h_mo), sprintf("%04d-%02d", h_yr, h_mo), NA_character_))
+
+	# use household GPS, falling back to field GPS when missing or out of district (farm 8 lon 33.0)
+	lat <- as.numeric(r2[["gps_latitude_hh.decimal_degrees"]])
+	lon <- as.numeric(r2[["gps_longitude_hh.decimal_degrees"]])
+	lat_f <- as.numeric(r2[["gps_latitude_field"]])
+	lon_f <- as.numeric(r2[["gps_longitude_field"]])
+	bad_geo <- is.na(lat) | is.na(lon) | lon < 33.5
+	lat[bad_geo] <- lat_f[bad_geo]
+	lon[bad_geo] <- lon_f[bad_geo]
+
+	adm3 <- carobiner::fix_name(trimws(r2[["sector_ward"]]), "title")
+	adm3[adm3 == "Goligoli"] <- "Goli Goli"
 
 	d2 <- data.frame(
 		hhid = as.character(r2[["id"]]),
-		# could be field_id (not sure as it identifies specific fields on farm and not the whole farm)
-		trial_id = r2[["farm_id"]], 
-		# survey_date = as.character(as.Date(paste(r2[["date_field_survey_yyyy"]], r2[["date_field_survey_mm"]], r2[["date_field_survey_dd"]], sep="-"), format = "%Y-%B-%d")),
-		# date of hh survey, but hh survey not yet processed
-		# date = as.integer(r2[["date_hhsurvey_yyyy.years"]]),
-		country = "Uganda", #r2[["country"]],
-		adm2 = carobiner::fix_name(r2[["district"]], "title"),
-		adm3 = carobiner::fix_name(r2[["sector_ward"]], "title"),
-		location = tolower(r2[["village"]]),
-		latitude = as.numeric(r2[["gps_latitude_hh.decimal_degrees"]]),
-		longitude = as.numeric(r2[["gps_longitude_hh.decimal_degrees"]]),
-		geo_from_source = TRUE,		
+		trial_id = r2[["farm_id"]],
+		country = "Uganda",
+		adm2 = carobiner::fix_name(trimws(r2[["district"]]), "title"),
+		adm3 = adm3,
+		location = carobiner::fix_name(trimws(r2[["village"]]), "title"),
+		latitude = lat,
+		longitude = lon,
+		geo_from_source = TRUE,
 		elevation = as.numeric(r2[["gps_altitude_hh.m"]]),
-		harvest_date = as.character(as.Date(paste(r2[["date_harvest_yyyy_technician_1"]], r2[["date_harvest_mm_technician_1"]], r2[["date_harvest_dd_technician_1"]], sep="-"), format = "%Y-%B-%d"))
+		harvest_date = hdate
 	)
-	#d2$date[is.na(d2$date)] <- 2014 # filling in missing data in "year"
 
-	# assigned longitude/latitude for missing location (id9) in general.csv 
-	missing_geo <- (is.na(d2$latitude) | is.na(d2$longitude))
-	d2$geo_from_source <- !missing_geo
-	d2$geo_uncertainty <- NA
-	d2$geo_source <- NA
-	# d2$adm3[missing_geo] # [1] "Kagumu"
-	d2$latitude[missing_geo] <- 1.1187 
-	d2$longitude[missing_geo] <- 33.8428
-	d2$geo_uncertainty[missing_geo] <- 5906 # meters
-	d2$geo_source[missing_geo] <- "GADM 4.1, adm3"
+	d <- merge(d1, d2, by = c("hhid", "trial_id"), all.x = TRUE)
+	d$trial_id <- as.character(as.integer(as.factor(d$trial_id)))
 
-	d <- merge(d1, d2, by = c("hhid", "trial_id"), all.x = TRUE) 
-	d$trial_id <- as.character(as.numeric(as.factor(d$trial_id)))
+	has_p <- !is.na(d$P_fertilizer) & d$P_fertilizer > 0
+	has_s <- !is.na(d$S_fertilizer) & d$S_fertilizer > 0
+	no_ps <- !is.na(d$P_fertilizer) & d$P_fertilizer == 0 & !is.na(d$S_fertilizer) & d$S_fertilizer == 0
+	d$fertilizer_type <- ifelse(has_p & has_s, "TSP;gypsum",
+		ifelse(has_p, "TSP",
+		ifelse(has_s, "gypsum",
+		ifelse(no_ps, "none", NA_character_))))
 
-### Fertilizers 
-## note that we use P and K, not P2O5 and K2O
-## P <- P2O5 / 2.29
-## K <- K2O / 1.2051
-## TSP: 46% P2O5
-## GYPSUM: 18.5% S
-	P2O5 <- (d1$TSP/d1$plot_area) * 0.46 * 10000 # converting mass of tsp applied to p2o5 mass kg/ha
-   	d$P_fertilizer <- P2O5 / 2.29 # converting to elemental p mass kg/ha
-   	d$K_fertilizer <- 0
-   	d$N_fertilizer <- 0
-   	d$S_fertilizer <- (d1$gypsum/d1$plot_area) * 0.185 * 10000
-   	d$lime <- 0
-
-	d$P_fertilizer[is.na(d$P_fertilizer)] <- 0 # if data val is na, fill as 0
-	d$S_fertilizer[is.na(d$S_fertilizer)] <- 0
-
-## normalize names 
-   	d$fertilizer_type <- ifelse((d$P_fertilizer > 0) & (d$S_fertilizer > 0), "TSP;gypsum",
-			ifelse(d$P_fertilizer > 0, "TSP", 
-			ifelse(d$S_fertilizer > 0, "gypsum", "none")))
-
-	d$TSP <- d$gypsum <- NULL
-
-## for legumes   
-   	d$inoculant <- NA
-
-## Yield
 	d$yield_part <- "pod" # recorded as unshelled pods, no values for shelled grain given
-	d$yield_moisture <- NA # not recorded
 	d$yield_isfresh <- NA # not stated
-
-## about data
 	d$on_farm <- TRUE
-	d$is_survey <- FALSE	
-	d$irrigated <- NA
-## crop
+	d$is_survey <- FALSE
 	d$crop <- "groundnut"
-	d$planting_date <- NA # not recorded
-	
- 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
+	d$planting_date <- "2014"
+	d$season <- "second"
+
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 

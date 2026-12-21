@@ -1,4 +1,5 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
    
@@ -6,6 +7,13 @@ carob_script <- function(path) {
    
 issues <- "
 	ZnSO4 product rate was not stored as Zn_fertilizer because the hydrate, and therefore the Zn fraction, is not given.
+"
+
+notes <- "
+	Sun-dried grain yield is stored as yield (yield_isfresh = FALSE) rather than 0%-moisture dmy_storage.
+	Normalized join keys (trimws) across sheets to preserve variety and phenology matches; parsed Excel serial dates in pesticide/weeding columns.
+	Coordinates for the 5 Rajshahi/Bangladesh nodes are estimated offline (geo_from_source = FALSE).
+	MISSING: yield_moisture is not reported.
 "
 
    uri <- "hdl:11529/10547963"
@@ -17,7 +25,7 @@ issues <- "
       publication="doi:10.1016/j.fcr.2019.04.005", 
       project=NA, 
       data_type= "experiment", 
-      response_vars= "dmy_storage;fwy_total", 
+      response_vars= "yield;fwy_total",
       treatment_vars = "variety;land_prep_method;crop_rotation", 
       carob_contributor= "Cedric Ngakou", 
       carob_effort = NA,
@@ -26,6 +34,14 @@ issues <- "
    
    ff <- ff[grep("xlsx",basename(ff))]
    
+   norm_keys <- function(x) {
+      for (k in intersect(c("location", "crop_sys", "treatment", "year", "season", "farmer_name"), names(x))) {
+         x[[k]] <- trimws(as.character(x[[k]]))
+      }
+      if ("location" %in% names(x)) x$location[x$location == "Nabinagr"] <- "Nabinagar"
+      x
+   }
+
    process <- function(f){
       ## site information  
       r <- carobiner::read.excel.hdr(f, sheet="2 - Site information", skip=5, fix_names = TRUE)
@@ -44,7 +60,7 @@ issues <- "
          
       )
       ## removing empty rows 
-      d1 <- d1[!is.na(d1$year),] 
+      d1 <- norm_keys(d1[!is.na(d1$year),])
       
 
       ## process land prep operation
@@ -64,7 +80,7 @@ issues <- "
          land_prep_implement= r1$X0peration.1.Implement.used
       )
       
-      d <- merge(d1, d2, by=c("location", "crop_sys", "treatment", "year", "season", "farmer_name"), all.x = TRUE)
+      d <- merge(d1, norm_keys(d2), by=c("location", "crop_sys", "treatment", "year", "season", "farmer_name"), all.x = TRUE)
       
       ## Stand counts & Phenology
       r2 <- carobiner::read.excel.hdr(f,  sheet = "4- Stand counts & Phenology", skip=4)
@@ -101,7 +117,7 @@ issues <- "
       )
       d3$row_spacing[d3$row_spacing == 0] <- NA
 	  
-      d <- merge(d, d3, by=c("location", "crop_sys", "treatment", "year", "season", "farmer_name"), all.x = TRUE)
+      d <- merge(d, norm_keys(d3), by=c("location", "crop_sys", "treatment", "year", "season", "farmer_name"), all.x = TRUE)
       
       ## Crop Mgmt Operations
       r3 <- carobiner::read.excel.hdr(f,  sheet = "5- Crop Mgmt Operations", skip=4)
@@ -120,7 +136,7 @@ issues <- "
          weeding_implement= r3$X0peration.2.Implement.used
       )
       
-      d <- merge(d, d4, by=c("location", "crop_sys", "treatment", "year", "season", "farmer_name"), all.x = TRUE)
+      d <- merge(d, norm_keys(d4), by=c("location", "crop_sys", "treatment", "year", "season", "farmer_name"), all.x = TRUE)
       
       ## Fertilizer amounts
       r4 <- carobiner::read.excel.hdr(f,   sheet = "6 - Fertilizer amounts ", skip=4, na=c(".kg.ha.kg.ha",""))
@@ -152,7 +168,7 @@ issues <- "
          gypsum= r4$Gypsum.kg.ha.1
       )
       
-      d <- merge(d,d5,by=c("location", "crop_sys", "treatment", "year", "season", "farmer_name"), all.x = TRUE)
+      d <- merge(d, norm_keys(d5), by=c("location", "crop_sys", "treatment", "year", "season", "farmer_name"), all.x = TRUE)
 
       ## Pesticide applications
       r5 <- carobiner::read.excel.hdr(f, sheet = "9 - Pesticide applications", skip=4)
@@ -174,7 +190,7 @@ issues <- "
          insecticide_amount= r5$P2/1000 ## kg/ha
       )
       
-      d <- merge(d, d6, by=c("location", "crop_sys", "treatment", "year", "season", "farmer_name"), all.x = TRUE)
+      d <- merge(d, norm_keys(d6), by=c("location", "crop_sys", "treatment", "year", "season", "farmer_name"), all.x = TRUE)
 
       ## Grain Harvest
       r6 <- carobiner::read.excel.hdr(f, sheet = "14 - Grain Harvest ", skip=4)
@@ -190,12 +206,12 @@ issues <- "
          farmer_name= r6$Farmer.s.name,
          treatment= r6$Tmnt,
          plot_area= r6$Plot.size.m2,
-         dmy_storage= r6$Sun.dry.grain.wt.t.ha*1000,## kg/ha
+         yield= r6$Sun.dry.grain.wt.t.ha*1000,## kg/ha
          seed_weight= r6$X1000.grain.weight.g,
          fwy_total= r6$Biomass.t.ha*1000, ## kg/ha
          harvest_index= r6$HI * 100 # fraction -> %
       )
-      merge(d, d7, by=c("location", "crop_sys", "treatment", "year", "season", "farmer_name", "plot_area"), all.x = TRUE)
+      merge(d, norm_keys(d7), by=c("location", "crop_sys", "treatment", "year", "season", "farmer_name", "plot_area"), all.x = TRUE)
    }
    
    d <- lapply(ff, process)
@@ -204,9 +220,9 @@ issues <- "
    d$trial_id <- paste(d$farmer_name, d$location, d$season, d$year, sep = "_")
    d$planting_date <- as.character(as.Date(d$harvest_date)- d$harvest_days)
    
-   d$crop_rotation <- ifelse(grepl("R-M", d$crop_sys), "rice",
-                      ifelse(grepl("R-W-MB", d$crop_sys), "rice;mung bean",
-                      ifelse(grepl("R-W", d$crop_sys), "rice", "rice"))) 
+   d$crop_rotation <- ifelse(grepl("R-M", d$crop_sys), "rice;maize",
+                      ifelse(grepl("R-W-MB", d$crop_sys), "rice;wheat;mung bean",
+                      ifelse(grepl("R-W", d$crop_sys), "rice;wheat", "rice")))
    
    d$country <- "Bangladesh"
    d$irrigated <- TRUE
@@ -223,13 +239,18 @@ issues <- "
    d$crop <- p
    
 ## Fixing date variables
-   d$insecticide_dates <- gsub("42353", NA, d$insecticide_dates)
+   fix_serial <- function(x) {
+      i <- grep("^[0-9]{5}$", x)
+      x[i] <- as.character(as.Date(as.numeric(x[i]), origin = "1899-12-30"))
+      x
+   }
+   d$insecticide_dates <- fix_serial(d$insecticide_dates)
    i <- grep("12-16-15|11-25-15|12-29-15|12-23-15|12-14-15|11-23-15", d$insecticide_dates)
-   d$insecticide_dates[i] <- as.character(as.Date(d$insecticide_dates[i],"%m-%d-%y"))
-   d$herbicide_dates <- gsub("42288", NA, d$herbicide_dates)
-   d$weeding_dates <- gsub("42288|42407|42335", NA, d$weeding_dates)
+   d$insecticide_dates[i] <- as.character(as.Date(d$insecticide_dates[i], "%m-%d-%y"))
+   d$herbicide_dates <- fix_serial(d$herbicide_dates)
+   d$weeding_dates <- fix_serial(d$weeding_dates)
    j <- grep("11-29-15|11-25-15|11-20-15|11-26-15|11-19-15", d$weeding_dates)
-   d$weeding_dates[j] <- as.character(as.Date(d$weeding_dates[j],"%m-%d-%y"))
+   d$weeding_dates[j] <- as.character(as.Date(d$weeding_dates[j], "%m-%d-%y"))
    
   
 ## Fixing fertilizer type
@@ -260,10 +281,11 @@ issues <- "
    
 ## Adding longitude and latitude 
    
+   d$variety <- gsub("BARI om-", "BARI Gom-", d$variety)
    geo <- data.frame(
-      location = c("Dharampur", "Nabinagar", "Nabinagr", "Baduria", "Bijoy Nagar", "Laxmipur"),
-      latitude= c(24.8790, 23.8846, 23.8846, 24.3425, 22.2496, 22.9445),
-      longitude= c(89.3533, 90.9699, 90.9699, 88.7201, 91.8252, 90.8276)
+      location = c("Dharampur", "Nabinagar", "Baduria", "Bijoy Nagar", "Laxmipur"),
+      latitude = c(24.8790, 23.8846, 24.3425, 22.2496, 22.9445),
+      longitude = c(89.3533, 90.9699, 88.7201, 91.8252, 90.8276)
    )
    d$geo_from_source <- FALSE
    d <- merge(d, geo, by="location", all.x= TRUE)
@@ -274,7 +296,7 @@ issues <- "
    d$treatment[grepl("STW", d$treatment)] <- "Strip tillage wheat"
    d$treatment[grepl("DSR", d$treatment)] <- "Direct seeded rice"
    d$treatment[grepl("STM", d$treatment)] <- "Strip tillage maize"
-   d$treatment[grepl("ZTM", d$treatment)] <- "Zero tillage wheat"
+   d$treatment[grepl("ZTM", d$treatment)] <- "Zero tillage maize"
    d$treatment[grepl("ZTW", d$treatment)] <- "Zero tillage wheat"
    d$treatment[grepl("UPTPR", d$treatment)] <- "Unpuddle transplanted rice"
    
@@ -304,12 +326,9 @@ issues <- "
 	d$harvest_date[i] <- paste0("20", substr(d$season[i], 11, 12))
 	
 	d$season <- "rabi"
-	 
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- FALSE
 
-
-   carobiner::write_files(path, meta, d, issues=issues)
+   carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 
 

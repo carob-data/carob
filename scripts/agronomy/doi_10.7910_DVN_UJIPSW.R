@@ -1,4 +1,5 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
 
@@ -45,66 +46,57 @@ notes <- "
 	f1 <- ff[basename(ff) == "Old design_maize yields.csv"]
 	r1 <- read.csv(f1)
 	r1[r1 == ""] <- NA # Remove empty strings
-	r1 <- r1[rowSums(is.na(r1)) != ncol(r1), ] # Remove empty rows
+	r1 <- r1[!is.na(r1$Treatment.number), ] # Remove empty/trailing rows
 
 	f2 <- ff[basename(ff) == "Old design_gnut yields.csv"]
 	r2 <- read.csv(f2)
 	r2[r2 == ""] <- NA # Remove empty strings
-	r2 <- r2[rowSums(is.na(r2)) != ncol(r2), ] # Remove empty rows
-
-# "streamlite"; highcharts
-## process file(s)
+	r2 <- r2[!is.na(r2$Treatment.number), ] # Remove empty/trailing rows
 
 	d1 <- data.frame(
 		crop = "maize",
+		intercrops = "none",
 		variety = "DKC 8033",
-		planting_date = as.character(NA),  # 2016 or 2018?
-		harvest_date = as.character(NA), # 2017 or 2019?
 		trial_id = r1$Farmer.code,
 		location = r1$EPA,
 		tn = r1$Treatment.number,
-		rep = r1$Rep,
+		rep = as.integer(r1$Rep),
 		plot_area = r1$Net.plot.size..M2.,
 		yield = r1$Grain.weight..kg.ha.,
-		fwy_residue = r1$stover.dry.weight..kg.ha.,
+		dmy_residue = r1$stover.dry.weight..kg.ha.,
 		dmy_total = r1$Total.biomass..kg.ha.,
-		row_spacing = r1$Distance.between.ridges..m.*100, # to cm
+		row_spacing = r1$Distance.between.ridges..m. * 100, # to cm
 		treatment = r1$Treatment
 	)
-	
+
 	d2 <- data.frame(
-# data say 2016/2017 season; but paper says it is 2015/16 or 2017/18! 	
-	  planting_date = "2016", 
-	  harvest_date = "2017", 
-	  variety = r2$Variety,
-	  trial_id = r2$Farmer.code,
-	  location = r2$EPA,
-	  tn = r2$Treatment.number,
-	  rep = r2$Rep,
-	  plot_area = r2$Net.plot.size..m2.,
-	  yield = r2$Grain.weight..kg.ha.,
-	  fwy_residue = r2$stover.dry.weight..kg.ha.,
-	  dmy_total = r2$Total.biomass..kg.ha.,
-	  row_spacing = r2$Distance.between.ridges..m.*100, # to cm
-	  treatment = r2$Treatment
+		# data say 2016/2017 season; paper says 2015/16 or 2017/18
+		planting_date = "2016",
+		harvest_date = "2017",
+		variety = r2$Variety,
+		trial_id = r2$Farmer.code,
+		location = r2$EPA,
+		tn = r2$Treatment.number,
+		rep = as.integer(r2$Rep),
+		plot_area = r2$Net.plot.size..m2.,
+		yield = r2$Grain.weight..kg.ha.,
+		dmy_residue = r2$stover.dry.weight..kg.ha.,
+		dmy_total = r2$Total.biomass..kg.ha.,
+		row_spacing = r2$Distance.between.ridges..m. * 100, # to cm
+		treatment = r2$Treatment
 	)
-	
-	# RH: 
-	## we need to find out of the crop for which yield is reported is pigeon pea or groundnut 
-	## the below assumption may be wrong. The previous assignment of "groundnut" may also be true
-	## this could possibly be verified using the paper. 
+
 	d2$crop <- "groundnut"
 	d2$intercrops <- "none"
 	i <- grep("Pigeonpea", d2$treatment)
 	d2$crop[i] <- "pigeon pea"
 	d2$intercrops[i] <- "groundnut"
 
-
 	d <- carobiner::bindr(d1, d2)
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 	d$country <- "Malawi"
-	d$yield_part <- "grain"
+	d$yield_part <- ifelse(d$crop == "maize", "grain", "seed")
 
 ##### Fertilizers #####
 ## From the publication experimental design
@@ -136,8 +128,7 @@ notes <- "
 	d$tn <- NULL
 	d$irrigated <- FALSE	
 	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

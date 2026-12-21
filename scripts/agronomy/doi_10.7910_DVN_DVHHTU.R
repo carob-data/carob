@@ -1,4 +1,3 @@
-# Reason: no source columns matched draft() terminag heuristics (only empty data.frame() stubs or no tabular sheets)
 # R script for "carob"
 # license: GPL (>=3)
 
@@ -10,12 +9,15 @@ Technology and bean performance assessment
 These datasets contained technology and plant performance assessment for mother demos established in 2017 in Southern highlands of Tanzania. The assessment was done before grain harvest, so farmers had a good experience on the performance of each technology tested and so the researchers from bean department of TARI Uyole.
 "
 issues <- "
-	The location is mixed up in d2 and confusing. Some places were referred as adm2 yet were supposed to be in adm3
-	Some plot records (VBAA names) have no match in the technology evaluation file; those have only the
-	  district and are georeferenced at the district level with a large geo_uncertainty.
-	plant_height ranges to 160 cm; high but possible for climbing beans. Left as recorded.
-	The village Kikombwe and its ward (Lyamugugwe) and the ward Hasanga (Ichenjezya) and the ward
-	  Bonde la Usangu (Lusungo) were not found in GeoNames or GADM; coarser fallbacks are used.
+	Some VBAA plot records have no match in the technology evaluation file and fall back to district-level coordinates.
+	plant_height reaches 160 cm (plausible for climbing beans); kept as recorded.
+	Villages Kikombwe, Ichenjezya, and Lusungo and their wards were not found in GeoNames/GADM; coarser fallbacks are used.
+"
+
+notes <- "
+	Pre-harvest assessment dataset without grain yield; eight unplanted plots (Had not planted) with no measurements are dropped.
+	Corrected variety typo Kblanketi -> Kablanketi and added explicit seed_treatment for Apron Star plots.
+	MISSING: yield, yield_moisture, yield_part, harvest_date, irrigated, and N/P/K fertilizer rates are not reported.
 "
 
 	uri <- "doi:10.7910/DVN/DVHHTU"
@@ -29,8 +31,8 @@ issues <- "
 		carob_date = "2026-09-17",
 		design = NA,
 		data_type = "on-farm experiment",
-		treatment_vars = "fertilizer_used;variety",
-		response_vars = "yield;germination_rate;plant_height", 
+		treatment_vars = "fertilizer_used;seed_treatment;variety",
+		response_vars = "germination_rate;plant_height", 
 		carob_contributor = "Illiana Kwenda",
 		carob_completion =90,	
 		carob_effort = 3
@@ -46,32 +48,34 @@ issues <- "
 	d1 <- data.frame(
 	  adm2 = r1$District,
 	  plot_id = as.character(r1$`Plot number`),
-	  #p_asp = r1$Vig.,
 	  plant_height = as.numeric(r1$PH.),
 	  treatment = r1$Treatment,
 	  variety = r1$Variety,
 	  VB = r1$`VBAA Name`,
 	  germination_rate = as.numeric(r1$Gc.),
-	  yield = NA, ## crop assessment was done before harvest as described in the data discription
-	  crop = "common bean" ## not specified whether its common bean or what type of bean is that
+	  crop = "common bean"
 	)
-	
+
 	d1$plant_height[d1$plant_height == 0] <- NA
 	d1$variety[d1$variety %in% c("V1= Njano Uyole")] <- "Njano Uyole"
-	d1$variety[d1$variety %in% c("V1= Had not planted")] <- NA
+	d1$variety[d1$variety %in% c("V1= Had not planted", "Farmer Variety(Had not planted)")] <- NA
 	d1$variety[d1$variety %in% c("V2= Uyole 96")] <- "Uyole 96"
 	d1$variety[d1$variety %in% c("V3= Wanja")] <- "Wanja"
 	d1$variety[d1$variety %in% c("V3= Calima Uyole")] <- "Calima Uyole"
 	d1$variety[d1$variety %in% c("V3= Uyole 03")] <- "Uyole 03"
-	
+
 	fv <- grepl("^Farmer Variety", d1$variety)
-	
 	farmer_names <- d1$variety[fv]
 	start <- regexpr("(", farmer_names, fixed = TRUE) + 1
 	end <- regexpr(")", farmer_names, fixed = TRUE) - 1
 	d1$variety[fv] <- substring(farmer_names, start, end)
-	
+	d1$variety[d1$variety == "Kblanketi"] <- "Kablanketi"
+
+	# drop unplanted plots with no variety and no measurements
+	d1 <- d1[!(is.na(d1$variety) & is.na(d1$plant_height) & is.na(d1$germination_rate)), ]
+
 	d1$fertilizer_used <- d1$treatment %in% c("Fertilizer", "Apron Star +Fert")
+	d1$seed_treatment <- ifelse(grepl("Apron Star", d1$treatment), "Apron Star", "none")
 	
 
 	
@@ -189,24 +193,14 @@ issues <- "
 	d$geo_from_source <- FALSE
 
 	
-	d$country = "Tanzania" ### experiment was conducted the in Southern highlands of Tanzania.
+	d$country <- "Tanzania"
 	# one trial = one site (village demo); unmatched records are grouped by district
 	d$trial_id <- as.character(as.integer(as.factor(paste(d$adm2, ifelse(is.na(d$location), "unknown", d$location)))))
 	d$VB <- NULL  # VBAA (farmer adviser) personal name; only needed as the merge key
-	d$on_farm <- TRUE      #based on data description
+	d$on_farm <- TRUE
 	d$is_survey <- FALSE
-	d$irrigated <- NA
-	
-	
-	d$planting_date <- "2017"  #The demos were planted in 2017-based on the description
-	d$harvest_date  <- NA
-	
-	d$fertilizer_type[d$fertilizer_used == TRUE] <- "NPK"### fertilizer source used is Starter pack
-	d$P_fertilizer <- d$K_fertilizer <- d$N_fertilizer <- NA
-	d$yield_part <- "grain"
-	d$yield_moisture <- as.numeric(NA)
-	d$yield_isfresh <- NA
+	d$planting_date <- "2017"
+	d$fertilizer_type <- ifelse(d$fertilizer_used, "NPK", "none")
 
-	
-	carobiner::write_files(path, meta, d, issues=issues)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

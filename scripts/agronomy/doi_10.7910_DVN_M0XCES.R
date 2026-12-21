@@ -1,4 +1,5 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
 
@@ -84,8 +85,6 @@ notes <- "
 	d1$adm2 <- "Babati"
 	d1$on_farm <- TRUE
 	d1$is_survey <- FALSE
-	d1$irrigated <- NA
-	d1$inoculated <- NA
 	d1$yield_part <- "grain"  
 	d1$yield_part[d1$crop %in% c("common bean", "pigeon pea")] <- "seed"
 	d1$planting_date <- "2019"
@@ -107,7 +106,6 @@ notes <- "
 	# From 01_Codes_Trial_2_Data_2019.xlsx (50 kg N/ha and 20 kg P/ha across all treatments)
 	d1$N_fertilizer <- 50
 	d1$P_fertilizer <- 20
-	d1$K_fertilizer <- as.numeric(NA)
 
    ## Add longitude and latitude    
 	geo <- data.frame(
@@ -169,8 +167,7 @@ notes <- "
 	)
 	dw <- merge(dw, wgeo, by = "location", all.x = TRUE)
 	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
 	carobiner::write_files(path, meta, d, wth=dw, issues=issues, notes=notes)   
 }

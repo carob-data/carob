@@ -27,16 +27,11 @@ This dataset was generated as part of the Guiding Acid Soil Management Investmen
  Data from the first year are available in the related dataset: https://doi.org/10.71682/10549433
 "
 
-issues <- "
-	Planting, harvest (day), and lime application dates are not in the files (only harvest year).
-	Fertilizer (N/P/K) rates are not reported.
-	Soil sample IDs and sampling dates are all missing.
-"
-
 notes <- "
 	Two sites, three blocks, seven lime rates.
-	Year-2 records are residual effects: raw lime_tha is 0. lime is the onset rate (kg/ha) parsed from treatment.
+	Year-2 records are residual effects: raw lime_tha is 0; lime is the onset rate (kg/ha) parsed from treatment.
 	This file also contains the year-1 records. doi:10.71682/10549433 is in _rejected as a strict subset.
+	MISSING: planting_date, harvest day, lime_date, N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture, and soil sample IDs/dates are not reported.
 "
 
 	uri <- "doi:10.71682/10549435"
@@ -48,7 +43,7 @@ notes <- "
 		publication = NA,
 		project = "GAIA",
 		design = "RCBD",
-		data_type = "on-farm experiment",
+		data_type = "experiment",
 		treatment_vars = "lime",
 		response_vars = "yield",
 		carob_contributor = "Robert Hijmans",
@@ -83,7 +78,6 @@ notes <- "
 		# onset rate from treatment code (T1_0tha ... T7_7tha); t/ha -> kg/ha
 		# year-2 raw lime_tha is 0 (not reapplied)
 		lime = as.numeric(gsub("T[0-9]+_|tha", "", r$treatment)) * 1000,
-		fertilizer_type = ifelse(r$lime_source == "CaCO3", "calcitic-lime", NA),
 		harvest_date = as.character(r$harvest_year),
 		season = ifelse(r$trial_season == 1, "first", "second"),
 		on_farm = r$is_on_farm,
@@ -93,8 +87,10 @@ notes <- "
 		yield_outlier = r$is_outlier
 	)
 
+	d$lime_used <- d$lime > 0
+	d$fertilizer_type <- ifelse(!is.na(r$lime_source) & r$lime_source == "CaCO3" & d$lime > 0, "calcitic-lime", NA)
 	d$yield_part <- "grain"
 	d$yield_part[d$crop %in% c("faba bean", "soybean")] <- "seed"
 
-	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

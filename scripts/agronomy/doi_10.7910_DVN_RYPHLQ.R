@@ -9,6 +9,16 @@ Production of quality feeds from dual-purpose pearl millet in Niger
 Data were collected from on-farm trials, conducted with farmers, aiming at developing a productive cropping systems. The main objective was to optimize the production of biomass to generate more residues of good quality as sources of feeds in crop-livestock farming systems.
 "
 
+issues <- "
+	Farmers' practices (82 rows in file 2) do not specify whether mineral fertilizer or manure was applied (fertilizer_used and OM_used left NA).
+"
+
+notes <- "
+	Control rows (98 rows in file 1) are coded as fertilizer_used = FALSE and OM_used = FALSE.
+	Village coordinates are estimated offline (geo_from_source = FALSE), falling back to GADM ADM3 centroids where village coordinates were unavailable.
+	MISSING: N_fertilizer, P_fertilizer, K_fertilizer, OM_amount, and yield_moisture are not reported.
+"
+
 	uri <- "doi:10.7910/DVN/RYPHLQ"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -19,8 +29,8 @@ Data were collected from on-farm trials, conducted with farmers, aiming at devel
 		project = NA,
 		design = NA,
 		data_type = "on-farm experiment",
-		treatment_vars = "fertilizer_used",
-		response_vars = "yield", 
+		treatment_vars = "fertilizer_used;OM_used",
+		response_vars = "yield;fwy_residue",
 		carob_contributor = "Premrose Masunungure",
 		carob_date = "2026-06-25",
 		carob_completion = 100,	
@@ -72,16 +82,15 @@ Data were collected from on-farm trials, conducted with farmers, aiming at devel
 	d$is_survey <- FALSE
 	d$irrigated <- FALSE
 	
-	d$adm1 <- gsub("Tillabéry", "Tillabéri",d$adm1)
-
 	npk <- grepl("NPK", d$treatment)
 	man <- grepl("Manure", d$treatment)
-	d$fertilizer_used <- d$OM_used <- NA  #Farmers' practices were not specified
-	d$fertilizer_used[man] <- FALSE 
-	d$fertilizer_used[npk] <- TRUE 
-	d$OM_used[npk] <- FALSE 
-	d$OM_used[man] <- TRUE 
-
+	ctrl <- d$treatment == "Control"
+	d$fertilizer_used <- NA
+	d$OM_used <- NA
+	d$fertilizer_used[ctrl | man] <- FALSE
+	d$fertilizer_used[npk] <- TRUE
+	d$OM_used[ctrl] <- FALSE
+	d$OM_used[man] <- TRUE
 
 	d$adm1[d$adm1 == "Tillabéri"] <- "Tillabéry"
 	d$adm3[d$adm3 == "Sarki Haoussa"] <- "Sarkin Haoussa" 
@@ -124,17 +133,15 @@ Data were collected from on-farm trials, conducted with farmers, aiming at devel
 	d <- merge(d, geo[c("adm4", "longitude", "latitude", "geo_uncertainty", "geo_source")], by="adm4", all.x=TRUE)
 	d$geo_from_source <- FALSE
 
-	d$P_fertilizer <- d$K_fertilizer <-d$N_fertilizer <- as.numeric(NA)
-	d$fertilizer_type <- "none"
-	d$fertilizer_type[d$fertilizer_used] <- "NPK"
+	d$fertilizer_type <- ifelse(d$fertilizer_used, "NPK", "none")
+	d$OM_type <- ifelse(d$OM_used, "farmyard manure", "none")
 
 	d$yield_part <- "grain"
-	d$yield_moisture <- as.numeric(NA)
 	d$yield_isfresh <- TRUE
 
 	d <- unique(d)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 
 

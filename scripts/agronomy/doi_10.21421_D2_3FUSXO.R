@@ -1,8 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NEW VARIABLES
-# first_flowering_days: days from sowing to first flower
 
 carob_script <- function(path) {
 
@@ -18,22 +16,19 @@ Experimental location on Google Maps
 "
 
 issues <- "
-	dw_biomass: not stated if total of 5 plants or per plant, so not converted to kg/ha.
-	seed_density only reported for mulched plots; NA for bare beds.
-	soil_SOC 0.219 has no unit; assumed %.
-	Pod moisture not reported (air-dried); yield_moisture and yield_isfresh set to NA.
+	dw_biomass: not stated if total of 5 plants or per plant, so kept in g (not converted to kg/ha).
+	soil_SOC 0.219 in the paper has no unit; assumed %.
+	Shelling ratio column (9-51%, median 28.5%) does not match the paper's shelling percentage (67-72%); omitted.
 "
 
 notes <- "
-	Paper not linked in the metadata; found by search (doi:10.22161/ijeab/2.5.53). Its means match the data.
-	Site, sowing dates, management, soil and plot size are from the paper's Methods.
-	Split plot: mulch (main) x variety (sub), 4 reps, two dry seasons sown on 24 Dec 2014 and 2015.
-	M = white polythene mulch on broad beds; WM = bare broad beds.
+	Paper found by search (doi:10.22161/ijeab/2.5.53); its means match the data.
+	Site, sowing dates, management, soil, and plot size are from the paper's Methods (split plot: mulch x variety, 4 reps, sown 24 Dec 2014 and 2015).
+	M = white polythene mulch on broad beds; WM = bare broad beds; seed_density (500,000 seeds/ha) reported for mulched plots only (NA for bare beds).
+	Haulm yield was weighed after 1 week of air-drying (not 0% DM), so stored as y_residue; pods were air-dried with unreported moisture (yield_isfresh = NA).
 	Codebook gives \"nmol/mg\" for SCMR and LAI; both are unitless (codebook error).
-
-	Not processed: herbicide amount: only product rate given (3 L/ha), no active ingredient
-	Not processed: weeding: \"where necessary\", frequency unknown
-	Not processed: rainfall and temperature: annual totals and a figure only, not for the crop season
+	MISSING: yield_moisture.
+	NOT PROCESSED: Shelling ratio (contradicts paper), herbicide amount (3 L/ha product, active ingredient concentration unstated), weeding (frequency unstated), and annual rainfall/temperature summaries.
 "
 
 	uri <- "doi:10.21421/D2/3FUSXO"
@@ -43,11 +38,11 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 		data_organization = "ICRISAT",
 		publication = "doi:10.22161/ijeab/2.5.53",                  ## paper found by web search;
-		project = "CGIAR Research Program on Grain Legumes",        ## paper acknowledgement
+		project = NA,  
 		design = "split plot",                                      ## from paper
 		data_type = "experiment",
 		treatment_vars = "mulch_type;variety",
-		response_vars = "yield;dmy_residue;seed_weight;flowering_days;maturity_days;germination_rate;SPAD;LAI;dw_biomass",
+		response_vars = "yield;y_residue;seed_weight;flowering_days;maturity_days;germination_rate;SPAD;LAI;dw_biomass",
 		carob_contributor = "Stella Muthoni",
 		carob_LLM = "Claude Opus 5.5 (merged from 4 drafts)",
 		carob_date = "2026-11-15",
@@ -59,9 +54,9 @@ notes <- "
 
 	r1 <- carobiner::read.excel(f, sheet="Sheet1")
 	r2 <- carobiner::read.excel(f, sheet="Sheet2")
-	
+
 	# Sheet2: dry matter at 105 DAS, 120 DAS and harvest for the same 64 plots
-	r <- merge(r1, r2, by=c("Plot no", "Year", "Replication number")) 
+	r <- merge(r1, r2, by=c("Plot no", "Year", "Replication number"))
 
 	d <- data.frame(
 		trial_id = as.character(r$Year),
@@ -71,13 +66,12 @@ notes <- "
 		variety = gsub("Ex-dakar", "Ex-Dakar", r$Variety),
 		treatment = paste0(r$Mulch, "_", r$Variety),
 		planting_date = paste0(r$Year, "-12-24"),               # paper: sown on 24 December in both seasons
-		first_flowering_days = r$DFF,
+		#first_flowering_days = r$DFF,
 		flowering_days = r$DF,                                  # DF: days to 50% flowering
 		maturity_days = r$DM,
 		yield = r[["Pod Yield"]],
-		dmy_residue = r[["Haulm Yield"]],                       # haulm weighed after 1 week of air-drying
-		seed_weight = r$HSW * 10                             # HSW is 100-seed weight; seed_weight is 1000-seed weight
-		#shelling_ratio_ = r[["Shelling ratio"]]                 # does not match the paper's shelling percentage (72% / 67%)
+		y_residue = r[["Haulm Yield"]],                         # haulm weighed after 1 week of air-drying
+		seed_weight = r$HSW * 10                                # HSW is 100-seed weight; seed_weight is 1000-seed weight
 	)
 
 	# paper: harvested when at least 80% of plants reached physiological maturity (days to maturity)
@@ -85,7 +79,6 @@ notes <- "
 
 	d$crop <- "groundnut"
 	d$yield_part <- "pod"
-	d$yield_moisture <- NA                  # not reported
 	d$yield_isfresh <- NA                   # air-dried pods; moisture not reported
 	d$season <- "dry"
 
@@ -114,23 +107,23 @@ notes <- "
 
 	# paper: ploughed twice and planked; broad bed and furrow coded as "raised beds"
 	d$land_prep_method <- "double ploughing;raised beds"
-	
+
 	# paper: 4 beds of 4 m x 1 m alternating with 0.25 m furrows (20 m2)
 	d$plot_area <- 20
 	d$plot_length <- 4
 	d$plot_width <- 5
-	
+
 	# paper: dibbling, 2 seeds per hole, 5 cm deep
 	d$planting_method <- "dibbling"
 	d$planting_depth <- 5
-	
+
 	# paper (Discussion): 250,000 hills/ha for the mulched plots (holes 20 x 20 cm), 2 seeds per hill
 	# spacing on the bare beds is not reported
 	d$seed_density <- ifelse(d$mulch_type == "plastic", 250000 * 2, NA)
-	
+
 	# paper: seed treated with Apron Star at 10 g per 4 kg seed
 	d$seed_treatment <- "Apron Star"
-	
+
 	# paper: pre-emergence pendimethalin, 3 L/ha (product)
 	d$herbicide_used <- TRUE
 	d$herbicide_product <- "pendimethalin"
@@ -153,7 +146,7 @@ notes <- "
 		DAP = rep(c(8L, 15L, 30L), each=n),
 		germination_rate = c(r[["Germination_8 DAS"]], r[["Germination_15 DAS"]], r[["Germination_30 DAS"]])
 	)
-	
+
 	# paper: SCMR on the 3rd fully expanded tetrafoliate leaf of 5 plants; LAI with AccuPAR LP-80 ceptometer at noon
 	d2 <- data.frame(
 		plot_id = rep(d$plot_id, 3),

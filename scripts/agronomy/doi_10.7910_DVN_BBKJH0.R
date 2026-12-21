@@ -7,8 +7,14 @@ carob_script <- function(path) {
 This dataset provides a detailed, plot-level record of rice agronomic practices collected through the validation trial of the RiceAdvice Lite decision-support tool across diverse countries. It captures the full production cycle from field preparation to harvest, including land clearing, tillage intensity, planting density, crop establishment method, and exact sowing and transplanting dates. The dataset comprehensively documents fertilizer management practices such as the type of NPK fertilizer applied, application rates of nitrogen (N), phosphorus (P₂O₅), and potassium (K₂O), and total fertilizer investment cost per hectare alongside crop performance indicators including grain yield at 14% moisture content and nutrient-use efficiency metrics (NUE, PUE, KUE). It also includes spatially referenced production system information (latitude, longitude), variety used, and experimental treatments. Finally, the dataset quantifies economic data such as gross revenue and return on fertilizer investment, enabling rigorous evaluation of profitability and agronomic effectiveness. (2025-10-25)
 "
   
+issues <- "
+	Abstract states fertilizer rates are N, P2O5, and K2O, whereas dictionary.xls defines elemental P and K; followed dictionary.xls.
+	Nine Nigeria records have missing variety in data.xls.
+"
+
 notes <- "
-	The abstract says rates are N, P2O5, and K2O, while the dictionary defines elemental P and K. The script follows the dictionary and does not mention the conflict. land_prep_method uses the filler unknown.
+	Corrected western-hemisphere sign on Bama (Burkina Faso) and Sikasso (Mali) longitudes; replaced missing/invalid coordinates in Sierra Leone, Ghana, and Nigeria with ADM1 centroids (geo_from_source = FALSE).
+	land_prep_method is inferred from number_tillage (0 -> \"none\", >0 -> \"tillage\", NA left NA).
 "
 
   uri <- "doi:10.7910/DVN/BBKJH0"
@@ -59,21 +65,20 @@ notes <- "
       trial_id = paste(r$use_case_name, r$activity_name, r$activity_type, sep = "-")
     ) 
    
-    # For the land preparation, the number of tillage was used as a proxy. 0 for "None", NA for "Unknown" and >0 for "Tillage"
+    # For the land preparation, the number of tillage was used as a proxy: 0 for "none", >0 for "tillage", NA left NA
     d$land_prep_method[d$land_prep_method == "0"] <- "none"
-    d$land_prep_method[is.na(d$land_prep_method)] <- "unknown"
-    d$land_prep_method[!d$land_prep_method %in% c("none", "unknown")] <- "tillage"
+    d$land_prep_method[!is.na(d$land_prep_method) & d$land_prep_method != "none"] <- "tillage"
     
     
-    d$fertilizer_used <- !(d$K_fertilizer == 0 & d$N_fertilizer == 0 & d$P_fertilizer == 0) #No application of fertilizer for experiments with K_fertilizer = N_fertilizer = P_fertilizer == 0
-    d$fertilizer_type <- ifelse(d$fertilizer_used, "NPK;urea", "none") # In some experiments, no fertilizer was applied. For such, fertilizer_type is set to "none"
+    d$fertilizer_used <- !(d$K_fertilizer == 0 & d$N_fertilizer == 0 & d$P_fertilizer == 0)
+    d$fertilizer_type <- ifelse(d$fertilizer_used, "NPK;urea", "none")
+    d$currency <- "USD"
     
     d$season <- ifelse(d$season=="dry season","dry","wet")
     d$planting_method <- ifelse(d$planting_method=="direct","direct seeding","transplanting")
     d$country <- gsub("Cote d'Ivoire","Côte d'Ivoire",d$country)
     d$on_farm <- TRUE
     d$is_survey <- FALSE
-    d$yield_isfresh <- TRUE
     d$crop <- "rice"
     d$yield_part <- "grain"
     d$yield_moisture <- 14
@@ -85,12 +90,12 @@ notes <- "
     d$longitude[i] <- -abs(d$longitude[i])
     
     geo <- data.frame(
-      country = c(rep("Sierra Leone", 3), "Ghana" , "Nigeria"),
-      adm1 = c( "North West", "Southern", "North West",  "Northern", "Nasarawa"),
-      lon = c( -12.0352, -11.9802, -12.70098, -0.2859, 8.1873	),
-      lat = c( 7.7798, 9.1373, 9.12379,  9.4628, 8.4989	),
-      geo_uncertainty = c(117178, 153729, NA,  145430, 158136),
-      geo_source = c(rep("GADM 4.1, adm1", 2), "Google Maps", rep("GADM 4.1, adm1", 2)),
+      country = c("Sierra Leone", "Sierra Leone", "Ghana", "Nigeria"),
+      adm1 = c("North West", "Southern", "Northern", "Nasarawa"),
+      lon = c(-12.70098, -11.9802, -0.2859, 8.1873),
+      lat = c(9.12379, 7.7798, 9.4628, 8.4989),
+      geo_uncertainty = c(117178, 153729, 145430, 158136),
+      geo_source = c("Google Maps", rep("GADM 4.1, adm1", 3)),
       geo_from = FALSE
     )
     
@@ -102,5 +107,5 @@ notes <- "
     d$geo_from_source[x] <- d$geo_from[x]
     d$lon <- d$lat <- d$geo_from <- NULL
     
-	carobiner::write_files(path, meta, d, notes=notes)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

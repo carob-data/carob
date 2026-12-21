@@ -6,8 +6,10 @@ carob_script <- function(path){
 "Title: N2Africa demo - Nigeria, 2014
 Description: N2Africa is to contribute to increasing biological nitrogen fixation and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project. The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries."
   
-issues <- "
-	Rows are filtered with complete.cases on treatment, fwy_residue, and yield; check whether plots missing only fwy_residue are dropped.
+notes <- "
+	Yield moisture and irrigation status are not reported in the dataset.
+	Uninoculated plots are coded as inoculant = \"none\"; inoculated plots without a recorded product name are coded as \"unknown\".
+	Rows missing fwy_residue are retained as long as treatment and yield are present.
 "
 
   uri <- "doi:10.25502/91q9-f709"
@@ -68,11 +70,10 @@ issues <- "
   d1$trial_id <- d1$farm_id
   
   d1$inoculation_used_in_n2africa_field <- carobiner::fix_name(d1$inoculation_used_in_n2africa_field,"upper")
-  d1$inoculated <- ifelse(d1$inoculation_used_in_n2africa_field == "Y",TRUE,
-                          ifelse(d1$inoculation_used_in_n2africa_field == "N",FALSE,d1$inoculation_used_in_n2africa_field))
-                          
   d1$inoculant <- carobiner::fix_name(d1$experimental_treatments_inoculant_type,"title")
-  d1$inoculated <- ifelse(!is.na(d1$inoculant),TRUE,FALSE)
+  d1$inoculated <- !is.na(d1$inoculant) | d1$inoculation_used_in_n2africa_field %in% "Y"
+  d1$inoculant[is.na(d1$inoculant) & !d1$inoculated] <- "none"
+  d1$inoculant[is.na(d1$inoculant) & d1$inoculated] <- "unknown"
   
   d1$crop <- carobiner::fix_name(d1$experimental_treatments_crop_1,"lower")
   d1$variety <- carobiner::fix_name(d1$experimental_treatments_variety_crop_1,"title")
@@ -180,9 +181,8 @@ issues <- "
   z <- merge(r1,rr,by="trial_id",all.x = TRUE)
   z$fertilizer_type[z$fertilizer_type == "2kg"] <- "unknown"
   
-  # dropping inputs without treatment, residue yield and yield information
-  i <- complete.cases(z[,c("treatment","fwy_residue","yield"),])
-  z <- z[i,]
+  # dropping records without treatment or yield
+  z <- z[!is.na(z$treatment) & !is.na(z$yield), ]
   
   z$yield_part <- "seed"
   z$on_farm <- TRUE
@@ -228,11 +228,11 @@ issues <- "
 	z$longitude <- ifelse(isna,z$lon, z$longitude)
 	z$lon <- z$lat <- NULL
   
-  # coordinates based on adm1
+  # coordinates based on adm1 (Niger State, Nigeria; previously 18, 9 was the country Niger)
   adm1 <- data.frame(country = c("Nigeria", "Nigeria", "Nigeria"), 
                      adm1 = c("Kano", "Kaduna", "Niger"),
-                     lat = c(12.00012,10.52641, 18),
-                     lon = c(8.51672, 7.43879, 9),
+                     lat = c(12.00012, 10.52641, 9.9309),
+                     lon = c(8.51672, 7.43879, 5.6511),
                      geo_from_source = FALSE)
   
   z <- merge(z,adm1,by= c("country","adm1"),all.x = TRUE)
@@ -256,10 +256,7 @@ issues <- "
   z$longitude[bad_coords] <- z$long[bad_coords]
   z$lati <- z$long <- NULL
 
-  z$irrigated <- NA
-  
-	z$yield_isfresh <- as.numeric(NA) #needs to be checked
-	z$yield_moisture <- as.numeric(NA) #needs to be checked
+  z$yield_isfresh <- NA
 
-  carobiner::write_files(meta, z, path=path, issues=issues)
+  carobiner::write_files(meta, z, path=path, notes=notes)
 }

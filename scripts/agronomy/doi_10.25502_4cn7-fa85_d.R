@@ -1,7 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-
 carob_script <- function(path) {
 
 "
@@ -11,6 +10,19 @@ The ‘Sustainable Weed Management Technologies for Nigeria’ was a 5-year proj
 Though Nigeria is still the global leader in the overall production of cassava with about 50 million tons on 3.8 million hectares, average yields in Nigeria are only about half of those in leading countries in Asia, and less than half of those typical from researcher-run trials in Nigeria. Diverse factors are responsible for low productivity on about 4.5 million cassava farms, but poor weed management is generally among the principal factors. Weed control in the humid tropics is always a challenge, but compared to most other field crops, weed control in cassava systems is much more demanding. The crop is in the field for a long time (12 to 18 months), and is sown at wide spacing, resulting in ample opportunity for weeds to occupy space under the cassava canopy and reduce productivity. Although weeds are one of the most important constraints to improving cassava productivity; for high yields, good weed control needs to be coupled with improved varieties sown in the right densities at the right time. Adequate plant nutrition and pest control are also important; however, such inputs will not result in better yields if weeds are not controlled.
 Hand weeding is the predominant weed control practice on smallholder cassava farms. Conventionally, farmers weed cassava three times, but in cassava farms where perennial weeds, such as Imperata, are predominant, extra hoe weeding may be required. Weeding takes 50 to 80% of the total labor budget. Up to 200-500 hours of labor for mostly women and children per ha are needed to prevent economic cassava root losses in Nigeria. IITA and its partners are therefore, through this project conducted research that developed innovative weed management practices, combining improved varieties, proper planting dates, plant populations, and plant nutrition, all coupled to intercropping and tillage options, through well-focused trials in the three agro-ecologies where cassava dominates in Nigeria. Herbicides, meeting globally accepted conventions and safety thresholds appropriate for smallholders, were tested for efficacy and economic merit. Multi-location on-station/off-station trials were followed with participatory farmer evaluations. Extension manuals and other tools for farmer and applicator learning were developed.
 Results from this project showed that with appropriate weed management couple with best cassava agronomy cassava growers in can more than double the national yield average in Nigeria.
+"
+
+issues <- "
+	herbicide_amount values parsed from treatment labels are formulated product rates (L/ha or kg/ha, not kg a.i./ha), and Merlin75WG omits its rate from the label (set to NA).
+	Six plots have NA total root yield (WtTRootthaNt), including Og14FMn3137 which reports WtOkRootthaNt = 61.23 t/ha.
+"
+
+notes <- "
+	Mapped active ingredients for premixed commercial herbicides from Ekeleme et al. (2020, doi:10.1017/wet.2020.26).
+	Set herbicide_amount = 0 for HoeWeeded plot and Unweeded plot, and weeding_done = FALSE for Unweeded plot.
+	Merged CropSystem from the weed species file to set intercrops (maize for Intercrop, none for Monocrop).
+	MISSING: N_fertilizer, P_fertilizer, K_fertilizer, irrigated, and yield_moisture are not reported.
+	NOT PROCESSED: multi-WAT sprouting, injury, weed control efficacy, weed dry biomass, and per-species weed density columns (Wdden_m2_04WAT..08WAT).
 "
 
 	uri <- "doi:10.25502/4cn7-fa85/d"
@@ -26,120 +38,116 @@ Results from this project showed that with appropriate weed management couple wi
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "herbicide_product;herbicide_amount",
-		response_vars = "yield", 
+		response_vars = "yield",
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 100	
+		carob_completion = 100
 	)
-	
 
 	f1 <- ff[basename(ff) == "herbscreen2014_weedspp_first_second_seasons_all_loc_datafile_rft.csv"]
 	f2 <- ff[basename(ff) == "herbscreen2014_yield_first_second_seasons_all_loc_datafile_rft.csv"]
-	#f3 <- ff[basename(ff) == "metadata_herbscreen2014_weedspp_first_second_seasons_all_loc_datafile_rft.csv"]
-	#f4 <- ff[basename(ff) == "metadata_herbscreen2014_yield_first_second_seasons_all_loc_datafile_rft.csv"]
 
 	r1 <- read.csv(f1)
 	r2 <- read.csv(f2)
-	#r3 <- read.csv(f3)
-	#r4 <- read.csv(f4)
 
-
-	### process weed species 
-	
 	d1 <- data.frame(
-	   trial_id = r1$UniqueID,
-	   year = r1$Year,
-	   season = r1$Season,
-	   adm1 = r1$Location,
-	   location = carobiner::fix_name(r1$Site, "title"),
-	   plot_no = r1$PlotNo,
-	   rep = r1$Rep,
-	   treatment = r1$Treatment,
-	   weed_species = r1$WeedSpecies
-	   #weed_type = r1$weedtype
+		trial_id = r1$UniqueID,
+		year = r1$Year,
+		season = r1$Season,
+		adm1 = r1$Location,
+		location = carobiner::fix_name(r1$Site, "title"),
+		plot_no = r1$PlotNo,
+		rep = r1$Rep,
+		treatment = r1$Treatment,
+		crop_system = r1$CropSystem,
+		weed_species = r1$WeedSpecies
 	)
-	
-	### process yield data 
-	
-	d2 <- data.frame(
+
+	d <- data.frame(
+		record_id = seq_len(nrow(r2)),
 		trial_id = r2$UniqueID,
 		year = r2$Year,
 		season = r2$Season,
 		adm1 = r2$Location,
-		location = carobiner::fix_name(r2$Site, "title") ,
-		rep = r2$Rep,
+		location = carobiner::fix_name(r2$Site, "title"),
+		plot_no = r2$PlotNo,
+		rep = as.integer(r2$Rep),
 		treatment = r2$Treatment,
 		latitude = r2$Latitude,
 		longitude = r2$Longitude,
-		yield = r2$WtTRootthaNt*1000,
-		yield_marketable = r2$WtOkRootthaNt*1000,
-		weeding_done = TRUE,
+		geo_from_source = TRUE,
+		country = "Nigeria",
+		crop = "cassava",
+		plant_density = r2$Standha_CasNt,
+		yield = r2$WtTRootthaNt * 1000,
+		yield_marketable = r2$WtOkRootthaNt * 1000,
+		y_stems = r2$WtStemthaNt * 1000,
+		yield_part = "roots",
 		planting_date = as.character(as.Date(r2$Date_Planted_Cas, "%m/%d/%Y")),
+		harvest_date = as.character(as.Date(r2$Date_Harvested_Cas, "%m/%d/%Y")),
 		soil_pH = r2$pH_H2O,
 		soil_SOC = r2$OC,
-		soil_N = r2$N*10000,
+		soil_N_total = r2$N * 10000, # % -> mg/kg
 		soil_P = r2$P,
-		soil_Ca_exch= r2$Ca,
+		soil_Ca_exch = r2$Ca,
 		soil_Mg_exch = r2$Mg,
 		soil_K_exch = r2$K,
 		soil_sand = r2$SAND_pct,
 		soil_silt = r2$SILT_pct,
 		soil_clay = r2$CLAY_pct,
-		crop = "cassava",
-		country = "Nigeria",
-		geo_from_source = TRUE,
-		on_farm = TRUE, 
+		on_farm = TRUE,
 		is_survey = FALSE,
-		yield_part = "roots", 
-		yield_moisture = as.numeric(NA),
-		yield_isfresh = NA, # WtTRootthaNt does not say fresh or dry
-		irrigated = NA,
-		plot_no = r2$PlotNo,
 		plot_area = 16 # m2
 	)
-	
-	d <- d2
-	d$record_id <- seq_len(nrow(d))
+
 	keys <- c("trial_id", "year", "season", "adm1", "location", "plot_no", "rep", "treatment")
+	cs <- unique(d1[, c(keys, "crop_system")])
+	d <- merge(d, cs, by = keys, all.x = TRUE, sort = FALSE)
+	stopifnot(nrow(d) == nrow(r2))
+	d$intercrops <- ifelse(d$crop_system == "Intercrop", "maize",
+		ifelse(d$crop_system == "Monocrop", "none", NA_character_))
+
 	w <- merge(d1[, c(keys, "weed_species")], d[, c(keys, "record_id")], by = keys)
-	long <- data.frame(record_id = w$record_id, weed_species = w$weed_species)
- 
- ### Adding herbicide product and amount
+	long <- unique(data.frame(record_id = w$record_id, weed_species = w$weed_species))
 
-	d$herbicide_amount <- gsub("[^0-9\\.]", "", d$treatment)
-	d$herbicide_amount[d$herbicide_amount==""] <- NA
-	d$herbicide_amount <- as.numeric(d$herbicide_amount)
-	d$herbicide_product <- gsub("[0-9\\.]+L", "", d$treatment) 
-	
-	P <- carobiner::fix_name(d$herbicide_product)
-	P <- gsub("Authority", "sulfentrazone", P)
-	P <- gsub("Callisto", "mesotrione", P)
-	P <- gsub("Metric", "metribuzin", P)
-	P <- gsub("Vigon", "flufenacet;diflufenican;flurtamone", P)
-	P <- gsub("Wing-P", "pendimethalin;dimethenamid-p", P)
-	P <- gsub("Gardoprim", "terbuthylazine", P)
-	P <- gsub("Merlin75WG", "isoxaflutole", P)
-	P <- gsub("SencorPlus", "metribuzin", P)
-	P <- gsub("Stallion", "clomazone", P)
-	P <- gsub("Challenge", "aclonifene", P)
-	P <- gsub("MerlinFlexx", "isoxaflutole", P)
-	P <- gsub("Bullet", "tebuthiuron", P)
-	P <- gsub("Lagon", "isoxaflutole", P)
-	P <- gsub("GoalTender", "oxyfluorfen", P)
-	P <- gsub("CodalGold", "metolachlor", P)
-	P <- gsub("Movon", "flufenacet;diflufenican;flurtamone", P)
-	P <- gsub("PrimextraG", "s-metolachlor", P)
-	P <- gsub("Liberator|Liberator1.5", "flufenacet;diflufenican", P)
-	P <- gsub("Fierce0.48kg|Fierce0.32kg", "flumioxazin", P)
-	P <- gsub("MerlinTotal", "isoxaflutole", P)
-	P <- gsub("HoeWeeded plot|Unweeded plot", "none", P)
-	P <- gsub("Sencor", "metribuzin", P)
-	d$herbicide_product <- P
-	
-	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA) 
-	d$season <- d$plot_no <- d$year <- NULL	
-	d$herbicide_used <- !grepl("none", d$herbicide_product)	
+	# Parse herbicide product and rate (note: Merlin75WG embeds 75% formulation strength, not rate)
+	amt_str <- ifelse(d$treatment %in% c("HoeWeeded plot", "Unweeded plot"), "0",
+		ifelse(d$treatment == "Merlin75WG", NA_character_,
+			gsub("[^0-9\\.]", "", d$treatment)))
+	d$herbicide_amount <- as.numeric(amt_str)
 
-	carobiner::write_files(path, meta, d, long = long)
+	prod <- gsub("[0-9\\.]+(L|kg)?$", "", d$treatment)
+	prod_map <- c(
+		"Authority" = "sulfentrazone",
+		"Bullet" = "acetochlor;atrazine;terbuthylazine",
+		"Callisto" = "mesotrione",
+		"Challenge" = "aclonifene",
+		"CodalGold" = "prometryn;s-metolachlor",
+		"Fierce" = "flumioxazin;pyroxasulfone",
+		"Gardoprim" = "s-metolachlor;terbuthylazine",
+		"GoalTender" = "oxyfluorfen",
+		"HoeWeeded plot" = "none",
+		"Lagon" = "aclonifene;isoxaflutole",
+		"Liberator" = "flufenacet;diflufenican",
+		"Merlin75WG" = "isoxaflutole",
+		"MerlinFlexx" = "isoxaflutole;cyprosulfamide",
+		"MerlinTotal" = "isoxaflutole;indaziflam",
+		"Metric" = "metribuzin",
+		"Movon" = "flufenacet;diflufenican;flurtamone",
+		"PrimextraG" = "s-metolachlor;atrazine",
+		"Sencor" = "metribuzin",
+		"SencorPlus" = "metribuzin;indaziflam",
+		"Stallion" = "clomazone;pendimethalin",
+		"Unweeded plot" = "none",
+		"Vigon" = "flufenacet;diflufenican;flurtamone",
+		"Wing-P" = "pendimethalin;dimethenamid-p"
+	)
+	stopifnot(all(prod %in% names(prod_map)))
+	d$herbicide_product <- unname(prod_map[prod])
+	d$herbicide_used <- d$herbicide_product != "none"
+	d$weeding_done <- d$treatment != "Unweeded plot"
+	d$weeding_method <- ifelse(d$treatment == "HoeWeeded plot", "hoeing", NA_character_)
 
+	d$plot_no <- d$year <- d$crop_system <- NULL
+
+	carobiner::write_files(path, meta, d, long = long, issues=issues, notes=notes)
 }
-

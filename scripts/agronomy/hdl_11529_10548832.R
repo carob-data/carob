@@ -1,9 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NEW VARIABLES
-# maize_biomass: maize "aboveground biomass" as reported, probably stover (kg/ha)
-# biochar_used: biochar applied (DS-MBio at DTC)
+## DUPLICATE
+# Partial overlap: HRS 2005-2016 continuous maize plots (285 rows) are also in hdl:11529/10843; this dataset covers 6 sites through 2019.
 
 carob_script <- function(path) {
 
@@ -16,20 +15,19 @@ Grain yield data collected from Conservation Agriculture (CA) systems across exp
 issues <- "
 	Repeated years kept: DTC 2017 = 2018 and CRS 2009 = 2012 have identical yields (the paper also gives DTC DS-MG 4.0 t/ha in both). Drop one year of each?
 	MFTC 2012-2019 has a second CP-MCt set (plot_id suffix \"_b\"), probably the DS maize-sunnhemp rotation that started in 2012. Relabel?
-	\"Biomass\" is below grain in 56% of rows, so it is not total biomass (probably stover); kept as maize_biomass (t/ha assumed).
 	Soil and rain values look partly copied or rescaled: soil N/P/K repeated across sites; OrgC 6-11 labelled \"%\" (taken as g/kg); rainfall in multiples of 100/33 at CRS, HRS, MFTC.
 	Other data issues, left as reported: CRS 2011 plots 15 and 17 used twice; one CRS 2010 plot missing; 4 MFTC 2019 plots with zero yield; two CRS seasons with unusual sowing-to-harvest times.
-	Irrigation and yield moisture not reported; set to NA.
+	HRS 2017-2019 and CRS DiS-MC from 2010: unknown which split-plot rotation half was sampled; crop_rotation set to NA.
 "
 
 notes <- "
 	Paper and supplement (doi:10.1016/j.agee.2021.107812) give coordinates, systems, fertilizer, weed control, maize population and dates; its mean yields match the data.
 	Six on-station long-term CA trials (RCBD, 4 reps; HRS 5 from 2007); one row per maize plot and season.
 	\"Season\" is the harvest year (paper 2.2, Table S3).
-
-	Not processed: Table S1: legume and companion crop populations (no data for those crops)
-	Not processed: Table S2: glyphosate 2.5 l/ha product (concentration unknown)
-	Not processed: biochar rate, fertilizer products and maize variety names: not reported
+	Mapped Biomass (t/ha -> kg/ha) to y_residue: below grain in 56% of rows and matches Non-cob Biomass in hdl:11529/10843 for HRS 2005-2016 (moisture basis unstated).
+	HRS 2005-2016 matches the continuous-maize sheet of hdl:11529/10843, so crop_rotation is set to \"maize\" there.
+	MISSING: irrigated, yield_moisture.
+	NOT PROCESSED: Variable description sheet (codebook); Table S1 legume/companion crop populations (no yield data for those crops); Table S2 glyphosate 2.5 l/ha product (concentration unknown); biochar rate, fertilizer products, and maize variety names (unreported).
 "
 
 	uri <- "hdl:11529/10548832"
@@ -43,17 +41,16 @@ notes <- "
 		design = "RCBD (4 reps; HRS 5 from 2007)",
 		data_type = "experiment",
 		treatment_vars = "land_prep_method;planting_implement;residue_prevcrop_used;crop_rotation;intercrops;biochar_used",
-		response_vars = "yield;maize_biomass",
+		response_vars = "yield;y_residue",
 		carob_contributor = "Stella Muthoni",
 		carob_LLM = "Claude Opus 5.5 (merged from 3 drafts)",
 		carob_date = "2026-11-19",
 		carob_completion = 90,
-		carob_effort = 1                
+		carob_effort = 1
 	)
 
 	f1 <- ff[basename(ff) == "DATA SA 2005 to 2019.xls"]
 
-	r1a <- carobiner::read.excel(f1, sheet="Variable description")   # codebook: variables, system and location codes
 	r1b <- carobiner::read.excel(f1, sheet="Raw Data")               # plot-season data: system, rain, soil, biomass, grain
 
 ## d1b from r1b
@@ -76,16 +73,14 @@ notes <- "
 		soil_clay = r1b$Clay,
 		soil_sand = r1b$Sand,
 		soil_SOC = r1b$OrgC / 10,              # labelled %, values 6-11: assumed g/kg
-		maize_biomass = r1b$Biomass * 1000,   # t/ha -> kg/ha (unit assumed)
+		y_residue = r1b$Biomass * 1000,        # t/ha -> kg/ha; stover (matches Non-cob Biomass in hdl:11529/10843)
 		yield = r1b$Grain * 1000,              # t/ha -> kg/ha (paper means in t/ha match)
 		crop = "maize",
 		yield_part = "grain",
 		on_farm = FALSE,
 		is_survey = FALSE,
-		N_splits = 2L ,                         # basal + topdressing (Table S2)
-		yield_moisture = NA,                   # not reported
-		yield_isfresh = NA,                    # not reported
-		irrigated = NA  
+		N_splits = 2L,                         # basal + topdressing (Table S2)
+		yield_isfresh = NA                     # not reported
 	)
 
 	# cropping systems (codebook, paper Table 2 and Fig. 4, supplement system descriptions)
@@ -169,9 +164,9 @@ notes <- "
 	d$crop_rotation[dtc & d$treatment == "DS-MSf" & h >= 2016] <- "maize;cowpea"
 	d$intercrops[srs & d$treatment == "DS-M+Pp" & h <= 2011] <- "sunflower"
 	d$crop_rotation[srs & d$treatment == "DS-MSfC" & h <= 2011] <- "maize;sunflower;common bean"   # beans until 2011, then cowpea (paper 2.2)
-	
-	# plots split into rotation halves, unknown which half was sampled: HRS from year 3, CRS DiS-MC from 2009/10
-	d$crop_rotation[d$Location == "HRS" & h >= 2007] <- NA
+
+	# HRS 2005-2016 matches continuous maize in hdl:11529/10843; HRS 2017-2019 and CRS DiS-MC from 2010 split-plot half unknown
+	d$crop_rotation[d$Location == "HRS" & h >= 2017] <- NA
 	d$crop_rotation[d$Location == "CRS" & d$treatment == "DiS-MC" & h >= 2010] <- NA
 	d$intercropped <- d$intercrops != "none"
 

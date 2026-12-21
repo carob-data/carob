@@ -9,33 +9,13 @@ Cassava storage root yield as affected by planting stake orientation, diameter, 
 The aim of this investment is to verify best planting practices for cassava and achieve impact at smallholder level at scale through agronomic decision support and tailored advice on simple low cost measures. Research results will be integrated with the AKILIMO service for smallholder cassava growers, so that these benefit the wider research-and-development community involved in agronomy-at-scale.
 "
 
-issues <- "
-	root_density, stake_diameter: no terminag equivalent (suggested new terms), so
-	  these columns are currently dropped from the written output. stake_diameter is
-	  a treatment factor (2 classes: \"small\" = 15-24 mm, \"large\" = 25-40 mm), stored
-	  here as the interpretable diameter range; it is a sibling of the existing
-	  \"stake_orientation\" term and should be added to terminag.
-	DRY_root_yield_Mg_ha column in the source is inconsistent (it tracks the
-	  dry-matter proportion, not a yield); dry storage yield is recomputed here as
-	  fresh useful root yield x root dry-matter proportion.
-	Non-marketable (\"bad\") root counts/mass (no_bad_roots_plot,
-	  fresh_bad_root_mass_plot_kg, BRYield) are not mapped (no terminag term);
-	  the reported yields are for marketable/useful roots only.
-	One Ile_Ife record (ID 165) has the fresh/dry sub-sample masses transposed
-	  (ppt_DM_roots = 3.83 = 1/0.26); the dry-matter proportion is corrected here.
-
-	Experiment 1 of three in Hauser et al. 2025. Fertilized plots received 75-20-90 kg/ha N-P-K (elemental) applied as NPK 15-15-15, urea and KCl; the control was unfertilized. Rainfed.
-"
-
 notes <- "
-	Experiment 1 (of three) in Hauser et al. 2025. On-station trials at IITA HQ,
-	Ibadan (sites D23, WB_South) and Obafemi Awolowo University, Ile-Ife (site
-	Ile_Ife); 3 site-seasons. 2x2x3x2 factorial RCBD: variety x stake diameter x
-	stake orientation x fertilizer, 3 reps. Plant density (12,500 plants/ha),
-	coordinates, planting/harvest dates and fertilizer rates confirmed from
-	Hauser et al. 2025 (J Plant Sci Phytopathol 9(1):011-022,
-	doi:10.29328/journal.jpsp.1001148). Shoot counts, plant density and plant
-	height over time are in the long table (record_id, DAP, variable, value).
+	Experiment 1 of three in Hauser et al. 2025 (doi:10.29328/journal.jpsp.1001148); coordinates, dates, rainfed status, and NPK rates (75-20-90 kg/ha elemental) confirmed from Methods.
+	stake_diameter classes mapped to midpoints: small (15-24 mm) = 20 mm, large (25-40 mm) = 33 mm.
+	yield is gross fresh root yield (FRYield + BRYield), yield_marketable is useful fresh root yield (FRYield), and dmy_storage is recomputed as FRYield * ppt_DM_roots because DRY_root_yield_Mg_ha tracks dry-matter proportion.
+	Ile_Ife ID 165 had fresh/dry sub-sample masses transposed (ppt_DM_roots = 3.83); inverted to 1/3.83.
+	Time series of plant_density, plant_height, and stem_density (NSP * plt_ha) are stored in the long table.
+	NOT PROCESSED: NSP1-NSP4 (no plant density measured at weeks 1-4), no_bad_roots_plot, raw plot/subsample weights.
 "
 
 	uri <- "doi:10.25502/35xn-j342/d"
@@ -49,7 +29,7 @@ notes <- "
 		design = "RCBD (2x2x3x2 factorial)",
 		data_type = "on-station experiment",
 		treatment_vars = "variety;stake_diameter;stake_orientation;N_fertilizer;P_fertilizer;K_fertilizer",
-		response_vars = "yield",
+		response_vars = "yield;yield_marketable;dmy_storage;plant_density;storage_density",
 		carob_contributor = "Robert Hijmans",
 		carob_date = "2026-07-23",
 		carob_completion = 80,
@@ -83,20 +63,19 @@ notes <- "
 		variety = r2$VAR,
 		treatment = paste(r2$VAR, r2$SIZE, r2$Orientation, r2$FERT),
 		stake_orientation = r2$Orientation,           # horizontal / slanted / vertical
-		## stake diameter class -> interpretable range (small = 15-24 mm, large = 25-40 mm)
-		# stake_diameter = c(small="15-24 mm", large="25-40 mm")[r2$SIZE],
-		stake_diameter = c(small=20, large=33)[r2$SIZE],
+		## stake diameter class midpoints (small = 15-24 mm, large = 25-40 mm)
+		stake_diameter = unname(c(small=20, large=33)[r2$SIZE]),
 		N_fertilizer = ifelse(fert, 75, 0),           # kg/ha, elemental (Methods)
 		P_fertilizer = ifelse(fert, 20, 0),           # kg/ha, elemental P (not P2O5)
 		K_fertilizer = ifelse(fert, 90, 0),           # kg/ha, elemental K (not K2O)
-		fertilizer_type = ifelse(fert, "NPK;urea;KCl", NA),
+		fertilizer_type = ifelse(fert, "NPK;urea;KCl", "none"),
 		plant_density = as.numeric(r2$plt_ha_52),     # plants/ha at harvest (52 WAP)
-		yield = as.numeric(r2$FRYield) * 1000,        # useful fresh root yield, Mg/ha -> kg/ha
+		yield = (as.numeric(r2$FRYield) + as.numeric(r2$BRYield)) * 1000, # gross fresh root yield (useful + bad), Mg/ha -> kg/ha
+		yield_marketable = as.numeric(r2$FRYield) * 1000,                 # useful fresh root yield, Mg/ha -> kg/ha
 		yield_part = "roots",
-		yield_isfresh = TRUE,
-		yield_moisture = (1 - dm_prop) * 100,          # % moisture of the fresh root yield
-		dmy_storage = as.numeric(r2$FRYield) * dm_prop * 1000,   # kg/ha
-		root_density = as.numeric(r2$no_useful_roots_plot) / 20 * 10000              # roots/ha (net plot = 20 m2)
+		yield_moisture = (1 - dm_prop) * 100,         # % moisture of the fresh root yield
+		dmy_storage = as.numeric(r2$FRYield) * dm_prop * 1000,            # useful dry root yield, kg/ha
+		storage_density = as.numeric(r2$no_useful_roots_plot) / 20 * 10000   # roots/ha (net plot = 20 m2)
 	)
 
 	## geography and dates by site (coordinates and dates from the publication)
@@ -141,6 +120,6 @@ notes <- "
 
 	dlong <- rbind(dens, pht, stems)
 
-	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
+	carobiner::write_files(path, meta, d, long=dlong, notes=notes)
 }
 

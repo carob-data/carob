@@ -1,192 +1,184 @@
 # R script for "carob"
+# license: GPL (>=3)
 
-
-
-carob_script <- function(path){
+carob_script <- function(path) {
 
 "Title: N2Africa agronomy trials - Kenya, 2011
 Description: N2Africa is to contribute to increasing biological nitrogen fixation and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project.The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries."
-  
-  uri <- "doi:10.25502/VMVB-SN23/D"
-  group <- "agronomy"
-  ff <- carobiner::get_data(uri, path, group)
-  
-  # The metadata at the dataset level
+
+issues <- "
+	Experiment AT_KE010_LR_2011_MAIZE_ROT_BUTERE (58 rows) has left-shifted columns and all-zero yields in data.csv; excluded.
+	Sympal and Phosphate rock (MRP) are assumed applied at 30 kg P/ha (matching TSP/DAP in N2Africa Kenya input trials), giving 37.2 kg K/ha for Sympal (0-23-15); verify rates.
+	One row (AT_KE010_LR_2011_INPUT_CB_MABANGA, rep 1) has root dry weight 1086 g/0.75 m2 (dmy_roots = 14480 kg/ha), likely a decimal typo; kept as reported.
+	GPS latitude signs in soil_properties.csv are inverted for sites north of the equator (e.g. Bungoma -0.6); replaced with gazetteer coordinates (geo_from_source = FALSE).
+"
+
+notes <- "
+	Removed 8 repeated header rows, 26 blank rows (replication_no = 0), and 3 duplicate copy trials (AT_KE001_SR_2011_INPUT_SB_BUTERE_COPY, AT_KE002_SR_2011_INPUT_SB_MIGORI_COPY, AT_KE001_SR_2011_VAR_SB_MIGORI_(2)) matching their originals.
+	Extracted inoculated from both sub_treatment_inoc and main_treatment, plus lime_used and fungicide_used from main_treatment.
+	Converted root and nodule dry weights and above-ground dry biomass from g per area_biomass_sampling (0.45-0.75 m2) to kg/ha (* 10 / area_biomass_sampling).
+	Mapped MRP (Minjingu rock phosphate) to \"Phosphate rock\" and SYMPAL to \"sympal\".
+	Assigned district/action-site gazetteer coordinates (geo_from_source = FALSE); fixed invalid zero dates to NA and harvest year 0 in AT_KE003_LR_2011_INPUT_SB_BUTULA to 2011.
+	MISSING: irrigated, yield_moisture.
+	NOT PROCESSED: rust_score.csv (leaf-level rust ratings without standardized scale), moisture_content (0 on most rows), nodule counts, and biomass subsample weights.
+"
+
+	uri <- "doi:10.25502/VMVB-SN23/D"
+	group <- "agronomy"
+	ff <- carobiner::get_data(uri, path, group)
+
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
-		project="N2Africa",
-		publication="doi:10.21955/gatesopenres.1115299.1",
+		project = "N2Africa",
+		publication = "doi:10.21955/gatesopenres.1115299.1",
 		data_organization = "IITA;ICRAF;WUR",
-		carob_contributor="Rachel Mukami; Effie Ochieng'",
+		carob_contributor = "Rachel Mukami; Effie Ochieng'",
 		carob_effort = NA,
-		carob_date="2022-08-03",
+		carob_date = "2022-08-03",
 		data_type = "on-farm experiment",
-		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;inoculated",		
+		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;inoculated",
 		response_vars = "yield"
 	)
-  
-  # reading the data.csv data
-  f <- ff[basename(ff) == "data.csv"]
-  d <- read.csv(f)
-  d$trial_id <- d$experiment_id
-  d$rep <- d$replication_no
-  d$planting_date <- as.character(as.Date(paste(d$planting_date_yyyy,d$planting_date_mm,d$planting_date_dd, sep = "-")))
-  d$date_harvest_yyyy[d$trial_id == "AT_KE003_LR_2011_INPUT_SB_BUTULA"] <- 2011
-  d$harvest_date <- as.character(as.Date(paste(d$date_harvest_yyyy,d$date_harvest_mm,d$date_harvest_dd, sep = "-")))
-  d$harvest_date[d$harvest_date=="0-08-04"] <- "2011-08-04"
-  
-  d$yield <- d$grain_yield_ha_calc
-  d$fwy_residue <- d$tot_stover_yield_haulm_husks_calc
-  d$dmy_roots <- d$root_dry_weight_roots_no_nodules
-  d$dmy_total <- (d$above_ground_dry_biomass + d$root_dry_weight_roots_no_nodules + d$nodule_dry_weight)
-  d$seed_weight <- as.numeric(d$dry_weight_100_seeds)*10 # to get the 1000 grain weight
-  
-  y <- carobiner::fix_name(d$main_treatment)
-  a <- grepl("lime", ignore.case = TRUE, y)
-  y[a] <- carobiner::fix_name(y[a],"title")
-  b <- grepl("kenya", ignore.case = TRUE, y)
-  y[b] <- carobiner::fix_name(y[b],"title")
-  c <- grepl("inoculated", ignore.case = TRUE, y)
-  y[c] <- carobiner::fix_name(y[c],"title")
-  j <- grepl("sprayed", ignore.case = TRUE, y)
-  y[j] <- carobiner::fix_name(y[j],"title")
-  y <- carobiner::replace_values(y,
-     c("GASIRIDA","KK071","KK072","KK15","KK8","MAMESA","NEWROSCOCO","OKWODHO","RWV2070","UMUBANO"),
-	 c("Gasilida","KK 071","KK 072","KK 15","KK 8","Mamesa","Newrosecoco","Okwodho","RWV 2070","Umubano"))
-  y[y %in% c("Minus Lime","Withou Lime")] <- "Without Lime"
-  d$main_treatment <- y
-  i <- grepl("inoc",d$sub_treatment_inoc,ignore.case = TRUE)
-  d$sub_treatment_inoc[i] <- carobiner::fix_name(d$sub_treatment_inoc[i],"title")
-  d$sub_treatment_inoc <- carobiner::replace_values(d$sub_treatment_inoc,
-                                                    c("Inoculation","Not Inociulated"),
-                                                    c("Inoculated","Not Inoculated"))
-  d$sub_treatment_inoc <- gsub("KCL","KCl",d$sub_treatment_inoc)
-  d$sub_treatment_fert <- carobiner::fix_name(d$sub_treatment_fert)
-  d$sub_treatment_fert <- carobiner::replace_values(d$sub_treatment_fert,
-                                                    c("Gasirida","Mac44"),
-                                                    c("Gasilida","Mac 44"))
-  ii <- grepl("mac",d$sub_treatment_fert,ignore.case = TRUE)
-  d$sub_treatment_fert[ii] <- carobiner::fix_name(d$sub_treatment_fert[ii],"upper")
-  d$sub_treatment_fert[d$sub_treatment_fert %in% c("MRP-DUST","MRP-PALLET","MRP-PALLETS")] <- "MRP"
-  d$sub_treatment_fert[d$sub_treatment_fert %in% c("None","NONE")] <- "none"
-  d$sub_treatment_fert <- carobiner::replace_values(d$sub_treatment_fert,
-                                                    c("TSP/KCL","TSP/KCL/Urea","SYMPAL","MRP"),
-                                                    c("TSP/KCl","TSP/KCl/urea","sympal","unknown"))
-  d$treatment <- trimws(paste0("Main treatment: ",d$main_treatment, " | ","Fertilizer treatment: ",d$sub_treatment_fert, " | ","Inoculant treatment: ",d$sub_treatment_inoc))
-  
-  # standardizing the all the fertilizer types
-  ## MRP is an unknown fertilizer
-  ft <- ifelse(d$sub_treatment_inoc %in% c("TSP/KCl","KCl"), d$sub_treatment_inoc,
-               ifelse(d$sub_treatment_fert %in% c("DAP","TSP","TSP/KCl","TSP/KCl/urea","sympal","none","unknown"),d$sub_treatment_fert,NA))
-  d$fertilizer_type <- ft
-  d$fertilizer_type <- gsub("/", "; ", ft)
-  
-  # Fertilizer rates: TSP and DAP will be applied using a uniform rate of 30 kg P per hectare; KCl at 30 kg K/ha 
-  # and Urea split (50-50) applied at a rate of 60 kg N/ha in Kenya and Rwanda trials
-    
-  
-  # Fertilizer rates: TSP and DAP will be applied using a uniform rate of 30 kg P per hectare; KCl at 30 kg K/ha 
-  # and Urea split (50-50) applied at a rate of 60 kg N/ha in Kenya and Rwanda trials
-  
-  d$N_splits <- ifelse(grepl("urea",d$fertilizer_type), 2L, 0L)
-  d$N_fertilizer <- ifelse(grepl("urea", d$fertilizer_type), 60, 0)
-  
-  # DAP is 18% N and 46% P2O5. 30 kg elemental P/ha implies product = 30 / (0.46/2.29)
-  tot_DAP <- 30 / (0.46 / 2.29)
-  d$N_fertilizer <- ifelse(d$fertilizer_type == "DAP", tot_DAP * 0.18, d$N_fertilizer)
-  d$P_fertilizer <- ifelse(grepl("TSP", d$fertilizer_type), 30, 0)
-  d$P_fertilizer[d$fertilizer_type=="DAP"] <- 30
-  d$K_fertilizer <- ifelse(grepl("KCl", d$fertilizer_type), 30, 0)
-  d$inoculated <- ifelse(d$sub_treatment_inoc == "Inoculated",TRUE,
-                         ifelse(d$sub_treatment_inoc == "Not Inoculated",FALSE,NA))
-  vv <- carobiner::fix_name(d$variety)
-  gg <- grepl("kenya",vv,ignore.case = TRUE)
-  vv[gg] <- carobiner::fix_name(vv[gg],"title")
-  ss <- grepl("umubano",vv,ignore.case = TRUE)
-  vv[ss] <- carobiner::fix_name(vv[ss],"title")
-  cc <- grepl("gasir",vv,ignore.case = TRUE)
-  vv[cc] <- carobiner::fix_name(vv[cc],"title")
-  aa <- grepl("mac",vv,ignore.case = TRUE)
-  vv[aa] <- carobiner::fix_name(vv[aa],"upper")
-  vv[vv %in% c("saga","Saga")] <- "SC Saga"
-  vv <- carobiner::replace_values(vv,
-       c("EAI3600","Gasirida","KK071","KK072","KK15","KK8","MAC44","Maksoy 4M","MAMESA","Namsoy 2N",
-         "NEWROSCOCO","OKWODHO","RWV2070","SB19","Sequel","Squire","TGx-1987-62 F","TGx1740-2F","TGx1987-62F",
-         "TGx1987-6F","TGx-1987-62F"),
-       c("EAI 3600","Gasilida","KK 071","KK 072","KK 15","KK 8","MAC 44","Maksoy","Mamesa","Namsoy",
-         "Newrosecoco","Okwodho","RWV 2070","SB 19","SC Sequel","SC Squire","TGx-1987-62F","TGx 1740-2F",
-         "TGx 1987-62F","TGx 1987-62F","TGx 1987-62F"))
-  vv <- gsub("x","X",vv)
 
-# variety names are listed in the publication attached above  
-  d$variety <- vv 
-  
-  d <- d[,c("trial_id","rep","variety","treatment","inoculated","planting_date","harvest_date","fertilizer_type","N_splits","N_fertilizer","P_fertilizer","K_fertilizer","yield","fwy_residue","seed_weight","dmy_roots","dmy_total")]
-  
-  # ignoring the rust_score.csv data it's redundant and carob doesn't cater to rust and economic related variables
-  
-  # reading the soil_properties.csv data
-  f <- ff[basename(ff) == "soil_properties.csv"]
-  d2 <- read.csv(f)
-  d2$trial_id <- d2$experiment_id
-  x <- carobiner::fix_name(sapply(strsplit(d2$action_site, "-"), \(i) i[1]), "title")
-  m <- carobiner::fix_name(d2$mandate_area_name, "title")
-  d2$location <- paste0(x, " (", m, ")")
-## observation of what?
-#  d2$observation_date <- as.character(as.Date(paste(d2$date_checked_yyyy, d2$date_checked_mm, d2$date_checked_dd, sep = "-")))
-  d2$country <- "Kenya"
-  d2$latitude <- d2$gps_latitude_dec
-  d2$longitude <- d2$gps_longitude_dec
-  d2$elevation <- as.numeric(d2$gps_altitude_dec)
-  
-  d2 <- d2[,c("trial_id", "country","location","latitude","longitude","elevation")]
-  
-  # combining into 1 final dataset
-  z <- Reduce(function(...) merge(..., all=T), list(d,d2))
-  z$on_farm <- TRUE
-  
-  # lats and longs extracted from geonames.org
-  z$latitude <- ifelse(grepl("Bungoma",z$location), 0.5635,
-		ifelse(grepl("Butere",z$location),0.20694,
-		ifelse(grepl("Kakamega",z$location),0.28422,
-        ifelse(grepl("Migori",z$location),-0.982,
-        ifelse(grepl("Mumias",z$location),0.33474,
-		ifelse(grepl("Kakamega South",z$location),0.17124,
-        ifelse(z$location == "Kisumu West",-0.091702,
-		ifelse(grepl("Butula",z$location),0.33796, -0.0693307))))))))
-    
-  z$longitude <- ifelse(grepl("Bungoma",z$location),34.56055,
-		ifelse(grepl("Butere",z$location),34.49006,
-        ifelse(grepl("Kakamega",z$location),34.75229,
-		ifelse(grepl("Migori",z$location),34.409,
-        ifelse(grepl("Mumias",z$location),34.48796,
-		ifelse(grepl("Kakamega South",z$location),34.59466,
-		ifelse(grepl("Kisumu West",z$location),34.767956,
-		ifelse(grepl("Butula",z$location),34.3355,35.2146883))))))))
+	f1 <- ff[basename(ff) == "data.csv"]
+	f2 <- ff[basename(ff) == "soil_properties.csv"]
 
-	# filling in the crop column based on trial_id
-	z$crop <- NA_character_
-	z$crop[ grep("_CB", z$trial_id) ] <- "common bean" # climbing
-	z$crop[ grep("_BB", z$trial_id) ] <- "common bean" # bush
-	z$crop[ grep("_SB", z$trial_id) ] <- "soybean"
-	z$crop[ grep("rust", ignore.case = TRUE,z$trial_id) ] <- "soybean"  # RUST trial was conducted on soybean as per publication
-	z$crop[ grep("MAIZE_ROT", z$trial_id) ] <- "soybean" # legume inoculation trial in maize rotation
-	z <- z[!is.na(z$yield),] # dropping entries without yield output
-	#rearranging the data 
-	
-	z <- z[, c("trial_id","country","location","latitude","longitude","elevation","rep","treatment","crop","variety", "planting_date","harvest_date","inoculated","seed_weight","dmy_roots","dmy_total","fertilizer_type","N_fertilizer","N_splits",
-	"P_fertilizer","K_fertilizer","fwy_residue","yield","on_farm")] 
-	
-	z$geo_from_source <- FALSE
-	
-	z$yield_part <- "seed"
-	z$is_survey <- FALSE
-	z$irrigated <- NA
-	
-	z$elevation[z$elevation < -99] <- NA
-	
-	z$yield_isfresh <- as.numeric(NA) #needs to be checked
-	z$yield_moisture <- as.numeric(NA) #needs to be checked
+	r1 <- read.csv(f1)
+	r2 <- read.csv(f2)
 
-	carobiner::write_files(meta, z, path=path)
+	# exclude repeated header rows, blank rows, duplicate COPY trials, and column-shifted trial
+	drop_trials <- c(
+		"AT_KE001_SR_2011_INPUT_SB_BUTERE_COPY",
+		"AT_KE002_SR_2011_INPUT_SB_MIGORI_COPY",
+		"AT_KE001_SR_2011_VAR_SB_MIGORI_(2)",
+		"AT_KE010_LR_2011_MAIZE_ROT_BUTERE"
+	)
+	keep <- !(r1$experiment_id %in% drop_trials) &
+		r1$main_treatment != "Main treatment" &
+		r1$replication_no != 0 &
+		!(r1$main_treatment == "" & r1$sub_treatment_inoc == "" & r1$sub_treatment_fert == "")
+	r1 <- r1[keep, ]
+
+	# parse dates safely (zero year/month/day are missing)
+	p_ok <- r1$planting_date_yyyy > 2000 & r1$planting_date_mm %in% 1:12 & r1$planting_date_dd %in% 1:31
+	planting_date <- rep(NA_character_, nrow(r1))
+	planting_date[p_ok] <- as.character(as.Date(paste(r1$planting_date_yyyy[p_ok], r1$planting_date_mm[p_ok], r1$planting_date_dd[p_ok], sep = "-")))
+
+	hy <- r1$date_harvest_yyyy
+	hy[r1$experiment_id == "AT_KE003_LR_2011_INPUT_SB_BUTULA" & hy == 0] <- 2011
+	h_ok <- hy > 2000 & r1$date_harvest_mm %in% 1:12 & r1$date_harvest_dd %in% 1:31
+	harvest_date <- rep(NA_character_, nrow(r1))
+	harvest_date[h_ok] <- as.character(as.Date(paste(hy[h_ok], r1$date_harvest_mm[h_ok], r1$date_harvest_dd[h_ok], sep = "-")))
+
+	# clean treatment labels
+	y <- carobiner::fix_name(r1$main_treatment)
+	y[grepl("lime|kenya|inoculated|sprayed", y, ignore.case = TRUE)] <- carobiner::fix_name(y[grepl("lime|kenya|inoculated|sprayed", y, ignore.case = TRUE)], "title")
+	y <- carobiner::replace_values(y,
+		c("GASIRIDA", "KK071", "KK072", "KK15", "KK8", "MAMESA", "NEWROSCOCO", "OKWODHO", "RWV2070", "UMUBANO", "Minus Lime", "Withou Lime"),
+		c("Gasilida", "KK 071", "KK 072", "KK 15", "KK 8", "Mamesa", "Newrosecoco", "Okwodho", "RWV 2070", "Umubano", "Without Lime", "Without Lime")
+	)
+
+	si <- carobiner::fix_name(r1$sub_treatment_inoc)
+	si[grepl("inoc", si, ignore.case = TRUE)] <- carobiner::fix_name(si[grepl("inoc", si, ignore.case = TRUE)], "title")
+	si <- carobiner::replace_values(si, c("Inoculation", "Not Inociulated"), c("Inoculated", "Not Inoculated"))
+	si <- gsub("KCL", "KCl", si)
+
+	sf <- carobiner::fix_name(r1$sub_treatment_fert)
+	sf <- carobiner::replace_values(sf, c("Gasirida", "Mac44"), c("Gasilida", "Mac 44"))
+	sf[grepl("mac", sf, ignore.case = TRUE)] <- carobiner::fix_name(sf[grepl("mac", sf, ignore.case = TRUE)], "upper")
+	sf[sf %in% c("MRP-DUST", "MRP-PALLET", "MRP-PALLETS")] <- "Phosphate rock"
+	sf[sf %in% c("None", "NONE")] <- "none"
+	sf <- carobiner::replace_values(sf,
+		c("TSP/KCL", "TSP/KCL/Urea", "SYMPAL"),
+		c("TSP/KCl", "TSP/KCl/urea", "sympal")
+	)
+
+	ft <- ifelse(si %in% c("TSP/KCl", "KCl"), si,
+		ifelse(sf %in% c("DAP", "TSP", "TSP/KCl", "TSP/KCl/urea", "sympal", "none", "Phosphate rock"), sf, NA_character_))
+	ft <- gsub("/", ";", ft)
+
+	# Fertilizer rates (N2Africa Kenya protocol): P sources at 30 kg P/ha; KCl at 30 kg K/ha; urea 60 kg N/ha (2 splits)
+	# DAP (18-46-0): 30 kg P/ha -> product = 30 * 2.29 / 0.46 -> 26.88 kg N/ha
+	# Sympal (0-23-15 P2O5-K2O): 30 kg P/ha -> product = 30 * 2.29 / 0.23 -> 37.18 kg K/ha
+	tot_DAP <- 30 * 2.29 / 0.46
+	N_fert <- ifelse(grepl("urea", ft), 60, 0)
+	N_fert[!is.na(ft) & ft == "DAP"] <- tot_DAP * 0.18
+	P_fert <- ifelse(grepl("TSP|DAP|Phosphate rock|sympal", ft), 30, 0)
+	K_fert <- ifelse(grepl("KCl", ft), 30, 0)
+	K_fert[!is.na(ft) & ft == "sympal"] <- 30 * (0.15 / 1.2051) / (0.23 / 2.29)
+
+	# inoculated appears in sub_treatment_inoc or in main_treatment (when sub_treatment_inoc holds fertilizer)
+	is_inoc <- (!is.na(si) & si == "Inoculated") | (!is.na(y) & y == "Inoculated")
+	not_inoc <- (!is.na(si) & si == "Not Inoculated") | (!is.na(y) & y == "Not Inoculated")
+	inoc <- ifelse(is_inoc, TRUE, ifelse(not_inoc, FALSE, NA))
+
+	# variety cleanup (names from publication)
+	vv <- carobiner::fix_name(r1$variety)
+	vv[grepl("kenya|umubano|gasir", vv, ignore.case = TRUE)] <- carobiner::fix_name(vv[grepl("kenya|umubano|gasir", vv, ignore.case = TRUE)], "title")
+	vv[grepl("mac", vv, ignore.case = TRUE)] <- carobiner::fix_name(vv[grepl("mac", vv, ignore.case = TRUE)], "upper")
+	vv[vv %in% c("saga", "Saga")] <- "SC Saga"
+	vv <- carobiner::replace_values(vv,
+		c("EAI3600", "Gasirida", "KK071", "KK072", "KK15", "KK8", "MAC44", "Maksoy 4M", "MAMESA", "Namsoy 2N",
+		  "NEWROSCOCO", "OKWODHO", "RWV2070", "SB19", "Sequel", "Squire", "TGx-1987-62 F", "TGx1740-2F", "TGx1987-62F",
+		  "TGx1987-6F", "TGx-1987-62F"),
+		c("EAI 3600", "Gasilida", "KK 071", "KK 072", "KK 15", "KK 8", "MAC 44", "Maksoy", "Mamesa", "Namsoy",
+		  "Newrosecoco", "Okwodho", "RWV 2070", "SB 19", "SC Sequel", "SC Squire", "TGx-1987-62F", "TGx 1740-2F",
+		  "TGx 1987-62F", "TGx 1987-62F", "TGx 1987-62F")
+	)
+	vv <- gsub("x", "X", vv)
+
+	# biomass samples are in g per area_biomass_sampling (0.45-0.75 m2); g/m2 * 10 = kg/ha
+	b_area <- ifelse(r1$area_biomass_sampling > 0, r1$area_biomass_sampling, NA_real_)
+
+	d1 <- data.frame(
+		trial_id = r1$experiment_id,
+		rep = as.integer(r1$replication_no),
+		variety = vv,
+		treatment = trimws(paste0("Main treatment: ", y, " | Fertilizer treatment: ", sf, " | Inoculant treatment: ", si)),
+		inoculated = inoc,
+		lime_used = ifelse(y == "With Lime", TRUE, ifelse(y == "Without Lime", FALSE, NA)),
+		fungicide_used = ifelse(y == "Sprayed", TRUE, ifelse(y == "Not Sprayed", FALSE, NA)),
+		planting_date = planting_date,
+		harvest_date = harvest_date,
+		fertilizer_type = ft,
+		N_splits = ifelse(grepl("urea", ft), 2L, 0L),
+		N_fertilizer = N_fert,
+		P_fertilizer = P_fert,
+		K_fertilizer = K_fert,
+		yield = as.numeric(r1$grain_yield_ha_calc),
+		fwy_residue = as.numeric(r1$tot_stover_yield_haulm_husks_calc),
+		seed_weight = as.numeric(r1$dry_weight_100_seeds) * 10,
+		dmy_roots = as.numeric(r1$root_dry_weight_roots_no_nodules) * 10 / b_area,
+		dmy_total = (as.numeric(r1$above_ground_dry_biomass) + as.numeric(r1$root_dry_weight_roots_no_nodules) + as.numeric(r1$nodule_dry_weight)) * 10 / b_area
+	)
+	d1 <- d1[!is.na(d1$yield), ]
+
+	# site metadata and elevation from soil_properties.csv
+	d2 <- data.frame(
+		trial_id = r2$experiment_id,
+		country = "Kenya",
+		location = carobiner::fix_name(sapply(strsplit(r2$action_site, "-"), \(i) i[1]), "title"),
+		elevation = ifelse(as.numeric(r2$gps_altitude_dec) < -99, NA_real_, as.numeric(r2$gps_altitude_dec))
+	)
+
+	# gazetteer coordinates (source GPS latitudes have inverted signs north of the equator)
+	geo <- data.frame(
+		location = c("Bungoma", "Butere", "Butula", "Kakamega", "Kakamega South", "Kisumu West", "Migori", "Mumias", "Rarieda"),
+		latitude = c(0.5635, 0.20694, 0.33796, 0.28422, 0.17124, -0.09170, -1.0634, 0.33474, -0.1760),
+		longitude = c(34.56055, 34.49006, 34.3355, 34.75229, 34.7380, 34.6770, 34.4731, 34.48796, 34.3170),
+		geo_from_source = FALSE
+	)
+	d2 <- merge(d2, geo, by = "location", all.x = TRUE)
+
+	d <- merge(d1, d2, by = "trial_id", all.x = TRUE)
+
+	d$crop <- NA_character_
+	d$crop[grepl("_CB|_BB", d$trial_id)] <- "common bean"
+	d$crop[grepl("_SB|rust|MAIZE_ROT", d$trial_id, ignore.case = TRUE)] <- "soybean"
+
+	d$on_farm <- TRUE
+	d$is_survey <- FALSE
+	d$yield_part <- "seed"
+	d$yield_isfresh <- NA
+
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }
-

@@ -2,7 +2,7 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# Ndfa: N in cowpea aboveground biomass derived from the atmosphere (15N natural abundance), % (checked: N_fixation = kg/ha, crop_N = kg/ha)
+# Ndfa: N in cowpea aboveground biomass derived from the atmosphere (15N natural abundance), %
 
 carob_script <- function(path) {
 
@@ -13,33 +13,28 @@ These are the raw data of the paper 'Intercrop overyielding is maintained under 
 "
 
 issues <- "
-	Grain yield and biomass column labels are swapped in pLER_LER (checked with pLER columns and paper); swapped back. Two maize plots (HOND_2021-22 SC403_CPA, SMAN_2022-23 SC403) still have yield > dmy_total after swapping; kept as reported.
-	No yield in the data for the unfertilised control and late-sown sole cowpea (46 records), and 16 others; NA.
-	Season 1 intercropped maize has one ammonium nitrate split (46.5 kg N/ha) in the data; paper says 80. Kept data.
-	Intercropped cowpea records get 0 N, P, K: fertilizer was applied on the maize rows. Keep?
-	Compound D at 200 kg/ha (data note) would give 14 N, 12.2 P, 11.6 K, not the 12-10-10 in the data. Data used.
-	SCHI 2021-22 has two \"ZS500_CPA maize\" rows; the one with cowpea sowing date and depth taken as SC403_CPA cowpea.
-	Year typos corrected: 5 harvest dates (CHIU, SMAN) and 2 BMAN top dressing dates in 2021-22.
-	BMAN and SCHI 2022-23: maize sown 2022-12-20 but basal fertilizer (at sowing) dated 2022-12-31. Kept.
-	Soil: available P about twice supplement Table S1; one SOC of 76 g/kg (Table S1 means about 10). Kept data.
-	Treatment descriptions in sheet Treatments contradict the codes for several farmers; codes used.
-	Rain gauge sheets repeat identical temperature, radiation, wind and humidity series; only their rainfall is used.
-	Rainfall missing for HOND, SAJP, SCHI, CHIU and PSMA 2021-22; KANB 2021-22 stops on 2021-12-31.
-	48 long rows share plot, crop and date with another row (9 with conflicting LAI or N uptake); kept, numbered by order.
-	irrigated not stated (rainfed implied by the water stress analysis); left NA.
+	Two maize plots (HOND_2021-22 SC403_CPA, SMAN_2022-23 SC403) still have yield > dmy_total after swapping back grain/biomass headers; kept as reported.
+	No yield in pLER_LER for unfertilised control, late-sown sole cowpea, and 16 other records (62 total); kept as NA.
+	Season 1 intercropped maize has 46.5 kg N/ha in data vs 80 in paper; Compound D note (200 kg/ha) implies 14-12.2-11.6 NPK vs 12-10-10 in data; data kept.
+	Intercropped cowpea records set to 0 N, P, K (fertilizer applied on maize rows); keep?
+	SCHI 2021-22 has two \"ZS500_CPA maize\" rows; the one with cowpea sowing date/depth was reassigned to SC403_CPA cowpea.
+	BMAN and SCHI 2022-23 basal fertilizer (at sowing) is dated 11 days after maize sowing; kept as reported.
+	Soil available P is ~2x supplement Table S1 and one SOC is 76 g/kg (means ~10); kept as reported.
+	Treatment descriptions in sheet Treatments contradict codes for several farmers; codes used.
+	48 long rows share plot, crop, and date (9 with conflicting LAI or N uptake); kept with order index.
 "
 
 notes <- "
-	Paper: Kwenda et al. 2025 Field Crops Research (doi:10.1016/j.fcr.2025.109890); its rainfall and yield ranges match the data.
-	On-farm, Mutoko (Zimbabwe): 12 fields in 2021-22, 11 in 2022-23 (23 trials); 9 unreplicated plots per field.
-	276 records (207 plots; intercrop plots have one record per crop); yields from sheet pLER_LER, management from other sheets.
-	Long table: 1157 LAI, soil water and N records, plus the soil profile (6 layers, Oct 2021) for each record; wth: station and rain gauges.
-
-	Not processed: pLER_LER: simulated (STICS) water and N stress factors; pLER and LER (computed from the yields); planting day numbers (repeat Crop_management).
-	Not processed: Climate_data at rain gauges: srad, tmax, tmin, wind speed, humidity (identical across gauges, not from the station).
-	Not processed: Treatments: fertiliser flags and descriptions (repeat Fertilization); Fertilization: application depth (5 or 3 cm).
-	Not processed: Paper: insecticides (carbaryl, malathion) and fortnightly hand weeding were advised; application left to farmers, not recorded.
-	Not processed: Paper: plots kept in the same positions in both seasons (previous crop not set).
+	Paper: Kwenda et al. 2025 Field Crops Research (doi:10.1016/j.fcr.2025.109890); rainfall and yield ranges match the data.
+	On-farm, Mutoko (Zimbabwe): 12 fields in 2021-22, 11 in 2022-23 (23 trials); 9 unreplicated plots per field; 276 records (207 plots).
+	Swapped grain yield and aboveground biomass column labels back in pLER_LER (verified against pLER columns and paper).
+	Corrected year typos in 5 harvest dates (CHIU, SMAN) and 2 BMAN top-dressing dates in 2021-22.
+	Long table holds 1157 LAI, soil water, and N records plus the 6-layer soil profile (Oct 2021); wth holds KWERE station and field rain gauges (rainfall missing for 5 fields in 2021-22; KANB stops 2021-12-31).
+	MISSING: irrigated.
+	NOT PROCESSED: pLER_LER simulated (STICS) water/N stress factors, pLER/LER (derived), and planting day numbers (duplicate Crop_management).
+	NOT PROCESSED: Climate_data rain gauge srad, tmax, tmin, wind speed, and humidity (identical copied series, not measured at gauges).
+	NOT PROCESSED: Treatments fertilizer flags/descriptions (duplicate Fertilization) and Fertilization application depth (5 or 3 cm).
+	NOT PROCESSED: Advised insecticides (carbaryl, malathion) and fortnightly hand weeding (left to farmers, unrecorded) and prior-season crop history.
 "
 
 	uri <- "doi:10.18167/DVN1/G5TYUZ"
@@ -256,14 +251,12 @@ notes <- "
 	d$geo_from_source <- TRUE
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
-	d$irrigated <- NA                                # not stated in the paper
 	d$soil_type <- "Arenosol"                       # paper: sandy soils (Arenosols)
 	d$plot_length <- 6
 	d$plot_width <- 5
 	d$plot_area <- 30                                # 6 x 5 m
 	d$yield_part <- ifelse(d$crop == "maize", "grain", "seed")
 	d$yield_moisture <- 0                            # oven dried at 65 C (paper)
-	d$yield_isfresh <- FALSE
 
 ## long table: LAI, soil water, N uptake and N fixation
 	dlong <- merge(d1i, d1h, by=c("row", "location", "season", "treatment", "crop", "date"))
