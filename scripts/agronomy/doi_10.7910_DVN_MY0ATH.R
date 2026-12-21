@@ -1,4 +1,5 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
 
@@ -9,7 +10,8 @@ issues <- "
 "
 
 notes <- "
-	N and K fertilizer rates are not reported in the data.
+	Fodder/stover and total biomass are mapped to y_residue and y_total because fresh vs oven-dry basis is not stated.
+	N and K fertilizers, irrigation, harvest_date, and yield moisture are not reported in the dataset.
 "
 
 	uri <- "doi:10.7910/DVN/MY0ATH"
@@ -45,7 +47,7 @@ notes <- "
 ## process file(s)
 
 	d1 <- data.frame(
-		date="2014", 
+		planting_date="2014", 
 		site=r1$DSTRT, 
 		location=r1$CMMTY...2, 
 		P_fertilizer=r1$PRATE, 
@@ -57,15 +59,15 @@ notes <- "
 	)
 	
 	d2 <- data.frame(
-	  date="2015", 
+	  planting_date="2015", 
 	  site=r2$DSTRT, 
 	  location=r2$CMMTY...2, 
 	  P_fertilizer=r2$PRATE, 
 	  variety=r2$VARTY, 
 	  plant_height=r2$PLNTH, 
 	  yield=r2$`GYD /ha`, 
-	  fwy_residue=r2$`FODDER /ha`, 
-	  dmy_total=r2$TBMSS
+	  y_residue=r2$`FODDER /ha`, 
+	  y_total=r2$TBMSS
 	)
 	#fixing names as given in label sheet
 	d1$site <- c("Kassena Nankana", "Bongo")[d1$site]
@@ -74,7 +76,7 @@ notes <- "
 	d2$variety <-c("chinese", "cri-azivivi", "obolo", "manipinta", "yenyawoso")[d2$variety]
 	
 	d3 <- data.frame(
-	  date="2014", 
+	  planting_date="2014", 
 	  site=r3$DSTRT, 
 	  location=r3$CMMTY...2, 
 	  P_fertilizer=r3$PRATE, 
@@ -82,12 +84,12 @@ notes <- "
 	  plant_height=r3$PLNTH, 
 	  flowering_days=r3$DFFLW, 
 	  yield=r3$GYD...17, 
-	  fwy_residue=r3$FODDER...13, 
-	  dmy_total=r3$TBMSS
+	  y_residue=r3$FODDER...13, 
+	  y_total=r3$TBMSS
 	)
 	
 	d4 <- data.frame(
-	  date="2015", 
+	  planting_date="2015", 
 	  site=r4$DSTRT, 
 	  location=r4$CMMTY, 
 	  P_fertilizer=r4$PRATE, 
@@ -95,8 +97,8 @@ notes <- "
 	  plant_height=r4$PLNTH, 
 	  flowering_days=NA, 
 	  yield=r4$GYD...10, 
-	  fwy_residue=r4$STOVER...12, 
-	  dmy_total=r4$TBMSS
+	  y_residue=r4$STOVER...12, 
+	  y_total=r4$TBMSS
 	)
 
 	#fixing names as given in label sheet
@@ -107,7 +109,7 @@ notes <- "
 	d4$variety <-  c("chinese", "cri-azivivi", "obolo", "manipinta", "yenyawoso")[d4$variety]
 	
 	d5 <- data.frame(
-	  date="2014", 
+	  planting_date="2014", 
 	  site=r5$DSTRT, 
 	  location=r5$CMMTY, 
 	  P_fertilizer=r5$PRATE, 
@@ -115,12 +117,12 @@ notes <- "
 	  plant_height=r5$PLNTH, 
 	  flowering_days=r5$DFFLW, 
 	  yield=r5$GRAIN, 
-	  fwy_residue=r5$FODDER, 
-	  dmy_total=r5$TBMM
+	  y_residue=r5$FODDER, 
+	  y_total=r5$TBMM
 	)
 	
 	d6 <- data.frame(
-	  date="2015", 
+	  planting_date="2015", 
 	  site=r6$DSTRT, 
 	  location=r6$CMMTY, 
 	  P_fertilizer=r6$PRATE, 
@@ -128,8 +130,8 @@ notes <- "
 	  plant_height=r6$PLNTH, 
 	  flowering_days=NA, 
 	  yield=r6$GRAIN, 
-	  fwy_residue=r6$FODDER, 
-	  dmy_total=r6$TBMM
+	  y_residue=r6$FODDER, 
+	  y_total=r6$TBMM
 	)
 
 	#fixing names as given in label sheet
@@ -147,11 +149,9 @@ notes <- "
 
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
-	d$irrigated <- NA # FALSE ?
 	d$inoculated <- FALSE
 	d$crop <- "groundnut"
 	d$yield_part <- "seed"
-	d$planting_date <- d$date
 	
 
 ##### Location #####
@@ -163,7 +163,7 @@ notes <- "
 	p <- gsub("Gyilli", "Gyilly", p)
 	p <- gsub("Nyangua", "Nyangai", p)
 	d$location <- p
-	d$trial_id <- paste(d$site, d$location, d$date, sep = "_")
+	d$trial_id <- paste(d$site, d$location, d$planting_date, sep = "_")
 	geo <- data.frame(
 	  location=c("Bonia", "Nyangai", "Samboligo", "Tingoli", "Gbanjong", "Tibogunayili", "Duko", "Gorogori", "Gyilly", "Zanko", "Pase"), 
 	  latitude=c(10.9078, 10.8950, 10.9078, 9.3750, 9.4319, 9.6242, 9.5636, 10.0606, 10.0606, 10.0676, 10.0367), 
@@ -172,8 +172,7 @@ notes <- "
 	d$geo_from_source <- FALSE
 	d <- merge(d, geo, by="location", all.x = TRUE)
    
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

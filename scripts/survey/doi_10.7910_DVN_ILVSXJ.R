@@ -235,7 +235,7 @@ dd <- reshape(d2, varying = list(c("yield_maize", "yield_groundnut", "yield_cowp
   
   ### aggregate soil data by location 
   d1 <- aggregate(cbind(soil_pH, soil_P, soil_sand, soil_silt, soil_clay, soil_C_total, soil_N ) ~ adm3, data= d1, FUN=mean)
-  d1$soil_P_method <- "Bray"
+  soilmeta <- data.frame(variable = "soil_P", method = "Bray")
   
   d <- merge(d, d1, by= "adm3", all.x = TRUE)
   
@@ -258,7 +258,7 @@ dd <- reshape(d2, varying = list(c("yield_maize", "yield_groundnut", "yield_cowp
   d$irrigated <-  NA
 
 
-carobiner::write_files(path, meta, d)
+carobiner::write_files(path, meta, d, var_meta = soilmeta)
 
 }
 

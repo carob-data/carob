@@ -88,7 +88,6 @@ issues <- "
   d$geo_from_source <- FALSE
   d$latitude <- 38.0493
   d$longitude <- -121.7953
-  d$irrigated <- NA
   
   d$K_fertilizer <- d$N_fertilizer <- d$P_fertilizer <- as.numeric(NA)
   

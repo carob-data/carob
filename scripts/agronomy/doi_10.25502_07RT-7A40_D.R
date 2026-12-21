@@ -1,4 +1,5 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
   
@@ -9,7 +10,7 @@ issues <- "
 "
 
 notes <- "
-	Fertilizer types and K rates are unreported in the source data and omitted.
+	Fertilizer types, K_fertilizer, irrigation, harvest_date, and yield moisture are not reported in the source data.
 "
 
 	uri <- "doi:10.25502/07RT-7A40/d"
@@ -32,6 +33,7 @@ notes <- "
 	d <- data.frame(
 		location=r$loc,
 		variety=r$variety,
+		rep = as.integer(r$rep),
 		planting_date = as.character(r$year),
 		on_farm = TRUE,
 		N_fertilizer = as.numeric(r$nrate),
@@ -52,10 +54,7 @@ notes <- "
 	d$is_survey <- FALSE
 	d$crop <- "maize"
 	d$yield_part <- "grain"
-	d$irrigated <- NA
-	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
 	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 

@@ -115,10 +115,8 @@ notes <- "
 	
 	d$is_survey <- FALSE 
 	d$on_farm <- TRUE
-	d$yield_moisture <- NA
 	d$yield_part <- "grain"
 	d$country <- "Malawi" 
-	d$irrigated <- NA 
 	d$yield_isfresh <- TRUE
 	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
 	

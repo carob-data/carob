@@ -69,7 +69,6 @@ issues <- "
 	   yield =  r1$yield_tha*1000,
 	   is_survey = FALSE, 
 	   yield_part = "grain", 
-	   yield_moisture = as.numeric(NA),
 	   yield_isfresh = NA,
 	   geo_from_source = TRUE
 	)

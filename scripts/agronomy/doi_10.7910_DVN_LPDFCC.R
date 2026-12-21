@@ -82,7 +82,6 @@ notes <- "
    d$yield_part[d$crop=="maize"] <- "grain"
    d$on_farm <- TRUE
    d$is_survey <- FALSE
-   d$irrigated <- NA
    d$inoculated <- FALSE
    d$trial_id <- paste(d$adm1, d$location, "2019", sep = "_")
    
@@ -109,8 +108,7 @@ notes <- "
    
    d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
    
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
    carobiner::write_files(path, meta, d, issues=issues, notes=notes)
    

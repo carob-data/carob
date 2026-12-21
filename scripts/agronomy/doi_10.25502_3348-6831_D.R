@@ -82,8 +82,7 @@ notes <- "
 	d$planting_date <- "2017-06-01"
 	d$harvest_date <- "2017-11-01"
  
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
    carobiner::write_files(path, meta, d, issues=issues, notes=notes)   
 }

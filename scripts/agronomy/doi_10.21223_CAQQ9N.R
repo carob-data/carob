@@ -87,7 +87,6 @@ notes <- "
    d$mulch_type <- ifelse(d$land_prep_method == "conventional", NA_character_, "straw")
    d$country <- "Bangladesh"
    d$planting_date <- "2021"
-   d$irrigated <- NA
    d$is_survey <- FALSE
    d$inoculated <- FALSE
    d$on_farm <- TRUE
@@ -97,7 +96,6 @@ notes <- "
    d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
    
 	d$yield_isfresh <- TRUE
-	d$yield_moisture <- as.numeric(NA)
 
    carobiner::write_files (path, meta, d, issues=issues, notes=notes)
 }

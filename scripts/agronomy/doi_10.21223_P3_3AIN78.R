@@ -105,8 +105,6 @@ issues <- "
   d$is_survey <- FALSE
   d$on_farm <- TRUE
   d$yield_isfresh <- ifelse(d$crop == "sweetpotato", TRUE, NA)
-  d$irrigated <- NA
-  d$yield_moisture <- NA_real_
   d$yield_part <- ifelse(grepl("sweetpotato", d$crop), "roots", "seed")
   d$country <- "Malawi"
   d$geo_from_source <- FALSE

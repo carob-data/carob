@@ -175,8 +175,7 @@ issues <- "
   dd$harvest_date <- dd$planting_date <- substr(dd$planting_date, 1, 4)
    
    dd <- dd[!is.na(dd$yield), ]
-	dd$yield_isfresh <- as.numeric(NA) #needs to be checked
-	dd$yield_moisture <- as.numeric(NA) #needs to be checked
+	dd$yield_isfresh <- NA
 
   carobiner::write_files(meta, dd, path=path, issues=issues)
 }

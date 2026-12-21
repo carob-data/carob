@@ -8,6 +8,11 @@ carob_script <- function(path) {
 issues <- "
 	The workbook has no harvest date. 2018-03-20 is the end of the Dataverse time period and collection period.
 	Pigeonpea intercrop varieties (long, medium, short duration) are collapsed to \"pigeon pea\" vs \"none\".
+	SM is documented as \"100 seed mass (Kg/ha)\" and equals integer grams / 0.75; verify seed_weight unit.
+"
+
+notes <- "
+	Irrigated status, fertilizer rates, and yield moisture are not reported in the dataset.
 "
 
    uri <- "doi:10.21421/D2/MHOUWW"
@@ -42,7 +47,8 @@ issues <- "
 			fwy_total= r$FBH,
 			intercrops= ifelse(grepl("no intercrop",r$`Pigeopea intercrop variety`),"none","pigeon pea"),
 			crop= "groundnut",
-			seed_weight= r$SM # 1000-seed weight in g 
+			# SM is documented as 100 seed mass (Kg/ha); unit needs verification
+			seed_weight= r$SM
 		)
 	
 		r1 <- carobiner::read.excel(f,  sheet = "Intercropping")
@@ -69,18 +75,13 @@ issues <- "
 	d$planting_date <- "2018"
 	d$harvest_date <- "2018-03-20"
 	d$trial_id <- "1"
-	d$irrigated <- NA
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 	d$inoculated <- FALSE
 	d$yield_part <- "seed"
+	d$yield_isfresh <- NA
 
-	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
-
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
-
-	carobiner::write_files (path, meta, d, issues=issues)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 	
 }
 

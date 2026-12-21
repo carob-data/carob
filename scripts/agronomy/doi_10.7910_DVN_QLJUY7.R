@@ -1,4 +1,5 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
   
@@ -8,7 +9,12 @@ carob_script <- function(path) {
 3. CA plot with maize intercropped with a legume [cowpea or pigeon pea or groundnut. Both crops were planted with the dibble stick into the previous years’ ridges (where they still existed) or directly into the plot without further ridging. Crop residues were retained as surface mulch as in treatment 2."
   
 issues <- "
-	Irrigation is not reported.
+	Coordinates are assigned at adm2 (district) level rather than village (location) level.
+"
+
+notes <- "
+	Biomassyield is less than Grain.yield in 294 rows and fresh vs dry is unstated; mapped to y_residue.
+	planting_date, irrigation, and yield moisture are not reported in the dataset.
 "
 
 	uri <- "doi:10.7910/DVN/QLJUY7"
@@ -33,18 +39,21 @@ issues <- "
   r <- read.csv(f)
   
 	d <- data.frame(
-		harvest_date=r$Harvest.Year,
+		harvest_date=as.character(r$Harvest.Year),
+		crop=tolower(r$crop.grown),
 		variety=trimws(r$Variety),
 		plant_density=r$Plantpopulation,
 		adm2=r$District,
 		location=r$Village,
 		treatment=r$Treat,
-		dmy_total = r$Biomassyield, 
+		# Biomassyield < Grain.yield in 294 rows (stover/residue); fresh vs dry unstated
+		y_residue = r$Biomassyield, 
 		yield = r$Grain.yield,
-		trial_id = as.character(r$FarmerNo),
-		planting_date = "2020"
+		trial_id = as.character(r$FarmerNo)
 	)
 	d$variety[d$variety == ""] <- NA
+	d$crop <- gsub("groundnuts", "groundnut", d$crop)
+	d$crop <- gsub("pigeonpea", "pigeon pea", d$crop)
   
 	# see "dictionary_AR_MAL_CIMMYT_CAmother_onfarm_2020.csv"
 	# NPK 23:21:0:4S and UREA (46%)
@@ -62,19 +71,13 @@ issues <- "
 	                     ifelse(fert[,2] > 0, "urea", "none")))
 	
  
-  d$country<- "Malawi"
-  d$crop <- "Maize"
-  d$is_survey <- FALSE
-  d$yield_part <- "grain"
-  
-  # Gps was found at district level since the villages are not available at map
-  # https://www.google.com/maps/search/balaka+malawi++lemu+gps+coordinates/@-14.9319518,34.9463051,17z?entry=ttu
-
+	d$country <- "Malawi"
+	d$is_survey <- FALSE
+	d$yield_part <- ifelse(d$crop == "maize", "grain", "seed")
+	
+	# Gps was found at district level since the villages are not available at map
+	# https://www.google.com/maps/search/balaka+malawi++lemu+gps+coordinates/@-14.9319518,34.9463051,17z?entry=ttu
 	d$location <- gsub("machinga", "Machinga", d$location)
-	d$crop <- tolower(d$crop)
-  	d$harvest_date <- as.character(d$harvest_date)
-
-	message("    location should be used, not adm2, for georeferencing")
 	
 	geo <- data.frame(
 		adm2 = c("Balaka", "Dowa", "Machinga", "Nkhotakota", "Salima", "Zomba"), 
@@ -86,11 +89,8 @@ issues <- "
 	d <- merge(d, geo, by="adm2", all.x=TRUE)
                          
 	d$on_farm <- TRUE
-	d$irrigated <- NA
-	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
-	carobiner::write_files(meta, d, path=path, issues=issues)
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }
 

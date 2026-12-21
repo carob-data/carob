@@ -157,11 +157,9 @@ notes <- "
   ### 
 	d$is_survey <- FALSE
 	d$on_farm <- TRUE
-	d$yield_moisture <- NA
 	d$crop <- "pearl millet"
 	d$yield_part <- "grain"
 	d$country <- "Niger"
-	d$irrigated <- NA
 	d$yield_isfresh <- NA
 	d$harvest_date <- NA
 	

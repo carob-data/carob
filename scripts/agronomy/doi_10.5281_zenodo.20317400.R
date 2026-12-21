@@ -68,7 +68,6 @@ Data on rice, okra, cucumber, tomato, and green bean yields, system rice equival
 	
 	d$is_survey <- FALSE
 	d$on_farm <- FALSE
-	d$yield_moisture <- NA
 	d$yield_isfresh <- TRUE
 	d$yield_part <- "fruit"
 	d$K_fertilizer <- d$N_fertilizer <- d$P_fertilizer <- as.numeric(NA)

@@ -119,7 +119,6 @@ issues <- "
  d$on_farm <- TRUE
  d$is_survey <- FALSE
  d$geo_from_source <- FALSE
- d$irrigated <- NA
  d$crop <- "maize" ## 
  
  ### Adding geo coordinate
@@ -131,8 +130,7 @@ issues <- "
  
  d <- merge(d, geo, by="location", all.x = TRUE)	
  
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
 carobiner::write_files(path, meta, d, issues=issues)
 

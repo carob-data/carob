@@ -81,11 +81,9 @@ carob_script <- function(path) {
 	d <- merge(d1, d2, by="trial_id", all.x = TRUE)
 	
 	d <- d[!is.na(d$yield), ]
-	d$irrigated <- NA
 	d$planting_date <- as.character(NA)
 	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
 	carobiner::write_files(meta, d, path=path)
 }

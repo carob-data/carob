@@ -80,8 +80,7 @@ issues <- "
 
 	e$irrigated <- FALSE
 	
-	e$yield_isfresh <- as.numeric(NA) #needs to be checked
-	e$yield_moisture <- as.numeric(NA) #needs to be checked
+	e$yield_isfresh <- NA
 
 	carobiner::write_files(meta, e, path=path, issues=issues)
 

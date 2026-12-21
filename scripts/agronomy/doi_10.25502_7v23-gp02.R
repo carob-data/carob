@@ -7,7 +7,13 @@ carob_script <- function(path) {
 
 issues <- "
 	adm1 holds districts and adm2 holds wards/villages rather than GADM adm1/adm2 names.
-	variety is overwritten with \"Lyamungo 90\" for all rows; verify against raw data.
+	Some fertilized plots have fert_kg_plot = 0 in the source data despite a non-none fertilizer_type.
+"
+
+notes <- "
+	above_ground_biomass_weight_husks_stover_res is mapped to y_residue because fresh vs dry weight is not stated.
+	harvest_date (incomplete across farms) and yield moisture are not reported for all plots and omitted.
+	Not processed: production.csv, labour_income_and_assets.csv, land_crops_and_livestock.csv, nutrition.csv: farm household tables.
 "
 
 	uri <- "doi:10.25502/7v23-gp02"
@@ -83,7 +89,7 @@ issues <- "
 		colnames(rrr) <- gsub(paste0("_plot_",i), "", colnames(rrr))
 		colnames(rrr)[1:2] <- c("trial_id", "treatment")
 		colnames(rrr) <- gsub("\\..*", "", colnames(rrr))
-		colnames(rrr)[c(3,4,6,7,8)] <- c("plot_width", "plot_length", "yield", "residue", "dmy_total")
+		colnames(rrr)[c(3,4,6,7,8)] <- c("plot_width", "plot_length", "yield", "pod_weight", "y_residue")
 		d <- rbind(d, rrr)
 	}
 	
@@ -97,27 +103,15 @@ issues <- "
 				ifelse(d$obs_month == 'December', as.integer(12), as.integer(11)),
 				sprintf('%02d', d$obs_day),
 				sep = "-")
-	## EGB:
-	## This is not included because how can harvest date be after the survey?
-	## RH: how can they not know the harvest date if they harvested?	
-	## replace missing with reasonable guess (average)
-	d$harvest_date_year[is.na(d$harvest_date_year)] <- 2015
-	d$harvest_date_month[d$harvest_date_month == ""] <- "Feb"
-	d$harvest_date_day[is.na(d$harvest_date_day)] <- 15
-	d$harvest_date <- paste(d$harvest_date_year, 
-						substr(d$harvest_date_month, 1, 3),
-						sprintf('%02d', d$harvest_date_day), sep = "-")
-
-	d$harvest_date <- as.character(as.Date(d$harvest_date , "%Y-%b-%d"))
-	
 	# is the all we have?
 	d$planting_date <- "2014"
 	
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
-	# d$treatment <- 
 	d$crop <- "common bean"
-	d$variety <- 'Lyamungo 90'
+	d$variety <- trimws(d$experimental_treatments_variety_crop_1)
+	d$variety[d$variety == "Lyamugo"] <- "Lyamungo 90"
+	d$variety[d$variety == ""] <- NA
 	
 	# Fertilizer part
 	d$fertilizer_type <- 'none'
@@ -173,8 +167,7 @@ issues <- "
 	# Yield
 	d$yield <- (as.numeric(d$yield) / plot_size) * 10000 # kg/ha
 	d$yield_part <- "seed"
-	d$fwy_residue <- (as.numeric(d$residue) / plot_size) * 10000 # kg/ha
-	d$dmy_total <- (as.numeric(d$dmy_total) / plot_size) * 10000 # kg/ha
+	d$y_residue <- (as.numeric(d$y_residue) / plot_size) * 10000 # kg/ha
 	
 	# Other
 	d$irrigated <- FALSE
@@ -200,19 +193,18 @@ issues <- "
 	d <- d[,c('trial_id','plot_id','treatment','country','adm1','adm2','longitude','latitude','geo_from_source',
 				'date','on_farm','is_survey','crop','variety',
 				'fertilizer_type','N_fertilizer','P_fertilizer','K_fertilizer','OM_used','OM_type','OM_amount', 'planting_date',
-				'yield', 'yield_part', 'fwy_residue', 'dmy_total',
+				'yield', 'yield_part', 'y_residue',
 				'irrigated', 'row_spacing', 'plant_spacing', 'plant_density')]
 	
 	
 	d <- d[!is.na(d$yield), ]
 	d <- d[!is.na(d$N_fertilizer), ]
 	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
 	d$treatment <- trimws(d$treatment)
 
-	carobiner::write_files (meta, d, path=path, issues=issues)
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 	
 }
 

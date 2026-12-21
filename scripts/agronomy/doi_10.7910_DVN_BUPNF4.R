@@ -6,14 +6,16 @@ carob_script <- function(path) {
 "Integrating more grain legumes as intercrops or rotational system can allow farmers to achieve high and stable yield under varying rainfall, with modest fertilizer investments. This is critical for resource poor farmers who have limited access to mineral fertilizers. In these experiments that were initiated in 2012, we investigate soil organic carbon (SOC) changes over time for treatments that range from an unfertilized control, maize fertilized with NP optimally every year and when legumes are integrated as intercrops or rotations with maize. Recently we have applied stability analysis to assess impacts of grain legume integration on maize grain yield, yield stability, nitrogen use efficiency (NUE) and ability to meet household protein requirements. More details on these experiments are outlined in the publications Smith et al. 2016 , Snapp et al. 2018 , and Chimonyo et al. 2019"
 
 issues <- "
-	plant_density multiplies plant counts by hard-coded 2222 and 3333 without explanation despite plot_area being available.
-	plant_density and cob_density values below 1000 are set to NA.
-	Rows with missing yield are dropped twice (in d3 and after binding).
-	Total biomass is mapped to fwy_total here vs dmy_total in sister script doi_10.7910_DVN_1A6WMD.R; verify fresh vs dry.
+	001_protocol.pdf states 12.5%/13% grain moisture adjustment, but the 2018/19 CSV computes grain weight from subsample dry/field ratio without a moisture-adjustment factor.
+	Treatment numbers 11-14 and EPA-specific treatment mappings are not all decoded in intercrops and crop_rotation.
 "
 
 notes <- "
-	planting_date is not reported in the dataset.
+	Total.biomass.Kg.Ha. equals dry cob/pod weight plus dry stover weight and is mapped to dmy_total.
+	Three Ntiya control maize rows with 0 cobs and #DIV/0! in CSV were recoded to yield = 0 and dmy_total = dmy_residue.
+	Zero plant_density (1 plot) and cob_density (9 plots) are genuine crop failures and kept as 0.
+	planting_date (2018) and harvest_date (2019) inferred from 2018_19_harvest filenames and Nov-Dec planting in 001_protocol.pdf.
+	Fertilizer rates by crop and treatment sourced from 001_protocol.pdf Table 2.
 "
 
 	uri <- "doi:10.7910/DVN/BUPNF4"
@@ -42,6 +44,8 @@ notes <- "
 	r1 <- read.csv(f1)
 	r2 <- read.csv(f2)
 	r3 <- read.csv(f3)
+	# drop trailing blank rows in groundnut CSV
+	r3 <- r3[nzchar(trimws(r3$EPA)), ]
 
 	d1 <- data.frame(
 		location = r1$EPA,
@@ -50,13 +54,19 @@ notes <- "
 		crop = r1$Crop,
 		plot_area = r1$Net.plot..m2.,
 		row_spacing = r1$Ridge.spacing..m. * 100,
-		plant_density = r1$No.of.plants.plot * 2222,
-		cob_density = r1$number.of.cobs.plot * 2222,
+		plant_density = 10000 * r1$No.of.plants.plot / r1$Net.plot..m2.,
+		cob_density = 10000 * r1$number.of.cobs.plot / r1$Net.plot..m2.,
 		yield = r1$Grain.weight..Kg.Ha.,
 		dmy_residue = r1$Stover.dry.weight..Kg.Ha.,
-		fwy_total = r1$Total.biomass.Kg.Ha.,
+		dmy_total = r1$Total.biomass.Kg.Ha.,
 		treatment_code = r1$Treatment.number
 	)
+	# 3 Ntiya control rows had 0 cobs -> Excel #DIV/0! on subsample ratio (genuine crop failure)
+	zero_cob <- d1$yield == "#DIV/0!" & r1$number.of.cobs.plot == 0 & r1$Cob.field.wt..kg.plot. == 0
+	d1$yield[zero_cob] <- "0"
+	d1$dmy_total[zero_cob] <- as.character(d1$dmy_residue[zero_cob])
+	d1$yield <- as.numeric(d1$yield)
+	d1$dmy_total <- as.numeric(d1$dmy_total)
 	
 	d2 <- data.frame(
 	  location = r2$EPA,
@@ -65,11 +75,11 @@ notes <- "
 	  crop = r2$Crop,
 	  plot_area = r2$Net.plot.area.m2.,
 	  row_spacing = r2$Ridge.spacing..m. * 100,
-	  plant_density = r2$No.of.plants.plot * 3333,
+	  plant_density = 10000 * r2$No.of.plants.plot / r2$Net.plot.area.m2.,
 	  yield = r2$Grain.weight..Kg.Ha.,
 	  dmy_residue = r2$Stover.dry.weight..Kg.Ha.,
-	  fwy_total = NA,
-	  cob_density = NA,
+	  dmy_total = NA_real_,
+	  cob_density = NA_real_,
 	  treatment_code = r2$Treatment.number
 	  )
 	
@@ -80,23 +90,16 @@ notes <- "
 	  crop = r3$Crop,
 	  plot_area = r3$Net.plot.area.m2.,
 	  row_spacing = r3$Ridge.spacing..m. * 100,
-	  plant_density = r3$No.of.plants.plot * 3333,
+	  plant_density = 10000 * r3$No.of.plants.plot / r3$Net.plot.area.m2.,
 	  yield = r3$Grain.weight..Kg.Ha.,
 	  dmy_residue = r3$Stover.dry.weight..Kg.Ha.,
-	  fwy_total = r3$Total.biomass.Kg.Ha.,
-	  cob_density = NA,
+	  dmy_total = r3$Total.biomass.Kg.Ha.,
+	  cob_density = NA_real_,
 	  treatment_code = r3$Treatment.number
-	  
 	)
-	# remove empty rows
-	d3 <- d3[!is.na(d3$yield), ]
 	
  d <- rbind(d1, d2, d3) 
  
- d$yield[d$yield=="#DIV/0!"] <- NA
- d$yield <- as.numeric(d$yield)
- d$fwy_total[d$fwy_total=="#DIV/0!"] <- NA
- d$fwy_total <- as.numeric(d$fwy_total)
  d$crop <- gsub("Groundnut", "groundnut", d$crop)
  d$crop <- gsub("Soya","soybean",d$crop)
  
@@ -149,34 +152,35 @@ notes <- "
 	d$irrigated <- FALSE
 	d$geo_from_source <- FALSE
 
-	#planting dates to be provided by author
-	#d$planting_date <- as.character(as.Date(   ))
-	#d$harvest_date  <- as.character(as.Date(    ))
+	# 2018_19_harvest season filenames; Nov-Dec planting per 001_protocol.pdf
+	d$planting_date <- "2018"
+	d$harvest_date <- "2019"
 
- # Fertilizer data sourced from protocol 
-   d$fertilizer_used <- d$treatment_code !=1
-   d$P_fertilizer <- ifelse(d$fertilizer_used, 21/2.29, 0) 
-   d$P_fertilizer[d$crop=="maize"] <- 10.5/2.29
+ # Fertilizer data sourced from 001_protocol.pdf Table 2:
+ # Maize control = 0; continuous fertilized maize (Mz69, treat 2-3) = 69 N, 21 P2O5;
+ # rotated/intercropped maize (treat >= 4) = 34.5 N, 10.5 P2O5; rotated legumes = 12 N, 4 P2O5
+   d$fertilizer_used <- !(d$crop == "maize" & d$treatment_code == 1)
+   d$N_fertilizer <- 0
+   d$P_fertilizer <- 0
    d$K_fertilizer <- 0
-   d$N_fertilizer <- ifelse(d$fertilizer_used, 69, 0)
-   d$N_fertilizer[d$crop=="maize"] <- 34.5
-   d$fertilizer_type <- ifelse(d$fertilizer_used, "urea;unknown", "none")
+   i_mz_full <- d$crop == "maize" & d$treatment_code %in% c(2, 3)
+   i_mz_half <- d$crop == "maize" & d$treatment_code >= 4
+   i_leg <- d$crop %in% c("soybean", "groundnut")
+   d$N_fertilizer[i_mz_full] <- 69
+   d$P_fertilizer[i_mz_full] <- 21 / 2.29
+   d$N_fertilizer[i_mz_half] <- 34.5
+   d$P_fertilizer[i_mz_half] <- 10.5 / 2.29
+   d$N_fertilizer[i_leg] <- 12
+   d$P_fertilizer[i_leg] <- 4 / 2.29
+   d$fertilizer_type <- ifelse(!d$fertilizer_used, "none", ifelse(i_leg, "unknown", "urea;unknown"))
    d$yield_part <- ifelse(d$crop=="maize","grain","seed")
    
-  
    d$inoculated <- d$crop=="soybean"
    d$inoculant <- ifelse(d$inoculated, "Rhizobium japonicum", "none")
    
    d$treatment_code <- NULL
-   
-   d$plant_density[d$plant_density < 1000] <- NA
-   d$cob_density[d$cob_density < 1000] <- NA
-  d$rep <- as.integer(d$rep)
-
-  d <- d[!is.na(d$yield), ]
-  
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+   d$rep <- as.integer(d$rep)
+   d$yield_isfresh <- NA
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

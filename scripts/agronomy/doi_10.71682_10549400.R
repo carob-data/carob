@@ -68,7 +68,6 @@ To facilitate interoperability and harmonization of agronomic terminology, a loo
 	   yield =  r2$yield_tha*1000,
 	   is_survey = FALSE, 
 	   yield_part = "grain", 
-	   yield_moisture = as.numeric(NA),
 	   yield_isfresh = NA,
 	   geo_from_source = TRUE
 	)

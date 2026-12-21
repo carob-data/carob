@@ -72,7 +72,6 @@ issues <- "
 	d$latitude <-  8.295031 
 	d$geo_from_source <- FALSE
 	d$is_survey <- FALSE
-	d$irrigated <- NA
 	d$row_spacing <- 85 #cm
 	d$plant_spacing <- 18.5 # cm
 
@@ -83,8 +82,7 @@ issues <- "
 	d$harvest_date[d$planting_date == "2014-05-10" & d$harvest_date == "2014-06-08"] <- NA
 	d$yield_part <- "grain"
 	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
 	carobiner::write_files(path, meta, d, issues=issues)
 }

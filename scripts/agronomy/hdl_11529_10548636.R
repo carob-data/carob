@@ -23,7 +23,7 @@ issues <- "
 		carob_effort = NA,
 		carob_date="2023-02-06",
 		response_vars = "yield",
-		treatment_vars = "land_prep_method;irrigation_fulfullment"
+		treatment_vars = "land_prep_method;irrigation_fulfillment"
 	)
 	
 	f <- ff[basename(ff) == "PUB-201-DIB_2021-Data_2021-12-12_corrected.xlsx"]
@@ -59,7 +59,7 @@ issues <- "
 
 	d$treatment <- treatname[match(r2$syst, treatcode)]
  	d$land_prep_method <- ifelse(grepl("^PB", r2$syst), "permanent beds", "conventional tilled beds")
-	d$irrigation_fulfullment <- ifelse(grepl("FI$", r2$syst), "full irrigation", "reduced irrigation")
+	d$irrigation_fulfillment <- ifelse(grepl("FI$", r2$syst), "full irrigation", "reduced irrigation")
  
 	#From the publication :
 	# At the start of the season, 103 kg N ha−1 and 23 kg P ha−1 was applied as a band application in the center of the beds. At first node, the RI treatment received an additional 100 kg N ha−1 and the FI treatment received 175 kg N ha−1 banded in the furrow.
@@ -93,8 +93,7 @@ issues <- "
 	d <- merge(d, d1, by= "GID", all.x=TRUE)
 	d$GID <- NULL
 	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
 	carobiner::write_files(path, meta, d, issues=issues)
 }

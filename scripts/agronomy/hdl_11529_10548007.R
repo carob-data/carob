@@ -1,4 +1,5 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
 
@@ -7,9 +8,14 @@ carob_script <- function(path) {
 
 issues <- "
 	Premtoli coordinates are rounded to 25 N, 89 E with no geo_uncertainty or source.
-	irrigated and inoculated are set to FALSE without source confirmation.
 	treatment codes are not decomposed into explicit management columns.
 	K_fertilizer assumes K.kg.ha is K2O (divided by 1.2051), and Zn_fertilizer uses ZnSO4 rate.
+"
+
+notes <- "
+	Sun-dry biomass and straw yield (Biomass - air/sun-dry grain) are mapped to y_total and y_residue (not oven-dry).
+	irrigated set to TRUE based on irrigation records in sheet 7 - Irrigation.
+	Grain yield is air/sun-dry weight with exact moisture unreported (yield_isfresh = TRUE).
 "
 
 	uri <- "hdl:11529/10548007"
@@ -75,8 +81,9 @@ issues <- "
 		d4 <- data.frame(
 				treatment=r4$Tmnt, trial_id=r4$Site.No, 
 				yield=r4$Grain.yield.t.ha * 1000,
-				fwy_residue=r4$Straw.yield.t.ha * 1000,
-				dmy_total=r4$Biomass.t.ha * 1000)
+				# Sun-dry biomass and straw (Biomass - air/sun-dry grain), not 0% oven-dry
+				y_residue=r4$Straw.yield.t.ha * 1000,
+				y_total=r4$Biomass.t.ha * 1000)
 
 		## merge all 
 		dd <- merge(d1, d2, by=c("treatment", "trial_id"), all.x=TRUE)
@@ -94,8 +101,8 @@ issues <- "
 	d$country <- "Bangladesh"
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
-	d$irrigated <- FALSE
-	d$inoculated <- FALSE
+	# All plots have irrigation dates/hours in sheet "7 - Irrigation "
+	d$irrigated <- TRUE
 	d$yield_part <- "grain" 
 	d$trial_id <- as.character(d$trial_id)
 	d$fertilizer_type <- gsub("MOP", "KCl", d$fertilizer_type)
@@ -113,12 +120,10 @@ issues <- "
 	
 	d$row_spacing[d$row_spacing == 0] <- NA
 	
-##data type
+	# air/sun-dry grain; exact moisture not reported
+	d$yield_isfresh <- TRUE
 
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
-
-	carobiner::write_files(meta, d, path=path, issues=issues)	
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)	
 }
 
 

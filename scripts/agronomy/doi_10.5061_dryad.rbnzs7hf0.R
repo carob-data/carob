@@ -74,8 +74,7 @@ carob_script <- function(path) {
 ##   i <- d$N_fertilizer != 0
 ##   d$N_fertilizer[i] <- d$N_fertilizer[i] + 150
   
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
    carobiner::write_files(path, meta, d)
 }

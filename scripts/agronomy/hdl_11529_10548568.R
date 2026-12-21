@@ -81,7 +81,6 @@ notes <- "
 	d$crop <- "maize"
 	d$yield_part <- "grain"
 	d$is_survey <- FALSE
-	d$irrigated <- NA
 	d$P_fertilizer <- d$K_fertilizer <- d$N_fertilizer <- as.numeric(NA)
 	d <- unique(d)
 	
@@ -92,8 +91,7 @@ notes <- "
 	d$date <- d$weed_biomass <- NULL
 	d <- unique(d)
 	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
 	carobiner::write_files(path, meta, d, long=x, notes=notes)
 }

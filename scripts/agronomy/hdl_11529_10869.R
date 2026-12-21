@@ -1,9 +1,21 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 
 carob_script <- function(path) {
 
 "Conservation agriculture (CA) had recently gained popularity and promotion in the southern parts of Africa. Research has shown a number of benefits of CA in contrast to the widely practiced conventional ways (CP), which chiefly include water and soil conservation. These gains have positive benefits towards grain yield in maize. However, the maize varieties that performs better than others in these different environments have to be investigated and updated for farmers and breeding purposes. Furthermore, physiological traits that are suitable for the CA system needs to be dissected for breeding purposes. Hence a study was conducted across Zimbabwe at University of Zimbabwe farm (heavy red clay), Domboshawa Training centre (DTC) (sandy loamy soils), Madziva (sandy soils), Hereford (red clays) and Zimuto (sandy soils) from 2012 up to 2015. Investigations of effects of CA and CP practices on emergence, chlorophyll content, early vigour, biomass and grain yield of different maize varieties using 12 hybrids and 4 open pollinated varieties (OPVs) were conducted. Emergence was collected as the number of days taken by the different varieties to emerge. At 6 weeks after sowing a destructive sampling was performed to quantify the vigor of the maize varieties using averages of height, number of leaves per plant, dry matter and chlorophyll content using a SPAD meter. At harvesting grain yield and biomass yield were calculated."
+
+issues <- "
+	Three Madziva CP maize yields exceed 20 t/ha (up to 32219 kg/ha), likely source errors; kept as reported.
+	Verify N_fertilizer (14 vs 83 kg/ha) and yield moisture against publication doi:10.5539/jas.v8n11p112.
+"
+
+notes <- "
+	Site coordinates and fertilizer/spacing constants were sourced from doi:10.5539/jas.v8n11p112.
+	Yield moisture is not reported in the workbook.
+	Not processed: MOTHER TRIAL 2012-2015.xlsx: BIOMASS (unclear basis relative to yield), EARLY VIGOUR, chlorophyll, and BEFORE CP INTRODUCTION (2009-2012) sheets.
+"
 
 	uri <- "hdl:11529/10869"
 	group <- "agronomy"
@@ -26,20 +38,6 @@ carob_script <- function(path) {
 	r1 <- carobiner::read.excel(f, sheet = "emergence ")
 	r2 <- carobiner::read.excel(f, sheet = "ASI")
 	r3 <- carobiner::read.excel(f, sheet = "GRAIN ")
-	r6 <- carobiner::read.excel(f, sheet = "BEFORE CP INTRODUCTION ")
-	
-	
-## r4 seems to be for a sample during the season; and not especially relevant in this context.
-#	r4 <- carobiner::read.excel(f, sheet = "EARLY VIGOUR ")
-
-## not clear what biomass refers to (fresh or dry?) the numbers make no sense relative to yield
-## so let's hope yield is ok
-#	r5 <- carobiner::read.excel(f, sheet = "BIOMASS ")
-
-
-# not used
-#	r7 <- carobiner::read.excel(f, sheet = "varieties.treats ")
-	
 
 ## process file(s)
 	d1 <- data.frame(
@@ -71,40 +69,8 @@ carob_script <- function(path) {
 	  yield=r3$`Grain yield`
 	)
 
-#	d4 <- data.frame(
-#	  year=r4$YEAR,
-#	  rawsite=r4$SITE,
-#	  land_prep_method=r4$SYSTEM,
-#	  rep=r4$rep,
-#	  treatment=r4$treat,
-#	  leaf_biomass=r4$`fresh wgt`,
-#	  dmy_total=r4$`dry wght`,
-#	  plant_height=r4$height
-#	)	
-	
-#	d5 <- data.frame(
-#	  year=r5$YEAR,
-#	  rawsite=r5$SITE, 
-#	  land_prep_method=r5$SYSTEM,
-#	  rep=r5$Replicate,
-#	  treatment=r5$Treatment,
-#	  fresh_biomass=r5$Biomass
-#	) 
-
-	d6 <- data.frame(
-	  year=r6$Year,
-	  rawsite=r6$site, 
-	  land_prep_method=r6$SYSTEM,
-	  rep=r6$REP,
-	  treatment=r6$TREAT,
-	  yield= r6$`grain yield`  
-	)
-	
-	dd <- merge(d1, d2, by=c("year", "rawsite", "land_prep_method", "rep", "treatment"), all.x=TRUE)
-	dd <- merge(dd, d3, by=c("year", "rawsite", "land_prep_method", "rep", "treatment"), all.x=TRUE)
-#	dd <- merge(dd, d4, by=c("year", "rawsite", "land_prep_method", "rep", "treatment"), all.x=TRUE) 
-#	dd <- merge(dd, d5, by=c("year", "rawsite", "land_prep_method", "rep", "treatment"), all.x=TRUE)
-	d  <- merge(dd, d6, by=c("year", "rawsite", "land_prep_method", "rep", "treatment", "yield"), all.x=TRUE)
+	d <- merge(d1, d2, by=c("year", "rawsite", "land_prep_method", "rep", "treatment"), all.x=TRUE)
+	d <- merge(d, d3, by=c("year", "rawsite", "land_prep_method", "rep", "treatment"), all.x=TRUE)
 
 	varietyname = c("SC 533", "Pristine 601", "Pannar 53", "Pannar 413", "ZM309",
 	              "PGS 51", "Zap 61", "PHB 3253", "ZM 525", "ZM 401", "PGS 63",
@@ -116,15 +82,10 @@ carob_script <- function(path) {
 	d$land_prep_method <- gsub("CA", "none", d$land_prep_method)
 	d$land_prep_method  <- gsub("CP", "conventional", d$land_prep_method)
 	
-# from r4
-# 	d$dmy_total <- gsub("5  2.2" , "52.2",d$dmy_total)
-#    d$dmy_total <- as.numeric(d$dmy_total)
-#    d$dmy_total[d$dmy_total < 0] <- NA
-   
 	#allocation of geo locations from publication
 	d$country <- "Zimbabwe"
 	geo <- data.frame(
-		rawsite=c("DTC", "HFORD", "UZ", "MADZIVA", "ZIMUTO"),
+		rawsite=c("DTC", "HFORD", "MADZIVA", "UZ", "ZIMUTO"),
 		location=c("Domboshawa Training Centre", "Hereford", "Madziva", "University of Zimbabwe", "Zimuto"),
 	    latitude=c(-18.0333, -17.7000, -17.0000, -17.4200, -20.4167),
 	    longitude=c(31.2833, 31.7333, 31.7167, 31.0528, 31.4667),
@@ -167,10 +128,9 @@ carob_script <- function(path) {
 	d$rep <- as.integer(d$rep)
 	d$N_splits <- as.integer(d$N_splits)
 	d$treatment <- as.character(d$treatment)
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 
 

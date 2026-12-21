@@ -97,10 +97,8 @@ notes <- "
   d$geo_from_source <- FALSE
   d <- merge(d, geo, by=c("country", "adm2"), all.x=TRUE)  
 
-	d$irrigated <- NA
       
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
     carobiner::write_files(meta, d, path=path, issues=issues, notes = notes)
 }

@@ -70,11 +70,9 @@ notes <- "
 	d$planting_date <- as.character(NA)
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
-	d$irrigated <- NA
 	d <- unique(d)
 	
 	d$yield_isfresh <- NA
-	d$yield_moisture <- as.numeric(NA)
 
 	carobiner::write_files(meta, d, path=path, notes=notes)
 }

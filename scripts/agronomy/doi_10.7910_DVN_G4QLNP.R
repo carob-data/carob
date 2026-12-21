@@ -131,8 +131,7 @@ notes <- "
 	d$K_fertilizer <- 0
 	d$irrigated <- FALSE
 	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 

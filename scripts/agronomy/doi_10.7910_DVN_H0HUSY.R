@@ -8,8 +8,13 @@ carob_script <- function(path){
 Description: This dataset contains information of experiments carried out upland rice in two regions of Nicaragua (Caribbean and Pacific Region), as well as a compilation of soils data from different regions in Nicaragua collected during 2019 in seed banks of rice and beans. The experiments were designed to explore the effects of N, P and K in the yield of upland rice. The experiments were carried out on farmer’s field during the 2019 production cycle, the dataset contains yield and aerial biomass of the experiments."
  
 issues <- "
-	soil_K conversion (* 39 * 10) lacks a comment; verify source unit (likely meq/100g to mg/kg).
-	Estimated coordinates lack geo_uncertainty.
+	rto_grano_kgha multiplies field panicle weight by dry threshing ratio without applying the panicle dry-matter ratio.
+"
+
+notes <- "
+	soil_K converted from meq/100g to mg/kg (* 390) per 01. Codebook.xls.
+	Irrigation, harvest_date, and exact yield moisture are not reported in the dataset.
+	Not processed: altura_pta (has 1127 cm outlier) and lon_panoj in Rice Data sheets.
 "
 
 	uri <- "doi:10.7910/DVN/H0HUSY"
@@ -71,6 +76,7 @@ issues <- "
 		soil_clay = as.numeric(r3$Arcilla),
 		soil_N = as.numeric(r3$N),
 		soil_P = as.numeric(r3$P),
+		# meq/100g to mg/kg (ppm) per 01. Codebook.xls
 		soil_K = as.numeric(r3$K) * 39 * 10
 	)
 	d3$adm2[grep("Kuka hill", d3$adm2)] <- "Kukrahill"
@@ -94,11 +100,9 @@ issues <- "
 	d$crop <- "rice"
 	d$yield_part <- "grain"
 	d$planting_date <- "2019"
-	d$irrigated <- NA
-	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	# rto_grano_kgha uses fresh field panicle weight without moisture adjustment
+	d$yield_isfresh <- TRUE
 
-	carobiner::write_files(meta, d, path=path, issues=issues)
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }
 

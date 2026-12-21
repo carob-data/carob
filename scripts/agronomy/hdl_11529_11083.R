@@ -74,7 +74,6 @@ An on-farm experiment was carried out to evaluate mungbean machine sowing compar
 		on_farm = TRUE, 
 		is_survey = FALSE, 
 		yield_part = "seed", 
-		yield_moisture = NA_real_, 
 		geo_from_source = TRUE, 
 		irrigated = NA,
 		yield_isfresh = NA,

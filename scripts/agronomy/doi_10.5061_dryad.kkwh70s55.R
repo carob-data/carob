@@ -160,8 +160,7 @@ issues <- "
     wth$year <-  wth$id <- NULL
     
     
-	dd$yield_isfresh <- as.numeric(NA) #needs to be checked
-	dd$yield_moisture <- as.numeric(NA) #needs to be checked
+	dd$yield_isfresh <- NA
 
     carobiner::write_files(path, meta, dd, wth = wth, issues=issues)
 }

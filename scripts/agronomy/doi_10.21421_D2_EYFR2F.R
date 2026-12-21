@@ -70,10 +70,8 @@ Abstract: Assess the effects of P-fertilization on sorghum growth and productivi
               harvest_date   = c("2014","2015","2014","2015"))
   
 	d <- merge(d, ss, by = "trial_id", all.x = TRUE)
-	d$irrigated <- NA
 
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
 	carobiner::write_files(meta, d, path=path)
 }

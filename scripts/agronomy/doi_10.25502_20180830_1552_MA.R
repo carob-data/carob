@@ -11,11 +11,13 @@ The study was carried out by the International Institute of Tropical Agriculture
 notes <- "
 	P_HARV is plants at harvest, not total dry matter, so it was not assigned to dmy_total.
 	SAPU is an agricultural research station (on_farm = FALSE).
+	MISSING: harvest_date, yield_moisture (MOIST is all NA), and N/P/K fertilizer rates not reported.
+	Not processed: gambia_international_maize_trials_regular2016.csv: P_ASP, P_HARV, HUSK, RL, SL, PLST (unstandardized ratings or per-plot counts without plot area).
 "
 
 	uri <- "doi:10.25502/20180830/1552/MA"
 	group <- "agronomy"
-	ff  <- carobiner::get_data(uri, path, group)
+	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
 		data_organization = "IITA",
@@ -23,44 +25,42 @@ notes <- "
 		project = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield", 
+		response_vars = "yield",
 		carob_completion = 90,
 		carob_contributor = "Blessing Dzuda",
 		carob_effort = NA,
 		carob_date = "2026-04-09",
 		design = NA
 	)
-	
+
 	f <- ff[basename(ff) == "gambia_international_maize_trials_regular2016.csv"]
 	r <- read.csv(f)
-	
+
 	d <- data.frame(
-	treatment=trimws(r$ENTRY),
-	variety=trimws(r$ENTRY),
-	country="Gambia",
-	location=r$LOCATION,
-	longitude=r$LONGITUDE,
-	latitude=r$LATITUDE,
-	planting_date=as.character(r$YEAR),
-	yield=r$YIELD*1000,
-	silking_days=r$DY_SK,
-	anthesis_days=r$ANTHESIS,
-	plant_height=r$PL_HT,
-	ear_height=r$E_HT,
-	asi=r$ASI)
-	
-	d$trial_id <- paste(d$location, as.character(d$planting_date), sep = "_")	
+		treatment = trimws(r$ENTRY),
+		variety = trimws(r$ENTRY),
+		country = "Gambia",
+		location = r$LOCATION,
+		longitude = r$LONGITUDE,
+		latitude = r$LATITUDE,
+		planting_date = as.character(r$YEAR),
+		yield = r$YIELD * 1000,
+		silking_days = r$DY_SK,
+		anthesis_days = r$ANTHESIS,
+		plant_height = r$PL_HT,
+		ear_height = r$E_HT,
+		asi = r$ASI
+	)
+
+	d$trial_id <- paste(d$location, as.character(d$planting_date), sep = "_")
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 	d$irrigated <- FALSE
 	d$geo_from_source <- TRUE
-  d$P_fertilizer <- d$K_fertilizer <- d$N_fertilizer <- d$S_fertilizer <- as.numeric(NA)
-  d$crop <- "maize"
+	d$crop <- "maize"
 	d$yield_part <- "grain"
-	d$yield_moisture <-as.numeric(NA)
-	d$yield_isfresh <- NA # YIELD does not say fresh or dry
-
+	# YIELD does not state fresh or dry weight; MOIST is all NA
+	d$yield_isfresh <- NA
 
 	carobiner::write_files(path, meta, d, notes=notes)
 }
-

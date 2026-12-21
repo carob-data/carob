@@ -66,7 +66,6 @@ issues <- "
    d$crop <- gsub("mzama|zama", "bambara groundnut", d$crop) # 
    d$crop <- gsub("beans", "common bean", d$crop) 
    
-   d$irrigated <- NA
    d$on_farm <- TRUE
    d$is_survey <- FALSE
    d$inoculated <- FALSE
@@ -88,8 +87,7 @@ issues <- "
    
    d$farmer_category <- NULL
    
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
    carobiner::write_files(path, meta, d, issues=issues)
 }

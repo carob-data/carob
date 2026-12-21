@@ -11,7 +11,9 @@ total tuber yield, tuber appearance, uniformity and size scores, and dry matter.
 "
 
 notes <- "
-	Yields in the source are in t/ha, adjusted for plot stand (TTYA, MTYA). Tuber scores, tuber counts and dry matter not yet processed.
+	Yields in the source are in t/ha, adjusted for plot stand (TTYA, MTYA); yield_moisture computed as 100 - DM%.
+	MISSING: harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer not reported.
+	Not processed: 01_data_advanced_trial_LBHTC2_SanRamon2021.xlsx: tuber appearance/uniformity/size scores, per-plot tuber counts/weights, and unadjusted yields.
 "
 
 	uri <- "doi:10.21223/BMWFX2"
@@ -41,16 +43,14 @@ notes <- "
 		variety = r$CIPN,
 		treatment = r$CIPN,
 		yield = r$TTYA * 1000,
-		yield_marketable = r$MTYA * 1000
+		yield_marketable = r$MTYA * 1000,
+		yield_moisture = 100 - r$DM.pct
 	)
 
 	d$trial_id <- "SRA21-02"
 	d$crop <- "potato"
 	d$yield_part <- "tubers"
-	d$yield_isfresh <- TRUE
 	d$planting_date <- "2021"
-	d$harvest_date <- as.character(NA)
-	d$yield_moisture <- 100 - r$DM.pct
 
 	d$country <- "Peru"
 	d$adm1 <- "Junin"
@@ -60,13 +60,8 @@ notes <- "
 	d$latitude <- -11.124
 	d$geo_from_source <- FALSE
 
-	d$N_fertilizer <- as.numeric(NA)
-	d$P_fertilizer <- as.numeric(NA)
-	d$K_fertilizer <- as.numeric(NA)
-
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
-	d$irrigated <- NA
 
 	carobiner::write_files(path, meta, d, notes = notes)
 }

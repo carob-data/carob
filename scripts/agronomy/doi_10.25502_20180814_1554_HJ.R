@@ -104,8 +104,7 @@ issues <- "
 	d$latitude[d$location == "Liphutu"] <- -15.898
 	d <- d[!is.na(d$yield), ]
 
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
 	carobiner::write_files(meta, d, path=path, issues=issues)
 }

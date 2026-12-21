@@ -80,10 +80,8 @@ issues <- "
 	d <- merge(d, ss, by ="s1", all.x = TRUE)
 	
 	d$s1 <- NULL
-	d$irrigated <- NA
 	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
 	carobiner::write_files(meta, d, path=path, issues=issues)
 }

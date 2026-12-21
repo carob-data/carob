@@ -148,9 +148,7 @@ notes <- "
 	d$crop <- "soybean"
 	d$is_survey <- FALSE
 	d$on_farm <- TRUE
-	d$yield_moisture <- NA
 	d$yield_part <- "seed"
-	d$irrigated <- NA
 	d$yield_isfresh <- TRUE
 	inoculated <- TRUE
 	innoculant <- "Rhizobia"

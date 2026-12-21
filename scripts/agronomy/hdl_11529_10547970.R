@@ -1,9 +1,16 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 
 carob_script <- function(path) {
 
 "Farmers’ participatory researchers managed long-term trails aimed to improve the productivity, profitability, and sustainability of smallholder agriculture in the EGP by activities carried out to address the objectives: 1. Understand farmer circumstances with respect to cropping systems, natural and economic resources base, livelihood strategies, and capacity to bear risk and undertake technological innovation. 2. Develop with farmers more productive and sustainable technologies that are resilient to climate risks and profitable for small holders. 3. Facilitate widespread adoption of sustainable, resilient, and more profitable farming systems. (2018-02-18)]"
+
+notes <- "
+	Sun-dry biomass and straw yield (Biomass - air-dry grain) are mapped to y_total and y_residue (not oven-dry).
+	Grain yield is air-dry weight with exact moisture unreported (yield_isfresh = TRUE).
+	Site coordinates were geocoded (geo_from_source = FALSE).
+"
 
 	uri <- "hdl:11529/10547970"
 	group <- "agronomy"
@@ -60,8 +67,9 @@ carob_script <- function(path) {
 			treatment = r$Tmnt,
 			crop=tolower(r$Crop), variety= r$Variety, 
 			season=r$Season, 
-			dmy_total = r$Biomass.t.ha * 1000,
-			fwy_residue = r$Straw.yield.t.ha * 1000,
+			# Sun dry biomass and straw (Biomass - air-dry grain), not 0% oven-dry
+			y_total = r$Biomass.t.ha * 1000,
+			y_residue = r$Straw.yield.t.ha * 1000,
 			yield = r$Grain.yield.t.ha * 1000,
 			emergence_days = r$X100pct.emergence.DAS,
 			anthesis_days = r$X50pct.anthesis.DAS,
@@ -101,9 +109,9 @@ carob_script <- function(path) {
 		frp <- gsub("UREA", "urea", frp)
 		frp <- gsub("Urea", "urea", frp)
 		frp <- gsub("MoP", "KCl", frp)
-		frp <- gsub("Boron 20%", "borax", frp) #?
-		frp <- gsub("Borax 21", "borax", frp)
-		frp <- gsub("Boron", "borax", frp) #?
+		frp <- gsub("Boron 20%", "Borax", frp) #?
+		frp <- gsub("Borax 21", "Borax", frp)
+		frp <- gsub("Boron", "Borax", frp) #?
 		frp[frp == ""] <- NA
 		d$fertilizer_type <- frp
 		d
@@ -135,9 +143,9 @@ carob_script <- function(path) {
 	d$crop <- gsub("kidneybean", "kidney bean", d$crop)
 	d$season <- "rabi"
 
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	# air-dry grain; exact moisture not reported
+	d$yield_isfresh <- TRUE
 
-	carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, notes=notes)
 }
 

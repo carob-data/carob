@@ -74,8 +74,7 @@ issues <- "
 	d$irrigated <- FALSE
 	d$location[d$location == "BUK"] <- "Bayero University, Kano"
 	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
 	carobiner::write_files(meta, d, path=path, issues=issues)
 

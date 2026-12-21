@@ -58,7 +58,6 @@ notes <- "
 	d$trial_id <- paste0(r1$District, "_", as.integer(as.factor(paste(r1$Latitude, r1$Longitude))))
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
-	d$irrigated <- NA
 	d$geo_from_source <- TRUE
 
 

@@ -106,10 +106,8 @@ issues <- "
   
   d$is_survey <- FALSE
   d$on_farm <- FALSE
-  d$yield_moisture <- NA
   d$yield_part <- "grain"
   d$country <- "United States"
-  d$irrigated <- NA
   d$yield_isfresh <- NA
   
   d$K_fertilizer <- d$P_fertilizer <- as.numeric(NA)

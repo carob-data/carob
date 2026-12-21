@@ -6,6 +6,11 @@ carob_script <- function(path) {
 
 "Productivity and water use efficiency of Sorghum [Sorghum bi color (L.) Moench] grown under different nitrogen applications in Sudan Savanna Zone, Nigeria. To review the nutrient needs, especially N of some of selected sorghum varieties and their water use efficiency on marginal land."
 
+notes <- "
+	Stalk yield is mapped to y_residue because fresh vs dry weight is not stated.
+	P and K fertilizers, irrigation, harvest_date, and yield moisture are not reported in the dataset.
+	Site coordinates were geocoded (geo_from_source = FALSE).
+"
 
 	uri <- "doi:10.21421/D2/NRCQKU"
 	group <- "agronomy"
@@ -16,8 +21,8 @@ carob_script <- function(path) {
 		publication = NA,
 		project = NA,
 		data_type = "experiment",
-		treatment_vars = "N_fertilizer",
-		response_vars = "yield", 
+		treatment_vars = "N_fertilizer;variety",
+		response_vars = "yield;y_residue", 
 		carob_contributor = "Mitchelle Njukuya",
 		carob_effort = NA,
 		carob_date = "2024-08-06"
@@ -41,11 +46,9 @@ carob_script <- function(path) {
 		flowering_days = r$Flo_c_day,
 		maturity_days = r$Mat_c_day,
 		yield = r$GStdYld_c_Kgha,
-		dmy_residue = r$`Stalk yield`,
+		y_residue = r$`Stalk yield`,
 		seed_weight = r$GW_1000gmM_g
 	)
-	
-	d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
 	
 	#co-ordinates obtained through carobiner::geocode function
 	d$longitude[d$location=="BUK"] <- 8.427
@@ -60,17 +63,9 @@ carob_script <- function(path) {
 	
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
-	d$irrigated <- FALSE
+	d$yield_isfresh <- NA
 
-
-## Database stated the project started 2014-06-14 and ended 2015-12-25, there are no specific planting and harvesting dates
-	#d$planting_date <- as.character(as.Date(   ))
-	#d$harvest_date  <- as.character(as.Date(    ))
-
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
-
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }
 
 

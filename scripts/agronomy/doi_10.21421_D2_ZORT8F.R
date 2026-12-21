@@ -91,10 +91,8 @@ notes <- "
 	
 	d$is_survey <- FALSE
 	d$on_farm <-  TRUE
-	d$yield_moisture <- NA
 	d$yield_part <- "grain"
 	d$geo_from_source <- FALSE
-	d$irrigated <- NA
 	d$yield_isfresh <- NA
 	d$harvest_date <- NA
 	

@@ -88,7 +88,6 @@ notes <- "
       yield = as.numeric(yield) * 1000,
       yield_part = "tubers",
       yield_isfresh = TRUE,
-      yield_moisture = as.numeric(NA),
       on_farm = TRUE,
       is_survey = FALSE,
       irrigated = FALSE

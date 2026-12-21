@@ -54,7 +54,6 @@ issues <- "
     yield = r$FTY * 1000,
     yield_marketable = r$MTY * 1000,
     yield_part = "tubers",
-    yield_moisture = as.numeric(NA),
     yield_isfresh = TRUE,
     N_fertilizer = NA,
     P_fertilizer = NA,

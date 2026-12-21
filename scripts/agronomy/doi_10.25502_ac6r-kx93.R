@@ -1,10 +1,16 @@
 # R script for "carob"
-
-
-"N2Africa is to contribute to increasing biological nitrogen fixation and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project. The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries."
+# license: GPL (>=3)
 
 
 carob_script <- function(path){
+
+"N2Africa is to contribute to increasing biological nitrogen fixation and productivity of grain legumes among African smallholder farmers which will contribute to enhancing soil fertility, improving household nutrition and increasing income levels of smallholder farmers. As a vision of success, N2Africa will build sustainable, long-term partnerships to enable African smallholder farmers to benefit from symbiotic N2-fixation by grain legumes through effective production technologies including inoculants and fertilizers adapted to local settings. A strong national expertise in grain legume production and N2-fixation research and development will be the legacy of the project. The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uganda and Ethiopia) and six other countries (DR Congo, Malawi, Rwanda, Mozambique, Kenya & Zimbabwe) as tier one countries."
+
+notes <- "
+	above_ground_biomass_weight_husks_stover_res is mapped to y_residue because fresh vs dry weight is not stated.
+	Irrigation and yield moisture are not reported in the dataset.
+	Not processed: labour_income_and_assets.csv, land_crops_and_livestock.csv, nutrition.csv: farm household survey tables not linked to experimental plots.
+"
 
 	uri <- "doi:10.25502/ac6r-kx93"
 	group <- "agronomy"
@@ -37,22 +43,8 @@ carob_script <- function(path){
 	f1 <- ff[basename(ff) == "general.csv"]
 	d1 <- data.frame(read.csv2(f1, sep = ","))
 	
-	f2 <- ff[basename(ff) == "labour_income_and_assets.csv"]
-	d2 <- data.frame(read.csv2(f2, sep = ","))
-	
-	f3 <- ff[basename(ff) == "land_crops_and_livestock.csv"]
-	d3 <- data.frame(read.csv2(f3, sep = ","))
-	
-	f4 <- ff[basename(ff) == "nutrition.csv"]
-	d4 <- data.frame(read.csv2(f4, sep = ","))
-	
 	f5 <- ff[basename(ff) == "production.csv"]
 	d5 <- data.frame(read.csv2(f5, sep = ","))
-	
-	f6 <- ff[basename(ff) == "variable_definitions.csv"]
-	d6 <- data.frame(read.csv2(f6, sep = ","))
-
-	# d <- d0, d1, d3, d4, d5
 	
 	d0$trial_id <- trimws(d0$farm_id)
 	
@@ -106,8 +98,6 @@ carob_script <- function(path){
 	
 	p <- which(d0_trt$treatment == 'farmers practice')
 	d0_trt$treatment[p] <- "farmer practice"
-	
-	unique(d0_trt$treatment)
 	
 	d0_trt$fertilizer <- rep(NA, nrow(d0_trt))
 	d0_trt$P_fertilizer <- rep(0, nrow(d0_trt))
@@ -182,70 +172,11 @@ carob_script <- function(path){
   
   dabia_crop1$plot_size <- as.numeric(dabia_crop1$width_of_harvested_plot.m) * as.numeric(dabia_crop1$depth_of_harvested_plot_perpen_dicular_to_rows.m)
   
-  # get the grain and biomass yield/ha
+  # get the grain and residue yield/ha
   dabia_crop1$yield <- round(10000 * as.numeric(dabia_crop1$grain_weight_kg_shelled_grain.kg) / dabia_crop1$plot_size,3)
-  dabia_crop1$dmy_total <- round(10000 * as.numeric(dabia_crop1$above_ground_biomass_weight_husks_stover_res.kg) / dabia_crop1$plot_size,3)
+  dabia_crop1$y_residue <- round(10000 * as.numeric(dabia_crop1$above_ground_biomass_weight_husks_stover_res.kg) / dabia_crop1$plot_size,3)
   
-  dabia_crop1 <- dabia_crop1[,c('ssid','farm_id','plot','yield', 'dmy_total')]
-  
-  #dabia_crop1$SN <- rep(d0$SN,8)
-  
-  
-  #2  reporting table 2: dabia_crop1
-  
-  # Repeat for crop_2
-  a <- which(colnames(d0) == 'width_of_harvested_plot_crop_2_plot_1.m')
-  b <- which(colnames(d0) == 'above_ground_biomass_weight_husks_stover_res_crop_2_plot_8.kg')
-  dab <-  d0[,a:b]
-  dabia <- NULL
-  
-  for (i in 0:7){
-    dabi <- dab[,(c(6*i)+1):(c(6*i)+6)]
-    colnames(dabi) <-  letters[1:6]
-    dabia <- rbind(dabia,dabi)
-  }
-  
-  hd <- c('width_of_harvested_plot_crop_1_plot_2.m',                      
-          'depth_of_harvested_plot_perpen_dicular_to_rows_crop_1_plot_2.m',
-          'number_of_rows_in_plot_crop_1_plot_2',
-          'grain_weight_kg_shelled_grain_crop_1_plot_2.kg',
-          'pod_weight_kg_unshelled_grain_groundnut_crop_1_plot_2.kg',
-          'above_ground_biomass_weight_husks_stover_res_crop_1_plot_2.kg'
-  )
-  
-  plots <- NULL
-  for(i in 1:8){
-    plot <- rep(i,16)
-    plots <- c(plots, plot)
-  }
-  dabia_crop2 <- cbind(d0$farm_id,plots, dabia)
-  
-  hd <- gsub("plot_2_", '', hd)
-  hd <- gsub("crop_1_", '', hd)
-  
-  colnames(dabia_crop2) <- c('farm_id', 'plot', hd)
-  
-  #No data to report for dabia_crop2
-  
-  # Get shelled_grain_crop_weight
-  z <- grep('shelled_grain_crop',colnames(d0))
-  t(d0[1:6,z])
-  
-  # Get shelled_grain_crop_weight
-  z <- grep('crop',colnames(d0))
-  t(d0[1:6,z])
-  
-  # Get stover weight
-  z <- grep('stover_res_crop',colnames(d0))
-  t(d0[1:6,z])
-  
-  # Get experimental_treatment
-  z <- grep('experimental_treatments_',colnames(d0))
-  t(d0[1:6,z])
-  
-  a <- which(colnames(d0) == 'grain_weight_kg_shelled_grain_crop_1_plot_1')
-  b <- which(colnames(d0) == 'above_ground_biomass_weight_husks_stover_res_crop_1_plot_8.kg')
-  
+  dabia_crop1 <- dabia_crop1[,c('ssid','farm_id','plot','yield', 'y_residue')]
 
 	d1$country <- d1$country
 	d1$adm2 <- trimws(d1$district)
@@ -257,30 +188,6 @@ carob_script <- function(path){
 
 	d1 <- d1[,c("SN","farm_id", "country", "adm2", "location", "latitude", "longitude")]
 	
-	# Go to table 3 from land_crops_and_livestock.csv file
-	
-	d3a <- d3[,c("SN",'farm_id', 'main_crop_1', 'yield_main_crop_1', 'yield_main_crop_1_unit', 'area_main_crop_1', 'area_main_crop_1_unit.ha')]
-	d3b <- d3[,c("SN",'farm_id', 'main_crop_2', 'yield_main_crop_2', 'yield_main_crop_2_unit.kg_per_ha', 'area_main_crop_2', 'area_main_crop_2_unit.ha')]
-	d3c <- d3[,c("SN",'farm_id', 'main_crop_3', 'yield_main_crop_3', 'yield_main_crop_3_unit.kg_per_ha', 'area_main_crop_3', 'area_main_crop_3_unit.ha')]
-	
-	# Rename main crop units
-	d3a$yield_main_crop_1_unit[7] = 'kg'
-	d3b$yield_main_crop_2_unit[7] = 'kg'
-	d3c$yield_main_crop_3_unit[7] = 'kg'
-	
-	# Rename column names for d3a-c and rbind
-	colnames(d3a) <-  gsub("_1","", colnames(d3a))
-	colnames(d3b) <-  colnames(d3a)
-	colnames(d3c) <-  colnames(d3a)
-	
-	d3 <- rbind(d3a, d3b[,1:7], d3c[,1:7])
-	
-	d3$main_crop <- tolower(carobiner::fix_name(d3$main_crop))
-	
-	# adding the fertilizer information
-	d0$N_fertilizer <- 0
-	d0$P_fertilizer <- 0
-	d0$K_fertilizer <- 0
 	# get fields 1 to 5 data from d5
 	
 	planting_date <- paste0(d5$date_of_planting_dd,'/', d5$date_of_planting_mm)
@@ -346,12 +253,9 @@ carob_script <- function(path){
 	
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE 
-	d$irrigated	<- NA
-	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
-	carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(meta, d, path=path, notes=notes)
 }
 
 

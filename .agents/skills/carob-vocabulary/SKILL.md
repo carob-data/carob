@@ -47,7 +47,7 @@ Required variables (and `NAok`) live in `carobiner`'s `terms/required_variables.
   - Method variants: `soil_pH_CaCl2`, `soil_pH_KCl`, etc.
 - Use the standard terminag variable even when the unit is unstated (comment the assumed unit) or when a conversion is needed (e.g. harvest time in months after emergence → `harvest_date`).
 - Skip redundant derived columns (e.g. residue DM% when both `dmy_residue` and `fwy_residue` are stored).
-- **Multiple soil P methods**: store all of them in `long` (`soil_P` + `soil_P_method`); do not split across `d` and `long` or create new wide columns.
+- **Soil analysis methods**: for a single dataset-wide method, pass `var_meta = data.frame(variable = "soil_P", method = "Olsen")` to `carobiner::write_files(..., var_meta = soilmeta)` (keep `var_meta` strictly dataset-level). For multiple methods within one dataset (either across records or multiple methods on the same sample), move the variable into `long` with `record_id` (or `plot_id`/`trial_id`) and the `method` column (from `variables_general.csv`); do not use `soil_P_method` / `soil_N_method` / `soil_Zn_method` (removed from terminag) or create new wide columns.
 
 ## New Variables & Unmatched Controlled Values
 

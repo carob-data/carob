@@ -155,11 +155,9 @@ carob_script <- function(path) {
 	d <- d[!is.na(d$yield), ] 
 	
 	d$is_survey <- NA
-	d$irrigated <- NA
 	
 	d <- unique(d)
 	
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
 	d$yield_isfresh <- NA
 	
 	carobiner::write_files(meta, d, path=path)

@@ -75,8 +75,7 @@ issues <- "
 	d$row_spacing <- ifelse(grepl("Moleti|Mlali", d$location), 90, 75)
 	d$plant_spacing <- 60 
 
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
 	carobiner::write_files(path, meta, d, issues=issues)
 }

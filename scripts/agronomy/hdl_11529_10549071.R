@@ -56,7 +56,6 @@ carob_script <- function(path) {
 	
 	d$is_survey <- FALSE 
 	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
-	d$irrigated <- NA
 
 	d$crop[d$crop=="bean"] <- "common bean"
 	#conventional=conv till, wide permanent beds="Permanent wide beds"
@@ -80,8 +79,7 @@ carob_script <- function(path) {
 	
 	d$geo_from_source <- FALSE
 	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
 	carobiner::write_files(path, meta, d)
 }
