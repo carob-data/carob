@@ -2,9 +2,8 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# head_length: head length, cm.
-# head_weight: head weight, g.
-# tillers_per_plant: tillers per plant at harvest.
+# land_prep_dap    days after planting when ridging and/or tie-ridging was performed ("; "-separated, or "none")
+# panicle_weight   average sorghum panicle (head) weight (g)
 
 carob_script <- function(path) {
 
@@ -13,22 +12,20 @@ Effect of ridging and tie-ridging time on the yield performance of sorghum at Gu
 "
 
 issues <- "
-	Grain yield is not adjusted for moisture. No moisture value is given.
-	No coordinates in decimal degrees, and on-farm is not stated.
-	write_files: , on_farm, yield_moisture, latitude, longitude, irrigated, K_fertilizer, N_fertilizer, P_fertilizer. unknown variables: stover_yield_kg_ha, head_length_cm, head_weight_g, tillers_per_plant.
+	Grain yield is not adjusted for moisture and no moisture value is given; on_farm and irrigated are not clearly stated (the dictionary replicate sentence was copy-pasted from a teff trial).
+	DataDictionary_Introduction.csv gives projected coordinates (346012, 1373577) with CRS listed as unknown; converted assuming WGS84 UTM Zone 37N (12.4215 N, 37.5833 E in Gumara-Maksegnit watershed).
 "
 
 notes <- "
-	Sorghum ridging and tie-ridging at Gumara-Maksegnit, 2014 and 2015. Grain and stover are in ton/ha in the dictionary and are stored as kg/ha.
-	The dictionary's replicate sentence says teff, and its treatment sentence says N and P2O5 rates. The treatment table and the study title are sorghum ridging and tie-ridging, and that is what is stored. No N or P rate is in the data.
-	Year 1 is 2014-06-01 to 2014-12-01 and year 2 is 2015-06-01 to 2015-12-31. Those are the dictionary's season windows.
-	Latitude_Location 346012 and Longitude_Location 1373577 are a projected grid. The dictionary says the coordinate reference system is unknown, so they are not stored as latitude and longitude.
-	Stover is ton/ha and is not labeled fresh or dry, so it is not dmy_residue or fwy_residue.
-
-	Not processed: Stand count is plants per field, and the field area is not given.
-	Not processed: DataDictionary_ElementDescription.csv: documentation or a codebook, not an observation table.
-	Not processed: DataDictionary_Introduction.csv: documentation or a codebook, not an observation table.
-	Not processed: DataDictionary_UniqueIdentifier.csv: documentation or a codebook, not an observation table.
+	Sorghum ridging and tie-ridging timing trial (RCBD, 8 treatments x 3 reps) at Gumara-Maksegnit in 2014 and 2015.
+	Plot area (4.5 m x 5 m = 22.5 m2) and RCBD layout come from Experimental_Layout.pdf; Stand_Count was converted to plant_density (plants/ha).
+	Grain and stover yields (t/ha -> kg/ha); stover moisture basis is unstated so stored as y_residue.
+	Planting and harvest dates are the dictionary season windows (2014-06-01 to 2014-12-01; 2015-06-01 to 2015-12-31); ridging/tying timing stored as land_prep_dap rather than synthetic calendar dates.
+	Head_Lenght mapped to panicle_length (cm), Tillers_N to tiller_number (tillers/plant), and Head_Weight to panicle_weight (g).
+	Missing: N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture, on_farm, irrigated.
+	NOT PROCESSED
+	DataDictionary_ElementDescription.csv, DataDictionary_Introduction.csv, DataDictionary_UniqueIdentifier.csv: metadata/codebooks only.
+	Experimental_Layout.pdf: plot layout diagram used for design and plot_area.
 "
 
 	uri <- "hdl:20.500.11766.1/FK2/P024VP"
@@ -39,14 +36,14 @@ notes <- "
 		data_organization = "ICARDA",
 		publication = NA,
 		project = "Reducing land degradation and farmers' vulnerability to climate change in the highland dry areas of north-western Ethiopia",
-		design = NA,
+		design = "RCBD",
 		data_type = "experiment",
-		treatment_vars = "land_prep_method;land_prep_date",
-		response_vars = "yield",
+		treatment_vars = "land_prep_method;land_prep_dap",
+		response_vars = "yield;y_residue;plant_height;panicle_length;panicle_weight;tiller_number;plant_density",
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-10-30",
 		carob_LLM = "Cursor Grok 4.7",
-		carob_completion = 80,
+		carob_completion = 95,
 		carob_effort = 2
 	)
 
@@ -57,52 +54,46 @@ notes <- "
 	r1 <- r1[, 1:2]
 	names(r1) <- c("Treatment", "treatment")
 	r <- r[!is.na(r$Year), ]
-	r$treatment <- r1$treatment[match(r$Treatment, r1$Treatment)]
 
-	start <- c("1" = "2014-06-01", "2" = "2015-06-01")
-	end <- c("1" = "2014-12-01", "2" = "2015-12-31")
+	trt <- trimws(r1$treatment[match(r$Treatment, r1$Treatment)])
+	start <- c("1"="2014-06-01", "2"="2015-06-01")
+	end <- c("1"="2014-12-01", "2"="2015-12-31")
 	yr <- as.character(r$Year)
-  
+	# Ridging and tying timings (weeks after planting * 7) from Treatment.csv
+	lp_dap <- c("0", "0; 49", "21", "21; 42", "21; 63", "21; 84", "56", "none")
+
 	d <- data.frame(
 		trial_id = paste0("year", yr),
 		country = "Ethiopia",
+		adm1 = "Amhara",
 		location = "Gumara-Maksegnit",
+		# Converted from source projected coordinates (346012 E, 1373577 N) assuming WGS84 UTM Zone 37N
+		latitude = 12.4215,
+		longitude = 37.5833,
+		geo_from_source = TRUE,
+		geo_uncertainty = 500,
 		plot_id = paste(yr, r$Treatment, r$Replicate, sep="_"),
-		rep = r$Replicate,
+		plot_area = 22.5, # 4.5 m x 5 m from Experimental_Layout.pdf
+		rep = as.integer(r$Replicate),
 		crop = "sorghum",
-		treatment = trimws(r$treatment),
+		treatment = trt,
+		land_prep_method = ifelse(r$Treatment == 8, "conventional", "tied ridges"),
+		land_prep_dap = lp_dap[r$Treatment],
 		planting_date = unname(start[yr]),
 		harvest_date = unname(end[yr]),
+		plant_density = as.numeric(r$Stand_Count) / 22.5 * 10000,
+		plant_height = as.numeric(r$Plant_Height),
+		tiller_number = as.numeric(r$Tillers_N),
+		panicle_length = as.numeric(r$Head_Lenght),
+		panicle_weight = as.numeric(r$Head_Weight),
+		y_residue = as.numeric(r$Stover) * 1000,
 		yield = as.numeric(r$Yield) * 1000,
 		yield_part = "grain",
-		y_residue = as.numeric(r$Stover) * 1000,
-		plant_height = as.numeric(r$Plant_Height),
-		head_length = as.numeric(r$Head_Lenght), # cm
-		head_weight = as.numeric(r$Head_Weight), # cm
-		#tillers_per_plant = as.numeric(r$Tillers_N),
-		geo_from_source = FALSE,
-		is_survey = FALSE,
-		latitude = 12.3836  ,
-		longitude = 37.5487 ,
-		geo_source = "Goole Maps",
-		on_farm = TRUE,
-		yield_moisture = NA,  ## not provided
 		yield_isfresh = NA,
+		on_farm = NA,
 		irrigated = NA,
-		land_prep_method = ifelse(grepl("Control",  r$treatment), "none", "tied ridges"),
-		dap1 = c(0, 0, 3, 3, 3, 3, 8, NA)[r$Treatment]*7, ## from weeks to days
-		dap2 = c(0, 7, 3, 6, 9, 12, 8, NA)[r$Treatment]*7
+		is_survey = FALSE
 	)
-	
-	dat1 <- as.Date(d$planting_date) + d$dap1
-	dat2 <- as.Date(d$planting_date) + d$dap2
-	d$land_prep_date <- mapply(function(x, y) { if (!is.na(x) && !is.na(y) && x == y) {as.character(x) } else {paste(na.omit(c(x, y)), collapse = ";")}}, dat1, dat2)
-  d$dap2 <- d$dap1 <- NULL
-  d$land_prep_date <- ifelse(d$land_prep_method =="none", NA, d$land_prep_date)
-	
- 
-  d$K_fertilizer <- d$N_fertilizer <- d$P_fertilizer <- as.numeric(NA)
-  
-  
+
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

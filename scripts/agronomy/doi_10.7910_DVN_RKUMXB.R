@@ -1,5 +1,5 @@
 # R script for "carob"
-# test
+# license: GPL (>=3)
 
 carob_script <- function(path) {
 
@@ -17,16 +17,20 @@ K. Habtegebrial & B. R. Singh (2009) Response of Wheat Cultivars to Nitrogen and
 "
 
 issues <- "
-	These data, or at least the control treatments, seem unreliable as the values of the controls are sometimes too high, and constant across treatments where they should not be
-	Selamyihun et al.1999 (Debre Zeit) has an Excel auto-fill drag (+1/row) in pH (6.6..29.6) and Clay (70.8..93.8); reset to 6.6 and 70.8.
-	Five studies/sites (Laie-Gaient, Fogera, Metema, Abergele, Melkassa) have pH (< 3.5) and SOC (> 5.0) swapped; swapped back.
-	Getachew et al.2016 OrganicN (5600-13600) is 100x too large (% x t/ha multiplied by 1000 instead of 10); divided by 100 -> 56-136 kg/ha.
-	Nesgea et al. 2012 (Imla, Gambella) Avail_P = 650 is a missing-decimal typo for 65.00 mg/kg (confirmed from original paper, pH 6.43, available P = 65.00 mg/kg).
-	Tillage: \"CT\" (Yohannes 2014, Haramaya/Meta) is conventional tillage; \"Flat planting\" (vs tie-ridge) mapped to \"conventional\"; \"tie-ridge\"/\"Tie-ridge\" -> \"tied ridges\".
+	Control yields appear unreliable in some compiled studies (occasionally high or constant across treatments).
+	Basal N, P, K, and S fertilizer rates are unreported in a subset of compiled studies (kept as NA).
+	West Wellega longitude (37E, zone-level, geo_uncertainty = 111000 m) appears east of the zone.
+	Seasons are recorded as labels rather than calendar months.
+"
 
-	to do: \"seasons\" need to be expressed as months
-	Whole-degree source coordinates: Haramaya (42, 9.5) re-geocoded to Haramaya University
-	Sinana (40, 7) set to the Sinana woreda point used by other Sinana records; Robe (40, 7.12) confirmed correct (Bale Robe). Kellem Wollega (35, 8.86) and West Wellega (37, 9.33) are zone-level and kept with geo_uncertainty = 111000 m; West Wellega longitude 37E appears to be east of the zone.
+notes <- "
+	Compilation of 98 fertilizer-response studies across Ethiopia; extracted separate control and absolute-control rows from wide control yield columns.
+	Fixed verified raw-data errors: Selamyihun et al. 1999 Excel drag in pH/clay (reset to 6.6 and 70.8%); swapped pH (<3.5) and SOC (>=5) in 5 sites; Getachew et al. 2016 N_organic 100x error (/100); Nesgea et al. 2012 soil_P 650 -> 65 mg/kg.
+	Mapped tillage terms ('CT'/'Flat planting' -> 'conventional'; 'tie-ridge' -> 'tied ridges') and preserved OrgR_type in OM_type mapped to terminag values.
+	Re-geocoded whole-degree coordinates for Haramaya (42, 9.5 -> Haramaya University) and Sinana (40, 7 -> Sinana woreda); kept Robe (40, 7.12) and zone-level Kellem/West Wellega (geo_uncertainty = 111000 m).
+	Missing: yield_moisture.
+	NOT PROCESSED
+	01. Dictonary.xls: data dictionary only.
 "
 
 	uri <- "doi:10.7910/DVN/RKUMXB"
@@ -212,9 +216,17 @@ issues <- "
 	d$fertilizer_type_2 <- NULL
 	d$fertilizer_type_1 <- NULL
 
-	d$OM_type <- ""
-	i <- d$fertilizer_type == "bone meal"
-	d$OM_type[i] <- "bone meal"
+	om <- tolower(trimws(d$OM_type))
+	om[om == ""] <- NA_character_
+	om <- carobiner::replace_values(om,
+		c("biochar", "co-composted biochar-compost", "compost", "compost+biochar",
+		  "faba bean residues", "fym", "manure", "orga-p from animal leftovers", "residues"),
+		c("biochar", "biochar; compost", "compost", "biochar; compost",
+		  "crop residue", "farmyard manure", "farmyard manure", "bone meal", "crop residue")
+	)
+	i <- !is.na(d$fertilizer_type) & d$fertilizer_type == "bone meal"
+	om[i] <- ifelse(is.na(om[i]), "bone meal", paste0(om[i], "; bone meal"))
+	d$OM_type <- om
 	d$fertilizer_type[i] <- "none"
 
 	d$trial_type <- NULL
@@ -436,11 +448,10 @@ issues <- "
 	# Fix missing decimal in Nesgea et al. 2012 (Imla) soil_P: 650 -> 65.0 mg/kg
 	d$soil_P[grepl("Nesgea", d$reference) & !is.na(d$soil_P) & d$soil_P == 650] <- 65
 
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$yield_isfresh <- NA
 
 	d <- unique(d)
 
-	carobiner::write_files(meta, d, path=path, issues=issues)
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }
 

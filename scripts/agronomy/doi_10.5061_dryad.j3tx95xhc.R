@@ -1,160 +1,148 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
-  
+
 "Estimates of crop nitrogen (N) uptake and offtake are critical in estimating N balances, N use efficiencies and potential losses to the environment. Calculation of crop N uptake and offtake requires estimates of crop product yield (e.g. grain or beans) and crop residue yield (e.g. straw or stover) and the N concentration of both components. Yields of crop products are often reasonably well known, but those of crop residues are not. While the harvest index (HI) can be used to interpolate the quantity of crop residue from available data on crop product yields, harvest indices are known to vary across locations, as do N concentrations of residues and crop products. The increasing availability of crop data and advanced statistical and machine learning methods present us with an opportunity to move towards more locally relevant estimates of crop harvest index and N concentrations using more readily available data. This dataset includes maize field experiment data. It is a culmination of summary statistic data collected from the literature as well as raw data requested from various researchers and organisations from around the world. These data will enable more locally relevant estimates of crop nutrient offtake, nutrient balances and nutrient use efficiency at national, regional or global levels, as part of strategies towards more sustainable nutrient management."
-  
+
 issues <- "
-	1492 records with missing yield are dropped; verify whether they carry other useful measurements.
+	Many literature compilation records lack N, P, or K fertilizer rates (405-911 NAs); kept as NA.
+	25 records have missing yield (CPY) but carry measured grain_N or residue_N; kept.
+	Some low grain_N (<3 mg/g) and residue_N (<0.5 mg/g) values fall below terminag bounds; kept as reported.
 "
 
 notes <- "
-	Coordinates for Tai, Bihar, Chowk Azam, Margues, and Begusarai were estimated offline (geo_from_source = FALSE).
+	CPY (Mg DM/ha) x1000 to kg/ha with yield_moisture = 0; HI x100 to %; CPN and CRN (%) x10 to mg/g; FN/FP/FK (kg/m2) x10000 to kg/ha.
+	Dropped 1470 rows lacking all measured outcomes (CPY, HI, CPN, CRN); Ypot (modelled yield potential) omitted.
+	Corrected swapped/sign-flipped coordinates and estimated missing/erroneous coordinates for Tai, Bihar, Chowk Azam, Margues, Begusarai, Bukidnon, and Maslug (geo_from_source = FALSE).
+	MISSING: planting_date and harvest_date are not reported in the compilation.
+	NOT PROCESSED: Ypot (modelled yield potential), Replicate_n, and Number_years_data (summary metadata).
 "
 
 	uri <- "doi:10.5061/dryad.j3tx95xhc"
 	group <- "agronomy"
-	ff	 <- carobiner::get_data(uri, path, group)
+	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=3, minor=NA,
-		publication= "doi:10.1016/j.fcr.2022.108578",
+		publication = "doi:10.1016/j.fcr.2022.108578",
 		data_organization = "WUR;APNI;IFA",
-		carob_contributor="Cedric Ngakou",
+		carob_contributor = "Cedric Ngakou",
 		carob_effort = NA,
-		carob_date="2023-03-08",
-		data_type="compilation",
-		project=NA,
-		response_vars = "yield",
+		carob_date = "2023-03-08",
+		data_type = "compilation",
+		project = NA,
+		response_vars = "yield;harvest_index;grain_N;residue_N",
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer"
 	)
-	
-	f <- ff[basename(ff) == "MAIZE_DATA_HI_CPN_CRN_FIELD_CROPS_RESEARCH_2022.csv"][1]
-	e <- ff[basename(ff) == "DATA_ID_MAIZE_DATA_HI_CPN_CRN_FIELD_CROPS_RESEARCH_2022.csv"][1]
-	
-	d <- read.csv(f, fileEncoding="latin1")
-	dd <- read.csv(e, fileEncoding="latin1")
-	
-	d <- merge(d,dd,by = "Data_id")
 
-	
-	x <- data.frame(reference=d$Publication)
-	x$on_farm <- FALSE
-	x$is_survey <- FALSE
-	x$irrigated <- d$Water_regime == "Irrigated"
-	## the treatment code	
-	# x$reference <- d$Publication
-	x$trial_id <- paste0("lud_", as.integer(as.factor(paste(d$Publication, d$Country, d$Region_province, d$Site, d$Trial))))
-	
-	x$country <- d$Country
-	x$country[x$country == "Côte d\u0092Ivoire"] <- "Côte d'Ivoire"	
-	x$location <- carobiner::fix_name(d$Site, "title")
-	x$adm1 <- carobiner::fix_name(d$Region_province, "title")
+	f1 <- ff[basename(ff) == "MAIZE_DATA_HI_CPN_CRN_FIELD_CROPS_RESEARCH_2022.csv"][1]
+	f2 <- ff[basename(ff) == "DATA_ID_MAIZE_DATA_HI_CPN_CRN_FIELD_CROPS_RESEARCH_2022.csv"][1]
 
-	## each site must have corresponding longitude and latitude
-	x$longitude <- d$GPS_long_DD
-	x$latitude <- d$GPS_lat_DD
-	x$geo_from_source <- TRUE
+	r1 <- read.csv(f1, fileEncoding="latin1")
+	r2 <- read.csv(f2, fileEncoding="latin1")
+	r <- merge(r1, r2, by="Data_id")
 
-	x$crop <- tolower(d$Crop)
-	
-	## Fertilizers 
-	# Converting from kg/m2 -> kg/ha
-	x$P_fertilizer <- d$FP * 10000 
-	x$K_fertilizer <- d$FK * 10000
-	x$N_fertilizer <- d$FN * 10000
-	#Fertilizer type not specified
-	x$fertilizer_type <- "unknown"
-	
-	# Megagram to kilogram
-	x$yield <- d$CPY * 1000 
-	x$yield_part <- "grain"
-	
-	i <- which(is.na(x$reference) & x$adm1 == "Veracruz")
-	x$longitude[i] <- -x$longitude[i]
+	d <- data.frame(
+		reference = r$Publication,
+		on_farm = FALSE,
+		is_survey = FALSE,
+		irrigated = r$Water_regime == "Irrigated",
+		trial_id = paste0("lud_", as.integer(as.factor(paste(r$Publication, r$Country, r$Region_province, r$Site, r$Trial)))),
+		rep = as.integer(r$Replicate),
+		country = r$Country,
+		location = carobiner::fix_name(r$Site, "title"),
+		adm1 = carobiner::fix_name(r$Region_province, "title"),
+		longitude = r$GPS_long_DD,
+		latitude = r$GPS_lat_DD,
+		geo_from_source = TRUE,
+		crop = tolower(r$Crop),
+		# Converting from kg/m2 to kg/ha
+		N_fertilizer = r$FN * 10000,
+		P_fertilizer = r$FP * 10000,
+		K_fertilizer = r$FK * 10000,
+		# Mg DM/ha to kg/ha (dry matter, 0% moisture)
+		yield = r$CPY * 1000,
+		yield_part = "grain",
+		yield_moisture = 0,
+		harvest_index = r$HI * 100, # proportion to %
+		grain_N = r$CPN * 10, # % to mg/g
+		residue_N = r$CRN * 10 # % to mg/g
+	)
 
-	i <- which(x$reference == "Khalafi et al 2021" & x$country=="Iran" & x$adm1 == "Khuzestan")
-#	x$location==Dezful Khuzestan
-	temp <- x$longitude[i]
-	x$longitude[i] <- x$latitude[i]
-	x$latitude[i] <- temp
-	
-	i <- which(x$reference == "Van Reuler Janssen 1996")
-	# Tai, CdI
-	x$longitude[i] <- -7.4669
-	x$latitude[i] <- 5.8721
-	x$geo_from_source[i] <- FALSE
+	d$country[d$country == "Côte d\u0092Ivoire"] <- "Côte d'Ivoire"
 
-	i <- which(x$adm1 == "Bihar" & x$longitude < 1)
-	x$longitude[i] <- 86
-	x$geo_from_source[i] <- FALSE
+	# Fertilizer type unspecified in compilation; set "none" where all applied rates are 0
+	all_zero <- !is.na(d$N_fertilizer) & !is.na(d$P_fertilizer) & !is.na(d$K_fertilizer) &
+		d$N_fertilizer == 0 & d$P_fertilizer == 0 & d$K_fertilizer == 0
+	any_pos <- (!is.na(d$N_fertilizer) & d$N_fertilizer > 0) |
+		(!is.na(d$P_fertilizer) & d$P_fertilizer > 0) |
+		(!is.na(d$K_fertilizer) & d$K_fertilizer > 0)
+	d$fertilizer_type <- ifelse(all_zero, "none", ifelse(any_pos, "unknown", NA_character_))
 
-	i <- which(x$country == "India" & x$location == "Chowk Azam")
-	x$country[i] <- "Pakistan"
-	x$latitude[i] <- 31.2
-	x$geo_from_source[i] <- FALSE
+	i <- which(is.na(d$reference) & d$adm1 == "Veracruz")
+	d$longitude[i] <- -d$longitude[i]
 
-	i <- which(x$country == "India" & x$location == "Multan")
-	x$country[i] <- "Pakistan"
+	i <- which(d$reference == "Khalafi et al 2021" & d$country == "Iran" & d$adm1 == "Khuzestan")
+	temp <- d$longitude[i]
+	d$longitude[i] <- d$latitude[i]
+	d$latitude[i] <- temp
 
+	i <- which(d$reference == "Van Reuler Janssen 1996")
+	# Tai, Cote d'Ivoire
+	d$longitude[i] <- -7.4669
+	d$latitude[i] <- 5.8721
+	d$geo_from_source[i] <- FALSE
 
-	i <- which(x$reference == "Setiyono et al 2010" & x$country == "Ethiopia" & x$longitude < 10)	
-	temp <- x$longitude[i]
-	x$longitude[i] <- x$latitude[i]
-	x$latitude[i] <- temp
+	i <- which(d$adm1 == "Bihar" & d$longitude < 1)
+	d$longitude[i] <- 86
+	d$geo_from_source[i] <- FALSE
 
-	i <- which(x$reference == "Setiyono et al 2010" & x$adm1 == "Maguindanao" & x$location=="Margues")
-	x$longitude[i] <- 124.3
-	x$latitude[i] <- 7.136
-	x$geo_from_source[i] <- FALSE
-	
-	i <- which(x$reference == "Setiyono et al 2010" & x$adm1 == "Bihar" & x$location=="Begusarai" & x$longitude > 94)
-	x$longitude[i] <- 86.14
-	x$geo_from_source[i] <- FALSE
+	i <- which(d$country == "India" & d$location == "Chowk Azam")
+	d$country[i] <- "Pakistan"
+	d$latitude[i] <- 31.2
+	d$geo_from_source[i] <- FALSE
 
+	i <- which(d$country == "India" & d$location == "Multan")
+	d$country[i] <- "Pakistan"
 
-## ????? why remove? 
-#	i <- which(x$reference == "Setiyono et al 2010" & x$adm1 == "Bihar" & is.na(x$location) & x$latitude > 35)
-#	x <- x[-i,]
+	i <- which(d$reference == "Setiyono et al 2010" & d$country == "Ethiopia" & d$longitude < 10)
+	temp <- d$longitude[i]
+	d$longitude[i] <- d$latitude[i]
+	d$latitude[i] <- temp
 
-#	i <- which(x$reference == "Setiyono et al 2010" & x$adm1 == "North Vietnam")
-#	x <- x[-i,]
+	i <- which(d$reference == "Setiyono et al 2010" & d$adm1 == "Maguindanao" & d$location == "Margues")
+	d$longitude[i] <- 124.3
+	d$latitude[i] <- 7.136
+	d$geo_from_source[i] <- FALSE
 
-#	i <- which(x$longitude == -44.84954 & x$latitude == -21.97502)
-#	x <- x[-i,]
-### ????? 
+	i <- which(d$reference == "Setiyono et al 2010" & d$adm1 == "Bihar" & d$location == "Begusarai" & d$longitude > 94)
+	d$longitude[i] <- 86.14
+	d$geo_from_source[i] <- FALSE
 
-	i <- which(x$reference == "Setiyono et al 2010" & x$adm1 == "Bukidnon" & x$location=="Crossing Poblacion")
-	x$longitude[i] <- 124.80
-	x$latitude[i] <- 8.32
-	x$geo_from_source[i] <- FALSE
-	i <- which(x$reference == "Setiyono et al 2010" & x$adm1 == "Bukidnon" & x$location=="Sta. Ana")
-	x$longitude[i] <- 124.805
-	x$latitude[i] <- 8.538
-	x$geo_from_source[i] <- FALSE
-	i <- which(x$reference == "Setiyono et al 2010" & x$adm1 == "Bukidnon" & x$location=="Kisolon")
-	x$longitude[i] <- 124.974
-	x$latitude[i] <- 8.334
-	x$geo_from_source[i] <- FALSE
-	i <- which(x$reference == "Setiyono et al 2010" & x$adm1 == "Bukidnon" & x$location=="Calatcat")
-	x$longitude[i] <- 124.476
-	x$latitude[i] <- 8.554
-	x$geo_from_source[i] <- FALSE
-	i <- which(x$reference == "Setiyono et al 2010" & x$adm1 == "Leyte" & x$location=="Maslug")
-	x$longitude[i] <- 124.7697
-	x$latitude[i] <- 10.5786
-	x$geo_from_source[i] <- FALSE
-	
-	# the locations for Rakshaskhali, India that are flagged as not on land
-	# are OK, not in the ocean (needs to be fixed in GADM)
-  
-    # EGB:
-    #message("1492 records are missing yield. Should it be removed?")
-	x <- x[!is.na(x$yield), ]
-	x$planting_date <- as.character(NA)
+	i <- which(d$reference == "Setiyono et al 2010" & d$adm1 == "Bukidnon" & d$location == "Crossing Poblacion")
+	d$longitude[i] <- 124.80
+	d$latitude[i] <- 8.32
+	d$geo_from_source[i] <- FALSE
+	i <- which(d$reference == "Setiyono et al 2010" & d$adm1 == "Bukidnon" & d$location == "Sta. Ana")
+	d$longitude[i] <- 124.805
+	d$latitude[i] <- 8.538
+	d$geo_from_source[i] <- FALSE
+	i <- which(d$reference == "Setiyono et al 2010" & d$adm1 == "Bukidnon" & d$location == "Kisolon")
+	d$longitude[i] <- 124.974
+	d$latitude[i] <- 8.334
+	d$geo_from_source[i] <- FALSE
+	i <- which(d$reference == "Setiyono et al 2010" & d$adm1 == "Bukidnon" & d$location == "Calatcat")
+	d$longitude[i] <- 124.476
+	d$latitude[i] <- 8.554
+	d$geo_from_source[i] <- FALSE
+	i <- which(d$reference == "Setiyono et al 2010" & d$adm1 == "Leyte" & d$location == "Maslug")
+	d$longitude[i] <- 124.7697
+	d$latitude[i] <- 10.5786
+	d$geo_from_source[i] <- FALSE
 
-	x <- unique(x)
-	x$yield_isfresh <- as.numeric(NA) #needs to be checked
-	x$yield_moisture <- as.numeric(NA) #needs to be checked
+	# Keep rows with at least one measured response (yield, HI, grain_N, or residue_N)
+	d <- d[!is.na(d$yield) | !is.na(d$harvest_index) | !is.na(d$grain_N) | !is.na(d$residue_N), ]
+	d <- unique(d)
 
-	carobiner::write_files(meta, x, path=path, issues=issues, notes=notes)
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }
