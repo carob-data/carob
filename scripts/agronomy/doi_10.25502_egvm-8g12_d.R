@@ -9,6 +9,12 @@ Climate-smart cropping arrangements, systems and integrated soil fertility manag
 The smallholder farmers’ agri-food system in Malawi faces persistent and new biophysical and socio-economic constraints resulting in low productivity and high production risks, endangering the food and nutrition security and income of smallholder farmers. This situation is aggravated by climate change and strategies, based on science-based evidence, to increase resilience against climatic shocks are urgently needed. Specific challenges include soil degradation, unpredictable rainfall characterized by droughts and floods (for instance the devastating floods in the Shire Valley in March 2019), limited access to agricultural inputs, increasing pressure from pests and diseases and limited skills and knowledge among the farming communities. The proposed Action seeks to address these challenges by developing climate-smart, integrated technology options adapted to local conditions and the farmers’ realities, accompanied by a thorough understanding of socio-economic conditions that drive or hamper adoption through a cross-Center, multidisciplinary research effort. Emphasis will be placed on technologies that increase resilience to climate change with specific attention to sustainable soil and water conservation and integrated pest and disease management. Technological innovations will be designed and fine-tuned together with stakeholders and end-users in a participatory process involving innovation platforms, selection of technology options for on-farm testing by farmers, and farmer-managed on-farm experimentation and evaluation. Integrated action through collaboration among the diverse research partners and end-users will enable a holistic approach that considers the various aspects and dimensions of smallholders’ livelihoods.
 "
 
+notes <- "
+	High cowpea yields (up to 5,333.3 kg/ha across multiple sites in desira_23_24_ckan.csv) are kept as reported.
+	yield_part set to \"seed\" for cowpea and \"grain\" for maize; intercrop_type = \"strip\" applied only to intercropped plots.
+	harvest_date and irrigated are not reported in the dataset.
+"
+
 	pub <- "https://cgspace.cgiar.org/server/api/core/bitstreams/12584360-c080-4d4f-a356-255bc2c8fc8e/content"
 
 	uri <- "doi:10.25502/egvm-8g12/d"
@@ -22,7 +28,7 @@ The smallholder farmers’ agri-food system in Malawi faces persistent and new b
 		carob_effort = NA,
 		carob_date = "2025-10-13",
 		design = NA,
-		data_type = "experiment",
+		data_type = "on-farm experiment",
 		treatment_vars = "N_fertilizer;intercrops",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
@@ -37,6 +43,7 @@ The smallholder farmers’ agri-food system in Malawi faces persistent and new b
 	
 	d <- data.frame(
 		season = r$season,
+		plot_id = as.character(r$ID),
 		rep = r$rep,
 		adm2 = carobiner::fix_name(r$site, "title"),
 		location = carobiner::fix_name(r$epa, "title"),
@@ -44,16 +51,13 @@ The smallholder farmers’ agri-food system in Malawi faces persistent and new b
 		yield_maize = r$maizeGY,
 		yield_cowpea = r$CowpeaGY,
 		country = "Malawi",
-		yield_part = "grain",
 		row_spacing = 75,
 		plant_spacing = 20,
 		on_farm = TRUE,
 		is_survey = FALSE,
 		geo_from_source = FALSE,
-		trial_id = paste(r$location, r$ID, sep = "-"),
-		irrigated = NA,
-		yield_moisture = 12.5,
-		intercrop_type = "strip"
+		trial_id = paste(carobiner::fix_name(r$site, "title"), carobiner::fix_name(r$epa, "title"), r$season, sep = "_"),
+		yield_moisture = 12.5
 	)
 
 	d <- reshape(d, varying = c("yield_maize", "yield_cowpea"),
@@ -62,10 +66,10 @@ The smallholder farmers’ agri-food system in Malawi faces persistent and new b
               timevar = "crop",
               direction = "long")	
 
-
- 
+	d$yield_part <- ifelse(d$crop == "cowpea", "seed", "grain")
 	d$intercrops <- ifelse(grepl("Cowpea", d$treatment) & grepl("maize", d$crop), "cowpea",
                 ifelse(grepl("Maize", d$treatment) & grepl("cowpea", d$crop), "maize", "none"))
+	d$intercrop_type <- ifelse(d$intercrops == "none", NA_character_, "strip")
 
 	d$inoculated <- grepl("inoculation", d$treatment) & grepl("cowpea", d$crop)
 
@@ -93,7 +97,7 @@ The smallholder farmers’ agri-food system in Malawi faces persistent and new b
 
 	d <- merge(d, geo, by= "location", all.x = TRUE)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 
 }
 

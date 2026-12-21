@@ -1,11 +1,13 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
 
 "Lower yield of wheat in eastern India can be attributed to several input factors i.e., inappropriate crop management practices including other social and environmental factors. Among them, sub-optimal irrigation is one of the important factors. Recommended number of irrigations for optimal wheat harvest is 4-5 depending upon crop growth stages and availability of water. Observations by the project team and a recent survey conducted by CSISA at a landscape-level found that majority of farmers in this part of India apply 2-3 irrigations. Moreover, several studies have suggested to apply irrigation to wheat at its grain filling stage to protect the crop from terminal heat stress thereby safeguarding yield. To validate the effect of number of irrigations and irrigation at the grain-filling stage of wheat, multi-location on-farm trials were conducted continuously over six years starting from 2016-17. Krishi Vigyan Kendras, district-level extension center of national agriculture research and extension system were involved in this process. Ten districts were selected in a way that all agro-climatic zones of this area are covered. The treatment in this trial was application of additional irrigation at maturity/grain-filling stage of wheat crop against general farmer practice. Number of irrigations with farmers vary from 1 to 4, so our treatments included 1+1, 2+1, 3+1, and 4+1 irrigations. We applied these treatments in two sets of wheat crop establishment i.e., zero-tillage and conventional tillage methods. There is asymmetry in distribution of samples within treatments and over years. That happened as trial was in farmer’s participatory mode and numbers were dependent completely on willingness of farmers to participate. Altogether, the trial was conducted at 1810 sites, and we captured 63 variables including yield and yield attributing traits. (2023-08-17)"
 
 notes <- "
-	herbicide amounts per product needs improvement
+	HerbicideDose (g/ha in raw CSV) converted to herbicide_amount in kg/ha (/ 1000); amounts are summed across products when multiple herbicides are applied.
+	yield_moisture is not reported in the dataset.
 "
 
 	uri <- "hdl:11529/10548945"
@@ -16,7 +18,7 @@ notes <- "
 		data_organization = "CIMMYT;IRRI;CU",
 		project = "CSISA",
 		publication=NA,
-		data_type = "experiment",
+		data_type = "on-farm experiment",
 		treatment_vars = "land_prep_method;irrigation_number",
 		response_vars = "yield", 
 		carob_contributor = "Shumirai Manzvera",
@@ -116,13 +118,10 @@ notes <- "
    d$herbicide_amount <- gsub("g", "", d$herbicide_amount)
    d$herbicide_amount <- gsub(",", "+", d$herbicide_amount)
    d$herbicide_amount[d$herbicide_amount == ""] <- NA
-   d$herbicide_amount <- sapply(d$herbicide_amount, \(i) eval(parse(text=i)))
+   d$herbicide_amount <- sapply(d$herbicide_amount, \(i) eval(parse(text=i))) / 1000 # g/ha -> kg/ha
    
    y <- substr(d$planting_date, 1, 4)   
    d$trial_id <- as.character(as.integer(as.factor(paste(y, d$longitude, d$latitude))))
-
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
    carobiner::write_files(path, meta, d, notes = notes)
 }

@@ -13,6 +13,14 @@ issues <- "
 	N, P, and K rates are not in the data, so they were not assigned.
 "
 
+notes <- "
+	Oats yield (up to 13,641 kg/ha) is forage aboveground biomass (yield_part = \"aboveground biomass\"), not grain.
+	Chemical soil quality (two depths: 0-5 and 5-30 cm) moved to long table linked by plot_id to avoid duplicating every yield row.
+	Plot dimensions (8.25 x 30 m = 247.5 m2) and seasons (summer maize, winter oats) taken from abstract.
+	harvest_date is not reported in the workbook.
+	Not processed: Weather and Maize height sheets; penetration resistance and time to pond in Physical soil quality.
+"
+
 	uri <- "hdl:11529/10548248"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -62,10 +70,9 @@ issues <- "
 	d <- merge(d, soil_phys, by = c("treatment", "rep"), all.x = TRUE)
 	
 	soil_chem <- data.frame(
-	  treatment=s_chem$Treatment,
-	  depth_top=0,
+	  plot_id=paste(s_chem$Treatment, s_chem$Repetition, sep="_"),
+	  depth_top=ifelse(s_chem$Depth == 5, 0, 5),
 	  depth_bottom=s_chem$Depth,
-	  rep=s_chem$Repetition,
 	  soil_sand=as.numeric(s_chem$`Sand (%)`),
 	  soil_clay=as.numeric(s_chem$`Clay (%)`),
 	  soil_silt=as.numeric(s_chem$`Silt (%)`),
@@ -81,23 +88,28 @@ issues <- "
 	  soil_B=s_chem$`Boron (ppm)`,
 	  soil_S=s_chem$`Sulphur (ppm)`,
 	  soil_EC=s_chem$`Electric conductivity (ds/m)`,
-	  soil_P=ifelse(!is.na(s_chem$`Phosphorous Bray (ppm)`), s_chem$`Phosphorous Bray (ppm)`, s_chem$`Phosphorous Olsen (ppm)`))
-	
-	d <- merge(d, soil_chem, by = c("treatment", "rep"), all.x = TRUE)
+	  soil_P=ifelse(!is.na(s_chem$`Phosphorous Bray (ppm)`), s_chem$`Phosphorous Bray (ppm)`, s_chem$`Phosphorous Olsen (ppm)`),
+	  soil_P_method=ifelse(!is.na(s_chem$`Phosphorous Bray (ppm)`), "Bray1", "Olsen")
+	)
+
+	d$plot_id <- paste(d$treatment, d$rep, sep = "_")
 	d$land_prep_method <- d$treatment
 	d$land_prep_method <- gsub("^M\\+D$", "reduced tillage", d$land_prep_method)
 	d$land_prep_method <- gsub("^P\\+D$", "conventional",   d$land_prep_method)	
-	d$land_prep_method<- gsub("PB0%|PB100%|PB33%|PB66%","wide permanent beds",d$land_prep_method)
-	d$land_prep_method<- gsub("^D$","minimum tillage",d$land_prep_method)
+	d$land_prep_method <- gsub("PB0%|PB100%|PB33%|PB66%", "wide permanent beds", d$land_prep_method)
+	d$land_prep_method <- gsub("^D$", "minimum tillage", d$land_prep_method)
 	d$location <- "San Luis Experiment Station"
-	d$country<- "Mexico"
+	d$country <- "Mexico"
 	d$longitude <- -100.849075
 	d$latitude <- 22.226472
 	d$elevation <- 1838
-	d$trial_id <- as.character(paste0(d$location,"_",d$planting_date))
+	d$plot_length <- 30
+	d$plot_width <- 8.25
+	d$plot_area <- 247.5
+	d$trial_id <- as.character(paste0(d$location, "_", d$planting_date))
 	d$crop_rotation <- "maize;oats"
 	d$soil_texture <- "sandy clay loam"
-	d$season <- "dry"
+	d$season <- ifelse(d$crop == "maize", "summer", "winter")
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 	d$irrigated <- TRUE
@@ -105,6 +117,6 @@ issues <- "
 	d$yield_part <- ifelse(d$crop == "oats", "aboveground biomass", "grain")
 	d$yield_moisture <- ifelse(d$crop == "maize", 14, NA)
 
-	carobiner::write_files(path, meta, d, issues=issues)
+	carobiner::write_files(path, meta, d, long=soil_chem, issues=issues, notes=notes)
 }
 

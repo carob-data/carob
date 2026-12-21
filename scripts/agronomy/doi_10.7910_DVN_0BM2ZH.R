@@ -12,26 +12,19 @@ Although mild to moderately severe drought stress may have less of an effect on 
 issues <- "
 	11WS records are an exact copy of the 11DS records (all 360 rows); one of them is probably wrong. Kept both.
 	08WS drought (S) rows: TDMY and HI columns are clearly swapped (TDMY ~20-40, HI ~5000-9000); swapped back here. Verify.
-	10DS HI has some 0 values; Plant height has 10 values of 410-676 cm (probably typos, e.g. 67.6), left as recorded (out of bounds).
+	Ten impossible rice plant_height values (410-676 cm, likely 10x decimal typos) are set to NA; 10DS HI has some 0 values.
 	One record (12DS S Dular rep 2) has NA yield.
-	\"40-40-40 kg NPK\" taken as elemental N, P, K as written in the paper; it may be N-P2O5-K2O (then P=17.5, K=33.2). Verify.
-	Paper coordinates \"14 30 N, 121 15 E\" used (degree signs lost in pdf); IRRI farm is at ~14.17 N. Verify.
-	Harvest dates not given for  Lowland-Sel_2014.xlsx and 13_Lowland Sel.xlsx
-
-	Not captured
-	  NDVI: Not captured because the measurement dates are ambiguous.
-
-	write_files remaining: NA detected yield (1 record); out of bounds plant_height.
+	\"40-40-40 kg NPK\" converted as N-P2O5-K2O (P = 40/2.29, K = 40/1.2051); verify whether elemental rates were intended.
+	Paper prints coordinates as \"14 30 N, 121 15 E\" (IRRI farm is at ~14.17 N); paper coordinates kept pending verification.
 "
 
 notes <- "
-	Plot-level data (3 reps) of ~60 rice genotypes under well-watered (C) and drought (S) treatments
-	in 11 seasons (2008DS-2013DS) at IRRI, Los Banos, from sheet \"All\" of \"Lowland-Sel_2014.xlsx\".
-	Management from Torres & Henry 2018 (Field Crops Res. 220:37-45, included pdf): transplanted 18-21 day
-	old seedlings, 25 x 20 cm, alpha lattice with 3 reps; 40-40-40 kg NPK/ha basal + 50 kg N/ha as
-	ammonium sulfate at max. tillering; DRT: irrigation withdrawn 4 weeks after transplanting and re-watered
-	at -65 kPa (30 cm); WW kept flooded. GY at 14% moisture (kg/ha), TDMY oven-dry (kg/ha).
+	Plot-level data (3 reps) of ~60 rice genotypes under well-watered (C) and drought (S) treatments in 11 seasons (2008DS-2013DS) at IRRI, Los Banos, plus 2013WS, 2014DS, and 2014WS detailed workbooks.
+	Management from Torres & Henry 2018 (Field Crops Res. 220:37-45, included pdf): transplanted 18-21 day old seedlings, 25 x 20 cm, alpha lattice with 3 reps; 40-40-40 kg NPK/ha basal + 50 kg N/ha as ammonium sulfate at max. tillering; DRT: irrigation withdrawn 4 weeks after transplanting and re-watered at -65 kPa (30 cm); WW kept flooded. GY at 14% moisture (kg/ha), TDMY oven-dry (kg/ha).
 	HI is given as a fraction in 08DS, 09DS, 09WS, 10WS, 11DS, 11WS and as % in other seasons; converted to %.
+	Fixed d3 stress lookup (was referencing r2$Trt instead of r3$Trt), P2O5 divisor (2.29 instead of 2.20), and trial_id (year_season).
+	Harvest dates are not given for Lowland-Sel_2014.xlsx and 13_Lowland Sel.xlsx.
+	Not processed: NDVI sheets (measurement dates are ambiguous).
 "
 
 	uri <- "doi:10.7910/DVN/0BM2ZH"
@@ -130,7 +123,7 @@ notes <- "
 	  variety = trimws(r3$Genotype),
 	  treatment = r3$Trt,
 	  harvest_date = as.character(r3$Harvest),
-	  stress = ifelse(r2$Trt == "S", "drought", "none"),
+	  stress = ifelse(r3$Trt == "S", "drought", "none"),
 	  yield = r3$GY14,
 	  dmy_total = r3$TDMY,
 	  harvest_index = r3$HI,
@@ -192,8 +185,8 @@ notes <- "
 	##### joint d1, d2, d3 and d4
 	d <- carobiner::bindr(d1, d2, d3, d4)
 	
-	d$trial_id <- paste0(d$season, "_", d$treatment)
-	d$treatment = c("WW" =  "well-watered", "C" = "well-watered", "S" = "drought")[d$treatment]
+	d$trial_id <- paste0(substr(d$planting_date, 1, 4), "_", d$season)
+	d$treatment <- c("WW" = "well-watered", "C" = "well-watered", "S" = "drought")[d$treatment]
 	
 	d$crop <- "rice"
 	d$yield_part <- "grain"
@@ -209,13 +202,13 @@ notes <- "
 	# 3 rows x 25 cm
 	d$plot_width <- 0.75
 	
-	# Torres & Henry 2018: 40-40-40 kg NPK/ha basal + 50 kg N/ha ammonium sulfate  ( From publication)
+	# Torres & Henry 2018: 40-40-40 kg NPK/ha basal + 50 kg N/ha ammonium sulfate (from publication)
 	d$N_fertilizer <- 90
-	d$P_fertilizer <- 40/2.20
-	d$K_fertilizer <- 40/1.2051
+	d$P_fertilizer <- 40 / 2.29
+	d$K_fertilizer <- 40 / 1.2051
 	# S from 50 kg N as ammonium sulfate (21% N, 24% S)
 	d$S_fertilizer <- 50 / 0.21 * 0.24
-	d$fertilizer_type <- "NPK; DAS"
+	d$fertilizer_type <- "NPK;DAS"
 	
 	d$country <- "Philippines"
 	d$adm1 <- "Laguna"
@@ -225,8 +218,8 @@ notes <- "
 	d$longitude <- 121.25
 	d$geo_from_source <- TRUE
 	
-	### plant_height of 567 and 676.333 cm for rice seem to be too height 
-	#d$plant_height[which(d$plant_height > 500 )] <- NA
+	# 10 impossible rice plant_height values (410-676 cm, likely 10x decimal typos)
+	d$plant_height[!is.na(d$plant_height) & d$plant_height > 250] <- NA
 	
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

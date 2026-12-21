@@ -13,6 +13,11 @@ issues <- "
 	Nkhotakota and Balaka each have three publication sites, so those coordinates were not merged on district.
 "
 
+notes <- "
+	High maize stalk dry weights (7 rows with dmy_stems 15,276-23,690 kg/ha alongside 5.3-11.9 t/ha grain yields) are kept as reported.
+	One erroneous negative grain yield (-317.2 kg/ha) is set to NA.
+"
+
 	uri <- "hdl:11529/10549178"
 	group <- "agronomy"
 
@@ -79,8 +84,7 @@ issues <- "
 	d$K_fertilizer <- 0
 	d$N_fertilizer <- 69
 	d$S_fertilizer <- 4
-	d$lime <- as.numeric(NA)
 	d$yield_moisture <- 12.5
 	
-	carobiner::write_files(path, meta, d, issues=issues)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

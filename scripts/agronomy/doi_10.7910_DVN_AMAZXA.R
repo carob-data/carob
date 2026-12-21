@@ -15,6 +15,11 @@ issues <- "
 	Negative yields are set to NA; verify source values.
 "
 
+notes <- "
+	Straw biomass (g/m2 in sheet) converted to kg/ha (* 10) for dmy_residue, matching Grain yield (g/m2 -> kg/ha).
+	harvest_date and yield_moisture are not reported in the supplementary tables.
+"
+
 	uri <- "doi:10.7910/DVN/AMAZXA"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -44,9 +49,9 @@ issues <- "
 		design = "RCBD; Alpha lattice",
 		data_type = "experiment",
 		treatment_vars = "P_fertilizer; variety",
-		response_vars = "yield", 
+		response_vars = "yield;dmy_residue;grain_P;residue_P", 
 		carob_contributor = "Robert Hijmans",
-		carob_completion = 0
+		carob_completion = 90
 	)
 	
 	f1 <- ff[basename(ff) == "216077_supplementary-materials_datasheets_1.xlsx"]
@@ -87,7 +92,7 @@ issues <- "
 		treatment = x[,"P rate"],
 		variety = x$variety,
 		yield = x$yield * 10,
-		dmy_residue = x$straw, 
+		dmy_residue = x$straw * 10, # g/m2 -> kg/ha
 		grain_P = x$grainP,
 		residue_P = x$strawP
 	)
@@ -139,10 +144,7 @@ issues <- "
 	d$irrigated <- TRUE
 	d$irrigated[d$country %in% c("Gambia", "Burkina Faso")] <- FALSE
 	d$ID <- d$design <- NULL
-	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-	carobiner::write_files(path, meta, d, issues=issues)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 

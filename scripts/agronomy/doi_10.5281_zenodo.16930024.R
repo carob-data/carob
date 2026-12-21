@@ -13,6 +13,11 @@ issues <- "
 	harvest_date is set to NA when finalYield is 0; verify whether 0 is a real harvested zero.
 "
 
+notes <- "
+	Zero plant_density on 2020_SR (01.02.2021) plots reflects genuine drought crop failure (0 maize yield and near-zero cowpea yield).
+	yield_moisture, irrigated, and fertilizer rates are not reported in the dataset.
+"
+
 	uri <- "doi:10.5281/zenodo.16930024"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -23,7 +28,7 @@ issues <- "
 		project = NA,
 		carob_date = "2026-09-24",
 		design = NA,
-		data_type = "experiment",
+		data_type = "on-farm experiment",
 		treatment_vars = "intercrops",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
@@ -147,14 +152,10 @@ issues <- "
 	
 	d$is_survey <- FALSE
 	d$on_farm <- TRUE
-	d$yield_isfresh <-  TRUE  
-	d$yield_moisture <- NA
+	d$yield_isfresh <- TRUE
 	d$yield_part <- ifelse(d$crop == "cowpea", "seed", "grain")
 	d$geo_from_source <- TRUE
-	d$irrigated <- NA
-	d$K_fertilizer <- d$N_fertilizer <- d$P_fertilizer <- as.numeric(NA)
-	
-	
-	carobiner::write_files(path, meta, d, long = d1,wth = dw, issues=issues)
+
+	carobiner::write_files(path, meta, d, long = d1, wth = dw, issues=issues, notes=notes)
 }
 

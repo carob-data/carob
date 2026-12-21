@@ -15,6 +15,12 @@ Conclusions: Our results demonstrated that planting date was the most critical f
    
 Implications: To optimize soybean yield, conservation practices should prioritize early planting and soil health improvement. These findings can help identify soil health parameters associated with soybean seed yield for future long-term research.
 "
+
+notes <- "
+	SR (345,940-395,360 seeds/ha) mapped to seed_density (previously seed_rate).
+	Added soil_POXC (mg C/kg) and soil_protein (ACE-N, g/kg) from the data sheet.
+	harvest_date is not reported in the dataset.
+"
    
    uri <- "doi:10.5061/dryad.hx3ffbgrk"
    group <- "agronomy"
@@ -54,8 +60,7 @@ Implications: To optimize soybean yield, conservation practices should prioritiz
                      ifelse(grepl("Grain_sorghum", r$previous_crop), "sorghum", tolower(r$previous_crop))),
       crop= tolower(r$crop_in_2023),
       planting_date=  as.character(as.Date(paste0("2023", "-01-01")) + r$PD - 1),
-      #$MG,
-      seed_rate= r$SR,
+      seed_density= r$SR,
       row_spacing= r$RS,
       irrigated= ifelse(grepl("yes", r$irrigation), TRUE, FALSE),
       N_fertilizer= 0,
@@ -72,6 +77,8 @@ Implications: To optimize soybean yield, conservation practices should prioritiz
       soil_K= as.numeric(r$STK),
       soil_SOC= as.numeric(r$SOC),
       soil_N_total= as.numeric(r$TN) * 10000, # % -> mg/kg
+      soil_POXC= as.numeric(r$`POX-C`),
+      soil_protein= as.numeric(r$`ACE-N`),
       soil_type= r$texture_class,
       soil_sand= r$sand,
       soil_silt= r$silt,
@@ -108,11 +115,9 @@ Implications: To optimize soybean yield, conservation practices should prioritiz
  P <- gsub("Soybean-wheat-double crop grain sorghum", "soybean; wheat; sorghum", P)
  P <- gsub("Soybean-wheat", "soybean; wheat", P)
  P <- gsub("5th year corn", "maize; maize; maize; maize; maize", P)
- d$crop_rotation <- P
-   
-d$year <- NULL  
+ d$crop_rotation <- gsub("; ", ";", P)
  
-carobiner::write_files(path, meta, d)
+ carobiner::write_files(path, meta, d, notes=notes)
    
 }
 

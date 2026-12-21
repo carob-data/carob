@@ -18,6 +18,8 @@ notes <- "
 	Publication found by search (not in the metadata): same six field-years, treatments and harvest dates.
 	\"time\" (called \"replication\" in the dictionary) is the day of the year, from 1 January of the planting year: it reproduces the publication's harvest dates to within a day.
 	HarvestNumber 1 and 2 are destructive samples at about 4 and 8 months (covering four of the twelve treatments); each sampling is a record with its own date. yield is HarvestNumber 3 only. Earlier root dry matter stays in dmy_storage.
+	High cassava stem dry weight (dmy_stems up to 28,514 kg/ha) is kept as reported.
+	irrigated is not reported in the dataset.
 "
 
 	uri <- "doi:10.25502/qm2j-4q10/d"
@@ -31,7 +33,7 @@ notes <- "
 		carob_effort = NA,
 		carob_date = "2025-11-05",
 		design = "RCBD with three replicates; values are treatment means",
-		data_type = "experiment",
+		data_type = "on-farm experiment",
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;S_fertilizer;Ca_fertilizer;Mg_fertilizer;Zn_fertilizer;B_fertilizer",
 		response_vars = "yield;dmy_storage;dmy_stems;dmy_leaves;dmy_total",
 		carob_contributor = "Cedric Ngakou",
@@ -74,8 +76,7 @@ notes <- "
 		variety = "TME 419",
 		plant_density = 12500,
 		is_survey = FALSE,
-		on_farm = TRUE,
-		irrigated = NA
+		on_farm = TRUE
 	)
 	d$trial_id <- paste(r$Location, r$Year, sep="-")
 

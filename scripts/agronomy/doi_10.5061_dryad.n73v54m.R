@@ -11,7 +11,8 @@ issues <- "
 "
 
 notes <- "
-	N_fertilizer applied is not recorded.
+	Wide row spacings up to 300 cm (16 rows in Botswana, USA, Brazil at 5,000-38,100 plants/ha) are genuine wide-row semi-arid maize trials kept as reported.
+	N_fertilizer, P_fertilizer, K_fertilizer, harvest_date, and yield_moisture are not recorded.
 "
 
    uri <- "doi:10.5061/dryad.n73v54m"
@@ -216,16 +217,11 @@ notes <- "
    d$long <- d$lat <- NULL
    
    
-   d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
-   
    ### removing extreme value. appear probably during the data entries process   
    d <- d[!grepl("12560439560439500", d$yield), ]
    
    ### Duplicate rows; original data also has duplicates
    d <- unique(d)
-   
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
    carobiner::write_files(path, meta, d, issues=issues, notes = notes)
    

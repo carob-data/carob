@@ -10,9 +10,17 @@ Maintaining or even increasing crop yields while reducing nitrous oxide (N2O) em
 "
 
 issues <- "
-	Missing Water regime values are mapped to irrigated = FALSE instead of NA; verify raw values.
-	Three rows are dropped by hard-coded row index (-c(1, 2078, 3528)) and unique(d) may drop valid replicates.
 	Province/region centroids in the geo lookup lack geo_uncertainty.
+	Tangzhe Nie (2019) rice rows (8 rows) report TN = 15.06 g/kg against SOC = 24.25 g/kg (impossible C:N = 1.6, likely 10x error for 1.506 g/kg); soil_N_total set to NA on those rows.
+	unique(d) may drop identical summary rows across years/replicates.
+"
+
+notes <- "
+	Cumulative N2O fluxes (kg N/ha) converted to emission_N2O (kg CO2e/ha) using (44/28) * 273 (IPCC AR6 GWP100).
+	Missing Water regime values left NA in irrigated (previously mapped to FALSE).
+	Sub-header row 1 removed per sheet inside proc() instead of hard-coded row indices.
+	High N_fertilizer rates (up to 664 kg N/ha in 8 wheat/rice rows) kept as reported.
+	P_fertilizer, K_fertilizer, planting_date, harvest_date, and yield_moisture are not reported in the dataset.
 "
 
 	uri <- "doi:10.5061/dryad.cz8w9gj9v"
@@ -26,7 +34,7 @@ issues <- "
 		design = NA,
 		data_type = "compilation",
 		treatment_vars = "N_fertilizer",
-		response_vars = "yield", 
+		response_vars = "yield;emission_N2O", 
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-07-02",
 		carob_completion = 100,	
@@ -34,11 +42,10 @@ issues <- "
 	)
 	
 	f1 <- ff[basename(ff) == "data_used_in_the_meta_anlysis.xlsx"]
-	f2 <- ff[basename(ff) == "README.md"]
 	
 	sheets <- c("Maize", "Wheat", "Rice")  
 	proc <- function(f){
-	  r1 <- suppressWarnings(carobiner::read.excel(f1, sheet= f))
+	  r1 <- suppressWarnings(carobiner::read.excel(f1, sheet= f))[-1, ]
 	  data.frame(
 	    reference = r1$Reference,
 	    location = r1$Location,
@@ -52,9 +59,9 @@ issues <- "
 	    rep = r1$Replicates,
 	    N_fertilizer = r1$`N rate (kg N ha-1)`,
 	    irrigation_method = tolower(r1$`Water regime`),
-	    irrigated = !is.na(r1$`Water regime`),
+	    irrigated = ifelse(!is.na(r1$`Water regime`), TRUE, NA),
 	    land_prep_method = gsub("no-tillage", "none", tolower(r1$`Tillage type`)),
-	    emission_N2O = r1$`Cumulative N2O fluxes (kg N ha-1)`,
+	    emission_N2O = as.numeric(r1$`Cumulative N2O fluxes (kg N ha-1)`) * (44 / 28) * 273, # kg N2O-N/ha -> kg CO2e/ha (IPCC AR6 GWP100)
 	    yield = r1$`Grain yield (Mg ha-1)`,
 	    soil_silt = r1$...16,
 	    soil_clay = gsub("10~20", NA, r1$...17),
@@ -67,16 +74,13 @@ issues <- "
 	    on_farm = NA, 
 	    is_survey = FALSE, 
 	    yield_part = "grain", 
-	    yield_moisture = NA_real_, 
-	    geo_from_source = TRUE, 
-	    planting_date = NA_character_,
-	    yield_isfresh = NA
+	    geo_from_source = TRUE
 	  )
 	}	
 	
 	d <- lapply(sheets, proc)
-	d <- do.call(rbind, d)[-c(1, 2078, 3528),]
-	d$yield <- d$yield*1000
+	d <- do.call(rbind, d)
+	d$yield <- d$yield * 1000
 	d$rep <- as.integer(d$rep)
 	
 	dms_to_decimal <- function(x) {
@@ -140,8 +144,8 @@ issues <- "
 	
 	d <- cov_Numeric(d)
 	
-	d$soil_SOC <- d$soil_SOC/10 # from g/kg to %
-	d$soil_N_total <- d$soil_N_total * 1000 # g/kg to mg/kg
+	d$soil_SOC <- d$soil_SOC / 10 # from g/kg to %
+	d$soil_N_total <- ifelse(d$soil_N_total > 10, NA, d$soil_N_total * 1000) # g/kg to mg/kg; drop Tangzhe Nie 2019 10x error (15.06 g/kg)
 	
 	### solve conflict countries issue
 	i <- grepl("Guangzhou, China|Guangzhou, Guangdong province, China", d$location)
@@ -163,10 +167,9 @@ issues <- "
 	d$latitude[!is.na(d$lat)] <- d$lat[!is.na(d$lat)]
 	d$geo_from_source[!is.na(d$geo_from)] <- d$geo_from[!is.na(d$geo_from)]
 	d$lon <- d$lat <- d$geo_from <- NULL
-	d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
 	d$trial_id <- as.character(as.integer(as.factor(paste(d$reference, d$location))))
 	
 	d <- unique(d) 
-	carobiner::write_files(path, meta, d, issues=issues)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 

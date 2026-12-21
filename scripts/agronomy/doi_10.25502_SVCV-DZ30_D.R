@@ -17,6 +17,12 @@ issues <- "
 	Verify whether AfricaRice should be listed in data_organization for this cassava validation trial.
 "
 
+notes <- "
+	data_dictionary.csv confirms Yield is cassava fresh root weight (t/ha); yield_isfresh = TRUE.
+	High fresh cassava yields in Benue (up to 96.2 t/ha across paired F1/F2 farm plots) are kept as reported.
+	irrigated and yield_moisture are not reported in the dataset.
+"
+
 	uri <- "doi:10.25502/SVCV-DZ30/D"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -46,29 +52,28 @@ issues <- "
 	d <- data.frame(
 		treatment = ifelse(grepl("F1", r$plot), "fertilizer treatment1", "fertilizer treatment2"),
 		trial_id = r$HHID,
-		location = r$state,
+		adm1 = r$state,
 		latitude = r$Lat,
 		longitude = r$Long,
-		N_fertilizer = r$rateUrea*0.46 + r$rateNPK*0.15,
-		P_fertilizer = r$rateNPK*0.15/2.29,
-		K_fertilizer = r$rateNPK*0.15/1.2051,
-		yield = r$Yield*1000, ## in kg/ha
+		fertilizer_type = "urea;NPK",
+		fertilizer_amount = r$rateUrea + r$rateNPK,
+		N_fertilizer = r$rateUrea * 0.46 + r$rateNPK * 0.15,
+		P_fertilizer = r$rateNPK * 0.15 / 2.29,
+		K_fertilizer = r$rateNPK * 0.15 / 1.2051,
+		yield = r$Yield * 1000, ## in kg/ha
 		variety = r$variety,
 		country = "Nigeria",
 		crop = "cassava",
 		planting_date = "2021-07",
 		harvest_date = "2022-08",
 		yield_part = "roots",
+		yield_isfresh = TRUE,
 		on_farm = TRUE,
 		is_survey = FALSE,
-		geo_from_source = TRUE,
-		irrigated = NA,
-		yield_moisture = as.numeric(NA),
-		yield_isfresh = NA # Yield does not say fresh or dry
+		geo_from_source = TRUE
 	)
 
- 
-carobiner::write_files(path, meta, d, issues=issues)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 
 }
 

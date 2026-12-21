@@ -16,7 +16,8 @@ issues <- "
 
 notes <- "
 	Set yield_moisture = 0 to match G_yield_t_DM_ha (dry weight at 0% moisture).
-
+	leaf_N (2.65-15.77 mg/g) is measured on senescent maize leaves at R6 maturity (below generic 3 mg/g bound on 1 plot, kept as reported).
+	Added crop_N (total aboveground N uptake, kg N/ha) from AGB_N_uptake_kg_ha and corrected Excel date origin to 1899-12-30.
 	Not processed: In-season sampling stages (V6, V10, R1) in TAGB_N_data are omitted (only R6 harvest rows kept).
 "
 
@@ -67,27 +68,24 @@ notes <- "
 	### process treatment and yield data
 	
 	d2 <- data.frame(
-	   harvest_date = as.character(as.Date(as.numeric(r2$Date), origin = "1899-12-31")),
-	   planting_date = substr(r2$Crop_season, 1, 4),
-	   treatment = r2$Treatment,
-	   rep = as.integer(gsub("B", "", r2$Replicate)),
-	   mulch = as.numeric(gsub("M", "", r2$Mulch))*1000,
-	   N_fertilizer =as.numeric(gsub("N", "", r2$Nitrogen)),
-	   dmy_leaves = as.numeric(r2$Leaves_DM_t_ha)*1000,
-	   dmy_stems = as.numeric(r2$Stem_DM_t_ha)*1000,
-	   dmy_total = as.numeric(r2$AGB_DM_t_ha)*1000,
-	   harvest_index = as.numeric(r2$Harvest_index),
-	   leaf_N = as.numeric(r2$Tot_N_Leaves),
-	   #stem_N = r2$Tot_N_Stem,
-	   grain_N = as.numeric(r2$Tot_N_Grains),
-	   residue_N = as.numeric(r2$Tot_N_AGB)
-	   
+		harvest_date = as.character(as.Date(as.numeric(r2$Date), origin = "1899-12-30")),
+		planting_date = substr(r2$Crop_season, 1, 4),
+		treatment = r2$Treatment,
+		rep = as.integer(gsub("B", "", r2$Replicate)),
+		mulch = as.numeric(gsub("M", "", r2$Mulch)) * 1000,
+		N_fertilizer = as.numeric(gsub("N", "", r2$Nitrogen)),
+		dmy_leaves = as.numeric(r2$Leaves_DM_t_ha) * 1000,
+		dmy_stems = as.numeric(r2$Stem_DM_t_ha) * 1000,
+		dmy_total = as.numeric(r2$AGB_DM_t_ha) * 1000,
+		harvest_index = as.numeric(r2$Harvest_index),
+		leaf_N = as.numeric(r2$Tot_N_Leaves),
+		grain_N = as.numeric(r2$Tot_N_Grains),
+		residue_N = as.numeric(r2$Tot_N_AGB),
+		crop_N = as.numeric(r2$AGB_N_uptake_kg_ha)
 	)
 	
-	 
-	
 	d3 <- data.frame(
-	   harvest_date = as.character(as.Date(as.numeric(r3$Date), origin = "1899-12-31")),
+		harvest_date = as.character(as.Date(as.numeric(r3$Date), origin = "1899-12-30")),
 	   planting_date = substr(r3$Crop_season, 1, 4),
 	   treatment = r3$Treatment,
 	   rep = as.integer(gsub("B", "", r3$Replicate)),

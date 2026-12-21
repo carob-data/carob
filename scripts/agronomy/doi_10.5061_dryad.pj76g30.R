@@ -23,8 +23,8 @@ notes <- "
 	Locations, coordinates, and elevations for 32 of 34 Plot_code site prefixes (806 of 823 rows) were matched to Wortmann's companion OFRA datasets (doi:10.5061/dryad.5t065bb, verified by identical trial-mean soil chemistry, and doi:10.5061/dryad.tt6h5h1; Kirkissoye georeferenced directly as Niamey V irrigated rice perimeter).
 	Units follow the Readme sheet: grain/root % -> mg/g (* 10), ppm -> mg/g (/ 1000); soil TotN g/kg -> mg/kg (* 1000), TotCarbon and Clay/Silt/Sand g/kg -> % (/ 10).
 	Elemental fertilizer rates follow the Readme sheet: NPK = 90/15/20 kg/ha (30/15/20 for common bean; 0/15/20 PK for other pulses); MgSZnB adds 10 Mg, 15 S, 2.5 Zn, 0.5 B kg/ha to the macronutrient treatment.
-
-	Missing: yield, yield_moisture, harvest_date.
+	High grain_Ca (up to 38.5 mg/g in legumes/cassava), grain_Mn (up to 3.54 mg/g in Mali lowland rice), and low grain_Mo (0.00001-0.017 mg/g) are lab readings kept as reported.
+	Missing: yield, yield_moisture, harvest_date, irrigated.
 "
 
 	uri <- "doi:10.5061/dryad.pj76g30"
@@ -36,7 +36,7 @@ notes <- "
 		data_organization = "UNL;ABU;INRAN;TARI;IER",
 		publication = "doi:10.2134/agronj2018.04.0274",
 		project = "Optimization of Fertilizer Recommendations in Africa",
-		data_type = "experiment",
+		data_type = "on-farm experiment",
 		response_vars = "grain_N;grain_P;grain_K;grain_Ca;grain_Mg;grain_S;grain_B;grain_Cu;grain_Fe;grain_Mn;grain_Mo;grain_Na;grain_Zn",
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;S_fertilizer;Mg_fertilizer;Zn_fertilizer;B_fertilizer",
 		carob_contributor = "Cedric Ngakou",
@@ -88,7 +88,6 @@ notes <- "
 		Zn_fertilizer = ifelse(has_micro, 2.5, 0),
 		B_fertilizer = ifelse(has_micro, 0.5, 0),
 		on_farm = TRUE,
-		irrigated = NA,
 		is_survey = FALSE,
 
 		# Soil (Readme: Mehlich-3 except TotN/TotCarbon; g/kg converted to mg/kg or %)

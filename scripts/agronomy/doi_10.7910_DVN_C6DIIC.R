@@ -32,7 +32,7 @@ notes <- "
 	  scripts/soil_samples/doi_10.7910_DVN_C6DIIC.R.
 	Per 01. Dictonary.xls, TGrainYld_Uncorr and TStoverYld are observed dry weights in t/ha (yield_moisture = 0).
 	Topsoil wet chemistry (0-20 cm) from the companion CSV in this same DOI is averaged per FieldID and left-joined.
-
+	Below-detection-limit 0.001 mg/kg values in soil_K (2 samples) and soil_Na (8 samples) are kept as reported.
 	Missing: harvest_date: not reported in this compilation; only trial year is known (planting_date = YYYY).
 
 	Not processed: Overlapping site-seasons already covered by scripts/agronomy/doi_10.25502_20180814_*_HJ.R (Kasungu S1, Kiberashi S1, Koloko S1, Kontela S1, Nkhata Bay S2, Pampaida S1, Sidindi S1, Thuchila S1 [29 fields], Thuchila S2).
@@ -173,7 +173,6 @@ notes <- "
 	d$plant_spacing <- 25
 	d$yield_part <- "grain"
 	d$yield_moisture <- 0
-	d$yield_isfresh <- FALSE
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

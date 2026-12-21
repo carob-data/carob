@@ -9,15 +9,12 @@ Data from: Impacts of rotation, tillage, cover cropping, and drainage on soil he
 Recent studies highlight conservation management practices as an effective strategy to enhance soil health. However, results vary, particularly regarding which soil health parameters respond most sensitively to these practices. More studies covering a wide range of soil types and climatic conditions are needed to assist farmers in making management decisions on production practices related to soil health. In this study, we collected soil samples (0-15 cm) from 21 (4–50 years) soybean [Glycine max (L.) Merr.]-based cropping systems trials across the United States (US) to assess the impact of management practices on soil health indicators. Soil indicators included wet aggregate stability (WAS), permanganate oxidizable carbon (POXC), organic matter loss-on-ignition (OM-LOI), mineralizable carbon (Min-C), water extractable organic carbon (WEOC), total organic carbon (TOC), soil extractable protein (ACE-N), total nitrogen (TN), pH, soil test phosphorus (STP), and soil test potassium (STK). Our objectives were: (i) to assess the effects of crop rotation, tillage, cover cropping, and artificial drainage on soil health; (ii) to inform soybean farmers about the management practices that are associated with improvements on soil health; and (iii) to develop and share a unique and open soil health dataset with the research community for future global meta-studies. To assess the effects of management practices on soil health indicators, both meta-analysis approach and linear mixed-effect models were used. Two-crop rotations were associated with greater STP values compared to a single-crop. The inclusion of cover crops was associated with greater Min-C and WEOC compared to no cover crops. No-tillage showed more acidic pH than conventional tillage. The remaining soil health indicators tested did not change in response to the management practices assessed. There were no statistically significant differences in observed soil tests between tile-drained and undrained treatments. Overall results suggest that cover crops can play an important role in building soil health in soybean-based cropping systems. Our open-access dataset provides a valuable resource for future research and meta-studies, ultimately contributing to the development of more effective management strategies for promoting more sustainable soybean cropping systems.
 "
   
-issues <- "
-	Verify raw unit of TN (multiplied by 10000 for ppm/mg per kg, which assumes % rather than g/kg or fraction).
-	on_farm is TRUE across 21 long-term US trials; verify which sites are research stations.
-"
-
 notes <- "
-	Crop, yield, and planting_date are not reported in this soil-health dataset.
-
-	Not processed: drainage treatment column (r2$drainage) is commented out.
+	readme sheet confirms TN is in % (0.041-0.532% -> 410-5,320 mg/kg), TOC and TC in %, OM-LOI in %, POX-C in mg C/kg, ACE-N in g/kg, STP and STK in ppm.
+	Added soil_SOM (OM-LOI) and soil_POXC (POX-C); high soil_P (up to 233.5 mg/kg) kept as reported.
+	on_farm set to NA across these 21 multi-state long-term trials (mostly university research stations).
+	Crop, yield, planting_date, harvest_date, fertilizer rates, and irrigated are not reported in this soil-health dataset.
+	Not processed: drainage treatment column (r2$drainage), WAS, Min-C, and WEOC.
 "
 
   uri <- "doi:10.5061/dryad.v9s4mw787"
@@ -40,9 +37,7 @@ notes <- "
 	
 
 	f1 <- ff[basename(ff) == "SeveroSilvaEtal_EGEE_Dryad.xlsx"]
-	f2 <- ff[basename(ff) == "README.md"]
 
-	r1 <- carobiner::read.excel(f1, sheet="readme")
 	r2 <- carobiner::read.excel(f1, sheet="meta")
 	
 	### process
@@ -54,25 +49,25 @@ notes <- "
 	  date = as.character(r2$year_stablished),
 	  crop_rotation = tolower(r2$rotation_crop),
 	  land_prep_method = tolower(r2$tillage_factor),
-	  treatment = paste(r2$meta_mgm,r2$cover_crop_species, sep = "-"),
-	  #drainage = r2$drainage,
+	  treatment = paste(r2$meta_mgm, r2$cover_crop_species, sep = "-"),
 	  cover_crop_used = grepl("yes", r2$cover_crop),
 	  cover_crop = tolower(r2$cover_crop_species), 
-	  OM_used = !grepl("no",r2$manure),
+	  OM_used = !grepl("no", r2$manure),
 	  fertilizer_used = grepl("yes", r2$fertilizer),
 	  soil_type = r2$soil_order,
 	  soil_texture = trimws(r2$texture_class),
 	  soil_pH = r2$pH,
+	  soil_SOM = r2$`OM-LOI`,
 	  soil_P = r2$STP,
 	  soil_K = r2$STK,
 	  soil_SOC = r2$TOC,
 	  soil_C_total = r2$TC,
-	  soil_N_total = r2$TN*10000, ## ppm
+	  soil_N_total = r2$TN * 10000, # % -> mg/kg (confirmed by readme sheet)
+	  soil_POXC = r2$`POX-C`,
 	  soil_protein = r2$`ACE-N`,
 	  
-	  on_farm = TRUE, 
-	  is_survey = FALSE, 
-	  irrigated = NA
+	  on_farm = NA, 
+	  is_survey = FALSE
 	)
 
 	###Fixing Crop rotation 
@@ -91,7 +86,7 @@ notes <- "
 	P <- gsub("corn-soybean-wheat", "maize;soybean;wheat", P)
 	P <- gsub("corn-wheat-Soybean", "maize;wheat;soybean", P)
 	P <- gsub("rotated soybean-corn", "soybean;maize", P)
-	P <- gsub("1st yr wheat-double crop soybean after cotton-peanut-corn rotations", "wheat;soybean;soybean;cotton;peanut;maize", P)
+	P <- gsub("1st yr wheat-double crop soybean after cotton-peanut-corn rotations", "wheat;soybean;soybean;cotton;groundnut;maize", P)
 	P <- gsub("soybean-wheat-corn", "soybean;wheat;maize", P)
 	P <- gsub("soybean-wheat", "soybean;wheat", P)
 	P <- gsub("1st year of corn after 5 yr of soybean", "maize;soybean;soybean;soybean;soybean;soybean", P)
@@ -157,13 +152,9 @@ notes <- "
   )
   
   d <- merge(d, geo, by = "location", all.x = TRUE)
-  
-  d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
-  
-  ### 
   d <- unique(d)
   
-	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
+	carobiner::write_files(path, meta, d, notes=notes)
 }
 
 
