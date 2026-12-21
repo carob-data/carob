@@ -1,9 +1,14 @@
 # R script for "carob"
-
+# license: GPL (>=3)
 
 carob_script <- function(path) {
 
 "A field study was framed in rice crop under conservation agriculture (CA) based rice-wheat system at experimental farm of Borlaug Institute for South Asia (BISA)-CIMMYT, Ladhowal, Punjab, India during kharif 2019. In the present study, nine treatments were imposed out of which four are CA-based treatments (ZT-N0, ZT-N50, ZT-N75 and ZT-N100), four are CA coupled with subsurface drip fertigation (CA+) based treatments (SSD-N0,SSD-N50, SSD-N75 and SSD-N100) and puddled transplanted rice (PTR) treatment as farmer’s practice. The findings of the study showed that PTR treatment out yielded in terms of yield attributing characters and biological yield than other treatments. CA+ treatment (SSD-N100) resulted higher biological yield (2.8%) than CA-based treatments (ZT-N100). SSD-N100 dominated ZT-N100 and PTR treatment in terms of plant N content (both grain and straw), total N uptake and N harvest index. PTR treatment resulted 22-33% higher ANUE than ZT-N100 and SSD-N100 treatments. (2020-12-01)"
+
+notes <- "
+	Trial was conducted at the BISA-CIMMYT Ladhowal experimental farm (on_farm = FALSE).
+	Yield moisture, yield_isfresh, and harvest_date are not reported in the dataset.
+"
 
 	uri <- "hdl:11529/10548773"
 	group <- "agronomy"
@@ -23,9 +28,7 @@ carob_script <- function(path) {
 	)
 	
 	f <- ff[basename(ff) == "CIMMYT Data.xlsx"]
-  h <- carobiner::read.excel(f, sheet= "IJAS-Rana")[1,]
-
-  r <- carobiner::read.excel(f, sheet= "IJAS-Rana", skip=1 )
+	r <- carobiner::read.excel(f, sheet= "IJAS-Rana", skip=1)
  
     rr <- r[-1,]
     r1 <- rr[, c(1, which(r[1,] == "R1"))]
@@ -65,7 +68,7 @@ carob_script <- function(path) {
 	d$Zn_fertilizer <- 25 / 2.74
 	
 	d$land_prep_method <- "none"
-	d$land_prep_method[grep("PTR", d$treatment)] <- "puddling"
+	d$land_prep_method[grep("PTR", d$treatment)] <- "puddled"
 
 	d$irrigation_method <- "continuous flooding"
 	d$irrigation_method[grep("SSD", d$treatment)] <- "subsurface drip"
@@ -91,12 +94,9 @@ carob_script <- function(path) {
 	d$yield_part  <-  "grain"
 	d$trial_id <- "1"
 		
-	d$on_farm <- TRUE
+	d$on_farm <- FALSE
 	d$irrigated <- TRUE
 
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
-
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }
 

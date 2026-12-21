@@ -1,4 +1,5 @@
 # R script for "carob"
+# license: GPL (>=3)
 
 carob_script <- function(path) {
 
@@ -15,7 +16,7 @@ carob_script <- function(path) {
 		project = "IRRI LTCCE",
 		data_type = "experiment",
 		response_vars = "yield",
-		treatment_vars = "season;variety_code;N_fertilizer",
+		treatment_vars = "variety_code;N_fertilizer",
 		carob_contributor = "Robert Hijmans",
 		carob_effort = NA,
 		carob_date = "2024-07-13"

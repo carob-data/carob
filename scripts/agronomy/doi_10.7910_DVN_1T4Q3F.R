@@ -13,6 +13,11 @@ issues <- "
 	Urea rate after groundnut (50 kg/ha) is applied to all rows because raw data do not identify any maize-maize plots (which received 100 kg/ha).
 "
 
+notes <- "
+	All plots are maize following groundnut (crop_rotation constant); treatment_vars is set to treatment (previous groundnut variety/seed source/row density) and variety_code.
+	Yield moisture and yield_isfresh are not reported in the dataset.
+"
+
 	uri <- "doi:10.7910/DVN/1T4Q3F"
 	group <- "agronomy"
 	ff <- carobiner::get_data(uri, path, group)
@@ -22,7 +27,7 @@ issues <- "
 		publication= NA,
 		project=NA,
 		data_type= "experiment",
-		treatment_vars = "crop_rotation;variety_code",
+		treatment_vars = "treatment;variety_code",
 		response_vars="yield",
 		carob_contributor= "Shumirai Manzvera",
 		carob_effort = NA,
@@ -98,13 +103,10 @@ issues <- "
 	d$N_fertilizer <- 0.23*200 + 23
 	d$P_fertilizer <- 0.1*200*0.437
 	d$K_fertilizer <- 0.05*200/1.2051
-	d$S_fertilizer <- 0.06*200
-	d$Zn_fertilizer <- 0.01*200
-	
-	d$yield_isfresh <- as.numeric(NA) #needs to be checked
-	d$yield_moisture <- as.numeric(NA) #needs to be checked
+	d$S_fertilizer <- 0.06 * 200
+	d$Zn_fertilizer <- 0.01 * 200
 
-	carobiner::write_files(meta, d, path=path, issues=issues)
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }
 
 
