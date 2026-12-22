@@ -88,7 +88,7 @@ notes <- "
 		yield = as.numeric(r4$`Lint Yield (kg/ha)`)
 	)
 
-	d$crop <- "cotton"
+	d$crop <- "cotton lint"
 	d$yield_part <- "lint"
 	d$yield_isfresh <- NA
 	d$country <- "United States"

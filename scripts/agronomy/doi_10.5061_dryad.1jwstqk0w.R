@@ -126,6 +126,8 @@ notes <- "
 	
   d <- carobiner::bindr(d1, d2)
 	d$crop <- gsub("peanut", "groundnut", d$crop)
+	# data dictionary: cotton_kgha is lint yield
+	d$crop[d$crop == "cotton"] <- "cotton lint"
 
 	
 	## process soil SOC data 

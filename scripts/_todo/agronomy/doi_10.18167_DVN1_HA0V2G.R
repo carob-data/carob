@@ -10,14 +10,12 @@
 # leaf_number: number of leaves per plant
 
 ## NEW VALUES
-# crop: Arachis pintoi (perennial peanut cover crop)
 # crop: Canavalia gladiata (sword bean cover crop)
 # crop: Centrosema pascuorum (centurion cover crop)
 # crop: Lens nigricans (wild lentil cover crop)
 # crop: Lotus corniculatus (bird's-foot trefoil cover crop)
 # crop: Macrotyloma axillare (perennial horsegram cover crop)
 # crop: Neonotonia wightii (perennial soybean cover crop)
-# crop: Pueraria phaseoloides (tropical kudzu cover crop)
 
 
 carob_script <- function(path) {

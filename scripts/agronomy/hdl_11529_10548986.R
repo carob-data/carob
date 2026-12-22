@@ -100,8 +100,9 @@ notes <- "
 		SEED = "seed",
 		BLOSSOM = "flowers"
 	)
-	d2$yield_part <- unname(yp_map[d2$product])
-	d2$yield_part[d2$crop == "fodder oats"] <- "aboveground biomass"
+	## not reliable e.g. garlic is fruit and grain, common bean the first four
+	#d2$yield_part <- unname(yp_map[d2$product])
+	#d2$yield_part[d2$crop == "fodder oats"] <- "aboveground biomass"
 
 	d2$crop <- gsub("\\+|,", ";", d2$crop)
 	d2$crop <- gsub("mix . \\(|)", "", d2$crop)

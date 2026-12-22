@@ -23,8 +23,7 @@
 # soil_NH4_7d, soil_NO3_7d: after 7-day anaerobic incubation (ug/g dry soil).
 # soil_N_mineralization: potentially mineralizable N (ug/g dry soil per day).
 # dmy_husk, dmy_cob, dmy_ear: maize husk, cob, and whole-ear dry matter (kg/ha).
-# stem_N, stem_K, husk_N, cob_N, straw_N: tissue nutrients (mg/g).
-# Missing crop terms in terminag values_crop.csv: centrosema, gamba grass, pinto peanut, tropical kudzu.
+# husk_N, cob_N, straw_N: tissue nutrients (mg/g).
 
 carob_script <- function(path) {
 

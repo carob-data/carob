@@ -66,7 +66,7 @@ notes <- "
 		x <- gsub("Broad and field beans", "faba bean", x)
 		x <- gsub("Spring wheat", "wheat", x)
 		x <- gsub("Oats", "oats", x)
-		x <- gsub("Silage maize", "maize", x)
+		x <- gsub("Silage maize", "silage maize", x)
 		x
 	}
 
