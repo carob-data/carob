@@ -1,9 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-
-
 carob_script <- function(path) {
 
 "
@@ -12,337 +9,268 @@ Nature+ Quantitative Baseline Household & Worker Survey, Kenya
 In 2023, the Nature Positive Solutions (Nature+) baseline survey was conducted in Kenya, focusing on the Counties of Kisumu, Vihiga, and Kajiado. The study aimed to describe the socio-economic conditions and agricultural systems in these areas, providing a baseline assessment to inform ongoing Nature+ interventions. The survey covered 1,502 smallholder farmer households (752 treated and 750 control) across 25 villages. Data collection employed a two-stage sampling technique and assessed various variables, including socio-economic characteristics, agricultural practices, land use, nutrition, and adoption of Nature+ practices. This data will support the evaluation of Nature+'s impacts on inclusion, poverty reduction, food security, livelihoods, and environmental sustainability. Additionally, the survey included interviews with 1056 workers, covering socio-demographic characteristics, contract types, forced labor, harassment, workplace health and safety, wages, and overtime. All monetary variables are expressed in Kenyan Shilling (KSH).
 "
 
+issues <- "
+	Some crop records have very small reported crop areas (<0.005 ha) paired with large harvests, producing extreme per-ha rates.
+"
+
+notes <- "
+	Only household cover, head roster, parcel, and crop production modules (main, minor, and 12-month) are processed.
+	Sublocation coordinates were assigned from external georeferencing (geo_from_source = FALSE).
+	General pesticide applications (mixing insecticides, fungicides, nematicides, and herbicides) are mapped to biocide_* variables.
+	One future interview_date (2030-07-28 for hhid 32320258, tablet clock error in 2023 survey) was set to NA.
+	Not processed: _CONVFAC_*.dta, B_selfemployment.dta, C1-C3 parcel labor modules, E_pollination.dta, F1-F2 livestock, G_NPS.dta, H-U socio-economic modules, and Worker/ files.
+"
+
 	uri <- "doi:10.7910/DVN/QFQURF"
 	group <- "survey"
-	ff  <- carobiner::get_data(uri, path, group)
+	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 		data_organization = "IFPRI;KVC",
-		authors = "",
 		publication = NA,
-		project = NA,
+		project = "Nature+",
 		carob_date = "2026-03-11",
 		carob_effort = NA,
-		design = "unitOfAnalysis",
+		design = NA,
 		data_type = "survey",
 		treatment_vars = "none",
-		response_vars = "none", 
+		response_vars = "none",
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 70,	
-		notes = "We only process file with useful information for Carob"
+		carob_completion = 70
 	)
-	
 
-	#f1 <- ff[basename(ff) == "Data"]
-	#r1 <- carobiner::read.dta(paste(f1, "_CONVFAC_area.dta", sep = "/"))
-	#r2 <- carobiner::read.dta(paste(f1, "_CONVFAC_crop.dta", sep = "/")) 
+	f1 <- ff[basename(ff) == "_Cover.dta"]
+	f2 <- ff[basename(ff) == "A_hhroster_employment.dta"]
+	f3 <- ff[basename(ff) == "C_parcelid.dta"]
+	f4 <- ff[basename(ff) == "D1_crop_main.dta"]
+	f5 <- ff[basename(ff) == "D2_crop_minor.dta"]
+	f6 <- ff[basename(ff) == "D3_crop_12m.dta"]
 
-	r3 <- carobiner::read.dta(ff[basename(ff) == "_Cover.dta"]) 
-	r4 <- carobiner::read.dta(ff[basename(ff) == "A_hhroster_employment.dta"]) 
-	r5 <- carobiner::read.dta(ff[basename(ff) == "C_parcelid.dta"]) 
-	r6 <- carobiner::read.dta(ff[basename(ff) == "D1_crop_main.dta"]) 
-	r7 <- carobiner::read.dta(ff[basename(ff) == "D2_crop_minor.dta"]) 
-	r8 <- carobiner::read.dta(ff[basename(ff) == "D3_crop_12m.dta"]) 
-	r9 <- carobiner::read.dta(ff[basename(ff) == "F2_livestockprod.dta"]) 
-	r10 <- carobiner::read.dta(ff[basename(ff) == "G_NPS.dta"]) 
+	r1 <- carobiner::read.dta(f1)
+	r2 <- carobiner::read.dta(f2)
+	r3 <- carobiner::read.dta(f3)
+	r4 <- carobiner::read.dta(f4)
+	r5 <- carobiner::read.dta(f5)
+	r6 <- carobiner::read.dta(f6)
 
+	# Helper to join multiple non-NA product columns with ";"
+	paste_non_na <- function(df, cols) {
+		cols <- intersect(cols, names(df))
+		if (length(cols) == 0) return(rep(NA_character_, nrow(df)))
+		apply(df[, cols, drop = FALSE], 1, function(x) {
+			x <- trimws(as.character(x))
+			x <- unique(x[!is.na(x) & nzchar(x)])
+			if (length(x) == 0) NA_character_ else paste(x, collapse = ";")
+		})
+	}
 
-
-	#### process
-
+	# Household cover
 	d1 <- data.frame(
-	  hhid = as.character(r3$hhid),
-	  adm1 = r3$county,
-	  location = r3$sublocation
+		hhid = as.character(r1$hhid),
+		adm1 = as.character(r1$county),
+		location = as.character(r1$sublocation),
+		hh_size = as.numeric(r1$hhsize),
+		interview_date = substr(as.character(r1$surdate), 1, 10),
+		survey_year = 2023L
 	)
+	d1$interview_date[!is.na(d1$interview_date) & d1$interview_date > "2024-01-01"] <- NA_character_
 
-	###########
+	# Household head demographics from roster (1 row per household)
+	r2_head <- r2[toupper(trimws(as.character(r2$relation_head))) == "HEAD", ]
+	r2_head <- r2_head[!duplicated(r2_head$hhid), ]
 	d2 <- data.frame(
-	  hhid = as.character(r4$hhid),
-	  farmer_gender = r4$sex,
-	  age = r4$age,
-	  education = tolower(r4$education),
-	  weeding_done = grepl("yes", r4$manual_weeding),
-	  weeding_method = ifelse(grepl("yes", r4$manual_weeding), "manual", "none"),
-	  irrigated = grepl("yes", r4$bucket_irrigation)
-	  #irrigation_method = ifelse(grepl("yes", r4$bucket_irrigation), "bucket", "none")
-	   
+		hhid = as.character(r2_head$hhid),
+		sex = tolower(trimws(as.character(r2_head$sex))),
+		is_head = TRUE,
+		age = as.numeric(r2_head$age),
+		education = tolower(trimws(as.character(r2_head$education))),
+		weeding_done = grepl("yes", as.character(r2_head$manual_weeding), ignore.case = TRUE),
+		weeding_method = ifelse(grepl("yes", as.character(r2_head$manual_weeding), ignore.case = TRUE), "manual", "none"),
+		irrigated = grepl("yes", as.character(r2_head$bucket_irrigation), ignore.case = TRUE)
 	)
+	d2$age[!is.na(d2$age) & d2$age < 12] <- NA_real_
 
-	### merge d1 and d2
-
-	d <- merge(d1, d2, by= intersect(names(d1), names(d2)), all = TRUE)
-
-	######
-
+	# Parcel area and household total cropland (ha)
 	d3 <- data.frame(
-	  hhid = as.character(r5$hhid),
-	  field_id = as.character(r5$parcelid),
-	  field_size = as.numeric(r5$areaha),
-	  # EGB:
-	  # # Could be added to terminag/variables/variables_survey.csv? Maybe time in minutes?
-	  # field_distance = as.character(r5$timeto_parcel),
-	  plot_id = as.character(r5$parcelid)
-	  #soil_erosion = r5$soil_erosion
+		hhid = as.character(r3$hhid),
+		field_id = as.character(r3$parcelid),
+		parcel_area = as.numeric(r3$areaha)
 	)
-	### merge d and d3
-	
-	# # EGB:
-	# # # Maybe time in minutes?
-	# d3$field_distance[grep("Adjacent", d3$field_distance)] <- 0
-	# d3$field_distance[grep("Less than 10 minutes", d3$field_distance)] <- 10
-	# d3$field_distance[grep("10-30 minutes", d3$field_distance)] <- 20
-	# d3$field_distance[grep("30-60 minutes", d3$field_distance)] <- 45
-	# d3$field_distance[grep("More than 1 hour", d3$field_distance)] <- 60
+	cl_tot <- aggregate(parcel_area ~ hhid, data = d3, FUN = function(x) if (all(is.na(x))) NA_real_ else sum(x, na.rm = TRUE), na.action = na.pass)
+	names(cl_tot)[2] <- "cropland"
 
-	d3 <- merge(d3, aggregate(areaha ~ hhid, data = r5, FUN = sum, na.rm = TRUE), by = "hhid")
-	colnames(d3) <- c("hhid", "field_id", "field_size", "plot_id", "cropland_total")
-	
+	# Extract crop-season table (cropareaha is already in hectares per codebook)
+	extract_season <- function(r, sname, var_col, stype_col, of_use_col, of_col, harv_col) {
+		s_pur <- as.numeric(r$seed_pur_kg)
+		s_free <- as.numeric(r$seed_free_kg)
+		seed_kg <- ifelse(is.na(s_pur) & is.na(s_free), NA_real_, rowSums(cbind(s_pur, s_free), na.rm = TRUE))
+		data.frame(
+			hhid = as.character(r$hhid),
+			field_id = as.character(r$parcelid),
+			season = sname,
+			crop = tolower(trimws(as.character(r$cropid))),
+			variety_code = as.character(r$varietyid),
+			variety = as.character(r[[var_col]]),
+			intercropped = if ("intercrop" %in% names(r)) grepl("intercrop", as.character(r$intercrop), ignore.case = TRUE) else NA,
+			field_size = as.numeric(r$cropareaha),
+			variety_type = tolower(trimws(as.character(r[[stype_col]]))),
+			seed_kg = seed_kg,
+			seed_val = as.numeric(r$seed_value),
+			OM_used = grepl("yes", as.character(r[[of_use_col]]), ignore.case = TRUE),
+			OM_type = as.character(r[[of_col]]),
+			OM_kg = as.numeric(r$orgfert_kg),
+			OM_val = as.numeric(r$organicfert_value),
+			fertilizer_used = grepl("yes", as.character(r$inorganicfert_use), ignore.case = TRUE),
+			fertilizer_type = paste_non_na(r, c("inorganic_fert1", "inorganic_fert2", "inorganic_fert3", "inorganic_fert4")),
+			fert_kg = as.numeric(r$inorgfert_kg),
+			fert_val = as.numeric(r$inorganic_value),
+			biocide_used = grepl("yes", as.character(r$pesticide_use), ignore.case = TRUE),
+			biocide_product = paste_non_na(r, c("pesticide1", "pesticide2", "pesticide3", "pesticide4")),
+			biocide_val = as.numeric(r$pesticide_value),
+			herbicide_used = grepl("yes", as.character(r$herbicide_use), ignore.case = TRUE),
+			herbicide_product = paste_non_na(r, c("herbicide1", "herbicide2")),
+			herb_kg = if ("herb_kg" %in% names(r)) as.numeric(r$herb_kg) else NA_real_,
+			herb_val = if ("herbicide_value" %in% names(r)) as.numeric(r$herbicide_value) else NA_real_,
+			harv_kg = as.numeric(r[[harv_col]]),
+			sold_kg = as.numeric(r$harvest_sold_kg),
+			crop_price = as.numeric(r$unitprice_kg)
+		)
+	}
 
-	d <- merge(d, d3[!duplicated(d3$hhid),], by=intersect(names(d), names(d3)), all.x = TRUE)
+	d4 <- extract_season(r4, "main", "crop_variety", "seedtype", "organicfert_use", "organic_fertilizer", "harvest_kgs")
+	d5 <- extract_season(r5, "minor", "crop_variety_minor", "seedtype_minor", "organicfert_use_minor", "organic_fertilizer_minor", "harvest_kgs_minor")
+	d6 <- extract_season(r6, "12 months", "crop_variety_12m", "seedtype_12m", "organicfert_use_12m", "organic_fertilizer_12m", "harvest_kgs_12m")
 
+	d <- rbind(d4, d5, d6)
+	d <- merge(d, d1, by = "hhid", all.x = TRUE)
+	d <- merge(d, d2, by = "hhid", all.x = TRUE)
+	d <- merge(d, cl_tot, by = "hhid", all.x = TRUE)
 
-	d4 <- data.frame(
-		hhid = as.character(r6$hhid),
-		plot_id = as.character(r6$parcelid),
-		crop = tolower(r6$cropid),
-		variety_code = as.character(r6$varietyid),
-		variety = r6$crop_variety,
-		intercrops = r6$intercrop,
-		plot_area = r6$cropareaha,
-		cropland_used = r6$cropareaha,
-		variety_type = r6$seedtype,
-		#seed_source = trimws(r6$seed_source),
-		seed_rate = rowSums(r6[, c("seed_pur_kg", "seed_free_kg")], na.rm = TRUE),
-		seed_price = r6$seed_value,
-		OM_used = grepl("yes", r6$organicfert_use),
-		OM_type = r6$organic_fertilizer,
-		OM_amount = r6$orgfert_kg,
-		OM_price = r6$organicfert_value,
-		fertilizer_used = grepl("yes", r6$inorganicfert_use),
-		fertilizer_type = paste(r6$inorganic_fert1, r6$inorganic_fert2, r6$inorganic_fert3, sep = ";"),
-		fertilizer_amount = r6$inorgfert_kg,
-		fertilizer_price = r6$inorganic_value,
-		insecticide_used = grepl("yes", r6$pesticide_use),
-		insecticide_product = paste(r6$pesticide1, r6$pesticide2,r6$pesticide3,r6$pesticide4, sep = ";"),
-		insecticide_amount = r6$pest_kg,
-		insecticide_price = r6$pesticide_value,
-		herbicide_used = grepl("yes", r6$herbicide_use),
-		herbicide_product = paste(r6$herbicide1,r6$herbicide2, sep = ";"),
-		herbicide_amount = r6$herb_kg,
-		herbicide_price = r6$herbicide_value,
-		#r6$herbicide_trend,
-		yield = r6$harvest_kgs,
-		#r6$produce_value,
-		yield_marketable = r6$harvest_sold_kg,
-		crop_price = r6$unitprice_kg,
-		#yield_lost = r6$lost_harvest,
-		record_id = as.numeric(1:nrow(r6))
-	)
-
-
-	## merge d and d4
-	d <- merge(d, d4, by= intersect(names(d), names(d4)), all = TRUE)
-	d <- d[!duplicated(d$record_id),]
-	d$record_id <- NULL
-	###
-	d5 <- data.frame(
-		hhid = as.character(r7$hhid),
-		plot_id = as.character(r7$parcelid),
-		crop = tolower(r7$cropid),
-		variety_code = as.character(r7$varietyid),
-		variety = r7$crop_variety_minor,
-		plot_area = r7$cropareaha,
-		variety_type = r7$seedtype_minor,
-		#seed_source = trimws(r7$seed_source_minor),
-		seed_rate = rowSums(r7[, c("seed_pur_kg", "seed_free_kg")], na.rm = TRUE),
-		seed_price = r7$seed_value,
-		OM_used = grepl("yes", r7$organicfert_use_minor),
-		OM_type =  r7$organic_fertilizer_minor,
-		OM_amount = r7$orgfert_kg,
-		OM_price = r7$organicfert_value,
-		fertilizer_used = grepl("yes", r7$inorganicfert_use),
-		fertilizer_type = paste(r7$inorganic_fert1, r7$inorganic_fert2, r7$inorganic_fert3,r7$inorganic_fert4, sep = ";"),
-		fertilizer_amount = r7$inorgfert_kg,
-		fertilizer_price = r7$inorganic_value,
-		insecticide_used = grepl("yes", r7$pesticide_use),
-		insecticide_price = r7$pesticide_value,
-		insecticide_product = paste(r7$pesticide1, r7$pesticide2,r7$pesticide3,r7$pesticide4, sep = ";"),
-		insecticide_amount = r7$pest_kg,
-		herbicide_used = grepl("yes", r7$herbicide_use),
-		herbicide_price = r7$herbicide_value,
-		herbicide_product = r7$herbicide1,
-		herbicide_amount = r7$herb_kg,
-		yield = r7$harvest_kgs_minor,
-		yield_marketable = r7$harvest_sold_kg,
-		crop_price = r7$unitprice_kg
-	)
-
-### merge d and d5
-
-	d <- merge(d, d5, by= intersect(names(d), names(d5)), all = TRUE)
-
-	### 
-	d6 <- data.frame(
-		hhid = as.character(r8$hhid),
-		plot_id = as.character(r8$parcelid),
-		crop = tolower(r8$cropid),
-		variety_code = as.character(r8$varietyid),
-		variety = r8$crop_variety_12m,
-		plot_area = r8$cropareaha,
-		variety_type = r8$seedtype_12m,
-		#seed_source = trimws(r8$seed_source_12m),
-		seed_rate = rowSums(r8[, c("seed_pur_kg", "seed_free_kg")], na.rm = TRUE),
-		seed_price = r8$seed_value,
-		OM_used = grepl("yes", r8$organicfert_use_12m),
-		OM_type =  r8$organic_fertilizer_12m,
-		OM_amount = r8$orgfert_kg,
-		OM_price = r8$organicfert_value,
-		fertilizer_used = grepl("yes", r8$inorganicfert_use),
-		fertilizer_type = r8$inorganic_fert1,
-		fertilizer_amount = r8$inorgfert_kg,
-		fertilizer_price = r8$inorganic_value,
-		insecticide_used = grepl("yes", r8$pesticide_use),
-		insecticide_price = r8$pesticide_value,
-		insecticide_product = r8$pesticide1,
-		insecticide_amount = r8$pest_kg,
-		herbicide_used = grepl("yes", r8$herbicide_use),
-		yield = r8$harvest_kgs_12m,
-		yield_marketable = r8$harvest_sold_kg,
-		crop_price = r8$unitprice_kg
-	)
-
-	d <- merge(d, d6, by= intersect(names(d), names(d6)), all = TRUE)
-
-	### Adding Long and lat coordinate 
+	# Sublocation coordinates (geo_from_source = FALSE)
 	geo <- data.frame(
 		location = c("Vigulu", "Emanda", "Ebunangwe", "Awach", "Emmaloba", "Upper Kadiang'a", "Jimo West", "Mambai", "Agoro East", "Olwalo", "Masana", "Mwitubwi", "Entonet", "Enkariak Ronkena", "Kimana", "Ilmedoti", "Loolopon", "Wanondi", "Olchorro", "Itumbu", "Essunza", "Jimo East", "Imisigiyo"),
-		longitude = c(34.647, 34.7138, 34.663, 34.973, 34.5494, 34.8835, 34.894, 34.7845,  35.0352, 34.91789, 34.7075, 34.5740, 37.2939, 37.4799, 37.536, 37.49673, 37.52705, 34.6838, 35.99598, 37.6325, 34.6012, 35.00870, 36.7889),
+		longitude = c(34.647, 34.7138, 34.663, 34.973, 34.5494, 34.8835, 34.894, 34.7845, 35.0352, 34.91789, 34.7075, 34.5740, 37.2939, 37.4799, 37.536, 37.49673, 37.52705, 34.6838, 35.99598, 37.6325, 34.6012, 35.00870, 36.7889),
 		latitude = c(0.0160, 0.0336, 0.1029, -0.26731, -0.00232, -0.3382, -0.3228, 0.09409, -0.293, -0.32915, -0.000543, 0.01542, -2.5289, -2.9098, -2.7978, -2.5112, -2.93335, 0.1127, -0.8323, -1.5143, 0.07216, -0.3066, -1.2807)
 	)
+	d <- merge(d, geo, by = "location", all.x = TRUE)
+	d <- d[!is.na(d$location), ]
 
-	d <- merge(d, geo, by= "location", all = TRUE)
+	# Compute per-ha rates and unit prices (field_size is already in ha)
+	d$field_size[!is.na(d$field_size) & d$field_size <= 0] <- NA_real_
+	ok_a <- !is.na(d$field_size)
+	d$yield <- ifelse(ok_a & !is.na(d$harv_kg), d$harv_kg / d$field_size, NA_real_)
+	d$yield_marketable <- ifelse(ok_a & !is.na(d$sold_kg), d$sold_kg / d$field_size, NA_real_)
+	d$crop_amount_sold <- d$sold_kg
+	d$seed_price <- ifelse(!is.na(d$seed_val) & !is.na(d$seed_kg) & d$seed_kg > 0, d$seed_val / d$seed_kg, NA_real_)
+	d$seed_rate <- ifelse(ok_a & !is.na(d$seed_kg), d$seed_kg / d$field_size, NA_real_)
+	d$fertilizer_price <- ifelse(!is.na(d$fert_val) & !is.na(d$fert_kg) & d$fert_kg > 0, d$fert_val / d$fert_kg, NA_real_)
+	d$fertilizer_amount <- ifelse(ok_a & !is.na(d$fert_kg), d$fert_kg / d$field_size, NA_real_)
+	d$OM_price <- ifelse(!is.na(d$OM_val) & !is.na(d$OM_kg) & d$OM_kg > 0, d$OM_val / d$OM_kg, NA_real_)
+	d$OM_amount <- ifelse(ok_a & !is.na(d$OM_kg), d$OM_kg / d$field_size, NA_real_)
+	d$biocide_cost <- ifelse(ok_a & !is.na(d$biocide_val), d$biocide_val / d$field_size, NA_real_)
+	d$herbicide_price <- ifelse(!is.na(d$herb_val) & !is.na(d$herb_kg) & d$herb_kg > 0, d$herb_val / d$herb_kg, NA_real_)
+	d$herbicide_amount <- ifelse(ok_a & !is.na(d$herb_kg), d$herb_kg / d$field_size, NA_real_)
 
-	
-	d$yield <- d$yield/(d$plot_area*0.4047) ## kg/ha
-	d$yield_marketable <- d$yield_marketable/(d$plot_area*0.4047)
-	d$seed_price <- d$seed_price/d$seed_rate ## KES/kg
-	d$seed_rate <- d$seed_rate/(d$plot_area*0.4047) #kg/ha
-	d$fertilizer_price <- as.character(d$fertilizer_price/d$fertilizer_amount)
-	d$fertilizer_amount <- d$fertilizer_amount/d$plot_area ## kg/ha
-	d$OM_price <- d$OM_price/d$OM_amount 
-	d$OM_amount <- d$OM_amount/(d$plot_area *0.4047)
-	d$herbicide_price <- d$herbicide_price/d$herbicide_amount
-	d$herbicide_amount <- d$herbicide_amount/(d$plot_area*0.4047)
-	d$insecticide_price <- d$insecticide_price/d$insecticide_amount
-	d$insecticide_amount <- d$insecticide_amount/(d$plot_area*0.4047)
-	d$plot_area <- d$plot_area*4046.86  # m2
-	### Fixing crop names 
+	# Remove working columns
+	d$harv_kg <- d$sold_kg <- d$seed_kg <- d$seed_val <- d$fert_kg <- d$fert_val <- NULL
+	d$OM_kg <- d$OM_val <- d$biocide_val <- d$herb_kg <- d$herb_val <- NULL
 
-	P <- carobiner::fix_name(d$crop)
-	P <- gsub("banana \\(ripe\\)|banana \\(cooking\\)|plantain", "banana", P)
-	P <- gsub("groundnut/peanut", "groundnut", P)
-	P <- gsub("^bean$|french beans|bambara bean", "common bean", P)
-	P <- gsub("indigenous vegetables", "vegetable", P)
-	P <- gsub("sweet potato", "sweetpotato", P)
-	P <- gsub("cowpea leaves", "cowpea", P)
-	P <- gsub("lime/lemon", "lemon", P)
-	P <- gsub("beetroots", "beetroot", P)
-	P <- gsub("pepper \\(bell\\)", "pepper", P)
-	P <- gsub("brinjals \\(biringanya\\)", "eggplant", P)
-	P <- gsub("butter nuts", "squash", P)
-	P <- gsub("capsicum \\(hoho\\)", "bell pepper", P)
-	P <- gsub("arrow roots", "unknown", P)
-	P <- gsub("cocoyam", "taro", P)
-	P <- gsub("commercial grass/pasture", "pasture", P)
-	P <- gsub("corriander", "unknown", P)
-	P <- gsub("custard apple \\(matomoko\\)", "apple", P)
-	P <- gsub("dolicos \\(njahi\\)", "lablab", P)
-	P <- gsub("green grams", "mung bean", P)
-	P <- gsub("guavas", "guava", P)
-	P <- gsub("irish potato", "potato", P)
-	P <- gsub("jack fruit", "jackfruit", P)
-	P <- gsub("macademia", "macadamia nut", P)
-	P <- gsub("maize fodder|maize green", "maize", P)
-	P <- gsub("mangoes", "mango", P)
-	P <- gsub("nappier grass", "napier grass", P)
-	P <- gsub("orange/tangerine", "orange", P)
-	P <- gsub("other perennial crops|other pulses|other tree crops", "unknown", P)
-	P <- gsub("^nuts$", "groundnut", P)
-	P <- gsub("pawpaw/papaya", "pawpaw", P)
-	P <- gsub("pearl millet \\(mawele\\)", "pearl millet", P)
-	P <- gsub("peas green", "pea", P)
-	P <- gsub("pigeon pea \\(mbaazi\\)", "pigeon pea", P)
-	P <- gsub("pumpkin leaves", "pumpkin", P)
-	P <- gsub("sesame seeds", "sesame", P)
-	P <- gsub("sorghum/guinea corn", "sorghum", P)
-	P <- gsub("tomatoes|tree tomato", "tomato", P)
-	P <- gsub("unknown, nuts", "groundnut", P)
-	d$crop <- P
+	# Standardize crop names
+	d$crop <- carobiner::replace_values(d$crop,
+		c("banana (ripe)", "banana (cooking)", "groundnut/peanut", "bean", "french beans",
+		  "bambara bean", "indigenous vegetables", "sweet potato", "cowpea leaves",
+		  "lime/lemon", "beetroots", "pepper (bell)", "brinjals (biringanya)",
+		  "butter nuts", "capsicum (hoho)", "arrow roots", "cocoyam",
+		  "commercial grass/pasture", "corriander", "custard apple (matomoko)",
+		  "dolicos (njahi)", "green grams", "guavas", "irish potato", "jack fruit",
+		  "macademia", "maize fodder", "maize green", "mangoes", "nappier grass",
+		  "orange/tangerine", "other perennial crops", "other pulses", "other pulses, nuts", "other tree crops",
+		  "nuts", "pawpaw/papaya", "pearl millet (mawele)", "peas green",
+		  "pigeon pea (mbaazi)", "pumpkin leaves", "sesame seeds",
+		  "sorghum/guinea corn", "tomatoes", "tree tomato", "unknown, nuts"),
+		c("banana", "banana", "groundnut", "common bean", "common bean",
+		  "bambara groundnut", "vegetable", "sweetpotato", "cowpea",
+		  "lemon", "beetroot", "bell pepper", "eggplant",
+		  "squash", "bell pepper", "taro", "taro",
+		  "pasture", "coriander", "cherimoya",
+		  "lablab", "mung bean", "guava", "potato", "jackfruit",
+		  "macadamia nut", "forage maize", "maize", "mango", "napier grass",
+		  "orange", "unknown", "pulse", "pulse", "unknown",
+		  "groundnut", "papaya", "pearl millet", "pea",
+		  "pigeon pea", "pumpkin", "sesame",
+		  "sorghum", "tomato", "tomato", "groundnut"),
+		must_have = FALSE
+	)
 
-	### Fixing fertilizer type 
-	P <- carobiner::fix_name(d$fertilizer_type)
-	P <- gsub("NA;|;NA", NA, P)
-	P <- gsub("Foliar feeds", "foliar", P)
-	P <- gsub("D.compound", "D-compound", P)
-	P <- gsub("S.compound", "S-compound", P)
-	P <- gsub("Super D", "DSP", P)
-	P <- gsub("Yara and other blended brands", "unknown", P)
-	P <- gsub("Urea", "urea", P)
-	d$fertilizer_type <- P
+	# Standardize fertilizer_type tokens
+	d$fertilizer_type <- sapply(d$fertilizer_type, function(s) {
+		if (is.na(s)) return(NA_character_)
+		toks <- trimws(unlist(strsplit(s, ";")))
+		toks <- carobiner::replace_values(toks,
+			c("Urea", "SA", "D.compound", "S.compound", "Super D", "Lime",
+			  "Foliar feeds", "Yara and other blended brands"),
+			c("urea", "DAS", "D-compound", "S-compound", "DSP", "lime",
+			  "foliar", "unknown"),
+			must_have = FALSE
+		)
+		paste(unique(toks), collapse = ";")
+	}, USE.NAMES = FALSE)
 
-	d$OM_type <- ifelse(grepl("Animal", d$OM_type), "animal dung", "unknown")
+	# Standardize OM_type
+	d$OM_type <- carobiner::replace_values(trimws(d$OM_type),
+		c("Animal waste", "Plant waste", "Peat", "A combination"),
+		c("animal dung", "crop residue", "peat/muck", "unknown"),
+		must_have = FALSE
+	)
 
-	### Fixing herbicide product 
+	# Standardize herbicide active ingredients
+	d$herbicide_product <- sapply(d$herbicide_product, function(s) {
+		if (is.na(s)) return(NA_character_)
+		toks <- trimws(unlist(strsplit(s, ";")))
+		toks <- carobiner::replace_values(toks,
+			c("Kausha 480SL", "ROUNDUP TURBO SL 450", "Roundup Pro", "Roundup (18% conc)",
+			  "GUARDIAN MAX", "Vanguish", "Confront", "ATLANTIS MAX OD 37.5",
+			  "Maguguma", "Topsite", "Kamex", "weedar 64", "Plateau", "Maize pro",
+			  "SENCOR SC 480", "ARSENAL", "Envy 2,4-D", "Escort"),
+			c("glyphosate", "glyphosate", "glyphosate", "glyphosate",
+			  "acetochlor", "dicamba", "triclopyr choline", "mesosulfuron-methyl;iodosulfuron-methyl-sodium",
+			  "atrazine", "diuron;imazapyr", "diuron", "2,4-D", "imazapic", "atrazine;s-metolachlor",
+			  "metribuzin", "imazapyr", "2,4-D", "metsulfuron"),
+			must_have = FALSE
+		)
+		toks <- unique(unlist(strsplit(toks, ";")))
+		paste(toks, collapse = ";")
+	}, USE.NAMES = FALSE)
 
-	P <- carobiner::fix_name(d$herbicide_product)
-	P <- gsub("NA;|;NA", "", P)
-	P <- gsub("Kausha 480SL", "glyphosate", P)
-	P <- gsub("GUARDIAN MAX", "", P)
-	P <- gsub("ROUNDUP TURBO SL 450|Roundup Pro", "glyphosate", P)
-	P <- gsub("Vanguish", "dicamba", P)
-	P <- gsub("Confront", "triclopyr choline", P)
-	P <- gsub("ATLANTIS MAX OD 37.5", "mesosulfuron-methyl;iodosulfuron-methyl-sodium", P)
-	P <- gsub("Maguguma", "atrazine", P)
-	P <- gsub("Topsite", "diuron;imazapyr", P)
-	P <- gsub("Roundup \\(18% conc\\)", "glyphosate", P)
-	P <- gsub("Kamex", "diuron", P)
-	P <- gsub("weedar 64", "2,4-D", P)
-	P <- gsub("Plateau", "imazapic", P)
-	P <- gsub("Maize pro", "atrazine;s-metolachlor", P)
-	P <- gsub("SENCOR SC 480", "metribuzin", P)
-	P <- gsub("ARSENAL", "imazapyr", P)
-	P <- gsub("Envy 2,4-D", "2,4-D", P)
-	P <- gsub("Escort", "metsulfuron", P)
-	P[P==""| P=="NA"] <- NA
-	d$herbicide_product <- trimws(P)
-	
-	P <- carobiner::fix_name(d$insecticide_product)
-	P <- gsub("NA;|;NA", "", P)
-	P[P=="NA"] <- NA
-	d$insecticide_product <- tolower(P)
-
+	# Clean biocide_product ("Don’t know" -> "unknown")
+	d$biocide_product <- sapply(d$biocide_product, function(s) {
+		if (is.na(s)) return(NA_character_)
+		toks <- trimws(tolower(unlist(strsplit(s, ";"))))
+		toks[grepl("don.?t know", toks)] <- "unknown"
+		paste(unique(toks), collapse = "; ")
+	}, USE.NAMES = FALSE)
 
 	d$country <- "Kenya"
-	d$currency = "KES"
-	d$on_farm <- FALSE
+	d$currency <- "KES"
+	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 	d$geo_from_source <- FALSE
+	d$trial_id <- paste(d$hhid, d$field_id, gsub(" ", "_", d$season), sep = "-")
+	d$season <- NULL
+
 	d$yield_part <- "none"
-	d$yield_moisture <- as.numeric(NA)
+	d$yield_part[d$crop %in% c("maize", "sorghum", "pearl millet", "finger millet", "rice", "wheat", "barley")] <- "grain"
+	d$yield_part[d$crop %in% c("common bean", "cowpea", "groundnut", "bambara groundnut", "mung bean", "pigeon pea", "lablab", "pea", "soybean", "sesame", "sunflower", "cotton", "coffee", "macadamia nut", "coriander", "pulse")] <- "seed"
+	d$yield_part[d$crop %in% c("cassava", "sweetpotato", "beetroot", "carrot", "taro")] <- "roots"
+	d$yield_part[d$crop %in% c("potato", "yam")] <- "tubers"
+	d$yield_part[d$crop %in% c("onion", "garlic")] <- "bulbs"
+	d$yield_part[d$crop %in% c("cabbage", "kale", "spinach", "tea", "amaranth", "managu")] <- "leaves"
+	d$yield_part[d$crop %in% c("avocado", "banana", "plantain", "bell pepper", "chili pepper", "cherimoya", "eggplant", "guava", "jackfruit", "lemon", "mango", "okra", "orange", "papaya", "passion fruit", "pumpkin", "squash", "tomato", "watermelon")] <- "fruit"
+	d$yield_part[d$crop == "sugarcane"] <- "stems"
+	d$yield_part[d$crop %in% c("pasture", "napier grass", "forage maize")] <- "aboveground biomass"
 	d$yield_isfresh <- TRUE
-	d$planting_date <- as.character(NA) 
-	d$trial_id <- paste(d$location, d$hhid, d$intercrops, sep="-")
-	d$intercrops <- NULL
-	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
 
-	### drop rows with missing  value in adm1 and location, 
-	d <- d[!is.na(d$location),]
-
-	### drop the duplicate records
 	d <- unique(d)
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }
-
-

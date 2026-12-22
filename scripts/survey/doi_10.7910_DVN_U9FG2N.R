@@ -105,7 +105,7 @@ The Feed the Future Innovation Lab on Small-Scale Irrigation (FTF-ILSSI) is a co
 		"amaranthus" = "amaranth", "mchicha" = "amaranth",
 		"sweet potato (orange)" = "sweetpotato", "sweet potato leaves" = "sweetpotato",
 		"sugar cane" = "sugarcane", "chick pea" = "chickpea",
-		"cassava leaves" = "cassava", "pumpkin leaves" = "pumpkin",
+		"pumpkin leaves" = "pumpkin",
 		"green vegetables" = "vegetable"
 	)
 	map_crop <- function(x) {
@@ -348,7 +348,7 @@ The Feed the Future Innovation Lab on Small-Scale Irrigation (FTF-ILSSI) is a co
 		lifting = low(txt(r5$e6_)),
 		freq = num(r5$e7a_),
 		per = txt(r5$e7b_),
-		irrigation_fulfullment = low(txt(r5$e8_)),
+		irrigation_fulfillment = low(txt(r5$e8_)),
 		dur = num(r5$e9a_),
 		dunit = txt(r5$e9b_),
 		waterlogging = txt(r5$e10_) == "Yes"
@@ -382,10 +382,10 @@ The Feed the Future Innovation Lab on Small-Scale Irrigation (FTF-ILSSI) is a co
 	g$irrigation_duration[i] <- g$dur[i] / 60
 	g$irrigation_duration[which(g$irrigation_duration <= 0 | g$irrigation_duration > 24)] <- NA
 
-	g$irrigation_fulfullment[which(!g$irrigated | g$irrigation_fulfullment %in% c("", "na"))] <- NA
+	g$irrigation_fulfillment[which(!g$irrigated | g$irrigation_fulfillment %in% c("", "na"))] <- NA
 
 	g <- g[, c(keys, "irrigated", "irrigation_source", "irrigation_method", "irrigation_lifting",
-		"irrigation_number", "irrigation_interval", "irrigation_duration", "irrigation_fulfullment",
+		"irrigation_number", "irrigation_interval", "irrigation_duration", "irrigation_fulfillment",
 		"waterlogging", "well_type")]
 	d <- merge(d, g, by = keys, all.x = TRUE)
 
@@ -492,7 +492,7 @@ The Feed the Future Innovation Lab on Small-Scale Irrigation (FTF-ILSSI) is a co
 		tomato = "fruit", watermelon = "fruit", okra = "fruit", eggplant = "fruit",
 		"african eggplant" = "fruit", "chili pepper" = "fruit", banana = "fruit",
 		mango = "fruit", orange = "fruit", coconut = "fruit", pumpkin = "fruit", cucumber = "fruit",
-		cassava = "roots", sweetpotato = "roots", potato = "tubers", sugarcane = "stems", onion = "bulbs",
+		cassava = "roots", "cassava leaves" = "leaves", sweetpotato = "roots", potato = "tubers", sugarcane = "stems", onion = "bulbs",
 		cabbage = "leaves", amaranth = "leaves", "chinese spinach" = "leaves", vegetable = "leaves"
 	)
 	d$yield_part <- unname(parts[d$crop])

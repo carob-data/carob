@@ -35,9 +35,9 @@ Survey at multiple locations in Tanzania  (680 to 2100 m)  to establish baseline
 
 	f1 <- ff[basename(ff) == "TZ_TAMASA_APS_2017_MZ_Biomass_Yield_MetaData.xlsx"]
 
-	r1 <- carobiner::read.excel(f1, sheet="Medadata")
-	r2 <- carobiner::read.excel(f1, sheet="Protocol")
-	r3 <- carobiner::read.excel(f1, sheet="Variables")
+	#r1 <- carobiner::read.excel(f1, sheet="Medadata")
+	#r2 <- carobiner::read.excel(f1, sheet="Protocol")
+	#r3 <- carobiner::read.excel(f1, sheet="Variables")
 	r4 <- carobiner::read.excel(f1, sheet="Corrected-Raw-Data", na = c("n/a", "`"))
 
 
@@ -45,12 +45,16 @@ Survey at multiple locations in Tanzania  (680 to 2100 m)  to establish baseline
 		country = r4$Country,
 		location_id = r4$District,
 		hhid = r4$HHID,
-		trial_id = paste(r4$`Farmer Name`, r4$QID, sep = "-"),
+		trial_id = paste(r4$`HHID`, r4$QID, sep = "-"),
 		latitude = r4$Latitude,
 		longitude = r4$Longitude,
+		# needs to be replaced with actual names
+		adm1 = r4$Region,
+		adm2 = r4$District,
+		adm3 = r4$Ward,		
 		elevation = r4$Altitude,
 		farmland = r4$`Area by Farmer_est`,
-		crop_cut = grepl("Yes",r4$Cropcut_present),
+		crop_cut = grepl("Yes", r4$Cropcut_present),
 		yield_moisture = r4$`MC (%)`,
 		dmy_total = r4$`Biomass dry weight (kg/ha)`,
 		planting_date = as.character(NA), 
