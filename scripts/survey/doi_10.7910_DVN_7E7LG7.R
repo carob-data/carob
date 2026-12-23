@@ -1,37 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# ILSSI Ghana baseline household survey (IFPRI, 2015): 810 households in 14 villages of Garu-Tempane, Kassena-Nankana East and Nabdam (Upper East) and Savelugu (Northern) districts. Crop data refer to the 2014 rainy season and the following dry season.
-# One record per household x plot x season x crop, from 019_C_cropproduction_v2.dta. Rows without a crop were dropped. Plot numbers are unique within a household (they run across parcels).
-# field_size is the plot size from the land module (018). Yield and all per-ha inputs, costs and labour use the area planted to the crop (019), which can be smaller than the plot.
-# Inputs, seed and costs (020) and irrigation (021) are recorded per plot x season and were joined to the crop records. Soil type and land tenure (018) are per plot.
-# Family labour (026) is person-days per plot x season x crop. Hired labour (027) is only recorded per household and season: farm_labour_hired is the household total over both seasons.
-# Crop sales (024) are per household x season x crop. crop_price is the reported price per sale unit converted to currency/kg; crop_amount_sold is only given when the household grew the crop on one plot in that season.
-# Most harvests (91%) are in kg. Tins, litres, bushels and bags without a stated weight were converted with the proposed factors in "conversion to kg" (see ISSUES).
-# "Ammonia" (020, 1st fertilizer) is taken to be sulphate of ammonia (DAS, 21% N), as the name is used in northern Ghana. NPK grade is not reported, so N, P and K are NA when NPK was used. Nutrient contents used: urea 46% N; DAP 18% N and 20.1% P; DAS 21% N.
-# "cowdung" written as a fertilizer type was recorded as OM_used.
-# Fertilizer and manure amounts and costs are per plot in the source and were divided by the area planted.
-# Irrigation: frequency per day, week or month was converted to the interval between irrigations in days.
-# Crop names: "frafra potato" is Plectranthus rotundifolius; "late millet" is pearl millet, "guinea corn" is sorghum, "aleefu" is amaranth, "ayoyo" is jute mallow, "garden eggs" is african eggplant, "mellon seed" is melon (egusi).
-
-# Village coordinates are not in the source; see ISSUES.
-
-## ISSUES
-# 1. Coordinates: Bihinaayili, Zanlerigu and Kugri were found with carobiner::geocode (Nominatim). The other villages were not found and have the coordinates of the district capital (Garu, Navrongo). Nambako has no district. These need to be checked.
-# 2. Harvests and sales in tins, litres, bushels (36.37 L) and "bags" without a weight were converted with proposed factors by crop (bulk density and bag weight in the script). Basins, bowls, pans, crates, baskets, bunches and pieces were not converted; yield is NA for these.
-# 3. Cotton yield is seed cotton; yield_part is set to "lint" for lack of a better term.
-# 4. Some values are implausible and were not changed: very high yields for small areas, and fertilizer amounts above 1000 kg/ha.
-# 5. Irrigation durations above 24 hours were set to NA.
-# 6. Eleven dry-season rows have irrigation_interval < 0.25 days (0.011-0.083, from e7a = 12-90 per Day and 85 per Week, likely season totals entered as daily/weekly frequencies); left intact (out of bounds) for the author to decide whether to set to NA.
-
-## NEW VARIABLES
-# None (irrigation_interval, irrigation_duration, waterlogging, and well_type are now in terminag).
-
-## NOT PROCESSED
-# Soil fertility, slope, erosion, distance, tractor use, land value and decision maker (018). Groundwater depth (021) is only a class (<7, 8-50, >50 m).
-# Pumps (022, 023). Crop residue, feed, seed, gift and own-consumption amounts (024). Hired labour by activity, exchange labour and wages (027).
-# Household-level modules that do not fit the plot x crop records: roster (017), livestock (029, 030), soil conservation (028), loans, income, social programmes and expenditure (031-037), shocks (038), food consumption, diet diversity and food security (039-042), water, sanitation and health (043-050), networks (051, 052), anthropometry (053, 054), WEAI (055-064), and the community survey (003-014).
+## NEW VALUES
+# fertilizer_type: chemico, Yara (commercial fertilizer brands in Ghana with unstated grade)
 
 carob_script <- function(path) {
 
@@ -41,6 +12,19 @@ Ghana Feed the Future Innovation Lab for Small-Scale Irrigation (ILSSI) Baseline
 The Feed the Future Innovation Lab on Small-Scale Irrigation (FTF-ILSSI) is a cooperative agreement funded by USAID under the Feed the Future program to undertake research aimed at increasing food production, improving nutrition, accelerating economic development, and contributing to the protection of the environment. The project pursues these objectives by identifying, testing, and demonstrating technological options in small-scale irrigation and irrigated fodder, supported by a continual dialogue approach with stakeholders and capacity development toward sustained use of research approaches and evidence.
 
 Collaborators on this project include Texas A&M University, the International Water Management Institute (IWMI), the International Food Policy Research Institute (IFPRI), the International Livestock Research Institute (ILRI), North Carolina A&T State University (NCAT), and Texas A&M AgriLife Research (TAMUS). As part of this project, IFPRI is undertaking a study of irrigating and non-irrigating households in Ethiopia, Tanzania, and Ghana to investigate the connections between irrigation, gender, nutrition, and health. The survey explores these linkages through an in-depth household questionnaire with questions on agricultural production, nutrition and health, a WEAI module, and a community questionnaire. This work is part of the CGIAR Research Program on Water, Land, and Ecosystems (WLE).
+"
+
+issues <- "
+	Only Bihinaayili, Zanlerigu, and Kugri were geocoded; other villages use district capital centroids and Nambako lacks coordinates.
+	Harvests and sales in tins, litres, bushels, and bags use proposed bulk-density/bag weights; basins, bowls, pans, crates, baskets, bunches, and pieces are left NA.
+	Some small plots have implausibly high yields or fertilizer amounts (>1000 kg/ha), and 11 dry-season rows have irrigation_interval < 0.25 days; kept as reported.
+	NPK, Yara, and chemico grades are unstated so N/P/K are NA on those plots.
+"
+
+notes <- "
+	ILSSI Ghana baseline survey (2015; 2014 rainy and dry seasons): one row per household x plot x season x crop joined with land, input, irrigation, labour, and sales modules.
+	'Ammonia' is mapped to ammonium sulfate (DAS, 21% N); 'cowdung' entered as fertilizer is recorded under OM_used; irrigation durations > 24 h are set to NA.
+	NOT PROCESSED: soil fertility/slope/erosion/distance/tractor/value (018), groundwater depth classes (021), pumps (022-023), residue/consumption (024), hired labour by activity (027), household/livestock/WEAI/community modules (003-017, 028-064).
 "
 
 	uri <- "doi:10.7910/DVN/7E7LG7"
@@ -323,7 +307,7 @@ Collaborators on this project include Texas A&M University, the International Wa
 		irrigation_lifting = low(txt(r5$e6)),
 		freq = num(r5$e7a),
 		per = txt(r5$e7b),
-		irrigation_fulfullment = low(txt(r5$e8)),
+		irrigation_fulfillment = low(txt(r5$e8)),
 		dur = num(r5$e9a),
 		dunit = txt(r5$e9b),
 		waterlogging = txt(r5$e10) == "Yes"
@@ -358,11 +342,11 @@ Collaborators on this project include Texas A&M University, the International Wa
 	g$irrigation_duration[i] <- g$dur[i] / 60
 	g$irrigation_duration[which(g$irrigation_duration <= 0 | g$irrigation_duration > 24)] <- NA
 
-	g$irrigation_fulfullment[which(!g$irrigated | g$irrigation_fulfullment %in% c("", "na"))] <- NA
+	g$irrigation_fulfillment[which(!g$irrigated | g$irrigation_fulfillment %in% c("", "na"))] <- NA
 	g$waterlogging[which(!g$irrigated)] <- NA
 
 	g <- g[!is.na(g$plot) & !duplicated(g[, keys]), c(keys, "irrigated", "irrigation_source", "irrigation_method", "irrigation_lifting",
-		"irrigation_interval", "irrigation_duration", "irrigation_fulfullment", "waterlogging", "well_type")]
+		"irrigation_interval", "irrigation_duration", "irrigation_fulfillment", "waterlogging", "well_type")]
 	d <- merge(d, g, by = keys, all.x = TRUE)
 
 ### family labour (person-days per plot x season x crop)
@@ -442,7 +426,7 @@ Collaborators on this project include Texas A&M University, the International Wa
 		sesame = "seed", "common bean" = "seed", soybean = "seed", cowpea = "seed", chickpea = "seed",
 		pea = "seed", lentil = "seed", "bambara groundnut" = "seed", melon = "seed", pepper = "seed",
 		"pigeon pea" = "seed", "faba bean" = "seed", oats = "grain",
-		groundnut = "pod", cotton = "lint", kenaf = "stems",
+		groundnut = "pod", cotton = "bolls", kenaf = "stems",
 		tomato = "fruit", okra = "fruit", "chili pepper" = "fruit", "african eggplant" = "fruit",
 		watermelon = "fruit", orange = "fruit", avocado = "fruit", eggplant = "fruit",
 		onion = "bulbs", sweetpotato = "roots", yam = "tubers", potato = "tubers", "frafra potato" = "tubers",
@@ -450,7 +434,6 @@ Collaborators on this project include Texas A&M University, the International Wa
 		amaranth = "leaves", "jute mallow" = "leaves", vegetable = "leaves"
 	)
 	d$yield_part <- unname(parts[d$crop])
-	d$yield_moisture <- as.numeric(NA)
 	d$yield_isfresh <- NA
 
 	d$plot_id <- as.character(d$plot)
@@ -466,5 +449,5 @@ Collaborators on this project include Texas A&M University, the International Wa
 		"hh", "hh_weed", "hh_fert", "sold_kg")
 	d[drop] <- NULL
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

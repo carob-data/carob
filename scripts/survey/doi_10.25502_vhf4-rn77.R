@@ -313,7 +313,7 @@ The project is implemented in five core countries (Ghana, Nigeria, Tanzania, Uga
 	  "Potassium magnesium sulfate (sulfate of potash magnesia)",
 	  "Potassium metaphosphate","S","S-compound","SCU","Selma chalk",
 	  "Sodium molybdate","Sodium nitrate (nitrate of soda)","Solubor","SOP",
-	  "SR_urea","SSP","Sulfuric acid","SuperNitro","Superphosphoric acid",
+	  "SR-urea","SSP","Sulfuric acid","SuperNitro","Superphosphoric acid",
 	  "sympal","TSP","UAN","unknown","urea","Urea (sulfur coated)",
 	  "Urea phosphate","Urea-ammonium phosphate",
 	  "Ureaform (urea + formaldehyde)","Wet-process phosphoric acid",

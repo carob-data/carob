@@ -180,7 +180,7 @@ notes <- "
 	ft <- gsub("MEZLA|MEZLCA|MECLA|ME\\.CLA|MEZCAL", "MEZCLA", ft)
 
 	# Standardize common Spanish/commercial product names to terminag fertilizer_type values
-	ft <- gsub("UREA DE LENTA LIBERACION|UREA RECUBIERTA COLANTA GRADO|UREA ESN", "SR_urea", ft)
+	ft <- gsub("UREA DE LENTA LIBERACION|UREA RECUBIERTA COLANTA GRADO|UREA ESN", "SR-urea", ft)
 	ft <- gsub("UREA 46.00.00|UREA PRILADA|UREA ESTABILIZADA|UREA MINERALIZADA", "urea", ft)
 	ft <- gsub("^UREA$", "urea", ft)
 	ft <- gsub("CLORURO DE ZINC", "ZnCl2", ft)
@@ -227,7 +227,7 @@ notes <- "
 
 	# Map remaining local/proprietary brand names via reported N-P-K content so only valid terminag codes remain
 	valid_ft <- c(
-		"urea", "SR_urea", "DAP", "MAP", "DAS", "SSP", "TSP", "KCl", "SOP", "AN", "CAN", "CN", "KNO",
+		"urea", "SR-urea", "DAP", "MAP", "DAS", "SSP", "TSP", "KCl", "SOP", "AN", "CAN", "CN", "KNO",
 		"NH3", "NH4Cl", "Aqua ammonia", "UAN", "PA", "ATS", "KMgS", "S", "Borax", "H3BO3", "ZnSO4",
 		"FeSO4", "MgSO4", "CuSO4", "Copper sulfate tribasic", "ZnCl2", "CaCl2", "NCaMg",
 		"Ammonium nitrate sulfate", "Ammonium polyphosphate",
