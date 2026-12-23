@@ -1,39 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## Suggested variable: production, total_livestock and livestock value
-
-# What does "yield_is_fresh" mean? I assumed it meant dry/fresh harvest and since its survey, these are likely dry weights
-
-## NOTES
-# - 19 linked .dta files; 607 households across Tanzania, 2016 (TAMASA project)
-# - GPS + admin for all 607 hh from linked dataset hdl:11529/10548230
-#   (this dataset's own GPS is coded 999/missing)
-# - debe = 20-litre tin; crop-specific kg/debe from google search
-# - N/P/K rates for 58 focal plot households only; from published nutrient tables
-# - Suggested variables: production, total_livestock and livestock value
-
-## ISSUES
-## yield outliers & out-of-bounds check warnings
-##  1. Tiny/zero area_ha: plot_index 179 (hh 51), 271 (hh 81), 459 (hh 146), 1369 (hh 495)
-##  2. Normal-sized plots (0.05-0.5 acre) with implausibly large harvest_quantity 
-#         for the crop (possible harvest_unit mismatch, e.g. bag_100_kg recorded where a smaller unit was meant):
-##           plot_index 192 (hh 56, chickpea), 24 (hh 7, groundnut), 440 (hh 139, paddy)
-### "hhid(s) do not match between long and wide records" is expected -
-#       9 households (20, 377, 378, 10003, 10027, 10036, 10045, 10058, 10064)
-#          have livestock records but no recorded crop plots in either season.
-
-## what does r_cmty contain?
-#     42 obs with 218 variables. These are the villages in which different hh is located
-#      details the average prices of different labor and crops at village level; Could be relevant
-#       if explored further and getting average costs per crop/labor_type; needs more effort/thinking
-# - r_cmty not linked
-# - not linked: r_cmty (costs for different labour and crops at village level);
-#        fertavail (55 hh fertilizer unavailability) and groupmemb (social activities)
-
-
 carob_script <- function(path) {
-  
+
 "
 TAMASA Tanzania Agronomy Panel Survey (APS) 2016
 
@@ -44,12 +13,25 @@ labor inputs, livestock, seed sources, and household demographics. Part of the
 BMGF-funded Taking Maize Agronomy to Scale in Africa (TAMASA) project.
 GPS from linked dataset hdl:11529/10548230.
 "
-  
+
+issues <- "
+	Yield outliers occur on tiny plots (e.g. plot_index 179, 271, 459, 1369) and possible bag-unit entry errors (plot_index 24, 192, 440); kept as reported.
+	Local container conversion weights (debe, bunch, bale, 10 L and 5 L buckets) are approximate crop-specific estimates.
+	Focal-plot fertilizer inputs (r_othinp) lack a plot key and are converted to kg/ha using total household cropped area.
+"
+
+notes <- "
+	GPS and administrative units for all 607 households are joined from linked dataset hdl:11529/10548230 because source GPS is redacted (999).
+	Household livestock counts from TZAPS16_hhfp_lstock.dta are stored in the long table (hhid, animal, heads); 29 unspecified 'other' livestock entries are excluded.
+	Nine households with livestock records but no harvested crop plots are retained in the main table so long and wide hhid match.
+	Not processed: TZAPS16_cmty.dta (village-level prices), TZAPS16_hhfp_fertavail.dta (fertilizer availability), TZAPS16_hhfp_groupmemb.dta (social groups).
+"
+
   uri <- "hdl:11529/10548039"
   group <- "survey"
   ff <- carobiner::get_data(uri, path, group)
   ff_gps <- carobiner::get_data("hdl:11529/10548230", path, "survey")
-  
+
   meta <- carobiner::get_metadata(uri, path, group, major=1, minor=5,
       data_organization = "CIMMYT",
       publication = NA,
@@ -58,11 +40,10 @@ GPS from linked dataset hdl:11529/10548230.
       data_type = "survey",
       treatment_vars = "none",
       response_vars = "yield",
-      notes = "NA",
       carob_contributor = "Stella Muthoni",
       carob_date = "2026-07-07",
       carob_completion = 60,
-      carob_effort = 12 #mostly trying to get as much as possible
+      carob_effort = 12
   )
 
 
@@ -82,9 +63,6 @@ GPS from linked dataset hdl:11529/10548230.
   r_seed    <- carobiner::read.dta(ff[basename(ff) == "TZAPS16_hhfp_seed.dta"], FALSE)    #seed_source
   r_weed    <- carobiner::read.dta(ff[basename(ff) == "TZAPS16_hhfp_weed.dta"], FALSE)    #weeding type
   r_main    <- carobiner::read.dta(ff[basename(ff) == "TZAPS16_hhfp.dta"], FALSE) #607 hh
-  r_cmyt    <- carobiner::read.dta(ff[basename(ff) == "TZAPS16_cmty.dta"], FALSE)
-  #r_fertavail <- carobiner::read.dta(ff[basename(ff) == "TZAPS16_hhfp_fertavail.dta"])
-  #r_groupmemb <- carobiner::read.dta(ff[basename(ff) == "TZAPS16_hhfp_groupmemb.dta"])
 
   r_gps <- carobiner::read.excel(ff_gps[basename(ff_gps) == "TAMASA_TZ_APS_HH_2016.xlsx"], sheet="Data")
   
@@ -187,15 +165,14 @@ GPS from linked dataset hdl:11529/10548230.
   d_maincrop$production <- calculate_production(d_maincrop)
   d_maincrop$production[d_maincrop$production < 0 | d_maincrop$crop == "timber"] <- NA
   d_maincrop$yield <- calculate_yield(d_maincrop$production, d_maincrop$plot_area_ha, d_maincrop$crop_area_frac)
-  d_maincrop$plot_area <- d_maincrop$plot_area_ha*10000
+  d_maincrop$field_size <- d_maincrop$plot_area_ha
   d_maincrop$yield_part    <- ifelse(d_maincrop$yield_part == "cereals", "grain",
          ifelse(d_maincrop$yield_part == "roots_tubers", "tubers",
                 ifelse(d_maincrop$yield_part == "legumes_oilseeds", "seed", "fruit")))
-  d_maincrop$yield_moisture <- NA
   d_maincrop$yield_isfresh  <- FALSE
-  
-  
-  # long rains: r_plotscc -> r_plotsc (plotmc_index) -> r_main (hh_index)
+
+
+  # short rains: r_plotscc -> r_plotsc (plotsc_index) -> r_main (hh_index)
   d_shortcrop <- merge(r_plotscc, r_plotsc[r_plotsc$hh_index %in% valid_hh,c("plotsc_index","hh_index", plot_cols)],
                        by="plotsc_index", all.x=TRUE)
   d_shortcrop <- d_shortcrop[, c("hh_index","plotsc_index","plotscc_index","s_cropg","s_crop4","s_crop5","s_crop7","s_crop8", plot_cols)]
@@ -209,20 +186,19 @@ GPS from linked dataset hdl:11529/10548230.
   d_shortcrop$production <- calculate_production(d_shortcrop)
   d_shortcrop$production[d_shortcrop$production < 0 | d_shortcrop$crop == "timber"] <- NA
   d_shortcrop$yield <- calculate_yield(d_shortcrop$production, d_shortcrop$plot_area_ha, d_shortcrop$crop_area_frac)
-  d_shortcrop$plot_area <- d_shortcrop$plot_area_ha*10000
+  d_shortcrop$field_size <- d_shortcrop$plot_area_ha
   d_shortcrop$yield_part    <- ifelse(d_shortcrop$yield_part == "cereals", "grain",
                                ifelse(d_shortcrop$yield_part == "roots_tubers", "tubers",
                                ifelse(d_shortcrop$yield_part == "legumes_oilseeds", "seed", "fruit")))
-  d_shortcrop$yield_moisture <- NA
-  d_shortcrop$yield_isfresh  <- FALSE 
-  
+  d_shortcrop$yield_isfresh  <- FALSE
+
   # combine and keep only terminag-relevant columns
   yield_plot_cols <- c("hh_index","plot_id","season","yield_part", "crop",
-                       "plot_area","production","yield","yield_moisture","yield_isfresh",
+                       "field_size","yield","yield_isfresh",
                        "plot_irrigation","plot_distance_from_home","plot_ownership")
   d_yield_plot <- rbind(d_maincrop[, yield_plot_cols], d_shortcrop[, yield_plot_cols])
   names(d_yield_plot) <- c("hh_index","plot_id","season","yield_part", "crop",
-                           "plot_area","production","yield","yield_moisture","yield_isfresh",
+                           "field_size","yield","yield_isfresh",
                            "irrigated","field_distance","land_ownedby")
   d_yield_plot <- d_yield_plot[!is.na(d_yield_plot$yield), ]
   
@@ -256,13 +232,22 @@ GPS from linked dataset hdl:11529/10548230.
   r_othinp$P_fertilizer <- r_othinp$fert_qty_kg * r_othinp$P_frac
   r_othinp$K_fertilizer <- r_othinp$fert_qty_kg * r_othinp$K_frac
   
+  # Household total farmland (ha) for converting household-level nutrient quantities to kg/ha
+  hh_area <- aggregate(area_ha ~ hh_index, data = r_hh_plot_valid[!is.na(r_hh_plot_valid$area_ha) & r_hh_plot_valid$area_ha > 0, ], FUN = sum)
+  names(hh_area)[2] <- "farmland"
+
   d_fert <- aggregate(cbind(N_fertilizer, P_fertilizer, K_fertilizer) ~ hh_index, data=r_othinp, FUN=sum, na.rm=TRUE)
+  d_fert <- merge(d_fert, hh_area, by = "hh_index", all.x = TRUE)
+  d_fert$N_fertilizer <- ifelse(!is.na(d_fert$farmland) & d_fert$farmland > 0, d_fert$N_fertilizer / d_fert$farmland, NA_real_)
+  d_fert$P_fertilizer <- ifelse(!is.na(d_fert$farmland) & d_fert$farmland > 0, d_fert$P_fertilizer / d_fert$farmland, NA_real_)
+  d_fert$K_fertilizer <- ifelse(!is.na(d_fert$farmland) & d_fert$farmland > 0, d_fert$K_fertilizer / d_fert$farmland, NA_real_)
+  d_fert$farmland <- NULL
   ftype <- aggregate(inptype ~ hh_index, data=r_othinp[r_othinp$inptype %in% npk_content$inptype,], \(x) paste(x, collapse=";"))
   ft <- toupper(ftype$inptype)
-  ft <- gsub("MIJINGU1100", "Minjingu 1100", ft)
+  ft <- gsub("MIJINGU1100", "Phosphate rock", ft)
   ft <- gsub("UREA", "urea", ft)
   ft <- gsub("_AND_", ";", ft)
-  ft <- gsub("SA", "AS", ft)
+  ft <- gsub("SA_21_0_0", "DAS", ft)
   ftype$fertilizer_type <- sapply(strsplit(ft, ";"), \(x) paste(sort(unique(sub("_.*", "", x))), collapse=";"))
   d_fert <- merge(d_fert, ftype[, c("hh_index", "fertilizer_type")], all.x=TRUE)
   
@@ -297,11 +282,8 @@ GPS from linked dataset hdl:11529/10548230.
   d_mroster <- d_mroster[d_mroster$is_head == TRUE & !is.na(d_mroster$is_head), ]
   d_mroster <- d_mroster[, !names(d_mroster) %in% c("hh_relationship", "is_head")]
   
-  #livestock data
+  #livestock data (stored in long table below)
   r_lstock_valid <- r_lstock[r_lstock$hh_index %in% valid_hh, ]
-  d_livestock <- aggregate(cbind(total_livestock = grade_cow_lstock_apr16,
-                                 livestock_value = grade_cow_lstock_curval) ~ hh_index,
-                           data=r_lstock_valid, FUN=sum, na.rm=TRUE)
   
   #farm labour data
   m_flab_cols <- c("m_flab_l_md","m_flab_l_wd","m_flab_l_cd","m_flab_p_md","m_flab_p_wd","m_flab_p_cd",
@@ -411,48 +393,44 @@ GPS from linked dataset hdl:11529/10548230.
   d1 <- merge(d1, d_mroster, by="hh_index", all.x=TRUE)
   d1 <- merge(d1, d_fert, by="hh_index", all.x=TRUE)
   d1 <- merge(d1, d_weed, by="hh_index", all.x=TRUE)
-  d1 <- merge(d1, d_livestock, by="hh_index", all.x=TRUE)
-  
+  d1 <- merge(d1, hh_area, by="hh_index", all.x=TRUE)
+
   d <- merge(d_yield_plot, d_labor_all, by=c("hh_index", "season"), all.x=TRUE)
   d <- merge(d, d_seed, by=c("hh_index","season","crop"), all.x=TRUE)
-  d <- merge(d, d1, by="hh_index", all.x=TRUE)
-  
+  d <- merge(d, d1, by="hh_index", all=TRUE)
+
   ## after final merge - apply crop lookup to catch any from d_seed
-  ## apply crop lookup to d (catches any from d_seed merge)
   i_in <- d$crop %in% names(crop_lookup)
   d$crop[i_in] <- crop_lookup[d$crop[i_in]]
-  
+
   d$previous_crop[is.na(d$previous_crop)] <- "unknown"
   d$land_prep_method[is.na(d$land_prep_method) | trimws(d$land_prep_method) == ""] <- "unknown"
-  
+
   d$location[trimws(d$location) == ""] <- NA
   d$land_prep_method[trimws(d$land_prep_method) == ""] <- NA
   d$previous_crop[trimws(d$previous_crop) == ""] <- "unknown"
   d$country  <- "Tanzania"
   d$currency <- "TZS"
-  d$trial_id <- paste(d$trial_id, d$plot_id, sep="-")
+  d$trial_id <- ifelse(!is.na(d$plot_id), paste(d$trial_id, d$plot_id, sep="-"), d$trial_id)
   d$hhid <- as.character(d$hh_index)
 
   d$hh_index <- NULL
   d$pp_index <- NULL
   d <- unique(d)
-  
+
   ### Create a long table for livestock data
   animal_lookup <- c("local_cow" = "cattle","local_bull" = "cattle","local_calves" = "cattle",
     "improved_cow" = "cattle","improved_bull" = "cattle","improved_calves"= "cattle",
     "sheep"= "sheep","goat_local" = "goat","goat_dairy" = "goat","chicken_indigenous" = "chicken",
-    "chicken_improved" = "chicken","pigs" = "pig","rabbits" = "rabbit","ducks_geese" = "duck;goose",   
-    "other" = "unknown")
+    "chicken_improved" = "chicken","pigs" = "pig","rabbits" = "rabbit","ducks_geese" = "duck;goose")
   ## livestock data — long table
   d_livestock2 <- data.frame(
-    hhid   = as.character(r_lstock_valid $hh_index),
-    animal = animal_lookup[r_lstock_valid $lstock_type],
-    heads  = r_lstock_valid $grade_cow_lstock_apr16
+    hhid   = as.character(r_lstock_valid$hh_index),
+    animal = unname(animal_lookup[r_lstock_valid$lstock_type]),
+    heads  = r_lstock_valid$grade_cow_lstock_apr16
   )
-  d_livestock2 <- d_livestock2[!is.na(d_livestock2$hhid), ]
-  
-  # all scripts must end like this
-  carobiner::write_files(path, meta, d, d_livestock2)
-  #carobiner::write_files(path, meta, d)
+  d_livestock2 <- d_livestock2[!is.na(d_livestock2$hhid) & !is.na(d_livestock2$animal), ]
+
+  carobiner::write_files(path, meta, d, long = d_livestock2, issues = issues, notes = notes)
 }
 

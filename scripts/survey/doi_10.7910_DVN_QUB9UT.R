@@ -1,363 +1,336 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-## Some plot areas are either too high or too low compared to the weight of the crop harvested resulting to a high or low yield value(Kg/ha).
-
 carob_script <- function(path) {
 
 "
 Ghana Africa Research in Sustainable Intensification for the Next Generation (Africa RISING) Baseline Evaluation Survey
 
-As part of the US government's Feed the Future initiative that aims to address global hunger and food security issues in sub-Saharan Africa, the US Agency for International Development is supporting three multi-stakeholder agricultural research projects under Africa Research In Sustainable Intensification for the Next Generation (Africa RISING - AR) program. The overall aim of the program is to transform agricultural systems through sustainable intensification projects in Ghana, Ethiopia, Tanzania, Malawi, Mali, and (potentially) Zambia. In West Africa, IITA works with multi-disciplinary R4D partners in selected communities located in Northern Ghana and Southern Mali. More particularly, in Northern Ghana three regions were chosen for the study: the Northern, Upper-East and Upper-West regions. These areas cover both maize-based and rice-vegetables-based systems and therefore allow to address the production constraints characterizing both realities7. As IFPRI (2012) highlights, the northern regions of Ghana are characterized by small land holdings and low input - low output farming systems, which adversely impact food security. In particular, they are subject to a seasonal cycle of food insecurity of three to seven months for cereals (i.e., maize, millet and sorghum) and four to seven months for legumes (i.e., groundnuts, cowpeas, and soybeans). These crops in the savannahs are often produced in a continuous monoculture, steadily depleting soil natural resources and causing the yields per unit area to fall to very low levels. The poverty profile of Ghana identifies the three northern regions as the poorest and most hunger-stricken areas in the country. Gender inequalities are also apparent in these regions, since women have limited access to resources and therefore limited capacity to generate income on their own.
+As part of the US government's Feed the Future initiative that aims to address global hunger and food security issues in sub-Saharan Africa, the US Agency for International Development is supporting three multi-stakeholder agricultural research projects under Africa Research In Sustainable Intensification for the Next Generation (Africa RISING - AR) program. The overall aim of the program is to transform agricultural systems through sustainable intensification projects in Ghana, Ethiopia, Tanzania, Malawi, Mali, and (potentially) Zambia. In West Africa, IITA works with multi-disciplinary R4D partners in selected communities located in Northern Ghana and Southern Mali. More particularly, in Northern Ghana three regions were chosen for the study: the Northern, Upper-East and Upper-West regions. These areas cover both maize-based and rice-vegetables-based systems and therefore allow to address the production constraints characterizing both realities. As IFPRI (2012) highlights, the northern regions of Ghana are characterized by small land holdings and low input - low output farming systems, which adversely impact food security.
 "
 
+issues <- "
+	Some plots have small reported areas paired with large harvests or fertilizer inputs, producing high per-ha rates; kept as reported.
+	Manure and fertilizer entries recorded in non-weight local units (e.g. donkey carts, bowls, buckets) lack kg conversion factors and are left NA.
+"
+
+notes <- "
+	Only household head demographics, parcel, plot management, crop production, seed, and sales modules are processed.
+	Community and district centroids in Northern, Upper East, and Upper West Ghana were assigned externally (geo_from_source = FALSE).
+	Non-crop land uses (fallow, planted/natural trees, other uses) are excluded from crop rows.
+	Not processed: 001_HHvisit.dta, 002_Interview.dta, 004_Section C-005_Section D, 010_Section G3-011_Section G4, 013_Section I-030_Filter, and 031_Section CA-045_Section CH2 (community modules).
+"
 
 	uri <- "doi:10.7910/DVN/QUB9UT"
 	group <- "survey"
-	ff  <- carobiner::get_data(uri, path, group)
+	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=7,
 		data_organization = "IFPRI",
 		publication = NA,
-		project = NA,
+		project = "Africa RISING",
 		carob_date = "2026-04-04",
 		carob_effort = NA,
-		design = "unitOfAnalysis", 
+		design = NA,
 		data_type = "survey",
 		treatment_vars = "none",
-		response_vars = "none", 
+		response_vars = "none",
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 70,	
-		notes = "We process only files with useful information for carob"
+		carob_completion = 70
 	)
-	
-	
-	f1 <- ff[basename(ff) == "001_HHvisit.dta"]
-	f2 <- ff[basename(ff) == "002_Interview.dta"]
+
 	f3 <- ff[basename(ff) == "003_Section B.dta"]
-	f4 <- ff[basename(ff) == "004_Section C.dta"]
-	f5 <- ff[basename(ff) == "005_Section D.dta"]
 	f6 <- ff[basename(ff) == "006_Section E.dta"]
 	f7 <- ff[basename(ff) == "007_Section F.dta"]
 	f8 <- ff[basename(ff) == "008_Section G1.dta"]
 	f9 <- ff[basename(ff) == "009_Section G2.dta"]
-	f10 <- ff[basename(ff) == "010_Section G3.dta"]
-	f11 <- ff[basename(ff) == "011_Section G4.dta"]
 	f12 <- ff[basename(ff) == "012_Section H.dta"]
-	f13 <- ff[basename(ff) == "013_Section I.dta"]
-	f14 <- ff[basename(ff) == "014_Section J1.dta"]
-	f15 <- ff[basename(ff) == "015_Section J2.dta"]
-	f16 <- ff[basename(ff) == "016_Section K1.dta"]
-	f17 <- ff[basename(ff) == "017_Section K2.dta"]
-	f18 <- ff[basename(ff) == "018_Section L.dta"]
-	f19 <- ff[basename(ff) == "019_Section M.dta"]
-	f20 <- ff[basename(ff) == "020_Section N1.dta"]
-	f21 <- ff[basename(ff) == "021_Section N2.dta"]
-	f22 <- ff[basename(ff) == "022_Section N3.dta"]
-	f23 <- ff[basename(ff) == "023_Section O.dta"]
-	f24 <- ff[basename(ff) == "024_Section P.dta"]
-	f25 <- ff[basename(ff) == "025_Section P_Foodconversions.dta"]
-	f26 <- ff[basename(ff) == "026_Section Q1_month.dta"]
-	f27 <- ff[basename(ff) == "027_Section Q1_week.dta"]
-	f28 <- ff[basename(ff) == "028_Section Q2.dta"]
-	f29 <- ff[basename(ff) == "029_Section R.dta"]
-	f30 <- ff[basename(ff) == "030_Filter.dta"]
-	f31 <- ff[basename(ff) == "031_Section CA.dta"]
-	f32 <- ff[basename(ff) == "032_Section CB.dta"]
-	f33 <- ff[basename(ff) == "033_Section CC.dta"]
-	f34 <- ff[basename(ff) == "034_Section CD1.dta"]
-	f35 <- ff[basename(ff) == "035_Section CD2.dta"]
-	f36 <- ff[basename(ff) == "036_Section CE1.dta"]
-	f37 <- ff[basename(ff) == "037_Section CE2.dta"]
-	f38 <- ff[basename(ff) == "038_Section CE3.dta"]
-	f39 <- ff[basename(ff) == "039_Section CE4.dta"]
-	f40 <- ff[basename(ff) == "040_Section CF.dta"]
-	f41 <- ff[basename(ff) == "041_Section CG1.dta"]
-	f42 <- ff[basename(ff) == "042_Section CG2.dta"]
-	f43 <- ff[basename(ff) == "043_Section CG3.dta"]
-	f44 <- ff[basename(ff) == "044_Section CH1.dta"]
-	f45 <- ff[basename(ff) == "045_Section CH2.dta"]
 
-	r1 <- carobiner::read.dta(f1) 
-	r2 <- carobiner::read.dta(f2) 
-	r3 <- carobiner::read.dta(f3) 
-	#r4 <- carobiner::read.dta(f4) 
-	#r5 <- carobiner::read.dta(f5) 
-	r6 <- carobiner::read.dta(f6) 
-	r7 <- carobiner::read.dta(f7) 
-	r8 <- carobiner::read.dta(f8) 
-	r9 <- carobiner::read.dta(f9) 
-	#r10 <- carobiner::read.dta(f10) 
-	#r11 <- carobiner::read.dta(f11) 
-	r12 <- carobiner::read.dta(f12) 
-	# r13 <- carobiner::read.dta(f13) 
-	# r14 <- carobiner::read.dta(f14) 
-	# r15 <- carobiner::read.dta(f15) 
-	# r16 <- carobiner::read.dta(f16) 
-	# r17 <- carobiner::read.dta(f17) 
-	# r18 <- carobiner::read.dta(f18) 
-	# r19 <- carobiner::read.dta(f19) 
-	# r20 <- carobiner::read.dta(f20) 
-	# r21 <- carobiner::read.dta(f21) 
-	# r22 <- carobiner::read.dta(f22) 
-	# r23 <- carobiner::read.dta(f23) 
-	# r24 <- carobiner::read.dta(f24) 
-	# r25 <- carobiner::read.dta(f25) 
-	# r26 <- carobiner::read.dta(f26) 
-	# r27 <- carobiner::read.dta(f27) 
-	# r28 <- carobiner::read.dta(f28) 
-	# r29 <- carobiner::read.dta(f29) 
-	# r30 <- carobiner::read.dta(f30) 
-	# r31 <- carobiner::read.dta(f31) 
-	# r32 <- carobiner::read.dta(f32) 
-	# r33 <- carobiner::read.dta(f33) 
-	# r34 <- carobiner::read.dta(f34) 
-	# r35 <- carobiner::read.dta(f35)
-	# r36 <- carobiner::read.dta(f36)
-	# r37 <- carobiner::read.dta(f37)
-	# r38 <- carobiner::read.dta(f38)
-	# r39 <- carobiner::read.dta(f39)
-	# r40 <- carobiner::read.dta(f40)
-	# r41 <- carobiner::read.dta(f41)
-	# r42 <- carobiner::read.dta(f42)
-	# r43 <- carobiner::read.dta(f43)
-	# r44 <- carobiner::read.dta(f44)
-	# r45 <- carobiner::read.dta(f45)
+	r3 <- carobiner::read.dta(f3)
+	r6 <- carobiner::read.dta(f6)
+	r7 <- carobiner::read.dta(f7)
+	r8 <- carobiner::read.dta(f8)
+	r9 <- carobiner::read.dta(f9)
+	r12 <- carobiner::read.dta(f12)
 
+	# Helper to convert metric/bag units to kg; unconvertible local units -> NA
+	unit_kg <- function(qty, u) {
+		q <- as.numeric(qty)
+		q[!is.na(q) & q < 0] <- NA_real_
+		u <- tolower(trimws(as.character(u)))
+		w <- ifelse(grepl("^kilogram|^kg$", u), 1,
+			ifelse(grepl("^gram", u), 0.001,
+			ifelse(grepl("120", u), 120,
+			ifelse(grepl("100", u), 100,
+			ifelse(grepl("50", u), 50,
+			ifelse(grepl("25", u), 25,
+			ifelse(grepl("^ton", u), 1000, NA_real_)))))))
+		ifelse(!is.na(q) & !is.na(w), q * w, NA_real_)
+	}
+	clean_crop <- function(x) {
+		x <- tolower(trimws(as.character(x)))
+		x <- carobiner::replace_values(x,
+			c("ayoyo", "bambara nuts", "bean", "garden eggs", "irish potato",
+			  "other cereals", "pigeonpea", "red pepper", "green pepper", "tomatoes",
+			  "sweet potato", "other vegetable", "other pulses, nuts", "other roots, tubers",
+			  "other crops", "bitter leaves", "pasture/grazing"),
+			c("jute mallow", "bambara groundnut", "common bean", "african eggplant", "potato",
+			  "cereal", "pigeon pea", "pepper", "pepper", "tomato",
+			  "sweetpotato", "vegetable", "pulse", "root",
+			  "unknown", "bitter leaf", "pasture"),
+			must_have = FALSE
+		)
+		x[x %in% c("", "fallow", "planted trees", "natural trees", "other uses")] <- NA_character_
+		x
+	}
+	sum_na <- function(x) if (all(is.na(x))) NA_real_ else sum(x, na.rm = TRUE)
 
-	d1 <- data.frame(
-	   hhid = r1$hhid,
-	   adm1 = r1$a1,
-	   adm2 = r1$a2,
-	   location = r1$a3,
-	   treatment = r1$treat
-	   
-	)
-	
+	# Household head demographics and household size (Section B)
+	hh_n <- aggregate(b3 ~ hhid, data = r3, FUN = length)
+	names(hh_n) <- c("hhid", "hh_size")
+	hh_n$hhid <- as.character(hh_n$hhid)
+
+	r3_h <- r3[!is.na(r3$b2) & trimws(as.character(r3$b2)) == "Head", ]
+	r3_h <- r3_h[!duplicated(r3_h$hhid), ]
 	d2 <- data.frame(
-	   hhid = as.character(r3$hhid),
-	   adm1 = r3$a1,
-	   adm2 = r3$a2,
-	   location = r3$a3,
-	   farmer_gender = r3$b3,
-	   age = r3$b4a,
-	   civil_status = r3$b6,
-	   education = trimws(r3$b7),
-	   treatment = r3$treat
+		hhid = as.character(r3_h$hhid),
+		adm1 = trimws(as.character(r3_h$a1)),
+		adm2 = trimws(as.character(r3_h$a2)),
+		location = trimws(as.character(r3_h$a3)),
+		sex = tolower(trimws(as.character(r3_h$b3))),
+		is_head = TRUE,
+		age = as.numeric(r3_h$b4a),
+		civil_status = tolower(trimws(as.character(r3_h$b6))),
+		education = tolower(trimws(as.character(r3_h$b7)))
 	)
-	
+	d2$age[!is.na(d2$age) & d2$age < 12] <- NA_real_
+	d2 <- merge(d2, hh_n, by = "hhid", all = TRUE)
+
+	# Parcel characteristics (Section E; fix inverted irrigated logic and standardize irrigation_source)
+	p_ha <- as.numeric(r6$e3a_HA)
+	p_ha[!is.na(p_ha) & p_ha <= 0] <- NA_real_
+	fl_tot <- aggregate(farmland ~ hhid, data = data.frame(hhid = as.character(r6$hhid), farmland = p_ha), FUN = sum_na, na.action = na.pass)
+
+	e9 <- trimws(as.character(r6$e9))
+	e10 <- trimws(as.character(r6$e10))
+	irrig <- ifelse(is.na(e9) | e9 == "", NA, grepl("irrigation", e9, ignore.case = TRUE))
+	isrc <- carobiner::replace_values(e10,
+		c("Ground water", "Deep well", "Shallow well", "River diversion", "Pond diversion",
+		  "Water harvesting", "Water cans", "Drip irrigation", "Other"),
+		c("groundwater", "groundwater", "groundwater", "river", "pond",
+		  "harvested rainwater", NA_character_, NA_character_, "unknown"),
+		must_have = FALSE
+	)
+	isrc[is.na(isrc) & grepl("Groundwater", e9)] <- "groundwater"
+	isrc[is.na(isrc) & grepl("Surface", e9)] <- "surface water"
+	isrc[is.na(isrc) & !is.na(irrig) & !irrig] <- "none"
+	imeth <- ifelse(e10 == "Drip irrigation", "drip",
+		ifelse(e10 == "Water cans", "manual",
+		ifelse(grepl("Surface", e9), "surface",
+		ifelse(!is.na(irrig) & !irrig, "none",
+		ifelse(!is.na(irrig) & irrig, "unknown", NA_character_)))))
+
 	d3 <- data.frame(
-	   hhid = as.character(r6$hhid),
-	   adm1 = r6$a1,
-	   adm2 = r6$a2,
-	   location = r6$a3,
-	   field_id = as.character(r6$parcid),
-	   farmland = r6$e3a_HA,
-	   irrigated = grepl("Rain", r6$e9),
-	   irrigation_method = ifelse(grepl("Surface", r6$e9), "surface", "unknown"),
-	   irrigation_source = r6$e10,
-	   soil_texture = tolower(gsub("Sand/loam", "sandy loam", r6$e12)),
-	   soil_color = r6$e14,
-	   land_slope = r6$e15,
-	   treatment  = r6$treat
+		hhid = as.character(r6$hhid),
+		field_id = as.character(r6$parcid),
+		irrigated = irrig,
+		irrigation_method = imeth,
+		irrigation_source = isrc,
+		soil_texture = carobiner::replace_values(tolower(trimws(as.character(r6$e12))),
+			c("sand/loam", "other"), c("sandy loam", "unknown"), must_have = FALSE),
+		soil_color = tolower(trimws(as.character(r6$e14))),
+		land_form = tolower(gsub("Gentile", "Gentle", trimws(as.character(r6$e15))))
 	)
-	##### merge d2 and d3
-	
-	d <- merge(d3, d2[!duplicated(d2$hhid),], by= intersect(names(d2), names(d3)), all = TRUE)
-	
+	d3 <- d3[!duplicated(d3[, c("hhid", "field_id")]), ]
+
+	# Plot management, fertilizer, and organic inputs (Section F; do NOT sum f11a qty + f11c value!)
+	f5 <- trimws(as.character(ifelse(is.na(r7$f5a), as.character(r7$f5b), as.character(r7$f5a))))
+	lp_method <- carobiner::replace_values(tolower(f5),
+		c("hand hoe", "tractor, disc plough", "tractor, mouldboard plough",
+		  "animal, disc plough", "animal, mouldboard plough", "zero/minimum tillage",
+		  "ridge tillage", "tied ridge tillage", "planting pits", "ripping",
+		  "strip/zonal tillage", "mixed method", "other"),
+		c("hoeing", "ploughing", "ploughing",
+		  "ploughing", "ploughing", "minimum tillage",
+		  "ridge tillage", "tied ridges", "basins", "ripping",
+		  "strip tillage", "unknown", "unknown"),
+		must_have = FALSE
+	)
+	lp_impl <- ifelse(grepl("disc plough", tolower(f5)), "disc plough",
+		ifelse(grepl("mouldboard plough", tolower(f5)), "mouldboard plough",
+		ifelse(tolower(f5) == "hand hoe", "hoe",
+		ifelse(tolower(f5) == "ripping", "ripper", NA_character_))))
+	lp_trac <- ifelse(grepl("^animal", tolower(f5)), "animal",
+		ifelse(grepl("^tractor", tolower(f5)), "tractor",
+		ifelse(tolower(f5) == "hand hoe", "manual", NA_character_)))
+
+	ft <- carobiner::replace_values(trimws(as.character(r7$f10a)),
+		c("S. Compound", "Urea", "Super D", "A combination", "Other", "SA", "D. Compound", "None"),
+		c("S-compound", "urea", "DSP", "unknown", "unknown", "DAS", "D-compound", "none"),
+		must_have = FALSE
+	)
+	fert_kg <- unit_kg(r7$f11a, r7$f11b)
+	fert_val <- as.numeric(r7$f11c)
+	fert_val[!is.na(fert_val) & fert_val < 0] <- NA_real_
+
+	om1 <- unit_kg(r7$f7a, r7$f7b)
+	om2 <- unit_kg(r7$f13a, r7$f13b)
+	om_kg <- ifelse(is.na(om1) & is.na(om2), NA_real_, rowSums(cbind(om1, om2), na.rm = TRUE))
+	om_v1 <- as.numeric(r7$f8); om_v1[!is.na(om_v1) & om_v1 < 0] <- NA_real_
+	om_v2 <- as.numeric(r7$f13d); om_v2[!is.na(om_v2) & om_v2 < 0] <- NA_real_
+	om_val <- ifelse(is.na(om_v1) & is.na(om_v2), NA_real_, rowSums(cbind(om_v1, om_v2), na.rm = TRUE))
+
+	om_t2 <- carobiner::replace_values(trimws(as.character(r7$f12)),
+		c("None", "Mulch/compost", "Crop residue from this farm", "Crop residue from other farms", "Household waste", "A combination of organic inputs", "Other"),
+		c("none", "compost", "crop residue", "crop residue", "unknown", "unknown", "unknown"),
+		must_have = FALSE
+	)
+	has_man <- !is.na(r7$f7a) & as.numeric(r7$f7a) > 0
+	om_type <- ifelse(has_man & !is.na(om_t2) & om_t2 != "none", paste("farmyard manure", om_t2, sep = ";"),
+		ifelse(has_man, "farmyard manure", om_t2))
+
 	d4 <- data.frame(
-	   hhid = as.character(r7$hhid),
-	   adm1 = r7$a1,
-	   adm2 = r7$a2,
-	   location = r7$a3,
-	   field_id = as.character(r7$parcid),
-	   plot_id = as.character(r7$plotid),
-	   land_prep_method = tolower(ifelse(is.na(r7$f5a), r7$f5b,  r7$f5a)),
-	   OM_amount = ifelse(is.na(r7$f7a), r7$f7b , r7$f7a) ,
-	   OM_price = rowSums(r7[, c("f8", "f13d")], na.rm = TRUE),
-	   fertilizer_type = r7$f10a,
-	   fertilizer_amount = rowSums(r7[, c("f11a", "f11c")], na.rm = TRUE) ,
-	   OM_type = ifelse(!is.na(ifelse(is.na(r7$f7a), r7$f7b , r7$f7a)), paste("manure", r7$f12, sep = ";"), r7$f12) ,
-	   OM_amount1 = as.numeric(ifelse(is.na(r7$f13a), r7$f13b , r7$f13a)),
-	   treatment = r7$treat
-	   
+		hhid = as.character(r7$hhid),
+		field_id = as.character(r7$parcid),
+		plot_id = as.character(r7$plotid),
+		land_prep_method = lp_method,
+		land_prep_implement = lp_impl,
+		land_prep_traction = lp_trac,
+		fertilizer_type = ft,
+		fert_kg = fert_kg,
+		fert_val = fert_val,
+		OM_type = om_type,
+		om_kg = om_kg,
+		om_val = om_val
 	)
-	
-	d4$OM_amount <- rowSums(d4[, c("OM_amount", "OM_amount1")], na.rm = TRUE)
-	d4$OM_amount1 <- NULL
-	#### merge d and d4
-	d <- merge(d, d4, by= intersect(names(d), names(d4)), all = TRUE)
-	
-	#####
+	d4 <- d4[!duplicated(d4[, c("hhid", "field_id", "plot_id")]), ]
+
+	# Crop harvest by plot (Section G1)
+	g1_ha <- as.numeric(r8$g1_4a_HA)
+	g1_ha[!is.na(g1_ha) & g1_ha <= 0] <- NA_real_
+	g1_kg <- as.numeric(r8$g1_6a_KG)
+	g1_kg[!is.na(g1_kg) & g1_kg < 0] <- NA_real_
 	d5 <- data.frame(
-	   hhid = as.character(r8$hhid),
-	   adm1 = r8$a1,
-	   adm2 = r8$a2,
-	   location = r8$a3,
-	   field_id = as.character(r8$parcid),
-	   plot_id = as.character(r8$plotid),
-	   crop = tolower(r8$cropid),
-	   plot_area = r8$g1_4a_HA,
-	   yield = r8$g1_6a_KG,
-	   treatment = r8$treat
+		hhid = as.character(r8$hhid),
+		field_id = as.character(r8$parcid),
+		plot_id = as.character(r8$plotid),
+		crop = clean_crop(r8$cropid),
+		field_size = g1_ha,
+		harv_kg = g1_kg
 	)
-	
-	#### merge d and d5
-	d5 <- d5[d5$yield>0,]
-	gg <- aggregate(. ~ hhid + adm1 +adm2 + location + field_id + plot_id + crop + treatment, d5, function(x) mean(x))
-	d <- merge(d, gg, by= intersect(names(d), names(gg)), all = TRUE)
-	
-	#####
+	d5 <- d5[!is.na(d5$crop), ]
+	d5 <- aggregate(cbind(field_size, harv_kg) ~ hhid + field_id + plot_id + crop, data = d5, FUN = sum_na, na.action = na.pass)
+
+	# Seed rates by plot x crop (Section G2)
+	smat <- cbind(as.numeric(r9$g2_2a_KG), as.numeric(r9$g2_3a_KG), as.numeric(r9$g2_4a_KG), as.numeric(r9$g2_5a_KG))
+	smat[!is.na(smat) & smat < 0] <- NA_real_
+	seed_kg <- ifelse(rowSums(!is.na(smat)) == 0, NA_real_, rowSums(smat, na.rm = TRUE))
 	d6 <- data.frame(
-	   hhid = as.character(r9$hhid),
-	   adm1 = r9$a1,
-	   adm2 = r9$a2,
-	   location = r9$a3,
-	   field_id = as.character(r9$parcid),
-	   plot_id = as.character(r9$plotid),
-	   crop = tolower(r9$cropid),
-	   seed_rate = rowSums(r9[, c("g2_2a_KG", "g2_3a_KG", "g2_4a_KG", "g2_5a_KG")], na.rm = TRUE) ,
-	   treatment = r9$treat
+		hhid = as.character(r9$hhid),
+		field_id = as.character(r9$parcid),
+		plot_id = as.character(r9$plotid),
+		crop = clean_crop(r9$cropid),
+		seed_kg = seed_kg
 	)
-	
-	#### merge d and d6
-	d6[d6=="-99"] <- NA 
-	d6 <- d6[d6$seed_rate>0,]
-	d <- merge(d, d6, by= intersect(names(d), names(d6)), all = TRUE)
-	
-	########
+	d6 <- d6[!is.na(d6$crop), ]
+	d6 <- aggregate(seed_kg ~ hhid + field_id + plot_id + crop, data = d6, FUN = sum_na, na.action = na.pass)
+
+	# Crop sales, residue, and price per kg (Section H; h13_KG is already GHS/kg!)
+	clean_pos <- function(x) { v <- as.numeric(x); v[!is.na(v) & v < 0] <- NA_real_; v }
+	pr_kg <- clean_pos(r12$h13_KG)
+	pr_kg[!is.na(pr_kg) & pr_kg <= 0] <- NA_real_
 	d7 <- data.frame(
-	   hhid = as.character(r12$hhid),
-	   adm1 = r12$a1,
-	   adm2 = r12$a2,
-	   location = r12$a3,
-	   field_id = as.character(r12$parcid),
-	   plot_id = as.character(r12$plotid),
-	   crop = tolower(r12$cropid),
-	   fwy_residue = r12$h5a_KG,
-	   residue_prevcrop = r12$h7a_KG,
-	   yield_marketable = r12$h12a_KG,
-	   crop_price = r12$h13_KG,
-	   treatment = r12$treat
+		hhid = as.character(r12$hhid),
+		field_id = as.character(r12$parcid),
+		plot_id = as.character(r12$plotid),
+		crop = clean_crop(r12$cropid),
+		res_kg = clean_pos(r12$h5a_KG),
+		prev_res_kg = clean_pos(r12$h7a_KG),
+		sold_kg = clean_pos(r12$h12a_KG),
+		crop_price = pr_kg
 	)
-	
-	#### merge d and d7
-	d <- merge(d, d7, by= intersect(names(d), names(d7)), all = TRUE)
-	
-	##### Adding Lon and lat coordinate
-	
+	d7 <- d7[!is.na(d7$crop), ]
+	d7 <- d7[!duplicated(d7[, c("hhid", "field_id", "plot_id", "crop")]), ]
+
+	# Merge all tables onto plot x crop records
+	d <- merge(d5, d4, by = c("hhid", "field_id", "plot_id"), all.x = TRUE)
+	d <- merge(d, d6, by = c("hhid", "field_id", "plot_id", "crop"), all.x = TRUE)
+	d <- merge(d, d7, by = c("hhid", "field_id", "plot_id", "crop"), all.x = TRUE)
+	d <- merge(d, d3, by = c("hhid", "field_id"), all.x = TRUE)
+	d <- merge(d, d2, by = "hhid", all.x = TRUE)
+	d <- merge(d, fl_tot, by = "hhid", all.x = TRUE)
+
+	ok_a <- !is.na(d$field_size) & d$field_size > 0
+	d$yield <- ifelse(ok_a & !is.na(d$harv_kg), d$harv_kg / d$field_size, NA_real_)
+	d$crop_amount_sold <- d$sold_kg
+	d$yield_marketable <- ifelse(ok_a & !is.na(d$sold_kg), d$sold_kg / d$field_size, NA_real_)
+	d$fwy_residue <- ifelse(ok_a & !is.na(d$res_kg), d$res_kg / d$field_size, NA_real_)
+	d$residue_prevcrop <- ifelse(ok_a & !is.na(d$prev_res_kg), d$prev_res_kg / d$field_size, NA_real_)
+	d$seed_rate <- ifelse(ok_a & !is.na(d$seed_kg), d$seed_kg / d$field_size, NA_real_)
+	d$fertilizer_amount <- ifelse(ok_a & !is.na(d$fert_kg), d$fert_kg / d$field_size, NA_real_)
+	d$fertilizer_price <- ifelse(!is.na(d$fert_val) & !is.na(d$fert_kg) & d$fert_kg > 0, d$fert_val / d$fert_kg, NA_real_)
+	d$OM_amount <- ifelse(ok_a & !is.na(d$om_kg), d$om_kg / d$field_size, NA_real_)
+	d$OM_price <- ifelse(!is.na(d$om_val) & !is.na(d$om_kg) & d$om_kg > 0, d$om_val / d$om_kg, NA_real_)
+	d$harv_kg <- d$sold_kg <- d$res_kg <- d$prev_res_kg <- d$seed_kg <- NULL
+	d$fert_kg <- d$fert_val <- d$om_kg <- d$om_val <- NULL
+
+	# Community and district coordinates in Northern, Upper East, and Upper West Ghana (fixing Gia & Shia)
 	geo <- data.frame(
-	   location = c("Nyagli", "Pase", "Tanina", "Goripie", "Fian", "Goli", "Goriyiri", "Gyilli", "Issa", "Naro", "Papu", "Sa Gie", "Tabiase", "Wogu", "Cheyohi No. 2", "Gbanjon", "Tingoli", "Disiga", "Duko", "Gushie", "Jana", "Kadia", "Kukobila", "Nabogu", "Pigu", "Tibali", "Tindan", "Arigu", "Kukua", "Nasia", "Gia", "Nyangua", "Shia"),
-	   longitude = c(-2.4004, -2.711, -2.482, -2.271, -2.467, -2.633, -2.619, -2.631, -2.3347, -2.462, -2.579, -2.35, -2.341, -2.386, -0.984, -1.102, -1.0458, -0.8065, -0.9486, -0.860, -0.806, -0.8567, -0.8062, -0.822, -0.8272, -0.8760, -0.90341, -0.8756, -0.8182, -0.8033, -0.2500, -1.1067, 0.5670),
-	   latitude = c(10.1306, 10.0379, 9.806, 9.973, 10.388, 10.295, 10.325, 10.2013, 10.389, 10.326, 10.235, 10.259, 10.386, 10.425, 9.442, 9.451, 9.334, 10.124, 9.560, 9.808, 9.4781, 9.906, 10.1239, 9.7473, 9.9762, 9.6633, 9.669, 10.576, 10.3048, 10.1608, 5.5404, 10.8806, 6.7938)
+		location = c("Nyagli", "Pase", "Tanina", "Goripie", "Fian", "Goli", "Goriyiri", "Gyilli", "Issa", "Naro",
+			"Papu", "Sa Gie", "Tabiase", "Wogu", "Cheyohi No. 2", "Gbanjon", "Tingoli", "Disiga", "Duko", "Gushie",
+			"Jana", "Kadia", "Kukobila", "Nabogu", "Pigu", "Tibali", "Tindan", "Arigu", "Kukua", "Nasia",
+			"Gia", "Nyangua", "Shia"),
+		longitude = c(-2.4004, -2.7110, -2.4820, -2.2710, -2.4670, -2.6330, -2.6190, -2.6310, -2.3347, -2.4620,
+			-2.5790, -2.3500, -2.3410, -2.3860, -0.9840, -1.1020, -1.0458, -0.8065, -0.9486, -0.8600,
+			-0.8060, -0.8567, -0.8062, -0.8220, -0.8272, -0.8760, -0.9034, -0.8756, -0.8182, -0.8033,
+			-1.1160, -1.1067, -0.7760),
+		latitude = c(10.1306, 10.0379, 9.8060, 9.9730, 10.3880, 10.2950, 10.3250, 10.2013, 10.3890, 10.3260,
+			10.2350, 10.2590, 10.3860, 10.4250, 9.4420, 9.4510, 9.3340, 10.1240, 9.5600, 9.8080,
+			9.4781, 9.9060, 10.1239, 9.7473, 9.9762, 9.6633, 9.6690, 10.5760, 10.3048, 10.1608,
+			10.8800, 10.8806, 10.6760)
 	)
-	
-	d <- merge(d, geo, by= "location", all.x = TRUE)
-	
-	### Fixing
-	
+	d <- merge(d, geo, by = "location", all.x = TRUE)
 	geo1 <- data.frame(
-	   adm2 = c("West Maprusi", "Kassena Nankana East", "Salvelugu", "Wa West", "Tolon/Kumbungu", "Nadowli", "Bongo", "Talensi-Nabdam"),
-	   lon = c(-0.853,  -1.3242, -0.824, -2.6395, -1.066, -2.663, -0.807, -0.7655),
-	   lat = c(10.4143, 10.753, 9.6163, 10.006, 9.4330, 10.3668, 10.909, 10.7039)
+		adm2 = c("West Maprusi", "Kassena Nankana East", "Salvelugu", "Wa West", "Wa East", "Tolon/Kumbungu", "Nadowli", "Bongo", "Talensi-Nabdam"),
+		lon = c(-0.8530, -1.1251, -0.8240, -2.6395, -2.0900, -1.0660, -2.6630, -0.8070, -0.7655),
+		lat = c(10.4143, 10.6659, 9.6163, 10.0060, 10.1662, 9.4330, 10.3668, 10.9090, 10.7039)
 	)
-	
-	d <- merge(d, geo1, by= "adm2", all.x = TRUE)
-	
+	d <- merge(d, geo1, by = "adm2", all.x = TRUE)
 	d$longitude[is.na(d$longitude)] <- d$lon[is.na(d$longitude)]
 	d$latitude[is.na(d$latitude)] <- d$lat[is.na(d$latitude)]
 	d$lat <- d$lon <- NULL
-	
-	
-	
-	
-	d$fertilizer_amount <- d$fertilizer_amount/d$plot_area
-	d$OM_amount <- d$OM_amount/d$plot_area
-	d$crop_price <- ifelse(d$yield_marketable !=0, d$crop_price/d$yield_marketable, d$crop_price) 
-	d$yield <- d$yield/d$plot_area
-	d$yield_marketable <- d$yield_marketable/d$plot_area
-	d$residue_prevcrop <- d$residue_prevcrop/d$plot_area
-	d$fwy_residue <- d$fwy_residue/d$plot_area
-	seed_price <- d$seed_price/d$seed_rate
-	d$seed_rate <- d$seed_rate/d$plot_area
-	d$plot_area <- d$plot_area*10000 # m2
-	
-	
-	#### fixing crop names
-	P <- carobiner::fix_name(d$crop)
-	P <- gsub("ayoyo", "unknown", P)
-	P <- gsub("bambara nuts", "groundnut", P)
-	P <- gsub("^bean$", "common bean", P)
-	P <- gsub("fallow", "none", P)
-	P <- gsub("garden eggs", "eggplant", P)
-	P <- gsub("irish potato", "potato", P)
-	P <- gsub("other cereals", "cereal", P)
-	P <- gsub("pigeonpea", "pigeon pea", P)
-	P <- gsub("planted trees", "unknown", P)
-	P <- gsub("red pepper", "pepper", P)
-	P <- gsub("tomatoes", "tomato", P)
-	P <- gsub("sweet potato", "sweetpotato", P)
-	P <- gsub("other uses|other pulses, nuts|other roots, tubers|other crops", "unknown", P)
-	P <- gsub("other vegetable", "vegetable", P)
-	d$crop <- P 
-	
-	#### fixing land_prep method
-	P <- carobiner::fix_name(d$land_prep_method)
-	P <- gsub("hand hoe", "hoeing", P)
-	P <- gsub("tractor, disc plough", "mechanical puddling;ploughing", P)
-	P <- gsub("zero/minimum tillage", "minimum tillage", P)
-	P <- gsub("animal, disc plough", "manual puddling;ploughing", P)
-	P <- gsub("tractor, mouldboard plough", "mechanical puddling;ploughing", P)
-	P <- gsub("animal, mouldboard plough", "manual puddling;ploughing", P)
-	P <- gsub("mixed method|other", "unknown", P)
-	P <- gsub("tied ridge tillage", "tied ridges", P)
-	d$land_prep_method <- P
-	
-	#### Fixing fertilizer type
-	P <- carobiner::fix_name(d$fertilizer_type)
-	P <- gsub("S. Compound", "S-compound", P)
-	P <- gsub("Urea", "urea", P)
-	P <- gsub("Super D", "DSP", P)
-	P <- gsub("A combination|Other", "unknown", P)
-	P <- gsub("SA", "AS", P)
-	P <- gsub("D. Compound", "D-compound", P)
-	P <- gsub("None", "none", P)
-	d$fertilizer_type <- P
-	
-	### Fixing OM_type
-	d$OM_type <- ifelse(grepl("Crop residue|Household|A combination", d$OM_type), "farmyard manure;unknown", d$OM_type)
-	P <- carobiner::fix_name(d$OM_type)
-	P <- gsub("manure;None", "farmyard manure", P)
-	P <- gsub("manure;Mulch/compost", "farmyard manure;compost", P)
-	P <- gsub("manure;Other", "farmyard manure;unknown", P)
-   d$OM_type <- P
-   
-   
-   d$soil_texture <- gsub("other", NA, d$soil_texture)
-   
-   d$country <- "Ghana"
-   d$currency = "GHS"
-   d$on_farm <- FALSE
-   d$is_survey <- TRUE
-   d$planting_date <- as.character(NA)
-   d$geo_from_source <- FALSE
-   d$yield_part <- "none"
-   d$trial_id <- paste(d$hhid, d$location, sep="-")
-   d$yield_moisture <- as.numeric(NA)
-   d$yield_isfresh <- TRUE
-   
-   d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
-   
-   #### remove some extremely high values 
-   d <- d[which(d$plot_area >= 1),]
-   
-   ### remove duplicate rows
-   d <- unique(d)
-   
-	carobiner::write_files(path, meta, d)
+
+	d$adm1 <- carobiner::replace_values(d$adm1,
+		c("Northern Region", "Upper East region", "Upper West region"),
+		c("Northern", "Upper East", "Upper West"),
+		must_have = FALSE
+	)
+	d$adm2 <- carobiner::replace_values(d$adm2,
+		c("Salvelugu", "West Maprusi"),
+		c("Savelugu", "West Mamprusi"),
+		must_have = FALSE
+	)
+
+	# Assign yield_part by crop
+	d$yield_part <- NA_character_
+	d$yield_part[d$crop %in% c("maize", "rice", "sorghum", "pearl millet", "finger millet", "millet", "cereal")] <- "grain"
+	d$yield_part[d$crop %in% c("groundnut", "common bean", "soybean", "bambara groundnut", "cowpea", "pigeon pea", "pulse", "shea nut", "sesame")] <- "seed"
+	d$yield_part[d$crop %in% c("yam", "potato", "tiger nut")] <- "tubers"
+	d$yield_part[d$crop %in% c("cassava", "sweetpotato", "root")] <- "roots"
+	d$yield_part[d$crop == "onion"] <- "bulbs"
+	d$yield_part[d$crop %in% c("pepper", "okra", "tomato", "african eggplant", "watermelon", "mango", "oil palm", "cotton")] <- "fruit"
+	d$yield_part[d$crop %in% c("cabbage", "jute mallow", "bitter leaf", "tobacco", "vegetable")] <- "leaves"
+	d$yield_part[d$crop == "pasture"] <- "aboveground biomass"
+	d$yield_part[is.na(d$yield_part)] <- "none"
+
+	d$country <- "Ghana"
+	d$currency <- "GHS"
+	d$survey_year <- 2014L
+	d$on_farm <- TRUE
+	d$is_survey <- TRUE
+	d$geo_from_source <- FALSE
+	d$yield_isfresh <- ifelse(!is.na(d$yield), TRUE, NA)
+	d$trial_id <- paste(d$hhid, d$field_id, d$plot_id, sep = "_")
+
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }
-
-
-
-

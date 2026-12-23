@@ -1,349 +1,278 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-###  Some units need to be converted from local units to standard units (e.g., some yield values are given in crates).
-### Some plot areas are extremely high and probably need to be checked.
-
-
 carob_script <- function(path) {
 
 "
-Bean technology adoption and its impact on smallholder farmers’ productivity, bean consumption; and food security data, Zimbabwe
+Bean technology adoption and its impact on smallholder farmers' productivity, bean consumption; and food security data, Zimbabwe
 
 This data was derived from the 2018 nationwide endline survey of a project that evaluated the adoption and impact of improved bean varieties in Zimbabwe. The country, a PABRA member, was a flagship for a 2014 initiative aimed at enhancing food security and incomes through bean research. The endline survey was implemented as an activity of the flagship initiative funded by Swiss Agency for Development and Cooperation (SDC) and Global Affairs Canada (formerly Canadian International Development Agency [CIDA]) through the Pan-Africa Bean Research Alliance (PABRA)/CIAT and the Southern Africa Bean Research Network (SABRN). The dataset was analyzed to determine the degree of influence project interventions had on bean production, the utilization of promoted technologies, and overall household welfare. Furthermore, the collection aimed to derive lessons on the efficacy and underlying reasons for the outcomes of various interventions.
 
-The data originate from a panel of households established in 2016, enabling a longitudinal analysis that accounts for time-invariant unobservable household characteristics. The dataset includes household, plot, and village-level information organized in modules: 1) Household & Location: (identification, Demographics, assets, and social networks), 2) Agricultural Practices (Bean varieties, cultivation methods, inputs, and harvests), 3) Land holding and utilization, 4) Field level data on bean area, production in previous cropping seasons 5) bean variety identification sample collection, 6) Institutional Access (Credit and agricultural services), 7) Post-Harvest & Markets (Bean utilization and marketing); 8) Non-chemical bean management strategies and post-harvest handling (ICM/IPM); 9) farmer preferences; 10) Food Security (variety Trait preferences and food security indicators) and 11) Income from others/none agriculture to your household.  The data are organized into 19 separate files, each of which contains a common unique household identifier (hhid) that can be used to merge them Additional information was also collected at community level through focus group discussions, used to assess the extent of spillover effects by profiling direct and indirect intervention communities. By collecting data from the same households and communities, we aimed to address potential unobservable effects assumed to be fixed over the three years.
+The data originate from a panel of households established in 2016, enabling a longitudinal analysis that accounts for time-invariant unobservable household characteristics. The dataset includes household, plot, and village-level information organized in modules: 1) Household & Location: (identification, Demographics, assets, and social networks), 2) Agricultural Practices (Bean varieties, cultivation methods, inputs, and harvests), 3) Land holding and utilization, 4) Field level data on bean area, production in previous cropping seasons 5) bean variety identification sample collection, 6) Institutional Access (Credit and agricultural services), 7) Post-Harvest & Markets (Bean utilization and marketing); 8) Non-chemical bean management strategies and post-harvest handling (ICM/IPM); 9) farmer preferences; 10) Food Security (variety Trait preferences and food security indicators) and 11) Income from others/none agriculture to your household. The data are organized into 19 separate files, each of which contains a common unique household identifier (hhid) that can be used to merge them. Additional information was also collected at community level through focus group discussions, used to assess the extent of spillover effects by profiling direct and indirect intervention communities. By collecting data from the same households and communities, we aimed to address potential unobservable effects assumed to be fixed over the three years.
+"
 
- Methodology:Trained enumerators collected data using a pre-tested digital questionnaire (CAPI) from the heads or spouses of the same households originally surveyed in 2016. This fourth-year, follow-up survey captured both household and agricultural plot-level information. To assess spillover effects, we also conducted community-level key informant interviews, profiling both direct and indirect beneficiary communities. This panel design allows for controlling unobservable, time-invariant characteristics over the three-year period.
+issues <- "
+	Local harvest/manure units without exact kg weights (20 L bucket, 5 L bucket, crate, ox-cart) are left NA for kg-based rates.
+	Some crop plots have small areas paired with large harvests, producing extreme per-ha yields; kept as reported.
+	One bean plot reports 200 ha (hhid 605) with NA harvest; kept as reported (999-acre sentinel on hhid 722 set to NA).
+"
+
+notes <- "
+	Bean field records (Bean fields production and harvest.dta + variety, fertilizer, and input modules) are combined with non-bean crop records from Crops grown.dta, merged with household head demographics and total farmland.
+	District centroid coordinates (16 Zimbabwe districts) were assigned externally (geo_from_source = FALSE).
+	Dry bean harvest (h04) is mapped to yield with yield_isfresh = FALSE; non-bean crops from Crops grown.dta have yield_isfresh = TRUE.
+	Not processed: Bean sale transactions.dta, Bean seed sources for varieties planted.dta, Cropped area-all crops.dta, IPM&ICM management strategies.dta, Labour on bean fields.dta, Off-farm Income.dta, Part E- plot level varieties data.dta, Post harvest handling.dta, Seed types and sources.dta, Trainings attended.dta, ZIMBABWE-2018-HH-IMPACT-SURVEY_an.dta, and formulated pesticide doses in Input use on bean fields.dta (mixed mL/L/g/kg without ai concentration).
 "
 
 	uri <- "doi:10.7910/DVN/HU2BLN"
 	group <- "survey"
-	ff  <- carobiner::get_data(uri, path, group)
+	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
-		data_organization = "AGRITEX; DRSS; CIAT", ## DRSS: Department of Research and Specialist Services
+		data_organization = "AGRITEX;DRSS;CIAT",
 		publication = NA,
-		project = NA,
+		project = "PABRA",
 		carob_date = "2026-02-26",
 		carob_effort = NA,
-		design = "unitOfAnalysis",
+		design = NA,
 		data_type = "survey",
 		treatment_vars = "none",
-		response_vars = "none", 
+		response_vars = "none",
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 70,	
-		notes = "We process only files with useful data for carob."
+		carob_completion = 70
 	)
-	
 
 	f1 <- ff[basename(ff) == "Bean fields production and harvest.dta"]
-	f2 <- ff[basename(ff) == "Bean sale transactions.dta"]
-	f3 <- ff[basename(ff) == "Bean seed sources for varieties planted.dta"]
 	f4 <- ff[basename(ff) == "Bean variety identification.dta"]
 	f5 <- ff[basename(ff) == "chemical fertilizer use.dta"]
-	f6 <- ff[basename(ff) == "Cropped area-all crops.dta"]
 	f7 <- ff[basename(ff) == "Crops grown.dta"]
 	f8 <- ff[basename(ff) == "HH roster_an.dta"]
 	f9 <- ff[basename(ff) == "Input use on bean fields.dta"]
-	f10 <- ff[basename(ff) == "IPM&ICM management strategies.dta"]
-	f11 <- ff[basename(ff) == "Labour on bean fields.dta"]
 	f12 <- ff[basename(ff) == "Land ownership.dta"]
-	f13 <- ff[basename(ff) == "Off-farm Income.dta"]
-	f14 <- ff[basename(ff) == "Part E- plot level varieties data.dta"]
-	f15 <- ff[basename(ff) == "Post harvest handling.dta"]
-	f16 <- ff[basename(ff) == "Seed types and sources.dta"]
-	f17 <- ff[basename(ff) == "Trainings attended.dta"]
-	f18 <- ff[basename(ff) == "ZIMBABWE-2018-HH-IMPACT-SURVEY_an.dta"]
 
 	r1 <- carobiner::read.dta(f1)
-	#r2 <- carobiner::read.dta(f2)
-	#r3 <- carobiner::read.dta(f3)
 	r4 <- carobiner::read.dta(f4)
 	r5 <- carobiner::read.dta(f5)
-	r6 <- carobiner::read.dta(f6, .name_repair = "universal")
 	r7 <- carobiner::read.dta(f7, encoding = "latin1")
 	r8 <- carobiner::read.dta(f8)
 	r9 <- carobiner::read.dta(f9)
-	#r10 <- carobiner::read.dta(f10)
-	r11 <- carobiner::read.dta(f11)
 	r12 <- carobiner::read.dta(f12)
-	r13 <- carobiner::read.dta(f13)
-	r14 <- carobiner::read.dta(f14)
-	#r15 <- carobiner::read.dta(f15)
-	#r16 <- carobiner::read.dta(f16)
-	#r17 <- carobiner::read.dta(f17)
-	#r18 <- carobiner::read.dta(f18)
 
-#### process files
-	
+	# Helper to convert metric/bag mass units to kg; unconvertible buckets/crates/ox-carts -> NA
+	mass_kg <- function(qty, unit) {
+		q <- as.numeric(qty)
+		q[!is.na(q) & (q < 0 | q >= 999999)] <- NA_real_
+		u <- trimws(as.character(unit))
+		w <- ifelse(grepl("^KG$|^Kg$", u), 1,
+			ifelse(grepl("Gram", u), 0.001,
+			ifelse(grepl("Tin \\(20kg\\)", u), 20,
+			ifelse(grepl("Bag \\(50", u), 50,
+			ifelse(grepl("Bag \\(90", u), 90,
+			ifelse(grepl("^Ton$", u), 1000, NA_real_))))))
+		ifelse(!is.na(q) & !is.na(w), q * w, NA_real_)
+	}
+	area_ha <- function(val, unit) {
+		v <- as.numeric(val)
+		v[!is.na(v) & (v <= 0 | v == 999)] <- NA_real_
+		u <- trimws(as.character(unit))
+		ifelse(grepl("Acre", u), v * 0.404686, ifelse(grepl("Hectare", u), v, NA_real_))
+	}
+	sum_na <- function(x) if (all(is.na(x))) NA_real_ else sum(x, na.rm = TRUE)
+	paste_uniq <- function(x) {
+		x <- trimws(as.character(x))
+		x <- unique(x[!is.na(x) & nzchar(x)])
+		if (length(x) == 0) NA_character_ else paste(x, collapse = ";")
+	}
+
+	# Household head demographics and household size (HH roster_an.dta)
+	hh_n <- aggregate(b09 ~ hhid, data = r8, FUN = length)
+	names(hh_n) <- c("hhid", "hh_size")
+	hh_n$hhid <- as.character(hh_n$hhid)
+
+	r8_h <- r8[!is.na(r8$b12) & trimws(as.character(r8$b12)) == "Household head", ]
+	r8_h <- r8_h[!duplicated(r8_h$hhid), ]
+	d_hh <- data.frame(
+		hhid = as.character(r8_h$hhid),
+		adm1 = trimws(as.character(r8_h$prov)),
+		adm2 = trimws(as.character(r8_h$dist)),
+		sex = tolower(trimws(as.character(r8_h$b11))),
+		is_head = TRUE,
+		age = as.numeric(r8_h$b14),
+		civil_status = tolower(trimws(as.character(r8_h$b13))),
+		education = tolower(trimws(as.character(r8_h$b15)))
+	)
+	d_hh$age[!is.na(d_hh$age) & d_hh$age < 12] <- NA_real_
+	d_hh <- merge(d_hh, hh_n, by = "hhid", all = TRUE)
+
+	# Total household farmland (Land ownership.dta)
+	fl_df <- data.frame(hhid = as.character(r12$hhid), farmland = area_ha(r12$d01_2, r12$d01_2unit))
+	d_fl <- aggregate(farmland ~ hhid, data = fl_df, FUN = sum_na, na.action = na.pass)
+
+	# Bean fields production and harvest (r1) + variety (r4) + fertilizer (r5) + other inputs (r9)
+	stex <- carobiner::replace_values(trimws(ifelse(is.na(r1$e92), as.character(r1$oth_e92), as.character(r1$e92))),
+		c("Sandy-loam", "Sand", "Clay (clay loam)", "Other, specify"),
+		c("sandy loam", "sand", "clay loam", "unknown"),
+		must_have = FALSE
+	)
+	ten <- tolower(trimws(ifelse(is.na(r1$e93), as.character(r1$oth_e93), as.character(r1$e93))))
+	ten[ten == ""] <- NA_character_
 	d1 <- data.frame(
 		hhid = as.character(r1$hhid),
 		field_id = as.character(r1$e5),
-		field_name = r1$e6,
-		field_size = ifelse(grepl("Acre", r1$e81unit), r1$e810*0.4047, r1$e81) ,
-		land_slope = r1$e91,
-		soil_texture = ifelse(is.na(r1$e92), r1$oth_e92, r1$e92),
-		farmland_owned = ifelse(grepl("Owned", ifelse(is.na(r1$e92), r1$oth_e93, r1$e93)), "TRUE", ifelse(is.na(r1$e92), r1$oth_e93, r1$e93)),
-		irrigated = grepl("Yes", r1$e106),
+		adm1 = trimws(as.character(r1$prov)),
+		adm2 = trimws(as.character(r1$dist)),
+		crop = "common bean",
+		field_size = area_ha(r1$e81, r1$e81unit),
+		land_form = tolower(trimws(as.character(r1$e91))),
+		soil_texture = tolower(stex),
+		land_tenure = ten,
+		irrigated = grepl("Yes", as.character(r1$e106), ignore.case = TRUE),
 		variety_code = as.character(r1$variety_n),
-		#harvest_pct = r1$h02,
-		dmy_total = ifelse(grepl("90", r1$h04_unit), r1$h04*90, 
-		           ifelse(grepl("50", r1$h04_unit), r1$h04*50, 
-		           ifelse(grepl("Ton", r1$h04_unit), r1$h04*1000, r1$h04))),
-		adm2 = trimws(r1$dist),
-		adm1 = trimws(r1$prov),
-		#key = r1$key,
-		parent = r1$parent_key,
-		ward_num = r1$ward_num
+		harv_kg = mass_kg(r1$h04, r1$h04_unit),
+		yield_isfresh = FALSE,
+		planting_date = "2018"
 	)
 
-	
-	####
 	d2 <- data.frame(
-	   hhid = as.character(r4$hhid),
-	   field_id = as.character(r4$field_id),
-	   variety_code = as.character(r4$variety_id),
-	   variety = r4$variety_name1,
-	   #variety_trait = r4$var_color,
-	   adm1 = trimws(r4$prov),
-	   adm2 = trimws(r4$dist),
-	   parent = r4$parent_key,
-	   ward_num = r4$ward_num
+		hhid = as.character(r4$hhid),
+		field_id = as.character(r4$field_id),
+		variety_code = as.character(r4$variety_id),
+		variety = trimws(as.character(r4$variety_name1))
 	)
-	
-	### merge d and d2
-	
-	d <- merge(d1, d2, by = intersect(names(d1), names(d2)), all = TRUE)
-	
-	###
-	d3 <- data.frame(
-	   hhid = as.character(r5$hhid),
-	   field_id = as.character(r5$field_id),
-	   fertilizer_amount = ifelse(grepl("50",  r5$e17_unit), r5$e17_qty*50,
-	                       ifelse(grepl("20", r5$e17_unit), r5$e17_qty*20, 
-	                       ifelse(grepl("90", r5$e17_unit), r5$e17_qty*90,
-	                       ifelse(grepl("Millitre|Gram", r5$e17_unit), r5$e17_qty/1000, 
-	                       ifelse(grepl("Ton", r5$e17_unit), r5$e17_qty*1000,
-	                       ifelse(grepl("5 litres", r5$e17_unit), r5$e17_qty*5, r5$e17_qty)))))) ,
-	   fertilizer_price = r5$e17_cost,
-	   fertilizer_type = ifelse(grepl("manure|dressing|999|0|O|Manure", r5$e16_name), "none", r5$e16_name) ,
-	   field_name = r5$field_name,
-	   adm1 = trimws(r5$prov),
-	   adm2 =  trimws(r5$dist),
-	   #key = r5$input_key,
-	   ward_num = r5$ward_num,
-	   parent = r5$parent_key
+	d2 <- d2[!duplicated(d2[, c("hhid", "field_id", "variety_code")]), ]
+	d_bean <- merge(d1, d2, by = c("hhid", "field_id", "variety_code"), all.x = TRUE)
+
+	# Chemical fertilizers on bean fields (r5)
+	ft_raw <- trimws(as.character(r5$e16_name))
+	ft <- carobiner::replace_values(ft_raw,
+		c("Compound D (Basal)", "Compound C", "Compound L", "Compound l", "coumpound L", "Fertilizer L",
+		  "Compound S", "Lime", "Urea", "None", "none", "Top dressing",
+		  "0", "999", "O", "Pesticide rogor", "Manure", "Cattle manure", "Castle manure", "Cow manure"),
+		c("D-compound", "C-compound", "L-compound", "L-compound", "L-compound", "L-compound",
+		  "S-compound", "lime", "urea", "none", "none", "unknown",
+		  NA_character_, NA_character_, NA_character_, NA_character_, NA_character_, NA_character_, NA_character_, NA_character_),
+		must_have = FALSE
 	)
-	
-	# merge d and d3
-	d3$fertilizer_price <- as.character(d3$fertilizer_price/d3$fertilizer_amount)
-	d <- merge(d, d3, by = intersect(names(d), names(d3)), all = TRUE)
-	
-	######
-	d4 <- data.frame(
-	   hhid = as.character(r7$hhid),
-	   season = trimws(r7$season_name),
-	   crop = tolower(r7$crop_name),
-	   plot_area =ifelse(grepl("Acre", r7$d_areaunit), r7$d_area*0.4047, r7$d_area)  ,
-	   yield = ifelse(grepl("50", r7$d_unit), r7$d_qty*50, 
-	           ifelse(grepl("90", r7$d_unit), r7$d_qty*90, 
-	           ifelse(grepl("Ton", r7$d_unit), r7$d_qty*1000, r7$d_qty))),
-	  
-	   yield_marketable = ifelse(grepl("50", r7$d_unit), r7$d_qtysold*50, 
-	                     ifelse(grepl("90", r7$d_unit), r7$d_qtysold*90, 
-	                     ifelse(grepl("Ton", r7$d_unit), r7$d_qtysold*1000, r7$d_qtysold))) ,
-	   crop_price = r7$d_inc,
-	   currency = "USD",
-	   adm1 = trimws(r7$prov),
-	   adm2 = trimws(r7$dist),
-	   #key = r7$crops_key,
-	   ward_num = r7$ward_num,
-	   parent = r7$parent_key,
-	   id = as.integer(1: nrow(r7))
+	f_kg <- mass_kg(r5$e17_qty, r5$e17_unit)
+	f_cost <- as.numeric(r5$e17_cost)
+	f_cost[!is.na(f_cost) & f_cost < 0] <- NA_real_
+	r5_df <- data.frame(
+		hhid = as.character(r5$hhid),
+		field_id = as.character(r5$field_id),
+		fertilizer_type = ft,
+		fert_kg = f_kg,
+		fert_cost = f_cost
 	)
-	
-	d4$crop_price <- d4$crop_price/d4$yield
-	# merge d and d4
-	d <- merge(d, d4, by = intersect(names(d), names(d4)), all = TRUE)
-	
-	#### 
-	d5 <- data.frame(
-	   hhid = as.character(r6$hhid),
-	   season = trimws(r6$season),
-	   farm_id = r6$parcelnum,
-	   plot_area = rowSums(r6[, c("d02_1_1", "d02_1_2", "d02_1_3", "d02_1_4", "d02_1_5", "d02_1_6", "d02_1_7", "d02_1_8")], na.rm = TRUE),
-	   parent = r6$parent_key,
-	   adm1 = trimws(r6$prov),
-	   adm2 = trimws(r6$dist),
-	   ward_num = r6$ward_num,
-	   unit = r6$d02_1unit
+	d3_num <- aggregate(cbind(fert_kg, fert_cost) ~ hhid + field_id, data = r5_df, FUN = sum_na, na.action = na.pass)
+	d3_typ <- aggregate(fertilizer_type ~ hhid + field_id, data = r5_df, FUN = paste_uniq, na.action = na.pass)
+	d3 <- merge(d3_num, d3_typ, by = c("hhid", "field_id"), all = TRUE)
+	d_bean <- merge(d_bean, d3, by = c("hhid", "field_id"), all.x = TRUE)
+
+	# Organic inputs and pesticide use flags on bean fields (r9)
+	om_cost <- as.numeric(r9$e18_cost)
+	om_cost[!is.na(om_cost) & om_cost < 0] <- NA_real_
+	d9 <- data.frame(
+		hhid = as.character(r9$hhid),
+		field_id = as.character(r9$field_id),
+		OM_used = grepl("Yes", as.character(r9$e181), ignore.case = TRUE),
+		om_kg = mass_kg(r9$e18_qty, r9$e18_unit),
+		om_cost = om_cost,
+		herbicide_used = (!is.na(r9$e19_qty1) & as.numeric(r9$e19_qty1) > 0) | (!is.na(r9$e19_qty2) & as.numeric(r9$e19_qty2) > 0),
+		fungicide_used = !is.na(r9$e20_qty) & as.numeric(r9$e20_qty) > 0,
+		insecticide_used = !is.na(r9$e20_2_qty) & as.numeric(r9$e20_2_qty) > 0,
+		biocide_used = !is.na(r9$e20_3_qty) & as.numeric(r9$e20_3_qty) > 0
 	)
-	
-	d5$plot_area <- ifelse(grepl("Acre", d5$unit), d5$plot_area*0.4047, d5$plot_area) 
-	d5$unit <- NULL
-	
-	### merge d and d5
-	d <- merge(d, d5, by = intersect(names(d), names(d5)), all = TRUE)
-	
-	
-	d6 <- data.frame(
-	   hhid = as.character(r8$hhid),
-	   farmer_gender = r8$b11,
-	   age = r8$b14,
-	   civil_status = r8$b13,
-	   education = r8$b15,
-	   #key = r8$key,
-	   parent = r8$parent_key,
-	   ward_num = r8$ward_num,
-	   adm1 = trimws(r8$prov),
-	   adm2 = trimws(r8$dist)
+	d9 <- d9[!duplicated(d9[, c("hhid", "field_id")]), ]
+	d_bean <- merge(d_bean, d9, by = c("hhid", "field_id"), all.x = TRUE)
+
+	ok_b <- !is.na(d_bean$field_size) & d_bean$field_size > 0
+	d_bean$yield <- ifelse(ok_b & !is.na(d_bean$harv_kg), d_bean$harv_kg / d_bean$field_size, NA_real_)
+	d_bean$fertilizer_amount <- ifelse(ok_b & !is.na(d_bean$fert_kg), d_bean$fert_kg / d_bean$field_size, NA_real_)
+	d_bean$fertilizer_price <- ifelse(!is.na(d_bean$fert_cost) & !is.na(d_bean$fert_kg) & d_bean$fert_kg > 0, d_bean$fert_cost / d_bean$fert_kg, NA_real_)
+	d_bean$OM_amount <- ifelse(ok_b & !is.na(d_bean$om_kg), d_bean$om_kg / d_bean$field_size, NA_real_)
+	d_bean$OM_price <- ifelse(!is.na(d_bean$om_cost) & !is.na(d_bean$om_kg) & d_bean$om_kg > 0, d_bean$om_cost / d_bean$om_kg, NA_real_)
+	d_bean$harv_kg <- d_bean$fert_kg <- d_bean$fert_cost <- d_bean$om_kg <- d_bean$om_cost <- NULL
+
+	# All crops grown (r7)
+	crp7 <- tolower(trimws(as.character(r7$crop_name)))
+	crp7 <- carobiner::replace_values(crp7,
+		c("bambara nuts", "beans", "buternut", "butternuts", "butternuts and covo",
+		  "carrots", "chilli", "chilly", "tabasco chilli", "covo", "covo leaf veg", "leaf vegetables covo",
+		  "groundnuts", "leaf veg", "leaf vegetables", "leafy vegetabbles", "leafy vegetable", "leafy vegetables",
+		  "melons", "onions", "king onions", "paprika", "peas", "potatoes", "irish potatoes",
+		  "rape", "rape and covo", "soya bean", "sweet cabbage", "cabbages", "sweet potatoes",
+		  "tomatoe", "tomatoes", "vegetables", "water melon", "water melons",
+		  "butternuts, carrots", "peas, carrots", "winter squash, carrot", "pea, carrot"),
+		c("bambara groundnut", "common bean", "winter squash", "winter squash", "winter squash",
+		  "carrot", "chili pepper", "chili pepper", "chili pepper", "vegetable", "vegetable", "vegetable",
+		  "groundnut", "vegetable", "vegetable", "vegetable", "vegetable", "vegetable",
+		  "melon", "onion", "onion", "bell pepper", "pea", "potato", "potato",
+		  "rapeseed", "rapeseed", "soybean", "cabbage", "cabbage", "sweetpotato",
+		  "tomato", "tomato", "vegetable", "watermelon", "watermelon",
+		  "winter squash; carrot", "pea; carrot", "winter squash; carrot", "pea; carrot"),
+		must_have = FALSE
 	)
-	
-	# merge d and d6
-	
-	d <- merge(d, d6, by = intersect(names(d), names(d6)), all = TRUE)
-	
-	#####
-	d7 <- data.frame(
-	   hhid = as.character(r9$hhid),
-	   field_id = as.character(r9$field_id),
-	   field_name = r9$field_name,
-	   OM_used = grepl("Yes", r9$e181),
-	   OM_amount = ifelse(grepl("20", r9$e18_unit), r9$e18_qty*20,
-	               ifelse(grepl("50", r9$e18_unit), r9$e18_qty*50,
-	               ifelse(grepl("90", r9$e18_unit), r9$e18_qty*90,
-	               ifelse(grepl("Ton", r9$e18_unit), r9$e18_qty*1000, r9$e18_qty)))),
-	   OM_price = r9$e18_cost,
-	   #herbicide_used = r9$e19_0,
-	   #herbicide_names = r9$e19_0,
-	   herbicide_amount1 = ifelse(grepl("Millitre|Gram", r9$e19_unit1), r9$e19_qty1/1000, r9$e19_qty1),
-	   herbicide_amount2 = ifelse(grepl("Millitre|Gram", r9$e19_unit2), r9$e19_qty2/1000, r9$e19_qty2),
-	   fungicide_amount = r9$e20_qty,
-	   insecticide_amount = r9$e20_2_qty,
-	   pesticide_amount = r9$e20_3_qty,
-	   #key = r9$key,
-	   parent = r9$parent_key,
-	   ward_num = r9$ward_num,
-	   adm1 = trimws(r9$prov),
-	   adm2 = trimws(r9$dist)
+	crp7[crp7 == ""] <- NA_character_
+	a7 <- area_ha(r7$d_area, r7$d_areaunit)
+	h7 <- mass_kg(r7$d_qty, r7$d_unit)
+	s7 <- mass_kg(r7$d_qtysold, r7$d_unit)
+	inc7 <- as.numeric(r7$d_inc)
+	inc7[!is.na(inc7) & inc7 <= 0] <- NA_real_
+
+	d_crop <- data.frame(
+		hhid = as.character(r7$hhid),
+		adm1 = trimws(as.character(r7$prov)),
+		adm2 = trimws(as.character(r7$dist)),
+		planting_date = ifelse(grepl("2017", as.character(r7$season_name)), "2017", "2018"),
+		crop = crp7,
+		field_size = a7,
+		yield = ifelse(!is.na(a7) & a7 > 0 & !is.na(h7), h7 / a7, NA_real_),
+		crop_amount_sold = s7,
+		yield_marketable = ifelse(!is.na(a7) & a7 > 0 & !is.na(s7), s7 / a7, NA_real_),
+		crop_price = ifelse(!is.na(inc7) & !is.na(s7) & s7 > 0, inc7 / s7, NA_real_),
+		yield_isfresh = TRUE
 	)
-	
-	d7$herbicide_amount1 <- rowSums(d7[, c("herbicide_amount1", "herbicide_amount2")], na.rm = TRUE)
-	d7$herbicide_amount1 <- d7$herbicide_amount2 <- NULL
-	
-	# merge d and d7
-	d <- merge(d, d7, by = intersect(names(d), names(d7)), all = TRUE)
-	
-	
-	#########
-	d8 <- data.frame(
-	   hhid =as.character(r12$hhid),
-	   farm_id = r12$d_num,
-	   farmland = ifelse(grepl("Acre", r12$d01_2unit),r12$d01_2*0.4047, r12$d01_2),
-	   #key = r12$key,
-	   parent = r12$parent_key,
-	   ward_num = r12$ward_num,
-	   adm1 = trimws(r12$prov),
-	   adm2 = trimws(r12$dist)
-	)
-	
-	# merge d and d8
-	d <- merge(d, d8, by = intersect(names(d), names(d8)), all = TRUE)
-	
-	### remove duplicate id 
-	d <- d[!duplicated(d$id), ]
-	d$id <- d$parent <- d$ward_num <- d$farm_id <- NULL
-	
-	d$planting_date <- ifelse(grepl("2017", d$season), "2017", "2018")
-	d$season <- NULL
-	d$farmland_owned <- ifelse(grepl("TRUE", d$farmland_owned), d$farmland, NA)
-	
-	### Fixing yield 
-	
-	d$yield <- d$yield/d$plot_area # kg/ha
-	d$yield_marketable <- d$yield_marketable/d$plot_area
-	d$dmy_total <- d$dmy_total/d$plot_area
-	d$fertilizer_amount <- d$fertilizer_amount/d$plot_area # kg/ha
-	d$plot_area <- d$plot_area*10000 #m2
-	
-	### adding Lon and lat coordinate
-	
+	d_crop <- d_crop[!is.na(d_crop$crop), ]
+	# Keep non-bean crops from Crops grown.dta (plus 2017 bean season) to avoid duplicating 2018 bean fields
+	d_crop <- d_crop[!(d_crop$crop == "common bean" & d_crop$planting_date == "2018" & d_crop$hhid %in% d_bean$hhid), ]
+
+	# Stack bean-field records and other-crop records cleanly, then merge household metadata
+	d <- carobiner::bindr(d_bean, d_crop)
+	d <- merge(d, d_hh[, c("hhid", "sex", "is_head", "age", "civil_status", "education", "hh_size")], by = "hhid", all.x = TRUE)
+	d <- merge(d, d_fl, by = "hhid", all.x = TRUE)
+
+	# District centroids (geo_from_source = FALSE)
 	geo <- data.frame(
-	   adm2 = c("Nyanga", "Mberengwa", "Chipinge", "Chimanimani", "Guruve", "Centenary", "Marondera", "Uzumba Maramba Pfungwe", "Mwenezi", "Lupane", "Binga", "Insiza", "Gokwe South", "Kwekwe", "Chirumhanzu", "Shurugwi"),
-	   longitude = c(32.7403, 29.918, 32.6195, 32.873, 30.7033, 31.1163, 31.5461, 31.9100, 30.727, 27.7591, 27.339, 29.189, 28.922, 29.822, 29.830, 29.9761),
-	   latitude = c(-18.218, -20.478, -20.1936, -19.8033, -16.6608, -16.729, -18.1879, -17.227, -21.419, -18.930, -17.622, -19.781, -18.204, -18.924, -18.918, -19.6767),
-	   geo_from_source = FALSE
+		adm2 = c("Nyanga", "Mberengwa", "Chipinge", "Chimanimani", "Guruve", "Centenary", "Marondera",
+			"Uzumba Maramba Pfungwe", "Mwenezi", "Lupane", "Binga", "Insiza", "Gokwe South", "Kwekwe",
+			"Chirumhanzu", "Shurugwi"),
+		longitude = c(32.7403, 29.9180, 32.6195, 32.8730, 30.7033, 31.1163, 31.5461,
+			31.9100, 30.7270, 27.7591, 27.3390, 29.1890, 28.9220, 29.8220, 29.8300, 29.9761),
+		latitude = c(-18.2180, -20.4780, -20.1936, -19.8033, -16.6608, -16.7290, -18.1879,
+			-17.2270, -21.4190, -18.9300, -17.6220, -19.7810, -18.2040, -18.9240, -18.9180, -19.6767)
 	)
-	
-	### merge geo and d
-	
-	d <- merge(d, geo, by ="adm2", all.x = TRUE)
-	
-	### Fixing soil_texture
-	P <- carobiner::fix_name(d$soil_texture)
-	P <- gsub("Sandy-loam", "sandy loam", P)
-	P <- gsub("Sand", "sand", P)
-	P <- gsub("Clay \\(clay loam\\)", "clay loam", P)
-	P <- gsub("Other, specify", NA, P)
-	d$soil_texture <- P
-	
-	#### Fixing fertilizer type 
-	
-	P <- carobiner::fix_name(d$fertilizer_type)
-	P <- gsub("Compound D \\(Basal\\)", "D-compound", P)
-	P <- gsub("Lime", "lime", P)
-	P <- gsub("Urea", "urea", P)
-	P <- gsub("Compound S", "S-compound", P)
-	P <- gsub("Compound L|coumpound L", "L-compound", P)
-	P <- gsub("None", "none", P)
-	d$fertilizer_type <- P
-	
-	### Fixing crop names
-	
-	P <- carobiner::fix_name(d$crop)
-	P <- gsub("bambara nuts", "bambara groundnut", P)
-	P <- gsub("beans", "common bean", P)
-	P <- gsub("buternut|butternuts|butternuts and covo", "winter squash", P)
-	P <- gsub("carrots", "carrot", P)
-	P <- gsub("^chilli$|^chilly$", "chili pepper", P)
-	P <- gsub("^covo$|covo leaf veg|leaf vegetables covo", "vegetable", P)
-	P <- gsub("groundnuts", "groundnut", P)
-	P <- gsub("leaf veg", "vegetable", P)
-	P <- gsub("leaf vegetables|leafy vegetabbles|leafy vegetable|leafy vegetables", "vegetable", P)
-	P <- gsub("melons", "melon", P)
-	P <- gsub("^onions$|king onions", "onion", P)
-	P <- gsub("paprika", "bell pepper", P)
-	P <- gsub("peas|peas", "pea", P)
-	P <- gsub("^potatoes$|irish potatoes", "potato", P)
-	P <- gsub("^rape$|rape and covo", "rapeseed", P)
-	P <- gsub("soya bean", "soybean", P)
-	P <- gsub("sweet cabbage|cabbages", "cabbage", P)
-	P <- gsub("sweet potatoes", "sweetpotato", P)
-	P <- gsub("tabasco chilli", "chili pepper", P)
-	P <- gsub("tomatoe|tomatoes", "tomato", P)
-	P <- gsub("^vegetables$", "vegetable", P)
-	P <- gsub("water melon|water melons", "watermelon", P)
-	P <- gsub("vegetableetables", "vegetable", P)
-	P <- gsub("winter squash, carrot", "winter squash", P)
-	P <- gsub("pea, carrot", "pea", P)
-	d$crop <- P
-	
-	d$country <-  "Zimbabwe"
-	d$trial_id <- d$field_name
-	d$on_farm <- FALSE
+	d <- merge(d, geo, by = "adm2", all.x = TRUE)
+
+	# Assign yield_part by crop
+	d$yield_part <- NA_character_
+	d$yield_part[d$crop %in% c("maize", "sorghum", "pearl millet", "finger millet", "millet", "wheat", "rice")] <- "grain"
+	d$yield_part[d$crop %in% c("common bean", "groundnut", "bambara groundnut", "cowpea", "soybean", "pea", "sunflower", "rapeseed", "sesame", "cotton")] <- "seed"
+	d$yield_part[d$crop %in% c("sweetpotato", "cassava", "carrot")] <- "roots"
+	d$yield_part[d$crop == "potato"] <- "tubers"
+	d$yield_part[d$crop == "onion"] <- "bulbs"
+	d$yield_part[d$crop %in% c("tomato", "winter squash", "pumpkin", "watermelon", "melon", "chili pepper", "bell pepper", "okra", "banana", "cucumber")] <- "fruit"
+	d$yield_part[d$crop %in% c("cabbage", "vegetable", "tobacco", "kale")] <- "leaves"
+	d$yield_part[d$crop == "sugarcane"] <- "stems"
+	d$yield_part[is.na(d$yield_part)] <- "none"
+
+	d$country <- "Zimbabwe"
+	d$currency <- "USD"
+	d$survey_year <- 2018L
+	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d$yield_part <- "none"
-	d$yield_moisture <- as.numeric(NA)
-	d$yield_isfresh <- TRUE
-	
-	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
-	
-	### remove duplicate data
+	d$geo_from_source <- FALSE
+	d$trial_id <- ifelse(!is.na(d$field_id), paste(d$hhid, d$field_id, sep = "_"), paste(d$hhid, d$planting_date, d$crop, sep = "_"))
 	d <- unique(d)
-	
-carobiner::write_files(path, meta, d)
 
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }
-

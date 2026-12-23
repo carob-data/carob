@@ -48,7 +48,7 @@ Survey at multiple locations in Tanzania  (680 to 2100 m)  to establish baseline
 		trial_id = paste(r4$`HHID`, r4$QID, sep = "-"),
 		latitude = r4$Latitude,
 		longitude = r4$Longitude,
-		# needs to be replaced with actual names
+		# needs to be replaced with actual names	
 		adm1 = r4$Region,
 		adm2 = r4$District,
 		adm3 = r4$Ward,		
