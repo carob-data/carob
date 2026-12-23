@@ -1,5 +1,7 @@
 # R script for "carob"
 
+## REJECTED
+# The World Bank catalog for doi:10.48529/pnd4-7d68 says the microdata are not available through this catalog.
 
 carob_script <- function(path) {
 
