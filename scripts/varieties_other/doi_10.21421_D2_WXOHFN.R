@@ -12,7 +12,8 @@
 # Indore = doi:10.21421/D2/R6XSTD; Kota = doi:10.21421/D2/RR5N1Y;
 # Lam reps 1-2 = doi:10.21421/D2/DFDYWS; Ludhiana = doi:10.21421/D2/FPQQAE;
 # Nandyal reps 1-2 = doi:10.21421/D2/5AWIKE; Rahuri = doi:10.21421/D2/7CJVRE;
-# Raipur = doi:10.21421/D2/0ABH9J; Ranchi = doi:10.21421/D2/8C4QHS.
+# Raipur = doi:10.21421/D2/0ABH9J; Ranchi = doi:10.21421/D2/8C4QHS;
+# Sehore = doi:10.21421/D2/YAXFMT (labelled Kanpur; rejected as exact copy).
 # Should the single-location DOIs be rejected and only this combined dataset kept?
 
 carob_script <- function(path) {
@@ -26,7 +27,7 @@ issues <- "
 	Location and desi type come only from file names and title; confirmation needed.
 	doi:10.21421/D2/YXAUVY had a mislabelled location, so file names may be unreliable.
 	8 Desi-labelled files have ICCV 153xx entries and Kabuli checks (KAK 2, ICCV 2).
-	Sehore yield may be g/plot: its 100-seed weight column equals 4.167 x yield.
+	Sehore 100-seed weight matches YAXFMT yield in kg/ha; labelled yield may be g/plot.
 	Kalyani footer note says poor or no seed set; note row dropped, yields kept.
 "
 
