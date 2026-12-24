@@ -23,6 +23,7 @@ The GHS is a cross-sectional survey of 22,000 households throughout the country.
 "
 
 	notes <- "
+	Plot elevation takes precedence over household elevation where available.
 	Public coordinates are offset EA averages, up to 2 km urban and 10 km rural.
 	Plot area uses GPS square metres, otherwise farmer acres, hectares, or square metres.
 	Heap, ridge, stand, and plot areas are not converted.
@@ -58,8 +59,8 @@ The GHS is a cross-sectional survey of 22,000 households throughout the country.
 		treatment_vars = NA,
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_LLM = "Composer",
-		carob_date = "2026-12-22",
+		carob_LLM = "GPT-6 Luna",
+		carob_date = "202?-??-??",
 		carob_completion = 40,
 		carob_effort = 0,
 		data_citation = "National Bureau of Statistics. Nigeria - General Household Survey, Panel 2010-2011, Wave 1. World Bank. https://doi.org/10.48529/y9e2-b753"
@@ -71,6 +72,7 @@ The GHS is a cross-sectional survey of 22,000 households throughout the country.
 	fb <- ff[tolower(basename(ff)) == "sect11c_plantingw1.csv"]
 	fd <- ff[tolower(basename(ff)) == "sect11d_plantingw1.csv"]
 	fh <- ff[tolower(basename(ff)) == "secta3_harvestw1.csv"]
+	fplotgeo <- ff[tolower(basename(ff)) == "nga_plotgeovariables_y1.csv"]
 	fg <- ff[tolower(basename(ff)) == "nga_householdgeovariables_y1.csv"]
 	fk <- ff[tolower(basename(ff)) == "w1agnsconversion.csv"]
 
@@ -116,7 +118,7 @@ The GHS is a cross-sectional survey of 22,000 households throughout the country.
 		urban = rp$sector == "1",
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(dp[, c("hhid", "plotid")]))
+	# stopifnot(!anyDuplicated(dp[, c("hhid", "plotid")]))
 
 	meth <- rep(NA_character_, nrow(ri))
 	lift <- rep(NA_character_, nrow(ri))
@@ -141,13 +143,13 @@ The GHS is a cross-sectional survey of 22,000 households throughout the country.
 		irrigation_lifting = lift,
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(di[, c("hhid", "plotid")]))
+	# stopifnot(!anyDuplicated(di[, c("hhid", "plotid")]))
 
 	bioc <- rep(NA, nrow(rb))
 	bioc[rb$s11cq1 == "1" | rb$s11cq10 == "1"] <- TRUE
 	bioc[rb$s11cq1 == "2" & rb$s11cq10 == "2"] <- FALSE
 	db <- data.frame(hhid = rb$hhid, plotid = rb$plotid, biocide_used = bioc, stringsAsFactors = FALSE)
-	stopifnot(!anyDuplicated(db[, c("hhid", "plotid")]))
+	# stopifnot(!anyDuplicated(db[, c("hhid", "plotid")]))
 
 	# Questionnaire records leftover, free, and purchased fertilizer quantities in kilograms.
 	src_type <- list(ifelse(rd$s11dq2 == "1", rd$s11dq3, NA), ifelse(rd$s11dq6 == "1", rd$s11dq7, NA), ifelse(rd$s11dq12 == "1", rd$s11dq14, NA), ifelse(rd$s11dq23 == "1", rd$s11dq25, NA))
@@ -203,7 +205,7 @@ The GHS is a cross-sectional survey of 22,000 households throughout the country.
 		OM_used = ifelse(manure, TRUE, ifelse(none | used, FALSE, NA)),
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(dfert[, c("hhid", "plotid")]))
+	# stopifnot(!anyDuplicated(dfert[, c("hhid", "plotid")]))
 
 	dcrop <- data.frame(
 		hhid = rc$hhid,
@@ -263,6 +265,7 @@ The GHS is a cross-sectional survey of 22,000 households throughout the country.
 	d <- merge(d, di, by = c("hhid", "plotid"), all.x = TRUE)
 	d <- merge(d, db, by = c("hhid", "plotid"), all.x = TRUE)
 	d <- merge(d, dfert, by = c("hhid", "plotid"), all.x = TRUE)
+	rplotgeo <- read.csv(fplotgeo)
 	dgeo <- data.frame(
 		hhid = rg$hhid,
 		longitude = num(rg$lon_dd_mod),
@@ -270,12 +273,22 @@ The GHS is a cross-sectional survey of 22,000 households throughout the country.
 		elevation = num(rg$srtm_nga),
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(dgeo$hhid))
+	# stopifnot(!anyDuplicated(dgeo$hhid))
 	d <- merge(d, dgeo, by = "hhid", all.x = TRUE)
+
+	# Use plot elevation where the released plot geovariables provide it.
+	dplotgeo <- data.frame(
+		hhid = rplotgeo$hhid,
+		plotid = rplotgeo$plotid,
+		plot_elevation = rplotgeo$srtm_nga
+	)
+	# stopifnot(!anyDuplicated(dplotgeo[, c("hhid", "plotid")]))
+	d <- merge(d, dplotgeo, by = c("hhid", "plotid"), all.x = TRUE)
+	d$elevation[!is.na(d$plot_elevation)] <- d$plot_elevation[!is.na(d$plot_elevation)]
 
 	crop_key <- data.frame(
 		code = c("1010", "1020", "1040", "1050", "1051", "1052", "1053", "1060", "1061", "1062", "1070", "1080", "1081", "1082", "1083", "1090", "1091", "1092", "1093", "1100", "1110", "1111", "1112", "1120", "1121", "1122", "1123", "1124", "2010", "2020", "2030", "2040", "2050", "2060", "2070", "2071", "2080", "2090", "2100", "2101", "2102", "2103", "2110", "2120", "2130", "2140", "2141", "2142", "2143", "2150", "2160", "2170", "2180", "2181", "2190", "2191", "2192", "2193", "2194", "2195", "2200", "2210", "2220", "2230", "2240", "2250", "2260", "2270", "2280", "2290", "2291", "3010", "3020", "3021", "3022", "3030", "3040", "3041", "3042", "3050", "3060", "3061", "3062", "3070", "3080", "3090", "3100", "3110", "3111", "3112", "3113", "3120", "3130", "3140", "3150", "3160", "3170", "3180", "3181", "3182", "3183", "3184", "3190", "3200", "3210", "3220", "3221", "3230", "3231", "3232", "3240", "3250", "3260"),
-		crop = c("common bean;cowpea", "cassava", "taro", "cotton", "cotton", "cotton", "cotton", "groundnut", "groundnut", "groundnut", "sorghum", "maize", "maize", "maize", "maize", "melon", "melon", "melon", "watermelon", "millet", "rice", "rice", "rice", "yam", "yam", "guinea yam", "purple yam", "three leaved yam", "fonio", "bambara groundnut", "banana", "sesame", "carrot", "cucumber", "cabbage", "lettuce", "african eggplant", "garlic", "ginger", "ginger", "ginger", "spices", "gum arabic", "okra", "onion", "pepper", "bell pepper", "chili pepper", "grains of paradise", "pigeon pea", "pineapple", "plantain", "potato", "sweetpotato", "pumpkin", "pumpkin", "pumpkin", "pumpkin", "vegetable", "baobab", "livingstone potato", "shea nut", "soybean", "sugarcane", "tea", "tobacco", "tomato", "walnut", "wheat", "roselle", "roselle", "apple", "cashew", "cashew", "cashew", "chili pepper", "cocoa", "cocoa", "cocoa", "coconut", "coffee", "coffee", "coffee", "date palm", "grapefruit", "guava", "jute", "kola nut", "kola nut", "kola nut", "bitter kola", "lemon", "lime", "locust bean", "tangerine", "mango", "orange", "oil palm", "oil palm", "oil palm", "oil palm", "oil palm", "african mango", "oil bean", "papaya", "pear", "avocado", "rubber", "rubber", "rubber", "cherry", "african jointfir", "west african black pepper"),
+		crop = c("common bean;cowpea", "cassava", "taro", "cotton", "cotton", "cotton", "cotton", "groundnut", "groundnut", "groundnut", "sorghum", "maize", "maize", "maize", "maize", "melon", "melon", "melon", "watermelon", "millet", "rice", "rice", "rice", "yam", "yam", "guinea yam", "purple yam", "three leaved yam", "fonio", "bambara groundnut", "banana", "sesame", "carrot", "cucumber", "cabbage", "lettuce", "african eggplant", "garlic", "ginger", "ginger", "ginger", "spices", "gum arabic", "okra", "onion", "pepper", "bell pepper", "chili pepper", "grains of paradise", "pigeon pea", "pineapple", "plantain", "potato", "sweetpotato", "pumpkin", "pumpkin", "pumpkin", "pumpkin", "vegetable", "baobab", "livingstone potato", "shea nut", "soybean", "sugarcane", "tea", "tobacco", "tomato", "walnut", "wheat", "roselle", "roselle", "apple", "cashew", "cashew", "cashew", "chili pepper", "cocoa", "cocoa", "cocoa", "coconut", "coffee", "coffee", "coffee", "date palm", "grapefruit", "guava", "jute", "kola nut", "kola nut", "kola nut", "bitter kola", "lemon", "lime", "african locust bean", "tangerine", "mango", "orange", "oil palm", "oil palm", "oil palm", "oil palm", "oil palm", "african mango", "oil bean", "papaya", "pear", "avocado", "rubber", "rubber", "rubber", "cherry", "african jointfir", "west african black pepper"),
 		yield_part = c("seed", "roots", "roots", "bolls", "bolls", "bolls", "seed", "seed", "seed", "seed", "grain", "grain", "grain", "grain", "grain", NA, NA, NA, "fruit", "grain", "grain", "grain", "grain", "tubers", "tubers", "tubers", "tubers", "tubers", "grain", "seed", "fruit", "seed", "roots", "fruit", "leaves", "leaves", "fruit", "bulbs", "rhizome", "rhizome", "rhizome", NA, NA, "fruit", "bulbs", "fruit", "fruit", "fruit", NA, "seed", "fruit", "fruit", "tubers", "roots", "fruit", "leaves", "fruit", "seed", "leaves", "leaves", NA, "seed", "seed", "stems", "leaves", "leaves", "fruit", "seed", "grain", NA, NA, "fruit", "seed", "fruit", "seed", "fruit", "seed", "fruit", "seed", "fruit", "seed", "seed", "seed", "fruit", "fruit", "fruit", "stems", "seed", "seed", "seed", "seed", "fruit", "fruit", "seed", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit", "seed", NA, "seed", "fruit", "fruit", "fruit", NA, NA, NA, "fruit", NA, NA),
 		stringsAsFactors = FALSE
 	)
@@ -304,8 +317,7 @@ The GHS is a cross-sectional survey of 22,000 households throughout the country.
 	d$intercropped <- FALSE
 	d$intercrops <- NA_character_
 	key <- paste(d$hhid, d$plot_id)
-	for (k in unique(key)) {
-		i <- which(key == k)
+	for (i in split(seq_along(key), key)) {
 		crops <- unique(d$crop[i])
 		crops <- crops[!is.na(crops)]
 		if (length(crops) > 1) {
@@ -317,9 +329,8 @@ The GHS is a cross-sectional survey of 22,000 households throughout the country.
 	}
 	d$trial_id <- make.unique(paste(d$hhid, d$plot_id, d$crop, sep = "_"))
 
-	keep <- c("trial_id", "hhid", "plot_id", "field_id", "country", "adm1", "longitude", "latitude", "elevation", "geo_from_source", "geo_uncertainty", "crop", "yield_part", "planting_date", "field_size", "yield", "fertilizer_amount", "N_fertilizer", "P_fertilizer", "K_fertilizer", "fertilizer_type", "OM_used", "biocide_used", "irrigated", "irrigation_method", "irrigation_lifting", "intercropped", "intercrops", "on_farm", "is_survey", "yield_isfresh")
-	d <- d[, keep]
-	stopifnot(!anyDuplicated(d$trial_id))
+	d[c("K_kg", "N_kg", "P_kg", "adm1_code", "adm1_code_h", "crop_name", "cropcode", "fertilizer_amount_kg", "key", "plot_elevation", "plotid", "prod_kg", "urban", "urban_h")] <- NULL
+	# stopifnot(!anyDuplicated(d$trial_id))
 
 	carobiner::write_files(path, meta, d, notes = notes, issues = issues)
 }

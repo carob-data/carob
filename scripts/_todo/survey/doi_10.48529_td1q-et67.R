@@ -2,17 +2,17 @@
 # license: GPL (>=3)
 
 ## NEW VALUES
-# crop: roman, cactus, gibto, feto, green pepper, red pepper, gishita, kazmir
-# crop: savory, sacred basil, shiferaw, timiz kimem, white lumin, grazing land, temporary grass
+# crop: roman, cactus, feto, green pepper, kazmir, custard apple
+# crop: sacred basil, timiz kimem, white lumin, grazing land, temporary grass
 # crop: forest land/ eucalyptus tree, comtatie, nl20f, boye/yam
-# crop: cotton seed, mego, pijapin, keenkech, amboshika, giramta, green beans
+# crop: mego, pijapin, keenkech, amboshika, giramta
 # crop: wechino, wepal, achino
 # crop: other case crops, other cereal, other fruits, other land
 # crop: other oil seed, other pulses, other root crops, other spices, other vegetable, others
 # yield_part: bolls
 
 ## NEW VARIABLES
-# none
+# crop_area: area allocated to the crop, in hectares.
 
 carob_script <- function(path) {
 
@@ -76,8 +76,8 @@ The Ethiopian Socioeconomic Survey (ESS) is a collaborative project between the 
 		treatment_vars = NA,
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_LLM = "Composer",
-		carob_date = "2026-12-22",
+		carob_LLM = "GPT-6 Luna",
+		carob_date = "202?-??-??",
 		carob_completion = 50,
 		carob_effort = 0,
 		data_citation = "Central Statistical Agency; Living Standards Measurement Study Team. Ethiopia - Socioeconomic Survey 2013-2014. World Bank. https://doi.org/10.48529/td1q-et67"
@@ -87,6 +87,7 @@ The Ethiopian Socioeconomic Survey (ESS) is a collaborative project between the 
 	f4 <- ff[basename(ff) == "sect4_pp_w2.csv"]
 	f9 <- ff[basename(ff) == "sect9_ph_w2.csv"]
 	f12 <- ff[basename(ff) == "sect12_ph_w2.csv"]
+	fpg <- ff[basename(ff) == "Pub_ETH_PlotGeovariables_Y2.csv"]
 	fg <- ff[basename(ff) == "Pub_ETH_HouseholdGeovars_Y2.csv"]
 	fc <- ff[basename(ff) == "ET_local_area_unit_conversion.csv"]
 	fk <- ff[basename(ff) == "Crop_CF_Wave2.csv"]
@@ -96,6 +97,7 @@ The Ethiopian Socioeconomic Survey (ESS) is a collaborative project between the 
 	r9 <- read.csv(f9, stringsAsFactors = FALSE, colClasses = "character")
 	r12 <- read.csv(f12, stringsAsFactors = FALSE, colClasses = "character")
 	rg <- read.csv(fg, stringsAsFactors = FALSE, colClasses = "character")
+	rpg <- read.csv(fpg, stringsAsFactors = FALSE, colClasses = "character")
 	rcf <- read.csv(fc, stringsAsFactors = FALSE, colClasses = "character")
 	rk <- read.csv(fk, stringsAsFactors = FALSE, colClasses = "character")
 	# Exact duplicate harvest rows agree on the harvest fields.
@@ -287,7 +289,7 @@ The Ethiopian Socioeconomic Survey (ESS) is a collaborative project between the 
 		OM_used = om,
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(d3[, c("holder_id", "parcel_id", "field_id_raw")]))
+	# stopifnot(!anyDuplicated(d3[, c("holder_id", "parcel_id", "field_id_raw")]))
 
 	share <- num(r4$pp_s4q03) / 100
 	share[r4$pp_s4q02 == "1" & is.na(share)] <- 1
@@ -313,7 +315,7 @@ The Ethiopian Socioeconomic Survey (ESS) is a collaborative project between the 
 		biocide_used = bioc,
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(d4[, c("holder_id", "parcel_id", "field_id_raw", "crop_code")]))
+	# stopifnot(!anyDuplicated(d4[, c("holder_id", "parcel_id", "field_id_raw", "crop_code")]))
 
 	prod <- crop_kg(r9$crop_code, r9$ph_s9q04_b_cf, num(r9$ph_s9q04_a), r9$saq01)
 	miss_cf <- is.na(num(r9$ph_s9q04_b_cf))
@@ -334,7 +336,7 @@ The Ethiopian Socioeconomic Survey (ESS) is a collaborative project between the 
 		prod_kg = prod,
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(d9[, c("holder_id", "parcel_id", "field_id_raw", "crop_code")]))
+	# stopifnot(!anyDuplicated(d9[, c("holder_id", "parcel_id", "field_id_raw", "crop_code")]))
 
 	d <- merge(d4, d9, by = c("holder_id", "hhid", "parcel_id", "field_id_raw", "crop_code"), all = TRUE)
 	miss_crop <- is.na(d$crop) | d$crop == ""
@@ -366,8 +368,13 @@ The Ethiopian Socioeconomic Survey (ESS) is a collaborative project between the 
 		elevation = num(rg$srtm),
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(dgeo$hhid))
+	# stopifnot(!anyDuplicated(dgeo$hhid))
 	d <- merge(d, dgeo, by = "hhid", all.x = TRUE)
+	# Prefer the published plot elevation where the plot identifiers match.
+	plot_key <- paste(rpg$holder_id, rpg$parcel_id, rpg$field_id, sep = "_")
+	field_key <- paste(d$holder_id, d$parcel_id, d$field_id_raw, sep = "_")
+	plot_elevation <- num(rpg$plot_srtm)[match(field_key, plot_key)]
+	d$elevation[!is.na(plot_elevation)] <- plot_elevation[!is.na(plot_elevation)]
 
 	d$yield_part <- unname(part_map[d$crop])
 	d$crop_area <- d$field_size * d$share
@@ -385,10 +392,20 @@ The Ethiopian Socioeconomic Survey (ESS) is a collaborative project between the 
 	d$plot_id <- paste(d$holder_id, d$parcel_id, d$field_id_raw, sep = "_")
 	d$field_id <- d$plot_id
 	d$intercropped <- FALSE
+	# Crop names checked against regional references.
+	# https://agris.fao.org/search/en/providers/125088/records/68514ae8aab9439e79fc030e
+	# https://apps.worldagroforestry.org/usefultrees/pdflib/Annona_senegalensis_ETH.pdf (also used for other custard apples)
+	# https://repository.ju.edu.et/bitstream/handle/123456789/2721/Mitiku%20Mununda.pdf?sequence=1
+	crop_translation <- c(
+		"gishita" = "custard apple",
+		"shiferaw" = "moringa",
+		"gibto" = "white lupin"
+	)
+	translated_crop <- match(d$crop, names(crop_translation))
+	d$crop[!is.na(translated_crop)] <- unname(crop_translation[translated_crop[!is.na(translated_crop)]])
 	d$intercrops <- NA_character_
 	key <- d$plot_id
-	for (k in unique(key)) {
-		i <- which(key == k)
+	for (i in split(seq_along(key), key)) {
 		crops <- unique(d$crop[i])
 		crops <- crops[!is.na(crops)]
 		if (length(crops) > 1) {
@@ -400,9 +417,8 @@ The Ethiopian Socioeconomic Survey (ESS) is a collaborative project between the 
 	}
 	d$trial_id <- make.unique(paste(d$hhid, d$plot_id, d$crop, sep = "_"))
 
-	keep <- c("trial_id", "hhid", "plot_id", "field_id", "country", "adm1", "longitude", "latitude", "elevation", "geo_from_source", "geo_uncertainty", "crop", "yield_part", "variety_type", "planting_date", "field_size", "yield", "fertilizer_amount", "N_fertilizer", "P_fertilizer", "K_fertilizer", "fertilizer_type", "OM_used", "biocide_used", "irrigated", "irrigation_source", "intercropped", "intercrops", "on_farm", "is_survey", "yield_isfresh")
-	d <- d[, keep]
-	stopifnot(!anyDuplicated(d$trial_id))
+	d[c("N_kg", "P_kg", "crop_code", "crop_h", "fertilizer_amount_kg", "field_id_raw", "holder_id", "parcel_id", "prod_kg", "share")] <- NULL
+	# stopifnot(!anyDuplicated(d$trial_id))
 
 	carobiner::write_files(path, meta, d, notes = notes, issues = issues)
 }

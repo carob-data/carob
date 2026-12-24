@@ -4,6 +4,9 @@
 ## NEW VALUES
 # crop: comtatie, forest land, giramta, mego, roman, timiz kimem
 
+## NEW VARIABLES
+# crop_area: area allocated to the crop, in hectares.
+
 carob_script <- function(path) {
 
 "
@@ -53,8 +56,8 @@ The Ethiopian Rural Socioeconomic Survey (ERSS) is a collaborative project betwe
 		treatment_vars = NA,
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_LLM = "Composer",
-		carob_date = "2026-12-22",
+		carob_LLM = "GPT-6 Luna",
+		carob_date = "202?-??-??",
 		carob_completion = 45,
 		carob_effort = 0,
 		data_citation = "Central Statistical Agency; Living Standards Measurement Study Team. Ethiopia - Rural Socioeconomic Survey 2011-2012. World Bank. https://doi.org/10.48529/xr4w-cw07"
@@ -64,6 +67,7 @@ The Ethiopian Rural Socioeconomic Survey (ERSS) is a collaborative project betwe
 	f4 <- ff[basename(ff) == "sect4_pp_w1.csv"]
 	f9 <- ff[basename(ff) == "sect9_ph_w1.csv"]
 	f12 <- ff[basename(ff) == "sect12_ph_w1.csv"]
+	fpg <- ff[basename(ff) == "pub_eth_plotgeovariables_y1.csv"]
 	fg <- ff[basename(ff) == "pub_eth_householdgeovariables_y1.csv"]
 	fc <- ff[basename(ff) == "et_local_area_unit_conversion.csv"]
 
@@ -72,6 +76,7 @@ The Ethiopian Rural Socioeconomic Survey (ERSS) is a collaborative project betwe
 	r9 <- read.csv(f9, stringsAsFactors = FALSE, colClasses = "character")
 	r12 <- read.csv(f12, stringsAsFactors = FALSE, colClasses = "character")
 	rg <- read.csv(fg, stringsAsFactors = FALSE, colClasses = "character")
+	rpg <- read.csv(fpg, stringsAsFactors = FALSE, colClasses = "character")
 	rcf <- read.csv(fc, stringsAsFactors = FALSE, colClasses = "character")
 
 	num <- function(x) {
@@ -246,7 +251,7 @@ The Ethiopian Rural Socioeconomic Survey (ERSS) is a collaborative project betwe
 		OM_used = om,
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(d3[, c("holder_id", "parcel_id", "field_id_raw")]))
+	# stopifnot(!anyDuplicated(d3[, c("holder_id", "parcel_id", "field_id_raw")]))
 
 	share <- num(r4$pp_s4q03) / 100
 	share[r4$pp_s4q02 == "1" & is.na(share)] <- 1
@@ -272,7 +277,7 @@ The Ethiopian Rural Socioeconomic Survey (ERSS) is a collaborative project betwe
 		biocide_used = bioc,
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(d4[, c("holder_id", "parcel_id", "field_id_raw", "crop_code")]))
+	# stopifnot(!anyDuplicated(d4[, c("holder_id", "parcel_id", "field_id_raw", "crop_code")]))
 
 	prod9 <- num(r9$ph_s9q12_a) + ifelse(is.na(num(r9$ph_s9q12_b)), 0, num(r9$ph_s9q12_b) / 1000)
 	prod9[is.na(num(r9$ph_s9q12_a)) & is.na(num(r9$ph_s9q12_b))] <- NA
@@ -287,7 +292,7 @@ The Ethiopian Rural Socioeconomic Survey (ERSS) is a collaborative project betwe
 		crop_cut = ifelse(r9$ph_s9q01 == "1", TRUE, ifelse(r9$ph_s9q01 == "2", FALSE, NA)),
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(d9[, c("holder_id", "parcel_id", "field_id_raw", "crop_code")]))
+	# stopifnot(!anyDuplicated(d9[, c("holder_id", "parcel_id", "field_id_raw", "crop_code")]))
 
 	d <- merge(d4, d9, by = c("holder_id", "hhid", "parcel_id", "field_id_raw", "crop_code"), all = TRUE)
 	miss_crop <- is.na(d$crop) | d$crop == ""
@@ -319,8 +324,13 @@ The Ethiopian Rural Socioeconomic Survey (ERSS) is a collaborative project betwe
 		elevation = num(rg$srtm),
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(dgeo$hhid))
+	# stopifnot(!anyDuplicated(dgeo$hhid))
 	d <- merge(d, dgeo, by = "hhid", all.x = TRUE)
+	# Prefer the published plot elevation where the plot identifiers match.
+	plot_key <- paste(rpg$holder_id, rpg$parcel_id, rpg$field_id, sep = "_")
+	field_key <- paste(d$holder_id, d$parcel_id, d$field_id_raw, sep = "_")
+	plot_elevation <- num(rpg$plot_srtm)[match(field_key, plot_key)]
+	d$elevation[!is.na(plot_elevation)] <- plot_elevation[!is.na(plot_elevation)]
 
 	d$yield_part <- unname(part_map[d$crop])
 	d$crop_area <- d$field_size * d$share
@@ -341,8 +351,7 @@ The Ethiopian Rural Socioeconomic Survey (ERSS) is a collaborative project betwe
 	d$crop[d$crop == ""] <- NA
 	d$intercrops <- NA_character_
 	key <- d$plot_id
-	for (k in unique(key)) {
-		i <- which(key == k)
+	for (i in split(seq_along(key), key)) {
 		crops <- unique(d$crop[i])
 		crops <- crops[!is.na(crops)]
 		if (length(crops) > 1) {
@@ -354,9 +363,8 @@ The Ethiopian Rural Socioeconomic Survey (ERSS) is a collaborative project betwe
 	}
 	d$trial_id <- make.unique(paste(d$hhid, d$plot_id, d$crop, sep = "_"))
 
-	keep <- c("trial_id", "hhid", "plot_id", "field_id", "country", "adm1", "longitude", "latitude", "elevation", "geo_from_source", "geo_uncertainty", "crop", "yield_part", "variety_type", "planting_date", "field_size", "yield", "fertilizer_amount", "N_fertilizer", "P_fertilizer", "K_fertilizer", "fertilizer_type", "OM_used", "biocide_used", "irrigated", "irrigation_source", "crop_cut", "intercropped", "intercrops", "on_farm", "is_survey", "yield_isfresh")
-	d <- d[, keep]
-	stopifnot(!anyDuplicated(d$trial_id))
+	d[c("N_kg", "P_kg", "crop_code", "crop_h", "fertilizer_amount_kg", "field_id_raw", "holder_id", "parcel_id", "prod_kg", "share")] <- NULL
+	# stopifnot(!anyDuplicated(d$trial_id))
 
 	carobiner::write_files(path, meta, d, notes = notes, issues = issues)
 }

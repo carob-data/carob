@@ -102,7 +102,7 @@ notes <- "
 		"erect prickly pear", "apple", "avocado", "banana", "beetroot", "cardamom", "khat", "chickpea",
 		"chili pepper", "pea", "white lupin", "groundnut", "green bean", "faba bean", "lentil",
 		"flax", "mung bean", "noug", "pineapple", "potato", "pumpkin", "bell pepper",
-		"bell pepper", "rapeseed", "kidney bean", "soybean", "sugarcane", "sweetpotato",
+		"chili pepper", "rapeseed", "kidney bean", "soybean", "sugarcane", "sweetpotato",
 		"tomato", "lemon", "mandarin", "mango", "orange", "cereal", "fruit",
 		"pulse", "root", "vegetable", "oilseed", "soursop", "taro",
 		"white sapote", "moringa", "zira", "ethiopian basil", "pasture", "pasture",

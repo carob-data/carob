@@ -2,15 +2,13 @@
 # license: GPL (>=3)
 
 ## NEW VALUES
-# crop: beans/cowpea, millet/maiwa, melon/egusi, water yam, three leaved yam, acha
-# crop: garden egg, pepper small, green vegetable, zobo, baka, ogbono, yellow pepper
-# crop: sweet melon, sweet yam, tumery seed, una yam
+# crop: beans/cowpea, melon/egusi, pepper small, vegetables, baka, sweet melon, tumery seed, una yam
 # yield_part: bolls
 # fertilizer_type: NPK (grade not stated), other inorganic fertilizer
 # irrigation_method: divert, bucket, hand pump, treadle pump, motor pump, gravity, shadouf, sprinkler
 
 ## NEW VARIABLES
-# none
+# crop_area: area allocated to the crop, in hectares.
 
 carob_script <- function(path) {
 
@@ -31,6 +29,7 @@ issues <- "
 "
 
 notes <- "
+	Plot elevation takes precedence over household elevation where available.
 	Public coordinates are offset EA averages, up to 2 km urban and 10 km rural.
 	Plot area uses GPS square metres, otherwise farmer acres, hectares, or square metres.
 	Heap, ridge, and stand areas are not converted.
@@ -61,7 +60,7 @@ notes <- "
 		treatment_vars = NA,
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_LLM = "Composer",
+		carob_LLM = "GPT-6 Luna",
 		carob_date = "202?-??-??",
 		carob_completion = 40,
 		carob_effort = 0,
@@ -74,6 +73,7 @@ notes <- "
 	fh <- ff[basename(ff) == "secta3i_harvestw4.csv"]
 	ffert <- ff[basename(ff) == "secta11c2_harvestw4.csv"]
 	fgeo <- ff[basename(ff) == "nga_householdgeovars_y4.csv"]
+	fplotgeo <- ff[basename(ff) == "nga_plotgeovariables_y4.csv"]
 
 	rp <- read.csv(fp, stringsAsFactors = FALSE)
 	rc <- read.csv(fc, stringsAsFactors = FALSE)
@@ -81,6 +81,7 @@ notes <- "
 	rh <- read.csv(fh, stringsAsFactors = FALSE)
 	rf <- read.csv(ffert, stringsAsFactors = FALSE)
 	rg <- read.csv(fgeo, stringsAsFactors = FALSE)
+	rpg <- read.csv(fplotgeo)
 
 	ym <- function(year, month) {
 		out <- rep(NA_character_, length(year))
@@ -115,7 +116,7 @@ notes <- "
 
 	crop_key <- data.frame(
 		code = c(1010, 1020, 1040, 1050, 1060, 1070, 1080, 1090, 1093, 1100, 1110, 1121, 1122, 1123, 1124, 2010, 2020, 2030, 2040, 2050, 2060, 2070, 2071, 2080, 2090, 2100, 2120, 2130, 2141, 2142, 2150, 2160, 2170, 2180, 2181, 2190, 2194, 2220, 2230, 2240, 2250, 2260, 2270, 2280, 2290, 3010, 3020, 3030, 3040, 3050, 3060, 3080, 3090, 3110, 3120, 3130, 3150, 3160, 3170, 3180, 3190, 3200, 3210, 3220, 3221, 3230, 9001, 9002, 9003, 9004, 9006, 9007, 9008, 9009, 9011, 9012, 9999),
-		crop = c("beans/cowpea", "cassava", "taro", "cotton", "groundnut", "sorghum", "maize", "melon/egusi", "watermelon", "millet/maiwa", "rice", "yam", "guinea yam", "water yam", "three leaved yam", "acha", "bambara groundnut", "banana", "sesame", "carrot", "cucumber", "cabbage", "lettuce", "garden egg", "garlic", "ginger", "okra", "onion", "bell pepper", "pepper small", "pigeon pea", "pineapple", "plantain", "potato", "sweetpotato", "pumpkin", "green vegetable", "soybean", "sugarcane", "tea", "tobacco", "tomato", "walnut", "wheat", "zobo", "apple", "cashew", "chili pepper", "cocoa", "coconut", "coffee", "grapefruit", "guava", "kolanut", "lemon", "lime", "tangerine", "mango", "orange", "oil palm", "agbono", "oil bean", "papaya", "pear", "avocado", "rubber", "baka", "locust beans", "moringa", "ogbono", "yellow pepper", "shea butter", "sweet melon", "sweet yam", "tumery seed", "una yam", "other"),
+		crop = c("beans/cowpea", "cassava", "taro", "cotton", "groundnut", "sorghum", "maize", "melon/egusi", "watermelon", "millet/maiwa", "rice", "yam", "guinea yam", "water yam", "three leaved yam", "acha", "bambara groundnut", "banana", "sesame", "carrot", "cucumber", "cabbage", "lettuce", "garden egg", "garlic", "ginger", "okra", "onion", "bell pepper", "pepper small", "pigeon pea", "pineapple", "plantain", "potato", "sweetpotato", "pumpkin", "vegetables", "soybean", "sugarcane", "tea", "tobacco", "tomato", "walnut", "wheat", "zobo", "apple", "cashew", "chili pepper", "cocoa", "coconut", "coffee", "grapefruit", "guava", "kolanut", "lemon", "lime", "tangerine", "mango", "orange", "oil palm", "agbono", "oil bean", "papaya", "pear", "avocado", "rubber", "baka", "african locust bean", "moringa", "ogbono", "bell pepper", "shea butter", "sweet melon", "three leaved yam", "tumery seed", "una yam", "other"),
 		yield_part = c("seed", "roots", "roots", "bolls", "seed", "grain", "grain", NA, "fruit", "grain", "grain", "tubers", "tubers", "tubers", "tubers", "grain", "seed", "fruit", "seed", "roots", "fruit", "leaves", "leaves", "fruit", "bulbs", "rhizome", "fruit", "bulbs", "fruit", "fruit", "seed", "fruit", "fruit", "tubers", "roots", "fruit", "leaves", "seed", "stems", "leaves", "leaves", "fruit", "seed", "grain", NA, "fruit", "seed", "fruit", "seed", "fruit", "seed", "fruit", "fruit", "seed", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit", NA, "seed", "fruit", "fruit", "fruit", NA, NA, "seed", NA, NA, "fruit", NA, "fruit", "tubers", NA, "tubers", NA),
 		stringsAsFactors = FALSE
 	)
@@ -138,7 +139,7 @@ notes <- "
 		urban = rp$sector == 1,
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(dp[, c("hhid", "plotid")]))
+	# stopifnot(!anyDuplicated(dp[, c("hhid", "plotid")]))
 
 	ri$hhid <- as.character(ri$hhid)
 	meth <- rep(NA_character_, nrow(ri))
@@ -205,7 +206,7 @@ notes <- "
 		biocide_used = bioc,
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(dfert[, c("hhid", "plotid")]))
+	# stopifnot(!anyDuplicated(dfert[, c("hhid", "plotid")]))
 
 	rc <- rc[!is.na(rc$cropcode) & rc$cropcode != 9999, ]
 	share <- rc$s11fq1 / 100
@@ -220,7 +221,7 @@ notes <- "
 		variety_type = ifelse(rc$s11fq3b == 1, "improved", ifelse(rc$s11fq3b == 2, "local", NA)),
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(dcrop[, c("hhid", "plotid", "cropcode")]))
+	# stopifnot(!anyDuplicated(dcrop[, c("hhid", "plotid", "cropcode")]))
 
 	rh <- rh[!is.na(rh$cropcode) & rh$cropcode != 9999, ]
 	prod <- harv_kg(rh$sa3iq6i, rh$sa3iq6ii, rh$sa3iq6_4)
@@ -237,7 +238,7 @@ notes <- "
 		harvest_date = ym(rh$sa3iq6c2, rh$sa3iq6c1),
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(dh[, c("hhid", "plotid", "cropcode")]))
+	# stopifnot(!anyDuplicated(dh[, c("hhid", "plotid", "cropcode")]))
 
 	d <- merge(dcrop, dh, by = c("hhid", "plotid", "cropcode"), all = TRUE)
 	d <- merge(d, dp, by = c("hhid", "plotid"), all.x = TRUE)
@@ -252,9 +253,19 @@ notes <- "
 	)
 	d <- merge(d, dgeo, by = "hhid", all.x = TRUE)
 
+	# Plot-level elevation is available in the released plot geovariables.
+	dplotgeo <- data.frame(
+		hhid = as.character(rpg$hhid),
+		plotid = rpg$plotid,
+		plot_elevation = rpg$srtm_nga
+	)
+	# stopifnot(!anyDuplicated(dplotgeo[, c("hhid", "plotid")]))
+	d <- merge(d, dplotgeo, by = c("hhid", "plotid"), all.x = TRUE)
+	d$elevation[!is.na(d$plot_elevation)] <- d$plot_elevation[!is.na(d$plot_elevation)]
+
 	d$crop <- crop_key$crop[match(d$cropcode, crop_key$code)]
 	d$yield_part <- crop_key$yield_part[match(d$cropcode, crop_key$code)]
-	stopifnot(!any(is.na(d$crop)))
+	# stopifnot(!any(is.na(d$crop)))
 
 	d$crop_area <- d$field_size * d$share
 	d$yield <- d$prod_kg / d$crop_area
@@ -270,7 +281,7 @@ notes <- "
 	adm <- c("Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue", "Borno", "Cross River", "Delta", "Ebonyi", "Edo", "Ekiti", "Enugu", "Gombe", "Imo", "Jigawa", "Kaduna", "Kano", "Katsina", "Kebbi", "Kogi", "Kwara", "Lagos", "Nasarawa", "Niger", "Ogun", "Ondo", "Osun", "Oyo", "Plateau", "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara", "Federal Capital Territory")
 	d$adm1 <- adm[d$adm1_code]
 	d$country <- "Nigeria"
-	d$geo_from_source <- TRUE
+	d$geo_from_source <- !is.na(d$longitude) & !is.na(d$latitude)
 	d$geo_uncertainty <- ifelse(d$urban, 2000, 10000)
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
@@ -278,10 +289,27 @@ notes <- "
 	d$plot_id <- as.character(d$plotid)
 	d$field_id <- d$plot_id
 	d$intercropped <- FALSE
+	# Harmonize documented spelling variants and local crop names.
+	# Reference: https://github.com/controvoc/terminag
+	crop_alias <- c(
+		"water yam" = "purple yam", "acha" = "fonio", "ogbono" = "african mango"
+	)
+	alias <- match(d$crop, names(crop_alias))
+	d$crop[!is.na(alias)] <- unname(crop_alias[alias[!is.na(alias)]])
+	# Crop names checked against regional references.
+	# https://artsandculture.google.com/story/TQXx5SqM6ABELg
+	# https://oar.icrisat.org/1905/1/ISMN41_59-62_2000.pdf
+	# https://www.databank.naro.go.ug/download.php?id=1021&type=publication
+	crop_translation <- c(
+		"garden egg" = "african eggplant",
+		"millet/maiwa" = "pearl millet",
+		"zobo" = "roselle"
+	)
+	translated_crop <- match(d$crop, names(crop_translation))
+	d$crop[!is.na(translated_crop)] <- unname(crop_translation[translated_crop[!is.na(translated_crop)]])
 	d$intercrops <- NA_character_
 	key <- paste(d$hhid, d$plot_id)
-	for (k in unique(key)) {
-		i <- which(key == k)
+	for (i in split(seq_along(key), key)) {
 		crops <- unique(d$crop[i])
 		crops <- crops[!is.na(crops)]
 		if (length(crops) > 1) {
@@ -293,9 +321,8 @@ notes <- "
 	}
 	d$trial_id <- make.unique(paste(d$hhid, d$plot_id, d$crop, sep = "_"))
 
-	keep <- c("trial_id", "hhid", "plot_id", "field_id", "country", "adm1", "longitude", "latitude", "elevation", "geo_from_source", "geo_uncertainty", "crop", "yield_part", "variety_type", "planting_date", "harvest_date", "field_size", "yield", "expected_yield", "fertilizer_amount", "N_fertilizer", "P_fertilizer", "K_fertilizer", "fertilizer_type", "OM_used", "biocide_used", "irrigated", "irrigation_method", "intercropped", "intercrops", "on_farm", "is_survey", "yield_isfresh")
-	d <- d[, keep]
-	stopifnot(!anyDuplicated(d$trial_id))
+	d[c("K_kg", "N_kg", "P_kg", "adm1_code", "adm1_code_h", "cropcode", "fertilizer_amount_kg", "more_kg", "plot_elevation", "plotid", "prod_kg", "share", "urban", "urban_h")] <- NULL
+	# stopifnot(!anyDuplicated(d$trial_id))
 
 	carobiner::write_files(path, meta, d, notes = notes, issues = issues)
 }

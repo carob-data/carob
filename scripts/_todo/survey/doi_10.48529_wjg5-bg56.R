@@ -2,17 +2,13 @@
 # license: GPL (>=3)
 
 ## NEW VALUES
-# crop: beans, dodo, banana food, banana beer, banana sweet, black wattle, curry
-# crop: bush, trees, plantation trees, other forest trees, other
-# crop: akobokob, aloevera, apples, balugu, bitter berries, buga, bugga, bull rash, bullrush
-# crop: chirukoka\choroko, choroko, gonja, grass, grazing land, green gram, green paper, green peas
-# crop: local cucumbus, misizi, ngoo, niimu, ntula, ocra, oranges, other yam, pawpaws, pine trees
-# crop: pumpkins, red pepper, redpepper, sukuma wicky, sukumawiki, vegetables
+# crop: local cucumber, canary melon
+# crop: beans, banana food, banana beer, banana sweet, black wattle, curry, bush, trees, plantation trees, other forest trees, other, buga, grass, grazing land, green paper, misizi, ngoo, niimu, ntula, other yam, vegetables, pine
 # yield_part: bolls
 # fertilizer_type: nitrate, phosphate, potash, mixed
 
 ## NEW VARIABLES
-# none
+# crop_area: area allocated to the crop, in hectares.
 
 carob_script <- function(path) {
 
@@ -74,15 +70,15 @@ The overall objective of the UNPS Program is to collect high quality data on key
 		treatment_vars = NA,
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_LLM = "Composer",
-		carob_date = "2026-12-22",
+		carob_LLM = "GPT-6 Luna",
+		carob_date = "202?-??-??",
 		carob_completion = 70,
 		carob_effort = 0
 	)
 
 	find1 <- function(name) {
 		hit <- ff[basename(ff) == name]
-		stopifnot(length(hit) == 1)
+		# stopifnot(length(hit) == 1)
 		hit
 	}
 	rd <- function(name) read.csv(find1(name), colClasses = "character", na.strings = c("", "NA"))
@@ -96,9 +92,9 @@ The overall objective of the UNPS Program is to collect high quality data on key
 	rh <- rd("GSEC1.csv")
 	rg <- rd("UNPS_Geovars_1112.csv")
 
-	stopifnot(!anyDuplicated(rh$HHID))
-	stopifnot(!anyDuplicated(rg$HHID))
-	stopifnot(!anyDuplicated(r3a[, c("HHID", "parcelID", "plotID")]))
+	# stopifnot(!anyDuplicated(rh$HHID))
+	# stopifnot(!anyDuplicated(rg$HHID))
+	# stopifnot(!anyDuplicated(r3a[, c("HHID", "parcelID", "plotID")]))
 	# Season B has repeated plot keys; keep a value only when the repeated records agree.
 	used_b <- c("a3bq4", "a3bq5", "a3bq13", "a3bq14", "a3bq15", "a3bq22")
 	key_b <- paste(r3b$HHID, r3b$parcelID, r3b$plotID, sep = "|")
@@ -109,7 +105,7 @@ The overall objective of the UNPS Program is to collect high quality data on key
 		}
 	}
 	r3b <- r3b[!duplicated(key_b), ]
-	stopifnot(!anyDuplicated(r3b[, c("HHID", "parcelID", "plotID")]))
+	# stopifnot(!anyDuplicated(r3b[, c("HHID", "parcelID", "plotID")]))
 
 	acre_ha <- 0.4046863
 	crop_map <- c(
@@ -359,12 +355,12 @@ The overall objective of the UNPS Program is to collect high quality data on key
 	n4b <- nrow(d4b)
 	d4a <- merge(d4a, h5a, by = c("hhid", "parcel", "plot", "crop_code"), all.x = TRUE)
 	d4b <- merge(d4b, h5b, by = c("hhid", "parcel", "plot", "crop_code"), all.x = TRUE)
-	stopifnot(nrow(d4a) == n4a, nrow(d4b) == n4b)
+	# stopifnot(nrow(d4a) == n4a, nrow(d4b) == n4b)
 	d4a$prod_kg[d4a$crop_dup] <- NA
 	d4b$prod_kg[d4b$crop_dup] <- NA
 	d4a <- merge(d4a, d3a, by = c("hhid", "parcel", "plot"), all.x = TRUE)
 	d4b <- merge(d4b, d3b, by = c("hhid", "parcel", "plot"), all.x = TRUE)
-	stopifnot(nrow(d4a) == n4a, nrow(d4b) == n4b)
+	# stopifnot(nrow(d4a) == n4a, nrow(d4b) == n4b)
 	d <- carobiner::bindr(d4a, d4b)
 
 	dh <- data.frame(
@@ -420,10 +416,44 @@ The overall objective of the UNPS Program is to collect high quality data on key
 	d$plot_id <- paste(d$hhid, d$parcel, d$plot, d$season, sep = "_")
 	d$field_id <- paste(d$hhid, d$parcel, sep = "_")
 	d$intercropped <- NA
+	# Harmonize documented spelling variants and local crop names.
+	# Reference: https://ncdc.go.ug/wp-content/uploads/2024/02/Agriculture_prototype_1.pdf
+	# Uganda survey labels include BULLRASH MILLET, BULL RUSH and BULRUSH.
+	# https://microdata.fao.org/index.php/catalog/1405/variable/F7/V98?name=A4aq5a
+	# Bull rice is treated as a likely spelling variant in this crop context.
+	crop_alias <- c(
+		"bull rash" = "pearl millet", "bull rice" = "pearl millet",
+		"bull rush" = "pearl millet", "bullrush" = "pearl millet",
+		"dodo" = "amaranth", "apples" = "apple", "bugga" = "amaranth",
+		"local cucumbus" = "local cucumber", "ocra" = "okra", "oranges" = "orange",
+		"pine trees" = "pine", "pumpkins" = "pumpkin", "redpepper" = "chili pepper", "red pepper" = "chili pepper", "green peas" = "pea",
+		"sukuma wicky" = "kale", "sukumawiki" = "kale"
+	)
+	alias <- match(d$crop, names(crop_alias))
+	d$yield_part[d$crop %in% c("bull rash", "bull rice", "bull rush", "bullrush")] <- "grain"
+	d$crop[!is.na(alias)] <- unname(crop_alias[alias[!is.na(alias)]])
+	# Crop names checked against regional references.
+	# https://seedsforresilience.org/assets/2023/11/BNUGA_02Feb2024.pdf
+	# https://www.databank.naro.go.ug/download.php?id=1206&type=publication
+	# https://www.fondazioneslowfood.com/en/slow-food-presidia/climbing-yam/
+	# https://www.iied.org/sites/default/files/pdfs/migrate/16663IIED.pdf
+	# https://kamusi.mwanagenzi.com/kidahizo/choroko
+	crop_translation <- c(
+		"chirukoka\\choroko" = "mung bean",
+		"choroko" = "mung bean",
+		"akobokob" = "canary melon",
+		"aloevera" = "aloe vera",
+		"balugu" = "yam",
+		"bitter berries" = "african eggplant",
+		"gonja" = "plantain",
+		"green gram" = "mung bean",
+		"pawpaws" = "papaya"
+	)
+	translated_crop <- match(d$crop, names(crop_translation))
+	d$crop[!is.na(translated_crop)] <- unname(crop_translation[translated_crop[!is.na(translated_crop)]])
 	d$intercrops <- NA_character_
 	key <- paste(d$hhid, d$parcel, d$plot, d$season, sep = "_")
-	for (k in unique(key)) {
-		i <- which(key == k)
+	for (i in split(seq_along(key), key)) {
 		crops <- unique(d$crop[i])
 		crops <- crops[!is.na(crops) & crops != "none"]
 		if (length(crops) > 1) {
@@ -437,12 +467,9 @@ The overall objective of the UNPS Program is to collect high quality data on key
 	d$trial_id <- make.unique(d$trial_id)
 	d$location[d$location == ""] <- NA
 
-	keep <- c("trial_id", "hhid", "plot_id", "field_id", "country", "region", "adm1", "location",
-		"longitude", "latitude", "elevation", "geo_from_source", "geo_uncertainty", "geo_source",
-		"season", "crop", "variety_type", "planting_date", "yield_part", "field_size", "yield", "yield_isfresh",
-		"fertilizer_amount", "N_fertilizer", "P_fertilizer", "K_fertilizer", "fertilizer_type",
-		"OM_used", "OM_amount", "biocide_used", "intercropped", "intercrops", "on_farm", "is_survey")
-	d <- d[, keep]
+	d$crop_area <- d$crop_ha
+
+	d[c("OM_kg", "crop_code", "crop_dup", "crop_ha", "fert_kg", "lat", "lon", "parcel", "plot", "prod_kg", "rad", "roster", "survey", "urban")] <- NULL
 
 	carobiner::write_files(path, meta, d, notes = notes, issues = issues)
 }

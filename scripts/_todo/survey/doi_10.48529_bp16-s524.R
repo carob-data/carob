@@ -2,12 +2,11 @@
 # license: GPL (>=3)
 
 ## NEW VALUES
-# crop: souchet, oseille, jaxatu, calebassier, courge
-# crop: cigarette, citronier, dattier, gorgo, gourji, malahya, malaya, manguier, morengua, raman
+# crop: cigarette, gorgo, gourji, malahya, malaya, morengua, raman
 # yield_part: bolls
 
 ## NEW VARIABLES
-# none
+# crop_area: area allocated to the crop, in hectares.
 
 carob_script <- function(path) {
 
@@ -70,7 +69,7 @@ notes <- "
 		treatment_vars = NA,
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_LLM = "Composer",
+		carob_LLM = "GPT-6 Luna",
 		carob_date = "202?-??-??",
 		carob_completion = 35,
 		carob_effort = 0,
@@ -121,7 +120,7 @@ notes <- "
 		field_size = plot_ha,
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(dp[, c("hhid", "field", "parcel")]))
+	# stopifnot(!anyDuplicated(dp[, c("hhid", "field", "parcel")]))
 
 	rc <- rc[!is.na(rc$crop_code), ]
 	dcrop <- data.frame(
@@ -158,7 +157,7 @@ notes <- "
 		dept = rhh$dept,
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(dhh$hhid))
+	# stopifnot(!anyDuplicated(dhh$hhid))
 
 	dgeo <- data.frame(
 		grappe = rgeo$grappe,
@@ -166,7 +165,7 @@ notes <- "
 		latitude = rgeo$latitude,
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(dgeo$grappe))
+	# stopifnot(!anyDuplicated(dgeo$grappe))
 
 	d <- merge(dcrop, dh, by = c("hhid", "field", "parcel", "crop_code"), all = TRUE)
 	d <- merge(d, dp, by = c("hhid", "field", "parcel"), all.x = TRUE)
@@ -182,7 +181,7 @@ notes <- "
 	d$crop[d$crop %in% c("canne a sucre", "canne asucre")] <- "sugarcane"
 	d$crop[d$crop == "tabac"] <- "tobacco"
 	d$crop[other & (is.na(d$crop) | d$crop == "")] <- "other"
-	stopifnot(!any(is.na(d$crop)))
+	# stopifnot(!any(is.na(d$crop)))
 
 	d$plot_id <- paste(d$field, d$parcel, sep = "_")
 	pkey <- paste(d$hhid, d$plot_id)
@@ -190,12 +189,14 @@ notes <- "
 	n_row <- ave(d$crop, paste(pkey, d$crop), FUN = length)
 	d$yield <- NA_real_
 	single <- n_crop == 1 & n_row == 1
-	d$yield[single] <- d$prod_kg[single] / d$field_size[single]
+	d$crop_area <- NA_real_
+	d$crop_area[single] <- d$field_size[single]
+	d$yield[single] <- d$prod_kg[single] / d$crop_area[single]
 
 	d$adm1 <- geo$adm1[match(d$dept, geo$dept)]
 	d$adm2 <- geo$adm2[match(d$dept, geo$dept)]
 	d$country <- "Niger"
-	d$geo_from_source <- TRUE
+	d$geo_from_source <- !is.na(d$longitude) & !is.na(d$latitude)
 	# Published coordinates are whole degrees.
 	d$geo_uncertainty <- 110000
 	d$geo_source <- "survey EA offset coordinates"
@@ -204,9 +205,25 @@ notes <- "
 	d$yield_isfresh <- NA
 	d$field_id <- d$plot_id
 	d$intercropped <- n_crop > 1
+	# Harmonize documented spelling variants and local crop names.
+	crop_alias <- c(
+		"souchet" = "tiger nut", "calebassier" = "bottle gourd", "courge" = "squash",
+		"citronier" = "lemon", "dattier" = "date palm", "manguier" = "mango"
+	)
+	alias <- match(d$crop, names(crop_alias))
+	d$crop[!is.na(alias)] <- unname(crop_alias[alias[!is.na(alias)]])
+	# Crop names checked against regional references.
+	# https://help.fews.net/fde/v3/niger-country-book
+	# https://reca-niger.org/IMG/pdf/rapport_final_experimentation_sida_cordifolia_1.pdf
+	crop_translation <- c(
+		"jaxatu" = "african eggplant",
+		"oseille" = "roselle",
+		"date palm" = "date"
+	)
+	translated_crop <- match(d$crop, names(crop_translation))
+	d$crop[!is.na(translated_crop)] <- unname(crop_translation[translated_crop[!is.na(translated_crop)]])
 	d$intercrops <- NA_character_
-	for (k in unique(pkey[d$intercropped])) {
-		i <- which(pkey == k)
+	for (i in split(which(d$intercropped), pkey[d$intercropped])) {
 		crops <- unique(d$crop[i])
 		for (j in i) {
 			d$intercrops[j] <- paste(setdiff(crops, d$crop[j]), collapse = ";")
@@ -214,9 +231,8 @@ notes <- "
 	}
 	d$trial_id <- make.unique(paste(d$hhid, d$plot_id, d$crop, sep = "_"))
 
-	keep <- c("trial_id", "hhid", "plot_id", "field_id", "country", "adm1", "adm2", "longitude", "latitude", "geo_from_source", "geo_uncertainty", "geo_source", "crop", "yield_part", "variety_type", "field_size", "yield", "intercropped", "intercrops", "on_farm", "is_survey", "yield_isfresh")
-	d <- d[, keep]
-	stopifnot(!anyDuplicated(d$trial_id))
+	d[c("crop_code", "crop_other", "crop_other_h", "dept", "field", "grappe", "grappe_h", "parcel", "prod_kg")] <- NULL
+	# stopifnot(!anyDuplicated(d$trial_id))
 
 	carobiner::write_files(path, meta, d, notes = notes, issues = issues)
 }

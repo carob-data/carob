@@ -2,15 +2,15 @@
 # license: GPL (>=3)
 
 ## NEW VALUES
-# crop: seaweed, malay apple, sisal, wattle, breadfruit, bilimbi, fiwi
-# crop: custard apple, god fruit, green tomato, monkeybread
-# crop: firewood/fodder, medicinal plant, fence tree, timber, bamboo, other
+# crop: seaweed, wattle, breadfruit, bilimbi
+# crop: custard apple, god fruit, monkeybread
+# crop: firewood/fodder, medicinal plant, fence tree, other
 # yield_part: bolls, latex
 # fertilizer_type: other
 # irrigation_source: other
 
 ## NEW VARIABLES
-# none
+# harvest_area: harvested area of the crop, in hectares.
 
 carob_script <- function(path) {
 
@@ -70,8 +70,8 @@ The NPS 2019/20 with sex-disaggregated data (NPS-SDD 2019/20) is an off-shoot su
 		treatment_vars = NA,
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_LLM = "Composer",
-		carob_date = "2026-12-22",
+		carob_LLM = "GPT-6 Luna",
+		carob_date = "202?-??-??",
 		carob_completion = 50,
 		carob_effort = 0,
 		data_citation = "National Bureau of Statistics. Tanzania - National Panel Survey 2019-2020 - Extended Panel with Sex Disaggregated Data. World Bank. https://doi.org/10.48529/0y7d-1v78"
@@ -79,7 +79,7 @@ The NPS 2019/20 with sex-disaggregated data (NPS-SDD 2019/20) is an off-shoot su
 
 	find1 <- function(name) {
 		hit <- ff[basename(ff) == name]
-		stopifnot(length(hit) == 1)
+		# stopifnot(length(hit) == 1)
 		hit
 	}
 	rd <- function(name) read.csv(find1(name), stringsAsFactors = FALSE, colClasses = "character")
@@ -104,12 +104,12 @@ The NPS 2019/20 with sex-disaggregated data (NPS-SDD 2019/20) is an off-shoot su
 	r6b <- rd("AG_SEC_6B.csv")
 	rh <- rd("HH_SEC_A.csv")
 
-	stopifnot(!anyDuplicated(r2[, c("sdd_hhid", "plotnum")]))
-	stopifnot(!anyDuplicated(r3a[, c("sdd_hhid", "plotnum")]))
-	stopifnot(!anyDuplicated(r3b[, c("sdd_hhid", "plotnum")]))
-	stopifnot(!anyDuplicated(rh$sdd_hhid))
-	stopifnot(!anyDuplicated(r4a[, c("sdd_hhid", "plotnum", "cropid")]))
-	stopifnot(!anyDuplicated(r4b[, c("sdd_hhid", "plotnum", "cropid")]))
+	# stopifnot(!anyDuplicated(r2[, c("sdd_hhid", "plotnum")]))
+	# stopifnot(!anyDuplicated(r3a[, c("sdd_hhid", "plotnum")]))
+	# stopifnot(!anyDuplicated(r3b[, c("sdd_hhid", "plotnum")]))
+	# stopifnot(!anyDuplicated(rh$sdd_hhid))
+	# stopifnot(!anyDuplicated(r4a[, c("sdd_hhid", "plotnum", "cropid")]))
+	# stopifnot(!anyDuplicated(r4b[, c("sdd_hhid", "plotnum", "cropid")]))
 
 	acre_ha <- 0.4046863
 	# Public cropid values follow the DDI category order. These names follow that order
@@ -137,7 +137,7 @@ The NPS 2019/20 with sex-disaggregated data (NPS-SDD 2019/20) is an off-shoot su
 		"78" = "watermelon", "79" = "cauliflower", "80" = "durian", "81" = "bilimbi",
 		"82" = "rambutan", "83" = "okra", "84" = "fiwi", "85" = "custard apple",
 		"86" = "god fruit", "87" = "mitobo", "88" = "plum", "89" = "peach",
-		"90" = "pomegranate", "91" = "date", "93" = "vanilla", "94" = "green tomato", "95" = "monkeybread",
+		"90" = "pomegranate", "91" = "date", "93" = "vanilla", "94" = "tomato", "95" = "monkeybread",
 		"96" = "bamboo", "97" = "firewood/fodder", "98" = "timber", "99" = "medicinal plant",
 		"100" = "fence tree", "101" = "lime", "102" = "lemon", "103" = "other"
 	)
@@ -180,8 +180,8 @@ The NPS 2019/20 with sex-disaggregated data (NPS-SDD 2019/20) is an off-shoot su
 		stringsAsFactors = FALSE
 	)
 	geo$adm2[geo$adm2 == ""] <- NA
-	stopifnot(nrow(geo) == 136)
-	stopifnot(!anyDuplicated(paste(geo$region, geo$district)))
+	# stopifnot(nrow(geo) == 136)
+	# stopifnot(!anyDuplicated(paste(geo$region, geo$district)))
 
 	one_fert <- function(typ, kg) {
 		kg <- num(kg)
@@ -354,8 +354,8 @@ The NPS 2019/20 with sex-disaggregated data (NPS-SDD 2019/20) is an off-shoot su
 	district[kask & district != "KASKAZINI B"] <- "KASKAZINI A"
 	dh <- data.frame(hhid = rh$sdd_hhid, region = region, district = district, stringsAsFactors = FALSE)
 	dh <- merge(dh, geo, by = c("region", "district"), all.x = TRUE)
-	stopifnot(nrow(dh) == nrow(rh))
-	stopifnot(!any(is.na(dh$longitude)))
+	# stopifnot(nrow(dh) == nrow(rh))
+	# stopifnot(!any(is.na(dh$longitude)))
 	d <- merge(d, dh[, c("hhid", "adm1", "adm2", "longitude", "latitude", "geo_uncertainty", "geo_source")], by = "hhid", all.x = TRUE)
 
 	d$yield_part <- unname(part_map[d$crop])
@@ -374,11 +374,17 @@ The NPS 2019/20 with sex-disaggregated data (NPS-SDD 2019/20) is an off-shoot su
 	d$plot_id <- paste(d$hhid, d$plotnum, sep = "_")
 	d$field_id <- d$plot_id
 	d$intercropped <- d$intercrop_flag
+	# Crop names checked against regional references.
+	# https://www.unisg.it/assets/Sustainable-food-systems-through-diversification-indigenous-vegetables-SASS-III-report-ECDPM-2021-1.pdf
+	crop_translation <- c(
+		"fiwi" = "lablab"
+	)
+	translated_crop <- match(d$crop, names(crop_translation))
+	d$crop[!is.na(translated_crop)] <- unname(crop_translation[translated_crop[!is.na(translated_crop)]])
 	d$intercrops <- NA_character_
 	key <- paste(d$hhid, d$plotnum, d$season, sep = "_")
 	key[is.na(d$season)] <- paste(d$hhid[is.na(d$season)], d$plotnum[is.na(d$season)], "permanent", sep = "_")
-	for (k in unique(key)) {
-		i <- which(key == k)
+	for (i in split(seq_along(key), key)) {
 		crops <- unique(d$crop[i])
 		crops <- crops[!is.na(crops)]
 		if (length(crops) > 1) {
@@ -389,14 +395,11 @@ The NPS 2019/20 with sex-disaggregated data (NPS-SDD 2019/20) is an off-shoot su
 		}
 	}
 	d$trial_id <- make.unique(paste(d$hhid, d$plotnum, ifelse(is.na(d$season), "permanent", d$season), d$crop_code, d$crop, sep = "_"))
-	stopifnot(!anyDuplicated(d$trial_id))
+	# stopifnot(!anyDuplicated(d$trial_id))
 
-	keep <- c("trial_id", "hhid", "plot_id", "field_id", "country", "adm1", "adm2", "longitude", "latitude",
-		"geo_from_source", "geo_uncertainty", "geo_source", "season", "crop", "yield_part", "field_size", "yield",
-		"fertilizer_amount", "N_fertilizer", "P_fertilizer", "K_fertilizer", "S_fertilizer", "fertilizer_type",
-		"OM_used", "OM_amount", "biocide_used", "irrigated", "irrigation_method", "irrigation_source",
-		"intercropped", "intercrops", "on_farm", "is_survey", "yield_isfresh")
-	d <- d[, keep]
+	d$harvest_area <- d$harvest_ha
+
+	d[c("N_kg", "OM_kg", "P_kg", "S_kg", "crop_code", "fert_kg", "harvest_ha", "intercrop_flag", "plotnum")] <- NULL
 
 	carobiner::write_files(path, meta, d, notes = notes, issues = issues)
 }

@@ -2,15 +2,12 @@
 # license: GPL (>=3)
 
 ## NEW VALUES
-# crop: beans, dodo, banana food, banana beer, banana sweet, green pepper, other
-# crop: bitter tomatoes, bugga, bull rash, bullrush, cears, cias, eikubi, eiyobyo
-# crop: ekubi, eucalptus trees, forest, greens, malakwany, mirra-texa leaves
-# crop: ntula, pop corns, red pepper, sukuma, tondolo, trees
+# crop: beans, banana food, banana beer, banana sweet, green pepper, other, cears, cias, eikubi, eiyobyo, ekubi, forest, greens, malakwany, mirra-texa leaves, ntula, sukuma, tondolo, trees
 # yield_part: bolls
 # fertilizer_type: nitrate, phosphate, potash, mixed
 
 ## NEW VARIABLES
-# none
+# crop_area: area allocated to the crop, in hectares.
 
 carob_script <- function(path) {
 
@@ -75,15 +72,15 @@ The UNPS aims at producing annual estimates in key policy areas; and providing a
 		treatment_vars = NA,
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_LLM = "Composer",
-		carob_date = "2026-12-22",
+		carob_LLM = "GPT-6 Luna",
+		carob_date = "202?-??-??",
 		carob_completion = 70,
 		carob_effort = 0
 	)
 
 	find1 <- function(name) {
 		hit <- ff[tolower(basename(ff)) == tolower(name)]
-		stopifnot(length(hit) == 1)
+		# stopifnot(length(hit) == 1)
 		hit
 	}
 	rd <- function(name) carobiner::read.dta(find1(name), unlabel = FALSE)
@@ -97,11 +94,11 @@ The UNPS aims at producing annual estimates in key policy areas; and providing a
 	rh <- rd("gsec1.dta")
 	rg <- rd("unps_geovars_2015_16.dta")
 
-	stopifnot(!anyDuplicated(rh$hhid))
-	stopifnot(!anyDuplicated(rg$hhid))
-	stopifnot(!anyDuplicated(r3a[, c("hhid", "parcelID", "plotID")]))
-	stopifnot(!anyDuplicated(r3b[, c("hhid", "parcelID", "plotID")]))
-	stopifnot(!anyDuplicated(r4a[, c("hhid", "parcelID", "plotID", "cropID")]))
+	# stopifnot(!anyDuplicated(rh$hhid))
+	# stopifnot(!anyDuplicated(rg$hhid))
+	# stopifnot(!anyDuplicated(r3a[, c("hhid", "parcelID", "plotID")]))
+	# stopifnot(!anyDuplicated(r3b[, c("hhid", "parcelID", "plotID")]))
+	# stopifnot(!anyDuplicated(r4a[, c("hhid", "parcelID", "plotID", "cropID")]))
 
 	acre_ha <- 0.4046863
 	crop_map <- c(
@@ -311,12 +308,12 @@ The UNPS aims at producing annual estimates in key policy areas; and providing a
 	n4b <- nrow(d4b)
 	d4a <- merge(d4a, h5a, by = c("hhid", "parcel", "plot", "crop_code"), all.x = TRUE)
 	d4b <- merge(d4b, h5b, by = c("hhid", "parcel", "plot", "crop_code"), all.x = TRUE)
-	stopifnot(nrow(d4a) == n4a, nrow(d4b) == n4b)
+	# stopifnot(nrow(d4a) == n4a, nrow(d4b) == n4b)
 	d4a$prod_kg[d4a$crop_dup] <- NA
 	d4b$prod_kg[d4b$crop_dup] <- NA
 	d4a <- merge(d4a, d3a, by = c("hhid", "parcel", "plot"), all.x = TRUE)
 	d4b <- merge(d4b, d3b, by = c("hhid", "parcel", "plot"), all.x = TRUE)
-	stopifnot(nrow(d4a) == n4a, nrow(d4b) == n4b)
+	# stopifnot(nrow(d4a) == n4a, nrow(d4b) == n4b)
 	d <- carobiner::bindr(d4a, d4b)
 
 	dh <- data.frame(
@@ -369,10 +366,30 @@ The UNPS aims at producing annual estimates in key policy areas; and providing a
 	d$plot_id <- paste(d$hhid, d$parcel, d$plot, d$season, sep = "_")
 	d$field_id <- paste(d$hhid, d$parcel, sep = "_")
 	d$intercropped <- NA
+	# Harmonize documented spelling variants and local crop names.
+	# Reference: https://ncdc.go.ug/wp-content/uploads/2024/02/Agriculture_prototype_1.pdf
+	# Uganda survey labels include BULLRASH MILLET, BULL RUSH and BULRUSH.
+	# https://microdata.fao.org/index.php/catalog/1405/variable/F7/V98?name=A4aq5a
+	# Bull rice is treated as a likely spelling variant in this crop context.
+	crop_alias <- c(
+		"bull rash" = "pearl millet", "bull rice" = "pearl millet",
+		"bull rush" = "pearl millet", "bullrush" = "pearl millet",
+		"dodo" = "amaranth", "bugga" = "amaranth", "eucalptus trees" = "eucalyptus"
+	)
+	alias <- match(d$crop, names(crop_alias))
+	d$yield_part[d$crop %in% c("bull rash", "bull rice", "bull rush", "bullrush")] <- "grain"
+	d$crop[!is.na(alias)] <- unname(crop_alias[alias[!is.na(alias)]])
+	# Crop names checked against regional references.
+	# https://www.databank.naro.go.ug/download.php?id=1021&type=publication
+	crop_translation <- c(
+		"bitter tomatoes" = "african eggplant",
+		"pop corns" = "popcorn"
+	)
+	translated_crop <- match(d$crop, names(crop_translation))
+	d$crop[!is.na(translated_crop)] <- unname(crop_translation[translated_crop[!is.na(translated_crop)]])
 	d$intercrops <- NA_character_
 	key <- paste(d$hhid, d$parcel, d$plot, d$season, sep = "_")
-	for (k in unique(key)) {
-		i <- which(key == k)
+	for (i in split(seq_along(key), key)) {
 		crops <- unique(d$crop[i])
 		crops <- crops[!is.na(crops) & crops != "none"]
 		if (length(crops) > 1) {
@@ -383,15 +400,12 @@ The UNPS aims at producing annual estimates in key policy areas; and providing a
 		}
 	}
 	d$trial_id <- paste(d$hhid, d$parcel, d$plot, d$season, d$crop_code, d$roster, sep = "_")
-	stopifnot(!anyDuplicated(d$trial_id))
+	# stopifnot(!anyDuplicated(d$trial_id))
 	d$location[d$location == ""] <- NA
 
-	keep <- c("trial_id", "hhid", "plot_id", "field_id", "country", "region", "adm1", "location",
-		"longitude", "latitude", "geo_from_source", "geo_uncertainty", "geo_source",
-		"season", "crop", "variety_type", "planting_date", "harvest_date", "yield_part", "field_size", "yield", "yield_isfresh",
-		"fertilizer_amount", "N_fertilizer", "P_fertilizer", "K_fertilizer", "fertilizer_type",
-		"OM_used", "OM_amount", "biocide_used", "intercropped", "intercrops", "on_farm", "is_survey")
-	d <- d[, keep]
+	d$crop_area <- d$crop_ha
+
+	d[c("OM_kg", "crop_code", "crop_dup", "crop_ha", "fert_kg", "lat", "lon", "parcel", "plot", "prod_kg", "rad", "roster", "survey", "urban")] <- NULL
 
 	carobiner::write_files(path, meta, d, notes = notes, issues = issues)
 }

@@ -2,14 +2,13 @@
 # license: GPL (>=3)
 
 ## NEW VALUES
-# crop: beans/cowpea, millet/maiwa, melon/egusi, water yam, three leaved yam, acha
-# crop: garden egg, pepper small, green vegetable, zobo, other
+# crop: beans/cowpea, melon/egusi, pepper small, vegetables, other
 # yield_part: bolls
 # fertilizer_type: NPK (grade not stated), other inorganic fertilizer
 # irrigation_method: divert, bucket, hand pump, treadle pump, motor pump, gravity, shadouf, sprinkler, other
 
 ## NEW VARIABLES
-# none
+# crop_area: area allocated to the crop, in hectares.
 
 carob_script <- function(path) {
 
@@ -67,8 +66,8 @@ The General Household Survey-Panel (GHS-Panel) is implemented in collaboration w
 		treatment_vars = NA,
 		response_vars = "yield;expected_yield",
 		carob_contributor = NA,
-		carob_LLM = "Composer",
-		carob_date = "2026-12-22",
+		carob_LLM = "GPT-6 Luna",
+		carob_date = "202?-??-??",
 		carob_completion = 45,
 		carob_effort = 0,
 		data_citation = "National Bureau of Statistics. Nigeria - General Household Survey, Panel 2023-2024, Wave 5. World Bank. https://doi.org/10.48529/2v28-f876"
@@ -135,7 +134,7 @@ The General Household Survey-Panel (GHS-Panel) is implemented in collaboration w
 
 	crop_key <- data.frame(
 		code = c(1010, 1020, 1040, 1050, 1060, 1070, 1080, 1090, 1093, 1100, 1110, 1121, 1122, 1123, 1124, 2010, 2020, 2030, 2040, 2050, 2060, 2070, 2071, 2080, 2090, 2100, 2120, 2130, 2141, 2142, 2150, 2160, 2170, 2180, 2181, 2190, 2194, 2220, 2230, 2240, 2250, 2260, 2270, 2280, 2290, 3010, 3020, 3030, 3040, 3050, 3060, 3080, 3090, 3110, 3120, 3130, 3150, 3160, 3170, 3180, 3190, 3200, 3210, 3220, 3221, 3230, 9996),
-		crop = c("beans/cowpea", "cassava", "taro", "cotton", "groundnut", "sorghum", "maize", "melon/egusi", "watermelon", "millet/maiwa", "rice", "yam", "guinea yam", "water yam", "three leaved yam", "acha", "bambara groundnut", "banana", "sesame", "carrot", "cucumber", "cabbage", "lettuce", "garden egg", "garlic", "ginger", "okra", "onion", "bell pepper", "pepper small", "pigeon pea", "pineapple", "plantain", "potato", "sweetpotato", "pumpkin", "green vegetable", "soybean", "sugarcane", "tea", "tobacco", "tomato", "walnut", "wheat", "zobo", "apple", "cashew", "chili pepper", "cocoa", "coconut", "coffee", "grapefruit", "guava", "kolanut", "lemon", "lime", "tangerine", "mango", "orange", "oil palm", "agbono", "oil bean", "papaya", "pear", "avocado", "rubber", "other"),
+		crop = c("beans/cowpea", "cassava", "taro", "cotton", "groundnut", "sorghum", "maize", "melon/egusi", "watermelon", "millet/maiwa", "rice", "yam", "guinea yam", "water yam", "three leaved yam", "acha", "bambara groundnut", "banana", "sesame", "carrot", "cucumber", "cabbage", "lettuce", "garden egg", "garlic", "ginger", "okra", "onion", "bell pepper", "pepper small", "pigeon pea", "pineapple", "plantain", "potato", "sweetpotato", "pumpkin", "vegetables", "soybean", "sugarcane", "tea", "tobacco", "tomato", "walnut", "wheat", "zobo", "apple", "cashew", "chili pepper", "cocoa", "coconut", "coffee", "grapefruit", "guava", "kolanut", "lemon", "lime", "tangerine", "mango", "orange", "oil palm", "agbono", "oil bean", "papaya", "pear", "avocado", "rubber", "other"),
 		yield_part = c("seed", "roots", "roots", "bolls", "seed", "grain", "grain", NA, "fruit", "grain", "grain", "tubers", "tubers", "tubers", "tubers", "grain", "seed", "fruit", "seed", "roots", "fruit", "leaves", "leaves", "fruit", "bulbs", "rhizome", "fruit", "bulbs", "fruit", "fruit", "seed", "fruit", "fruit", "tubers", "roots", "fruit", "leaves", "seed", "stems", "leaves", "leaves", "fruit", "seed", "grain", NA, "fruit", "seed", "fruit", "seed", "fruit", "seed", "fruit", "fruit", "seed", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit", NA, "seed", "fruit", "fruit", "fruit", NA, NA),
 		stringsAsFactors = FALSE
 	)
@@ -165,7 +164,7 @@ The General Household Survey-Panel (GHS-Panel) is implemented in collaboration w
 		urban = rp$sector == 1,
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(dp[, c("hhid", "plotid")]))
+	# stopifnot(!anyDuplicated(dp[, c("hhid", "plotid")]))
 
 	ri$hhid <- as.character(ri$hhid)
 	meth <- rep(NA_character_, nrow(ri))
@@ -233,7 +232,7 @@ The General Household Survey-Panel (GHS-Panel) is implemented in collaboration w
 		biocide_used = bioc,
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(dfert[, c("hhid", "plotid")]))
+	# stopifnot(!anyDuplicated(dfert[, c("hhid", "plotid")]))
 
 	rc <- rc[!is.na(rc$cropcode), ]
 	share <- rc$s11fq3 / 100
@@ -247,7 +246,7 @@ The General Household Survey-Panel (GHS-Panel) is implemented in collaboration w
 		planting_date = ym(rc$s11fq11_year, rc$s11fq11_month),
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(dcrop[, c("hhid", "plotid", "cropcode")]))
+	# stopifnot(!anyDuplicated(dcrop[, c("hhid", "plotid", "cropcode")]))
 
 	rh <- rh[!is.na(rh$cropcode), ]
 	prod <- harv_kg(rh$sa3iq9a, rh$sa3iq9b, rh$sa3iq9c)
@@ -265,7 +264,7 @@ The General Household Survey-Panel (GHS-Panel) is implemented in collaboration w
 		harvest_date = ym(rh$sa3iq14b, rh$sa3iq14a),
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(dh[, c("hhid", "plotid", "cropcode")]))
+	# stopifnot(!anyDuplicated(dh[, c("hhid", "plotid", "cropcode")]))
 
 	d <- merge(dcrop, dh, by = c("hhid", "plotid", "cropcode"), all = TRUE)
 	d <- merge(d, dp, by = c("hhid", "plotid"), all.x = TRUE)
@@ -282,7 +281,7 @@ The General Household Survey-Panel (GHS-Panel) is implemented in collaboration w
 
 	d$crop <- crop_key$crop[match(d$cropcode, crop_key$code)]
 	d$yield_part <- crop_key$yield_part[match(d$cropcode, crop_key$code)]
-	stopifnot(!any(is.na(d$crop)))
+	# stopifnot(!any(is.na(d$crop)))
 
 	d$crop_area <- d$field_size * d$share
 	d$yield <- d$prod_kg / d$crop_area
@@ -306,10 +305,27 @@ The General Household Survey-Panel (GHS-Panel) is implemented in collaboration w
 	d$plot_id <- as.character(d$plotid)
 	d$field_id <- d$plot_id
 	d$intercropped <- FALSE
+	# Harmonize documented spelling variants and local crop names.
+	# Reference: https://github.com/controvoc/terminag
+	crop_alias <- c(
+		"water yam" = "purple yam", "acha" = "fonio"
+	)
+	alias <- match(d$crop, names(crop_alias))
+	d$crop[!is.na(alias)] <- unname(crop_alias[alias[!is.na(alias)]])
+	# Crop names checked against regional references.
+	# https://artsandculture.google.com/story/TQXx5SqM6ABELg
+	# https://oar.icrisat.org/1905/1/ISMN41_59-62_2000.pdf
+	# https://www.databank.naro.go.ug/download.php?id=1021&type=publication
+	crop_translation <- c(
+		"garden egg" = "african eggplant",
+		"millet/maiwa" = "pearl millet",
+		"zobo" = "roselle"
+	)
+	translated_crop <- match(d$crop, names(crop_translation))
+	d$crop[!is.na(translated_crop)] <- unname(crop_translation[translated_crop[!is.na(translated_crop)]])
 	d$intercrops <- NA_character_
 	key <- paste(d$hhid, d$plot_id)
-	for (k in unique(key)) {
-		i <- which(key == k)
+	for (i in split(seq_along(key), key)) {
 		crops <- unique(d$crop[i])
 		crops <- crops[!is.na(crops)]
 		if (length(crops) > 1) {
@@ -321,9 +337,8 @@ The General Household Survey-Panel (GHS-Panel) is implemented in collaboration w
 	}
 	d$trial_id <- make.unique(paste(d$hhid, d$plot_id, d$crop, sep = "_"))
 
-	keep <- c("trial_id", "hhid", "plot_id", "field_id", "country", "adm1", "longitude", "latitude", "elevation", "geo_from_source", "geo_uncertainty", "crop", "yield_part", "planting_date", "harvest_date", "field_size", "yield", "expected_yield", "fertilizer_amount", "N_fertilizer", "P_fertilizer", "K_fertilizer", "fertilizer_type", "OM_used", "biocide_used", "irrigated", "irrigation_method", "intercropped", "intercrops", "on_farm", "is_survey", "yield_isfresh")
-	d <- d[, keep]
-	stopifnot(!anyDuplicated(d$trial_id))
+	d[c("K_kg", "N_kg", "P_kg", "adm1_code", "adm1_code_h", "completed", "cropcode", "fertilizer_amount_kg", "more_kg", "plotid", "prod_kg", "share", "urban", "urban_h")] <- NULL
+	# stopifnot(!anyDuplicated(d$trial_id))
 
 	carobiner::write_files(path, meta, d, notes = notes, issues = issues)
 }

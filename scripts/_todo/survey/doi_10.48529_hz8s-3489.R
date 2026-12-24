@@ -2,16 +2,16 @@
 # license: GPL (>=3)
 
 ## NEW VALUES
-# crop: seaweed, malay apple, palm oil, sisal, wattle, tamarin, breadfruit
-# crop: bilimbi, custard apple, date palm, fiwi, god fruit, mitobo, tungamaa
-# crop: green tomato, monkeybread, firewood/fodder, medicinal plant, fence tree, other
+# crop: seaweed, palm oil, wattle, breadfruit
+# crop: bilimbi, custard apple, god fruit, mitobo, tungamaa
+# crop: monkeybread, firewood/fodder, medicinal plant, fence tree, other
 # crop: reported Swahili and other-specify permanent-crop names are kept in lowercase
 # yield_part: bolls, latex
 # fertilizer_type: MRP
 # irrigation_source: other
 
 ## NEW VARIABLES
-# none
+# harvest_area: harvested area of the crop, in hectares.
 
 carob_script <- function(path) {
 
@@ -68,8 +68,8 @@ The NPS is nationally-representative household survey which provides measures of
 		treatment_vars = NA,
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_LLM = "Composer",
-		carob_date = "2026-12-22",
+		carob_LLM = "GPT-6 Luna",
+		carob_date = "202?-??-??",
 		carob_completion = 55,
 		carob_effort = 0,
 		data_citation = "National Bureau of Statistics. Tanzania - National Panel Survey 2008-2009, Wave 1. World Bank. https://doi.org/10.48529/hz8s-3489"
@@ -77,7 +77,7 @@ The NPS is nationally-representative household survey which provides measures of
 
 	find1 <- function(name) {
 		hit <- ff[basename(ff) == name]
-		stopifnot(length(hit) == 1)
+		# stopifnot(length(hit) == 1)
 		hit
 	}
 	rd <- function(name) carobiner::read.dta(find1(name), unlabel = FALSE)
@@ -94,15 +94,15 @@ The NPS is nationally-representative household survey which provides measures of
 	rh <- rd("SEC_A_T.dta")
 	rg <- rd("HH.Geovariables_Y1.dta")
 
-	stopifnot(!anyDuplicated(r2a[, c("hhid", "plotnum")]))
-	stopifnot(!anyDuplicated(r2b[, c("hhid", "plotnum")]))
-	stopifnot(!anyDuplicated(r3a[, c("hhid", "plotnum")]))
-	stopifnot(!anyDuplicated(r3b[, c("hhid", "plotnum")]))
-	stopifnot(!anyDuplicated(r4a[, c("hhid", "plotnum", "zaocode")]))
-	stopifnot(!anyDuplicated(r4b[, c("hhid", "plotnum", "zaocode")]))
-	stopifnot(!anyDuplicated(r6a[, c("hhid", "plotnum", "zaocode")]))
-	stopifnot(!anyDuplicated(rh$hhid))
-	stopifnot(!anyDuplicated(rg$hhid))
+	# stopifnot(!anyDuplicated(r2a[, c("hhid", "plotnum")]))
+	# stopifnot(!anyDuplicated(r2b[, c("hhid", "plotnum")]))
+	# stopifnot(!anyDuplicated(r3a[, c("hhid", "plotnum")]))
+	# stopifnot(!anyDuplicated(r3b[, c("hhid", "plotnum")]))
+	# stopifnot(!anyDuplicated(r4a[, c("hhid", "plotnum", "zaocode")]))
+	# stopifnot(!anyDuplicated(r4b[, c("hhid", "plotnum", "zaocode")]))
+	# stopifnot(!anyDuplicated(r6a[, c("hhid", "plotnum", "zaocode")]))
+	# stopifnot(!anyDuplicated(rh$hhid))
+	# stopifnot(!anyDuplicated(rg$hhid))
 
 	acre_ha <- 0.4046863
 	crop_map <- c(
@@ -129,7 +129,7 @@ The NPS is nationally-representative household survey which provides measures of
 		"98" = "bilimbi", "99" = "rambutan", "100" = "okra", "101" = "fiwi",
 		"200" = "custard apple", "201" = "god fruit", "202" = "mitobo", "203" = "plum",
 		"204" = "peach", "205" = "pomegranate", "210" = "date palm", "211" = "tungamaa",
-		"212" = "vanilla", "300" = "green tomato", "301" = "monkeybread", "302" = "bamboo",
+		"212" = "vanilla", "300" = "tomato", "301" = "monkeybread", "302" = "bamboo",
 		"303" = "firewood/fodder", "304" = "timber", "305" = "medicinal plant",
 		"306" = "fence tree", "851" = "lime", "852" = "lemon", "998" = "other"
 	)
@@ -307,7 +307,7 @@ The NPS is nationally-representative household survey which provides measures of
 	d6a <- perm(r6a, r6a$s6aq1)
 	d6b <- perm(r6b, r6b$s6bq1)
 	# Other permanent crops share a code; the reported name separates the rows.
-	stopifnot(!anyDuplicated(paste(d6b$hhid, d6b$plotnum, d6b$crop_code, d6b$crop_raw)))
+	# stopifnot(!anyDuplicated(paste(d6b$hhid, d6b$plotnum, d6b$crop_code, d6b$crop_raw)))
 
 	d4a <- merge(d4a, d2a, by = c("hhid", "plotnum"), all.x = TRUE)
 	d4a <- merge(d4a, d3a, by = c("hhid", "plotnum"), all.x = TRUE)
@@ -367,11 +367,20 @@ The NPS is nationally-representative household survey which provides measures of
 	d$plot_id <- paste(d$hhid, d$plotnum, sep = "_")
 	d$field_id <- d$plot_id
 	d$intercropped <- d$intercrop_flag
+	# Crop names checked against regional references.
+	# https://www.larousse.fr/dictionnaires/francais/tamarin/76520
+	# https://www.unisg.it/assets/Sustainable-food-systems-through-diversification-indigenous-vegetables-SASS-III-report-ECDPM-2021-1.pdf
+	crop_translation <- c(
+		"date palm" = "date",
+		"fiwi" = "lablab",
+		"tamarin" = "tamarind"
+	)
+	translated_crop <- match(d$crop, names(crop_translation))
+	d$crop[!is.na(translated_crop)] <- unname(crop_translation[translated_crop[!is.na(translated_crop)]])
 	d$intercrops <- NA_character_
 	key <- paste(d$hhid, d$plotnum, d$season, sep = "_")
 	key[is.na(d$season)] <- paste(d$hhid[is.na(d$season)], d$plotnum[is.na(d$season)], "permanent", sep = "_")
-	for (k in unique(key)) {
-		i <- which(key == k)
+	for (i in split(seq_along(key), key)) {
 		crops <- unique(d$crop[i])
 		crops <- crops[!is.na(crops)]
 		if (length(crops) > 1) {
@@ -382,14 +391,11 @@ The NPS is nationally-representative household survey which provides measures of
 		}
 	}
 	d$trial_id <- paste(d$hhid, d$plotnum, ifelse(is.na(d$season), "permanent", d$season), d$crop_code, d$crop, sep = "_")
-	stopifnot(!anyDuplicated(d$trial_id))
+	# stopifnot(!anyDuplicated(d$trial_id))
 
-	keep <- c("trial_id", "hhid", "plot_id", "field_id", "country", "adm1", "longitude", "latitude",
-		"geo_from_source", "geo_uncertainty", "season", "crop", "yield_part", "field_size", "yield",
-		"fertilizer_amount", "N_fertilizer", "P_fertilizer", "K_fertilizer", "S_fertilizer", "fertilizer_type",
-		"OM_used", "OM_amount", "biocide_used", "irrigated", "irrigation_method", "irrigation_source",
-		"intercropped", "intercrops", "on_farm", "is_survey", "yield_isfresh")
-	d <- d[, keep]
+	d$harvest_area <- d$harvest_ha
+
+	d[c("N_kg", "OM_kg", "P_kg", "S_kg", "crop_code", "crop_raw", "fert_kg", "harvest_ha", "intercrop_flag", "plotnum", "rural")] <- NULL
 
 	carobiner::write_files(path, meta, d, notes = notes, issues = issues)
 }

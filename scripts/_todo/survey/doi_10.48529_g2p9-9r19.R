@@ -2,20 +2,15 @@
 # license: GPL (>=3)
 
 ## NEW VALUES
-# crop: tanaposi (Brassica napus leaves, locally also mpiru or rape)
-# crop: masuku (Uapaca kirkiana), custard apple, masau (Ziziphus mauritiana), paprika
-# crop: bluegam, boabab tree, cindirela, cot, deffferentkinds, englishmaize
-# crop: fertilizer tree, fuelwood tree, fungu, kachere, kadale, kamwamadzi
-# crop: kantchidwi trees, lokoti, luzi, m'bale, m'banga, malambe, matowo, mbale, mbimbe
-# crop: mkhobo, mphambuzi, mpundu trees, msangu, mthethe, mthuthu, musekese, mvunguti
-# crop: nkhobo, palm, palm fruit, pine, sanga, sendeleya, sisol, thombozi, topito, waterberry
+# crop: custard apple, bluegam, cindirela, cot, deffferentkinds, fertilizer tree, fuelwood tree, fungu, kamwamadzi, kantchidwi trees, lokoti, luzi, m'bale, mbimbe, mkhobo, mphambuzi, mpundu trees, nkhobo, palm, palm fruit, pine, sanga, sendeleya, sisol, topito, waterberry
 # yield_part: bolls
 # fertilizer_type: chitowe (23:21:0+4S), D compound (grade not stated), super D
 # irrigation_method: divert, hand pump, treadle pump, motor pump, gravity, can
 # land_tenure: allocated by family member, gift from non-household member
+# crop: wild loquat
 
 ## NEW VARIABLES
-# none
+# crop_area: area allocated to the crop, in hectares.
 
 carob_script <- function(path) {
 
@@ -69,7 +64,7 @@ notes <- "
 		treatment_vars = NA,
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_LLM = "Composer",
+		carob_LLM = "GPT-6 Luna",
 		carob_date = "202?-??-??",
 		carob_completion = 45,
 		carob_effort = 0,
@@ -157,7 +152,7 @@ notes <- "
 		out[code == 44] <- "tomato"
 		out[code == 45] <- "onion"
 		out[code == 46] <- "pea"
-		out[code == 47] <- "paprika"
+		out[code == 47] <- "bell pepper"
 		out
 	}
 
@@ -171,7 +166,7 @@ notes <- "
 		out[crop == "cotton"] <- "bolls"
 		out[crop == "sugarcane"] <- "stems"
 		out[crop %in% c("cabbage", "tanaposi", "pumpkin")] <- "leaves"
-		out[crop %in% c("okra", "tomato", "paprika")] <- "fruit"
+		out[crop %in% c("okra", "tomato", "bell pepper")] <- "fruit"
 		out[crop == "onion"] <- "bulbs"
 		out
 	}
@@ -468,7 +463,8 @@ notes <- "
 	}
 	dr <- season_rows(dr)
 	dm <- season_rows(dm)
-	dp$yield <- dp$prod_kg / dp$field_size
+	dp$crop_area <- dp$field_size
+	dp$yield <- dp$prod_kg / dp$crop_area
 	dp$fertilizer_amount <- NA_real_
 	dp$N_fertilizer <- NA_real_
 	dp$P_fertilizer <- NA_real_
@@ -489,14 +485,46 @@ notes <- "
 	dm$field_id <- dm$plot_id
 	dp$field_id <- dp$plot_id
 
-	keep <- c("hhid", "plot_id", "field_id", "season", "crop", "variety", "variety_type", "yield_part", "planting_date", "harvest_date", "field_size", "yield", "fertilizer_amount", "N_fertilizer", "P_fertilizer", "K_fertilizer", "S_fertilizer", "fertilizer_type", "OM_used", "biocide_used", "irrigated", "irrigation_method", "land_tenure")
-	d <- rbind(dr[, keep], dm[, keep], dp[, keep])
+	d <- carobiner::bindr(dr, dm, dp)
+	d[c("gardenid", "plotid", "share", "prod_kg", "harvest_month", "plant_year", "fertilizer_amount_kg", "N_kg", "P_kg", "K_kg", "S_kg")] <- NULL
 
+	# Harmonize documented spelling variants and local crop names.
+	# Malawi fruit names follow https://onlinelibrary.wiley.com/doi/10.1155/2023/2621434
+	crop_alias <- c(
+		"masuku" = "wild loquat", "masau" = "indian jujube", "tanaposi" = "rapeseed",
+		"boabab tree" = "baobab", "englishmaize" = "maize"
+	)
+	alias <- match(d$crop, names(crop_alias))
+	d$yield_part[d$crop %in% "tanaposi"] <- "leaves"
+	d$crop[!is.na(alias)] <- unname(crop_alias[alias[!is.na(alias)]])
+	# Crop names checked against regional references.
+	# https://apps.worldagroforestry.org/usefultrees/pdflib/Pericopsis_angolensis_TZA.pdf
+	# https://cales.arizona.edu/OALS/malawi/PLUS/appe.pdf
+	# https://mafoods.luanar.ac.mw/files/Malawian%20Food%20Composition%20Table%202019.pdf
+	# https://mpns.science.kew.org/mpns-portal/drugDetail?drugName=musekese
+	# https://onlinelibrary.wiley.com/doi/10.1155/2023/2621434
+	# https://www.frim.org.mw/wp-content/uploads/2023/09/Wood-Crop-Combination-Draft-Report-Copy.pdf
+	# https://cales.arizona.edu/OALS/malawi/PLUS/appe.pdf
+	crop_translation <- c(
+		"kachere" = "fig",
+		"mbale" = "abyssinian coral tree",
+		"kadale" = "velvet bush willow",
+		"m'banga" = "east african afrormosia",
+		"malambe" = "baobab",
+		"matowo" = "african chewing gum",
+		"msangu" = "white acacia",
+		"mthethe" = "whitethorn acacia",
+		"mthuthu" = "vogel's tephrosia",
+		"musekese" = "camel's foot tree",
+		"mvunguti" = "sausage tree",
+		"thombozi" = "horn-pod tree"
+	)
+	translated_crop <- match(d$crop, names(crop_translation))
+	d$crop[!is.na(translated_crop)] <- unname(crop_translation[translated_crop[!is.na(translated_crop)]])
 	d$intercrops <- NA_character_
 	d$intercropped <- FALSE
 	key <- paste(d$hhid, d$plot_id, d$season)
-	for (k in unique(key[!is.na(d$season)])) {
-		i <- which(key == k)
+	for (i in split(which(!is.na(d$season)), key[!is.na(d$season)])) {
 		crops <- unique(d$crop[i])
 		crops <- crops[!is.na(crops)]
 		if (length(crops) > 1) {
@@ -511,7 +539,7 @@ notes <- "
 	d <- merge(d, dhh, by = "hhid", all.x = TRUE)
 	d <- merge(d, dgeo, by = "hhid", all.x = TRUE)
 	d$country <- "Malawi"
-	d$geo_from_source <- TRUE
+	d$geo_from_source <- !is.na(d$longitude) & !is.na(d$latitude)
 	d$geo_uncertainty <- ifelse(d$urban, 2000, 10000)
 	d$urban <- NULL
 	d$on_farm <- TRUE

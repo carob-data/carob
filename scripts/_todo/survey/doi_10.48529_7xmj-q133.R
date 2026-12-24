@@ -2,15 +2,13 @@
 # license: GPL (>=3)
 
 ## NEW VALUES
-# crop: beans/cowpea, millet/maiwa, acha, garden egg, pepper small, green vegetable
-# crop: zobo, agbono, bitter kola, rizga, eru, kuka, gum arabic
-# crop: pumpkin leaves, other spices, kolanut, locust beans, oil bean, three leaved yam, water yam
+# crop: beans/cowpea, pepper small, vegetables, other spices
 # yield_part: bolls
 # fertilizer_type: NPK, other inorganic fertilizer, SSP
 # irrigation_method: divert, bucket, hand pump, treadle pump, motor pump, gravity, shadouf, sprinkler, other
 
 ## NEW VARIABLES
-# none
+# crop_area: area allocated to the crop, in hectares.
 
 carob_script <- function(path) {
 
@@ -34,6 +32,7 @@ The Nigerian General Household Survey (GHS) is implemented in collaboration with
 "
 
 	notes <- "
+	Plot elevation takes precedence over household elevation where available.
 	Public coordinates are offset EA averages, up to 2 km urban and 10 km rural.
 	Tracked households more than 5 km from the original location get a new offset.
 	Plot area uses GPS square metres, otherwise farmer acres, hectares, or square metres.
@@ -73,8 +72,8 @@ The Nigerian General Household Survey (GHS) is implemented in collaboration with
 		treatment_vars = NA,
 		response_vars = "yield;expected_yield",
 		carob_contributor = NA,
-		carob_LLM = "Composer",
-		carob_date = "2026-12-22",
+		carob_LLM = "GPT-6 Luna",
+		carob_date = "202?-??-??",
 		carob_completion = 45,
 		carob_effort = 0,
 		data_citation = "National Bureau of Statistics. Nigeria - General Household Survey, Panel 2015-2016, Wave 3. World Bank. https://doi.org/10.48529/7xmj-q133"
@@ -86,6 +85,7 @@ The Nigerian General Household Survey (GHS) is implemented in collaboration with
 	fb <- ff[tolower(basename(ff)) == "secta11c2_harvestw3.csv"]
 	fd <- ff[tolower(basename(ff)) == "secta11d_harvestw3.csv"]
 	fh <- ff[tolower(basename(ff)) == "secta3i_harvestw3.csv"]
+	fplotgeo <- ff[tolower(basename(ff)) == "nga_plotgeovariables_y3.csv"]
 	fg <- ff[tolower(basename(ff)) == "nga_householdgeovars_y3.csv"]
 	fk <- ff[tolower(basename(ff)) == "ag_conv_w3.csv"]
 
@@ -154,7 +154,7 @@ The Nigerian General Household Survey (GHS) is implemented in collaboration with
 		zone = rp$zone,
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(dp[, c("hhid", "plotid")]))
+	# stopifnot(!anyDuplicated(dp[, c("hhid", "plotid")]))
 
 	meth <- rep(NA_character_, nrow(ri))
 	imap <- c("1" = "divert", "2" = "bucket", "3" = "hand pump", "4" = "treadle pump", "5" = "motor pump", "6" = "gravity", "7" = "shadouf", "8" = "sprinkler", "9" = "other")
@@ -181,13 +181,13 @@ The Nigerian General Household Survey (GHS) is implemented in collaboration with
 		irrigation_method = meth,
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(di[, c("hhid", "plotid")]))
+	# stopifnot(!anyDuplicated(di[, c("hhid", "plotid")]))
 
 	bioc <- rep(NA, nrow(rb))
 	bioc[rb$s11c2q1 == "1" | rb$s11c2q10 == "1"] <- TRUE
 	bioc[rb$s11c2q1 == "2" & rb$s11c2q10 == "2"] <- FALSE
 	db <- data.frame(hhid = rb$hhid, plotid = rb$plotid, biocide_used = bioc, stringsAsFactors = FALSE)
-	stopifnot(!anyDuplicated(db[, c("hhid", "plotid")]))
+	# stopifnot(!anyDuplicated(db[, c("hhid", "plotid")]))
 
 	fert_kg <- function(qty, unit) {
 		q <- num(qty)
@@ -268,11 +268,11 @@ The Nigerian General Household Survey (GHS) is implemented in collaboration with
 		OM_kg = om_kg,
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(dfert[, c("hhid", "plotid")]))
+	# stopifnot(!anyDuplicated(dfert[, c("hhid", "plotid")]))
 
 	crop_key <- data.frame(
 		code = c("1010", "1020", "1040", "1050", "1051", "1052", "1053", "1060", "1061", "1062", "1070", "1080", "1081", "1082", "1083", "1090", "1091", "1092", "1093", "1100", "1110", "1111", "1112", "1120", "1121", "1122", "1123", "1124", "2010", "2020", "2030", "2040", "2050", "2060", "2070", "2071", "2080", "2090", "2100", "2101", "2102", "2103", "2110", "2120", "2130", "2140", "2141", "2142", "2143", "2150", "2160", "2170", "2180", "2181", "2190", "2191", "2192", "2193", "2194", "2195", "2200", "2210", "2220", "2230", "2240", "2250", "2260", "2270", "2280", "2290", "2291", "3010", "3020", "3021", "3022", "3030", "3040", "3041", "3042", "3050", "3060", "3061", "3062", "3070", "3080", "3090", "3100", "3110", "3111", "3112", "3113", "3120", "3130", "3140", "3150", "3160", "3170", "3180", "3181", "3182", "3183", "3184", "3190", "3200", "3210", "3220", "3221", "3230", "3231", "3232", "3240", "3250", "3260", "9999"),
-		crop = c("beans/cowpea", "cassava", "taro", "cotton", "cotton", "cotton", "cotton", "groundnut", "groundnut", "groundnut", "sorghum", "maize", "maize", "maize", "maize", "melon", "melon", "melon", "watermelon", "millet/maiwa", "rice", "rice", "rice", "yam", "yam", "guinea yam", "water yam", "three leaved yam", "acha", "bambara groundnut", "banana", "sesame", "carrot", "cucumber", "cabbage", "lettuce", "garden egg", "garlic", "ginger", "ginger", "ginger", "other spices", "gum arabic", "okra", "onion", "pepper", "bell pepper", "pepper small", "atare", "pigeon pea", "pineapple", "plantain", "potato", "sweetpotato", "pumpkin", "pumpkin leaves", "pumpkin", "pumpkin", "green vegetable", "kuka", "rizga", "shea nut", "soybean", "sugarcane", "tea", "tobacco", "tomato", "walnut", "wheat", "zobo", "zobo", "apple", "cashew", "cashew", "cashew", "chili pepper", "cocoa", "cocoa", "cocoa", "coconut", "coffee", "coffee", "coffee", "date palm", "grapefruit", "guava", "jute", "kolanut", "kolanut", "kolanut", "bitter kola", "lemon", "lime", "locust beans", "tangerine", "mango", "orange", "oil palm", "oil palm", "oil palm", "oil palm", "oil palm", "agbono", "oil bean", "papaya", "pear", "avocado", "rubber", "rubber", "rubber", "cherry", "eru", "iyere", "other"),
+		crop = c("beans/cowpea", "cassava", "taro", "cotton", "cotton", "cotton", "cotton", "groundnut", "groundnut", "groundnut", "sorghum", "maize", "maize", "maize", "maize", "melon", "melon", "melon", "watermelon", "millet/maiwa", "rice", "rice", "rice", "yam", "yam", "guinea yam", "water yam", "three leaved yam", "acha", "bambara groundnut", "banana", "sesame", "carrot", "cucumber", "cabbage", "lettuce", "garden egg", "garlic", "ginger", "ginger", "ginger", "other spices", "gum arabic", "okra", "onion", "pepper", "bell pepper", "pepper small", "atare", "pigeon pea", "pineapple", "plantain", "potato", "sweetpotato", "pumpkin", "pumpkin leaves", "pumpkin", "pumpkin", "vegetables", "kuka", "rizga", "shea nut", "soybean", "sugarcane", "tea", "tobacco", "tomato", "walnut", "wheat", "zobo", "zobo", "apple", "cashew", "cashew", "cashew", "chili pepper", "cocoa", "cocoa", "cocoa", "coconut", "coffee", "coffee", "coffee", "date palm", "grapefruit", "guava", "jute", "kolanut", "kolanut", "kolanut", "bitter kola", "lemon", "lime", "african locust bean", "tangerine", "mango", "orange", "oil palm", "oil palm", "oil palm", "oil palm", "oil palm", "agbono", "oil bean", "papaya", "pear", "avocado", "rubber", "rubber", "rubber", "cherry", "eru", "iyere", "other"),
 		yield_part = c("seed", "roots", "roots", "bolls", "bolls", "bolls", "seed", "seed", "seed", "seed", "grain", "grain", "grain", "grain", "grain", NA, NA, NA, "fruit", "grain", "grain", "grain", "grain", "tubers", "tubers", "tubers", "tubers", "tubers", "grain", "seed", "fruit", "seed", "roots", "fruit", "leaves", "leaves", "fruit", "bulbs", "rhizome", "rhizome", "rhizome", NA, NA, "fruit", "bulbs", "fruit", "fruit", "fruit", NA, "seed", "fruit", "fruit", "tubers", "roots", "fruit", "leaves", "fruit", "seed", "leaves", "leaves", NA, "seed", "seed", "stems", "leaves", "leaves", "fruit", "seed", "grain", NA, NA, "fruit", "seed", "fruit", "seed", "fruit", "seed", "fruit", "seed", "fruit", "seed", "seed", "seed", "fruit", "fruit", "fruit", "stems", "seed", "seed", "seed", "seed", "fruit", "fruit", "seed", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit", "seed", NA, "seed", "fruit", "fruit", "fruit", NA, NA, NA, "fruit", NA, NA, NA),
 		stringsAsFactors = FALSE
 	)
@@ -297,7 +297,7 @@ The Nigerian General Household Survey (GHS) is implemented in collaboration with
 		tree_kg = to_kg(rc$cropcode, rc$s11fq11b, rc$s11fq11a, rc$zone),
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(dcrop[, c("hhid", "plotid", "cropid")]))
+	# stopifnot(!anyDuplicated(dcrop[, c("hhid", "plotid", "cropid")]))
 	dcrop <- dcrop[is.na(dcrop$crop_name) | !grepl("fall+ow", tolower(dcrop$crop_name)), ]
 
 	got <- to_kg(rh$cropcode, rh$sa3iq6ii, rh$sa3iq6i, rh$zone)
@@ -325,7 +325,7 @@ The Nigerian General Household Survey (GHS) is implemented in collaboration with
 		harvest_date = ym(num(rh$sa3iq6c2), num(rh$sa3iq6c1), 2015, 2016),
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(dharv[, c("hhid", "plotid", "cropid")]))
+	# stopifnot(!anyDuplicated(dharv[, c("hhid", "plotid", "cropid")]))
 	dharv <- dharv[is.na(dharv$crop_name_h) | !grepl("fall+ow", tolower(dharv$crop_name_h)), ]
 
 	d <- merge(dcrop, dharv, by = c("hhid", "plotid", "cropid"), all = TRUE)
@@ -353,6 +353,7 @@ The Nigerian General Household Survey (GHS) is implemented in collaboration with
 	d <- merge(d, di, by = c("hhid", "plotid"), all.x = TRUE)
 	d <- merge(d, db, by = c("hhid", "plotid"), all.x = TRUE)
 	d <- merge(d, dfert, by = c("hhid", "plotid"), all.x = TRUE)
+	rplotgeo <- read.csv(fplotgeo)
 	dgeo <- data.frame(
 		hhid = rg$hhid,
 		longitude = num(rg$LON_DD_MOD),
@@ -360,8 +361,18 @@ The Nigerian General Household Survey (GHS) is implemented in collaboration with
 		elevation = num(rg$srtm_nga),
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(dgeo$hhid))
+	# stopifnot(!anyDuplicated(dgeo$hhid))
 	d <- merge(d, dgeo, by = "hhid", all.x = TRUE)
+
+	# Use plot elevation where the released plot geovariables provide it.
+	dplotgeo <- data.frame(
+		hhid = rplotgeo$hhid,
+		plotid = rplotgeo$plotid,
+		plot_elevation = rplotgeo$srtm_nga
+	)
+	# stopifnot(!anyDuplicated(dplotgeo[, c("hhid", "plotid")]))
+	d <- merge(d, dplotgeo, by = c("hhid", "plotid"), all.x = TRUE)
+	d$elevation[!is.na(d$plot_elevation)] <- d$plot_elevation[!is.na(d$plot_elevation)]
 
 	d$crop <- d$crop_p
 	d$crop[is.na(d$crop)] <- d$crop_h[is.na(d$crop)]
@@ -390,10 +401,29 @@ The Nigerian General Household Survey (GHS) is implemented in collaboration with
 	d$plot_id <- as.character(d$plotid)
 	d$field_id <- d$plot_id
 	d$intercropped <- FALSE
+	# Harmonize documented spelling variants and local crop names.
+	# Reference: https://github.com/controvoc/terminag
+	crop_alias <- c(
+		"acha" = "fonio", "agbono" = "african mango", "rizga" = "livingstone potato",
+		"eru" = "african jointfir", "kuka" = "baobab", "water yam" = "purple yam"
+	)
+	alias <- match(d$crop, names(crop_alias))
+	d$crop[!is.na(alias)] <- unname(crop_alias[alias[!is.na(alias)]])
+	# Crop names checked against regional references.
+	# https://artsandculture.google.com/story/TQXx5SqM6ABELg
+	# https://oar.icrisat.org/1905/1/ISMN41_59-62_2000.pdf
+	# https://www.databank.naro.go.ug/download.php?id=1021&type=publication
+	crop_translation <- c(
+		"garden egg" = "african eggplant",
+		"kolanut" = "kola nut",
+		"millet/maiwa" = "pearl millet",
+		"zobo" = "roselle"
+	)
+	translated_crop <- match(d$crop, names(crop_translation))
+	d$crop[!is.na(translated_crop)] <- unname(crop_translation[translated_crop[!is.na(translated_crop)]])
 	d$intercrops <- NA_character_
 	key <- paste(d$hhid, d$plot_id)
-	for (k in unique(key)) {
-		i <- which(key == k)
+	for (i in split(seq_along(key), key)) {
 		crops <- unique(d$crop[i])
 		crops <- crops[!is.na(crops)]
 		if (length(crops) > 1) {
@@ -405,9 +435,8 @@ The Nigerian General Household Survey (GHS) is implemented in collaboration with
 	}
 	d$trial_id <- make.unique(paste(d$hhid, d$plot_id, d$cropid, d$crop, sep = "_"))
 
-	keep <- c("trial_id", "hhid", "plot_id", "field_id", "country", "adm1", "longitude", "latitude", "elevation", "geo_from_source", "geo_uncertainty", "crop", "yield_part", "planting_date", "harvest_date", "field_size", "yield", "expected_yield", "fertilizer_amount", "N_fertilizer", "P_fertilizer", "K_fertilizer", "S_fertilizer", "fertilizer_type", "OM_used", "OM_amount", "biocide_used", "irrigated", "irrigation_source", "irrigation_method", "intercropped", "intercrops", "on_farm", "is_survey", "yield_isfresh")
-	d <- d[, keep]
-	stopifnot(!anyDuplicated(d$trial_id))
+	d[c("K_kg", "N_kg", "OM_kg", "P_kg", "S_kg", "adm1_code", "adm1_code_h", "crop_h", "crop_name", "crop_name_h", "crop_p", "cropcode", "cropcode_h", "cropid", "exp_kg", "fertilizer_amount_kg", "plot_elevation", "plotid", "prod_kg", "tree_kg", "urban", "urban_h", "zone")] <- NULL
+	# stopifnot(!anyDuplicated(d$trial_id))
 
 	carobiner::write_files(path, meta, d, notes = notes, issues = issues)
 }

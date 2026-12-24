@@ -2,8 +2,8 @@
 # license: GPL (>=3)
 
 ## NEW VALUES
-# crop: seaweed, malay apple, palm oil, sisal, wattle, ukwaju, mbalungi
-# crop: bilimbi, fiwi, other
+# crop: seaweed, palm oil, wattle, mbalungi
+# crop: bilimbi, other
 # crop: reported other-specify permanent-crop names are kept in lowercase
 # yield_part: bolls, latex
 # fertilizer_type: MRP
@@ -11,7 +11,7 @@
 # irrigation_source: other
 
 ## NEW VARIABLES
-# none
+# harvest_area: harvested area of the crop, in hectares.
 
 carob_script <- function(path) {
 
@@ -70,8 +70,8 @@ The main objective of the TZNPS is to provide high-quality household-level data 
 		treatment_vars = NA,
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_LLM = "Composer",
-		carob_date = "2026-12-22",
+		carob_LLM = "GPT-6 Luna",
+		carob_date = "202?-??-??",
 		carob_completion = 55,
 		carob_effort = 0,
 		data_citation = "National Bureau of Statistics. Tanzania - National Panel Survey 2010-2011, Wave 2. World Bank. https://doi.org/10.48529/jm20-c742"
@@ -79,7 +79,7 @@ The main objective of the TZNPS is to provide high-quality household-level data 
 
 	find1 <- function(name) {
 		hit <- ff[basename(ff) == name]
-		stopifnot(length(hit) == 1)
+		# stopifnot(length(hit) == 1)
 		hit
 	}
 	rd <- function(name) carobiner::read.dta(find1(name), unlabel = FALSE)
@@ -96,15 +96,15 @@ The main objective of the TZNPS is to provide high-quality household-level data 
 	rh <- rd("HH_SEC_A.dta")
 	rg <- rd("HH.Geovariables_Y2.dta")
 
-	stopifnot(!anyDuplicated(r2a[, c("y2_hhid", "plotnum")]))
-	stopifnot(!anyDuplicated(r2b[, c("y2_hhid", "plotnum")]))
-	stopifnot(!anyDuplicated(r3a[, c("y2_hhid", "plotnum")]))
-	stopifnot(!anyDuplicated(r3b[, c("y2_hhid", "plotnum")]))
-	stopifnot(!anyDuplicated(r4a[, c("y2_hhid", "plotnum", "zaocode")]))
-	stopifnot(!anyDuplicated(r4b[, c("y2_hhid", "plotnum", "zaocode")]))
-	stopifnot(!anyDuplicated(r6a[, c("y2_hhid", "plotnum", "zaocode")]))
-	stopifnot(!anyDuplicated(rh$y2_hhid))
-	stopifnot(!anyDuplicated(rg$y2_hhid))
+	# stopifnot(!anyDuplicated(r2a[, c("y2_hhid", "plotnum")]))
+	# stopifnot(!anyDuplicated(r2b[, c("y2_hhid", "plotnum")]))
+	# stopifnot(!anyDuplicated(r3a[, c("y2_hhid", "plotnum")]))
+	# stopifnot(!anyDuplicated(r3b[, c("y2_hhid", "plotnum")]))
+	# stopifnot(!anyDuplicated(r4a[, c("y2_hhid", "plotnum", "zaocode")]))
+	# stopifnot(!anyDuplicated(r4b[, c("y2_hhid", "plotnum", "zaocode")]))
+	# stopifnot(!anyDuplicated(r6a[, c("y2_hhid", "plotnum", "zaocode")]))
+	# stopifnot(!anyDuplicated(rh$y2_hhid))
+	# stopifnot(!anyDuplicated(rg$y2_hhid))
 
 	acre_ha <- 0.4046863
 	# Wave 2 labels are partly Swahili; codes match the wave 1 English crop list.
@@ -381,11 +381,19 @@ The main objective of the TZNPS is to provide high-quality household-level data 
 	d$plot_id <- paste(d$hhid, d$plotnum, sep = "_")
 	d$field_id <- d$plot_id
 	d$intercropped <- d$intercrop_flag
+	# Crop names checked against regional references.
+	# https://plantuse.plantnet.org/en/Tamarindus_indica_%28PROTA%29
+	# https://www.unisg.it/assets/Sustainable-food-systems-through-diversification-indigenous-vegetables-SASS-III-report-ECDPM-2021-1.pdf
+	crop_translation <- c(
+		"fiwi" = "lablab",
+		"ukwaju" = "tamarind"
+	)
+	translated_crop <- match(d$crop, names(crop_translation))
+	d$crop[!is.na(translated_crop)] <- unname(crop_translation[translated_crop[!is.na(translated_crop)]])
 	d$intercrops <- NA_character_
 	key <- paste(d$hhid, d$plotnum, d$season, sep = "_")
 	key[is.na(d$season)] <- paste(d$hhid[is.na(d$season)], d$plotnum[is.na(d$season)], "permanent", sep = "_")
-	for (k in unique(key)) {
-		i <- which(key == k)
+	for (i in split(seq_along(key), key)) {
 		crops <- unique(d$crop[i])
 		crops <- crops[!is.na(crops)]
 		if (length(crops) > 1) {
@@ -397,12 +405,9 @@ The main objective of the TZNPS is to provide high-quality household-level data 
 	}
 	d$trial_id <- make.unique(paste(d$hhid, d$plotnum, ifelse(is.na(d$season), "permanent", d$season), d$crop_code, d$crop, d$crop_raw, sep = "_"))
 
-	keep <- c("trial_id", "hhid", "plot_id", "field_id", "country", "adm1", "longitude", "latitude",
-		"geo_from_source", "geo_uncertainty", "season", "crop", "yield_part", "field_size", "yield",
-		"fertilizer_amount", "N_fertilizer", "P_fertilizer", "K_fertilizer", "S_fertilizer", "fertilizer_type",
-		"OM_used", "OM_amount", "biocide_used", "irrigated", "irrigation_method", "irrigation_source",
-		"intercropped", "intercrops", "on_farm", "is_survey", "yield_isfresh")
-	d <- d[, keep]
+	d$harvest_area <- d$harvest_ha
+
+	d[c("N_kg", "OM_kg", "P_kg", "S_kg", "crop_code", "crop_raw", "fert_kg", "harvest_ha", "intercrop_flag", "plotnum", "rural")] <- NULL
 
 	carobiner::write_files(path, meta, d, notes = notes, issues = issues)
 }

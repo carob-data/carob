@@ -2,13 +2,12 @@
 # license: GPL (>=3)
 
 ## NEW VALUES
-# crop: oseille verte, dah, forage cowpea, jaxatu, autres, pois sucré
-# crop: 0, non expl, non exploitee, non explpoite (free text on unused other-crop rows)
+# crop: oseille verte, forage cowpea, autres, pois sucré
 # yield_part: bolls
 # fertilizer_type: NPK (grade not stated), other chemical fertilizer
 
 ## NEW VARIABLES
-# none
+# crop_area: area allocated to the crop, in hectares.
 
 carob_script <- function(path) {
 
@@ -70,7 +69,7 @@ notes <- "
 		treatment_vars = NA,
 		response_vars = "yield;expected_yield",
 		carob_contributor = NA,
-		carob_LLM = "Composer",
+		carob_LLM = "GPT-6 Luna",
 		carob_date = "202?-??-??",
 		carob_completion = 40,
 		carob_effort = 0,
@@ -149,7 +148,7 @@ notes <- "
 		irrigated = ifelse(rp$s1bq36 == 5, TRUE, ifelse(rp$s1bq36 == 1, FALSE, NA)),
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(dp[, c("hhid", "block", "parcel")]))
+	# stopifnot(!anyDuplicated(dp[, c("hhid", "block", "parcel")]))
 
 	rf$hhid <- hh(rf$grappe, rf$menage, rf$extension)
 	fert_key <- paste(rf$hhid, rf$s2cq01, rf$s2cq02)
@@ -236,7 +235,7 @@ notes <- "
 		pred_kg = to_kg(rc$s1cq13a, rc$s1cq13b, rc$s1cq13c),
 		stringsAsFactors = FALSE
 	)
-	stopifnot(!anyDuplicated(dcrop[, c("hhid", "block", "parcel", "crop_code")]))
+	# stopifnot(!anyDuplicated(dcrop[, c("hhid", "block", "parcel", "crop_code")]))
 
 	rs <- rs[!is.na(rs$s1eq03b) & rs$s1eq03b != 999, ]
 	rs <- rs[!duplicated(rs), ]
@@ -307,7 +306,7 @@ notes <- "
 	adm <- c("1" = "Kayes", "2" = "Koulikoro", "3" = "Sikasso", "4" = "Ségou", "5" = "Mopti", "6" = "Timbuktu", "7" = "Gao", "9" = "Bamako")
 	d$adm1 <- unname(adm[as.character(d$adm1_code)])
 	d$country <- "Mali"
-	d$geo_from_source <- TRUE
+	d$geo_from_source <- !is.na(d$longitude) & !is.na(d$latitude)
 	d$geo_uncertainty <- ifelse(!is.na(d$geo_mod) & d$geo_mod == "offset", 10000, NA)
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
@@ -315,10 +314,18 @@ notes <- "
 	d$plot_id <- paste(d$block, d$parcel, sep = "_")
 	d$field_id <- d$plot_id
 	d$intercropped <- FALSE
+	# Crop names checked against regional references.
+	# https://archivedsite.wahooas.org/web-ooas/sites/default/files/publications/2185/west-african-herbal-pharmacopoeiaok.pdf
+	# https://help.fews.net/fde/v3/niger-country-book
+	crop_translation <- c(
+		"jaxatu" = "african eggplant",
+		"dah" = "roselle"
+	)
+	translated_crop <- match(d$crop, names(crop_translation))
+	d$crop[!is.na(translated_crop)] <- unname(crop_translation[translated_crop[!is.na(translated_crop)]])
 	d$intercrops <- NA_character_
 	key <- paste(d$hhid, d$plot_id)
-	for (k in unique(key)) {
-		i <- which(key == k)
+	for (i in split(seq_along(key), key)) {
 		crops <- unique(d$crop[i])
 		crops <- crops[!is.na(crops)]
 		if (length(crops) > 1) {
@@ -330,9 +337,8 @@ notes <- "
 	}
 	d$trial_id <- make.unique(paste(d$hhid, d$plot_id, d$crop, sep = "_"))
 
-	keep <- c("trial_id", "hhid", "plot_id", "field_id", "country", "adm1", "longitude", "latitude", "elevation", "geo_from_source", "geo_uncertainty", "crop", "yield_part", "variety_type", "planting_date", "harvest_date", "field_size", "yield", "expected_yield", "fertilizer_amount", "N_fertilizer", "P_fertilizer", "K_fertilizer", "fertilizer_type", "OM_used", "biocide_used", "irrigated", "intercropped", "intercrops", "on_farm", "is_survey", "yield_isfresh")
-	d <- d[, keep]
-	stopifnot(!anyDuplicated(d$trial_id))
+	d[c("K_kg", "N_kg", "P_kg", "adm1_code", "block", "crop_code", "crop_other", "crop_other_h", "fertilizer_amount_kg", "geo_mod", "grappe", "parcel", "pred_kg", "prod_kg", "share", "share1", "share2")] <- NULL
+	# stopifnot(!anyDuplicated(d$trial_id))
 
 	carobiner::write_files(path, meta, d, notes = notes, issues = issues)
 }

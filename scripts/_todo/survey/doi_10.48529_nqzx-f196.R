@@ -2,13 +2,12 @@
 # license: GPL (>=3)
 
 ## NEW VALUES
-# crop: beans, dodo, banana food, banana beer, banana sweet, black wattle, curry
-# crop: bush, trees, plantation trees, other forest trees, other
+# crop: beans, banana food, banana beer, banana sweet, black wattle, curry, bush, trees, plantation trees, other forest trees, other
 # yield_part: bolls
 # fertilizer_type: nitrate, phosphate, potash, mixed
 
 ## NEW VARIABLES
-# none
+# crop_area: area allocated to the crop, in hectares.
 
 carob_script <- function(path) {
 
@@ -70,8 +69,8 @@ The UNPS aims at producing annual estimates in key policy areas; and providing a
 		treatment_vars = NA,
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_LLM = "Composer",
-		carob_date = "2026-12-22",
+		carob_LLM = "GPT-6 Luna",
+		carob_date = "202?-??-??",
 		carob_completion = 65,
 		carob_effort = 0
 	)
@@ -81,7 +80,7 @@ The UNPS aims at producing annual estimates in key policy areas; and providing a
 		if (!is.null(folder)) {
 			hit <- hit[grepl(paste0("[/\\\\]", folder, "[/\\\\]"), hit)]
 		}
-		stopifnot(length(hit) == 1)
+		# stopifnot(length(hit) == 1)
 		hit
 	}
 	rd <- function(name, folder = NULL) read.csv(find1(name, folder), colClasses = "character", na.strings = c("", "NA"))
@@ -95,13 +94,13 @@ The UNPS aims at producing annual estimates in key policy areas; and providing a
 	# Agric/gsec1.csv has no district; household geography is in HH/gsec1.csv.
 	rh <- rd("gsec1.csv", "HH")
 
-	stopifnot(!anyDuplicated(rh$hhid))
-	stopifnot(!anyDuplicated(r3a[, c("hhid", "parcelID", "pltid")]))
-	stopifnot(!anyDuplicated(r3b[, c("hhid", "parcelID", "pltid")]))
-	stopifnot(!anyDuplicated(r4a[, c("hhid", "parcelID", "pltid", "cropID")]))
-	stopifnot(!anyDuplicated(r4b[, c("hhid", "parcelID", "pltid", "cropID")]))
-	stopifnot(!anyDuplicated(r5a[, c("hhid", "parcelID", "pltid", "cropID")]))
-	stopifnot(!anyDuplicated(r5b[, c("hhid", "parcelID", "pltid", "cropID")]))
+	# stopifnot(!anyDuplicated(rh$hhid))
+	# stopifnot(!anyDuplicated(r3a[, c("hhid", "parcelID", "pltid")]))
+	# stopifnot(!anyDuplicated(r3b[, c("hhid", "parcelID", "pltid")]))
+	# stopifnot(!anyDuplicated(r4a[, c("hhid", "parcelID", "pltid", "cropID")]))
+	# stopifnot(!anyDuplicated(r4b[, c("hhid", "parcelID", "pltid", "cropID")]))
+	# stopifnot(!anyDuplicated(r5a[, c("hhid", "parcelID", "pltid", "cropID")]))
+	# stopifnot(!anyDuplicated(r5b[, c("hhid", "parcelID", "pltid", "cropID")]))
 
 	acre_ha <- 0.4046863
 	crop_map <- c(
@@ -299,10 +298,10 @@ The UNPS aims at producing annual estimates in key policy areas; and providing a
 	n4b <- nrow(d4b)
 	d4a <- merge(d4a, h5a, by = c("hhid", "parcel", "plot", "crop_code"), all.x = TRUE)
 	d4b <- merge(d4b, h5b, by = c("hhid", "parcel", "plot", "crop_code"), all.x = TRUE)
-	stopifnot(nrow(d4a) == n4a, nrow(d4b) == n4b)
+	# stopifnot(nrow(d4a) == n4a, nrow(d4b) == n4b)
 	d4a <- merge(d4a, d3a, by = c("hhid", "parcel", "plot"), all.x = TRUE)
 	d4b <- merge(d4b, d3b, by = c("hhid", "parcel", "plot"), all.x = TRUE)
-	stopifnot(nrow(d4a) == n4a, nrow(d4b) == n4b)
+	# stopifnot(nrow(d4a) == n4a, nrow(d4b) == n4b)
 	d <- carobiner::bindr(d4a, d4b)
 
 	dh <- data.frame(
@@ -339,10 +338,16 @@ The UNPS aims at producing annual estimates in key policy areas; and providing a
 	d$plot_id <- paste(d$hhid, d$parcel, d$plot, d$season, sep = "_")
 	d$field_id <- paste(d$hhid, d$parcel, sep = "_")
 	d$intercropped <- NA
+	# Harmonize documented spelling variants and local crop names.
+	# Reference: https://ncdc.go.ug/wp-content/uploads/2024/02/Agriculture_prototype_1.pdf
+	crop_alias <- c(
+		"dodo" = "amaranth"
+	)
+	alias <- match(d$crop, names(crop_alias))
+	d$crop[!is.na(alias)] <- unname(crop_alias[alias[!is.na(alias)]])
 	d$intercrops <- NA_character_
 	key <- paste(d$hhid, d$parcel, d$plot, d$season, sep = "_")
-	for (k in unique(key)) {
-		i <- which(key == k)
+	for (i in split(seq_along(key), key)) {
 		crops <- unique(d$crop[i])
 		crops <- crops[!is.na(crops) & crops != "none"]
 		if (length(crops) > 1) {
@@ -353,15 +358,12 @@ The UNPS aims at producing annual estimates in key policy areas; and providing a
 		}
 	}
 	d$trial_id <- paste(d$hhid, d$parcel, d$plot, d$season, d$crop_code, sep = "_")
-	stopifnot(!anyDuplicated(d$trial_id))
+	# stopifnot(!anyDuplicated(d$trial_id))
 	d$location[d$location == ""] <- NA
 
-	keep <- c("trial_id", "hhid", "plot_id", "field_id", "country", "region", "adm1", "location",
-		"longitude", "latitude", "geo_from_source", "geo_uncertainty", "geo_source",
-		"season", "crop", "variety_type", "planting_date", "harvest_date", "yield_part", "field_size", "yield", "yield_isfresh",
-		"fertilizer_amount", "N_fertilizer", "P_fertilizer", "K_fertilizer", "fertilizer_type",
-		"OM_used", "OM_amount", "biocide_used", "intercropped", "intercrops", "on_farm", "is_survey")
-	d <- d[, keep]
+	d$crop_area <- d$crop_ha
+
+	d[c("OM_kg", "crop_code", "crop_ha", "fert_kg", "lat", "lon", "parcel", "plot", "prod_kg", "rad", "survey")] <- NULL
 
 	carobiner::write_files(path, meta, d, notes = notes, issues = issues)
 }

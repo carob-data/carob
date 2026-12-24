@@ -2,22 +2,11 @@
 # license: GPL (>=3)
 
 ## NEW VALUES
-# crop: tanaposi, masuku, custard apple, masau, paprika
-# crop: fertilizer tree, fuelwood tree, fodder tree
-# crop: accacia, albizia lebeck, alcasia, alexia lameck, boaboa, bwemba, calcius
-# crop: cassius, celcius, chammwamba, chisale, chitimbe, ntonongoli, dates
-# crop: english maize, gonafant, gradelizas, granadilla, granadillas, jakaranda
-# crop: jambula, kachere tree, kadale trees, kalama trees, lokoti, mabulosi
-# crop: magagadeya, magagadeya and mizimbe, magaladadeya, majambula, malaina
-# crop: malambe, malben (mabulosi), malliner, mandalena, manthunya, maples
-# crop: masimbi, matowo, maula, mauringa (chammwamba), mauringa tree (chammwamba)
-# crop: mbwemba, mkhuthe, mkhuthe trees, mnyowe, molinga, mphakasa, msewa
-# crop: mthethe, mthopa, mtsanya, muimbi, mulambe, mwimbi, naches, namphini
-# crop: njaya, nsewa trees, nsungwi, ntawa, ntombozi, nyungu, peneza, pichesi
-# crop: rockot, thopethope, thopithopi, topitopi, topotopo, tsamba, unthopa
+# crop: custard apple, fertilizer tree, fuelwood tree, fodder tree, albizia lebeck, alcasia, alexia lameck, boaboa, calcius, cassius, celcius, chisale, gonafant, gradelizas, jakaranda, kachere tree, lokoti, magagadeya, magagadeya and mizimbe, magaladadeya, majambula, malliner, mandalena, manthunya, maples, mkhuthe, mkhuthe trees, mnyowe, molinga, mthopa, mtsanya, muimbi, naches, namphini, njaya, nsewa trees, ntawa, ntombozi, nyungu, peneza, rockot, thopethope, thopithopi, topitopi, topotopo, tsamba, unthopa
 # yield_part: bolls
 # fertilizer_type: chitowe (23:21:0+4S), D compound (grade not stated)
 # irrigation_method: divert, hand pump, treadle pump, motor pump, gravity
+# crop: wild loquat
 
 ## NEW VARIABLES
 # none
@@ -76,8 +65,8 @@ The Integrated Household Survey is one of the primary instruments implemented by
 		treatment_vars = NA,
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_LLM = "Composer",
-		carob_date = "2026-12-22",
+		carob_LLM = "GPT-6 Luna",
+		carob_date = "202?-??-??",
 		carob_completion = 45,
 		carob_effort = 0,
 		data_citation = "National Statistical Office. Malawi - Fifth Integrated Household Survey 2019-2020. World Bank. https://doi.org/10.48529/mpyk-ds48"
@@ -165,7 +154,7 @@ The Integrated Household Survey is one of the primary instruments implemented by
 		out[x == "TOMATO"] <- "tomato"
 		out[x == "ONION"] <- "onion"
 		out[x == "PEA"] <- "pea"
-		out[x == "PAPRIKA"] <- "paprika"
+		out[x == "PAPRIKA"] <- "bell pepper"
 		out
 	}
 
@@ -179,7 +168,7 @@ The Integrated Household Survey is one of the primary instruments implemented by
 		out[crop == "cotton"] <- "bolls"
 		out[crop == "sugarcane"] <- "stems"
 		out[crop %in% c("cabbage", "tanaposi", "pumpkin")] <- "leaves"
-		out[crop %in% c("okra", "tomato", "paprika")] <- "fruit"
+		out[crop %in% c("okra", "tomato", "bell pepper")] <- "fruit"
 		out[crop == "onion"] <- "bulbs"
 		out
 	}
@@ -497,14 +486,65 @@ The Integrated Household Survey is one of the primary instruments implemented by
 	dm$field_id <- dm$plot_id
 	dp$field_id <- dp$plot_id
 
-	keep <- c("hhid", "plot_id", "field_id", "season", "crop", "variety", "variety_type", "yield_part", "planting_date", "harvest_date", "field_size", "yield", "fertilizer_amount", "N_fertilizer", "P_fertilizer", "K_fertilizer", "S_fertilizer", "fertilizer_type", "OM_used", "biocide_used", "irrigated", "irrigation_method")
-	d <- rbind(dr[, keep], dm[, keep], dp[, keep])
+	d <- carobiner::bindr(dr, dm, dp)
+	d[c("gardenid", "plotid", "share", "prod_kg", "harvest_month", "plant_year", "fertilizer_amount_kg", "N_kg", "P_kg", "K_kg", "S_kg")] <- NULL
 
+	# Harmonize documented spelling variants and local crop names.
+	# Malawi fruit names follow https://onlinelibrary.wiley.com/doi/10.1155/2023/2621434
+	crop_alias <- c(
+		"masuku" = "wild loquat", "masau" = "indian jujube", "tanaposi" = "rapeseed",
+		"accacia" = "acacia"
+	)
+	alias <- match(d$crop, names(crop_alias))
+	d$yield_part[d$crop %in% "tanaposi"] <- "leaves"
+	d$crop[!is.na(alias)] <- unname(crop_alias[alias[!is.na(alias)]])
+	# Crop names checked against regional references.
+	# https://cales.arizona.edu/OALS/malawi/PLUS/appe.pdf
+	# https://mafoods.luanar.ac.mw/files/Malawian%20Food%20Composition%20Table%202019.pdf
+	# https://onlinelibrary.wiley.com/doi/10.1155/2023/2621434
+	# https://research.unima.ac.mw/research-theses/theses/Munthali%20J.Y.%202020.pdf
+	# https://wellsforzoe.org/portfolio/piliostigma-thonningii-msekese/
+	# https://www.frim.org.mw/wp-content/uploads/2023/09/FRIM-Newsletter-Issue103-September-2022.pdf
+	# https://www.frim.org.mw/wp-content/uploads/2023/09/Wood-Crop-Combination-Draft-Report-Copy.pdf
+	# https://www.newvision.co.ug/news/1457112/jambula-multipurpose-tree
+	# https://cales.arizona.edu/OALS/malawi/PLUS/appe.pdf
+	# https://mafoods.luanar.ac.mw/files/Malawian%20Food%20Composition%20Table%202019.pdf (spelling variant of bwemba)
+	# https://mafoods.luanar.ac.mw/files/Malawian%20Food%20Composition%20Table%202019.pdf (mabulosi as specified in the label)
+	# https://scholar.ufs.ac.za/server/api/core/bitstreams/3bc684d9-d9ae-4737-ab9a-e0db810b087b/content
+	crop_translation <- c(
+		"malben (mabulosi)" = "mulberry",
+		"masimbi" = "taro",
+		"mbwemba" = "tamarind",
+		"mwimbi" = "quinine",
+		"bwemba" = "tamarind",
+		"chammwamba" = "moringa",
+		"chitimbe" = "camel's foot tree",
+		"dates" = "date",
+		"granadillas" = "sweet granadilla",
+		"jambula" = "java plum",
+		"kadale trees" = "velvet bush willow",
+		"kalama trees" = "velvet bush willow",
+		"mabulosi" = "mulberry",
+		"malaina" = "gmelina",
+		"malambe" = "baobab",
+		"matowo" = "african chewing gum",
+		"maula" = "mobola plum",
+		"mauringa (chammwamba)" = "moringa",
+		"mauringa tree (chammwamba)" = "moringa",
+		"mphakasa" = "apple-leaf",
+		"msewa" = "golden bean tree",
+		"mthethe" = "whitethorn acacia",
+		"mulambe" = "baobab",
+		"nsungwi" = "bamboo",
+		"ntonongoli" = "chocolate berry",
+		"pichesi" = "peach"
+	)
+	translated_crop <- match(d$crop, names(crop_translation))
+	d$crop[!is.na(translated_crop)] <- unname(crop_translation[translated_crop[!is.na(translated_crop)]])
 	d$intercrops <- NA_character_
 	d$intercropped <- FALSE
 	key <- paste(d$hhid, d$plot_id, d$season)
-	for (k in unique(key[!is.na(d$season)])) {
-		i <- which(key == k)
+	for (i in split(which(!is.na(d$season)), key[!is.na(d$season)])) {
 		crops <- unique(d$crop[i])
 		crops <- crops[!is.na(crops)]
 		if (length(crops) > 1) {

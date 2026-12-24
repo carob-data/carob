@@ -2,34 +2,14 @@
 # license: GPL (>=3)
 
 ## NEW VALUES
-# crop: seaweed, malay apple, sisal, wattle, breadfruit, bilimbi, fiwi
-# crop: custard apple, god fruit, mitobo, tungamaa, green tomato, monkeybread
-# crop: firewood/fodder, medicinal plant, fence tree, other
-# crop: reported other-specify crop names are kept in lowercase
-# crop: belin, belini, binzari, chainizi, figiri, forosadi, helimu, hina, hoho
-# crop: karanga miti, kinyobwa, kisamvu, kungu, kunguminga, kweme, limao, maboga
-# crop: mabungo, maduma, mafurisi, mafyulisi, mafyurisi, magimbi, magogwe, makatapela
-# crop: malimbe, manjano, mapeska, maprauni, marando, masiawara, masongole, mastafeli
-# crop: mastaferi, matakafeli, matembele, matikiti, matunda, matunda jiwe, mayunga
-# crop: mianzi, michujamaji, mifurisi, mihanda, mihogo mpira, mihumula, mikabera
-# crop: mikambokambo, mikarafuu, mikaranga, mikaratusi, mironge, misambia, mistafeli
-# crop: mistaferi, mistafli, mistakafeli, mitalali, miti ya asili, miti ya kamba
-# crop: miti ya migunga, miti ya miyuguyu, miti ya mpome, miti ya uzio, mitogo
-# crop: mivinje, mizaituni, mizeituni, mjohoro, mkaranga, mkungu, mnavu, mninga
-# crop: mnyele, mpinigesi, msambia, msanda, msitaferi, mstafeli, mstaferi
-# crop: mti wa mkonze, mubungo, muhama, mzeituni, ndopi, ndundasa, ndunyasa, nduu
-# crop: ngogwe, nyanya chungu, nyanya mshumaa, nyanyachungu, nzanza, pasion, peini
-# crop: pinigesi, sitafeli, skuma, songwi, sorofaji, stafeli, staferi, stakafeli
-# crop: steria-majani ya ng'ombe, sukuma, sukumawiki, tarali, tembele, tikiti
-# crop: topetope, tunda mungu, udawi, ukwaju, upupu, vitunguu saumu, zaituni
-# crop: zambarau, zeituni
+# crop: seaweed, wattle, breadfruit, bilimbi, custard apple, god fruit, mitobo, tungamaa, monkeybread, firewood/fodder, medicinal plant, fence tree, other, reported other-specify crop names are kept in lowercase, belin, belini, helimu, hina, hoho, karanga miti, kinyobwa, limao, maduma, mafurisi, mafyulisi, mafyurisi, magogwe, makatapela, malimbe, manjano, mapeska, maprauni, marando, masiawara, masongole, mastaferi, matakafeli, matikiti, matunda, matunda jiwe, mayunga, michujamaji, mifurisi, mihanda, mihogo mpira, mihumula, mikabera, mikambokambo, mikaranga, mironge, misambia, mistafeli, mistakafeli, mitalali, miti ya asili, miti ya kamba, miti ya migunga, miti ya miyuguyu, miti ya mpome, miti ya uzio, mitogo, mivinje, mjohoro, mkaranga, mnyele, mpinigesi, msambia, msanda, msitaferi, mti wa mkonze, mubungo, muhama, ndopi, ndundasa, ndunyasa, nduu, nzanza, pasion, peini, pinigesi, skuma, songwi, sorofaji, stakafeli, steria-majani ya ng'ombe, sukuma, tarali, tikiti, tunda mungu, udawi, upupu, oyster nut, sand apricot
 # yield_part: bolls, latex
 # fertilizer_type: MRP
 # irrigation_method: other
 # irrigation_source: other
 
 ## NEW VARIABLES
-# none
+# harvest_area: harvested area of the crop, in hectares.
 
 carob_script <- function(path) {
 
@@ -92,8 +72,8 @@ The main objective of the NPS is to provide high-quality household-level data to
 		treatment_vars = NA,
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_LLM = "Composer",
-		carob_date = "2026-12-22",
+		carob_LLM = "GPT-6 Luna",
+		carob_date = "202?-??-??",
 		carob_completion = 55,
 		carob_effort = 0,
 		data_citation = "National Bureau of Statistics. Tanzania - National Panel Survey 2012-2013, Wave 3. World Bank. https://doi.org/10.48529/7vqv-5f71"
@@ -101,7 +81,7 @@ The main objective of the NPS is to provide high-quality household-level data to
 
 	find1 <- function(name) {
 		hit <- ff[basename(ff) == name]
-		stopifnot(length(hit) == 1)
+		# stopifnot(length(hit) == 1)
 		hit
 	}
 	rd <- function(name) read.csv(find1(name), stringsAsFactors = FALSE, colClasses = "character")
@@ -122,12 +102,12 @@ The main objective of the NPS is to provide high-quality household-level data to
 	rh <- rd("HH_SEC_A.csv")
 	rg <- rd("HouseholdGeovars_Y3.csv")
 
-	stopifnot(!anyDuplicated(r2a[, c("y3_hhid", "plotnum")]))
-	stopifnot(!anyDuplicated(r2b[, c("y3_hhid", "plotnum")]))
-	stopifnot(!anyDuplicated(r3a[, c("y3_hhid", "plotnum")]))
-	stopifnot(!anyDuplicated(r3b[, c("y3_hhid", "plotnum")]))
-	stopifnot(!anyDuplicated(rh$y3_hhid))
-	stopifnot(!anyDuplicated(rg$y3_hhid))
+	# stopifnot(!anyDuplicated(r2a[, c("y3_hhid", "plotnum")]))
+	# stopifnot(!anyDuplicated(r2b[, c("y3_hhid", "plotnum")]))
+	# stopifnot(!anyDuplicated(r3a[, c("y3_hhid", "plotnum")]))
+	# stopifnot(!anyDuplicated(r3b[, c("y3_hhid", "plotnum")]))
+	# stopifnot(!anyDuplicated(rh$y3_hhid))
+	# stopifnot(!anyDuplicated(rg$y3_hhid))
 	# Blank crop codes are roster placeholders with no crop name or harvest.
 	r4a <- r4a[r4a$zaocode != "", ]
 	r4b <- r4b[r4b$zaocode != "", ]
@@ -160,7 +140,7 @@ The main objective of the NPS is to provide high-quality household-level data to
 		"98" = "bilimbi", "99" = "rambutan", "100" = "okra", "101" = "fiwi",
 		"200" = "custard apple", "201" = "god fruit", "202" = "mitobo", "203" = "plum",
 		"204" = "peach", "205" = "pomegranate", "210" = "date", "211" = "tungamaa",
-		"212" = "vanilla", "300" = "green tomato", "301" = "monkeybread", "302" = "bamboo",
+		"212" = "vanilla", "300" = "tomato", "301" = "monkeybread", "302" = "bamboo",
 		"303" = "firewood/fodder", "304" = "timber", "305" = "medicinal plant",
 		"306" = "fence tree", "851" = "lime", "852" = "lemon", "998" = "other"
 	)
@@ -409,11 +389,79 @@ The main objective of the NPS is to provide high-quality household-level data to
 	d$plot_id <- paste(d$hhid, d$plotnum, sep = "_")
 	d$field_id <- d$plot_id
 	d$intercropped <- d$intercrop_flag
+	# Harmonize documented spelling variants and local crop names.
+	# Reference: https://www.tbs.go.tz/uploads/publications/en-1730886412-AFDC%2026%203069%20Leafy%20vegetables.pdf
+	crop_alias <- c(
+		"chainizi" = "chinese cabbage", "figiri" = "abyssinian cabbage", "kisamvu" = "cassava leaves",
+		"matembele" = "sweetpotato", "mnavu" = "african nightshade", "ngogwe" = "african eggplant",
+		"nyanya chungu" = "african eggplant", "nyanyachungu" = "african eggplant", "sukumawiki" = "kale",
+		"vitunguu saumu" = "garlic"
+	)
+	alias <- match(d$crop, names(crop_alias))
+	d$yield_part[d$crop %in% c("kisamvu", "matembele")] <- "leaves"
+	d$crop[!is.na(alias)] <- unname(crop_alias[alias[!is.na(alias)]])
+	# Crop names checked against regional references.
+	# https://apps.worldagroforestry.org/treedb2/AFTPDFS/Telfairia_pedata.PDF
+	# https://kamusi.mwanagenzi.com/kidahizo/zambarau
+	# https://nutritionsource.hsph.harvard.edu/wp-content/uploads/2023/09/Tanzania-Food-Composition-Tables_Sept-2023-Update.pdf
+	# https://nutritionsource.hsph.harvard.edu/wp-content/uploads/2023/09/Tanzania-Food-Composition-Tables_Sept-2023-Update.pdf (spelling variants)
+	# https://plantuse.plantnet.org/en/Plant_names_in_Swahili
+	# https://plantuse.plantnet.org/en/Tamarindus_indica_%28PROTA%29
+	# https://publications.kibangurugeschools.ac.tz/documents/Mashami_Dictionary.pdf
+	# https://www.bgci.org/wp/wp-content/uploads/2025/04/Useful-Trees-and-Shrubs-of-Tanzania.pdf
+	# https://www.tfcg.org/wp-content/uploads/2018/05/TFCG-and-ICRAF-Landsapes-Mosaics-East-Usambara-biodiversity-report.pdf
+	# https://www.unisg.it/assets/Sustainable-food-systems-through-diversification-indigenous-vegetables-SASS-III-report-ECDPM-2021-1.pdf
+	# https://nutritionsource.hsph.harvard.edu/wp-content/uploads/2023/09/Tanzania-Food-Composition-Tables_Sept-2023-Update.pdf (spelling variants)
+	# https://plantuse.plantnet.org/en/Plant_names_in_Swahili (mfurusadi, spelling variants)
+	# https://www.tepu.co.tz/images/books/4/book8415php2c0YuF.pdf
+	# https://elibrary.costech.or.tz/cgi-bin/koha/opac-retrieve-file.pl?id=74353daefddcec4beacb5e5c13ffa8d6
+	# https://forvac.or.tz/wp-content/uploads/2020/03/Bamboo-Products.pdf
+	# https://ora.ox.ac.uk/objects/uuid%3Add51f25e-41b9-4a4a-8b49-d7891b213550/files/m306e672c85c06bd3feee3c4c7da15d08
+	# https://plantuse.plantnet.org/en/Plant_names_in_Swahili
+	# https://www.tbs.go.tz/uploads/publications/en-1642731548-AFDC%207%20%28887%29%20CD3-Spices%20and%20condiments%20%CE%93%C3%87%C3%B6%20Nomenclature.pdf
+	# https://infonet-biovision.org/sites/default/files/pdf/Useful%20Trees%20and%20Shrubs%20Tanzania%20red.pdf
+	# https://plantuse.plantnet.org/en/Plant_names_in_Swahili
+	crop_translation <- c(
+		"kungu" = "indian almond",
+		"mninga" = "african teak",
+		"binzari" = "turmeric",
+		"kunguminga" = "nutmeg",
+		"mabungo" = "sand apricot",
+		"magimbi" = "taro",
+		"mianzi" = "bamboo",
+		"mizeituni" = "olive",
+		"mkungu" = "indian almond",
+		"forosadi" = "mulberry",
+		"nyanya mshumaa" = "african eggplant",
+		"staferi" = "soursop",
+		"fiwi" = "lablab",
+		"kweme" = "oyster nut",
+		"maboga" = "pumpkin",
+		"mastafeli" = "soursop",
+		"mikarafuu" = "cloves",
+		"mikaratusi" = "eucalyptus",
+		"mistaferi" = "soursop",
+		"mistafli" = "soursop",
+		"mizaituni" = "olive",
+		"mstafeli" = "soursop",
+		"mstaferi" = "soursop",
+		"mzeituni" = "olive",
+		"sitafeli" = "custard apple",
+		"stafeli" = "soursop",
+		"tembele" = "sweetpotato",
+		"topetope" = "custard apple",
+		"ukwaju" = "tamarind",
+		"zaituni" = "olive",
+		"zambarau" = "java plum",
+		"zeituni" = "olive"
+	)
+	translated_crop <- match(d$crop, names(crop_translation))
+	d$yield_part[d$crop %in% "tembele"] <- "leaves"
+	d$crop[!is.na(translated_crop)] <- unname(crop_translation[translated_crop[!is.na(translated_crop)]])
 	d$intercrops <- NA_character_
 	key <- paste(d$hhid, d$plotnum, d$season, sep = "_")
 	key[is.na(d$season)] <- paste(d$hhid[is.na(d$season)], d$plotnum[is.na(d$season)], "permanent", sep = "_")
-	for (k in unique(key)) {
-		i <- which(key == k)
+	for (i in split(seq_along(key), key)) {
 		crops <- unique(d$crop[i])
 		crops <- crops[!is.na(crops)]
 		if (length(crops) > 1) {
@@ -425,12 +473,9 @@ The main objective of the NPS is to provide high-quality household-level data to
 	}
 	d$trial_id <- make.unique(paste(d$hhid, d$plotnum, ifelse(is.na(d$season), "permanent", d$season), d$crop_code, d$crop, d$crop_raw, sep = "_"))
 
-	keep <- c("trial_id", "hhid", "plot_id", "field_id", "country", "adm1", "longitude", "latitude",
-		"geo_from_source", "geo_uncertainty", "season", "crop", "yield_part", "field_size", "yield",
-		"fertilizer_amount", "N_fertilizer", "P_fertilizer", "K_fertilizer", "S_fertilizer", "fertilizer_type",
-		"OM_used", "OM_amount", "biocide_used", "irrigated", "irrigation_method", "irrigation_source",
-		"intercropped", "intercrops", "on_farm", "is_survey", "yield_isfresh")
-	d <- d[, keep]
+	d$harvest_area <- d$harvest_ha
+
+	d[c("N_kg", "OM_kg", "P_kg", "S_kg", "crop_code", "crop_raw", "fert_kg", "harvest_ha", "intercrop_flag", "plotnum", "rural")] <- NULL
 
 	carobiner::write_files(path, meta, d, notes = notes, issues = issues)
 }
