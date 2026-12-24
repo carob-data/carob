@@ -47,8 +47,9 @@ This database includes the research work carried out to assess the variability a
 		harvest_index= r$HI_Comp_pct,
 		location= "Werer station",
 		country= "Ethiopia",
-		longitude= 40.16,
-		latitude= 9.33 ,
+		# 40 deg 10' 11" E, 9 deg 20' 31" N in the dataset description
+		longitude= 40.1697,
+		latitude= 9.3419,
 		elevation= 740,
 		stress= "heat",
 		crop= "chickpea",
@@ -63,6 +64,8 @@ This database includes the research work carried out to assess the variability a
 		yield_moisture = as.numeric(NA),
 		yield_isfresh = NA,
 		geo_from_source= TRUE,
+		geo_uncertainty= 1000,
+		geo_source= NA,
 		record_id= as.integer(1:nrow(r))
 	)
 	

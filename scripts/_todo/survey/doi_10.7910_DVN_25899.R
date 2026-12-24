@@ -387,7 +387,7 @@ notes <- "
 			"Fuyang district/village approximate point (Mapcarta)",
 			"Xieleqiao, Ningxiang (Wikipedia)",
 			"Jiashan county/village approximate point (Wikipedia)",
-			"Fuxia, Bayi Township, Nanchang (web gazetteer)"
+			NA
 		)
 	)
 

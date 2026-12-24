@@ -14,7 +14,7 @@ The International Maize and Wheat Improvement Centre (CIMMYT), in collaboration 
 
 issues <- "
 	Source file has no latitude/longitude; AEZ centroids are approximate (geo_uncertainty about 150 km).
-	Sublocations (355 names) are not point-georeferenced; authors should geocode them via a gazetteer.
+	Sublocations (355 names) are not point-georeferenced; authors should geocode them.
 	Fertilizer amount is product mass (kg/ha), not elemental N/P/K.
 	Rainfall and elevation outliers beyond physical Kenya farm ranges were set to NA.
 "

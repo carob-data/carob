@@ -24,7 +24,6 @@ notes <- "
 	Medium-duration pigeonpea hybrid trial MLT-MDDRPHT-1 at ICRISAT Patancheru BP 14A, 2016-17.
 	12 ICPH hybrids + checks Asha/Maruti, 2 reps. Net plot 4x3.4x0.75 m = 10.2 m2.
 	\"(C)\" stripped from variety into variety_type/variety_traits. All plots 100% fertile.
-	Coords: ICRISAT Patancheru gazetteer (Dataverse field bbox not used).
 	Not processed: Entry no (1-to-1 with ICPH No).
 	Not processed: Total fertiles/steriles: redundant with fertility_plants and Fertile percentage (0 steriles).
 "
@@ -96,7 +95,6 @@ notes <- "
 		longitude = 78.275,
 		latitude = 17.511,
 		geo_uncertainty = 2000,
-		geo_source = "gazetteer",
 		geo_from_source = FALSE
 	)
 

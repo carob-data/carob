@@ -23,7 +23,7 @@ issues <- "
 
 notes <- "
 	Measured total harvest is kept in kg because no plot area is recorded to convert to kg/ha.
-	Mashua is not in values_crop, so its harvest is kept in mashua_harvest_; Pazos and Quilcas district centroids are from gazetteer (geo_from_source = FALSE).
+	Mashua is not in values_crop, so its harvest is kept in mashua_harvest_; Pazos and Quilcas district centroids are estimated..
 	Unit prices (PEN/kg) are mapped to crop_price (1st-grade sale price where single potato type), seed_price, and fertilizer_price; plant_spacing is mapped where a single potato type is planted.
 	Not processed: Labor days/costs, pesticide applications, expected/historical harvests, 2nd/3rd grade prices, and remaining economic columns (of 163 total).
 	Not processed: 02_Data_dictionary_costs.xlsx: codebook.
@@ -93,13 +93,12 @@ notes <- "
 		on_farm = TRUE,
 		is_survey = TRUE
 	)
-	# Pazos (Tayacaja, Huancavelica) and Quilcas (Huancayo, Junín) district centroids from gazetteer
+	# Pazos (Tayacaja, Huancavelica) and Quilcas (Huancayo, Junín) district centroids
 	geo <- data.frame(
 		adm3 = c("Pazos", "Quilcas"),
 		latitude = c(-12.263, -11.933),
 		longitude = c(-75.058, -75.260),
 		geo_uncertainty = 5000,
-		geo_source = "gazetteer",
 		geo_from_source = FALSE
 	)
 	d <- merge(d, geo, by="adm3", all.x=TRUE, sort=FALSE)

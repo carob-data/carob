@@ -21,7 +21,7 @@ notes <- "
 	Dataverse citation (Philippine Agricultural Scientist 2015, http://oar.icrisat.org/9056/) has no DOI.
 	Stover, grain, and total DM converted from t/ha to kg/ha on a dry basis (Grain + Stover = Dry matter; yield_moisture = 0); 1 missing 1000-seed weight.
 	Harvest rhizosphere soil (0-15 cm, 2 reps) merged onto d; 30 and 60 DAS observations in long (2013/14 transposed Leaf area/Leaf weight swapped back).
-	ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m) assigned.
+	Coordinates are the center of field BP13B as outlined on the Google map linked in the dataset description (geo_from_source = TRUE).
 	Missing: Fertilizer rates, irrigated, design, harvest_date, and plot area (\"4 m x 3 ridges\", ridge spacing unstated) are not reported.
 	Not processed: Per-plant weights (pod, seed, nodule, root, shoot, leaf, stem): plant density is unreported, so cannot convert to kg/ha.
 "
@@ -57,11 +57,11 @@ notes <- "
 		adm2 = "Sangareddy",
 		location = "Patancheru",
 		site = "ICRISAT field BP-13B",
-		latitude = 17.511,
-		longitude = 78.275,
-		geo_from_source = FALSE,
-		geo_uncertainty = 2000,
-		geo_source = "gazetteer",
+		latitude = 17.5069,
+		longitude = 78.2684,
+		geo_from_source = TRUE,
+		geo_uncertainty = 100,
+		geo_source = NA,
 		crop = "chickpea",
 		variety = "ICCV2",
 		season = "rabi",

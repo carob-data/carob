@@ -13,7 +13,7 @@ The integrated management of late blight was assessed in 3 sites: Njabini, Limur
 "
 
 issues <- "
-	No planting/harvest dates, fertilizer rates, irrigation, or yield moisture; Kenya site coordinates from gazetteer (geo_from_source = FALSE).
+	No planting/harvest dates, fertilizer rates, irrigation, or yield moisture; Kenya site coordinates estimated..
 "
 
 notes <- "
@@ -88,13 +88,12 @@ notes <- "
 		on_farm = NA,
 		is_survey = FALSE
 	)
-	# Gazetteer coordinates for Kenyan study sites
+	# coordinates for Kenyan study sites
 	geo <- data.frame(
 		location = c("Njabini", "Limuru", "UoN"),
 		latitude = c(-0.717, -1.107, -1.253),
 		longitude = c(36.667, 36.643, 36.743),
 		geo_uncertainty = 5000,
-		geo_source = "gazetteer",
 		geo_from_source = FALSE
 	)
 	d <- merge(d, geo, by="location", all.x=TRUE, sort=FALSE)

@@ -23,7 +23,7 @@ notes <- "
 	Yield, residue, and weed biomass (residual_moisture = 0) are dry matter (t/ha x 1000 -> kg/ha); mineral NPK = 0.
 	N_organic computed as fertiliser_quantity x n_total_content summed by treatment-year-crop; CF1 weed biomass includes undersown clover.
 	Plot soil (5-10 cm; soil_N_total % x 10000 -> mg/kg) and weed biomass joined by spatial design ID and year; daily weather in wth.
-	Trenthorst station coordinates (53.786, 10.517) estimated via gazetteer (geo_from_source = FALSE).
+	Trenthorst station coordinates (53.786, 10.517) estimated (geo_from_source = FALSE).
 	Not processed: weather_data_monthly_tbl: monthly summary redundant with daily weather_data_daily_tbl.
 	Not processed: Tillage, transport, and weed-management operation logs without standardized numeric outputs.
 "
@@ -109,7 +109,6 @@ notes <- "
 		longitude = 10.517,
 		geo_from_source = FALSE,
 		geo_uncertainty = 2000,
-		geo_source = "gazetteer",
 		soil_texture = "sandy loam",
 		irrigated = FALSE,
 		on_farm = FALSE,
@@ -159,8 +158,7 @@ notes <- "
 		latitude = 53.786,
 		longitude = 10.517,
 		geo_from_source = FALSE,
-		geo_uncertainty = 2000,
-		geo_source = "gazetteer"
+		geo_uncertainty = 2000
 	)
 
 	carobiner::write_files(path, meta, d, wth=wth, issues=issues, notes=notes)

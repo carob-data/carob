@@ -94,7 +94,6 @@ notes <- "
 	x$is_survey <- FALSE
 	x$geo_from_source <- FALSE
 	x$geo_uncertainty <- 2000
-	x$geo_source <- "gazetteer"
 	x$yield_part <- "tubers"
 
 	blank <- function(z) {

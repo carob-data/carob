@@ -347,6 +347,6 @@ notes <- "
 	d$record_id <- as.integer(seq_len(nrow(d)))
 	d$cropping_system <- d$treatment
 	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 15000)
-	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
+	
 	carobiner::write_files(path, meta, d, notes=notes)
 }

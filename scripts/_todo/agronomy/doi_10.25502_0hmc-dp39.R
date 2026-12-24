@@ -212,7 +212,6 @@ notes <- "
 	d$yield_part <- "seed"
 	d$geo_from_source <- FALSE
 	d$geo_uncertainty <- 15000
-	d$geo_source <- "gazetteer"
 
 	d$grain_g <- NULL
 	d$area_harvested <- NULL

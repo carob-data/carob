@@ -53,7 +53,6 @@ notes <- "
 		longitude = unname(lon[as.character(r$CMMTY)]),
 		geo_from_source = FALSE,
 		geo_uncertainty = 5000,
-		geo_source = "gazetteer",
 		crop = unname(crop[as.character(r$CRP)]),
 		treatment = unname(trt[trt_code]),
 		land_prep_method = ifelse(trt_code %in% c("1", "2"), "basins", "conventional"),

@@ -24,7 +24,7 @@ notes <- "
 	Missing: irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
 	Elite groundnut trial at Bayero University Kano (BUK), Nigeria, 2016; 20 entries × 3 reps × 4 blocks.
 	Two sheets of the same 60 plots joined by Plot No. DPWkgha = dry pod yield; DFWkgha = dry fodder.
-	Foliar diseases (1-9) and repeated CT/SPAD/NDVI stored in long. Coords: gazetteer (not Dataverse bbox).
+	Foliar diseases (1-9) and repeated CT/SPAD/NDVI stored in long.  assigned.
 	Not processed: DPWkgha80, podadjusted, DFWkgha80, fodderadjusted (stand-adjusted; see ISSUES); HPWg, NSP, NMP (undefined).
 	Not processed: Sheet 2 SW_ M_g100sd (undefined sample; differs from Sheet 1).
 "
@@ -89,11 +89,10 @@ notes <- "
 	d$trial_id <- "Buk_2016"
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
-	# Gazetteer estimate for BUK campus (Dataverse bbox not used in d)
+	# estimate for BUK campus (Dataverse bbox not used in d)
 	d$longitude <- 8.427
 	d$latitude <- 11.9703
 	d$geo_uncertainty <- 2000
-	d$geo_source <- "gazetteer"
 	d$geo_from_source <- FALSE
 	d$record_id <- as.integer(seq_len(nrow(d)))
 

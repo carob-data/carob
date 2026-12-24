@@ -18,7 +18,7 @@ Dataset for: Sensory analysis of boiled potato samples from wild species, landra
 "
 
 issues <- "
-	Huancavelica coordinates (-12.787, -74.973) from gazetteer (geo_from_source = FALSE).
+	Huancavelica coordinates (-12.787, -74.973) estimated..
 	No yield, fertilizer, irrigation, or exact planting/harvest dates (year 2015 only).
 	Genotype dry-matter replicates are genotype-level (2 columns) and not joined to panelist rows.
 "
@@ -71,11 +71,10 @@ notes <- "
 		country = "Peru",
 		adm1 = "Huancavelica",
 		location = "Huancavelica",
-		# Huancavelica gazetteer coordinates
+		# Huancavelica coordinates
 		latitude = -12.787,
 		longitude = -74.973,
 		geo_uncertainty = 5000,
-		geo_source = "gazetteer",
 		planting_date = "2015",
 		crop = "potato",
 		variety_type = trimws(as.character(r$potato_type)),

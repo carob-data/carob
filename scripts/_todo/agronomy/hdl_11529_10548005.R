@@ -206,6 +206,5 @@ notes <- "
 	d <- do.call(rbind, lapply(ff, one))
 	d$intercrops[is.na(d$intercrops)] <- "none"
 	d$geo_uncertainty <- 15000
-	d$geo_source <- "gazetteer"
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

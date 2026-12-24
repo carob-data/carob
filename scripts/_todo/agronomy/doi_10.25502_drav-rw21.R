@@ -194,7 +194,6 @@ notes <- "
 	d$is_survey <- FALSE
 	d$geo_from_source <- FALSE
 	d$geo_uncertainty <- 2000
-	d$geo_source <- "gazetteer"
 
 	inter <- d$system == "intercrop"
 	mzrows <- d[inter, ]

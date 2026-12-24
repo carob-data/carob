@@ -19,7 +19,7 @@ This data set contain replicated observations on PGP capabilities of five strain
 
 notes <- "
 	Chickpea Streptomyces inoculant RCBD on Vertisol at ICRISAT BP 13, Patancheru, rabi 2013-14 (sister trial to doi:10.21421/D2/VR7CIY).
-	Assigned ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m).
+	Coordinates are the center of field BP 13 as outlined on the Google map linked in the dataset description (geo_from_source = TRUE).
 	Grain, stover, and total dry matter converted t/ha -> kg/ha (dry basis, yield_moisture = 0); 30/60 DAS growth and flowering/harvest 0-15 cm soil stored in long.
 	Plot numbers differ across sheets, so tables are linked by treatment and replication; harvest soil docx typo (flowering stage) resolved from filename.
 	Missing: N_fertilizer, P_fertilizer, K_fertilizer, harvest_date, irrigated, soil_P_method, plant_density.
@@ -86,11 +86,11 @@ notes <- "
 		is_survey = FALSE,
 		yield_moisture = 0,
 		yield_isfresh = FALSE,
-		longitude = 78.275,
-		latitude = 17.511,
-		geo_uncertainty = 2000,
-		geo_from_source = FALSE,
-		geo_source = "gazetteer"
+		longitude = 78.2681,
+		latitude = 17.5074,
+		geo_uncertainty = 150,
+		geo_from_source = TRUE,
+		geo_source = NA
 	)
 
 	dkey <- paste(d$treatment, d$rep, sep="|")

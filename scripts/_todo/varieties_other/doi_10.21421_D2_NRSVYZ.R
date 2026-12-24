@@ -18,7 +18,7 @@ issues <- "
 notes <- "
 	Field rows only: BCA 696 versus control, 3 reps, ICRISAT Patancheru, rabi 2012.
 	Plant height at 35 DAS kept on the plot record; 60 DAS height is missing. Variety is not named.
-	Gazetteer coordinates for ICRISAT Patancheru; geo_from_source FALSE.
+	Coordinates are the center of field BP13B as outlined on the Google map linked in the dataset description (geo_from_source = TRUE).
 	MISSING: yield, variety, fertilizer, irrigated, planting and harvest dates.
 	NOT PROCESSED: glasshouse rows; sorghum data are absent from the workbook.
 	NOT PROCESSED: per-plant weights, leaf area, root length, and root volume without plant density.
@@ -70,11 +70,11 @@ notes <- "
 		plot_id = paste("Field", key[u], sep = "-"),
 		on_farm = FALSE,
 		is_survey = FALSE,
-		longitude = 78.275,
-		latitude = 17.511,
-		geo_uncertainty = 2000,
-		geo_source = "ICRISAT Patancheru gazetteer",
-		geo_from_source = FALSE,
+		longitude = 78.2684,
+		latitude = 17.5069,
+		geo_uncertainty = 100,
+		geo_source = NA,
+		geo_from_source = TRUE,
 		stringsAsFactors = FALSE
 	)
 

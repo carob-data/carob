@@ -167,7 +167,6 @@ notes <- "
 	d$latitude <- 14.1675
 	d$geo_from_source <- FALSE
 	d$geo_uncertainty <- 2000
-	d$geo_source <- "gazetteer"
 
 	dlong <- rbind(l1, l2, l3, l4)
 	num <- sapply(dlong, is.numeric)

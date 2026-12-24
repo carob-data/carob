@@ -15,7 +15,7 @@ issues <- "
 
 notes <- "
 	SPAD value \"50 .6\" is fixed to 50.6; \"NR\" is treated as missing.
-	Chugay district centroid (-7.791, -77.893, Sánchez Carrión, La Libertad) from gazetteer (geo_from_source = FALSE).
+	Chugay district centroid (-7.791, -77.893, Sánchez Carrión, La Libertad) estimated..
 	Not processed: 01_yield.xlsx: Yield (Kg/Row) and Number plants (cannot normalize per-row weight to kg/ha without row length).
 	Not processed: Plano_La Soledad.png and Plano_San Salvador.png: field sketches.
 	Not processed: 03_Data_dictionary.xlsx: codebook.
@@ -57,11 +57,10 @@ notes <- "
 		adm3 = "Chugay",
 		trial_id = loc$location,
 		location = loc$location,
-		# Chugay district centroid from gazetteer
+		# Chugay district centroid
 		latitude = -7.791,
 		longitude = -77.893,
 		geo_uncertainty = 10000,
-		geo_source = "gazetteer",
 		geo_from_source = FALSE,
 		on_farm = NA,
 		is_survey = FALSE

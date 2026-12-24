@@ -22,7 +22,9 @@ notes <- "
 	On-farm plots at Mannepadu and Ramapuram, rainfed, sown 2013-10-15 and harvested 2014-01-21.
 	Grain, stover, and dry matter converted from t/ha to kg/ha. Station dry matter equals stover plus grain.
 	Station 30 DAS height and nodule number, and 0-15 cm soil on reps 1-2, stored in long.
-	Paper soil methods: total N, Olsen P, organic carbon. Coordinates are gazetteer points, geo_from_source FALSE.
+	Paper soil methods: total N, Olsen P, organic carbon.
+	Station: coordinates are the center of field BP13B as outlined on the Google map linked in the dataset description (geo_from_source = TRUE).
+	On-farm village coordinates are estimated; the description does not give them.
 	Paper places the villages in Andhra Pradesh; GADM 4.1 places them in Telangana, Mahbubnagar.
 	MISSING: fertilizer rates, station irrigated is TRUE from the paper, on-farm rainfed.
 	NOT PROCESSED: greenhouse workbook; per-plant weights and counts without plant density; nodule and root weight in mg/plant.
@@ -84,11 +86,11 @@ notes <- "
 		plot_id = paste("station", trt, h$Replication.number, sep = "-"),
 		on_farm = FALSE,
 		is_survey = FALSE,
-		longitude = 78.275,
-		latitude = 17.511,
-		geo_uncertainty = 2000,
-		geo_source = "ICRISAT Patancheru gazetteer",
-		geo_from_source = FALSE,
+		longitude = 78.2685,
+		latitude = 17.5069,
+		geo_uncertainty = 100,
+		geo_source = NA,
+		geo_from_source = TRUE,
 		stringsAsFactors = FALSE
 	)
 
@@ -123,7 +125,6 @@ notes <- "
 		longitude = ifelse(vill == "Mannepadu", 77.930, 77.831),
 		latitude = ifelse(vill == "Mannepadu", 15.894, 16.017),
 		geo_uncertainty = 5000,
-		geo_source = "village gazetteer",
 		geo_from_source = FALSE,
 		stringsAsFactors = FALSE
 	)

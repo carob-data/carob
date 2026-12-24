@@ -32,7 +32,7 @@ issues <- "
 
 notes <- "
 	Potato CWSI drip-irrigation trial at CIP La Molina, Lima, Peru (12 plots of 18 m2; 0.3 x 1.0 m -> 33,333.33 plants/ha).
-	Assigned CIP La Molina gazetteer coordinates (-12.0763, -76.9484; geo_from_source = FALSE, geo_uncertainty = 2000 m).
+	Assigned CIP La Molina coordinates (-12.0763, -76.9484; geo_from_source = FALSE, geo_uncertainty = 2000 m).
 	Data_dictionary.xls treatment labels (T1 full, T2 gs_max 0.15, T3 gs_max 0.05) used over abstract's shifted T1/T2 numbering.
 	Plot-level yield, yield_dry, yield_moisture, and tuber_density computed from plot mean PF, nT, and DBC; all 6 workbooks preserved in long.
 	Missing: planting_date, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer.
@@ -95,12 +95,11 @@ notes <- "
 		country = "Peru",
 		adm1 = "Lima",
 		location = "La Molina",
-		# CIP La Molina station gazetteer coordinates
+		# CIP La Molina station coordinates
 		latitude = -12.076289,
 		longitude = -76.948417,
 		geo_from_source = FALSE,
 		geo_uncertainty = 2000,
-		geo_source = "gazetteer",
 		crop = "potato",
 		plot_id = pchar,
 		treatment = plots$regime,

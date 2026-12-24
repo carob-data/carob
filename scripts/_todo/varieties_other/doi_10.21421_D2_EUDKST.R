@@ -77,8 +77,7 @@ notes <- "
 		longitude = 7.633,
 		latitude = 11.183,
 		geo_from_source = FALSE,
-		geo_uncertainty = 5000,
-		geo_source = "IAR Samaru gazetteer"
+		geo_uncertainty = 5000
 	)
 
 	carobiner::write_files(path, meta, d, issues = issues, notes = notes)

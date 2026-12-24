@@ -14,7 +14,7 @@ One of the most notorious and economically devastating  disease of potatoes is l
 "
 
 issues <- "
-	No yield, fertilizer, irrigation, or calendar dates (year only; site coordinates from gazetteer).
+	No yield, fertilizer, irrigation, or calendar dates (year only; site coordinates).
 "
 
 notes <- "
@@ -105,7 +105,6 @@ notes <- "
 		latitude = c(-10.5775, -11.747, -11.356),
 		longitude = c(-75.4017, -75.131, -75.344),
 		geo_uncertainty = 5000,
-		geo_source = "gazetteer",
 		geo_from_source = FALSE
 	)
 	d <- merge(d, geo, by="location", all.x=TRUE)

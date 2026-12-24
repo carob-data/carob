@@ -130,7 +130,6 @@ notes <- "
 	d$is_survey <- FALSE
 	d$geo_from_source <- FALSE
 	d$geo_uncertainty <- 20000
-	d$geo_source <- "gazetteer"
 	d <- unique(d)
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)

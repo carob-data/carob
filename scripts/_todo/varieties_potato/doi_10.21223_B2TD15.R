@@ -17,7 +17,7 @@ issues <- "
 
 notes <- "
 	yield = TTWP * 10000 / plot_area for the 4 sites with Plot size; Bugeshi lacks Plot size (yield NA).
-	Site coordinates are degrees + decimal minutes from Minimal/Summary sheets; Bugeshi coordinates are from gazetteer (geo_from_source = FALSE).
+	Site coordinates are degrees + decimal minutes from Minimal/Summary sheets; Bugeshi coordinates are estimated..
 	Not processed: Bugeshi TTWP (kg/plot without plot area); 4034_Summary_yield2014.xlsx (site means without stated unit), 4034_Summary_minerals2013_2014.xlsx (means without clean units), Map sheets, DataDictionary files.
 "
 
@@ -127,7 +127,7 @@ notes <- "
 	d$latitude[bug] <- -1.583
 	d$longitude[bug] <- 29.400
 	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 5000)
-	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
+	
 
 	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

@@ -117,7 +117,6 @@ notes <- "
 	d$longitude <- 121.2536
 	d$geo_from_source <- FALSE
 	d$geo_uncertainty <- 2000
-	d$geo_source <- "gazetteer"
 
 	# stage-wise observations
 	stack <- function(r, plotcol, cols, stages, var, mult=1) {

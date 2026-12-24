@@ -112,7 +112,6 @@ notes <- "
 		longitude = -0.376,
 		geo_from_source = FALSE,
 		geo_uncertainty = 1000,
-		geo_source = "gazetteer",
 		soil_texture = "silty clay loam",
 		plot_id = pid,
 		rep = as.integer(r$block),

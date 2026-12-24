@@ -163,7 +163,6 @@ notes <- "
 	d$longitude <- ifelse(d$country == "Philippines", 121.2536, 120.6950)
 	d$geo_from_source <- FALSE
 	d$geo_uncertainty <- 2000
-	d$geo_source <- "gazetteer"
 	d$crop <- "rice"
 	d$yield_part <- "grain"
 	d$yield_moisture <- 14

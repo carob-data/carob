@@ -42,7 +42,11 @@ issues <- "
 notes <- "
 	Planting and harvest dates are set to 2015 and 2016, respectively, from the 2015-16 season label; exact dates are not reported.
 	Location from each file name and variety_type desi from the title; ICRISAT maps to Patancheru, and RRC/IARI suffixes are removed.
-	Station coordinates are approximate research-station gazetteer points checked against GADM 4.1; geo_from_source is FALSE.
+	Coordinates for Bijapur, Coimbatore, Durgapura, Hisar, Junagadh, Ludhiana, New Delhi, Pantnagar, Rahuri, Ranchi, Sabour, Sehore are the map markers in the description of doi:10.21421/D2/YKHI55 (geo_from_source = FALSE; see geo_source).
+	Coordinates for Samba are from the description of doi:10.21421/D2/ZDFKBG, which YKHI55 does not cover.
+	Other coordinates are approximate research-station gazetteer points.
+	The map link in the dataset description is dead.
+	Nandyal keeps its gazetteer point: the marker linked for it in the YKHI55 and ZDFKBG descriptions is at Lam, Guntur (80.4347, 16.3613).
 	on_farm set FALSE because the workbooks identify research stations, not farmer trials.
 	Entries 19 and 20 are the checks in every file; marked in variety_traits.
 	Sehore 100-seed weight not used: it equals 4.167 x yield in all rows.
@@ -157,12 +161,14 @@ notes <- "
 		location = c("Banswara", "Bijapur", "Coimbatore", "Dharwad", "Durgapura", "Hisar", "Patancheru", "Indore", "Junagadh", "Kalyani", "Kanpur", "Kota", "Lam", "Ludhiana", "Nandyal", "New Delhi", "Pantnagar", "Rahuri", "Raipur", "Ranchi", "Sabour", "Samba", "Sehore", "Shillongani"),
 		adm1 = c("Rajasthan", "Karnataka", "Tamil Nadu", "Karnataka", "Rajasthan", "Haryana", "Telangana", "Madhya Pradesh", "Gujarat", "West Bengal", "Uttar Pradesh", "Rajasthan", "Andhra Pradesh", "Punjab", "Andhra Pradesh", "NCT of Delhi", "Uttarakhand", "Maharashtra", "Chhattisgarh", "Jharkhand", "Bihar", "Jammu and Kashmir", "Madhya Pradesh", "Assam"),
 		adm2 = c("Banswara", "Bijapur", "Coimbatore", "Dharwad", "Jaipur", "Hisar", "Medak", "Indore", "Junagadh", "Nadia", "Kanpur Nagar", "Kota", "Guntur", "Ludhiana", "Kurnool", "West", "Udham Singh Nagar", "Ahmadnagar", "Raipur", "Ranchi", "Bhagalpur", "Samba", "Sehore", "Nagaon"),
-		longitude = c(74.38, 75.746, 76.936, 74.984, 75.47, 75.72, 78.275, 75.89, 70.458, 88.426, 80.307, 75.941, 80.435, 75.798, 78.478, 77.163, 79.49, 74.647, 81.712, 85.33, 87.05, 75.12, 77.064, 92.641),
-		latitude = c(23.511, 16.77, 11.016, 15.489, 26.5, 29.14, 17.511, 22.71, 21.522, 22.989, 26.491, 25.133, 16.363, 30.904, 15.465, 28.637, 29.02, 19.387, 21.232, 23.35, 25.25, 32.569, 23.189, 26.364)
+		longitude = c(74.38, 75.7449, 76.9318, 74.984, 75.793, 75.7057, 78.275, 75.89, 70.4491, 88.426, 80.307, 75.941, 80.435, 75.8075, 78.478, 77.1611, 79.4881, 74.6476, 81.712, 85.3156, 87.0479, 75.1107, 77.0648, 92.641),
+		latitude = c(23.511, 16.7662, 11.0156, 15.489, 26.8424, 29.1504, 17.511, 22.71, 21.5072, 22.989, 26.491, 25.133, 16.363, 30.9027, 15.465, 28.6261, 29.0231, 19.3479, 21.232, 23.4425, 25.2372, 32.5539, 23.1878, 26.364),
+		geo_from_source = c(FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE),
+		geo_uncertainty = c(5000, 1000, 1000, 5000, 1000, 1000, 5000, 5000, 1000, 5000, 5000, 5000, 5000, 1000, 5000, 1000, 1000, 1000, 5000, 1000, 1000, 1000, 1000, 5000),
+		geo_source = c("research station gazetteer", "doi:10.21421/D2/YKHI55", "doi:10.21421/D2/YKHI55", "research station gazetteer", "doi:10.21421/D2/YKHI55", "doi:10.21421/D2/YKHI55", "research station gazetteer", "research station gazetteer", "doi:10.21421/D2/YKHI55", "research station gazetteer", "research station gazetteer", "research station gazetteer", "research station gazetteer", "doi:10.21421/D2/YKHI55", "research station gazetteer", "doi:10.21421/D2/YKHI55", "doi:10.21421/D2/YKHI55", "doi:10.21421/D2/YKHI55", "research station gazetteer", "doi:10.21421/D2/YKHI55", "doi:10.21421/D2/YKHI55", "doi:10.21421/D2/ZDFKBG", "doi:10.21421/D2/YKHI55", "research station gazetteer")
 	)
 	# stopifnot(all(d$location %in% geo$location))
 	d <- merge(d, geo, by = "location", all.x = TRUE, sort = FALSE)
-	d$geo_from_source <- FALSE
 	d$record_id <- as.integer(seq_len(nrow(d)))
 	# stopifnot(!anyDuplicated(paste(d$trial_id, d$plot_id)))
 	carobiner::write_files(path, meta, d, issues = issues, notes = notes)

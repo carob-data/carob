@@ -22,7 +22,7 @@ issues <- "
 
 notes <- "
 	Six DAS-ELISA virus presence columns (0/1) are stored in long as disease_incidence (0 or 100 %); sample_id_ is the farmer/field seed-lot ID (not a soil/water sample_id).
-	ID_Information lookup matches on ID+Variety and falls back to ID alone for 35 rows where Virus records Variety=\"Otra\" (resolved via Other_Name); canton centroids are from gazetteer (geo_from_source = FALSE).
+	ID_Information lookup matches on ID+Variety and falls back to ID alone for 35 rows where Virus records Variety=\"Otra\" (resolved via Other_Name); canton centroids are estimated..
 	Not processed: Insects_Fungi.csv, Nematodes.csv, DataDictionary files, Index.
 "
 
@@ -90,13 +90,12 @@ notes <- "
 	d$location <- loc
 	d$vkey_ <- d$loc_kv_ <- d$elev_kv_ <- d$loc_id_ <- d$elev_id_ <- NULL
 
-	# Canton centroids from gazetteer; pilot rows without canton fall back to Latacunga (Cotopaxi capital)
+	# Canton centroids; pilot rows without canton fall back to Latacunga (Cotopaxi capital)
 	geo <- data.frame(
 		adm2 = c("Latacunga", "Pujilí", "Salcedo", "Saquisilí"),
 		latitude = c(-0.9352, -0.9576, -1.0455, -0.8399),
 		longitude = c(-78.6155, -78.6964, -78.5906, -78.6670),
 		geo_uncertainty = 15000,
-		geo_source = "gazetteer",
 		geo_from_source = FALSE
 	)
 	d <- merge(d, geo, by="adm2", all.x=TRUE, sort=FALSE)
@@ -104,7 +103,6 @@ notes <- "
 	d$latitude[miss_geo] <- -0.9352
 	d$longitude[miss_geo] <- -78.6155
 	d$geo_uncertainty[miss_geo] <- 25000
-	d$geo_source[miss_geo] <- "gazetteer"
 	d$geo_from_source[miss_geo] <- FALSE
 	d <- d[order(d$record_id), ]
 	rownames(d) <- NULL

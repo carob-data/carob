@@ -24,7 +24,7 @@ notes <- "
 	Missing: N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
 	Medium-duration groundnut trial at Bayero University Kano (BUK), Nigeria, 2015, rainfed.
 	18 entries (15 breeding lines + SAMNUT22/24/25) × 3 reps. Pykg_ha = dry pod; DFWkgha = dry fodder.
-	Early/late leaf spot and rust (1-9) in long. Coords: gazetteer (not Dataverse bbox).
+	Early/late leaf spot and rust (1-9) in long.  assigned.
 "
 
 	uri <- "doi:10.21421/D2/R2DZ6K"
@@ -84,11 +84,10 @@ notes <- "
 	d$trial_id <- "Buk_2015"
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
-	# Gazetteer estimate for BUK campus (Dataverse bbox not used in d)
+	# estimate for BUK campus (Dataverse bbox not used in d)
 	d$longitude <- 8.427
 	d$latitude <- 11.9703
 	d$geo_uncertainty <- 2000
-	d$geo_source <- "gazetteer"
 	d$geo_from_source <- FALSE
 	d$record_id <- as.integer(seq_len(nrow(d)))
 

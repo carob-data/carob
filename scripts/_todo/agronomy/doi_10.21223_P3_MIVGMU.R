@@ -19,7 +19,7 @@ Partial root-zone drying (PRD) is an irrigation technique which has shown increa
 
 notes <- "
 	Associated publication (found by search): Yactayo et al. (2013), Agric. Water Manage. 123:65-72 (doi:10.1016/j.agwat.2013.03.009).
-	Assigned CIP La Molina gazetteer coordinates (-12.0763, -76.9484; geo_from_source = FALSE, geo_uncertainty = 2000 m); planting/harvest month from Dataverse window.
+	Assigned CIP La Molina coordinates (-12.0763, -76.9484; geo_from_source = FALSE, geo_uncertainty = 2000 m); planting/harvest month from Dataverse window.
 	TY converted t/ha -> kg/ha, WUE mapped to WP_irrigation, CWD m3/ha / 10 -> irrigation_amount (mm); WRIT6w/8w use abstract/paper definitions (Read me swaps them).
 	Repeated RWC, SPAD, and osmotic potential stored in long with DAP = 42/56 + DAT; daily weather GRad converted MJ/m2 -> kJ/m2.
 	Missing: N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture; exact planting/harvest day.
@@ -92,12 +92,11 @@ notes <- "
 		country = "Peru",
 		adm1 = "Lima",
 		location = "La Molina",
-		# CIP La Molina station gazetteer coordinates
+		# CIP La Molina station coordinates
 		latitude = -12.076289,
 		longitude = -76.948417,
 		geo_from_source = FALSE,
 		geo_uncertainty = 2000,
-		geo_source = "gazetteer",
 		trial_id = "LaMolina_2009",
 		planting_date = "2009-06",
 		harvest_date = "2009-11",
@@ -160,8 +159,7 @@ notes <- "
 		latitude = -12.076289,
 		longitude = -76.948417,
 		geo_from_source = FALSE,
-		geo_uncertainty = 2000,
-		geo_source = "gazetteer"
+		geo_uncertainty = 2000
 	)
 
 	carobiner::write_files(path, meta, d, long=dlong, wth=wth, notes=notes)

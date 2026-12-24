@@ -82,7 +82,6 @@ notes <- "
 	d$longitude <- 78.275
 	d$latitude <- 17.511
 	d$geo_uncertainty <- 2000
-	d$geo_source <- "gazetteer"
 	d$geo_from_source <- FALSE
 	d$trial_id <- "1"
 	d$on_farm <- FALSE

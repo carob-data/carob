@@ -52,13 +52,12 @@ notes <- "
 
 	adm1 <- trimws(as.character(r$c1_provin))
 	adm1[tolower(adm1) == "canar"] <- "Cañar"
-	# Province centroid coordinates from gazetteer
+	# Province centroid coordinates
 	geo <- data.frame(
 		adm1 = c("Cañar", "Carchi", "Chimborazo", "Cotopaxi", "Tungurahua"),
 		latitude = c(-2.559, 0.783, -1.664, -0.935, -1.254),
 		longitude = c(-78.938, -77.883, -78.654, -78.615, -78.623),
 		geo_uncertainty = 25000,
-		geo_source = "gazetteer",
 		geo_from_source = FALSE
 	)
 

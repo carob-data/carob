@@ -21,7 +21,7 @@ issues <- "
 
 notes <- "
 	Chickpea (ICCV 2) trial of 4 actinomycete inoculants plus control at ICRISAT BP-13B, Patancheru (2013-14 post-rainy season).
-	Assigned ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m).
+	Coordinates are the center of field BP13B as outlined on the Google map linked in the dataset description (geo_from_source = TRUE).
 	Grain, stover, and total dry matter converted t/ha -> kg/ha (dry basis, yield_moisture = 0); 60 and 100 DAS rhizosphere 0-15 cm soil stored in long.
 	Missing: N_fertilizer, P_fertilizer, K_fertilizer, irrigated, design, harvest_date, plot_area (4 m x 3 ridges), plant_density.
 	Not processed: In vitro antagonist/enzyme workbooks; metadata docx files; 60 DAS per-plant leaf and shoot weights (no plant_density to convert to kg/ha).
@@ -57,11 +57,11 @@ notes <- "
 		adm2 = "Sangareddy",
 		location = "Patancheru",
 		site = "ICRISAT field BP-13B",
-		latitude = 17.511,
-		longitude = 78.275,
-		geo_from_source = FALSE,
-		geo_uncertainty = 2000,
-		geo_source = "gazetteer",
+		latitude = 17.5069,
+		longitude = 78.2685,
+		geo_from_source = TRUE,
+		geo_uncertainty = 100,
+		geo_source = NA,
 		crop = "chickpea",
 		variety = "ICCV 2",
 		treatment = trt,

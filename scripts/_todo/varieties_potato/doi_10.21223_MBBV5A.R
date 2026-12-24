@@ -11,7 +11,7 @@ Summary of mineral content for Iron, Zinc and yield parameters over 3 sites in R
 
 issues <- "
 	No yield in kg/ha (TTWPL is in g/plant with no plot area or plant density), fertilizer, irrigation, or exact planting/harvest dates (year 2015 only).
-	Coordinates for Kinigi, Rwerere, and Sigira RAB stations are from gazetteer (geo_from_source = FALSE).
+	Coordinates for Kinigi, Rwerere, and Sigira RAB stations are estimated..
 	One clone has yield_moisture = 90.32% (DM = 9.68%); kept as recorded.
 "
 
@@ -53,7 +53,7 @@ notes <- "
 		location = c("Kinigi", "Rwerere", "Sigira"),
 		adm1 = c("Northern Province", "Northern Province", "Southern Province"),
 		adm2 = c("Musanze", "Burera", "Nyamagabe"),
-		# RAB research station coordinates (gazetteer)
+		# RAB research station coordinates
 		latitude = c(-1.4466, -1.5089, -2.5150),
 		longitude = c(29.5875, 29.8697, 29.3956),
 		c0 = c(3L, 8L, 13L)
@@ -78,8 +78,7 @@ notes <- "
 			longitude = sites$longitude[j],
 			geo_from_source = FALSE,
 			geo_uncertainty = 2000,
-			geo_source = "gazetteer",
-			planting_date = "2015",
+				planting_date = "2015",
 			trial_id = paste0(sites$location[j], "_2015"),
 			on_farm = FALSE,
 			is_survey = FALSE

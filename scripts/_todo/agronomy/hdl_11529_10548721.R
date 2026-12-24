@@ -118,7 +118,7 @@ notes <- "
 					w <- data.frame(
 						country = "Mexico", adm1 = adm1, location = loc,
 						latitude = cc[1], longitude = cc[2],
-						geo_from_source = FALSE, geo_uncertainty = 10000, geo_source = "gazetteer",
+						geo_from_source = FALSE, geo_uncertainty = 10000,
 						date = dts[ok], tmax = tmax, tmin = tmin, prec = prec
 					)
 					w <- w[!(is.na(w$tmax) & is.na(w$tmin) & is.na(w$prec)), ]
@@ -353,7 +353,6 @@ notes <- "
 	d <- do.call(rbind, d_list)
 	long <- do.call(rbind, long_list)
 	d$geo_uncertainty <- 10000
-	d$geo_source <- "gazetteer"
 	wth <- read_gs_wth(ff, "Quintana Roo", "Othon P. Blanco", 18.5, -88.3, function(loc, dlat, dlon) c(dlat, dlon))
 	if (is.null(wth)) carobiner::write_files(path, meta, d, long=long, notes=notes) else carobiner::write_files(path, meta, d, long=long, wth=wth, notes=notes)
 }

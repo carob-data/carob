@@ -141,6 +141,5 @@ notes <- "
 	d$land_prep_method <- ifelse(grepl("\\(CT\\)", d$treatment), "conventional", ifelse(grepl("\\(ST\\)", d$treatment), "strip tillage", ifelse(grepl("\\(BP\\)", d$treatment), "raised beds", NA_character_)))
 	d$cropping_system <- trimws(sub("\\s*\\([^)]+\\)$", "", d$treatment))
 	d$geo_uncertainty <- 15000
-	d$geo_source <- "gazetteer"
 	carobiner::write_files(path, meta, d, notes=notes)
 }

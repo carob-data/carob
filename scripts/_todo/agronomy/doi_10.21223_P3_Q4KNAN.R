@@ -30,7 +30,7 @@ issues <- "
 
 notes <- "
 	UNICA potato water-stress and photosynthesis recovery trial at CIP La Molina (24 plots, 2 irrigation methods x 3 stress thresholds; consolidated v2 workbook).
-	Assigned CIP La Molina gazetteer coordinates (-12.0763, -76.9484; geo_from_source = FALSE, geo_uncertainty = 2000 m).
+	Assigned CIP La Molina coordinates (-12.0763, -76.9484; geo_from_source = FALSE, geo_uncertainty = 2000 m).
 	Exact planting_date (2017-07-05) verified from date - dap in Irrigation Vol; final harvest at 97 DAP gives harvest_date 2017-10-10.
 	All sequential harvests, canopy cover, irrigation events, ecophysiology, PRI, and isotopes stored in long; hourly weather aggregated to daily wth.
 	Missing: N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture, plot_area, plant_density.
@@ -88,12 +88,11 @@ notes <- "
 		country = "Peru",
 		adm1 = "Lima",
 		location = "La Molina",
-		# CIP La Molina station gazetteer coordinates
+		# CIP La Molina station coordinates
 		latitude = -12.076289,
 		longitude = -76.948417,
 		geo_from_source = FALSE,
 		geo_uncertainty = 2000,
-		geo_source = "gazetteer",
 		crop = "potato",
 		variety = "UNICA",
 		yield_part = "tubers",
@@ -209,8 +208,7 @@ notes <- "
 		latitude = -12.076289,
 		longitude = -76.948417,
 		geo_from_source = FALSE,
-		geo_uncertainty = 2000,
-		geo_source = "gazetteer"
+		geo_uncertainty = 2000
 	)
 
 	carobiner::write_files(path, meta, d, long=dlong, wth=wth, issues=issues, notes=notes)

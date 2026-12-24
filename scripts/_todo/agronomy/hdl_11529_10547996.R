@@ -256,6 +256,6 @@ notes <- "
 	d <- lapply(ff, one)
 	d <- do.call(rbind, d)
 	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 15000)
-	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
+	
 	carobiner::write_files(path, meta, d, notes=notes)
 }

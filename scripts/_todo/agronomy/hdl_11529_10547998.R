@@ -96,6 +96,5 @@ notes <- "
 
 	d$cropping_system <- d$treatment
 	d$geo_uncertainty <- 15000
-	d$geo_source <- "gazetteer"
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

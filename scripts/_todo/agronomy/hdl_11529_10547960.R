@@ -12,7 +12,7 @@ Farmers' participatory researcher-managed long-term trials of aman rice in Sunsa
 notes <- "
 	On-farm SRFSI long-term aman rice trials in Sunsari, Koshi, Nepal (2014-2017); Simariya node taken from filename.
 	Air-dry grain yield t/ha x 1000 -> kg/ha (yield_isfresh = FALSE); P2O5 / 2.29, K2O / 1.2051, boric acid x 10.81/61.83 -> elemental P, K, B; irrigation ha-cm x 10 -> mm.
-	Daily rainfall from workbook sheets included in wth; Sunsari centroid (26.628, 87.175) assigned via gazetteer (geo_from_source = FALSE).
+	Daily rainfall from workbook sheets included in wth; Sunsari centroid (26.628, 87.175) assigned..
 	Row spacing 0 or \"20x15\" (plot size), plot area < 1, and harvest dates after 2018-06-05 set NA; duplicate site-treatment rows kept.
 	Not processed: Ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, fertilizer product names, farmer names, and ZnSO4.kg.ha (hydrate unstated).
 "
@@ -99,7 +99,7 @@ notes <- "
 					out[[length(out) + 1]] <- data.frame(
 						country = country, adm1 = adm1, adm2 = adm2, location = loc,
 						latitude = lat, longitude = lon, geo_from_source = FALSE,
-						geo_uncertainty = unc, geo_source = "gazetteer",
+						geo_uncertainty = unc,
 						date = as.character(dts[ok_dt]), prec = as.numeric(rawv[keep][ok_dt])
 					)
 				}
@@ -288,7 +288,6 @@ notes <- "
 	d$land_prep_method <- ifelse(grepl("^CT", d$treatment), "conventional", ifelse(grepl("^(UP|ZT)", d$treatment), "none", NA_character_))
 	d$planting_method <- ifelse(grepl("TPR", d$treatment), "transplanting", ifelse(grepl("DSR", d$treatment), "direct seeding", NA_character_))
 	d$geo_uncertainty <- 15000
-	d$geo_source <- "gazetteer"
 	wth <- read_rain(ff, "Nepal", NA_character_, "Sunsari", 26.628, 87.185)
 	carobiner::write_files(path, meta, d, wth=wth, notes=notes)
 }

@@ -25,7 +25,7 @@ issues <- "
 notes <- "
 	Missing: yield, yield_part, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
 	Deposited file is a pigeonpea variety trial (7 ICEAP/ICPL × 3 reps) attributed to Chitedze, Malawi.
-	100-seed weight (docx wrongly says g/plot) ×10 for seed_weight. Coords: Chitedze gazetteer (not bbox).
+	100-seed weight (docx wrongly says g/plot) ×10 for seed_weight. 
 	Not processed: Treatment: numeric codes 1-7 matching Variety Name 1-to-1.
 "
 
@@ -80,11 +80,10 @@ notes <- "
 		trial_id = "1",
 		on_farm = FALSE,
 		is_survey = FALSE,
-		# Chitedze Research Station gazetteer (Dataverse bbox not used in d)
+		# Chitedze Research Station (Dataverse bbox not used in d)
 		longitude = 33.654,
 		latitude = -13.985,
 		geo_uncertainty = 2000,
-		geo_source = "gazetteer",
 		geo_from_source = FALSE
 	)
 

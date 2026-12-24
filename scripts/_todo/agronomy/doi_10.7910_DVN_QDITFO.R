@@ -89,7 +89,6 @@ notes <- "
 	d$latitude <- 14.1675
 	d$geo_from_source <- FALSE
 	d$geo_uncertainty <- 2000
-	d$geo_source <- "gazetteer"
 
 	bio <- function(year) {
 		f2 <- ff[basename(ff) == paste0("Biomass_mean_plot_UZ1density_DS", year, ".csv")]

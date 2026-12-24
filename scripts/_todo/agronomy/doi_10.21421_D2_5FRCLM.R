@@ -27,7 +27,8 @@ issues <- "
 
 notes <- "
 	Chickpea (JG-62) biocontrol trial of 5 actinomycetes against Fusarium wilt on ICRISAT wilt-sick field BIL 2C (RCBD) plus glasshouse pots.
-	Assigned ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m).
+	Coordinates are the center of field BIL 2C as outlined on the Google map linked in the dataset description (geo_from_source = TRUE).
+	Glasshouse records have a point for ICRISAT Patancheru (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m).
 	Repeated wilt incidence (% symptomatic plants at 17-28 DAS field, 15-29 DAS glasshouse) and glasshouse rhizosphere populations stored in long; 28 DAS field rhizosphere counts merged onto d.
 	Missing: yield, fertilizer rates, irrigated, planting_date, harvest_date; glasshouse variety.
 	Not processed: Enzymatic activities and secondary metabolite.xlsx (in vitro lab ratings); metadata docx files.
@@ -73,11 +74,11 @@ notes <- "
 		adm2 = "Sangareddy",
 		location = "Patancheru",
 		site = "ICRISAT field BIL 2C",
-		latitude = 17.511,
-		longitude = 78.275,
-		geo_from_source = FALSE,
-		geo_uncertainty = 2000,
-		geo_source = "gazetteer",
+		latitude = 17.4945,
+		longitude = 78.2553,
+		geo_from_source = TRUE,
+		geo_uncertainty = 100,
+		geo_source = NA,
 		crop = "chickpea",
 		variety = "JG-62",
 		seed_treatment = w$seed_treatment,
@@ -109,11 +110,10 @@ notes <- "
 	dfield$adm2[is.na(dfield$adm2)] <- "Sangareddy"
 	dfield$location[is.na(dfield$location)] <- "Patancheru"
 	dfield$site[is.na(dfield$site)] <- "ICRISAT field BIL 2C"
-	dfield$latitude[is.na(dfield$latitude)] <- 17.511
-	dfield$longitude[is.na(dfield$longitude)] <- 78.275
-	dfield$geo_from_source[is.na(dfield$geo_from_source)] <- FALSE
-	dfield$geo_uncertainty[is.na(dfield$geo_uncertainty)] <- 2000
-	dfield$geo_source[is.na(dfield$geo_source)] <- "gazetteer"
+	dfield$latitude[is.na(dfield$latitude)] <- 17.4945
+	dfield$longitude[is.na(dfield$longitude)] <- 78.2553
+	dfield$geo_from_source[is.na(dfield$geo_from_source)] <- TRUE
+	dfield$geo_uncertainty[is.na(dfield$geo_uncertainty)] <- 100
 	dfield$crop[is.na(dfield$crop)] <- "chickpea"
 	dfield$variety[is.na(dfield$variety)] <- "JG-62"
 	dfield$stress[is.na(dfield$stress)] <- "disease"
@@ -144,7 +144,6 @@ notes <- "
 	dg$longitude <- 78.275
 	dg$geo_from_source <- FALSE
 	dg$geo_uncertainty <- 2000
-	dg$geo_source <- "gazetteer"
 	dg$crop <- "chickpea"
 	dg$treatment <- dg$seed_treatment
 	dg$inoculant <- dg$seed_treatment
@@ -195,7 +194,7 @@ notes <- "
 			country = "India", adm1 = "Telangana", adm2 = "Sangareddy",
 			location = "Patancheru", site = "ICRISAT glasshouse",
 			latitude = 17.511, longitude = 78.275,
-			geo_from_source = FALSE, geo_uncertainty = 2000, geo_source = "gazetteer",
+			geo_from_source = FALSE, geo_uncertainty = 2000,
 			crop = "chickpea", stress = "disease",
 			pathogen = "Fusarium oxysporum f. sp. ciceri",
 			yield_part = "seed", on_farm = FALSE, is_survey = FALSE

@@ -106,6 +106,6 @@ notes <- "
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 
-	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
+	
 	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

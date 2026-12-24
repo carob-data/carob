@@ -14,7 +14,7 @@ This study was conducted during the years of 2016, 2017 and 2018 in the countrie
 "
 
 issues <- "
-	County centroids from gazetteer (geo_from_source = FALSE); no variety, fertilizer, or irrigation reported, and 3 rows lack yield.
+	County centroids (geo_from_source = FALSE); no variety, fertilizer, or irrigation reported, and 3 rows lack yield.
 "
 
 notes <- "
@@ -49,13 +49,12 @@ notes <- "
 	sex <- ifelse(sex_raw == "M", "male",
 		ifelse(sex_raw == "F", "female", NA_character_))
 	adm1 <- trimws(as.character(r$country))
-	# County centroid coordinates from gazetteer
+	# County centroid coordinates
 	geo <- data.frame(
 		adm1 = c("Elgeyo Marakwet", "Meru", "Nandi", "Uasin Gishu"),
 		latitude = c(0.670, 0.047, 0.184, 0.514),
 		longitude = c(35.508, 37.656, 35.127, 35.270),
 		geo_uncertainty = 25000,
-		geo_source = "gazetteer",
 		geo_from_source = FALSE
 	)
 

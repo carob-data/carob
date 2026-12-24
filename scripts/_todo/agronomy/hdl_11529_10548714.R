@@ -122,7 +122,7 @@ notes <- "
 					w <- data.frame(
 						country = "Mexico", adm1 = adm1, location = loc,
 						latitude = cc[1], longitude = cc[2],
-						geo_from_source = FALSE, geo_uncertainty = 10000, geo_source = "gazetteer",
+						geo_from_source = FALSE, geo_uncertainty = 10000,
 						date = dts[ok], tmax = tmax, tmin = tmin, prec = prec
 					)
 					w <- w[!(is.na(w$tmax) & is.na(w$tmin) & is.na(w$prec)), ]
@@ -383,7 +383,6 @@ notes <- "
 	d$longitude[grepl("cieneguillas", k)] <- -102.668
 	long <- do.call(rbind, long_list)
 	d$geo_uncertainty <- 10000
-	d$geo_source <- "gazetteer"
 	wth <- read_gs_wth(ff, "Zacatecas", "Zacatecas", 22.771, -102.583, function(loc, dlat, dlon) { k <- tolower(loc); if (grepl("villanueva", k)) c(22.356, -102.884) else if (grepl("cieneguillas", k)) c(22.757, -102.671) else c(dlat, dlon) })
 	if (is.null(wth)) carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes) else carobiner::write_files(path, meta, d, long=long, wth=wth, issues=issues, notes=notes)
 }

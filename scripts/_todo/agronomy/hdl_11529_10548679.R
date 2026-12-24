@@ -317,7 +317,6 @@ notes <- "
 	d$latitude[grepl("zaachila", k)] <- 16.950
 	d$longitude[grepl("zaachila", k)] <- -96.750
 	d$geo_uncertainty <- 10000
-	d$geo_source <- "gazetteer"
 	if (all(is.na(d$P_fertilizer))) d$P_fertilizer <- NULL
 	if (all(is.na(d$K_fertilizer))) d$K_fertilizer <- NULL
 	if (all(is.na(d$land_prep_method))) d$land_prep_method <- NULL
@@ -345,8 +344,7 @@ notes <- "
 			longitude = lon,
 			geo_from_source = FALSE,
 			geo_uncertainty = 10000,
-			geo_source = "gazetteer",
-			date = dt[ok],
+				date = dt[ok],
 			tmax = tmax,
 			tmin = tmin,
 			prec = prec

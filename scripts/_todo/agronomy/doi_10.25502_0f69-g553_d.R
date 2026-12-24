@@ -102,7 +102,6 @@ notes <- "
 	d$longitude <- 37.1526
 	d$geo_from_source <- FALSE
 	d$geo_uncertainty <- 15000
-	d$geo_source <- "gazetteer"
 	d$trial_id <- paste(d$location, "2022", sep="_")
 	d$planting_date <- "2022"
 	d$yield_part <- "leaves"

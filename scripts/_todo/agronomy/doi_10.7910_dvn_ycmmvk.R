@@ -26,7 +26,7 @@ notes <- "
 	Africa RISING cereal-legume rotation and strip trials across northern Ghana (files 002-005) and Ntcheu/Dedza, Malawi (file 001), 2013-2015.
 	Strip/rotation plots split to one row per crop; 2015 per-plot kg converted using label areas (6.75 m2 in 002; 7.5 m2 maize / 4.0 m2 legumes in 005).
 	File 003 header says Northern Region, mapped to Upper East (Kassena Nankana, Bongo); Cheyoli No.2 / Cheyohi No2 spellings kept; stover/biomass stored as fresh.
-	NPK set to 0 only for unfertilized controls; Ghana SARI omitted from data_organization (terminag \"SARI\" is Tanzania); georeferenced via gazetteer (geo_from_source = FALSE).
+	NPK set to 0 only for unfertilized controls; Ghana SARI omitted from data_organization (terminag \"SARI\" is Tanzania).
 	Missing: NPK and compost rates (fertilized treatments left NA), exact planting/harvest dates, and grain moisture (except file 001) not reported.
 	Not processed: SAS analysis sheets and Sheet2 of file 001; cob/pod weights where grain yield/ha exists; undefined LNDSV (004 2015); total-grain TGYD sums; AEDO names.
 "
@@ -314,16 +314,11 @@ notes <- "
 		}
 		rbind(
 			add("maize", perha(r, "MGYD"), perha(r, "MSTOVER"),
-				if ("MPHTASS" %in% names(r)) num(r$MPHTASS) else rep(NA_real_, nrow(r)),
-				perha(r, "MNPLHV"),
-				if ("MDFF" %in% names(r)) num(r$MDFF) else rep(NA_real_, nrow(r))),
-			add("cowpea", perha(r, "CGYD"), perha(r, "CSTOVER"),
-				if ("CPHTASS" %in% names(r)) num(r$CPHTASS) else rep(NA_real_, nrow(r)),
-				perha(r, "CNPLHV"),
-				if ("CDFF" %in% names(r)) num(r$CDFF) else rep(NA_real_, nrow(r))),
-			add("groundnut", perha(r, "GGYD"), perha(r, "GSTOVER"),
-				if ("GPHTASS" %in% names(r)) num(r$GPHTASS) else rep(NA_real_, nrow(r)),
-				perha(r, "GNPLHV"),
+				if ("MPHTASS" %in% names(r)) num(r$MPHTASS) else rep(NA_real_, nrow(r)), perha(r, "MNPLHV"),
+				if ("MDFF" %in% names(r)) num(r$MDFF) else rep(NA_real_, nrow(r))),	add("cowpea", perha(r, "CGYD"), perha(r, "CSTOVER"),
+				if ("CPHTASS" %in% names(r)) num(r$CPHTASS) else rep(NA_real_, nrow(r)), perha(r, "CNPLHV"),
+				if ("CDFF" %in% names(r)) num(r$CDFF) else rep(NA_real_, nrow(r))), add("groundnut", perha(r, "GGYD"), perha(r, "GSTOVER"),
+				if ("GPHTASS" %in% names(r)) num(r$GPHTASS) else rep(NA_real_, nrow(r)), perha(r, "GNPLHV"),
 				if ("GDFF" %in% names(r)) num(r$GDFF) else rep(NA_real_, nrow(r)))
 		)
 	}
@@ -389,24 +384,12 @@ notes <- "
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 
-	# Georeference Ghana communities and Malawi EPAs via gazetteer
+	# Georeference Ghana communities and Malawi EPAs
 	geo_gh <- data.frame(
-		loc_key = c("goriyiri", "pase", "guo", "siriyiri", "goli",
-			"bonia", "gia", "tekuru", "samboligo", "nyangua",
-			"cheyohi", "cheyoli no.2", "cheyohi no2", "tingoli",
-			"tibogunayili", "jana", "duko"),
-		latitude = c(10.354, 10.029, 10.175, 9.967, 10.365,
-			10.880, 10.878, 10.865, 10.975, 10.902,
-			9.442, 9.442, 9.442, 9.383,
-			9.423, 9.558, 9.566),
-		longitude = c(-2.695, -2.742, -2.755, -2.683, -2.642,
-			-1.117, -1.132, -1.158, -0.838, -1.077,
-			-1.028, -1.028, -1.028, -1.011,
-			-1.032, -0.785, -0.824),
-		geo_uncertainty = c(5000, 5000, 10000, 5000, 5000,
-			5000, 5000, 5000, 5000, 5000,
-			5000, 5000, 5000, 5000,
-			5000, 5000, 5000)
+		loc_key = c("goriyiri", "pase", "guo", "siriyiri", "goli", "bonia", "gia", "tekuru", "samboligo", "nyangua",		"cheyohi", "cheyoli no.2", "cheyohi no2", "tingoli", "tibogunayili", "jana", "duko"),
+		latitude = c(10.354, 10.029, 10.175, 9.967, 10.365, 10.880, 10.878, 10.865, 10.975, 10.902,	9.442, 9.442, 9.442, 9.383,	9.423, 9.558, 9.566),
+		longitude = c(-2.695, -2.742, -2.755, -2.683, -2.642, -1.117, -1.132, -1.158, -0.838, -1.077, -1.028, -1.028, -1.028, -1.011, -1.032, -0.785, -0.824),
+		geo_uncertainty = c(5000, 5000, 10000, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000)
 	)
 	geo_mw <- data.frame(
 		epa_key = c("kandeu", "linthipe", "golomoti", "nsipe"),
@@ -432,7 +415,6 @@ notes <- "
 	d$geo_uncertainty[okm] <- geo_mw$geo_uncertainty[im[okm]]
 
 	d$geo_from_source <- FALSE
-	d$geo_source <- "gazetteer"
 	# Fresh only where a moisture percent was recorded with the weight (file 001).
 	d$yield_isfresh <- ifelse(!is.na(d$yield_moisture), TRUE, NA)
 

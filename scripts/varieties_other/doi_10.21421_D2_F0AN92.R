@@ -32,7 +32,12 @@ issues <- "
 notes <- "
 	Planting and harvest dates are set to 2015 and 2016, respectively, from the 2015-16 season label; exact dates are not reported.
 	Location labels come from workbook filenames; ICRISAT maps to Patancheru, Madira to Madhira, and RRC/IARI suffixes are removed.
-	The country is India based on the identified trial locations. Station coordinates are research-station gazetteer points checked against GADM 4.1; geo_from_source is FALSE.
+	The country is India based on the identified trial locations.
+	Coordinates for Bijapur, Coimbatore, Durgapura, Hisar, Junagadh, Ludhiana, New Delhi, Rahuri, Sehore are the map markers in the description of doi:10.21421/D2/YKHI55 (geo_from_source = FALSE; see geo_source).
+	Coordinates for Samba are from the description of doi:10.21421/D2/ZDFKBG, which YKHI55 does not cover.
+	Other coordinates are approximate research-station gazetteer points.
+	The map link in the dataset description is dead.
+	Nandyal keeps its gazetteer point: the marker linked for it in the YKHI55 and ZDFKBG descriptions is at Lam, Guntur (80.4347, 16.3613).
 	on_farm set FALSE because the collection describes station-based varietal trials.
 	Plot area derived from g/plot and kg/ha when both are present and consistent within a location.
 	Plant density uses emergence count when present, otherwise harvest count, and only when plot area is known.
@@ -137,15 +142,17 @@ notes <- "
 	}
 
 	d <- do.call(carobiner::bindr, lapply(files, map_sheet))
-	# Research-station gazetteer points; coordinates are approximate site locations, not source coordinates.
+	# Station points from the descriptions of related ICVT datasets where available, else a gazetteer; see geo_source.
 	geo <- data.frame(
 		location = c("Bijapur", "Indore", "Coimbatore", "Dharwad", "Durgapura", "Hisar", "Patancheru", "Junagadh", "Kalyani", "Lam", "Ludhiana", "Madhira", "Nandyal", "New Delhi", "Rahuri", "Samba", "Sehore"),
 		adm1 = c("Karnataka", "Madhya Pradesh", "Tamil Nadu", "Karnataka", "Rajasthan", "Haryana", "Telangana", "Gujarat", "West Bengal", "Andhra Pradesh", "Punjab", "Telangana", "Andhra Pradesh", "NCT of Delhi", "Maharashtra", "Jammu and Kashmir", "Madhya Pradesh"),
 		adm2 = c("Bijapur", "Indore", "Coimbatore", "Dharwad", "Jaipur", "Hisar", "Medak", "Junagadh", "Nadia", "Guntur", "Ludhiana", "Khammam", "Kurnool", "West", "Ahmadnagar", "Samba", "Sehore"),
-		longitude = c(75.746, 75.89, 76.936, 74.984, 75.47, 75.72, 78.275, 70.458, 88.426, 80.435, 75.798, 80.367, 78.478, 77.163, 74.647, 75.12, 77.064),
-		latitude = c(16.77, 22.71, 11.016, 15.489, 26.5, 29.14, 17.511, 21.522, 22.989, 16.363, 30.904, 16.917, 15.465, 28.637, 19.387, 32.569, 23.189)
+		longitude = c(75.7449, 75.89, 76.9318, 74.984, 75.793, 75.7057, 78.275, 70.4491, 88.426, 80.435, 75.8075, 80.367, 78.478, 77.1611, 74.6476, 75.1107, 77.0648),
+		latitude = c(16.7662, 22.71, 11.0156, 15.489, 26.8424, 29.1504, 17.511, 21.5072, 22.989, 16.363, 30.9027, 16.917, 15.465, 28.6261, 19.3479, 32.5539, 23.1878),
+		geo_from_source = c(FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE),
+		geo_uncertainty = c(1000, 5000, 1000, 5000, 1000, 1000, 5000, 1000, 5000, 5000, 1000, 5000, 5000, 1000, 1000, 1000, 1000),
+		geo_source = c("doi:10.21421/D2/YKHI55", "research station gazetteer", "doi:10.21421/D2/YKHI55", "research station gazetteer", "doi:10.21421/D2/YKHI55", "doi:10.21421/D2/YKHI55", "research station gazetteer", "doi:10.21421/D2/YKHI55", "research station gazetteer", "research station gazetteer", "doi:10.21421/D2/YKHI55", "research station gazetteer", "research station gazetteer", "doi:10.21421/D2/YKHI55", "doi:10.21421/D2/YKHI55", "doi:10.21421/D2/ZDFKBG", "doi:10.21421/D2/YKHI55")
 	)
 	d <- merge(d, geo, by = "location", all.x = TRUE, sort = FALSE)
-	d$geo_from_source <- FALSE
 	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

@@ -21,7 +21,7 @@ The objective of this study was to evaluate the UNICA potato crop variety's yiel
 
 notes <- "
 	UNICA potato drip-irrigation CWSI trial (5 blocks; T1 full, T2 CWSI < 0.4, T3 CWSI < 0.7) at UNALM La Molina, Lima, Peru (Jun-Sep 2018).
-	Assigned UNALM gazetteer coordinates (-12.082, -76.943; geo_from_source = FALSE, geo_uncertainty = 2000 m).
+	Assigned UNALM coordinates (-12.082, -76.943; geo_from_source = FALSE, geo_uncertainty = 2000 m).
 	Sequential per-plant biomass (g/plant), canopy cover (%), soil humidity (Hv % / 100 -> g/g), per-plot irrigation (m3), and CWSI thermography stored in long.
 	Missing: plot_area, plant_density (preventing conversion to kg/ha yield and mm irrigation), fertilizer rates, exact planting/harvest day.
 	Not processed: CWSI sheet hourly meteorological columns (repeated per plot without calendar dates); Irrigation daTI (DAP used); Dictionary.xls.
@@ -79,12 +79,11 @@ notes <- "
 		country = "Peru",
 		adm1 = "Lima",
 		location = "La Molina",
-		# UNALM La Molina station gazetteer coordinates
+		# UNALM La Molina station coordinates
 		latitude = -12.082,
 		longitude = -76.943,
 		geo_from_source = FALSE,
 		geo_uncertainty = 2000,
-		geo_source = "gazetteer",
 		planting_date = "2018-06",
 		harvest_date = "2018-09",
 		irrigated = TRUE,

@@ -90,7 +90,6 @@ notes <- "
 		longitude = -76.948417,
 		geo_from_source = FALSE,
 		geo_uncertainty = 1000,
-		geo_source = "gazetteer",
 		planting_date = "2017-10-05",
 		harvest_date = "2018-01-15",
 		yield_part = "tubers",

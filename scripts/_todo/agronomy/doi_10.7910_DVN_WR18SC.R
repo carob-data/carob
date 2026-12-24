@@ -18,7 +18,7 @@ notes <- "
 	CIAT Soil Physics (PE-2) compaction and harrow-intensity trials (rice and Pasto llanero pasture) at Finca Matazul, Meta, Colombia (60 plot rows).
 	REND_TOT mapped as kg/ha (HUME = grain moisture %); Pasto llanero mapped to pasture (likely Urochloa humidicola) with NA yield kept.
 	Plot-matched multi-depth soil chemistry, bulk density/moisture, and texture stored in long; Carimagua daily weather stored in wth.
-	Georeferenced Finca Matazul (4.150, -72.650) and Carimagua weather station (4.57, -71.33) via gazetteer (geo_from_source = FALSE).
+	Georeferenced Finca Matazul (4.150, -72.650) and Carimagua weather station (4.57, -71.33).
 	Missing: Planting dates and fertilizer rates not reported for Matazul yield plots (07.FIS_FECHAS dates belong to Culticore; Pronata lime treatments lack yield rows).
 	Not processed: 01.DICTONARY.xls and 02-03/06-07 catalog/lookup tables; non-Matazul sites lacking yield rows in 36.FIS_RENDIMIE.csv.
 	Not processed: 09-21, 23-28, 30-35, 37-44: specialized soil physics and non-Matazul biomass/phenology tables not matched to 36.FIS_RENDIMIE.csv.
@@ -90,7 +90,6 @@ notes <- "
 	d$longitude <- -72.6500
 	d$geo_from_source <- FALSE
 	d$geo_uncertainty <- 5000
-	d$geo_source <- "gazetteer"
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 
@@ -175,7 +174,6 @@ notes <- "
 		latitude = 4.57,
 		geo_from_source = FALSE,
 		geo_uncertainty = 5000,
-		geo_source = "gazetteer",
 		date = parse_dmy(r_wth$FECH_MUE),
 		# MJ/m2/d -> kJ/m2/d
 		srad = as.numeric(r_wth$RADI_SOL) * 1000,

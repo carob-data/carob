@@ -66,7 +66,6 @@ notes <- "
 		longitude = 78.275,
 		geo_from_source = FALSE,
 		geo_uncertainty = 2000,
-		geo_source = "gazetteer",
 		crop = "rice",
 		treatment = trt,
 		seed_treatment = trt,

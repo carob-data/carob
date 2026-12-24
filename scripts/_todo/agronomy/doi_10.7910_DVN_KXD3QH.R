@@ -24,7 +24,7 @@ notes <- "
 	Zn biofortification trials with 10-14 rice genotypes across IRRI, Bay, Bohol, and Maramag (Bukidnon), Philippines (2012WS-2015DS).
 	Yield t/ha x 1000 -> kg/ha (14% MC except Bay 2012WS measured moisture); grain Zn mg/kg / 1000 -> mg/g; \"-NS-\" set NA.
 	Bay 2012WS NPK (100 N in 3 splits, 20 P2O5/2.29, 20 K2O/1.2051) and coordinates (geo_from_source = TRUE) from General MASTERFILE.xlsx.
-	IRRI (14.1675, 121.2536), Bohol (9.8500, 124.1435), and Maramag (7.7633, 125.0053) georeferenced via gazetteer (geo_from_source = FALSE).
+	IRRI (14.1675, 121.2536), Bohol (9.8500, 124.1435), and Maramag (7.7633, 125.0053) georeferenced.
 	Bay/IRRI 2014WS uses re-analysed grain Zn from first raw block (re-sorted second block ignored); genotype spelling variants kept as recorded.
 	Missing: N/P/K fertilizer rates (except Bay 2012WS) and exact planting/harvest dates not reported.
 	Not processed: General MASTERFILE modules (root counts, stage biomass, tissue Zn, soil redox, leaf bronzing, background soil, Schedule sheet).
@@ -138,7 +138,7 @@ notes <- "
 	d$latitude <- geo$latitude[gi]
 	d$geo_from_source <- d$location == "Bay"
 	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 5000)
-	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
+	
 
 	# NPK documented for the Bay 2012WS trial only (masterfile "N P K Zn" sheet)
 	i <- d$trial_id == "Bay_2012_wet"

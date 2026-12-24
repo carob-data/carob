@@ -102,7 +102,7 @@ notes <- "
 					out[[length(out) + 1]] <- data.frame(
 						country = country, adm1 = adm1, adm2 = adm2, location = loc,
 						latitude = lat, longitude = lon, geo_from_source = FALSE,
-						geo_uncertainty = unc, geo_source = "gazetteer",
+						geo_uncertainty = unc,
 						date = as.character(dts[ok_dt]), prec = as.numeric(rawv[keep][ok_dt])
 					)
 				}
@@ -292,7 +292,7 @@ notes <- "
 
 	d$intercrops[is.na(d$intercrops)] <- "none"
 	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 15000)
-	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
+	
 	wth <- read_rain(ff, "Bangladesh", "Rajshahi", "Rajshahi", 24.4107, 88.4323)
 	carobiner::write_files(path, meta, d, wth=wth, issues=issues, notes=notes)
 }

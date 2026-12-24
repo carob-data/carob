@@ -22,7 +22,7 @@ issues <- "
 
 notes <- "
 	Two blocks in sheet Potato Virus X: 319 clones and a shifted control-variety block at the bottom (parsed separately).
-	Natural field infection (% infected plants, 3 trials) is stacked in long as disease_incidence; Dataverse coverage is CIP La Molina (-12.078, -76.946 from gazetteer).
+	Natural field infection (% infected plants, 3 trials) is stacked in long as disease_incidence; Dataverse coverage is CIP La Molina (-12.078, -76.946).
 	Not processed: Data_Dictionary.xls: codebook.
 "
 
@@ -134,7 +134,6 @@ notes <- "
 	d$latitude <- -12.078
 	d$longitude <- -76.946
 	d$geo_uncertainty <- 2000
-	d$geo_source <- "gazetteer"
 	rownames(d) <- NULL
 	rownames(long) <- NULL
 

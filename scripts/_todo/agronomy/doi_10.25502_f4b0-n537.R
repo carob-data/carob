@@ -196,7 +196,6 @@ notes <- "
 	d$is_survey <- FALSE
 	d$geo_from_source <- FALSE
 	d$geo_uncertainty <- 15000
-	d$geo_source <- "gazetteer"
 
 	d$fert_kg <- NULL
 	d$OM_kg <- NULL

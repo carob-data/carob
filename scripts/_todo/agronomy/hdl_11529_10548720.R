@@ -110,6 +110,6 @@ notes <- "
 	long <- long[!is.na(long$NDVI), ]
 
 	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
-	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
+	
 	carobiner::write_files(path, meta, d, long=long, notes=notes)
 }

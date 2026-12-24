@@ -119,7 +119,7 @@ notes <- "
 					w <- data.frame(
 						country = "Mexico", adm1 = adm1, location = loc,
 						latitude = cc[1], longitude = cc[2],
-						geo_from_source = FALSE, geo_uncertainty = 10000, geo_source = "gazetteer",
+						geo_from_source = FALSE, geo_uncertainty = 10000,
 						date = dts[ok], tmax = tmax, tmin = tmin, prec = prec
 					)
 					w <- w[!(is.na(w$tmax) & is.na(w$tmin) & is.na(w$prec)), ]
@@ -430,7 +430,6 @@ notes <- "
 	if (all(is.na(d$irrigation_dates))) d$irrigation_dates <- NULL
 	if (all(is.na(d$planting_date))) d$planting_date <- NULL
 	d$geo_uncertainty <- 10000
-	d$geo_source <- "gazetteer"
 	wth <- read_gs_wth(ff, "México", "Texcoco", 19.493, -98.882, function(loc, dlat, dlon) { k <- tolower(loc); if (grepl("tejupil|san miguel", k)) c(18.906, -100.153) else if (grepl("metepec", k)) c(19.251, -99.605) else if (grepl("batan", k)) c(19.530, -98.848) else c(dlat, dlon) })
 	long <- do.call(rbind, long_list)
 	if (is.null(long) || nrow(long) == 0) {

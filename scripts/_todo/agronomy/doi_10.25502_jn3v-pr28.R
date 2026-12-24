@@ -209,7 +209,6 @@ notes <- "
 	d$yield_part <- ifelse(d$crop == "maize", "grain", "seed")
 	d$geo_from_source <- FALSE
 	d$geo_uncertainty <- 15000
-	d$geo_source <- "gazetteer"
 
 	d$area_h <- NULL
 	d$fert_amount <- NULL

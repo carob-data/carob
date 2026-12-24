@@ -315,7 +315,7 @@ notes <- "
 	if (all(is.na(d$irrigation_dates))) d$irrigation_dates <- NULL
 	if (all(is.na(d$planting_date))) d$planting_date <- NULL
 	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
-	d$geo_source <- ifelse(d$geo_from_source, NA_character_, "gazetteer")
+	
 	long <- do.call(rbind, long_list)
 	if (is.null(long) || nrow(long) == 0) {
 		d$record_id <- NULL

@@ -155,7 +155,6 @@ notes <- "
 		longitude = ifelse(is_unalm, -76.943, -76.948417),
 		geo_from_source = FALSE,
 		geo_uncertainty = 1000,
-		geo_source = "gazetteer",
 		planting_date = as_date(r1[["Planting / sowing date"]]),
 		harvest_date = as_date(r1[["Harvest date"]]),
 		plot_area = area,

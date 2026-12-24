@@ -112,7 +112,6 @@ notes <- "
 	d$yield_moisture <- 14
 	d$flooded <- TRUE
 	d$geo_from_source <- FALSE
-	d$geo_source <- "gazetteer"
 	vgeo <- data.frame(
 		location = c("Mkula", "Msufini", "Ichonde", "Kisawasawa", "Idete", "Namwawala"),
 		latitude = c(-7.783, -7.817, -7.917, -7.867, -8.067, -8.150),

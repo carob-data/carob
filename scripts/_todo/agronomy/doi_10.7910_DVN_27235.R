@@ -130,7 +130,6 @@ notes <- "
 	d$longitude <- 121.2536
 	d$geo_from_source <- FALSE
 	d$geo_uncertainty <- 2000
-	d$geo_source <- "gazetteer"
 	d$yield_part <- "grain"
 	d$record_id <- 1:nrow(d)
 

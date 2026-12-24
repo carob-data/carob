@@ -18,7 +18,10 @@ issues <- "
 
 notes <- "
 	ICVT kabuli season 2014-15; planting_date is 2014 and harvest_date is 2015, following the season label.
-	Station coordinates are research-station gazetteer points checked against GADM 4.1 (geo_from_source = FALSE).
+	Coordinates for Coimbatore, Hisar, Jabalpur, Ludhiana, Rahuri, Sehore are the map markers in the description of doi:10.21421/D2/YKHI55 (geo_from_source = FALSE; see geo_source).
+	Other coordinates are approximate.
+	The map link in the dataset description (Patancheru) is dead.
+	Nandyal location estimated: the marker linked for it in the YKHI55 and ZDFKBG descriptions is at Lam, Guntur (80.4347, 16.3613).
 	on_farm set FALSE because each file is named for a research station; farmer trials are not identified.
 	Plot area derived from g/plot and kg/ha when both are present and consistent within a location.
 	Plant density uses emergence count when present, otherwise harvest count, and only when plot area is known.
@@ -159,23 +162,17 @@ notes <- "
 	dlong <- do.call(carobiner::bindr, longs)
 
 	geo <- data.frame(
-		location = c("Patancheru", "Bangalore", "Bijapur", "Vijayapur", "Coimbatore", "Durgapura", "Gulbarga", "Kalaburagi", "Hisar", "Jabalpur", "Junagadh", "Ludhiana", "Mohanpur", "Kalyani", "Nandyal", "Pantnagar", "Rahuri", "Ranchi", "Sabour", "Samba", "Sehore", "New Delhi", "Kanpur", "Kota", "Raipur", "Banswara", "Lam", "Shillongani", "Indore", "Dholi", "Jhansi", "Adilabad", "Badnapur", "Keonjhar", "Madhira", "Dharwad", "Dharwad AICRP", "Dharwad IARI"),
-		adm1 = c("Telangana", "Karnataka", "Karnataka", "Karnataka", "Tamil Nadu", "Rajasthan", "Karnataka", "Karnataka", "Haryana", "Madhya Pradesh", "Gujarat", "Punjab", "West Bengal", "West Bengal", "Andhra Pradesh", "Uttarakhand", "Maharashtra", "Jharkhand", "Bihar", "Jammu and Kashmir", "Madhya Pradesh", "NCT of Delhi", "Uttar Pradesh", "Rajasthan", "Chhattisgarh", "Rajasthan", "Andhra Pradesh", "Assam", "Madhya Pradesh", "Bihar", "Uttar Pradesh", "Telangana", "Maharashtra", "Odisha", "Telangana", "Karnataka", "Karnataka", "Karnataka"),
-		adm2 = c("Medak", "Bangalore", "Bijapur", "Bijapur", "Coimbatore", "Jaipur", "Gulbarga", "Gulbarga", "Hisar", "Jabalpur", "Junagadh", "Ludhiana", "Nadia", "Nadia", "Kurnool", "Udham Singh Nagar", "Ahmadnagar", "Ranchi", "Bhagalpur", "Samba", "Sehore", "West", "Kanpur Nagar", "Kota", "Raipur", "Banswara", "Guntur", "Nagaon", "Indore", "Muzaffarpur", "Jhansi", "Adilabad", "Jalna", "Kendujhar", "Khammam", "Dharwad", "Dharwad", "Dharwad"),
-		longitude = c(78.275, 77.576, 75.746, 75.746, 76.936, 75.47, 76.54, 76.54, 75.72, 79.958, 70.458, 75.798, 88.534, 88.426, 78.478, 79.49, 74.647, 85.33, 87.05, 75.12, 77.064, 77.163, 80.307, 75.941, 81.712, 74.38, 80.435, 92.641, 75.89, 85.6, 78.57, 78.53, 75.705, 85.576, 80.367, 74.984, 74.984, 74.984),
-		latitude = c(17.511, 13.084, 16.77, 16.77, 11.016, 26.5, 17.32, 17.32, 29.14, 23.216, 21.522, 30.904, 22.945, 22.989, 15.465, 29.02, 19.387, 23.35, 25.25, 32.569, 23.189, 28.637, 26.491, 25.133, 21.232, 23.511, 16.363, 26.364, 22.71, 25.98, 25.45, 19.66, 19.869, 21.632, 16.917, 15.489, 15.489, 15.489)
-	)
-	# lookup keys are the raw location labels; display names are assigned next
-	geo$label <- c(
-		"Patancheru", "Bengaluru", "Bijapur", "Vijayapura", "Coimbatore", "Durgapura", "Gulbarga", "Kalaburagi", "Hisar", "Jabalpur", "Junagadh", "Ludhiana", "Mohanpur", "Kalyani", "Nandyal", "Pantnagar", "Rahuri", "Ranchi", "Sabour", "Samba", "Sehore", "New Delhi", "Kanpur", "Kota", "Raipur", "Banswara", "Lam", "Shillongani", "Indore", "Dholi", "Jhansi", "Adilabad", "Badnapur", "Keonjhar", "Madhira", "Dharwad", "Dharwad", "Dharwad"
+		location = c("Coimbatore", "Hisar", "Jabalpur", "Ludhiana", "Nandyal", "Patancheru", "Rahuri", "Sehore"),
+		adm1 = c("Tamil Nadu", "Haryana", "Madhya Pradesh", "Punjab", "Andhra Pradesh", "Telangana", "Maharashtra", "Madhya Pradesh"),
+		adm2 = c("Coimbatore", "Hisar", "Jabalpur", "Ludhiana", "Kurnool", "Medak", "Ahmadnagar", "Sehore"),
+		longitude = c(76.9318, 75.7057, 79.954, 75.8075, 78.478, 78.275, 74.6476, 77.0648),
+		latitude = c(11.0156, 29.1504, 23.2072, 30.9027, 15.465, 17.511, 19.3479, 23.1878),
+		geo_from_source = c(FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE),
+		geo_uncertainty = c(1000, 1000, 1000, 1000, 5000, 5000, 1000, 1000),
+		geo_source = c("doi:10.21421/D2/YKHI55", "doi:10.21421/D2/YKHI55", "doi:10.21421/D2/YKHI55", "doi:10.21421/D2/YKHI55", NA, NA, "doi:10.21421/D2/YKHI55", "doi:10.21421/D2/YKHI55")
 	)
 	# stopifnot(all(d$location %in% geo$location))
 	d <- merge(d, geo, by = "location", all.x = TRUE, sort = FALSE)
-	d$location <- d$label
-	d$label <- NULL
-	d$geo_from_source <- FALSE
-	d$geo_uncertainty <- 5000
-	d$geo_source <- "research station gazetteer"
 	d$record_id <- as.integer(seq_len(nrow(d)))
 	# stopifnot(!anyDuplicated(paste(d$trial_id, d$plot_id)))
 	dlong$record_id <- d$record_id[match(paste(dlong$trial_id, dlong$plot_id), paste(d$trial_id, d$plot_id))]

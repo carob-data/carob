@@ -189,13 +189,12 @@ notes <- "
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 
-	# District centroids, Eastern Province (gazetteer; CKAN coverage_x/y are swapped)
+	# District centroids, Eastern Province (CKAN coverage_x/y are swapped)
 	geo <- data.frame(
 		adm2 = c("Chasefu", "Chipangali", "Lumezi"),
 		longitude = c(32.90, 32.75, 32.80),
 		latitude = c(-11.95, -13.40, -12.50),
-		geo_uncertainty = c(30000, 30000, 30000),
-		geo_source = "gazetteer"
+		geo_uncertainty = c(30000, 30000, 30000)
 	)
 	d <- merge(d, geo, by="adm2", all.x=TRUE)
 	d$geo_from_source <- FALSE

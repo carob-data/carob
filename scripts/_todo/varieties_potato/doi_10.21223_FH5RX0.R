@@ -29,7 +29,7 @@ issues <- "
 
 notes <- "
 	Uses sheet \"Results all\" (8 native potato cultivars x 5 locations x 3 field reps x 2 lab samples = 238 rows) rather than only the 2 Fieldbook sheets (Conayca/Mariscal Caceres and Sotopampa), which match Results all identically.
-	Source coordinates, planting/harvest dates, plot layout, and 24 Soil_analysis variables from the two site workbooks are joined to Conayca and Sotopampa; the other 3 sites (La Victoria, Ccasapata, Ccollpaccasa) use abstract elevations and gazetteer coordinates (geo_from_source = FALSE).
+	Source coordinates, planting/harvest dates, plot layout, and 24 Soil_analysis variables from the two site workbooks are joined to Conayca and Sotopampa; the other 3 sites (La Victoria, Ccasapata, Ccollpaccasa) use abstract elevations and coordinates (geo_from_source = FALSE).
 	Results all defines CFT = total phenolics, AT = total anthocyanins, Chlo acid = chlorogenic acid, Trip = tryptophan, Ac. Caf. = caffeic acid, and Ant. Cap = antioxidant capacity (all mg/100 g DW).
 	Soil_analysis: NITR (blank unit cell) is % (0.60% at 10.28% SOM, 0.13% at 2.28% SOM; C:N ~10), converted to mg/kg (* 10000) for soil_N_total; CaCO3 (%) * 10 = g/kg; \"Lime\" is silt.
 	Not processed: Fieldbook *_FW columns (redundant DW * DM / 100; Sotopampa Trip_FW also has a formula error referencing CH_FW), Summary by clone, empty Weather_data, Var List, Data_dictionary, Crop_management (vine killing without product), soil soluble ions (blank units), soil admin codes.
@@ -184,7 +184,7 @@ notes <- "
 	}
 	sm1 <- site_meta(f_mrs, "Conayca")
 	sm2 <- site_meta(f_sot, "Sotopampa")
-	# Other 3 sites from Results all: elevations from abstract, coordinates from gazetteer/CIP literature
+	# Other 3 sites from Results all: elevations from abstract, coordinates/CIP literature
 	# Ccasapata (12d43'26.5"S, 74d45'6.8"W) and Ccollpaccasa (Yauli district, Huancavelica); La Victoria (CIP Huancayo)
 	sm_other <- data.frame(
 		site_key_ = c("La Victoria", "Cassapata", "Collpacassa"),
@@ -198,7 +198,6 @@ notes <- "
 		longitude = c(-75.2449, -74.7519, -74.8514),
 		geo_from_source = FALSE,
 		geo_uncertainty = c(2000, 5000, 10000),
-		geo_source = "gazetteer",
 		planting_date = "2009",
 		harvest_date = "2010",
 		trial_id = c("LAVIC_2009", "CCASA_2009", "CCOLL_2009")

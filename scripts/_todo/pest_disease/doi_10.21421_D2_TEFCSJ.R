@@ -24,7 +24,7 @@ notes <- "
 	Missing: irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
 	Elite groundnut trial at Minjibir (Kano, Nigeria), 2016: 18 ICRISAT lines + SAMNUT 24/25, 3 reps × 4 blocks.
 	Sheets matched by Plot No. Harvested plot area exactly 6 m2 from DPWg/DPWkgha and DFWkg/DFWkgha.
-	ELS/LLS/Rust (1-9), SPAD, canopy_temperature, NDVI in long. Coords: gazetteer (not Dataverse bbox).
+	ELS/LLS/Rust (1-9), SPAD, canopy_temperature, NDVI in long.  assigned.
 	Not processed: DPWkgha80, Pod adjusted, DFWkgha80, Fodder adjusted (stand-adjusted = DPWkgha×64/NPH).
 	Not processed: HPWg (undefined); NMP, NSP (undefined; NMP missing for rep 3).
 	Not processed: Sheet 2 SW (shelled seed g from 200 g pods; redundant with SH_Calc_pct).
@@ -92,11 +92,10 @@ notes <- "
 	d$trial_id <- "Minjibir_2016"
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
-	# Gazetteer / companion ICRISAT Minjibir point (Dataverse bbox not used in d)
+	# companion ICRISAT Minjibir point (Dataverse bbox not used in d)
 	d$longitude <- 8.6142
 	d$latitude <- 12.1936
 	d$geo_uncertainty <- 2000
-	d$geo_source <- "gazetteer"
 	d$geo_from_source <- FALSE
 	d$record_id <- as.integer(seq_len(nrow(d)))
 

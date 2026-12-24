@@ -19,7 +19,9 @@ issues <- "
 notes <- "
 	Field RCBD of 19 actinobacteria plus control on ICCV 2 at ICRISAT Patancheru, post-rainy 2013-14.
 	Paper doi:10.1007/s13205-016-0458-y: sown November 2013, harvested February 2014, rows 30 cm, DAP 18 kg N and 20 kg P/ha, irrigated 21 and 49 DAS.
-	Minerals converted from mg/100 g to mg/g. Paper coordinates 17 deg 30 min N, 78 deg 16 min E.
+	Minerals converted from mg/100 g to mg/g.
+	Coordinates are the center of field BP 12 as outlined on the Google map linked in the dataset description (geo_from_source = TRUE).
+	The paper gives coordinates to the minute only (17 deg 30 min N, 78 deg 16 min E).
 	Plot size is 4 m x 3 ridges; area in m2 is not stated, so no per-area conversion was needed.
 	MISSING: yield, K_fertilizer, yield_moisture.
 	NOT PROCESSED: metadata docx, except the stated mineral units.
@@ -83,10 +85,10 @@ notes <- "
 		plot_id = paste(trt, r$Replication.number, sep = "-"),
 		on_farm = FALSE,
 		is_survey = FALSE,
-		longitude = carobiner::dms_to_dd(78, 16, 0, default_hem = "E"),
-		latitude = carobiner::dms_to_dd(17, 30, 0, default_hem = "N"),
-		geo_uncertainty = 2000,
-		geo_source = "paper doi:10.1007/s13205-016-0458-y",
+		longitude = 78.2698,
+		latitude = 17.51,
+		geo_uncertainty = 250,
+		geo_source = NA,
 		geo_from_source = TRUE,
 		stringsAsFactors = FALSE
 	)

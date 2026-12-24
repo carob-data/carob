@@ -19,7 +19,7 @@ The study was conducted during the winter cropping season (from July to November
 
 issues <- "
 	Landscape treatment (simple Cañete vs. complex Ihuanco) appears only in the separate trophic-group totals file (not joined to avoid double counting).
-	Cañete coordinates (-13.077, -76.386) are from gazetteer (geo_from_source = FALSE).
+	Cañete coordinates (-13.077, -76.386) are estimated..
 	No sampling dates (order = sheet row), yield, fertilizer, or irrigation.
 "
 
@@ -66,11 +66,10 @@ notes <- "
 		adm1 = "Lima",
 		adm2 = "Cañete",
 		location = "Cañete",
-		# Cañete valley gazetteer coordinates
+		# Cañete valley coordinates
 		latitude = -13.077,
 		longitude = -76.386,
 		geo_uncertainty = 10000,
-		geo_source = "gazetteer",
 		planting_date = "2006-07",
 		harvest_date = "2006-11",
 		# Abstract: 25 x 25 m plots, 0.3 m between plants, 0.9 m between rows

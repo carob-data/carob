@@ -77,8 +77,7 @@ notes <- "
 			on_farm = TRUE,
 			is_survey = FALSE,
 			geo_from_source = FALSE,
-			geo_uncertainty = 15000,
-			geo_source = "gazetteer"
+			geo_uncertainty = 15000
 		)
 	}
 

@@ -108,6 +108,5 @@ notes <- "
 	d <- do.call(rbind, lapply(ff, one))
 	d$land_prep_method <- ifelse(grepl("CTJ$", d$treatment), "conventional", ifelse(grepl("ZTJ$", d$treatment), "none", NA_character_))
 	d$geo_uncertainty <- 15000
-	d$geo_source <- "gazetteer"
 	carobiner::write_files(path, meta, d, notes=notes)
 }

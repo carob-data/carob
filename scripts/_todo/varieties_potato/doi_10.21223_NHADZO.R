@@ -94,13 +94,12 @@ notes <- "
 		geo_key = dist_raw
 	)
 
-	# ZARDI station coordinates (2 km uncertainty) and district centroids (15 km uncertainty) from gazetteer
+	# ZARDI station coordinates (2 km uncertainty) and district centroids (15 km uncertainty)
 	geo <- data.frame(
 		geo_key = c("BugiZARDI", "Kabale", "Kanungu", "Kapchorwa", "KaZARDI", "Kisoro", "Kween", "Mbale", "Rubanda"),
 		latitude = c(1.230, -1.249, -0.958, 1.401, -1.254, -1.285, 1.420, 1.082, -1.190),
 		longitude = c(34.400, 29.989, 29.790, 34.450, 29.942, 29.685, 34.530, 34.175, 29.850),
 		geo_uncertainty = c(2000, 15000, 15000, 15000, 2000, 15000, 15000, 15000, 15000),
-		geo_source = "gazetteer",
 		geo_from_source = FALSE
 	)
 	d <- merge(d, geo, by="geo_key", all.x=TRUE)

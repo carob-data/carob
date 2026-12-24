@@ -842,7 +842,6 @@ notes <- "
 			d$latitude <- 17.511
 			d$longitude <- 78.275
 			d$geo_uncertainty <- 2000
-			d$geo_source <- "gazetteer"
 			geo <- FALSE
 		} else {
 			geo <- TRUE
@@ -968,7 +967,7 @@ notes <- "
 			wth$geo_from_source <- geo
 			wth$latitude <- d$latitude[1]
 			wth$longitude <- d$longitude[1]
-			if (!geo) { wth$geo_uncertainty <- 2000; wth$geo_source <- "gazetteer" }
+			if (!geo) { wth$geo_uncertainty <- 2000 }
 			if ("site" %in% names(d)) wth$site <- d$site[1]
 		}
 

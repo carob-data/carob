@@ -93,7 +93,6 @@ notes <- "
 		longitude = 32.4500,
 		geo_from_source = FALSE,
 		geo_uncertainty = 15000,
-		geo_source = "gazetteer",
 		season = "second",
 		farmer_gender = tolower(trimws(r2$gender_of_farmer)),
 		farm_area = as.numeric(r2$farm_size_acre) * 0.4046863

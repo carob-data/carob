@@ -106,7 +106,7 @@ notes <- "
 					out[[length(out) + 1]] <- data.frame(
 						country = country, adm1 = adm1, adm2 = adm2, location = loc,
 						latitude = lat, longitude = lon, geo_from_source = FALSE,
-						geo_uncertainty = unc, geo_source = "gazetteer",
+						geo_uncertainty = unc,
 						date = as.character(dts[ok_dt]), prec = as.numeric(rawv[keep][ok_dt])
 					)
 				}
@@ -376,7 +376,6 @@ notes <- "
 	d$geo_from_source <- FALSE
 
 	d$geo_uncertainty <- 10000
-	d$geo_source <- "gazetteer"
 	w1 <- read_rain(ff[grepl("BAU-Bihar", basename(ff))], "India", "Bihar", "Bhagalpur", 25.250, 87.000, 10000)
 	w2 <- read_rain(ff[grepl("Sunsari", basename(ff))], "Nepal", NA_character_, "Sunsari", 26.628, 87.185, 10000)
 	wth <- rbind(w1, w2)

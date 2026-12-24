@@ -98,7 +98,6 @@ notes <- "
 		longitude = 78.275,
 		latitude = 17.511,
 		geo_uncertainty = 2000,
-		geo_source = "gazetteer",
 		geo_from_source = FALSE
 	)
 

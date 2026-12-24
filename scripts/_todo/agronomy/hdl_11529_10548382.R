@@ -103,7 +103,7 @@ notes <- "
 					out[[length(out) + 1]] <- data.frame(
 						country = country, adm1 = adm1, adm2 = adm2, location = loc,
 						latitude = lat, longitude = lon, geo_from_source = FALSE,
-						geo_uncertainty = unc, geo_source = "gazetteer",
+						geo_uncertainty = unc,
 						date = as.character(dts[ok_dt]), prec = as.numeric(rawv[keep][ok_dt])
 					)
 				}
@@ -367,7 +367,6 @@ notes <- "
 	d$maturity_days[!is.na(d$maturity_days) & (d$maturity_days <= 0 | d$maturity_days > 365)] <- NA_real_
 	d$land_prep_method <- ifelse(grepl("-CT", d$treatment), "conventional", ifelse(grepl("-ZT|-RL|-Relay", d$treatment), "none", NA_character_))
 	d$geo_uncertainty <- 15000
-	d$geo_source <- "gazetteer"
 	wth <- read_rain(ff, "Nepal", NA_character_, "Sunsari", 26.628, 87.185)
 	carobiner::write_files(path, meta, d, wth=wth, notes=notes)
 }

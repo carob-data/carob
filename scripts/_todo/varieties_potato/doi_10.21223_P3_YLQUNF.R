@@ -11,7 +11,7 @@ Iron (Fe), zinc (Zn) and vitamins A and C are among the most widespread nutrient
 
 issues <- "
 	No yield, fertilizer, irrigation, or exact calendar dates (single evaluation years mapped to planting_date; multi-year \"2005-2006\" left NA); Vitamin C (mentioned in abstract) is absent from the workbook.
-	CIP Huancayo coordinates (-12.0264, -75.2449) are from gazetteer (geo_from_source = FALSE).
+	CIP Huancayo coordinates (-12.0264, -75.2449) are estimated..
 "
 
 notes <- "
@@ -93,12 +93,11 @@ notes <- "
 	d$adm1 <- "Junín"
 	d$adm2 <- "Huancayo"
 	d$location[is.na(d$location) | !nzchar(d$location)] <- "Huancayo"
-	# CIP Huancayo / La Victoria station gazetteer coordinates
+	# CIP Huancayo / La Victoria station coordinates
 	d$latitude <- -12.0264
 	d$longitude <- -75.2449
 	d$geo_from_source <- FALSE
 	d$geo_uncertainty <- 2000
-	d$geo_source <- "gazetteer"
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 

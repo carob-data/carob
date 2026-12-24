@@ -171,7 +171,6 @@ notes <- "
 	d$longitude <- 121.2536
 	d$geo_from_source <- FALSE
 	d$geo_uncertainty <- 2000
-	d$geo_source <- "gazetteer"
 
 	carobiner::write_files(path, meta, d, long = dlong, issues=issues, notes=notes)
 }

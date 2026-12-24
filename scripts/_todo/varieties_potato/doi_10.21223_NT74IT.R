@@ -130,12 +130,11 @@ notes <- "
 	d$country <- "Peru"
 	d$adm1 <- "Ica"
 	d$location <- "Ica"
-	# Ica, Peru gazetteer coordinates
+	# Ica, Peru coordinates
 	d$latitude <- -14.0678
 	d$longitude <- -75.7286
 	d$geo_from_source <- FALSE
 	d$geo_uncertainty <- 10000
-	d$geo_source <- "gazetteer"
 	d$trial_id <- "Ica_2017"
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE

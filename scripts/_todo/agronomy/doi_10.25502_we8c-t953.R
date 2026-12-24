@@ -119,8 +119,7 @@ notes <- "
 		on_farm = FALSE,
 		is_survey = FALSE,
 		geo_from_source = FALSE,
-		geo_uncertainty = 2000,
-		geo_source = "gazetteer"
+		geo_uncertainty = 2000
 	)
 	d$weeding_done <- d$weeding_times > 0
 	d$weeding_method <- ifelse(d$weeding_done, "hoe", NA_character_)

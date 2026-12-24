@@ -87,7 +87,6 @@ notes <- "
 		longitude = unname(lon_map[loc_code]),
 		geo_from_source = FALSE,
 		geo_uncertainty = 5000,
-		geo_source = "gazetteer",
 		planting_date = unname(season[as.character(r$Ciclo)]),
 		crop = "wheat",
 		yield_part = "grain",

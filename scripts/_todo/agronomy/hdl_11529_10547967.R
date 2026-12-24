@@ -227,6 +227,5 @@ notes <- "
 	d <- d[!is.na(d$crop), ]
 	d$land_prep_method <- ifelse(grepl("-CT", d$treatment), "conventional", ifelse(grepl("-ZT|-RL|-Relay", d$treatment), "none", NA_character_))
 	d$geo_uncertainty <- 15000
-	d$geo_source <- "gazetteer"
 	carobiner::write_files(path, meta, d, notes=notes)
 }

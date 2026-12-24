@@ -102,7 +102,6 @@ notes <- "
 		latitude = 5.483,
 		geo_from_source = FALSE,
 		geo_uncertainty = 5000,
-		geo_source = "gazetteer",
 		crop = "plantain",
 		stress = "pests;disease",
 		on_farm = TRUE,

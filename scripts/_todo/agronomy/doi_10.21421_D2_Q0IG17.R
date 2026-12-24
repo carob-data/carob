@@ -83,7 +83,6 @@ notes <- "
 		longitude = 78.275,
 		geo_from_source = FALSE,
 		geo_uncertainty = 2000,
-		geo_source = "gazetteer",
 		trial_id = "Patancheru_rice",
 		on_farm = FALSE,
 		is_survey = FALSE

@@ -93,7 +93,6 @@ notes <- "
 	d1$environment <- NULL
 	d1$geo_from_source <- FALSE
 	d1$geo_uncertainty <- 1000
-	d1$geo_source <- "CIP station gazetteer"
 	d1$on_farm <- FALSE
 
 	code2 <- trimws(as.character(r2$INSTN))

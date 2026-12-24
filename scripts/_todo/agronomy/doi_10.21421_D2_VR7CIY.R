@@ -28,7 +28,7 @@ notes <- "
 	Grain, stover, and total DM converted from t/ha to kg/ha on a dry basis (Grain + Stover = Dry matter; yield_moisture = 0).
 	30 DAS, 60 DAS, harvest pod counts, and rhizosphere soil (0-15 cm, flowering and harvest, 2 reps) stored in long.
 	One harvest row (CAI-17, rep 2) has NA grain/stover/DM (kept as recorded).
-	ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m) assigned.
+	Coordinates are the center of field BP 11 as outlined on the Google map linked in the dataset description (geo_from_source = TRUE).
 	Missing: Fertilizer rates, harvest_date, irrigated, plant density, and available-P method are not reported.
 	Not processed: Treatment no (numeric code); Plot no / Code no on non-harvest sheets (inconsistent IDs).
 	Not processed: Per-plant weights (pod, seed, nodule, root, shoot, leaf, stem): plant density is unreported, so cannot convert to kg/ha.
@@ -94,11 +94,11 @@ notes <- "
 		is_survey = FALSE,
 		yield_moisture = 0,
 		yield_isfresh = FALSE,
-		longitude = 78.275,
-		latitude = 17.511,
-		geo_uncertainty = 2000,
-		geo_from_source = FALSE,
-		geo_source = "gazetteer"
+		longitude = 78.2678,
+		latitude = 17.5099,
+		geo_uncertainty = 250,
+		geo_from_source = TRUE,
+		geo_source = NA
 	)
 
 	dkey <- paste(d$treatment, d$rep, sep="|")

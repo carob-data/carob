@@ -19,7 +19,7 @@ issues <- "
 
 notes <- "
 	Clone-level summaries (not plot replicates): virus reactions (long) and Yunnan late blight rAUDPC (2015, 2016).
-	Virus trials are assigned to CIP-Lima (-12.078, -76.946) and late blight trials to Yunnan (25.04, 102.71) from gazetteer (geo_from_source = FALSE).
+	Virus trials are assigned to CIP-Lima (-12.078, -76.946) and late blight trials to Yunnan (25.04, 102.71) estimated..
 	Raw virus infection proportions (0-1) are multiplied by 100 for disease_incidence (%); passport metadata (variety names, population, parents) is joined from 13394_Material_List.xlsx.
 	Not processed: MTW at 80-100-120 d sheet (MTWP per plot without stated unit or plot area; SLOPE and early-bulking label derived from MTWP).
 	Not processed: Virus absorbance and infected-plant counts (resistance class and infection % kept); DataDictionary files.
@@ -128,7 +128,6 @@ notes <- "
 	d$crop <- "potato"
 	d$geo_from_source <- FALSE
 	d$geo_uncertainty <- ifelse(d$country == "Peru", 2000, 100000)
-	d$geo_source <- "gazetteer"
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 	d$stress <- "disease"
