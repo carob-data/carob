@@ -1,9 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## DUPLICATE
-# Yields look duplicated under different place names in doi:10.21421/D2/F0AN92 Durgapura.
-# These yields match reps 1-2 of that compilation file. Both copies are kept.
+## REJECTED
+# All 40 records exactly match replications 1-2 of the 3-replication Durgapura sheet in doi:10.21421/D2/F0AN92.
+# The standalone title says Bijapur; the matching collection rows are labelled Durgapura.
+# This Desi-labelled dataset matches a Kabuli-labelled sheet; type and location remain unresolved.
 
 carob_script <- function(path) {
 
@@ -13,7 +14,7 @@ This dataset contain the phenotypic data on Chickpea-desi improvement at Bijapur
 "
 
 issues <- "
-	Yields look duplicated under different place names in doi:10.21421/D2/F0AN92 Durgapura.
+	All 40 rows duplicate Durgapura replications 1-2 of 3 in doi:10.21421/D2/F0AN92; the site label conflicts.
 	Description file says the test location is ICRISAT Patancheru; title location used.
 "
 

@@ -1,9 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## DUPLICATE
-# Yields look duplicated under different place names in doi:10.21421/D2/F0AN92 New Delhi IARI.
-# These yields match reps 1-2 of that compilation file. Both copies are kept.
+## REJECTED
+# All 40 records exactly match replications 1-2 of the 3-replication New Delhi IARI sheet in doi:10.21421/D2/F0AN92.
+# The standalone title says Bijapur; the matching collection rows are labelled New Delhi IARI.
 
 carob_script <- function(path) {
 
@@ -13,7 +13,7 @@ This dataset contain the phenotypic data on Chickpea-Kabuli improvement at Bijap
 "
 
 issues <- "
-	Yields look duplicated under different place names in doi:10.21421/D2/F0AN92 New Delhi IARI.
+	All 40 rows duplicate New Delhi IARI replications 1-2 of 3 in doi:10.21421/D2/F0AN92; the site label conflicts.
 	Description file says the test location is ICRISAT Patancheru; title location used.
 "
 

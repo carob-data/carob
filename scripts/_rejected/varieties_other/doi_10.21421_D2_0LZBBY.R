@@ -1,19 +1,20 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## DUPLICATE
-# Yields look duplicated under different place names in doi:10.21421/D2/F0AN92 Dharwad RRC.
-# Both copies are kept.
+## REJECTED
+# All 40 records exactly match the Lam sheet in doi:10.21421/D2/F0AN92.
+# The standalone title says Shillongani; the matching collection rows are labelled Lam.
+# This Desi-labelled dataset matches a Kabuli-labelled sheet; type and location remain unresolved.
 
 carob_script <- function(path) {
 
-"Phenotypic evaluation data of International Chickpea varietal trial (ICVT) - Desi in Hisar for Year 2015-16
+"Phenotypic evaluation data of International Chickpea varietal trial (ICVT) - Desi Shillongani for Year 2015-16
 
-This dataset contain the phenotypic data on Chickpea-desi improvement at Hisar. The Chickpea breeding materials supplied by ICRISAT have been extensively used by Indian Chickpea breeding programs. These breeding materials directly or after further selections have led to release of 40 Chickpea cultivars in India. These cultivars have shown high impacts on the area and productivity of chickpea, particularly in southern and central India. Chickpea breeding program of ICRISAT supplied 2,669 samples of breeding materials, which included advanced breeding lines, varieties, segregating populations, marker assisted backcross lines, near isogenic lines and other genotypes for evaluation by partners during 2015-16.  This phenotypic evaluation data was received from Hisar. Trials from various locations were analyzed individually. Scientists can select entries for further evaluation and use them in the breeding programs based on the performance at respective locations.     Experiment location on Google Map
+This dataset contain the phenotypic data on Chickpea-desi improvement at Shillongani. The Chickpea breeding materials supplied by ICRISAT have been extensively used by Indian Chickpea breeding programs. These breeding materials directly or after further selections have led to release of 40 Chickpea cultivars in India. These cultivars have shown high impacts on the area and productivity of chickpea, particularly in southern and central India. Chickpea breeding program of ICRISAT supplied 2,669 samples of breeding materials, which included advanced breeding lines, varieties, segregating populations, marker assisted backcross lines, near isogenic lines and other genotypes for evaluation by partners during 2015-16.  This phenotypic evaluation data was received from Shillongani. Trials from various locations were analyzed individually. Scientists can select entries for further evaluation and use them in the breeding programs based on the performance at respective locations.     Experiment location on Google map
 "
 
 issues <- "
-	Yields look duplicated under different place names in doi:10.21421/D2/F0AN92 Dharwad RRC.
+	All 40 rows duplicate the Lam sheet in doi:10.21421/D2/F0AN92; the site label conflicts.
 	Description file says the test location is ICRISAT Patancheru; title location used.
 "
 
@@ -25,11 +26,11 @@ notes <- "
 	NOT PROCESSED: entry number is a workbook identifier.
 "
 
-	uri <- "doi:10.21421/D2/OUBXD0"
+	uri <- "doi:10.21421/D2/0LZBBY"
 	group <- "varieties_other"
 	ff <- carobiner::get_data(uri, path, group)
 
-	meta <- carobiner::get_metadata(uri, path, group, major = 1, minor = 1,
+	meta <- carobiner::get_metadata(uri, path, group, major = 1, minor = 2,
 		data_organization = "ICRISAT",
 		publication = NA,
 		project = NA,
@@ -44,8 +45,8 @@ notes <- "
 		carob_effort = 0
 	)
 
-	# Data file of ICVT Desi Hisar 2015-16.xlsx
-	f <- ff[basename(ff) == "Data file of ICVT Desi Hisar 2015-16.xlsx"]
+	# Data file of ICVT Desi Shillongani 2015-16.xlsx
+	f <- ff[basename(ff) == "Data file of ICVT Desi Shillongani 2015-16.xlsx"]
 	r <- carobiner::read.excel(f, sheet = "Final", fix_names = TRUE, na = "NA")
 
 	# Plot numbers identify experimental units within this station trial.
@@ -53,11 +54,11 @@ notes <- "
 	check <- grepl("\\(C\\)|\\(Ch\\)|\\(LC\\)|check", variety, ignore.case = TRUE)
 	d <- data.frame(
 		country = "India",
-		location = "Hisar",
-		adm1 = "Haryana",
-		adm2 = "Hisar",
-		latitude = 29.14,
-		longitude = 75.72,
+		location = "Shillongani",
+		adm1 = "Assam",
+		adm2 = "Nagaon",
+		latitude = 26.364,
+		longitude = 92.641,
 		geo_from_source = FALSE,
 		geo_uncertainty = 5000,
 		geo_source = "research station gazetteer",
@@ -74,7 +75,7 @@ notes <- "
 		seed_weight = as.numeric(r$SDWT_100Wgh_g) * 10,
 		yield = as.numeric(r$SY_Comp_kgha),
 		yield_part = "seed",
-		trial_id = "Hisar_2015-16",
+		trial_id = "Shillongani_2015-16",
 		on_farm = FALSE,
 		is_survey = FALSE
 	)

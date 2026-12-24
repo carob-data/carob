@@ -1,9 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## DUPLICATE
-# Yields look duplicated under different place names in doi:10.21421/D2/F0AN92 Nandyal.
-# Both copies are kept.
+## REJECTED
+# All 40 records exactly match the Nandyal sheet in doi:10.21421/D2/F0AN92.
+# The standalone title says Coimbatore; the matching collection rows are labelled Nandyal.
+# This Desi-labelled dataset matches a Kabuli-labelled sheet; type and location remain unresolved.
 
 carob_script <- function(path) {
 
@@ -13,7 +14,7 @@ This dataset contain the phenotypic data on Chickpea-desi improvement at Coimbat
 "
 
 issues <- "
-	Yields look duplicated under different place names in doi:10.21421/D2/F0AN92 Nandyal.
+	All 40 rows duplicate the Nandyal sheet in doi:10.21421/D2/F0AN92; the site label conflicts.
 	Description file says the test location is ICRISAT Patancheru; title location used.
 "
 
