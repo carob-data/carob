@@ -38,7 +38,7 @@ notes <- "
 		treatment_vars = "variety",
 		response_vars = "yield",
 		carob_contributor = "Stella Muthoni",
-		carob_date = "2026-12-21",
+		carob_date = "2026-12-24",
 		carob_LLM = "GPT-6 Luna",
 		carob_completion = 80,
 		carob_effort = 0
