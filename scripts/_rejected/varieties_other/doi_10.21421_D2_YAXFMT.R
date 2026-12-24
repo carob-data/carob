@@ -1,6 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## REJECTED
+# Location labels disagree: the title says Kanpur, the description file says ICRISAT Patancheru.
+# The data are an exact copy of "ICVT Desi Sehore 2015-16.xlsx" in doi:10.21421/D2/WXOHFN
+# (flowering, maturity and plant height identical in all 40 rows).
+
 carob_script <- function(path) {
 
 "Phenotypic evaluation data of International Chickpea varietal trial (ICVT) - Desi Kanpur for Year 2015-16
@@ -32,11 +37,11 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield",
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Stella Muthoni",
+		carob_date = "2026-12-24",
 		carob_LLM = "GPT-6 Luna",
 		carob_completion = 80,
-		carob_effort = 0
+		carob_effort = 0.5
 	)
 
 	# Data file of ICVT Desi Kanpur 2015-16.xlsx
