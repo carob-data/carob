@@ -9,7 +9,7 @@
 # Paper Methods: grain yield adjusted to 15% moisture in all trials (yield_moisture = 15); in Striga and MET trials estimated from ear weight assuming 80% shelling.
 # m28fulli_irrigation-data.csv has 336,953 trailing empty rows (dropped); its unnamed column between REP and PLOT is the block (same as BLK in the drought file for 2012-2017, different layout in 2018-2019) and is mapped to block_id.
 # ENTRY (1-143) is a consistent hybrid ID across all 8 years; the 44 hybrid names in m28multiloc-data-ii.csv (including Entry 34 = "Local check") were mapped across all five files (unnamed entries retain their entry number as variety).
-# In m28multiloc-data-ii.csv, SD is days to silking (SD - AD = ASI); PL (plant stand) and NP (plants harvested, NP <= PL) per 7.5 m2 plot are converted to plant_density and harvest_plant_density.
+# In m28multiloc-data-ii.csv, SD is days to silking (SD - AD = ASI); PL (plant stand) and NP (plants harvested, NP <= PL) are kept as counts per 7.5 m2 plot, not converted to per ha (harvested area may exclude border plants).
 # Repeated/in-season observations are stored in long: leaf_senescence (drought file plus SENES1/SENES2 with order = 1, 2 in Kadawa), Striga weed_severity (1-9) and weed_density (plants/ha) at 8 and 10 WAP (DAP = 56, 70), and MSV / Curvularia leaf spot disease_severity from MET.
 # Missing-value codes verified in raw CSVs and recoded to NA: anthesis_days = 0 (19 rows in 2014 Ejiba, with silking_days = 0 and normal yield), silking_days = 0 (19 rows in Ejiba + 3 rows in 2017 Mokwa Striga, also recoding their asi to NA), plant_height = 0 (2 rows), ear_height = 0 (3 rows), ear_aspect = 0 (1 row), and aspect = -9 or 0 (3 rows in MET).
 
@@ -26,7 +26,8 @@
 
 ## NEW VARIABLES
 # leaf_senescence: leaf senescence score (scale not stated; values 1.5-9), stored in long.
-# harvest_plant_density: number of plants harvested per ha (Kadawa 2017 NP), plants/ha.
+# plant_stand: plant stand count per plot (Kadawa 2017 PL), plants/plot.
+# plants_harvested: number of plants harvested per plot (Kadawa 2017 NP), plants/plot.
 
 ## MISSING
 # harvest_date; N_fertilizer, P_fertilizer, K_fertilizer and on_farm for the MET partner trials.
@@ -57,7 +58,7 @@ Breeding for stress resilient maize varieties and hybrids
 		design = "alpha lattice",
 		data_type = "experiment",
 		treatment_vars = "variety;striga_infected",
-		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;plant_density;harvest_plant_density;ears_plant;husk;aspect;ear_aspect;root_lodging;stalk_lodging;disease_severity;weed_severity;weed_density;leaf_senescence",
+		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;plant_stand;plants_harvested;ears_plant;husk;aspect;ear_aspect;root_lodging;stalk_lodging;disease_severity;weed_severity;weed_density;leaf_senescence",
 		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-12-19",
 		carob_LLM = "Gemini 4 Neon",
@@ -287,10 +288,9 @@ Breeding for stress resilient maize varieties and hybrids
 		asi = as.numeric(r3$ASI),
 		plant_height = as.numeric(r3$PH),
 		ear_height = as.numeric(r3$EH),
-		# PL = plant stand per 7.5 m2 plot; terminag plant_density is plants that emerged/survived
-		plant_density = as.numeric(r3$PL) / 7.5 * 10000,
-		# NP = plants harvested per 7.5 m2 plot (NP <= PL); kept apart from the stand count
-		harvest_plant_density = as.numeric(r3$NP) / 7.5 * 10000,
+		# PL = plant stand count per plot; NP = number of plants harvested per plot (NP <= PL). kept as counts
+		plant_stand = as.numeric(r3$PL),
+		plants_harvested = as.numeric(r3$NP),
 		root_lodging = as.character(r3$RL),
 		stalk_lodging = as.character(r3$SL),
 		ears_plant = as.numeric(r3$EPP),
