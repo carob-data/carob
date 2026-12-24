@@ -3,18 +3,17 @@
 
 ## NEW VARIABLES
 # trial_year: first year of the workbook trial season.
-# score_label: original disease or insect score column label.
 
 ## DUPLICATE
-# Yields look duplicated under different place names in later location DOIs.
-# Banswara = doi:10.21421/D2/FNJ9RG; Coimbatore = doi:10.21421/D2/YXAUVY;
+# This dataset combines 24 locations; most were also published as single-location DOIs:
+# Banswara = doi:10.21421/D2/FNJ9RG; Coimbatore = doi:10.21421/D2/YXAUVY (labelled Rahuri; rejected as exact copy);
 # Dharwad RRC = doi:10.21421/D2/QLXF9U; Durgapura = doi:10.21421/D2/EZMGHX;
 # Hisar reps 1-2 = doi:10.21421/D2/TXW5KV; ICRISAT = doi:10.21421/D2/S1FNJ2;
 # Indore = doi:10.21421/D2/R6XSTD; Kota = doi:10.21421/D2/RR5N1Y;
 # Lam reps 1-2 = doi:10.21421/D2/DFDYWS; Ludhiana = doi:10.21421/D2/FPQQAE;
 # Nandyal reps 1-2 = doi:10.21421/D2/5AWIKE; Rahuri = doi:10.21421/D2/7CJVRE;
 # Raipur = doi:10.21421/D2/0ABH9J; Ranchi = doi:10.21421/D2/8C4QHS.
-# Both copies are kept.
+# Should the single-location DOIs be rejected and only this combined dataset kept?
 
 carob_script <- function(path) {
 
@@ -24,37 +23,26 @@ This dataset contain the phenotypic data on chickpea-desi improvement at ICRISAT
 "
 
 issues <- "
-	seed_weight exceeds 1000 g where 100-seed weight looks swapped with yield; kept.
-	Banswara yields look duplicated under different place names in doi:10.21421/D2/FNJ9RG.
-	Coimbatore yields look duplicated under different place names in doi:10.21421/D2/YXAUVY.
-	Dharwad RRC yields look duplicated under different place names in doi:10.21421/D2/QLXF9U.
-	Durgapura yields look duplicated under different place names in doi:10.21421/D2/EZMGHX.
-	Hisar yields look duplicated under different place names in doi:10.21421/D2/TXW5KV.
-	ICRISAT yields look duplicated under different place names in doi:10.21421/D2/S1FNJ2.
-	Indore yields look duplicated under different place names in doi:10.21421/D2/R6XSTD.
-	Kota yields look duplicated under different place names in doi:10.21421/D2/RR5N1Y.
-	Lam yields look duplicated under different place names in doi:10.21421/D2/DFDYWS.
-	Ludhiana yields look duplicated under different place names in doi:10.21421/D2/FPQQAE.
-	Nandyal yields look duplicated under different place names in doi:10.21421/D2/5AWIKE.
-	Rahuri yields look duplicated under different place names in doi:10.21421/D2/7CJVRE.
-	Raipur yields look duplicated in doi:10.21421/D2/0ABH9J.
-	Ranchi yields look duplicated under different place names in doi:10.21421/D2/8C4QHS.
-	Several files labeled Desi contain ICCV 153xx Kabuli entry numbers.
-	Sehore yield and 100-seed weight magnitudes look swapped; kept as labeled.
+	Location and desi type come only from file names and title; confirmation needed.
+	doi:10.21421/D2/YXAUVY had a mislabelled location, so file names may be unreliable.
+	8 Desi-labelled files have ICCV 153xx entries and Kabuli checks (KAK 2, ICCV 2).
+	Sehore yield may be g/plot: its 100-seed weight column equals 4.167 x yield.
 	Kalyani footer note says poor or no seed set; note row dropped, yields kept.
 "
 
 notes <- "
 	ICVT desi trial year 2015; trial_year is the first year of the trial label.
+	Location from each file name and variety_type desi from the title; the data have no such columns.
 	Station coordinates are research-station gazetteer points checked against GADM 4.1 (geo_from_source = FALSE).
 	on_farm set FALSE because each file is named for a research station; farmer trials are not identified.
 	100-seed weight (g) multiplied by 10 to seed_weight (g/1000 seeds).
+	Entries 19 and 20 are the checks in every file; marked in variety_traits.
+	Sehore 100-seed weight not used: it equals 4.167 x yield in all rows.
 	Plot area derived from g/plot and kg/ha when both are present and consistent within a location.
 	Plant density uses emergence count when present, otherwise harvest count, and only when plot area is known.
 	Missing yield values were kept as NA.
 	MISSING: season, irrigated, fertilizer, planting and harvest dates, yield moisture.
-	NOT PROCESSED: metadata and description documents except for units; entry numbers.
-	Shillongani field-plan sheet gives 4 rows x 4 m; row spacing is unknown, so area was not computed.
+	NOT PROCESSED: entry numbers.
 "
 
 	uri <- "doi:10.21421/D2/WXOHFN"
@@ -69,11 +57,11 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield",
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Stella Muthoni",
+		carob_date = "2026-12-24",
 		carob_LLM = "GPT-6 Luna",
 		carob_completion = 80,
-		carob_effort = 0
+		carob_effort = 1
 	)
 
 	f1 <- ff[basename(ff) == "ICVT Desi Banswara 2015-16.xlsx"]
@@ -174,13 +162,14 @@ notes <- "
 		dens <- ifelse(!is.na(stand) & !is.na(area), stand * 10000 / area, NA_real_)
 		pid <- ifelse(!is.na(plot) & nzchar(plot), paste(key, plot, sep = "-"), paste(key, repn, entry, seq_len(n), sep = "-"))
 		if (anyDuplicated(pid)) pid <- paste(pid, seq_len(n), sep = "-")
-		chk <- grepl("\\(C\\)|\\(Ch\\)|\\(LC\\)|check", variety, ignore.case = TRUE)
+		# entries 19 and 20 are the checks in all 24 files (many names are marked Ch, LC or Check)
+		chk <- as.numeric(entry) %in% c(19, 20)
 		d <- data.frame(
 			country = "India",
 			location = key,
 			crop = "chickpea",
 			variety = variety,
-			variety_type = ifelse(chk, paste(vtype, "check", sep = "; "), vtype),
+			variety_type = vtype,
 			variety_traits = ifelse(chk, "check", NA_character_),
 			treatment = variety,
 			rep = as.integer(repn),
@@ -250,6 +239,9 @@ notes <- "
 	m24 <- map_sheet(r24, "Shillongani", "2015", "desi")
 
 	d <- carobiner::bindr(m1$d, m2$d, m3$d, m4$d, m5$d, m6$d, m7$d, m8$d, m9$d, m10$d, m11$d, m12$d, m13$d, m14$d, m15$d, m16$d, m17$d, m18$d, m19$d, m20$d, m21$d, m22$d, m23$d, m24$d)
+	# Sehore "Hundred seed weight" equals 4.167 x yield in all rows, so it is not seed weight
+	d$seed_weight[d$location == "Sehore"] <- NA
+	
 	longs <- Filter(Negate(is.null), list(m1$long, m2$long, m3$long, m4$long, m5$long, m6$long, m7$long, m8$long, m9$long, m10$long, m11$long, m12$long, m13$long, m14$long, m15$long, m16$long, m17$long, m18$long, m19$long, m20$long, m21$long, m22$long, m23$long, m24$long))
 	dlong <- if (length(longs)) do.call(carobiner::bindr, longs) else NULL
 
