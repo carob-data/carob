@@ -3,7 +3,7 @@
 Read this file fully before starting, plus:
 - Contributor guidelines: <https://carob-data.org/contribute/guidelines.html>
 - Example walkthrough: <https://carob-data.org/contribute/example.html>
-- `scripts/_template.R` and several finished scripts in the target `scripts/<group>/` (e.g. `scripts/varieties_sorghum/doi_10.7910_DVN_SMGA6L.R`, `scripts/agronomy/`, `scripts/survey/`).
+- The starter script that `carobiner::draft(uri, path, group)` writes (see Section 1) and several finished scripts in the target `scripts/<group>/` (e.g. `scripts/varieties_sorghum/doi_10.7910_DVN_SMGA6L.R`, `scripts/agronomy/`, `scripts/survey/`).
 
 ## Core principles
 
