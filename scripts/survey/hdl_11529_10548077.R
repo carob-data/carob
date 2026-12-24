@@ -1,9 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-
-
 carob_script <- function(path) {
 
 "
@@ -12,96 +9,81 @@ Identifying high-yield low-emission pathways for the cereal production in South 
 Household survey was conducted by International Maize and Wheat Improvement Centre (CIMMYT) as part of CGIAR research program on Climate Change Agriculture and Food Security (CCAFS) in Karnal district of Haryana state and Vaishali district of Bihar state in India. The overall aim is to identify high-yield low-emission development pathways in cereal production systems. To achieve this, specific objectives are as follows: (i) to identify various technologies and farm management practices that influence GHG emissions and (ii) to explore household socio-economic factors that determine the adoption of low-emission technologies and management practices at the farm level. The information collected through questionnaire was crop production, socio-economic and demographic conditions, climate risks in agriculture and adaptation and mitigation measures. The data presented was tillage and crop establishment methods, water management, crop type, N rate (kg/ha), yield (Mg/ha), CO2 emission (kgCO2e/ha), N2O (kgCO2e/ha), CH4 (kgCO2e/ha) and total GWP (kgCO2/ha).
 "
 
+issues <- "
+	Water regime in the raw data is fully tied to tillage: all no-tillage records (also of wheat) are \"Rainfed, wet season\", all others \"Multiple drainage\".
+	It looks like a model input and not like survey data, so irrigated was removed.
+	Many reported coordinates of Karnal differ by 10-40 km within a village; only those outside the district were replaced.
+	Not stated whether the yields are fresh or dry weight, nor the grain moisture.
+"
+
+notes <- "
+	Paper: Sapkota et al. 2017 (https://pmc.ncbi.nlm.nih.gov/articles/PMC6054015); survey in 2013. ID is unique to a record; there is no household ID.
+	The states were swapped in the raw data (Karnal in Bihar, Vaishali in Haryana); corrected, as Karnal is in Haryana.
+	Coordinates outside the district (zeros, typing errors) were replaced by the median of the reported coordinates of that village.
+	Soil pH, C, CEC, bulk density and texture were removed: the paper took them from a global soil map (Table 1), they were not measured.
+	NOT PROCESSED: CO2, N2O, CH4 and total GHG emissions; these are estimates by the CCAFS-MOT model.
+	MISSING: P and K fertilizer, variety, planting and harvest dates.
+"
+
 	uri <- "hdl:11529/10548077"
 	group <- "survey"
 	ff  <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=2,
 		data_organization = "CIMMYT", 
-		publication = "doi:10.1007/s11027-017-9752",
+		publication = "doi:10.1007/s11027-017-9752-1",
 		project = NA,
 		carob_date = "2026-05-25",
 		carob_effort = NA,
 		design = NA,
 		data_type = "survey",
-		treatment_vars = "land_prep_method;N_fertilizer",
+		treatment_vars = "none",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 100,	
-		notes = NA
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 100
 	)
-	
 
-	f1 <- ff[basename(ff) == "GHG_emission - Dataset-1.xlsx"]
-	f2 <- ff[basename(ff) == "GHG_emission - Metadata.xlsx"]
+	f <- ff[basename(ff) == "GHG_emission - Dataset-1.xlsx"]
+	r <- carobiner::read.excel(f)
 
-	r1 <- carobiner::read.excel(f1)
-	r2 <- carobiner::read.excel(f2)
-
-## process
-	
 	d <- data.frame(
-		country = r1$Country,
-		adm1 = carobiner::fix_name(r1$State, "title"),
-		adm2 = carobiner::fix_name(r1$District, "title"),
-		location = r1$Village,
-		latitude = r1$Lat,
-		longitude = r1$Lon,
-		#water_regime = gsub("rainfed, wet season", "rainfed", tolower(r1$Water_Regime)),
-		irrigated = !grepl("rainfed", r1$Water_Regime, ignore.case=TRUE), 
-		crop = gsub("rice_paddy", "rice", tolower(r1$crop)),
-		land_prep_method = r1$tillage_level,
-		# these are estimates, not measured data
-		#soil_N2O = r1$`Total_N20 emission (kgCO2)`,
-		#soil_CO2 = r1$`Total_CO2 emission (kgCO2)`,
-		#soil_CH4 = r1$`Total_CH4 emission (kgCO2)`,
-		#soil_GHG = r1$`Total_GHG emission (kgCO2)`,
-		N_fertilizer = r1$`total_N(inorg)`,
-		N_organic = r1$`total_n(org)`,
-		yield = r1$yield,
-		fertilizer_type = "DAP;urea",
-		OM_used = TRUE,
-		OM_type = "farmyard manure",
-		trial_id = paste(r1$Water_Regime, r1$ID, sep = "-"), 
-		planting_date = as.character(NA), 
-		soil_texture = "medium",
-		soil_bd =  1.5,
-		on_farm = FALSE, 
+		trial_id = as.character(r$ID),
+		country = r$Country,
+		adm1 = ifelse(r$District == "Karnal", "Haryana", "Bihar"),
+		adm2 = r$District,
+		location = carobiner::fix_name(r$Village, "title"),
+		latitude = r$Lat,
+		longitude = r$Lon,
+		geo_from_source = TRUE,
+		geo_source = as.character(NA),
+		survey_year = 2013L,
 		is_survey = TRUE, 
+		on_farm = TRUE, 
+		crop = gsub("rice_paddy", "rice", tolower(r$crop)),
 		yield_part = "grain", 
-		yield_moisture = as.numeric(NA),
+		yield = r$yield,
 		yield_isfresh = TRUE,
-		geo_from_source = TRUE
+		land_prep_method = ifelse(r$tillage_level == "No tillage", "none", "conventional"),
+		fertilizer_type = "DAP;urea",
+		N_fertilizer = r$`total_N(inorg)`,
+		N_organic = r$`total_n(org)`,
+		OM_used = r$`total_n(org)` > 0,
+		OM_type = ifelse(r$`total_n(org)` > 0, "farmyard manure", "none")
 	)
 
-# where is this from?
-	d$soil_pH = ifelse(grepl("Karnal", d$adm2), 7.3, 7)
-	d$soil_SOC = ifelse(grepl("Karnal", d$adm2), 0.565, 0.7)
-	d$soil_CEC = ifelse(grepl("Karnal", d$adm2), 21.4945, 20.122)
+	# coordinates that are not in the district
+	karnal <- d$adm2 == "Karnal"
+	bad <- ifelse(karnal, 
+		d$latitude < 29.4 | d$latitude > 30.05 | d$longitude < 76.4 | d$longitude > 77.25,
+		d$latitude < 25.5 | d$latitude > 26.05 | d$longitude < 85.05 | d$longitude > 85.7)
+	village <- aggregate(cbind(lat, lon) ~ location, 
+		data.frame(location=d$location, lat=d$latitude, lon=d$longitude)[!bad, ], median)
+	i <- match(d$location[bad], village$location)
+	d$latitude[bad] <- village$lat[i]
+	d$longitude[bad] <- village$lon[i]
+	d$geo_from_source[bad] <- FALSE
+	d$geo_source[bad] <- "median of the coordinates reported for the village"
 
-	### Fixing land preparation method
-	
-	d$land_prep_method <- gsub("Conventional tillage", "conventional", d$land_prep_method)
-	d$land_prep_method <- gsub("No tillage", "none", d$land_prep_method)
-	
-	d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
-	
-	### Fixing Lon and lat error
-	
-	geo <- data.frame(
-	  location = c("Bilandpur", "Bhatha Dasi", "Raja Pakar", "mirpur", "Panapur Camp", "Sounkra",  "Barthal", "Garhi Jattan", "Churni Jagir", "Nanhara", "Bir Narayana", "Mukundpore", "Mohri Jagir", "Sanwat", "Sandhir"),
-	  long = c(85.345,  85.363, 85.354, 85.328, 85.0675, 76.873, 76.8705, 77.033, 77.0246, 77.155, 76.8759,  77.181, 76.753, 76.8004, 76.974),
-	  lat = c(25.753, 25.753, 25.74, 25.7833, 25.665, 29.796, 29.869, 29.920, 29.806, 30.4404, 29.7598, 28.7408, 30.266, 29.843, 29.843),
-	  geo_from = FALSE
-	)
-	
-	d <- merge(d, geo, by= "location", all.x = TRUE)
-	d$longitude[!is.na(d$long)] <- d$long[!is.na(d$long)]
-	d$latitude[!is.na(d$lat)] <- d$lat[!is.na(d$lat)]
-	d$geo_from_source[!is.na(d$geo_from)] <- d$geo_from[!is.na(d$geo_from)]
-	d$lat <- d$long <- d$geo_from <- NULL
-		
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
-
-
