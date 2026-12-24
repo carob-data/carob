@@ -220,7 +220,7 @@ notes <- "
 	m23 <- map_sheet(r23, "Sehore", "desi")
 	m24 <- map_sheet(r24, "Shillongani", "desi")
 
-	d <- carobiner::bindr(m1$d, m2$d, m3$d, m4$d, m5$d, m6$d, m7$d, m8$d, m9$d, m10$d, m11$d, m12$d, m13$d, m14$d, m15$d, m16$d, m17$d, m18$d, m19$d, m20$d, m21$d, m22$d, m23$d, m24$d)
+	d <- carobiner::bindr(m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12, m13, m14, m15, m16, m17, m18, m19, m20, m21, m22, m23, m24)
 	# Sehore "Hundred seed weight" equals 4.167 x yield in all rows, so it is not seed weight
 	d$seed_weight[d$location == "Sehore"] <- NA
 	
