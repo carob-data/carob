@@ -1,9 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## DUPLICATE
-# Yields look duplicated under different place names in doi:10.21421/D2/WXOHFN Coimbatore.
-# Both copies are kept.
+## REJECTED
+# Location is mislabelled: the title and file name say Rahuri, the description file says ICRISAT Patancheru.
+# The data are an exact copy of "ICVT Desi Coimbatore 2015-16.xlsx" in doi:10.21421/D2/WXOHFN.
 
 carob_script <- function(path) {
 
@@ -37,8 +37,8 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield",
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Stella Muthoni",
+		carob_date = "2026-12-21",
 		carob_LLM = "GPT-6 Luna",
 		carob_completion = 80,
 		carob_effort = 0
