@@ -1,9 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## DUPLICATE
-# Yields look duplicated under different place names in doi:10.21421/D2/WXOHFN Hisar.
-# These yields match reps 1-2 of that compilation file. Both copies are kept.
+## REJECTED
+# All 40 records match the Hisar sheet in doi:10.21421/D2/WXOHFN after treating blank cells and the text "NA" as missing.
+# The combined sheet has 20 additional records from replication 3.
 
 carob_script <- function(path) {
 
@@ -13,7 +13,7 @@ This dataset contain the phenotypic data on Chickpea-desi improvement at Sehore.
 "
 
 issues <- "
-	Yields look duplicated under different place names in doi:10.21421/D2/WXOHFN Hisar.
+	All 40 records match the Hisar sheet in doi:10.21421/D2/WXOHFN after treating blank cells and the text "NA" as missing; the combined sheet has 20 additional replication-3 records.
 	Description file says the test location is ICRISAT Patancheru; title location used.
 "
 

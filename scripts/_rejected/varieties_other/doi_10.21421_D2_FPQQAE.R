@@ -1,19 +1,18 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## DUPLICATE
-# Yields look duplicated under different place names in doi:10.21421/D2/WXOHFN Lam.
-# These yields match reps 1-2 of that compilation file. Both copies are kept.
+## REJECTED
+# All 40 plot records match the Ludhiana sheet in doi:10.21421/D2/WXOHFN; this dataset's title identifies Samba.
 
 carob_script <- function(path) {
 
-"Phenotypic evaluation data of International Chickpea varietal trial (ICVT) - Desi Nandyal for Year 2015-16
+"Phenotypic evaluation data of International Chickpea varietal trial (ICVT) - Desi Samba for Year 2015-16
 
-This dataset contain the phenotypic data on Chickpea-desi improvement at Nandyal. The Chickpea breeding materials supplied by ICRISAT have been extensively used by Indian Chickpea breeding programs. These breeding materials directly or after further selections have led to release of 40 Chickpea cultivars in India. These cultivars have shown high impacts on the area and productivity of chickpea, particularly in southern and central India. Chickpea breeding program of ICRISAT supplied 2,669 samples of breeding materials, which included advanced breeding lines, varieties, segregating populations, marker assisted backcross lines, near isogenic lines and other genotypes for evaluation by partners during 2015-16.  This phenotypic evaluation data was received from Nandyal. Trials from various locations were analyzed individually. Scientists can select entries for further evaluation and use them in the breeding programs based on the performance at respective locations.     Experiment Location on Google Map
+This dataset contain the phenotypic data on Chickpea-desi improvement at Samba. The Chickpea breeding materials supplied by ICRISAT have been extensively used by Indian Chickpea breeding programs. These breeding materials directly or after further selections have led to release of 40 Chickpea cultivars in India. These cultivars have shown high impacts on the area and productivity of chickpea, particularly in southern and central India. Chickpea breeding program of ICRISAT supplied 2,669 samples of breeding materials, which included advanced breeding lines, varieties, segregating populations, marker assisted backcross lines, near isogenic lines and other genotypes for evaluation by partners during 2015-16.  This phenotypic evaluation data was received from Samba. Trials from various locations were analyzed individually. Scientists can select entries for further evaluation and use them in the breeding programs based on the performance at respective locations.     Experiment location on Google Map
 "
 
 issues <- "
-	Yields look duplicated under different place names in doi:10.21421/D2/WXOHFN Lam.
+	All 40 plot records match the Ludhiana sheet in doi:10.21421/D2/WXOHFN. Its title identifies Samba, so the true site attribution is unresolved.
 	Description file says the test location is ICRISAT Patancheru; title location used.
 "
 
@@ -25,11 +24,11 @@ notes <- "
 	NOT PROCESSED: entry number is a workbook identifier.
 "
 
-	uri <- "doi:10.21421/D2/DFDYWS"
+	uri <- "doi:10.21421/D2/FPQQAE"
 	group <- "varieties_other"
 	ff <- carobiner::get_data(uri, path, group)
 
-	meta <- carobiner::get_metadata(uri, path, group, major = 2, minor = 1,
+	meta <- carobiner::get_metadata(uri, path, group, major = 1, minor = 1,
 		data_organization = "ICRISAT",
 		publication = NA,
 		project = NA,
@@ -44,8 +43,8 @@ notes <- "
 		carob_effort = 0
 	)
 
-	# Data file of ICVT Desi Nandyal 2015-16.xlsx
-	f <- ff[basename(ff) == "Data file of ICVT Desi Nandyal 2015-16.xlsx"]
+	# Data file of ICVT Desi Samba 2015-16.xlsx
+	f <- ff[basename(ff) == "Data file of ICVT Desi Samba 2015-16.xlsx"]
 	r <- carobiner::read.excel(f, sheet = "Final", fix_names = TRUE, na = "NA")
 
 	# Plot numbers identify experimental units within this station trial.
@@ -53,11 +52,11 @@ notes <- "
 	check <- grepl("\\(C\\)|\\(Ch\\)|\\(LC\\)|check", variety, ignore.case = TRUE)
 	d <- data.frame(
 		country = "India",
-		location = "Nandyal",
-		adm1 = "Andhra Pradesh",
-		adm2 = "Kurnool",
-		latitude = 15.465,
-		longitude = 78.478,
+		location = "Samba",
+		adm1 = "Jammu and Kashmir",
+		adm2 = "Samba",
+		latitude = 32.569,
+		longitude = 75.12,
 		geo_from_source = FALSE,
 		geo_uncertainty = 5000,
 		geo_source = "research station gazetteer",
@@ -70,10 +69,9 @@ notes <- "
 		plot_id = as.character(r$Plot.no),
 		flowering_days = as.numeric(r$DFTFL_Count_day),
 		maturity_days = as.numeric(r$TimMat_Count_day),
-		seed_weight = as.numeric(r$SDWT_100Wgh_g) * 10,
 		yield = as.numeric(r$SY_Comp_kgha),
 		yield_part = "seed",
-		trial_id = "Nandyal_2015-16",
+		trial_id = "Samba_2015-16",
 		on_farm = FALSE,
 		is_survey = FALSE
 	)

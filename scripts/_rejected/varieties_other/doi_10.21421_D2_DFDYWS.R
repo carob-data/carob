@@ -1,19 +1,18 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## DUPLICATE
-# Yields look duplicated in doi:10.21421/D2/WXOHFN Raipur.
-# Both copies are kept.
+## REJECTED
+# All 40 plot records are contained in the 60-row Lam sheet in doi:10.21421/D2/WXOHFN; this dataset's title identifies Nandyal.
 
 carob_script <- function(path) {
 
-"Phenotypic evaluation data of International Chickpea varietal trial (ICVT) - Desi Raipur for Year 2015-16
+"Phenotypic evaluation data of International Chickpea varietal trial (ICVT) - Desi Nandyal for Year 2015-16
 
-This dataset contain the phenotypic data on Chickpea-desi improvement at Raipur. The Chickpea breeding materials supplied by ICRISAT have been extensively used by Indian Chickpea breeding programs. These breeding materials directly or after further selections have led to release of 40 Chickpea cultivars in India. These cultivars have shown high impacts on the area and productivity of chickpea, particularly in southern and central India. Chickpea breeding program of ICRISAT supplied 2,669 samples of breeding materials, which included advanced breeding lines, varieties, segregating populations, marker assisted backcross lines, near isogenic lines and other genotypes for evaluation by partners during 2015-16.  This phenotypic evaluation data was received from Raipur. Trials from various locations were analyzed individually. Scientists can select entries for further evaluation and use them in the breeding programs based on the performance at respective locations.     Experiment location on Google maps
+This dataset contain the phenotypic data on Chickpea-desi improvement at Nandyal. The Chickpea breeding materials supplied by ICRISAT have been extensively used by Indian Chickpea breeding programs. These breeding materials directly or after further selections have led to release of 40 Chickpea cultivars in India. These cultivars have shown high impacts on the area and productivity of chickpea, particularly in southern and central India. Chickpea breeding program of ICRISAT supplied 2,669 samples of breeding materials, which included advanced breeding lines, varieties, segregating populations, marker assisted backcross lines, near isogenic lines and other genotypes for evaluation by partners during 2015-16.  This phenotypic evaluation data was received from Nandyal. Trials from various locations were analyzed individually. Scientists can select entries for further evaluation and use them in the breeding programs based on the performance at respective locations.     Experiment Location on Google Map
 "
 
 issues <- "
-	Yields look duplicated in doi:10.21421/D2/WXOHFN Raipur.
+	All 40 plot records are contained in the 60-row Lam sheet in doi:10.21421/D2/WXOHFN. Its title identifies Nandyal, so the true site attribution is unresolved.
 	Description file says the test location is ICRISAT Patancheru; title location used.
 "
 
@@ -25,11 +24,11 @@ notes <- "
 	NOT PROCESSED: entry number is a workbook identifier.
 "
 
-	uri <- "doi:10.21421/D2/0ABH9J"
+	uri <- "doi:10.21421/D2/DFDYWS"
 	group <- "varieties_other"
 	ff <- carobiner::get_data(uri, path, group)
 
-	meta <- carobiner::get_metadata(uri, path, group, major = 1, minor = 1,
+	meta <- carobiner::get_metadata(uri, path, group, major = 2, minor = 1,
 		data_organization = "ICRISAT",
 		publication = NA,
 		project = NA,
@@ -44,8 +43,8 @@ notes <- "
 		carob_effort = 0
 	)
 
-	# Data file of ICVT Desi Raipur 2015-16.xlsx
-	f <- ff[basename(ff) == "Data file of ICVT Desi Raipur 2015-16.xlsx"]
+	# Data file of ICVT Desi Nandyal 2015-16.xlsx
+	f <- ff[basename(ff) == "Data file of ICVT Desi Nandyal 2015-16.xlsx"]
 	r <- carobiner::read.excel(f, sheet = "Final", fix_names = TRUE, na = "NA")
 
 	# Plot numbers identify experimental units within this station trial.
@@ -53,11 +52,11 @@ notes <- "
 	check <- grepl("\\(C\\)|\\(Ch\\)|\\(LC\\)|check", variety, ignore.case = TRUE)
 	d <- data.frame(
 		country = "India",
-		location = "Raipur",
-		adm1 = "Chhattisgarh",
-		adm2 = "Raipur",
-		latitude = 21.232,
-		longitude = 81.712,
+		location = "Nandyal",
+		adm1 = "Andhra Pradesh",
+		adm2 = "Kurnool",
+		latitude = 15.465,
+		longitude = 78.478,
 		geo_from_source = FALSE,
 		geo_uncertainty = 5000,
 		geo_source = "research station gazetteer",
@@ -73,7 +72,7 @@ notes <- "
 		seed_weight = as.numeric(r$SDWT_100Wgh_g) * 10,
 		yield = as.numeric(r$SY_Comp_kgha),
 		yield_part = "seed",
-		trial_id = "Raipur_2015-16",
+		trial_id = "Nandyal_2015-16",
 		on_farm = FALSE,
 		is_survey = FALSE
 	)

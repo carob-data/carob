@@ -3,8 +3,9 @@
 
 ## REJECTED
 # Location labels disagree: the title says Kanpur, the description file says ICRISAT Patancheru.
-# The data are an exact copy of "ICVT Desi Sehore 2015-16.xlsx" in doi:10.21421/D2/WXOHFN
-# (flowering, maturity and plant height identical in all 40 rows).
+# All 40 entries match Sehore for replication, flowering, maturity, and plant height.
+# The YAXFMT yield values match the combined sheet's 100-seed-weight column, not its yield column.
+# This field mismatch and the conflicting location labels make the dataset unusable as labelled.
 
 carob_script <- function(path) {
 

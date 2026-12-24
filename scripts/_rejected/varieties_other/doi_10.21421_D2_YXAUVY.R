@@ -2,8 +2,8 @@
 # license: GPL (>=3)
 
 ## REJECTED
-# Location is mislabelled: the title and file name say Rahuri, the description file says ICRISAT Patancheru.
-# The data are an exact copy of "ICVT Desi Coimbatore 2015-16.xlsx" in doi:10.21421/D2/WXOHFN.
+# All 40 records match the Coimbatore sheet in doi:10.21421/D2/WXOHFN on shared fields after treating blank cells and "NA" as missing.
+# Seed weight is missing for 20 records in this standalone file but present in the combined sheet. The title says Rahuri; site attribution remains unresolved.
 
 carob_script <- function(path) {
 
@@ -13,7 +13,7 @@ This dataset contain the phenotypic data on Chickpea-desi improvement at Rahuri.
 "
 
 issues <- "
-	Yields look duplicated under different place names in doi:10.21421/D2/WXOHFN Coimbatore.
+	All 40 records match the Coimbatore sheet in doi:10.21421/D2/WXOHFN on shared fields; 20 standalone seed-weight values are missing where the combined sheet has values. The title identifies Rahuri, so site attribution is unresolved.
 	Description file says the test location is ICRISAT Patancheru; title location used.
 "
 

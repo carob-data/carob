@@ -4,17 +4,26 @@
 ## NEW VARIABLES
 # trial_year: first year of the workbook trial season.
 
-## DUPLICATE
-# This dataset combines 24 locations; most were also published as single-location DOIs:
-# Banswara = doi:10.21421/D2/FNJ9RG; Coimbatore = doi:10.21421/D2/YXAUVY (labelled Rahuri; rejected as exact copy);
-# Dharwad RRC = doi:10.21421/D2/QLXF9U; Durgapura = doi:10.21421/D2/EZMGHX;
-# Hisar reps 1-2 = doi:10.21421/D2/TXW5KV; ICRISAT = doi:10.21421/D2/S1FNJ2;
-# Indore = doi:10.21421/D2/R6XSTD; Kota = doi:10.21421/D2/RR5N1Y;
-# Lam reps 1-2 = doi:10.21421/D2/DFDYWS; Ludhiana = doi:10.21421/D2/FPQQAE;
-# Nandyal reps 1-2 = doi:10.21421/D2/5AWIKE; Rahuri = doi:10.21421/D2/7CJVRE;
-# Raipur = doi:10.21421/D2/0ABH9J; Ranchi = doi:10.21421/D2/8C4QHS;
-# Sehore = doi:10.21421/D2/YAXFMT (labelled Kanpur; rejected as exact copy).
-# Should the single-location DOIs be rejected and only this combined dataset kept?
+# DUPLICATE scripts in scripts/_rejected/varieties_other:
+# doi:10.21421/D2/FNJ9RG — title: Junagadh; matching sheet: Banswara (40/40 rows).
+# doi:10.21421/D2/QLXF9U — title: IARI New Delhi; matching sheet: Dharwad RRC (40/40 rows).
+# doi:10.21421/D2/EZMGHX — title: Ludhiana; matching sheet: Durgapura (40/40 rows).
+# doi:10.21421/D2/S1FNJ2 — title: Sabour; matching sheet: ICRISAT (40/40 rows).
+# doi:10.21421/D2/RR5N1Y — title: Ranchi; matching sheet: Kota (40/40 rows).
+# doi:10.21421/D2/DFDYWS — title: Nandyal; matching sheet: Lam (40 rows within 60).
+# doi:10.21421/D2/FPQQAE — title: Samba; matching sheet: Ludhiana (40/40 rows).
+# doi:10.21421/D2/0ABH9J — title: Raipur; matching sheet: Raipur (40/40 rows).
+# doi:10.21421/D2/8C4QHS — title: Kota; matching sheet: Ranchi (40/40 rows).
+# doi:10.21421/D2/YXAUVY — title: Rahuri; matching sheet: Coimbatore (40/40 shared records; 20 seed-weight values absent in standalone file).
+# doi:10.21421/D2/TXW5KV — title: Sehore; matching sheet: Hisar (40/40 rows; combined sheet has 20 additional rep-3 rows).
+# doi:10.21421/D2/5AWIKE — title: Patancheru; matching sheet: Nandyal (40/40 rows; combined sheet has 20 additional rep-3 rows).
+# doi:10.21421/D2/7CJVRE — title: Pantnagar; matching sheet: Rahuri (40/40 rows).
+# doi:10.21421/D2/R6XSTD — title: Durgapura; matching sheet: Indore (40/40 numeric trait rows; accession labels differ by spacing/hyphens and one corrupted check label).
+#
+# OTHER REJECTED FILE
+# doi:10.21421/D2/YAXFMT — title: Kanpur; entry, phenology, and height match Sehore, but reported yield aligns with the combined 100-seed-weight column.
+
+# The standalone titles and combined workbook filenames assign different sites to several identical records. No per-trial location field resolves these conflicts; labels in this combined dataset follow workbook filenames and remain unverified where noted.
 
 carob_script <- function(path) {
 
@@ -25,7 +34,7 @@ This dataset contain the phenotypic data on chickpea-desi improvement at ICRISAT
 
 issues <- "
 	Location and desi type come only from file names and title; confirmation needed.
-	doi:10.21421/D2/YXAUVY had a mislabelled location, so file names may be unreliable.
+	Standalone dataset titles and combined-workbook filenames assign different locations to the identical/subset records listed under ## DUPLICATE. No per-trial location field resolves these conflicts; output locations follow workbook filenames and are uncertain for those records.
 	8 Desi-labelled files have ICCV 153xx entries and Kabuli checks (KAK 2, ICCV 2).
 	Sehore 100-seed weight matches YAXFMT yield in kg/ha; labelled yield may be g/plot.
 	Kalyani footer note says poor or no seed set; note row dropped, yields kept.
