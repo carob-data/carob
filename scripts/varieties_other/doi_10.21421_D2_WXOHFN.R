@@ -41,15 +41,13 @@ issues <- "
 
 notes <- "
 	Planting and harvest dates are set to 2015 and 2016, respectively, from the 2015-16 season label; exact dates are not reported.
-	Location from each file name and variety_type desi from the title; the data have no such columns.
+	Location from each file name and variety_type desi from the title; ICRISAT maps to Patancheru, and RRC/IARI suffixes are removed.
 	Station coordinates are approximate research-station gazetteer points checked against GADM 4.1; geo_from_source is FALSE.
 	on_farm set FALSE because the workbooks identify research stations, not farmer trials.
 	Entries 19 and 20 are the checks in every file; marked in variety_traits.
-	100-seed weight (g) multiplied by 10 to seed_weight (g/1000 seeds), except Sehore where the source column is inconsistent with the other sites.
 	Sehore 100-seed weight not used: it equals 4.167 x yield in all rows.
 	Plot area derived from g/plot and kg/ha when both are present and consistent within a location.
 	Plant density uses emergence count when present, otherwise harvest count, and only when plot area is known.
-	Missing yield values were kept as NA.
 	MISSING: irrigation, fertilizer, and yield moisture.
 	NOT PROCESSED: entry numbers.
 "
@@ -73,55 +71,7 @@ notes <- "
 		carob_effort = 1
 	)
 
-	f1 <- ff[basename(ff) == "ICVT Desi Banswara 2015-16.xlsx"]
-	f2 <- ff[basename(ff) == "ICVT Desi Bijapur 2015-16.xlsx"]
-	f3 <- ff[basename(ff) == "ICVT Desi Coimbatore 2015-16.xlsx"]
-	f4 <- ff[basename(ff) == "ICVT Desi Dharwad RRC 2015-16.xlsx"]
-	f5 <- ff[basename(ff) == "ICVT Desi Durgapura 2015-16.xlsx"]
-	f6 <- ff[basename(ff) == "ICVT Desi Hisar 2015-16.xlsx"]
-	f7 <- ff[basename(ff) == "ICVT Desi ICRISAT 2015-16.xlsx"]
-	f8 <- ff[basename(ff) == "ICVT Desi Indore 2015-16.xlsx"]
-	f9 <- ff[basename(ff) == "ICVT Desi Junagadh 2015-16.xlsx"]
-	f10 <- ff[basename(ff) == "ICVT Desi Kalyani 2015-16.xlsx"]
-	f11 <- ff[basename(ff) == "ICVT Desi Kanpur 2015-16.xlsx"]
-	f12 <- ff[basename(ff) == "ICVT Desi Kota 2015-16.xlsx"]
-	f13 <- ff[basename(ff) == "ICVT Desi Lam 2015-16.xlsx"]
-	f14 <- ff[basename(ff) == "ICVT Desi Ludhiana 2015-16.xlsx"]
-	f15 <- ff[basename(ff) == "ICVT Desi Nandyal 2015-16.xlsx"]
-	f16 <- ff[basename(ff) == "ICVT Desi New Delhi IARI 2015-16.xlsx"]
-	f17 <- ff[basename(ff) == "ICVT Desi Pantnagar 2015-16.xlsx"]
-	f18 <- ff[basename(ff) == "ICVT Desi Rahuri 2015-16.xlsx"]
-	f19 <- ff[basename(ff) == "ICVT Desi Raipur 2015-16.xlsx"]
-	f20 <- ff[basename(ff) == "ICVT Desi Ranchi 2015-16.xlsx"]
-	f21 <- ff[basename(ff) == "ICVT Desi Sabour 2015-16.xlsx"]
-	f22 <- ff[basename(ff) == "ICVT Desi Samba 2015-16.xlsx"]
-	f23 <- ff[basename(ff) == "ICVT Desi Sehore 2015-16.xlsx"]
-	f24 <- ff[basename(ff) == "ICVT Desi Shillongani 2015-16.xlsx"]
-	r1 <- carobiner::read.excel(f1, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	r2 <- carobiner::read.excel(f2, sheet = "Corrected", fix_names = TRUE, na = "NA", col_types = "text")
-	r3 <- carobiner::read.excel(f3, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	r4 <- carobiner::read.excel(f4, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	r5 <- carobiner::read.excel(f5, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	r6 <- carobiner::read.excel(f6, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	r7 <- carobiner::read.excel(f7, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	r8 <- carobiner::read.excel(f8, sheet = "Corrected", fix_names = TRUE, na = "NA", col_types = "text")
-	r9 <- carobiner::read.excel(f9, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	r10 <- carobiner::read.excel(f10, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	r11 <- carobiner::read.excel(f11, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	r12 <- carobiner::read.excel(f12, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	r13 <- carobiner::read.excel(f13, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	r14 <- carobiner::read.excel(f14, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	r15 <- carobiner::read.excel(f15, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	r16 <- carobiner::read.excel(f16, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	r17 <- carobiner::read.excel(f17, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	r18 <- carobiner::read.excel(f18, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	r19 <- carobiner::read.excel(f19, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	r20 <- carobiner::read.excel(f20, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	r21 <- carobiner::read.excel(f21, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	r22 <- carobiner::read.excel(f22, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	r23 <- carobiner::read.excel(f23, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	r24 <- carobiner::read.excel(f24, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-
+	files <- ff[grepl('\\.xlsx$', basename(ff))]
 
 	# Return the first matching column, or NA if the sheet lacks it
 	pick <- function(r, choices) {
@@ -129,12 +79,16 @@ notes <- "
 		if (!length(hit)) return(rep(NA_character_, nrow(r)))
 		as.character(r[[hit[1]]])
 	}
-	as_num <- function(x) {
-		x <- trimws(gsub("\u00a0", "", as.character(x)))
-		x[x %in% c("", "NA")] <- NA_character_
-		as.numeric(x)
-	}
-	map_sheet <- function(r, key, vtype) {
+
+	map_sheet <- function(f) {
+		filename <- basename(f)
+		key <- sub("^ICVT Desi ", "", filename)
+		key <- sub(" 2015-16\\.xlsx$", "", key)
+		key <- sub(" RRC$", "", key)
+		key <- sub(" IARI$", "", key)
+		if (key == "ICRISAT") key <- "Patancheru"
+		sheet <- if (key %in% c("Bijapur", "Indore")) "Corrected" else "Final"
+		r <- carobiner::read.excel(f, sheet = sheet, fix_names = TRUE, na = "NA", col_types = "text")
 		variety <- trimws(pick(r, c("Entry.name", "Entry.Name", "Germplasm")))
 		keep <- !is.na(variety) & nzchar(variety) & !grepl("^Note:", variety)
 		# Kalyani footer note sits in the flowering column
@@ -144,16 +98,16 @@ notes <- "
 		variety <- variety[keep]
 		n <- nrow(r)
 		plot <- trimws(pick(r, c("Plot", "Plot.no", "Plot.No", "PLOT")))
-		repn <- as_num(pick(r, c("Rep", "Replication.number", "Replication.Number", "Replicatio.number", "Replicaion.number")))
+		repn <- as.numeric(pick(r, c("Rep", "Replication.number", "Replication.Number", "Replicatio.number", "Replicaion.number")))
 		entry <- trimws(pick(r, c("Entry", "Entry.no", "Entry.No", "Entry.number")))
-		flow <- as_num(pick(r, c("Days.to.50.percent.flowering", "Days.to.50.perecent.flowering", "Date.of.Flowering", "DFTFL_Count_day", "DF")))
-		mat <- as_num(pick(r, c("Days.to.maturity", "Days.to.maturirty", "Date.of.Maturity", "TimMat_Count_day", "DM")))
-		ht <- as_num(pick(r, c("Plant.height", "PLHT", "HT1", "PLHGT_Av_cm")))
-		yd <- as_num(pick(r, c("Seed.yield", "Yield.in.Kg.per.Ha", "Ylkgha", "SY_Comp_kgha")))
-		gplot <- as_num(pick(r, c("Seed.yield.per.plot", "Yldg", "yldg", "Yidg")))
-		hsw <- as_num(pick(r, c("Hundred.seed.weight", "Hundred.sdwt", "Hundredsdwt", "SDWT_100Wgh_g", "X100SDWT")))
-		pce <- as_num(pick(r, c("Plant.count.at.emergence", "PCE")))
-		pch <- as_num(pick(r, c("Plant.count.at.harvest", "PCH", "PLSTD_Count_PlntPlot", "PLSD")))
+		flow <- as.numeric(pick(r, c("Days.to.50.percent.flowering", "Days.to.50.perecent.flowering", "Date.of.Flowering", "DFTFL_Count_day", "DF")))
+		mat <- as.numeric(pick(r, c("Days.to.maturity", "Days.to.maturirty", "Date.of.Maturity", "TimMat_Count_day", "DM")))
+		ht <- as.numeric(pick(r, c("Plant.height", "PLHT", "HT1", "PLHGT_Av_cm")))
+		yd <- as.numeric(pick(r, c("Seed.yield", "Yield.in.Kg.per.Ha", "Ylkgha", "SY_Comp_kgha")))
+		gplot <- as.numeric(pick(r, c("Seed.yield.per.plot", "Yldg", "yldg", "Yidg")))
+		hsw <- as.numeric(pick(r, c("Hundred.seed.weight", "Hundred.sdwt", "Hundredsdwt", "SDWT_100Wgh_g", "X100SDWT")))
+		pce <- as.numeric(pick(r, c("Plant.count.at.emergence", "PCE")))
+		pch <- as.numeric(pick(r, c("Plant.count.at.harvest", "PCH", "PLSTD_Count_PlntPlot", "PLSD")))
 		area <- rep(NA_real_, n)
 		if (any(!is.na(gplot)) && any(!is.na(yd))) {
 			# kg/ha = (g/plot / 1000) * (10000 / m2) so m2 = g/plot * 10 / kg/ha
@@ -175,7 +129,7 @@ notes <- "
 			harvest_date = "2016",
 			crop = "chickpea",
 			variety = variety,
-			variety_type = vtype,
+			variety_type = "desi",
 			variety_traits = ifelse(chk, "check", NA_character_),
 			treatment = variety,
 			rep = as.integer(repn),
@@ -195,32 +149,7 @@ notes <- "
 		d
 	}
 
-	m1 <- map_sheet(r1, "Banswara", "desi")
-	m2 <- map_sheet(r2, "Bijapur", "desi")
-	m3 <- map_sheet(r3, "Coimbatore", "desi")
-	m4 <- map_sheet(r4, "Dharwad", "desi")
-	m5 <- map_sheet(r5, "Durgapura", "desi")
-	m6 <- map_sheet(r6, "Hisar", "desi")
-	m7 <- map_sheet(r7, "Patancheru", "desi")
-	m8 <- map_sheet(r8, "Indore", "desi")
-	m9 <- map_sheet(r9, "Junagadh", "desi")
-	m10 <- map_sheet(r10, "Kalyani", "desi")
-	m11 <- map_sheet(r11, "Kanpur", "desi")
-	m12 <- map_sheet(r12, "Kota", "desi")
-	m13 <- map_sheet(r13, "Lam", "desi")
-	m14 <- map_sheet(r14, "Ludhiana", "desi")
-	m15 <- map_sheet(r15, "Nandyal", "desi")
-	m16 <- map_sheet(r16, "New Delhi", "desi")
-	m17 <- map_sheet(r17, "Pantnagar", "desi")
-	m18 <- map_sheet(r18, "Rahuri", "desi")
-	m19 <- map_sheet(r19, "Raipur", "desi")
-	m20 <- map_sheet(r20, "Ranchi", "desi")
-	m21 <- map_sheet(r21, "Sabour", "desi")
-	m22 <- map_sheet(r22, "Samba", "desi")
-	m23 <- map_sheet(r23, "Sehore", "desi")
-	m24 <- map_sheet(r24, "Shillongani", "desi")
-
-	d <- carobiner::bindr(m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12, m13, m14, m15, m16, m17, m18, m19, m20, m21, m22, m23, m24)
+	d <- do.call(carobiner::bindr, lapply(files, map_sheet))
 	# Sehore "Hundred seed weight" equals 4.167 x yield in all rows, so it is not seed weight
 	d$seed_weight[d$location == "Sehore"] <- NA
 	

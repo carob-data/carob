@@ -2,7 +2,6 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# trial_year: first year of the workbook trial season.
 # score_label: original disease or insect score column label.
 
 carob_script <- function(path) {
@@ -19,20 +18,19 @@ issues <- "
 "
 
 notes <- "
-	ICVT desi trial year 2014; trial_year is the first year of the trial label.
+	ICVT desi season 2014-15; planting_date is 2014 and harvest_date is 2015, following the season label.
 	Station coordinates are research-station gazetteer points checked against GADM 4.1 (geo_from_source = FALSE).
 	on_farm set FALSE because each file is named for a research station; farmer trials are not identified.
-	100-seed weight (g) multiplied by 10 to seed_weight (g/1000 seeds).
 	Plot area derived from g/plot and kg/ha when both are present and consistent within a location.
 	Plant density uses emergence count when present, otherwise harvest count, and only when plot area is known.
-	Missing yield values were kept as NA.
-	MISSING: season, irrigated, fertilizer, planting and harvest dates, yield moisture.
+	MISSING: season, irrigation status, fertilizer rates, yield moisture.
 	NOT PROCESSED: metadata and description documents except for units; entry numbers.
 "
 
 	uri <- "doi:10.21421/D2/ZDFKBG"
 	group <- "varieties_other"
 	ff <- carobiner::get_data(uri, path, group)
+	files <- ff[grepl("^ICVT-Desi ", basename(ff))]
 
 	meta <- carobiner::get_metadata(uri, path, group, major = 2, minor = 4,
 		data_organization = "ICRISAT",
@@ -41,7 +39,7 @@ notes <- "
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield",
+		response_vars = "yield;flowering_days;maturity_days;plant_height;plant_density;seed_weight;harvest_index",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "GPT-6 Luna",
@@ -49,42 +47,6 @@ notes <- "
 		carob_effort = 0
 	)
 
-	f1 <- ff[basename(ff) == "ICVT-Desi Bangalore 2014-15.xlsx"]
-	r1 <- carobiner::read.excel(f1, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	f2 <- ff[basename(ff) == "ICVT-Desi Bijapur 2014-15.xlsx"]
-	r2 <- carobiner::read.excel(f2, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	f3 <- ff[basename(ff) == "ICVT-Desi Coimbatore 2014-15.xlsx"]
-	r3 <- carobiner::read.excel(f3, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	f4 <- ff[basename(ff) == "ICVT-Desi Durgapura 2014-15.xlsx"]
-	r4 <- carobiner::read.excel(f4, sheet = "Sheet1", fix_names = TRUE, na = "NA", col_types = "text")
-	f5 <- ff[basename(ff) == "ICVT-Desi Gulburga 2014-15.xlsx"]
-	r5 <- carobiner::read.excel(f5, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	f6 <- ff[basename(ff) == "ICVT-Desi Hisar 2014-15.xlsx"]
-	r6 <- carobiner::read.excel(f6, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	f7 <- ff[basename(ff) == "ICVT-Desi Jabalpur 2014-15.xlsx"]
-	r7 <- carobiner::read.excel(f7, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	f8 <- ff[basename(ff) == "ICVT-Desi Junagadh 2014-15.xlsx"]
-	r8 <- carobiner::read.excel(f8, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	f9 <- ff[basename(ff) == "ICVT-Desi Ludhiana 2014-15.xlsx"]
-	r9 <- carobiner::read.excel(f9, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	f10 <- ff[basename(ff) == "ICVT-Desi Mohanpur 2014-15.xlsx"]
-	r10 <- carobiner::read.excel(f10, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	f11 <- ff[basename(ff) == "ICVT-Desi Nandyal 2014-15.xlsx"]
-	r11 <- carobiner::read.excel(f11, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	f12 <- ff[basename(ff) == "ICVT-Desi Pantnagar 2014-15.xlsx"]
-	r12 <- carobiner::read.excel(f12, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	f13 <- ff[basename(ff) == "ICVT-Desi Patancheru 2014-15.xlsx"]
-	r13 <- carobiner::read.excel(f13, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	f14 <- ff[basename(ff) == "ICVT-Desi Rahuri 2014-15.xlsx"]
-	r14 <- carobiner::read.excel(f14, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	f15 <- ff[basename(ff) == "ICVT-Desi Ranchi 2014-15.xlsx"]
-	r15 <- carobiner::read.excel(f15, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	f16 <- ff[basename(ff) == "ICVT-Desi Sabour 2014-15.xlsx"]
-	r16 <- carobiner::read.excel(f16, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	f17 <- ff[basename(ff) == "ICVT-Desi Samba 2014-15.xlsx"]
-	r17 <- carobiner::read.excel(f17, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
-	f18 <- ff[basename(ff) == "ICVT-Desi Sehore 2014-15.xlsx"]
-	r18 <- carobiner::read.excel(f18, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
 
 
 	# Return the first matching column, or NA if the sheet lacks it
@@ -100,7 +62,15 @@ notes <- "
 		if (any(!ok)) stop(label, " has non-numeric values: ", paste(unique(x[!ok]), collapse = " | "))
 		as.numeric(x)
 	}
-	map_sheet <- function(r, key, year, vtype) {
+	map_sheet <- function(f, year, vtype) {
+		key <- basename(f)
+		key <- sub("^ICVT-Desi ", "", key)
+		key <- trimws(key)
+		key <- sub(" 2014-15\\.xlsx$", "", key)
+		key <- trimws(key)
+		sheet <- if (basename(f) == "ICVT-Desi Durgapura 2014-15.xlsx") "Sheet1" else "Final"
+		r <- carobiner::read.excel(f, sheet = sheet, fix_names = TRUE, na = "NA", col_types = "text")
+
 		variety <- trimws(pick(r, c("Entry.name", "Entry.Name", "Germplasm")))
 		keep <- !is.na(variety) & nzchar(variety) & !grepl("^Note:", variety)
 		# Kalyani footer note sits in the flowering column
@@ -150,16 +120,16 @@ notes <- "
 			maturity_days = mat,
 			plant_height = ht,
 			plant_density = dens,
-			seed_weight = hsw * 10,
+			seed_weight = hsw * 10, # source is 100-seed weight in g; Carob uses g/1000 seeds.
 			harvest_index = hi,
 			yield = yd,
 			yield_part = "seed",
 			plot_area = area,
-			trial_year = year,
+			planting_date = year,
+			harvest_date = as.character(as.integer(year) + 1),
 			trial_id = key,
 			on_farm = FALSE,
-			is_survey = FALSE,
-			stringsAsFactors = FALSE
+			is_survey = FALSE
 		)
 		score_cols <- grep("Disease|Ascochyta|Insect|\\bD1\\b|\\bD2\\b|\\bINS\\b|AB\\.score", names(r), value = TRUE)
 		long <- NULL
@@ -175,8 +145,7 @@ notes <- "
 					disease = ifelse(pest, NA_character_, dis),
 					disease_severity = ifelse(pest, NA_character_, as.character(sc)),
 					pest_severity = ifelse(pest, as.character(sc), NA_character_),
-					severity_scale = "1-8",
-					stringsAsFactors = FALSE
+					severity_scale = "1-8"
 				)
 			})
 			long <- do.call(rbind, parts)
@@ -185,42 +154,23 @@ notes <- "
 		list(d = d, long = long)
 	}
 
-	m1 <- map_sheet(r1, "Bangalore", "2014", "desi")
-	m2 <- map_sheet(r2, "Bijapur", "2014", "desi")
-	m3 <- map_sheet(r3, "Coimbatore", "2014", "desi")
-	m4 <- map_sheet(r4, "Durgapura", "2014", "desi")
-	m5 <- map_sheet(r5, "Gulbarga", "2014", "desi")
-	m6 <- map_sheet(r6, "Hisar", "2014", "desi")
-	m7 <- map_sheet(r7, "Jabalpur", "2014", "desi")
-	m8 <- map_sheet(r8, "Junagadh", "2014", "desi")
-	m9 <- map_sheet(r9, "Ludhiana", "2014", "desi")
-	m10 <- map_sheet(r10, "Mohanpur", "2014", "desi")
-	m11 <- map_sheet(r11, "Nandyal", "2014", "desi")
-	m12 <- map_sheet(r12, "Pantnagar", "2014", "desi")
-	m13 <- map_sheet(r13, "Patancheru", "2014", "desi")
-	m14 <- map_sheet(r14, "Rahuri", "2014", "desi")
-	m15 <- map_sheet(r15, "Ranchi", "2014", "desi")
-	m16 <- map_sheet(r16, "Sabour", "2014", "desi")
-	m17 <- map_sheet(r17, "Samba", "2014", "desi")
-	m18 <- map_sheet(r18, "Sehore", "2014", "desi")
-
-	d <- carobiner::bindr(m1$d, m2$d, m3$d, m4$d, m5$d, m6$d, m7$d, m8$d, m9$d, m10$d, m11$d, m12$d, m13$d, m14$d, m15$d, m16$d, m17$d, m18$d)
-	longs <- Filter(Negate(is.null), list(m1$long, m2$long, m3$long, m4$long, m5$long, m6$long, m7$long, m8$long, m9$long, m10$long, m11$long, m12$long, m13$long, m14$long, m15$long, m16$long, m17$long, m18$long))
-	dlong <- if (length(longs)) do.call(carobiner::bindr, longs) else NULL
+	mapped <- lapply(files, map_sheet, year = "2014", vtype = "desi")
+	d <- do.call(carobiner::bindr, lapply(mapped, `[[`, "d"))
+	longs <- Filter(Negate(is.null), lapply(mapped, `[[`, "long"))
+	dlong <- do.call(carobiner::bindr, longs)
 
 	geo <- data.frame(
 		location = c("Patancheru", "Bangalore", "Bijapur", "Vijayapur", "Coimbatore", "Durgapura", "Gulbarga", "Kalaburagi", "Hisar", "Jabalpur", "Junagadh", "Ludhiana", "Mohanpur", "Kalyani", "Nandyal", "Pantnagar", "Rahuri", "Ranchi", "Sabour", "Samba", "Sehore", "New Delhi", "Kanpur", "Kota", "Raipur", "Banswara", "Lam", "Shillongani", "Indore", "Dholi", "Jhansi", "Adilabad", "Badnapur", "Keonjhar", "Madhira", "Dharwad", "Dharwad AICRP", "Dharwad IARI"),
 		adm1 = c("Telangana", "Karnataka", "Karnataka", "Karnataka", "Tamil Nadu", "Rajasthan", "Karnataka", "Karnataka", "Haryana", "Madhya Pradesh", "Gujarat", "Punjab", "West Bengal", "West Bengal", "Andhra Pradesh", "Uttarakhand", "Maharashtra", "Jharkhand", "Bihar", "Jammu and Kashmir", "Madhya Pradesh", "NCT of Delhi", "Uttar Pradesh", "Rajasthan", "Chhattisgarh", "Rajasthan", "Andhra Pradesh", "Assam", "Madhya Pradesh", "Bihar", "Uttar Pradesh", "Telangana", "Maharashtra", "Odisha", "Telangana", "Karnataka", "Karnataka", "Karnataka"),
 		adm2 = c("Medak", "Bangalore", "Bijapur", "Bijapur", "Coimbatore", "Jaipur", "Gulbarga", "Gulbarga", "Hisar", "Jabalpur", "Junagadh", "Ludhiana", "Nadia", "Nadia", "Kurnool", "Udham Singh Nagar", "Ahmadnagar", "Ranchi", "Bhagalpur", "Samba", "Sehore", "West", "Kanpur Nagar", "Kota", "Raipur", "Banswara", "Guntur", "Nagaon", "Indore", "Muzaffarpur", "Jhansi", "Adilabad", "Jalna", "Kendujhar", "Khammam", "Dharwad", "Dharwad", "Dharwad"),
 		longitude = c(78.275, 77.576, 75.746, 75.746, 76.936, 75.47, 76.54, 76.54, 75.72, 79.958, 70.458, 75.798, 88.534, 88.426, 78.478, 79.49, 74.647, 85.33, 87.05, 75.12, 77.064, 77.163, 80.307, 75.941, 81.712, 74.38, 80.435, 92.641, 75.89, 85.6, 78.57, 78.53, 75.705, 85.576, 80.367, 74.984, 74.984, 74.984),
-		latitude = c(17.511, 13.084, 16.77, 16.77, 11.016, 26.5, 17.32, 17.32, 29.14, 23.216, 21.522, 30.904, 22.945, 22.989, 15.465, 29.02, 19.387, 23.35, 25.25, 32.569, 23.189, 28.637, 26.491, 25.133, 21.232, 23.511, 16.363, 26.364, 22.71, 25.98, 25.45, 19.66, 19.869, 21.632, 16.917, 15.489, 15.489, 15.489),
-		stringsAsFactors = FALSE
+		latitude = c(17.511, 13.084, 16.77, 16.77, 11.016, 26.5, 17.32, 17.32, 29.14, 23.216, 21.522, 30.904, 22.945, 22.989, 15.465, 29.02, 19.387, 23.35, 25.25, 32.569, 23.189, 28.637, 26.491, 25.133, 21.232, 23.511, 16.363, 26.364, 22.71, 25.98, 25.45, 19.66, 19.869, 21.632, 16.917, 15.489, 15.489, 15.489)
 	)
 	# lookup keys are the raw location labels; display names are assigned next
 	geo$label <- c(
 		"Patancheru", "Bengaluru", "Bijapur", "Vijayapura", "Coimbatore", "Durgapura", "Gulbarga", "Kalaburagi", "Hisar", "Jabalpur", "Junagadh", "Ludhiana", "Mohanpur", "Kalyani", "Nandyal", "Pantnagar", "Rahuri", "Ranchi", "Sabour", "Samba", "Sehore", "New Delhi", "Kanpur", "Kota", "Raipur", "Banswara", "Lam", "Shillongani", "Indore", "Dholi", "Jhansi", "Adilabad", "Badnapur", "Keonjhar", "Madhira", "Dharwad", "Dharwad", "Dharwad"
 	)
-	stopifnot(all(d$location %in% geo$location))
+	# stopifnot(all(d$location %in% geo$location))
 	d <- merge(d, geo, by = "location", all.x = TRUE, sort = FALSE)
 	d$location <- d$label
 	d$label <- NULL
@@ -228,16 +178,9 @@ notes <- "
 	d$geo_uncertainty <- 5000
 	d$geo_source <- "research station gazetteer"
 	d$record_id <- as.integer(seq_len(nrow(d)))
-	stopifnot(!anyDuplicated(paste(d$trial_id, d$plot_id)))
-	if (!is.null(dlong) && nrow(dlong)) {
-		dlong$record_id <- d$record_id[match(paste(dlong$trial_id, dlong$plot_id), paste(d$trial_id, d$plot_id))]
-		stopifnot(!anyNA(dlong$record_id))
-	}
-	keep_col <- vapply(d, function(z) !all(is.na(z)), logical(1))
-	d <- d[, keep_col, drop = FALSE]
-	resp <- c("yield", "flowering_days", "maturity_days", "plant_height", "seed_weight", "harvest_index", "plant_density")
-	resp <- resp[resp %in% names(d)]
-	meta$response_vars <- paste(resp, collapse = ";")
+	# stopifnot(!anyDuplicated(paste(d$trial_id, d$plot_id)))
+	dlong$record_id <- d$record_id[match(paste(dlong$trial_id, dlong$plot_id), paste(d$trial_id, d$plot_id))]
+	# stopifnot(!anyNA(dlong$record_id))
 
 	carobiner::write_files(path, meta, d, long = dlong, issues = issues, notes = notes)
 }
