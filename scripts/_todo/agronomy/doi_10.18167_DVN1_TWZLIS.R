@@ -316,7 +316,7 @@ notes <- "
 	safe_sum <- function(x) if (all(is.na(x))) NA_real_ else round(sum(x, na.rm = TRUE), 2)
 
 	u_dates <- sort(unique(rmet$date))
-	# Coordinates of IRAD Garoua-Bocklé station estimated from literature/gazetteer
+	# Coordinates of IRAD Garoua-Bocklé station estimated
 	w1 <- data.frame(
 		station_name = "Station IRAD de Bocklé (Sanguéré), Garoua",
 		country = "Cameroon",
@@ -356,7 +356,7 @@ notes <- "
 	})
 	p_ng <- do.call(rbind, plu_list)
 
-	# Coordinates of Bibol (Ngong area) estimated from gazetteer
+	# Coordinates of Bibol (Ngong area) estimated
 	w2 <- data.frame(
 		station_name = "Bibol (Ngong)",
 		country = "Cameroon",

@@ -28,6 +28,11 @@ Every distinct site needs `longitude` and `latitude`. Reference guide: <https://
 - Verify that every point falls inside its GADM administrative unit.
 - Fall back to `adm_pointRadius()` only for names you cannot locate. Document assigned coordinates, centroid fallbacks, and replaced erroneous coordinates in `notes` (stating how many names were located vs. fell back to centroids); reserve `issues` for genuinely unresolved location problems (e.g. unlocated names left without coordinates or conflicting site identities).
 - For imputed/approximate coordinates, set `geo_from_source = FALSE`, `geo_uncertainty`, `geo_source`, and add a `#` comment documenting the basis.
+- **`geo_source` must name an identifiable source that someone can check**:
+  - Good: `"GeoNames"`, `"GADM 4.1, adm2"`, the URL of the station's web page, or the DOI of a dataset or paper.
+  - Not acceptable: generic labels such as `"gazetteer"` or `"research station gazetteer"`. Name a source only if you actually consulted it.
+  - If coordinates come from the memory of an AI model, set `geo_source = "LLM memory"`. Prefer looking them up in a real source.
+  - If `geo_from_source = TRUE`, set `geo_source` to `NA`, unless it is known how the location was obtained (e.g. `"GPS"`).
 - **Sizing `geo_uncertainty`** (m): derive from actual site extent (e.g. `1000` m for a research station) or admin unit radius; derive from decimal precision if the source appears to be GPS readings.
 
 ## Administrative vs. Place Names

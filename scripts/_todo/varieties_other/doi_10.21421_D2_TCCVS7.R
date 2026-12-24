@@ -62,13 +62,6 @@ notes <- "
 		if (!length(hit)) return(rep(NA_character_, nrow(r)))
 		as.character(r[[hit[1]]])
 	}
-	as_num <- function(x, label) {
-		x <- trimws(gsub("\u00a0", "", as.character(x)))
-		x[x %in% c("", "NA")] <- NA_character_
-		ok <- is.na(x) | grepl("^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?$", x)
-		if (any(!ok)) stop(label, " has non-numeric values: ", paste(unique(x[!ok]), collapse = " | "))
-		as.numeric(x)
-	}
 	map_sheet <- function(f, year, vtype) {
 		key <- basename(f)
 		key <- sub("^Data file of ICVT-Desi ", "", key)
@@ -90,17 +83,18 @@ notes <- "
 		variety <- variety[keep]
 		n <- nrow(r)
 		plot <- trimws(pick(r, c("Plot", "Plot.no", "Plot.No", "PLOT")))
-		repn <- as_num(pick(r, c("Rep", "Replication.number", "Replication.Number", "Replicatio.number", "Replicaion.number")), "rep")
+		repn <- as.numeric(pick(r, c("Rep", "Replication.number", "Replication.Number", "Replicatio.number", "Replicaion.number")))
 		entry <- trimws(pick(r, c("Entry", "Entry.no", "Entry.No", "Entry.number")))
-		flow <- as_num(pick(r, c("Days.to.50.percent.flowering", "Days.to.50.perecent.flowering", "Date.of.Flowering", "DFTFL_Count_day", "DF")), "flowering")
-		mat <- as_num(pick(r, c("Days.to.maturity", "Days.to.maturirty", "Date.of.Maturity", "TimMat_Count_day", "DM")), "maturity")
-		ht <- as_num(pick(r, c("Plant.height", "PLHT", "HT1", "PLHGT_Av_cm")), "height")
-		yd <- as_num(pick(r, c("Seed.yield", "Yield.in.Kg.per.Ha", "Ylkgha", "SY_Comp_kgha")), "yield")
-		gplot <- as_num(pick(r, c("Seed.yield.per.plot", "Yldg", "yldg", "Yidg")), "g/plot")
-		hsw <- as_num(pick(r, c("Hundred.seed.weight", "Hundred.sdwt", "Hundredsdwt", "SDWT_100Wgh_g", "X100SDWT")), "100 seed weight")
-		pce <- as_num(pick(r, c("Plant.count.at.emergence", "PCE")), "emergence count")
-		pch <- as_num(pick(r, c("Plant.count.at.harvest", "PCH", "PLSTD_Count_PlntPlot", "PLSD")), "harvest count")
-		hi <- as_num(pick(r, c("Harvest.Index", "HI")), "harvest index")
+		# Ludhiana flowering days start with a non-breaking space
+		flow <- as.numeric(gsub("\u00a0", "", pick(r, c("Days.to.50.percent.flowering", "Days.to.50.perecent.flowering", "Date.of.Flowering", "DFTFL_Count_day", "DF"))))
+		mat <- as.numeric(pick(r, c("Days.to.maturity", "Days.to.maturirty", "Date.of.Maturity", "TimMat_Count_day", "DM")))
+		ht <- as.numeric(pick(r, c("Plant.height", "PLHT", "HT1", "PLHGT_Av_cm")))
+		yd <- as.numeric(pick(r, c("Seed.yield", "Yield.in.Kg.per.Ha", "Ylkgha", "SY_Comp_kgha")))
+		gplot <- as.numeric(pick(r, c("Seed.yield.per.plot", "Yldg", "yldg", "Yidg")))
+		hsw <- as.numeric(pick(r, c("Hundred.seed.weight", "Hundred.sdwt", "Hundredsdwt", "SDWT_100Wgh_g", "X100SDWT")))
+		pce <- as.numeric(pick(r, c("Plant.count.at.emergence", "PCE")))
+		pch <- as.numeric(pick(r, c("Plant.count.at.harvest", "PCH", "PLSTD_Count_PlntPlot", "PLSD")))
+		hi <- as.numeric(pick(r, c("Harvest.Index", "HI")))
 		# metadata calls some harvest-index columns ratios; values below 1.5 are ratios
 		if (any(!is.na(hi)) && max(hi, na.rm = TRUE) <= 1.5) hi <- hi * 100
 		area <- rep(NA_real_, n)
