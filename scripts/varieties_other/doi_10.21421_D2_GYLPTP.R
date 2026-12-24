@@ -41,9 +41,12 @@ This database includes the research work carried out to assess the variability a
 		variety = r$Treatment,
 		rep= as.integer(r$`Replication number`),
 		flowering_days= r$DFFL_1stCount_day,
+		maturity_days= r$TimTimMat_Count_dayeMat,
 		seed_weight= r$SDWT_100Wgh_g*10,
 		yield= r$SYHA_Comp_kgha,
-		fwy_total= (r$BY_Meas_gPlot/(4.8*1000))*10000, # from g/plot to  kg/ha
+		# in kg/ha despite the column name: the paper has the same means in kg/ha, and HI_Comp_pct = 100 * yield / BY_Meas_gPlot.
+		# The paper says that the biomass was air-dried (38 C, 48 h), not oven-dried, so it is fresh weight.
+		fwy_total= r$BY_Meas_gPlot,
 		harvest_index= r$HI_Comp_pct,
 		location= "Werer station",
 		country= "Ethiopia",
@@ -55,7 +58,7 @@ This database includes the research work carried out to assess the variability a
 		crop= "chickpea",
 		row_spacing= 30 ,
 		plant_spacing= 10,
-		plot_area= 4.8/10000,
+		plot_area= 4.8, # m2 (4 m x 1.2 m)
 		yield_part ="seed",
 		trial_id= "1",
 		is_survey= FALSE,
@@ -69,13 +72,17 @@ This database includes the research work carried out to assess the variability a
 		record_id= as.integer(1:nrow(r))
 	)
 	
- i <- which(d$record_id <= 63)	
- d$planting_date <- "2015-02-24"  	
- d$planting_date[i] <- "2015-01-23"
+	# The paper gives 23 January and 24 February 2015 ("33 January" in the abstract is a typo).
+	# The means of records 1-63 and 64-126 match those in the paper for the first and second planting.
+	i <- which(d$record_id <= 63)	
+	d$planting_date <- "2015-02-24"  	
+	d$planting_date[i] <- "2015-01-23"
+	# harvest date is not reported; estimated from days to maturity
+	d$harvest_date <- as.character(as.Date(d$planting_date) + d$maturity_days)
  
-d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
+	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
 
-carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d)
 
 }
 

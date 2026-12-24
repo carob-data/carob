@@ -40,7 +40,7 @@ notes <- "
 	Nandyal keeps its gazetteer point: the marker linked for it in the YKHI55 and ZDFKBG descriptions is at Lam, Guntur (80.4347, 16.3613).
 	on_farm set FALSE because the collection describes station-based varietal trials.
 	Plot area derived from g/plot and kg/ha when both are present and consistent within a location.
-	Plant density uses emergence count when present, otherwise harvest count, and only when plot area is known.
+	Plant density uses the harvest count, and only when plot area is known.
 	Compared individual datasets by plot, entry, variety, replication, phenology, and all shared measured traits; all 40 records matched.
 	MISSING: irrigation, fertilizer, and yield moisture.
 	NOT PROCESSED: entry numbers as a separate variable; workbook notes and descriptive metadata beyond the trial title and measured columns.
@@ -67,12 +67,6 @@ notes <- "
 
 	files <- ff[grepl('\\.xlsx$', basename(ff))]
 
-	# Return the first matching column, or NA if the sheet lacks it
-	pick <- function(r, choices) {
-		hit <- intersect(choices, names(r))
-		if (!length(hit)) return(rep(NA_character_, nrow(r)))
-		as.character(r[[hit[1]]])
-	}
 
 	map_sheet <- function(f) {
 		r <- carobiner::read.excel(f, sheet = "Final", fix_names = TRUE, na = "NA", col_types = "text")
@@ -82,25 +76,25 @@ notes <- "
 		key <- sub(" IARI$", "", key)
 		if (key == "ICRISAT") key <- "Patancheru"
 		if (key == "Madira") key <- "Madhira"
-		variety <- trimws(pick(r, c("Entry.name", "Entry.Name", "Germplasm")))
+		variety <- trimws(r$Germplasm)
 		keep <- !is.na(variety) & nzchar(variety) & !grepl("^Note:", variety)
 		# Kalyani footer note sits in the flowering column
-		fl_raw <- pick(r, c("Days.to.50.percent.flowering", "Days.to.50.perecent.flowering", "Date.of.Flowering", "DFTFL_Count_day", "DF"))
+		fl_raw <- r$Date.of.Flowering
 		keep <- keep & (is.na(fl_raw) | !grepl("^Note:", fl_raw))
 		r <- r[keep, , drop = FALSE]
 		variety <- variety[keep]
 		n <- nrow(r)
-		plot <- trimws(pick(r, c("Plot", "Plot.no", "Plot.No", "PLOT")))
-		repn <- as.numeric(pick(r, c("Rep", "Replication.number", "Replication.Number", "Replicatio.number", "Replicaion.number")))
-		entry <- trimws(pick(r, c("Entry", "Entry.no", "Entry.No", "Entry.number")))
-		flow <- as.numeric(pick(r, c("Days.to.50.percent.flowering", "Days.to.50.perecent.flowering", "Date.of.Flowering", "DFTFL_Count_day", "DF")))
-		mat <- as.numeric(pick(r, c("Days.to.maturity", "Days.to.maturirty", "Date.of.Maturity", "TimMat_Count_day", "DM")))
-		ht <- as.numeric(pick(r, c("Plant.height", "PLHT", "HT1", "PLHGT_Av_cm")))
-		yd <- as.numeric(pick(r, c("Seed.yield", "Yield.in.Kg.per.Ha", "Ylkgha", "SY_Comp_kgha")))
-		gplot <- as.numeric(pick(r, c("Seed.yield.per.plot", "Yldg", "yldg", "Yidg")))
-		hsw <- as.numeric(pick(r, c("Hundred.seed.weight", "Hundred.sdwt", "Hundredsdwt", "SDWT_100Wgh_g", "X100SDWT")))
-		pce <- as.numeric(pick(r, c("Plant.count.at.emergence", "PCE")))
-		pch <- as.numeric(pick(r, c("Plant.count.at.harvest", "PCH", "PLSTD_Count_PlntPlot", "PLSD")))
+		# pick_variable() is used for columns that are absent from, or spelled differently in, some of the files
+		plot <- trimws(carobiner::pick_variable(r, "Plot"))
+		repn <- as.numeric(r$Rep)
+		entry <- trimws(r$Entry)
+		flow <- as.numeric(r$Date.of.Flowering)
+		mat <- as.numeric(r$Date.of.Maturity)
+		ht <- as.numeric(carobiner::pick_variable(r, "Plant.height"))
+		yd <- as.numeric(r$Yield.in.Kg.per.Ha)
+		gplot <- as.numeric(carobiner::pick_variable(r, "Yldg"))
+		hsw <- as.numeric(r$Hundred.seed.weight)
+		pch <- as.numeric(carobiner::pick_variable(r, "PCH"))
 		area <- rep(NA_real_, n)
 		if (any(!is.na(gplot)) && any(!is.na(yd))) {
 			# kg/ha = (g/plot / 1000) * (10000 / m2) so m2 = g/plot * 10 / kg/ha
@@ -109,8 +103,7 @@ notes <- "
 				area[] <- stats::median(a, na.rm = TRUE)
 			}
 		}
-		stand <- ifelse(!is.na(pce), pce, pch)
-		dens <- ifelse(!is.na(stand) & !is.na(area), stand * 10000 / area, NA_real_)
+		dens <- ifelse(!is.na(pch) & !is.na(area), pch * 10000 / area, NA_real_)
 		pid <- ifelse(!is.na(plot) & nzchar(plot), paste(key, plot, sep = "-"), paste(key, repn, entry, seq_len(n), sep = "-"))
 		if (anyDuplicated(pid)) pid <- paste(pid, seq_len(n), sep = "-")
 		chk <- entry %in% c("19", "20") | grepl("\\(C\\)|\\(Ch\\)|\\(LC\\)|check", variety, ignore.case = TRUE)
@@ -149,7 +142,7 @@ notes <- "
 		adm2 = c("Bijapur", "Indore", "Coimbatore", "Dharwad", "Jaipur", "Hisar", "Medak", "Junagadh", "Nadia", "Guntur", "Ludhiana", "Khammam", "Kurnool", "West", "Ahmadnagar", "Samba", "Sehore"),
 		longitude = c(75.7449, 75.89, 76.9318, 74.984, 75.793, 75.7057, 78.275, 70.4491, 88.426, 80.435, 75.8075, 80.367, 78.478, 77.1611, 74.6476, 75.1107, 77.0648),
 		latitude = c(16.7662, 22.71, 11.0156, 15.489, 26.8424, 29.1504, 17.511, 21.5072, 22.989, 16.363, 30.9027, 16.917, 15.465, 28.6261, 19.3479, 32.5539, 23.1878),
-		geo_from_source = c(FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE),
+		geo_from_source = FALSE,
 		geo_uncertainty = c(1000, 5000, 1000, 5000, 1000, 1000, 5000, 1000, 5000, 5000, 1000, 5000, 5000, 1000, 1000, 1000, 1000),
 		geo_source = c("doi:10.21421/D2/YKHI55", "research station gazetteer", "doi:10.21421/D2/YKHI55", "research station gazetteer", "doi:10.21421/D2/YKHI55", "doi:10.21421/D2/YKHI55", "research station gazetteer", "doi:10.21421/D2/YKHI55", "research station gazetteer", "research station gazetteer", "doi:10.21421/D2/YKHI55", "research station gazetteer", "research station gazetteer", "doi:10.21421/D2/YKHI55", "doi:10.21421/D2/YKHI55", "doi:10.21421/D2/ZDFKBG", "doi:10.21421/D2/YKHI55")
 	)

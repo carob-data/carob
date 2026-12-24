@@ -14,7 +14,6 @@ This database includes the research work carried out on development of medium du
 "
 
 issues <- "
-	Trial name says disease-resistant but workbook has no disease scores; moved from pest_disease.
 	Rep 1 Total plants = Final plant stand + 8; Rep 2 totals equal Final plant stand.
 	irrigated not stated; left NA.
 "

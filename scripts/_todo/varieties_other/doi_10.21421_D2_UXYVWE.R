@@ -14,7 +14,6 @@ This dataset contains phenotypic evaluation data of medium duration disease resi
 "
 
 issues <- "
-	Title says disease resistant but workbook has no disease scores; moved from pest_disease.
 	Seeds per pod plot 110 (ICPH 3496, rep 1) is 0.6 vs 3.4-4.2 elsewhere; left as recorded.
 	irrigated not stated; left NA.
 "

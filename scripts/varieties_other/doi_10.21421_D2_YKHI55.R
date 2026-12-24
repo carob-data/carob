@@ -1,9 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NEW VARIABLES
-# score_label: original disease or insect score column label.
-
 carob_script <- function(path) {
 
 "Phenotypic evaluation data of International Chickpea varietal trial (ICVT) - Kabuli large seeded for year 2014-15
@@ -12,6 +9,12 @@ This dataset contain the phenotypic data on chickpea-kabuli large seeded improve
 "
 
 issues <- "
+	The source does not say which disease the 'Disease score' (D1, D2) refers to; disease is NA for these.
+	The source does not name the insect(s) of the insect damage score; pest_species is 'insect'.
+	Nandyal insect damage has decimal values from 1.6 to 6.9, so it is not a 1-8 score (perhaps % damage); severity_scale is NA.
+	Mohanpur and Sabour disease scores (3, 5, 7, 9) do not fit the 1-8 scale in the metadata; severity_scale '1-9' is inferred from the values.
+	Sabour has two disease scores per plot; the source does not explain how they differ. They could be two dates or two diseases. order is the number of the score.
+	Pantnagar insect damage scores of 0 and 9 do not fit the 1-8 scale in the metadata; severity_scale '0-9' is inferred from the values.
 	The Nandyal map marker in the description (80.4347, 16.3613) is at Lam, Guntur, about 230 km from Nandyal; not used. Confirm the trial location.
 	Ranchi file has only replication 3; replications 1 and 2 are absent.
 	Durgapura later plots have yield but missing phenology, height, and seed weight.
@@ -42,8 +45,8 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield;flowering_days;maturity_days;plant_height;plant_density;seed_weight;harvest_index",
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Robert Hijmans",
+		carob_date = "2026-12-24",
 		carob_LLM = "GPT-6 Luna",
 		carob_completion = 80,
 		carob_effort = 0
@@ -51,12 +54,6 @@ notes <- "
 
 
 
-	# Return the first matching column, or NA if the sheet lacks it
-	pick <- function(r, choices) {
-		hit <- intersect(choices, names(r))
-		if (!length(hit)) return(rep(NA_character_, nrow(r)))
-		as.character(r[[hit[1]]])
-	}
 	map_sheet <- function(f, year, vtype) {
 		key <- basename(f)
 		key <- sub("^ICVT-Kabuli ", "", key)
@@ -66,26 +63,27 @@ notes <- "
 		sheet <- if (basename(f) == "ICVT-Kabuli Durgapura 2014-15.xlsx") "Sheet1" else "Final"
 		r <- carobiner::read.excel(f, sheet = sheet, fix_names = TRUE, na = "NA", col_types = "text")
 
-		variety <- trimws(pick(r, c("Entry.name", "Entry.Name", "Germplasm")))
+		variety <- trimws(r$Entry.name)
 		keep <- !is.na(variety) & nzchar(variety) & !grepl("^Note:", variety)
 		# Kalyani footer note sits in the flowering column
-		fl_raw <- pick(r, c("Days.to.50.percent.flowering", "Days.to.50.perecent.flowering", "Date.of.Flowering", "DFTFL_Count_day", "DF"))
+		fl_raw <- carobiner::pick_variable(r, c("Days.to.50.percent.flowering", "Days.to.50.perecent.flowering"))
 		keep <- keep & (is.na(fl_raw) | !grepl("^Note:", fl_raw))
 		r <- r[keep, , drop = FALSE]
 		variety <- variety[keep]
 		n <- nrow(r)
-		plot <- trimws(pick(r, c("Plot", "Plot.no", "Plot.No", "PLOT")))
-		repn <- as.numeric(pick(r, c("Rep", "Replication.number", "Replication.Number", "Replicatio.number", "Replicaion.number")))
-		entry <- trimws(pick(r, c("Entry", "Entry.no", "Entry.No", "Entry.number")))
-		flow <- as.numeric(pick(r, c("Days.to.50.percent.flowering", "Days.to.50.perecent.flowering", "Date.of.Flowering", "DFTFL_Count_day", "DF")))
-		mat <- as.numeric(pick(r, c("Days.to.maturity", "Days.to.maturirty", "Date.of.Maturity", "TimMat_Count_day", "DM")))
-		ht <- as.numeric(pick(r, c("Plant.height", "PLHT", "HT1", "PLHGT_Av_cm")))
-		yd <- as.numeric(pick(r, c("Seed.yield", "Yield.in.Kg.per.Ha", "Ylkgha", "SY_Comp_kgha")))
-		gplot <- as.numeric(pick(r, c("Seed.yield.per.plot", "Yldg", "yldg", "Yidg")))
-		hsw <- as.numeric(pick(r, c("Hundred.seed.weight", "Hundred.sdwt", "Hundredsdwt", "SDWT_100Wgh_g", "X100SDWT")))
-		pce <- as.numeric(pick(r, c("Plant.count.at.emergence", "PCE")))
-		pch <- as.numeric(pick(r, c("Plant.count.at.harvest", "PCH", "PLSTD_Count_PlntPlot", "PLSD")))
-		hi <- as.numeric(pick(r, c("Harvest.Index", "HI")))
+		# pick_variable() is used for columns that are absent from, or spelled differently in, some of the files
+		plot <- trimws(carobiner::pick_variable(r, c("Plot.no", "Plot.No")))
+		repn <- as.numeric(carobiner::pick_variable(r, c("Replication.number", "Replication.Number")))
+		entry <- trimws(carobiner::pick_variable(r, c("Entry.no", "Entry.No")))
+		flow <- as.numeric(carobiner::pick_variable(r, c("Days.to.50.percent.flowering", "Days.to.50.perecent.flowering")))
+		mat <- as.numeric(carobiner::pick_variable(r, c("Days.to.maturity", "Days.to.maturirty")))
+		ht <- as.numeric(carobiner::pick_variable(r, "Plant.height"))
+		yd <- as.numeric(r$Seed.yield)
+		gplot <- as.numeric(r$Seed.yield.per.plot)
+		hsw <- as.numeric(r$Hundred.seed.weight)
+		pce <- as.numeric(carobiner::pick_variable(r, "Plant.count.at.emergence"))
+		pch <- as.numeric(carobiner::pick_variable(r, "Plant.count.at.harvest"))
+		hi <- as.numeric(carobiner::pick_variable(r, "Harvest.Index"))
 		# metadata calls some harvest-index columns ratios; values below 1.5 are ratios
 		if (any(!is.na(hi)) && max(hi, na.rm = TRUE) <= 1.5) hi <- hi * 100
 		area <- rep(NA_real_, n)
@@ -133,14 +131,22 @@ notes <- "
 				sc <- as.numeric(r[[cn]])
 				dis <- if (grepl("Ascochyta|AB\\.score", cn)) "ascochyta blight" else NA_character_
 				pest <- grepl("Insect|INS", cn)
+				scale <- "1-8" # from the metadata
+				# 1-9 and 0-9 are inferred from the values, not from the source
+				if (key %in% c("Mohanpur", "Sabour")) scale <- "1-9"
+				if (pest && key == "Pantnagar") scale <- "0-9"
+				# decimals in Nandyal, not a 1-8 score
+				if (pest && key == "Nandyal") scale <- NA_character_
 				data.frame(
 					plot_id = pid,
 					trial_id = key,
-					score_label = cn,
+					# "Disease score 1" and "Disease score 2"
+					order = if (key == "Sabour") as.integer(sub("Disease.score.", "", cn, fixed = TRUE)) else NA_integer_,
 					disease = ifelse(pest, NA_character_, dis),
 					disease_severity = ifelse(pest, NA_character_, as.character(sc)),
 					pest_severity = ifelse(pest, as.character(sc), NA_character_),
-					severity_scale = "1-8"
+					pest_species = ifelse(pest, "insect", NA_character_),
+					severity_scale = scale
 				)
 			})
 			long <- do.call(rbind, parts)

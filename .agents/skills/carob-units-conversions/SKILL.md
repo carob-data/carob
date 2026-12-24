@@ -14,16 +14,17 @@ Comment all non-obvious conversions and assumptions in code, and include URLs fo
 ## Yield & Moisture
 
 - **`yield`**: `kg/ha` fresh weight of `yield_part` (`t/ha * 1000`); compute `production / area` when both are given. Use the yield reported by the authors — do **not** adjust it for plant stand.
+- **Fresh vs. dry weight**: only **oven-dried** weight is dry weight (`dmy_*`, `yield_dry`, 0% moisture). **Air-dried** (or sun-dried) weight still contains moisture and is **fresh weight** (`fwy_*`, `yield_isfresh = TRUE`). This applies to yield, residue, total biomass, and all other plant parts.
 - **Missing yield**: check plant counts to distinguish crop failure (`0`) from unrecorded (`NA`).
-- **`yield_moisture`** (%): check whether the reported yield is adjusted to a standard moisture or is as harvested, and record the moisture of the reported yield. **Air-dried is not 0% moisture.** For a **fresh** yield with a reported dry-matter %, compute `yield_moisture = 100 - DM%` (do not create a separate DM% variable).
+- **`yield_moisture`** (%): check whether the reported yield is adjusted to a standard moisture or is as harvested, and record the moisture of the reported yield. Air-dried is not 0% moisture. For a **fresh** yield with a reported dry-matter %, compute `yield_moisture = 100 - DM%` (do not create a separate DM% variable).
 - **Do not provide `yield_isfresh` if `yield_moisture` is provided.**
 - Only use `yield_isfresh` when `yield_moisture` is unknown (`NA`):
-  - `TRUE` if yield is known to be fresh weight (any moisture `> 0%`)
-  - `FALSE` only if `0%` moisture (dry matter)
+  - `TRUE` if yield is known to be fresh weight (any moisture `> 0%`, including air-dried)
+  - `FALSE` only if `0%` moisture (oven-dried dry matter)
   - `NA` if unknown (when `yield_moisture` is all `NA`, `carobiner` checks require `yield_isfresh`)
 - When yield is already adjusted to a standard moisture (e.g. 12.5% or 15% in maize), drop the raw harvest grain-moisture column into `notes` (`NOT PROCESSED`) — do **not** map it to `yield_moisture`, `storage_moisture`, or a new `grain_moisture` variable.
 - **Gross vs. marketable yield**: if both are reported, `yield` is gross yield and `yield_marketable` is marketable yield; check which is available for each treatment.
-- **Dry-matter yields**: never attach fresh `100 - DM%` to a dry-matter yield. Set `yield_moisture = 0` and omit `yield_isfresh`. Use `dmy_total` / `dmy_residue` / `yield_dry` (or `y_total` / `y_residue` if fresh vs. dry is unstated).
+- **Dry-matter yields** (oven-dried): never attach fresh `100 - DM%` to a dry-matter yield. Set `yield_moisture = 0` and omit `yield_isfresh`. Use `dmy_total` / `dmy_residue` / `yield_dry` (or `y_total` / `y_residue` if fresh vs. dry is unstated).
 - **Equivalent yields (REY, MEY)**: never put price-scaled equivalent yields in `yield` for non-reference crops; use a dedicated column (e.g. `rice_equivalent_yield`).
 
 ## Area & Per-Plot / Per-Plant Weights

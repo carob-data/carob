@@ -1,9 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NEW VARIABLES
-# score_label: original disease or insect score column label.
-
 carob_script <- function(path) {
 
 "Phenotypic evaluation data of International Chickpea Varietal Trials (ICVTs) – Kabuli for Year 2016-17
@@ -12,10 +9,9 @@ This dataset contains the phenotypic data on chickpea - Kabuli improvement at IC
 "
 
 issues <- "
-	seed_weight exceeds 1000 g where 100-seed weight looks swapped with yield; kept.
-	Hisar, Jhansi, Nandyal, Pantnagar, and Sehore yield and seed weight look swapped.
-	Keonjhar yield is 29-42 kg/ha and seed weight is mixed; kept as labeled.
+	Keonjhar yield, after swapping the columns (see notes), is 6.6-240 in the source, too low for kg/ha. It is multiplied by 10, which is an assumption. All values are a whole number times 0.2116, so they appear to be converted from g/plot; that implies plots of 47 m2, or 4.7 m2 with the factor 10. The source does not give the plot area.
 	Kanpur yield includes 0; kept as reported.
+	Sehore varieties rank differently for seed weight than at the other locations; the variety names may be mixed up in that file.
 	Durgapura phenology is present on only 20 of 40 rows.
 "
 
@@ -26,11 +22,10 @@ notes <- "
 	Other coordinates are approximate.
 	The dataset description has no coordinates.
 	Nandyal location estimated: the marker linked for it in the YKHI55 and ZDFKBG descriptions is at Lam, Guntur (80.4347, 16.3613).
+	The yield and 100-seed weight columns are exchanged in the source files of Hisar, Jhansi, Keonjhar, Nandyal, Pantnagar, and Sehore (as labeled, yield is 22-50 kg/ha and 100-seed weight is 308-3500 g, but 6.6-240 g in Keonjhar); they were swapped back.
 	on_farm set FALSE because each file is named for a research station; farmer trials are not identified.
-	Plot area derived from g/plot and kg/ha when both are present and consistent within a location.
-	Plant density uses emergence count when present, otherwise harvest count, and only when plot area is known.
 	MISSING: season, irrigation status, fertilizer rates, yield moisture.
-	NOT PROCESSED: metadata and description documents except for units; entry numbers.
+	NOT PROCESSED: metadata and description documents except for units; entry numbers; plant counts per plot (PLSTD_Count_PlntPlot), because the plot area is not known.
 "
 
 	uri <- "doi:10.21421/D2/TP4EDU"
@@ -46,8 +41,8 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield;flowering_days;maturity_days;plant_height;seed_weight",
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Robert Hijmans",
+		carob_date = "2026-12-24",
 		carob_LLM = "GPT-6 Luna",
 		carob_completion = 80,
 		carob_effort = 0
@@ -55,12 +50,6 @@ notes <- "
 
 
 
-	# Return the first matching column, or NA if the sheet lacks it
-	pick <- function(r, choices) {
-		hit <- intersect(choices, names(r))
-		if (!length(hit)) return(rep(NA_character_, nrow(r)))
-		as.character(r[[hit[1]]])
-	}
 	map_sheet <- function(f, year, vtype) {
 		key <- basename(f)
 		key <- sub("^Data file of ICVT-Kabuli ", "", key)
@@ -73,39 +62,32 @@ notes <- "
 		sheet <- "Data"
 		r <- carobiner::read.excel(f, sheet = sheet, fix_names = TRUE, na = "NA", col_types = "text")
 
-		variety <- trimws(pick(r, c("Entry.name", "Entry.Name", "Germplasm")))
+		variety <- trimws(r$Entry.name)
 		keep <- !is.na(variety) & nzchar(variety) & !grepl("^Note:", variety)
 		# Kalyani footer note sits in the flowering column
-		fl_raw <- pick(r, c("Days.to.50.percent.flowering", "Days.to.50.perecent.flowering", "Date.of.Flowering", "DFTFL_Count_day", "DF"))
+		fl_raw <- carobiner::pick_variable(r, "DFTFL_Count_day")
 		keep <- keep & (is.na(fl_raw) | !grepl("^Note:", fl_raw))
 		r <- r[keep, , drop = FALSE]
 		variety <- variety[keep]
 		n <- nrow(r)
-		plot <- trimws(pick(r, c("Plot", "Plot.no", "Plot.No", "PLOT")))
-		repn <- as.numeric(pick(r, c("Rep", "Replication.number", "Replication.Number", "Replicatio.number", "Replicaion.number")))
-		entry <- trimws(pick(r, c("Entry", "Entry.no", "Entry.No", "Entry.number")))
+		# pick_variable() is used for columns that are absent from, or spelled differently in, some of the files
+		plot <- trimws(r$Plot.no)
+		repn <- as.numeric(r$Replication.number)
+		entry <- trimws(r$Entry.number)
 		# Ludhiana flowering days start with a non-breaking space
-		flow <- as.numeric(gsub("\u00a0", "", pick(r, c("Days.to.50.percent.flowering", "Days.to.50.perecent.flowering", "Date.of.Flowering", "DFTFL_Count_day", "DF"))))
-		mat <- as.numeric(pick(r, c("Days.to.maturity", "Days.to.maturirty", "Date.of.Maturity", "TimMat_Count_day", "DM")))
-		ht <- as.numeric(pick(r, c("Plant.height", "PLHT", "HT1", "PLHGT_Av_cm")))
-		yd <- as.numeric(pick(r, c("Seed.yield", "Yield.in.Kg.per.Ha", "Ylkgha", "SY_Comp_kgha")))
-		gplot <- as.numeric(pick(r, c("Seed.yield.per.plot", "Yldg", "yldg", "Yidg")))
-		hsw <- as.numeric(pick(r, c("Hundred.seed.weight", "Hundred.sdwt", "Hundredsdwt", "SDWT_100Wgh_g", "X100SDWT")))
-		pce <- as.numeric(pick(r, c("Plant.count.at.emergence", "PCE")))
-		pch <- as.numeric(pick(r, c("Plant.count.at.harvest", "PCH", "PLSTD_Count_PlntPlot", "PLSD")))
-		hi <- as.numeric(pick(r, c("Harvest.Index", "HI")))
-		# metadata calls some harvest-index columns ratios; values below 1.5 are ratios
-		if (any(!is.na(hi)) && max(hi, na.rm = TRUE) <= 1.5) hi <- hi * 100
-		area <- rep(NA_real_, n)
-		if (any(!is.na(gplot)) && any(!is.na(yd))) {
-			# kg/ha = (g/plot / 1000) * (10000 / m2) so m2 = g/plot * 10 / kg/ha
-			a <- ifelse(!is.na(gplot) & !is.na(yd) & yd > 0, gplot * 10 / yd, NA_real_)
-			if (sum(!is.na(a)) > 2 && stats::sd(a, na.rm = TRUE) / mean(a, na.rm = TRUE) < 0.05) {
-				area[] <- stats::median(a, na.rm = TRUE)
-			}
+		flow <- as.numeric(gsub("\u00a0", "", carobiner::pick_variable(r, "DFTFL_Count_day")))
+		mat <- as.numeric(carobiner::pick_variable(r, "TimMat_Count_day"))
+		ht <- as.numeric(carobiner::pick_variable(r, "PLHGT_Av_cm"))
+		yd <- as.numeric(r$SY_Comp_kgha)
+		hsw <- as.numeric(carobiner::pick_variable(r, "SDWT_100Wgh_g"))
+		# yield and 100-seed weight are exchanged in these files
+		if (key %in% c("Hisar", "Jhansi", "Keonjhar", "Nandyal", "Pantnagar", "Sehore")) {
+			yd <- as.numeric(r$SDWT_100Wgh_g)
+			hsw <- as.numeric(r$SY_Comp_kgha)
 		}
-		stand <- ifelse(!is.na(pce), pce, pch)
-		dens <- ifelse(!is.na(stand) & !is.na(area), stand * 10000 / area, NA_real_)
+		# Assumption: Keonjhar yields are 10 times too low. They are whole numbers (g/plot?) x 0.2116,
+		# which implies 47 m2 plots; with a factor 10 it is 4.7 m2. Plot area is not in the source.
+		if (key == "Keonjhar") yd <- yd * 10
 		pid <- ifelse(!is.na(plot) & nzchar(plot), paste(key, plot, sep = "-"), paste(key, repn, entry, seq_len(n), sep = "-"))
 		if (anyDuplicated(pid)) pid <- paste(pid, seq_len(n), sep = "-")
 		chk <- grepl("\\(C\\)|\\(Ch\\)|\\(LC\\)|check", variety, ignore.case = TRUE)
@@ -122,12 +104,9 @@ notes <- "
 			flowering_days = flow,
 			maturity_days = mat,
 			plant_height = ht,
-			plant_density = dens,
 			seed_weight = hsw * 10, # source is 100-seed weight in g; Carob uses g/1000 seeds.
-			harvest_index = hi,
 			yield = yd,
 			yield_part = "seed",
-			plot_area = area,
 			planting_date = year,
 			harvest_date = as.character(as.integer(year) + 1),
 			trial_id = key,
@@ -149,7 +128,7 @@ notes <- "
 		adm2 = c("Adilabad", "Jalna", "Bijapur", "Dharwad", "Muzaffarpur", "Jaipur", "Gulbarga", "Hisar", "Medak", "Indore", "Jhansi", "Junagadh", "Kanpur Nagar", "Kendujhar", "Ludhiana", "Kurnool", "West", "Udham Singh Nagar", "Ahmadnagar", "Sehore"),
 		longitude = c(78.53, 75.705, 75.7449, 74.984, 85.6, 75.793, 76.8729, 75.7057, 78.275, 75.89, 78.57, 70.4491, 80.307, 85.576, 75.8075, 78.478, 77.1611, 79.4881, 74.6476, 77.0648),
 		latitude = c(19.66, 19.869, 16.7662, 15.489, 25.98, 26.8424, 17.3114, 29.1504, 17.511, 22.71, 25.45, 21.5072, 26.491, 21.632, 30.9027, 15.465, 28.6261, 29.0231, 19.3479, 23.1878),
-		geo_from_source = c(FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE),
+		geo_from_source = FALSE,
 		geo_uncertainty = c(5000, 5000, 1000, 5000, 5000, 1000, 1000, 1000, 5000, 5000, 5000, 1000, 5000, 5000, 1000, 5000, 1000, 1000, 1000, 1000),
 		geo_source = c(NA, NA, "doi:10.21421/D2/YKHI55", NA, NA, "doi:10.21421/D2/YKHI55", "doi:10.21421/D2/ZDFKBG", "doi:10.21421/D2/YKHI55", NA, NA, NA, "doi:10.21421/D2/YKHI55", NA, NA, "doi:10.21421/D2/YKHI55", NA, "doi:10.21421/D2/YKHI55", "doi:10.21421/D2/YKHI55", "doi:10.21421/D2/YKHI55", "doi:10.21421/D2/YKHI55")
 	)

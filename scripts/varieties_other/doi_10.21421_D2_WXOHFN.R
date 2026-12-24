@@ -51,7 +51,7 @@ notes <- "
 	Entries 19 and 20 are the checks in every file; marked in variety_traits.
 	Sehore 100-seed weight not used: it equals 4.167 x yield in all rows.
 	Plot area derived from g/plot and kg/ha when both are present and consistent within a location.
-	Plant density uses emergence count when present, otherwise harvest count, and only when plot area is known.
+	Plant density uses the harvest count, and only when plot area is known.
 	MISSING: irrigation, fertilizer, and yield moisture.
 	NOT PROCESSED: entry numbers.
 "
@@ -77,12 +77,6 @@ notes <- "
 
 	files <- ff[grepl('\\.xlsx$', basename(ff))]
 
-	# Return the first matching column, or NA if the sheet lacks it
-	pick <- function(r, choices) {
-		hit <- intersect(choices, names(r))
-		if (!length(hit)) return(rep(NA_character_, nrow(r)))
-		as.character(r[[hit[1]]])
-	}
 
 	map_sheet <- function(f) {
 		filename <- basename(f)
@@ -93,25 +87,25 @@ notes <- "
 		if (key == "ICRISAT") key <- "Patancheru"
 		sheet <- if (key %in% c("Bijapur", "Indore")) "Corrected" else "Final"
 		r <- carobiner::read.excel(f, sheet = sheet, fix_names = TRUE, na = "NA", col_types = "text")
-		variety <- trimws(pick(r, c("Entry.name", "Entry.Name", "Germplasm")))
+		variety <- trimws(carobiner::pick_variable(r, c("Entry.Name", "Germplasm")))
 		keep <- !is.na(variety) & nzchar(variety) & !grepl("^Note:", variety)
 		# Kalyani footer note sits in the flowering column
-		fl_raw <- pick(r, c("Days.to.50.percent.flowering", "Days.to.50.perecent.flowering", "Date.of.Flowering", "DFTFL_Count_day", "DF"))
+		fl_raw <- r$Date.of.Flowering
 		keep <- keep & (is.na(fl_raw) | !grepl("^Note:", fl_raw))
 		r <- r[keep, , drop = FALSE]
 		variety <- variety[keep]
 		n <- nrow(r)
-		plot <- trimws(pick(r, c("Plot", "Plot.no", "Plot.No", "PLOT")))
-		repn <- as.numeric(pick(r, c("Rep", "Replication.number", "Replication.Number", "Replicatio.number", "Replicaion.number")))
-		entry <- trimws(pick(r, c("Entry", "Entry.no", "Entry.No", "Entry.number")))
-		flow <- as.numeric(pick(r, c("Days.to.50.percent.flowering", "Days.to.50.perecent.flowering", "Date.of.Flowering", "DFTFL_Count_day", "DF")))
-		mat <- as.numeric(pick(r, c("Days.to.maturity", "Days.to.maturirty", "Date.of.Maturity", "TimMat_Count_day", "DM")))
-		ht <- as.numeric(pick(r, c("Plant.height", "PLHT", "HT1", "PLHGT_Av_cm")))
-		yd <- as.numeric(pick(r, c("Seed.yield", "Yield.in.Kg.per.Ha", "Ylkgha", "SY_Comp_kgha")))
-		gplot <- as.numeric(pick(r, c("Seed.yield.per.plot", "Yldg", "yldg", "Yidg")))
-		hsw <- as.numeric(pick(r, c("Hundred.seed.weight", "Hundred.sdwt", "Hundredsdwt", "SDWT_100Wgh_g", "X100SDWT")))
-		pce <- as.numeric(pick(r, c("Plant.count.at.emergence", "PCE")))
-		pch <- as.numeric(pick(r, c("Plant.count.at.harvest", "PCH", "PLSTD_Count_PlntPlot", "PLSD")))
+		# pick_variable() is used for columns that are absent from, or spelled differently in, some of the files
+		plot <- trimws(carobiner::pick_variable(r, "Plot"))
+		repn <- as.numeric(r$Rep)
+		entry <- trimws(r$Entry)
+		flow <- as.numeric(r$Date.of.Flowering)
+		mat <- as.numeric(r$Date.of.Maturity)
+		ht <- as.numeric(carobiner::pick_variable(r, c("Plant.height", "HT1")))
+		yd <- as.numeric(r$Yield.in.Kg.per.Ha)
+		gplot <- as.numeric(carobiner::pick_variable(r, c("Yldg", "yldg", "Yidg")))
+		hsw <- as.numeric(carobiner::pick_variable(r, c("Hundred.seed.weight", "Hundred.sdwt")))
+		pch <- as.numeric(carobiner::pick_variable(r, "PCH"))
 		area <- rep(NA_real_, n)
 		if (any(!is.na(gplot)) && any(!is.na(yd))) {
 			# kg/ha = (g/plot / 1000) * (10000 / m2) so m2 = g/plot * 10 / kg/ha
@@ -120,8 +114,7 @@ notes <- "
 				area[] <- stats::median(a, na.rm = TRUE)
 			}
 		}
-		stand <- ifelse(!is.na(pce), pce, pch)
-		dens <- ifelse(!is.na(stand) & !is.na(area), stand * 10000 / area, NA_real_)
+		dens <- ifelse(!is.na(pch) & !is.na(area), pch * 10000 / area, NA_real_)
 		pid <- ifelse(!is.na(plot) & nzchar(plot), paste(key, plot, sep = "-"), paste(key, repn, entry, seq_len(n), sep = "-"))
 		if (anyDuplicated(pid)) pid <- paste(pid, seq_len(n), sep = "-")
 		# entries 19 and 20 are the checks in all 24 files (many names are marked Ch, LC or Check)
@@ -163,7 +156,7 @@ notes <- "
 		adm2 = c("Banswara", "Bijapur", "Coimbatore", "Dharwad", "Jaipur", "Hisar", "Medak", "Indore", "Junagadh", "Nadia", "Kanpur Nagar", "Kota", "Guntur", "Ludhiana", "Kurnool", "West", "Udham Singh Nagar", "Ahmadnagar", "Raipur", "Ranchi", "Bhagalpur", "Samba", "Sehore", "Nagaon"),
 		longitude = c(74.38, 75.7449, 76.9318, 74.984, 75.793, 75.7057, 78.275, 75.89, 70.4491, 88.426, 80.307, 75.941, 80.435, 75.8075, 78.478, 77.1611, 79.4881, 74.6476, 81.712, 85.3156, 87.0479, 75.1107, 77.0648, 92.641),
 		latitude = c(23.511, 16.7662, 11.0156, 15.489, 26.8424, 29.1504, 17.511, 22.71, 21.5072, 22.989, 26.491, 25.133, 16.363, 30.9027, 15.465, 28.6261, 29.0231, 19.3479, 21.232, 23.4425, 25.2372, 32.5539, 23.1878, 26.364),
-		geo_from_source = c(FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE),
+		geo_from_source = FALSE,
 		geo_uncertainty = c(5000, 1000, 1000, 5000, 1000, 1000, 5000, 5000, 1000, 5000, 5000, 5000, 5000, 1000, 5000, 1000, 1000, 1000, 5000, 1000, 1000, 1000, 1000, 5000),
 		geo_source = c("research station gazetteer", "doi:10.21421/D2/YKHI55", "doi:10.21421/D2/YKHI55", "research station gazetteer", "doi:10.21421/D2/YKHI55", "doi:10.21421/D2/YKHI55", "research station gazetteer", "research station gazetteer", "doi:10.21421/D2/YKHI55", "research station gazetteer", "research station gazetteer", "research station gazetteer", "research station gazetteer", "doi:10.21421/D2/YKHI55", "research station gazetteer", "doi:10.21421/D2/YKHI55", "doi:10.21421/D2/YKHI55", "doi:10.21421/D2/YKHI55", "research station gazetteer", "doi:10.21421/D2/YKHI55", "doi:10.21421/D2/YKHI55", "doi:10.21421/D2/ZDFKBG", "doi:10.21421/D2/YKHI55", "research station gazetteer")
 	)
