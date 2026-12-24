@@ -17,16 +17,16 @@ carob_script <- NULL; source("scripts/<group>/<dataset_id>.R")
 carob_script(path = "<root>/carob/carob")
 ```
 
-## 2. Resolve `write_files()` Messages & R Warnings
+## 2. Review `write_files()` Messages & R Warnings
 
-Inspect every message from `carobiner::write_files()` — many are false positives that should be accepted, while others expose real errors:
+Review each message from `carobiner::write_files()`: fix real errors, and explain the rest (many are false positives):
 
-- **`missing variables`**: add a real value if available; otherwise omit the column and note it in `notes` (never add empty `NA`/`""` placeholder columns).
+- **`missing variables`**: add a real value if available; otherwise omit the column and note it in `notes` (never add empty `NA`/`""` placeholder columns). A message about `carob_contributor` is expected until the human fills it in.
 - **`unknown variables`**: map to terminag if a term exists (see `carob-vocabulary`), or keep meaningful new variables with plain descriptive names (no trailing `_`) and document them in the `## NEW VARIABLES` comment block.
 - **`out of bounds`**: fix unit or calculation errors; **never set real outliers to `NA`** — keep them and, when many values are out of bounds, check *why* (few plots, median outside terminag limit, or treatment-driven) and state it in one short `issues` line.
 - **`bad datatype` / `empty` / `untrimmed`**: coerce explicitly and clean with `trimws()`.
 - **`NA detected`**: investigate and fix; never drop rows merely to silence it.
-- **`invalid terms`**: fix spelling/case variants; keep meaningful missing vocabulary values and list them in `## NEW VALUES` (do not replace with `"none"`/`"unknown"`). Join multiple values with `"; "` even if `multiple_allowed = "no"`. Use `"unknown"`, `"none"`, `"mixture"` only literally.
+- **`invalid terms`**: fix spelling/case variants; keep meaningful missing vocabulary values and list them in `## NEW VALUES` (do not replace with `"none"`/`"unknown"`). Join multiple values with `";"` even if `multiple_allowed = "no"`. Use `"unknown"`, `"none"`, `"mixture"` only literally.
 - **Zero R warnings (especially `NAs introduced by coercion`)**: fix missing-value markers via `na.strings` / `na` at read time, or repair dirty strings (month names, embedded units, mixed units) before coercing. Never use `suppressWarnings()`, `suppressMessages()`, `options(warn=-1)`, `try()` swallowing, or numeric-only regex filters (`grepl("^[0-9.]+$", x)`) to hide warnings. Every remaining warning must be unavoidable and explained in `#` and `issues`.
 
 ## 3. `issues`, `notes`, and Header Comment Blocks
@@ -83,7 +83,7 @@ First, re-inspect the raw files with fresh eyes as if you had not read the paper
 Then verify before handing off:
 - No assumed `irrigated`, `on_farm`, or `season` ("implied" is not "stated").
 - Paper-only constants are restricted to the exact rows reported.
-- `treatment_vars`, `response_vars`, and `## NEW VARIABLES` match the exact column names in `d`, and every computed column actually lands in `d`.
+- `treatment_vars`, `response_vars`, and `## NEW VARIABLES` match the exact column names in `d` (`treatment_vars = "none"` for surveys and `soil_samples`), and every computed column actually lands in `d`.
 - Integrity checks passed: key match and row counts after merges, `setdiff()` after lookups/recodes, `anyDuplicated()` on `plot_id` and `long` keys.
 
 ## 5. Post-Test Touch (`build_carob.bat`)

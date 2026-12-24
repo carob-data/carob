@@ -13,9 +13,10 @@ Surveys are observational studies with no experimental treatments — including 
 
 ## Core Metadata & Housekeeping
 
-- Set `data_type = "survey"` and `is_survey = TRUE` (`treatment_vars = "none"` or `NA`).
+- Set `data_type = "survey"`, `is_survey = TRUE`, and `treatment_vars = "none"`.
 - Crop, yield, and management requirements are relaxed relative to experiments.
-- Always assign unique `hhid` per household and unique `trial_id` per row (or location × season where appropriate).
+- **`hhid`**: if the survey has households, assign a unique `hhid` per household. Not all surveys do (e.g. field, weed, or soil surveys); never invent households. A `missing variables` message about `hhid` is then expected.
+- **`trial_id`** depends on the survey: choose the unit that fits how the data were collected (e.g. household, field or site, location × season, or row), and explain the choice in a `#` comment. `carobiner` does not require it for surveys.
 - **Verify `hhid` uniqueness** with `anyDuplicated(hhid)` even when a column is documented as a unique ID (raw survey exports occasionally assign the same ID to two distinct households; disambiguate with `make.unique()` and document in `notes`).
 
 ## Merging Multi-Module & Parcel + Household Tables
@@ -32,4 +33,4 @@ Surveys are observational studies with no experimental treatments — including 
 - **Inspect ODK / CSPro / questionnaire workbooks** (`survey`, `choices`, `external_choices`, and `hint` columns) before assuming numeric admin, crop, or unit codes are unlabelled.
 - **Completed vs. expected harvests**: check whether a survey distinguishes finished harvest (`yield`) from uncompleted/expected harvest estimates (`expected_yield` — often revealed by a "finished harvesting?" flag or ODK `hint`).
 - **`"Other (specify)"` placeholders**: substitute companion free-text columns (`*_other`, `*o`, `*_alt`) before populating `location`, `variety`, or multi-select fields, and strip literal `"Other (specify)"` tokens.
-- **Unstandardizable columns**: if a survey column lacks units in the codebook (e.g. seed quantity or plot area with unstated unit) and cannot be inferred reliably, omit it from `d` and list it under `NOT PROCESSED` in `notes` — never keep it under `## NEW VARIABLES`.
+- **Unstandardizable columns**: if a survey column lacks units in the codebook (e.g. seed quantity or plot area with unstated unit), keep it using the most reasonable unit given the values, and comment the assumed unit (add a line to `issues` if it remains uncertain). Only if the values do not make sense given the unit provided, or given any reasonable guess for the unit, omit it from `d` and list it under `NOT PROCESSED` in `notes` — never keep it under `## NEW VARIABLES`.
