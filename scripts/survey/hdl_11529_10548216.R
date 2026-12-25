@@ -15,14 +15,17 @@ issues <- "
 	322: 936, 337: 375, 346: 568, 348: 625, 351: 292, 354: 73, 361: 1875, 379: 3458, 380: 375, 381: 375, 382: 54167.
 	The yield column says \"moisture adjusted\" to 12.5%, but the formula is only fresh weight * air-dry / fresh sample weight.
 	There is no moisture correction, and the grain moisture is not given; yield_moisture is therefore not set.
-	The weights may be of cobs and not of grain: the codebook says grain, the protocol says cobs.
-	The related dataset hdl:11529/10548215 multiplies by 0.81 to get grain. If these are cobs, yields are about 20% too high.
+	The weights are taken to be of cobs, so the yield in the raw data was multiplied by 0.81. This is inferred, not stated.
+	The protocol has \"weight of remaining cobs\", but the codebook and the column names have \"grain\".
+	The 0.81 (grain / cob weight) is from the yield formula of the related survey hdl:11529/10548215.
+	That formula is the same but for the 0.81. The codebook there also has \"grain\" for columns that are named \"cobs\".
 	Organic amounts in local units (basket, kesha, kimba, kirchat, madaberiya, medebara, joniya) were not used.
 	Organic amounts of more than 50 t/ha were set to NA.
 	Zones are only listed in the metadata, not by record; adm1 and adm2 are missing.
 "
 
 notes <- "
+	CSA is the Central Statistical Authority. The xls and xlsx files have the same data. Paper: Balemi et al. 2019.
 	Fertilizer amounts are now divided by the field area (median 0.15 ha); they were reported as kg/ha.
 	Organic amounts in kg, kuntal (quintal, 100 kg) and sacks of 50 or 100 kg were converted to kg/ha.
 	The yields in the paper are the fresh weights (not dried or shelled) of these data. One quadrat of 16 m2 per field.
@@ -80,7 +83,9 @@ notes <- "
 		plant_density = r$`Number of crop stands /16m2` * 625,
 		cob_density = r$`Number of cobs/16m2` * 625,
 		yield_part = "grain",
-		yield = r$`Moisture adjusted grain  yield (kg /ha)`,
+		# inferred to be cob weight; 0.81 is the shelling factor used in hdl:11529/10548215, see issues
+		yield = r$`Moisture adjusted grain  yield (kg /ha)` * 0.81,
+		fwy_cobs = (r$`Field weight of remaining grain (kg/16m2)` + r$`Field weight of sub-sample grain`) * 625,
 		yield_isfresh = TRUE,
 		depth_top = 0,
 		depth_bottom = 20,
@@ -115,10 +120,9 @@ notes <- "
 	v[grepl("^Unk|^Local", v)] <- NA
 	d$variety <- v
 
-	## taking out the crazy high ones for which there is no response 
-	## plot(d$fertilizer_amount, d$yield, xlim=c(0,2000))
+	## taking out the impossible ones. Others are still very high.
 	# (round, because 22 kg on 0.022 ha is 1000)
-	d$fertilizer_amount[round(d$fertilizer_amount, 3) > 750] <- NA
+	d$fertilizer_amount[round(d$fertilizer_amount, 3) > 1000] <- NA
 	d$fertilizer_amount[!d$fertilizer_used] <- 0
 	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- ifelse(d$fertilizer_used, NA, 0)
 

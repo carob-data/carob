@@ -26,7 +26,8 @@ notes <- "
 	Areas are in acres; converted to ha.
 	Data were collected from May to August 2017; the planting (May 2016) and harvest (December 2016) dates were wrong.
 	738 records without a grain yield were removed; most have no crop cut.
-	Stover is in hdl:11529/10548237, pigeon pea in hdl:11529/10548236 and soil data in hdl:11529/10548153 (same hhid).
+	Stover is in hdl:11529/10548237 and pigeon pea in hdl:11529/10548236; hhid and rep are the key to merge with these.
+	hhid is the key for the soil data in hdl:11529/10548153: all 343 farms have soil data, but 13 are more than 1 km away.
 	NOT PROCESSED: comments by the enumerators (soil depth, no fertilizer used, armyworm, striga) on some farms.
 	MISSING: planting date, variety, fertilizer.
 "
@@ -38,6 +39,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=1,
 		project = "TAMASA",
 		publication = NA,
+		related_to = "soil:hdl_11529_10548153;survey:hdl_11529_10548237;survey:hdl_11529_10548236",
 		data_organization = "CIMMYT",
 		carob_contributor = "Eduardo Garcia Bendito",
 		carob_date = "2021-09-17",

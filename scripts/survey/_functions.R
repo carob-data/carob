@@ -19,7 +19,7 @@ do_LCAS <- function(r) {
 		dat <- rep(as.Date(NA), length(x))
 		i <- !is.na(x) & grepl("-", x)
 		j <- !is.na(x) & !grepl("-", x)
-		if (any(j)) dat[j] <- as.Date("1899-12-31") + as.numeric(x[j])
+		if (any(j)) dat[j] <- as.Date("1899-12-30") + as.numeric(x[j])
 		if (any(i)) dat[i] <- as.Date(x[i], "%d-%m-%Y")
 		as.character(dat)
 	}
@@ -59,7 +59,9 @@ do_LCAS <- function(r) {
 
 	d$country[is.na(d$country) | d$country == "8" | d$country == ""] <- "India"
 	if (!is.null(r$O.largestPlotGPS.Accuracy)) {
-		d$geo_uncertainty <- as.numeric(r$O.largestPlotGPS.Accuracy)
+		# the coordinates were published with two or three decimals; two decimals is up to 1500 m
+		dec2 <- !is.na(d$latitude) & (abs(d$latitude * 100 - round(d$latitude * 100)) < 1e-6)
+		d$geo_uncertainty <- pmax(as.numeric(r$O.largestPlotGPS.Accuracy), ifelse(dec2, 1500, 150))
 	}
 	if (!is.null(r$A.q111_fGender)) d$sex <- tolower(as.character(r$A.q111_fGender))
 	if (!is.null(r$A.q112_fEdu)) {
@@ -71,6 +73,13 @@ do_LCAS <- function(r) {
 	if (!is.null(r$C.q303_cultLand)) {
 		d$cropland <- 0.404686 * as.numeric(r$C.q303_cultLand) / as.numeric(r$C.q302_acreConv)
 	}
+	d$cropland_used <- 0.404686 * as.numeric(r$C.q304_cropCultLand) / as.numeric(r$C.q302_acreConv)
+	d$land_tenure <- carobiner::replace_values(tolower(as.character(r$C.q307_largestPlotType)),
+		"farmedcontract", "contract", FALSE)
+	d$social_category <- as.character(r$A.q114_socialCategory)
+	d$hh_farm_workers <- as.numeric(r$M.q702_hhMemAg)
+	d$percentage_sold <- as.numeric(r$M.q703_marketSaleShare)
+	d$farm_income_perc <- as.numeric(r$M.q704_agIncomeShare)
 	if (!is.null(r$M.q708_marketDistance)) d$market_distance <- as.numeric(r$M.q708_marketDistance)
 
 	# Standardize previous_crop
@@ -186,6 +195,12 @@ do_LCAS <- function(r) {
 	dh <- as.numeric(as.Date(harv_date) - as.Date(pdate))
 	harv_date[!is.na(dh) & (dh < 45 | dh > 366)] <- NA
 
+	# (days between the harvest of the previous crop and this crop show the turn-around time)
+	pharv <- as.character(r$D.q406_prevCropHarvest)
+	iso <- grepl("^[0-9]{4}-", pharv)
+	d$previous_harvest_date <- ifelse(iso, pharv, NA)
+	d$previous_harvest_date[!iso] <- fix_date(pharv)[!iso]
+
 	d$planting_date <- pdate
 	if (any(!is.na(tdate))) d$transplanting_date <- tdate
 	d$harvest_date <- harv_date
@@ -217,6 +232,14 @@ do_LCAS <- function(r) {
 			c("river", "canal", "pond", "small reservoir", "groundwater", "groundwater",
 			  "groundwater", "groundwater", "surface water", "unknown"))
 	}
+	pump <- tolower(as.character(r$H.q5406_pumpEnergy))
+	pump[tolower(as.character(r$H.pumpUse)) == "no"] <- NA
+	d$irrigation_lifting <- carobiner::replace_values(pump,
+		c("diesel", "dielsel", "electricity", "bothelectricdiesel"),
+		c("diesel pump", "diesel pump", "electric pump", "diesel pump; electric pump"), FALSE)
+	# from feet to m
+	d$well_depth <- as.numeric(r$H.q5405_tubewellDepthFeet) * 0.3048
+	d$well_depth[which(d$well_depth > 1000)] <- NA # 4000 feet
 
 	# Stresses, pests, weeds, diseases
 	d$flood_stress <- tolower(as.character(r$I.q5504_floodSeverity))
@@ -404,7 +427,17 @@ do_LCAS <- function(r) {
 		})
 
 	d$weeding_times <- as.integer(r$J.manualWeedTimes)
-	d$weeding_done <- !is.na(d$weeding_times) & d$weeding_times > 0L
+	d$weeding_done <- d$weeding_times > 0L
+	# days after sowing, or after transplanting
+	est_date <- as.Date(ifelse(is.na(tdate), pdate, tdate))
+	wd <- sapply(c("J.q5607_1manualWeeding", "J.q5608_2manualWeeding", "J.q5609_3manualWeeding"), function(v) {
+		days <- as.numeric(r[[v]])
+		days[which(days > 150)] <- NA
+		as.character(est_date + days)
+	})
+	d$weeding_dates <- apply(wd, 1, function(v) {
+		if (all(is.na(v))) as.character(NA) else paste(v[!is.na(v)], collapse="; ")
+	})
 
 	# Inorganic fertilizers
 	if (!is.null(r$E.q5104_applyMineralFert)) {
@@ -432,6 +465,77 @@ do_LCAS <- function(r) {
 		H3BO3 = get_fert(r, "Boron")
 	) / plot_ha
 	fert[is.na(fert)] <- 0
+
+	# Number of applications (basal and up to three top dressings) with N or with any fertilizer
+	split_n <- split_any <- rep(0L, n)
+	for (tm_app in c("_basal", "_1td", "_2td", "_3td")) {
+		cn <- grep(paste0(tm_app, "(DAP|NPK|Urea|NPKS|MoP|SSP|TSP|ZnSO4|Gypsum|Boron)$"), names(r), value=TRUE)
+		cnn <- grep("(DAP|NPK|Urea|NPKS)$", cn, value=TRUE)
+		split_n <- split_n + (rowSums(r[, cnn], na.rm=TRUE) > 0)
+		split_any <- split_any + (rowSums(r[, cn], na.rm=TRUE) > 0)
+	}
+	d$N_splits <- as.integer(split_n)
+	d$fertilizer_times <- as.integer(split_any)
+
+	# "Other" fertilizers: free text name and amount. N, P, K, S in %
+	other_grade <- function(x) {
+		x <- tolower(trimws(as.character(x)))
+		out <- matrix(0, nrow=length(x), ncol=4)
+		# Excel changed 10-26-26 to a date
+		x[x == "26-oct"] <- "10-26-26"
+		x <- gsub("^10/26/20[0-9]*", "10-26-26", x)
+		x[x == "10/20/2026"] <- "10-20-26"
+		x[x == "2020"] <- "20-20-0-13"
+		x <- gsub("^gromor 26:26$", "10-26-26", x)
+		x <- gsub("^su[fp]h?[ao]?la$", "15-15-15", x)
+		num <- regmatches(x, gregexpr("[0-9]+", x))
+		for (i in which(lengths(num) >= 2)) {
+			g <- as.numeric(num[[i]])
+			if (any(g[1:2] > 60)) next
+			# incomplete names of common grades
+			if (all(g[1:2] == c(20, 20))) g <- c(20, 20, 0, 13)
+			if (all(g[1:2] == c(10, 26))) g <- c(10, 26, 26)
+			if (all(g[1:2] == c(14, 35))) g <- c(14, 35, 14)
+			g <- c(g, 0, 0)[1:4]
+			out[i, ] <- g / c(1, 2.29, 1.2051, 1)
+		}
+		i <- which(grepl("^am+oni(um|a) sul?ph?[a-z]*$|^am+oni(um|a) ?sul[a-z]*$", x))
+		out[i, ] <- rep(c(21, 0, 0, 24), each=length(i))
+		out[which(grepl("^pota", x) & !grepl("zyme", x)), 3] <- 49.8
+		i <- which(x == "sop")
+		out[i, ] <- rep(c(0, 0, 41.5, 18), each=length(i))
+		out[which(x == "effco dap" | x == "dap"), ] <- rep(c(18, 20.1, 0, 0), each=sum(x %in% c("effco dap", "dap")))
+		out[which(x == "calcium ammonium nitrate"), 1] <- 26
+		# Gromor is a brand of NP and NPK fertilizers; without a grade the content is not known
+		i <- which(rowSums(out) == 0 & grepl("^(gro+mm?[eo]+r[a-z]*|groomer|gomor|gtomor|ammonium|am+oni[ay]a?|npk)$", x))
+		out[i, ] <- NA
+		out
+	}
+	oth <- data.frame(
+		name = c("F.q52111_otherBasalFert", "F.q52321_1tdOtherFert", "F.q52521_2tdOtherFert", "F.q52721_3tdOtherFert"),
+		amount = c("F.q52112_otherBasalFertAmt", "F.q52322_1tdOtherFertAmt", "F.q52522_2tdOtherFertAmt", "F.q52722_3tdOtherFertAmt")
+	)
+	other_type <- function(g) {
+		type <- ifelse(g[, 4] > 0, "NPKS", "NPK")
+		type[which(g[, 1] == 0 & g[, 3] == 49.8)] <- "KCl"
+		type[which(g[, 1] == 0 & g[, 3] == 41.5)] <- "SOP"
+		type[which(g[, 1] == 21 & g[, 2] == 0)] <- "DAS"
+		type[which(g[, 1] == 26 & g[, 2] == 0)] <- "CAN"
+		type[which(g[, 1] == 18 & g[, 2] == 20.1)] <- "DAP"
+		type[is.na(type)] <- "unknown"
+		type[which(rowSums(g) == 0)] <- NA
+		type
+	}
+	oth_npks <- matrix(0, nrow=n, ncol=4)
+	oth_type <- matrix(as.character(NA), nrow=n, ncol=nrow(oth))
+	for (i in seq_len(nrow(oth))) {
+		amt <- as.numeric(r[[oth$amount[i]]]) / plot_ha
+		amt[is.na(amt)] <- 0
+		g <- other_grade(r[[oth$name[i]]])
+		g[amt == 0, ] <- 0
+		oth_npks <- oth_npks + g * amt / 100
+		oth_type[amt > 0, i] <- other_type(g)[amt > 0]
+	}
 
 	# Parse per-row NPK / NPKS grades (N-P2O5-K2O-S) into elemental N, P, K, S (%)
 	parse_grade <- function(g, default_el) {
@@ -469,15 +573,27 @@ do_LCAS <- function(r) {
 	d$P_fertilizer <- (fert$DAP * 20.1 + fert$SSP * 8.74 + fert$TSP * 19.23 + fert$NPK * npk_el[, 2] + fert$NPKS * npks_el[, 2]) / 100
 	d$K_fertilizer <- (fert$KCl * 49.8 + fert$NPK * npk_el[, 3] + fert$NPKS * npks_el[, 3]) / 100
 	d$S_fertilizer <- (fert$SSP * 12 + fert$TSP * 2 + fert$ZnSO4 * 19.9 + fert$gypsum * 19 + fert$NPK * npk_el[, 4] + fert$NPKS * npks_el[, 4]) / 100
+	d$N_fertilizer <- d$N_fertilizer + oth_npks[, 1]
+	d$P_fertilizer <- d$P_fertilizer + oth_npks[, 2]
+	d$K_fertilizer <- d$K_fertilizer + oth_npks[, 3]
+	d$S_fertilizer <- d$S_fertilizer + oth_npks[, 4]
 	d$B_fertilizer <- fert$H3BO3 * 17.48 / 100
 	d$Zn_fertilizer <- fert$ZnSO4 * 40.5 / 100
 	d$Ca_fertilizer <- fert$gypsum * 22 / 100
 	d$gypsum <- fert$gypsum
 
 	fert_names <- colnames(fert)
-	d$fertilizer_type <- apply(fert > 0, 1, function(v) {
-		if (!any(v)) "none" else paste(fert_names[v], collapse="; ")
+	d$fertilizer_type <- sapply(seq_len(n), function(i) {
+		v <- unique(c(fert_names[fert[i, ] > 0], na.omit(oth_type[i, ])))
+		if (length(v) == 0) "none" else paste(v, collapse="; ")
 	})
+
+	# These amounts can only be errors; the products added up to more than 2000 kg/ha
+	i <- rowSums(fert) > 2000
+	d[i, c("N_fertilizer", "P_fertilizer", "K_fertilizer", "S_fertilizer", "B_fertilizer", "Zn_fertilizer", "Ca_fertilizer", "gypsum")] <- NA
+	# more than 300 kg/ha ZnSO4 (25 to 50 is recommended) and 100 kg/ha boric acid
+	d[fert$ZnSO4 > 300, c("Zn_fertilizer", "S_fertilizer")] <- NA
+	d$B_fertilizer[fert$H3BO3 > 100] <- NA
 
 	# Organic matter (FYM)
 	d$OM_used <- tolower(as.character(r$E.q5101_FYM)) == "yes"
@@ -494,12 +610,17 @@ do_LCAS <- function(r) {
 			c("manual", "reaper", "combine harvester"), FALSE)
 	}
 
+	d$threshing_method <- carobiner::replace_values(tolower(as.character(r$L.q604_threshing)), "machine", "mechanized", FALSE)
+
 	# Crop-cut biomass & yield (2 x 2 m2 quadrants, where available e.g. wheat 2018)
 	crop_cut_yield <- NULL
 	if (all(c("B.q201_q1tagb", "B.q204_q2tagb", "B.q207_q3tagb") %in% names(r))) {
 		crop_cut_biomass <- r[, c("B.q201_q1tagb", "B.q204_q2tagb", "B.q207_q3tagb")]
-		d$dmy_total <- 10000 * rowMeans(crop_cut_biomass, na.rm=TRUE) / 4
-		d$dmy_total[is.nan(d$dmy_total)] <- NA
+		# the third quadrant was not harvested; it has zeros
+		crop_cut_biomass[crop_cut_biomass == 0] <- NA
+		# weighed in the field, not oven-dried
+		d$fwy_total <- 10000 * rowMeans(crop_cut_biomass, na.rm=TRUE) / 4
+		d$fwy_total[is.nan(d$fwy_total)] <- NA
 	}
 	if (all(c("B.q202_q1gWeight", "B.q205_q2gWeight", "B.q208_q3gWeight") %in% names(r))) {
 		ccy <- r[, c("B.q202_q1gWeight", "B.q205_q2gWeight", "B.q208_q3gWeight")]
@@ -521,11 +642,19 @@ do_LCAS <- function(r) {
 	if (!is.null(crop_cut_yield) && any(!is.na(crop_cut_yield))) {
 		d$crop_cut <- !is.na(crop_cut_yield)
 		d$yield[d$crop_cut] <- crop_cut_yield[d$crop_cut]
+		d$yield_moisture <- ifelse(d$crop_cut, 14, NA)
 	}
 
 	# Crop selling price (raw is INR per quintal -> INR per kg)
 	d$crop_price <- as.numeric(r$M.q706_cropSP) / 100
 	d$crop_price[!is.na(d$crop_price) & d$crop_price == 0] <- NA
+	# some prices were given per kg instead of per quintal (12 to 25 INR)
+	i <- which(d$crop_price >= 0.12 & d$crop_price <= 0.25)
+	d$crop_price[i] <- d$crop_price[i] * 100
+	# 2 to 250 INR per quintal, and 17352
+	d$crop_price[which(d$crop_price < 5 | d$crop_price > 100)] <- NA
+	# 1200 and 1250 km; all others are at most 70 km
+	d$market_distance[which(d$market_distance > 1000)] <- NA
 	d$currency <- "INR"
 
 	# Ensure no stray whitespace or empty strings in any character column

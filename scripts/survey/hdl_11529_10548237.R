@@ -28,7 +28,8 @@ notes <- "
 	12 quadrats of 4 farms without coordinates were dropped before; they are now kept.
 	Areas are in acres; converted to ha, and to field_size and not farmland.
 	The moisture in the raw data is of the fresh stover sample; removed from yield_moisture as there is no grain yield.
-	Maize grain yield is in hdl:11529/10548242, and pigeon pea biomass in hdl:11529/10548236 (same hhid).
+	Maize grain yield is in hdl:11529/10548242, and pigeon pea biomass in hdl:11529/10548236.
+	hhid and rep are the key to merge with these. hhid is the key for the soil data in hdl:11529/10548153 (all 348 farms).
 "
 
 	uri <- "hdl:11529/10548237"
@@ -38,6 +39,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 		data_organization = "CIMMYT",
 		publication = NA,
+		related_to = "soil:hdl_11529_10548153;survey:hdl_11529_10548242;survey:hdl_11529_10548236",
 		project = "TAMASA",
 		carob_date = "2026-05-21",
 		carob_effort = NA,

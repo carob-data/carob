@@ -24,7 +24,10 @@ notes <- "
 	One record per quadrat (25 m2, rep), up to 3 per farm. The household is hhid and trial_id.
 	Zone is not an administrative unit; it is now in region, and region, district and ward moved up one level.
 	Areas are in acres; converted to ha. Yield is adjusted to 12.5% moisture.
-	The household codes link to the 2017 data in hdl:11529/10548236, 10548237 and 10548242.
+	hhid is the key to merge with the soil data in hdl:11529/10548218: 445 of the 453 farms have soil data, all within 200 m.
+	The household codes of that script were made the same as here. The 2017 data (hdl:11529/10548236, 10548237, 10548242) also
+	have the same hhid, but not always the same field.
+	The farm with FARMID-FkVBhX8y has no household code; N01010101 is from hdl:11529/10548218.
 	May to December 2016 is the period of the project activity in the metadata; not used as planting and harvest date.
 	496 quadrats without a crop cut have no data and were removed.
 	MISSING: planting date, variety, fertilizer.
@@ -38,6 +41,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=0,
 		project = "TAMASA",
 		publication = NA,
+		related_to = "soil:hdl_11529_10548218",
 		data_organization = "CIMMYT;IITA",
 		carob_contributor = "Effie Ochieng'",
 		carob_date = "2021-09-17",
@@ -94,6 +98,7 @@ notes <- "
 	# two codes that are used for two farms
 	d$hhid[d$hhid == "S08020306" & round(d$latitude, 4) == -10.5742] <- "S08020306_2"
 	d$hhid[d$hhid == "N03020202" & d$location == "Ngasini"] <- "N03020202_2"
+	d$hhid[d$hhid == "FARMID-FkVBhX8y"] <- "N01010101"
 	d$trial_id <- d$hhid
 
 	# quadrats without a crop cut have no data

@@ -27,6 +27,7 @@ Surveys are observational studies with no experimental treatments — including 
   - Use `all = TRUE` if some household-only rows have no matching parcel record (leaving `field_id = NA` on those rows).
   - Keep parcel-level `field_size`, `yield`, `variety`, and `variety_type` where present, falling back to household values when missing; attach household-level per-ha rates, costs, labour, prices, and constraints to matching crop parcels.
 - When multiple livestock species counts are surveyed per household, store herd counts in `long` (`hhid`, `animal`, `heads`) and/or `TLU` in `d`.
+- If a **separate dataset** has records for the same households or fields (e.g. soil samples), name it in `related_to` (see `AGENTS.md`, Section 2) and keep the linking key in `d`.
 
 ## Questionnaires, ODK Workbooks & Common Survey Quirks
 

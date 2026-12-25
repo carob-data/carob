@@ -20,13 +20,15 @@ issues <- "
 
 notes <- "
 	One record per quadrat (25 m2, rep), 2 to 5 quadrats per farm. The farm is hhid and trial_id.
-	Farm code RV011001 is used for a farm in Namtumbo and for one in Mbeya Rural; the second was renamed RV011001_Mbeya.
+	Farm code RV011001 is used for a farm in Namtumbo and for one in Mbeya Rural. The second is MB020401 in the soil data (same
+	coordinates). Farm IR030802 in Mninga is IR030901 in the soil data. The codes of the soil data are used for both.
 	A010401 q3 and K020201 q1: dry cobs are less than 1 g heavier than fresh cobs (moisture -0.06 and -0.006%); yields kept.
 	Zone is not an administrative unit; it is now in region. Village and Ward were swapped.
 	Yield is grain dry weight * 1.125, about 12.5% moisture. fwy_cobs, plant and cob density were computed from the quadrat.
 	Mahenge-Gounguza: latitude was changed by an Excel fill-down (-5.085, -4.085, -3.085); the first is used for all.
 	Sampling dates 9 May to 9 October 2015 have day and month swapped; all others are 28 August to 25 September.
-	Soil data are in hdl:11529/10548219.
+	hhid is the key to merge with the soil data in hdl:11529/2188664: 115 of the 137 farms have soil data, all within 150 m.
+	The same soil data are in hdl:11529/10548219, but without farm codes.
 	MISSING: planting date (it was guessed as 2014), variety, fertilizer, irrigation.
 "
 
@@ -37,6 +39,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=1,
 		data_organization = "CIMMYT",
 		publication = NA,
+		related_to = "soil:hdl_11529_2188664",
 		project = "TAMASA",
 		data_type = "crop-cuts",
 		design = NA,
@@ -82,7 +85,8 @@ notes <- "
 		yield_moisture = 12.5
 	)
 
-	d$hhid[d$hhid == "RV011001" & d$adm2 == "Mbeya Rural"] <- "RV011001_Mbeya"
+	d$hhid[d$hhid == "RV011001" & d$adm2 == "Mbeya Rural"] <- "MB020401"
+	d$hhid[d$hhid == "IR030802"] <- "IR030901"
 	d$trial_id <- d$hhid
 	
 	# MB010101: grain weights of quadrats 2 and 3 are swapped

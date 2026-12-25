@@ -6,10 +6,11 @@ carob_script <- function(path) {
 "Crop cut survey in 2015 conducted by EIAR and CIMMYT. Replicated crop cuts of 16m2 in farmers fields along with additional data on nutrient use and variety, and soil sample. (2015)"
 
 issues <- "
-	Fertilizer amounts such as 50.5, 100.1 and 50.25 were read as two products (50+50, 100+100, 50+25 kg). Please confirm.
-	Two enumerators of the related dataset hdl:11529/10548214 wrote it like that with both product names (\"NPS,Urea 50.10\").
-	The paper seems to use the numbers as they are. It is not stated what the products are.
-	Fertilizer amounts below 2 kg per field were set to NA; the unit is probably wrong.
+	Fertilizer amounts such as 50.5, 100.1 and 50.25 kg are used as plain numbers. This is an interpretation.
+	The paper did the same: its range for West Shoa (51-404 kg/ha) is 50.5 kg on 1 and on 0.125 ha.
+	In hdl:11529/10548214 (related survey) such numbers are the amounts of two products (50 and 50, 100 and 100 kg).
+	If that is also the case here, these rates are too low by about half.
+	Fertilizer amounts below 2 kg per field (0.1, 0.1, 0.5, 1.5 and 1.5) were set to NA; the unit is probably wrong.
 	Record 106 quadrat 1: the cob sample of 96321 kg was read as 0.96321 kg; yield changed from 355 to 10855 kg/ha.
 	The cob sample weight is impossible in 3 more quadrats; yield and fwy_cobs set to NA. The original values are:
 	record 178 q1 (sample 10.62 kg, yield 647.3), 178 q2 (36 kg, 224.4) and 184 q3 (0.06 kg, 89337.8 kg/ha).
@@ -107,15 +108,8 @@ notes <- "
 	d$variety <- gsub("Dimtu/MINJAR", "Dimtu;Minjar", d$variety)
 	d$variety[d$variety %in% c("Unknown Variety", "Local")] <- NA
 
-	# amounts of two products were entered as "first.second", without the trailing zeros
+	# amounts such as 50.5 are used as they are (as in the paper), and not as 50 and 50 kg of two products; see issues
 	kg <- as.numeric(r$amount.of.Inorganic.fertilizer)
-	two <- (kg %% 1 != 0) & (kg > 2) & (r$Enumerator.s.Name %in% c("Girma", "Matiyas", "Tolcha Tufa"))
-	second <- data.frame(
-		code = c("1", "2", "3", "4", "5", "15", "25", "35", "75"),
-		kg = c(100, 200, 30, 40, 50, 15, 25, 35, 75)
-	)
-	kg2 <- second$kg[match(sub("^[0-9]*\\.", "", as.character(round(kg, 2))), second$code)]
-	kg <- ifelse(two, floor(kg) + kg2, kg)
 	kg[kg < 2] <- NA
 	kg[!d$fertilizer_used] <- 0
 	d$fertilizer_amount <- kg / d$field_size

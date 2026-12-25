@@ -26,7 +26,8 @@ notes <- "
 	Region, district and ward are codes in the raw data; names are from hdl:11529/10548235. location_id is the ward code.
 	Areas are in acres; converted to ha, and to field_size and not farmland.
 	The moisture in the raw data is of the fresh biomass sample; removed from yield_moisture as there is no grain yield.
-	Pigeon pea is intercropped with maize; maize yield and stover are in hdl:11529/10548242 and 10548237 (same hhid).
+	Pigeon pea is intercropped with maize; maize yield and stover are in hdl:11529/10548242 and 10548237.
+	hhid and rep are the key to merge with these. hhid is the key for the soil data in hdl:11529/10548153 (all 123 farms).
 	NOT PROCESSED: weight of the sample of three plants; it is used to compute the fresh weight.
 "
 
@@ -37,6 +38,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=1,
 		data_organization = "CIMMYT",
 		publication = NA,
+		related_to = "soil:hdl_11529_10548153;survey:hdl_11529_10548242;survey:hdl_11529_10548237",
 		project = "TAMASA",
 		carob_date = "2026-05-20",
 		carob_effort = NA,

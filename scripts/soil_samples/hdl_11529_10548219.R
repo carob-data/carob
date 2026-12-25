@@ -1,6 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## DUPLICATE
+# 280 of the 281 samples are also in hdl:11529/2188664. That dataset has the farm codes that are needed to merge the soil
+# samples with the crop cuts (hdl:11529/10548143). The one that is only here is from Kilimamzinga (Tanga)
+# hdl:11529/10548307 (TAMASA Tanzania compilation) also has the same soil data
+
 ## NOTES
 # TAMASA Tanzania baseline yield survey soil samples (2015); Revised_Data sheet is used (Raw_Data is empty).
 # Variables sheet: total C and total N are %, pH is in water, and Mehlich-3 nutrients (Al, Ca, S, Mn, P, Zn, K, Mg, Na, Fe, B) are mg/kg.

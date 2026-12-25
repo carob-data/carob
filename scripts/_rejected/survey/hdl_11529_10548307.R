@@ -1,6 +1,20 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## REJECTED
+# This is a compilation of data that are all in other datasets:
+#   crop cuts of 2016: hdl:11529/10548235 has all 1834 records
+#   crop cuts of 2015: hdl:11529/10548143 has all 425 records
+#   soil samples of 2016: hdl:11529/10548218 (soil_samples) has all 1145 samples with results
+#   soil samples of 2015: hdl:11529/2188664 (soil_samples) has 280 of the 281 samples; hdl:11529/10548219 has all 281
+#   households (607) and communities (42) of 2016: hdl:11529/10548039 has the complete survey. Here there are only 26 of the
+#   1935 variables for the households (identifiers and coordinates), and these data were not used in this script
+# The separate datasets are kept because they are more complete, and because the grain yield of 2015 is not adjusted to
+# 12.5% moisture here.
+# The link between yield and soil is not lost, in both years. The scripts of the crop cuts and of the soil samples now have the
+# same hhid: 2016 in 10548235 and 10548218 (445 of the 453 farms with a yield have soil data), and 2015 in 10548143 and
+# 2188664 (115 of 137 farms).
+
 carob_script <- function(path) {
 
 "TAMASA Tanzania Agronomy Panel Survey (APS 2016) and Baseline Yield Survey (BYS 2015) crop-cuts and soil samples."

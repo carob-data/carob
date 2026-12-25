@@ -2,14 +2,15 @@
 # license: GPL (>=3)
 
 ## REJECTED
-# Duplicate of hdl:11529/10548235, which has the same crop cuts. The household codes of 10548235 fit the 2017 data better.
+# Duplicate of hdl:11529/10548235, which has the same crop cuts of 2016. Of the 1838 rows here, 1834 are the same.
+#   1 row (S02020308 quadrat 1) has a dry weight that gives a yield of 635 kg/ha here and of 2607 there
+#   3 rows are a repeat of the quadrats of N01010304 (same sample codes) with other dry weights
+# 10548235 is kept because its household codes are better. The codes differ for 62 farms, and those of 10548235 fit the
+# coordinates of the same households in 2017 (hdl:11529/10548242) better. They are needed to merge with the soil data.
+# Nothing is lost, except for the alternative dry weights of these 4 rows.
 
 ## NEW VARIABLES
 # field_size_farmer: size of the field as estimated by the farmer, ha (checked: field_size = measured with GPS here)
-
-## DUPLICATE
-# hdl:11529/10548235 has the same data (1834 of the 1838 rows), with other names for the ID columns
-# hdl:11529/10548307 (TAMASA Tanzania compilation) has the same crop cuts
 
 carob_script <- function(path) {
 

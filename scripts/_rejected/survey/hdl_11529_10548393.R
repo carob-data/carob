@@ -1,6 +1,14 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## REJECTED
+# Duplicate of two other datasets:
+#   crop cuts of 2015: hdl:11529/10548143 has all 425 records
+#   soil samples of 2015: hdl:11529/2188664 (soil_samples) has all 280 samples with results; 4 other samples here have no results
+# The other two are kept because they have the coordinates of the farms. The coordinates here are "blurred": they are of
+# villages, and are up to 819 km from the farm (median 3.7 km; more than 400 km for 10% of the records).
+# Nothing is lost. The crop cuts and soil samples are linked by hhid (FarmID) in the other two datasets.
+
 carob_script <- function(path) {
 
 "

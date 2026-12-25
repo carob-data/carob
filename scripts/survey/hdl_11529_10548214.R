@@ -19,7 +19,8 @@ carob_script <- function(path) {
 "Crop cut survey in 2015 conducted by EIAR and CIMMYT. Replicated crop cuts of 16m2 in farmers fields along with additional data on nutrient use and variety, and soil sample. There are two linked files for early and mid-season data. (2015)"
 
 issues <- "
-	Two-product amounts such as \"NPS,Urea 50.10\" were read as 50 kg NPS and 100 kg urea (see notes). Please confirm.
+	Two-product amounts such as \"NPS,Urea 50.10\" were read as 50 kg NPS and 100 kg urea.
+	This is an interpretation: it gives the recommended 300 kg/ha for most fields (see notes).
 	The metadata say that yields were adjusted to 12.5% moisture, but the formulas in the file do not do that.
 	They use dry cob weight * 0.81. yield_moisture is therefore the measured grain moisture (10-14%).
 	Plot 44.1 has 0.15 kg DAP on 0.375 ha; set to NA. Plot 71 has 350 kg on 0.3 ha; kept.

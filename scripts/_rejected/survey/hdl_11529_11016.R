@@ -1,6 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## REJECTED
+# Duplicate of hdl:11529/10548215. All 235 records are the same; only the rounding of one ratio differs.
+# 10548215 is kept because it has the coordinates of the fields; they were removed from this file.
+# Nothing is lost.
+
 ## NOTES
 # TAMASA Ethiopia 2015 maize crop-cut survey conducted by EIAR and CIMMYT (235 fields across
 #   Oromia, Amhara, and SNNP; 3 replicated 16 m2 crop-cut quadrants per field).

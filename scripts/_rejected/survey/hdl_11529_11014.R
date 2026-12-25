@@ -1,6 +1,12 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## REJECTED
+# Duplicate of hdl:11529/10548216. All 382 records are the same in all columns, except that one fertilizer amount
+# (54167) and the spelling of some units of organic fertilizer differ.
+# 10548216 is kept because it has the coordinates of the fields; they were removed from this file. The script of 10548216
+# also corrects errors that are still here (e.g. fertilizer is per field and not per ha).
+# Nothing is lost.
 
 carob_script <- function(path) {
 
