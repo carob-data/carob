@@ -1,6 +1,22 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## NEW VARIABLES
+# crop_area: area of the plot that was used for this crop (ha); field_size is the size of the plot (as in doi_10.7910_DVN_U9FG2N)
+# slope_class: slope of the plot as a class (checked: land_slope is in degrees) (as in doi_10.7910_DVN_CBYBOU)
+# soil_conservation: soil conservation practices used on the plot (as in doi_10.7910_DVN_H6RWOO)
+# crop_manager: household member(s) that manage the plot (as in doi_10.25502_6W1Q-XJ07_D)
+# residue_left_perc: percentage of the residue of this crop that is left on the field (checked: previous_crop_residue_perc is for the previous crop)
+# residue_use: what the residue of the crop that is not left on the field is used for (as in doi_10.25502_6W1Q-XJ07_D)
+# farming_years: number of years that the farmer has been farming (checked: age)
+# farmer_group: is the household a member of a farmer or community group? (checked: cooperative_member is for agricultural cooperatives)
+# extension_access: did the household receive agricultural extension services in the past year?
+# labour_source: source of farm labour (as in doi_10.25502_wcbr-ck09_d)
+# offfarm_worker: does a household member work on land of other people? (as in doi_10.25502_14m8-cs44_d)
+# wealth_class: wealth category of the household (as in doi_10.25502_6W1Q-XJ07_D)
+# heads_sold: number of animals sold in the past year (long table)
+# animal_price: price of an animal when sold (currency per head) (long table)
+
 carob_script <- function(path) {
 
 "
@@ -12,15 +28,36 @@ The survey was carried out in Western Kenya in Kakamega and Vihiga counties. The
 "
 
 issues <- "
-	Fertilizer amounts in Input_Usage.dta are total plot quantities divided equally across reported fertilizer types when estimating N/P/lime rates; exact per-product weights are not reported.
-	Some plots report high per-ha yields or marketable yields (marketing quantities lack plot IDs and are divided by total household crop area); kept as reported.
+	Total harvest of 0 in one of the seasons: it is not clear if the crop failed or was not grown. yield is NA for these (270 records).
+	65% of the fertilized plots got two or more products, but only their total amount is reported: N_fertilizer and P_fertilizer are NA.
+	NPK grade is not reported: N_fertilizer and P_fertilizer are NA.
+	Fertilizer price is 1 to 13 KES/kg for 14 plots (median is 68). The unit price may have been entered as total cost. Kept as reported.
+	Leafy vegetables: harvest is labelled as kg, but could be bunches, as for kale.
+	Crop code 19 has no label (crop is 'unknown').
+	Several sub-locations could not be located; these have the coordinates of the county capital.
 "
 
 notes <- "
-	YieldS1 and YieldS2 in Crop_Output.dta are already in kg/acre and are converted to kg/ha (x 2.471053), fixing double-division by plot area.
-	Anonymous household KEY is used as hhid instead of personal names (Household_Names).
-	Sub-location coordinates were assigned externally (geo_from_source = FALSE); three off-county lookup entries (Munganga, Imanda, Eluanga) were replaced with Kakamega/Vihiga county centroids.
-	Not processed: household livestock, social capital, credit, extension, and income modules outside the 7 processed crop/plot/demographic tables.
+	One record for each household, plot, crop and season. The seasons are the long and short rains of 2017.
+	Data paper: Kanyenji et al. 2020, doi:10.1038/s41597-020-0374-1.
+	QTACSN is the Ethiopia survey of the same project; it has other households.
+	yield: from YieldS1 and YieldS2 (kg/acre). These are the harvest divided by the area used for the crop.
+	crop_area: harvest / yield, not directly reported.
+	intercropped: inferred; TRUE if the areas of the crops add up to more than the plot size.
+	yield is NA for banana and kale. The numbers are bunches (sales are in bunches; median harvest of banana is 20).
+	yield set to NA (kg/ha): maize 44479, 22239 (180, 90 kg on 0.01 acre), 19570, 17791, 19768, 21349, 16012; bean 29653, 17791; groundnut 34595 (2x), 16012 (2x).
+	fertilizer_price of 2300 KES/kg set to NA. crop_price and crop_amount_sold set to NA for bean (2700 kg for 4500 KES; 20 kg for 75000 KES), groundnut (360 kg for 60 KES), napier grass and fruit (1 unit for 5000 KES).
+	crop_price below 1 KES/kg set to NA: sugarcane (0.004, 0.025), tea (0.32, 0.34, 0.53) and maize (0.67).
+	crop_amount_sold is the total of the household for the crop, for all plots and both seasons of 2017.
+	fertilizer_amount, OM_amount: for the plot, for the whole year; relative to the plot size. Includes all crops on the plot.
+	fertilizer_amount and lime are NA for plots with fertilizer and lime, because there is one total amount.
+	age, sex, education, occupation and farming_years are for the household head.
+	market_timeto and field_distance are in minutes of walking. market_timeto is for the local market.
+	adm2 'Shinyula' is Matungu. The locations (Matungu, Mayoni) are there, and the data paper lists Matungu, not Shinyalu.
+	Coordinates of Kamoi, Chepkwekwen, Maraba and Ekomero were 50 to 135 km outside the sub-county and were replaced.
+	Not processed: reasons for and challenges of practices, years since and proportion of plot with the practice.
+	Not processed: source of inputs, price of manure (unit is not reported), rent, plot description, distances to roads, clinic, electricity.
+	Not processed: loan source and amount, type of extension and group, livestock income, other household members.
 "
 
 	uri <- "doi:10.7910/DVN/HE6CEM"
@@ -29,234 +66,251 @@ notes <- "
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
 		data_organization = "CIAT;UONBI",
-		publication = NA,
+		publication = "doi:10.1038/s41597-020-0374-1",
 		project = NA,
-		carob_date = "2026-03-12",
-		carob_effort = NA,
 		design = NA,
 		data_type = "survey",
 		treatment_vars = "none",
-		response_vars = "none",
+		response_vars = "yield",
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 70
+		carob_date = "2026-03-12",
+		carob_effort = NA,
+		carob_completion = 85,
+		carob_LLM = "Claude Opus 5.6"
 	)
 
-	f1 <- ff[basename(ff) == "Crop_Output.dta"]
-	f2 <- ff[basename(ff) == "Demographic.dta"]
-	f3 <- ff[basename(ff) == "Input_Usage.dta"]
-	f4 <- ff[basename(ff) == "Main_File.dta"]
-	f5 <- ff[basename(ff) == "Marketing.dta"]
-	f6 <- ff[basename(ff) == "Plot_Information.dta"]
-	f7 <- ff[basename(ff) == "Residue_Use.dta"]
+	f <- ff[grepl("dta$", ff)]
+	r1 <- carobiner::read.dta(f[basename(f) == "Crop_Output.dta"])
+	r2 <- carobiner::read.dta(f[basename(f) == "Demographic_Household_Head_Detail.dta"])
+	r3 <- carobiner::read.dta(f[basename(f) == "Input_Usage.dta"])
+	r4 <- carobiner::read.dta(f[basename(f) == "Main_File.dta"])
+	r5 <- carobiner::read.dta(f[basename(f) == "Marketing.dta"])
+	r6 <- carobiner::read.dta(f[basename(f) == "Plot_Information.dta"])
+	r7 <- carobiner::read.dta(f[basename(f) == "Residue_Use.dta"])
+	r8 <- carobiner::read.dta(f[basename(f) == "Livestock_Owned.dta"])
+	r9 <- carobiner::read.dta(f[basename(f) == "Livestock_Sold.dta"])
+	r10 <- carobiner::read.dta(f[basename(f) == "Group_Membership.dta"])
+	# practices by plot
+	r11 <- lapply(1:6, \(i) carobiner::read.dta(f[basename(f) == paste0("Practice", i, "_Usage.dta")]))
+	r11 <- do.call(rbind, lapply(r11, \(x) data.frame(hhid = x$KEY, plot_id = x$Plot_ID, practice = as.character(x$Practice))))
 
-	r1 <- carobiner::read.dta(f1)
-	r2 <- carobiner::read.dta(f2)
-	r3 <- carobiner::read.dta(f3)
-	r4 <- carobiner::read.dta(f4)
-	r5 <- carobiner::read.dta(f5)
-	r6 <- carobiner::read.dta(f6)
-	r7 <- carobiner::read.dta(f7)
+	acre2ha <- 0.404686
 
-	clean_crop <- function(x) {
-		x <- tolower(trimws(as.character(x)))
-		x <- carobiner::replace_values(x,
-			c("beans", "ground nuts", "bananas", "sweat potatoes", "irish potatoes",
-			  "cow peas", "african leafy vegetables", "fruit trees", "sukuma wiki",
-			  "nappier grass", "cabbages"),
-			c("common bean", "groundnut", "banana", "sweetpotato", "potato",
-			  "cowpea", "vegetable", "fruit", "kale",
-			  "napier grass", "cabbage"),
-			must_have = FALSE
-		)
-		x[x == ""] <- NA_character_
-		x
-	}
-
-	# Crop output per plot and season (YieldS1/YieldS2 are already kg/acre -> * 2.471053 = kg/ha)
-	acre_to_ha <- 0.404686
+	## crops
 	d1 <- data.frame(
-		hhid = as.character(r1$KEY),
+		hhid = r1$KEY,
 		plot_id = as.character(r1$Plot_ID),
-		crop = clean_crop(r1$Crop),
-		yields1 = as.numeric(r1$YieldS1) / acre_to_ha,
-		yields2 = as.numeric(r1$YieldS2) / acre_to_ha
+		crop = as.character(r1$Crop),
+		# implied by the harvest (kg) and the yield (kg/acre); the same in both seasons
+		crop_area = ifelse(r1$YieldS1 > 0, r1$Output_S1 / r1$YieldS1, r1$Output_S2 / r1$YieldS2) * acre2ha
 	)
-	dd <- reshape(d1, varying = c("yields1", "yields2"), v.names = "yield",
-		direction = "long", timevar = "season", times = c("long rains", "short rains"))
-	dd$id <- NULL
-	dd <- dd[!is.na(dd$crop), ]
+	d1$crop_area[!is.finite(d1$crop_area)] <- NA
+	# code 19 has no label
+	d1$crop[is.na(d1$crop)] <- "unknown"
 
-	# Household head demographics and household size (Demographic.dta; use anonymous KEY as hhid)
-	hh_n <- aggregate(Age ~ KEY, data = r2, FUN = length)
-	names(hh_n) <- c("hhid", "hh_size")
-	hh_n$hhid <- as.character(hh_n$hhid)
-
-	r2_h <- r2[!is.na(r2$HH_Relation) & trimws(as.character(r2$HH_Relation)) == "Household Head", ]
-	r2_h <- r2_h[!duplicated(r2_h$KEY), ]
+	## plots
 	d2 <- data.frame(
-		hhid = as.character(r2_h$KEY),
-		sex = tolower(trimws(as.character(r2_h$Gender))),
-		is_head = TRUE,
-		age = as.numeric(r2_h$Age),
-		education = tolower(trimws(as.character(r2_h$Education_Level)))
-	)
-	d2 <- merge(d2, hh_n, by = "hhid", all = TRUE)
-
-	# Plot characteristics (Plot_Information.dta)
-	d6 <- data.frame(
-		hhid = as.character(r6$KEY),
+		hhid = r6$KEY,
 		plot_id = as.character(r6$Plot_ID),
-		field_size = as.numeric(r6$Plot_Size) * acre_to_ha,
-		land_tenure = tolower(trimws(as.character(r6$Tenure))),
-		land_form = tolower(trimws(as.character(r6$Plot_Slope))),
-		soil_texture = gsub("sandy", "sand", tolower(trimws(as.character(r6$Soil_Type))))
+		field_size = r6$Plot_Size * acre2ha,
+		field_distance = r6$Distance,
+		land_tenure = tolower(r6$Tenure),
+		crop_manager = tolower(r6$Plot_Manager),
+		slope_class = tolower(r6$Plot_Slope),
+		soil_texture = gsub("sandy", "sand", tolower(r6$Soil_Type)),
+		soil_quality = ifelse(r6$Plot_Fertility == "Yes", "fertile", "not fertile"),
+		soil_constraint = ifelse(r6$Soil_Erosion == "Yes", "erosion", "none")
 	)
-	d6$field_size[!is.na(d6$field_size) & d6$field_size <= 0] <- NA_real_
-	d6 <- d6[!duplicated(d6[, c("hhid", "plot_id")]), ]
+	d2$crop_manager <- gsub("joint\\(hh head and spouse\\)", "household head;spouse", d2$crop_manager)
+	d2$crop_manager <- gsub("^employe$", "employee", d2$crop_manager)
 
-	# Plot fertilizer and manure inputs (Input_Usage.dta; convert plot totals to kg/ha using field_size)
-	ft_mat <- cbind(as.character(r3$Typ_Fertilizer1), as.character(r3$Typ_Fertilizer2),
-		as.character(r3$Typ_Fertilizer3), as.character(r3$Typ_Fertilizer4))
-	ft_clean <- apply(ft_mat, 1, function(row) {
-		row <- trimws(row)
-		row <- row[!is.na(row) & nzchar(row) & !(row %in% c("NA", "Dont Know"))]
-		row <- carobiner::replace_values(row, c("Urea", "Liming"), c("urea", "lime"), must_have = FALSE)
-		row <- unique(row)
-		if (length(row) == 0) NA_character_ else paste(row, collapse = ";")
-	})
-	f_kg <- as.numeric(r3$TT_Fertilizer_Used)
-	f_cost <- as.numeric(r3$TT_Cost_Fertilizer)
-	om_kg <- as.numeric(r3$Manure_Used)
-	om_pr <- as.numeric(r3$Manure_Price)
+	d1 <- merge(d1, d2, by = c("hhid", "plot_id"), all.x = TRUE)
 
+	## other crops on the same plot
+	i <- paste(d1$hhid, d1$plot_id)
+	n <- ave(d1$crop_area, i, FUN = length)
+	total <- ave(d1$crop_area, i, FUN = sum)
+	d1$intercropped <- ifelse(n == 1, FALSE, total > d1$field_size * 1.02)
+
+	oldcrops <- c("African Leafy Vegetables", "Bananas", "Beans", "Cabbages", "Cow peas", "Fruit Trees", "Ground Nuts", "Irish Potatoes", "Nappier Grass", "Sukuma Wiki", "Sweat Potatoes")
+	newcrops <- c("vegetable", "banana", "common bean", "cabbage", "cowpea", "fruit", "groundnut", "potato", "napier grass", "kale", "sweetpotato")
+	d1$crop <- tolower(carobiner::replace_values(d1$crop, oldcrops, newcrops, must_have = FALSE))
+	d1$intercrops <- sapply(1:nrow(d1), \(j) paste(sort(setdiff(d1$crop[i == i[j]], d1$crop[j])), collapse = ";"))
+	d1$intercrops[!(d1$intercropped %in% TRUE)] <- NA
+
+	## inputs, by plot and year
+	ftype <- as.matrix(r3[, paste0("Typ_Fertilizer", 1:4)])
+	ftype[ftype == "Dont Know"] <- "unknown"
+	ftype[ftype == "Urea"] <- "urea"
+	ftype[ftype == "Liming"] <- "lime"
 	d3 <- data.frame(
-		hhid = as.character(r3$KEY),
+		hhid = r3$KEY,
 		plot_id = as.character(r3$Plot_ID),
-		fertilizer_used = grepl("Yes", as.character(r3$Use_Inorganic), ignore.case = TRUE),
-		fertilizer_type = ft_clean,
-		fert_kg = f_kg,
-		fertilizer_price = ifelse(!is.na(f_cost) & !is.na(f_kg) & f_kg > 0, f_cost / f_kg, NA_real_),
-		OM_used = grepl("Yes", as.character(r3$Manure_USe), ignore.case = TRUE),
-		om_kg = om_kg,
-		OM_price = om_pr
+		fertilizer_used = r3$Use_Inorganic == "Yes",
+		fertilizer_type = apply(ftype, 1, \(x) paste(unique(x[!is.na(x) & x != ""]), collapse = ";")),
+		fertilizer_amount = r3$TT_Fertilizer_Used,
+		fertilizer_cost = r3$TT_Cost_Fertilizer,
+		fertilizer_price = r3$TT_Cost_Fertilizer / r3$TT_Fertilizer_Used,
+		OM_used = r3$Manure_USe == "Yes",
+		OM_amount = r3$Manure_Used
 	)
-	d3 <- d3[!duplicated(d3[, c("hhid", "plot_id")]), ]
-	d3 <- merge(d3, d6[, c("hhid", "plot_id", "field_size")], by = c("hhid", "plot_id"), all.x = TRUE)
-
-	ok_f <- !is.na(d3$field_size) & d3$field_size > 0
-	d3$fertilizer_amount <- ifelse(ok_f & !is.na(d3$fert_kg), d3$fert_kg / d3$field_size, NA_real_)
-	d3$OM_amount <- ifelse(ok_f & !is.na(d3$om_kg), d3$om_kg / d3$field_size, NA_real_)
-	# Estimate elemental N, P, and lime per ha assuming equal weight split across listed types
-	n_ft <- ifelse(is.na(d3$fertilizer_type), 0L, lengths(strsplit(d3$fertilizer_type, ";")))
-	w_each <- ifelse(n_ft > 0 & !is.na(d3$fertilizer_amount), d3$fertilizer_amount / n_ft, NA_real_)
-	d3$N_fertilizer <- ifelse(is.na(w_each) | grepl("NPK", d3$fertilizer_type), NA_real_,
-		(grepl("urea", d3$fertilizer_type) * 0.46 + grepl("CAN", d3$fertilizer_type) * 0.26 + grepl("DAP", d3$fertilizer_type) * 0.18) * w_each)
-	d3$P_fertilizer <- ifelse(is.na(w_each) | grepl("NPK", d3$fertilizer_type), NA_real_,
-		grepl("DAP", d3$fertilizer_type) * 0.201 * w_each)
+	d3$fertilizer_type[!d3$fertilizer_used] <- "none"
+	d3$fertilizer_amount[!d3$fertilizer_used] <- 0
+	d3$OM_amount[!d3$OM_used] <- 0
+	d3$fertilizer_price[d3$fertilizer_price > 2000] <- NA
 	d3$lime_used <- grepl("lime", d3$fertilizer_type)
-	d3$lime <- ifelse(d3$lime_used & !is.na(w_each), w_each, NA_real_)
-	d3$fert_kg <- d3$om_kg <- d3$field_size <- NULL
+	d3$fertilizer_amount[d3$lime_used] <- NA
 
-	# Household location and farm-level practices (Main_File.dta)
+	## practices by plot
+	plots <- paste(d3$hhid, d3$plot_id)
+	fym <- plots %in% with(r11[r11$practice == "Apply farm yard manure", ], paste(hhid, plot_id))
+	compost <- plots %in% with(r11[r11$practice == "Compost Manure", ], paste(hhid, plot_id))
+	d3$OM_type <- ifelse(!d3$OM_used, "none", ifelse(fym & compost, "farmyard manure;compost", ifelse(fym, "farmyard manure", ifelse(compost, "compost", "unknown"))))
+
+	mintil <- plots %in% with(r11[r11$practice == "Minimum tillage/ Zero tillage", ], paste(hhid, plot_id))
+	d3$land_prep_method <- ifelse(mintil, "minimum tillage", NA)
+
+	p <- r11[r11$practice %in% c("Agroforestry", "Terraces", "Mulching", "Grass strips", "Improved fallowing"), ]
+	p <- unique(data.frame(p[, c("hhid", "plot_id")], soil_conservation = tolower(p$practice)))
+	p$soil_conservation <- gsub("fallowing", "fallow", p$soil_conservation)
+	p <- aggregate(soil_conservation ~ hhid + plot_id, data = p, FUN = \(x) paste(sort(x), collapse = ";"))
+	d3 <- merge(d3, p, by = c("hhid", "plot_id"), all.x = TRUE)
+
+	## residue of the crop, by household and crop
 	d4 <- data.frame(
-		hhid = as.character(r4$KEY),
-		interview_date = substr(as.character(r4$Date), 1, 10),
-		adm1 = trimws(as.character(r4$County)),
-		adm2 = trimws(as.character(r4$Sub_county)),
+		hhid = r7$KEY,
+		crop = tolower(carobiner::replace_values(as.character(r7$Residue_Crop), oldcrops, newcrops, must_have = FALSE)),
+		residue_left_perc = r7$Proportion_Left,
+		residue_use = tolower(r7$Purpose)
+	)
+	d4 <- d4[!is.na(d4$crop), ]
+
+	## sales by household and crop; kg, but bunches for banana and kale
+	d5 <- data.frame(
+		hhid = r5$KEY,
+		crop = tolower(carobiner::replace_values(as.character(r5$Crop_Sold), oldcrops, newcrops, must_have = FALSE)),
+		crop_amount_sold = r5$Sold_Quantity,
+		crop_price = r5$Income_Crops / r5$Sold_Quantity
+	)
+	d5 <- d5[!(d5$crop %in% c("banana", "kale")), ]
+	bad <- d5$crop_price > 500 | (d5$crop %in% c("common bean", "groundnut") & d5$crop_price < 5)
+	d5$crop_amount_sold[bad] <- NA
+	d5$crop_price[bad | d5$crop_price < 1] <- NA
+
+	## households
+	d6 <- data.frame(
+		hhid = r4$KEY,
+		interview_date = as.character(r4$Date),
+		adm1 = as.character(r4$County),
+		adm2 = as.character(r4$Sub_county),
 		adm3 = trimws(as.character(r4$Location)),
 		location = trimws(as.character(r4$Sub_location)),
-		residue_prevcrop_used = grepl("Yes", as.character(r4$Use_Residue), ignore.case = TRUE),
-		land_prep_method = ifelse(grepl("Yes", r4$Minimum_Tillage) & !grepl("Yes", r4$Grass_Strips), "minimum tillage",
-			ifelse(grepl("Yes", r4$Grass_Strips) & !grepl("Yes", r4$Minimum_Tillage), "strip tillage",
-			ifelse(grepl("Yes", r4$Grass_Strips) & grepl("Yes", r4$Minimum_Tillage), "minimum tillage; strip tillage", "none"))),
-		OM_type = ifelse(grepl("Yes", r4$CompostManure) & !grepl("Yes", r4$FarmYardManure), "compost",
-			ifelse(grepl("Yes", r4$FarmYardManure) & !grepl("Yes", r4$CompostManure), "farmyard manure",
-			ifelse(grepl("Yes", r4$FarmYardManure) & grepl("Yes", r4$CompostManure), "compost; farmyard manure", "none")))
+		farming_years = r4$HHyears_farm,
+		hh_size = r4$HH_size,
+		n_fields = as.integer(r4$Plot_Number),
+		market_timeto = r4$I_Local_mkt,
+		housing_quality = paste0("walls: ", tolower(r4$W_WallsHse), "; roof: ", tolower(r4$W_Roof)),
+		sanitation = tolower(r4$W_Toilet),
+		wealth_class = tolower(trimws(r4$WealthCategory)),
+		labour_source = tolower(r4$Labour_source),
+		hired_labour = grepl("hired", tolower(r4$Labour_source)),
+		offfarm_worker = r4$Labour_Tradff == "Yes",
+		farmer_group = r4$Group_Membership == "Yes",
+		cooperative_member = r4$KEY %in% r10$KEY[r10$Group_ID == "Farmer coops"],
+		credit_access = r4$Access_Credit == "Yes",
+		extension_access = r4$Access_Extension == "Yes",
+		hh_income_source = apply(as.matrix(r4[, paste0("Income_Source", 1:4)]), 1, \(x) paste(trimws(tolower(x[!is.na(x) & x != ""])), collapse = ";"))
 	)
-	d4 <- d4[!duplicated(d4$hhid), ]
+	d6$adm2 <- carobiner::replace_values(d6$adm2, c("Shinyula", "Launda"), c("Matungu", "Luanda"))
+	d6 <- merge(d6, aggregate(list(farmland = d2$field_size), d2["hhid"], sum), by = "hhid", all.x = TRUE)
 
-	# Crop marketing (Marketing.dta; Income_Crops / Sold_Quantity = KES/kg)
-	sq <- as.numeric(r5$Sold_Quantity)
-	inc <- as.numeric(r5$Income_Crops)
-	d5 <- data.frame(
-		hhid = as.character(r5$KEY),
-		crop = clean_crop(r5$Crop_Sold),
-		crop_amount_sold = ifelse(!is.na(sq) & sq >= 0, sq, NA_real_),
-		crop_price = ifelse(!is.na(inc) & !is.na(sq) & sq > 0 & inc > 0, inc / sq, NA_real_)
-	)
-	d5 <- d5[!is.na(d5$crop), ]
-	d5 <- d5[!duplicated(d5[, c("hhid", "crop")]), ]
-
-	# Residue proportion left on field (Residue_Use.dta)
 	d7 <- data.frame(
-		hhid = as.character(r7$KEY),
-		previous_crop_residue_perc = as.numeric(r7$Proportion_Left)
+		hhid = r2$KEY,
+		sex = tolower(r2$HHGender),
+		age = r2$HHAge,
+		education = tolower(r2$HHEducation_Level),
+		occupation = tolower(r2$HHOccupation)
 	)
-	d7 <- d7[!duplicated(d7$hhid), ]
 
-	# Assemble main table
-	d <- merge(dd, d6, by = c("hhid", "plot_id"), all.x = TRUE)
-	d <- merge(d, d3, by = c("hhid", "plot_id"), all.x = TRUE)
-	d <- merge(d, d4, by = "hhid", all.x = TRUE)
-	d <- merge(d, d2, by = "hhid", all.x = TRUE)
-	d <- merge(d, d5, by = c("hhid", "crop"), all.x = TRUE)
+	## one record for each season
+	d1 <- merge(d1, d3, by = c("hhid", "plot_id"), all.x = TRUE)
+	d1 <- merge(d1, d4, by = c("hhid", "crop"), all.x = TRUE)
+	d1 <- merge(d1, d5, by = c("hhid", "crop"), all.x = TRUE)
+	i <- c("hhid", "plot_id", "crop")
+	yld <- data.frame(
+		hhid = r1$KEY,
+		plot_id = as.character(r1$Plot_ID),
+		crop = tolower(carobiner::replace_values(as.character(r1$Crop), oldcrops, newcrops, must_have = FALSE))
+	)
+	yld$crop[is.na(yld$crop)] <- "unknown"
+	yld <- rbind(
+		data.frame(yld, season = "long rains", yield = r1$YieldS1 / acre2ha),
+		data.frame(yld, season = "short rains", yield = r1$YieldS2 / acre2ha)
+	)
+	d <- merge(yld, d1, by = i, all.x = TRUE)
+	d <- merge(d, d6, by = "hhid", all = TRUE)
 	d <- merge(d, d7, by = "hhid", all.x = TRUE)
-	d <- d[!is.na(d$adm1), ]
 
-	# Marketable yield using total household area for that crop
-	hh_crop_a <- aggregate(field_size ~ hhid + crop, data = unique(d[, c("hhid", "plot_id", "crop", "field_size")]),
-		FUN = function(x) if (all(is.na(x))) NA_real_ else sum(x, na.rm = TRUE), na.action = na.pass)
-	names(hh_crop_a)[3] <- "crop_ha"
-	d <- merge(d, hh_crop_a, by = c("hhid", "crop"), all.x = TRUE)
-	d$yield_marketable <- ifelse(!is.na(d$crop_amount_sold) & !is.na(d$crop_ha) & d$crop_ha > 0, d$crop_amount_sold / d$crop_ha, NA_real_)
-	d$crop_ha <- NULL
+	## the harvest of these is in bunches or the crop is not known
+	d$yield[d$crop %in% c("banana", "kale", "unknown")] <- NA
+	## a harvest of 0: failure, or not grown in that season
+	d$yield[which(d$yield == 0)] <- NA
+	## not possible; see the notes for the original values
+	d$yield[(d$crop == "maize" & d$yield > 15000) | (d$crop == "common bean" & d$yield > 15000) | (d$crop == "groundnut" & d$yield > 15000)] <- NA
 
-	# Sub-location coordinates in Kakamega and Vihiga counties (excluding 3 off-county lookups)
+	## amounts per ha
+	d$fertilizer_amount <- d$fertilizer_amount / d$field_size
+	d$fertilizer_cost <- d$fertilizer_cost / d$field_size
+	d$OM_amount <- d$OM_amount / d$field_size
+	# only for plots with a single product; the amounts of the products are not known for the other plots
+	Ncontent <- c(none = 0, urea = 0.46, CAN = 0.26, DAP = 0.18)
+	Pcontent <- c(none = 0, urea = 0, CAN = 0, DAP = 0.201)
+	d$N_fertilizer <- as.vector(d$fertilizer_amount * Ncontent[d$fertilizer_type])
+	d$P_fertilizer <- as.vector(d$fertilizer_amount * Pcontent[d$fertilizer_type])
+	d$K_fertilizer <- ifelse(is.na(d$N_fertilizer), NA, 0)
+
+	parts <- c(cabbage = "leaves", cassava = "roots", `common bean` = "seed", cowpea = "seed", banana = "fruit", fruit = "fruit", groundnut = "seed", kale = "leaves", maize = "grain", millet = "grain", `napier grass` = "aboveground biomass", potato = "tubers", sorghum = "grain", sugarcane = "stems", sweetpotato = "roots", tea = "leaves", vegetable = "leaves")
+	d$yield_part <- as.vector(parts[d$crop])
+	d$yield_isfresh <- TRUE
+
+	## coordinates by sub-location, as provided by the first contributor
 	geo <- data.frame(
-		location = c("Mayoni", "Shieywe", "Ivola", "Makale", "Ebukhala", "Chagenda", "Tombo", "Kamasha", "Kidundu",
-			"Bukulunya", "Ekomero", "Eshirombe", "Mambai", "Emusutswi", "Masana", "Emukaya", "Emmutsa", "Ebusiralo",
-			"Kamoi", "Chepkwekwen", "Maraba", "Matioli", "Mukaya", "Malekha", "Matungu", "Shikomoli", "Gisambayi",
-			"Ikumba", "Makunga", "Shivanga", "Sirungai", "Ebusundi", "Wodanga", "Eluche", "Ebukutenga", "Shianda",
-			"Galona", "Municipality", "Khaimba", "Shibiriri", "Emusonga", "Wekhomo", "Hamutua", "Izava north"),
-		longitude = c(34.4433, 34.7491, 34.7819, 34.6303, 34.6070, 34.6777, 34.8270, 34.5060, 34.7064,
-			34.7420, 34.8700, 34.5854, 34.7847, 34.6703, 34.7089, 34.6210, 34.6110, 34.6080,
-			35.2520, 35.4520, 34.8700, 34.6141, 34.6810, 34.7890, 34.4620, 34.7840, 34.7494,
-			34.7300, 34.6006, 34.8380, 34.9300, 34.6350, 34.7884, 34.5296, 34.5199, 34.5690,
-			34.7615, 34.7500, 34.6096, 34.4877, 34.7518, 34.6320, 34.8301, 34.7407),
-		latitude = c(0.3815, 0.3035, 0.0415, 0.2540, 0.0075, 0.0004, 0.5610, 0.2927, 0.0489,
-			0.1070, 0.5202, 0.1834, 0.0910, 0.1168, -0.0030, 0.2329, 0.0196, 0.0303,
-			1.0782, 1.0301, 0.0035, 0.2052, 0.0563, 0.4580, 0.3890, 0.0518, 0.0525,
-			0.0551, 0.2913, 0.5520, 0.5495, 0.0288, 0.1103, 0.3346, 0.1301, 0.3215,
-			0.0485, 0.2969, 0.3320, 0.3334, 0.2830, 0.0311, 0.5702, 0.1021)
+		location = c("Mayoni", "Shieywe", "Ivola", "Makale", "Ebukhala", "Chagenda", "Tombo", "Kamasha", "Kidundu", "Bukulunya",
+			"Eshirombe", "Mambai", "Emusutswi", "Masana", "Emukaya", "Emmutsa", "Ebusiralo", "Matioli", "Mukaya", "Malekha",
+			"Matungu", "Shikomoli", "Gisambayi", "Ikumba", "Makunga", "Shivanga", "Sirungai", "Ebusundi", "Wodanga", "Eluche",
+			"Ebukutenga", "Shianda", "Galona", "Municipality", "Khaimba", "Shibiriri", "Emusonga", "Wekhomo", "Hamutua", "Izava north"),
+		longitude = c(34.4433, 34.7491, 34.7819, 34.6303, 34.6070, 34.6777, 34.8270, 34.5060, 34.7064, 34.7420,
+			34.5854, 34.7847, 34.6703, 34.7089, 34.6210, 34.6110, 34.6080, 34.6141, 34.6810, 34.7890,
+			34.4620, 34.7840, 34.7494, 34.7300, 34.6006, 34.8380, 34.9300, 34.6350, 34.7884, 34.5296,
+			34.5199, 34.5690, 34.7615, 34.7500, 34.6096, 34.4877, 34.7518, 34.6320, 34.8301, 34.7407),
+		latitude = c(0.3815, 0.3035, 0.0415, 0.2540, 0.0075, 0.0004, 0.5610, 0.2927, 0.0489, 0.1070,
+			0.1834, 0.0910, 0.1168, -0.0030, 0.2329, 0.0196, 0.0303, 0.2052, 0.0563, 0.4580,
+			0.3890, 0.0518, 0.0525, 0.0551, 0.2913, 0.5520, 0.5495, 0.0288, 0.1103, 0.3346,
+			0.1301, 0.3215, 0.0485, 0.2969, 0.3320, 0.3334, 0.2830, 0.0311, 0.5702, 0.1021)
 	)
+	geo$geo_source <- "source not recorded"
 	d <- merge(d, geo, by = "location", all.x = TRUE)
-	i_k <- is.na(d$longitude) & grepl("Kakamega", d$adm1)
-	d$longitude[i_k] <- 34.7510
-	d$latitude[i_k] <- 0.2823
-	i_v <- is.na(d$longitude) & grepl("Vihiga", d$adm1)
-	d$longitude[i_v] <- 34.6950
-	d$latitude[i_v] <- 0.0404
-
-	# Assign yield_part by crop
-	d$yield_part <- NA_character_
-	d$yield_part[d$crop %in% c("maize", "sorghum", "millet", "finger millet")] <- "grain"
-	d$yield_part[d$crop %in% c("common bean", "groundnut", "cowpea", "soybean", "coffee")] <- "seed"
-	d$yield_part[d$crop %in% c("cassava", "sweetpotato")] <- "roots"
-	d$yield_part[d$crop == "potato"] <- "tubers"
-	d$yield_part[d$crop %in% c("banana", "fruit", "tomato", "avocado", "mango")] <- "fruit"
-	d$yield_part[d$crop %in% c("kale", "cabbage", "vegetable", "tea")] <- "leaves"
-	d$yield_part[d$crop == "sugarcane"] <- "stems"
-	d$yield_part[d$crop == "napier grass"] <- "aboveground biomass"
-	d$yield_part[is.na(d$yield_part)] <- "none"
+	# towns of Kakamega and Vihiga for the other sub-locations
+	i <- is.na(d$longitude)
+	d$longitude[i] <- ifelse(d$adm1[i] == "Kakamega", 34.7510, 34.6950)
+	d$latitude[i] <- ifelse(d$adm1[i] == "Kakamega", 0.2823, 0.0404)
+	d$geo_source[i] <- "county capital; source not recorded"
+	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- ifelse(i, ifelse(d$adm1 == "Kakamega", 40000, 20000), NA)
 
 	d$country <- "Kenya"
 	d$currency <- "KES"
+	d$planting_date <- "2017"
+	d$survey_year <- 2018L
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d$geo_from_source <- FALSE
-	d$yield_isfresh <- ifelse(!is.na(d$yield), TRUE, NA)
-	d$trial_id <- paste(d$hhid, d$plot_id, gsub(" ", "_", d$season), sep = "_")
-	d <- unique(d)
+	# a single survey of households in two adjacent counties
+	d$trial_id <- "1"
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	## livestock
+	a <- data.frame(hhid = r8$KEY, animal = tolower(r8$Livestock_ID), heads = r8$livestock_number, purpose = tolower(r8$livestock_reason))
+	b <- data.frame(hhid = r9$KEY, animal = tolower(r9$Livestock_ID), heads_sold = r9$Number_Sold, animal_price = r9$UnitPrice)
+	long <- merge(a, b, by = c("hhid", "animal"), all = TRUE)
+
+	carobiner::write_files(path, meta, d, long = long, issues = issues, notes = notes)
 }

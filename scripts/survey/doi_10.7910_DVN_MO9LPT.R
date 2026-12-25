@@ -1,39 +1,22 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# - Nakuru codebook (01b. Data Dictionary - Nakuru.xlsx) omits value labels for integer codes.
-#   Nakuru variety codes 1-11 were decoded by exact cross-match with Combined Dataset.dta, but
-#   codes 0, 12, 13, and 14 (appearing in ranksn1/ranksn2/Rejected_variety1/2) have no label in
-#   the raw files and are kept as "unknown (Nakuru code <k>)". Based on Nchanji et al. (2021),
-#   Nakuru code 13 likely corresponds to Angaza, but this is not confirmed in the raw files.
-# - Embu numeric reason codes (rank1reason_sn1..3, rank1reason_sn2..3, reasonworstvar1..3) and
-#   gender-impact degree scales (F3/F5/F7/F9/F11/F13/F15 in Embu; By_what_degree* in Nakuru)
-#   have no value-label tables in the codebooks and could not be decoded.
-# - Nakuru Sub_County, Division, location, and village are unlabelled 0/1 codes; only adm1
-#   ("Nakuru") is mapped for Nakuru, whereas Embu village names are mapped to location.
-# - Nakuru age in Combined Dataset.dta (and 02b. Nakuru.csv) is an age-group code (1 = <35,
-#   2 = >=35), not age in years; age is therefore NA for Nakuru and age_group is recorded for all.
-
-## NEW
-# - hh_head_sex_: sex of the household head ("male" / "female").
-# - land_title_holder_: person whose name is on the land title deed.
-# - seed_buyer_: household member who buys bean seed.
-# - seed_financier_: household member who provides money to buy bean seed.
-# - bean_seller_: household member who sells beans.
-# - missing_traits_: desired bean traits reported as missing in current varieties (Embu).
-# - increases_drudgery_: whether evaluated bean variety increases women's drudgery (logical).
-# - decreases_drudgery_: whether evaluated bean variety reduces women's drudgery (logical).
-# - displaces_women_: whether evaluated bean variety displaces women from activities (logical).
-# - maintains_women_employment_: whether evaluated bean variety maintains/increases employment for women (logical).
-# - needs_hard_to_access_inputs_: whether evaluated bean variety requires additional inputs difficult for women to access (logical).
-# - improves_women_product_: whether evaluated bean variety maintains/increases quantity or quality of women-controlled products (logical).
-# - reduces_women_benefit_control_: whether evaluated bean variety reduces women's control of benefits (logical).
-# - gender_impact_notes_: open-ended explanation of gender impacts (Nakuru).
-
-## NOT PROCESSED
-# - 02b. Nakuru.csv: Enumerator (administrative); Sub_County, Division, location, village, Planting_season, Reason_for_Variety1, Reason_rejected1, By_what_degree, By_what_degree2, By_degree_displace, By_degree_employment, How_difficult_access, How_signi_improve, Degree_ctrl_reduce (unlabelled numeric codes).
-# - 02c. Embu.csv: Q1, A01 (administrative); respondent_type, enterprise, relationship, occup, occup_other, active_member, hhtype, land_ownership, season1, season2, varietysn1_dec, sourcesn1_dec, beantype_buysn1, sellsn1_dec, varietysn2_dec, sourcesn2_dec, beantype_buysn2, sellsn2_dec, rank*reason_sn*, reasonworstvar*, F3/F5/F7/F9/F11/F13/F15_* (unlabelled numeric codes); females_over35, females_below35, males_over35, males_below35, femalesagric_*, malesagric_* (age-35 household composition splits).
+## NEW VARIABLES
+# crop_area: area planted with the crop (ha) (checked: cropland_used is for all crops) (as in doi_10.7910_DVN_HE6CEM)
+# hh_head_sex: sex of the household head (checked: sex is for the respondent)
+# farmer_group: is the respondent a member of a farmer group? (as in doi_10.7910_DVN_HE6CEM)
+# seed_buyer: household member who buys the seed, if it is bought
+# seed_financier: household member who provides the money to buy seed
+# sale_manager: household member who sells the crop (as in doi_10.25502_6W1Q-XJ07_D)
+# missing_traits: variety traits that the farmer needs but that the current varieties do not have
+# increases_drudgery: does this variety increase the drudgery of women? (long table)
+# decreases_drudgery: does this variety reduce the drudgery of women? (long table)
+# displaces_women: does this variety displace women from their usual activities? (long table)
+# maintains_women_employment: does this variety maintain or increase the employment of women? (long table)
+# needs_hard_to_access_inputs: does this variety need more inputs that are difficult to access for women? (long table)
+# improves_women_product: does this variety maintain or increase the quantity or quality of products controlled by women? (long table)
+# reduces_women_benefit_control: does this variety reduce the control of women over the benefits? (long table)
+# gender_impact_notes: explanation by the farmer of the effect on the control over the benefits (long table)
 
 carob_script <- function(path) {
 
@@ -45,6 +28,31 @@ The data collection aimed to investigate gender-responsive participatory variety
 Methodology: The study used a modified gender-responsive PVS tool integrating socio-demographic data with gender gap questions. Data was collected from 93 farmers through systematic random sampling. On-farm trials and demonstrations were conducted to facilitate farmer engagement, and participants ranked their preferred bean varieties. Descriptive statistical analysis was used to highlight gendered differences in preferences, examining factors such as land ownership, age, and education.
 "
 
+issues <- "
+	The Nakuru codebook has no labels for the codes. Variety codes 0, 12 and 14 are not known, and are 'unknown (Nakuru code ..)'.
+	There are no labels for the Embu codes for the reasons of a ranking, and for who decides; nor for the degree of the effects on women (both counties).
+	The county tables have areas in acres. The combined table has the same areas in ha, but its label is 'acres'.
+	farmland and cropland are not consistent for 4 Nakuru farmers who have more cropland than farmland.
+"
+
+notes <- "
+	A survey of 93 farmers who evaluated bean varieties at on-farm demonstrations in 2019. There are no plot data or yields.
+	Data paper: Nchanji et al. 2021, doi:10.3390/su132313164.
+	The Nakuru table has no farmer id. It is used in the order of the combined table (id 41 to 93).
+	That order was checked: sex, age group, education, marital status, land, bean area, varieties, buyer and seller are the same for all 53 farmers.
+	Nakuru variety codes 1 to 11 are from the combined table, that has the same records with labels.
+	Nakuru variety code 13 is Angaza. With that, the first and second choice in Nakuru are the percentages in the paper.
+	For women these are Nyota 48.1, Angaza 40.7, Mwitemania 11.1; and for men 60.9, 26.1 and 4.3.
+	seed_buyer: the labels in the combined table ('Man/Woman', 'Spouse') are wrong. The codes are 1 = man and 2 = woman, as follows from the sex of the respondent in Embu.
+	The holder of the land title is the same information as land_ownedby. Its labels are wrong for Nakuru; not used.
+	age: the combined table has the code of the age group for Nakuru. Therefore age is only known for Embu.
+	The seasons are the first and second season in the Embu questionnaire. In Nakuru there was one ranking.
+	long table: rank_variable is 'grown', 'known', 'preferred' or 'rejected'; or 'gender evaluation' for the varieties that were considered best.
+	long table: rank_score is the order given by the farmer (1 is the first). It is not used for 'known' varieties. It also has the livestock.
+	Not processed: Nakuru sub-county, division, location and village (codes without labels), planting season, degree of effects, names of enumerators.
+	Not processed: Embu occupation, household type, number of persons above and below 35 years, who decides on variety and seed, codes for reasons.
+"
+
 	uri <- "doi:10.7910/DVN/MO9LPT"
 	group <- "survey"
 	ff <- carobiner::get_data(uri, path, group)
@@ -53,15 +61,14 @@ Methodology: The study used a modified gender-responsive PVS tool integrating so
 		data_organization = "CIAT",
 		publication = "doi:10.3390/su132313164",
 		project = NA,
-		design = "gender-responsive PVS survey",
+		design = NA,
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "none",
-		notes = NA,
 		carob_contributor = "Cedric Ngakou",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Gemini 4 Neon;Claude Opus 5.6",
 		carob_date = "2026-08-19",
-		carob_completion = 75,
+		carob_completion = 85,
 		carob_effort = 3
 	)
 
@@ -73,7 +80,7 @@ Methodology: The study used a modified gender-responsive PVS tool integrating so
 	r2 <- utils::read.csv(f2, na.strings = "")
 	r3 <- utils::read.csv(f3, na.strings = "")
 
-	# Row alignment: Combined Dataset.dta ids 1-40 = Embu (r3), ids 41-93 = Nakuru (r2)
+	# ids 1-40 are Embu (r3) and ids 41-93 are Nakuru (r2; it has no id). See the notes
 	hhid_embu <- as.character(r3$id)
 	hhid_nakuru <- as.character(41:93)
 
@@ -88,11 +95,11 @@ Methodology: The study used a modified gender-responsive PVS tool integrating so
 		"25" = "Mexican", "99" = "other"
 	)
 
-	# Nakuru variety codes (1-11 cross-matched from Combined Dataset.dta; others unlabelled)
+	# Nakuru variety codes (1-11 from Combined Dataset.dta; 13 from the paper; others not known)
 	nakuru_var <- c(
 		"1" = "Mwitamania", "2" = "Wairimu", "3" = "Nyota", "4" = "Kifam",
 		"5" = "Gituru", "6" = "Noe", "7" = "Mukura", "8" = "Canadian wonder",
-		"9" = "KAT B1", "10" = "Rose coco", "11" = "Mexican"
+		"9" = "KAT B1", "10" = "Rose coco", "11" = "Mexican", "13" = "Angaza"
 	)
 
 	decode_var <- function(x, lookup, prefix) {
@@ -125,51 +132,43 @@ Methodology: The study used a modified gender-responsive PVS tool integrating so
 		adm1 = as.character(r1$county),
 		crop = "common bean",
 		is_survey = TRUE,
-		on_farm = FALSE,
+		on_farm = TRUE,
 		survey_year = 2019L,
 		sex = tolower(as.character(r1$sex)),
 		age = ifelse(r1$county == "Embu", as.numeric(r1$age), NA_real_),
 		age_group = as.character(r1$age_2),
-		hh_head_sex_ = tolower(gsub("-headed$", "", as.character(r1$hh_head))),
+		hh_head_sex = tolower(gsub("-headed$", "", as.character(r1$hh_head))),
 		education = tolower(as.character(r1$educlevel)),
 		civil_status = tolower(gsub("Seperated", "Separated", as.character(r1$marital))),
 		land_ownedby = tolower(as.character(r1$ownership)),
-		land_title_holder_ = tolower(as.character(r1$name_title)),
 		seed_source = tolower(as.character(r1$bean_source)),
-		seed_buyer_ = tolower(as.character(r1$Who_buys)),
-		seed_financier_ = tolower(as.character(r1$Who_provides_money)),
-		bean_seller_ = tolower(as.character(r1$Who_sells))
+		seed_buyer = c(`Man/Woman` = "man", Spouse = "woman", Both = "both man and woman")[as.character(r1$Who_buys)],
+		seed_financier = tolower(as.character(r1$Who_provides_money)),
+		sale_manager = tolower(as.character(r1$Who_sells))
 	)
 
 	d_embu <- data.frame(
 		hhid = hhid_embu,
 		location = trimws(as.character(r3$village)),
-		interview_date = NA_character_,
 		is_head = ifelse(r3$hhead == 1, TRUE, ifelse(r3$hhead == 2, FALSE, NA)),
 		education_years = as.numeric(r3$educ),
 		hh_size = as.numeric(r3$hhsize),
-		cooperative_member = ifelse(r3$group == 1, TRUE, ifelse(r3$group == 2, FALSE, NA)),
+		farmer_group = ifelse(r3$group == 1, TRUE, ifelse(r3$group == 2, FALSE, NA)),
 		farmland = as.numeric(r3$land) * acre_to_ha,
 		cropland = as.numeric(r3$land_cropped) * acre_to_ha,
-		cropland_used = as.numeric(r3$land_beans) * acre_to_ha,
-		missing_traits_ = embu_missing_traits
+		crop_area = as.numeric(r3$land_beans) * acre_to_ha,
+		missing_traits = embu_missing_traits
 	)
 
 	d_nakuru <- data.frame(
 		hhid = hhid_nakuru,
-		location = NA_character_,
 		interview_date = format(as.Date(r2$Date_interview, format = "%d.%m.%Y"), "%Y-%m-%d"),
-		is_head = NA,
-		education_years = NA_real_,
-		hh_size = NA_real_,
-		cooperative_member = NA,
 		farmland = as.numeric(r2$Tot_farmsize) * acre_to_ha,
 		cropland = as.numeric(r2$Tot_croparea) * acre_to_ha,
-		cropland_used = as.numeric(r2$Area_bean) * acre_to_ha,
-		missing_traits_ = NA_character_
+		crop_area = as.numeric(r2$Area_bean) * acre_to_ha
 	)
 
-	d <- merge(d, rbind(d_embu, d_nakuru), by = "hhid", all.x = TRUE, sort = FALSE)
+	d <- merge(d, carobiner::bindr(d_embu, d_nakuru), by = "hhid", all.x = TRUE, sort = FALSE)
 
 	geo <- data.frame(
 		adm1 = c("Embu", "Nakuru"),
@@ -180,6 +179,9 @@ Methodology: The study used a modified gender-responsive PVS tool integrating so
 		geo_source = "GADM 4.1, adm1"
 	)
 	d <- merge(d, geo, by = "adm1", all.x = TRUE, sort = FALSE)
+	d$planting_date <- "2019"
+	# different questionnaires
+	d$trial_id <- d$adm1
 	d <- d[order(as.integer(d$hhid)), ]
 	rownames(d) <- NULL
 
@@ -217,7 +219,7 @@ Methodology: The study used a modified gender-responsive PVS tool integrating so
 	for (k in 1:7) {
 		blocks[[length(blocks) + 1L]] <- make_long_block(
 			hhid_embu, decode_var(r3[[paste0("variety", k)]], embu_var, "Embu"),
-			"known", k
+			"known", NA
 		)
 	}
 
@@ -270,19 +272,19 @@ Methodology: The study used a modified gender-responsive PVS tool integrating so
 		if (any(keep)) {
 			blocks[[length(blocks) + 1L]] <- data.frame(
 				hhid = hhid_embu[keep],
-				rank_variable = "gender_evaluation",
+				rank_variable = "gender evaluation",
 				season = NA_character_,
 				rank_score = as.integer(k),
 				variety = v[keep],
 				variety_traits = NA_character_,
-				increases_drudgery_ = yn(r3[[paste0("F2_", k)]][keep]),
-				decreases_drudgery_ = yn(r3[[paste0("F4_", k)]][keep]),
-				displaces_women_ = yn(r3[[paste0("F6_", k)]][keep]),
-				maintains_women_employment_ = yn(r3[[paste0("F8_", k)]][keep]),
-				needs_hard_to_access_inputs_ = yn(r3[[paste0("F10_", k)]][keep]),
-				improves_women_product_ = yn(r3[[paste0("F12_", k)]][keep]),
-				reduces_women_benefit_control_ = yn(r3[[paste0("F14_", k)]][keep]),
-				gender_impact_notes_ = NA_character_
+				increases_drudgery = yn(r3[[paste0("F2_", k)]][keep]),
+				decreases_drudgery = yn(r3[[paste0("F4_", k)]][keep]),
+				displaces_women = yn(r3[[paste0("F6_", k)]][keep]),
+				maintains_women_employment = yn(r3[[paste0("F8_", k)]][keep]),
+				needs_hard_to_access_inputs = yn(r3[[paste0("F10_", k)]][keep]),
+				improves_women_product = yn(r3[[paste0("F12_", k)]][keep]),
+				reduces_women_benefit_control = yn(r3[[paste0("F14_", k)]][keep]),
+				gender_impact_notes = NA_character_
 			)
 		}
 	}
@@ -291,19 +293,19 @@ Methodology: The study used a modified gender-responsive PVS tool integrating so
 	keep_nak <- !is.na(v_nak) & nzchar(v_nak)
 	blocks[[length(blocks) + 1L]] <- data.frame(
 		hhid = hhid_nakuru[keep_nak],
-		rank_variable = "gender_evaluation",
+		rank_variable = "gender evaluation",
 		season = NA_character_,
 		rank_score = 1L,
 		variety = v_nak[keep_nak],
 		variety_traits = NA_character_,
-		increases_drudgery_ = yn(r2$Variety_increase_drudgery[keep_nak]),
-		decreases_drudgery_ = yn(r2$Variety_decrease_drudgery[keep_nak]),
-		displaces_women_ = yn(r2$Displace_women[keep_nak]),
-		maintains_women_employment_ = yn(r2$Employement_Inc_Maint[keep_nak]),
-		needs_hard_to_access_inputs_ = yn(r2$input_diff_access[keep_nak]),
-		improves_women_product_ = yn(r2$trait_inc_qlnty[keep_nak]),
-		reduces_women_benefit_control_ = yn(r2$Affect_ctrl_benefit[keep_nak]),
-		gender_impact_notes_ = trimws(as.character(r2$No_explain[keep_nak]))
+		increases_drudgery = yn(r2$Variety_increase_drudgery[keep_nak]),
+		decreases_drudgery = yn(r2$Variety_decrease_drudgery[keep_nak]),
+		displaces_women = yn(r2$Displace_women[keep_nak]),
+		maintains_women_employment = yn(r2$Employement_Inc_Maint[keep_nak]),
+		needs_hard_to_access_inputs = yn(r2$input_diff_access[keep_nak]),
+		improves_women_product = yn(r2$trait_inc_qlnty[keep_nak]),
+		reduces_women_benefit_control = yn(r2$Affect_ctrl_benefit[keep_nak]),
+		gender_impact_notes = trimws(as.character(r2$No_explain[keep_nak]))
 	)
 
 	# 6. Household livestock (standard animal + heads in long table)
@@ -330,5 +332,5 @@ Methodology: The study used a modified gender-responsive PVS tool integrating so
 	dlong <- dlong[order(as.integer(dlong$hhid), dlong$rank_variable, dlong$season, dlong$rank_score, dlong$animal), ]
 	rownames(dlong) <- NULL
 
-	carobiner::write_files(path, meta, d, long = dlong)
+	carobiner::write_files(path, meta, d, long = dlong, issues = issues, notes = notes)
 }

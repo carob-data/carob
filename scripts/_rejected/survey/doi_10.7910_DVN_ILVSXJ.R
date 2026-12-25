@@ -1,6 +1,14 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## REJECTED
+# Duplicate of doi:10.7910/DVN/28557 (Malawi Africa RISING baseline survey). The documentation of this dataset
+# says that arHhData.dta was processed from the raw data in 28557, and all 1,138 households are in 28557.
+# This dataset has household totals of the plot level data that are processed in 28557.
+# This script also has errors that were not fixed: the soil data are from a table in a paper (averaged over 0 to 120 cm,
+# and assigned to the wrong sites) and were joined to all households, and many village coordinates are far outside
+# the Dedza and Ntcheu districts.
+
 carob_script <- function(path) {
 
 "

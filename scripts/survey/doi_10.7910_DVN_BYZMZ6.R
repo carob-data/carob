@@ -1,6 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## NEW VARIABLES
+# erosion_control: measures used to control soil erosion on the field (also proposed for other survey scripts)
+
 carob_script <- function(path) {
 
 "
@@ -14,14 +17,23 @@ The survey encompasses 2,699 households in 270 communities, spanning five agroec
 "
 
 issues <- "
-	Garden area units (sec21_5a) and crop harvest quantities are not standardized in this script; crop records reflect cultivated crops and input types only.
+	The survey has no harvest amounts, so there are no yields. A record is a crop that was growing in a garden at the time of the survey.
+	Garden sizes are reported as classes. They were converted to ha with these assumptions: a volleyball court is 18 x 9 m (0.0162 ha) and a rugby field is 100 x 70 m (0.7 ha). 'more than a rugby field' is the reported number of rugby fields, and 'hectare(s)' the reported number of hectares. 'less than 1/2 volleyball court' (94 gardens) is NA. field_size is the size of the garden, not the area of the crop.
+	Inputs (fertilizer, organic matter, pesticides) are reported for the garden, without amounts, and the same values are given to all crops of the garden.
+	The questionnaire has one code (401) for herbicides, 'Glyphosate; Gramoxone', so that the herbicide product is unknown.
+	Coordinates are the mean of the GPS coordinates of the facilities (market, primary school, health center) of the community. 45 of 270 communities have no coordinates; these were filled with coordinates for the district, of which the source was not recorded in the original script.
 "
 
 notes <- "
-	Community GPS coordinates are joined from com_l_l.dta; missing coordinates are filled with district centroids (geo_from_source = FALSE), and negative GPS elevations (<0 m) are set to NA.
-	Livestock counts from hh_3_2_L.dta are stored in the long table (hhid, animal, heads), using livestock_id and livestock_name (excluding household pets dog/cat).
-	Dimethoate (code 303 in sec21_10b) is separated from herbicide_product into insecticide_product.
-	Not processed: hh_1_1.dta, hh_2_1.dta, hh_2_3a.dta, hh_2_4_L.dta, and consumption/anthropometry/expenditure/shock modules.
+	One record for each household, garden and crop (hh_2_1_L.dta, question 6, 'What crops are planted in this garden now?'). intercrops has the other crops in the garden. The 62 households without a garden are not included.
+	'Fresh beans (French, snake, winged)' and 'Leafy greens' are recorded as 'vegetable'. 'Other' crops are 'fruit' (other fruits), 'vegetable' (other vegetables) or 'unknown'.
+	variety_type is 'improved' if the household reported the use of improved seed for the crop in the garden (questions 11a and 11b).
+	sex, age, civil_status and occupation are for the household head.
+	farm_labour_hired is the number of people employed times the months, weeks per month and days per week they were employed in the last year. farm_labour_hh is the number of household members that worked on agriculture times the months, weeks per month and days per week that adult members worked; this assumes that all these members worked as much as the adults.
+	hh_income_source has the sources of income in the last 12 months (hh_4_1_L.dta, sources with 'Yes' for question 3).
+	Livestock counts (hh_3_2_L.dta) are in the long table (hhid, animal, heads); dogs and cats are excluded.
+	Negative GPS elevations were set to NA.
+	Not processed: share of the crops sold (sec21_8c, in classes), how long the crop will last (sec21_7), degree of erosion (sec21_9b), the daily wage (sec22_10) and in-kind labour (sec22_11 to sec22_14), forest and fallow land (hh_2_3a), agricultural extension (hh_2_5_L), and the modules on consumption, expenditure, anthropometry, shocks, migration and the community and market surveys.
 "
 
 	uri <- "doi:10.7910/DVN/BYZMZ6"
@@ -39,141 +51,215 @@ notes <- "
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-07-19",
 		carob_completion = 50,
-		carob_effort = 4
+		carob_effort = 4,
+		carob_LLM = "Claude Opus 5.6"
 	)
 
-	f <- ff[basename(ff) == "com_l_l.dta"]
-	f1 <- ff[basename(ff) == "hh_1_0.dta"]
-	f3 <- ff[basename(ff) == "hh_1_1_La.dta"]
-	f4 <- ff[basename(ff) == "hh_1_1_Lb.dta"]
-	f9 <- ff[basename(ff) == "hh_1_4.dta"]
-	f11 <- ff[basename(ff) == "hh_2_1_L.dta"]
-	f12 <- ff[basename(ff) == "hh_2_2.dta"]
-	f23 <- ff[basename(ff) == "hh_3_2_L.dta"]
-	f27 <- ff[basename(ff) == "hh_4_1_L.dta"]
+	r <- carobiner::read.dta(ff[basename(ff) == "com_l_l.dta"])
+	r1 <- carobiner::read.dta(ff[basename(ff) == "hh_1_0.dta"])
+	r3 <- carobiner::read.dta(ff[basename(ff) == "hh_1_1_La.dta"])
+	r4 <- carobiner::read.dta(ff[basename(ff) == "hh_1_1_Lb.dta"])
+	r9 <- carobiner::read.dta(ff[basename(ff) == "hh_1_4.dta"])
+	r11 <- carobiner::read.dta(ff[basename(ff) == "hh_2_1_L.dta"])
+	r12 <- carobiner::read.dta(ff[basename(ff) == "hh_2_2.dta"])
+	r23 <- carobiner::read.dta(ff[basename(ff) == "hh_3_2_L.dta"])
+	r27 <- carobiner::read.dta(ff[basename(ff) == "hh_4_1_L.dta"])
 
-	r <- carobiner::read.dta(f)
-	r1 <- carobiner::read.dta(f1)
-	r3 <- carobiner::read.dta(f3)
-	r4 <- carobiner::read.dta(f4)
-	r9 <- carobiner::read.dta(f9)
-	r11 <- carobiner::read.dta(f11)
-	r12 <- carobiner::read.dta(f12)
-	r23 <- carobiner::read.dta(f23)
-	r27 <- carobiner::read.dta(f27)
+### gardens (hh_2_1_L.dta)
+	# garden size (ha). volleyball court: 18 x 9 m; rugby field: 100 x 70 m
+	size <- c(`1/2 volleyball court` = 0.0081, `volleyball court` = 0.0162, `1/2 rugby field` = 0.35, `rugby field` = 0.7)[as.character(r11$sec21_5a)]
+	i <- which(r11$sec21_5a == "more than a rugby field")
+	size[i] <- r11$sec21_5b[i] * 0.7
+	i <- which(r11$sec21_5a == "hectare(s)")
+	size[i] <- r11$sec21_5b[i]
 
-	paste_uniq <- function(x) {
-		x <- trimws(as.character(x))
-		x <- unique(x[!is.na(x) & nzchar(x)])
-		if (length(x) == 0) NA_character_ else paste(x, collapse = "; ")
+	# inputs used in the garden (codes of question 10b)
+	inp <- paste0(" ", trimws(as.character(r11$sec21_10b)), " ")
+	anyinp <- r11$sec21_10a == "Yes"
+	om <- rep("", nrow(r11))
+	omcodes <- c(compost = 101, vermicompost = 102, `farmyard manure` = 103, `green manure` = 104, `poultry litter` = 105, unknown = 777)
+	for (j in 1:6) {
+		k <- grepl(paste0(" ", omcodes[j], " "), inp)
+		om[k] <- paste(om[k], names(omcodes)[j], sep = ";")
 	}
+	fert <- rep("", nrow(r11))
+	# 201: NPK 17-17-17; 202: NPK 20-10-10; 203: NPK 25-5-5; 204: urea; 205: liquid urea; 209: 'Grow Hariap'; 778: other inorganic fertilizer
+	fcodes <- c(NPK = "20[123]", urea = "20[45]", DAP = "206", TSP = "207", KCl = "208", unknown = "209|778")
+	for (j in 1:6) {
+		k <- grepl(paste0(" (", fcodes[j], ") "), inp)
+		fert[k] <- paste(fert[k], names(fcodes)[j], sep = ";")
+	}
+	ins <- rep("", nrow(r11))
+	# 303: Dimethoate; 304: Cypermethrin; 305: Dursban
+	icodes <- c(dimethoate = 303, cypermethrin = 304, chlorpyrifos = 305)
+	for (j in 1:3) {
+		k <- grepl(paste0(" ", icodes[j], " "), inp)
+		ins[k] <- paste(ins[k], names(icodes)[j], sep = ";")
+	}
+	fung <- rep("", nrow(r11))
+	# 301: Dithane; 302: Ridomil; 306: Tilt; 315: Copper; 318: Daconil
+	gcodes <- c(mancozeb = 301, metalaxyl = 302, propiconazole = 306, copper = 315, chlorothalonil = 318)
+	for (j in 1:5) {
+		k <- grepl(paste0(" ", gcodes[j], " "), inp)
+		fung[k] <- paste(fung[k], names(gcodes)[j], sep = ";")
+	}
+	herb <- grepl(" 401 ", inp)
 
-	# Community GPS coordinates (com_l_l.dta)
-	elv <- as.numeric(r$l2altitude)
-	elv[!is.na(elv) & elv < 0] <- NA_real_
-	d_com <- data.frame(
-		com_id = as.character(r$community),
-		elevation = elv,
-		latitude = round(as.numeric(r$l2latitude), 4),
-		longitude = round(as.numeric(r$l2longitude), 4),
-		geo_from_source = !is.na(r$l2latitude) & !is.na(r$l2longitude)
-	)
-	d_com <- d_com[!duplicated(d_com$com_id), ]
+	ero <- paste0(" ", trimws(as.character(r11$sec21_9d)), " ")
+	erosion <- rep("", nrow(r11))
+	enms <- c("terraces", "forest trees maintained", "trenches", "trees or bushes planted", "groundcover maintained", "water drainage", "mulching", "beds/ridges", "other")
+	ecodes <- c(1:8, 777)
+	for (j in 1:9) {
+		k <- grepl(paste0(" ", ecodes[j], " "), ero)
+		erosion[k] <- paste(erosion[k], enms[j], sep = ";")
+	}
+	erosion[which(r11$sec21_9c == "No")] <- "none"
 
-	# Household location and identifiers (hh_1_0.dta)
-	d1 <- data.frame(
-		hhid = as.character(r1$hhid),
-		com_id = as.character(r1$community),
-		adm1 = trimws(gsub(" Province", "", as.character(r1$province))),
-		adm2 = trimws(gsub(" District", "", as.character(r1$district)))
-	)
-	d1 <- d1[!duplicated(d1$hhid), ]
-	d1 <- merge(d1, d_com, by = "com_id", all.x = TRUE)
-
-	# Household head demographics and composition (hh_1_1_La.dta, hh_1_1_Lb.dta)
-	r3_h <- r3[!duplicated(r3$hhid), ]
-	d3 <- data.frame(
-		hhid = as.character(r3_h$hhid),
-		hh_child_12 = as.integer(r3_h$child_u12),
-		hh_child_5 = as.integer(r3_h$child_u5),
-		hh_adult_men = as.integer(r3_h$adult_male),
-		hh_adult_women = as.integer(r3_h$adult_female),
-		age = as.numeric(r3_h$sec11_4a),
-		sex = tolower(trimws(as.character(r3_h$sec11_3_gender)))
-	)
-	r4_h <- r4[!is.na(r4$sec11_7), ]
-	r4_h <- r4_h[!duplicated(r4_h$hhid), ]
-	d4 <- data.frame(
-		hhid = as.character(r4_h$hhid),
-		civil_status = tolower(trimws(as.character(r4_h$sec11_7))),
-		occupation = tolower(trimws(as.character(r4_h$sec11_8)))
-	)
-
-	# Household languages (hh_1_4.dta)
-	lang_map <- c("1" = "Tok Pisin", "2" = "Hiri Mota", "3" = "Unserdeutsch", "4" = "English", "5" = "local", "6" = "Kuanua", "777" = "other")
-	d5 <- data.frame(
-		hhid = as.character(r9$hhid),
-		language = sapply(strsplit(trimws(as.character(r9$sec14_1)), "\\s+"), function(x) {
-			v <- unname(lang_map[x])
-			v <- unique(v[!is.na(v)])
-			if (length(v) == 0) NA_character_ else paste(v, collapse = "; ")
-		}, USE.NAMES = FALSE)
-	)
-	d5 <- d5[!duplicated(d5$hhid), ]
-
-	# Garden crops, tenure, fertilizers, herbicides, and insecticides (hh_2_1_L.dta)
-	crop_map <- c("11" = "yam", "12" = "sweetpotato", "13" = "taro", "14" = "banana", "15" = "cassava",
-		"16" = "potato", "17" = "rice", "18" = "maize", "21" = "banana", "22" = "coconut",
-		"23" = "jackfruit", "24" = "papaya", "25" = "mango", "26" = "guava", "31" = "common bean",
-		"32" = "cabbage", "33" = "pumpkin", "41" = "groundnut", "42" = "galip", "43" = "areca nut",
-		"51" = "cocoa", "52" = "sago", "53" = "coffee", "56" = "tea")
-	# Primary crop code per garden (first numeric token in sec21_6)
-	c_tok <- sub("\\s.*$", "", trimws(as.character(r11$sec21_6)))
-	crp <- unname(crop_map[c_tok])
-
-	fert_map <- c("106" = "lime", "201" = "NPK", "202" = "NPK", "203" = "NPK", "204" = "urea",
-		"205" = "urea", "206" = "DAP", "207" = "TSP", "208" = "KCl")
-	inp_toks <- strsplit(trimws(as.character(r11$sec21_10b)), "\\s+")
-	ft <- sapply(inp_toks, function(x) {
-		v <- unique(unname(fert_map[x]))
-		v <- v[!is.na(v)]
-		if (length(v) == 0) NA_character_ else paste(v, collapse = ";")
-	}, USE.NAMES = FALSE)
-	hb <- sapply(inp_toks, function(x) if ("401" %in% x) "glyphosate" else NA_character_, USE.NAMES = FALSE)
-	ins <- sapply(inp_toks, function(x) if ("303" %in% x) "dimethoate" else NA_character_, USE.NAMES = FALSE)
-	hb_used <- grepl("yes", tolower(as.character(r11$sec21_10a)))
-	hb[is.na(hb) & hb_used] <- "unknown"
-
-	ten <- tolower(trimws(as.character(r11$sec21_5c)))
-	ten[ten == ""] <- NA_character_
-
-	d6 <- data.frame(
+	g <- data.frame(
 		hhid = as.character(r11$hhid),
 		field_id = as.character(r11$garden_num),
-		land_tenure = ten,
-		crop = crp,
-		fertilizer_type = ft,
-		herbicide_used = hb_used,
-		herbicide_product = hb,
-		insecticide_used = !is.na(ins),
-		insecticide_product = ins
+		field_size = size,
+		land_tenure = tolower(trimws(as.character(r11$sec21_5c))),
+		OM_used = om != "",
+		OM_type = gsub("^;", "", om),
+		fertilizer_used = fert != "",
+		fertilizer_type = gsub("^;", "", fert),
+		lime_used = grepl(" 106 ", inp),
+		insecticide_used = ins != "",
+		insecticide_product = gsub("^;", "", ins),
+		fungicide_used = fung != "",
+		fungicide_product = gsub("^;", "", fung),
+		herbicide_used = herb,
+		herbicide_product = ifelse(herb, "unknown", "none"),
+		erosion_control = gsub("^;", "", erosion),
+		crops = trimws(as.character(r11$sec21_6)),
+		improved = paste0(" ", trimws(as.character(r11$sec21_11b)), " "),
+		interview_date = as.character(r11$today)
 	)
-	d6 <- d6[!duplicated(d6[, c("hhid", "field_id")]), ]
+	g$land_tenure[which(g$land_tenure %in% c("", "don't know"))] <- NA
+	g$OM_type[!g$OM_used] <- "none"
+	g$fertilizer_type[!g$fertilizer_used] <- "none"
+	g$insecticide_product[!g$insecticide_used] <- "none"
+	g$fungicide_product[!g$fungicide_used] <- "none"
+	g$erosion_control[g$erosion_control == ""] <- NA
 
-	# Household farm labour (hh_2_2.dta)
-	d7 <- data.frame(
+	# one record for each crop in the garden
+	crops <- strsplit(g$crops, "\\s+")
+	n <- sapply(crops, length)
+	d <- g[rep(1:nrow(g), n), ]
+	d$code <- unlist(crops)
+	d$crops <- NULL
+	# 555 is "not applicable"
+	d <- d[d$code != "555", ]
+	d$variety_type <- NA
+	for (i in which(d$improved != "  ")) {
+		if (grepl(paste0(" ", d$code[i], " "), d$improved[i])) d$variety_type[i] <- "improved"
+	}
+	d$improved <- NULL
+
+	# codes of the questionnaire (garden_crop_vl). 14: cooking banana/plantain; 21: banana (eating, fruit); 13: taro or taro kongkong;
+	# 31: fresh beans (e.g. French, snake, winged); 32: leafy greens; 33: squash or pumpkin; 43: betel nut; 44: other nuts;
+	# 777: other grain, root or tuber; 778: other fruits; 779: other vegetables; 780: other crop
+	codes <- c(11:18, 21:26, 31:33, 41:44, 51:56, 777:780)
+	crpnms <- c("yam", "sweetpotato", "taro", "plantain", "cassava", "potato", "rice", "maize",
+		"banana", "coconut", "breadfruit", "papaya", "mango", "guava",
+		"vegetable", "vegetable", "pumpkin",
+		"groundnut", "galip", "areca nut", "unknown",
+		"cocoa", "sago", "coffee", "oil palm", "vanilla", "tea",
+		"unknown", "fruit", "vegetable", "unknown")
+	d$crop <- crpnms[match(d$code, codes)]
+	d$code <- NULL
+	d <- unique(d)
+
+	d$intercrops <- NA
+	gk <- paste(d$hhid, d$field_id)
+	crops <- tapply(d$crop, gk, function(x) x)
+	for (i in 1:nrow(d)) {
+		oth <- unique(crops[[gk[i]]])
+		oth <- oth[!(oth %in% c(d$crop[i], "unknown"))]
+		d$intercrops[i] <- if (length(oth) > 0) paste(sort(oth), collapse = ";") else "none"
+	}
+
+### household
+	com <- aggregate(r[, c("l2latitude", "l2longitude")], list(community = as.character(r$community)), mean, na.rm = TRUE)
+	elv <- r$l2altitude
+	elv[which(elv < 0)] <- NA
+	com$elevation <- aggregate(elv, list(community = as.character(r$community)), mean, na.rm = TRUE)$x
+	com$elevation[is.nan(com$elevation)] <- NA
+	names(com)[2:3] <- c("latitude", "longitude")
+	com$latitude <- round(com$latitude, 4)
+	com$longitude <- round(com$longitude, 4)
+	com$elevation <- round(com$elevation)
+
+	x <- data.frame(
+		hhid = as.character(r1$hhid),
+		community = as.character(r1$community),
+		adm1 = trimws(gsub(" Province", "", as.character(r1$province))),
+		adm2 = trimws(gsub(" District", "", as.character(r1$district))),
+		adm3 = trimws(as.character(r1$llg))
+	)
+	x <- merge(x, com, by = "community", all.x = TRUE)
+	x$community <- NULL
+	d <- merge(d, x, by = "hhid", all.x = TRUE)
+
+	# household head, and number of members
+	head <- which(r3$sec11_2_relat2hd == "head")
+	x <- data.frame(
+		hhid = as.character(r3$hhid),
+		pid = r3$pid,
+		age = as.numeric(r3$sec11_4a),
+		sex = tolower(trimws(as.character(r3$sec11_3_gender)))
+	)[head, ]
+	# 888 is "do not know"
+	x$age[which(x$age > 120)] <- NA
+	x4 <- data.frame(
+		hhid = as.character(r4$hhid),
+		pid = r4$pid,
+		civil_status = tolower(trimws(as.character(r4$sec11_7))),
+		occupation = tolower(trimws(as.character(r4$sec11_8)))
+	)
+	x4$civil_status[grepl("^don.t know$|^refused$", x4$civil_status)] <- NA
+	x4$occupation[which(x4$occupation == "not applicable")] <- NA
+	x <- merge(x, x4, by = c("hhid", "pid"), all.x = TRUE)
+	x$pid <- NULL
+	n <- aggregate(r3[, c("child_u12", "child_u5", "adult_male", "adult_female")], list(hhid = as.character(r3$hhid)), sum, na.rm = TRUE)
+	names(n)[-1] <- c("hh_child_12", "hh_child_5", "hh_adult_men", "hh_adult_women")
+	n$hh_size <- aggregate(r3$pid, list(hhid = as.character(r3$hhid)), length)$x
+	x <- merge(x, n, by = "hhid", all = TRUE)
+	d <- merge(d, x, by = "hhid", all.x = TRUE)
+
+	# languages (hh_1_4.dta); codes of the questionnaire (lang_vl)
+	lcodes <- c(1:6, 777)
+	lnms <- c("Tok Pisin", "Hiri Motu", "Unserdeutsch", "English", "Kuanua", "local", "other")
+	lng <- paste0(" ", trimws(as.character(r9$sec14_1)), " ")
+	language <- rep("", nrow(r9))
+	for (j in 1:7) {
+		k <- grepl(paste0(" ", lcodes[j], " "), lng)
+		language[k] <- paste(language[k], lnms[j], sep = ";")
+	}
+	language <- gsub("^;", "", language)
+	language[language == ""] <- NA
+	x <- data.frame(hhid = as.character(r9$hhid), language = language)
+	d <- merge(d, x, by = "hhid", all.x = TRUE)
+
+	# farm labour in the last year (hh_2_2.dta), in person-days
+	nwork <- lengths(strsplit(trimws(as.character(r12$sec22_1)), "\\s+"))
+	x <- data.frame(
 		hhid = as.character(r12$hhid),
-		farm_labour_hh = as.numeric(r12$sec22_9) * 12,
-		labour_cost = as.numeric(r12$sec22_10)
+		farm_labour_hh = nwork * r12$sec22_2 * r12$sec22_3 * r12$sec22_4,
+		farm_labour_hired = r12$sec22_6 * r12$sec22_7 * r12$sec22_8 * r12$sec22_9
 	)
-	d7 <- d7[!duplicated(d7$hhid), ]
+	x$farm_labour_hired[which(r12$sec22_5 == "No")] <- 0
+	d <- merge(d, x, by = "hhid", all.x = TRUE)
 
-	# Income sources (hh_4_1_L.dta)
-	d9 <- aggregate(hh_income_source ~ hhid,
-		data = data.frame(hhid = as.character(r27$hhid), hh_income_source = tolower(trimws(as.character(r27$sec41__inc_name)))),
-		FUN = paste_uniq)
+	# income sources in the last 12 months (hh_4_1_L.dta)
+	inms <- c("crops", "livestock", "fishing", "betelnut", "family business", "government wage", "private sector wage", "other wage")
+	x <- data.frame(hhid = as.character(r27$hhid), src = inms[match(r27$sec41__inc_id, c(1:7, 777))])[which(r27$sec41_3 == "Yes"), ]
+	x <- aggregate(x["src"], x["hhid"], paste, collapse = ";")
+	names(x)[2] <- "hh_income_source"
+	d <- merge(d, x, by = "hhid", all.x = TRUE)
 
-	# Livestock ownership in long table (hh_3_2_L.dta; livestock_id/livestock_name is animal, sec32_2 is heads)
+	# livestock, in the long table (hh_3_2_L.dta; livestock_id/livestock_name is animal, sec32_2 is heads)
 	lid <- as.character(r23$livestock_id)
 	lnm <- tolower(trimws(as.character(r23$livestock_name)))
 	ani_map <- c("1" = "pig", "2" = "pig", "3" = "pig", "4" = "chicken", "5" = "chicken", "6" = "chicken",
@@ -198,19 +284,10 @@ notes <- "
 		animal = an,
 		heads = as.numeric(r23$sec32_2)
 	)
-	dlong <- dlong[!is.na(dlong$animal) & !is.na(dlong$heads) & dlong$hhid %in% d1$hhid, ]
+	dlong <- dlong[!is.na(dlong$animal) & !is.na(dlong$heads) & dlong$hhid %in% d$hhid, ]
 	dlong <- aggregate(heads ~ hhid + animal, data = dlong, FUN = sum)
 
-	# Assemble main table
-	d <- merge(d1, d6, by = "hhid", all = TRUE)
-	d <- merge(d, d3, by = "hhid", all.x = TRUE)
-	d <- merge(d, d4, by = "hhid", all.x = TRUE)
-	d <- merge(d, d5, by = "hhid", all.x = TRUE)
-	d <- merge(d, d7, by = "hhid", all.x = TRUE)
-	d <- merge(d, d9, by = "hhid", all.x = TRUE)
-	d <- d[!is.na(d$adm1), ]
-
-	# Standardize district names and fill missing coordinates from district centroids
+	# district names, and coordinates for the districts for communities without GPS
 	d$adm2 <- gsub("/", "-", d$adm2)
 	d$adm2 <- carobiner::replace_values(d$adm2,
 		c("Ambunti-Drekikier", "Kainanatu", "Tambul Nebilyer", "Popondetta"),
@@ -230,29 +307,18 @@ notes <- "
 	)
 	d <- merge(d, geo, by = "adm2", all.x = TRUE)
 	miss <- is.na(d$longitude) | is.na(d$latitude)
+	d$geo_from_source <- !miss
 	d$longitude[miss] <- d$lon[miss]
 	d$latitude[miss] <- d$lat[miss]
-	d$geo_from_source[miss] <- FALSE
 	d$lon <- d$lat <- NULL
 
-	# Map yield_part by crop
-	d$yield_part <- NA_character_
-	d$yield_part[d$crop %in% c("maize", "rice")] <- "grain"
-	d$yield_part[d$crop %in% c("common bean", "groundnut", "areca nut", "galip", "cocoa", "coffee")] <- "seed"
-	d$yield_part[d$crop %in% c("cassava", "sweetpotato")] <- "roots"
-	d$yield_part[d$crop %in% c("yam", "taro", "potato")] <- "tubers"
-	d$yield_part[d$crop %in% c("banana", "coconut", "jackfruit", "papaya", "mango", "guava", "pumpkin")] <- "fruit"
-	d$yield_part[d$crop %in% c("cabbage", "tea")] <- "leaves"
-	d$yield_part[d$crop == "sago"] <- "stems"
-	d$yield_part[!is.na(d$crop) & is.na(d$yield_part)] <- "none"
-
+	d$yield_part <- "none"
 	d$country <- "Papua New Guinea"
 	d$currency <- "PGK"
 	d$survey_year <- 2023L
 	d$is_survey <- TRUE
 	d$on_farm <- TRUE
-	d$trial_id <- ifelse(!is.na(d$field_id), paste(d$hhid, d$field_id, sep = "_"), d$hhid)
-	d$com_id <- NULL
+	d$trial_id <- "1"
 
 	carobiner::write_files(path, meta, d, long = dlong, issues = issues, notes = notes)
 }

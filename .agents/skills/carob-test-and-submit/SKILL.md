@@ -23,7 +23,7 @@ Review each message from `carobiner::write_files()`: fix real errors, and explai
 
 - **`missing variables`**: add a real value if available; otherwise omit the column and note it in `notes` (never add empty `NA`/`""` placeholder columns). A message about `carob_contributor` is expected until the human fills it in.
 - **`unknown variables`**: map to terminag if a term exists (see `carob-vocabulary`), or keep meaningful new variables with plain descriptive names (no trailing `_`) and document them in the `## NEW VARIABLES` comment block.
-- **`out of bounds`**: fix unit or calculation errors; **never set real outliers to `NA`** — keep them and, when many values are out of bounds, check *why* (few plots, median outside terminag limit, or treatment-driven) and state it in one short `issues` line.
+- **`out of bounds`**: fix unit or calculation errors; **never set real outliers to `NA`** (but see "Very small areas" in `carob-survey` for per-hectare values) — keep them and, when many values are out of bounds, check *why* (few plots, median outside terminag limit, or treatment-driven) and state it in one short `issues` line.
 - **`bad datatype` / `empty` / `untrimmed`**: coerce explicitly and clean with `trimws()`.
 - **`NA detected`**: investigate and fix; never drop rows merely to silence it.
 - **`invalid terms`**: fix spelling/case variants; keep meaningful missing vocabulary values and list them in `## NEW VALUES` (do not replace with `"none"`/`"unknown"`). Join multiple values with `";"` even if `multiple_allowed = "no"`. Use `"unknown"`, `"none"`, `"mixture"` only literally.
