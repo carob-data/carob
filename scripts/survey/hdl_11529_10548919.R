@@ -26,7 +26,7 @@ issues <- "
 notes <- "
 	Survey of 406 households in 2015 on the willingness to pay for laser land levelling. One record per household.
 	irrigation_cost was in NPR per farm; it is now per ha. irrigated was TRUE for all; it is now only TRUE if there was a cost for irrigation or if parcels can be irrigated.
-	Education is in years (education_years), and of the head of the household, as is sex. The district is adm3 (GADM); the other surveys in Nepal have the district in adm2.
+	Education is in years (education_years), and of the head of the household, as is sex. The district is adm2 and the province is adm1, as in the other surveys in Nepal (the file has the former development regions).
 	NOT PROCESSED: the bids and answers on the price of levelling, the yield of rice plus wheat, gross revenue and margin, the area of rice and wheat,
 	the cost of levelling and bunds, the area of the bunds, farming experience, migrated members, bullocks, use of four wheel tractors,
 	and the opinion on water use after making bunds.
@@ -58,8 +58,7 @@ notes <- "
 		hhid = as.character(r$hhid),
 		trial_id = as.character(r$hhid),
 		country = "Nepal",
-		adm1 = c(mwr="Mid-Western", fwr="Far-Western")[r$q11b_region],
-		adm3 = carobiner::fix_name(r$q11c_district, "title"),
+		adm2 = carobiner::fix_name(r$q11c_district, "title"),
 		survey_year = 2015L,
 		on_farm = TRUE,
 		is_survey = TRUE,
@@ -85,14 +84,14 @@ notes <- "
 	)
 
 	loc <- data.frame(
-		adm2 = c("Mahakali", "Seti", "Bheri", "Bheri"),
-		adm3 = c("Kanchanpur", "Kailali", "Banke", "Bardiya"),
+		adm1 = c("Sudurpashchim", "Sudurpashchim", "Lumbini", "Lumbini"),
+		adm2 = c("Kanchanpur", "Kailali", "Banke", "Bardiya"),
 		longitude = c(80.3233, 80.8808, 81.8242, 81.4032),
 		latitude = c(28.8617, 28.7416, 28.087, 28.3836),
 		geo_uncertainty = c(39487, 47766, 39293, 36249),
 		geo_source = "GADM 4.1, adm3"
 	)
-	d <- merge(d, loc, by="adm3", all.x = TRUE)
+	d <- merge(d, loc, by="adm2", all.x = TRUE)
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

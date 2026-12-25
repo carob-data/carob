@@ -1,16 +1,18 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## DUPLICATE
-# The same 1145 samples are in hdl:11529/10548218 (with more household codes, HHID) and hdl:11529/10548150 (same file).
+## REJECTED
+# Duplicate of hdl:11529/10548218, which is kept. The same 1145 samples are in hdl:11529/10548218 and in hdl:11529/10548272 (same file as this one).
+# 10548218 is kept because it has more household codes (HHID); these are needed to merge the soil samples with the crop cuts
+# (hdl:11529/10548235) and the household survey (hdl:11529/10548039). Nothing is lost.
 # hdl:11529/10548307 (TAMASA Tanzania compilation) also has the same soil data
 
 carob_script <- function(path) {
 
 "
-TAMASA_TZ_APS_2016_Soil
+TAMASA Tanzania. Agronomy Panel Survey (APS) 2016. Crop Cut & Soil data
 
-Data of soil samples (0-20, 20-50cm) as part of the Agronomy Panel Survey (APS) implemented in the Southern Highlands, Northern and Eastern Zones of Tanzania.  Farmers maize fields were randomly selected three 1 X 1 km areas from 22 10km x 10 km sampling grids. Replicated crop cuts were also made along with household, focal plot and community surveys. These can be found under TAMASA_TZ_APS_xxxxx_2016
+The 2016 Agronomy Panel Survey (APS) for Tanzania is the first wave of a yearly farm household panel dataset collected under the BMGF-funded project Taking Maize Agronomy to Scale in Africa (TAMASA), in collaboration with the Sustainable Intensification Innovation Lab (SIIL). The APS is a detailed farm household survey with agronomic, yield and soils components for a focal field. This is a yearly panel survey, i.e. data are collected on the same households and fields every year for the duration of the project. The purpose of the data collection is severalfold: 1. To better document spatio-temporal variability in agronomic management and yield outcomes 2. To facilitate research on a. drivers of yield outcomes (i.e. role of alternative agronomic practices), and b. the determinants of farmer decision-making (i.e. in adopting particular agronomic practices) that contribute to observed yield outcomes 3. To test the hypothesis that farm-level socioeconomic data adds value to our understanding of yield outcomes (and, thus, our ability to predict such outcomes in the future, using geospatially explicit approaches) 4. To serve as a baseline for the evaluation of site-specific nutrient management tools, using randomized control experimental approaches, combined with econometric analysis of panel survey data (2018-11-14)
 "
 
 issues <- "
@@ -30,18 +32,18 @@ notes <- "
 	If there is no code at all, hhid is the FarmID, as in hdl:11529/10548235. It is missing for two farms in Rukwa.
 	N03020202 is used for two farms; the one in Ngasini is N03020202_2, as in hdl:11529/10548235.
 	EC is in uS/cm and not in dS/m as reported (values up to 321); converted to mS/cm.
-	C and N are total C and total N.
+	C and N are total C and total N. Village and ward were switched.
 	9 samples without results were removed.
 	Zone is not an administrative unit; it is in region.
-	The Mehlich-3 method was used for P; it was given as Olsen. P is extractable and not total P.
+	NOT PROCESSED: TAMASA_TZ_APS_CC_2016.xls only has metadata of the crop cuts, no data.
 "
 
-	uri <- "hdl:11529/10548272"
+	uri <- "hdl:11529/10548150"
 	group <- "soil_samples"
 	ff <- carobiner::get_data(uri, path, group)
 
-	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
-		data_organization = "CIMMYT; MSU; SARI",
+	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=1,
+		data_organization = "CIMMYT",
 		publication = NA,
 		project = "TAMASA",
 		design = NA,
@@ -49,9 +51,9 @@ notes <- "
 		response_vars = "none",
 		treatment_vars = "none",
 		related_to = "survey:hdl_11529_10548235",
-		carob_contributor = "Mitchelle Njukuya",
+		carob_contributor = "Blessing Dzuda",
 		carob_effort = NA,
-		carob_date = "2025-08-18",
+		carob_date = "2025-09-01",
 		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 100
 	)

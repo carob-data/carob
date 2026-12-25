@@ -2,7 +2,7 @@
 # license: GPL (>=3)
 
 ## DUPLICATE
-# The same 1145 samples are in hdl:11529/10548150 and hdl:11529/10548272. These have fewer household codes (HHID).
+# The same 1145 samples are in hdl:11529/10548150 and hdl:11529/10548272 (both rejected). These have fewer household codes (HHID).
 # hdl:11529/10548307 (TAMASA Tanzania compilation) also has the same soil data
 
 carob_script <- function(path) {

@@ -2,7 +2,7 @@
 # license: GPL (>=3)
 
 ## DUPLICATE
-# The same 280 samples are in hdl:11529/10548219. That dataset has one more sample, but no farm codes
+# The same 280 samples are in hdl:11529/10548219 (rejected). That dataset has one more sample, but no farm codes
 # hdl:11529/10548307 (TAMASA Tanzania compilation) also has the same soil data
 
 carob_script <- function(path) {
@@ -41,7 +41,7 @@ notes <- "
 		data_type = "survey",
 		response_vars = "none",
 		treatment_vars = "none",
-		related_to = "survey:hdl_11529_10548143;overlaps:hdl_11529_10548219",
+		related_to = "survey:hdl_11529_10548143",
 		carob_contributor = "Blessing Dzuda",
 		carob_effort = 3,
 		carob_date = "2026-06-28",

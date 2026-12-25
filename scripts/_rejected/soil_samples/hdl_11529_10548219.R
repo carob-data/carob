@@ -1,9 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## DUPLICATE
-# 280 of the 281 samples are also in hdl:11529/2188664. That dataset has the farm codes that are needed to merge the soil
-# samples with the crop cuts (hdl:11529/10548143). The one that is only here is from Kilimamzinga (Tanga)
+## REJECTED
+# Duplicate of hdl:11529/2188664, which is kept. 280 of the 281 samples are also in hdl:11529/2188664. That dataset has the farm codes that are needed to merge the soil
+# samples with the crop cuts (hdl:11529/10548143). The one sample that is only here (and that is lost) is from Kilimamzinga (Tanga).
 # hdl:11529/10548307 (TAMASA Tanzania compilation) also has the same soil data
 
 ## NOTES
@@ -37,7 +37,6 @@ This dataset consists of soil data from Baseline Yield Survey conducted in South
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 		data_organization = "CIMMYT",
 		publication = NA,
-		related_to = "overlaps:hdl_11529_2188664",
 		project = "TAMASA",
 		design = NA,
 		data_type = "survey",

@@ -22,7 +22,8 @@ issues <- "
 	household in the same order. The k-th list of crops of a household is used with its k-th plot. This is the order of the forms and not a key; 
 	for 1592 of the 1612 plots the plot number is the same as the position. Three households with a different number of plots in the two lists are not used for yield.
 	Before, the plot was looked up with the number of the household, so that field sizes and yields were from other plots (maize yields up to 741 t/ha).
-	The harvest is in local units. The weights of a debe, bunch, bale and bucket are estimates by crop, and could not be checked.
+	The harvest is in local units. The weights of a debe, bunch, bale and bucket are estimates by crop. A debe (tin of 20 litres) of maize is 18.5 kg (18 to 19 kg in the literature; 20 kg was used before); 
+	the values for the other crops agree with their bulk density but no source with measured weights was found. No source was found for a bunch of bananas (15 kg; 44 records) or a bale (7 records).
 	A crop that uses 'less than a quarter' of a plot is given one eighth of the plot.
 	Yields above 15 t/ha for cereals, 5 t/ha for legumes and oilseeds and 60 t/ha for other crops were set to NA (3 values); such values come from very small plots or from wrong units.
 	bc_crop is the border crop. It was used as the previous crop; this was removed.
@@ -131,8 +132,9 @@ notes <- "
 	## harvest in kg
 	unit_kg <- c(bag_100_kg=100, bag_90_kg=90, bag_50_kg=50, bag_25_kg=25, bag_10_kg=10, bag_5_kg=5,
 		tonne=1000, kg=1, litre=0.75, cart=200, canter=3000, pickup=1000, crate=20)
-	# estimates of the weight (kg) of local units, by crop
-	debe_kg <- c(maize=20, beans=16, cowpeas=16, pigeon_pea=16, sunflower=8, groundnut=6, sesame=11, sorghum=15, finger_millet=17, 
+	# estimates of the weight (kg) of local units, by crop. A debe is a tin of 20 litres; for maize it holds 18 to 19 kg
+	# (Mkenda and Van Campenhout, 2011, IGC working paper on transaction costs in Tanzania). The other crops follow their bulk density.
+	debe_kg <- c(maize=18.5, beans=16, cowpeas=16, pigeon_pea=16, sunflower=8, groundnut=6, sesame=11, sorghum=15, finger_millet=17, 
 		wheat=16, paddy=11, soyabeans=16, field_peas=16, green_gram=16, chick_peas=16, coffee=10, avocado=13, irish_potatoes=15, 
 		sweet_potatoes=14, tomatoes=12, chilies=6, fiwi=16, legume_other=16, other=12, pyrethrum=4)
 	bunch_kg <- c(banana=15, veg_other=3)
