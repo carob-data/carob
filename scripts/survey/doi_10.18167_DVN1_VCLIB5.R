@@ -1,148 +1,121 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# 200 weed abundance surveys (Abidjan, 2015-2016), cassava/maize/okra. One
-# row per species observed (rating>0), converted to % cover via the source's
-# 1-9 scale. Species linked to Latin name/family via r1d's lookup table.
-# Site metadata (soil_type, landscape, crop stage, total cover) repeats per
-# row. soil_type covers 5 mutually-exclusive categories from the source
-# (sandy/sandy-clay/clayey/hydromorphic/gravelly) 
-
-## ISSUES
-# Culture_origine sometimes lists 2 crops - first used as crop, rest go in
-# intercrops. f3-f5 duplicate the Excel workbook, not used. Landscape/
-# growth-stage are one-hot coded in source, collapsed into single fields
-# here. Some species codes may not match the r1d lookup - left as NA.
-
+## NEW VARIABLES
+# weed_family: botanical family of the weed species
 
 carob_script <- function(path) {
-  
-"
-Weed survey in food crops in Abidjan district, Cote d'Ivoire (2015)
 
-Weed abundance survey of food crops (cassava, maize, okra) in the
-peri-urban area of Abidjan district, Cote d'Ivoire, 2015-2016. 200 survey
-plots, 324 weed species, rated on a cover-abundance scale (1-9, converted
-here to % ground cover). Site metadata includes soil type, landscape
-position, crop growth stage at survey, and total weed cover. Species codes
-are linked to Latin names and plant families via a lookup table included
-in the source workbook.
-"
-  
-  uri <- "doi:10.18167/DVN1/VCLIB5"
-  group <- "survey"
-  ff  <- carobiner::get_data(uri, path, group)
-  
-  meta <- carobiner::get_metadata(uri, path, group, major=3, minor=0,
-		data_organization = "CIRAD; UGA",
+"Weed survey in food crops in Adbijan disctrict, Côte d'Ivoire (2015)
+
+Weed survey of food crop (cassava, maize, okra) in the peri-urban area of the Abidjan District, Cote d'Ivoire from 2015 to 2016. Rating in abundance index 1-5 transformed into scale 1-9. This dataset covers 200 plant surveys for 324 weed species."
+
+	issues <- "
+	All surveys have 2015 as the year, but the survey was done in 2015 and 2016.
+	The locations of the fields are not given. The coordinates are those of the Abidjan district.
+	Scores were on a 1 to 5 scale. The 1 to 9 scale and the cover percentages were derived from that by the authors.
+	That gives covers near the top of the original classes, e.g. 50% for a cover between 1/4 and 1/2.
+	The species code HXESC is not in the species list, so that its name is not known.
+	The score 11 of Eleusine indica in one field must be an error (probably for 1) and was set to NA.
+	"
+
+	notes <- "
+	Weed species cover is the percentage that the authors give for each score on the 1 to 9 scale.
+	Fields with two crops (maize and cassava, or cassava and tomato) have one record for each crop.
+	Growth stage is the stage of the crop cycle: early, mid, or late. Some fields have two stages.
+	NOT PROCESSED
+	Climate and crop type (tuber or food crop).
+	"
+
+	uri <- "doi:10.18167/DVN1/VCLIB5"
+	group <- "survey"
+	ff <- carobiner::get_data(uri, path, group)
+
+	meta <- carobiner::get_metadata(uri, path, group, major=3, minor=0,
+		data_organization = "UFHB; CIRAD; UGA",
 		publication = NA,
 		project = "Amatrop",
-		design = "weed abundance survey in 200 fields",
+		design = "Weed survey in 200 fields",
 		data_type = "survey",
 		treatment_vars = "none",
-		response_vars = "weed_species;weed_cover",
-		notes = NA,
+		response_vars = "weed_cover;weed_species;weed_species_cover",
 		carob_contributor = "Stella Muthoni",
 		carob_date = "2026-07-23",
-		carob_completion = 75,
-		carob_effort = 5
-  )
-  
-  f1 <- ff[basename(ff) == "CDI-SAB-2015-VIV-AD.xlsx"]
-  f2 <- ff[basename(ff) == "CDI-SAB-2015-VIV-AD-DOC.txt"]
-  f3 <- ff[basename(ff) == "CDI-SAB-2015-VIV-AD-FLO.txt"]
-  f4 <- ff[basename(ff) == "CDI-SAB-2015-VIV-FAC.txt"]
-  f5 <- ff[basename(ff) == "CDI-SAB-2015-VIV-PA-FLO.txt"]
-  
-  r1a <- carobiner::read.excel(f1, sheet="Méta données")
-  r1b <- carobiner::read.excel(f1, sheet="Facteurs")
-  r1c <- carobiner::read.excel(f1, sheet="Floristique")
-  r1d <- carobiner::read.excel(f1, sheet="Données origine")
-  
-  ## r2/f3/f4/f5: documentation and duplicate plain-text versions of r1b/r1c,
-  ## not used further - see ISSUES
-  r2 <- readLines(f2, encoding = "latin1")
-  
-  ### Species Latin name / family lookup, from r1d (columns: 2=name, 3=family,
-  ### 4=code). The table starts the row after the "CODE" header and runs to
-  ### the last row with a real code value.
-  header_row <- which(r1d[[4]] == "CODE")
-  last_row <- max(which(!is.na(r1d[[4]]) & r1d[[4]] != "CODE"))
-  species_lookup <- data.frame(
-    code = r1d[[4]][(header_row + 1):last_row],
-    weed_species = r1d[[2]][(header_row + 1):last_row],
-    weed_family = r1d[[3]][(header_row + 1):last_row]
-  )
-  
-  ### Site-level metadata, from r1b, translated from French
-  get_row <- function(label) unlist(r1b[r1b[[1]] == label, -1])
-  
-  soil_lookup <- data.frame(
-    fr = c("SABLEU", "SABLAR", "ARGILE", "HYDRO", "GRAVIL"),
-    en = c("sandy", "sandy-clay", "clayey", "hydromorphic", "gravelly")
-  )
-  pos_lookup <- data.frame(
-    fr = c("PLATEA", "HAUPEN", "VERSAN", "BASPEN"),
-    en = c("plateau", "upper slope", "hillside", "lower slope")
-  )
-  stage_lookup <- data.frame(
-    fr = c("DEBCLE", "MILCLE", "FINCLE"),
-    en = c("early", "mid", "late")
-  )
-  
-  pick_onehot <- function(labels, lookup) {
-    vals <- sapply(labels, function(l) {
-      row <- suppressWarnings(as.numeric(get_row(l)))
-      ifelse(!is.na(row) & row == 1, lookup$en[lookup$fr == l], NA)
-    })
-    apply(vals, 1, function(x) { x <- x[!is.na(x)]; if (length(x) == 0) NA else x[1] })
-  }
-  
-  crop_lookup <- c(manioc="cassava", mais = "maize", `mais/manioc` = "maize_cassava", `manioc/tomate` = "cassava_tomato", gombo = "okra")
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 100,
+		carob_effort = 6
+	)
 
-  
-  d1b <- data.frame(
-    field_id = names(r1b)[-1],
-    crop = crop_lookup[get_row("Culture_origine")],
-    date = as.character(as.integer(get_row("Année"))),
-    country = "Côte d'Ivoire",
-    location = get_row("Lieu"),
-    soil_type = pick_onehot(soil_lookup$fr, soil_lookup),
-    landscape_position = pick_onehot(pos_lookup$fr, pos_lookup),
-    growth_stage = pick_onehot(stage_lookup$fr, stage_lookup),
-    weed_cover = as.numeric(get_row("RECOUVR")),   # suggested field, survey-level total (%)
-    irrigated = tolower(get_row("Irrigation")) %in% c("inonde", "inondé")
-  )
-  
-  ### Coordinates - single location (Abidjan) for all surveys
-  # g <- carobiner::adm_pointRadius("CIV", 2)
-  # carobiner::dfput(g[g$adm2 == "Abidjan", ])
-  d1b$longitude <- -4.065
-  d1b$latitude <- 5.4203 
-  d1b$geo_uncertainty <- 41047
-  d1b$geo_source <- "GADM 4.1, adm2" 
-  d1b$geo_from_source <- FALSE
-  
-  ### Weed abundance, one row per species actually observed per survey.
-  ### Ratings (1-9) converted to % cover using the source's decoding table.
-  rating_to_cover <- data.frame(rating = 1:9, cover = c(1, 7, 15, 30, 50, 70, 85, 93, 100))
-  
-  present <- which(!is.na(r1c[, -1]) & r1c[, -1] > 0, arr.ind = TRUE)
-  d <- data.frame(
-    field_id = names(r1c)[-1][present[, "col"]],
-    weed_code = r1c[[1]][present[, "row"]],
-    ground_cover = rating_to_cover$cover[match(r1c[, -1][present], rating_to_cover$rating)]
-  )
-  
-  ### Link species codes to Latin name / family
-  d <- merge(d, species_lookup, by.x = "weed_code", by.y = "code", all.x = TRUE)
-  d <- merge(d, d1b, by = "field_id", all.x = TRUE)
-  
-  d$weed_code <- NULL
-  d$on_farm <- TRUE
-  d$is_survey <- TRUE
-  d$intercropped <- grepl("_", d$crop)
-  
-  carobiner::write_files(path, meta, d)
+	f <- ff[basename(ff) == "CDI-SAB-2015-VIV-AD.xlsx"]
+
+	r1 <- carobiner::read.excel(f, sheet="Facteurs")
+	r2 <- carobiner::read.excel(f, sheet="Floristique")
+	r3 <- carobiner::read.excel(f, sheet="Données origine", col_names=FALSE)
+
+	# the fields are in columns
+	get_row <- function(label) unname(unlist(r1[r1[[1]] == label, -1]))
+
+	# combine the classes that are marked, with 1 (or an x), for each field
+	get_class <- function(labels) {
+		x <- sapply(names(labels), function(i) ifelse(is.na(get_row(i)), NA, labels[i]))
+		x <- apply(x, 1, function(i) paste(na.omit(i), collapse=";"))
+		ifelse(x == "", NA, x)
+	}
+
+	crops <- c(manioc="cassava", mais="maize", "mais/manioc"="maize", "manioc/tomate"="cassava", gombo="okra")
+	intercrops <- c("mais/manioc"="cassava", "manioc/tomate"="tomato")
+
+	d <- data.frame(
+		trial_id = names(r1)[-1],
+		date = "2015",
+		country = "Côte d'Ivoire",
+		location = "Abidjan",
+		longitude = -4.065,
+		latitude = 5.4203,
+		geo_uncertainty = 41047,
+		geo_source = "GADM 4.1, adm2",
+		geo_from_source = FALSE,
+		crop = unname(crops[get_row("Culture_origine")]),
+		intercrops = unname(intercrops[get_row("Culture_origine")]),
+		soil_type = get_class(c(SABLEU="sandy", SABLAR="sandy clay", ARGILE="clayey", HYDRO="hydromorphic", GRAVIL="gravelly")),
+		landscape_position = get_class(c(PLATEA="plateau", HAUPEN="upper slope", VERSAN="hillside", BASPEN="lower slope")),
+		growth_stage = get_class(c(DEBCLE="early", MILCLE="mid", FINCLE="late")),
+		weed_cover = as.numeric(get_row("RECOUVR")),
+		stress = "weeds",
+		irrigated = FALSE,
+		irrigation_method = "none",
+		is_survey = TRUE,
+		on_farm = TRUE
+	)
+	d$intercropped <- !is.na(d$intercrops)
+
+	# one record for each crop
+	d2 <- d[d$intercropped, ]
+	d2[, c("crop", "intercrops")] <- d2[, c("intercrops", "crop")]
+	d <- rbind(d, d2)
+	d <- d[order(d$trial_id), ]
+
+	# species names
+	i <- which(r3[[4]] == "CODE")
+	species <- data.frame(
+		code = r3[[4]],
+		weed_species = trimws(r3[[2]]),
+		weed_family = trimws(gsub("\\(.*", "", r3[[3]]))
+	)[-(1:i), ]
+
+	score <- as.matrix(r2[, -1])
+	i <- which(!is.na(score), arr.ind=TRUE)
+	# cover for scores 1 to 9
+	cover <- c(1, 7, 15, 30, 50, 70, 85, 93, 100)
+	long <- data.frame(
+		trial_id = colnames(score)[i[, "col"]],
+		code = r2[[1]][i[, "row"]],
+		weed_species_cover = cover[as.integer(score[i])]
+	)
+	long <- merge(long, species, by="code", all.x=TRUE)
+	long$weed_species[long$code == "HXESC"] <- "unknown"
+	long$code <- NULL
+	long <- long[order(long$trial_id, long$weed_species), ]
+
+	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

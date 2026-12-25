@@ -6,15 +6,10 @@
 # This script uses only the 2013 files.
 
 ## NEW VALUES
-# crop: tanaposi, masuku, custard apple, masau, nsawawa, msawawa, bonongwe, seula, khobwe
-# yield_part: bolls
-# fertilizer_type: chitowe, D compound
-# irrigation_method: divert, hand pump, treadle pump, motor pump, gravity
-# irrigation_source: river/stream, lake/pond
-# soil_texture: between sandy and clay
+# crop: tanaposi, masuku, custard apple
 
 ## NEW VARIABLES
-# none
+# slope_class: slope of the plot as a class (flat, gentle slope, moderate slope, steep slope)
 
 carob_script <- function(path) {
 
@@ -33,7 +28,8 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 	issues <- "
 	2010 files duplicate IHS3 doi:10.48529/w1jq-qh85 and are not processed here.
 	Rainy and permanent other-specify crop names are absent from the public files.
-	Dry other-specify names nsawawa, msawawa, bonongwe, seula, and khobwe are kept as reported.
+	Dry other-specify names: nsawawa and msawawa are mapped to pea, bonongwe to amaranth and khobwe to cowpea. Seula could not be interpreted.
+	The 259 crop records without a usable crop name ('other' crops without a name in the public files, and seula) were removed.
 	BEANS is mapped to common bean; the crop list does not name the species.
 	GREEN PEPPER is mapped to bell pepper; the crop list does not separate chili.
 	NKHWANI is mapped to pumpkin leaves; the crop list names the leaves crop.
@@ -43,7 +39,15 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 	DAP grade is not stated; N and P use the terminag DAP grade.
 	Visit-2 harvest is used when present; visit-1 and visit-2 harvests disagree on some rows.
 	Intercrop yield uses midpoints of plot-share classes.
-	Very small plot areas give extreme yields and fertilizer rates; kept as reported.
+	Yield and fertilizer rates are NA if the area with the crop is smaller than 0.005 ha (152 records, 37 with a yield); such small areas give extreme values (e.g. 18 million kg/ha for mango).
+	Yields above 10,000 kg/ha for grains, seeds, leaves and cotton (87 records, e.g. maize 123,553 kg/ha), yields of other crops above 100,000 kg/ha (2 records), fertilizer amounts above 1,000 kg/ha (164 records) and seed rates above 1,000 kg/ha (18 records) were set to NA. One harvest of 0 kg was set to NA.
+	The share of the plot with the crop is only asked for mixed stands. The earlier version of this script had no crop area, and so no yield, for pure stands; they now have a share of 1.
+	Planting years of the 2012/2013 rainy season were corrected where the month shows that the year is wrong: September to December 2013 was set to 2012 (185 records) and January to April 2012 to 2013 (76 records).
+	The reason for harvesting less area than planted is used as season_constraint; 'animals', 'lack of hired labor' and 'other' are 'other', and 'irregular rains' is 'weather-related'.
+	Unshelled harvests of maize, sorghum, millet, beans, pigeon pea, pea and soybean (99 records) are not used for yield, because that is not the weight of grain. Unshelled groundnut (742 records), bambara groundnut and rice (paddy) were kept.
+	The soil type 'between sandy and clay' is mapped to loam.
+	Irrigation by diverting a stream is mapped to gravity (irrigation_lifting).
+	Harvests in pails, ox-carts, bales, bunches and pieces are not converted to kg, so yield is NA for about 2,600 crop records with a harvest. The conversion factors of the Malawi Integrated Household Survey (ihs_seasonalcropconversion_factor_2020.csv in doi:10.48529/j88n-m216) could be used for that.
 	Weeding counts above 10 are kept as reported.
 "
 
@@ -56,14 +60,17 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 	Finished harvest uses the visit-2 quantity, otherwise the completed visit-1 quantity.
 	Crop area is the plot area times the planted share.
 	Fertilizer kilograms use the enumerator total, otherwise the stated bag and gram units.
-	Chitowe uses grade 23:21:0+4S. Urea, CAN, and DAP use the terminag grades.
+	Chitowe uses grade 23:21:0+4S and is NPS in fertilizer_type. Urea, CAN, and DAP use the terminag grades.
+	field_size is the size of the plot, not the area with the crop.
 	City codes are GADM adm2; other districts are GADM adm1.
 	Planting years outside 2011-2013 are set to missing.
 	Harvest year is the planting year, or the next year when the harvest month is earlier.
 	Permanent-crop yield needs a plantation area.
 	MISSING: harvest moisture, other-specify crop names, other fertilizer names.
-	NOT PROCESSED: local-unit harvests, organic-fertilizer amounts in local units, seed, labour, sales, storage, coupons.
-	NOT PROCESSED: residue and land-preparation responses, slope classes, livestock, consumption, roster.
+	Seed rate is only given for grain and seed crops (seed in grams, kilograms and bags of a stated weight).
+	Land preparation: traditional ridging is 'ridge tillage', tied or box ridging is 'tied ridges', planting pits is 'basins', zero tillage is 'none'. Traction is from the first implement (hand hoe, animal or tractor plough or ripper).
+	NOT PROCESSED: local-unit harvests, organic-fertilizer amounts in local units, pesticide amounts and types, labour, sales, storage, coupons, expected harvest, number of trees.
+	NOT PROCESSED: crop residue use, soil quality, erosion and erosion control, fallow history, irrigation application method, livestock, consumption, roster.
 "
 
 	uri <- "doi:10.48529/4q9f-2288"
@@ -77,10 +84,10 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 		project = "LSMS-ISA",
 		design = NA,
 		data_type = "survey",
-		treatment_vars = NA,
+		treatment_vars = "none",
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_LLM = "Composer",
+		carob_LLM = "Composer;Claude Opus 5.6",
 		carob_date = "2026-12-22",
 		carob_completion = 70,
 		carob_effort = 0
@@ -144,10 +151,13 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 		out
 	}
 
-	share_mid <- function(entire, share) {
+	share_mid <- function(stand, entire, share) {
+		stand <- lab(stand)
 		entire <- lab(entire)
 		share <- lab(share)
 		f <- rep(NA_real_, length(entire))
+		# the share is only asked for mixed stands
+		f[!is.na(stand) & stand == "PURE STAND"] <- 1
 		f[!is.na(entire) & entire == "YES"] <- 1
 		f[!is.na(share) & share == "LESS THAN 1/4"] <- 0.125
 		f[!is.na(share) & share == "1/4"] <- 0.25
@@ -179,7 +189,7 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 		crop[code %in% c("SUGAR CANE", "SUGARCANE", "SUGARCAN")] <- "sugarcane"
 		crop[code == "CABBAGE"] <- "cabbage"
 		crop[code %in% c("TANAPOSI", "TANAPOS", "TANIPOSI", "RAPE", "MPIRU", "MPILU")] <- "tanaposi"
-		crop[code %in% c("NKHWANI", "KHWANI")] <- "pumpkin"
+		crop[code %in% c("NKHWANI", "KHWANI")] <- "pumpkin leaves"
 		crop[code %in% c("THERERE/OKRA", "OKRA", "OCRA", "OKRA/THERERE", "THERERE")] <- "okra"
 		crop[code %in% c("TOMATO", "TOMATOES", "TOMATOE")] <- "tomato"
 		crop[code %in% c("ONION", "ONIONS")] <- "onion"
@@ -192,7 +202,9 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 		crop[code == "GARLIC"] <- "garlic"
 		crop[code == "GREEN PEPPER"] <- "bell pepper"
 		crop[code %in% c("MUSTARD", "MASTERD")] <- "mustard"
-		crop[code %in% c("NSAWAWA", "MSAWAWA", "BONONGWE", "SEULA", "KHOBWE")] <- tolower(code[code %in% c("NSAWAWA", "MSAWAWA", "BONONGWE", "SEULA", "KHOBWE")])
+		crop[code %in% c("NSAWAWA", "MSAWAWA")] <- "pea"
+		crop[code == "BONONGWE"] <- "amaranth"
+		crop[code == "KHOBWE"] <- "cowpea"
 		use_other <- is.na(crop) & code %in% c("OTHER (SPECIFY)", "OTHER RICE (SPECIFY)", "OTHER GROUNDNUT (SPECIFY)", "OTHER TOBACCO (SPECIFY)")
 		use_other[is.na(use_other)] <- FALSE
 		if (any(use_other) && length(other) == length(code)) {
@@ -209,7 +221,6 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 		v[code == "GROUNDNUT MANIPINTA"] <- "Manipinta"
 		v[code == "GROUNDNUT MAWANGA"] <- "Mawanga"
 		v[code == "GROUNDNUT JL24"] <- "JL24"
-		v[code == "RICE LOCAL"] <- "local"
 		v[code == "RICE FAYA"] <- "Faya"
 		v[code == "RICE PUSSA"] <- "Pusa"
 		v[code == "RICE TCG10"] <- "TCG10"
@@ -223,13 +234,13 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 	vtype_from_label <- function(code) {
 		code <- toupper(trimws(lab(code)))
 		v <- rep(NA_character_, length(code))
-		v[code %in% c("MAIZE LOCAL", "LOCAL MAIZE")] <- "local"
-		v[code == "MAIZE COMPOSITE/OPV"] <- "composite/OPV"
+		v[code %in% c("MAIZE LOCAL", "LOCAL MAIZE", "RICE LOCAL")] <- "local"
+		v[code == "MAIZE COMPOSITE/OPV"] <- "OPV"
 		v[code %in% c("MAIZE HYBRID", "HYBRID MAIZE")] <- "hybrid"
 		v[code %in% c("MAIZE HYBRID RECYCLED")] <- "hybrid recycled"
 		v[code == "TOBACCO BURLEY"] <- "burley"
 		v[code == "TOBACCO FLUE CURED"] <- "flue cured"
-		v[code == "TOBACCO NNDF"] <- "NDDF"
+		v[code == "TOBACCO NNDF"] <- "NNDF"
 		v
 	}
 
@@ -242,7 +253,7 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 		part[crop %in% c("sweetpotato", "potato")] <- "tubers"
 		part[crop == "sugarcane"] <- "stems"
 		part[crop %in% c("cabbage", "tanaposi")] <- "leaves"
-		part[crop == "pumpkin"] <- "leaves"
+		part[crop == "pumpkin leaves"] <- "leaves"
 		part[crop %in% c("okra", "tomato", "eggplant", "bell pepper", "bell pepper")] <- "fruit"
 		part[crop %in% c("onion", "garlic")] <- "bulbs"
 		part[crop == "carrot"] <- "roots"
@@ -271,7 +282,7 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 		flab <- rep(NA_character_, length(type))
 		i <- which(type == "23:21:0+4S/CHITOWE" & !is.na(kg))
 		n[i] <- kg[i] * 0.23; p[i] <- kg[i] * 0.21 / 2.29; k[i] <- 0; s[i] <- kg[i] * 0.04
-		flab[type == "23:21:0+4S/CHITOWE"] <- "chitowe"
+		flab[type == "23:21:0+4S/CHITOWE"] <- "NPS"
 		i <- which(type == "DAP" & !is.na(kg))
 		n[i] <- kg[i] * 0.18; p[i] <- kg[i] * 0.201; k[i] <- 0; s[i] <- 0
 		flab[type == "DAP"] <- "DAP"
@@ -281,8 +292,8 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 		i <- which(type == "UREA" & !is.na(kg))
 		n[i] <- kg[i] * 0.46; p[i] <- 0; k[i] <- 0; s[i] <- 0
 		flab[type == "UREA"] <- "urea"
-		flab[type == "D COMPOUND"] <- "D compound"
-		flab[type == "OTHER FERTILIZER (SPECIFY)"] <- "other"
+		flab[type == "D COMPOUND"] <- "D-compound"
+		flab[type == "OTHER FERTILIZER (SPECIFY)"] <- "unknown"
 		data.frame(n = n, p = p, k = k, s = s, lab = flab, kg = kg, stringsAsFactors = FALSE)
 	}
 
@@ -296,7 +307,7 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 		P <- ifelse(known, rowSums(cbind(a$p, b$p), na.rm = TRUE), NA)
 		K <- ifelse(known, rowSums(cbind(a$k, b$k), na.rm = TRUE), NA)
 		S <- ifelse(known, rowSums(cbind(a$s, b$s), na.rm = TRUE), NA)
-		flab <- ifelse(!is.na(a$lab) & !is.na(b$lab) & a$lab != b$lab, paste(a$lab, b$lab, sep = "; "), ifelse(!is.na(a$lab), a$lab, b$lab))
+		flab <- ifelse(!is.na(a$lab) & !is.na(b$lab) & a$lab != b$lab, paste(a$lab, b$lab, sep = ";"), ifelse(!is.na(a$lab), a$lab, b$lab))
 		none <- !is.na(lab(used)) & lab(used) == "NO"
 		amt[none] <- 0
 		N[none] <- 0
@@ -312,22 +323,20 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 		out <- rep(NA_character_, length(x))
 		out[x == "RAINFED/NO IRRIGATION"] <- "none"
 		out[x == "BUCKET"] <- "manual"
-		out[x == "DIVERT STREAM"] <- "divert"
+		out[x == "DIVERT STREAM"] <- "gravity"
 		out[x == "GRAVITY"] <- "gravity"
 		out[x == "HAND PUMP"] <- "hand pump"
 		out[x == "TREADLE PUMP"] <- "treadle pump"
-		out[x == "MOTOR PUMP"] <- "motor pump"
-		out[x == "OTHER (SPECIFY)"] <- "other"
+		out[x == "MOTOR PUMP"] <- "motorized pump"
 		out
 	}
 
 	irr_source <- function(x) {
 		x <- lab(x)
 		out <- rep(NA_character_, length(x))
-		out[x == "RIVER / STREAM"] <- "river/stream"
-		out[x == "LAKE / POND"] <- "lake/pond"
+		out[x == "RIVER / STREAM"] <- "river"
+		out[x == "LAKE / POND"] <- "lake"
 		out[x %in% c("WELL", "BOREHOLE")] <- "groundwater"
-		out[x == "OTHER (SPECIFY)"] <- "other"
 		out
 	}
 
@@ -336,7 +345,7 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 		out <- rep(NA_character_, length(x))
 		out[x == "SANDY"] <- "sand"
 		out[x == "CLAY"] <- "clay"
-		out[x == "BETWEEN SANDY & CLAY"] <- "between sandy and clay"
+		out[x == "BETWEEN SANDY & CLAY"] <- "loam"
 		out
 	}
 
@@ -382,9 +391,12 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 		OM_used = ifelse(lab(rd$ag_d36) == "YES", TRUE, ifelse(lab(rd$ag_d36) == "NO", FALSE, NA)),
 		biocide_used = ifelse(lab(rd$ag_d40) == "YES", TRUE, ifelse(lab(rd$ag_d40) == "NO", FALSE, NA)),
 		irrigated = ifelse(is.na(lab(rd$ag_d28a)), NA, lab(rd$ag_d28a) != "RAINFED/NO IRRIGATION"),
-		irrigation_method = irr_method(rd$ag_d28a),
+		irrigation_lifting = irr_method(rd$ag_d28a),
 		irrigation_source = irr_source(rd$ag_d30),
 		soil_texture = soil_tex(rd$ag_d21),
+		slope_class = c("flat", "gentle slope", "moderate slope", "steep slope")[match(lab(rd$ag_d26), c("FLAT", "SLIGHT SLOPE", "MODERATE SLOPE", "STEEP, HILLY"))],
+		land_prep_method = c("ridge tillage", "tied ridges", "basins", "none", "ripping", "minimum tillage")[match(lab(rd$ag_d62), c("TRADITIONAL RIDGING", "TIED OR BOX RIDGING", "PLANTING PITS", "ZERO TILLAGE", "RIPPING", "MINIMUM TILLAGE (ONLY PART OF FIELD TILLED )"))],
+		land_prep_traction = c("manual", "animal", "animal", "animal", "tractor", "tractor", "tractor")[match(lab(rd$ag_d63a), c("HAND HOE", "ANIMAL MOULDBOARD PLOUGH", "ANIMAL DISC PLOUGH", "ANIMAL RIPPER", "TRACTOR MOULDBOARD PLOUGH", "TRACTOR DISC PLOUGH", "TRCTOR RIPPER"))],
 		weeding_times = as.integer(rd$ag_d39_1),
 		land_tenure = tolower(lab(rd$ag_d03)),
 		fert_r,
@@ -402,6 +414,11 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 	complete <- !is.na(rg$ag_g13a) | lab(rg$ag_g07) == "YES"
 	prod <- to_kg(harv_qty, harv_unit)
 	prod[!complete] <- NA
+	# The rainy season of 2012/2013: planting between September and December was in 2012, and between January and April in 2013.
+	plant_year <- rg$ag_g05b
+	plant_month <- match(lab(rg$ag_g05a), toupper(month.name))
+	plant_year[which(plant_year == 2013 & plant_month >= 9)] <- 2012
+	plant_year[which(plant_year == 2012 & plant_month <= 4)] <- 2013
 	dg <- data.frame(
 		hhid = as.character(rg$y2_hhid),
 		field_id = as.character(rg$ag_g00),
@@ -409,14 +426,20 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 		crop = crop_from_label(rg$ag_g0b, NA),
 		variety = variety_from_label(rg$ag_g0b),
 		variety_type = vtype_from_label(rg$ag_g0b),
-		planting_date = ym(rg$ag_g05b, rg$ag_g05a),
+		planting_date = ym(plant_year, rg$ag_g05a),
 		harvest_month = match(lab(rg$ag_g12a), toupper(month.name)),
-		plant_year = rg$ag_g05b,
-		share = share_mid(rg$ag_g02, rg$ag_g03),
+		plant_year = plant_year,
+		share = share_mid(rg$ag_g01, rg$ag_g02, rg$ag_g03),
+		seed_kg = rg$ag_g04a * c(0.001, 1, 2, 3, 3.7, 5, 10, 50)[match(lab(rg$ag_g04b), c("GRAM", "KILOGRAM", "2 KG BAG", "3 KG BAG", "3.7 KG BAG", "5 KG BAG", "10 KG BAG", "50 KG BAG"))],
+		season_constraint = c("drought", "fire", "pests", "other", "theft", "disease", "other", "other", "weather-related", "flood")[match(lab(rg$ag_g11a), c("DROUGHT", "FIRE", "INSECTS", "ANIMALS", "CROP THEFT", "DISEASES", "LACK OF HIRED LABOR", "OTHER (SPECIFY)", "IRREGULAR RAINS", "FLOODING"))],
 		prod_kg = prod,
 		stringsAsFactors = FALSE
 	)
 	dg$yield_part <- part_from_crop(dg$crop)
+	# Unshelled harvests (e.g. maize on the cob) are not the weight of grain. Groundnut, bambara groundnut and rice (paddy) are normally weighed unshelled.
+	cond <- lab(rg$ag_g13c)
+	cond[use9] <- lab(rg$ag_g09c)[use9]
+	dg$prod_kg[which(cond == "UNSHELLED" & dg$crop %in% c("maize", "sorghum", "finger millet", "pearl millet", "common bean", "pigeon pea", "pea", "soybean", "cowpea"))] <- NA
 
 	rj <- rj[!is.na(rj$ag_j00) & rj$ag_j00 != "", ]
 	dj <- data.frame(
@@ -434,9 +457,10 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 		OM_used = ifelse(lab(rk$ag_k37) == "YES", TRUE, ifelse(lab(rk$ag_k37) == "NO", FALSE, NA)),
 		biocide_used = ifelse(lab(rk$ag_k41) == "YES", TRUE, ifelse(lab(rk$ag_k41) == "NO", FALSE, NA)),
 		irrigated = ifelse(is.na(lab(rk$ag_k29a)), NA, lab(rk$ag_k29a) != "RAINFED/NO IRRIGATION"),
-		irrigation_method = irr_method(rk$ag_k29a),
+		irrigation_lifting = irr_method(rk$ag_k29a),
 		irrigation_source = irr_source(rk$ag_k31),
 		soil_texture = soil_tex(rk$ag_k22),
+		slope_class = c("flat", "gentle slope", "moderate slope", "steep slope")[match(lab(rk$ag_k27), c("FLAT", "SLIGHT SLOPE", "MODERATE SLOPE", "STEEP, HILLY"))],
 		weeding_times = as.integer(rk$ag_k40_1),
 		land_tenure = tolower(lab(rk$ag_k04)),
 		fert_d,
@@ -457,11 +481,14 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 		planting_date = ym(rm$ag_m05b, rm$ag_m05a),
 		harvest_month = match(lab(rm$ag_m12a), toupper(month.name)),
 		plant_year = rm$ag_m05b,
-		share = share_mid(rm$ag_m02, rm$ag_m03),
+		share = share_mid(rm$ag_m01, rm$ag_m02, rm$ag_m03),
+		seed_kg = rm$ag_m04a * c(0.001, 1, 2, 3, 3.7, 5, 10, 50)[match(lab(rm$ag_m04b), c("GRAM", "KILOGRAM", "2 KG BAG", "3 KG BAG", "3.7 KG BAG", "5 KG BAG", "10 KG BAG", "50 KG BAG"))],
+		season_constraint = c("drought", "fire", "pests", "other", "theft", "disease", "other", "other", "weather-related", "flood")[match(lab(rm$ag_m10a), c("DROUGHT", "FIRE", "INSECTS", "ANIMALS", "CROP THEFT", "DISEASES", "LACK OF HIRED LABOR", "OTHER (SPECIFY)", "IRREGULAR RAINS", "FLOODING"))],
 		prod_kg = prod_m,
 		stringsAsFactors = FALSE
 	)
 	dm$yield_part <- part_from_crop(dm$crop)
+	dm$prod_kg[which(lab(rm$ag_m11c) == "UNSHELLED" & dm$crop %in% c("maize", "sorghum", "finger millet", "pearl millet", "common bean", "pigeon pea", "pea", "soybean", "cowpea"))] <- NA
 
 	rp <- rp[!is.na(lab(rp$ag_p0c)) & lab(rp$ag_p0c) != "", ]
 	perm <- lab(rp$ag_p0c)
@@ -479,7 +506,7 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 	crop_p[perm == "PEACH"] <- "peach"
 	crop_p[perm == "[CUSTADE APPLE] POZA"] <- "custard apple"
 	crop_p[perm == "MEXICAN APPLE [MASUKU]"] <- "masuku"
-	crop_p[perm == "MASAU"] <- "masau"
+	crop_p[perm == "MASAU"] <- "indian jujube"
 	crop_p[perm == "PINEAPPLE"] <- "pineapple"
 	dp <- data.frame(
 		hhid = as.character(rp$y2_hhid),
@@ -499,7 +526,7 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 	dp$yield_part <- part_from_crop(dp$crop)
 	dp$yield_part[dp$crop == "cassava"] <- "roots"
 	dp$yield_part[dp$crop == "tea"] <- "leaves"
-	dp$yield_part[dp$crop %in% c("mango", "orange", "papaya", "banana", "avocado", "guava", "lemon", "tangerine", "peach", "custard apple", "masuku", "masau", "pineapple")] <- "fruit"
+	dp$yield_part[dp$crop %in% c("mango", "orange", "papaya", "banana", "avocado", "guava", "lemon", "tangerine", "peach", "custard apple", "masuku", "indian jujube", "pineapple")] <- "fruit"
 
 	dr <- merge(dg, dc, by = c("hhid", "field_id"), all.x = TRUE)
 	dr <- merge(dr, dd, by = c("hhid", "field_id"), all.x = TRUE)
@@ -512,6 +539,7 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 	season_rows <- function(x) {
 		x$crop_area <- x$field_size * x$share
 		x$yield <- x$prod_kg / x$crop_area
+		x$seed_rate <- x$seed_kg / x$crop_area
 		x$fertilizer_amount <- x$fertilizer_amount_kg / x$field_size
 		x$N_fertilizer <- x$N_kg / x$field_size
 		x$P_fertilizer <- x$P_kg / x$field_size
@@ -527,27 +555,13 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 	dr <- season_rows(dr)
 	dm <- season_rows(dm)
 	dp$yield <- dp$prod_kg / dp$field_size
-	dp$fertilizer_amount <- NA_real_
-	dp$N_fertilizer <- NA_real_
-	dp$P_fertilizer <- NA_real_
-	dp$K_fertilizer <- NA_real_
-	dp$S_fertilizer <- NA_real_
-	dp$fertilizer_type <- NA_character_
-	dp$OM_used <- NA
-	dp$biocide_used <- NA
-	dp$irrigated <- NA
-	dp$irrigation_method <- NA_character_
-	dp$irrigation_source <- NA_character_
-	dp$soil_texture <- NA_character_
-	dp$weeding_times <- NA_integer_
-	dp$land_tenure <- NA_character_
-	dp$harvest_date <- NA_character_
+	dp$crop_area <- dp$field_size
 
 	dr$plot_id <- paste(dr$hhid, "wet", dr$field_id, sep = "_")
 	dm$plot_id <- paste(dm$hhid, "dry", dm$field_id, sep = "_")
 	dp$plot_id <- paste(dp$hhid, "permanent", dp$field_id, sep = "_")
-	keep <- c("hhid", "plot_id", "field_id", "season", "crop", "variety", "variety_type", "yield_part", "planting_date", "harvest_date", "field_size", "yield", "fertilizer_amount", "N_fertilizer", "P_fertilizer", "K_fertilizer", "S_fertilizer", "fertilizer_type", "OM_used", "biocide_used", "irrigated", "irrigation_method", "irrigation_source", "soil_texture", "weeding_times", "land_tenure")
-	d <- rbind(dr[, keep], dm[, keep], dp[, keep])
+	keep <- c("hhid", "plot_id", "field_id", "crop_area", "season", "crop", "variety", "variety_type", "yield_part", "planting_date", "harvest_date", "field_size", "yield", "fertilizer_amount", "N_fertilizer", "P_fertilizer", "K_fertilizer", "S_fertilizer", "fertilizer_type", "OM_used", "biocide_used", "irrigated", "irrigation_lifting", "irrigation_source", "soil_texture", "weeding_times", "land_tenure", "seed_rate", "season_constraint", "slope_class", "land_prep_method", "land_prep_traction")
+	d <- carobiner::bindr(dr[, keep], dm[, keep[keep %in% names(dm)]], dp[, keep[keep %in% names(dp)]])
 
 	d$intercrops <- NA_character_
 	d$intercropped <- FALSE
@@ -572,10 +586,31 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 	d$urban <- NULL
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d$yield_isfresh <- NA
-	season_id <- ifelse(is.na(d$season), "permanent", d$season)
-	d$trial_id <- make.unique(paste(d$hhid, season_id, d$field_id, d$crop, sep = "_"))
-	stopifnot(!anyDuplicated(d$trial_id))
+	d$trial_id <- "1"
+	d$yield_part[is.na(d$yield_part)] <- "none"
+	d$survey_year <- 2013L
+	d$crop_cut <- FALSE
+	d$irrigation_lifting[which(d$irrigation_lifting == "none")] <- NA
+	d$land_tenure[which(d$land_tenure == "other (specify)")] <- NA
+	# 'other' crops without a name, and seula
+	d <- d[!is.na(d$crop), ]
+
+	# harvests of 0 kg
+	d$yield[which(d$yield == 0)] <- NA
+	# no values per ha for crop areas smaller than 0.005 ha (50 m2)
+	i <- which(d$crop_area < 0.005)
+	d$yield[i] <- d$fertilizer_amount[i] <- d$N_fertilizer[i] <- d$P_fertilizer[i] <- d$K_fertilizer[i] <- d$S_fertilizer[i] <- NA
+	# clear errors
+	i <- which(d$yield > 10000 & d$yield_part %in% c("grain", "seed", "leaves", "bolls") & d$crop != "cabbage")
+	d$yield[i] <- NA
+	i <- which(d$yield > 100000)
+	d$yield[i] <- NA
+	# seed rate only for grain and seed crops; other crops are planted with cuttings, tubers or seedlings
+	d$seed_rate[!(d$yield_part %in% c("grain", "seed"))] <- NA
+	d$seed_rate[which(d$seed_rate > 1000 | d$crop_area < 0.005)] <- NA
+	i <- which(d$fertilizer_amount > 1000)
+	d$fertilizer_amount[i] <- d$N_fertilizer[i] <- d$P_fertilizer[i] <- d$K_fertilizer[i] <- d$S_fertilizer[i] <- NA
+	d$crop_area <- NULL
 
 	carobiner::write_files(path, meta, d, notes = notes, issues = issues)
 }

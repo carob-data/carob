@@ -1,9 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-### costs and benefits records are missing
-#### fertilizer type and amount used are also missing 
+## NEW VARIABLES
+# leaf_Ti: titanium content in leaf (mg/g)
+# leaf_Cl: chlorine content in leaf (mg/g)
+# leaf_Rb: rubidium content in leaf (mg/g)
+# leaf_Sr: strontium content in leaf (mg/g)
 
 carob_script <- function(path) {
 
@@ -23,6 +25,27 @@ collectionMode: To clarify the decision problem and identify variables of intere
 researchInstrument: Structured questionnaire and interviews
 "
 
+issues <- "
+	The method behind the calculated yield (area, moisture content) is not described.
+	The codebook does not say which plant part was sampled; the nutrient contents fit leaves.
+	The three plots with a grain sample but a calculated yield of zero have no yield.
+"
+
+notes <- "
+	yield is the calculated yield per plot; it was the farmer-reported yield before.
+	The farmer-reported yield is the same for all plots of a farm; zeros were set to NA.
+	A calculated yield of zero (43 plots; 40 without grain sample) was set to NA, as was one of 23 kg/ha.
+	Farmer names in the raw data were replaced by anonymous household codes.
+	field_size was in acres and was converted to ha; two zeros were set to NA.
+	Electrical conductivity is labelled uS/cm, but the values (0.04 to 1.3) fit mS/cm.
+	Nutrients measured by two laboratories are in the long format, with the method.
+	Values below the detection limit ('<llq' and 0.001) were set to NA.
+	Coordinates that were outside the reported sub-county were replaced.
+	NOT PROCESSED: maize production input table, legend and R code (model inputs, not observations).
+	NOT PROCESSED: youth and children (age limits not given), production purpose, source of finance.
+	NOT PROCESSED: organic N, soil clusters, and elements that were never or rarely detected.
+"
+
 	uri <- "doi:10.34725/DVN/KKHVOF"
 	group <- "survey"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -30,193 +53,209 @@ researchInstrument: Structured questionnaire and interviews
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
 		data_organization = "ICRAF",
 		publication = NA,
-		project = NA,
-		carob_date = "2025-12-08",
-		carob_effort = NA,
-		data_type = "compilation",
+		project = "Innovation in Outcome Measurement",
+		design = NA,
+		data_type = "survey",
 		treatment_vars = "none",
-		response_vars = "none", 
+		response_vars = "yield;yield_farmer",
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 100,	
-		notes = NA
+		carob_LLM = "Claude Opus 5.6",
+		carob_date = "2025-12-08",
+		carob_completion = 100
 	)
-	
-	f1 <- ff[basename(ff) == "SoilTissueGrainYieldHS4_Soil agronomy.csv"]
-	#f2 <- ff[basename(ff) == "maize_production_input_table.csv"]
-	#f3 <- ff[basename(ff) == "Maize_production_legend.csv"]
-	#f4 <- ff[basename(ff) == "Variables Description_Soil agronomy.csv"]
-	
 
-	r1 <- read.csv(f1, na= c("", "NA", "<llq"))
-	r1 <- r1[!is.na(r1$County), ] # remove empty rows
+	f <- ff[basename(ff) == "SoilTissueGrainYieldHS4_Soil agronomy.csv"]
 
-	#r2 <- read.csv(f2)
-	#r3 <- read.csv(f3)
-	#r4 <- read.csv(f4)
-	
+	r <- read.csv(f, fileEncoding="UTF-8-BOM", na.strings=c("", "NA", "<llq"))
+	r <- r[!is.na(r$County), ] # remove empty rows
 
-	d1 <- data.frame(
-	   adm1 = r1$County,
-	   adm2 = r1$Sub.County,
-	   adm3 = r1$Location,
-	   location = r1$Sub.Location,
-	   site = r1$Village,
-	   trial_id = r1$Farmer.Name,
-	   farmer_gender = r1$Gender,
-	   field_size = r1$Estimate.Field.Size..Acres.,
-	   irrigated = grepl("Irrigation", r1$Source.of.Water),
-	   OM_used = grepl("Manure", r1$FarmNutrientInput),
-	   OM_type = ifelse(grepl("Manure", r1$FarmNutrientInput), "farmyard manure", "none"),
-	   fertilizer_used = grepl("Fertilizer", r1$FarmNutrientInput),
-	   market_type = r1$Market,
-	   elevation = r1$Altitude,
-	   yield = r1$Reported.Yield.Kg.Acre./0.4047,
-	   country = "Kenya",
-	   soil_P = r1$m3_P_S,
-	   soil_B = r1$m3_B_S,
-	   soil_Cu = r1$m3_Cu_S,
-	   soil_S = r1$m3_S_S,
-	   soil_Mn = r1$m3_Mn_S,
-	   soil_Zn = r1$m3_Zn_S,
-	   soil_Fe = r1$m3_Fe,
-	   soil_Al_total = r1$Al_S,
-	   soil_Cr_total = r1$Cr_S,
-	   soil_Fe_total = r1$Fe_S,
-	   soil_Mn_total = r1$Mn_S,
-	   soil_P_total = r1$P_S,
-	   soil_Ti_total = r1$Ti_S,
-	   soil_Zn_total = r1$Zn_S,
-	   soil_C_total = r1$TC_S,
-	   soil_N_total = r1$TN_S,
-	   soil_CEC = r1$CEC,
-	   soil_pH = r1$pH,
-	   soil_EC = r1$ECd,
-	   soil_ex_acidity = r1$Ex_Ac,
-	   soil_Ca_exch = r1$ExCa,
-	   soil_K_exch = r1$Ex_K,
-	   soil_Mg_exch = r1$ExMg,
-	   soil_Na_exch = r1$ExNa,
-	   soil_Al = r1$m3_Al,
-	   soil_Ni_total = r1$Ni_S,
-	   soil_SOC = r1$OC,
-	   soil_clay = r1$Clay,
-	   soil_silt = r1$Silt,
-	   soil_sand = r1$Sand,
-	   #r1$m3_P_Pl,
-	   #r1$m3_K_Pl,
-	   #r1$m3_B_Pl,
-	   #r1$m3_Cu_Pl,
-	   #r1$m3_S_Pl,
-	   #r1$m3_Mn_Pl,
-	   #r1$m3_Zn_Pl,
-	   #r1$m3_Ca_Pl,
-	   #r1$m3_Mg_Pl,
-	   #r1$m3_Mo_Pl,
-	   #r1$m3_Na_Pl,
-	   #r1$m3_Fe_Pl,
-	   residue_Al = r1$Al_Pl/1000,
-	   residue_Fe = r1$Fe_Pl/1000,
-	   residue_Mn = r1$Mn_Pl/1000,
-	   residue_P = r1$P_Pl/1000,
-	   residue_Ti = r1$Ti_Pl/1000,
-	   residue_C = r1$TC_Pl/1000,
-	   residue_N = r1$TN_Pl/1000,
-	   residue_Ca = r1$Ca_Pl/1000,
-	   residue_Cd = r1$Cd_Pl/1000,
-	   residue_Cl = r1$Cl_Pl/1000,
-	   residue_Cu = r1$Cu_Pl/1000,
-	   residue_K = r1$K_Pl/1000,
-	   residue_Mg = r1$Mg_Pl/1000,
-	   residue_Mo = r1$Mo_Pl/1000,
-	   residue_Na = r1$Na_Pl/1000,
-	   residue_Pb = r1$Pb_Pl/1000,
-	   residue_Rb = r1$Rb_Pl/1000,
-	   residue_S = r1$S_Pl/1000,
-	   #r1$m3_P_Gr,
-	   #r1$m3_K_Gr,
-	   #r1$m3_B_Gr,
-	   #r1$m3_Cu_Gr,
-	   #r1$m3_S_Gr,
-	   #r1$m3_Mn_Gr,
-	   #r1$m3_Zn_Gr,
-	   #r1$m3_Fe_Gr,
-	   #r1$m3_Ca_Gr,
-	   #r1$m3_Mg_Gr,
-	   #r1$m3_Mo_Gr,
-	   #r1$m3_Na_Gr,
-	   #grain_Cr = r1$Cr_Gr,
-	   grain_Fe = r1$Fe_Gr/1000,
-	   grain_Mn = r1$Mn_Gr/1000,
-	   grain_P = r1$P_Gr/1000,
-	   grain_C = r1$TC_Gr/1000,
-	   grain_Zn = r1$Zn_Gr/1000,
-	   grain_N = r1$TN_Gr/1000,
-	   grain_Rb = r1$Rb_Gr/1000,
-	   grain_Cd = r1$Cd_Gr/1000,
-	   grain_Co = r1$Co_Gr/1000,
-	   grain_K = r1$K_Gr/1000,
-	   grain_Mg = r1$Mg_Gr/1000,
-	   grain_Mo = r1$Mo_Gr/1000,
-	   grain_S = r1$S_Gr/1000,
-	   
-	   soil_texture = r1$Soil.Texture,
-	   soil_color = r1$color,
-	   planting_date = "2017", 
-	   on_farm = FALSE, 
-	   is_survey = TRUE, 
-	   crop = "maize", 
-	   yield_part = "grain", 
-	   yield_moisture = as.numeric(NA), 
-	   yield_isfresh = TRUE,
-	  geo_from_source = FALSE
-		
+	# farms with two plots have " Plot 1" or " Plot 2" after the farmer's name
+	farmer <- trimws(gsub(" *plot.*", "", r$Farmer.Name, ignore.case=TRUE))
+	acre <- 0.4046863
+
+	d <- data.frame(
+		record_id = 1:nrow(r),
+		hhid = as.character(match(farmer, unique(farmer))),
+		field_id = r$SSN,
+		country = "Kenya",
+		adm1 = r$County,
+		adm2 = r$Sub.County,
+		location = paste0(r$Sub.Location, " (", r$Location, ")"),
+		site = r$Village,
+		elevation = r$Altitude,
+		is_survey = TRUE,
+		on_farm = TRUE,
+		survey_year = 2017L,
+		# only the year of the survey is known
+		planting_date = "2017",
+		farmer_gender = c(F="female", M="male")[r$Gender],
+		hh_size = r$Household,
+		hh_adult_men = r$Adult.Male,
+		hh_adult_women = r$Adult.Female,
+		field_size = r$Estimate.Field.Size..Acres. * acre,
+		irrigated = grepl("Irrigation", r$Source.of.Water),
+		fertilizer_used = r$FarmNutrientInput == "Fertilizer",
+		OM_used = r$FarmNutrientInput == "Manure",
+		OM_type = ifelse(r$FarmNutrientInput == "Manure", "farmyard manure", "none"),
+		market_type = tolower(gsub(" and ", ";", r$Market)),
+		crop = "maize",
+		yield = r$Calculated.Yield.Kg.Acre. / acre,
+		yield_farmer = r$Reported.Yield.Kg.Acre. / acre,
+		yield_part = "grain",
+		yield_isfresh = TRUE,
+		soil_color = r$color,
+		soil_texture = r$Soil.Texture,
+		soil_sand = r$Sand,
+		soil_silt = r$Silt,
+		soil_clay = r$Clay,
+		soil_pH = r$pH,
+		soil_EC = r$ECd,
+		soil_SOC = r$OC,
+		soil_C_total = r$TC_S,
+		soil_CEC = r$CEC,
+		soil_ex_acidity = r$Ex_Ac,
+		soil_exch_bases = r$Ex_Bas,
+		soil_Ca_exch = r$ExCa,
+		soil_K_exch = r$Ex_K,
+		soil_Mg_exch = r$ExMg,
+		soil_Na_exch = r$ExNa,
+		soil_PSI = r$PSI,
+		soil_P = r$m3_P_S,
+		soil_B = r$m3_B_S,
+		soil_Cu = r$m3_Cu_S,
+		soil_S = r$m3_S_S,
+		soil_Mn = r$m3_Mn_S,
+		soil_Zn = r$m3_Zn_S,
+		soil_Fe = r$m3_Fe,
+		soil_Al = r$m3_Al,
+		soil_Al_total = r$Al_S,
+		soil_Cr_total = r$Cr_S,
+		soil_Fe_total = r$Fe_S,
+		soil_Mn_total = r$Mn_S,
+		soil_Ni_total = r$Ni_S,
+		soil_P_total = r$P_S,
+		soil_Ti_total = r$Ti_S,
+		soil_Zn_total = r$Zn_S
 	)
-	
-	##d1 <- d1[!is.na(d1$yield),]
-	
-	soilmeta <- data.frame(
-	   variable= c("soil_P", "soil_B" , "soil_Cu", "soil_S" , "soil_Mn", "soil_Zn", "soil_Fe", "soil_Al", 
-	               "soil_Al_total", "soil_Cr_total" ,"soil_Fe_total" ,"soil_Mn_total", "soil_P_total","soil_Ti_total","soil_Zn_total", "soil_C_total", "soil_N_total"),
-	   method = c(rep("Mehlich3", 8), rep("X-Ray Fluorescence Spectrometry", 9))
+
+	d$field_size[d$field_size == 0] <- NA
+	d$yield_farmer[d$yield_farmer == 0] <- NA
+	# zeros are plots that were not measured; 23 kg/ha is too low to be a measured maize yield
+	d$yield[d$yield < 50] <- NA
+
+	# colors are not a texture. Keep "Red Soil" and "Black Soil" for soil_color only
+	d$soil_texture <- c("Sandy Red Soil"="sand", "Sandy Black Soil"="sand", "Sandy Soil"="sand", "Sandy"="sand",
+		"Sandy Loam"="sandy loam", "Loamy Red Soil"="loam", "Loamy Soil"="loam")[d$soil_texture]
+	d$soil_color <- tolower(gsub(" Soil", "", d$soil_color))
+
+	# N, C: % -> mg/g (x 10) or mg/kg (x 10,000). ICRAF: ppm -> mg/g
+	dlong1 <- data.frame(
+		record_id = d$record_id,
+		method = "ICRAF; combustion (C, N), X-ray fluorescence (other elements)",
+		soil_N_total = r$TN_S * 10000,
+		leaf_C = r$TC_Pl * 10,
+		leaf_N = r$TN_Pl * 10,
+		leaf_P = r$P_Pl / 1000,
+		leaf_K = r$K_Pl / 1000,
+		leaf_S = r$S_Pl / 1000,
+		leaf_Ca = r$Ca_Pl / 1000,
+		leaf_Mg = r$Mg_Pl / 1000,
+		leaf_Fe = r$Fe_Pl / 1000,
+		leaf_Mn = r$Mn_Pl / 1000,
+		leaf_Zn = r$Zn_Pl / 1000,
+		leaf_Cu = r$Cu_Pl / 1000,
+		leaf_Mo = r$Mo_Pl / 1000,
+		leaf_Na = r$Na_Pl / 1000,
+		leaf_B = NA,
+		leaf_Al = r$Al_Pl / 1000,
+		leaf_Cl = r$Cl_Pl / 1000,
+		leaf_Ti = r$Ti_Pl / 1000,
+		leaf_Rb = r$Rb_Pl / 1000,
+		leaf_Sr = r$Sr_Pl / 1000,
+		grain_C = r$TC_Gr * 10,
+		grain_N = r$TN_Gr * 10,
+		grain_P = r$P_Gr / 1000,
+		grain_K = r$K_Gr / 1000,
+		grain_S = r$S_Gr / 1000,
+		grain_Mg = r$Mg_Gr / 1000,
+		grain_Fe = r$Fe_Gr / 1000,
+		grain_Mn = r$Mn_Gr / 1000,
+		grain_Zn = r$Zn_Gr / 1000,
+		grain_Cu = r$Cu_Gr / 1000,
+		grain_Mo = r$Mo_Gr / 1000,
+		grain_Na = NA,
+		grain_B = NA,
+		grain_Rb = r$Rb_Gr / 1000,
+		grain_Cd = r$Cd_Gr / 1000,
+		grain_Co = r$Co_Gr / 1000
 	)
-	
-	### Fixing soil texture
-	
-	P <- carobiner::fix_name(d1$soil_texture)
-	P <- gsub("Sandy Red Soil|Sandy Black Soil|Sandy Soil|^Sandy$","sand", P)
-	P <- gsub("Loamy Red Soil|Loamy Soil","loam", P)
-	P <- gsub("Black Cotton|Red Soil|Greyish Black Soil", NA , P)
-	d1$soil_texture <- tolower(P) 
-	
-	### Adding long and lat coordinate 
-	
+
+	# CROPNUTS: P, K, S, Ca, Mg in % (x 10 for mg/g), other elements in mg/kg
+	# grain Ca is not used because it was always below the detection limit
+	dlong2 <- data.frame(
+		record_id = d$record_id,
+		method = "CROPNUTS; Kjeldahl (N), Mehlich 3 (other elements)",
+		soil_N_total = r$CNLS_N_S * 10000,
+		leaf_C = NA,
+		leaf_N = r$CNLS_N_Pl * 10,
+		leaf_P = r$m3_P_Pl * 10,
+		leaf_K = r$m3_K_Pl * 10,
+		leaf_S = r$m3_S_Pl * 10,
+		leaf_Ca = r$m3_Ca_Pl * 10,
+		leaf_Mg = r$m3_Mg_Pl * 10,
+		leaf_Fe = r$m3_Fe_Pl / 1000,
+		leaf_Mn = r$m3_Mn_Pl / 1000,
+		leaf_Zn = r$m3_Zn_Pl / 1000,
+		leaf_Cu = r$m3_Cu_Pl / 1000,
+		leaf_Mo = replace(r$m3_Mo_Pl, r$m3_Mo_Pl == 0.001, NA) / 1000,
+		leaf_Na = r$m3_Na_Pl / 1000,
+		leaf_B = r$m3_B_Pl / 1000,
+		leaf_Al = NA,
+		leaf_Cl = NA,
+		leaf_Ti = NA,
+		leaf_Rb = NA,
+		leaf_Sr = NA,
+		grain_C = NA,
+		grain_N = r$CNLS_N_Gr * 10,
+		grain_P = r$m3_P_Gr * 10,
+		grain_K = r$m3_K_Gr * 10,
+		grain_S = r$m3_S_Gr * 10,
+		grain_Mg = r$m3_Mg_Gr * 10,
+		grain_Fe = r$m3_Fe_Gr / 1000,
+		grain_Mn = r$m3_Mn_Gr / 1000,
+		grain_Zn = r$m3_Zn_Gr / 1000,
+		grain_Cu = r$m3_Cu_Gr / 1000,
+		grain_Mo = replace(r$m3_Mo_Gr, r$m3_Mo_Gr == 0.001, NA) / 1000,
+		grain_Na = r$m3_Na_Gr / 1000,
+		grain_B = r$m3_B_Gr / 1000,
+		grain_Rb = NA,
+		grain_Cd = NA,
+		grain_Co = NA
+	)
+	dlong <- rbind(dlong1, dlong2)
+
+	# Most villages are not on any map; the sub-location is used unless the village was found near it.
+	# Points with source "unknown" are from the earlier version of this script. They were kept if they are
+	# in the reported sub-county. The others are from Overture Maps: a town, a ward, or the sub-county.
+	overture <- "Overture Maps divisions 2026-12-16"
 	geo <- data.frame(
-	   site = c("Kathuma", "Kyanganga", "Kithuiani", "Wetaa", "Iani", "Katithi", "Kiwanza", "Kithiani", "Kyangii", "Kangungu", "Kanduu", "Kamuya", "Kavete", "Kivingoni", "Muamba", "Ithanga", "Mikuyu", "Ngomano", "Mukayauni", "Mbembani", "Kyeni", "Kakongo", "Muaani", "Kianisyoni", "Kwa Muthee", "Ithekethini", "Kithekani", "Kitange", "Manyatta", "Kinyungu", "Kivaani", "Kikuyuni", "Miu", "Kithimani","Kithini", "Ngomani", "Mikoikoni", "Katui", "Uamani", "Kivuluni", "Kayangi", "Kaseveni", "Kibao", "Kivulusa", "Mathunthini"),
-	   longitude = c(38.0128, 37.447, 37.393, 37.433, 37.775, 37.442, 38.326, 37.99, 38.037, 38.383, 38.096, 37.446, 38.075, 37.508, 38.182, 37.341, 37.199, 37.479, 37.557, 37.475, 37.582, 37.915, 38.668, 37.546, 36.951, 37.543, 38.155, 37.420, 37.397, 37.4006, 37.388, 37.198, 37.401, 37.447, 37.388, 37.380, 37.3827, 38.138, 37.344, 37.125, 37.685, 37.448, 37.120, 37.448, 37.459),
-	   latitude = c(-1.312, -1.407, -1.068, -1.4116, -0.906, -1.328, -0.206, -1.779, -0.686, -0.932, -1.485, -1.291, -0.801, -1.023, -1.766, -0.989, -1.559, -0.712, -0.978, -1.0343, -0.403, -0.835, -0.520, -1.147, -0.395, -1.195, -2.618, -1.366, -1.354, -1.367, -1.399, -1.172, -1.348, -1.182, -1.3949, -1.349, -1.333, -0.782, -1.256, -1.0595, -1.407, -1.624, -0.755, -1.373, -1.377)
+		sublocation = c("Ekalakala", "Ikaatini", "Kamwala", "Katitu", "Kibau", "Kikambuani", "Kithimani", "Kyawango", "Kyevaluki", "Mango", "Matetani", "Mathingau", "Matuu", "Mbusyani", "Mumbuni", "Myanyani", "Ndalani", "Ngumuti"),
+		longitude = c(37.47, 37.557, 37.4771, 37.3796, 37.4771, 37.3473, 37.4547, 37.487, 37.343, 37.4771, 37.3473, 37.5851, 37.5485, 37.3796, 37.4207, 37.442, 37.423, 37.369),
+		latitude = c(-0.968, -1.079, -1.3448, -1.3632, -1.3448, -1.3034, -1.1787, -1.311, -1.394, -1.3448, -1.3034, -1.2441, -1.1438, -1.3632, -1.2343, -1.328, -1.116, -1.342),
+		geo_uncertainty = c(5000, 5000, 15000, 7000, 15000, 5000, 5000, 5000, 5000, 15000, 5000, 25000, 5000, 7000, 10000, 5000, 5000, 5000),
+		geo_source = c("unknown", "unknown", overture, overture, overture, overture, overture, "unknown", "unknown", overture, overture, overture, overture, overture, overture, "unknown", "unknown", "unknown")
 	)
-	
-	d <- merge(d1, geo, by= "site", all.x = TRUE)
-	
-	##  these "sites" are unknown on Google map : "Kitia", ""Kwamelo","Kivusula, Kwanguli, Ndumbuli, Kwa Ndula, Kwa Mulinda, Kavalia, Kyaana, Ngolyu, Kithundi, Kithuiyani, Yanthoko, Kwa Ngunzu
-     ## We use "location" to fill the geocoordinates related to these "sites".
-		geo1 <- data.frame(
-	   location = c("Katitu", "Ngumuti", "Kyevaluki", "Mango", "Kamwala", "Ikaatini", "Ekalakala", "Ndalani", "Kibau", "Kyawango", "Mumbuni"),
-	   lon = c(37.351, 37.369, 37.343, 37.399, 37.249, 37.557, 37.470, 37.423, 37.367, 37.487, 37.234),
-	   lat = c(-1.205, -1.342, -1.394, -1.398, -1.452, -1.079, -0.968, -1.116, -1.3146, -1.311, -1.498)
-	   
-	)
-	
-	d <- merge(d, geo1, by= "location", all.x = TRUE)
-	
-	d$longitude[!is.na(d$lon)] <- d$lon[!is.na(d$lon)]
-	d$latitude[!is.na(d$lat)] <- d$lat[!is.na(d$lat)]
-	d$lon <- d$lat <- NULL
-	
-	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
-	
-	carobiner::write_files(path, meta, d, var_meta=soilmeta)
+	d$sublocation <- r$Sub.Location
+	d <- merge(d, geo, by="sublocation", all.x=TRUE)
+	d$sublocation <- NULL
+	d$geo_from_source <- FALSE
 
+	soilmeta <- data.frame(
+		variable = c("soil_P", "soil_B", "soil_Cu", "soil_S", "soil_Mn", "soil_Zn", "soil_Fe", "soil_Al", "soil_K_exch", "soil_exch_bases",
+			"soil_Al_total", "soil_Cr_total", "soil_Fe_total", "soil_Mn_total", "soil_Ni_total", "soil_P_total", "soil_Ti_total", "soil_Zn_total",
+			"soil_PSI"),
+		method = c(rep("Mehlich 3", 10), rep("X-ray fluorescence", 8), "Bache and Williams (1971)")
+	)
+
+	carobiner::write_files(path, meta, d, long=dlong, var_meta=soilmeta, issues=issues, notes=notes)
 }
-
-
