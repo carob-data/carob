@@ -1,5 +1,5 @@
 # R script for "carob"
-
+# license: GPL (>=3)
 
 carob_script <- function(path) {
 
@@ -7,60 +7,92 @@ carob_script <- function(path) {
 
 Herein we assessed the productivity and usage of biomass waste from: maize, sorghum, rice, millet and groundnut crops; specifically quantifying straw, shanks, chaff and shells, based on measurements from multiple farmer fields and census/surveys in eastern Uganda"
 
+issues <- "
+	The coordinates in the metadata of the source are about 190 km from the study area in the publication.
+	It is not known if the fields were fertilized or inoculated.
+"
+
+notes <- "
+	Crop cuts in farmer fields. Each record is a sampling unit (quadrat) of 1 m2.
+	The same study has data for five crops: doi:10.25502/CNE2-H823/D, EDK6-AC73/D, EERP-3F45/D, FBGW-1M42/D and z5dp-be17/d.
+	yield is the oven-dry (60 C) weight, as reported.
+	dmy_residue is straw; dmy_total also includes the grain and the shells.
+	The location is the center of the study area in the publication (0.75 to 1.083 N, 33.783 to 34.083 E).
+	elevation is the middle of the range for the study area (910 to 1220 m).
+	Planting and harvest months are from the season ('Feb-June'). The publication has harvests from May to July.
+	NOT PROCESSED
+	standard deviation of plant height, and the weights of the subsamples
+"
+
 	uri <- "doi:10.25502/EERP-3F45/D"
 	group <- "survey"
 	ff <- carobiner::get_data(uri, path, group)
-  
+
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
-		project=NA, 
-		publication= NA, 
 		data_organization = "IITA;BOKU;MAK",
-		carob_contributor="Cedric Ngakou", 
-		carob_date="2023-11-21", 
+		publication = "doi:10.1002/eap.1984",
+		project = NA,
+		data_type = "survey",
+		treatment_vars = "none",
+		response_vars = "yield;dmy_residue",
+		carob_completion = 100,
+		carob_contributor = "Cedric Ngakou",
+		carob_date = "2023-11-21",
 		carob_effort = NA,
-		data_type="crop-cuts",
-		response_vars = "none",
-		treatment_vars = "none"
+		carob_LLM = "Claude Opus 5.6",
+		design = NA
 	)
 
-	## process file(s) 
-	r <- read.csv(ff[tolower(basename(ff))==tolower("Groundnut_biomass_sampling.csv")])
-	d <- r[,c("Season","Quadrant_ID","Density_plant_m_2","Yield_grain_dry_ton_ha_1","Yield_straw_dry_ton_ha_1")]
-	colnames(d)<- c("season","trial_id","plant_density","yield","dmy_residue")
-	
-	d$dmy_storage <- d$yield * 1000 # in kg/ha 
-	
-	d$yield <- d$yield * 1000 * 1.18 #fresh weight in kg/ha 
-	d$dmy_residue <- d$dmy_residue * 1000 
-	d$yield_moisture <- NA_real_ 
-	d$yield_isfresh <- TRUE
-	
-	d$plant_density <- d$plant_density * 10000 # in plant/ha
-	
-	#add columns
-	d$crop <- "groundnut"
-	d$country <- "Uganda"
+	f <- ff[basename(ff) == "groundnut_biomass_sampling.csv"]
+	r <- read.csv(f, fileEncoding = "UTF-8-BOM")
 
-	d$on_farm <- FALSE
+	d <- data.frame(
+		# a field in one season
+		trial_id = paste0(r$Plot_ID, "_", c(2016, 2017)[r$Season]),
+		field_id = r$Plot_ID,
+		plot_id = r$Quadrant_ID,
+		plot_area = r$Quadrantaream2,
+		field_size = r$Plot_area_ha,
+		country = "Uganda",
+		location = "Lake Kyoga Basin",
+		longitude = 33.9333,
+		latitude = 0.9167,
+		geo_from_source = FALSE,
+		geo_uncertainty = 25000,
+		geo_source = "doi:10.1002/eap.1984",
+		elevation = 1065,
+		crop = "groundnut",
+		planting_date = c("2016-02", "2017-02")[r$Season],
+		harvest_date = c("2016-06", "2017-06")[r$Season],
+		plant_density = 10000 * r$Density_plant_m_2 / r$Quadrantaream2,
+		plant_height = 100 * r$Avg_Hgt_in_quadrant_m,
+		yield = 1000 * r$Yield_grain_dry_ton_ha_1,
+		dmy_residue = 1000 * r$Yield_straw_dry_ton_ha_1
+	)
+
+	chaff <- 1000 * r$Yield_shells_dry_ton_ha_1
+	d$dmy_total <- d$yield + d$dmy_residue + chaff
+	d$harvest_index <- 100 * d$yield / d$dmy_total
+	d$shelling_percentage <- 100 * d$yield / (d$yield + chaff)
+
+	# kg per quadrat to kg/ha
+	d$fwy_residue <- 10000 * r$Total_straw_fresh_in_quadrant_Kg / d$plot_area
+	# pods
+	d$fwy_storage <- 10000 * r$Total_pod_fresh_in_quadrant_Kg / d$plot_area
+
+	# the size is only given for the first quadrat of a field
+	u <- na.omit(d[, c("field_id", "field_size")])
+	d$field_size <- u$field_size[match(d$field_id, u$field_id)]
+
+	d$yield_part <- "seed"
+	# oven-dry
+	d$yield_moisture <- 0
+	d$yield_isfresh <- FALSE
+
+	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d$irrigated <- FALSE
-	d$inoculated <- FALSE
-	d$yield_part <- "grain" 
-	## add long and lat
-	
-	## add long and lat from metadata
-	d$longitude <- 32.29028   
-	d$latitude <- 1.37333
-	d$geo_from_source <- FALSE
+	d$irrigated <- NA
+	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- NA_real_
 
-	d$planting_date <- c("2016-02", "2017-02")[d$season]
-	d$harvest_date <- c("2016-06", "2017-06")[d$season]	
-	#d$season <- c("Feb-June 2016", "Feb-June 2017")[d$season]
-	d$season <- NULL
-	
-	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
- 
-	carobiner::write_files(meta, d, path=path)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }
-
-

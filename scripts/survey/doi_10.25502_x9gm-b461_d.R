@@ -2,9 +2,6 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# livestock_units: livestock owned by the household (tropical livestock units)
-# farming_experience: number of years of farming experience
-# extension_visits: number of visits by an extension agent in the last season
 # extension_distance: distance from the household to the nearest extension office (km)
 
 carob_script <- function(path) {
@@ -78,7 +75,7 @@ notes <- "
 		education_years = r1$hhh_edu_yrs,
 		farming_experience = r1$farming_experience,
 		hh_income_source = ifelse(r1$nonfarm_inc_source == 1, "farm;nonfarm", "farm"),
-		livestock_units = r1$tlu,
+		TLU = r1$tlu,
 		cooperative_member = r1$mem_assoc == 1,
 		credit_access = r1$access_credit == 1,
 		market_distance = r1$dist_seed_mkt,
