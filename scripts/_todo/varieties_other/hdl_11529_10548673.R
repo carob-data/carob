@@ -10,21 +10,16 @@ Different varieties of barley (4 varieties), triticale (4 varieties) and wheat (
 "
 
 issues <- "
-	Emergence year was 2017 in the sheet; corrected to 2016 to match planting_date 2016-12-15.
-	Fertilizer rates are not stated in Antecedentes.
-	on_farm is not stated.
+	Fertilizer rates are not reported; the planned rates are 100 to 120 kg N/ha and 30 kg P2O5/ha.
 "
 
 notes <- "
-	Yields from the barley, triticale, and wheat sheets are t/ha, stored as kg/ha.
-	Antecedentes: planted 2016-12-15 at Progreso de Obregón, Hidalgo; harvest mid-late May; irrigated comparative strips.
-	Emergence dates were written day/Spanish-month/2017; with planting in Dec 2016 they are treated as 2016.
-	Herbicide/insecticide/fungicide products are from Antecedentes (blanket management).
-	Approximate coordinates for Progreso de Obregón (geo_from_source = FALSE).
-	Missing: N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture.
-	Not processed: ADT_VA workbook: entry list and seed amounts (kg) without plot area.
-	Not processed: Croquis sheet: empty map.
-	Not processed: Observaciones rust notes kept only where mapped into variety_traits.
+	One strip per variety.
+	The year of the emergence dates (December 2017) is changed to 2016; sowing was on 2016-12-15.
+	Harvest was between mid and late May 2017.
+	Three fertilizer applications are mentioned, the last one on the leaves.
+	Not included because these were only planned if needed: clodinafop and pinoxaden, and a second fungicide spray.
+	NOT PROCESSED: the entry list, seed amounts and planned fertilizer rates (ADT workbook).
 "
 
 	uri <- "hdl:11529/10548673"
@@ -40,7 +35,7 @@ notes <- "
 		treatment_vars = "variety",
 		response_vars = "yield;flowering_days;maturity_days",
 		carob_contributor = NA,
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_date = "202?-??-??",
 		carob_completion = 75
 	)
@@ -104,7 +99,8 @@ notes <- "
 	d <- rbind(d1a, d1b, d1c)
 
 	checks <- c("Doña Josefa", "Bicentenario", "Don Carlos", "RSM-Norman F2008")
-	d$variety_type <- ifelse(d$variety %in% checks, "check", NA_character_)
+	i <- d$variety %in% checks
+	d$variety_traits[i] <- ifelse(is.na(d$variety_traits[i]), "check", paste0("check;", d$variety_traits[i]))
 	d$treatment <- d$variety
 	d$country <- "Mexico"
 	d$adm1 <- "Hidalgo"
@@ -113,11 +109,10 @@ notes <- "
 	d$longitude <- -99.190
 	d$geo_from_source <- FALSE
 	d$geo_uncertainty <- 5000
-	d$geo_source <- "approximate town centroid Progreso de Obregón"
+	d$geo_source <- "LLM memory"
 	d$trial_id <- paste0("VA-OI2016-", d$crop)
 	d$planting_date <- "2016-12-15"
 	d$harvest_date <- "2017-05"
-	d$on_farm <- NA
 	d$is_survey <- FALSE
 	d$irrigated <- TRUE
 	# Antecedentes: nascence irrigation + auxilio at 30-35 DAP + three later irrigations.
@@ -128,14 +123,14 @@ notes <- "
 	d$residue_prevcrop_used <- TRUE
 	d$previous_crop <- "maize"
 	d$herbicide_used <- TRUE
-	d$herbicide_product <- "triasulfuron;prosulfuron;clodinafop;pinoxaden"
+	d$herbicide_product <- "triasulfuron;prosulfuron"
 	d$herbicide_times <- 1L
 	d$insecticide_used <- TRUE
 	d$insecticide_product <- "thiamethoxam;lambda-cyhalothrin"
 	d$insecticide_times <- 1L
 	d$fungicide_used <- TRUE
 	d$fungicide_product <- "tebuconazole;trifloxystrobin"
-	d$fungicide_times <- 2L
+	d$fertilizer_used <- TRUE
 
 	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

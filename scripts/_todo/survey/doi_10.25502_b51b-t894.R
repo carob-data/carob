@@ -2,7 +2,12 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# None (all retained columns and categorical values match terminag).
+# seed_class: class of the seed that was used ("certified" or "local")
+# crop_production: production of this crop by the household (kg)
+# crop_amount_consumed: amount of the crop used as food by the household (kg)
+# crop_amount_seed: amount of the crop kept as seed (kg)
+# hh_child_15: number of children in the household that are younger than 15 years old
+# trainings: subjects of the trainings about soybean that were received in the last two seasons
 
 carob_script <- function(path) {
 
@@ -12,33 +17,42 @@ The integrated soil fertility management (ISFM) framework provides an opportunit
 "
 
 issues <- "
-	No household-level district or GPS; all rows share the Petauke-Katete-Chipata centroid (geo_uncertainty 80000 m).
-	Nine area values > 50 (up to 4200) are not hectares and are set to NA; yields on those rows are also NA.
-	Fertilizer product soymix and other map to unknown; multi-product rows have NA elemental N/P/K.
-	Fertilizer rates reach 1000-4320 kg/ha on small plots; kept as reported (likely area or amount errors).
-	High yields kept as reported: maize up to 31707 kg/ha, soybean up to 20000 kg/ha.
-	hh_e13* basal/top-dress and hh_f3* fertilizer quantities are a second fertilizer block and are not added.
-	No associated publication DOI is given in the deposit.
+	The codebook only gives the first code of each question. Land unit 2 (acre) and 3 (ha), and seed class 2 (certified) are inferred.
+	It is not known which of the three districts have camps 1-7, 8-14 and 15-21. The coordinates are for the three districts together.
+	An empty answer and zero can not be distinguished in the data (both are 0).
+	Most yields are from areas rounded to 0.5 or 1 ha or acre, and are uncertain.
 "
 
 notes <- "
-	ISFM end-of-project household survey in Petauke, Katete and Chipata (Eastern Province, Zambia).
-	Production block hh_e10* reshaped to one row per household x crop x season (2015/16 and 2016/17).
-	Metadata labels hh_e10*area_* as hectares and hh_e10*yield_* as kilograms; yield = kg / ha.
-	Areas > 50 ha (nine values, up to 4200) are set to NA before computing yield and fertilizer rates.
-	Land units in hh_d02*: 1 = lima (0.25 ha), 2 = acre (0.404686 ha), 3 = hectare.
-	Fertilizer product flags hh_e14*: 1 = yes; soymix and other map to unknown.
-	Elemental N/P/K/S computed only when a single product is flagged; P2O5/K2O converted with /2.29 and /1.2051.
-	Fertilizer product rates > 1000 kg/ha and extreme yields set to NA (area/unit mismatch).
-	Livestock herd counts are stored in long; coordinates are the GADM 4.1 centroid of Petauke+Katete+Chipata.
-	Missing: planting_date (only season year), harvest_date, yield_moisture, irrigated, location
-	Not processed: hh_d5 land acquisition codes (metadata Values truncated beyond code 1).
-	Not processed: hh_j5_19* wall/roof/floor material codes (metadata Values truncated).
-	Not processed: hh_e1* lima/acre crop areas (parallel to hh_e10* ha areas); hh_e5* to hh_e7* seed sources and payments.
-	Not processed: hh_e8* unlabeled harvest year; hh_e11* reasons; hh_e12* influence factors; hh_e13* and hh_f3* fertilizer quantities.
-	Not processed: hh_e16* preferred varieties (free text); hh_f* ISFM awareness; hh_g* inoculant/lime knowledge details.
-	Not processed: hh_h* training; hh_i* household decisions and income; hh_j1* non-maize/soy crop sales; hh_j2* purchases.
-	Not processed: hh_j4* preferred crops; hh_j5* asset ownership and values; hh_k* farmer-group names and services.
+	There is one row for each household, crop and season. The harvest of the crop is divided by the area of the crop.
+	Households 774-793 were removed: they are copies of 754-773 (same questionnaire number, one or two different values).
+	The 2016/17 harvest was asked in several questions. If two others agree with each other (hh_e8, hh_f4a), that value was used.
+	In 2016/17, areas (hh_e10) that are missing or above 50 were replaced with the area and unit in hh_e1.
+	In 2015/16, areas above 50 are NA.
+	hh_e10 areas are in acres if hh_e1 has the same number, in acres, and the cultivated land is also in acres. 2015/16 was then also converted.
+	Harvests of 3 kg or less are NA. These are mostly 1, where other answers have the real harvest.
+	Yield is NA if there is no harvest, below 50 kg/ha, or above 12000 (maize) or 5000 kg/ha (soybean).
+	Fertilizer rates above 1000 kg/ha are NA. Amounts of 10 kg or less are NA, because these are answers such as yes, or bags.
+	N, P, K and S are given if one product was used, or if basal (D-compound) and top dressing (urea) add up to the total.
+	D-compound in Zambia is 10-20-10 with 6% S (IFDC, https://hub.ifdc.org/handle/20.500.14297/2548).
+	Basal or top dressing amounts of 10 or less are 50 kg bags, if that adds up to the total.
+	No fertilizer is assumed if there is no amount and no fertilizer type in any of the questions.
+	Fertilizer types, manure, inoculants and sales are only known for the last season (2016/17).
+	The planting date is the year in which the rainy season starts. The harvest is in the next year.
+	The district and camp number are in the questionnaire number, for example 0327/09/02.
+	Prices below 0.3 and above 10 ZMW/kg are NA (probably prices per bag). Market distances of 500 km are NA.
+	Livestock numbers are in the long table.
+	The interview date is from the metadata (11 to 22 September 2017).
+	NOT PROCESSED
+	hh_c: off-farm income (the codes are not explained)
+	hh_e2, hh_f2: areas under crop rotation; hh_e3, hh_e4: cultivated land that is owned or rented
+	hh_e5-hh_e7, hh_e15: sources of seed, fertilizer and information (the codes are not explained)
+	hh_e10 cultivation method (the codes are not explained)
+	hh_e16, hh_e17: preferred varieties; these are not always the varieties that were grown
+	hh_f1-hh_f4, hh_g: knowledge of ISFM, inoculants and lime (lime: only if it was ever used)
+	hh_f3manutyp_soy: numbers without explanation
+	hh_i, hh_j4, hh_j5, hh_k: decisions, preferred crops, assets and farmer groups
+	hh_j1: production and sales of other crops (without area); hh_j2: food purchases
 "
 
 	uri <- "doi:10.25502/b51b-t894"
@@ -54,248 +68,228 @@ notes <- "
 		treatment_vars = "none",
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_date = "202?-??-??",
-		carob_completion = 60
+		carob_completion = 65
 	)
 
 	f <- ff[basename(ff) == "20190109aao_iita_isfm_end-project-evaluation-survey.csv"]
-	# End-of-project household questionnaire (one row per household)
-	r <- read.csv(f, stringsAsFactors=FALSE)
+	# one row for each household
+	r <- read.csv(f, fileEncoding = "UTF-8-BOM")
 
-	# Convert local land units to hectares
-	# Codebook: 1 = lima (0.25 ha), 2 = acre (0.404686 ha), 3 = hectare
-	to_ha <- function(value, unit) {
-		u <- as.numeric(unit)
-		v <- as.numeric(value)
-		out <- rep(NA_real_, length(v))
-		out[!is.na(u) & u == 1] <- v[!is.na(u) & u == 1] * 0.25
-		out[!is.na(u) & u == 2] <- v[!is.na(u) & u == 2] * 0.404686
-		out[!is.na(u) & u == 3] <- v[!is.na(u) & u == 3]
-		out[!is.na(out) & out <= 0] <- NA_real_
-		out
+	# copies of 754-773
+	r1 <- r[!(r$ID %in% 774:793), ]
+
+	# lima, acre, ha. Other values (0, 1.5, 4, 5) are errors
+	unit_ha <- c(0.25, 0.4046863, 1)
+	to_ha <- function(area, unit) {
+		area[area == 0] <- NA
+		area * unit_ha[match(unit, 1:3)]
 	}
 
-	# Manure type (free text) cleaned to terminag OM vocabulary
-	clean_om <- function(x) {
-		s <- tolower(trimws(as.character(x)))
-		out <- rep(NA_character_, length(s))
-		ok <- !is.na(s) & nzchar(s) & grepl("[a-z]", s)
-		out[ok & grepl("none", s)] <- "none"
-		out[ok & grepl("compost|composite", s)] <- "compost"
-		out[ok & grepl("cattle|cow ?d|cowdun|kraal|kroal", s)] <- "cattle dung"
-		out[ok & grepl("chicken|poult|poutry|poutrty", s) & is.na(out)] <- "poultry manure"
-		out[ok & grepl("goat", s) & is.na(out)] <- "animal dung"
-		out[ok & grepl("pig", s) & is.na(out)] <- "swine manure (dried)"
-		out[ok & grepl("animal|manure|dung", s) & is.na(out)] <- "animal dung"
-		out[ok & s %in% c("urea", "ure", "cowpea", "d compou")] <- NA_character_
-		out
-	}
+	# there are four numbers in another format
+	camp <- carobiner::replace_values(r1$Q_no,
+		c("0832/0/03", "0244/0601", "0077/0201", "0802//20/03"),
+		c("0832/20/03", "0244/06/01", "0077/02/01", "0802/20/03"))
+	camp <- as.integer(sapply(strsplit(camp, "/"), \(x) x[2]))
+	# the camps are numbered by district. The district number is wrong in ten questionnaire numbers
+	district <- cut(camp, c(0, 7, 14, 21), labels = FALSE)
 
-	# Household demographics, land, and management
-	sex <- ifelse(r$hh18_gender == 1, "male", ifelse(r$hh18_gender == 2, "female", NA_character_))
-	age <- as.numeric(r$hh19_age)
-	age[!is.na(age) & age <= 0] <- NA_real_
-	edu_yr <- as.numeric(r$hh21_educyrs)
-	edu_yr[!is.na(edu_yr) & edu_yr < 0] <- NA_real_
-	hh_size <- as.numeric(r$hh22_hhsize)
-	# One household reports size 90 with only 9 children; treat as missing
-	hh_size[!is.na(hh_size) & (hh_size <= 0 | hh_size > 30)] <- NA_real_
+	subjects <- cbind(
+		ifelse(r1$hh_h2agronom == 1, "agronomy", NA),
+		ifelse(r1$hh_h2accinput == 1, "access to inputs", NA),
+		ifelse(r1$hh_h2market == 1, "marketing", NA),
+		ifelse(r1$hh_h2nutr == 1, "nutrition", NA),
+		ifelse(r1$hh_h2other == 1, "other", NA)
+	)
+	subjects <- apply(subjects, 1, \(x) paste(na.omit(x), collapse = ";"))
 
-	rot_any <- (r$hh_f2a1_mzsoy_rot == 1) | (r$hh_f2b1_soymz_rot == 1)
-	crop_rot <- ifelse(rot_any, "maize;soybean", NA_character_)
-	coop <- ifelse(r$hh_k1fgrp == 1, TRUE, ifelse(r$hh_k1fgrp == 2, FALSE, NA))
-	lime_used <- ifelse(r$hh_g7 == 1, TRUE, ifelse(r$hh_g7 == 2, FALSE, NA))
-
-	d_hh <- data.frame(
-		hhid = as.character(r$ID),
-		sex = sex,
-		age = age,
-		education_years = edu_yr,
-		hh_size = hh_size,
-		hh_child_5 = as.numeric(r$hh24a_u5male) + as.numeric(r$hh24b_u5female),
-		hh_child_18 = as.numeric(r$hh23a_male) + as.numeric(r$hh23b_female) +
-			as.numeric(r$hh24a_u5male) + as.numeric(r$hh24b_u5female),
-		farmland = to_ha(r$hh_d01a_totfarm, r$hh_d02a),
-		cropland_used = to_ha(r$hh_d01bcult, r$hh_d02b),
-		farmland_rentedin = to_ha(r$hh3a_rentin, r$hh3b_rentin),
-		farmland_rentedout = to_ha(r$hh4a_rentout, r$hh4b_rentout),
-		crop_rotation = crop_rot,
-		OM_type_maize = clean_om(r$hh_f3manutyp_mz),
-		OM_type_soy = clean_om(r$hh_f3manutyp_soy),
-		lime_used = lime_used,
-		cooperative_member = coop,
-		sold_mz = as.numeric(r$hh_j1b_sold_mz),
-		rev_mz = as.numeric(r$hh_j1c_rev_mz),
-		dist_mz = as.numeric(r$hh_j1f_mrktdist_mz),
-		sold_soy = as.numeric(r$hh_j1b_sold_soy),
-		rev_soy = as.numeric(r$hh_j1c_rev_soy),
-		dist_soy = as.numeric(r$hh_j1f_mrktdist_soy),
-		inoc_last = ifelse(r$hh_g3 == 1, TRUE, ifelse(r$hh_g3 == 2, FALSE, NA))
+	d1 <- data.frame(
+		hhid = as.character(r1$ID),
+		country = "Zambia",
+		adm1 = "Eastern",
+		location = paste0("district ", district, ", camp ", camp),
+		# GADM 4.1 centroid of the three project districts (Petauke, Katete, Chipata)
+		longitude = 31.6844,
+		latitude = -14.0284,
+		geo_from_source = FALSE,
+		geo_uncertainty = 80000,
+		geo_source = "GADM 4.1 Petauke+Katete+Chipata centroid",
+		interview_date = "2017-09",
+		survey_year = 2017L,
+		sex = c("male", "female")[match(r1$hh18_gender, 1:2)],
+		age = ifelse(r1$hh19_age >= 12, r1$hh19_age, NA),
+		education_years = r1$hh21_educyrs,
+		# one household has 90 members, of whom 9 are children
+		hh_size = ifelse(r1$hh22_hhsize > 0 & r1$hh22_hhsize < 50, r1$hh22_hhsize, NA),
+		hh_child_5 = r1$hh24a_u5male + r1$hh24b_u5female,
+		hh_child_15 = r1$hh23a_male + r1$hh23b_female + r1$hh24a_u5male + r1$hh24b_u5female,
+		farmland = to_ha(r1$hh_d01a_totfarm, r1$hh_d02a),
+		cropland_used = to_ha(r1$hh_d01bcult, r1$hh_d02b),
+		farmland_rentedin = to_ha(r1$hh3a_rentin, r1$hh3b_rentin),
+		farmland_rentedout = to_ha(r1$hh4a_rentout, r1$hh4b_rentout),
+		crop_rotation = ifelse(r1$hh_f2a1_mzsoy_rot == 1 | r1$hh_f2b1_soymz_rot == 1, "maize;soybean", NA),
+		cooperative_member = c(TRUE, FALSE)[match(r1$hh_k1fgrp, 1:2)],
+		trainings = ifelse(r1$hh_h1 == 2, "none", ifelse(subjects == "", NA, subjects))
 	)
 
-	# Fertilizer product flags and seed type
-	prod_type <- function(can, dcomp, urea, mix, other) {
-		n <- length(can)
-		out <- rep(NA_character_, n)
-		for (i in seq_len(n)) {
-			lab <- character()
-			if (isTRUE(can[i] == 1)) lab <- c(lab, "CAN")
-			if (isTRUE(dcomp[i] == 1)) lab <- c(lab, "D-compound")
-			if (isTRUE(urea[i] == 1)) lab <- c(lab, "urea")
-			if (isTRUE(mix[i] == 1) || isTRUE(other[i] == 1)) lab <- c(lab, "unknown")
-			if (length(lab)) out[i] <- paste(unique(lab), collapse=";")
-		}
-		out
-	}
-	seed_type <- function(x) {
-		# Codebook: 1 = Local, 2 = Certified
-		ifelse(x == 1, "landrace", ifelse(x == 2, "improved", NA_character_))
-	}
-	soy_type <- prod_type(r$hh_e14can_soy, r$hh_e14dcomp_soy, r$hh_e14urea_soy, r$hh_e14soymix_soy, r$hh_e14other_soy)
-	mz_type <- prod_type(r$hh_e14can_mz, r$hh_e14dcomp_mz, r$hh_e14urea_mz, r$hh_e14soymix_mz, r$hh_e14other_mz)
+	# Maize and soybean have the same questions, with names that end with mz and soy.
+	# This function returns the two seasons for one crop
+	get_crop <- function(s, crop) {
+		v <- function(name) r1[[gsub("CROP", s, name)]]
 
-	# Reshape production block to one row per household x crop x season
-	one <- function(crop, year, area, prod, fert, ftype, vtype, om_type) {
-		area <- as.numeric(area)
-		prod <- as.numeric(prod)
-		fert <- as.numeric(fert)
-		# Areas > 50 ha are lima/typo values (metadata says ha)
-		area[!is.na(area) & area > 50] <- NA_real_
-		keep <- (!is.na(area) & area > 0) | (!is.na(prod) & prod > 0) | (!is.na(fert) & fert > 0)
+		# areas (ha)
+		area1 <- if (s == "mz") r1$hh_e1mzearea else r1$hh_e1soyarea
+		unit1 <- v("hh_e1CROPunit")
+		acres <- area1 > 0 & v("hh_e10CROParea_17") == area1 & unit1 == 2 & r1$hh_d02b == 2
+		conv <- ifelse(acres, unit_ha[2], 1)
+		area16 <- v("hh_e10CROParea_16")
+		area16 <- ifelse(area16 > 0 & area16 <= 50, area16 * conv, NA)
+		area17 <- v("hh_e10CROParea_17")
+		area17 <- ifelse(area17 > 0 & area17 <= 50, area17 * conv, to_ha(area1, unit1))
 
-		# Fertilizer amount is total kg of product; convert to kg/ha when area is known
-		fert_ha <- ifelse(!is.na(area) & area > 0 & !is.na(fert), fert / area, NA_real_)
-		fert_ha[!is.na(fert_ha) & fert_ha > 1000] <- NA_real_
-		fert_used <- ifelse(!is.na(fert) & fert == 0, FALSE,
-			ifelse((!is.na(fert) & fert > 0) | !is.na(ftype), TRUE, NA))
-		fert_type_out <- ftype
-		fert_type_out[!is.na(fert) & fert == 0] <- "none"
+		# harvest (kg)
+		h16 <- v("hh_e10CROPyield_16")
+		h17 <- v("hh_e10CROPyield_17")
+		h8 <- v("hh_e8CROPharv")
+		i <- h8 > 0 & (h17 == 0 | v("hh_e10CROParea_17") > 50 | h8 == v("hh_f4a_harv_CROP"))
+		h17[i] <- h8[i]
 
-		# Elemental N/P/K/S (kg/ha) for a single known product
-		# D-compound P and K are stored as P2O5 and K2O percentages in terminag
-		N <- P <- K <- S <- ifelse(!is.na(fert) & fert == 0, 0, NA_real_)
-		ok_f <- !is.na(fert_ha) & fert_ha > 0 & !is.na(ftype) & !grepl(";", ftype, fixed=TRUE)
-		frac <- data.frame(
-			ft = c("CAN", "D-compound", "urea"),
-			N = c(0.26, 0.10, 0.46),
-			P = c(0.00, 0.20 / 2.29, 0.00),
-			K = c(0.00, 0.10 / 1.2051, 0.00),
-			S = c(0.00, 0.09, 0.00)
+		# fertilizer (kg)
+		basal <- v("hh_e13bdfert_CROP")
+		top <- v("hh_e13tdfert_CROP")
+		f16 <- v("hh_e10CROPfert_16")
+		f17 <- v("hh_e10CROPfert_17")
+		# type: 2 is no and 0 is no answer. In a few cases the amount was entered instead of 1 (yes)
+		types <- sapply(c("can", "dcomp", "urea", "soymix", "other", "dntknow"), \(k) !(v(paste0("hh_e14", k, "_CROP")) %in% c(0, 2)))
+		type <- cbind(
+			ifelse(types[, "can"], "CAN", NA),
+			ifelse(types[, "dcomp"], "D-compound", NA),
+			ifelse(types[, "urea"], "urea", NA),
+			ifelse(types[, "soymix"] | types[, "other"] | types[, "dntknow"], "unknown", NA)
 		)
-		mi <- match(ftype[ok_f], frac$ft)
-		has <- !is.na(mi)
-		idx <- which(ok_f)[has]
-		mi <- mi[has]
-		N[idx] <- fert_ha[idx] * frac$N[mi]
-		P[idx] <- fert_ha[idx] * frac$P[mi]
-		K[idx] <- fert_ha[idx] * frac$K[mi]
-		S[idx] <- fert_ha[idx] * frac$S[mi]
+		type <- apply(type, 1, \(x) paste(na.omit(x), collapse = ";"))
+		unfertilized <- type == "" & basal == 0 & top == 0 & f17 == 0 & v("hh_f3fertq_CROP") == 0
+		type[type == ""] <- "unknown"
+		type[unfertilized] <- "none"
+		f17 <- ifelse(f17 > 10, f17, ifelse(basal > 10 | top > 10, ifelse((basal == 0 | basal > 10) & (top == 0 | top > 10), basal + top, NA), NA))
+		f16[f16 <= 10] <- NA
+		f17[unfertilized] <- 0
+		f16[unfertilized & v("hh_e10CROPfert_16") == 0] <- 0
 
-		yld <- ifelse(!is.na(area) & area > 0 & !is.na(prod), prod / area, NA_real_)
-		ymax <- if (crop == "maize") 15000 else 8000
-		yld[!is.na(yld) & yld > ymax] <- NA_real_
+		# 50 kg bags
+		basal[basal <= 10] <- basal[basal <= 10] * 50
+		top[top <= 10] <- top[top <= 10] * 50
+		# amounts of D-compound and urea. NA if these are not known
+		split <- type == "D-compound;urea" & basal + top == f17
+		dcomp <- ifelse(type == "D-compound", f17, ifelse(type %in% c("urea", "none"), 0, ifelse(split, basal, NA)))
+		urea <- ifelse(type == "urea", f17, ifelse(type %in% c("D-compound", "none"), 0, ifelse(split, top, NA)))
+		zero16 <- ifelse(f16 == 0, 0, NA)
 
-		data.frame(
-			hhid = as.character(r$ID)[keep],
+		manure <- if (s == "mz") tolower(trimws(r1$hh_f3manutyp_mz)) else NA
+
+		season16 <- data.frame(
+			hhid = as.character(r1$ID),
 			crop = crop,
-			planting_date = year,
-			field_size = area[keep],
-			yield = yld[keep],
-			fertilizer_used = fert_used[keep],
-			fertilizer_type = fert_type_out[keep],
-			fertilizer_amount = fert_ha[keep],
-			N_fertilizer = N[keep],
-			P_fertilizer = P[keep],
-			K_fertilizer = K[keep],
-			S_fertilizer = S[keep],
-			variety_type = vtype[keep],
-			OM_type = om_type[keep]
+			planting_date = "2015",
+			field_size = area16,
+			crop_production = ifelse(h16 > 3, h16, NA),
+			seed_class = c("local", "certified")[match(v("hh_e10CROPseed_16"), 1:2)],
+			fertilizer_used = f16 > 0,
+			fertilizer_type = ifelse(f16 == 0, "none", NA),
+			fertilizer_amount = f16 / area16,
+			N_fertilizer = zero16,
+			P_fertilizer = zero16,
+			K_fertilizer = zero16,
+			S_fertilizer = zero16
 		)
+		season17 <- data.frame(
+			hhid = as.character(r1$ID),
+			crop = crop,
+			planting_date = "2016",
+			field_size = area17,
+			crop_production = ifelse(h17 > 3, h17, NA),
+			seed_class = c("local", "certified")[match(v("hh_e10CROPseed_17"), 1:2)],
+			fertilizer_used = !unfertilized,
+			fertilizer_type = type,
+			fertilizer_amount = f17 / area17,
+			N_fertilizer = (0.10 * dcomp + 0.46 * urea) / area17,
+			P_fertilizer = 0.20 / 2.29 * dcomp / area17,
+			K_fertilizer = 0.10 / 1.2051 * dcomp / area17,
+			S_fertilizer = 0.06 * dcomp / area17,
+			manure = manure,
+			inoculated = if (s == "soy") c(TRUE, FALSE)[match(r1$hh_g3, 1:2)] else NA,
+			crop_amount_sold = v("hh_j1b_sold_CROP"),
+			crop_amount_consumed = v("hh_f4d_home_CROP"),
+			crop_amount_seed = v("hh_f4c_seed_CROP"),
+			crop_price = ifelse(v("hh_j1b_sold_CROP") > 0, v("hh_j1c_rev_CROP") / v("hh_j1b_sold_CROP"), NA),
+			market_distance = v("hh_j1f_mrktdist_CROP")
+		)
+		# the crop was grown if there is an area or a harvest
+		x <- carobiner::bindr(season16, season17)
+		x[!is.na(x$field_size) | !is.na(x$crop_production), ]
 	}
 
-	d_prod <- rbind(
-		one("soybean", "2015", r$hh_e10soyarea_16, r$hh_e10soyyield_16, r$hh_e10soyfert_16,
-			soy_type, seed_type(r$hh_e10soyseed_16), d_hh$OM_type_soy),
-		one("soybean", "2016", r$hh_e10soyarea_17, r$hh_e10soyyield_17, r$hh_e10soyfert_17,
-			soy_type, seed_type(r$hh_e10soyseed_17), d_hh$OM_type_soy),
-		one("maize", "2015", r$hh_e10mzarea_16, r$hh_e10mzyield_16, r$hh_e10mzfert_16,
-			mz_type, seed_type(r$hh_e10mzseed_16), d_hh$OM_type_maize),
-		one("maize", "2016", r$hh_e10mzarea_17, r$hh_e10mzyield_17, r$hh_e10mzfert_17,
-			mz_type, seed_type(r$hh_e10mzseed_17), d_hh$OM_type_maize)
-	)
-	d_prod$OM_used <- ifelse(!is.na(d_prod$OM_type) & d_prod$OM_type != "none", TRUE,
-		ifelse(!is.na(d_prod$OM_type) & d_prod$OM_type == "none", FALSE, NA))
-	d_prod$yield_part <- ifelse(d_prod$crop == "maize", "grain", "seed")
-	d_prod$yield_isfresh <- NA
+	d2 <- rbind(get_crop("mz", "maize"), get_crop("soy", "soybean"))
 
-	hh_keep <- setdiff(names(d_hh), c("OM_type_maize", "OM_type_soy", "sold_mz", "rev_mz", "dist_mz",
-		"sold_soy", "rev_soy", "dist_soy", "inoc_last"))
-	d <- merge(d_prod, d_hh[, hh_keep], by="hhid", all.x=TRUE, sort=FALSE)
+	# unfertilized crops without an area
+	i <- which(d2$fertilizer_type == "none")
+	d2[i, c("fertilizer_amount", "N_fertilizer", "P_fertilizer", "K_fertilizer", "S_fertilizer")] <- 0
+	i <- which(d2$fertilizer_amount > 1000)
+	d2[i, c("fertilizer_amount", "N_fertilizer", "P_fertilizer", "K_fertilizer", "S_fertilizer")] <- NA
 
-	# Sales and prices for the matching crop (currency ZMW)
-	d_sales_mz <- data.frame(
-		hhid = d_hh$hhid,
-		crop = "maize",
-		crop_amount_sold = d_hh$sold_mz,
-		rev = d_hh$rev_mz,
-		market_distance = d_hh$dist_mz,
-		inoculated = NA
-	)
-	d_sales_soy <- data.frame(
-		hhid = d_hh$hhid,
-		crop = "soybean",
-		crop_amount_sold = d_hh$sold_soy,
-		rev = d_hh$rev_soy,
-		market_distance = d_hh$dist_soy,
-		inoculated = d_hh$inoc_last
-	)
-	d_sales <- rbind(d_sales_mz, d_sales_soy)
-	d_sales$market_distance[!is.na(d_sales$market_distance) & d_sales$market_distance <= 0] <- NA_real_
-	d <- merge(d, d_sales, by=c("hhid", "crop"), all.x=TRUE, sort=FALSE)
-	d$crop_price <- ifelse(!is.na(d$crop_amount_sold) & d$crop_amount_sold > 0 & !is.na(d$rev) & d$rev >= 0,
-		d$rev / d$crop_amount_sold, NA_real_)
-	d$currency <- ifelse(!is.na(d$crop_price), "ZMW", NA_character_)
-	d$rev <- NULL
+	d2$yield <- d2$crop_production / d2$field_size
+	d2$yield[which(d2$yield < 50 | d2$yield > ifelse(d2$crop == "maize", 12000, 5000))] <- NA
+	d2$yield_part <- ifelse(d2$crop == "maize", "grain", "seed")
+	# the moisture content is not reported
+	d2$yield_isfresh <- TRUE
 
-	d$country <- "Zambia"
-	d$adm1 <- "Eastern"
+	# more was sold, consumed or kept as seed than harvested
+	for (v in c("crop_amount_sold", "crop_amount_consumed", "crop_amount_seed")) {
+		d2[[v]][which(d2[[v]] > d2$crop_production)] <- NA
+	}
+	d2$crop_price[which(d2$crop_price < 0.3 | d2$crop_price > 10)] <- NA
+	d2$currency <- ifelse(is.na(d2$crop_price), NA, "ZMW")
+	d2$market_distance[which(d2$market_distance == 0 | d2$market_distance == 500)] <- NA
+
+	# manure (maize, 2016/17). Fertilizer names and numbers are not used
+	m <- d2$manure
+	om <- cbind(
+		ifelse(grepl("cow ?d|cow g|cow/|cattle|kraal|kroal", m), "cattle dung", NA),
+		ifelse(grepl("chicken|pou", m), "poultry manure", NA),
+		ifelse(grepl("goat|pig|animal|^manure", m), "animal dung", NA),
+		ifelse(grepl("compos", m), "compost", NA),
+		ifelse(grepl("none", m), "none", NA)
+	)
+	d2$OM_type <- apply(om, 1, \(x) paste(na.omit(x), collapse = ";"))
+	d2$OM_type[d2$OM_type == ""] <- NA
+	d2$OM_used <- d2$OM_type != "none"
+	d2$manure <- NULL
+
+	d <- merge(d1, d2, by = "hhid")
+	# the household is the unit of the survey
+	d$trial_id <- d$hhid
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	# GADM 4.1 centroid of the three project districts (Petauke, Katete, Chipata)
-	d$longitude <- 31.6844
-	d$latitude <- -14.0284
-	d$geo_from_source <- FALSE
-	d$geo_uncertainty <- 80000
-	d$geo_source <- "GADM 4.1 Petauke+Katete+Chipata centroid"
-	d$record_id <- seq_len(nrow(d))
-	d$trial_id <- paste0(d$hhid, "_", d$crop, "_", d$planting_date)
 
-	# Livestock herd counts
-	lv_map <- list(
-		cattle = c("hh_j3_1b_num_ox", "hh_j3_2b_num_bull", "hh_j3_3b_num_dairy",
-			"hh_j3_4b_num_othcow", "hh_j3_5b_num_calv"),
-		donkey = "hh_j3_6b_num_donk",
-		goat = "hh_j3_7b_num_goat",
-		pig = "hh_j3_8b_num_pig",
-		rabbit = "hh_j3_9b_num_rab",
-		chicken = "hh_j3_10b_num_chick",
-		"guinea fowl" = "hh_j3_11b_num_gfwl",
-		pigeon = "hh_j3_12b_num_dov"
+	# livestock
+	d3 <- data.frame(
+		cattle = r1$hh_j3_1b_num_ox + r1$hh_j3_2b_num_bull + r1$hh_j3_3b_num_dairy + r1$hh_j3_4b_num_othcow + r1$hh_j3_5b_num_calv,
+		donkey = r1$hh_j3_6b_num_donk,
+		goat = r1$hh_j3_7b_num_goat,
+		pig = r1$hh_j3_8b_num_pig,
+		rabbit = r1$hh_j3_9b_num_rab,
+		chicken = r1$hh_j3_10b_num_chick,
+		"guinea fowl" = r1$hh_j3_11b_num_gfwl,
+		pigeon = r1$hh_j3_12b_num_dov,
+		check.names = FALSE
 	)
-	lv_rows <- vector("list", length(lv_map))
-	for (i in seq_along(lv_map)) {
-		cols <- lv_map[[i]]
-		heads <- rowSums(as.data.frame(r[, cols, drop=FALSE]), na.rm=TRUE)
-		keep <- heads > 0
-		lv_rows[[i]] <- data.frame(
-			hhid = as.character(r$ID)[keep],
-			animal = names(lv_map)[i],
-			heads = heads[keep]
-		)
-	}
-	dlong <- do.call(rbind, lv_rows)
-	dlong <- dlong[dlong$hhid %in% d$hhid, ]
+	dlong <- data.frame(
+		hhid = rep(as.character(r1$ID), ncol(d3)),
+		animal = rep(names(d3), each = nrow(d3)),
+		heads = unlist(d3, use.names = FALSE)
+	)
+	dlong <- dlong[dlong$heads > 0 & dlong$hhid %in% d$hhid, ]
 
-	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, long = dlong, issues = issues, notes = notes)
 }

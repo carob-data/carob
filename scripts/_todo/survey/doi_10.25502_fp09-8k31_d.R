@@ -2,7 +2,9 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# None (all retained columns and categorical values match terminag).
+# sustainable_practices: sustainable practices that the farmer has used for maize and has not discontinued
+# food_shortage_months: months in which the household barely has enough food (lean period)
+# credit_used: did the household obtain credit in the survey season?
 
 carob_script <- function(path) {
 
@@ -12,26 +14,40 @@ The Sofala Province Water, Energy, and Food Security (SWEF) project and Climate 
 "
 
 issues <- "
-	Most harvests use Maxi bag; bag weights are not in the deposit, so yield is missing for those rows.
-	GPS altitudes include negative and extreme values; elevations outside 0-300 m are set to NA.
-	No publication DOI. Abstract also names NCBA CLUSA (not a data_organization term).
+	The data are from northern Ghana, not from Mozambique as the title, Region, District and GPS say. To be confirmed with IITA.
+	The unit of the fertilizer amounts is not given; up to 15 was used as bags of 50 kg, 25 and more as kg.
+	The unit of the maize area is not given; it was used as acres, like the areas of the plots and other crops.
+	'Beans' was used as cowpea, because common bean is not usual in northern Ghana. Please check.
+	Groundnut yields are missing: a bag is 82 kg shelled or 37 kg in the shell, and the source does not say which.
 "
 
 notes <- "
-	SWEF/CSAW baseline survey in Buzi, Caia and Machanga (Sofala Province, Mozambique).
-	Maize plots from section-c; other crops from section-e; harvest from section-d; land from section-a.
-	Land and other-crop areas in acres converted with x 0.404686. area_maize is the same acre figure used as fallback.
-	Harvest to kg only when unit is 100Kg (x100), Kg (as-is), or Metric ton (x1000). Maxi/Mini bag and Bowl omitted.
-	District \"Busi\" mapped to Buzi. One household without GPS uses the GADM 4.1 adm2 centroid.
-	Qtyfert_1st/2nd have no unit, so fertilizer_amount and elemental N/P/K are not computed.
-	Missing: planting_date, harvest_date, yield_moisture, irrigated, fertilizer_amount (no unit), variety for other crops
-	Not processed: section-b SAS adoption; section-f expenditure; section-g networks.
-	Not processed: Maxi bag, Mini bag and Bowl harvest/sold quantities (no bag weights in deposit).
-	Not processed: Qtyfert_1st and Qtyfert_.2nd (no unit); seed source, seed cost, herbicide/insecticide cost.
-	Not processed: section-d consumed/sold/stored/gift quantities beyond the harvest total used for yield.
-	Not processed: section-e soldGHS/Pric_unit (bag units; column name GHS is a questionnaire leftover).
-	Not processed: responses.csv Age (all missing), Exp_farm (includes calendar years), food security and credit blocks.
-	Implemented with NCBA CLUSA
+	Reasons to use Ghana: the GPS of the tablets (column GIS) is in northern Ghana for all 100 interviews.
+	The answers refer to Ghanaian peoples (Sissala, Waala, Talensi), 'other region in Ghana' and Ghanaian companies.
+	The questionnaire uses Ghana cedi and Ghanaian maize varieties. The interviews (May 2019) are from before the project (2020).
+	Column GPS (Mozambique) is one row longer than the interviews, and does not match the districts (Caia is 200 km further north).
+	The coordinates are those of the tablet when the form was started; rounded to 0.01 degree. It is often not the farm.
+	adm1 was derived from these coordinates.
+	Interviews 66, 71, 94 and 96 are copies of 65, 70, 93 and 95 (also the same start and end time), and were removed.
+	Yield is the harvest divided by the area of the crop, not by the size of the plot, which can be larger.
+	Bag weights (kg) are from the Ghana Agricultural Integrated Pilot Survey 2018: maize 100, millet 93, paddy rice 84,
+	and sorghum, cowpea and soybean 109. https://microdata.worldbank.org/index.php/catalog/5754/variable/V587
+	Household 60 has one maize plot, called Plot-1 in one table and Plot-2 in the other; they were combined.
+	Not used because implausible: 6 kg of soybean on 2 acres (28), 25 kg of millet on 1 acre (36), 0 t of cashew (78).
+	Fertilizer amounts not used: they do not fit the cost (51, 52 and 65), or are above 1000 kg/ha (72, 78, 93 and 98).
+	Wang data is the maize variety Wang Dataa. Agric is a general name for improved varieties.
+	Mamaba is a hybrid according to the questionnaire.
+	N, P and K are not known for NPK because the grade is not given.
+	Each crop has its own area; the source does not say if crops on the same plot were mixed.
+	NOT PROCESSED
+	responses.csv: columns Region, District and GPS, because they are not correct
+	responses.csv: migration, insurance (contradictory answers), rainfall perception, religion, status
+	section-a: years of ownership and use, deed, distance to the plot
+	section-b: years, area and reasons of adoption
+	section-c: amount of seed (many in bowls, and the amounts in kg vary from 1 to 50 kg per acre)
+	section-d: harvests in mini bags and bowls (no weight), amounts consumed, sold, stored and given away
+	section-e: harvests of groundnut, and harvests in mini bags and bowls; amounts sold (unit not clear), agrochemicals
+	section-f: household expenditures; section-g: social networks
 "
 
 	uri <- "doi:10.25502/fp09-8k31/d"
@@ -47,261 +63,188 @@ notes <- "
 		treatment_vars = "none",
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_date = "202?-??-??",
-		carob_completion = 50
+		carob_completion = 60
 	)
 
 	f1 <- ff[basename(ff) == "responses.csv"]
 	f2 <- ff[basename(ff) == "section-a.-land.csv"]
-	f3 <- ff[basename(ff) == "section-c.-crop-budget.csv"]
-	f4 <- ff[basename(ff) == "section-d.-harvest-.csv"]
-	f5 <- ff[basename(ff) == "section-e.-other-crop.csv"]
+	f3 <- ff[basename(ff) == "section-b.-adoption.csv"]
+	f4 <- ff[basename(ff) == "section-c.-crop-budget.csv"]
+	f5 <- ff[basename(ff) == "section-d.-harvest-.csv"]
+	f6 <- ff[basename(ff) == "section-e.-other-crop.csv"]
 
-	# Household roster and GPS
-	r1 <- read.csv(f1, stringsAsFactors=FALSE)
-	# Plot land sizes and tenure
-	r2 <- read.csv(f2, stringsAsFactors=FALSE)
-	# Maize crop budget (one main plot per household)
-	r3 <- read.csv(f3, stringsAsFactors=FALSE)
-	# Maize harvest quantities by plot
-	r4 <- read.csv(f4, stringsAsFactors=FALSE)
-	# Other crops grown by the household
-	r5 <- read.csv(f5, stringsAsFactors=FALSE)
+	# households
+	r1 <- read.csv(f1, na.strings=c("", "NA"))
+	# plots
+	r2 <- read.csv(f2, na.strings=c("", "NA"), strip.white=TRUE)
+	# sustainable practices
+	r3 <- read.csv(f3, na.strings=c("", "NA"), strip.white=TRUE)
+	# inputs for maize, one plot for each household
+	r4 <- read.csv(f4, na.strings=c("", "NA"), strip.white=TRUE)
+	# maize harvest, one plot for each household
+	r5 <- read.csv(f5, na.strings=c("", "NA"), strip.white=TRUE)
+	# other crops
+	r6 <- read.csv(f6, na.strings=c("", "NA"), strip.white=TRUE)
 
-	# Convert acres to hectares
-	acres_to_ha <- function(value, unit) {
-		u <- tolower(trimws(as.character(unit)))
-		v <- as.numeric(value)
-		out <- rep(NA_real_, length(v))
-		out[u %in% c("acre", "acres")] <- v[u %in% c("acre", "acres")] * 0.404686
-		out[!is.na(out) & out <= 0] <- NA_real_
-		out
-	}
+	acre <- 0.4046863
 
-	# Harvest quantity to kg for units with known mass
-	kg_from <- function(qty, unit) {
-		u <- trimws(as.character(unit))
-		qtxt <- trimws(as.character(qty))
-		# Explicit free-text leftovers observed in section-d Qty_Valu
-		qtxt[qtxt == "4  Flood affected the farm"] <- "4"
-		qtxt[qtxt == "6 Yes, the farm  was flooded"] <- "6"
-		qtxt[qtxt == "3.5 maxi bag Please, the plot is 4 acres and not 20  Reason  for low harvest is flood"] <- "3.5"
-		qtxt <- sub("(?i)\\s+bags?$", "", qtxt, perl=TRUE)
-		q <- as.numeric(qtxt)
-		out <- rep(NA_real_, length(q))
-		out[u == "100Kg"] <- q[u == "100Kg"] * 100
-		out[u %in% c("Kg", "kg")] <- q[u %in% c("Kg", "kg")]
-		out[u == "Metric ton"] <- q[u == "Metric ton"] * 1000
-		out
-	}
-
-	# --- d_hh: Household demographics and location ---
-	gps <- strsplit(as.character(r1$GPS), ",", fixed=TRUE)
-	lat <- lon <- elev <- rep(NA_real_, length(gps))
-	for (i in seq_along(gps)) {
-		z <- trimws(gps[[i]])
-		if (length(z) < 2) next
-		if (nzchar(z[1])) lat[i] <- as.numeric(z[1])
-		if (nzchar(z[2])) lon[i] <- as.numeric(z[2])
-		if (length(z) >= 3 && nzchar(z[3])) elev[i] <- as.numeric(z[3])
-	}
-	# Sofala coastal plains: drop GPS altitudes outside 0-300 m
-	elev[!is.na(elev) & (elev < 0 | elev > 300)] <- NA_real_
-
-	dist <- trimws(as.character(r1$District))
-	dist[tolower(dist) == "busi"] <- "Buzi"
-	dist[!nzchar(dist)] <- NA_character_
-
-	sex <- ifelse(r1$Sex == 1, "male", ifelse(r1$Sex == 2, "female", NA_character_))
-	hh_size <- as.numeric(r1$Hhold_size)
-	hh_size[!is.na(hh_size) & hh_size <= 0] <- NA_real_
-	edu_yr <- as.numeric(r1$Yrs_educ)
-	edu_yr[!is.na(edu_yr) & edu_yr < 0] <- NA_real_
-	coop <- ifelse(tolower(trimws(r1$mem_org)) == "yes", TRUE,
-		ifelse(tolower(trimws(r1$mem_org)) == "no", FALSE, NA))
-
-	# Market distance to km
-	du <- tolower(trimws(as.character(r1$Unit_dist)))
-	dv_txt <- trimws(as.character(r1$Val_dist))
-	# Explicit leftover with unit baked into the value
-	dv_txt[tolower(dv_txt) == "9km"] <- "9"
-	dv <- as.numeric(dv_txt)
-	mdist <- rep(NA_real_, length(dv))
-	mdist[du %in% c("km")] <- dv[du %in% c("km")]
-	mdist[du == "miles"] <- dv[du == "miles"] * 1.60934
-	mdist[du == "metres"] <- dv[du == "metres"] / 1000
-	mdist[!is.na(mdist) & mdist <= 0] <- NA_real_
-
-	# GADM 4.1 Sofala district centroids (fallback for missing GPS)
-	geo <- data.frame(
-		adm2 = c("Buzi", "Caia", "Machanga"),
-		g_lon = c(34.3597, 35.0044, 34.5192),
-		g_lat = c(-20.0261, -17.7828, -20.9131),
-		g_unc = c(40000, 45000, 40000)
-	)
-
-	d_hh <- data.frame(
-		Response = r1$Response,
+	# the last row only has a GPS position
+	r1 <- r1[!is.na(r1$Response), ]
+	gis <- do.call(rbind, strsplit(r1$GIS, ","))
+	d1 <- data.frame(
 		hhid = as.character(r1$Response),
-		country = "Mozambique",
-		adm1 = "Sofala",
-		adm2 = carobiner::fix_name(dist, "title"),
-		longitude = lon,
-		latitude = lat,
-		elevation = elev,
-		sex = sex,
-		hh_size = hh_size,
-		education_years = edu_yr,
-		cooperative_member = coop,
-		market_distance = mdist
+		country = "Ghana",
+		longitude = round(as.numeric(gis[,2]), 2),
+		latitude = round(as.numeric(gis[,1]), 2),
+		geo_from_source = TRUE,
+		geo_uncertainty = 10000,
+		geo_source = "GPS of the tablet at the start of the interview",
+		interview_date = substr(r1$Start_Time, 1, 10),
+		survey_year = 2019L,
+		sex = c("male", "female")[r1$Sex],
+		is_head = r1$Relship_HH == 1,
+		hh_size = r1$Hhold_size,
+		education_years = r1$Yrs_educ,
+		occupation = ifelse(grepl("^Farmer", r1$Main_occu), "farming", tolower(r1$Main_occu)),
+		# one value is a calendar year (1996)
+		farming_experience = ifelse(r1$Exp_farm > 80, NA, r1$Exp_farm),
+		cooperative_member = r1$mem_org == "Yes",
+		credit_used = r1$sour_crdt == "Yes",
+		extension_visits = ifelse(r1$ext_visit == "No", 0, carobiner::replace_values(trimws(r1$F_o_v),
+			c("weekly", "monthly", "once in 3 months", "once every 6 months", "Once a year a year"), c(52, 12, 4, 2, 1)))
 	)
-	d_hh <- d_hh[!is.na(d_hh$Response), ]
-	d_hh <- d_hh[!duplicated(d_hh$Response), ]
-	d_hh$geo_from_source <- !is.na(d_hh$longitude) & !is.na(d_hh$latitude)
-	d_hh <- merge(d_hh, geo, by="adm2", all.x=TRUE, sort=FALSE)
-	miss_xy <- !d_hh$geo_from_source
-	d_hh$longitude[miss_xy] <- d_hh$g_lon[miss_xy]
-	d_hh$latitude[miss_xy] <- d_hh$g_lat[miss_xy]
-	d_hh$geo_uncertainty <- ifelse(d_hh$geo_from_source, 50, d_hh$g_unc)
-	d_hh$geo_source <- ifelse(d_hh$geo_from_source, "source GPS", "GADM 4.1 adm2 centroid")
-	d_hh$g_lon <- d_hh$g_lat <- d_hh$g_unc <- NULL
+	d1$extension_visits <- as.numeric(d1$extension_visits)
+	d1$adm1 <- ifelse(d1$latitude < 10, "Northern", ifelse(d1$longitude < -1.5, "Upper West", "Upper East"))
 
-	# Farmland from summed plot areas
-	d_land_sum <- data.frame(
-		Response = r2$Response,
-		plot_ha = acres_to_ha(r2$LndSiz_val, r2$LndSiz_unt)
+	dst <- as.numeric(gsub("km", "", r1$Val_dist))
+	d1$market_distance <- ifelse(r1$Unit_dist == "KM", dst, ifelse(r1$Unit_dist == "Miles", dst * 1.609, NA))
+	# minutes
+	d1$market_timeto <- ifelse(r1$Unit_dist == "Walking distance", dst, NA)
+
+	d1$food_shortage_months <- sapply(strsplit(tolower(r1$lean_perd), ", "), \(x) {
+		x <- substr(trimws(x), 1, 3)
+		paste(x[order(match(x, tolower(month.abb)))], collapse=";")
+	})
+
+	# size of the farm; not for the household with a plot measured in poles
+	d2 <- aggregate(list(farmland = ifelse(r2$LndSiz_unt == "Acre", r2$LndSiz_val * acre, NA)), list(hhid = r2$Response), sum)
+
+	d2b <- data.frame(
+		hhid = r2$Response,
+		field_id = r2$Plt_farm,
+		land_tenure = carobiner::replace_values(r2$Lndtenu,
+			c("Owned by respondent", "Owned by family", "Owned by other household member", "Community land, distributed by the chief"),
+			c("owned", "family", "family", "communal"))
 	)
-	farmland <- aggregate(plot_ha ~ Response, data=d_land_sum, FUN=function(x) sum(x, na.rm=TRUE))
-	names(farmland)[2] <- "farmland"
-	farmland$farmland[farmland$farmland <= 0] <- NA_real_
-	d_hh <- merge(d_hh, farmland, by="Response", all.x=TRUE, sort=FALSE)
+	# household 57 has two plots with the same name (and the same tenure)
+	d2b <- unique(d2b)
+	stopifnot(!anyDuplicated(d2b[, c("hhid", "field_id")]))
 
-	# Plot land size and tenure lookup
-	tenure <- tolower(trimws(as.character(r2$Lndtenu)))
-	tenure_out <- rep(NA_character_, length(tenure))
-	tenure_out[tenure == "owned by respondent"] <- "owned"
-	tenure_out[tenure == "owned by family"] <- "family"
-	tenure_out[tenure == "owned by other household member"] <- "family"
-	tenure_out[grepl("community land", tenure)] <- "communal"
-	land_key <- data.frame(
-		Response = r2$Response,
-		plot_id = trimws(r2$Plt_farm),
-		field_size = acres_to_ha(r2$LndSiz_val, r2$LndSiz_unt),
-		land_tenure = tenure_out
+	i <- r3$SAS_maiprdt == "Yes" & r3$disc_SAS %in% "No"
+	d3 <- aggregate(list(sustainable_practices = tolower(r3$SASs_type[i])), list(hhid = r3$Response[i]), \(x) paste(sort(unique(x)), collapse=";"))
+
+	# maize: one record for each household in both tables
+	stopifnot(!anyDuplicated(r4$Response), !anyDuplicated(r5$Response), setequal(r4$Response, r5$Response))
+
+	h <- r5$Qty_Valu
+	h[grepl("^4  Flood", h)] <- "4"
+	h[grepl("^6 Yes", h)] <- "6"
+	# household 85; the text says that the size of the plot is not correct
+	h[grepl("^3.5 maxi bag", h)] <- NA
+	h <- as.numeric(gsub(" bags", "", h))
+	d5 <- data.frame(
+		hhid = r5$Response,
+		harvest = ifelse(r5$Qty_harUnt %in% c("Maxi bag", "100Kg"), h * 100, NA)
 	)
-	land_key <- land_key[!duplicated(land_key[, c("Response", "plot_id")]), ]
 
-	# --- d_mz: Maize plots ---
-	map_fert <- function(s) {
-		s <- tolower(trimws(as.character(s)))
-		out <- rep(NA_character_, length(s))
-		out[grepl("npk", s)] <- "NPK"
-		out[grepl("urea", s)] <- "urea"
-		out[grepl("ammonium sulfate", s)] <- "DAS"
-		out
-	}
-	f1m <- map_fert(r3$Tofert_1st)
-	f2m <- map_fert(r3$Tofert_2nd)
-	fert_type <- ifelse(!is.na(f1m) & !is.na(f2m) & f1m != f2m, paste(f1m, f2m, sep=";"),
-		ifelse(!is.na(f1m), f1m, f2m))
-	applied <- tolower(trimws(r3$applyfert))
-	fert_type[applied == "no"] <- "none"
-	fert_used <- ifelse(applied == "yes", TRUE, ifelse(applied == "no", FALSE, NA))
+	# bags of 50 kg, or kg. The cost is mostly 60 to 100 cedi for 50 kg, with either unit
+	kg1 <- ifelse(r4$Qtyfert_1st <= 15, r4$Qtyfert_1st * 50, r4$Qtyfert_1st)
+	kg2 <- ifelse(r4$Qtyfert_.2nd <= 15, r4$Qtyfert_.2nd * 50, r4$Qtyfert_.2nd)
+	products <- c("NPK", "Urea", "Ammonium sulfate")
+	# DAS is the terminag term for ammonium sulfate
+	terms <- c("NPK", "urea", "DAS")
+	t1 <- terms[match(r4$Tofert_1st, products)]
+	t2 <- terms[match(r4$Tofert_2nd, products)]
+	t1[kg1 %in% 0] <- NA
+	t2[kg2 %in% 0] <- NA
+	ftype <- ifelse(is.na(t1), "none", ifelse(is.na(t2) | t1 == t2, t1, paste0(t1, ";", t2)))
+	kg2[is.na(t2)] <- 0
+	area <- r4$area_maize * acre
+	rate <- ifelse(ftype == "none", 0, (kg1 + kg2) / area)
+	rate[(r4$Response %in% c(51, 52, 65)) | (rate > 1000)] <- NA
 
-	var_raw <- trimws(as.character(r3$Variety))
-	var_raw[var_raw %in% c("", "Do not know", "insyt_other")] <- NA_character_
-	# "Wang data" is an inspection artifact, not a variety name
-	var_raw[grepl("Wang data", var_raw, ignore.case=TRUE)] <- NA_character_
-	var_raw <- gsub(",\\s*$", "", var_raw)
-	var_raw[!nzchar(var_raw)] <- NA_character_
-	vtype <- ifelse(grepl("hybrid", var_raw, ignore.case=TRUE), "hybrid",
-		ifelse(grepl("Local/traditional", var_raw), "landrace", NA_character_))
+	v <- gsub(",? *(Do not know)?$", "", r4$Variety)
+	improved <- grepl("Wang|Agric|Obatanpa", v)
 
-	sow <- tolower(trimws(as.character(r3$How_sowcrp)))
-	pmeth <- ifelse(grepl("line", sow), "line sowing",
-		ifelse(grepl("random", sow), "dibbling", NA_character_))
-
-	d_mz <- data.frame(
-		Response = r3$Response,
-		plot_id = trimws(r3$mainplot),
+	d4 <- data.frame(
+		hhid = r4$Response,
+		field_id = r4$mainplot,
 		crop = "maize",
-		variety = var_raw,
-		variety_type = vtype,
-		fertilizer_used = fert_used,
-		fertilizer_type = fert_type,
-		herbicide_used = ifelse(tolower(trimws(r3$herbicide)) == "yes", TRUE,
-			ifelse(tolower(trimws(r3$herbicide)) == "no", FALSE, NA)),
-		insecticide_used = ifelse(tolower(trimws(r3$insecticide)) == "yes", TRUE,
-			ifelse(tolower(trimws(r3$insecticide)) == "no", FALSE, NA)),
-		planting_method = pmeth,
-		area_maize_ac = as.numeric(r3$area_maize)
+		field_size = area,
+		variety = ifelse(grepl("Wang", v), "Wang Dataa", ifelse(grepl("Obatanpa", v), "Obatanpa",
+			ifelse(grepl("Mamaba", v), "Mamaba", ifelse(tolower(r4$Other) %in% "goyata", "Goyata", NA)))),
+		variety_type = ifelse(grepl("hybrid", v), "hybrid", ifelse(improved, "improved", ifelse(grepl("^Local", v), "local", NA))),
+		seed_source = tolower(r4$obtai_seed),
+		seed_cost = r4$Total_Cost / area,
+		planting_method = ifelse(r4$How_sowcrp == "Dibbling in a line", "dibbling;line sowing", "dibbling"),
+		fertilizer_used = ftype != "none",
+		fertilizer_type = ftype,
+		fertilizer_amount = rate,
+		N_fertilizer = rate * c(0, 0.46, 0.21)[match(ftype, c("none", "urea", "DAS"))],
+		P_fertilizer = rate * c(0, 0, 0)[match(ftype, c("none", "urea", "DAS"))],
+		K_fertilizer = rate * c(0, 0, 0)[match(ftype, c("none", "urea", "DAS"))],
+		# values of 4 and 10 (households 2, 4 and 68) are an amount, not a cost
+		fertilizer_cost = ifelse(ftype == "none", 0, ifelse(r4$Totalcost <= 10, NA, r4$Totalcost)) / area,
+		herbicide_used = r4$herbicide == "Yes",
+		herbicide_cost = ifelse(r4$herbicide == "No", 0, r4$Tcost_herb) / area,
+		insecticide_used = r4$insecticide == "Yes"
 	)
-	d_mz <- merge(d_mz, land_key, by=c("Response", "plot_id"), all.x=TRUE, sort=FALSE)
-	d_mz$field_size <- ifelse(!is.na(d_mz$field_size), d_mz$field_size, d_mz$area_maize_ac * 0.404686)
-	d_mz$area_maize_ac <- NULL
+	d4 <- merge(d4, d5, by="hhid", all.x=TRUE)
+	d4 <- merge(d4, d3, by="hhid", all.x=TRUE)
 
-	d_harv <- data.frame(
-		Response = r4$Response,
-		plot_id = trimws(r4$Plt_farmn),
-		harvest_kg = kg_from(r4$Qty_Valu, r4$Qty_harUnt)
+	crop <- carobiner::replace_values(tolower(r6$Crop_type),
+		c("millet", "soybeans", "beans", "bambara beans"),
+		c("pearl millet", "soybean", "cowpea", "bambara groundnut"))
+	bag <- c("pearl millet"=93, rice=84, sorghum=109, cowpea=109, soybean=109)[crop]
+	price <- ifelse(r6$Pric_unit > 0, r6$Pric_unit, NA)
+	d6 <- data.frame(
+		hhid = r6$Response,
+		field_id = r6$Plt_farmn,
+		crop = crop,
+		field_size = r6$Area_Value * acre,
+		seed_cost = r6$cost_pltmat / (r6$Area_Value * acre),
+		harvest = ifelse(r6$Yield_Unit == "Maxi bag", r6$Value_Yield * bag, ifelse(r6$Yield_Unit == "Kg", r6$Value_Yield, NA)),
+		# prices below 50 cedi can't be for a maxi bag
+		crop_price = ifelse(r6$Yield_Unit == "Maxi bag" & price >= 50, price / bag, ifelse(crop == "cotton", price, NA))
 	)
-	d_mz <- merge(d_mz, d_harv, by=c("Response", "plot_id"), all.x=TRUE, sort=FALSE)
-	d_mz$yield <- ifelse(!is.na(d_mz$field_size) & d_mz$field_size > 0 & !is.na(d_mz$harvest_kg),
-		d_mz$harvest_kg / d_mz$field_size, NA_real_)
-	d_mz$harvest_kg <- NULL
-	d_mz$yield_part <- "grain"
-	d_mz$yield_isfresh <- NA
+	# implausible; see notes
+	d6$harvest[r6$Yield_Unit == "Kg" & d6$crop != "cotton"] <- NA
 
-	# --- d_oc: Other crops ---
-	ocrop <- tolower(trimws(r5$Crop_type))
-	ocrop[ocrop == "millet"] <- "pearl millet"
-	ocrop[ocrop == "soybeans"] <- "soybean"
-	ocrop[ocrop %in% c("beans", "bean")] <- "common bean"
-	ocrop[grepl("bambara", ocrop)] <- "bambara groundnut"
-	ocrop[ocrop == "cashew"] <- "cashew"
-	ocrop[ocrop == "groundnut"] <- "groundnut"
-	ocrop[ocrop == "cotton"] <- "cotton"
-	ocrop[ocrop == "rice"] <- "rice"
-	ocrop[ocrop == "sorghum"] <- "sorghum"
-	ocrop[ocrop %in% c("", "na")] <- NA_character_
+	d <- carobiner::bindr(d4, d6)
+	d$yield <- d$harvest / d$field_size
+	d$harvest <- NULL
+	d$yield_part <- ifelse(d$crop %in% c("maize", "pearl millet", "rice", "sorghum"), "grain", ifelse(d$crop == "cotton", "bolls", "seed"))
+	d$yield_part[is.na(d$yield)] <- NA
+	d$yield_isfresh <- ifelse(is.na(d$yield), NA, TRUE)
+	d$currency <- "GHS"
+	# season of 2018, according to the questionnaire
+	d$planting_date <- "2018"
 
-	d_oc <- data.frame(
-		Response = r5$Response,
-		plot_id = trimws(r5$Plt_farmn),
-		crop = ocrop,
-		field_size = acres_to_ha(r5$Area_Value, r5$Area_Unit),
-		harvest_kg = kg_from(r5$Value_Yield, r5$Yield_Unit),
-		variety = NA_character_,
-		variety_type = NA_character_,
-		fertilizer_used = NA,
-		fertilizer_type = NA_character_,
-		herbicide_used = NA,
-		insecticide_used = NA,
-		planting_method = NA_character_
-	)
-	d_oc <- merge(d_oc, land_key[, c("Response", "plot_id", "land_tenure")],
-		by=c("Response", "plot_id"), all.x=TRUE, sort=FALSE)
-	d_oc$yield <- ifelse(!is.na(d_oc$field_size) & d_oc$field_size > 0 & !is.na(d_oc$harvest_kg),
-		d_oc$harvest_kg / d_oc$field_size, NA_real_)
-	d_oc$harvest_kg <- NULL
-	d_oc$yield_part <- ifelse(d_oc$crop %in% c("pearl millet", "rice", "sorghum"), "grain",
-		ifelse(d_oc$crop %in% c("soybean", "common bean", "bambara groundnut", "cashew", "groundnut"), "seed",
-		ifelse(d_oc$crop == "cotton", "lint", NA_character_)))
-	d_oc$yield_isfresh <- NA
-	d_oc <- d_oc[!is.na(d_oc$crop), ]
+	n <- nrow(d)
+	d <- merge(d, d2b, by=c("hhid", "field_id"), all.x=TRUE)
+	d <- merge(d, d2, by="hhid", all.x=TRUE)
+	d <- merge(d1, d, by="hhid")
+	stopifnot(nrow(d) == n)
 
-	# --- Assemble final d ---
-	common <- intersect(names(d_mz), names(d_oc))
-	d <- rbind(d_mz[, common], d_oc[, common])
-	d$hhid <- as.character(d$Response)
-	d <- merge(d, d_hh[, setdiff(names(d_hh), "hhid")], by="Response", all.x=TRUE, sort=FALSE)
-	d$Response <- NULL
-	d <- d[!is.na(d$crop) & !is.na(d$hhid), ]
+	# copies of other interviews
+	d <- d[!(d$hhid %in% c("66", "71", "94", "96")), ]
+
+	# the household is the unit of the survey
+	d$trial_id <- d$hhid
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d$record_id <- seq_len(nrow(d))
-	d$trial_id <- paste0(d$hhid, "_", d$plot_id, "_", d$crop)
 
 	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

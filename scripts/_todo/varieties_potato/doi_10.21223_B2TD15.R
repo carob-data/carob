@@ -1,6 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## DUPLICATE
+# The five field trials in this dataset (Bugeshi, Burera, Gihonga, Muhoza, Nyabihu; season 2016A)
+# are the same 149 plots as in doi_10.21223_CEDN2O. They are not processed here.
+
 carob_script <- function(path) {
 
 "
@@ -10,15 +14,19 @@ Yield data of nine selected clones in Rwanda 2014B-2016A
 "
 
 issues <- "
-	Nyabihu Summary lists Plot size = 2.1 with 3 rows and 30 tubers/plot; confirm whether 2.1 m2 is full plot or one row (yields reach 87 t/ha with 2.1 m2).
-	Bugeshi has no Plot size, so yield in kg/ha cannot be computed from TTWP (kg/plot).
-	No fertilizer, irrigation, or yield moisture reported.
+	The third site is called both Sigara and Sigira in the source data; assumed to be Sigira (Nyamagabe).
+	The unit of FeDW and ZnDW is not stated; assumed to be mg/kg dry matter.
 "
 
 notes <- "
-	yield = TTWP * 10000 / plot_area for the 4 sites with Plot size; Bugeshi lacks Plot size (yield NA).
-	Site coordinates are degrees + decimal minutes from Minimal/Summary sheets; Bugeshi coordinates are estimated..
-	Not processed: Bugeshi TTWP (kg/plot without plot area); 4034_Summary_yield2014.xlsx (site means without stated unit), 4034_Summary_minerals2013_2014.xlsx (means without clean units), Map sheets, DataDictionary files.
+	Only the dry matter, iron and zinc content of tubers (XRF analysis, season 2013-14) are processed. The records are means by variety and site.
+	Coordinates for Sigira are those that were reported for the 2016 trial at that station in doi_10.21223_MBBV5A.
+	Tamira station is in Bugeshi sector (https://www.rab.gov.rw); the coordinates are the centroid of that sector.
+	MISSING: yield, fertilizer, irrigation, exact planting and harvest dates.
+
+	NOT PROCESSED
+	4034_Bugeshi.xlsx, 4034_Burera.xlsx, 4034_Gihonga.xlsx, 4034_Muhoza.xlsx, 4034_Nyabihu.xlsx: the same plots as in doi_10.21223_CEDN2O. That dataset has corrected weights for three plots (Gihonga plots 20 and 29, Bugeshi plot 12).
+	4034_Summary_yield2014.xlsx: site means in g per plant for 2014B-2015B; the plant density is not given.
 "
 
 	uri <- "doi:10.21223/B2TD15"
@@ -32,102 +40,64 @@ notes <- "
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield",
+		response_vars = "yield_moisture;tuber_Fe;tuber_Zn",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 80
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 90
 	)
 
-	chr <- function(x) {
-		x <- trimws(as.character(x))
-		x[!nzchar(x) | x %in% c("NA", "-", "----")] <- NA_character_
-		x
-	}
-	num <- function(x) as.numeric(chr(x))
-	as_date <- function(x) {
-		x <- chr(x)
-		if (is.na(x)) return(NA_character_)
-		if (grepl("^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}$", x)) {
-			return(as.character(as.Date(x, "%d-%m-%Y")))
-		}
-		if (grepl("^[0-9]+$", x)) {
-			return(as.character(as.Date(as.numeric(x), origin="1899-12-30")))
-		}
-		NA_character_
-	}
-	dms <- function(x) {
-		x <- chr(x)
-		if (is.na(x)) return(NA_real_)
-		x <- gsub("°", " ", x, fixed=TRUE)
-		x <- gsub("'", "", x, fixed=TRUE)
-		p <- strsplit(trimws(x), "\\s+")[[1]]
-		hem <- substr(p[1], 1, 1)
-		if (grepl("^[NSEW][0-9]", p[1])) {
-			deg <- as.numeric(substr(p[1], 2, nchar(p[1])))
-			minutes <- as.numeric(p[2])
-		} else {
-			deg <- as.numeric(p[2])
-			minutes <- as.numeric(p[3])
-		}
-		v <- deg + minutes / 60
-		if (hem %in% c("S", "W")) v <- -v
-		v
-	}
-	elev <- function(x) {
-		x <- chr(x)
-		if (is.na(x)) return(NA_real_)
-		x <- trimws(sub("[mM].*$", "", x))
-		if (!grepl("^[0-9.]+$", x)) return(NA_real_)
-		as.numeric(x)
-	}
-	books <- data.frame(
-		file = c("4034_Bugeshi.xlsx", "4034_Burera.xlsx", "4034_Gihonga.xlsx", "4034_Muhoza.xlsx", "4034_Nyabihu.xlsx"),
-		meta = c("Minimal", "Burera Summary", "Gihonga Summary", "Minimal", "Nyabihu Summary"),
-		fieldbook = c("Bugeshi Fieldbook", "Burera Fieldbook", "Gihonga Fieldbook", "Muhoza Fieldbook", "Nyabihu Fieldbook")
+	f <- ff[basename(ff) == "4034_Summary_minerals2013_2014.xlsx"]
+
+	# variety means by site
+	r <- carobiner::read.excel(f, fix_names=TRUE)
+
+	d1 <- data.frame(
+		location = "Tamira",
+		variety = r$Accession_number,
+		yield_moisture = 100 - r$Dry.matter_Mean_Tamira,
+		tuber_Fe = r$FeDW_Means_Tamira / 1000,
+		tuber_Zn = r$ZnDW_Means_Tamira / 1000
 	)
-	parts <- lapply(seq_len(nrow(books)), function(i) {
-		f <- ff[basename(ff) == books$file[i]]
-		r1 <- carobiner::read.excel(f, sheet=books$meta[i])
-		val <- function(key) {
-			hit <- which(r1[[1]] == key)
-			if (!length(hit)) NA_character_ else chr(r1[[2]][hit[1]])
-		}
-		r <- carobiner::read.excel(f, sheet=books$fieldbook[i])
-		ps <- num(val("Plot size"))
-		ttwp <- num(r$TTWP)
-		data.frame(
-			variety = chr(r$INSTN),
-			treatment = chr(r$INSTN),
-			rep = as.integer(num(r$REP)),
-			plot_area = ps,
-			yield = if (!is.na(ps) && ps > 0) ttwp * 10000 / ps else NA_real_,
-			country = val("Country"),
-			adm1 = val("Admin1"),
-			adm2 = trimws(sub("\\s+District$", "", val("Admin2"))),
-			adm3 = trimws(sub("Sector$", "", val("Admin3"))),
-			location = trimws(sub("\\s+village$", "", val("Locality"), ignore.case=TRUE)),
-			elevation = elev(val("Elevation")),
-			latitude = dms(val("Latitude")),
-			longitude = dms(val("Longitude")),
-			planting_date = as_date(val("Planting_date")),
-			harvest_date = as_date(val("Harvest date"))
-		)
-	})
-	d <- do.call(rbind, parts)
-	d <- d[!is.na(d$variety), ]
+	d2 <- data.frame(
+		location = "Kinigi",
+		variety = r$Accession_number,
+		yield_moisture = 100 - r$Dry.matter_.Mean_kinigi,
+		tuber_Fe = r$FeDW_Mean_Kinigi / 1000,
+		tuber_Zn = r$ZnDW_mean_kinigi / 1000
+	)
+	d3 <- data.frame(
+		location = "Sigira",
+		variety = r$Accession_number,
+		yield_moisture = 100 - r$Dry.matter._Mean_Sigara,
+		tuber_Fe = r$FeDW_Mean_Sigira / 1000,
+		tuber_Zn = r$ZnDW_Mean_Sigira / 1000
+	)
+	d <- rbind(d1, d2, d3)
+
+	geo <- data.frame(
+		location = c("Tamira", "Kinigi", "Sigira"),
+		adm1 = c("Iburengerazuba", "Amajyaruguru", "Amajyepfo"),
+		adm2 = c("Rubavu", "Musanze", "Nyamagabe"),
+		adm3 = c("Bugeshi", "Kinigi", "Uwinkingi"),
+		latitude = c(-1.5436, -1.4466, -2.502),
+		longitude = c(29.3743, 29.5875, 29.3883),
+		geo_uncertainty = c(4704, 2000, 100),
+		geo_source = c("GADM 4.1, adm3", "LLM memory", "doi:10.21223/MBBV5A"),
+		elevation = c(2400, NA, 2336)
+	)
+	d <- merge(d, geo, by="location", all.x=TRUE)
+
+	d$treatment <- d$variety
+	d$variety_traits <- ifelse(d$variety %in% c("Cruza", "Victoria"), "check", NA)
+	d$country <- "Rwanda"
+	d$geo_from_source <- FALSE
 	d$crop <- "potato"
 	d$yield_part <- "tubers"
-	d$yield_isfresh <- TRUE
-	d$trial_id <- paste(d$location, d$planting_date)
+	d$planting_date <- "2013"
+	d$trial_id <- paste0(d$location, "_2013")
+	d$on_farm <- FALSE
 	d$is_survey <- FALSE
-	d$geo_from_source <- !is.na(d$latitude) & !is.na(d$longitude)
-	# Bugeshi sector, Rubavu District, Rwanda
-	bug <- is.na(d$latitude) & grepl("Bugeshi", d$adm3, ignore.case=TRUE)
-	d$latitude[bug] <- -1.583
-	d$longitude[bug] <- 29.400
-	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 5000)
-	
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

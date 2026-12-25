@@ -40,7 +40,7 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 	Visit-2 harvest is used when present; visit-1 and visit-2 harvests disagree on some rows.
 	Intercrop yield uses midpoints of plot-share classes.
 	Yield and fertilizer rates are NA if the area with the crop is smaller than 0.005 ha (152 records, 46 with a yield); such small areas give extreme values (e.g. 18 million kg/ha for mango).
-	Yields above 10,000 kg/ha for grains, seeds, leaves and cotton (91 records, e.g. maize 123,553 kg/ha), yields of other crops above 100,000 kg/ha (2 records), fertilizer amounts above 1,000 kg/ha (164 records) and seed rates above 1,000 kg/ha (18 records) were set to NA. One harvest of 0 kg was set to NA.
+	Yields above 10,000 kg/ha for grains, seeds, leaves and cotton (81 records, e.g. maize 57,378 kg/ha), yields of other crops above 100,000 kg/ha (1 record), fertilizer amounts above 1,000 kg/ha (164 records) and seed rates above 1,000 kg/ha (18 records) were set to NA. One harvest of 0 kg was set to NA.
 	The share of the plot with the crop is only asked for mixed stands. The earlier version of this script had no crop area, and so no yield, for pure stands; they now have a share of 1.
 	Planting years of the 2012/2013 rainy season were corrected where the month shows that the year is wrong: September to December 2013 was set to 2012 (185 records) and January to April 2012 to 2013 (76 records).
 	The reason for harvesting less area than planted is used as season_constraint; 'animals', 'lack of hired labor' and 'other' are 'other', and 'irregular rains' is 'weather-related'.
@@ -56,6 +56,7 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 	Public coordinates are offset household averages, up to 2 km urban and 10 km rural.
 	Plot area uses the recorded acre area, otherwise the farmer estimate.
 	Yield uses kilograms, 50 kg bags and the local units for which there is a conversion factor (see issues). Permanent crops use kilograms and 50 and 90 kg bags only.
+	A bag of 50 kg is a size, and not the weight for all crops: e.g. 22 to 25 kg for unshelled groundnut, 20 kg for burley tobacco and 13 to 24 kg for nkhwani (pumpkin leaves). The factors of the Malawi Integrated Household Survey are used, by crop, condition and region (5,161 of 5,216 rainy-season harvests in bags, 43 of 49 in the dry season, and 1,189 of 1,309 of permanent crops). It is 50 kg if there is no factor.
 	Harvest moisture is not reported.
 	Finished harvest uses the visit-2 quantity, otherwise the completed visit-1 quantity.
 	Crop area is the plot area times the planted share.
@@ -425,6 +426,16 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 		Central = c(5.29, 16.685, 14.387, 468, 682, 5.29, 16.685, 682, 5.29, 16.685, 14.387, 468, 682, 5.29, 16.685, 14.387, 468, 682, 100, 4.33, 2.135, 13.7, 7.613, 4.33, 2.135, 13.7, 7.613, 4.33, 13.7, 7.613, 7.613, 7.613, 9.545, 13.135, 13.135, 13.135, 13.135, 13.135, 15.722, 10.377, 16.5, NA, 4.195, 15.2, 365.4, 15.565, 358, 16.188, 16.745, 18, 5.155, NA, 16.2, NA, NA, 5.26, 1.657, 16.75, 6.403, 5.034, 1.63, 16.1, 6.507, 5.222, 17.085, 80, 9.868, 1.723, 610, 1.2, 3.755, 0.316, 0.04, 11.232, 2.73, 9.78, 4.681, 14.755, 13.675, 8.9),
 		South = c(5.25, 18, 14.733, 468, 388.44, 5.25, 18, 388.44, 5.25, 18, 14.733, 468, 388.44, 5.25, 18, 14.733, 468, 388.44, 100, 4.096, 2.012, 14.46, 6.432, 4.096, 2.012, 14.46, 6.432, 4.096, 14.46, 6.432, 6.432, 6.432, 9.674, 14, 14, 14, 14, 14, 15.806, NA, 18, NA, 5.647, 15, 365.4, 16, NA, 17.88, NA, 17.604, 5.464, 4.549, 18, 17.583, 17.574, 5.258, NA, 18, NA, 5.059, NA, 17, NA, 5.406, 18, 91, 9.386, 1.699, 631.4, 0.976, 3.093, 0.179, 0.16, 8.39, 2.4, 8.3, 4.526, 15, 9.682, 9.409)
 	)
+	# weight (kg) of the harvest in a "50 kg bag" (from the same source); the bag is a size, not a weight
+	bags <- data.frame(
+		crop = c("MAIZE LOCAL", "MAIZE COMPOSITE/OPV", "MAIZE HYBRID", "MAIZE HYBRID RECYCLED", "GROUNDNUT CHALIMBANA", "GROUNDNUT CG7", "GROUNDNUT MANIPINTA", "GROUNDNUT MAWANGA", "GROUNDNUT JL24", "OTHER GROUNDNUT (SPECIFY)", "RICE LOCAL", "RICE FAYA", "RICE PUSSA", "RICE TCG10", "RICE IET4094 (SENGA)", "RICE WAMBONE", "RICE KILOMBERO", "RICE MTUPATUPA", "OTHER RICE (SPECIFY)", "GROUND BEAN(NZAMA)", "FINGER MILLET(MAWERE)", "SORGHUM", "PEARL MILLET(MCHEWERE)", "BEANS", "SOYABEAN", "PIGEONPEA(NANDOLO)", "SUNFLOWER", "MAIZE LOCAL", "MAIZE COMPOSITE/OPV", "MAIZE HYBRID", "MAIZE HYBRID RECYCLED", "GROUNDNUT CHALIMBANA", "GROUNDNUT CG7", "GROUNDNUT MANIPINTA", "GROUNDNUT MAWANGA", "GROUNDNUT JL24", "OTHER GROUNDNUT (SPECIFY)", "RICE LOCAL", "RICE FAYA", "RICE PUSSA", "RICE TCG10", "RICE IET4094 (SENGA)", "RICE WAMBONE", "RICE KILOMBERO", "RICE MTUPATUPA", "OTHER RICE (SPECIFY)", "GROUND BEAN(NZAMA)", "FINGER MILLET(MAWERE)", "BEANS", "SOYABEAN", "PIGEONPEA(NANDOLO)", "TOBACCO BURLEY", "SWEET POTATO", "IRISH [MALAWI] POTATO", "FINGER MILLET(MAWERE)", "SORGHUM", "PEARL MILLET(MCHEWERE)", "COTTON", "CABBAGE", "NKHWANI", "THERERE/OKRA", "ONION", "PEA"),
+		unit = "50 KG BAG",
+		condition = c(rep("SHELLED", 27), rep("UNSHELLED", 24), rep("NOT APPLICABLE", 12)),
+		North = c(51.6, 51.6, 51.6, 51.6, 43, 43, 43, 43, 43, 39.33, 52.75, 52.75, 52.75, 52.75, 52.75, 52.75, 52.75, 52.75, 52.33, 51.5, 45.8, 44.25, NA, 53, 51.6, 51, 28, 46.06, 46.06, 46.06, 46.06, 23.9, 23.9, 23.9, 23.9, 23.9, 27.14, 34.54, 36.55, 36.55, 36.55, 36.55, 36.55, 36.55, 36.55, 34.54, NA, NA, 20.14, 22.51, NA, 20, 56, 53.45, 52.33, NA, NA, NA, 47.96, 23.7, 29.55, 44, 36.5),
+		Central = c(50, 50, 50, 50, 49.62, 49.62, 49.62, 49.62, 49.62, 40.67, 51, 51, 51, 51, 51, 51, 51, 51, 44, 48, 50, 50, NA, 56.33, 50, 51.75, 33.66, 44.23, 44.23, 44.23, 44.23, 24.98, 24.98, 24.98, 24.98, 24.98, 28.06, 29.04, 49, 49, 49, 49, 49, 49, 49, 29.04, 18.81, 47.24, 21.41, 22.51, 38.43, 20, 56, 54.89, 52.33, 52, 59.2, 29, 35, 13, 39.7, 47.25, 36.2),
+		South = c(51, 51, 51, 51, 50, 50, 50, 50, 50, 41.55, 58, 58, 58, 58, 58, 58, 58, 58, 48.03, 52.5, 58, 54, 51, 55.79, 53.5, 54.5, 36, 44.27, 44.27, 44.27, 44.27, 22, 22, 22, 22, 22, 28.67, 31.7, 52, 52, 52, 52, 52, 52, 52, 31.7, NA, NA, 21.2, 22.51, 38.09, 20, 63.4, 57, 52.33, 52, 59.2, 18.02, 38, 13.5, 39.5, 38, 35)
+	)
+	ihs <- rbind(ihs, bags)
 	ihs_key <- paste(ihs$crop, ihs$unit, ihs$condition)
 	cond <- lab(rg$ag_g13c)
 	cond[use9] <- lab(rg$ag_g09c)[use9]
@@ -432,8 +443,11 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 	unit[which(unit == "OXCART")] <- "OX-CART"
 	region <- lab(rhh$region)[match(rg$y2_hhid, rhh$y2_hhid)]
 	i <- match(paste(lab(rg$ag_g0b), unit, cond), ihs_key)
+	# the weight for "not applicable" is used if there is none for the condition of the harvest
+	j <- which(is.na(i) & unit == "50 KG BAG")
+	i[j] <- match(paste(lab(rg$ag_g0b), unit, "NOT APPLICABLE"), ihs_key)[j]
 	fac <- ifelse(region == "North", ihs$North[i], ifelse(region == "Central", ihs$Central[i], ihs$South[i]))
-	i <- which(is.na(prod) & !is.na(fac))
+	i <- which((is.na(prod) | unit == "50 KG BAG") & !is.na(fac))
 	prod[i] <- harv_qty[i] * fac[i]
 	prod[!complete] <- NA
 	# The rainy season of 2012/2013: planting between September and December was in 2012, and between January and April in 2013.
@@ -494,8 +508,10 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 	unit[which(unit == "OXCART")] <- "OX-CART"
 	region <- lab(rhh$region)[match(rm$y2_hhid, rhh$y2_hhid)]
 	i <- match(paste(lab(rm$ag_m0c), unit, lab(rm$ag_m11c)), ihs_key)
+	j <- which(is.na(i) & unit == "50 KG BAG")
+	i[j] <- match(paste(lab(rm$ag_m0c), unit, "NOT APPLICABLE"), ihs_key)[j]
 	fac <- ifelse(region == "North", ihs$North[i], ifelse(region == "Central", ihs$Central[i], ihs$South[i]))
-	i <- which(is.na(prod_m) & !is.na(fac))
+	i <- which((is.na(prod_m) | unit == "50 KG BAG") & !is.na(fac))
 	prod_m[i] <- rm$ag_m11a[i] * fac[i]
 	prod_m[lab(rm$ag_m07) != "YES" | is.na(lab(rm$ag_m07))] <- NA
 	dm <- data.frame(
@@ -535,6 +551,19 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 	crop_p[perm == "MEXICAN APPLE [MASUKU]"] <- "masuku"
 	crop_p[perm == "MASAU"] <- "indian jujube"
 	crop_p[perm == "PINEAPPLE"] <- "pineapple"
+	prod_p <- to_kg(rp$ag_p09a, rp$ag_p09b, allow90 = TRUE)
+	# weight (kg) of a 50 kg bag, from ihs_treeconversion_factor_2020.csv (World Bank, in dataset doi:10.48529/j88n-m216)
+	treebags <- data.frame(
+		crop = c("cassava", "tea", "mango", "orange", "papaya", "avocado", "guava", "lemon", "tangerine", "peach", "custard apple", "masuku", "indian jujube"),
+		North = c(54.8, NA, 52.9, 45.3, 45.5, 54, 47, 43, 44, NA, NA, 48.5, NA),
+		Central = c(53.7, 42.75, 48.5, 47.88, 53, 58.25, 51.25, 50.21, 42.5, NA, NA, NA, 60),
+		South = c(66, 25.25, 48, 55, 36.83, 35, NA, 38, 52, 40, 30, 55.5, 49)
+	)
+	region <- lab(rhh$region)[match(rp$y2_hhid, rhh$y2_hhid)]
+	i <- match(crop_p, treebags$crop)
+	fac <- ifelse(region == "North", treebags$North[i], ifelse(region == "Central", treebags$Central[i], treebags$South[i]))
+	i <- which(lab(rp$ag_p09b) == "50 KG BAG" & !is.na(fac))
+	prod_p[i] <- rp$ag_p09a[i] * fac[i]
 	dp <- data.frame(
 		hhid = as.character(rp$y2_hhid),
 		field_id = as.character(rp$ag_p00),
@@ -546,7 +575,7 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 		harvest_month = NA_integer_,
 		plant_year = NA_real_,
 		share = 1,
-		prod_kg = to_kg(rp$ag_p09a, rp$ag_p09b, allow90 = TRUE),
+		prod_kg = prod_p,
 		field_size = ifelse(lab(rp$ag_p01) == "PLANTATION", plot_ha(NA, rp$ag_p02a, rp$ag_p02b), NA),
 		stringsAsFactors = FALSE
 	)

@@ -2,29 +2,36 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# dehaulming_date_: date of dehaulming (YYYY-MM-DD).
-# survival_rate_: proportion of cuttings surviving to harvest (0-1).
+# dehaulming_date: date when the haulms were removed.
+# plant_survival: planted cuttings that were alive at harvest (%).
+# yield_seed: yield of tubers of seed size, 20 mm or larger (kg/ha).
 
 carob_script <- function(path) {
 
-"
-Dataset for: Data production of seed from cuttings 2019
+"Dataset for: Data production of seed from cuttings 2019
 
-Data production of seed from cuttings 2019.  This estudy was evaluated  in 9 districts of Uganda (Bugizardi, Kabale, Kanungu, Kapchorwa, Kazardi, Kisoro, Kween, Mbale and Rubanda ) in two varieties (Kachpot1  and Victoria).
-"
+Data production of seed from cuttings 2019.
+This estudy was evaluated  in 9 districts of Uganda (Bugizardi, Kabale, Kanungu, Kapchorwa, Kazardi, Kisoro, Kween, Mbale and Rubanda ) in two varieties (Kachpot1  and Victoria)."
 
-issues <- "
-	33 villages share 7 district centroids (causing duplicate coordinates: fewer coordinates than locations); village-level geocoding is needed.
-	Source sheet does not name the crop explicitly (inferred as potato from tubers of Kachpot 1 and Victoria).
-	No fertilizer, irrigation, or bed area information (bed area implied by weight / Tons/ha varies 0.2-17.8 m2).
-"
+	issues <- "
+	The size of the beds is not reported. Yield is based on an assumed density of 44444 plants/ha (derived from the file).
+	Yields from beds with few plants are not reliable. One bed had a single plant.
+	The planting rows and spacing, fertilizer and irrigation are not reported.
+	"
 
-notes <- "
-	KaZARDI and BugiZARDI appear in the source District column; they are mapped to location (\"Kachwekano ZARDI\" in Kabale, \"Buginyanya ZARDI\" in Bulambuli).
-	Sex \"Research\" is set to NA; Individual seed businesses are on-farm, Government plots are off-farm.
-	Not processed: Sheet1..Sheet4 and Sheet8: pivot summaries of RAC 2019A.
-	Not processed: RAC 2019A: per-bed cutting counts (# cuttings planted/harvested) and per-bed size-class tuber counts/weights (no bed area column to normalize to per-ha); average per-plant counts/weights, Off Type, rows in a bed, and supplier.
-"
+	notes <- "
+	Each record is one bed planted with rooted apical cuttings, in 2019A.
+	Most of the 41 seed businesses grew both varieties. They are used as trials.
+	The yield in the file (Tons/ha) is the weight per surviving plant times 44444 plants/ha.
+	Here it is multiplied by the survival rate, so that it is the yield of the area that was planted.
+	Yield is zero for the 12 beds in which no plant survived.
+	KaZARDI and BugiZARDI in the District column are research stations.
+	Districts are as in GADM: Rubanda and Kween are in adm2, in the former districts Kabale and Kapchorwa.
+	NOT PROCESSED
+	The number and weight of tubers in five size classes. Only the totals below and above 20 mm are used.
+	Off Type (names of varieties, not explained) and the number of rows in a bed.
+	Sheet1 to Sheet4 and Sheet8 (summaries of the same data).
+	"
 
 	uri <- "doi:10.21223/NHADZO"
 	group <- "varieties_potato"
@@ -34,76 +41,76 @@ notes <- "
 		data_organization = "CIP",
 		publication = NA,
 		project = NA,
-		design = NA,
+		design = "Beds of two varieties at 41 seed businesses, not randomized",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;survival_rate_",
+		response_vars = "yield;yield_seed;tuber_density;plant_survival",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 80
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 90,
+		carob_effort = 4
 	)
 
 	f <- ff[basename(ff) == "Data_production_of_seed_out_of_cuttings_2019_A1.xlsx"]
 	r <- carobiner::read.excel(f, sheet="RAC 2019A", na=c("", "NA"))
-	names(r) <- trimws(names(r))
+	names(r) <- gsub("\\s+", " ", trimws(names(r)))
 
-	sex <- trimws(as.character(r[["Gender (M, F, Research)"]]))
-	sex[sex == "M"] <- "male"
-	sex[sex == "F"] <- "female"
-	sex[sex == "Research"] <- NA_character_
-	biz <- trimws(as.character(r[["Seed business type (individual, group, government)"]]))
-	variety <- trimws(as.character(r[["Variety planted"]]))
-	dist_raw <- trimws(as.character(r$District))
-	adm1 <- dist_raw
-	adm1[dist_raw == "KaZARDI"] <- "Kabale"
-	adm1[dist_raw == "BugiZARDI"] <- "Bulambuli"
-	loc <- trimws(as.character(r$Village))
-	loc[dist_raw == "KaZARDI"] <- "Kachwekano ZARDI"
-	loc[dist_raw == "BugiZARDI"] <- "Buginyanya ZARDI"
+	# plants/ha, from Tons/ha divided by the average weight per plant
+	density <- 44444.4
 
-	iso <- function(x) {
-		x <- as.Date(x)
-		out <- rep(NA_character_, length(x))
-		ok <- !is.na(x)
-		out[ok] <- as.character(x[ok])
-		out
-	}
+	planted <- r$`# cuttings planted`
 
 	d <- data.frame(
-		trial_id = paste0(dist_raw, "_2019A"),
+		district = r$District,
+		subcounty = r$`Sub-county`,
+		trial_id = r$`Name of the seed business`,
+		plot_id = paste(r$`Plot No`, r$`Bed No`, sep="_"),
 		country = "Uganda",
-		adm1 = adm1,
-		adm3 = trimws(as.character(r[["Sub-county"]])),
-		location = loc,
-		season = "first",
+		location = r$Village,
 		crop = "potato",
-		variety = variety,
-		treatment = variety,
-		plot_id = paste(r[["Plot No"]], r[["Bed No"]], sep="_"),
-		planting_date = iso(r[["Date of planting"]]),
-		harvest_date = iso(r[["Date of harvesting"]]),
-		dehaulming_date_ = iso(r[["Date of dehaulming"]]),
-		sex = sex,
-		on_farm = biz == "Individual",
+		season = "first",
+		variety = trimws(r$`Variety planted`),
+		on_farm = r$`Seed business type (individual, group, government)` == "Individual",
 		is_survey = FALSE,
+		farmer_gender = c(M="male", F="female", Research=NA)[r$`Gender (M, F, Research)`],
+		planting_date = as.character(as.Date(r$`Date of planting`)),
+		dehaulming_date = as.character(as.Date(r$`Date of dehaulming`)),
+		harvest_date = as.character(as.Date(r$`Date of harvesting`)),
+		planting_method = "transplanting",
+		seed_source = r$`Supplier of rooted apical cuttings`,
+		plant_density = density,
+		plant_survival = 100 * r$`# cuttings harvested` / planted,
+		yield = r$`Total weight tubers / bed (Kg)` / planted * density,
+		yield_seed = r$`Total weight tubers ≥ 20mm / bed (Kg)` / planted * density,
+		tuber_density = r$`Total # tubers / bed` / planted * density,
 		yield_part = "tubers",
 		yield_isfresh = TRUE,
-		yield = as.numeric(r[["Tons/ha"]]) * 1000,
-		survival_rate_ = as.numeric(r[["Survival rate"]]),
-		geo_key = dist_raw
+		yield_moisture = as.numeric(NA),
+		irrigated = NA,
+		N_fertilizer = as.numeric(NA),
+		P_fertilizer = as.numeric(NA),
+		K_fertilizer = as.numeric(NA)
 	)
+	d$treatment <- d$variety
+	d$location[d$district == "KaZARDI"] <- "Kachwekano"
+	d$location[d$district == "BugiZARDI"] <- "Buginyanya"
 
-	# ZARDI station coordinates (2 km uncertainty) and district centroids (15 km uncertainty)
+	# Centroids of sub-counties, or of the county if the sub-county is not in GADM.
 	geo <- data.frame(
-		geo_key = c("BugiZARDI", "Kabale", "Kanungu", "Kapchorwa", "KaZARDI", "Kisoro", "Kween", "Mbale", "Rubanda"),
-		latitude = c(1.230, -1.249, -0.958, 1.401, -1.254, -1.285, 1.420, 1.082, -1.190),
-		longitude = c(34.400, 29.989, 29.790, 34.450, 29.942, 29.685, 34.530, 34.175, 29.850),
-		geo_uncertainty = c(2000, 15000, 15000, 15000, 2000, 15000, 15000, 15000, 15000),
-		geo_from_source = FALSE
+		district = c(rep("Kabale", 2), rep("Rubanda", 5), rep("Kisoro", 3), rep("Kanungu", 2), "Mbale", rep("Kapchorwa", 3), rep("Kween", 2), "KaZARDI", "BugiZARDI"),
+		subcounty = c("Kamuganguzi", "Maziba", "Hamurwa", "Nyamweru", "Bubare", "Muko", "Ikumba", "Bukimbiri", "Nyakabande", "Chahi", "Rugyeyo", "Rutenga", "Wanale", "Kapchesombe", "Kaptoyoy", "Kapteret", "Benet", "Moyok", NA, "Masiira"),
+		adm1 = c(rep("Kabale", 7), rep("Kisoro", 3), rep("Kanungu", 2), "Mbale", rep("Kapchorwa", 5), "Kabale", "Sironko"),
+		adm2 = c(rep("Ndorwa", 2), rep("Rubanda", 5), rep("Kisoro", 3), rep("Kinkiizi", 2), "Bungokho", rep("Tingey", 3), rep("Kween", 2), "Ndorwa", "Bulambuli"),
+		adm3 = c("Kamuganguzi", "Maziba", "Hamurwa", NA, "Bubaare", "Muko", "Ikumba", "Bukimbiri", "Nyakabande", "Chahi", "Rugyeyo", "Rutenga", "Wanale", NA, NA, NA, "Benet", NA, "Kitumba", "Masiira"),
+		longitude = c(29.9878, 30.1366, 29.9166, 29.8883, 29.9477, 29.8203, 29.8169, 29.7514, 29.7263, 29.7300, 29.8374, 29.8253, 34.2486, rep(34.3961, 3), 34.5445, 34.5600, 29.942, 34.3894),
+		latitude = c(-1.3681, -1.3031, -1.1150, -1.2088, -1.2045, -1.1985, -1.0782, -1.1792, -1.2565, -1.3123, -0.8875, -0.9941, 1.0472, rep(1.3312, 3), 1.2565, 1.3535, -1.254, 1.2815),
+		geo_uncertainty = c(9200, 9400, 8500, 28300, 10100, 12200, 13300, 8100, 6800, 4500, 6000, 9900, 4200, rep(22600, 3), 17900, 29900, 5000, 3600),
+		geo_from_source = FALSE,
+		geo_source = c(rep("GADM 4.1", 18), "LLM memory", "GADM 4.1")
 	)
-	d <- merge(d, geo, by="geo_key", all.x=TRUE)
-	d$geo_key <- NULL
+	d <- merge(d, geo, by=c("district", "subcounty"), all.x=TRUE)
+	d$district <- d$subcounty <- NULL
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

@@ -2,7 +2,7 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# leaf_senescence: leaf senescence rating (1-10 scale in drought trials; scale unstated for SENES1/SENES2 in Kadawa 2017), stored in long.
+# leaf_senescence: leaf senescence score; high is more dead leaf area (1-10 under drought)
 
 carob_script <- function(path) {
 
@@ -13,34 +13,39 @@ Breeding for stress resilient maize varieties and hybrids
 "
 
 issues <- "
-	Paper reports 60 kg/ha each of P and K at Ikenne and Striga sites without clarifying elements vs oxides; P_fertilizer and K_fertilizer left NA.
-	In m28striga-data.csv, 2015 Abuja (ENV 7) Plant aspect non-infested contains values 0-29 across all 96 rows (median ~9, whereas all other 15 ENVs are 1-8), indicating a different trait/scale was entered; recoded ENV 7 aspect to NA.
-	Striga counts (STRCO) in m28striga-data.csv were converted to weed_density using the 2-row infested plot area (7.5 m2); paper wording (\"counted in each infested row\") should be confirmed (7.5 vs 3.75 m2).
-	Some 2014 NARS MET sites (Gandajika, Kalenda, Kashile, Nalweyo) record husk cover up to 30 (and 0) and MSV up to 14, likely counts of affected ears/plants rather than 1-5 scores; left as recorded.
-	One MET plot (2014 Ejiba, ENV 68, Plot 91) has silking_days = 3 alongside anthesis_days = 58 and asi = 3 (likely ASI entered in the silking column); left as recorded.
-	Estimated coordinates (geo_from_source = FALSE) for MET sites and Abuja/Mokwa were assigned from place names and station records (including Angwan Malami, Dalabani, Jangeme, Kalenda-Kashila, Magada, Panda, Tanina, Yamtake, and Gambia country centroid); verify exact trial stations.
-	Hybrid names are missing for 99 of the 143 entries (only the 44 entries in Kadawa 2017 have names); entries without names use their ENTRY number.
-	m28multiloc-data.csv has 217 rows with missing yield (and 2 in Kadawa 2017) that contain other agronomic measurements; kept as recorded.
+	Ile-Ife 2019: plant height is hardly above ear height, so one of the two is probably wrong.
+	Dalabani was placed in Mali; three older IITA datasets in carob have it in Guinea.
+	The position of Kalenda, Kashila, Kudu, Panda, Sabon Gari and Yamtake is uncertain; there are more places with these names.
+	For Gambia and Zamfara only the country or state is known.
+	Kadawa 2017: grain moisture at harvest is 0 for 32 plots.
+	The paper does not say if P and K are given as oxides; P2O5 and K2O were assumed.
+	Names are available for 44 of the 143 entries; the other entries have the entry number as variety.
 "
 
 notes <- "
-	Associated paper (cites this dataset): Menkir et al. 2022, Frontiers in Genetics 13:1023318, doi:10.3389/fgene.2022.1023318.
-	Regional collaborative hybrid trials conducted for 8 years (2012-2019) across five files: full irrigation (WW), managed drought stress (MDS), Striga infested/non-infested (STRIN/STRNO), and rainfed multi-environment trials (MET, plus Kadawa 2017 in m28multiloc-data-ii.csv).
-	Paper Methods: MDS and WW were conducted at IITA Ikenne (6 deg 53 min N, 3 deg 42 min E, 60 m; two 4 m x 0.75 m rows, 0.25 m intra-row; 60 kg N/ha basal + 60 kg N/ha at 4 WAP; paraquat + atrazine pre-emergence + manual weeding; MDS irrigated weekly until 35 DAP then withheld).
-	Paper Methods: Striga trials at Abuja (Kubwa) and Mokwa used two 5 m x 0.75 m rows (0.25 m intra-row; 30 kg N/ha at planting + 30 kg N/ha at 4 WAP; manual weeding of non-Striga weeds). MET trials used two 5 m x 0.75 m rows (0.50 m intra-row, rainfed).
-	Paper Methods: grain yield in all five environments was adjusted to 15% moisture (yield_moisture = 15).
-	m28fulli_irrigation-data.csv has 336,953 trailing empty rows (dropped); its unnamed column between REP and PLOT is identical to BLK in m28drought_stress-data.csv and is mapped to block_id.
-	ENTRY (1-143) is a consistent hybrid ID across all 8 years; the 44 hybrid names in m28multiloc-data-ii.csv (including Entry 34 = \"Local check\") were mapped across all five files (unnamed entries retain their entry number as variety).
-	In m28multiloc-data-ii.csv, SD satisfies SD - AD == ASI on all 176 rows (mapped to silking_days), and NP <= PL with EPP * NP integer (harvested plants per 7.5 m2 plot, converted to plant_density).
-	Repeated/in-season observations are stored in long: leaf_senescence (drought file plus SENES1/SENES2 with order = 1, 2 in Kadawa), Striga weed_severity (1-9) and weed_density (plants/ha) at 8 and 10 WAP (DAP = 56, 70), and MSV / Curvularia leaf spot disease_severity from MET.
-	Missing-value codes verified in raw CSVs and recoded to NA: anthesis_days = 0 (19 rows in 2014 Ejiba, with silking_days = 0 and normal yield), silking_days = 0 (19 rows in Ejiba + 3 rows in 2017 Mokwa Striga, also recoding their asi to NA), plant_height = 0 (2 rows), ear_height = 0 (3 rows), ear_aspect = 0 (1 row), and aspect = -9 or 0 (3 rows in MET).
-	Missing: harvest_date, P_fertilizer, K_fertilizer (and N_fertilizer, on_farm for MET partner trials).
-	Not processed: m28fulli_irrigation-data.csv, blank trailing rows: 336,953 empty export rows.
-	Not processed: m28multiloc-data.csv, trailing unnamed column: empty.
-	Not processed: m28multiloc-data-ii.csv, MOI: harvest grain moisture (0-17.7%, with 32 zeros in Kadawa_1); grain yield is already adjusted to 15% moisture (paper).
-	Not processed: m28multiloc-data-ii.csv, PL: plant stand count per plot (29-36); harvested plant density is stored in plant_density from NP.
-	Not processed: m28multiloc-data-ii.csv, PS, MSV, HM, CUR, ER: entirely missing.
-	Not processed: Herbicide application rate 5 L/ha of paraquat + atrazine product at Ikenne (paper): herbicide_amount requires kg a.i./ha and concentrations are not stated.
+	Four groups of trials: full irrigation, drought, Striga (infested and not infested) and rainfed trials in 11 countries.
+	Trial management is from the paper (Menkir et al., 2022). Partners managed the rainfed trials; their fertilizer is not reported.
+	Yields were adjusted to 15% moisture (paper).
+	Drought: irrigation was stopped 35 days after planting.
+	Striga: non-infested plots were treated with ethylene to clear the soil of Striga seed.
+	Emerged Striga plants were counted per plot (7.5 m2) and are stored as weed_density.
+	N, P and K: 30-60-60 at planting and 30 N later (Striga); 60-60-60 and 60 N later (Ikenne).
+	Beni Suef (Egypt) is described as rainfed, but maize cannot grow there without irrigation; irrigated is TRUE.
+	Plots without any observation were removed (194 rainfed plots and one pair of Striga plots).
+	Liberia 2012 (six trials, 720 plots): yields changed to NA; a unit error is likely.
+	The median was 650 kg/ha, about 10 g per ear, with normal plants and ears.
+	Angwan Malami 2019, plots 135-146: yield 0 with normal plants and ears changed to NA.
+	Values 0 and -9 for days to flowering, heights and scores changed to NA.
+	Ear heights that are not below the plant height changed to NA.
+	Ejiba 2014, plot 91: silking after 3 days changed to 61 (anthesis plus ASI).
+	Striga trial Abuja 2019, plot 23: plant and ear height were swapped. Infested heights of plots 23 and 103 (80, 70 cm) changed to NA.
+	Striga trial Abuja 2015: plant aspect (0 to 29) has another trait and was changed to NA.
+	Full irrigation 2016, replication 1: husk scores above 5 are percentages and were changed to NA.
+	Gandajika, Kalenda, Kashila and Nalweyo 2014: husk cover (up to 30) has counts, not scores; changed to NA.
+	Gandajika, Kalenda and Kashila 2014: streak virus (up to 14) has counts, not scores; changed to NA.
+	Harvested plants per plot (Kadawa 2017) are used for plant_density.
+	MISSING: harvest_date.
+	NOT PROCESSED: grain moisture and plant stand (Kadawa 2017).
 "
 
 	uri <- "doi:10.25502/4xv7-bc93/d"
@@ -57,483 +62,303 @@ notes <- "
 		response_vars = "yield;anthesis_days;silking_days;asi;plant_height;ear_height;plant_density;ears_plant;husk;aspect;ear_aspect;root_lodging;stalk_lodging;disease_severity;weed_severity;weed_density;leaf_senescence",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5.6",
+		carob_completion = 95
 	)
 
-	# canonical station names prevent duplicate coordinates across numbered site codes (trial_id keeps raw LOC)
-	loc_map <- data.frame(
-		loc_code = c(
-			"AKURE", "AGWAN_MALAMI", "ASKIRA", "BAGAUDA", "BAGAUDA_2", "BIRNI_KUDU", "DANSADAU", "DUSU", "DUTSIMA",
-			"EJIBA", "ERUWA", "IFE", "IFE_1", "IFE_2", "IKENNE", "ILE-IFE", "ILORIN", "JANGEME",
-			"KADAWA", "KADAWA_1", "KADAWA_2", "KANO", "KISHI", "KUDU", "LAPAI", "LERE", "MAGADAS",
-			"MOKWA", "MOKWA_2", "MOK", "OMU-ARAN", "PANDA", "SABONGARI", "SAMARU", "SAMINAKA", "SHEDA",
-			"YAMTAKE", "ZAMFARA", "ZARIA", "ZARIA_2", "ABJ", "ABUJA",
-			"DAMONGO", "EJURA", "EJURA_2", "FUMESUA", "FUMESUA_1", "FUMESUA_2", "KPEVE", "NYANKPALA", "TANIINA", "WA", "YENDI",
-			"ANGARADEBOU", "BAGOU", "INA",
-			"BOUGOUMI", "DALABANI", "KITA", "SAMANKO", "SOTUBA",
-			"BANI_SUEF", "MANGA", "GAMBIA", "GANDAJIKA", "KALENDA", "KASHILE",
-			"KILISSI", "GBEDIN_19", "CARI_14", "CARI_15", "CARI_16", "CARI_18", "CARI_20", "NALWEYO"
-		),
-		location = c(
-			"Akure", "Angwan Malami", "Askira", "Bagauda", "Bagauda", "Birnin Kudu", "Dansadau", "Dusu", "Dutsin-Ma",
-			"Ejiba", "Eruwa", "Ile-Ife", "Ile-Ife", "Ile-Ife", "Ikenne", "Ile-Ife", "Ilorin", "Jangeme",
-			"Kadawa", "Kadawa", "Kadawa", "Kano", "Kishi", "Kudu", "Lapai", "Lere", "Magada",
-			"Mokwa", "Mokwa", "Mokwa", "Omu-Aran", "Panda", "Sabon Gari", "Samaru", "Saminaka", "Sheda",
-			"Yamtake", "Zamfara", "Zaria", "Zaria", "Abuja", "Abuja",
-			"Damongo", "Ejura", "Ejura", "Fumesua", "Fumesua", "Fumesua", "Kpeve", "Nyankpala", "Tanina", "Wa", "Yendi",
-			"Angaradebou", "Bagou", "Ina",
-			"Bougouni", "Dalabani", "Kita", "Samanko", "Sotuba",
-			"Beni Suef", "Manga", "Gambia", "Gandajika", "Kalenda", "Kalenda-Kashila",
-			"Kilissi", "Gbedin", "Suakoko", "Suakoko", "Suakoko", "Suakoko", "Suakoko", "Nalweyo"
+	f1 <- ff[basename(ff) == "m28fulli_irrigation-data.csv"]
+	f2 <- ff[basename(ff) == "m28drought_stress-data.csv"]
+	f3 <- ff[basename(ff) == "m28multiloc-data.csv"]
+	f4 <- ff[basename(ff) == "m28multiloc-data-ii.csv"]
+	f5 <- ff[basename(ff) == "m28striga-data.csv"]
+
+	r1 <- read.csv(f1, na.strings=c("NA", "", "."))
+	r1 <- r1[!is.na(r1$YEAR), ]
+	r2 <- read.csv(f2, na.strings=c("NA", "", "."))
+	r3 <- read.csv(f3, na.strings=c("NA", "", "."))
+	r4 <- read.csv(f4, na.strings=c("NA", "", "."))
+	r5 <- read.csv(f5, na.strings=c("NA", "", "."))
+
+	# the first three files have the same variables
+	agronomy <- function(r, block) {
+		data.frame(
+			planting_date = as.character(r$YEAR),
+			rep = as.integer(r$REP),
+			block_id = as.character(block),
+			plot = r$PLOT,
+			variety_code = as.character(r$ENTRY),
+			yield = r$YIELD..kg.ha.,
+			anthesis_days = r$Antheis.Day,
+			silking_days = r$Silking.date,
+			asi = r$ASI,
+			plant_height = r$Plant.height,
+			ear_height = r$Eear.height,
+			ears_plant = r$Ears.per.plant,
+			husk = r$Husk.cover,
+			ear_aspect = r$Ear.aspect,
+			aspect = r$Plant.aspect
 		)
-	)
-
-	# Ikenne coordinates and elevation from paper (6 deg 53 min N, 3 deg 42 min E, 60 m); other stations estimated
-	geo <- data.frame(
-		location = c(
-			"Akure", "Angwan Malami", "Askira", "Bagauda", "Birnin Kudu", "Dansadau", "Dusu", "Dutsin-Ma",
-			"Ejiba", "Eruwa", "Ile-Ife", "Ikenne", "Ilorin", "Jangeme", "Kadawa", "Kano",
-			"Kishi", "Kudu", "Lapai", "Lere", "Magada", "Mokwa", "Omu-Aran", "Panda",
-			"Sabon Gari", "Samaru", "Saminaka", "Sheda", "Yamtake", "Zamfara", "Zaria", "Abuja",
-			"Damongo", "Ejura", "Fumesua", "Kpeve", "Nyankpala", "Tanina", "Wa", "Yendi",
-			"Angaradebou", "Bagou", "Ina",
-			"Bougouni", "Dalabani", "Kita", "Samanko", "Sotuba",
-			"Beni Suef", "Manga", "Gambia", "Gandajika", "Kalenda", "Kalenda-Kashila",
-			"Kilissi", "Gbedin", "Suakoko", "Nalweyo"
-		),
-		country = c(
-			rep("Nigeria", 32),
-			rep("Ghana", 8),
-			rep("Benin", 3),
-			rep("Mali", 5),
-			"Egypt", "Burkina Faso", "Gambia", "Democratic Republic of the Congo",
-			"Democratic Republic of the Congo", "Democratic Republic of the Congo",
-			"Guinea", "Liberia", "Liberia", "Uganda"
-		),
-		latitude = c(
-			7.257, 10.6329, 10.651, 11.570, 11.452, 11.296, 8.817, 12.454,
-			8.296, 7.534, 7.483, carobiner::dms_to_dd("6°53'N"), 8.497, 12.1844, 11.645, 12.002,
-			9.083, 9.276, 9.044, 10.386, 11.1868, 9.296, 8.139, 9.2624,
-			11.158, 11.160, 10.412, 8.882, 11.370, 12.122, 11.025, 9.1538,
-			9.083, 7.383, 6.714, 6.685, 9.400, 9.9092, 10.060, 9.443,
-			11.323, 10.805, 9.967,
-			11.418, 11.3824, 13.035, 12.531, 12.660,
-			29.066, 11.667, 13.443, -6.745, -7.050, -7.1333,
-			9.983, 7.269, 6.993, 1.000
-		),
-		longitude = c(
-			5.206, 8.6913, 12.909, 8.385, 9.478, 6.519, 12.367, 7.497,
-			5.643, 3.418, 4.560, carobiner::dms_to_dd("3°42'E"), 4.542, 6.2376, 8.433, 8.592,
-			3.852, 4.922, 6.571, 8.573, 7.8509, 5.054, 5.103, 7.8385,
-			7.721, 7.637, 8.687, 7.053, 13.380, 6.224, 7.652, 7.3220,
-			-1.817, -1.367, -1.512, 0.333, -0.981, -2.4574, -2.502, -0.010,
-			3.041, 2.711, 2.733,
-			-7.483, -7.4614, -9.490, -8.068, -7.921,
-			31.099, -1.072, -15.310, 23.953, 23.517, 23.5333,
-			-12.667, -8.817, -9.581, 31.117
-		),
-		elevation = c(
-			rep(NA_real_, 11), 60, rep(NA_real_, 46)
-		),
-		geo_from_source = c(
-			rep(FALSE, 11), TRUE, rep(FALSE, 46)
-		),
-		geo_uncertainty = c(
-			rep(10000, 11), NA_real_, rep(10000, 17), 50000, rep(10000, 20), 150000, rep(10000, 7)
-		),
-		geo_source = c(
-			rep("GeoNames / IITA station lookup", 11), NA_character_, rep("GeoNames / IITA station lookup", 46)
-		)
-	)
-
-	# read Kadawa file first to build verified ENTRY -> NAME lookup for the 44 named hybrids
-	f3 <- ff[basename(ff) == "m28multiloc-data-ii.csv"]
-	r3 <- read.csv(f3, na.strings = c("NA", "", "."))
-	vmap <- unique(data.frame(
-		entry = as.character(r3$ENTRY),
-		name = trimws(as.character(r3$NAME))
-	))
-	var_name <- function(entry) {
-		ec <- as.character(entry)
-		m <- match(ec, vmap$entry)
-		ifelse(is.na(m), ec, vmap$name[m])
 	}
 
-	# 1. Full irrigation at Ikenne (WW, paper)
-	f1 <- ff[basename(ff) == "m28fulli_irrigation-data.csv"]
-	r1 <- read.csv(f1, na.strings = c("NA", "", "."))
-	r1 <- r1[!is.na(r1$YEAR), ]
-	v1 <- var_name(r1$ENTRY)
-	d1 <- data.frame(
-		planting_date = as.character(r1$YEAR),
-		location = "Ikenne",
-		rep = as.integer(r1$REP),
-		block_id = as.character(r1$X),
-		plot_num = as.character(r1$PLOT),
-		variety_code = as.character(r1$ENTRY),
-		variety = v1,
-		treatment = v1,
-		yield = as.numeric(r1$YIELD..kg.ha.),
-		anthesis_days = as.numeric(r1$Antheis.Day),
-		silking_days = as.numeric(r1$Silking.date),
-		asi = as.numeric(r1$ASI),
-		plant_height = as.numeric(r1$Plant.height),
-		ear_height = as.numeric(r1$Eear.height),
-		ears_plant = as.numeric(r1$Ears.per.plant),
-		husk = as.character(r1$Husk.cover),
-		ear_aspect = as.numeric(r1$Ear.aspect),
-		aspect = as.numeric(r1$Plant.aspect),
-		irrigated = TRUE,
-		stress = "none",
-		striga_trial = FALSE,
-		striga_infected = FALSE,
-		on_farm = FALSE,
-		plot_length = 4,
-		plot_width = 1.5,
-		plot_area = 6,
-		row_spacing = 75,
-		plant_spacing = 25,
-		N_fertilizer = 120,
-		fertilizer_dap = "0;28",
-		weeding_done = TRUE,
-		weeding_method = "herbicide;manual",
-		herbicide_used = TRUE,
-		herbicide_product = "paraquat dichloride;atrazine"
-	)
-	d1$trial_id <- paste("Ikenne_WW", d1$planting_date, sep = "_")
+	# full irrigation; the column without a name has the block number
+	d1 <- agronomy(r1, r1$X)
+	d1$trial_id <- paste0("Ikenne_WW_", r1$YEAR)
+	d1$stress <- "none"
+	d1$husk[d1$husk > 5] <- NA
 
-	# 2. Multi-environment rainfed trials (MET, paper)
-	f2 <- ff[basename(ff) == "m28multiloc-data.csv"]
-	r2 <- read.csv(f2, na.strings = c("NA", "", "."))
-	loc2 <- trimws(as.character(r2$LOC))
-	v2 <- var_name(r2$ENTRY)
-	# recode verified missing-value codes (0 or -9) to NA
-	ad2 <- as.numeric(r2$Antheis.Day)
-	sd2 <- as.numeric(r2$Silking.date)
-	asi2 <- as.numeric(r2$ASI)
-	asi2[(!is.na(ad2) & ad2 == 0) | (!is.na(sd2) & sd2 == 0)] <- NA_real_
-	ad2[ad2 == 0] <- NA_real_
-	sd2[sd2 == 0] <- NA_real_
-	pht2 <- as.numeric(r2$Plant.height)
-	pht2[pht2 == 0] <- NA_real_
-	eht2 <- as.numeric(r2$Eear.height)
-	eht2[eht2 == 0] <- NA_real_
-	ea2 <- as.numeric(r2$Ear.aspect)
-	ea2[ea2 == 0] <- NA_real_
-	pa2 <- as.numeric(r2$Plant.aspect)
-	pa2[pa2 %in% c(-9, 0)] <- NA_real_
-	d2 <- data.frame(
-		planting_date = as.character(r2$YEAR),
-		location = loc_map$location[match(loc2, loc_map$loc_code)],
-		rep = as.integer(r2$REP),
-		block_id = as.character(r2$BLK),
-		plot_num = as.character(r2$PLOT),
-		variety_code = as.character(r2$ENTRY),
-		variety = v2,
-		treatment = v2,
-		yield = as.numeric(r2$YIELD..kg.ha.),
-		anthesis_days = ad2,
-		silking_days = sd2,
-		asi = asi2,
-		plant_height = pht2,
-		ear_height = eht2,
-		ears_plant = as.numeric(r2$Ears.per.plant),
-		husk = as.character(r2$Husk.cover),
-		ear_aspect = ea2,
-		aspect = pa2,
-		irrigated = FALSE,
-		striga_trial = FALSE,
-		striga_infected = FALSE,
-		on_farm = NA,
-		plot_length = 5,
-		plot_width = 1.5,
-		plot_area = 7.5,
-		row_spacing = 75,
-		plant_spacing = 50,
-		msv_raw = as.numeric(r2$MSV),
-		curv_raw = as.numeric(r2$Curvularia.leaf.spot)
-	)
-	d2$trial_id <- paste("MET", loc2, d2$planting_date, r2$ENV, sep = "_")
+	# drought
+	d2 <- agronomy(r2, r2$BLK)
+	d2$trial_id <- paste0("Ikenne_MDS_", r2$YEAR)
+	d2$stress <- "drought"
+	d2$leaf_senescence <- r2$Leaf.senescence
 
-	# 3. Kadawa 2017 multi-environment trials (m28multiloc-data-ii.csv)
-	loc3 <- trimws(as.character(r3$LOC))
-	v3 <- trimws(as.character(r3$NAME))
-	d3 <- data.frame(
-		planting_date = as.character(r3$YEAR),
-		location = loc_map$location[match(loc3, loc_map$loc_code)],
-		rep = as.integer(r3$REP),
-		block_id = as.character(r3$BLK),
-		plot_num = as.character(r3$PLOT),
-		variety_code = as.character(r3$ENTRY),
-		variety = v3,
-		treatment = v3,
-		yield = as.numeric(r3$YIELD),
-		anthesis_days = as.numeric(r3$AD),
-		# verified SD - AD == ASI on all 176 rows
-		silking_days = as.numeric(r3$SD),
-		asi = as.numeric(r3$ASI),
-		plant_height = as.numeric(r3$PH),
-		ear_height = as.numeric(r3$EH),
-		# NP = harvested plants per 7.5 m2 plot (verified NP <= PL and EPP * NP integer)
-		plant_density = as.numeric(r3$NP) / 7.5 * 10000,
-		root_lodging = as.character(r3$RL),
-		stalk_lodging = as.character(r3$SL),
-		ears_plant = as.numeric(r3$EPP),
-		husk = as.character(r3$HC),
-		ear_aspect = as.numeric(r3$EA),
-		aspect = as.numeric(r3$PA),
-		irrigated = FALSE,
-		striga_trial = FALSE,
-		striga_infected = FALSE,
-		on_farm = NA,
-		plot_length = 5,
-		plot_width = 1.5,
-		plot_area = 7.5,
-		row_spacing = 75,
-		plant_spacing = 50,
-		senes1_raw = as.numeric(r3$SENES1),
-		senes2_raw = as.numeric(r3$SENES2)
-	)
-	d3$trial_id <- paste("MET", loc3, d3$planting_date, r3$ENV, sep = "_")
+	d12 <- carobiner::bindr(d1, d2)
+	d12$loc_code <- "IKENNE"
+	d12$irrigated <- TRUE
+	d12$irrigation_method <- "sprinkler"
+	d12$plot_length <- 4
+	d12$plant_spacing <- 25
+	d12$N_fertilizer <- 120
+	d12$herbicide_used <- TRUE
+	d12$herbicide_product <- "paraquat dichloride;atrazine"
+	d12$weeding_method <- "herbicide;manual"
 
-	# 4. Striga-infested and non-infested paired strips at Abuja (Kubwa) and Mokwa (paper)
-	f4 <- ff[basename(ff) == "m28striga-data.csv"]
-	r4 <- read.csv(f4, na.strings = c("NA", "", "."))
-	loc4 <- trimws(as.character(r4$LOC))
-	loc4_name <- loc_map$location[match(loc4, loc_map$loc_code)]
-	v4 <- var_name(r4$ENTRY)
-	# recode 0 silking days (3 rows in 2017 Mokwa ENV 12) and corresponding ASI to NA
-	sd4i <- as.numeric(r4$Silking.days.infested)
-	asi4i <- as.numeric(r4$ASI.Infested)
-	asi4i[!is.na(sd4i) & sd4i == 0] <- NA_real_
-	sd4i[sd4i == 0] <- NA_real_
-	d4i <- data.frame(
+	# rainfed trials
+	d3 <- agronomy(r3, r3$BLK)
+	d3$loc_code <- r3$LOC
+	d3$trial_id <- paste("MET", r3$LOC, r3$YEAR, r3$ENV, sep="_")
+	d3$streak <- r3$MSV
+	d3$leaf_spot <- r3$Curvularia.leaf.spot
+
+	i <- which(d3$loc_code == "AGWAN_MALAMI" & d3$planting_date == "2019" & d3$plot %in% 135:146)
+	d3$yield[i] <- NA
+	# yield is 0 but there are no other observations
+	i <- which(d3$yield == 0 & is.na(d3$plant_height))
+	d3$yield[i] <- NA
+
+	i <- which(d3$loc_code == "EJIBA" & d3$plot == 91)
+	d3$silking_days[i] <- 61
+	i <- which(d3$anthesis_days == 0 | d3$silking_days == 0)
+	d3$asi[i] <- NA
+	for (v in c("anthesis_days", "silking_days", "plant_height", "ear_height", "ear_aspect", "aspect")) {
+		d3[[v]][which(d3[[v]] <= 0)] <- NA
+	}
+	i <- d3$loc_code %in% c("GANDAJIKA", "KALENDA", "KASHILE")
+	d3$streak[i] <- NA
+	d3$husk[i | d3$loc_code == "NALWEYO"] <- NA
+
+	i <- is.na(d3$yield) & is.na(d3$anthesis_days) & is.na(d3$plant_height) & is.na(d3$ears_plant) & is.na(d3$aspect) & is.na(d3$ear_aspect)
+	d3 <- d3[!i, ]
+
+	d4 <- data.frame(
+		trial_id = paste("MET", r4$LOC, r4$YEAR, r4$ENV, sep="_"),
+		loc_code = r4$LOC,
 		planting_date = as.character(r4$YEAR),
-		location = loc4_name,
 		rep = as.integer(r4$REP),
-		plot_num = as.character(r4$PLOT),
+		block_id = as.character(r4$BLK),
+		plot = r4$PLOT,
 		variety_code = as.character(r4$ENTRY),
-		variety = v4,
-		treatment = v4,
-		yield = as.numeric(r4$Yield.infested),
-		silking_days = sd4i,
-		anthesis_days = as.numeric(r4$Anthesis.days.infested),
-		plant_height = as.numeric(r4$Plant.height.infested),
-		ear_aspect = as.numeric(r4$Eear.aspect.infested),
-		asi = asi4i,
-		ears_plant = as.numeric(r4$Ears.per.plant.infested),
-		stress = "striga",
-		striga_trial = TRUE,
-		striga_infected = TRUE,
-		on_farm = FALSE,
-		plot_length = 5,
-		plot_width = 1.5,
-		plot_area = 7.5,
-		row_spacing = 75,
-		plant_spacing = 25,
-		N_fertilizer = 60,
-		fertilizer_dap = "0;28",
-		weeding_done = TRUE,
-		weeding_method = "manual",
-		str_rat1 = as.numeric(r4$Striga.rating.8.WAP),
-		str_rat2 = as.numeric(r4$Striga.rating.10.WAP),
-		str_co1 = as.numeric(r4$Striga.count.8.WAP),
-		str_co2 = as.numeric(r4$Striga.counet.10.WAP)
+		yield = r4$YIELD,
+		anthesis_days = r4$AD,
+		silking_days = r4$SD,
+		asi = r4$ASI,
+		plant_height = r4$PH,
+		ear_height = r4$EH,
+		ears_plant = r4$EPP,
+		plant_density = r4$NP / 7.5 * 10000,
+		root_lodging = as.character(r4$RL),
+		stalk_lodging = as.character(r4$SL),
+		husk = r4$HC,
+		ear_aspect = r4$EA,
+		aspect = r4$PA,
+		senescence1 = r4$SENES1,
+		senescence2 = r4$SENES2
 	)
-	d4i$trial_id <- paste("STRIN", loc4_name, d4i$planting_date, r4$ENV, sep = "_")
+	d34 <- carobiner::bindr(d3, d4)
+	d34$irrigated <- d34$loc_code == "BANI_SUEF"
+	d34$plot_length <- 5
+	d34$plant_spacing <- 50
 
-	# 2015 Abuja ENV 7 Plant aspect non-infested has values 0-29 across all 96 rows (wrong trait/scale); set to NA
-	pa4u <- as.numeric(r4$Plant.aspect.non.infested)
-	pa4u[r4$ENV == 7] <- NA_real_
-	d4u <- data.frame(
-		planting_date = as.character(r4$YEAR),
-		location = loc4_name,
-		rep = as.integer(r4$REP),
-		plot_num = as.character(r4$PLOT),
-		variety_code = as.character(r4$ENTRY),
-		variety = v4,
-		treatment = v4,
-		yield = as.numeric(r4$Yield.non.infested),
-		silking_days = as.numeric(r4$Silking.days.non.infested),
-		anthesis_days = as.numeric(r4$Anthesis.days.non.infested),
-		plant_height = as.numeric(r4$Plant.height.non.infested),
-		ear_height = as.numeric(r4$Ear.height.non.infested),
-		aspect = pa4u,
-		husk = as.character(r4$Husk.cover.non.infested),
-		ear_aspect = as.numeric(r4$Eear.aspect.non.infested),
-		stress = "none",
-		striga_trial = TRUE,
-		striga_infected = FALSE,
-		on_farm = FALSE,
-		plot_length = 5,
-		plot_width = 1.5,
-		plot_area = 7.5,
-		row_spacing = 75,
-		plant_spacing = 25,
-		N_fertilizer = 60,
-		fertilizer_dap = "0;28",
-		weeding_done = TRUE,
-		weeding_method = "manual"
-	)
-	d4u$trial_id <- paste("STRNO", loc4_name, d4u$planting_date, r4$ENV, sep = "_")
-
-	# 5. Managed drought stress at Ikenne (MDS, paper: irrigated until 35 DAP then withheld)
-	f5 <- ff[basename(ff) == "m28drought_stress-data.csv"]
-	r5 <- read.csv(f5, na.strings = c("NA", "", "."))
-	r5 <- r5[!is.na(r5$YEAR), ]
-	v5 <- var_name(r5$ENTRY)
-	eht5 <- as.numeric(r5$Eear.height)
-	eht5[eht5 == 0] <- NA_real_
-	d5 <- data.frame(
+	# Striga trials; one row in the file has an infested and a non-infested plot
+	base <- data.frame(
+		trial_id = paste("Striga", r5$LOC, r5$YEAR, r5$ENV, sep="_"),
+		loc_code = r5$LOC,
 		planting_date = as.character(r5$YEAR),
-		location = "Ikenne",
 		rep = as.integer(r5$REP),
-		block_id = as.character(r5$BLK),
-		plot_num = as.character(r5$PLOT),
-		variety_code = as.character(r5$ENTRY),
-		variety = v5,
-		treatment = v5,
-		yield = as.numeric(r5$YIELD..kg.ha.),
-		anthesis_days = as.numeric(r5$Antheis.Day),
-		silking_days = as.numeric(r5$Silking.date),
-		asi = as.numeric(r5$ASI),
-		plant_height = as.numeric(r5$Plant.height),
-		ear_height = eht5,
-		ears_plant = as.numeric(r5$Ears.per.plant),
-		husk = as.character(r5$Husk.cover),
-		ear_aspect = as.numeric(r5$Ear.aspect),
-		aspect = as.numeric(r5$Plant.aspect),
-		irrigated = TRUE,
-		stress = "drought",
-		striga_trial = FALSE,
-		striga_infected = FALSE,
-		on_farm = FALSE,
-		plot_length = 4,
-		plot_width = 1.5,
-		plot_area = 6,
-		row_spacing = 75,
-		plant_spacing = 25,
-		N_fertilizer = 120,
-		fertilizer_dap = "0;28",
-		weeding_done = TRUE,
-		weeding_method = "herbicide;manual",
-		herbicide_used = TRUE,
-		herbicide_product = "paraquat dichloride;atrazine",
-		senes_raw = as.numeric(r5$Leaf.senescence)
+		variety_code = as.character(r5$ENTRY)
 	)
-	d5$trial_id <- paste("Ikenne_MDS", d5$planting_date, sep = "_")
+	infested <- data.frame(base,
+		plot = paste0(r5$PLOT, "_infested"),
+		striga_infected = TRUE,
+		stress = "striga",
+		yield = r5$Yield.infested,
+		anthesis_days = r5$Anthesis.days.infested,
+		silking_days = r5$Silking.days.infested,
+		asi = r5$ASI.Infested,
+		plant_height = r5$Plant.height.infested,
+		ears_plant = r5$Ears.per.plant.infested,
+		ear_aspect = r5$Eear.aspect.infested,
+		rating1 = r5$Striga.rating.8.WAP,
+		rating2 = r5$Striga.rating.10.WAP,
+		count1 = r5$Striga.count.8.WAP,
+		count2 = r5$Striga.counet.10.WAP
+	)
+	i <- which(infested$silking_days == 0)
+	infested$silking_days[i] <- NA
+	infested$asi[i] <- NA
+	i <- infested$trial_id == "Striga_ABUJA_2019_15" & infested$plot %in% c("23_infested", "103_infested")
+	infested$plant_height[i] <- NA
 
-	d <- carobiner::bindr(d1, d2, d3, d4i, d4u, d5)
-	d <- merge(d, geo, by = "location", all.x = TRUE)
+	control <- data.frame(base,
+		plot = paste0(r5$PLOT, "_control"),
+		striga_infected = FALSE,
+		stress = "none",
+		yield = r5$Yield.non.infested,
+		anthesis_days = r5$Anthesis.days.non.infested,
+		silking_days = r5$Silking.days.non.infested,
+		plant_height = r5$Plant.height.non.infested,
+		ear_height = r5$Ear.height.non.infested,
+		husk = r5$Husk.cover.non.infested,
+		ear_aspect = r5$Eear.aspect.non.infested,
+		aspect = r5$Plant.aspect.non.infested
+	)
+	control$aspect[control$trial_id == "Striga_ABUJA_2015_7"] <- NA
+	i <- control$trial_id == "Striga_ABUJA_2019_15" & control$plot == "23_control"
+	control$plant_height[i] <- 195
+	control$ear_height[i] <- 100
+
+	d5 <- carobiner::bindr(infested, control)
+	# no observations; the yield is 0 and all days are 48
+	d5 <- d5[!(d5$trial_id == "Striga_MOKWA_2019_16" & d5$plot %in% c("41_infested", "41_control")), ]
+	d5$striga_trial <- TRUE
+	d5$plot_length <- 5
+	d5$plant_spacing <- 25
+	d5$N_fertilizer <- 60
+	d5$weeding_method <- "manual"
+
+	d12$plot <- as.character(d12$plot)
+	d34$plot <- as.character(d34$plot)
+	d <- carobiner::bindr(d12, d34, d5)
+	d$striga_trial[is.na(d$striga_trial)] <- FALSE
+	d$striga_infected[is.na(d$striga_infected)] <- FALSE
+	d$plot_id <- paste(d$trial_id, d$plot, sep="_")
+	d$husk <- as.character(d$husk)
+	d$ear_height[which(d$ear_height == 0 | d$ear_height >= d$plant_height)] <- NA
+
+	# trials managed by IITA
+	i <- !grepl("^MET", d$trial_id)
+	d$on_farm <- ifelse(i, FALSE, NA)
+	d$P_fertilizer <- ifelse(i, 60 / 2.29, NA)
+	d$K_fertilizer <- ifelse(i, 60 / 1.2051, NA)
+	d$fertilizer_dap <- ifelse(i, "0;28", NA)
+	d$weeding_done <- ifelse(i, TRUE, NA)
+
+	vars <- unique(data.frame(variety_code = as.character(r4$ENTRY), variety = trimws(r4$NAME)))
+	d <- merge(d, vars, by="variety_code", all.x=TRUE)
+	i <- is.na(d$variety)
+	d$variety[i] <- d$variety_code[i]
+	d$variety_type <- ifelse(d$variety == "Local check", "local", "hybrid")
+	d$treatment <- d$variety
+
+	# remove the number of the trial or field from the location
+	d$location <- carobiner::fix_name(gsub("_", " ", sub("_[0-9]+$", "", d$loc_code)), "title")
+	d$location <- carobiner::replace_values(d$location,
+		c("Abj", "Mok", "Cari", "Agwan Malami", "Bani Suef", "Birni Kudu", "Bougoumi", "Dutsima", "Ife", "Kashile", "Magadas", "Omu-aran", "Ile-ife", "Sabongari", "Taniina"),
+		c("Abuja", "Mokwa", "Suakoko", "Angwan Malami", "Beni Suef", "Birnin Kudu", "Bougouni", "Dutsin-Ma", "Ile-Ife", "Kalenda-Kashila", "Magada", "Omu-Aran", "Ile-Ife", "Sabon Gari", "Tanina"),
+		must_have=FALSE)
+
+	geo <- read.csv(text="location,country,latitude,longitude,geo_uncertainty
+			Akure,Nigeria,7.257,5.206,10000
+			Angwan Malami,Nigeria,10.6329,8.6913,10000
+			Askira,Nigeria,10.651,12.909,10000
+			Bagauda,Nigeria,11.57,8.385,10000
+			Birnin Kudu,Nigeria,11.452,9.478,10000
+			Dansadau,Nigeria,11.296,6.519,10000
+			Dusu,Nigeria,8.817,12.367,10000
+			Dutsin-Ma,Nigeria,12.454,7.497,10000
+			Ejiba,Nigeria,8.296,5.643,10000
+			Eruwa,Nigeria,7.534,3.418,10000
+			Ile-Ife,Nigeria,7.483,4.56,10000
+			Ikenne,Nigeria,6.8833,3.7,2000
+			Ilorin,Nigeria,8.497,4.542,10000
+			Jangeme,Nigeria,12.1844,6.2376,10000
+			Kadawa,Nigeria,11.645,8.433,10000
+			Kano,Nigeria,12.002,8.592,10000
+			Kishi,Nigeria,9.083,3.852,10000
+			Kudu,Nigeria,9.276,4.922,10000
+			Lapai,Nigeria,9.044,6.571,10000
+			Lere,Nigeria,10.386,8.573,10000
+			Magada,Nigeria,11.1868,7.8509,10000
+			Mokwa,Nigeria,9.296,5.054,10000
+			Omu-Aran,Nigeria,8.139,5.103,10000
+			Panda,Nigeria,9.2624,7.8385,10000
+			Sabon Gari,Nigeria,11.158,7.721,10000
+			Samaru,Nigeria,11.16,7.637,10000
+			Saminaka,Nigeria,10.412,8.687,10000
+			Sheda,Nigeria,8.882,7.053,10000
+			Yamtake,Nigeria,11.37,13.38,10000
+			Zamfara,Nigeria,12.122,6.224,100000
+			Zaria,Nigeria,11.025,7.652,10000
+			Abuja,Nigeria,9.1538,7.322,10000
+			Damongo,Ghana,9.083,-1.817,10000
+			Ejura,Ghana,7.383,-1.367,10000
+			Fumesua,Ghana,6.714,-1.512,10000
+			Kpeve,Ghana,6.685,0.333,10000
+			Nyankpala,Ghana,9.4,-0.981,10000
+			Tanina,Ghana,9.9092,-2.4574,10000
+			Wa,Ghana,10.06,-2.502,10000
+			Yendi,Ghana,9.443,-0.01,10000
+			Angaradebou,Benin,11.323,3.041,10000
+			Bagou,Benin,10.805,2.711,10000
+			Ina,Benin,9.967,2.733,10000
+			Bougouni,Mali,11.418,-7.483,10000
+			Dalabani,Mali,11.3824,-7.4614,10000
+			Kita,Mali,13.035,-9.49,10000
+			Samanko,Mali,12.531,-8.068,10000
+			Sotuba,Mali,12.66,-7.921,10000
+			Beni Suef,Egypt,29.066,31.099,10000
+			Manga,Burkina Faso,11.667,-1.072,10000
+			Gambia,Gambia,13.443,-15.31,150000
+			Gandajika,Democratic Republic of the Congo,-6.745,23.953,10000
+			Kalenda,Democratic Republic of the Congo,-7.05,23.517,10000
+			Kalenda-Kashila,Democratic Republic of the Congo,-7.1333,23.5333,10000
+			Kilissi,Guinea,9.983,-12.667,10000
+			Gbedin,Liberia,7.269,-8.817,10000
+			Suakoko,Liberia,6.993,-9.581,10000
+			Nalweyo,Uganda,1,31.117,10000", strip.white=TRUE)
+	d <- merge(d, geo, by="location", all.x=TRUE)
+	# very low yields with normal plants and ears; probably a unit error
+	d$yield[d$country == "Liberia"] <- NA
+	# coordinates and elevation of Ikenne are in the paper
+	i <- d$location == "Ikenne"
+	d$geo_from_source <- i
+	d$geo_source <- ifelse(i, "publication", "LLM memory")
+	d$elevation <- ifelse(i, 60, NA)
+
 	d$crop <- "maize"
 	d$yield_part <- "grain"
-	# paper: all yields adjusted to 15% moisture
 	d$yield_moisture <- 15
-	# Entry 34 is "Local check"; remaining 142 entries are hybrids (paper)
-	d$variety_type <- ifelse(d$variety_code == "34", "local", "hybrid")
-	d$borer_trial <- FALSE
+	d$row_spacing <- 75
+	d$plot_width <- 1.5
+	d$plot_area <- d$plot_length * d$plot_width
 	d$is_survey <- FALSE
-	d$plot_id <- paste(d$trial_id, d$plot_num, sep = "_")
-	d$record_id <- as.integer(seq_len(nrow(d)))
+	d$record_id <- 1:nrow(d)
 
-	# build long table: diseases (MET), Striga as weed (STRIN), and leaf senescence (MDS + Kadawa)
-	parts <- list()
-	k_msv <- !is.na(d$msv_raw)
-	parts[[1L]] <- data.frame(
-		record_id = d$record_id[k_msv],
-		DAP = NA_integer_,
-		order = NA_integer_,
-		disease = "maize streak virus",
-		disease_severity = as.character(d$msv_raw[k_msv]),
-		severity_scale = NA_character_,
-		weed_species = NA_character_,
-		weed_severity = NA_character_,
-		weed_density = NA_real_,
-		leaf_senescence = NA_real_
+	long <- carobiner::bindr(
+		data.frame(record_id = d$record_id, disease = "maize streak virus", disease_severity = as.character(d$streak)),
+		data.frame(record_id = d$record_id, disease = "curvularia leaf spot", disease_severity = as.character(d$leaf_spot)),
+		data.frame(record_id = d$record_id, DAP = 56L, weed_species = "Striga hermonthica",
+			weed_severity = as.character(d$rating1), severity_scale = "1-9", weed_density = d$count1 / d$plot_area * 10000),
+		data.frame(record_id = d$record_id, DAP = 70L, weed_species = "Striga hermonthica",
+			weed_severity = as.character(d$rating2), severity_scale = "1-9", weed_density = d$count2 / d$plot_area * 10000),
+		data.frame(record_id = d$record_id, leaf_senescence = d$leaf_senescence),
+		data.frame(record_id = d$record_id, order = 1L, leaf_senescence = d$senescence1),
+		data.frame(record_id = d$record_id, order = 2L, leaf_senescence = d$senescence2)
 	)
-	k_curv <- !is.na(d$curv_raw)
-	parts[[2L]] <- data.frame(
-		record_id = d$record_id[k_curv],
-		DAP = NA_integer_,
-		order = NA_integer_,
-		disease = "curvularia leaf spot",
-		disease_severity = as.character(d$curv_raw[k_curv]),
-		severity_scale = NA_character_,
-		weed_species = NA_character_,
-		weed_severity = NA_character_,
-		weed_density = NA_real_,
-		leaf_senescence = NA_real_
-	)
-	k_s8 <- !is.na(d$str_rat1) | !is.na(d$str_co1)
-	parts[[3L]] <- data.frame(
-		record_id = d$record_id[k_s8],
-		DAP = 56L,
-		order = NA_integer_,
-		disease = NA_character_,
-		disease_severity = NA_character_,
-		severity_scale = ifelse(!is.na(d$str_rat1[k_s8]), "1-9", NA_character_),
-		weed_species = "Striga hermonthica",
-		weed_severity = ifelse(is.na(d$str_rat1[k_s8]), NA_character_, as.character(d$str_rat1[k_s8])),
-		# 2-row infested plot = 7.5 m2 (paper)
-		weed_density = d$str_co1[k_s8] / 7.5 * 10000,
-		leaf_senescence = NA_real_
-	)
-	k_s10 <- !is.na(d$str_rat2) | !is.na(d$str_co2)
-	parts[[4L]] <- data.frame(
-		record_id = d$record_id[k_s10],
-		DAP = 70L,
-		order = NA_integer_,
-		disease = NA_character_,
-		disease_severity = NA_character_,
-		severity_scale = ifelse(!is.na(d$str_rat2[k_s10]), "1-9", NA_character_),
-		weed_species = "Striga hermonthica",
-		weed_severity = ifelse(is.na(d$str_rat2[k_s10]), NA_character_, as.character(d$str_rat2[k_s10])),
-		weed_density = d$str_co2[k_s10] / 7.5 * 10000,
-		leaf_senescence = NA_real_
-	)
-	k_sen <- !is.na(d$senes_raw)
-	parts[[5L]] <- data.frame(
-		record_id = d$record_id[k_sen],
-		DAP = NA_integer_,
-		order = NA_integer_,
-		disease = NA_character_,
-		disease_severity = NA_character_,
-		severity_scale = NA_character_,
-		weed_species = NA_character_,
-		weed_severity = NA_character_,
-		weed_density = NA_real_,
-		leaf_senescence = d$senes_raw[k_sen]
-	)
-	k_sen1 <- !is.na(d$senes1_raw)
-	parts[[6L]] <- data.frame(
-		record_id = d$record_id[k_sen1],
-		DAP = NA_integer_,
-		order = 1L,
-		disease = NA_character_,
-		disease_severity = NA_character_,
-		severity_scale = NA_character_,
-		weed_species = NA_character_,
-		weed_severity = NA_character_,
-		weed_density = NA_real_,
-		leaf_senescence = d$senes1_raw[k_sen1]
-	)
-	k_sen2 <- !is.na(d$senes2_raw)
-	parts[[7L]] <- data.frame(
-		record_id = d$record_id[k_sen2],
-		DAP = NA_integer_,
-		order = 2L,
-		disease = NA_character_,
-		disease_severity = NA_character_,
-		severity_scale = NA_character_,
-		weed_species = NA_character_,
-		weed_severity = NA_character_,
-		weed_density = NA_real_,
-		leaf_senescence = d$senes2_raw[k_sen2]
-	)
-	long <- do.call(rbind, parts)
+	i <- is.na(long$disease_severity) & is.na(long$weed_severity) & is.na(long$weed_density) & is.na(long$leaf_senescence)
+	long <- long[!i, ]
 
-	d[c("plot_num", "msv_raw", "curv_raw", "str_rat1", "str_rat2", "str_co1", "str_co2", "senes_raw", "senes1_raw", "senes2_raw")] <- NULL
+	d[c("plot", "loc_code", "streak", "leaf_spot", "leaf_senescence", "senescence1", "senescence2", "rating1", "rating2", "count1", "count2")] <- NULL
 
-	carobiner::write_files(path, meta, d, long = long, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

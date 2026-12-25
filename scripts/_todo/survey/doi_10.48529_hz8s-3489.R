@@ -2,16 +2,10 @@
 # license: GPL (>=3)
 
 ## NEW VALUES
-# crop: seaweed, palm oil, wattle, breadfruit
-# crop: bilimbi, custard apple, god fruit, mitobo, tungamaa
-# crop: monkeybread, firewood/fodder, medicinal plant, fence tree, other
-# crop: reported Swahili and other-specify permanent-crop names are kept in lowercase
-# yield_part: bolls, latex
-# fertilizer_type: MRP
-# irrigation_source: other
+# crop: ambarella, custard apple
 
 ## NEW VARIABLES
-# harvest_area: harvested area of the crop, in hectares.
+# slope_class: slope of the plot as a class (flat, gentle slope, steep slope)
 
 carob_script <- function(path) {
 
@@ -22,36 +16,32 @@ The NPS is nationally-representative household survey which provides measures of
 "
 
 	issues <- "
-	The remaining-harvest fraction is labelled as a percent, but most values are between 0 and 1.
-	Unfinished annual harvests are left without yield or expected yield.
-	NPK and Minjingu rock phosphate grades are not stated.
-	One long-rain inorganic fertilizer type code is 9; the fertilizer list stops at 7.
-	Plot fertilizer is repeated on each crop row and is not split across intercrops.
-	Harvest area exceeds plot area on some rows; kept as reported.
-	Very small plot areas give extreme yields; kept as reported.
-	Cassava and other permanent crops appear in the annual harvest sections.
-	126 annual-harvest households have no published coordinates.
-	Some published offset coordinates fall off land; kept as published.
-	get_metadata returns an empty abstract; the catalog abstract is copied above.
+	The labels of the pesticide codes seem to be switched: 'herbicide' is mostly used for cotton, cashew and beans, and 'pesticide' for rice. Therefore only biocide_used is given, not herbicide_used.
+	The composition of NPK, Minjingu rock phosphate and other fertilizers is not known. N, P, K and S are NA for plots with these products.
+	Yields above 10,000 kg/ha for grain, seed, leaves, flowers and cotton (17 records, the highest is maize 395,369 kg/ha) and above 100,000 kg/ha for other crops (5) were set to NA. Harvests of 0 kg (47) are also NA.
+	Fertilizer amounts above 1,000 kg/ha (7 records) were set to NA.
+	Yield and other values per ha are NA if the area is smaller than 0.005 ha (17 records, 8 with a yield).
+	The state of the harvest (e.g. shelled or not) was not asked.
+	Some of the displaced coordinates are not on land.
 "
 
 	notes <- "
-	Public coordinates are offset EA averages; the geovariable note sets 2 km urban and 10 km rural.
-	Region comes from the household tracking file.
-	District names are not published; district codes are not stored.
-	Plot area uses GPS acres, otherwise farmer acres.
-	Most short-rain harvest plots are on the long-rain plot roster; short-rain roster area is used when present.
-	Harvest area and harvest quantity are acres and kilograms on the questionnaire.
-	Organic and inorganic fertilizer quantities are kilograms.
-	Well and borehole irrigation water are stored as groundwater.
-	Pond or tank and river or stream are stored as surface water.
-	Bucket, watering can, and hose irrigation are stored as manual.
-	Permanent-crop harvest is kilograms and has no harvested area, so yield is not computed.
-	Other permanent crops use the reported crop name.
-	Papaw, Water Mellon, Clove, Cinamon, and Star fruit are stored as papaya, watermelon, cloves, cinnamon, and carambola.
-	MISSING: planting date, harvest year, harvest moisture, district name.
-	NOT PROCESSED: seed, labour, sales, livestock, household modules, pesticide quantity.
-	NOT PROCESSED: tree counts, planting year, and production-period dates.
+	One record for each household, plot, season and crop. The crops of the long rains and of the short rains are from sections 4A and 4B, and the fruit and other permanent crops, that have no season, from sections 6A and 6B.
+	Yield is the harvest divided by the planted area: the size of the plot times the share of the plot that was planted to the crop (1/4, 1/2, 3/4 or all). The harvested area was not used: it is the farmer's estimate and leaves out the area where the crop failed.
+	Plot size (field_size) was measured with GPS, or else estimated by the farmer.
+	The area of permanent crops was not asked. Yield (harvest of 12 months) and plant_density are only given if the crop was not intercropped, was the only crop on the plot, and had at least 20 plants per ha (211 of 5,638 records).
+	Yield is only given if the harvest was finished (210 records were not finished).
+	Fertilizer and organic matter are for the plot. The rates are given to all crops on the plot.
+	season_constraint is the reason for harvesting less area than was planted, and the cause of losses before the harvest.
+	variety_type is the type of seed (traditional or improved).
+	harvest_date is the last month of the harvest in the long rains of 2008, if it was from March to September. The year of the short rains is not certain.
+	The coordinates are the averages of the clusters, displaced by up to 2 km (urban) or 10 km (rural).
+	Households without coordinates have those of the other households in the cluster.
+	The 89 records without an identified crop ('other', medicinal plants, fence trees, and local names that could not be translated) were removed. Tree species grown for wood are 'timber'; 1 repeated record that this gives on a plot was removed.
+	The crop with code 39 (star fruit) is ambarella (Swahili: embe ng'ong'o), code 97 (durian) is soursop (stafeli) and code 203 (plum) is java plum (zambarau), after the names given by the farmers.
+	This is the first wave of a panel. The same households were interviewed again in later waves (doi:10.48529/jm20-c742, 7vqv-5f71, hd8h-s870 and 0y7d-1v78).
+	MISSING: planting date, harvest moisture.
+	NOT PROCESSED: labour, sales, storage, harvested area, value of the harvest, seed purchases, pesticide amounts and types, erosion control, fallow, year of planting of trees, livestock, and the household modules.
 "
 
 	uri <- "doi:10.48529/hz8s-3489"
@@ -65,337 +55,246 @@ The NPS is nationally-representative household survey which provides measures of
 		project = "LSMS-ISA",
 		design = NA,
 		data_type = "survey",
-		treatment_vars = NA,
+		treatment_vars = "none",
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_LLM = "GPT-6 Luna",
+		carob_LLM = "GPT-6 Luna;Claude Opus 5.6",
 		carob_date = "202?-??-??",
-		carob_completion = 55,
+		carob_completion = 70,
 		carob_effort = 0,
 		data_citation = "National Bureau of Statistics. Tanzania - National Panel Survey 2008-2009, Wave 1. World Bank. https://doi.org/10.48529/hz8s-3489"
 	)
 
-	find1 <- function(name) {
-		hit <- ff[basename(ff) == name]
-		# stopifnot(length(hit) == 1)
-		hit
-	}
-	rd <- function(name) carobiner::read.dta(find1(name), unlabel = FALSE)
-	num <- function(x) as.numeric(x)
+	r2 <- haven::zap_labels(carobiner::read.dta(ff[basename(ff) == "SEC_2A.dta"], unlabel=FALSE))
+	r2b <- haven::zap_labels(carobiner::read.dta(ff[basename(ff) == "SEC_2B.dta"], unlabel=FALSE))
+	r3a <- haven::zap_labels(carobiner::read.dta(ff[basename(ff) == "SEC_3A.dta"], unlabel=FALSE))
+	r3b <- haven::zap_labels(carobiner::read.dta(ff[basename(ff) == "SEC_3B.dta"], unlabel=FALSE))
+	r4a <- haven::zap_labels(carobiner::read.dta(ff[basename(ff) == "SEC_4A.dta"], unlabel=FALSE))
+	r4b <- haven::zap_labels(carobiner::read.dta(ff[basename(ff) == "SEC_4B.dta"], unlabel=FALSE))
+	r6a <- haven::zap_labels(carobiner::read.dta(ff[basename(ff) == "SEC_6A.dta"], unlabel=FALSE))
+	r6b <- haven::zap_labels(carobiner::read.dta(ff[basename(ff) == "SEC_6B.dta"], unlabel=FALSE))
+	rh <- haven::zap_labels(carobiner::read.dta(ff[basename(ff) == "SEC_A_T.dta"], unlabel=FALSE))
+	rg <- haven::zap_labels(carobiner::read.dta(ff[basename(ff) == "HH.Geovariables_Y1.dta"], unlabel=FALSE))
 
-	r2a <- rd("SEC_2A.dta")
-	r2b <- rd("SEC_2B.dta")
-	r3a <- rd("SEC_3A.dta")
-	r3b <- rd("SEC_3B.dta")
-	r4a <- rd("SEC_4A.dta")
-	r4b <- rd("SEC_4B.dta")
-	r6a <- rd("SEC_6A.dta")
-	r6b <- rd("SEC_6B.dta")
-	rh <- rd("SEC_A_T.dta")
-	rg <- rd("HH.Geovariables_Y1.dta")
-
-	# stopifnot(!anyDuplicated(r2a[, c("hhid", "plotnum")]))
-	# stopifnot(!anyDuplicated(r2b[, c("hhid", "plotnum")]))
-	# stopifnot(!anyDuplicated(r3a[, c("hhid", "plotnum")]))
-	# stopifnot(!anyDuplicated(r3b[, c("hhid", "plotnum")]))
-	# stopifnot(!anyDuplicated(r4a[, c("hhid", "plotnum", "zaocode")]))
-	# stopifnot(!anyDuplicated(r4b[, c("hhid", "plotnum", "zaocode")]))
-	# stopifnot(!anyDuplicated(r6a[, c("hhid", "plotnum", "zaocode")]))
-	# stopifnot(!anyDuplicated(rh$hhid))
-	# stopifnot(!anyDuplicated(rg$hhid))
-
-	acre_ha <- 0.4046863
-	crop_map <- c(
-		"11" = "maize", "12" = "rice", "13" = "sorghum", "14" = "pearl millet",
-		"15" = "finger millet", "16" = "wheat", "17" = "barley", "18" = "pepper",
-		"19" = "seaweed", "21" = "cassava", "22" = "sweetpotato", "23" = "potato",
-		"24" = "yam", "25" = "taro", "26" = "onion", "27" = "ginger",
-		"31" = "common bean", "32" = "cowpea", "33" = "mung bean", "34" = "pigeon pea",
-		"35" = "chickpea", "36" = "bambara groundnut", "37" = "pea", "38" = "malay apple",
-		"39" = "carambola", "41" = "sunflower", "42" = "sesame", "43" = "groundnut",
-		"44" = "oil palm", "45" = "coconut", "46" = "cashew", "47" = "soybean",
-		"48" = "castor bean", "50" = "cotton", "51" = "tobacco", "53" = "sisal",
-		"54" = "coffee", "55" = "tea", "56" = "cocoa", "57" = "rubber",
-		"58" = "wattle", "59" = "kapok", "60" = "sugarcane", "61" = "cardamom",
-		"62" = "jute", "63" = "tamarin", "64" = "cinnamon", "65" = "nutmeg",
-		"66" = "cloves", "67" = "breadfruit", "68" = "pomelo", "69" = "jackfruit",
-		"70" = "passion fruit", "71" = "banana", "72" = "avocado", "73" = "mango",
-		"74" = "papaya", "75" = "pineapple", "76" = "orange", "77" = "grapefruit",
-		"78" = "grape", "79" = "mandarin", "80" = "guava", "81" = "plum",
-		"82" = "apple", "83" = "pear", "84" = "peach", "85" = "lemon",
-		"86" = "cabbage", "87" = "tomato", "88" = "spinach", "89" = "carrot",
-		"90" = "chili pepper", "91" = "amaranth", "92" = "pumpkin", "93" = "cucumber",
-		"94" = "eggplant", "95" = "watermelon", "96" = "cauliflower", "97" = "durian",
-		"98" = "bilimbi", "99" = "rambutan", "100" = "okra", "101" = "fiwi",
-		"200" = "custard apple", "201" = "god fruit", "202" = "mitobo", "203" = "plum",
-		"204" = "peach", "205" = "pomegranate", "210" = "date palm", "211" = "tungamaa",
-		"212" = "vanilla", "300" = "tomato", "301" = "monkeybread", "302" = "bamboo",
-		"303" = "firewood/fodder", "304" = "timber", "305" = "medicinal plant",
-		"306" = "fence tree", "851" = "lime", "852" = "lemon", "998" = "other"
+	crops <- data.frame(
+		code = c(11, 12, 13, 14, 15, 16, 18, 21, 22, 23, 24, 25, 26, 27, 31, 32, 33, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45, 46, 47, 50, 51, 53, 54, 55, 56, 57, 58, 60, 61, 63, 64, 66, 67, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 97, 98, 99, 100, 101, 200, 203, 204, 205, 210, 212, 301, 302, 303, 304, 851, 852),
+		crop = c("maize", "rice", "sorghum", "pearl millet", "finger millet", "wheat", "pepper", "cassava", "sweetpotato", "potato", "yam", "taro", "onion", "ginger", "common bean", "cowpea", "mung bean", "pigeon pea", "chickpea", "bambara groundnut", "pea", "malay apple", "ambarella", "sunflower", "sesame", "groundnut", "oil palm", "coconut", "cashew", "soybean", "cotton", "tobacco", "sisal", "coffee", "tea", "cocoa", "rubber", "black wattle", "sugarcane", "cardamom", "tamarind", "cinnamon", "cloves", "breadfruit", "jackfruit", "passion fruit", "banana", "avocado", "mango", "papaya", "pineapple", "orange", "grapefruit", "grape", "mandarin", "guava", "plum", "apple", "pear", "peach", "cabbage", "tomato", "spinach", "carrot", "chili pepper", "amaranth", "pumpkin", "cucumber", "eggplant", "watermelon", "soursop", "bilimbi", "rambutan", "okra", "lablab", "custard apple", "java plum", "peach", "pomegranate", "date", "vanilla", "baobab", "bamboo", "firewood", "timber", "lime", "lemon"),
+		yield_part = c("grain", "grain", "grain", "grain", "grain", "grain", "seed", "roots", "tubers", "tubers", "tubers", "tubers", "bulbs", "rhizome", "seed", "seed", "seed", "seed", "seed", "seed", "seed", "fruit", "fruit", "seed", "seed", "seed", "fruit", "fruit", "seed", "seed", "bolls", "leaves", "leaves", "seed", "leaves", "seed", "latex", "wood", "stems", "fruit", "fruit", "stems", "flowers", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit", "leaves", "fruit", "leaves", "roots", "fruit", "leaves", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit", "seed", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit", "stems", "wood", "wood", "fruit", "fruit")
 	)
-	part_map <- c(
-		maize = "grain", rice = "grain", sorghum = "grain", "pearl millet" = "grain",
-		"finger millet" = "grain", wheat = "grain", barley = "grain", pepper = "seed",
-		cassava = "roots", sweetpotato = "roots", potato = "tubers",
-		yam = "tubers", taro = "roots", onion = "bulbs", ginger = "rhizome",
-		"common bean" = "seed", cowpea = "seed", "mung bean" = "seed", "pigeon pea" = "seed",
-		chickpea = "seed", "bambara groundnut" = "seed", pea = "seed", "malay apple" = "fruit",
-		carambola = "fruit", sunflower = "seed", sesame = "seed", groundnut = "seed",
-		"oil palm" = "fruit", coconut = "seed", cashew = "seed", soybean = "seed",
-		"castor bean" = "seed", cotton = "bolls", tobacco = "leaves", sisal = "leaves",
-		coffee = "seed", tea = "leaves", cocoa = "seed", rubber = "latex",
-		jute = "stems", sugarcane = "stems", cardamom = "seed", tamarin = "fruit",
-		cinnamon = "stems", nutmeg = "seed", cloves = "flowers", breadfruit = "fruit",
-		pomelo = "fruit", jackfruit = "fruit", "passion fruit" = "fruit", banana = "fruit",
-		avocado = "fruit", mango = "fruit", papaya = "fruit", pineapple = "fruit",
-		orange = "fruit", grapefruit = "fruit", grape = "fruit", mandarin = "fruit",
-		guava = "fruit", plum = "fruit", apple = "fruit", pear = "fruit", peach = "fruit",
-		lemon = "fruit", cabbage = "leaves", tomato = "fruit", spinach = "leaves",
-		carrot = "roots", "chili pepper" = "fruit", pumpkin = "fruit",
-		cucumber = "fruit", eggplant = "fruit", watermelon = "fruit",
-		cauliflower = "flowers", durian = "fruit", rambutan = "fruit", okra = "fruit",
-		"custard apple" = "fruit", pomegranate = "fruit", "date palm" = "fruit",
-		vanilla = "fruit", lime = "fruit", bamboo = NA, timber = "wood",
-		"firewood/fodder" = "wood"
+	# Swahili crop names (mostly from 'other, specify') that are more specific than the crop code. Tree species grown for wood are 'timber'.
+	crop_names <- data.frame(
+		name = c("DORIANI", "GRAVELIA", "KISAMVU", "MATAFELI", "MIDORIANI", "MIJOHORO", "MIKARATUSI", "MISEDELEA", "MIVINJE", "MOYO WA NG'OMBE", "MSTAFELI", "MSTAFERI", "MSTAKAFELI", "MTENDE", "NGOGWE", "PILIPILI MBUZI", "ZAMBARAU"),
+		crop = c("durian", "timber", "cassava leaves", "soursop", "durian", "timber", "eucalyptus", "timber", "timber", "custard apple", "soursop", "soursop", "soursop", "date", "african eggplant", "chili pepper", "java plum"),
+		yield_part = c("fruit", "wood", "leaves", "fruit", "fruit", "wood", "wood", "wood", "wood", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit", "fruit")
 	)
-	region_map <- c(
-		"1" = "Dodoma", "2" = "Arusha", "3" = "Kilimanjaro", "4" = "Tanga",
-		"5" = "Morogoro", "6" = "Pwani", "7" = "Dar es Salaam", "8" = "Lindi",
-		"9" = "Mtwara", "10" = "Ruvuma", "11" = "Iringa", "12" = "Mbeya",
-		"13" = "Singida", "14" = "Tabora", "15" = "Rukwa", "16" = "Kigoma",
-		"17" = "Shinyanga", "18" = "Kagera", "19" = "Mwanza", "20" = "Mara",
-		"21" = "Manyara", "51" = "Kaskazini Unguja", "52" = "Kusini Unguja",
-		"53" = "Mjini Magharibi", "54" = "Kaskazini Pemba", "55" = "Kusini Pemba"
+	# N, P, K and S in %. The composition of NPK, Minjingu rock phosphate and other fertilizers is not known.
+	fert <- data.frame(
+		type = c("DAP", "urea", "TSP", "CAN", "DAS", "NPK", "Minjingu", "unknown"),
+		N = c(18, 46, 0, 26, 21, NA, NA, NA),
+		P = c(20.1, 0, 19.23, 0, 0, NA, NA, NA),
+		K = c(0, 0, 0, 0, 0, NA, NA, NA),
+		S = c(0, 0, 2, 0, 24, NA, NA, NA)
 	)
 
-	crop_name <- function(code, other) {
-		code <- as.character(num(code))
-		out <- unname(crop_map[code])
-		other <- tolower(trimws(other))
-		use_other <- code == "998" & !is.na(other) & other != ""
-		out[use_other] <- other[use_other]
-		out[is.na(out) | out == ""] <- NA
-		out
-	}
-	area_ha <- function(gps, farmer) {
-		ha <- num(gps) * acre_ha
-		miss <- is.na(ha) | ha <= 0
-		ha[miss] <- num(farmer)[miss] * acre_ha
-		ha[!is.na(ha) & ha <= 0] <- NA
-		ha
-	}
-	fert_block <- function(used, typ, kg, om_used, om_kg) {
-		used <- num(used)
-		typ <- num(typ)
-		kg <- num(kg)
-		om_used <- num(om_used)
-		om_kg <- num(om_kg)
-		n <- nrow(data.frame(used))
-		ftype <- rep(NA_character_, n)
-		nkg <- pkg <- skg <- rep(NA_real_, n)
-		amt <- rep(NA_real_, n)
-		none <- !is.na(used) & used == 2
-		ftype[none] <- "none"
-		amt[none] <- 0
-		nkg[none] <- 0
-		pkg[none] <- 0
-		skg[none] <- 0
-		on <- !is.na(used) & used == 1
-		# Termag grades: DAP 18-20.1-0, urea 46-0-0, TSP 0-19.23-0 with 2 S,
-		# CAN 26-0-0, DAS 21-0-0 with 24 S. NPK and MRP grades are not stated.
-		lab <- c("1" = "DAP", "2" = "urea", "3" = "TSP", "4" = "CAN", "5" = "DAS", "6" = "NPK", "7" = "MRP")
-		ftype[on] <- unname(lab[as.character(typ[on])])
-		amt[on] <- kg[on]
-		known <- on & !is.na(typ) & typ %in% 1:5 & !is.na(kg)
-		nkg[known & typ == 1] <- kg[known & typ == 1] * 0.18
-		pkg[known & typ == 1] <- kg[known & typ == 1] * 0.201
-		nkg[known & typ == 2] <- kg[known & typ == 2] * 0.46
-		pkg[known & typ == 2] <- 0
-		nkg[known & typ == 3] <- 0
-		pkg[known & typ == 3] <- kg[known & typ == 3] * 0.1923
-		skg[known & typ == 3] <- kg[known & typ == 3] * 0.02
-		nkg[known & typ == 4] <- kg[known & typ == 4] * 0.26
-		pkg[known & typ == 4] <- 0
-		nkg[known & typ == 5] <- kg[known & typ == 5] * 0.21
-		pkg[known & typ == 5] <- 0
-		skg[known & typ == 5] <- kg[known & typ == 5] * 0.24
-		# Sulphur is zero for DAP, urea, and CAN.
-		skg[known & typ %in% c(1, 2, 4)] <- 0
-		om <- rep(NA, n)
-		om[!is.na(om_used) & om_used == 1] <- TRUE
-		om[!is.na(om_used) & om_used == 2] <- FALSE
-		omkg <- om_kg
-		omkg[!is.na(om_used) & om_used == 2] <- 0
-		data.frame(fertilizer_type = ftype, fert_kg = amt, N_kg = nkg, P_kg = pkg, S_kg = skg,
-			OM_used = om, OM_kg = omkg, stringsAsFactors = FALSE)
-	}
-	irrig_block <- function(irr, method, source) {
-		irr <- num(irr)
-		method <- num(method)
-		source <- num(source)
-		n <- length(irr)
-		irrigated <- rep(NA, n)
-		irrigated[!is.na(irr) & irr == 1] <- TRUE
-		irrigated[!is.na(irr) & irr == 2] <- FALSE
-		im <- rep(NA_character_, n)
-		im[!is.na(method) & method == 1] <- "flood"
-		im[!is.na(method) & method == 2] <- "sprinkler"
-		im[!is.na(method) & method == 3] <- "drip"
-		im[!is.na(method) & method %in% c(4, 5)] <- "manual"
-		im[!is.na(method) & method == 6] <- "other"
-		src <- rep(NA_character_, n)
-		src[!is.na(source) & source %in% c(1, 2)] <- "groundwater"
-		src[!is.na(source) & source %in% c(3, 4)] <- "surface water"
-		src[!is.na(source) & source == 5] <- "other"
-		data.frame(irrigated = irrigated, irrigation_method = im, irrigation_source = src, stringsAsFactors = FALSE)
-	}
-
-	d2a <- data.frame(hhid = r2a$hhid, plotnum = r2a$plotnum, field_size = area_ha(r2a$area, r2a$s2aq4), stringsAsFactors = FALSE)
-	d2b <- data.frame(hhid = r2b$hhid, plotnum = r2b$plotnum, field_size = area_ha(r2b$area, r2b$s2bq9), stringsAsFactors = FALSE)
-
-	fa <- fert_block(r3a$s3aq43, r3a$s3aq44, r3a$s3aq45, r3a$s3aq37, r3a$s3aq38)
-	ia <- irrig_block(r3a$s3aq15, r3a$s3aq16, r3a$s3aq18)
-	d3a <- data.frame(hhid = r3a$hhid, plotnum = r3a$plotnum, fa, ia,
-		biocide_used = ifelse(num(r3a$s3aq49) == 1, TRUE, ifelse(num(r3a$s3aq49) == 2, FALSE, NA)),
-		stringsAsFactors = FALSE)
-	fb <- fert_block(r3b$s3bq43, r3b$s3bq44, r3b$s3bq45, r3b$s3bq37, r3b$s3bq38)
-	ib <- irrig_block(r3b$s3bq15, r3b$s3bq16, r3b$s3bq18)
-	d3b <- data.frame(hhid = r3b$hhid, plotnum = r3b$plotnum, fb, ib,
-		biocide_used = ifelse(num(r3b$s3bq49) == 1, TRUE, ifelse(num(r3b$s3bq49) == 2, FALSE, NA)),
-		stringsAsFactors = FALSE)
-
-	annual <- function(r, season, harvested, finished, qty, area) {
-		fin <- num(finished)
-		kg <- num(qty)
-		ha <- num(area) * acre_ha
-		yld <- kg / ha
-		# Finished harvest only. Remaining-fraction units conflict with the manual.
-		yld[is.na(fin) | fin != 1] <- NA
-		yld[is.na(ha) | ha <= 0] <- NA
-		yld[num(harvested) == 2] <- NA
-		data.frame(
-			hhid = r$hhid,
-			plotnum = r$plotnum,
-			crop_code = as.character(num(r$zaocode)),
-			crop_raw = NA_character_,
-			crop = crop_name(r$zaocode, NA_character_),
-			season = season,
-			harvest_ha = ha,
-			yield = yld,
-			intercrop_flag = ifelse(num(r[[if (season == "long rains") "s4aq6" else "s4bq6"]]) == 1, TRUE,
-				ifelse(num(r[[if (season == "long rains") "s4aq6" else "s4bq6"]]) == 2, FALSE, NA)),
-			stringsAsFactors = FALSE
-		)
-	}
-	d4a <- annual(r4a, "long rains", r4a$s4aq1, r4a$s4aq12, r4a$s4aq15, r4a$s4aq8)
-	d4b <- annual(r4b, "short rains", r4b$s4bq1, r4b$s4bq12, r4b$s4bq15, r4b$s4bq8)
-
-	perm <- function(r, name) {
-		data.frame(
-			hhid = r$hhid,
-			plotnum = r$plotnum,
-			crop_code = as.character(num(r$zaocode)),
-			crop_raw = tolower(trimws(name)),
-			crop = crop_name(r$zaocode, name),
-			season = NA_character_,
-			harvest_ha = NA_real_,
-			yield = NA_real_,
-			intercrop_flag = NA,
-			stringsAsFactors = FALSE
-		)
-	}
-	d6a <- perm(r6a, r6a$s6aq1)
-	d6b <- perm(r6b, r6b$s6bq1)
-	# Other permanent crops share a code; the reported name separates the rows.
-	# stopifnot(!anyDuplicated(paste(d6b$hhid, d6b$plotnum, d6b$crop_code, d6b$crop_raw)))
-
-	d4a <- merge(d4a, d2a, by = c("hhid", "plotnum"), all.x = TRUE)
-	d4a <- merge(d4a, d3a, by = c("hhid", "plotnum"), all.x = TRUE)
-	d4b <- merge(d4b, d2b, by = c("hhid", "plotnum"), all.x = TRUE)
-	# Short-rain harvest plots that are absent from the short-rain roster.
-	miss_b <- is.na(d4b$field_size)
-	d4b <- merge(d4b, d2a, by = c("hhid", "plotnum"), all.x = TRUE, suffixes = c("", "_a"))
-	d4b$field_size[miss_b] <- d4b$field_size_a[miss_b]
-	d4b$field_size_a <- NULL
-	d4b <- merge(d4b, d3b, by = c("hhid", "plotnum"), all.x = TRUE)
-
-	d6a <- merge(d6a, d2a, by = c("hhid", "plotnum"), all.x = TRUE)
-	miss_6a <- is.na(d6a$field_size)
-	d6a <- merge(d6a, d2b, by = c("hhid", "plotnum"), all.x = TRUE, suffixes = c("", "_b"))
-	d6a$field_size[miss_6a] <- d6a$field_size_b[miss_6a]
-	d6a$field_size_b <- NULL
-	d6a <- merge(d6a, d3a, by = c("hhid", "plotnum"), all.x = TRUE)
-
-	d6b <- merge(d6b, d2b, by = c("hhid", "plotnum"), all.x = TRUE)
-	miss_6b <- is.na(d6b$field_size)
-	d6b <- merge(d6b, d2a, by = c("hhid", "plotnum"), all.x = TRUE, suffixes = c("", "_a"))
-	d6b$field_size[miss_6b] <- d6b$field_size_a[miss_6b]
-	d6b$field_size_a <- NULL
-	d6b <- merge(d6b, d3b, by = c("hhid", "plotnum"), all.x = TRUE)
-
-	d <- carobiner::bindr(d4a, d4b, d6a, d6b)
-	dh <- data.frame(
-		hhid = rh$hhid,
-		adm1 = unname(region_map[as.character(num(rh$region))]),
-		rural = rh$rural,
-		stringsAsFactors = FALSE
+	# plot size in acres: measured with GPS, or else the farmer's estimate
+	darea <- data.frame(
+		hhid = c(r2$hhid, r2b$hhid),
+		plotnum = c(r2$plotnum, r2b$plotnum),
+		gps = c(r2$area, r2b$area),
+		farmer = c(r2$s2aq4, r2b$s2bq9)
 	)
-	dgeo <- data.frame(
-		hhid = rg$hhid,
-		longitude = num(rg$lon_modified),
-		latitude = num(rg$lat_modified),
-		stringsAsFactors = FALSE
-	)
-	d <- merge(d, dh, by = "hhid", all.x = TRUE)
-	d <- merge(d, dgeo, by = "hhid", all.x = TRUE)
+	darea <- darea[!is.na(darea$plotnum) & darea$plotnum != "", ]
+	i <- which(darea$gps > 0)
+	darea$field_size <- darea$farmer * 0.40468564224
+	darea$field_size[i] <- darea$gps[i] * 0.40468564224
+	darea$field_size[which(darea$field_size == 0)] <- NA
 
-	d$yield_part <- unname(part_map[d$crop])
+	# long rains (a) and short rains (b) have the same questions
+	names(r3b) <- sub("^s3bq", "s3aq", names(r3b))
+	r3a$season <- "long rains"
+	r3b$season <- "short rains"
+	v <- c("hhid", "plotnum", "season", "s3aq7", "s3aq14", "s3aq15", "s3aq16", "s3aq17", "s3aq18", "s3aq22", "s3aq37", "s3aq38", "s3aq43", "s3aq44", "s3aq45", "s3aq49")
+	r3 <- rbind(r3a[, v], r3b[, v])
+	r3 <- r3[!is.na(r3$plotnum) & r3$plotnum != "", ]
+	# codes 8 and 9 are other fertilizers
+	f1 <- pmin(r3$s3aq44, 8)
+	f1[r3$s3aq43 == 1 & is.na(f1)] <- 8
+	dplot <- data.frame(
+		hhid = r3$hhid,
+		plotnum = r3$plotnum,
+		season = r3$season,
+		soil_texture = c("sand", "loam", "clay", NA)[r3$s3aq7],
+		slope_class = c("flat", "flat", "gentle slope", "steep slope")[r3$s3aq14],
+		land_tenure = c("owned", "used free of charge", "rented in", "shared rent", "shared ownership")[r3$s3aq22],
+		irrigated = r3$s3aq15 == 1,
+		irrigation_method = c("flood", "sprinkler", "drip", "manual", "manual", NA, NA)[r3$s3aq16],
+		irrigation_lifting = c("gravity", "manual", "manual pump", "motorized pump", NA)[r3$s3aq17],
+		irrigation_source = c("groundwater", "groundwater", "pond", "river", NA)[r3$s3aq18],
+		OM_used = r3$s3aq37 == 1,
+		OM_kg = ifelse(r3$s3aq37 == 2, 0, r3$s3aq38),
+		fertilizer_used = r3$s3aq43 == 1,
+		fertilizer_type = fert$type[f1],
+		fert_kg = r3$s3aq45,
+		N_kg = r3$s3aq45 * fert$N[f1] / 100,
+		P_kg = r3$s3aq45 * fert$P[f1] / 100,
+		K_kg = r3$s3aq45 * fert$K[f1] / 100,
+		S_kg = r3$s3aq45 * fert$S[f1] / 100,
+		biocide_used = r3$s3aq49 == 1
+	)
+	i <- which(!dplot$fertilizer_used)
+	dplot$fertilizer_type[i] <- "none"
+	dplot$fert_kg[i] <- dplot$N_kg[i] <- dplot$P_kg[i] <- dplot$K_kg[i] <- dplot$S_kg[i] <- 0
+	# the plots are described once: use the soil, slope and tenure of the long rains if they are not given for the short rains
+	i <- match(paste(dplot$hhid, dplot$plotnum), paste(dplot$hhid, dplot$plotnum)[dplot$season == "long rains"])
+	for (v in c("soil_texture", "slope_class", "land_tenure")) {
+		dplot[[v]] <- ifelse(is.na(dplot[[v]]), dplot[[v]][dplot$season == "long rains"][i], dplot[[v]])
+	}
+
+	names(r4b) <- sub("^s4bq", "s4aq", names(r4b))
+	r4a$season <- "long rains"
+	r4b$season <- "short rains"
+	v <- c("hhid", "plotnum", "season", "zaocode", "s4aq1", "s4aq3", "s4aq4", "s4aq6", "s4aq9", "s4aq10", "s4aq11_2", "s4aq12", "s4aq15", "s4aq17", "s4aq18", "s4aq22")
+	r4 <- rbind(r4a[, v], r4b[, v])
+	r4 <- r4[!is.na(r4$zaocode), ]
+	# the reason for a smaller harvested than planted area, and the cause of losses before the harvest
+	less <- c("drought", "weather-related", "fire", "pests", "wild animals", "theft", "disease", "other", "other")[r4$s4aq10]
+	loss <- c("birds", "wild animals", "pests", "disease", "theft", "other")[r4$s4aq18]
+	constraint <- ifelse(is.na(loss) | less == loss, less, paste(less, loss, sep=";"))
+	constraint[is.na(less)] <- loss[is.na(less)]
+	constraint[is.na(constraint) & r4$s4aq9 == 2 & r4$s4aq17 == 2] <- "none"
+	# one share is given as a fraction
+	r4$s4aq4[which(r4$s4aq4 == 0.25)] <- 1
+	# only harvests in March to September are certain to be in the reported year of the long rains (2008); the year of the short rains is not known
+	month <- r4$s4aq11_2
+	month[!(month %in% 3:9 & r4$season == "long rains")] <- NA
+	dannual <- data.frame(
+		hhid = r4$hhid,
+		plotnum = r4$plotnum,
+		season = r4$season,
+		code = r4$zaocode,
+		variety_type = c("local", "improved")[r4$s4aq22],
+		share = ifelse(r4$s4aq3 == 1, 1, c(0.25, 0.5, 0.75)[r4$s4aq4]),
+		intercropped = r4$s4aq6 == 1,
+		harvest_date = ifelse(is.na(month), NA, sprintf("2008-%02d", month)),
+		season_constraint = constraint,
+		harvest_kg = ifelse(r4$s4aq12 == 1, r4$s4aq15, NA)
+	)
+
+	r6a$name <- r6a$s6aq1
+	r6b$name <- r6b$s6bq1
+	names(r6b) <- sub("^s6bq", "s6aq", names(r6b))
+	# fruit crops (a) and other permanent crops (b)
+	v <- c("hhid", "plotnum", "zaocode", "name", "s6aq2", "s6aq5", "s6aq8")
+	r6 <- rbind(r6a[, v], r6b[, v])
+	r6 <- r6[!is.na(r6$zaocode), ]
+	dperm <- data.frame(
+		hhid = r6$hhid,
+		plotnum = r6$plotnum,
+		season = NA_character_,
+		code = r6$zaocode,
+		name = toupper(trimws(r6$name)),
+		intercropped = r6$s6aq5 == 1,
+		plants = r6$s6aq2,
+		harvest_kg = r6$s6aq8
+	)
+	d <- carobiner::bindr(dannual, dperm)
+
+	i <- match(d$code, crops$code)
+	d$crop <- crops$crop[i]
+	d$yield_part <- crops$yield_part[i]
+	i <- match(d$name, crop_names$name)
+	d$crop <- ifelse(is.na(i), d$crop, crop_names$crop[i])
+	d$yield_part <- ifelse(is.na(i), d$yield_part, crop_names$yield_part[i])
+	# the crop is the only one on the plot
+	key <- paste(d$hhid, d$plotnum)
+	alone <- !(key %in% key[duplicated(key)])
+	# crops that are not identified, e.g. 'other', medicinal plants and fence trees
+	i <- !is.na(d$crop)
+	d <- d[i, ]
+	alone <- alone[i]
+
+	# intercrops: the other crops on the plot that were intercropped, in the same season or permanent
+	d$intercrops <- ifelse(d$intercropped, NA, "none")
+	key <- paste(d$hhid, d$plotnum)
+	for (i in split(which(d$intercropped), key[which(d$intercropped)])) {
+		for (j in i) {
+			k <- is.na(d$season[i]) | is.na(d$season[j]) | (d$season[i] == d$season[j])
+			oth <- setdiff(d$crop[i][k], d$crop[j])
+			if (length(oth) > 0) d$intercrops[j] <- paste(sort(oth), collapse=";")
+		}
+	}
+
+	d <- cbind(d, field_size = darea$field_size[match(paste(d$hhid, d$plotnum), paste(darea$hhid, darea$plotnum))])
+	# the inputs for the permanent crops are those of the long rains, or else of the short rains
+	key <- paste(dplot$hhid, dplot$plotnum, dplot$season)
+	i <- match(paste(d$hhid, d$plotnum, ifelse(is.na(d$season), "long rains", d$season)), key)
+	j <- is.na(i) & is.na(d$season)
+	i[j] <- match(paste(d$hhid, d$plotnum, "short rains"), key)[j]
+	d <- cbind(d, dplot[i, !(names(dplot) %in% c("hhid", "plotnum", "season"))])
+
+	# The area with a permanent crop is not asked. It is the whole plot if the crop is not intercropped and the only crop on the plot.
+	# Less than 20 plants per ha are considered scattered trees.
+	d$share[which(is.na(d$season) & alone & !d$intercropped & (d$plants / d$field_size) >= 20)] <- 1
+	crop_area <- d$field_size * d$share
+	d$yield <- d$harvest_kg / crop_area
+	d$plant_density <- ifelse(is.na(d$season), d$plants / crop_area, NA)
+	# inputs are for the whole plot
 	d$fertilizer_amount <- d$fert_kg / d$field_size
 	d$N_fertilizer <- d$N_kg / d$field_size
 	d$P_fertilizer <- d$P_kg / d$field_size
+	d$K_fertilizer <- d$K_kg / d$field_size
 	d$S_fertilizer <- d$S_kg / d$field_size
-	d$K_fertilizer <- ifelse(!is.na(d$fertilizer_type) & d$fertilizer_type %in% c("none", "urea", "DAP", "TSP", "CAN", "DAS"), 0, NA)
 	d$OM_amount <- d$OM_kg / d$field_size
+
+	# harvests of 0 kg
+	d$yield[which(d$yield == 0)] <- NA
+	# no values per ha for areas smaller than 0.005 ha (50 m2)
+	i <- which(crop_area < 0.005 | d$field_size < 0.005)
+	d$yield[i] <- d$plant_density[i] <- NA
+	i <- which(d$field_size < 0.005)
+	d$fertilizer_amount[i] <- d$N_fertilizer[i] <- d$P_fertilizer[i] <- d$K_fertilizer[i] <- d$S_fertilizer[i] <- d$OM_amount[i] <- NA
+	# clear errors
+	i <- which(d$yield > 10000 & d$yield_part %in% c("grain", "seed", "leaves", "bolls", "flowers") & d$crop != "cabbage")
+	d$yield[i] <- NA
+	i <- which(d$yield > 100000)
+	d$yield[i] <- NA
+	i <- which(d$fertilizer_amount > 1000)
+	d$fertilizer_amount[i] <- d$N_fertilizer[i] <- d$P_fertilizer[i] <- d$K_fertilizer[i] <- d$S_fertilizer[i] <- NA
+	i <- which(d$OM_amount > 100000)
+	d$OM_amount[i] <- NA
+	i <- which(d$plant_density > 100000)
+	d$plant_density[i] <- NA
+
+	# region codes
+	regions <- c("Dodoma", "Arusha", "Kilimanjaro", "Tanga", "Morogoro", "Pwani", "Dar es Salaam", "Lindi", "Mtwara", "Ruvuma", "Iringa", "Mbeya", "Singida", "Tabora", "Rukwa", "Kigoma", "Shinyanga", "Kagera", "Mwanza", "Mara", "Manyara", "Kaskazini Unguja", "Kusini Unguja", "Mjini Magharibi", "Kaskazini Pemba", "Kusini Pemba")
+	# The coordinates are averages by cluster. Households without coordinates get those of the other households in the cluster.
+	i <- match(rh$hhid, rg$hhid)
+	j <- which(is.na(i))
+	i[j] <- match(rh$clusterid[j], rh$clusterid[match(rg$hhid, rh$hhid)])
+	dhh <- data.frame(
+		hhid = rh$hhid,
+		interview_date = ifelse(is.na(rh$sa2q18m), rh$sa2q18y, sprintf("%d-%02d", rh$sa2q18y, rh$sa2q18m)),
+		adm1 = regions[match(rh$region, c(1:21, 51:55))],
+		longitude = rg$lon_modified[i],
+		latitude = rg$lat_modified[i],
+		elevation = rg$soil01[i],
+		geo_from_source = TRUE,
+		geo_uncertainty = ifelse(rh$rural == "Urban", 2000, 10000)
+	)
+	d <- merge(d, dhh, by="hhid", all.x=TRUE)
+
 	d$country <- "Tanzania"
-	d$geo_from_source <- !is.na(d$longitude) & !is.na(d$latitude)
-	d$geo_uncertainty <- NA_real_
-	d$geo_uncertainty[d$geo_from_source & d$rural == "Urban"] <- 2000
-	d$geo_uncertainty[d$geo_from_source & d$rural == "Rural"] <- 10000
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d$yield_isfresh <- NA
-	d$plot_id <- paste(d$hhid, d$plotnum, sep = "_")
-	d$field_id <- d$plot_id
-	d$intercropped <- d$intercrop_flag
-	# Crop names checked against regional references.
-	# https://www.larousse.fr/dictionnaires/francais/tamarin/76520
-	# https://www.unisg.it/assets/Sustainable-food-systems-through-diversification-indigenous-vegetables-SASS-III-report-ECDPM-2021-1.pdf
-	crop_translation <- c(
-		"date palm" = "date",
-		"fiwi" = "lablab",
-		"tamarin" = "tamarind"
-	)
-	translated_crop <- match(d$crop, names(crop_translation))
-	d$crop[!is.na(translated_crop)] <- unname(crop_translation[translated_crop[!is.na(translated_crop)]])
-	d$intercrops <- NA_character_
-	key <- paste(d$hhid, d$plotnum, d$season, sep = "_")
-	key[is.na(d$season)] <- paste(d$hhid[is.na(d$season)], d$plotnum[is.na(d$season)], "permanent", sep = "_")
-	for (i in split(seq_along(key), key)) {
-		crops <- unique(d$crop[i])
-		crops <- crops[!is.na(crops)]
-		if (length(crops) > 1) {
-			d$intercropped[i] <- TRUE
-			for (j in i) d$intercrops[j] <- paste(setdiff(crops, d$crop[j]), collapse = "; ")
-		} else if (all(is.na(d$intercropped[i]))) {
-			d$intercropped[i] <- FALSE
-		}
-	}
-	d$trial_id <- paste(d$hhid, d$plotnum, ifelse(is.na(d$season), "permanent", d$season), d$crop_code, d$crop, sep = "_")
-	# stopifnot(!anyDuplicated(d$trial_id))
-
-	d$harvest_area <- d$harvest_ha
-
-	d[c("N_kg", "OM_kg", "P_kg", "S_kg", "crop_code", "crop_raw", "fert_kg", "harvest_ha", "intercrop_flag", "plotnum", "rural")] <- NULL
+	d$trial_id <- "1"
+	d$survey_year <- 2008L
+	d$crop_cut <- FALSE
+	d$field_id <- as.character(d$plotnum)
+	d$plot_id <- paste(d$hhid, d$plotnum, sep="_")
+	d <- d[, !(names(d) %in% c("plotnum", "code", "name", "share", "harvest_kg", "plants", "OM_kg", "fert_kg", "N_kg", "P_kg", "K_kg", "S_kg"))]
+	# e.g. several tree species that are all 'timber'
+	i <- duplicated(d) & is.na(d$yield)
+	d <- d[!i, ]
 
 	carobiner::write_files(path, meta, d, notes = notes, issues = issues)
 }

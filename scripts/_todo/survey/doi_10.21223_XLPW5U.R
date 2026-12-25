@@ -9,24 +9,21 @@ Dataset for: Farmer agroecological knowledge - CA3561
 This dataset included information on 83 farmers' agroecological knowledge in  Phu Tho Phu Yen and Tay Ninh (CA3561).
 "
 
-issues <- "
-	The dataset geographic coverage does not name a country, and the tables do not either.
-	No latitude or longitude.
-	Cassava area questions do not state a unit.
-	missing variables: country, latitude, longitude
-	unknown variables: npk_basal_kg_ha_, npk_second_kg_ha_, urea_second_kg_ha_, cassava_harvest_t_
-	out of bounds: P_fertilizer (0, 750)
+	issues <- "
+	The harvest is for 'the previous season', and only months are given. Years were derived from the interview date.
+	The questions on fertilizer ask for kg of N and P per ha, but the amounts (up to 750 of 'P') are those of products.
+	The grade of the NPK fertilizer is not given.
+	Intercrop code 5 (1 record) is not explained in the dictionary.
 "
 
-notes <- "
-	Farmer agroecological-knowledge survey. The dictionary codes province as 1 Phu Tho, 2 Phu Yen, and 3 Tay Ninh, and sex as 1 male and 2 female.
-	Q26FERTILIZERN is kg of N per hectare. Q26FERTILIZERP is kg of P per hectare. NPK and urea questions are kg of product per hectare, not elemental K.
-	Q27TOTALHARVEST is tonnes of cassava in the previous season, not tonnes per hectare. The dictionary missing code for that question is 99.
-	The crop named in those questions is cassava.
-	Not processed: Area, pest, gender-role, and training questions.
-	Not processed: Q26 product rates other than the N, P, NPK, and urea items named above are not in the file.
-	Not processed: 02_CA3561 dictionary: the definitions used above.
-	Not processed: 02_CA3561_datadictionary_of_farmer_agroecological_knowledge.xlsx: documentation or a codebook, not an observation table.
+	notes <- "
+	One record for each farmer, for all cassava. If two varieties were grown, only the total harvest is known.
+	Yield is the harvest of the previous season divided by the sum of the areas of the first and second variety.
+	The crop is assumed to be in the field for 5 to 16 months to get the years from the months.
+	If there are two planting and harvest periods only the first is used (13 farmers).
+	N, P and K are NA because the grade of the fertilizer is not known.
+	Pests and diseases are those that the farmer has seen in cassava (mealybug, red mites and witches broom).
+	NOT PROCESSED: sales and buyers, knowledge of pests, natural enemies, training, gender roles, research priorities.
 "
 
 	uri <- "doi:10.21223/XLPW5U"
@@ -39,62 +36,85 @@ notes <- "
 		project = NA,
 		design = NA,
 		data_type = "survey",
+		treatment_vars = "none",
+		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 40
+		carob_LLM = "Gemini 4 Neon;Claude Opus 5.6",
+		carob_completion = 75
 	)
 
 	f <- ff[basename(ff) == "01_CA3561_database_of_farmer_agroecological_knowledge.xlsx"]
-	r <- carobiner::read.excel(f, na=c("", "NA"))
-	num <- function(x) {
-		x <- trimws(as.character(x))
-		out <- rep(NA_real_, length(x))
-		ok <- !is.na(x) & grepl("^-?[0-9]+(\\.[0-9]+)?$", x)
-		out[ok] <- as.numeric(x[ok])
-		out
-	}
-	prov <- c("1" = "Phu Tho", "2" = "Phu Yen", "3" = "Tay Ninh")
-	sex <- c("1" = "male", "2" = "female")
-	fecha <- r$DATE
-	if (inherits(fecha, "Date") || inherits(fecha, "POSIXt")) {
-		fecha <- format(fecha, "%Y-%m-%d")
-	} else {
-		fecha <- trimws(as.character(fecha))
-	}
-	harvest <- num(r$Q27TOTALHARVEST)
-	harvest[harvest == 99] <- NA_real_
-	p_fert <- num(r$Q26FERTILIZERP)
+	r <- carobiner::read.excel(f)
+
+	varieties <- c("KM94", "KM419", "KM140", "La Tre", "KM98-5", "Du", "Mat Nguoc")
+	area <- (r$Q211CASSAREA1 + r$Q211CASSAREA2) / 10000
+	npk <- r$Q26FERTILIZERNPK1 + r$Q26FERTILIZERNPK2
+
+	## for the crop harvested most recently, before the month of the interview
+	interview <- as.Date(r$DATE)
+	months <- (r$Q22HARVESTMONTH1 - r$Q22PLANTMONTH1) %% 12
+	months <- ifelse(months < 5, months + 12, months)
+	harvest_year <- 2014 - (r$Q22HARVESTMONTH1 >= as.integer(format(interview, "%m")))
+	h <- harvest_year * 12 + r$Q22HARVESTMONTH1 - 1
+	p <- h - months
 
 	d <- data.frame(
-		trial_id = "CA3561_agroecology",
-		hhid = trimws(as.character(r$NUM)),
+		hhid = as.character(r$NUM),
 		country = "Vietnam",
-		adm1 = unname(prov[as.character(r$PROVINCE)]),
-		adm2 = trimws(as.character(r$DISTRICT)),
-		adm3 = trimws(as.character(r$COMMUNE)),
-		location = trimws(as.character(r$VILLAGE)),
-		date = fecha,
+		adm1 = c("Phu Tho", "Phu Yen", "Tay Ninh")[r$PROVINCE],
+		adm2 = r$DISTRICT,
+		adm3 = r$COMMUNE,
+		location = r$VILLAGE,
+		interview_date = as.character(interview),
+		planting_date = sprintf("%d-%02d", as.integer(p %/% 12), as.integer(p %% 12 + 1)),
+		harvest_date = sprintf("%d-%02d", as.integer(h %/% 12), as.integer(h %% 12 + 1)),
 		crop = "cassava",
-		sex = unname(sex[as.character(r$SEX)]),
-		age = num(r$AGE),
-		hh_size = num(r$HHSIZE),
-		N_fertilizer = num(r$Q26FERTILIZERN),
-		P_fertilizer = p_fert,
-		npk_basal_kg_ha_ = num(r$Q26FERTILIZERNPK1),
-		npk_second_kg_ha_ = num(r$Q26FERTILIZERNPK2),
-		urea_second_kg_ha_ = num(r$Q26FERTILIZERUREA2),
-		cassava_harvest_t_ = harvest,
+		variety = ifelse(r$Q21CASSVARIETIES2 > 0, paste(varieties[r$Q21CASSVARIETIES1], c("", varieties)[r$Q21CASSVARIETIES2 + 1], sep=";"),
+			varieties[r$Q21CASSVARIETIES1]),
+		cropland_used = area,
+		yield = 1000 * ifelse(r$Q27TOTALHARVEST == 99, NA, r$Q27TOTALHARVEST) / area,
+		yield_part = "roots",
+		yield_isfresh = TRUE,
+		yield_moisture = as.numeric(NA),
+		intercropped = r$Q23METHINTER == 1,
+		intercrops = c("none", "tea", "acacia", NA, "sesame", NA)[r$Q23PLANTINTER + 1],
+		crop_rotation = c("none", "rice;cassava", "sugarcane;cassava", "cucumber;cassava")[r$Q23PLANTROTATION + 1],
+		stake_orientation = ifelse(r$Q23METHVERTICAL == 1, "vertical", ifelse(r$Q23METHHORIZ == 1, "horizontal", ifelse(r$Q23METHINCL == 1, "inclined", NA))),
+		seed_source = c("own", "cassava factory", "trader", "neighbor", "own;other farmers")[r$Q24SOURCEPM],
+		fertilizer_used = (npk + r$Q26FERTILIZERN + r$Q26FERTILIZERP + r$Q26FERTILIZERUREA2) > 0,
+		fertilizer_type = paste0(ifelse(npk > 0, "NPK;", ""), ifelse(r$Q26FERTILIZERUREA2 > 0, "urea;", ""),
+			ifelse((r$Q26FERTILIZERN + r$Q26FERTILIZERP) > 0, "unknown;", "")),
+		fertilizer_amount = npk + r$Q26FERTILIZERN + r$Q26FERTILIZERP + r$Q26FERTILIZERUREA2,
+		N_fertilizer = as.numeric(NA),
+		P_fertilizer = as.numeric(NA),
+		K_fertilizer = as.numeric(NA),
+		biocide_used = r$Q35Pesticide1 == 1,
+		biocide_cost = ifelse(r$Q35PESTICIDE == 99, NA, r$Q35PESTICIDE) / area,
+		currency = "VND",
+		irrigated = r$Q41CASSINFO2 != 4,
+		irrigation_source = c("other", "groundwater", "groundwater", "none", "surface water", "reservoir")[r$Q41CASSINFO2],
+		land_tenure = c("own", "rented")[r$Q41CASSINFO1],
+		farmland = r$Q41Totalarea / 10000,
+		pest_species = ifelse(r$Q32CMBPHOTO == 1 & r$Q32CRM == 1, "mealybug;spider mite", ifelse(r$Q32CMBPHOTO == 1, "mealybug", ifelse(r$Q32CRM == 1, "spider mite", NA))),
+		sex = c("male", "female")[r$SEX],
+		age = r$AGE,
+		education = c("none", "primary", "secondary", "high school", "college", "university")[r$EDU],
+		hh_size = r$HHSIZE,
 		on_farm = TRUE,
-		is_survey = TRUE,
-		geo_from_source = FALSE
+		is_survey = TRUE
 	)
-	geo <- data.frame(
-		adm1 = c("Phu Tho", "Phu Yen", "Tay Ninh"),
-		latitude = c(21.300, 13.100, 11.350),
-		longitude = c(105.230, 109.100, 106.100)
-	)
-	d <- merge(d, geo, by = "adm1", all.x = TRUE)
+	d$fertilizer_type <- sub(";$", "", d$fertilizer_type)
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	geo <- data.frame(
+		adm2 = c("Thanh Son", "Dong Xuan", "Tay Ninh", "Duong Minh Chau"),
+		latitude = c(21.21, 13.38, 11.31, 11.38),
+		longitude = c(105.18, 109.00, 106.10, 106.22)
+	)
+	d <- merge(d, geo, by="adm2", all.x=TRUE)
+	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 20000
+	d$geo_source <- "LLM memory"
+
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

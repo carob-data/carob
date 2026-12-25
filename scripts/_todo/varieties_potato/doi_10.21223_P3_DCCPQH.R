@@ -2,11 +2,11 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# plant_id_: individual plant identifier within block (1-10).
-# leaf_area_: canopy leaf area per plant from drone imagery (m2).
-# photosynthesis_: net photosynthesis rate A (umol CO2 m-2 s-1, LI-6400XT).
-# stomatal_conductance_: light-saturated maximum stomatal conductance gs_max (mol H2O m-2 s-1, LI-6400XT).
-# PRI_: photochemical reflectance index.
+# photosynthesis: net photosynthesis rate of a leaflet (umol CO2 m-2 s-1, LI-6400XT).
+# stomatal_conductance: light-saturated maximum stomatal conductance of a leaflet (mol H2O m-2 s-1, LI-6400XT).
+# PRI: photochemical reflectance index.
+# leaf_D13C: leaf carbon-13 isotopic discrimination (per mil).
+# tuber_D13C: tuber carbon-13 isotopic discrimination (per mil).
 
 carob_script <- function(path) {
 
@@ -17,19 +17,21 @@ Field experiment to assess physiological performance of 24 different genotypes, 
 "
 
 issues <- "
-	No area-basis yield (kg/ha), fertilizer, irrigation, or exact calendar planting/harvest dates.
-	Sheet D13 has incremented INSTN codes (e.g. CIP704501, CIP704502, CIP704503 for CODE 39) so only 59/360 rows match YIELD; omitted from long rather than force-joining.
-	get_data warns that Images_v2.rar fails extraction (archive entry marked as directory).
+	The paper gives fertilizer as 180-100-160 kg/ha; assumed to be N-P2O5-K2O.
+	Yield is per plant and is variable (0.04 to 16.9 t/ha); average by variety before use.
 "
 
 notes <- "
-	FTW and DTW are per-plant tuber weights (g) mapped to fw_tubers and dw_tubers; no spacing/plot area is given to convert to kg/ha.
-	DM is recorded as a proportion (0.16-0.294, matching DTW/FTW) and converted to yield_moisture (%).
-	Repeated in-season ecophysiology and drone remote sensing sheets (CC: canopy cover 0-1 -> ground_cover % and leaf area m2/plant; NDVI; A & gs_max: net photosynthesis and max stomatal conductance; PRI) are merged into long by (record_id, DAP) with 100% key match.
-	Not processed: Minicore_2017_v2.xlsx sheet D13 (carbon isotope discrimination, mismatched INSTN codes) and NDVI standard error (SE).
-	Not processed: Image_description_v2.xlsx: drone flight/image metadata.
-	Not processed: MINICORE 2017 DATA SET.xls (v1), MINICORE 2017 NOTES.pdf, Data_dictionary.xls, Data_dictionary_v2.xlsx.
-	Not processed: Images/Minicore_NIRRG_*.tif (14 multispectral drone images) and Images_v2.rar.
+	Each record is one plant; plot_id has the block, minicore code and plant number. Yield is computed from the fresh tuber weight per plant and the area per plant of 2.7 m2 (1.5 x 1.8 m).
+	Planting date, spacing, fertilizer, irrigation and soil data are from the paper (Silva-Diaz et al., 2020); harvest was 121 or 141 days after planting.
+	Ground cover is computed from the canopy area per plant in the drone images (LA) and the area per plant. The variable CC in the data is relative to an area of 0.78 m2.
+	Canopy data are not used for the 38 plants for which the source has no canopy cover, and NDVI is not used where no canopy was seen.
+	In sheet D13 some accession numbers are wrong (increasing numbers); the minicore code was used to identify the varieties.
+
+	NOT PROCESSED
+	Minicore_2017_v2.xlsx: DTW (dry weight; this is FTW x DM), D13C (isotopic composition, from which the discrimination was computed), SE (standard error of the NDVI in an image).
+	MINICORE 2017 DATA SET.xls: older version of the data.
+	Image_description_v2.xlsx, Images_v2.rar, Images/Minicore_NIRRG_*.tif: drone images and their description.
 "
 
 	uri <- "doi:10.21223/P3/DCCPQH"
@@ -38,92 +40,125 @@ notes <- "
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=0,
 		data_organization = "CIP",
-		publication = NA,
+		# not in the metadata; the paper cites this dataset
+		publication = "doi:10.3390/plants9060787",
 		project = NA,
-		design = "augmented",
+		design = "augmented block design with four blocks and four checks",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "fw_tubers;dw_tubers;yield_moisture;ground_cover;NDVI;photosynthesis_;stomatal_conductance_;PRI_",
+		response_vars = "yield;yield_moisture;ground_cover;NDVI;photosynthesis;stomatal_conductance;PRI;leaf_D13C;tuber_D13C",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 100
 	)
 
 	f <- ff[basename(ff) == "Minicore_2017_v2.xlsx"]
-	r <- carobiner::read.excel(f, sheet="YIELD")
-	num <- function(x) {
-		y <- trimws(as.character(x))
-		y[y %in% c("", "NA", ".")] <- NA_character_
-		as.numeric(y)
-	}
+
+	# tuber weight per plant
+	r1 <- carobiner::read.excel(f, sheet="YIELD", na=c("", "NA"))
+	# canopy area
+	r2 <- carobiner::read.excel(f, sheet="CC", na=c("", "NA"))
+	r3 <- carobiner::read.excel(f, sheet="NDVI", na=c("", "NA"))
+	# photosynthesis and stomatal conductance
+	r4 <- carobiner::read.excel(f, sheet="A & gs_max", na=c("", "NA"))
+	r5 <- carobiner::read.excel(f, sheet="PRI", na=c("", "NA"))
+	# isotopic discrimination in leaves and tubers
+	r6 <- carobiner::read.excel(f, sheet="D13", na=c("", "NA"))
+
+	# Methods: 1.5 m between plants, 1.8 m between rows
+	plant_area <- 1.5 * 1.8
+
 	d <- data.frame(
-		crop = "potato",
-		variety_code = trimws(as.character(r$INSTN)),
-		variety = trimws(as.character(r$CODE)),
-		block_id = trimws(as.character(r$BLOCK)),
-		plant_id_ = trimws(as.character(r$PLANT)),
-		harvest_days = as.integer(round(num(r$DAP))),
-		fw_tubers = num(r$FTW),
-		dw_tubers = num(r$DTW),
-		yield_moisture = 100 - num(r$DM) * 100,
-		planting_date = "2017-07",
-		harvest_date = "2017-11",
-		country = "Peru",
-		adm1 = "Lima",
-		location = "La Molina",
-		latitude = -12.076289,
-		longitude = -76.948417,
-		geo_from_source = TRUE,
-		trial_id = "Minicore_2017",
-		on_farm = FALSE,
-		is_survey = FALSE
+		variety = r1$INSTN,
+		variety_code = r1$CODE,
+		block_id = as.character(r1$BLOCK),
+		plot_id = paste(r1$BLOCK, r1$CODE, r1$PLANT, sep="_"),
+		harvest_days = r1$DAP,
+		# g/plant to kg/ha
+		yield = r1$FTW / 1000 * 10000 / plant_area,
+		yield_moisture = 100 - r1$DM * 100
 	)
-	d$variety[is.na(d$variety) | !nzchar(d$variety)] <- d$variety_code[is.na(d$variety) | !nzchar(d$variety)]
+
+	checks <- data.frame(
+		variety_code = c("A", "B", "C", "D"),
+		variety_alt = c("Perricholi", "Canchan", "Serranita", "Yungay"),
+		variety_traits = "check"
+	)
+	d <- merge(d, checks, by="variety_code", all.x=TRUE)
+
 	d$treatment <- d$variety
-	d$plot_id <- paste(d$block_id, d$variety_code, d$plant_id_, sep="_")
-	d$record_id <- seq_len(nrow(d))
+	d$crop <- "potato"
+	d$yield_part <- "tubers"
+	d$country <- "Peru"
+	d$adm1 <- "Lima Province"
+	d$adm2 <- "Lima"
+	d$adm3 <- "La Molina"
+	d$location <- "La Molina"
+	d$latitude <- -12.076289
+	d$longitude <- -76.948417
+	d$elevation <- 244
+	d$geo_from_source <- TRUE
+	d$trial_id <- "Minicore_2017"
+	d$on_farm <- FALSE
+	d$is_survey <- FALSE
 
-	# Integrate repeated in-season remote sensing and ecophysiology sheets into long
-	key_map <- d[, c("plot_id", "record_id")]
-	mk_long <- function(sheet) {
-		x <- carobiner::read.excel(f, sheet=sheet, na=c("", "NA", "."))
-		x$plot_id <- paste(trimws(as.character(x$BLOCK)), trimws(as.character(x$INSTN)), trimws(as.character(x$PLANT)), sep="_")
-		x$DAP <- as.integer(round(num(x$DAP)))
-		merge(x, key_map, by="plot_id", all.x=FALSE)
-	}
-	rcc <- mk_long("CC")
-	lcc <- data.frame(
-		record_id = rcc$record_id,
-		DAP = rcc$DAP,
-		leaf_area_ = num(rcc$LA),
-		ground_cover = num(rcc$CC) * 100
-	)
-	rndvi <- mk_long("NDVI")
-	lndvi <- data.frame(
-		record_id = rndvi$record_id,
-		DAP = rndvi$DAP,
-		NDVI = num(rndvi$NDVI)
-	)
-	ra <- mk_long("A & gs_max")
-	la <- data.frame(
-		record_id = ra$record_id,
-		DAP = ra$DAP,
-		photosynthesis_ = num(ra$A),
-		stomatal_conductance_ = num(ra$gs_max)
-	)
-	rpri <- mk_long("PRI")
-	lpri <- data.frame(
-		record_id = rpri$record_id,
-		DAP = rpri$DAP,
-		PRI_ = num(rpri$PRI)
-	)
-	dlong <- merge(lcc, lndvi, by=c("record_id", "DAP"), all=TRUE)
-	dlong <- merge(dlong, la, by=c("record_id", "DAP"), all=TRUE)
-	dlong <- merge(dlong, lpri, by=c("record_id", "DAP"), all=TRUE)
-	mcols <- c("leaf_area_", "ground_cover", "NDVI", "photosynthesis_", "stomatal_conductance_", "PRI_")
-	dlong <- dlong[rowSums(!is.na(dlong[, mcols])) > 0, ]
-	rownames(dlong) <- NULL
+	# from the paper (Methods)
+	d$planting_date <- "2017-07-05"
+	d$harvest_date <- as.character(as.Date("2017-07-05") + d$harvest_days)
+	d$row_spacing <- 180
+	d$plant_spacing <- 150
+	d$seed_density <- 10000 / plant_area
+	d$N_fertilizer <- 180
+	d$N_splits <- 2L
+	d$P_fertilizer <- 100 / 2.29
+	d$K_fertilizer <- 160 / 1.2051
+	d$irrigated <- TRUE
+	d$irrigation_method <- "furrow"
+	d$irrigation_interval <- 9
+	d$irrigation_amount <- 497
+	d$soil_texture <- "sandy loam"
+	d$soil_pH <- 7.6
+	d$soil_SOM <- 1.35
+	d$soil_P <- 38.3
+	d$soil_K <- 187.7
 
-	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
+	d2 <- data.frame(
+		plot_id = paste(r2$BLOCK, r2$CODE, r2$PLANT, sep="_"),
+		DAP = as.integer(r2$DAP),
+		ground_cover = ifelse(is.na(r2$CC), NA, 100 * r2$LA / plant_area)
+	)
+	d3 <- data.frame(
+		plot_id = paste(r3$BLOCK, r3$CODE, r3$PLANT, sep="_"),
+		DAP = as.integer(r3$DAP),
+		NDVI = r3$NDVI
+	)
+	d4 <- data.frame(
+		plot_id = paste(r4$BLOCK, r4$CODE, r4$PLANT, sep="_"),
+		DAP = as.integer(r4$DAP),
+		photosynthesis = r4$A,
+		stomatal_conductance = r4$gs_max
+	)
+	d5 <- data.frame(
+		plot_id = paste(r5$BLOCK, r5$CODE, r5$PLANT, sep="_"),
+		DAP = as.integer(r5$DAP),
+		PRI = r5$PRI
+	)
+	d6 <- data.frame(
+		plot_id = paste(r6$BLOCK, r6$CODE, r6$PLANT, sep="_"),
+		DAP = as.integer(r6$DAP),
+		leaf_D13C = ifelse(r6$TM == "leaf", r6$D13, NA),
+		tuber_D13C = ifelse(r6$TM == "tuber", r6$D13, NA)
+	)
+	# seven samples are missing and have no plant number
+	d6 <- d6[!is.na(r6$D13), ]
+
+	d23 <- merge(d2, d3, by=c("plot_id", "DAP"), all=TRUE)
+	d23$NDVI[is.na(d23$ground_cover) | (d23$ground_cover == 0)] <- NA
+	dlong <- merge(d23, d4, by=c("plot_id", "DAP"), all=TRUE)
+	dlong <- merge(dlong, d5, by=c("plot_id", "DAP"), all=TRUE)
+	dlong <- merge(dlong, d6, by=c("plot_id", "DAP"), all=TRUE)
+	dlong <- dlong[rowSums(!is.na(dlong[, -c(1:2)])) > 0, ]
+
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

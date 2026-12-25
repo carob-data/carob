@@ -22,6 +22,8 @@ issues <- "
 	Negative seed amounts (11 records) and seed rates of cereals, pulses and oilseeds above 1,000 kg/ha (51 records) were set to NA. No seed rate is given for other crops, because it is not clear if the amount refers to seed, seedlings, cuttings or tubers.
 	There are 25 records for a crop that is listed twice on the same field (with a different crop id); they were kept.
 	Planting dates were reported in the Ethiopian calendar (month and year). They were changed to the Gregorian calendar with the month names used in the questionnaire (e.g. month 10 of 2010 is June 2018). The original script used the Ethiopian year (2010) as the Gregorian year. The dates of the crop cuts (Ethiopian day and month of 2011) were also changed to Gregorian dates; the original script used the Ethiopian month number as the Gregorian month. Planting dates in 2019 (after the interview; 89 records) were set to NA.
+	Most coffee was 'picked'. This is taken to be cherries, with yield_part 'fruit'. It is 'seed' for shelled coffee, and NA if the condition is not known.
+	Only the month in which the farmer-reported harvest ended is known. The harvest date is NA if that was April to August (17 records), because 2019 would be after the interview and 2018 is not plausible for most of these crops. One crop cut has a date before planting, and that harvest date was also set to NA.
 	The coordinates are those of the household, which were displaced by the data providers to protect privacy.
 "
 
@@ -245,7 +247,9 @@ notes <- "
 	stress_ph <- constraint(s9ph$s9q14)
 	stress_ph[s9ph$s9q13 == "2. NO"] <- "none"
 	hm <- as.integer(gsub("\\..*", "", s9ph$s9q08b))
-	hyear <- ifelse(hm < 5 | hm == 13, 2018, 2019)
+	# April to August are after the interview (January to March 2019)
+	hm[hm %in% 8:12] <- NA
+	hyear <- ifelse(hm %in% 5:7, 2019, 2018)
 	hdate <- paste0(hyear, "-", formatC(c(9:12, 1:9)[hm], width = 2, flag = "0"))
 	hdate[is.na(hm)] <- NA
 	dph <- data.frame(
@@ -274,7 +278,8 @@ notes <- "
 		if (length(oth) > 0) d$intercrops[i] <- paste(sort(oth), collapse = ";")
 	}
 
-	d$field_id <- paste(d$parcel_id, d$field, sep = "-")
+	# number of the holder in the household, parcel, field
+	d$field_id <- paste(substring(d$holder_id, nchar(d$holder_id) - 1), d$parcel_id, d$field, sep = "-")
 	d$field_size <- d$field_ha * d$crop_fraction
 	d$field_size[which(d$field_size == 0)] <- NA
 	# no values per ha for very small areas
@@ -285,14 +290,17 @@ notes <- "
 
 	d$yield_part <- "none"
 	d$yield_part[d$crop %in% c("maize", "wheat", "barley", "teff", "sorghum", "millet", "oats", "rice", "cereal")] <- "grain"
-	d$yield_part[d$crop %in% c("chickpea", "pea", "white lupin", "groundnut", "green bean", "faba bean", "lentil", "flax", "mung bean", "noug", "rapeseed", "kidney bean", "soybean", "sesame", "sunflower", "coffee", "cotton", "pulse", "oilseed", "fenugreek", "vetch", "grass pea")] <- "seed"
+	d$yield_part[d$crop %in% c("chickpea", "pea", "white lupin", "groundnut", "green bean", "faba bean", "lentil", "flax", "mung bean", "noug", "rapeseed", "kidney bean", "soybean", "sesame", "sunflower", "cotton", "pulse", "oilseed", "fenugreek", "vetch", "grass pea")] <- "seed"
 	d$yield_part[d$crop %in% c("potato", "yam")] <- "tubers"
 	d$yield_part[d$crop %in% c("beetroot", "carrot", "sweetpotato", "cassava", "taro", "root")] <- "roots"
 	d$yield_part[d$crop %in% c("onion", "garlic", "shallot")] <- "bulbs"
 	d$yield_part[d$crop %in% c("cabbage", "kale", "lettuce", "spinach", "swiss chard", "khat", "vegetable", "pasture")] <- "leaves"
 	d$yield_part[d$crop %in% c("apple", "avocado", "banana", "chili pepper", "bell pepper", "pineapple", "pumpkin", "tomato", "lemon", "mandarin", "mango", "orange", "papaya", "guava", "peach", "soursop", "white sapote", "erect prickly pear", "fruit")] <- "fruit"
 	d$yield_part[d$crop %in% c("sugarcane", "enset")] <- "stems"
-	annual <- d$yield_part %in% c("grain", "seed") & !(d$crop %in% c("coffee"))
+	# coffee can be picked (cherries) or shelled (beans)
+	i <- which(d$crop == "coffee")
+	d$yield_part[i] <- c("fruit", "seed")[match(d$state[i], c("1. PICKED (eg. COFFEE)", "4. SHELLED/THRESHED"))]
+	annual <- d$yield_part %in% c("grain", "seed") & d$crop != "coffee"
 
 	# farmer-reported yield
 	d$harv_kg[which(d$harv_kg <= 0)] <- NA
@@ -307,6 +315,8 @@ notes <- "
 	d$yield <- ifelse(d$crop_cut, d$cut_dry, yfarmer)
 	d$yield_farmer <- ifelse(d$crop_cut, yfarmer, NA)
 	d$harvest_date <- ifelse(d$crop_cut, d$cut_date, d$ph_date)
+	# before planting
+	d$harvest_date[which(substr(d$harvest_date, 1, 7) < d$planting_date)] <- NA
 	d$yield_isfresh <- TRUE
 
 	# other crops: seedlings, cuttings or tubers, the unit is not clear

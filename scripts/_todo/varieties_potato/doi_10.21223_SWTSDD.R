@@ -23,28 +23,26 @@ Evaluation of potato yield in advance potato clones of the Intermediate LTLB pop
 "
 
 issues <- "
-	In Oxapampa, Crop_management shifts LB1-LB6 dates by one week (repeating 14/12/2016) and stores LB4 as Excel serial 42711, causing the workbook AUDPC to apply interval weights of (+7, +7, -141, +155, 0) days and produce rAUDPC up to 2.25; AUDPC (fraction-days) and rAUDPC are recomputed from LB1-LB6 using the actual weekly dates (2016-11-09 to 2016-12-14) recorded in Fieldbook-Select Cones Int-Popu.
-	Oxapampa planting date is 2016-09-23 in Minimal and Crop_management, but the Fieldbook-Select Cones Int-Popu header notes \"Fs.3/10/2016\"; 2016-09-23 is used.
-	Oxapampa has no yield or emergence data (late blight evaluation only), and Installation reports 6 plants/plot in 2.7 m2 whereas Fieldbook records NTP = 3 or 5.
-	In Santa Rita de Siguas, 5 plots have NPE or NPH greater than recorded NTP (e.g. NTP = 5, NPE = 8), and 15 planted plots had NTP < 10 while workbook yields use 2.7 m2 for all plots.
-	In San Ramon, Material List swaps the names and codes of check varieties CIP380389.1 (Canchan-INIA) and CIP374080.5 (Perricholi) relative to Fieldbook BREEDER CODE and Oxapampa Material_List; corrected to match Fieldbook and Oxapampa.
-	No fertilizer data for Santa Rita de Siguas or Oxapampa, and no soil or weather data for Oxapampa or San Ramon.
-	In Santa Rita de Siguas Weather_data, Excel swapped day and month on numeric serial dates for days 1-12 of Jan-Apr 2017; corrected to restore the continuous hourly series (2016-12-21 06:00 to 2017-04-04 16:00, GMT-05:00).
+	Oxapampa: the planting date is 2016-09-23 in two sheets, but 3/10/2016 in a third; 2016-09-23 is used.
+	Oxapampa: plots had 3 or 5 tubers planted, but 6 according to the Installation sheet.
+	Santa Rita de Siguas: 5 plots have more plants (emerged or harvested) than tubers planted.
+	Santa Rita de Siguas: 15 plots had fewer than 10 tubers; yields are for the full plot (2.7 m2).
+	The scale of flowering (San Ramon) and defoliation (Santa Rita de Siguas) is not explained.
 "
 
 notes <- "
-	Missing: yield, yield_moisture: not measured in Oxapampa (late blight trial); yield_moisture not measured in San Ramon.
-	Missing: N_fertilizer, P_fertilizer, K_fertilizer: not reported for Santa Rita de Siguas or Oxapampa.
-	The three Excel workbooks (PTDrought122016_STRITA_LTLB.xlsx, PTLate blight092016_OXAPMP_LTLB.xlsx, PTYL201608_CIPSRM_LTLB.xls) are used as primary sources because the 01-06 .txt files are exports of their Fieldbook and Material_List sheets without soil, weather, crop management, or fertilization sheets.
-	In Santa Rita de Siguas, 5 unplanted plots (NTP = 0, all observations NA, noted as no seed tubers) are dropped.
-	In Santa Rita de Siguas Soil_analysis, cations labeled \"Soluble\" (meq/100g) sum exactly to ECEC (11.2 cmol/kg) and are mapped to exchangeable cations (soil_Ca_exch, soil_Mg_exch, soil_Na_exch, soil_K_exch).
-	In Oxapampa, 4 plots already at 100% late blight on LB5 have NA for LB6 and thus NA for AUDPC and rAUDPC; CIP SAUDPC (0-9 scale relative to Yungay = 6) is omitted because it differs from terminag sAUDPC (0-1).
-	In San Ramon, block_id is taken from Original1 (blocks 1-34, matching all 340 Fieldbook plots and accessions); Fertilizacion uses 180 kg N, 180 kg P2O5, and 160 kg K2O/ha split between planting and hilling.
-	Santa Rita de Siguas Color Chips are taken from Fieldbook (rounded integers matching 01_Fieldbook.txt; Original has 0.5 increments).
-	Not processed: 01-06 .txt exports and 07_Data_dictionary.txt: duplicate Excel Fieldbook and Material_List sheets (except DEFO from 01_Fieldbook / Original, which is included) and codebook.
-	Not processed: Santa Rita de Siguas Fieldbook: AP (1-9 score, undefined in Var_List and Data_dictionary), OBS (free-text plot notes), intermediate/derived yield and subsample columns (NPH, NNoMTP, NoMTWP, TNTPL, MTWPL, TTWPL, MTYNA, MTYA, TTYNA, TTYA, ATW, ATMW, FWTS1, DWTS1, TAFW, TADW, DMC).
-	Not processed: San Ramon Tasting and Resultados sheets: genotype-level cooking sensory panel (57 genotypes x 5-7 panelists on 5-40/0-20/2.5-10 scales, including Yungay not grown in San Ramon and not linked to field plots).
-	Not processed: San Ramon Fieldbook and Original_Cosecha: observ GW (asterisk selection marks), NPH, PPH, TNTPL, TTWPL, TTYNA, TTYA, ATW, rotten tuber count (podridas, mostly NA); Summary, croquis, ORD-WG, Etiquetas de Corbata sheets.
+	Oxapampa is a late blight trial without yield data. The AUDPC in the source data was computed with wrong dates (rAUDPC up to 2.25), and is recomputed from the six weekly scores and the dates in sheet \"Fieldbook-Select Cones Int-Popu\". It is missing for four plots without a sixth score.
+	San Ramon: the names of the checks CIP380389.1 (Canchan-INIA) and CIP374080.5 (Perricholi) are swapped in the material list; this was corrected.
+	Santa Rita de Siguas: five plots that were not planted are omitted.
+	Santa Rita de Siguas: the exchangeable cations are labeled \"Soluble\" in the source, but they add up to the ECEC.
+	Santa Rita de Siguas: day and month were swapped in part of the weather data; this was corrected.
+	MISSING: fertilizer for Santa Rita de Siguas and Oxapampa; tuber moisture for San Ramon.
+
+	NOT PROCESSED
+	01-06 .txt files: exports of the sheets in the three Excel files.
+	PTDrought122016_STRITA_LTLB.xlsx: AP (a score that is not explained), OBS (remarks), and weights and counts from which yields were computed.
+	PTLate blight092016_OXAPMP_LTLB.xlsx: SAUDPC (relative to the variety Yungay), Summary (means).
+	PTYL201608_CIPSRM_LTLB.xls: Tasting and Resultados (tasting panel; not linked to plots), marks for selected clones, and the layout sheets.
 "
 
 	uri <- "doi:10.21223/SWTSDD"
@@ -61,7 +59,7 @@ notes <- "
 		response_vars = "yield;yield_marketable;yield_dry;yield_moisture;fwy_residue;dmy_residue;harvest_index;tuber_density;tuber_density_marketable;plant_density;chipping_color;AUDPC;rAUDPC;disease_severity;plant_wilting;plant_vigor;plant_uniformity;senescence_score;flowering_score;stolon_length_score;stolon_number_score;tuber_appearance;tuber_uniformity;tuber_size_score;defoliation_score",
 		carob_contributor = NA,
 		carob_date = "2026-12-10",
-		carob_LLM = "Gemini 3.1 Pro",
+		carob_LLM = "Gemini 3.1 Pro; Claude Opus 5.6",
 		carob_completion = 90
 	)
 
@@ -69,6 +67,15 @@ notes <- "
 	clean_chr <- function(x) {
 		x <- trimws(as.character(x))
 		x[!nzchar(x) | x %in% c("NA", "-")] <- NA_character_
+		x
+	}
+	# parents. Accession numbers were stored as numbers in Excel (e.g. 398203.24400000001)
+	clean_parent <- function(x) {
+		x <- clean_chr(x)
+		i <- grepl("^[0-9]+\\.[0-9]{6,}$", x)
+		x[i] <- as.character(round(as.numeric(x[i]), 3))
+		i <- x %in% c("398203.244", "398098.119")
+		x[i] <- paste0("CIP", x[i])
 		x
 	}
 	make_ped <- function(fem, mal) {
@@ -95,8 +102,8 @@ notes <- "
 	vbreeder1 <- clean_chr(r1_ml$Accession_Code[m1])
 	vname1[is.na(vname1)] <- vbreeder1[is.na(vname1)]
 	vname1[is.na(vname1)] <- vcode1[is.na(vname1)]
-	fem1 <- ifelse(!is.na(clean_chr(r1_ml[["Parent Female"]][m1])), clean_chr(r1_ml[["Parent Female"]][m1]), clean_chr(r1_ml[["Parent Female (Accenumb)"]][m1]))
-	mal1 <- ifelse(!is.na(clean_chr(r1_ml[["Parent Male"]][m1])), clean_chr(r1_ml[["Parent Male"]][m1]), clean_chr(r1_ml[["Parent Male (Accenumb)"]][m1]))
+	fem1 <- clean_parent(ifelse(!is.na(clean_chr(r1_ml[["Parent Female"]][m1])), clean_chr(r1_ml[["Parent Female"]][m1]), clean_chr(r1_ml[["Parent Female (Accenumb)"]][m1])))
+	mal1 <- clean_parent(ifelse(!is.na(clean_chr(r1_ml[["Parent Male"]][m1])), clean_chr(r1_ml[["Parent Male"]][m1]), clean_chr(r1_ml[["Parent Male (Accenumb)"]][m1])))
 	pop1 <- gsub("\\s+", " ", clean_chr(r1_ml$Population[m1]))
 	pop1 <- sub(" population$", "", pop1)
 	is_ctrl1 <- tolower(clean_chr(r1_ml$Is_control[m1])) == "check"
@@ -115,7 +122,8 @@ notes <- "
 		rep = as.integer(r1$REP),
 		variety = vname1,
 		variety_code = vcode1,
-		variety_type = ifelse(!is.na(is_ctrl1) & is_ctrl1, "check", "breeding clone"),
+		variety_type = ifelse(!is.na(is_ctrl1) & is_ctrl1, NA, "breeding clone"),
+		variety_traits = ifelse(!is.na(is_ctrl1) & is_ctrl1, "check", NA),
 		variety_population = pop1,
 		selection_cycle = clean_chr(r1_ml$Cycle[m1]),
 		female_parent = fem1,
@@ -149,7 +157,6 @@ notes <- "
 		yield_marketable = as.numeric(r1$MTWP) * plot_adj1,
 		yield_dry = (as.numeric(r1$TTWDW) / 1000) * plot_adj1,
 		yield_moisture = 100 - as.numeric(r1$DM1),
-		yield_isfresh = TRUE,
 		# TBFW and TBDW are per-plot fresh and dry aboveground biomass (stems + leaves) in g
 		fwy_residue = (as.numeric(r1$TBFW) / 1000) * plot_adj1,
 		dmy_residue = (as.numeric(r1$TBDW) / 1000) * plot_adj1,
@@ -193,8 +200,8 @@ notes <- "
 	vbreeder2 <- clean_chr(r2_ml$Accesion_Code[m2])
 	vname2[is.na(vname2)] <- vbreeder2[is.na(vname2)]
 	vname2[is.na(vname2)] <- vcode2[is.na(vname2)]
-	fem2 <- ifelse(!is.na(clean_chr(r2_ml$Female_codename[m2])), clean_chr(r2_ml$Female_codename[m2]), clean_chr(r2_ml$Female_AcceNumb[m2]))
-	mal2 <- ifelse(!is.na(clean_chr(r2_ml$Male_codename[m2])), clean_chr(r2_ml$Male_codename[m2]), clean_chr(r2_ml$Male_AcceNumb[m2]))
+	fem2 <- clean_parent(ifelse(!is.na(clean_chr(r2_ml$Female_codename[m2])), clean_chr(r2_ml$Female_codename[m2]), clean_chr(r2_ml$Female_AcceNumb[m2])))
+	mal2 <- clean_parent(ifelse(!is.na(clean_chr(r2_ml$Male_codename[m2])), clean_chr(r2_ml$Male_codename[m2]), clean_chr(r2_ml$Male_AcceNumb[m2])))
 	pop2 <- gsub("\\s+", " ", clean_chr(r2_ml$Population[m2]))
 	pop2 <- sub(" population$", "", pop2)
 	is_ctrl2 <- tolower(clean_chr(r2_ml$Is_control[m2])) == "check"
@@ -213,7 +220,8 @@ notes <- "
 		rep = as.integer(r2$REP),
 		variety = vname2,
 		variety_code = vcode2,
-		variety_type = ifelse(!is.na(is_ctrl2) & is_ctrl2, "check", "breeding clone"),
+		variety_type = ifelse(!is.na(is_ctrl2) & is_ctrl2, NA, "breeding clone"),
+		variety_traits = ifelse(!is.na(is_ctrl2) & is_ctrl2, "check", NA),
 		variety_population = pop2,
 		selection_cycle = clean_chr(r2_ml$Cycle[m2]),
 		female_parent = fem2,
@@ -234,12 +242,10 @@ notes <- "
 		harvest_date = "2016-12-14",
 		on_farm = FALSE,
 		is_survey = FALSE,
-		irrigated = NA,
 		row_spacing = 90,
 		plant_spacing = 30,
 		seed_density = 10000 / (0.3 * 0.9),
 		yield_part = "tubers",
-		yield_isfresh = NA,
 		stress = "disease",
 		pathogen = "Phytophthora infestans",
 		AUDPC = audpc2,
@@ -262,8 +268,8 @@ notes <- "
 	vname3[vcode3 == "CIP374080.5"] <- "Perricholi"
 	vname3[is.na(vname3)] <- vbreeder3[is.na(vname3)]
 	vname3[is.na(vname3)] <- vcode3[is.na(vname3)]
-	fem3 <- ifelse(!is.na(clean_chr(r3_ml[["Female code"]][m3])), clean_chr(r3_ml[["Female code"]][m3]), clean_chr(r3_ml$Female_AcceNumb[m3]))
-	mal3 <- ifelse(!is.na(clean_chr(r3_ml[["Male code"]][m3])), clean_chr(r3_ml[["Male code"]][m3]), clean_chr(r3_ml$Male_AcceNumb[m3]))
+	fem3 <- clean_parent(ifelse(!is.na(clean_chr(r3_ml[["Female code"]][m3])), clean_chr(r3_ml[["Female code"]][m3]), clean_chr(r3_ml$Female_AcceNumb[m3])))
+	mal3 <- clean_parent(ifelse(!is.na(clean_chr(r3_ml[["Male code"]][m3])), clean_chr(r3_ml[["Male code"]][m3]), clean_chr(r3_ml$Male_AcceNumb[m3])))
 	pop3 <- gsub("\\s+", " ", clean_chr(r3_ml[["Name Population"]][m3]))
 	pop3 <- sub(" population$", "", pop3)
 	is_ctrl3 <- vcode3 %in% c("CIP392797.22", "CIP380389.1", "CIP374080.5")
@@ -285,7 +291,8 @@ notes <- "
 		rep = as.integer(r3$REP),
 		variety = vname3,
 		variety_code = vcode3,
-		variety_type = ifelse(is_ctrl3, "check", "breeding clone"),
+		variety_type = ifelse(is_ctrl3, NA, "breeding clone"),
+		variety_traits = ifelse(is_ctrl3, "check", NA),
 		variety_population = pop3,
 		selection_cycle = clean_chr(r3_ml$Cycle[m3]),
 		female_parent = fem3,

@@ -1,14 +1,17 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## NEW VALUES
+# data_organization: UNSAAC (Universidad Nacional de San Antonio Abad del Cusco, Peru).
+
 ## NEW VARIABLES
-# plant_sample: plant number measured within the plot (from REP).
-# panicle_diameter: panicle diameter (cm).
-# leaf_length: leaf length (cm).
-# leaf_width: leaf width (cm).
-# petiole_length: petiole length (cm).
-# primary_branches: number of primary branches.
-# head_density: panicles per m2.
+# plant_id: number of the plant within the plot.
+# panicle_diameter: diameter of the panicle (cm).
+# panicle_density: score for how compact the panicle is (1 = loose, 2 = intermediate, 3 = compact).
+# leaf_length: length of the leaf (cm).
+# leaf_width: width of the leaf (cm).
+# petiole_length: length of the petiole (cm).
+# primary_branches: number of primary branches per plant.
 
 carob_script <- function(path) {
 
@@ -19,18 +22,22 @@ Twenty-five quinoa accessions belonging to the Cusco Quinoa Collection (QC), nat
 "
 
 issues <- "
-	Coordinates are approximate for UNSAAC, Cusco (geo_from_source = FALSE).
-	No planting calendar date, fertilizer, or irrigation statement.
+	The season (November 2020 to May 2021) is from the metadata; exact dates are not known.
+	The method used to express single plant seed weight in t/ha is not described.
+	A few extreme values are kept: leaf length 55, petiole 51 and panicle diameter 50 cm.
 "
 
 notes <- "
-	Quinoa germplasm trial (25 accessions) at UNSAAC/CICA, Cusco; RCBD with 4 blocks; 10 plants measured per plot (1000 plant rows kept).
-	data_organization kept as CIP (UNSAAC not in terminag organization values).
-	SY is t/ha (dictionary); TSW is g/1000 seeds (dictionary) but 998/1000 values are 2123-6035 (mg scale) and are divided by 1000.
-	Plant height, panicle/stem/leaf/petiole lengths are cm; panicle density is panicles/m2.
-	SPAD at 98 and 123 DAP stored in long.
-	Missing: planting_date, harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture.
-	Not processed: 02_Data_dictionary_Agro-morphological.xlsx: codebook only.
+	Each record is one plant; ten plants were measured in each of the 100 plots.
+	Panicle length and petiole length were swapped in the data and are put back.
+	The column for petiole length (18 to 80 cm) correlates with plant height; the other is about 6.
+	The codebook says stem diameter is in cm; nine plots are, the others are in mm.
+	The nine plots (values 1 to 3) are all in block 1; other values are 5 to 30.
+	Panicle density is a score of 1 to 3, not a number per m2.
+	Seed weight is in mg per 1000 seeds; two values have a thousands separator (4.069).
+	Zero is set to missing for petiole length (one plot) and stem diameter (one plant).
+	Seed was sun-dried to about 12% moisture, according to the codebook.
+	MISSING: irrigated, N_fertilizer, P_fertilizer, K_fertilizer.
 "
 
 	uri <- "doi:10.21223/P3/STJM66"
@@ -38,71 +45,66 @@ notes <- "
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=0,
-		data_organization = "CIP",
+		data_organization = "CIP; UNSAAC",
 		publication = NA,
 		project = NA,
-		design = "RCBD",
+		design = "randomized complete block, 4 replicates",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;plant_height;seed_weight",
+		response_vars = "yield;seed_weight;plant_height;stem_diameter;panicle_length;panicle_diameter;SPAD",
 		carob_contributor = NA,
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_date = "202?-??-??",
-		carob_completion = 85
+		carob_completion = 95
 	)
 
 	f <- ff[basename(ff) == "01_Data_Agro-morphological.xlsx"]
-	r <- carobiner::read.excel(f)
-
-	variety <- trimws(as.character(r$Accession))
-	tsw <- as.numeric(as.character(r$TSW))
-	# 998 of 1000 values are 2123-6035 (recorded as mg/1000 seeds); 2 values already in g
-	tsw <- ifelse(!is.na(tsw) & tsw > 100, tsw / 1000, tsw)
+	r <- carobiner::read.excel(f, fix_names=TRUE)
 
 	d <- data.frame(
-		record_id = seq_len(nrow(r)),
-		trial_id = "Cusco_quinoa",
-		plot_id = paste(variety, r$BLOQ, sep="_"),
-		rep = as.integer(sub("^B", "", as.character(r$BLOQ))),
-		plant_sample = as.integer(sub("^R", "", as.character(r$REP))),
+		record_id = 1:nrow(r),
+		trial_id = "Cusco_2020",
+		plot_id = paste(r$BLOQ, r$Accession, sep="_"),
+		plant_id = as.integer(gsub("R", "", r$REP)),
+		rep = as.integer(gsub("B", "", r$BLOQ)),
 		crop = "quinoa",
-		variety = variety,
-		treatment = variety,
+		variety = r$Accession,
+		treatment = r$Accession,
 		country = "Peru",
 		adm1 = "Cusco",
 		location = "Cusco",
-		latitude = -13.522,
-		longitude = -71.959,
-		geo_from_source = FALSE,
-		geo_uncertainty = 5000,
-		geo_source = "approximate; UNSAAC Cusco",
-		yield = as.numeric(as.character(r$SY)) * 1000,
-		yield_part = "seed",
-		yield_moisture = as.numeric(NA),
-		yield_isfresh = NA,
-		seed_weight = tsw,
-		plant_height = as.numeric(as.character(r$PLH)),
-		panicle_diameter = as.numeric(as.character(r$PAD)),
-		primary_branches = as.numeric(as.character(r$NPB)),
-		stem_diameter = as.numeric(as.character(r$STD)),
-		leaf_length = as.numeric(as.character(r$LEL)),
-		leaf_width = as.numeric(as.character(r$LEW)),
-		petiole_length = as.numeric(as.character(r$PEL)),
-		panicle_length = as.numeric(as.character(r$PAL)),
-		head_density = as.numeric(as.character(r$PDE)),
+		latitude = -13.5566,
+		longitude = -71.875,
+		elevation = 3350,
+		geo_from_source = TRUE,
+		geo_uncertainty = 1000,
 		on_farm = FALSE,
 		is_survey = FALSE,
-		irrigated = NA,
-		N_fertilizer = as.numeric(NA),
-		P_fertilizer = as.numeric(NA),
-		K_fertilizer = as.numeric(NA),
-		stringsAsFactors = FALSE
+		planting_date = "2020-11",
+		harvest_date = "2021-05",
+		yield = r$SY * 1000,
+		yield_part = "seed",
+		yield_moisture = 12,
+		seed_weight = ifelse(r$TSW < 10, r$TSW, r$TSW / 1000),   # mg to g
+		plant_height = r$PLH,
+		stem_diameter = ifelse(r$STD <= 3, r$STD, r$STD / 10),   # cm or mm
+		primary_branches = as.integer(r$NPB),
+		leaf_length = r$LEL,
+		leaf_width = r$LEW,
+		# labels of PAL and PEL are swapped, see notes
+		panicle_length = r$PEL,
+		petiole_length = r$PAL,
+		panicle_diameter = r$PAD,
+		panicle_density = as.integer(r$PDE)
+	)
+	d$petiole_length[d$petiole_length == 0] <- NA
+	d$stem_diameter[d$stem_diameter == 0] <- NA
+
+	dlong <- data.frame(
+		record_id = c(d$record_id, d$record_id),
+		DAP = rep(c(98L, 123L), each=nrow(r)),
+		SPAD = c(r$SPAD.98DAP, r$SPAD.123DAP)
 	)
 
-	spad1 <- data.frame(record_id=d$record_id, DAP=98L, SPAD=as.numeric(as.character(r[["SPAD 98DAP"]])))
-	spad2 <- data.frame(record_id=d$record_id, DAP=123L, SPAD=as.numeric(as.character(r[["SPAD 123DAP"]])))
-	dlong <- rbind(spad1, spad2)
-	dlong <- dlong[!is.na(dlong$SPAD), ]
-
-	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

@@ -2,10 +2,13 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# main_crop_code: numeric code of main crop grown on plot (checked crop, crop_rotation)
-# crop_rotation_used: whether crop rotation was practiced on the plot, logical (checked crop_rotation)
-# minimum_tillage: whether zero or minimum tillage was practiced on the plot, logical (checked land_prep_method)
-# soil_depth_class: perceived soil depth class (shallow, medium, deep) (checked soil_depth, soil_quality)
+# plot_manager_sex: sex of the manager of the plot
+# owner_managed: is the plot managed by its owner?
+# crop_rotation_used: is crop rotation practiced on the plot?
+# minimum_tillage: was zero or minimum tillage used on the plot?
+# soil_depth_class: soil depth according to the farmer (shallow, medium, deep)
+# assets_value: value of the household assets per person (MWK)
+# expenditure: household expenditure per person (MWK)
 
 carob_script <- function(path) {
 
@@ -15,24 +18,29 @@ It is widely recognized that female farmers have considerably less access to pro
 "
 
 issues <- "
-	Main_crop contains 26 undocumented numeric codes (no value labels); kept as main_crop_code rather than guessed.
-	Plot yield in kg/ha and crop names are absent from the file; only monetary crop_value (MWK/ha) is reported.
-	Fertilizer product is unstated so elemental N/P/K rates cannot be computed; fertilizer_amount reaches 10,000 kg/ha (kept as reported).
-	Village coordinates are missing (323 villages); district GADM centroids used (geo_uncertainty 36-107 km) — author should georeference villages via Google Maps.
-	Plot_managerSexNew and Marital_stat are 0/1 with no legend in the codebook; age_manger and Agehh2 are all NA.
+	There is no yield. The value of the production per ha (crop_value) is the only output of the plots.
+	Main_crop has codes without labels. 677 plots with other crops (21 codes), and one without a code, were left out; ask IITA for the labels.
+	The dataset doi:10.17632/vt27p9vs9k on Mendeley Data may have soybean yields of the same survey; not yet checked.
+	The coordinates are those of the districts, because villages only have a code.
 "
 
 notes <- "
-	Plot-level household survey across 6 soybean-growing districts of Malawi (1,608 households, 5,277 plots), 2016/17 season; Tufa et al. (2022), doi:10.1016/j.worlddev.2022.106027.
-	District recovered from mutually exclusive dummies matching District_Malawi and mapped to GADM v4.1 adm1; Village_Malawi placed in location.
-	TLcrop_value_plot105_ha_w mapped to crop_value (MWK/ha); Qty_fertilizer_per mapped to fertilizer_amount (kg/ha, product unstated).
-	Perceived soil fertility, soil depth, and slope dummies combined into soil_quality, soil_depth_class, and land_form.
-	District centroids and radii from GADM v4.1 adm1 used because the 323 villages lack coordinates in the file.
-	Missing: Crop names, yield, yield_part, planting/harvest day, coordinates, and fertilizer nutrient composition are unavailable.
-	Not processed: Unlabeled 0/1 demographics and plot-control codes (Plot_managerSexNew, Marital_stat, Mar_system, Plot_manager, Decision_gender, Plot_owner, Joint_decision, owner_managedplot).
-	Not processed: Empty age columns (age_manger, Agehh2), household crop flags (soybeanBI, maize_cbeansInt, TabaccoDummy), and extension/social-network/asset/expenditure columns.
-	Not processed: Log-transformed duplicates (LNTLcrop_value_plot105_ha_w, lnVAsset_adult, lnTValue_asset_percap, lnper_cap_exp) and extension admin codes (EPA_Malawi, Section_Malawi).
-	Not processed: data_dictionary.csv: codebook, not an observation table.
+	Each row is a plot. The crop is the main crop of the plot.
+	Four codes of Main_crop could be identified. Code 22 is tobacco: the same plots as TabaccoDummy.
+	Code 1 is soybean: soybeanBI is 1 in 1207 of the 1209 plots. Code 2 is maize: only these plots have maize_cbeansInt.
+	Code 3 is groundnut: 16.1% of the plots, as in table 1 of the paper (soybean 22.9% and tobacco 2.4% are also the same).
+	The dummies for soybean and maize with beans are for the plot, although the dictionary says household for soybean.
+	For intercropped plots crop_value is for all crops together. The intercrops are only known for soybean and common bean.
+	crop_value was winsorized by the authors: 53 of the 5277 plots have the lowest (608) and 53 the highest value (366562 MWK/ha).
+	Plot_managerSexNew 1 is female and Marital_stat 1 is married; the shares are the same as in the paper.
+	Fertilizer rates above 2000 kg/ha were not used. The products are not given, so that N, P and K are only known if 0.
+	Labour per ha was not computed for plots smaller than 0.02 ha.
+	The season is 2016/17: the year of planting is the start of the season, and the year of harvest its end.
+	The date of the interviews is not given.
+	NOT PROCESSED
+	Mar_system, Plot_manager, Decision_gender, Plot_owner: codes without labels
+	Numb_trader, Trader_outside, Gov_support, Relative_rely and similar: social networks
+	Joint_decision; VAsset_adult; the columns with logarithms; age_manger and Agehh2 (empty)
 "
 
 	uri <- "doi:10.25502/cdgr-3p50/d"
@@ -49,86 +57,84 @@ notes <- "
 		response_vars = "crop_value",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 55
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 70
 	)
 
 	f1 <- ff[basename(ff) == "gender_data_final.csv"]
 
-	# Plot-level household survey table (5,277 plots across 1,608 households)
-	r1 <- utils::read.csv(f1, check.names=FALSE, na.strings=c("", "NA"))
+	r1 <- read.csv(f1, na.strings=c("", "NA"))
 
-	adm1 <- rep(NA_character_, nrow(r1))
-	adm1[r1$Lilongwe == 1] <- "Lilongwe"
-	adm1[r1$Mchinji == 1] <- "Mchinji"
-	adm1[r1$Dedza == 1] <- "Dedza"
-	adm1[r1$Ntchisi == 1] <- "Ntchisi"
-	adm1[r1$Kasungu == 1] <- "Kasungu"
-	adm1[r1$Mzimba == 1] <- "Mzimba"
+	# unlabelled codes; see notes
+	crop <- c("soybean", "maize", "groundnut", "tobacco")[match(r1$Main_crop, c(1, 2, 3, 22))]
+	intercropped <- r1$Intercropping == 1
+	soy <- crop %in% c("maize", "groundnut") & r1$soybeanBI == 1
+	bean <- r1$maize_cbeansInt %in% 1
+	intercrops <- ifelse(soy & bean, "common bean;soybean", ifelse(soy, "soybean", ifelse(bean, "common bean", NA)))
 
-	soil_qual <- rep(NA_character_, nrow(r1))
-	soil_qual[r1$Poorfertility == 1] <- "poor"
-	soil_qual[r1$Mfertile == 1] <- "medium"
-	soil_qual[r1$Vfertile == 1] <- "very fertile"
-
-	soil_dep <- rep(NA_character_, nrow(r1))
-	soil_dep[r1$shallowsoil == 1] <- "shallow"
-	soil_dep[r1$Mdeepsoil == 1] <- "medium"
-	soil_dep[r1$deepsoil == 1] <- "deep"
-
-	lform <- rep(NA_character_, nrow(r1))
-	lform[r1$Slope_flat == 1] <- "flat"
-	lform[r1$Slope_medium == 1] <- "medium slope"
-	lform[r1$Slope_steep == 1] <- "steep slope"
+	fert <- ifelse(r1$Qty_fertilizer_per > 2000, NA, r1$Qty_fertilizer_per)
+	nutrient <- ifelse(r1$Qty_fertilizer_per == 0, 0, NA)
 
 	d1 <- data.frame(
 		hhid = as.character(r1$Household_malawi),
 		plot_id = as.character(r1$ID),
-		trial_id = as.character(r1$ID),
 		country = "Malawi",
-		adm1 = adm1,
-		location = carobiner::fix_name(trimws(as.character(r1$Village_Malawi)), "title"),
-		survey_year = 2017L,
-		interview_date = "2017",
-		# 2016/17 cropping season stated in title and data dictionary
+		adm1 = c("Lilongwe", "Mchinji", "Kasungu", "Dedza", "Ntchisi", "Mzimba")[r1$District_Malawi],
+		location = paste("village", r1$Village_Malawi),
 		planting_date = "2016",
-		field_size = as.numeric(r1$AREA),
-		main_crop_code = as.character(r1$Main_crop),
-		variety_type = ifelse(r1$improved_seed == 1, "improved", ifelse(r1$improved_seed == 0, "local", NA_character_)),
-		intercropped = ifelse(r1$Intercropping == 1, TRUE, ifelse(r1$Intercropping == 0, FALSE, NA)),
-		crop_rotation_used = ifelse(r1$Crop_rotation == 1, TRUE, ifelse(r1$Crop_rotation == 0, FALSE, NA)),
-		residue_prevcrop_used = ifelse(r1$Residue == 1, TRUE, ifelse(r1$Residue == 0, FALSE, NA)),
-		minimum_tillage = ifelse(r1$Zero_min == 1, TRUE, ifelse(r1$Zero_min == 0, FALSE, NA)),
-		OM_used = ifelse(r1$Manure_app == 1, TRUE, ifelse(r1$Manure_app == 0, FALSE, NA)),
-		fertilizer_used = ifelse(!is.na(r1$Qty_fertilizer_per), r1$Qty_fertilizer_per > 0, NA),
-		fertilizer_amount = as.numeric(r1$Qty_fertilizer_per),
-		plot_labour = as.numeric(r1$totallabor),
-		crop_value = as.numeric(r1$TLcrop_value_plot105_ha_w),
+		harvest_date = "2017",
+		crop = crop,
+		field_size = r1$AREA,
+		variety_type = ifelse(r1$improved_seed == 1, "improved", "local"),
+		intercropped = intercropped,
+		intercrops = ifelse(intercropped, intercrops, NA),
+		crop_rotation_used = r1$Crop_rotation == 1,
+		residue_prevcrop_used = r1$Residue == 1,
+		minimum_tillage = r1$Zero_min == 1,
+		OM_used = r1$Manure_app == 1,
+		fertilizer_used = r1$Qty_fertilizer_per > 0,
+		fertilizer_amount = fert,
+		N_fertilizer = nutrient,
+		P_fertilizer = nutrient,
+		K_fertilizer = nutrient,
+		# person-days for the plot, and per ha
+		plot_labour = r1$totallabor,
+		labour = ifelse(r1$AREA < 0.02, NA, r1$totallabor / r1$AREA),
+		crop_value = r1$TLcrop_value_plot105_ha_w,
 		currency = "MWK",
-		soil_quality = soil_qual,
-		soil_depth_class = soil_dep,
-		land_form = lform,
-		hh_size = as.numeric(r1$HH_size),
-		TLU = as.numeric(r1$TLU),
-		occupation = ifelse(r1$Main_occu == 1, "farming", ifelse(r1$Main_occu == 0, "other", NA_character_)),
-		cooperative_member = ifelse(r1$Member_org == 1, TRUE, ifelse(r1$Member_org == 0, FALSE, NA)),
-		credit_access = ifelse(r1$credit_access == 1, TRUE, ifelse(r1$credit_access == 0, FALSE, NA)),
-		market_timeto = as.numeric(r1$Dst_districtmrkt)
+		soil_quality = ifelse(r1$Poorfertility == 1, "poor", ifelse(r1$Mfertile == 1, "medium", ifelse(r1$Vfertile == 1, "very fertile", NA))),
+		soil_depth_class = ifelse(r1$shallowsoil == 1, "shallow", ifelse(r1$Mdeepsoil == 1, "medium", ifelse(r1$deepsoil == 1, "deep", NA))),
+		land_form = ifelse(r1$Slope_flat == 1, "flat", ifelse(r1$Slope_medium == 1, "medium slope", ifelse(r1$Slope_steep == 1, "steep slope", NA))),
+		plot_manager_sex = ifelse(r1$Plot_managerSexNew == 1, "female", "male"),
+		owner_managed = r1$owner_managedplot == 1,
+		hh_size = r1$HH_size,
+		TLU = r1$TLU,
+		occupation = ifelse(r1$Main_occu == 1, "farming", "other"),
+		cooperative_member = r1$Member_org == 1,
+		credit_access = r1$credit_access == 1,
+		extension_visits = r1$Ext_contact,
+		assets_value = r1$TValue_asset_percap,
+		expenditure = r1$per_cap_exp,
+		# minutes of walking
+		market_timeto = r1$Dst_districtmrkt
 	)
-	stopifnot(!anyDuplicated(d1$plot_id), !anyDuplicated(d1$trial_id))
+	stopifnot(!anyDuplicated(d1$plot_id))
+	d1 <- d1[!is.na(d1$crop), ]
 
-	# District centroids and max-distance radii derived from GADM v4.1 adm1 (Malawi)
+	# centroid and radius of the districts
 	geo <- data.frame(
 		adm1 = c("Lilongwe", "Mchinji", "Dedza", "Ntchisi", "Kasungu", "Mzimba"),
 		longitude = c(33.7351, 33.0230, 34.2815, 33.8971, 33.4839, 33.5728),
 		latitude = c(-14.0434, -13.7783, -14.0130, -13.2739, -12.9756, -11.8494),
 		geo_uncertainty = c(72537, 59801, 86848, 35647, 73979, 106740),
-		geo_source = "GADM 4.1, adm1"
+		geo_source = "GADM 4.1, adm1",
+		geo_from_source = FALSE
 	)
 
-	d <- merge(d1, geo, by="adm1", all.x=TRUE, sort=FALSE)
-	stopifnot(nrow(d) == nrow(d1), !anyNA(d$latitude))
-	d$geo_from_source <- FALSE
+	d <- merge(d1, geo, by="adm1", all.x=TRUE)
+
+	# the household is the unit of the survey
+	d$trial_id <- d$hhid
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 

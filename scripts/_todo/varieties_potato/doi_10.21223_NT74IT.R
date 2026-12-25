@@ -2,9 +2,10 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# water_regime_: NI (normal irrigation) or REC (water deficit with recovery).
-# drone_ndvi_: drone-measured normalized difference vegetation index (0-1).
-# Metabolite columns (names ending in underscore, from Data S2): NMR signal intensities (unit not stated).
+# water_regime: water treatment, "normal irrigation" (kept near field capacity) or "drought" (soil water kept at -0.4 MPa from flower bud stage).
+# NDVI_drone: NDVI measured with a drone (0 to 1).
+# metabolite: name of a metabolite in the tubers.
+# metabolite_content: content of the metabolite in the tubers (umol/g dry weight).
 
 carob_script <- function(path) {
 
@@ -15,17 +16,19 @@ All 258 genotypes of the potato association panel were grown in a field trial in
 "
 
 issues <- "
-	No exact planting/harvest dates (year 2017 only), fertilizer rates, or field coordinates (Ica gazetteer used, geo_from_source = FALSE).
-	Data S2 metabolite rows have NA for yield because they cannot be joined 1:1 to Data S1 plots.
-	Some HI_DW values exceed 100% (up to 222.2%) in Data S1; left as recorded.
+	The coordinates are those of the town of Ica; the exact field location, planting and harvest dates, and fertilizer rates are not given.
+	Metabolites of the six check varieties (12 plots per treatment) cannot be linked to a plot.
+	HI_DW (up to 222%) is tuber over aerial dry weight, mostly of samples, so not a harvest index.
 "
 
 notes <- "
-	TTYA (t/ha) is converted to kg/ha; Data S2 genotype codes replace \"_\" with \".\" to match Data S1 INSTN codes (all 222 genotypes align).
-	Data S2 NMR metabolite samples lack plot IDs and have multiple replicates per genotype x treatment, so they are stacked with Data S1 plot records via bindr().
-	Repeated in-season evaluations (EV1: 41-45 DAP, EV2: 63-67 DAP, EV3: 84-88 DAP) of plant height, stem diameter (mm -> cm), SPAD, canopy reflectance NDVI, drone NDVI, and canopy cover (%) are stored in long linked via record_id.
-	Not processed: Data S1: per-plot/per-plant weights and counts (TTWP, TTWPL, TNTP, TNTPL, TAFW, TADW, APFW, APDW, TFW, TDW, NPH, ATW, SNPP) with no stated plot area, derived slopes (*_Slp), HI_FW, APDMC, TTYNA, Plant_vigor, Plant_Unif.
-	Not processed: Data S3 (SNP markers), Data S4 (fumarate-associated genes), and Data S6 (trait glossary).
+	The plot area (2.7 m2, 10 plants) is derived from the plot weights and the yield per ha (TTYNA).
+	yield is the harvested weight per area (TTYNA), not adjusted for missing plants (TTYA).
+	Yields of 0 (13 plots, 12 with drought) are kept.
+	Drone NDVI of exactly 0 (273 values), where handheld NDVI is 0.15 to 0.77, is set to NA.
+	Metabolite contents are the mean of the laboratory samples of a genotype and treatment (Data S2).
+	NOT PROCESSED: aerial biomass (TAFW, TADW; unclear if per plant or plot), HI_FW, HI_DW, and vigor scores.
+	NOT PROCESSED: slopes of the repeated measurements and genetic data (Data S3 and S4).
 "
 
 	uri <- "doi:10.21223/NT74IT"
@@ -33,113 +36,100 @@ notes <- "
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "CIP; PUCP",
-		publication = NA,
+		data_organization = "CIP;PUCP",
+		publication = "doi:10.1111/tpj.14892",
 		project = NA,
-		design = "augmented block",
+		design = "augmented block design",
 		data_type = "experiment",
-		treatment_vars = "variety;water_regime_",
-		response_vars = "yield;yield_moisture;harvest_index;plant_height;stem_diameter;SPAD;NDVI;ground_cover",
+		treatment_vars = "variety;water_regime",
+		response_vars = "yield;yield_moisture;tuber_density;plant_height;stem_diameter;SPAD;NDVI;ground_cover;metabolite_content",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 90
 	)
-
-	chr <- function(x) {
-		x <- trimws(as.character(x))
-		x[!nzchar(x) | x == "NA"] <- NA_character_
-		x
-	}
-	slug <- function(x) {
-		x <- gsub("\u03b1", "alpha_", x)
-		x <- gsub("\u03b2", "beta_", x)
-		x <- gsub("[^A-Za-z0-9]+", "_", x)
-		x <- gsub("_+", "_", x)
-		x <- gsub("^_+|_+$", "", x)
-		x <- tolower(x)
-		x[!nzchar(x)] <- "metabolite"
-		make.unique(paste0(x, "_"), sep="")
-	}
 
 	f1 <- ff[basename(ff) == "Data S1. Morphological trait profiles_tpj14892-sup-0007-datas1.xlsx"]
 	f2 <- ff[basename(ff) == "Data S2. Metabolite profiles_tpj14892-sup-0008-datas2.xlsx"]
 	f5 <- ff[basename(ff) == "Data S5. Potato association panel._tpj14892-sup-0011-datas5.xlsx"]
 	r1 <- carobiner::read.excel(f1, na=c("", "NA", "#VALUE!"))
-	r2 <- carobiner::read.excel(f2, na=c("", "NA"))
-	r3 <- carobiner::read.excel(f5, na=c("", "NA"))
+	r2 <- carobiner::read.excel(f2, sheet="mmol", na=c("", "NA"))
+	r5 <- carobiner::read.excel(f5, na=c("", "NA"))
 
-	d1 <- data.frame(
-		record_id = seq_len(nrow(r1)),
-		plot_id = chr(r1$PLOT),
-		variety = chr(r1$INSTN),
-		water_regime_ = chr(r1$Treatment),
-		yield = as.numeric(r1$TTYA) * 1000,
-		yield_moisture = 100 - as.numeric(r1$TDMC),
-		harvest_index = as.numeric(r1$HI_DW)
+	# m2 per ha / plot area
+	perha <- 10000 / 2.7
+
+	d <- data.frame(
+		plot_id = as.character(r1$PLOT),
+		record_id = 1:nrow(r1),
+		variety = r1$INSTN,
+		water_regime = ifelse(r1$Treatment == "NI", "normal irrigation", "drought"),
+		yield = r1$TTYNA * 1000,
+		yield_moisture = 100 - r1$TDMC,
+		tuber_density = r1$TNTP * perha,
+		plant_density = r1$NPH * perha,
+		stem_density = r1$SNPP * r1$NPH * perha
 	)
-	ped <- data.frame(
-		variety = chr(r3[["CIP.code"]]),
-		female_parent = chr(r3[["female.parent"]]),
-		male_parent = chr(r3[["male.parent"]])
+	d$treatment <- paste(d$variety, d$water_regime)
+
+	panel <- data.frame(
+		variety = r5$CIP.code,
+		variety_population = r5$population,
+		variety_pedigree = paste(r5$female.parent, "x", r5$male.parent)
 	)
-	ped <- ped[!is.na(ped$variety) & !duplicated(ped$variety), ]
-	d1 <- merge(d1, ped, by="variety", all.x=TRUE, sort=FALSE)
+	d <- merge(d, panel, by="variety", all.x=TRUE)
 
-	# Repeated in-season evaluations (EV1..EV3) into long table
-	ev_timings <- c("41-45 DAP", "63-67 DAP", "84-88 DAP")
-	lparts <- lapply(1:3, function(k) {
-		suf <- paste0("_EV", k)
-		data.frame(
-			record_id = seq_len(nrow(r1)),
-			order = as.integer(k),
-			timing = ev_timings[k],
-			plant_height = as.numeric(r1[[paste0("PLAHE", suf)]]),
-			# Vernier caliper stem diameter (5-15 mm) converted to cm
-			stem_diameter = as.numeric(r1[[paste0("SD", suf)]]) / 10,
-			SPAD = as.numeric(r1[[paste0("ChISPAD", suf)]]),
-			NDVI = as.numeric(r1[[paste0("CR_NDVI", suf)]]),
-			drone_ndvi_ = as.numeric(r1[[paste0("Drone_NDVI", suf)]]),
-			ground_cover = as.numeric(r1[[paste0("CC", suf)]])
-		)
-	})
-	dlong <- do.call(rbind, lparts)
-	mcols <- c("plant_height", "stem_diameter", "SPAD", "NDVI", "drone_ndvi_", "ground_cover")
-	dlong <- dlong[rowSums(!is.na(dlong[, mcols])) > 0, ]
-
-	mets <- setdiff(names(r2), c("Genotype", "Treatment"))
-	d2 <- data.frame(
-		record_id = seq_len(nrow(r2)) + nrow(r1),
-		plot_id = paste0("met_", seq_len(nrow(r2))),
-		variety = gsub("_", ".", chr(r2$Genotype), fixed=TRUE),
-		water_regime_ = chr(r2$Treatment)
-	)
-	for (k in mets) d2[[slug(k)]] <- as.numeric(r2[[k]])
-	d2 <- merge(d2, ped, by="variety", all.x=TRUE, sort=FALSE)
-
-	d <- carobiner::bindr(d1, d2)
-	d <- d[!is.na(d$variety) & nzchar(d$variety), ]
-	dlong <- dlong[dlong$record_id %in% d$record_id, ]
-	d$water_regime_[is.na(d$water_regime_) | !nzchar(d$water_regime_)] <- "not recorded"
-	d$treatment <- paste(d$variety, d$water_regime_)
-	d$crop <- "potato"
-	d$yield_part <- "tubers"
-	d$yield_isfresh <- TRUE
-	d$irrigated <- TRUE
-	d$planting_date <- "2017"
 	d$country <- "Peru"
 	d$adm1 <- "Ica"
 	d$location <- "Ica"
-	# Ica, Peru coordinates
 	d$latitude <- -14.0678
 	d$longitude <- -75.7286
-	d$geo_from_source <- FALSE
 	d$geo_uncertainty <- 10000
+	d$geo_from_source <- FALSE
+	d$geo_source <- "LLM memory"
 	d$trial_id <- "Ica_2017"
-	d$on_farm <- FALSE
+	d$planting_date <- "2017"
 	d$is_survey <- FALSE
-	rownames(d) <- NULL
-	rownames(dlong) <- NULL
+	d$irrigated <- TRUE
+	d$crop <- "potato"
+	d$yield_part <- "tubers"
+	d$plot_area <- 2.7
+	d$seed_density <- 10 * perha
 
-	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
+	# in-season measurements; timing (days after planting) is from the paper
+	get_eval <- function(i, timing) {
+		data.frame(
+			record_id = 1:nrow(r1),
+			order = i,
+			timing = timing,
+			plant_height = r1[[paste0("PLAHE_EV", i)]],
+			stem_diameter = r1[[paste0("SD_EV", i)]] / 10,	# mm to cm
+			SPAD = r1[[paste0("ChISPAD_EV", i)]],
+			NDVI = r1[[paste0("CR_NDVI_EV", i)]],
+			NDVI_drone = r1[[paste0("Drone_NDVI_EV", i)]],
+			ground_cover = r1[[paste0("CC_EV", i)]]
+		)
+	}
+	ev <- rbind(get_eval(1L, "41-45 DAP"), get_eval(2L, "63-67 DAP"), get_eval(3L, "84-88 DAP"))
+	ev$NDVI_drone[ev$NDVI_drone == 0] <- NA
+
+	# mean metabolite content by genotype and treatment (mmol/g to umol/g)
+	mets <- setdiff(names(r2), c("Genotype", "Treatment"))
+	m <- aggregate(1000 * r2[mets], list(variety=gsub("_", ".", r2$Genotype), Treatment=r2$Treatment), mean, na.rm=TRUE)
+	# varieties with a single plot by treatment
+	plots <- data.frame(record_id=1:nrow(r1), variety=r1$INSTN, Treatment=r1$Treatment)
+	plots <- plots[!(plots$variety %in% plots$variety[duplicated(plots[c("variety", "Treatment")])]), ]
+	m <- merge(plots, m, by=c("variety", "Treatment"))
+	met <- data.frame(
+		record_id = m$record_id,
+		metabolite = rep(mets, each=nrow(m)),
+		metabolite_content = unlist(m[mets], use.names=FALSE)
+	)
+	met <- met[!is.na(met$metabolite_content), ]
+	met$metabolite <- gsub("\u03b1", "alpha", gsub("\u03b2", "beta", met$metabolite))
+	met$metabolite <- gsub("^UNK_", "unknown ", met$metabolite)
+
+	dlong <- carobiner::bindr(ev, met)
+
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

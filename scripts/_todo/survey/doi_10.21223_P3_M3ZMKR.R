@@ -1,8 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NEW VARIABLES
-# survey_group_: intervention or control household, from a06b
+## NEW VALUES
+# planting_method: flat, mounds, ridges
 
 carob_script <- function(path) {
 
@@ -37,46 +37,25 @@ Sample size:  The sample size calculation was made to allow for comparison of pr
 The survey included interview modules for household characteristics, household food security and dietary diversity, nutrition and health knowledge, attitudes and practices, agriculture and project exposure and uptake.  In addition, weight and height were collected for both children and their mothers.  Dried blood spot samples were obtained from the children to determine levels of retinol binding protein (an indicator of vitamin A status) and degree of inflammation (C-Reactive protein).
 "
 
-issues <- "
-	Country is not set. The title does not name a country, geographic coverage is empty, and there is no country column.
-	No latitude or longitude. The file asks whether GPS was taken at the census and stores elevation, not coordinates.
-	District names were not checked against GADM.
-	missing variables: country, latitude, longitude
-	unknown variables: survey_group_
+	issues <- "
+	The survey has no yields that can be used. See notes.
+	The area of the plot is an estimate by the farmer.
 "
 
-notes <- "
-	Mama SASHA cross-sectional endline, March to May 2014. Household id, district, village, elevation, and interview date are in MAMA_SASHA_end_pg1_hh_id.dta.
-	The description says Bungoma and Busia, Kenya. The title does not name a country, geographic coverage is empty, and there is no country column, so country is not set.
-	Elevation codes -8 and -9 are the missing codes used in this file (the same codes are used for unused callback dates). They are set to missing.
-	a06b is intervention or control.
-	Not processed: Phone numbers and the other interview-time fields.
-	Not processed: Division, location, and sublocation names.
-	Not processed: The other modules: adult and child demography, diet, food security, nutrition, attitudes, crop production, sweetpotato sales and practice, seed system, project exposure, assets, housing, and anthropometry.
-	Not processed: haconver.dta, sp_conv.dta, the questionnaire workbook, and the Stata dictionary.
-	Not processed: MAMA SASHA _end_questionnaire.xlsx: design, layout, or protocol sheet, not plot or survey records.
-	Not processed: MAMA SASHA end_data_dictionary.do: documentation or a codebook, not an observation table.
-	Not processed: MAMA_SASHA-end_pg17_seedsystem_02.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: MAMA_SASHA_end_pg10_parity_woman.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: MAMA_SASHA_end_pg11_consumption_VitA.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: MAMA_SASHA_end_pg12_crop_production.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: MAMA_SASHA_end_pg13_sp_sales_01.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: MAMA_SASHA_end_pg13_sp_sales_02.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: MAMA_SASHA_end_pg15_project_exposure.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: MAMA_SASHA_end_pg17_seedsystem_01.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: MAMA_SASHA_end_pg18_SP_practise_01.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: MAMA_SASHA_end_pg2_adult_demog.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: MAMA_SASHA_end_pg20_sp_practice_02.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: MAMA_SASHA_end_pg21_assets.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: MAMA_SASHA_end_pg22_housing.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: MAMA_SASHA_end_pg23_anthropometry.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: MAMA_SASHA_end_pg3A_child_demog.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: MAMA_SASHA_end_pg3B_refchild.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: MAMA_SASHA_end_pg4_dietdiversity.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: MAMA_SASHA_end_pg5_food_security.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: MAMA_SASHA_end_pg6_nutrition.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: MAMA_SASHA_end_pg8_attitudes.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: MAMA_SASHA_end_pg9_health_nutrition.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	notes <- "
+	Household survey from March to May 2014, at the end of the project. One record for each sweetpotato plot.
+	Households without a sweetpotato plot are not included.
+	The sample is not the same as in the baseline survey (doi:10.21223/P3/VSEUG6). The same hhid is not the same household.
+	treatment is the type of village: with the Mama SASHA project (intervention) or without (control).
+	The harvest date is the first month with a major harvest, or a minor harvest if there was none, from April 2013 to March 2014.
+	percentage_sold is the middle of a class (e.g. 17 for 10-24%), for all sweetpotato of the household in 2013.
+	planting_method and hired_labour are for all sweetpotato of the household.
+	Sex, age and education are of the head of the household.
+	field_size was computed by the authors. Two plots of 40 and 81 ha are NA (probably another unit).
+	The coordinates are for the district.
+	MISSING: planting dates, varieties, fertilizer use.
+	NOT PROCESSED: harvests. They were asked as the frequency and amount in months with a minor or major harvest, mostly in local units. This does not give reliable yields (they are 2 to 3 t/ha, and 24 t/ha in the same way for the baseline survey).
+	NOT PROCESSED: harvest of the three most productive crops (without area), vine exchange, knowledge, health, diets, and assets other than livestock.
 "
 
 	uri <- "doi:10.21223/P3/M3ZMKR"
@@ -86,43 +65,116 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=3,
 		data_organization = "CIP",
 		publication = NA,
-		project = NA,
+		project = "Mama SASHA",
 		design = "quasi-experimental",
 		data_type = "survey",
+		treatment_vars = "none",
+		response_vars = "none",
+		related_to = "doi:10.21223/P3/VSEUG6",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 8
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 75
 	)
 
-	f <- ff[basename(ff) == "MAMA_SASHA_end_pg1_hh_id.dta"]
-	r <- haven::read_dta(f)
-	elev <- as.numeric(haven::zap_labels(r$a18))
-	elev[elev == -8 | elev == -9] <- NA
-	day <- as.integer(haven::zap_labels(r$a19a))
-	mon <- as.integer(haven::zap_labels(r$a19b))
-	yr <- as.integer(haven::zap_labels(r$a19c))
-	when <- as.Date(sprintf("%04d-%02d-%02d", yr, mon, day))
+	fhh <- ff[basename(ff) == "MAMA_SASHA_end_pg1_hh_id.dta"]
+	fmem <- ff[basename(ff) == "MAMA_SASHA_end_pg2_adult_demog.dta"]
+	fkid <- ff[basename(ff) == "MAMA_SASHA_end_pg3A_child_demog.dta"]
+	fland <- ff[basename(ff) == "MAMA_SASHA_end_pg12_crop_production.dta"]
+	fprac <- ff[basename(ff) == "MAMA_SASHA_end_pg13_sp_sales_01.dta"]
+	fplot <- ff[basename(ff) == "MAMA_SASHA_end_pg13_sp_sales_02.dta"]
+	fass <- ff[basename(ff) == "MAMA_SASHA_end_pg21_assets.dta"]
 
-	adm2 <- carobiner::fix_name(as.character(haven::zap_labels(r$a01a)), "title")
-	adm1 <- ifelse(grepl("Bunyala", adm2, ignore.case = TRUE), "Busia", "Bungoma")
+	rhh <- haven::read_dta(fhh)
+	rmem <- haven::read_dta(fmem)
+	rkid <- haven::read_dta(fkid)
+	rland <- haven::read_dta(fland)
+	rprac <- haven::read_dta(fprac)
+	rplot <- haven::read_dta(fplot)
+	rass <- haven::read_dta(fass)
 
+	crops <- data.frame(
+		code = c(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 20, 22, 28, 44, 50, 62, 71, 77, 85, 92, 93),
+		crop = c("maize", "rice", "sorghum", "cassava", "sweetpotato", "common bean", "groundnut", "banana", "sweetpotato", "potato", "tobacco", "chili pepper", "chili pepper", "sunflower", "sesame", "sugarcane", "cowpea", "vegetable", "tomato", "cowpea", "pea", "soybean", "millet", "kale", "taro", "yam", "vegetable")
+	)
+
+	# April to March
+	hv <- as.matrix(sapply(rplot[paste0("j17_", c(4:12, 1:3))], as.numeric))
+	first <- apply(hv, 1, function(x) c(which(x == 2), which(x == 1))[1])
+	color <- cbind(ifelse(rplot$j12 == 1, "orange", NA), ifelse(rplot$j10 == 1, "white", NA), ifelse(rplot$j11 == 1, "yellow", NA))
 	d <- data.frame(
-		trial_id = "MamaSASHA_endline_2014",
-		hhid = as.character(haven::zap_labels(r$hh_id)),
-		country = "Kenya",
-		adm1 = adm1,
-		adm2 = adm2,
-		location = carobiner::fix_name(as.character(haven::zap_labels(r$a05a)), "title"),
-		latitude = ifelse(adm1 == "Busia", 0.100, 0.569),
-		longitude = ifelse(adm1 == "Busia", 34.050, 34.558),
-		elevation = elev,
-		survey_group_ = as.character(haven::as_factor(r$a06b)),
-		date = as.character(when),
-		on_farm = TRUE,
-		is_survey = TRUE,
-		geo_from_source = FALSE
+		hhid = as.character(rplot$hh_id),
+		plot_id = as.character(rplot$jo6),
+		crop = "sweetpotato",
+		field_size = as.numeric(rplot$plot_area_ha),
+		flesh_color = apply(color, 1, function(x) paste(x[!is.na(x)], collapse=";")),
+		landscape_position = c("homestead", "upland", "lowland")[rplot$j07],
+		intercrops = ifelse(rplot$j14 == 0, "none", crops$crop[match(rplot$j15, crops$code)]),
+		harvest_date = c(sprintf("2013-%02d", 4:12), sprintf("2014-%02d", 1:3))[first]
 	)
+	d$field_size[which(d$field_size > 20)] <- NA
+	d$intercrops[which(d$intercrops == "sweetpotato")] <- NA
+	d$flesh_color[d$flesh_color == ""] <- NA
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	i <- match(d$hhid, rprac$hh_id)
+	pm <- cbind(ifelse(rprac$j05c == 1, "flat", NA), ifelse(rprac$j05b == 1, "mounds", NA), ifelse(rprac$j05a == 1, "ridges", NA))
+	pm <- apply(pm, 1, function(x) paste(x[!is.na(x)], collapse=";"))
+	pm[pm == ""] <- NA
+	d$planting_method <- pm[i]
+	d$hired_labour <- c(FALSE, TRUE)[match(rprac$j03b, 0:1)][i]
+	d$percentage_sold <- c(0, 5, 17, 37, 50, 62, 87, 100)[match(rprac$j23, 1:8)][i]
+
+	i <- match(d$hhid, rland$hh_id)
+	d$cropland_used <- as.numeric(rland$tot_area)[i]
+	d$cropland_used[which(d$cropland_used < 0.01 | d$cropland_used > 20)] <- NA
+	n <- rland$i01a + rland$i01b
+	n[rland$i01a < 0 | rland$i01b < 0 | n > 100] <- NA
+	d$n_fields <- as.integer(n)[i]
+
+	head <- rmem[rmem$rshead == 1, ]
+	i <- match(d$hhid, head$hh_id)
+	d$sex <- c("female", "male")[match(head$sex, 0:1)][i]
+	d$age <- 2014 - as.numeric(head$yrborn)[i]
+	d$age[which(d$age < 12 | d$age > 110)] <- NA
+	edu <- as.numeric(head$educ)
+	edu[edu == 20] <- 0
+	d$education <- as.character(cut(edu, c(-1, 0, 7, 8, 11, 13, 19), c("none", "primary incomplete", "primary", "secondary incomplete", "secondary", "tertiary")))[i]
+	n <- table(c(as.character(rmem$hh_id), as.character(rkid$hh_id)))
+	d$hh_size <- as.numeric(n[d$hhid])
+
+	i <- match(d$hhid, rhh$hh_id)
+	d$treatment <- ifelse(rhh$a06b == 1, "intervention", "control")[i]
+	d$country <- "Kenya"
+	d$adm2 <- carobiner::fix_name(as.character(rhh$a01a), "title")[i]
+	d$adm1 <- ifelse(d$adm2 == "Bunyala", "Busia", "Bungoma")
+	d$adm3 <- carobiner::fix_name(as.character(rhh$a03a), "title")[i]
+	d$location <- carobiner::fix_name(as.character(rhh$a05a), "title")[i]
+	d$elevation <- as.numeric(rhh$a18)[i]
+	d$elevation[which(d$elevation < 0)] <- NA
+	d$interview_date <- sprintf("%04d-%02d-%02d", as.integer(rhh$a19c), as.integer(rhh$a19b), as.integer(rhh$a19a))[i]
+
+	geo <- data.frame(
+		adm2 = c("Bungoma East", "Bungoma North", "Bunyala", "Kimilili"),
+		latitude = c(0.6000, 0.7833, 0.1000, 0.7833),
+		longitude = c(34.7333, 34.8833, 34.0333, 34.7167)
+	)
+	i <- match(d$adm2, geo$adm2)
+	d$latitude <- geo$latitude[i]
+	d$longitude <- geo$longitude[i]
+	d$geo_from_source <- FALSE
+	d$geo_source <- "LLM memory"
+
+	d$trial_id <- "Mama SASHA endline"
+	d$on_farm <- TRUE
+	d$is_survey <- TRUE
+
+	animals <- c("cattle", "sheep", "goat", "chicken")
+	long <- data.frame(
+		hhid = rep(as.character(rass$hh_id), 4),
+		animal = rep(animals, each=nrow(rass)),
+		heads = as.numeric(unlist(rass[paste0("m02_", 34:37)]))
+	)
+	long <- long[which(long$heads >= 0 & long$hhid %in% d$hhid), ]
+
+	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

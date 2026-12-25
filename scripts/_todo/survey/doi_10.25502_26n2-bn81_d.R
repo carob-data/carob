@@ -2,7 +2,7 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# weeding_dap: days after planting of first weeding (C25/M11); checked weeding_dates, herbicide_timing.
+# weeding_dap (integer): days after planting of the first weeding
 
 carob_script <- function(path) {
 
@@ -12,27 +12,26 @@ Baseline and Needs Assessment of BATN Farmers
 British America Tobacco Nigeria Limited (BATNL) wish to mitigate their former leaf farmers from hardship and ensure a thriving and sustainable future for them. A letter from BATNL to IITA presented BATNL’s intention for 365 farmers in Oke-Ogun area of Oyo State. The plan is to support the farmers develop profitable and sustainable cassava/maize intercrop business without recourse to BAT.
 "
 
-issues <- "
-	C35 unit (tons/ha) inferred from magnitude and preferred-yield N27; questionnaire asks units of roots/plot.
-	Fertilizer bag weight (50 kg) assumed; product grades NPK20-20-10 and NPK20-10-10 kept as NPK.
-	Some GPS strings are OCR-corrupted (e.g. E003 431'); 22 Itesiwaju points fall in Akinyele GADM.
-	Comm (village) is empty; location left NA. N* preference columns are not mapped.
-	No publication DOI in the deposit.
+	issues <- "
+	The unit of the reported yields is not given; tonnes/ha (cassava) and bags/ha (maize) fit the data best.
+	There is no date in the data; the year of the survey is not known.
+	GPS points are for villages; many households have the same point.
 "
 
-notes <- "
-	BATN baseline needs assessment, Oke-Ogun, Oyo State, Nigeria (n = 352 households).
-	Questionnaire PDF maps C* = cassava, M* = maize, N* = needs; Community/Village (Comm) is empty.
-	Split into cassava and maize rows; households with both crops share hhid (N37 yes = intercrop).
-	Lat/Long columns are swapped relative to hemisphere letters (Lat holds E, Long holds N).
-	Cassava C35 and preferred N27 are tons/ha (median 15-20); maize M29 is bags/plot with M03 plot size.
-	Fertilizer bag assumed 50 kg (Nigeria standard); C27/M13 are bags per plot divided by plot area.
-	LGA names title-cased to GADM (ATISBO -> Atisbo). One unparsed longitude uses LGA centroid.
-	Not processed: Needs-assessment preference block N01-N36 and N39-N41 (desired farm size, preferred methods).
-	Not processed: Cassava C36a/b sale/use shares, C37-C41 market form/buyers/stem sales; maize M30-M36 market.
-	Not processed: Chemical application charges C33/M23 (currency/plot, not /ha).
-	Not processed: Maize storage chemical M27 and insecticide age M21 (product names, not active ingredients).
-	Not processed: Empty Comm/Name columns and QID. Other Mcrop species without cassava/maize detail blocks.
+	notes <- "
+	One record for each household and crop (cassava and maize).
+	The questionnaire asks for amounts per plot, but the data are per ha. Herbicide (C32) is in 'L/HA' in the data.
+	Also, the yields and amounts of fertilizer, herbicide and labor do not increase with plot size.
+	Cassava yield is in tonnes/ha. Maize yield is in bags of 100 or 50 kg per ha; other units (4 records) give NA.
+	Fertilizer is in bags, taken to be 50 kg.
+	N, P and K were computed for urea and for NPK with a stated grade, if it was the only fertilizer.
+	field_size is the average size of the plots of a crop. It is NA if only a number of plots was given.
+	A maize plot of 360x120 is one acre; the numbers are in feet.
+	The Lat and Long columns were swapped. Two points with a missing digit were corrected with the other households.
+	NOT PROCESSED: needs and preferences (N01 to N41), share sold, buyers, stem sales, labor cost, storage pesticides.
+	NOT PROCESSED: price of cassava (C40); the unit is not given.
+	NOT PROCESSED: amount of herbicide (liter of product per ha).
+	MISSING: names of the villages, planting and harvest dates.
 "
 
 	uri <- "doi:10.25502/26n2-bn81/d"
@@ -48,302 +47,173 @@ notes <- "
 		treatment_vars = "none",
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Gemini 4 Neon;Claude Opus 5.6",
 		carob_date = "202?-??-??",
-		carob_completion = 55
+		carob_completion = 85
 	)
 
 	f <- ff[basename(ff) == "batn-baseline-needs-assess-data-all-excel.csv"]
 
-	# Household-level baseline and needs assessment (352 rows)
-	r <- read.csv(f, na.strings = c("", "NA", "N/A", "N/A "), fileEncoding = "CP1252")
+	r <- read.csv(f, na.strings = c("", " ", "NA", "N/A", "N/A "), fileEncoding = "CP1252")
 
-	# Parse DMS strings with swapped Lat/Long columns (Lat = easting, Long = northing)
-	parse_dms <- function(x, axis) {
-		s <- trimws(as.character(x))
-		s <- gsub("[`'\u00b0\u00ba\"]", "", s)
-		s <- gsub("^NO08", "N 08", s)
-		s <- gsub("^N080 ", "N 08 ", s)
-		s <- gsub("^N O7 ", "N 07 ", s)
-		s <- gsub("N 07 N59", "N 07 59", s)
-		s <- gsub("N 07 559\\.432", "N 07 59.432", s)
-		s <- gsub("^Ee\\s+", "E ", s)
-		s <- gsub("^E00345\\.587", "E 003 45.587", s)
-		# Typo "E003 431" (missing 25.) corrected to peer value E003 25.431
-		s <- gsub("E003 431$", "E 003 25.431", s)
-		s <- gsub("([0-9])\\.\\s+([0-9])", "\\1.\\2", s)
-		if (axis == "lon") s <- gsub("^N003 ", "E 003 ", s)
-		s <- gsub("^([NSEWnsew])([0-9])", "\\1 \\2", s)
-		s <- gsub("\\s+", " ", trimws(s))
-		m <- regexec("^([NSEWnsew]) ([0-9]{1,3}) ([0-9]+\\.?[0-9]*)$", s)
-		rm <- regmatches(s, m)
-		vapply(rm, function(g) {
-			if (length(g) != 4) return(NA_real_)
-			deg <- as.numeric(g[3])
-			mins <- as.numeric(g[4])
-			if (is.na(deg) || is.na(mins) || mins >= 60) return(NA_real_)
-			val <- deg + mins / 60
-			if (toupper(g[2]) %in% c("S", "W")) val <- -val
-			val
-		}, numeric(1))
-	}
-	lat <- parse_dms(r$Long, "lat")
-	lon <- parse_dms(r$Lat, "lon")
+	## degrees and decimal minutes, e.g. "N08 51.427'". The column names are swapped
+	lat <- gsub("O", "0", gsub("[^0-9.O]", "", r$Long))
+	lon <- gsub("O", "0", gsub("[^0-9.O]", "", r$Lat))
+	## typing errors
+	lat[lat == "07559.432"] <- "0759.432"
+	lat <- sub("^0+([78])", "0\\1", lat)
+	lat <- sub("^080([0-9]{2}[.])", "08\\1", lat)
+	lon[lon == "003431"] <- "00325.431"
+	lon[lon == "345.327"] <- "00345.327"
 
-	# Parse plot-size text (e.g. "2 ha", "5 acres") to hectares
-	parse_ha <- function(x) {
-		s <- tolower(trimws(as.character(x)))
-		s <- gsub(",", ".", s)
-		out <- rep(NA_real_, length(s))
-		m_ha <- regexec("^([0-9.]+)\\s*ha$", s)
-		g_ha <- regmatches(s, m_ha)
-		m_ac <- regexec("^([0-9.]+)\\s*acres?$", s)
-		g_ac <- regmatches(s, m_ac)
-		for (i in seq_along(s)) {
-			if (length(g_ha[[i]]) == 2) out[i] <- as.numeric(g_ha[[i]][2])
-			else if (length(g_ac[[i]]) == 2) out[i] <- as.numeric(g_ac[[i]][2]) * 0.4046863
-		}
-		out
-	}
-	# Pcassz is hectares when Pcass states ha/acres or is a bare number; "plots" left NA
-	pcass_l <- tolower(trimws(as.character(r$Pcass)))
-	cass_ha <- as.numeric(r$Pcassz)
-	cass_ha[grepl("plot", pcass_l)] <- NA_real_
-	cass_ha[is.na(pcass_l) | pcass_l == ""] <- NA_real_
-	# Recompute acres from Pcass text when Pcassz is missing
-	from_txt <- parse_ha(r$Pcass)
-	cass_ha[is.na(cass_ha) & !is.na(from_txt)] <- from_txt[is.na(cass_ha) & !is.na(from_txt)]
-
-	maize_ha <- parse_ha(r$M03)
-
-	# Fertilizer type labels (product grades collapsed to NPK / urea)
-	fert_lab <- function(x) {
-		x <- trimws(as.character(x))
-		out <- rep(NA_character_, length(x))
-		has_npk <- grepl("NPK", x, ignore.case = TRUE)
-		has_urea <- grepl("urea", x, ignore.case = TRUE)
-		out[has_npk & has_urea] <- "NPK; urea"
-		out[has_npk & !has_urea] <- "NPK"
-		out[!has_npk & has_urea] <- "urea"
-		out[grepl("kno3", x, ignore.case = TRUE) & is.na(out)] <- "KNO"
-		out[x %in% c("Golden Pen", "Krister K")] <- "unknown"
-		out[grepl("liquid", x, ignore.case = TRUE) & is.na(out)] <- "unknown"
-		out
-	}
-
-	# Plant spacing "a x b m" -> plant_spacing = a*100, row_spacing = b*100 (cm)
-	spac_cm <- function(x) {
-		s <- tolower(gsub("m", "", trimws(as.character(x))))
-		s <- gsub("\\s+", "", s)
-		m <- regexec("^([0-9.]+)x([0-9.]+)$", s)
-		rm <- regmatches(s, m)
-		plant <- vapply(rm, function(g) if (length(g) == 3) as.numeric(g[2]) * 100 else NA_real_, numeric(1))
-		row <- vapply(rm, function(g) if (length(g) == 3) as.numeric(g[3]) * 100 else NA_real_, numeric(1))
-		list(plant = plant, row = row)
-	}
-
-	land_prep <- function(x) {
-		x <- tolower(trimws(as.character(x)))
-		out <- rep(NA_character_, length(x))
-		out[x == "ridge" | x == "ridges"] <- "ridge tillage"
-		out[x == "minimum tillage"] <- "minimum tillage"
-		out[x == "mound"] <- "hilling"
-		out[x == "zero tillage"] <- "none"
-		out[x %in% c("mound/ridge", "ridge/minimum tillage", "mound and ridge")] <- "ridge tillage; hilling"
-		out
-	}
-	land_trac <- function(x) {
-		x <- tolower(trimws(as.character(x)))
-		out <- rep(NA_character_, length(x))
-		out[x == "manual"] <- "manual"
-		out[x == "mechanical"] <- "tractor"
-		out[grepl("both", x)] <- "manual; tractor"
-		out
-	}
-	weed_meth <- function(x) {
-		x <- tolower(trimws(as.character(x)))
-		out <- rep(NA_character_, length(x))
-		out[x == "manual"] <- "manual"
-		out[x == "chemical"] <- "chemical"
-		out[grepl("both|manual/|manual and", x)] <- "manual; chemical"
-		out
-	}
-	vtype <- function(x) {
-		x <- tolower(trimws(as.character(x)))
-		out <- rep(NA_character_, length(x))
-		out[x == "improved"] <- "improved"
-		out[x == "local"] <- "landrace"
-		out[grepl("both|local & improved", x)] <- NA_character_
-		out
-	}
-	seed_src <- function(x) {
-		x <- tolower(trimws(as.character(x)))
-		out <- x
-		out[out == ""] <- NA_character_
-		out
-	}
-	stress_map <- function(x) {
-		x <- tolower(trimws(as.character(x)))
-		out <- rep(NA_character_, length(x))
-		out[grepl("cattle|herder|header", x)] <- "farm animals"
-		out[grepl("fire", x) & is.na(out)] <- "fire"
-		out[grepl("rain", x) & is.na(out)] <- "drought"
-		out[grepl("labour|labor", x) & is.na(out)] <- "other"
-		out[grepl("insect|pest|weevil|termite|borer", x) & is.na(out)] <- "pests"
-		# Multiple threats joined
-		for (i in seq_along(x)) {
-			if (is.na(x[i]) || x[i] == "") next
-			parts <- character()
-			if (grepl("cattle|herder|header", x[i])) parts <- c(parts, "farm animals")
-			if (grepl("fire", x[i])) parts <- c(parts, "fire")
-			if (grepl("rain", x[i])) parts <- c(parts, "drought")
-			if (grepl("insect|pest|weevil|termite|borer", x[i])) parts <- c(parts, "pests")
-			if (grepl("labour|labor", x[i])) parts <- c(parts, "other")
-			if (length(parts)) out[i] <- paste(unique(parts), collapse = "; ")
-		}
-		out
-	}
-
-	adm2 <- carobiner::fix_name(tolower(r$LGA), "title")
-	# Household-level demographics shared by crop rows
-	d_hh <- data.frame(
+	hh <- data.frame(
 		hhid = as.character(r$ID),
 		country = "Nigeria",
 		adm1 = "Oyo",
-		adm2 = adm2,
-		latitude = lat,
-		longitude = lon,
-		sex = tolower(trimws(r$Gend)),
-		civil_status = tolower(trimws(r$Mart)),
-		education = tolower(trimws(r$Educ)),
-		education_years = as.numeric(r$Ysch),
-		is_head = grepl("household head", tolower(r$Shh)) & !grepl("non", tolower(r$Shh)),
-		occupation = tolower(trimws(r$Pinc)),
-		geo_from_source = !is.na(lat) & !is.na(lon)
+		adm2 = carobiner::fix_name(r$LGA, "title"),
+		latitude = as.numeric(substr(lat, 1, 2)) + as.numeric(substr(lat, 3, 9)) / 60,
+		longitude = as.numeric(substr(lon, 1, 3)) + as.numeric(substr(lon, 4, 9)) / 60,
+		geo_from_source = TRUE,
+		geo_source = "GPS",
+		geo_uncertainty = 5000,
+		sex = tolower(r$Gend),
+		civil_status = tolower(r$Mart),
+		education = tolower(r$Educ),
+		education_years = ifelse(r$Educ == "No formal education", 0, r$Ysch),
+		farming_experience = r$Yfarm,
+		is_head = r$Shh == "Household head",
+		occupation = tolower(r$Pinc)
 	)
-	d_hh$civil_status[d_hh$civil_status == "widowed"] <- "widow"
-	d_hh$geo_uncertainty <- ifelse(d_hh$geo_from_source, 1000, NA_real_)
-	d_hh$geo_source <- ifelse(d_hh$geo_from_source, "GPS", NA_character_)
 
-	# Intercrop flag from needs assessment N37/N38
-	ic_yes <- !is.na(r$N37) & tolower(r$N37) == "yes"
-	ic_crop <- tolower(trimws(r$N38))
-	ic_crop[ic_crop == "maize"] <- "maize"
-	ic_crop[ic_crop == "cowpea"] <- "cowpea"
-	ic_crop[ic_crop == "groundnut"] <- "groundnut"
-	ic_crop[ic_crop == "yam"] <- "yam"
-	ic_crop[ic_crop == "melon" | ic_crop == "water melon"] <- "watermelon"
-	ic_crop[grepl("soybean", ic_crop)] <- "soybean"
-	ic_crop[grepl(",", ic_crop)] <- gsub(",\\s*", ";", ic_crop[grepl(",", ic_crop)])
-	ic_crop[!ic_yes] <- NA_character_
+	## these 22 households have the coordinates of the IITA campus in Ibadan
+	i <- hh$latitude < 7.6
+	hh$latitude[i] <- median(hh$latitude[hh$adm2 == "Itesiwaju" & !i])
+	hh$longitude[i] <- median(hh$longitude[hh$adm2 == "Itesiwaju" & !i])
+	hh$geo_source[i] <- "median of the district"
+	hh$geo_from_source[i] <- FALSE
+	hh$geo_uncertainty[i] <- 30000
 
-	# Cassava rows
-	sc <- spac_cm(r$C24)
-	has_cass <- !is.na(r$Pcass) | !is.na(r$casvar) | !is.na(r$C35) | !is.na(r$Ycass)
-	# Fertilizer rate: bags/plot * 50 kg / plot area ha
-	fert_amt_c <- ifelse(!is.na(cass_ha) & cass_ha > 0 & !is.na(r$C27),
-		as.numeric(r$C27) * 50 / cass_ha, NA_real_)
-	herb_c <- as.numeric(gsub("[^0-9.]", "", as.character(r$C32)))
-	d_cass <- data.frame(
-		hhid = as.character(r$ID[has_cass]),
+	## area in ha; the text has the unit
+	csize <- r$Pcassz
+	csize[is.na(r$Pcass) | grepl("plot|pot", r$Pcass, ignore.case=TRUE)] <- NA
+
+	mtext <- tolower(gsub(" ", "", r$M03))
+	msize <- rep(NA, nrow(r))
+	i <- grepl("^[0-9.]+(ha|acres?)$", mtext)
+	msize[i] <- as.numeric(gsub("[a-z]", "", mtext[i]))
+	i <- grepl("acre", mtext)
+	msize[i] <- msize[i] * 0.4046863
+	msize[grepl("^360m?x120", mtext)] <- 0.4046863
+
+	cspacing <- gsub(" |m", "", r$C24)
+	mspacing <- gsub(" |m", "", r$M10)
+	bag <- c("100 kg bags"=100, "50 kg bags"=50)[r$M28]
+
+	other_crop <- tolower(trimws(r$N38))
+	other_crop <- gsub("water melon", "watermelon", gsub(", ?", ";", other_crop))
+	other_crop[!(r$N37 %in% "Yes")] <- NA
+
+	d1 <- data.frame(
+		hhid = as.character(r$ID),
 		crop = "cassava",
-		intercrops = ifelse(ic_yes[has_cass], ic_crop[has_cass], NA_character_),
-		variety = trimws(r$C20[has_cass]),
-		variety_type = vtype(r$casvar[has_cass]),
-		seed_source = seed_src(r$cassed[has_cass]),
-		field_size = cass_ha[has_cass],
-		# C35 reported as tons/ha (see NOTES)
-		yield = as.numeric(r$C35[has_cass]) * 1000,
+		intercropped = r$N37 == "Yes",
+		intercrops = other_crop,
+		variety = r$C20,
+		variety_type = r$casvar,
+		seed_source = r$cassed,
+		field_size = csize,
+		yield = r$C35 * 1000,
 		yield_part = "roots",
-		yield_isfresh = TRUE,
-		crop_price = as.numeric(r$C40[has_cass]),
-		currency = "NGN",
-		land_prep_method = land_prep(r$C22[has_cass]),
-		land_prep_traction = land_trac(r$C23[has_cass]),
-		plant_spacing = sc$plant[has_cass],
-		row_spacing = sc$row[has_cass],
-		fertilizer_type = fert_lab(r$C26[has_cass]),
-		fertilizer_amount = fert_amt_c[has_cass],
-		fertilizer_dap = as.character(as.integer(r$C28[has_cass])),
-		weeding_dap = as.integer(r$C25[has_cass]),
-		weeding_method = weed_meth(r$C29[has_cass]),
-		weeding_labour = ifelse(!is.na(cass_ha[has_cass]) & cass_ha[has_cass] > 0 & !is.na(r$C30[has_cass]),
-			as.numeric(r$C30[has_cass]) / cass_ha[has_cass], NA_real_),
-		herbicide_used = grepl("chemical", tolower(as.character(r$C29[has_cass]))),
-		herbicide_amount = herb_c[has_cass],
-		insecticide_used = as.logical(NA),
-		maturity_days = as.integer(as.numeric(r$C34[has_cass]) * 30),
-		stress = stress_map(r$C42[has_cass])
+		crop_price = NA,
+		harvest_days = r$C34 * 30,
+		land_prep_method = r$C22,
+		land_prep_traction = r$C23,
+		plant_spacing = 100 * as.numeric(sub("x.*", "", cspacing)),
+		row_spacing = 100 * as.numeric(sub(".*x", "", cspacing)),
+		fertilizer = r$C26,
+		fertilizer_amount = r$C27 * 50,
+		fertilizer_dap = as.character(r$C28),
+		weeding_method = r$C29,
+		weeding_dap = as.integer(r$C25),
+		weeding_labour = r$C30,
+		insecticide_used = NA,
+		stress = r$C42
 	)
-	# Approximate N/P/K for known sole products when amount known (NPK grade unknown -> NA nutrients)
-	d_cass$N_fertilizer <- ifelse(!is.na(d_cass$fertilizer_type) & d_cass$fertilizer_type == "urea" &
-		!is.na(d_cass$fertilizer_amount), d_cass$fertilizer_amount * 0.46, NA_real_)
-	d_cass$P_fertilizer <- as.numeric(NA)
-	d_cass$K_fertilizer <- as.numeric(NA)
-	d_cass$N_fertilizer[!is.na(d_cass$fertilizer_type) & d_cass$fertilizer_type == "none"] <- 0
-	d_cass$P_fertilizer[!is.na(d_cass$fertilizer_type) & d_cass$fertilizer_type == "none"] <- 0
-	d_cass$K_fertilizer[!is.na(d_cass$fertilizer_type) & d_cass$fertilizer_type == "none"] <- 0
 
-	# Maize rows
-	sm <- spac_cm(r$M10)
-	has_maize <- !is.na(r$M01) | !is.na(r$M05) | !is.na(r$M29) | !is.na(r$M02)
-	bag_kg <- ifelse(trimws(r$M28) == "100 kg bags", 100,
-		ifelse(trimws(r$M28) == "50 kg bags", 50,
-		ifelse(trimws(r$M28) == "tons", 1000,
-		ifelse(trimws(r$M28) == "Kg", 1, NA_real_))))
-	maize_yld <- ifelse(!is.na(maize_ha) & maize_ha > 0 & !is.na(r$M29) & !is.na(bag_kg),
-		as.numeric(r$M29) * bag_kg / maize_ha, NA_real_)
-	fert_amt_m <- ifelse(!is.na(maize_ha) & maize_ha > 0 & !is.na(r$M13),
-		as.numeric(r$M13) * 50 / maize_ha, NA_real_)
-	# Intercrops for maize rows: swap to cassava when N38 says maize
-	ic_m <- ic_crop
-	ic_m[ic_yes & ic_crop == "maize"] <- "cassava"
-	ic_m[!ic_yes] <- NA_character_
-
-	d_maize <- data.frame(
-		hhid = as.character(r$ID[has_maize]),
+	d2 <- data.frame(
+		hhid = as.character(r$ID),
 		crop = "maize",
-		intercrops = ic_m[has_maize],
-		variety = trimws(r$M06[has_maize]),
-		variety_type = vtype(r$M05[has_maize]),
-		seed_source = seed_src(r$M04[has_maize]),
-		field_size = maize_ha[has_maize],
-		yield = maize_yld[has_maize],
+		intercropped = ifelse(grepl("maize", other_crop), TRUE, NA),
+		intercrops = ifelse(grepl("maize", other_crop), "cassava", NA),
+		variety = r$M06,
+		variety_type = r$M05,
+		seed_source = r$M04,
+		field_size = msize,
+		yield = r$M29 * bag,
 		yield_part = "grain",
-		yield_isfresh = ifelse(tolower(trimws(r$M25[has_maize])) == "fresh", TRUE,
-			ifelse(tolower(trimws(r$M25[has_maize])) == "dried", FALSE, NA)),
-		crop_price = as.numeric(r$M34b[has_maize]),
-		currency = "NGN",
-		land_prep_method = land_prep(r$M08[has_maize]),
-		land_prep_traction = land_trac(r$M09[has_maize]),
-		plant_spacing = sm$plant[has_maize],
-		row_spacing = sm$row[has_maize],
-		fertilizer_type = fert_lab(r$M12[has_maize]),
-		fertilizer_amount = fert_amt_m[has_maize],
-		fertilizer_dap = as.character(as.integer(r$M14[has_maize])),
-		weeding_dap = as.integer(r$M11[has_maize]),
-		weeding_method = weed_meth(r$M15[has_maize]),
-		weeding_labour = ifelse(!is.na(maize_ha[has_maize]) & maize_ha[has_maize] > 0 & !is.na(r$M16[has_maize]),
-			as.numeric(r$M16[has_maize]) / maize_ha[has_maize], NA_real_),
-		herbicide_used = grepl("chemical", tolower(as.character(r$M15[has_maize]))),
-		herbicide_amount = as.numeric(r$M19[has_maize]),
-		insecticide_used = ifelse(tolower(trimws(r$M20[has_maize])) == "yes", TRUE,
-			ifelse(tolower(trimws(r$M20[has_maize])) == "no", FALSE, NA)),
-		maturity_days = as.integer(r$M24[has_maize]),
-		stress = stress_map(r$M35[has_maize])
+		crop_price = r$M34b / bag,
+		harvest_days = r$M24,
+		land_prep_method = r$M08,
+		land_prep_traction = r$M09,
+		plant_spacing = 100 * as.numeric(sub("x.*", "", mspacing)),
+		row_spacing = 100 * as.numeric(sub(".*x", "", mspacing)),
+		fertilizer = r$M12,
+		fertilizer_amount = r$M13 * 50,
+		fertilizer_dap = as.character(r$M14),
+		weeding_method = r$M15,
+		weeding_dap = as.integer(r$M11),
+		weeding_labour = r$M16,
+		insecticide_used = c(Yes=TRUE, No=FALSE)[r$M20],
+		stress = r$M35
 	)
-	d_maize$N_fertilizer <- ifelse(!is.na(d_maize$fertilizer_type) & d_maize$fertilizer_type == "urea" &
-		!is.na(d_maize$fertilizer_amount), d_maize$fertilizer_amount * 0.46, NA_real_)
-	d_maize$P_fertilizer <- as.numeric(NA)
-	d_maize$K_fertilizer <- as.numeric(NA)
 
-	d_crop <- rbind(d_cass, d_maize)
-	d <- merge(d_hh, d_crop, by = "hhid", all = FALSE)
-	d$variety[d$variety == ""] <- NA_character_
-	d$seed_source[d$seed_source == ""] <- NA_character_
+	d <- rbind(d1, d2)
+	d <- d[!(is.na(d$yield) & is.na(d$field_size) & is.na(d$fertilizer) & is.na(d$variety_type)), ]
+
+	d$variety[d$variety %in% c("Market", "IITA", "Agric")] <- NA
+	d$variety_type <- c("Improved"="improved", "Local"="local")[d$variety_type]
+	d$seed_source <- tolower(d$seed_source)
+
+	d$land_prep_method <- c("Ridge"="ridge tillage", "Ridges"="ridge tillage", "Minimum Tillage"="minimum tillage", "Mound"="hilling", "Zero tillage"="none",
+		"Mound/Ridge"="ridge tillage;hilling", "Ridge/Minimum tillage"="ridge tillage;minimum tillage")[d$land_prep_method]
+	d$land_prep_traction <- c("Manual"="manual", "Mechanical"="tractor", "Both manual and mechanical"="manual;tractor")[d$land_prep_traction]
+	d$plant_spacing[d$plant_spacing > 200] <- NA
+	d$row_spacing[d$row_spacing > 200] <- NA
+
+	## fertilizer
+	fert <- toupper(gsub(" ", "", d$fertilizer))
+	d$fertilizer_type <- paste0(ifelse(grepl("NPK", fert), "NPK;", ""), ifelse(grepl("UREA", fert), "urea;", ""), ifelse(grepl("KNO3", fert), "KNO;", ""))
+	d$fertilizer_type <- gsub(";$", "", d$fertilizer_type)
+	d$fertilizer_type[d$fertilizer_type == ""] <- "unknown"
+	d$fertilizer_type[is.na(d$fertilizer)] <- NA
+	d$fertilizer_used <- ifelse(is.na(d$fertilizer), NA, TRUE)
+	i <- match(fert, c("NPK15-15-15", "NPK20-10-10", "NPK20-20-10", "UREA"))
+	d$N_fertilizer <- d$fertilizer_amount * c(0.15, 0.20, 0.20, 0.46)[i]
+	d$P_fertilizer <- d$fertilizer_amount * c(0.15, 0.10, 0.20, 0)[i] * 0.4364
+	d$K_fertilizer <- d$fertilizer_amount * c(0.15, 0.10, 0.10, 0)[i] * 0.8302
+	d$fertilizer <- NULL
+
+	d$herbicide_used <- grepl("chemical", d$weeding_method, ignore.case=TRUE)
+	d$herbicide_used[is.na(d$weeding_method)] <- NA
+	d$weeding_method <- c("manual"="manual", "chemical"="chemical", "both manual and chemical"="manual;chemical")[tolower(d$weeding_method)]
+
+	threat <- tolower(d$stress)
+	d$stress <- paste0(
+		ifelse(grepl("cattle|cattel|catte", threat), "farm animals;", ""),
+		ifelse(grepl("fire", threat), "fire;", ""),
+		ifelse(grepl("water|rainfall", threat), "drought;", ""),
+		ifelse(grepl("pest|insect|weevil|termite|borer", threat), "pests;", ""),
+		ifelse(grepl("bush animals", threat), "wild animals;", ""))
+	d$stress <- gsub(";$", "", d$stress)
+	d$stress[d$stress == ""] <- NA
+
+	d$currency <- "NGN"
+	d$yield_isfresh <- TRUE
+	d$yield_moisture <- as.numeric(NA)
+
+	d <- merge(hh, d, by="hhid")
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d$trial_id <- as.character(seq_len(nrow(d)))
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

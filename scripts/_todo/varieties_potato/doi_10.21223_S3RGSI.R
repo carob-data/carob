@@ -2,24 +2,29 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# plant_vigor_: plant vigor score (1 = very weak to 9 = very vigorous, CIP scale).
-# plant_uniformity_: plant uniformity score (1 = very poor to 9 = very uniform, CIP scale).
-# flowering_score_: flowering degree score (0 = no buds to 7 = profuse, CIP scale).
-# flower_color_: predominant flower color (pink, white).
-# growth_habit_: plant growth habit code (PGH, 1-7 scale).
-# senescence_score_: foliage senescence score (1 = very late/green to 9 = very early/senescent, CIP scale; in long table).
-# stolon_length_: stolon length score (1 = very short to 9 = very long, CIP scale).
-# tuber_appearance_: visual tuber appearance score (1 = very poor to 9 = excellent, CIP scale).
-# tuber_uniformity_: visual tuber uniformity score (1 = very poor to 9 = very uniform, CIP scale).
-# tuber_size_: visual tuber size score (1 = very small to 9 = very large, CIP scale).
-# tuber_cracking_: percentage of tubers with cracking (%).
-# secondary_growth_: percentage of tubers with secondary growth (%).
-# tuber_sprouting_: percentage of tubers with sprouting at harvest (%).
-# tuber_knobbiness_: percentage of tubers with knobbiness/malformation (%).
-# tuber_lenticels_: percentage of tubers with enlarged lenticels (%).
-# nematicide_used_: whether a nematicide was applied (logical).
-# nematicide_product_: nematicide active ingredient applied (cadusafos).
-# Unmatched vocabulary terms: fungicide_product ("propineb").
+# plant_vigor: plant vigor score (1 = very weak to 9 = very vigorous, CIP scale).
+# plant_uniformity: plant uniformity score (1 = very poor to 9 = very uniform, CIP scale).
+# flowering_score: flowering degree score (0 = no buds to 7 = profuse, CIP scale).
+# flower_color: predominant flower color (pink, white).
+# growth_habit: plant growth habit code (PGH, 1-7 scale).
+# senescence_score: foliage senescence score (1 = very late/green to 9 = very early/senescent, CIP scale; in long table).
+# stolon_length_score: stolon length score (1 = very short to 9 = very long, CIP scale).
+# tuber_appearance: visual tuber appearance score (1 = very poor to 9 = excellent, CIP scale).
+# tuber_uniformity: visual tuber uniformity score (1 = very poor to 9 = very uniform, CIP scale).
+# tuber_size_score: visual tuber size score (1 = very small to 9 = very large, CIP scale).
+# tuber_cracking: percentage of tubers with cracking (%).
+# secondary_growth: percentage of tubers with secondary growth (%).
+# tuber_sprouting: percentage of tubers with sprouting at harvest (%).
+# tuber_knobbiness: percentage of tubers with knobbiness/malformation (%).
+# tuber_lenticels: percentage of tubers with enlarged lenticels (%).
+# nematicide_used: whether a nematicide was applied (logical).
+# nematicide_product: nematicide active ingredient applied (cadusafos).
+
+## NEW VALUES
+# fungicide_product: propineb
+
+## DUPLICATE
+# 01_LTVR_Majes_2022_Cycle 7.xlsx (the Arequipa 2022 trial) is also in doi_10.21223_PNCHJP. It is processed there, not here.
 
 carob_script <- function(path) {
 
@@ -33,27 +38,28 @@ Evaluation of abiotic stress tolerance in advance potato clones of the lowland t
 "
 
 issues <- "
-	San Ramon 2021 fertilizer rates contradict between sheets: Fertilizacion specifies 180-180-160 kg/ha N-P2O5-K2O (DAP, KCl, AN), whereas Crop_management lists two applications of 4 g/plant ammonium nitrate (33% N, 3% P2O5, ~98 kg/ha N); N_fertilizer, P_fertilizer, and K_fertilizer are left NA for San Ramon 2021.
-	San Ramon 2021 Weather_data appears to map soil temperature into TMAX (lags air temp by 1 h, warmer by ~5.7 C at night, TMIN > TMAX on 844 midday rows) and air temperature into TMIN, with TMEAN = (TMAX + TMIN)/2; TMIN is mapped to temp/tmin/tmax.
-	San Ramon 2021 Weather_data RHMEAN is stuck at 1.0% on 246 readings between 2021-08-27 and 2021-09-04 (sensor startup fault); these 246 readings are set to NA.
-	Huancayo 2022 Minimal sheet gives Elevation = 3.304 (km) and Admin3/Admin4 = \"UNALM\"/\"earth.google.com\"; corrected to elevation = 3304 m and official GADM units (Junín / Jauja / San Lorenzo).
-	Huancayo 2022 sheep manure (guano de ovino) rate is reported as 125 sacks/ha without kg/sack weight (OM_amount omitted).
-	Huancayo 2022 Original sheet has AVDM = 0 on 2 plots with no dry-matter samples (PLOT 450, 453) and CHIP_COLOR = 12 on PLOT 928 (OBS: \"1y42y3 ,2da fritura\", garbled multi-chip score on 1-5 scale); these invalid values are set to NA.
-	Unstandardized pesticide active ingredient kept in fungicide_product: propineb (Huancayo 2022).
-	Out-of-bounds values kept as recorded: plant_density = 0 and stem_density = 0 on plots with zero emergence, and 1 plot with yield_moisture = 90.003% (9.997% dry matter).
+	San Ramon 2021: two sheets have different fertilizer rates (180-180-160 kg/ha N-P2O5-K2O, or about 98 kg/ha N from ammonium nitrate); the rates are not given.
+	San Ramon 2021: TMAX in the weather data appears to be soil temperature and TMIN air temperature; only TMIN is used.
+	Huancayo 2022: the fertilizer rate is the planned rate.
+	Huancayo 2022: sheep manure was 125 bags per ha; the weight of a bag is not given.
 "
 
 notes <- "
-	Missing: San Ramon 2021: unambiguous NPK fertilizer rates (see ISSUES) and irrigation method.
-	Missing: Huancayo 2022: weather data (Weather_data sheet is empty) and organic manure mass in kg/ha.
-	01_LTVR_Majes_2022_Cycle 7.xlsx (md5 a74f5c6d247280c282d1d47d1ec0430d) is byte-for-byte identical to the workbook in doi:10.21223/PNCHJP and is skipped here to avoid duplicating records in Carob; see doi_10.21223_PNCHJP.R.
-	Plot areas are computed as plants_per_plot x 0.3 m x 0.9 m: 1.62 m2 (6 plants) in San Ramon 2021 (matches Installation and TTYNA) and 1.35 m2 (5 plants) in Huancayo 2022 (corrects the 1.08 m2 = (5-1)*0.3*0.9 fencepost error in Installation/TTYNA so yield matches TTYA when all 5 plants are harvested).
-	Both trials read the Original sheet: repeated/timed emergence counts (plant_density) and senescence scores (senescence_score_) are stored in long (San Ramon: 2 senescence evals + 1 emergence count; Huancayo: 2 emergence counts NPE 1ra/2da + 1 senescence eval) to avoid duplicating variables across wide and long tables; Huancayo Original avoids 9 spurious 0 values in Fieldbook where NPH = 0.
-	San Ramon 2021 15-min HOBO weather (WINDS SPEED and GUSTS already in m/s; RAIN in mm) is aggregated to hourly via aggregate_hourly().
-	Soil_analysis uses per-rep samples (DATA 1/2 in San Ramon; Data1/Data2 in Huancayo, excluding Data3 sheep guano analysis); Potassium in San Ramon is in ppm (mislabeled %) and CICE in mEq/100g (mislabeled %); CaCO3 (< 0.01% in all samples) is omitted.
-	Not processed: 01_LTVR_Majes_2022_Cycle 7.xlsx: exact duplicate of file in doi:10.21223/PNCHJP (processed in doi_10.21223_PNCHJP.R).
-	Not processed: San Ramon 2021: Fieldbook (subset of Original), Croquis/Area/Lista Insumos/Almacen/Sheet1/Cronograma/LTVR_GS/Nueva Lista sheets, HOBO PAR (constant 1.2) and WCONT1 (undocumented depth, negative values), soluble soil ions (mEq/L), Hunter plant-extract nematicide, selection/lab flags (Selecto SR, Laboratorio Glico, OBS2), per-plant/derived/intermediate columns.
-	Not processed: Huancayo 2022: Fieldbook (corrupted zeros on 9 empty plots, missing NPE 1ra), Seleccion para eva organoleptic, Lista de clones Eva Organ, empty Weather_data and Organoleptica sheets, Data3 sheep guano analysis and soluble soil ions (mEq/L) in Soil_analysis, Hunter plant-extract nematicide, Cronograma/Randomizacion/Croquis/Area/Seed Store_Stock/Scale sheets, selection/observation columns, per-plant/derived/intermediate columns.
+	The dataset has three trials. San Ramon 2021 and Huancayo 2022 (San Lorenzo, Jauja) are processed here; Arequipa (Majes) 2022 is processed in doi_10.21223_PNCHJP.
+	Plot area is the number of plants x 0.3 x 0.9 m: 1.62 m2 for San Ramon and 1.35 m2 for Huancayo. The source uses (n - 1) plants for Huancayo, and thus has higher yields.
+	San Ramon 2021: six plots had plants but none with tubers. The source has no tuber weight for these; yield is set to 0.
+	Huancayo 2022: plot 562 has 8 kg of discarded tubers, but no discarded tubers were counted; this weight is not included in the yield. Plot 693 has 9.6 kg for 65 small tubers (probably 0.96); the yield is set to missing.
+	Huancayo 2022: 13 plots without plants have a tuber weight of 0; the yield is set to missing.
+	Huancayo 2022: a dry matter content of 0 (two plots) and a chipping color of 12 (one plot; the scale is 1 to 5) are set to missing.
+	Huancayo 2022: the elevation in the source is 3.304; assumed to be 3304 m.
+	The number of emerged plants and the senescence scores are in the long table.
+	Weather data for San Ramon are aggregated from 15 minutes to 1 hour. A relative humidity of 1% (246 records at the start) is set to missing.
+	MISSING: weather data for Huancayo 2022; irrigation method for San Ramon 2021.
+
+	NOT PROCESSED
+	01_LTVR_Majes_2022_Cycle 7.xlsx: the same file as in doi_10.21223_PNCHJP.
+	01_VHW_SR_2021_Cycle 7.xlsx: PAR and soil moisture sensors in Weather_data (wrong values), marks for selected clones.
+	01_PTYield112022_EXP_LTVR_HYO.xlsx: lists of clones selected for tasting (there are no results), analysis of the manure, marks for selected clones.
 "
 
 	uri <- "doi:10.21223/S3RGSI"
@@ -70,8 +76,8 @@ notes <- "
 		response_vars = "yield;yield_marketable;yield_moisture;plant_density;stem_density;tuber_density;tuber_density_marketable;chipping_color",
 		carob_contributor = NA,
 		carob_date = "2026-12-10",
-		carob_LLM = "Gemini 3.1 Pro",
-		carob_completion = 85
+		carob_LLM = "Gemini 3.1 Pro; Claude Opus 5.6",
+		carob_completion = 90
 	)
 
 	chr <- function(x) {
@@ -183,18 +189,22 @@ notes <- "
 		tuber_density = num(r1$TNTP) * 10000 / pa1,
 		yield = num(r1$TTWP) * 10000 / pa1,
 		yield_moisture = 100 - num(r1$AVDM),
-		plant_uniformity_ = num(r1$Plant_Unif),
-		plant_vigor_ = num(r1$Plant_Vigor),
-		flowering_score_ = num(r1$Flowering),
-		flower_color_ = tolower(chr(r1[["Flower Color"]])),
-		tuber_appearance_ = num(r1$Tuber_Apper),
-		tuber_uniformity_ = num(r1$Tub_Unif),
-		tuber_size_ = num(r1$Tub_Size),
-		tuber_cracking_ = num(r1[["CK (%)"]]),
-		secondary_growth_ = num(r1[["SG (%)"]]),
-		tuber_knobbiness_ = num(r1[["KN (%)"]]),
-		tuber_lenticels_ = num(r1$Lentic)
+		plant_uniformity = num(r1$Plant_Unif),
+		plant_vigor = num(r1$Plant_Vigor),
+		flowering_score = num(r1$Flowering),
+		flower_color = tolower(chr(r1[["Flower Color"]])),
+		tuber_appearance = num(r1$Tuber_Apper),
+		tuber_uniformity = num(r1$Tub_Unif),
+		tuber_size_score = num(r1$Tub_Size),
+		tuber_cracking = num(r1[["CK (%)"]]),
+		secondary_growth = num(r1[["SG (%)"]]),
+		tuber_knobbiness = num(r1[["KN (%)"]]),
+		tuber_lenticels = num(r1$Lentic)
 	)
+	# plots with plants, but without any plant that had tubers (NPT = 0)
+	i <- is.na(d1$yield) & (num(r1$NPT) == 0) & (num(r1$NPH) > 0)
+	d1$yield[i] <- 0
+	d1$tuber_density[i] <- 0
 	d1$record_id <- seq_len(nrow(d1))
 
 	p1_fem <- ifelse(is.na(chr(ml1$Female_AcceNumb)), chr(ml1$Female_codename), chr(ml1$Female_AcceNumb))
@@ -248,13 +258,10 @@ notes <- "
 	d1$irrigated <- TRUE
 	d1$irrigation_number <- 10L
 	d1$irrigation_dates <- "2021-08-27;2021-08-30;2021-09-03;2021-09-08;2021-09-15;2021-09-22;2021-09-29;2021-10-12;2021-10-23;2021-11-06"
-	# Fertilizer rates left NA due to contradiction between Fertilizacion and Crop_management
+	# No fertilizer rates due to contradiction between Fertilizacion and Crop_management
 	d1$fertilizer_used <- TRUE
 	d1$fertilizer_date <- "2021-08-27;2021-10-05"
 	d1$foliar_fertilizer_used <- TRUE
-	d1$N_fertilizer <- NA_real_
-	d1$P_fertilizer <- NA_real_
-	d1$K_fertilizer <- NA_real_
 	d1$herbicide_used <- TRUE
 	d1$herbicide_product <- "glyphosate, potassium salt;metribuzin;paraquat dichloride"
 	d1$herbicide_times <- 3L
@@ -270,10 +277,10 @@ notes <- "
 
 	# Emergence count and both senescence evaluations for San Ramon 2021 -> long table
 	dl1 <- rbind(
-		data.frame(record_id = seq_len(nrow(r1)), order = 1L, plant_density = npe1 * 10000 / pa1, senescence_score_ = se1_early),
-		data.frame(record_id = seq_len(nrow(r1)), order = 2L, plant_density = NA_real_, senescence_score_ = se1_final)
+		data.frame(record_id = seq_len(nrow(r1)), order = 1L, plant_density = npe1 * 10000 / pa1, senescence_score = se1_early),
+		data.frame(record_id = seq_len(nrow(r1)), order = 2L, plant_density = NA_real_, senescence_score = se1_final)
 	)
-	dl1 <- dl1[rowSums(!is.na(dl1[, c("plant_density", "senescence_score_")])) > 0, ]
+	dl1 <- dl1[rowSums(!is.na(dl1[, c("plant_density", "senescence_score")])) > 0, ]
 
 	# San Ramon 2021 15-min HOBO weather -> hourly
 	# TMIN is air temperature (TMAX appears to be soil temp; TMEAN = (TMAX+TMIN)/2)
@@ -348,18 +355,29 @@ notes <- "
 		yield_marketable = num(r2$MTWP) * 10000 / pa2,
 		yield_moisture = 100 - avdm2,
 		chipping_color = chip2,
-		flowering_score_ = num(r2$Flwdgr),
-		growth_habit_ = num(r2$PGH),
-		plant_uniformity_ = num(r2$Plant_Unif),
-		plant_vigor_ = num(r2$Plant_Vigor),
-		stolon_length_ = num(r2[["Long stolon"]]),
-		tuber_appearance_ = num(r2$Tuber_Apper),
-		tuber_uniformity_ = num(r2$Tub_Unif),
-		tuber_size_ = num(r2$Tub_Size),
-		tuber_cracking_ = num(r2[["Crack %"]]),
-		secondary_growth_ = num(r2[["SG%"]]),
-		tuber_sprouting_ = num(r2[["TS %"]])
+		flowering_score = num(r2$Flwdgr),
+		growth_habit = num(r2$PGH),
+		plant_uniformity = num(r2$Plant_Unif),
+		plant_vigor = num(r2$Plant_Vigor),
+		stolon_length_score = num(r2[["Long stolon"]]),
+		tuber_appearance = num(r2$Tuber_Apper),
+		tuber_uniformity = num(r2$Tub_Unif),
+		tuber_size_score = num(r2$Tub_Size),
+		tuber_cracking = num(r2[["Crack %"]]),
+		secondary_growth = num(r2[["SG%"]]),
+		tuber_sprouting = num(r2[["TS %"]])
 	)
+	# 8 kg of discarded tubers, but the number of discarded tubers is 0
+	i <- chr(r2$PLOT) == "562"
+	d2$yield[i] <- (num(r2$MTWP[i]) + num(r2$NoMTWP[i])) * 10000 / pa2
+	# plots without plants
+	i <- which(num(r2$NPH) == 0)
+	d2$yield[i] <- NA
+	d2$yield_marketable[i] <- NA
+	d2$tuber_density[i] <- NA
+	d2$tuber_density_marketable[i] <- NA
+	# 9.6 kg for 65 non-marketable tubers
+	d2$yield[chr(r2$PLOT) == "693"] <- NA
 	d2$record_id <- seq_len(nrow(d2)) + max(d1$record_id)
 
 	p2_fem <- ifelse(is.na(chr(ml2$Female_AcceNumb)), chr(ml2$Female_codename), chr(ml2$Female_AcceNumb))
@@ -368,7 +386,7 @@ notes <- "
 	vname2[vname2 == "INIA 309;SERRANITA"] <- "Serranita"
 	ped2 <- data.frame(
 		variety_code = chr(ml2$INSTN),
-		variety_name_ = vname2,
+		variety_name = vname2,
 		female_parent = p2_fem,
 		male_parent = p2_mal,
 		variety_pedigree = ifelse(!is.na(p2_fem) & !is.na(p2_mal), paste(p2_fem, p2_mal, sep=" x "), NA_character_),
@@ -376,8 +394,8 @@ notes <- "
 	)
 	ped2 <- ped2[!duplicated(ped2$variety_code), ]
 	d2 <- merge(d2, ped2, by="variety_code", all.x=TRUE, sort=FALSE)
-	d2$variety <- ifelse(!is.na(d2$variety_name_), d2$variety_name_, d2$variety_code)
-	d2$variety_name_ <- NULL
+	d2$variety <- ifelse(!is.na(d2$variety_name), d2$variety_name, d2$variety_code)
+	d2$variety_name <- NULL
 	d2$treatment <- d2$variety
 
 	# Soil analysis: Data1 = Rep 1, Data2 = Rep 2 (Data3 is sheep guano analysis, excluded)
@@ -419,16 +437,16 @@ notes <- "
 	d2$insecticide_product <- "beta-cyfluthrin;cyfluthrin;deltamethrin;fipronil;imidacloprid"
 	d2$fungicide_used <- TRUE
 	d2$fungicide_product <- "benomyl;cymoxanil;dimethomorph;mancozeb;pcnb;propineb"
-	d2$nematicide_used_ <- TRUE
-	d2$nematicide_product_ <- "cadusafos"
+	d2$nematicide_used <- TRUE
+	d2$nematicide_product <- "cadusafos"
 
 	# Both emergence counts and senescence score for Huancayo 2022 -> long table
 	rid2 <- d2$record_id
 	dl2 <- rbind(
-		data.frame(record_id = rid2, order = 1L, plant_density = npe2_1 * 10000 / pa2, senescence_score_ = num(r2$SE)),
-		data.frame(record_id = rid2, order = 2L, plant_density = npe2_2 * 10000 / pa2, senescence_score_ = NA_real_)
+		data.frame(record_id = rid2, order = 1L, plant_density = npe2_1 * 10000 / pa2, senescence_score = num(r2$SE)),
+		data.frame(record_id = rid2, order = 2L, plant_density = npe2_2 * 10000 / pa2, senescence_score = NA_real_)
 	)
-	dl2 <- dl2[rowSums(!is.na(dl2[, c("plant_density", "senescence_score_")])) > 0, ]
+	dl2 <- dl2[rowSums(!is.na(dl2[, c("plant_density", "senescence_score")])) > 0, ]
 
 	# ------------------------------------------------------------------
 	# Combine trials and long table
@@ -439,6 +457,8 @@ notes <- "
 	d$yield_isfresh <- TRUE
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
+	d$variety_traits <- ifelse(d$variety_type == "check", "check", NA)
+	d$variety_type[d$variety_type == "check"] <- NA
 	d <- d[order(d$record_id), ]
 	rownames(d) <- NULL
 

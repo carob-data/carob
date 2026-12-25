@@ -10,20 +10,17 @@ Evaluation of different varieties of barley, triticale and wheat in Valles Altos
 "
 
 issues <- "
-	Excel planting serials fall in 2022 while the title says PV 2017; dates kept as recorded.
-	on_farm, irrigated, and fertilizer are not stated.
+	The metadata say June to December 2016, but the title and the data say spring-summer 2017.
+	It is not clear which town 'Carranza HGO' (2281 m) is; its coordinates are uncertain.
+	Fertilizer use and irrigation are not reported.
 "
 
 notes <- "
-	Variety means of triticale, barley, and wheat from the Datos sheet. Yield is t/ha, stored as kg/ha.
-	Place names carry state abbreviations MEX, HGO, TLX.
-	Planting dates are Excel serials. Days to harvest are maturity_days; harvest_date is planting plus those days when present.
-	Observation notes are translated into variety_traits.
-	Site coordinates are approximate town centroids (geo_from_source = FALSE).
-	Missing: yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer.
-	Not processed: Resumen de datos: repeats variety means.
-	Not processed: Trigo, Cebada, and Triticale sheets: not readable as tables (corrupt workbook refs).
-	Not processed: Observaciones qualitative notes are mapped into variety_traits when present.
+	One yield per variety and site.
+	The year of the planting dates is changed from 2022 to 2017; the data were published in April 2022.
+	Days to harvest are the same for all varieties of a site; used for the harvest date only.
+	Observations are translated in variety_traits.
+	NOT PROCESSED: 'Resumen de datos' has variety means; the other sheets are charts.
 "
 
 	uri <- "hdl:11529/10548675"
@@ -37,9 +34,9 @@ notes <- "
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;flowering_days;maturity_days",
+		response_vars = "yield;flowering_days",
 		carob_contributor = NA,
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_date = "202?-??-??",
 		carob_completion = 60
 	)
@@ -68,8 +65,9 @@ notes <- "
 	loc <- carobiner::fix_name(loc, "title")
 
 	plant <- as.character(as.Date(as.numeric(x[[5]]), origin="1899-12-30"))
+	plant <- sub("^2022", "2017", plant)
 	days <- as.numeric(x[[7]])
-	harv <- rep(NA_character_, length(plant))
+	harv <- rep("2017", length(plant))
 	ok <- !is.na(plant) & !is.na(days)
 	harv[ok] <- as.character(as.Date(plant[ok]) + days[ok])
 
@@ -77,18 +75,19 @@ notes <- "
 	obs[obs %in% c("", "NA")] <- NA_character_
 	traits <- rep(NA_character_, length(obs))
 	traits[!is.na(obs) & grepl("^Precoz$", obs)] <- "early"
-	traits[!is.na(obs) & grepl("Precoz pero con incidencia de roya", obs)] <- "early; rust incidence"
-	traits[!is.na(obs) & grepl("Libre de roya\\. Cultivo vigoroso", obs)] <- "rust free; vigorous"
-	traits[!is.na(obs) & grepl("Libre de roya\\. Buena cobertura", obs)] <- "rust free; good row cover"
-	traits[!is.na(obs) & grepl("Libre de roya\\. Siembra en cobertuta", obs)] <- "rust free; full cover sowing"
+	traits[!is.na(obs) & grepl("Precoz pero con incidencia de roya", obs)] <- "early;rust incidence"
+	traits[!is.na(obs) & grepl("Libre de roya\\. Cultivo vigoroso", obs)] <- "rust free;vigorous"
+	traits[!is.na(obs) & grepl("Libre de roya\\. Buena cobertura", obs)] <- "rust free;good row cover"
+	traits[!is.na(obs) & grepl("Libre de roya\\. Siembra en cobertuta", obs)] <- "rust free;full cover sowing"
 	traits[!is.na(obs) & grepl("Poca cobertura en sistema de surcos", obs)] <- "poor furrow cover"
-	traits[!is.na(obs) & grepl("Poca presencia de roya", obs)] <- "low rust; no grain damage"
-	traits[!is.na(obs) & grepl("Buen amacollamiento", obs)] <- "good tillering; slow early growth, fast fill"
+	traits[!is.na(obs) & grepl("Poca presencia de roya", obs)] <- "low rust;no grain damage"
+	traits[!is.na(obs) & grepl("Buen amacollamiento", obs)] <- "good tillering;slow early growth;fast grain filling"
 	traits[!is.na(obs) & grepl("Susceptible a la roya", obs)] <- "rust susceptible"
 
 	checks <- c("Doña Josefa", "Esmeralda", "Maravilla", "Capuchona", "Bicentenario", "Norman")
 	# Named checks / commercial references vs RSM breeding lines.
-	variety_type <- ifelse(variety %in% checks | grepl("Norman", variety), "check", NA_character_)
+	i <- variety %in% checks | grepl("Norman", variety)
+	traits[i] <- ifelse(is.na(traits[i]), "check", paste0("check;", traits[i]))
 
 	d1 <- data.frame(
 		country = "Mexico",
@@ -98,18 +97,14 @@ notes <- "
 		crop = crop,
 		variety = variety,
 		treatment = variety,
-		variety_type = variety_type,
 		variety_traits = traits,
 		elevation = as.numeric(x[[4]]),
 		planting_date = plant,
 		harvest_date = harv,
 		flowering_days = as.numeric(x[[6]]),
-		maturity_days = days,
 		yield = as.numeric(x[[8]]) * 1000,
 		yield_part = "grain",
-		on_farm = NA,
 		is_survey = FALSE,
-		irrigated = NA,
 		geo_from_source = FALSE
 	)
 
@@ -117,8 +112,8 @@ notes <- "
 		location = c("Ajoloapan", "Apan", "Carranza", "Coatepec", "Juchitepec", "Lerma", "Nanacamilpa"),
 		latitude = c(19.969, 19.711, 19.920, 19.376, 19.092, 19.286, 19.493),
 		longitude = c(-99.048, -98.452, -98.960, -98.854, -98.878, -99.512, -98.535),
-		geo_uncertainty = rep(5000, 7),
-		geo_source = "approximate town centroid"
+		geo_uncertainty = c(5000, 5000, 20000, 5000, 5000, 5000, 5000),
+		geo_source = "LLM memory"
 	)
 	d <- merge(d1, geo, by="location", all.x=TRUE, sort=FALSE)
 

@@ -8,6 +8,7 @@
 # selected_in_greenhouse: logical flag from OBS3 / Selectos INV 11 indicating clones selected in greenhouse 11.
 # rda_family: logical flag from OBS4 / Familias RDA indicating RDA breeding families.
 # plant_status: field survival note from OBS1 ("dead" for Tub Muerto Campo).
+# tuber_uniformity: uniformity of the tubers in a family (score, 3 to 7 in these data).
 
 carob_script <- function(path) {
 
@@ -18,25 +19,23 @@ Evaluation of abiotic stress tolerance in advance potatoes clones of the lowland
 "
 
 issues <- "
-	Only 3,256 of 15,263 field-planted single-hill clones have individual yield and tuber counts (1,857 selected clones weighed individually; 1,399 clones that failed to tuberize recorded as 0); the remaining 11,993 unselected clones that tuberized were harvested in family bulk (Familias sheet) and have NA yield here, and 14 clones died in the field (OBS1 = \"Muerto\").
-	Plot size per single-hill clone is computed from the reported plant and row spacing (0.35 m x 0.90 m = 0.315 m2, matching Installation planting density of 31,746 plants/ha); Installation also lists 144 plants/plot and 15.75 m2 (row/family dimensions) and Area_fertilization lists 666 sub-plots of 24 plants (7.245 m2).
-	Because yields are extrapolated from single-plant hills (0.315 m2), maximum fresh tuber yield reaches 96,508 kg/ha (3.04 kg/plant); kept as recorded.
-	Weather_data WINDS and GUSTS are recorded in 0.90 km/h HOBO increments (max 14.51 and 29.02) and converted to m/s (/ 3.6); PAR is instantaneous PPFD (umol m-2 s-1, up to 2231.2) and converted to iPAR (J s-1 m-2) via / 4.57 (McCree 1972).
-	Weather_data WCONT1 has 1,008 negative readings (-0.1246 to -0.0004) during 2018-01-08 to 2018-01-22 and 2018-04-09 to 2018-04-18 (sensor out of soil / dry-air offset); set to NA before hourly aggregation.
-	Dataset description and filename state \"LTVR - Cycle 7\", whereas Material_List_Clones lists \"Cycle 6\" for all clones (and Material_List_Fam lists \"Cycle 7\" for row 1 and \"Cycle 6\" for rows 2-111); kept as recorded in Material_List_Clones.
+	Yield is known for 3,256 of the 15,263 planted clones: 1,857 selected clones and 1,399 clones without tubers. The selected clones are not a random sample.
+	Yields of clones are from single plants (0.315 m2); the highest yield is 96.5 t/ha.
+	The title has \"Cycle 7\", but the clones are listed as \"Cycle 6\".
+	The soil water sensor has 1,008 negative values; set to NA.
 "
 
 notes <- "
-	Missing: yield_moisture: dry matter content was not measured.
-	01_PTYield012018_CIPHQ_VHW_Cycle7.xlsx is used instead of 01_Data_PTYield012018_CIPHQ.txt because both contain the identical 16,650-row Fieldbook while the workbook also includes Material_List_Clones, PVY_Screen, Genotypes, Area_fertilization, and Weather_data.
-	Of 16,650 clones in Fieldbook, 1,387 unplanted clones (1,198 with NTP = 0 / No Sembrado LM and 189 with OBS1 = \"No Sembrado\" / No Sembrado Campo LM) are dropped.
-	Area_fertilization specifies 180 kg N, 180 kg P2O5, and 160 kg K2O/ha (DAP, KCl, ammonium nitrate, split at planting and hilling) plus 30 sacks x 60 kg guano over 5,724.27 m2 (3,144.5 kg/ha).
-	Weather_data (5,088 30-minute records from 2018-01-08 to 2018-04-23) is aggregated to 2,544 hourly records using aggregate_hourly().
-	Minimal and Dataverse describe an observation trial (used for design); Installation lists RCBD with Block_number = 1.
-	Not processed: 01_Data_PTYield012018_CIPHQ.txt: tab-delimited export duplicating the Fieldbook sheet.
-	Not processed: Familias sheet: family-level bulk harvest totals (111 rows, including non-selected clones bulked by family, tuber uniformity and skin-color proportions, and marker summaries).
-	Not processed: Genotypes sheet: mostly duplicates Fieldbook and PVY_Screen; greenhouse tuber count (Ntub_Inv11) and San Ramon pre-trial notes (No Sembrado SR, No Tub en San Ramon) are not field measurements of this trial.
-	Not processed: Croquis, Var_List, Material_List_Fam, FAM - NTP, and empty Crop_management / Fieldbook columns (NPE, NPH, TNTPL).
+	There are two types of records: single clones (one plant each; trial_id PTYield012018_CIPHQ) and 111 families (trial_id PTYield012018_CIPHQ_family). The other clones with tubers were harvested in bulk by family. Family yields include the clones that were weighed separately, so do not add these records.
+	Family yield is the bulk weight plus the weight of the selected clones, divided by the area that was planted. The weight of the selected clones is from the Fieldbook, as it is wrong in sheet Familias for five families (e.g. 106 instead of 12 kg for CIP316396).
+	The 1,387 clones that were not planted are omitted.
+	The guano rate is computed from 30 bags of 60 kg on 5724 m2.
+	Weather data are aggregated from 30 minutes to 1 hour. PAR is converted from umol m-2 s-1, and wind speed from km/h.
+	MISSING: tuber moisture.
+
+	NOT PROCESSED
+	01_Data_PTYield012018_CIPHQ.txt: the same data as sheet Fieldbook.
+	01_PTYield012018_CIPHQ_VHW_Cycle7.xlsx: skin color of the tubers by family (sheet Familias); number of tubers in a greenhouse and notes on an earlier trial (sheet Genotypes); field map.
 "
 
 	uri <- "doi:10.21223/YUDVIG"
@@ -50,11 +49,11 @@ notes <- "
 		design = "observation trial",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;tuber_density;pvy_marker;pvy_resistance",
+		response_vars = "yield;tuber_density;pvy_marker;pvy_resistance;tuber_uniformity",
 		carob_contributor = NA,
 		carob_date = "2026-12-10",
-		carob_LLM = "Gemini 3.1 Pro",
-		carob_completion = 85
+		carob_LLM = "Gemini 3.1 Pro; Claude Opus 5.6",
+		carob_completion = 95
 	)
 
 	f <- ff[basename(ff) == "01_PTYield012018_CIPHQ_VHW_Cycle7.xlsx"]
@@ -68,6 +67,7 @@ notes <- "
 	r <- carobiner::read.excel(f, sheet="Fieldbook", na=na_vals, col_types="text")
 	rml <- carobiner::read.excel(f, sheet="Material_List_Clones", na=na_vals, col_types="text")
 	rgen <- carobiner::read.excel(f, sheet="Genotypes", na=na_vals, col_types="text")
+	rfam <- carobiner::read.excel(f, sheet="Familias", na=na_vals)
 
 	# keep only clones actually planted in the field (exclude 1,198 NTP = 0 and 189 "No Sembrado")
 	obs1 <- clean_chr(r$OBS1)
@@ -93,7 +93,7 @@ notes <- "
 	plot_area <- 0.35 * 0.9
 	plot_adj <- 10000 / plot_area
 
-	d <- data.frame(
+	d1 <- data.frame(
 		trial_id = "PTYield012018_CIPHQ",
 		plot_id = clean_chr(r$Plot),
 		rep = 1L,
@@ -107,49 +107,82 @@ notes <- "
 		male_parent = mal,
 		variety_pedigree = ped,
 		treatment = vname,
-		crop = "potato",
-		country = "Peru",
-		adm1 = "Lima Province",
-		adm2 = "Lima",
-		adm3 = "La Molina",
-		location = "La Molina",
-		elevation = 244,
-		latitude = -12.076289,
-		longitude = -76.948417,
-		geo_from_source = TRUE,
-		planting_date = "2018-01-08",
-		harvest_date = "2018-04-23",
-		on_farm = FALSE,
-		is_survey = FALSE,
-		# Minimal explicitly states "under normal irrigation in La Molina - Peru"
-		irrigated = TRUE,
-		stress = "heat",
-		# Area_fertilization: 180 kg N, 180 kg P2O5, 160 kg K2O/ha (DAP, KCl, AN; 2 N splits) + 30 x 60 kg guano over 5724.27 m2
-		fertilizer_used = TRUE,
-		fertilizer_type = "DAP;KCl;AN",
-		fertilizer_amount = round(391.3043 + 266.6667 + 59.2885 + 272.7273, 1),
-		N_fertilizer = 180,
-		P_fertilizer = round(180 / 2.29, 2),
-		K_fertilizer = round(160 / 1.2051, 2),
-		N_splits = 2L,
-		OM_used = TRUE,
-		OM_type = "guano",
-		OM_amount = round(30 * 60 / 5724.27 * 10000, 1),
 		plot_area = plot_area,
-		row_spacing = 90,
-		plant_spacing = 35,
 		seed_density = as.numeric(r$NTP) * plot_adj,
 		tuber_density = as.numeric(r$TNTP) * plot_adj,
-		yield_part = "tubers",
 		yield = as.numeric(r$TTWP) * plot_adj,
-		yield_isfresh = TRUE,
 		pvy_marker = clean_chr(rgen$snpST0052[m_gen]),
 		pvy_resistance = clean_chr(rgen$PVY[m_gen]),
 		selected_in_greenhouse = !is.na(clean_chr(r$OBS3)) & clean_chr(r$OBS3) == "SI",
 		rda_family = !is.na(clean_chr(r$OBS4)) & clean_chr(r$OBS4) == "RDA",
 		plant_status = pstatus
 	)
-	if (anyDuplicated(d$plot_id)) stop("duplicate plot_id")
+	if (anyDuplicated(d1$plot_id)) stop("duplicate plot_id")
+
+	# family totals. First the number of clones planted, and the weight of the selected clones by family
+	dfam <- data.frame(
+		family_code = d1$family_code,
+		nplants = 1,
+		kg_selected = ifelse(is.na(r$TTWP), 0, as.numeric(r$TTWP))
+	)
+	dfam <- aggregate(cbind(nplants, kg_selected) ~ family_code, dfam, sum)
+
+	d2 <- data.frame(
+		family_code = rfam$Family_Number,
+		female_parent = rfam$Female_codename,
+		male_parent = rfam$Male_codename,
+		kg_other = rfam[["Peso TOTAL"]] - rfam[["Peso Selec (Sin Malla)"]],
+		tubers = rfam[["Ntub TOTAL"]],
+		harvested = rfam$NPC,
+		tuber_uniformity = rfam$T.Unif
+	)
+	d2 <- merge(d2, dfam, by="family_code", all.x=TRUE)
+	d2$plot_area <- d2$nplants * plot_area
+	d2$yield <- (d2$kg_other + d2$kg_selected) * 10000 / d2$plot_area
+	d2$tuber_density <- d2$tubers * 10000 / d2$plot_area
+	d2$plant_density <- d2$harvested * 10000 / d2$plot_area
+	d2$seed_density <- plot_adj
+	d2$trial_id <- "PTYield012018_CIPHQ_family"
+	d2$plot_id <- d2$family_code
+	d2$variety <- d2$treatment <- d2$variety_code <- d2$family_code
+	d2$variety_type <- "breeding family"
+	d2$variety_population <- "LTVR"
+	d2$variety_pedigree <- paste(d2$female_parent, d2$male_parent, sep=" x ")
+	d2$kg_other <- d2$kg_selected <- d2$tubers <- d2$harvested <- d2$nplants <- NULL
+
+	d <- carobiner::bindr(d1, d2)
+	d$crop <- "potato"
+	d$country <- "Peru"
+	d$adm1 <- "Lima Province"
+	d$adm2 <- "Lima"
+	d$adm3 <- "La Molina"
+	d$location <- "La Molina"
+	d$elevation <- 244
+	d$latitude <- -12.076289
+	d$longitude <- -76.948417
+	d$geo_from_source <- TRUE
+	d$planting_date <- "2018-01-08"
+	d$harvest_date <- "2018-04-23"
+	d$on_farm <- FALSE
+	d$is_survey <- FALSE
+	# Minimal explicitly states "under normal irrigation in La Molina - Peru"
+	d$irrigated <- TRUE
+	d$stress <- "heat"
+	# Area_fertilization: 180 kg N, 180 kg P2O5, 160 kg K2O/ha (DAP, KCl, AN; 2 N splits) + 30 x 60 kg guano over 5724.27 m2
+	d$fertilizer_used <- TRUE
+	d$fertilizer_type <- "DAP;KCl;AN"
+	d$fertilizer_amount <- round(391.3043 + 266.6667 + 59.2885 + 272.7273, 1)
+	d$N_fertilizer <- 180
+	d$P_fertilizer <- round(180 / 2.29, 2)
+	d$K_fertilizer <- round(160 / 1.2051, 2)
+	d$N_splits <- 2L
+	d$OM_used <- TRUE
+	d$OM_type <- "guano"
+	d$OM_amount <- round(30 * 60 / 5724.27 * 10000, 1)
+	d$row_spacing <- 90
+	d$plant_spacing <- 35
+	d$yield_part <- "tubers"
+	d$yield_isfresh <- TRUE
 
 	# --- Weather: 30-minute HOBO records aggregated to hourly ---
 	rw <- carobiner::read.excel(f, sheet="Weather_data", na=na_vals, col_types="text")

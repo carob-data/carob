@@ -7,28 +7,33 @@
 carob_script <- function(path) {
 
 "
+Grain yield, grain quality and soil nitrogen data of CIMMYT Elite Spring Wheat lines with the BNI short arm translocation (T3BL.3NsbS) from Leymus racemosus in MEXICO
+
 Grain Yield and Grain Protein data of CIMMYT Elite Spring Wheat lines with the BNI short arm translocation (T3BL.3NsbS) from Leymus racemosus.
 "
 
 issues <- "
-	El Batán 2023 SOIL_N_DATA omits exact sowing and harvest dates (planting_date set to \"2023-05\", matching 16-17 May baseline soil/fertilizer dates).
-	El Batán 2025 and Toluca 2025 grain quality analyses are ongoing until May 2026 (NA for grain_protein, grain_N, seed_weight, grain_test_weight).
-	Toluca 2025 SOIL_N_DATA has \"N\", \"analysis\", and \"ongoing\" placeholders in late-season NO3/NH4 columns (recoded to NA) and one likely typo in 100-stem grain dry weight (989 g vs 104 g fresh); Obregón 2023 uses \".\" and Obregón 2024 test weight uses \"-\" for missing values.
-	Post-fertilization topsoil mineral N peaks and blank-corrected negatives sit outside terminag bounds (soil_NO3 -0.93 to 341 mg/kg; soil_NH4 -19.5 to 642 mg/kg); kept as reported.
-	S_fertilizer from ammonium sulfate (DAS, 24% S) is not reported in the workbooks and is omitted (N_fertilizer and fertilizer_type recorded).
+	El Batán 2023: sowing and harvest dates are not given; sowing was after the first N application on 2023-05-17.
+	Toluca 2025, Exp 2: plot data are an exact copy of El Batán 2025, Exp 2; set to NA (24 plots).
+	Obregón 2024-25: adds the 100-stem sample to the plot grain weight, as the authors did. Not known if other sites need that.
+	Obregón 2024-25: per glutenin tests, plot 91 (Vorobey) is probably Borlaug and plot 28 (Navojoa) probably Roelfs.
+	Obregón 2023-24: the first N was applied on 2023-11-15, five weeks before sowing. Correct?
+	Same plots as doi:10.71682/10549422 for El Batán 2024 and Obregón 2024-25; the soil N samples differ.
 "
 
 notes <- "
-	CIMMYT BNI spring wheat (T3BL.3NsbS translocation from Leymus racemosus) yield, grain quality, and soil mineral N trials across 3 stations in Mexico (El Batán 2023-2025, Obregón 2023/24-2024/25, Toluca 2023-2025; 168 plots per site-year = 1344 plots).
-	Each site-year has Exp 1 (144 plots, ammonium sulfate at 0, 75, 150, 225 kg N/ha) and Exp 2 (24 plots, ammonium sulfate + DMPP nitrification inhibitor at 0, 75, 150, 225 kg N/ha); N rate, fertilizer type/dates, sowing/harvest dates, soil pH/texture, and 0-15 cm soil NO3/NH4 time series come from the SOIL_N_DATA sheets (Exp 2 plots \"1R\"-\"24R\" match Yield/Quality plots 1-24).
-	Grain yield (kg/ha) is Grain weight (g/plot) / plot_area * 10 (El Batán 6.0 m2, Obregón 6.4 m2, Toluca 6.08 m2); harvest_index (%) is 100 * grain_dry / (stem_dry + grain_dry) from 100-stem dry weights.
-	Grain protein (%, DA7200 / 12.5% moisture basis), grain N (% -> mg/g, * 10), thousand kernel weight (seed_weight, g), and test weight (grain_test_weight, kg/hl) come from the 12 completed QUALITY sheets (El Batán 2025 and Toluca 2025 quality analyses are ongoing until May 2026).
-	Station coordinates (El Batán, CENEB Obregón, CIMMYT Toluca) are imputed with geo_uncertainty = 1000 m and geo_from_source = FALSE; split fertilizer_date strings are parsed from the SOIL_N_DATA headers.
-	Missing: yield_moisture, irrigated, P_fertilizer, K_fertilizer: not reported in the workbooks.
-	Not processed: 100-stem fresh/dry weights individually (used to derive harvest_index; stem density per ha is not reported).
-	Not processed: SKCS grain hardness index/class/distribution, glutenin allele scores (Glu-A1..D3, 1B/1R), Dumas duplicate N/protein columns in Obregón 2024.
-	Not processed: leaf_NO3 (ppm nitrate) and PNR (potential nitrification rate) in SOIL_N_DATA sheets.
-	Not processed: Data Dictionary_Yield_Trial+_El Batan_2023.xlsx: codebook, not an observation table.
+	Exp 1: 12 varieties x 4 N rates x 3 reps. Exp 2: Roelfs with and without BNI, ammonium sulfate with DMPP.
+	Varieties with '+ Lr#n-SA' carry the BNI translocation from Leymus racemosus.
+	El Batán 2023 and Toluca 2023, Exp 2: the variety is from the GID; the sheets only name its parents.
+	Harvest index is grain dry weight / total dry weight of 100 stems, as computed by the authors.
+	Harvest index and grain moisture are NA where the sample weights are not plausible.
+	Grain moisture is from the 100-stem sample (fresh and dry weight).
+	S fertilizer is computed from the N rate (ammonium sulfate: 21% N, 24% S).
+	Soil NO3 and NH4 are NO3-N and NH4-N; negative values (blank corrected) are set to 0, below -1 to NA.
+	Grain quality is not yet available for El Batán 2025 and Toluca 2025.
+	NOT PROCESSED: leaf nitrate (ppm; basis not given, and the Obregón values are the same in both years).
+	NOT PROCESSED: potential nitrification rate, grain hardness and glutenin alleles.
+	NOT PROCESSED: Obregón 2024-25 yields that the authors corrected for disrupted rows (51 plots).
 "
 
 	uri <- "hdl:11529/10549316"
@@ -38,14 +43,14 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
 		data_organization = "CIMMYT",
 		publication = NA,
-		project = "BNI-wheat",
+		project = "BNI-wheat Future",
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "variety; N_fertilizer; nitrification_inhibitor",
-		response_vars = "yield; harvest_index; seed_weight; grain_protein; grain_N; heading_days; flowering_days; maturity_days; plant_height; soil_NO3; soil_NH4",
+		treatment_vars = "variety;N_fertilizer;nitrification_inhibitor",
+		response_vars = "yield;harvest_index;seed_weight;grain_protein;grain_N;heading_days;flowering_days;maturity_days;plant_height;soil_NO3;soil_NH4",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 90
 	)
 
@@ -104,7 +109,7 @@ notes <- "
 	r8s  <- carobiner::read.excel(f8, sheet="N_data_Toluca_2025", col_names=FALSE, col_types="text")
 
 	# Parse one Yield sheet (16 sheets across 8 workbooks)
-	parse_yield <- function(r, loc, yr, exp, area) {
+	parse_yield <- function(r, loc, yr, exp, area, add_sample=FALSE) {
 		cells <- as.matrix(r)
 		cells[] <- trimws(as.character(cells))
 		gw <- which(matrix(grepl("Grain weight (g) plot-1", cells, fixed=TRUE), nrow=nrow(cells)), arr.ind=TRUE)
@@ -126,6 +131,8 @@ notes <- "
 		rcol <- rcol[!is.na(rcol)][1]
 		sd_col <- which(grepl("Stem weight.*dry", top2, ignore.case=TRUE))[1]
 		gd_col <- which(grepl("Grain weight.*dry", top2, ignore.case=TRUE))[1]
+		gf_col <- which(grepl("Grain weight.*fresh", top2, ignore.case=TRUE))[1]
+		gid_col <- which(tolower(hdr) %in% c("gid", "germplasm code"))[1]
 		hd_col <- which(grepl("Heading", top2, ignore.case=TRUE))[1]
 		fl_col <- which(grepl("Flowering", top2, ignore.case=TRUE))[1]
 		mt_col <- which(grepl("Maturity", top2, ignore.case=TRUE))[1]
@@ -139,9 +146,17 @@ notes <- "
 		dat <- dat[ok, , drop=FALSE]
 
 		pnum <- as.integer(trimws(dat[[pcol]]))
-		g_dry <- if (!is.na(gd_col)) as.numeric(trimws(dat[[gd_col]])) else rep(NA_real_, nrow(dat))
-		s_dry <- if (!is.na(sd_col)) as.numeric(trimws(dat[[sd_col]])) else rep(NA_real_, nrow(dat))
-		hi <- 100 * g_dry / (g_dry + s_dry)
+		g_dry <- as.numeric(dat[[gd_col]])
+		g_fresh <- as.numeric(dat[[gf_col]])
+		s_dry <- as.numeric(dat[[sd_col]])
+		# grain moisture (%) of the 100-stem sample
+		moist <- 100 * (1 - g_dry / g_fresh)
+		moist[moist < 0 | moist > 15] <- NA
+		# the stem weight includes the spikes
+		hi <- 100 * g_dry / s_dry
+		hi[is.na(moist) | hi > 65] <- NA
+		g_plot <- as.numeric(dat[[gcol]])
+		if (add_sample) g_plot <- g_plot + g_fresh
 
 		data.frame(
 			location = loc,
@@ -149,9 +164,11 @@ notes <- "
 			exp = exp,
 			trial_id = paste(loc, yr, "exp", exp, sep="_"),
 			plot_num = pnum,
-			variety = trimws(dat[[vcol]]),
+			variety_code = sub("^WGE0*", "", sub("\\.0$", "", trimws(dat[[gid_col]]))),
+			parentage = trimws(dat[[vcol]]),
 			rep_y = if (!is.na(rcol)) as.integer(trimws(dat[[rcol]])) else rep(NA_integer_, nrow(dat)),
-			yield = as.numeric(trimws(dat[[gcol]])) / area * 10,
+			yield = g_plot / area * 10,
+			yield_moisture = moist,
 			plot_area = area,
 			harvest_index = hi,
 			heading_days = if (!is.na(hd_col)) as.numeric(trimws(dat[[hd_col]])) else rep(NA_real_, nrow(dat)),
@@ -203,7 +220,7 @@ notes <- "
 		sow_i <- which(grepl("^Sowing", cells[1:12, 1], ignore.case=TRUE))
 		har_i <- which(grepl("^Harvest", cells[1:12, 1], ignore.case=TRUE))
 		pdate <- if (length(sow_i)) as.character(as.Date(as.numeric(cells[sow_i[1], 2]), origin="1899-12-30")) else sow_fallback
-		hdate <- if (length(har_i)) as.character(as.Date(as.numeric(cells[har_i[1], 2]), origin="1899-12-30")) else NA_character_
+		hdate <- if (length(har_i)) as.character(as.Date(as.numeric(cells[har_i[1], 2]), origin="1899-12-30")) else yr
 
 		hrow <- which(apply(cells[1:20, , drop=FALSE], 1, function(z) any(toupper(z) == "PLOT")))[1]
 		hdr <- cells[hrow, ]
@@ -237,6 +254,8 @@ notes <- "
 			planting_date = pdate,
 			harvest_date = hdate,
 			N_fertilizer = nrate,
+			S_fertilizer = nrate * 24 / 21,
+			N_splits = ifelse(nrate > 0, 2L, NA),
 			fertilizer_used = nrate > 0,
 			fertilizer_type = ifelse(nrate > 0, "DAS", "none"),
 			nitrification_inhibitor = nrate > 0 & ftype == "AS+DMPP",
@@ -293,8 +312,8 @@ notes <- "
 		parse_yield(r3y2, "El Batán", "2025", "2", 6.0),
 		parse_yield(r4y1, "Obregón",  "2023", "1", 6.4),
 		parse_yield(r4y2, "Obregón",  "2023", "2", 6.4),
-		parse_yield(r5y1, "Obregón",  "2024", "1", 6.4),
-		parse_yield(r5y2, "Obregón",  "2024", "2", 6.4),
+		parse_yield(r5y1, "Obregón",  "2024", "1", 6.4, add_sample=TRUE),
+		parse_yield(r5y2, "Obregón",  "2024", "2", 6.4, add_sample=TRUE),
 		parse_yield(r6y1, "Toluca",   "2023", "1", 6.08),
 		parse_yield(r6y2, "Toluca",   "2023", "2", 6.08),
 		parse_yield(r7y1, "Toluca",   "2024", "1", 6.08),
@@ -319,28 +338,48 @@ notes <- "
 	))
 
 	slist <- list(
-		parse_soil(r1s, "El Batán", "2023", "2023-05-17; 2023-07-11", sow_fallback="2023-05"),
-		parse_soil(r2s, "El Batán", "2024", "2024-06-13; 2024-07-30"),
-		parse_soil(r3s, "El Batán", "2025", "2025-06-21; 2025-07-28"),
-		parse_soil(r4s, "Obregón",  "2023", "2023-11-15; 2024-02-14"),
-		parse_soil(r5s, "Obregón",  "2024", "2024-12-03; 2025-02-05"),
-		parse_soil(r6s, "Toluca",   "2023", "2023-05-22; 2023-07-06"),
-		parse_soil(r7s, "Toluca",   "2024", "2024-05-23; 2024-07-17"),
-		parse_soil(r8s, "Toluca",   "2025", "2025-05-27; 2025-07-09")
+		parse_soil(r1s, "El Batán", "2023", "2023-05-17;2023-07-11", sow_fallback="2023-05"),
+		parse_soil(r2s, "El Batán", "2024", "2024-06-13;2024-07-30"),
+		parse_soil(r3s, "El Batán", "2025", "2025-06-21;2025-07-28"),
+		parse_soil(r4s, "Obregón",  "2023", "2023-11-15;2024-02-14"),
+		parse_soil(r5s, "Obregón",  "2024", "2024-12-03;2025-02-05"),
+		parse_soil(r6s, "Toluca",   "2023", "2023-05-22;2023-07-06"),
+		parse_soil(r7s, "Toluca",   "2024", "2024-05-23;2024-07-17"),
+		parse_soil(r8s, "Toluca",   "2025", "2025-05-27;2025-07-09")
 	)
 	ds <- do.call(rbind, lapply(slist, `[[`, "plot"))
 	dlong <- do.call(rbind, lapply(slist, `[[`, "long"))
 
+	# Toluca 2025 Exp 2 repeats the plot data of El Batan 2025 Exp 2
+	i <- dy$trial_id == "Toluca_2025_exp_2"
+	dy[i, c("yield", "yield_moisture", "harvest_index", "heading_days", "flowering_days", "maturity_days", "plant_height")] <- NA
+
+	# varieties; the BNI lines are named after their recurrent parent
+	bni <- grepl("CSMONO3B", dy$parentage)
+	gid <- c("4905617"="ROELFS F2007", "9591998"="ROELFS F2007 + Lr#n-SA")
+	dy$variety <- ifelse(bni, NA, dy$parentage)
+	dy$variety[bni & grepl("VORB", dy$parentage)] <- "VOROBEY + Lr#n-SA"
+	dy$variety[bni & grepl("REDING$", dy$parentage)] <- "BORLAUG100 F2014 + Lr#n-SA"
+	dy$variety[bni & grepl("KASUKO", dy$parentage)] <- "KASUKO + Lr#n-SA"
+	dy$variety[bni & grepl("ROLF07$", dy$parentage)] <- "ROELFS F2007 + Lr#n-SA"
+	dy$variety[bni & grepl("^SONORA", dy$parentage)] <- "SONORA 64 + Lr#n-SA"
+	dy$variety[bni & grepl("QUAIU #1$", dy$parentage)] <- "QUAIU #1 + Lr#n-SA"
+	dy$variety[bni & grepl("NAVJ07$", dy$parentage)] <- "NAVOJOA M2007 + Lr#n-SA"
+	i <- dy$variety_code %in% names(gid)
+	dy$variety[i] <- gid[dy$variety_code[i]]
+	dy$variety_pedigree <- ifelse(bni, dy$parentage, NA)
+	dy$variety_traits <- ifelse(bni, "biological nitrification inhibition", NA)
+	dy$parentage <- NULL
+
 	d <- merge(dy, ds, by=c("trial_id", "plot_num"), all.x=TRUE, sort=FALSE)
 	d <- merge(d, dq, by=c("trial_id", "plot_num"), all.x=TRUE, sort=FALSE)
-	d <- d[!is.na(d$yield), ]
 	d$rep <- ifelse(!is.na(d$rep), d$rep, d$rep_y)
 	d$rep_y <- NULL
 
 	d$country <- "Mexico"
 	d$crop <- "wheat"
 	d$variety_type <- "spring"
-	d$treatment <- d$variety
+	d$treatment <- paste0(d$variety, ", N", d$N_fertilizer, ifelse(d$nitrification_inhibitor, " + DMPP", ""))
 	d$yield_part <- "grain"
 	d$plot_id <- paste(d$trial_id, d$plot_num, sep="_")
 	d$on_farm <- FALSE
@@ -352,7 +391,8 @@ notes <- "
 		adm1 = c("México", "Sonora", "México"),
 		latitude = c(19.530, 27.371, 19.229),
 		longitude = c(-98.847, -109.930, -99.551),
-		geo_uncertainty = 1000
+		geo_uncertainty = 1000,
+		geo_source = "LLM memory"
 	)
 	d <- merge(d, geo, by="location", all.x=TRUE, sort=FALSE)
 	d$record_id <- seq_len(nrow(d))
@@ -365,6 +405,12 @@ notes <- "
 	d$plot_num <- NULL
 	d$year <- NULL
 	d$exp <- NULL
+
+	for (v in c("soil_NO3", "soil_NH4")) {
+		dlong[[v]][which(dlong[[v]] < -1)] <- NA
+		dlong[[v]][which(dlong[[v]] < 0)] <- 0
+	}
+	dlong <- dlong[!(is.na(dlong$soil_NO3) & is.na(dlong$soil_NH4)), ]
 
 	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
 }

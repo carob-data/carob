@@ -2,9 +2,10 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# fallow_area: uncultivated farm area owned by household, ha (checked farmland, cropland, cropland_used)
-# still_growing: whether the household was still growing the adopted variety at survey time, logical (checked variety)
-# first_planted_year: year the household first planted the variety, year (checked planting_date, variety_release_year)
+# still_growing: was the household still growing the variety at the time of the survey?
+# first_planted_year: year in which the household first planted the variety
+# practices_used: crop management practices that the household was using at the time of the survey
+# project_activities: activities of the SIMLEZA project in which the household took part
 
 carob_script <- function(path) {
 
@@ -14,23 +15,32 @@ This data was collected under a project called “Sustainable Intensification of
 "
 
 issues <- "
-	Province-only georeference (Eastern Province centroid, geo_uncertainty 267 km) and no yield column; potential reject candidate for low spatial resolution.
-	Five numeric-only variety entries (17, 18, 44, 45, 70) placed in variety_code rather than variety; 3 corrupt first-planted years (12, 20, 99) set to NA.
-	One household (interviewed in 2012) has YEAR = 2012 while 1,022 have YEAR = 2013; kept as reported.
-	Management-practice adoption slots (NAMG_01-08) and SIMLEZA demo expansion blocks (PRACTICE_*, VARIETY_1-5) are separate household modules and not stacked.
+	There are no yields or other crop measurements. The only data for a crop are the varieties and their area.
+	The district, camp, village and GPS columns of the codebook are not in the data. The coordinates are for the province.
+	For 23 records the variety is from another crop (for example, cowpea with the soybean variety Lukanga). Kept as reported.
+	The names of the varieties are cut off after 10 characters (for example, TGX 1740-2).
+	Variety names 17, 18, 44, 45 and 70 are codes without explanation. They are in variety_code.
+	It is reported for some varieties that they are no longer grown, but with a current area. Kept as reported.
 "
 
 notes <- "
-	SIMLEZA variety-adoption household survey in Eastern Province, Zambia (1,023 households, mainly May 2013); 10 crop-variety slots per household.
-	Filtered to varieties ever planted (EVER_PLANTED == \"Yes\" or current planted area > 0); slot 7 crop recovered from CROPCODE_07 (CROP_07 has corrupted labels).
-	Household head demographics combined from respondent fields (when HhHEAD == \"Yes\") and HH-head fields; 9 impossible head ages (< 12 yr) set to NA.
-	Herd counts stored in long (cattle summed from cows/oxen/bulls; TOTAL_NUMBER_OF_DONKEYS and MULES_HORSES follow metadata_simleza.csv column-shift descriptions).
-	Province centroid and radius from GADM v4.1 adm1 used because district, camp, village, and GPS columns were stripped from simleza.csv.
-	Missing: Sub-province location names, GPS coordinates, yield, yield_moisture, and fertilizer/management inputs per crop are unavailable.
-	Not processed: Non-adopted awareness-only crop slots (EVER_PLANTED != \"Yes\" and area == 0), information sources, decision makers, and preference rankings.
-	Not processed: Management-practice adoption slots (NAMG_01-08) and SIMLEZA demonstration-plot expansion blocks (PRACTICE_1-5, VARIETY_1-5).
-	Not processed: Household age-sex brackets, durable assets (TV/radio/phone), detailed group history (MEMBER_2-8), and open-ended feedback (Q39-Q46).
-	Not processed: metadata_simleza.csv: codebook, not an observation table.
+	There is one row for each variety that a household had ever planted (up to 10 varieties).
+	Household 533 was removed: it is a copy of 520, with other answers for only a few questions.
+	Ten varieties with an area, but that were never planted according to the household, are not included.
+	The area is the current area, in ha, at the end of the 2012-2013 season. An area of 0 is NA.
+	The planting date is the year in which that season started. It is only given for varieties that were still grown.
+	The crop in slot 7 has wrong labels, and is taken from the crop code (1 maize, 2 soybean, 3 cowpea).
+	First planting years of 12, 20 and 99 are NA. Ages of the household head below 12 are NA.
+	The survey was in May 2013 (metadata). One interview with year 2012 and one in August were changed to May 2013.
+	Sex, age and education are for the household head.
+	The codebook is shifted by one column for livestock: MULES_HORSES has the poultry, and TOTAL_NUMBER_OF_DONKEYS the mules and horses.
+	Practice code 1 is legume-maize intercropping and 2 is rotation; the names are cut off, and this is the order in question 44.
+	Livestock numbers are in the long table.
+	NOT PROCESSED
+	varieties that the household knew but had never planted, and the reasons
+	sources of information, decision makers, and rankings of reasons
+	area and first year of the management practices (NAMG), and of the practices and varieties of the demonstrations (PRACTICE, VARIETY)
+	composition of the household by age and sex, assets, details of group membership, and opinions (Q39-Q46)
 "
 
 	uri <- "doi:10.25502/n029-j541/d"
@@ -38,160 +48,131 @@ notes <- "
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
-		data_organization = "IITA; CIMMYT; ZARI",
+		data_organization = "IITA;CIMMYT;ZARI",
 		publication = NA,
 		project = "SIMLEZA",
 		design = NA,
 		data_type = "survey",
 		treatment_vars = "none",
-		response_vars = "field_size;still_growing",
+		response_vars = "still_growing",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 45
 	)
 
-	f1 <- ff[basename(ff) == "simleza.csv"]
+	f <- ff[basename(ff) == "simleza.csv"]
+	# one row for each household
+	r <- read.csv(f, na.strings = c("", "NA", "Missing", "Not applic"), fileEncoding = "UTF-8-BOM")
 
-	# Household adoption survey table (1,023 households)
-	r1 <- utils::read.csv(f1, check.names=FALSE, na.strings=c("", "NA", "Missing", "Not applic"))
+	# copy of 520
+	r1 <- r[r$ID != 533, ]
 
-	# Household-level table from r1
-	mnum <- match(trimws(as.character(r1$MONTH)), month.name)
-	idate <- ifelse(
-		!is.na(r1$YEAR) & !is.na(mnum) & !is.na(r1$DATE),
-		sprintf("%04d-%02d-%02d", as.integer(r1$YEAR), mnum, as.integer(r1$DATE)),
-		as.character(r1$YEAR)
+	# if the respondent is not the head, the head has separate columns
+	head <- r1$HhHEAD == "Yes"
+	age <- ifelse(head, r1$Range, r1$RangeHhHEAD)
+
+	groups <- r1[, c("MEMBER1GROUP", paste0("GROUP_", 2:8))]
+
+	# practices that are still used
+	practice <- sapply(1:4, \(i) {
+		x <- c("legume-maize intercropping", "legume-maize rotation", "zero tillage", "residue retention")[match(r1[[paste0("CODG_0", i)]], 1:4)]
+		ifelse(r1[[paste0("STILL_USING_0", i)]] %in% "Yes", x, NA)
+	})
+	practice <- apply(practice, 1, \(x) paste(sort(unique(na.omit(x))), collapse = ";"))
+
+	activity <- cbind(
+		ifelse(r1$SIMLEZA == "Yes", "hosted demonstration", NA),
+		ifelse(r1$INNOVATION == "Yes", "innovation platform", NA),
+		ifelse(r1$DEMO == "Yes", "visited demonstration", NA),
+		ifelse(r1$FIELDDAYS == "Yes", "field day", NA),
+		ifelse(r1$TRAININGS == "Yes", "training", NA),
+		ifelse(r1$EXCHANGE == "Yes", "exchange visit", NA)
 	)
+	activity <- apply(activity, 1, \(x) paste(na.omit(x), collapse = ";"))
 
-	is_hd <- r1$HhHEAD == "Yes"
-	hd_sex <- tolower(trimws(ifelse(is_hd, as.character(r1$GENDER), as.character(r1$GENDERHhHEAD))))
-	hd_age <- ifelse(is_hd, as.numeric(r1$Range), as.numeric(r1$RangeHhHEAD))
-	# 9 non-head interviews record head age < 12 yr (0, 1, 2) as missing/data-entry sentinels
-	hd_age[!is.na(hd_age) & hd_age < 12] <- NA_real_
-
-	mstat <- tolower(trimws(as.character(r1$MARITALHhHEAD)))
-	mstat[mstat == "seperated"] <- "separated"
-
-	grp_cols <- c("MEMBER1GROUP", paste0("GROUP_", 2:8))
-	coop <- apply(r1[, grp_cols], 1, function(z) any(trimws(as.character(z)) == "Farmers co", na.rm=TRUE))
-
-	d_hh <- data.frame(
+	d1 <- data.frame(
 		hhid = as.character(r1$ID),
 		country = "Zambia",
-		# Eastern Province from dataset title/project; district/camp/village/GPS omitted from public CSV
 		adm1 = "Eastern",
 		longitude = 31.9029,
 		latitude = -13.5758,
 		geo_from_source = FALSE,
 		geo_uncertainty = 266632,
 		geo_source = "GADM 4.1, adm1",
-		interview_date = idate,
-		survey_year = as.integer(r1$YEAR),
-		is_head = TRUE,
-		sex = hd_sex,
-		age = hd_age,
-		civil_status = mstat,
-		education_years = as.numeric(r1$EDUCATION_HEAD),
-		hh_size = as.numeric(r1$HhSIZE),
-		farmland = as.numeric(r1$FARM_SIZEHA),
-		cropland_used = as.numeric(r1$CULTIVATED_HA),
-		fallow_area = as.numeric(r1$UNCULTIVATED_HA),
-		cooperative_member = coop
+		# August is after the end of the survey
+		interview_date = sprintf("2013-%02d-%02d", ifelse(r1$MONTH == "April", 4, 5), r1$DATE),
+		survey_year = 2013L,
+		sex = tolower(ifelse(head, r1$GENDER, r1$GENDERHhHEAD)),
+		age = ifelse(age < 12, NA, age),
+		civil_status = gsub("seperated", "separated", tolower(r1$MARITALHhHEAD)),
+		education_years = r1$EDUCATION_HEAD,
+		hh_size = r1$HhSIZE,
+		hh_elders = r1$MALEabove65 + r1$FEMALEabove65,
+		farmland_owned = r1$FARM_SIZEHA,
+		cropland_used = r1$CULTIVATED_HA,
+		cooperative_member = rowSums(groups == "Farmers co", na.rm = TRUE) > 0,
+		practices_used = ifelse(practice == "", "none", practice),
+		project_activities = ifelse(activity == "", "none", activity)
 	)
-	stopifnot(!anyDuplicated(d_hh$hhid))
 
-	# Crop-variety adoption slots 1-10 from r1
+	# the columns for the ten varieties do not have regular names
 	slots <- data.frame(
 		crop = sprintf("CROP_%02d", 1:10),
 		code = sprintf("CROPCODE_%02d", 1:10),
 		variety = c("NAMF_01", "VARNAME_1", sprintf("NAMF_%02d", 3:10)),
-		ever = c(
-			"EVER_PLANTED_VARIETY_01", "EVER_PLANTED_VARIETY_02", "EVER_PLANTED_03",
+		ever = c("EVER_PLANTED_VARIETY_01", "EVER_PLANTED_VARIETY_02", "EVER_PLANTED_03",
 			"HAVE_YOU_EVER_PLANTED_VARIETY_04", "HAVE_YOU_EVER_PLANTED_VARIETY_05", "EVER_PLANTED_06",
-			"HAVE_YOU_EVER_PLANTED_VARIETY_07", "HAVE_YOU_EVER_PLANTED_VARIETY_08",
-			"HAVE_YOU_EVER_PLANTED_VARIETY_09", "HAVE_YOU_EVER_PLANTED_VARIETY_10"
-		),
+			sprintf("HAVE_YOU_EVER_PLANTED_VARIETY_%02d", 7:10)),
 		still = sprintf("STILL_GROWING_%02d", 1:10),
-		year1 = c("YEAR__01", "YEAR_F_02", sprintf("YEAR_FIRST_PLANTED_%02d", 3:10)),
-		area = c(
-			"CURRENT_AREA_01", "CURRENT_AREA_02", "CURRENT_LEVEL_OF_PLANTING_AREA",
-			"CURRENT_LEVEL_OF_PLANTING_AREA_0", "CURRENT_LEVEL_OF_PLANTING_AREA_1",
-			"CURRENT_LEVEL_OF_PLANTING__AREA2", "CURRENT_LEVEL_OF_PLANTING__AREA3",
-			"CURRENT_LEVEL_OF_PLANTING__AREA4", "CURRENT_LEVEL_OF_PLANTING__AREA5",
-			"CURRENT_LEVEL_OF_PLANTING__AREA6"
-		)
+		year = c("YEAR__01", "YEAR_F_02", sprintf("YEAR_FIRST_PLANTED_%02d", 3:10)),
+		area = c("CURRENT_AREA_01", "CURRENT_AREA_02", "CURRENT_LEVEL_OF_PLANTING_AREA",
+			paste0("CURRENT_LEVEL_OF_PLANTING_AREA_", 0:1), paste0("CURRENT_LEVEL_OF_PLANTING__AREA", 2:6))
 	)
 
-	code_map <- c("1"="maize", "2"="soybean", "3"="cowpea")
-	yp_map <- c(maize="grain", soybean="seed", cowpea="seed")
-
-	parts <- list()
-	for (i in seq_len(nrow(slots))) {
-		ev <- trimws(as.character(r1[[slots$ever[i]]]))
-		ar <- as.numeric(r1[[slots$area[i]]])
-		keep <- (!is.na(ev) & ev == "Yes") | (!is.na(ar) & ar > 0)
-		if (!any(keep)) next
-		crp_txt <- tolower(trimws(as.character(r1[[slots$crop[i]]])))
-		crp_txt[!(crp_txt %in% c("maize", "soybean", "cowpea"))] <- NA_character_
-		# Slot 7 CROP_07 has corrupted SPSS labels; recover crop from CROPCODE_07 (1=maize, 2=soybean, 3=cowpea)
-		crp_cd <- unname(code_map[as.character(r1[[slots$code[i]]])])
-		crp <- ifelse(!is.na(crp_txt), crp_txt, crp_cd)
-		keep <- keep & !is.na(crp)
-		if (!any(keep)) next
-
-		vraw <- trimws(as.character(r1[[slots$variety[i]]]))
-		is_vcode <- !is.na(vraw) & vraw %in% c("17", "18", "44", "45", "70")
-		vname <- ifelse(is_vcode, NA_character_, vraw)
-		vcode <- ifelse(is_vcode, vraw, NA_character_)
-
-		st_raw <- trimws(as.character(r1[[slots$still[i]]]))
-		st <- ifelse(st_raw == "Yes", TRUE, ifelse(st_raw == "No", FALSE, NA))
-		yr1 <- as.integer(r1[[slots$year1[i]]])
-		# Corrupt/sentinel first-planted years (12, 20, 99) set to NA
-		yr1[!is.na(yr1) & yr1 < 1900L] <- NA_integer_
-
-		parts[[length(parts) + 1L]] <- data.frame(
-			hhid = as.character(r1$ID)[keep],
-			plot_id = as.character(i),
-			crop = crp[keep],
-			yield_part = unname(yp_map[crp[keep]]),
-			variety = vname[keep],
-			variety_code = vcode[keep],
-			field_size = ar[keep],
-			still_growing = st[keep],
-			first_planted_year = yr1[keep],
-			planting_date = ifelse(
-				(!is.na(st[keep]) & st[keep]) | (!is.na(ar[keep]) & ar[keep] > 0),
-				as.character(r1$YEAR[keep]),
-				NA_character_
-			)
+	d2 <- lapply(1:10, \(i) {
+		s <- slots[i, ]
+		crop <- tolower(r1[[s$crop]])
+		if (i == 7) crop <- c("maize", "soybean", "cowpea")[match(r1[[s$code]], 1:3)]
+		x <- data.frame(
+			hhid = as.character(r1$ID),
+			crop = crop,
+			variety = r1[[s$variety]],
+			field_size = r1[[s$area]],
+			still_growing = r1[[s$still]] == "Yes",
+			first_planted_year = r1[[s$year]]
 		)
-	}
+		x[r1[[s$ever]] %in% "Yes", ]
+	})
+	d2 <- do.call(rbind, d2)
 
-	d1 <- do.call(rbind, parts)
-	rownames(d1) <- NULL
+	d2$field_size[which(d2$field_size == 0)] <- NA
+	d2$first_planted_year[which(d2$first_planted_year < 1900)] <- NA
+	d2$planting_date <- ifelse(d2$still_growing, "2012", NA)
+	i <- d2$variety %in% c("17", "18", "44", "45", "70")
+	d2$variety_code <- ifelse(i, d2$variety, NA)
+	d2$variety[i] <- NA
 
-	# Household livestock herd counts in long (note 1-column header shift in metadata_simleza.csv)
-	cattle <- r1$COWS_OWNED + r1$OXEN_OWNED + r1$BULLS_AND_HEIFER
-	dlong <- rbind(
-		data.frame(hhid=as.character(r1$ID), animal="cattle", heads=as.numeric(cattle)),
-		data.frame(hhid=as.character(r1$ID), animal="sheep; goat", heads=as.numeric(r1$SHEEP_AND_GOATS)),
-		data.frame(hhid=as.character(r1$ID), animal="donkey", heads=as.numeric(r1$DONKEYS)),
-		# Per metadata_simleza.csv: TOTAL_NUMBER_OF_DONKEYS = mules and horses; MULES_HORSES = poultry and chicken
-		data.frame(hhid=as.character(r1$ID), animal="mule; horse", heads=as.numeric(r1$TOTAL_NUMBER_OF_DONKEYS)),
-		data.frame(hhid=as.character(r1$ID), animal="poultry", heads=as.numeric(r1$MULES_HORSES))
-	)
-	dlong <- dlong[!is.na(dlong$heads) & dlong$hhid %in% d1$hhid, ]
-	rownames(dlong) <- NULL
-	stopifnot(!anyDuplicated(dlong[, c("hhid", "animal")]))
-
-	d <- merge(d1, d_hh, by="hhid", all.x=TRUE, sort=FALSE)
-	stopifnot(nrow(d) == nrow(d1))
-	d$trial_id <- paste(d$hhid, d$plot_id, sep="_")
-	stopifnot(!anyDuplicated(d$trial_id))
+	d <- merge(d1, d2, by = "hhid")
+	# the household is the unit of the survey
+	d$trial_id <- d$hhid
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 
-	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
+	d3 <- data.frame(
+		cattle = r1$COWS_OWNED + r1$OXEN_OWNED + r1$BULLS_AND_HEIFER,
+		"sheep;goat" = r1$SHEEP_AND_GOATS,
+		donkey = r1$DONKEYS,
+		"mule;horse" = r1$TOTAL_NUMBER_OF_DONKEYS,
+		poultry = r1$MULES_HORSES,
+		check.names = FALSE
+	)
+	dlong <- data.frame(
+		hhid = rep(as.character(r1$ID), ncol(d3)),
+		animal = rep(names(d3), each = nrow(d3)),
+		heads = unlist(d3, use.names = FALSE)
+	)
+	dlong <- dlong[!is.na(dlong$heads) & (dlong$hhid %in% d$hhid), ]
+
+	carobiner::write_files(path, meta, d, long = dlong, issues = issues, notes = notes)
 }

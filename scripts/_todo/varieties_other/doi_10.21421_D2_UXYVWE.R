@@ -2,8 +2,7 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# seeds_per_pod: seeds per pod (count)
-# fertility_plants: plants scored for pollen fertility per plot (count)
+# seeds_per_pod: number of seeds per pod
 
 carob_script <- function(path) {
 
@@ -14,17 +13,18 @@ This dataset contains phenotypic evaluation data of medium duration disease resi
 "
 
 issues <- "
-	Seeds per pod plot 110 (ICPH 3496, rep 1) is 0.6 vs 3.4-4.2 elsewhere; left as recorded.
-	irrigated not stated; left NA.
+	Seeds per pod of plot 110 (ICPH 3496) is 0.6 versus 3.4-4.2 elsewhere; perhaps 3.6. Left as reported.
 "
 
 notes <- "
-	Missing: yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
-	Medium-duration pigeonpea hybrid trial MLT-MDDRPHT-1 at ICRISAT Patancheru BP 14A, 2016-17.
-	12 ICPH hybrids + checks Asha/Maruti, 2 reps. Net plot 4x3.4x0.75 m = 10.2 m2.
-	\"(C)\" stripped from variety into variety_type/variety_traits. All plots 100% fertile.
-	Not processed: Entry no (1-to-1 with ICPH No).
-	Not processed: Total fertiles/steriles: redundant with fertility_plants and Fertile percentage (0 steriles).
+	Medium-duration pigeonpea hybrid trial MLT-MDDRPHT-1 (test 23) at ICRISAT Patancheru, 2016-17: 14 entries, 2 reps.
+	Net plot is 4 rows x 3.4 m x 0.75 m = 10.2 m2 (gross 12 m2); used for yield and plant_density.
+	Entries marked with (C) are checks: Asha and Maruti (both varieties).
+	One Asha plot has Maruti as pedigree; the variety name was used.
+	Coordinates are for field BP-14A, from the map linked in doi:10.21421/D2/IEOUV2.
+	Not the same trial as MLT-MDDRPHT-2 (2015) in doi:10.21421/D2/IEOUV2; most hybrids differ.
+	MISSING: yield_moisture, irrigated, planting_date (year only), harvest_date, N_fertilizer, P_fertilizer, K_fertilizer.
+	NOT PROCESSED: total, fertile, and sterile plants; all plants were fertile (sterility_index is 0).
 "
 
 	uri <- "doi:10.21421/D2/UXYVWE"
@@ -41,7 +41,7 @@ notes <- "
 		response_vars = "yield;flowering_days;maturity_days;plant_height;seed_weight;sterility_index;seeds_per_pod",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 85
 	)
 
@@ -54,16 +54,17 @@ notes <- "
 	is_check <- grepl("\\(C\\)", raw_var)
 	variety <- trimws(sub("\\s*\\(C\\)", "", raw_var))
 	ped <- ifelse(is_check, NA_character_, gsub("\\s+", " ", trimws(r$Pedigree)))
-	vtraits <- ifelse(is_check, "medium duration; disease resistant; check", "medium duration; disease resistant")
+	vtraits <- ifelse(is_check, "medium duration;check", "medium duration")
 
 	d <- data.frame(
 		country = "India",
 		adm1 = "Telangana",
-		location = "ICRISAT Patancheru",
-		site = "BP 14A",
+		adm2 = "Medak",
+		location = "Patancheru",
+		site = "ICRISAT field BP-14A",
 		crop = "pigeon pea",
 		variety = variety,
-		variety_type = ifelse(is_check, "check", "hybrid"),
+		variety_type = ifelse(grepl("^ICPH", variety), "hybrid", "released variety"),
 		variety_pedigree = ped,
 		variety_traits = vtraits,
 		treatment = variety,
@@ -74,7 +75,6 @@ notes <- "
 		plant_height = as.numeric(r[["Plant height"]]),
 		# Net plot area = 4 rows x 3.4 m x 0.75 m = 10.2 m2 (from metadata txt)
 		plant_density = as.numeric(r[["Plant stand"]]) * 10000 / 10.2,
-		fertility_plants = as.numeric(r[["Total plants"]]),
 		sterility_index = 100 - as.numeric(r[["Fertile percentage"]]),
 		seed_weight = as.numeric(r[[seed_col]]) * 10,
 		seeds_per_pod = as.numeric(r[["Seeds per pod"]]),
@@ -86,14 +86,15 @@ notes <- "
 		plot_length = 3.4,
 		plot_width = 3,
 		plot_area = 10.2,
-		trial_id = "1",
+		trial_id = "Patancheru_2016",
 		trial_name = "MLT-MDDRPHT-1",
 		on_farm = FALSE,
 		is_survey = FALSE,
-		# ICRISAT Patancheru station (Dataverse field bbox not used)
-		longitude = 78.275,
-		latitude = 17.511,
-		geo_uncertainty = 2000,
+		# field BP-14A, from the map linked in doi:10.21421/D2/IEOUV2
+		longitude = 78.2724,
+		latitude = 17.5089,
+		geo_uncertainty = 500,
+		geo_source = "doi:10.21421/D2/IEOUV2",
 		geo_from_source = FALSE
 	)
 

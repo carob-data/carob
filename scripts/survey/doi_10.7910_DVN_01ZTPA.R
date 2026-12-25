@@ -22,6 +22,7 @@ The objective of the study is to monitor the changes in rice farming in the majo
 	issues <- "
 	Active ingredients and classes of Philippine pesticide brands were not checked with product labels.
 	Rc number of varieties given only as a number was interpreted (<= 102 is PSB Rc, others NSIC Rc); 42 may be IR42.
+	25-0-0 was taken to be ammonium chloride; this is an interpretation.
 	Organic fertilizer up to 3000 kg on a 1.9 ha parcel; its nutrients are not included.
 	Place of the household is from where the farmer works on the own farm, not from the farm itself.
 "
@@ -34,6 +35,7 @@ The objective of the study is to monitor the changes in rice farming in the majo
 	Municipality is from the reported place of (farm) work of the household head; other coordinates are the region centroid.
 	Labour is in person-days (persons x days x hours / 8) per parcel and season, over all operations.
 	Costs are NA if part of the work was done by permanent labour ('PL'), which is paid with a share of the harvest.
+	Equipment cost is for machines used for land preparation, harvesting and threshing.
 	Ammonium sulfate has no nutrient data in the sheet; 21% N and 24% S were used.
 	N, P and K are NA if a fertilizer without a known grade was used, except for foliar products and organic fertilizer.
 	60-0-0 (HH 228) was interpreted as 0-0-60.
@@ -291,9 +293,9 @@ The objective of the study is to monitor the changes in rice farming in the majo
 	d3$land_prep_implement <- ifelse(is.na(d3$land_prep_method), NA, i[d3$land_prep_implement])
 	d3$land_prep_times <- as.integer(!is.na(d3$land_prep_method))
 	d3$land_prep_cost <- cost_ha(d3$land_prep_cost, d3$field_size)
-	d3$equipment_cost <- cost_ha(d3$equipment_cost, d3$field_size)
+	equipment <- data.frame(d3[keys], equipment_cost = cost_ha(d3$equipment_cost, d3$field_size))
 	d3 <- merge(agg(d3, c("land_prep_method", "land_prep_implement"), paste_na), 
-				agg(d3, c("land_prep_times", "land_prep_cost", "equipment_cost"), sum), by=keys)
+				agg(d3, c("land_prep_times", "land_prep_cost"), sum), by=keys)
 
 	## planting
 	dates <- c("03 Sept. 2015"="2015-09-03", "27 Aug. 2015"="2015-08-27", "7/16-22/2015"="2015-07-16",
@@ -332,7 +334,8 @@ The objective of the study is to monitor the changes in rice farming in the majo
 		data.frame(brand="azodrin", class="insecticide", ai="monocrotophos"),
 		data.frame(brand="marshall", class="insecticide", ai="carbosulfan"),
 		# BPMC/isoprocarb carbamates common in Philippine rice
-		data.frame(brand=c("hopcin", "hytox"), class="insecticide", ai="fenobucarb"),
+		data.frame(brand="hopcin", class="insecticide", ai="fenobucarb"),
+		data.frame(brand="hytox", class="insecticide", ai="isoprocarb"),
 		data.frame(brand=c("etrofolan", "etropolan"), class="insecticide", ai="isoprocarb"),
 		data.frame(brand="metarisium", class="insecticide", ai="metarhizium anisopliae"),
 		# chix is beta-cypermethrin
@@ -373,7 +376,7 @@ The objective of the study is to monitor the changes in rice farming in the majo
 		data.frame(brand="topshot", class="herbicide", ai="cyhalofop-butyl;penoxsulam"),
 		# "londox" taken to be Londax (bensulfuron-methyl)
 		data.frame(brand="londox", class="herbicide", ai="bensulfuron methyl"),
-		data.frame(brand="grassedge", class="herbicide", ai="unknown")
+		data.frame(brand="grassedge", class="herbicide", ai="2,4-D;thiobencarb")
 	)
 	i <- match(d5$brand, brands$brand)
 	d5$class <- brands$class[i]
@@ -441,7 +444,7 @@ The objective of the study is to monitor the changes in rice farming in the majo
 	d6$brand[i] <- "DAS"
 
 	ftype <- c(DAS="DAS", urea="urea", "46-0-0"="urea", "0-0-60"="KCl", "60-0-0"="KCl", "14-14-14"="NPK", "15-15-15"="NPK", 
-		"16-20-0"="NP", "17-0-17"="NK", "17-0-0"="NK", "0-0-17"="NK", "25-0-0"="unknown", "yara"="Yara", "yara mila"="Yara", "yaramila"="Yara")
+		"16-20-0"="NP", "17-0-17"="NK", "17-0-0"="NK", "0-0-17"="NK", "25-0-0"="NH4Cl", "yara"="Yara", "yara mila"="Yara", "yaramila"="Yara")
 	# 17-0-0 and 0-0-17 are probably incomplete records of 17-0-17
 	d6$fertilizer_type <- unname(ftype[d6$brand])
 	i <- d6$brand %in% c("17-0-0", "0-0-17")
@@ -476,11 +479,14 @@ The objective of the study is to monitor the changes in rice farming in the majo
 	d7 <- data.frame(get_keys(r7),
 		activity = r7$ACTIVITY,
 		harvest_date = get_date(r7$DATE),
-		harvest_cost = cost_ha(r7$WAGE, as.numeric(r7$FSIZE))
+		harvest_cost = cost_ha(r7$WAGE, as.numeric(r7$FSIZE)),
+		equipment_cost = cost_ha(r7$RENTAL, as.numeric(r7$FSIZE))
 	)
 	# harvesting and threshing, not hauling and drying
 	d7 <- d7[grepl("Harvesting|Threshing", d7$activity), ]
-	d7 <- merge(agg(d7[grepl("Harvesting", d7$activity), ], "harvest_date", min_na), agg(d7, "harvest_cost", sum), by=keys, all=TRUE)
+	d7 <- merge(agg(d7[grepl("Harvesting", d7$activity), ], "harvest_date", min_na), agg(d7, "harvest_cost", sum), by=keys, all=TRUE) |>
+		# machines for land preparation, harvesting and threshing
+		merge(agg(rbind(equipment, d7[names(equipment)]), "equipment_cost", sum), by=keys, all=TRUE)
 
 	## seed
 	d9 <- data.frame(get_keys(r9),

@@ -1,8 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NEW VARIABLES
-# data_organization: UNPRG (Universidad Nacional Pedro Ruiz Gallo, Lambayeque, Peru)
+## NEW VALUES
+# data_organization: UNPRG (Universidad Nacional Pedro Ruiz Gallo, Peru)
 
 carob_script <- function(path) {
 
@@ -13,23 +13,20 @@ In various regions of Peru, collaborative studies were conducted in 2006 to asse
 "
 
 issues <- "
-	Values below the ICP-OES detection limit (e.g. \"< 0.3\", \"< 0.07\", \"< 5\", \"< 1\", \"< 0.1\", \"< 0.5\", \"< 0.6\" mg/kg DW) are set to 0 per CIP fieldbook Notes rule_8; Cr, Se, Pb, and Co were below detection in all samples.
-	File 01 (Lambayeque) lists Departament/Province/District = Lambayeque (and TMIN200608_LAMBAY_LNP.xls gives coastal UNPRG campus coords -6.7018, -79.9067, 19 m), while Locality lists highland Cajamarca towns (Huagal, Cutervo, Llama, Chota) where UNPRG sourced the varieties; mapped here to their Cajamarca GADM units and coordinates (geo_from_source = FALSE).
-	In file 01, TMIN200608_LAMBAY_LNP.xls has conflicting dates (Minimal: 2006-12-15 to 2007-06-13; Installation: planting 2006-08-15, harvest 2005-05-10 [before planting]); the other 7 .xls workbooks are restricted, so planting_date uses the YYYY-MM encoded in each TMINYYYYMM trial code and harvest_date uses fieldbook Year = \"2007\".
-	Four small hamlets in Challabamba district, Cusco (Turuyuq, Kulluni, Rosasani, Atumi) and unspecified Huancavelica rows (Locality = \"-\") could not be located precisely and fall back to GADM adm3 point-radius coordinates.
-	File 05 (Huancavelica) lists District = Vilca for Ccasapata and Santa Rosa, whereas CIP coordinates from companion trial doi:10.21223/NFVD8U place them in Acobamba/Paucara and Huancavelica/Huancavelica respectively.
-	One sample in file 04 (Anta, Moro Orqo rep 2, lab code 833.1) has NA dry matter (yield_moisture = NA) despite numeric FW/DW mineral values.
-	13 samples in Quichqui, Huánuco have tuber_Ca below the terminag lower bound (0.0035-0.0189 vs 0.02 mg/g DW), consistent across replicates and kept as reported.
-	Because individual varieties within files 01, 05, and 08 come from different localities, tubers may represent collected regional samples analyzed in duplicate rather than single-site randomized field trials (only the restricted/open Lambayeque .xls states CRD).
+	Planting dates are the year and month in the trial codes (file names); no other dates are available.
+	The Lambayeque workbook has impossible dates (harvest in May 2005, planting in August 2006).
+	File 01 has Lambayeque as district, but its localities are towns in Cajamarca (used here).
+	File 05 has Vilca as district; the CIP trial doi:10.21223/NFVD8U has Ccasapata in Paucara.
+	Tubers may be regional samples analyzed in duplicate, rather than from field trials.
+	13 samples in Quichqui have a calcium content below the lower bound of terminag (0.0035-0.0189 mg/g).
+	Four hamlets in Challabamba and one Huancavelica site were not located; district coordinates are used.
 "
 
 notes <- "
-	Missing: yield, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
-	Fresh-weight mineral columns (mg/100g FW) are omitted as exact algebraic conversions of DW concentrations and dry matter (per 09_Data_dictionary.xlsx).
-	All 8 unrestricted .txt fieldbooks are UTF-8 with BOM; TMIN200608_LAMBAY_LNP.xls has the same 14 mineral rows as 01_Fieldbook_TMIN200608_LAMBAY_LNP.txt and was used only for metadata inspection.
-	Not processed: 09_Data_dictionary.xlsx: variable definitions and ontology metadata.
-	Not processed: TMIN200608_LAMBAY_LNP.xls: duplicate of 01_Fieldbook_TMIN200608_LAMBAY_LNP.txt (the other 7 .xls workbooks are restricted on CIP Dataverse).
-	Not processed: Breeder Code or Collecting Number, Code laboratory: redundant breeder codes (present only for varieties already having CIP numbers) and lab IDs.
+	Missing: yield, fertilizer, irrigation, on_farm.
+	Concentrations below the detection limit are set to 0; Cr, Se and Pb were never detected and are omitted.
+	NOT PROCESSED: fresh-weight concentrations, which follow from the dry-weight values and dry matter.
+	NOT PROCESSED: TMIN200608_LAMBAY_LNP.xls, which has the same data as file 01.
 "
 
 	uri <- "doi:10.21223/3BBMKG"
@@ -40,111 +37,53 @@ notes <- "
 		data_organization = "CIP;INIA;Yanapai;UNPRG",
 		publication = NA,
 		project = NA,
-		# CRD reported in TMIN200608_LAMBAY_LNP.xls Installation sheet (other 7 .xls files are restricted)
+		# only given for Lambayeque
 		design = "CRD",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield_moisture;tuber_Fe;tuber_Mn;tuber_B;tuber_Cu;tuber_Zn;tuber_Ca;tuber_Mg;tuber_K;tuber_P;tuber_S;tuber_Na;tuber_Al;tuber_Ti;tuber_Cr;tuber_Se;tuber_Pb;tuber_Cd;tuber_Mo;tuber_Co;tuber_Ni",
+		response_vars = "yield_moisture;tuber_Fe;tuber_Mn;tuber_B;tuber_Cu;tuber_Zn;tuber_Ca;tuber_Mg;tuber_K;tuber_P;tuber_S;tuber_Na;tuber_Al;tuber_Ti;tuber_Cd;tuber_Mo;tuber_Co;tuber_Ni",
 		carob_contributor = NA,
-		carob_LLM = "Gemini 3.1 Pro",
 		carob_date = "2026-12-10",
-		carob_completion = 90
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 100
 	)
 
-	parse_num <- function(x) {
-		z <- trimws(as.character(x))
-		z[!nzchar(z) | z %in% c("NA", "-")] <- NA_character_
-		# Below-detection results (e.g. "< 0.3", "< 5") are set to 0 per CIP fieldbook Notes rule_8
-		z[grepl("^<", z)] <- "0"
-		as.numeric(z)
-	}
-
-	read_fieldbook <- function(fname, planting_date) {
-		f <- ff[basename(ff) == fname]
-		r <- read.delim(f, check.names=FALSE, fileEncoding="UTF-8-BOM",
-			quote="\"", comment.char="", stringsAsFactors=FALSE)
+	# the names of the identifier columns differ between the files
+	get_fieldbook <- function(f) {
+		r <- read.delim(f, check.names=FALSE, fileEncoding="UTF-8-BOM")
 		names(r) <- trimws(names(r))
+		names(r)[names(r) == "Accession number"] <- "INSTN"
+		names(r)[names(r) == "Repetitions"] <- "REP"
+		# file 05 only has INSTN
+		if (is.null(r[["Accession name"]])) r[["Accession name"]] <- r$INSTN
 
-		instn_col <- if ("INSTN" %in% names(r)) "INSTN" else "Accession number"
-		instn <- trimws(as.character(r[[instn_col]]))
-		if ("Accession name" %in% names(r)) {
-			variety <- trimws(as.character(r[["Accession name"]]))
-		} else {
-			variety <- instn
-		}
-		# Normalize curly apostrophe in Quechua variety name (e.g. "Cuchillo P’aki")
-		variety <- gsub("\u2019", "'", variety)
-		rep_col <- if ("REP" %in% names(r)) "REP" else "Repetitions"
-		loc_raw <- gsub("\\s+", " ", trimws(as.character(r$Locality)))
-		dist_raw <- trimws(as.character(r$District))
-		dep_raw <- trimws(as.character(r$Departament))
-
-		data.frame(
-			raw_key = paste(dep_raw, dist_raw, loc_raw, sep="|"),
-			rep = as.integer(r[[rep_col]]),
-			crop = "potato",
-			variety = variety,
-			variety_code = ifelse(grepl("^CIP", instn), instn, NA_character_),
-			treatment = variety,
-			planting_date = planting_date,
+		d <- data.frame(
+			site = paste(r$Departament, r$District, gsub(" +", " ", r$Locality), sep="|"),
+			# from the trial code in the file name, such as TMIN200608
+			planting_date = gsub(".*_TMIN([0-9]{4})([0-9]{2})_.*", "\\1-\\2", basename(f)),
 			harvest_date = as.character(r$Year),
-			yield_part = "tubers",
-			yield_moisture = 100 - parse_num(r[["Percentage Dry matter(%)"]]),
-			# Tuber dry-weight minerals converted from mg/kg DW to mg/g DW (terminag unit)
-			tuber_Fe = parse_num(r[["Fe (mg/kg,DW)"]]) / 1000,
-			tuber_Mn = parse_num(r[["Mn (mg/kg,DW)"]]) / 1000,
-			tuber_B = parse_num(r[["B (mg/kg,DW)"]]) / 1000,
-			tuber_Cu = parse_num(r[["Cu (mg/kg,DW)"]]) / 1000,
-			tuber_Zn = parse_num(r[["Zn (mg/kg,DW)"]]) / 1000,
-			tuber_Ca = parse_num(r[["Ca (mg/kg,DW)"]]) / 1000,
-			tuber_Mg = parse_num(r[["Mg (mg/kg,DW)"]]) / 1000,
-			tuber_K = parse_num(r[["K (mg/kg,DW)"]]) / 1000,
-			tuber_P = parse_num(r[["P (mg/kg,DW)"]]) / 1000,
-			tuber_S = parse_num(r[["S (mg/kg,DW)"]]) / 1000,
-			tuber_Na = parse_num(r[["Na (mg/kg,DW)"]]) / 1000,
-			tuber_Al = parse_num(r[["Al (mg/kg,DW)"]]) / 1000,
-			tuber_Ti = parse_num(r[["Ti (mg/kg,DW)"]]) / 1000,
-			tuber_Cr = parse_num(r[["Cr (mg/kg,DW)"]]) / 1000,
-			tuber_Se = parse_num(r[["Se (mg/kg,DW)"]]) / 1000,
-			tuber_Pb = parse_num(r[["Pb (mg/kg,DW)"]]) / 1000,
-			tuber_Cd = parse_num(r[["Cd (mg/kg,DW)"]]) / 1000,
-			tuber_Mo = parse_num(r[["Mo (mg/kg,DW)"]]) / 1000,
-			tuber_Co = parse_num(r[["Co (mg/kg,DW)"]]) / 1000,
-			tuber_Ni = parse_num(r[["Ni (mg/kg,DW"]]) / 1000,
-			stringsAsFactors = FALSE
+			rep = r$REP,
+			variety = gsub("\u2019", "'", trimws(r[["Accession name"]])),
+			variety_code = ifelse(grepl("^CIP", r$INSTN), r$INSTN, NA),
+			yield_moisture = 100 - as.numeric(r[["Percentage Dry matter(%)"]])
 		)
+		# mg/kg to mg/g; "< x" is below the detection limit
+		for (el in c("Fe", "Mn", "B", "Cu", "Zn", "Ca", "Mg", "K", "P", "S", "Na", "Al", "Ti", "Cd", "Mo", "Co", "Ni")) {
+			x <- r[[grep(paste0("^", el, " \\(mg/kg,DW"), names(r))]]
+			d[[paste0("tuber_", el)]] <- as.numeric(sub("^ *<.*", "0", x)) / 1000
+		}
+		d
 	}
 
-	# Planting year-month taken from CIP TMINYYYYMM trial codes in each fieldbook filename
-	file_specs <- data.frame(
-		fname = c(
-			"01_Fieldbook_TMIN200608_LAMBAY_LNP.txt",
-			"02_Fieldbook_TMIN200608_QUICHQ_LNP.txt",
-			"03_Fieldbook_TMIN200610_QUILCA_LNP.txt",
-			"04_Fieldbook_TMIN200612_ANTA_Cusco_LNP_II.txt",
-			"05_Fieldbook_TMIN200612_CCASAP_Huancavelica_LNP.txt",
-			"06_Fieldbook_TMIN200612_ILLPA_LNP.txt",
-			"07_Fieldbook_TMIN200612_LAENCANADA_LNP.txt",
-			"08_Fieldbook_TMIN200612_Pau_Cusco_LNP_I.txt"
-		),
-		planting_date = c(
-			"2006-08", "2006-08", "2006-10", "2006-12",
-			"2006-12", "2006-12", "2006-12", "2006-12"
-		),
-		stringsAsFactors = FALSE
-	)
+	d <- lapply(grep("_Fieldbook_TMIN.*txt$", ff, value=TRUE), get_fieldbook)
+	d <- do.call(rbind, d)
+	d$treatment <- d$variety
 
-	dl <- lapply(seq_len(nrow(file_specs)), function(i) {
-		read_fieldbook(file_specs$fname[i], file_specs$planting_date[i])
-	})
-	d <- do.call(rbind, dl)
-
-	# Georeference lookup verified against GADM 4.1 Peru level-3 polygons.
-	# Ccasapata and Santa Rosa coordinates follow companion CIP 2006 trial doi:10.21223/NFVD8U.
-	# Unlocated Challabamba hamlets (Turuyuq, Kulluni, Rosasani, Atumi) and unspecified Huancavelica rows
-	# use offline GADM 4.1 adm3 point-radius coordinates from carobiner::adm_pointRadius().
+	# the coordinates of Ccasapata and Santa Rosa are from the CIP trial doi:10.21223/NFVD8U;
+	# the four hamlets in Challabamba and the Huancavelica site without a locality
+	# could not be located and use the center and radius of their district (GADM 4.1)
 	geo <- data.frame(
-		raw_key = c(
+		site = c(
 			"Lambayeque|Lambayeque|Huagal",
 			"Lambayeque|Lambayeque|Cutervo",
 			"Lambayeque|Lambayeque|Llama",
@@ -230,22 +169,22 @@ notes <- "
 			3000, 2000, 2000,
 			23736, 23736, 23736, 23736
 		),
+		# coordinates of the places, all checked to fall in the district (adm3) of GADM 4.1
 		geo_source = c(
-			"Mapcarta; GADM 4.1", "Mapcarta; GADM 4.1", "GeoNames; GADM 4.1", "GeoNames; GADM 4.1",
-			"Mapcarta; GADM 4.1", "Wikipedia; GADM 4.1", "Wikipedia; GADM 4.1",
-			"CIP (doi:10.21223/NFVD8U); GADM 4.1", "CIP (doi:10.21223/NFVD8U); GADM 4.1", "GADM 4.1, adm3",
-			"OSM; GADM 4.1", "Wikidata; GADM 4.1",
-			"Mindat; GADM 4.1", "DePeru; GADM 4.1", "Mapcarta; GADM 4.1",
+			rep("gazetteer; GADM 4.1", 9), "GADM 4.1, adm3",
+			"gazetteer; GADM 4.1", "gazetteer; GADM 4.1",
+			"gazetteer; GADM 4.1", "gazetteer; GADM 4.1", "gazetteer; GADM 4.1",
 			"GADM 4.1, adm3", "GADM 4.1, adm3", "GADM 4.1, adm3", "GADM 4.1, adm3"
 		),
-		geo_from_source = FALSE,
-		stringsAsFactors = FALSE
+
+		geo_from_source = FALSE
 	)
 
-	d <- merge(d, geo, by="raw_key", all.x=TRUE, sort=FALSE)
-	d$raw_key <- NULL
-	d$on_farm <- NA
+	d <- merge(d, geo, by="site", all.x=TRUE)
+	d$site <- NULL
+	d$crop <- "potato"
+	d$yield_part <- "tubers"
 	d$is_survey <- FALSE
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

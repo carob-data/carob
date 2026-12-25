@@ -1,6 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## NEW VARIABLES
+# community_member: logical, is the head of the household a registered member of the community (comunero)?
+# has_offfarm_income: logical, does the household have income from outside the farm?
+# labour_source: source of farm labour: family, hired, and/or exchange (ayni or minka)
+
 carob_script <- function(path) {
 
 "
@@ -8,60 +13,25 @@ Dataset for: Participatory mapping for long-term monitoring and red listing of c
 
 Biodiversity sustains a wide variety of genetic traits that are very valuable for the potato's adaption to changing environments and successful cultivation in the future. It is assumed that several factors are threatening biodiversity in the Andes. Without robust baselines and indicators used for reliable time lines, it is impossible to assess diversity loss or increase. Long-term studies in situ are necessary to distinguish short term fluctuation from general tendencies caused by environmental and socio-cultural shifts and to understand ongoing evolutionary principles within the potato genepool. Powerful tools are needed that facilitate the management, evolution and exchange of mainly oral transmitted traditional knowledge. Participatory mapping is such a tool where cognitive spatial knowledge is transformed into maps at grassroots level by trained community members. Local knowledge can be documented in context with social, political, biotic and abiotic factors and if accompanied with comprehensive capacity building and the application of robust indicators will strengthen the cross-generation knowledge exchange and sensitization towards land use shifts, resource dynamics affected by climate and societal related factors and pressure.
 
-Most local farmers practice traditional small scale agriculture with focus on potato production, partly organized in sectoral fellow systems. Because of the high biological diversity, coexistence of wild potato species and the extensive local knowledge owned by the potato farmers, communities of this study site contribute to generate knowledge on dynamics of potato diversity in situ and complement the diversity hotspot network 'Chirapaq Ñan' for long-term in situ monitoring of cultivated potato. This dataset contributes to i) elaborate robust baseline to assess spatial and temporal dynamics and distribution ranges of potato diversity within and among fields, families and altitudinal belts, ii) elaborate on the application of utilized diversity indexes for red listing of potato landraces and cultivar types. The dataset contains parcel and community maps, geographic distribution of cultivated potato populations, red listing of potato landraces and cultivar types and supplementary files (surveys, protocols) used for this study.
+Most local farmers practice traditional small scale agriculture with focus on potato production, partly organized in sectoral fellow systems. Because of the high biological diversity, coexistence of wild potato species and the extensive local knowledge owned by the potato farmers, communities of this study site contribute to generate knowledge on dynamics of potato diversity in situ and complement the diversity hotspot network ‘Chirapaq Ñan’ for long-term in situ monitoring of cultivated potato. This dataset contributes to i) elaborate robust baseline to assess spatial and temporal dynamics and distribution ranges of potato diversity within and among fields, families and altitudinal belts, ii) elaborate on the application of utilized diversity indexes for red listing of potato landraces and cultivar types. The dataset contains parcel and community maps, geographic distribution of cultivated potato populations, red listing of potato landraces and cultivar types and supplementary files (surveys, protocols) used for this study.
 "
 
-issues <- "
-	No household latitude or longitude in the workbook.
-	Age and the adult and child counts are written as \"no data\" in a few cells. Those cells are missing.
-	missing variables: latitude, longitude
-	unknown variables: neighborhood_, n_plots_
-"
+	issues <- "
+		There is no table with the potato fields, so there is no variety, area, planting date, or yield.
+		The year of the survey is not given.
+		The number of potato plots by season (large and small campaign) is zero for all households.
+	"
 
-notes <- "
-	Household table for the participatory mapping of cultivated potato in La Paz, Bolivia. The workbook has two title rows and then a header row. Country in the file is Bolivia. Region is La Paz. The crop is potato.
-	AgeHousHead is years. GenHousHead is the sex of the household head. Household size is the sum of the adult and child counts on the family block.
-	Community boundaries are shapefiles. They are not a household coordinate.
-	Not processed: Animal counts, farm labour, and off-farm income.
-	Not processed: Shapefiles for Coromata, Icrana, Pairumani, and Pongonhuyo.
-	Not processed: Family_Survey.pdf, MappingPlots_template.pdf, and Protocol_Spanish.pdf.
-	Not processed: CommunityBoundaries_Bolivia_Coromata.CPG: not read. .cpg file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Coromata.dbf: not read. .dbf file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Coromata.prj: not read. .prj file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Coromata.rar: not read. .rar file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Coromata.sbn: not read. .sbn file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Coromata.sbx: not read. .sbx file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Coromata.shp: not read. .shp file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Coromata.shp.xml: not read. .xml file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Coromata.shx: not read. .shx file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Icrana.CPG: not read. .cpg file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Icrana.dbf: not read. .dbf file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Icrana.prj: not read. .prj file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Icrana.rar: not read. .rar file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Icrana.sbn: not read. .sbn file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Icrana.sbx: not read. .sbx file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Icrana.shp: not read. .shp file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Icrana.shp.xml: not read. .xml file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Icrana.shx: not read. .shx file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Pairumani.CPG: not read. .cpg file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Pairumani.dbf: not read. .dbf file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Pairumani.prj: not read. .prj file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Pairumani.rar: not read. .rar file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Pairumani.sbn: not read. .sbn file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Pairumani.sbx: not read. .sbx file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Pairumani.shp: not read. .shp file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Pairumani.shp.xml: not read. .xml file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Pairumani.shx: not read. .shx file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Pongonhuyo.CPG: not read. .cpg file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Pongonhuyo.dbf: not read. .dbf file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Pongonhuyo.prj: not read. .prj file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Pongonhuyo.rar: not read. .rar file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Pongonhuyo.sbn: not read. .sbn file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Pongonhuyo.sbx: not read. .sbx file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Pongonhuyo.shp: not read. .shp file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Pongonhuyo.shp.xml: not read. .xml file. Observation records are missing from d until this file is standardized.
-	Not processed: CommunityBoundaries_Bolivia_Pongonhuyo.shx: not read. .shx file. Observation records are missing from d until this file is standardized.
-"
+	notes <- "
+		One record for each household. The same project has data by field for other sites (Cusco, Huancavelica, Junin, Apurimac, Pasco).
+		Household IC-09 was there twice with the same data. One copy is removed.
+		Code IC-02 was used for two households. The second is now IC-02b.
+		Coordinates are the centroid of the community, computed from the community boundaries (shapefiles) in the dataset.
+		Uncertainty is the largest distance from the centroid to the boundary.
+		Livestock numbers are in the long table (hhid, animal, heads). Cows and bulls are combined.
+		MISSING
+		The field maps and the data by field (variety, area, dates, rotation) are not in the dataset for La Paz.
+	"
 
 	uri <- "doi:10.21223/P3_PYYPSD"
 	group <- "survey"
@@ -73,61 +43,71 @@ notes <- "
 		project = NA,
 		design = NA,
 		data_type = "survey",
+		treatment_vars = "none",
+		response_vars = "none",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 35
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "Household_Dataset_LaPaz.xlsx"]
-	r <- carobiner::read.excel(f, na=c("", "NA"))
-	country <- trimws(as.character(r[[1]]))
-	keep <- !is.na(country) & country == "Bolivia"
-	r <- r[keep, ]
-	country <- country[keep]
-	sex <- tolower(trimws(as.character(r[[7]])))
-	sex[!sex %in% c("female", "male")] <- NA_character_
-	num <- function(x) {
-		x <- trimws(as.character(x))
-		out <- rep(NA_real_, length(x))
-		ok <- !is.na(x) & grepl("^[0-9]+(\\.[0-9]+)?$", x)
-		out[ok] <- as.numeric(x[ok])
-		out
-	}
-	adults <- num(r[[9]])
-	children <- num(r[[10]])
-	code <- trimws(as.character(r[[3]]))
+	r <- carobiner::read.excel(f, sheet="data", skip=2, na=c("", "NA", "no data", "No data", "xxx"))
+
+	# exact copy of IC-09
+	r <- unique(r)
+	# two households with the same code
+	r$Code[r$Code == "IC-02" & r$Neighborhood == "Centro"] <- "IC-02b"
 
 	d <- data.frame(
-		trial_id = "potato_mapping_LaPaz",
-		hhid = code,
-		country = country,
-		adm1 = trimws(as.character(r[[2]])),
-		location = trimws(as.character(r[[4]])),
-		neighborhood_ = trimws(as.character(r[[5]])),
-		crop = "potato",
-		age = num(r[[6]]),
-		sex = sex,
-		hh_size = adults + children,
-		education = trimws(as.character(r[[8]])),
-		n_plots_ = num(r[[13]]),
-		on_farm = TRUE,
-		is_survey = TRUE,
-		geo_from_source = FALSE
+		hhid = r$Code,
+		country = r$Country,
+		adm1 = r$Region,
+		location = r$Community,
+		age = as.numeric(r$AgeHousHead),
+		sex = tolower(r$GenHousHead),
+		education = c("No Formal Education"="none", "Incomplete primary"="primary incomplete", "Complete primary"="primary",
+			"Incomplete secondary"="secondary incomplete", "Completed secondary"="secondary", "higher education"="higher")[r$EducHousHead],
+		hh_size = as.numeric(r$"# Adult_Hous") + as.numeric(r$"# Chil_Hous"),
+		hh_child_18 = as.numeric(r$"# Chil_Hous"),
+		n_fields = as.integer(r$"Total Plots"),
+		# "Emp_Com" is "comunero empadronado": registered member of the community
+		community_member = r$Emp_Com == "si",
+		labour_source = r$"Farm labor",
+		has_offfarm_income = r$"off-farm income" == "Yes"
 	)
-	ok <- !is.na(d$hhid) & nzchar(d$hhid)
-	d <- d[ok, ]
-	if (any(duplicated(d$hhid))) {
-		d$hhid <- make.unique(d$hhid, sep = "_")
-	}
+	d$hired_labour <- grepl("Contratada", d$labour_source)
+	d$labour_source <- gsub("Familia", "family", gsub("Contratada", "hired", gsub("Ayni [oó] minka", "exchange", d$labour_source)))
+	d$labour_source <- gsub(" y |, ", ";", d$labour_source)
+
+	# centroids of the shapefiles "CommunityBoundaries_Bolivia_*.shp"
 	geo <- data.frame(
 		location = c("Coromata Media", "Icrana", "Pairumani", "Pongonhuyo Wilajahuira"),
-		latitude = c(-16.2167, -16.3000, -16.9500, -16.0500),
-		longitude = c(-68.5833, -68.5333, -68.2500, -68.6833)
+		latitude = c(-16.1501, -16.1157, -16.1183, -16.0982),
+		longitude = c(-68.5390, -68.6013, -68.5731, -68.5806),
+		geo_uncertainty = c(3800, 1800, 3200, 2000)
 	)
-	m <- match(d$location, geo$location)
-	d$latitude <- geo$latitude[m]
-	d$longitude <- geo$longitude[m]
+	d <- merge(d, geo, by="location", all.x=TRUE)
+	d$geo_from_source <- TRUE
+	d$geo_source <- "centroid of the community boundary"
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	d$crop <- "potato"
+	# one survey of the households in four communities
+	d$trial_id <- "1"
+	d$on_farm <- TRUE
+	d$is_survey <- TRUE
+	d$yield <- NA_real_
+	d$yield_part <- "tubers"
+	d$yield_isfresh <- TRUE
+	d$yield_moisture <- NA_real_
+
+	animals <- c(Horses="horse", Cows="cattle", Bulls="cattle", Sheep="sheep", Llamas="llama", Alpacas="alpaca",
+		Pigs="pig", Cuyes="guinea pig", Rabbits="rabbit", Chicken="chicken", Donkeys="donkey")
+	dlong <- lapply(names(animals), function(i) data.frame(hhid=r$Code, animal=animals[[i]], heads=r[[i]]))
+	dlong <- do.call(rbind, dlong)
+	# cows and bulls are combined
+	dlong <- aggregate(heads ~ hhid + animal, data=dlong, FUN=sum)
+	dlong <- dlong[dlong$heads > 0, ]
+
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

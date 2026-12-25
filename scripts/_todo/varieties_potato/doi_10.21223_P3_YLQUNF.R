@@ -10,14 +10,24 @@ Iron (Fe), zinc (Zn) and vitamins A and C are among the most widespread nutrient
 "
 
 issues <- "
-	No yield, fertilizer, irrigation, or exact calendar dates (single evaluation years mapped to planting_date; multi-year \"2005-2006\" left NA); Vitamin C (mentioned in abstract) is absent from the workbook.
-	CIP Huancayo coordinates (-12.0264, -75.2449) are estimated..
+	The Control (high/low) rows give values that do not match the main block for the same clones.
+	Vitamin C is described in the abstract but is not in this workbook.
+	The clone evaluated in \"Huancayo-2005-2006\" has no single evaluation year, so no planting_date.
 "
 
 notes <- "
-	Fresh-weight Fe/Zn columns (mg/100g FW) are omitted because they equal DW * DM / 1000.
-	La Victoria is CIP's Huancayo station; Fe CONT. labels 2005-2006 rows Huancayo and Zn CONT. labels them La Victoria.
-	Not processed: Standard Evaluation Trial for micronutrient content Dictionary.xls: documentation or a codebook, not an observation table.
+	MISSING: yield, yield_part, planting and harvest dates (evaluation year only), fertilizer, irrigation.
+	The Fe and the Zn sheet are merged on Set and Clone, which is a unique key in both sheets.
+	Dry matter and evaluation year agree for the 131 clones in both sheets; 2 are only in Fe, 3 only in Zn.
+	Iron and zinc are converted from mg/kg dry weight to mg/g.
+	yield_moisture is 100 - the percentage dry matter of the tubers.
+	The Fe sheet labels the highland site Huancayo and the Zn sheet La Victoria for the same clones.
+	La Victoria is in the CIP Santa Ana station area near Huancayo, so location is Huancayo throughout.
+	NOT PROCESSED
+	S.D. columns (5, 7 and 9) and the repeated dry-weight column 10, which equals column 6.
+	Fe and Zn in mg/100 g fresh weight (column 8): computed from the dry weight and the dry matter.
+	Control (high/low for dw/fw) rows; they name CIP381381.9 \"Rukinzo\" and CIP399052.3 B1C5.
+	Standard Evaluation Trial for micronutrient content Dictionary.xls: a codebook, not data.
 "
 
 	uri <- "doi:10.21223/P3/YLQUNF"
@@ -31,75 +41,64 @@ notes <- "
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield_moisture;tuber_Fe;tuber_Zn",
+		response_vars = "tuber_Fe;tuber_Zn;yield_moisture",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5",
 		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "Standard Evaluation Trial for micronutrient content Data.xls"]
-	one <- function(sheet) {
+
+	## Both sheets have the same layout: two header rows, then the clones, then a blank row and a
+	## "Control" block that reports which clone was highest and lowest on a dry and a fresh weight
+	## basis. Column 4 is the percentage dry matter and column 6 the content in mg/kg dry weight.
+	one <- function(sheet, nutrient) {
 		r <- as.data.frame(carobiner::read.excel(f, sheet=sheet, col_names=FALSE, col_types="text"))
-		y <- r[3:nrow(r), ]
-		t1 <- trimws(as.character(y[[1]]))
-		v1 <- trimws(as.character(y[[2]]))
-		# Drop embedded Control/CIP Number sub-headers and blank rows
-		keep <- !is.na(v1) & nzchar(v1) & !(t1 %in% c("Set", "Control")) & !(v1 %in% c("Clone", "CIP Number"))
-		y <- y[keep, ]
-		num <- function(v) {
-			z <- trimws(as.character(v))
-			z[!nzchar(z) | z %in% c("NA", "Pend")] <- NA_character_
-			as.numeric(z)
-		}
-		lab <- trimws(as.character(y[[11]]))
-		lab[!nzchar(lab)] <- NA_character_
-		data.frame(
-			trial_id = trimws(as.character(y[[1]])),
-			variety = trimws(as.character(y[[2]])),
-			yield_moisture = 100 - num(y[[4]]),
-			dw = num(y[[6]]),
-			eval_label_ = lab
+		b <- r[3:(which(trimws(as.character(r[[2]])) == "CIP Number") - 2), ]
+		x <- data.frame(
+			set = trimws(as.character(b[[1]])),
+			variety = trimws(as.character(b[[2]])),
+			variety_population = trimws(as.character(b[[3]])),
+			yield_moisture = 100 - as.numeric(b[[4]]),
+			label = trimws(as.character(b[[11]]))
 		)
+		x[[nutrient]] <- as.numeric(b[[6]]) / 1000
+		x
 	}
-	fe <- one("Fe CONT.")
-	zn <- one("Zn CONT.")
-	fe$dw <- fe$dw / 1000
-	zn$dw <- zn$dw / 1000
-	names(fe)[names(fe) == "dw"] <- "tuber_Fe"
-	names(zn)[names(zn) == "dw"] <- "tuber_Zn"
-	fe$location <- sub("-[0-9]{4}(-[0-9]{4})?$", "", fe$eval_label_)
-	zn$location <- sub("-[0-9]{4}(-[0-9]{4})?$", "", zn$eval_label_)
-	fe$year_ <- sub("^.*-([0-9]{4}(-[0-9]{4})?)$", "\\1", fe$eval_label_)
-	zn$year_ <- sub("^.*-([0-9]{4}(-[0-9]{4})?)$", "\\1", zn$eval_label_)
-	fe$row_seq_ <- ave(seq_len(nrow(fe)), fe$trial_id, fe$variety, fe$year_, FUN=seq_along)
-	zn$row_seq_ <- ave(seq_len(nrow(zn)), zn$trial_id, zn$variety, zn$year_, FUN=seq_along)
-	key <- c("trial_id", "variety", "year_", "row_seq_")
-	d <- merge(fe, zn[, c(key, "yield_moisture", "eval_label_", "location", "tuber_Zn")], by=key, all=TRUE, suffixes=c("", "_zn"))
-	for (col in c("yield_moisture", "eval_label_", "location")) {
-		zc <- paste0(col, "_zn")
-		miss <- is.na(d[[col]])
-		d[[col]][miss] <- d[[zc]][miss]
-		d[[zc]] <- NULL
+	fe <- one("Fe CONT.", "tuber_Fe")
+	zn <- one("Zn CONT.", "tuber_Zn")
+
+	d <- merge(fe, zn, by=c("set", "variety"), all=TRUE, suffixes=c("", "_zn"))
+	## the clones measured in only one of the two sheets take their Primary Trait, dry matter and
+	## evaluation label from that sheet
+	for (v in c("variety_population", "yield_moisture", "label")) {
+		z <- paste0(v, "_zn")
+		d[[v]][is.na(d[[v]])] <- d[[z]][is.na(d[[v]])]
+		d[[z]] <- NULL
 	}
-	d$planting_date <- ifelse(grepl("^[0-9]{4}$", d$year_), d$year_, NA_character_)
-	d$trial_id <- ifelse(!is.na(d$year_) & nzchar(d$year_), paste0("Set", d$trial_id, "_", d$year_), paste0("Set", d$trial_id))
-	d$row_seq_ <- NULL
-	d$year_ <- NULL
-	d$eval_label_ <- NULL
-	d$crop <- "potato"
+
+	## the label gives the site and the year of evaluation, e.g. "Huancayo-2005" or "La Victoria-2006"
+	year <- sub("^[^-]+-", "", d$label)
+	d$trial_id <- paste0("Huancayo_", year)
+	d$planting_date <- ifelse(grepl("^[0-9]{4}$", year), year, NA_character_)
+	d$label <- NULL
+	d$set <- NULL
+	d$variety_code <- d$variety
 	d$treatment <- d$variety
+	d$crop <- "potato"
 	d$country <- "Peru"
 	d$adm1 <- "Junín"
 	d$adm2 <- "Huancayo"
-	d$location[is.na(d$location) | !nzchar(d$location)] <- "Huancayo"
-	# CIP Huancayo / La Victoria station coordinates
-	d$latitude <- -12.0264
-	d$longitude <- -75.2449
+	d$location <- "Huancayo"
+	## CIP Santa Ana station, https://www.cgiar.org/locations/peru-cip-station-santa-ana
+	d$latitude <- -12.0111
+	d$longitude <- -75.2235
+	d$geo_uncertainty <- 10000
+	d$geo_source <- "https://www.cgiar.org/locations/peru-cip-station-santa-ana"
 	d$geo_from_source <- FALSE
-	d$geo_uncertainty <- 2000
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

@@ -2,10 +2,7 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# primary_trait_: breeding group on the clone row (TPS, LB, BW, etc.).
-# check_role_: control class on the check block (Resistant, Susceptible, Resistant2).
-# pvx_test_1_: first extreme-resistance greenhouse observation, as written.
-# pvx_test_2_: second extreme-resistance greenhouse observation, as written.
+# virus_symptoms: symptoms observed and ELISA result of one greenhouse inoculation, as recorded
 
 carob_script <- function(path) {
 
@@ -17,13 +14,22 @@ Field evaluation trials for relative resistance requires the testing material to
 "
 
 issues <- "
-	No yield, fertilizer, irrigation, or calendar dates (Dataverse collection window is 1999-2017).
+	Dataverse names CIP La Molina but links no site to rows or trials, so no coordinates are assigned.
+	Greenhouse symptom text has typos (\"Ncrotic spots\", Spanish \"Mosaico\"); kept as recorded.
+	Abstract announces 319 clones, the sheet has 317.
 "
 
 notes <- "
-	Two blocks in sheet Potato Virus X: 319 clones and a shifted control-variety block at the bottom (parsed separately).
-	Natural field infection (% infected plants, 3 trials) is stacked in long as disease_incidence; Dataverse coverage is CIP La Molina (-12.078, -76.946).
-	Not processed: Data_Dictionary.xls: codebook.
+	Sheet \"Potato Virus X\" has 317 clone rows and 16 control rows whose trait columns shift one to the right.
+	Control rows give the check class (variety_traits), the CIP number (variety_code) and the cultivar name (variety).
+	virus_severity is the reaction type, lowercased, on the SES 7 point scale of the dictionary.
+	The 3 field infection trials and the 2 greenhouse inoculations are repeated readings, stacked in long by method and order.
+	Greenhouse symptoms are lowercased and spaces around \"/\" removed; the wording is kept as recorded.
+	Primary Trait is kept as written, so variety_population has both \"Virus\" (82) and \"virus\" (1).
+	MISSING
+	Yield, planting and harvest dates, fertilizer and irrigation are not reported in this dataset.
+	NOT PROCESSED
+	Data_Dictionary.xls: codebook.
 "
 
 	uri <- "doi:10.21223/P3/R0TADB"
@@ -37,105 +43,84 @@ notes <- "
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "disease_incidence;virus_severity",
+		response_vars = "virus_severity;disease_incidence;virus_symptoms",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5",
 		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "Potato Virus X.xls"]
-	r <- carobiner::read.excel(f, sheet="Potato Virus X", col_names=FALSE, col_types="text")
+	# three header rows, a main block, a blank row, three more header rows and a control block
+	r <- carobiner::read.excel(f, sheet="Potato Virus X", col_names=FALSE, col_types="text", na=c("", "NA", "Pend", "-", "."))
+
 	clean <- function(x) {
-		x <- gsub("\u00a0", " ", as.character(x), fixed=TRUE)
-		x <- trimws(x)
+		x <- trimws(gsub("\u00a0", " ", as.character(x), fixed=TRUE))
 		x[!nzchar(x)] <- NA_character_
 		x
 	}
-	num <- function(x) {
-		x <- clean(x)
-		x[x %in% c("NA", "Pend", ".")] <- NA_character_
-		as.numeric(x)
-	}
-	txt <- function(x) {
-		x <- clean(x)
-		x[x %in% c("NA", "Pend")] <- NA_character_
-		x
-	}
-	pct_long <- function(record_id, mat, cols) {
-		parts <- lapply(seq_along(cols), function(t) {
-			val <- num(mat[, cols[t]])
-			keep <- !is.na(val)
-			if (!any(keep)) return(NULL)
-			data.frame(
-				record_id = record_id[keep],
-				order = t,
-				disease = "potato virus X",
-				disease_incidence = as.character(round(val[keep], 2))
-			)
-		})
-		parts <- parts[!vapply(parts, is.null, logical(1))]
-		if (!length(parts)) return(NULL)
-		do.call(rbind, parts)
-	}
 
-	main_i <- which(grepl("^CIP[0-9]", clean(r[[2]])))
-	ctrl_i <- which(grepl("^CIP[0-9]", clean(r[[3]])))
-	m <- r[main_i, ]
-	ctrl <- r[ctrl_i, ]
-	variety_m <- clean(m[[2]])
-	variety_c <- clean(ctrl[[4]])
-	code_c <- clean(ctrl[[3]])
+	# main block: Set, Clone, Primary Trait, 3 field trials, 2 greenhouse inoculations, reaction type.
+	# control block: Set, check class, CIP Number, Cultivar Name, and the same six trait columns one to the right.
+	stack_block <- function(x, off) {
+		data.frame(
+			set = clean(x[[1]]),
+			class = if (off == 1L) clean(x[[2]]) else NA_character_,
+			code = clean(x[[2 + off]]),
+			name = if (off == 1L) clean(x[[4]]) else clean(x[[2]]),
+			population = if (off == 1L) NA_character_ else clean(x[[3]]),
+			infection1 = clean(x[[4 + off]]),
+			infection2 = clean(x[[5 + off]]),
+			infection3 = clean(x[[6 + off]]),
+			greenhouse1 = clean(x[[7 + off]]),
+			greenhouse2 = clean(x[[8 + off]]),
+			reaction = clean(x[[9 + off]])
+		)
+	}
+	b <- rbind(
+		stack_block(r[grepl("^CIP[0-9]", clean(r[[2]])), ], 0L),
+		stack_block(r[grepl("^CIP[0-9]", clean(r[[3]])), ], 1L)
+	)
 
-	d1 <- data.frame(
-		trial_id = paste0("PVX", clean(m[[1]])),
+	d <- data.frame(
+		record_id = seq_len(nrow(b)),
+		trial_id = paste0("set", b$set),
+		plot_id = paste0("set", b$set, "-", b$code),
 		crop = "potato",
-		variety = variety_m,
-		variety_code = variety_m,
-		treatment = variety_m,
-		primary_trait_ = txt(m[[3]]),
-		check_role_ = NA_character_,
-		pvx_test_1_ = txt(m[[7]]),
-		pvx_test_2_ = txt(m[[8]]),
-		virus_severity = sub("^Extreme resistance$", "Extreme Resistance", txt(m[[9]])),
-		plot_id = paste(clean(m[[1]]), variety_m, sep="-"),
+		variety = b$name,
+		variety_code = b$code,
+		variety_population = b$population,
+		variety_traits = tolower(b$class),
+		treatment = b$name,
+		disease = "potato virus X",
 		stress = "disease",
+		virus_severity = tolower(b$reaction),
+		severity_scale = ifelse(is.na(b$reaction), NA_character_, "1-7"),
+		country = "Peru",
 		on_farm = FALSE,
 		is_survey = FALSE,
 		geo_from_source = FALSE
 	)
-	d2 <- data.frame(
-		trial_id = paste0("PVX", clean(ctrl[[1]])),
-		crop = "potato",
-		variety = variety_c,
-		variety_code = code_c,
-		treatment = variety_c,
-		primary_trait_ = NA_character_,
-		check_role_ = txt(ctrl[[2]]),
-		pvx_test_1_ = txt(ctrl[[8]]),
-		pvx_test_2_ = txt(ctrl[[9]]),
-		virus_severity = txt(ctrl[[10]]),
-		plot_id = paste(clean(ctrl[[1]]), code_c, sep="-"),
-		stress = "disease",
-		on_farm = FALSE,
-		is_survey = FALSE,
-		geo_from_source = FALSE
+	stopifnot(!anyDuplicated(d$plot_id))
+
+	stack_reading <- function(cols, method, variable) {
+		v <- unlist(b[cols], use.names=FALSE)
+		out <- data.frame(
+			record_id = rep(d$record_id, length(cols)),
+			order = rep(seq_along(cols), each=nrow(b)),
+			method = method
+		)
+		out[[variable]] <- v
+		out[!is.na(v), ]
+	}
+	long <- carobiner::bindr(
+		stack_reading(c("infection1", "infection2", "infection3"), "natural field infection", "disease_incidence"),
+		stack_reading(c("greenhouse1", "greenhouse2"), "greenhouse inoculation", "virus_symptoms")
 	)
-	d1$record_id <- seq_len(nrow(d1))
-	d2$record_id <- seq_len(nrow(d2)) + nrow(d1)
-	long <- rbind(
-		pct_long(d1$record_id, m, 4:6),
-		pct_long(d2$record_id, ctrl, 5:7)
-	)
-	d <- rbind(d1, d2)
-	d$country <- "Peru"
-	d$adm1 <- "Lima"
-	d$location <- "La Molina"
-	d$latitude <- -12.078
-	d$longitude <- -76.946
-	d$geo_uncertainty <- 2000
-	rownames(d) <- NULL
+	long$disease_incidence <- as.character(round(as.numeric(long$disease_incidence), 2))
+	long$virus_symptoms <- gsub(" */ *", "/", tolower(long$virus_symptoms))
 	rownames(long) <- NULL
+	stopifnot(!anyDuplicated(long[, c("record_id", "method", "order")]))
 
-	carobiner::write_files(path, meta, d, long=long, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

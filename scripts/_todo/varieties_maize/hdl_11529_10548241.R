@@ -1,9 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NEW VARIABLES
-# sowing_order: planting date treatment level at each station ("first", "second", or "third").
-
 carob_script <- function(path) {
 
 "
@@ -13,23 +10,22 @@ Experiments at multiple locations in Tanzania  (800 to 1500m)  to calibrate deve
 "
 
 issues <- "
-	No yield or biomass weight data are present in any sheet (the Data history sheet confirms weight data were not yet added).
-	Source emergence dates are biologically impossible on 36 rows and were set to NA (both emergence_date and emergence_days): 1 Monduli juu plot has planting_date 2016-05-03 vs emergence 2016-04-22 (-11 d; likely a planting_date typo for 2016-04-15), 2 plots at Suluti and Uyole have emergence equal to planting (0 d), and 33 third-sowing plots at Miwaleni (7) and Minja SS (26) have emergence dates 98-190 days after planting (month entry typos, often after flowering or maturity).
-	One plot_id is duplicated in the source at SARI First PLNdat (rep 1, plot 3 has both DKC 8031 and MERU HB 515).
-	Coordinates and elevation equal to 0 represent missing values (75 rows at Miwaleni, 50 at West Kilimanjaro, 2 at Uyole) and were filled from the station mean in the same workbook (geo_from_source = FALSE).
+	The protocol includes yield and biomass, but these are not in the data.
+	SARI, first planting, rep 1: plot 3 is listed twice, with varieties DKC 8031 and MERU HB 515.
+	Emergence more than 90 days after planting (33 plots at Miwaleni and Minja) and on the planting day (2 plots) is set to NA.
+	Fertilizer use and irrigation are not reported.
 "
 
 notes <- "
-	Phenology trial of maize varieties planted across three sowing dates at 10 experiment stations in Tanzania (2015/2016).
-	Row spacing (75 cm) and plant spacing (25 cm) come from the Protocol sheet of TAMASA_TZ_VT__2016.xlsx.
-	Flowering date (tasseling/silking) and physiological maturity date are averages of 5-10 tagged plants (fractional Excel serials); dates and days after planting are rounded to the nearest day.
-	Variety type (hybrid or OPV) is extracted from parenthetical labels in the variety name column where reported.
-	TAMASA_TZ_VT__2016.xls is an older-format copy of TAMASA_TZ_VT__2016.xlsx (identical sheets and dimensions); only the .xlsx file is read.
-	The abstract mentions a separate daily min/max temperature file, which is not included in the repository download.
-	Missing: yield, yield_moisture, yield_part, harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer.
-	Not processed: Experiment Zone. = EXPzon (Raw data): agroecological zone grouping (Northern, Southern Highlands); geography is captured by adm1, adm2, location, and coordinates.
-	Not processed: experiment_year=EXPyer (Raw data): 2015/2016 and 2016 (plus 9 stray 2017-2025 Excel drag-fill rows); actual dates are captured in planting_date.
-	Not processed: Data history sheet: administrative review log.
+	Phenology trial with three planting dates at 10 stations; 36 varieties in the south and 25 in the north.
+	Planting dates that differ from the other plots of the same planting (27 plots) are Excel fill errors; corrected.
+	Flowering and maturity are the mean of 5 to 10 tagged plants, rounded to the day.
+	Flowering is the tasseling and silking date.
+	Plant density follows from the spacing in the protocol (75 x 25 cm).
+	Coordinates and elevation that are missing, or those of another station (Uyole), are the station median.
+	Variety type is only reported in the north; also used for the same varieties in the south.
+	Spelling of variety names is harmonized; 'DKC 8053' is taken as DKC 8033, which it replaces in the reps.
+	NOT PROCESSED: daily temperature is mentioned in the abstract, but the file is not in the dataset.
 "
 
 	uri <- "hdl:11529/10548241"
@@ -42,11 +38,11 @@ notes <- "
 		project = "TAMASA",
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "variety;planting_date;sowing_order",
+		treatment_vars = "variety;planting_date",
 		response_vars = "emergence_days;flowering_days;maturity_days",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 90
 	)
 
@@ -60,16 +56,25 @@ notes <- "
 	r <- r[keep, ]
 	raw_var <- raw_var[keep]
 
-	# Extract variety_type from parenthetical labels and clean variety names
-	vtype <- ifelse(grepl("\\(HYBRID\\)", raw_var, ignore.case=TRUE), "hybrid",
-		ifelse(grepl("\\(OPV\\)|10PV$", raw_var, ignore.case=TRUE), "OPV", NA_character_))
+	# variety type is in parentheses, only for the northern stations
 	variety <- trimws(sub("\\s*\\((HYBRID|OPV)\\)$", "", raw_var, ignore.case=TRUE))
-	variety <- sub("^SITUKA 10PV$", "SITUKA 1", variety)
+	vtype <- rep(NA_character_, length(raw_var))
+	vtype[grepl("(HYBRID)", raw_var, fixed=TRUE)] <- "hybrid"
+	vtype[grepl("OPV)", raw_var, fixed=TRUE)] <- "OPV"
+	variety <- sub("^KITALE H ", "KITALE H", variety)
+	fix <- c(
+		"SITUKA 10PV"="SITUKA 1", "KILIMA KI"="KILIMA", "VUMILIA"="VUMILIA K1",
+		"KITALE H614"="KITALE H614 D", "KITALE DH 04"="KITALE HB 04",
+		"DK 8031"="DKC 8031", "DK 8053"="DKC 8033", "DKC 8053"="DKC 8033",
+		"PAN4M-21"="PAN 4M-21", "TMV2"="TMV 2"
+	)
+	i <- variety %in% names(fix)
+	variety[i] <- fix[variety[i]]
+	vt <- unique(data.frame(variety, vtype)[!is.na(vtype), ])
+	stopifnot(!anyDuplicated(vt$variety))
+	vtype <- vt$vtype[match(variety, vt$variety)]
 
-	sow <- trimws(r[[11]])
-	sow[sow == "First PLNdat"] <- "first"
-	sow[sow == "Second PLNdat"] <- "second"
-	sow[sow == "Third PLNdat"] <- "third"
+	sow <- tolower(sub(" PLNdat", "", trimws(r[[11]])))
 
 	num0 <- function(x) {
 		y <- trimws(x)
@@ -77,7 +82,12 @@ notes <- "
 		as.numeric(y)
 	}
 
+	station <- trimws(r[[6]])
+	station[station == "Monduli juu"] <- "Monduli Juu"
+
+	# all plots of a planting were sown on the same day; a few dates are Excel fill errors
 	pl <- as.numeric(r[[12]])
+	pl <- ave(pl, station, sow, FUN=function(x) as.numeric(names(which.max(table(x)))))
 	em <- as.numeric(r[[16]])
 	fl <- as.numeric(r[[17]])
 	ma <- as.numeric(r[[18]])
@@ -90,9 +100,6 @@ notes <- "
 	bad_em <- !is.na(ed) & (ed < 3 | ed > 90)
 	em[bad_em] <- NA_real_
 	ed[bad_em] <- NA_real_
-
-	station <- trimws(r[[6]])
-	station[station == "Monduli juu"] <- "Monduli Juu"
 
 	# Reconcile district names to official Tanzania GADM adm2 units ("mtumbo" is a source typo for Namtumbo)
 	adm2_map <- c(
@@ -112,6 +119,12 @@ notes <- "
 	lat <- num0(r[[7]])
 	lon <- num0(r[[8]])
 	elev <- num0(r[[9]])
+	# missing coordinates, and those that are not at the station, are set to the station median
+	st_med <- function(x) ave(x, station, FUN=function(i) median(i, na.rm=TRUE))
+	i <- is.na(lat) | is.na(lon) | (abs(lat - st_med(lat)) > 0.1)
+	lat[i] <- st_med(lat)[i]
+	lon[i] <- st_med(lon)[i]
+	elev[i | is.na(elev)] <- st_med(elev)[i | is.na(elev)]
 
 	d <- data.frame(
 		country = "Tanzania",
@@ -121,20 +134,20 @@ notes <- "
 		latitude = lat,
 		longitude = lon,
 		elevation = elev,
-		geo_from_source = !is.na(lat) & !is.na(lon),
-		geo_uncertainty = NA_real_,
-		geo_source = NA_character_,
-		trial_id = paste0(station, "_", ifelse(station %in% c("Igeri", "Mitalula", "Seatondale", "Suluti", "Uyole"), "2015-2016", "2016")),
+		geo_from_source = TRUE,
+		geo_uncertainty = ifelse(i, 200, NA),
+		trial_id = paste(station, sow, sep="_"),
 		plot_id = paste(sow, trimws(r[[14]]), sep="_"),
-		rep = as.integer(r[[13]]),
+		# rep is missing for 4 plots at Monduli Juu, with 25 plots per rep
+		rep = as.integer(ifelse(is.na(r[[13]]), ceiling(as.numeric(r[[14]]) / 25), r[[13]])),
 		plot_area = as.numeric(r[[15]]),
 		row_spacing = 75,
 		plant_spacing = 25,
+		plant_density = 10000 / (0.75 * 0.25),
 		crop = "maize",
 		variety = variety,
 		variety_type = vtype,
-		treatment = paste(variety, sow),
-		sowing_order = sow,
+		treatment = paste0(variety, ", ", sow, " planting"),
 		planting_date = carobiner::parse_dates(pl),
 		emergence_date = carobiner::parse_dates(em),
 		flowering_date = carobiner::parse_dates(round(fl)),
@@ -145,18 +158,6 @@ notes <- "
 		on_farm = FALSE,
 		is_survey = FALSE
 	)
-
-	# Fill rows with missing (0) GPS using station means from the same workbook
-	st_lat <- tapply(d$latitude, d$location, mean, na.rm=TRUE)
-	st_lon <- tapply(d$longitude, d$location, mean, na.rm=TRUE)
-	st_el <- tapply(d$elevation, d$location, mean, na.rm=TRUE)
-	miss_geo <- is.na(d$latitude) | is.na(d$longitude)
-	d$latitude[miss_geo] <- unname(st_lat[d$location[miss_geo]])
-	d$longitude[miss_geo] <- unname(st_lon[d$location[miss_geo]])
-	d$geo_uncertainty[miss_geo] <- 100
-	d$geo_source[miss_geo] <- "station mean from source workbook"
-	miss_el <- is.na(d$elevation)
-	d$elevation[miss_el] <- unname(st_el[d$location[miss_el]])
 
 	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

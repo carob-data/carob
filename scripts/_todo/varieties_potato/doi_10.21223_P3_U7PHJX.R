@@ -1,11 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NEW VARIABLES
-# primary_trait_: breeding group on the clone row.
-# check_role_: control class on the check block.
-# reaction_: root-knot nematode resistance reaction class.
-
 carob_script <- function(path) {
 
 "
@@ -15,15 +10,23 @@ Plant aboveground symptoms are not specific. Weak to growth and small, chlorotic
 "
 
 issues <- "
-	Sites are not linked to sets in the workbook, so no coordinates are assigned.
-	No yield, fertilizer, irrigation, or calendar dates.
+	Dataverse names San Ramon (Chanchamayo) and Ica without linking them to rows, so no coordinates.
 "
 
 notes <- "
-	Greenhouse pot test Trial 1 scores (CIP 1-7 ordinal scale per Data_Dictionary.xls) are mapped to pest_severity.
-	Shifted control block at bottom is parsed separately; 3 unnamed Set 1-2 control rows without cultivar/CIP ID are omitted.
-	Not processed: Field Infection (Rep I-III, AVG) and Greenhouse Second Trial columns in Root Knot Nematode.xls: entirely empty or \"Pend\".
-	Not processed: Data_Dictionary.xls: codebook.
+	The greenhouse pot test First Trial score is pest_severity on the dictionary's 1-7 scale.
+	A pot test is a variety-trait experiment, so the dataset is kept in the varieties group.
+	The control block inserts a Cultivar Name column, shifting its trait columns one to the right.
+	The control class is in variety_traits; it is also used for variety where no cultivar is named.
+	The Set 2 resistant check has neither a score nor a reaction type; it is kept.
+	The CIP numbers of the checks are stored as numbers, so 386768.1 reads as 386768.09999999998.
+	MISSING
+	No yield, yield_part, fertilizer, irrigation, planting or harvest dates, and no coordinates.
+	NOT PROCESSED
+	Reaction Type (column 10, column 11 of the control block), the overall resistance class of the clone; it disagrees with the 1-7 score of the dictionary, which is pest_severity: 136 of the clones scored 4 (moderately susceptible) are called susceptible.
+	Field Infection (Rep. I-III and AVG): \"Pend\" for 95 clones, empty for the other 110 and all checks.
+	Greenhouse Pot Test Second Trial: \"Pend\" for 95 clones, empty for the other 110 and all checks.
+	Data_Dictionary.xls: codebook; its scale is used above.
 "
 
 	uri <- "doi:10.21223/P3/U7PHJX"
@@ -37,84 +40,49 @@ notes <- "
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "pest_severity;reaction_",
+		response_vars = "pest_severity",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5",
+		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "Root Knot Nematode.xls"]
-	r <- carobiner::read.excel(f, col_names=FALSE, col_types="text", .name_repair="minimal")
-	clean <- function(x) {
-		x <- gsub("\u00a0", " ", as.character(x), fixed=TRUE)
-		x <- trimws(x)
-		x[!nzchar(x) | x %in% c("NA", "Pend", "-")] <- NA_character_
-		x
-	}
-	num <- function(x) {
-		as.numeric(clean(x))
-	}
-	clean_cip <- function(x) {
-		x <- clean(x)
-		i <- !is.na(x) & grepl("^[0-9]+(\\.[0-9]+)?$", x)
-		x[i] <- paste0("CIP", format(round(as.numeric(x[i]), 2), trim=TRUE, scientific=FALSE))
-		sub("\\.0+$", "", x)
-	}
+	## one sheet with a two-row header; the control block at the bottom has its own
+	## two-row header and an extra "Cultivar Name" column (see notes)
+	r <- carobiner::read.excel(f, col_names=FALSE, col_types="text", na=c("", "-", "Pend"))
 
-	main_i <- which(grepl("^CIP", clean(r[[2]])))
-	m <- r[main_i, ]
-	set_m <- clean(m[[1]])
-	clone_m <- clean(m[[2]])
-	d1 <- data.frame(
-		trial_id = paste0("RKN_set", set_m),
+	## 205 advanced clones, then 9 checks below the second header
+	m <- r[grepl("^CIP", trimws(r[[2]])), ]
+	ctrl <- r[(which(trimws(r[[2]]) == "Control") + 2L):nrow(r), ]
+	stopifnot(nrow(m) == 205, nrow(ctrl) == 9, !any(is.na(ctrl[[1]])))
+
+	cultivar <- trimws(ctrl[[4]])
+	class <- tolower(trimws(ctrl[[2]]))
+	cip <- ifelse(is.na(ctrl[[3]]), NA_character_, paste0("CIP", round(as.numeric(ctrl[[3]]), 2)))
+	variety <- c(trimws(m[[2]]), ifelse(is.na(cultivar), class, cultivar))
+	set <- c(trimws(m[[1]]), trimws(ctrl[[1]]))
+
+	d <- data.frame(
+		trial_id = paste0("RKN_set", set),
 		country = "Peru",
 		crop = "potato",
-		variety = clone_m,
-		variety_code = clone_m,
-		treatment = clone_m,
-		primary_trait_ = clean(m[[3]]),
-		check_role_ = NA_character_,
+		variety = variety,
+		variety_code = c(trimws(m[[2]]), cip),
+		variety_population = c(trimws(m[[3]]), rep(NA_character_, nrow(ctrl))),
+		variety_traits = c(rep(NA_character_, nrow(m)), class),
+		treatment = variety,
+		plot_id = paste(set, variety, sep="-"),
 		pest_species = "Meloidogyne incognita",
-		pest_severity = as.character(num(m[[8]])),
-		reaction_ = clean(m[[10]]),
-		plot_id = paste(set_m, clone_m, sep = "-"),
+		pest_severity = c(trimws(m[[8]]), trimws(ctrl[[9]])),
+		severity_scale = "1-7",
 		stress = "pests",
 		on_farm = FALSE,
 		is_survey = FALSE,
 		geo_from_source = FALSE
 	)
-
-	# Control block: 1=Set, 2=Control, 3=CIP Number, 4=Cultivar Name, 9=Greenhouse Trial 1, 11=Reaction Type
-	hdr <- which(clean(r[[2]]) == "Control")[1]
-	ctrl <- r[(hdr + 2L):nrow(r), ]
-	cult <- clean(ctrl[[4]])
-	code <- clean_cip(ctrl[[3]])
-	keep_c <- !is.na(cult) & !is.na(code)
-	ctrl <- ctrl[keep_c, ]
-	set_c <- clean(ctrl[[1]])
-	cult <- cult[keep_c]
-	code <- code[keep_c]
-	d2 <- data.frame(
-		trial_id = paste0("RKN_set", set_c),
-		country = "Peru",
-		crop = "potato",
-		variety = cult,
-		variety_code = code,
-		treatment = cult,
-		primary_trait_ = NA_character_,
-		check_role_ = clean(ctrl[[2]]),
-		pest_species = "Meloidogyne incognita",
-		pest_severity = as.character(num(ctrl[[9]])),
-		reaction_ = clean(ctrl[[11]]),
-		plot_id = paste(set_c, code, sep = "-"),
-		stress = "pests",
-		on_farm = FALSE,
-		is_survey = FALSE,
-		geo_from_source = FALSE
-	)
-	d <- rbind(d1, d2)
 	rownames(d) <- NULL
+	stopifnot(!anyDuplicated(d$plot_id))
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

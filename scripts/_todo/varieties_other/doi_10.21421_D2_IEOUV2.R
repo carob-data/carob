@@ -2,8 +2,7 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# seeds_per_pod: average number of seeds per pod (count)
-# fertility_plants: plants scored for pollen fertility per plot (count)
+# seeds_per_pod: number of seeds per pod
 
 carob_script <- function(path) {
 
@@ -14,18 +13,17 @@ This database includes the research work carried out on development of medium du
 "
 
 issues <- "
-	Rep 1 Total plants = Final plant stand + 8; Rep 2 totals equal Final plant stand.
-	irrigated not stated; left NA.
+	Total plants is Final plant stand + 8 in rep 1, but equal to it in rep 2.
 "
 
 notes <- "
-	Missing: yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
-	Medium-duration disease-resistant pigeonpea hybrid trial MLT-MDDRPHT-2 (Test No 24), Patancheru 2015.
-	Gross plot 4x4x0.75 m = 12 m2; net 4x3.4x0.75 m = 10.2 m2. Yield and density use net area.
-	\"(C)\" stripped from variety into variety_type/variety_traits. All plots 100% fertile (sterility_index = 0).
-	Coordinates from the abstract (17°30'N, 78°16'46\"E).
-	Not processed: Entry number (1:1 with hybrid name).
-	Not processed: Total fertiles and Total steriles (redundant; all plots 100% fertile).
+	Medium-duration pigeonpea hybrid trial MLT-MDDRPHT-2 (test 24) at ICRISAT Patancheru, 2015: 10 entries, 2 reps.
+	Net plot is 4 rows x 3.4 m x 0.75 m = 10.2 m2 (gross 12 m2); used for yield and plant_density.
+	Entries marked with (C) are checks: Asha, Maruti (both varieties), and ICPH 2671 (hybrid).
+	Coordinates are the center of the Google map linked in the dataset description; the abstract gives 17 deg 30 min N, 78 deg 16 min 46 sec E.
+	Not the same trial as MLT-MDDRPHT-1 (2016-17) in doi:10.21421/D2/UXYVWE; most hybrids differ.
+	MISSING: yield_moisture, irrigated, planting_date (year only), harvest_date, N_fertilizer, P_fertilizer, K_fertilizer.
+	NOT PROCESSED: total, fertile, and sterile plants; all plants were fertile (sterility_index is 0).
 "
 
 	uri <- "doi:10.21421/D2/IEOUV2"
@@ -42,7 +40,7 @@ notes <- "
 		response_vars = "yield;flowering_days;maturity_days;plant_height;seed_weight;sterility_index;seeds_per_pod",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 85
 	)
 
@@ -54,16 +52,17 @@ notes <- "
 	variety <- trimws(sub("\\s*\\(C\\)", "", raw_var))
 	ped <- gsub("\\s+", " ", trimws(r$Pedigree))
 	ped[grepl("Check", ped, ignore.case = TRUE)] <- NA_character_
-	vtraits <- ifelse(is_check, "medium duration; disease resistant; check", "medium duration; disease resistant")
+	vtraits <- ifelse(is_check, "medium duration;check", "medium duration")
 
 	d <- data.frame(
 		country = "India",
 		adm1 = "Telangana",
-		location = "ICRISAT Patancheru",
-		site = "BP-14A",
+		adm2 = "Medak",
+		location = "Patancheru",
+		site = "ICRISAT field BP-14A",
 		crop = "pigeon pea",
 		variety = variety,
-		variety_type = ifelse(is_check, "check", "hybrid"),
+		variety_type = ifelse(grepl("^ICPH", variety), "hybrid", "released variety"),
 		variety_pedigree = ped,
 		variety_traits = vtraits,
 		treatment = variety,
@@ -74,7 +73,6 @@ notes <- "
 		plant_height = as.numeric(r[["Plant height in cm"]]),
 		# Net plot area: 4 rows x 3.4 m x 0.75 m = 10.2 m2 (from metadata txt)
 		plant_density = as.numeric(r[["Final plant stand"]]) * 10000 / 10.2,
-		fertility_plants = as.numeric(r[["Total plants"]]),
 		sterility_index = 100 - as.numeric(r[["Fertile percentage"]]),
 		seed_weight = as.numeric(r[["Hundred Seed weight in g"]]) * 10,
 		seeds_per_pod = as.numeric(r[["Seed per Pod"]]),
@@ -86,15 +84,14 @@ notes <- "
 		plot_length = 3.4,
 		plot_width = 3,
 		plot_area = 10.2,
-		trial_id = "1",
+		trial_id = "Patancheru_2015",
 		trial_name = "MLT-MDDRPHT-2",
 		on_farm = FALSE,
 		is_survey = FALSE,
-		# abstract: 17°30'N, 78°16'46"E
-		longitude = carobiner::dms_to_dd(78, 16, 46, default_hem = "E"),
-		latitude = carobiner::dms_to_dd(17, 30, 0, default_hem = "N"),
-		geo_uncertainty = 1000,
-		geo_source = "dataset abstract",
+		# center of the Google map linked in the dataset description
+		longitude = 78.2724,
+		latitude = 17.5089,
+		geo_uncertainty = 500,
 		geo_from_source = TRUE
 	)
 

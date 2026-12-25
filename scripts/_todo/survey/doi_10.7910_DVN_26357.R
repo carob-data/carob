@@ -2,343 +2,585 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# land_prep_labour: land preparation labour (person-days/ha).
-# crop_amount_home_consumption: paddy kept for household consumption (kg per parcel).
-# crop_amount_kept_for_seed: paddy set aside as seed (kg per parcel).
-# crop_amount_stored: paddy reported as stored (kg per parcel).
-# survey_year_: YEAR label of the survey round (for the dry season this is not always the planting year)
-# seedbed_method_: Seeds METHOD as recorded (dapog, wetbed, drybed, direct seeding)
-# planting_pattern_: Farmchar PLANT SPACING (straight-row vs ordinary/random planting)
-# share_output_: Farmchar SHARE OUTPUT (crop share arrangement, e.g. 50:50)
+# land_rent: rent paid for the land, in kind and in cash (currency/ha)
+# crop_amount_consumed: amount of the crop used as food by the household (kg)
+# crop_amount_seed: amount of the crop kept for seed (kg)
+# crop_amount_stored: amount of the crop that was stored (kg)
+# crop_amount_labour: amount of the crop used as payment for harvesting, threshing and other labour (kg)
+
+## NEW VALUES
+# insecticide_product: azinphos-ethyl, endrin, fenitrothion
 
 carob_script <- function(path) {
 
-"Laguna Loop Survey (1981-1982)
+"
+Laguna Loop Survey (1981-1982)
 
-The Laguna Loop survey is a farm household level data set collected by the IRRI - Agricultural Economics Department prior to the introduction of the high yielding varieties of rice.  This initial survey refers to 1965 dry season - data that provided excellent benchmark information from rice farming respondents.  The study was based upon a survey in which information was obtained regarding farm practices and costs and returns and other associated data related to rice production.   The subsequent surveys have been taken every two to four years to note the pattern of adoption of the high yielding varieties, paddy yield, prices, various farming inputs, labor use, land tenure arrangement and the changes that have occurred in farming practices and costs and returns that have occurred overtime.  These data are extremely useful historical records of the changes that have occurred during the four decades, the dynamic period of Philippine rice production. The sample farms are selected from the six municipalities in Laguna province - namely:  Calauan, Bay, Calamba, Cabuyao, Sta. Rosa and Binan .    In the later years - some of the farmers discontinue farming because their rice farms were converted into industrial and residential purpose.  Hence, there was a reduction in the number of respondents per year or per season in the later years. Generally, the focal objective of this study is to track the changes in the farme's rice technology, cultural practices, land tenure, mechanization, and labor practices that occurred during the survey period from 1965 to 2008.  A number of publications, research papers, reports,  and vast collections of   Masters and Dissertations theses have already been published that utilized this very exhaustive  panel data sets."
-
-issues <- "
-	No municipality/barangay per household. The sample covers six Laguna municipalities (Calauan, Bay, Calamba, Cabuyao, Sta. Rosa, Binan), but those names are not on the records. Coordinates are the GADM point-radius centroid of Laguna (adm1).
-	QTYSEED unit is not given in the coding manual; treated as kg (values are often multiples of a cavan). Verify.
-	The meaning of the dry-season YEAR label differs between rounds (planting year in 2007-08, harvest year in 1995), so dry-season text dates without a year are not parsed.
-	Products without known composition (organics, foliars, brand names) contribute nothing to N/P/K, which may underestimate the totals.
-	Fertilizer timing (DBTDAT, days before/after transplanting) and fertilizer prices are not processed; candidates for a long table.
-	Unprocessed: machinery and power source, pesticide names/rates, remaining labour and costs, land rent, irrigation costs and output shares.
-	'Malagkit' (glutinous rice) is a rice type rather than a variety; variety names and spellings are not standardized; some records list several varieties.
-	No dry-season dates parsed (text without year, e.g. 'FEB 4TH WK'); Farmchar DATE PLNTED has 2011 Excel serials (artifact; dropped).
-	HH 849 has tiny parcels (0.07-0.12 ha) with yields of 10-12.7 t/ha in both seasons and > 500 kg N/ha in the dry season. Check FSIZE.
-	One wet-season 1981 harvest date in 1982-11. Check.
-	Hhinfo covers 1981 WS only; head sex/age/size attached to both seasons by HHCODE.
-	Fertilizer '12-00-00' kept as grade 12-0-0; 'ZINC' has no N/P/K.
-	write_files: new variables; invalid previous_crop 'vegetables'; invalid fertilizer_type 12-0-0, 16-20-0, ZINC; NA yield/yield_part for non-rice parcels.
+The Laguna Loop survey is a farm household level data set collected by the IRRI - Agricultural Economics Department prior to the introduction of the high yielding varieties of rice.  This initial survey refers to 1965 dry season - data that provided excellent benchmark information from rice farming respondents.  The study was based upon a survey in which information was obtained regarding farm practices and costs and returns and other associated data related to rice production.   The subsequent surveys have been taken every two to four years to note the pattern of adoption of the high yielding varieties, paddy yield, prices, various farming inputs, labor use, land tenure arrangement and the changes that have occurred in farming practices and costs and returns that have occurred overtime.  These data are extremely useful historical records of the changes that have occurred during the four decades, the dynamic period of Philippine rice production. The sample farms are selected from the six municipalities in Laguna province - namely:  Calauan, Bay, Calamba, Cabuyao, Sta. Rosa and Binan .    In the later years - some of the farmers discontinue farming because their rice farms were converted into industrial and residential purpose.  Hence, there was a reduction in the number of respondents per year or per season in the later years. Generally, the focal objective of this study is to track the changes in the farme's rice technology, cultural practices, land tenure, mechanization, and labor practices that occurred during the survey period from 1965 to 2008.  A number of publications, research papers, reports,  and vast collections of   Masters and Dissertations theses have already been published that utilized this very exhaustive  panel data sets.
 "
 
-notes <- "
-	Costs are in PHP per hectare. Labour is in person-days per hectare.
-	Budget joins require a unique parcel and matching reported area. Unmatched totals are missing.
-	IRRI SSD Laguna Loop Survey, 1981 wet season and 1982 dry season (Laguna province, Philippines). One record per household x season x parcel of the Production sheet (314 records).
-	Sheets used: Production, Farmchar, Fertilizer, Crop Establishment, Hvt/Thr/Post harvest, Seeds, HH info (household head only). Coding manual: SEASON 1 = wet, 2 = dry (also coded WS/DS).
-	Parcels are matched across sheets on year, season, HHCODE, PARNO and FSIZE (some households list sub-parcels under one PARNO with different FSIZE); if that fails (FSIZE differs between sheets) they are matched without FSIZE when the parcel is unique in both sheets.
-	FSIZE is area planted (ha); yield = PRODNKG / FSIZE. PRODNKG = PRODN (cavan) x KGCAV (kg/cavan at harvest), i.e. paddy weight at harvest (yield_isfresh).
-	Fertilizer: grade (N-P2O5-K2O, %) taken from BRAND when it is a grade label (e.g. 14-14-14), else standard composition for urea, ammonium sulfate, muriate of potash, else the N, P, K columns. kg nutrient = QTYKG x grade%, P = P2O5/2.29, K = K2O/1.2051, summed over the parcel's rows and divided by FSIZE. TOT_N/TOT_P/TOT_K columns are not used (in this round TOT_P and TOT_K are oxides). Parcels listed in the Fertilizer sheet without any product get 0; parcels absent from the sheet are NA.
-	transplanting_date / harvest_date: earliest date of the Transplanting / Harvesting activity of the parcel. Excel serials are used if within 1 year of the survey YEAR; text dates only when the year is certain (4-digit year in the text, or wet-season months Apr-Dec in the survey YEAR). 'Nth week of <month>' gives year-month.
-	Seeds METHOD (dapog/wetbed/drybed are nursery types of transplanted rice) -> planting_method; QTYSEED / FSIZE -> seed_rate.
-	Dry-season parcels with garlic, watermelon or tomato (in Production VARIETY) are given that crop; 'NO DRY SEASON RICE' gets crop NA. Production is not recorded for these.
-	previous_crop: combinations ('Rice and Watermelon') written as ';'-separated crops. soil_texture from SOIL TYPE.
-	Not processed: Read Me.txt: not read. columns: These publications are compiled publications of Laguna Luzon Loop Survey conducted on the following time series:. Observation records are missing from d until this file is standardized.
-	Not processed: Laguna Loop Survey_ Coding Manual.xlsx: not read. sheet HH Info (of 9): SEASON, Season. Observation records are missing from d until this file is standardized.
+	issues <- "
+	Fertilizer amounts per ha of HH 849 are very high; its parcels are very small (0.07 to 0.12 ha).
+	Active ingredients of Philippine pesticide brands were not checked with product labels.
+	The codebook has no unit for the amount of seed; kg was used.
+"
+
+	notes <- "
+	Data for the 1981 wet season and the 1982 dry season; the household members are from 1981.
+	The parcels of HH 630 (1981) differ between all sheets and have no management data.
+	One record per parcel, season and crop; other crops than rice have no production data.
+	Parcels in the Farmchar sheet that are not in the Production sheet have no yield or management data.
+	Fallow land, fishponds and parcels without rice are not included.
+	Households have the same code in all rounds of the Laguna Loop survey, so the datasets form a panel.
+	Municipality is from the place of farm work in the 2007-08 round; other coordinates are the province centroid.
+	Data of parcels with another number or area than in the Production sheet were matched (see to_match).
+	Costs and labour per ha use the area of the sheet they are from.
+	Labour is in person-days (persons x days x hours / 8) per parcel and season, over all operations.
+	Costs of labour are NA if there was hired labour without a recorded payment.
+	Weeding ('gama') was often paid with a share of the harvest; weeding_cost is then NA.
+	Harvest cost includes the value of the rice paid for harvesting and threshing.
+	P and K are from the grades (P2O5 and K2O); TOT_P and TOT_K were not used.
+	Ammonium sulfate has 21% N and 24% S.
+	N, P and K are NA if a fertilizer without a known grade was used, except for foliar and organic products.
+	Parcels in the Fertilizer sheet without a brand had no fertilizer.
+	Pesticides were reclassified by brand; unidentified brands are 'unknown'.
+	Insecticides that were used against snails are included as molluscicide.
+	Fertilizer and pesticide applications are also in the long table (DAP is days after transplanting).
+	Dates without a year have the year of the season; dates with a week have the month only.
+	Planting date is the transplanting date, or the year of the season if that is not known.
+	Rice varieties written in different ways have one name; numbers and names that are not a variety are NA.
+	The amount of rice that was stored seems to be the remainder of the harvest in some years.
+	NOT PROCESSED
+	Crop Care QTY and UNIT: amounts of product, without the concentration of the active ingredient.
+	Production: rice paid as rent or for credit, and for other uses.
+	Rodent control, and collection of snails by hand.
+	Fuel, food and other costs of the operations; days of animal and machine use; price of inputs.
+	Household members other than the head.
+	Farmchar PLANT SPACING, SHARE OUTPUT, PMKTVAL (market value of the land) and IREXGRC (one value).
 "
 
 	uri <- "doi:10.7910/DVN/26357"
 	group <- "survey"
-	ff <- carobiner::get_data(uri, path, group)
+	ff  <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=4, minor=1,
 		data_organization = "IRRI",
 		publication = NA,
-		project = "Laguna Loop Survey",
+		project = "Loop Survey",
 		design = NA,
 		data_type = "survey",
-		treatment_vars = NA,
-		response_vars = "yield",
+		treatment_vars = "none",
+		response_vars = "none",
 		carob_contributor = NA,
+		carob_LLM = "Codex GPT-6;Claude Opus 5.6",
 		carob_date = "2026-10-29",
-		carob_LLM = "Codex GPT-6",
-		carob_completion = 45
+		carob_completion = 80
 	)
 
 	f <- ff[basename(ff) == "Laguna Loop_1981-82.xlsx"]
-	rd <- function(sheet, skip) {
-		carobiner::read.excel(f, sheet=sheet, skip=skip, col_types="text")
-	}
-	rP <- rd("Production 1981-82", 3)
-	rF <- rd("Farmchar 1981-82", 3)
-	rN <- rd("Fertilizer 1981", 3)
-	rE <- rd("Crop Establishment 1981-82", 3)
-	rH <- rd("Hvt, thr, Post harvest 1981-82", 3)
-	rS <- rd("Seeds 1981-82", 3)
-	rI <- rd("HHinfo 1981-82", 3)
 
-	# SEASON is "WS"/"DS" in most sheets and 1/2 in others (coding manual: 1 = wet, 2 = dry)
-	rLand <- carobiner::read.excel(f, sheet="Land preparation1981-82", skip=3, col_types="text")
-	rCare <- carobiner::read.excel(f, sheet="Crop Care 1981-82", skip=4, col_types="text")
+	# read as text because of mixed dates and text in numeric columns
+	# do not use unique(): identical rows are repeated operations, or an operation that was split over workers
+	r1 <- carobiner::read.excel(f, sheet="HHinfo 1981-82", skip=3, col_types="text")
+	r2 <- carobiner::read.excel(f, sheet="Farmchar 1981-82", skip=3, col_types="text")
+	r3 <- carobiner::read.excel(f, sheet="Land preparation1981-82", skip=3, col_types="text")
+	r4 <- carobiner::read.excel(f, sheet="Crop Establishment 1981-82", skip=3, col_types="text")
+	r5 <- carobiner::read.excel(f, sheet="Crop Care 1981-82", skip=3, col_types="text")
+	r6 <- carobiner::read.excel(f, sheet="Fertilizer 1981", skip=3, col_types="text")
+	r7 <- carobiner::read.excel(f, sheet="Hvt, thr, Post harvest 1981-82", skip=3, col_types="text")
+	r8 <- carobiner::read.excel(f, sheet="Production 1981-82", skip=3, col_types="text")
+	r9 <- carobiner::read.excel(f, sheet="Seeds 1981-82", skip=3, col_types="text")
 
-	season <- function(x) {
-		x <- toupper(trimws(x))
-		ifelse(x %in% c("1", "WS"), "wet", ifelse(x %in% c("2", "DS"), "dry", NA))
+	# the rent of the thresher is in cavans in RENTAL and its value is in RENTCV for a part of the records
+	i <- !is.na(r7$RENTAL)
+	r7$RENTCS[i] <- r7$RENTCV[i]
+
+	seasons <- c("1"="wet", "2"="dry", "WS"="wet", "DS"="dry")
+	keys <- c("hhid", "season", "plot_id", "field_size")
+	# the columns that identify a parcel. The area is needed because parts of a parcel
+	# with the same number can be used differently
+	get_keys <- function(r) {
+		data.frame(
+			hhid = r$HHCODE,
+			season = unname(seasons[toupper(r$SEASON)]),
+			plot_id = r$PARNO,
+			field_size = round(as.numeric(r$FSIZE), 4)
+		)
 	}
-	pkey <- function(r, fsize=TRUE) {
-		k <- paste(r$YEAR, season(r$SEASON), r$HHCODE, r$PARNO, sep="_")
-		if (fsize) k <- paste(k, round(as.numeric(r$FSIZE), 2), sep="_")
-		k
+	# parcels with another number or area than in the Production sheet. "area" is the area that the data refer to
+	to_match <- rbind(
+		data.frame(season="wet", hhid="628", plot_id="1", field_size=1.2, to_plot="1", to_size=1, area=1.2),
+		data.frame(season="wet", hhid="629", plot_id="1", field_size=1.6, to_plot="1", to_size=1.3, area=1.6),
+		data.frame(season="wet", hhid="802", plot_id="1", field_size=1.5, to_plot="1", to_size=2.5, area=2.5),
+		data.frame(season="wet", hhid="802", plot_id="1", field_size=7.5, to_plot="1", to_size=2.5, area=7.5)
+	)
+	match_parcels <- function(x) {
+		x$area <- x$field_size
+		# not if the parcel in the Production sheet also has its own records
+		has_own <- paste(to_match$hhid, to_match$season, to_match$to_plot, to_match$to_size) %in% do.call(paste, x[keys])
+		m <- to_match[!has_own, ]
+		i <- do.call(paste, x[keys]) %in% do.call(paste, m[keys])
+		y <- merge(x[i, names(x) != "area"], m, by=keys)
+		y$plot_id <- y$to_plot
+		y$field_size <- y$to_size
+		rbind(x[!i, ], y[names(x)])
 	}
-	key <- pkey(rP)
-	key4 <- pkey(rP, FALSE)
-	# x aggregated with fun for each Production record. Matched on the parcel key with FSIZE,
-	# else on the key without FSIZE when that identifies a single parcel in both sheets
-	agg <- function(x, r, fun) {
-		if (length(x) == 0) return(rep(NA, length(key)))
-		k5 <- pkey(r)
-		k4 <- pkey(r, FALSE)
-		a5 <- tapply(x, k5, fun)
-		a4 <- tapply(x, k4, fun)
-		out <- as.vector(a5[key])
-		n4 <- tapply(k5, k4, function(z) length(unique(z)))
-		alt <- !(key %in% k5) & !(key4 %in% key4[duplicated(key4)]) & key4 %in% names(n4)[n4 == 1]
-		out[alt] <- as.vector(a4[key4[alt]])
-		out
+	clean_text <- function(x) tolower(trimws(gsub(" +", " ", x)))
+	# text in numeric columns. "gama" is work that is paid with a share of the harvest
+	not_numeric <- c(
+		"gama", "GAMA", "?"
+	)
+	num <- function(x) as.numeric(ifelse(x %in% not_numeric, NA, x))
+	sum_na <- function(x) if (all(is.na(x))) NA else sum(x, na.rm=TRUE)
+	paste_na <- function(x) {
+		x <- unlist(strsplit(x[!is.na(x)], ";"))
+		if (length(x) == 0) NA else paste(sort(unique(x)), collapse=";")
 	}
-	pick <- function(x, r) {
-		agg(x, r, function(z) z[1])
+	min_na <- function(x) if (all(is.na(x))) NA else min(x, na.rm=TRUE)
+	# aggregate variables (v) by parcel
+	agg <- function(x, v, fun) {
+		stats::aggregate(x[v], x[keys], fun)
 	}
 
-	# Excel serials; text dates only when the year is certain:
-	# a 4-digit year in the text, or a wet season month (Apr-Dec) in the survey YEAR
-	todate <- function(x, year, seas) {
-		mons <- c("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
-		one <- function(s, y, w) {
-			s <- tolower(trimws(s))
-			if (is.na(s)) return(NA_character_)
-			if (grepl("^[0-9]{5}$", s)) {
-				dt <- as.Date(as.numeric(s), origin="1899-12-30")
-				# serials far from the survey year (e.g. 2011 in the 1978 round) are data-entry artifacts
-				if (is.na(y) || abs(as.numeric(format(dt, "%Y")) - as.numeric(y)) > 1) return(NA_character_)
-				return(as.character(dt))
-			}
-			m <- regmatches(s, regexpr(paste(mons, collapse="|"), s))
-			if (length(m) == 0) return(NA_character_)
-			mon <- match(m, mons)
-			y4 <- regmatches(s, regexpr("(19|20)[0-9]{2}", s))
-			if (length(y4) == 0) {
-				if (!(w %in% "wet" && mon >= 4)) return(NA_character_)
-				y4 <- y
-			}
-			s <- sub("(19|20)[0-9]{2}", "", s)
-			dd <- regmatches(s, regexpr("[0-9]{1,2}", s))
-			if (length(dd) == 0 || grepl("week|wk", s)) return(sprintf("%s-%02d", y4, mon))
-			as.character(as.Date(sprintf("%s-%02d-%02d", y4, mon, as.integer(dd)), format="%Y-%m-%d"))
-		}
-		mapply(one, x, year, seas, USE.NAMES=FALSE)
+	# labour in person-days of 8 hours. Not from FAMMAN etc., because these are missing in some sheets, and person-hours in Crop Care
+	person_days <- function(r, persons, days, hours) {
+		x <- num(r[[persons]]) * num(r[[days]]) * num(r[[hours]]) / 8
+		ifelse(is.na(x), 0, x)
 	}
-	first_date <- function(r, pattern, exclude) {
-		act <- tolower(r$ACTIVITY)
-		r <- r[grepl(pattern, act) & !grepl(exclude, act), ]
-		x <- unlist(todate(r$DATE, r$YEAR, season(r$SEASON)))
-		agg(x, r, function(z) if (all(is.na(z))) NA else min(z, na.rm=TRUE))
+	get_labour <- function(r) {
+		data.frame(
+			plot_labour_hh = person_days(r, "NOPERFAM", "DAYFAM", "HRSFAM"),
+			plot_labour_exchange = person_days(r, "NOPEREXC", "DAYEXC", "HRSEXC"),
+			# hired and permanent labour
+			plot_labour_hired = person_days(r, "NOPERHI", "DAYHIR", "HRSHIR") + person_days(r, "NOPERPHL", "DAYPHL", "HRSPHL")
+		)
+	}
+	# the cost of labour is 0 if there was no hired labour, and unknown if there was, but there is no payment
+	labour_cost <- function(r, pay) {
+		hired <- get_labour(r)$plot_labour_hired > 0
+		ifelse(!is.na(pay) & pay > 0, pay, ifelse(hired, NA, 0))
+	}
+
+	# dates are Excel numbers or text without a year. The year is from the season
+	years <- c(wet=1981, dry=1982)
+
+	get_date <- function(x, season) {
+		x <- tolower(x)
+		md <- rep(NA_character_, length(x))
+		i <- grepl("^[0-9]{5}", x)
+		md[i] <- format(as.Date(as.numeric(x[i]), origin="1899-12-30"), "%m-%d")
+		months <- paste(tolower(month.abb), collapse="|")
+		i <- grepl(months, x) & !i
+		p <- gsub("(19|20)[0-9]{2}", "", x[i])
+		mon <- match(regmatches(p, regexpr(months, p)), tolower(month.abb))
+		# weeks are not used
+		day <- ifelse(grepl("we|wk|last", p), "", sub("^[^0-9]*([0-9]{0,2}).*", "\\1", p))
+		md[i] <- ifelse(day == "", sprintf("%02d", mon), sprintf("%02d-%02d", mon, as.integer(day)))
+		mon <- as.integer(substr(md, 1, 2))
+		year <- years[season] + ifelse(season == "wet" & mon <= 2, 1, ifelse(season == "dry" & mon >= 8, -1, 0))
+		ifelse(is.na(md), NA, paste(year, md, sep="-"))
+	}
+	## household head
+	d1 <- data.frame(
+		hhid = r1$HHCODE,
+		member = clean_text(r1[["HOUSEHOLD MEMBER"]]),
+		hh_size = as.integer(r1[["HOUSEHOLD SIZE"]]),
+		sex = unname(c(M="male", F="female")[toupper(r1$SEX)]),
+		age = as.numeric(r1$AGE),
+		education_years = as.numeric(r1$EDUCATION)
+	)
+	d1 <- d1[d1$member %in% "head", ]
+	# some seasons have a record without data for the members
+	d1$hh_size[is.na(d1$age) & d1$hh_size == 1] <- NA
+	# age of a child
+	d1$age[which(d1$age < 15)] <- NA
+	d1 <- d1[order(d1$hhid, is.na(d1$age), is.na(d1$hh_size)), ]
+	d1 <- d1[!duplicated(d1$hhid), ]
+	d1$is_head <- TRUE
+	d1$member <- NULL
+
+	## parcels
+	d2 <- data.frame(get_keys(r2),
+		use = clean_text(r2$VARIETY),
+		irrtype = clean_text(r2$IRRTYPE),
+		tenure = clean_text(r2$TENURE),
+		soil_texture = clean_text(r2[["SOIL TYPE"]]),
+		previous_crop = clean_text(r2[["CROP PLANTED LAST YEAR"]]),
+		farm_date = r2[["DATE PLNTED"]],
+		land_rent = apply(cbind(num(r2$LRENTC), num(r2$LRENTKCS)), 1, sum_na)
+	)
+	d2$land_rent <- d2$land_rent / d2$field_size
+
+	tenure <- c(
+		"clt holder,paying amortization"="certificate of land transfer",
+		"leaseholder paying fixed rent"="leasehold", "owned"="owned", "share tenant"="share tenant"
+	)
+	d2$land_tenure <- unname(tenure[d2$tenure])
+	# leased land with a rent of 0 has an unknown rent, or it is paid in kind
+	d2$land_rent[(d2$land_rent %in% 0) & !(d2$land_tenure %in% "owned")] <- NA
+
+	irrigation <- rbind(
+		data.frame(irrtype="gravity", irrigated=TRUE, irrigation_source="canal", irrigation_lifting="gravity"),
+		data.frame(irrtype="pumped from well", irrigated=TRUE, irrigation_source="groundwater", irrigation_lifting="motorized pump"),
+		data.frame(irrtype="pumped from creek", irrigated=TRUE, irrigation_source="stream", irrigation_lifting="motorized pump"),
+		data.frame(irrtype="rainfed", irrigated=FALSE, irrigation_source="none", irrigation_lifting=NA)
+	)
+	d2 <- merge(d2, irrigation, by="irrtype", all.x=TRUE)
+	d2$soil_texture[d2$soil_texture %in% "sandy"] <- "sand"
+	d2$soil_texture[d2$soil_texture %in% "silt loam"] <- "silty loam"
+	previous <- c(
+		"garlic"="garlic", "rice"="rice", "rice and watermelon"="rice;watermelon",
+		"veg. , watermelon and rice"="rice;vegetable;watermelon", "watermelon"="watermelon",
+		"watermelon and garlic"="garlic;watermelon", "watermelon and rice"="rice;watermelon"
+	)
+	d2$previous_crop <- unname(previous[d2$previous_crop])
+
+	# land of the household by season
+	no_crop <- c("fallow", "nrice", "no dry season rice", "fishpond")
+	land <- data.frame(d2[c("hhid", "season")], cropland = d2$field_size,
+				cropland_fallow = ifelse(d2$use %in% c("fallow", "no dry season rice"), d2$field_size, 0))
+	land <- land[d2$use != "fishpond" | is.na(d2$use), ]
+	land <- stats::aggregate(land[c("cropland", "cropland_fallow")], land[c("hhid", "season")], sum)
+
+	# other crops than rice
+	crops <- c(
+		"garlic"="garlic", "watermelon"="watermelon", "tomatoes"="tomato"
+	)
+	d2 <- match_parcels(d2)
+	d2 <- d2[!(is.na(d2$use) | (d2$use %in% no_crop)), ]
+	d2$crop <- unname(crops[d2$use])
+	d2$crop[is.na(d2$crop)] <- "rice"
+	# parts of a parcel that are one record in the Production sheet
+	d2 <- d2[!duplicated(d2[c(keys, "crop")]), ]
+	d2 <- d2[c(keys, "crop", "use", "irrigated", "irrigation_source", "irrigation_lifting",
+			"land_tenure", "land_rent", "soil_texture", "previous_crop", "farm_date")]
+
+	## production
+	d8 <- data.frame(get_keys(r8),
+		name = clean_text(r8$VARIETY),
+		yield = num(r8$PRODNKG),
+		crop_price = num(r8$PRICE),
+		crop_amount_sold = num(r8$SOLDKG),
+		crop_amount_consumed = num(r8$HOMEKG),
+		crop_amount_seed = num(r8$SEEDKG),
+		crop_amount_stored = pmax(0, num(r8$STOREKG))
+	)
+	# paid with rice for harvesting, threshing and other labour
+	d8$crop_amount_labour <- apply(cbind(num(r8$TSHRQTYKG), num(r8$HSHRQTYKG), num(r8$PLSHAREKG), num(r8$OTHSHRKG)), 1, sum_na)
+	# amounts of 0 are not recorded amounts if a large part of the harvest is not accounted for
+	uses <- r8[c("TSHRQTYKG", "HSHRQTYKG", "LEASEQTYKG", "PLSHAREKG", "OTHSHRKG", "SOLDKG", "CDRTKG", "HOMEKG", "SEEDKG", "STOREKG", "OTHER2KG")]
+	uses <- rowSums(sapply(uses, num), na.rm=TRUE)
+	partial <- uses < (0.75 * d8$yield)
+	for (v in c("crop_amount_sold", "crop_amount_consumed", "crop_amount_seed", "crop_amount_stored")) {
+		d8[[v]][which(partial & d8[[v]] == 0)] <- NA
+	}
+	d8 <- d8[!(d8$name %in% no_crop), ]
+	d8$yield <- d8$yield / d8$field_size
+	d8[which(d8$yield == 0), c("yield", "crop_amount_sold", "crop_amount_consumed", "crop_amount_seed", "crop_amount_stored", "crop_amount_labour")] <- NA
+	d8$crop <- unname(crops[d8$name])
+	d8$crop[is.na(d8$crop)] <- "rice"
+
+	d <- merge(d8, d2, by=c(keys, "crop"), all=TRUE)
+	d$name <- ifelse(is.na(d$name), d$use, d$name)
+	d$use <- NULL
+	# standardized names. Other names, such as "?" and "unknown", are not a variety
+	varieties <- rbind(
+		data.frame(name="azucena", variety="Azucena"),
+		data.frame(name=c("binkong", "binkung", "ir binkung"), variety="Binkung"),
+		data.frame(name="c4", variety="C4"),
+		data.frame(name="c-4-1", variety="C4-1"),
+		data.frame(name="c4- 63", variety="C4-63"),
+		data.frame(name="dinurado", variety="Dinorado"),
+		data.frame(name="ir 27", variety="IR27"),
+		data.frame(name=c("ir 29", "ir 29 (ir malagkit)", "ir 29 malagkit", "malagkit ir 29"), variety="IR29"),
+		data.frame(name="ir 36", variety="IR36"),
+		data.frame(name="ir 42", variety="IR42"),
+		data.frame(name="ir 46", variety="IR46"),
+		data.frame(name="ir 48", variety="IR48"),
+		data.frame(name="ir 5", variety="IR5"),
+		data.frame(name="ir 50", variety="IR50"),
+		data.frame(name="ir 52", variety="IR52"),
+		data.frame(name="ir 54", variety="IR54"),
+		data.frame(name="ir 56", variety="IR56"),
+		data.frame(name=c("ir 58", "ir 58 -> ir 52"), variety="IR58"),
+		data.frame(name="8-41", variety="IR841"),
+		data.frame(name=c("ir malagkit", "irri malagkit"), variety="IRRI Malagkit"),
+		data.frame(name="intan", variety="Intan"),
+		data.frame(name=c("local malagkit'", "malagkit"), variety="Malagkit"),
+		data.frame(name=c("ir senam bingkong", "sanbincong", "senam bingkong", "sinambengkong", "sinambico", "sinambikung", "sinambincong", "sinambinkung", "sincing bincong"), variety="Sinambinkung"),
+		data.frame(name=c("sinadomeng", "sinandomeng"), variety="Sinandomeng"),
+		data.frame(name=c("sebelverio", "senelverio", "sinalberio", "sindberie"), variety="Sinelverio")
+	)
+	d <- merge(d, varieties, by="name", all.x=TRUE)
+	d$name <- NULL
+
+	## land preparation
+	d3 <- data.frame(get_keys(r3),
+		activity = clean_text(r3$ACTIVITY),
+		power = r3$POWSOURCE,
+		labour_cost = labour_cost(r3, num(r3$WAGE)),
+		equipment_cost = ifelse(is.na(num(r3$RENTAL)), 0, num(r3$RENTAL))
+	)
+	# there are also records for hoeing, the cleaning and repair of dikes ("dukit"), and burning of straw
+	i <- c("harrowing"="harrowing", "plowing"="ploughing", "rotavating"="rotovating", "hoeing"="hoeing")
+	d3$land_prep_method <- unname(i[d3$activity])
+	i <- c("1"="animal", "2"="2 wheel tractor", "3"="4 wheel tractor", "4"="4 wheel tractor", "1,2"="2 wheel tractor;animal")
+	d3$land_prep_implement <- ifelse(is.na(d3$land_prep_method), NA, i[d3$power])
+	# activities are listed for all parcels, also if they were not done
+	done <- !is.na(d3$power) & !(d3$power %in% c("0", "nrice", "fallow", "NRICE", "FALLOW"))
+	d3$land_prep_method[!done] <- NA
+	d3$land_prep_times <- as.integer(!is.na(d3$land_prep_method))
+	d3$previous_crop_burnt <- grepl("burning", d3$activity) & (rowSums(get_labour(r3)) > 0)
+	d3 <- match_parcels(d3)
+	d3$land_prep_cost <- d3$labour_cost / d3$area
+	d3$equipment_cost <- d3$equipment_cost / d3$area
+	d3 <- merge(agg(d3, c("land_prep_method", "land_prep_implement"), paste_na),
+				agg(d3, c("land_prep_times", "land_prep_cost", "equipment_cost"), sum), by=keys) |>
+			merge(agg(d3, "previous_crop_burnt", any), by=keys)
+
+	## seedbed, transplanting and weeding
+	d4 <- data.frame(get_keys(r4),
+		activity = clean_text(r4$ACTIVITY),
+		cost = labour_cost(r4, num(r4$WAGE)),
+		labour = rowSums(get_labour(r4))
+	)
+	planted <- grepl("transplanting", d4$activity) & !grepl("transport", d4$activity)
+	# for other activities the date can be the number of days after transplanting
+	d4$transplanting_date <- get_date(ifelse(planted, r4$DATE, NA), d4$season)
+	d4$weeding <- grepl("weeding", d4$activity)
+	d4 <- match_parcels(d4)
+	# without replanting, for which the payment is often not recorded
+	d4$planting_cost <- ifelse(d4$weeding | (d4$activity == "replanting"), 0, d4$cost) / d4$area
+	d4plant <- merge(agg(d4, "planting_cost", sum), agg(d4, "transplanting_date", min_na), by=keys)
+
+	## crop care
+	d5 <- data.frame(get_keys(r5),
+		activity = clean_text(r5$ACTIVTY),
+		brand = clean_text(r5$BRAND),
+		DAP = ifelse(grepl("^[0-9]+$", r5[["DBT/DAT"]]), r5[["DBT/DAT"]], NA) |> as.integer(),
+		timing = ifelse(toupper(r5[["DBT/DAT"]]) %in% "SB", "seedbed", NA),
+		cost = num(r5$COST),
+		app_cost = labour_cost(r5, num(r5$WAGE)),
+		labour = rowSums(get_labour(r5))
+	)
+	d5 <- match_parcels(d5)
+	
+	# weeding is in the Crop Establishment and in the Crop Care sheets
+	weed <- d4[c(keys, "area", "activity", "weeding", "cost", "labour")]
+	x <- d5[c(keys, "area", "activity", "labour")]
+	x$cost <- d5$app_cost
+	x$weeding <- grepl("weeding", x$activity)
+	weed <- rbind(weed, x[names(weed)])
+	# weeding is listed for all parcels
+	weed$weeding_done <- weed$weeding & (weed$labour > 0)
+	weed$weeding_labour <- ifelse(weed$weeding, weed$labour, 0) / weed$area
+	weed$weeding_cost <- ifelse(weed$weeding, weed$cost, 0) / weed$area
+	weed$weeding_method <- ifelse(!weed$weeding_done, NA, ifelse(grepl("rotary", weed$activity), "rotary weeder", "manual"))
+	weed <- merge(agg(weed, "weeding_done", any), agg(weed, c("weeding_labour", "weeding_cost"), sum), by=keys) |>
+			merge(agg(weed, "weeding_method", paste_na), by=keys)
+
+	# class and active ingredient of the brands. Rodenticides are not used
+	brands <- rbind(
+		data.frame(brand=c("2-4d", "hedonal"), class="herbicide", product="2,4-D"),
+		data.frame(brand=c("machete", "lambast"), class="herbicide", product="butachlor"),
+		data.frame(brand="gramoxone", class="herbicide", product="paraquat dichloride"),
+		data.frame(brand="gusathion", class="insecticide", product="azinphos-ethyl"),
+		data.frame(brand="sevidol", class="insecticide", product="carbaryl;lindane"),
+		data.frame(brand=c("furadan", "furadan f", "furadan g"), class="insecticide", product="carbofuran"),
+		data.frame(brand="brodan", class="insecticide", product="chlorpyrifos;fenobucarb"),
+		data.frame(brand=c("basudin", "diagran"), class="insecticide", product="diazinon"),
+		data.frame(brand="thiodan", class="insecticide", product="endosulfan"),
+		data.frame(brand="endrin", class="insecticide", product="endrin"),
+		data.frame(brand="sumithion", class="insecticide", product="fenitrothion"),
+		data.frame(brand=c("hopcin", "baycarb", "baycard"), class="insecticide", product="fenobucarb"),
+		data.frame(brand=c("hytox", "hytox 3"), class="insecticide", product="isoprocarb"),
+		data.frame(brand="malathion", class="insecticide", product="malathion"),
+		data.frame(brand="lannate", class="insecticide", product="methomyl"),
+		data.frame(brand=c("folidol", "parapest"), class="insecticide", product="methyl parathion"),
+		data.frame(brand="azodrin", class="insecticide", product="monocrotophos")
+	)
+	d5 <- merge(d5, brands, by="brand", all.x=TRUE)
+	# the activity if the brand is not known. Insecticides that were used against snails remain molluscicides
+	activity <- sub("mollusicide", "molluscicide", sub(" .*", "", d5$activity))
+	i <- (activity %in% c("herbicide", "insecticide", "molluscicide")) & (is.na(d5$class) | (activity == "molluscicide" & d5$product %in% "endosulfan"))
+	d5$class[i] <- activity[i]
+	d5$product[is.na(d5$product)] <- "unknown"
+	# applications that were not done
+	d5$applied <- !(d5$brand %in% c(NA, "none", "nrice", "fallow")) | (!is.na(d5$cost) & d5$cost > 0)
+
+	d5agg <- unique(d5[keys])
+	types <- c("herbicide", "insecticide")
+	for (cl in types) {
+		x <- d5[d5$applied & (d5$class %in% cl), ]
+		v <- paste0(cl, c("_used", "_times", "_product", "_cost", "_app_cost"))
+		x[[v[1]]] <- TRUE
+		x[[v[2]]] <- 1L
+		x[[v[3]]] <- x$product
+		x[[v[4]]] <- x$cost / x$area
+		x[[v[5]]] <- x$app_cost / x$area
+		a <- merge(agg(x, v[2], sum), agg(x, v[3], paste_na), by=keys) |> merge(agg(x, v[1], any), by=keys) |>
+				merge(agg(x, v[4:5], sum_na), by=keys)
+		d5agg <- merge(d5agg, a, by=keys, all.x=TRUE)
+		# parcels with crop care records but no application of this type
+		d5agg[[v[1]]][is.na(d5agg[[v[1]]])] <- FALSE
+		d5agg[[v[2]]][!d5agg[[v[1]]]] <- 0L
 	}
 
 	## fertilizer
-	b <- toupper(trimws(rN$BRAND))
-	pN <- as.numeric(rN$N)
-	pP <- as.numeric(rN$P)
-	pK <- as.numeric(rN$K)
-	# standard composition (N-P2O5-K2O) of urea, ammonium sulfate and muriate of potash
-	std <- data.frame(
-		b = c("UREA", "UREA - VIKINGS", "NH4 S04", "SULPHATE", "AMMONIUM SULPHATE", "AMONIUM SULFATE", "AS", "MURIATE"),
-		N = c(46, 46, 21, 21, 21, 21, 21, 0),
-		P = c(0, 0, 0, 0, 0, 0, 0, 0),
-		K = c(0, 0, 0, 0, 0, 0, 0, 60)
+	d6 <- data.frame(get_keys(r6),
+		brand = clean_text(r6$BRAND),
+		DAP = ifelse(grepl("^[0-9]+$", r6$DBTDAT), r6$DBTDAT, NA) |> as.integer(),
+		timing = ifelse(toupper(r6$DBTDAT) %in% "SB", "seedbed", ifelse(toupper(r6$DBTDAT) %in% "BASAL", "basal", NA)),
+		amount = num(r6$QTYKG),
+		fertilizer_cost = num(r6$FERCOST),
+		fertilizer_app_cost = labour_cost(r6, num(r6$WAGE))
 	)
-	i <- match(b, std$b)
-	pN[!is.na(i)] <- std$N[i[!is.na(i)]]
-	pP[!is.na(i)] <- std$P[i[!is.na(i)]]
-	pK[!is.na(i)] <- std$K[i[!is.na(i)]]
-	g <- grepl("^[0-9]+-[0-9]+(-[0-9]+)?$", b)
-	gs <- t(sapply(strsplit(paste0(b[g], "-0-0"), "-"), function(z) z[1:3]))
-	pN[g] <- as.numeric(gs[,1])
-	pP[g] <- as.numeric(gs[,2])
-	pK[g] <- as.numeric(gs[,3])
-	qty <- as.numeric(rN$QTYKG)
-	qty[is.na(qty) & is.na(b)] <- 0
-	rN$kgN <- ifelse(qty == 0, 0, qty * pN / 100)
-	rN$kgP <- ifelse(qty == 0, 0, qty * pP / 100 / 2.29)
-	rN$kgK <- ifelse(qty == 0, 0, qty * pK / 100 / 1.2051)
-	ftype <- b
-	ftype[g] <- paste(pN[g], pP[g], pK[g], sep="-")
-	ftype[ftype == "18-46-0"] <- "DAP"
-	ftype[g & pK > 0] <- "NPK"
-	ftype[g & pK == 0 & pN > 0 & pP > 0 & ftype != "DAP"] <- "NP"
-	ftype[ftype %in% c("UREA", "UREA - VIKINGS", "46-0-0")] <- "urea"
-	ftype[ftype %in% c(std$b[3:7], "21-0-0")] <- "DAS"
-	ftype[ftype == "MURIATE"] <- "KCl"
-	ftype[ftype %in% c("AMMONIUM PHOSPHATE", "AMONIUM PHOSPATE", "AMMOPHOS")] <- "NP"
-	ftype[ftype %in% c("NONE", "FALLOW", "NRICE")] <- "none"
-	ftype[ftype %in% c("-99", "FURADAN")] <- NA
-	ftype[is.na(b)] <- "none"
-	ftype[!is.na(ftype) & !(ftype %in% c("urea", "DAS", "DAP", "KCl", "NP", "NPK", "SSP", "TSP", "ZnSO4", "gypsum", "none"))] <- "unknown"
-	sumna <- function(z) sum(z, na.rm=TRUE)
-	ptype <- function(z) {
-		z <- unique(z[!is.na(z)])
-		if (length(z) > 1) z <- z[z != "none"]
-		if (length(z) == 0) NA else paste(z, collapse="; ")
-	}
+	d6 <- match_parcels(d6)
+	# parcels without fertilizer have a record without a brand
+	d6$brand[is.na(d6$brand)] <- "none"
+	d6$amount[d6$brand == "none"] <- 0
 
-	## crop and production
-	v <- trimws(rP$VARIETY)
-	v <- sub("^(.)", "\\U\\1", v, perl=TRUE)
-	crop <- rep("rice", nrow(rP))
-	crop[toupper(v) == "GARLIC"] <- "garlic"
-	crop[toupper(v) == "WATERMELON"] <- "watermelon"
-	crop[toupper(v) == "TOMATOES"] <- "tomato"
-	# "NO DRY SEASON RICE": no rice on the parcel, other use not recorded
-	crop[toupper(v) == "NO DRY SEASON RICE"] <- NA
-	v[is.na(crop) | crop != "rice"] <- NA
-	area <- as.numeric(rP$FSIZE)
-
-	d <- data.frame(
-		hhid = rP$HHCODE,
-		field_id = rP$PARNO,
-		survey_year_ = rP$YEAR,
-		season = season(rP$SEASON),
-		country = "Philippines",
-		adm1 = "Laguna",
-		crop = crop,
-		variety = v,
-		field_size = area,
-		yield = ifelse(crop == "rice", as.numeric(rP$PRODNKG) / area, NA),
-		crop_price = ifelse(crop == "rice", as.numeric(rP$PRICE), NA),
-		currency = "PHP"
+	# composition (%)
+	grades <- rbind(
+		data.frame(brand="urea", fertilizer_type="urea", N=46, P2O5=0, K2O=0),
+		data.frame(brand="21-00-00", fertilizer_type="DAS", N=21, P2O5=0, K2O=0),
+		data.frame(brand="14-14-14", fertilizer_type="NPK", N=14, P2O5=14, K2O=14),
+		data.frame(brand="12-12-12", fertilizer_type="NPK", N=12, P2O5=12, K2O=12),
+		data.frame(brand="16-20-00", fertilizer_type="NP", N=16, P2O5=20, K2O=0),
+		data.frame(brand="12-00-00", fertilizer_type="unknown", N=NA, P2O5=NA, K2O=NA),
+		data.frame(brand="zinc", fertilizer_type="unknown", N=0, P2O5=0, K2O=0),
+		data.frame(brand="none", fertilizer_type="none", N=0, P2O5=0, K2O=0)
 	)
+	d6 <- merge(d6, grades, by="brand", all.x=TRUE)
+	d6$N_fertilizer <- d6$amount * d6$N / 100 / d6$area
+	d6$P_fertilizer <- d6$amount * d6$P2O5 / 2.29 / 100 / d6$area
+	d6$K_fertilizer <- d6$amount * d6$K2O / 1.2051 / 100 / d6$area
+	d6$S_fertilizer <- ifelse(d6$fertilizer_type == "unknown", NA, ifelse(d6$fertilizer_type == "DAS", 0.24 * d6$amount, 0)) / d6$area
+	d6$fertilizer_amount <- d6$amount / d6$area
+	d6$fertilizer_cost <- d6$fertilizer_cost / d6$area
+	d6$fertilizer_app_cost <- d6$fertilizer_app_cost / d6$area
+	d6$N_splits <- as.integer(d6$N_fertilizer > 0)
+	d6$fertilizer_used <- d6$fertilizer_type != "none"
+	v <- c("N_fertilizer", "P_fertilizer", "K_fertilizer", "S_fertilizer", "fertilizer_amount")
+	d6agg <- merge(agg(d6, c(v, "N_splits", "fertilizer_app_cost"), sum), agg(d6, "fertilizer_cost", sum_na), by=keys) |>
+		merge(agg(d6, c("fertilizer_type"), paste_na), by=keys) |>
+		merge(agg(d6, c("fertilizer_used"), any), by=keys)
+	i <- d6agg$fertilizer_used
+	d6agg$fertilizer_type[i] <- gsub("^none;|;none", "", d6agg$fertilizer_type[i])
+	d6agg$fertilizer_cost[!i] <- 0
 
-	irr <- tolower(trimws(pick(rF$IRRTYPE, rF)))
-	irr[irr %in% c("missing", "-99", "")] <- NA
-	d$irrigated <- ifelse(is.na(irr), NA, irr != "rainfed")
-	irsrc <- rep("unknown", length(irr))
-	irsrc[is.na(irr)] <- NA_character_
-	irsrc[grepl("rainfed", irr)] <- "none"
-	irsrc[grepl("gravity|canal|nia|cis|communal|irrigated", irr)] <- "canal"
-	irsrc[grepl("well|stw|ground", irr)] <- "groundwater"
-	irsrc[grepl("river|creek|stream|lake", irr)] <- "surface water"
-	irlift <- rep(NA_character_, length(irr))
-	irlift[grepl("gravity", irr)] <- "gravity"
-	irlift[grepl("pump", irr)] <- "motorized pump"
-	irlift[grepl("gravity", irr) & grepl("pump", irr)] <- "motorized pump"
-	d$irrigation_source <- irsrc
-	d$irrigation_lifting <- irlift
-	d$land_tenure <- tolower(trimws(pick(rF$TENURE, rF)))
-	d$share_output_ <- pick(rF[["SHARE OUTPUT"]], rF)
-	d$planting_pattern_ <- tolower(trimws(pick(rF[["PLANT SPACING"]], rF)))
-	prev <- tolower(trimws(pick(rF[["CROP PLANTED LAST YEAR"]], rF)))
-	prev <- gsub(" *(,| and ) *", ";", gsub("veg\\.", "vegetable", prev))
-	d$previous_crop <- gsub(";+", ";", prev)
-	soil <- tolower(trimws(pick(rF[["SOIL TYPE"]], rF)))
-	soil[soil == "silt loam"] <- "silty loam"
-	soil[soil == "sandy"] <- "sand"
-	d$soil_texture <- soil
-	pdate <- unlist(todate(rF[["DATE PLNTED"]], rF$YEAR, season(rF$SEASON)))
-	d$planting_date <- pick(pdate, rF)
+	## harvest
+	d7 <- data.frame(get_keys(r7),
+		activity = clean_text(r7$ACTIVITY),
+		harvest_cost = labour_cost(r7, ifelse(is.na(apply(cbind(num(r7$WAGE), num(r7$WAGECS), num(r7$RENTCS)), 1, sum_na)), num(r7$PAYMNT), apply(cbind(num(r7$WAGE), num(r7$WAGECS), num(r7$RENTCS)), 1, sum_na)))
+	)
+	d7$harvest_date <- get_date(ifelse(grepl("harvesting", d7$activity), r7$DATE, NA), d7$season)
+	# harvesting and threshing, not hauling, winnowing and drying
+	d7 <- d7[grepl("harvesting|threshing", d7$activity), ]
+	d7 <- match_parcels(d7)
+	d7$harvest_cost <- d7$harvest_cost / d7$area
+	d7 <- merge(agg(d7, "harvest_date", min_na), agg(d7, "harvest_cost", sum), by=keys)
+	# no record of the payment
+	d7$harvest_cost[d7$harvest_cost == 0] <- NA
 
-	# fertilizer of sub-parcels that share HHCODE, PARNO and FSIZE cannot be separated
-	dup <- key %in% key[duplicated(key)]
-	d$N_fertilizer <- ifelse(dup, NA, agg(rN$kgN, rN, sumna) / area)
-	d$P_fertilizer <- ifelse(dup, NA, agg(rN$kgP, rN, sumna) / area)
-	d$K_fertilizer <- ifelse(dup, NA, agg(rN$kgK, rN, sumna) / area)
-	d$fertilizer_type <- agg(ftype, rN, ptype)
+	## seed
+	d9 <- data.frame(get_keys(r9),
+		method = clean_text(r9$METHOD),
+		seed_rate = num(r9$QTYSEED),
+		seed_cost = num(r9$SEEDVAL),
+		seed_source = clean_text(r9$SEEDSRC)
+	)
+	# not known
+	d9[which(d9$seed_rate == 0), c("seed_rate", "seed_cost")] <- NA
+	sources <- rbind(
+		data.frame(seed_source="exchanged", source="exchange with other farmer"),
+		data.frame(seed_source=c("old stock", "owned"), source="own")
+	)
+	d9$seed_source <- sources$source[match(d9$seed_source, sources$seed_source)]
+	d9$planting_method <- ifelse(d9$method %in% "direct seeding", "direct seeding", "transplanting")
+	d9$seedbed_method <- ifelse(d9$method %in% c("dapog", "wetbed", "drybed"), d9$method, NA)
+	d9 <- match_parcels(d9)
+	d9$seed_rate <- d9$seed_rate / d9$area
+	d9$seed_cost <- d9$seed_cost / d9$area
+	d9 <- merge(agg(d9, c("seed_rate", "seed_cost"), sum_na), agg(d9, c("planting_method", "seedbed_method", "seed_source"), paste_na), by=keys)
 
-	d$transplanting_date <- first_date(rE, "transplant|direct seed", "seedbed|pulling")
-	d$harvest_date <- first_date(rH, "harvest", "post")
+	## labour, over all operations
+	labour <- lapply(list(r3, r4, r5, r6, r7), \(r) match_parcels(data.frame(get_keys(r), get_labour(r))))
+	labour <- do.call(rbind, labour)
+	v <- c("plot_labour_hh", "plot_labour_exchange", "plot_labour_hired")
+	labour[v] <- labour[v] * labour$field_size / labour$area
+	labour <- agg(labour, v, sum)
+	labour$plot_labour <- labour$plot_labour_hh + labour$plot_labour_exchange + labour$plot_labour_hired
+	labour <- labour[labour$plot_labour > 0, ]
 
-	m <- tolower(trimws(pick(rS$METHOD, rS)))
-	d$seedbed_method_ <- m
-	d$planting_method <- ifelse(m %in% c("dapog", "wetbed", "drybed"), "transplanting",
-		ifelse(m == "direct seeding", "direct seeding", NA))
-	d$seed_rate <- as.numeric(pick(rS$QTYSEED, rS)) / area
-	d$seed_source <- tolower(trimws(pick(rS$SEEDSRC, rS)))
+	## combine. The operations are for rice only
+	mng <- merge(d3, d4plant, by=keys, all=TRUE) |> merge(weed, by=keys, all=TRUE) |> merge(d5agg, by=keys, all=TRUE) |>
+			merge(d6agg, by=keys, all=TRUE) |> merge(d7, by=keys, all=TRUE) |> merge(d9, by=keys, all=TRUE) |>
+			merge(labour, by=keys, all=TRUE)
+	mng$crop <- "rice"
+	d <- merge(d, mng, by=c(keys, "crop"), all.x=TRUE)
+	d <- merge(d, land, by=c("hhid", "season"), all.x=TRUE)
+	d <- merge(d, d1, by="hhid", all.x=TRUE)
 
-	head <- rI[tolower(trimws(rI[["HOUSEHOLD MEMBER"]])) == "head" & !is.na(rI[["HOUSEHOLD MEMBER"]]), ]
-	i <- match(d$hhid, head$HHCODE)
-	sex <- toupper(trimws(head$SEX[i]))
-	d$sex <- ifelse(sex == "M", "male", ifelse(sex == "F", "female", NA))
-	d$age <- as.numeric(head$AGE[i])
-	d$hh_size <- as.numeric(head[["HOUSEHOLD SIZE"]][i])
+	## dates
+	# otherwise use the (approximate) date of the farm characteristics
+	i <- is.na(d$transplanting_date) & (d$crop == "rice")
+	d$transplanting_date[i] <- get_date(d$farm_date, d$season)[i]
+	d$farm_date <- NULL
+	d$planting_method[is.na(d$planting_method) & !is.na(d$transplanting_date)] <- "transplanting"
+	d$survey_year <- unname(c(wet=1981L, dry=1982L)[d$season])
+	# the year of the season if there is no date
+	d$planting_date <- ifelse(is.na(d$transplanting_date), as.character(years[d$season]), d$transplanting_date)
 
-	d$trial_id <- paste(d$hhid, d$survey_year_, d$season, d$field_id, sep="_")
-	d$on_farm <- TRUE
-	d$is_survey <- TRUE
-	d$yield_part <- ifelse(d$crop == "rice", "grain", NA)
-	d$yield_isfresh <- TRUE
-
-	# Coordinates are the GADM point-radius centroid of adm1 Laguna.
+	## location
+	d$country <- "Philippines"
+	d$adm1 <- "Laguna"
+	# the municipality where the household head worked on the own farm in 2007-08 (doi:10.7910/DVN/26330)
+	places <- rbind(
+		data.frame(hhid="125", adm2="Santa Rosa"),
+		data.frame(hhid=c("309", "313", "316", "511", "820", "821", "826", "827", "834", "867"), adm2="Cabuyao"),
+		data.frame(hhid=c("628", "630", "702", "717", "721", "830", "831", "870"), adm2="Calamba"),
+		data.frame(hhid="803", adm2="Bi\u00f1an"),
+		data.frame(hhid=c("843", "845", "847", "848", "850", "851", "852", "854", "858", "859", "861", "863"), adm2="Calauan"),
+		data.frame(hhid="871", adm2="Bay")
+	)
+	d <- merge(d, places, by="hhid", all.x=TRUE)
+	# centroids and radius (m) of the municipalities
 	geo <- data.frame(
-		adm1 = c("Laguna"),
-		longitude = c(121.3251),
-		latitude = c(14.2833),
-		geo_uncertainty = c(37342),
-		geo_source = c("GADM 4.1, adm1")
+		adm2 = c("Santa Rosa", "Cabuyao", "Calamba", "Bi\u00f1an", "Calauan", "Bay"),
+		longitude = c(121.0923, 121.1115, 121.1207, 121.0693, 121.2959, 121.2613),
+		latitude = c(14.2722, 14.2393, 14.1874, 14.3089, 14.1325, 14.1443),
+		geo_uncertainty = c(7513, 13519, 10716, 7584, 9948, 8422),
+		geo_source = "https://github.com/faeldon/philippines-json-maps (PSGC municipality boundaries)"
 	)
-	d <- merge(d, geo, by = "adm1", all.x = TRUE)
+	d <- merge(d, geo, by="adm2", all.x=TRUE)
+	# centroid of the province
+	i <- is.na(d$longitude)
+	d$longitude[i] <- 121.3251
+	d$latitude[i] <- 14.2833
+	d$geo_uncertainty[i] <- 37342
+	d$geo_source[i] <- "GADM 4.1, adm1"
 	d$geo_from_source <- FALSE
 
-	# Codebook expenses are PHP per parcel. Labour is recorded in person-days.
-	sum_reported <- function(x) {
-		if (all(is.na(x))) return(NA_real_)
-		sum(x, na.rm=TRUE)
-	}
-	number_reported <- function(x) {
-		x <- trimws(as.character(x))
-		x[x %in% c("", "-99", "none", "no data", "GAMA",
-			"INCLUDED IN 1 CAN TO BE PAID FOR SPRAYING WEEDICIDE")] <- NA_character_
-		as.numeric(x)
-	}
-	row_total <- function(r, columns) {
-		x <- vapply(r[columns], number_reported, numeric(nrow(r)))
-		total <- rowSums(x, na.rm=TRUE)
-		total[rowSums(!is.na(x)) == 0] <- NA_real_
-		total
-	}
-	# Require a unique production parcel with the same reported area.
-	budget_key <- function(r) {
-		paste(r$YEAR, season(r$SEASON), trimws(r$HHCODE), trimws(r$PARNO),
-			round(number_reported(r$FSIZE), 4), sep="_")
-	}
-	prod_key <- budget_key(rP)
-	ambiguous <- duplicated(prod_key) | duplicated(prod_key, fromLast=TRUE)
-	prod_key[ambiguous] <- NA_character_
-	parcel_total <- function(r, x) {
-		totals <- tapply(x, budget_key(r), sum_reported)
-		unname(totals[prod_key])
-	}
-	person_days <- c("FAMMAN", "EXCHMAN", "HIREDMAN", "PLMAN")
-	land_expense <- row_total(rLand, c("WAGE", "RENTAL", "FUECST", "OTHCST"))
-	care_activity <- tolower(trimws(rCare[["ACTIVTY"]]))
-	care_cost <- number_reported(rCare$COST)
-	care_wage <- number_reported(rCare$WAGE)
-	care_total <- function(x, activity) {
-		i <- which(care_activity %in% activity)
-		parcel_total(rCare[i, ], x[i]) / d$field_size
-	}
-	d$land_prep_cost <- parcel_total(rLand, land_expense) / d$field_size
-	d$land_prep_labour <- parcel_total(rLand, row_total(rLand, person_days)) / d$field_size
-	d$fertilizer_cost <- parcel_total(rN, number_reported(rN$FERCOST)) / d$field_size
-	d$seed_cost <- parcel_total(rS, number_reported(rS$SEEDVAL)) / d$field_size
-	d$herbicide_cost <- care_total(care_cost, "herbicide application")
-	d$herbicide_app_cost <- care_total(care_wage, "herbicide application")
-	d$insecticide_cost <- care_total(care_cost, "insecticide application")
-	d$insecticide_app_cost <- care_total(care_wage, "insecticide application")
-	d$crop_amount_home_consumption <- number_reported(rP$HOMEKG)
-	d$crop_amount_kept_for_seed <- number_reported(rP$SEEDKG)
-	d$crop_amount_stored <- number_reported(rP$STOREKG)
-	d$crop_amount_sold <- number_reported(rP$SOLDKG)
+	d$trial_id <- paste(d$hhid, d$season, sep="_")
+	d$record_id <- as.integer(1:nrow(d))
+	d$is_survey <- TRUE
+	d$on_farm <- TRUE
+	d$yield_part <- ifelse(d$crop %in% "rice", "grain", NA)
+	d$yield_isfresh <- ifelse(is.na(d$yield), NA, TRUE)
+	d$currency <- "PHP"
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	## separate applications
+	x5 <- d5[d5$applied & (d5$class %in% types), c(keys, "DAP", "timing", "class", "product")]
+	for (cl in types) {
+		x5[[paste0(cl, "_product")]] <- ifelse(x5$class == cl, x5$product, NA)
+	}
+	x5$class <- x5$product <- NULL
+	x6 <- d6[d6$fertilizer_type != "none", c(keys, "DAP", "timing", "fertilizer_type", "N_fertilizer", "P_fertilizer",
+				"K_fertilizer", "S_fertilizer", "fertilizer_amount")]
+	dlong <- carobiner::bindr(x6, x5)
+	dlong <- merge(dlong, d[d$crop == "rice", c(keys, "record_id")], by=keys)
+	dlong[keys] <- NULL
+
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

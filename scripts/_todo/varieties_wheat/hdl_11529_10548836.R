@@ -1,6 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## DUPLICATE
+# Compilation of line means of ESWYT, HTWYT, IDYN and SAWYT nurseries that are already in carob, by nursery cycle.
+# The site, sowing year and variety of 99% (ESWYT), 98% (IDYN), 96% (SAWYT) and 83% (HTWYT) of the records are in these.
+
 carob_script <- function(path) {
 
 "
@@ -10,7 +14,7 @@ A standard quantitative genetic model was used to examine how genotype-environme
 "
 
 issues <- "
-	Secondary compilation of ESWYT, HTWYT, IDYN, and SAWYT trials that overlaps with individual CIMMYT nursery scripts in scripts/varieties_wheat/.
+	Reject? Secondary compilation of ESWYT, HTWYT, IDYN, and SAWYT trials that overlaps with individual CIMMYT nursery scripts in scripts/varieties_wheat/.
 	No country column in the CSVs (678 unique global lat/lon sites).
 	Corrupt values set to NA: 18 negative yields, heading < 25 d, anthesis < 30 d, maturity < 45 d, and dayofhar outside 45-365 d.
 "

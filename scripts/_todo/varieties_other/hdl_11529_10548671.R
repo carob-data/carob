@@ -10,23 +10,19 @@ Several international varieties of Low-ODAP grass pea were evaluated. Some of th
 "
 
 issues <- "
-	Reject candidate: duplicate biomass file of finished hdl:11529/10548650 (keep/replace that script?).
-	Four harvest dates (2017-04-28 to 2017-05-22) are not assigned to plots.
-	Field-book seed rate (200 seeds / 4.8 m2) conflicts with companion abstract (333333 seeds/ha); left NA.
-	Fresh biomass reaches about 34 t/ha; kept as recorded from weight and area.
+	The site, planting date, soil and irrigation are from the abstract of hdl:11529/10548650.
+	Seed density is from that abstract; the field book recommends 200 seeds per 4.8 m2.
+	The four harvest dates (2017-04-28 to 2017-05-22) are not linked to plots.
+	Units of soil P and K are assumed to be kg/ha in the top 15 cm (bulk density 1.3 g/cm3).
 "
 
 notes <- "
-	Same biomass workbook as finished hdl:11529/10548650 (identical MD5); this deposit also has the field book.
-	Entry (not VAR) is the genotype number; VAR does not match the field-book plot map.
-	Yield_Dry/plot equals fresh biomass × (1 − subsample moisture). yld kg/ha does not and is unused.
-	Harvest widths are mostly 1.5 m (two 0.75 m beds). Companion abstract for this file: planted 2016-11-23 on raised beds.
-	CIMMYT El Batán coordinates are approximate (geo_from_source = FALSE).
-	Missing: N_fertilizer, P_fertilizer, K_fertilizer, harvest_date (four harvest days not plot-linked).
-	Not processed: yld kg/ha: does not match dry biomass from total weight, area, and moisture.
-	Not processed: Field-book STAND, DFLR, DMAT, PTHT, YLD, BYLD: empty observation columns.
-	Not processed: Subsample WFresh and WDry, except as used for moisture.
-	Not processed: FB-Grasspea 2016.xls: entry list hard-coded; observation columns empty.
+	hdl:11529/10548650 has the same biomass file, but no field book; it was rejected for that reason.
+	VAR in the data is the plot number within the rep; the variety is from the field book.
+	Column 'Entry' in the data is not used: with the field book the two reps agree (r = 0.79), with 'Entry' they do not (r = -0.13).
+	Yield is the fresh aboveground biomass; dmy_total is the dry weight.
+	Vetch is the local check.
+	NOT PROCESSED: 'yld kg/ha', the dry yield divided twice by the plot area.
 "
 
 	uri <- "hdl:11529/10548671"
@@ -42,75 +38,83 @@ notes <- "
 		treatment_vars = "variety",
 		response_vars = "yield;dmy_total",
 		carob_contributor = NA,
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_date = "202?-??-??",
 		carob_completion = 70
 	)
 
 	f1 <- ff[basename(ff) == "DAT-BV105-OI2016-17-Grasspea-BiomassYield.xlsx"]
 
+	f2 <- ff[basename(ff) == "FB-Grasspea 2016.xls"]
+
 	r1 <- carobiner::read.excel(f1, sheet="Calculation")
-	r1 <- r1[!is.na(r1$Entry), ]
+	r1 <- r1[!is.na(r1$VAR), ]
+	r2 <- carobiner::read.excel(f2, sheet="IGYT-LO", col_names=FALSE, col_types="text")
+	r2 <- as.data.frame(r2)
 
-	# Field-book entry list (IGYT-LO sheet, rows 49-73).
+	# list of entries
+	i <- which(r2[[1]] == "Entry No.")
+	e <- r2[i + 1:25, ]
 	key <- data.frame(
-		variety_code = as.character(1:25),
-		variety = c(
-			"299", "368", "384", "243", "269", "303", "311", "659", "275", "728",
-			"1118", "1123", "56", "65", "22", "1095", "18", "17", "25", "651",
-			"991", "973", "bio520", "Sel190", "local check"
-		),
-		variety_origin = c(
-			"Morocco", "Pakistan", "Nepal", "Turkey", "Algeria", "Morocco", "Bangladesh",
-			"Bangladesh", "Bulgaria", "Bangladesh", "Bangladesh", "Bangladesh", "Germany",
-			"Greece", "Greece", "Bangladesh", "Greece", "Greece", "Greece", "Bangladesh",
-			"Bangladesh", "Bangladesh", NA, NA, NA
-		)
+		entry = as.integer(e[[1]]),
+		variety = sub("\\.0$", "", trimws(e[[3]])),
+		variety_origin = carobiner::fix_name(trimws(e[[10]]), "title")
 	)
+	key$variety[key$variety == "Local check"] <- "vetch"
 
-	area <- as.numeric(r1$Area)
-	moist <- as.numeric(r1[["%Humidity"]])
-	# Subsample moisture is stored as a fraction.
-	moist <- ifelse(!is.na(moist) & moist <= 1, moist * 100, moist)
+	# plot numbers are 72101-72125 (rep 1) and 72201-72225 (rep 2)
+	i <- which(r2[[4]] == "Entry" & r2[[5]] == "Rep 1")
+	m <- r2[i + 1:25, ]
+	plots <- data.frame(entry = as.integer(m[[4]]), plot = as.integer(c(m[[5]], m[[6]])))
+	plots <- merge(plots, key, by="entry")
 
-	d1 <- data.frame(
+	d <- data.frame(
 		country = "Mexico",
 		adm1 = "México",
 		adm2 = "Texcoco",
 		location = "El Batán",
-		site = "CIMMYT station",
+		site = "B-3",
 		latitude = 19.5293,
 		longitude = -98.8492,
 		geo_from_source = FALSE,
 		geo_uncertainty = 1000,
-		geo_source = "approximate CIMMYT El Batán station",
+		geo_source = "LLM memory",
 		trial_id = "IGYT-LO-2016",
-		planting_date = "2016-11-23",
 		rep = as.integer(r1$REP),
-		variety_code = as.character(as.integer(r1$Entry)),
-		plot_id = paste(r1$REP, as.integer(r1$Entry), sep="_"),
-		crop = "grass pea",
-		variety_type = ifelse(as.integer(r1$Entry) == 25, "check", "low-ODAP"),
+		plot = 72000L + as.integer(r1$REP) * 100L + as.integer(r1$VAR),
+		planting_date = "2016-11-23",
+		harvest_date = "2017",
 		yield_part = "aboveground biomass",
-		# Fresh aboveground biomass kg/ha from total weight (g) / area (m2) * 10.
-		yield = as.numeric(r1$WTotal) / area * 10,
-		dmy_total = as.numeric(r1[["Yield_Dry/ plot"]]),
-		yield_moisture = moist,
-		plot_width = as.numeric(r1$WidthArea),
-		plot_length = as.numeric(r1$LengthArea),
-		plot_area = area,
-		# Harvest width 1.5 m matches two 0.75 m beds (companion abstract for this file).
-		row_spacing = 75,
+		# g/m2 to kg/ha
+		yield = 10 * r1$WTotal / r1$Area,
+		yield_isfresh = TRUE,
+		yield_moisture = 100 * r1[["%Humidity"]],
+		dmy_total = r1[["Yield_Dry/ plot"]],
+		plot_width = r1$WidthArea,
+		plot_length = r1$LengthArea,
+		plot_area = r1$Area,
 		land_prep_method = "raised beds",
-		# Field book: Vitavax 200 (carboxin) and Cygnus 500 EC (dichlorvos).
+		seed_density = 333333,
 		seed_treatment = "carboxin;dichlorvos",
+		irrigated = TRUE,
+		irrigation_number = 1L,
+		irrigation_dates = "2016-12-16",
+		soil_texture = "silty clay loam",
+		soil_SOM = 1.95,
+		soil_pH = 7.19,
+		soil_P = 35.7 / 1.95,
+		soil_K = 425 / 1.95,
 		on_farm = FALSE,
-		is_survey = FALSE,
-		irrigated = FALSE
+		is_survey = FALSE
 	)
 
-	d <- merge(d1, key, by="variety_code", all.x=TRUE, sort=FALSE)
+	d <- merge(d, plots, by="plot")
+	d$plot_id <- as.character(d$plot)
+	d$variety_code <- as.character(d$entry)
+	d$crop <- ifelse(d$variety == "vetch", "vetch", "grass pea")
+	d$variety_traits <- ifelse(d$variety == "vetch", "local check", "low ODAP")
 	d$treatment <- d$variety
+	d$plot <- d$entry <- NULL
 
 	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

@@ -2,41 +2,42 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# plot_size_local_: raw plot size in reported local unit, local unit (checked field_size, plot_area)
-# plot_unit_: local unit of plot_size_local_ as reported, unit name (checked field_size)
-# prop_plot_area_: proportion of the plot planted to this crop or variety, fraction (checked field_size)
-# submergence_damage_: crop damage attributed to submergence, % (checked submergence, flood_stress)
-# salinity_damage_: crop damage attributed to salinity, % (checked stress, soil_EC)
-# drought_damage_: crop damage attributed to drought, % (checked drought, drought_stress)
-# irrigated_percent_: share of plot area irrigated, % (checked irrigated, land_irrigated)
+# submergence_damage: crop damage by submergence reported by the farmer (%)
+# submergence_days: number of days that the crop was submerged
+# drought_damage: crop damage by drought reported by the farmer (%)
+# salinity_damage: crop damage by salinity reported by the farmer (%)
 
 carob_script <- function(path) {
 
 "
 Rice Monitoring Survey: South Asia
 
-Rice Monitoring Survey: South Asia (RMS-SA) Project was IRRI implemented with support from the Bill and Melinda Gates Foundation (BMGF) to monitor rice system that captures varietal turnovers over time. The project consisted of (a) household surveys of about 9,000 rice farmers in India, Bangladesh, and Nepal, (b) rice seeds collection from 20 % of the sample households, and (c) DNA fingerprinting of the sampled rice seeds.
+Rice Monitoring Survey: South Asia (RMS-SA) Project was IRRI implemented with support from the Bill and Melinda Gates Foundation (BMGF) to monitor rice system that captures varietal turnovers over time. The project consisted of (a) household surveys of about 9,000 rice farmers in India, Bangladesh, and Nepal, (b) rice seeds collection from 20 % of the sample households, and (c) DNA fingerprinting of the sampled rice 
 "
 
 issues <- "
-	NEPAL_2014 Crop, PlotList, and VarietyList duplicate NEPAL_2011 files in doi:10.7910/DVN/VVGCH7; retained here.
-	Katha, Dhur, Ropani, and Other plot units disagree with coding-manual conversions; field_size and yield left NA (2992 Nepal and 1604 India plots).
-	Extreme calculated yields (up to > 2 million kg/ha) and prop_plot_area > 1 (India) reflect raw unit or entry errors; kept as reported.
-	Duplicate household/plot keys exist in raw India (19 hh, 47 plots) and Nepal (30 hh, 58 plots) lookup tables; first row kept on merge.
-	Bangladesh boro irrigation_times reaches 28880 (corrupt/mixed values) and is left unprocessed; boro planting_date left NA (2013-14).
+	India is only georeferenced by state. The districts, tahsils and villages are codes without names.
+	The size of a bigha differs between districts in Bihar. The size in the code list (0.253 ha) was used for all.
+	Katha in Bihar (707 plots) and Uttar Pradesh (104 plots) has no reliable size, so there is no field_size or yield.
+	Boro planting year is taken as 2014; planting may have been in December 2013.
 "
 
 notes <- "
-	Rice Monitoring Survey South Asia (RMS-SA), 2014 household and plot survey in India, Nepal, and Bangladesh (2013 kharif/aman and 2013-14 boro seasons).
-	Joins crop, plot, and household tables by household and plot IDs; crop area = plot area (ha) x prop_plot_area; production converted to kg via coding-manual bag/unit weights.
-	Georeferenced with GADM v4.1 centroids: India at state level (4 states; sub-state IDs unlabelled), Nepal at district level (10 CBS district codes verified by village names), Bangladesh at thana level (75 thanas).
-	Companion STRASA policy briefs cited in bundled docx (Malabayabas et al., 2015, Nos. 5 & 6); no journal DOI in metadata.
-	Fallow rows dropped; \"Other (specify)\" and \"Fodder\" crops set to NA; impossible household-head ages (< 12 years, 6 rows) recoded to NA.
-	Missing: Field coordinates (only admin centroids), yield_moisture, exact planting/harvest dates, and fertilizer/pesticide rates are unavailable.
-	Not processed: VarietyList tables (INDIA/NEPAL/BANGLADESH_2014_VarietyList_*.xls): seed replenishment, varietal turnover, grain disposal, and trait preferences.
-	Not processed: Animal and Asset tables (*_Animal_*.xls, *_Asset_*.xls): livestock and asset inventories.
-	Not processed: Household opinion, demo/minikit awareness, and time-preference modules; Bangladesh irrigation_times (corrupt values up to 28880).
-	Not processed: Rice Monitoring Survey South Asia.docx: project summary document.
+	Household survey in 2014 about rice in the 2013 kharif (India, Nepal) and aman season, and in the 2013-14 boro season (Bangladesh).
+	The Nepal tables for crops, plots and varieties are also in doi:10.7910/DVN/VVGCH7; they are only used here.
+	field_size is the plot area times the part of the plot used for the crop and variety. Yields were reported by farmers.
+	The code list of the survey has 'Katha=0.2 ha', which would give rice yields below 1 t/ha in Nepal and West Bengal.
+	Nepal: 1 bigha = 20 katha = 400 dhur = 0.677 ha, 1 ropani = 0.0509 ha (https://en.wikipedia.org/wiki/Nepalese_customary_units_of_measurement).
+	West Bengal: 1 bigha = 20 katha = 33 decimal, as for Bangladesh in this survey (https://en.wikipedia.org/wiki/Katha_(unit)).
+	Bihar and Uttar Pradesh: 1 bigha = 20 bisswa and 32 bisswa = 1 acre (code list of the survey).
+	Nepal: 'Bisswa' (210 plots) is 1/20 bigha, as in the code list. Bihar and West Bengal: 'Bisswa' (259 plots) gives impossible yields, so field_size and yield are NA.
+	Bihar: bigha in district 12 (52 plots) would give a median yield of 9.5 t/ha; it must be larger there, and field_size and yield are NA.
+	Rice yields of 0, below 100 kg/ha and above 14 t/ha are NA (wrong weight or area unit).
+	Repeated records of crops (70), households and plots were removed.
+	Ages below 12 and household sizes above 30 are NA.
+	seed_source and percentage_sold are by household and variety.
+	Fields of other crops (1640 records) were removed because they have no harvest or other measurement.
+	NOT PROCESSED: animals, assets, opinions on stress, demonstrations and mini kits, time and risk preferences, seed renewal, traits, threshing and drying.
 "
 
 	uri <- "doi:10.7910/DVN/0VPRGD"
@@ -51,296 +52,212 @@ notes <- "
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "yield",
+		related_to = "overlaps:doi_10.7910_DVN_VVGCH7",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 55
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5.6",
+		carob_completion = 75
 	)
 
 	f1 <- ff[basename(ff) == "INDIA_2014_Crop_IN.xls"]
 	f2 <- ff[basename(ff) == "INDIA_2014_PlotList_IN.xls"]
 	f3 <- ff[basename(ff) == "INDIA_2014_Household_IN.xls"]
-	f4 <- ff[basename(ff) == "NEPAL_2014_Crop_NP.xls"]
-	f5 <- ff[basename(ff) == "NEPAL_2014_PlotList_NP.xls"]
-	f6 <- ff[basename(ff) == "NEPAL_2014_Household_NP.xls"]
-	f7 <- ff[basename(ff) == "BANGLADESH_2014_Aman_rice_BD.xls"]
-	f8 <- ff[basename(ff) == "BANGLADESH_2014_Boro_rice_BD.xls"]
-	f9 <- ff[basename(ff) == "BANGLADESH_2014_PlotList_BD.xls"]
-	f10 <- ff[basename(ff) == "BANGLADESH_2014_Household_BD.xls"]
+	f4 <- ff[basename(ff) == "INDIA_2014_VarietyList_IN.xls"]
+	f5 <- ff[basename(ff) == "NEPAL_2014_Crop_NP.xls"]
+	f6 <- ff[basename(ff) == "NEPAL_2014_PlotList_NP.xls"]
+	f7 <- ff[basename(ff) == "NEPAL_2014_Household_NP.xls"]
+	f8 <- ff[basename(ff) == "NEPAL_2014_VarietyList_NP.xls"]
+	f9 <- ff[basename(ff) == "BANGLADESH_2014_Aman_rice_BD.xls"]
+	f10 <- ff[basename(ff) == "BANGLADESH_2014_Boro_rice_BD.xls"]
+	f11 <- ff[basename(ff) == "BANGLADESH_2014_PlotList_BD.xls"]
+	f12 <- ff[basename(ff) == "BANGLADESH_2014_Household_BD.xls"]
+	f13 <- ff[basename(ff) == "BANGLADESH_2014_VarietyList_BD.xls"]
 
-	# India crop, plot, and household tables
 	r1 <- carobiner::read.excel(f1, sheet="Crop", guess_max=100000)
 	r2 <- carobiner::read.excel(f2, sheet="PlotList", guess_max=100000)
 	r3 <- carobiner::read.excel(f3, sheet="Household", guess_max=100000)
-	# Nepal crop, plot, and household tables
-	r4 <- carobiner::read.excel(f4, sheet="Crop", guess_max=100000)
-	r5 <- carobiner::read.excel(f5, sheet="PlotList", guess_max=100000)
-	r6 <- carobiner::read.excel(f6, sheet="Household", guess_max=100000)
-	# Bangladesh aman rice, boro rice, plot, and household tables
-	r7 <- carobiner::read.excel(f7, sheet="Aman_rice", guess_max=100000)
-	r8 <- carobiner::read.excel(f8, sheet="Boro_rice", guess_max=100000)
-	r9 <- carobiner::read.excel(f9, sheet="Plot_list", guess_max=100000)
-	r10 <- carobiner::read.excel(f10, sheet="Hosuehold", guess_max=100000)
+	r4 <- carobiner::read.excel(f4, sheet=1, guess_max=100000)
+	r5 <- carobiner::read.excel(f5, sheet="Crop", guess_max=100000)
+	r6 <- carobiner::read.excel(f6, sheet="PlotList", guess_max=100000)
+	r7 <- carobiner::read.excel(f7, sheet="Household", guess_max=100000)
+	r8 <- carobiner::read.excel(f8, sheet=1, guess_max=100000)
+	r9 <- carobiner::read.excel(f9, sheet="Aman_rice", guess_max=100000)
+	r10 <- carobiner::read.excel(f10, sheet="Boro_rice", guess_max=100000)
+	r11 <- carobiner::read.excel(f11, sheet="Plot_list", guess_max=100000)
+	r12 <- carobiner::read.excel(f12, sheet="Hosuehold", guess_max=100000)
+	r13 <- carobiner::read.excel(f13, sheet=1, guess_max=100000)
 
-	# Unit conversion factors from coding manuals
-	ha_map <- c(
-		"Acre (2.471 Acre = 1 ha)" = 1 / 2.471,
-		"Decimal (100 Decimal = 1 Acre" = 0.01 / 2.471,
-		"Decimal (100 Decimal = 1 Acre)" = 0.01 / 2.471,
-		"Bisswa (32 Bisswa=1 acre)" = 1 / (32 * 2.471),
-		"Bigha (20 Bisswa = 1 Bigha)" = 20 / (32 * 2.471),
-		"ha (1 ha=4 Bigha, 80 Bisswa)" = 1,
-		"ha" = 1,
-		"Bigha (1 Bigha = 33 decimal)" = 0.33 / 2.471
+	## household identifiers. India has state names in the household table and numbers in the other tables
+	states <- c("Bihar", "Odisha", "Uttar Pradesh", "West Bengal")
+	r1$state <- states[r1$State_ID]
+	r2$state <- states[r2$State_ID]
+	r4$state <- states[r4$State_ID]
+	r1$hhid <- paste("India", r1$State_ID, r1$District_ID, r1$Tahsil_ID, r1$Village_ID, r1$Household_number, sep="-")
+	r2$hhid <- paste("India", r2$State_ID, r2$District_ID, r2$Tahsil_ID, r2$Village_ID, r2$Household_number, sep="-")
+	r3$hhid <- paste("India", as.integer(factor(r3$State_ID, levels=states)), r3$District_ID, r3$Tahsil_ID, r3$Village_ID, r3$Household_number, sep="-")
+	r4$hhid <- paste("India", r4$State_ID, r4$District_ID, r4$Tahsil_ID, r4$Village_ID, r4$Household_number, sep="-")
+	r5$hhid <- paste("Nepal", r5$Region_ID, r5$District_ID, r5$VDC_ID, r5$Household_ID, sep="-")
+	r6$hhid <- paste("Nepal", r6$Region_ID, r6$District_ID, r6$VDC_ID, r6$Household_ID, sep="-")
+	r7$hhid <- paste("Nepal", r7$Region_ID, r7$District_ID, r7$VDC_ID, r7$Household_ID, sep="-")
+	r8$hhid <- paste("Nepal", r8$Region_ID, r8$District_ID, r8$VDC_ID, r8$Household_ID, sep="-")
+	r9$hhid <- paste("Bangladesh", r9$Division_ID, r9$District_ID, r9$Thana_ID, r9$Village_ID, r9$Household_ID, sep="-")
+	r10$hhid <- paste("Bangladesh", r10$Division_ID, r10$District_ID, r10$Thana_ID, r10$Village_ID, r10$Household_ID, sep="-")
+	r11$hhid <- paste("Bangladesh", r11$Division_ID, r11$District_ID, r11$Thana_ID, r11$Village_ID, r11$Household_ID, sep="-")
+	divisions <- c("Barisal", "Chittagong", "Dhaka", "Khulna", "Rajshahi", "Rangpur")
+	r12$hhid <- paste("Bangladesh", as.integer(factor(r12$Division_ID, levels=divisions)), r12$District_ID, r12$Thana_ID, r12$Village_ID, r12$Household_ID, sep="-")
+	r13$hhid <- paste("Bangladesh", r13$Division_ID, r13$District_ID, r13$Thana_ID, r13$Village_ID, r13$Household_ID, sep="-")
+
+	## crops. The variables in the three countries and seasons are the same
+	r1$country <- "India"
+	r5$country <- "Nepal"
+	r9$country <- r10$country <- "Bangladesh"
+	r1$season <- r5$season <- "kharif"
+	r9$season <- "aman"
+	r10$season <- "boro"
+	r1$geo_key <- r1$state
+	r5$geo_key <- as.character(r5$District_ID)
+	r9$geo_key <- r9$thana_name
+	r10$geo_key <- r10$thana_name
+	r1$crop_number <- r1$Crop_2013
+	r5$crop_number <- r5$Crop_2013
+	r9$crop_number <- r9$Crop_Aman
+	r10$crop_number <- r10$Crop_Boro
+	r10$area_ha <- NULL
+	r9$area_ha <- NULL
+	# the variables in the boro table start with "a"
+	names(r10) <- gsub("^a(b?)(crop_which|prop_plot_area|variety_name_rice|not_coded|method_planting|unit_prod|proct_total|irrigation_source|was_submerged|days_total|prop_damage|salinity_dam|salinity_damage|drogh_kha|prot_dam)$", "\\2", names(r10))
+	v <- c("country", "season", "geo_key", "hhid", "Plot_ID", "crop_number", "crop_which", "prop_plot_area", "variety_name_rice", "not_coded", "method_planting", "unit_prod", "proct_total",
+		"was_submerged", "days_total", "prop_damage", "salinity_dam", "salinity_damage", "drogh_kha", "prot_dam")
+	r1$village <- r5$village <- NA
+	r1$irrigation_source <- r5$irrigation_source <- NA
+	x <- rbind(r1[, c(v, "village", "irrigation_source")], r5[, c(v, "village", "irrigation_source")], r9[, c(v, "village", "irrigation_source")], r10[, c(v, "village", "irrigation_source")])
+	x <- x[!duplicated(x[, c("country", "season", "hhid", "Plot_ID", "crop_number")]), ]
+
+	# the harvest was only recorded for rice
+	x <- x[x$crop_which %in% "Rice", ]
+	weights <- data.frame(
+		unit_prod = c("kgs", "40 kg bag", "40 kg bag (1 mann)", "40 kg bag (Mann)", "50 kg bag", "60 kg bag", "60 kg bag (1 Muri)", "75 kg bag", "80 kg bag", "100 kg bag", "Gon (170.66 Kg)", "Mani (10.6kg)"),
+		unit_kg = c(1, 40, 40, 40, 50, 60, 60, 75, 80, 100, 170.66, 10.6)
 	)
-	kg_map <- c(
-		"kgs" = 1, "40 kg bag" = 40, "40 kg bag (1 mann)" = 40, "40 kg bag (Mann)" = 40,
-		"50 kg bag" = 50, "60 kg bag" = 60, "60 kg bag (1 Muri)" = 60,
-		"75 kg bag" = 75, "80 kg bag" = 80, "100 kg bag" = 100,
-		"Gon (170.66 Kg)" = 170.66, "Mani (10.6kg)" = 10.6
-	)
-	crop_map <- c("Rice"="rice", "Maize"="maize", "Sugarcane"="sugarcane", "Peagion Pea"="pigeon pea", "Peagion pea"="pigeon pea")
-	pmeth_map <- c("Transplanting"="transplanting", "Broadcasting"="direct seeding", "Direct (line) seeding"="direct seeding")
-	yn_map <- c(Yes=TRUE, No=FALSE)
+	x <- merge(x, weights, by="unit_prod", all.x=TRUE)
 
-	clean_tenure <- function(x) {
-		x <- tolower(trimws(as.character(x)))
-		x[x %in% c("other", "other (specify)")] <- "other"
-		x
-	}
-	parse_irsrc <- function(x) {
-		x <- tolower(trimws(as.character(x)))
-		x <- gsub("deisel", "diesel", gsub("sallow", "shallow", x))
-		src <- rep("unknown", length(x))
-		src[is.na(x) | !nzchar(x)] <- NA_character_
-		src[grepl("no irrigation|rainfed", x)] <- "none"
-		src[grepl("tube ?well|bore ?well|ground", x)] <- "groundwater"
-		src[grepl("canal", x)] <- "canal"
-		src[grepl("pond/river|river/pond|lift irrigation", x)] <- "surface water"
-		src[x == "pond"] <- "pond"
-		src[x == "river"] <- "river"
-		src[grepl("reservoir|tank", x)] <- "small reservoir"
-		src
-	}
-	parse_irlift <- function(x) {
-		x <- tolower(trimws(as.character(x)))
-		x <- gsub("deisel", "diesel", gsub("sallow", "shallow", x))
-		lft <- rep(NA_character_, length(x))
-		lft[grepl("diesel", x)] <- "diesel pump"
-		lft[grepl("electric", x)] <- "electric pump"
-		lft[grepl("lift irrigation", x)] <- "motorized pump"
-		lft
-	}
-	clean_var <- function(v, nc) {
-		v <- trimws(as.character(v))
-		nc <- trimws(as.character(nc))
-		rep_other <- v %in% c("Others", "Other (specify)") & !is.na(nc) & nzchar(nc)
-		v[rep_other] <- nc[rep_other]
-		v[v %in% c("Unknown/ don't know", "Dont know", "")] <- NA_character_
-		v
-	}
-	parse_idate <- function(x) {
-		s <- substr(trimws(as.character(x)), 1, 10)
-		as.character(as.Date(s, format="%d/%m/%Y"))
-	}
-	clean_age <- function(x) {
-		a <- as.numeric(x)
-		a[!is.na(a) & a < 12] <- NA_real_
-		a
-	}
-
-	# India: household (d3), plot (d2), crop (d1)
-	in_states <- c("Bihar", "Odisha", "Uttar Pradesh", "West Bengal")
-	d3 <- data.frame(
-		hhid = paste("India", match(r3$State_ID, in_states), r3$District_ID, r3$Tahsil_ID, r3$Village_ID, r3$Household_number, sep="-"),
-		interview_date = parse_idate(r3$starting_time),
-		sex = tolower(trimws(as.character(r3$sex))),
-		age = clean_age(r3$age),
-		education = trimws(as.character(r3$Edu)),
-		religion = tolower(trimws(as.character(r3$religion))),
-		hh_size = as.numeric(r3$adults) + as.numeric(r3$children),
-		hh_child_18 = as.numeric(r3$children),
-		farmland_owned = as.numeric(r3$own_toland) * unname(ha_map[r3$land_un]),
-		electricity = unname(yn_map[trimws(as.character(r3$electricity))])
-	)
-	d3 <- d3[!duplicated(d3$hhid), ]
-
-	d2 <- data.frame(
-		hhid = paste("India", r2$State_ID, r2$District_ID, r2$Tahsil_ID, r2$Village_ID, r2$Household_number, sep="-"),
-		field_id = as.character(r2$Plot_ID),
-		plot_area_ha = as.numeric(r2$plot_size) * unname(ha_map[r2$unit_plot]),
-		plot_size_local_ = as.numeric(r2$plot_size),
-		plot_unit_ = as.character(r2$unit_plot),
-		land_tenure = clean_tenure(r2$tenure),
-		landscape_position = tolower(trimws(as.character(r2$land_type))),
-		irrigation_source = parse_irsrc(r2$irrigation_source),
-		irrigation_lifting = parse_irlift(r2$irrigation_source),
-		irrigated_percent_ = as.numeric(r2$irrigation_percent)
-	)
-	d2 <- d2[!duplicated(d2[, c("hhid", "field_id")]), ]
-
-	d1 <- data.frame(
-		country = "India",
-		geo_key = in_states[r1$State_ID],
-		hhid = paste("India", r1$State_ID, r1$District_ID, r1$Tahsil_ID, r1$Village_ID, r1$Household_number, sep="-"),
-		field_id = as.character(r1$Plot_ID),
-		season = "kharif",
-		planting_date = "2013",
-		crop = unname(crop_map[r1$crop_which]),
-		raw_crop = as.character(r1$crop_which),
-		variety = clean_var(r1$variety_name_rice, r1$not_coded),
-		planting_method = unname(pmeth_map[r1$method_planting]),
-		prop_plot_area_ = as.numeric(r1$prop_plot_area),
-		prod_kg = as.numeric(r1$proct_total) * unname(kg_map[r1$unit_prod]),
-		submergence = unname(yn_map[r1$was_submerged]),
-		submergence_damage_ = as.numeric(r1$prop_damage),
-		salinity_damage_ = ifelse(r1$salinity_dam %in% "No", 0, as.numeric(r1$salinity_damage)),
-		drought = unname(yn_map[r1$drogh_kha]),
-		drought_damage_ = as.numeric(r1$prot_dam)
-	)
-	d1 <- d1[!(d1$raw_crop %in% "Fallow"), ]
-	d1$raw_crop <- NULL
-	d_in <- merge(d1, d2, by=c("hhid", "field_id"), all.x=TRUE, sort=FALSE)
-	d_in <- merge(d_in, d3, by="hhid", all.x=TRUE, sort=FALSE)
-	d_in$field_size <- d_in$plot_area_ha * d_in$prop_plot_area_
-	d_in$yield <- d_in$prod_kg / d_in$field_size
-	d_in$plot_area_ha <- NULL
-	d_in$prod_kg <- NULL
-
-	# Nepal: household (d6), plot (d5), crop (d4)
-	d6 <- data.frame(
-		hhid = paste("Nepal", r6$Region_ID, r6$District_ID, r6$VDC_ID, r6$Household_ID, sep="-"),
-		location = carobiner::fix_name(trimws(as.character(r6$village_name)), "title"),
-		interview_date = parse_idate(r6$starting_time),
-		sex = tolower(trimws(as.character(r6$sex))),
-		age = clean_age(r6$age),
-		education = trimws(as.character(r6$Edu)),
-		religion = tolower(trimws(as.character(r6$religion))),
-		hh_size = as.numeric(r6$adults) + as.numeric(r6$children),
-		hh_child_18 = as.numeric(r6$children),
-		farmland_owned = as.numeric(r6$own_toland) * unname(ha_map[r6$land_un]),
-		electricity = unname(yn_map[trimws(as.character(r6$electricity))])
-	)
-	d6 <- d6[!duplicated(d6$hhid), ]
-
-	d5 <- data.frame(
-		hhid = paste("Nepal", r5$Region_ID, r5$District_ID, r5$VDC_ID, r5$Household_ID, sep="-"),
-		field_id = as.character(r5$Plot_ID),
-		plot_area_ha = as.numeric(r5$plot_size) * unname(ha_map[r5$unit_plot]),
-		plot_size_local_ = as.numeric(r5$plot_size),
-		plot_unit_ = as.character(r5$unit_plot),
-		land_tenure = clean_tenure(r5$tenure),
-		landscape_position = tolower(trimws(as.character(r5$land_type))),
-		irrigation_source = parse_irsrc(r5$irrigation_source),
-		irrigation_lifting = parse_irlift(r5$irrigation_source),
-		irrigated_percent_ = as.numeric(r5$irrigation_percent)
-	)
-	d5 <- d5[!duplicated(d5[, c("hhid", "field_id")]), ]
-
-	d4 <- data.frame(
-		country = "Nepal",
-		geo_key = as.character(r4$District_ID),
-		hhid = paste("Nepal", r4$Region_ID, r4$District_ID, r4$VDC_ID, r4$Household_ID, sep="-"),
-		field_id = as.character(r4$Plot_ID),
-		season = "kharif",
-		planting_date = "2013",
-		crop = unname(crop_map[r4$crop_which]),
-		raw_crop = as.character(r4$crop_which),
-		variety = clean_var(r4$variety_name_rice, r4$not_coded),
-		planting_method = unname(pmeth_map[r4$method_planting]),
-		prop_plot_area_ = as.numeric(r4$prop_plot_area),
-		prod_kg = as.numeric(r4$proct_total) * unname(kg_map[r4$unit_prod]),
-		submergence = unname(yn_map[r4$was_submerged]),
-		submergence_damage_ = as.numeric(r4$prop_damage),
-		salinity_damage_ = ifelse(r4$salinity_dam %in% "No", 0, as.numeric(r4$salinity_damage)),
-		drought = unname(yn_map[r4$drogh_kha]),
-		drought_damage_ = as.numeric(r4$prot_dam)
-	)
-	d4 <- d4[!(d4$raw_crop %in% "Fallow"), ]
-	d4$raw_crop <- NULL
-	d_np <- merge(d4, d5, by=c("hhid", "field_id"), all.x=TRUE, sort=FALSE)
-	d_np <- merge(d_np, d6, by="hhid", all.x=TRUE, sort=FALSE)
-	d_np$field_size <- d_np$plot_area_ha * d_np$prop_plot_area_
-	d_np$yield <- d_np$prod_kg / d_np$field_size
-	d_np$plot_area_ha <- NULL
-	d_np$prod_kg <- NULL
-
-	# Bangladesh: household (d10), plot (d9), aman (d7), boro (d8)
-	civil_bd <- c("married"="married", "Single"="single", "Divorced/Separated"="divorced", "Widow/widorer"="widowed")
-	d10 <- data.frame(
-		hhid = paste("Bangladesh", r10$Division_ID, r10$District_ID, r10$Thana_ID, r10$Village_ID, r10$Household_ID, sep="-"),
-		interview_date = parse_idate(r10$starting_time),
-		sex = tolower(trimws(as.character(r10$sex))),
-		age = clean_age(r10$age),
-		education = trimws(as.character(r10$Edu)),
-		religion = tolower(trimws(as.character(r10$religion))),
-		civil_status = unname(civil_bd[trimws(as.character(r10$marriage_status))]),
-		hh_size = as.numeric(r10$adults) + as.numeric(r10$children),
-		hh_child_18 = as.numeric(r10$children),
-		farmland_owned = as.numeric(r10$own_toland) * unname(ha_map[r10$land_un]),
-		electricity = unname(yn_map[trimws(as.character(r10$electricity))])
-	)
-	d10 <- d10[!duplicated(d10$hhid), ]
-
-	d9 <- data.frame(
-		hhid = paste("Bangladesh", r9$Division_ID, r9$District_ID, r9$Thana_ID, r9$Village_ID, r9$Household_ID, sep="-"),
-		field_id = as.character(r9$Plot_ID),
-		land_tenure = clean_tenure(r9$tenure),
-		landscape_position = tolower(trimws(as.character(r9$land_type)))
-	)
-	d9 <- d9[!duplicated(d9[, c("hhid", "field_id")]), ]
-
-	d7 <- data.frame(
-		country = "Bangladesh",
-		geo_key = trimws(as.character(r7$thana_name)),
-		location = carobiner::fix_name(trimws(as.character(r7$village)), "title"),
-		hhid = paste("Bangladesh", r7$Division_ID, r7$District_ID, r7$Thana_ID, r7$Village_ID, r7$Household_ID, sep="-"),
-		field_id = as.character(r7$Plot_ID),
-		season = "aman",
-		planting_date = "2013",
+	d <- data.frame(
+		country = x$country,
+		geo_key = x$geo_key,
+		location = trimws(x$village),
+		hhid = x$hhid,
+		field_id = as.character(x$Plot_ID),
+		season = x$season,
+		planting_date = ifelse(x$season == "boro", "2014", "2013"),
 		crop = "rice",
-		variety = clean_var(r7$variety_name_rice, r7$not_coded),
-		planting_method = unname(pmeth_map[r7$method_planting]),
-		prop_plot_area_ = as.numeric(r7$prop_plot_area),
-		field_size = as.numeric(r7$area_ha) * as.numeric(r7$prop_plot_area),
-		yield = as.numeric(r7$proct_total) * unname(kg_map[r7$unit_prod]) / (as.numeric(r7$area_ha) * as.numeric(r7$prop_plot_area)),
-		submergence = unname(yn_map[r7$was_submerged]),
-		submergence_damage_ = as.numeric(r7$prop_damage),
-		salinity_damage_ = ifelse(r7$salinity_dam %in% "No", 0, as.numeric(r7$salinity_damage)),
-		drought = unname(yn_map[r7$drogh_kha]),
-		drought_damage_ = as.numeric(r7$prot_dam),
-		irrigation_source = parse_irsrc(r7$irrigation_source),
-		irrigation_lifting = parse_irlift(r7$irrigation_source)
+		yield_part = "grain",
+		variety_label = x$variety_name_rice,
+		variety = trimws(ifelse(x$variety_name_rice %in% c("Others", "Other (specify)", "Other Hybrid", "Other Improved") & !is.na(x$not_coded), x$not_coded, x$variety_name_rice)),
+		part = ifelse(x$prop_plot_area > 0 & x$prop_plot_area <= 1, x$prop_plot_area, NA),
+		production = x$proct_total * x$unit_kg,
+		submergence = x$was_submerged == "Yes",
+		submergence_damage = x$prop_damage,
+		submergence_days = x$days_total,
+		drought = x$drogh_kha == "Yes",
+		drought_damage = x$prot_dam,
+		stress = ifelse(x$salinity_dam == "Yes", "soil salinity", NA),
+		salinity_damage = x$salinity_damage,
+		method = x$method_planting,
+		season_source = x$irrigation_source
 	)
+	d$variety_type <- ifelse(d$variety_label %in% c("Other Hybrid", "Hybrid", "Arize 644"), "hybrid", ifelse(d$variety_label %in% "Other Improved", "improved",
+		ifelse(tolower(d$variety_label) %in% "other traditional", "traditional", NA)))
+	d$variety[d$variety %in% c("Unknown/ don't know", "Dont know", "Others", "Other (specify)", "Other Hybrid", "Other Improved", "Other traditional", "Other Traditional", "Hybrid", "")] <- NA
+	d$variety <- gsub("^([a-z])", "\\U\\1", d$variety, perl=TRUE)
+	d$planting_method <- c("Transplanting"="transplanting", "Broadcasting"="broadcasting", "Direct (line) seeding"="line sowing")[d$method]
 
-	d8 <- data.frame(
-		country = "Bangladesh",
-		geo_key = trimws(as.character(r8$thana_name)),
-		location = carobiner::fix_name(trimws(as.character(r8$village)), "title"),
-		hhid = paste("Bangladesh", r8$Division_ID, r8$District_ID, r8$Thana_ID, r8$Village_ID, r8$Household_ID, sep="-"),
-		field_id = as.character(r8$Plot_ID),
-		season = "boro",
-		planting_date = NA_character_,
-		crop = "rice",
-		variety = clean_var(r8$avariety_name_rice, r8$anot_coded),
-		planting_method = unname(pmeth_map[r8$amethod_planting]),
-		prop_plot_area_ = as.numeric(r8$aprop_plot_area),
-		field_size = as.numeric(r8$area_ha) * as.numeric(r8$aprop_plot_area),
-		yield = as.numeric(r8$aproct_total) * unname(kg_map[r8$aunit_prod]) / (as.numeric(r8$area_ha) * as.numeric(r8$aprop_plot_area)),
-		submergence = unname(yn_map[r8$awas_submerged]),
-		submergence_damage_ = as.numeric(r8$aprop_damage),
-		salinity_damage_ = ifelse(r8$asalinity_dam %in% "No", 0, as.numeric(r8$asalinity_damage)),
-		drought = unname(yn_map[r8$adrogh_kha]),
-		drought_damage_ = as.numeric(r8$aprot_dam),
-		irrigation_source = parse_irsrc(r8$abirrigation_source),
-		irrigation_lifting = parse_irlift(r8$abirrigation_source)
+	## plots
+	r2$area <- r2$state
+	r6$area <- "Nepal"
+	r11$area <- "Bangladesh"
+	v <- c("area", "hhid", "Plot_ID", "unit_plot", "plot_size", "tenure", "land_type")
+	r11$irrigation_source <- NA
+	plots <- rbind(r2[, c(v, "irrigation_source")], r6[, c(v, "irrigation_source")], r11[, c(v, "irrigation_source")])
+	plots <- plots[!duplicated(plots[, c("hhid", "Plot_ID")]), ]
+	plots$unit <- tolower(gsub(" .*", "", plots$unit_plot))
+
+	units <- rbind(
+		expand.grid(unit = c("acre", "decimal", "ha"), area = c(states, "Nepal", "Bangladesh"), stringsAsFactors=FALSE),
+		data.frame(
+			unit = c("bigha", "bigha", "bisswa", "bigha", "katha", "bigha", "bisswa", "katha", "dhur", "ropani", "bigha"),
+			area = c("Bihar", "Uttar Pradesh", "Uttar Pradesh", "West Bengal", "West Bengal", "Nepal", "Nepal", "Nepal", "Nepal", "Nepal", "Bangladesh")
+		)
 	)
+	units$unit_ha <- c(rep(c(1/2.471, 1/247.1, 1), 6),
+		20/(32*2.471), 20/(32*2.471), 1/(32*2.471), 33/247.1, 33/247.1/20, 0.67726, 0.67726/20, 0.67726/20, 0.67726/400, 0.050872, 33/247.1)
+	# the bigha is much larger in district 12 of Bihar, with a median rice yield of 9.5 t/ha
+	plots$unit[grepl("^India-1-12-", plots$hhid) & plots$unit == "bigha"] <- "unknown"
+	plots <- merge(plots, units, by=c("area", "unit"), all.x=TRUE)
+	plots <- data.frame(
+		hhid = plots$hhid,
+		field_id = as.character(plots$Plot_ID),
+		plot_ha = plots$plot_size * plots$unit_ha,
+		land_type = gsub(" land", "", tolower(plots$land_type)),
+		land_tenure = tolower(plots$tenure),
+		plot_source = plots$irrigation_source
+	)
+	tenure <- c("own"="owned", "rented-in fixed rate"="rented-in", "rented-in sharecropping"="sharecrop", "rented-out fixed rate"="rented-out", "rented-out sharecropping"="sharecropped-out", "public land"="public land", "other (specify)"="other")
+	plots$land_tenure <- tenure[plots$land_tenure]
+	d <- merge(d, plots, by=c("hhid", "field_id"), all.x=TRUE)
+	d$field_size <- d$plot_ha * d$part
+	d$field_size[d$field_size > 20] <- NA
+	d$yield <- d$production / d$field_size
+	d$yield[d$yield < 100 | d$yield > 14000] <- NA
+	d$yield_isfresh <- TRUE
 
-	d_bd <- carobiner::bindr(d7, d8)
-	d_bd <- merge(d_bd, d9, by=c("hhid", "field_id"), all.x=TRUE, sort=FALSE)
-	d_bd <- merge(d_bd, d10, by="hhid", all.x=TRUE, sort=FALSE)
+	irrigation <- data.frame(
+		source = c("no irrigation (rainfed)", "Deisel Shallow Tube Well", "Diesel Deep Tube Well", "Electric Deep Tube Well", "Electric Sallow Tube Well", "Canal", "Pond/River", "Lift Irrigation", "Others", "Other"),
+		irrigation_source = c("none", "groundwater", "groundwater", "groundwater", "groundwater", "canal", "surface water", "surface water", "unknown", "unknown"),
+		irrigation_lifting = c(NA, "diesel pump", "diesel pump", "electric pump", "electric pump", NA, NA, "motorized pump", NA, NA)
+	)
+	d$source <- ifelse(d$country == "Bangladesh", d$season_source, d$plot_source)
+	d <- merge(d, irrigation, by="source", all.x=TRUE)
+	d$irrigated <- d$irrigation_source != "none"
 
-	# GADM v4.1 georeference lookup: 4 Indian states, 10 Nepal CBS districts, 75 Bangladesh thanas
+	## seed source and use of the harvest by household and variety
+	r4$season <- r8$season <- "kharif"
+	r13$season <- tolower(r13$season)
+	v <- c("hhid", "season", "variety_name_rice2", "not_coded2", "replenish_source", "total_kgs", "sold_kgs")
+	seed <- rbind(r4[, v], r8[, v], r13[, v])
+	seed$variety <- trimws(ifelse(seed$variety_name_rice2 %in% c("Others", "Other (specify)", "Other Hybrid", "Other Improved") & !is.na(seed$not_coded2), seed$not_coded2, seed$variety_name_rice2))
+	seed$variety <- gsub("^([a-z])", "\\U\\1", seed$variety, perl=TRUE)
+	seed$seed_source <- tolower(gsub(" \\(specify\\)", "", seed$replenish_source))
+	seed$percentage_sold <- ifelse(seed$total_kgs > 0 & seed$sold_kgs <= seed$total_kgs, 100 * seed$sold_kgs / seed$total_kgs, NA)
+	seed <- seed[!is.na(seed$variety) & !duplicated(seed[, c("hhid", "season", "variety")]), ]
+	d <- merge(d, seed[, c("hhid", "season", "variety", "seed_source", "percentage_sold")], by=c("hhid", "season", "variety"), all.x=TRUE)
+
+	## households
+	r3$area <- r3$State_ID
+	r7$area <- "Nepal"
+	r12$area <- "Bangladesh"
+	r3$village_name <- r12$village_name <- NA
+	v <- c("area", "hhid", "village_name", "starting_time", "sex", "age", "Edu", "religion", "adults", "children", "own_toland", "land_un", "electricity")
+	hh <- rbind(r3[, v], r7[, v], r12[, v])
+	hh <- hh[!duplicated(hh$hhid), ]
+	hh$unit <- tolower(gsub(" .*", "", hh$land_un))
+	hh <- merge(hh, units, by=c("area", "unit"), all.x=TRUE)
+	hh <- data.frame(
+		hhid = hh$hhid,
+		village = trimws(hh$village_name),
+		interview_date = as.character(as.Date(substr(hh$starting_time, 1, 10), "%d/%m/%Y")),
+		sex = tolower(hh$sex),
+		age = ifelse(hh$age < 12, NA, hh$age),
+		education_years = as.integer(gsub("No schooling", 0, gsub("(Class|Grade) ([0-9]*).*", "\\2", ifelse(grepl("Class|Grade|No", hh$Edu), hh$Edu, NA)))),
+		religion = tolower(hh$religion),
+		hh_size = hh$adults + hh$children,
+		farmland_owned = hh$own_toland * hh$unit_ha,
+		electricity = hh$electricity == "Yes"
+	)
+	hh$hh_size[hh$hh_size > 30 | hh$hh_size == 0] <- NA
+	hh$farmland_owned[hh$farmland_owned > 100] <- NA
+	d <- merge(d, hh, by="hhid", all.x=TRUE)
+	d$location <- ifelse(is.na(d$location), d$village, d$location)
+
 	dgeo <- data.frame(
 		country = c(rep("India", 4), rep("Nepal", 10), rep("Bangladesh", 75)),
 		geo_key = c(
@@ -437,31 +354,17 @@ notes <- "
 			13100, 4000, 19100, 14300, 18800, 31300, 16100,
 			16400, 16100, 13600, 12600, 16600, 15300,
 			25100, 16400, 24600
-		),
-		geo_source = c(
-			rep("GADM v4.1 adm1 centroid", 4),
-			rep("GADM v4.1 adm3 centroid (CBS district code)", 10),
-			rep("GADM v4.1 adm3 centroid", 75)
 		)
 	)
+	d <- merge(d, dgeo, by=c("country", "geo_key"), all.x=TRUE)
+	d$geo_source <- "GADM"
+	d$geo_from_source <- FALSE
 
-	d <- carobiner::bindr(d_in, d_np, d_bd)
-	n_before <- nrow(d)
-	d <- merge(d, dgeo, by=c("country", "geo_key"), all.x=TRUE, sort=FALSE)
-	d$geo_key <- NULL
-	stopifnot(nrow(d) == n_before, !anyNA(d$latitude))
-
-	# Clean zero areas and derive housekeeping variables
-	d$field_size[!is.na(d$field_size) & d$field_size == 0] <- NA_real_
-	d$yield[is.na(d$field_size)] <- NA_real_
-	d$irrigated <- ifelse(is.na(d$irrigation_source), NA, d$irrigation_source != "none")
-	d$irrigation_source[!is.na(d$irrigation_source) & d$irrigation_source == "none"] <- NA_character_
-	d$yield_part <- unname(c(rice="grain", maize="grain", "pigeon pea"="grain", sugarcane="stems")[d$crop])
 	d$survey_year <- 2014L
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d$geo_from_source <- FALSE
-	d$trial_id <- as.character(seq_len(nrow(d)))
+	d <- d[, setdiff(names(d), c("geo_key", "variety_label", "part", "production", "method", "season_source", "plot_source", "plot_ha", "source", "village"))]
+	d <- unique(d)
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

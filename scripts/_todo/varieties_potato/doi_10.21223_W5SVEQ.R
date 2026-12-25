@@ -10,16 +10,20 @@ The results of National Performance trials in Kenya. It holds the average of 2 s
 "
 
 issues <- "
-	Three candidate rows lack accession numbers (labeled \"unlabeled candidate 1..3\").
-	Multi-location national trial across Kenya with no site names, coordinates, fertilizer, irrigation, yield moisture, or single-season dates.
+	NMTP and TNTP have no stated unit; assumed to be 1000 tubers per ha.
+	The scale of the blight (BLT) and bacterial wilt (BWLT) scores is not stated.
+	Three candidates have no accession number in the source data.
+	The Word file lists CIP398190.200 as susceptible to PVX; the data sheet has the same virus score (1) for all.
 "
 
 notes <- "
-	Two-season Kenyan NPT means (2015-04 to 2016-02); TTWP (17.1-31.2) and MTWP (11.8-22.8) are mean yields in t/ha (converted to kg/ha) despite CIP's generic kg/plot ontology synonym.
-	Not processed: TYPE, SOURCE, TEST STATUS, NPT YRS, DUS YRS, percent above checks, CONTRAST, NMTP, TNTP, THINN, HARV: trial administration or counts without a plot area.
-	Not processed: Disease columns PRLV, PVX, PVY, BLT and BWLT: the scale is not stated.
-	Not processed: 4415_DataDictionary_ElementDescription.xlsx: documentation or a codebook, not an observation table.
-	Not processed: 4415_DataDictionary_UniqueIdentifier.xlsx: documentation or a codebook, not an observation table.
+	Each record is the mean of two seasons (April-August 2015 and October 2015-February 2016) and an unknown number of sites. The planting date is therefore set to 2015, and no harvest date is given.
+	TTWP and MTWP (17-31 and 12-23) are in t/ha. The tuber numbers match these weights if they are in 1000 per ha (62 to 98 g per tuber).
+	Variety traits are from the table in the Word file.
+	MISSING: number and location of the sites, fertilizer, irrigation, tuber moisture.
+
+	NOT PROCESSED
+	4415_Data.xlsx: PRLV, PVX, PVY (score is 1 for all varieties); THINN and HARV (not explained); trial administration and percentages above the checks (derived).
 "
 
 	uri <- "doi:10.21223/W5SVEQ"
@@ -33,57 +37,79 @@ notes <- "
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;yield_marketable",
+		response_vars = "yield;yield_marketable;tuber_density;tuber_density_marketable;disease_severity",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 65
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 90
 	)
 
 	f1 <- ff[basename(ff) == "4415_Data.xlsx"]
-	r <- carobiner::read.excel(f1)
 	f2 <- ff[basename(ff) == "4415_Material_List.xlsx"]
-	r1 <- carobiner::read.excel(f2)
-	variety <- trimws(as.character(r$ACCENUMB))
-	miss <- is.na(variety) | !nzchar(variety)
-	variety[miss] <- paste("unlabeled candidate", seq_len(sum(miss)))
-	d <- data.frame(
-		variety = variety,
-		treatment = variety,
-		yield = as.numeric(r$TTWP) * 1000,
-		yield_marketable = as.numeric(r$MTWP) * 1000
+
+	# variety means
+	r1 <- carobiner::read.excel(f1)
+	# accessions and parents
+	r2 <- carobiner::read.excel(f2)
+
+	d1 <- data.frame(
+		record_id = 1:nrow(r1),
+		variety = r1$ACCENUMB,
+		yield = r1$TTWP * 1000,
+		yield_marketable = r1$MTWP * 1000,
+		# assumed to be in 1000 per ha
+		tuber_density = r1$TNTP * 1000,
+		tuber_density_marketable = r1$NMTP * 1000
 	)
-	chr <- function(x) {
-		x <- trimws(as.character(x))
-		x[!nzchar(x) | x == "NA"] <- NA_character_
-		x
-	}
-	# Match check names (TIGONI, ASANTE, SHANGI) to Material_List Accession_Number
-	d$mkey <- variety
-	d$mkey[d$mkey == "TIGONI"] <- "CIP381381.13"
-	d$mkey[d$mkey == "ASANTE"] <- "CIP381381.20"
-	d$mkey[d$mkey == "SHANGI"] <- "Shangi"
-	mat <- data.frame(
-		mkey = chr(r1$Accession_Number),
-		variety_code = chr(r1$Accession_Number),
-		variety_alt = chr(r1$Accession_Name),
-		female_parent = chr(r1$Female_AcceNumb),
-		male_parent = chr(r1$Male_AcceNumb),
-		variety_population = chr(r1$Population)
+	i <- is.na(d1$variety)
+	d1$variety[i] <- paste("unlabeled candidate", 1:sum(i))
+	d1$variety <- carobiner::replace_values(d1$variety, c("TIGONI", "SHANGI", "ASANTE"), c("Tigoni", "Shangi", "Asante"))
+
+	d2 <- data.frame(
+		variety = r2$Accession_Number,
+		variety_code = r2$Accession_Number,
+		variety_alt = r2$Accession_Name,
+		variety_population = r2$Population,
+		female_parent = r2$Female_AcceNumb,
+		male_parent = r2$Male_AcceNumb
 	)
-	mat <- mat[!is.na(mat$mkey) & !duplicated(mat$mkey), ]
-	d <- merge(d, mat, by="mkey", all.x=TRUE, sort=FALSE)
-	d$mkey <- NULL
+	# "A" is not a variety name
+	d2$variety_alt[d2$variety_alt == "A"] <- NA
+	# the checks have names in the data sheet and accession numbers in the material list
+	d2$variety <- carobiner::replace_values(d2$variety, c("CIP381381.13", "CIP381381.20"), c("Tigoni", "Asante"))
+	d2$variety_code[d2$variety == "Shangi"] <- NA
+
+	# from the Word file. LB: late blight, BW: bacterial wilt
+	d3 <- data.frame(
+		variety = c("CIP398190.200", "CIP393079.4", "CIP392797.22", "CIP393371.157", "Tigoni", "Shangi", "Asante"),
+		variety_traits = c(
+			"table; heat tolerant; LB resistant; PVX susceptible; PVY extremely resistant; PLRV susceptible; BW susceptible",
+			"LB resistant; PVX resistant; PVY susceptible; PLRV resistant; BW susceptible",
+			"LB moderately resistant; PVX resistant; PVY extremely resistant; PLRV resistant; BW moderately susceptible",
+			"LB resistant; PVX resistant; PVY extremely resistant; PLRV susceptible; BW susceptible",
+			"check", "check", "check"
+		)
+	)
+
+	d <- merge(d1, d2, by="variety", all.x=TRUE)
+	d <- merge(d, d3, by="variety", all.x=TRUE)
+
+	d$treatment <- d$variety
 	d$crop <- "potato"
 	d$yield_part <- "tubers"
 	d$yield_isfresh <- TRUE
 	d$country <- "Kenya"
-	d$planting_date <- "2015-04"
-	d$harvest_date <- "2016-02"
-	d$trial_id <- "Kenya_NPT_2015_2016"
-	d$on_farm <- NA
+	d$planting_date <- "2015"
+	d$trial_id <- "Kenya_NPT_2015"
 	d$is_survey <- FALSE
 	d$geo_from_source <- FALSE
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	dlong <- data.frame(
+		record_id = rep(1:nrow(r1), 2),
+		disease = rep(c("potato late blight", "bacterial wilt"), each=nrow(r1)),
+		disease_severity = as.character(c(r1$BLT, r1$BWLT)),
+		severity_scale = "not stated"
+	)
+
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

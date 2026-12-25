@@ -2,25 +2,31 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# tuber_appearance_: visual tuber appearance score (1 = very poor to 9 = excellent, CIP scale).
-# tuber_uniformity_: visual tuber uniformity score (1 = very poor to 9 = excellent, CIP scale).
-# tuber_size_: visual tuber size score (1 = very small to 9 = very large, CIP scale).
-# senescence_score_: foliage senescence score (1 = very late/green to 9 = very early/senescent, CIP scale).
-# plant_vigor_: plant vigor score (1 = very weak to 9 = very vigorous, CIP scale).
-# plant_uniformity_: plant uniformity score (1 = very poor to 9 = very uniform, CIP scale).
-# flowering_score_: flowering degree score (0 = no buds to 7 = profuse, CIP scale).
-# flower_color_: predominant flower color (white, purple, blue).
-# growth_habit_: plant growth habit code (PGH, 1-3 scale; 0 recorded on 1 plot).
-# stolon_length_: stolon length score (1 = very short to 9 = very long, CIP scale).
-# plant_wilting_: visual plant wilting score under water deficit (1 = no wilting to 9 = severe wilting, CIP scale; in long table).
-# tuber_cracking_: percentage of tubers with cracking (%).
-# secondary_growth_: percentage of tubers with secondary growth (%).
-# tuber_sprouting_: percentage of tubers with sprouting at harvest (%).
-# tuber_knobbiness_: percentage of tubers with knobbiness/malformation (%).
-# tuber_glucose_: tuber glucose concentration (mg/dL; Majes 2018 glu_C and Majes 2022 DI mean of basal/center/apical measurements where numeric).
-# nematicide_used_: whether a nematicide was applied (logical).
-# nematicide_product_: nematicide active ingredient applied (cadusafos).
-# Unmatched vocabulary terms: insecticide_product ("thiocyclam", "lufenuron", "profenofos").
+# tuber_appearance: visual tuber appearance score (1 = very poor to 9 = excellent, CIP scale).
+# tuber_uniformity: visual tuber uniformity score (1 = very poor to 9 = excellent, CIP scale).
+# tuber_size_score: visual tuber size score (1 = very small to 9 = very large, CIP scale).
+# senescence_score: foliage senescence score (1 = very late/green to 9 = very early/senescent, CIP scale).
+# plant_vigor: plant vigor score (1 = very weak to 9 = very vigorous, CIP scale).
+# plant_uniformity: plant uniformity score (1 = very poor to 9 = very uniform, CIP scale).
+# flowering_score: flowering degree score (0 = no buds to 7 = profuse, CIP scale).
+# flower_color: predominant flower color (white, purple, blue).
+# growth_habit: plant growth habit code (PGH, 1-3 scale; 0 recorded on 1 plot).
+# stolon_length_score: stolon length score (1 = very short to 9 = very long, CIP scale).
+# plant_wilting: visual plant wilting score under water deficit (1 = no wilting to 9 = severe wilting, CIP scale; in long table).
+# tuber_cracking: percentage of tubers with cracking (%).
+# secondary_growth: percentage of tubers with secondary growth (%).
+# tuber_sprouting: percentage of tubers with sprouting at harvest (%).
+# tuber_knobbiness: percentage of tubers with knobbiness/malformation (%).
+# tuber_glucose: tuber glucose concentration (mg/dL; Majes 2018 glu_C and Majes 2022 DI mean of basal/center/apical measurements where numeric).
+# nematicide_used: whether a nematicide was applied (logical).
+# nematicide_product: nematicide active ingredient applied (cadusafos).
+
+## NEW VALUES
+# insecticide_product: lufenuron, profenofos
+
+## DUPLICATE
+# doi_10.21223_HZTMZI has a subset of these data (rejected).
+# 01_LTVR_Majes_2022_Cycle 7.xlsx is also in doi_10.21223_S3RGSI. It is processed here only.
 
 carob_script <- function(path) {
 
@@ -34,28 +40,27 @@ Evaluation of abiotic stress tolerance in advance potato clones of the lowland t
 "
 
 issues <- "
-	La Molina 2020 fertilization rates contradict between sheets: Fertilization All Exp specifies 180-100-160 kg/ha N-P2O5-K2O (200 kg DAP, 245.33 kg K, 141.82 + 250.91 kg AN across 9200 m2), whereas Crop_management RN/DI lists 260 kg DAP, 245.33 kg KCl, 181.42 kg AN at planting and 52.85 kg AN at hilling; N_fertilizer, P_fertilizer, and K_fertilizer are left NA for La Molina 2020.
-	Majes 2018 and Majes 2022 fertilizer sheets mislabel DAP (18-46-0) as \"Super Fosfato triple de calcio\" and use net plot areas excluding end-spacings (0.81 vs 1.08 m2 in 2018; 1.35 vs 1.62 m2 in 2022); nominal 180-180-160 kg/ha N-P2O5-K2O rates are recorded.
-	Majes 2022 Weather_data_NI anemometer reads 0.0 for all 4085 records (set to NA for wspd and wgst); Weather_data_DI soil sensors drop to -0.33 and -74.6 C (soil sensor columns not processed).
-	Majes 2022 Enmiendas_Compost-Majes sheet (80 plots, 5 varieties x 4 treatments T0-T3 x 2 irrigation regimes) lacks definitions for T0-T3 compost doses and is not processed.
-	Unstandardized pesticide active ingredients kept in product columns: thiocyclam (La Molina 2020), lufenuron and profenofos (Majes 2022).
-	Out-of-bounds values kept as recorded: plant_density = 0 and stem_density = 0 on plots with zero emergence/harvest, 13 Majes 2018 plots with yield_moisture > 90% (up to 92.5%), and 21 Majes 2018 plots with fwy_total > 100 t/ha (up to 130.4 t/ha).
+	La Molina 2020: two sheets have different N and P fertilizer rates (180-100-160 kg/ha N-P2O5-K2O in one); N and P are not given.
+	Majes 2018: 13 plots have a tuber moisture above 90%, and 21 plots a total fresh biomass above 100 t/ha.
+	Majes 2018 and 2022: fertilizer rates are the planned rates.
+	La Molina 2020: 50 plots with normal irrigation have zero tubers, but also a number of plants with tubers; yield kept as 0.
 "
 
 notes <- "
-	Missing: La Molina 2020: soil analysis, weather data, irrigation dates/counts (Cronograma sheets contain copy-pasted 2018 serial dates), and unambiguous NPK fertilizer rates.
-	Missing: Majes 2018: irrigation method, irrigation dates separated by NI vs DI, and pesticide records.
-	doi:10.21223/HZTMZI is a duplicate subset of this dataset; 01_LTVR_Majes_2022_Cycle 7.xlsx is also duplicated verbatim in doi:10.21223/S3RGSI and is processed only here.
-	Plot areas are computed as plants_per_plot x 0.3 m x 0.9 m (1.08 m2 for 4-plant plots in Majes 2018 and La Molina 2020; 1.62 m2 for 6-plant plots in Majes 2022), correcting the (n-1)*0.3*0.9 fencepost error in La Molina 2020 (0.81 m2) and Majes 2022 (1.35 m2) so yield matches TTYA when all plants are harvested.
-	Majes 2018 reads the Original sheet to retain both plant wilting evaluations (PW_EV1, PW_EV2) alongside CR_EV1..3, NDVI_EV1..2, and CC_EV1..2 in long (order 1-3; drone/CR dates 2019-01-23 and 2019-02-07 from Actividades_Exps); TAFW, TADW, TBFW, TBDW are g/plot (TBFW = TTWP*1000 + TAFW) and converted to kg/ha.
-	Majes 2022 reads Original RN and Original DI to retain Flower_color alongside all Fieldbook traits; chipping_color from Majes 2018 and Majes 2022 (DI and NI cold-storage 60d at 4C + 3d or 21d ambient) is stored in long to avoid duplicating the variable across wide and long tables.
-	La Molina 2020 has 163 NI plots and 1078 DI plots with NPT = 0 (no tuberized plants) and NA tuber weight (kept as NA).
-	Sub-hourly HOBO weather (Majes 2018 10-min; Majes 2022 NI & DI 30-min) is aggregated to hourly via aggregate_hourly(); wind/gust speeds in km/h (0.33/0.25 m/s * 3.6 steps) are converted to m/s, and Majes 2022 RAIN in inches (0.008 in = 0.2032 mm tips) is converted to mm.
-	Soil_analysis Potassium is in ppm (mislabeled % in Majes 2018/2022) and CICE in mEq/100g (mislabeled % in Majes 2018); values below detection limit (< 0.01) are left NA.
-	Not processed: Majes 2018: Fieldbook (subset of Original), Croquis_general, Field_Layout, Actividades_Exps (used only for dates), standard (unstated metric), per-plant/derived/intermediate columns (TNTPL, TTWPL, TTYNA, TTYA, ATW, FWAPS1, DWAPS1, APDMC, FWTS1..2, DWTS1..2, DM1..2, CR_AV, CR_SLP, NDVI_AV, NDVIsd_EV1..2, HI_FW, OBS).
-	Not processed: La Molina 2020: Croquis, Cronograma NI/DI (copy-pasted 2018 dates), LTVR_GS, Nueva Lista, Almacen, duplicate TNTP column, TNPL_Lab Calidad, TNTPL1, per-plant/derived columns.
-	Not processed: Majes 2022: Fieldbook NI/DI (subsets of Original RN/DI), Enmiendas_Compost-Majes (80-plot compost sub-trial with undefined T0-T3), Humedad del Suelo (field/rep-level gravimetric soil moisture across 18 NI/DI dates and 14 compost dates, not plot-level), Compost100_PS column in Soil_analysis, soluble soil ions (mEq/L), Cronogra NI-DI (used for irrigation dates), layout/seed-stock/selection sheets, and per-plant/derived/observation columns.
-	Not processed: Weather sheets: HOBO PAR (umol/m2/s with 1.2 dark baseline), WCONT1..2, TSOIL1..2 (depths undocumented; sensor removal/fault values).
+	There are three trials, each with normal and deficit irrigation: Majes 2018, La Molina 2020 and Santa Rita de Siguas (Majes) 2022.
+	Plot area is the number of plants x 0.3 x 0.9 m: 1.08 m2 in 2018 and 2020 and 1.62 m2 in 2022. The source uses (n - 1) plants for 2020 and 2022, and thus has higher yields.
+	La Molina 2020: 1,216 plots (1,078 with deficit irrigation) had plants but none with tubers. The source has no tuber weight for these; yield is set to 0.
+	Majes 2022: plot 2631 has 8 kg of discarded tubers, but no discarded tubers were counted; this weight is not included in the yield.
+	Majes 2018: sheet Original is used, as it has more variables than Fieldbook. The dates of the second and third evaluation are from sheet Actividades_Exps.
+	Majes 2018 and 2022: chipping color is in the long table, because there are several evaluations after storage.
+	Weather data are aggregated to one hour. Wind speed was converted from km/h and, for 2022, rain from inches. Wind speed of the station in the irrigated part (2022) is always zero, and is not used.
+	Soil values below the detection limit are missing.
+	MISSING: soil, weather and irrigation dates for La Molina 2020; irrigation method and pesticides for Majes 2018.
+
+	NOT PROCESSED
+	01_PTAbiotic stress112018_Majes_VHW_Cycle 7.xlsx: variable \"standard\" (not explained), standard deviation of the NDVI, dates of irrigation (not separated by treatment).
+	01_LTVR_LM_2020_VHW_Cycle 7.xlsx: Cronograma sheets (these have dates in 2018).
+	01_LTVR_Majes_2022_Cycle 7.xlsx: Enmiendas_Compost-Majes (80 plots with four treatments, T0-T3, that are not explained), Humedad del Suelo (soil moisture by replicate), and the soil temperature and soil moisture sensors in the weather sheets (wrong values).
 "
 
 	uri <- "doi:10.21223/PNCHJP"
@@ -68,12 +73,12 @@ notes <- "
 		project = "Advancing Achievements in Breeding for Early, Resilient and Nutritious Potato and Sweetpotato",
 		design = "alpha;row-column",
 		data_type = "experiment",
-		treatment_vars = "variety;irrigation_fulfullment",
-		response_vars = "yield;yield_marketable;yield_moisture;plant_density;stem_density;tuber_density;tuber_density_marketable;fwy_residue;dmy_residue;fwy_total;dmy_total;harvest_index;chipping_color;reflectance;NDVI;ground_cover",
+		treatment_vars = "variety;irrigation_fulfillment",
+		response_vars = "yield;yield_marketable;yield_moisture;plant_density;stem_density;tuber_density;tuber_density_marketable;fwy_residue;dmy_residue;fwy_total;dmy_total;harvest_index;chipping_color;reflectance;NDVI;ground_cover;plant_wilting;tuber_glucose",
 		carob_contributor = NA,
 		carob_date = "2026-12-10",
-		carob_LLM = "Gemini 3.1 Pro",
-		carob_completion = 85
+		carob_LLM = "Gemini 3.1 Pro; Claude Opus 5.6",
+		carob_completion = 90
 	)
 
 	chr <- function(x) {
@@ -174,7 +179,7 @@ notes <- "
 		variety_code = instn1,
 		variety_alt = chr(r1[["Breeder Code"]]),
 		irrigated = TRUE,
-		irrigation_fulfullment = ifelse(is_di1, "deficit", "full"),
+		irrigation_fulfillment = ifelse(is_di1, "deficit", "full"),
 		drought = is_di1,
 		stress = ifelse(is_di1, "drought", "none"),
 		plot_area = pa1,
@@ -191,10 +196,10 @@ notes <- "
 		fwy_total = num(r1$TBFW) * 10 / pa1,
 		dmy_total = num(r1$TBDW) * 10 / pa1,
 		harvest_index = num(r1$HI_DW) * 100,
-		tuber_glucose_ = num(r1$glu_C),
-		tuber_appearance_ = num(r1$Tuber_Apper),
-		tuber_uniformity_ = num(r1$Tub_Unif),
-		tuber_size_ = num(r1$Tub_Size)
+		tuber_glucose = num(r1$glu_C),
+		tuber_appearance = num(r1$Tuber_Apper),
+		tuber_uniformity = num(r1$Tub_Unif),
+		tuber_size_score = num(r1$Tub_Size)
 	)
 	d1$record_id <- seq_len(nrow(d1))
 
@@ -205,7 +210,7 @@ notes <- "
 		ifelse(pop1 == "Parental", "parental", "advanced clone"))
 	ped1 <- data.frame(
 		variety_code = chr(ml1$Accession_Number),
-		variety_name_ = chr(ml1$Accesion_Name),
+		variety_name = chr(ml1$Accesion_Name),
 		female_parent = p1_fem,
 		male_parent = p1_mal,
 		variety_pedigree = ifelse(!is.na(p1_fem) & !is.na(p1_mal), paste(p1_fem, p1_mal, sep=" x "), NA_character_),
@@ -215,8 +220,8 @@ notes <- "
 	)
 	ped1 <- ped1[!duplicated(ped1$variety_code), ]
 	d1 <- merge(d1, ped1, by="variety_code", all.x=TRUE, sort=FALSE)
-	d1$variety <- ifelse(!is.na(d1$variety_name_), d1$variety_name_, d1$variety_code)
-	d1$variety_name_ <- NULL
+	d1$variety <- ifelse(!is.na(d1$variety_name), d1$variety_name, d1$variety_code)
+	d1$variety_name <- NULL
 	d1$treatment <- paste0(d1$variety, "; ", ifelse(d1$drought, "deficit irrigation", "normal irrigation"))
 
 	# Soil analysis: Data1/Data2 = NI rep 1/2, Data3/Data4 = DI (water restricted) rep 1/2
@@ -256,7 +261,7 @@ notes <- "
 			reflectance = num(r1$CR_EV1),
 			NDVI = NA_real_,
 			ground_cover = NA_real_,
-			plant_wilting_ = NA_real_,
+			plant_wilting = NA_real_,
 			chipping_color = num(r1$Chip_Color)
 		),
 		data.frame(
@@ -267,7 +272,7 @@ notes <- "
 			reflectance = num(r1$CR_EV2),
 			NDVI = num(r1$NDVI_EV1),
 			ground_cover = num(r1$CC_EV1),
-			plant_wilting_ = num(r1$PW_EV1),
+			plant_wilting = num(r1$PW_EV1),
 			chipping_color = NA_real_
 		),
 		data.frame(
@@ -278,12 +283,12 @@ notes <- "
 			reflectance = num(r1$CR_EV3),
 			NDVI = num(r1$NDVI_EV2),
 			ground_cover = num(r1$CC_EV2),
-			plant_wilting_ = num(r1$PW_EV2),
+			plant_wilting = num(r1$PW_EV2),
 			chipping_color = NA_real_
 		)
 	)
 	dl1 <- do.call(rbind, dl1_list)
-	dl1 <- dl1[rowSums(!is.na(dl1[, c("reflectance", "NDVI", "ground_cover", "plant_wilting_", "chipping_color")])) > 0, ]
+	dl1 <- dl1[rowSums(!is.na(dl1[, c("reflectance", "NDVI", "ground_cover", "plant_wilting", "chipping_color")])) > 0, ]
 
 	# Majes 2018 10-min HOBO weather -> hourly; WINDS/GUSTS in km/h (0.33 m/s * 3.6 steps) -> m/s
 	dt1_ser <- num(w1_raw$DATE)
@@ -331,7 +336,7 @@ notes <- "
 			variety_alt = chr(r$Breeder_Code),
 			variety_type = vtype,
 			irrigated = TRUE,
-			irrigation_fulfullment = ifelse(is_di, "deficit", "full"),
+			irrigation_fulfillment = ifelse(is_di, "deficit", "full"),
 			drought = is_di,
 			stress = ifelse(is_di, "drought", "none"),
 			planting_date = ifelse(is_di, "2020-11-23", "2020-11-16"),
@@ -345,10 +350,10 @@ notes <- "
 			tuber_density = num(r[[tntp_col]]) * 10000 / pa2,
 			yield = num(r$TTWP) * 10000 / pa2,
 			yield_moisture = 100 - num(r$DM),
-			senescence_score_ = num(r$SE),
-			tuber_appearance_ = num(r$Tuber_Apper),
-			tuber_uniformity_ = num(r$Tub_Unif),
-			tuber_size_ = num(r$Tub_Size),
+			senescence_score = num(r$SE),
+			tuber_appearance = num(r$Tuber_Apper),
+			tuber_uniformity = num(r$Tub_Unif),
+			tuber_size_score = num(r$Tub_Size),
 			herbicide_used = TRUE,
 			herbicide_product = "metribuzin",
 			herbicide_times = 1L,
@@ -367,6 +372,11 @@ notes <- "
 	d2n <- build_lm20(r2n, FALSE, grep("^TNTP", names(r2n))[1])
 	d2d <- build_lm20(r2d, TRUE, "TNTP")
 	d2 <- rbind(d2n, d2d)
+	# plots with plants, but without any plant that had tubers (NPT = 0)
+	npt <- num(c(r2n$NPT, r2d$NPT))
+	i <- is.na(d2$yield) & (npt == 0) & (d2$plant_density > 0)
+	d2$yield[i] <- 0
+	d2$tuber_density[i] <- 0
 	d2$record_id <- seq_len(nrow(d2)) + max(d1$record_id)
 
 	p2_fem <- ifelse(is.na(chr(ml2$Female_AcceNumb)), chr(ml2$Female_codename), chr(ml2$Female_AcceNumb))
@@ -404,13 +414,11 @@ notes <- "
 	d2$longitude <- -76.948417
 	d2$elevation <- 244
 	d2$geo_from_source <- TRUE
-	# Fertilizer rates omitted (NA) because Fertilization All Exp and Crop_management disagree
+	# Fertilization All Exp and Crop_management disagree about N and P, but not about K
 	d2$fertilizer_used <- TRUE
 	d2$fertilizer_type <- "AN;DAP;KCl"
 	d2$foliar_fertilizer_used <- TRUE
-	d2$N_fertilizer <- NA_real_
-	d2$P_fertilizer <- NA_real_
-	d2$K_fertilizer <- NA_real_
+	d2$K_fertilizer <- round(160 / 1.2051, 2)
 
 	# ------------------------------------------------------------------
 	# 3. Majes 2022 (Arequipa, Santa Rita de Siguas; Row-Column; NI & DI)
@@ -447,7 +455,7 @@ notes <- "
 			variety_type = vtype,
 			irrigated = TRUE,
 			irrigation_method = "drip",
-			irrigation_fulfullment = ifelse(is_di, "deficit", "full"),
+			irrigation_fulfillment = ifelse(is_di, "deficit", "full"),
 			irrigation_number = as.integer(if (is_di) length(irr_di3) else length(irr_ni3)),
 			irrigation_dates = paste(if (is_di) irr_di3 else irr_ni3, collapse=";"),
 			drought = is_di,
@@ -463,20 +471,20 @@ notes <- "
 			yield = num(r$TTWTP) * 10000 / pa3,
 			yield_marketable = num(r$MTWP) * 10000 / pa3,
 			yield_moisture = 100 - num(r$AVDM),
-			growth_habit_ = num(r$PGH),
-			plant_uniformity_ = num(r$Plant_Unif),
-			plant_vigor_ = num(r$Plant_Vigor),
-			flowering_score_ = num(r$Flowering),
-			flower_color_ = tolower(chr(r$Flower_color)),
-			senescence_score_ = num(r$SE),
-			stolon_length_ = num(r[["Long Stolon"]]),
-			tuber_appearance_ = num(r$Tuber_Apper),
-			tuber_uniformity_ = num(r$Tub_Unif),
-			tuber_size_ = num(r$Tub_Size),
-			tuber_cracking_ = num(r$CK),
-			secondary_growth_ = num(r$SG),
-			tuber_sprouting_ = num(r$Sprout),
-			tuber_knobbiness_ = num(r$KN)
+			growth_habit = num(r$PGH),
+			plant_uniformity = num(r$Plant_Unif),
+			plant_vigor = num(r$Plant_Vigor),
+			flowering_score = num(r$Flowering),
+			flower_color = tolower(chr(r$Flower_color)),
+			senescence_score = num(r$SE),
+			stolon_length_score = num(r[["Long Stolon"]]),
+			tuber_appearance = num(r$Tuber_Apper),
+			tuber_uniformity = num(r$Tub_Unif),
+			tuber_size_score = num(r$Tub_Size),
+			tuber_cracking = num(r$CK),
+			secondary_growth = num(r$SG),
+			tuber_sprouting = num(r$Sprout),
+			tuber_knobbiness = num(r$KN)
 		)
 		if (is_di) {
 			gmat <- cbind(
@@ -485,15 +493,18 @@ notes <- "
 				num(r[["azucares Apical (mg/dL)"]])
 			)
 			has_g <- rowSums(!is.na(gmat)) > 0
-			out$tuber_glucose_ <- NA_real_
-			out$tuber_glucose_[has_g] <- rowMeans(gmat[has_g, , drop=FALSE], na.rm=TRUE)
+			out$tuber_glucose <- NA_real_
+			out$tuber_glucose[has_g] <- rowMeans(gmat[has_g, , drop=FALSE], na.rm=TRUE)
 		} else {
-			out$tuber_glucose_ <- NA_real_
+			out$tuber_glucose <- NA_real_
 		}
 		out
 	}
 	d3n <- build_m22(r3n, FALSE)
 	d3d <- build_m22(r3d, TRUE)
+	# 8 kg of discarded tubers, but the number of discarded tubers is 0
+	i <- chr(r3n$plot) == "2631"
+	d3n$yield[i] <- (num(r3n$MTWP[i]) + num(r3n$NoMTWP[i])) * 10000 / pa3
 	d3 <- rbind(d3n, d3d)
 	d3$record_id <- seq_len(nrow(d3)) + max(d2$record_id)
 
@@ -516,7 +527,7 @@ notes <- "
 	vname3[vname3 == "INIA 309;SERRANITA"] <- "Serranita"
 	ped3 <- data.frame(
 		variety_code = chr(ml3$Accession_Number),
-		variety_name_ = vname3,
+		variety_name = vname3,
 		female_parent = p3_fem,
 		male_parent = p3_mal,
 		variety_pedigree = ifelse(!is.na(p3_fem) & !is.na(p3_mal), paste(p3_fem, p3_mal, sep=" x "), NA_character_),
@@ -525,8 +536,8 @@ notes <- "
 	)
 	ped3 <- ped3[!duplicated(ped3$variety_code), ]
 	d3 <- merge(d3, ped3, by="variety_code", all.x=TRUE, sort=FALSE)
-	d3$variety <- ifelse(!is.na(d3$variety_name_), d3$variety_name_, d3$variety_code)
-	d3$variety_name_ <- NULL
+	d3$variety <- ifelse(!is.na(d3$variety_name), d3$variety_name, d3$variety_code)
+	d3$variety_name <- NULL
 	d3$treatment <- paste0(d3$variety, "; ", ifelse(d3$drought, "deficit irrigation", "normal irrigation"))
 
 	# Soil analysis: Date 1..4 correspond to Muestra R1..R4-LTVR (rep 1..4; Compost100_PS omitted)
@@ -567,8 +578,8 @@ notes <- "
 	d3$fungicide_product <- "benomyl;dimethomorph;fluopicolide;mancozeb;metalaxyl;propamocarb;tebuconazole"
 	d3$fungicide_times <- 7L
 	d3$fungicide_dates <- "2023-01-04;2023-01-10;2023-01-17;2023-01-23;2023-01-28;2023-02-04;2023-02-14"
-	d3$nematicide_used_ <- TRUE
-	d3$nematicide_product_ <- "cadusafos"
+	d3$nematicide_used <- TRUE
+	d3$nematicide_product <- "cadusafos"
 
 	# Majes 2022 30-min HOBO weather (NI & DI loggers) -> hourly
 	# RAIN is in inches (0.008 in tips = 0.2032 mm); wind/gust in km/h -> m/s; NI anemometer stuck at 0
@@ -605,6 +616,8 @@ notes <- "
 	d$yield_isfresh <- TRUE
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
+	d$variety_traits <- ifelse(d$variety_type == "check", "check", NA)
+	d$variety_type[d$variety_type == "check"] <- NA
 	d <- d[order(d$record_id), ]
 	rownames(d) <- NULL
 

@@ -2,12 +2,11 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# storage_: post-harvest state ("fresh" or "after_storage").
-# sample_code_: sample identifier linking to genotype table.
-# panelist_: trained panelist identifier.
-# session_: sensory evaluation session identifier.
-# attribute_: sensory attribute evaluated (sourness, bitterness, sweetness, potato flavour, savouriness, texture).
-# sensory_score_: unstructured 0-10 panelist score.
+# tuber_storage: whether the tubers were tested shortly after harvest ("fresh") or after storage ("stored").
+# variety_species: botanical species or subspecies of the variety.
+# panelist: identifier of a member of a (trained) sensory panel.
+# sensory_sourness, sensory_bitterness, sensory_sweetness, sensory_potato_flavor, sensory_tastiness, sensory_texture:
+#   panel scores of boiled tubers on an unstructured scale from 0 to 10.
 
 carob_script <- function(path) {
 
@@ -18,15 +17,17 @@ Dataset for: Sensory analysis of boiled potato samples from wild species, landra
 "
 
 issues <- "
-	Huancavelica coordinates (-12.787, -74.973) estimated..
-	No yield, fertilizer, irrigation, or exact planting/harvest dates (year 2015 only).
-	Genotype dry-matter replicates are genotype-level (2 columns) and not joined to panelist rows.
+	The abstract has savouriness as an attribute; the data have tastiness instead (sensory_tastiness).
+	Some scores are slightly above 10, the maximum of the scale.
 "
 
 notes <- "
-	Each row is one panelist score (0-10 scale) for one sensory attribute; variety and flesh_color are joined from genotypes table by sample code.
-	Not processed: Dataset Sensory Analysis - genotypes.xlsx: dry matter replicates, species/background, and group.
-	Not processed: N column in data table (undefined sequence/count).
+	Missing: yield, fertilizer, irrigation, on_farm, and exact planting and harvest dates.
+	Only the department is known, so the coordinates are those of the town of Huancavelica.
+	d has one record per variety and storage treatment (two for wild accessions); the panel scores are in long.
+	yield_moisture is from the dry matter content of fresh samples (mean of two), so not given for stored tubers.
+	The second dry matter value of CIP311420.014 (49.9%; the first is 20.6%) is considered an error and not used.
+	NOT PROCESSED: background (parentage) of the genotypes and the sample sequence number (N).
 "
 
 	uri <- "doi:10.21223/6OVZJC"
@@ -35,64 +36,83 @@ notes <- "
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
 		data_organization = "CIP",
-		publication = NA,
+		publication = "doi:10.1016/j.jfca.2022.104934",
 		project = NA,
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "variety;storage_",
-		response_vars = "sensory_score_",
+		treatment_vars = "variety;tuber_storage",
+		response_vars = "sensory_sourness;sensory_bitterness;sensory_sweetness;sensory_potato_flavor;sensory_tastiness;sensory_texture",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 100
 	)
 
 	f1 <- ff[basename(ff) == "Dataset Sensory Analysis - data.xlsx"]
 	f2 <- ff[basename(ff) == "Dataset Sensory Analysis - genotypes.xlsx"]
-	r <- carobiner::read.excel(f1, na=c("", "NA"))
-	r1 <- carobiner::read.excel(f2, na=c("", "NA"))
-	names(r) <- trimws(names(r))
-	names(r1) <- trimws(names(r1))
-	sample <- trimws(as.character(r$sample))
-	flesh <- trimws(as.character(r1[["Tuber flesh predominant color"]]))
-	flesh[!nzchar(flesh) | tolower(flesh) == "na"] <- NA_character_
+	r1 <- carobiner::read.excel(f1)
+	r2 <- carobiner::read.excel(f2, na=c("", "na"))
+
+	species <- c(SOLSTN="Solanum stenotomum", SOLGON="Solanum goniocalyx", SOLPHU="Solanum phureja",
+		"S. candolleanum"="Solanum candolleanum", "S. multiinterruptum"="Solanum multiinterruptum", "S. tacnaense"="Solanum tacnaense")
+	DM2 <- r2[["Post harvest Dry matter Rep II (%)"]]
+	DM2[r2$Genotype == "CIP311420.014"] <- NA
+
 	geno <- data.frame(
-		sample_code_ = trimws(as.character(r1[["Sample code"]])),
-		variety = trimws(as.character(r1$Genotype)),
-		flesh_color = flesh
+		sample = r2[["Sample code"]],
+		variety = r2$Genotype,
+		variety_species = species[r2[["Specie name"]]],
+		flesh_color = r2[["Tuber flesh predominant color"]],
+		yield_moisture = 100 - rowMeans(cbind(r2[["Post harvest Dry matter Rep I (%)"]], DM2), na.rm=TRUE)
 	)
-	geno <- geno[!is.na(geno$sample_code_) & !duplicated(geno$sample_code_), ]
-	storage <- trimws(as.character(r$post_harvest))
-	rp <- sub("^rep-", "", trimws(as.character(r$rep)))
-	rp[!grepl("^[0-9]+$", rp)] <- NA_character_
+
+	# only the wild accessions have replicates
+	r1$rep[r1$rep == "-"] <- "rep-1"
+
+	d <- unique(r1[, c("sample", "potato_type", "post_harvest", "rep")])
+	d$record_id <- 1:nrow(d)
+	key <- d
 
 	d <- data.frame(
-		trial_id = "Huancavelica_sensory_2015",
-		country = "Peru",
-		adm1 = "Huancavelica",
-		location = "Huancavelica",
-		# Huancavelica coordinates
-		latitude = -12.787,
-		longitude = -74.973,
-		geo_uncertainty = 5000,
-		planting_date = "2015",
-		crop = "potato",
-		variety_type = trimws(as.character(r$potato_type)),
-		storage_ = storage,
-		rep = as.integer(rp),
-		sample_code_ = sample,
-		panelist_ = trimws(as.character(r$panelist)),
-		session_ = trimws(as.character(r$session)),
-		attribute_ = trimws(as.character(r$attribute)),
-		sensory_score_ = as.numeric(trimws(as.character(r$data))),
-		on_farm = FALSE,
-		is_survey = FALSE,
-		geo_from_source = FALSE
+		record_id = d$record_id,
+		sample = d$sample,
+		variety_type = gsub("_", " ", d$potato_type),
+		tuber_storage = ifelse(d$post_harvest == "fresh", "fresh", "stored"),
+		rep = as.integer(gsub("rep-", "", d$rep))
 	)
-	d <- merge(d, geno, by="sample_code_", all.x=TRUE, sort=FALSE)
-	d$variety[is.na(d$variety)] <- d$sample_code_[is.na(d$variety)]
-	d$treatment <- paste(d$variety, d$storage_)
-	rownames(d) <- NULL
+	d <- merge(d, geno, by="sample")
+	d$sample <- NULL
+	d$yield_moisture[d$tuber_storage == "stored" | is.nan(d$yield_moisture)] <- NA
+	d$treatment <- paste(d$variety, d$tuber_storage)
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	d$country <- "Peru"
+	d$adm1 <- "Huancavelica"
+	d$location <- "Huancavelica"
+	d$latitude <- -12.787
+	d$longitude <- -74.973
+	d$geo_uncertainty <- 5000
+	d$geo_from_source <- FALSE
+	d$geo_source <- "LLM memory"
+	d$trial_id <- "Huancavelica_2015"
+	d$planting_date <- "2015"
+	d$crop <- "potato"
+	d$yield_part <- "tubers"
+	d$is_survey <- FALSE
+
+	# scores to one column per attribute
+	r1 <- merge(r1, key)
+	dlong <- reshape(r1[, c("record_id", "panelist", "attribute", "data")], direction="wide",
+		idvar=c("record_id", "panelist"), timevar="attribute")
+	dlong <- data.frame(
+		record_id = dlong$record_id,
+		panelist = dlong$panelist,
+		sensory_sourness = dlong$data.sourness,
+		sensory_bitterness = dlong$data.bitterness,
+		sensory_sweetness = dlong$data.sweetness,
+		sensory_potato_flavor = dlong$data.potato_flavour,
+		sensory_tastiness = dlong$data.tastiness,
+		sensory_texture = dlong$data.texture
+	)
+
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

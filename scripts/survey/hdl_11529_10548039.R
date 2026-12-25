@@ -22,8 +22,8 @@ issues <- "
 	household in the same order. The k-th list of crops of a household is used with its k-th plot. This is the order of the forms and not a key; 
 	for 1592 of the 1612 plots the plot number is the same as the position. Three households with a different number of plots in the two lists are not used for yield.
 	Before, the plot was looked up with the number of the household, so that field sizes and yields were from other plots (maize yields up to 741 t/ha).
-	The harvest is in local units. The weights of a debe, bunch, bale and bucket are estimates by crop. A debe (tin of 20 litres) of maize is 18.5 kg (18 to 19 kg in the literature; 20 kg was used before); 
-	the values for the other crops agree with their bulk density but no source with measured weights was found. No source was found for a bunch of bananas (15 kg; 44 records) or a bale (7 records).
+	Bunches, bales, buckets, crates, carts, canters, pickups, litres and debes of crops other than maize have no weight with a source; yield is NA.
+	A debe (tin of 20 litres) of maize is 18.5 kg (18 to 19 kg in Mkenda and Van Campenhout, 2011, IGC working paper).
 	A crop that uses 'less than a quarter' of a plot is given one eighth of the plot.
 	Yields above 15 t/ha for cereals, 5 t/ha for legumes and oilseeds and 60 t/ha for other crops were set to NA (3 values); such values come from very small plots or from wrong units.
 	bc_crop is the border crop. It was used as the previous crop; this was removed.
@@ -36,6 +36,9 @@ issues <- "
 
 notes <- "
 	One record for each crop on a plot in a season (long rains of 2015/2016 and short rains), for 607 households. Households without crops have one record.
+	Units, yields and yield_part are treated as in the 2017 wave (hdl:11529/10548038).
+	Harvests of zero and yields below 10 kg/ha were set to NA.
+	The harvest is air-dried (not oven-dried); yield_isfresh is TRUE.
 	If the harvest was not finished, the farmer gave the expected harvest; this is in expected_yield and not in yield.
 	hhid is the household code of the survey (as N01020101). It is the key to merge with the crop cuts in hdl:11529/10548235 (440 of its 453 farms are here; 
 	the coordinates are less than 400 m apart for 95 percent) and with the soil samples in hdl:11529/10548218 (581 of its 598 households are here).
@@ -130,31 +133,14 @@ notes <- "
 	x <- merge(x, plots, by=c("hh_index", "pos"))
 
 	## harvest in kg
-	unit_kg <- c(bag_100_kg=100, bag_90_kg=90, bag_50_kg=50, bag_25_kg=25, bag_10_kg=10, bag_5_kg=5,
-		tonne=1000, kg=1, litre=0.75, cart=200, canter=3000, pickup=1000, crate=20)
-	# estimates of the weight (kg) of local units, by crop. A debe is a tin of 20 litres; for maize it holds 18 to 19 kg
-	# (Mkenda and Van Campenhout, 2011, IGC working paper on transaction costs in Tanzania). The other crops follow their bulk density.
-	debe_kg <- c(maize=18.5, beans=16, cowpeas=16, pigeon_pea=16, sunflower=8, groundnut=6, sesame=11, sorghum=15, finger_millet=17, 
-		wheat=16, paddy=11, soyabeans=16, field_peas=16, green_gram=16, chick_peas=16, coffee=10, avocado=13, irish_potatoes=15, 
-		sweet_potatoes=14, tomatoes=12, chilies=6, fiwi=16, legume_other=16, other=12, pyrethrum=4)
-	bunch_kg <- c(banana=15, veg_other=3)
-	bale_kg <- c(sugar_cane=80, tobacco=80, beans=50, cassava=50, groundnut=50, veg_other=20)
-	bucket10_kg <- c(irish_potatoes=8, tomatoes=8, maize=7, avocado=8, pineapple=8, sunflower=6, beans=8, okra=3)
-	bucket5_kg <- c(irish_potatoes=4, tomatoes=4, beans=4, cowpeas=4, groundnut=4, field_peas=4, sunflower=3)
-
+	# units without a known weight are not included
+	unit_kg <- c(bag_100_kg=100, bag_90_kg=90, bag_50_kg=50, bag_25_kg=25, bag_10_kg=10, bag_5_kg=5, tonne=1000, kg=1)
 	kg <- unit_kg[x$unit]
-	i <- x$unit == "debe"
-	kg[i] <- ifelse(is.na(debe_kg[x$crop[i]]), 12, debe_kg[x$crop[i]])
-	i <- x$unit == "bunch"
-	kg[i] <- ifelse(is.na(bunch_kg[x$crop[i]]), 5, bunch_kg[x$crop[i]])
-	i <- x$unit == "bale"
-	kg[i] <- ifelse(is.na(bale_kg[x$crop[i]]), 50, bale_kg[x$crop[i]])
-	i <- x$unit == "bucket_10_litre"
-	kg[i] <- ifelse(is.na(bucket10_kg[x$crop[i]]), 7.5, bucket10_kg[x$crop[i]])
-	i <- x$unit == "bucket_5_litre"
-	kg[i] <- ifelse(is.na(bucket5_kg[x$crop[i]]), 3.75, bucket5_kg[x$crop[i]])
+	# a debe is a tin of 20 litres; for maize it holds 18 to 19 kg
+	# (Mkenda and Van Campenhout, 2011, IGC working paper on transaction costs in Tanzania)
+	kg[x$unit == "debe" & x$crop == "maize"] <- 18.5
 	# -99 is missing
-	x$quantity[x$quantity < 0] <- NA
+	x$quantity[x$quantity <= 0] <- NA
 	production <- x$quantity * kg
 
 	# part of the plot used by the crop; 'less than a quarter' is taken as one eighth
@@ -162,13 +148,11 @@ notes <- "
 	yield <- production / (x$field_size * share)
 	# values that are not possible
 	maxyield <- ifelse(x$group == "cereals", 15000, ifelse(x$group == "legumes_oilseeds", 5000, 60000))
-	yield[which(yield > maxyield)] <- NA
+	yield[which(yield < 10 | yield > maxyield)] <- NA
 	# the expected harvest was given if the harvest was not finished
 	x$yield <- ifelse(x$finished, yield, NA)
 	x$expected_yield <- ifelse(x$finished, NA, yield)
-	x$yield_part <- ifelse(x$group == "cereals", "grain", ifelse(x$group == "roots_tubers", "tubers", 
-						ifelse(x$group == "legumes_oilseeds", "seed", "fruit")))
-	x$yield_isfresh <- FALSE
+	x$yield_isfresh <- TRUE
 
 	crop_names <- c(amaranths="amaranth", beans="common bean", chick_peas="chickpea", chilies="chili pepper", cowpeas="cowpea",
 		field_peas="pea", finger_millet="finger millet", green_gram="mung bean", irish_potatoes="potato", onions="onion", paddy="rice",
@@ -177,6 +161,14 @@ notes <- "
 		fruit_other="fruit", veg_other="vegetable", other="unknown")
 	i <- x$crop %in% names(crop_names)
 	x$crop[i] <- crop_names[x$crop[i]]
+	x$yield_part <- ifelse(x$group == "cereals", "grain", ifelse(x$group == "legumes_oilseeds", "seed", ifelse(x$group == "roots_tubers", "tubers", "fruit")))
+	x$yield_part[x$crop %in% c("cassava", "sweetpotato", "carrot")] <- "roots"
+	x$yield_part[x$crop == "onion"] <- "bulbs"
+	x$yield_part[x$crop == "ginger"] <- "rhizome"
+	x$yield_part[x$crop %in% c("amaranth", "spinach", "cabbage", "tobacco", "sisal", "tea", "gesho", "vegetable")] <- "leaves"
+	x$yield_part[x$crop %in% c("sugarcane", "bamboo")] <- "stems"
+	x$yield_part[x$crop == "pyrethrum"] <- "flowers"
+	x$yield_part[x$crop %in% c("coffee", "cotton", "pigeon pea", "common bean")] <- "seed"
 	x <- x[, c("hh_index", "plot_id", "season", "crop", "intercropped", "yield_part", "yield", "expected_yield", "yield_isfresh", 
 			"field_size", "field_distance", "land_ownedby", "irrigated", "erosion_control")]
 

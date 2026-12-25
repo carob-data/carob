@@ -1,25 +1,22 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## NEW VALUES
+# data_organization: CARBAP (Centre Africain de Recherches sur Bananiers et Plantains, Cameroon)
+
 ## NEW VARIABLES
-# bunch_weight: bunch weight at harvest, kg/plant (BW).
-# flowering_height: pseudostem height at flowering, cm (Htf).
-# flowering_girth: pseudostem girth at 50 cm at flowering, cm (G50f).
-# flowering_leaves: living leaves at flowering (NLLf).
-# flowering_emitted_leaves: emitted leaves at flowering (NELf).
-# flowering_emitted_leaf_area: total emitted leaf area at flowering, m2 (TEFAf).
-# flowering_green_area: green area at flowering, m2 (GAf).
-# harvest_leaves: living leaves at harvest (NLLh).
-# harvest_green_area: green area at harvest, m2 (GAh).
-# hands: number of hands on the bunch (NHB).
-# fingers: number of fingers on the bunch (NFB).
-# plant_position: plant position within the elementary plot (Pos).
-# exp_plot: elementary plot number (Plot).
-# pseudostem_girth: girth at 50 cm on the 15-day series, cm (G50).
-# emitted_leaves: emitted leaves on that date (NEL).
-# living_leaves: living leaves on that date (NLL).
-# emitted_leaf_area: emitted leaf area, m2 (ELA).
-# green_leaf_area: green foliar area, m2 (GFA).
+# plant_id: identifier of the plant (mat); there are nine in each plot
+# plant_position: position of the plant in the plot (1-9)
+# hands: number of hands of the bunch
+# fingers: number of fingers of the bunch
+# shoot: the shoot that was measured, "mother plant" or "sucker" (in the long data)
+# pseudostem_girth: girth of the pseudostem at 50 cm above the soil, cm
+# emitted_leaves: number of leaves that were emitted since planting
+# living_leaves: number of living leaves
+# emitted_leaf_area: total area of all leaves that were emitted since planting, m2/plant
+# leaf_rank: rank of the leaf, in order of emission (1 is the oldest leaf)
+# leaf_length: length of the leaf blade, cm
+# leaf_width: width of the leaf blade, cm
 
 carob_script <- function(path) {
 
@@ -30,21 +27,24 @@ The 'Plantain-Optim' dataset contains growth, development and yield data of 405 
 "
 
 issues <- "
-	No plant density or plot area, so bunch weight kept as kg/plant (no yield kg/ha).
-	Fertilizer and irrigation not stated in captions; irrigated left NA.
-	Plantain harvest_date often >366 days after planting (write_files datespan warning).
-	Fingers per hand (NFH1-NFH13) and thermal-time columns not processed.
+	The paper has 29 July 2009 as planting date (used); the metadata of the dataset has 29 June 2009.
+	It is assumed that the P and K rates in the paper are for the elements, not for P2O5 and K2O.
+	The rates of K, Ca and Mg are above the terminag maximum. They are for a year; plantain gets much more than other crops.
 "
 
 notes <- "
-	CARBAP station, Njombé, Littoral, Cameroon. On-station Optim trial; planting 2009-06-29 (Dataverse collection start).
-	Nine varieties: five natural plantains and four hybrids (CRBP39, FHIA21, DD248, DC535).
-	Bunch weight is kg/plant; plant density not in files, so yield kg/ha is not computed.
-	Mother-plant growth every 15 days is the long table (height cm; girth cm at 50 cm; leaf area m2).
-	Group codes Frh/Fre/Fah/Hyb mapped to French / False Horn / hybrid in variety_traits.
-	Not processed: optim_mp-leaves-length.txt and optim_mp-leaves-width.txt (one column per leaf rank).
-	Not processed: optim_sucker-growth.txt (sucker height/girth/leaves every 15 days).
-	Not processed: NFH1-NFH13 (fingers per hand). FHP2, PHP2, F1FP, F1F2P, F2FP (thermal time / intervals).
+	There is one record for each plant (mat), with the first bunch only.
+	Yield is the bunch weight multiplied by the plant density (2 x 3 m; 1667 plants/ha).
+	Location, spacing, fertilizer, irrigation, and crop protection are from the paper.
+	The long data have the growth of the mother plant and of the sucker (every 15 days), the state at flowering and harvest, and leaf size.
+	The green leaf area per plant was multiplied with the plant density to get the LAI.
+	The green area at flowering is in a column without a name, because of an extra tab in the header of the file.
+	The sucker data have three records for most plants at 280 DAP, and very few at 308 and 322 DAP.
+	The second and third of these records were assigned to 308 and 322 DAP; plant growth is consistent with that.
+	Two typos in the sucker data were fixed (68;5 to 68.5 and 9* to 9).
+	MISSING: yield_moisture
+	NOT PROCESSED
+	Number of fingers per hand; intervals between inflorescence stages; intervals in degree-days.
 "
 
 	uri <- "doi:10.18167/DVN1/CBUVWU"
@@ -52,97 +52,193 @@ notes <- "
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=1,
-		data_organization = "CIRAD",
+		data_organization = "CIRAD;CARBAP",
 		publication = "doi:10.1016/j.dib.2018.01.065",
 		project = "Optim",
-		design = NA,
+		design = "completely randomized, five replicates",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "bunch_weight;flowering_days;harvest_days;plant_height",
+		response_vars = "yield;hands;fingers;flowering_days;harvest_days;plant_height;pseudostem_girth;emitted_leaves;living_leaves;emitted_leaf_area;LAI;leaf_length;leaf_width",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 75
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5.6",
+		carob_completion = 95
 	)
 
 	f1 <- ff[basename(ff) == "optim_mp-harvest.txt"]
 	f2 <- ff[basename(ff) == "optim_mp-flowering.txt"]
 	f3 <- ff[basename(ff) == "optim_mp-growth.txt"]
+	f4 <- ff[basename(ff) == "optim_sucker-growth.txt"]
+	f5 <- ff[basename(ff) == "optim_mp-leaves-length.txt"]
+	f6 <- ff[basename(ff) == "optim_mp-leaves-width.txt"]
 
-	r1 <- read.delim(f1, na.strings = "NA", check.names = FALSE)
-	# Flowering file is UTF-16; harvest and growth are not.
-	r2 <- read.delim(f2, fileEncoding = "UTF-16LE", na.strings = "NA", check.names = FALSE)
-	r3 <- read.delim(f3, na.strings = "NA", check.names = FALSE)
-	names(r1) <- trimws(names(r1))
-	names(r2) <- trimws(names(r2))
-	names(r3) <- trimws(names(r3))
+	nas <- c("NA", "#N/A", "")
+	r1 <- read.delim(f1, na.strings=nas)
+	# the header has an extra tab; the 16th column is GAf (green area at flowering)
+	r2 <- read.delim(f2, fileEncoding="UTF-16", na.strings=nas, strip.white=TRUE)[, 1:16]
+	names(r2)[16] <- "GAf"
+	r3 <- read.delim(f3, na.strings=nas)
+	r4 <- read.delim(f4, na.strings=nas)
+	r5 <- read.delim(f5, na.strings=nas, check.names=FALSE)
+	r6 <- read.delim(f6, na.strings=nas, check.names=FALSE)
 
-	# Codes follow the description: hybrids are CRBP39, DC535, DD248, FHIA21.
-	vname <- c(BA = "Batard", BE = "Big Ebanga", ES = "Essong", FC = "French clair",
-		MB = "Mbouroukou n°3", CR = "CRBP39", DC = "DC535", DD = "DD248", FH = "FHIA21")
-	# Plantain morphological subgroups in the file.
-	gtrait <- c(Frh = "French", Fre = "French", Fah = "False Horn", Hyb = "hybrid")
+	# paper: 2 x 3 m
+	dens <- 10000 / 6
 
-	i2 <- match(r1$Plant, r2$Plant)
-
-	d <- data.frame(
-		trial_id = "CARBAP_2009",
-		plot_id = as.character(r1$Plant),
-		exp_plot = as.integer(r1$Plot),
-		plant_position = as.integer(r1$Pos),
-		variety = unname(vname[r1$Var]),
-		variety_type = ifelse(r1$Type == "Nat", "natural", "hybrid"),
-		variety_traits = unname(gtrait[r1$Group]),
-		treatment = unname(vname[r1$Var]),
-		# Dataverse dateOfCollectionStart
-		planting_date = "2009-06-29",
-		flowering_days = as.numeric(r2$PFP[i2]),
-		flowering_height = as.numeric(r2$Htf[i2]),
-		flowering_girth = as.numeric(r2$G50f[i2]),
-		flowering_leaves = as.numeric(r2$NLLf[i2]),
-		flowering_emitted_leaves = as.numeric(r2$NELf[i2]),
-		flowering_emitted_leaf_area = as.numeric(r2$TEFAf[i2]),
-		flowering_green_area = as.numeric(r2$GAf[i2]),
-		harvest_days = as.numeric(r1$PHP1),
-		harvest_leaves = as.numeric(r1$NLLh),
-		harvest_green_area = as.numeric(r1$GAh),
-		bunch_weight = as.numeric(r1$BW),
-		hands = as.numeric(r1$NHB),
-		fingers = as.numeric(r1$NFB),
-		country = "Cameroon",
-		adm1 = "Littoral",
-		location = carobiner::fix_name("Njombé", "title"),
-		# CARBAP station, Njombé
-		latitude = 4.583,
-		longitude = 9.650,
-		geo_from_source = FALSE,
-		geo_uncertainty = 1000,
-		geo_source = "Google Maps (CARBAP Njombé)",
-		crop = "plantain",
-		yield_part = "fruit",
-		on_farm = FALSE,
-		is_survey = FALSE
+	d1 <- data.frame(
+		record_id = 1:nrow(r1),
+		plant_id = as.character(r1$Plant),
+		plot_id = as.character(r1$Plot),
+		plant_position = r1$Pos,
+		code = r1$Var,
+		harvest_days = r1$PHP1,
+		# kg/plant to kg/ha
+		yield = r1$BW * dens,
+		hands = r1$NHB,
+		fingers = r1$NFB
 	)
+
+	d2 <- data.frame(
+		plant_id = as.character(r2$Plant),
+		flowering_days = r2$PFP
+	)
+	d <- merge(d1, d2, by="plant_id", all.x=TRUE)
+
+	# names from the abstract; types and groups from Table 1 in the paper
+	vars <- data.frame(
+		code = c("BA", "BE", "ES", "FC", "MB", "CR", "DC", "DD", "FH"),
+		variety = c("Batard", "Big Ebanga", "Essong", "French clair", "Mbouroukou n°3", "CRBP39", "DC535", "DD248", "FHIA21"),
+		variety_type = c(rep("natural plantain (AAB)", 5), rep("plantain-like hybrid (AAAB)", 4)),
+		variety_traits = c("French Horn", "False Horn", "French", "French", "False Horn", NA, NA, NA, NA)
+	)
+	d <- merge(d, vars, by="code", all.x=TRUE)
+	d$variety_code <- d$code
+	d$code <- NULL
+	d$treatment <- d$variety
+
+	# replicates: plots by variety
+	p <- unique(d[, c("variety", "plot_id")])
+	p <- p[order(p$variety, p$plot_id), ]
+	p$rep <- as.integer(stats::ave(1:nrow(p), p$variety, FUN=seq_along))
+	d <- merge(d, p, by=c("variety", "plot_id"), all.x=TRUE)
+
+	d$trial_id <- "CARBAP_Optim"
+	d$crop <- "plantain"
+	d$yield_part <- "fruit"
+	d$yield_isfresh <- TRUE
+	d$planting_date <- "2009-07-29"
 	d$harvest_date <- as.character(as.Date(d$planting_date) + d$harvest_days)
 
-	# Growth file uses the Excel token #N/A.
-	num <- function(x) {
-		x <- trimws(as.character(x))
-		x[x %in% c("", "NA", "#N/A")] <- NA_character_
-		as.numeric(x)
-	}
-	dlong <- data.frame(
-		trial_id = "CARBAP_2009",
-		plot_id = as.character(r3$Plant),
-		DAP = as.integer(num(r3$DAP)),
-		plant_height = num(r3$Ht),
-		pseudostem_girth = num(r3$G50),
-		emitted_leaves = num(r3$NEL),
-		living_leaves = num(r3$NLL),
-		emitted_leaf_area = num(r3$ELA),
-		green_leaf_area = num(r3$GFA)
+	d$row_spacing <- 300
+	d$plant_spacing <- 200
+	d$plant_density <- dens
+	# nine plants of 6 m2
+	d$plot_area <- 54
+
+	# paper: g/plant per year (270 N, 140 P, 900 K, 400 Ca, 300 Mg, and 100 S), twice a month
+	d$N_fertilizer <- 270 * dens / 1000
+	d$P_fertilizer <- 140 * dens / 1000
+	d$K_fertilizer <- 900 * dens / 1000
+	d$Ca_fertilizer <- 400 * dens / 1000
+	d$Mg_fertilizer <- 300 * dens / 1000
+	d$S_fertilizer <- 100 * dens / 1000
+
+	# paper: every two days in the dry season
+	d$irrigated <- TRUE
+	d$irrigation_interval <- 2
+	d$weeding_done <- TRUE
+	d$weeding_method <- "manual;herbicide"
+	d$herbicide_used <- TRUE
+	d$insecticide_used <- TRUE
+	d$fungicide_used <- TRUE
+	d$fungicide_interval <- 7L
+
+	d$country <- "Cameroon"
+	d$adm1 <- "Littoral"
+	d$adm2 <- "Moungo"
+	d$location <- "Njombé"
+	# paper: 4 34' N, 9 38' E, 79 m
+	d$latitude <- 4.5667
+	d$longitude <- 9.6333
+	d$elevation <- 79
+	d$geo_from_source <- TRUE
+	d$geo_uncertainty <- 2000
+
+	d$on_farm <- FALSE
+	d$is_survey <- FALSE
+
+
+	# growth of the mother plants
+	d3 <- data.frame(
+		plant_id = as.character(r3$Plant),
+		shoot = "mother plant",
+		DAP = r3$DAP,
+		plant_height = r3$Ht,
+		pseudostem_girth = r3$G50,
+		emitted_leaves = r3$NEL,
+		living_leaves = r3$NLL,
+		emitted_leaf_area = r3$ELA,
+		# m2/plant to m2/m2
+		LAI = r3$GFA * dens / 10000
 	)
-	dlong <- dlong[!is.na(dlong$DAP), ]
+
+	d4 <- data.frame(
+		plant_id = as.character(r4$Plant),
+		shoot = "sucker",
+		DAP = r4$DAP,
+		plant_height = as.numeric(r4$Hts),
+		pseudostem_girth = as.numeric(sub(";", ".", r4$G50s, fixed=TRUE)),
+		emitted_leaves = r4$NELs,
+		living_leaves = as.numeric(sub("*", "", r4$NLLs, fixed=TRUE))
+	)
+	# extra records for 280 DAP belong to the later dates that are missing for that plant
+	days <- c(294L, 308L, 322L)
+	for (p in unique(d4$plant_id)) {
+		i <- which(d4$plant_id == p & d4$DAP == 280)[-1]
+		d4$DAP[i] <- setdiff(days, d4$DAP[d4$plant_id == p])
+	}
+
+	d5 <- data.frame(
+		plant_id = as.character(r2$Plant),
+		shoot = "mother plant",
+		growth_stage = "flowering",
+		DAP = r2$PFP,
+		plant_height = r2$Htf,
+		pseudostem_girth = r2$G50f,
+		emitted_leaves = r2$NELf,
+		living_leaves = r2$NLLf,
+		emitted_leaf_area = r2$TEFAf,
+		LAI = r2$GAf * dens / 10000
+	)
+
+	d6 <- data.frame(
+		plant_id = as.character(r1$Plant),
+		shoot = "mother plant",
+		growth_stage = "harvest",
+		DAP = r1$PHP1,
+		living_leaves = r1$NLLh,
+		LAI = r1$GAh * dens / 10000
+	)
+
+	# leaf size; both files have one row for each plant and one column for each leaf
+	d7 <- data.frame(
+		plant_id = as.character(rep(r5[[1]], ncol(r5)-1)),
+		shoot = "mother plant",
+		leaf_rank = rep(1:(ncol(r5)-1), each=nrow(r5)),
+		leaf_length = unlist(r5[,-1], use.names=FALSE)
+	)
+	d8 <- data.frame(
+		plant_id = as.character(rep(r6[[1]], ncol(r6)-1)),
+		leaf_rank = rep(1:(ncol(r6)-1), each=nrow(r6)),
+		leaf_width = unlist(r6[,-1], use.names=FALSE)
+	)
+	d7 <- merge(d7, d8, by=c("plant_id", "leaf_rank"), all=TRUE)
+
+	dlong <- carobiner::bindr(d3, d4, d5, d6, d7)
+	v <- c("plant_height", "pseudostem_girth", "emitted_leaves", "living_leaves", "emitted_leaf_area", "LAI", "leaf_length", "leaf_width")
+	dlong <- dlong[rowSums(!is.na(dlong[, v])) > 0, ]
+	dlong <- merge(dlong, d[, c("plant_id", "record_id")], by="plant_id", all.x=TRUE)
+	dlong$plant_id <- NULL
 
 	carobiner::write_files(path, meta, d, long = dlong, issues = issues, notes = notes)
 }

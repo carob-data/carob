@@ -2,10 +2,8 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# check_role_: control class on the check block.
-# reaction_: leaf miner fly resistance reaction class as recorded.
-# pressure_: pest infestation pressure ("intermediate" or "high").
-# exposure_: exposure season number (1 or 2).
+# pest_pressure: level of adult leaf miner fly infestation of the trial ("intermediate" or "high")
+# pest_exposure: exposure number (1 = first exposure, 2 = second exposure; one season each)
 
 carob_script <- function(path) {
 
@@ -16,15 +14,20 @@ Adult females of L. huidobrensis use their ovipositor to make holes on the top a
 "
 
 issues <- "
-	Dataverse names Cañete and Ica without linking sets to sites, so no coordinates are assigned.
-	No yield, fertilizer, irrigation, planting date, or harvest date.
+	Dataverse names Cañete and Ica without linking them to sets or rows, so no coordinates are assigned.
 "
 
 notes <- "
-	Long table stores accumulative % foliage damage (pest_severity) across 2 pressures x 2 exposures x 3 evaluations (order = 1..12).
-	Control block at bottom puts control class in col 2 and CIP number in col 3; 4 unnamed Set 1-2 control rows are omitted.
-	Not processed: Primary Trait in Leaf Miner Fly.xls.
-	Not processed: Data_Dictionary.xls: codebook.
+	Accumulated percentage of foliage damage is in long as pest_severity (severity_scale 0-100).
+	Each clone was read three times (order) in up to four trials (pest_pressure x pest_exposure).
+	The control block names no cultivar; the control class is in variety_traits.
+	The four Set 1-2 checks have no CIP number, so their class is also used for variety.
+	MISSING
+	No yield, yield_part, fertilizer, irrigation, planting or harvest dates, and no coordinates.
+	NOT PROCESSED
+	High pressure 2nd Exposure (columns 13-15): empty for every clone and every check.
+	Reaction type (column 16), the overall resistance class of the clone (extreme resistance to highly susceptible); the foliage damage readings it summarizes are in long.
+	Data_Dictionary.xls: codebook; its scales are used above.
 "
 
 	uri <- "doi:10.21223/P3/E6A7NG"
@@ -38,99 +41,73 @@ notes <- "
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "pest_severity;reaction_",
+		response_vars = "pest_severity",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5",
+		carob_completion = 95
 	)
 
 	f <- ff[basename(ff) == "Leaf Miner Fly.xls"]
-	r <- carobiner::read.excel(f, col_names=FALSE, col_types="text", .name_repair="minimal")
-	clean <- function(x) {
-		x <- gsub("\u00a0", " ", as.character(x), fixed=TRUE)
-		x <- trimws(x)
-		x[!nzchar(x) | x == "NA"] <- NA_character_
-		x
-	}
-	num <- function(x) {
-		x <- clean(x)
-		x[x %in% c("Pend", "-", ".")] <- NA_character_
-		as.numeric(x)
-	}
+	## one sheet with a three-row header (group label, exposure, evaluation number).
+	## The control block at the bottom has its own three-row header and, unlike the other
+	## workbooks of this series, the same column layout: column 2 holds the control class
+	## (the header calls it "Clone"), column 3 the CIP number, and the damage stays in 4-15.
+	r <- carobiner::read.excel(f, col_names=FALSE, col_types="text", na=c("", "-", "Pend"))
 
-	main_i <- which(grepl("^CIP", clean(r[[2]])))
-	m <- r[main_i, ]
-	set_m <- clean(m[[1]])
-	clone_m <- clean(m[[2]])
-	d1 <- data.frame(
-		trial_id = paste0("LMF_set", set_m),
+	## 205 advanced clones, then 9 checks below the second header
+	main <- r[grepl("^CIP", trimws(r[[2]])), ]
+	ctrl <- r[(max(which(trimws(r[[2]]) == "Clone")) + 3L):nrow(r), ]
+	stopifnot(nrow(main) == 205, nrow(ctrl) == 9, !any(is.na(ctrl[[1]])))
+
+	b <- rbind(main, ctrl)
+	set <- trimws(b[[1]])
+	## the checks of Sets 1-2 are named by their class only; the others by their CIP number
+	class <- c(rep(NA_character_, nrow(main)), tolower(trimws(ctrl[[2]])))
+	code <- c(trimws(main[[2]]), trimws(ctrl[[3]]))
+	variety <- ifelse(is.na(code), class, code)
+
+	d <- data.frame(
+		trial_id = paste0("LMF_set", set),
 		country = "Peru",
 		crop = "potato",
-		variety = clone_m,
-		variety_code = clone_m,
-		treatment = clone_m,
-		check_role_ = NA_character_,
-		reaction_ = clean(m[[16]]),
-		plot_id = paste(set_m, clone_m, sep = "-"),
+		variety = variety,
+		variety_code = code,
+		variety_population = c(trimws(main[[3]]), rep(NA_character_, nrow(ctrl))),
+		variety_traits = class,
+		treatment = variety,
+		plot_id = paste(set, variety, sep="-"),
 		stress = "pests",
 		on_farm = FALSE,
 		is_survey = FALSE,
 		geo_from_source = FALSE
 	)
-
-	hdr <- which(clean(r[[2]]) == "Clone" & seq_len(nrow(r)) > max(main_i))[1]
-	ctrl <- r[(hdr + 3L):nrow(r), ]
-	code_c <- clean(ctrl[[3]])
-	keep_c <- !is.na(code_c)
-	ctrl <- ctrl[keep_c, ]
-	set_c <- clean(ctrl[[1]])
-	code_c <- code_c[keep_c]
-	d2 <- data.frame(
-		trial_id = paste0("LMF_set", set_c),
-		country = "Peru",
-		crop = "potato",
-		variety = code_c,
-		variety_code = code_c,
-		treatment = code_c,
-		check_role_ = clean(ctrl[[2]]),
-		reaction_ = clean(ctrl[[16]]),
-		plot_id = paste(set_c, code_c, sep = "-"),
-		stress = "pests",
-		on_farm = FALSE,
-		is_survey = FALSE,
-		geo_from_source = FALSE
-	)
-
-	d <- rbind(d1, d2)
 	d$record_id <- seq_len(nrow(d))
-	r_all <- rbind(m, ctrl)
+	stopifnot(!anyDuplicated(d$plot_id))
 
-	# Columns 4-15: intermediate exposure 1 & 2, then high exposure 1 & 2, three evaluations each.
-	blocks <- data.frame(
-		start = c(4, 7, 10, 13),
-		pressure = c("intermediate", "intermediate", "high", "high"),
-		exposure = c(1L, 2L, 1L, 2L)
+	## columns 4-15 are the accumulated % foliage damage of three evaluations, for the
+	## 1st and 2nd exposure under intermediate pressure and then under high pressure
+	k <- data.frame(
+		column = 4:15,
+		pest_pressure = rep(c("intermediate", "high"), each=6),
+		pest_exposure = rep(c(1L, 2L), each=3, times=2),
+		order = rep(1:3, 4)
 	)
-	parts <- list()
-	for (b in seq_len(nrow(blocks))) {
-		for (ev in 1:3) {
-			val <- num(r_all[[blocks$start[b] + ev - 1]])
-			keep <- !is.na(val)
-			if (!any(keep)) next
-			parts[[length(parts) + 1]] <- data.frame(
-				record_id = d$record_id[keep],
-				order = (b - 1L) * 3L + ev,
-				pressure_ = blocks$pressure[b],
-				exposure_ = blocks$exposure[b],
-				pest_species = "Liriomyza huidobrensis",
-				pest_severity = as.character(round(val[keep], 2))
-			)
-		}
-	}
-	dlong <- do.call(rbind, parts)
+	dlong <- do.call(rbind, lapply(seq_len(nrow(k)), function(i)
+		data.frame(
+			record_id = d$record_id,
+			order = k$order[i],
+			pest_pressure = k$pest_pressure[i],
+			pest_exposure = k$pest_exposure[i],
+			pest_species = "Liriomyza huidobrensis",
+			pest_severity = as.character(as.numeric(b[[k$column[i]]])),
+			severity_scale = "0-100"
+		)
+	))
+	dlong <- dlong[!is.na(dlong$pest_severity), ]
 	rownames(d) <- NULL
 	rownames(dlong) <- NULL
+	stopifnot(!anyDuplicated(dlong[, c("record_id", "pest_pressure", "pest_exposure", "order")]))
 
-	carobiner::write_files(path, meta, d, long = dlong, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

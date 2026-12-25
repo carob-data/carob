@@ -2,36 +2,42 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# education_, farmer_gender: as recorded.
-# lb_code_ and the other pest and spray-timing codes: numeric codes from the questionnaire.
-# pot_yield_bags_, lb_yield_bags_, dif_yield_bags_: 70 kg bags.
-# other_cultivars_, susceptible_cultivars_, resistant_cultivars_: names given by the farmer.
-# fungicide_humid_, fungicide_early_: commercial names, in the order given.
-# spray_interval_humid_days_, spray_interval_early_days_: days between sprays.
-# dose_humid_1_ to dose_humid_5_ and dose_early_1_ to dose_early_4_: tablespoons per 20 L.
-# n_fungicides_humid_, n_fungicides_early_, n_sprays_humid_, n_sprays_early_: counts as recorded.
+# yield_loss: potato yield that is lost by late blight if no fungicides are used, as estimated by the farmer (% of the yield without late blight).
+# fungicide_start: when the farmer starts to spray against late blight; separated by ";" if more than one was mentioned.
+# fungicide_times_range: number of fungicide applications in the growing season, as a class (1-5, 6-10, 11-15, 16-20 or >20).
+
+## NEW VALUES
+# fungicide_product: propineb, benalaxyl
+# insecticide_product: methamidophos
+# season: early (potatoes planted early, that is before the main rainy season)
 
 carob_script <- function(path) {
 
 "
-Dataset for: Dataset for: Farmers' perception on late blight in Peruvian highlands - Paucartambo (Pasco, Peru)
+Farmers' perception on late blight in Peruvian highlands - Paucartambo (Pasco, Peru)
 
 A questionnaire with 25 questions, many with multiple answers, was used in the village of Paucartambo (Pasco) in the Central Peruvian highlands to learn more about the perceptions of farmers regarding potato production with particular emphasis on management practices for the disease late blight (LB), caused by the oomycete, Phytophthora infestans.
 "
 
 issues <- "
-	The dictionary formula for Difyield does not match its description. The column is kept as recorded.
-	Pest and spray-timing columns are the numeric codes in the file.
-	Some GPS cells are empty.
-	write_files: missing carob_contributor. unknown variables are the questionnaire columns in NEW VARIABLES (farmer_age_, education_, cause_rain_, fungicide_humid_, and the code, cultivar, dose, and bag-count columns). NA detected: latitude, longitude.
+	Yield is in bags of 70 kg; the paper says per ha, but that gives an impossible median of 1750 kg/ha.
+	The area unit of the bags must be checked with the authors before yield can be computed.
+	Auquimarca and Huallamayo have the same longitude; one of these may be a copy error (53 records).
 "
 
 notes <- "
-	Farmer survey in Paucartambo, Pasco, Peru. Coordinates in the file are degrees, minutes and seconds (S and W) and were converted to decimal degrees.
-	Potyield and Lbyield are counts of 70 kg bags, not kg/ha. Plot area is not in the file, so they were not converted.
-	Code_Name values are Farmer001-style codes.
-	Not processed: None of the questionnaire columns were dropped. Farmer names are not a separate column in this file.
-	Not processed: 02_DataDictionary_Paucartambo.xlsx: documentation or a codebook, not an observation table.
+	One record per household; variety has all varieties, the one with the largest area first.
+	long has the fungicide use in the wet and in the early season; the key is hhid.
+	Interviews were from November 2016 to June 2017 (paper); the date of each interview is not given.
+	disease, pest_species and stress are what the farmer mentioned as the main constraints of the crop.
+	Trade names were translated to active ingredients with the register of SENASA (Peru).
+	Products of unknown composition are 'unknown'; insecticides that were mentioned as fungicide are in insecticide_product.
+	San Francisco (one household) has no coordinates; the centroid of the district is used.
+	MISSING: planting and harvest dates, areas, plant density and fertilizer are not in the data.
+	NOT PROCESSED
+	Potyield and Lbyield (70 kg bags): the area unit is not clear; yield_loss is computed from these.
+	Doses (tablespoons per 20 L): the volume sprayed per ha is not given.
+	Perceived causes of late blight, sources of advice, and varieties perceived as susceptible or resistant.
 "
 
 	uri <- "doi:10.21223/6YLYT9"
@@ -40,137 +46,116 @@ notes <- "
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
 		data_organization = "CIP",
-		publication = NA,
+		publication = "doi:10.3389/fsufs.2022.873490",
 		project = NA,
 		design = NA,
 		data_type = "survey",
 		treatment_vars = "none",
-		response_vars = "none",
+		response_vars = "yield_loss",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 80
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5.6",
+		carob_completion = 70
 	)
 
 	f <- ff[basename(ff) == "01_data_survey_Paucartambo.xlsx"]
-	r <- carobiner::read.excel(f, sheet="Database")
-
-	num <- function(x) {
-		x <- trimws(as.character(x))
-		ok <- grepl("^-?[0-9.]+$", x)
-		x[!ok] <- NA_character_
-		as.numeric(x)
-	}
-	# Sexagesimal text such as S10°46'03.1" . Several prime characters occur in the file.
-	dms <- function(x) {
-		x <- gsub("[\u2019\u02B9\u2032\u00B4`]", "'", as.character(x), perl=TRUE)
-		x <- gsub("[\u201c\u201d\u2033\"]", "", x)
-		x <- gsub("[[:space:]]+", "", x)
-		x <- gsub(",", ".", x)
-		x <- sub("'+$", "", x)
-		m <- regexec("^([NSEW])([0-9]+).([0-9]+)'([0-9.]+)$", x, perl=TRUE)
-		g <- regmatches(x, m)
-		out <- rep(NA_real_, length(x))
-		ok <- lengths(g) == 5L
-		if (!any(ok)) return(out)
-		hemi <- vapply(g[ok], function(z) z[2], "")
-		dec <- as.numeric(vapply(g[ok], function(z) z[3], "")) +
-			as.numeric(vapply(g[ok], function(z) z[4], "")) / 60 +
-			as.numeric(vapply(g[ok], function(z) z[5], "")) / 3600
-		dec[hemi %in% c("S", "W")] <- -dec[hemi %in% c("S", "W")]
-		out[ok] <- dec
-		out
-	}
-	paste_cols <- function(cols) {
-		m <- as.data.frame(lapply(cols, function(z) trimws(as.character(z))))
-		apply(m, 1, function(z) {
-			z <- z[nzchar(z) & !is.na(z) & z != "NA"]
-			if (!length(z)) NA_character_ else paste(z, collapse="; ")
-		})
-	}
+	r <- carobiner::read.excel(f, sheet="Database", col_types="text")
 
 	d <- data.frame(
-		hhid = trimws(as.character(r$Code_Name)),
-		age = num(r$Age),
-		education = trimws(as.character(r[["Education level"]])),
-		farmer_gender = trimws(as.character(r$Gender)),
-		location = tools::toTitleCase(tolower(trimws(as.character(r$Place)))),
-		latitude = dms(r$Latitude),
-		longitude = dms(r$Longitude),
-		elevation = num(r$Altitude),
-		lb_code_ = num(r$LB),
-		apw_code_ = num(r$APW),
-		black_scurf_code_ = num(r$BS),
-		early_blight_code_ = num(r$EB),
-		frost_code_ = num(r$F),
-		ptm_code_ = num(r$PTM),
-		pfb_code_ = num(r$PFB),
-		tuber_rot_code_ = num(r$TR),
-		leafminer_code_ = num(r$PLM),
-		cutworm_code_ = num(r$CW),
-		other_pest_code_ = num(r$Othr1),
-		cause_sun_ = num(r$Sun),
-		cause_rain_ = num(r$Rai),
-		cause_mist_ = num(r$Mi),
-		cause_mixed_ = num(r$SRM),
-		cause_insects_ = num(r$Insc),
-		cause_fungi_ = num(r$Fun),
-		cause_other_ = num(r$Othr2),
-		spray_planting_ = num(r$PD),
-		spray_emergence_ = num(r$Eme),
-		spray_20_30d_ = num(r[["30d"]]),
-		spray_rainy_ = num(r$Rainy),
-		spray_rain_sun_ = num(r[["Rain/sun"]]),
-		spray_spots_ = num(r$Nspot),
-		spray_neighbour_ = num(r$NeighLB),
-		spray_other_ = num(r$Others3),
-		advice_seller_ = num(r$AgSell),
-		advice_agronomist_ = num(r$Agron),
-		advice_neighbour_ = num(r$Neigh),
-		advice_experience_ = num(r$Ownexp),
-		advice_course_ = num(r$Course),
-		advice_media_ = num(r$RTV),
-		advice_other_ = num(r$Others4),
-		variety = trimws(as.character(r$Cv1)),
-		other_cultivars_ = paste_cols(r[, c("Cv2", "Cv3", "Cv4", "Cv5", "Cv6", "CV7")]),
-		n_cultivars_ = num(r$TotCv),
-		susceptible_cultivars_ = paste_cols(r[, c("S1", "S2", "S3", "S4", "S5")]),
-		resistant_cultivars_ = paste_cols(r[, c("R1", "R2", "R3", "R4", "R5")]),
-		fungicide_humid_ = paste_cols(r[, c("FHS1", "FHS2", "FHS3", "FHS4", "FHS5")]),
-		n_fungicides_humid_ = num(r$TotF),
-		spray_interval_humid_days_ = num(r$FfreqHS),
-		dose_humid_1_ = num(r$DF1),
-		dose_humid_2_ = num(r$DF2),
-		dose_humid_3_ = num(r$DF3),
-		dose_humid_4_ = num(r$DF4),
-		dose_humid_5_ = num(r$DF5),
-		n_sprays_humid_ = num(r$NFS),
-		fungicide_early_ = paste_cols(r[, c("FES1", "FES2", "FES3", "FES4")]),
-		n_fungicides_early_ = num(r$TFRF),
-		spray_interval_early_days_ = num(r$FfreqES),
-		dose_early_1_ = num(r$DFES1),
-		dose_early_2_ = num(r$DFES2),
-		dose_early_3_ = num(r$DFES3),
-		dose_early_4_ = num(r$DFES4),
-		n_sprays_early_ = num(r$NFEachS),
-		pot_yield_bags_ = num(r$Potyield),
-		lb_yield_bags_ = num(r$Lbyield),
-		dif_yield_bags_ = num(r$Difyield)
+		hhid = trimws(r$Code_Name),
+		country = "Peru",
+		adm1 = "Pasco",
+		adm2 = "Pasco",
+		adm3 = "Paucartambo",
+		location = carobiner::fix_name(trimws(r$Place), "title"),
+		elevation = as.numeric(r$Altitude),
+		on_farm = TRUE,
+		is_survey = TRUE,
+		survey_year = 2016L,
+		age = as.numeric(r$Age),
+		farmer_gender = tolower(r$Gender),
+		education = c(Primary="primary", Highschool="secondary", "Without studies"="none")[r[["Education level"]]],
+		crop = "potato",
+		# dictionary: difference between Potyield and Lbyield; the values are a percentage of Potyield
+		yield_loss = 100 * (as.numeric(r$Potyield) - as.numeric(r$Lbyield)) / as.numeric(r$Potyield)
 	)
-	d$variety[!nzchar(d$variety) | d$variety == "NA"] <- NA_character_
-	d$crop <- "potato"
-	d$country <- "Peru"
-	d$adm1 <- "Pasco"
-	d$adm2 <- "Paucartambo"
-	d$trial_id <- paste0("Paucartambo_", d$hhid)
-	d$on_farm <- TRUE
-	d$is_survey <- TRUE
-	d$stress <- "disease"
-	d$pathogen <- "Phytophthora infestans"
-	d$geo_from_source <- !is.na(d$latitude) & !is.na(d$longitude)
-	miss_xy <- is.na(d$latitude) | is.na(d$longitude)
-	d$latitude[miss_xy] <- -10.775
-	d$longitude[miss_xy] <- -75.814
+	# one sample per district
+	d$trial_id <- "Paucartambo"
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	# coordinates of the village; e.g. S10°46'03.1" with several types of quotes, and sometimes a decimal comma
+	lat <- gsub(",", ".", gsub("[^0-9.,]+", " ", r$Latitude))
+	lon <- gsub(",", ".", gsub("[^0-9.,]+", " ", r$Longitude))
+	pat <- "^ ([0-9]+) ([0-9]+) ([0-9.]+).*$"
+	d$latitude <- round(carobiner::dms_to_dd(as.numeric(sub(pat, "\\1", lat)), as.numeric(sub(pat, "\\2", lat)), as.numeric(sub(pat, "\\3", lat)), hem="S"), 5)
+	d$longitude <- round(carobiner::dms_to_dd(as.numeric(sub(pat, "\\1", lon)), as.numeric(sub(pat, "\\2", lon)), as.numeric(sub(pat, "\\3", lon)), hem="W"), 5)
+	# San Francisco has no coordinates: centroid of the district
+	i <- d$location == "San Francisco"
+	d$latitude[i] <- -10.7668
+	d$longitude[i] <- -75.7973
+	d$geo_from_source <- !i
+	d$geo_uncertainty <- ifelse(i, 15200, 1000)
+	d$geo_source <- ifelse(i, "https://github.com/juaneladio/peru-geojson", NA)
+
+	# all varieties, in order of area
+	v <- r[, c("Cv1", "Cv2", "Cv3", "Cv4", "Cv5", "Cv6", "CV7")]
+	d$variety <- apply(v, 1, \(i) paste(carobiner::fix_name(i[!is.na(i)], "title"), collapse=";"))
+
+	# The answers have a number for each option; that number is used because a few are in the wrong column.
+	con <- r[, c("LB", "APW", "BS", "EB", "F", "PTM", "PFB", "TR", "PLM", "CW", "Othr1")]
+	con <- apply(con, 1, \(i) trimws(i[!is.na(i)]), simplify=FALSE)
+	dis <- c("1"="potato late blight", "3"="black scurf", "4"="early blight", "8"="tuber rot")
+	pest <- c("2"="Andean potato weevil", "6"="potato tuber moth", "7"="flea beetle", "9"="leafminer", "10"="cutworm")
+	d$disease <- sapply(con, \(i) paste(dis[names(dis) %in% i], collapse=";"))
+	d$pest_species <- sapply(con, \(i) paste(pest[names(pest) %in% i], collapse=";"))
+	d$stress <- paste0(ifelse(d$disease == "", "", "disease;"), ifelse(d$pest_species == "", "", "pests;"),
+		ifelse(sapply(con, \(i) "5" %in% i), "frost;", ""), ifelse(sapply(con, \(i) "11" %in% i), "other;", ""))
+	d$stress <- gsub(";$", "", d$stress)
+	d$disease[d$disease == ""] <- NA
+	d$pest_species[d$pest_species == ""] <- NA
+	d$stress[d$stress == ""] <- NA
+
+	begin <- r[, c("PD", "Eme", "30d", "Rainy", "Rain/sun", "Nspot", "NeighLB", "Others3")]
+	when <- c("1"="planting", "2"="emergence", "3"="20-30 days after planting", "4"="rainy days", "5"="days with rain and sun",
+		"6"="first symptoms", "7"="late blight in neighbouring fields", "8"="other")
+	d$fungicide_start <- apply(begin, 1, \(i) paste(when[names(when) %in% i], collapse=";"))
+	d$fungicide_start[d$fungicide_start == ""] <- NA
+	d$fungicide_used <- TRUE
+
+	## fungicides by season
+	times <- c("1"="1-5", "2"="6-10", "3"="11-15", "4"="16-20", "5"=">20")
+	d1 <- data.frame(hhid=d$hhid, season="wet", fungicide_interval=as.integer(r$FfreqHS), fungicide_times_range=times[r$NFS])
+	d2 <- data.frame(hhid=d$hhid, season="early", fungicide_interval=as.integer(r$FfreqES), fungicide_times_range=times[r$NFEachS])
+	dlong <- rbind(d1, d2)
+
+	p1 <- r[, c("FHS1", "FHS2", "FHS3", "FHS4", "FHS5")]
+	p2 <- r[, c("FES1", "FES2", "FES3", "FES4")]
+	p <- rbind(data.frame(hhid=d$hhid, season="wet", product=unlist(p1)), data.frame(hhid=d$hhid, season="early", product=unlist(p2)))
+	p <- p[!is.na(p$product), ]
+	p$product <- trimws(p$product)
+
+	# Active ingredients from the register of SENASA (https://www.senasa.gob.pe/senasa/descargasarchivos/jer/SUB_SEC_NOR/ANEXO%201.PDF),
+	# and from https://repositorio.upeu.edu.pe/bitstreams/2acc4e31-c32d-4382-950a-a5686cf2ee3d/download (Attack, Zampro).
+	# Well-known products of international companies (e.g. Antracol, Acrobat, Infinito, Ridomil) are not checked.
+	fung <- c(
+		ANTRACOL="propineb", DITHANE="mancozeb", EVITHANE="mancozeb", EVITANE="mancozeb", MANCOZIL="mancozeb", MANZATE="mancozeb",
+		MANZATHE="mancozeb", MANCOZEB="mancozeb", TITAN="mancozeb", ATTACK="cymoxanil;mancozeb", CURZATE="cymoxanil;mancozeb",
+		CURZATHE="cymoxanil;mancozeb", "CURTINE V"="cymoxanil;mancozeb", "CURTINE-V"="cymoxanil;mancozeb", CORAZA="cymoxanil;mancozeb",
+		CIMOXANIL="cymoxanil", FITORAZ="cymoxanil;propineb", ACROBAT="dimethomorph;mancozeb", INFINITO="fluopicolide;propamocarb hydrochloride",
+		RIDOMIL="metalaxyl;mancozeb", GALBEN="benalaxyl;mancozeb", "GALBEN 73"="benalaxyl;mancozeb", ZAMPRO="ametoctradin;dimethomorph",
+		CUPRAVIT="copper oxychloride", TIMOREX="tea tree oil", BRESTAN="fentin acetate", PRESTAN="fentin acetate")
+	ins <- c(TIFON="chlorpyrifos", MACHAZO="cypermethrin", SHERPA="cypermethrin", CYPERKLIN="cypermethrin", FURADAN="carbofuran",
+		STERMIN="methamidophos", TAMARON="methamidophos", CICLON="dimethoate", REGEN="fipronil")
+	# foliar fertilizers, stickers and bleach
+	other <- c("FOLIAR", "UREA", "BAYFOLAN", "NITRO FOLLAGE", "POTASIO GRANULADO", "VITAL WUXAL", "VITAL BULZAT", "GOMA", "LEGIA")
+	p <- p[!(p$product %in% other), ]
+	p$fungicide_product <- fung[p$product]
+	p$insecticide_product <- ins[p$product]
+	p$fungicide_product[is.na(p$fungicide_product) & is.na(p$insecticide_product)] <- "unknown"
+
+	pf <- aggregate(fungicide_product ~ hhid + season, p, \(i) paste(sort(unique(unlist(strsplit(i, ";")))), collapse=";"))
+	pi <- aggregate(insecticide_product ~ hhid + season, p, \(i) paste(sort(unique(i)), collapse=";"))
+	dlong <- merge(dlong, pf, by=c("hhid", "season"), all.x=TRUE)
+	dlong <- merge(dlong, pi, by=c("hhid", "season"), all.x=TRUE)
+
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

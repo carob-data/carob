@@ -2,8 +2,9 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# late_blight_saudpc_: susceptibility scale printed as sAUDPC (1 to 9 standard-cultivar scale).
-# primary_trait_: the PT code (for example TPS or LB).
+# disease_susceptibility: predicted susceptibility scale of a genotype, computed from AUDPC relative
+#	to a standard cultivar (1 = most resistant standard cultivar, 9 = most susceptible); printed as
+#	"sAUDPC" in the workbook, but it is not terminag's sAUDPC (AUDPC per day, 0-1)
 
 carob_script <- function(path) {
 
@@ -14,16 +15,24 @@ One of the most notorious and economically devastating  disease of potatoes is l
 "
 
 issues <- "
-	No yield, fertilizer, irrigation, or calendar dates (year only; site coordinates).
+	Four negative percentages of leaf area affected (-0.25 to -0.11) are impossible; kept as reported.
+	disease_susceptibility reaches 13.9, above the 1-9 scale described in the abstract.
+	The evaluation year is not recorded for the Set 1 and Set 2 trials.
 "
 
 notes <- "
-	AUDPC (%-days) is divided by 100 to match terminag fraction-days.
-	sAUDPC here is the 1-9 standard-cultivar susceptibility scale (not terminag's 0-1 sAUDPC), so it is kept as late_blight_saudpc_.
-	The bottom control block reuses column 3 as Cultivar Name (mapped to variety_alt) instead of Primary Trait.
-	Not processed: Reaction columns and ENV 1 / ENV 2 averages. They summarize the same site trials.
-	Not processed: The YEAR columns beside each AUDPC are kept as planting_date only when the cell is a four-digit year. Otherwise the year is not a date.
-	Not processed: Standard Evaluation Trial for Late Blight Resistance_Dictionary.xls: documentation or a codebook, not an observation table.
+	One record per clone and site trial; site trials are named in the column headers (OXA-1 to MONO-1).
+	AUDPC is reported in %-days and divided by 100 for terminag's fraction-days AUDPC.
+	trial_id uses the evaluation year, or the Set number where the year is not recorded (Sets 1 and 2).
+	Resistance classes of the unnamed Set 1 and Set 2 checks are also used as variety, to keep the rows.
+	CIP393371.157 is labelled with the breeding population B3C1 in Sets 3-5 and \"Landeo\" elsewhere.
+	Six control rows of Sets 1 and 2 state a resistance class but hold no measurement; they are dropped.
+	MISSING
+	Yield, yield_part, planting and harvest dates (evaluation year only), fertilizer and irrigation.
+	NOT PROCESSED
+	ENV 1 / ENV 2 AVG columns (82-87): averages of the site trials already in d.
+	The Reaction columns, one resistance class (HR to HS, or \"Rpi gene?\" for a suspected major R gene) per clone and site trial; the AUDPC and the severity readings it summarizes are in d and in long.
+	Standard Evaluation Trial for Late Blight Resistance_Dictionary.xls: a codebook, not data.
 "
 
 	uri <- "doi:10.21223/P3/ZYYGPX"
@@ -37,120 +46,129 @@ notes <- "
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "AUDPC;disease_severity;late_blight_saudpc_",
+		response_vars = "AUDPC;disease_susceptibility",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5",
+		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "Standard Evaluation Trial for Late Blight Resistance_Data.xls"]
 	r <- as.data.frame(carobiner::read.excel(f, sheet="Late Blight", col_names=FALSE, col_types="text"))
-	lab1 <- trimws(as.character(unlist(r[1, ])))
-	lab3 <- trimws(as.character(unlist(r[3, ])))
-	lab1[lab1 == "NA" | !nzchar(lab1)] <- NA_character_
-	lab3[lab3 == "NA" | !nzchar(lab3)] <- NA_character_
-	for (i in seq_along(lab1)[-1]) if (is.na(lab1[i])) lab1[i] <- lab1[i - 1]
 
-	num <- function(x) {
-		z <- trimws(as.character(x))
-		z[!nzchar(z) | z %in% c("NA", "Pend", "-", ".")] <- NA_character_
-		as.numeric(z)
-	}
+	## three header rows. Row 1 names the site trial, row 3 the reading number ("1st" to "10th") or the
+	## summary variable (YEAR, AUDPC, sAUDPC), and rows 3-4 together the site trial of the "Reaction"
+	## columns 76-81 ("OXA" + "-1"). Data start at row 5.
+	h1 <- trimws(as.character(unlist(r[1, ], use.names=FALSE)))
+	h3 <- trimws(as.character(unlist(r[3, ], use.names=FALSE)))
+	h4 <- trimws(as.character(unlist(r[4, ], use.names=FALSE)))
+	## row 1 only labels the first column of each merged block
+	for (i in 2:length(h1)) if (is.na(h1[i])) h1[i] <- h1[i-1]
 
-	site_of <- function(block) {
-		if (grepl("^OXA", block)) return("Oxapampa")
-		if (grepl("^COM", block)) return("Comas")
-		if (grepl("^MONO", block)) return("Monobamba")
-		NA_character_
-	}
-	trial_of <- function(block) as.integer(sub(".*-", "", block))
-
-	body <- r[5:nrow(r), ]
-	clone <- trimws(as.character(body[[2]]))
-	ctrl_hdr <- which(clone == "CIP Number")[1]
-	is_ctrl <- if (!is.na(ctrl_hdr)) seq_len(nrow(body)) > ctrl_hdr else rep(FALSE, nrow(body))
-	# Drop blank labels ("-") and the embedded control-block header ("CIP Number")
-	keep <- !is.na(clone) & nzchar(clone) & !clone %in% c("NA", "-", "CIP Number", "Clone")
-	body <- body[keep, ]
+	## the six site trials, as labelled in header row 1 (readings) and in the summary columns
+	blocks <- data.frame(
+		label = c("OXAPAMPA First Trial", "OXAPAMPA Second Trial", "OXAPAMPA Third Trial",
+				"COMAS First Trial", "COMAS Second Trial", "MONOBAMBA First Trial"),
+		code = c("OXA-1", "OXA-2", "OXA-3", "COM-1", "COM-2", "MONO-1"),
+		location = c("Oxapampa", "Oxapampa", "Oxapampa", "Comas", "Comas", "Monobamba")
+	)
+	b <- r[5:nrow(r), ]
+	set <- trimws(as.character(b[[1]]))
+	clone <- trimws(as.character(b[[2]]))
+	## column 3 is the Primary Trait in the main block and the Cultivar Name in the control block
+	cname <- trimws(as.character(b[[3]]))
+	## the control block starts below its own header row ("CIP Number" in the Clone column, sheet row
+	## 395); its data columns are not shifted (row 396 repeats the main reading labels)
+	ctrl <- seq_along(clone) > which(clone == "CIP Number")
+	## drop the two empty rows above and the one below that header row, and the header row itself
+	keep <- !is.na(set) & !is.na(clone) & clone != "CIP Number"
+	b <- b[keep, ]
+	set <- set[keep]
 	clone <- clone[keep]
-	is_ctrl <- is_ctrl[keep]
-	row_i <- seq_along(clone)
-	col3 <- trimws(as.character(body[[3]]))
-	col3[!nzchar(col3) | col3 == "NA"] <- NA_character_
-	pt <- ifelse(is_ctrl, NA_character_, col3)
-	valt <- ifelse(is_ctrl, col3, NA_character_)
+	cname <- cname[keep]
+	ctrl <- ctrl[keep]
+	## the Set 1 and Set 2 checks have no CIP number ("-") and are identified by their class only
+	cls <- c("Highly resistant", "Moderately resistant", "Moderately susceptible", "Resistant", "Susceptible")
+	isclass <- ctrl & cname %in% cls
+	## B3C1 is a breeding population, not a cultivar name
+	ispop <- ctrl & cname == "B3C1"
 
-	sum_cols <- which(lab3 == "AUDPC" & grepl("^(OXA|COM|MONO)-", lab1))
-	parts <- lapply(sum_cols, function(j) {
-		block <- lab1[j]
-		year <- trimws(as.character(body[[j - 1]]))
-		data.frame(
-			variety = clone,
-			variety_alt = valt,
-			row_i = row_i,
-			primary_trait_ = pt,
-			location = site_of(block),
-			trial_number = trial_of(block),
-			planting_date = ifelse(grepl("^[0-9]{4}$", year), year, NA_character_),
-			AUDPC = num(body[[j]]) / 100,
-			late_blight_saudpc_ = num(body[[j + 1]])
+	i_row <- seq_along(clone)
+	geno <- data.frame(
+		variety = ifelse(isclass, tolower(cname), clone),
+		variety_code = ifelse(isclass, NA_character_, clone),
+		variety_alt = ifelse(ctrl & !isclass & !ispop, cname, NA_character_),
+		variety_traits = ifelse(ctrl, ifelse(isclass, tolower(cname), "check"), NA_character_),
+		variety_population = ifelse(ctrl, ifelse(ispop, cname, NA_character_), cname)
+	)
+
+	## one record per clone and site trial
+	dd <- lapply(seq_len(nrow(blocks)), function(i) {
+		code <- blocks$code[i]
+		## the YEAR, AUDPC and sAUDPC columns of this site trial
+		jy <- which(h1 == code & h3 == "YEAR")
+		ja <- which(h1 == code & h3 == "AUDPC")
+		js <- which(h1 == code & h3 == "sAUDPC")
+		## percentage of leaf area affected, 8 to 10 readings per site trial
+		j <- which(h1 == blocks$label[i] & grepl("^[0-9]+(st|nd|rd|th|rh)$", h3))
+		sev <- sapply(j, function(k) as.numeric(b[[k]]))
+		year <- trimws(as.character(b[[jy]]))
+		x <- data.frame(
+			key = paste0(code, "_", i_row),
+			## the year of evaluation is not recorded for the Set 1 and Set 2 trials
+			trial_id = ifelse(is.na(year), paste0(code, "_Set", set), paste0(code, "_", year)),
+			location = blocks$location[i],
+			planting_date = year,
+			geno,
+			AUDPC = as.numeric(b[[ja]]) / 100,
+			disease_susceptibility = as.numeric(b[[js]])
 		)
+		y <- data.frame(
+			key = rep(x$key, ncol(sev)),
+			order = rep(as.integer(sub("[a-z]+$", "", h3[j])), each=nrow(sev)),
+			disease_severity = as.character(as.vector(sev))
+		)
+		x$nobs <- rowSums(!is.na(sev))
+		list(d=x, long=y)
 	})
-	d <- do.call(rbind, parts)
-	d <- d[!is.na(d$AUDPC) | !is.na(d$late_blight_saudpc_), ]
+	d <- do.call(rbind, lapply(dd, "[[", "d"))
+	dlong <- do.call(rbind, lapply(dd, "[[", "long"))
+
+	## keep the clone x site trial combinations that were evaluated
+	d <- d[!is.na(d$AUDPC) | !is.na(d$disease_susceptibility) | d$nobs > 0, ]
+	d$nobs <- NULL
+	d$record_id <- seq_len(nrow(d))
+
+	## Oxapampa (Pasco), Comas (Concepcion) and Monobamba (Jauja) are the trial sites named in the
+	## column headers; the dataset reports no coordinates
 	geo <- data.frame(
 		location = c("Oxapampa", "Comas", "Monobamba"),
 		adm1 = c("Pasco", "Junín", "Junín"),
-		latitude = c(-10.5775, -11.747, -11.356),
-		longitude = c(-75.4017, -75.131, -75.344),
+		adm2 = c("Oxapampa", "Concepción", "Jauja"),
+		adm3 = c("Chontabamba", "Comas", "Monobamba"),
+		latitude = c(-10.5775, -11.7100, -11.3570),
+		longitude = c(-75.4022, -75.1300, -75.3180),
 		geo_uncertainty = 5000,
-		geo_from_source = FALSE
+		geo_source = "LLM memory"
 	)
-	d <- merge(d, geo, by="location", all.x=TRUE)
+	d <- merge(d, geo, by="location")
 	d$country <- "Peru"
 	d$crop <- "potato"
 	d$treatment <- d$variety
-	d$trial_id <- paste(d$location, d$trial_number, sep="_")
-	d$record_id <- seq_len(nrow(d))
-	d$trial_number <- NULL
+	d$disease <- "potato late blight"
 	d$pathogen <- "Phytophthora infestans"
 	d$stress <- "disease"
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
-	link <- d[, c("trial_id", "row_i", "record_id")]
-	d$row_i <- NULL
+	d$geo_from_source <- FALSE
 
-	read_cols <- which(grepl("^[0-9]+(st|nd|rd|th|rh)$", lab3) & grepl("Trial$", lab1))
-	loc_trial <- c(
-		"OXAPAMPA First Trial" = "Oxapampa_1",
-		"OXAPAMPA Second Trial" = "Oxapampa_2",
-		"OXAPAMPA Third Trial" = "Oxapampa_3",
-		"COMAS First Trial" = "Comas_1",
-		"COMAS Second Trial" = "Comas_2",
-		"MONOBAMBA First Trial" = "Monobamba_1"
-	)
-	longs <- lapply(read_cols, function(j) {
-		tid <- loc_trial[[lab1[j]]]
-		if (is.null(tid) || is.na(tid)) return(NULL)
-		sev <- trimws(as.character(body[[j]]))
-		sev[!nzchar(sev) | sev == "NA"] <- NA_character_
-		data.frame(
-			trial_id = tid,
-			row_i = row_i,
-			order = as.integer(sub("[^0-9].*$", "", lab3[j])),
-			disease_severity = sev,
-			disease = "potato late blight",
-			severity_scale = "0-100"
-		)
-	})
-	dlong <- do.call(rbind, longs)
-	dlong <- merge(dlong, link, by=c("trial_id", "row_i"), all.x=FALSE)
-	dlong <- dlong[!is.na(dlong$disease_severity), c("record_id", "order", "disease_severity", "disease", "severity_scale")]
-	dlong$record_id <- as.integer(dlong$record_id)
-	dlong$order <- as.integer(dlong$order)
+	dlong <- merge(dlong, d[, c("key", "record_id")], by="key")
+	dlong <- dlong[!is.na(dlong$disease_severity), ]
+	dlong$severity_scale <- "0-100"
+	dlong$key <- NULL
+	d$key <- NULL
 	rownames(d) <- NULL
 	rownames(dlong) <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

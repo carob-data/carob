@@ -1,29 +1,41 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## NEW VARIABLES
+# intervention_group: TRUE if the household is in the intervention group of the Anemia Zero project, FALSE for the control group
+# harvest_seed_ratio: harvested amount divided by the amount of seed that was planted (kg/kg)
+
 carob_script <- function(path) {
 
 "
-Dataset for: Linea de base de Conocimientos, Actitudes y Prácticas (CAP) sobre Deficiencia de Hierro (Anemia) en familias productoras de papa en la Sierra de La Libertad
+Linea de base de Conocimientos, Actitudes y Prácticas (CAP) sobre Deficiencia de Hierro (Anemia) en familias productoras de papa en la Sierra de La Libertad
 
 Through a gender-responsive pilot intervention, the project Anemia Zero is contributing to improve food security, nutrition, gender equality, and empowerment in potato-based production systems in high Andean regions of Peru (Curgos and Julcan Districts, Province Sanchez Carrion, Department of La Libertad) and to scale agricultural and nutrition innovations in coordination with the social protection programs (SPP) Juntos and Cuna Mas (both overseen by the Ministry of Development and Social Inclusion (MIDIS), as well as with other stakeholders. This survey was conducted between October 10th and December 21st, 2020 to measure current knowledge, attitude and practices corresponding to Anemia among 242 potato producing households (142 households from the intervention group and 100 households from the control group. The survey presented 75 questions divided in the following sections: (1) Informed consent (2 questions), (A) Socioeconomic information from both parents and children (21 questions), (B) knowledge, attitude and practices corresponding to Anemia (31 questions), (C) crop production aspects (20 questions).
 "
 
 issues <- "
-	No GPS coordinates. Communities need georeferencing.
-	Seed quantity has no unit in the column name, so it is not a seed rate.
-	A repeated header cell (the column name itself) in the hectare and tonne columns is treated as missing.
-	write_files: missing carob_contributor, latitude, longitude. NA detected: yield, yield_part.
+	Codes were renumbered in the endline (KYD5D7): equal codes are different households.
 "
 
 notes <- "
-	Baseline CAP survey of  potato-producing households in Curgos and Julcan, Sanchez Carrion, La Libertad, Peru, 10 October to 21 December 2020. Country Peru is the geographic coverage. Department, province, district, and community are columns.
-	Up to three potato varieties are recorded per household. P61.Has, P67.Has, and P73a Has are hectares. P62a, P68a, and P74a are tonnes harvested. Yield (kg/ha) is tonnes / hectares * 1000 when both numbers are present. Each variety is its own row.
-	Grupo is the survey arm (intervention or control). It is kept as treatment.
-	Not processed: Consent, parent and child descriptors, and the anemia knowledge and attitude questions. Those are not crop measurements. Child birth dates and caregiver descriptors are not copied.
-	Not processed: Seed amount columns and the tonne columns for sale, consumption, and seed of each variety. Harvest tonnes are the yield.
-	Not processed: The total cropped-area question, because the column mixes a quantity and a unit.
-	Not processed: 02_DataDictionary_CAP Anemia - La Libertad 2021 - Linea de Base v3.xlsx: documentation or a codebook, not an observation table.
+	Baseline of a study with KYD5D7 as the endline; variables and rules are the same in both scripts.
+	Only 10 yields: households with potato as the only crop, and a reported total area.
+	The areas by variety (247 records) are computed with 1500 kg of seed per ha, and are not used.
+	The reported total area is the area that is usually sown (including pasture).
+	Potato records with two varieties are household totals; the varieties also have their own records.
+	arroba is 11.5 kg, as in the endline; this file uses 11.34 kg.
+	harvest_seed_ratio is NA for 30 sacks of seed (B-FP067), as the weight of the sack is not clear.
+	Households that did not plant potato in the last campaign are not included.
+	crop_amount_sold is zero if the farmer answered that the potatoes are only for consumption.
+	Interview dates in April and August 2020 are outside the survey period and given as 2020-12 and 2020-10.
+	planting_date and harvest_date are the years of the last campaign before the survey (2019/2020).
+	age, education and farmer_gender are of the respondent, mostly the mother of the child.
+	hh_income_source is the main occupation of the father.
+	Coordinates are the centers of the districts. The control group is in Huamachuco.
+	NOT PROCESSED
+	Harvest amounts without an area (only used for harvest_seed_ratio); amounts for consumption and seed.
+	Other crops of the household (only names); number of children under 3; varieties for the next season.
+	Questions on anemia, nutrition and food of the child.
 "
 
 	uri <- "doi:10.21223/G3RMSH"
@@ -36,83 +48,133 @@ notes <- "
 		project = NA,
 		design = NA,
 		data_type = "survey",
-		treatment_vars = "treatment",
-		response_vars = "yield",
+		treatment_vars = "none",
+		response_vars = "harvest_seed_ratio;yield",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 40
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5.6",
+		carob_completion = 80
 	)
 
 	f <- ff[basename(ff) == "01_DataSet_CAP Anemia - La Libertad 2021 - Linea de Base v3.xlsx"]
-	r <- carobiner::read.excel(f)
-	r <- r[!grepl("^P0?8", trimws(as.character(r$Departamento))), ]
-	num <- function(x) {
-		z <- trimws(as.character(x))
-		z[grepl("^P[0-9]", z)] <- NA_character_
-		z[!nzchar(z)] <- NA_character_
-		as.numeric(z)
-	}
-	txt <- function(x) {
-		z <- trimws(as.character(x))
-		z[!nzchar(z)] <- NA_character_
-		z
-	}
+	r <- data.frame(carobiner::read.excel(f), check.names=FALSE)
+	# the first row has the short variable names; it is missing for the area of variety 3
+	names(r) <- unlist(r[1, ])
+	names(r)[is.na(names(r))] <- "P73.Has"
+	r <- r[-1, ]
 
-	blocks <- list(
-		c("¿Qué variedades de papa sembró, en la última campaña de siembra? liste el nombre de las Tres principales, en orden de importancia: Sembró:  VARIEDAD 1",
-			"P61.Has", "P62a Toneladas"),
-		c("Sembró: VARIEDAD 2", "P67.Has", "P68a Toneladas"),
-		c("Sembró: VARIEDAD 3", "P73a Has", "P74a Toneladas")
+	# respondent: the mother or the father (six are other relatives; their age and education are not known)
+	mother <- r$P11 == "Madre"
+	father <- r$P11 == "Padre"
+
+	# the survey was from 10 October to 21 December 2020
+	date <- gsub("\\.", "", trimws(r$P04))
+	i <- grepl("^2020|^[0-9]{5}$", date)
+	date[i] <- "07-12-2020"
+	date <- as.character(as.Date(date, "%d-%m-%Y"))
+	# the interviews before and after these two were in October and December
+	date[date == "2020-08-25"] <- "2020-10"
+	date[date == "2020-04-14"] <- "2020-12"
+
+	education <- data.frame(
+		school = c("Sin Instrucción", "Primaria Incompleta", "Primaria Completa", "Secundaria Incompleta", "Secundaria Completa", "Técnico", "Superior"),
+		education = c("none", "incomplete primary", "primary", "incomplete secondary", "secondary", "technical", "higher")
+	)
+	# occupation of the father
+	work <- data.frame(
+		work = c("Agricultor", "Agricultura", "Agricultura-Mecánica", "Ayudante de mecánica", "Carpintero", "Chofer /agricultura", "Conductor", "Construcción", "Docente y Agricultura", "Minería"),
+		hh_income_source = c("crops", "crops", "crops;mechanic", "mechanic", "carpentry", "driver;crops", "driver", "construction", "teacher;crops", "mining")
 	)
 
-	base <- data.frame(
-		hhid = txt(r$ID),
-		treatment = txt(r$Grupo),
-		country = "Peru",
-		adm1 = txt(r$Departamento),
-		adm2 = txt(r$Provincia),
-		adm3 = txt(r$Distrito),
-		location = txt(r$Comunidad)
+	d1 <- data.frame(
+		hhid = trimws(r$P03),
+		intervention_group = r$GR == "Intervenido",
+		interview_date = date,
+		adm1 = "La Libertad",
+		adm2 = trimws(r$P08.b),
+		adm3 = trimws(r$P08.c),
+		# spelled as in the endline
+		location = gsub("Huayllahual", "Huayllagual", trimws(r$P08.d)),
+		farmer_gender = ifelse(r$P10 == "Femenino", "female", "male"),
+		age = ifelse(mother, as.numeric(r$P15), ifelse(father, as.numeric(r$P20), NA)),
+		school = ifelse(mother, r$P16, ifelse(father, r$P21, NA)),
+		work = trimws(r$P22),
+		cropland_used = as.numeric(r$P55a)
 	)
+	d1 <- merge(d1, education, by="school", all.x=TRUE)
+	d1 <- merge(d1, work, by="work", all.x=TRUE)
+	d1$school <- d1$work <- NULL
 
-	parts <- lapply(blocks, function(cols) {
+	# Potato varieties. The area in the file (e.g. P61.Has) is the amount of seed divided by 1500 kg/ha.
+	d2 <- lapply(1:3, function(i) {
+		seed <- tolower(trimws(r[[c("P61", "P67", "P73")[i]]]))
+		harvest <- 1000 * as.numeric(r[[c("P62a", "P68a", "P74a")[i]]])
+		sold <- 1000 * as.numeric(r[[c("P63a", "P69a", "P75a")[i]]])
+		text <- r[[c("P63", "P69", "P75")[i]]]
 		data.frame(
-			base,
-			variety = txt(r[[cols[1]]]),
-			area_ha = num(r[[cols[2]]]),
-			tonnes = num(r[[cols[3]]])
+			hhid = trimws(r$P03),
+			variety = trimws(r[[c("P57", "P58", "P59")[i]]]),
+			source = trimws(r[[c("P60", "P66", "P72")[i]]]),
+			seed = seed,
+			harvest = harvest,
+			crop_amount_sold = ifelse(is.na(sold) & !is.na(harvest) & grepl("consumo|vende|venta", text), 0, sold)
 		)
 	})
-	d <- do.call(rbind, parts)
-	keep <- !is.na(d$variety) | !is.na(d$area_ha) | !is.na(d$tonnes)
-	# Households with no variety row still appear once.
-	missing_hh <- !base$hhid %in% d$hhid[keep]
-	if (any(missing_hh)) {
-		extra <- base[missing_hh, ]
-		extra$variety <- NA_character_
-		extra$area_ha <- NA_real_
-		extra$tonnes <- NA_real_
-		d <- rbind(d[keep, ], extra)
-	} else {
-		d <- d[keep, ]
-	}
-	d$crop <- ifelse(is.na(d$variety) & is.na(d$tonnes), NA_character_, "potato")
-	d$yield <- ifelse(!is.na(d$tonnes) & !is.na(d$area_ha) & d$area_ha > 0, d$tonnes / d$area_ha * 1000, NA_real_)
-	d$yield_part <- ifelse(is.na(d$yield), NA_character_, "tubers")
-	d$area_ha <- NULL
-	d$tonnes <- NULL
-	d$geo_from_source <- FALSE
-	geo <- data.frame(
-		adm2 = c("Julcán", "Sánchez Carrión"),
-		latitude = c(-8.046, -7.813),
-		longitude = c(-78.487, -78.048)
-	)
-	d <- merge(d, geo, by = "adm2", all.x = TRUE)
-	d$is_survey <- TRUE
-	d$on_farm <- TRUE
-	d$trial_id <- "LaLibertad_CAP_2020"
-	rownames(d) <- NULL
+	d2 <- do.call(rbind, d2)
+	# not planted in the last campaign, or no land
+	d2 <- d2[!is.na(d2$variety) & !grepl("no sembr", d2$variety) & !(is.na(d2$seed) & is.na(d2$harvest)) & !grepl("no hemos sembrado|no sembr", d2$seed), ]
+	d2$variety <- gsub("Huevo de indio", "Huevo de Indio", d2$variety)
+	d2$variety <- gsub("Raíz de palo", "Raíz de Palo", d2$variety)
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	arroba <- grepl("arrob", d2$seed)
+	d2$seed <- as.numeric(gsub("[^0-9.]", "", ifelse(arroba | grepl("kg", d2$seed), d2$seed, NA)))
+	d2$seed <- d2$seed * ifelse(arroba, 11.5, 1)
+	d2$harvest_seed_ratio <- d2$harvest / d2$seed
+	d2$percentage_sold <- 100 * d2$crop_amount_sold / d2$harvest
+
+	d2$seed_source <- ifelse(grepl("Cosecha", d2$source), "farmer", "")
+	d2$seed_source <- paste0(d2$seed_source, ifelse(grepl("Mercado", d2$source), ";market", ""))
+	d2$seed_source <- paste0(d2$seed_source, ifelse(grepl("intercambio", d2$source, TRUE), ";exchange", ""))
+	d2$seed_source <- paste0(d2$seed_source, ifelse(grepl("Productor", d2$source), ";local seed producer", ""))
+	d2$seed_source <- gsub("^;", "", d2$seed_source)
+	d2$seed_source[d2$seed_source == ""] <- NA
+
+	# yield of households with potato as the only crop
+	i <- rowSums(!is.na(r[, paste0("P56", letters[1:9])])) == 1
+	one <- data.frame(hhid = trimws(r$P03)[i], field_size = as.numeric(r$P55a)[i])
+	d3 <- merge(d2[, c("hhid", "variety", "seed", "harvest")], one, by="hhid")
+	d3 <- aggregate(cbind(seed, harvest) ~ hhid + field_size, data=d3, sum)
+	v <- aggregate(variety ~ hhid, data=d2, \(i) paste(sort(i), collapse=";"))
+	d3 <- merge(d3, v, by="hhid")
+	d3$yield <- d3$harvest / d3$field_size
+	d3$seed_rate <- d3$seed / d3$field_size
+	d3$yield_part <- "tubers"
+	d3$yield_isfresh <- TRUE
+
+	d2 <- d2[, c("hhid", "variety", "seed_source", "harvest_seed_ratio", "crop_amount_sold", "percentage_sold")]
+	d <- merge(d2, d3[, c("hhid", "variety", "field_size", "yield", "seed_rate", "yield_part", "yield_isfresh")], by=c("hhid", "variety"), all=TRUE)
+	d <- merge(d1, d, by="hhid")
+	d$crop <- "potato"
+
+	# centers of the districts
+	geo <- data.frame(
+		adm3 = c("Curgos", "Huamachuco", "Julcán"),
+		longitude = c(-77.9551, -78.0522, -78.4615),
+		latitude = c(-7.845, -7.8343, -8.0713),
+		geo_uncertainty = c(5600, 11500, 8400)
+	)
+	d <- merge(d, geo, by="adm3", all.x=TRUE)
+	d$geo_from_source <- FALSE
+	d$geo_source <- "https://github.com/juaneladio/peru-geojson"
+
+	d$country <- "Peru"
+	# one record is a potato variety of a household
+	d$trial_id <- d$hhid
+	d$on_farm <- TRUE
+	d$is_survey <- TRUE
+	d$survey_year <- 2020L
+	d$planting_date <- "2019"
+	d$harvest_date <- "2020"
+
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

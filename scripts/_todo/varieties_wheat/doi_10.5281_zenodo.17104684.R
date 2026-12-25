@@ -4,7 +4,6 @@
 ## NEW VALUES
 # OM_type: "biofer" (Biofer 10-3-1 pelleted organic fertilizer)
 # OM_type: "ekovax" (Ekoväx 8-3-5-3 pelleted organic fertilizer)
-# OM_type: "vinasse" (Vinass 4-0-4 liquid beet vinasse fertilizer)
 # weeding_implement: "finger weeder" (mechanical finger weeder)
 
 carob_script <- function(path) {
@@ -18,20 +17,23 @@ Data on winter wheat from a long term trial on cereal production for the period 
 "
 
 issues <- "
-	Requires DBI and RSQLite to read the SQLite archive.
-	Vinass 4-0-4 potassium grade (4% K vs K2O) is unconfirmed on WHE_Älvestad_2020; K_organic left NA on that site-year.
-	All 23,377 rows in weather_data_daily_tbl have weather_date = NA (plus corrupt temp/wind values up to 60 C and 75 m/s), so wth is omitted.
+	Yield moisture is given as 0% for all records, with yields up to 11.3 t/ha. Is this really dry weight?
+	Tomelilla 2023 has two records for Hallfreda with the same id; yield and protein are paired by their order.
+	Fertilizer at Tygelsjö 2018 is dated 2018-08-08, a week before harvest.
+	Uppsala 2020 has a comment about increased fertilization, but no fertilization is recorded.
+	Uppsala 2024: 40 t/ha 'solid' cow manure, but the comment says liquid; taken as fresh liquid manure.
+	The location of Älvestad is uncertain (postal code 591 78, Motala).
 "
 
 notes <- "
-	SLU OrganicYieldsUP winter wheat organic variety trials in Sweden (2015-2024; 35 varieties across 8 localities).
-	Yield is from harvest_variety_view (t/ha -> kg/ha); residue_moisture is 0% (dry weight) on all 182 rows; grain protein (%) is from harvest_quality_ind_tbl.
-	Trials are under organic management (fertilizer_used = FALSE, N/P/K_fertilizer = 0); organic fertilizers are aggregated per site-year in OM_amount (kg/ha), OM_type, and N_organic/P_organic/K_organic.
-	Swedish organic pelleted fertilizers declare elemental NPK: Biofer 10-3-1 = 10% N, 3% P, 1% K; Ekoväx 8-3-5-3 = 8% N, 3% P, 5% K (+ 3% S); Vinass 4-0-4 = 4% N, 0% P.
-	Planting dates/implement (\"seed drill\"), harvest dates, and mechanical weeding operations (\"finger weeder\") are merged per site-year; town coordinates and Swedish counties (adm1) are imputed from town names (geo_from_source = FALSE).
-	Missing: irrigated: irrigation management is not recorded in the SQLite tables.
-	Not processed: weather_data_daily_tbl: all 23,377 rows lack weather_date (NA) and contain corrupt extreme values.
-	Not processed: harvest_implement (\"combine_harvester\"): no corresponding variable in terminag.
+	Organic variety trial with 25 site-years; most sites have no operations for some years.
+	Where the sowing and harvest dates are not given, the year is used (sowing in the year before harvest).
+	The harvest date 2015-08-21 is recorded for Berg 2016 but is for Berg 2015.
+	The second fertilization at Berg 2021 is dated 2022-06-08; changed to 2021-06-08.
+	N, P and K are from the product names (such as Biofer 10-3-1), that have elemental P and K in Sweden.
+	N, P and K in manure and in the unknown product (Berg 2019) are not known.
+	Variety names are harmonized; the breeder's codes are in variety_alt.
+	NOT PROCESSED: the daily weather table, because it has no dates.
 "
 
 	uri <- "doi:10.5281/zenodo.17104684"
@@ -48,7 +50,7 @@ notes <- "
 		response_vars = "yield;grain_protein",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 85
 	)
 
@@ -63,28 +65,38 @@ notes <- "
 	r6 <- DBI::dbReadTable(con, "farm_operation_weed_management_tbl")
 	DBI::dbDisconnect(con)
 
+	# some variety names have a breeder's code in parentheses
+	vname <- trimws(gsub("_", " ", r1$variety_name))
+	valt <- ifelse(grepl("(", vname, fixed=TRUE), gsub(".*\\(|\\)", "", vname), NA)
+	vname <- trimws(sub("\\(.*", "", vname))
+
 	d1 <- data.frame(
 		site_id = r1$fk_site_id,
-		spatial_id = r1$pk_spatial_design_id,
+		spatial_id = trimws(r1$pk_spatial_design_id),
 		country = r1$country,
 		location = trimws(r1$Town),
 		crop = "wheat",
 		variety_type = "winter",
-		variety = trimws(r1$variety_name),
-		treatment = trimws(r1$variety_name),
+		variety = vname,
+		variety_alt = valt,
+		treatment = vname,
 		yield_part = "grain",
 		yield = r1$yield_biomass * 1000,
 		yield_moisture = r1$residue_moisture,
-		trial_id = paste(trimws(r1$Town), r1$year, sep="_")
+		trial_id = paste(trimws(r1$Town), r1$year, sep="_"),
+		year = r1$year
 	)
 
 	p_idx <- which(r2$quality_indicator == "crude protein content (%)")
 	d2 <- data.frame(
-		spatial_id = r2$fk_spatial_design_id[p_idx],
+		spatial_id = trimws(r2$fk_spatial_design_id[p_idx]),
 		grain_protein = as.numeric(r2$qi_value[p_idx])
 	)
+	# one id occurs twice
+	d1$n <- ave(seq_along(d1$spatial_id), d1$spatial_id, FUN=seq_along)
+	d2$n <- ave(seq_along(d2$spatial_id), d2$spatial_id, FUN=seq_along)
 
-	# Swedish organic fertilizers (elemental NPK): Biofer 10-3-1, Ekoväx 8-3-5-3; Vinass 4-0-4 (K oxide vs elemental unconfirmed)
+	# organic fertilizers with elemental N-P-K(-S) in their name
 	com <- trimws(as.character(r3$comment_operation))
 	com[is.na(com) | !nzchar(com)] <- "Organic fertilizer - unknown"
 	om_map <- c(
@@ -106,19 +118,24 @@ notes <- "
 			ifelse(com == "Ekoväx 8-3-5-3", qty * 0.03,
 			ifelse(com == "Vinass 4-0-4", 0, NA_real_))),
 		K_organic = ifelse(com == "Biofer 10-3-1", qty * 0.01,
-			ifelse(com == "Ekoväx 8-3-5-3", qty * 0.05, NA_real_)),
-		fertilizer_date = as.character(as.Date(r3$operation_date))
+			ifelse(com == "Ekoväx 8-3-5-3", qty * 0.05,
+			ifelse(com == "Vinass 4-0-4", qty * 0.04, NA_real_))),
+		date = as.character(as.Date(r3$operation_date))
 	)
+	i <- which(f_app$site_id == "WHE_Berg_2021" & f_app$date == "2022-06-08")
+	f_app$date[i] <- "2021-06-08"
+	# cattle manure without a comment
+	f_app$OM_type[r3$fertiliser_source == "cattle"] <- "liquid manure"
 	sites <- unique(f_app$site_id)
 	d3 <- data.frame(
 		site_id = sites,
 		OM_used = TRUE,
-		OM_type = vapply(sites, function(s) paste(unique(na.omit(f_app$OM_type[f_app$site_id == s])), collapse="; "), ""),
+		OM_type = vapply(sites, function(s) paste(unique(na.omit(f_app$OM_type[f_app$site_id == s])), collapse=";"), ""),
 		OM_amount = vapply(sites, function(s) sum(f_app$OM_amount[f_app$site_id == s], na.rm=TRUE), 0),
 		N_organic = vapply(sites, function(s) { x <- f_app$N_organic[f_app$site_id == s]; if (all(is.na(x))) NA_real_ else sum(x, na.rm=TRUE) }, 0),
 		P_organic = vapply(sites, function(s) { x <- f_app$P_organic[f_app$site_id == s]; if (all(is.na(x))) NA_real_ else sum(x, na.rm=TRUE) }, 0),
 		K_organic = vapply(sites, function(s) { x <- f_app$K_organic[f_app$site_id == s]; if (all(is.na(x))) NA_real_ else sum(x, na.rm=TRUE) }, 0),
-		fertilizer_date = vapply(sites, function(s) paste(sort(unique(na.omit(f_app$fertilizer_date[f_app$site_id == s]))), collapse="; "), "")
+		fertilizer_date = vapply(sites, function(s) paste(sort(unique(na.omit(f_app$date[f_app$site_id == s]))), collapse=";"), "")
 	)
 
 	d4 <- data.frame(
@@ -132,6 +149,7 @@ notes <- "
 		site_id = r5$fk_site_id,
 		harvest_date = as.character(as.Date(r5$operation_date))
 	)
+	d5$site_id[d5$site_id == "WHE_Berg_2016" & d5$harvest_date == "2015-08-21"] <- "WHE_Berg_2015"
 	d5 <- d5[!is.na(d5$harvest_date) & !duplicated(d5$site_id), ]
 
 	wsites <- unique(r6$fk_site_id)
@@ -139,26 +157,29 @@ notes <- "
 		site_id = wsites,
 		weeding_done = TRUE,
 		weeding_times = vapply(wsites, function(s) sum(r6$fk_site_id == s), 0L),
-		weeding_dates = vapply(wsites, function(s) paste(sort(as.character(as.Date(r6$operation_date[r6$fk_site_id == s]))), collapse="; "), ""),
-		weeding_implement = vapply(wsites, function(s) paste(unique(gsub("_", " ", trimws(r6$machinery_used[r6$fk_site_id == s]))), collapse="; "), "")
+		weeding_dates = vapply(wsites, function(s) paste(sort(as.character(as.Date(r6$operation_date[r6$fk_site_id == s]))), collapse=";"), ""),
+		weeding_implement = vapply(wsites, function(s) paste(unique(gsub("_", " ", trimws(r6$machinery_used[r6$fk_site_id == s]))), collapse=";"), "")
 	)
 
 	geo <- data.frame(
 		location = c("Tjärby", "Berg", "Uppsala", "Malmö", "Tygelsjö", "Älvestad", "Borrby", "Tomelilla"),
 		adm1 = c("Halland", "Östergötland", "Uppsala", "Skåne", "Skåne", "Östergötland", "Skåne", "Skåne"),
-		longitude = c(12.930, 15.900, 17.639, 13.000, 12.967, 15.267, 14.180, 13.955),
-		latitude = c(56.633, 58.317, 59.858, 55.606, 55.517, 58.583, 55.457, 55.543),
-		geo_uncertainty = c(5000, 25000, 8000, 8000, 3000, 5000, 2000, 3000),
-		geo_source = "estimated from town name"
+		longitude = c(13.033, 15.530, 17.639, 13.000, 12.967, 15.267, 14.180, 13.955),
+		latitude = c(56.533, 58.490, 59.858, 55.606, 55.517, 58.583, 55.457, 55.543),
+		geo_uncertainty = c(5000, 10000, 8000, 8000, 3000, 20000, 2000, 3000),
+		geo_source = c("https://en.wikipedia.org/wiki/Lilla_Tj%C3%A4rby", rep("LLM memory", 7))
 	)
 
-	d <- merge(d1, d2, by="spatial_id", all.x=TRUE)
+	d <- merge(d1, d2, by=c("spatial_id", "n"), all.x=TRUE)
 	d <- merge(d, d3, by="site_id", all.x=TRUE)
 	d <- merge(d, d4, by="site_id", all.x=TRUE)
 	d <- merge(d, d5, by="site_id", all.x=TRUE)
 	d <- merge(d, d6, by="site_id", all.x=TRUE)
 	d <- merge(d, geo, by="location", all.x=TRUE)
 
+	d$planting_date <- ifelse(is.na(d$planting_date), as.character(d$year - 1), d$planting_date)
+	d$harvest_date <- ifelse(is.na(d$harvest_date), as.character(d$year), d$harvest_date)
+	d$harvest_method <- "combine harvester"
 	d$fertilizer_used <- FALSE
 	d$N_fertilizer <- 0
 	d$P_fertilizer <- 0
@@ -166,7 +187,7 @@ notes <- "
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 	d$geo_from_source <- FALSE
-	d$site_id <- NULL
+	d$site_id <- d$year <- d$n <- NULL
 	d$spatial_id <- NULL
 
 	carobiner::write_files(path, meta, d, issues = issues, notes = notes)

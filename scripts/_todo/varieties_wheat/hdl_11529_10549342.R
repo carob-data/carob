@@ -6,21 +6,18 @@ carob_script <- function(path) {
 "
 Preliminary yield and agronomic data for CIMMYT elite spring wheat lines carrying the N and H chromosome segments from Leymus racemosus and the I chromosome segments from Leymus mollis.
 
-Preliminary yield and agronomic trial data collected from 6 different trials carried out in the 2024/2025 season at CENEB Obregon field station.
+Preliminary yield and agronomic trial data collected from 6 different trials carried out in the 2024/2025 season at CENEB Obregon field station. Trial 1,2 and 3 comprise of CIMMYT spring wheat introgression lines carrying the I chromosome from Leymus mollis while Trial 4, 5 and 6 comprise of lines carrying Leymus racemosus T3BL.3NS with BNI activity, H chromosomes also from L. racemosus, and some lines with the I chromosome from L. mollis.
 "
 
 issues <- "
-	Agronomic traits (plant height, heading, flowering, maturity) were recorded on Rep 1 only (NA on Rep 2).
-	Exact sowing and harvest dates, irrigation, and fertilizer rates are not reported in the workbooks (planting_date set to \"2024\").
+	Planting and harvest dates, fertilizer and irrigation are not reported.
 "
 
 notes <- "
-	Six preliminary yield trials of CIMMYT elite spring wheat lines with Leymus racemosus (N, H) and Leymus mollis (I) chromosome introgressions at CENEB Obregón, Sonora, Mexico (2024-25 season; 60 plots per experiment = 360 plots).
-	Coordinates (27.371 N, -109.930 E, geo_uncertainty = 1000 m) are for the CENEB Obregón research station (geo_from_source = FALSE).
-	Yield is in kg/ha across all 6 files (EXP 4 header says \"Yield in kg\" and EXP 5 has typo \"Yied kg/ha\", both verified on the same ~2000-5000 kg/ha scale).
-	Chromosome translocation code (IL, NS.3BL, 7BS.HL, RL.5BL, 5Lr#1S.5BL, Recurrent parent) is stored in variety_traits; plant height is cm; heading, flowering, and maturity are days after sowing (recorded on Rep 1 only).
-	Missing: yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date: not reported in the workbooks.
-	Not processed: Sheet2 in EXP 1-3: 30-row Rep 1 subset duplicating Sheet1 Yield under column PESO.
+	Six trials with 30 entries and 2 reps at the CENEB station near Ciudad Obregón.
+	Plant height and phenology were only observed in the first rep.
+	The introgression (for example 'NS.3BL') is in variety_traits; Borlaug100 is the recurrent parent.
+	NOT PROCESSED: 'Sheet2' of the files for trials 1 to 3 repeats the yield of the first rep.
 "
 
 	uri <- "hdl:11529/10549342"
@@ -30,14 +27,14 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
 		data_organization = "CIMMYT",
 		publication = NA,
-		project = "Leymus introgression lines, CENEB 2024-25",
+		project = NA,
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
 		response_vars = "yield;plant_height;heading_days;flowering_days;maturity_days",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 90
 	)
 
@@ -83,6 +80,10 @@ notes <- "
 
 	d <- rbind(d1, d2, d3, d4, d5, d6)
 	d <- d[!is.na(d$variety) & nzchar(d$variety), ]
+	# the recurrent parent; its selection history is used as name in the data
+	i <- d$variety_code == "WGE000007806808"
+	d$variety[i] <- "BORLAUG100 F2014"
+	d$variety_traits[i] <- "Recurrent parent"
 	d$treatment <- d$variety
 	d$crop <- "wheat"
 	d$variety_type <- "spring"
@@ -96,7 +97,9 @@ notes <- "
 	d$longitude <- -109.930
 	d$geo_uncertainty <- 1000
 	d$geo_from_source <- FALSE
+	d$geo_source <- "LLM memory"
 	d$planting_date <- "2024"
+	d$harvest_date <- "2025"
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 

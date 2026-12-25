@@ -2,7 +2,7 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# sound_mature_kernel: SMK, sound mature kernels, %
+# sound_mature_kernel: sound mature kernels (%)
 
 carob_script <- function(path) {
 
@@ -13,21 +13,21 @@ Medium-Duration Groundnut for Multi-location evaluation comprises 15 breeding li
 "
 
 issues <- "
-	Title mentions foliar diseases but file has no disease scores; moved from pest_disease.
-	Plot 102 DFWkgha = 19982.2 kg/ha (others 1280-2564); likely 10x typo; left as recorded.
-	First plant-count pair: NPLE - NPH = 25 on all non-missing plots; second count/weight block incompatible.
-	Plot 312 (FDRF7-57) has NA for all measured traits; kept as recorded.
-	Plot area unreported; NPLE/NPH cannot be converted to plant_density.
+	Not clear how dry the pods and fodder were; assumed to be air-dried.
+	The file has a second set of counts and weights that disagrees with the first (pod yield 27-1212 versus 788-2603 kg/ha).
 "
 
 notes <- "
-	Missing: harvest_date, N_fertilizer, P_fertilizer, K_fertilizer
-	Rainfed medium-duration groundnut trial (15 breeding lines + 3 SAMNUT) at Gumel, Nigeria, 2015.
-	Dataverse timePeriodCovered repeats across 2015 deposits; planting year \"2015\" only.
-	DPWkgha dry pod (yield_moisture = 0); DFWkgha dry fodder; HSW * 10 = seed_weight; DEM/DFF/DM phenology.
-	Coordinates from sister Gumel trial doi:10.21421/D2/26DKAT; Dataverse bbox not used.
-	Not processed: NPLE...9, NPH...10: plants emerged/harvested per plot; plot area unknown.
-	Not processed: NPLE...17, NPH...18, DFW, DPWg, DPWKg, DPWKg_h: second incompatible count/weight block.
+	Rainfed medium-duration groundnut trial (15 breeding lines, 3 released varieties, 3 reps) at Gumel, Nigeria, 2015.
+	DPWkgha is pod yield and DFWkgha is fodder; considered air-dried, therefore yield_isfresh = TRUE and fwy_residue.
+	Fodder of plot 102 is 19982.2 kg/ha (others 1280-2564); set to NA.
+	Plot 312 (FDRF7-57) has no measurements.
+	The title mentions foliar diseases, but the file has no disease scores.
+	Coordinates are the center of the Google map linked in the dataset description.
+	Same entries and field layout as the trial at IAR (doi:10.21421/D2/U80KCS), with different yields.
+	MISSING: planting_date (year only), harvest_date, N_fertilizer, P_fertilizer, K_fertilizer.
+	NOT PROCESSED: NPLE and NPH (number of plants), because plot size is not reported; NPLE - NPH is 25 in all plots.
+	NOT PROCESSED: second set of plant counts and weights (last six columns), see issues.
 "
 
 	uri <- "doi:10.21421/D2/H2GX2F"
@@ -41,17 +41,20 @@ notes <- "
 		design = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;dmy_residue;seed_weight;shelling_percentage;emergence_days;flowering_days;maturity_days;sound_mature_kernel",
+		response_vars = "yield;fwy_residue;seed_weight;shelling_percentage;emergence_days;flowering_days;maturity_days;sound_mature_kernel",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 80
 	)
 
 	f <- ff[basename(ff) == "Data file of Medium duration lines for agronomic traits in the location Gumel..xlsx"]
 	r <- carobiner::read.excel(f, na = "NA")
 
-	variety <- trimws(r$Variety)
+	variety <- sub("^SAMNUT", "SAMNUT ", trimws(r$Variety))
+	fodder <- as.numeric(r$DFWkgha)
+	# impossible value (19982.2); the other plots have 1280 to 2564
+	fodder[fodder > 10000] <- NA
 
 	d <- data.frame(
 		country = "Nigeria",
@@ -70,23 +73,23 @@ notes <- "
 		flowering_days = as.numeric(r$DFF),
 		maturity_days = as.numeric(r$DM),
 		yield = as.numeric(r$DPWkgha),
-		dmy_residue = as.numeric(r$DFWkgha),
+		fwy_residue = fodder,
 		seed_weight = as.numeric(r$HSW) * 10,
 		shelling_percentage = as.numeric(r[["Shelling ratio"]]),
 		sound_mature_kernel = as.numeric(r$SMK),
 		yield_part = "pod",
-		yield_moisture = 0,
+		yield_isfresh = TRUE,
+		season = "wet",
 		irrigated = FALSE,
 		planting_date = "2015",
 		trial_id = "Gumel_2015",
 		on_farm = FALSE,
 		is_survey = FALSE,
-		# sister Gumel trial doi:10.21421/D2/26DKAT
-		longitude = 9.4044169,
-		latitude = 12.6232524,
-		geo_from_source = FALSE,
-		geo_uncertainty = 2000,
-		geo_source = "Gumel town (doi:10.21421/D2/26DKAT)"
+		# center of the Google map linked in the dataset description
+		longitude = 9.3834,
+		latitude = 12.6223,
+		geo_from_source = TRUE,
+		geo_uncertainty = 500
 	)
 
 	carobiner::write_files(path, meta, d, issues = issues, notes = notes)

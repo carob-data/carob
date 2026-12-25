@@ -1,9 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NEW VALUES
-# season: post-rainy (Nigeria post-rainy / dry-season planting)
-
 carob_script <- function(path) {
 
 "
@@ -13,17 +10,18 @@ Medium-Duration Multi-location trial conducted under Post-season .The trial was 
 "
 
 issues <- "
-	Title mentions foliar diseases but file has only dry pod yield; moved from pest_disease.
-	Dataverse bbox is IAR&T Ibadan; description names IAR — Samaru coords used pending confirmation.
-	irrigated not stated; left NA.
+	The map linked in the description points to Ibadan (7.36, 3.85), the text to IAR (Samaru, Zaria); Samaru was used.
+	Not clear how dry the pods were; assumed to be air-dried.
 "
 
 notes <- "
-	Missing: harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
-	Medium-duration groundnut trial (15 varieties x 3 reps, 5 blocks/rep) at IAR Nigeria, post-rainy 2015.
-	Dataverse timePeriodCovered repeats across 2015 deposits; planting year \"2015\" only.
-	DPWkgha is dry pod weight (yield_part = \"pod\", yield_moisture = 0).
-	Dataverse bounding-box coordinates were not used as point coordinates.
+	Medium-duration groundnut trial (15 varieties, 3 reps with 5 blocks each) at IAR, Nigeria, post-rainy season 2015 (season = dry).
+	DPWkgha is the dry pod weight; considered air-dried, therefore yield_isfresh = TRUE.
+	The title mentions foliar diseases, but the file only has pod yield.
+	Coordinates are for the IAR station at Samaru; adm2 is from GADM 4.1.
+	KAMPALA and KWANKWASO were considered local varieties because of their names.
+	Same trial series as doi:10.21421/D2/LIY0MP (BUK), P9GELX, and THR8L8 at other sites; no shared records.
+	MISSING: irrigated, planting_date (year only), harvest_date, N_fertilizer, P_fertilizer, K_fertilizer.
 "
 
 	uri <- "doi:10.21421/D2/EUDKST"
@@ -40,21 +38,22 @@ notes <- "
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 75
 	)
 
 	f <- ff[basename(ff) == "Data file of medium duration multi-location trial post rainy in IAR.xlsx"]
 	r <- carobiner::read.excel(f, na = "NA")
 
-	variety <- trimws(r$Variety)
+	variety <- sub("^SAMNUT-", "SAMNUT ", trimws(r$Variety))
 	vtype <- rep("breeding line", length(variety))
 	vtype[grepl("^SAMNUT", variety)] <- "released variety"
-	vtype[variety %in% c("KAMPALA", "KWANKWASO")] <- "landrace"
+	vtype[variety %in% c("KAMPALA", "KWANKWASO")] <- "local variety"
 
 	d <- data.frame(
 		country = "Nigeria",
 		adm1 = "Kaduna",
+		adm2 = "Sabon Gari",
 		location = "Samaru",
 		site = "IAR",
 		crop = "groundnut",
@@ -67,13 +66,13 @@ notes <- "
 		plot_id = as.character(r[["Plot no"]]),
 		yield = as.numeric(r$DPWkgha),
 		yield_part = "pod",
-		yield_moisture = 0,
-		season = "post-rainy",
+		yield_isfresh = TRUE,
+		season = "dry",
 		planting_date = "2015",
 		trial_id = "IAR_2015",
 		on_farm = FALSE,
 		is_survey = FALSE,
-		# IAR Samaru (Zaria); Dataverse bbox conflicts (Ibadan)
+		# IAR Samaru, Zaria
 		longitude = 7.633,
 		latitude = 11.183,
 		geo_from_source = FALSE,

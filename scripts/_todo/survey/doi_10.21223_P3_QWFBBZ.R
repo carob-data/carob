@@ -10,45 +10,24 @@ The Marando Bora (MB) project was implemented by the International Potato Center
 The Marando Bora Baseline survey objective was to address the main problems associated with sweetpotato vine availability and distribution by developing a sustainable seed system for sweetpotato. It used voucher and mass distribution strategies to address these problems. Using decentralized vine multipliers in the communities and mass distribution, the project ensured timely access to planting vines at the beginning of the rainy season.
 "
 
-issues <- "
-	No coordinates in the cover file.
-	write_files: missing variables: latitude, longitude.
+	issues <- "
+	The survey has no yields that can be used. See notes.
 "
 
-notes <- "
-	Marando Bora baseline, September 2010. Country is Tanzania from geographicCoverage and from the abstract (Lake Zone, Tanzania).
-	Region, district, ward, and village are the value labels on A01-A04. There is no latitude or longitude column. A15G is labeled Elevation and the values are 950-1644, stored as meters.
-	Year code 10 is 2010. Every interview is in month 9. L01 is land owned and L02 is land used, both labeled as hectares for the 2008/9 season.
-	Not processed: Cover-page consent, enumerator and supervisor codes, interview start and end times, and callback.
-	Not processed: mbbase_pg5_crop production.dta and mbbase_pg7_sweetpotato_production.dta. Harvest quantities use a unit code, and the crop is a crop code.
-	Not processed: Vine transactions, nutrition knowledge, dietary diversity, food security, shocks, assets, housing, demography, groups, sales, labour, and credit files.
-	Not processed: haconver.dta, sp_conv.dta, the questionnaire workbook, and the dictionary.
-	Not processed: mbase_questionnaire_20173001.xlsx: design, layout, or protocol sheet, not plot or survey records.
-	Not processed: mbbase_dictionary_20173001.xls: documentation or a codebook, not an observation table.
-	Not processed: mbbase_pg10_sold_gave_out_vines.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: mbbase_pg10_vines_transaction.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: mbbase_pg11_received_vines.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: mbbase_pg13_sweetpotato_knowledge_and_practice.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: mbbase_pg14_sp_varietal_preferences.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: mbbase_pg15_vit A knowledge_nutritional knowledge.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: mbbase_pg16_food_consumption_frequency.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: mbbase_pg17_man's knowledge of vit A.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: mbbase_pg18_food_security.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: mbbase_pg19_shocks.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: mbbase_pg2_adult_demog.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: mbbase_pg20_economic activities.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: mbbase_pg20_livestock and fishery.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: mbbase_pg21_assets.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: mbbase_pg22_main housing.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: mbbase_pg3_child_demog.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: mbbase_pg3_dietary_diversity.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: mbbase_pg4_farmer_group.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: mbbase_pg4_group_activities.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: mbbase_pg6_crop_sales.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: mbbase_pg6_road_access.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: mbbase_pg7_sp_cassava_sales.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: mbbase_pg8_labour_and_credit.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
-	Not processed: mbbase_pg9_attitude_practice_knowledge.dta: not read. Stata .dta table. Observation records are missing from d until this file is standardized.
+	notes <- "
+	Household survey in September 2010, about the crops of the 12 months before the interview.
+	434 of the 621 households were also in the endline survey (doi:10.21223/P3/ZQJNRS), with the same hhid.
+	One record for each household and crop: sweetpotato (all types), orange-fleshed sweetpotato, and cassava.
+	The questions about the other sweetpotato may include the orange-fleshed sweetpotato.
+	field_size is the total area of the crop.
+	The harvest date is the first month with a major harvest, or a minor harvest if there was none.
+	disease_severity is for cassava brown streak disease, as reported by the farmer.
+	Sex, age and education are of the head of the household.
+	The coordinates are for the district.
+	MISSING: planting dates, varieties, fertilizer use.
+	NOT PROCESSED: harvests of sweetpotato and cassava. They were asked as the frequency and amount in months with a minor or major harvest. In the endline survey, the yields that follow from this are not related to the reported harvests.
+	NOT PROCESSED: harvest of the three most productive crops (without area).
+	NOT PROCESSED: vine exchange, sales, knowledge, groups, credit, food security, diets, and assets other than livestock.
 "
 
 	uri <- "doi:10.21223/P3/QWFBBZ"
@@ -58,57 +37,91 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=5,
 		data_organization = "CIP; WUR",
 		publication = NA,
-		project = NA,
+		project = "Marando Bora",
 		design = NA,
 		data_type = "survey",
+		treatment_vars = "none",
+		response_vars = "none",
+		related_to = "doi:10.21223/P3/ZQJNRS",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 20
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 75
 	)
 
-	from_labels <- function(x) {
-		v <- attr(x, "labels")
-		y <- trimws(as.character(x))
-		if (is.null(v)) return(y)
-		names(v)[match(y, as.character(unname(v)))]
-	}
+	fhh <- ff[basename(ff) == "mbbase_pg1_cover_page.dta"]
+	fmem <- ff[basename(ff) == "mbbase_pg2_adult_demog.dta"]
+	fland <- ff[basename(ff) == "mbbase_pg4_agricultural land.dta"]
+	fsp <- ff[basename(ff) == "mbbase_pg7_sweetpotato_production.dta"]
+	flive <- ff[basename(ff) == "mbbase_pg20_livestock and fishery.dta"]
 
-	f <- ff[basename(ff) == "mbbase_pg1_cover_page.dta"]
-	r <- haven::read_dta(f)
-	f1 <- ff[basename(ff) == "mbbase_pg4_agricultural land.dta"]
-	r1 <- haven::read_dta(f1)
-	hid <- trimws(as.character(r$hhid))
-	i <- match(hid, trimws(as.character(r1$hhid)))
-	yr <- as.integer(r$A16C)
-	yr <- ifelse(yr < 100L, yr + 2000L, yr)
+	rhh <- haven::read_dta(fhh, encoding="latin1")
+	rmem <- haven::read_dta(fmem, encoding="latin1")
+	rland <- haven::read_dta(fland, encoding="latin1")
+	rsp <- haven::read_dta(fsp, encoding="latin1")
+	rlive <- haven::read_dta(flive, encoding="latin1")
 
+	hv <- as.matrix(sapply(rsp[paste0("SP11", LETTERS[1:12])], as.numeric))
+	first <- apply(hv, 1, function(x) c(which(x == 2), which(x == 1))[1])
 	d <- data.frame(
-		hhid = hid,
-		country = "Tanzania",
-		adm1 = carobiner::fix_name(from_labels(r$A01), "title"),
-		adm2 = carobiner::fix_name(from_labels(r$A02), "title"),
-		adm3 = carobiner::fix_name(from_labels(r$A03), "title"),
-		location = carobiner::fix_name(from_labels(r$A04), "title"),
-		crop = "sweetpotato",
-		elevation = as.numeric(r$A15G),
-		hh_size = as.numeric(r$A08B1),
-		farmland_owned = as.numeric(r1$L01)[i],
-		farmland = as.numeric(r1$L02)[i],
-		date = sprintf("%04d-%02d-%02d", yr, as.integer(r$A16B), as.integer(r$A16A)),
-		trial_id = hid,
-		geo_from_source = FALSE,
-		on_farm = TRUE,
-		is_survey = TRUE
+		hhid = as.character(rsp$hhid),
+		crop = ifelse(rsp$SP09 == 4, "cassava", "sweetpotato"),
+		flesh_color = ifelse(rsp$SP09 == 9, "orange", NA),
+		field_size = as.numeric(rsp$SP16A),
+		# October 2009 to September 2010
+		harvest_date = c(sprintf("2009-%02d", 10:12), sprintf("2010-%02d", 1:9))[first],
+		disease = ifelse(rsp$SP09 == 4 & rsp$SP06 == 1, "cassava brown streak", NA),
+		disease_severity = c("low", "medium", "high")[match(rsp$SP07, 1:3)]
 	)
+	d$disease_severity[is.na(d$disease)] <- NA
+	# there is a row for each of the three crops, also if it is not grown
+	d <- d[rsp$SP16B == 3 & d$field_size > 0, ]
+
+	i <- match(d$hhid, rland$hhid)
+	d$farmland_owned <- as.numeric(rland$L01)[i]
+	d$cropland_used <- as.numeric(rland$L02)[i]
+	d$n_fields <- as.integer(rland$L03)[i]
+
+	head <- rmem[rmem$D3 == 1, ]
+	i <- match(d$hhid, head$hhid)
+	d$sex <- c("female", "male")[match(head$D2[i], 0:1)]
+	d$age <- 2010 - as.numeric(head$D4)[i]
+	d$education <- as.character(cut(as.numeric(head$D7)[i], c(-1, 0, 6, 7, 10, 11, 13, 22), c("none", "primary incomplete", "primary", "secondary incomplete", "secondary", "advanced secondary", "tertiary")))
+
+	i <- match(d$hhid, rhh$hhid)
+	d$hh_size <- as.numeric(rhh$A08B1)[i]
+	d$cooperative_member <- as.numeric(rhh$A08B3)[i] == 1
+	d$country <- "Tanzania"
+	d$adm1 <- as.character(haven::as_factor(rhh$A01))[i]
+	d$adm2 <- as.character(haven::as_factor(rhh$A02))[i]
+	d$adm3 <- carobiner::fix_name(gsub("\u0092", "'", as.character(haven::as_factor(rhh$A03))[i]), "title")
+	d$location <- carobiner::fix_name(gsub("\u0092", "'", as.character(haven::as_factor(rhh$A04))[i]), "title")
+	d$elevation <- as.numeric(rhh$A15G)[i]
+	d$interview_date <- sprintf("2010-%02d-%02d", as.integer(rhh$A16B), as.integer(rhh$A16A))[i]
+
 	geo <- data.frame(
 		adm2 = c("Bunda", "Geita", "Ilemela", "Magu", "Misungwi", "Musoma", "Nyamagana", "Sengerema", "Ukerewe"),
 		latitude = c(-2.0500, -2.8725, -2.4500, -2.5896, -2.8500, -1.5000, -2.5164, -2.6419, -2.0333),
 		longitude = c(33.8667, 32.2295, 32.9167, 33.4381, 33.0833, 33.8000, 32.9175, 32.6225, 33.0167)
 	)
-	m <- match(d$adm2, geo$adm2)
-	d$latitude <- geo$latitude[m]
-	d$longitude <- geo$longitude[m]
+	i <- match(d$adm2, geo$adm2)
+	d$latitude <- geo$latitude[i]
+	d$longitude <- geo$longitude[i]
+	d$geo_from_source <- FALSE
+	d$geo_source <- "LLM memory"
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	d$trial_id <- "Marando Bora baseline"
+	d$on_farm <- TRUE
+	d$is_survey <- TRUE
+
+	animals <- c("cattle", "goat", "sheep", "pig", "chicken", "rabbit", "duck", "donkey")
+	v <- paste0("LSF02", c("B", "C", "D", "E", "F", "G", "H", "J"))
+	long <- data.frame(
+		hhid = rep(as.character(rlive$hhid), length(v)),
+		animal = rep(animals, each=nrow(rlive)),
+		heads = as.numeric(unlist(rlive[v]))
+	)
+	long <- long[long$heads >= 0 & long$hhid %in% d$hhid, ]
+
+	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

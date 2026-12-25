@@ -2,12 +2,14 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# crop_year: reference year of the flood or normal cropping season, not a planting date.
-# land_type_: land type as recorded (lowland, upland, medium, intermediate, highland)
-# crop_establishment_: TPR (transplanted), DSR (dry direct-seeded), WSR (wet direct-seeded)
-# planting_month_, harvest_month_: month of planting and harvest (with the week in planting_week_, harvest_week_)
-# variety_choice_reason_: reason for growing the variety
-# season_code_: undocumented numeric season code (Indonesia only)
+# largest_parcel: TRUE if the record is for the variety on the largest rice parcel of the household; the inputs were only recorded for that parcel
+# planting_week: week of the month in which the crop was planted
+# harvest_week: week of the month in which the crop was harvested
+
+## NEW VALUES
+# crop: galangal
+# insecticide: cartap
+# fungicide: isoprothiolane, iprobenfos
 
 carob_script <- function(path) {
 
@@ -18,265 +20,34 @@ This is a household baseline survey that will measure ex-post and ex-ante econom
 "
 
 issues <- "
-	Units of Area and Prod are not given in the variable list (\"BaselineVarList.xls\"); values imply ha and kg (yields 0-7.9 t/ha). Verify.
-	Indonesia (676 households) is numerically coded (Landtype, Season, MVTV, CEM, PlMonth) and there is no code list; only district, variety, flood/normal, area and yield are mapped; its codes are kept as \"code n\" in land_type_ and crop_establishment_ and in season_code_, so a human can decode them. Indonesia Intro has duplicated FarmerIDs and no Normal/Flood years.
-	Thailand province is unknown (districts \"Sahatart\" and \"Sampanta\"; the project lists Prachinburi and Ubon Ratchathani).
-	Many Cambodian households have implausible or missing NormalYear/FloodYear (1996 - 2008); used as given.
-	Planting dates are unavailable. Dry season crops may have been planted in the previous calendar year.
-	The Philippines (Nueva Ecija and North Cotabato) data are in a different, questionnaire-page layout (\"... raw data_Sub1.xls\" with \"Documentation_Sub1 ...xls\") and are not processed.
-	Not processed: Part 20 (largest parcel: soil type, tenure, price), 20A (material inputs incl. fertilizer quantities for the largest parcel; product names in free text), 20B/20C (power, labor), Part 03 (other crops), 05 (crop disposal), 06 (coping practices), income, assets, consumption, relief, information modules. Fertilizer N/P/K are therefore not mapped.
-	Several varieties are recorded together (\"RD10 and TDK1\"); kept as given.
-	No coordinates (GeogDegree/GeogMins are empty).
+	Units of area and production are not in the variable list; they are taken as ha and kg (median rice yields of 1 to 4 t/ha).
+	Indonesia has numeric codes without a code list. Season 1 (planted November to February) is taken as wet and season 2 as dry.
+	The codes for land type, planting method and variety type in Indonesia, and for varieties in the Philippines, could not be decoded.
+	The normal and flood years are as given by the farmers and go back to 1978. They are missing for Indonesia.
+	Thailand: 'Sampanta' is taken to be in Prachin Buri and 'Sahatart' in Ubon Ratchathani, the two provinces of the project.
+	Coordinates are approximate, except for Indramayu; names of provinces and districts were not checked against GADM.
 "
 
 notes <- "
-	Baseline household survey (2008) of the \"Dissemination of submergence-tolerant varieties\" project (STRASA), exported from Access as one
-	set of tables per country. Files without suffix, with \"_1\", \"_2\" and with prefix \"1\" are different countries (not duplicates): Laos: \"Tbl_Part 04 Rice Varieties Grow.xlsx\" + \"Tbl_Part 0 Intro.xlsx\" Central Vietnam: \"..._1.xlsx\"; South Vietnam: \"..._2.xlsx\" Cambodia: \"Tbl_Part 04 Rice Varieties Grow.xls\" + \"Tbl_Part 0 Intro.xls\" Thailand: \"Tbl_Part 04 Rice Varieties Grown_1.xls\" + \"Tbl_Part 0 Intro_2.xls\" Indonesia: \"1Tbl_Part 04 Rice Varieties Grow.xls\" (numerically coded)
-	Mapped: Part 04 \"Rice varieties grown\" = household x flood/normal year x season x variety, with land type, crop establishment method,
-	area, production, planting and harvest month. One record per row.
-	yield = Prod / Area (the files' own Yield column equals Prod / Area).
-	Crop reference year is the household's \"NormalYear\" or \"FloodYear\" from the Intro table.
-	Provinces (adm1) from \"Project details.xlsx\" and the district names; Cambodia from the Province column.
-	Vietnamese seasons: Winter-Spring -> dry, Summer-Autumn -> early wet, Autumn-Winter -> late wet.
-	season_constraint is \"flood\" for the flood-year records.
-	planting_method: TPR = transplanting; DSR and WSR = direct seeding (crop_establishment_ keeps dry/wet seeding).
-	Not processed: 1Tbl_Part 0 Intro.xls: not read. sheet Tbl_Part 0 Intro: FarmerID, Country, Respondent, InterviewDate, Village, Ethnic, District, GeogDegree, GeogMins, PVS, NormalYear, FloodYear, .... Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 01 HH_Info.xls: not read. sheet Tbl_Part 01 HH_Info: FarmerID, District, Village, Relation, Respondent, Age, Sex, EducLevel, EducYear, PrimOccu, SecOccu, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 02A2B Landhold_Submerg.xls: not read. sheet Tbl_Part 02A2B Landhold_Submerg: FarmerID, District, Village, Landtype, Parcel, Plot, Area, SoilType, Tenure, Irrigation, AreaWS, AreaDS, .... Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 03 Land Use.xls: not read. sheet Tbl_Part 03 Land Use: FarmerID, District, Village, FloodNormal, Landtype, Season, Crop, Area, MProd, Yield, MValue, MPrice, .... Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 05 Crop Disposal.xls: not read. sheet Tbl_Part 05 Crop Disposal: FarmerID, District, Village, FloodNormal, Crop, TotalProd, QtySold, SaleValue, Price, QtySeeds, QtyFeeds, QtyPayment, .... Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 06 Mgt_Practice.xls: not read. sheet Tbl_Part 06 Mgt_Practice: FarmerID, District, Village, UseCEMFlood, UseCEMFloodDateFr, UseCEMFloodDateTo, LaborUseFrom, LaborUseTo, UseCEMFloodYes, AdjAreaPlantedF, AdjAreaPlantedFChg, AdjAreaPlantedYes, .... Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 07A Farm Income.xls: not read. sheet Tbl_Part 07A Farm Income: FarmerID, District, Village, FloodNormal, IncomeType, Sex, Worktype, HHAct, Workplace, Dayswork, ValueKind, ValueCash, .... Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 07B Non-Farm Income.xls: not read. sheet Tbl_Part 07B Non-Farm Income: FarmerID, District, Village, FloodNormal, IncomeType, Sex, Worktype, HHAct, Workplace, Dayswork, ValueCash, DailyWage, .... Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 07B NonFarm_wage.xls: not read. sheet Tbl_Part 07B NonFarm_wage: FarmerID, District, Village, WageRate, ChangeWage, WageMuch. Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 07C Animal Prod_Sales.xls: not read. sheet Tbl_Part 07C Animal Prod_Sales: FarmerID, District, Village, FloodNormal, Items, Qty, Unit, VaIue, Price, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 08A Animal Sale_Mortga.xls: not read. sheet Tbl_Part 08A Animal Sale_Mortga: FarmerID, District, Village, FloodNormal, ItemType, Stock, SoldMort, Qty, VaIue, Price, SoldWhen, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 08B Sell Farm_Implemen.xls: not read. sheet Tbl_Part 08B Sell Farm_Implemen: FarmerID, District, Village, FloodNormal, ItemType, Stock, SoldMort, Qty, VaIue, Price, SoldWhen, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 08C Sell Other_Asset.xls: not read. sheet Tbl_Part 08C Sell Other_Asset: FarmerID, District, Village, FloodNormal, ItemType, Items, Qty, Unit, VaIue, Price, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 08D Mortgaging of_Asse.xls: not read. sheet Tbl_Part 08D Mortgaging of_Asse: FarmerID, District, Village, FloodNormal, Item, Value, Source, IntRate, Purpose, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 09 Borrowing.xls: not read. sheet Tbl_Part 09 Borrowing: FarmerID, District, Village, FloodNormal, ItemType, Item, Qty, Value, Price, Source, IntRate, Purpose, .... Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 10 Income from_other.xls: not read. sheet Tbl_Part 10 Income from_other: FarmerID, District, Village, Item, Normal, Flood, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 12 Relief_Programs.xls: not read. sheet Tbl_Part 12 Relief_Programs: FarmerID, District, Village, Govt cash donation, Govt free food, Govt input subsidy, Govt free seeds, Govt free fodder, Govt free fingerlings, Other Gov't Relief, Amount of Gov't Cash Relief, NGO cash donation, .... Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 13 Asset_Acquisition.xls: not read. sheet Tbl_Part 13 Asset_Acquisition: FarmerID, District, Village, Item, MonthsAsset, AmountPaid, IncomeSource, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 14 Consumption_Pattern.xls: not read. sheet Tbl_Part 14 Consumption_Pattern: FarmerID, District, Village, Items, DONormal, DOFlood, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 15 Consumption_Behavio.xls: not read. sheet Tbl_Part 15 Consumption_Behavio: FarmerID, District, Village, EatNormal, EatFlood, EatLess, EatExtra, ExtraItems, DeferPayments, DepleteSavings, ConsumeSeed, SchoolDropout, .... Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 16A Food_purchase.xls: not read. sheet Tbl_Part 16A Food_purchase: FarmerID, District, Village, FloodNormal, Item, Cost, Source, Amount, VaIue, Price, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 16B Food Price_Change.xls: not read. sheet Tbl_Part 16B Food Price_Change: FarmerID, District, Village, FoodPriceInc, HowMuch, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 17A Animal_Nutrition.xls: not read. sheet Tbl_Part 17A Animal_Nutrition: FarmerID, District, Village, NFeeding, FFeeding, AnimalLost, Fishpond, OtherResponse, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 17B Animal_Lost.xls: not read. sheet Tbl_Part 17B Animal_Lost: FarmerID, District, Village, Animals, AnimalQty, AnimalValue, Price, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 18 Community mgt_pract.xls: not read. sheet Tbl_Part 18 Community mgt_pract: FarmerID, District, Village, Efforts, EffortsYes, FarmersShare, GovtAsst, GovtAsstYes, Insurance, Participate, ParticipateYes, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 19A Access to_info.xls: not read. sheet Tbl_Part 19A Access to_info: FarmerID, District, Village, Rice, Soil, Animal, OtherCrops, NewRice, RicePest, Aqua, Weather, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 19B Other info_source.xls: not read. sheet Tbl_Part 19B Other info_source: FarmerID, District, Village, OtherInfo, OtherInfoSource. Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 20 Largest_Parcel.xls: not read. sheet Tbl_Part 20 Largest_Parcel: FarmerID, District, Village, Landtype, Season, Cem, Variety, VarietyType, Parcel, Plot, SoilType, Tenure, .... Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 20A Input_use.xls: not read. sheet Tbl_Part 20A Input_use: FarmerID, District, Village, Season, CEM, VarietyType, Specify, Inputs, Unit, Area, PriceRent, PricePerUnit, .... Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 20B Power_use.xls: not read. sheet Tbl_Part 20B Power_use: FarmerID, District, Village, Season, CEM, VarietyType, Inputs, Specify, Unit, Area, PriceRent, CPriceRent, .... Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 20C Labor_inputhrs.xls: not read. sheet Tbl_Part 20C Labor_inputhrs: FarmerID, District, Village, HoursWorkperDay, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 20C Labor_use.xls: not read. sheet Tbl_Part 20C Labor_use: FarmerID, District, Village, Season, CEM, VarietyType, Inputs, Specify, Area, FamilyDays, HiredDays, TotalDays, .... Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 21A Division_of_labor.xls: not read. sheet Tbl_Part 21A Division_of_labor: FarmerID, District, Village, RiceFarmAct, HOwnedFarm, WOwnedFarm, HOthersFarm, WOthersFarm, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: 1Tbl_Part 21B Other_Income.xls: not read. sheet Tbl_Part 21B Other_Income: FarmerID, District, Village, OtherIncomeGen, Husband, Wife, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Documentation_Sub1 north cotabato.xls: not read. sheet P1 (of 12): ID name, Description. Observation records are missing from d until this file is standardized.
-	Not processed: documentation_Sub1 Nueva Ecija.xls: not read. sheet p1 (of 12): id, ...2. Observation records are missing from d until this file is standardized.
-	Not processed: North cotabato raw data_Sub1.xls: not read. sheet Page1 (of 12): id, p1I1, p1I2, p1I3, p1I4, p1I5, p1I6, p1I7, p1I8, p1I9, p1Iqualifier1, p1Iqualifier2, .... Observation records are missing from d until this file is standardized.
-	Not processed: Nueva Ecija raw data_Sub1.xls: not read. sheet Page1 (of 12): id, p1q1, p1q2, norm_yr, fld_yr, p111_1, p111_2, p111_3, p111_4, p111_5, p111_6, p122_1...12, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_farmercode.xlsx: not read. sheet Tbl_farmercode: FarmerID, Country, Respondent, InterviewDate, Village, Ethnic, District, GeogDegree, GeogMins, PVS, NormalYear, FloodYear, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_farmercode_1.xlsx: not read. sheet Tbl_farmercode: FarmerID, Country, Respondent, InterviewDate, Village, Ethnic, District, GeogDegree, GeogMins, PVS, NormalYear, FloodYear, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 0 Intro_1.xls: same table as the file of this name that is read.
-	Not processed: Tbl_Part 01 HH_Info.xls: not read. sheet Tbl_Part 01 HH_Info: FarmerID, Country, Province, District, Relation, Respondent, Age, Sex, EducLevel, EducYear, PrimOccu, SecOccu, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 01 HH_Info.xlsx: not read. sheet Tbl_Part_01_HH_Info: FarmerID, District, Village, Relation, Respondent, Age, Sex, EducLevel, EducYear, PrimOccu, SecOccu, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 01 HH_Info_1.xls: not read. sheet Tbl_Part 01 HH_Info: FarmerID, District, Village, Relation, Respondent, Age, Sex, EducLevel, EducYear, PrimOccu, SecOccu, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 01 HH_Info_1.xlsx: not read. sheet Tbl_Part_01_HH_Info: FarmerID, District, Village, Relation, Respondent, Age, Sex, EducLevel, EducYear, PrimOccu, SecOccu, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 01 HH_Info_2.xls: not read. sheet Tbl_Part 01 HH_Info: FarmerID, District, Village, Relation, Respondent, Age, Sex, EducLevel, EducYear, PrimOccu, SecOccu, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 01 HH_Info_2.xlsx: not read. sheet Tbl_Part_01_HH_Info: FarmerID, District, Village, Relation, Respondent, Age, Sex, EducLevel, EducYear, PrimOccu, SecOccu, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 02A2B Landhold_Submerg.xls: not read. sheet Tbl_Part 02A2B Landhold_Submerg: FarmerID, Country, Province, District, Landtype, Parcel, Plot, Area, SoilType, Tenure, Irrigation, AreaWS, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 02A2B Landhold_Submerg.xlsx: not read. sheet Tbl_Part_02A2B_Landhold_Submerg: FarmerID, District, Village, Landtype, Parcel, Plot, Area, SoilType, Tenure, Irrigation, AreaWS, AreaDS, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 02A2B Landhold_Submerg_1.xlsx: not read. sheet Tbl_Part_02A2B_Landhold_Submerg: FarmerID, District, Village, Landtype, Parcel, Plot, Area, SoilType, Tenure, Irrigation, AreaWS, AreaDS, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 02A2B Landhold_Submerg_2.xlsx: not read. sheet Tbl_Part_02A2B_Landhold_Submerg: FarmerID, District, Village, Landtype, Parcel, Plot, Area, SoilType, Tenure, Irrigation, AreaWS, AreaDS, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 02A2B Landhold_Submerge.xls: not read. sheet Tbl_Part 02A2B Landhold_Submerg: FarmerID, District, Village, Landtype, Parcel, Plot, Area, SoilType, Tenure, Irrigation, AreaWS, AreaDS, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 02A2B Landhold_Submerge_1.xls: not read. sheet Tbl_Part 02A2B Landhold_Submerg: FarmerID, District, Village, Landtype, Parcel, Plot, Area, SoilType, Tenure, Irrigation, AreaWS, AreaDS, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 03 Land Use.xls: not read. sheet Tbl_Part 03 Land Use: FarmerID, Country, Province, District, FloodNormal, Landtype, Season, Crop, Area, MProd, Yield, MValue, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 03 Land Use.xlsx: not read. sheet Tbl_Part_03_Land_Use: FarmerID, District, Village, FloodNormal, Landtype, Season, Crop, Area, MProd, Yield, MValue, MPrice, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 03 Land Use_1.xls: not read. sheet Tbl_Part 03 Land Use: FarmerID, District, Village, FloodNormal, Landtype, Season, Crop, Area, MProd, MValue, ByProd, ByValue, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 03 Land Use_1.xlsx: not read. sheet Tbl_Part_03_Land_Use: FarmerID, District, Village, FloodNormal, Landtype, Season, Crop, Area, MProd, Yield, MValue, MPrice, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 03 Land Use_2.xls: not read. sheet Tbl_Part 03 Land Use: FarmerID, District, Village, FloodNormal, Landtype, Season, Crop, Area, MProd, Yield, MValue, MPrice, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 03 Land Use_2.xlsx: not read. sheet Tbl_Part_03_Land_Use: FarmerID, District, Village, FloodNormal, Landtype, Season, Crop, Area, MProd, Yield, MValue, MPrice, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 05 Crop Disposal.xls: not read. sheet Tbl_Part 05 Crop Disposal: FarmerID, Country, Province, District, FloodNormal, Crop, TotalProd, QtySold, SaleValue, Price, QtySeeds, QtyFeeds, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 05 Crop Disposal.xlsx: not read. sheet Tbl_Part_05_Crop_Disposal: FarmerID, District, Village, FloodNormal, Crop, TotalProd, QtySold, SaleValue, Price, QtySeeds, QtyFeeds, QtyPayment, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 05 Crop Disposal_1.xls: not read. sheet Tbl_Part 05 Crop Disposal: FarmerID, District, Village, FloodNormal, Crop, TotalProd, QtySold, SaleValue, QtySeeds, QtyFeeds, QtyPayment, QtyOther, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 05 Crop Disposal_1.xlsx: not read. sheet Tbl_Part_05_Crop_Disposal: FarmerID, District, Village, FloodNormal, Crop, TotalProd, QtySold, SaleValue, Price, QtySeeds, QtyFeeds, QtyPayment, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 05 Crop Disposal_2.xls: not read. sheet Tbl_Part 05 Crop Disposal: FarmerID, District, Village, FloodNormal, Crop, TotalProd, QtySold, SaleValue, Price, QtySeeds, QtyFeeds, QtyPayment, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 05 Crop Disposal_2.xlsx: not read. sheet Tbl_Part_05_Crop_Disposal: FarmerID, District, Village, FloodNormal, Crop, TotalProd, QtySold, SaleValue, Price, QtySeeds, QtyFeeds, QtyPayment, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 06 Mgt_Practice.xls: not read. sheet Tbl_Part 06 Mgt_Practice: FarmerID, Country, Province, District, UseCEMFlood, UseCEMFloodDateFr, UseCEMFloodDateTo, LaborUseFrom, LaborUseTo, UseCEMFloodYes, AdjAreaPlantedF, AdjAreaPlantedFChg, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 06 Mgt_Practice.xlsx: not read. sheet Tbl_Part_06_Mgt_Practice: FarmerID, District, Village, UseCEMFlood, UseCEMFloodDateFr, UseCEMFloodDateTo, LaborUseFrom, LaborUseTo, UseCEMFloodYes, AdjAreaPlantedF, AdjAreaPlantedFChg, AdjAreaPlantedYes, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 06 Mgt_Practice_1.xls: not read. sheet Tbl_Part 06 Mgt_Practice: FarmerID, District, Village, UseCEMFlood, UseCEMFloodDateFr, UseCEMFloodDateTo, LaborUseFrom, LaborUseTo, UseCEMFloodYes, AdjAreaPlantedF, AdjAreaPlantedFChg, AdjAreaPlantedYes, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 06 Mgt_Practice_1.xlsx: not read. sheet Tbl_Part_06_Mgt_Practice: FarmerID, District, Village, UseCEMFlood, UseCEMFloodDateFr, UseCEMFloodDateTo, LaborUseFrom, LaborUseTo, UseCEMFloodYes, AdjAreaPlantedF, AdjAreaPlantedFChg, AdjAreaPlantedYes, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 06 Mgt_Practice_2.xls: not read. sheet Tbl_Part 06 Mgt_Practice: FarmerID, District, Village, UseCEMFlood, UseCEMFloodDateFr, UseCEMFloodDateTo, LaborUseFrom, LaborUseTo, UseCEMFloodYes, AdjAreaPlantedF, AdjAreaPlantedFChg, AdjAreaPlantedYes, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 06 Mgt_Practice_2.xlsx: not read. sheet Tbl_Part_06_Mgt_Practice: FarmerID, District, Village, UseCEMFlood, UseCEMFloodDateFr, UseCEMFloodDateTo, LaborUseFrom, LaborUseTo, UseCEMFloodYes, AdjAreaPlantedF, AdjAreaPlantedFChg, AdjAreaPlantedYes, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 07A Farm Income.xls: not read. sheet Tbl_Part 07A Farm Income: FarmerID, Country, Province, District, FloodNormal, IncomeType, Sex, Worktype, HHAct, Workplace, Dayswork, ValueKind, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 07A Farm Income.xlsx: not read. sheet Tbl_Part_07A_Farm_Income: FarmerID, District, Village, FloodNormal, IncomeType, Sex, Worktype, HHAct, Workplace, Dayswork, ValueKind, ValueCash, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 07A Farm Income_1.xls: not read. sheet Tbl_Part 07A Farm Income: FarmerID, District, Village, FloodNormal, IncomeType, Sex, Worktype, HHAct, Workplace, Dayswork, ValueKind, ValueCash, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 07A Farm Income_1.xlsx: not read. sheet Tbl_Part_07A_Farm_Income: FarmerID, District, Village, FloodNormal, IncomeType, Sex, Worktype, HHAct, Workplace, Dayswork, ValueKind, ValueCash, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 07A Farm Income_2.xls: not read. sheet Tbl_Part 07A Farm Income: FarmerID, District, Village, FloodNormal, IncomeType, Sex, Worktype, HHAct, Workplace, Dayswork, ValueKind, ValueCash, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 07A Farm Income_2.xlsx: not read. sheet Tbl_Part_07A_Farm_Income: FarmerID, District, Village, FloodNormal, IncomeType, Sex, Worktype, HHAct, Workplace, Dayswork, ValueKind, ValueCash, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 07B Non-Farm Income.xls: not read. sheet Tbl_Part 07B Non-Farm Income: FarmerID, Country, Province, District, FloodNormal, IncomeType, Sex, Worktype, HHAct, Workplace, Dayswork, ValueCash, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 07B Non-Farm Income.xlsx: not read. sheet Tbl_Part_07B_Non_Farm_Income: FarmerID, District, Village, FloodNormal, IncomeType, Sex, Worktype, HHAct, Workplace, Dayswork, ValueCash, DailyWage, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 07B Non-Farm Income_1.xls: not read. sheet Tbl_Part 07B Non-Farm Income: FarmerID, District, Village, FloodNormal, IncomeType, Sex, Worktype, HHAct, Workplace, Dayswork, ValueCash, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 07B Non-Farm Income_1.xlsx: not read. sheet Tbl_Part_07B_Non_Farm_Income: FarmerID, District, Village, FloodNormal, IncomeType, Sex, Worktype, HHAct, Workplace, Dayswork, ValueCash, DailyWage, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 07B Non-Farm Income_2.xls: not read. sheet Tbl_Part 07B Non-Farm Income: FarmerID, District, Village, FloodNormal, IncomeType, Sex, Worktype, HHAct, Workplace, Dayswork, ValueCash, DailyWage, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 07B Non-Farm Income_2.xlsx: not read. sheet Tbl_Part_07B_Non_Farm_Income: FarmerID, District, Village, FloodNormal, IncomeType, Sex, Worktype, HHAct, Workplace, Dayswork, ValueCash, DailyWage, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 07B NonFarm_wage.xls: not read. sheet Tbl_Part 07B NonFarm_wage: FarmerID, Country, Province, District, WageRate, ChangeWage, WageMuch. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 07B NonFarm_wage.xlsx: not read. sheet Tbl_Part_07B_NonFarm_wage: FarmerID, District, Village, WageRate, ChangeWage, WageMuch. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 07B NonFarm_wage_1.xls: not read. sheet Tbl_Part 07B NonFarm_wage: FarmerID, District, Village, WageRate, ChangeWage, WageMuch. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 07B NonFarm_wage_1.xlsx: not read. sheet Tbl_Part_07B_NonFarm_wage: FarmerID, District, Village, WageRate, ChangeWage, WageMuch. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 07B NonFarm_wage_2.xls: not read. sheet Tbl_Part 07B NonFarm_wage: FarmerID, District, Village, WageRate, ChangeWage, WageMuch. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 07B NonFarm_wage_2.xlsx: not read. sheet Tbl_Part_07B_NonFarm_wage: FarmerID, District, Village, WageRate, ChangeWage, WageMuch. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 07C Animal Prod_Sales.xls: not read. sheet Tbl_Part 07C Animal Prod_Sales: FarmerID, District, Village, FloodNormal, Items, Qty, Unit, VaIue, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 07C Animal Prod_Sales.xlsx: not read. sheet Tbl_Part_07C_Animal_Prod_Sales: FarmerID, District, Village, FloodNormal, Items, Qty, Unit, VaIue, Price, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 07C Animal Prod_Sales_1.xls: not read. sheet Tbl_Part 07C Animal Prod_Sales: FarmerID, District, Village, FloodNormal, Items, Qty, Unit, VaIue, Price, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 07C Animal Prod_Sales_1.xlsx: not read. sheet Tbl_Part_07C_Animal_Prod_Sales: FarmerID, District, Village, FloodNormal, Items, Qty, Unit, VaIue, Price, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 07C Animal Prod_Sales_2.xlsx: not read. sheet Tbl_Part_07C_Animal_Prod_Sales: FarmerID, District, Village, FloodNormal, Items, Qty, Unit, VaIue, Price, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 07C8C Sold_asset.xls: not read. sheet Tbl_Part 07C8C Sold_asset: FarmerID, Country, Province, District, FloodNormal, ItemType, Items, Qty, Unit, VaIue, Price, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 08A Animal Sale_Mortga.xlsx: not read. sheet Tbl_Part_08A_Animal_Sale_Mortga: FarmerID, District, Village, FloodNormal, ItemType, Stock, SoldMort, Qty, VaIue, Price, SoldWhen, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 08A Animal Sale_Mortga_1.xlsx: not read. sheet Tbl_Part_08A_Animal_Sale_Mortga: FarmerID, District, Village, FloodNormal, ItemType, Stock, SoldMort, Qty, VaIue, Price, SoldWhen, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 08A Animal Sale_Mortga_2.xlsx: not read. sheet Tbl_Part_08A_Animal_Sale_Mortga: FarmerID, District, Village, FloodNormal, ItemType, Stock, SoldMort, Qty, VaIue, Price, SoldWhen, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 08A Animal Sale_Mortgage.xls: not read. sheet Tbl_Part 08A Animal Sale_Mortga: FarmerID, District, Village, FloodNormal, ItemType, Stock, SoldMort, Qty, VaIue, SoldWhen, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 08A Animal Sale_Mortgage_1.xls: not read. sheet Tbl_Part 08A Animal Sale_Mortga: FarmerID, District, Village, FloodNormal, ItemType, Stock, SoldMort, Qty, VaIue, Price, SoldWhen, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 08AB Sold_Mortgaged.xls: not read. sheet Tbl_Part 08AB Sold_Mortgaged: FarmerID, Country, Province, District, FloodNormal, ItemType, Stock, SoldMort, Qty, VaIue, Price, SoldWhen, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 08B Sell Farm_Implemen.xlsx: not read. sheet Tbl_Part_08B_Sell_Farm_Implemen: FarmerID, District, Village, FloodNormal, ItemType, Stock, SoldMort, Qty, VaIue, Price, SoldWhen, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 08B Sell Farm_Implemen_1.xlsx: not read. sheet Tbl_Part_08B_Sell_Farm_Implemen: FarmerID, District, Village, FloodNormal, ItemType, Stock, SoldMort, Qty, VaIue, Price, SoldWhen, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 08B Sell Farm_Implemen_2.xlsx: not read. sheet Tbl_Part_08B_Sell_Farm_Implemen: FarmerID, District, Village, FloodNormal, ItemType, Stock, SoldMort, Qty, VaIue, Price, SoldWhen, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 08B Sell Farm_Implements.xls: not read. sheet Tbl_Part 08B Sell Farm_Implemen: FarmerID, District, Village, FloodNormal, ItemType, Stock, SoldMort, Qty, VaIue, SoldWhen, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 08B Sell Farm_Implements_1.xls: not read. sheet Tbl_Part 08B Sell Farm_Implemen: FarmerID, District, Village, FloodNormal, ItemType, Stock, SoldMort, Qty, VaIue, Price, SoldWhen, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 08C Sell Other_Asset.xls: not read. sheet Tbl_Part 08C Sell Other_Asset: FarmerID, District, Village, FloodNormal, ItemType, Items, Qty, Unit, VaIue, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 08C Sell Other_Asset.xlsx: not read. sheet Tbl_Part_08C_Sell_Other_Asset: FarmerID, District, Village, FloodNormal, ItemType, Items, Qty, Unit, VaIue, Price, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 08C Sell Other_Asset_1.xls: not read. sheet Tbl_Part 08C Sell Other_Asset: FarmerID, District, Village, FloodNormal, ItemType, Items, Qty, Unit, VaIue, Price, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 08C Sell Other_Asset_1.xlsx: not read. sheet Tbl_Part_08C_Sell_Other_Asset: FarmerID, District, Village, FloodNormal, ItemType, Items, Qty, Unit, VaIue, Price, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 08C Sell Other_Asset_2.xlsx: not read. sheet Tbl_Part_08C_Sell_Other_Asset: FarmerID, District, Village, FloodNormal, ItemType, Items, Qty, Unit, VaIue, Price, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 08D Mortgaging of_Asse.xls: not read. sheet Tbl_Part 08D Mortgaging of_Asse: FarmerID, Country, Province, District, FloodNormal, Item, Value, Source, IntRate, Purpose, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 08D Mortgaging of_Asse.xlsx: not read. sheet Tbl_Part_08D_Mortgaging_of_Asse: FarmerID, District, Village, FloodNormal, Item, Value, Source, IntRate, Purpose, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 08D Mortgaging of_Asse_1.xlsx: not read. sheet Tbl_Part_08D_Mortgaging_of_Asse: FarmerID, District, Village, FloodNormal, Item, Value, Source, IntRate, Purpose, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 08D Mortgaging of_Asse_2.xlsx: not read. sheet Tbl_Part_08D_Mortgaging_of_Asse: FarmerID, District, Village, FloodNormal, Item, Value, Source, IntRate, Purpose, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 08D Mortgaging of_Asset.xls: not read. sheet Tbl_Part 08D Mortgaging of_Asse: FarmerID, District, Village, FloodNormal, Item, Value, Source, IntRate, Purpose, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 08D Mortgaging of_Asset_1.xls: not read. sheet Tbl_Part 08D Mortgaging of_Asse: FarmerID, District, Village, FloodNormal, Item, Value, Source, IntRate, Purpose, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 09 Borrowing.xls: not read. sheet Tbl_Part 09 Borrowing: FarmerID, Country, Province, District, FloodNormal, ItemType, Item, Qty, Value, Price, Source, IntRate, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 09 Borrowing.xlsx: not read. sheet Tbl_Part_09_Borrowing: FarmerID, District, Village, FloodNormal, ItemType, Item, Qty, Value, Price, Source, IntRate, Purpose, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 09 Borrowing_1.xls: not read. sheet Tbl_Part 09 Borrowing: FarmerID, District, Village, FloodNormal, ItemType, Item, Qty, Value, Source, IntRate, Purpose, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 09 Borrowing_1.xlsx: not read. sheet Tbl_Part_09_Borrowing: FarmerID, District, Village, FloodNormal, ItemType, Item, Qty, Value, Price, Source, IntRate, Purpose, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 09 Borrowing_2.xls: not read. sheet Tbl_Part 09 Borrowing: FarmerID, District, Village, FloodNormal, ItemType, Item, Qty, Value, Price, Source, IntRate, Purpose, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 09 Borrowing_2.xlsx: not read. sheet Tbl_Part_09_Borrowing: FarmerID, District, Village, FloodNormal, ItemType, Item, Qty, Value, Price, Source, IntRate, Purpose, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 10 Income from_other.xls: not read. sheet Tbl_Part 10 Income from_other: FarmerID, Country, Province, District, Item, Normal, Flood, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 10 Income from_other.xlsx: not read. sheet Tbl_Part_10_Income_from_other: FarmerID, District, Village, Item, Normal, Flood, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 10 Income from_other_1.xls: not read. sheet Tbl_Part 10 Income from_other: FarmerID, District, Village, Item, Normal, Flood, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 10 Income from_other_1.xlsx: not read. sheet Tbl_Part_10_Income_from_other: FarmerID, District, Village, Item, Normal, Flood, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 10 Income from_other_2.xls: not read. sheet Tbl_Part 10 Income from_other: FarmerID, District, Village, Item, Normal, Flood, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 10 Income from_other_2.xlsx: not read. sheet Tbl_Part_10_Income_from_other: FarmerID, District, Village, Item, Normal, Flood, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 12 Relief_Programs.xls: not read. sheet Tbl_Part 12 Relief_Programs: FarmerID, Country, Province, District, Govt cash donation, Govt free food, Govt input subsidy, Govt free seeds, Govt free fodder, Govt free fingerlings, Other Gov't Relief, Amount of Gov't Cash Relief, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 12 Relief_Programs.xlsx: not read. sheet Tbl_Part_12_Relief_Programs: FarmerID, District, Village, Govt cash donation, Govt free food, Govt input subsidy, Govt free seeds, Govt free fodder, Govt free fingerlings, Other Gov't Relief, Amount of Gov't Cash Relief, NGO cash donation, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 12 Relief_Programs_1.xls: not read. sheet Tbl_Part 12 Relief_Programs: FarmerID, District, Village, Govt cash donation, Govt free food, Govt input subsidy, Govt free seeds, Govt free fodder, Govt free fingerlings, Other Gov't Relief, Amount of Gov't Cash Relief, NGO cash donation, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 12 Relief_Programs_1.xlsx: not read. sheet Tbl_Part_12_Relief_Programs: FarmerID, District, Village, Govt cash donation, Govt free food, Govt input subsidy, Govt free seeds, Govt free fodder, Govt free fingerlings, Other Gov't Relief, Amount of Gov't Cash Relief, NGO cash donation, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 12 Relief_Programs_2.xls: not read. sheet Tbl_Part 12 Relief_Programs: FarmerID, District, Village, Govt cash donation, Govt free food, Govt input subsidy, Govt free seeds, Govt free fodder, Govt free fingerlings, Other Gov't Relief, Amount of Gov't Cash Relief, NGO cash donation, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 12 Relief_Programs_2.xlsx: not read. sheet Tbl_Part_12_Relief_Programs: FarmerID, District, Village, Govt cash donation, Govt free food, Govt input subsidy, Govt free seeds, Govt free fodder, Govt free fingerlings, Other Gov't Relief, Amount of Gov't Cash Relief, NGO cash donation, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 13 Asset_Acquisition.xls: not read. sheet Tbl_Part 13 Asset_Acquisition: FarmerID, Country, Province, District, Item, MonthsAsset, AmountPaid, IncomeSource, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 13 Asset_Acquisition.xlsx: not read. sheet Tbl_Part_13_Asset_Acquisition: FarmerID, District, Village, Item, MonthsAsset, AmountPaid, IncomeSource, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 13 Asset_Acquisition_1.xls: not read. sheet Tbl_Part 13 Asset_Acquisition: FarmerID, District, Village, Item, MonthsAsset, AmountPaid, IncomeSource, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 13 Asset_Acquisition_1.xlsx: not read. sheet Tbl_Part_13_Asset_Acquisition: FarmerID, District, Village, Item, MonthsAsset, AmountPaid, IncomeSource, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 13 Asset_Acquisition_2.xls: not read. sheet Tbl_Part 13 Asset_Acquisition: FarmerID, District, Village, Item, MonthsAsset, AmountPaid, IncomeSource, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 13 Asset_Acquisition_2.xlsx: not read. sheet Tbl_Part_13_Asset_Acquisition: FarmerID, District, Village, Item, MonthsAsset, AmountPaid, IncomeSource, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 14 Consumption_Pattern.xls: not read. sheet Tbl_Part 14 Consumption_Pattern: FarmerID, Country, Province, District, Items, DONormal, DOFlood, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 14 Consumption_Pattern.xlsx: not read. sheet Tbl_Part_14_Consumption_Pattern: FarmerID, District, Village, Items, DONormal, DOFlood, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 14 Consumption_Pattern_1.xls: not read. sheet Tbl_Part 14 Consumption_Pattern: FarmerID, District, Village, Items, DONormal, DOFlood, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 14 Consumption_Pattern_1.xlsx: not read. sheet Tbl_Part_14_Consumption_Pattern: FarmerID, District, Village, Items, DONormal, DOFlood, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 14 Consumption_Pattern_2.xls: not read. sheet Tbl_Part 14 Consumption_Pattern: FarmerID, District, Village, Items, DONormal, DOFlood, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 14 Consumption_Pattern_2.xlsx: not read. sheet Tbl_Part_14_Consumption_Pattern: FarmerID, District, Village, Items, DONormal, DOFlood, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 15 Consumption_Behavio.xls: not read. sheet Tbl_Part 15 Consumption_Behavio: FarmerID, Country, Province, District, EatNormal, EatFlood, EatLess, EatExtra, ExtraItems, DeferPayments, DepleteSavings, ConsumeSeed, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 15 Consumption_Behavio.xlsx: not read. sheet Tbl_Part_15_Consumption_Behavio: FarmerID, District, Village, EatNormal, EatFlood, EatLess, EatExtra, ExtraItems, DeferPayments, DepleteSavings, ConsumeSeed, SchoolDropout, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 15 Consumption_Behavio_1.xlsx: not read. sheet Tbl_Part_15_Consumption_Behavio: FarmerID, District, Village, EatNormal, EatFlood, EatLess, EatExtra, ExtraItems, DeferPayments, DepleteSavings, ConsumeSeed, SchoolDropout, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 15 Consumption_Behavio_2.xlsx: not read. sheet Tbl_Part_15_Consumption_Behavio: FarmerID, District, Village, EatNormal, EatFlood, EatLess, EatExtra, ExtraItems, DeferPayments, DepleteSavings, ConsumeSeed, SchoolDropout, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 15 Consumption_Behavior.xls: not read. sheet Tbl_Part 15 Consumption_Behavio: FarmerID, District, Village, EatNormal, EatFlood, EatLess, EatExtra, ExtraItems, DeferPayments, DepleteSavings, ConsumeSeed, SchoolDropout, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 15 Consumption_Behavior_1.xls: not read. sheet Tbl_Part 15 Consumption_Behavio: FarmerID, District, Village, EatNormal, EatFlood, EatLess, EatExtra, ExtraItems, DeferPayments, DepleteSavings, ConsumeSeed, SchoolDropout, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 16A Food_purchase.xls: not read. sheet Tbl_Part 16A Food_purchase: FarmerID, Country, Province, District, FloodNormal, Item, Cost, Source, Amount, VaIue, Price, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 16A Food_purchase.xlsx: not read. sheet Tbl_Part_16A_Food_purchase: FarmerID, District, Village, FloodNormal, Item, Cost, Source, Amount, VaIue, Price, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 16A Food_purchase_1.xls: not read. sheet Tbl_Part 16A Food_purchase: FarmerID, District, Village, FloodNormal, Item, Cost, Source, Amount, VaIue, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 16A Food_purchase_1.xlsx: not read. sheet Tbl_Part_16A_Food_purchase: FarmerID, District, Village, FloodNormal, Item, Cost, Source, Amount, VaIue, Price, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 16A Food_purchase_2.xls: not read. sheet Tbl_Part 16A Food_purchase: FarmerID, District, Village, FloodNormal, Item, Cost, Source, Amount, VaIue, Price, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 16A Food_purchase_2.xlsx: not read. sheet Tbl_Part_16A_Food_purchase: FarmerID, District, Village, FloodNormal, Item, Cost, Source, Amount, VaIue, Price, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 16B Food Price_Change.xls: not read. sheet Tbl_Part 16B Food Price_Change: FarmerID, Country, Province, District, FoodPriceInc, HowMuch, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 16B Food Price_Change.xlsx: not read. sheet Tbl_Part_16B_Food_Price_Change: FarmerID, District, Village, FoodPriceInc, HowMuch, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 16B Food Price_Change_1.xls: not read. sheet Tbl_Part 16B Food Price_Change: FarmerID, District, Village, FoodPriceInc, HowMuch, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 16B Food Price_Change_1.xlsx: not read. sheet Tbl_Part_16B_Food_Price_Change: FarmerID, District, Village, FoodPriceInc, HowMuch, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 16B Food Price_Change_2.xls: not read. sheet Tbl_Part 16B Food Price_Change: FarmerID, District, Village, FoodPriceInc, HowMuch, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 16B Food Price_Change_2.xlsx: not read. sheet Tbl_Part_16B_Food_Price_Change: FarmerID, District, Village, FoodPriceInc, HowMuch, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 17A Animal_Nutrition.xls: not read. sheet Tbl_Part 17A Animal_Nutrition: FarmerID, Country, Province, District, NFeeding, FFeeding, AnimalLost, Fishpond, OtherResponse, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 17A Animal_Nutrition.xlsx: not read. sheet Tbl_Part_17A_Animal_Nutrition: FarmerID, District, Village, NFeeding, FFeeding, AnimalLost, Fishpond, OtherResponse, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 17A Animal_Nutrition_1.xls: not read. sheet Tbl_Part 17A Animal_Nutrition: FarmerID, District, Village, NFeeding, FFeeding, AnimalLost, Fishpond, OtherResponse, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 17A Animal_Nutrition_1.xlsx: not read. sheet Tbl_Part_17A_Animal_Nutrition: FarmerID, District, Village, NFeeding, FFeeding, AnimalLost, Fishpond, OtherResponse, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 17A Animal_Nutrition_2.xls: not read. sheet Tbl_Part 17A Animal_Nutrition: FarmerID, District, Village, NFeeding, FFeeding, AnimalLost, Fishpond, OtherResponse, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 17A Animal_Nutrition_2.xlsx: not read. sheet Tbl_Part_17A_Animal_Nutrition: FarmerID, District, Village, NFeeding, FFeeding, AnimalLost, Fishpond, OtherResponse, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 17B Animal_Lost.xls: not read. sheet Tbl_Part 17B Animal_Lost: FarmerID, Country, Province, District, Animals, AnimalQty, AnimalValue, Price, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 17B Animal_Lost.xlsx: not read. sheet Tbl_Part_17B_Animal_Lost: FarmerID, District, Village, Animals, AnimalQty, AnimalValue, Price, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 17B Animal_Lost_1.xls: not read. sheet Tbl_Part 17B Animal_Lost: FarmerID, District, Village, Animals, AnimalQty, AnimalValue, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 17B Animal_Lost_1.xlsx: not read. sheet Tbl_Part_17B_Animal_Lost: FarmerID, District, Village, Animals, AnimalQty, AnimalValue, Price, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 17B Animal_Lost_2.xls: not read. sheet Tbl_Part 17B Animal_Lost: FarmerID, District, Village, Animals, AnimalQty, AnimalValue, Price, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 17B Animal_Lost_2.xlsx: not read. sheet Tbl_Part_17B_Animal_Lost: FarmerID, District, Village, Animals, AnimalQty, AnimalValue, Price, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 18 Community mgt_pract.xls: not read. sheet Tbl_Part 18 Community mgt_pract: FarmerID, Country, Province, District, Efforts, EffortsYes, FarmersShare, GovtAsst, GovtAsstYes, Insurance, Participate, ParticipateYes, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 18 Community mgt_pract.xlsx: not read. sheet Tbl_Part_18_Community_mgt_pract: FarmerID, District, Village, Efforts, EffortsYes, FarmersShare, GovtAsst, GovtAsstYes, Insurance, Participate, ParticipateYes, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 18 Community mgt_pract_1.xlsx: not read. sheet Tbl_Part_18_Community_mgt_pract: FarmerID, District, Village, Efforts, EffortsYes, FarmersShare, GovtAsst, GovtAsstYes, Insurance, Participate, ParticipateYes, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 18 Community mgt_pract_2.xlsx: not read. sheet Tbl_Part_18_Community_mgt_pract: FarmerID, District, Village, Efforts, EffortsYes, FarmersShare, GovtAsst, GovtAsstYes, Insurance, Participate, ParticipateYes, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 18 Community mgt_practices.xls: not read. sheet Tbl_Part 18 Community mgt_pract: FarmerID, District, Village, Efforts, EffortsYes, FarmersShare, GovtAsst, GovtAsstYes, Insurance, Participate, ParticipateYes, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 18 Community mgt_practices_1.xls: not read. sheet Tbl_Part 18 Community mgt_pract: FarmerID, District, Village, Efforts, EffortsYes, FarmersShare, GovtAsst, GovtAsstYes, Insurance, Participate, ParticipateYes, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 19A Access to_info.xls: not read. sheet Tbl_Part 19A Access to_info: FarmerID, Country, Province, District, Rice, Soil, Animal, OtherCrops, NewRice, RicePest, Aqua, Weather, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 19A Access to_info.xlsx: not read. sheet Tbl_Part_19A_Access_to_info: FarmerID, District, Village, Rice, Soil, Animal, OtherCrops, NewRice, RicePest, Aqua, Weather, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 19A Access to_info_1.xls: not read. sheet Tbl_Part 19A Access to_info: FarmerID, District, Village, Rice, Soil, Animal, OtherCrops, NewRice, RicePest, Aqua, Weather, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 19A Access to_info_1.xlsx: not read. sheet Tbl_Part_19A_Access_to_info: FarmerID, District, Village, Rice, Soil, Animal, OtherCrops, NewRice, RicePest, Aqua, Weather, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 19A Access to_info_2.xls: not read. sheet Tbl_Part 19A Access to_info: FarmerID, District, Village, Rice, Soil, Animal, OtherCrops, NewRice, RicePest, Aqua, Weather, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 19A Access to_info_2.xlsx: not read. sheet Tbl_Part_19A_Access_to_info: FarmerID, District, Village, Rice, Soil, Animal, OtherCrops, NewRice, RicePest, Aqua, Weather, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 19B Other info_source.xls: not read. sheet Tbl_Part 19B Other info_source: FarmerID, Country, Province, District, OtherInfo, OtherInfoSource. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 19B Other info_source.xlsx: not read. sheet Tbl_Part_19B_Other_info_source: FarmerID, District, Village, OtherInfo, OtherInfoSource. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 19B Other info_source_1.xls: not read. sheet Tbl_Part 19B Other info_source: FarmerID, District, Village, OtherInfo, OtherInfoSource. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 19B Other info_source_1.xlsx: not read. sheet Tbl_Part_19B_Other_info_source: FarmerID, District, Village, OtherInfo, OtherInfoSource. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 19B Other info_source_2.xls: not read. sheet Tbl_Part 19B Other info_source: FarmerID, District, Village, OtherInfo, OtherInfoSource. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 19B Other info_source_2.xlsx: not read. sheet Tbl_Part_19B_Other_info_source: FarmerID, District, Village, OtherInfo, OtherInfoSource. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20 Largest_Parcel.xls: not read. sheet Tbl_Part 20 Largest_Parcel: FarmerID, Country, Province, District, Landtype, Season, Cem, VarietyType, Variety, Parcel, Plot, SoilType, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20 Largest_Parcel.xlsx: not read. sheet Tbl_Part_20_Largest_Parcel: FarmerID, District, Village, Landtype, Season, Cem, Variety, VarietyType, Parcel, Plot, SoilType, Tenure, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20 Largest_Parcel_1.xls: not read. sheet Tbl_Part 20 Largest_Parcel: FarmerID, District, Village, Landtype, Season, Cem, Variety, VarietyType, Parcel, Plot, SoilType, Tenure, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20 Largest_Parcel_1.xlsx: not read. sheet Tbl_Part_20_Largest_Parcel: FarmerID, District, Village, Landtype, Season, Cem, Variety, VarietyType, Parcel, Plot, SoilType, Tenure, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20 Largest_Parcel_2.xls: not read. sheet Tbl_Part 20 Largest_Parcel: FarmerID, District, Village, Landtype, Season, Cem, Variety, VarietyType, Parcel, Plot, SoilType, Tenure, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20 Largest_Parcel_2.xlsx: not read. sheet Tbl_Part_20_Largest_Parcel: FarmerID, District, Village, Landtype, Season, Cem, Variety, VarietyType, Parcel, Plot, SoilType, Tenure, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20A Input_use.xls: not read. sheet Tbl_Part 20A Input_use: FarmerID, Country, Province, District, Landtype, Season, Cem, Variety, VarietyType, SoilType, Tenure, Inputs, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20A Input_use.xlsx: not read. sheet Tbl_Part_20A_Input_use: FarmerID, District, Village, Season, CEM, VarietyType, Specify, Inputs, Unit, Area, PriceRent, PricePerUnit, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20A Input_use_1.xls: not read. sheet Tbl_Part 20A Input_use: FarmerID, District, Village, Inputs, Unit, Area, PriceRent, Qty, Cost, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20A Input_use_1.xlsx: not read. sheet Tbl_Part_20A_Input_use: FarmerID, District, Village, Season, CEM, VarietyType, Specify, Inputs, Unit, Area, PriceRent, PricePerUnit, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20A Input_use_2.xls: not read. sheet Tbl_Part 20A Input_use: FarmerID, District, Village, Season, Cem, VarietyType, Specify, Inputs, Unit, Area, PriceRent, PricePerUnit, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20A Input_use_2.xlsx: not read. sheet Tbl_Part_20A_Input_use: FarmerID, District, Village, Season, CEM, VarietyType, Specify, Inputs, Unit, Area, PriceRent, PricePerUnit, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20B Power_use.xls: not read. sheet Tbl_Part 20B Power_use: FarmerID, Country, Province, District, Landtype, Season, Cem, Variety, VarietyType, SoilType, Tenure, Inputs, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20B Power_use.xlsx: not read. sheet Tbl_Part_20B_Power_use: FarmerID, District, Village, Season, CEM, VarietyType, Inputs, Specify, Unit, Area, PriceRent, CPriceRent, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20B Power_use_1.xls: not read. sheet Tbl_Part 20B Power_use: FarmerID, District, Village, Inputs, Specify, Unit, Area, PriceRent, DaysHrs, Cost, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20B Power_use_1.xlsx: not read. sheet Tbl_Part_20B_Power_use: FarmerID, District, Village, Season, CEM, VarietyType, Inputs, Specify, Unit, Area, PriceRent, CPriceRent, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20B Power_use_2.xls: not read. sheet Tbl_Part 20B Power_use: FarmerID, District, Village, Season, Cem, VarietyType, Inputs, Specify, Unit, Area, PriceRent, CPriceRent, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20B Power_use_2.xlsx: not read. sheet Tbl_Part_20B_Power_use: FarmerID, District, Village, Season, CEM, VarietyType, Inputs, Specify, Unit, Area, PriceRent, CPriceRent, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20C Labor_inputhrs.xls: not read. sheet Tbl_Part 20C Labor_inputhrs: FarmerID, Country, Province, District, HoursWorkperDay, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20C Labor_inputhrs.xlsx: not read. sheet Tbl_Part_20C_Labor_inputhrs: FarmerID, District, Village, HoursWorkperDay, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20C Labor_inputhrs_1.xls: not read. sheet Tbl_Part 20C Labor_inputhrs: FarmerID, District, Village, HoursWorkperDay, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20C Labor_inputhrs_1.xlsx: not read. sheet Tbl_Part_20C_Labor_inputhrs: FarmerID, District, Village, HoursWorkperDay, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20C Labor_inputhrs_2.xls: not read. sheet Tbl_Part 20C Labor_inputhrs: FarmerID, District, Village, HoursWorkperDay, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20C Labor_inputhrs_2.xlsx: not read. sheet Tbl_Part_20C_Labor_inputhrs: FarmerID, District, Village, HoursWorkperDay, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20C Labor_use.xls: not read. sheet Tbl_Part 20C Labor_use: FarmerID, Country, Province, District, Landtype, Season, Cem, Variety, VarietyType, SoilType, Tenure, Inputs, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20C Labor_use.xlsx: not read. sheet Tbl_Part_20C_Labor_use: FarmerID, District, Village, Season, CEM, VarietyType, Inputs, Specify, Area, FamilyDays, HiredDays, TotalDays, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20C Labor_use_1.xls: not read. sheet Tbl_Part 20C Labor_use: FarmerID, District, Village, Season, Cem, VarietyType, Inputs, Specify, Area, FamilyDays, HiredDays, TotalDays, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20C Labor_use_1.xlsx: not read. sheet Tbl_Part_20C_Labor_use: FarmerID, District, Village, Season, CEM, VarietyType, Inputs, Specify, Area, FamilyDays, HiredDays, TotalDays, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20C Labor_use_2.xls: not read. sheet Tbl_Part 20C Labor_use: FarmerID, District, Village, Season, Cem, VarietyType, Inputs, Specify, Area, FamilyDays, HiredDays, TotalDays, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 20C Labor_use_2.xlsx: not read. sheet Tbl_Part_20C_Labor_use: FarmerID, District, Village, Season, CEM, VarietyType, Inputs, Specify, Area, FamilyDays, HiredDays, TotalDays, .... Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 21A Division_of_labor.xls: not read. sheet Tbl_Part 21A Division_of_labor: FarmerID, Country, Province, District, RiceFarmAct, Farm, WhosLabor. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 21A Division_of_labor.xlsx: not read. sheet Tbl_Part_21A_Division_of_labor: FarmerID, District, Village, RiceFarmAct, HOwnedFarm, WOwnedFarm, HOthersFarm, WOthersFarm, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 21A Division_of_labor_1.xls: not read. sheet Tbl_Part 21A Division_of_labor: FarmerID, District, Village, RiceFarmAct, HOwnedFarm, WOwnedFarm, HOthersFarm, WOthersFarm, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 21A Division_of_labor_1.xlsx: not read. sheet Tbl_Part_21A_Division_of_labor: FarmerID, District, Village, RiceFarmAct, HOwnedFarm, WOwnedFarm, HOthersFarm, WOthersFarm, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 21A Division_of_labor_2.xls: not read. sheet Tbl_Part 21A Division_of_labor: FarmerID, District, Village, RiceFarmAct, HOwnedFarm, WOwnedFarm, HOthersFarm, WOthersFarm, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 21A Division_of_labor_2.xlsx: not read. sheet Tbl_Part_21A_Division_of_labor: FarmerID, District, Village, RiceFarmAct, HOwnedFarm, WOwnedFarm, HOthersFarm, WOthersFarm, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 21B Other_Income.xls: not read. sheet Tbl_Part 21B Other_Income: FarmerID, Country, Province, District, OtherIncomeGen, Husband, Wife, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 21B Other_Income.xlsx: not read. sheet Tbl_Part_21B_Other_Income: FarmerID, District, Village, OtherIncomeGen, Husband, Wife, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 21B Other_Income_1.xls: not read. sheet Tbl_Part 21B Other_Income: FarmerID, District, Village, OtherIncomeGen, Husband, Wife, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 21B Other_Income_1.xlsx: not read. sheet Tbl_Part_21B_Other_Income: FarmerID, District, Village, OtherIncomeGen, Husband, Wife, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 21B Other_Income_2.xls: not read. sheet Tbl_Part 21B Other_Income: FarmerID, District, Village, OtherIncomeGen, Husband, Wife, Comments. Observation records are missing from d until this file is standardized.
-	Not processed: Tbl_Part 21B Other_Income_2.xlsx: not read. sheet Tbl_Part_21B_Other_Income: FarmerID, District, Village, OtherIncomeGen, Husband, Wife, Comments. Observation records are missing from d until this file is standardized.
+	Household survey in 2008 about rice in a normal year and in a year with a flood.
+	One record for each household, year, season and variety. Other crops have one record for each household, year and season.
+	The files are for Cambodia (.xls), Laos (.xlsx), Central Vietnam (_1.xlsx), South Vietnam (_2.xlsx), Thailand (_1.xls or _2.xls) and Indonesia (prefix 1).
+	The Philippines (Nueva Ecija and North Cotabato) have one file each, with one row for each household.
+	Production in the Philippines is the number of sacks times the weight of a sack, both given by the farmer.
+	flood is TRUE for the flood year. Not all fields were submerged in that year.
+	The land use table repeats the rice of the variety table; it is only used for prices, other crops and rice without a variety.
+	Inputs were recorded for the largest rice parcel. They are linked to the record of that household, season and variety.
+	That record is for the year with the same production, or else for the normal year. Inputs without such a record are not used.
+	A reported harvest of 0 has a yield of 0, as the survey is about crop loss by floods. Missing harvests are NA.
+	Yield is NA for rice below 100 kg/ha (but not 0).
+	Other crops without a harvest, such as young rubber trees, were removed.
+	planting_date only has the year for dry season crops planted from October to December, as it is not clear in which year that was.
+	Phosphate (Vietnam), NPK and other fertilizer without a formula have an unknown content, so that N, P or K is NA.
+	SP36 (Indonesia, 36% P2O5) has fertilizer_type TSP, as there is no closer term.
+	Active ingredients of pesticides are from general knowledge of the brand names.
+	Labour is in person-days, for all activities on the largest parcel.
+	NOT PROCESSED: file Tbl_Part 20C Labor_use_1.xls, where each record for Laos is repeated 20 times.
+	NOT PROCESSED: inputs and labour in the Philippines, submergence by plot, income, assets, relief and food consumption.
 "
 
 	uri <- "doi:10.7910/DVN/26165"
@@ -289,127 +60,457 @@ notes <- "
 		project = "STRASA",
 		design = NA,
 		data_type = "survey",
-		treatment_vars = NA,
+		treatment_vars = "none",
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
-		carob_LLM = "Codex GPT-6",
-		carob_completion = 25
+		carob_LLM = "Codex GPT-6; Claude Opus 5.6",
+		carob_completion = 80
 	)
 
-	getf <- function(name) ff[basename(ff) == name]
-	b <- data.frame(
-		country = c("Laos", "Vietnam", "Vietnam", "Cambodia", "Thailand", "Indonesia"),
-		cc = c("LAO", "CVN", "SVN", "KHM", "THA", "IDN"),
-		f4 = c("Tbl_Part 04 Rice Varieties Grow.xlsx", "Tbl_Part 04 Rice Varieties Grow_1.xlsx", "Tbl_Part 04 Rice Varieties Grow_2.xlsx",
-			"Tbl_Part 04 Rice Varieties Grow.xls", "Tbl_Part 04 Rice Varieties Grown_1.xls", "1Tbl_Part 04 Rice Varieties Grow.xls"),
-		f0 = c("Tbl_Part 0 Intro.xlsx", "Tbl_Part 0 Intro_1.xlsx", "Tbl_Part 0 Intro_2.xlsx",
-			"Tbl_Part 0 Intro.xls", "Tbl_Part 0 Intro_2.xls", NA),
-		fhh = c("Tbl_Part 01 HH_Info.xlsx", NA, NA, "Tbl_Part 01 HH_Info.xls", "Tbl_Part 01 HH_Info_2.xls", NA)
+	## the tables of each country; the columns are the same
+	files <- data.frame(
+		area = c("Cambodia", "Laos", "Central Vietnam", "South Vietnam", "Thailand", "Indonesia"),
+		intro = c("Tbl_Part 0 Intro.xls", "Tbl_farmercode.xlsx", "Tbl_Part 0 Intro_1.xlsx", "Tbl_Part 0 Intro_2.xlsx", "Tbl_Part 0 Intro_2.xls", "1Tbl_Part 0 Intro.xls"),
+		member = c("Tbl_Part 01 HH_Info.xls", "Tbl_Part 01 HH_Info.xlsx", "Tbl_Part 01 HH_Info_1.xlsx", "Tbl_Part 01 HH_Info_2.xlsx", "Tbl_Part 01 HH_Info_2.xls", "1Tbl_Part 01 HH_Info.xls"),
+		land = c("Tbl_Part 02A2B Landhold_Submerg.xls", "Tbl_Part 02A2B Landhold_Submerg.xlsx", "Tbl_Part 02A2B Landhold_Submerg_1.xlsx", "Tbl_Part 02A2B Landhold_Submerg_2.xlsx",
+			"Tbl_Part 02A2B Landhold_Submerge_1.xls", "1Tbl_Part 02A2B Landhold_Submerg.xls"),
+		use = c("Tbl_Part 03 Land Use.xls", "Tbl_Part 03 Land Use.xlsx", "Tbl_Part 03 Land Use_1.xlsx", "Tbl_Part 03 Land Use_2.xlsx", "Tbl_Part 03 Land Use_2.xls", "1Tbl_Part 03 Land Use.xls"),
+		variety = c("Tbl_Part 04 Rice Varieties Grow.xls", "Tbl_Part 04 Rice Varieties Grow.xlsx", "Tbl_Part 04 Rice Varieties Grow_1.xlsx", "Tbl_Part 04 Rice Varieties Grow_2.xlsx",
+			"Tbl_Part 04 Rice Varieties Grown_1.xls", "1Tbl_Part 04 Rice Varieties Grow.xls"),
+		sales = c("Tbl_Part 05 Crop Disposal.xls", "Tbl_Part 05 Crop Disposal.xlsx", "Tbl_Part 05 Crop Disposal_1.xlsx", "Tbl_Part 05 Crop Disposal_2.xlsx",
+			"Tbl_Part 05 Crop Disposal_2.xls", "1Tbl_Part 05 Crop Disposal.xls"),
+		parcel = c("Tbl_Part 20 Largest_Parcel.xls", "Tbl_Part 20 Largest_Parcel.xlsx", "Tbl_Part 20 Largest_Parcel_1.xlsx", "Tbl_Part 20 Largest_Parcel_2.xlsx",
+			"Tbl_Part 20 Largest_Parcel_2.xls", "1Tbl_Part 20 Largest_Parcel.xls"),
+		input = c("Tbl_Part 20A Input_use.xls", "Tbl_Part 20A Input_use.xlsx", "Tbl_Part 20A Input_use_1.xlsx", "Tbl_Part 20A Input_use_2.xlsx", "Tbl_Part 20A Input_use_2.xls", "1Tbl_Part 20A Input_use.xls"),
+		power = c("Tbl_Part 20B Power_use.xls", "Tbl_Part 20B Power_use.xlsx", "Tbl_Part 20B Power_use_1.xlsx", "Tbl_Part 20B Power_use_2.xlsx", "Tbl_Part 20B Power_use_2.xls", "1Tbl_Part 20B Power_use.xls"),
+		labour = c("Tbl_Part 20C Labor_use.xls", "Tbl_Part 20C Labor_use.xlsx", "Tbl_Part 20C Labor_use_1.xlsx", "Tbl_Part 20C Labor_use_2.xlsx", "Tbl_Part 20C Labor_use_2.xls", "1Tbl_Part 20C Labor_use.xls")
 	)
 
-	proc <- function(i) {
-		r <- carobiner::read.excel(getf(b$f4[i]))
-		r$FarmerID <- as.character(r$FarmerID)
-		if (is.null(r$Village)) r$Village <- NA
-		if (is.null(r$Province)) r$Province <- NA
-		if (is.null(r$ReasonVar)) r$ReasonVar <- NA
-		coded <- b$cc[i] == "IDN"
-		d <- data.frame(
-			country = b$country[i],
-			hhid = paste0(b$cc[i], "-", r$FarmerID),
-			adm1 = r$Province,
-			adm2 = r$District,
-			location = r$Village,
-			season_constraint = ifelse(r$FloodNormal == "Flood", "flood", NA),
-			flood_year = r$FloodNormal == "Flood",
-			land_type_ = if (coded) paste("code", r$Landtype) else tolower(r$Landtype),
-			season = if (coded) NA else r$Season,
-			season_code_ = if (coded) r$Season else NA,
-			variety = r$RiceVar,
-			variety_type = if (coded) NA else as.vector(c(MV="modern", TV="traditional")[r$MVTV]),
-			crop_establishment_ = if (coded) paste("code", r$CEM) else r$CEM,
-			field_size = r$Area,
-			yield = ifelse(r$Area > 0, r$Prod / r$Area, NA),
-			planting_month_ = if (coded) NA else r$PlMonth,
-			planting_week_ = if (coded) NA else r$PlWeek,
-			harvest_month_ = if (coded) NA else r$HarMonth,
-			harvest_week_ = if (coded) NA else r$HarWeek,
-			variety_choice_reason_ = r$ReasonVar
-		)
-		if (!is.na(b$f0[i])) {
-			r1 <- carobiner::read.excel(getf(b$f0[i]))
-			r1$FarmerID <- as.character(r1$FarmerID)
-			j <- match(r$FarmerID, r1$FarmerID)
-			if (all(is.na(d$location))) d$location <- r1$Village[j]
-			d$crop_year <- as.character(ifelse(d$flood_year, r1$FloodYear[j], r1$NormalYear[j]))
-		} else {
-			d$crop_year <- NA_character_
-		}
-		# Only the rosters with an explicit Head/H relationship are joined.
-		d$age <- NA_real_
-		d$sex <- NA_character_
-		d$education_years <- NA_real_
-		if (!is.na(b$fhh[i])) {
-			rHh <- carobiner::read.excel(getf(b$fhh[i]), col_types="text")
-			head <- rHh[tolower(trimws(rHh$Relation)) %in% c("head", "h"), ]
-			dHead <- unique(data.frame(
-				hhid = paste0(b$cc[i], "-", head$FarmerID),
-				age = as.numeric(head$Age),
-				sex = tolower(trimws(head$Sex)),
-				education_years = as.numeric(head$EducYear)
-			))
-			repeated <- duplicated(dHead$hhid) | duplicated(dHead$hhid, fromLast=TRUE)
-			j <- match(d$hhid, dHead$hhid[!repeated])
-			d$age <- dHead$age[!repeated][j]
-			d$sex <- dHead$sex[!repeated][j]
-			d$education_years <- dHead$education_years[!repeated][j]
-		}
-		d
+	r <- lapply(names(files)[-1], \(part) {
+		x <- lapply(1:nrow(files), \(i) {
+			x <- carobiner::read.excel(ff[basename(ff) == files[i, part]], col_types="text")
+			names(x) <- tolower(names(x))
+			x$area_name <- files$area[i]
+			# farmers in Indonesia are numbered by district
+			x$hhid <- paste(files$area[i], if (files$area[i] == "Indonesia") paste(substr(x$district, 1, 4), x$farmerid) else x$farmerid, sep="-")
+			x
+		})
+		do.call(carobiner::bindr, x)
+	})
+	names(r) <- names(files)[-1]
+
+	fp1 <- ff[basename(ff) == "Nueva Ecija raw data_Sub1.xls"]
+	fp2 <- ff[basename(ff) == "North cotabato raw data_Sub1.xls"]
+	r1 <- carobiner::read.excel(fp1, sheet="Page1", col_types="text")
+	r2 <- carobiner::read.excel(fp1, sheet="Page2", col_types="text")
+	r3 <- carobiner::read.excel(fp1, sheet="Page5", col_types="text")
+	r4 <- carobiner::read.excel(fp2, sheet="Page1", col_types="text")
+	r5 <- carobiner::read.excel(fp2, sheet="Page4", col_types="text")
+	r6 <- carobiner::read.excel(fp2, sheet="Page8", col_types="text")
+
+	## rice, by variety
+	v <- r$variety
+	rice <- data.frame(
+		area_name = v$area_name,
+		hhid = v$hhid,
+		year_type = v$floodnormal,
+		season_label = tolower(gsub("-", " ", v$season)),
+		crop_label = "rice",
+		land_type = tolower(v$landtype),
+		variety = trimws(v$ricevar),
+		variety_type = v$mvtv,
+		method = v$cem,
+		field_size = as.numeric(v$area),
+		production = as.numeric(v$prod),
+		plant_label = v$plmonth,
+		planting_week = as.integer(substr(v$plweek, 1, 1)),
+		harvest_label = v$harmonth,
+		harvest_week = as.integer(substr(v$harweek, 1, 1)),
+		comment = tolower(v$comments)
+	)
+
+	v <- r$use
+	other <- data.frame(
+		area_name = v$area_name,
+		hhid = v$hhid,
+		year_type = v$floodnormal,
+		season_label = tolower(gsub("-", " ", v$season)),
+		crop_label = tolower(v$crop),
+		land_type = tolower(v$landtype),
+		field_size = as.numeric(v$area),
+		production = as.numeric(v$mprod),
+		value = as.numeric(v$mvalue)
+	)
+	k <- c("hhid", "year_type", "season_label")
+	price <- other[other$crop_label == "rice" & !is.na(other$value) & other$value > 0 & !is.na(other$production) & other$production > 0, ]
+	price <- aggregate(price[c("value", "production")], price[k], sum)
+	price$crop_price <- price$value / price$production
+	rice <- merge(rice, price[c(k, "crop_price")], by=k, all.x=TRUE)
+
+	other$crop_price <- ifelse(other$production > 0 & other$value > 0, other$value / other$production, NA)
+	i <- do.call(paste, other[k]) %in% do.call(paste, rice[k])
+	other <- other[!is.na(other$field_size) & !(other$crop_label == "rice" & i), ]
+	other <- other[other$crop_label == "rice" | (!is.na(other$production) & other$production > 0), ]
+	other$value <- NULL
+	p <- unique(carobiner::bindr(rice, other))
+	p$rid <- 1:nrow(p)
+
+	seasons <- data.frame(
+		season_label = c("dry season", "ds", "winter spring", "wet season", "ws", "summer autumn", "autumn winter", "1", "2", "3"),
+		season = c("dry", "dry", "dry", "wet", "wet", "early wet", "late wet", "wet", "dry", NA)
+	)
+	p <- merge(p, seasons, by="season_label", all.x=TRUE)
+
+	## largest rice parcel of each household
+	v <- r$parcel
+	big <- data.frame(
+		hhid = v$hhid,
+		season_label = tolower(gsub("-", " ", v$season)),
+		big_variety = tolower(gsub("[ -]", "", v$variety)),
+		big_area = as.numeric(v$area),
+		big_production = as.numeric(v$prod),
+		soil = tolower(v$soiltype),
+		tenure = tolower(v$tenure),
+		big_year = ifelse(grepl("flood", tolower(v$comments)), "Flood", ifelse(grepl("normal", tolower(v$comments)), "Normal", NA))
+	)
+	big <- merge(big, seasons, by="season_label", all.x=TRUE)
+	big$season_label <- NULL
+	big$big_area[big$big_area == 0] <- NA
+
+	## material inputs
+	v <- r$input
+	inp <- data.frame(
+		hhid = v$hhid,
+		input = tolower(v$inputs),
+		label = tolower(trimws(v$specify)),
+		amount = ifelse(tolower(v$unit) %in% c("kg", "gio"), as.numeric(v$qty) / as.numeric(v$area), NA)
+	)
+	inp <- inp[!is.na(inp$input), ]
+	inp$type <- "other"
+	inp$type[grepl("^fert|chemical fert", inp$input)] <- "fertilizer"
+	inp$type[grepl("organic", inp$input)] <- "manure"
+	inp$type[grepl("^seed", inp$input)] <- "seed"
+	inp$type[grepl("herbicide", inp$input)] <- "herbicide"
+	inp$type[grepl("insecticide", inp$input)] <- "insecticide"
+	inp$type[grepl("fungicide", inp$input)] <- "fungicide"
+	inp$type[grepl("pesticide", inp$input)] <- "pesticide"
+	inp$type[inp$type == "manure" & inp$label %in% "16-20-00"] <- "fertilizer"
+
+	fert <- inp[inp$type == "fertilizer", ]
+	# in Indonesia the product is in the name of the input. The numbers after SP were filled in by the spreadsheet; it is SP36
+	i <- grepl("^fert ", fert$input)
+	fert$label[i] <- gsub("^fert |[0-9]+$", "", fert$input[i])
+	fert$label <- gsub("^kali clorua$|^kali$", "kcl", fert$label)
+	fert$label[grepl("^urea", fert$label)] <- "urea"
+	fert$label[fert$label %in% "16-2-0"] <- "16-20-0"
+	# N, P2O5 and K2O in %
+	formula <- gsub("[^0-9-]", "", fert$label)
+	formula <- ifelse(grepl("^[0-9]+-[0-9]+-[0-9]+$", formula), formula, NA)
+	formula[fert$label == "urea"] <- "46-0-0"
+	formula[fert$label == "dap"] <- "18-46-0"
+	formula[fert$label == "sp"] <- "0-36-0"
+	formula[fert$label == "kcl"] <- "0-0-60"
+	fert$N_fertilizer <- as.numeric(sub("-.*", "", formula)) / 100
+	fert$P_fertilizer <- as.numeric(sub("^[0-9]+-([0-9]+)-.*", "\\1", formula)) * 0.4364 / 100
+	fert$K_fertilizer <- as.numeric(sub(".*-", "", formula)) * 0.8301 / 100
+	fert$N_fertilizer[fert$label %in% "phosphate"] <- 0
+	fert$K_fertilizer[fert$label %in% "phosphate"] <- 0
+	fert$N_fertilizer <- ifelse(fert$N_fertilizer %in% 0, 0, fert$N_fertilizer * fert$amount)
+	fert$P_fertilizer <- ifelse(fert$P_fertilizer %in% 0, 0, fert$P_fertilizer * fert$amount)
+	fert$K_fertilizer <- ifelse(fert$K_fertilizer %in% 0, 0, fert$K_fertilizer * fert$amount)
+	fert$fertilizer_type <- "unknown"
+	fert$fertilizer_type[formula %in% c("46-0-0", "46-00-00")] <- "urea"
+	fert$fertilizer_type[formula %in% c("18-46-0", "18-46-00")] <- "DAP"
+	fert$fertilizer_type[formula %in% "0-0-60"] <- "KCl"
+	fert$fertilizer_type[formula %in% c("16-20-0", "16-20-00")] <- "NP"
+	fert$fertilizer_type[grepl("^[1-9][0-9]*-[1-9][0-9]*-[1-9]", formula) | grepl("npk", fert$label)] <- "NPK"
+	fert$fertilizer_type[fert$label %in% "sp"] <- "TSP"
+	fnpk <- aggregate(fert[, c("N_fertilizer", "P_fertilizer", "K_fertilizer")], fert["hhid"], sum)
+	ftype <- aggregate(fert["fertilizer_type"], fert["hhid"], \(x) paste(sort(unique(x)), collapse=";"))
+
+	om <- inp[inp$type == "manure", ]
+	om$OM_type <- "unknown"
+	om$OM_type[grepl("cow|buffalo|baffalo", om$label)] <- "cattle dung"
+	om$OM_type[om$label %in% c("muck", "manure")] <- "animal dung"
+	om$OM_type[grepl("chicken", om$label)] <- "poultry manure"
+	om$OM_type[grepl("compos", om$label)] <- "compost"
+	om$OM_type[om$label %in% "rice husk"] <- "crop residue"
+	omsum <- aggregate(data.frame(OM_amount=om$amount), om["hhid"], sum)
+	omtype <- aggregate(om["OM_type"], om["hhid"], \(x) paste(sort(unique(x)), collapse=";"))
+
+	seed <- inp[inp$type == "seed", ]
+	seed <- aggregate(data.frame(seed_rate=seed$amount), seed["hhid"], sum)
+
+	# active ingredients of the products
+	ptab <- data.frame(
+		label = c("2,4 d", "2,4-d", "clincher", "facet", "fenoxaprop", "glyphosate", "nominee", "round up", "sirius", "sofit", "whip 's",
+			"abasuper", "actara", "apamectin", "aplaud", "bassa", "bassa (5 timesx 0.25kg)", "basudin", "bitox", "decis", "fastac", "furadan", "gaucho", "karate",
+			"kinalux", "oshin", "padan", "padan (for 7 times)", "padan 95", "regent", "regent 2 lua do", "trebon",
+			"anvil", "beam 75wp", "carbenzim", "folicur", "fuan 40 ec", "fuji-one 40 ec", "kitazin", "tilt 250nd", "tilt super", "tilt super 300 ec", "trizole 75wp", "validacine"),
+		ptype = c(rep("herbicide", 11), rep("insecticide", 21), rep("fungicide", 12)),
+		product = c("2,4-D", "2,4-D", "cyhalofop-butyl", "quinclorac", "fenoxaprop-p-ethyl", "glyphosate", "bispyribac-sodium", "glyphosate", "pyrazosulfuron", "pretilachlor", "fenoxaprop-p-ethyl",
+			"abamectin", "thiamethoxam", "abamectin", "buprofezin", "fenobucarb", "fenobucarb", "diazinon", "dimethoate", "deltamethrin", "alpha-cypermethrin", "carbofuran", "imidacloprid", "lambda-cyhalothrin",
+			"quinalphos", "dinotefuran", "cartap", "cartap", "cartap", "fipronil", "fipronil", "etofenprox",
+			"hexaconazole", "tricyclazole", "carbendazim", "tebuconazole", "isoprothiolane", "isoprothiolane", "iprobenfos", "propiconazole", "difenoconazole;propiconazole", "difenoconazole;propiconazole", "tricyclazole", "validamycin")
+	)
+	pest <- merge(inp[inp$type %in% c("herbicide", "insecticide", "fungicide"), ], ptab, by="label", all.x=TRUE)
+	pest$ptype <- ifelse(is.na(pest$ptype), pest$type, pest$ptype)
+	pest$product[is.na(pest$product)] <- "unknown"
+	phb <- pest[pest$ptype == "herbicide", ]
+	phb <- aggregate(data.frame(herbicide_product=phb$product), phb["hhid"], \(x) paste(sort(unique(x)), collapse=";"))
+	pin <- pest[pest$ptype == "insecticide", ]
+	pin <- aggregate(data.frame(insecticide_product=pin$product), pin["hhid"], \(x) paste(sort(unique(x)), collapse=";"))
+	pfu <- pest[pest$ptype == "fungicide", ]
+	pfu <- aggregate(data.frame(fungicide_product=pfu$product), pfu["hhid"], \(x) paste(sort(unique(unlist(strsplit(x, ";")))), collapse=";"))
+
+	pow <- data.frame(hhid = r$power$hhid, use = tolower(r$power$inputs))
+	pow <- pow[grepl("tractor|animal", pow$use), ]
+	pow$land_prep_traction <- ifelse(grepl("tractor", pow$use), "tractor", "animal")
+	pow <- aggregate(pow["land_prep_traction"], pow["hhid"], \(x) paste(sort(unique(x)), collapse=";"))
+
+	v <- r$labour
+	lab <- data.frame(hhid = v$hhid, activity = tolower(v$inputs), labour = as.numeric(v$ctotaldays) / as.numeric(v$area))
+	lab$labour[is.na(lab$labour)] <- (as.numeric(v$totaldays) / as.numeric(v$area))[is.na(lab$labour)]
+	lab$weeding_labour <- ifelse(grepl("weeding", lab$activity), lab$labour, 0)
+	lab <- aggregate(lab[, c("labour", "weeding_labour")], lab["hhid"], sum)
+
+	for (x in list(fnpk, ftype, omsum, omtype, seed, phb, pin, pfu, pow, lab)) {
+		big <- merge(big, x, by="hhid", all.x=TRUE)
 	}
-	d <- do.call(rbind, lapply(seq_len(nrow(b)), proc))
-	d$flood_year <- NULL
+	# parcels with records of inputs, but without fertilizer, manure or pesticides
+	i <- big$hhid %in% inp$hhid
+	big$fertilizer_used <- ifelse(i, big$hhid %in% fert$hhid, NA)
+	none <- i & !big$fertilizer_used
+	big[none, c("N_fertilizer", "P_fertilizer", "K_fertilizer")] <- 0
+	big$fertilizer_type[none] <- "none"
+	big$OM_used <- ifelse(i, big$hhid %in% om$hhid, NA)
+	big$OM_amount[i & !big$OM_used] <- 0
+	big$herbicide_used <- ifelse(i, big$hhid %in% phb$hhid, NA)
+	big$insecticide_used <- ifelse(i, big$hhid %in% pin$hhid, NA)
+	big$fungicide_used <- ifelse(i, big$hhid %in% pfu$hhid, NA)
+	# 'pesticide' in Thailand can be any type
+	j <- big$hhid %in% inp$hhid[inp$type == "pesticide"]
+	big$insecticide_used[j & !big$insecticide_used] <- NA
+	big$fungicide_used[j & !big$fungicide_used] <- NA
 
-	d$adm1[d$adm2 %in% c("Pakse", "Sanasomboun")] <- "Champasak"
-	d$adm1[d$adm2 == "Sebangfai"] <- "Khammouan"
-	d$adm1[d$adm2 %in% c("An Nhon", "Tuy Phuoc")] <- "Binh Dinh"
-	d$adm1[d$adm2 == "Phung Hiep"] <- "Hau Giang"
-	d$adm1[d$adm2 == "Vinh Hung"] <- "Long An"
-	d$adm1[d$adm1 == "Kampong Thum"] <- "Kampong Thom"
-	d$adm1[d$adm1 == "Pouthisat"] <- "Pursat"
-	d$adm1[d$adm2 == "INDRAMAYU"] <- "Jawa Barat"
-	d$adm1[d$adm2 == "KAYU AGUNG / OKI"] <- "Sumatera Selatan"
-	d$adm2[d$adm2 == "INDRAMAYU"] <- "Indramayu"
-	d$adm2[d$adm2 == "KAYU AGUNG / OKI"] <- "Ogan Komering Ilir"
+	## link the largest parcel to the record of the same household, season and variety
+	m <- merge(big, p[p$crop_label == "rice", c("rid", "hhid", "season", "year_type", "variety", "field_size", "production")], by=c("hhid", "season"))
+	m <- m[!is.na(m$variety) & tolower(gsub("[ -]", "", m$variety)) == m$big_variety, ]
+	m <- m[is.na(m$big_year) | m$big_year == m$year_type, ]
+	m$misfit <- ifelse(abs(m$field_size - m$big_area) < 0.02 & abs(m$production - m$big_production) < 2, 0, 2) + (m$year_type == "Flood")
+	m <- m[order(m$hhid, m$misfit), ]
+	m <- m[!duplicated(m$hhid), ]
+	m <- m[, setdiff(names(m), c("hhid", "season", "big_variety", "big_area", "big_production", "big_year", "year_type", "variety", "field_size", "production", "misfit"))]
+	d <- merge(p, m, by="rid", all.x=TRUE)
+	d$largest_parcel <- ifelse(d$crop_label == "rice", d$rid %in% m$rid, NA)
 
-	d$season <- carobiner::replace_values(d$season,
-		c("DS", "WS", "Dry season", "Wet season", "Wet Season", "Winter-Spring", "Summer-Autumn", "Autumn-Winter"),
-		c("dry", "wet", "dry", "wet", "wet", "dry", "early wet", "late wet"))
-	d$variety_choice_reason_ <- trimws(d$variety_choice_reason_)
-	d$crop_establishment_[d$crop_establishment_ == "code NA"] <- NA
-	d$planting_method <- c(TPR="transplanting", DSR="direct seeding", WSR="direct seeding")[d$crop_establishment_] |> as.vector()
+	## Philippines, rice in the normal and in the flood year
+	ne <- merge(merge(r1, r2, by="id"), r3, by="id")
+	ne <- data.frame(
+		area_name = "Nueva Ecija",
+		hhid = paste("Nueva Ecija", ne$id, sep="-"),
+		location = trimws(ne$p111_3),
+		age = as.numeric(ne[["Age"]]),
+		sex = tolower(ne[["Gender"]]),
+		hh_size = as.numeric(ne[["Household size"]]),
+		education_years = as.numeric(ne[["Years of formal education"]]),
+		farming_experience = as.numeric(ne[["farming experiences"]]),
+		farmland = as.numeric(ne$p155_1),
+		year_type = rep(c("Normal", "Flood"), each=nrow(ne)),
+		year = c(ne$norm_yr, ne$fld_yr),
+		plant_label = c(ne$p28_3a, ne$p28_3b),
+		harvest_label = c(ne$P515a, ne$P515b),
+		method = c(ne$p28_1a, ne$p28_1b),
+		field_size = as.numeric(c(ne$P514a, ne$P514b)),
+		sacks = as.numeric(c(ne$p516_1a, ne$p516_1d)),
+		sack_weight = as.numeric(c(ne$p516_1b, ne$p516_1e)),
+		price_label = c(ne$p516_4c, ne$p516_4f)
+	)
+	ne$crop_price <- as.numeric(ifelse(grepl("^[0-9.]+$", ne$price_label), ne$price_label, NA))
 
+	names(r6) <- gsub("'", "", names(r6))
+	nc <- merge(merge(r4, r5, by="id"), r6, by="id")
+	variety <- c(nc$p4V2_1a, nc$p4V2_1b)
+	nc <- data.frame(
+		area_name = "North Cotabato",
+		hhid = paste("North Cotabato", nc$id, sep="-"),
+		location = trimws(nc$p1I4),
+		age = as.numeric(nc$p1II1),
+		sex = c("male", "female")[as.integer(nc$p1II2)],
+		hh_size = as.numeric(nc$p1II6_3),
+		farming_experience = as.numeric(nc$p1II5),
+		year_type = rep(c("Normal", "Flood"), each=nrow(nc)),
+		year = c(nc$p1II10_1, nc$p1II10_2),
+		plant_label = c(nc$p4V1_2a, nc$p4V1_2b),
+		harvest_label = c(nc$p8IV10_2a, nc$p8IV10_2b),
+		method = c(nc$p4V1a, nc$p4V1b),
+		field_size = as.numeric(c(nc$p4V3a, nc$p4V3b)),
+		sacks = as.numeric(c(nc$p8IV10_3b1, nc$p8IV10_3b2)),
+		sack_weight = as.numeric(c(nc$p8IV10_3c1, nc$p8IV10_3c2)),
+		crop_price = as.numeric(c(nc$p8IV11_21, nc$p8IV11_22))
+	)
+	nc$variety <- ifelse(grepl("masipag|kulapo|tulapok|california", tolower(variety)), tools::toTitleCase(tolower(variety)), NA)
+	ph <- carobiner::bindr(ne, nc)
+	# no weight of a sack was given if nothing was harvested
+	ph$production <- ifelse(ph$sacks %in% 0, 0, ph$sacks * ph$sack_weight)
+	ph <- ph[!is.na(ph$field_size) & ph$field_size > 0, ]
+	ph$sex <- c(m="male", f="female", male="male", female="female")[ph$sex]
+	ph$education_years[ph$education_years < 0] <- NA
+	# codes 01 and 02; only farmers with code 01 answered the questions on transplanting
+	ph$method <- c("01"="TPR", "02"="DSR")[ph$method]
+	ph$plant_label <- month.abb[as.integer(ifelse(grepl("^[0-9]+$", ph$plant_label), ph$plant_label, NA))]
+	ph$harvest_label <- month.abb[as.integer(ifelse(grepl("^[0-9]+$", ph$harvest_label), ph$harvest_label, NA))]
+	ph$season <- ifelse(is.na(ph$plant_label), NA, ifelse(ph$plant_label %in% month.abb[c(11, 12, 1, 2)], "dry", "wet"))
+	ph$year <- as.integer(ifelse(grepl("^(19|20)[0-9]{2}$", ph$year), ph$year, NA))
+	ph$crop_label <- "rice"
+	ph$sacks <- ph$sack_weight <- ph$price_label <- NULL
+
+	## household data
+	v <- r$intro
+	hh <- data.frame(
+		hhid = v$hhid,
+		location = trimws(v$village),
+		normal_year = as.integer(v$normalyear),
+		flood_year = as.integer(v$floodyear),
+		lat = v$geogdegree,
+		lon = v$geogmins
+	)
+	hh <- hh[!duplicated(hh$hhid), ]
+
+	v <- r$member
+	hh <- merge(hh, aggregate(data.frame(hh_size=v$relation), v["hhid"], length), by="hhid", all.x=TRUE)
+	# respondents; in Cambodia the head of the household
+	i <- which(v$respondent %in% "Respondent" | (v$area_name == "Cambodia" & v$relation %in% "Head"))
+	person <- data.frame(
+		hhid = v$hhid[i],
+		age = as.numeric(v$age[i]),
+		sex = tolower(v$sex[i]),
+		education_years = as.numeric(v$educyear[i])
+	)
+	person <- person[!duplicated(person$hhid), ]
+	hh <- merge(hh, person, by="hhid", all.x=TRUE)
+
+	v <- r$land
+	v$area <- as.numeric(v$area)
+	v$out <- tolower(v$tenure) %in% c("ro", "rented-out")
+	farm <- aggregate(data.frame(farmland = ifelse(v$out, 0, v$area)), v["hhid"], sum)
+	hh <- merge(hh, farm, by="hhid", all.x=TRUE)
+	# irrigation is by plot. It is used if it is the same for all plots of the household
+	water <- data.frame(
+		wet_min = as.numeric(v$areaws) > 0,
+		wet_max = as.numeric(v$areaws) == 0,
+		dry_min = as.numeric(v$areads) > 0,
+		dry_max = as.numeric(v$areads) == 0
+	)
+	water <- aggregate(water, v["hhid"], all)
+	hh <- merge(hh, water, by="hhid", all.x=TRUE)
+	d <- merge(d, hh, by="hhid", all.x=TRUE)
+	d$year <- ifelse(d$year_type == "Flood", d$flood_year, d$normal_year)
+	dry <- d$season %in% "dry"
+	d$irrigated <- NA
+	d$irrigated[(dry & d$dry_min %in% TRUE) | (!dry & d$wet_min %in% TRUE)] <- TRUE
+	d$irrigated[(dry & d$dry_max %in% TRUE) | (!dry & d$wet_max %in% TRUE)] <- FALSE
+
+	## share of the harvest that was sold
+	v <- r$sales
+	sales <- data.frame(hhid=v$hhid, year_type=v$floodnormal, crop_label=tolower(v$crop), total=as.numeric(v$totalprod), sold=as.numeric(v$qtysold))
+	sales <- aggregate(cbind(total, sold) ~ hhid + year_type + crop_label, sales, sum)
+	sales$percentage_sold <- ifelse(sales$total > 0 & sales$sold <= sales$total, 100 * sales$sold / sales$total, NA)
+	d <- merge(d, sales[, c("hhid", "year_type", "crop_label", "percentage_sold")], by=c("hhid", "year_type", "crop_label"), all.x=TRUE)
+
+	d <- carobiner::bindr(d, ph)
+
+	## crops
+	crops <- data.frame(
+		crop_label = c("rice", "banana", "cassava", "chili", "coffee", "corn", "cucumber", "eucalyptus trees", "forage", "galingale", "green bean", "long bean", "mango",
+			"melon", "onion", "rubber trees", "sugarcane", "teak", "timun", "tobacco", "vegetables", "watermelon"),
+		crop = c("rice", "banana", "cassava", "chili pepper", "coffee", "maize", "cucumber", "eucalyptus", "forage crop", "galangal", "green bean", "asparagus bean", "mango",
+			"melon", "onion", "rubber", "sugarcane", "teak", "cucumber", "tobacco", "vegetable", "watermelon"),
+		yield_part = c("grain", "fruit", "roots", "fruit", "seed", "grain", "fruit", "wood", "aboveground biomass", "rhizome", "pod", "pod", "fruit",
+			"fruit", "bulbs", "latex", "stems", "wood", "fruit", "leaves", NA, "fruit")
+	)
+	d <- merge(d, crops, by="crop_label", all.x=TRUE)
+
+	d$yield <- ifelse(d$field_size > 0, d$production / d$field_size, NA)
+	# a harvest of 0 is kept, as it is mostly rice that was lost to a flood
+	d$yield[d$crop == "rice" & ((d$yield > 0 & d$yield < 100) | d$yield > 14000)] <- NA
+	d$yield_isfresh <- TRUE
+	d$seed_rate[d$seed_rate > 400] <- NA
+	d$crop_price[d$crop_price <= 0] <- NA
+	i <- which(d$labour > 500)
+	d[i, c("labour", "weeding_labour")] <- NA
+	i <- which(d$N_fertilizer > 400 | d$P_fertilizer > 150 | d$K_fertilizer > 300)
+	d[i, c("N_fertilizer", "P_fertilizer", "K_fertilizer")] <- NA
+
+	d$flood <- d$year_type == "Flood"
+	d$stress <- ifelse(d$flood, "flood", NA)
+	d$planting_method <- c(TPR="transplanting", DSR="direct seeding", WSR="direct seeding")[d$method]
+	d$variety_type <- c(MV="improved", TV="traditional")[d$variety_type]
+	d$land_type[d$area_name == "Indonesia"] <- NA
+
+	soils <- data.frame(
+		soil = c("c", "cl", "l", "s", "sc", "sl", "clay", "clay loam", "loam", "loamy sand", "loamy-sand", "sandy", "sandy clay", "sandy loam", "sandy-loam"),
+		soil_texture = c("clay", "clay loam", "loam", "sand", "sandy clay", "sandy loam", "clay", "clay loam", "loam", "loamy sand", "loamy sand", "sand", "sandy clay",
+			"sandy loam", "sandy loam")
+	)
+	d <- merge(d, soils, by="soil", all.x=TRUE)
+	d$soil_type <- ifelse(is.na(d$soil_texture) & d$soil != "1", d$soil, NA)
+	d$land_tenure <- c(o="owned", owned="owned", ri="rented-in", "rented-in"="rented-in", borrowed="borrowed", sharecropped="sharecropped",
+		"govermment land"="government", "land of government"="government")[d$tenure]
+
+	## dates. Only months were recorded
+	pmonth <- match(d$plant_label, month.abb)
+	pmonth[is.na(pmonth)] <- match(d$plant_label, c("June", "July"))[is.na(pmonth)] + 5
+	hmonth <- match(d$harvest_label, month.abb)
+	hmonth[is.na(hmonth)] <- match(d$harvest_label, c("June", "July"))[is.na(hmonth)] + 5
+	months <- (hmonth - pmonth) %% 12
+	ok <- !is.na(d$year) & !is.na(pmonth) & !(d$season %in% "dry" & pmonth > 9)
+	d$planting_date <- ifelse(ok, sprintf("%d-%02d", as.integer(d$year), as.integer(pmonth)), as.character(d$year))
+	ok <- ok & months %in% 2:9
+	d$harvest_date <- ifelse(ok, sprintf("%d-%02d", as.integer(d$year + (hmonth < pmonth)), as.integer(hmonth)), NA)
+
+	## location
 	geo <- data.frame(
-		country = c("Laos", "Vietnam", "Cambodia", "Thailand", "Indonesia"),
-		latitude = c(17.97, 14.06, 12.57, 15.87, -6.20),
-		longitude = c(102.63, 108.28, 104.99, 100.99, 106.85)
+		area_name = c("Cambodia", "Cambodia", "Laos", "Laos", "Laos", "Central Vietnam", "Central Vietnam", "South Vietnam", "South Vietnam",
+			"Thailand", "Thailand", "Indonesia", "Indonesia", "Nueva Ecija", "North Cotabato"),
+		district = c("Stueng Sen", "Pouthisat", "Pakse", "Sanasomboun", "Sebangfai", "An Nhon", "Tuy Phuoc", "Phung Hiep", "Vinh Hung",
+			"Sahatart", "Sampanta", "INDRAMAYU", "KAYU AGUNG / OKI", "San Antonio", "Pigcawayan"),
+		country = c("Cambodia", "Cambodia", "Laos", "Laos", "Laos", "Vietnam", "Vietnam", "Vietnam", "Vietnam", "Thailand", "Thailand", "Indonesia", "Indonesia",
+			"Philippines", "Philippines"),
+		adm1 = c("Kampong Thom", "Pursat", "Champasak", "Champasak", "Khammouan", "Binh Dinh", "Binh Dinh", "Hau Giang", "Long An",
+			"Ubon Ratchathani", "Prachin Buri", "Jawa Barat", "Sumatera Selatan", "Nueva Ecija", "North Cotabato"),
+		adm2 = c("Stueng Saen", NA, "Pakse", "Sanasomboun", "Xebangfai", "An Nhon", "Tuy Phuoc", "Phung Hiep", "Vinh Hung",
+			NA, NA, "Indramayu", "Ogan Komering Ilir", "San Antonio", "Pigcawayan"),
+		longitude = c(104.89, 103.94, 105.80, 105.72, 104.95, 109.11, 109.15, 105.77, 105.78, 104.55, 101.79, NA, 104.84, 120.85, 124.42),
+		latitude = c(12.71, 12.56, 15.12, 15.28, 17.08, 13.89, 13.83, 9.80, 10.88, 15.39, 14.12, NA, -3.39, 15.31, 7.28),
+		geo_uncertainty = c(10000, 20000, 15000, 25000, 25000, 15000, 15000, 20000, 20000, 30000, 30000, NA, 60000, 12000, 20000)
 	)
-	d <- merge(d, geo, by="country", all.x=TRUE)
-	geo1 <- data.frame(
-		adm1 = c("Champasak", "Khammouan", "Binh Dinh", "Hau Giang", "Long An", "Kampong Thom", "Pursat", "Jawa Barat", "Sumatera Selatan"),
-		lat1 = c(15.12, 17.40, 13.88, 9.78, 10.70, 12.71, 12.54, -6.33, -3.39),
-		lon1 = c(105.80, 104.83, 109.11, 105.47, 106.17, 104.89, 103.92, 108.32, 104.84)
-	)
-	m <- match(d$adm1, geo1$adm1)
-	d$latitude[!is.na(m)] <- geo1$lat1[m[!is.na(m)]]
-	d$longitude[!is.na(m)] <- geo1$lon1[m[!is.na(m)]]
+	v <- unique(r$intro[, c("hhid", "area_name", "district")])
+	v <- v[!duplicated(v$hhid), ]
+	v$district[v$area_name == "Cambodia" & v$district != "Stueng Sen"] <- "Pouthisat"
+	v <- rbind(v, unique(data.frame(hhid=ph$hhid, area_name=ph$area_name, district=ifelse(ph$area_name == "Nueva Ecija", "San Antonio", "Pigcawayan"))))
+	v <- merge(v, geo, by=c("area_name", "district"), all.x=TRUE)
+	v$district <- v$area_name <- NULL
+	d <- merge(d, v, by="hhid", all.x=TRUE)
 	d$geo_from_source <- FALSE
-	d$crop <- "rice"
-	d$yield_part <- "grain"
+	d$geo_source <- "LLM memory"
+	# coordinates of two villages in Indonesia, in degrees and minutes (such as S=06.28.781)
+	i <- which(grepl("^S=", d$lat))
+	d$latitude[i] <- -(as.numeric(substr(d$lat[i], 3, 4)) + as.numeric(substr(d$lat[i], 6, 11)) / 60)
+	d$longitude[i] <- as.numeric(substr(d$lon[i], 3, 5)) + as.numeric(substr(d$lon[i], 7, 12)) / 60
+	d$geo_uncertainty[i] <- 2000
+	d$geo_from_source[i] <- TRUE
+	d$geo_source[i] <- NA
+
+	d$currency <- c(Cambodia="KHR", Laos="LAK", Vietnam="VND", Thailand="THB", Indonesia="IDR", Philippines="PHP")[d$country]
+	d$survey_year <- 2008L
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d <- unique(d)
-	d$trial_id <- make.unique(paste(d$hhid, d$crop_year, d$season, d$variety, sep="-"))
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	drop <- c("rid", "area_name", "year_type", "crop_label", "season_label", "method", "production", "plant_label", "harvest_label", "comment", "soil", "tenure",
+		"normal_year", "flood_year", "year", "lat", "lon", "wet_min", "wet_max", "dry_min", "dry_max")
+	d <- d[, setdiff(names(d), drop)]
+
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

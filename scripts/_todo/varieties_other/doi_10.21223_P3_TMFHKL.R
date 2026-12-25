@@ -2,8 +2,8 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# cooking_method: cooking treatment (Raw, Boiled, Baked).
-# storage_code: storage treatment code (T0-T3).
+# cooking_method: how the sample was prepared (raw, boiled or baked).
+# storage_days: number of days between harvest and the analysis of the roots (days).
 
 carob_script <- function(path) {
 
@@ -14,19 +14,19 @@ Sweet potato (Ipomoea batatas L) is the main component in the diet of millions o
 "
 
 issues <- "
-	Cooking and storage sheets have no trial site, so coordinates are NA on those rows.
-	No field yield, fertilizer, irrigation, or dates.
-	Storage treatment duration for T0-T3 is not defined in the workbook.
+	The paper says the cooked roots were from La Molina; the data do not name the site.
+	Some raw values of the cooking test equal those of roots stored from San Ramon.
+	The planting date of the roots used for cooking is uncertain; the second planting is assumed.
+	The rate of the NPK (20-20-20) fertilizer is not known.
 "
 
 notes <- "
-	Sweetpotato root composition (beta-carotene, Fe, Zn) from La Molina and San Ramon; cooking and storage subsets for selected genotypes.
-	BCFW is mg/100 g FW (terminag beta_carotene); FeFW/ZnFW are mg/100 g FW converted to mg/g DW as value/DM.
-	roots_moisture = 100 - DM (%). Cooking TYPE is Raw/Boiled/Baked; storage codes T0-T3 (duration not defined in workbook).
-	variety_pedigree from Material_List_genotypes where parents are given.
-	Related paper cited as hdl:10568/83093 (no DOI in metadata).
-	Missing: yield, yield_moisture, yield_part, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date.
-	Not processed: Data_dictionary.xls: codebook only.
+	Management, storage times and cooking methods are from the paper.
+	Storage treatments T0 to T3 are 0, 3, 6 and 9 weeks, for roots from San Ramon.
+	Storage time zero repeats the San Ramon composition data; these 14 copies are dropped.
+	Fe and Zn per fresh weight are converted to dry weight with the dry matter content.
+	Two varieties are named unknown; their accession number is used instead.
+	MISSING: yield, irrigated, N_fertilizer, P_fertilizer, K_fertilizer.
 "
 
 	uri <- "doi:10.21223/P3/TMFHKL"
@@ -37,128 +37,110 @@ notes <- "
 		data_organization = "CIP; UNALM",
 		publication = "hdl:10568/83093",
 		project = NA,
-		design = NA,
+		design = "randomized complete block, 2 replicates",
 		data_type = "experiment",
-		treatment_vars = "variety",
-		response_vars = "beta_carotene;vitamin_A;tuber_Fe;tuber_Zn",
+		treatment_vars = "variety;cooking_method;storage_days",
+		response_vars = "beta_carotene;vitamin_A;tuber_Fe;tuber_Zn;storage_moisture",
 		carob_contributor = NA,
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_date = "202?-??-??",
-		carob_completion = 80
+		carob_completion = 95
 	)
 
 	f <- ff[basename(ff) == "Data_storage_cooking_sweetpotato.xls"]
-	r0 <- carobiner::read.excel(f, sheet="Material_List_genotypes")
-	r1 <- carobiner::read.excel(f, sheet="Genotypes (SR-LM)")
-	r2 <- carobiner::read.excel(f, sheet="Cooking")
-	r3 <- carobiner::read.excel(f, sheet="Storage")
 
-	ped <- trimws(paste(r0$Female_AcceNumb, r0$Male_AcceNumb, sep=" x "))
-	ped[is.na(r0$Female_AcceNumb) & is.na(r0$Male_AcceNumb)] <- NA_character_
-	ped[grepl("^NA x NA$|^ x $", ped)] <- NA_character_
-	names(ped) <- trimws(as.character(r0$Accession_Number))
-	vname <- trimws(as.character(r0$Accession_Name))
-	names(vname) <- trimws(as.character(r0$Accession_Number))
+	r1 <- carobiner::read.excel(f, sheet="Genotypes (SR-LM)", fix_names=TRUE)
+	r2 <- carobiner::read.excel(f, sheet="Cooking", fix_names=TRUE)
+	r3 <- carobiner::read.excel(f, sheet="Storage", fix_names=TRUE)
+	r4 <- carobiner::read.excel(f, sheet="Material_List_genotypes", fix_names=TRUE)
 
-	sites <- data.frame(
-		environment = c("La Molina", "San Ramon"),
-		adm1 = c("Lima", "Junin"),
-		adm2 = c(NA_character_, "Chanchamayo"),
-		location = c("La Molina", "San Ramon"),
-		latitude = c(-12.076289, -11.1275),
-		longitude = c(-76.948417, -75.356389),
-		stringsAsFactors = FALSE
-	)
-
-	code1 <- trimws(as.character(r1$INSTN))
+	## composition of raw roots of 25 varieties at two sites
 	d1 <- data.frame(
-		environment = trimws(as.character(r1$ENVIRONMENT)),
-		variety = ifelse(!is.na(vname[code1]), unname(vname[code1]), code1),
-		variety_code = code1,
-		variety_pedigree = unname(ped[code1]),
-		treatment = ifelse(!is.na(vname[code1]), unname(vname[code1]), code1),
+		variety_code = r1$INSTN,
+		location = r1$ENVIRONMENT,
+		planting_date = "2009-09",
 		rep = as.integer(r1$REP),
-		beta_carotene = as.numeric(r1$BCFW),
-		# mg/100g FW -> mg/g DW: FeFW/DM (DM as percent)
-		tuber_Fe = as.numeric(r1$FeFW) / as.numeric(r1$DM),
-		tuber_Zn = as.numeric(r1$ZnFW) / as.numeric(r1$DM),
-		roots_moisture = 100 - as.numeric(r1$DM),
-		cooking_method = NA_character_,
-		storage_code = NA_character_,
-		vitamin_A = NA_real_,
-		trial_id = paste(trimws(as.character(r1$ENVIRONMENT)), "composition", sep="_"),
-		stringsAsFactors = FALSE
+		cooking_method = "raw",
+		storage_days = 0,
+		beta_carotene = r1$BCFW,
+		tuber_Fe = r1$FeFW / r1$DM,   # mg/100g fresh to mg/g dry; DM is in %
+		tuber_Zn = r1$ZnFW / r1$DM,
+		storage_moisture = 100 - r1$DM
 	)
-	d1 <- merge(d1, sites, by="environment", all.x=TRUE)
-	d1$environment <- NULL
-	d1$geo_from_source <- FALSE
-	d1$geo_uncertainty <- 1000
-	d1$on_farm <- FALSE
+	d1$trial_id <- paste0(gsub(" ", "", d1$location), "_2009")
 
-	code2 <- trimws(as.character(r2$INSTN))
+	## cooking
 	d2 <- data.frame(
-		variety = ifelse(!is.na(vname[code2]), unname(vname[code2]), code2),
-		variety_code = code2,
-		variety_pedigree = unname(ped[code2]),
-		treatment = ifelse(!is.na(vname[code2]), unname(vname[code2]), code2),
-		cooking_method = trimws(as.character(r2$TYPE)),
-		storage_code = NA_character_,
+		variety_code = r2$INSTN,
+		location = "La Molina",
+		planting_date = "2010",
 		rep = as.integer(r2$REP),
-		beta_carotene = as.numeric(r2$BCFW),
-		vitamin_A = as.numeric(r2[["Pro-vitamin A (ug RAE/100g FW)"]]),
-		tuber_Fe = NA_real_,
-		tuber_Zn = NA_real_,
-		roots_moisture = 100 - as.numeric(r2$DM),
-		trial_id = "cooking",
-		country = "Peru",
-		adm1 = NA_character_,
-		adm2 = NA_character_,
-		location = NA_character_,
-		latitude = NA_real_,
-		longitude = NA_real_,
-		geo_from_source = NA,
-		geo_uncertainty = NA_real_,
-		geo_source = NA_character_,
-		on_farm = NA,
-		stringsAsFactors = FALSE
+		cooking_method = tolower(r2$TYPE),
+		storage_days = 0,
+		beta_carotene = r2$BCFW,
+		vitamin_A = r2$Pro.vitamin.A.ug.RAE.100g.FW,
+		storage_moisture = 100 - r2$DM,
+		trial_id = "LaMolina_2010_cooking"
 	)
 
-	code3 <- trimws(as.character(r3$INSTN))
-	d3 <- data.frame(
-		variety = ifelse(!is.na(vname[code3]), unname(vname[code3]), code3),
-		variety_code = code3,
-		variety_pedigree = unname(ped[code3]),
-		treatment = ifelse(!is.na(vname[code3]), unname(vname[code3]), code3),
-		cooking_method = NA_character_,
-		storage_code = trimws(as.character(r3$TREATMENT)),
-		rep = as.integer(r3$REP),
-		beta_carotene = as.numeric(r3$BCFW),
-		vitamin_A = NA_real_,
-		tuber_Fe = NA_real_,
-		tuber_Zn = NA_real_,
-		roots_moisture = 100 - as.numeric(r3$DM),
-		trial_id = "storage",
-		country = "Peru",
-		adm1 = NA_character_,
-		adm2 = NA_character_,
-		location = NA_character_,
-		latitude = NA_real_,
-		longitude = NA_real_,
-		geo_from_source = NA,
-		geo_uncertainty = NA_real_,
-		geo_source = NA_character_,
-		on_farm = NA,
-		stringsAsFactors = FALSE
+	## storage
+	weeks <- data.frame(
+		TREATMENT = c("T0", "T1", "T2", "T3"),
+		storage_days = c(0, 21, 42, 63)
 	)
+	r3 <- merge(r3, weeks, by="TREATMENT")
+	d3 <- data.frame(
+		variety_code = r3$INSTN,
+		location = "San Ramon",
+		planting_date = "2009-09",
+		rep = as.integer(r3$REP),
+		cooking_method = "raw",
+		storage_days = r3$storage_days,
+		beta_carotene = r3$BCFW,
+		storage_moisture = 100 - r3$DM,
+		trial_id = "SanRamon_2009"
+	)
+	# time zero is also in d1
+	d3 <- d3[d3$storage_days > 0, ]
 
 	d <- carobiner::bindr(d1, d2, d3)
-	d$crop <- "sweetpotato"
-	d$country <- "Peru"
-	d$is_survey <- FALSE
-	d$irrigated <- NA
-	d$N_fertilizer <- as.numeric(NA)
-	d$P_fertilizer <- as.numeric(NA)
-	d$K_fertilizer <- as.numeric(NA)
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	genotypes <- data.frame(
+		variety_code = r4$Accession_Number,
+		variety = r4$Accession_Name,
+		variety_alt = r4$Accession_Code,
+		variety_pedigree = paste(r4$Female_AcceNumb, r4$Male_AcceNumb, sep=" x ")
+	)
+	genotypes$variety_pedigree[is.na(r4$Female_AcceNumb)] <- NA
+	unnamed <- is.na(genotypes$variety) | (tolower(genotypes$variety) == "unknown")
+	genotypes$variety[unnamed] <- genotypes$variety_code[unnamed]
+	d <- merge(d, genotypes, by="variety_code", all.x=TRUE)
+	d$treatment <- paste0(d$variety, ", ", d$cooking_method, ", ", d$storage_days, " days")
+
+	# coordinates from the dataset metadata
+	sites <- data.frame(
+		location = c("La Molina", "San Ramon"),
+		adm1 = c("Lima", "Junin"),
+		adm2 = c("Lima", "Chanchamayo"),
+		latitude = c(-12.076289, -11.1275),
+		longitude = c(-76.948417, -75.356389),
+		elevation = c(241, 800)
+	)
+	d <- merge(d, sites, by="location", all.x=TRUE)
+	d$country <- "Peru"
+	d$geo_from_source <- TRUE
+	d$geo_uncertainty <- 1000
+
+	d$crop <- "sweetpotato"
+	d$yield_part <- "roots"
+	d$harvest_days <- 140
+	d$row_spacing <- 90
+	d$plant_spacing <- 25
+	d$plant_density <- 10000 / (0.9 * 0.25)
+	d$fertilizer_type <- "NPK"
+	d$fertilizer_dap <- "0"
+	d$on_farm <- FALSE
+	d$is_survey <- FALSE
+
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

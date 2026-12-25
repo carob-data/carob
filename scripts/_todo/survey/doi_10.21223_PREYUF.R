@@ -2,30 +2,42 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# field_area_m2_: cropped area from the P31 and P32 columns whose abbreviation ends in m2.
-# local_crop_: crop name as written when it is not in the crop list.
-# crop_record_: main (P09), new_2021 (P31), or current_2021 (P32).
+# crop_area: area planted with the crop by the household in the 2020-2021 season (ha)
+# main_crop: is this the most important crop of the household?
+
+## NEW VALUES
+# crop: oca; Oxalis tuberosa
+# crop: ulluco; Ullucus tuberosus (olluco)
+# crop: mashua; Tropaeolum tuberosum
 
 carob_script <- function(path) {
 
 "
-Dataset for: Impacto Productivo y Social del Covid-19 en Productores de papa de la Sierra Norte del Perú en 2021
+Impacto Productivo y Social del Covid-19 en Productores de papa de la Sierra Norte del Perú en 2021
 
 During 2020, the challenges created by the COVID-19 health crisis were critical and household livelihood were affected and created challenges for everybody. In order to understand the extent of the crisis, challenges and measures taken to overcome the crisis, we conducted a mid-term survey to understand how COVID-19 has affected rural families. The survey corresponds to the following sections: (1) General information, (2) Informed consent, (3) Crop production, (4) COVID-19 knowledge, (5) mitigation measures, (6) migration and health services, (7) General comments, (8) Farewell.
 "
 
 issues <- "
-	No coordinates.
-	P18 is the harvest amount and P22 says to convert arroba and sack to kg, but the unit cell does not state the unit of the stored number, so there is no yield.
-	write_files: missing carob_contributor, latitude, longitude. unknown variable: local_crop_ (crop?). unknown variable: crop_record_ (crop?). unknown variables: field_area_m2_.
+	Prices are recalled by farmers and often the same for all farmers in a village.
+	The price of household 4 is 18 (last season) and 12 (now) soles in the text, but 12 and 18 in the columns; the latter are used.
+	Question 31 is about new crops, but 32 farmers gave the area of their main crop; it may not be complete.
 "
 
 notes <- "
-	Mid-term COVID-19 survey of potato producers in the northern highlands of Peru, 2021. Country Peru and region La Libertad are in the file (P06a is La Libertad for every row). Province, district, and populated center are columns.
-	P09 is the most important crop. Spanish names that match the crop list are translated (papa, trigo, maiz, arveja, quinua, tomate, cebada, habas, lenteja, avena, chocho, fresa). Oca, olluco, mashua, verdura, and hortalizas stay in local_crop_.
-	P31 and P32 area abbreviations end in m2. The dictionary unit cell says Number. The number is stored as field_area_m2_ and is not a plot area.
-	Not processed: Consent, gender, prices in soles, hired labor, harvest amount (P18), sales, COVID information, assistance, food, and migration questions. Prices are not per kg in the unit cell.
-	Not processed: 02_Datadictionary_Segunda Encuesta COVID La Libertad_2021.xlsx: documentation or a codebook, not an observation table.
+	A record in d is a crop of a household: its most important crop (main_crop is TRUE), or a crop with an area in question 31.
+	long has the price of the main crop in the 2019-2020 (date 2020) and 2020-2021 season (interview date).
+	There is a price for 73 of the 74 households. There are no harvests, so there is no yield.
+	Prices were in soles per arroba; the authors converted these to kg with 11.34 kg (25 pounds).
+	Areas were in m2 or parts of a hectare, converted to m2 by the authors.
+	hhid is the ID, because one survey code (AC-20) is used for two households. The codes are not those of the survey in 2020 (KLUBXA).
+	The date of household 63 was read as 9 November by Excel; it is 11 September.
+	Coordinates are centroids of the districts.
+	hired_labour is about the harvest of 2020-2021.
+	NOT PROCESSED
+	Crops and areas planned for the next season (question 32), and other important crops (question 11; names only).
+	Harvest, seed and hired labour: only as more, less or the same as last year.
+	COVID-19 information and aid, technical assistance, food, migration, and concerns.
 "
 
 	uri <- "doi:10.21223/PREYUF"
@@ -39,91 +51,78 @@ notes <- "
 		design = NA,
 		data_type = "survey",
 		treatment_vars = "none",
-		response_vars = "none",
+		response_vars = "crop_price",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 35
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5.6",
+		carob_completion = 60
 	)
 
 	f <- ff[basename(ff) == "01_DataSet_COVID-19_La Libertad_2021.xlsx"]
 	r <- carobiner::read.excel(f)
-	txt <- function(x) {
-		z <- trimws(as.character(x))
-		z[!nzchar(z) | z == "NA"] <- NA_character_
-		z
-	}
-	num <- function(x) {
-		z <- txt(x)
-		z[grepl("^P[0-9]", z)] <- NA_character_
-		as.numeric(z)
-	}
-	norm <- function(x) {
-		x <- tolower(txt(x))
-		chartr("\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1", "aeioun", x)
-	}
-	crop_of <- function(x) {
-		key <- norm(x)
-		c(papa="potato", trigo="wheat", maiz="maize", arveja="pea", quinua="quinoa",
-			tomate="tomato", cebada="barley", habas="faba bean", haba="faba bean",
-			lenteja="lentil", avena="oats", chocho="tarwi", fresa="strawberry")[key]
-	}
-	when <- function(x) {
-		z <- txt(x)
-		ok <- grepl("^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}$", z)
-		out <- rep(NA_character_, length(z))
-		if (any(ok)) {
-			p <- strsplit(z[ok], "-", fixed=TRUE)
-			out[ok] <- vapply(p, function(v) sprintf("%s-%02d-%02d", v[3], as.integer(v[2]), as.integer(v[1])), "")
-		}
-		out
-	}
 
-	base <- data.frame(
-		hhid = txt(r$ID),
-		date = when(r$P01),
+	date <- gsub("/", "-", r$P01)
+	# an Excel serial number for 2021-11-09, with day and month swapped
+	date[date == "44509"] <- "11-09-2021"
+	date <- as.character(as.Date(date, "%d-%m-%Y"))
+
+	d1 <- data.frame(
+		hhid = as.character(r$ID),
 		country = "Peru",
-		adm1 = txt(r$P06a),
-		adm2 = txt(r$P06b),
-		adm3 = txt(r$P06c),
-		location = txt(r$P06d)
+		adm1 = r$P06a,
+		adm2 = r$P06b,
+		adm3 = r$P06c,
+		location = r$P06d,
+		interview_date = date,
+		survey_year = 2021L,
+		sex = c(M="male", F="female")[r$P03],
+		on_farm = TRUE,
+		is_survey = TRUE
 	)
-	main <- base
-	main$local_crop_ <- txt(r$P09)
-	main$crop <- as.character(crop_of(r$P09))
-	main$field_area_m2_ <- NA_real_
-	main$crop_record_ <- ifelse(is.na(main$local_crop_), NA_character_, "main")
+	# a trial is a village
+	d1$trial_id <- paste(d1$adm3, d1$location, sep="-")
 
-	blocks <- list(
-		c("P31Acul", "P31Aarem2", "new_2021"),
-		c("P31Bcul", "P31Barem2", "new_2021"),
-		c("P31Ccul", "P31Carem2", "new_2021"),
-		c("P32Acul", "P32Aarem2", "current_2021"),
-		c("P32Bcul", "P32Barem2", "current_2021"),
-		c("P32Ccul", "P32Carem2", "current_2021")
-	)
-	parts <- lapply(blocks, function(cols) {
-		data.frame(base, local_crop_ = txt(r[[cols[1]]]), crop = as.character(crop_of(r[[cols[1]]])),
-			field_area_m2_ = num(r[[cols[2]]]), crop_record_ = cols[3])
-	})
-	extra <- do.call(rbind, parts)
-	extra <- extra[!is.na(extra$local_crop_) | !is.na(extra$field_area_m2_), ]
-	d <- rbind(main, extra)
-	d <- d[!is.na(d$crop) | !is.na(d$local_crop_) | !is.na(d$field_area_m2_), ]
-	d$crop_record_[is.na(d$local_crop_) & is.na(d$crop)] <- NA_character_
-	d$geo_from_source <- FALSE
-	d$is_survey <- TRUE
-	d$on_farm <- TRUE
-	d$trial_id <- "LaLibertad_COVID_2021"
+	# district centroids and radius
 	geo <- data.frame(
-		adm2 = c("Julcán", "Pataz", "Sánchez Carrión"),
-		latitude = c(-8.0439, -8.2500, -7.8136),
-		longitude = c(-78.4875, -77.3000, -78.0489)
+		adm3 = c("Chugay", "Curgos", "Julcán", "Pataz", "Pias"),
+		longitude = c(-77.8022, -77.9551, -78.4615, -77.5892, -77.4868),
+		latitude = c(-7.8205, -7.845, -8.0713, -7.7361, -7.8933),
+		geo_uncertainty = c(11300, 5600, 8400, 11400, 9900),
+		geo_from_source = FALSE,
+		geo_source = "https://github.com/juaneladio/peru-geojson"
 	)
-	m <- match(d$adm2, geo$adm2)
-	d$latitude <- geo$latitude[m]
-	d$longitude <- geo$longitude[m]
-	rownames(d) <- NULL
+	d1 <- merge(d1, geo, by="adm3", all.x=TRUE)
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	crops <- c("papa"="potato", "maíz"="maize", "maiz"="maize", "trigo"="wheat", "arveja"="pea", "habas"="faba bean", "chocho"="tarwi", "oca"="oca",
+		"olluco"="ulluco", "mashua"="mashua", "quinua"="quinoa", "cebada"="barley", "lenteja"="lentil", "avena"="oats", "tomate"="tomato", "verdura"="vegetable")
+
+	d2 <- data.frame(
+		hhid = as.character(r$ID),
+		crop = crops[r$P09],
+		main_crop = TRUE,
+		market_type = c("Acopiador en chacra;"="trader at the farm", "Mercado local/ Asociación/cooperativa;"="local market;cooperative")[trimws(r$P25)],
+		hired_labour = r$P15 != "No se aplica /No suelo contratar jornales"
+	)
+	d3 <- rbind(
+		data.frame(hhid = as.character(r$ID), crop = crops[r$P31Acul], crop_area = as.numeric(r$P31Aarem2) / 10000),
+		data.frame(hhid = as.character(r$ID), crop = crops[r$P31Bcul], crop_area = as.numeric(r$P31Barem2) / 10000),
+		data.frame(hhid = as.character(r$ID), crop = crops[r$P31Ccul], crop_area = as.numeric(r$P31Carem2) / 10000)
+	)
+	d3 <- d3[!is.na(d3$crop), ]
+	d2 <- merge(d2, d3, by=c("hhid", "crop"), all=TRUE)
+	d2$main_crop[is.na(d2$main_crop)] <- FALSE
+
+	d <- merge(d1, d2, by="hhid")
+	d <- d[order(as.integer(d$hhid), !d$main_crop), ]
+	d$record_id <- 1:nrow(d)
+
+	last <- data.frame(hhid = as.character(r$ID), date = "2020", crop_price = as.numeric(r$P22.PrecioAntesSoles))
+	now <- data.frame(hhid = as.character(r$ID), date = date, crop_price = as.numeric(r$P22.PrecioActualSoles))
+	long <- rbind(last, now)
+	long <- long[!is.na(long$crop_price), ]
+	long$currency <- "PEN"
+	long <- merge(d[d$main_crop, c("hhid", "record_id")], long, by="hhid")
+	long$hhid <- NULL
+
+	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

@@ -2,13 +2,13 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# lab_sample_: laboratory analytical replicate number (1-4) for the same plot.
-# tuber_phenolics_dw_: total phenolic compounds (CFT, mg/100 g dry weight).
-# tuber_anthocyanin_dw_: total anthocyanins (AT, mg/100 g dry weight).
-# tuber_chlorogenic_dw_: chlorogenic acid (mg/100 g dry weight).
-# tuber_caffeic_dw_: caffeic acid (mg/100 g dry weight).
-# tuber_tryptophan_dw_: tryptophan (mg/100 g dry weight).
-# tuber_antioxidant_capacity_dw_: antioxidant capacity (Ant. Cap, mg/100 g dry weight).
+# tuber_phenolics: total phenolic compounds in tubers, expressed as chlorogenic acid (mg/100 g dry weight).
+# tuber_anthocyanins: total anthocyanins in tubers (mg/100 g dry weight).
+# tuber_chlorogenic_acid: chlorogenic acid in tubers (mg/100 g dry weight).
+# tuber_caffeic_acid: caffeic acid in tubers (mg/100 g dry weight).
+# tuber_tryptophan: tryptophan in tubers (mg/100 g dry weight).
+# tuber_antioxidant_capacity: antioxidant capacity of tubers (mg/100 g dry weight).
+# variety_species: botanical species or subspecies of the variety.
 
 carob_script <- function(path) {
 
@@ -23,16 +23,21 @@ Statistical analyses included ANOVA to assess differences between genotypes and 
 "
 
 issues <- "
-	Only 5 of the 6 sites named in the abstract (Rangra is absent) and 8 of the 40 cultivars are present in Results all; only Conayca and Sotopampa have Soil_analysis, dates, and source coordinates.
-	No yield, fertilizer, or irrigation reported; Conayca exchangeable K (4.87 meq/100g) equals total bases (does not match cation sum) and is left as recorded.
+	The abstract describes 40 cultivars at 6 sites; the files have 8 cultivars at 5 sites (no Rangra).
+	The unit of antioxidant capacity (mg/100 g) lacks the reference compound.
 "
 
 notes <- "
-	Uses sheet \"Results all\" (8 native potato cultivars x 5 locations x 3 field reps x 2 lab samples = 238 rows) rather than only the 2 Fieldbook sheets (Conayca/Mariscal Caceres and Sotopampa), which match Results all identically.
-	Source coordinates, planting/harvest dates, plot layout, and 24 Soil_analysis variables from the two site workbooks are joined to Conayca and Sotopampa; the other 3 sites (La Victoria, Ccasapata, Ccollpaccasa) use abstract elevations and coordinates (geo_from_source = FALSE).
-	Results all defines CFT = total phenolics, AT = total anthocyanins, Chlo acid = chlorogenic acid, Trip = tryptophan, Ac. Caf. = caffeic acid, and Ant. Cap = antioxidant capacity (all mg/100 g DW).
-	Soil_analysis: NITR (blank unit cell) is % (0.60% at 10.28% SOM, 0.13% at 2.28% SOM; C:N ~10), converted to mg/kg (* 10000) for soil_N_total; CaCO3 (%) * 10 = g/kg; \"Lime\" is silt.
-	Not processed: Fieldbook *_FW columns (redundant DW * DM / 100; Sotopampa Trip_FW also has a formula error referencing CH_FW), Summary by clone, empty Weather_data, Var List, Data_dictionary, Crop_management (vine killing without product), soil soluble ions (blank units), soil admin codes.
+	Missing: yield, fertilizer, irrigation, on_farm.
+	Values are the mean of the two laboratory samples of a plot; rep is the last digit of the laboratory code.
+	CIP number 704059 (Sotopampa) is a typing error for 704058 (Leona).
+	Anthocyanins that were not detected (n.d) are set to 0.
+	Dates, layout, soil and source coordinates are only available for Conayca and Sotopampa.
+	Exchangeable K of Conayca (4.87) repeats the total of bases and is set to NA.
+	Ccasapata has the coordinates of the CIP trial at the same place in doi:10.21223/NFVD8U, and
+	La Victoria those of the CIP station in doi:10.21223/N11QJS; Ccollpaccasa is only known to be in Yauli.
+	NOT PROCESSED: the Fieldbook sheets, which repeat the data of Results all, and fresh-weight values.
+	NOT PROCESSED: soluble soil ions (no unit) and vine killing dates.
 "
 
 	uri <- "doi:10.21223/FH5RX0"
@@ -40,177 +45,122 @@ notes <- "
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "CIP; Yanapai",
+		data_organization = "CIP;Yanapai",
 		publication = NA,
 		project = NA,
 		design = "RCBD",
 		data_type = "experiment",
-		treatment_vars = "variety",
-		response_vars = "yield_moisture;tuber_phenolics_dw_;tuber_anthocyanin_dw_;tuber_chlorogenic_dw_;tuber_tryptophan_dw_;tuber_caffeic_dw_;tuber_antioxidant_capacity_dw_",
+		treatment_vars = "variety;location",
+		response_vars = "yield_moisture;tuber_phenolics;tuber_anthocyanins;tuber_chlorogenic_acid;tuber_tryptophan;tuber_caffeic_acid;tuber_antioxidant_capacity",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 90
 	)
 
-	num <- function(x) {
-		z <- trimws(as.character(x))
-		# "n.d" (not detected, e.g. anthocyanin in yellow-fleshed Runtu) set to 0
-		z[tolower(z) == "n.d"] <- "0"
-		z[!nzchar(z) | z == "NA"] <- NA_character_
-		as.numeric(z)
-	}
-	one <- function(sheet, name) {
-		hit <- sheet$Value[trimws(as.character(sheet$Factor)) == name]
-		if (length(hit) == 0) return(NA_character_)
-		x <- hit[1]
-		if (inherits(x, "POSIXt") || inherits(x, "Date")) return(format(x, "%Y-%m-%d"))
-		trimws(as.character(x))
-	}
-	soil_val <- function(soil, abbrev) {
-		hit <- soil$Data1[trimws(as.character(soil$Abbreviture)) == abbrev]
-		if (length(hit) == 0) return(NA_real_)
-		num(hit[1])
-	}
+	f1 <- ff[basename(ff) == "TPHE200911_MRSCAC_Stability_Field.xls"]
+	f2 <- ff[basename(ff) == "TPHE200912_SOTOP_Stability_Field.xls"]
 
-	f_mrs <- ff[basename(ff) == "TPHE200911_MRSCAC_Stability_Field.xls"]
-	f_sot <- ff[basename(ff) == "TPHE200912_SOTOP_Stability_Field.xls"]
+	# results for all sites
+	r <- carobiner::read.excel(f1, sheet="Results all", skip=5, na=c("", "NA"), col_names=c("no", "species", "cip", "name",
+		"site", "lab_code", "rep", "sample", "CFT", "AT", "chlorogenic", "tryptophan", "caffeic", "antioxidant", "DM"))
+	r$lab_code <- round(as.numeric(r$lab_code), 1)
+	r$AT[r$AT == "n.d"] <- 0
+	traits <- c("CFT", "AT", "chlorogenic", "tryptophan", "caffeic", "antioxidant", "DM")
+	r[traits] <- lapply(r[traits], as.numeric)
 
-	# Read full 5-site phenolic dataset from sheet "Results all"
-	ra <- as.data.frame(carobiner::read.excel(f_mrs, sheet="Results all", col_names=FALSE, col_types="text"))
-	ra <- ra[5:nrow(ra), ]
-	clean <- function(x) {
-		x <- gsub("\u00a0", " ", as.character(x), fixed=TRUE)
-		x <- trimws(x)
-		x[!nzchar(x) | x == "NA"] <- NA_character_
-		x
-	}
-	fill_down <- function(v) {
-		v <- clean(v)
-		for (i in seq_along(v)) {
-			if (is.na(v[i]) && i > 1L) v[i] <- v[i - 1L]
-		}
-		v
-	}
-	cip_num <- fill_down(ra[[3]])
-	vname <- fill_down(ra[[4]])
-	vname <- gsub("\\s+-\\s*", "-", vname)
-	loc_raw <- clean(ra[[5]])
-	lab_code <- num(ra[[6]])
-	# Field rep is encoded in the tenth digit of Lab-code (e.g. 4171.1 -> 1, 4171.2 -> 2, 4171.3 -> 3)
-	field_rep <- as.integer(round((lab_code - floor(lab_code)) * 10))
-	field_rep[field_rep < 1L | field_rep > 3L] <- NA_integer_
+	d <- aggregate(r[traits], r[c("site", "lab_code")], mean)
+	# only the first laboratory sample of a plot has the cultivar
+	cv <- r[!is.na(r$cip), c("site", "lab_code", "species", "cip", "name")]
+	d <- merge(d, cv, by=c("site", "lab_code"))
+	d$cip[d$cip == 704059] <- 704058
+	species <- c(Adg="Solanum tuberosum subsp. andigena", Gon="Solanum goniocalyx", Stn="Solanum stenotomum")
 
 	d <- data.frame(
-		site_key_ = loc_raw,
-		variety_code = paste0("CIP", cip_num),
-		variety = vname,
-		treatment = vname,
-		rep = field_rep,
-		lab_sample_ = as.integer(num(ra[[8]])),
-		yield_moisture = 100 - num(ra[[15]]),
-		tuber_phenolics_dw_ = num(ra[[9]]),
-		tuber_anthocyanin_dw_ = num(ra[[10]]),
-		tuber_chlorogenic_dw_ = num(ra[[11]]),
-		tuber_tryptophan_dw_ = num(ra[[12]]),
-		tuber_caffeic_dw_ = num(ra[[13]]),
-		tuber_antioxidant_capacity_dw_ = num(ra[[14]])
+		site = d$site,
+		rep = as.integer(round(10 * (d$lab_code %% 1))),
+		variety = gsub("\\s*-", "-", gsub("\u00a0", " ", d$name)),
+		variety_code = paste0("CIP", d$cip),
+		variety_species = species[d$species],
+		yield_moisture = 100 - d$DM,
+		tuber_phenolics = d$CFT,
+		tuber_anthocyanins = d$AT,
+		tuber_chlorogenic_acid = d$chlorogenic,
+		tuber_tryptophan = d$tryptophan,
+		tuber_caffeic_acid = d$caffeic,
+		tuber_antioxidant_capacity = d$antioxidant
 	)
-	d <- d[!is.na(d$site_key_), ]
+	d$treatment <- d$variety
 
-	# Extract site metadata, plot design, and Soil_analysis from the two detailed site workbooks
-	site_meta <- function(f, site_key) {
-		r1 <- carobiner::read.excel(f, sheet="Minimal")
-		r2 <- carobiner::read.excel(f, sheet="Installation")
-		r5 <- carobiner::read.excel(f, sheet="Soil_analysis")
-		tex <- trimws(as.character(r5$Data1[trimws(as.character(r5$Abbreviture)) == "STEX"]))
-		texture <- c("Franco arenoso"="sandy loam", "Franco"="loam")
-		if (!tex %in% names(texture)) stop("unexpected soil texture: ", tex)
-		sdate_raw <- r5$Data1[trimws(as.character(r5$Abbreviture)) == "SDATE"]
-		sdate <- if (length(sdate_raw) > 0 && !is.na(sdate_raw[1])) {
-			if (inherits(sdate_raw[1], "POSIXt") || inherits(sdate_raw[1], "Date")) {
-				format(sdate_raw[1], "%Y-%m-%d")
-			} else {
-				trimws(as.character(sdate_raw[1]))
-			}
-		} else {
-			NA_character_
-		}
+	# soil of the two sites with a workbook
+	get_soil <- function(f, site) {
+		s <- carobiner::read.excel(f, sheet="Soil_analysis")
+		s <- setNames(as.list(s$Data1), s$Abbreviture)
+		s <- lapply(s[c("SOILPH", "SOILEC", "CACO3", "ORGM", "NITR", "PHOS", "POT", "SAND", "LIME", "CLAY", "SCEC",
+			"EXCA2", "EXMG2", "EXK", "EXNA", "AL3H", "BSAT", "SOILFE", "SOILCU", "SOILZN", "SOILB", "SOILMN")], as.numeric)
 		data.frame(
-			site_key_ = site_key,
-			country = one(r1, "Country"),
-			adm1 = one(r1, "Admin1"),
-			adm2 = one(r1, "Admin2"),
-			adm3 = one(r1, "Admin3"),
-			location = one(r1, "Locality"),
-			elevation = num(one(r1, "Elevation")),
-			latitude = num(one(r1, "Latitude")),
-			longitude = num(one(r1, "Longitude")),
-			geo_from_source = TRUE,
-			geo_uncertainty = NA_real_,
-			geo_source = NA_character_,
-			planting_date = one(r1, "Begin date"),
-			harvest_date = one(r1, "End date"),
-			trial_id = paste(one(r1, "Site short name"), substr(one(r1, "Begin date"), 1, 4), sep="_"),
-			plot_area = num(one(r2, "Plot size (m2)")),
-			plant_spacing = num(one(r2, "Distance between plants (m)")) * 100,
-			row_spacing = num(one(r2, "Distance between rows (m)")) * 100,
-			seed_density = num(one(r2, "Planting density (plants/Ha)")),
-			soil_sample_date = sdate,
-			soil_pH = soil_val(r5, "SOILPH"),
-			soil_EC = soil_val(r5, "SOILEC"),
-			soil_CaCO3 = soil_val(r5, "CACO3") * 10,
-			soil_SOM = soil_val(r5, "ORGM"),
-			soil_N_total = soil_val(r5, "NITR") * 10000,
-			soil_P = soil_val(r5, "PHOS"),
-			soil_K = soil_val(r5, "POT"),
-			soil_sand = soil_val(r5, "SAND"),
-			soil_silt = soil_val(r5, "LIME"),
-			soil_clay = soil_val(r5, "CLAY"),
-			soil_texture = unname(texture[tex]),
-			soil_CEC = soil_val(r5, "SCEC"),
-			soil_Ca_exch = soil_val(r5, "EXCA2"),
-			soil_Mg_exch = soil_val(r5, "EXMG2"),
-			soil_K_exch = soil_val(r5, "EXK"),
-			soil_Na_exch = soil_val(r5, "EXNA"),
-			soil_ex_acidity = soil_val(r5, "AL3H"),
-			soil_BS = soil_val(r5, "BSAT"),
-			soil_Fe = soil_val(r5, "SOILFE"),
-			soil_Cu = soil_val(r5, "SOILCU"),
-			soil_Zn = soil_val(r5, "SOILZN"),
-			soil_B = soil_val(r5, "SOILB"),
-			soil_Mn = soil_val(r5, "SOILMN")
+			site = site,
+			soil_pH = s$SOILPH,
+			soil_EC = s$SOILEC,
+			soil_CaCO3 = s$CACO3 * 10,		# % to g/kg
+			soil_SOM = s$ORGM,
+			soil_N_total = s$NITR * 10000,	# % to mg/kg
+			soil_P = s$PHOS,
+			soil_K = s$POT,
+			soil_sand = s$SAND,
+			soil_silt = s$LIME,				# "Lime" is silt (limo)
+			soil_clay = s$CLAY,
+			soil_CEC = s$SCEC,
+			soil_Ca_exch = s$EXCA2,
+			soil_Mg_exch = s$EXMG2,
+			soil_K_exch = s$EXK,
+			soil_Na_exch = s$EXNA,
+			soil_ex_acidity = s$AL3H,
+			soil_BS = s$BSAT,
+			soil_Fe = s$SOILFE,
+			soil_Cu = s$SOILCU,
+			soil_Zn = s$SOILZN,
+			soil_B = s$SOILB,
+			soil_Mn = s$SOILMN
 		)
 	}
-	sm1 <- site_meta(f_mrs, "Conayca")
-	sm2 <- site_meta(f_sot, "Sotopampa")
-	# Other 3 sites from Results all: elevations from abstract, coordinates/CIP literature
-	# Ccasapata (12d43'26.5"S, 74d45'6.8"W) and Ccollpaccasa (Yauli district, Huancavelica); La Victoria (CIP Huancayo)
-	sm_other <- data.frame(
-		site_key_ = c("La Victoria", "Cassapata", "Collpacassa"),
-		country = "Peru",
-		adm1 = c("Junín", "Huancavelica", "Huancavelica"),
-		adm2 = c("Huancayo", "Huancavelica", "Huancavelica"),
-		adm3 = c("El Tambo", "Yauli", "Yauli"),
-		location = c("La Victoria", "Ccasapata", "Ccollpaccasa"),
-		elevation = c(3265, 3765, 4067),
-		latitude = c(-12.0264, -12.7240, -12.7712),
-		longitude = c(-75.2449, -74.7519, -74.8514),
-		geo_from_source = FALSE,
-		geo_uncertainty = c(2000, 5000, 10000),
-		planting_date = "2009",
-		harvest_date = "2010",
-		trial_id = c("LAVIC_2009", "CCASA_2009", "CCOLL_2009")
+	soil <- rbind(get_soil(f1, "Conayca"), get_soil(f2, "Sotopampa"))
+	soil$soil_texture <- c("sandy loam", "loam")
+	# equal to the total of bases, and not possible with a CEC of 11.3 and 78 mg/kg available K
+	soil$soil_K_exch[soil$site == "Conayca"] <- NA
+
+	# dates, layout and location of Conayca and Sotopampa are from the Minimal and Installation sheets
+	# elevation of the other sites is from the abstract
+	sites <- data.frame(
+		site = c("Conayca", "Sotopampa", "La Victoria", "Cassapata", "Collpacassa"),
+		location = c("Conayca", "Sotopampa", "La Victoria", "Ccasapata", "Ccollpaccasa"),
+		adm1 = c("Huancavelica", "Huancavelica", "Junín", "Huancavelica", "Huancavelica"),
+		adm2 = c("Huancavelica", "Acobamba", "Huancayo", "Acobamba", "Huancavelica"),
+		adm3 = c("Conayca", "Paucara", "San Agustin", "Paucara", "Yauli"),
+		latitude = c(-12.5292, -12.78164, -12.0264, -12.7742, -12.7712),
+		longitude = c(-75.0074, -74.74058, -75.2449, -74.7643, -74.8514),
+		elevation = c(4178, 3730, 3265, 3765, 4067),
+		geo_from_source = c(TRUE, TRUE, FALSE, FALSE, FALSE),
+		geo_uncertainty = c(NA, NA, 2000, 2000, 10000),
+		# all coordinates checked to fall in the district (adm3) of GADM 4.1
+		geo_source = c(NA, NA, "CIP station La Victoria (doi:10.21223/N11QJS)", "doi:10.21223/NFVD8U", "LLM memory"),
+		planting_date = c("2009-11-25", "2009-12-03", "2009", "2009", "2009"),
+		harvest_date = c("2010-05-21", "2010-04-22", "2010", "2010", "2010"),
+		plot_area = c(2.7, 2.7, NA, NA, NA),
+		plant_spacing = c(30, 30, NA, NA, NA),
+		row_spacing = c(90, 90, NA, NA, NA),
+		seed_density = c(37037, 37037, NA, NA, NA),
+		soil_sample_date = c("2010-01-24", NA, NA, NA, NA)
 	)
-	for (cn in setdiff(names(sm1), names(sm_other))) sm_other[[cn]] <- NA
-	sm_other <- sm_other[, names(sm1)]
-	sm <- rbind(sm1, sm2, sm_other)
+	sites <- merge(sites, soil, by="site", all.x=TRUE)
+	d <- merge(d, sites, by="site")
+	d$site <- NULL
 
-	d <- merge(d, sm, by="site_key_", all.x=TRUE, sort=FALSE)
-	d$site_key_ <- NULL
+	d$trial_id <- paste0(d$location, "_2009")
+	d$country <- "Peru"
 	d$crop <- "potato"
+	d$yield_part <- "tubers"
 	d$is_survey <- FALSE
-	rownames(d) <- NULL
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
