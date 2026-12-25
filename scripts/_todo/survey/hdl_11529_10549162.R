@@ -6,27 +6,29 @@ carob_script <- function(path) {
 "
 Agricultural Lime Profitability in Rwanda (2022)
 
-Household survey of lime use and crop harvest on farm subplots in Rwanda.
+This was a survey data collected from Rwanda to assess the profitability of agricultural lime use to reduce soil acidity under smallholder cropping system.
 "
 
 issues <- "
-	Lime is a three-season total divided by current subplot area, so some rates exceed single-season bounds.
-	Yield, N, and P outliers from tiny subplot areas are kept as recorded.
-	Harvest codes -99 and 99999 set to missing, leaving some yield NA.
-	English province names remapped to GADM adm1; district centroids used when household GPS missing.
+	The area is in ha according to the labels, but 13 areas are 7 to 45 ha, with low harvests. These are probably in 100 m2 and were set to NA.
+	The amounts of lime and manure are the total of the last three cropping seasons, not of one season.
+	The column for 'NPK' fertilizer has the label 'NPS boron or zinc'. The composition is not given; N, P and K are NA if it was used.
+	The label of the fresh harvest says 'fresh or green (kg) in dry equivalent'. For potato it is assumed to be the fresh harvest.
+	'Small livestock' has a cut-off name ('Small livestock (she'); these are recorded as sheep, but may include goats.
+	The coordinates of a few households are 5 to 10 km outside their sector (Muganza, Buruhukiro, Nkomane).
 "
 
 notes <- "
-	Agricultural-lime profitability household survey on farm subplots in Rwanda, 2022 season A.
-	Dry grain or tuber weight (kg) divided by subplot area (ha) gives yield; yield_isfresh is FALSE.
-	DAP is 18 percent N and 20.1 percent elemental P; urea is 46 percent N. NPS/NPK grades are unstated.
-	Herbicide quantity is kg or litres, not active ingredient, so only herbicide_used is stored.
-	Fertilizer, lime, and herbicide recorded once per subplot and shared across intercrop component rows.
-	Livestock herd counts from Module_21 stored in long format; beehive counts omitted (not in terminag animals).
-	Not processed: Costs, labour hours, stress scores, payment methods, and willingness-to-pay modules.
-	Not processed: NPS/NPK/blended fertilizer quantities (nutrient grades not stated) and fresh-harvest columns.
-	Not processed: Seed quantity (kg or number mixed), social-network, credit, extension, and asset modules.
-	Not processed: Beehive counts, unspecified soil types, and confidential plot location names.
+	Survey of 400 households about the use of lime in Burera, Ngororero, Nyamagabe and Nyaruguru in March 2022. The data are for season 2022A (planted from September 2021).
+	Yield is the harvest divided by the area of the sub-plot. The dry harvest is used for cereals and pulses.
+	The fresh harvest is used for potato and other roots, banana and cabbage; the dry harvest only if there is no fresh harvest.
+	Crops grown together have one record each. Their yields are for the whole sub-plot.
+	Harvests of 0 are NA. Yields below 10 kg/ha, and above 15 t/ha for cereals, 5 t/ha for pulses and 60 t/ha for other crops are NA.
+	N above 600, P above 300, lime above 10000 and manure above 100000 kg/ha are not possible and were set to NA.
+	Coordinates are rounded to 0.01 degree.
+	The long data have the number of animals of each household.
+	NOT PROCESSED: labor, costs, stresses, credit, assets, knowledge and prices of lime, crop sales.
+	MISSING: names of varieties, planting and harvest dates, amounts of seed (kg or number, not separated).
 "
 
 	uri <- "hdl:11529/10549162"
@@ -34,7 +36,7 @@ notes <- "
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "CIMMYT; RAB",
+		data_organization = "CIMMYT;RAB",
 		publication = NA,
 		project = NA,
 		design = NA,
@@ -42,188 +44,141 @@ notes <- "
 		treatment_vars = "none",
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 60
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 70
 	)
 
-	f1 <- ff[basename(ff) == "Module_01.csv"]
-	f12 <- ff[basename(ff) == "Module_12.csv"]
-	f21 <- ff[basename(ff) == "Module_21.csv"]
+	na <- c("", "NA", "-99", "99999")
+	r1 <- read.csv(ff[basename(ff) == "Module_01.csv"], na.strings=na)
+	r <- read.csv(ff[basename(ff) == "Module_12.csv"], na.strings=na)
+	r21 <- read.csv(ff[basename(ff) == "Module_21.csv"], na.strings=na)
 
-	# Household roster and GPS (400 households)
-	r1 <- read.csv(f1, na.strings=c("", "NA"))
-	# Subplot crop, fertilizer, lime, and harvest records (711 rows)
-	r <- read.csv(f12, na.strings=c("", "NA"))
-	# Livestock ownership by animal type
-	r21 <- read.csv(f21, na.strings=c("", "NA"))
-
-	crop_of <- c(
-		"Irish potato"="potato", "Maize"="maize", "Common beans"="common bean",
-		"Wheat"="wheat", "Faba/horse bean"="faba bean", "Sweet potato"="sweetpotato",
-		"Field peas"="pea", "Sorghum"="sorghum", "Chick-peas"="chickpea",
-		"Banana"="banana", "Cabbage"="cabbage", "Barley"="barley", "Cassava"="cassava"
-	)
-	part_of <- c(
-		potato="tubers", maize="grain", "common bean"="seed", wheat="grain",
-		"faba bean"="seed", sweetpotato="roots", pea="seed", sorghum="grain",
-		chickpea="seed", banana="fruit", cabbage="leaves", barley="grain", cassava="roots"
-	)
-	seed_map <- c(
-		"Own saved seed"="own saved seed",
-		"Agro vets"="agrovet",
-		"Private seed suppliers/companies"="private company",
-		"Trader/shopkeeper"="trader",
-		"Local seed producers"="local seed producer",
-		"Local market/open-air"="local market",
-		"Farmer to farmer trading"="farmer to farmer",
-		"Farmer to farmer seed exchange"="farmer exchange",
-		"Farmer groups/Coops"="cooperative",
-		"Government extension"="government extension",
-		"Provided free by NGOs/govt"="seed aid",
-		"Research centres"="research center",
-		"Other (specify)..................."="other"
-	)
-	tenure_map <- c("Owned"="owned", "Rented in"="rented in", "Borrowed in"="borrowed", "Shared in"="shared")
-	soil_map <- c("Clay"="clay", "Loam"="loam", "Sandy"="sand", "Sandy loam"="sandy loam", "Clay loam"="clay loam")
-	animal_map <- c(
-		"Indigenous  cows"="cattle", "Indigenous cows"="cattle",
-		"Cross bred/exotic c"="cattle", "Cross bred/exotic co"="cattle", "Cross bred/exotic cq"="cattle",
-		"Oxen"="cattle", "Bulls"="cattle", "Heifers"="cattle", "Calves"="cattle",
-		"Small livestock (she"="sheep", "Small livestock (sh"="sheep", "Small livest (sheep"="sheep",
-		"Small livestock(goat"="goat", "Small livestock(gaot"="goat",
-		"Poultry (local chick"="poultry", "Poultry (local chic"="poultry",
-		"Pig"="pig", "Donkeys"="donkey", "Horse"="horse", "Mule"="mule"
-	)
-	plant_map <- c("Broadcast"="broadcasting", "broadcast"="broadcasting", "Row plant"="line sowing",
-		"row plant"="line sowing", "Line sowing"="line sowing", "Transplanting"="transplanting")
-
-	# Missing harvest codes and non-positive areas
-	kg <- as.numeric(r$TOTAL_HARVESTED_PER_SUB_PLOT_MA0)
-	kg[kg %in% c(-99, 99999)] <- NA_real_
-	kg_ic <- as.numeric(r$TOTAL_HARVESTED_PER_SUB_PLOT_IF0)
-	kg_ic[kg_ic %in% c(-99, 99999)] <- NA_real_
-	area <- as.numeric(r$SUB_PLOT_AREA_HA)
-	area[!is.na(area) & area <= 0] <- NA_real_
-	hq <- as.numeric(r$QUANTITY_OF_HERBICIDE_USED_ON_TH)
-	hq[hq < 0 | hq %in% c(99999)] <- NA_real_
-	dap <- as.numeric(r$QUANDAP)
-	dap[dap < 0 | dap %in% c(99999)] <- NA_real_
-	urea <- as.numeric(r$QUANTITY_OF_FERTILIZER_UREA_USED)
-	urea[urea < 0 | urea %in% c(99999)] <- NA_real_
-	lime_kg <- as.numeric(r$QUANTITY_APPLIED_DURING_THE_LAST)
-	lime_kg[lime_kg < 0 | lime_kg %in% c(99999)] <- NA_real_
-	manure <- as.numeric(r$QUANTITY_OF_MANUR_APPLIED_IN_201)
-	manure[manure < 0 | manure %in% c(99999)] <- NA_real_
-
-	crop <- unname(crop_of[as.character(r$MAIN_CROP_GROWN_ON_SUB_PLOT)])
-	icrop <- unname(crop_of[as.character(r$CROP_INTERCROPPED_ON_SUB_PLOT)])
-	ftypes <- character(nrow(r))
-	has_dap <- !is.na(dap) & dap > 0
-	has_urea <- !is.na(urea) & urea > 0
-	ftypes[has_dap & has_urea] <- "DAP; urea"
-	ftypes[has_dap & !has_urea] <- "DAP"
-	ftypes[!has_dap & has_urea] <- "urea"
-	ftypes[ftypes == ""] <- NA_character_
-
-	dh <- data.frame(
-		hhid = as.character(r1$ACID_LIME_DIC_ID),
+	hh <- data.frame(
+		hhid = r1$ACID_LIME_DIC_ID,
+		trial_id = r1$ACID_LIME_DIC_ID,
 		country = "Rwanda",
-		adm1 = carobiner::fix_name(r1$PROVNC, "title"),
-		adm2 = carobiner::fix_name(r1$DISTRICT_WOREDA, "title"),
-		adm3 = carobiner::fix_name(r1$SECTOR_1, "title"),
+		adm1 = c(Northern="Amajyaruguru", Southern="Amajyepfo", Western="Iburengerazuba")[r1$PROVNC],
+		adm2 = r1$DISTRICT_WOREDA,
+		adm3 = r1$SECTOR_1,
 		location = carobiner::fix_name(r1$VILLAGE, "title"),
-		latitude = as.numeric(r1$LATITUDE_NORTH_DECIMAL_DEGREES),
-		longitude = as.numeric(r1$LONGITUDE_EAST_DECIMAL_DEGREES),
-		elevation = as.numeric(r1$ALTITUDE_METER_ABOVE_SEA_LEVEL),
-		hh_size = as.numeric(r1$FAMILY_SIZE),
-		sex = tolower(as.character(r1$SEX_OF_HOUSEHOLD_HEAD)),
+		latitude = r1$LATITUDE_NORTH_DECIMAL_DEGREES,
+		longitude = r1$LONGITUDE_EAST_DECIMAL_DEGREES,
+		elevation = ifelse(r1$ALTITUDE_METER_ABOVE_SEA_LEVEL == 0, NA, r1$ALTITUDE_METER_ABOVE_SEA_LEVEL),
+		geo_uncertainty = 1000,
+		geo_source = as.character(NA),
 		geo_from_source = TRUE,
 		on_farm = TRUE,
-		is_survey = TRUE
+		is_survey = TRUE,
+		interview_date = r1$DATE_OF_INTERVIEW_YYYY_MM_DD,
+		hh_size = r1$FAMILY_SIZE,
+		sex = tolower(r1$SEX_OF_HOUSEHOLD_HEAD),
+		season = "first",
+		planting_date = "2021"
 	)
-	dh$adm1[dh$adm1 == "Northern"] <- "Amajyaruguru"
-	dh$adm1[dh$adm1 == "Southern"] <- "Amajyepfo"
-	dh$adm1[dh$adm1 == "Western"] <- "Iburengerazuba"
-	dh$sex[dh$sex %in% c("", "na")] <- NA_character_
-	# District centroid fallback when household GPS missing
-	geo <- data.frame(
-		adm2 = c("Burera", "Nyamagabe", "Nyaruguru", "Ngororero"),
-		longitude_adm = c(29.8266, 29.4699, 29.5170, 29.5695),
-		latitude_adm = c(-1.4662, -2.4114, -2.6944, -1.8778),
-		geo_uncertainty_adm = c(22162, 25330, 25561, 23866)
-	)
-	dh <- merge(dh, geo, by="adm2", all.x=TRUE)
-	miss_geo <- is.na(dh$latitude) | is.na(dh$longitude)
-	dh$latitude[miss_geo] <- dh$latitude_adm[miss_geo]
-	dh$longitude[miss_geo] <- dh$longitude_adm[miss_geo]
-	dh$geo_from_source[miss_geo] <- FALSE
-	dh$geo_uncertainty <- ifelse(miss_geo, dh$geo_uncertainty_adm, 50)
-	dh$geo_source <- ifelse(miss_geo, "GADM 4.1, adm2", "household GPS")
-	dh$longitude_adm <- dh$latitude_adm <- dh$geo_uncertainty_adm <- NULL
 
-	dp <- data.frame(
-		hhid = as.character(r$ACID_LIME_DIC_ID),
+	## one household in Ruheru without coordinates; center of the sector
+	i <- is.na(hh$latitude)
+	hh$longitude[i] <- 29.437
+	hh$latitude[i] <- -2.774
+	hh$geo_uncertainty[i] <- 6000
+	hh$geo_source[i] <- "GADM 4.1"
+	hh$geo_from_source[i] <- FALSE
+
+	crops <- c("Irish potato"="potato", "Maize"="maize", "Common beans"="common bean", "Wheat"="wheat",
+		"Faba/horse bean"="faba bean", "Sweet potato"="sweetpotato", "Field peas"="pea", "Sorghum"="sorghum",
+		"Chick-peas"="chickpea", "Banana"="banana", "Cabbage"="cabbage", "Barley"="barley", "Cassava"="cassava")
+	fresh_crops <- c("potato", "sweetpotato", "cassava", "banana", "cabbage")
+
+	ha <- ifelse(r$SUB_PLOT_AREA_HA > 5, NA, r$SUB_PLOT_AREA_HA)
+	## NPK or a blended fertilizer
+	mixed <- r$QUANTITY_OF_FERTILIZER_NPK_USE_O > 0 | r$QUANTITY_OF_BLENDED_FERTILIZER_N > 0
+	dap <- r$QUANDAP
+	urea <- r$QUANTITY_OF_FERTILIZER_UREA_USED
+
+	fert <- cbind(ifelse(dap > 0, "DAP", NA), ifelse(urea > 0, "urea", NA), ifelse(mixed, "NPK", NA))
+	fert <- apply(fert, 1, function(i) paste(stats::na.omit(i), collapse=";"))
+	no_fert <- fert == "" & !is.na(dap) & !is.na(urea) & !is.na(mixed)
+
+	plot <- data.frame(
+		hhid = r$ACID_LIME_DIC_ID,
 		plot_id = paste(r$PLOT_ID_START_WITH_ONE_WITH_LIME, r$SUB_PLOT_ID, sep="_"),
-		crop = crop,
-		variety = as.character(r$VARIETY_GROWN_ON_SUB_PLOT),
-		intercrops = icrop,
-		yield_part = unname(part_of[crop]),
-		yield = kg / area,
-		yield_isfresh = FALSE,
-		field_size = area,
-		land_tenure = unname(tenure_map[as.character(r$SUB_PLOT_TENURE)]),
-		seed_source = unname(seed_map[as.character(r$MAIN_SOURCE_OF_SEED)]),
-		soil_type = unname(c(Clay="clay", Loamy="loam", Sandy="sand")[as.character(r$WHAT_IS_THE_SOIL_TYPE_OF_THIS_SU)]),
-		previous_crop = unname(crop_of[as.character(r$PREVIOUS_CROP_S_GROWN_1)]),
-		residue_prevcrop_used = NA,
-		OM_used = NA,
-		OM_amount = manure / area,
-		OM_type = ifelse(!is.na(manure) & manure > 0, "farmyard manure", NA_character_),
-		lime = lime_kg / area,
-		fertilizer_type = ftypes,
-		N_fertilizer = (dap * 0.18 + urea * 0.46) / area,
-		P_fertilizer = (dap * 0.201) / area,
-		herbicide_used = ifelse(is.na(hq), NA, hq > 0),
-		planting_method = unname(plant_map[as.character(r$PLANTING_METHOD)])
+		field_size = ha,
+		land_tenure = c("Owned"="owned", "Rented in"="rented in", "Borrowed in"="borrowed", "Shared in"="shared")[r$SUB_PLOT_TENURE],
+		soil_texture = c("Clay"="clay", "Loamy"="loam", "Sandy"="sand")[r$WHAT_IS_THE_SOIL_TYPE_OF_THIS_SU],
+		previous_crop = c(crops, "Fallow"="none")[r$PREVIOUS_CROP_S_GROWN_1],
+		residue_prevcrop_used = tolower(r$WERE_CROP_RESIDUES_LEFT_ON_THIS_) == "yes",
+		OM_used = r$WAS_COMPOST_USED_ON_THIS_SUB_PLO == "Yes" | r$QUANTITY_OF_MANUR_APPLIED_IN_201 > 0,
+		OM_type = as.character(NA),
+		OM_amount = r$QUANTITY_OF_MANUR_APPLIED_IN_201 / ha,
+		lime = r$QUANTITY_APPLIED_DURING_THE_LAST / ha,
+		lime_used = r$QUANTITY_APPLIED_DURING_THE_LAST > 0,
+		fertilizer_used = ifelse(fert != "", TRUE, ifelse(no_fert, FALSE, NA)),
+		fertilizer_type = ifelse(fert != "", fert, ifelse(no_fert, "none", NA)),
+		N_fertilizer = ifelse(mixed, NA, (dap * 0.18 + urea * 0.46) / ha),
+		P_fertilizer = ifelse(mixed, NA, dap * 0.201 / ha),
+		K_fertilizer = ifelse(mixed, NA, 0),
+		herbicide_used = r$QUANTITY_OF_HERBICIDE_USED_ON_TH > 0,
+		biocide_used = r$QUANTITY_OF_OTHER_PESTICIDE_USED > 0,
+		planting_method = c("Broadcast"="broadcasting", "Row plant"="line sowing")[r$PLANTING_METHOD],
+		weeding_times = ifelse(r$HOW_MANY_TIMES_WAS_THIS_SUB_PLO0 > 10, NA, r$HOW_MANY_TIMES_WAS_THIS_SUB_PLO0),
+		harvest_method = ifelse(r$METHOD_OF_HARVESTING == "Manual", "manual", NA)
 	)
-	dp$variety[dp$variety %in% c("", "NA", "na")] <- NA_character_
-	res_raw <- tolower(as.character(r$WERE_CROP_RESIDUES_LEFT_ON_THIS_))
-	dp$residue_prevcrop_used <- ifelse(res_raw %in% c("yes", "1"), TRUE, ifelse(res_raw %in% c("no", "0"), FALSE, NA))
-	om_raw <- tolower(as.character(r$WAS_COMPOST_USED_ON_THIS_SUB_PLO))
-	dp$OM_used <- ifelse(om_raw %in% c("yes", "1"), TRUE, ifelse(om_raw %in% c("no", "0"), FALSE, NA))
+	manure <- which(r$QUANTITY_OF_MANUR_APPLIED_IN_201 > 0)
+	compost <- which(r$WAS_COMPOST_USED_ON_THIS_SUB_PLO == "Yes")
+	plot$OM_type[manure] <- "farmyard manure"
+	plot$OM_type[compost] <- "compost"
+	plot$OM_type[intersect(manure, compost)] <- "compost;farmyard manure"
+	plot$OM_type[which(!plot$OM_used)] <- "none"
+	plot$OM_amount[plot$OM_amount > 100000] <- NA
+	plot$lime[plot$lime > 10000] <- NA
+	plot$N_fertilizer[plot$N_fertilizer > 600] <- NA
+	plot$P_fertilizer[plot$P_fertilizer > 300] <- NA
 
-	# Split harvested intercrops into companion rows sharing plot_id
-	iok <- !is.na(icrop) & !is.na(kg_ic)
-	extra <- dp[iok, ]
-	extra$crop <- icrop[iok]
-	extra$yield_part <- unname(part_of[extra$crop])
-	extra$variety <- NA_character_
-	extra$yield <- (kg_ic / area)[iok]
-	extra$intercrops <- crop[iok]
-	dp$intercrops[!is.na(dp$intercrops)] <- icrop[!is.na(dp$intercrops)]
-	# Swap naming: main row lists companion in intercrops; companion row lists main crop
-	dplots <- carobiner::bindr(dp[!is.na(dp$crop), ], extra)
-	dplots$trial_id <- paste(dplots$hhid, dplots$plot_id, dplots$crop, sep="_")
-	# Disambiguate rare duplicate trial_id
-	dplots$copy <- ave(seq_len(nrow(dplots)), dplots$trial_id, FUN=seq_along)
-	dplots$trial_id[dplots$copy > 1] <- paste(dplots$trial_id[dplots$copy > 1], dplots$copy[dplots$copy > 1], sep="_")
-	dplots$copy <- NULL
+	crop1 <- unname(crops[r$MAIN_CROP_GROWN_ON_SUB_PLOT])
+	crop2 <- unname(crops[r$CROP_INTERCROPPED_ON_SUB_PLOT])
+	crop2[which(crop1 == crop2)] <- NA
 
-	d <- merge(dh, dplots, by="hhid")
+	main <- data.frame(plot, crop=crop1, intercrops=crop2,
+		variety_type = c("Improved"="improved", "Local"="local")[r$VARIETY_GROWN_ON_SUB_PLOT],
+		seed_source = tolower(r$MAIN_SOURCE_OF_SEED),
+		fresh = r$TOTAL_HARVESTED_PER_SUB_PLOT_MAJ,
+		dry = r$TOTAL_HARVESTED_PER_SUB_PLOT_MA0)
+	main$seed_source[grepl("other", main$seed_source)] <- "other"
 
-	# Livestock long format
-	anim <- unname(animal_map[trimws(as.character(r21$ANIMAL_TYPE))])
-	own <- tolower(as.character(r21$DOES_THE_HOUSEHOLD_OWN1)) == "yes"
-	dlong <- data.frame(
-		hhid = as.character(r21$ACID_LIME_DIC_ID),
-		animal = anim,
-		heads = as.numeric(r21$NO_OWNED1)
-	)
-	dlong <- dlong[own & !is.na(dlong$animal) & !is.na(dlong$heads) & dlong$heads > 0, ]
-	# Sum duplicate animal types within household (e.g. cows + oxen -> cattle)
-	dlong <- aggregate(heads ~ hhid + animal, data=dlong, FUN=sum)
-	dlong <- dlong[dlong$hhid %in% d$hhid, ]
+	second <- data.frame(plot, crop=crop2, intercrops=crop1,
+		fresh = r$TOTAL_HARVESTED_PER_SUB_PLOT_IF_,
+		dry = r$TOTAL_HARVESTED_PER_SUB_PLOT_IF0)
 
-	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
+	d <- carobiner::bindr(main, second)
+	d <- d[!is.na(d$crop), ]
+	d$intercrops[is.na(d$intercrops)] <- "none"
+
+	is_fresh <- d$crop %in% fresh_crops & !is.na(d$fresh) & d$fresh > 0
+	d$yield <- ifelse(is_fresh, d$fresh, d$dry) / d$field_size
+	d$yield_isfresh <- TRUE
+	d$yield_part <- c(potato="tubers", maize="grain", "common bean"="seed", wheat="grain", "faba bean"="seed",
+		sweetpotato="roots", pea="seed", sorghum="grain", chickpea="seed", banana="fruit", cabbage="leaves",
+		barley="grain", cassava="roots")[d$crop]
+	high <- c(grain=15000, seed=5000, tubers=60000, roots=60000, fruit=60000, leaves=60000)[d$yield_part]
+	d$yield[d$yield < 10 | d$yield > high] <- NA
+	d$fresh <- d$dry <- NULL
+
+	d <- merge(hh, d, by="hhid")
+
+	type <- tolower(r21$ANIMAL_TYPE)
+	animal <- rep(NA, nrow(r21))
+	animal[grepl("cow|cross bred|oxen|bulls|heifers|calves", type)] <- "cattle"
+	animal[grepl("\\(sh", type)] <- "sheep"
+	animal[grepl("\\(goat|\\(gaot", type)] <- "goat"
+	animal[grepl("poultry", type)] <- "poultry"
+	animal[grepl("pig", type)] <- "pig"
+	animal[grepl("donkey", type)] <- "donkey"
+	animal[grepl("horse", type)] <- "horse"
+	animal[grepl("mule", type)] <- "mule"
+	animals <- data.frame(hhid=r21$ACID_LIME_DIC_ID, animal=animal, heads=as.numeric(r21$NO_OWNED1))
+	animals <- animals[!is.na(animal) & !is.na(animals$heads) & animals$heads > 0 & animals$hhid %in% d$hhid, ]
+	animals <- stats::aggregate(heads ~ hhid + animal, data=animals, FUN=sum)
+
+	carobiner::write_files(path, meta, d, long=animals, issues=issues, notes=notes)
 }

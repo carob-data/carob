@@ -2,9 +2,9 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# farm_workers: number of household members working in the fields, count (checked hh_size, farm_labour_hh)
-# fallow_area: area of fallow land on the farm, ha (checked farmland, cropland)
-# fallow_years: typical fallow duration practiced, years (checked crop_rotation)
+# hh_farm_workers: number of household members who work in the fields
+# fallow_years: usual duration of a fallow, years
+# farm_crops: main crops grown on the farm (";"-separated)
 
 carob_script <- function(path) {
 
@@ -15,23 +15,24 @@ Enquête dans les treize régions administratives où la culture du coton a ét�
 "
 
 issues <- "
-	NPK fertilizer grade is not stated in files or paper; elemental N/P/K computed for no-NPK farms (120 rows) and left NA where NPK was applied (319 rows).
-	Individual village coordinates (263 villages) were not geocoded; sous-préfecture coordinates used instead.
-	Net benefit (MARI_ha) is negative for 16 farmers where input credit exceeded cotton sales; kept as reported.
+	The composition of the NPK fertilizer is not in the data. The formula for cotton that is recommended in Côte d'Ivoire (15-15-15 + 6S + 1B) was assumed.
+	The fertilizer rates stated by the farmers (used here) and those computed from the credit records of the cotton companies differ a lot, with means of 208 and 132 kg/ha of NPK. The company records have no NPK for 117 farmers who said that they used it.
+	The yields stated by the farmers (yield_farmer) and those of the companies (yield) are only weakly correlated (r = 0.19).
+	The cotton area of the companies and the area stated by the farmer differ for many farms (ratio between 0.14 and 12).
+	The meaning of the codes for the ten-day period of sowing (1 to 6, and 8) is not given.
 "
 
 notes <- "
-	439 cotton farmers across 13 regions of Côte d'Ivoire (2013-14 season, surveyed July-August 2014); Koné & Fok (2021), doi:10.1051/cagri/2020051.
-	Uses Typo_base_data sheet of 000_group_perf_typo_data.xlsx; 000_regress_perf_data.xlsx is a subset of the same 439 farmers.
-	Yield is seed cotton sold divided by company-measured cotton area (Rdt_frm_cotco); crop_price is Val_Y_total_sole / Qauntite_coton_total (225-250 XOF/kg).
-	Input costs per ha are company input credits divided by cotton area; net_benefit is MARI_ha (crop_value minus input credit per ha).
-	Georeferenced at sous-préfecture level (263 villages not individually geocoded): 52 GADM v4.1 adm4 centroids and 13 Wikipedia/GeoNames sub-prefecture seats.
-	999 sentinels in fallow area (D2_S_jachère) and fallow duration (D3_Duree_jachère) recoded to NA (4 rows each).
-	Missing: Planting and harvest dates (only crop year 2013 and unlabelled sowing-decade code), yield_moisture, and elemental N/P/K rates for NPK-treated farms are unavailable.
-	Not processed: 000_regress_perf_data.xlsx: subset and recoded versions of variables already in 000_group_perf_typo_data.xlsx.
-	Not processed: Farmer-stated cotton area, yield, and fertilizer doses (company credit/sales records used instead).
-	Not processed: Attitude, opinion, knowledge, training, group-status, and demographic breakdown columns in Typo_base_data.
-	Not processed: List_variables_perf.xlsx, List_variables_typo.xlsx, and Readme.txt: codebooks and documentation.
+	439 cotton farms in 13 regions (2013-14 season, interviews in 2014). It is the part of a larger sample for which the three cotton companies provided data on sales and credit.
+	yield is the seed cotton sold divided by the cotton area, both from the cotton companies. yield_farmer is the yield stated by the farmer (114 farmers did not know it).
+	Fertilizer rates are those stated by the farmer. The report of the survey (https://agritrop.cirad.fr/578999/) compares these with the credit records, and mentions that inputs obtained on credit are also traded between farmers.
+	Costs are the value of the inputs that the company supplied on credit, divided by the cotton area. A cost is NA if the farmer used an input for which there is no credit, because that input was obtained in another way. variable_cost and net_benefit (value of the cotton minus the credit for inputs) are NA for farmers without any credit for inputs.
+	OM_used is TRUE if the farmer gave an area on which manure was used.
+	999 in the area and duration of fallows is a code for missing data.
+	Coordinates are for the sous-préfecture, not for the village.
+	Missing: planting and harvest dates (only the year).
+	NOT PROCESSED: code_Décade_semis1_2013; fertilizer doses according to the credit records (dose_uree_theorik, dose_npk_theorik) and the cotton area stated by the farmer; shares of cotton and maize in the area of the farm; numbers of ploughs, carts and seeders; opinions, knowledge, training and status in the group.
+	NOT PROCESSED: 000_regress_perf_data.xlsx has the same farms and variables, partly recoded.
 "
 
 	uri <- "doi:10.18167/DVN1/HSKQQR"
@@ -45,11 +46,11 @@ notes <- "
 		design = NA,
 		data_type = "survey",
 		treatment_vars = "none",
-		response_vars = "yield;crop_price;crop_value;net_benefit",
-		carob_LLM = "Gemini 4 Neon",
+		response_vars = "yield;yield_farmer;crop_price;crop_value;net_benefit",
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5.6",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_completion = 55
+		carob_completion = 65
 	)
 
 	f1 <- ff[basename(ff) == "000_group_perf_typo_data.xlsx"]
@@ -60,6 +61,7 @@ notes <- "
 	sex_map <- c(Homme="male", Femme="female")
 	edu_map <- c(Analphabete="none", Primaire="primary", Secondaire="secondary", "Lycée"="high school", Autre="other")
 	herb_map <- c(Oui=TRUE, Souvent=TRUE, Non=FALSE)
+	crops_map <- c("Cot-Maïs-Riz-Ara"="cotton;maize;rice;groundnut", "Cot-Maïs-Riz"="cotton;maize;rice", "Cot-Maïs"="cotton;maize", "Cot-riz-arachide"="cotton;rice;groundnut", "Cot-Riz"="cotton;rice", "Cot&mineures"="cotton", "Cot-Arachide"="cotton;groundnut")
 
 	d1 <- data.frame(
 		trial_id = trimws(as.character(r1$Paysan_ID)),
@@ -74,53 +76,65 @@ notes <- "
 		age = as.numeric(r1$A8_Age),
 		education = unname(edu_map[trimws(as.character(r1$CE_Nivo_classe))]),
 		hh_size = as.numeric(r1$`Nb_fam_mber_renseignés_f`),
-		farm_workers = as.numeric(r1$C3_Nb_mber_infield),
+		hh_farm_workers = as.numeric(r1$Nb_fam_mber_agri_f),
 		farmland = as.numeric(r1$A15_Surf_tot),
+		farm_crops = unname(crops_map[trimws(r1$`Système_coton`)]),
 		field_size = as.numeric(r1$Surface_coton_2013),
 		crop = "cotton",
 		yield = as.numeric(r1$Rdt_frm_cotco),
-		yield_part = "seed",
+		yield_farmer = as.numeric(r1$Rdt_ditpar_paysan),
+		yield_part = "bolls",
 		crop_amount_sold = as.numeric(r1$Qauntite_coton_total),
 		crop_value = as.numeric(r1$Val_Y_total_ha),
 		crop_price = as.numeric(r1$Val_Y_total_sole) / as.numeric(r1$Qauntite_coton_total),
-		variable_cost = (as.numeric(r1$Credit_uree) + as.numeric(r1$Credit_NPK) +
-			as.numeric(r1$Credit_insecticide) + as.numeric(r1$Credit_herbicide)) / as.numeric(r1$Surface_coton_2013),
+		variable_cost = (r1$Credit_uree + r1$Credit_NPK + r1$Credit_insecticide + r1$Credit_herbicide) / r1$Surface_coton_2013,
 		net_benefit = as.numeric(r1$MARI_ha),
 		currency = "XOF",
-		fertilizer_amount = as.numeric(r1$dose_uree_theorik) + as.numeric(r1$dose_npk_theorik),
-		fertilizer_cost = (as.numeric(r1$Credit_uree) + as.numeric(r1$Credit_NPK)) / as.numeric(r1$Surface_coton_2013),
-		OM_used = as.logical(r1$L2_F_O_tjs),
-		herbicide_used = unname(herb_map[trimws(as.character(r1$L52_utilise_herbi))]),
+		fertilizer_amount = r1$`Dose_ha_urée_selonpaysan` + r1$Dose_ha_npk_selonpaysan,
+		fertilizer_cost = (r1$Credit_uree + r1$Credit_NPK) / r1$Surface_coton_2013,
+		# urea is 46% N; NPK is 15-15-15 + 6S + 1B (as oxides), see IFDC (2018), "Étude sur l'utilisation
+		# des engrais par produit et par culture en Côte d'Ivoire", section 5.1.3
+		N_fertilizer = 0.46 * r1$`Dose_ha_urée_selonpaysan` + 0.15 * r1$Dose_ha_npk_selonpaysan,
+		P_fertilizer = r1$Dose_ha_npk_selonpaysan * 0.15 / 2.29,
+		K_fertilizer = r1$Dose_ha_npk_selonpaysan * 0.15 / 1.2051,
+		S_fertilizer = r1$Dose_ha_npk_selonpaysan * 0.06,
+		B_fertilizer = r1$Dose_ha_npk_selonpaysan * 0.01,
+		OM_used = r1$B17_FO_Surfa > 0,
+		herbicide_used = unname(herb_map[trimws(r1$L52_utilise_herbi)]),
 		herbicide_cost = as.numeric(r1$cout_herbi_ha),
 		insecticide_times = as.integer(r1$L68_Nb_traitmt_13),
-		insecticide_cost = as.numeric(r1$Credit_insecticide) / as.numeric(r1$Surface_coton_2013),
+		insecticide_cost = r1$Credit_insecticide / r1$Surface_coton_2013,
 		weeding_times = as.integer(r1$L61_Nb_sarcla_2013),
+		hired_labour = as.logical(r1$E7_A_journaliers),
 		cooperative_member = as.numeric(r1$I2_Nb_group_affili) > 0,
 		credit_access = as.numeric(r1$total_credit_sole) > 0,
 		animal = "cattle",
 		heads = as.numeric(r1$B14_Nb_bovins),
-		fallow_area = as.numeric(r1$`D2_S_jachère`),
+		cropland_fallow = as.numeric(r1$`D2_S_jachère`),
 		fallow_years = as.numeric(r1$`D3_Duree_jachère`)
 	)
 
-	# 999 is a missing-value sentinel in fallow columns (4 rows each)
-	d1$fallow_area[d1$fallow_area == 999] <- NA_real_
-	d1$fallow_years[d1$fallow_years == 999] <- NA_real_
+	# 999 is a code for missing data (4 rows each)
+	d1$cropland_fallow[d1$cropland_fallow == 999] <- NA
+	d1$fallow_years[d1$fallow_years == 999] <- NA
+	# 0 for the 114 farmers who did not know their yield
+	d1$yield_farmer[d1$yield_farmer == 0] <- NA
 
-	# Derive fertilizer_used, fertilizer_type, and elemental N/P/K where NPK (unknown grade) was not applied
-	urea_kg_ha <- as.numeric(r1$dose_uree_theorik)
-	npk_kg_ha <- as.numeric(r1$dose_npk_theorik)
-	has_urea <- urea_kg_ha > 0
-	has_npk <- npk_kg_ha > 0
-	d1$fertilizer_used <- has_urea | has_npk
-	d1$fertilizer_type <- ifelse(has_urea & has_npk, "urea; NPK",
-		ifelse(has_urea, "urea", ifelse(has_npk, "NPK", "none")))
-	# Urea is 46% N; elemental N/P/K are exact for no-fertilizer (103) and urea-only (17) farms, NA where NPK of unknown grade was used (319)
-	d1$N_fertilizer <- ifelse(has_npk, NA_real_, urea_kg_ha * 0.46)
-	d1$P_fertilizer <- ifelse(has_npk, NA_real_, 0)
-	d1$K_fertilizer <- ifelse(has_npk, NA_real_, 0)
+	urea <- r1$`Dose_ha_urée_selonpaysan` > 0
+	npk <- r1$Dose_ha_npk_selonpaysan > 0
+	d1$fertilizer_used <- urea | npk
+	d1$fertilizer_type <- ifelse(urea & npk, "urea;NPK", ifelse(urea, "urea", ifelse(npk, "NPK", "none")))
 	d1$insecticide_used <- d1$insecticide_times > 0
 	d1$weeding_done <- d1$weeding_times > 0
+
+	# no credit for an input that was used: the cost is not known
+	d1$fertilizer_cost[(urea & r1$Credit_uree == 0) | (npk & r1$Credit_NPK == 0)] <- NA
+	d1$herbicide_cost[d1$herbicide_used & r1$Credit_herbicide == 0] <- NA
+	d1$insecticide_cost[d1$insecticide_used & r1$Credit_insecticide == 0] <- NA
+	nocredit <- d1$variable_cost == 0
+	d1$variable_cost[nocredit] <- NA
+	d1$net_benefit[nocredit] <- NA
+
 	d1$on_farm <- TRUE
 	d1$is_survey <- TRUE
 	d1$geo_from_source <- FALSE

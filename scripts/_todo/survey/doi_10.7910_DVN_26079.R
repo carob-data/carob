@@ -23,6 +23,7 @@ The objective of the study is to monitor the changes in rice farming in the majo
 	C10, C12, C14 and C18 were interpreted as PSB Rc.
 	The S in 16-20-0 (about 13%) is not included because the product may not have been ammonium phosphate sulfate.
 	Active ingredients of pesticide brands were not checked with product labels.
+	Porsnail is taken as metaldehyde, as in the data of doi:10.7910/DVN/26228 (IRRI); not confirmed with a product label.
 	Rice yield is of rough rice as harvested; the moisture content was not reported.
 "
 	notes <- "
@@ -289,7 +290,8 @@ The objective of the study is to monitor the changes in rice farming in the majo
 		data.frame(brand="grassedge", class="herbicide", ai="2,4-D;thiobencarb"),
 		data.frame(brand="roundup", class="herbicide", ai="glyphosate"),
 		data.frame(brand="ronstar", class="herbicide", ai="oxadiazon"),
-		data.frame(brand=c("bayluscide", "porsnail"), class="molluscicide", ai="niclosamide"),
+		data.frame(brand="bayluscide", class="molluscicide", ai="niclosamide"),
+		data.frame(brand="porsnail", class="molluscicide", ai="metaldehyde"),
 		data.frame(brand=c("crop giant", "algafer"), class="foliar", ai="foliar")
 	)
 	i <- match(d5$brand, brands$brand)

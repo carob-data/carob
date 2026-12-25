@@ -2,10 +2,10 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# neck_blast_panicles: mean panicle count recorded for neck blast (sampling unit not stated)
-# neck_blast_infected_panicles: mean infected panicle count for neck blast (sampling unit not stated)
-# finger_blast_fingers: mean finger count recorded for finger blast (sampling unit not stated)
-# finger_blast_infected_fingers: mean infected finger count for finger blast (sampling unit not stated)
+# panicles_plant: number of panicles per plant (plot mean, counted for the neck blast assessment)
+# panicles_infected_plant: number of neck blast infected panicles per plant (plot mean)
+# fingers_panicle: number of fingers per panicle (plot mean, counted for the finger blast assessment)
+# fingers_infected_panicle: number of finger blast infected fingers per panicle (plot mean)
 
 carob_script <- function(path) {
 
@@ -16,17 +16,19 @@ The trial contains information on blast scores (Leaf blast, neck blast and finge
 "
 
 issues <- "
-	Coordinates for ARS Vizianagaram (Gajularega) are not in the file or Dataverse metadata and were georeferenced externally.
-	ENTRY_TYPE is \"T\" on every row, including \"Local check\", \"GPU 28\", and \"VR 708\"; only \"Local check\" was flagged in variety_type.
-	Panicle and finger counts are decimal plot means (likely 5-plant averages), but the sampling unit is not stated in the file.
+	No coordinates in the data file or in the Dataverse metadata, which only give \"Vizianagaram, Andhra Pradesh\".
+	ENTRY_TYPE is \"T\" on every row, also for the checks, so the file does not identify them.
+	The counts are plot means with one decimal and the number of plants sampled is not stated.
+	FBI(%) is not infected fingers / fingers (4.2 of 6.6, but FBI 21.5%); kept as the reported incidence.
 "
 
 notes <- "
-	Missing: yield, yield_part, yield_moisture, harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
+	MISSING: yield, yield_part, yield_moisture, harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
 	Finger millet blast resistance nursery (FMBN-3) with 18 entries x 3 reps at ARS (ANGRAU), Vizianagaram, Andhra Pradesh during rainy (kharif) 2020.
 	Sowing date from sheet header is 2020-07-29; Dataverse timePeriodCovered ends 2020-11-06 (not assumed to be harvest_date).
-	Leaf blast severity (0-9 scale at 30 DAS and soft dough stage) and neck/finger blast incidence (%) are stored in the long table without wide duplication.
-	Not processed: FMBN-3 Angrau Viziainagram.xlsx, ENTRY_TYPE: constant \"T\" across all rows (including checks).
+	Leaf blast severity (0-9 scale at 30 DAS and at the soft dough stage) and neck and finger blast incidence (%) are stored in the long table, keyed by record_id.
+	NBI(%) agrees with the ratio of infected panicles to panicles, so the panicle counts are per plant; the finger counts are per panicle (6-8 fingers per panicle in finger millet).
+	NOT PROCESSED: ENTRY_TYPE (constant), OBS_UNIT_ID (internal id) and Entry No (redundant with DESIGNATION and GID).
 "
 
 	uri <- "doi:10.21421/D2/8PJM79"
@@ -43,7 +45,7 @@ notes <- "
 		response_vars = "disease_severity;disease_incidence",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 85
 	)
 
@@ -65,10 +67,10 @@ notes <- "
 		treatment = trimws(r$designation),
 		rep = as.integer(r$rep_no),
 		plot_id = as.character(r$plot_no),
-		neck_blast_panicles = as.numeric(r$neck_panicles),
-		neck_blast_infected_panicles = as.numeric(r$neck_infected),
-		finger_blast_fingers = as.numeric(r$finger_n),
-		finger_blast_infected_fingers = as.numeric(r$finger_infected),
+		panicles_plant = as.numeric(r$neck_panicles),
+		panicles_infected_plant = as.numeric(r$neck_infected),
+		fingers_panicle = as.numeric(r$finger_n),
+		fingers_infected_panicle = as.numeric(r$finger_infected),
 		stress = "disease",
 		season = "kharif",
 		planting_date = "2020-07-29",
@@ -79,8 +81,8 @@ notes <- "
 		longitude = 83.3988,
 		latitude = 18.1238,
 		geo_from_source = FALSE,
-		geo_uncertainty = 1500,
-		geo_source = "ANGRAU ARS Vizianagaram (Gajularega)"
+		geo_uncertainty = 2000,
+		geo_source = "LLM memory"
 	)
 	d$variety_type <- ifelse(d$variety == "Local check", "local check", NA_character_)
 
@@ -92,7 +94,7 @@ notes <- "
 			DAP = rep(30L, n),
 			growth_stage = rep(NA_character_, n),
 			disease = rep("finger millet leaf blast", n),
-			disease_severity = as.character(round(as.numeric(r$lb30), 4)),
+			disease_severity = as.character(as.numeric(r$lb30)),
 			disease_incidence = rep(NA_character_, n),
 			severity_scale = rep("0-9", n)
 		),
@@ -102,7 +104,7 @@ notes <- "
 			DAP = rep(NA_integer_, n),
 			growth_stage = rep("soft dough", n),
 			disease = rep("finger millet leaf blast", n),
-			disease_severity = as.character(round(as.numeric(r$lb_soft), 4)),
+			disease_severity = as.character(as.numeric(r$lb_soft)),
 			disease_incidence = rep(NA_character_, n),
 			severity_scale = rep("0-9", n)
 		),
@@ -113,7 +115,7 @@ notes <- "
 			growth_stage = rep(NA_character_, n),
 			disease = rep("finger millet neck blast", n),
 			disease_severity = rep(NA_character_, n),
-			disease_incidence = as.character(round(as.numeric(r$neck_pct), 4)),
+			disease_incidence = as.character(as.numeric(r$neck_pct)),
 			severity_scale = rep(NA_character_, n)
 		),
 		data.frame(
@@ -123,7 +125,7 @@ notes <- "
 			growth_stage = rep(NA_character_, n),
 			disease = rep("finger millet finger blast", n),
 			disease_severity = rep(NA_character_, n),
-			disease_incidence = as.character(round(as.numeric(r$finger_pct), 4)),
+			disease_incidence = as.character(as.numeric(r$finger_pct)),
 			severity_scale = rep(NA_character_, n)
 		)
 	)

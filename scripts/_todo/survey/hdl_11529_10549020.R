@@ -1,29 +1,36 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## NEW VARIABLES
+# landslide [logical]: was the crop damaged by a landslide?
+
 carob_script <- function(path) {
 
 "
 Maize, Migration and Gender Dynamics in Nepal
 
-The gender dimension of the maize-based farming system is extremely important. The phenomenon of male out-migration has greatly impacted the dynamics of agricultural labor, leading to more complex gender roles and relationships within households. This research aims to fill this knowledge gap by examining the gendered relationship between maize producers and labor out-migration in Nepal's three agro-ecological regions, namely the mountain, hill, and terai areas.
+The gender dimension of the maize-based farming system is extremely important. The phenomenon of male out-migration has greatly impacted the dynamics of agricultural labor, leading to more complex gender roles and relationships within households. It is worth noting that almost 90% of migrants are men, which means that women, the elderly, and children are left to handle agricultural and household responsibilities. The feminization of agriculture has been a subject of research for quite some time, but there is a significant lack of research studies focusing on the critical issues surrounding maize cultivation in the current scholarship of agricultural R4D in South Asia. This research aims to fill this knowledge gap by examining the gendered relationship between maize producers and labor out-migration in Nepal's three agro-ecological regions, namely the mountain, hill, and terai areas.
 "
 
 issues <- "
-	Extreme yield (up to 442,269 kg/ha) and N_fertilizer (up to 4,747 kg/ha) occur on 6 rows with tiny PlanArea_Maize* (0.0004-0.0034 ha); kept as reported.
-	86 duplicate Form_ID values belong to distinct households; disambiguated with make.unique().
-	Seven Interview_Date entries outside Sep-Nov 2020 (2000-2021 tablet clock errors) were set to NA.
-	Source GPS columns are blank; rural municipality centroids assigned (geo_from_source = FALSE).
+	7 households have a maize area of less than 50 m2 in at least one year. The yields and fertilizer rates of these areas are NA.
+	The same Form_ID was used for more than one household (78 numbers); these have a suffix (e.g. '.1').
+	7 interview dates are not in September to December 2020 and were set to NA.
+	The coordinates in the data are empty. Coordinates are the approximate center of the rural municipality.
+	The unit in which the farmer reported the harvest is in the data, but the harvests have been converted to 100 kg (codebook).
+	Some product names are not of a herbicide or insecticide ('Ammonium Sulphate') or can not be identified ('Kingstar'); not used.
 "
 
 notes <- "
-	Household maize survey across three rural municipalities in Nepal (Gandaki, Panchpokhari Thangpal, Ichchhyakamana) conducted Sep-Nov 2020.
-	Per Codebook row 144, all MaizeProd_* values are already converted to quintals (100 kg) regardless of original local unit; yield = production * 100 / area.
-	Four recall seasons included: BS 2077 (2020), BS 2076 (2019), BS 2075 (2018), and BS 2072 (2015); 2020 inputs and varieties attached only to 2020 rows.
-	Elemental fertilizer rates computed from whole-field kg / PlanArea_Maize2077 using standard grades (urea 46% N; DAP 18% N, 20.1% P; potash 49.8% K).
-	Admin hierarchy follows GADM 4.1 Nepal (adm1=Development Region, adm2=Zone, adm3=District, location=Palika); livestock herd counts stored in long format.
-	Not processed: Migration, remittance, COVID-19 lockdown, gender decision-making, labor-hour breakdown, housing materials, food security, and perception modules.
-	Not processed: Winter maize flag, maize products sold flags (no quantities/prices), and bio-pesticide product names (column empty).
+	Survey of maize growing households in 3 rural municipalities (Gandaki, Panchpokhari Thangpal, Ichchhyakamana) from September to December 2020.
+	Records are for the maize harvests of 2020 (BS 2077), and what the farmer remembered for 2019, 2018 and 2015 (the year of the Gorkha earthquake).
+	Yield is the harvest (in 100 kg) divided by the maize area. Zero harvests, and yields below 10 or above 15000 kg/ha are NA.
+	Variety, inputs, dates and damage are only known for 2020.
+	'Local', 'Hybrid' and 'Composite' are types of maize, not names; these are not in variety.
+	Planting and harvest months are Nepali months (e.g. Falgun, mid February to mid March); the second month is used.
+	The long data have the number of animals of each household.
+	NOT PROCESSED: migration, remittances, gender roles, labor hours per day, Covid-19, food consumption and housing.
+	MISSING: names of most varieties, coordinates, seed rate.
 "
 
 	uri <- "hdl:11529/10549020"
@@ -39,195 +46,130 @@ notes <- "
 		treatment_vars = "none",
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 60
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 70
 	)
 
 	f <- ff[basename(ff) == "CRP_Maize_NEPAL_HH_DATA_Excel.xlsx"]
+	r <- carobiner::read.excel(f, sheet="CRPmaize_Data_Nepal", na=c("", "NA", "-"), guess_max=2000)
 
-	# Household maize, migration, and gender survey (1053 households across 3 rural municipalities)
-	r <- carobiner::read.excel(f, sheet="CRPmaize_Data_Nepal", col_types="text", na=c("", "NA", "-"))
+	hhid <- make.unique(r$Form_ID)
+	idate <- as.character(r$Interview_Date)
+	idate[idate < "2020-09-01" | idate > "2020-12-31"] <- NA
 
-	# GADM 4.1 Nepal hierarchy and approximate rural municipality centroids/radii
-	geo <- data.frame(
-		palika_code = c("1", "2", "3"),
-		adm1 = c("West", "Central", "Central"),
-		adm2 = c("Gandaki", "Bagmati", "Narayani"),
-		adm3 = c("Gorkha", "Sindhupalchok", "Chitawan"),
-		location = c("Gandaki", "Panchpokhari Thangpal", "Ichchhyakamana"),
-		longitude = c(84.725, 85.643, 84.648),
-		latitude = c(27.848, 27.968, 27.835),
-		geo_uncertainty = c(10000, 15000, 12000),
-		geo_source = "municipality centroid verified against GADM 4.1"
-	)
-
-	marital_map <- c("1"="unmarried", "2"="married", "3"="widowed", "4"="separated", "5"="divorced")
-	owner_map <- c("1"="men", "2"="women", "3"="both")
-
-	idate <- trimws(as.character(r$Interview_Date))
-	# Seven dates outside Sep-Nov 2020 (2000, 2015, 2016, 2019, 2021) are tablet clock errors
-	idate[idate < "2020-09-01" | idate > "2020-12-31"] <- NA_character_
-
-	dh <- data.frame(
-		hhid = make.unique(trimws(as.character(r$Form_ID))),
-		palika_code = trimws(as.character(r$Palika)),
+	hh <- data.frame(
+		hhid = hhid,
 		country = "Nepal",
-		survey_year = 2020L,
-		interview_date = idate,
-		is_head = as.character(r$HH_Head_Yn) == "1",
-		age = as.numeric(r$Resp_Age),
-		sex = ifelse(as.character(r$Resp_Sex) == "1", "male",
-			ifelse(as.character(r$Resp_Sex) == "2", "female", NA_character_)),
-		civil_status = unname(marital_map[trimws(as.character(r$Resp_Marital))]),
-		education_years = as.numeric(r$Resp_Education),
-		hh_size = as.numeric(r$Tot_FamMem_Num),
-		hh_child_5 = as.numeric(r$Less5_Mem_Num),
-		hh_child_18 = as.numeric(r$Children_Less18_Num),
-		cropland = as.numeric(r$Cultivable_Khetland) + as.numeric(r$Cultivable_Bariland),
-		cropland_used = as.numeric(r$Cultivated_Khetland) + as.numeric(r$Cultivated_Bariland),
-		land_ownedby = unname(owner_map[trimws(as.character(r$LandOwn_Who))]),
-		cooperative_member = ifelse(as.character(r$Hold_Group_Members) == "1", TRUE,
-			ifelse(as.character(r$Hold_Group_Members) == "2", FALSE, NA)),
+		adm1 = c("West", "Central", "Central")[r$Palika],
+		adm2 = c("Gandaki", "Bagmati", "Narayani")[r$Palika],
+		adm3 = c("Gorkha", "Sindhupalchok", "Chitawan")[r$Palika],
+		location = c("Gandaki", "Panchpokhari Thangpal", "Ichchhyakamana")[r$Palika],
+		longitude = c(84.725, 85.643, 84.648)[r$Palika],
+		latitude = c(27.848, 27.968, 27.835)[r$Palika],
+		geo_uncertainty = c(10000, 15000, 12000)[r$Palika],
+		geo_source = "LLM memory",
 		geo_from_source = FALSE,
 		on_farm = TRUE,
-		is_survey = TRUE
-	)
-	dh <- merge(dh, geo, by="palika_code", all.x=TRUE)
-	dh$palika_code <- NULL
-
-	# Build 2020 (BS 2077) maize records with full input and management details
-	a77 <- as.numeric(r$PlanArea_Maize2077)
-	p77 <- as.numeric(r$MaizeProd_ThisYr)
-	v1 <- trimws(as.character(r$NameVar_Maize1))
-	v2 <- trimws(as.character(r$NameVar_Maize2))
-	v3 <- trimws(as.character(r$NameVar_Maize3))
-	v1[v1 %in% c("No maize cultivation", "No maize cultivation / No idea", "No idea")] <- NA_character_
-	v2[v2 %in% c("No maize cultivation", "No maize cultivation / No idea", "No idea")] <- NA_character_
-	v3[v3 %in% c("No maize cultivation", "No maize cultivation / No idea", "No idea")] <- NA_character_
-	var77 <- apply(cbind(v1, v2, v3), 1, function(z) {
-		z <- unique(z[!is.na(z)])
-		if (length(z) == 0) NA_character_ else paste(z, collapse="; ")
-	})
-	vtype77 <- apply(
-		cbind(
-			ifelse(as.character(r$MaizeType_ThisYr_Loc) == "1", "local", NA_character_),
-			ifelse(as.character(r$MaizeType_ThisYr_Imp) == "1", "improved", NA_character_),
-			ifelse(as.character(r$MaizeType_ThisYr_Hyb) == "1", "hybrid", NA_character_)
-		), 1, function(z) { z <- z[!is.na(z)]; if (length(z) == 0) NA_character_ else paste(z, collapse="; ") }
+		is_survey = TRUE,
+		interview_date = idate,
+		survey_year = 2020L,
+		is_head = r$HH_Head_Yn == 1,
+		age = r$Resp_Age,
+		sex = c("male", "female")[r$Resp_Sex],
+		civil_status = c("unmarried", "married", "widowed", "separated", "divorced")[r$Resp_Marital],
+		education_years = r$Resp_Education,
+		hh_size = r$Tot_FamMem_Num,
+		hh_child_5 = r$Less5_Mem_Num,
+		farmland = r$Cultivable_Khetland + r$Cultivable_Bariland,
+		land_ownedby = c("men", "women", "both")[r$LandOwn_Who],
+		cooperative_member = c(TRUE, FALSE)[r$Hold_Group_Members]
 	)
 
-	sow_map <- c(
-		"Magh (January/ February)"="2020-02",
-		"Falgun (February/ March)"="2020-03",
-		"Chaitra (March/ April)"="2020-04",
-		"Baishak (April/ May)"="2020-05",
-		"Jestha (May/ June)"="2020-06",
-		"Shrawan (July/ August)"="2020-08",
-		"Bhadra (August/ September)"="2020-09"
+	maize <- data.frame(
+		hhid = hhid,
+		planting_date = rep(c("2020", "2019", "2018", "2015"), each=nrow(r)),
+		field_size = c(r$PlanArea_Maize2077, r$PlanArea_Maize2076, r$PlanArea_Maize2075, r$PlanArea_Maize2072),
+		harvest = 100 * c(r$MaizeProd_ThisYr, r$MaizeProd_2076, r$MaizeProd_2075, r$MaizeProd_2072)
 	)
-	harv_map <- c(
-		"Ashar (June/ July)"="2020-07",
-		"Shrawan (July/ August)"="2020-08",
-		"Bhadra (August/ September)"="2020-09",
-		"Ashoj (September/ October)"="2020-10"
-	)
-	pdate77 <- unname(sow_map[trimws(as.character(r$Recent_Maize_SowMonth))])
-	pdate77[is.na(pdate77)] <- "2020"
-	hdate77 <- unname(harv_map[trimws(as.character(r$Recent_Maize_HarvMonth))])
-	hdate77[!is.na(hdate77) & nchar(pdate77) == 7 & hdate77 < pdate77] <- NA_character_
+	maize$yield <- ifelse(maize$field_size < 0.005, NA, maize$harvest / maize$field_size)
+	maize$yield[maize$yield < 10 | maize$yield > 15000] <- NA
 
-	urea_kg <- ifelse(as.character(r$Fert_MaizeUse_Urea) == "1", as.numeric(r$AmtUsed_Urea), 0)
-	dap_kg <- ifelse(as.character(r$Fert_MaizeUse_DAP) == "1", as.numeric(r$AmtUsed_DAP), 0)
-	pot_kg <- ifelse(as.character(r$Fert_MaizeUse_Pot) == "1", as.numeric(r$AmtUsed_Pot), 0)
-	fert_type77 <- apply(
-		cbind(
-			ifelse(as.character(r$Fert_MaizeUse_Urea) == "1", "urea", NA_character_),
-			ifelse(as.character(r$Fert_MaizeUse_DAP) == "1", "DAP", NA_character_),
-			ifelse(as.character(r$Fert_MaizeUse_Pot) == "1", "KCl", NA_character_)
-		), 1, function(z) { z <- z[!is.na(z)]; if (length(z) == 0) "none" else paste(z, collapse="; ") }
-	)
-	om_type77 <- apply(
-		cbind(
-			ifelse(as.character(r$Fert_MaizeUse_FYM) == "1", "farmyard manure", NA_character_),
-			ifelse(as.character(r$Fert_MaizeUse_Comp) == "1", "vermicompost", NA_character_)
-		), 1, function(z) { z <- z[!is.na(z)]; if (length(z) == 0) NA_character_ else paste(z, collapse="; ") }
-	)
-	herb_map <- c("2,4-D"="2,4-D", "Round up"="glyphosate", "D-quat"="diquat dibromide", "Gramex"="paraquat dichloride")
-	ins_map <- c("Emamectin benzoate"="emamectin benzoate", "Kobra"="chlorpyrifos;cypermethrin", "Kingstar"="unknown")
+	## information for 2020
+	month <- c("Magh (January/ February)"="02", "Falgun (February/ March)"="03", "Chaitra (March/ April)"="04",
+		"Baishak (April/ May)"="05", "Ashar (June/ July)"="07", "Shrawan (July/ August)"="08",
+		"Bhadra (August/ September)"="09", "Ashoj (September/ October)"="10")
+	sow <- month[r$Recent_Maize_SowMonth]
+	sow[sow > "05"] <- NA
+	harv <- month[r$Recent_Maize_HarvMonth]
+	harv[harv < "07"] <- NA
 
-	irri_raw <- trimws(as.character(r$IrrgnSource_Maize))
-	ok77 <- !is.na(a77) & a77 > 0 & !is.na(p77)
-	hhid_all <- make.unique(trimws(as.character(r$Form_ID)))
+	v <- cbind(r$NameVar_Maize1, r$NameVar_Maize2, r$NameVar_Maize3)
+	v <- gsub("^Local \\(|^Hybrid \\(|\\)$", "", gsub(" (Line)", " line", v, fixed=TRUE))
+	v[v %in% c("Local", "Hybrid", "Composite", "Improved varieties", "No maize cultivation", "No maize cultivation / No idea")] <- NA
+	v <- gsub("Pahelo", "pahelo", gsub("Rampure", "Rampur", v))
+	v <- apply(v, 1, function(i) paste(unique(stats::na.omit(i)), collapse=";"))
 
-	d2020 <- data.frame(
-		hhid = hhid_all[ok77],
-		trial_id = paste0(hhid_all[ok77], "_2020"),
-		crop = "maize",
-		variety = var77[ok77],
-		variety_type = vtype77[ok77],
-		planting_date = pdate77[ok77],
-		harvest_date = hdate77[ok77],
-		field_size = a77[ok77],
-		yield_part = "grain",
-		# Production in quintals (100 kg) per Codebook row 144
-		yield = (p77[ok77] * 100) / a77[ok77],
-		irrigated = irri_raw[ok77] != "1",
-		irrigation_source = ifelse(irri_raw[ok77] == "1", "none",
-			ifelse(grepl("3|4", irri_raw[ok77]), "groundwater", "unknown")),
-		fertilizer_used = (as.character(r$Fert_MaizeUse_Urea) == "1" |
-			as.character(r$Fert_MaizeUse_DAP) == "1" | as.character(r$Fert_MaizeUse_Pot) == "1")[ok77],
-		fertilizer_type = fert_type77[ok77],
-		N_fertilizer = (urea_kg[ok77] * 0.46 + dap_kg[ok77] * 0.18) / a77[ok77],
-		P_fertilizer = (dap_kg[ok77] * 0.201) / a77[ok77],
-		K_fertilizer = (pot_kg[ok77] * 0.498) / a77[ok77],
-		OM_used = (as.character(r$Fert_MaizeUse_FYM) == "1" | as.character(r$Fert_MaizeUse_Comp) == "1")[ok77],
-		OM_type = om_type77[ok77],
-		herbicide_used = as.character(r$Weedi_MaizeUse[ok77]) == "1",
-		herbicide_product = unname(herb_map[trimws(as.character(r$Weedi_MaizeUse_Name[ok77]))]),
-		biocide_used = as.character(r$Pesti_MaizeUse[ok77]) == "1",
-		insecticide_product = unname(ins_map[trimws(as.character(r$Pesti_MaizeUse_Name[ok77]))]),
-		flood = ifelse(as.character(r$OthDamage_ByMonsoon_Flood[ok77]) == "1", TRUE,
-			ifelse(as.character(r$OthDamage_ByMonsoon_Flood[ok77]) == "0", FALSE, NA)),
-		drought = ifelse(as.character(r$OthDamage_ByMonsoon_Drought[ok77]) == "1", TRUE,
-			ifelse(as.character(r$OthDamage_ByMonsoon_Drought[ok77]) == "0", FALSE, NA))
+	type <- cbind(ifelse(r$MaizeType_ThisYr_Loc == 1, "local", NA), ifelse(r$MaizeType_ThisYr_Imp == 1, "improved", NA),
+		ifelse(r$MaizeType_ThisYr_Hyb == 1, "hybrid", NA))
+	type <- apply(type, 1, function(i) paste(stats::na.omit(i), collapse=";"))
+
+	fert <- cbind(ifelse(r$Fert_MaizeUse_Urea == 1, "urea", NA), ifelse(r$Fert_MaizeUse_DAP == 1, "DAP", NA),
+		ifelse(r$Fert_MaizeUse_Pot == 1, "KCl", NA))
+	fert <- apply(fert, 1, function(i) paste(stats::na.omit(i), collapse=";"))
+
+	om <- cbind(ifelse(r$Fert_MaizeUse_FYM == 1, "farmyard manure", NA), ifelse(r$Fert_MaizeUse_Comp == 1, "vermicompost", NA))
+	om <- apply(om, 1, function(i) paste(stats::na.omit(i), collapse=";"))
+
+	urea <- ifelse(r$Fert_MaizeUse_Urea == 1, r$AmtUsed_Urea, 0)
+	dap <- ifelse(r$Fert_MaizeUse_DAP == 1, r$AmtUsed_DAP, 0)
+	kcl <- ifelse(r$Fert_MaizeUse_Pot == 1, r$AmtUsed_Pot, 0)
+	ha <- ifelse(r$PlanArea_Maize2077 < 0.005, NA, r$PlanArea_Maize2077)
+
+	inputs <- data.frame(
+		hhid = hhid,
+		planting_date = "2020",
+		sow = sow,
+		harvest_date = ifelse(is.na(harv), NA, paste0("2020-", harv)),
+		variety = ifelse(v == "", NA, v),
+		variety_type = ifelse(type == "", NA, type),
+		irrigated = r$IrrgnSource_Maize != "1",
+		irrigation_source = c("1"="none", "1 3"="canal", "1 4"="groundwater", "1 7"="unknown")[r$IrrgnSource_Maize],
+		fertilizer_used = fert != "",
+		fertilizer_type = ifelse(fert == "", "none", fert),
+		N_fertilizer = (urea * 0.46 + dap * 0.18) / ha,
+		P_fertilizer = dap * 0.201 / ha,
+		K_fertilizer = kcl * 0.498 / ha,
+		OM_used = om != "",
+		OM_type = ifelse(om == "", "none", om),
+		herbicide_used = r$Weedi_MaizeUse == 1,
+		herbicide_product = c("2,4-D"="2,4-D", "Round up"="glyphosate", "D-quat"="diquat dibromide",
+			"Gramex"="paraquat dichloride")[r$Weedi_MaizeUse_Name],
+		biocide_used = r$Pesti_MaizeUse == 1,
+		flood = r$OthDamage_ByMonsoon_Flood == 1,
+		drought = r$OthDamage_ByMonsoon_Drought == 1,
+		landslide = r$OthDamage_ByMonsoon_LSlide == 1
 	)
+	inputs$herbicide_product[!inputs$herbicide_used] <- "none"
+	inputs$N_fertilizer[inputs$N_fertilizer > 600] <- NA
 
-	# Earlier recall seasons: BS 2076 (2019), BS 2075 (2018), BS 2072 (2015)
-	hist_yrs <- list(
-		c("2019", "PlanArea_Maize2076", "MaizeProd_2076"),
-		c("2018", "PlanArea_Maize2075", "MaizeProd_2075"),
-		c("2015", "PlanArea_Maize2072", "MaizeProd_2072")
+	d <- merge(maize, inputs, by=c("hhid", "planting_date"), all.x=TRUE)
+	i <- !is.na(d$sow)
+	d$planting_date[i] <- paste0("2020-", d$sow[i])
+	d <- d[!is.na(d$field_size) & d$field_size > 0, ]
+	d$sow <- d$harvest <- NULL
+	d <- merge(hh, d, by="hhid")
+	d$trial_id <- d$hhid
+	d$crop <- "maize"
+	d$yield_part <- "grain"
+	d$yield_isfresh <- TRUE
+
+	animals <- data.frame(
+		hhid = hhid,
+		animal = rep(c("cattle", "buffalo", "goat", "pig", "poultry", "sheep", "rabbit"), each=nrow(r)),
+		heads = c(r$Cow_Num + r$Ox_Num, r$Buffalo_Num, r$Goat_Num, r$Pig_Num, r$Poultry_Num, r$Sheep_Num, r$Rabbit_Num)
 	)
-	hist_parts <- list()
-	for (hy in hist_yrs) {
-		ay <- as.numeric(r[[hy[2]]])
-		py <- as.numeric(r[[hy[3]]])
-		oky <- !is.na(ay) & ay > 0 & !is.na(py)
-		hist_parts[[length(hist_parts) + 1]] <- data.frame(
-			hhid = hhid_all[oky],
-			trial_id = paste0(hhid_all[oky], "_", hy[1]),
-			crop = "maize",
-			planting_date = hy[1],
-			field_size = ay[oky],
-			yield_part = "grain",
-			yield = (py[oky] * 100) / ay[oky]
-		)
-	}
-	dc <- carobiner::bindr(d2020, hist_parts[[1]], hist_parts[[2]], hist_parts[[3]])
-	d <- merge(dh, dc, by="hhid")
+	animals <- animals[!is.na(animals$heads) & animals$heads > 0 & animals$hhid %in% d$hhid, ]
 
-	# Livestock herd counts per household in long format
-	dlong <- rbind(
-		data.frame(hhid=hhid_all, animal="cattle", heads=as.numeric(r$Cow_Num) + as.numeric(r$Ox_Num)),
-		data.frame(hhid=hhid_all, animal="buffalo", heads=as.numeric(r$Buffalo_Num)),
-		data.frame(hhid=hhid_all, animal="goat", heads=as.numeric(r$Goat_Num)),
-		data.frame(hhid=hhid_all, animal="pig", heads=as.numeric(r$Pig_Num)),
-		data.frame(hhid=hhid_all, animal="poultry", heads=as.numeric(r$Poultry_Num)),
-		data.frame(hhid=hhid_all, animal="sheep", heads=as.numeric(r$Sheep_Num)),
-		data.frame(hhid=hhid_all, animal="rabbit", heads=as.numeric(r$Rabbit_Num))
-	)
-	dlong <- dlong[!is.na(dlong$heads) & dlong$heads > 0, ]
-
-	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, long=animals, issues=issues, notes=notes)
 }

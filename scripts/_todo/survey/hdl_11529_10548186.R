@@ -2,7 +2,7 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# irrigation_payment_method: water-market payment contract (hourly with farmer fuel, seasonal with farmer fuel, seasonal flat rate, crop share); checked terminag irrigation_* and economic variables.
+# irrigation_payment_method: contract between the farmer and the owner of the pump (checked: irrigation_cost)
 
 carob_script <- function(path) {
 
@@ -13,19 +13,23 @@ The average Bangladeshi consumes more than 171kg of rice per year. Despite the i
 "
 
 issues <- "
-	Extreme boro rice yields (20 rows > 12 t/ha, max 34,306 kg/ha on small plots) are kept as reported.
+	12 yields were above 14 t/ha (up to 34 t/ha), which is not possible for rice; set to NA.
+	Irrigation costs of up to 592800 BDT/ha are in the data; costs above 100000 were set to NA, also in variable_cost.
+	Soil and land type are from a map, for the coordinates of the household; they are not observations of the field.
+	Eleven households have coordinates far from their upazila.
 "
 
 notes <- "
-	Survey of 556 boro rice client farmers buying irrigation from water-market providers in Bangladesh (2013/14).
-	Administrative names reconciled to GADM 4.1 (Jamalpur moved to Mymensingh division; upazila names standardized).
-	Irrigated land (iriland) is in decimals (tland/landfha = 247 exact across all rows); converted by /247 to ha.
-	Pump power (hpp) is converted from horsepower to kW (* 0.746); alcost and phafu are joined from 07052019all.dta.
-	Seven GPS points falling in water or India (typos in Char Fasson, Sharsha, Kala Para) replaced with GADM adm3 centroids.
-	Not processed: 07052019serviceprovider.dta: business interviews of 139 irrigation service providers (no client crop yield records).
-	Not processed: Provider pricing rationale, social-capital/risk indices, regression dummies, and unlabelled numeric codes (HH_water, occupation).
-	Not processed: Non-agricultural GIS land-type classes (Forest, Rivers, Settlement, Water Bodies) omitted from land_type.
-	Not processed: farmers.do, serviceprovider.do, descriptivetables.do: Stata analysis scripts (inspected for variable definitions).
+	Households that bought water for boro rice in 2013/14, four farmers for each of 139 pump owners.
+	yield is the reported production divided by the boro rice area. Zero harvests (3) were set to NA.
+	The irrigation cost includes the fuel paid for by the farmer. The variable cost includes inputs and irrigation.
+	irrigation_fuel is for the pump (total fuel divided by the area served); values above 1500 L/ha were set to NA.
+	Farm size was in decimals (247 per ha, as in the data). Pump power was in horse power.
+	Coordinates far from the upazila were replaced by the median of the other households in the upazila.
+	Upazila names are as in GADM 4.1. Jamalpur is now in the Mymensingh division.
+	Mixed soil drainage classes that include 'poorly drained' have that class.
+	NOT PROCESSED: interviews of the pump owners, social relations, risk perception, food security, credit constraint, house.
+	MISSING: varieties, fertilizer and other inputs (only the total cost), planting and harvest dates.
 "
 
 	uri <- "hdl:11529/10548186"
@@ -42,150 +46,75 @@ notes <- "
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 65
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 80
 	)
 
-	f1 <- ff[basename(ff) == "07052019clientfarmer.dta"]
-	f2 <- ff[basename(ff) == "07052019all.dta"]
+	r1 <- carobiner::read.dta(ff[basename(ff) == "07052019clientfarmer.dta"])
+	## the same farmers, with the total cost and fuel use
+	r2 <- carobiner::read.dta(ff[basename(ff) == "07052019all.dta"])
+	r <- merge(r1, r2[, c("hh_id", "alcost", "phafu")], by="hh_id")
 
-	# r1: client farmer survey (boro rice yield, farm area, demographics, soil/land, GPS)
-	r1 <- carobiner::read.dta(f1)
-	# r2: combined client-farmer analysis table (adds total variable cost alcost and fuel L/ha phafu)
-	r2 <- carobiner::read.dta(f2)
+	upazila <- c("Barisal Sadar"="Barisal Sadar (Kotwali)", "Birol"="Biral", "Charfashion"="Char Fasson", "JhalokathiSadar"="Jhalokati Sadar",
+		"kolapara"="Kala Para", "Madripur Sadar"="Madaripur Sadar", "Najirpur"="Nazirpur")
 
-	# Standardize administrative names to GADM 4.1
-	adm1 <- carobiner::fix_name(as.character(r1$divi), "title")
-	adm2 <- carobiner::fix_name(as.character(r1$district), "title")
-	adm2[adm2 == "Jhalokathi"] <- "Jhalokati"
-	adm1[adm2 == "Jamalpur"] <- "Mymensingh"
-
-	adm3_raw <- trimws(as.character(r1$subdistrict))
-	adm3_map <- c(
-		"Babuganj" = "Babuganj",
-		"Barisal Sadar" = "Barisal Sadar (Kotwali)",
-		"Birol" = "Biral",
-		"Charfashion" = "Char Fasson",
-		"JhalokathiSadar" = "Jhalokati Sadar",
-		"Kalkini" = "Kalkini",
-		"kolapara" = "Kala Para",
-		"Madripur Sadar" = "Madaripur Sadar",
-		"Melandaha" = "Melandaha",
-		"Najirpur" = "Nazirpur",
-		"Sharsha" = "Sharsha",
-		"Wazirpur" = "Wazirpur"
-	)
-	adm3 <- unname(adm3_map[adm3_raw])
-
-	# Standardize soil texture, drainage, and land type
-	stex_map <- c(
-		"Clay" = "clay",
-		"Loam" = "loam",
-		"Silt Loam" = "silty loam",
-		"Silty Clay" = "silty clay",
-		"Silty Clay Loam" = "silty clay loam"
-	)
-	stex <- unname(stex_map[trimws(as.character(r1$stex))])
-
-	dclass_map <- c(
-		"Imperfectly Drained" = "somewhat poorly drained",
-		"Mixed Imperfectly Drained & Poorly Drained" = "somewhat poorly drained; poorly drained",
-		"Mixed Poorly Drained & Very Poorly Drained" = "poorly drained; very poorly drained",
-		"Mostly Poorly Drained" = "poorly drained",
-		"Poorly Drained" = "poorly drained",
-		"Very Poorly Drained" = "very poorly drained"
-	)
-	drain <- unname(dclass_map[trimws(as.character(r1$dclass))])
-
-	ltype_map <- c(
-		"High Land" = "high",
-		"Medium High Land" = "medium high",
-		"Medium Low Land" = "medium low",
-		"Low Land" = "low"
-	)
-	ltype <- unname(ltype_map[trimws(as.character(r1$ltype))])
-
-	meth_map <- c(
-		"0" = "hourly with farmer fuel",
-		"1" = "seasonal with farmer fuel",
-		"2" = "seasonal flat rate",
-		"3" = "crop share"
-	)
-
-	d1 <- data.frame(
+	d <- data.frame(
 		country = "Bangladesh",
-		adm1 = adm1,
-		adm2 = adm2,
-		adm3 = adm3,
-		latitude = as.numeric(r1$hh_latitud),
-		longitude = as.numeric(r1$hh_longitu),
-		elevation = as.numeric(r1$altitud__m),
-		hhid = as.character(r1$hh_id),
-		trial_id = as.character(r1$hh_id),
+		adm1 = ifelse(r$district == "Jamalpur", "Mymensingh", r$divi),
+		adm2 = gsub("Jhalokathi", "Jhalokati", r$district),
+		adm3 = ifelse(r$subdistrict %in% names(upazila), upazila[r$subdistrict], r$subdistrict),
+		latitude = r$hh_latitud,
+		longitude = r$hh_longitu,
+		geo_from_source = TRUE,
+		elevation = r$altitud__m,
+		hhid = as.character(r$hh_id),
+		trial_id = as.character(r$hh_id),
 		crop = "rice",
 		season = "boro",
 		planting_date = "2014",
+		yield = ifelse((r$yield == 0) | (r$yield > 14000), NA, r$yield),
 		yield_part = "grain",
-		yield = as.numeric(r1$yield),
 		yield_isfresh = TRUE,
-		field_size = as.numeric(r1$boroha),
-		cropland = as.numeric(r1$landfha),
-		# iriland is in decimals (verified tland / landfha = 247 exactly across all rows)
-		land_irrigated = as.numeric(r1$iriland) / 247,
-		hh_size = as.numeric(r1$tmem),
-		sex = ifelse(r1$sex == 1, "male", ifelse(r1$sex == 0, "female", NA_character_)),
-		age = as.numeric(r1$age),
-		education_years = as.numeric(r1$educ),
-		electricity = ifelse(r1$HH_electricity == 1, TRUE, ifelse(r1$HH_electricity == 0, FALSE, NA)),
-		sanitation = ifelse(r1$HH_toilet == 1, "toilet inside home", ifelse(r1$HH_toilet == 0, "no toilet inside home", NA_character_)),
-		market_distance = as.numeric(r1$disnmarket),
-		soil_texture = stex,
-		soil_drainage = drain,
-		land_type = ltype,
+		field_size = r$boroha,
+		cropland = r$landfha,
+		land_irrigated = r$iriland / 247,
+		hh_size = r$tmem,
+		sex = c("female", "male")[r$sex + 1],
+		age = r$age,
+		education_years = r$educ,
+		electricity = r$HH_electricity == 1,
+		market_distance = r$disnmarket,
+		soil_texture = c("Clay"="clay", "Loam"="loam", "Silt Loam"="silty loam", "Silty Clay"="silty clay",
+			"Silty Clay Loam"="silty clay loam")[r$stex],
+		soil_drainage = c("Imperfectly Drained"="somewhat poorly drained", "Mixed Imperfectly Drained & Poorly Drained"="poorly drained",
+			"Mixed Poorly Drained & Very Poorly Drained"="poorly drained", "Mostly Poorly Drained"="poorly drained",
+			"Poorly Drained"="poorly drained", "Very Poorly Drained"="very poorly drained")[r$dclass],
+		## other classes, such as 'settlement', are NA
+		land_type = c("High Land"="high", "Medium High Land"="medium high", "Medium Low Land"="medium low", "Low Land"="low")[r$ltype],
 		irrigated = TRUE,
-		irrigation_source = ifelse(r1$llp == 1, "surface water", ifelse(r1$llp == 0, "groundwater", NA_character_)),
-		irrigation_lifting = ifelse(!is.na(r1$elecbill) & r1$elecbill > 0, "electric pump", "motorized pump"),
-		# Pump power converted from horsepower (hp) to kW (1 hp = 0.746 kW)
-		pump_power = as.numeric(r1$hpp) * 0.746,
-		irrigation_cost = as.numeric(r1$irixpha),
-		irrigation_payment_method = unname(meth_map[as.character(r1$method)]),
+		irrigation_source = c("groundwater", "surface water")[r$llp + 1], # shallow tube well or low-lift pump
+		irrigation_lifting = ifelse(r$elecbill > 0, "electric pump", "diesel pump"),
+		pump_power = r$hpp * 0.746,
+		irrigation_payment_method = c("hourly, fuel by farmer", "seasonal, fuel by farmer", "seasonal", "crop share")[r$method + 1],
+		irrigation_cost = ifelse(r$irixpha > 100000, NA, r$irixpha),
+		irrigation_fuel = ifelse(r$phafu > 1500, NA, r$phafu),
+		variable_cost = ifelse(r$irixpha > 100000, NA, r$alcost),
 		currency = "BDT",
 		on_farm = TRUE,
-		is_survey = TRUE,
-		geo_from_source = TRUE,
-		geo_source = "source GPS",
-		geo_uncertainty = NA_real_,
-		stringsAsFactors = FALSE
+		is_survey = TRUE
 	)
 
-	# d2: total production variable cost and seasonal fuel use per ha from r2
-	d2 <- data.frame(
-		hhid = as.character(r2$hh_id),
-		variable_cost = as.numeric(r2$alcost),
-		irrigation_fuel = as.numeric(r2$phafu),
-		stringsAsFactors = FALSE
-	)
+	## typing error in one longitude
+	i <- d$hhid == "8101"
+	d$longitude[i] <- d$longitude[i] + 1
 
-	d <- merge(d1, d2, by="hhid", all.x=TRUE)
+	i <- d$hhid %in% c("8401", "9402", "10401", "14102", "17101", "28101", "28104", "30101", "31102", "32302")
+	d$latitude[i] <- tapply(d$latitude[!i], d$adm3[!i], median)[d$adm3[i]]
+	d$longitude[i] <- tapply(d$longitude[!i], d$adm3[!i], median)[d$adm3[i]]
+	d$geo_from_source[i] <- FALSE
+	d$geo_source <- ifelse(i, "median of the households in the upazila", NA)
+	d$geo_uncertainty <- ifelse(i, 15000, NA)
+	d[i, c("elevation", "soil_texture", "soil_drainage", "land_type")] <- NA
 
-	# Replace 7 GPS coordinates falling outside Bangladesh land (water/India typos) with GADM 4.1 adm3 centroids
-	fix_pts <- data.frame(
-		hhid = c("9402", "10401", "28101", "28104", "30101", "31102", "32302"),
-		lat_fix = c(23.0445, 23.0445, 21.9366, 21.9366, 22.1028, 22.1028, 22.1028),
-		lon_fix = c(88.9416, 88.9416, 90.2196, 90.2196, 90.6983, 90.6983, 90.6983),
-		unc_fix = c(12000, 12000, 15000, 15000, 18000, 18000, 18000),
-		stringsAsFactors = FALSE
-	)
-	d <- merge(d, fix_pts, by="hhid", all.x=TRUE)
-	rep_gps <- !is.na(d$lat_fix)
-	d$latitude[rep_gps] <- d$lat_fix[rep_gps]
-	d$longitude[rep_gps] <- d$lon_fix[rep_gps]
-	d$geo_from_source[rep_gps] <- FALSE
-	d$geo_source[rep_gps] <- "GADM 4.1, adm3"
-	d$geo_uncertainty[rep_gps] <- d$unc_fix[rep_gps]
-	d$lat_fix <- NULL
-	d$lon_fix <- NULL
-	d$unc_fix <- NULL
-
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

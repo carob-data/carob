@@ -2,16 +2,17 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# plant_number: plant replicate index (1 or 2) on each resting host plant per block and date
-# petioles_with_exudate: number of petioles with exudate on the resting host plant (count)
-# petioles_with_aphid: number of petioles with aphids on the resting host plant (count)
-# fruit_class: fruit size/grade class code (1 or 2; definition not in dictionary)
-# fruit_weight: weight of incubated fruit sample as recorded (unit not specified)
-# fruits_sampled: number of fruits incubated per sample (count)
-# fruits_infested: number of incubated fruits infested by fruit flies (count)
-# fruit_infestation: percentage of incubated fruits infested (%; 100 * fruits_infested / fruits_sampled)
-# pupae: total fruit fly pupae recovered from the incubated fruit sample (count)
-# insect_sex: insect sex (male or female) for fruit-fly counts in the long table
+# plant_number: number of the observed plant within the plot
+# petioles_infested: number of petioles of the plant with the pest (aphids)
+# petioles_exudate: number of petioles of the plant with exudate
+# fruit_class: class of the sampled fruits (1 or 2; not described)
+# fruits_sampled: number of fruits in the incubated sample
+# fruit_infestation: percentage of the sampled fruits that were infested by fruit flies
+# pest_sex: sex of the counted insects ("male" or "female")
+# pest_stage: life stage of the pest ("adult" or "pupa")
+
+## NEW VALUES
+# pest_species: fruit fly
 
 carob_script <- function(path) {
 
@@ -22,19 +23,19 @@ Fruit flies belong to family Tephritidae are the most destructive pests of horti
 "
 
 issues <- "
-	Confirm exact IITA-Benin trial pad; station coords used (geo_from_source = FALSE).
-	Fruit weight (FW, 0.1-1.2) has no unit and no plot area, so not converted to yield (kg/ha).
-	Fruit class (FC, values 1 and 2; watermelon only 1) is undefined in the dictionary.
+	The exact location is not given; the coordinates of the IITA station in Benin are used.
+	The unit of the fruit weight and the classes of the fruits are not described.
 "
 
 notes <- "
 	Missing: yield, yield_moisture, N_fertilizer, P_fertilizer, K_fertilizer, irrigated, planting_date, harvest_date
-	On-station RCBD at IITA-Benin (2008-11-18 to 2009-02-01): GF-120 spinosad bait vs control on sorghum/castor bean borders protecting zucchini and watermelon (3 blocks).
-	ff-counts-on-resting-plants.csv (518 rows): plant-level adult fruit fly counts by species and sex; fruits-incubation-data.csv: 86 non-empty rows after dropping 40 all-NA rows.
-	Wide d keeps all 604 observations; long dd holds species x sex adult counts in pest_incidence linked by record_id.
-	Coordinates hard-coded to IITA-Benin, Abomey-Calavi (~6.421, 2.328); CKAN coverage (6.4428, 2.55) not used.
-	Not processed: ff-counts-on-resting-plants.csv: Rain, Weather, Wind — qualitative daily flags (Yes/No, Sunny/Cloudy), not quantitative weather.
-	Not processed: data_dictionary.csv: column documentation only.
+	There is one record per crop, treatment and block; the repeated observations are in the long table.
+	Sorghum and castor bean are border crops on which fruit flies rest; adult flies were counted on two plants each.
+	Zucchini and watermelon fruits (10 per sample) were incubated; the counts are of the flies that emerged.
+	The 40 rows of the incubation data without any observation were left out.
+	The bait (GF-120, spinosad) was applied every week to the castor bean and sorghum, not to the vegetables.
+	Not processed: Rain, Weather and Wind, which are almost the same for all observations.
+	Not processed: FW (fruit weight), as there is no unit and no harvested area.
 "
 
 	uri <- "doi:10.25502/0sgw-3538/d"
@@ -45,108 +46,79 @@ notes <- "
 		data_organization = "IITA",
 		publication = NA,
 		project = "Identification of roosting hosts and their integration into bait applications for the management of cucurbit flies in Benin, West Africa",
-		design = "RCBD; GF-120 bait spray vs untreated control on border roost crops (sorghum and castor bean); 3 blocks",
-		data_type = "experiment",
-		treatment_vars = "insecticide_used;insecticide_product",
+		design = "RCBD; 3 blocks; with and without GF-120 bait on border plants (sorghum and castor bean) around zucchini and watermelon",
+		data_type = "on-station experiment",
+		treatment_vars = "insecticide_product;crop",
 		response_vars = "pest_incidence;fruit_infestation",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 80
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 90
 	)
 
 	f1 <- ff[basename(ff) == "ff-counts-on-resting-plants.csv"]
 	f2 <- ff[basename(ff) == "fruits-incubation-data.csv"]
-	r1 <- read.csv(f1, check.names=FALSE)
-	r2 <- read.csv(f2, check.names=FALSE)
+	r1 <- read.csv(f1)
+	r2 <- read.csv(f2)
+	r2 <- r2[!is.na(r2$NFS), ]
 
-	# Drop 40 rows in fruits-incubation-data.csv where all measurement columns are NA
-	meas2 <- c("FW", "NFS", "NFI", "TP", "D_ciliaM", "D_ciliaF", "D_verteM", "D_verteF",
-		"D_bivitM", "D_bivitF", "D_punctM", "D_punctF", "Z_cucurM", "Z_cucurF")
-	r2 <- r2[rowSums(!is.na(r2[, meas2])) > 0, , drop=FALSE]
+	r <- carobiner::bindr(r1, r2)
+	crop <- c("ricinus" = "castor bean", "sorghum" = "sorghum", "zucchini" = "zucchini", "watermelon" = "watermelon")[tolower(trimws(r$RHP))]
+	treatment <- ifelse(trimws(r$Treatment) == "GF-120", "GF-120", "control")
+	plot_id <- paste(crop, treatment, trimws(r$Block), sep = "_")
 
-	trt <- function(x) {
-		x <- trimws(x)
-		ifelse(tolower(x) == "control", "control", x)
-	}
-	crop_name <- function(x) {
-		x <- tolower(trimws(x))
-		x[x == "ricinus"] <- "castor bean"
-		x
-	}
-	sex_long <- function(record_id, date, male, female, species) {
-		n <- length(record_id)
-		data.frame(
-			record_id = rep(record_id, 2),
-			date = rep(date, 2),
-			pest_species = species,
-			insect_sex = rep(c("male", "female"), each=n),
-			pest_incidence = as.integer(c(male, female))
-		)
-	}
+	d <- unique(data.frame(
+		plot_id = plot_id,
+		crop = crop,
+		treatment = treatment,
+		insecticide_used = treatment == "GF-120",
+		insecticide_product = ifelse(treatment == "GF-120", "spinosad", "none"),
+		block_id = trimws(r$Block),
+		rep = match(trimws(r$Block), LETTERS)
+	))
+	d$record_id <- 1:nrow(d)
+	d$yield_part <- ifelse(d$crop %in% c("zucchini", "watermelon"), "fruit", "none")
 
-	trt1 <- trt(r1$Treatment)
-	d1 <- data.frame(
-		record_id = seq_len(nrow(r1)),
-		date = as.character(as.Date(r1$Date, format="%d/%m/%Y")),
-		treatment = trt1,
-		# GF-120 Naturalyte is a commercial spinosad protein bait
-		insecticide_used = trt1 != "control",
-		insecticide_product = ifelse(trt1 == "control", "none", "spinosad"),
-		block_id = trimws(r1$Block),
-		crop = crop_name(r1$RHP),
-		plant_number = as.integer(r1[["plant number"]]),
-		growth_stage = tolower(trimws(r1$PlantStage)),
-		petioles_with_exudate = as.integer(r1$Nbpetiolew_Ex),
-		petioles_with_aphid = as.integer(r1$Nbpetiolew_Aph),
-		yield_part = "none"
-	)
-
-	trt2 <- trt(r2$Treatment)
-	d2 <- data.frame(
-		record_id = seq_len(nrow(r2)) + nrow(r1),
-		date = as.character(as.Date(r2$Date, format="%d/%m/%Y")),
-		treatment = trt2,
-		insecticide_used = trt2 != "control",
-		insecticide_product = ifelse(trt2 == "control", "none", "spinosad"),
-		block_id = trimws(r2$Block),
-		crop = crop_name(r2$RHP),
-		fruit_class = as.integer(r2$FC),
-		fruit_weight = as.numeric(r2$FW),
-		fruits_sampled = as.integer(r2$NFS),
-		fruits_infested = as.integer(r2$NFI),
-		fruit_infestation = 100 * as.numeric(r2$NFI) / as.numeric(r2$NFS),
-		pupae = as.integer(r2$TP),
-		yield_part = "fruit"
-	)
-
-	d <- carobiner::bindr(d1, d2)
+	d$trial_id <- "1"
 	d$country <- "Benin"
 	d$location <- "IITA-Benin"
-	# IITA-Benin station, Abomey-Calavi (not CKAN coverage point)
 	d$latitude <- 6.421
 	d$longitude <- 2.328
 	d$geo_from_source <- FALSE
 	d$geo_uncertainty <- 2000
-	d$geo_source <- "IITA-Benin station (Abomey-Calavi)"
-	d$trial_id <- "IITA-Benin_2008"
+	d$geo_source <- "IITA station in Benin (Abomey-Calavi)"
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 	d$stress <- "pests"
 
-	dd <- rbind(
-		sex_long(d1$record_id, d1$date, r1$D_ciliaM, r1$D_ciliaF, "Dacus ciliatus"),
-		sex_long(d1$record_id, d1$date, r1$D_verteM, r1$D_verteF, "Dacus vertebratus"),
-		sex_long(d1$record_id, d1$date, r1$D_bivitM, r1$D_bivitF, "Dacus bivittatus"),
-		sex_long(d1$record_id, d1$date, r1$D_punctM, r1$D_punctF, "Dacus punctatifrons"),
-		sex_long(d1$record_id, d1$date, r1$Z_cucurM, r1$Z_cucurF, "Zeugodacus cucurbitae"),
-		sex_long(d2$record_id, d2$date, r2$D_ciliaM, r2$D_ciliaF, "Dacus ciliatus"),
-		sex_long(d2$record_id, d2$date, r2$D_verteM, r2$D_verteF, "Dacus vertebratus"),
-		sex_long(d2$record_id, d2$date, r2$D_bivitM, r2$D_bivitF, "Dacus bivittatus"),
-		sex_long(d2$record_id, d2$date, r2$D_punctM, r2$D_punctF, "Dacus punctatifrons"),
-		sex_long(d2$record_id, d2$date, r2$Z_cucurM, r2$Z_cucurF, "Zeugodacus cucurbitae")
+	base <- data.frame(
+		record_id = d$record_id[match(plot_id, d$plot_id)],
+		date = as.character(as.Date(r$Date, "%d/%m/%Y")),
+		plant_number = r$plant.number,
+		growth_stage = tolower(trimws(r$PlantStage)),
+		fruit_class = r$FC,
+		fruits_sampled = r$NFS,
+		fruit_infestation = 100 * r$NFI / r$NFS
 	)
-	dd <- dd[!is.na(dd$pest_incidence), ]
+
+	flies <- c("D_cilia" = "Dacus ciliatus", "D_verte" = "Dacus vertebratus", "D_bivit" = "Dacus bivittatus",
+		"D_punct" = "Dacus punctatifrons", "Z_cucur" = "Zeugodacus cucurbitae")
+	dd <- vector("list", length(flies))
+	for (i in 1:length(flies)) {
+		dd[[i]] <- rbind(
+			data.frame(base, pest_species = flies[[i]], pest_stage = "adult", pest_sex = "male", pest_incidence = r[[paste0(names(flies)[i], "M")]]),
+			data.frame(base, pest_species = flies[[i]], pest_stage = "adult", pest_sex = "female", pest_incidence = r[[paste0(names(flies)[i], "F")]])
+		)
+	}
+	dd <- do.call(rbind, dd)
+
+	pupae <- data.frame(base, pest_species = "fruit fly", pest_stage = "pupa", pest_incidence = r$TP)
+	aphids <- data.frame(base, pest_species = "aphid", petioles_infested = r$Nbpetiolew_Aph, petioles_exudate = r$Nbpetiolew_Ex)
+	dd <- carobiner::bindr(
+		dd[!is.na(dd$pest_incidence), ],
+		pupae[!is.na(pupae$pest_incidence), ],
+		aphids[!is.na(aphids$petioles_infested), ]
+	)
 
 	carobiner::write_files(path, meta, d, long=dd, issues = issues, notes = notes)
 }

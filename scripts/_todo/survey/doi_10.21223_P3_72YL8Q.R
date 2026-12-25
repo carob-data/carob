@@ -15,6 +15,7 @@ Replication Data for: Rwanda Super Foods Project Baseline Survey
 
 issues <- "
 	Sweetpotato yield is estimated from the usual harvest per day, week or month and the number of harvest months; no total was asked.
+	These sweetpotato yields are uncertain: they agree poorly with the amounts sold (rank correlation 0.37; 5% of the sellers sold more than they harvested).
 	OM_amount uses weights of local units (questionnaire); half of the applications are above 7.5 t/ha.
 	crop_price of bananas and other products may refer to different product forms.
 "

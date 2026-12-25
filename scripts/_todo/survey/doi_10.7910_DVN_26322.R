@@ -18,6 +18,7 @@ To examine how such a pattern of agrarian change has emerged through the interac
 	issues <- "
 	The kind of the numbers after a month in the harvest dates (day or week) is not known; only the month is used.
 	Active ingredients of Philippine pesticide brands were not checked with product labels.
+	Porsnail is taken as metaldehyde, as in the data of doi:10.7910/DVN/26228 (IRRI); not confirmed with a product label.
 	The tenure codes are not in the codebook. Codes that start with SBE are not used.
 	The source of the coordinates is not known; they are 0.4 km from the centroid of Pila municipality.
 	Wet season 1994 harvests of 90 and 180 kg/ha (household 287, half was paid for threshing) are very low.
@@ -266,7 +267,8 @@ To examine how such a pattern of agrarian change has emerged through the interac
 		data.frame(brand="thiodan", class="insecticide", product="endosulfan"),
 		data.frame(brand="endrin", class="insecticide", product="endrin"),
 		data.frame(brand=c("hytox", "hytox powder"), class="insecticide", product="isoprocarb"),
-		data.frame(brand=c("porsnail", "polsnail", "bayluside"), class="molluscicide", product="niclosamide")
+		data.frame(brand="bayluside", class="molluscicide", product="niclosamide"),
+		data.frame(brand=c("porsnail", "polsnail"), class="molluscicide", product="metaldehyde")
 	)
 	pest <- di[grepl("^(herb|insec|incec|pest)", di$input), ]
 	pest <- merge(pest, brands, by="brand", all.x=TRUE)

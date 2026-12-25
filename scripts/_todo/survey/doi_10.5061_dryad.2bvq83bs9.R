@@ -1,9 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NEW VARIABLES
-# none
-
 carob_script <- function(path) {
 
 "
@@ -13,22 +10,25 @@ A data set was generated thorugh surveys to establish a baseline inforamtion for
 "
 
 issues <- "
-	Questionnaire G/4 defines crop yield as total harvest (kg) while README says kg/ha; verified 1:1 against postharvest totals, so yield = harvest / field_size.
-	GPS latitude/longitude were not digitized; coordinates are GADM 4.1 adm1 (or adm3 for Ethiopia) centroids.
-	Seven corrupt gps_alt values (two 0 m, five 6840-22287 m) were set to NA.
-	Five South Africa crop_other entries (\"Perm\"/\"Purm\") could not be identified and were set to NA.
-	Some computed yields (harvest/area) are extreme due to small reported areas or entry errors; kept as reported.
+	The README describes the harvest as \"yield (kg/ha)\", but it is the total harvest (kg), as it is the same as the sum of the amounts consumed, sold, stored and lost for most crops. Yield was computed as harvest / area.
+	Areas and harvests are farmers' estimates, and many yields are very high or low.
+	It is not clear if the harvests of groundnut, coffee, cashew and maize are for shelled or processed products; shelled grain or seed was assumed.
+	The incomes are assumed to be per month, and were multiplied by 12.
 "
 
 notes <- "
-	InnovAfrica baseline survey (2018), 3818 households across 12 pilot sites in 6 African countries.
-	Kenya (632/633) and Rwanda (616/616) households lack Section G crops; all 3818 households retained via all.x merge.
-	Spelling/admin reconciled to GADM 4.1: Ethiopia Kombolcha/Meta mapped to Oromia / Misraq Harerge (adm3).
-	Household roster (hoh + hhmem_1..15) aggregated to hh_size and age/sex counts; foods_24h summed to HDDS.
-	Livestock herd counts (cattle, goat, sheep, pig, poultry, donkey, etc.) stored in long (hhid, animal, heads).
-	Mixed intercrop entries (4 rows) separated with \";\" and marked intercrop_type = \"mixed\".
-	Not processed: Baseline_survey__data_16_May_2022.r1.rar: compressed archive duplicate of the Excel data file.
-	Not processed: Fodder/pasture (fg_bfod_*), milk production/marketing (milk_*), crop marketing/prices (cs_*), postharvest utilization (cph_*), labour activities (ca_*, fa_*), inputs (inp_use_*), loans (cls_*), extension (es_*), climate perceptions (wx_*), and gender decision-making (decision_*).
+	Baseline survey in 2018 in 12 pilot sites in six countries. The crop data are for the short rains of 2016 and the long rains of 2017, with one record per household, crop, variety and season.
+	Crops were only reported in Ethiopia, Malawi, South Africa and Tanzania. All 616 households in Rwanda, 632 of the 633 in Kenya, and the households in the other countries without crops were removed.
+	Yields below 10 kg/ha are NA, and so are yields that are higher than is possible for the crop. Areas over 40 ha (with harvests of a few bags) and areas of 1 m2 are NA.
+	Records with several vegetables in one harvest have the first one as crop and the others as intercrops, and yield NA.
+	Crops named only \"vegetables\", \"millet\", \"legume\", \"perm\" or \"purm\" could not be identified, and were removed.
+	crop_price is the mean price paid by the different buyers, weighted by the amount sold. percentage_sold is computed from the amounts consumed, sold, saved for seed, fed to animals and lost. These are for the whole year, and are the same for both seasons and all varieties of a crop.
+	variety_type and seed_source were linked by household and crop, and are NA if a household has more than one type or source for a crop.
+	The coordinates are the centroids of the provinces, or of the districts in Ethiopia. The coordinates of the farms are not in the data.
+	Elevations of 0 and above 5000 m, and a distance to the market of 500 km, are NA, as are total areas over 200 ha. The spelling of regions was harmonized.
+	The number of animals of the household is in long, linked by hhid.
+	NOT PROCESSED: use of inputs (total per household for several crops); labour; production and sales of fodder and milk; sales of animals; access to extension.
+	NOT PROCESSED: postharvest losses and storage; food shortages; perceptions of climate change; gender roles in decisions; loans; details of the household members.
 "
 
 	uri <- "doi:10.5061/dryad.2bvq83bs9"
@@ -42,11 +42,11 @@ notes <- "
 		design = "12 pilot sites (2 per country); paper questionnaire digitized in KIPUS",
 		data_type = "survey",
 		treatment_vars = "none",
-		response_vars = "yield;field_size;diet_diversity;hh_income",
+		response_vars = "yield",
 		carob_contributor = NA,
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5.6",
 		carob_date = "202?-??-??",
-		carob_completion = 45
+		carob_completion = 65
 	)
 
 	f1 <- ff[basename(ff) == "Baseline survey  data_16 May 2022.r1.xlsx"]
@@ -111,6 +111,11 @@ notes <- "
 	grassland <- ifelse(!is.na(fodder) | !is.na(bushes),
 		ifelse(is.na(fodder), 0, fodder) + ifelse(is.na(bushes), 0, bushes), NA_real_)
 
+	# areas above 200 ha are not possible for these households
+	farmland[farmland > 200 | farmland < 0.001] <- NA
+	cropland[cropland > 200] <- NA
+	grassland[grassland > 200] <- NA
+
 	# Household Dietary Diversity Score (HDDS, 12 food groups consumed in last 24h)
 	f24_cols <- c("foods_24h_cereals", "foods_24h_rootstubers", "foods_24h_vegetables", "foods_24h_fruits",
 		"foods_24h_meats", "foods_24h_eggs", "foods_24h_fish", "foods_24h_pulses",
@@ -143,7 +148,7 @@ notes <- "
 		adm2 = adm2,
 		adm3 = adm3,
 		elevation = elev,
-		market_distance = as.numeric(trimws(r1$distance_mktg)),
+		market_distance = ifelse(as.numeric(r1$distance_mktg) > 100, NA, as.numeric(r1$distance_mktg)),
 		is_head = tolower(trimws(r1$resp_rel_hh)) == "head of household",
 		sex = tolower(trimws(r1$hoh_sex)),
 		age = as.numeric(trimws(r1$hoh_age)),
@@ -161,8 +166,6 @@ notes <- "
 		farmland = farmland,
 		cropland = cropland,
 		grassland = grassland,
-		land_tenure = tolower(trimws(r1$lp_1_blp_ltenure)),
-		landscape_position = tolower(trimws(r1$lp_1_blp_topography)),
 		cooperative_member = tolower(trimws(r1$group_yesno)) == "yes",
 		credit_access = tolower(trimws(r1$credityesno)) == "yes",
 		diet_diversity = hdds,
@@ -183,7 +186,7 @@ notes <- "
 		use_oth <- !is.na(out) & out == "other" & !is.na(oth) & nzchar(oth)
 		out[use_oth] <- oth[use_oth]
 		alias <- c(
-			bananas="banana", bannana="banana", bnana="banana",
+			bannana="banana", bnana="banana",
 			cashewnut="cashew", cashewnuts="cashew", "cashew nut"="cashew",
 			"cashew nuts"="cashew", cahew="cashew", cahewnut="cashew",
 			casew="cashew", cashenuts="cashew", cashewnits="cashew",
@@ -212,13 +215,13 @@ notes <- "
 			fababeans="faba bean", lentils="lentil", oat="oats", narley="barley",
 			carrote="carrot", carrots="carrot", pumkin="pumpkin", pumpkib="pumpkin",
 			sugarcan="sugarcane", yams="yam", pineapples="pineapple",
-			"orange maize"="maize", "khat / khat"="khat", "khat or khat"="khat",
+			"orange maize"="maize", "bambara nut"="bambara groundnut", bananas="banana", "khat / khat"="khat", "khat or khat"="khat",
 			kkhat="khat", baro="leek", "beet root"="beetroot", "red beet"="beetroot",
 			redbeet="beetroot", "red root"="beetroot",
 			"brdleaf spinach"="spinach", qosta="chard", freldpea="pea",
-			"green beans"="green bean", greens="vegetable", salad="vegetable",
-			vegetables="vegetable", "h.bean"="common bean", linseed="flax",
-			"linseed and fenugreek"="flax;fenugreek",
+			"green beans"="green bean", greens=NA_character_, salad="lettuce",
+			vegetable=NA_character_, vegetables=NA_character_, "h.bean"="common bean", linseed="flax",
+			"linseed and fenugreek"="flax;fenugreek", millet=NA_character_, legume=NA_character_,
 			paplika="bell pepper", peppers="bell pepper",
 			popcorn="maize", pbeanspopcorn="common bean;maize",
 			rap="rapeseed", rapa="rapeseed", rape="rapeseed",
@@ -231,49 +234,114 @@ notes <- "
 		out
 	}
 
-	seasons <- c("sr_2016", "lr_2017")
-	season_name <- c(sr_2016="short rains", lr_2017="long rains")
-	season_year <- c(sr_2016="2016", lr_2017="2017")
-	blocks <- list()
-	k <- 0L
-	for (i in 1:11) {
-		cc <- paste0("cy_", i, "_crpy_crop")
-		if (!cc %in% names(r1)) next
-		crp <- map_crop(r1[[cc]], r1[[paste0("cy_", i, "_crpy_crop_other")]])
-		vty <- trimws(r1[[paste0("cy_", i, "_crpy_crop_variety")]])
-		for (s in seasons) {
-			yc <- paste0("cy_", i, "_crpy_", s, "_yield")
-			ac <- paste0("cy_", i, "_crpy_", s, "_area")
-			if (!yc %in% names(r1) && !ac %in% names(r1)) next
-			area <- if (ac %in% names(r1)) as.numeric(trimws(r1[[ac]])) else rep(NA_real_, nrow(r1))
-			# Questionnaire G/4 defines cy_*_yield as total harvest (kg); divide by area (ha) for yield (kg/ha)
-			prod <- if (yc %in% names(r1)) as.numeric(trimws(r1[[yc]])) else rep(NA_real_, nrow(r1))
-			has_row <- !is.na(crp) & (!is.na(area) | !is.na(prod))
-			if (!any(has_row)) next
-			yld <- ifelse(!is.na(prod) & !is.na(area) & area > 0, prod / area, NA_real_)
-			k <- k + 1L
-			blocks[[k]] <- data.frame(
-				hhid = hh[has_row],
-				crop = crp[has_row],
-				variety = vty[has_row],
-				field_size = area[has_row],
-				yield = yld[has_row],
-				season = unname(season_name[s]),
-				planting_date = unname(season_year[s])
-			)
-		}
+	# area and harvest (kg) per crop and season
+	r1$hhid <- hh
+	area_harvest <- function(i, season, year, code) {
+		v <- paste0("cy_", i, "_crpy_", code, c("_area", "_yield"))
+		other <- r1[[paste0("cy_", i, "_crpy_crop_other")]]
+		if (is.null(other)) other <- NA
+		data.frame(
+			hhid = r1$hhid,
+			crop = map_crop(r1[[paste0("cy_", i, "_crpy_crop")]], other),
+			variety = trimws(r1[[paste0("cy_", i, "_crpy_crop_variety")]]),
+			field_size = if (is.null(r1[[v[1]]])) NA_real_ else as.numeric(r1[[v[1]]]),
+			harvest = if (is.null(r1[[v[2]]])) NA_real_ else as.numeric(r1[[v[2]]]),
+			season = season,
+			planting_date = year
+		)
 	}
-	d_crop <- do.call(rbind, blocks)
-	d_crop$intercrop_type <- ifelse(grepl(";", d_crop$crop, fixed=TRUE), "mixed", NA_character_)
+	d_crop <- do.call(rbind, c(
+		lapply(1:11, \(i) area_harvest(i, "short rains", "2016", "sr_2016")),
+		lapply(1:11, \(i) area_harvest(i, "long rains", "2017", "lr_2017"))
+	))
+	d_crop <- d_crop[!is.na(d_crop$crop) & (!is.na(d_crop$field_size) | !is.na(d_crop$harvest)), ]
+	d_crop$field_size[d_crop$field_size > 40 | d_crop$field_size <= 0.0001] <- NA
+	d_crop$yield <- d_crop$harvest / d_crop$field_size
+	d_crop$harvest <- NULL
+
+	# several crops in one harvest
+	d_crop$intercrops <- ifelse(grepl(";", d_crop$crop), sub("^[^;]*;", "", d_crop$crop), NA)
+	d_crop$crop <- sub(";.*", "", d_crop$crop)
+	d_crop$intercropped <- ifelse(is.na(d_crop$intercrops), NA, TRUE)
+	d_crop$yield[!is.na(d_crop$intercrops)] <- NA
+
+	# yields (kg/ha) above these are not possible for the crop
+	ymax <- c(maize=15000, "common bean"=5000, sorghum=12000, potato=70000, khat=30000, banana=70000, groundnut=5500, cowpea=4500, cashew=4500, coffee=8000, soybean=6000, cassava=60000, wheat=10000, "pigeon pea"=4500, tobacco=5500, tea=25000, barley=9000, rice=12000, "finger millet"=6000, "pearl millet"=6000, "faba bean"=8000, chickpea=5000, sesame=2500, "bambara groundnut"=4500, "mung bean"=3500, pea=6000, lentil=4000, sunflower=5000, fenugreek=3500, flax=4000, oats=8000)
+	i <- which(d_crop$yield < 10 | d_crop$yield > ifelse(is.na(ymax[d_crop$crop]), 100000, ymax[d_crop$crop]))
+	d_crop$yield[i] <- NA
+
+	# not the name of a variety
+	d_crop$variety[tolower(d_crop$variety) %in% c("unknown", "1", "2", "3", "local", "improved", "hybrid", "mixed", "barley", "dry beans", "yes", "no", "none", "not known", "certified", "improved variety", "local variety", "not applicable")] <- NA
+
 	d_crop$yield_part <- "grain"
-	d_crop$yield_part[d_crop$crop %in% c("banana", "avocado", "mango", "orange", "apple", "papaya", "tomato", "pumpkin", "pineapple", "bell pepper")] <- "fruit"
-	d_crop$yield_part[d_crop$crop %in% c("groundnut", "cashew", "soybean", "common bean", "cowpea", "sesame", "coconut", "coffee", "bambara groundnut", "faba bean", "lentil", "sunflower", "mung bean", "pea", "flax", "rapeseed", "green bean", "pigeon pea", "chickpea", "fenugreek", "legume")] <- "seed"
+	d_crop$yield_part[d_crop$crop %in% c("banana", "avocado", "tomato", "pumpkin", "pineapple", "bell pepper", "coconut")] <- "fruit"
+	d_crop$yield_part[d_crop$crop %in% c("groundnut", "cashew", "soybean", "common bean", "cowpea", "sesame", "coffee", "bambara groundnut", "faba bean", "lentil", "sunflower", "mung bean", "pea", "flax", "pigeon pea", "chickpea", "fenugreek")] <- "seed"
+	d_crop$yield_part[d_crop$crop == "green bean"] <- "pod"
 	d_crop$yield_part[d_crop$crop %in% c("potato", "yam")] <- "tubers"
 	d_crop$yield_part[d_crop$crop %in% c("cassava", "sweetpotato", "beetroot", "carrot")] <- "roots"
-	d_crop$yield_part[d_crop$crop %in% c("onion", "leek", "garlic", "shallot")] <- "bulbs"
-	d_crop$yield_part[d_crop$crop %in% c("sugarcane")] <- "stems"
-	d_crop$yield_part[d_crop$crop %in% c("khat", "spinach", "chard", "cabbage", "tea", "tobacco")] <- "leaves"
-	d_crop$yield_part[d_crop$crop == "vegetable" | grepl(";", d_crop$crop, fixed=TRUE)] <- NA_character_
+	d_crop$yield_part[d_crop$crop %in% c("onion", "garlic", "shallot")] <- "bulbs"
+	d_crop$yield_part[d_crop$crop == "sugarcane"] <- "stems"
+	d_crop$yield_part[d_crop$crop %in% c("khat", "spinach", "chard", "cabbage", "tea", "tobacco", "rapeseed", "lettuce", "leek")] <- "leaves"
+	d_crop$yield_isfresh <- TRUE
+
+	# type of variety and source of seed, by household and crop
+	k <- gsub("cg_crp_crop_", "", grep("^cg_crp_crop_[0-9]", names(r1), value=TRUE))
+	seed <- lapply(k, \(i) {
+		other <- r1[[paste0("cg_crp_crop_other_", i)]]
+		data.frame(
+			hhid = r1$hhid,
+			crop = map_crop(r1[[paste0("cg_crp_crop_", i)]], if (is.null(other)) NA else other),
+			variety_type = r1[[paste0("cg_crp_type_", i)]],
+			seed_source = r1[[paste0("cg_crp_seedsource_", i)]]
+		)
+	})
+	seed <- do.call(rbind, seed)
+	seed$variety_type <- unname(c("local"="local", "improved (certified/ hybrid)"="improved")[tolower(seed$variety_type)])
+	seed$seed_source <- unname(c("own farm"="own", "private traders (e.g. agro-dealers)"="agro-dealer", "other farmers"="farmer", "cooperatives"="cooperative", "government"="government", "research institution"="research institution", "ngo"="NGO", "other"="other")[tolower(seed$seed_source)])
+	one_value <- \(x) if (length(unique(stats::na.omit(x))) == 1) unique(stats::na.omit(x)) else NA_character_
+	seed <- seed[!is.na(seed$crop), ]
+	seed <- stats::aggregate(seed[, c("variety_type", "seed_source")], seed[, c("hhid", "crop")], one_value)
+
+	# use of the harvest (kg)
+	uses <- c("_crph_qty_cons", "_crph_qty_sold", "_cprh_qty_saved4seeds", "_cprh_qty_fedlivestock", "_cprh_qty_postharvestlos")
+	use <- lapply(gsub("cph_|_crph_crop", "", grep("^cph_[0-9]+_crph_crop$", names(r1), value=TRUE)), \(i) {
+		other <- r1[[paste0("cph_", i, "_crph_crop_other")]]
+		q <- sapply(uses, \(u) {
+			x <- r1[[paste0("cph_", i, u)]]
+			if (is.null(x)) rep(NA_real_, nrow(r1)) else as.numeric(x)
+		})
+		data.frame(
+			hhid = r1$hhid,
+			crop = map_crop(r1[[paste0("cph_", i, "_crph_crop")]], if (is.null(other)) NA else other),
+			sold = ifelse(is.na(q[, 2]), 0, q[, 2]),
+			total = rowSums(q, na.rm=TRUE)
+		)
+	})
+	use <- do.call(rbind, use)
+	use <- stats::aggregate(cbind(sold, total) ~ hhid + crop, use, sum)
+	use$percentage_sold <- ifelse(use$total > 0, 100 * use$sold / use$total, NA)
+
+	# mean price of the different buyers
+	buyers <- c("stateagency", "inst", "pvt", "coop", "trd", "indv", "to_other")
+	price <- lapply(gsub("cs_|_crpm_crop", "", grep("^cs_[0-9]+_crpm_crop$", names(r1), value=TRUE)), \(i) {
+		other <- r1[[paste0("cs_", i, "_crpm_crop_other")]]
+		crop <- map_crop(r1[[paste0("cs_", i, "_crpm_crop")]], if (is.null(other)) NA else other)
+		do.call(rbind, lapply(buyers, \(b) {
+			q <- r1[[paste0("cs_", i, "_crpm_", b, "_qty")]]
+			p <- r1[[paste0("cs_", i, "_crpm_", b, "_avg_px")]]
+			if (is.null(q) || is.null(p)) return(NULL)
+			data.frame(hhid=r1$hhid, crop=crop, qty=as.numeric(q), price=as.numeric(p))
+		}))
+	})
+	price <- do.call(rbind, price)
+	price <- price[which(!is.na(price$crop) & price$qty > 0 & price$price > 0), ]
+	price$value <- price$qty * price$price
+	price <- stats::aggregate(cbind(qty, value) ~ hhid + crop, price, sum)
+	price$crop_price <- price$value / price$qty
+
+	d_crop <- merge(d_crop, seed, by=c("hhid", "crop"), all.x=TRUE)
+	d_crop <- merge(d_crop, use[, c("hhid", "crop", "percentage_sold")], by=c("hhid", "crop"), all.x=TRUE)
+	d_crop <- merge(d_crop, price[, c("hhid", "crop", "crop_price")], by=c("hhid", "crop"), all.x=TRUE)
 
 	# dlong: household livestock herd counts (ls_kept_blskcount_1..11)
 	ls_map <- c(
@@ -326,8 +394,9 @@ notes <- "
 		src3 = "GADM 4.1, adm3"
 	)
 
-	# Assemble final d (retain all 3818 households including livestock-only Kenya/Rwanda)
-	d <- merge(d_hh, d_crop, by="hhid", all.x=TRUE, sort=FALSE)
+	# only households with crops
+	d <- merge(d_hh, d_crop, by="hhid")
+	dlong <- dlong[dlong$hhid %in% d$hhid, ]
 	d <- merge(d, geo1, by=c("country", "adm1"), all.x=TRUE, sort=FALSE)
 	d <- merge(d, geo3, by=c("country", "adm3"), all.x=TRUE, sort=FALSE)
 	eth_i <- !is.na(d$lon3)

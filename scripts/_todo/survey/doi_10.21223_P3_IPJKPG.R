@@ -20,6 +20,7 @@ Rwanda Sweetpotato Super Foods Project Endline Survey  This endline survey was d
 
 issues <- "
 	Sweetpotato yield is estimated from the usual harvest per day, week or month and the number of harvest months; no total was asked.
+	These sweetpotato yields are uncertain: they agree poorly with the amounts sold (rank correlation 0.21; 17% of the sellers sold more than they harvested).
 	Sweetpotato of season B was partly still in the field, so that yields of that season may be incomplete.
 	About 400 harvests of maize, beans and other grains reported as unshelled have no yield, although they are as high as the shelled ones.
 	21 households with a baseline hhid say that they were not interviewed in 2011, and 101 with a new hhid say that they were.

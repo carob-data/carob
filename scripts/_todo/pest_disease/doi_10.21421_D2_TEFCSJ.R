@@ -2,8 +2,8 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# harvested_plant_density: harvested plant stand (plants/ha; NPH / 6 m2)
-# sound_mature_kernel: sound mature kernels (SMK; unit unstated, values typically %)
+# harvested_plant_density: plants harvested per ha
+# sound_mature_kernel: sound mature kernels, %
 
 carob_script <- function(path) {
 
@@ -14,20 +14,25 @@ Multilocation evaluation of elite breeding lines conducted at three locations vi
 "
 
 issues <- "
-	Fertilizer, irrigation, and exact planting/harvest dates unreported.
-	SPAD/CT \"150/250days\" labels exceed a groundnut season; stored as timing, not DAP.
-	Drought score (1-3) scale undefined in the description.
-	Description says 100-seed weight in cm; values (27-48) are grams (×10 for seed_weight).
+	The scales of the drought score (1-3) and the timing labels of canopy temperature and SPAD are not explained.
+	Canopy temperature and SPAD are labelled 150 and 250 days, which is longer than a groundnut season.
+	Fertilizer, irrigation and the planting and harvest dates are not reported.
+	The description file gives the 100-seed weight in cm; the values (27-48) are grams.
 "
 
 notes <- "
-	Missing: irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
-	Elite groundnut trial at Minjibir (Kano, Nigeria), 2016: 18 ICRISAT lines + SAMNUT 24/25, 3 reps × 4 blocks.
-	Sheets matched by Plot No. Harvested plot area exactly 6 m2 from DPWg/DPWkgha and DFWkg/DFWkgha.
-	ELS/LLS/Rust (1-9), SPAD, canopy_temperature, NDVI in long.  assigned.
-	Not processed: DPWkgha80, Pod adjusted, DFWkgha80, Fodder adjusted (stand-adjusted = DPWkgha×64/NPH).
-	Not processed: HPWg (undefined); NMP, NSP (undefined; NMP missing for rep 3).
-	Not processed: Sheet 2 SW (shelled seed g from 200 g pods; redundant with SH_Calc_pct).
+	Elite groundnut trial at ICRISAT Minjibir (Kano, Nigeria), 2016; the same 20 entries as at Buk (doi:10.21421/D2/NC420W), in 3 replications of 4 blocks.
+	The two sheets describe the same 60 plots, in the same order, with the same plot numbers and genotypes.
+	The harvested plot area is 6 m2 on every plot (DPWg / DPWkgha and DFWkg / DFWkgha).
+	DPWkgha (pod) and DFWkgha (fodder) are described as dry weights, but drying was by air; treated as fresh weight.
+	Early leaf spot, late leaf spot and rust severity (1-9), canopy temperature, SPAD and NDVI are in the long table.
+	NDVI1 and NDVI2 are taken to be the same two moments as canopy temperature and SPAD; that is not stated.
+	Coordinates are those of the Minjibir field in the companion trial doi:10.21421/D2/FLVTLT, which has the same bounding box in its metadata.
+	MISSING: yield_moisture, planting_date (year only), harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer.
+	NOT PROCESSED: DPWkgha80, Pod adjusted, DFWkgha80, Fodder adjusted, pod and fodder yields adjusted for the number of plants harvested.
+	NOT PROCESSED: DPWg and DFWkg (pod and fodder weight per plot; the yields are computed from them).
+	NOT PROCESSED: HPWg, NMP and NSP (not defined in the description file; NMP is missing for replication 3).
+	NOT PROCESSED: SW of the second sheet (seed weight from a 200 g pod sample, not defined in the description file).
 "
 
 	uri <- "doi:10.21421/D2/TEFCSJ"
@@ -38,24 +43,24 @@ notes <- "
 		data_organization = "ICRISAT",
 		publication = NA,
 		project = NA,
-		design = NA,
+		design = "3 replications in blocks",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;dmy_residue;disease_severity;drought_stress;emergence_days;flowering_days;seed_weight;shelling_percentage;SPAD;NDVI;canopy_temperature",
+		response_vars = "yield;fwy_residue;disease_severity;drought_stress;canopy_temperature;SPAD;NDVI;seed_weight;shelling_percentage;sound_mature_kernel;emergence_days;flowering_days",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 80
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 85
 	)
 
 	f <- ff[basename(ff) == "Data file of Elite groundnut trial in Minjibir 2016.xlsx"]
 	r1 <- carobiner::read.excel(f, sheet = "Elite groundnut trial-2016", na = "NA")
 	r2 <- carobiner::read.excel(f, sheet = "Groundnut trial-2016", na = "NA")
+	# the sheets have the same plots in the same order
+	stopifnot(all(r1[["Plot No"]] == r2[["Plot No"]]), all(trimws(r1$Genotypes) == trimws(r2$Genotypes)))
 
-	plot_id <- as.character(r1[["Plot No"]])
-	ib <- match(plot_id, as.character(r2[["Plot No"]]))
 	variety <- trimws(r1$Genotypes)
-	# Harvested plot area is 6 m2 (10 * DPWg / DPWkgha == 6 and 10000 * DFWkg / DFWkgha == 6)
+	# harvested plot area, exact on every plot
 	plot_area <- 6
 
 	d <- data.frame(
@@ -65,63 +70,66 @@ notes <- "
 		location = "Minjibir",
 		crop = "groundnut",
 		variety = variety,
-		variety_type = ifelse(grepl("^SAMNUT", variety), "check", NA_character_),
+		# the abstract: 18 elite lines and 2 check varieties
+		variety_type = ifelse(grepl("^SAMNUT", variety), "released variety", "breeding line"),
+		variety_traits = ifelse(grepl("^SAMNUT", variety), "check", NA_character_),
 		treatment = variety,
 		rep = as.integer(r1[["Replication number"]]),
 		block_id = as.character(r1$Block),
-		plot_id = plot_id,
+		plot_id = as.character(r1[["Plot No"]]),
 		plot_area = plot_area,
 		emergence_days = as.numeric(r1$DEM),
 		flowering_days = as.numeric(r1$DF50),
 		plant_density = as.numeric(r1$NPLE) * 10000 / plot_area,
 		harvested_plant_density = as.numeric(r1$NPH) * 10000 / plot_area,
 		yield = as.numeric(r1$DPWkgha),
-		dmy_residue = as.numeric(r1$DFWkgha),
-		# 100-seed weight in g (description mistakenly says cm), converted to 1000-seed weight
+		fwy_residue = as.numeric(r1$DFWkgha),
+		# 100-seed weight in g (the description file wrongly says cm)
 		seed_weight = as.numeric(r1[["SW_ M_g100sd"]]) * 10,
 		shelling_percentage = as.numeric(r1$SH_Calc_pct),
 		sound_mature_kernel = as.numeric(r1$SMK),
-		drought_stress = as.character(r2$DROUGHT[ib])
+		drought_stress = as.character(r2$DROUGHT),
+		yield_part = "pod",
+		yield_isfresh = TRUE,
+		stress = "disease;drought",
+		season = "wet",
+		planting_date = "2016",
+		trial_id = "Minjibir_2016",
+		record_id = as.integer(seq_len(nrow(r1))),
+		on_farm = FALSE,
+		is_survey = FALSE,
+		# center of the Google map linked in the description of doi:10.21421/D2/FLVTLT (same field)
+		longitude = 8.6264,
+		latitude = 12.1898,
+		geo_from_source = TRUE,
+		geo_uncertainty = 1000
 	)
-
-	d$yield_part <- "pod"
-	d$yield_moisture <- 0
-	d$yield_isfresh <- FALSE
-	d$stress <- "disease;drought"
-	d$planting_date <- "2016"
-	d$trial_id <- "Minjibir_2016"
-	d$on_farm <- FALSE
-	d$is_survey <- FALSE
-	# companion ICRISAT Minjibir point (Dataverse bbox not used in d)
-	d$longitude <- 8.6142
-	d$latitude <- 12.1936
-	d$geo_uncertainty <- 2000
-	d$geo_from_source <- FALSE
-	d$record_id <- as.integer(seq_len(nrow(d)))
 
 	n <- nrow(d)
 	dis <- data.frame(
 		record_id = rep(d$record_id, 3),
+		order = rep(1:3, each = n),
 		disease = rep(c("early leaf spot", "late leaf spot", "rust"), each = n),
-		disease_severity = as.character(c(r2$ELS[ib], r2$LLS[ib], r2$Rust[ib])),
+		disease_severity = as.character(c(r2$ELS, r2$LLS, r2$Rust)),
 		severity_scale = "1-9",
 		timing = NA_character_,
 		canopy_temperature = NA_real_,
 		SPAD = NA_real_,
 		NDVI = NA_real_
 	)
-	ph <- data.frame(
-		record_id = rep(d$record_id, 4),
+	phys <- data.frame(
+		record_id = rep(d$record_id, 2),
+		order = rep(4:5, each = n),
 		disease = NA_character_,
 		disease_severity = NA_character_,
 		severity_scale = NA_character_,
-		timing = rep(c("150days", "250days", "NDVI1", "NDVI2"), each = n),
-		canopy_temperature = as.numeric(c(r2$CT150DAY[ib], r2$CT250days[ib], rep(NA_real_, n), rep(NA_real_, n))),
-		SPAD = as.numeric(c(r2$SPAD150Days[ib], r2$SPAD250days[ib], rep(NA_real_, n), rep(NA_real_, n))),
-		NDVI = as.numeric(c(rep(NA_real_, n), rep(NA_real_, n), r1$NDVI1, r1$NDVI2))
+		# as labelled in the description file
+		timing = rep(c("150 days", "250 days"), each = n),
+		canopy_temperature = c(r2$CT150DAY, r2$CT250days),
+		SPAD = c(r2$SPAD150Days, r2$SPAD250days),
+		NDVI = c(r1$NDVI1, r1$NDVI2)
 	)
-	long <- rbind(dis, ph)
-	long$order <- as.integer(ave(seq_len(nrow(long)), long$record_id, FUN = seq_along))
+	long <- rbind(dis, phys)
 
 	carobiner::write_files(path, meta, d, long = long, issues = issues, notes = notes)
 }

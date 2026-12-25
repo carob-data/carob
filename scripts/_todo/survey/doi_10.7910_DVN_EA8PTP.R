@@ -2,9 +2,8 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# yield_loss_: reported crop loss, kg/ha
-# loss_reason_: reason for crop losses as reported (text)
-# village_type_: village irrigation type (irrigated, rainfed, partially irrigated; NVILTYP)
+# yield_loss: crop loss reported by the farmer (kg/ha)
+# loss_reason: reason for the crop loss, as reported
 
 carob_script <- function(path) {
 
@@ -14,26 +13,29 @@ Land use, livelihoods and rice variety diversity in irrigated and rainfed ecosys
 Conducted a nationwide survey to collect yield loss in 19 provinces across the major rice-producing provinces in the Philippines
 "
 
-issues <- "
-	No coordinates. Locations are villages (location) in municipalities (adm2) and provinces (adm1); see the list of 38 villages in the codebook. Georeference manually.
-	Year: \"Project Details.docx\" says 2003 wet and 2004 dry seasons; the Dataverse metadata of doi:10.7910/DVN/26291 gives 2002-2003. harvest_date set to 2003 (wet) and 2004 (dry): check.
-	kg per cavan is 0 for 24 wet season and 5 dry season rice records; yield NA there.
-	Reason codes (RSON1COD/RSON2COD) are not documented; only the text was used. \"LACK OF FERT\", \"LACK OF INPUTS\", \"POOR SEEDS\", \"LODGING\", \"SOIL PROBLEM\", \"BAD WEATHER\" etc. not mapped to stress.
-	\"count\" (used as field_id) is not unique (12 repeated values) and one record is an exact duplicate (write_files \"duplicate records detected\"); not removed, as it may be a second identical parcel.
-	Third-season crops (6 records, mostly mungbean) and non-rice crops not included.
-	Unmapped: Source of seeds.xls (several rows per farmer, not linked to season or parcel: seed type, source, kg/ha, price, quality), total land area.xls, member's information.xls (other members and incomes), land use summaries per farmer (owned, clt, wsRarea, ...).
-	Publication: Hossain & Cabrera 2007, paper at the CURE annual meeting, Vientiane (no DOI).
-	write_files: missing longitude/latitude/geo_from_source; unknown variables yield_loss_, loss_reason_, village_type_; duplicate records detected; NA detected: yield (kg per cavan 0).
+	issues <- "
+	The years are from the project details; the metadata of doi:10.7910/DVN/26291 (same survey) has 2002-2003.
+	The yield of household 47 is not known because there is no weight per cavan.
+	Some reasons for loss could not be matched with a stress (e.g. \"water\", \"SARS\", \"poor seeds\").
 "
 
-notes <- "
-	Nationwide survey of 769 rice farmers in 38 villages, 19 municipalities in 19 provinces (Hossain & Cabrera). \"Project Details.docx\" says it uses \"the same data set from the Survey on rice diversity and yield losses from pests\": Landholdings.xls is a cleaned and coded version of the LANDHOLDING sheet of doi:10.7910/DVN/26291 (same RECNO, same parcels, crop areas filled in, yields computed). The two datasets are therefore duplicates for the parcel x season data; a human should decide which one to keep (this one is cleaner).
-	Records are parcel x season (wet season 2003, dry season 2004, from \"Project Details.docx\") for parcels planted with rice (crop code 1). Fallow and non-rice parcel-seasons are not included.
-	yield = production (cavans) x kg per cavan (both reported by the farmer) / crop area; this equals wsyield/dsyield (t/ha) in the file. Moisture content not given.
-	yield_loss_ = reported crop loss (cavans) x kg per cavan / crop area.
-	Province, municipality and village names from the codebook (\"Land use, livelihoods and rice variety diversityCM.doc\"); municipality code equals province code, which was used for the one record without province.
-	Codes: ELEV 1 upland, 2 medium land, 3 lowland, 4 rolling (landscape_position); IRRCODE 1 NIA, 2 pump, 3 communal/CIS, 4 rainfed; variety type 1 hybrid, 2 modern (MV), 3 traditional (TV), 4 unknown; TENCODE 1 owned, 2 CLT holder, 3 sharecropped in, 4 fixed rent, 5 mortgaged in.
-	Reasons for crop loss (free text) mapped to stress with simple keyword rules (e.g. insufficient water, drought -> drought; stemborer, black bug, rice bug, snails, GLH, BPH, army worm -> pests; rats -> rodents; tungro, BLB, blast, neck rot -> disease; typhoon, wind -> wind; flooded, submergence -> flood); raw text in loss_reason_.
+	notes <- "
+	The same survey as doi:10.7910/DVN/26291, but with the errors in the crop areas of that dataset corrected.
+	One record per parcel and season, for parcels with rice.
+	Yield is the harvest in cavans times the weight of a cavan reported by the farmer.
+	A missing cavan weight is replaced by the mean weight for the same household.
+	A harvest of 0 with a reported loss is a yield of 0. Three harvests of 0 without a loss are NA.
+	Crop areas larger than the parcel are replaced by the parcel area; most are 1 ha for all parcels in two villages.
+	Two yields above 14 t/ha are NA (household 41, dry; household 27, wet, 0.04 ha).
+	The names of villages 17 and 18 are switched in the codebook, as the names in doi:10.7910/DVN/26291 show.
+	Household 688 is in Nabag-o, as in doi:10.7910/DVN/26291, and not in Katidtuan.
+	Seed source, rate and price are by household for hybrid and other seed, and not by season or parcel.
+	Seed rate and price are NA if the household had more than one source for that type of seed.
+	Coordinates are centroids of the villages. Uncertainty is the distance to the farthest point of the village.
+	NOT PROCESSED
+	Crops other than rice (35 records), because it is not known if amounts are in kg, cavans or pesos.
+	Other household members, and income by source.
+	Seed quality.
 "
 
 	uri <- "doi:10.7910/DVN/EA8PTP"
@@ -46,103 +48,181 @@ notes <- "
 		project = NA,
 		design = "multi-stage random sample of municipalities, two villages per municipality",
 		data_type = "survey",
-		treatment_vars = NA,
-		response_vars = "yield",
+		treatment_vars = "none",
+		response_vars = "none",
+		related_to = "overlaps:doi_10.7910_DVN_26291",
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
-		carob_LLM = "Codex GPT-6",
-		carob_completion = 70
+		carob_LLM = "Codex GPT-6;Claude Opus 5.6",
+		carob_completion = 85
 	)
 
-	f <- ff[basename(ff) == "Landholdings.xls"]
-	fHh <- ff[basename(ff) == "member's information.xls"]
-	r <- carobiner::read.excel(f, na=".")
-	rHh <- carobiner::read.excel(fHh, col_types="text", na=c("", "."))
+	na <- c("", ".", "NA", "-99")
+	r1 <- carobiner::read.excel(ff[basename(ff) == "Landholdings.xls"], col_types="text", na=na)
+	r2 <- carobiner::read.excel(ff[basename(ff) == "member's information.xls"], col_types="text", na=na)
+	r3 <- carobiner::read.excel(ff[basename(ff) == "Source of seeds.xls"], col_types="text", na=na)
+	r4 <- carobiner::read.excel(ff[basename(ff) == "total land area.xls"], col_types="text", na=na)
 
-	prov <- c("Ilocos Norte", "Pangasinan", "Isabela", "Nueva Vizcaya", "Nueva Ecija", "Bulacan", "Camarines Sur", "Albay", "Oriental Mindoro", "Palawan", "Capiz", "Iloilo", "Antique", "Bohol", "Leyte", "Zamboanga del Sur", "Bukidnon", "North Cotabato", "Davao del Sur")
-	mun <- c("Banna", "Infanta", "Cauayan", "Solano", "Zaragoza", "San Ildefonso", "Nabua", "Camalig", "Naujan", "Brooke's Point", "Dumarao", "Balasan", "Sibalom", "San Miguel", "Palo", "Mahayag", "Valencia", "Kabacan", "Bansalan")
-	vil <- c("Bugasi", "Tabtabagan", "Nayom", "Bamban", "Alinam", "San Francisco", "Wacal", "Roxas", "Valeriana", "Sto Rosario (Old)", "Telepatio", "Umpucan", "Paloyon", "Sta Lucia", "Libod", "Tumpa", "Pinagsabangan 1", "Sampaguita", "Maasin", "Salogon", "Bayog", "Salcedo", "Mahmut North", "Tinguian", "Pis-anan", "Egaña", "Mahayag", "San Vicente", "Castilla", "Teraza", "San Isidro", "Kabuhi", "Batangan", "Nabag-o", "Katidtuan", "Magatos", "Dolo", "New Clarin")
+	r1$parcel <- stats::ave(as.integer(r1$recno), r1$recno, FUN=seq_along)
+	r1$vil[r1$recno == "688"] <- "34"
 
-	irr <- c("canal", "unknown", "canal", "none")
-	irlift <- c("gravity", "motorized pump", "gravity", NA)
-	vtype <- c("1"="hybrid", "2"="modern", "3"="traditional")
+	## one record per parcel and season
+	v <- c("cparea", "crop", "wsvar", "wsvartyp", "prod", "loss", "kgcav", "reason")
+	wet <- r1[c("cparea1", "crop1", "wsvar", "wsvartyp", "prod1", "loss1", "kgcav1", "reason1")]
+	dry <- r1[c("cparea2", "crop2", "dsvar", "dsvartyp", "prod2", "loss2", "kgcav2", "reason2")]
+	names(wet) <- names(dry) <- v
+	s <- rbind(
+		data.frame(r1[c("recno", "parcel", "vil", "parea", "elev", "tencode", "irrcode", "sorsirr")], season="wet", harvest_date="2003", wet),
+		data.frame(r1[c("recno", "parcel", "vil", "parea", "elev", "tencode", "irrcode", "sorsirr")], season="dry", harvest_date="2004", dry)
+	)
+	s <- s[s$crop %in% "RICE", ]
 
-	ssn <- function(seas, area, code, var, vtyp, prod, loss, kgcav, reason) {
-		kg <- as.numeric(r[[kgcav]])
-		kg[kg == 0] <- NA
-		a <- as.numeric(r[[area]])
-		data.frame(
-			hhid = as.character(r$recno),
-			field_id = as.character(r$count),
-			adm1 = prov[as.integer(r$mun)],
-			adm2 = mun[as.integer(r$mun)],
-			location = vil[as.integer(r$vil)],
-			field_size = as.numeric(r$parea),
-			landscape_position = c("upland", "medium land", "lowland", "rolling")[as.integer(r$elev)],
-			land_tenure = c("owned", "CLT holder", "sharecropped in", "fixed rent", "mortgaged in")[as.integer(r$tencode)],
-			irrigated = ifelse(is.na(r$irrcode), NA, as.integer(r$irrcode) %in% 1:3),
-			irrigation_source = irr[as.integer(r$irrcode)],
-			irrigation_lifting = irlift[as.integer(r$irrcode)],
-			village_type_ = c("irrigated", "rainfed", "partially irrigated")[as.integer(r$nviltyp)],
-			season = seas,
-			harvest_date = ifelse(seas == "wet", "2003", "2004"),
-			crop_code = r[[code]],
-			variety = r[[var]],
-			variety_type = unname(vtype[as.character(r[[vtyp]])]),
-			yield = as.numeric(r[[prod]]) * kg / a,
-			yield_loss_ = as.numeric(r[[loss]]) * kg / a,
-			loss_reason_ = r[[reason]]
-		)
+	irrigation <- tolower(s$sorsirr)
+	d <- data.frame(
+		hhid = s$recno,
+		field_id = as.character(s$parcel),
+		vil = as.integer(s$vil),
+		season = s$season,
+		harvest_date = s$harvest_date,
+		field_size = as.numeric(s$parea),
+		cropland_used = as.numeric(s$cparea),
+		landscape_position = c("upland", "medium land", "lowland", "rolling")[as.integer(s$elev)],
+		land_tenure = c("owned", "certificate of land transfer", "share tenant", "leasehold", "mortgaged in")[as.integer(s$tencode)],
+		irrigated = s$irrcode != "4",
+		irrigation_source = c("canal", "unknown", "canal", "none")[as.integer(s$irrcode)],
+		irrigation_lifting = c("gravity", "motorized pump", "gravity", NA)[as.integer(s$irrcode)],
+		name = toupper(gsub(" +", " ", s$wsvar)),
+		variety_type = c("hybrid", "modern", "traditional")[as.integer(s$wsvartyp)],
+		production = as.numeric(s$prod),
+		loss = as.numeric(s$loss),
+		kg_cavan = as.numeric(s$kgcav),
+		loss_reason = tolower(gsub(" +", " ", s$reason))
+	)
+	sources <- c("deep ?well|tube ?well|stw"="groundwater", "creek"="stream", "river|ilog"="river", 
+		"spring"="spring", "\\bdam\\b"="dam", "sfr|swip|small farm reservoir"="small reservoir")
+	for (p in names(sources)) {
+		d$irrigation_source[d$irrigated & grepl(p, irrigation)] <- sources[p]
 	}
-	d <- rbind(
-		ssn("wet", "cparea1", "cp1code", "wsvar", "wsvartyp", "prod1", "loss1", "kgcav1", "reason1"),
-		ssn("dry", "cparea2", "cp2code", "dsvar", "dsvartyp", "prod2", "loss2", "kgcav2", "reason2")
-	)
-	d <- d[d$crop_code %in% "1", ]
-	d$crop_code <- NULL
-	d$loss_reason_[d$loss_reason_ %in% c("NA", "0")] <- NA
 
-	rs <- toupper(d$loss_reason_)
-	st <- cbind(
-		ifelse(grepl("INSUFF|DROUGHT|LACK OF WATER|WATER SHORTAGE|NO WATER", rs), "drought", NA),
-		ifelse(grepl("STEM ?BORER|BLA?CK +BUG|RICE BUG|SNAIL|ARMY|GLH|BPH|HOPPER|HARABAS|WORM|INSECT", rs), "pests", NA),
-		ifelse(grepl("\\bRATS?\\b", rs), "rodents", NA),
-		ifelse(grepl("TUNGRO|BLB|BLAST|NECK ROT|FUNGUS|SHEATH", rs), "disease", NA),
-		ifelse(grepl("TYPHOON|WIND", rs), "wind", NA),
-		ifelse(grepl("FLOOD|SUBMERG", rs), "flood", NA),
-		ifelse(grepl("WEED", rs), "weeds", NA),
-		ifelse(grepl("COLD", rs), "cold", NA),
-		ifelse(grepl("HEAT", rs), "heat", NA)
-	)
-	d$stress <- apply(st, 1, function(x) if (all(is.na(x))) NA else paste(x[!is.na(x)], collapse="; "))
+	## yield
+	d$kg_cavan[d$kg_cavan == 0] <- NA
+	d$kg_cavan <- ifelse(is.na(d$kg_cavan), stats::ave(d$kg_cavan, d$hhid, FUN=\(i) mean(i, na.rm=TRUE)), d$kg_cavan)
+	d$kg_cavan[is.nan(d$kg_cavan)] <- NA
+	d$cropland_used <- pmin(d$cropland_used, d$field_size)
+	d$production[d$production == 0 & d$loss == 0] <- NA
+	d$yield <- d$production * d$kg_cavan / d$cropland_used
+	d$yield[d$yield > 14000] <- NA
+	d$yield_loss <- d$loss * d$kg_cavan / d$cropland_used
+	
+	## reasons for loss
+	x <- d$loss_reason
+	x[x %in% c("0", "na", "missing", "no reason", "no problem", "normal", "still normal", "good weather", "no much problem")] <- NA
+	d$loss_reason <- x
+	x[grepl("no effect", x)] <- NA
+	match_all <- function(terms) {
+		m <- sapply(names(terms), \(p) ifelse(grepl(p, x), terms[p], NA))
+		m <- apply(m, 1, \(i) paste(unique(stats::na.omit(i)), collapse=";"))
+		ifelse(m == "", NA, m)
+	}
+	d$pest_species <- match_all(c("stem ?bo|semborer|stenborer|\\bsb\\b"="stem borer", "b[al]+c?a?k +bug"="rice black bug",
+		"ri?ce? ?bug|riebug|atangya|dangaw"="rice bug", "snail"="golden apple snail", "army ?worm|harabas"="armyworm",
+		"glh"="green leafhopper", "bph|ulmog"="brown planthopper", "leaf fl?ol?der"="rice leaffolder", "cricket"="cricket",
+		"\\brat[sd]?\\b|rodent"="rodents", "bird"="birds"))
+	d$disease <- match_all(c("tungro"="rice tungro", "blb|leaf blight"="bacterial leaf blight", "blast"="blast", 
+		"neck ?rot"="neck blast", "sheath blight"="sheath blight", "brown spot"="brown spot"))
+	stress <- match_all(c(
+		"in[sd]u[fis]+ ?(wa|wt|ir)|isuff wa|drought|lack of water|no water|no rain|(fert|inputs) (and|&) water|delayed supply of water"="drought",
+		"flood|submerg|subm"="flood", "too ?much (water|rain|heavy)|heavy|\\brain|waterlog"="excess water", 
+		"typhoon|wind"="wind", "cold"="cold", "heat"="heat", "weather"="weather-related", "weed"="weeds", 
+		"\\brat[sd]?\\b|rodent"="rodents", "bird"="birds", "chi[c]?ken"="farm animals", "shading"="shadow",
+		"insect|pest|hopper|alibangbang|waya|sapa?t2|nguso|tagustos|hanep|corn borer|beetle"="pests",
+		"fungus|leaf spot|yellow spot|disease"="disease", "zinc d"="zinc deficiency",
+		"lack (of |f )?(fert|input)|insuff (water and )?(fert|input)|water/no fert|infertile|poor soil"="nutrient deficiency",
+		"acid"="soil acidity", "saline"="soil salinity", "iron tox"="soil toxicity"))
+	stress <- cbind(stress, ifelse(is.na(gsub("rodents|birds|;", "", d$pest_species)) | gsub("rodents|birds|;", "", d$pest_species) == "", NA, "pests"),
+		ifelse(is.na(d$disease), NA, "disease"))
+	stress <- apply(stress, 1, \(i) paste(unique(unlist(strsplit(stats::na.omit(i), ";"))), collapse=";"))
+	d$stress <- ifelse(stress == "", NA, stress)
 
+	## standardized variety names
+	x <- gsub("^NSIC ?(RC)?|^PSBRC", "RC", d$name)
+	rc <- grepl("^RC ?[0-9]+", x) & grepl("^(PSB|NSIC)", d$name)
+	number <- as.integer(gsub("^RC ?([0-9]+).*", "\\1", x[rc]))
+	hybrid <- ifelse(grepl("^RC ?[0-9]+H", x[rc]), "H", "")
+	d$variety <- d$name
+	d$variety[rc] <- paste0(ifelse(number <= 102, "PSB Rc", "NSIC Rc"), number, hybrid)
+	d$variety <- gsub("^RC ?", "Rc", d$variety)
+	d$variety <- gsub("^(RED|SEL|MASIPAG|MATATAG|MAGILAS|SUPER) ?([0-9]+)$", "\\1 \\2", d$variety)
+	i <- grepl("^[A-Z][A-Z][A-Z]", d$variety) & !rc
+	d$variety[i] <- gsub("\\b([A-Z])([A-Z]*)", "\\1\\L\\2", d$variety[i], perl=TRUE)
+	varieties <- c("PSBRC28/82"="PSB Rc28;PSB Rc82", "DINORADO/RC 18"="Dinorado;PSB Rc18", "DINURADO"="Dinorado", "UPLRI7"="UPL Ri7", 
+		"SL8"="SL-8H", "CARGILL-CXRH105"="CXRH105", "IR55 - RC55"="IR55", "RINANTE"="Renante", "BINLADEN"="Bin Laden", "C64/RC4"="C4", 
+		"SKK"="SKK", "GIFFS20"="GIFFS20", "HYBRID"=NA, "MIX VARIETY"=NA, "GLUTINOUS"="Malagkit", "DUSTIVE"="Dustive")
+	i <- d$name %in% names(varieties)
+	d$variety[i] <- unname(varieties[d$name[i]])
+	other <- c("MESTIZO2"="Mestizo 2", "MESTIZO 3"="Mestizo 3", "MESTIZO$"="Mestizo", "BURDAGOL"="Burdagol", "MAYAPA"="Mayapa", "ANGELICA"="Angelica")
+	for (p in names(other)) {
+		d$variety_alt[grepl(p, d$name)] <- other[p]
+	}
+
+	## seed
+	ds <- data.frame(
+		hhid = r3$recno,
+		hybrid = r3$seedtyp == "1",
+		seed_source = c("dealer", "government", "research institute", NA, "seed grower", "cooperative", "other farmer", "own", "other")[as.integer(r3$source)],
+		seed_rate = as.numeric(r3$kgha),
+		seed_price = as.numeric(r3$prikg)
+	)
+	ds <- unique(ds[!is.na(ds$hybrid), ])
+	ds <- stats::aggregate(ds[c("seed_source", "seed_rate", "seed_price")], ds[c("hhid", "hybrid")], 
+		\(i) if (length(i) == 1) i else if (is.character(i)) paste(sort(unique(i)), collapse=";") else NA)
+	d$hybrid <- d$variety_type %in% "hybrid"
+	d <- merge(d, ds, by=c("hhid", "hybrid"), all.x=TRUE)
+
+	## household
+	i <- r2$relhead == "1"
+	dh <- data.frame(
+		hhid = r2$recno[i],
+		is_head = TRUE,
+		sex = c("male", "female")[as.integer(r2$sex[i])],
+		age = as.numeric(r2$age[i]),
+		education_years = as.numeric(r2$educ[i]),
+		hh_size = as.integer(r2$hhsize[i])
+	)
+	d <- merge(d, dh, by="hhid", all.x=TRUE)
+	dl <- data.frame(
+		hhid = r4$recno,
+		cropland = as.numeric(r4$tcarea),
+		cropland_owned = as.numeric(r4$owned),
+		cropland_rentedin = as.numeric(r4$leasin),
+		cropland_rentedout = as.numeric(r4$rentout)
+	)
+	dl[is.na(dl)] <- 0
+	d <- merge(d, dl, by="hhid", all.x=TRUE)
+
+	## centroids of the villages
+	places <- data.frame(
+		adm1 = rep(c("Ilocos Norte", "Pangasinan", "Isabela", "Nueva Vizcaya", "Nueva Ecija", "Bulacan", "Camarines Sur", "Albay", "Oriental Mindoro", "Palawan", "Capiz", "Iloilo", "Antique", "Bohol", "Leyte", "Zamboanga del Sur", "Bukidnon", "North Cotabato", "Davao del Sur"), each=2),
+		adm2 = rep(c("Banna", "Infanta", "Cauayan", "Solano", "Zaragoza", "San Ildefonso", "Nabua", "Camalig", "Naujan", "Brooke's Point", "Dumarao", "Balasan", "Sibalom", "San Miguel", "Palo", "Mahayag", "Valencia", "Kabacan", "Bansalan"), each=2),
+		location = c("Bugasi", "Tabtabagan", "Nayom", "Bamban", "Alinam", "San Francisco", "Wacal", "Roxas", "Valeriana", "Santo Rosario Old", "Telapatio", "Umpucan", "Paloyon", "Santa Lucia", "Libod", "Tumpa", "Sampaguita", "Pinagsabangan", "Maasin", "Salogon", "Bayog", "Salcedo", "Mamhut Norte", "Tingui-an", "Pis-anan", "Egaña", "Mahayag", "San Vicente", "Castilla", "Teraza", "San Isidro", "Kabuhi", "Batangan", "Nabag-o", "Katidtuan", "Magatos", "Dolo", "New Clarin"),
+		longitude = c(120.6898, 120.6745, 119.8986, 119.9694, 121.7483, 121.7902, 121.1469, 121.1978, 120.7662, 120.773, 120.9191, 121.027, 123.3764, 123.3767, 123.6332, 123.643, 121.2139, 121.2652, 117.9132, 117.703, 122.6648, 122.6575, 123.104, 123.0992, 122.0679, 122.0048, 124.3179, 124.3506, 124.9295, 124.9472, 123.4567, 123.4233, 125.1176, 125.1581, 124.8608, 124.7997, 125.1849, 125.1987),
+		latitude = c(17.9881, 17.9921, 15.8174, 15.846, 16.8658, 16.9001, 16.5345, 16.5264, 15.4027, 15.436, 15.056, 15.0659, 13.3829, 13.4193, 13.1811, 13.2128, 13.2874, 13.254, 8.9171, 8.7532, 11.2724, 11.2555, 11.4847, 11.4478, 10.7684, 10.7458, 9.9334, 9.9815, 11.1368, 11.1406, 8.1117, 8.0867, 7.9022, 7.9585, 7.0969, 7.0863, 6.8005, 6.751),
+		geo_uncertainty = c(2284, 1498, 1401, 4878, 1375, 2665, 1610, 1761, 1142, 1641, 1365, 1898, 1464, 1562, 1497, 2148, 2869, 2041, 7229, 4055, 867, 2171, 1840, 1558, 1949, 1385, 1963, 1275, 1788, 1415, 2234, 174, 3434, 2846, 2663, 1792, 2247, 2280)
+	)
+	d <- cbind(d, places[d$vil, ])
 	d$country <- "Philippines"
-	geo <- data.frame(
-		adm1 = prov,
-		latitude = c(18.17, 15.90, 16.98, 16.33, 15.58, 14.95, 13.62, 13.17, 13.00, 9.83, 11.39, 11.00, 11.17, 9.85, 10.86, 7.84, 8.05, 7.20, 6.77),
-		longitude = c(120.71, 120.28, 121.81, 121.17, 120.97, 121.05, 123.33, 123.62, 121.30, 118.74, 122.63, 122.54, 122.07, 124.14, 124.89, 123.30, 125.09, 124.85, 125.33)
-	)
-	d <- merge(d, geo, by="adm1", all.x=TRUE)
 	d$geo_from_source <- FALSE
+	d$geo_source <- "https://github.com/faeldon/philippines-json-maps"
+
 	d$crop <- "rice"
 	d$yield_part <- "grain"
-	d$trial_id <- paste(d$hhid, d$season, d$field_id, sep="_")
+	d$yield_isfresh <- TRUE
+	d$currency <- "PHP"
+	d$trial_id <- paste(d$hhid, d$season, sep="_")
+	d$record_id <- as.integer(1:nrow(d))
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d <- unique(d)
+	d[c("vil", "name", "production", "loss", "kg_cavan", "hybrid", "cropland_used")] <- NULL
 
-	# The roster uses relationship code 1 for the household head.
-	rHead <- rHh[rHh$relhead %in% "1", ]
-	dHh <- unique(data.frame(
-		hhid = trimws(rHead$recno),
-		age = as.numeric(rHead$age),
-		sex = unname(c("1"="male", "2"="female")[trimws(rHead$sex)]),
-		education_years = as.numeric(rHead$educ),
-		hh_size = as.numeric(rHead$hhsize)
-	))
-	dHh <- dHh[!is.na(dHh$hhid), ]
-	repeated <- duplicated(dHh$hhid) | duplicated(dHh$hhid, fromLast=TRUE)
-	d <- merge(d, dHh[!repeated, ], by="hhid", all.x=TRUE, sort=FALSE)
-
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

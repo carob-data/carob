@@ -2,7 +2,7 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# aflatoxin: aflatoxin concentration in groundnut pods/kernels, ppb
+# aflatoxin: aflatoxin concentration in groundnut kernels, ppb
 
 carob_script <- function(path) {
 
@@ -13,19 +13,20 @@ Advanced Groundnut Breeding Lines Niger Aflatoxin
 "
 
 issues <- "
-	Site name and coordinates are not stated explicitly in the file or Dataverse metadata; \"SA\" in AFVT-SA.xls was inferred as ICRISAT Sahelian Center (Sadoré, Niger) where Farid Waliyar conducted groundnut aflatoxin trials — needs human confirmation.
-	Trial year is not stated in the metadata; companion file G2008.dta suggests 2008, so planting_date was left omitted pending verification.
-	Moisture basis for pod yield and haulm yield (y_residue) is not stated.
+	The site is read from the file name AFVT-SA as Sadore, ICRISAT's only station in Niger; confirm this.
+	The year of the trial is not stated anywhere. The companion file G2008.dta suggests 2008, but a file name is not evidence, so planting_date is not set.
+	Air-dried or oven-dried is not stated for the pod and haulm yields, so yield_isfresh is not set.
+	It is not stated whether the plants were inoculated with Aspergillus flavus or whether the contamination was natural.
+	The susceptible check JL 24 has 2250, 957 and 234 ppb against 1.7-33 ppb; kept as reported.
+	The design is not described. The plot numbers (101-117, 201-217, 301-317) and the three repetitions suggest randomized complete blocks, but that is not stated, nor is the plot size.
 "
 
 notes <- "
-	Missing: planting_date, harvest_date, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
-	Advanced groundnut breeding lines (15 ICGV lines plus resistant check 55-437 and susceptible check JL 24; 17 entries x 3 reps) evaluated in Niger for aflatoxin contamination.
-	Sheet1 of AFVT-SA.xls contains the full 51-row table; Sheets 2-5 are empty, and G2008.dta is an identical copy of Sheet1.
-	Pod yield and haulm yield (t/ha) were converted to kg/ha and mapped to yield (yield_part = \"pod\") and y_residue.
-	Not processed: AFVT-SA.xls, Entrées!: entry number (1-17), redundant with genotype.
-	Not processed: AFVT-SA.xls, Sheets 2-5: empty.
-	Not processed: G2008.dta: exact duplicate of AFVT-SA.xls Sheet1.
+	Advanced groundnut breeding lines (15 ICGV lines, the resistant check 55-437 and the susceptible check JL 24; 17 entries in 3 repetitions, 51 plots) evaluated in Niger for aflatoxin contamination of the kernels.
+	The column names are in French: \"Rendement gousses\" is pod yield and \"Rendement fanes\" is haulm yield; both were given in t/ha and converted to kg/ha.
+	NOT PROCESSED, AFVT-SA.xls Sheet1: \"Entrées!\", the entry number 1-17, which is another name for the genotype.
+	NOT PROCESSED, AFVT-SA.xls Sheet2 to Sheet5: empty.
+	NOT PROCESSED, G2008.dta: all seven columns are identical to Sheet1 of AFVT-SA.xls, so it adds nothing.
 "
 
 	uri <- "doi:10.21421/D2/DBWPC4"
@@ -42,7 +43,7 @@ notes <- "
 		response_vars = "aflatoxin;yield;y_residue",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 85
 	)
 
@@ -50,32 +51,31 @@ notes <- "
 	r <- carobiner::read.excel(f, sheet = "Sheet1")
 	nm <- names(r)
 
-	variety <- trimws(r[[grep("notype", nm)]])
-
 	d <- data.frame(
 		country = "Niger",
 		adm1 = "Tillabéri",
 		location = "Sadoré",
-		crop = "groundnut",
-		variety = variety,
-		treatment = variety,
-		rep = as.integer(r[[grep("epetition", nm)]]),
+		trial_id = "1",
 		plot_id = as.character(r[[grep("^Plot", nm)]]),
+		rep = as.integer(r[[grep("epetition", nm)]]),
+		crop = "groundnut",
+		variety = trimws(r[[grep("notype", nm)]]),
+		pathogen = "Aspergillus flavus",
 		aflatoxin = as.numeric(r[[grep("ppb", nm)]]),
 		yield = as.numeric(r[[grep("gousses", nm)]]) * 1000,
-		y_residue = as.numeric(r[[grep("fanes", nm)]]) * 1000,
 		yield_part = "pod",
-		stress = "disease",
-		trial_id = "1",
+		y_residue = as.numeric(r[[grep("fanes", nm)]]) * 1000,
 		on_farm = FALSE,
 		is_survey = FALSE,
-		# ICRISAT Sahelian Center, Sadoré (inferred from filename AFVT-SA)
-		longitude = 2.283,
-		latitude = 13.25,
+		# ICRISAT Sahelian Center, Sadoré-Say; the site itself is inferred from the file name
+		# https://www.cgiar.org/locations/niger-icrisat-sahelian-center-sadore-say
+		latitude = 13.2333,
+		longitude = 2.2833,
 		geo_from_source = FALSE,
 		geo_uncertainty = 2000,
-		geo_source = "ICRISAT Sahelian Center, Sadoré (inferred from AFVT-SA)"
+		geo_source = "CGIAR research locations"
 	)
+	d$treatment <- d$variety
 
 	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

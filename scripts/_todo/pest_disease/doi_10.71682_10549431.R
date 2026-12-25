@@ -2,27 +2,37 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# sowing: sowing cycle at a given location and year ("1st" or "2nd").
+# sowing: sowing within a location and cropping cycle ("1st" or "2nd")
 
 carob_script <- function(path) {
 
 "
 Wheat Blast Data for four CIMMYT wheat nurseries during the 2025 cropping cycle
 
-Wheat head blast index (%) data for four CIMMYT nurseries (16HLBSN, 16HZAN, 42SAWSN, and 57IBWSN). Field trials took place in Okinawa (Bolivia) and Jashore (Bangladesh) during the 2025 cycles. Two sowings were made in Jashore while only one was made in Okinawa.
+Wheat head blast index (%) data for four CIMMYT nurseries (16HLBSN, 16HZAN, 42SAWSN, and 57IBWSN) is presented. Field trials took place in Okinawa (Bolivia) and Jashore (Bangladesh) during the 2025 cycles. Two sowings were made in Jashore while only one was made in Okinawa.
 "
 
 issues <- "
-	Coordinates not in the data; Jashore and Okinawa Uno georeferenced from site names.
-	In 16HLBSN_WB.csv, entries 51-52 have parentage = \"LOCAL CHECK\" and blank germplasm name; retained with variety = \"LOCAL CHECK\".
+	The single Okinawa sowing is labelled \"2nd sowing\" in all four files; there is no 1st sowing.
+	planting_date is the cycle year; at Jashore the cycle starts the December before.
+	No coordinates in the data; Jashore is from the memory of an AI model.
 "
 
 notes <- "
-	Missing: yield, yield_moisture, irrigated, K_fertilizer, N_fertilizer, P_fertilizer, harvest_date.
-	Wheat head blast index (%) for four CIMMYT nurseries (16HLBSN, 16HZAN, 42SAWSN, 57IBWSN) at Jashore (Bangladesh, two sowings) and Okinawa (Bolivia, one sowing), 2025 cycle.
-	Head blast index (0-100%, incidence x severity / 100) stored as disease_severity with disease = \"blast severity\" and severity_scale = \"0-100%\".
-	Nursery codes in trial_name, germplasm code in variety_code, germplasm name in variety, parentage in variety_pedigree.
-	Not processed: Data Dictionary_Template_XHe.xlsx: empty dictionary template.
+	Missing: yield, yield_part, yield_moisture, harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer.
+	Wheat head blast index = incidence x severity of 10 tagged spikes, 21 days after inoculation.
+	The index (0-100%) is stored in disease_severity with severity_scale = \"0-100%\"; 0 is a score, not missing.
+	One record per entry and trial; each nursery x location x cycle x sowing is a trial_id.
+	Germplasm name (selection history) is variety, parentage is variety_pedigree.
+	Germplasm code WGE000009277358 is GID 9277358; variety_code is the GID, as in doi:10.71682/10549333.
+	Entries with parentage \"LOCAL CHECK\" get variety_traits = \"local check\" and no pedigree.
+	The local checks all share GID 304660, so they cannot be told apart between locations.
+	Entries without a blast score in a trial are dropped; they have no other data.
+	Index values are rounded to two decimals (the raw values are unrounded incidence x severity ratios).
+	Elevations are from He et al. 2020 (doi:10.1007/s00122-020-03624-x), which uses the same sites.
+	Okinawa Uno is georeferenced from Wikipedia; Jashore from the memory of an AI model.
+	NOT PROCESSED
+	Data Dictionary_Template_XHe.xlsx: describes the columns; it has no additional measurements.
 "
 
 	uri <- "doi:10.71682/10549431"
@@ -35,11 +45,11 @@ notes <- "
 		project = NA,
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "variety",
+		treatment_vars = "variety_code",
 		response_vars = "disease_severity",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5",
 		carob_completion = 95
 	)
 
@@ -48,66 +58,43 @@ notes <- "
 	f3 <- ff[basename(ff) == "42SAWSN_WB.csv"]
 	f4 <- ff[basename(ff) == "57IBWSN_WB.csv"]
 
-	r1 <- utils::read.csv(f1, check.names=FALSE, na.strings=c("", "NA", "."))
-	r2 <- utils::read.csv(f2, check.names=FALSE, na.strings=c("", "NA", "."))
-	r3 <- utils::read.csv(f3, check.names=FALSE, na.strings=c("", "NA", "."))
-	r4 <- utils::read.csv(f4, check.names=FALSE, na.strings=c("", "NA", "."))
+	# the files start with a UTF-8 byte order mark, so the first column name needs fileEncoding
+	r1 <- utils::read.csv(f1, fileEncoding="UTF-8-BOM", na.strings=c("", "NA", "."))
+	r2 <- utils::read.csv(f2, fileEncoding="UTF-8-BOM", na.strings=c("", "NA", "."))
+	r3 <- utils::read.csv(f3, fileEncoding="UTF-8-BOM", na.strings=c("", "NA", "."))
+	r4 <- utils::read.csv(f4, fileEncoding="UTF-8-BOM", na.strings=c("", "NA", "."))
 
-	# Approximate screening-station coordinates from locality names (no GPS in files)
+	# the files have no coordinates; elevations are from He et al. (2020) doi:10.1007/s00122-020-03624-x
 	sites <- data.frame(
-		column = c("Jashore_2025_1st_sowing", "Jashore_2025_2nd_sowing", "Okinawa_2025_2nd_sowing"),
-		country = c("Bangladesh", "Bangladesh", "Bolivia"),
-		adm1 = c("Khulna", "Khulna", "Santa Cruz"),
-		adm2 = c("Jashore", "Jashore", "Warnes"),
-		location = c("Jashore", "Jashore", "Okinawa"),
-		latitude = c(23.185, 23.185, -17.220),
-		longitude = c(89.188, 89.188, -62.895),
-		geo_uncertainty = c(5000, 5000, 5000),
-		geo_source = c(
-			"BWMRI Regional Agricultural Research Station, Jashore",
-			"BWMRI Regional Agricultural Research Station, Jashore",
-			"Okinawa Uno, Santa Cruz, Bolivia"
-		),
-		sowing = c("1st", "2nd", "2nd")
+		location = c("Jashore", "Okinawa"),
+		country = c("Bangladesh", "Bolivia"),
+		adm1 = c("Khulna", "Santa Cruz"),
+		adm2 = c("Jashore", "Warnes"),
+		site = c("BWMRI Regional Station", "Okinawa Uno"),
+		latitude = c(23.185, -17.219),
+		longitude = c(89.188, -62.895),
+		elevation = c(7, 267),
+		geo_uncertainty = c(5000, 5000),
+		geo_source = c("LLM memory", "https://en.wikipedia.org/wiki/Okinawa_Uno")
 	)
 
+	# each file is one nursery; the blast scores are one column per location, cycle year and sowing
 	one <- function(r, nursery) {
-		vname <- trimws(as.character(r[["germplasm name"]]))
-		ped <- trimws(as.character(r$parentage))
-		# Retain local checks whose germplasm name cell is blank
-		chk <- (is.na(vname) | !nzchar(vname)) & !is.na(ped) & nzchar(ped)
-		vname[chk] <- ped[chk]
-		parts <- lapply(seq_len(nrow(sites)), function(i) {
-			col <- sites$column[i]
-			if (!col %in% names(r)) return(NULL)
-			val <- as.numeric(r[[col]])
+		scores <- grep("_sowing$", names(r), value=TRUE)
+		parts <- lapply(scores, function(nm) {
+			b <- strsplit(nm, "_")[[1]]
 			data.frame(
-				country = sites$country[i],
-				adm1 = sites$adm1[i],
-				adm2 = sites$adm2[i],
-				location = sites$location[i],
-				latitude = sites$latitude[i],
-				longitude = sites$longitude[i],
-				geo_uncertainty = sites$geo_uncertainty[i],
-				geo_source = sites$geo_source[i],
-				geo_from_source = FALSE,
-				trial_id = paste(nursery, sites$location[i], "2025", sites$sowing[i], sep="_"),
+				trial_id = paste(nursery, sub("_sowing$", "", nm), sep="_"),
 				trial_name = nursery,
-				plot_id = trimws(as.character(r[["entry number"]])),
-				variety = vname,
-				variety_code = trimws(as.character(r[["germplasm code"]])),
-				variety_pedigree = ped,
-				treatment = vname,
-				planting_date = "2025",
-				sowing = sites$sowing[i],
-				crop = "wheat",
-				yield_part = "grain",
-				disease = "blast severity",
-				disease_severity = ifelse(is.na(val), NA_character_, as.character(round(val, 4))),
-				severity_scale = "0-100%",
-				stress = "disease",
-				on_farm = FALSE,
-				is_survey = FALSE
+				plot_id = as.character(r$entry.number),
+				location = b[1],
+				planting_date = b[2],
+				sowing = b[3],
+				variety = trimws(r$germplasm.name),
+				# the germplasm code is the GID with a "WGE" prefix and leading zeros
+				variety_code = sub("^WGE0*", "", trimws(r$germplasm.code)),
+				variety_pedigree = trimws(r$parentage),
+				disease_severity = as.character(round(r[[nm]], 2))
 			)
 		})
 		do.call(rbind, parts)
@@ -119,9 +106,26 @@ notes <- "
 		one(r3, "42SAWSN"),
 		one(r4, "57IBWSN")
 	)
-	d$variety[!nzchar(d$variety)] <- NA_character_
-	d$variety_code[!nzchar(d$variety_code)] <- NA_character_
-	d$variety_pedigree[!nzchar(d$variety_pedigree)] <- NA_character_
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	# the local checks have "LOCAL CHECK" instead of a pedigree, and are mostly not named
+	chk <- d$variety_pedigree %in% "LOCAL CHECK"
+	d$variety_pedigree[chk] <- NA_character_
+	d$variety_traits <- ifelse(chk, "local check", NA_character_)
+
+	stopifnot(all(d$location %in% sites$location))
+	d <- merge(d, sites, by="location", all.x=TRUE)
+	# the entries are identified by their GID; the unnamed local checks all share GID 304660
+	d$treatment <- d$variety_code
+	d$crop <- "wheat"
+	d$disease <- "wheat blast"
+	d$severity_scale <- "0-100%"
+	d$stress <- "disease"
+	d$on_farm <- FALSE
+	d$is_survey <- FALSE
+	d$geo_from_source <- FALSE
+	# entries that were not scored in a trial have no other data
+	d <- d[!is.na(d$disease_severity), ]
+	d$record_id <- seq_len(nrow(d))
+
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

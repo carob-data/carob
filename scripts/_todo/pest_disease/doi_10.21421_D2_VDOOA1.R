@@ -2,7 +2,7 @@
 # license: GPL (>=3)
 
 ## NEW VALUES
-# pathogen: Pigeonpea sterility mosaic virus
+# pathogen: Pigeonpea sterility mosaic virus (already used as the pathogen of "sterility mosaic" in values_disease.csv, but missing from values_pathogen.csv)
 
 carob_script <- function(path) {
 
@@ -13,17 +13,22 @@ Sterility mosaic disease (SMD) caused by Pigeonpea sterility mosaic virus and ve
 "
 
 issues <- "
-	Source Vamban 10°25'N, 76°49'E is in Kerala (~230 km west); replaced with NPRC Vamban, Tamil Nadu.
-	Badnapur latitude 19°23'N duplicates Rahuri (~60 km south of Badnapur town); kept as reported.
-	Artificial vs natural inoculation varies by site (metadata) but not coded per row in the workbook.
-	No yield, fertilizer, irrigation, or exact planting/harvest dates; Sharma et al. 2015 Methods paywalled.
+	Vamban 76°49'E falls in Kerala; read as 78°49'E, the research centre at Vamban in Tamil Nadu.
+	Badnapur 19°23'N duplicates Rahuri and falls 55 km south of Badnapur; replaced with 19°52'N.
+	Artificial and natural inoculation were both used (metadata), but which was used at which site is not stated in the workbook.
+	The trial year (2007 or 2008) is used as the planting date; no planting or harvest dates are given and the paper could not be consulted.
+	adm2 was not set because the district names could not be checked against GADM here.
 "
 
 notes <- "
-	Missing: yield, yield_part, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
-	Multi-environment SMD screening of 28 resistant pigeonpea genotypes + check ICP 2376, 2007-2008 (Sharma et al. 2015).
-	Eight location columns reshaped to rows; \"Banglore\" → \"Bangalore\". Dholi adm1 corrected to Bihar.
-	Site DMS from metadata docx geographicUnit (not Dataverse bbox points).
+	MISSING: yield, yield_part, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
+	Multi-environment sterility mosaic disease nursery (PSMDN) with 28 resistant pigeonpea genotypes and the susceptible check ICP 2376, two replicates, at eight locations in 2007 and 2008 (Sharma et al. 2015).
+	All columns of the workbook are processed: the eight location columns are reshaped to rows (116 rows x 8 locations = 928 records), Year to planting_date, Genotype to variety and Replication number to rep.
+	The location name \"Banglore\" was changed to \"Bangalore\". The Dataverse metadata place Dholi in Gujarat, but 25°59'N, 85°35'E is Dholi in Muzaffarpur district, Bihar, so adm1 was set to Bihar.
+	Coordinates are the DMS of the geographicUnit field of the Dataverse metadata, which are repeated in the metadata docx; the Dataverse bounding box was not used.
+	For Patancheru the metadata name two research fields (BP 14B and BIL 7) and the docx names BIL 7; neither can be linked to a row, so site was not set.
+	The vector of the disease is the eriophyid mite Aceria cajani, but no mite counts were recorded, so no pest variable was added.
+	NOT PROCESSED: Metadata-Multi-Environment field testing to identify stable resistance.docx (site coordinates and a note on the mode of inoculation, both used above).
 "
 
 	uri <- "doi:10.21421/D2/VDOOA1"
@@ -40,7 +45,7 @@ notes <- "
 		response_vars = "disease_incidence",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 90
 	)
 
@@ -59,8 +64,7 @@ notes <- "
 	}
 	d <- do.call(rbind, lapply(sites, one))
 	d$location[d$location == "Banglore"] <- "Bangalore"
-	# Abstract notes 28 resistant lines; ICP 2376 is the susceptible check (Sharma et al. 2015)
-	d$variety_type <- ifelse(d$variety == "ICP 2376", "check", NA_character_)
+	d$variety_type <- ifelse(d$variety == "ICP 2376", "susceptible check", NA_character_)
 	d$treatment <- d$variety
 	d$crop <- "pigeon pea"
 	d$disease <- "sterility mosaic"
@@ -71,15 +75,17 @@ notes <- "
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 
-	# DMS from metadata docx geographicUnit, except Vamban (source point falls in Kerala)
+	# DMS from the geographicUnit field of the Dataverse metadata (repeated in the metadata docx),
+	# with the latitude of Badnapur and the longitude of Vamban corrected (see issues)
 	geo <- data.frame(
 		location = c("Akola", "Badnapur", "Bangalore", "Coimbatore", "Dholi", "Rahuri", "Patancheru", "Vamban"),
 		adm1 = c("Maharashtra", "Maharashtra", "Karnataka", "Tamil Nadu", "Bihar", "Maharashtra", "Telangana", "Tamil Nadu"),
-		latitude = c(20 + 42/60, 19 + 23/60, 12 + 58/60, 10 + 59/60, 25 + 59/60, 19 + 23/60, 17 + 31/60, 10.368),
-		longitude = c(76 + 59/60, 75 + 43/60, 77 + 35/60, 76 + 57/60, 85 + 35/60, 74 + 42/60, 78 + 15/60, 78.931),
-		geo_from_source = c(TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, FALSE),
-		geo_uncertainty = c(1000, 1000, 1000, 1000, 1000, 1000, 1000, 2000),
-		geo_source = c(rep("ICRISAT metadata docx DMS", 7), "NPRC Vamban, Pudukkottai, Tamil Nadu")
+		latitude = c(20 + 42/60, 19 + 52/60, 12 + 58/60, 10 + 59/60, 25 + 59/60, 19 + 23/60, 17 + 31/60, 10 + 25/60),
+		longitude = c(76 + 59/60, 75 + 43/60, 77 + 35/60, 76 + 57/60, 85 + 35/60, 74 + 42/60, 78 + 15/60, 78 + 49/60),
+		geo_from_source = c(TRUE, FALSE, TRUE, TRUE, TRUE, TRUE, TRUE, FALSE),
+		geo_uncertainty = c(2000, 5000, 2000, 2000, 2000, 2000, 2000, 5000),
+		geo_source = c("Dataverse geographicUnit DMS", "Dataverse geographicUnit DMS longitude; latitude from LLM memory",
+			rep("Dataverse geographicUnit DMS", 5), "Dataverse geographicUnit DMS, longitude 76 degrees corrected to 78 degrees")
 	)
 	d <- merge(d, geo, by = "location", all.x = TRUE, sort = FALSE)
 

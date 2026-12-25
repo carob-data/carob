@@ -25,6 +25,7 @@ The objective of the study is to monitor the changes in rice farming in the majo
 	'Better yield' fertilizer is not known.
 	The S in 16-20-0 (about 13%) is not included because the product may not have been ammonium phosphate sulfate.
 	Active ingredients of pesticide brands were not checked with product labels.
+	Snailkill, Bayonet and Porsnail are taken as metaldehyde, as in the data of doi:10.7910/DVN/26228 (IRRI); not confirmed with a product label.
 	Rice yield is of rough rice as harvested; the moisture content was not reported.
 "
 	notes <- "
@@ -309,7 +310,8 @@ The objective of the study is to monitor the changes in rice farming in the majo
 		data.frame(brand="almix", class="herbicide", ai="chlorimuron-ethyl;metsulfuron"),
 		data.frame(brand="command plus", class="herbicide", ai="clomazone;propanil"),
 		data.frame(brand="atrazine", class="herbicide", ai="atrazine"),
-		data.frame(brand=c("bayluscide", "snailkill", "bayonet", "surekill", "porsnail", "niclos"), class="molluscicide", ai="niclosamide"),
+		data.frame(brand=c("bayluscide", "surekill", "niclos"), class="molluscicide", ai="niclosamide"),
+		data.frame(brand=c("snailkill", "bayonet", "porsnail"), class="molluscicide", ai="metaldehyde"),
 		data.frame(brand="metabait", class="molluscicide", ai="metaldehyde"),
 		data.frame(brand="mancozeb", class="fungicide", ai="mancozeb"),
 		data.frame(brand="racumin", class="rodenticide", ai="coumatetralyl")

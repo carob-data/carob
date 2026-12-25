@@ -2,20 +2,19 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# adopted_crop_management: reported crop management practices adopted by the household.
-# adopted_farm_machinery: reported machinery technologies adopted by the household.
-# adopted_nutrient_management: reported nutrient management practices adopted by the household.
-# adopted_pest_management: reported pest and weed management practices adopted by the household.
-# adopted_postharvest_technology: reported postharvest technologies adopted by the household.
-# adopted_water_management: reported water management practices adopted by the household.
-# variety_trait_: labelled trait of the improved variety (high yielding, flood-tolerant, …)
-# variety_source_: information source for the variety
-# variety_adoption_year_: year the household started using the variety
-# years_using_variety_: reported years using the variety (c_year_adoption)
+# variety_adoption_year: first year in which the farmer grew the variety
+# information_source: main source of information about the variety
+# variety_decision_maker: sex of the person who decided to use the variety (male, female or both)
+# disadoption_reason: reason for no longer growing the variety, or its main weakness
+# adopted_crop_management: crop management practices adopted by the household
+# adopted_nutrient_management: nutrient management practices adopted by the household
+# adopted_pest_management: pest management practices adopted by the household
+# adopted_postharvest_technology: postharvest technologies adopted by the household
 
 carob_script <- function(path) {
 
-"Area Based Farm Household Survey in the Philippines for the Metrics and Indicators for Tracking in RICE project
+"
+Area Based Farm Household Survey in the Philippines for the Metrics and Indicators for Tracking in RICE project
 
 An Area-Based Farm Household Survey is a structured field methodology used within international agricultural initiatives like the Metrics and Indicators for Tracking in RICE project. Spearheaded by the International Rice Research Institute (IRRI), this dual approach integrates ground-level microeconomic data with macro spatial tracking to measure the sustainability, productivity, and socio-economic transformation of smallholder rice systems. 
 
@@ -30,20 +29,29 @@ The primary M&E tracking metrics and indicators are categorized below by their t
 
 The area of focus is in 4 rice major producing provinces of the Philippines (see below) with a total sampling size of 200 conducted during the crop calendar of 2016 (2 season data capture). 1. Bulacan 2. Nueva Ecija 3. Pampanga 4.Tarlac 
 
-Trained Partner Enumerators to perform Data Collection: Central Luzon State University"
-
-issues <- "
-	No coordinates or admin names in the .sav files (only country). Human must georeference the four Central Luzon provinces; do not geocode in-script.
-	Adoption years, area units, training details and reasons are not linked to variety records.
-	year_adoption is variety adoption year, not 2016 planting_date. Some values are 2-digit.
-	write_files: missing latitude/longitude/geo_from_source; unknown variables variety_trait_, variety_source_, variety_adoption_year_, years_using_variety_; duplicate HH x variety slots possible.
+Trained Partner Enumerators to perform Data Collection: Central Luzon State University
 "
 
-notes <- "
-	IRRI MISTIR / RICE area-based farm household survey, Philippines, crop calendar 2016, n=200 (Bulacan, Nueva Ecija, Pampanga, Tarlac).
-	SPSS modules share a structure. Improved_rice_varieties.sav is one row per household x variety slot.
-	Labelled codes converted with haven label attributes.
-	Variety from adoption_ph_rice_var; \"Others (specify)\" uses adoption_other_variety. adoption_C_PlotSize is hectares.
+	issues <- "
+	The data do not show in which of the four provinces (Bulacan, Nueva Ecija, Pampanga, Tarlac) a household is.
+	There is no yield, and it is not known in which years and seasons a variety was grown after its first year.
+	The varieties 342 and 344 are assumed to be NSIC Rc342 and NSIC Rc344.
+"
+
+	notes <- "
+	Survey in 2016 of 198 households. One record per household and variety that it has used.
+	Most households have the same area for all their varieties; these were grown one after the other.
+	Seven records without a variety were removed.
+	NSIC Rc132H is SL-8H; that name is used, as in the other surveys.
+	An adoption year of 2104 is 2014.
+	Practices (pesticides, manure, tractors, pumps, combine) are for the household in 2016, and not for a variety.
+	The surveys in Indonesia (doi:10.7910/DVN/F6R3HR), Vietnam (JG34OJ) and Myanmar (MAO1ZJ) have the same variables.
+	Practices that were not adopted are FALSE or 'none'; those with a reason for having stopped are not in use.
+	Traction, implements, harvest and irrigation are NA if not adopted, as the method used instead is not known.
+	Coordinates are the center of the four provinces.
+	No household used zero or minimum tillage, or said that it still grew a variety (still_growing in the other surveys).
+	NOT PROCESSED
+	Area, first year, source of information and gender for each practice; 'other' practices.
 "
 
 	uri <- "doi:10.7910/DVN/D4LRZP"
@@ -56,110 +64,134 @@ notes <- "
 		project = "MISTIR",
 		design = NA,
 		data_type = "survey",
-		treatment_vars = NA,
-		response_vars = NA,
+		treatment_vars = "none",
+		response_vars = "none",
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
-		carob_LLM = "Codex GPT-6",
-		carob_completion = 25
+		carob_LLM = "Codex GPT-6;Claude Opus 5.6",
+		carob_completion = 85
 	)
 
-	unlab <- function(d) {
-		d <- as.data.frame(d)
-		for (i in seq_along(d)) {
-			v <- d[[i]]
-			if (inherits(v, "haven_labelled")) {
-				labs <- attr(v, "labels")
-				if (length(labs)) {
-					nm <- names(labs)[match(as.numeric(v), labs)]
-					miss <- is.na(nm) & !is.na(v)
-					nm[miss] <- as.character(as.numeric(v[miss]))
-					d[[i]] <- nm
-				} else {
-					d[[i]] <- as.numeric(v)
-				}
-			}
-		}
-		d
-	}
+	r1 <- haven::read_sav(ff[basename(ff) == "Improved_rice_varieties.sav"])
+	r1 <- as.data.frame(haven::as_factor(r1))
 
-	f <- ff[basename(ff) == "Improved_rice_varieties.sav"]
-	fCrop <- ff[basename(ff) == "adopt_crop_mgt.sav"]
-	fMach <- ff[basename(ff) == "adopt_farm_mach.sav"]
-	fNut <- ff[basename(ff) == "adopt_nutrient_mgt.sav"]
-	fPest <- ff[basename(ff) == "adopt_pest_mgt.sav"]
-	fPost <- ff[basename(ff) == "adopt_post_tech.sav"]
-	fWater <- ff[basename(ff) == "adopt_water_mgt.sav"]
-	r <- unlab(haven::read_sav(f))
-	rCrop <- unlab(haven::read_sav(fCrop))
-	rMach <- unlab(haven::read_sav(fMach))
-	rNut <- unlab(haven::read_sav(fNut))
-	rPest <- unlab(haven::read_sav(fPest))
-	rPost <- unlab(haven::read_sav(fPost))
-	rWater <- unlab(haven::read_sav(fWater))
-
-
-	variety <- r$adoption_ph_rice_var
-	use_other <- is.na(variety) | grepl("Others", variety, ignore.case=TRUE)
-	variety[use_other] <- r$adoption_other_variety[use_other]
+	x <- as.character(r1$adoption_ph_rice_var)
+	i <- is.na(x) | (x == "Others (specify)")
+	x[i] <- r1$adoption_other_variety[i]
+	traits <- as.character(r1$adoption_Improved_rice_varieties)
 
 	d <- data.frame(
-		hhid = as.character(r$HHID),
-		country = "Philippines",
-		crop = "rice",
-		variety = variety,
-		field_size = as.numeric(r$adoption_C_PlotSize),
-		variety_traits = r$adoption_Improved_rice_varieties,
-		variety_source_ = r$adoption_source_technology,
-		variety_adoption_year_ = r$year_adoption,
-		years_using_variety_ = as.numeric(r$c_year_adoption)
+		hhid = as.character(r1$HHID),
+		name = tolower(gsub(" ", "", x)),
+		field_size = as.numeric(r1$adoption_C_PlotSize),
+		variety_traits = tolower(ifelse(traits %in% c("Hybrid", "Others (specify)"), NA, traits)),
+		variety_type = ifelse(traits %in% "Hybrid", "hybrid", NA),
+		information_source = tolower(r1$adoption_source_technology),
+		variety_decision_maker = tolower(r1$adoption_family_technology),
+		variety_adoption_year = as.integer(r1$year_adoption),
+		disadoption_reason = tolower(r1$reason_disadoption)
 	)
+	d <- d[d$name != "", ]
+	d$field_size[d$field_size == 0] <- NA
+	d$variety_adoption_year[d$variety_adoption_year == 2104] <- 2014L
+	d$disadoption_reason[d$disadoption_reason == "others (specify)"] <- NA
 
-	d$variety[trimws(as.character(d$variety)) == ""] <- NA
-	d$latitude <- 15.4828
-	d$longitude <- 120.7120
-	d$geo_from_source <- FALSE
-	d$on_farm <- TRUE
-	d$is_survey <- TRUE
-	d <- unique(d)
+	## standardized variety names
+	# e.g. "nsic2011rc238", "nsicrc218sr", "308"
+	pattern <- "^(psb|nsic)?(20[0-9]{2})?(rc)?([0-9]{2,3})(h?)(sr)?$"
+	rc <- grepl(pattern, d$name)
+	number <- as.integer(sub(pattern, "\\4", d$name[rc]))
+	d$variety <- d$name
+	d$variety[rc] <- paste0(ifelse(number <= 102, "PSB Rc", "NSIC Rc"), number, toupper(sub(pattern, "\\5", d$name[rc])))
+	varieties <- c("nsicrc132h"="SL-8H", "sl8"="SL-8H", "sl7"="SL-7H", "sl9"="SL-9H", "biganteplus"="Bigante Plus", "il29"="IL 29",
+		"il300"="IL 300", "il700"="IL 700", "gsr11"="GSR 11", "ir64"="IR64", "diamondx"="Diamond X", "superdiamond"="Super Diamond",
+		"offspring"="Offspring", "optimus"="Optimus", "phb77"="PHB77", "phb71"="PHB71", "pg18"="PG18", "abante"="Abante",
+		"elgrande"="Elgrande", "destiny"="Destiny", "quadroalas"="Quadro Alas")
+	i <- d$name %in% names(varieties)
+	d$variety[i] <- unname(varieties[d$name[i]])
+	d$variety_alt <- ifelse(d$variety == "SL-8H", "NSIC Rc132H", NA)
+	d$variety_type[grepl("Rc[0-9]+H$|^SL-|^PHB|^Bigante", d$variety)] <- "hybrid"
+	d$variety_type[grepl("Rc[0-9]+$|^IR64$|^GSR", d$variety)] <- "inbred"
+	d$name <- NULL
 
-	# These modules describe household adoption, with no key to a particular variety plot.
-	# Combine positive reports by household and keep unanswered modules missing.
-	adopted <- function(hhid, technology, answer) {
-		valid <- !is.na(hhid) & nzchar(trimws(as.character(hhid)))
-		rows <- split(which(valid), as.character(hhid[valid]))
-		vapply(rows, function(i) {
-			a <- tolower(trimws(answer[i]))
-			used <- unique(trimws(technology[i][a %in% "yes"]))
-			used <- used[!is.na(used) & nzchar(used)]
-			if (length(used)) return(paste(used, collapse="; "))
-			if (length(a) && all(a %in% "no")) return("none")
-			NA_character_
-		}, character(1))
+	## practices of the household. Each table has one row for each household and practice
+	files <- c("adopt_crop_mgt.sav", "adopt_farm_mach.sav", "adopt_nutrient_mgt.sav", "adopt_pest_mgt.sav", "adopt_post_tech.sav", "adopt_water_mgt.sav")
+	practice <- lapply(files, \(f) {
+		x <- haven::as_factor(haven::read_sav(ff[basename(ff) == f]))
+		stopped <- x[[grep("disadopt$", names(x))]]
+		# practices with a reason for having stopped are not in use
+		data.frame(hhid = as.character(x$HHID), technology = as.character(x[[3]]), adopted = ifelse(stopped == "", as.character(x[[4]]), "No"))
+	})
+	practice <- do.call(rbind, practice)
+
+	terms <- as.data.frame(matrix(byrow=TRUE, ncol=3, c(
+		"Practice crop rotation", "adopted_crop_management", "crop rotation",
+		"Raised beds", "adopted_crop_management", "raised beds",
+		"Build soil and water conservation structures", "adopted_crop_management", "soil and water conservation structures",
+		"Retain crop residues on fields", "residue_prevcrop_used", "yes",
+		"2-wheel tractor", "land_prep_traction", "2 wheel tractor",
+		"4-wheel tractor", "land_prep_traction", "4 wheel tractor",
+		"Drum seeder", "planting_implement", "drum seeder",
+		"Mechanical transplanter", "planting_implement", "transplanter",
+		"Combined harvester and Thresher", "harvest_method", "combine harvester",
+		"Diesel pump for STW", "irrigation_lifting", "diesel pump",
+		"Electric pump for STW", "irrigation_lifting", "electric pump",
+		"Use Alternate Wetting & Drying (AWD)", "irrigation_scheduling", "alternate wetting and drying",
+		"Recommended fertilizer doses", "adopted_nutrient_management", "recommended fertilizer rates",
+		"Urea Super Granule (USG)", "adopted_nutrient_management", "urea super granule",
+		"Leaf Color Chart (LCC)", "adopted_nutrient_management", "leaf color chart",
+		"Crop/Nutrient Manager", "adopted_nutrient_management", "crop manager",
+		"Weather advisories", "adopted_nutrient_management", "weather advisories",
+		"Use of compost or green manure", "OM_used", "yes",
+		"Use Integrated Pest Management (IPM)", "adopted_pest_management", "integrated pest management",
+		"1 must do, 5 reductions", "adopted_pest_management", "1 must do 5 reductions",
+		"3R3G", "adopted_pest_management", "3 reductions 3 gains",
+		"Hormones/pheromones", "adopted_pest_management", "hormones or pheromones",
+		"Use of pesticides", "pesticide_used", "yes",
+		"Herbicides", "herbicide_used", "yes",
+		"Power thresher", "adopted_postharvest_technology", "power thresher",
+		"Plastic/poly-bags for seed storage", "adopted_postharvest_technology", "seed storage in plastic bags",
+		"Metal/plastic drum for seed storage", "adopted_postharvest_technology", "seed storage in drums",
+		"Rice straw use", "adopted_postharvest_technology", "straw use"
+	)))
+	names(terms) <- c("technology", "variable", "term")
+	practice <- merge(practice, terms, by="technology")
+	practice$term[practice$adopted %in% "No"] <- "none"
+	practice$term[is.na(practice$adopted)] <- NA
+	practice <- aggregate(practice["term"], practice[c("hhid", "variable")], \(x) {
+		used <- sort(x[x != "none"])
+		if (length(used) > 0) paste(used, collapse=";") else if (anyNA(x)) NA else "none"
+	})
+	practice <- reshape(practice, idvar="hhid", timevar="variable", direction="wide")
+	names(practice) <- sub("^term\\.", "", names(practice))
+	for (v in c("residue_prevcrop_used", "OM_used", "pesticide_used", "herbicide_used")) {
+		practice[[v]] <- practice[[v]] == "yes"
 	}
-	crop_practices <- adopted(rCrop$HHID, rCrop$adopt_crop_mgt, rCrop$crop_adopted)
-	machinery <- adopted(rMach$HHID, rMach$adopt_farm_mach, rMach$mach_adopted)
-	nutrient_practices <- adopted(rNut$HHID, rNut$adopt_nutrient_mgt, rNut$nut_adopted)
-	pest_practices <- adopted(rPest$HHID, rPest$adopt_pest_mgt, rPest$pest_adopted)
-	postharvest_practices <- adopted(rPost$HHID, rPost$adopt_post_tech, rPost$post_adopted)
-	water_practices <- adopted(rWater$HHID, rWater$adopt_water_mgt, rWater$water_adopted)
-	hh <- unique(c(names(crop_practices), names(machinery), names(nutrient_practices),
-		names(pest_practices), names(postharvest_practices), names(water_practices)))
-	dAdoption <- data.frame(
-		hhid = hh,
-		adopted_crop_management = unname(crop_practices[hh]),
-		adopted_farm_machinery = unname(machinery[hh]),
-		adopted_nutrient_management = unname(nutrient_practices[hh]),
-		adopted_pest_management = unname(pest_practices[hh]),
-		adopted_postharvest_technology = unname(postharvest_practices[hh]),
-		adopted_water_management = unname(water_practices[hh])
-	)
-	d <- merge(d, dAdoption, by="hhid", all=TRUE, sort=FALSE)
-	d$country[is.na(d$country)] <- "Philippines"
-	d$crop[is.na(d$crop)] <- "rice"
+	# it is not known what was used instead
+	for (v in c("land_prep_traction", "planting_implement", "harvest_method", "irrigation_lifting", "irrigation_scheduling")) {
+		practice[[v]][practice[[v]] %in% "none"] <- NA
+	}
+	practice$planting_method <- c("drum seeder"="direct seeding", "transplanter"="transplanting", "drum seeder;transplanter"="direct seeding;transplanting")[practice$planting_implement]
+	practice$irrigated <- ifelse(is.na(practice$irrigation_lifting) & is.na(practice$irrigation_scheduling), NA, TRUE)
+
+	d <- merge(d, practice, by="hhid", all.x=TRUE)
+	# the pumps are for shallow tube wells
+	d$irrigation_source <- ifelse(is.na(d$irrigation_lifting), NA, "groundwater")
+
+	d$survey_year <- 2016L
+	d$country <- "Philippines"
+	d$location <- "Central Luzon"
+	d$longitude <- 120.794
+	d$latitude <- 15.360
+	d$geo_uncertainty <- 99000
+	d$geo_from_source <- FALSE
+	d$geo_source <- "https://github.com/faeldon/philippines-json-maps"
+
+	d$crop <- "rice"
+	d$trial_id <- d$hhid
+	d$record_id <- as.integer(1:nrow(d))
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d$geo_from_source <- FALSE
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

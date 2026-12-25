@@ -2,17 +2,14 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# season_label: original trial season label ("Rainy 1", "Rainy 2", "Dry 1", "Dry 2")
-# defoliation_class: FAW visual defoliation class ("0%", "1-25%", "26-50%", "51-75%", ">75%", "control")
-# plant_number: tagged plant number within defoliation class (1-20)
-# grain_ear_weight: measured grain weight per ear, g (Yield column, Experiment 1 only)
-# yield_est: kernel-count bushel-formula estimated grain yield, kg/ha (t_h_kernel_factor)
-# kernel_rows: number of kernel rows per cob (Num_of_Rows_per_cob)
-# kernels_per_row: number of kernels per row (Num_of_kernel_per_row)
-# kernels_per_cob: number of kernels per cob (Num_of_kernels_per_cob)
-# cob_length: cob length, unit not stated (likely cm; Cob_length)
-# cob_width: cob width, unit not stated (likely cm; Cob_Width)
-# sample_length: length of sampled row, m (8 m; Length_of_sample_area)
+# plant_number: number of the tagged plant within the damage class (1 to 20)
+# damage_class: fall armyworm damage class of the leaves ("0%", "1-25%", "26-50%", "51-75%", ">75%", or "control")
+# yield_estimated: yield estimated by the authors from the number of kernels per cob (kg/ha)
+# kernels_ear: number of kernels per ear
+# kernel_rows: number of kernel rows per ear
+# kernels_per_row: number of kernels per row
+# ear_length: length of the ear (cm)
+# ear_width: diameter of the ear (cm)
 
 carob_script <- function(path) {
 
@@ -23,22 +20,26 @@ Assessing how maize plants damage at different injury levels can recover and rep
 "
 
 issues <- "
-	1. Grain yield in kg/ha is not directly harvested per plot: t_h_kernel_factor (stored in yield_est) is a yield-component estimate calculated from kernels per cob assuming 5 ears per sample row and a fixed kernel-per-bushel factor (90,000 in rainy seasons, 110,000 in dry seasons; doi:10.1093/jee/toae235), while Yield (grain_ear_weight) is measured ear grain weight in g (Experiment 1 only). Decide whether yield_est should be mapped to yield.
-	2. Fertilizer rates (290.4 kg N/ha, 19.21 kg P/ha, 36.51 kg K/ha) are calculated from doi:10.1093/jee/toae235 Methods (11 g/plant NPK 20-10-10 at 2 WAP + 11 g/plant urea at 4 WAP, at 50 x 50 cm = 40,000 plants/ha assuming 1 plant/hill after thinning); verify plants/hill in the full text.
-	3. In Experiment 4, raw column Average equals the mean of Observation1-4 rather than all 7 non-missing observations; all weekly observations (Observation1-8) are preserved in the long table dd.
-	4. SB_damage values range 0-90 (% stem borer damage?); exact scale is not stated in the dictionary.
-	5. Cob_length (up to 31.5) and Cob_Width (up to 6) units are not stated (likely cm).
-	6. One GPS typo in Experiment 2 (ID 131, Long = 44.46291) corrected to 11.46291; Exp 1/4 lack row GPS so IITA Nkolbisson station coords are used (geo_from_source = FALSE).
+	Grain was only weighed in the first experiment; in the others only the authors' estimate is available.
+	The authors' estimate (yield_estimated) is about 15% higher than the yield from the weighed grain.
+	The unit of the length and width of the ears is not given; it is assumed to be cm.
+	The scale of the stem borer damage (0 to 90) is not described; it is assumed to be a percentage.
+	The dates of the weekly damage observations are not in the dataset.
 "
 
 notes <- "
-	Missing: yield, yield_moisture, harvest_date
-	Four rainfed seasonal trials of maize (variety ACR 06 TZL COMP4C4F2) at IITA Nkolbisson, Cameroon (2020-2021; published in Abang et al. 2024, doi:10.1093/jee/toae235).
-	In each trial, 20 plants were tagged per natural FAW defoliation class (Scale 1-5) plus an insecticide-protected Control (480 plants total; 117 trailing empty rows removed).
-	d holds plant-level measurements (combining the two non-overlapping Plant_height columns); dd (long) holds weekly FAW defoliation scores (Observation1-8, order 1-8) and stem borer damage (SB_damage) linked by record_id.
-	Not processed: Average: summary of Observation1-8 (or 1-4 in Exp 4); individual weekly observations are in dd.
-	Not processed: g_ha, Grain_yield: intermediate steps of the bushel-formula estimate (t_h_kernel_factor = Grain_yield x 60 = g_ha x 480).
-	Not processed: Number_of_ears (constant 5), Conver_sample_area_to_ha (constant 500), Kernel_size (90000 or 110000): formula constants.
+	Missing: yield_moisture, harvest_date
+	Each record is a tagged plant; the weekly observations of leaf damage are in the long table (see order).
+	yield is the grain weight per plant (Yield, g) times 40,000 plants per ha; only for the first experiment.
+	yield_estimated is t_h_kernel_factor (kernels per ear times 13.3 or 10.9) from doi:10.1093/jee/toae235.
+	Spacing, fertilizer and insecticide are from doi:10.1093/jee/toae235.
+	N, P and K are for 11 g NPK 20-10-10 and 11 g urea per plant.
+	The grain weight of ID 5 is 0 without other ear data; the yield was set to NA.
+	The size of the ears is NA for plants without kernels.
+	The longitude of ID 131, 213 and 315 was a typing error; it was replaced by 11.46291.
+	The first and fourth experiment have no coordinates; those of the IITA station are used.
+	Not processed: Average, which is computed from the observations.
+	Not processed: g_ha, Grain_yield, Number_of_ears, Conver_sample_area_to_ha and Kernel_size, steps of the estimate.
 "
 
 	uri <- "doi:10.25502/jzhj-m192/d"
@@ -49,114 +50,100 @@ notes <- "
 		data_organization = "IITA",
 		publication = "doi:10.1093/jee/toae235",
 		project = "Coordinating elucidation of science and effectiveness of Local Innovations for Managing Fall armyworm in Africa",
-		design = "4 seasonal trials at IITA Nkolbisson; 5 natural FAW defoliation classes (0%, 1-25%, 26-50%, 51-75%, >75%) plus insecticide-protected control; 20 tagged plants per class",
+		design = "4 seasons; 20 tagged plants in each of 5 classes of fall armyworm damage and in a control with insecticide",
 		data_type = "on-station experiment",
-		treatment_vars = "insecticide_used;defoliation_class",
-		response_vars = "plant_height;seed_weight;pest_severity",
+		treatment_vars = "damage_class;insecticide_product",
+		response_vars = "yield;yield_estimated;plant_height;pest_severity",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "plant-recovery-from-faw-damage_complete-data-set-kf.csv"]
-	r <- read.csv(f, check.names = FALSE, fileEncoding = "latin1")
-	r <- r[!is.na(r$Experiment) & nzchar(trimws(r$Experiment)), ]
+	r <- read.csv(f, fileEncoding = "latin1")
+	# the file has empty rows at the end
+	r <- r[!(is.na(r$Experiment) | trimws(r$Experiment) == ""), ]
 
-	# Plant_height is split across two non-overlapping columns (19 for Exp 1/3/4, 26 for Exp 2)
-	ht <- r[[19]]
-	ht[is.na(ht)] <- r[[26]][is.na(ht)]
-
-	seas <- trimws(r$Season)
-	tr <- trimws(r$Scale)
-	defol_map <- c(
-		"One (0%)" = "0%",
-		"Two (1-25%)" = "1-25%",
-		"Three (26-50%)" = "26-50%",
-		"Four (51-75%)" = "51-75%",
-		"Five (>75%)" = ">75%",
-		"Control" = "control"
-	)
-
-	# Fix single longitude typo (44.46291 -> 11.46291); fill missing Exp 1/4 GPS with IITA Nkolbisson station (03°51.791'N, 011°27.706'E)
-	lon <- as.numeric(r$Long)
-	lon[!is.na(lon) & lon > 20] <- 11.46291
-	lat <- as.numeric(r$Lat)
-	miss <- is.na(lat) | is.na(lon)
-	lat[miss] <- 3 + 51.791 / 60
-	lon[miss] <- 11 + 27.706 / 60
-
-	# Management from Abang et al. (2024, doi:10.1093/jee/toae235): variety ACR 06 TZL COMP4C4F2,
-	# 50 x 50 cm spacing (40,000 plants/ha), 11 g/plant NPK 20-10-10 at 2 WAP + 11 g/plant urea at 4 WAP,
-	# rainfed across rainy and dry seasons, Control kept FAW-free with insecticide.
 	d <- data.frame(
-		record_id = seq_len(nrow(r)),
-		trial_id = paste(trimws(r$Experiment), r$Year, seas, sep = "_"),
+		record_id = 1:nrow(r),
+		trial_id = trimws(r$Experiment),
 		country = "Cameroon",
 		adm1 = "Centre",
 		adm2 = "Mfoundi",
 		location = "Nkolbisson",
-		latitude = lat,
-		longitude = lon,
-		elevation = as.numeric(r$Altitude),
-		geo_from_source = !miss,
-		geo_uncertainty = ifelse(miss, 1000, NA_real_),
-		geo_source = ifelse(miss, "IITA Nkolbisson station", NA_character_),
+		latitude = r$Lat,
+		longitude = r$Long,
+		elevation = r$Altitude,
+		geo_from_source = TRUE,
 		planting_date = as.character(as.Date(r$Sowing_date, "%d/%m/%Y")),
-		season = ifelse(grepl("Rainy", seas), "wet", ifelse(grepl("Dry", seas), "dry", NA_character_)),
-		season_label = seas,
+		season = ifelse(grepl("Rainy", r$Season), "wet", "dry"),
 		crop = "maize",
 		variety = "ACR 06 TZL COMP4C4F2",
-		treatment = tr,
-		defoliation_class = unname(defol_map[tr]),
-		insecticide_used = tr == "Control",
-		fertilizer_used = TRUE,
-		fertilizer_type = "NPK;urea",
-		N_fertilizer = 290.4,
-		P_fertilizer = round(44 / 2.29, 2),
-		K_fertilizer = round(44 / 1.2051, 2),
-		irrigated = FALSE,
-		row_spacing = as.numeric(r$Row_spacing),
-		plant_spacing = 50,
-		plant_number = as.integer(r$Plant),
-		plant_height = as.numeric(ht),
-		seed_weight = as.numeric(r$Weight_per_grain) * 1000,
-		grain_ear_weight = as.numeric(r$Yield),
-		yield_est = as.numeric(r$t_h_kernel_factor),
-		kernel_rows = as.numeric(r$Num_of_Rows_per_cob),
-		kernels_per_row = as.numeric(r$Num_of_kernel_per_row),
-		kernels_per_cob = as.numeric(r$Num_of_kernels_per_cob),
-		cob_length = as.numeric(r$Cob_length),
-		cob_width = as.numeric(r$Cob_Width),
-		sample_length = as.numeric(r$Length_of_sample_area),
-		stress = "pests",
+		treatment = trimws(r$Scale),
+		plant_number = r$Plant,
+		plant_height = r$Plant_height,
+		yield = r$Yield * 40,
+		yield_estimated = r$t_h_kernel_factor,
+		seed_weight = r$Weight_per_grain * 1000,
+		kernels_ear = r$Num_of_kernels_per_cob,
+		kernel_rows = r$Num_of_Rows_per_cob,
+		kernels_per_row = r$Num_of_kernel_per_row,
+		ear_length = r$Cob_length,
+		ear_width = r$Cob_Width,
+		yield_part = "grain",
 		on_farm = FALSE,
 		is_survey = FALSE,
-		yield_part = "grain"
+		stress = "pests"
 	)
 
-	# Long table: weekly FAW defoliation observations (Observation1-8) plus stem borer damage (SB_damage)
-	pieces <- vector("list", 9)
+	# the height is in another column for the second experiment
+	i <- is.na(d$plant_height)
+	d$plant_height[i] <- r$Plant_height.1[i]
+
+	# ID 5 has a grain weight of 0 while the other ear data are missing
+	d$yield[which(d$yield == 0)] <- NA
+
+	d$ear_length[which(d$ear_length == 0)] <- NA
+	d$ear_width[which(d$ear_width == 0)] <- NA
+
+	d$longitude[r$ID %in% c(131, 213, 315)] <- 11.46291
+	i <- is.na(d$latitude)
+	d$latitude[i] <- 3.86318
+	d$longitude[i] <- 11.46177
+	d$geo_from_source[i] <- FALSE
+	d$geo_uncertainty <- ifelse(i, 1000, NA)
+	d$geo_source <- ifelse(i, "IITA station at Nkolbisson", NA)
+
+	damage <- c("One (0%)" = "0%", "Two (1-25%)" = "1-25%", "Three (26-50%)" = "26-50%",
+		"Four (51-75%)" = "51-75%", "Five (>75%)" = ">75%", "Control" = "control")
+	d$damage_class <- damage[d$treatment]
+
+	# from doi:10.1093/jee/toae235
+	control <- d$treatment == "Control"
+	d$insecticide_used <- control
+	d$insecticide_product <- ifelse(control, "emamectin benzoate", "none")
+	d$row_spacing <- 50
+	d$plant_spacing <- 50
+	d$plant_density <- 40000
+	d$fertilizer_used <- TRUE
+	d$fertilizer_type <- "NPK;urea"
+	# 11 g per plant is 440 kg/ha
+	d$N_fertilizer <- 440 * 0.20 + 440 * 0.46
+	d$P_fertilizer <- 440 * 0.10 / 2.29
+	d$K_fertilizer <- 440 * 0.10 / 1.2051
+	d$irrigated <- FALSE
+
+	dd <- vector("list", 8)
 	for (i in 1:8) {
-		v <- r[[paste0("Observation", i)]]
-		keep <- !is.na(v)
-		pieces[[i]] <- data.frame(
-			record_id = d$record_id[keep],
-			order = as.integer(i),
-			pest_species = "Spodoptera frugiperda",
-			pest_severity = as.character(v[keep]),
-			severity_scale = "0-100"
-		)
+		dd[[i]] <- data.frame(record_id = d$record_id, order = i,
+			pest_species = "Spodoptera frugiperda", pest_severity = r[[paste0("Observation", i)]])
 	}
-	sb_keep <- !is.na(r$SB_damage)
-	pieces[[9]] <- data.frame(
-		record_id = d$record_id[sb_keep],
-		order = NA_integer_,
-		pest_species = "stem borer",
-		pest_severity = as.character(r$SB_damage[sb_keep]),
-		severity_scale = NA_character_
-	)
-	dd <- do.call(rbind, pieces)
+	dd <- do.call(rbind, dd)
+	dd <- carobiner::bindr(dd, data.frame(record_id = d$record_id, pest_species = "stem borer", pest_severity = r$SB_damage))
+	dd <- dd[!is.na(dd$pest_severity), ]
+	dd$pest_severity <- as.character(dd$pest_severity)
+	dd$severity_scale <- "0-100"
 
 	carobiner::write_files(path, meta, d, long = dd, issues = issues, notes = notes)
 }

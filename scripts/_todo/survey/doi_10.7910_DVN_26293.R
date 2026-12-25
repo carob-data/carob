@@ -1,8 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NEW VARIABLES
-# variety_slot_: variety slot number in the seed module (s01, 1-3)
+## NEW VALUES
+# herbicide_product: ametryn
+# insecticide_product: profenofos
 
 carob_script <- function(path) {
 
@@ -13,117 +14,35 @@ To investigate the determinants of technology adoption in rice cultivation by fo
 "
 
 issues <- "
-	Rice production is not mapped: hh6_1_cleaned.xlsx q611/q615/q619 (quantity, unit, kg per unit) look like harvest amounts, and hh5_18_cleaned.xlsx has wet season area and harvest by year 2004-2008, but without the questionnaire it is unclear which plot/season they refer to. The human should obtain the questionnaire (Yuko Nakano) before mapping yield. Consider moving to _pending.
-	Fertilizer (hh5_7_cleaned.xlsx: product cf02, quantity cf04qty, unit, kg per unit cf04cf) is not mapped; plot link unclear. Only about 80 households used fertilizer (urea, DAP, CAN, NPK, Minjingu, booster).
-	hh5_1.xlsx q5114-q5117 look like projected coordinates (e.g. 810721 / 3664040), but the CRS is not documented and northings do not fit UTM south for Tanzania. Not used. Human must georeference the 72 villages (no coordinates).
-	s05, s06, s07, s09, s10, s11 in hh5_3 are undocumented (s10 might be seed cost in TZS); not mapped.
-	Variety names: code 8 = \"Others\" (s02 text kept as variety for these), 75 = \"Mixed\"; code sheet names kept as written (e.g. \"Kehogo/Kahogo/Mwasungo\").
-	Not mapped: all other hh modules (demography hh1, plots hh2_2, other crops hh3, livestock, labour hh5_9-hh5_17, credit, income, extension) and all village files.
-	Season/year of the reported crop is not documented (survey 2009, interviews Sep-Dec 2009); planting_date not set.
-	write_files: missing longitude/latitude/geo_from_source; new variables.
+	The questionnaire is not in the dataset. The meaning of the columns was derived from the code sheet and by comparing the tables.
+	It is assumed that animals and tractors have codes 1 and 3 for the type of power, and that code 2 is a power tiller.
+	The grade of most NPK fertilizer (code 3) is not given; N, P and K are NA for these plots.
+	Interview dates in January and February 2009 are assumed to be from 2010, because the harvest of 2009 is reported.
+	The yields of 2004 to 2008 were recalled by the farmers in 2009.
 "
 
 notes <- "
-	IRRI/JICA-related Tanzania Rice Socio Economic Survey 2009 (Nakano & Kajisa), 760 rice households in Morogoro, Mbeya and Shinyanga regions.
-	The \"Raw Data\" folder has 47 household files (hh*.xlsx) and 51 village files; only Code_sheet_Final.doc documents codes. There is no questionnaire, so most column meanings (q511, s04, cf04 ...) are not documented.
-	Used: hh0.xlsx (household location codes) and hh5_3.xlsx (rice seed/variety module, one row per household x variety slot s01, 3 slots).
-	Region, district, ward and village names from the code sheet lists.
-	s03 is the rice variety code (code sheet \"Rice Variety\"); s02 is the variety name as written by the enumerator.
-	s04 is interpreted as the area planted with the variety in acres: it sums to q513 (rice plot area) of hh5_1, and land preparation (hh5_5) uses unit code 1 = acre with the same number. Converted to ha (x 0.4046863).
-	Seed amount s08amt x s08conv (kg per unit; units 1 kg, 2 bag, 3 debe, 4 tin) gives kg seed; seed_rate = kg / field_size.
-	General codes -9, -8, -2 (not applicable, missing, no information) are set to NA.
-	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Tanzania Rice Socio Economic Survey. Observation records are missing from d until this file is standardized.
-	Not processed: hh1_cleaned.xlsx: not read. sheet Sheet1: hhid, region, district, ward, village, hhnum, dname, d1, d2, d3, d4, d5, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh1_demograhic.xlsx: not read. sheet Sheet1: hhid, hhsize, adult, eld, men, women, eldmale, eldfmale, boys, girls, child6, slearn, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh10.xlsx: not read. sheet Sheet1: hhid, id, region, district, ward, village, q10ab00, q10ab01, q10ab02, q10ab03, q10ab04, q10ab05mm, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh10_2_cleaned.xlsx: not read. sheet Sheet1: region, district, ward, village, hhid, q10ab11, q10ab12text, q10ab12. Observation records are missing from d until this file is standardized.
-	Not processed: hh11_1.xlsx: not read. sheet Sheet1: hhid, id, region, district, ward, village, q1111, q112lsname, q112lid, q112lr1, q112lr2, q112lr3, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh11_2.xlsx: not read. sheet Sheet1: hhid, id, region, district, ward, village, q1121, q112lpname, q112lp0, q112lp1, q112lp2, q112lp3, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh12.xlsx: not read. sheet Sheet1: hhid, id, region, district, ward, village, q12, q12category, q12exname, q12ex0, q12ex1, q12ex2, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh13.xlsx: not read. sheet Sheet1: hhid, id, region, district, ward, village, q13, q13aitem, q13a0, q13a1, q13a2. Observation records are missing from d until this file is standardized.
-	Not processed: hh14.xlsx: not read. sheet Sheet1: region, district, ward, village, hhid, q141, q142, q143, q144, q145, q146, q147. Observation records are missing from d until this file is standardized.
-	Not processed: hh2_2_cleaned.xlsx: not read. sheet Sheet1: hhid, region, district, ward, village, q22num, pname, pc0, pc1, pc2, pc3, pc4, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh3_1_cleaned.xlsx: not read. sheet Sheet1: hhid, region, district, ward, village, q31fillup, q3index, q31pid, q31lid, q31cname, q31cid, q31ci1, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh3_2.xlsx: not read. sheet Sheet1: hhid, id, region, district, ward, village, q32, q32index, q32pid, q32lid, q32cname, q32cid, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh3_3.xlsx: not read. sheet Sheet1: hhid, id, region, district, ward, village, q33fillup, q33index, q33pid, q33lid, q33cname, q33cid, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh4.xlsx: not read. sheet Sheet1: hhid, id, region, district, ward, village, q4, rname, rpid, r1, r2, r3, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh5_1_1_cleaned.xlsx: not read. sheet Sheet1: region, district, ward, village, hhid, q511, q512, q513, q514, q515, q516, q517, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh5_1_2.xlsx: not read. sheet Sheet1: hhid, region, district, ward, village, q5114, q5115, q5116, q5117, index. Observation records are missing from d until this file is standardized.
-	Not processed: hh5_10_cleaned.xlsx: not read. sheet Sheet1: hhid, id, region, district, ward, village, q5101, i01, i02, i03, i04qty, i04unit, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh5_11_cleaned.xlsx: not read. sheet Sheet1: hhid, id, region, district, ward, village, q511l, q511l01, q511l02, q511l03, q511l04mnum, q511l04mday, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh5_12_cleaned.xlsx: not read. sheet Sheet1: hhid, id, region, district, ward, village, q512l, q512l01, q512l02, q512l03, q512l04mnum, q512l04mday, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh5_13_cleaned.xlsx: not read. sheet Sheet1: hhid, id, region, district, ward, village, q5131, q5132, q5133, q5134, q513l01, q513l02, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh5_14.xlsx: not read. sheet Sheet1: hhid, id, region, district, ward, village, q514l, q514l01, q514l02, q514ir01, q514l03, q514l04mnum, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh5_16_cleaned.xlsx: not read. sheet Sheet1: hhid, id, region, district, ward, village, q516l, q516ma01, q516ma02, q516ma03, q516ma04, q516ma04anim, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh5_17_cleaned.xlsx: not read. sheet Sheet1: hhid, id, region, district, ward, village, q517l, q517l01, q517l02, q517l03, q517l04mnum, q517l04mday, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh5_2_cleaned.xlsx: not read. sheet Sheet1: region, district, ward, village, hhid, q52fillup, ce00, ce01, ce02, ce03dd, ce03mm, ce04dd, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh5_4.xlsx: not read. sheet Sheet1: hhid, id, region, district, ward, village, q541, cn01, cn02, cn03, cn04, cn05, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh5_5_cleaned.xlsx: not read. sheet Sheet1: hhid, id, region, district, ward, village, q551, q55ma01, q55ma02, q55ma03, q55ma04, q55ma04anim, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh5_6_cleaned.xlsx: not read. sheet Sheet1: hhid, id, region, district, ward, village, q56fillup, q56l01, q56l02, q56l03, q56l04mnum, q56l04mday, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh5_6_Number of labor (manday for trasplanting).xlsx: not read. sheet Sheet1: hhid, mandaytp. Observation records are missing from d until this file is standardized.
-	Not processed: hh5_8_cleaned.xlsx: not read. sheet Sheet1: hhid, id, region, district, ward, village, q58, of01, of02, of03qty, of03unit_1, of03unit_2, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh5_9_cleaned.xlsx: not read. sheet Sheet1: hhid, id, region, district, ward, village, q59l, q59l01, q59l02, q59l03, q59l04mnum, q59l04mday, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh6_2.xlsx: not read. sheet Sheet1: region, district, ward, village, hhid, q621qty, q621unit, q621cf, q622mm, q622dd, q623, q624a, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh6_2_1.xlsx: not read. sheet Sheet1: region, district, ward, village, hhid, q621qty, q621unit, q621cf, q622mm, q622dd, q623, q624a, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh6_2_2.xlsx: not read. sheet Sheet1: hhid, id, region, district, ward, village, q62tr2my, q62tr2var, q62tr221, q62tr222, q62tr223, q62tr224, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh6_3.xlsx: not read. sheet Sheet1: region, district, ward, village, hhid, q631qty, q631unit, q631cf, q632mm, q632dd, q633, q634a, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh6_3_1.xlsx: not read. sheet Sheet1: region, district, ward, village, hhid, q631qty, q631unit, q631cf, q632mm, q632dd, q633, q634a, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh6_3_2.xlsx: not read. sheet Sheet1: hhid, id, region, district, ward, village, q63tr2my, q63tr2var, q63tr241, q63tr242, q63tr243, q63tr244, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh6_4.xlsx: not read. sheet Sheet1: region, district, ward, village, hhid, q64fillup, ac01_1, ac01_2, ac01_3, ac01_4, ac02_1, ac02_2, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh7.xlsx: not read. sheet Sheet1: region, district, ward, village, hhid, q71, q72, q73, q74, q7l01_1, q7l01_2, q7l01_3, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh7_1.xlsx: not read. sheet Sheet1: hhid, id, region, district, ward, village, q7l01, q7l02, q7l03, q7l04mnum, q7l04mday, q7l04mhrs, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh8_cleaned.xlsx: not read. sheet Sheet1: hhid, id, region, district, ward, village, q81, q8index, q8name, q8id, q8et0, q8et1, .... Observation records are missing from d until this file is standardized.
-	Not processed: hh9.xlsx: not read. sheet Sheet1: hhid, id, region, district, ward, village, q9, q9b0, q9name, q9id, q9bname, q9biz, .... Observation records are missing from d until this file is standardized.
-	Not processed: village_100_subsidy_cleaned.xlsx: not read. sheet Sheet1: village, villagename, subsidy, subsidyd. Observation records are missing from d until this file is standardized.
-	Not processed: village_11_cleaned.xlsx: not read. sheet Sheet1: village, district, region, ward, ec0, ec1, ec2, ec3, ec4, ec5, ec6, ec6crop, .... Observation records are missing from d until this file is standardized.
-	Not processed: village_12_cleaned.xlsx: not read. sheet Sheet1: village, region, district, ward, en0, code, en1, en2, en3, en4, sci22a, sci22b, .... Observation records are missing from d until this file is standardized.
-	Not processed: village_12_stress.xlsx: not read. sheet Sheet1: region, code, en2, en3, biotic, abiotic. Observation records are missing from d until this file is standardized.
-	Not processed: village_13_cleaned.xlsx: not read. sheet Sheet1: village, region, district, ward, vr0, vr1, vr2, vr3, vr4, vr5, vr6, vr7, .... Observation records are missing from d until this file is standardized.
-	Not processed: village_13_variety characteristics.xlsx: not read. sheet Sheet1: majorcode, varhight, tallvar, midvar, shortvar. Observation records are missing from d until this file is standardized.
-	Not processed: village_21_cleaned.xlsx: not read. sheet Sheet1: village, region, district, ward, lo0, lo1, l02, lo3, lo4, lo5, lo6. Observation records are missing from d until this file is standardized.
-	Not processed: village_21_location.xlsx: not read. sheet Sheet1: village, distrcap, distdcap, region, district, ward, darrcap, distdarr, dardcap, distdard. Observation records are missing from d until this file is standardized.
-	Not processed: village_22_cleaned.xlsx: not read. sheet Sheet1: village, region, district, ward, if0, if1, if2, if3, if4, if5, if6, code. Observation records are missing from d until this file is standardized.
-	Not processed: village_22_extoffice.xlsx: not read. sheet Sheet1: village, district, extoffice, extoffice4, extoffice5, extoffice6, extoffice10, extdist. Observation records are missing from d until this file is standardized.
-	Not processed: village_23_cleaned.xlsx: not read. sheet Sheet1: village, region, district, ward, nh1, nh2. Observation records are missing from d until this file is standardized.
-	Not processed: village_23_noofhh.xlsx: not read. sheet Sheet1: village, region, district, ward, nohh. Observation records are missing from d until this file is standardized.
-	Not processed: village_23_number_of_hh.xlsx: not read. sheet Sheet1: village, region, district, ward, hhinvil, code. Observation records are missing from d until this file is standardized.
-	Not processed: village_24_cleaned.xlsx: not read. sheet Sheet1: village, region, district, ward, lr1, lr2, lr3a, lr3b, lr4a, lr4b. Observation records are missing from d until this file is standardized.
-	Not processed: village_25_cleaned.xlsx: not read. sheet Sheet1: village, code, region, district, ward, tr1, tr2, tr3. Observation records are missing from d until this file is standardized.
-	Not processed: village_25_number of tracter.xlsx: not read. sheet Sheet1: village, code, region, district, ward, notract. Observation records are missing from d until this file is standardized.
-	Not processed: village_27_cleaned.xlsx: not read. sheet Sheet1: region, district, ward, village, q271, q272, q272unit, q273. Observation records are missing from d until this file is standardized.
-	Not processed: village_28_cleaned.xlsx: not read. sheet Sheet1: village, region, district, ward, lm0, lm1, lm2, lm3, lm4, code. Observation records are missing from d until this file is standardized.
-	Not processed: village_29_cleaned.xlsx: not read. sheet Sheet1: village, region, district, ward, wr0, wr1, wr2, wr3, wr4. Observation records are missing from d until this file is standardized.
-	Not processed: village_29_district average wage.xlsx: not read. sheet Sheet1: district, wr1, wr2dist, wr3dist, wr4dist. Observation records are missing from d until this file is standardized.
-	Not processed: village_29_regional average wage.xlsx: not read. sheet Sheet1: region, wr1, wr2reg, wr3reg, wr4reg. Observation records are missing from d until this file is standardized.
-	Not processed: village_29_village wage bird scaring.xlsx: not read. sheet Sheet1: village, region, wr0, wr2, wr3, wr4. Observation records are missing from d until this file is standardized.
-	Not processed: village_29_village wage harvesting.xlsx: not read. sheet Sheet1: village, region, wr0, wr2, wr3, wr4. Observation records are missing from d until this file is standardized.
-	Not processed: village_29_village wage ploughing.xlsx: not read. sheet Sheet1: village, region, wr0, wr2, wr3, wr4. Observation records are missing from d until this file is standardized.
-	Not processed: village_29_village wage transplanting.xlsx: not read. sheet Sheet1: village, region, wr0, wr2, wr3, wr4. Observation records are missing from d until this file is standardized.
-	Not processed: village_29_village wage weeding.xlsx: not read. sheet Sheet1: village, region, wr0, wr2, wr3, wr4. Observation records are missing from d until this file is standardized.
-	Not processed: village_29_village wage.xlsx: not read. sheet Sheet1: village, region, district, ward, wr0, wr1, wr2, wr3, wr4, wr2dist, wr3dist, wr4dist, .... Observation records are missing from d until this file is standardized.
-	Not processed: village_29_wage.xlsx: not read. sheet Sheet1: village, avmwage, avwwage, ravmwage, ravwwage, medmwage, medwwage, rmedmwage, rmedwwage. Observation records are missing from d until this file is standardized.
-	Not processed: village_29_wage_lp.xlsx: not read. sheet Sheet1: village, region, district, ward, mwagelp, wwagelp, medppaddy, avppaddy, rmwagelp, rwwaglpe. Observation records are missing from d until this file is standardized.
-	Not processed: village_30_cleaned.xlsx: not read. sheet Sheet1: village, code, region, district, ward, q31, ir1, ir2, ir3, ir4, ir5, ir6, .... Observation records are missing from d until this file is standardized.
-	Not processed: village_30_irrigation.xlsx: not read. sheet Sheet1: village, irrivil. Observation records are missing from d until this file is standardized.
-	Not processed: village_40_cleaned.xlsx: not read. sheet Sheet1: village, region, district, ward, crname, cr0, cr1, cr2, cr3, cr4, cr5, code. Observation records are missing from d until this file is standardized.
-	Not processed: village_40_credit access.xlsx: not read. sheet Sheet1: village, saccos, creditlend, credittrade, nmfb, creditacs, creditpriv. Observation records are missing from d until this file is standardized.
-	Not processed: village_40_credit.xlsx: not read. sheet Sheet1: village, saccos, creditpriv, ngo, saccosngo, ngopriv, creditorg, saccossh, ngoprivsh. Observation records are missing from d until this file is standardized.
-	Not processed: village_40_credit1.xlsx: not read. sheet Sheet1: village, saccos1, creditpriv1. Observation records are missing from d until this file is standardized.
-	Not processed: village_50_cleaned.xlsx: not read. sheet Sheet1: village, region, district, ward, ipname, ip0, ip1, ip2, ip3, ip4. Observation records are missing from d until this file is standardized.
-	Not processed: village_50_inputprice.xlsx: not read. sheet Sheet1: village, region, district, ward, purea, pherb. Observation records are missing from d until this file is standardized.
-	Not processed: village_61_1_cleaned.xlsx: not read. sheet Sheet1: region, district, ward, village, q611m, q611y, q612, q613a, q613b, q613c, q614m, q614y, .... Observation records are missing from d until this file is standardized.
-	Not processed: village_61_2_cleaned.xlsx: not read. sheet Sheet1: village, code, region, district, ward, tr6100, tr6101, tr6102, tr6103, tr6104, tr6105, tr6106, .... Observation records are missing from d until this file is standardized.
-	Not processed: village_61_2_riceprice.xlsx: not read. sheet Sheet1: village, medppaddy, avppaddy. Observation records are missing from d until this file is standardized.
-	Not processed: village_62_1_cleaned.xlsx: not read. sheet Sheet1: region, district, ward, village, q621m, q621y, q622, q623a, q623b, q623c, q624m, q624y, .... Observation records are missing from d until this file is standardized.
-	Not processed: village_62_2_cleaned.xlsx: not read. sheet Sheet1: village, code, region, district, ward, tr6200, tr6201, tr6202, tr6203, tr6204, tr6205, tr6206, .... Observation records are missing from d until this file is standardized.
-	Not processed: village_63_1_cleaned.xlsx: not read. sheet Sheet1: region, district, ward, village, q631m, q631y, q632, q633a, q633b, q633c, q634m, q634y, .... Observation records are missing from d until this file is standardized.
-	Not processed: village_63_2_cleaned.xlsx: not read. sheet Sheet1: village, code, region, district, ward, tr6300, tr6301, tr6302, tr6303, tr6304, tr6305, tr6306, .... Observation records are missing from d until this file is standardized.
-	Not processed: village_64_cleaned.xlsx: not read. sheet Sheet1: village, code, region, district, ward, cr64name, cr640, cr641, cr642, cr643. Observation records are missing from d until this file is standardized.
-	Not processed: village_71_cleaned.xlsx: not read. sheet Sheet1: region, district, ward, village, q71, q721, q722, q723, q73. Observation records are missing from d until this file is standardized.
-	Not processed: village_72_cleaned.xlsx: not read. sheet Sheet1: village, region, district, ward, ac01, ac02, ac03, ac04, ac05, ac06hr, ac06min, code. Observation records are missing from d until this file is standardized.
-	Not processed: village_72_marketaccess_modified.xlsx: not read. sheet Sheet1: village, avtrader, ricemill, ferdeal, seeddeal, machrepair, region, district, ward, ricemillacs, fertacs, seedacs, .... Observation records are missing from d until this file is standardized.
-	Not processed: village_81_cleaned.xlsx: not read. sheet Sheet1: village, region, district, ward, eg00, eg01, eg02, eg03, code. Observation records are missing from d until this file is standardized.
-	Not processed: village_82_cleaned.xlsx: not read. sheet Sheet1: region, district, ward, village, q81. Observation records are missing from d until this file is standardized.
+	Survey of 760 rice farmers in 76 villages of three regions of Tanzania (Morogoro, Mbeya and Shinyanga).
+	There are three groups of records. The first is the main rice plot (plot_id 1) in the wet season of 2009, with inputs, labour and dates (hh5 tables).
+	The second is the area and harvest of the same plot in the wet seasons of 2004 to 2008 (hh5_18), in the same unit as in 2009.
+	The third is the other plots and crops in the wet season of 2009 (hh3_1) and the dry season of 2008 (hh3_3).
+	The unit and season were checked against the total rice harvest of the household (hh6_1).
+	Yield is the reported production / cultivated area. Areas are in acres. Production is in bags or tins with a reported weight in kg.
+	A harvest of 0 has yield NA, because no cause was given. Rice yields below 100 kg/ha are NA as well.
+	Varieties are for the whole plot. If more than one was grown they are separated by ';'.
+	Coordinates are the median by village of the GPS positions of the plot corners (hh5_1_2, in 0.00001 degrees).
+	planting_date is the sowing date in the nursery for transplanted rice. The year is 2008 for September to December, otherwise 2009.
+	harvest_date is only a year if there is no date or if it does not match the planting date.
+	Labour is in person-days (persons x days x hours / 8), including children and bird scaring.
+	labour_cost and weeding_labour_cost are for contracted labour, without meals. equipment_cost is for hired tractors, animals and transport.
+	Labour above 1000 person-days/ha is NA.
+	These costs are NA if there was hired work with an unknown cost.
+	crop_price for the main plot is the mean price of the sales by the household from May to August 2009.
+	Fertilizer sold as 1 kg at a price of a bag is taken as one bag (50 kg). Prices above 3000 per kg are taken as the total cost.
+	Yields above 14000 kg/ha for cereals, 5000 kg/ha for legumes and oil crops and 60000 kg/ha for other crops are NA.
+	NOT PROCESSED: dry season of 2009 (hh3_2, 24 records, season not certain), use of chemicals in the nursery (hh5_4), plot characteristics (hh2_2).
+	NOT PROCESSED: seed source, plant spacing and other columns with codes that are not in the code sheet.
+	NOT PROCESSED: livestock, assets, credit, income, training and the village tables.
 "
 
 	uri <- "doi:10.7910/DVN/26293"
@@ -136,20 +55,63 @@ notes <- "
 		project = NA,
 		design = NA,
 		data_type = "survey",
-		treatment_vars = NA,
-		response_vars = NA,
+		treatment_vars = "none",
+		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
-		carob_LLM = "Codex GPT-6",
-		carob_completion = 10
+		carob_LLM = "Codex GPT-6; Claude Opus 5.6",
+		carob_completion = 80
 	)
 
-	f1 <- ff[basename(ff) == "hh0.xlsx"]
+	f0 <- ff[basename(ff) == "hh0.xlsx"]
+	f1 <- ff[basename(ff) == "hh1_demograhic.xlsx"]
+	f2 <- ff[basename(ff) == "hh2_2_cleaned.xlsx"]
+	f31 <- ff[basename(ff) == "hh3_1_cleaned.xlsx"]
+	f33 <- ff[basename(ff) == "hh3_3.xlsx"]
+	f51 <- ff[basename(ff) == "hh5_1_1_cleaned.xlsx"]
+	fgps <- ff[basename(ff) == "hh5_1_2.xlsx"]
+	f52 <- ff[basename(ff) == "hh5_2_cleaned.xlsx"]
+	f53 <- ff[basename(ff) == "hh5_3.xlsx"]
+	f55 <- ff[basename(ff) == "hh5_5_cleaned.xlsx"]
+	f56 <- ff[basename(ff) == "hh5_6_cleaned.xlsx"]
+	f57 <- ff[basename(ff) == "hh5_7_cleaned.xlsx"]
+	f58 <- ff[basename(ff) == "hh5_8_cleaned.xlsx"]
+	f59 <- ff[basename(ff) == "hh5_9_cleaned.xlsx"]
+	f510 <- ff[basename(ff) == "hh5_10_cleaned.xlsx"]
+	f511 <- ff[basename(ff) == "hh5_11_cleaned.xlsx"]
+	f512 <- ff[basename(ff) == "hh5_12_cleaned.xlsx"]
+	f513 <- ff[basename(ff) == "hh5_13_cleaned.xlsx"]
+	f514 <- ff[basename(ff) == "hh5_14.xlsx"]
+	f516 <- ff[basename(ff) == "hh5_16_cleaned.xlsx"]
+	f517 <- ff[basename(ff) == "hh5_17_cleaned.xlsx"]
+	f518 <- ff[basename(ff) == "hh5_18_cleaned.xlsx"]
+	f61 <- ff[basename(ff) == "hh6_1_cleaned.xlsx"]
+
+	r0 <- carobiner::read.excel(f0)
 	r1 <- carobiner::read.excel(f1)
-	f2 <- ff[basename(ff) == "hh5_3.xlsx"]
 	r2 <- carobiner::read.excel(f2)
-	f3 <- ff[basename(ff) == "hh1_demograhic.xlsx"]
-	r3 <- carobiner::read.excel(f3)
+	r31 <- carobiner::read.excel(f31)
+	r33 <- carobiner::read.excel(f33)
+	r51 <- carobiner::read.excel(f51)
+	rgps <- carobiner::read.excel(fgps)
+	r52 <- carobiner::read.excel(f52)
+	r53 <- carobiner::read.excel(f53)
+	r55 <- carobiner::read.excel(f55)
+	r56 <- carobiner::read.excel(f56)
+	r57 <- carobiner::read.excel(f57)
+	r58 <- carobiner::read.excel(f58)
+	r59 <- carobiner::read.excel(f59)
+	r510 <- carobiner::read.excel(f510)
+	r511 <- carobiner::read.excel(f511)
+	r512 <- carobiner::read.excel(f512)
+	r513 <- carobiner::read.excel(f513)
+	r514 <- carobiner::read.excel(f514)
+	r516 <- carobiner::read.excel(f516)
+	r517 <- carobiner::read.excel(f517)
+	r518 <- carobiner::read.excel(f518)
+	r61 <- carobiner::read.excel(f61)
+
+	acre <- 0.4046863
 
 	# Code_sheet_Final.doc
 	regions <- c("1"="Morogoro", "2"="Mbeya", "3"="Shinyanga")
@@ -176,46 +138,357 @@ notes <- "
 		"Supa Malolo", "Shingo ya mwali", "Kizurizuri", "Pamba nyeupe", "Chuba", "Taiwan", "Mchuzi wa jogoo", "Mtunguja", "Supa pamba", "India mpauko",
 		"India ya rangi mkia", "Suba mati", "Mwendambio", "Mahiya", "Pijo", "SARO1", "URO", "Fayadume", "SR54", "Mkia wa mbuzi")
 
-	r2 <- r2[!is.na(r2$s03) & r2$s03 > 0, ]
-	i <- match(r2$hhid, r1$hhid)
+	improved <- c(1:7, 9, 45, 51, 67, 79, 86, 96)
 
-	variety <- varieties[r2$s03]
-	other <- r2$s03 == 8 & !is.na(r2$s02)
-	variety[other] <- trimws(r2$s02[other])
-
-	area <- ifelse(r2$s04 > 0, r2$s04 * 0.4046863, NA)
-	seedkg <- ifelse(r2$s08amt >= 0 & r2$s08conv > 0, r2$s08amt * r2$s08conv, NA)
-
-	d <- data.frame(
-		hhid = as.character(r2$hhid),
-		country = "Tanzania",
-		adm1 = as.vector(regions[as.character(r1$region[i])]),
-		adm2 = as.vector(districts[as.character(r1$district[i])]),
-		adm3 = as.vector(wards[as.character(r1$ward[i])]),
-		location = as.vector(villages[as.character(r1$village[i])]),
-		variety_slot_ = as.integer(r2$s01),
-		crop = "rice",
-		variety = variety,
-		field_size = area,
-		seed_rate = seedkg / area
+	crops <- data.frame(
+		code = c(110:121, 220:223, 330:333, 440:443, 445, 551, 554:556, 559:566, 568, 664:668, 670:672, 770:772, 880, 1001:1004,
+			5, 101, 102, 200, 212, 356, 654, 710, 2201, 8801),
+		crop = c("common bean", "cowpea", "pea", "groundnut", "soybean", "mung bean", "pigeon pea", "green bean", "crotalaria", NA, "bambara groundnut", "chickpea",
+			"maize", "millet", "sorghum", "wheat", "cassava", "potato", "sweetpotato", "yam", "cocoa", "coffee", "cotton", "sugarcane", "tobacco",
+			"cabbage", "chili pepper", "cucumber", "eggplant", "vegetable", "okra", "onion", "pepper", "pumpkin", "spinach", "squash", "tomato", "amaranth",
+			"mango", "orange", "papaya", "passion fruit", "pineapple", "watermelon", "coconut", "lime", "banana", "banana", "banana", "rice", "sesame", "sunflower", "cashew", "oil palm",
+			"maize", "chickpea", "sunflower", "maize", "chickpea", "sweetpotato", "spinach", "banana", "maize", "rice")
 	)
 
-	geo <- data.frame(
-		adm2 = c("Kilombero", "Mvomero", "Kyela", "Mbarali", "Shinyanga Rural", "Kahama"),
-		latitude = c(-8.13, -6.30, -9.58, -8.52, -3.70, -3.83),
-		longitude = c(36.68, 37.45, 33.85, 34.33, 33.42, 32.60)
+	## main rice plot, wet season 2009
+	d1 <- data.frame(
+		hhid = as.character(r51$hhid),
+		area = ifelse(r51$q514 > 0, r51$q514 * acre, NA),
+		irrigated = c(TRUE, FALSE, NA)[match(r51$q518, c(1, 2, 9))]
 	)
-	d <- merge(d, geo, by="adm2", all.x=TRUE)
-	d$geo_from_source <- FALSE
-	d$trial_id <- paste(d$hhid, d$variety_slot_, sep="-")
-	# The provider's household summary has one record per household.
-	dHh <- unique(data.frame(
-		hhid = as.character(r3$hhid),
-		age = r3$headage,
-		hh_size = r3$hhsize
-	))
-	repeated <- duplicated(dHh$hhid) | duplicated(dHh$hhid, fromLast=TRUE)
-	d <- merge(d, dHh[!is.na(dHh$hhid) & !repeated, ], by="hhid", all.x=TRUE, sort=FALSE)
+	harv <- data.frame(
+		hhid = as.character(r518$hhid),
+		cf = ifelse(r518$q5182cf > 0, r518$q5182cf, NA),
+		qty = ifelse(r518$q5182qty > 0, r518$q5182qty, NA),
+		hday = r518$q5181dd,
+		hmonth = r518$q5181mm
+	)
+	# the weight of a bag in 2008
+	cf08 <- data.frame(hhid = as.character(r61$hhid), cf08 = ifelse(r61$q611cf > 0 & r61$q611cf <= 200, r61$q611cf, NA))
+	harv <- merge(harv, cf08, by="hhid", all.x=TRUE)
+	harv$cf <- ifelse(is.na(harv$cf), harv$cf08, harv$cf)
+	harv$production <- harv$qty * harv$cf
+	# day and month switched
+	i <- which(harv$hmonth > 12 & harv$hday %in% 1:12)
+	harv[i, c("hday", "hmonth")] <- harv[i, c("hmonth", "hday")]
+
+	## the same plot in 2004 to 2008
+	irr <- d1[, c("hhid", "irrigated")]
+	d1 <- merge(d1, harv, by="hhid", all.x=TRUE)
+	d1 <- d1[!is.na(d1$area), ]
+	d1$harvest_date <- "2009"
+
+	d2 <- lapply(c("08", "07", "06", "05", "04"), \(y) {
+		data.frame(
+			hhid = as.character(r518$hhid),
+			area = r518[[paste0("q5185ws", y)]] * acre,
+			qty = r518[[paste0("q5185hws", y)]],
+			harvest_date = paste0("20", y)
+		)
+	})
+	d2 <- do.call(rbind, d2)
+	d2 <- d2[which(d2$area > 0 & d2$qty > 0), ]
+	d2 <- merge(d2, harv[, c("hhid", "cf")], by="hhid", all.x=TRUE)
+	d2$production <- d2$qty * d2$cf
+	d2$qty <- d2$cf <- NULL
+	d2 <- d2[!is.na(d2$production), ]
+	d2 <- merge(d2, irr, by="hhid", all.x=TRUE)
+
+	## planting
+	plt <- data.frame(
+		hhid = as.character(r52$hhid),
+		planting_method = c("transplanting", "direct seeding", "direct seeding;transplanting")[match(r52$ce01, 1:3)],
+		day = ifelse(r52$ce01 == 1, r52$ce04dd, r52$ce03dd),
+		month = ifelse(r52$ce01 == 1, r52$ce04mm, r52$ce03mm),
+		tday = r52$ce05dd,
+		tmonth = r52$ce05mm
+	)
+	i <- which(plt$tmonth > 12 & plt$tday %in% 1:12)
+	plt[i, c("tday", "tmonth")] <- plt[i, c("tmonth", "tday")]
+	plt$planting_date <- ifelse(plt$month %in% 1:12 & plt$day %in% 1:31,
+		sprintf("%d-%02d-%02d", ifelse(plt$month >= 9, 2008L, 2009L), as.integer(plt$month), as.integer(plt$day)), NA)
+	plt$transplanting_date <- ifelse(plt$tmonth %in% 1:12 & plt$tday %in% 1:31,
+		sprintf("%d-%02d-%02d", ifelse(plt$tmonth >= 9, 2008L, 2009L), as.integer(plt$tmonth), as.integer(plt$tday)), NA)
+	# days that do not exist (e.g. 31 November)
+	plt$planting_date[is.na(as.Date(plt$planting_date, format="%Y-%m-%d"))] <- NA
+	plt$transplanting_date[is.na(as.Date(plt$transplanting_date, format="%Y-%m-%d"))] <- NA
+	days <- as.integer(as.Date(plt$transplanting_date) - as.Date(plt$planting_date))
+	plt$transplanting_date[which(days < 7 | days > 90)] <- NA
+	d1 <- merge(d1, plt[, c("hhid", "planting_method", "planting_date", "transplanting_date")], by="hhid", all.x=TRUE)
+
+	hdate <- ifelse(d1$hmonth %in% 1:12 & d1$hday %in% 1:31, sprintf("2009-%02d-%02d", as.integer(d1$hmonth), as.integer(d1$hday)), NA)
+	hdate[is.na(as.Date(hdate, format="%Y-%m-%d"))] <- NA
+	days <- as.integer(as.Date(hdate) - as.Date(d1$planting_date))
+	ok <- !is.na(hdate) & ((is.na(days) & d1$hmonth %in% 4:10) | (days >= 80 & days <= 300) %in% TRUE)
+	d1$harvest_date[ok] <- hdate[ok]
+
+	## seed and varieties
+	s <- r53[which(r53$s03 > 0 & r53$s04 > 0), ]
+	s$variety <- varieties[s$s03]
+	i <- which(s$s03 == 8)
+	s$variety[i] <- trimws(s$s02[i])
+	s$variety[s$variety %in% c("-9", "Others", "Mixed")] <- NA
+	s$variety_type <- ifelse(is.na(s$variety), NA, ifelse(s$s03 %in% improved, "improved", "landrace"))
+	s$seed <- ifelse(s$s08amt > 0 & s$s08conv > 0, s$s08amt * s$s08conv, NA)
+	s$hhid <- as.character(s$hhid)
+	v <- unique(s[!is.na(s$variety), c("hhid", "variety")])
+	v <- aggregate(variety ~ hhid, v, \(x) paste(x, collapse="; "))
+	vt <- unique(s[!is.na(s$variety), c("hhid", "variety_type")])
+	vt <- aggregate(variety_type ~ hhid, vt, \(x) paste(sort(x), collapse=";"))
+	seed <- aggregate(seed ~ hhid, s, sum, na.action=na.pass)
+	d1 <- merge(d1, v, by="hhid", all.x=TRUE)
+	d1 <- merge(d1, vt, by="hhid", all.x=TRUE)
+	d1 <- merge(d1, seed, by="hhid", all.x=TRUE)
+	d1$seed_rate <- d1$seed / d1$area
+
+	## mineral fertilizer
+	ferts <- data.frame(
+		cf03 = c(2, 3, 4, 5, 7, 8, 9),
+		fertilizer_type = c("NPK", "NPK", "urea", "DAP", "CAN", "DAS", "Minjingu"),
+		N = c(12, NA, 46, 18, 26, 21, 0),
+		P = c(10.5, NA, 0, 20.1, 0, 0, 12.7),
+		K = c(10, NA, 0, 0, 0, 0, 0)
+	)
+	fert <- merge(r57[!is.na(r57$cf03), ], ferts, by="cf03")
+	foliar <- grepl("boost|busta", fert$cf02, ignore.case=TRUE)
+	fert$fertilizer_type[foliar] <- "foliar"
+	fert[foliar, c("N", "P", "K")] <- 0
+	fert$kg <- fert$cf04qty * fert$cf04cf
+	fert$kg[fert$cf04unit == 1 & fert$cf04qty == 1 & fert$cf05 >= 20000] <- 50
+	fert$fertilizer_cost <- ifelse(fert$cf04unit == 1 & fert$cf05 > 3000, fert$cf05, fert$cf04qty * fert$cf05)
+	fert$N_fertilizer <- fert$kg * fert$N / 100
+	fert$P_fertilizer <- fert$kg * fert$P / 100
+	fert$K_fertilizer <- fert$kg * fert$K / 100
+	fert$hhid <- as.character(fert$hhid)
+	ftype <- aggregate(fertilizer_type ~ hhid, fert, \(x) paste(unique(x), collapse=";"))
+	fert <- aggregate(fert[, c("N_fertilizer", "P_fertilizer", "K_fertilizer", "fertilizer_cost")], fert["hhid"], sum)
+	fert <- merge(ftype, fert, by="hhid")
+	d1 <- merge(d1, fert, by="hhid", all.x=TRUE)
+	nofert <- d1$hhid %in% r57$hhid[which(r57$cf01 == 2.1 & r57$q571 == 2)] & is.na(d1$fertilizer_type)
+	d1$fertilizer_used <- ifelse(!is.na(d1$fertilizer_type), TRUE, ifelse(nofert, FALSE, NA))
+	d1$fertilizer_type[nofert] <- "none"
+	d1[nofert, c("N_fertilizer", "P_fertilizer", "K_fertilizer")] <- 0
+
+	## organic fertilizer
+	om <- r58[which(r58$q58 == 1 & r58$of03qty > 0), ]
+	om <- data.frame(hhid = as.character(om$hhid), OM_used = TRUE, OM_amount = om$of03qty * om$of03cf)
+	d1 <- merge(d1, om, by="hhid", all.x=TRUE)
+	noom <- d1$hhid %in% r58$hhid[which(r58$of01 == 3.1 & r58$q58 == 2)] & is.na(d1$OM_used)
+	d1$OM_used[noom] <- FALSE
+	d1$OM_amount[noom] <- 0
+
+	## pesticides
+	pest <- r510[which(r510$i03 %in% 1:2), ]
+	pest$product <- "unknown"
+	pest$product[grepl("2.*4.*D", pest$i02, ignore.case=TRUE)] <- "2,4-D"
+	pest$product[grepl("ametr|ameth", pest$i02, ignore.case=TRUE)] <- "ametryn"
+	pest$product[grepl("round", pest$i02, ignore.case=TRUE)] <- "glyphosate"
+	pest$product[grepl("stomp", pest$i02, ignore.case=TRUE)] <- "pendimethalin"
+	pest$product[grepl("durs|dusb", pest$i02, ignore.case=TRUE)] <- "chlorpyrifos"
+	pest$product[grepl("karate", pest$i02, ignore.case=TRUE)] <- "lambda-cyhalothrin"
+	pest$product[grepl("selecron", pest$i02, ignore.case=TRUE)] <- "profenofos"
+	pest$product[grepl("thionex", pest$i02, ignore.case=TRUE)] <- "endosulfan"
+	pest$cost <- ifelse(pest$i04qty > 0 & pest$i05 > 0, pest$i04qty * pest$i05, NA)
+	pest$hhid <- as.character(pest$hhid)
+	h <- pest[pest$i03 == 1, ]
+	herb <- merge(aggregate(product ~ hhid, h, \(x) paste(unique(x), collapse=";")), aggregate(cost ~ hhid, h, sum, na.action=na.pass), by="hhid")
+	names(herb) <- c("hhid", "herbicide_product", "herbicide_cost")
+	h <- pest[pest$i03 == 2, ]
+	ins <- merge(aggregate(product ~ hhid, h, \(x) paste(unique(x), collapse=";")), aggregate(cost ~ hhid, h, sum, na.action=na.pass), by="hhid")
+	names(ins) <- c("hhid", "insecticide_product", "insecticide_cost")
+	d1 <- merge(d1, herb, by="hhid", all.x=TRUE)
+	d1 <- merge(d1, ins, by="hhid", all.x=TRUE)
+	nopest <- d1$hhid %in% r510$hhid[which(r510$i01 == 4.1 & r510$q5101 == 2)]
+	known <- nopest | d1$hhid %in% pest$hhid
+	d1$herbicide_used <- ifelse(!is.na(d1$herbicide_product), TRUE, ifelse(known, FALSE, NA))
+	d1$insecticide_used <- ifelse(!is.na(d1$insecticide_product), TRUE, ifelse(known, FALSE, NA))
+
+	## labour. Each table has the same columns, with a different prefix
+	labtabs <- list(q56l=r56, q59l=r59, q511l=r511, q512l=r512, q513l=r513, q514l=r514, q517l=r517)
+	lab <- lapply(names(labtabs), \(p) {
+		x <- labtabs[[p]]
+		n <- as.matrix(x[, paste0(p, c("04mnum", "04wnum", "04cnum"))])
+		dd <- as.matrix(x[, paste0(p, c("04mday", "04wday", "04cday"))])
+		hh <- as.matrix(x[, paste0(p, c("04mhrs", "04whrs", "04chrs"))])
+		n[which(n < 0)] <- 0
+		dd[which(dd < 0)] <- 0
+		hh[which(hh < 0)] <- 0
+		hh[which(hh > 16)] <- NA
+		pd <- n * dd * hh / 8
+		pd[which(n == 0)] <- 0
+		cost <- x[[paste0(p, "07cost")]] * x[[paste0(p, "07num")]]
+		cost[which(x[[paste0(p, "07cost")]] < 0 | x[[paste0(p, "07num")]] < 0)] <- NA
+		hired <- x[[paste0(p, "05")]] %in% 1:2 | (cost > 0) %in% TRUE
+		none <- rowSums(!is.na(n)) == 0
+		data.frame(hhid = as.character(x$hhid), table = p,
+			labour = ifelse(none, 0, rowSums(pd)),
+			cost = ifelse(hired, cost, 0))
+	})
+	lab <- do.call(rbind, lab)
+	lab$fertilizer_labour <- ifelse(lab$table == "q59l", lab$labour, 0)
+	lab$weeding_labour <- ifelse(lab$table == "q513l", lab$labour, 0)
+	lab$weeding_labour_cost <- ifelse(lab$table == "q513l", lab$cost, 0)
+	lab$labour_cost <- lab$cost
+	lab <- aggregate(lab[, c("labour", "fertilizer_labour", "weeding_labour", "labour_cost", "weeding_labour_cost")], lab["hhid"], sum)
+	d1 <- merge(d1, lab, by="hhid", all.x=TRUE)
+
+	## animals and machines for land preparation, harvest and transport
+	e1 <- r55[which(r55$q55ma04 > 0), ]
+	e2 <- r516[which(r516$q516ma04 > 0), ]
+	trac <- data.frame(hhid = as.character(e1$hhid), land_prep_traction = c("animal", "power tiller", "tractor")[match(e1$q55ma03, 1:3)])
+	trac <- unique(trac[!is.na(trac$land_prep_traction), ])
+	trac <- aggregate(land_prep_traction ~ hhid, trac, \(x) paste(sort(x), collapse=";"))
+	d1 <- merge(d1, trac, by="hhid", all.x=TRUE)
+	manual <- is.na(d1$land_prep_traction) & d1$hhid %in% r55$hhid[which(r55$q551 == 2)]
+	d1$land_prep_traction[manual] <- "manual"
+	equip <- data.frame(
+		hhid = as.character(c(e1$hhid, e2$hhid)),
+		how = c(e1$q55ma05, e2$q516ma05),
+		cost = c(e1$q55ma08cost, e2$q516ma08cost),
+		num = c(e1$q55ma08no, e2$q516ma08no)
+	)
+	equip$cost[which(equip$cost < 0 | equip$num < 0)] <- NA
+	# own equipment has no contract
+	equip$equipment_cost <- ifelse(equip$how %in% 1:2 & is.na(equip$num), 0, equip$cost * equip$num)
+	equip <- aggregate(equipment_cost ~ hhid, equip, sum, na.action=na.pass)
+	d1 <- merge(d1, equip, by="hhid", all.x=TRUE)
+	d1$equipment_cost[manual & is.na(d1$equipment_cost) & !(d1$hhid %in% e2$hhid)] <- 0
+
+	## inputs per ha
+	v <- c("N_fertilizer", "P_fertilizer", "K_fertilizer", "fertilizer_cost", "OM_amount", "herbicide_cost", "insecticide_cost",
+		"labour", "fertilizer_labour", "weeding_labour", "labour_cost", "weeding_labour_cost", "equipment_cost")
+	d1[, v] <- d1[, v] / d1$area
+	d1[which(d1$labour > 1000), c("labour", "fertilizer_labour", "weeding_labour")] <- NA
+
+	## price of the paddy sold from May to August 2009
+	k <- sprintf("%02d", 14:17)
+	sale <- data.frame(
+		hhid = rep(as.character(r61$hhid), 4),
+		qty = unlist(r61[, paste0("q61tr201_", k)]),
+		cf = unlist(r61[, paste0("q61tr203_", k)]),
+		type = unlist(r61[, paste0("q61tr204_", k)]),
+		price = unlist(r61[, paste0("q61tr205_", k)])
+	)
+	sale <- sale[which(sale$qty > 0 & sale$cf >= 10 & sale$cf <= 200 & sale$type == 1 & sale$price > 0), ]
+	sale$crop_price <- sale$price / sale$cf
+	sale <- sale[sale$crop_price >= 100 & sale$crop_price <= 1500, ]
+	sale <- aggregate(crop_price ~ hhid, sale, mean)
+	d1 <- merge(d1, sale, by="hhid", all.x=TRUE)
+
+	d1 <- d1[, !(names(d1) %in% c("cf", "cf08", "qty", "hday", "hmonth", "seed"))]
+	d12 <- carobiner::bindr(d1, d2)
+	d12$plot_id <- "1"
+	d12$season <- "wet"
+	d12$crop <- "rice"
+
+	## other plots and crops
+	k <- c("pid", "lid", "cname", "cid", "ci1", "ci2", "ci9", "ci10", "ci11", "ci14")
+	x1 <- r31[, c("hhid", paste0("q31", k))]
+	x2 <- r33[, c("hhid", paste0("q33", k))]
+	names(x1) <- names(x2) <- c("hhid", k)
+	x1$harvest_date <- "2009"
+	x1$season <- "wet"
+	x2$harvest_date <- "2008"
+	x2$season <- "dry"
+	# the main rice plot is already included
+	x1 <- x1[!(x1$pid %in% 1 & x1$cid %in% 880), ]
+	x <- rbind(x1, x2)
+	x <- x[!is.na(x$cname) & x$cname != "-9", ]
+	x <- merge(x, crops, by.x="cid", by.y="code", all.x=TRUE)
+	x$crop[which(x$cid == 556 & grepl("onion", x$cname))] <- "onion"
+	x$crop[which(x$cid == 556 & grepl("tomato", x$cname))] <- "tomato"
+	x$crop[which(x$cid == 556 & grepl("vegetable", x$cname))] <- "vegetable"
+	x$crop[which(x$cid == 770 & grepl("beans", x$cname, ignore.case=TRUE))] <- "common bean"
+	x$crop[which(x$cid == 770 & grepl("cocoa", x$cname, ignore.case=TRUE))] <- "cocoa"
+	i <- is.na(x$crop)
+	x$crop[i & grepl("palm", x$cname, ignore.case=TRUE)] <- "oil palm"
+	x$crop[i & grepl("cowpea", x$cname, ignore.case=TRUE)] <- "cowpea"
+	x$crop[i & grepl("sugar", x$cname, ignore.case=TRUE)] <- "sugarcane"
+	x$crop[i & grepl("chick", x$cname, ignore.case=TRUE)] <- "chickpea"
+	x$crop[i & grepl("groundnut", x$cname, ignore.case=TRUE)] <- "groundnut"
+	x$crop[i & grepl("cassava", x$cname, ignore.case=TRUE)] <- "cassava"
+	x <- x[!is.na(x$crop), ]
+	good <- x$ci9 > 0 & x$ci11 > 0 & x$ci11 <= 200
+	d3 <- data.frame(
+		hhid = as.character(x$hhid),
+		plot_id = ifelse(x$pid %in% 1:10, as.character(x$pid), NA),
+		season = x$season,
+		harvest_date = x$harvest_date,
+		crop = x$crop,
+		area = ifelse(x$ci1 > 0, x$ci1 * acre, NA),
+		intercropped = c(FALSE, TRUE)[match(x$ci2, 1:2)],
+		production = ifelse(good %in% TRUE, x$ci9 * x$ci11, NA),
+		crop_price = ifelse(x$ci14 > 0 & x$ci11 > 0 & x$ci11 <= 200, x$ci14 / x$ci11, NA)
+	)
+	d3$crop_price[which(d3$crop_price < 50 | d3$crop_price > 5000)] <- NA
+
+	d <- carobiner::bindr(d12, d3)
+
+	d$yield <- d$production / d$area
+	cereal <- d$crop %in% c("rice", "maize", "sorghum", "millet", "wheat")
+	pulse <- d$crop %in% c("common bean", "cowpea", "pea", "groundnut", "soybean", "mung bean", "pigeon pea", "chickpea", "bambara groundnut", "sesame", "sunflower", "cashew", "cocoa", "coffee", "cotton")
+	d$yield[which(d$yield > ifelse(cereal, 14000, ifelse(pulse, 5000, 60000)))] <- NA
+	# far too low for rice
+	d$yield[which(d$crop == "rice" & d$yield > 0 & d$yield < 100)] <- NA
+	parts <- data.frame(
+		crop = c("groundnut", "bambara groundnut", "cassava", "potato", "sweetpotato", "yam", "sugarcane", "cotton", "cabbage", "amaranth", "spinach", "onion", "tobacco",
+			"tomato", "cucumber", "okra", "eggplant", "chili pepper", "pepper", "pumpkin", "squash", "mango", "orange", "papaya", "passion fruit", "pineapple", "watermelon", "coconut", "lime", "banana", "oil palm", "vegetable"),
+		yield_part = c("pod", "pod", "roots", "tubers", "roots", "tubers", "stems", "bolls", rep("leaves", 3), "bulbs", "leaves", rep("fruit", 18), NA)
+	)
+	d <- merge(d, parts, by="crop", all.x=TRUE)
+	d$yield_part[d$crop %in% c("rice", "maize", "sorghum", "millet", "wheat")] <- "grain"
+	d$yield_part[d$crop %in% c("common bean", "cowpea", "pea", "soybean", "mung bean", "pigeon pea", "chickpea", "sesame", "sunflower", "cashew", "cocoa", "coffee")] <- "seed"
+	names(d)[names(d) == "area"] <- "field_size"
+	d$production <- NULL
+
+	## households
+	hh <- data.frame(
+		hhid = as.character(r0$hhid),
+		region = r0$region, district = r0$district, ward = r0$ward, village = r0$village,
+		day = r0$qdint, month = r0$qmint
+	)
+	hh$adm1 <- unname(regions[as.character(hh$region)])
+	hh$adm2 <- unname(districts[as.character(hh$district)])
+	hh$adm3 <- unname(wards[as.character(hh$ward)])
+	hh$location <- unname(villages[as.character(hh$village)])
+	hh$interview_date <- ifelse(hh$day %in% 1:31, sprintf("%d-%02d-%02d", ifelse(hh$month < 3, 2010L, 2009L), as.integer(hh$month), as.integer(hh$day)), NA)
+	hh$interview_date[is.na(as.Date(hh$interview_date, format="%Y-%m-%d"))] <- NA
+
+	# positions of the plot corners
+	gps <- data.frame(
+		village = rep(rgps$village, 2),
+		latitude = -c(rgps$q5114, rgps$q5116) / 100000,
+		longitude = c(rgps$q5115, rgps$q5117) / 100000
+	)
+	gps <- gps[which(gps$latitude > -12 & gps$latitude < -1 & gps$longitude > 30 & gps$longitude < 40), ]
+	gps <- aggregate(cbind(latitude, longitude) ~ village, gps, median)
+	gps$latitude <- round(gps$latitude, 3)
+	gps$longitude <- round(gps$longitude, 3)
+	hh <- merge(hh, gps, by="village", all.x=TRUE)
+	hh <- hh[, c("hhid", "adm1", "adm2", "adm3", "location", "latitude", "longitude", "interview_date")]
+
+	demo <- data.frame(
+		hhid = as.character(r1$hhid),
+		hh_size = r1$hhsize,
+		age = r1$headage,
+		sex = ifelse(r1$fhead == 1, "female", "male"),
+		education_years = r1$eduhead
+	)
+	land <- unique(r2[r2$pc0 > 0, c("hhid", "pid", "pc0")])
+	land <- aggregate(pc0 ~ hhid, land, sum)
+	land <- data.frame(hhid = as.character(land$hhid), farmland = land$pc0 * acre)
+
+	d <- merge(d, hh, by="hhid", all.x=TRUE)
+	d <- merge(d, demo, by="hhid", all.x=TRUE)
+	d <- merge(d, land, by="hhid", all.x=TRUE)
+
+	# a few plots were entered twice
+	d <- unique(d)
+	d <- d[order(d$hhid, d$harvest_date, d$plot_id, d$crop), ]
+	d$country <- "Tanzania"
+	d$currency <- "TZS"
+	d$geo_from_source <- TRUE
+	d$geo_uncertainty <- 5000
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 

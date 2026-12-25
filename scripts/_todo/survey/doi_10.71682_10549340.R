@@ -1,8 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NEW VARIABLES
-# none
+## NEW VALUES
+# planting_implement: happy seeder, super seeder
+# fertilizer_type: nano urea
 
 carob_script <- function(path) {
 
@@ -13,28 +14,28 @@ This dataset was collected using two questionnaires developed by CIMMYT: the \"H
 "
 
 issues <- "
-	Fertilizer and yield on the main/fert sheets refer to one primary plot per season; attached by hhid+season+crop.
-	Nano urea, Zyme, Gromor, Sagarika, Micro Raja, Zinc, and Sulphur lack usable nutrient fractions; omitted from NPK.
-	Unlabelled NPK blend rows contribute fertilizer_type only (N/P/K left 0 for those products).
-	One household reports altitude 0 m; treated as missing GPS altitude.
-	Sugarcane yields up to ~185 t/ha kept as reported fresh cane; chili/vegetable highs also kept.
-	Two livestock-only households (Other / Oth_vegetables crops) omitted from long.
-	Some computed yields and N rates exceed terminag bounds (small areas or entry errors); kept as reported.
-	One household reports hh_size 63 (above terminag max 50); kept as reported.
+	The herbicides listed for the kharif season are wheat herbicides (metribuzin, clodinafop), and those listed for the rabi season are rice herbicides (pretilachlor, butachlor, bispyribac). The two tables were most likely swapped, and were used that way.
+	The machines used in the kharif season only have a number. The numbers were assumed to be the same as for the rabi season, which has the names.
+	Sugarcane yields of up to 185 t/ha are high, but not impossible, and were kept.
+	For cotton and sugarcane, fertilizer is reported for both seasons. The amounts were added up, but it is possible that the same applications were reported twice.
+	Wheat in the kharif season, and rice or soybean in the rabi season, are unlikely, but are reported for a few of the second plots. These may be errors.
+	It is not clear if the groundnut yield is for grain or pods; pods were assumed.
 "
 
 notes <- "
-	2023 carbon-farming household survey in Haryana and Madhya Pradesh, India (841 households, 983 plots).
-	Plot area converted to ha: local units / Land_unit_convertion * 0.4046863 (1 acre = 0.4046863 ha).
-	Acre rows have missing Land_unit_convertion; treated as 1 (already in acres).
-	Production in quintals (100 kg); crop_price from Rs/quintal / 100 (INR/kg).
-	NPK from urea, DAP, SSP, Potash (KCl), NPK 19:19:19, MKP 00:52:34, and NOP 13:00:45 using terminag fractions.
-	Livestock heads in long (hhid, animal, heads); buffalo/cattle age classes collapsed by species.
-	Publication: doi:10.1080/14693062.2024.2416497.
-	Not processed: Herbicide, pesticide, lime, machinery, planting-material, climate-change, agri-tech, assets, and income sheets.
-	Not processed: Carbon Farming Lead Farmer 2023 CIMMYT Survey Data.xlsx (village-level lead-farmer questionnaire).
-	Not processed: Carbon-credit awareness and participation opinion columns on the main sheet.
-	Not processed: Grouped Other / Oth_vegetables / oth_Pulses / Oth_oil-crops / Fallow plot crops.
+	Survey of 841 households with 983 plots in Haryana and Madhya Pradesh, India, from July to October 2023. The data are for the kharif season of 2022 and the rabi season of 2022-23, with one record per plot and season.
+	Yield, price, variety, dates and inputs were only asked for the first plot of each household. The second plot (142 households) has its area, crop, soil, tenure, irrigation and herbicide use.
+	For 45 first plots, the crop in the plot table is not the same as the crop in the main table. The crop in the main table was used, as it is the one that the yield and inputs refer to.
+	Cotton, sugarcane and ginger that were reported for both seasons are one crop, with one record and season \"kharif;rabi\".
+	Crops reported as \"other\", or as other vegetables or pulses, were identified with the names in the plot table. Crops without a name, and fallow, were removed; fallow is in previous_crop as \"none\".
+	Areas were converted to hectares with the number of local units per acre that each household reported. Production was reported in quintals (100 kg).
+	Harvests of zero have yield NA. One maize crop was not harvested because of an accident; it had been entered as chickpea.
+	N, P and K are NA if a compound fertilizer without a formula was used. \"Potash\" is KCl, and \"Super\" is SSP. Zinc, sulphur, micronutrients and growth stimulants do not affect N, P and K, and are not in fertilizer_type.
+	The fertilizer rates of one plot are NA, as the amount of urea (300 quintal on 6 acres) is impossible. N rates above 600 kg/ha are NA. Seed rates of sugarcane are NA (units not clear), as is one of wheat (19.8 t/ha).
+	previous_crop_burnt is only known for the rabi season. Prices below 1 INR/kg are NA, and so are household sizes of 57 and 63 (three households) and more than 50 irrigations.
+	sex is that of the respondent. The number of animals of the household is in long, linked by hhid; it does not separate goats and sheep, and chickens and ducks (poultry).
+	NOT PROCESSED: names and amounts of herbicides, pesticides, zinc, sulphur and biofertilizer; hours of irrigation and pumping cost; laser levelling; use of the residues.
+	NOT PROCESSED: participation in, and opinions about carbon farming; climate change; adoption of technologies; assets and income; survey of lead farmers.
 "
 
 	uri <- "doi:10.71682/10549340"
@@ -48,240 +49,331 @@ notes <- "
 		design = NA,
 		data_type = "survey",
 		treatment_vars = "none",
-		response_vars = "yield;field_size;crop_price;N_fertilizer;P_fertilizer;K_fertilizer",
+		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 60
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5.6",
+		carob_completion = 75
 	)
 
 	f1 <- ff[basename(ff) == "Carbon Farming HH 2023 CIMMYT Survey Data_1.xlsx"]
 
-	# r1: plot-level crop, area, soil, tenure, irrigation, residue burning
+	# r1: plots (one or two per household)
 	r1 <- carobiner::read.excel(f1, sheet="Plot_inf_details", col_types="text")
-	# r2: household GPS, demographics, primary-plot production and manure use
+	# r2: household, and production of the first plot
 	r2 <- carobiner::read.excel(f1, sheet="Carbon_farming_Main_sheet", col_types="text")
-	# r3: kharif chemical fertilizer products and quantities
+	# r3, r4: mineral fertilizer
 	r3 <- carobiner::read.excel(f1, sheet="Chem_fert_kh_details", col_types="text")
-	# r4: rabi chemical fertilizer products and quantities
 	r4 <- carobiner::read.excel(f1, sheet="Chem_fert_rb_details", col_types="text")
-	# r5: livestock ownership by species class
+	# r5: livestock
 	r5 <- carobiner::read.excel(f1, sheet="Amenities_livestock_details", col_types="text")
+	# r6, r7: seed
+	r6 <- carobiner::read.excel(f1, sheet="Planting_material_kh_details", col_types="text")
+	r7 <- carobiner::read.excel(f1, sheet="Planting_material_rb_details", col_types="text")
+	# r8, r9: machines
+	r8 <- carobiner::read.excel(f1, sheet="Machinea_kh_details", col_types="text")
+	r9 <- carobiner::read.excel(f1, sheet="Machine_rb_details", col_types="text")
+	# r10: herbicides for wheat (in the table for the kharif season)
+	r10 <- carobiner::read.excel(f1, sheet="Herbicides_kh_details", col_types="text")
+	# r11, r12: insecticides and fungicides
+	r11 <- carobiner::read.excel(f1, sheet="Pesticides_kh_details", col_types="text")
+	r12 <- carobiner::read.excel(f1, sheet="Pesticides_rb_details", col_types="text")
 
-	# local units / units-per-acre * 0.4046863 ha/acre (Variable_description)
-	to_ha <- function(area, conv, unit) {
-		a <- as.numeric(trimws(area))
-		c <- as.numeric(trimws(conv))
-		u <- trimws(as.character(unit))
-		c[is.na(c) & u == "Acre"] <- 1
-		a / c * 0.4046863
-	}
+	# the household table has the factor to convert local units to hectares
+	r2$ha_unit <- 0.4046863 / ifelse(r2$Land_unit == "Acre", 1, as.numeric(r2$Land_unit_convertion))
 
-	cmap <- c(
+	cropnames <- c(
 		Cotton = "cotton", Soybean = "soybean", Maize = "maize", Wheat = "wheat",
 		Groundnut = "groundnut", Sorghum = "sorghum", Basmati_Rice = "rice",
 		Course_Rice = "rice", Sugarcane = "sugarcane", Chillies = "chili pepper",
-		Bengal_gram = "chickpea", "Mustard/Rapeseed" = "mustard", Pearl_millet = "pearl millet"
+		Bengal_gram = "chickpea", "Mustard/Rapeseed" = "mustard", Pearl_millet = "pearl millet",
+		"Brinjal"="eggplant", "GINGER"="ginger", "Broad bean"="faba bean", "Cucumber"="cucumber",
+		"Flax"="flax", "Flax seed"="flax", "Garlic"="garlic", "Green peas"="pea", "India  peas"="pea",
+		"Indian pea"="pea", "Indian peas"="pea", "Kheshari"="grass pea",
+		"\u0932\u0939\u0938\u0941\u0928 \u0915\u0940 \u0916\u0947\u0924\u0940 \u0915\u093f\u092f\u093e \u0925\u093e"="garlic", "\u0932\u0939\u0938\u0942\u0928"="garlic",
+		Fallow = "none"
 	)
-	stn <- c(MP = "Madhya Pradesh", HR = "Haryana")
-	tenure_map <- c(owned = "owned", leased_in = "leased", shared_in = "sharecropped", others = "other")
-	sq_map <- c(high_fertile = "high", medium_fertile = "medium", low_fertile = "low")
 
-	# d1: one row per plot x season
-	one <- function(cropcol, areacol, season, irr_n_col, burn_col) {
-		raw <- trimws(as.character(r1[[cropcol]]))
-		crop <- unname(cmap[raw])
-		ha <- to_ha(r1[[areacol]], r1$Land_unit_convertion, r1$Land_unit)
-		ok <- !is.na(crop) & !is.na(ha) & ha > 0
-		hh <- trimws(as.character(r1$HH_ID))
-		st <- trimws(as.character(r1$State))
-		adm1 <- unname(stn[st])
-		adm1[is.na(adm1)] <- st[is.na(adm1)]
-		variety <- rep(NA_character_, length(raw))
-		variety[raw == "Basmati_Rice"] <- "Basmati"
-		variety_type <- ifelse(raw == "Basmati_Rice", "basmati",
-			ifelse(raw == "Course_Rice", "coarse", NA_character_))
-		irr_n <- as.integer(trimws(r1[[irr_n_col]]))
-		irr_src <- ifelse(trimws(as.character(r1$Plot_irr_canal)) == "Yes", "canal",
-			ifelse(trimws(as.character(r1$Plot_irr_source_tw_gw)) == "Yes", "groundwater",
-			ifelse(trimws(as.character(r1$Plot_irr_source_other)) == "Yes", "other", NA_character_)))
-		burnv <- tolower(trimws(as.character(r1[[burn_col]])))
-		burnt <- ifelse(burnv %in% c("yes-fully", "yes-partly"), TRUE,
-			ifelse(burnv == "no", FALSE, NA))
-		data.frame(
-			country = "India",
-			adm1 = carobiner::fix_name(adm1[ok], "title"),
-			adm2 = carobiner::fix_name(trimws(as.character(r1$District))[ok], "title"),
-			adm3 = carobiner::fix_name(trimws(as.character(r1$Block))[ok], "title"),
-			location = carobiner::fix_name(trimws(as.character(r1$Village))[ok], "title"),
-			hhid = hh[ok],
-			field_id = trimws(as.character(r1$Index))[ok],
-			trial_id = paste(hh[ok], trimws(as.character(r1$Index))[ok], season),
-			crop = crop[ok],
-			variety = variety[ok],
-			variety_type = variety_type[ok],
-			field_size = ha[ok],
-			season = season,
-			soil_type = tolower(trimws(as.character(r1$Soil_type)))[ok],
-			soil_quality = unname(sq_map[trimws(as.character(r1$Soil_fert))])[ok],
-			land_tenure = unname(tenure_map[trimws(as.character(r1$Plot_tenure))])[ok],
-			irrigated = trimws(as.character(r1$Plot_irr))[ok] %in% c("always", "sometimes"),
-			irrigation_number = irr_n[ok],
-			irrigation_source = irr_src[ok],
-			previous_crop_burnt = burnt[ok],
-			farmland = to_ha(r1$Total_cultvtd_land, r1$Land_unit_convertion, r1$Land_unit)[ok],
-			on_farm = TRUE,
-			is_survey = TRUE,
-			geo_from_source = TRUE,
-			date = "2023",
-			survey_year = 2023L
-		)
+	# plots: general information
+	i <- match(r1$HH_ID, r2$HH_ID)
+	first <- !duplicated(r1$HH_ID)
+	p <- data.frame(
+		hhid = r1$HH_ID,
+		field_id = r1$Index,
+		first = first,
+		soil_type = r1$Soil_type,
+		soil_quality = unname(c(high_fertile="high", medium_fertile="medium", low_fertile="low")[r1$Soil_fert]),
+		land_tenure = unname(c(owned="owned", leased_in="leased", shared_in="sharecropped", others="other")[r1$Plot_tenure]),
+		irrigated = r1$Plot_irr %in% c("always", "sometimes")
+	)
+	src <- unname(c("open-well"="groundwater", "Canal"="canal", "River"="river", "Pond/tank"="pond")[r1$Plot_irr_source_other])
+	tube <- r1$Plot_irr_source_tw_gw %in% "Yes"
+	p$irrigation_source <- ifelse(tube & !is.na(src) & (src != "groundwater"), paste0("groundwater;", src), ifelse(tube, "groundwater", src))
+	p$irrigation_source[!p$irrigated] <- "none"
+
+	# crop groups (e.g. "Other") for which there is a name in the plot table
+	groups <- c("Other", "Oth_vegetables", "oth_Pulses/legumes", "Oth_oil-crops")
+
+	# kharif 2022
+	kh <- data.frame(p,
+		season = "kharif",
+		group = ifelse(first, r2$Plot_kh_crp_2022[i], r1$Plot_crop_kh),
+		field_size = as.numeric(ifelse(first, r2$Plot_area_kh[i], r1$Plot_area)) * r2$ha_unit[i],
+		irrigation_number = as.integer(r1$Plot_irr_nr_kh),
+		herbicide_times = as.integer(r1$Plot_herb_nr_kh)
+	)
+	kh$herbicide_used <- kh$herbicide_times > 0
+	j <- kh$group %in% groups
+	kh$group[j] <- r1$Plot_crop_kh_others[j]
+	# maize that could not be harvested, according to the comments and the plot table
+	kh$group[kh$first & (kh$group %in% "Bengal_gram") & (r1$Plot_crop_kh == "Maize")] <- "Maize"
+	kh$crop <- unname(cropnames[kh$group])
+
+	# rabi 2022-23
+	rb <- data.frame(p,
+		season = "rabi",
+		group = ifelse(first, r2$Plot_crp_rb[i], r1$Plot_crop_rb),
+		field_size = as.numeric(ifelse(first, r2$Plot_area_rb[i], r1$Plot_area)) * r2$ha_unit[i],
+		irrigation_number = as.integer(r1$Plot_irr_nr__rb),
+		herbicide_times = NA_integer_,
+		herbicide_used = NA
+	)
+	j <- rb$group %in% groups
+	rb$group[j] <- r1$Plot_crop_rb_other[j]
+	rb$crop <- unname(cropnames[rb$group])
+	# herbicide for wheat, only known for the first plot
+	hb <- r10$HH_ID[!(tolower(r10$Inp_herbicide_nm_kh) %in% c("ni", "na"))]
+	rb$herbicide_used[rb$first] <- rb$hhid[rb$first] %in% hb
+	kh$previous_crop_burnt <- NA
+	rb$previous_crop_burnt <- unname(c("No"=FALSE, "Yes-fully"=TRUE, "Yes-partly"=TRUE)[r1$Plot_crp_res_burn_kh])
+	kh$previous_crop <- NA
+	rb$previous_crop <- kh$crop
+
+	# the second plot has no information on yield, seed, dates, etc.
+	months <- c(Jan="01", Feb="02", Mar="03", Apr="04", May="05", Jun="06", Jul="07", Aug="08", Sep="09", Oct="10", Nov="11", Dec="12")
+	kh2 <- data.frame(
+		hhid = r2$HH_ID,
+		first = TRUE,
+		harvest = as.numeric(r2$Crp_prdtn_ql_2022_kh) * 100,
+		crop_price = as.numeric(r2$Price_kh_rs_ql) / 100,
+		percentage_sold = as.numeric(r2$Grain_share_mktd_2022_kh),
+		variety = r2$Pltng_mat_inp_nm,
+		seed_source = r2$Plot_seed_source_kh,
+		planting_date = paste0("2022-", months[r2$Plot_rice_sow_2022_month]),
+		harvest_date = paste0("2022-", months[r2$Plot_kh_crp_harv_month_2022]),
+		harvest_method = ifelse(r2$Plot_kh_crp_ch_2022 == "Yes", "combine harvester", NA),
+		OM_used = r2$Ani_mnr_kh == "used" | r2$Grn_mnr_kh == "used",
+		manure = r2$Inp_ani_mnr_nm_kh,
+		green_manure = r2$Grn_mnr_kh == "used",
+		OM_harvest = as.numeric(r2$Qty_inp_season_ani_mnr_kh) * 100
+	)
+	rb2 <- data.frame(
+		hhid = r2$HH_ID,
+		first = TRUE,
+		harvest = as.numeric(r2$Crp_prdtn_ql_rb) * 100,
+		crop_price = as.numeric(r2$Price_rb_rs_ql) / 100,
+		percentage_sold = as.numeric(r2$Grain_share_mktd_rb),
+		variety = r2$Rb_crp_var,
+		seed_source = NA,
+		# long duration crops (cotton, sugarcane) were planted in the first half of 2022
+		planting_date = paste0(ifelse((r2$Crop_sow_month_rb %in% c("Jan", "Feb", "Mar")) & !(r2$Plot_crp_rb %in% c("Cotton", "Sugarcane")), "2023-", "2022-"), months[r2$Crop_sow_month_rb]),
+		harvest_date = paste0(ifelse(r2$Crop_harv_month_rb %in% c("Oct", "Nov", "Dec"), "2022-", "2023-"), months[r2$Crop_harv_month_rb]),
+		harvest_method = NA,
+		OM_used = r2$Ani_mnr_rb == "used" | r2$Grn_mnr_rb == "used",
+		manure = r2$Inp_ani_mnr_nm_rb,
+		green_manure = r2$Grn_mnr_rb == "used",
+		OM_harvest = as.numeric(r2$Qty_inp_season_ani_mnr_rb) * 100
+	)
+
+	# seed (kg)
+	s1 <- data.frame(hhid=r6$HH_ID, unit=r6$Pltng_mat_inp_unit_kh, qty=as.numeric(r6$Qty_inp_season_pltng_mat_kh))
+	s2 <- data.frame(hhid=r7$HH_ID, unit=r7$Pltng_mat_inp_unit_rb, qty=as.numeric(r7$Qty_inp_season_pltng_mat_rb))
+	s1$seed <- s1$qty * ifelse(s1$unit == "Quintal", 100, 1)
+	s2$seed <- s2$qty * ifelse(s2$unit == "Quintal", 100, 1)
+	kh2 <- merge(kh2, stats::aggregate(seed ~ hhid, s1, sum), by="hhid", all.x=TRUE)
+	rb2 <- merge(rb2, stats::aggregate(seed ~ hhid, s2, sum), by="hhid", all.x=TRUE)
+
+	# mineral fertilizer (kg), with the fractions of N, P and K
+	comp <- data.frame(
+		product = c("Urea", "DAP", "SSP", "Super", "Potash", "MOP", "NPK", "NPK (19:19:19)", "NPK (12:32:16)", "MKP (00:52:34)", "NOP (13:00:45)", "Nano urea"),
+		type = c("urea", "DAP", "SSP", "SSP", "KCl", "KCl", "NPK", "NPK", "NPK", "MKP", "KNO", "nano urea"),
+		N = c(46, 18, 0, 0, 0, 0, NA, 19, 12, 0, 13, 0) / 100,
+		P = c(0, 46, 16, 16, 0, 0, NA, 19, 32, 52, 0, 0) / 229,
+		K = c(0, 0, 0, 0, 60, 60, NA, 19, 16, 34, 45, 0) / 120.51
+	)
+	z1 <- data.frame(hhid=r3$HH_ID, season="kharif", product=r3$Chem_fert_nm_kh, unit=r3$Chem_fert_inp_unit_kh, qty=as.numeric(r3$Qty_inp_season_chem_fert_kh))
+	z2 <- data.frame(hhid=r4$HH_ID, season="rabi", product=r4$Inp_chem_fert_nm_rb, unit=r4$Inp_chem_fert_rb_unit, qty=as.numeric(r4$Qty_inp_season_chem_fert_rb))
+	z <- merge(rbind(z1, z2), comp, by="product")
+	z$qty <- z$qty * ifelse(z$unit == "Quintal", 100, 1)
+	# impossible amount: 30 t of urea on 2.4 ha
+	z$qty[z$product == "Urea" & z$qty == 30000] <- NA
+	z[, c("N", "P", "K")] <- z[, c("N", "P", "K")] * z$qty
+	nutr <- stats::aggregate(z[, c("N", "P", "K")], z[, c("hhid", "season")], sum)
+	ftype <- stats::aggregate(list(fertilizer_type=z$type), z[, c("hhid", "season")], \(x) paste(sort(unique(x)), collapse=";"))
+	fert <- merge(nutr, ftype, by=c("hhid", "season"))
+
+	# machines, with the same numbers in both tables
+	r8 <- r8[as.numeric(r8$Nr_operations_kh) > 0, ]
+	r9 <- r9[as.numeric(r9$Nr_operations_rb) > 0, ]
+	mach <- rbind(
+		data.frame(hhid=r8$HH_ID, season="kharif", nr=r8$Machine_list_kh),
+		data.frame(hhid=r9$HH_ID, season="rabi", nr=r9$Machine_list_rb),
+		data.frame(hhid=r2$HH_ID, season="kharif", nr=r2$Other_machine_nm_kh),
+		data.frame(hhid=r2$HH_ID, season="rabi", nr=r2$Other_machines_nm_rb)
+	)
+	mach$nr <- tolower(mach$nr)
+	mach$tillage <- unname(c("1"="rotovator", "5"="cultivator", "6"="mouldboard plough", "disc harrow"="disc harrow", "plowed with oxen"="animal")[mach$nr])
+	mach$seeder <- unname(c("2"="super seeder", "3"="happy seeder", "4"="seed drill", "seed drill"="seed drill")[mach$nr])
+	till <- stats::aggregate(list(land_prep_implement=mach$tillage), mach[, c("hhid", "season")], \(x) paste(sort(unique(x)), collapse=";"))
+	seeder <- stats::aggregate(list(planting_implement=mach$seeder), mach[, c("hhid", "season")], \(x) paste(sort(unique(x)), collapse=";"))
+	till$land_prep_implement[till$land_prep_implement == ""] <- NA
+	seeder$planting_implement[seeder$planting_implement == ""] <- NA
+
+	pest <- rbind(
+		data.frame(hhid=r11$HH_ID, season="kharif", name=r11$Pesticide_nm_kh),
+		data.frame(hhid=r12$HH_ID, season="rabi", name=r12$Inp_pesticides_nm_rb)
+	)
+	pest <- unique(pest[!(tolower(pest$name) %in% c("ni", "na")), c("hhid", "season")])
+	pest$pesticide_used <- TRUE
+
+	kh <- merge(kh, kh2, by=c("hhid", "first"), all.x=TRUE)
+	rb <- merge(rb, rb2, by=c("hhid", "first"), all.x=TRUE)
+	d <- rbind(kh, rb)
+	inp <- merge(fert, till, by=c("hhid", "season"), all=TRUE)
+	inp <- merge(inp, seeder, by=c("hhid", "season"), all=TRUE)
+	inp <- merge(inp, pest, by=c("hhid", "season"), all=TRUE)
+	inp$first <- TRUE
+	d <- merge(d, inp, by=c("hhid", "season", "first"), all.x=TRUE)
+
+	# inputs that are not listed for the first plot were not used
+	d$fertilizer_used <- ifelse(d$first, !is.na(d$fertilizer_type), NA)
+	d$pesticide_used[d$first & is.na(d$pesticide_used)] <- FALSE
+	i <- d$fertilizer_used %in% FALSE
+	d$fertilizer_type[i] <- "none"
+	d[i, c("N", "P", "K")] <- 0
+
+	# one record for cotton, sugarcane and ginger that were in the field in both seasons
+	d$seed_source <- unname(c("local_market"="market", "agro-input_dealer"="agro-dealer", "farm-saved"="own", "cooperatives"="cooperative", "friends-neighbors"="neighbor", "contract_growers"="contract", "Gov_agency"="government", "other"="other")[d$seed_source])
+	d$harvest[d$harvest %in% 0] <- NA
+	d$crop_price[d$crop_price < 1] <- NA
+	d$planting_date[!grepl("[0-9]{4}-[0-9]{2}", d$planting_date)] <- NA
+	d$harvest_date[!grepl("[0-9]{4}-[0-9]{2}", d$harvest_date)] <- NA
+	d <- d[order(d$hhid, d$field_id, d$season), ]
+	long_crops <- c("cotton", "sugarcane", "ginger")
+	k <- which(d$season == "kharif" & (d$crop %in% long_crops))
+	r <- match(paste(d$hhid[k], d$field_id[k], d$crop[k], "rabi"), paste(d$hhid, d$field_id, d$crop, d$season))
+	k <- k[!is.na(r)]
+	r <- r[!is.na(r)]
+	# the harvest is reported in one season, or in parts in both
+	total <- rowSums(cbind(d$harvest[k], d$harvest[r]), na.rm=TRUE)
+	total[total == 0] <- NA
+	for (v in c("crop_price", "variety", "seed_source", "planting_date", "harvest_date", "harvest_method", "OM_harvest", "manure", "seed", "land_prep_implement", "planting_implement")) {
+		d[[v]][k] <- ifelse(is.na(d[[v]][k]), d[[v]][r], d[[v]][k])
 	}
+	sold <- !is.na(d$harvest[r])
+	d$percentage_sold[k][sold] <- d$percentage_sold[r][sold]
+	d$harvest[k] <- total
+	for (v in c("N", "P", "K", "irrigation_number")) d[[v]][k] <- d[[v]][k] + d[[v]][r]
+	for (v in c("OM_used", "fertilizer_used", "pesticide_used", "herbicide_used", "green_manure")) d[[v]][k] <- d[[v]][k] | d[[v]][r]
+	d$fertilizer_type[k] <- mapply(\(a, b) {
+		x <- setdiff(unlist(strsplit(c(a, b), ";")), c("none", NA))
+		if (length(x) == 0) a else paste(sort(unique(x)), collapse=";")
+	}, d$fertilizer_type[k], d$fertilizer_type[r])
+	d$season[k] <- "kharif;rabi"
+	d <- d[-r, ]
 
-	d1 <- rbind(
-		one("Plot_crop_kh", "Plot_area_kh", "kharif", "Plot_irr_nr_kh", "Plot_crp_res_burn_kh"),
-		one("Plot_crop_rb", "Plot_area_rb", "rabi", "Plot_irr_nr__rb", "Plot_crp_res_burn_rb")
+	# fallow, and crops without a name
+	d <- d[!is.na(d$crop) & d$crop != "none", ]
+
+	d$yield <- d$harvest / d$field_size
+	d$percentage_sold[is.na(d$yield)] <- NA
+	d$N_fertilizer <- d$N / d$field_size
+	d$P_fertilizer <- d$P / d$field_size
+	d$K_fertilizer <- d$K / d$field_size
+	# unlikely amounts of urea on two small plots of cotton
+	d$N_fertilizer[d$N_fertilizer > 600] <- NA
+	d$OM_amount <- d$OM_harvest / d$field_size
+	d$OM_amount[d$OM_used %in% FALSE] <- 0
+	d$seed_rate <- d$seed / d$field_size
+	d$seed_rate[d$crop == "sugarcane" | (d$seed_rate > 1000 & d$crop == "wheat")] <- NA
+	d$OM_type <- unname(c("Cow dung"="cattle dung", "FYM"="farmyard manure", "Buffalo dung"="animal dung")[d$manure])
+	d$OM_type <- ifelse(d$green_manure %in% TRUE, ifelse(is.na(d$OM_type), "green manure", paste0(d$OM_type, ";green manure")), d$OM_type)
+	d$OM_type[d$OM_used %in% FALSE] <- "none"
+	# the amount of green manure is not included
+	d$OM_amount[d$green_manure %in% TRUE] <- NA
+	d$irrigation_number[d$irrigation_number > 50] <- NA
+	d$irrigation_number[!d$irrigated] <- 0L
+
+	parts <- c("sugarcane"="stems", "cotton"="bolls", "chili pepper"="fruit", "eggplant"="fruit", "cucumber"="fruit", "ginger"="rhizome", "garlic"="bulbs", "groundnut"="pod", "soybean"="seed", "chickpea"="seed", "mustard"="seed", "flax"="seed", "pea"="seed", "grass pea"="seed", "faba bean"="seed")
+	d$yield_part <- unname(parts[d$crop])
+	d$yield_part[is.na(d$yield_part)] <- "grain"
+	d$yield_part[d$group == "Green peas"] <- "pod"
+	d$yield_isfresh <- TRUE
+	d$currency <- "INR"
+
+	# spelling of the varieties
+	v <- gsub(" *- *", "-", trimws(d$variety))
+	v[toupper(v) %in% c("NI", "NA", "MUSTARD", "INDIAN PEAS", "GINGER")] <- NA
+	v <- gsub("^MUT-", "MTU-", v)
+	v <- gsub("^(PB|Pb|PR|DBW|RVG|HD|GW|JS|WH|PBW) ?([0-9])", "\\1-\\2", v)
+	v <- gsub("^Pb-", "PB-", v)
+	v <- gsub("^PIONEER-", "Pioneer ", v)
+	v <- gsub("^sujata", "Sujata", v)
+	v <- gsub("^Sujata gold", "Sujata Gold", v)
+	v <- gsub("^ARIZE-6444 GOLD", "Arize 6444 Gold", v)
+	v <- gsub("^ARIZE-6129 Gold", "Arize 6129 Gold", v)
+	d$variety <- gsub("^ARIZE BOLD", "Arize Bold", v)
+	d$variety_type <- unname(c("Basmati_Rice"="basmati", "Course_Rice"="coarse")[d$group])
+
+	hh <- data.frame(
+		hhid = r2$HH_ID,
+		country = "India",
+		adm1 = unname(c(MP="Madhya Pradesh", HR="Haryana")[r2$State]),
+		adm2 = r2$District,
+		adm3 = gsub(" *-", " ", carobiner::fix_name(r2$Block, "title")),
+		location = r2$Village,
+		latitude = as.numeric(r2$Latitude),
+		longitude = as.numeric(r2$Longitude),
+		elevation = as.numeric(r2$Altitude),
+		geo_uncertainty = as.numeric(r2$Precision),
+		sex = tolower(ifelse(r2$HHd_avail_yn == "No", r2$HHd_alt_gen, r2$HHd_gender)),
+		age = as.numeric(r2$Age),
+		education_years = as.numeric(r2$Education),
+		farming_experience = as.numeric(r2$Farm_engage_years),
+		hh_size = as.integer(r2$HH_size),
+		credit_access = tolower(r2$Acc_agri_credit) == "yes",
+		cropland_used = as.numeric(r2$Total_land_cultvtd) * r2$ha_unit,
+		interview_date = as.character(as.Date(as.numeric(r2$Interview_date), origin="1899-12-30"))
 	)
+	hh$elevation[hh$elevation == 0] <- NA
+	hh$education_years[hh$education_years > 30] <- NA
+	hh$farming_experience[hh$farming_experience > 80] <- NA
+	hh$hh_size[hh$hh_size > 50] <- NA
 
-	# d2: household GPS and demographics
-	alt <- as.numeric(trimws(r2$Altitude))
-	alt[!is.na(alt) & alt <= 0] <- NA_real_	# one altitude = 0 treated as missing
-	edu <- as.numeric(trimws(r2$Education))
-	edu[!is.na(edu) & edu == 99] <- NA_real_
-	d2 <- data.frame(
-		hhid = trimws(as.character(r2$HH_ID)),
-		latitude = as.numeric(trimws(r2$Latitude)),
-		longitude = as.numeric(trimws(r2$Longitude)),
-		elevation = alt,
-		geo_uncertainty = as.numeric(trimws(r2$Precision)),
-		sex = tolower(trimws(as.character(r2$HHd_gender))),
-		age = as.numeric(trimws(r2$Age)),
-		education_years = edu,
-		hh_size = as.numeric(trimws(r2$HH_size)),
-		credit_access = tolower(trimws(as.character(r2$Acc_agri_credit))) == "yes",
-		interview_date = as.character(as.Date(as.numeric(trimws(r2$Interview_date)), origin="1899-12-30"))
-	)
-	d2 <- d2[!is.na(d2$hhid) & !duplicated(d2$hhid), ]
+	d <- merge(d, hh, by="hhid", all.x=TRUE)
+	d$trial_id <- paste(d$hhid, d$field_id, d$season)
+	d$geo_source <- "survey GPS"
+	d$geo_from_source <- TRUE
+	d$on_farm <- TRUE
+	d$is_survey <- TRUE
+	d$survey_year <- 2023L
+	d$date <- ifelse(is.na(d$harvest_date), ifelse(d$season == "kharif", "2022", "2023"), d$harvest_date)
+	d[, c("first", "group", "harvest", "manure", "green_manure", "OM_harvest", "seed", "N", "P", "K")] <- NULL
 
-	# d2y: primary-plot yield and price (quintals; Rs/quintal -> kg/ha and INR/kg)
-	yield_block <- function(cropcol, areacol, prodcol, pricecol, omcol, seedcol, season) {
-		raw <- trimws(as.character(r2[[cropcol]]))
-		crop <- unname(cmap[raw])
-		ha <- to_ha(r2[[areacol]], r2$Land_unit_convertion, r2$Land_unit)
-		ql <- as.numeric(trimws(r2[[prodcol]]))
-		price_ql <- as.numeric(trimws(r2[[pricecol]]))
-		om <- tolower(trimws(as.character(r2[[omcol]])))
-		ok <- !is.na(crop) & !is.na(ha) & ha > 0 & !is.na(ql)
-		seed <- if (is.null(seedcol)) {
-			rep(NA_character_, sum(ok))
-		} else {
-			s <- tolower(gsub("_", " ", trimws(as.character(r2[[seedcol]])), fixed=TRUE))
-			s[s == "agro-input dealer"] <- "agro-dealer"
-			s[s == "farm-saved"] <- "own"
-			s[s == "friends-neighbors"] <- "neighbor"
-			s[s == "gov agency"] <- "government"
-			s[s == "local market"] <- "market"
-			s[s == "contract growers"] <- "contract"
-			s[ok]
-		}
-		# sugarcane = fresh cane stems; cotton = seedcotton; chili = fruit; others = grain
-		yp <- ifelse(crop[ok] == "sugarcane", "stems",
-			ifelse(crop[ok] == "cotton", "seed",
-			ifelse(crop[ok] == "chili pepper", "fruit", "grain")))
-		yisf <- ifelse(crop[ok] == "sugarcane", TRUE, NA)
-		data.frame(
-			hhid = trimws(as.character(r2$HH_ID))[ok],
-			season = season,
-			crop = crop[ok],
-			yield = ql[ok] * 100 / ha[ok],
-			yield_part = yp,
-			yield_isfresh = yisf,
-			crop_price = price_ql[ok] / 100,
-			currency = "INR",
-			OM_used = ifelse(om[ok] == "used", TRUE, ifelse(om[ok] == "not_used", FALSE, NA)),
-			seed_source = seed
-		)
-	}
-
-	d2y <- rbind(
-		yield_block("Plot_kh_crp_2022", "Plot_area_kh", "Crp_prdtn_ql_2022_kh", "Price_kh_rs_ql", "Ani_mnr_kh", "Plot_seed_source_kh", "kharif"),
-		yield_block("Plot_crp_rb", "Plot_area_rb", "Crp_prdtn_ql_rb", "Price_rb_rs_ql", "Ani_mnr_rb", NULL, "rabi")
-	)
-
-	# Fertilizer NPK: product kg/ha * terminag elemental fractions (P and K already elemental)
-	# 1 Indian quintal = 100 kg
-	agg_fert <- function(r, nm, unit, qty, area, cropcol, season) {
-		name <- trimws(as.character(r[[nm]]))
-		u <- tolower(trimws(as.character(r[[unit]])))
-		q <- as.numeric(trimws(r[[qty]]))
-		q[u == "quintal"] <- q[u == "quintal"] * 100
-		ha <- to_ha(r[[area]], r$Land_unit_convertion, r$Land_unit)
-		rate <- q / ha
-		N <- P <- K <- rep(0, length(rate))
-		ftype <- rep(NA_character_, length(rate))
-		i <- name == "Urea"; N[i] <- rate[i] * 0.46; ftype[i] <- "urea"
-		i <- name == "DAP"; N[i] <- rate[i] * 0.18; P[i] <- rate[i] * 0.201; ftype[i] <- "DAP"
-		i <- name == "SSP"; P[i] <- rate[i] * 0.0874; ftype[i] <- "SSP"
-		i <- name == "Potash"; K[i] <- rate[i] * 0.498; ftype[i] <- "KCl"
-		i <- name == "NPK (19:19:19)"
-		N[i] <- rate[i] * 0.19; P[i] <- rate[i] * (0.19 / 2.29); K[i] <- rate[i] * (0.19 / 1.2051); ftype[i] <- "NPK"
-		i <- name == "MKP (00:52:34)"
-		P[i] <- rate[i] * (0.52 / 2.29); K[i] <- rate[i] * (0.34 / 1.2051); ftype[i] <- "NPK"
-		i <- name == "NOP (13:00:45)"
-		N[i] <- rate[i] * 0.13; K[i] <- rate[i] * (0.45 / 1.2051); ftype[i] <- "NPK"
-		i <- name == "NPK"; ftype[i] <- "NPK"
-		crop <- unname(cmap[trimws(as.character(r[[cropcol]]))])
-		ok <- !is.na(ha) & ha > 0 & !is.na(rate) & is.finite(rate) & !is.na(ftype)
-		df <- data.frame(
-			hhid = trimws(as.character(r$HH_ID))[ok],
-			season = season,
-			crop = crop[ok],
-			N = N[ok], P = P[ok], K = K[ok],
-			fertilizer_type = ftype[ok]
-		)
-		if (nrow(df) == 0) return(df)
-		spl <- split(df, paste(df$hhid, df$season, df$crop, sep="|"))
-		do.call(rbind, lapply(spl, function(x) {
-			data.frame(
-				hhid = x$hhid[1],
-				season = x$season[1],
-				crop = x$crop[1],
-				N_fertilizer = sum(x$N, na.rm=TRUE),
-				P_fertilizer = sum(x$P, na.rm=TRUE),
-				K_fertilizer = sum(x$K, na.rm=TRUE),
-				fertilizer_type = paste(unique(x$fertilizer_type), collapse="; "),
-				fertilizer_used = TRUE
-			)
-		}))
-	}
-
-	d3 <- agg_fert(r3, "Chem_fert_nm_kh", "Chem_fert_inp_unit_kh", "Qty_inp_season_chem_fert_kh", "Plot_area_kh", "Plot_kh_crp", "kharif")
-	d4 <- agg_fert(r4, "Inp_chem_fert_nm_rb", "Inp_chem_fert_rb_unit", "Qty_inp_season_chem_fert_rb", "Plot_area_rb", "Plot_rb_crp", "rabi")
-	dfert <- rbind(d3, d4)
-
-	# long: livestock heads by species
-	animap <- c(
+	# animals of the household
+	animals <- c(
 		Buffalo_above_2_yr = "buffalo", Buffalo_below_2_yr = "buffalo",
 		Desi_dairy_cattle_above_2_yr = "cattle", Desi_dairy_cattle_below_2_yr = "cattle",
 		Exotic_dairy_cattle_over_2_yr = "cattle", Exotic_dairy_cattle_below_2_yr = "cattle",
-		Goats_sheeps = "goat", Chicken_Ducks = "poultry", Pigs = "pig"
+		Goats_sheeps = "goat;sheep", Chicken_Ducks = "poultry", Pigs = "pig"
 	)
-	an <- trimws(as.character(r5$Livestock_nm))
-	heads <- as.numeric(trimws(r5$Nr_livestock_owned))
-	ok <- !is.na(an) & an %in% names(animap) & !is.na(heads) & heads > 0
-	dlong <- data.frame(
-		hhid = trimws(as.character(r5$HH_ID))[ok],
-		animal = unname(animap[an[ok]]),
-		heads = heads[ok]
+	long <- data.frame(
+		hhid = r5$HH_ID,
+		animal = unname(animals[r5$Livestock_nm]),
+		heads = as.numeric(r5$Nr_livestock_owned)
 	)
-	dlong <- aggregate(heads ~ hhid + animal, data=dlong, FUN=sum)
+	long <- stats::aggregate(heads ~ hhid + animal, data=long, FUN=sum)
+	long <- long[long$heads > 0 & long$hhid %in% d$hhid, ]
 
-	# Assemble final d
-	d <- merge(d1, d2, by="hhid", all.x=TRUE, sort=FALSE)
-	d <- merge(d, d2y, by=c("hhid", "season", "crop"), all.x=TRUE, sort=FALSE)
-	d <- merge(d, dfert, by=c("hhid", "season", "crop"), all.x=TRUE, sort=FALSE)
-	d$geo_source <- ifelse(is.na(d$longitude), NA_character_, "survey GPS")
-	dlong <- dlong[dlong$hhid %in% d$hhid, ]
-
-	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, long=long, issues = issues, notes = notes)
 }

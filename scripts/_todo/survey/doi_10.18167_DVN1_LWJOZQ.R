@@ -2,12 +2,15 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# labour_cost: seasonal labour cost (CNY/ha); checked labour, weeding_labour_cost.
-# mulch_cost: plastic mulching film cost (CNY/ha); checked mulch, mulch_type.
-# growth_regulator_cost: growth regulator cost (CNY/ha); checked biocide_cost, pesticide_cost.
-# land_rent_cost: land rental cost (CNY/ha); checked land_prep_cost, variable_cost.
-# spray_target: purpose of chemical spray in long; checked pest_species, disease.
-# pest_species values not in terminag: mirid bug, Spodoptera litura.
+# mulch_cost: cost of plastic film for mulching, currency/ha
+# growth_regulator_cost: cost of growth regulators, currency/ha
+# land_rent_cost: rent paid for the land, currency/ha
+# hh_farm_workers: number of household members who work full time in the fields
+# spray_target: purpose of a spray (pest, "disease", "weeds", "foliar fertilizer", "growth regulator" or "other")
+
+## NEW VALUES
+# pest_species: mirid bug
+# pest_species: Spodoptera litura
 
 carob_script <- function(path) {
 
@@ -18,23 +21,22 @@ Data on a sample of cotton farms in Hebei province, out of which a sub-sample wa
 "
 
 issues <- "
-	Maximum seedcotton yield is 5250 kg/ha, above the cotton check; kept as reported.
-	Two farms (312, 313) report own_mu > total_mu; kept as reported.
-	Six farms report cotton variety area exceeding total_mu; kept as reported.
-	One spray record (farm 617) lacks a spraying date; kept with NA date in long.
-	labour_mu_cost is 10 RMB/mu (150 CNY/ha) for all 264 farms; kept as reported.
-	16 villages could not be geocoded; coordinates fall back to GADM adm3 centroids.
+	The spreadsheet says that all varieties are hybrids, also those of the farmers who did not know the name of the variety, and the seed that was saved by the farmer.
+	Six farms have a larger area with cotton varieties than their total area (farm 501: 2 and 0.8 ha). Two farms own more land than their total area. These areas are as reported.
+	labour_cost is the same (10 RMB per mu) for all farms.
+	The number of members of household 418 (8) and others includes children who do not live at home.
 "
 
 notes <- "
-	264 cotton farms in Hebei, China (2011); 93 tracked for chemical sprays (long).
-	Units converted from List_variables: 1 Chinese pound = 0.5 kg, 1 mu = 1/15 ha.
-	Chinese admin, village, variety, education, and spray target strings translated to English.
-	County names mapped to GADM 4.1 adm3 (Jizhou=Ji, Shenzhou=Shen, Xinji=Shulu, etc.).
-	Multiple cotton varieties per farm (32 farms) joined with \"; \"; rates area-weighted.
-	Not processed: Farmers_opinions_evol.xlsx (except disease_important?) and Opinions_pest_change.xlsx: qualitative opinions.
-	Not processed: Farm_families.xlsx member-level off-farm work and residency columns.
-	Not processed: Cot_var_used.xlsx seed quality and price satisfaction opinion columns.
+	264 cotton farms in 16 villages of Hebei (2011). The sprays of 93 of these were recorded; the dates and targets of each spray are in long, linked by hhid. The readme says 262 and 91 farms.
+	Units: 1 Chinese pound (jin) = 0.5 kg and 1 mu = 1/15 ha.
+	The yield is for all cotton of a farm; 32 farms have more than one variety, and there the seed rate and price are averages weighted by the area of the variety. field_size is the sum of the areas of the varieties. There are no data on varieties for 50 farms.
+	biocide_times is the number of days with a spray (11 on average, as in the paper). insecticide_times, fungicide_times and herbicide_times are the days with a spray for that purpose; many sprays have several purposes.
+	Seed that was sold in bulk or saved by the farmer has no variety name; the latter has seed_source \"own\".
+	Coordinates are the centroids of the counties. GADM has the county names Ji (Jizhou), Shen (Shenzhou), Jing (Jingxian), Wei (Weixian) and Shulu (Xinji).
+	NOT PROCESSED: Farmers_opinions_evol.xlsx, except disease_important?
+	NOT PROCESSED: Opinions_pest_change.xlsx: opinions on the change in the importance of eight pests.
+	NOT PROCESSED: off-farm work of the members of the household; opinions on the quality and price of seed.
 "
 
 	uri <- "doi:10.18167/DVN1/LWJOZQ"
@@ -50,7 +52,7 @@ notes <- "
 		treatment_vars = "none",
 		response_vars = "yield;crop_price;fertilizer_cost;insecticide_cost;herbicide_cost;fungicide_cost;irrigation_cost;planting_cost;land_prep_cost;labour_cost;mulch_cost;growth_regulator_cost;land_rent_cost;disease_severity",
 		carob_contributor = NA,
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5.6",
 		carob_date = "202?-??-??",
 		carob_completion = 80
 	)
@@ -106,8 +108,9 @@ notes <- "
 		adm3 = unname(adm3_map[trimws(as.character(r1$county))]),
 		location = unname(loc_map[trimws(as.character(r1$village))]),
 		crop = "cotton",
+		planting_date = trimws(as.character(r1$Nian)),
 		yield = as.numeric(trimws(r1$yield_lbpermu)) * 7.5,
-		yield_part = "seed",
+		yield_part = "bolls",
 		crop_price = as.numeric(trimws(r1$seedcot_price_RMB_lb)) / 0.5,
 		currency = "CNY",
 		fertilizer_cost = as.numeric(gsub(",", ".", trimws(r1$ferti_mu_cost), fixed=TRUE)) * 15,
@@ -149,13 +152,15 @@ notes <- "
 		member = trimws(as.character(r3$Member_ID)),
 		sex = unname(sex_map[trimws(as.character(r3$gender))]),
 		age = as.numeric(r3$age),
-		education = unname(edu_map[trimws(as.character(r3$education))])
+		education = unname(edu_map[trimws(as.character(r3$education))]),
+		fulltime = trimws(r3$field_work_level) == "长期"
 	)
 	d3 <- data.frame(
 		hhid = sort(unique(d3m$hhid))
 	)
 	spl <- split(d3m, d3m$hhid)[d3$hhid]
 	d3$hh_size <- vapply(spl, nrow, integer(1))
+	d3$hh_farm_workers <- vapply(spl, function(x) sum(x$fulltime), integer(1))
 	d3$hh_adult_women <- vapply(spl, function(x) sum(x$sex == "female" & x$age >= 18, na.rm=TRUE), integer(1))
 	d3$hh_adult_men <- vapply(spl, function(x) sum(x$sex == "male" & x$age >= 18, na.rm=TRUE), integer(1))
 	d3$hh_child_5 <- vapply(spl, function(x) sum(x$age < 5, na.rm=TRUE), integer(1))
@@ -171,7 +176,7 @@ notes <- "
 		"08克" = "08 Ke", "17—6" = "17-6", "284" = "284", "29" = "29", "298" = "298",
 		"2998" = "2998", "3+1" = "3+1", "616" = "616", "668" = "668", "6683" = "6683",
 		"688" = "688", "6883" = "6883", "698" = "698", "71—3" = "71-3", "7668" = "7668",
-		"7886" = "7886", "7特" = "7 Te", "958" = "958", "GK—30" = "GK-30", "GK164" = "GK164",
+		"7886" = "7886", "7特" = "Qite", "958" = "958", "GK—30" = "GK-30", "GK164" = "GK164",
 		"七特" = "Qite", "不知道" = NA_character_, "乐土001" = "Letu 001", "冀丰196" = "Jifeng 196",
 		"冀丰197" = "Jifeng 197", "冀丰554" = "Jifeng 554", "冀丰88" = "Jifeng 88",
 		"冀友768" = "Jiyou 768", "冀杂999" = "Jiza 999", "冀棉" = "Jimian",
@@ -182,10 +187,10 @@ notes <- "
 		"国欣棉" = "Guoxinmian", "大铃棉" = "Dalingmian", "大高花" = "Dagaohua",
 		"宏瑞" = "Hongrui", "希普" = "Xipu", "希普1" = "Xipu 1", "希普4" = "Xipu 4",
 		"希普5" = "Xipu 5", "希普6" = "Xipu 6", "抗虫189" = "Kangchong 189",
-		"抗虫8" = "Kangchong 8", "散种" = "bulk seed", "无信息" = NA_character_,
+		"抗虫8" = "Kangchong 8", "散种" = NA_character_, "无信息" = NA_character_,
 		"春秋18" = "Chunqiu 18", "晋棉38" = "Jinmian 38", "欣抗4" = "Xinkang 4",
 		"狂风6" = "Kuangfeng 6", "生棉1" = "Shengmian 1", "神牛" = "Shenniu",
-		"自留种" = "farm-saved", "邯郸103" = "Handan 103", "邯郸33" = "Handan 33",
+		"自留种" = NA_character_, "邯郸103" = "Handan 103", "邯郸33" = "Handan 33",
 		"邯郸34" = "Handan 34", "邯郸4" = "Handan 4", "银瑞" = "Yinrui",
 		"银硕116" = "Yinshuo 116", "长青6" = "Changqing 6", "顺心" = "Shunxin",
 		"鲁棉28" = "Lumian 28", "鲁棉29" = "Lumian 29", "鲁棉3" = "Lumian 3"
@@ -200,31 +205,24 @@ notes <- "
 		variety_traits = unname(bt_map[trimws(as.character(r4[["Bt?"]]))]),
 		variety_type = ifelse(trimws(as.character(r4[["hybrid?"]])) == "是", "hybrid", NA_character_)
 	)
-	wmean <- function(v, w) {
-		ok <- !is.na(v)
-		if (!any(ok)) return(NA_real_)
-		if (all(!is.na(w[ok])) && sum(w[ok]) > 0) stats::weighted.mean(v[ok], w[ok]) else mean(v[ok])
-	}
+	d4v$seed_source <- ifelse(trimws(r4$var_name) == "自留种", "own", NA)
 	vsp <- split(d4v, d4v$hhid)
+	# the area of 11 varieties is not known. field_size is then NA, and the seed rate and price are not weighted
+	wmean <- function(v, w) if (anyNA(w)) mean(v, na.rm=TRUE) else stats::weighted.mean(v, w, na.rm=TRUE)
 	d4 <- data.frame(
 		hhid = names(vsp),
-		field_size = vapply(vsp, function(x) if (all(is.na(x$area))) NA_real_ else sum(x$area, na.rm=TRUE), numeric(1)),
-		variety = vapply(vsp, function(x) {
-			u <- unique(stats::na.omit(x$variety))
-			if (length(u)) paste(u, collapse="; ") else NA_character_
-		}, character(1)),
-		variety_type = vapply(vsp, function(x) {
-			u <- unique(stats::na.omit(x$variety_type))
-			if (length(u)) paste(u, collapse="; ") else NA_character_
-		}, character(1)),
-		variety_traits = vapply(vsp, function(x) {
-			u <- unique(stats::na.omit(x$variety_traits))
-			if (length(u)) paste(u, collapse="; ") else NA_character_
-		}, character(1)),
-		seed_rate = vapply(vsp, function(x) wmean(x$seed_rate, x$area), numeric(1)),
-		seed_price = vapply(vsp, function(x) wmean(x$seed_price, x$area), numeric(1)),
+		field_size = sapply(vsp, function(x) sum(x$area)),
+		variety = sapply(vsp, function(x) paste(unique(na.omit(x$variety)), collapse=";")),
+		variety_type = sapply(vsp, function(x) paste(unique(na.omit(x$variety_type)), collapse=";")),
+		variety_traits = sapply(vsp, function(x) paste(unique(na.omit(x$variety_traits)), collapse=";")),
+		seed_source = sapply(vsp, function(x) paste(unique(na.omit(x$seed_source)), collapse=";")),
+		seed_rate = sapply(vsp, function(x) wmean(x$seed_rate, x$area)),
+		seed_price = sapply(vsp, function(x) wmean(x$seed_price, x$area)),
 		row.names = NULL
 	)
+	for (v in c("variety", "variety_type", "variety_traits", "seed_source")) d4[[v]][d4[[v]] == ""] <- NA
+	d4$seed_rate[is.nan(d4$seed_rate)] <- NA
+	d4$seed_price[is.nan(d4$seed_price)] <- NA
 
 	# d5: disease severity perception
 	dis_map <- c(
@@ -241,7 +239,7 @@ notes <- "
 		"蚜虫" = "aphid", "棉铃虫" = "Helicoverpa armigera", "盲蝽蟓" = "mirid bug",
 		"红蜘蛛" = "spider mite", "斜纹夜蛾" = "Spodoptera litura",
 		"病害" = "disease", "草害" = "weeds", "叶面肥" = "foliar fertilizer",
-		"缩节胺" = "mepiquat chloride", "其他" = "other"
+		"缩节胺" = "growth regulator", "其他" = "other"
 	)
 	pests <- c("aphid", "Helicoverpa armigera", "mirid bug", "spider mite", "Spodoptera litura")
 	tgt <- unname(target_map[trimws(as.character(r6$pest_controlled))])
@@ -251,11 +249,11 @@ notes <- "
 		pest_species = ifelse(tgt %in% pests, tgt, NA_character_),
 		spray_target = tgt
 	)
-	dlong$order <- as.integer(stats::ave(seq_len(nrow(dlong)), dlong$hhid, dlong$date, FUN=seq_along))
 
 	ssp <- split(dlong, dlong$hhid)
 	d6 <- data.frame(
 		hhid = names(ssp),
+		biocide_times = vapply(ssp, function(x) length(unique(na.omit(x$date))), integer(1)),
 		insecticide_times = vapply(ssp, function(x) length(unique(x$date[!is.na(x$pest_species) & !is.na(x$date)])), integer(1)),
 		fungicide_times = vapply(ssp, function(x) length(unique(x$date[x$spray_target == "disease" & !is.na(x$date)])), integer(1)),
 		herbicide_times = vapply(ssp, function(x) length(unique(x$date[x$spray_target == "weeds" & !is.na(x$date)])), integer(1)),

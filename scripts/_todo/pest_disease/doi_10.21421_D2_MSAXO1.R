@@ -2,12 +2,12 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# entry_number: trial entry number (1-32; distinguishes duplicate recurrent-parent entries)
-# glossiness_score: leaf surface glossiness visual score (1 = glossy to 5 = non-glossy)
-# seedling_vigor: seedling vigor visual score (1-5 scale; see ISSUES on direction)
-# leaf_sheath_pigmentation: leaf sheath pigmentation visual score (1-3 scale)
-# shoot_fly_egg_density: shoot fly eggs per hectare (eggs/ha; derived from SF Total eggs / 3 m2)
-# shoot_fly_egg_incidence: percentage of plants with shoot fly eggs (%)
+# entry_number: entry number of the trial (two entries can have the same genotype)
+# glossiness_score: leaf surface glossiness (1 = glossy to 5 = non-glossy)
+# seedling_vigor: seedling vigor score (1-5)
+# leaf_sheath_pigmentation: leaf sheath pigmentation score (1-3)
+# shoot_fly_eggs: shoot fly eggs per ha
+# shoot_fly_egg_incidence: plants with shoot fly eggs, %
 
 carob_script <- function(path) {
 
@@ -18,19 +18,26 @@ Sorghum is a major cereal crop cultivated mainly for food, feed and fodder purpo
 "
 
 issues <- "
-	planting_date uses Dataverse timePeriodCoveredStart (2015-06-15); timePeriodCoveredEnd is 2014-09-15 (before start), so harvest_date is omitted.
-	Field location conflict: Dataverse geographicUnit says RP 12B, docx says BP10, and the abstract coordinate is used here.
-	Seedling vigor scale conflict: the abstract states 1 = low to 5 = high, whereas ICRISAT sorghum shoot-fly screening typically scores 1 = high to 5 = low (values here are 1-3). Leaf sheath pigmentation (1-3) is not defined in the files.
-	Recurrent parents ICSB 29004 (entries 7, 14) and SPV 1411 (entries 22, 25) appear under two entry numbers each; entry_number is kept to distinguish them. Row 43 (Plot 6011, ICSB 29004, Rep 2) has NA for all measurements.
+	The abstract says seedling vigor is 1 = low to 5 = high, but the resistant check IS 18551 has the lowest scores.
+	The scale of leaf sheath pigmentation (1-3) is not explained.
+	Plot 6015 has 19 of 18 plants with shoot fly eggs (incidence 105.6%); kept as reported.
+	The field is RP 12B in the metadata and BP10 in the description file.
+	The period covered ends before it starts (2014-09-15), so no harvest date is given.
+	Eggs and dead hearts at 14 and 21 days after emergence, and trichome density, are described but were not deposited.
 "
 
 notes <- "
-	Missing: yield, yield_part, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
-	Shoot-fly (Atherigona soccata) screening of sorghum MABC introgression lines at ICRISAT Patancheru, 2015 rainy season (kharif); RCBD, 2 replications, 2 rows x 2 m x 0.75 m = 3 m2 (from docx; docx filename says post-rainy but body and Excel sheet are 2015 rainy).
-	Associated publication: Gorthy et al. (2017), Front. Plant Sci. 8:1494 (doi:10.3389/fpls.2017.01494).
-	pest_severity stores percent deadhearts at 28 DAE (0-100 scale). Per-plot egg counts are normalized to eggs/ha (shoot_fly_egg_density); SF eggs per plant and plants with eggs are algebraically recoverable via plant_density and plot_area.
-	Coordinates from the abstract (17°30'39.8\"N, 78°16'11.7\"E); Dataverse bounding box not used.
-	Not processed: Phenotypic data ... 2015 rainy season.xlsx: SF eggs per plant (redundant: shoot_fly_egg_density / plant_density); Pl.with SF eggs (redundant: shoot_fly_egg_incidence / 100 * plant_density * plot_area / 10000).
+	Shoot fly (Atherigona soccata) screening of sorghum introgression lines at ICRISAT Patancheru, 2015 rainy season.
+	Plot of 2 rows of 2 m at 0.75 m, 3 m2 (description file); 2 replications, randomized complete block design.
+	Publication: Gorthy et al. (2017), Front. Plant Sci. 8:1494.
+	Eggs per plot are converted to eggs per ha; plants per plot to plants per ha.
+	Dead hearts, eggs and plant counts were all recorded 28 days after emergence, the only moment in the data.
+	Plot 6011 (ICSB 29004, replication 2) has no observations; this record is removed.
+	The name of the file says post-rainy season, but its content and the dataset title say 2015 rainy season.
+	Planting date is the start of the period covered in the metadata.
+	Coordinates are those in the abstract.
+	MISSING: yield, yield_part, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date.
+	NOT PROCESSED: SF eggs per plant and Pl.with SF eggs, which follow from the eggs and plants per ha.
 "
 
 	uri <- "doi:10.21421/D2/MSAXO1"
@@ -44,28 +51,28 @@ notes <- "
 		design = "RCBD",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "pest_severity",
+		response_vars = "pest_severity;shoot_fly_eggs;shoot_fly_egg_incidence;glossiness_score;seedling_vigor;leaf_sheath_pigmentation;plant_density",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "Phenotypic data of shoot fly introgression lines in sorghum for the year 2015 rainy season.xlsx"]
 	r <- carobiner::read.excel(f, sheet = "2015 rainy", na = "NA")
+	# plot of 2 rows of 2 m at 0.75 m (description file)
+	plot_area <- 3
 
 	variety <- trimws(r$Genotype)
-	vtype <- rep(NA_character_, nrow(r))
+	vtype <- rep("introgression line", nrow(r))
 	vtype[variety == "IS18551"] <- "resistant check"
 	vtype[variety %in% c("296B", "Swarna")] <- "susceptible check"
-	vtype[variety %in% c("ICSB 29004", "SPV 1411")] <- "recurrent parent"
-	deadheart <- as.numeric(r[["SFDH percent at 28DAE"]])
+	vtype[variety %in% c("ICSB 29004", "ICSB 29007", "SPV 1411")] <- "recurrent parent"
 
 	d <- data.frame(
 		country = "India",
 		adm1 = "Telangana",
 		location = "ICRISAT Patancheru",
-		site = "RP 12B",
 		crop = "sorghum",
 		variety = variety,
 		variety_type = vtype,
@@ -73,15 +80,14 @@ notes <- "
 		rep = as.integer(r[["Replication number"]]),
 		plot_id = as.character(r[["Plot no"]]),
 		entry_number = as.integer(r[["Entry no"]]),
-		# Plot area: 2 rows x 2 m x 0.75 m = 3 m2 (from docx)
-		plant_density = as.numeric(r[["No of plant per plot"]]) * 10000 / 3,
+		plant_density = as.numeric(r[["No of plant per plot"]]) * 10000 / plot_area,
 		glossiness_score = as.numeric(r[["Glossy score"]]),
 		seedling_vigor = as.numeric(r[["Vigor  score"]]),
 		leaf_sheath_pigmentation = as.numeric(r[["Leaf sheath pigmentation"]]),
-		shoot_fly_egg_density = as.numeric(r[["SF Total eggs"]]) * 10000 / 3,
+		shoot_fly_eggs = as.numeric(r[["SF Total eggs"]]) * 10000 / plot_area,
 		shoot_fly_egg_incidence = as.numeric(r[["Percent of plants with SF eggs"]]),
-		# Percent shoot fly deadhearts at 28 DAE
-		pest_severity = as.character(round(deadheart, 2)),
+		# percentage of dead hearts 28 days after emergence
+		pest_severity = as.character(round(as.numeric(r[["SFDH percent at 28DAE"]]), 2)),
 		severity_scale = "0-100",
 		pest_species = "Atherigona soccata",
 		stress = "pests",
@@ -90,17 +96,19 @@ notes <- "
 		row_spacing = 75,
 		plot_length = 2,
 		plot_width = 1.5,
-		plot_area = 3,
-		trial_id = "1",
+		plot_area = plot_area,
+		trial_id = "Patancheru_2015_kharif",
 		on_farm = FALSE,
 		is_survey = FALSE,
-		# abstract: 17°30'39.8"N, 78°16'11.7"E
+		# the abstract: 17°30'39.8"N, 78°16'11.7"E
 		longitude = carobiner::dms_to_dd(78, 16, 11.7, default_hem = "E"),
 		latitude = carobiner::dms_to_dd(17, 30, 39.8, default_hem = "N"),
-		geo_uncertainty = 1000,
-		geo_source = "dataset abstract",
-		geo_from_source = TRUE
+		geo_from_source = TRUE,
+		geo_uncertainty = 500
 	)
+
+	# plot 6011 has no observations
+	d <- d[!is.na(d$plant_density), ]
 
 	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

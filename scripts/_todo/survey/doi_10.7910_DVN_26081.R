@@ -26,6 +26,7 @@ The objective of the study is to monitor the changes in rice farming in the majo
 	25-0-0 was taken to be ammonium chloride; this is an interpretation.
 	The S in 16-20-0 (about 13%) is not included because the product may not have been ammonium phosphate sulfate.
 	Active ingredients of pesticide brands were not checked with product labels.
+	Snailkill, Bayonet and Porsnail are taken as metaldehyde, as in the data of doi:10.7910/DVN/26228 (IRRI); not confirmed with a product label.
 	Rice yield is of rough rice as harvested; the moisture content was not reported.
 "
 	notes <- "
@@ -298,7 +299,8 @@ The objective of the study is to monitor the changes in rice farming in the majo
 		data.frame(brand="basagran", class="herbicide", ai="bentazon"),
 		data.frame(brand="roundup", class="herbicide", ai="glyphosate"),
 		data.frame(brand="ronstar", class="herbicide", ai="oxadiazon"),
-		data.frame(brand=c("bayluscide", "snailkill", "bayonet", "porsnail"), class="molluscicide", ai="niclosamide"),
+		data.frame(brand="bayluscide", class="molluscicide", ai="niclosamide"),
+		data.frame(brand=c("snailkill", "bayonet", "porsnail"), class="molluscicide", ai="metaldehyde"),
 		data.frame(brand="metabait", class="molluscicide", ai="metaldehyde"),
 		data.frame(brand="aquatin", class="molluscicide", ai="fentin chloride"),
 		data.frame(brand="racumin", class="rodenticide", ai="coumatetralyl"),

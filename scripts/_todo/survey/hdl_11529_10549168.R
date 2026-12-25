@@ -6,26 +6,27 @@ carob_script <- function(path) {
 "
 Gender Intentional Wheat Seed Delivery Pathways
 
-Household survey of wheat plots in Ethiopia, meher season 2020/21, with grain quantity recorded in kilograms per plot and plot area in local units convertible to hectares.
+This was a survey data collected from Ethiopia to assess the preference of men and women farmers for wheat traits and the sources of seeds in wheat production systems.
 "
 
 issues <- "
-	Two household GPS records are invalid (lon 27.87 should be ~37.87; lat/lon as UTM-like integers) and were set to NA.
-	Plot_GrainYield_Qnt mixes harvested and expected yield with no flag; stored as yield.
-	Some seed_rate and fertilizer rates are high when plot area in LU is small; kept as reported.
-	Previous-crop codes 0 (fallow), 97, and 99 left as NA.
+	The months of sowing and harvest are 10 to 12 and 2 to 5. These are months of the Ethiopian calendar, although the label says 'of 2020'; they were converted.
+	88 households have coordinates that are missing or more than 0.3 degrees from the other households in the district. These have the center of the other households.
+	The label of the harvest is 'if not harvested, expected yield'. The interviews were after the harvest of the 2020 meher season.
+	The labels give the amounts of fertilizer in quintals (100 kg), but the values are in kg.
+	Some names of fertilizers are not of a fertilizer ('24D'); N and P are NA if a product is not known.
 "
 
 notes <- "
-	Gender-intentional wheat seed delivery pathways household survey in Ethiopia, meher 2020/21.
-	Plot area converted from local units (LU) to ha with household LU_Convrsn_Rate (1 ha = X LU).
-	Grain and seed quantities are kg per plot; chemical fertilizer Input3 quantities are kg per plot.
-	DAP = 18 percent N and 20.1 percent P; NPS = 19 percent N and 16.6 percent P; urea = 46 percent N.
-	Household GPS used when valid; adm2 names title-cased and matched to Oromia/Amhara/SNNPR.
-	Previous-season crop from Code 14; seed source from Code 21; soil texture and tenure from Codes 16 and 18.
-	Not processed: Gender decision-making modules (F*/M* sheets), social networks, constraints Likert items, and prices.
-	Not processed: Organic/herbicide/pesticide input blocks with mixed or unclear units beyond chemical fertilizer.
-	Not processed: CHIRPS rainfall distance workbook (not a station series) and questionnaire PDF.
+	Survey of 1088 wheat growing households in Oromia, Amhara and the southern region (SNNP) in June to August 2021.
+	The data are for the largest wheat plot of each household in the meher season of 2020.
+	The area is in local units; each household has the number of units per ha.
+	Yields above 10 t/ha, seed rates above 600 kg/ha, and N above 600 or P above 300 kg/ha are NA.
+	NPS has 19% N, 16.6% P and 7% S.
+	Planting and harvest dates are the middle of the reported week.
+	Different spellings of the names of varieties and products were combined.
+	NOT PROCESSED: labor and wages per operation, amounts of manure, lime and pesticides, prices of inputs, decision making by men and women.
+	NOT PROCESSED: other plots (without yields), diet, assets, social networks, and the file with annual rainfall.
 "
 
 	uri <- "hdl:11529/10549168"
@@ -41,146 +42,208 @@ notes <- "
 		treatment_vars = "none",
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 65
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 75
 	)
 
 	f <- ff[basename(ff) == "AGG_HH_Wheat_Survey_2021_Ethiopia.xlsx"]
-
-	# Household demographics and GPS
-	r0 <- carobiner::read.excel(f, sheet="1", col_types="text")
-	# Land unit conversion (1 ha = LU_Convrsn_Rate local units)
-	r13 <- carobiner::read.excel(f, sheet="1.3", col_types="text")
-	# Plot characteristics (tenure, soil, irrigation)
-	r21 <- carobiner::read.excel(f, sheet="2.1b", col_types="text")
-	# Wheat plot management and harvest
+	r1 <- carobiner::read.excel(f, sheet="1", col_types="text")
+	r2 <- carobiner::read.excel(f, sheet="1.3", col_types="text")
+	r3 <- carobiner::read.excel(f, sheet="2.1b", col_types="text")
 	r <- carobiner::read.excel(f, sheet="2.2.a", col_types="text")
 
-	prev_map <- c(
-		"1"="rice", "2"="wheat", "3"="maize", "4"="sorghum",
-		"5"="pulse", "6"="millet", "7"="mustard", "8"="soybean", "9"="groundnut",
-		"12"="vegetable", "14"="forage crop", "15"="potato", "19"="teff"
-	)
-	seed_map <- c(
-		"1"="own saved seed", "2"="friends/neighbors/relatives", "3"="local market",
-		"4"="agro-input dealer/cooperative", "5"="community-based seed group",
-		"6"="government agency", "7"="ngo", "8"="contract grower", "9"="other"
-	)
-	tenure_map <- c("1"="owned", "2"="shared in", "3"="leased in", "4"="other")
-	soil_map <- c("1"="clay", "2"="loam", "3"="sand")
-	irri_src <- c("1"="river", "2"="pond", "3"="groundwater", "4"="canal", "5"="dam", "6"="unknown")
-	sex_map <- c("0"="female", "1"="male", "2"="other")
-	edu_map <- c(
-		"None/Illiterate"="0", "Adult education or 1 year of education"="1", "DEGREE"="16"
-	)
+	zone <- trimws(gsub(" +", " ", r1$Zone))
+	district <- trimws(r1$District)
+	adm2 <- c("ARSI"="Arsi", "WEST ARSI"="Mirab Arsi", "EAST SHOA"="Misraq Shewa", "NORTH SHOA"="North Shewa",
+		"SOUTH WEST SHOA"="Debub Mirab Shewa", "WEST SHOA"="Mirab Shewa", "FINFINE ZURIA"="North Shewa", "JIMMA"="Jimma",
+		"EAST GOJAM"="Misraq Gojjam", "AWI"="Agew Awi", "SOUTH WOLLO"="Debub Wollo", "GURAGE"="Gurage", "HADIYA"="Hadiya",
+		"KAMBATA TEMBARO"="Kembata Tembaro", "SIDAMA"="Sidama", "SPECIAL"="Yem")[zone]
+	adm2[district == "HALABA S/DISTRICT"] <- "Alaba"
 
-	# Nutrient contents for named fertilizers (elemental P; NPS grades from terminag)
-	N_of <- c(DAP=0.18, NPS=0.23, UREA=0.46, URIA=0.46, URA=0.46, URAY=0.46, URYA=0.46, URIYA=0.46, DUP=0.18, ADP=0.18)
-	P_of <- c(DAP=0.201, NPS=0.21, DUP=0.201, ADP=0.201, "NPS ZINK"=0.21)
+	adm3 <- carobiner::fix_name(district, "title")
+	names3 <- c("ANKASHA GUAGUSA"="Ankasha", "HULETEJ ENESE"="Hulet Ej Enese", "BASONA WERANA"="Basona Worena",
+		"MENZ GERA MEDER"="Menz Gera Midir", "MENZ MAMA MIDER"="Menz Mama Midir", "ARSI-ROBE"="Robe",
+		"LIMUNA BILBILO"="Limu Bilbilo", "MUNESA"="Munessa", "ADAMI TULU JIDO KOMB"="Adami Tulu Jido Kombolcha",
+		"ADEA"="Ada'a", "LOMME"="Lome", "WONCHI"="Wenchi", "SHASHEMENE"="Shashemene Zuria", "HEBAN ARSI"="Arsi Negele",
+		"ADEA BERGA"="Adda Berga", "KEDIDA GAMELA"="Kediada Gambela", "HULA"="Hulla", "HALABA S/DISTRICT"="Alaba",
+		"YEM SPECIAL DISTRICT"="Yem")
+	i <- district %in% names(names3)
+	adm3[i] <- names3[district[i]]
 
-	conv <- as.numeric(r13$LU_Convrsn_Rate)
-	names(conv) <- as.character(r13$HH_Id)
-	ha <- as.numeric(r$Plot_Area) / conv[as.character(r$HH_Id)]
+	## coordinates that are not in the district; Kuyu has more wrong than good ones
+	latitude <- as.numeric(r1$GPS_Lat)
+	longitude <- as.numeric(r1$GPS_Long)
+	longitude[r1$HH_Id == "383"] <- 37.872341 # was 27.872341
+	latitude[latitude > 15] <- NA
+	lat_mid <- stats::ave(latitude, district, FUN=function(i) stats::median(i, na.rm=TRUE))
+	lon_mid <- stats::ave(longitude, district, FUN=function(i) stats::median(i, na.rm=TRUE))
+	lat_mid[district == "KUYU"] <- 9.815
+	lon_mid[district == "KUYU"] <- 38.412
+	bad <- is.na(latitude) | is.na(longitude) | abs(latitude - lat_mid) > 0.3 | abs(longitude - lon_mid) > 0.3
+	latitude[bad] <- lat_mid[bad]
+	longitude[bad] <- lon_mid[bad]
 
-	# Fertilizer N and P from up to three named products (kg/plot -> kg/ha)
-	fert_np <- function(name, qnt) {
-		nm <- toupper(trimws(as.character(name)))
-		nm[nm %in% c("", "NA")] <- NA_character_
-		kg <- as.numeric(qnt)
-		N <- ifelse(nm %in% names(N_of), kg * unname(N_of[nm]), 0)
-		P <- ifelse(nm %in% names(P_of), kg * unname(P_of[nm]), 0)
-		N[is.na(N)] <- 0
-		P[is.na(P)] <- 0
-		list(N=N, P=P, name=nm, kg=kg)
-	}
-	f1 <- fert_np(r$Input3_Name_1, r$Input3_Qnt_1)
-	f2 <- fert_np(r$Input3_Name_2, r$Input3_Qnt_2)
-	f3 <- fert_np(r$Input3_Name_3, r$Input3_Qnt_3)
-	N_ha <- (f1$N + f2$N + f3$N) / ha
-	P_ha <- (f1$P + f2$P + f3$P) / ha
-	# Build fertilizer_type from unique recognized names
-	ftype <- character(nrow(r))
-	for (i in seq_len(nrow(r))) {
-		nms <- unique(c(f1$name[i], f2$name[i], f3$name[i]))
-		nms <- nms[!is.na(nms)]
-		nms[nms %in% c("URIA", "URA", "URAY", "URYA", "URIYA")] <- "UREA"
-		nms[nms %in% c("DUP", "ADP")] <- "DAP"
-		nms[nms == "NPS ZINK"] <- "NPS"
-		nms <- unique(nms[nms %in% c("DAP", "NPS", "UREA")])
-		nms[nms == "UREA"] <- "urea"
-		ftype[i] <- if (length(nms) == 0) NA_character_ else paste(nms, collapse="; ")
-	}
+	edu <- r1$HHH_Edcn
+	edu[edu == "None/Illiterate"] <- "0"
+	edu[edu == "Adult education or 1 year of education"] <- "1"
+	edu[edu == "DEGREE"] <- "16"
 
-	edu <- trimws(as.character(r0$HHH_Edcn))
-	edu[edu %in% names(edu_map)] <- unname(edu_map[edu[edu %in% names(edu_map)]])
-	edu_num <- as.numeric(edu)
+	idate <- as.Date(r1$Interview_Date, "%d%m%Y")
+	idate[idate < as.Date("2021-06-01")] <- NA
 
-	dh <- data.frame(
-		hhid = as.character(r0$HH_Id),
+	hh <- data.frame(
+		hhid = r1$HH_Id,
+		trial_id = r1$HH_Id,
 		country = "Ethiopia",
-		adm1 = carobiner::fix_name(tolower(r0$Region), "title"),
-		adm2 = carobiner::fix_name(tolower(gsub("\\s+", " ", r0$Zone)), "title"),
-		adm3 = carobiner::fix_name(tolower(r0$District), "title"),
-		location = carobiner::fix_name(tolower(r0$Village), "title"),
-		latitude = as.numeric(r0$GPS_Lat),
-		longitude = as.numeric(r0$GPS_Long),
-		hh_size = as.numeric(r0$Num_HH_Memb),
-		sex = unname(sex_map[as.character(r0$HHH_Sex)]),
-		age = as.numeric(r0$HHH_Age),
-		education_years = edu_num,
-		farmland = as.numeric(r13$Total_Cult_Area[match(r0$HH_Id, r13$HH_Id)]) /
-			as.numeric(r13$LU_Convrsn_Rate[match(r0$HH_Id, r13$HH_Id)]),
-		geo_from_source = TRUE,
+		adm1 = c("OROMIIA"="Oromia", "AMHARA"="Amhara", "SNNP"="Southern Nations, Nationalities")[r1$Region],
+		adm2 = unname(adm2),
+		adm3 = adm3,
+		location = carobiner::fix_name(r1$Village, "title"),
+		latitude = latitude,
+		longitude = longitude,
+		geo_from_source = !bad,
+		geo_uncertainty = ifelse(bad, 20000, NA),
+		geo_source = ifelse(bad, "median of the district", NA),
 		on_farm = TRUE,
-		is_survey = TRUE
+		is_survey = TRUE,
+		interview_date = as.character(idate),
+		hh_size = as.numeric(r1$Num_HH_Memb) + as.numeric(r1$Num_HH_Boys) + as.numeric(r1$Num_HH_Girl),
+		sex = tolower(r1$HHH_Sex),
+		age = as.numeric(r1$HHH_Age),
+		education_years = as.numeric(edu)
 	)
-	dh$adm1[dh$adm1 == "Oromiia"] <- "Oromia"
-	dh$adm1[dh$adm1 == "Snnp"] <- "SNNPR"
-	# Invalid GPS (out of Ethiopia bounding box)
-	bad <- is.na(dh$latitude) | is.na(dh$longitude) |
-		dh$latitude < 3 | dh$latitude > 15 | dh$longitude < 32 | dh$longitude > 48
-	dh$latitude[bad] <- NA_real_
-	dh$longitude[bad] <- NA_real_
-	dh$geo_from_source[bad] <- FALSE
 
-	# Plot-level attributes from 2.1b
-	key21 <- paste(r21$HH_Id, r21$Plot_Id, sep="_")
-	key <- paste(r$HH_Id, r$Plot_Id, sep="_")
-	i21 <- match(key, key21)
+	units <- as.numeric(r2$LU_Convrsn_Rate)
+	land <- data.frame(
+		hhid = r2$HH_Id,
+		units = units,
+		farmland_owned = as.numeric(r2$Total_Cult_Area) / units,
+		cropland_used = as.numeric(r2$Total_CultArea_Meher) / units
+	)
 
-	variety <- trimws(as.character(r$Plot_Wheat_Var))
-	variety[!nzchar(variety)] <- NA_character_
-	variety <- carobiner::fix_name(variety, "title")
-	hm <- as.integer(r$Harvest_Month)
-	harvest_date <- ifelse(!is.na(hm) & hm >= 1 & hm <= 12, sprintf("2021-%02d", hm), NA_character_)
+	soil <- data.frame(
+		hhid = r3$HH_Id,
+		plot_id = r3$Plot_Id,
+		soil_texture = c("clay", "loam", "sand")[as.integer(r3$Plot_Soil_Type)],
+		land_tenure = c("owned", "shared in", "leased in", "other")[as.integer(r3$Plot_Tenure_Stat)],
+		irrigated = r3$Plot_Irrgn_Yn != "0",
+		irrigation_source = c("river", "pond", "groundwater", "canal", "dam", "unknown")[as.integer(r3$Plot_Irrgn_Src)]
+	)
+	soil$irrigation_source[!soil$irrigated] <- "none"
 
-	dp <- data.frame(
-		hhid = as.character(r$HH_Id),
-		trial_id = paste(r$HH_Id, r$Plot_Id, sep="_"),
-		plot_id = as.character(r$Plot_Id),
+	## Ethiopian months; first day of months 9 to 12 of 2012 and of months 2 to 7 of 2013
+	sow <- as.Date(c("9"="2020-05-09", "10"="2020-06-08", "11"="2020-07-08", "12"="2020-08-07"))
+	harv <- as.Date(c("2"="2020-10-11", "3"="2020-11-10", "4"="2020-12-10", "5"="2021-01-09", "6"="2021-02-08", "7"="2021-03-10"))
+
+	previous <- c("0"="none", "1"="rice", "2"="wheat", "3"="maize", "4"="sorghum", "5"="pulse", "6"="millet", "7"="mustard",
+		"8"="soybean", "9"="groundnut", "12"="vegetable", "14"="forage crop", "15"="potato", "19"="teff")[r$Plot_MainCrop_PrevSeason]
+	other <- toupper(trimws(r$Plot_MainCrop_PS_Othr))
+	previous[other %in% c("TEFF", "TEF")] <- "teff"
+	previous[other %in% c("BARLEY", "BARELY", "BERLEY")] <- "barley"
+	previous[other %in% c("BEAN", "BEANS")] <- "pulse"
+	previous[other %in% "HARICOT BEAN"] <- "common bean"
+	previous[other %in% c("CHICK PEA", "CHICKPEA")] <- "chickpea"
+	previous[other %in% "LENTIL"] <- "lentil"
+	previous[other %in% "GRASS PEA"] <- "grass pea"
+	previous[other %in% "PEA"] <- "pea"
+
+	v <- toupper(trimws(r$Plot_Wheat_Var))
+	type <- ifelse(grepl("LOCAL", v), "local", ifelse(grepl("IMPROV", v), "improved", NA))
+	v <- gsub("^IMPROVED ?\\(|\\(.*|\\)$", "", v)
+	v <- trimws(v)
+	v[grepl("KNOW|IMPROV|LOCAL|^[0-9-]+$|^UREA$|^REKSIDO$|^DK$|^NA$|^$", v)] <- NA
+	v[grepl("^K[AE]A?K?[AE]?B[AE]|^D[AH]*[AEKQ]+[AE]*B[AE]$", v)] <- "KAKABA"
+	v[grepl("^OG[EO]?L[EIO]?[CT]H?[IO]*E?$", v)] <- "OGOLCHO"
+	v[grepl("^D[AE]+N?D[AE]+|^DAN?D[AEY]|^DENDYA|^DENIDEA|^DENDA", v)] <- "DANDA'A"
+	v[grepl("^D[AE]?[AM]*N?M?A?[NM]?[FP]H?[EIO]+$|^DANANFE|^DENIFE|^DEMPHA", v)] <- "DANPHE"
+	v[grepl("^H[EI]?DA?[ES]?S+[EI]+", v)] <- "HIDASE"
+	v[grepl("^HUI?[LK]?U[KQ]", v)] <- "HULUKA"
+	v[grepl("^DIG[AE]L[OU]$", v)] <- "DIGELU"
+	v[grepl("^[KQ][IU]BE?SS?A$|KUBSA", v)] <- "KUBSA"
+	v[grepl("^D[AE]S[AH]?[HNEI]", v)] <- "DASHEN"
+	v[grepl("^KING", v)] <- "KINGBIRD"
+	v[v == "WANI"] <- "WANE"
+	v[grepl("^SHOR", v)] <- "SHORIMA"
+	v[grepl("^LEMM?U$", v)] <- "LEMU"
+	v[grepl("^SHEM?A?M", v) | v == "SHAMAME"] <- "SHEMAME"
+	v[grepl("^KOM[AO]CH", v)] <- "KOMOCHORI"
+	v[grepl("^F[AES]+[BF][AE]N", v)] <- "FABENI"
+	v[grepl("^MAN[IG]+U?DO$", v)] <- "MANGUDO"
+	v[v == "GELOBAL"] <- "GLOBAL"
+	v[v == "MIRTE"] <- "MIRT ZER"
+	v[v == "LEGAM" | v == "LEGEMO"] <- "LEGAMO"
+	v <- carobiner::fix_name(v, "title")
+	v[grepl("^Ogolcho and", v, ignore.case=TRUE)] <- "Ogolcho;Digelu"
+	v[v == ""] <- NA
+
+	fert <- toupper(trimws(cbind(r$Input3_Name_1, r$Input3_Name_2, r$Input3_Name_3)))
+	fert[fert %in% c("UREA", "URIA", "URA", "URAY", "URYA", "URIYA")] <- "urea"
+	fert[fert %in% c("DUP", "ADP")] <- "DAP"
+	fert[fert == "NPS ZINK"] <- "NPS"
+	fert[!is.na(fert) & !(fert %in% c("urea", "DAP", "NPS"))] <- "unknown"
+	kg <- cbind(as.numeric(r$Input3_Qnt_1), as.numeric(r$Input3_Qnt_2), as.numeric(r$Input3_Qnt_3))
+	N <- c(urea=0.46, DAP=0.18, NPS=0.19)[fert] * kg
+	P <- c(urea=0, DAP=0.201, NPS=0.166)[fert] * kg
+	S <- c(urea=0, DAP=0, NPS=0.07)[fert] * kg
+	N[is.na(fert)] <- P[is.na(fert)] <- S[is.na(fert)] <- 0
+	type3 <- apply(fert, 1, function(i) paste(sort(unique(stats::na.omit(i))), collapse=";"))
+
+	herb <- toupper(gsub("[ .,;-]", "", paste(r$Input4_Name_1, r$Input4_Name_2, r$Input5_Name_1, r$Input5_Name_2, sep="/")))
+	herbicide <- cbind(
+		ifelse(grepl("2?4D|T[OW]+W?FOU?R?D|2FORD|TFORD", herb), "2,4-D", NA),
+		ifelse(grepl("PALA|PALL|PLASI|PILAS", herb), "pyroxsulam", NA)
+	)
+	herbicide <- apply(herbicide, 1, function(i) paste(stats::na.omit(i), collapse=";"))
+
+	d <- data.frame(
+		hhid = r$HH_Id,
+		plot_id = r$Plot_Id,
+		area = as.numeric(r$Plot_Area),
+		harvest = as.numeric(r$Plot_GrainYield_Qnt),
 		crop = "wheat",
-		variety = variety,
-		previous_crop = unname(prev_map[as.character(r$Plot_MainCrop_PrevSeason)]),
-		seed_source = unname(seed_map[as.character(r$Main_Seed_Src)]),
-		seed_rate = as.numeric(r$Plot_Seed_Use) / ha,
-		field_size = ha,
-		yield_part = "grain",
-		yield = as.numeric(r$Plot_GrainYield_Qnt) / ha,
-		fertilizer_type = ftype,
-		N_fertilizer = N_ha,
-		P_fertilizer = P_ha,
-		land_tenure = unname(tenure_map[as.character(r21$Plot_Tenure_Stat[i21])]),
-		soil_type = unname(soil_map[as.character(r21$Plot_Soil_Type[i21])]),
-		irrigated = as.character(r21$Plot_Irrgn_Yn[i21]) == "1",
-		irrigation_source = unname(irri_src[as.character(r21$Plot_Irrgn_Src[i21])]),
-		harvest_date = harvest_date
+		variety = v,
+		variety_type = type,
+		previous_crop = unname(previous),
+		planting_date = as.character(sow[r$Sowing_Month_2020] + as.integer(r$Sowing_Week_2020) * 7 - 4),
+		harvest_date = as.character(harv[r$Harvest_Month] + as.integer(r$Harvest_Week) * 7 - 4),
+		seed_source = c("own", "neighbors or relatives", "local market", "agro-dealer or cooperative", "community seed group",
+			"government", "NGO", "contract grower", "other")[as.integer(r$Main_Seed_Src)],
+		seed_rate = as.numeric(r$Plot_Seed_Use),
+		fertilizer_used = r$Input3_ChemFert_1 == "1" | r$Input3_ChemFert_2 == "1",
+		fertilizer_type = ifelse(type3 == "", "none", type3),
+		N_fertilizer = rowSums(N),
+		P_fertilizer = rowSums(P),
+		K_fertilizer = ifelse(is.na(rowSums(N)), NA, 0),
+		S_fertilizer = rowSums(S),
+		OM_used = r$Input1_Manure_PlantRes == "1" | r$Input2_AnimalWaste == "1",
+		lime_used = r$Input6_Lime == "1",
+		herbicide_used = r$Input4_Herbicide_1 == "1" | r$Input4_Herbicide_2 == "1" | herbicide != "",
+		herbicide_product = herbicide,
+		biocide_used = r$Input5_OthrPesticide_1 == "1",
+		crop_price = as.numeric(r$Avg_Selling_Price),
+		currency = "ETB"
 	)
-	irr_raw <- as.character(r21$Plot_Irrgn_Yn[i21])
-	dp$irrigated[is.na(irr_raw) | !irr_raw %in% c("0", "1")] <- NA
+	d$herbicide_product[d$herbicide_product == ""] <- ifelse(d$herbicide_used, "unknown", "none")[d$herbicide_product == ""]
+	d$crop_price[d$crop_price <= 0 | d$crop_price > 60] <- NA
 
-	d <- merge(dh, dp, by="hhid")
-	d <- d[!is.na(d$field_size) & d$field_size > 0, ]
+	d <- merge(d, land, by="hhid")
+	d <- merge(d, soil, by=c("hhid", "plot_id"), all.x=TRUE)
+	d <- merge(hh, d, by="hhid")
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	d$field_size <- d$area / d$units
+	d$yield <- d$harvest / d$field_size
+	d$yield[d$yield > 10000] <- NA
+	d$seed_rate <- d$seed_rate / d$field_size
+	d$seed_rate[d$seed_rate > 600] <- NA
+	d$N_fertilizer <- d$N_fertilizer / d$field_size
+	d$N_fertilizer[d$N_fertilizer > 600] <- NA
+	d$P_fertilizer <- d$P_fertilizer / d$field_size
+	d$P_fertilizer[d$P_fertilizer > 300] <- NA
+	d$S_fertilizer <- d$S_fertilizer / d$field_size
+	d$area <- d$units <- d$harvest <- NULL
+	d$yield_part <- "grain"
+	d$yield_isfresh <- TRUE
+
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

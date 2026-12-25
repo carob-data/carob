@@ -2,8 +2,7 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# crop_label_: crop group label (e.g. "MV rice", "TV rice", "Oilseeds", "Mixed crop")
-# hhid_2000_: household sample number in the 2000 round
+# hhid_previous: hhid of the household in the previous round of the survey (2000, doi:10.7910/DVN/26204). Several households can have the same one, because households split up
 
 carob_script <- function(path) {
 
@@ -12,27 +11,28 @@ carob_script <- function(path) {
 a)  Understand the operation of the Bangladesh rural household economy;  b) Analyze the drivers of change in income distribution and poverty;  c)  Prepare technical background papers to facilitating policy dialogues under the project 'Poverty Elimination Through Rice Research Assistance (PETRRA)' in Bangladesh;  d) Assess the impact of rice research on poverty reduction in Bangladesh using the Sustainable Livelihood Framework; and  e)  Estimating parameters on the determinants of rural household incomes for use in poverty mapping for Bangladesh."
 
 issues <- "
-	Household-level aggregates only (field_size is the total area of that crop group in the season, not a plot). No varieties, inputs or dates.
-	No coordinates; 62 villages (location) and upazila/zila need georeferencing; upazila/union spellings not checked against GADM.
-	Crop groups \"other\", \"mixed\" (mixed rabi crops) have no single crop: crop NA (group in crop_label_). Oilseeds/pulses/spices/vegetables mapped to generic terms.
-	Non-rice yields cluster on round constants (sugarcane 25 or 70 t/ha, vegetables 4 or 15 t/ha, oilseeds 0.4 t/ha, potato 10 t/ha): production was probably imputed as area x standard yield, not measured. Check before use.
-	Sugarcane appears in Aus, Aman and Boro seasons (likely the same annual crop counted per season).
-	Seasonal columns do not include wheat; wheat rows use the annual totals and have no season. Totals in part 2 (TVRLand, MVRLand, PotaLand, ...) duplicate part 3 and are not used.
-	Unmapped: part 1 and 2 demography/education/labour, irrigated and rainfed area (irglnd, rfdlndo), land types, part 3 capital/livestock, part 4 housing/loans, part 5 income.
-	write_files: no coordinates; season \"aus\" not in vocabulary; yield_part NA for jute, vegetables, onion, spices, mixed/other.
+	The year of the crops is not given; planting_date is the year of the survey in 'Project details.xlsx'.
+	A third of the yields contain averages or limits that replaced reported yields (e.g. 2500 kg/ha for 59 records of modern aman rice). These are NA.
+	The other yields are therefore only those within limits set by the data owners (e.g. 2500 to 5500 kg/ha for modern aman rice).
 "
 
 notes <- "
-	IRRI/BIDS \"Livelihood Systems in Bangladesh\" panel, 2004 round (62 villages; sam#20 links to the 2000 households).
-	This dataset only contains the household file HHDataY2004 (5 parts). The Parcel and Cost&Return files described in the codebook are not included.
-	HHDataY2004 parts 1-4 are Excel 2.1 (BIFF2) worksheets, read via carobiner::read.excel() BIFF2 fallback.
-	Crop production is only available as household totals: part 3 has area (ha) and production (tons) per season (Aus, Aman, Boro) and crop group (MV rice, TV rice, jute, sugarcane, oilseeds, pulses, potato, onion, spices, vegetables, mixed, other).
-	One row per household x season x crop group with area > 0; yield = production * 1000 / area. MV/TV = modern/traditional rice varieties (variety_type).
-	Wheat is only given as an annual household total in part 2 (Whetland, WhetProd); added with season NA.
-	zila = adm2 (spellings adjusted to GADM), upazila = adm3, union = adm4, village = location; names from the codebook \"Genral_val\" sheet.
-	Not processed: HHDataY2004_part 4.xls: not read. could not read the header. Observation records are missing from d until this file is standardized.
-	Not processed: HHDataY2004_part 5.xls: not read. sheet HHDataY2004_part 5: Filename:    HHDataY2004_part 5. Observation records are missing from d until this file is standardized.
-	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Livelihood Systems in Bangladesh --for each year of study and the panel households created for all the years of study. Observation records are missing from d until this file is standardized.
+	Rounds of this survey: 1987 (doi:10.7910/DVN/26200), 2000 (26204), 2004 (26205) and 2008 (26207). Same villages, variables and rules.
+	Household survey in 62 villages; one record for each household, season and crop.
+	This dataset only has household totals: field_size is the total area of the crop, not the size of a plot.
+	The files with plots and budgets that are described in the codebook are not in the dataset.
+	Production is in tonnes. Production of rice is paddy, of jute it is fibre. yield = production / area.
+	Reported production is a whole number of kg (most are multiples of 1 maund = 40 kg). Production that is not, includes replaced amounts.
+	A harvest of 0 is NA.
+	Yields that are impossible, or far too low, for a crop are NA (limits by crop in the script). Impossible input rates are NA as well.
+	Modern varieties of rice are 'improved'. Wheat is from the totals by crop, and is in the rabi season.
+	In the boro season, rice is 'boro' and other crops are 'rabi'. The aus season is 'early wet'.
+	Coordinates are the centroids of the 62 unions, from OCHA administrative boundaries. Districts (adm2), upazilas (adm3) and unions (adm4) have the names in that source.
+	age, sex, education and occupation are of the head of the household. Education 'can sign' is 0 years; ages below 12 or above 100 years are NA.
+	hhid_previous was checked: the village is the same for 99.8% of the linked households, and land owned is correlated (0.80). Links to another village are NA.
+	Records with mixed or other crops were removed.
+	MISSING: planting and harvest dates, varieties, inputs, prices.
+	NOT PROCESSED: irrigated area of the household, area by land type, education and labour force, capital, livestock, housing, loans, and income by source.
 "
 
 	uri <- "doi:10.7910/DVN/26205"
@@ -45,107 +45,163 @@ notes <- "
 		project = "PETRRA",
 		design = NA,
 		data_type = "survey",
-		treatment_vars = NA,
+		treatment_vars = "none",
 		response_vars = "yield",
+		related_to = "survey:doi_10.7910_DVN_26204",
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
-		carob_LLM = "Codex GPT-6",
-		carob_completion = 30
+		carob_LLM = "Codex GPT-6; Claude Opus 5.6",
+		carob_completion = 60
 	)
 
-	f1 <- ff[basename(ff) == "Documentation of 2004_Bangladesh.xls"]
-	# value labels from the codebook: variable name (filled down), code, label
-	codes <- function(sheet, var) {
-		r <- carobiner::read.excel(f1, sheet=sheet, col_names=FALSE)
-		nm <- r[[1]]
-		nm <- nm[!is.na(nm)][cumsum(!is.na(nm))]
-		k <- nm %in% var & !is.na(r[[4]])
-		data.frame(code=as.numeric(r[[2]][k]), label=trimws(r[[4]][k]))
-	}
-	lab <- function(x, cds) {
-		cds$label[match(x, cds$code)]
-	}
+	f1 <- ff[basename(ff) == "HHDataY2004_part 1.xls"]
+	f2 <- ff[basename(ff) == "HHDataY2004_part 2.xls"]
+	f3 <- ff[basename(ff) == "HHDataY2004_part 3.xls"]
+	f4 <- ff[basename(ff) == "HHDataY2004_part 5.xls"]
 
-	r1 <- carobiner::read.excel(ff[basename(ff) == "HHDataY2004_part 1.xls"])
-	r2 <- carobiner::read.excel(ff[basename(ff) == "HHDataY2004_part 2.xls"])
-	r3 <- carobiner::read.excel(ff[basename(ff) == "HHDataY2004_part 3.xls"])
-	# column names differ in case (e.g. JutAsprd, SgAsLnd)
-	names(r2) <- tolower(names(r2))
-	names(r3) <- tolower(names(r3))
+	r1 <- carobiner::read.excel(f1)
+	r2 <- carobiner::read.excel(f2)
+	r3 <- carobiner::read.excel(f3)
+	r4 <- carobiner::read.excel(f4, skip=6)
 
-	# season x crop group columns of part 3 (codebook HHData_Var); "wheat" from the annual totals in part 2
-	spec <- data.frame(
-		prefix = c("mvas", "tvas", "jutas", "sgas", "osas", "vgas", "otas",
-			"mvam", "tvam", "sgam", "plam", "spam", "vgam", "otam",
-			"mvbr", "tvbr", "sgbr", "osbr", "plbr", "ptbr", "onbr", "spbr", "vgbr", "mxbr", "otbr"),
-		season = rep(c("early wet", "aman", "boro"), c(7, 7, 11)),
-		label = c("MV rice", "TV rice", "Jute", "Sugarcane", "Oilseeds", "Vegetable", "Other crop",
-			"MV rice", "TV rice", "Sugarcane", "Pulses", "Spices", "Vegetable", "Other crop",
-			"MV rice", "TV rice", "Sugarcane", "Oilseeds", "Pulses", "Potato", "Onion", "Spices", "Vegetable", "Mixed crop", "Other crop")
+	## columns with the area (ha) and production (tonnes) of each season and crop. Mixed and other crops are not used
+	columns <- data.frame(
+		area = c("MVAsLnd", "TVAsLnd", "JutAslnd", "SgAsLnd", "OsAsLnd", "VgAsLnd", "MVAmLnd", "TVAmLnd", "SgAmLnd", "PlAmLnd", "SpAmLnd", "VgAmLnd",
+			"MVBrLnd", "TVBrLnd", "SgBrLnd", "OsBrLnd", "PlBrLnd", "PtBrLnd", "OnBrLnd", "SpBrLnd", "VgBrLnd"),
+		production = c("MVAsPrd", "TVAsPrd", "JutAsprd", "SgAsprd", "OsAsprd", "VgAsprd", "MVAmPrd", "TVAmPrd", "SgAmPrd", "PlAmPrd", "SpAmPrd", "VgAmPrd",
+			"MVBrPrd", "TVBrPrd", "SgBrPrd", "OsBrPrd", "PlBrPrd", "PtBrPrd", "OnBrPrd", "SpBrPrd", "VgBrPrd"),
+		season = rep(c("early wet", "aman", "boro", "rabi"), c(6, 6, 2, 7)),
+		crop = c("rice", "rice", "jute", "sugarcane", "oilseed", "vegetable", "rice", "rice", "sugarcane", "pulse", "spices", "vegetable",
+			"rice", "rice", "sugarcane", "oilseed", "pulse", "potato", "onion", "spices", "vegetable"),
+		variety_type = c("improved", "traditional", NA, NA, NA, NA, "improved", "traditional", NA, NA, NA, NA, "improved", "traditional", rep(NA, 7))
 	)
-	crops <- data.frame(
-		label = c("MV rice", "TV rice", "Jute", "Sugarcane", "Oilseeds", "Pulses", "Potato", "Onion", "Spices", "Vegetable", "Mixed crop", "Other crop", "Wheat"),
-		crop = c("rice", "rice", "jute", "sugarcane", "oilseed", "pulse", "potato", "onion", "spices", "vegetable", NA, NA, "wheat"),
-		variety_type = c("modern", "traditional", rep(NA, 11)),
-		yield_part = c("grain", "grain", NA, "stems", "seed", "seed", "tubers", NA, NA, NA, NA, NA, "grain")
-	)
-
-	d <- lapply(1:nrow(spec), function(i) {
+	d <- lapply(1:nrow(columns), \(i) {
 		data.frame(
-			sample = r3$sample,
-			season = spec$season[i],
-			crop_label_ = spec$label[i],
-			field_size = r3[[paste0(spec$prefix[i], "lnd")]],
-			production = r3[[paste0(spec$prefix[i], "prd")]]
+			hhid = r3$sample,
+			columns[i, c("season", "crop", "variety_type")],
+			field_size = r3[[columns$area[i]]],
+			production = r3[[columns$production[i]]] * 1000,
+			row.names = NULL
 		)
 	})
-	d <- do.call(rbind, d)
-	dw <- data.frame(
-		sample = r2$sample,
-		season = NA,
-		crop_label_ = "Wheat",
-		field_size = r2$whetland,
-		production = r2$whetprod
-	)
-	d <- rbind(d, dw)
+	wheat <- data.frame(hhid=r2$sample, season="rabi", crop="wheat", variety_type=NA, field_size=r2$Whetland, production=r2$WhetProd * 1000)
+	d <- rbind(do.call(rbind, d), wheat)
 	d <- d[!is.na(d$field_size) & d$field_size > 0, ]
 
-	i <- match(d$crop_label_, crops$label)
-	d$crop <- crops$crop[i]
-	d$variety_type <- crops$variety_type[i]
-	d$yield_part <- crops$yield_part[i]
-	# production in tons, area in ha
-	d$yield <- d$production * 1000 / d$field_size
+	## reported amounts are whole numbers of kg, averages and limits that replaced reported yields are not
+	d$production[d$production == 0 | abs(d$production - round(d$production)) > 0.005] <- NA
+	d$yield <- d$production / d$field_size
+	# limits that happen to be a whole number of kg for the area of the crop
+	d$yield[round(d$yield, 3) %in% c(400, 1000, 1400, 1500, 2000, 2500, 3500, 4000, 5500, 9000, 10000, 15000, 25000, 70000)] <- NA
 
-	i <- match(d$sample, r1$sample)
-	d$hhid <- as.character(d$sample)
-	d$hhid_2000_ <- as.character(r1[["sam#20"]][i])
-	d$hh_size <- r1$hhsize[i]
-	d$age <- as.numeric(r1$ageh[i])
-	d$sex <- unname(c("1"="male", "2"="female")[as.character(r1$sexh[i])])
-	d$farmland_owned <- r1$ownland[i]
-	d$cropland <- r1$clvt[i]
-	d$location <- lab(r1$village[i], codes("Genral_val", "village"))
-	d$adm4 <- lab(r1$union[i], codes("Genral_val", "union"))
-	d$adm3 <- lab(r1$upazila[i], codes("Genral_val", "upazila"))
-	d$adm2 <- lab(r1$zila[i], codes("Genral_val", "zila"))
-	d$adm2[is.na(d$adm2) & r1$zila[i] == 2] <- "Barisal"
-	gadm <- c("B. Baria"="Brahamanbaria", "B.Baria"="Brahamanbaria", "Mouvi-Bazar"="Maulvibazar", "Moulovi-Bazar"="Maulvibazar", "Lakhmipur"="Lakshmipur", "Jhalakhati"="Jhalokati", "Perojpur"="Pirojpur", "Jhenaidaha"="Jhenaidah", "Kustia"="Kushtia", "Nababganj"="Nawabganj", "Panchaghar"="Panchagarh", "Netrokona"="Netrakona", "Munsiganj"="Munshiganj")
-	i <- d$adm2 %in% names(gadm)
-	d$adm2[i] <- gadm[d$adm2[i]]
-	d$country <- "Bangladesh"
-	geo <- data.frame(
-		adm2 = c("Barisal", "Bhola", "Jhalokati", "Patuakhali", "Pirojpur", "Brahamanbaria", "Chandpur", "Chittagong", "Comilla", "Cox's Bazar", "Feni", "Lakshmipur", "Noakhali", "Habiganj", "Maulvibazar", "Sunamganj", "Sylhet", "Dhaka", "Faridpur", "Gopalganj", "Jamalpur", "Kishoreganj", "Madaripur", "Manikganj", "Munshiganj", "Mymensingh", "Narsingdi", "Netrakona", "Rajbari", "Shariatpur", "Sherpur", "Tangail", "Bagerhat", "Chuadanga", "Jessore", "Jhenaidah", "Khulna", "Kushtia", "Magura", "Meherpur", "Narail", "Satkhira", "Bogra", "Dinajpur", "Gaibandha", "Joypurhat", "Kurigram", "Lalmonirhat", "Naogaon", "Natore", "Nawabganj", "Nilphamari", "Pabna", "Panchagarh", "Rajshahi", "Rangpur", "Sirajganj", "Thakurgaon"),
-		latitude = c(22.70, 22.69, 22.64, 22.36, 22.58, 23.96, 23.23, 22.36, 23.46, 21.43, 23.02, 22.94, 22.87, 24.38, 24.48, 25.07, 24.90, 23.81, 23.60, 23.01, 24.92, 24.44, 23.16, 23.86, 23.54, 24.75, 23.93, 24.88, 23.76, 23.24, 25.02, 24.25, 22.65, 23.64, 23.17, 23.54, 22.82, 23.90, 23.49, 23.76, 23.17, 22.72, 24.85, 25.63, 25.33, 25.10, 25.81, 25.92, 24.81, 24.42, 24.60, 25.93, 24.01, 26.34, 24.37, 25.75, 24.45, 26.03),
-		longitude = c(90.37, 90.65, 90.20, 90.33, 89.97, 91.11, 90.66, 91.81, 91.18, 92.00, 91.40, 90.83, 91.10, 91.41, 91.77, 91.40, 91.87, 90.41, 89.84, 89.83, 89.95, 90.78, 90.20, 90.00, 90.53, 90.40, 90.72, 90.73, 89.64, 90.35, 90.02, 89.92, 89.79, 88.84, 89.21, 89.17, 89.54, 89.12, 89.42, 88.63, 89.50, 89.07, 89.37, 88.64, 89.53, 89.02, 89.65, 89.45, 88.94, 88.99, 88.27, 88.85, 89.24, 88.55, 88.60, 89.25, 89.70, 88.46)
+	## lowest and highest yield (kg/ha) that is accepted for each crop, and the harvested part
+	limits <- data.frame(
+		crop = c("rice", "wheat", "maize", "foxtail millet", "jute", "sugarcane", "tobacco", "potato", "onion", "garlic", "turmeric", "chili pepper", "spices",
+			"vegetable", "banana", "oilseed", "mustard", "sesame", "pulse", "lentil", "grass pea", "black gram", "mung bean", "chickpea"),
+		yield_part = c("grain", "grain", "grain", "grain", "stems", "stems", "leaves", "tubers", "bulbs", "bulbs", "rhizome", "fruit", NA,
+			NA, "fruit", rep("seed", 9)),
+		ymin = c(100, 100, 300, 50, 100, 5000, 50, 500, 500, 300, 300, 50, 50, 300, 1000, rep(50, 9)),
+		ymax = c(14000, 10000, 16000, 4000, 6000, 150000, 5000, 60000, 40000, 20000, 40000, 30000, 40000, 100000, 100000, rep(4000, 9))
 	)
-	d <- merge(d, geo, by="adm2", all.x=TRUE)
+	d <- merge(d, limits, by="crop", all.x=TRUE)
+	i <- which(d$yield != 0 & (d$yield < d$ymin | d$yield > d$ymax))
+	d$yield[i] <- NA
+
+	## households
+	hh <- data.frame(
+		hhid = r1$sample,
+		hhid_previous = ifelse(r1[["sam#20"]] > 0, paste0("2000-", r1[["sam#20"]]), NA),
+		village = r1$village,
+		hh_size = r1$hhsize,
+		age = ifelse(r1$ageh < 12 | r1$ageh > 100, NA, r1$ageh),
+		sex = c("male", "female")[match(r1$sexh, 1:2)],
+		# 21 is "can sign", 20 is a child
+		education_years = ifelse(r1$ednh == 21, 0, ifelse(r1$ednh == 20, NA, r1$ednh)),
+		occupation_code = r1$moch,
+		farmland_owned = r1$ownland,
+		farmland_rentedin = r1$rntin,
+		farmland_rentedout = r1$rntout,
+		cropland = r1$clvt
+	)
+	# these numbers belong to households in another village
+	hh$hhid_previous[hh$hhid %in% c(205, 1117, 1131)] <- NA
+	hh <- merge(hh, data.frame(hhid=r4$sample, hh_income=as.numeric(r4$inchh)), by="hhid", all.x=TRUE)
+
+	# main occupation of the head of the household
+	occupations <- data.frame(
+		occupation_code = c(1:3, 5:26),
+		occupation = c("farming", "livestock raising", "poultry raising", "fishing", "agricultural day labour", "cottage industry", "mechanic", "construction labour",
+			"rickshaw or van pulling", "boatman", "other transport", "non-farm labour", "business", "shop keeping", "contractor", "salaried service", "maid servant",
+			"teacher or religious leader", "village doctor or self service", "beggar", "unemployed", "housewife", "student", "child", "disabled")
+	)
+	hh <- merge(hh, occupations, by="occupation_code", all.x=TRUE)
+
+	## location. Coordinates are the centroids of the unions, geo_uncertainty is the distance to the furthest point of the union
+	geo <- data.frame(
+		village = 1:62,
+		upazila = c(274, 9, 226, 139, 171, 47, 49, 193, 281, 200, 229, 239, 242, 484, 389, 427, 377, 410, 403, 365, 419, 310, 324, 356, 328, 27, 260, 286, 153, 80, 113,
+			93, 454, 490, 440, 469, 396, 433, 462, 449, 346, 353, 351, 318, 361, 301, 23, 8, 16, 275, 300, 296, 206, 247, 223, 156, 144, 58, 118, 99, 67, 74),
+		location = c("Pachmar Kenda", "Dariabad", "Paschim Bahadurpur", "Bajkashara", "Modhur Khola", "Krisna Nagar", "Noagaon", "Shangkarpasha", "Balikuri", "Vojergati",
+			"Uttar Basail", "Santospara", "Nishaiganj", "Sakoidighi", "Khidir", "Uthbaria", "Ratnoure", "Araji Sheikh Sundar", "Rasunshimul Bari", "Darikamari",
+			"Halghos Para", "Khudia Khali", "Niamotpur", "Balarampur", "Mailmara", "Dakkhin Kabirkathi", "Patordia", "Mojakanda", "Paschim Kashipur", "Babhanipur",
+			"Shibpur", "Nayapara", "Ghatbar", "Boikunthipur", "Kanaikata-geandas", "Gopinathpur", "Hanail-bambu", "Uttar Chandipur", "Teghar", "Majgram",
+			"Noapara", "Manik Nagar", "Baroichara", "Mirza Nagar", "Parandah", "Katakhali", "Beshain-khan", "Patkathi", "Jamiralota", "Beradanga", "Rashidpur",
+			"Sujalkar", "Rampura", "Konapara", "Mandarkandi", "Sirajpur", "Dakkhin Daspara", "Begumpur", "Karalia", "Mokamia", "Shovonchhari", "Shoshang"),
+		adm1 = c("Mymensingh", "Barisal", "Dhaka", "Sylhet", "Dhaka", "Chittagong", "Chittagong", "Dhaka", "Dhaka", "Dhaka", "Dhaka", "Dhaka", "Mymensingh", "Rajshahi",
+			"Rangpur", "Rajshahi", "Rangpur", "Rangpur", "Rangpur", "Rajshahi", "Rajshahi", "Khulna", "Khulna", "Khulna", "Khulna", "Barisal", "Dhaka",
+			"Mymensingh", "Sylhet", "Chittagong", "Chittagong", "Chittagong", "Rangpur", "Rangpur", "Rangpur", "Rangpur", "Rajshahi", "Rajshahi", "Rajshahi",
+			"Rajshahi", "Khulna", "Khulna", "Khulna", "Khulna", "Khulna", "Khulna", "Barisal", "Barisal", "Barisal", "Dhaka", "Dhaka", "Dhaka", "Mymensingh",
+			"Mymensingh", "Dhaka", "Sylhet", "Sylhet", "Chittagong", "Chittagong", "Chittagong", "Chittagong", "Chittagong"),
+		adm2 = c("Netrakona", "Barisal", "Madaripur", "Habiganj", "Dhaka", "Brahamanbaria", "Brahamanbaria", "Faridpur", "Shariatpur", "Gopalganj", "Manikganj",
+			"Munshiganj", "Mymensingh", "Sirajganj", "Gaibandha", "Natore", "Dinajpur", "Lalmonirhat", "Kurigram", "Bogra", "Naogaon", "Chuadanga", "Jhenaidah",
+			"Narail", "Khulna", "Patuakhali", "Narsingdi", "Sherpur", "Sunamganj", "Comilla", "Lakshmipur", "Cox's Bazar", "Panchagarh", "Thakurgaon",
+			"Nilphamari", "Rangpur", "Joypurhat", "Nawabganj", "Rajshahi", "Pabna", "Kushtia", "Meherpur", "Magura", "Jessore", "Satkhira", "Bagerhat",
+			"Jhalokati", "Barisal", "Bhola", "Rajbari", "Tangail", "Tangail", "Jamalpur", "Mymensingh", "Kishoreganj", "Sylhet", "Maulvibazar", "Chandpur",
+			"Noakhali", "Feni", "Chittagong", "Chittagong"),
+		adm3 = c("Purbadhala", "Banari Para", "Madaripur Sadar", "Nabiganj", "Dohar", "Banchharampur", "Kasba", "Nagarkanda", "Gosairhat", "Gopalganj Sadar",
+			"Daulatpur", "Serajdikhan", "Bhaluka", "Tarash", "Gaibandha Sadar", "Gurudaspur", "Biral", "Hatibandha", "Phulbari", "Shajahanpur", "Naogaon Sadar",
+			"Alamdanga", "Kaliganj", "Narail Sadar", "Batiaghata", "Bauphal", "Manohardi", "Nakla", "Sulla", "Barura", "Roypur", "Cox's Bazar Sadar",
+			"Panchagarh Sadar", "Thakurgaon Sadar", "Nilphamari Sadar", "Badarganj", "Joypurhat Sadar", "Nachole", "Paba", "Santhia", "Kushtia Sadar",
+			"Mujib Nagar", "Sreepur", "Keshabpur", "Satkhira Sadar", "Bagerhat Sadar", "Jhalokati Sadar", "Bakerganj", "Bhola Sadar", "Balia Kandi",
+			"Tangail Sadar", "Dhanbari", "Dewanganj", "Haluaghat", "Pakundia", "Balaganj", "Rajnagar", "Matlab Uttar", "Companiganj", "Chhagalnaiya",
+			"Fatikchhari", "Patiya"),
+		adm4 = c("Dhala Mulgaon", "Saidkati", "Bahadurpur", "Kurshi", "Muksudpur", "Purba Ujan Char", "Kaimpur", "Dangi", "Nager Para", "Kajulia", "Baghutia",
+			"Rasunia", "Bhaluka", "Naogaon", "Malibari", "Dharabarisha", "Sahargram", "Barakhata", "Shimulbari", "Asekpur", "Baktiarpur", "Jehala", "Niamatpur",
+			"Maij Para", "Batiaghata", "Kalisuri", "Daulatpur", "Pathakata", "Atgaon", "Bhabanipur", "Bamni", "Pokkhali", "Kamat Kajal Dighi", "Akcha",
+			"Palashbari", "Gopinathpur", "Bambu", "Kasba", "Noahata", "Khatu Para", "Alampur", "Bagoan", "Dariapur", "Trimohini", "Shibpur", "Barai Para",
+			"Kirtipasha", "Durga Pasha", "Bapta", "Islampur", "Katuli", "Birtara", "Chikajani", "Amtail", "Barudia", "Dewan Bazar", "Rajnagar", "Purba Fatehpur",
+			"Sirajpur", "Radhanagar", "Suabil", "Sobhandandi"),
+		longitude = c(90.676, 90.135, 90.136, 91.562, 90.173, 90.772, 91.131, 89.913, 90.368, 89.941, 89.737, 90.365, 90.399, 89.397, 89.586, 89.235, 88.503, 89.12, 89.525,
+			89.343, 88.933, 88.899, 89.176, 89.456, 89.494, 90.499, 90.667, 90.194, 91.197, 91.094, 90.798, 92.016, 88.613, 88.441, 88.829, 88.959, 89.072, 88.389,
+			88.604, 89.5, 89.081, 88.606, 89.46, 89.155, 89.01, 89.771, 90.171, 90.514, 90.632, 89.558, 89.822, 89.895, 89.724, 90.331, 90.708, 91.856, 91.874,
+			90.691, 91.256, 91.515, 91.733, 91.986),
+		latitude = c(24.961, 22.831, 23.231, 24.59, 23.551, 23.715, 23.705, 23.475, 23.081, 23.045, 23.931, 23.577, 24.374, 24.368, 25.409, 24.341, 25.69, 26.2, 25.951,
+			24.798, 24.859, 23.71, 23.395, 23.238, 22.736, 22.514, 24.087, 24.927, 24.748, 23.396, 23.015, 21.571, 26.332, 26.088, 25.992, 25.711, 25.075, 24.787,
+			24.453, 23.987, 23.832, 23.639, 23.618, 22.9, 22.729, 22.755, 22.693, 22.58, 22.7, 23.712, 24.211, 24.717, 25.2, 25.016, 24.266, 24.739, 24.545,
+			23.384, 22.873, 23.008, 22.65, 22.236),
+		geo_uncertainty = c(6000, 4500, 2500, 5000, 4000, 4500, 3500, 7000, 4000, 5500, 5500, 2500, 5000, 4500, 4500, 6000, 6000, 5000, 4500, 4500, 4000, 4000, 4000, 4500, 5000,
+			4000, 3500, 4000, 8500, 3500, 4500, 5500, 5500, 5500, 5500, 4000, 4500, 7500, 6000, 6500, 4000, 6000, 3500, 5000, 4000, 5500, 4000, 4500, 3500, 5500,
+			6000, 3500, 6000, 4000, 3500, 7000, 5000, 4000, 5500, 4000, 7500, 3000)
+	)
+	geo$upazila <- NULL
+	hh <- merge(hh, geo, by="village", all.x=TRUE)
+	d <- merge(d, hh, by="hhid", all.x=TRUE)
+
+	d$planting_date <- "2004"
+	d$currency <- "BDT"
+
+	# the sample numbers are different in each round
+	d$hhid <- paste0("2004-", d$hhid)
+	d$country <- "Bangladesh"
 	d$geo_from_source <- FALSE
-
-	d$sample <- d$production <- NULL
-
+	d$geo_source <- "https://data.humdata.org/dataset/cod-ab-bgd (OCHA administrative boundaries, unions)"
+	d$survey_year <- 2004L
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
+	d$yield_isfresh <- TRUE
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	drop <- c("village", "occupation_code", "production", "ymin", "ymax")
+	d <- d[, setdiff(names(d), drop)]
+
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

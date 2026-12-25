@@ -2,12 +2,12 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# entry_number: trial entry number (1-32; distinguishes duplicate recurrent-parent entries)
+# entry_number: entry number of the trial (two entries can have the same genotype)
 # glossiness_score: leaf surface glossiness (1 = glossy to 5 = non-glossy)
-# seedling_vigor: seedling vigor visual score (1-5; see ISSUES on direction)
-# leaf_sheath_pigmentation: leaf sheath pigmentation visual score (LSP; 1-3)
-# shoot_fly_egg_density: shoot fly eggs per hectare (eggs/ha; SF Total eggs / 3 m2)
-# shoot_fly_egg_incidence: percentage of plants with shoot fly eggs (%)
+# seedling_vigor: seedling vigor score (1-5)
+# leaf_sheath_pigmentation: leaf sheath pigmentation score (1-3)
+# shoot_fly_eggs: shoot fly eggs per ha
+# shoot_fly_egg_incidence: plants with shoot fly eggs, %
 
 carob_script <- function(path) {
 
@@ -18,19 +18,23 @@ Sorghum is a major cereal crop cultivated mainly for food, feed and fodder purpo
 "
 
 issues <- "
-	planting_date from Dataverse timePeriodCoveredStart (2014-10-15); harvest_date omitted (end dates conflict).
-	Seedling vigor: abstract 1=low–5=high, but checks match ICRISAT 1=high–5=low; LSP 1-3 scale undefined.
-	Recurrent parents ICSB29004 and SPV 1411 each appear under two entry numbers; entry_number kept.
-	Six rows (entries 27-28 × 3 reps) have NA for all observations; kept.
+	The abstract says seedling vigor is 1 = low to 5 = high, but the resistant check IS 18551 has the lowest scores.
+	The scale of leaf sheath pigmentation (1-3) is not explained.
+	Eggs and dead hearts at 14 and 21 days after emergence, and trichome density, are described but were not deposited.
+	The end of the period covered (2015-02-15) is not a harvest date, so no harvest date is given.
 "
 
 notes <- "
-	Missing: yield, yield_part, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
-	Shoot-fly (Atherigona soccata) screening of sorghum MABC lines at ICRISAT Patancheru BP 12B, 2014 rabi.
-	Publication: Gorthy et al. (2017), Front. Plant Sci. 8:1494 (doi:10.3389/fpls.2017.01494).
-	Plot 2 rows × 2 m × 0.75 m = 3 m2 (docx). pest_severity = % deadhearts at 28 DAE (0-100).
-	Coords: estimated ICRISAT Patancheru station (Dataverse field bbox not used in d).
-	Not processed: SF eggs per plant; Pl.with SF eggs (recoverable from shoot_fly_egg_density, plant_density, plot_area).
+	Shoot fly (Atherigona soccata) screening of sorghum introgression lines at ICRISAT Patancheru, 2014 post-rainy season.
+	Plot of 2 rows of 2 m at 0.75 m, 3 m2 (description file); 3 replications, randomized complete block design.
+	Publication: Gorthy et al. (2017), Front. Plant Sci. 8:1494.
+	Eggs per plot are converted to eggs per ha; plants per plot to plants per ha.
+	Dead hearts, eggs and plant counts were all recorded 28 days after emergence, the only moment in the data.
+	Entries 27 (5116-51) and 28 (5139-11) have no observations in any replication; these 6 records are removed.
+	Genotype names are written as in the companion trial of 2015 (doi:10.21421/D2/MSAXO1).
+	Coordinates are the center of the Google map linked in the dataset description.
+	MISSING: yield, yield_part, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date.
+	NOT PROCESSED: SF eggs per plant and Pl.with SF eggs, which follow from the eggs and plants per ha.
 "
 
 	uri <- "doi:10.21421/D2/RAMEUC"
@@ -44,24 +48,24 @@ notes <- "
 		design = "RCBD",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "pest_severity",
+		response_vars = "pest_severity;shoot_fly_eggs;shoot_fly_egg_incidence;glossiness_score;seedling_vigor;leaf_sheath_pigmentation;plant_density",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "Phenotypic data of shoot fly introgression lines in sorghum for the year 2014 post-rainy season .xlsx"]
 	r <- carobiner::read.excel(f, na = "NA")
+	# plot of 2 rows of 2 m at 0.75 m (description file)
+	plot_area <- 3
 
-	variety <- trimws(r$Genotype)
-	vtype <- rep(NA_character_, nrow(r))
+	# written with a space in the companion trial of 2015
+	variety <- sub("^ICSB", "ICSB ", trimws(r$Genotype))
+	vtype <- rep("introgression line", nrow(r))
 	vtype[variety == "IS18551"] <- "resistant check"
 	vtype[variety == "296B"] <- "susceptible check"
-	vtype[variety %in% c("ICSB29004", "SPV 1411")] <- "recurrent parent"
-	# Plot area: 2 rows x 2 m x 0.75 m = 3 m2 (from docx)
-	plot_area <- 3
-	deadheart <- as.numeric(r[["SFDH percent at 28DAE"]])
+	vtype[variety %in% c("ICSB 29004", "ICSB 29007", "SPV 1411")] <- "recurrent parent"
 
 	d <- data.frame(
 		country = "India",
@@ -78,10 +82,10 @@ notes <- "
 		glossiness_score = as.numeric(r[["Glossy score"]]),
 		seedling_vigor = as.numeric(r[["Vigor  score"]]),
 		leaf_sheath_pigmentation = as.numeric(r$LSP),
-		shoot_fly_egg_density = as.numeric(r[["SF Total eggs"]]) * 10000 / plot_area,
+		shoot_fly_eggs = as.numeric(r[["SF Total eggs"]]) * 10000 / plot_area,
 		shoot_fly_egg_incidence = as.numeric(r[["Percent of plants with SF eggs"]]),
-		# Percent shoot fly deadhearts at 28 DAE
-		pest_severity = as.character(round(deadheart, 2)),
+		# percentage of dead hearts 28 days after emergence
+		pest_severity = as.character(round(as.numeric(r[["SFDH percent at 28DAE"]]), 2)),
 		severity_scale = "0-100",
 		pest_species = "Atherigona soccata",
 		stress = "pests",
@@ -91,15 +95,18 @@ notes <- "
 		plot_length = 2,
 		plot_width = 1.5,
 		plot_area = plot_area,
-		trial_id = "1",
+		trial_id = "Patancheru_2014_rabi",
 		on_farm = FALSE,
 		is_survey = FALSE,
-		# Estimated ICRISAT Patancheru station (Dataverse field bbox not used in d)
-		longitude = 78.275,
-		latitude = 17.511,
-		geo_uncertainty = 2000,
-		geo_from_source = FALSE
+		# center of the Google map linked in the dataset description
+		longitude = 78.2746,
+		latitude = 17.5118,
+		geo_from_source = TRUE,
+		geo_uncertainty = 500
 	)
+
+	# entries 27 and 28 have no observations at all
+	d <- d[!is.na(d$plant_density), ]
 
 	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

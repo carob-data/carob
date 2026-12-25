@@ -2,8 +2,7 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# farm_size_class_: sampling stratum (Mg=marginal, S=small, M=medium, L=large)
-# topography_: parcel topography (upland, medium, lowland)
+# farm_size_class: size class that was used to sample the households (marginal, small, medium, large)
 
 carob_script <- function(path) {
 
@@ -14,45 +13,35 @@ The objectives of the project are: (1) to analyze the spatial patterns of rice p
 "
 
 issues <- "
-	GADM 4.1 India has no adm4, and the blocks are not GADM taluks (Nautanwa, Mithaura, Phakharpur, Shivpur). Coordinates are the GADM point-radius centroid of the district. Mahrajganj corrected to Maharajganj.
-	Villages are not GADM units: Sukrauli, Deoghatti, Harakhpur, Jugauli, Khairati, Hardee, Bhulna, Rajwal, Morwan Sonadi, Baswar, Agnapara, Nandwal, Dhakherwa, Sisaura, Sarai Jagna, Intaha, Matera Kala, Kotawa, Chandela Kala, Behara.
-	No planting/harvest dates; the survey refers to 2000-2001 (kharif 2000, rabi 2000-01); planting_date not set.
-	Fertilizer code 8 \"Zn\" (1 record) has no amount of Zn given; not converted to Zn_fertilizer.
-	Riceinp Plot has values like \"1-3\" or \"1,2\" (several plots); merged by farmer, season and parcel only.
-	Irrigation source code 0 (160 parcels) is not in the code description; set to NA.
-	Crop name translations to check: \"Lahi/Mustard/Alsi\" mapped to \"mustard; flax\", \"Patsan\" to kenaf, \"Karbi\" (sorghum fodder) to sorghum, \"Barseem\" to berseem, \"Parval\" to pointed gourd, \"Fodder\" kept as \"forage\".
-	Prod entries that are formulas (e.g. \"(8+3.25)*(.25/1.25)\", apparently allocating production of a parcel over plots) or whose number of components does not match the crops, are set to NA. \"GF\" (green fodder, fresh weight) values are used as given. Decimal commas (\"1,5+2,0\") were read as decimal points.
-	Outliers: sugarcane yields of 375-400 t/ha (farmers 110, 118) and pigeon pea 112 t/ha on 0.04 ha (farmer 134); probably area or production errors; kept.
-	Fertilizer is merged by farmer x parcel x season, so it is assigned to all rice plots of the input parcel (320 of 461 rice records).
-	write_files: invalid season \"zaid\", invalid crop terms (mixed crops, berseem, forage, pointed gourd, vegetables, onion; garlic), fertilizer type \"Zn\", yield out of bounds (above), 2 duplicate records, NA yield for unsplit mixed crops; duplicate coordinates (villages share a district centroid).
-	Records with codes 0 (crop, cropping, MVTV, CEMethod) are not documented; set to NA.
-	Not processed: access, assets, changes, constraints, credit, crop changes, demography, disposal, employment, feeds, income, migration, non-rice inputs (wheat etc.; NonRiceInp.xls), labor, rice features, rice production changes.
+	The land use data are for 2000-2001, but the documentation has 1999-2000 as the survey year.
+	Some labour data were imputed by the authors (such as 50 days/ha for transplanting); these are not flagged in the data.
+	Two amounts of 'Zn' (3000 and 15000 kg) for wheat were assumed to be farmyard manure.
+	The village Sisaura was not located; its coordinates are for the Phakharpur block.
+	The irrigation source of 160 of 404 parcels has code 0, which is not in the code description.
 "
 
 notes <- "
-	Age, sex and years in school refer to the household head in the demographic roster.
-	NCAP/IRRI/NDUAT survey \"Socio-economic dynamics of rice production systems in eastern India\", Uttar Pradesh component, 2000-2001: 200 farmers in 20 villages of 4 blocks in Mahrajganj and Bahraich districts.
-	Farmers are numbered 1-200 across the sample (hhid = farmer number).
-	Land use (Landuse.XLS): one row per season x parcel (x plot) with crop, variety, area (ha), establishment method, production (qtl). yield = Prod * 100 / Area (kg/ha).
-	Parcel topography, soil type, irrigation source and tenure from Landhold.XLS (LandDescrip) merged by farmer and parcel.
-	Fertilizer from Riceinp.xls (Material), one kharif rice parcel per farmer; up to 3 products in kg. Grades: urea 46% N, Super 16% P, DAP 18-46-0, potash (MOP) 58% K; \"P\" and \"K\" taken as P2O5 and K2O; P = P2O5/2.29, K = K2O/1.2051. FYM given as a fertilizer (code 7) is mapped to OM_amount.
-	Mixed crops: Prod/Byprod are text like \"2.0+0.5\" with one value per component crop. When the number of values equals the number of crops in the crop code, the record is split into one row per crop (yield on the full plot area, intercropped = TRUE); otherwise the mixed crop is kept as \"crop1; crop2\" with the total if a single number is given.
-	Villages and blocks from the code description.
-	Not processed: Access.XLS: not read. sheet Market (of 2): File: Access, ACCESS, Worksheet: Market, ...4, 2000-01. Observation records are missing from d until this file is standardized.
-	Not processed: Asset99.XLS: not read. sheet Asset (of 3): File: Asset, ...2, Worksheet: Asset, ...4, ...5, ...6, ...7, ...8, ...9, ...10, ...11, ...12, .... Observation records are missing from d until this file is standardized.
-	Not processed: Changes.XLS: not read. sheet Landhold (of 4): File: Changes, Landhold, ...3, Worksheet: Landhold. Observation records are missing from d until this file is standardized.
-	Not processed: Constraints.xls: not read. sheet Rice: File: Rice, ...2, Worksheet:Constraints, ...4, 2000-2001. Observation records are missing from d until this file is standardized.
-	Not processed: Credit.XLS: not read. sheet Credit: Farmsize categories, ...2, File: Credit, ...4, Worksheet: Credit, ...6. Observation records are missing from d until this file is standardized.
-	Not processed: CropChange.xls: not read. sheet CropChange: File: CropChange, ...2, Worksheet:  CropChange, ...4, ...5, 2000-2001. Observation records are missing from d until this file is standardized.
-	Not processed: Disposal.XLS: not read. sheet Disposal: File:Disposal, ...2, Worksheet: Disposal, ...4, 2000-2001, ...6, Sort and add category and district. Use Ddisposal1. Observation records are missing from d until this file is standardized.
-	Not processed: Employment.xls: not read. sheet Employment: File: Employment, ...2, Worksheet: Employment, ...4, 2000-2001. Observation records are missing from d until this file is standardized.
-	Not processed: Feeds.xls: not read. sheet Feeds: File: Feeds, ...2, ...3, Worksheet: Feeds, ...5, 2000-2001. Observation records are missing from d until this file is standardized.
-	Not processed: HHInfo99.XLS: not read. sheet HHInfo: File: HHInfo, ...2, ...3, Worksheet: HHInfo, ...5, 1999-2000. Observation records are missing from d until this file is standardized.
-	Not processed: Income.XLS: not read. sheet Income (of 3): File: Income, ...2, Worksheet: Income. Observation records are missing from d until this file is standardized.
-	Not processed: Migration.xls: not read. sheet Migration: File: Migration, ...2, ...3, Worksheet: Migration, ...5, 2000-2001. Observation records are missing from d until this file is standardized.
-	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Socio-economic Dynamics of Changes in Rice Production System in Uttar Pradesh-NATP. Observation records are missing from d until this file is standardized.
-	Not processed: RiceFeature.xls: not read. sheet Variety (of 4): File: RiceFeature, ...2, ...3, Worksheet: Variety, ...5, This is supposed to be 2000 data which was conducted in 2001. Observation records are missing from d until this file is standardized.
-	Not processed: RiceProd.xls: not read. sheet Variety (of 4): File: RiceProd, ...2, Worksheet: Variety, ...4, ...5. Observation records are missing from d until this file is standardized.
+	IRRI and NDUAT survey of 200 households in 20 villages in 4 blocks, stratified by farm size, in 2000-2001.
+	One record for each season, plot and crop (Landuse.XLS). Fallow plots and plots without a crop (47) were removed.
+	yield = production / area, as reported by the farmers. Production was in quintals of 100 kg.
+	Mixed crops have one record for each crop, if the harvest of each crop was reported. Yield is for the whole plot area.
+	Yield is NA if only the total harvest of mixed crops was given, and for sugarcane with mustard (order not clear).
+	Crops lost to flood have a yield of 0. Other zero harvests are NA.
+	Impossible yields were set to NA: two of rice (14.4 and 25 t/ha), two of sugarcane, one of lentil and one of mustard.
+	The yields of wheat (22.5 t/ha) and mustard on a plot of 0.01 ha are NA; the area must be wrong.
+	A pigeon pea harvest of 45 quintal was changed to 0.45, the amount in the disposal data.
+	Lahi, mustard and alsi (linseed) have one code and are 'mustard'. Onion and garlic have one code and are 'onion'.
+	planting_date is the year of the season; there are no data on planting or harvest dates.
+	Inputs and labour were asked for one rice plot, and for one rabi crop, for each household.
+	The rates per ha were used for all plots of the parcel with the same rice variety, or with the same crop.
+	Five households with inputs for wheat do not have wheat in the land use data; these were not used.
+	N, P and K are computed from the products and the grades in the code description.
+	Labour is in person-days; children are counted as adults. labour_cost is for hired labour.
+	land_prep_cost is for hired tractors and bullocks, and fuel. equipment_cost is for hired tractors and fuel.
+	percentage_sold and crop_price are by household and crop (Disposal.XLS). Prices below 10 were in Rs/kg.
+	Household data are for the head. BHC is lindane. Active ingredients are from the code description.
+	Coordinates are centroids of village polygons. The blocks are Nautanwa, Mithaura, Phakharpur and Shivpur.
+	NOT PROCESSED: other household members, assets, income, credit, migration, by-product use, constraints, changes in crops and technology, and market access.
 "
 
 	uri <- "doi:10.7910/DVN/26271"
@@ -65,185 +54,350 @@ notes <- "
 		project = NA,
 		design = NA,
 		data_type = "survey",
-		treatment_vars = NA,
+		treatment_vars = "none",
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
-		carob_LLM = "Codex GPT-6",
-		carob_completion = 40
+		carob_LLM = "Codex GPT-6; Claude Opus 5.6",
+		carob_completion = 80
 	)
 
 	f1 <- ff[basename(ff) == "Landuse.XLS"]
 	f2 <- ff[basename(ff) == "Landhold.XLS"]
 	f3 <- ff[basename(ff) == "Riceinp.xls"]
-	fHh <- ff[basename(ff) == "HHInfo99.XLS"]
-	r1 <- carobiner::read.excel(f1, sheet="Landuse", skip=7)
-	r2 <- carobiner::read.excel(f2, sheet="LandDescrip", skip=5)
-	r3 <- carobiner::read.excel(f3, sheet="Material", skip=5)
-	rHh <- carobiner::read.excel(fHh, sheet="HHInfo", skip=6, col_types="text")
+	f4 <- ff[basename(ff) == "NonRiceInp.xls"]
+	f5 <- ff[basename(ff) == "HHInfo99.XLS"]
+	f6 <- ff[basename(ff) == "Disposal.XLS"]
 
-	vars <- c("1"="Mahsuri", "2"="Sarjoo-52", "3"="CR 1009", "4"="NDR 118", "5"="Indrasan", "6"="Pankaj", "7"="Pant-4", "8"="Pant-10", "9"="hybrid", "10"="Bisunparag", "11"="NDR 359", "12"="Sita", "13"="Saket-4", "14"="Sabitri", "15"="NDR 80/97", "16"="IR 64/49", "17"="Sarjoo-49", "18"="Usha", "19"="Prasad", "20"="Basmati", "21"="IR 8", 
-		"1001"="Didei", "1002"="Bindesari", "1003"="Belas", "1004"="Chaurasia", "1005"="Ramkajra", "1006"="Mala", "1007"="China-4", "1008"="Malesia", "1009"="Parhani", "1010"="Kanchchi Masuri", "1011"="Orissawa", "1012"="Kalanamak", "1013"="Sardar", "1014"="Chaini", "1015"="Jarhan", "1016"="Satha", "1017"="Saraji", "1018"="Dhaniya", "1019"="Nagendra")
-	# Code 10 ("pointed gourd" / parval) is not in terminag values_crop; set crop to NA
-	crops <- c("rice", "mung bean", "horse gram", "vegetable", "wheat", "maize; pigeon pea; black gram", "berseem clover", "lentil; mustard", "sugarcane", NA, "none", "mustard; flax", "lentil", "maize; black gram", "pigeon pea; maize; black gram; kenaf", "pigeon pea; maize; black gram; kenaf; pearl millet", "maize; pigeon pea", "maize; black gram; kenaf; pearl millet", "coriander", "barley", "pea; mustard", "maize; black gram; kenaf", "pigeon pea; black gram; pearl millet", "maize; black gram; kenaf; pearl millet", "maize", "onion; garlic", "maize; black gram; pearl millet", "pea", "maize; pearl millet; pigeon pea", "maize; pearl millet", "sorghum", "black gram", "wheat; mustard", "pigeon pea", "forage crop", "potato", "sugarcane; mustard", "maize", "maize", "pearl millet", "chickpea", "kenaf", "lentil; mustard; pea; flax", "lentil; mustard; flax", "pea; lentil; mustard", "cucumber", "pigeon pea")
-	villages <- c("Sukrauli", "Deoghatti", "Harakhpur", "Jugauli", "Khairati", "Hardee", "Bhulna", "Rajwal", "Morwan Sonadi", "Baswar", "Agnapara", "Nandwal", "Dhakherwa", "Sisaura", "Sarai Jagna", "Intaha", "Matera Kala", "Kotawa", "Chandela Kala", "Behara")
-	blocks <- c("Nautanwa", "Mithaura", "Phakharpur", "Shivpur")
-	z <- function(x) { x[x %in% 0] <- NA; x }
+	# land use, parcels and farms
+	r1 <- carobiner::read.excel(f1, sheet="Landuse", skip=7, col_types="text")
+	r2 <- carobiner::read.excel(f2, sheet="LandDescrip", skip=5, guess_max=10000)
+	r3 <- carobiner::read.excel(f2, sheet="Landhold", skip=7, guess_max=10000)
+	# material inputs and labour. The names of repeated columns get the column number
+	r4 <- as.data.frame(carobiner::read.excel(f3, sheet="Material", skip=5, guess_max=10000))
+	r5 <- as.data.frame(carobiner::read.excel(f3, sheet="Labor", skip=6, guess_max=10000))
+	r6 <- as.data.frame(carobiner::read.excel(f4, sheet="Material", skip=5, guess_max=10000))
+	r7 <- as.data.frame(carobiner::read.excel(f4, sheet="Labor(Hired-Family)", skip=6, guess_max=10000))
+	# households and sales
+	r8 <- carobiner::read.excel(f5, sheet="HHInfo", skip=6, col_types="text")
+	r9 <- carobiner::read.excel(f6, sheet="Disposal", skip=6, col_types="text")
 
-	## Prod and Byprod are text, with "a+b+c" for the components of mixed crops
-	splitprod <- function(x) {
-		x <- gsub(" ", "", x)
-		x <- gsub("Nill", "0", x)
-		x <- gsub("G\\.?F\\.?$", "", x)
-		x <- gsub(",", ".", x)
-		lapply(strsplit(x, "\\+"), \(p) {
-			if (length(p) == 0 || !all(grepl("^[0-9]*\\.?[0-9]+$", p))) return(NA)
-			as.numeric(p)
-		})
-	}
-	prod <- splitprod(r1$Prod)
-	byprod <- splitprod(r1$Byprod)
-	crop <- crops[z(r1$Crop)]
-	ncrop <- lengths(strsplit(crop, "; "))
-	nprod <- lengths(prod)
-	r1$rec <- 1:nrow(r1)
-	expand <- which(ncrop > 1 & nprod == ncrop)
-	single <- setdiff(1:nrow(r1), expand)
-	# Unsplit intercrops use terminag "_" separator
-	r1$crop <- gsub("; ", "_", crop)
-	r1$crop_label_ <- ifelse(r1$Crop %in% 10, "pointed gourd", NA_character_)
-	r1$prod <- sapply(prod, \(p) if (length(p) == 1) p else NA)
-	r1$byprod <- sapply(byprod, \(p) if (length(p) == 1) p else NA)
-	rx <- r1[rep(expand, ncrop[expand]), ]
-	rx$crop <- unlist(strsplit(crop[expand], "; "))
-	rx$prod <- unlist(prod[expand])
-	rx$byprod <- unlist(lapply(expand, \(i) if (length(byprod[[i]]) == ncrop[i]) byprod[[i]] else rep(NA, ncrop[i])))
-	r1 <- rbind(r1[single, ], rx)
-
-	d <- data.frame(
-		record_id = r1$rec,
-		farmer = r1$Farmer,
-		adm2 = c("Mahrajganj", "Bahraich")[r1$District],
-		adm3 = blocks[r1$Block],
-		adm4 = villages[r1$Village],
-		season = c("early wet", "kharif", "rabi", "early wet")[r1$Season],
-		parcel = r1$Parcel,
-		plot_id = paste(r1$Parcel, r1$Plot, r1$Subplot, sep="-"),
-		crop = r1$crop,
-		crop_label_ = r1$crop_label_,
-		field_size = r1$Area,
-		yield = r1$prod * 100 / r1$Area,
-		fwy_residue = r1$byprod * 100 / r1$Area
+	## codes
+	# mixed crops are in the order of the code description. Codes 0 and 11 are plots without a crop
+	crops <- c("1"="rice", "2"="mung bean", "3"="horse gram", "4"="vegetable", "5"="wheat", "6"="maize;pigeon pea;black gram", "7"="berseem clover", "8"="lentil;mustard", "9"="sugarcane",
+		"10"="pointed gourd", "12"="mustard", "13"="lentil", "14"="maize;black gram", "15"="pigeon pea;maize;black gram;kenaf", "16"="pigeon pea;maize;black gram;kenaf;pearl millet",
+		"17"="maize;pigeon pea", "18"="maize;black gram;kenaf;pearl millet", "19"="coriander", "20"="barley", "21"="pea;mustard", "22"="maize;black gram;kenaf",
+		"23"="pigeon pea;black gram;pearl millet", "24"="maize;black gram;kenaf;pearl millet", "25"="maize", "26"="onion", "27"="maize;black gram;pearl millet", "28"="pea",
+		"29"="maize;pearl millet;pigeon pea", "30"="maize;pearl millet", "31"="sorghum", "32"="black gram", "33"="wheat;mustard", "34"="pigeon pea", "35"="forage crop", "36"="potato",
+		"37"="sugarcane;mustard", "38"="maize", "39"="maize", "40"="pearl millet", "41"="chickpea", "42"="kenaf", "43"="lentil;mustard;pea;linseed", "44"="lentil;mustard;linseed",
+		"45"="pea;lentil;mustard", "46"="cucumber", "47"="pigeon pea")
+	parts <- c(rice="grain", wheat="grain", maize="grain", barley="grain", "pearl millet"="grain", "mung bean"="seed", "horse gram"="seed", "pigeon pea"="seed", "black gram"="seed", lentil="seed",
+		mustard="seed", pea="seed", chickpea="seed", linseed="seed", coriander="seed", "berseem clover"="aboveground biomass", "forage crop"="aboveground biomass", sorghum="aboveground biomass",
+		sugarcane="stems", kenaf="stems", "pointed gourd"="fruit", cucumber="fruit", onion="bulbs", potato="tubers")
+	rice <- c("Mahsuri", "Sarjoo-52", "CR 1009", "NDR 118", "Indrasan", "Pankaj", "Pant-4", "Pant-10", "Hybrid", "Bisunparag", "NDR 359", "Sita", "Saket-4", "Sabitri", "NDR 80/97", "IR 64/49", "Sarjoo-49", "Usha", "Prasad", "Basmati", "IR 8")
+	local <- c("Didei", "Bindesari", "Belas", "Chaurasia", "Ramkajra", "Mala", "China-4", "Malesia", "Parhani", "Kanchchi Masuri", "Orissawa", "Kalanamak", "Sardar", "Chaini", "Jarhan", "Satha", "Saraji", "Dhaniya", "Nagendra")
+	wheat <- c("HD 2285", "Malviya 234", "U.P. 2003", "Lok-1", "U.P. 2338", "R.R. 21", "Raj 1734", "H.P. 343", "Kundan", "PBW 154", "HP 2329", "PBW 343/354", "U.P. 1209", "K 8804", "Sangam", "Sonak")
+	cane <- c("COS 91269", "COS 1158", "COS 767", "L.K.", "COS 7918", "COS 95222", "COS 95229", "U.P. 9530", "COS 96260", "COS 91269", "COS 9162", "COS 88230", "COS 94423", "COS 9436", "BO-70")
+	varieties <- rbind(
+		data.frame(crop="rice", vcode=c(1:length(rice), 1000 + 1:length(local)), variety=c(rice, local)),
+		data.frame(crop="wheat", vcode=1:length(wheat), variety=wheat),
+		data.frame(crop="sugarcane", vcode=1:length(cane), variety=cane),
+		data.frame(crop=c("mustard", "mustard", "mustard", "lentil", "maize", "onion", "onion", "potato", "potato", "pigeon pea", "black gram", "pea"),
+			vcode=c(1, 2, 3, 2, 1, 1, 2, 1, 2, 1, 2, 1),
+			variety=c("Varuna", "NDR 8501", "T-9", "Pant L-406", "Ganga Safed", "Pusa", "Nasik", "Kufri Badshah", "Kufri Lalima", "Bahar", "T9", "Rachana"))
 	)
-	d$intercropped <- c(FALSE, TRUE)[z(r1$Cropping)]
-	d$intercropped[grepl(";", crops[z(r1$Crop)])] <- TRUE
-	isrice <- d$crop %in% "rice"
-	d$variety <- ifelse(isrice, vars[as.character(r1$Variety)], NA)
-	d$variety_type <- c("modern", "traditional")[z(r1$MVTV)]
-	d$planting_method <- ifelse(isrice, c("broadcasting", "line sowing", "transplanting")[z(r1$CEMethod)], NA)
+	products <- data.frame(
+		code = c(1:6, 8),
+		type = c("urea", "SSP", "DAP", "KCl", "NPK", "NP", "ZnSO4"),
+		N = c(46, 0, 18, 0, 10, 28, 0),
+		P2O5 = c(0, 16, 46, 0, 26, 28, 0),
+		K2O = c(0, 0, 0, 58, 26, 0, 0)
+	)
+	seasons <- c("early wet", "kharif", "rabi", "summer")
+
+	## land use
+	d1 <- data.frame(
+		rec = 1:nrow(r1),
+		hhid = r1$Farmer,
+		village = as.integer(r1$Village),
+		parcel = as.integer(r1$Parcel),
+		field_id = paste0(r1$Parcel, ifelse(is.na(r1$Plot), "", paste0("-", r1$Plot)), ifelse(is.na(r1$Subplot), "", paste0("-", r1$Subplot))),
+		season = seasons[as.integer(r1$Season)],
+		code = as.integer(r1$Crop),
+		vcode = as.integer(r1$Variety),
+		variety_type = c("1"="improved", "2"="traditional")[r1$MVTV],
+		field_size = round(as.numeric(r1$Area), 4),
+		planting_method = c("1"="broadcasting", "2"="line sowing", "3"="transplanting")[r1$CEMethod],
+		prod = r1$Prod,
+		byprod = r1$Byprod,
+		stress = ifelse(grepl("due to flood", r1$...18), "flood", NA)
+	)
+	d1 <- d1[d1$code %in% names(crops), ]
+	d1$prod[d1$hhid == "134" & d1$code == 34 & d1$prod == "45"] <- "0.45"
+
+	# the harvest of mixed crops is given as "2.0+0.5", or for a part of a parcel as "(8+3.25)*(.25/1.25)", with some decimal commas.
+	# "GF" is green fodder, and "Nill" is zero
+	x <- gsub("Nill", "0", gsub(" |G\\.?F\\.?", "", gsub(",", ".", d1$prod)))
+	part <- rep(1, length(x))
+	i <- grepl("\\*", x)
+	ratio <- strsplit(gsub(".*\\*\\(|\\)", "", x[i]), "/")
+	part[i] <- sapply(ratio, \(v) as.numeric(v[1]) / as.numeric(v[2]))
+	# two plots with half of the harvest: "(0.5+0.2+0.1)/2" and "(0.5+0.2+0.1)/.2"; also "(5.5+2.5)/2"
+	i <- grepl("\\)/\\.?2$", x)
+	part[i] <- 0.5
+	x <- strsplit(gsub("[()]|\\*.*|\\)/.*", "", x), "+", fixed=TRUE)
+	mix <- strsplit(crops[as.character(d1$code)], ";")
+	harvest <- lapply(1:length(mix), \(i) {
+		n <- length(mix[[i]])
+		data.frame(rec=d1$rec[i], crop=mix[[i]],
+			intercrops=if (n == 1) NA else sapply(1:n, \(j) paste(mix[[i]][-j], collapse=";")),
+			harvest=if (length(x[[i]]) == n) part[i] * as.numeric(x[[i]]) else NA)
+	})
+	d1 <- merge(d1, do.call(rbind, harvest), by="rec")
+	d1$intercropped <- !is.na(d1$intercrops)
+	d1$harvest[d1$code == 37] <- NA
+	# 2.45 quintal of wheat and mustard on 0.01 ha
+	d1$harvest[d1$hhid == "191" & d1$parcel == 2 & d1$code == 33] <- NA
+
+	d1$yield_part <- unname(parts[d1$crop])
+	# quintal is 100 kg
+	d1$yield <- 100 * d1$harvest / d1$field_size
+	d1$yield[d1$yield %in% 0 & is.na(d1$stress)] <- NA
+	highest <- c(rice=14000, sugarcane=300000, lentil=5000, mustard=5000)[d1$crop]
+	d1$yield[which(d1$yield > highest)] <- NA
+	i <- !d1$intercropped & grepl("^[0-9.]+$", d1$byprod)
+	d1$fwy_residue <- NA
+	d1$fwy_residue[i] <- 100 * as.numeric(d1$byprod[i]) / d1$field_size[i]
+	d1 <- merge(d1, varieties, by=c("crop", "vcode"), all.x=TRUE)
+	d1$variety[d1$intercropped] <- NA
+	d1$variety_type[d1$intercropped] <- NA
 
 	## parcels
-	lh <- data.frame(
-		farmer = r2$Farmer, parcel = r2$Parcel,
-		farm_size_class_ = r2$Category,
-		topography_ = c("upland", "medium", "lowland")[r2$Topog],
+	d2 <- data.frame(
+		hhid = as.character(r2$Farmer),
+		parcel = r2$Parcel,
+		land_type = c("upland", "medium", "lowland")[r2$Topog],
 		soil_texture = c("clay", "sandy loam", "loam", "clay loam")[r2$Soiltype],
-		irrigation_source = c("canal", "groundwater", "groundwater", "none")[z(r2$IrrigSrc)],
-		land_tenure = c("owned", "sharecropped", "rented")[r2$Tenure]
+		soil_quality = c("good", "average", "poor", "poor")[r2$LandQlty],
+		irrigated = c(NA, TRUE, TRUE, TRUE, FALSE)[r2$IrrigSrc + 1],
+		irrigation_source = c(NA, "canal", "groundwater", "groundwater", "none")[r2$IrrigSrc + 1],
+		land_tenure = c("owned", "sharecropped", "rented-in")[r2$Tenure]
 	)
-	lh$irrigated <- lh$irrigation_source != "none"
-	lh <- lh[!duplicated(lh[, c("farmer", "parcel")]), ]
-	d <- merge(d, lh, by=c("farmer", "parcel"), all.x=TRUE)
 
-	## fertilizer
-	grades <- data.frame(
-		code = c(1:4, 8),
-		name = c("urea", "SSP", "DAP", "KCl", "unknown"),
-		N = c(46, 0, 18, 0, NA),
-		P = c(0, 16, 46, 0, NA),
-		K = c(0, 0, 0, 58, NA)
+	## inputs for one rice plot of each household
+	id <- data.frame(
+		id = paste0("r", 1:nrow(r4)),
+		hhid = as.character(r4$Farmer),
+		parcel = r4$Parcel,
+		season = seasons[r4$Season],
+		code = 1L,
+		vcode = r4$Varname,
+		area = r4$Area
 	)
-	r3$rec <- 1:nrow(r3)
-	fl <- do.call(rbind, lapply(1:3, \(j) data.frame(rec=r3$rec, code=r3[[paste0("Fert", j, "Type")]], qty=r3[[paste0("Fert", j, "Qty")]])))
-	fl <- fl[!is.na(fl$code) & fl$code != 0 & !is.na(fl$qty) & fl$qty > 0, ]
-	fym <- fl[fl$code == 7, ]
-	fl <- fl[fl$code != 7, ]
-	fl <- merge(fl, grades, by="code", all.x=TRUE)
-	fl$N <- fl$qty * fl$N / 100
-	fl$P <- fl$qty * fl$P / 100 / 2.29
-	fl$K <- fl$qty * fl$K / 100 / 1.2051
-	fl$N[fl$code == 8] <- fl$P[fl$code == 8] <- fl$K[fl$code == 8] <- 0
-	fn <- aggregate(fl[, c("N", "P", "K")], fl["rec"], sum)
-	ft <- aggregate(fl["name"], fl["rec"], \(x) paste(unique(x), collapse="; "))
-	fert <- data.frame(rec = r3$rec, farmer = r3$Farmer, parcel = r3$Parcel, season = c("early wet", "kharif", "rabi", "early wet")[r3$Season],
-		ha = r3$Area, seed_rate = r3$SeedQty / r3$Area)
-	fert <- merge(fert, merge(fn, ft, by="rec"), by="rec", all.x=TRUE)
-	nofert <- !fert$rec %in% fl$rec
-	fert[nofert, c("N", "P", "K")] <- 0
-	fert$name[nofert] <- "none"
-	fert$N_fertilizer <- fert$N / fert$ha
-	fert$P_fertilizer <- fert$P / fert$ha
-	fert$K_fertilizer <- fert$K / fert$ha
-	fert$fertilizer_type <- fert$name
-	fert$OM_amount <- 0
-	i <- match(fym$rec, fert$rec)
-	fert$OM_amount[i] <- fym$qty / fert$ha[i]
-	fert$OM_type <- ifelse(fert$OM_amount > 0, "farmyard manure", "none")
-	fert$rec <- fert$ha <- fert$N <- fert$P <- fert$K <- fert$name <- NULL
-	fert <- fert[!duplicated(fert[, c("farmer", "parcel", "season")]), ]
-	fert$crop <- "rice"
-	d <- merge(d, fert, by=c("farmer", "parcel", "season", "crop"), all.x=TRUE)
-
-	d$hhid <- as.character(d$farmer)
-	dRoster <- data.frame(
-		hhid = as.character(rHh$Farmer),
-		head = rHh$Relation %in% 0,
-		age = rHh$Age,
-		sex = unname(c("1"="male", "2"="female")[as.character(rHh$Sex)]),
-		education_years = rHh$SchoolYrs
+	z <- r4
+	i <- sapply(z, is.numeric)
+	z[i][is.na(z[i])] <- 0
+	cost <- c("Fert2Cost...18", "Fert2Cost...22", "Fert3Cost")
+	fert <- lapply(1:3, \(i) data.frame(id=id$id, area=id$area, code=z[[paste0("Fert", i, "Type")]], amount=z[[paste0("Fert", i, "Qty")]], cost=z[[cost[i]]]))
+	pest <- rbind(
+		data.frame(id=id$id, area=id$area, code=z$Ins1Type, cost=z$Ins1Cost),
+		data.frame(id=id$id, area=id$area, code=z$Herb1Type, cost=z$Herb1Cost)
 	)
-	roster_key <- dRoster$hhid
-	demo_key <- d$hhid
-	dHead <- dRoster[dRoster$head, c("age", "sex", "education_years")]
-	head_key <- roster_key[dRoster$head]
-	repeated <- duplicated(head_key) | duplicated(head_key, fromLast=TRUE)
-	i <- match(demo_key, head_key[!repeated])
-	dHead <- dHead[!repeated, ]
-	d$age <- as.numeric(dHead$age[i])
-	d$sex <- dHead$sex[i]
-	d$education_years <- as.numeric(dHead$education_years[i])
+	d3 <- data.frame(id,
+		seed_rate = z$SeedQty / id$area,
+		seed_cost = z$SeedCost / id$area,
+		land_prep_cost = (z$HireTrCost + z$HireBullCost + z$LPFuelCost) / id$area,
+		equipment_cost = (z$HireTrCost + z$LPFuelCost) / id$area,
+		irrigation_cost = z$IrFuelCost / id$area,
+		land_prep_traction = c(NA, "tractor", "animal", "tractor;animal")[1 + (z$OwnTrQty + z$HireTrQty > 0) + 2 * (z$OwnBullQty + z$HireBullQty > 0)]
+	)
+	l <- r5
+	names(l)[-(1:10)] <- paste0("lab.", names(l)[-(1:10)])
+	hh <- grep("^lab.*F(M|F|Ch)$", names(l), value=TRUE)
+	hired <- grep("^lab.*H(M|F|Ch)$", names(l), value=TRUE)
+	costs <- grep("LCost$", names(l), value=TRUE)
+	i <- c(hh, hired, costs)
+	l[i][is.na(l[i])] <- 0
+	labour <- data.frame(
+		hhid = as.character(l$Farmer),
+		labour_hh = rowSums(l[hh]) / l$Area,
+		labour_hired = rowSums(l[hired]) / l$Area,
+		labour_cost = rowSums(l[costs]) / l$Area,
+		weeding_labour = rowSums(l[grep("^lab.HW[FH](M|F|Ch)$", names(l))]) / l$Area,
+		weeding_labour_cost = l$lab.HWLCost / l$Area,
+		fertilizer_labour = rowSums(l[grep("^lab.Fert[FH](M|F|Ch)$", names(l))]) / l$Area
+	)
+	d3 <- merge(d3, labour, by="hhid", all.x=TRUE)
 
-	d$trial_id <- d$hhid
-	d$farmer <- d$parcel <- d$record_id <- NULL
+	## inputs for one rabi crop of each household
+	z <- r6[!is.na(r6$Crop), ]
+	i <- sapply(z, is.numeric)
+	z[i][is.na(z[i])] <- 0
+	# price and amount were switched for DAP (100 kg for 9 Rs/kg)
+	i <- z$Farmer == 23 & z$Fert2Price == 100 & z$Fert2Qty == 9
+	z$Fert2Qty[i] <- 100
+	# large amounts of "Zn" are assumed to be farmyard manure
+	z$Fert3Type[z$Fert3Type == 8 & z$Fert3Qty > 1000] <- 7
+	id <- data.frame(
+		id = paste0("n", 1:nrow(z)),
+		hhid = as.character(z$Farmer),
+		parcel = z$Parcel,
+		season = seasons[z$Season],
+		code = as.integer(z$Crop),
+		area = z$area
+	)
+	cost <- c("Fert2Cost...13", "Fert2Cost...17", "Fert3Cost")
+	fert <- c(fert, lapply(1:3, \(i) data.frame(id=id$id, area=id$area, code=z[[paste0("Fert", i, "Type")]], amount=z[[paste0("Fert", i, "Qty")]], cost=z[[cost[i]]])))
+	d4 <- data.frame(id,
+		seed_rate = z$SeedQty / id$area,
+		seed_cost = z$SeedCost / id$area,
+		land_prep_cost = (z$HireTrCost + z$HireBullCost + z$LPFuelCost) / id$area,
+		equipment_cost = (z$HireTrCost + z$LPFuelCost) / id$area,
+		irrigation_cost = z$IrFuelCost / id$area,
+		land_prep_traction = c(NA, "tractor", "animal", "tractor;animal")[1 + (z$OwnTrQty + z$HireTrQty > 0) + 2 * (z$OwnBullQty + z$HireBullQty > 0)]
+	)
+	l <- r7[!is.na(r7$Crop), ]
+	hh <- grep("Fam(\\.\\.\\.[0-9]+)?$", names(l), value=TRUE)
+	hired <- grep("Hire(\\.\\.\\.[0-9]+)?$", names(l), value=TRUE)
+	costs <- grep("Cost(\\.\\.\\.[0-9]+)?$", names(l), value=TRUE)
+	i <- c(hh, hired, costs)
+	l[i][is.na(l[i])] <- 0
+	labour <- data.frame(
+		hhid = as.character(l$Farmer),
+		code = as.integer(l$Crop),
+		labour_hh = rowSums(l[hh]) / l$Area,
+		labour_hired = rowSums(l[hired]) / l$Area,
+		labour_cost = rowSums(l[costs]) / l$Area,
+		weeding_labour = (l$WeedFam + l$WeedHire) / l$Area,
+		weeding_labour_cost = l$WeedCost / l$Area,
+		fertilizer_labour = (l$FertFam + l$FertHire) / l$Area
+	)
+	d4 <- merge(d4, labour, by=c("hhid", "code"), all.x=TRUE)
 
+	## fertilizers, for all crops. Farmyard manure is listed as a fertilizer (code 7)
+	fert <- do.call(rbind, fert)
+	i <- fert$code == 7
+	manure <- data.frame(id=fert$id[i], OM_amount=fert$amount[i] / fert$area[i])
+	fert <- merge(fert, products, by="code")
+	d5 <- data.frame(
+		id = fert$id,
+		fertilizer_amount = fert$amount / fert$area,
+		fertilizer_cost = fert$cost / fert$area,
+		N_fertilizer = fert$amount * fert$N / 100 / fert$area,
+		P_fertilizer = fert$amount * fert$P2O5 / 100 / 2.29 / fert$area,
+		K_fertilizer = fert$amount * fert$K2O / 100 / 1.2051 / fert$area
+	)
+	d5 <- aggregate(. ~ id, d5, sum)
+	d5 <- merge(d5, aggregate(cbind(fertilizer_type=type) ~ id, fert, \(x) paste(sort(unique(x)), collapse=";")), by="id")
+
+	## pesticides. Butachlor is a herbicide, but was also reported as an insecticide. One product for each plot
+	pest <- pest[pest$code > 0, ]
+	i <- pest$code == 1
+	herbicide <- data.frame(id=pest$id[i], herbicide_product="butachlor", herbicide_cost=pest$cost[i] / pest$area[i])
+	insecticide <- data.frame(id=pest$id[!i], insecticide_product=c(NA, "lindane", "lindane", NA, "malathion")[pest$code[!i]], insecticide_cost=pest$cost[!i] / pest$area[!i])
+
+	d <- carobiner::bindr(
+		merge(d1[d1$code == 1, ], d3, by=c("hhid", "parcel", "season", "code", "vcode"), all.x=TRUE),
+		merge(d1[d1$code != 1, ], d4, by=c("hhid", "parcel", "season", "code"), all.x=TRUE)
+	)
+	d <- merge(d, d5, by="id", all.x=TRUE)
+	d <- merge(d, manure, by="id", all.x=TRUE)
+	d <- merge(d, herbicide, by="id", all.x=TRUE)
+	d <- merge(d, insecticide, by="id", all.x=TRUE)
+	d <- merge(d, d2, by=c("hhid", "parcel"), all.x=TRUE)
+
+	# plots with input data, but without fertilizer, manure or pesticides
+	inputs <- !is.na(d$id)
+	d$fertilizer_used <- ifelse(inputs, !is.na(d$fertilizer_type), NA)
+	d$insecticide_used <- ifelse(inputs, !is.na(d$insecticide_product), NA)
+	d$herbicide_used <- ifelse(inputs, !is.na(d$herbicide_product), NA)
+	d$OM_used <- ifelse(inputs, !is.na(d$OM_amount), NA)
+	d$OM_type <- c("none", "farmyard manure")[d$OM_used + 1]
+	d$OM_amount[d$OM_used %in% FALSE] <- 0
+	d$fertilizer_type[d$fertilizer_used %in% FALSE] <- "none"
+	d$insecticide_product[d$insecticide_used %in% FALSE] <- "none"
+	d$herbicide_product[d$herbicide_used %in% FALSE] <- "none"
+	d[d$fertilizer_used %in% FALSE, c("fertilizer_amount", "fertilizer_cost", "N_fertilizer", "P_fertilizer", "K_fertilizer")] <- 0
+	d$insecticide_cost[d$insecticide_used %in% FALSE] <- 0
+	d$herbicide_cost[d$herbicide_used %in% FALSE] <- 0
+	# costs were only reported if the seed was bought
+	d$seed_cost[d$seed_cost %in% 0] <- NA
+	d$seed_rate[d$seed_rate %in% 0] <- NA
+	# one amount of wheat seed is impossible (2150 kg/ha)
+	d$seed_rate[which(d$crop == "wheat" & d$seed_rate > 1000)] <- NA
+	# some parcels that were rainfed, or with an unknown source, had costs for irrigation
+	i <- which(d$irrigation_cost > 0 & !(d$irrigated %in% TRUE))
+	d$irrigated[i] <- TRUE
+	d$irrigation_source[i] <- "unknown"
+	d$labour <- d$labour_hh + d$labour_hired
+	d$plot_labour_hh <- d$labour_hh * d$field_size
+	d$plot_labour_hired <- d$labour_hired * d$field_size
+
+	## households. Member 1 is the head. Three heads with occupation "student" have NA
+	d6 <- data.frame(
+		hhid = r8$Farmer,
+		member = r8$Member,
+		age = as.numeric(r8$Age),
+		sex = c("male", "female")[as.integer(r8$Sex)],
+		education_years = as.numeric(r8$SchoolYrs),
+		occupation = c("farming", "salaried job", "service", "private business", NA, "construction work", "business")[as.integer(r8$Occup1)]
+	)
+	# one head is 5 years old
+	d6$age[d6$member == "1" & d6$age < 10] <- NA
+	members <- aggregate(cbind(hh_size=member) ~ hhid, d6, length)
+	d6 <- merge(d6[d6$member == "1", names(d6) != "member"], members, by="hhid")
+	d7 <- data.frame(
+		hhid = as.character(r3$Farmer),
+		farm_size_class = unname(c(Mg="marginal", S="small", M="medium", L="large")[r3$Category]),
+		farmland_owned = r3$OwnCult + r3$Leasout,
+		farmland_rentedin = r3$LeasIn,
+		farmland_rentedout = r3$Leasout
+	)
+
+	## sales, by household and crop
+	price <- as.numeric(r9$Price)
+	sales <- data.frame(
+		hhid = r9$Farmer,
+		crop = crops[r9$Crop],
+		produced = as.numeric(r9$Prod),
+		sold = as.numeric(r9$QtySold),
+		price = ifelse(price < 10, price, price / 100)
+	)
+	d8 <- aggregate(cbind(produced, sold) ~ hhid + crop, sales, sum)
+	d8$percentage_sold <- ifelse(d8$produced > 0, 100 * d8$sold / d8$produced, NA)
+	d8 <- merge(d8, aggregate(cbind(crop_price=price) ~ hhid + crop, sales, mean), by=c("hhid", "crop"), all.x=TRUE)
+	d8$produced <- d8$sold <- NULL
+
+	d <- merge(d, d6, by="hhid", all.x=TRUE)
+	d <- merge(d, d7, by="hhid", all.x=TRUE)
+	d <- merge(d, d8, by=c("hhid", "crop"), all.x=TRUE)
+
+	# village polygons in https://github.com/datta07/INDIAN-SHAPEFILES. Sukrauli is the average of two villages. Sisaura was not found
+	geo <- data.frame(
+		village = 1:20,
+		adm2 = rep(c("Maharajganj", "Bahraich"), each=10),
+		location = c("Sukrauli", "Deoghatti", "Harakhpur", "Jugauli", "Khairati", "Hardee", "Bhulna", "Rajwal", "Morwan Sonadi", "Baswar",
+			"Agnapara", "Nandwal", "Dhakherwa", "Sisaura", "Sarai Jagna", "Intaha", "Matera Kala", "Kotawa", "Chandela Kala", "Behara"),
+		longitude = c(83.438, 83.6252, 83.6232, 83.4660, 83.4282, 83.7018, 83.6599, 83.6286, 83.6509, 83.6473,
+			81.5446, 81.4603, 81.4683, 81.4875, 81.4986, 81.4562, 81.3948, 81.4611, 81.4644, 81.3734),
+		latitude = c(27.458, 27.4337, 27.4206, 27.4726, 27.4023, 27.2738, 27.2518, 27.1404, 27.2279, 27.2406,
+			27.4218, 27.3663, 27.3813, 27.4034, 27.3716, 27.7487, 27.7738, 27.8257, 27.7996, 27.7702),
+		geo_uncertainty = c(3500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 15600, 1500, 2600, 1500, 2000, 1500, 1500)
+	)
+	d <- merge(d, geo, by="village", all.x=TRUE)
+
+	d$planting_date <- ifelse(d$season == "summer", "2001", "2000")
+	d$survey_year <- 2001L
 	d$country <- "India"
 	d$adm1 <- "Uttar Pradesh"
-	d$adm2[which(d$adm2 == "Mahrajganj")] <- "Maharajganj" # GADM spelling
-
-	# Coordinates are the GADM point-radius centroid of adm2. Blocks and villages are not GADM units.
-	geo <- data.frame(
-		adm1 = c("Uttar Pradesh", "Uttar Pradesh"),
-		adm2 = c("Bahraich", "Maharajganj"),
-		longitude = c(81.4126, 83.5008),
-		latitude = c(27.7415, 27.1881),
-		geo_uncertainty = c(82306, 44219),
-		geo_source = "GADM 4.1, adm2"
-	)
-	d <- merge(d, geo, by=c("adm1", "adm2"), all.x=TRUE, sort=FALSE)
 	d$geo_from_source <- FALSE
+	d$geo_source <- "https://github.com/datta07/INDIAN-SHAPEFILES"
 	d$currency <- "INR"
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d$yield_part <- "grain"
-	d$yield_part[is.na(d$crop)] <- NA
-	d$yield_part[d$crop %in% c("mung bean", "horse gram", "lentil", "black gram", "pigeon pea", "pea", "chickpea", "coriander", "mustard_flax")] <- "seed"
-	d$yield_part[d$crop %in% c("vegetable")] <- "leaves"
-	d$yield_part[d$crop %in% c("berseem clover", "forage crop")] <- "aboveground biomass"
-	d$yield_part[d$crop %in% c("cucumber")] <- "fruit"
-	d$yield_part[d$crop %in% c("sugarcane", "kenaf")] <- "stems"
-	d$yield_part[d$crop == "potato"] <- "tubers"
-	d$yield_part[d$crop == "none"] <- "none"
-	d <- unique(d)
+	d$yield_isfresh <- TRUE
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	d$village <- d$parcel <- d$rec <- d$id <- d$area <- d$code <- d$vcode <- d$prod <- d$byprod <- d$harvest <- d$labour_hh <- d$labour_hired <- NULL
+
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

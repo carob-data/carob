@@ -21,6 +21,7 @@ The Laguna Loop survey is a farm household level data set collected by the IRRI 
 
 	issues <- "
 	Active ingredients of Philippine pesticide brands were not checked with product labels.
+	Bayonet and Porsnail are taken as metaldehyde, as in the data of doi:10.7910/DVN/26228 (IRRI); not confirmed with a product label.
 	The codebook has no unit for the amount of seed; kg was used.
 "
 
@@ -396,7 +397,8 @@ The Laguna Loop survey is a farm household level data set collected by the IRRI 
 		data.frame(brand="hytox", class="insecticide", product="isoprocarb"),
 		data.frame(brand="karate", class="insecticide", product="lambda-cyhalothrin"),
 		data.frame(brand="tamaron", class="insecticide", product="methamidophos"),
-		data.frame(brand=c("bayluscide", "bayonet", "porsnail", "surekill"), class="molluscicide", product="niclosamide"),
+		data.frame(brand=c("bayluscide", "surekill"), class="molluscicide", product="niclosamide"),
+		data.frame(brand=c("bayonet", "porsnail"), class="molluscicide", product="metaldehyde"),
 		data.frame(brand="racumin", class="rodenticide", product=NA)
 	)
 	d5 <- merge(d5, brands, by="brand", all.x=TRUE)

@@ -17,6 +17,7 @@ To examine how the influence of various modernizing forces affect the income lev
 	The weight of a cavan is not in the data. The 45 kg of the 1995 survey (doi:10.7910/DVN/26322) was used.
 	The kind of the numbers after a month in the harvest dates (day or week) is not known; only the month is used.
 	Active ingredients of Philippine pesticide brands were not checked with product labels.
+	Porsnail is taken as metaldehyde, as in the data of doi:10.7910/DVN/26228 (IRRI); not confirmed with a product label.
 	The tenure codes are not in the codebook. Codes that start with SBE are not used.
 	The source of the coordinates is not known; they are 0.4 km from the centroid of Pila municipality.
 "
@@ -265,7 +266,8 @@ To examine how the influence of various modernizing forces affect the income lev
 		data.frame(brand="furadan", class="insecticide", product="carbofuran"),
 		data.frame(brand="thiodan", class="insecticide", product="endosulfan"),
 		data.frame(brand="parapest", class="insecticide", product="methyl parathion"),
-		data.frame(brand=c("porsnail", "bayluscide"), class="molluscicide", product="niclosamide"),
+		data.frame(brand="bayluscide", class="molluscicide", product="niclosamide"),
+		data.frame(brand="porsnail", class="molluscicide", product="metaldehyde"),
 		data.frame(brand="racumin", class="rodenticide", product=NA)
 	)
 	pest <- di[grepl("^(herb|insec|incec|pest)", di$input), ]

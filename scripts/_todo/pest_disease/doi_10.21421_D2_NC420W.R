@@ -2,8 +2,8 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# harvested_plant_density: harvested plant stand (plants/ha; NPH / 6 m2)
-# sound_mature_kernel: sound mature kernel score/count (SMK; docx "Number", values 75-97)
+# harvested_plant_density: plants harvested per ha
+# sound_mature_kernel: sound mature kernels, %
 
 carob_script <- function(path) {
 
@@ -14,19 +14,25 @@ Multilocation evaluation of elite breeding lines conducted at three locations vi
 "
 
 issues <- "
-	Plot area (6 m2) not in description; exact from DPWg/DPWkgha and DFWg/DFWkgha on every row.
-	DPWkgha80/DFWkgha80 labeled \"at 80 days\" but equal stand-adjusted yields (×64/NPH); excluded.
-	Sheet 2 SW_ M_g100sd (46-186 g) differs from Sheet 1 100-seed weight (30-50 g); basis undefined.
-	Drought visual score (3-5) scale undefined. CT/SPAD \"150/250days\" exceed a groundnut cycle; stored as timing.
+	The scales of the drought score (3-5) and the timing labels of canopy temperature and SPAD are not explained.
+	Canopy temperature and SPAD are labelled 150 and 250 days, which is longer than a groundnut season.
+	Fertilizer, irrigation and the planting and harvest dates are not reported.
+	The 100-seed weight of the second sheet (46-186 g) is not the one of the first sheet (30-50 g); its basis is not stated.
 "
 
 notes <- "
-	Missing: irrigated, N_fertilizer, P_fertilizer, K_fertilizer, harvest_date
-	Elite groundnut trial at Bayero University Kano (BUK), Nigeria, 2016; 20 entries × 3 reps × 4 blocks.
-	Two sheets of the same 60 plots joined by Plot No. DPWkgha = dry pod yield; DFWkgha = dry fodder.
-	Foliar diseases (1-9) and repeated CT/SPAD/NDVI stored in long.  assigned.
-	Not processed: DPWkgha80, podadjusted, DFWkgha80, fodderadjusted (stand-adjusted; see ISSUES); HPWg, NSP, NMP (undefined).
-	Not processed: Sheet 2 SW_ M_g100sd (undefined sample; differs from Sheet 1).
+	Elite groundnut trial at Bayero University Kano (Nigeria), 2016; 20 entries in 3 replications of 4 blocks.
+	The two sheets describe the same 60 plots, in the same order, with the same plot numbers and genotypes.
+	The harvested plot area is 6 m2 on every plot (DPWg / DPWkgha and DFWg / DFWkgha).
+	DPWkgha (pod) and DFWkgha (fodder) are described as dry weights, but drying was by air; treated as fresh weight.
+	Early leaf spot, late leaf spot and rust severity (1-9), canopy temperature, SPAD and NDVI are in the long table.
+	NDVI1 and NDVI2 are taken to be the same two moments as canopy temperature and SPAD; that is not stated.
+	Coordinates are the center of the Google map linked in the dataset description; other ICRISAT scripts for this station use a point about 4 km to the south.
+	MISSING: yield_moisture, planting_date (year only), harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer.
+	NOT PROCESSED: DPWkgha80, podadjusted, DFWkgha80, fodderadjusted, pod and fodder yields adjusted for the number of plants harvested.
+	NOT PROCESSED: DPWg and DFWg (pod and fodder weight per plot; the yields are computed from them).
+	NOT PROCESSED: HPWg, NSP and NMP (not defined in the description file; NMP is missing for replication 3).
+	NOT PROCESSED: the 100-seed weight of the second sheet, see issues.
 "
 
 	uri <- "doi:10.21421/D2/NC420W"
@@ -40,85 +46,89 @@ notes <- "
 		design = "3 replications in blocks",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;dmy_residue;emergence_days;flowering_days;seed_weight;shelling_percentage;disease_severity;drought_stress;canopy_temperature;SPAD;NDVI",
+		response_vars = "yield;fwy_residue;disease_severity;drought_stress;canopy_temperature;SPAD;NDVI;seed_weight;shelling_percentage;sound_mature_kernel;emergence_days;flowering_days",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 80
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 85
 	)
 
 	f <- ff[basename(ff) == "Data file of Elite groundnut trial in Buk 2016.xlsx"]
-
 	r1 <- carobiner::read.excel(f, sheet = "Groundnut trial-2016", na = "NA")
 	r2 <- carobiner::read.excel(f, sheet = "Elite trial in Buk-2016", na = "NA")
+	# the sheets have the same plots in the same order
+	stopifnot(all(r1[["Plot No"]] == r2[["Plot No"]]), all(trimws(r1$Genotype) == trimws(r2$Genotype)))
 
 	variety <- trimws(r1$Genotype)
-	# Plot area = 6 m2 (exact from DPWg / 1000 / DPWkgha * 10000 on all 60 rows)
+	# harvested plot area, exact on every plot
 	plot_area <- 6
-	ib <- match(as.character(r1[["Plot No"]]), as.character(r2[["Plot No"]]))
 
 	d <- data.frame(
+		country = "Nigeria",
+		adm1 = "Kano",
+		location = "Bayero University Kano",
+		crop = "groundnut",
 		variety = variety,
-		variety_type = ifelse(variety %in% c("SAMNUT 24", "SAMNUT 25"), "check", "breeding line"),
+		# the abstract: 18 elite lines and 2 check varieties
+		variety_type = ifelse(grepl("^SAMNUT", variety), "released variety", "breeding line"),
+		variety_traits = ifelse(grepl("^SAMNUT", variety), "check", NA_character_),
 		treatment = variety,
 		rep = as.integer(r1[["Replication number"]]),
 		block_id = as.character(r1$Block),
 		plot_id = as.character(r1[["Plot No"]]),
+		plot_area = plot_area,
 		emergence_days = as.numeric(r1$DEM),
 		flowering_days = as.numeric(r1$DFF),
 		plant_density = as.numeric(r1$NPLE) * 10000 / plot_area,
 		harvested_plant_density = as.numeric(r1$NPH) * 10000 / plot_area,
-		plot_area = plot_area,
 		yield = as.numeric(r1$DPWkgha),
-		dmy_residue = as.numeric(r1$DFWkgha),
+		fwy_residue = as.numeric(r1$DFWkgha),
+		# 100-seed weight in g
 		seed_weight = as.numeric(r1[["SW_ M_g100sd"]]) * 10,
 		shelling_percentage = as.numeric(r1$SH_Calc_pct),
 		sound_mature_kernel = as.numeric(r1$SMK),
-		drought_stress = as.character(r2$DROUGHT[ib])
+		drought_stress = as.character(r2$DROUGHT),
+		yield_part = "pod",
+		yield_isfresh = TRUE,
+		stress = "disease;drought",
+		season = "wet",
+		planting_date = "2016",
+		trial_id = "Buk_2016",
+		record_id = as.integer(seq_len(nrow(r1))),
+		on_farm = FALSE,
+		is_survey = FALSE,
+		# center of the Google map linked in the dataset description
+		longitude = 8.4968,
+		latitude = 12.0140,
+		geo_from_source = TRUE,
+		geo_uncertainty = 1000
 	)
-
-	d$crop <- "groundnut"
-	d$yield_part <- "pod"
-	d$yield_moisture <- 0
-	d$yield_isfresh <- FALSE
-	d$stress <- "disease;drought"
-	d$country <- "Nigeria"
-	d$adm1 <- "Kano"
-	d$location <- "Bayero University Kano"
-	d$planting_date <- "2016"
-	d$trial_id <- "Buk_2016"
-	d$on_farm <- FALSE
-	d$is_survey <- FALSE
-	# estimate for BUK campus (Dataverse bbox not used in d)
-	d$longitude <- 8.427
-	d$latitude <- 11.9703
-	d$geo_uncertainty <- 2000
-	d$geo_from_source <- FALSE
-	d$record_id <- as.integer(seq_len(nrow(d)))
 
 	n <- nrow(d)
 	dis <- data.frame(
 		record_id = rep(d$record_id, 3),
+		order = rep(1:3, each = n),
 		disease = rep(c("early leaf spot", "late leaf spot", "rust"), each = n),
-		disease_severity = as.character(c(r1$ELS_E_1to9, r1$LLS_E_1to9, r2$Rust_E_1to9[ib])),
+		disease_severity = as.character(c(r1$ELS_E_1to9, r1$LLS_E_1to9, r2$Rust_E_1to9)),
 		severity_scale = "1-9",
 		timing = NA_character_,
 		canopy_temperature = NA_real_,
 		SPAD = NA_real_,
 		NDVI = NA_real_
 	)
-	ph <- data.frame(
-		record_id = rep(d$record_id, 4),
+	phys <- data.frame(
+		record_id = rep(d$record_id, 2),
+		order = rep(4:5, each = n),
 		disease = NA_character_,
 		disease_severity = NA_character_,
 		severity_scale = NA_character_,
-		timing = rep(c("150days", "250days", "NDVI1", "NDVI2"), each = n),
-		canopy_temperature = c(r2$CT150DAYS[ib], r2$CT250days[ib], rep(NA_real_, n), rep(NA_real_, n)),
-		SPAD = c(r2$SPAD150days[ib], r2$SPAD250Days[ib], rep(NA_real_, n), rep(NA_real_, n)),
-		NDVI = c(rep(NA_real_, n), rep(NA_real_, n), r2$NDVI1[ib], r2$NDVI2[ib])
+		# as labelled in the description file
+		timing = rep(c("150 days", "250 days"), each = n),
+		canopy_temperature = c(r2$CT150DAYS, r2$CT250days),
+		SPAD = c(r2$SPAD150days, r2$SPAD250Days),
+		NDVI = c(r2$NDVI1, r2$NDVI2)
 	)
-	long <- rbind(dis, ph)
-	long$order <- as.integer(ave(seq_len(nrow(long)), long$record_id, FUN = seq_along))
+	long <- rbind(dis, phys)
 
 	carobiner::write_files(path, meta, d, long = long, issues = issues, notes = notes)
 }

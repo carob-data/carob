@@ -2,7 +2,16 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# tool_type: class of tools used for the crop (manual, motorized, animal traction, or combinations); checked implement, traction, planting_method.
+# tool_type: type of tools used for the crop (manual, animal traction, motorized)
+# hand_tools: hand tools used for the crop
+# harvest_implement: machines and implements used for harvesting
+# postharvest_implement: machines and implements used after harvest
+# equipment_tenure: ownership of the machinery used (own, rented)
+# tractor_access: does the farmer have access to a tractor?
+
+## NEW VALUES
+# planting_implement: manual planter, mechanical planter
+# biocide_implement: motorized backpack sprayer
 
 carob_script <- function(path) {
 
@@ -13,20 +22,17 @@ CIMMYT and Universidad Zamorano carried out a study across five departments of H
 "
 
 issues <- "
-	No yield data in the mechanization survey.
-	Four maize area values recorded as \"<0.0629\" ha were set to missing.
-	data_organization term Zamorano is not in terminag organization values.
+	A machine can be listed for a crop for which it is not commonly used (e.g. a manual planter for 11 coffee farms). These were kept as reported.
 "
 
 notes <- "
-	Mechanization survey of 112 farmers in Honduras, 2023 (CIMMYT and Universidad Zamorano).
-	One row per crop the farmer reported planting (maize, common bean, coffee).
-	Superficie_* is crop area in hectares per the legend.
-	Topography mapped to landscape_position (plain / hillside / mixed).
-	GADM 4.1 municipality centroids used for coordinates (department+municipality match).
-	Not processed: Named hand tools, machines, harvest and postharvest equipment lists.
-	Not processed: Tractor access, tractor type/implements, machinery ownership, and perceived constraints.
-	Not processed: Crop-cycle stages when tools are used and priority stages for mechanization.
+	Survey of 112 farmers in five departments of Honduras between July 2023 and January 2024, with one record per farmer and crop (maize, common bean or coffee). The dates of the interviews are not in the data.
+	The data have no yields, varieties or inputs. They have the crop area, topography, and the tools and machines used for each crop.
+	Five areas of \"<0.0629\" ha (four of maize and one of beans) are NA.
+	The tractor implements are those that a farmer has access to, not those used for a crop. They are not in land_prep_implement.
+	The coordinates are the centroids of the municipalities.
+	NOT PROCESSED: stages of the crop cycle in which tools are used, and stages with priority for mechanization.
+	NOT PROCESSED: type of tractor, tractor implements, reasons for not having access to a tractor, and perceived advantages, limitations and problems of mechanization.
 "
 
 	uri <- "doi:10.71682/10549373"
@@ -40,57 +46,70 @@ notes <- "
 		design = NA,
 		data_type = "survey",
 		treatment_vars = "none",
-		response_vars = "field_size",
+		response_vars = "none",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 45
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5.6",
+		carob_completion = 70
 	)
 
 	f1 <- ff[basename(ff) == "Caracterizacion_de_la_mecanizacion_en_Honduras_database_revJPE.xlsx"]
 
-	# r1: farmer mechanization survey (one household per row)
+	# r1: one farmer per row, with a set of columns for each crop
 	r1 <- carobiner::read.excel(f1, sheet="Mecanizacion_Honduras_data", col_types="text")
 
-	topo <- c(Plano = "plain", Laderas = "hillside", Mixto = "mixed")
-	tool_map <- c(
+	# the columns of the three crops have the same names, apart from the suffix
+	crops <- c(maiz="maize", frijol="common bean", cafe="coffee")
+	d <- lapply(names(crops), \(s) {
+		data.frame(
+			hhid = r1$ID,
+			adm1 = r1$Departamento,
+			adm2 = r1$Municipio,
+			location = carobiner::fix_name(r1$Comunidad, "title"),
+			crop = crops[[s]],
+			planted = r1[[paste0("Siembra_", s)]],
+			field_size = r1[[paste0("Superficie_", s)]],
+			landscape_position = r1[[paste0("Topografia_", s)]],
+			tool_type = r1[[paste0("Tipo_herramientas_", s)]],
+			hand_tools = r1[[paste0("Herramientas_manuales_", s)]],
+			machines = r1[[paste0("Maquinas_utilizadas_", s)]],
+			harvest_implement = r1[[paste0("Maquinaria_cosecha_", s)]],
+			postharvest_implement = r1[[paste0("Maquinaria_poscosecha_", s)]],
+			equipment_tenure = r1$Propiedad_maquinaria,
+			tractor_access = r1$Acesso_tractor == "Si"
+		)
+	})
+	d <- do.call(rbind, d)
+	d <- d[d$planted == "Si", ]
+	d$planted <- NULL
+
+	d$field_size[d$field_size == "<0.0629"] <- NA
+	d$field_size <- as.numeric(d$field_size)
+	d$landscape_position <- unname(c(Plano="plain", Laderas="hillside", Mixto="mixed")[d$landscape_position])
+	d$equipment_tenure <- unname(c(Propia="own", Rentada="rented", Ambas="own;rented")[d$equipment_tenure])
+	d$tool_type <- unname(c(
 		"Manuales" = "manual",
 		"Motorizadas" = "motorized",
-		"Tiro Animal" = "animal traction",
-		"Combinacion de todas" = "manual; motorized; animal traction",
-		"Manuales y Motorizadas" = "manual; motorized",
-		"Manuales y Tiro Animal" = "manual; animal traction",
-		"Tiro Animal y Motorizadas" = "animal traction; motorized"
-	)
+		"Combinacion de todas" = "manual;animal traction;motorized",
+		"Manuales y Motorizadas" = "manual;motorized",
+		"Manuales y Tiro Animal" = "manual;animal traction",
+		"Tiro Animal y Motorizadas" = "animal traction;motorized"
+	)[d$tool_type])
 
-	# One crop block from planting flag, area, topography, and tool columns
-	one <- function(crop, flag, area, top, tool) {
-		keep <- tolower(trimws(as.character(r1[[flag]]))) == "si"
-		ar <- trimws(as.character(r1[[area]]))
-		ar[!nzchar(ar) | ar %in% c("NA", "N/A", "No", "no", "-")] <- NA_character_
-		ar[ar == "<0.0629"] <- NA_character_	# less than 0.0629 ha; set missing
-		tp <- unname(topo[trimws(as.character(r1[[top]]))])
-		tl <- unname(tool_map[trimws(as.character(r1[[tool]]))])
-		data.frame(
-			hhid = trimws(as.character(r1$ID)),
-			adm1 = carobiner::fix_name(trimws(as.character(r1$Departamento)), "title"),
-			adm2 = carobiner::fix_name(trimws(as.character(r1$Municipio)), "title"),
-			location = carobiner::fix_name(trimws(as.character(r1$Comunidad)), "title"),
-			crop = crop,
-			field_size = as.numeric(ar),
-			landscape_position = tp,
-			tool_type = tl,
-			keep = keep
-		)
+	# translate the lists of tools; names that are not in the list are dropped
+	translate <- function(x, tab) {
+		x <- lapply(strsplit(x, " *, *"), \(i) unname(tab[trimws(i)]))
+		x <- sapply(x, \(i) paste(unique(stats::na.omit(i)), collapse=";"))
+		ifelse(x == "", NA, x)
 	}
+	d$planting_implement <- translate(d$machines, c("Sembradora manual"="manual planter", "Sembradora mecanica"="mechanical planter"))
+	d$biocide_implement <- translate(d$machines, c("Mochila aspersora manual"="backpack sprayer", "Mochila aspersora motorizada"="motorized backpack sprayer", "Aspersora de aguilon"="boom sprayer"))
+	d$fertilizer_implement <- translate(d$machines, c("Fertilizadora"="fertilizer spreader"))
+	d$machines <- NULL
+	d$hand_tools <- translate(d$hand_tools, c(Machete="machete", Azadon="hoe", Puntas="spike", Piocha="pickaxe", Pala="shovel", Cavador="digger", Surqueadora="furrower", Otras="other"))
+	d$harvest_implement <- translate(d$harvest_implement, c("Cortadora manual"="manual cutter", "Cortadora mecánica"="mechanical cutter", "Cosechadora"="harvester", "Picadora"="chopper", "Otras"="other"))
+	d$postharvest_implement <- translate(d$postharvest_implement, c("Aporreadora manual"="manual thresher", "Desgranadora"="sheller", "Desmucilaginadora"="demucilager", "Despulpadora"="depulper", "Endardadora"="baler", "Maquina de secado"="mechanical dryer", "Secadora solar"="solar dryer", "Zarandas"="sieve", "Otras"="other"))
 
-	d <- rbind(
-		one("maize", "Siembra_maiz", "Superficie_maiz", "Topografia_maiz", "Tipo_herramientas_maiz"),
-		one("common bean", "Siembra_frijol", "Superficie_frijol", "Topografia_frijol", "Tipo_herramientas_frijol"),
-		one("coffee", "Siembra_cafe", "Superficie_cafe", "Topografia_cafe", "Tipo_herramientas_cafe")
-	)
-	d <- d[d$keep, ]
-	d$keep <- NULL
 	d$trial_id <- paste(d$hhid, d$crop)
 	d$country <- "Honduras"
 	d$on_farm <- TRUE
@@ -99,8 +118,7 @@ notes <- "
 	d$date <- "2023"
 	d$survey_year <- 2023L
 
-	# GADM 4.1 municipality centroids matched by department + municipality
-	# hard-coded offline (no live geocode)
+	# GADM 4.1 municipality centroids
 	geo <- data.frame(
 		adm1 = c("El Paraíso", "El Paraíso", "Copán", "Lempira", "Lempira", "Olancho", "Intibucá", "El Paraíso", "El Paraíso", "El Paraíso", "El Paraíso"),
 		adm2 = c("Alauca", "Danlí", "Corquín", "Erandique", "San Andrés", "Gualaco", "Intibucá", "Jacaleapa", "Potrerillos", "El Paraíso", "Teupasenti"),
@@ -109,7 +127,7 @@ notes <- "
 		geo_uncertainty = c(15843, 42404, 13108, 15591, 12017, 45691, 29331, 12195, 9132, 20819, 25580),
 		geo_source = "GADM 4.1, adm2"
 	)
-	d <- merge(d, geo, by=c("adm1", "adm2"), all.x=TRUE, sort=FALSE)
+	d <- merge(d, geo, by=c("adm1", "adm2"), all.x=TRUE)
 
 	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

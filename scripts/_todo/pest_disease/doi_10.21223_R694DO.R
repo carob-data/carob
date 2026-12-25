@@ -14,6 +14,7 @@ The integrated management of late blight was assessed in 3 sites: Njabini, Limur
 	"
 
 	notes <- "
+	The University of Nairobi records are from its field station at Kabete, not the campus.
 	The records of Limuru with 'Agrifos 65 ml' (21) and of the University of Nairobi (60) are not in 6RV436.
 	The planting years of Njabini (2010) and Limuru (2011) are from 6RV436.
 	Split-plot trials with varieties and fungicide treatments, and three replicates.
@@ -95,15 +96,19 @@ The integrated management of late blight was assessed in 3 sites: Njabini, Limur
 	pedigree <- pedigree[!is.na(r2$FEMALE), ]
 	d <- merge(d, pedigree, by="variety_code", all.x=TRUE)
 
-	# Coordinates are from GeoNames. The links are in dataset 6RV436.
+	# Njabini and Limuru are from GeoNames; the links are in dataset 6RV436.
+	# The GeoNames link for the University of Nairobi is the main campus, which is not a
+	# field site. Atieno et al., "Evaluation of field resistance stability of potato
+	# cultivars to late blight", place the field station at Kabete, 1d16'S 36d43'E, 1826 m.
 	geo <- data.frame(
 		location = c("Njabini", "Limuru", "UoN"),
 		adm1 = c("Nyandarua", "Kiambu", "Nairobi"),
-		longitude = c(36.6667, 36.6421, 36.8225),
-		latitude = c(-0.7167, -1.1136, -1.2794),
-		geo_uncertainty = c(5000, 5000, 10000),
+		longitude = c(36.6667, 36.6421, 36.7167),
+		latitude = c(-0.7167, -1.1136, -1.2667),
+		elevation = c(NA, NA, 1826),
+		geo_uncertainty = c(5000, 5000, 2000),
 		geo_from_source = FALSE,
-		geo_source = "GeoNames",
+		geo_source = c("GeoNames", "GeoNames", "publication"),
 		planting_date = c("2010", "2011", NA)
 	)
 	d <- merge(d, geo, by="location", all.x=TRUE)

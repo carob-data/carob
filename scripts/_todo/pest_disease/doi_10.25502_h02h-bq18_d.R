@@ -2,12 +2,14 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# agroecosystem: agroecological zone ("Forest" or "Transition forest-savannah")
-# pest_control_method: FAW control technology applied
-# sampling_method: plant sampling method ("Destructive" or "Non-destructive")
-# plant_number: plant sequential number within plot/sampling method (1-8 destructive, 9-30 non-destructive)
-# insect_stage: pest life stage or damage observation ("egg mass", "larva", "pupa", "damage")
-# organism_role: ecological role ("pest", "parasitoid", "predator")
+# pest_control: product used against fall armyworm ("none" for the controls and the varieties)
+# plant_number: number of the sampled plant within the plot (1-8 destructive, 9-30 non-destructive)
+# sampling_method: "destructive" (plant cut open) or "non-destructive"
+# pest_stage: life stage of the pest ("egg mass", "larva", "pupa")
+
+## NEW VALUES
+# pest_species: cricket
+# insect_species: Charops; Cotesia icipe; other parasitoids; predatory wasps; earwigs; ants; predatory beetles
 
 carob_script <- function(path) {
 
@@ -18,21 +20,21 @@ Assess the field biophysical efficacy of different products against FAW and dete
 "
 
 issues <- "
-	No yield in this file (yield components in companion doi:10.25502/zsnk-kk83/d).
-	Fertilizer rates (N/P/K) not reported; fertilizer_used = NA for the 6 local-innovation pest-control treatments.
-	Application rates/schedules for GREMEC, OMO, Tithonia, Thevetia, wood ash, and soil treatment are not stated.
-	FAWSev, SBSev, LeafFolderSev range 0-100 (appearing % severity) but exact scale is undocumented.
-	Planting dates back-calculated from Sampling_date minus WAP/WAS × 7; confirm against trial records.
-	1,837 rows share identical location/field/year/season/date/WAP/treatment/variety/block/method/plant keys (461 exact duplicates excluding ID); kept as recorded.
+	The fertilizer rates are not in the dataset, nor if fertilizer was used with the six pest control products.
+	The rates of the local products (detergent, leaves, soil, wood ash) are not in the dataset.
+	The severity scales are not described; the values are 0 to 100 and appear to be a percentage of damaged leaves.
+	For the variety treatments in Mbalmayo most plant numbers occur twice per date; there may be two plots per block.
 "
 
 notes <- "
-	Missing: yield, yield_part, yield_moisture, irrigated, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer
-	Plant-level FAW, stem borer, leaf folder, cricket, and natural-enemy counts on maize at Batchenga (Ndjie, Okongolo) and Mbalmayo (Avebe, Memiam), Centre, Cameroon (2020 season 2 and 2021 season 1).
-	Trailing 29,018 empty rows removed, leaving 36,517 plant records.
-	Field GPS from Nanga et al. (2024, doi:10.1093/jee/toae102) companion yield paper (same four fields); CKAN coverage (2.3232, 11.43653) not used.
-	GREMEC active ingredient is emamectin benzoate. Variety \"CMS8704-fertilized\"/\"CMS8704-unfertilized\" normalized to \"CMS8704\" with fertilizer_used set.
-	Not processed: ID: sequential row number; 29,018 trailing empty rows.
+	Missing: yield, yield_moisture, irrigated, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer
+	There is one record per plot; the observations of about 30 plants per plot on four dates are in the long table.
+	plot_id can be used to merge with doi:10.25502/zsnk-kk83/d, which has the yield of the same plots.
+	Planting dates, spacing, herbicide, insecticide rate and coordinates are from doi:10.1093/jee/toae102 (same fields).
+	Planting took two days per district; planting_date is the first day.
+	Observations in Ndjie on 30 Oct 2020 labelled 8 WAP were given the date of the others of 8 WAP (13 Nov).
+	Egg masses, pupae, crickets and natural enemies are only in the long table if the count is not zero.
+	Not processed: Coccygidium_luteum (always 0).
 "
 
 	uri <- "doi:10.25502/h02h-bq18/d"
@@ -42,154 +44,150 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
 		data_organization = "IITA",
 		publication = NA,
-		project = "CGIAR Research Program on Maize: Coordinating elucidation of science and effectiveness of Local Innovations for Managing Fall armyworm in Africa",
-		design = "RCBD; 4-5 blocks on-farm at 2 sites each in Batchenga and Mbalmayo; FAW control technologies and fertilized vs unfertilized maize varieties; destructive (8 plants) and non-destructive (22 plants) sampling at 4, 6, 8, and 11 WAP",
+		project = "Coordinating elucidation of science and effectiveness of Local Innovations for Managing Fall armyworm in Africa",
+		design = "4 blocks; 6 pest control products, 2 controls, and 2 varieties with and without fertilizer, at 4 sites in 2 seasons",
 		data_type = "on-farm experiment",
-		treatment_vars = "variety;insecticide_used;pest_control_method",
+		related_to = "yield:doi_10.25502_zsnk-kk83_d",
+		treatment_vars = "treatment;variety;pest_control;fertilizer_used",
 		response_vars = "pest_incidence;pest_severity;insect_abundance",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "local_innovation_data.csv"]
-	r <- read.csv(f, check.names=FALSE, fileEncoding="latin1")
-	r <- r[!is.na(r$Treatment) & nzchar(trimws(r$Treatment)), ]
+	r <- read.csv(f, fileEncoding="latin1")
+	# the file has 29,018 empty rows at the end
+	r <- r[!is.na(r$ID) & trimws(r$Treatment) != "", ]
 
-	# Parse mixed "dd/mm/yyyy" and "dd-Mon-yy" sampling dates without locale dependence
-	mon <- c(jan="01", feb="02", mar="03", apr="04", may="05", jun="06",
-		jul="07", aug="08", sep="09", oct="10", nov="11", dec="12")
-	rawd <- trimws(r$Sampling_date)
-	date <- rep(NA_character_, length(rawd))
-	i <- grepl("^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$", rawd)
-	date[i] <- as.character(as.Date(rawd[i], "%d/%m/%Y"))
-	j <- grepl("^[0-9]{1,2}-[A-Za-z]{3}-[0-9]{2}$", rawd)
-	parts <- strsplit(rawd[j], "-", fixed=TRUE)
-	dday <- sprintf("%02d", as.integer(vapply(parts, `[`, "", 1)))
-	dmon <- unname(mon[tolower(vapply(parts, `[`, "", 2))])
-	dyy <- paste0("20", vapply(parts, `[`, "", 3))
-	date[j] <- paste(dyy, dmon, dday, sep="-")
-
-	# Convert WAP/WAS (4, 6, 8, 11) to DAP and derive planting date
-	w <- toupper(trimws(r$WAP))
-	dap <- as.integer(sub("W(AP|AS)$", "", w)) * 7L
-	planting <- as.character(as.Date(date) - dap)
-
-	tr <- trimws(r$Treatment)
-	va <- trimws(r$Variety)
-	va <- sub("-(un)?fertilized$", "", va, ignore.case=TRUE)
-
-	both <- paste(tr, trimws(r$Variety))
-	unfert <- grepl("unfertilized|without fertilizer", both, ignore.case=TRUE)
-	fert <- grepl("fertilized|with fertilizer", both, ignore.case=TRUE) & !unfert
-	fertilizer_used <- rep(NA, length(tr))
-	fertilizer_used[unfert] <- FALSE
-	fertilizer_used[fert] <- TRUE
-
-	pcm <- rep("none", length(tr))
-	pcm[tr == "Insecticide-GREMEC"] <- "emamectin benzoate (GREMEC)"
-	pcm[tr == "Detergent-OMO"] <- "OMO detergent"
-	pcm[tr == "Leaf of T. diversifolia"] <- "Tithonia diversifolia leaf"
-	pcm[tr == "Leaf of T. neriifolia"] <- "Thevetia neriifolia leaf"
-	pcm[tr == "Soil-treatment"] <- "soil application"
-	pcm[tr == "Wood ash-treatment"] <- "wood ash"
-
-	loc <- carobiner::fix_name(trimws(r$Loc), "title")
-	site <- carobiner::fix_name(trimws(r$Field), "title")
+	# names of the treatments, the same in doi:10.25502/h02h-bq18/d and doi:10.25502/zsnk-kk83/d
+	trt <- c(
+		"Control with fertilizer" = "control, fertilized",
+		"Control without fertilizer" = "control, unfertilized",
+		"Detergent-OMO" = "detergent (OMO)",
+		"Insecticide-GREMEC" = "insecticide (GREMEC)",
+		"Leaf of T. diversifolia" = "Tithonia diversifolia leaves",
+		"Leaf of T. neriifolia" = "Thevetia neriifolia leaves",
+		"Soil-treatment" = "soil",
+		"Wood ash-treatment" = "wood ash",
+		"ACRO6TZCOMP4-C4F2-fertilized" = "ACRO6TZCOMP4-C4F2, fertilized",
+		"ACRO6TZCOMP4-C4F2-unfertilized" = "ACRO6TZCOMP4-C4F2, unfertilized",
+		"Local white-fertilized" = "local white, fertilized",
+		"Local white-unfertilized" = "local white, unfertilized"
+	)
+	treatment <- trt[trimws(r$Treatment)]
 	year <- as.character(r$Year)
-	season <- ifelse(r$Cropping_season == 1, "first",
-		ifelse(r$Cropping_season == 2, "second", NA_character_))
+	# from doi:10.1093/jee/toae102
+	planting <- c("Batchenga 2020" = "2020-09-08", "Mbalmayo 2020" = "2020-09-14",
+		"Batchenga 2021" = "2021-03-18", "Mbalmayo 2021" = "2021-03-23")
+	planting_date <- planting[paste(trimws(r$Loc), year)]
 
-	# Field GPS from Nanga et al. (2024, doi:10.1093/jee/toae102) companion paper
-	geo <- data.frame(
-		site = c("Ndjie", "Okongolo", "Avebe", "Memiam"),
-		adm2 = c("Lekié", "Lekié", "Nyong-et-So'o", "Nyong-et-So'o"),
-		latitude = c(4.34797, 4.25423, 3.36471, 3.47010),
-		longitude = c(11.68201, 11.65100, 11.50853, 11.58514),
-		geo_uncertainty = c(500, 500, 500, 500),
-		geo_source = c(
-			"Nanga et al. 2024 (doi:10.1093/jee/toae102)",
-			"Nanga et al. 2024 (doi:10.1093/jee/toae102)",
-			"Nanga et al. 2024 (doi:10.1093/jee/toae102)",
-			"Nanga et al. 2024 (doi:10.1093/jee/toae102)"
-		),
-		stringsAsFactors = FALSE
-	)
-	gm <- match(site, geo$site)
-
-	d <- data.frame(
-		record_id = seq_len(nrow(r)),
-		trial_id = paste(loc, site, year, season, sep="_"),
-		country = "Cameroon",
-		adm1 = "Centre",
-		adm2 = geo$adm2[gm],
-		location = loc,
-		site = site,
-		latitude = geo$latitude[gm],
-		longitude = geo$longitude[gm],
-		geo_uncertainty = geo$geo_uncertainty[gm],
-		geo_source = geo$geo_source[gm],
-		geo_from_source = FALSE,
-		agroecosystem = trimws(r$Agroecosystem),
-		planting_date = planting,
-		date = date,
-		DAP = dap,
-		season = season,
-		crop = "maize",
-		variety = va,
-		treatment = tr,
-		fertilizer_used = fertilizer_used,
-		insecticide_used = tr == "Insecticide-GREMEC",
-		# GREMEC 050 WG active ingredient is emamectin benzoate
-		insecticide_product = ifelse(tr == "Insecticide-GREMEC", "emamectin benzoate", "none"),
-		pest_control_method = pcm,
-		block_id = as.character(r$Block),
-		rep = as.integer(r$Block),
-		sampling_method = trimws(r$method),
-		growth_stage = trimws(r$Crop_Stage),
-		plant_number = as.integer(r$Plant),
-		stress = "pests",
-		on_farm = TRUE,
-		is_survey = FALSE
-	)
-
-	make_obs <- function(vals, species, stage, role, what) {
-		keep <- !is.na(vals)
-		n <- sum(keep)
-		data.frame(
-			record_id = d$record_id[keep],
-			pest_species = if (role == "pest") rep(species, n) else rep(NA_character_, n),
-			insect_species = if (role != "pest") rep(species, n) else rep(NA_character_, n),
-			insect_stage = rep(stage, n),
-			organism_role = rep(role, n),
-			pest_incidence = if (what == "count") as.integer(vals[keep]) else rep(NA_integer_, n),
-			pest_severity = if (what == "severity") as.character(vals[keep]) else rep(NA_character_, n),
-			insect_abundance = if (what == "beneficial") as.character(vals[keep]) else rep(NA_character_, n)
-		)
+	# the dates are either like "21/10/2020" or like "13-Oct-20"
+	mdate <- trimws(r$Sampling_date)
+	for (m in unique(gsub("[^A-Za-z]", "", mdate))) {
+		if (m != "") mdate <- gsub(paste0("-", m, "-"), paste0("/", match(m, month.abb), "/20"), mdate)
 	}
+	date <- as.character(as.Date(mdate, "%d/%m/%Y"))
+	week <- gsub("[A-Z]", "", trimws(r$WAP))
+	date[trimws(r$Field) == "Ndjie" & date == "2020-10-30" & week == "8"] <- "2020-11-13"
 
-	dd <- rbind(
-		make_obs(r$NbEggmassFAW, "Spodoptera frugiperda", "egg mass", "pest", "count"),
-		make_obs(r$FAWLar, "Spodoptera frugiperda", "larva", "pest", "count"),
-		make_obs(r$FAWPup, "Spodoptera frugiperda", "pupa", "pest", "count"),
-		make_obs(r$FAWSev, "Spodoptera frugiperda", "damage", "pest", "severity"),
-		make_obs(r$NBEggmassSB, "stem borer", "egg mass", "pest", "count"),
-		make_obs(r$SBLar, "stem borer", "larva", "pest", "count"),
-		make_obs(r$SBPup, "stem borer", "pupa", "pest", "count"),
-		make_obs(r$SBSev, "stem borer", "damage", "pest", "severity"),
-		make_obs(r$NbLeafFolder, "leaf folder", "larva", "pest", "count"),
-		make_obs(r$LeafFolderSev, "leaf folder", "damage", "pest", "severity"),
-		make_obs(r$Cricket, "cricket", NA_character_, "pest", "count"),
-		make_obs(r$Charops_sp, "Charops sp.", "larva", "parasitoid", "beneficial"),
-		make_obs(r$Cotesia_icipe, "Cotesia icipe", "larva", "parasitoid", "beneficial"),
-		make_obs(r$Coccygidium_luteum, "Coccygidium luteum", "larva", "parasitoid", "beneficial"),
-		make_obs(r$Other_Parasitoids, "other parasitoids", NA_character_, "parasitoid", "beneficial"),
-		make_obs(r$Predatory_wasps, "predatory wasp", NA_character_, "predator", "beneficial"),
-		make_obs(r$Ear_wigs, "earwig", NA_character_, "predator", "beneficial"),
-		make_obs(r$Ants, "ant", NA_character_, "predator", "beneficial"),
-		make_obs(r$Predatory_beetle, "predatory beetle", NA_character_, "predator", "beneficial")
+	plot_id <- paste(trimws(r$Field), year, treatment, r$Block, sep = "_")
+
+	d <- unique(data.frame(
+		plot_id = plot_id,
+		site = trimws(r$Field),
+		planting_date = planting_date,
+		season = ifelse(r$Cropping_season == 1, "first", "second"),
+		treatment = treatment,
+		block_id = as.character(r$Block),
+		rep = r$Block
+	))
+	d$record_id <- 1:nrow(d)
+	d$trial_id <- paste(d$site, substr(d$planting_date, 1, 4), sep = "_")
+	d$crop <- "maize"
+	d$yield_part <- "grain"
+
+	d$variety <- "CMS 8704"
+	d$variety[grepl("ACRO6", d$treatment)] <- "ACRO6TZCOMP4-C4F2"
+	d$variety[grepl("local white", d$treatment)] <- "local white"
+	d$fertilizer_used <- NA
+	d$fertilizer_used[grepl(", fertilized", d$treatment)] <- TRUE
+	d$fertilizer_used[grepl(", unfertilized", d$treatment)] <- FALSE
+
+	gremec <- d$treatment == "insecticide (GREMEC)"
+	d$pest_control <- ifelse(grepl("fertilized", d$treatment), "none", d$treatment)
+	d$insecticide_used <- gremec
+	d$insecticide_product <- ifelse(gremec, "emamectin benzoate", "none")
+	d$insecticide_times <- ifelse(gremec, 2L, 0L)
+	# 300 g/ha of a product with 5% emamectin benzoate, twice
+	d$insecticide_amount <- ifelse(gremec, 2 * 0.3 * 0.05, 0)
+	d$herbicide_used <- TRUE
+	d$herbicide_product <- "glyphosate"
+	d$row_spacing <- 50
+	d$plant_spacing <- 50
+	d$plant_density <- 40000
+
+	geo <- data.frame(
+		site = c("Avebe", "Memiam", "Okongolo", "Ndjie"),
+		location = c("Mbalmayo", "Mbalmayo", "Batchenga", "Batchenga"),
+		adm2 = c("Nyong-et-So'o", "Nyong-et-So'o", "Lekié", "Lekié"),
+		latitude = c(3.36471, 3.47010, 4.25423, 4.34797),
+		longitude = c(11.50853, 11.58514, 11.65100, 11.68201),
+		elevation = c(673, 657, 510, 490)
 	)
+	i <- match(d$site, geo$site)
+	d <- cbind(d, geo[i, -1])
+	d$country <- "Cameroon"
+	d$adm1 <- "Centre"
+	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 500
+	d$geo_source <- "doi:10.1093/jee/toae102"
+	d$on_farm <- TRUE
+	d$is_survey <- FALSE
+	d$stress <- "pests"
+
+	base <- data.frame(
+		record_id = d$record_id[match(plot_id, d$plot_id)],
+		date = date,
+		DAP = as.integer(as.Date(date) - as.Date(planting_date)),
+		growth_stage = tolower(trimws(r$Crop_Stage)),
+		sampling_method = tolower(trimws(r$method)),
+		plant_number = r$Plant
+	)
+
+	# severity is for the plant, not for a life stage; it is on the rows with the number of larvae
+	main <- carobiner::bindr(
+		data.frame(base, pest_species = "Spodoptera frugiperda", pest_stage = "larva",
+			pest_incidence = r$FAWLar, pest_severity = as.character(r$FAWSev), severity_scale = "0-100"),
+		data.frame(base, pest_species = "stem borer", pest_stage = "larva",
+			pest_incidence = r$SBLar, pest_severity = as.character(r$SBSev), severity_scale = "0-100"),
+		data.frame(base, pest_species = "leaf folder", pest_stage = "larva",
+			pest_incidence = r$NbLeafFolder, pest_severity = as.character(r$LeafFolderSev), severity_scale = "0-100")
+	)
+
+	pests <- carobiner::bindr(
+		data.frame(base, pest_species = "Spodoptera frugiperda", pest_stage = "egg mass", pest_incidence = r$NbEggmassFAW),
+		data.frame(base, pest_species = "Spodoptera frugiperda", pest_stage = "pupa", pest_incidence = r$FAWPup),
+		data.frame(base, pest_species = "stem borer", pest_stage = "egg mass", pest_incidence = r$NBEggmassSB),
+		data.frame(base, pest_species = "stem borer", pest_stage = "pupa", pest_incidence = r$SBPup),
+		data.frame(base, pest_species = "cricket", pest_incidence = r$Cricket)
+	)
+	pests <- pests[which(pests$pest_incidence > 0), ]
+
+	enemies <- carobiner::bindr(
+		data.frame(base, insect_species = "Charops", insect_abundance = r$Charops_sp),
+		data.frame(base, insect_species = "Cotesia icipe", insect_abundance = r$Cotesia_icipe),
+		data.frame(base, insect_species = "other parasitoids", insect_abundance = r$Other_Parasitoids),
+		data.frame(base, insect_species = "predatory wasps", insect_abundance = r$Predatory_wasps),
+		data.frame(base, insect_species = "earwigs", insect_abundance = r$Ear_wigs),
+		data.frame(base, insect_species = "ants", insect_abundance = r$Ants),
+		data.frame(base, insect_species = "predatory beetles", insect_abundance = r$Predatory_beetle)
+	)
+	enemies <- enemies[which(enemies$insect_abundance > 0), ]
+	enemies$insect_abundance <- as.character(enemies$insect_abundance)
+
+	dd <- carobiner::bindr(main, pests, enemies)
 
 	carobiner::write_files(path, meta, d, long=dd, issues = issues, notes = notes)
 }

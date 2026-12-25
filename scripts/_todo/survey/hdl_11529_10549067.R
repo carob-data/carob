@@ -6,23 +6,28 @@ carob_script <- function(path) {
 "
 Gender and Household Seed Security in Nepal
 
-The study of women's involvement and responsibilities within seed systems in Nepal is scarce, despite the widely held belief that women possess extensive knowledge regarding seed selection and preservation, especially concerning maize and wheat, which are vital staple grains in remote mountain communities. Women play various crucial roles in maize and wheat farming, yet major decisions regarding crops management, such as variety selection, are predominantly made by men.
+The study of women's involvement and responsibilities within seed systems in Nepal is scarce, despite the widely held belief that women possess extensive knowledge regarding seed selection and preservation, especially concerning maize and wheat, which are vital staple grains in remote mountain communities. Women play various crucial roles in maize and wheat farming, yet major decisions regarding crops management, such as variety selection, are predominantly made by men. Given the rising trend of male out-migration and the resulting feminization of agriculture, it is imperative to examine women's access to seeds and address the gender biases and limitations faced by women farmers.
 "
 
 issues <- "
-	Source GPS columns are blank; municipality centroids assigned (geo_from_source = FALSE).
-	Production in doko/bhari/bora lacks kg equivalents and was omitted from yield.
-	Tiny areas push some seed_rate and yield values above typical bounds; kept as reported.
+	The coordinates are not in the data. Coordinates are the approximate center of the municipality.
+	The dates of the crops are not in the data. The survey was in 2021 and asked for the last harvest; maize is assumed to be planted in 2021 and wheat in 2020.
+	The unit of the harvest is not always known: one wheat harvest has no unit and one has no number (yield is NA).
 "
 
 notes <- "
-	Gender and household seed security survey of maize and wheat in Mandan Deupur and Panchpokhari Thangpal (Oct-Nov 2021).
-	Area converted from ropani to ha (1 ropani = 508.74 m2). Seed quantities are kg; germination is percent.
-	Maize production: muri=63 kg and pathi=3.15 kg; wheat: muri=68 kg and pathi=3.4 kg (Nepal grain volumes).
-	Variety, seed_source, and germination taken from the R1/R2 block whose selected crop matches the crop row.
-	Livestock herd counts stored in long format. Admin follows GADM 4.1 (adm1=Central, adm2=Bagmati).
-	Not processed: Seed-quality/gender perception Likert items, diet recall, agro-biodiversity flags, and free-text comments.
-	Not processed: Variety B/C names, agrovet travel time (hours not km), abandoned land area, and questionnaire PDF.
+	Survey of 250 households that grow maize or wheat in Mandan Deupur and Panchpokhari Thangpal in 2021.
+	Each household has a record for maize and one for wheat, if it grew the crop.
+	Areas are in ropani (508.74 m2). Harvests are in kg or in local units.
+	Maize: 1 muri is 60 kg, 1 pathi 3 kg, 1 doko 8 kg, 1 bhari 10 kg. These follow from the harvests in the CIMMYT survey hdl:11529/10549020 (same region).
+	Wheat: 1 muri (20 pathi) is 68 kg (https://www.fao.org/4/x5673e/x5673e06.htm).
+	The weight of a sack (bora) of wheat is not known; the yield of these harvests is NA.
+	Yields below 10 or above 15000 kg/ha (wheat 10000), and seed rates above 300 kg/ha are NA.
+	Variety, seed source and germination are only known for one crop per household. The answers of the first respondent were used.
+	Names that are a type or color (e.g. 'Seto makai', white maize) are kept as the name of the variety; 'No idea' is NA.
+	The long data have the number of animals of each household.
+	NOT PROCESSED: answers of the second respondent, diet, gender, opinions about seed quality, seed bought and borrowed.
+	MISSING: planting and harvest dates, fertilizer and other inputs, coordinates.
 "
 
 	uri <- "hdl:11529/10549067"
@@ -38,154 +43,129 @@ notes <- "
 		treatment_vars = "none",
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 55
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 70
 	)
 
 	f <- ff[basename(ff) == "Seed Security Nepal.xlsx"]
-
-	# Household seed security survey main data (250 households)
 	r <- carobiner::read.excel(f, sheet="Main Data", col_types="text", na=c("", "NA", "n/a"))
 
-	ropani_ha <- 508.74 / 10000
-	marital_map <- c(
-		"Unmarried"="unmarried", "Married"="married", "Widow / Widower"="widowed",
-		"Seperated"="separated", "Divorce"="divorced"
-	)
-	owner_map <- c(Men="men", Women="women", Both="both")
-	src_code <- c(
-		"1"="local market", "2"="farmers group", "3"="cooperative",
-		"4"="neighbour exchange", "5"="distant market", "6"="parents home",
-		"7"="seed aid", "8"="own saved seed", "9"="informal supplier", "10"="other"
-	)
+	mandan <- r$Municipal_Name == "Mandan Deupur"
 
-	# Convert production strings that are already in kg, or muri/pathi with stated kg equivalents
-	prod_to_kg <- function(x, muri_kg, pathi_kg) {
-		z <- tolower(gsub(" ", "", trimws(as.character(x))))
-		out <- rep(NA_real_, length(z))
-		is_kg <- !is.na(z) & grepl("^[0-9.]+kg$", z)
-		is_muri <- !is.na(z) & grepl("^[0-9.]+muri$", z)
-		is_pathi <- !is.na(z) & grepl("^[0-9.]+pathi$", z)
-		out[is_kg] <- as.numeric(sub("kg$", "", z[is_kg]))
-		out[is_muri] <- as.numeric(sub("muri$", "", z[is_muri])) * muri_kg
-		out[is_pathi] <- as.numeric(sub("pathi$", "", z[is_pathi])) * pathi_kg
-		out
-	}
-	# Decode Code-3 seed-source strings such as "1 4 7" into lowercase labels
-	decode_src <- function(x) {
-		parts <- strsplit(gsub(",", " ", trimws(as.character(x))), "\\s+")
-		vapply(parts, function(p) {
-			p <- p[p %in% names(src_code)]
-			if (length(p) == 0) return(NA_character_)
-			paste(unname(src_code[p]), collapse="; ")
-		}, character(1))
-	}
-	# Prefer R1 when that respondent selected the crop; otherwise use R2
-	pick_by_crop <- function(crop, v1, v2) {
-		r1 <- toupper(trimws(r$R1_Crop_Select))
-		r2 <- toupper(trimws(r$R2_Crop_Select))
-		out <- rep(NA_character_, nrow(r))
-		if (is.numeric(v1) || is.numeric(v2)) out <- rep(NA_real_, nrow(r))
-		hit1 <- !is.na(r1) & r1 == crop
-		out[hit1] <- v1[hit1]
-		hit2 <- is.na(out) & !is.na(r2) & r2 == crop
-		out[hit2] <- v2[hit2]
-		out
-	}
-
-	geo <- data.frame(
-		location = c("Mandan Deupur", "Panchpokhari Thangpal"),
-		adm3 = c("Kavrepalanchok", "Sindhupalchok"),
-		longitude = c(85.605, 85.643),
-		latitude = c(27.710, 27.968),
-		geo_uncertainty = c(12000, 15000),
-		geo_source = "municipality centroid verified against GADM 4.1"
-	)
-
-	dh <- data.frame(
-		hhid = trimws(as.character(r$HH_ID)),
+	hh <- data.frame(
+		hhid = r$HH_ID,
+		trial_id = r$HH_ID,
 		country = "Nepal",
 		adm1 = "Central",
 		adm2 = "Bagmati",
-		location = carobiner::fix_name(trimws(r$Municipal_Name), "title"),
-		survey_year = 2021L,
-		is_head = tolower(trimws(r$Resp1_HHH_Yn)) == "yes",
-		age = as.numeric(r$Resp1_Age),
-		sex = tolower(trimws(r$Resp1_Sex)),
-		education_years = as.numeric(r$Resp1_Edcn),
-		civil_status = unname(marital_map[trimws(r$Resp1_Marriage)]),
-		hh_size = as.numeric(r$Tot_Mem_Num),
-		hh_child_5 = as.numeric(r$HHM_Less5),
-		hh_elders = as.numeric(r$HHM_More70),
-		farmland = as.numeric(r$Tot_AgriLand_Area) * ropani_ha,
-		land_ownedby = unname(owner_map[trimws(r$Owner_Land)]),
-		electricity = tolower(trimws(r$HH_GridLine_Yn)) == "yes",
-		credit_access = tolower(trimws(r$R1_Loan_AbleYn)) == "yes",
+		adm3 = ifelse(mandan, "Kavrepalanchok", "Sindhupalchok"),
+		location = r$Municipal_Name,
+		longitude = ifelse(mandan, 85.605, 85.643),
+		latitude = ifelse(mandan, 27.710, 27.968),
+		geo_uncertainty = ifelse(mandan, 12000, 15000),
+		geo_source = "LLM memory",
 		geo_from_source = FALSE,
 		on_farm = TRUE,
-		is_survey = TRUE
+		is_survey = TRUE,
+		survey_year = 2021L,
+		is_head = r$Resp1_HHH_Yn == "Yes",
+		age = as.numeric(r$Resp1_Age),
+		sex = tolower(r$Resp1_Sex),
+		education_years = as.numeric(r$Resp1_Edcn),
+		civil_status = c("Unmarried"="unmarried", "Married"="married", "Widow / Widower"="widowed",
+			"Seperated"="separated", "Divorce"="divorced")[r$Resp1_Marriage],
+		hh_size = as.numeric(r$Tot_Mem_Num),
+		hh_child_5 = as.numeric(r$HHM_Less5),
+		farmland = as.numeric(r$Tot_AgriLand_Area) * 0.050874,
+		land_ownedby = tolower(r$Owner_Land),
+		electricity = r$HH_GridLine_Yn == "Yes",
+		credit_access = r$R1_Loan_AbleYn == "Yes"
 	)
-	dh <- merge(dh, geo, by="location", all.x=TRUE)
 
-	ma_ha <- (ifelse(is.na(as.numeric(r$KhetLand_Maize)), 0, as.numeric(r$KhetLand_Maize)) +
-		ifelse(is.na(as.numeric(r$BariLand_Maize)), 0, as.numeric(r$BariLand_Maize))) * ropani_ha
-	ma_ha[is.na(as.numeric(r$KhetLand_Maize)) & is.na(as.numeric(r$BariLand_Maize))] <- NA_real_
-	ma_kg <- prod_to_kg(r$Tot_MaizePrdn, muri_kg=63, pathi_kg=3.15)
-	ma_var <- pick_by_crop("MAIZE", trimws(r$R1_VarietyA_Name), trimws(r$R2_VarietyA_Name))
-	ma_var[ma_var %in% c("No idea", "no idea", "")] <- NA_character_
-	ma_src <- pick_by_crop("MAIZE", decode_src(r$R1_Seed_Source), decode_src(r$R2_Seed_Source))
-	ma_germ <- pick_by_crop("MAIZE", as.numeric(r$R1_Germn_Rate), as.numeric(r$R2_Germn_Rate))
-	ok_m <- !is.na(ma_ha) & ma_ha > 0 & !is.na(ma_kg)
-	d1 <- data.frame(
-		hhid = dh$hhid[ok_m],
-		trial_id = paste0(dh$hhid[ok_m], "_maize"),
+	maize <- data.frame(
+		hhid = r$HH_ID,
 		crop = "maize",
-		variety = ma_var[ok_m],
-		seed_source = ma_src[ok_m],
-		seed_rate = as.numeric(r$Tot_MaizeSeed_Used)[ok_m] / ma_ha[ok_m],
-		field_size = ma_ha[ok_m],
-		yield_part = "grain",
-		yield = ma_kg[ok_m] / ma_ha[ok_m],
-		germination_rate = ma_germ[ok_m]
+		planting_date = "2021",
+		field_size = (as.numeric(r$KhetLand_Maize) + as.numeric(r$BariLand_Maize)) * 0.050874,
+		harvest = r$Tot_MaizePrdn,
+		seed = as.numeric(r$Tot_MaizeSeed_Used)
 	)
+	unit <- gsub("[0-9. ]", "", maize$harvest)
+	kg <- c(kg=1, muri=60, pathi=3, doko=8, bhari=10)[unit]
+	maize$yield <- as.numeric(gsub("[a-z ]", "", maize$harvest)) * kg / maize$field_size
 
-	wh_ha <- (ifelse(is.na(as.numeric(r$KhetLand_Wheat)), 0, as.numeric(r$KhetLand_Wheat)) +
-		ifelse(is.na(as.numeric(r$BariLand_Wheat)), 0, as.numeric(r$BariLand_Wheat))) * ropani_ha
-	wh_ha[is.na(as.numeric(r$KhetLand_Wheat)) & is.na(as.numeric(r$BariLand_Wheat))] <- NA_real_
-	wh_kg <- prod_to_kg(r$Tot_WheatPrdn, muri_kg=68, pathi_kg=3.4)
-	wh_var <- pick_by_crop("WHEAT", trimws(r$R1_VarietyA_Name), trimws(r$R2_VarietyA_Name))
-	wh_var[wh_var %in% c("No idea", "no idea", "")] <- NA_character_
-	wh_src <- pick_by_crop("WHEAT", decode_src(r$R1_Seed_Source), decode_src(r$R2_Seed_Source))
-	wh_germ <- pick_by_crop("WHEAT", as.numeric(r$R1_Germn_Rate), as.numeric(r$R2_Germn_Rate))
-	ok_w <- !is.na(wh_ha) & wh_ha > 0 & !is.na(wh_kg)
-	d2 <- data.frame(
-		hhid = dh$hhid[ok_w],
-		trial_id = paste0(dh$hhid[ok_w], "_wheat"),
+	wheat <- data.frame(
+		hhid = r$HH_ID,
 		crop = "wheat",
-		variety = wh_var[ok_w],
-		seed_source = wh_src[ok_w],
-		seed_rate = as.numeric(r$Tot_WheatSeed_Used)[ok_w] / wh_ha[ok_w],
-		field_size = wh_ha[ok_w],
-		yield_part = "grain",
-		yield = wh_kg[ok_w] / wh_ha[ok_w],
-		germination_rate = wh_germ[ok_w]
+		planting_date = "2020",
+		field_size = (as.numeric(r$KhetLand_Wheat) + as.numeric(r$BariLand_Wheat)) * 0.050874,
+		harvest = r$Tot_WheatPrdn,
+		seed = as.numeric(r$Tot_WheatSeed_Used)
+	)
+	unit <- gsub("[0-9. ]", "", wheat$harvest)
+	kg <- c(kg=1, muri=68, pathi=3.4)[unit]
+	wheat$yield <- as.numeric(gsub("[a-z ]", "", wheat$harvest)) * kg / wheat$field_size
+
+	d <- rbind(maize, wheat)
+	d <- d[!is.na(d$field_size) & d$field_size > 0, ]
+	d$seed_rate <- d$seed / d$field_size
+	d$seed_rate[d$seed_rate > 300] <- NA
+	d$yield[d$yield < 10 | d$yield > ifelse(d$crop == "wheat", 10000, 15000)] <- NA
+	d$harvest <- d$seed <- NULL
+
+	## seed of one crop per household
+	v <- tolower(trimws(r$R1_VarietyA_Name))
+	v[v %in% c("no", "no idea", "o", "hybrid", "local", "purano baje/baju dekhi paloko", "ghar kai purano")] <- NA
+	v[grepl("^cp.?808", v)] <- "CP-808"
+	v[v == "cp"] <- "CP"
+	v[grepl("^k.*mal ?tar", v)] <- "Khumaltar"
+	v[grepl("^rampur.* pa?hi?e?lo", v)] <- "Rampur pahelo"
+	v[grepl("^rampur", v)] <- "Rampur"
+	v[v %in% c("lekali", "niraula", "kanchan", "desi", "sathiya")] <- carobiner::fix_name(v[v %in% c("lekali", "niraula", "kanchan", "desi", "sathiya")], "title")
+	v[grepl("^ga.*[ut]", v)] <- "Gautam"
+	v[grepl("^pasan", v)] <- "Pasang Lhamu"
+	v[grepl("^r+ ?-?21", v)] <- "RR-21"
+	v[grepl("^64", v)] <- "64"
+	white <- grepl("^s[ea]to|white", v)
+	v[white] <- ifelse(r$R1_Crop_Select[white] == "MAIZE", "Seto makai", "Seto gahu")
+	v[v %in% c("rato", "rato makai")] <- "Rato makai"
+	v[v == "pahelo"] <- "Pahelo makai"
+
+	src <- cbind(
+		ifelse(r$R1_Source_Market == "Yes", "local market", NA),
+		ifelse(r$R1_Source_City == "Yes", "distant market", NA),
+		ifelse(r$R1_Source_FarmGrp == "Yes", "farmers group", NA),
+		ifelse(r$R1_Source_Coop == "Yes", "cooperative", NA),
+		ifelse(r$R1_Source_Exchange == "Yes", "exchange with neighbors", NA),
+		ifelse(r$R1_Source_BuyNeighbr == "Yes", "bought from neighbors", NA),
+		ifelse(r$R1_Source_Relative == "Yes", "relatives", NA),
+		ifelse(r$R1_Source_SeedAid == "Yes", "seed aid", NA),
+		ifelse(r$R1_Source_OwnSaved == "Yes", "own", NA),
+		ifelse(r$R1_Source_NonFormal == "Yes", "informal supplier", NA),
+		ifelse(r$R1_Source_Oth == "Yes", "other", NA)
 	)
 
-	dc <- carobiner::bindr(d1, d2)
-	d <- merge(dh, dc, by="hhid")
-
-	# Livestock herd counts in long format (households present in d only)
-	dlong <- rbind(
-		data.frame(hhid=dh$hhid, animal="cattle", heads=as.numeric(r$Cow_Num) + as.numeric(r$Ox_Num)),
-		data.frame(hhid=dh$hhid, animal="buffalo", heads=as.numeric(r$Buffalo_Num)),
-		data.frame(hhid=dh$hhid, animal="goat", heads=as.numeric(r$Goat_Num)),
-		data.frame(hhid=dh$hhid, animal="pig", heads=as.numeric(r$Pig_Num)),
-		data.frame(hhid=dh$hhid, animal="poultry", heads=as.numeric(r$Poultry_Num)),
-		data.frame(hhid=dh$hhid, animal="sheep", heads=as.numeric(r$Sheep_Num)),
-		data.frame(hhid=dh$hhid, animal="rabbit", heads=as.numeric(r$Rabbit_Num))
+	seed <- data.frame(
+		hhid = r$HH_ID,
+		crop = tolower(r$R1_Crop_Select),
+		variety = v,
+		seed_source = apply(src, 1, function(i) paste(stats::na.omit(i), collapse=";")),
+		germination_rate = as.numeric(r$R1_Germn_Rate)
 	)
-	dlong <- dlong[!is.na(dlong$heads) & dlong$heads > 0 & dlong$hhid %in% d$hhid, ]
 
-	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
+	d <- merge(d, seed, by=c("hhid", "crop"), all.x=TRUE)
+	d <- merge(hh, d, by="hhid")
+	d$yield_part <- "grain"
+	d$yield_isfresh <- TRUE
+
+	animals <- data.frame(
+		hhid = r$HH_ID,
+		animal = rep(c("cattle", "buffalo", "goat", "pig", "poultry", "rabbit"), each=nrow(r)),
+		heads = c(as.numeric(r$Cow_Num) + as.numeric(r$Ox_Num), as.numeric(r$Buffalo_Num), as.numeric(r$Goat_Num),
+			as.numeric(r$Pig_Num), as.numeric(r$Poultry_Num), as.numeric(r$Rabbit_Num))
+	)
+	animals <- animals[!is.na(animals$heads) & animals$heads > 0 & animals$hhid %in% d$hhid, ]
+
+	carobiner::write_files(path, meta, d, long=animals, issues=issues, notes=notes)
 }

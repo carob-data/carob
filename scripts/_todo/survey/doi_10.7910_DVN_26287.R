@@ -2,15 +2,14 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# season_label_: original season (monsoon 1, monsoon 2, dry/summer)
-# crop_label_: original crop group label (e.g. "Pulses", "Oilseeds")
-# production_baskets_: reported production of the parcel in baskets (all crops)
-# flood_depth_: depth of flooding of the parcel at the height of the monsoon (class)
-# planting_month_, planting_week_: month (1-12) and week (1-4) of planting, year not given
-# harvest_month_, harvest_week_: month (1-12) and week (1-4) of harvest, year not given
-# FYM_carts_: farmyard manure applied, carts per ha
-# fertilizer_times_: number of fertilizer applications
-# pesticide_times_: number of pesticide sprays
+# flood_depth: depth of flooding of the parcel at the height of the monsoon season (class)
+# planting_month: month of planting (1-12); the year is not known
+# planting_week: week of the month in which the crop was planted
+# harvest_month: month of harvest (1-12); the year is not known
+# harvest_week: week of the month in which the crop was harvested
+
+## NEW VALUES
+# crop: thatch grass
 
 carob_script <- function(path) {
 
@@ -21,32 +20,31 @@ To assess the impact of adoption of new rice-based technologies on income and em
 "
 
 issues <- "
-	No coordinates. The 4 villages (Natpay, Htonewa, Tazin Ye Kyaw, Tuchaung) are in Ayeyarwady division; township not given. Need georeferencing.
-	Basket weight (20.87 kg paddy) is the standard but not stated in the codebook; non-rice production (pulses, oilseeds, vegetables, ...) is only kept in baskets (production_baskets_) because basket weights differ by crop.
-	Parcel96 VAR codes are decoded for rice assuming the Cost&Return VARIETY list; VAR codes of other crops are not documented (kept in variety_code).
-	Planting/harvest month and week are given without year (crop year 1995/96 or 1996/97?); kept as new variables, no planting_date.
-	METHOD code 4 (7 rows) and parcel TYPE are undocumented. HIGH/LOW (expected production under best/worst conditions, \"basket\") not mapped: unclear if per acre.
-	Two household-season budgets have no matching parcel and are retained without a field ID.
-	FYM in carts (cart weight unknown): kept as FYM_carts_ (per ha), not converted to OM_amount.
-	Unmapped: HHData96 (income, capital and other household aggregates), Member96 (members), straw/bran by-product values, land tax, wage rates.
-	A few rice yields are very high (up to 17 t/ha on small parcels): probably recording errors, not removed.
-	soil type \"others\" (STY=4, 1 parcel) set to NA. Crop \"Thatch\" (5 rows) has no terminag crop name (crop NA).
-	write_files: no coordinates; NA yield for non-rice parcel rows; duplicate records (households reporting identical parcels); production_baskets_ up to 22000 for some dry-season non-rice crops (unit doubtful).
+	The townships of the four villages are not given, so all records have the same approximate location.
+	It is not clear if the wet season crop is that of 1996 or of the year before; there is no planting_date.
+	METHOD code 4 (7 records), the variety codes of other crops, and the parcel TYPE are not documented.
+	Pulses with variety codes above 5 are not cowpea, but their species is not known (crop is 'pulse').
 "
 
 notes <- "
-	IRRI survey of agriculture and livelihood in 4 villages of Ayeyarwady division, Myanmar, 1996 round.
-	Used Parcel96.xls and Cost&Return96.xls (ALL_DATA96.xls and \"Working file.xls\" contain the same tables with title rows). Codes from \"Documentation of 1996 survey.xls\".
-	Parcel and cost-and-return modules are joined by household, village, crop and season.
-	Parcel module: Parcel96, one row per parcel x season (monsoon season 1, monsoon season 2, dry season) with a crop; all crops. Area in acres -> ha.
-	HAR/NORM are labelled \"yield baskets/acre\" in the codebook but are total baskets per parcel: HAR/ACRE has median 50 baskets/acre for rice, matching Cost&Return96 (45), and HAR correlates 0.8 with ACRE. Yield = HAR / ACRE.
-	Cost-and-return module: Cost&Return96, one row per household x rice season with inputs and production. Area in acres -> ha.
-	Production is reported in baskets. For rice it is converted with the standard Myanmar paddy basket of 46 lb = 20.87 kg; 1 acre = 0.4046863 ha.
-	Fertilizer is in bags. Bag = 50 kg: the household file HHData96 gives urea in kg/ha (urh), which equals Cost&Return96 urea bags x 50 / area for every household. Urea 46% N, TSP 19.23% P, MOP (KCl) 49.8% K.
-	Season: monsoon 1 and 2 -> \"wet\", summer/dry -> \"dry\" (original label in season_label_).
-	Rice variety names decoded from the Cost&Return \"VARIETY\" code list; Vrty = MV/TV rice -> variety_type modern/traditional.
-	Labour = all family + hired man-days (carrying seedlings, transplanting, seeding, weeding, irrigation, fertilizer, pesticide, harvest, bundling, carrying, threshing, winnowing, drying, storage) per ha; animal and machine days not included.
-	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Survey for assessing changes in agriculture and livelihood in Ayeyarwardy division, Myanmar. Observation records are missing from d until this file is standardized.
+	Survey of the same four villages as in 2004 (doi:10.7910/DVN/26286). The household codes are the same in part, but the ages show that they are not the same households.
+	One record for each parcel, season and crop. Parcels without a crop in a season are not included.
+	The harvest is labelled as baskets per acre, but it is the total for the parcel. The totals in the household file show this.
+	Season 'late wet' is the second monsoon crop.
+	Pulses are cowpea (variety codes 1 to 5), oilseeds are groundnut and spices are chili pepper, as the areas in the household file show.
+	Weight of a basket: paddy 20.9, pulses 32.7, groundnut in shell 11.4 kg; also sesame 24.5, sunflower 14.5 (JICA report 12145066).
+	Yield is NA for maize, chili pepper, jute, vegetables, fruits and other crops, as the unit is not known or not a basket.
+	Yield is NA if the harvest was 0, for rice below 100 or above 14000 kg/ha, and for other crops below 50 kg/ha.
+	Inputs, costs and labour were recorded for one rice parcel per season. They are linked to the parcel with that area, variety and harvest.
+	If the area is that of all rice parcels of the household together, the rates per ha are used for each of them.
+	A bag of fertilizer is 50 kg; this gives the urea rates in the household file.
+	Labour is all family and hired labour in person-days, without animals and machines. It is NA above 500 days per ha.
+	Own and bought seed are the same number for some farmers; this is taken as one amount. Seed rate is NA above 400 kg/ha.
+	harvest_cost includes payments in kind. equipment_cost has tractors, threshers, transplanters and sprayers.
+	Costs are NA if they come from amounts that are impossible for the area.
+	variety_type is the type that the farmers gave to the variety in the cost data.
+	NOT PROCESSED: farmyard manure in carts (weight unknown), straw, land tax, wages, winnowing and drying machines, transport.
+	NOT PROCESSED: household members, assets, loans, sources of income, and perception of economic change.
 "
 
 	uri <- "doi:10.7910/DVN/26287"
@@ -59,166 +57,223 @@ notes <- "
 		project = NA,
 		design = NA,
 		data_type = "survey",
-		treatment_vars = NA,
+		treatment_vars = "none",
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
-		carob_LLM = "Codex GPT-6",
-		carob_completion = 45
+		carob_LLM = "Codex GPT-6; Claude Opus 5.6",
+		carob_completion = 80
 	)
 
-	f3 <- ff[basename(ff) == "Documentation of 1996 survey.xls"]
-	fHh <- ff[basename(ff) == "HHData96.xls"]
-	# value labels from the codebook: variable name (filled down), code, label (last column)
-	codes <- function(sheet, var) {
-		r3 <- carobiner::read.excel(f3, sheet=sheet, col_names=FALSE)
-		nm <- r3[[1]]
-		nm <- nm[!is.na(nm)][cumsum(!is.na(nm))]
-		k <- nm %in% var & !is.na(r3[[ncol(r3)]])
-		data.frame(code=as.numeric(r3[[2]][k]), label=trimws(r3[[ncol(r3)]][k]))
-	}
-	lab <- function(x, cds) {
-		cds$label[match(x, cds$code)]
-	}
+	f1 <- ff[basename(ff) == "Parcel96.xls"]
+	f2 <- ff[basename(ff) == "Cost&Return96.xls"]
+	f3 <- ff[basename(ff) == "HHData96.xls"]
+
+	r1 <- carobiner::read.excel(f1)
+	r2 <- carobiner::read.excel(f2)
+	r3 <- carobiner::read.excel(f3)
 
 	acre <- 0.4046863
-	# standard Myanmar paddy basket: 46 lb
-	basket <- 20.87
-	# bag weight, verified against urh (kg/ha) in HHData96
 	bag <- 50
 
-	villages <- codes("Genral_val", "Village")
-	rvar <- codes("CostRet_val", "VARIETY")
+	# code lists are from the documentation file
+	varieties <- c("Manawhari", "Ngasein", "Ngaungote", "Shwewartun", "Taungti", "IR13240", "Beyar Kalama", "Thi Htut Yin", "Ayarmin", "IR747",
+		"Yenet 1", "Sitpwa", "Manawthukha", "Shwetasote", "Yar Kyaw", "Shwe Thwe Yin", "Kyaw Kalora", "Ma Gyan Daw", "IR42", "Mayin",
+		"Pyi Lone Chantha", "Hmawbi 2", "Hmawbi 1", "Thone Hla Phyu", "Phokawgyi", "Taung Deep", "Ma Gyan Daw", "Shwe Thwe Tun", "Yezin 1", "2SC/CSC",
+		"Sinakari", "Taung Pyan", "Sin 3", "Pawsannmwe", NA, "Zi Yar", "Hybrid", "Panwarlay", "SP 121", "Soke Phwa",
+		"Hmawbi San", "Hmawbi Kyi", "Yadanar Aung", "Yenet 5", "Pawsan Yin", "Ohn Noe San", "Maung Nyo", "Sticky rice", "Ta Yoke Kyi", "Kyaw Zaya",
+		"Htaut Khan", "Zeya", "Kyauk Kyi", "Soke Phwa", "Baekyar")
+	reasons <- c("drought", "insects", "diseases", "rats", "weeds", "low input", "flooding", "insufficient water during harvest", "birds", "lack of experience",
+		"late sowing", "poor soil fertility", "unpredictable rain", "cold weather", "bad seedlings", "shading by trees", "animal pests", "sloping land", "insects;diseases", "late sowing;poor soil fertility",
+		"insufficient water during harvest;insects", "weeds;lack of experience", "insufficient water during harvest;poor soil fertility", "poor soil fertility;sloping land")
 
-	## Parcel96
-	f1 <- ff[basename(ff) == "Parcel96.xls"]
-	r1 <- carobiner::read.excel(f1)
-	rHh <- carobiner::read.excel(fHh)
-	crops <- data.frame(code=1:8,
-		label = c("Rice", "Maize", "Pulses", "Oilseeds", "Vegetables", "Spices", "Jute", "Thatch"),
-		crop = c("rice", "maize", "pulse", "oilseed", "vegetable", "spices", "jute", NA)
-	)
-	seasons <- data.frame(i=1:3, season=c("wet", "wet", "dry"), label=c("monsoon 1", "monsoon 2", "dry"))
-	d1 <- lapply(1:3, function(i) {
-		data.frame(
-			hhid = r1$HHNO,
-			village = r1$Village,
-			field_id = ifelse(i == 2, r1$PID2, r1$PID),
-			season = seasons$season[i],
-			season_label_ = seasons$label[i],
-			crop_code = r1[[paste0("CROP", i)]],
-			variety_code = as.character(r1[[paste0("VAR", i)]]),
-			field_size = r1[[paste0("ACRE", i)]] * acre,
-			production_baskets_ = r1[[paste0("HAR", i)]],
-			acres = r1[[paste0("ACRE", i)]],
-			normal = r1[[ifelse(i == 1, "NORMI", paste0("NORM", i))]],
-			season_constraint = lab(r1[[paste0("WHY", i)]], codes("Parcel_val", c("WHY1", "WHY2", "WHY3"))),
-			land_tenure = lab(r1$TEN, codes("Parcel_val", "TEN")),
-			field_distance = r1$DPH * 1.609344,
-			flood_depth_ = lab(r1$DEFL, codes("Parcel_val", "DEFL")),
-			soil_texture = c("sandy loam", "clay loam", "clay")[match(r1$STY, 1:3)],
-			soil_quality = lab(r1$SQL, codes("Parcel_val", "SQL")),
-			irrigation_source = lab(r1$IRR, codes("Parcel_val", "IRR"))
-		)
-	})
+	## parcels
+	seasons <- c("wet", "late wet", "dry")
+	d1 <- lapply(1:3, \(i) data.frame(
+		hhid = r1$HHNO,
+		field_id = ifelse(r1$PID == ".", NA, r1$PID),
+		season = seasons[i],
+		crop_code = r1[[paste0("CROP", i)]],
+		variety_code = r1[[paste0("VAR", i)]],
+		acres = r1[[paste0("ACRE", i)]],
+		production = r1[[paste0("HAR", i)]],
+		normal = r1[[c("NORMI", "NORM2", "NORM3")[i]]],
+		reason = r1[[paste0("WHY", i)]],
+		land_tenure = c("owned", "tenant", "rented", "rented-out")[match(r1$TEN, 1:4)],
+		field_distance = r1$DPH * 1.609344,
+		flood_depth = c("not flooded", "up to 0.3 m", "0.3 to 0.9 m", "more than 0.9 m")[match(r1$DEFL, 1:4)],
+		# 4 is 'others'
+		soil_texture = c("sandy loam", "clay loam", "clay")[match(r1$STY, 1:3)],
+		soil_quality = c("good", "average", "poor", "very poor")[match(r1$SQL, 1:4)],
+		irrigated = c(FALSE, TRUE, TRUE)[match(r1$IRR, c(1, 2, 4))],
+		irrigation_source = c("none", "canal", "unknown")[match(r1$IRR, c(1, 2, 4))],
+		irrigation_lifting = c("motorized pump", NA)[match(r1$IRR, c(2, 4))]
+	))
 	d1 <- do.call(rbind, d1)
 	d1 <- d1[d1$crop_code > 0, ]
-	i <- match(d1$crop_code, crops$code)
-	d1$crop <- crops$crop[i]
-	d1$crop_label_ <- crops$label[i]
-	rice <- d1$crop %in% "rice"
-	d1$variety <- ifelse(rice, lab(d1$variety_code, rvar), NA)
-	d1$yield <- ifelse(rice, d1$production_baskets_ * basket / d1$field_size, NA)
-	d1$expected_yield <- ifelse(rice, d1$normal * basket / d1$field_size, NA)
-	d1$irrigated <- ifelse(d1$irrigation_source == "Not irrigated - Rainfed", FALSE, TRUE)
-	irmap <- c("Not irrigated - Rainfed"="none", "Pumped from canals"="canal", "Tubewells"="groundwater",
-		"Others"="unknown", "Rainfed and pumped from canals"="canal")
-	irlift <- c("Pumped from canals"="motorized pump", "Rainfed and pumped from canals"="motorized pump")
-	d1$irrigation_lifting <- unname(irlift[d1$irrigation_source])
-	d1$irrigation_source <- unname(irmap[d1$irrigation_source])
-	d1$field_id[d1$field_id == "."] <- NA
-	d1$crop_code <- d1$normal <- d1$acres <- NULL
+	crops <- data.frame(
+		crop_code = 1:8,
+		crop = c("rice", "maize", "pulse", "groundnut", "vegetable", "chili pepper", "jute", "thatch grass"),
+		yield_part = c("grain", "grain", "seed", "pod", NA, "fruit", "stems", NA),
+		# kg
+		basket = c(20.9, NA, 32.7, 11.4, NA, NA, NA, NA)
+	)
+	d1 <- merge(d1, crops, by="crop_code")
+	d1$crop[d1$crop_code == 3 & d1$variety_code %in% 1:5] <- "cowpea"
+	d1$yield <- d1$production * d1$basket / (d1$acres * acre)
+	d1$expected_yield <- d1$normal * d1$basket / (d1$acres * acre)
+	d1$field_size <- d1$acres * acre
+	d1$season_constraint <- reasons[match(d1$reason, 1:24)]
+	d1$variety <- ifelse(d1$crop == "rice", varieties[match(d1$variety_code, 1:55)], NA)
+	d1$rid <- 1:nrow(d1)
 
-	## Cost&Return96 (rice only)
-	f2 <- ff[basename(ff) == "Cost&Return96.xls"]
-	r2 <- carobiner::read.excel(f2)
+	## costs and inputs of rice
 	ha <- r2$SOWNAREA * acre
-	labour <- c("CARRFAM", "CARRHIRE", "TRANFAM", "TRANHIRE", "DIRFAM", "DIRHIRE", "BROFAM", "BROHIRE", "WEEDFAM", "WEEHIRE", "IRRFAM", "IRRHIRE", "FERTFAM", "FERTHIRE", "PESTFAM", "PESTHIRE", "HARFAM", "HARHIRE", "BUNDFAM", "BUNDHIRE", "CARFAM", "CARHIRE", "THRESFAM", "THRESHIRE", "WINFAM", "WINHIRE", "DRYFAM", "DRYHIRE", "STORFAM", "STORHIRE")
+	labour <- grep("(FAM|HIRE)$", names(r2), value=TRUE)
+	labour <- labour[!grepl("^SEED", labour)]
+	labour <- setdiff(labour, c("PLOWHIRE", "TRACTHIRE", "NURSHIRE", "CARTHIRE", "CATTHIRE", "NPLOHIRE"))
 	d2 <- data.frame(
 		hhid = r2$HHNO,
-		village = r2$Village,
-		season = c("wet", "wet", "dry")[match(r2$SEASON, 1:3)],
-		season_label_ = c("monsoon 1", "monsoon 2", "dry")[match(r2$SEASON, 1:3)],
-		crop = "rice",
-		crop_label_ = "Rice",
-		variety = lab(r2$VARIETY, rvar),
-		variety_type = c("modern", "traditional")[match(r2$Vrty, 1:2)],
-		field_size = ha,
-		planting_month_ = r2$PLANTMO,
-		planting_week_ = r2$PLANTWK,
-		harvest_month_ = r2$HARVMO,
-		harvest_week_ = r2$HARVWK,
+		season = seasons[r2$SEASON],
+		variety = varieties[match(r2$VARIETY, 1:55)],
+		type_code = r2$Vrty,
+		acres = r2$SOWNAREA,
+		production = r2$PRODUCE,
+		planting_month = as.integer(ifelse(r2$PLANTMO == 0, NA, r2$PLANTMO)),
+		planting_week = as.integer(ifelse(r2$PLANTWK == 0, NA, r2$PLANTWK)),
+		harvest_month = as.integer(ifelse(r2$HARVMO == 0, NA, r2$HARVMO)),
+		harvest_week = as.integer(ifelse(r2$HARVWK == 0, NA, r2$HARVWK)),
 		planting_method = c("transplanting", "direct seeding", "transplanting;direct seeding")[match(r2$METHOD, 1:3)],
+		land_prep_traction = c("none", "animal", "tractor", "animal;tractor")[1 + (r2$PLOWOWN + r2$PLOWHIRE > 0) + 2 * (r2$TRACTOWN + r2$TRACTHIRE > 0)],
 		weeding_times = as.integer(r2$WEEDNO),
 		irrigation_number = as.integer(r2$IRRNO),
-		fertilizer_times_ = r2$FERTNO,
+		fertilizer_times = as.integer(r2$FERTNO),
 		N_fertilizer = r2$UREA * bag * 0.46 / ha,
 		P_fertilizer = r2$TSP * bag * 0.1923 / ha,
 		K_fertilizer = r2$MOP * bag * 0.498 / ha,
 		gypsum = r2$GYPSUM * bag / ha,
-		FYM_carts_ = r2$FYM / ha,
-		pesticide_times_ = r2$PESTNO,
-		seed_rate = (r2$SEEDOWN + r2$SEEDBUY) * basket / ha,
-		labour = rowSums(r2[, labour]) / ha,
+		fertilizer_amount = (r2$UREA + r2$TSP + r2$MOP + r2$GYPSUM) * bag / ha,
 		fertilizer_cost = (r2$UREA * r2$UPRICE + r2$TSP * r2$TSPPRICE + r2$MOP * r2$MOPPRICE + r2$GYPSUM * r2$GYPPRICE) / ha,
+		OM_used = r2$FYM > 0,
+		OM_type = ifelse(r2$FYM > 0, "farmyard manure", "none"),
 		OM_cost = r2$FYM * r2$FYMPRICE / ha,
+		pesticide_used = r2$PESTNO > 0 | r2$PESTCOST > 0,
+		biocide_times = as.integer(r2$PESTNO),
 		pesticide_cost = r2$PESTCOST / ha,
+		seed_rate = ifelse(r2$SEEDOWN == r2$SEEDBUY, r2$SEEDOWN, r2$SEEDOWN + r2$SEEDBUY) * 20.9 / ha,
+		seed_source = c(NA, "own", "purchased", "own;purchased")[1 + (r2$SEEDOWN > 0) + 2 * (r2$SEEDBUY > 0)],
+		labour = rowSums(r2[, labour]) / ha,
+		weeding_labour = (r2$WEEDFAM + r2$WEEHIRE) / ha,
+		fertilizer_labour = (r2$FERTFAM + r2$FERTHIRE) / ha,
+		land_prep_cost = (r2$PLOWHIRE * r2$PLOWRATE + r2$TRACTHIRE * r2$TRACRATE) / ha,
+		transplanting_cost = (r2$UPROOT + r2$CARRHIRE * r2$CARRATE + r2$TRANHIRE * r2$TRANRATE + r2$TRACOST) / ha,
+		weeding_cost = r2$WEEHIRE * r2$WEWAGE / ha,
 		irrigation_cost = (r2$PUMPRENT + r2$DIESEL) / ha,
-		yield = r2$PRODUCE * basket / ha,
-		crop_price = r2$PRICE / basket,
+		harvest_cost = (r2$HARHIRE * r2$HARWAGE + r2$HARAREA * r2$HARRATE + r2$HARAMT * r2$HARPRICE + r2$HARMACH * r2$MACHRATE) / ha,
+		equipment_cost = (r2$TRACTHIRE * r2$TRACRATE + r2$TRACOST + r2$SPRAYER + r2$HARMACH * r2$MACHRATE + r2$TRAHOUR * r2$TRARATE + r2$THRESVOL * r2$THRESRATE) / ha,
+		crop_price = ifelse(r2$PRICE == 0, NA, r2$PRICE / 20.9),
 		currency = "MMK"
 	)
-	ft <- cbind(ifelse(r2$UREA > 0, "urea", NA), ifelse(r2$TSP > 0, "TSP", NA), ifelse(r2$MOP > 0, "KCl", NA), ifelse(r2$GYPSUM > 0, "gypsum", NA))
-	d2$fertilizer_type <- apply(ft, 1, function(x) paste(x[!is.na(x)], collapse="; "))
+	ft <- data.frame(ifelse(r2$UREA > 0, "urea", NA), ifelse(r2$TSP > 0, "TSP", NA), ifelse(r2$MOP > 0, "KCl", NA), ifelse(r2$GYPSUM > 0, "gypsum", NA))
+	d2$fertilizer_type <- apply(ft, 1, \(x) paste(x[!is.na(x)], collapse=";"))
 	d2$fertilizer_type[d2$fertilizer_type == ""] <- "none"
-	d2$OM_used <- r2$FYM > 0
-	d2$OM_type <- ifelse(r2$FYM > 0, "farmyard manure", NA)
-	d2$crop_price[d2$crop_price == 0] <- NA
+	# fertilizer was applied, but no amount was given
+	i <- d2$fertilizer_type == "none" & r2$FERTNO > 0 & r2$FYM == 0
+	d2[i, c("N_fertilizer", "P_fertilizer", "K_fertilizer", "fertilizer_amount", "fertilizer_cost", "fertilizer_type")] <- NA
+	i <- d2$fertilizer_type %in% "none"
+	d2$fertilizer_times[i] <- 0L
+	d2$fertilizer_times[!i & d2$fertilizer_times == 0] <- NA
+	d2$fertilizer_used <- d2$fertilizer_type != "none"
+	d2$biocide_times[d2$biocide_times == 0 & d2$pesticide_used] <- NA
+	# used, but without a cost
+	d2$pesticide_cost[d2$pesticide_used & d2$pesticide_cost == 0] <- NA
+	d2$OM_cost[d2$OM_used & d2$OM_cost == 0] <- NA
+	d2$fertilizer_cost[d2$fertilizer_used %in% TRUE & d2$fertilizer_cost %in% 0] <- NA
+	d2$seed_rate[d2$seed_rate == 0 | d2$seed_rate > 400] <- NA
+	i <- d2$labour == 0 | d2$labour > 500
+	d2[i, c("labour", "weeding_labour", "fertilizer_labour")] <- NA
+	# ploughing days or tractor areas that are too large for the parcel
+	i <- r2$PLOWHIRE / ha > 100 | r2$TRACTHIRE / r2$SOWNAREA > 5
+	d2[i, c("land_prep_cost", "equipment_cost")] <- NA
+	d2$transplanting_cost[r2$UPROOT / ha > 10000] <- NA
 
-	# Parcel measurements take precedence. Cost-and-return rates describe
-	# the household's crop for that season and are shared across its parcels.
-	keys <- c("hhid", "village", "season_label_", "crop")
-	shared <- setdiff(intersect(names(d1), names(d2)), keys)
-	d2 <- unique(d2)
-	d <- merge(d1, d2, by=keys, all=TRUE, sort=FALSE, suffixes=c("", ".budget"))
-	for (nm in shared) {
-		budget <- paste0(nm, ".budget")
-		missing <- is.na(d[[nm]])
-		d[[nm]][missing] <- d[[budget]][missing]
-		d[[budget]] <- NULL
-	}
-	d$trial_id <- make.unique(paste(d$hhid, d[["season_label_"]], d$crop, d$field_id, sep="-"))
-	d$yield_part <- ifelse(d$crop %in% c("rice", "maize"), "grain", NA)
-	d$location <- lab(d$village, villages)
-	d$village <- NULL
-	d$adm1 <- "Ayeyarwady"
+	# type of each variety, as given most often
+	vt <- aggregate(d2["type_code"], d2["variety"], \(x) mean(x == 1))
+	vt$variety_type <- ifelse(vt$type_code >= 0.5, "improved", "traditional")
+	vt$type_code <- d2$type_code <- NULL
+	vt$variety_type[vt$variety == "Hybrid"] <- "hybrid"
+	d1 <- merge(d1, vt, by="variety", all.x=TRUE)
+
+	## link the costs to the parcel
+	names(d2)[names(d2) %in% c("variety", "acres", "production")] <- c("cost_variety", "cost_acres", "cost_production")
+	m <- merge(d1[d1$crop == "rice", c("rid", "hhid", "season", "variety", "acres", "production")], d2, by=c("hhid", "season"))
+	total <- aggregate(data.frame(total=m$acres), m[c("hhid", "season")], sum)
+	m <- merge(m, total, by=c("hhid", "season"))
+	same_area <- abs(m$acres - m$cost_acres) < 0.02
+	m$misfit <- 4 * !same_area + 2 * !(m$variety == m$cost_variety) %in% TRUE + !(abs(m$production - m$cost_production) < 2)
+	m <- m[order(m$hhid, m$season, m$misfit, abs(m$acres - m$cost_acres), m$rid), ]
+	best <- ave(m$misfit, paste(m$hhid, m$season), FUN=min)
+	whole <- best >= 4 & abs(m$total - m$cost_acres) < 0.02
+	m <- m[whole | !duplicated(m[c("hhid", "season")]), ]
+	m <- m[, setdiff(names(m), c("hhid", "season", "variety", "acres", "production", "cost_variety", "cost_acres", "cost_production", "total", "misfit"))]
+	d <- merge(d1, m, by="rid", all.x=TRUE)
+	# two households with costs but without a parcel
+	i <- !(paste(d2$hhid, d2$season) %in% paste(d1$hhid, d1$season)[d1$crop == "rice"])
+	x <- d2[i, ]
+	x$crop <- "rice"
+	x$yield_part <- "grain"
+	x$variety <- x$cost_variety
+	x$field_size <- x$cost_acres * acre
+	x$yield <- x$cost_production * 20.9 / x$field_size
+	x$cost_variety <- x$cost_acres <- x$cost_production <- NULL
+	x <- merge(x, vt, by="variety", all.x=TRUE)
+	d <- carobiner::bindr(d, x)
+	# also irrigated according to the costs
+	i <- which(d$irrigation_number > 0 & !(d$irrigated %in% TRUE))
+	d$irrigated[i] <- TRUE
+	d$irrigation_source[i] <- "unknown"
+	i <- which(d$variety == "Hybrid")
+	d$variety[i] <- NA
+
+	limit <- ifelse(d$crop == "rice", 100, 50)
+	d$yield[d$yield < limit | d$yield > 14000] <- NA
+	d$expected_yield[d$expected_yield < limit | d$expected_yield > 14000] <- NA
+	d$yield_isfresh <- TRUE
+
+	## households
+	jobs <- c("cultivation", "agricultural labour", "other agriculture", "business or trade", "cottage industry", "non-agricultural labour", "service", "housewife", "student", "inactive")
+	r3$Ownland[r3$Ownland == "."] <- NA
+	r3$inchh[r3$inchh == "."] <- NA
+	d3 <- data.frame(
+		hhid = r3$HHNO,
+		location = c("Natpay", "Htonewa", "Tazin Ye Kyaw", "Tuchaung")[r3$Village],
+		is_head = TRUE,
+		age = ifelse(r3$HAge < 15, NA, r3$HAge),
+		sex = c("male", "female")[match(r3$HSex, 1:2)],
+		# 0 is also used if there is no information on the head of the household
+		education_years = ifelse(r3$HAge < 15, NA, r3$HEdu),
+		occupation = jobs[match(r3$HGrFjob, 1:10)],
+		hh_size = as.integer(r3$HHSize),
+		farmland_owned = as.numeric(r3$Ownland),
+		cropland_used = r3$Clvt,
+		hh_income = as.numeric(r3$inchh)
+	)
+	d <- merge(d, d3, by="hhid", all.x=TRUE)
+	d$currency <- "MMK"
+
 	d$country <- "Myanmar"
-	d$latitude <- 16.7792
+	d$adm1 <- "Ayeyarwady"
 	d$longitude <- 94.7321
+	d$latitude <- 16.7792
 	d$geo_from_source <- FALSE
+	d$geo_source <- "LLM memory"
+	d$geo_uncertainty <- 130000
+	d$survey_year <- 1996L
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d <- unique(d)
 
-	# HHNO identifies households across the parcel and cost-and-return modules.
-	dHh <- unique(data.frame(
-		hhid = rHh$HHNO,
-		age = as.numeric(rHh$HAge),
-		hh_size = as.numeric(rHh$HHSize)
-	))
-	dHh <- dHh[!is.na(dHh$hhid), ]
-	repeated <- duplicated(dHh$hhid) | duplicated(dHh$hhid, fromLast=TRUE)
-	d <- merge(d, dHh[!repeated, ], by="hhid", all.x=TRUE, sort=FALSE)
+	drop <- c("rid", "crop_code", "variety_code", "acres", "production", "normal", "reason", "basket")
+	d <- d[, setdiff(names(d), drop)]
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

@@ -2,15 +2,14 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# insecticide_dose: neem seed oil dose level ("dose 1", "dose 2", "dose 3", "none"; concentration not reported)
-# plant_number: sampled plant index within plot (1-5)
-# leaf_number: number of leaves per sampled plant (nbre_de_feuilles)
-# leaf_position: leaf position sampled ("outer" or "inner")
-# insect_stage: life stage or observation type ("apterous", "alate", "larva", "pupa", "damage")
-# organism_role: ecological role ("pest", "predator", "pathogen")
+# insecticide_dose: dose level of the neem seed oil ("dose 1", "dose 2", "dose 3"; the concentrations are not given)
+# plant_number: number of the sampled plant within the plot
+# leaf_number: number of leaves of the sampled plant
+# leaf_position: position of the sampled leaves ("outer" or "inner")
+# pest_stage: life stage or form of the pest ("larva", "pupa", "apterous", "alate")
 
 ## NEW VALUES
-# pest_species: entomopathogen (pathogen counts stored with pest columns for linkage)
+# insect_species: spider; syrphid; entomopathogen
 
 carob_script <- function(path) {
 
@@ -21,22 +20,21 @@ Prelinimary testing of plant extracts as insecticides in organic cultivation
 "
 
 issues <- "
-	Neem seed oil doses (\"dose 1\"-\"dose 3\") have no concentrations or rates in the dataset or dictionary.
-	Confirm exact IITA trial pad; Nkolbisson station coords used (geo_from_source = FALSE).
-	Eight aphid columns only take integers 1-5 (never 0) and IncTurnAphids/InCabAph = 0 when their sum equals 4 — stored as pest_severity with severity_scale = \"1-5\"; confirm scale definition.
-	Outnbre_de_chenilles_processionnaires mapped to \"Spodoptera\" per dictionary (\"Number of spodopterans\"), though French name means processionary caterpillars.
-	Entomopathogen counts include large spikes (100–1100); left as recorded.
-	Two duplicate plant-number entries (SN 56 & 59; SN 1561 & 1571); 29 rows in kale control block 4 have NA for all counts.
+	The concentrations of neem seed oil doses 1, 2 and 3 are not in the dataset.
+	The scoring scales are not described. Aphid scores go from 1 to 5; 1 appears to mean no aphids.
+	The exact location is not given; the coordinates of the IITA station at Nkolbisson are used.
+	The unit of the entomopathogen counts is not clear; most are 0, but some are 100 to 1100.
+	There is no yield.
 "
 
 notes <- "
 	Missing: yield, yield_moisture, irrigated, planting_date, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer
-	Weekly plant-level pest, predator, and damage observations on cabbage and kale in Cameroon (22 Nov 2016–18 Feb 2017; 4 blocks × 4 treatments × 2 crops × 5 plants × 13 weeks = 2080 rows).
-	Each d row is one sampled plant on one date; long dd holds outer/inner leaf pest counts, aphid scores, damage scores, and predator counts.
-	engrais is \"fiente\" (poultry manure) on every row without a rate. Growth stage recorded for cabbage only.
-	Coordinates hard-coded to IITA-Cameroon Nkolbisson; CKAN coverage (3.84803, 11.50208) not used as source GPS.
-	Not processed: TotalHelula, TotPlutel, TotMchBlch, TotArrreign, TotSyrph, TotChenille, TotChP, TotEsc, TotEntomoP, IncTotTurnAphids, InTotCabAph, IncTotHelul, IncTotPlut: sums of outer/inner columns already in dd.
-	Not processed: IncTurnAphids, InCabAph, IncHelul, IncPlut: 0/1 presence flags derived from counts/scores in dd.
+	There is one record per plot; the weekly observations of 5 plants per plot are in the long table.
+	The 29 rows without any observation (kale, control, block 4, from week 4) are not in the long table.
+	SN 59 was plant 1 for a second time; changed to the missing plant 4.
+	SN 1571 and 1576 (both plant 1) are now dose 3 and 2, like the four plants after them; dose 1 had 6 plants.
+	Natural enemies (spiders, syrphids, entomopathogens) are in insect_species and insect_abundance.
+	Not processed: the totals (Tot, InTot, IncTot) and the 0/1 incidence columns, computed from the other columns.
 "
 
 	uri <- "doi:10.25502/9h0b-st48/d"
@@ -47,117 +45,101 @@ notes <- "
 		data_organization = "IITA",
 		publication = NA,
 		project = "Enhancing horticultural productivity, incomes and livelihoods through integrated management of aphid pests on vegetables in sub-Saharan Africa",
-		design = "RCBD; 4 blocks; 3 neem seed oil doses and untreated control on cabbage and kale; 5 plants per plot sampled weekly",
+		design = "4 blocks; 2 crops x 4 neem seed oil doses (including zero); 5 plants per plot sampled weekly",
 		data_type = "experiment",
-		treatment_vars = "insecticide_used;insecticide_dose",
+		treatment_vars = "crop;insecticide_product;insecticide_dose",
 		response_vars = "pest_incidence;pest_severity;insect_abundance",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "effect-of-neem-seed-oil-at-different-doses-on-insect-pests-of-cabbage.csv"]
-	r <- read.csv(f, check.names=FALSE, fileEncoding="latin1")
-	stopifnot(names(r)[4] == "culture", names(r)[8] == "bloc", ncol(r) == 56)
+	# the column names have accents, therefore columns 11 to 39 are used by position
+	r <- read.csv(f, fileEncoding="latin1")
 
-	crop <- trimws(r$culture)
-	crop[crop == "chou"] <- "cabbage"
+	crop <- c("chou" = "cabbage", "kale" = "kale")[trimws(r$culture)]
+	dose <- trimws(r$pesticides)
+	dose[!grepl("dose", dose)] <- "control"
+	dose[r$SN == 1571] <- "dose 3"
+	dose[r$SN == 1576] <- "dose 2"
+	plant <- r$no_de_plante
+	plant[r$SN == 59] <- 4
 
-	stage <- tolower(trimws(r$stade_dvlpt))
-	growth <- rep(NA_character_, length(stage))
-	growth[grepl("^v", stage)] <- "vegetative"
-	growth[grepl("^m", stage)] <- "mature"
-	growth[grepl("format", stage)] <- "head formation"
+	plot_id <- paste(crop, dose, r$bloc, sep = "_")
 
-	# Normalize accented "témoin" to "control"
-	pest <- tolower(trimws(r$pesticides))
-	pest[grepl("^t.*moin$", pest)] <- "control"
-
-	d <- data.frame(
-		record_id = seq_len(nrow(r)),
-		trial_id = "1",
-		plot_id = paste(crop, gsub(" ", "_", pest), r$bloc, sep="_"),
-		country = "Cameroon",
-		adm1 = "Centre",
-		location = "Nkolbisson",
-		latitude = 3.86318,
-		longitude = 11.46177,
-		geo_from_source = FALSE,
-		geo_uncertainty = 5000,
-		geo_source = "IITA-Cameroon Nkolbisson station",
-		date = as.character(as.Date(r[["date_d'obs"]], format="%d/%m/%Y")),
-		order = as.integer(r$semaine),
+	d <- unique(data.frame(
+		plot_id = plot_id,
 		crop = crop,
-		growth_stage = growth,
-		treatment = ifelse(pest == "control", "control", paste("neem seed oil", pest)),
-		insecticide_used = pest != "control",
-		# azadirachtin is the active ingredient of neem seed oil
-		insecticide_product = ifelse(pest != "control", "azadirachtin", "none"),
-		insecticide_dose = ifelse(pest == "control", "none", pest),
+		treatment = ifelse(dose == "control", "control", paste("neem seed oil", dose)),
+		insecticide_used = dose != "control",
+		insecticide_product = ifelse(dose == "control", "none", "margosa oil"),
+		insecticide_dose = ifelse(dose == "control", "none", dose),
 		block_id = as.character(r$bloc),
-		rep = as.integer(r$bloc),
-		plant_number = as.integer(r$no_de_plante),
-		leaf_number = as.integer(r$nbre_de_feuilles),
-		yield_part = "leaves",
-		OM_used = TRUE,
-		OM_type = "poultry manure",
-		on_farm = NA,
-		is_survey = FALSE,
-		stress = "pests"
+		rep = r$bloc
+	))
+	d$record_id <- 1:nrow(d)
+
+	d$trial_id <- "1"
+	d$country <- "Cameroon"
+	d$adm1 <- "Centre"
+	d$location <- "Nkolbisson"
+	d$latitude <- 3.86318
+	d$longitude <- 11.46177
+	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 5000
+	d$geo_source <- "IITA station at Nkolbisson"
+	d$yield_part <- "leaves"
+	d$OM_used <- TRUE
+	d$OM_type <- "poultry manure"
+	d$on_farm <- NA
+	d$is_survey <- FALSE
+	d$stress <- "pests"
+
+	stage <- substr(trimws(r$stade_dvlpt), 1, 1)
+	base <- data.frame(
+		record_id = d$record_id[match(plot_id, d$plot_id)],
+		date = as.character(as.Date(r[[2]], "%d/%m/%Y")),
+		growth_stage = c("v" = "vegetative", "m" = "mature", "f" = "head formation")[stage],
+		plant_number = as.integer(plant),
+		leaf_number = r$nbre_de_feuilles
 	)
 
-	make_pest <- function(i, species, position, stage, role, what, scale=NA_character_) {
-		v <- as.integer(r[[i]])
-		keep <- !is.na(v)
-		n <- sum(keep)
-		data.frame(
-			record_id = d$record_id[keep],
-			pest_species = if (role == "predator") rep(NA_character_, n) else rep(species, n),
-			insect_species = if (role == "predator") rep(species, n) else rep(NA_character_, n),
-			leaf_position = rep(position, n),
-			insect_stage = rep(stage, n),
-			organism_role = rep(role, n),
-			pest_incidence = if (what == "count") v[keep] else rep(NA_integer_, n),
-			pest_severity = if (what == "severity") as.character(v[keep]) else rep(NA_character_, n),
-			severity_scale = if (what == "severity") rep(scale, n) else rep(NA_character_, n),
-			insect_abundance = if (what == "predator") as.character(v[keep]) else rep(NA_character_, n)
-		)
+	# what is in columns 11 to 39 of the raw data
+	obs <- data.frame(
+		column = 11:39,
+		type = c(rep("score", 7), rep("count", 4), "enemy", "enemy", rep("count", 3), "enemy",
+			rep("score", 4), rep("count", 4), "enemy", "enemy", "count", "enemy"),
+		species = c("Hellula", "Plutella", "aphid", "turnip aphid", "turnip aphid", "cabbage aphid", "cabbage aphid",
+			"Plutella", "Plutella", "Hellula", "whitefly", "spider", "syrphid", "Spodoptera", "snail", "looper", "entomopathogen",
+			"turnip aphid", "turnip aphid", "cabbage aphid", "cabbage aphid",
+			"Plutella", "Plutella", "Hellula", "whitefly", "spider", "syrphid", "looper", "entomopathogen"),
+		leaf_position = c(NA, NA, NA, rep("outer", 14), rep("inner", 12)),
+		pest_stage = c(NA, NA, NA, "apterous", "alate", "apterous", "alate",
+			"larva", "pupa", "larva", NA, NA, "larva", "larva", NA, "larva", NA,
+			"apterous", "alate", "apterous", "alate",
+			"larva", "pupa", "larva", NA, NA, "larva", "larva", NA)
+	)
+
+	dd <- vector("list", nrow(obs))
+	for (i in 1:nrow(obs)) {
+		x <- data.frame(base, leaf_position = obs$leaf_position[i], pest_stage = obs$pest_stage[i])
+		value <- r[[obs$column[i]]]
+		if (obs$type[i] == "score") {
+			x$pest_species <- obs$species[i]
+			x$pest_severity <- as.character(value)
+			x$severity_scale <- "1-5"
+		} else if (obs$type[i] == "count") {
+			x$pest_species <- obs$species[i]
+			x$pest_incidence <- value
+		} else {
+			x$insect_species <- obs$species[i]
+			x$insect_abundance <- as.character(value)
+		}
+		dd[[i]] <- x[!is.na(value), ]
 	}
-
-	# Columns 11-13 are plant-level damage scores; 14-17 & 28-31 are 1-5 aphid abundance scores;
-	# remaining columns 18-27 & 32-39 are individual counts on outer/inner leaves.
-	dd <- rbind(
-		make_pest(11, "Hellula", NA_character_, "damage", "pest", "severity", "1-5"),
-		make_pest(12, "Plutella", NA_character_, "damage", "pest", "severity", "1-5"),
-		make_pest(13, "aphid", NA_character_, "damage", "pest", "severity", "1-5"),
-		make_pest(14, "turnip aphid", "outer", "apterous", "pest", "severity", "1-5"),
-		make_pest(15, "turnip aphid", "outer", "alate", "pest", "severity", "1-5"),
-		make_pest(16, "cabbage aphid", "outer", "apterous", "pest", "severity", "1-5"),
-		make_pest(17, "cabbage aphid", "outer", "alate", "pest", "severity", "1-5"),
-		make_pest(18, "Plutella", "outer", "larva", "pest", "count"),
-		make_pest(19, "Plutella", "outer", "pupa", "pest", "count"),
-		make_pest(20, "Hellula", "outer", "larva", "pest", "count"),
-		make_pest(21, "whitefly", "outer", NA_character_, "pest", "count"),
-		make_pest(22, "spider", "outer", NA_character_, "predator", "predator"),
-		make_pest(23, "syrphid", "outer", "larva", "predator", "predator"),
-		make_pest(24, "Spodoptera", "outer", "larva", "pest", "count"),
-		make_pest(25, "snail", "outer", NA_character_, "pest", "count"),
-		make_pest(26, "looper", "outer", "larva", "pest", "count"),
-		make_pest(27, "entomopathogen", "outer", NA_character_, "pathogen", "count"),
-		make_pest(28, "turnip aphid", "inner", "apterous", "pest", "severity", "1-5"),
-		make_pest(29, "turnip aphid", "inner", "alate", "pest", "severity", "1-5"),
-		make_pest(30, "cabbage aphid", "inner", "apterous", "pest", "severity", "1-5"),
-		make_pest(31, "cabbage aphid", "inner", "alate", "pest", "severity", "1-5"),
-		make_pest(32, "Plutella", "inner", "larva", "pest", "count"),
-		make_pest(33, "Plutella", "inner", "pupa", "pest", "count"),
-		make_pest(34, "Hellula", "inner", "larva", "pest", "count"),
-		make_pest(35, "whitefly", "inner", NA_character_, "pest", "count"),
-		make_pest(36, "spider", "inner", NA_character_, "predator", "predator"),
-		make_pest(37, "syrphid", "inner", "larva", "predator", "predator"),
-		make_pest(38, "looper", "inner", "larva", "pest", "count"),
-		make_pest(39, "entomopathogen", "inner", NA_character_, "pathogen", "count")
-	)
+	dd <- do.call(carobiner::bindr, dd)
 
 	carobiner::write_files(path, meta, d, long=dd, issues = issues, notes = notes)
 }

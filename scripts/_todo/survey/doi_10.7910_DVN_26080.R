@@ -24,6 +24,7 @@ The objective of the study is to monitor the changes in rice farming in the majo
 	C4 may be C4-63 or PSB Rc4; it is as reported.
 	The S in 16-20-0 (about 13%) is not included because the product may not have been ammonium phosphate sulfate.
 	Active ingredients of pesticide brands were not checked with product labels.
+	Snailkill is taken as metaldehyde, as in the data of doi:10.7910/DVN/26228 (IRRI); not confirmed with a product label.
 	Rice yield is of rough rice as harvested; the moisture content was not reported.
 "
 	notes <- "
@@ -289,7 +290,8 @@ The objective of the study is to monitor the changes in rice farming in the majo
 		data.frame(brand="basagran", class="herbicide", ai="bentazon"),
 		data.frame(brand="ronstar", class="herbicide", ai="oxadiazon"),
 		data.frame(brand="riceguard", class="herbicide", ai="anilofos;ethoxysulfuron"),
-		data.frame(brand=c("bayluscide", "snailkill"), class="molluscicide", ai="niclosamide"),
+		data.frame(brand="bayluscide", class="molluscicide", ai="niclosamide"),
+		data.frame(brand="snailkill", class="molluscicide", ai="metaldehyde"),
 		data.frame(brand="racumin", class="rodenticide", ai="coumatetralyl"),
 		data.frame(brand="mrg", class="foliar", ai="foliar")
 	)

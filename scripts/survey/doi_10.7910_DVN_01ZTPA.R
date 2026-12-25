@@ -21,6 +21,7 @@ The objective of the study is to monitor the changes in rice farming in the majo
 
 	issues <- "
 	Active ingredients and classes of Philippine pesticide brands were not checked with product labels.
+	Snailkill, Porsnail and Bayonet are taken as metaldehyde, as in the data of doi:10.7910/DVN/26228 (IRRI); not confirmed with a product label.
 	Rc number of varieties given only as a number was interpreted (<= 102 is PSB Rc, others NSIC Rc); 42 may be IR42.
 	25-0-0 was taken to be ammonium chloride; this is an interpretation.
 	Organic fertilizer up to 3000 kg on a 1.9 ha parcel; its nutrients are not included.
@@ -355,9 +356,9 @@ The objective of the study is to monitor the changes in rice farming in the majo
 		data.frame(brand="folidol", class="insecticide", ai="methyl parathion"),
 		# insecticide brands without a confident active-ingredient match
 		data.frame(brand=c("arriba", "rocket", "kriss", "trojan", "soil 21", "assasin 580"), class="insecticide", ai="unknown"),
-		# niclosamide snail baits (golden apple snail control)
-		data.frame(brand=c("bayluscide", "surekill", "snailkill", "porsnail", "nicloscide", "niclosicide", "bayonet"), 
-				class="molluscicide", ai="niclosamide"),
+		# golden apple snail control
+		data.frame(brand=c("bayluscide", "surekill", "nicloscide", "niclosicide"), class="molluscicide", ai="niclosamide"),
+		data.frame(brand=c("snailkill", "porsnail", "bayonet"), class="molluscicide", ai="metaldehyde"),
 		data.frame(brand="metabait", class="molluscicide", ai="metaldehyde"),
 		data.frame(brand=c("funguran", "kocide", "kocide wp"), class="fungicide", ai="copper hydroxide"),
 		data.frame(brand="nativo wp", class="fungicide", ai="tebuconazole;trifloxystrobin"),

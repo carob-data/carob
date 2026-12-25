@@ -2,7 +2,10 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# none
+# hh_farm_workers: number of household members who work in the fields
+
+## NEW VALUES
+# land_prep_method: mounds
 
 carob_script <- function(path) {
 
@@ -13,22 +16,22 @@ Données issues du suivi de 55 exploitations dans quatre villages pour cerner le
 "
 
 issues <- "
-	Eight January harvest dates and one May ploughing date had 1-year typos (1997/1996); corrected to 1998/1997.
-	Nutrient grades of CMDT cotton and cereal compound fertilizers are unstated; N/P/K left NA when compound NPK used.
-	55 harvest and 51 emergence plant density values recorded as 0 on yielding plots treated as missing (NA).
-	16 intercropped plots split into two rows sharing plot_id; second crop has NA yield.
-	25 plots have no reported yield and 12 lack Surface; kept as NA (one completely empty row BE22 dropped).
-	Village coordinates are approximate (GeoNames); verify against local maps.
+	The composition of the fertilizers is not in the data. The formula of the cotton fertilizer in Mali before 1998 (14-22-12 + 6S + 1B) and the current formula of the cereal fertilizer (15-15-15) were assumed.
+	Plant densities of 0 at emergence (51) and harvest (55) are NA, as there was a crop.
+	The coordinates of the villages are approximate.
 "
 
 notes <- "
-	545 cultivated plots across 55 farms in four Sikasso villages, Mali (1997-98 season).
-	Farm structure (farmland, hh_size, hh_elders) merged from ML_97_Struc.xlsx on hhid.
-	fertilizer_amount computed from plot-level urea and compound NPK quantities divided by Surface; FM columns omitted.
-	Repeated weed severity ratings (0-10, 8 times) and emergence/harvest plant densities stored in long.
-	Previous crops 1992-1996 mapped to previous_crop (1996) and crop_rotation; jachère mapped to none.
-	Not processed: ML_97_Struc.xlsx: farm equipment counts, cattle/donkey counts, active workers, children <14, farm-level mean yields, total farm manure.
-	Not processed: ML_97_parcelles.xlsx: herbicide and insecticide product volume (litres, no a.i. concentration), manure transport units, thinning/resowing dates, CMDT typology.
+	545 plots of 55 farms in four villages near Sikasso, Mali, in the 1997-98 season. The data on the farms (ML_97_Struc.xlsx) are linked by hhid.
+	Seventeen plots have two crops, with one record per crop and the same plot_id. The harvest is only known for the main crop; the second crop has no yield. One plot without any data (BE22) was removed.
+	Harvests of 0 (five plots of maize, cowpea, groundnut and bambara groundnut) have yield NA. 26 other plots have no harvest reported, and 12 have no area.
+	Dates in the wrong year were corrected: harvests in January 1997 (8; they were in 1998), ploughing and mounding on 1996-05-01 (1997), and manure on 1998-05-24 (1997). Emergence dates before sowing are NA.
+	Yields and rates of manure (OM_amount) are as in the data, and the same as the amount divided by the area. The rates of mineral fertilizer were computed from the amounts per plot and the area.
+	The scores for weediness (0 to 10, eight times) and the plant density at emergence and harvest are in long, linked by record_id.
+	previous_crop is the crop of 1996, and crop_rotation has the crops of 1992 to 1997; a fallow is \"none\".
+	soil_type is the local name of the soil.
+	NOT PROCESSED: dates of resowing and thinning; number of times that weeding was combined with earthing up; amounts of herbicide and insecticide (liters of an unknown product).
+	NOT PROCESSED: numbers of children, ploughs, cultivators, carts, seeders and donkeys; CMDT type of the farm; total areas and mean yields of the farm, which follow from the plots.
 "
 
 	uri <- "doi:10.18167/DVN1/PKCW2S"
@@ -44,9 +47,9 @@ notes <- "
 		treatment_vars = "none",
 		response_vars = "yield",
 		carob_contributor = NA,
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5.6",
 		carob_date = "202?-??-??",
-		carob_completion = 75
+		carob_completion = 80
 	)
 
 	f1 <- ff[basename(ff) == "ML_97_parcelles.xlsx"]
@@ -71,10 +74,10 @@ notes <- "
 		piment = "chili pepper", aubergine = "eggplant", gombo = "okra"
 	)
 	part_map <- c(
-		cotton = "seed", rice = "grain", sorghum = "grain", maize = "grain",
+		cotton = "bolls", rice = "grain", sorghum = "grain", maize = "grain",
 		cowpea = "seed", millet = "grain", "bambara groundnut" = "seed",
 		groundnut = "seed", sweetpotato = "roots", yam = "tubers",
-		sesame = "seed", watermelon = "fruit", fonio = "seed", "common bean" = "seed"
+		sesame = "seed", watermelon = "fruit", fonio = "grain", "common bean" = "seed"
 	)
 	map_crop_str <- function(x) {
 		vapply(as.character(x), function(s) {
@@ -101,17 +104,21 @@ notes <- "
 	lab_chr <- as.character(lab_dt)
 	lab_chr[!is.na(lab_dt) & lab_dt < as.Date("1997-01-01")] <- sub("^1996-", "1997-", lab_chr[!is.na(lab_dt) & lab_dt < as.Date("1997-01-01")])
 
+	om_chr <- as.character(as.Date(r1k$Date.fumier, tz="UTC"))
+	om_chr[which(om_chr == "1998-05-24")] <- "1997-05-24"
+	em1[which(em1 < sow1)] <- NA
+
 	# Land preparation method and traction
 	tl <- tolower(trimws(as.character(r1k$Type.labour)))
 	tb <- tolower(trimws(as.character(r1k$Type.billonage)))
 	lp_method <- ifelse(tl == "aucun", "none",
-		ifelse(tl == "buttes", "raised beds",
+		ifelse(tl == "buttes", "mounds",
 		ifelse(tl == "attelé", "ploughing",
 		ifelse(tl == "manuel", "hoeing", NA_character_))))
 	lp_method[!is.na(tb) & tb %in% c("attelé", "manuel")] <- ifelse(
 		is.na(lp_method[!is.na(tb) & tb %in% c("attelé", "manuel")]) | lp_method[!is.na(tb) & tb %in% c("attelé", "manuel")] == "none",
 		"ridge tillage",
-		paste(lp_method[!is.na(tb) & tb %in% c("attelé", "manuel")], "ridge tillage", sep="; ")
+		paste(lp_method[!is.na(tb) & tb %in% c("attelé", "manuel")], "ridge tillage", sep=";")
 	)
 	lp_traction <- ifelse(tl == "aucun", "none",
 		ifelse(tl == "attelé", "animal",
@@ -131,22 +138,30 @@ notes <- "
 	has_ur <- !is.na(qur) & qur > 0
 	has_npk <- has_cc | has_cer
 	fert_used <- has_npk | has_ur
-	fert_tot_plot <- ifelse(is.na(qcc), 0, qcc) + ifelse(is.na(qcer), 0, qcer) + ifelse(is.na(qur), 0, qur)
-	fert_amt <- ifelse(fert_tot_plot == 0, 0, ifelse(!is.na(surf) & surf > 0, fert_tot_plot / surf, NA_real_))
 	fert_type <- ifelse(!fert_used, "none",
-		ifelse(has_npk & has_ur, "NPK; urea",
+		ifelse(has_npk & has_ur, "NPK;urea",
 		ifelse(has_npk, "NPK", "urea")))
-	# Elemental N, P, K known only when no ungraded compound NPK was applied (urea = 46% N)
-	N_fert <- ifelse(!fert_used, 0, ifelse(!has_npk & has_ur & !is.na(surf) & surf > 0, qur * 0.46 / surf, NA_real_))
-	P_fert <- ifelse(!has_npk, 0, NA_real_)
-	K_fert <- ifelse(!has_npk, 0, NA_real_)
+	# Cotton fertilizer: 14-22-12 + 6S + 1B, see M. Fok (1998), "Enquête sur les pratiques paysannes, cotonnier rouge ...",
+	# https://agritrop.cirad.fr/315329/ (a new formula, 22-13-12, was introduced in 1998)
+	# Cereal fertilizer: 15-15-15, see Coulibaly et al. (2017), Agronomie Africaine Sp. 29(1):109-117
+	qcc[!has_cc] <- 0
+	qcer[!has_cer] <- 0
+	qur[!has_ur] <- 0
+	N_fert <- (0.14 * qcc + 0.15 * qcer + 0.46 * qur) / surf
+	P_fert <- (0.22 * qcc + 0.15 * qcer) / 2.29 / surf
+	K_fert <- (0.12 * qcc + 0.15 * qcer) / 1.2051 / surf
+	S_fert <- 0.06 * qcc / surf
+	B_fert <- 0.01 * qcc / surf
+	fert_amt <- (qcc + qcer + qur) / surf
+	# no fertilizer: 0, also if the area is not known
+	N_fert[!fert_used] <- P_fert[!fert_used] <- K_fert[!fert_used] <- S_fert[!fert_used] <- B_fert[!fert_used] <- fert_amt[!fert_used] <- 0
 
-	# Join multi-date operation columns with "; "
+	# Join multi-date operation columns with ";"
 	join_dates <- function(df, cols) {
 		m <- lapply(cols, function(col) as.character(as.Date(df[[col]], tz="UTC")))
 		apply(do.call(cbind, m), 1, function(row) {
 			u <- unique(stats::na.omit(row))
-			if (length(u)) paste(sort(u), collapse="; ") else NA_character_
+			if (length(u)) paste(sort(u), collapse=";") else NA_character_
 		})
 	}
 	fert_dates <- join_dates(r1k, c("Date.ép.CC", "Date.épandage.49", "Date.ép.Uré"))
@@ -157,7 +172,7 @@ notes <- "
 	wm_cols <- c("Mode.sar.1", "Mode.sar.2", "Mode.sar.3", "Mode.sar.4")
 	weed_method <- apply(do.call(cbind, lapply(wm_cols, function(col) unname(wm_map[tolower(trimws(as.character(r1k[[col]])))]))), 1, function(row) {
 		u <- unique(stats::na.omit(row))
-		if (length(u)) paste(u, collapse="; ") else NA_character_
+		if (length(u)) paste(sort(u), collapse=";") else NA_character_
 	})
 
 	# Previous crop (1996) and crop rotation (1992 to 1997)
@@ -198,13 +213,14 @@ notes <- "
 		yield_part = unname(part_map[crop1]),
 		field_size = surf,
 		soil_type = trimws(as.character(r1k$type.sol)),
-		previous_crop = p96,
+		previous_crop = gsub("_", ";", p96),
 		crop_rotation = rot,
 		land_prep_date = lab_chr,
 		land_prep_method = lp_method,
 		land_prep_traction = lp_traction,
 		planting_date = as.character(sow1),
 		planting_method = pm1,
+		planting_implement = ifelse(pm1 == "mechanized", "animal", NA),
 		emergence_date = as.character(em1),
 		harvest_date = har1_chr,
 		fertilizer_used = fert_used,
@@ -214,8 +230,11 @@ notes <- "
 		N_fertilizer = N_fert,
 		P_fertilizer = P_fert,
 		K_fertilizer = K_fert,
+		S_fertilizer = S_fert,
+		B_fertilizer = B_fert,
 		OM_used = ifelse(is.na(om), NA, om > 0),
 		OM_amount = om,
+		OM_date = om_chr,
 		OM_type = ifelse(is.na(om), NA_character_, ifelse(om > 0, "farmyard manure", "none")),
 		herbicide_used = ifelse(is.na(herb), NA, herb == 1L),
 		herbicide_dates = as.character(as.Date(r1k$Date.herbicidage, tz="UTC")),
@@ -233,6 +252,9 @@ notes <- "
 		geo_from_source = FALSE
 	)
 
+	d1a$yield[d1a$yield == 0] <- NA
+	d1a$yield_isfresh <- ifelse(d1a$crop %in% c("sweetpotato", "yam", "watermelon"), TRUE, NA)
+
 	# Split intercrop component 2 rows (sharing plot_id, swapping crop/intercrops, NA yield)
 	d1b <- d1a[has_c2, ]
 	d1b$trial_id <- paste0(d1b$plot_id, "_2")
@@ -243,7 +265,9 @@ notes <- "
 	d1b$planting_date <- as.character(as.Date(r1k$Date.semis.2[has_c2], tz="UTC"))
 	d1b$planting_method <- pm2[has_c2]
 	d1b$emergence_date <- as.character(as.Date(r1k$Date.levée.2[has_c2], tz="UTC"))
+	d1b$planting_implement <- NA
 	d1b$harvest_date <- NA_character_
+	d1b$yield_isfresh <- ifelse(d1b$crop %in% c("sweetpotato", "watermelon"), TRUE, NA)
 
 	d1 <- rbind(d1a, d1b)
 	d1$record_id <- seq_len(nrow(d1))
@@ -253,7 +277,10 @@ notes <- "
 		hhid = trimws(as.character(r2$Exploitation)),
 		farmland = as.numeric(r2$Surface.total),
 		hh_size = as.numeric(r2$Population),
-		hh_elders = as.numeric(r2$Nombres.ascendants)
+		hh_farm_workers = as.numeric(r2$Nombres.actifs),
+		hh_elders = as.numeric(r2$Nombres.ascendants),
+		animal = "cattle",
+		heads = as.numeric(r2$Nombre.boeufs.trait) + as.numeric(r2$Nombre.bovins)
 	)
 
 	# dlong: repeated weed severity ratings (0-10 across 8 periods) and emergence/harvest plant density (linked via record_id of main crop rows 1..nrow(d1a))

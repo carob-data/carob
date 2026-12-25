@@ -32,6 +32,7 @@ This study in general aims to look at the impacts of drought on rice production,
 	Variety code 29 is not in the coding manual.
 	Production is higher than the sum of the uses for 45 records (up to 7030 kg, HH 72).
 	Active ingredients of pesticide brands were not checked with product labels.
+	Snailkill is taken as metaldehyde, as in the data of doi:10.7910/DVN/26228 (IRRI); not confirmed with a product label.
 "
 
 	notes <- "
@@ -255,8 +256,8 @@ This study in general aims to look at the impacts of drought on rice production,
 		data.frame(class="insecticide", product="carbofuran", brand="furadan"),
 		data.frame(class="insecticide", product="methomyl", brand=c("lannate", "lanate")),
 		data.frame(class="insecticide", product="fenobucarb", brand="hopcim"),
-		data.frame(class="molluscicide", product="niclosamide", brand=c("surekill", "snailkill")),
-		data.frame(class="molluscicide", product="metaldehyde", brand="metabyte"),
+		data.frame(class="molluscicide", product="niclosamide", brand="surekill"),
+		data.frame(class="molluscicide", product="metaldehyde", brand=c("metabyte", "snailkill")),
 		data.frame(class="herbicide", product="butachlor", brand=c("machete", "machete granule")),
 		data.frame(class="herbicide", product="bispyribac-sodium", brand=c("nominee", "nomini")),
 		data.frame(class="herbicide", product="2,4-D", brand=c("24d", "2-4-d")),

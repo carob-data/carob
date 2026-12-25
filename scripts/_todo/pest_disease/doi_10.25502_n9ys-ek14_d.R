@@ -2,10 +2,9 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# formulation: biopesticide carrier formulation ("water" or "oil")
-# isolate: entomopathogenic fungal isolate code (MIITAC6.2.2, BIITAC6.2.2, BIITAC10.3.3)
-# concentration: fungal spore concentration text as recorded in the source file
-# week: weeks after treatment (0 = initial pre-treatment count, 1-4 = weeks after treatment)
+# formulation: carrier of the biopesticide ("water" or "oil")
+# isolate: code of the isolate of the entomopathogenic fungus
+# week: weeks after treatment (0 is the count before treatment)
 
 carob_script <- function(path) {
 
@@ -16,19 +15,21 @@ The project aims to develop environmentally friendly management strategies to en
 "
 
 issues <- "
-	No trial locality or site name is reported; provisional country-level coverage coordinates need human georeferencing.
-	Confirm the crop (\"plantain\" vs \"banana\"; the abstract refers to \"banana-plantain production\") and verify that counted aphids are Pentalonia nigronervosa (banana aphid).
-	Spore concentration exponent was corrupted in the source CSV (\"3.2x 10?\"); related lab bioassays by the same group (Enoh et al. 2024, PLOS ONE) used 3.2 x 10^6 conidia/ml. In the source CSV this string was also filled down on Control and INSECTICIDE rows (set to NA here for those treatments).
-	Active ingredient and rate of the chemical INSECTICIDE treatment are not named.
+	Many counts of week 4 of the rainy season of 2023 (doi:10.25502/yv51-k695/d) are also the initial counts here.
+	The dataset page gives 2023 as the period of the data, but the year in the file is 2024.
+	The location of the field in Cameroon is not in the dataset; the coordinates are those of the country.
+	The crop is not in the data; it is assumed to be plantain (the description has \"banana-plantain\").
+	The concentration of the spores lost its exponent in the file (\"3.2x 10?\"), therefore it is not included.
+	The product and rate of the chemical insecticide are not given.
 "
 
 notes <- "
 	Missing: yield, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
-	Field efficacy trial in Cameroon (2024, dry and wet seasons) evaluating 3 entomopathogenic fungal isolates (Metarhizium anisopliae MIITAC6.2.2; Beauveria bassiana BIITAC6.2.2, BIITAC10.3.3) in water or oil formulations against an untreated control and an unnamed chemical insecticide (20 replications each; 320 plots/plants).
-	Repeated weekly aphid counts per plant (initial count through week 4) are stored in the long table linked by record_id and order/week.
-	Year (2024) is the evaluation year (stored as date in the long table), not planting_date.
-	Not processed: field-assessment-2024.csv: ID (row number).
-	Not processed: data_dictionary.csv: metadata/codebook only.
+	There is one record per plant; the weekly counts of aphids are in the long table.
+	The date is the year of the experiment; the planting date is not known.
+	MIITAC6.2.2 is Metarhizium anisopliae; BIITAC6.2.2 and BIITAC10.3.3 are Beauveria bassiana (doi:10.1371/journal.pone.0310746).
+	doi:10.25502/yv51-k695/d has the same treatments in 2023.
+	Not processed: Concentration.
 "
 
 	uri <- "doi:10.25502/n9ys-ek14/d"
@@ -39,72 +40,60 @@ notes <- "
 		data_organization = "IITA",
 		publication = NA,
 		project = "Plant Health Initiative",
-		design = "3 fungal isolates x 2 formulations (water, oil) plus untreated control and chemical insecticide; 20 replications; dry and wet seasons",
+		design = "3 fungal isolates in 2 formulations (water, oil), an untreated control and a chemical insecticide; 20 repetitions in the dry and the rainy season",
 		data_type = "experiment",
-		treatment_vars = "treatment;insecticide_used;insecticide_product",
+		treatment_vars = "insecticide_product;isolate;formulation",
 		response_vars = "pest_incidence",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "field-assessment-2024.csv"]
-	r <- read.csv(f, check.names = FALSE, na.strings = "")
+	r <- read.csv(f)
 
-	form_raw <- trimws(r$Formulation)
-	form <- ifelse(form_raw == "Water formulations", "water",
-		ifelse(form_raw == "Oil formulation", "oil", form_raw))
-	iso_raw <- trimws(r$isolate)
-	is_fungal <- !(iso_raw %in% c("Control", "INSECTICIDE"))
+	isolate <- trimws(r$isolate)
+	form <- tolower(substr(trimws(r$Formulation), 1, 3))
+	form <- c("wat" = "water", "oil" = "oil")[form]
+	fungus <- grepl("IITAC", isolate)
+	season <- c("Dry" = "dry", "Raining" = "wet")[trimws(r$season)]
 
-	prod <- ifelse(iso_raw == "Control", "none",
-		ifelse(iso_raw == "INSECTICIDE", "unknown",
-		ifelse(iso_raw == "MIITAC6.2.2", "metarhizium anisopliae", "beauveria bassiana")))
-
-	seas <- trimws(r$season)
-	season <- ifelse(seas == "Dry", "dry", ifelse(seas == "Raining", "wet", tolower(seas)))
-	treatment <- ifelse(is.na(form), iso_raw, paste(iso_raw, form, sep = " | "))
+	products <- c("Control" = "none", "INSECTICIDE" = "unknown", "MIITAC6.2.2" = "metarhizium anisopliae",
+		"BIITAC6.2.2" = "beauveria bassiana", "BIITAC10.3.3" = "beauveria bassiana")
 
 	d <- data.frame(
-		record_id = seq_len(nrow(r)),
+		record_id = 1:nrow(r),
 		country = "Cameroon",
-		# No site name reported; provisional Cameroon coverage point pending human georeferencing
 		latitude = 4.61255,
 		longitude = 13.15358,
 		geo_from_source = FALSE,
 		geo_uncertainty = 200000,
-		geo_source = "dataset coverage metadata (country-level)",
+		geo_source = "dataset coverage metadata (country)",
 		date = as.character(r$Year),
 		season = season,
 		trial_id = paste(r$Year, season, sep = "_"),
-		rep = as.integer(r$Repetition),
+		rep = r$Repetition,
 		crop = "plantain",
 		yield_part = "fruit",
-		treatment = treatment,
-		insecticide_used = iso_raw != "Control",
-		insecticide_product = prod,
-		isolate = ifelse(is_fungal, iso_raw, NA_character_),
-		formulation = form,
-		# Source filled "3.2x 10?" down onto Control and INSECTICIDE rows; keep only for fungal treatments
-		concentration = ifelse(is_fungal, trimws(r$Concentration), NA_character_),
+		treatment = ifelse(fungus, paste(isolate, "in", form), tolower(isolate)),
+		insecticide_used = isolate != "Control",
+		insecticide_product = products[isolate],
+		isolate = ifelse(fungus, isolate, "none"),
+		formulation = ifelse(fungus, form, "none"),
 		stress = "pests",
 		on_farm = NA,
 		is_survey = FALSE
 	)
 
-	cols <- c("Initial_count", "week1", "week2", "week3", "week4")
-	pieces <- lapply(seq_along(cols), function(i) {
-		data.frame(
-			record_id = d$record_id,
-			date = as.character(r$Year),
-			order = as.integer(i),
-			week = as.integer(i - 1L),
-			pest_species = "Pentalonia nigronervosa",
-			pest_incidence = as.integer(r[[cols[i]]])
-		)
-	})
-	dd <- do.call(rbind, pieces)
+	counts <- r[c("Initial_count", "week1", "week2", "week3", "week4")]
+	dd <- data.frame(
+		record_id = rep(d$record_id, 5),
+		date = rep(d$date, 5),
+		week = rep(0:4, each = nrow(d)),
+		pest_species = "Pentalonia nigronervosa",
+		pest_incidence = unlist(counts, use.names = FALSE)
+	)
 
 	carobiner::write_files(path, meta, d, long = dd, issues = issues, notes = notes)
 }

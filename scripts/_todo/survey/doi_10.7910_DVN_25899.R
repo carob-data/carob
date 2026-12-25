@@ -2,11 +2,14 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# crop_label: original crop entry before parsing (checked crop, variety)
-# fertilizer_times: number of fertilizer applications (checked N_splits, herbicide_times)
-# production_status: farmer yield assessment ("on or above average yield" or "below average yield") (checked expected_yield)
-# season values "late", "early", "middle": Chinese triple-rice cropping seasons not yet in values_season.csv
-# fertilizer_type values "N", "P", "K": unspecified single-nutrient product classes not in values_fertilizer_type.csv
+# parcel_area: total area of the parcel (ha); field_size is the area planted with the crop, which can be a part of the parcel
+# production_status: production compared with a normal year, according to the farmer
+# yield_loss: loss of production reported by the farmer (kg/ha)
+# land_prep_labour, planting_labour, irrigation_labour, biocide_labour, harvest_labour: labour by operation, family and hired (person-days/ha)
+
+## NEW VALUES
+# season: early, middle, late (cropping seasons in the source)
+# fertilizer_type: nitrogen, phosphate, potash (type known, product not known)
 
 carob_script <- function(path) {
 
@@ -17,27 +20,36 @@ To examine and analyze the growth of rice production, economic inefficiency, as 
 "
 
 issues <- "
-	Area unit (mu = 1/15 ha) is inferred from rice yields (~6-7 t/ha) and the 1994-95 round, not stated in CodingManual2005.doc.
-	Fertilizer N/P/K columns report product weights of unspecified type (not elemental nutrients); summarized in fertilizer_type with total product in fertilizer_amount.
-	Very high yields (vegetables up to 180 t/ha, rice 81 t/ha, groundnut 12.8 t/ha) and fertilizer_amount (up to 9000 kg/ha) occur on tiny parcels; kept as reported.
-	Planting and harvest times mix month numbers, Chinese text (\"11初\"), and Excel serials; harvest_date set to season year only.
-	Four LANDU parcels (HH 3_186) list two crops (\"9、5\") and two productions (\"850、500\") without area split; crop and yield left NA.
-	LANDU soil type code 3 is undocumented in CodingManual2005.doc and left NA; GEOG column is empty.
+	Changjiang and Fuyang (Fangquan) coordinates are from the county, not the village; the source of the coordinates of Fuxia is not known.
+	Fertilizer is only given as nitrogen, phosphate and potash (kg); it is taken as weight of product, so N, P and K are NA.
+	The unit of area is not in the coding manual. It is mu (1/15 ha): rice yields are then 5 to 7 t/ha, as expected.
+	Seed has no unit in the coding manual; kg was used (7 to 15 kg/mu for direct seeded and 1 kg/mu for hybrid rice).
+	The time of planting seems to be sowing for some households, and transplanting for others.
+	Many gardens in Xieleqiao and Fuxia have the same vegetable harvest in all seasons; it may be the harvest of the year.
+	Yields of vegetables on gardens of less than 0.1 mu are up to 100 t/ha; areas and harvests are rounded.
+	Variety 'Huayu 1' (30 parcels) is taken as japonica rice; its season, yield, seed and price are those of Xiushui rice.
+	Vegetables have yields of only 600 to 900 kg/ha on some dry parcels in Xieleqiao and Fuxia; perhaps another crop.
+	Soil type 3 (all parcels in Changjiang) is not in the coding manual.
 "
 
 notes <- "
-	IRRI rural socio-economic survey in 4 villages of Zhejiang, Hunan, and Jiangxi, China (2004-05 round; 708 households); Li (2000) PhD dissertation framework.
-	Reads CHINA05.xls sheets (BASIC, LANDU, AGPRAC1-3, LABOR1-6, PRODL04/E05/M05); codes from CodingManual2005.doc.
-	Merges LANDU parcels (parcel x season) with household x season management/labour/production (AGPRAC/LABOR/PROD) by household, season, and crop (full outer join keeping 32 household-only rows without a LANDU parcel).
-	Parcel field_size and yield are kept where present (falling back to household values when parcel yield is NA or parcel record is absent); household-level per-ha rates, costs, labour, and prices attach to matching crop parcels.
-	Three cropping seasons: late (2004), early (2005), middle (2005); area unit inferred as mu (1/15 ha) from yields and 1994-95 round; costs in CNY/ha.
-	Non-numeric text entries inspected and handled explicitly: \"复合\" -> NPK fertilizer_type, \"2沙\"/\"粘土\" -> sandy/clay soil, \"1；2\"/\"2—1\" -> dual planting method, \"4、5\"/Chinese loss reasons mapped, \"1400（中稻）\" -> 1400 kg, \"4至6天\" -> 5 days, and Early 2005 HH 3_195 (\"／\"-delimited two-crop row) split into two rows.
-	All 4 villages georeferenced to GADM v4.1 counties/districts (Fangquan in Fuyang/Zhejiang, Xieleqiao in Ningxiang/Hunan, Changjiang in Jiashan/Zhejiang, Fuxia in Nanchang/Jiangxi).
-	Missing: Field coordinates (approximate village/county centroids used), exact planting/harvest dates, yield_moisture, and elemental N/P/K rates are unavailable.
-	Not processed: Seed quantity (QSL04, QSE05, QSM05 in LABOR1/3/5): unit is not stated in CodingManual2005.doc, so cannot be standardized to kg/ha.
-	Not processed: Non-agronomic modules in CHINA05.xls: REMIT, ASSETS, INCC, INCLHG, CFEEDS, TIMEH, LSPROB, MKTG, INCNF, BORROW, DAILYEX, MAJOREX, CHANGE, COMPANY, ATTITUDE, INCOME.
-	Not processed: Harvest/transport cost (HT: CNY/ha, whereas terminag harvest_cost is CNY/kg) and secondary loss reason R2 (partly Chinese free text).
-	Not processed: Project details.xlsx and CodingManual2005.doc: study metadata and codebook.
+	Survey of 708 households in four villages; three seasons (late 2004, early 2005 and middle 2005).
+	The 1994-95 round is doi:10.7910/DVN/26631; household numbers are the same, but the households cannot be linked (ages do not match).
+	One record per parcel, season and crop (sheet LANDU). Yield is production / area.
+	Inputs, labour, dates and prices were asked for one crop per household and season, mostly for the total area.
+	They are linked by household, season and crop, and by area or production, and are averages if several parcels match.
+	Records without field_id are crops in the household sheets that are not in the list of parcels.
+	Where only a part of the parcel was planted, field_size is the planted area and parcel_area that of the parcel.
+	Only the month of planting and harvest is used; the years in the source are those of data entry.
+	fertilizer_amount is the weight of all products; the amounts by type are in the long table.
+	land_prep_cost is for hired machines and animals. Labour is in person-days, family and hired.
+	Codes 10 (cash crop) and 11 (other) without a crop name were removed.
+	Impossible yields are NA (cereals > 15 t/ha, vegetables > 100 t/ha), as are zero harvests and typing errors in inputs.
+	Prices above 100 are per 100 kg. Household 3_195 has two crops in one record; these were split.
+	Parcels with two crops and one area (4) have no yield. Fertilizer, pesticide and irrigation costs can include labour.
+	Production in the household sheets is only used for crops without a parcel, and to correct impossible yields.
+	NOT PROCESSED: hired labour and wages, by-products, normal production, first pesticide application, threshing and transport costs.
+	NOT PROCESSED: remittances, assets, livestock, marketing, loans, expenditure, attitudes and off-farm work.
 "
 
 	uri <- "doi:10.7910/DVN/25899"
@@ -51,364 +63,343 @@ notes <- "
 		design = NA,
 		data_type = "survey",
 		treatment_vars = "none",
-		response_vars = "yield;expected_yield;crop_price",
+		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 50
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5.6",
+		carob_completion = 75
 	)
 
-	f1 <- ff[basename(ff) == "CHINA05.xls"]
+	f <- ff[basename(ff) == "CHINA05.xls"]
 
-	# Read all used sheets as text to preserve mixed Chinese/numeric entries cleanly
-	r_bas <- carobiner::read.excel(f1, sheet="BASIC", skip=5, fix_names=TRUE, col_types="text")
-	r_lu  <- carobiner::read.excel(f1, sheet="LANDU", skip=5, fix_names=TRUE, col_types="text")
-	r_ag1 <- carobiner::read.excel(f1, sheet="AGPRAC1", skip=5, fix_names=TRUE, col_types="text")
-	r_l1  <- carobiner::read.excel(f1, sheet="LABOR1", skip=5, fix_names=TRUE, col_types="text")
-	r_l2  <- carobiner::read.excel(f1, sheet="LABOR2", skip=5, fix_names=TRUE, col_types="text")
-	r_pr1 <- carobiner::read.excel(f1, sheet="PRODL04", skip=5, fix_names=TRUE, col_types="text")
-	r_ag2 <- carobiner::read.excel(f1, sheet="AGPRAC2", skip=5, fix_names=TRUE, col_types="text")
-	r_l3  <- carobiner::read.excel(f1, sheet="LABOR3", skip=5, fix_names=TRUE, col_types="text")
-	r_l4  <- carobiner::read.excel(f1, sheet="LABOR4", skip=5, fix_names=TRUE, col_types="text")
-	r_pr2 <- carobiner::read.excel(f1, sheet="PRODE05", skip=5, fix_names=TRUE, col_types="text")
-	r_ag3 <- carobiner::read.excel(f1, sheet="AGPRAC3", skip=5, fix_names=TRUE, col_types="text")
-	r_l5  <- carobiner::read.excel(f1, sheet="LABOR5", skip=5, fix_names=TRUE, col_types="text")
-	r_l6  <- carobiner::read.excel(f1, sheet="LABOR6", skip=5, fix_names=TRUE, col_types="text")
-	r_pr3 <- carobiner::read.excel(f1, sheet="PRODM05", skip=5, fix_names=TRUE, col_types="text")
+	# all sheets are read as text, because there is text in columns with numbers
+	# not a number: "own labour", "any time", "as needed" and ranges (5 or 6 times, 4 to 6 days)
+	na <- c("", ".", "\u81ea\u5df1\u64ad\u571f", "\u968f\u65f6", "\u968f\u673a", "5\u30016", "4\u81f36\u5929")
+	r1 <- carobiner::read.excel(f, sheet="BASIC", skip=5, col_types="text")
+	r2 <- carobiner::read.excel(f, sheet="LANDU", skip=5, col_types="text")
+	r7 <- carobiner::read.excel(f, sheet="INCOME", skip=5, col_types="text")
+	# the same sheets for the late, early and middle season
+	r3 <- lapply(c("AGPRAC1", "AGPRAC2", "AGPRAC3"), \(s) carobiner::read.excel(f, sheet=s, skip=5, col_types="text"))
+	r4 <- lapply(c("LABOR1", "LABOR3", "LABOR5"), \(s) carobiner::read.excel(f, sheet=s, skip=5, col_types="text", na=na))
+	r5 <- lapply(c("LABOR2", "LABOR4", "LABOR6"), \(s) carobiner::read.excel(f, sheet=s, skip=5, col_types="text", na=na))
+	r6 <- lapply(c("PRODL04", "PRODE05", "PRODM05"), \(s) carobiner::read.excel(f, sheet=s, skip=5, col_types="text", na=na))
 
+	# suffix of the variable names by season
+	sfx <- c("L04", "E05", "M05")
+	season <- c("late", "early", "middle")
 	mu <- 1 / 15
 
-	# Household demographics from BASIC (HHREL == 1 is household head)
-	bas_hhid <- paste(trimws(r_bas$VLAGE), trimws(r_bas$HHNO), sep="_")
-	hh_sz <- stats::aggregate(list(hh_size=bas_hhid), by=list(hhid=bas_hhid), FUN=length)
-	is_hd <- !is.na(r_bas$HHREL) & trimws(r_bas$HHREL) == "1"
-	sex_map <- c("1"="male", "2"="female")
-	cs_map <- c("1"="married", "2"="widowed", "3"="single", "4"="divorced")
-	d_hd <- data.frame(
-		hhid = bas_hhid[is_hd],
-		is_head = TRUE,
-		sex = unname(sex_map[trimws(r_bas$HMSEX[is_hd])]),
-		age = as.numeric(trimws(r_bas$HMAGE[is_hd])),
-		civil_status = unname(cs_map[trimws(r_bas$HMCS[is_hd])]),
-		education_years = as.numeric(trimws(r_bas$HMEDUC[is_hd]))
+	## crop codes and names in the source (Chinese names in unicode). Other entries are not an identified crop
+	crops <- data.frame(
+		label = c("1", "2", "3", "4", "5", "6", "7", "8", "9", "03", "\u79c0\u6c3403", "09", "\u79c0\u6c3409", "110", "\u79c0\u6c34110",
+			"\u82b1\u80b21\u53f7", "2070", "\u6742\u4ea42070", "3-2070", "3-2070-1", "3-2070-2", "3-2070-9", "3-3070", "3-2027", "2-2070", "9\u30015", "9\u30015",
+			"\u83dc\u7c7b", "\u68a810", "\u5e38\u5e74\u751f\u68a8\u6811", "\u6843\u6728", "11\uff08\u6c34\u679c\uff09", "\u6c34\u679c",
+			"\u6c34\u679c\uff08\u68a8\u3001\u6843\uff09", "11\uff08\u82a6\u7b0b\uff09", "\u82a6\u7b0b", "\u897f\u74dc"),
+		crop = c("rice", "rice", "rice", "wheat", "barley", "soybean", "sweetpotato", "oilseed", "vegetable", "rice", "rice", "rice", "rice", "rice", "rice",
+			"rice", "rice", "rice", "rice", "rice", "rice", "rice", "rice", "rice", "rice", "vegetable", "barley", "vegetable", "pear", "pear", "peach", "fruit",
+			"fruit", "fruit", "asparagus", "asparagus", "watermelon"),
+		variety = c(NA, NA, NA, NA, NA, NA, NA, NA, NA, "Xiushui 03", "Xiushui 03", "Xiushui 09", "Xiushui 09", "Xiushui 110", "Xiushui 110", "Huayu 1",
+			"2070", "2070", "2070", "2070", "2070", "2070", "3070", "2027", "2070", NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA),
+		variety_type = c("japonica", "indica", "hybrid", NA, NA, NA, NA, NA, NA, "japonica", "japonica", "japonica", "japonica", "japonica", "japonica",
+			"japonica", "hybrid", "hybrid", "hybrid", "hybrid", "hybrid", "hybrid", "hybrid", "hybrid", NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA)
 	)
-	d_hd <- d_hd[!duplicated(d_hd$hhid), ]
-	d_bas <- merge(hh_sz, d_hd, by="hhid", all.x=TRUE, sort=FALSE)
+	crops$yield_part <- c(rice="grain", wheat="grain", barley="grain", soybean="seed", oilseed="seed", sweetpotato="roots", pear="fruit", peach="fruit", fruit="fruit", watermelon="fruit", asparagus="stems")[crops$crop]
 
-	# Crop and loss-reason decoders
-	crop_tbl <- data.frame(
-		code = 1:11,
-		crop = c("rice", "rice", "rice", "wheat", "barley", "soybean", "sweetpotato", "oilseed", "vegetable", NA, NA),
-		rice_type = c("japonica", "indica", "hybrid", rep(NA_character_, 8))
+	## households
+	bas <- data.frame(
+		hhid = paste(r1$VLAGE, as.integer(r1$HHNO), sep="_"),
+		relation = r1$HHREL,
+		age = as.numeric(r1$HMAGE),
+		sex = c("1"="male", "2"="female")[r1$HMSEX],
+		education_years = as.numeric(r1$HMEDUC)
 	)
-	parse_crop <- function(x) {
-		x <- trimws(as.character(x))
-		code <- rep(NA_integer_, length(x))
-		variety <- rep(NA_character_, length(x))
-		is_code <- !is.na(x) & x %in% as.character(1:11)
-		code[is_code] <- as.integer(x[is_code])
-		is_cv <- !is.na(x) & grepl("^[0-9]+-[0-9]", x)
-		code[is_cv] <- as.integer(sub("-.*", "", x[is_cv]))
-		variety[is_cv] <- sub("^[0-9]+-", "", x[is_cv])
-		# Xiushui (秀水) japonica rice varieties
-		is_xs <- !is.na(x) & (grepl("\u79c0\u6c34", x) | x %in% c("03", "09", "110"))
-		code[is_xs] <- 1L
-		variety[is_xs] <- paste("Xiushui", sub("\u79c0\u6c34", "", x[is_xs]))
-		# Hybrid rice 2070 (杂交2070)
-		is_hyb <- !is.na(x) & x %in% c("2070", "\u6742\u4ea42070")
-		code[is_hyb] <- 3L
-		variety[is_hyb] <- "2070"
-		code[!is.na(code) & code > 11L] <- NA_integer_
-		crop <- crop_tbl$crop[match(code, crop_tbl$code)]
-		rtype <- crop_tbl$rice_type[match(code, crop_tbl$code)]
-		# Chinese crop/variety names
-		is_gn <- !is.na(x) & x == "\u82b1\u80b21\u53f7"
-		crop[is_gn] <- "groundnut"
-		variety[is_gn] <- "Huayu 1"
-		crop[!is.na(x) & grepl("\u68a8", x)] <- "pear"
-		crop[!is.na(x) & x == "\u6843\u6728"] <- "peach"
-		crop[!is.na(x) & grepl("\u82a6\u7b0b", x)] <- "asparagus"
-		crop[!is.na(x) & x == "\u83dc\u7c7b"] <- "vegetable"
-		crop[!is.na(x) & x == "\u897f\u74dc"] <- "watermelon"
-		crop[!is.na(x) & x %in% c("\u6c34\u679c", "11\uff08\u6c34\u679c\uff09", "\u6c34\u679c\uff08\u68a8\u3001\u6843\uff09")] <- "fruit"
-		data.frame(
-			crop = crop,
-			variety = variety,
-			variety_type = rtype,
-			crop_label = x
+	hh <- aggregate(data.frame(hh_size=bas$hhid), bas["hhid"], length)
+	head <- bas[bas$relation %in% "1", c("hhid", "age", "sex", "education_years")]
+	head$is_head <- TRUE
+	hh <- merge(hh, head, by="hhid", all.x=TRUE)
+	land <- data.frame(
+		hhid = paste(r2$VLAGE, as.integer(r2$HHNO), sep="_"),
+		farmland = ifelse(r2$TYPEO %in% "3", 0, as.numeric(r2$PAREA) * mu),
+		farmland_rentedin = ifelse(r2$TYPEO %in% "4", as.numeric(r2$PAREA) * mu, 0),
+		farmland_rentedout = ifelse(r2$TYPEO %in% "3", as.numeric(r2$PAREA) * mu, 0)
+	)
+	hh <- merge(hh, aggregate(. ~ hhid, land, sum), by="hhid", all.x=TRUE)
+	income <- data.frame(hhid = paste(r7$VLAGE, as.integer(r7$HHNO) + ifelse(r7$VLAGE == "4" & as.integer(r7$HHNO) < 3000, 3000, 0), sep="_"), hh_income = as.numeric(r7$TNETINC))
+	hh <- merge(hh, income, by="hhid", all.x=TRUE)
+
+	## parcels by season
+	area <- as.numeric(r2$PAREA) * mu
+	hhid <- paste(r2$VLAGE, as.integer(r2$HHNO), sep="_")
+	p <- lapply(1:3, \(i) data.frame(
+		hhid = hhid,
+		field_id = make.unique(paste(hhid, r2$PNO, sep="_")),
+		village = r2$VLAGE,
+		season = season[i],
+		label = r2[[paste0("CR", sfx[i])]],
+		production = r2[[paste0("PR", sfx[i])]],
+		area = area,
+		land_use = c("1"="paddy field", "2"="dry land", "3"="sloping field", "4"="water area")[r2$TYPEP],
+		landscape_position = c("1"="lowland flat", "2"="upland flat", "3"="upland sloping", "4"="pond")[r2$TOPOG],
+		land_tenure = c("1"="family plot", "2"="contracted", "3"="rented out", "4"="rented in")[r2$TYPEO],
+		soil_type = c("1"="red soil", "2"="other", "2\u6c99"="sandy soil", "2\u7070"="grey soil", "\u7c98\u571f"="clay soil")[r2$TSOIL],
+		soil_quality = c("1"="good", "2"="average", "3"="poor")[r2$QSOIL],
+		irrigated = c("1"=TRUE, "2"=FALSE)[r2$IRIG]
+	))
+	p <- do.call(rbind, p)
+	# "1400 (middle rice)"
+	p$production[p$production %in% "1400\uff08\u4e2d\u7a3b\uff09"] <- "1400"
+	mixed <- "9\u30015"
+
+	p <- p[!is.na(p$label), ]
+	p <- merge(p, crops, by="label")
+	p$pid <- seq_len(nrow(p))
+	# there is one production for two crops, or two for one area
+	i <- p$label %in% mixed
+	p$production[i] <- NA
+	p$production <- as.numeric(p$production)
+
+	## one crop for each household and season, with inputs, labour and production
+	h <- lapply(1:3, \(i) {
+		a <- r3[[i]]
+		names(a) <- sub(sfx[i], "", names(a))
+		b <- r4[[i]]
+		names(b) <- sub(sfx[i], "", names(b))
+		e <- r5[[i]]
+		names(e) <- sub(sfx[i], "", names(e))
+		g <- r6[[i]]
+		names(g) <- sub(sfx[i], "", names(g))
+		a <- data.frame(
+			hhid = paste(a$VLAGE, as.integer(a$HHNO), sep="_"),
+			season = season[i],
+			label = a$CR,
+			h_area = a$AR,
+			planting = a$PTG,
+			harvest = a$HV
 		)
+		b <- data.frame(
+			hhid = paste(b$VLAGE, as.integer(b$HHNO), sep="_"),
+			land_prep_times = b$NP,
+			land_prep_labour = b$TMP,
+			tractor = b$TRC,
+			animal = b$ANC,
+			planting_method = b[["CE...11"]],
+			planting_cost = b[["CE...10"]],
+			seed_rate = b$QS,
+			seed_cost = b$VS,
+			planting_labour = b$TMCE,
+			weeding_times = b$NW,
+			herbicide_cost = b$VH,
+			weeding_labour = b$TMH
+		)
+		e <- data.frame(
+			hhid = paste(e$VLAGE, as.integer(e$HHNO), sep="_"),
+			irrigation_number = e$NI,
+			irrigation_labour = e$TMI,
+			irrigation_cost = e$VI,
+			fertilizer_times = e$NF,
+			fertilizer_amount = e$QF,
+			fN = e$QNF,
+			fP = e$QPF,
+			fK = e$QKF,
+			fertilizer_cost = e$VF,
+			biocide_times = e$NP,
+			biocide_cost = e$VP,
+			fertilizer_labour = e$TMF,
+			biocide_labour = e$TMP,
+			harvest_labour = e$TMHT,
+			harvest_cost = e$HT,
+			fcost = e$FER,
+			pcost = e$PEST,
+			icost = e$IRR
+		)
+		g <- data.frame(
+			hhid = paste(g$VLAGE, as.integer(g$HHNO), sep="_"),
+			h_production = g$CR,
+			crop_price = g$PRIC,
+			production_status = c("1"="average or above", "2"="below average")[g$PSTUS],
+			loss_reason = g$R1,
+			yield_loss = g[[grep("^TLOS", names(g))]]
+		)
+		a <- merge(a, b, by="hhid", all.x=TRUE)
+		a <- merge(a, e, by="hhid", all.x=TRUE)
+		merge(a, g, by="hhid", all.x=TRUE)
+	})
+	h <- do.call(rbind, h)
+
+	# one household has two crops in one record, separated by a full-width slash
+	i <- grep("\uff0f", h$h_area)
+	x <- h[i, ]
+	x[] <- lapply(x, \(v) sub(".*\uff0f", "", v))
+	h[i, ] <- lapply(h[i, ], \(v) sub("\uff0f.*", "", v))
+	h <- rbind(h, x)
+	h$compound <- h$fN %in% "\u590d\u5408"
+	h[h$compound, c("fN", "fP", "fK")] <- NA
+
+	text <- c("hhid", "season", "label", "planting", "harvest", "planting_method", "production_status", "loss_reason", "compound")
+	i <- !(names(h) %in% text)
+	h[i] <- lapply(h[i], as.numeric)
+	h <- merge(h[(h$h_area > 0) %in% TRUE, ], crops, by="label")
+	h$hid <- seq_len(nrow(h))
+	h$h_area <- h$h_area * mu
+	per_ha <- c("land_prep_labour", "tractor", "animal", "seed_rate", "seed_cost", "planting_labour", "herbicide_cost", "weeding_labour",
+		"irrigation_labour", "irrigation_cost", "fertilizer_amount", "fN", "fP", "fK", "fertilizer_cost", "biocide_cost", "yield_loss",
+		"planting_cost", "fertilizer_labour", "biocide_labour", "harvest_labour", "harvest_cost", "fcost", "pcost", "icost")
+	h[per_ha] <- h[per_ha] / h$h_area
+	# hired machines and animals
+	h$land_prep_cost <- ifelse(is.na(h$tractor) & is.na(h$animal), NA, rowSums(h[, c("tractor", "animal")], na.rm=TRUE))
+	h$land_prep_traction <- ifelse(h$tractor > 0 & h$animal > 0, "tractor;animal", NA)
+	h$land_prep_traction[h$tractor > 0 & !(h$animal > 0) %in% TRUE] <- "tractor"
+	h$land_prep_traction[h$animal > 0 & !(h$tractor > 0) %in% TRUE] <- "animal"
+	h$land_prep_traction[!(h$land_prep_cost > 0) %in% TRUE] <- NA
+	h$tractor <- h$animal <- NULL
+	# the total is missing or lower than the amount of the types
+	types <- rowSums(h[, c("fN", "fP", "fK")], na.rm=TRUE)
+	i <- which(types > 0 & (is.na(h$fertilizer_amount) | h$fertilizer_amount < types | h$fertilizer_amount > 300 / mu))
+	h$fertilizer_amount[i] <- types[i]
+	# the value of the input is often missing; the total cost of the operation is then the same, or includes some labour
+	h$fertilizer_cost <- ifelse(is.na(h$fertilizer_cost), h$fcost, h$fertilizer_cost)
+	h$biocide_cost <- ifelse(is.na(h$biocide_cost), h$pcost, h$biocide_cost)
+	h$irrigation_cost <- ifelse(is.na(h$irrigation_cost), h$icost, h$irrigation_cost)
+	h$fcost <- h$pcost <- h$icost <- NULL
+	# prices per 100 kg
+	i <- which(h$crop_price > 100 & h$crop_price < 200)
+	h$crop_price[i] <- h$crop_price[i] / 100
+	h$planting_method <- c("1"="direct seeding", "2"="transplanting", "1\uff1b2"="direct seeding;transplanting", "2\u20141"="direct seeding;transplanting")[h$planting_method]
+	h$stress <- c("1"="drought", "2"="flood", "3"="wind", "4"="disease", "5"="pests", "6"="weeds", "8"="other",
+		"4\u30015"="disease;pests", "4\u20145"="disease;pests", "3\u30014\u30015"="wind;disease;pests",
+		"\u5929\u6c14"="weather-related", "\u6c14\u5019"="weather-related", "\u5929\u6c14\u53cd\u590d"="weather-related",
+		"\u6c14\u5019\u548c\u75c5\u866b"="weather-related;disease;pests", "\u75c5\u5bb3\u7b49\u5929\u6c14\u5f71\u54cd"="disease;weather-related")[h$loss_reason]
+	h$loss_reason <- NULL
+
+	## link the crop of each household and season to the parcels:
+	## to all parcels if the total area or production is the same, else to the parcel with the same area or production
+	m <- merge(
+		h[, c("hid", "hhid", "season", "crop", "variety_type", "h_area", "h_production")],
+		p[, c("pid", "hhid", "season", "crop", "variety_type", "area", "production")],
+		by=c("hhid", "season", "crop"), suffixes=c("_h", "")
+	)
+	m$production[is.na(m$production)] <- 0
+	m$type <- (m$variety_type_h == m$variety_type) %in% TRUE
+	same_area <- abs(m$area - m$h_area) < 0.0015
+	same_prod <- (m$production == m$h_production & m$production > 0) %in% TRUE
+	m$score <- same_area + 2 * same_prod + 0.5 * m$type
+	m$best <- m$score >= 1 & m$score == ave(m$score, m$hid, FUN=max)
+	m$best <- m$best & ave(as.integer(m$best), m$hid, FUN=cumsum) == 1
+	m$all <- abs(ave(m$area, m$hid, FUN=sum) - m$h_area) < 0.0015 |
+		(ave(m$production, m$hid, FUN=sum) == m$h_production & m$h_production > 0) %in% TRUE
+	m$alltype <- m$type & abs(ave(m$area * m$type, m$hid, FUN=sum) - m$h_area) < 0.0015
+	some <- \(x) ave(as.integer(x), m$hid, FUN=max) == 1
+	m$keep <- ifelse(some(m$all), TRUE, ifelse(some(m$alltype), m$alltype, ifelse(some(m$best), m$best, TRUE)))
+	m <- m[m$keep, ]
+	m$single <- ave(m$hid, m$hid, FUN=length) == 1
+	m$same_prod <- (m$production == m$h_production & m$production > 0) %in% TRUE
+
+	h1 <- merge(m[, c("hid", "pid", "single", "same_prod")], h[, setdiff(names(h), c("label", "hhid", "season", "crop", "variety", "variety_type", "yield_part"))], by="hid")
+	d1 <- merge(p, h1, by="pid", all.x=TRUE)
+	# the area that was planted with the crop, if that was a part of the parcel
+	part <- (d1$single & d1$same_prod & d1$h_area < (d1$area - 0.0015)) %in% TRUE
+	d1$parcel_area <- d1$area
+	d1$field_size <- ifelse(part, d1$h_area, d1$area)
+	# typing errors in the production of a parcel
+	i <- which(d1$crop == "rice" & d1$production / d1$field_size > 15000 & d1$single & d1$h_production / d1$h_area < 15000)
+	d1$production[i] <- d1$h_production[i]
+	d1$field_size[i] <- d1$h_area[i]
+
+	# crops that are not in the list of parcels
+	d2 <- h[!(h$hid %in% m$hid), ]
+	d2$field_size <- d2$h_area
+	d2$production <- d2$h_production
+
+	d <- carobiner::bindr(d1, d2)
+	d <- merge(d, hh, by="hhid", all.x=TRUE)
+	d$yield <- d$production / d$field_size
+
+	## dates. Only the month is used, because the second number can be a day, a week or a ten-day period
+	year <- c(late=2004, early=2005, middle=2005)[d$season]
+	months <- c("11\u521d"="11", "4\u30015"="4", "5-5"="5", "10-11"="10", "2005-4"="4", "2005-6"="6", "2005-10"="10", "2004-10"="10", "\u5168\u5e74"=NA)
+	for (v in c("planting", "harvest")) {
+		x <- ifelse(d[[v]] %in% names(months), months[d[[v]]], d[[v]])
+		x <- as.numeric(x)
+		serial <- as.integer(substr(carobiner::parse_dates(ifelse(x > 30000, x, NA)), 6, 7))
+		d[[v]] <- ifelse(x > 30000, serial, floor(x))
 	}
+	# planting and harvest months that cannot be right for the season
+	first <- c(late=6, early=9, middle=2)[d$season]
+	last <- c(late=9, early=16, middle=8)[d$season]
+	pm <- ifelse(d$season == "early" & d$planting < 9, d$planting + 12, d$planting)
+	d$planting[pm < first | pm > last] <- NA
+	first <- c(late=8, early=3, middle=6)[d$season]
+	last <- c(late=12, early=8, middle=11)[d$season]
+	d$harvest[d$harvest < first | d$harvest > last] <- NA
+	pyear <- ifelse(d$season == "early" & d$planting %in% 9:12, year - 1, year)
+	d$planting_date <- ifelse(is.na(d$planting), as.character(year), sprintf("%d-%02d", as.integer(pyear), as.integer(d$planting)))
+	d$harvest_date <- ifelse(is.na(d$harvest), as.character(year), sprintf("%d-%02d", as.integer(year), as.integer(d$harvest)))
+	i <- d$season == "early" & is.na(d$planting)
+	d$planting_date[i] <- NA
 
-	pmeth_map <- c(
-		"1" = "direct seeding",
-		"2" = "transplanting",
-		"1\uff1b2" = "direct seeding; transplanting",
-		"2\u20141" = "direct seeding; transplanting"
-	)
-	loss_label_map <- c(
-		"1"="drought", "2"="flood", "3"="typhoon", "4"="diseases",
-		"5"="insects", "6"="weeds", "7"="low input use", "8"="others",
-		"4\u30015"="diseases; insects", "4\u20145"="diseases; insects",
-		"3\u30014\u30015"="typhoon; diseases; insects",
-		"6(\u57fa\u80a5\u6295\u5165\u4e0d\u8db3)"="weeds; low input use",
-		"\u5929\u6c14"="weather", "\u6c14\u5019"="weather", "\u5929\u6c14\u53cd\u590d"="weather",
-		"\u6c14\u5019\u548c\u75c5\u866b"="weather; diseases; insects",
-		"\u75c5\u5bb3\u7b49\u5929\u6c14\u5f71\u54cd"="diseases; weather"
-	)
-	loss_stress_map <- c(
-		"1"="drought", "2"="flood", "3"="wind", "4"="disease",
-		"5"="pests", "6"="weeds", "8"="other",
-		"4\u30015"="disease; pests", "4\u20145"="disease; pests",
-		"3\u30014\u30015"="wind; disease; pests",
-		"6(\u57fa\u80a5\u6295\u5165\u4e0d\u8db3)"="weeds",
-		"\u6c14\u5019\u548c\u75c5\u866b"="disease; pests",
-		"\u75c5\u5bb3\u7b49\u5929\u6c14\u5f71\u54cd"="disease"
-	)
-
-	# Helper to assemble one household x season table from its 4 raw sheets (merged by hhid)
-	build_season <- function(rag, rla, rlb, rpr, sfx, label, year) {
-		get_col <- function(df, base) {
-			# Handle CE.10 / CE.11 (where sfx precedes .10 / .11)
-			nm <- if (grepl("\\.", base)) sub("\\.", paste0(sfx, "."), base) else paste0(base, sfx)
-			trimws(as.character(df[[nm]]))
-		}
-
-		# Build clean per-sheet tables and merge by hhid
-		d_ag <- data.frame(
-			hhid = paste(trimws(rag$VLAGE), trimws(rag$HHNO), sep="_"),
-			vcode = as.integer(trimws(rag$VLAGE)),
-			ar = get_col(rag, "AR"),
-			cr = get_col(rag, "CR")
-		)
-		d_la <- data.frame(
-			hhid = paste(trimws(rla$VLAGE), trimws(rla$HHNO), sep="_"),
-			lp = get_col(rla, "LP"),
-			np_lp = get_col(rla, "NP"),
-			tmp_lp = get_col(rla, "TMP"),
-			ce_cost = get_col(rla, "CE.10"),
-			ce_meth = get_col(rla, "CE.11"),
-			vs = get_col(rla, "VS"),
-			tmce = get_col(rla, "TMCE"),
-			wd = get_col(rla, "WD"),
-			nw = get_col(rla, "NW"),
-			vh = get_col(rla, "VH"),
-			tmh = get_col(rla, "TMH")
-		)
-		d_lb <- data.frame(
-			hhid = paste(trimws(rlb$VLAGE), trimws(rlb$HHNO), sep="_"),
-			irr = get_col(rlb, "IRR"),
-			ni = get_col(rlb, "NI"),
-			tmi = get_col(rlb, "TMI"),
-			fer = get_col(rlb, "FER"),
-			nf = get_col(rlb, "NF"),
-			qf = get_col(rlb, "QF"),
-			qnf = get_col(rlb, "QNF"),
-			qpf = get_col(rlb, "QPF"),
-			qkf = get_col(rlb, "QKF"),
-			tmf = get_col(rlb, "TMF"),
-			pest = get_col(rlb, "PEST"),
-			np_pest = get_col(rlb, "NP"),
-			tmp_pest = get_col(rlb, "TMP"),
-			tmht = get_col(rlb, "TMHT"),
-			tmo = get_col(rlb, "TMO")
-		)
-		d_pr <- data.frame(
-			hhid = paste(trimws(rpr$VLAGE), trimws(rpr$HHNO), sep="_"),
-			prod = get_col(rpr, "CR"),
-			pric = get_col(rpr, "PRIC"),
-			pstus = get_col(rpr, "PSTUS"),
-			np_y = get_col(rpr, "NP"),
-			r1 = get_col(rpr, "R1")
-		)
-
-		m <- merge(d_ag, d_la, by="hhid", all.x=TRUE, sort=FALSE)
-		m <- merge(m, d_lb, by="hhid", all.x=TRUE, sort=FALSE)
-		m <- merge(m, d_pr, by="hhid", all.x=TRUE, sort=FALSE)
-		stopifnot(nrow(m) == nrow(rag))
-
-		# Early 2005 HH 3_195 entered two crops side-by-side separated by "／"; split into two rows
-		slash_idx <- which(!is.na(m$ar) & grepl("\uff0f", m$ar))
-		if (length(slash_idx) > 0L) {
-			split_rows <- lapply(slash_idx, function(k) {
-				row_a <- m[k, , drop=FALSE]
-				row_b <- m[k, , drop=FALSE]
-				for (cn in setdiff(names(m), c("hhid", "vcode"))) {
-					val <- m[[cn]][k]
-					if (!is.na(val) && grepl("\uff0f", val)) {
-						pts <- strsplit(val, "\uff0f")[[1]]
-						row_a[[cn]] <- trimws(pts[1])
-						row_b[[cn]] <- trimws(pts[2])
-					}
-				}
-				rbind(row_a, row_b)
-			})
-			m <- rbind(m[-slash_idx, , drop=FALSE], do.call(rbind, split_rows))
-		}
-
-		# Explicit cleaning of inspected non-numeric entries before as.numeric()
-		# "自己播土" = self-broadcast soil (no cash land-prep cost)
-		m$lp[m$lp == "\u81ea\u5df1\u64ad\u571f"] <- NA_character_
-		# "随时" / "随机" = ad hoc / as needed (no fixed count)
-		m$nw[m$nw %in% c("\u968f\u65f6", "\u968f\u673a")] <- NA_character_
-		m$ni[m$ni == "\u968f\u673a"] <- NA_character_
-		# "5、6" = 5 or 6 applications (ambiguous integer)
-		m$nf[m$nf == "5\u30016"] <- NA_character_
-		# "4至6天" = 4 to 6 days -> midpoint 5
-		m$tmf[m$tmf == "4\u81f36\u5929"] <- "5"
-		# "复合" = compound NPK fertilizer in N/P/K breakdown columns
-		is_npk <- (!is.na(m$qnf) & m$qnf == "\u590d\u5408") |
-			(!is.na(m$qpf) & m$qpf == "\u590d\u5408") |
-			(!is.na(m$qkf) & m$qkf == "\u590d\u5408")
-		m$qnf[m$qnf == "\u590d\u5408"] <- NA_character_
-		m$qpf[m$qpf == "\u590d\u5408"] <- NA_character_
-		m$qkf[m$qkf == "\u590d\u5408"] <- NA_character_
-
-		ha <- as.numeric(m$ar) * mu
-		lab_mat <- cbind(
-			as.numeric(m$tmp_lp), as.numeric(m$tmce), as.numeric(m$tmh),
-			as.numeric(m$tmi), as.numeric(m$tmf), as.numeric(m$tmp_pest),
-			as.numeric(m$tmht), as.numeric(m$tmo)
-		)
-		lab_days <- ifelse(rowSums(!is.na(lab_mat)) > 0, rowSums(lab_mat, na.rm=TRUE), NA_real_)
-		fert_amt <- as.numeric(m$qf) / ha
-
-		# Combine applied fertilizer classes (N, P, K product columns + compound NPK) into ;-separated fertilizer_type
-		has_n <- !is.na(as.numeric(m$qnf)) & as.numeric(m$qnf) > 0
-		has_p <- !is.na(as.numeric(m$qpf)) & as.numeric(m$qpf) > 0
-		has_k <- !is.na(as.numeric(m$qkf)) & as.numeric(m$qkf) > 0
-		ft_list <- mapply(function(npk, n, p, k) {
-			vals <- c(if (npk) "NPK", if (n) "N", if (p) "P", if (k) "K")
-			if (length(vals) == 0L) NA_character_ else paste(vals, collapse=";")
-		}, is_npk, has_n, has_p, has_k, USE.NAMES=FALSE)
-
-		out <- data.frame(
-			hhid = m$hhid,
-			vcode = m$vcode,
-			season = label,
-			harvest_date = year,
-			parse_crop(m$cr),
-			hh_field_size = ha,
-			planting_method = unname(pmeth_map[m$ce_meth]),
-			land_prep_times = as.integer(as.numeric(m$np_lp)),
-			weeding_times = as.integer(as.numeric(m$nw)),
-			irrigation_number = as.integer(as.numeric(m$ni)),
-			fertilizer_times = as.integer(as.numeric(m$nf)),
-			biocide_times = as.integer(as.numeric(m$np_pest)),
-			fertilizer_amount = fert_amt,
-			fertilizer_type = ft_list,
-			land_prep_cost = as.numeric(m$lp) / ha,
-			planting_cost = as.numeric(m$ce_cost) / ha,
-			seed_cost = as.numeric(m$vs) / ha,
-			weeding_cost = as.numeric(m$wd) / ha,
-			herbicide_cost = as.numeric(m$vh) / ha,
-			irrigation_cost = as.numeric(m$irr) / ha,
-			fertilizer_cost = as.numeric(m$fer) / ha,
-			biocide_cost = as.numeric(m$pest) / ha,
-			labour = lab_days / ha,
-			hh_yield = as.numeric(m$prod) / ha,
-			expected_yield = as.numeric(m$np_y) / ha,
-			crop_price = as.numeric(m$pric),
-			production_status = unname(c("1"="on or above average yield", "2"="below average yield")[m$pstus]),
-			season_constraint = unname(loss_label_map[m$r1]),
-			stress = unname(loss_stress_map[m$r1]),
-			currency = "CNY"
-		)
-		out[!is.na(out$crop_label) & !is.na(out$hh_field_size) & out$hh_field_size > 0, ]
+	## values that cannot be right
+	d$yield[d$yield < 100] <- NA
+	d$yield[d$crop %in% c("rice", "wheat", "barley") & (d$yield > 15000 | d$yield < 300)] <- NA
+	d$yield[d$crop %in% c("wheat", "barley") & d$yield > 10000] <- NA
+	d$yield[d$yield > 100000] <- NA
+	d$yield_loss[d$yield_loss > 15000] <- NA
+	d$crop_price[d$crop_price > 5] <- NA
+	d$age[d$age < 16] <- NA
+	# number of operations: larger numbers are amounts or costs in the wrong column
+	for (v in c("land_prep_times", "weeding_times", "irrigation_number", "fertilizer_times", "biocide_times")) {
+		d[[v]][d[[v]] > 20 | d[[v]] %% 1 != 0] <- NA
+		d[[v]] <- as.integer(d[[v]])
 	}
+	# more than 10 person-days per mu for one operation
+	for (v in grep("_labour$", names(d), value=TRUE)) d[[v]][d[[v]] > 10 / mu] <- NA
+	# more than 300 yuan per mu for one input or operation, or almost nothing
+	for (v in c("seed_cost", "land_prep_cost", "herbicide_cost", "irrigation_cost", "fertilizer_cost", "biocide_cost", "planting_cost", "harvest_cost")) {
+		d[[v]][d[[v]] > 300 / mu | d[[v]] < 1 / mu] <- NA
+	}
+	# more than 30 kg of seed or 300 kg of fertilizer per mu
+	d$seed_rate[d$seed_rate > 30 / mu] <- NA
+	d$fertilizer_amount[d$fertilizer_amount > 300 / mu] <- NA
 
-	d_l04 <- build_season(r_ag1, r_l1, r_l2, r_pr1, "L04", "late", "2004")
-	d_e05 <- build_season(r_ag2, r_l3, r_l4, r_pr2, "E05", "early", "2005")
-	d_m05 <- build_season(r_ag3, r_l5, r_l6, r_pr3, "M05", "middle", "2005")
-	d_hh <- rbind(d_l04, d_e05, d_m05)
-	d_hh$crop_key <- ifelse(is.na(d_hh$crop), paste0("raw:", d_hh$crop_label), d_hh$crop)
-	stopifnot(!anyDuplicated(d_hh[, c("hhid", "season", "crop_key")]))
-
-	# Parcel x season records from LANDU
-	lu_ha <- as.numeric(trimws(r_lu$PAREA)) * mu
-	tsoil_map <- c("1"="red soil", "2"="other", "2\u6c99"="sandy", "2\u7070"="other", "\u7c98\u571f"="clay")
-	typeo_map <- c("1"="family plot", "2"="contracted plot", "3"="rented out", "4"="rented in", "\u5f81\u7528"="requisitioned")
-	typep_map <- c("1"="paddy field", "2"="dry land", "3"="sloping field", "4"="water area")
-	topog_map <- c("1"="lowland flat", "2"="upland flat", "3"="upland sloping", "4"="pond")
-	qsoil_map <- c("1"="good", "2"="average", "3"="poor")
-	irig_map <- c("1"=TRUE, "2"=FALSE)
-
-	# Explicit cleaning of PRE05: "1400（中稻）" = 1400 kg; "850、500" etc. are unsplit two-crop rows -> NA
-	pre05 <- trimws(as.character(r_lu$PRE05))
-	pre05[pre05 == "1400\uff08\u4e2d\u7a3b\uff09"] <- "1400"
-	pre05[!is.na(pre05) & grepl("\u3001", pre05)] <- NA_character_
-
-	lpos_typep <- unname(typep_map[trimws(r_lu$TYPEP)])
-	lpos_topog <- unname(topog_map[trimws(r_lu$TOPOG)])
-	lpos <- ifelse(!is.na(lpos_topog) & !is.na(lpos_typep), paste(lpos_topog, lpos_typep, sep="; "),
-		ifelse(!is.na(lpos_topog), lpos_topog, lpos_typep))
-
-	lu_base <- data.frame(
-		hhid = paste(trimws(r_lu$VLAGE), trimws(r_lu$HHNO), sep="_"),
-		vcode = as.integer(trimws(r_lu$VLAGE)),
-		field_id = trimws(as.character(r_lu$PNO)),
-		field_size = lu_ha,
-		landscape_position = lpos,
-		land_tenure = unname(typeo_map[trimws(r_lu$TYPEO)]),
-		soil_type = unname(tsoil_map[trimws(r_lu$TSOIL)]),
-		soil_quality = unname(qsoil_map[trimws(r_lu$QSOIL)]),
-		irrigated = unname(irig_map[trimws(r_lu$IRIG)])
-	)
-	d_lu1 <- cbind(lu_base, season="late", harvest_date="2004", parse_crop(r_lu$CRL04), yield=as.numeric(trimws(r_lu$PRL04)) / lu_ha)
-	d_lu2 <- cbind(lu_base, season="early", harvest_date="2005", parse_crop(r_lu$CRE05), yield=as.numeric(pre05) / lu_ha)
-	d_lu3 <- cbind(lu_base, season="middle", harvest_date="2005", parse_crop(r_lu$CRM05), yield=as.numeric(trimws(r_lu$PRM05)) / lu_ha)
-	d_lu <- rbind(d_lu1, d_lu2, d_lu3)
-	d_lu <- d_lu[!is.na(d_lu$crop_label), ]
-	d_lu$crop_key <- ifelse(is.na(d_lu$crop), paste0("raw:", d_lu$crop_label), d_lu$crop)
-
-	# Merge parcels (LANDU) with household x season x crop management (AGPRAC/LABOR/PROD)
-	names(d_hh)[names(d_hh) %in% c("crop", "variety", "variety_type", "crop_label")] <-
-		paste0("hh_", c("crop", "variety", "variety_type", "crop_label"))
-	d <- merge(d_lu, d_hh, by=c("hhid", "vcode", "season", "harvest_date", "crop_key"), all=TRUE, sort=FALSE)
-	d$crop[is.na(d$crop)] <- d$hh_crop[is.na(d$crop)]
-	d$variety[is.na(d$variety)] <- d$hh_variety[is.na(d$variety)]
-	d$variety_type[is.na(d$variety_type)] <- d$hh_variety_type[is.na(d$variety_type)]
-	d$crop_label[is.na(d$crop_label)] <- d$hh_crop_label[is.na(d$crop_label)]
-	d$field_size[is.na(d$field_size)] <- d$hh_field_size[is.na(d$field_size)]
-	d$yield[is.na(d$yield)] <- d$hh_yield[is.na(d$yield)]
-	d[, c("crop_key", "hh_crop", "hh_variety", "hh_variety_type", "hh_crop_label", "hh_field_size", "hh_yield")] <- NULL
-
-	# Four survey villages verified against GADM v4.1 China level 3
-	dgeo <- data.frame(
-		vcode = 1:4,
-		country = "China",
+	# coordinates of the counties or villages
+	geo <- data.frame(
+		village = c("1", "2", "3", "4"),
+		location = c("Fangquan", "Xieleqiao", "Changjiang", "Fuxia"),
 		adm1 = c("Zhejiang", "Hunan", "Zhejiang", "Jiangxi"),
 		adm2 = c("Hangzhou", "Changsha", "Jiaxing", "Nanchang"),
 		adm3 = c("Fuyang", "Ningxiang", "Jiashan", "Nanchang Xi\u00e0n"),
-		location = c("Fangquan", "Xieleqiao", "Changjiang", "Fuxia"),
-		latitude = c(30.0500, 28.0358, 30.8300, 28.5300),
-		longitude = c(119.9600, 112.3669, 120.9300, 115.9300),
+		longitude = c(119.96, 112.3669, 120.93, 115.93),
+		latitude = c(30.05, 28.0358, 30.83, 28.53),
 		geo_uncertainty = c(15000, 5000, 15000, 10000),
-		geo_source = c(
-			"Fuyang district/village approximate point (Mapcarta)",
-			"Xieleqiao, Ningxiang (Wikipedia)",
-			"Jiashan county/village approximate point (Wikipedia)",
-			NA
-		)
+		geo_source = c("Mapcarta", "Wikipedia", "Wikipedia", NA)
 	)
+	d$village <- sub("_.*", "", d$hhid)
+	d <- merge(d, geo, by="village", all.x=TRUE)
+	d$geo_from_source <- FALSE
 
-	n_rows <- nrow(d)
-	d <- merge(d, d_bas, by="hhid", all.x=TRUE, sort=FALSE)
-	d <- merge(d, dgeo, by="vcode", all.x=TRUE, sort=FALSE)
-	d$vcode <- NULL
-	stopifnot(nrow(d) == n_rows, !anyNA(d$latitude))
-
-	ypart_map <- c(
-		rice="grain", wheat="grain", barley="grain",
-		soybean="seed", oilseed="seed", groundnut="pod",
-		sweetpotato="roots", pear="fruit", peach="fruit",
-		watermelon="fruit", fruit="fruit", asparagus="stems"
-	)
-	d$yield_part <- unname(ypart_map[d$crop])
-	d$survey_year <- 2005L
+	d$country <- "China"
+	d$currency <- "CNY"
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d$geo_from_source <- FALSE
-	d$trial_id <- as.character(seq_len(nrow(d)))
+	d$yield_isfresh <- TRUE
+	d$survey_year <- 2005L
+	d$record_id <- seq_len(nrow(d))
+	d$fertilizer_used <- d$fertilizer_amount > 0
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	## amount of each type of fertilizer
+	long <- rbind(
+		data.frame(record_id=d$record_id, fertilizer_type="nitrogen", fertilizer_amount=d$fN),
+		data.frame(record_id=d$record_id, fertilizer_type="phosphate", fertilizer_amount=d$fP),
+		data.frame(record_id=d$record_id, fertilizer_type="potash", fertilizer_amount=d$fK)
+	)
+	long <- long[(long$fertilizer_amount > 0 & long$fertilizer_amount <= 300 / mu) %in% TRUE, ]
+	ftype <- aggregate(long["fertilizer_type"], long["record_id"], paste, collapse=";")
+	d <- merge(d, ftype, by="record_id", all.x=TRUE)
+	d$fertilizer_type[d$compound %in% TRUE] <- "NPK"
+	d$fertilizer_type[is.na(d$fertilizer_type) & d$fertilizer_used %in% TRUE] <- "unknown"
+	d$fertilizer_type[d$fertilizer_used %in% FALSE] <- "none"
+
+	drop <- c("pid", "hid", "label", "village", "area", "production", "single", "same_prod", "h_area", "h_production", "planting", "harvest", "fN", "fP", "fK", "compound")
+	d <- d[, setdiff(names(d), drop)]
+
+	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

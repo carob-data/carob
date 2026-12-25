@@ -2,32 +2,46 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# pest_count: pest count as recorded (numeric; may be non-integer means per sampling unit)
+# pest_count: number of individuals of pest_species counted per sampling unit (not an integer:
+#             the files store means over the plants that were sampled; the number of plants is not reported)
 
 carob_script <- function(path) {
 
 "
 Dataset for: Pest Dynamics in Conservation Agriculture-Based Zero Tillage Potato Systems: A Three-Season Study in Bihar, India (2022-2025)
 
-As part of the GIZ–PZTM project, the trial was established in 2021, while the pest dynamics study was conducted over three consecutive potato-growing seasons (2022–23, 2023–24, and 2024–25) at the ICAR–Central Potato Research Institute, Regional Station, Patna, Bihar, India, along with complementary farmer-field trials in Patna and Nalanda districts. The experiment was laid out in a randomized complete block design (RCBD) with four treatments combining different tillage, crop establishment, and residue mulch practices, each replicated four times. The potato variety Kufri Pukhraj was used across treatments, with maize included in one treatment. Complementary farmer-field trials were carried out in six villages of Patna district (Kurkuri, Faridpur, Korji, Maner, Danapur, Phulelpur) and two villages of Nalanda district (Kari, Meyar).
+As part of the GIZ–PZTM project, the trial was established in 2021, while the pest dynamics study was conducted over three consecutive potato-growing seasons (2022–23, 2023–24, and 2024–25) at the ICAR–Central Potato Research Institute, Regional Station, Patna, Bihar, India, along with complementary farmer-field trials in Patna and Nalanda districts.
+
+The region has a humid subtropical climate with variable seasonal rainfall and temperatures. The experiment was laid out in a randomized complete block design (RCBD) with four treatments combining different tillage, crop establishment, and residue mulch practices, each replicated four times. The potato variety Kufri Pukhraj was used across treatments, with maize included in one treatment. Standard agronomic and meteorological data were recorded throughout the study period.
+
+Location of the Experiments:
+The trial was established in 2021; however, the pest dynamics study started one year later and was conducted over three consecutive potato-growing seasons—2022–23, 2023–24, and 2024–25—at the ICAR–Central Potato Research Institute, Regional Station, Patna, Bihar, India.
+
+Complementary farmer-field trials were carried out in six villages of Patna district (Kurkuri, Faridpur, Korji, Maner, Danapur, Phulelpur) and two villages of Nalanda district (Kari, Meyar). The region has a humid subtropical climate (Köppen Cwa) and belongs to the Indo-Gangetic Plains agro-ecological zone of eastern India.
 "
 
 issues <- "
-	Pooled 3-year summary blocks exclude everything from first \"Pooled (3 years)\" row (some rows mislabeled \"2024-25\").
-	Treatment codes CT/ZT/MT/PBs map to land_prep_method; mulch rates and which on-station treatment included maize are not stated.
-	Abstract says CPRS RCBD with four replicates; data sheets have three replicate columns (R1-R3).
-	Pest/arthropod counts include non-integer decimals (likely means); stored in pest_count and insect_abundance, not pest_incidence.
-	Village/station coordinates georeferenced externally (geo_from_source = FALSE); verify Kurkuri, Faridpur, Korji, Phulelpur, Kari, Meyar if higher precision needed.
+	The abstract says the four station treatments combine tillage, crop establishment and residue mulch, but the files only give the tillage codes CT, ZT, MT and PBs; the mulch rate, and which treatment included maize, are not stated, so mulch is only recorded for the on-farm ZT fields.
+	The abstract says four replicates for the station trial, but the station sheets have three replicate columns (R1-R3 / Rep 1-3).
+	The sampling unit of the arthropod counts is not reported; the values are not integers, so they are means over the plants sampled in a plot.
+	The station insect sheet calls one group \"Spider mite population\" and the derived sheet of the same file calls it \"Spider population\"; it is taken as the pest spider mite.
+	In the farmer-field insect sheet the Kari and Meyar rows are repeated inside the 3-year summary block; 84 of their 864 non-missing values disagree with the complete rows above, which are the ones used.
+	Village coordinates are not in the source and come from the processor's memory; those of Kurkuri, Faridpur, Korji and Phulelpur are the least certain.
+	No yield, planting date, fertilizer or irrigation data are in this dataset.
 "
 
 notes <- "
-	Missing: yield, yield_moisture, yield_part, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
-	Three rabi potato seasons (2022-23 to 2024-25) in Bihar: on-farm CT vs ZT in Patna/Nalanda villages plus on-station RCBD at ICAR-CPRI RS Patna.
-	Disease severity (%) and arthropod counts in long (farmer: order 1-10; station: growth_stage vegetative/reproductive/harvesting).
-	Natural enemies (lady beetle, spider, ant) in insect_species/insect_abundance; pests in pest_species/pest_count.
-	Not processed: Pooled (3 years) summary blocks and Average / SE columns in all four raw sheets.
-	Not processed: Summary-only sheets: disease average data, Average Agronomic trial_CPRS., Insect average data, Agronomic trial CPRS-Average.
-	Not processed: 03_data_dictionary_pest_population.xlsx codebook.
+	Missing: yield, yield_part, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer
+	Three rabi potato seasons (2022-23 to 2024-25) in Bihar: 40 on-farm fields (CT vs ZT in 6 villages of Patna and, in 2024-25 only, 2 of Nalanda) and 36 station plots (4 treatments x 3 replicates x 3 seasons) at ICAR-CPRI RS Patna.
+	The on-farm records have no replicate: there is one field per village, treatment and season.
+	All four raw sheets end in a \"Pooled (3 years)\" block of 3-year means; a few rows inside it carry a year label instead. These were checked (the station \"2024-25\" rows for MT and PBs at the reproductive stage are the mean of the three years, and the farmer-field \"2024-25\" rows for Kari and Meyar repeat rows that are already above), so everything from the first pooled row down is dropped.
+	The station replicate data (R1-R3 per disease, Rep 1-3 per arthropod) are only in the two \"Analysis_average\" workbooks, together with derived sheets; the replicate columns are raw observations, the Average and S Error columns next to them are derived and were not processed.
+	Disease severity (%) and arthropod counts are in long: for the on-farm fields with order 1-10 (the ten evaluations of the data dictionary), for the station with rep (in d) and growth_stage. The on-farm insect counts also have growth_stage.
+	Natural enemies (lady beetle, spider, ant) are in insect_species and insect_abundance, pests in pest_species and pest_count. On the farmer fields lady beetle, pentatomid bug and spider were only counted in 2024-25 (480 of 1200 values each); at the station ants were only counted in 2024-25 (36 values), and the potato tuber moth was not counted at all.
+	The on-farm ZT fields are the PZTM practice (potato zero tillage with rice straw mulch, after the project name and the keyword \"Rice straw mulch\"), so mulch_type is \"straw\" for those.
+	The variety is only reported for the station trial (Kufri Pukhraj).
+	Not processed: the Average and S Error columns of all four sheets, and the derived sheets \"disease average data\", \"Average Agronomic trial_CPRS.\", \"Insect average data\" and \"Agronomic trial CPRS-Average\".
+	Not processed: the \"Cut worm (Damaged Tubers 100/plot)\" and \"Tuber moth (Damaged tubers 100/plot)\" columns of \"Agronomic trial CPRS-Average\", which are empty.
 "
 
 	uri <- "doi:10.21223/P3/YJM7KU"
@@ -35,278 +49,204 @@ notes <- "
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "CIP;ICAR;CPRI;BISA",
+		data_organization = "CIP;CPRI;BISA",
 		publication = NA,
 		project = "GIZ-PZTM",
-		design = "Randomized Complete Block Design (RCBD)",
+		design = "on-station: RCBD with 3 replicates; on-farm: paired CT and ZT fields, one per village",
 		data_type = "experiment",
 		treatment_vars = "land_prep_method",
 		response_vars = "disease_severity;pest_count;insect_abundance",
 		carob_contributor = NA,
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_date = "202?-??-??",
-		carob_completion = 85
+		carob_completion = 90
 	)
 
 	f1 <- ff[basename(ff) == "01_PZTM_Disease_Dynamics_2025.xlsx"]
 	f2 <- ff[basename(ff) == "02_PZTM_Disease_Dynamics_2026.xlsx"]
 	f3 <- ff[basename(ff) == "02_Analysis_average_PZTM_Disease_Dynamics_2025.xlsx"]
 	f4 <- ff[basename(ff) == "04_Analysis_and_average_PZTM_Insect-Pest_2026.xlsx"]
+
 	r1 <- carobiner::read.excel(f1, sheet="Disease field data_raw")
 	r2 <- carobiner::read.excel(f2, sheet="Insect farmers field data_raw")
 	r3 <- carobiner::read.excel(f3, sheet="Agronomic trial_CPRS")
+	# in this sheet the arthropod group is in row 1 (the names of r4) and "Rep 1/2/3",
+	# "Average" and "S Error" are in row 2 (the first row of r4)
 	r4 <- carobiner::read.excel(f4, sheet="Agronomic trial_CPRS")
 
-	# Drop the pooled 3-year summary block (including mislabeled "2024-25" rows inside it)
-	before_pooled <- function(df, ycol) {
-		y <- trimws(as.character(df[[ycol]]))
-		idx <- which(y == "Pooled (3 years)")
-		if (length(idx)) df <- df[seq_len(idx[1] - 1), ]
-		df[!is.na(df[[ycol]]) & !is.na(df$Treatment), ]
-	}
+	# everything from the first "Pooled (3 years)" row down is a block of 3-year means
+	x1 <- r1[1:(match("Pooled (3 years)", r1$years) - 1), ]
+	x2 <- r2[1:(match("Pooled (3 years)", r2$years) - 1), ]
+	x3 <- r3[1:(match("Pooled (3 years)", r3$years) - 1), ]
 
-	r1 <- before_pooled(r1, "years")
-	r2 <- before_pooled(r2, "years")
-	r3 <- before_pooled(r3, "years")
-
-	hdr <- names(r4)
+	grp <- names(r4)
+	grp[startsWith(grp, "...")] <- NA
+	grp <- grp[!is.na(grp)][cumsum(!is.na(grp))]
 	sub <- trimws(as.character(unlist(r4[1, ])))
-	pestn <- hdr
-	for (i in 2:length(pestn)) {
-		if (grepl("^\\.\\.\\.", pestn[i])) pestn[i] <- pestn[i - 1]
-	}
-	# Columns 40-42 are Ant population Rep 1-3 (blank in row 1)
-	ant_cols <- which(grepl("^Ant population", pestn))[1:3]
-	sub[ant_cols] <- c("Rep 1", "Rep 2", "Rep 3")
-	xi <- r4[-1, ]
-	names(xi) <- make.unique(ifelse(is.na(sub) | !nzchar(sub), paste0("blank", seq_along(sub)), sub))
-	xi <- before_pooled(xi, "years")
+	# the three "Rep" labels of the ant block are empty in the sheet
+	sub[which(grp == "Ant population")[1:3]] <- c("Rep 1", "Rep 2", "Rep 3")
+	x4 <- r4[-1, ]
+	names(x4) <- paste(grp, sub)
+	x4 <- x4[1:(match("Pooled (3 years)", x4$`Aphid population years`) - 1), ]
 
-	place <- function(site) {
-		s <- trimws(sub(",$", "", trimws(as.character(site))))
-		loc <- s
-		adm2 <- rep("Patna", length(s))
-		loc[s %in% c("Kurkuri, Patna", "Kurkuri")] <- "Kurkuri"
-		loc[s %in% c("Faridpur, Patna", "Faridpur")] <- "Faridpur"
-		loc[s %in% c("Maner, Patna", "Maner")] <- "Maner"
-		loc[s %in% c("Danapur, Patna", "Danapur")] <- "Danapur"
-		loc[s %in% c("Phulelpur, Patna", "Phulelpur", "Phuleapur")] <- "Phulelpur"
-		loc[s == "Korji"] <- "Korji"
-		kari <- grepl("^Kari", s)
-		meyar <- grepl("^Meyar", s)
-		loc[kari] <- "Kari"
-		loc[meyar] <- "Meyar"
-		adm2[kari | meyar] <- "Nalanda"
-		data.frame(location=loc, adm2=adm2)
-	}
-
-	pf <- place(r1$site)
-	pi <- place(r2$site)
-	fkeys <- data.frame(
-		location = c(pf$location, pi$location),
-		adm2 = c(pf$adm2, pi$adm2),
-		treatment = c(trimws(as.character(r1$Treatment)), trimws(as.character(r2$Treatment))),
-		yr = c(trimws(as.character(r1$years)), trimws(as.character(r2$years)))
+	# the same village is written in several ways across the sheets
+	sites <- data.frame(
+		site = c("CPRS-Patna", "Kurkuri, Patna", "Kurkuri,", "Faridpur, Patna", "Faridpur",
+			"Korji", "Korji, Patna", "Maner, Patna", "Maner", "Danapur, Patna", "Danapur",
+			"Phulelpur, Patna", "Phuleapur", "Kari, Bihar Sarif, Nalanda", "Meyar, Bihar Sarif, Nalanda"),
+		location = c("CPRS Patna", "Kurkuri", "Kurkuri", "Faridpur", "Faridpur",
+			"Korji", "Korji", "Maner", "Maner", "Danapur", "Danapur",
+			"Phulelpur", "Phulelpur", "Kari", "Meyar")
 	)
-	fkeys <- fkeys[!duplicated(paste(fkeys$location, fkeys$treatment, fkeys$yr, sep="|")), ]
+	stopifnot(all(c(x1$site, x2$site, x3$site) %in% sites$site))
 
-	skeys <- rbind(
-		data.frame(
-			treatment = rep(trimws(as.character(r3$Treatment)), times=3),
-			yr = rep(trimws(as.character(r3$years)), times=3),
-			rep = rep(1:3, each=nrow(r3))
-		),
-		data.frame(
-			treatment = rep(trimws(as.character(xi$Treatment)), times=3),
-			yr = rep(trimws(as.character(xi$years)), times=3),
-			rep = rep(1:3, each=nrow(xi))
-		)
-	)
-	skeys <- skeys[!duplicated(paste(skeys$treatment, skeys$yr, skeys$rep, sep="|")), ]
-
-	lp_map <- c(CT="conventional", ZT="none", MT="minimum tillage", PBs="permanent beds")
-
-	df <- data.frame(
-		trial_id = paste(fkeys$location, fkeys$yr, sep="_"),
-		country = "India",
-		adm1 = "Bihar",
-		adm2 = fkeys$adm2,
-		location = fkeys$location,
-		planting_date = substr(fkeys$yr, 1, 4),
-		harvest_date = paste0("20", substr(fkeys$yr, 6, 7)),
-		season = "rabi",
-		crop = "potato",
-		variety = NA_character_,
-		treatment = fkeys$treatment,
-		land_prep_method = unname(lp_map[fkeys$treatment]),
-		rep = NA_integer_,
-		severity_scale = "0-100",
-		stress = "pests;disease",
-		on_farm = TRUE,
-		is_survey = FALSE,
-		yr = fkeys$yr
-	)
-	ds <- data.frame(
-		trial_id = paste("CPRS_Patna", skeys$yr, sep="_"),
-		country = "India",
-		adm1 = "Bihar",
-		adm2 = "Patna",
-		location = "CPRS Patna",
-		planting_date = substr(skeys$yr, 1, 4),
-		harvest_date = paste0("20", substr(skeys$yr, 6, 7)),
-		season = "rabi",
-		crop = "potato",
-		variety = "Kufri Pukhraj",
-		treatment = skeys$treatment,
-		land_prep_method = unname(lp_map[skeys$treatment]),
-		rep = as.integer(skeys$rep),
-		severity_scale = "0-100",
-		stress = "pests;disease",
-		on_farm = FALSE,
-		is_survey = FALSE,
-		yr = skeys$yr
-	)
-	d <- rbind(df, ds)
-	d$record_id <- seq_len(nrow(d))
-	rownames(d) <- NULL
-
-	geo <- data.frame(
+	# station and village coordinates; not in the source, from the processor's memory
+	place <- data.frame(
 		location = c("CPRS Patna", "Kurkuri", "Faridpur", "Korji", "Maner", "Danapur", "Phulelpur", "Kari", "Meyar"),
+		adm2 = c("Patna", "Patna", "Patna", "Patna", "Patna", "Patna", "Patna", "Nalanda", "Nalanda"),
 		latitude = c(25.5922, 25.5657, 25.6601, 25.5583, 25.6460, 25.6358, 25.4334, 25.2520, 25.0515),
 		longitude = c(85.0747, 85.0831, 84.9158, 85.0150, 84.8729, 85.0465, 85.6315, 85.4817, 85.3720),
-		geo_uncertainty = c(1000, 3000, 5000, 5000, 5000, 5000, 5000, 5000, 5000)
+		geo_uncertainty = c(1000, rep(10000, 8))
 	)
-	gi <- match(d$location, geo$location)
-	d$latitude <- geo$latitude[gi]
-	d$longitude <- geo$longitude[gi]
-	d$geo_uncertainty <- geo$geo_uncertainty[gi]
+
+	tillage <- data.frame(
+		Treatment = c("CT", "ZT", "MT", "PBs"),
+		treatment = c("conventional tillage", "zero tillage with straw mulch", "minimum tillage", "permanent beds"),
+		land_prep_method = c("conventional", "none", "minimum tillage", "permanent beds")
+	)
+
+	# one on-farm record per village, treatment and season (both sheets have the same fields)
+	df <- unique(rbind(
+		data.frame(site=x1$site, Treatment=x1$Treatment, yr=x1$years),
+		data.frame(site=x2$site, Treatment=x2$Treatment, yr=x2$years)
+	))
+	df <- merge(merge(df, sites, by="site"), place, by="location")
+	df$variety <- NA_character_
+	df$rep <- NA_integer_
+	df$on_farm <- TRUE
+	# the station trial has one record per treatment, season and replicate
+	ds <- expand.grid(site="CPRS-Patna", yr=unique(x3$years), rep=1:3, Treatment=tillage$Treatment,
+		stringsAsFactors=FALSE)
+	ds <- merge(merge(ds, sites, by="site"), place, by="location")
+	ds$variety <- "Kufri Pukhraj"
+	ds$on_farm <- FALSE
+
+	d <- merge(rbind(df, ds), tillage, by="Treatment")
+	stopifnot(nrow(d) == nrow(df) + nrow(ds))
+	d$trial_id <- paste(d$location, d$yr, sep="_")
+	d$country <- "India"
+	d$adm1 <- "Bihar"
+	d$crop <- "potato"
+	d$season <- "rabi"
+	# rabi potato is planted at the end of the first year and harvested early in the second
+	d$planting_date <- substr(d$yr, 1, 4)
+	d$harvest_date <- paste0("20", substr(d$yr, 6, 7))
+	# the on-farm ZT fields are the PZTM practice: zero tillage under rice straw mulch
+	d$mulch_type <- ifelse(d$on_farm & d$Treatment == "ZT", "straw", NA_character_)
+	d$severity_scale <- "0-100"
+	d$stress <- "pests;disease"
 	d$geo_from_source <- FALSE
-	d$geo_source <- "georeferenced from station/village names"
+	d$geo_source <- "LLM memory"
+	d$is_survey <- FALSE
+	d$record_id <- 1:nrow(d)
 
-	fkey <- paste(d$location, d$treatment, d$yr, sep="|")
-	fkey[!d$on_farm] <- NA_character_
-	skey <- paste(d$treatment, d$yr, d$rep, sep="|")
-	skey[d$on_farm] <- NA_character_
-	d$yr <- NULL
-
-	fid <- match(paste(pf$location, trimws(as.character(r1$Treatment)), trimws(as.character(r1$years)), sep="|"), fkey)
-	iid <- match(paste(pi$location, trimws(as.character(r2$Treatment)), trimws(as.character(r2$years)), sep="|"), fkey)
-
-	align <- function(x, n) {
-		if (length(x) == 1) rep(x, n) else x
-	}
-	empty_long <- function() {
+	# turns a block of repeated-measurement columns into one row per measurement
+	tolong <- function(x, cols, record_id, order, growth_stage) {
 		data.frame(
-			record_id = integer(0),
-			order = integer(0),
-			growth_stage = character(0),
-			disease = character(0),
-			disease_severity = character(0),
-			pest_species = character(0),
-			pest_count = numeric(0),
-			insect_species = character(0),
-			insect_abundance = character(0)
-		)
-	}
-	add_sev <- function(id, values, ord, stage, disease) {
-		v <- as.numeric(values)
-		ok <- !is.na(v) & !is.na(id)
-		if (!any(ok)) return(empty_long())
-		st <- tolower(trimws(as.character(align(stage, length(id)))))
-		data.frame(
-			record_id = id[ok],
-			order = as.integer(align(ord, length(id)))[ok],
-			growth_stage = st[ok],
-			disease = disease,
-			disease_severity = as.character(v[ok]),
-			pest_species = NA_character_,
-			pest_count = NA_real_,
-			insect_species = NA_character_,
-			insect_abundance = NA_character_
-		)
-	}
-	add_arthropod <- function(id, values, ord, stage, species, is_pest) {
-		v <- as.numeric(values)
-		ok <- !is.na(v) & !is.na(id)
-		if (!any(ok)) return(empty_long())
-		st <- tolower(trimws(as.character(align(stage, length(id)))))
-		data.frame(
-			record_id = id[ok],
-			order = as.integer(align(ord, length(id)))[ok],
-			growth_stage = st[ok],
-			disease = NA_character_,
-			disease_severity = NA_character_,
-			pest_species = if (is_pest) species else NA_character_,
-			pest_count = if (is_pest) v[ok] else NA_real_,
-			insect_species = if (is_pest) NA_character_ else species,
-			insect_abundance = if (is_pest) NA_character_ else as.character(v[ok])
+			record_id = rep(record_id, length(cols)),
+			order = rep(order, each=nrow(x)),
+			growth_stage = rep(tolower(growth_stage), length(cols)),
+			value = as.numeric(unlist(x[cols], use.names=FALSE))
 		)
 	}
 
-	parts <- list()
-	k <- 0
-
-	diseases <- c(EB="early blight", LB="potato late blight", LC="leaf curl", BS="black scurf", CS="common scab")
-	for (p in names(diseases)) {
-		for (i in 1:10) {
-			k <- k + 1
-			parts[[k]] <- add_sev(fid, r1[[paste0(p, i)]], i, NA_character_, diseases[[p]])
-		}
-	}
-
-	pests <- c(ap="aphid", wf="whitefly", lm="leafminer", ptm="potato tuber moth", cp="cutworm", pbp="pentatomid bug")
-	for (p in names(pests)) {
-		for (i in 1:10) {
-			k <- k + 1
-			parts[[k]] <- add_arthropod(iid, r2[[paste0(p, i)]], i, r2$Stage, pests[[p]], TRUE)
-		}
-	}
-	beneficials <- c(lbp="lady beetle", sp="spider")
-	for (p in names(beneficials)) {
-		for (i in 1:10) {
-			k <- k + 1
-			parts[[k]] <- add_arthropod(iid, r2[[paste0(p, i)]], i, r2$Stage, beneficials[[p]], FALSE)
-		}
-	}
-
-	sblocks <- list(
-		list("early blight", c("Early blight (Severity%)-R1", "Early blight (Severity%)-R2", "Early blight (Severity%)-R3")),
-		list("potato late blight", c("Late blight (Severity %) R1", "Late blight (Severity %) R2", "Late blight (Severity %) R3")),
-		list("leaf curl", c("Leaf curl (severity %) R1", "Leaf curl (severity %) R2", "Leaf curl (severity %) R3"))
+	diseases <- data.frame(
+		prefix = c("EB", "LB", "LC", "BS", "CS"),
+		disease = c("early blight", "potato late blight", "leaf curl", "black scurf", "common scab")
 	)
-	for (b in sblocks) {
-		for (r in 1:3) {
-			sid <- match(paste(trimws(as.character(r3$Treatment)), trimws(as.character(r3$years)), r, sep="|"), skey)
-			k <- k + 1
-			parts[[k]] <- add_sev(sid, r3[[b[[2]][r]]], NA_integer_, r3$Stage, b[[1]])
-		}
-	}
+	bugs <- data.frame(
+		prefix = c("ap", "wf", "lm", "ptm", "cp", "pbp", "lbp", "sp"),
+		species = c("aphid", "whitefly", "leafminer", "potato tuber moth", "cutworm",
+			"pentatomid bug", "lady beetle", "spider"),
+		is_pest = c(TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, FALSE)
+	)
+	# the station sheets name the same groups differently
+	sdis <- data.frame(
+		prefix = c("Early blight (Severity%)-R", "Late blight (Severity %) R", "Leaf curl (severity %) R"),
+		disease = c("early blight", "potato late blight", "leaf curl")
+	)
+	sbugs <- data.frame(
+		prefix = c("Aphid population", "White fly population", "Leafminer population",
+			"Cut worm (Agrotis ipsilon", "Lady beetal population", "Pentatomid bug population",
+			"Spider mite population", "Ant population"),
+		species = c("aphid", "whitefly", "leafminer", "cutworm", "lady beetle", "pentatomid bug",
+			"spider mite", "ant"),
+		is_pest = c(TRUE, TRUE, TRUE, TRUE, FALSE, TRUE, TRUE, FALSE)
+	)
 
-	lab <- function(h) {
-		h <- tolower(h)
-		if (grepl("aphid", h)) return(list(name="aphid", pest=TRUE))
-		if (grepl("white", h)) return(list(name="whitefly", pest=TRUE))
-		if (grepl("leaf", h)) return(list(name="leafminer", pest=TRUE))
-		if (grepl("cut", h)) return(list(name="cutworm", pest=TRUE))
-		if (grepl("pentatom", h)) return(list(name="pentatomid bug", pest=TRUE))
-		if (grepl("spider mite", h)) return(list(name="spider mite", pest=TRUE))
-		if (grepl("lady|beetal|beetle", h)) return(list(name="lady beetle", pest=FALSE))
-		if (grepl("spider", h)) return(list(name="spider", pest=FALSE))
-		if (grepl("^ant", h)) return(list(name="ant", pest=FALSE))
-		list(name=h, pest=TRUE)
-	}
-	for (r in 1:3) {
-		cols <- which(sub == paste("Rep", r))
-		for (col in cols) {
-			sid <- match(paste(trimws(as.character(xi$Treatment)), trimws(as.character(xi$years)), r, sep="|"), skey)
-			info <- lab(pestn[col])
-			k <- k + 1
-			parts[[k]] <- add_arthropod(sid, xi[[col]], NA_integer_, xi$Stage, info$name, info$pest)
-		}
-	}
+	stopifnot(all(paste0(rep(diseases$prefix, each=10), 1:10) %in% names(x1)))
+	stopifnot(all(paste0(rep(bugs$prefix, each=10), 1:10) %in% names(x2)))
+	stopifnot(all(paste0(rep(sdis$prefix, each=3), 1:3) %in% names(x3)))
+	stopifnot(all(paste(rep(sbugs$prefix, each=3), "Rep", 1:3) %in% names(x4)))
 
-	dlong <- do.call(rbind, parts)
+	fid1 <- d$record_id[match(paste(x1$site, x1$Treatment, x1$years), paste(d$site, d$Treatment, d$yr))]
+	fid2 <- d$record_id[match(paste(x2$site, x2$Treatment, x2$years), paste(d$site, d$Treatment, d$yr))]
+	sid <- lapply(1:3, function(i)
+		d$record_id[match(paste(x3$Treatment, x3$years, i), paste(d$Treatment, d$yr, d$rep))])
+	sid4 <- lapply(1:3, function(i)
+		d$record_id[match(paste(x4$`Aphid population Treatment`, x4$`Aphid population years`, i),
+			paste(d$Treatment, d$yr, d$rep))])
+	stopifnot(!anyNA(c(fid1, fid2, unlist(sid), unlist(sid4))))
+
+	long1 <- do.call(rbind, lapply(1:nrow(diseases), function(i) {
+		z <- tolong(x1, paste0(diseases$prefix[i], 1:10), fid1, 1:10, NA_character_)
+		z$disease <- diseases$disease[i]
+		z
+	}))
+	long3 <- do.call(rbind, lapply(1:nrow(sdis), function(i) {
+		z <- do.call(rbind, lapply(1:3, function(r)
+			tolong(x3, paste0(sdis$prefix[i], r), sid[[r]], NA_integer_, x3$Stage)))
+		z$disease <- sdis$disease[i]
+		z
+	}))
+	dis <- rbind(long1, long3)
+	dis <- data.frame(dis[, c("record_id", "order", "growth_stage")], disease=dis$disease,
+		disease_severity = as.character(dis$value), pest_species=NA_character_, pest_count=NA_real_,
+		insect_species=NA_character_, insect_abundance=NA_character_)
+
+	long2 <- do.call(rbind, lapply(1:nrow(bugs), function(i) {
+		z <- tolong(x2, paste0(bugs$prefix[i], 1:10), fid2, 1:10, x2$Stage)
+		z$species <- bugs$species[i]
+		z$is_pest <- bugs$is_pest[i]
+		z
+	}))
+	long4 <- do.call(rbind, lapply(1:nrow(sbugs), function(i) {
+		z <- do.call(rbind, lapply(1:3, function(r)
+			tolong(x4, paste(sbugs$prefix[i], "Rep", r), sid4[[r]], NA_integer_,
+				x4$`Aphid population Stage`)))
+		z$species <- sbugs$species[i]
+		z$is_pest <- sbugs$is_pest[i]
+		z
+	}))
+	ins <- rbind(long2, long4)
+	ins <- data.frame(ins[, c("record_id", "order", "growth_stage")], disease=NA_character_,
+		disease_severity = NA_character_,
+		pest_species = ifelse(ins$is_pest, ins$species, NA_character_),
+		pest_count = ifelse(ins$is_pest, ins$value, NA_real_),
+		insect_species = ifelse(ins$is_pest, NA_character_, ins$species),
+		insect_abundance = ifelse(ins$is_pest, NA_character_, as.character(ins$value))
+	)
+
+	dlong <- rbind(dis, ins)
+	dlong <- dlong[!is.na(dlong$disease_severity) | !is.na(dlong$pest_count) | !is.na(dlong$insect_abundance), ]
+	stopifnot(!anyDuplicated(dlong[, c("record_id", "order", "growth_stage", "disease", "pest_species", "insect_species")]))
+	dlong <- dlong[order(dlong$record_id), ]
 	rownames(dlong) <- NULL
 
-	carobiner::write_files(path, meta, d, long=dlong, issues = issues, notes = notes)
+	d$site <- NULL
+	d$Treatment <- NULL
+	d$yr <- NULL
+	rownames(d) <- NULL
+
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

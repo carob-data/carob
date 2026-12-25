@@ -2,10 +2,10 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# pathotype: Magnaporthe/Pyricularia grisea pathotype-isolate code (Pg 45, Pg 53, Pg 56, Pg 118, Pg 119)
+# pathotype: code of the pathogen pathotype or isolate that was inoculated (here Pg 45, Pg 53, Pg 56, Pg 118 and Pg 119 of Pyricularia grisea)
 
 ## NEW VALUES
-# pathogen: Pyricularia grisea (anamorph of Magnaporthe grisea)
+# pathogen: Pyricularia grisea (anamorph of Magnaporthe grisea; already used as the pathogen of "blast" in values_disease.csv, but missing from values_pathogen.csv)
 
 carob_script <- function(path) {
 
@@ -16,18 +16,22 @@ This database includes the research work carried out on evaluation of 160 Pearl 
 "
 
 issues <- "
-	Only 25-line mean extract provided; replicate scores for 160 B-lines × 5 pathotypes × 3 reps not deposited.
-	Greenhouse screening (allowed for variety-trait experiments); sowing date unreported (Dataverse window 2014-2016).
+	Only 25 of the 160 lines were deposited, as means; the ANOVA file shows 160 x 5 x 3 observations were made.
+	The screening was in a greenhouse; the Dataverse geographicUnit nevertheless gives a field block (BP 07) and there are no coordinates for the greenhouse itself.
+	No planting date; the Dataverse time period (2014-06-14 to 2016-11-25) covers more than this experiment.
 "
 
 notes <- "
-	Missing: yield, yield_part, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
+	MISSING: yield, yield_part, yield_moisture, irrigated, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
 	Greenhouse blast screening of pearl millet B-lines vs five Pyricularia grisea isolates at ICRISAT Patancheru (BP 07).
-	Publication (no DOI found): Yella Goud et al. (2016), Indian Journal of Plant Protection 44(1): 83-87.
-	Scores on 1-9 blast scale; typo \"IICMB 97222\" corrected to \"ICMB 97222\" (confirmed in paper).
-	Coords: estimated ICRISAT Patancheru station (geo_from_source = FALSE).
-	Not processed: ANOVA ...xlsx: ANOVA summary only (DF, SS, MSS, F), not plot observations.
-	Not processed: IJPP extract Mean column (mean of five pathotype scores per line).
+	The data are the extract of a table in the Indian Journal of Plant Protection (the file name refers to it); the paper could not be consulted.
+	Blast reaction was scored on a 1-9 scale. The values are means over the three replicates, not single observations.
+	ICMR 06444 is the resistant check and ICMB 95444 the susceptible check (mean score 8.0 against all five pathotypes); the other 23 entries are B-lines (seed parents).
+	\"IICMB 97222\" was changed to \"ICMB 97222\"; all other entries use the ICMB prefix and there is no ICRISAT line with a double I.
+	Coordinates are for the ICRISAT Patancheru research station from LLM memory; adm2 was not set because the district (Sangareddy since 2016, Medak before) could not be matched to GADM.
+	NOT PROCESSED: ANOVA Evaluation of ... .xlsx (analysis of variance table only: df, SS, MSS, F); it is used here only to document the size of the original experiment.
+	NOT PROCESSED: Metadata Evaluation of ... .docx (explains the abbreviations of the ANOVA table).
+	NOT PROCESSED, from the IJPP extract: Mean (mean of the five pathotype scores of a line, can be recomputed).
 "
 
 	uri <- "doi:10.21421/D2/R4TFQF"
@@ -44,7 +48,7 @@ notes <- "
 		response_vars = "disease_severity",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 60
 	)
 
@@ -55,7 +59,6 @@ notes <- "
 	codes <- c("Pg 45", "Pg 53", "Pg 56", "Pg 118", "Pg 119")
 	n <- nrow(r)
 	variety <- trimws(r$Entry)
-	# Fix spelling typo in row 4 ("IICMB 97222" -> "ICMB 97222", confirmed in Yella Goud et al. 2016)
 	variety[variety == "IICMB 97222"] <- "ICMB 97222"
 	vtype <- rep("breeding line", n)
 	vtype[variety == "ICMR 06444"] <- "resistant check"
@@ -78,11 +81,11 @@ notes <- "
 	d$adm1 <- "Telangana"
 	d$location <- "ICRISAT Patancheru"
 	d$site <- "BP 07"
-	# Estimated ICRISAT Patancheru station coordinates
 	d$longitude <- 78.275
 	d$latitude <- 17.511
 	d$geo_uncertainty <- 2000
 	d$geo_from_source <- FALSE
+	d$geo_source <- "LLM memory"
 	d$trial_id <- "1"
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE

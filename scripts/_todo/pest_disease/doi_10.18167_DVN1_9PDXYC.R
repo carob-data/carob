@@ -2,10 +2,8 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# quadrat_id: quadrat number (1-5) within each plot x weeding modality
-
-## NEW VALUES
-# soil_type: sc (unlisted soil code; as/s/sa mapped to texture)
+# quadrat_id: number of the quadrat (1 to 5) in each half of the field
+# weed_family: botanical family of the weed species
 
 carob_script <- function(path) {
 
@@ -16,18 +14,18 @@ Comparative experimental study of the effect of mechanical weeding compared to m
 "
 
 issues <- "
-	One Floristique score (HPYSU in CAM-VAL-0889) is 11 outside the 1-9 scale; cover set to NA.
-	Floristique uses EPPO/Bayer codes only; no species-name lookup in the workbook.
-	Sol code \"sc\" (247 rows) not in Meta donnees legend; soil_texture NA, soil_type kept as \"sc\".
-	Mafa-Kilda coordinates from Mapcarta (5 km uncertainty); author should verify.
+	Soil codes \"sa\" and \"sc\" are not in the legend; sa is taken as sandy clay loam and sc is NA
+	Fields 11 and 21 have records with ploughing and with direct sowing; other fields have only one of these
+	One species score (HPYSU in CAM-VAL-0889) is 11, outside the scale; weed_species_cover is NA
+	Vall et al. (2003) describe 13 plots with yields, but the data have 22 fields and no yields
+	19 of the 71 species codes have no name in the sister datasets
 "
 
 notes <- "
-	Missing: yield, yield_moisture, yield_part, N_fertilizer, P_fertilizer, K_fertilizer, planting_date, harvest_date
-	On-farm cotton weeding trial at Mafa-Kilda (2001): mechanical vs hand weeding x ploughing/no-till.
-	Visit timing from Epoque mapped to terminag timing; 1-9 abundance -> % cover per DOC.
-	Not processed: Stagiaire (observer) and Climat (constant tropical).
-	Not processed: Meta donnees and FLO/FAC/PA-FLO .txt exports (duplicates).
+	Each field has a half with mechanical weeding and a half with hand weeding, with five quadrats in each half
+	weeding_times is the number of weedings done before the observation
+	Weed cover is the mid-class cover of the scores of 1 to 9
+	NOT PROCESSED: name of the observer, climate
 "
 
 	uri <- "doi:10.18167/DVN1/9PDXYC"
@@ -35,104 +33,116 @@ notes <- "
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=2,
-		data_organization = "CIRAD; UPEC",
-		publication = NA,
+		data_organization = "CIRAD;UPEC",
+		publication = "https://agritrop.cirad.fr/509820/;https://agritrop.cirad.fr/485089/",
 		project = "PRASAC",
-		design = "on-farm; 22 fields x 2 weeding methods x ploughing/no-till",
+		design = "22 farmers' fields split in mechanical and hand weeding; 5 quadrats per half; ploughing or direct sowing differs by field",
 		data_type = "on-farm experiment",
 		treatment_vars = "weeding_method;land_prep_method",
 		response_vars = "weed_cover;weed_species;weed_species_cover",
 		carob_contributor = NA,
-		carob_LLM = "Gemini 4 Neon",
 		carob_date = "202?-??-??",
-		carob_completion = 90
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 95
 	)
 
 	f <- ff[basename(ff) == "CAM-VAL-2001-COT-AD.xlsx"]
-	r1 <- carobiner::read.excel(f, sheet = "Facteurs")
-	r2 <- carobiner::read.excel(f, sheet = "Floristique")
+	r1 <- carobiner::read.excel(f, sheet="Facteurs", col_types="text")
+	r2 <- carobiner::read.excel(f, sheet="Floristique")
 
-	get_row <- function(label) trimws(as.character(unname(unlist(r1[r1[[1]] == label, -1]))))
+	# Facteurs has the surveys in columns and the variables in rows
+	r <- data.frame(t(r1[,-1]))
+	colnames(r) <- trimws(r1[[1]])
 
-	# 1-9 abundance scale -> % cover (CAM-VAL-2001-COT-AD-DOC.txt)
+	# mid-class cover (%) of the abundance scores 1 to 9 (Méta Données)
 	cover <- c(1, 7, 15, 30, 50, 70, 85, 93, 100)
 
-	prev_map <- c(
-		"arachide" = "groundnut",
-		"jach\u00e8re" = "none",
-		"ma\u00efs" = "maize",
-		"ni\u00e9b\u00e9" = "cowpea",
-		"sorgho" = "sorghum"
-	)
-	weed_map <- c(att = "mechanical", man = "manual")
-	prep_map <- c(lab = "ploughing", sd = "none")
-	epoque_map <- c(
-		"1" = "before ploughing",
-		"2" = "after ploughing",
-		"3" = "before 1st weeding",
-		"4" = "after 1st weeding",
-		"5" = "before 2nd weeding",
-		"6" = "after 2nd weeding",
-		"7" = "before ridging",
-		"8" = "after ridging"
-	)
-	sol_tex_map <- c(as = "sandy clay", s = "sand", sa = "sandy clay loam", sc = NA_character_)
-	sol_type_map <- c(as = "clayey sand", s = "sandy", sa = "sandy clay", sc = "sc")
-
-	survey_id <- names(r1)[-1]
-	parc <- as.integer(as.numeric(get_row("Parcelle")))
-	plac <- as.integer(as.numeric(get_row("Placette")))
-	mod <- tolower(get_row("Modalit\u00e9"))
-	itk <- tolower(get_row("ITK"))
-	sol <- tolower(get_row("Sol"))
-	epq <- as.character(as.integer(as.numeric(get_row("Epoque"))))
-	enh <- as.integer(as.numeric(get_row("Enherbement")))
-	irr <- tolower(get_row("Irrigation"))
+	crops <- c("arachide"="groundnut", "jachère"="none", "maïs"="maize", "niébé"="cowpea", "sorgho"="sorghum")
+	timing <- c("after ploughing", "before 1st weeding", "after 1st weeding", "before 2nd weeding", "after 2nd weeding", "before ridging")
+	epoch <- as.integer(r$Epoque)
 
 	d <- data.frame(
-		record_id = seq_along(survey_id),
-		trial_id = paste0("Mafa-Kilda_", parc),
-		plot_id = paste0("P", parc, "_", mod, "_", plac),
-		quadrat_id = plac,
-		date = as.character(as.Date(as.numeric(get_row("Date")), origin = "1899-12-30")),
-		timing = unname(epoque_map[epq]),
-		order = as.integer(epq),
+		record_id = 1:nrow(r),
+		trial_id = paste0("Mafa-Kilda_", as.integer(r$Parcelle)),
+		plot_id = paste0(as.integer(r$Parcelle), "_", r$Modalité),
+		quadrat_id = as.integer(r$Placette),
 		country = "Cameroon",
 		adm1 = "Nord",
-		adm2 = "B\u00e9nou\u00e9",
-		location = carobiner::fix_name(get_row("Lieu"), "title"),
+		adm2 = "Bénoué",
+		location = r$Lieu,
 		latitude = 9.1991,
 		longitude = 13.4999,
 		geo_uncertainty = 5000,
 		geo_source = "Mapcarta (Mafa Kilda, Benoue)",
 		geo_from_source = FALSE,
+		date = as.character(as.Date(as.numeric(r$Date), origin="1899-12-30")),
+		# the codes in the source are 1 (before ploughing) to 8 (after ridging); 1 and 8 were not used
+		timing = timing[epoch - 1],
+		order = epoch - 1L,
 		crop = "cotton",
-		previous_crop = unname(prev_map[tolower(get_row("Precedent"))]),
-		treatment = paste(unname(weed_map[mod]), unname(prep_map[itk]), sep = "; "),
-		weeding_done = TRUE,
-		weeding_method = unname(weed_map[mod]),
-		land_prep_method = unname(prep_map[itk]),
-		soil_texture = unname(sol_tex_map[sol]),
-		soil_type = unname(sol_type_map[sol]),
-		weed_cover = cover[match(enh, 1:9)],
-		irrigated = irr %in% c("inonde", "inond\u00e9"),
-		irrigation_method = ifelse(irr %in% c("inonde", "inond\u00e9"), "flood", "none"),
+		previous_crop = unname(crops[tolower(r$Precedent)]),
+		treatment = paste(c(att="mechanical weeding", man="hand weeding")[r$Modalité], c(lab="ploughing", sd="direct sowing")[r$ITK], sep=", "),
+		# att = "culture attelée" (animal traction)
+		weeding_method = c(att="mechanical", man="manual")[r$Modalité],
+		weeding_implement = c(att="cultivator", man="manual")[r$Modalité],
+		weeding_times = c(0L, 0L, 1L, 1L, 2L, 2L)[epoch - 1],
+		land_prep_method = c(lab="ploughing", sd="none")[r$ITK],
+		soil_texture = c(as="sandy clay", s="sand", sa="sandy clay loam", sc=NA)[r$Sol],
+		weed_cover = cover[as.numeric(r$Enherbement)],
+		irrigated = FALSE,
+		irrigation_method = "none",
 		stress = "weeds",
 		intercropped = FALSE,
 		on_farm = TRUE,
 		is_survey = FALSE
 	)
+	d$weeding_done <- d$weeding_times > 0
 
-	score <- as.matrix(r2[, -1])
-	j <- which(!is.na(score) & score > 0, arr.ind = TRUE)
-	col_ids <- colnames(score)[j[, "col"]]
-	sc_vals <- as.integer(score[j])
+	score <- as.matrix(r2[,-1])
+	i <- which(score > 0, arr.ind=TRUE)
+	record <- match(colnames(score)[i[,2]], colnames(r1)[-1])
 	long <- data.frame(
-		record_id = match(col_ids, survey_id),
-		trial_id = d$trial_id[match(col_ids, survey_id)],
-		weed_species = trimws(as.character(r2[[1]][j[, "row"]])),
-		weed_species_cover = cover[match(sc_vals, 1:9)]
+		record_id = record,
+		trial_id = d$trial_id[record],
+		code = trimws(r2[[1]][i[,1]]),
+		weed_species_cover = cover[score[i]]
 	)
 
-	carobiner::write_files(path, meta, d, long = long, issues = issues, notes = notes)
+	# The workbook has codes only. The names come from the species lists in the sister datasets
+	# EVCQFR, H7AJUK, MWLOQ0, NQYPEY, VUFFWE and ZH4W5M. Codes that these do not have are kept.
+	spp <- data.frame(matrix(c(
+		"ACNHI", "Acanthospermum hispidum", "Asteraceae", "AMAVI", "Amaranthus viridis", "Amaranthaceae",
+		"ANUSE", "Annona senegalensis", "Annonaceae", "ARHHY", "Arachis hypogaea", "Fabaceae",
+		"BOEER", "Boerhavia erecta", "Nyctaginaceae", "BOISY", "Spermacoce stachydea", "Rubiaceae",
+		"BRALA", "Urochloa lata", "Poaceae", "BULBA", "Bulbostylis barbata", "Cyperaceae",
+		"BULCI", "Bulbostylis cioniana", "Cyperaceae", "CASOB", "Senna obtusifolia", "Fabaceae Caesalpiniaceae",
+		"CEOAR", "Celosia argentea", "Amaranthaceae", "CLEVI", "Cleome viscosa", "Cleomaceae",
+		"COMBE", "Commelina benghalensis", "Commelinaceae", "COMFO", "Commelina forskalaei", "Commelinaceae",
+		"CRGOL", "Corchorus olitorius", "Malvaceae", "CRGTD", "Corchorus tridens", "Malvaceae",
+		"CUMME", "Cucumis melo", "Cucurbitaceae", "CYPES", "Cyperus esculentus", "Cyperaceae",
+		"CYPRO", "Cyperus rotundus", "Cyperaceae", "DAAOL", "Daniellia oliveri", "Fabaceae",
+		"DIGHO", "Digitaria horizontalis", "Poaceae", "DTTAE", "Dactyloctenium aegyptium", "Poaceae",
+		"ELEIN", "Eleusine indica", "Poaceae", "EPHHI", "Euphorbia hirta", "Euphorbiaceae",
+		"EPHHL", "Euphorbia heterophylla", "Euphorbiaceae", "ERACI", "Eragrostis ciliaris", "Poaceae",
+		"ERATM", "Eragrostis tremula", "Poaceae", "FIMDI", "Fimbristylis dichotoma", "Cyperaceae",
+		"HAKGR", "Hackelochloa granularis", "Poaceae", "HIBAS", "Hibiscus asper", "Malvaceae",
+		"HIBCA", "Hibiscus cannabinus", "Malvaceae", "HIBSB", "Hibiscus sabdariffa", "Malvaceae",
+		"HIBSU", "Hibiscus surattensis", "Malvaceae", "HPYSP", "Hyptis spicigera", "Lamiaceae",
+		"HPYSU", "Hyptis suaveolens", "Lamiaceae", "INDDN", "Indigofera dendroides", "Fabaceae",
+		"IPOER", "Ipomoea eriocarpa", "Convolvulaceae", "LEVMA", "Leucas martinicensis", "Lamiaceae",
+		"MEEMA", "Melothria maderaspatana", "Cucurbitaceae", "MOLNU", "Paramollugo nudicaulis", "Molluginaceae",
+		"MTCVI", "Mitracarpus hirtus", "Rubiaceae", "NENCA", "Nelsonia canescens", "Acanthaceae",
+		"PASSC", "Paspalum scrobiculatum", "Poaceae", "PESPO", "Pennisetum polystachion", "Poaceae",
+		"ROOEX", "Rottboellia cochinchinensis", "Poaceae", "SETBA", "Setaria barbata", "Poaceae",
+		"SHWAM", "Schwenckia americana", "Solanaceae", "SPCRA", "Spermacoce radiata", "Rubiaceae",
+		"TEPBR", "Tephrosia bracteolata", "Fabaceae", "TRQPR", "Tridax procumbens", "Asteraceae",
+		"VIGSI", "Vigna unguiculata", "Fabaceae", "ZEAMX", "Zea mays", NA
+	), ncol=3, byrow=TRUE))
+	colnames(spp) <- c("code", "weed_species", "weed_family")
+	long <- merge(long, spp, by="code", all.x=TRUE)
+	i <- is.na(long$weed_species)
+	long$weed_species[i] <- long$code[i]
+	long$code <- NULL
+
+	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

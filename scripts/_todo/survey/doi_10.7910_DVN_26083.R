@@ -23,6 +23,7 @@ The objective of the study is to monitor the changes in rice farming in the majo
 	Fertilizer Puersa is not known. 25-0-0 was taken to be ammonium chloride; this is an interpretation.
 	The S in 16-20-0 (about 13%) is not included because the product may not have been ammonium phosphate sulfate.
 	Active ingredients of pesticide brands were not checked with product labels.
+	Snailkill and Bayonet are taken as metaldehyde, as in the data of doi:10.7910/DVN/26228 (IRRI); not confirmed with a product label.
 	Rice yield is of rough rice as harvested; the moisture content was not reported.
 "
 	notes <- "
@@ -307,7 +308,8 @@ The objective of the study is to monitor the changes in rice farming in the majo
 		data.frame(brand="pyanchor", class="herbicide", ai="pyribenzoxim"),
 		data.frame(brand=c("roundup", "touchdown"), class="herbicide", ai="glyphosate"),
 		data.frame(brand="topshots", class="herbicide", ai="cyhalofop-butyl;penoxsulam"),
-		data.frame(brand=c("bayluscide", "snailkill", "bayonet", "surekill", "niclomax", "necklomax"), class="molluscicide", ai="niclosamide"),
+		data.frame(brand=c("bayluscide", "surekill", "niclomax", "necklomax"), class="molluscicide", ai="niclosamide"),
+		data.frame(brand=c("snailkill", "bayonet"), class="molluscicide", ai="metaldehyde"),
 		data.frame(brand="metabait", class="molluscicide", ai="metaldehyde"),
 		data.frame(brand="dithane", class="fungicide", ai="mancozeb"),
 		data.frame(brand="racumin", class="rodenticide", ai="coumatetralyl"),

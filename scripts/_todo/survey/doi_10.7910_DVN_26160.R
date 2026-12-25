@@ -2,8 +2,8 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# land_type_: lowland or upland parcel
-# establishment_method_: rice establishment code (WSR = wet seeded, DSR = dry seeded; "DSR-dibbled" = seeds in holes dug with a tool)
+# ethnicity: ethnic group of the household
+# wealth_status: wealth of the household (well-off, average or poor)
 
 carob_script <- function(path) {
 
@@ -14,28 +14,27 @@ This farm household survey is an activity under the socio-economic component of 
 "
 
 issues <- "
-	No coordinates. Georeference villages Silalek (Xiengngen district) and Fay (Pak Ou district), Luang Prabang province. Check adm2 spellings against GADM.
-	Rice production may be paddy or milled; not stated.
-	Upland records 2001-2005; fertilizer only merged to 2005 rice records. Lowland plots with DS (dry season) are few (17).
-	Variety \"2,3\"/\"7,3\" and Glut \"1,2\" are mixtures on one plot; kept as \"a; b\".
-	Mixed cropping (Cropping = 2): unclear whether Area is the full plot or a share.
-	Not processed: Asset, Changes & Problems, Consumption, Credit, Crop disposal, Farm practices, Food security, HHInfo (head age/sex/ethnicity), Income, Landhold (tenure, irrigation source), Landuse-Garden, Landuse-Others, Nonrice (costs), Rice input RLabor, input costs.
-	write_files: missing coordinates; invalid crop \"job's tears\" and fertilizer_type \"16-20-0\" (not in terminag); NA yield where Prod is empty (many upland history records).
-	The \"Wealth\" sheet of Code description.xls lists household head names (personal data); not used.
+	Tenure code 2 is 'rented-out' in the code description, but households grow crops on these parcels. land_tenure is NA for them.
+	It is not stated that the rice harvest is paddy (as assumed).
+	Coordinates are approximate, and the names of the districts were not checked against GADM.
 "
 
 notes <- "
-	Household-head characteristics are from the household module matched by survey household ID.
-	CPWF-IFAD baseline household survey (2006), Luang Prabang, Laos; districts Xiengngen (village Silalek) and Pak Ou (village Fay), ~150 farmers.
-	Sheets are \"Excel forms\" with several header rows; short variable names are in the last header row.
-	Main records: \"Landhold & Landuse.xls\" sheet \"Landuse\" (lowland 2005 and upland parcels 2001-2005). One row per household x environment x year x season x parcel x plot x crop.
-	yield = Prod (kg) / Area (ha). Rice production is taken to be paddy (not stated explicitly).
-	Crop, variety, establishment codes decoded from \"Code description.xls\". Variety is sometimes a name (e.g. \"Khaikhiet\") or two codes (\"2,3\"); kept as given (codes decoded).
-	Fertilizer from \"Rice input.xls\" sheet RMatInput (rice, 2005), merged by district, farmer, land type, season, parcel and plot.
-	FertType1 was typed as N-P-K grade and Excel turned it into a time: \"46:00:00\" and 1.9166667 (= 46 hours) are urea 46-0-0; \"16:20:00\" is 16-20-0 (code description).
-	16-20-0 taken as N-P2O5-K2O grade; P = P2O5 / 2.29.
-	Missing: Unreported: irrigated.
-	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, CPWF-IFAD landscape management in Laos. Observation records are missing from d until this file is standardized.
+	Household survey in 2006 in two villages in Luang Prabang province. Same questionnaire as doi:10.7910/DVN/26159 (Vietnam).
+	One record for each household, parcel, plot, season and crop. Nearly all records are for 2005.
+	Inputs and labour were asked for one or more rice plots of each household. They are linked by household, parcel, plot and season.
+	Inputs for two plots or parcels together (5 cases) are used for both, per ha.
+	The type of fertilizer was changed to a time by Excel: 46:00:00 is urea (46-0-0) and 16:20:00 is 16-20-0.
+	Costs of inputs of other crops, prices and sales are linked by household and crop.
+	Prices are farm gate prices. percentage_sold is for all harvests of that crop (and type of rice) of the household.
+	Labour above 700 person-days/ha set to NA (1), as for doi:10.7910/DVN/26159.
+	Labour is in person-days, for all activities. labour_cost is the cost of hired labour. Labour that is included in the hire of tractors is not known.
+	equipment_cost is the cost of hired tractors and threshers.
+	The lowland was transplanted (code 3 in the table with land use), and upland rice was sown in holes.
+	Crop code 11 is cucumber ('not cantaloupe' in the code description).
+	474 upland records for 2001 to 2004 without a harvest were removed. They only have the crop and the area.
+	MISSING: names of pesticides, and planting and harvest dates (only the year).
+	NOT PROCESSED: crops in gardens and plantations (no harvest), assets, consumption, food security, livestock and other income, credit, and changes and problems in agriculture.
 "
 
 	uri <- "doi:10.7910/DVN/26160"
@@ -48,101 +47,239 @@ notes <- "
 		project = "CPWF-IFAD",
 		design = NA,
 		data_type = "survey",
-		treatment_vars = NA,
+		treatment_vars = "none",
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
-		carob_LLM = "Codex GPT-6",
-		carob_completion = 35
+		carob_LLM = "Codex GPT-6; Claude Opus 5.6",
+		carob_completion = 85
 	)
 
 	f1 <- ff[basename(ff) == "Landhold & Landuse.xls"]
 	f2 <- ff[basename(ff) == "Rice input.xls"]
-	fHh <- ff[basename(ff) == "HHInfo.xls"]
-	r1 <- carobiner::read.excel(f1, sheet="Landuse", skip=9)
-	r2 <- carobiner::read.excel(f2, sheet="RMatInput", skip=7)
-	rHh <- carobiner::read.excel(fHh, sheet="HHInfo", skip=6, col_types="text")
+	f3 <- ff[basename(ff) == "Nonrice.xls"]
+	f4 <- ff[basename(ff) == "Income.xls"]
+	f5 <- ff[basename(ff) == "Crop disposal.xls"]
+	f6 <- ff[basename(ff) == "HHInfo.xls"]
+	f7 <- ff[basename(ff) == "Farm practices.xls"]
 
-	# Crop code 3 (Job's tears) is not in terminag values_crop; set crop to NA and retain crop_label_
-	crops <- c("1"="rice", "2"="maize", "4"="sesame", "5"="banana", "7"="soybean", "8"="groundnut", "11"="cucumber")
-	varieties <- c("1"="TDK1", "2"="Khao Phekhao", "3"="Khao Chaoleuang", "4"="Khao Phedeng", "5"="Khao metgnay",
-		"6"="Khaonone", "7"="Khao nok", "8"="Khao metam", "9"="Khao none noy", "10"="Khaochao Na Ngao")
-	decode <- function(x, codes) {
-		sapply(strsplit(as.character(x), ","), function(i) {
-			if (all(is.na(i))) return(NA)
-			v <- ifelse(i %in% names(codes), codes[i], i)
-			paste(v, collapse="; ")
-		})
-	}
+	r1 <- carobiner::read.excel(f1, sheet="Landuse", skip=9, col_types="text")
+	r2 <- carobiner::read.excel(f1, sheet="Landhold", skip=6, col_types="text")
+	r3 <- carobiner::read.excel(f2, sheet="RMatInput", skip=7, col_types="text")
+	r4 <- carobiner::read.excel(f2, sheet="RLabor", skip=5, col_types="text")
+	r5 <- carobiner::read.excel(f3, sheet="Nonrice", skip=4, col_types="text")
+	r6 <- carobiner::read.excel(f4, sheet="Crop sale", skip=6, col_types="text")
+	r7 <- carobiner::read.excel(f5, sheet="Crop disposal", skip=5, col_types="text")
+	r8 <- carobiner::read.excel(f6, sheet="HHInfo", skip=6, col_types="text")
+	r9 <- carobiner::read.excel(f7, sheet="Farm practices", skip=6, col_types="text")
 
+	## crops on lowland and upland parcels
 	d <- data.frame(
-		district = r1$District,
-		farmer = r1$Farmer,
-		land_type_ = tolower(r1$Environment),
-		planting_date = as.character(r1$Year),
-		season = c(DS="dry", WS="wet")[r1$Season],
+		land_type = tolower(r1$Environment),
+		hhid = paste(r1$District, r1$Farmer, sep="-"),
+		planting_date = r1$Year,
+		season_code = r1$Season,
 		field_id = r1$Parcel,
-		plot_id = as.character(r1$Plot),
-		crop = unname(crops[as.character(r1$Crop)]),
-		crop_label_ = ifelse(r1$Crop == 3, "job's tears", NA_character_),
-		intercropped = r1$Cropping == 2,
-		field_size = r1$Area,
-		yield = r1$Prod / r1$Area,
-		variety = decode(r1$Variety, varieties),
-		variety_type = c("modern", "traditional")[r1$MVTV],
-		variety_traits = decode(r1$Glut, c("1"="glutinous", "2"="non-glutinous")),
-		establishment_method_ = c("3"="WSR", "4"="DSR-dibbled")[as.character(r1$CEMethod)]
+		plot_id = r1$Plot,
+		crop_code = r1$Crop,
+		intercropped = r1$Cropping == "2",
+		field_size = as.numeric(r1$Area),
+		yield = as.numeric(r1$Prod) / as.numeric(r1$Area),
+		variety = r1$Variety,
+		variety_type = c("modern", "traditional")[as.integer(r1$MVTV)],
+		variety_traits = c("1"="glutinous", "2"="non-glutinous", "1,2"="glutinous;non-glutinous")[r1$Glut],
+		planting_method = c("3"="transplanting", "4"="dibbling")[r1$CEMethod]
 	)
-	d$planting_method <- c(WSR="direct seeding", "DSR-dibbled"="dibbling")[d$establishment_method_]
-
-	# FertType1 grades that Excel converted to times (16-20-0 mapped to terminag "NP")
-	ftype <- c("1.9166666666666667"="urea", "46:00:00"="urea", "16:20:00"="NP")
-	fert <- data.frame(
-		key = paste(r2$District, r2$Farmer, c("lowland", "upland")[r2$Landtype], r2$Season, r2$Parcel, r2$Plot),
-		fertilizer_type = unname(ftype[as.character(r2$FertType1)]),
-		seed_rate = r2$SeedQty / r2$Area
+	d <- d[!is.na(d$yield), ]
+	d$season <- c(DS="dry", WS="wet")[d$season_code]
+	varieties <- c("1"="TDK1", "2"="Khao Phekhao", "3"="Khao Chaoleuang", "4"="Khao Phedeng", "5"="Khao metgnay", "6"="Khaonone", "7"="Khao nok",
+		"8"="Khao metam", "9"="Khao none noy", "10"="Khaochao Na Ngao", "2,3"="Khao Phekhao;Khao Chaoleuang", "7,3"="Khao nok;Khao Chaoleuang")
+	i <- d$variety %in% names(varieties)
+	d$variety[i] <- varieties[d$variety[i]]
+	crops <- data.frame(
+		crop_code = c("1", "2", "3", "4", "5", "7", "8", "11"),
+		crop = c("rice", "maize", "job's tears", "sesame", "banana", "soybean", "groundnut", "cucumber"),
+		yield_part = c("grain", "grain", "grain", "seed", "fruit", "seed", "pod", "fruit")
 	)
-	fq <- r2$FertQty1
-	fq[is.na(fq)] <- 0
-	fert$N_fertilizer <- fq * ifelse(fert$fertilizer_type %in% "urea", 0.46, 0.16) / r2$Area
-	fert$P_fertilizer <- fq * ifelse(fert$fertilizer_type %in% "NP", 0.20, 0) / 2.29 / r2$Area
-	fert$K_fertilizer <- 0
-	fert$fertilizer_type[is.na(fert$fertilizer_type)] <- "none"
+	d <- merge(d, crops, by="crop_code", all.x=TRUE)
 
-	d$key <- paste(d$district, d$farmer, d$land_type_, r1$Season, d$field_id, d$plot_id)
-	d$key[!(d$crop %in% "rice") | d$planting_date != "2005"] <- NA
-	d <- merge(d, fert, by="key", all.x=TRUE)
+	## other crops in the mixture
+	k <- paste(d$hhid, d$land_type, d$field_id, d$planting_date)
+	mix <- split(d$crop[d$intercropped], k[d$intercropped])
+	d$intercrops <- mapply(\(a, b) paste(sort(setdiff(a, b)), collapse=";"), mix[k], d$crop)
+	d$intercrops[d$intercrops == ""] <- NA
 
-	d$hhid <- paste(d$district, d$farmer, sep="-")
-	d$adm2 <- c("Xiengngen", "Pak Ou")[d$district]
-	d$location <- c("Silalek", "Fay")[d$district]
-	d$latitude <- c(19.750, 20.067)[d$district]
-	d$longitude <- c(102.183, 102.217)[d$district]
-	d$geo_from_source <- FALSE
-	d$district <- d$farmer <- d$key <- NULL
+	## inputs on rice
+	ha <- as.numeric(r3$Area)
+	amount <- ifelse(is.na(r3$FertQty1), 0, as.numeric(r3$FertQty1)) / ha
+	type <- c("1.9166666666666667"="urea", "46:00:00"="urea", "16:20:00"="NP")[r3$FertType1]
+	inp <- data.frame(
+		hhid = paste(r3$District, r3$Farmer, sep="-"),
+		land_type = c("lowland", "upland")[as.integer(r3$Landtype)],
+		field_id = r3$Parcel,
+		season_code = r3$Season,
+		plot_id = r3$Plot,
+		planting_date = "2005",
+		crop = "rice",
+		seed_rate = as.numeric(r3$SeedQty) / ha,
+		fertilizer_used = amount > 0,
+		fertilizer_type = ifelse(is.na(type), "none", type),
+		fertilizer_amount = amount,
+		N_fertilizer = amount * ifelse(type %in% "NP", 0.16, 0.46),
+		P_fertilizer = amount * ifelse(type %in% "NP", 0.20, 0) / 2.29,
+		K_fertilizer = 0,
+		fertilizer_cost = ifelse(amount > 0, as.numeric(r3$FertCost1), 0) / ha,
+		OM_used = FALSE,
+		OM_amount = 0,
+		insecticide_used = !is.na(r3$Ins1Cost),
+		insecticide_cost = ifelse(is.na(r3$Ins1Cost), 0, as.numeric(r3$Ins1Cost)) / ha,
+		herbicide_used = !is.na(r3$Herb1Cost),
+		herbicide_cost = ifelse(is.na(r3$Herb1Cost), 0, as.numeric(r3$Herb1Cost)) / ha,
+		tractor = !is.na(r3$LPOwnTrQty) | !is.na(r3$LPHireTrQty),
+		animal = !is.na(r3$LPOwnAnimQty) | !is.na(r3$LPHireAnimQty),
+		equipment_cost = rowSums(sapply(r3[, c("LPHireTrCost", "ThrHireTrCost")], as.numeric), na.rm=TRUE) / ha,
+		irrigation_cost = as.numeric(r3$IrrigCost) / ha
+	)
+	inp$land_prep_traction <- ifelse(inp$tractor & inp$animal, "animal;tractor", ifelse(inp$tractor, "tractor", ifelse(inp$animal, "animal", NA)))
+	inp$tractor <- inp$animal <- NULL
 
+	ha <- as.numeric(r4$Area)
+	days <- sapply(r4[, grep("Fam$|Hire$", names(r4))], \(x) ifelse(is.na(x), 0, as.numeric(x)))
+	lab <- data.frame(
+		hhid = paste(r4$District, r4$Farmer, sep="-"),
+		land_type = c("lowland", "upland")[as.integer(r4$Landtype)],
+		field_id = r4$Parcel,
+		season_code = r4$Season,
+		labour = rowSums(days) / ha,
+		weeding_labour = (days[, "HWFam"] + days[, "HWHire"]) / ha,
+		labour_cost = rowSums(sapply(r4[, c("LPLCost", "CELCost", "HWLCost", "IrrLCost", "HThLCost", "OthLCost")], as.numeric), na.rm=TRUE) / ha
+	)
+	lab[lab$labour > 700, c("labour", "weeding_labour")] <- NA
+	# the only lowland parcel of this household is A
+	lab$field_id[lab$hhid == "1-4" & lab$season_code == "DS" & lab$field_id == "D"] <- "A"
+	inp <- merge(inp, lab, by=c("hhid", "land_type", "field_id", "season_code"), all.x=TRUE)
+
+	# parcels A and B together, or plots 1 and 2 (or the parcel of farmer 1-39) together, as the sum of their areas shows
+	both <- inp$field_id == "A.B" | (inp$hhid == "1-39" & inp$land_type == "upland")
+	two <- inp$hhid %in% c("1-10", "1-73") & inp$land_type == "upland" & inp$field_id == "A"
+	x1 <- inp[both, ]
+	x1$field_id <- "A"
+	x2 <- inp[both, ]
+	x2$field_id <- "B"
+	x3 <- inp[two, ]
+	x3$plot_id <- "2"
+	inp <- rbind(inp[!both, ], x1, x2, x3)
+
+	## costs of inputs of other crops, by household
+	oth <- lapply(1:5, \(i) {
+		ha <- as.numeric(r5[[paste0("Area", i)]])
+		data.frame(
+			hhid = paste(r5$District, r5$Farmer, sep="-"),
+			planting_date = "2005",
+			crop_code = r5[[paste0("Crop", i)]],
+			seed_cost = as.numeric(r5[[paste0("SeedCost", i)]]) / ha,
+			labour_cost = as.numeric(r5[[paste0("LabCost", i)]]) / ha
+		)
+	})
+	oth <- do.call(rbind, oth)
+	oth <- oth[!is.na(oth$crop_code), ]
+
+	rice <- merge(d[d$crop == "rice", ], inp, by=c("hhid", "land_type", "field_id", "plot_id", "season_code", "planting_date", "crop"), all.x=TRUE)
+	other <- merge(d[d$crop != "rice", ], oth, by=c("hhid", "planting_date", "crop_code"), all.x=TRUE)
+	d <- carobiner::bindr(rice, other)
+
+	## prices, by household and crop
+	price <- lapply(list(c("UR", "1", "upland"), c("LR", "1", "lowland"), c("Maize", "2", NA), c("Sesame", "4", NA), c("Job", "3", NA), c("Oth1", NA, NA)), \(i) {
+		data.frame(
+			hhid = paste(r6$District, r6$Farmer, sep="-"),
+			crop_code = if (i[1] == "Oth1") r6$Oth1Crop else i[2],
+			rice_type = i[3],
+			crop_price = as.numeric(r6[[paste0(i[1], "Price")]])
+		)
+	})
+	price <- do.call(rbind, price)
+	price <- price[!is.na(price$crop_price), ]
+	price$planting_date <- "2005"
+
+	## share of the harvest that was sold, by household and crop
+	sold <- lapply(list(c("UpTV", "1", "upland traditional"), c("LowTV", "1", "lowland traditional"), c("LowMV", "1", "lowland modern"), c("Maize", "2", NA), c("Jobs", "3", NA), c("Ses", "4", NA), c("Oth1", NA, NA)), \(i) {
+		sale <- r7[[paste0(i[1], "Sale")]]
+		data.frame(
+			hhid = paste(r7$District, r7$Farmer, sep="-"),
+			crop_code = if (i[1] == "Oth1") r7$Oth1 else i[2],
+			rice_class = i[3],
+			percentage_sold = 100 * ifelse(is.na(sale), 0, as.numeric(sale)) / as.numeric(r7[[paste0(i[1], "Prod")]])
+		)
+	})
+	sold <- do.call(rbind, sold)
+	sold <- sold[which(sold$percentage_sold <= 100), ]
+	sold$planting_date <- "2005"
+
+	d$rice_type <- ifelse(d$crop == "rice", d$land_type, NA)
+	d$rice_class <- ifelse(d$crop == "rice", paste(d$land_type, d$variety_type), NA)
+	d <- merge(d, price, by=c("hhid", "crop_code", "rice_type", "planting_date"), all.x=TRUE)
+	d <- merge(d, sold, by=c("hhid", "crop_code", "rice_class", "planting_date"), all.x=TRUE)
+
+	## parcels
+	land <- data.frame(
+		land_type = tolower(r2$Environment),
+		hhid = paste(r2$District, r2$Farmer, sep="-"),
+		planting_date = r2$Year,
+		field_id = r2$Parcel,
+		area = as.numeric(r2$Area),
+		land_tenure = c("owned", NA, "rented-in", "government")[as.integer(r2$Tenure)],
+		irrigated = tolower(r2$Environment) == "lowland",
+		irrigation_source = ifelse(r2$Environment == "Upland", "none", c("none", "river;stream", "spring", "groundwater", "stream;spring")[as.integer(r2$IrrigSrc)])
+	)
+	land <- land[!is.na(land$field_id), ]
+	now <- land[land$planting_date == "2005", ]
+	farm <- aggregate(data.frame(farmland=now$area), now["hhid"], sum)
+	land$area <- NULL
+	d <- merge(d, land, by=c("hhid", "land_type", "field_id", "planting_date"), all.x=TRUE)
+	d <- merge(d, farm, by="hhid", all.x=TRUE)
+
+	## households
+	hh <- data.frame(
+		hhid = paste(r8$District, r8$Farmer, sep="-"),
+		age = as.numeric(r8$HdAge),
+		sex = c("male", "female")[as.integer(r8$HdGender)],
+		education_years = as.numeric(r8$HdEducYrs),
+		hh_size = rowSums(sapply(r8[, c("Children", "MaleAd", "FemAd")], as.numeric), na.rm=TRUE),
+		is_head = TRUE,
+		ethnicity = c("Lao Lum", "Lao Theung", "Lao Soung")[as.integer(r8$Ethnic)],
+		wealth_status = tolower(r8$Wealth)
+	)
+	d <- merge(d, hh, by="hhid", all.x=TRUE)
+
+	fallow <- data.frame(
+		hhid = paste(r9$District, r9$Farmer, sep="-"),
+		land_type = "upland",
+		years_fallow = as.numeric(r9$Fallow)
+	)
+	d <- merge(d, fallow, by=c("hhid", "land_type"), all.x=TRUE)
+
+	geo <- data.frame(
+		district = c("1", "2"),
+		location = c("Silalek", "Fay"),
+		adm2 = c("Xiengngeun", "Pak Ou"),
+		longitude = c(102.183, 102.217),
+		latitude = c(19.750, 20.067)
+	)
+	d$district <- substr(d$hhid, 1, 1)
+	d <- merge(d, geo, by="district", all.x=TRUE)
 	d$country <- "Laos"
 	d$adm1 <- "Louangphrabang"
-	d$trial_id <- d$hhid
+	d$geo_source <- "LLM memory"
+	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 20000
+
+	d$currency <- "LAK"
+	d$survey_year <- 2006L
+	d$yield_isfresh <- TRUE
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d$yield_part <- "grain"
-	d$yield_part[is.na(d$crop)] <- NA
-	d$yield_part[d$crop %in% c("banana", "cucumber")] <- "fruit"
-	d$yield_part[d$crop %in% c("groundnut")] <- "pod"
-	d$yield_part[d$crop %in% c("sesame", "soybean")] <- "seed"
 
-	# Retain a household-level value only when the source has one distinct head record.
-	dHh <- data.frame(
-		hhid = paste(rHh$District, rHh$Farmer, sep="-"),
-		age = as.numeric(rHh$HdAge),
-		sex = unname(c("1"="male", "2"="female")[trimws(rHh$HdGender)]),
-		education_years = as.numeric(rHh$HdEducYrs)
-	)
-	dHh <- unique(dHh[!is.na(dHh$hhid), ])
-	repeated <- duplicated(dHh$hhid) | duplicated(dHh$hhid, fromLast=TRUE)
-	dHh <- dHh[!repeated, ]
-	d <- merge(d, dHh, by="hhid", all.x=TRUE, sort=FALSE)
+	d <- d[, setdiff(names(d), c("district", "crop_code", "season_code", "rice_type", "rice_class"))]
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

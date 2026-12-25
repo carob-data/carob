@@ -2,7 +2,12 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# establishment_method_: rice establishment method code (TPR, WSR = wet seeded, DSR = dry seeded)
+# direct_seeding_type: dry seeding (seeds sown in dry soil) or wet seeding (pre-germinated seeds sown in puddled soil)
+
+## NEW VALUES
+# fertilizer_type: NK (17-0-17)
+# insecticide_product: azinphos-ethyl, methamidophos
+# herbicide_product: piperophos
 
 carob_script <- function(path) {
 
@@ -12,29 +17,37 @@ Dry Seeding Rice: The Emerging Trend in Fully Irrigated Area
 The objective of the study is to document the changes in rice establishment methods in the command area of UPRIIS. It also aims to examine the economics of the 3 methods of rice establishment; transplanting (TPR), wetseeding (WSR) and dryseeding (DSR) in the irrigated areas and to determine farmer's reasons for their choice of method of rice establishment.
 "
 
-issues <- "
-	No coordinates. Georeference barangays (Bantug, Sapang Kawayan, Maragol, ... in Munoz, Talavera, Aliaga, Jaen, Cabanatuan; Nueva Ecija).
-	The base year of the week codes (1998) is inferred, not stated. Week codes > 72 (e.g. 73) are mapped to July 1999.
-	District codes 1-3 are not described in the code description (not mapped).
-	Fertilizer products with unknown nutrient content (code 11 \"Crop giant\", code 21 not in code list, foliar, organic) make N/P/K NA for that record.
-	Form B Cropest \"Variety\" disagrees with Form A VARIETY for some plots (e.g. farmer 1 plot 2: 18 vs 1); Form A was used.
-	Many variety codes are mixtures (\"IR64 + IR68\"); kept as given.
-	Crop failure reason (Fail: 1 drought, 2 floods, 3 rats, 4 snail, 5 weeds) kept as season_constraint.
-	Not processed: HHInfo (members other than the head), CEHist (establishment history 1996-99 and reasons for switching), Income, Livestock, OthInc, Form B Seedbed/Plow/Harrow/OtherLP/Cropest (labor, seed rate)/Insect/Fungi/Snails/Rats/Weed/Irrig/Harvest, Form C (perceptions).
-	Only 268 of 432 land-use records have a matching Fert record; others have NA N/P/K.
-	write_files: missing coordinates; fertilizer_type grades 0-17-0, 0-18-0, 16-20-0, 17-0-17 and \"code 11\", \"code 21\" not in terminag; NA yield for fallow/failed subplots; \"low yield\" for asparagus bean (sitao), check units.
-	The Documentation.docx file table describes another (Orissa risk) dataset; only the header is relevant.
-	Publication: Velasco, Cenas and Pandey (2000) Dryseeding Rice: The Emerging Trend in Fully Irrigated Areas. IRRI monograph (no DOI).
+	issues <- "
+	The variety differs between Form A and Form B for 39 of the 268 subplots with both; Form A was used.
+	Production of household 81 (dry, parcel 3): 13750 kg, but 255 cavans of 50 kg is 12750 kg.
+	Four plots with transplanted rice were harvested only 8 weeks after planting.
+	Active ingredients of Philippine pesticide brands were not checked with product labels.
+	The towns of Calabasa, Papaya, Luwang Kupang, Homestead, Minabuyok and Bagong Sikat were inferred.
 "
 
-notes <- "
-	IRRI farm survey on rice crop establishment (TPR, WSR, DSR) in the UPRIIS irrigated command area, Nueva Ecija, Philippines; wet season 1998 and dry season 1998-99, 114 farmers.
-	Main records: \"Form A.xls\" sheet \"LInvent-Landuse-Riceland\": one row per farmer x parcel x plot x subplot x season (1 = wet, 2 = dry).
-	yield = PRODKG / PlantArea (PRODKG = cavans x kg/cavan). Rice is paddy.
-	Planting and harvest dates are week codes (code description \"Dates\": 1-24 = Jan-Jun, 25-48 = Jul-Dec, 49-72 = Jan-Jun of the next year, 4 weeks per month). Converted to \"yyyy-mm\", taking codes 1-48 as 1998 (wet season 1998 per Form C and the documentation).
-	Barangay from HHInfo (Brgy code) decoded with the code description; variety and other codes decoded from \"Code description.doc\".
-	Fertilizer from \"Form B.xls\" sheet \"Fert\" (up to 5 products per subplot, kg), merged by farmer, season, parcel, plot, subplot; nutrient grades from the code description (N-P2O5-K2O), P = P2O5/2.29, K = K2O/1.2051.
-	Not processed: Project details.xlsx: not read. sheet PROJECT: Title of the Study, ...2, Dry Seeding Rice: The Emerging Trend in Fully Irrigated Area. Observation records are missing from d until this file is standardized.
+	notes <- "
+	One record per household, season, parcel, plot, subplot and crop; land without a crop is not included.
+	The wet season is 1998 and the dry season is 1998-99, as in the sheet with the history of planting methods.
+	Dates are codes for weeks (four per month) and are given as months.
+	Harvest week 73 of household 109 (dry) was changed to 63 (April), as in Form B.
+	Inputs, labour and costs (Form B) are available for 268 of the 400 records with rice; the others are NA.
+	Harvests of 0 are yield 0 if the cause is given (drought, households 78 and 89), otherwise NA.
+	Labour is in person-days (hours / 8) for all operations, including hauling and drying.
+	A cost is NA if there was hired labour or a rented machine without a payment.
+	Permanent labour is paid with a share of the harvest; this is only included in labour_cost.
+	Labour for land preparation is in land_prep_cost; rent of animals and tractors is in equipment_cost.
+	Rent of threshers is not reported separately; threshing is in harvest_cost.
+	Irrigation cost has the fees of the irrigation agency (NIA) and fuel.
+	Fertilizer includes that on the seedbed. Ammonium sulfate has 21% N and 24% S, and superphosphate 12% S.
+	N, P, K and S are NA if a fertilizer without a known grade was used, except for foliar and organic products.
+	Number of hand weedings of 7, 14 and 20 (households 61, 84 and 68) are NA; these may be persons or hours.
+	Soil types are local names: galas (rough), lagkitin (sticky), mestizo (mixed), maganda (good).
+	Coordinates are the centroids of the barangays.
+	Publication, not found online: Velasco, Cenas and Pandey (2000), a monograph of IRRI.
+	NOT PROCESSED
+	Amounts of pesticide (product), rodenticides, and hours and fuel of machines.
+	Food for workers; reasons for the choice of variety and planting method; planting methods since 1996.
+	Income, livestock, other household members, and the opinions of farmers about dry seeding (Form C).
 "
 
 	uri <- "doi:10.7910/DVN/26169"
@@ -47,120 +60,307 @@ notes <- "
 		project = NA,
 		design = NA,
 		data_type = "survey",
-		treatment_vars = NA,
-		response_vars = "yield",
+		treatment_vars = "none",
+		response_vars = "none",
 		carob_contributor = NA,
 		carob_date = "2026-10-29",
-		carob_LLM = "Codex GPT-6",
-		carob_completion = 35
+		carob_LLM = "Codex GPT-6;Claude Opus 5.6",
+		carob_completion = 75
 	)
 
 	f1 <- ff[basename(ff) == "Form A.xls"]
 	f2 <- ff[basename(ff) == "Form B.xls"]
 	r1 <- carobiner::read.excel(f1, sheet="LInvent-Landuse-Riceland", skip=5)
 	r2 <- carobiner::read.excel(f1, sheet="HHInfo", skip=4)
-	r3 <- carobiner::read.excel(f2, sheet="Fert", skip=8)
+	# Form B has one sheet per operation, all with the same 268 subplots
+	sheets <- c("Seedbed", "Plow", "Harrow", "OtherLP", "Cropest", "Fert", "Insect", "Fungi", "Snails", "Rats", "Weed", "Irrig", "Harvest")
+	r3 <- lapply(sheets, \(s) carobiner::read.excel(f2, sheet=s, skip=8))
 
-	brgy <- c("Bantug", "Sapang Kawayan", "Maragol", "Tondod", "Homestead 2", "Homestead 1", "Minabuyok", "Bagong Sikat",
-		"Pula Buliran", "Pula Cabanatuan", "Betes Aliaga", "Bantug Talavera", "Hilera / Pakul", "Calabasa", "Papaya", "Luwang Kupang")
-	varieties <- c("IR64", "IR36", "RC10", "IR10", "IR60", "RC2", "RC4", "RC20", "glutinous/IR29", "RC8", "IR62", "IR72",
-		"RC6/C4-6", "IR75", "RC14", "RC12", "CB8", "IR64/IR60", "IR36/C4", "IR66", "B6", "Azucena", "IR64 + IR68",
-		"RC8/IR64", "IR36/IR60", "IR58", "IR36, Glutinous, RC10", "IR36 + IR60", "IR36, Glutinous, CB8", "PSBRC28",
-		"PSBRC18", "IR32", "IR54+IR64", "IR54", "IR28", "C18", "C14", "IR42", "C10", "IR52", "IR30", "IR74", "R10+IR74",
-		"C90", "Fancy Rice", "IR56", "RC30", "IR58+IR64", "RC6", "IR42+IR18", "RC28+IR64", "IR54+IR74", "C32",
-		"C10+IR64+IR66+R10", "C10 + C18", "IR74 + PSBRC28", "IR26", "PSBRC10 + PSBRC5 + PSBRC28", "PSBRC10 + IR64",
-		"IR64 + C10", "IR64 + IR56", "IR64 + PSBRC10 + PSBRC20 + R10", "C10 + IR64 + IR66", "Dinorado")
-	crops <- c("0"="none", "1"="rice", "2"="maize", "3"="onion", "4"="mung bean", "5"="pigeon pea", "6"="asparagus bean",
-		"7"="bitter gourd", "8"="eggplant", "9"="mango", "10"="melon")
-	# week code -> "yyyy-mm"
-	wdate <- function(w) {
-		m <- ((w - 1) %/% 4) %% 12 + 1
-		y <- 1998 + (w - 1) %/% 48
-		ifelse(is.na(w), NA, paste0(y, "-", formatC(m, width=2, flag="0")))
+	seasons <- c("wet", "dry")
+
+	## parcels
+	varieties <- c("1"="IR64", "3"="PSB Rc10", "5"="IR60", "7"="PSB Rc4", "8"="PSB Rc20", "15"="PSB Rc14", "20"="IR66",
+		"26"="IR58", "30"="PSB Rc28", "31"="PSB Rc18", "32"="IR32", "34"="IR54", "36"="PSB Rc18", "37"="PSB Rc14",
+		"38"="IR42", "39"="PSB Rc10", "40"="IR52", "41"="IR30", "42"="IR74", "43"="IR74;PSB Rc10", "44"="PSB Rc90",
+		"45"="Fancy Rice", "46"="IR56", "47"="PSB Rc30", "50"="IR18;IR42", "51"="IR64;PSB Rc28", "55"="PSB Rc10;PSB Rc18",
+		"56"="IR74;PSB Rc28", "57"="IR26", "58"="PSB Rc5;PSB Rc10;PSB Rc28", "59"="IR64;PSB Rc10", "60"="IR64;PSB Rc10",
+		"61"="IR56;IR64", "63"="IR64;IR66;PSB Rc10", "64"="Dinorado")
+	crops <- c("0"="none", "1"="rice", "2"="maize", "6"="asparagus bean")
+	fail <- c("0"="none", "1"="drought", "2"="flood", "3"="rodents", "4"="pests")
+	power <- c("1"="animal", "2"="2 wheel tractor", "3"="4 wheel tractor", "12"="2 wheel tractor;animal",
+		"13"="4 wheel tractor;animal", "23"="2 wheel tractor;4 wheel tractor")
+
+	# four weeks per month. Week 1 is the first week of January 1998
+	week_to_month <- function(w) {
+		m <- (w - 1) %/% 4
+		ifelse(is.na(w), NA, sprintf("%d-%02d", as.integer(1998 + m %/% 12), as.integer(m %% 12 + 1)))
 	}
 
-	d <- data.frame(
-		farmer = r1$FARMER,
-		field_id = paste(r1$PARCEL, r1$PLOT, r1$SUBPLOT, sep="-"),
-		season = c("wet", "dry")[r1$SEASON],
-		crop = crops[as.character(r1$CROP)],
-		field_size = r1$AREA,
-		land_irrigated = r1$IRAREA,
-		land_tenure = c("owner", "share tenant", "leasehold", "CLT", "mortgaged-in", "parents", "CARP")[r1$TENURE],
-		soil_type = c("Galas", "Lagkitin", "Mistezo", "Maganda", "Second class", "Lupain", "Sapang bato", "First class", "Kaingin")[r1$SOIL],
-		irrigation_source = unname(c("1"="canal", "2"="unknown", "3"="stream", "4"="none", "12"="canal", "13"="stream;canal")[as.character(r1$IRSOURCE)]),
-		irrigation_lifting = unname(c("1"="gravity", "2"="motorized pump", "12"="motorized pump", "13"="gravity")[as.character(r1$IRSOURCE)]),
-		planting_date = wdate(r1$CEMNOWK),
-		harvest_date = wdate(r1$HARNOWK),
+	d1 <- data.frame(
+		hhid = as.character(r1$FARMER),
+		season = seasons[r1$SEASON],
+		plot_id = paste(r1$PARCEL, r1$PLOT, r1$SUBPLOT, sep="-"),
+		crop = unname(crops[as.character(r1$CROP)]),
+		plot_size = r1$AREA,
+		field_size = r1$PlantArea,
+		variety = unname(varieties[as.character(r1$VARIETY)]),
+		land_tenure = c("owned", "share tenant", "leasehold", "certificate of land transfer", "mortgaged in", "parents", "agrarian reform beneficiary")[r1$TENURE],
+		soil_type = c("galas", "lagkitin", "mestizo", "maganda", "second class", "lupain", "sapang bato", "first class")[r1$SOIL],
+		landscape_position = c("plain", "slope", "waterway", "upland", "higher", "lower")[r1$TOPOG],
+		# all sources are irrigation (code 4, rainfall, is not used)
+		irrigated = TRUE,
+		irrigation_source = unname(c("1"="canal", "3"="stream", "12"="canal")[as.character(r1$IRSOURCE)]),
+		irrigation_lifting = unname(c("1"="gravity", "2"="motorized pump", "12"="gravity;motorized pump")[as.character(r1$IRSOURCE)]),
+		land_prep_date = week_to_month(r1$LPNOWK),
+		land_prep_method = ifelse(is.na(r1$NOPLOW), NA, "harrowing;ploughing"),
+		land_prep_times = as.integer(r1$NOPLOW + r1$NOHARR),
+		land_prep_implement = unname(power[as.character(r1$POWSRCE)]),
+		planting_date = week_to_month(r1$CEMNOWK),
+		# 73 is a typing error
+		harvest_date = week_to_month(ifelse(r1$HARNOWK == 73, 63, r1$HARNOWK)),
+		planting_method = c("direct seeding", "direct seeding", "transplanting")[r1$CEMETHOD],
+		direct_seeding_type = c("dry seeding", "wet seeding", NA)[r1$CEMETHOD],
 		yield = r1$PRODKG / r1$PlantArea,
 		crop_price = r1$PRICE,
-		season_constraint = c("0"="none", "1"="drought", "2"="floods", "3"="rats", "4"="snail", "5"="weeds")[as.character(r1$Fail)],
-		variety = varieties[r1$VARIETY],
-		land_prep_times = as.integer(r1$NOPLOW + r1$NOHARR),
-		establishment_method_ = c("DSR", "WSR", "TPR")[r1$CEMETHOD]
+		stress = unname(fail[as.character(r1$Fail)])
 	)
-	d$irrigated <- d$land_irrigated > 0
-	d$planting_method <- c(DSR="direct seeding", WSR="direct seeding", TPR="transplanting")[d$establishment_method_]
-	d$currency <- "PHP"
+	# maize was sold by contract; the price is for the whole crop
+	d1$crop_price[d1$crop %in% "maize"] <- NA
+	# failure without a cause (asparagus bean and household 73)
+	d1$yield[d1$yield == 0 & !(d1$stress %in% "drought")] <- NA
 
-	# fertilizer: 5 product slots, grades N-P2O5-K2O
-	grade <- data.frame(
-		code = c(1, 2, 3, 4, 6, 9, 12, 13, 18),
-		fertilizer_type = c("urea", "DAS", "NPK", "NP", "KCl", "DAP", "SSP", "unknown", "SSP"),
-		N = c(46, 21, 14, 16, 0, 18, 0, 17, 0),
-		P = c(0, 0, 14, 20, 0, 46, 17, 0, 18) / 2.29,
-		K = c(0, 0, 14, 0, 60, 0, 0, 17, 0) / 1.2051
+	# land of the household by season
+	land <- data.frame(d1[c("hhid", "season")], cropland = d1$plot_size, cropland_fallow = ifelse(d1$crop %in% "none", d1$plot_size, 0))
+	# a plot that was given to a son has no crop code
+	land <- land[!is.na(d1$crop), ]
+	land <- stats::aggregate(land[-(1:2)], land[1:2], sum)
+	d <- d1[!(d1$crop %in% c("none", NA)), ]
+	d <- merge(d, land, by=c("hhid", "season"), all.x=TRUE)
+	d$plot_size <- NULL
+
+	## operations
+	keys <- c("Farmer", "Season", "Parcel", "Plot", "Subplot", "Area")
+	b <- lapply(r3, \(r) r[!is.na(r$Farmer), c(keys, grep("Remark|^Area", setdiff(names(r), keys), value=TRUE, invert=TRUE))])
+	# columns without a name in the harvest sheet: cost of permanent labour and "PL"
+	names(b[[13]])[names(b[[13]]) %in% c("...52", "...53")] <- c("PLCost", "PL")
+	b <- lapply(b, \(x) x[!grepl("^\\.\\.\\.", names(x))])
+	b <- Reduce(\(x, y) merge(x, y, by=keys), b)
+
+	# payment for work, by operation. No payment (0) if there was no work, and unknown (NA) if the payment is missing
+	payment <- function(work, cost) ifelse(is.na(cost) & !is.na(work) & (work > 0), NA, ifelse(is.na(cost), 0, cost))
+	# other work for crop establishment has no worker type; it was hired labour if it was paid
+	b$OCEHHrs1 <- ifelse(is.na(b$OCECos1), NA, b$OCEHrs1)
+	b$OCEFHrs1 <- ifelse(is.na(b$OCECos1), b$OCEHrs1, NA)
+	# columns with hours of labour: hired (H), family (F) and exchange (X)
+	hired <- grep("HHrs[123]?$", names(b), value=TRUE)
+	family <- grep("FHrs[123]?$", names(b), value=TRUE)
+	exchange <- grep("XHrs[123]?$", names(b), value=TRUE)
+	wages <- cbind(payment(b$SbPHHrs, b$SbPHCos), payment(b$SbFHHrs, b$SbHCos), payment(b$PHHrs, b$PHCos), payment(b$HHHrs, b$HHCos),
+		payment(b$OLPHHrs1, b$OLPCost1), payment(b$OLPHHrs2, b$OLPCost2), payment(b$OLPHHrs3, b$OLPCost3),
+		payment(b$PulHHrs, b$PulHCost), payment(b$CEHHrs, b$CEHCost), payment(b$ThiHHrs, b$ThiHCos), payment(0, b$OCECos1),
+		payment(b$FHHrs, b$FHCost), payment(b$IHHrs, b$IHCost), payment(b$DHHrs, b$DHCost), payment(b$SHHrs, b$SHCost),
+		payment(b$RHHrs, b$RHCost), payment(b$HWHHrs, b$HWHCost), payment(b$HeHHrs, b$HeHCost), payment(b$IrrHHrs, b$IrrHCost),
+		payment(b$HarHHrs, b$HarHCost), payment(b$ThrHHrs, b$ThrHCost), payment(b$PHAHHrs1, b$PHACost1), payment(b$PHAHHrs2, b$PHACost2),
+		payment(b$PHAHHrs3, b$PHACost3))
+	# work without a payment is paid with the share of the harvest if there is permanent labour
+	pl <- b$PL %in% "PL"
+
+	# rent of animals and tractors. Ownership is 1 (owned), 2 (rented) or 3 (borrowed)
+	rent <- cbind(payment(b$Sb2TOwn == 2, b$Sb2TCost), payment(b$Sb4TOwn == 2, b$Sb4TCost), payment(b$P2TOwn == 2, b$P2TCost),
+		payment(b$P4TOwn == 2, b$P4TCost), payment(b$HBOwn == 2, b$HBCost), payment(b$H2TOwn == 2, b$H2TCost),
+		payment(b$H4TOwn == 2, b$H4TCost), payment(0, b$OLPBCos2), payment(0, b$OLPBCos3))
+
+	seed_sources <- c("own", "market", "cooperative", "borrowed", "exchange with other farmer", "research institute", "landlord", "seed producer", "other farmer")
+	d2 <- data.frame(
+		hhid = as.character(b$Farmer),
+		season = seasons[b$Season],
+		plot_id = paste(b$Parcel, b$Plot, b$Subplot, sep="-"),
+		crop = "rice",
+		seed_rate = b$Seed / b$Area,
+		seed_price = b$SeedCos,
+		seed_cost = b$Seed * b$SeedCos / b$Area,
+		seed_source = seed_sources[b$SeedSrc],
+		transplanting_days = b$SeedAge,
+		plot_labour_hh = rowSums(b[family], na.rm=TRUE) / 8,
+		plot_labour_exchange = rowSums(b[exchange], na.rm=TRUE) / 8,
+		plot_labour_hired = rowSums(b[hired], na.rm=TRUE) / 8,
+		labour_cost = (rowSums(wages, na.rm=TRUE) + ifelse(pl, b$PLCost, 0)) / b$Area,
+		land_prep_cost = rowSums(wages[, 3:7]) / b$Area,
+		equipment_cost = rowSums(rent) / b$Area,
+		# pulling of seedlings, and transplanting or sowing
+		planting_cost = rowSums(wages[, 8:9]) / b$Area,
+		harvest_cost = rowSums(wages[, 20:21]) / b$Area,
+		fertilizer_app_cost = wages[, 12] / b$Area,
+		insecticide_app_cost = wages[, 13] / b$Area,
+		herbicide_app_cost = wages[, 18] / b$Area,
+		weeding_cost = wages[, 17] / b$Area,
+		weeding_labour = rowSums(b[c("HWHHrs", "HWFHrs", "HWXHrs")], na.rm=TRUE) / 8 / b$Area,
+		weeding_done = (!is.na(b$HandWeed)) | !is.na(b$HWHHrs) | !is.na(b$HWFHrs) | !is.na(b$HWXHrs),
+		weeding_times = as.integer(ifelse(b$HandWeed > 5, NA, b$HandWeed)),
+		# unknown if both are missing
+		irrigation_cost = ifelse(is.na(b$IrrCost) & is.na(b$IrrFuel), NA, rowSums(b[c("IrrCost", "IrrFuel")], na.rm=TRUE)) / b$Area
 	)
-	r3$key <- paste(r3$Farmer, r3$Season, r3$Parcel, r3$Plot, r3$Subplot)
-	tcols <- c("FType1", "FType2", "FType3...19", "FType3...23", "FType3...27")
-	acols <- c("FAmt1", "FAmt2", "FAmt3...20", "FAmt3...24", "FAmt3...28")
-	fl <- lapply(1:5, function(i) data.frame(key=r3$key, area=r3$Area, code=r3[[tcols[i]]], amount=r3[[acols[i]]]))
-	fl <- do.call(rbind, fl)
-	fl <- fl[!is.na(fl$code), ]
-	fl <- merge(fl, grade, by="code", all.x=TRUE)
-	fl$N <- fl$amount * fl$N / 100 / fl$area
-	fl$P <- fl$amount * fl$P / 100 / fl$area
-	fl$K <- fl$amount * fl$K / 100 / fl$area
-	fl$fertilizer_type[is.na(fl$fertilizer_type)] <- "unknown"
-	fert <- data.frame(
-		key = unique(r3$key)
+	d2$labour_cost[!pl & is.na(rowSums(wages))] <- NA
+	d2$plot_labour <- d2$plot_labour_hh + d2$plot_labour_exchange + d2$plot_labour_hired
+	d2$weeding_times[!d2$weeding_done] <- 0L
+	# weeding without hours is unknown
+	d2$weeding_labour[d2$weeding_done & d2$weeding_labour == 0] <- NA
+
+	id <- d2[c("hhid", "season", "plot_id", "crop")]
+
+	## fertilizer. The code list has the grades
+	grades <- data.frame(
+		code = c(1:4, 6, 9, 11, 12, 13, 14, 18, 21),
+		fertilizer_type = c("urea", "DAS", "NPK", "NP", "KCl", "DAP", "foliar", "SSP", "NK", "organic", "SSP", "unknown"),
+		N = c(46, 21, 14, 16, 0, 18, 0, 0, 17, 0, 0, NA),
+		P2O5 = c(0, 0, 14, 20, 0, 46, 0, 17, 0, 0, 18, NA),
+		K2O = c(0, 0, 14, 0, 60, 0, 0, 0, 17, 0, 0, NA),
+		S = c(0, 24, 0, 0, 0, 0, 0, 12, 0, 0, 12, NA)
 	)
-	fert$N_fertilizer <- as.vector(tapply(fl$N, fl$key, sum)[fert$key])
-	fert$P_fertilizer <- as.vector(tapply(fl$P, fl$key, sum)[fert$key])
-	fert$K_fertilizer <- as.vector(tapply(fl$K, fl$key, sum)[fert$key])
-	fert$fertilizer_type <- as.vector(tapply(fl$fertilizer_type, fl$key, function(x) paste(unique(x), collapse="; "))[fert$key])
-	# subplots in the Fert sheet without any product
-	i <- is.na(fert$fertilizer_type)
-	fert$fertilizer_type[i] <- "none"
-	fert$N_fertilizer[i] <- fert$P_fertilizer[i] <- fert$K_fertilizer[i] <- 0
+	fert <- function(type, amount, price) {
+		data.frame(id, area=b$Area, code=b[[type]], amount=b[[amount]], price=b[[price]])
+	}
+	# the first three are for the seedbed
+	df <- rbind(
+		fert("SbFType1", "SbFAmt1", "SbFCost1...34"),
+		fert("SbFType2", "SbFAmt2", "SbFCost1...37"),
+		fert("SbFType3", "SbFAmt3", "SbFCost1...40"),
+		fert("FType1", "FAmt1", "FPrice1"),
+		fert("FType2", "FAmt2", "FPrice2"),
+		fert("FType3...19", "FAmt3...20", "FPrice3...21"),
+		fert("FType3...23", "FAmt3...24", "FPrice3...25"),
+		fert("FType3...27", "FAmt3...28", "FPrice3...29")
+	)
+	df <- merge(df[!is.na(df$code), ], grades, by="code")
+	organic <- df$fertilizer_type == "organic"
+	df$OM_amount <- ifelse(organic, df$amount / df$area, NA)
+	df$fertilizer_amount <- ifelse(organic, 0, df$amount / df$area)
+	df$fertilizer_type[organic] <- NA
+	df$N_fertilizer <- df$fertilizer_amount * df$N / 100
+	df$P_fertilizer <- df$fertilizer_amount * df$P2O5 / 2.29 / 100
+	df$K_fertilizer <- df$fertilizer_amount * df$K2O / 1.2051 / 100
+	df$S_fertilizer <- df$fertilizer_amount * df$S / 100
+	df$fertilizer_cost <- ifelse(organic, 0, df$amount * df$price / df$area)
 
-	d$key <- paste(r1$FARMER, r1$SEASON, r1$PARCEL, r1$PLOT, r1$SUBPLOT)
-	d <- merge(d, fert, by="key", all.x=TRUE)
+	paste_na <- function(x) {
+		x <- unlist(strsplit(x[!is.na(x)], ";"))
+		if (length(x) == 0) NA else paste(sort(unique(x)), collapse=";")
+	}
+	v <- c("fertilizer_amount", "N_fertilizer", "P_fertilizer", "K_fertilizer", "S_fertilizer", "fertilizer_cost")
+	a <- merge(stats::aggregate(df[v], df[names(id)], sum), stats::aggregate(df["fertilizer_type"], df[names(id)], paste_na), by=names(id))
+	d2 <- merge(d2, a, by=names(id), all.x=TRUE)
+	d2$fertilizer_used <- !is.na(d2$fertilizer_type)
+	d2$fertilizer_type[!d2$fertilizer_used] <- "none"
+	d2[!d2$fertilizer_used, v] <- 0
 
-	hh <- r2[!duplicated(r2$Farmer), ]
-	d$location <- brgy[hh$Brgy[match(d$farmer, hh$Farmer)]]
-	hh <- r2[r2$Relation %in% 0, ]
-	dHead <- unique(data.frame(
-		farmer = hh$Farmer,
-		age = hh$Age,
-		sex = unname(c("1"="male", "2"="female")[as.character(hh$Sex)]),
-		education_years = hh$Educ
-	))
-	repeated <- duplicated(dHead$farmer) | duplicated(dHead$farmer, fromLast=TRUE)
-	d <- merge(d, dHead[!repeated, ], by="farmer", all.x=TRUE, sort=FALSE)
-	d$hhid <- as.character(d$farmer)
-	d$farmer <- d$key <- NULL
+	# manure and organic fertilizer were only used on the seedbed
+	om <- data.frame(id, OM_type="animal dung", OM_amount=b$SbManure / b$Area)
+	om <- rbind(om[!is.na(om$OM_amount), ], data.frame(df[organic, names(id)], OM_type="unknown", OM_amount=df$OM_amount[organic]))
+	om <- merge(stats::aggregate(om["OM_amount"], om[names(id)], sum), stats::aggregate(om["OM_type"], om[names(id)], paste_na), by=names(id))
+	d2 <- merge(d2, om, by=names(id), all.x=TRUE)
+	d2$OM_used <- !is.na(d2$OM_amount)
+	d2$OM_amount[!d2$OM_used] <- 0
+	d2$OM_type[!d2$OM_used] <- "none"
+
+	## pesticides, by active ingredient. The sheets have different codes
+	brands <- rbind(
+		data.frame(sheet="H", code=1, class="herbicide", product="2,4-D"),
+		data.frame(sheet="H", code=2, class="herbicide", product="butachlor"),
+		data.frame(sheet="H", code=3, class="herbicide", product="pretilachlor"),
+		data.frame(sheet="H", code=4, class="herbicide", product="butachlor;propanil"),
+		data.frame(sheet="H", code=5, class="herbicide", product="oxadiazon"),
+		data.frame(sheet="H", code=7, class="herbicide", product="mcpa"),
+		data.frame(sheet="H", code=10, class="herbicide", product="2,4-D;piperophos"),
+		data.frame(sheet="H", code=11, class="herbicide", product="bispyribac-sodium"),
+		data.frame(sheet="H", code=12, class="herbicide", product="cyhalofop-butyl"),
+		data.frame(sheet="H", code=13, class="herbicide", product="thiobencarb"),
+		data.frame(sheet="H", code=14, class="herbicide", product="glyphosate"),
+		data.frame(sheet="H", code=17, class="herbicide", product="2,4-D;thiobencarb"),
+		data.frame(sheet="I", code=1, class="insecticide", product="carbaryl"),
+		data.frame(sheet="I", code=2, class="insecticide", product="lambda-cyhalothrin"),
+		data.frame(sheet="I", code=3, class="insecticide", product="methomyl"),
+		data.frame(sheet="I", code=5, class="insecticide", product="endosulfan"),
+		data.frame(sheet="I", code=7, class="insecticide", product="azinphos-ethyl"),
+		data.frame(sheet="I", code=8, class="insecticide", product="deltamethrin"),
+		data.frame(sheet="I", code=c(9, 12), class="insecticide", product="monocrotophos"),
+		data.frame(sheet="I", code=10, class="insecticide", product="chlorpyrifos;fenobucarb"),
+		data.frame(sheet="I", code=c(11, 42), class="insecticide", product="cypermethrin"),
+		data.frame(sheet="I", code=13, class="insecticide", product="carbofuran"),
+		data.frame(sheet="I", code=14, class="insecticide", product="fenobucarb"),
+		data.frame(sheet="I", code=c(15, 45), class="insecticide", product="isoprocarb"),
+		data.frame(sheet="I", code=17, class="molluscicide", product="niclosamide"),
+		data.frame(sheet="I", code=20, class="insecticide", product="etofenprox"),
+		data.frame(sheet="I", code=c(21, 43), class="insecticide", product="diazinon"),
+		data.frame(sheet="I", code=27, class="insecticide", product="methamidophos"),
+		data.frame(sheet="I", code=36, class="insecticide", product="fipronil"),
+		data.frame(sheet="I", code=44, class="insecticide", product="chlorpyrifos"),
+		data.frame(sheet="D", code=49, class="fungicide", product="chlorothalonil"),
+		data.frame(sheet="S", code=c(1, 2, 3, 46), class="molluscicide", product="niclosamide"),
+		data.frame(sheet="S", code=c(4, 48), class="molluscicide", product="metaldehyde")
+	)
+	pest <- function(sheet, type, cost) data.frame(id, area=b$Area, sheet=sheet, code=b[[type]], cost=b[[cost]])
+	dp <- rbind(
+		pest("H", "HeType1", "HeCost1"), pest("H", "HeType2", "HeCost2"), pest("H", "HeType3", "HeCost3"), pest("H", "HeType4", "HeCost4"),
+		pest("I", "IType1", "ICost1"), pest("I", "IType2", "ICost2"), pest("I", "IType3", "ICost3"),
+		pest("D", "DType1", "DCost1"),
+		pest("S", "SType1", "SCost1"), pest("S", "SType2", "SCost2")
+	)
+	dp <- merge(dp[!is.na(dp$code), ], brands, by=c("sheet", "code"), all.x=TRUE)
+	i <- is.na(dp$class)
+	dp$class[i] <- c(H="herbicide", I="insecticide", D="fungicide", S="molluscicide")[dp$sheet[i]]
+	dp$product[i] <- "unknown"
+	dp$cost <- dp$cost / dp$area
+	for (cl in c("herbicide", "insecticide", "fungicide", "molluscicide")) {
+		x <- dp[dp$class == cl, ]
+		a <- merge(stats::aggregate(x["product"], x[names(id)], paste_na), stats::aggregate(x["cost"], x[names(id)], sum, na.action=NULL), by=names(id))
+		names(a)[5:6] <- paste0(cl, c("_product", "_cost"))
+		d2 <- merge(d2, a, by=names(id), all.x=TRUE)
+		used <- !is.na(d2[[paste0(cl, "_product")]])
+		d2[[paste0(cl, "_used")]] <- used
+		d2[[paste0(cl, "_product")]][!used] <- "none"
+		d2[[paste0(cl, "_cost")]][!used] <- 0
+	}
+	d <- merge(d, d2, by=names(id), all.x=TRUE)
+
+	## household. Each farmer has one record
+	dh <- r2[r2$Relation == 0, ]
+	dh <- data.frame(
+		hhid = as.character(dh$Farmer),
+		is_head = TRUE,
+		sex = c("male", "female")[dh$Sex],
+		age = dh$Age,
+		education_years = dh$Educ,
+		hh_size = as.integer(table(r2$Farmer)[as.character(dh$Farmer)]),
+		barangay = dh$Brgy
+	)
+	d <- merge(d, dh, by="hhid", all.x=TRUE)
+
+	# centroid and radius (m) of the barangays
+	mun <- "Mu\u00f1oz"
+	geo <- data.frame(
+		barangay = 1:16,
+		adm2 = c(mun, mun, mun, "San Jose", "Talavera", "Talavera", "Talavera", "Talavera", "Talavera", "Cabanatuan", "Aliaga", "Talavera", "Jaen", "Jaen", "San Antonio", "San Antonio"),
+		location = c("Bantug", "Sapang Cawayan", "Maragol", "Tondod", "Homestead II", "Homestead I", "Minabuyoc", "Bagong Sikat",
+			"Pula", "Pula", "Betes", "Bantug", "Hilera", "Calabasa", "Papaya", "Lawang Kupang"),
+		longitude = c(120.923, 120.9346, 120.9534, 120.9754, 120.9647, 120.9554, 120.9837, 120.9736, 120.9758, 120.9676, 120.9029, 120.9121, 120.8615, 120.8697, 120.8227, 120.8552),
+		latitude = c(15.7223, 15.7114, 15.7133, 15.721, 15.571, 15.5685, 15.5807, 15.5848, 15.5694, 15.5517, 15.5325, 15.551, 15.3897, 15.3444, 15.3229, 15.3471),
+		geo_uncertainty = c(2760, 1518, 2182, 1987, 1178, 1273, 1336, 1010, 1329, 1182, 2335, 1597, 1486, 1960, 4111, 1602),
+		geo_source = "https://github.com/faeldon/philippines-json-maps"
+	)
+	d <- merge(d, geo, by="barangay", all.x=TRUE)
+	d$barangay <- NULL
 
 	d$country <- "Philippines"
 	d$adm1 <- "Nueva Ecija"
-	d$latitude <- 15.5784
-	d$longitude <- 120.9726
 	d$geo_from_source <- FALSE
-	d$trial_id <- d$hhid
+	d$survey_year <- 1998L
+	d$trial_id <- paste(d$hhid, d$season, sep="_")
+	d$record_id <- as.integer(1:nrow(d))
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
-	d$yield_part <- "grain"
-	d$yield_part[d$crop %in% c("asparagus bean", "mung bean", "pigeon pea")] <- "seed"
+	d$yield_part <- c(rice="grain", maize="grain", "asparagus bean"="fruit")[d$crop]
+	d$yield_isfresh <- ifelse(is.na(d$yield), NA, TRUE)
+	d$currency <- "PHP"
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

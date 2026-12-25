@@ -2,8 +2,8 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# deoxynivalenol: grain deoxynivalenol (DON) mycotoxin content (ppm)
-# environment: test environment ("field" or "greenhouse")
+# deoxynivalenol: deoxynivalenol (DON) content of the grain, ppm
+# growing_environment: where the trial was grown ("field" or "greenhouse")
 
 carob_script <- function(path) {
 
@@ -14,18 +14,25 @@ Field and greenhouse FHB resistance evaluation for a panel of African wheat vari
 "
 
 issues <- "
-	Two of four trials are greenhouse FHB screens (greenhouse_2023, greenhouse_2024); kept with field trials and flagged via environment/trial_id (greenhouse variety-trait exception; reviewer may still reject greenhouse rows).
-	Field scores (FHB23, FHB24) are FHB index (%) while greenhouse scores (GH_FHB23, GH_FHB24) are FHB severity (%); both stored in disease_severity with severity_scale noting the distinction.
-	No yield, fertilizer, irrigation, design, or exact planting/harvest dates (disease and mycotoxin resistance screening only).
+	Two of the four trials are greenhouse screens; kept as a variety-trait experiment.
+	The title says African varieties, but the file only has CIMMYT crosses and selection histories.
+	planting_date is the cycle year; the sowing and scoring dates are not given.
+	No coordinates in the data; El Batan is from the memory of an AI model.
 "
 
 notes <- "
-	Missing: yield, yield_moisture, yield_part, harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer: not reported in this FHB/DON screening dataset
-	Field (2023, 2024) and greenhouse (2023, 2024) FHB and DON screening for 47 African wheat varieties at CIMMYT El Batan, Mexico.
-	Coordinates estimated for CIMMYT El Batan research station (Texcoco, Mexico).
-	Cross -> variety, GID -> variety_code, Sel_Hist -> variety_pedigree; planting_date is trial year (\"2023\" / \"2024\").
-	Not processed: African_panel.csv: Ent, CID, SID (internal CIMMYT entry/cross/source IDs; GID kept in variety_code)
-	Not processed: Data Dictionary_Template_XHe.xlsx: codebook only (no additional measured variables)
+	Missing: yield, yield_part, yield_moisture, harvest_date, irrigated, N_fertilizer, P_fertilizer, K_fertilizer.
+	47 wheat entries screened for fusarium head blight at CIMMYT El Batan, Mexico, in 2023 and 2024.
+	Per the data dictionary: FHB23 and FHB24 are the field FHB index (%), GH_FHB23 and GH_FHB24 the greenhouse severity (%).
+	Both are stored in disease_severity, with the difference recorded in severity_scale.
+	DON23 is from the 2023 field trial and GH_DON24 from the 2024 greenhouse trial; there is no DON for the other two.
+	Sel_Hist (selection history) is variety, Cross is variety_pedigree, GID is variety_code.
+	Entry 41 (SUMAI #3) has no selection history; its name is taken from Cross and it has no pedigree.
+	Records without a score and without DON are dropped.
+	El Batan is georeferenced from the memory of an AI model.
+	NOT PROCESSED
+	Ent, CID, SID in African_panel.csv: internal CIMMYT entry, cross and source identifiers (GID is kept in variety_code).
+	Data Dictionary_Template_XHe.xlsx: describes the columns; it has no additional measurements.
 "
 
 	uri <- "hdl:11529/10549125"
@@ -38,56 +45,62 @@ notes <- "
 		project = NA,
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "variety",
-		response_vars = "disease_severity",
+		treatment_vars = "variety_code",
+		response_vars = "disease_severity;deoxynivalenol",
 		carob_contributor = NA,
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5",
 		carob_date = "202?-??-??",
-		carob_completion = 90
+		carob_completion = 95
 	)
 
 	f1 <- ff[basename(ff) == "African_panel.csv"]
-	r1 <- read.csv(f1, na.strings = c("NA", ""))
+	# the file starts with a UTF-8 byte order mark, so the first column name needs fileEncoding
+	r1 <- utils::read.csv(f1, fileEncoding="UTF-8-BOM", na.strings=c("", "NA", "."))
 
-	one <- function(sev, don, trial, yr, env, scale) {
+	# entry 41 (SUMAI #3) has no selection history; Cross holds its name rather than a pedigree
+	nohist <- is.na(r1$Sel_Hist)
+
+	# one trial per column pair; the scores of the four trials are in four columns
+	one <- function(sev, don, env, year, scale) {
 		data.frame(
 			country = "Mexico",
 			adm1 = "México",
 			adm2 = "Texcoco",
 			location = "El Batán",
 			site = "CIMMYT",
-			# CIMMYT El Batan research station, Texcoco
-			longitude = -98.848,
 			latitude = 19.533,
-			geo_from_source = FALSE,
+			longitude = -98.848,
 			geo_uncertainty = 1000,
-			geo_source = "CIMMYT El Batan research station",
-			trial_id = trial,
-			environment = env,
-			planting_date = yr,
-			crop = "wheat",
-			variety = trimws(r1$Cross),
+			geo_source = "LLM memory",
+			trial_id = paste(env, year, sep="_"),
+			growing_environment = env,
+			planting_date = year,
+			plot_id = as.character(r1$Ent),
+			variety = ifelse(nohist, trimws(r1$Cross), trimws(r1$Sel_Hist)),
 			variety_code = as.character(r1$GID),
-			variety_pedigree = trimws(r1$Sel_Hist),
-			treatment = trimws(r1$Cross),
-			disease = "fusarium scab spike",
-			disease_severity = ifelse(is.na(sev), NA_character_, as.character(round(as.numeric(sev), 2))),
+			variety_pedigree = ifelse(nohist, NA_character_, trimws(r1$Cross)),
+			disease_severity = as.character(round(sev, 2)),
 			severity_scale = scale,
-			deoxynivalenol = as.numeric(don),
-			stress = "disease",
-			on_farm = FALSE,
-			is_survey = FALSE
+			deoxynivalenol = don
 		)
 	}
 
 	d <- rbind(
-		one(r1$FHB23, r1$DON23, "field_2023", "2023", "field", "FHB index (0-100%)"),
-		one(r1$FHB24, NA_real_, "field_2024", "2024", "field", "FHB index (0-100%)"),
-		one(r1$GH_FHB23, NA_real_, "greenhouse_2023", "2023", "greenhouse", "0-100%"),
-		one(r1$GH_FHB24, r1$GH_DON24, "greenhouse_2024", "2024", "greenhouse", "0-100%")
+		one(r1$FHB23, r1$DON23, "field", "2023", "0-100% FHB index"),
+		one(r1$FHB24, NA_real_, "field", "2024", "0-100% FHB index"),
+		one(r1$GH_FHB23, NA_real_, "greenhouse", "2023", "0-100% FHB severity"),
+		one(r1$GH_FHB24, r1$GH_DON24, "greenhouse", "2024", "0-100% FHB severity")
 	)
 	d <- d[!is.na(d$disease_severity) | !is.na(d$deoxynivalenol), ]
-	d$record_id <- as.integer(seq_len(nrow(d)))
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	d$treatment <- d$variety_code
+	d$crop <- "wheat"
+	d$disease <- "fusarium scab spike"
+	d$stress <- "disease"
+	d$on_farm <- FALSE
+	d$is_survey <- FALSE
+	d$geo_from_source <- FALSE
+	d$record_id <- seq_len(nrow(d))
+
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

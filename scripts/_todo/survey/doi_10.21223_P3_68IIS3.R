@@ -16,7 +16,7 @@ This dataset was carried out as the baseline survey for the Mitigating Drought I
 
 issues <- "
 	It is not clear if the amount of sweetpotato harvested is the total of the year or for one harvest; it is taken to be the total. Yields are very variable because plots are small (median 50 m2) and areas and amounts are rounded.
-	The 'beans' (feijoes) are recorded as common bean, but are probably mostly cowpea in this dry region.
+	The crop 'beans' (feijoes) is taken to be cowpea because the region is dry. This is an interpretation; the data do not say which bean it is.
 "
 
 notes <- "
@@ -206,8 +206,8 @@ notes <- "
 	d1 <- merge(d1, d7, by="hhid")
 	d1 <- merge(d1, d8, by="hhid")
 
-### other crops. 6 and 7 are sweetpotato
-	crops <- c("maize", "rice", "sorghum", "pearl millet", "common bean", NA, NA, "cassava", "groundnut", "pumpkin", "fruit", "pea", "potato", "vegetable", "sunflower", "sesame", "sugarcane", "cashew", "coconut", "tobacco", "cotton", "watermelon")
+### other crops. 5 is "beans", see issues; 6 and 7 are sweetpotato
+	crops <- c("maize", "rice", "sorghum", "pearl millet", "cowpea", NA, NA, "cassava", "groundnut", "pumpkin", "fruit", "pea", "potato", "vegetable", "sunflower", "sesame", "sugarcane", "cashew", "coconut", "tobacco", "cotton", "watermelon")
 	d9 <- data.frame(
 		hhid = r5$hh_id,
 		crop = crops[r5$crop_code],
