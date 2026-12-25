@@ -28,7 +28,7 @@ The objective of the study is to monitor the changes in rice farming in the majo
 
 	notes <- "
 	One record per parcel, season and crop; other crops than rice have no production data.
-	Households with only fallow land in a season have one record without a crop.
+	Households with only fallow land in a season are not included for that season (13 household-seasons).
 	Parcel codes or areas that differ between sheets were matched (HH 118, 217, 321, 322, 401, 403 and 624).
 	Four parcels with a harvest of 0 have yield NA.
 	Municipality is from the reported place of (farm) work of the household head; other coordinates are the region centroid.
@@ -513,7 +513,7 @@ The objective of the study is to monitor the changes in rice farming in the majo
 	d[i, setdiff(names(mng), c(keys, "crop"))] <- NA
 
 	hh <- merge(d1, land, by=c("hhid", "season"), all=TRUE)
-	d <- merge(hh, d, by=c("hhid", "season"), all=TRUE)
+	d <- merge(hh, d, by=c("hhid", "season"))
 
 	## dates
 	i <- d$season == "wet" & d$hhid %in% c("111", "118", "327") & grepl("^2016|^2013", d$harvest_date)
@@ -523,7 +523,7 @@ The objective of the study is to monitor the changes in rice farming in the majo
 	i <- which(d$planting_date > d$harvest_date)
 	d$planting_date[i] <- NA
 	d$transplanting_date <- ifelse(d$planting_method %in% "transplanting", d$planting_date, NA)
-	i <- is.na(d$planting_date) & !is.na(d$crop)
+	i <- is.na(d$planting_date)
 	d$planting_date[i] <- c(wet="2015", dry="2016")[d$season[i]]
 	
 	## location

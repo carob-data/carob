@@ -29,7 +29,7 @@ Datasets from the Area-Based Farm Household Survey in 11 provinces from the Meko
 
 	issues <- "
 	The abstract mentions 11 provinces, but there are data for 9 provinces.
-	The crop is not known for 174 records ('Others').
+	Rice yields above 12 t/ha (70 records, up to 14.3 t/ha) are very high; they are kept as reported.
 	Low fertilizer rates (< 60 kg/ha, 12 household-seasons) may be for a part of the parcel.
 	Active ingredients of pesticide brands were not checked with product labels; most brands with few records are 'unknown'.
 	Moisture content is not reported; the manual asks for the fresh weight of paddy.
@@ -45,8 +45,8 @@ Datasets from the Area-Based Farm Household Survey in 11 provinces from the Meko
 	N, P and K are NA if a compound fertilizer without a grade ('NPK', 'complete', 'others') was used.
 	'di ammonium sulfate' in the data is DAP (18-46-0).
 	Planting and harvest years are from the survey period (November 2013 to October 2014).
-	Yield is NA if above 12 t/ha (70 records) or below 1.5 t/ha (2 records).
-	Yield is NA for unidentified crops, and for one maize record (17 t/ha).
+	Yield is NA if below 1.5 t/ha for rice (2 records), and for one maize record (17 t/ha).
+	Records without an identified crop ('Others', or missing) were removed (176 records).
 	Fertilizer amounts above 2000 kg/ha are NA (4 household-seasons).
 	Area, production and seed were off by a factor of 10 for one parcel of HH 10013, 10134, 10874 and 11675; corrected.
 	Two duplicate records of HH 11750 were removed.
@@ -223,7 +223,7 @@ Datasets from the Area-Based Farm Household Survey in 11 provinces from the Meko
 		hhid = as.character(r6$HHID),
 		plot_id = as.character(r6$Plot_ID),
 		season = get_season(r6$season_plot),
-		crop = c("1"="rice", "4"="maize", "6"="vegetable", "90"="unknown")[as.character(r6$Name_Crop)],
+		crop = c("1"="rice", "4"="maize", "6"="vegetable")[as.character(r6$Name_Crop)],
 		variety = trimws(r6$Variety_Name),
 		planting_method = c("1"="transplanting", "2"="broadcasting", "3"="broadcasting", "4"="line sowing", "5"="line sowing")[as.character(r6$method_crop_est)],
 		transplanting_days = as.numeric(trimws(r6$no_days_seedbed)),
@@ -244,6 +244,11 @@ Datasets from the Area-Based Farm Household Survey in 11 provinces from the Meko
 	d6$key <- paste(gsub(" ", "", toupper(d6$variety)), d6$production)
 	d6$variety[d6$variety == ""] <- NA
 
+	# remove unidentified crops. The rows of r6 have the same order
+	i <- !is.na(d6$crop)
+	d6 <- d6[i, ]
+	r6 <- r6[i, ]
+
 	# price is in 1000 VND/kg, or VND/kg for a few records. It is zero if nothing was sold 
 	unit <- is.na(r6$plot_unit) | (r6$plot_unit == 1) | (r6$Name_Crop %in% 1)
 	p <- d6$crop_price
@@ -251,9 +256,7 @@ Datasets from the Area-Based Farm Household Survey in 11 provinces from the Meko
 	d6$crop_price <- ifelse(p > 100, p, p * 1000)
 
 	# not possible
-	d6$crop_price[d6$crop_price < 100] <- NA
 	d6$crop_loss[d6$crop_loss > 20000] <- NA
-	d6$crop[is.na(d6$crop)] <- "unknown"
 	d6$variety[d6$crop != "rice" & d6$variety == "IR 50404"] <- NA
 
 	# area, production and seed are ten times too low or too high. See D1, and the fertilizer rates 
@@ -268,7 +271,7 @@ Datasets from the Area-Based Farm Household Survey in 11 provinces from the Meko
 	d6$field_size[d6$field_size == 0] <- NA
 	d6$yield <- d6$production / d6$field_size
 	rice <- d6$crop %in% "rice"
-	d6$yield[which((rice & (d6$yield > 12000 | d6$yield < 1500)) | (d6$crop == "unknown") | (d6$crop == "maize" & d6$yield > 15000))] <- NA
+	d6$yield[which((rice & (d6$yield < 1500)) | (d6$crop == "maize" & d6$yield > 15000))] <- NA
 
 	pyear <- ifelse(d6$season == "winter" & d6$plant_month > 8, 2013, 2014)
 	hyear <- pyear + (d6$harvest_month < d6$plant_month)

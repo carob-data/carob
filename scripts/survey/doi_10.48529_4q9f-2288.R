@@ -39,15 +39,15 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 	DAP grade is not stated; N and P use the terminag DAP grade.
 	Visit-2 harvest is used when present; visit-1 and visit-2 harvests disagree on some rows.
 	Intercrop yield uses midpoints of plot-share classes.
-	Yield and fertilizer rates are NA if the area with the crop is smaller than 0.005 ha (152 records, 37 with a yield); such small areas give extreme values (e.g. 18 million kg/ha for mango).
-	Yields above 10,000 kg/ha for grains, seeds, leaves and cotton (87 records, e.g. maize 123,553 kg/ha), yields of other crops above 100,000 kg/ha (2 records), fertilizer amounts above 1,000 kg/ha (164 records) and seed rates above 1,000 kg/ha (18 records) were set to NA. One harvest of 0 kg was set to NA.
+	Yield and fertilizer rates are NA if the area with the crop is smaller than 0.005 ha (152 records, 46 with a yield); such small areas give extreme values (e.g. 18 million kg/ha for mango).
+	Yields above 10,000 kg/ha for grains, seeds, leaves and cotton (91 records, e.g. maize 123,553 kg/ha), yields of other crops above 100,000 kg/ha (2 records), fertilizer amounts above 1,000 kg/ha (164 records) and seed rates above 1,000 kg/ha (18 records) were set to NA. One harvest of 0 kg was set to NA.
 	The share of the plot with the crop is only asked for mixed stands. The earlier version of this script had no crop area, and so no yield, for pure stands; they now have a share of 1.
 	Planting years of the 2012/2013 rainy season were corrected where the month shows that the year is wrong: September to December 2013 was set to 2012 (185 records) and January to April 2012 to 2013 (76 records).
 	The reason for harvesting less area than planted is used as season_constraint; 'animals', 'lack of hired labor' and 'other' are 'other', and 'irregular rains' is 'weather-related'.
-	Unshelled harvests of maize, sorghum, millet, beans, pigeon pea, pea and soybean (99 records) are not used for yield, because that is not the weight of grain. Unshelled groundnut (742 records), bambara groundnut and rice (paddy) were kept.
+	Unshelled harvests of maize, sorghum, millet, beans, pigeon pea, pea and soybean (906 records, mostly maize on the cob in ox-carts and pails) are not used for yield, because that is not the weight of grain. Unshelled groundnut (742 records), bambara groundnut and rice (paddy) were kept.
 	The soil type 'between sandy and clay' is mapped to loam.
 	Irrigation by diverting a stream is mapped to gravity (irrigation_lifting).
-	Harvests in pails, ox-carts, bales, bunches and pieces are not converted to kg, so yield is NA for about 2,600 crop records with a harvest. The conversion factors of the Malawi Integrated Household Survey (ihs_seasonalcropconversion_factor_2020.csv in doi:10.48529/j88n-m216) could be used for that.
+	Harvests in pails, ox-carts, bales, baskets, bunches and pieces were converted to kg with the factors of the Malawi Integrated Household Survey (ihs_seasonalcropconversion_factor_2020.csv, World Bank, in dataset doi:10.48529/j88n-m216), by crop, condition (shelled or not) and region (2,261 rainy-season and 63 dry-season harvests). These factors are from a later survey round. There is no factor for 189 harvests in local units (e.g. nkhwani in ox-carts, 'other' crops), and none for plates and 'other' units; their yield is NA.
 	Weeding counts above 10 are kept as reported.
 "
 
@@ -55,8 +55,8 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 	Only 2013 modules are read. The 2010 modules are the IHS3 overlap.
 	Public coordinates are offset household averages, up to 2 km urban and 10 km rural.
 	Plot area uses the recorded acre area, otherwise the farmer estimate.
-	Yield uses kilograms and 50 kg bags. Permanent crops also use the stated 90 kg bag.
-	Local harvest units are not converted. Harvest moisture is not reported.
+	Yield uses kilograms, 50 kg bags and the local units for which there is a conversion factor (see issues). Permanent crops use kilograms and 50 and 90 kg bags only.
+	Harvest moisture is not reported.
 	Finished harvest uses the visit-2 quantity, otherwise the completed visit-1 quantity.
 	Crop area is the plot area times the planted share.
 	Fertilizer kilograms use the enumerator total, otherwise the stated bag and gram units.
@@ -69,7 +69,7 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 	MISSING: harvest moisture, other-specify crop names, other fertilizer names.
 	Seed rate is only given for grain and seed crops (seed in grams, kilograms and bags of a stated weight).
 	Land preparation: traditional ridging is 'ridge tillage', tied or box ridging is 'tied ridges', planting pits is 'basins', zero tillage is 'none'. Traction is from the first implement (hand hoe, animal or tractor plough or ripper).
-	NOT PROCESSED: local-unit harvests, organic-fertilizer amounts in local units, pesticide amounts and types, labour, sales, storage, coupons, expected harvest, number of trees.
+	NOT PROCESSED: local-unit harvests of permanent crops, organic-fertilizer amounts in local units, pesticide amounts and types, labour, sales, storage, coupons, expected harvest, number of trees.
 	NOT PROCESSED: crop residue use, soil quality, erosion and erosion control, fallow history, irrigation application method, livestock, consumption, roster.
 "
 
@@ -413,6 +413,28 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 	harv_unit[use9] <- rg$ag_g09b[use9]
 	complete <- !is.na(rg$ag_g13a) | lab(rg$ag_g07) == "YES"
 	prod <- to_kg(harv_qty, harv_unit)
+
+	# kg per local unit, by crop, condition (shelled or not) and region. Source: Malawi Integrated Household Survey,
+	# ihs_seasonalcropconversion_factor_2020.csv (World Bank, in dataset doi:10.48529/j88n-m216).
+	# Only the combinations that occur in this survey are listed.
+	ihs <- data.frame(
+		crop = c("MAIZE LOCAL", "MAIZE LOCAL", "MAIZE LOCAL", "MAIZE LOCAL", "MAIZE LOCAL", "MAIZE COMPOSITE/OPV", "MAIZE COMPOSITE/OPV", "MAIZE COMPOSITE/OPV", "MAIZE HYBRID", "MAIZE HYBRID", "MAIZE HYBRID", "MAIZE HYBRID", "MAIZE HYBRID", "MAIZE HYBRID RECYCLED", "MAIZE HYBRID RECYCLED", "MAIZE HYBRID RECYCLED", "MAIZE HYBRID RECYCLED", "MAIZE HYBRID RECYCLED", "TOBACCO BURLEY", "GROUNDNUT CHALIMBANA", "GROUNDNUT CHALIMBANA", "GROUNDNUT CHALIMBANA", "GROUNDNUT CHALIMBANA", "GROUNDNUT CG7", "GROUNDNUT CG7", "GROUNDNUT CG7", "GROUNDNUT CG7", "GROUNDNUT MANIPINTA", "GROUNDNUT MANIPINTA", "GROUNDNUT MANIPINTA", "GROUNDNUT MAWANGA", "GROUNDNUT JL24", "OTHER GROUNDNUT (SPECIFY)", "RICE FAYA", "RICE PUSSA", "RICE TCG10", "RICE IET4094 (SENGA)", "RICE KILOMBERO", "OTHER RICE (SPECIFY)", "OTHER RICE (SPECIFY)", "GROUND BEAN(NZAMA)", "GROUND BEAN(NZAMA)", "SWEET POTATO", "SWEET POTATO", "SWEET POTATO", "IRISH [MALAWI] POTATO", "IRISH [MALAWI] POTATO", "FINGER MILLET(MAWERE)", "FINGER MILLET(MAWERE)", "FINGER MILLET(MAWERE)", "SORGHUM", "SORGHUM", "SORGHUM", "SORGHUM", "PEARL MILLET(MCHEWERE)", "BEANS", "BEANS", "BEANS", "BEANS", "SOYABEAN", "SOYABEAN", "SOYABEAN", "SOYABEAN", "PIGEONPEA(NANDOLO)", "PIGEONPEA(NANDOLO)", "COTTON", "SUNFLOWER", "SUGAR CANE", "SUGAR CANE", "NKHWANI", "NKHWANI", "NKHWANI", "NKHWANI", "NKHWANI", "THERERE/OKRA", "THERERE/OKRA", "TOMATO", "TOMATO", "ONION", "PEA"),
+		unit = c("PAIL (SMALL)", "PAIL (LARGE)", "PAIL (LARGE)", "OX-CART", "OX-CART", "PAIL (SMALL)", "PAIL (LARGE)", "OX-CART", "PAIL (SMALL)", "PAIL (LARGE)", "PAIL (LARGE)", "OX-CART", "OX-CART", "PAIL (SMALL)", "PAIL (LARGE)", "PAIL (LARGE)", "OX-CART", "OX-CART", "BALE", "PAIL (SMALL)", "PAIL (SMALL)", "PAIL (LARGE)", "PAIL (LARGE)", "PAIL (SMALL)", "PAIL (SMALL)", "PAIL (LARGE)", "PAIL (LARGE)", "PAIL (SMALL)", "PAIL (LARGE)", "PAIL (LARGE)", "PAIL (LARGE)", "PAIL (LARGE)", "PAIL (LARGE)", "PAIL (LARGE)", "PAIL (LARGE)", "PAIL (LARGE)", "PAIL (LARGE)", "PAIL (LARGE)", "PAIL (LARGE)", "PAIL (LARGE)", "PAIL (LARGE)", "PAIL (LARGE)", "PAIL (SMALL)", "PAIL (LARGE)", "OX-CART", "PAIL (LARGE)", "OX-CART", "PAIL (LARGE)", "PAIL (LARGE)", "PAIL (LARGE)", "PAIL (SMALL)", "PAIL (SMALL)", "PAIL (LARGE)", "PAIL (LARGE)", "PAIL (LARGE)", "PAIL (SMALL)", "PAIL (SMALL)", "PAIL (LARGE)", "PAIL (LARGE)", "PAIL (SMALL)", "PAIL (SMALL)", "PAIL (LARGE)", "PAIL (LARGE)", "PAIL (SMALL)", "PAIL (LARGE)", "BALE", "PAIL (LARGE)", "PIECE", "OX-CART", "PAIL (SMALL)", "PAIL (LARGE)", "BUNCH", "PIECE", "BASKET (DENGU)", "PAIL (SMALL)", "PAIL (LARGE)", "PAIL (SMALL)", "PAIL (LARGE)", "PAIL (LARGE)", "PAIL (LARGE)"),
+		condition = c("SHELLED", "SHELLED", "UNSHELLED", "SHELLED", "UNSHELLED", "SHELLED", "SHELLED", "UNSHELLED", "SHELLED", "SHELLED", "UNSHELLED", "SHELLED", "UNSHELLED", "SHELLED", "SHELLED", "UNSHELLED", "SHELLED", "UNSHELLED", "NOT APPLICABLE", "SHELLED", "UNSHELLED", "SHELLED", "UNSHELLED", "SHELLED", "UNSHELLED", "SHELLED", "UNSHELLED", "SHELLED", "SHELLED", "UNSHELLED", "UNSHELLED", "UNSHELLED", "UNSHELLED", "UNSHELLED", "UNSHELLED", "UNSHELLED", "UNSHELLED", "UNSHELLED", "SHELLED", "UNSHELLED", "SHELLED", "UNSHELLED", "NOT APPLICABLE", "NOT APPLICABLE", "NOT APPLICABLE", "NOT APPLICABLE", "NOT APPLICABLE", "SHELLED", "UNSHELLED", "NOT APPLICABLE", "SHELLED", "NOT APPLICABLE", "SHELLED", "NOT APPLICABLE", "SHELLED", "SHELLED", "UNSHELLED", "SHELLED", "UNSHELLED", "SHELLED", "UNSHELLED", "SHELLED", "UNSHELLED", "SHELLED", "SHELLED", "NOT APPLICABLE", "SHELLED", "NOT APPLICABLE", "NOT APPLICABLE", "NOT APPLICABLE", "NOT APPLICABLE", "NOT APPLICABLE", "NOT APPLICABLE", "NOT APPLICABLE", "NOT APPLICABLE", "NOT APPLICABLE", "NOT APPLICABLE", "NOT APPLICABLE", "NOT APPLICABLE", "NOT APPLICABLE"),
+		North = c(4.445, 18.7, 14.982, 468, 388.44, 4.445, 18.7, 388.44, 4.445, 18.7, 14.982, 468, 388.44, 4.445, 18.7, 14.982, 468, 388.44, 100, 4.1, 2.2, 16.65, 10.2, 4.1, 2.2, 16.65, 10.2, 4.1, 16.65, 10.2, 10.2, 10.2, 10.534, 12.2, 12.2, 12.2, 12.2, 12.2, 18.7, 12.342, 18.939, 7.146, 4.373, 20.6, 365.4, 19, NA, 17, NA, 17.208, 4.236, NA, 16.88, NA, NA, 4.4, NA, 18.6, 6.878, 4.336, NA, 18.25, NA, 4.366, 18.1, NA, 11.128, 1.606, NA, 0.984, 7.446, 0.118, 0.044, 9.811, 2.642, 10.33, 4.33, 17.4, 16.4, 12.5),
+		Central = c(5.29, 16.685, 14.387, 468, 682, 5.29, 16.685, 682, 5.29, 16.685, 14.387, 468, 682, 5.29, 16.685, 14.387, 468, 682, 100, 4.33, 2.135, 13.7, 7.613, 4.33, 2.135, 13.7, 7.613, 4.33, 13.7, 7.613, 7.613, 7.613, 9.545, 13.135, 13.135, 13.135, 13.135, 13.135, 15.722, 10.377, 16.5, NA, 4.195, 15.2, 365.4, 15.565, 358, 16.188, 16.745, 18, 5.155, NA, 16.2, NA, NA, 5.26, 1.657, 16.75, 6.403, 5.034, 1.63, 16.1, 6.507, 5.222, 17.085, 80, 9.868, 1.723, 610, 1.2, 3.755, 0.316, 0.04, 11.232, 2.73, 9.78, 4.681, 14.755, 13.675, 8.9),
+		South = c(5.25, 18, 14.733, 468, 388.44, 5.25, 18, 388.44, 5.25, 18, 14.733, 468, 388.44, 5.25, 18, 14.733, 468, 388.44, 100, 4.096, 2.012, 14.46, 6.432, 4.096, 2.012, 14.46, 6.432, 4.096, 14.46, 6.432, 6.432, 6.432, 9.674, 14, 14, 14, 14, 14, 15.806, NA, 18, NA, 5.647, 15, 365.4, 16, NA, 17.88, NA, 17.604, 5.464, 4.549, 18, 17.583, 17.574, 5.258, NA, 18, NA, 5.059, NA, 17, NA, 5.406, 18, 91, 9.386, 1.699, 631.4, 0.976, 3.093, 0.179, 0.16, 8.39, 2.4, 8.3, 4.526, 15, 9.682, 9.409)
+	)
+	ihs_key <- paste(ihs$crop, ihs$unit, ihs$condition)
+	cond <- lab(rg$ag_g13c)
+	cond[use9] <- lab(rg$ag_g09c)[use9]
+	unit <- lab(harv_unit)
+	unit[which(unit == "OXCART")] <- "OX-CART"
+	region <- lab(rhh$region)[match(rg$y2_hhid, rhh$y2_hhid)]
+	i <- match(paste(lab(rg$ag_g0b), unit, cond), ihs_key)
+	fac <- ifelse(region == "North", ihs$North[i], ifelse(region == "Central", ihs$Central[i], ihs$South[i]))
+	i <- which(is.na(prod) & !is.na(fac))
+	prod[i] <- harv_qty[i] * fac[i]
 	prod[!complete] <- NA
 	# The rainy season of 2012/2013: planting between September and December was in 2012, and between January and April in 2013.
 	plant_year <- rg$ag_g05b
@@ -437,8 +459,6 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 	)
 	dg$yield_part <- part_from_crop(dg$crop)
 	# Unshelled harvests (e.g. maize on the cob) are not the weight of grain. Groundnut, bambara groundnut and rice (paddy) are normally weighed unshelled.
-	cond <- lab(rg$ag_g13c)
-	cond[use9] <- lab(rg$ag_g09c)[use9]
 	dg$prod_kg[which(cond == "UNSHELLED" & dg$crop %in% c("maize", "sorghum", "finger millet", "pearl millet", "common bean", "pigeon pea", "pea", "soybean", "cowpea"))] <- NA
 
 	rj <- rj[!is.na(rj$ag_j00) & rj$ag_j00 != "", ]
@@ -470,6 +490,13 @@ A sub-sample of IHS3 sample enumeration areas (EAs) (i.e. 204 EAs out of 768 EAs
 
 	rm <- rm[!is.na(lab(rm$ag_m0c)) & lab(rm$ag_m0c) != "", ]
 	prod_m <- to_kg(rm$ag_m11a, rm$ag_m11b)
+	unit <- lab(rm$ag_m11b)
+	unit[which(unit == "OXCART")] <- "OX-CART"
+	region <- lab(rhh$region)[match(rm$y2_hhid, rhh$y2_hhid)]
+	i <- match(paste(lab(rm$ag_m0c), unit, lab(rm$ag_m11c)), ihs_key)
+	fac <- ifelse(region == "North", ihs$North[i], ifelse(region == "Central", ihs$Central[i], ihs$South[i]))
+	i <- which(is.na(prod_m) & !is.na(fac))
+	prod_m[i] <- rm$ag_m11a[i] * fac[i]
 	prod_m[lab(rm$ag_m07) != "YES" | is.na(lab(rm$ag_m07))] <- NA
 	dm <- data.frame(
 		hhid = as.character(rm$y2_hhid),

@@ -27,6 +27,7 @@ Processed dataset from a household-level survey describing the main farm charact
 
 	notes <- "
 	One record per household and crop (maize, paddy rice, upland rice); livestock numbers are in the long table.
+	Eight households without maize or rice are not included.
 	Yields are farmer estimates for the main season of 2023, converted from Mg/ha.
 	The 'prod_' columns are copies of the 'yield_' columns; they were used for 17 yields that were 0 in 'yield_'.
 	Yield of 0 on land with the crop is set to NA.
@@ -142,8 +143,7 @@ Processed dataset from a household-level survey describing the main farm charact
 	i <- (d2$crop == "maize" & d2$yield > 12000) | (d2$crop == "rice" & (d2$yield > 10000 | d2$yield < 300))
 	d2$yield[which(i)] <- NA
 
-	# keep households without these crops
-	d <- merge(d1, d2, by="hhid", all.x=TRUE)
+	d <- merge(d1, d2, by="hhid")
 
 	geo <- data.frame(
 		adm2 = c("Kham", "Morkmay", "Nonghed"),
@@ -167,7 +167,7 @@ Processed dataset from a household-level survey describing the main farm charact
 		animal = rep(c("cattle", "pig", "poultry"), each=nrow(r)),
 		heads = c(r$livcow23_n, as.numeric(r$livpig23_n), as.numeric(r$livpouktry23_n))
 	)
-	dlong <- dlong[!is.na(dlong$heads), ]
+	dlong <- dlong[!is.na(dlong$heads) & (dlong$hhid %in% d$hhid), ]
 
 	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

@@ -25,7 +25,7 @@
 #    weed_cover is total plot weed cover, as in doi:10.18167/DVN1/VCLIB5)
 
 ## NEW VARIABLES
-# weed_family_: botanical family of the weed species
+# weed_family: botanical family of the weed species
 
 carob_script <- function(path) {
   
@@ -36,7 +36,7 @@ Characterization of weed communities of food crops (groundnut, maize, sweet pota
 "
   
   uri <- "doi:10.18167/DVN1/X98KVY"
-  group <- "pest_disease"
+  group <- "survey"
   ff  <- carobiner::get_data(uri, path, group)
   
   meta <- carobiner::get_metadata(uri, path, group, major=2, minor=2,
@@ -112,7 +112,7 @@ Characterization of weed communities of food crops (groundnut, maize, sweet pota
   spp <- data.frame(
     code = r3[[4]][i],
     weed_species = trimws(r3[[3]][i]),
-    weed_family_ = trimws(r3[[2]][i])
+    weed_family = trimws(r3[[2]][i])
   )
   spp <- spp[spp$code != "PYLNI", ] # merged into PYLAM in Floristique
   
