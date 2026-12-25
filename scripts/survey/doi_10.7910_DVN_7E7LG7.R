@@ -2,7 +2,10 @@
 # license: GPL (>=3)
 
 ## NEW VALUES
-# fertilizer_type: chemico, Yara (commercial fertilizer brands in Ghana with unstated grade)
+# fertilizer_type: Yara (fertilizer brand in Ghana; the grade is not stated)
+
+## NEW VARIABLES
+# crop_area: area planted with the crop (ha); field_size is the size of the plot
 
 carob_script <- function(path) {
 
@@ -17,11 +20,14 @@ Collaborators on this project include Texas A&M University, the International Wa
 issues <- "
 	Only Bihinaayili, Zanlerigu, and Kugri were geocoded; other villages use district capital centroids and Nambako lacks coordinates.
 	Harvests and sales in tins, litres, bushels, and bags use proposed bulk-density/bag weights; basins, bowls, pans, crates, baskets, bunches, and pieces are left NA.
-	Some small plots have implausibly high yields or fertilizer amounts (>1000 kg/ha), and 11 dry-season rows have irrigation_interval < 0.25 days; kept as reported.
-	NPK, Yara, and chemico grades are unstated so N/P/K are NA on those plots.
+	Some small plots have implausibly high yields or fertilizer amounts (>1000 kg/ha); kept as reported.
+	11 dry-season records have 12 to 90 irrigations per day or 85 per week; irrigation_interval was set to NA for these.
+	The grade of NPK is not stated, 'Yara' is a brand without a grade (kept as a new fertilizer_type) and 'chemico' is not a product (fertilizer_type is 'unknown'), so N/P/K are NA on those plots.
+	The household file has interviews in 2015 and 2016 (variable year); survey_year is 2015, the year in the title of the dataset.
 "
 
 notes <- "
+	farmer_gender and age are those of the household head. hh_size is the number of members in the roster. crop_area is the area planted with the crop; field_size is the plot.
 	ILSSI Ghana baseline survey (2015; 2014 rainy and dry seasons): one row per household x plot x season x crop joined with land, input, irrigation, labour, and sales modules.
 	'Ammonia' is mapped to ammonium sulfate (DAS, 21% N); 'cowdung' entered as fertilizer is recorded under OM_used; irrigation durations > 24 h are set to NA.
 	NOT PROCESSED: soil fertility/slope/erosion/distance/tractor/value (018), groundwater depth classes (021), pumps (022-023), residue/consumption (024), hired labour by activity (027), household/livestock/WEAI/community modules (003-017, 028-064).
@@ -35,7 +41,7 @@ notes <- "
 		data_organization = "IFPRI",
 		publication = NA,
 		project = NA,
-		design = "Household survey of irrigating and non-irrigating households in 14 villages of 4 districts. Units of analysis: household, plot, crop",
+		design = NA,
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "yield",
@@ -43,7 +49,8 @@ notes <- "
 		carob_contributor = "Zolo Kiala",
 		carob_date = "2026-11-11",
 		carob_completion = 70,
-		carob_effort = 4
+		carob_effort = 4,
+		carob_LLM = "Claude Opus 5.6"
 	)
 
 	rd <- function(f) haven::read_dta(ff[basename(ff) == f])
@@ -65,7 +72,6 @@ notes <- "
 		x <- gsub("  +", " ", tolower(trimws(x)))
 		x
 	}
-	num <- function(x) as.numeric(x)
 	keys <- c("hhid", "plot", "ssn")
 
 ### crop names
@@ -95,7 +101,7 @@ notes <- "
 		unname(x)
 	}
 
-### conversion to kg (proposed factors, see ISSUES 2)
+### conversion to kg (proposed factors, see issues)
 	# bulk density (kg/L) of the harvested product, for tins, litres and bushels
 	dens <- c(maize = 0.72, rice = 0.58, sorghum = 0.72, "pearl millet" = 0.75,
 		sesame = 0.6, "common bean" = 0.78, cowpea = 0.78, soybean = 0.72, "bambara groundnut" = 0.7,
@@ -130,9 +136,9 @@ notes <- "
 		ssn = txt(r3$season),
 		ccode = as.integer(r3$c3),
 		crop = crop_raw(txt(r3$c3), r3$c3_o),
-		area = num(r3$c4),
+		area = as.numeric(r3$c4),
 		area_unit = txt(r3$c4_unit),
-		harvest = num(r3$c5),
+		harvest = as.numeric(r3$c5),
 		hunit = txt(r3$c5_unit),
 		hunit_other = r3$c5_unit_o
 	)
@@ -160,7 +166,7 @@ notes <- "
 	pl <- data.frame(
 		hhid = as.character(r2$hhid),
 		plot = as.integer(r2$plotb),
-		size = num(r2$b3),
+		size = as.numeric(r2$b3),
 		unit = txt(r2$b3_unit),
 		soil_type = low(txt(r2$b7)),
 		land_tenure = low(txt(r2$b9))
@@ -185,20 +191,20 @@ notes <- "
 		ssn = txt(r4$season),
 		f1 = txt(r4$d81a),
 		f1o = low(r4$dd81a_o),
-		q1 = num(r4$d81b),
+		q1 = as.numeric(r4$d81b),
 		u1 = txt(r4$d81c_unit),
 		u1o = low(r4$dd81c_unit_o),
-		c1 = num(r4$d81d),
+		c1 = as.numeric(r4$d81d),
 		f2 = txt(r4$d82a),
 		f2o = low(r4$dd82a_o),
-		q2 = num(r4$d82b),
+		q2 = as.numeric(r4$d82b),
 		u2 = txt(r4$d82c_unit),
 		u2o = low(r4$dd82c_unit_o),
-		c2 = num(r4$d82d),
+		c2 = as.numeric(r4$d82d),
 		manure = txt(r4$dmanure),
-		mq = num(r4$dmanureb),
+		mq = as.numeric(r4$dmanureb),
 		mu = txt(r4$ddmanureb_unit),
-		pest_cost = num(r4$d6)
+		pest_cost = as.numeric(r4$d6)
 	)
 
 	manures <- c("cowdung", "cowdongh")
@@ -211,7 +217,9 @@ notes <- "
 		out[which(x == "Ammonia")] <- "DAS"
 		i <- which(x == "Other (Specify)")
 		out[i] <- other[i]
+		# Yara is a brand; the grade is not known
 		out[which(x == "Other (Specify)" & other == "yara")] <- "Yara"
+		out[which(x == "Other (Specify)" & other == "chemico")] <- "unknown"
 		out[which(x == "Other (Specify)" & (other == "" | grepl("know|fallow|for all", other)))] <- "unknown"
 		out[which(x == "Other (Specify)" & grepl("^nil$|^no other", other))] <- "none"
 		out[which(x == "Other (Specify)" & other %in% manures)] <- "none"
@@ -266,7 +274,7 @@ notes <- "
 
 	# seed used, by source
 	src <- c(d1 = "saved", d2 = "gift or barter", d3 = "purchased local", d4 = "purchased improved")
-	sq <- sapply(names(src), function(v) num(r4[[v]]))
+	sq <- sapply(names(src), function(v) as.numeric(r4[[v]]))
 	su <- sapply(names(src), function(v) txt(r4[[paste0(v, "_unit")]]))
 	skg <- sq
 	skg[] <- NA
@@ -305,10 +313,10 @@ notes <- "
 		well = txt(r5$e3),
 		method = txt(r5$e5),
 		irrigation_lifting = low(txt(r5$e6)),
-		freq = num(r5$e7a),
+		freq = as.numeric(r5$e7a),
 		per = txt(r5$e7b),
 		irrigation_fulfillment = low(txt(r5$e8)),
-		dur = num(r5$e9a),
+		dur = as.numeric(r5$e9a),
 		dunit = txt(r5$e9b),
 		waterlogging = txt(r5$e10) == "Yes"
 	)
@@ -332,10 +340,11 @@ notes <- "
 	g$well_type[which(g$irrigation_source != "groundwater")] <- NA
 
 	# times per period to days between irrigations
-	# 11 dry-season rows have e7a = 12-90/Day or 85/Week (< 0.25 days, likely season totals); left intact as out-of-bounds for review
 	days <- c(Day = 1, Week = 7, "Two weeks" = 14, Month = 30)
 	g$irrigation_interval <- unname(days[g$per]) / g$freq
 	g$irrigation_interval[which(g$freq <= 0)] <- NA
+	# 12 to 90 times per day or 85 times per week; these are perhaps totals for the season
+	g$irrigation_interval[which(g$irrigation_interval < 0.1)] <- NA
 
 	g$irrigation_duration <- ifelse(g$dunit == "Hours", g$dur, NA)
 	i <- which(g$dunit == "Minutes")
@@ -350,7 +359,7 @@ notes <- "
 	d <- merge(d, g, by = keys, all.x = TRUE)
 
 ### family labour (person-days per plot x season x crop)
-	sumc <- function(r, v) rowSums(sapply(r[v], num), na.rm = TRUE)
+	sumc <- function(r, v) rowSums(sapply(r[v], as.numeric), na.rm = TRUE)
 	fam <- data.frame(
 		hhid = as.character(r8$hhid),
 		plot = as.integer(r8$plotccopy),
@@ -369,7 +378,7 @@ notes <- "
 ### hired labour (person-days per household, rainy and dry season)
 	hir <- data.frame(
 		hhid = as.character(r9$hhid),
-		farm_labour_hired = rowSums(cbind(num(r9$i2), num(r9$i4)), na.rm = TRUE)
+		farm_labour_hired = rowSums(cbind(as.numeric(r9$i2), as.numeric(r9$i4)), na.rm = TRUE)
 	)
 	hir$farm_labour_hired[which(txt(r9$i1) == "No")] <- 0
 	hir <- hir[!duplicated(hir$hhid), ]
@@ -381,10 +390,10 @@ notes <- "
 		ssn = txt(r7$season),
 		ccode = as.integer(r7$gid),
 		crop = map_crop(low(txt(r7$gid))),
-		sold = num(r7$g9),
+		sold = as.numeric(r7$g9),
 		su = txt(r7$g9_unit),
 		suo = r7$g9_unit_o,
-		price = num(r7$g10)
+		price = as.numeric(r7$g10)
 	)
 	cs$sold_kg <- to_kg(cs$sold, cs$crop, cs$su, cs$suo)
 	cs$crop_price <- cs$price / to_kg(rep(1, nrow(cs)), cs$crop, cs$su, cs$suo)
@@ -406,7 +415,7 @@ notes <- "
 			"Dimbasinia/Nyangua", "Bugri Natinga", "Zuli", "Bihinaayili", "Binpiala", "Kugri", "Nambako"),
 		adm2 = c("Kassena-Nankana East", "Garu-Tempane", "Garu-Tempane", "Garu-Tempane", "Garu-Tempane", "Nabdam", "Garu-Tempane",
 			"Kassena-Nankana East", "Garu-Tempane", "Garu-Tempane", "Savelugu", "Garu-Tempane", NA, NA),
-		# Bihinaayili, Zanlerigu and Kugri: carobiner::geocode; others: district capital (see ISSUES 1)
+		# Bihinaayili, Zanlerigu and Kugri: carobiner::geocode; others: district capital
 		longitude = c(-1.0938, -0.1801, -0.1801, -0.1801, -0.1801, -0.7362, -0.1801,
 			-1.0938, -0.1801, -0.1801, -0.8628, -0.1801, -0.2910, NA),
 		latitude = c(10.8956, 10.8526, 10.8526, 10.8526, 10.8526, 10.8044, 10.8526,
@@ -419,6 +428,20 @@ notes <- "
 	d <- merge(d, vill, by = "location", all.x = TRUE)
 	d$country <- "Ghana"
 	d$geo_from_source <- FALSE
+	d$geo_source <- ifelse(d$location %in% c("Bihinaayili", "Zanlerigu", "Kugri"), "carobiner::geocode", "coordinates of the district capital; LLM memory")
+
+### household (head and size)
+	r1 <- rd("017_A_O_roster_v2.dta")
+	hs <- as.data.frame(table(hhid = as.character(r1$hhid)), responseName = "hh_size", stringsAsFactors = FALSE)
+	hd <- data.frame(
+		hhid = as.character(r1$hhid),
+		farmer_gender = tolower(txt(r1$a2)),
+		age = as.numeric(r1$a3a)
+	)[which(trimws(txt(r1$a4)) == "Head"), ]
+	hd <- hd[!duplicated(hd$hhid), ]
+	d <- merge(d, hs, by = "hhid", all.x = TRUE)
+	d <- merge(d, hd, by = "hhid", all.x = TRUE)
+	d$survey_year <- 2015L
 
 ### yield part
 	parts <- c(
@@ -441,10 +464,9 @@ notes <- "
 	d$is_survey <- TRUE
 
 	d <- d[order(d$hhid, d$plot, d$season, d$crop), ]
-	# each survey record is its own "trial"
-	d$trial_id <- as.character(seq_len(nrow(d)))
+	d$trial_id <- "1"
 
-	drop <- c("plot", "ssn", "ccode", "area", "area_unit", "crop_area", "harvest", "hunit", "hunit_other",
+	drop <- c("plot", "ssn", "ccode", "area", "area_unit", "harvest", "hunit", "hunit_other",
 		"harvest_kg", "fert_kg", "N", "P", "K", "fert_cost", "OM_kg", "pest_cost", "seed_kg",
 		"hh", "hh_weed", "hh_fert", "sold_kg")
 	d[drop] <- NULL

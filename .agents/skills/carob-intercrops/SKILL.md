@@ -20,7 +20,8 @@ description: >-
 
 ## Mixtures Harvested Together as One Crop
 
-- For mixtures harvested together (e.g. grass-clover, barley-pea), keep a **single row** with all mixed species in `crop` separated by `";"` (e.g. `"barley;pea"`), and set `intercrop_type = "mixed"`.
+- For true mixtures that are harvested and used as one product (e.g. grass-clover, or barley-pea grown for forage or green manure), keep a **single row** with all mixed species in `crop` separated by `";"` (e.g. `"barley;pea"`), report the combined `yield`, and set `intercrop_type = "mixed"`.
+- **Do not report a combined yield for crops with separate products** (e.g. maize and common bean): it has very little value. If only their combined harvest is available, keep one row per crop (see above), set `yield = NA`, and list the combined harvest under `NOT PROCESSED` in `notes`.
 
 ## Multiple Crops in Sequence
 

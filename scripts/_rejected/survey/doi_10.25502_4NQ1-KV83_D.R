@@ -1,6 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## REJECTED
+# Duplicate of doi_10.25502_ckxj-2t51_d ("Baseline Survey 1 - Liberia"). It has the same 400 households, with nearly identical data.
+# The script for ckxj-2t51 is more complete.
+
 
 carob_script <- function(path) {
   

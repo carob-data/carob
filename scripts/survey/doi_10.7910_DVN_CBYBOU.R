@@ -1,6 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## NEW VARIABLES
+# slope_class: slope of the parcel as a class (flat, gentle slope, moderate slope, steep slope, terraced, depression)
+
 carob_script <- function(path) {
 
 "
@@ -10,16 +13,24 @@ Tanzania Africa RISING follow-up evaluation survey was implemented in 2022. The 
 "
 
 issues <- "
-	Local harvest/input units without documented kg equivalents (Ox-Cart, Trailer, Basket, Headload, Lorry, Liter) are left NA.
-	Some plots have very small reported areas paired with large harvests, producing extreme per-ha yields; kept as reported.
-	Exact nutrient grades for unspecified NPK, Yara, and Minjingu fertilizers are not reported, so elemental NPK rates are omitted.
+	Harvest, seed, fertilizer, manure and sales amounts are only converted to kg if the unit is kilogram, gram, 90 kg bag or 50 kg bag, and for maize also 'Bucket/Tin', taken as a 20 litre tin of 18.5 kg (Mkenda and Van Campenhout, 2011: a 20 litre tin of maize weighs 18 to 19 kg). 39% of the harvests are in Bucket/Tin; for crops other than maize there is no documented weight and the yield is NA. The old version of this script used 16.5 kg for all crops, without a source.
+	Other local units (ox-cart, trailer, basket, headload, lorry, heap, bale, liter, piece) are not converted.
+	Crop areas larger than 20 ha (2 records, up to 595 acres) were set to NA.
+	Some plots have very small areas and large harvests, which gives extreme yields; kept as reported.
+	The grades of NPK, Yara and Minjingu fertilizers and of 'booster' are not reported, so N_fertilizer, P_fertilizer and K_fertilizer are only computed for urea, DAP, CAN and no fertilizer.
+	The amounts sold are reported for the household and crop, not for a plot. yield_marketable is only given if the household grew the crop on one plot. The old version divided the household total by the area of each plot, and used the price per sale unit (h14) as a price per kg.
+	The date of the interview is not in the data. survey_year is 2022 because the metadata of the dataset give April 2022 as the time of data collection; the crop data are for October 2020 to September 2021.
+	The amounts of organic matter are reported for the plot and not for the crop. OM_amount are NA for plots with more than one crop record, because the area they were applied to is not known; the old version of this script divided the plot total by the area of each crop.
+	No published weight of a bucket or tin was found for crops other than maize.
 "
 
 notes <- "
-	Ward centroid coordinates were assigned externally (geo_from_source = FALSE) because household GPS coordinates are redacted.
-	Parcel slope categories (e15) are stored in landscape_position; irrigation_source categories are mapped to terminag values.
-	Seed, manure, fertilizer, harvest, and marketable quantities are converted to kg using standard Tanzania bag/tin weights (Maxibag 90 kg, Minibag 50 kg, Bucket/Tin 16.5 kg).
-	NOT PROCESSED: Community modules and Household socio-economic modules (Sections C, E0, G3, I-U).
+	One record for each household, parcel, plot and crop (section G1), joined with the inputs (G2) by the same key, with the plot data (F) by household, parcel and plot, with the parcel data (E) by household and parcel, and with the sales (H) by household and crop.
+	field_size is the area planted with the crop (ha). farmland_owned is the sum of the parcels that belong to the household.
+	The coordinates are ward centroids that were added by the first contributor; their source was not recorded (geo_from_source = FALSE).
+	seed_rate includes saved and purchased seed. crop_price is the price per sale unit divided by the weight of that unit.
+	farmer_gender, age and education are those of the household head.
+	Not processed: the community modules and the household socio-economic modules (sections C, E0, G3, I to U).
 "
 
 	uri <- "doi:10.7910/DVN/CBYBOU"
@@ -37,7 +48,8 @@ notes <- "
 		treatment_vars = "none",
 		response_vars = "yield",
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 70
+		carob_completion = 70,
+		carob_LLM = "Claude Opus 5.6"
 	)
 
 	f1 <- ff[basename(ff) == "Interview.dta"]
@@ -56,15 +68,11 @@ notes <- "
 	r6 <- carobiner::read.dta(f6)
 	r7 <- carobiner::read.dta(f7)
 
-	# Helper to convert Tanzania local weight units to kg (returns NA for unconvertible volume/load units)
-	to_kg <- function(qty, unit) {
-		u <- as.character(unit)
-		ifelse(grepl("Kilogram", u), qty,
-		ifelse(grepl("Gram", u), qty / 1000,
-		ifelse(grepl("Maxibag \\(90kg", u), qty * 90,
-		ifelse(grepl("Minibag \\(50 ?kg", u), qty * 50,
-		ifelse(grepl("Bucket/Tin", u), qty * 16.5, NA_real_)))))
-	}
+	# kg per unit; units without a documented weight are not used
+	kg <- c(Kilogram = 1, Gram = 0.001, `Maxibag (90kg bag)` = 90, `Minibag (50 kg bag)` = 50, `Maxibag (90kg)` = 90, `Minibag (50kg)` = 50)
+	ha <- c(Acre = 0.404686, Hectare = 1, `Meter square` = 0.0001)
+	# a 20 litre tin of maize
+	tin_maize <- 18.5
 
 	# Interview.dta: geography
 	d1 <- data.frame(
@@ -83,11 +91,11 @@ notes <- "
 		education = trimws(as.character(r2$b6)),
 		civil_status = tolower(trimws(as.character(r2$b10)))
 	)
+	d2 <- d2[which(r2$b2 == "Head"), ]
 	d2 <- d2[!duplicated(d2$hhid), ]
 
 	# Section_E.dta: parcel-level characteristics
-	parcel_ha <- ifelse(grepl("Acre", r3$e2b), r3$e2a * 0.4046863,
-	             ifelse(grepl("Meter square", r3$e2b), r3$e2a / 10000, r3$e2a))
+	parcel_ha <- r3$e2a * ha[as.character(r3$e2b)]
 	irr_src <- carobiner::replace_values(
 		trimws(as.character(r3$e10)),
 		c("Pond diversion", "River diversion", "Shallow well", "Deep well", "Surface irrigation", "Other"),
@@ -97,17 +105,19 @@ notes <- "
 	d3 <- data.frame(
 		hhid = as.character(r3$hhid),
 		field_id = as.character(r3$parcelid),
-		farmland_owned = ifelse(grepl("Yes", r3$e3), parcel_ha, NA_real_),
 		irrigated = ifelse(is.na(r3$e9), NA, grepl("Irrigation|combination", r3$e9)),
 		irrigation_source = irr_src,
 		soil_texture = carobiner::replace_values(tolower(trimws(as.character(r3$e12))), c("sand/loam", "other"), c("sandy loam", "unknown"), must_have = FALSE),
 		soil_color = tolower(trimws(as.character(r3$e14))),
-		landscape_position = tolower(trimws(as.character(r3$e15)))
+		slope_class = tolower(trimws(as.character(r3$e15)))
 	)
+	d3 <- d3[!duplicated(d3[, c("hhid", "field_id")]), ]
+	own <- aggregate(ifelse(grepl("Yes", r3$e3), parcel_ha, 0), list(hhid = as.character(r3$hhid)), sum)
+	names(own)[2] <- "farmland_owned"
 
 	# Section_F.dta: plot-level organic matter
-	om_fym <- to_kg(r4$f9a, r4$f9b)
-	om_oth <- to_kg(r4$f12b, r4$f12c)
+	om_fym <- r4$f9a * kg[as.character(r4$f9b)]
+	om_oth <- r4$f12b * kg[as.character(r4$f12c)]
 	has_fym <- !is.na(r4$f9a) & r4$f9a > 0
 	oth_type <- carobiner::replace_values(
 		trimws(as.character(r4$f12a)),
@@ -138,13 +148,12 @@ notes <- "
 		field_id = as.character(r5$g1_2),
 		plot_id = as.character(r5$g1_3),
 		crop = tolower(trimws(as.character(r5$g1_4))),
-		field_size = ifelse(grepl("Acre", r5$g1_6b), r5$g1_6a * 0.4046863,
-		             ifelse(grepl("Meter square", r5$g1_6b), r5$g1_6a / 10000, r5$g1_6a)),
-		harv_kg = to_kg(r5$g1_7a, r5$g1_7b)
+		field_size = r5$g1_6a * ha[as.character(r5$g1_6b)],
+		harv_kg = r5$g1_7a * kg[as.character(r5$g1_7b)]
 	)
-	d5$field_size[!is.na(d5$field_size) & d5$field_size <= 0] <- NA
-	d5 <- aggregate(cbind(field_size, harv_kg) ~ hhid + field_id + plot_id + crop, data = d5,
-		FUN = function(x) if (all(is.na(x))) NA_real_ else sum(x, na.rm = TRUE), na.action = stats::na.pass)
+	i <- which(r5$g1_7b == "Bucket/Tin" & d5$crop == "maize")
+	d5$harv_kg[i] <- r5$g1_7a[i] * tin_maize
+	d5$field_size[which(d5$field_size > 20)] <- NA
 
 	# Section_G2.dta: plot x crop seed and fertilizer inputs
 	ft_raw <- ifelse(is.na(r6$g2_11) | grepl("Other \\(specify\\)", r6$g2_11), trimws(as.character(r6$g2_11_other)), trimws(as.character(r6$g2_11)))
@@ -158,49 +167,79 @@ notes <- "
 		c("D-compound", "urea", "unknown", "unknown", "DSP", "YaraMila Star", "none"),
 		must_have = FALSE
 	)
-	seed_kg <- to_kg(r6$g2_5a, r6$g2_5b)
-	seed_purch_kg <- to_kg(r6$g2_7a, r6$g2_7b)
-	fert_kg <- to_kg(r6$g2_13a, r6$g2_13b)
+	crop2 <- tolower(trimws(as.character(r6$g2_4)))
+	# saved seed and purchased seed
+	saved <- r6$g2_5a * kg[as.character(r6$g2_5b)]
+	i <- which(r6$g2_5b == "Bucket/Tin" & crop2 == "maize")
+	saved[i] <- r6$g2_5a[i] * tin_maize
+	saved[which(is.na(r6$g2_5a) | r6$g2_5a == 0)] <- 0
+	bought <- r6$g2_7a * kg[as.character(r6$g2_7b)]
+	i <- which(r6$g2_7b == "Bucket/Tin" & crop2 == "maize")
+	bought[i] <- r6$g2_7a[i] * tin_maize
+	seed_price <- r6$g2_7c / bought
+	seed_price[which(bought == 0)] <- NA
+	bought[which(is.na(r6$g2_7a) | r6$g2_7a == 0)] <- 0
+	seed_kg <- saved + bought
+	seed_kg[which(seed_kg == 0)] <- NA
+	fert_kg <- r6$g2_13a * kg[as.character(r6$g2_13b)]
+	fert_kg[which(ft_clean == "none")] <- 0
+	fertilizer_price <- r6$g2_13c / fert_kg
+	fertilizer_price[which(fert_kg == 0)] <- NA
 	d6 <- data.frame(
 		hhid = as.character(r6$hhid),
 		field_id = as.character(r6$g2_2),
 		plot_id = as.character(r6$g2_3),
-		crop = tolower(trimws(as.character(r6$g2_4))),
+		crop = crop2,
 		seed_kg = seed_kg,
-		seed_price = ifelse(!is.na(r6$g2_7c) & !is.na(seed_purch_kg) & seed_purch_kg > 0, r6$g2_7c / seed_purch_kg, NA_real_),
+		seed_price = seed_price,
 		fertilizer_type = ft_clean,
 		fert_kg = fert_kg,
-		fertilizer_price = ifelse(!is.na(r6$g2_13c) & !is.na(fert_kg) & fert_kg > 0, r6$g2_13c / fert_kg, NA_real_)
+		fertilizer_price = fertilizer_price
 	)
 	d6 <- d6[!duplicated(paste(d6$hhid, d6$field_id, d6$plot_id, d6$crop)), ]
 
 	# Section_H.dta: household x crop sales
-	sold_kg <- to_kg(r7$h13a, r7$h13b)
+	sale_unit <- kg[as.character(r7$h13b)]
 	d7 <- data.frame(
 		hhid = as.character(r7$hhid),
 		crop = tolower(trimws(as.character(r7$h2))),
-		sold_kg = sold_kg,
-		crop_price = ifelse(!is.na(r7$h14) & !is.na(sold_kg) & sold_kg > 0, as.numeric(r7$h14), NA_real_),
+		sold_kg = r7$h13a * sale_unit,
+		crop_price = r7$h14 / sale_unit,
 		market_type = trimws(as.character(r7$h15))
 	)
+	i <- which(r7$h13b == "Bucket/Tin" & d7$crop == "maize")
+	d7$sold_kg[i] <- r7$h13a[i] * tin_maize
+	d7$crop_price[i] <- r7$h14[i] / tin_maize
 	d7 <- d7[!is.na(d7$sold_kg) | !is.na(d7$market_type), ]
 	d7 <- d7[!duplicated(paste(d7$hhid, d7$crop)), ]
 
 	# Merge plot x crop tables, then parcel, then household
-	d <- merge(d5, d6, by = c("hhid", "field_id", "plot_id", "crop"), all = TRUE)
+	d <- merge(d5, d6, by = c("hhid", "field_id", "plot_id", "crop"), all.x = TRUE)
 	d <- merge(d, d4, by = c("hhid", "field_id", "plot_id"), all.x = TRUE)
 	d <- merge(d, d3, by = c("hhid", "field_id"), all.x = TRUE)
 	d <- merge(d, d7, by = c("hhid", "crop"), all.x = TRUE)
 	d <- merge(d, d1, by = "hhid", all.x = TRUE)
 	d <- merge(d, d2, by = "hhid", all.x = TRUE)
+	d <- merge(d, own, by = "hhid", all.x = TRUE)
+	# the household sales can only be used if there is one plot with the crop
+	k <- paste(d$hhid, d$crop)
+	d$sold_kg[k %in% k[duplicated(k)]] <- NA
 
-	# Convert plot totals to per-ha rates using planted crop area (field_size in ha)
-	ok_area <- !is.na(d$field_size) & d$field_size > 0
-	d$yield <- ifelse(ok_area, d$harv_kg / d$field_size, NA_real_)
-	d$seed_rate <- ifelse(ok_area, d$seed_kg / d$field_size, NA_real_)
-	d$fertilizer_amount <- ifelse(ok_area, d$fert_kg / d$field_size, NA_real_)
-	d$OM_amount <- ifelse(ok_area, d$OM_kg / d$field_size, NA_real_)
-	d$yield_marketable <- ifelse(ok_area, d$sold_kg / d$field_size, NA_real_)
+	# organic matter are reported for the plot; the rate per ha is not known if the plot has more than one crop record
+	k <- paste(d$hhid, d$field_id, d$plot_id)
+	shared <- k %in% k[duplicated(k)]
+	d$OM_kg[shared] <- NA
+	# per ha, with the area planted with the crop
+	d$yield <- d$harv_kg / d$field_size
+	d$seed_rate <- d$seed_kg / d$field_size
+	d$fertilizer_amount <- d$fert_kg / d$field_size
+	d$OM_amount <- d$OM_kg / d$field_size
+	d$yield_marketable <- d$sold_kg / d$field_size
+	Ncontent <- c(urea = 0.46, DAP = 0.18, CAN = 0.26, none = 0)
+	Pcontent <- c(urea = 0, DAP = 0.201, CAN = 0, none = 0)
+	d$N_fertilizer <- d$fertilizer_amount * Ncontent[d$fertilizer_type]
+	d$P_fertilizer <- d$fertilizer_amount * Pcontent[d$fertilizer_type]
+	d$K_fertilizer <- ifelse(is.na(d$N_fertilizer), NA, 0)
 	d$harv_kg <- d$seed_kg <- d$fert_kg <- d$OM_kg <- d$sold_kg <- NULL
 
 	# Ward centroids (Tanzania)
@@ -236,11 +275,13 @@ notes <- "
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 	d$geo_from_source <- FALSE
+	d$geo_source <- "ward centroid added by the first contributor; source not recorded"
 	d$yield_isfresh <- TRUE
 	d$planting_date <- "2020"
 
-	d <- unique(d)
-	d$trial_id <- paste(d$location, d$hhid, seq_len(nrow(d)), sep = "-")
+	d$plot_id <- paste(d$field_id, d$plot_id, sep = "-")
+	d$field_id <- NULL
+	d$trial_id <- "1"
 
 	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

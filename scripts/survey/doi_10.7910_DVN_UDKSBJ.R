@@ -1,6 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## NEW VARIABLES
+# residue_left: crop residue of this crop that was left on the field and not burned (kg/ha)
+
 carob_script <- function(path) {
 
 "
@@ -11,15 +14,20 @@ As part of the US government's Feed the Future initiative that aims to address g
 
 issues <- "
 	Plots labeled 'M2' with tiny areas (<0.01 ha) and large harvests (>50 kg) likely reflect hectares mislabeled as m2; field_size and per-ha rates set NA.
-	Some remaining plots have small areas paired with large harvests, producing high per-ha yields; kept as reported.
+	Crop areas of less than 1 m2 (44 records, with yields up to 5000 t/ha) were also set to NA. Some remaining plots have small areas paired with large harvests, producing high per-ha yields; kept as reported.
+	Storage (dmy_storage) is reported for the household and crop and is only given if the household grew the crop on one plot; the old version of this script divided the household total by the area of each plot.
+	The date of the interview is not used. survey_year (2014) is from the metadata of the dataset (collected in May and June 2014); planting_date is set to 2013, the season before the survey, and was not checked.
 	Local manure units without documented kg conversion weights (primarily donkey carts and basins) are left NA for OM_amount.
+	The amounts of fertilizer and organic matter are reported for the plot and not for the crop. For plots with more than one crop record, fertilizer_amount and OM_amount are the plot total divided by the area of the plot, that is the average rate over the whole plot. The area of the plot is computed from the area of each crop and the percentage of the plot it covers; if that percentage is missing they are NA. The old version of this script divided the plot total by the area of each crop.
+	The amount of crop residue left on the field was stored in residue_prevcrop by the old version of this script. That variable is for the residue of the previous crop; the amount is now in the new variable residue_left.
+	The cost of manure (f8) and of other organic inputs (f13d) is a price per unit, not a total. OM_price is now the price of manure per unit divided by the weight of the unit; the old version divided the unit price by the total amount.
 "
 
 notes <- "
 	Only household interview, head demographics, parcel, plot management, crop harvest/seed/variety/sales, and community GPS modules are processed.
 	Area columns e3a_HA and g1_4a_HA are already expressed in hectares; crop harvest, seed, and sales use the dataset's *_conv kg factors.
 	Soil texture 'clay and rocky soil' mapped to 'clay' and 'rocky soil' to 'coarse'.
-	Erroneous GPS coordinates for six communities (Tiere, Zansoni, Konseguela, M'Pessoba, N'golonianasso, Bobola-Zangasso) were replaced with verified coordinates (geo_from_source = FALSE).
+	Erroneous GPS coordinates for six communities (Tiere, Zansoni, Konseguela, M'Pessoba, N'golonianasso, Bobola-Zangasso) were replaced by the first contributor; the source of the new coordinates was not recorded (geo_from_source = FALSE).
 	Not processed: 002_HHvisit.dta, 004_Section C-005_Section D, 010_Section G3 (labor), 014_Section J1-030_Filter (livestock, assets, income, consumption, shocks), and 033_Section CB-047_Section CH2 (community modules).
 "
 
@@ -36,8 +44,9 @@ notes <- "
 		design = NA,
 		data_type = "survey",
 		treatment_vars = "none",
-		response_vars = "none",
+		response_vars = "yield",
 		carob_contributor = "Cedric Ngakou",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 70
 	)
 
@@ -209,8 +218,8 @@ notes <- "
 	om2 <- unit_kg(r7$f13a, r7$f13b)
 	om_kg <- ifelse(is.na(om1) & is.na(om2), NA_real_, rowSums(cbind(om1, om2), na.rm = TRUE))
 	om_v1 <- as.numeric(r7$f8); om_v1[!is.na(om_v1) & om_v1 < 0] <- NA_real_
-	om_v2 <- as.numeric(r7$f13d); om_v2[!is.na(om_v2) & om_v2 < 0] <- NA_real_
-	om_val <- ifelse(is.na(om_v1) & is.na(om_v2), NA_real_, rowSums(cbind(om_v1, om_v2), na.rm = TRUE))
+	# f8 is the price of manure per unit of f7b
+	om_val <- om_v1 / unit_kg(rep(1, nrow(r7)), r7$f7b)
 	om_type <- carobiner::replace_values(trimws(as.character(r7$f12)),
 		c("A combination of organic inputs", "Other", "Crop residue from this farm",
 		  "Household waste", "Mulch/compost", "None"),
@@ -242,6 +251,8 @@ notes <- "
 	# Mislabeled M2 plots (<0.01 ha with >50 kg harvest -> impossible >5 t/ha on tiny garden beds)
 	bad_m2 <- grepl("M2", as.character(r8$g1_4b)) & !is.na(g1_ha) & g1_ha < 0.01 & !is.na(g1_harv) & g1_harv > 50
 	g1_ha[bad_m2] <- NA_real_
+	# areas of less than 1 m2
+	g1_ha[which(g1_ha < 0.0001)] <- NA_real_
 	d6 <- data.frame(
 		hhid = as.character(r8$hhid),
 		field_id = as.character(r8$parcid),
@@ -252,7 +263,6 @@ notes <- "
 		pct = as.numeric(r8$g1_5)
 	)
 	d6 <- d6[!is.na(d6$crop) & (is.na(d6$pct) | d6$pct != 0), ]
-	d6$pct <- NULL
 	d6 <- d6[!duplicated(d6[, c("hhid", "field_id", "plot_id", "crop")]), ]
 
 	# Seed rates by plot x crop (Section G2; fix g2_4_conv typo)
@@ -269,7 +279,7 @@ notes <- "
 		plot_id = as.character(r9$plotid),
 		crop = clean_crop(r9$cropid),
 		seed_kg = seed_kg,
-		variety_type = ifelse(!is.na(r9$g2_5a_KG) & as.numeric(r9$g2_5a_KG) > 0, "improved", "local")
+		variety_type = ifelse(!is.na(r9$g2_5a_KG) & as.numeric(r9$g2_5a_KG) > 0, "improved", ifelse(is.na(seed_kg), NA, "local"))
 	)
 	d7 <- d7[!is.na(d7$crop), ]
 	d7 <- d7[!duplicated(d7[, c("hhid", "field_id", "plot_id", "crop")]), ]
@@ -322,20 +332,39 @@ notes <- "
 	d <- merge(d, fl_tot, by = "hhid", all.x = TRUE)
 
 	# Compute per-ha rates and unit prices
+	# fertilizer and organic matter are reported for the plot; if the plot has more than one crop record, they are divided by the area of the plot
+	k <- paste(d$hhid, d$field_id, d$plot_id)
+	shared <- k %in% k[duplicated(k)]
+	# plot area = area of the crop / fraction of the plot with the crop; the largest value of the crops on the plot
+	plot_ha <- d$field_size / (d$pct / 100)
+	plot_ha[which(d$pct <= 0 | d$pct > 100)] <- NA
+	plot_ha[is.na(plot_ha)] <- -1
+	plot_ha <- as.vector(tapply(plot_ha, k, function(v) if (any(v < 0)) NA else max(v))[k])
+	# area to divide the inputs of the plot by
+	input_ha <- ifelse(shared, plot_ha, d$field_size)
 	ok_a <- !is.na(d$field_size) & d$field_size > 0
 	d$yield <- ifelse(ok_a & !is.na(d$harv_kg), d$harv_kg / d$field_size, NA_real_)
 	d$dmy_residue <- ifelse(ok_a & !is.na(d$res_kg), d$res_kg / d$field_size, NA_real_)
 	d$crop_amount_sold <- d$sold_kg
 	d$yield_marketable <- ifelse(ok_a & !is.na(d$sold_kg), d$sold_kg / d$field_size, NA_real_)
-	d$residue_prevcrop <- ifelse(ok_a & !is.na(d$prev_res_kg), d$prev_res_kg / d$field_size, NA_real_)
+	d$residue_left <- ifelse(ok_a & !is.na(d$prev_res_kg), d$prev_res_kg / d$field_size, NA_real_)
 	d$seed_rate <- ifelse(ok_a & !is.na(d$seed_kg), d$seed_kg / d$field_size, NA_real_)
-	d$fertilizer_amount <- ifelse(ok_a & !is.na(d$fert_kg), d$fert_kg / d$field_size, NA_real_)
+	d$fertilizer_amount <- ifelse(ok_a & !is.na(d$fert_kg), d$fert_kg / input_ha, NA_real_)
+	# N and P are only known for urea and DAP; NPK and the cotton and cereal complex have no grade
+	Ncontent <- c(urea = 0.46, DAP = 0.18)
+	Pcontent <- c(urea = 0, DAP = 0.201)
+	d$N_fertilizer <- d$fertilizer_amount * Ncontent[d$fertilizer_type]
+	d$P_fertilizer <- d$fertilizer_amount * Pcontent[d$fertilizer_type]
+	d$K_fertilizer <- ifelse(is.na(d$N_fertilizer), NA, 0)
 	d$fertilizer_price <- ifelse(!is.na(d$fert_val) & !is.na(d$fert_kg) & d$fert_kg > 0, d$fert_val / d$fert_kg, NA_real_)
-	d$OM_amount <- ifelse(ok_a & !is.na(d$om_kg), d$om_kg / d$field_size, NA_real_)
-	d$OM_price <- ifelse(!is.na(d$om_val) & !is.na(d$om_kg) & d$om_kg > 0, d$om_val / d$om_kg, NA_real_)
+	d$OM_amount <- ifelse(ok_a & !is.na(d$om_kg), d$om_kg / input_ha, NA_real_)
+	d$OM_price <- d$om_val
+	# storage is reported for the household and crop; only used if there is one plot with the crop
+	k <- paste(d$hhid, d$crop)
+	d$stor_kg[k %in% k[duplicated(k)]] <- NA
 	d$dmy_storage <- ifelse(ok_a & !is.na(d$stor_kg), d$stor_kg / d$field_size, NA_real_)
 	d$harv_kg <- d$res_kg <- d$sold_kg <- d$prev_res_kg <- d$seed_kg <- NULL
-	d$fert_kg <- d$fert_val <- d$om_kg <- d$om_val <- d$stor_kg <- NULL
+	d$fert_kg <- d$fert_val <- d$om_kg <- d$om_val <- d$stor_kg <- d$pct <- NULL
 
 	# Community GPS coordinates (031_Coordinates.dta + 032_Section CA.dta)
 	d_ca <- data.frame(
@@ -370,6 +399,7 @@ notes <- "
 	d$longitude[i_fix] <- d$long[i_fix]
 	d$latitude[i_fix] <- d$lat[i_fix]
 	d$geo_from_source[i_fix] <- FALSE
+	d$geo_source <- ifelse(i_fix, "added by the first contributor; source not recorded", NA)
 	d$long <- d$lat <- NULL
 
 	# Map yield_part by crop
@@ -389,7 +419,11 @@ notes <- "
 	d$country <- "Mali"
 	d$adm1 <- "Sikasso"
 	d$currency <- "XOF"
-	d$trial_id <- paste(d$hhid, d$field_id, d$plot_id, sep = "_")
+	d$plot_id <- paste(d$field_id, d$plot_id, sep = "-")
+	d$field_id <- NULL
+	d$trial_id <- "1"
+	d$survey_year <- 2014L
+	d$planting_date <- "2013"
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 	d$yield_isfresh <- TRUE

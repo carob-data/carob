@@ -12,10 +12,13 @@ Ghana Africa RISING follow-up evaluation survey was implemented in 2020. The sur
 issues <- "
 	Some crop records have small reported areas paired with large harvests, producing high per-ha yields (e.g. red pepper, garden eggs, pigeon pea).
 	Local volume/count units (bowl, piece, basket, bucket, headload, bunch, cup, heap) lack kg conversion weights in the dataset and are left NA for kg-based rates and prices.
+	The community file (Section CH2.dta) has a variable for the weight of local units (ch4d), but it is empty in the published data, so local units could not be converted.
 "
 
 notes <- "
-	GPS coordinates were redacted ('PII Removed') in source files; community and district centroids were assigned externally (geo_from_source = FALSE).
+	GPS coordinates were redacted ('PII Removed') in source files; community and district coordinates were added by the first contributor and their source was not recorded (geo_from_source = FALSE).
+	survey_year (2020) is from the metadata of the dataset (collected in November and December 2020); planting_date is set to 2020 and was not checked.
+	Seed and sales are reported for the household and crop. seed_rate and yield_marketable use the total area of the crop of the household; crop_amount_sold is only given if the household grew the crop on one plot.
 	Harvest, seed, fertilizer, manure, and sales quantities use unit codes from Community/Data/Section CH2.dta (1=1 kg, 2=0.001 kg, 7=120 kg maxibag, 8=100 kg maxibag, 9=50 kg minibag); non-weight units are left NA.
 	Non-crop land uses (fallow, natural/planted trees, other uses) in Section G1 are excluded.
 	Not processed: Community/ files (except Section CH2 unit code definitions), Household Section C-D (education/anthropometry), Section G3 (labor days), and Section I-R2 (livestock, assets, income, consumption, shocks).
@@ -34,8 +37,9 @@ notes <- "
 		design = NA,
 		data_type = "survey",
 		treatment_vars = "none",
-		response_vars = "none",
+		response_vars = "yield",
 		carob_contributor = "Cedric Ngakou",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 70
 	)
 
@@ -336,6 +340,9 @@ notes <- "
 	d$seed_price <- ifelse(!is.na(d$seed_val) & !is.na(d$seed_pur_kg) & d$seed_pur_kg > 0, d$seed_val / d$seed_pur_kg, NA_real_)
 	d$yield_marketable <- ifelse(!is.na(d$crop_amount_sold) & ok_ch, d$crop_amount_sold / d$crop_ha, NA_real_)
 	d$crop_ha <- d$seed_kg <- d$seed_pur_kg <- d$seed_val <- NULL
+	# the amount sold is for the household and crop; only given if there is one plot with the crop
+	k <- paste(d$hhid, d$crop)
+	d$crop_amount_sold[k %in% k[duplicated(k)]] <- NA
 
 	# Community and district coordinates in Northern, Upper East, and Upper West Ghana (geo_from_source = FALSE)
 	geo <- data.frame(
@@ -400,8 +407,12 @@ notes <- "
 	d$is_survey <- TRUE
 	d$survey_year <- 2020L
 	d$geo_from_source <- FALSE
+	d$geo_source <- "community and district coordinates added by the first contributor; source not recorded"
 	d$yield_isfresh <- TRUE
-	d$trial_id <- paste(d$hhid, d$field_id, d$plot_id, sep = "_")
+	d$plot_id <- paste(d$field_id, d$plot_id, sep = "-")
+	d$field_id <- NULL
+	d$trial_id <- "1"
+	d$planting_date <- "2020"
 
 	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

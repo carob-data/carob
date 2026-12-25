@@ -2,7 +2,14 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
+# residue_left: crop residue of this crop that was left on the field and not burned (kg/ha)
 # soil_conservation: soil erosion control practices reported on the plot (e.g. stone terraces, grass strips)
+
+## NEW VARIABLES
+# erosion_control: measures to control soil erosion on the plot (text, separated by "; ")
+
+## NEW VALUES
+# season: belg, meher
 
 carob_script <- function(path) {
 
@@ -13,14 +20,22 @@ As part of the US government's Feed the Future initiative that aims to address g
 "
 
 issues <- "
-	Local mass units without reliable community-wide kg conversion factors (e.g. Chinet, Shembel, Birchiko, Madaberia) are left NA.
-	Community land-unit conversion table (SectionCI2.dta) mixes ha/unit (<=1) and units/ha (>1) entries; normalized accordingly.
+	Harvest, seed, fertilizer and manure amounts are only converted to kg if the unit is quintal, kilogram or gram. Local units (madaberia, chinet, shekim, shembel, birchiko, akmada, piece) have no documented weight and are left NA.
+	Areas: timad is 0.25 ha (the community file gives 0.25 ha, or 4 per ha, in all six communities that report it). Gemed (North Shewa) and medeb (South Tigray) are also 0.25 ha according to the community file (SectionCI2.dta); one community reports 25 for medeb, which was read as 0.25. 'Boy' (272 crop records in Hadiya) has one value only (32 per ha in Upper Gana) and 'other' (357 records in Bale) has none; areas in these units are NA.
+	The old version of this script only converted areas for households in the eight communities of the community file, and used the reciprocal of every value above 1; a third of the areas were NA.
+	Some plots have very small areas and large harvests, which gives extreme yields (up to 260 t/ha for wheat); kept as reported.
+	The amounts of urea and DAP are not separated if both were used ('Urea and DAP'), so N_fertilizer and P_fertilizer are only computed for urea alone, DAP alone and no fertilizer.
+	The date of the interview is not in the data. survey_year (2014) is from the metadata of the dataset (collected in June and July 2014); planting_date is set to 2013 for both seasons and was not checked.
+	The coordinates of the community Upper Gana were wrong in SectionCA.dta and were replaced (geo_from_source = FALSE).
+	The amounts of fertilizer and organic matter are reported for the plot and not for the crop. For plots with more than one crop record, fertilizer_amount and OM_amount are the plot total divided by the area of the plot, that is the average rate over the whole plot. The area of the plot is computed from the area of each crop and the percentage of the plot it covers; if that percentage is missing they are NA. The old version of this script divided the plot total by the area of each crop.
+	The amount of crop residue left on the field was stored in residue_prevcrop by the old version of this script. That variable is for the residue of the previous crop; the amount is now in the new variable residue_left.
 "
 
 notes <- "
-	Only household agricultural, parcel, plot, crop, sales, and community georeference/land-unit files are processed.
-	Non-standard local area units without conversions in SectionCI2.dta and non-metric harvest/input units are left NA.
-	Upper Gana community GPS coordinates in SectionCA.dta were erroneous and replaced with centroid (geo_from_source = FALSE).
+	One record for each household, season (belg or meher), parcel, plot and crop (section G1), joined with seed (G2), plot inputs (F), parcel data (E), varieties (G4) and sales (H).
+	field_size is the area planted with the crop (ha). farmland and farmland_owned are sums of the parcels of the household.
+	Sales and residues are reported for the household and crop; they were divided by the total area of the crop of the household.
+	The coordinates are those of the community (SectionCA.dta).
 	Not processed: 006_HH_visit.dta, 007_SectionB.dta-009_SectionD.dta, 014_SectionG3.dta, 017_SectionI.dta-040_Filter.dta, 042_SectionCB.dta-sectionCI1.dta (demographics, anthropometry, labor, livestock, consumption, assets, and community modules).
 "
 
@@ -37,8 +52,9 @@ notes <- "
 		design = NA,
 		data_type = "survey",
 		treatment_vars = "none",
-		response_vars = "none",
+		response_vars = "yield",
 		carob_contributor = "Cedric Ngakou",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 70
 	)
 
@@ -50,7 +66,6 @@ notes <- "
 	f6 <- ff[basename(ff) == "015_SectionG4.dta"]
 	f7 <- ff[basename(ff) == "016_SectionH.dta"]
 	f8 <- ff[basename(ff) == "041_SectionCA.dta"]
-	f9 <- ff[basename(ff) == "SectionCI2.dta"]
 
 	r1 <- carobiner::read.dta(f1)
 	r2 <- carobiner::read.dta(f2)
@@ -60,7 +75,6 @@ notes <- "
 	r6 <- carobiner::read.dta(f6)
 	r7 <- carobiner::read.dta(f7)
 	r8 <- carobiner::read.dta(f8)
-	r9 <- carobiner::read.dta(f9)
 
 	# Convert metric mass units only; leave unconvertible local units as NA
 	to_kg <- function(qty, unit) {
@@ -95,29 +109,8 @@ notes <- "
 		x
 	}
 
-	# Build community land-unit conversion table (ha per local unit)
-	# SectionCI2.dta records <=1 as ha/unit (e.g. 0.25 ha/Timad) and >1 as units/ha (e.g. 4 Timad/ha)
-	lu <- data.frame(
-		adm1 = carobiner::fix_name(r9$ca1, "Title"),
-		adm2 = as.character(r9$ca2),
-		adm3 = gsub("Lemo", "Lemmo", as.character(r9$ca3)),
-		location = as.character(r9$ca4),
-		unit_area = tolower(trimws(as.character(r9$ci5))),
-		ci6 = as.numeric(r9$ci6)
-	)
-	lu$ci6[lu$ci6 %in% c(-99, 99) | lu$ci6 <= 0] <- NA_real_
-	lu <- lu[!is.na(lu$ci6), ]
-	lu$ha_per_unit <- ifelse(lu$ci6 > 1, 1 / lu$ci6, lu$ci6)
-	# Add standard metric units for every community
-	comms <- unique(lu[, c("adm1", "adm2", "adm3", "location")])
-	std_lu <- do.call(rbind, list(
-		transform(comms, unit_area = "hectar", ci6 = 1, ha_per_unit = 1),
-		transform(comms, unit_area = "hectare", ci6 = 1, ha_per_unit = 1),
-		transform(comms, unit_area = "square meter", ci6 = 10000, ha_per_unit = 1e-4)
-	))
-	lu <- rbind(lu, std_lu)
-	lu$ci6 <- NULL
-	lu <- unique(lu)
+	# ha per unit of area; see issues
+	ha <- c(timad = 0.25, hectar = 1, hectare = 1, `square meter` = 0.0001, gemed = 0.25, medeb = 0.25)
 
 	# Household cover
 	d1 <- data.frame(
@@ -166,8 +159,7 @@ notes <- "
 		land_form = lform
 	)
 	d2$parcel_area_raw[d2$parcel_area_raw %in% c(-99, 99) | d2$parcel_area_raw <= 0] <- NA_real_
-	d2 <- merge(d2, lu, by = c("adm1", "adm2", "adm3", "location", "unit_area"), all.x = TRUE)
-	d2$parcel_ha <- d2$parcel_area_raw * d2$ha_per_unit
+	d2$parcel_ha <- d2$parcel_area_raw * ha[d2$unit_area]
 	# Household total farmland and owned farmland (ha)
 	fl_tot <- aggregate(parcel_ha ~ hhid, data = d2, FUN = function(x) if (all(is.na(x))) NA_real_ else sum(x, na.rm = TRUE), na.action = na.pass)
 	names(fl_tot)[2] <- "farmland"
@@ -212,7 +204,7 @@ notes <- "
 		fertilizer_type = ftype,
 		fert_kg = fert_kg,
 		fertilizer_price = ifelse(!is.na(fert_val) & !is.na(fert_kg) & fert_kg > 0, fert_val / fert_kg, NA_real_),
-		soil_conservation = sc
+		erosion_control = sc
 	)
 
 	# Plot crop production (Section G1)
@@ -231,12 +223,12 @@ notes <- "
 		               ifelse(grepl("NO", as.character(r4$g1_5), ignore.case = TRUE), "local", NA_character_))),
 		area_raw = as.numeric(r4$g1_6a),
 		unit_area = tolower(trimws(as.character(r4$g1_6b))),
+		pct = as.numeric(r4$g1_6c),
 		harvest_kg = to_kg(r4$g1_7a, r4$g1_7b)
 	)
 	d4$area_raw[d4$area_raw %in% c(-99, 99) | d4$area_raw <= 0] <- NA_real_
-	d4 <- merge(d4, lu, by = c("adm1", "adm2", "adm3", "location", "unit_area"), all.x = TRUE)
-	d4$field_size <- d4$area_raw * d4$ha_per_unit
-	d4$area_raw <- d4$unit_area <- d4$ha_per_unit <- NULL
+	d4$field_size <- d4$area_raw * ha[d4$unit_area]
+	d4$area_raw <- d4$unit_area <- NULL
 
 	# Plot seed quantity (Section G2)
 	s1 <- to_kg(r5$g2_5a, r5$g2_5b)
@@ -320,11 +312,21 @@ notes <- "
 	d <- merge(d, d8, by = c("adm1", "adm2", "adm3", "location"), all.x = TRUE)
 
 	# Compute per-ha rates using plot field_size (ha)
+	# fertilizer and organic matter are reported for the plot; if the plot has more than one crop record, they are divided by the area of the plot
+	k <- paste(d$hhid, d$season, d$field_id, d$plot_id)
+	shared <- k %in% k[duplicated(k)]
+	# plot area = area of the crop / fraction of the plot with the crop; the largest value of the crops on the plot
+	plot_ha <- d$field_size / (d$pct / 100)
+	plot_ha[which(d$pct <= 0 | d$pct > 100)] <- NA
+	plot_ha[is.na(plot_ha)] <- -1
+	plot_ha <- as.vector(tapply(plot_ha, k, function(v) if (any(v < 0)) NA else max(v))[k])
+	# area to divide the inputs of the plot by
+	input_ha <- ifelse(shared, plot_ha, d$field_size)
 	ok_area <- !is.na(d$field_size) & d$field_size > 0
 	d$yield <- ifelse(ok_area & !is.na(d$harvest_kg), d$harvest_kg / d$field_size, NA_real_)
 	d$seed_rate <- ifelse(ok_area & !is.na(d$seed_kg), d$seed_kg / d$field_size, NA_real_)
-	d$fertilizer_amount <- ifelse(ok_area & !is.na(d$fert_kg), d$fert_kg / d$field_size, NA_real_)
-	d$OM_amount <- ifelse(ok_area & !is.na(d$OM_kg), d$OM_kg / d$field_size, NA_real_)
+	d$fertilizer_amount <- ifelse(ok_area & !is.na(d$fert_kg), d$fert_kg / input_ha, NA_real_)
+	d$OM_amount <- ifelse(ok_area & !is.na(d$OM_kg), d$OM_kg / input_ha, NA_real_)
 	# Household-level crop sales/residue normalized by total household area for that crop
 	crop_ha <- aggregate(field_size ~ hhid + crop, data = d, FUN = function(x) if (all(is.na(x))) NA_real_ else sum(x, na.rm = TRUE), na.action = na.pass)
 	names(crop_ha)[3] <- "crop_ha"
@@ -332,15 +334,25 @@ notes <- "
 	ok_cha <- !is.na(d$crop_ha) & d$crop_ha > 0
 	d$yield_marketable <- ifelse(ok_cha & !is.na(d$crop_amount_sold), d$crop_amount_sold / d$crop_ha, NA_real_)
 	d$dmy_residue <- ifelse(ok_cha & !is.na(d$stover_kg), d$stover_kg / d$crop_ha, NA_real_)
-	d$residue_prevcrop <- ifelse(ok_cha & !is.na(d$left_kg), d$left_kg / d$crop_ha, NA_real_)
+	d$residue_left <- ifelse(ok_cha & !is.na(d$left_kg), d$left_kg / d$crop_ha, NA_real_)
 
 	# Remove intermediate working columns
-	d$harvest_kg <- d$seed_kg <- d$fert_kg <- d$OM_kg <- d$stover_kg <- d$left_kg <- d$crop_ha <- d$season <- NULL
+	d$harvest_kg <- d$seed_kg <- d$fert_kg <- d$OM_kg <- d$stover_kg <- d$left_kg <- d$crop_ha <- d$pct <- NULL
+	d$season <- ifelse(grepl("belg", d$season), "belg", "meher")
+	Ncontent <- c(urea = 0.46, DAP = 0.18, none = 0)
+	Pcontent <- c(urea = 0, DAP = 0.201, none = 0)
+	d$N_fertilizer <- d$fertilizer_amount * Ncontent[d$fertilizer_type]
+	d$P_fertilizer <- d$fertilizer_amount * Pcontent[d$fertilizer_type]
+	d$K_fertilizer <- ifelse(is.na(d$N_fertilizer), NA, 0)
+	d$survey_year <- 2014L
+	d$planting_date <- "2013"
 
 	d$adm1 <- gsub("SNNPR", "Snnpr", d$adm1)
 	d$country <- "Ethiopia"
 	d$currency <- "ETB"
-	d$trial_id <- paste(d$location, d$hhid, d$field_id, d$plot_id, sep = "-")
+	d$plot_id <- paste(d$field_id, d$plot_id, sep = "-")
+	d$field_id <- NULL
+	d$trial_id <- "1"
 	d$on_farm <- TRUE
 	d$is_survey <- TRUE
 
@@ -358,7 +370,6 @@ notes <- "
 	d$yield_part[d$crop %in% c("eucalyptus", "timber")] <- "wood"
 	d$yield_isfresh <- TRUE
 
-	d <- unique(d)
 
 	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

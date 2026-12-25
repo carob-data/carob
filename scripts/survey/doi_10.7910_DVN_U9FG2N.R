@@ -1,36 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NOTES
-# ILSSI Tanzania baseline household survey (IFPRI, 2015) in Kilosa and Mvomero districts. Crop data refer to the Masika (long rains) and Vuli (short rains) seasons of 2014.
-# One record per household x parcel x plot x season x crop, from 013_C_Crop_prodn_v2.dta. Rows without a crop were dropped.
-# field_size is the plot size from the land module (012). Yield and all per-ha inputs, costs and labour use the area planted to the crop (013), which can be smaller than the plot.
-# Inputs, seed and costs (014) and irrigation (015) are recorded per plot x season and were joined to the crop records. Soil type and land tenure (012) are per plot.
-# Family labour (018) and hired and exchange labour (019) are person-days per plot x season x crop. plot_labour_* are totals for the plot; labour, weeding_labour and fertilizer_labour are per ha.
-# Crop sales (017) are per household x season x crop. crop_price is the reported price per sale unit converted to TZS/kg. crop_amount_sold is only given when the household grew the crop on one plot in that season.
-# Harvests and sales were converted to kg with the factors in "conversion to kg" below (see ISSUES 2).
-# Fertilizer types written under "other" were standardized to terminag terms (CAN, DAS, KNO, DAP, NPK, NPS, Phosphate rock, unknown). Nutrient contents used: urea 46% N; DAP 18% N and 46% P2O5 (20.1% P); CAN 26% N; DAS 21% N and 24% S; KNO 13% N and 46% K2O (38.2% K). Nutrient amounts are NA for other products.
-# "manure", "organic manure" and "samadi" (Swahili for manure) written as a fertilizer type were recorded as OM_used.
-# Fertilizer and manure amounts and costs are per plot in the source and were divided by the area planted.
-# Irrigation: frequency per day, week, two weeks or month was converted to the interval between irrigations in days (irrigation_interval); frequency per season is irrigation_number. One implausible entry (7 times/day = 0.143 days) was set to NA.
-# The region is not in the data files. Kilosa and Mvomero are districts of Morogoro Region.
-
-# No coordinates in the source. Village coordinates were looked up with carobiner::geocode (Nominatim) and still need to be verified on a map. "Chanzulu" was found as "Chanzuru". "Zombolumbo" was not found and has the coordinates of Zombo ward.
-# The irrigation module (015) covers 444 plot x season combinations. irrigated is NA for the other crop records.
-# Seven plot x season combinations have more than one crop record. The plot-level inputs and costs are repeated for each crop.
-
-## ISSUES
-# 2. Harvests and sales in tins, litres and bushels (36.37 L) were converted with a bulk density by crop, and "bags" without a stated weight with a bag weight by crop. These factors are proposed values, not from the survey: please check. They are only given for grain, pulse and oilseed crops and for tomato, potato and onion. Other crops in these units, and bunches and pieces, have no yield.
-# 6. Household altitude (alt) has implausible values (-613 to 2803 m; village medians are 349 to 774 m). Values below 200 m or above 1000 m were set to NA.
-# 10. Some values are implausible and were not changed: very high yields for small areas (e.g. maize 42.7 t/ha, common bean 25.0 t/ha, rice 23.7 t/ha from 20 L tins/bags on small plots), and a few high fertilizer amounts. Some sale prices are very low or very high for the unit.
-# 11. Irrigation durations above 24 hours and intervals below 0.25 days were set to NA.
-# 13. Some amounts sold are larger than the harvest (up to 8,000,000 kg), probably money entered as quantity. crop_amount_sold and crop_price were set to NA for these (sold > 1.1 x harvest, or > 50 t when the harvest is unknown).
-
-## NOT PROCESSED
-# Soil fertility, slope, erosion, distance and decision maker (012); seed price is not asked (014); groundwater depth (015) is only a class (<7, 8-50, >50 m).
-# Pumps (016): pumps are recorded per household and the plots they serve are coded as concatenated plot numbers ("010203"); flow rate is mostly 88 (don't know). The pump type is covered by irrigation_lifting.
-# Crop residue, feed, seed, gift and own-consumption amounts (017). Wages (019).
-# Household-level modules that do not fit the plot x crop records: livestock (020, 021), soil conservation (022), diet diversity and food security (023-025), WASH (026, 027), disease and anthropometry (028, 029), income, social protection and expenditure (030-034), shocks (035), WEAI (038-040), and the community survey.
+## NEW VARIABLES
+# crop_area: area planted with the crop (ha); field_size is the size of the plot
 
 carob_script <- function(path) {
 
@@ -40,6 +12,37 @@ Tanzania Feed the Future Innovation Lab for Small-Scale Irrigation (ILSSI) Basel
 The Feed the Future Innovation Lab on Small-Scale Irrigation (FTF-ILSSI) is a cooperative agreement funded by USAID under the Feed the Future program to undertake research aimed to increase food production, improve nutrition, accelerate economic development and contribute to the protection of the environment. The project seeks these objectives through identifying, testing and demonstrating technological options in small-scale irrigation and irrigated fodder, supported by a continual dialogue approach with stakeholders and capacity development toward sustained use of research approaches and evidence. Collaborators on this project include Texas A&M University, the International Water Management Institute (IWMI), the International Food Policy Research Institute (IFPRI), the International Livestock Research Institute (ILRI), North Carolina A&T State University (NCAT) and Texas A&M AgriLife Research (TAMUS). As part of this project, IFPRI is undertaking a study of irrigating and non-irrigating households in Ethiopia, Tanzania and Ghana to investigate the connections between irrigation, gender, nutrition and health. The survey explores these linkages through an in-depth household questionnaire with questions on agricultural production, nutrition and health, a WEAI module and a community questionnaire. This work forms part of the CGIAR Research Program on Water, Land and Ecosystems (WLE).
 "
 
+issues <- "
+	Harvests and sales in tins, litres and bushels (36.37 L) were converted with a bulk density by crop, and 'bags' without a stated weight with a bag weight by crop. These factors are proposed values, not from the survey: please check. They are only given for grain, pulse and oilseed crops and for tomato, potato and onion. Other crops in these units, and bunches and pieces, have no yield.
+	Household altitude (alt) has implausible values (-613 to 2803 m; village medians are 349 to 774 m). Values below 200 m or above 1000 m were set to NA.
+	Some values are implausible and were not changed: very high yields for small areas (e.g. maize 42.7 t/ha, common bean 25.0 t/ha, rice 23.7 t/ha from 20 L tins/bags on small plots), and a few high fertilizer amounts. Some sale prices are very low or very high for the unit.
+	Irrigation durations above 24 hours and intervals below 0.25 days were set to NA.
+	Some amounts sold are larger than the harvest (up to 8,000,000 kg), probably money entered as quantity. crop_amount_sold and crop_price were set to NA for these (sold > 1.1 x harvest, or > 50 t when the harvest is unknown).
+	41 records have a yield of 0 (nothing harvested); kept.
+"
+
+notes <- "
+	ILSSI Tanzania baseline household survey (IFPRI, 2015) in Kilosa and Mvomero districts. Crop data refer to the Masika (long rains) and Vuli (short rains) seasons of 2014.
+	One record per household x parcel x plot x season x crop, from 013_C_Crop_prodn_v2.dta. Rows without a crop were dropped.
+	field_size is the plot size from the land module (012). Yield and all per-ha inputs, costs and labour use the area planted to the crop (013), which can be smaller than the plot.
+	Inputs, seed and costs (014) and irrigation (015) are recorded per plot x season and were joined to the crop records. Soil type and land tenure (012) are per plot.
+	Family labour (018) and hired and exchange labour (019) are person-days per plot x season x crop. plot_labour_* are totals for the plot; labour, weeding_labour and fertilizer_labour are per ha.
+	Crop sales (017) are per household x season x crop. crop_price is the reported price per sale unit converted to TZS/kg. crop_amount_sold is only given when the household grew the crop on one plot in that season.
+	Harvests and sales were converted to kg with the factors in 'conversion to kg' below.
+	Fertilizer types written under 'other' were standardized to terminag terms (CAN, DAS, KNO, DAP, NPK, NPS, Phosphate rock, unknown). Nutrient contents used: urea 46% N; DAP 18% N and 46% P2O5 (20.1% P); CAN 26% N; DAS 21% N and 24% S; KNO 13% N and 46% K2O (38.2% K). Nutrient amounts are NA for other products.
+	'manure', 'organic manure' and 'samadi' (Swahili for manure) written as a fertilizer type were recorded as OM_used.
+	Fertilizer and manure amounts and costs are per plot in the source and were divided by the area planted.
+	Irrigation: frequency per day, week, two weeks or month was converted to the interval between irrigations in days (irrigation_interval); frequency per season is irrigation_number. One implausible entry (7 times/day = 0.143 days) was set to NA.
+	The region is not in the data files. Kilosa and Mvomero are districts of Morogoro Region.
+	The irrigation module (015) covers 444 plot x season combinations. irrigated is NA for the other crop records.
+	Seven plot x season combinations have more than one crop record. The plot-level inputs and costs are repeated for each crop.
+	There are no coordinates in the source. The village coordinates were looked up with carobiner::geocode (Nominatim). 'Chanzulu' was found as 'Chanzuru'. 'Zombolumbo' was not found and has the coordinates of Zombo ward.
+	farmer_gender and age are those of the household head; hh_size is the number of members in the roster. crop_area is the area planted with the crop.
+	Not processed: Soil fertility, slope, erosion, distance and decision maker (012); seed price is not asked (014); groundwater depth (015) is only a class (<7, 8-50, >50 m).
+	Not processed: Pumps (016): pumps are recorded per household and the plots they serve are coded as concatenated plot numbers ('010203'); flow rate is mostly 88 (don't know). The pump type is covered by irrigation_lifting.
+	Not processed: Crop residue, feed, seed, gift and own-consumption amounts (017). Wages (019).
+	Not processed: Household-level modules that do not fit the plot x crop records: livestock (020, 021), soil conservation (022), diet diversity and food security (023-025), WASH (026, 027), disease and anthropometry (028, 029), income, social protection and expenditure (030-034), shocks (035), WEAI (038-040), and the community survey.
+"
 
 	uri <- "doi:10.7910/DVN/U9FG2N"
 	group <- "survey"
@@ -49,7 +52,7 @@ The Feed the Future Innovation Lab on Small-Scale Irrigation (FTF-ILSSI) is a co
 		data_organization = "IFPRI",
 		publication = NA,
 		project = NA,
-		design = "Household survey of irrigating and non-irrigating households in 14 villages of 2 districts. Units of analysis: household, plot, crop",
+		design = NA,
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "yield",
@@ -57,7 +60,8 @@ The Feed the Future Innovation Lab on Small-Scale Irrigation (FTF-ILSSI) is a co
 		carob_contributor = "Zolo Kiala",
 		carob_date = "2026-11-10",
 		carob_completion = 75,
-		carob_effort = 6
+		carob_effort = 6,
+		carob_LLM = "Claude Opus 5.6"
 	)
 
 	rd <- function(f) haven::read_dta(ff[basename(ff) == f])
@@ -79,7 +83,6 @@ The Feed the Future Innovation Lab on Small-Scale Irrigation (FTF-ILSSI) is a co
 		x <- as.character(x)
 		tolower(trimws(x))
 	}
-	num <- function(x) as.numeric(x)
 	keys <- c("hhid", "parcel", "plot", "ssn")
 
 ### crop names
@@ -114,7 +117,7 @@ The Feed the Future Innovation Lab on Small-Scale Irrigation (FTF-ILSSI) is a co
 		unname(x)
 	}
 
-### conversion to kg (proposed factors, see ISSUES 2)
+### conversion to kg (proposed factors, see issues)
 	# bulk density (kg/L) of the harvested product, for tins, litres and bushels
 	dens <- c(maize = 0.72, rice = 0.58, sorghum = 0.72, "finger millet" = 0.75, "pearl millet" = 0.75,
 		sesame = 0.6, sunflower = 0.4, "common bean" = 0.78, cowpea = 0.78, "pigeon pea" = 0.78,
@@ -159,9 +162,9 @@ The Feed the Future Innovation Lab on Small-Scale Irrigation (FTF-ILSSI) is a co
 		ssn = txt(r3$season),
 		ccode = as.integer(r3$c3_),
 		crop = crop_raw(txt(r3$c3_), r3$c3_o_),
-		area = num(r3$c4_),
+		area = as.numeric(r3$c4_),
 		area_unit = txt(r3$c4_unit_),
-		harvest = num(r3$c5_),
+		harvest = as.numeric(r3$c5_),
 		hunit = txt(r3$c5_unit_),
 		hunit_other = r3$c5_unit_o_
 	)
@@ -193,7 +196,7 @@ The Feed the Future Innovation Lab on Small-Scale Irrigation (FTF-ILSSI) is a co
 		hhid = as.character(r2$hhid),
 		parcel = as.integer(r2$parcelb_),
 		plot = as.integer(r2$plotb_),
-		size = num(r2$b3_),
+		size = as.numeric(r2$b3_),
 		unit = txt(r2$b3_unit_),
 		soil_type = low(txt(r2$b7_)),
 		land_tenure = low(txt(r2$b9_))
@@ -217,20 +220,20 @@ The Feed the Future Innovation Lab on Small-Scale Irrigation (FTF-ILSSI) is a co
 		ssn = txt(r4$season),
 		f1 = txt(r4$d81a_),
 		f1o = low(r4$d81a_o_),
-		q1 = num(r4$d81b_),
+		q1 = as.numeric(r4$d81b_),
 		u1 = txt(r4$d81c_unit_),
 		u1o = low(r4$d81c_unit_o_),
-		c1 = num(r4$d81d_),
+		c1 = as.numeric(r4$d81d_),
 		f2 = txt(r4$d82a_),
 		f2o = low(r4$d82a_o_),
-		q2 = num(r4$d82b_),
+		q2 = as.numeric(r4$d82b_),
 		u2 = txt(r4$d82c_unit_),
 		u2o = low(r4$d82c_unit_o_),
-		c2 = num(r4$d82d_),
+		c2 = as.numeric(r4$d82d_),
 		manure = txt(r4$dmanure_),
-		mq = num(r4$dmanureb_),
+		mq = as.numeric(r4$dmanureb_),
 		mu = txt(r4$dmanureb_unit_),
-		pest_cost = num(r4$d6_)
+		pest_cost = as.numeric(r4$d6_)
 	)
 
 	# fertilizer types written under "other" mapped to terminag values_fertilizer_type.csv
@@ -305,7 +308,7 @@ The Feed the Future Innovation Lab on Small-Scale Irrigation (FTF-ILSSI) is a co
 
 	# seed used, by source
 	src <- c(d1_ = "saved", d2_ = "gift or barter", d3_ = "purchased local", d4_ = "purchased improved")
-	sq <- sapply(names(src), function(v) num(r4[[v]]))
+	sq <- sapply(names(src), function(v) as.numeric(r4[[v]]))
 	su <- sapply(names(src), function(v) txt(r4[[paste0(v, "unit_")]]))
 	skg <- sq
 	skg[] <- NA
@@ -346,10 +349,10 @@ The Feed the Future Innovation Lab on Small-Scale Irrigation (FTF-ILSSI) is a co
 		well = txt(r5$e3_),
 		method = txt(r5$e5_),
 		lifting = low(txt(r5$e6_)),
-		freq = num(r5$e7a_),
+		freq = as.numeric(r5$e7a_),
 		per = txt(r5$e7b_),
 		irrigation_fulfillment = low(txt(r5$e8_)),
-		dur = num(r5$e9a_),
+		dur = as.numeric(r5$e9a_),
 		dunit = txt(r5$e9b_),
 		waterlogging = txt(r5$e10_) == "Yes"
 	)
@@ -390,7 +393,7 @@ The Feed the Future Innovation Lab on Small-Scale Irrigation (FTF-ILSSI) is a co
 	d <- merge(d, g, by = keys, all.x = TRUE)
 
 ### labour (person-days per plot x season x crop)
-	sumc <- function(r, v) rowSums(sapply(r[v], num), na.rm = TRUE)
+	sumc <- function(r, v) rowSums(sapply(r[v], as.numeric), na.rm = TRUE)
 	fam <- data.frame(
 		hhid = as.character(r8$hhid),
 		parcel = as.integer(r8$parcelb_),
@@ -433,10 +436,10 @@ The Feed the Future Innovation Lab on Small-Scale Irrigation (FTF-ILSSI) is a co
 		ssn = txt(r7$season),
 		ccode = as.integer(r7$gid_),
 		crop = map_crop(crop_raw(txt(r7$gid_), r7$gn_)),
-		sold = num(r7$g9_),
+		sold = as.numeric(r7$g9_),
 		su = txt(r7$g9unit_),
 		suo = r7$g9unito_,
-		price = num(r7$g10_)
+		price = as.numeric(r7$g10_)
 	)
 	cs$sold_kg <- to_kg(cs$sold, cs$crop, cs$su, cs$suo)
 	cs$crop_price <- cs$price / to_kg(rep(1, nrow(cs)), cs$crop, cs$su, cs$suo)
@@ -457,17 +460,28 @@ The Feed the Future Innovation Lab on Small-Scale Irrigation (FTF-ILSSI) is a co
 		hhid = as.character(r1$hhid),
 		adm2 = txt(r1$disu),
 		location = txt(r1$vill),
-		elevation = num(r1$alt)
+		elevation = as.numeric(r1$alt)
 	)
 	# "*" marks the two intervention villages
 	h$location <- gsub("\\*|'", "", h$location)
 	h$elevation[which(h$elevation < 200 | h$elevation > 1000)] <- NA
+	# household head and household size, from the roster (up to 19 members, wide)
+	h$hh_size <- rowSums(!is.na(r1[, grep("^a2_[0-9]+$", names(r1))]))
+	h$hh_size[h$hh_size == 0] <- NA
+	h$farmer_gender <- NA
+	h$age <- NA
+	for (m in sprintf("%02d", 19:1)) {
+		i <- which(trimws(txt(r1[[paste0("a4_", m)]])) == "Head")
+		h$farmer_gender[i] <- tolower(txt(r1[[paste0("a2_", m)]]))[i]
+		h$age[i] <- as.numeric(r1[[paste0("a3a_", m)]])[i]
+	}
 	d <- merge(d, h, by = "hhid", all.x = TRUE)
+	d$survey_year <- 2015L
 
 	d$country <- "Tanzania"
 	d$adm1 <- "Morogoro"
 
-	# coordinates from carobiner::geocode (Nominatim), not from the source; see NOTES
+	# coordinates from carobiner::geocode (Nominatim), not from the source
 	geo <- data.frame(
 		location = c("Chanzulu", "Ilonga", "Kibaoni", "Kimamba A", "Kondoa", "Madudumizi", "Rudewa Mbuyuni",
 				"Zombolumbo", "Magali", "Mangae", "Mkindo", "Sangasanga", "Tangeni", "Vikenge"),
@@ -480,7 +494,7 @@ The Feed the Future Innovation Lab on Small-Scale Irrigation (FTF-ILSSI) is a co
 	)
 	d <- merge(d, geo, by = "location", all.x = TRUE)
 	d$geo_from_source <- FALSE
-	d$geo_source <- "Nominatim"
+	d$geo_source <- "carobiner::geocode (Nominatim)"
 
 ### yield part
 	parts <- c(
@@ -503,14 +517,13 @@ The Feed the Future Innovation Lab on Small-Scale Irrigation (FTF-ILSSI) is a co
 	d$is_survey <- TRUE
 
 	d <- d[order(d$hhid, d$plot_id, d$season, d$crop), ]
-	# each survey record is its own "trial"
-	d$trial_id <- as.character(seq_len(nrow(d)))
+	d$trial_id <- "1"
 
-	drop <- c("parcel", "plot", "ssn", "ccode", "area", "area_unit", "crop_area", "harvest", "hunit", "hunit_other",
+	drop <- c("parcel", "plot", "ssn", "ccode", "area", "area_unit", "harvest", "hunit", "hunit_other",
 			"leafy", "fert_kg", "N", "P", "K", "fert_cost", "OM_kg", "pest_cost", "seed_kg",
 			"hh", "hh_weed", "hh_fert", "hired", "exch", "ot_weed", "ot_fert", "sold_kg", "harvest_kg")
 	d[drop] <- NULL
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }
 

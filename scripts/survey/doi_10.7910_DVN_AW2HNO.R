@@ -12,15 +12,25 @@ The dataset consist of 178 farmers who irrigated at least one of their plots in 
 "
 
 issues <- "
-	NPK fertilizer grade is unstated; N/P/K_fertilizer are computed only for urea-only and no-fertilizer plots.
-	Some very small GPS plot areas paired with large reported bag harvests give extreme per-ha yields (maize up to 221 t/ha, rice 43 t/ha, pepper 40 t/ha); kept as reported.
-	Harvests reported in 'other' unstandardized units are left NA.
+	The survey year is not in the data or the codebook. 2017 is taken from the name of the identifier variable (nigeria_irrig_17_id). The planting and harvest months are known but the year is not, so planting_date is only the year.
+	The plot area (plotarea_GPS2) is that of the largest irrigated plot of the farmer. 74 of the 178 farmers irrigated two or three of the four crops on that plot, and the area of each crop is not known. The questionnaire does not ask whether crops were mixed or on separate parts of the plot. yield and expected_yield are given if the crops were grown one after the other (their months from planting to harvest overlap by at most one month). They are NA if the crops were in the field at the same time (79 of the 114 pairs of crops), because the crops may have been on separate parts of the plot. The fertilizer rates and the costs are still computed with the whole plot area, so they are too low where crops shared the plot at the same time.
+	The harvest was not complete for 55 crops. For these, the amount harvested so far was divided by the reported fraction harvested, and stored in expected_yield and not in yield. This was not possible for two crops for which the reported fraction was 0.
+	One maize harvest (hhid 181) is 27950 bags of 100 kg from 0.49 ha (and 85 bags were used). The amount harvested and sold were set to NA.
+	Three fertilizer amounts of more than 50 bags of 50 kg (one of urea, two of NPK; 8500 to 9000 bags) were set to NA.
+	Extreme values remain. Very small plots with large harvests give yields up to 188 t/ha for maize, 89 t/ha for pepper and 23 t/ha for rice; kept as reported.
+	Harvests in the unit 'other' (4 records) could not be converted and are NA. The conversion factor to kg (q_5_5) is 1 for nearly all records, also for bags, and was not used.
+	The grade of the NPK fertilizer is not stated; N_fertilizer, P_fertilizer and K_fertilizer are only computed if no NPK was used.
+	The coordinates are those of the irrigation water source (river or channel), which is why some are not on land. They are missing for 4 farmers.
+	The old version of this script used the label variables q_4_0_1 to q_4_0_4 to decide which crops were grown; that gave a rice record for all 178 farmers (59 irrigated rice) and a maize record for only 59 of the 118 maize growers. It also used the state from which migrants came (q_6_2b) as location, and the percentage kept for seed as previous_crop_residue_perc.
 "
 
 notes <- "
-	GPS plot area (plotarea_GPS2, in ha) is mapped to field_size; harvest bag weights (25/50/75/100 kg) are parsed from unit labels to compute yield (kg/ha) and crop_price (NGN/kg).
-	Missing GPS coordinates in Bauchi and Katsina villages are filled with village centroids (geo_from_source = FALSE); two rows lacking both coordinates and location are omitted.
-	season 'both seasons' is mapped to 'dry; wet'.
+	There is one record for each farmer and crop (rice, maize, pepper, okra) that was irrigated on the largest irrigated plot. The questions on inputs and harvest are about the dry season; crops irrigated in the rainy season only have no such data.
+	field_size is the GPS area of the plot (ha), not of the crop.
+	Harvest and sales were reported in bags of 25, 50, 75 or 100 kg. crop_price is the sales value divided by the amount sold.
+	hh_size is the number of persons living with the respondent plus one.
+	Missing coordinates were replaced with the median coordinates of the other farmers (geo_from_source = FALSE).
+	Not processed: the harvest (kg) of crops that were in the field at the same time as another crop. The harvest of each crop is in the source, but the area of each crop is not, so no yield can be computed.
 "
 
 	uri <- "doi:10.7910/DVN/AW2HNO"
@@ -38,143 +48,119 @@ notes <- "
 		treatment_vars = "none",
 		response_vars = "yield",
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 95
+		carob_completion = 95,
+		carob_LLM = "Claude Opus 5.6"
 	)
 
-	f2 <- ff[basename(ff) == "003_dataset.dta"]
-	r2 <- carobiner::read.dta(f2)
+	f <- ff[basename(ff) == "003_dataset.dta"]
+	r <- carobiner::read.dta(f)
+	# 52 records only have a plot area
+	r <- r[r$q_5_a_1 != "", ]
 
-	bag_kg <- function(unit) {
-		u <- tolower(trimws(as.character(unit)))
-		ifelse(grepl("^100", u), 100,
-		ifelse(grepl("^75", u), 75,
-		ifelse(grepl("^50", u), 50,
-		ifelse(grepl("^25", u), 25,
-		ifelse(u == "kg", 1, NA_real_)))))
+	lat <- ifelse(!is.na(r$q_3_14a_1), r$q_3_14a_1, ifelse(!is.na(r$q_3_14a_2), r$q_3_14a_2, r$q_3_14a_3))
+	lon <- ifelse(!is.na(r$q_3_14b_1), r$q_3_14b_1, ifelse(!is.na(r$q_3_14b_2), r$q_3_14b_2, r$q_3_14b_3))
+
+	h <- data.frame(
+		hhid = as.character(r$nigeria_irrig_17_id),
+		field_size = r$plotarea_GPS2,
+		land_tenure = tolower(trimws(as.character(r$q_2_1))),
+		latitude = lat,
+		longitude = lon,
+		age = r$q_7_1,
+		farmer_gender = tolower(as.character(r$q_7_2)),
+		education = tolower(as.character(r$q_7_3)),
+		hh_size = r$q_7_6a + r$q_7_6b + r$q_7_6c + 1
+	)
+
+	crops <- c("rice", "maize", "pepper", "okra")
+	# variables with "did you irrigate" and "which season"
+	virr <- c("q_2_4", "q_2_8", "q_2_12", "q_2_16")
+	vsea <- c("q_2_5", "q_2_9", "q_2_13", "q_2_17")
+	# month of planting and of harvest
+	vpla <- c("q_2_6", "q_2_10", "q_2_14", "q_2_18")
+	vhar <- c("q_2_7", "q_2_11", "q_2_15", "q_2_19")
+	kgunit <- c(`kg`=1, `25kg bag`=25, `50kg bag`=50, `75kg bag`=75, `100 kg bag`=100)
+
+	dd <- list()
+	for (i in 1:4) {
+		x <- h
+		x$crop <- crops[i]
+		x$irrigated <- r[[virr[i]]] == "yes"
+		x$season <- as.character(r[[vsea[i]]])
+		x$pmonth <- match(as.character(r[[vpla[i]]]), month.name)
+		x$hmonth <- match(as.character(r[[vhar[i]]]), month.name)
+		x$fertilizer_times <- as.integer(r[[paste0("q_4_90r_", i)]])
+		x$herbicide_times <- as.integer(r[[paste0("q_4_91r_", i)]])
+		x$insecticide_times <- as.integer(r[[paste0("q_4_92r_", i)]])
+		x$weeding_times <- as.integer(r[[paste0("q_4_68r_", i)]])
+
+		urea <- r[[paste0("q_4_94ra_", i)]]
+		bag <- r[[paste0("q_4_94rb_", i)]] == "50kg bag"
+		urea[which(bag & urea > 50)] <- NA
+		x$urea <- ifelse(bag, urea * 50, urea)
+		npk <- r[[paste0("q_4_95ra_", i)]]
+		bag <- r[[paste0("q_4_95rb_", i)]] == "50kg bag"
+		npk[which(bag & npk > 50)] <- NA
+		x$npk <- ifelse(bag, npk * 50, npk)
+
+		x$herbicide_cost <- r[[paste0("q_4_97r_", i)]] / x$field_size
+		x$insecticide_cost <- r[[paste0("q_4_98r_", i)]] / x$field_size
+		x$seed_cost <- r[[paste0("q_4_99r_", i)]] / x$field_size
+
+		harv <- r[[paste0("q_5_4ra_", i)]] * kgunit[as.character(r[[paste0("q_5_4rb_", i)]])]
+		sold <- r[[paste0("q_5_7ra_", i)]] * kgunit[as.character(r[[paste0("q_5_7rb_", i)]])]
+		# 27950 bags of 100 kg
+		harv[which(harv > 1000000)] <- NA
+		sold[which(sold > 1000000)] <- NA
+		x$harv <- harv
+		x$sold <- sold
+		x$complete <- r[[paste0("q_5_2r_", i)]] == "Yes"
+		x$pct_done <- r[[paste0("q_5_3r_", i)]]
+		x$sales <- r[[paste0("q_5_11r_", i)]]
+		dd[[i]] <- x
 	}
-	fert_kg <- function(qty, unit) {
-		ifelse(grepl("50kg", unit), as.numeric(qty) * 50, as.numeric(qty))
+	d <- do.call(rbind, dd)
+	d <- d[which(d$irrigated), ]
+
+	d$season <- c("dry", "wet", "dry; wet")[match(d$season, c("dry season only", "rainy season only", "both seasons"))]
+
+	d$yield <- ifelse(d$complete, d$harv / d$field_size, NA)
+	i <- which(!d$complete & d$pct_done > 0)
+	d$expected_yield <- NA
+	d$expected_yield[i] <- d$harv[i] / (d$pct_done[i] / 100) / d$field_size[i]
+	# The area of each crop is not known. If two or three crops were irrigated on the plot, the yield can only
+	# be computed if the crops were grown one after the other. Count, for each month, the crops in the field
+	infield <- matrix(FALSE, nrow(d), 12)
+	for (m in 1:12) {
+		infield[, m] <- ifelse(d$hmonth >= d$pmonth, m >= d$pmonth & m <= d$hmonth, m >= d$pmonth | m <= d$hmonth)
 	}
+	ncrops <- rowsum(infield + 0, d$hhid)
+	# months with more than one crop; one month is allowed (harvest and planting in the same month)
+	overlap <- rowSums(ncrops > 1)[d$hhid]
+	shared <- d$hhid %in% d$hhid[duplicated(d$hhid)] & (is.na(overlap) | overlap > 1)
+	d$yield[shared] <- NA
+	d$expected_yield[shared] <- NA
+	d$percentage_sold <- 100 * d$sold / d$harv
+	d$percentage_sold[which(d$percentage_sold > 100)] <- NA
+	d$crop_price <- d$sales / d$sold
+	d$crop_price[which(d$sold == 0)] <- NA
 
-	lat <- ifelse(!is.na(r2$q_3_14a_1), r2$q_3_14a_1, ifelse(!is.na(r2$q_3_14a_2), r2$q_3_14a_2, r2$q_3_14a_3))
-	lon <- ifelse(!is.na(r2$q_3_14b_1), r2$q_3_14b_1, ifelse(!is.na(r2$q_3_14b_2), r2$q_3_14b_2, r2$q_3_14b_3))
+	hasnpk <- d$npk > 0
+	hasurea <- d$urea > 0
+	d$fertilizer_type <- ifelse(hasnpk & hasurea, "NPK;urea", ifelse(hasnpk, "NPK", ifelse(hasurea, "urea", "none")))
+	d$fertilizer_amount <- (d$npk + d$urea) / d$field_size
+	i <- which(d$npk == 0)
+	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- NA
+	d$N_fertilizer[i] <- d$urea[i] * 0.46 / d$field_size[i]
+	d$P_fertilizer[i] <- 0
+	d$K_fertilizer[i] <- 0
 
-	d1 <- data.frame(
-		hhid = as.character(r2$nigeria_irrig_17_id),
-		field_size = as.numeric(r2$plotarea_GPS2),
-		land_tenure = tolower(trimws(as.character(r2$q_2_1))),
-		latitude = as.numeric(lat),
-		longitude = as.numeric(lon),
-		location = carobiner::fix_name(trimws(as.character(r2$q_6_2b)), "title"),
-		age = as.numeric(r2$q_7_1),
-		farmer_gender = tolower(trimws(as.character(r2$q_7_2))),
-		education = trimws(as.character(r2$q_7_3)),
-		irrigated_rice = grepl("yes", tolower(r2$q_2_4)),
-		irrigated_maize = grepl("yes", tolower(r2$q_2_8)),
-		irrigated_pepper = grepl("yes", tolower(r2$q_2_12)),
-		irrigated_okra = grepl("yes", tolower(r2$q_2_16)),
-		season_rice = as.character(r2$q_2_5),
-		season_maize = as.character(r2$q_2_9),
-		season_pepper = as.character(r2$q_2_13),
-		season_okra = as.character(r2$q_2_17),
-		crop_rice = as.character(r2$q_4_0_1),
-		crop_maize = as.character(r2$q_4_0_2),
-		crop_pepper = as.character(r2$q_4_0_3),
-		crop_okra = as.character(r2$q_4_0_4),
-		fertilizer_time_rice = as.integer(r2$q_4_90r_1),
-		fertilizer_time_maize = as.integer(r2$q_4_90r_2),
-		fertilizer_time_pepper = as.integer(r2$q_4_90r_3),
-		fertilizer_time_okra = as.integer(r2$q_4_90r_4),
-		herbicide_time_rice = as.integer(r2$q_4_91r_1),
-		herbicide_time_maize = as.integer(r2$q_4_91r_2),
-		herbicide_time_pepper = as.integer(r2$q_4_91r_3),
-		herbicide_time_okra = as.integer(r2$q_4_91r_4),
-		insecticide_time_rice = as.integer(r2$q_4_92r_1),
-		insecticide_time_maize = as.integer(r2$q_4_92r_2),
-		insecticide_time_pepper = as.integer(r2$q_4_92r_3),
-		insecticide_time_okra = as.integer(r2$q_4_92r_4),
-		npk_kg_rice = fert_kg(r2$q_4_95ra_1, r2$q_4_95rb_1),
-		npk_kg_maize = fert_kg(r2$q_4_95ra_2, r2$q_4_95rb_2),
-		npk_kg_pepper = fert_kg(r2$q_4_95ra_3, r2$q_4_95rb_3),
-		npk_kg_okra = fert_kg(r2$q_4_95ra_4, r2$q_4_95rb_4),
-		urea_kg_rice = fert_kg(r2$q_4_94ra_1, r2$q_4_94rb_1),
-		urea_kg_maize = fert_kg(r2$q_4_94ra_2, r2$q_4_94rb_2),
-		urea_kg_pepper = fert_kg(r2$q_4_94ra_3, r2$q_4_94rb_3),
-		urea_kg_okra = fert_kg(r2$q_4_94ra_4, r2$q_4_94rb_4),
-		herb_val_rice = as.numeric(r2$q_4_97r_1),
-		herb_val_maize = as.numeric(r2$q_4_97r_2),
-		herb_val_pepper = as.numeric(r2$q_4_97r_3),
-		herb_val_okra = as.numeric(r2$q_4_97r_4),
-		harv_kg_rice = as.numeric(r2$q_5_4ra_1) * bag_kg(r2$q_5_4rb_1),
-		harv_kg_maize = as.numeric(r2$q_5_4ra_2) * bag_kg(r2$q_5_4rb_2),
-		harv_kg_pepper = as.numeric(r2$q_5_4ra_3) * bag_kg(r2$q_5_4rb_3),
-		harv_kg_okra = as.numeric(r2$q_5_4ra_4) * bag_kg(r2$q_5_4rb_4),
-		prev_res_rice = as.numeric(r2$q_5_10r_1),
-		prev_res_maize = as.numeric(r2$q_5_10r_2),
-		prev_res_pepper = as.numeric(r2$q_5_10r_3),
-		prev_res_okra = as.numeric(r2$q_5_10r_4),
-		sales_val_rice = as.numeric(r2$q_5_11r_1),
-		sales_val_maize = as.numeric(r2$q_5_11r_2),
-		sales_val_pepper = as.numeric(r2$q_5_11r_3),
-		sales_val_okra = as.numeric(r2$q_5_11r_4)
-	)
+	d$urea <- d$npk <- d$harv <- d$sold <- d$complete <- d$pct_done <- d$sales <- d$pmonth <- d$hmonth <- NULL
 
-	d <- reshape(
-		d1,
-		varying = list(
-			c("irrigated_rice", "irrigated_maize", "irrigated_pepper", "irrigated_okra"),
-			c("season_rice", "season_maize", "season_pepper", "season_okra"),
-			c("crop_rice", "crop_maize", "crop_pepper", "crop_okra"),
-			c("fertilizer_time_rice", "fertilizer_time_maize", "fertilizer_time_pepper", "fertilizer_time_okra"),
-			c("herbicide_time_rice", "herbicide_time_maize", "herbicide_time_pepper", "herbicide_time_okra"),
-			c("insecticide_time_rice", "insecticide_time_maize", "insecticide_time_pepper", "insecticide_time_okra"),
-			c("npk_kg_rice", "npk_kg_maize", "npk_kg_pepper", "npk_kg_okra"),
-			c("urea_kg_rice", "urea_kg_maize", "urea_kg_pepper", "urea_kg_okra"),
-			c("herb_val_rice", "herb_val_maize", "herb_val_pepper", "herb_val_okra"),
-			c("harv_kg_rice", "harv_kg_maize", "harv_kg_pepper", "harv_kg_okra"),
-			c("prev_res_rice", "prev_res_maize", "prev_res_pepper", "prev_res_okra"),
-			c("sales_val_rice", "sales_val_maize", "sales_val_pepper", "sales_val_okra")
-		),
-		v.names = c("irrigated", "season", "crop", "fertilizer_times", "herbicide_times", "insecticide_times",
-			"npk_kg", "urea_kg", "herb_val", "harv_kg", "previous_crop_residue_perc", "sales_val"),
-		direction = "long"
-	)
-	d$id <- d$time <- NULL
-	d[d == ""] <- NA
-	d <- d[!is.na(d$crop), ]
-	d$crop <- tolower(trimws(d$crop))
-
-	has_npk <- !is.na(d$npk_kg) & d$npk_kg > 0
-	has_urea <- !is.na(d$urea_kg) & d$urea_kg > 0
-	d$fertilizer_type <- ifelse(has_npk & has_urea, "NPK;urea",
-	                     ifelse(has_npk, "NPK",
-	                     ifelse(has_urea, "urea", "none")))
-	ok_area <- !is.na(d$field_size) & d$field_size > 0
-	tot_fert <- ifelse(is.na(d$npk_kg) & is.na(d$urea_kg), NA_real_, rowSums(cbind(d$npk_kg, d$urea_kg), na.rm = TRUE))
-	d$fertilizer_amount <- ifelse(ok_area, tot_fert / d$field_size, NA_real_)
-	d$N_fertilizer <- ifelse(ok_area & !has_npk, ifelse(has_urea, d$urea_kg * 0.46 / d$field_size, 0), NA_real_)
-	d$P_fertilizer <- ifelse(ok_area & !has_npk, 0, NA_real_)
-	d$K_fertilizer <- ifelse(ok_area & !has_npk, 0, NA_real_)
-	d$herbicide_cost <- ifelse(ok_area, d$herb_val / d$field_size, NA_real_)
-	d$yield <- ifelse(ok_area, d$harv_kg / d$field_size, NA_real_)
-	d$crop_price <- ifelse(!is.na(d$sales_val) & !is.na(d$harv_kg) & d$harv_kg > 0 & d$sales_val > 0, d$sales_val / d$harv_kg, NA_real_)
-	d$npk_kg <- d$urea_kg <- d$herb_val <- d$harv_kg <- d$sales_val <- NULL
-
-	d$geo_from_source <- !is.na(d$longitude) & !is.na(d$latitude)
-	i <- grepl("Bauchi", d$location) & !d$geo_from_source
-	d$longitude[i] <- 6.79414
-	d$latitude[i] <- 8.656800
-	i <- grepl("Katsina", d$location) & !d$geo_from_source
-	d$longitude[i] <- 6.80592
-	d$latitude[i] <- 8.711180
-	d <- d[!is.na(d$longitude) & !is.na(d$latitude), ]
-
-	d$season <- carobiner::replace_values(
-		tolower(trimws(d$season)),
-		c("dry season only", "rainy season only", "both seasons"),
-		c("dry", "wet", "dry; wet"),
-		must_have = FALSE
-	)
+	d$geo_from_source <- !is.na(d$latitude)
+	d$latitude[!d$geo_from_source] <- median(h$latitude, na.rm=TRUE)
+	d$longitude[!d$geo_from_source] <- median(h$longitude, na.rm=TRUE)
+	d$geo_source <- ifelse(d$geo_from_source, NA, "median of the coordinates of the other farmers")
 
 	d$country <- "Nigeria"
 	d$adm1 <- "Federal Capital Territory"
@@ -186,7 +172,7 @@ notes <- "
 	d$is_survey <- TRUE
 	d$yield_part <- ifelse(d$crop %in% c("rice", "maize"), "grain", "fruit")
 	d$yield_isfresh <- TRUE
-	d$trial_id <- paste(d$location, d$hhid, d$crop, sep = "-")
+	d$trial_id <- "1"
 
 	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }
