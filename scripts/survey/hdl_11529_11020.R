@@ -1,5 +1,10 @@
 # R script for "carob"
 
+## DUPLICATE
+# hdl:11529/10548214 has the same data: all 100 fields and 113 of the variables are the same. That file also has the coordinates
+# of the fields, which were removed from this one. The script of 10548214 also corrects errors that are still here (e.g. the full
+# amount of two fertilizers is used for the N of each of them, and NPS is treated as SSP)
+
 #ISSUES
 # No GPS in the data. Basing on data description all fields set to the centre of the 10 x 10 km Bako study area (37.115, 9.085; geo_uncertainty 7.1 km);
 # Laga Mara and Gudeya were obtained from GeoNames. Location strings "kebele, village" split into adm4 and location; spelling variants merged.
@@ -18,7 +23,7 @@ carob_script <- function(path) {
 	   carob_contributor="Eduardo Garcia Bendito",
 	   carob_date="2022-11-02",
 	   carob_effort = NA,
-	   data_type= "crop cuts",
+	   data_type= "crop-cuts",
 	   response_vars = "none",
 	   treatment_vars = "none",
 	   project=NA

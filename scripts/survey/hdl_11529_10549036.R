@@ -1,6 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## NEW VARIABLES
+# land_type: position in the landscape; upland, medium land, low land or very low land (checked: soil_drainage, aspect)
+# residue_burnt: logical, the residue of this crop was burnt after harvest (checked: previous_crop_burnt; that is for the previous crop)
+# threshing_method: manual or machine (checked: harvest_method)
+
 carob_script <- function(path) {
 
 "
@@ -10,16 +15,34 @@ The objective of the Landscape Diagnostic Survey (LDS) for wheat is to bridge th
 "
 
 issues <- "
-	NPK fertilizer grade is not stated; elemental N/P/K rates are left NA for plots applying unspecified NPK.
-	A small number of records report local_to_ha = 0.6 for Bigha (ha/Bigha instead of Bigha/ha); normalized using standard 1.477 Bigha/ha.
-	Formulated pesticide doses (herbicide_amount, insecticide_amount, fungicide_amount in mixed mL/mg per plot without a.i. %) cannot be standardized to kg a.i./ha and are omitted.
+	local_to_ha is 12 kattha per ha for 2018 and 2019, but that is the number of kattha per acre. There are 30 kattha per ha, as is used for 2020 and 2021,
+	and with 30 the seed rate (150 kg/ha), urea and yield are similar in the four years. The few other values (e.g. 20 or 38) are also taken as 30,
+	and areas in 'bigha', 'acre' or 'guntha' with 12 or 30 per ha as kattha. For bigha with 0.6 (per acre), 1.5 bigha per ha is used.
+	The production is in quintal for 2018 and 2019, and in kg for 2020 and 2021. For 20 fields in 2020 and 2021 the yield would be 17 to 70 kg/ha;
+	these must also be in quintal and were multiplied by 100.
+	The production of the plot gives more than 10 t/ha for 16 fields in 2020 and 2021. The production of the farm was used if that gives
+	a yield below 10 t/ha; the other seven (22 to 36 t/ha) are NA.
+	Seed rates of more than 500 kg/ha (10 fields; e.g. 5000 kg on 1.5 ha) are set to NA. Rates of 12 to 30 kg/ha (9 fields) are kept.
+	1500 kg of DAP on 1.3 ha in 2019 is kept.
+	The grade of NPK (12 fields) and NPKS (1) is not given; N, P and K are NA.
+	Six household codes (UID) are used twice in 2020. Five are for other farmers; the second has _2 added to hhid.
+	Codes are also shared with the rice survey (hdl:11529/10549035), but that is for other farmers (other age, household size, farm size and location).
+	There are no coordinates (zero) for 455 fields, and 50 are more than 60 km from the other fields in the district (e.g. latitude 29.94 instead of 26.94).
+	Age of 0 and 400 are set to NA.
+	Two crop cuts have impossible values (area of 4258 m2; 742 kg in 10 m2; both in 2019), and are not used.
 "
 
 notes <- "
-	All land areas in local land units (Kattha, Bigha, Acre, Guntha) are converted to hectares via area / local_to_ha; largest-plot inputs (seed, OM, total basal+topdress fertilizers) are divided by surveyed_plot_ha and yield by total_crop_cult_area_ha.
-	Erroneous GPS coordinates in 43 Terai municipalities are replaced with municipality centroids (geo_from_source = FALSE).
-	harvest_date == '2032-03-27' corrected to '2021-03-27'; impossible durations (<=10 days or >=366 days) set to NA.
-	NOT PROCESSED: herbicide_amount, insecticide_amount, fungicide_amount (formulated mL/mg per plot without a.i. concentration); cropcut quadrant sub-samples (present for 627 rows).
+	There was no yield for 2018 and 2019 (2784 of 4765 records), and the rates of seed, fertilizer and manure for these years were 2.5 times too low.
+	All farms in these years had the same hhid (xxxxxxxxx). They have no code, and hhid is now the key of the record.
+	The households in 2020 and 2021 are a panel, and have the same hhid in both years.
+	yield is for the largest plot, for which the inputs were asked (it was for all the wheat of the farm).
+	627 fields have crop cuts in two quadrats. These are in the long data (rep is the quadrat).
+	Burning residue was asked for the previous crop (previous_crop_burnt), and for the wheat if it was harvested with a combine (residue_burnt).
+	Coordinates that are missing or wrong have the median of the other fields in the municipality, or else of the district.
+	The price of seed is per kg and was divided by the amount of seed.
+	NOT PROCESSED: amounts of herbicide, insecticide and fungicide (ml or mg of product per plot), the labor for each activity (no unit),
+	costs of tillage, harvest and manure, prices of fertilizer, timing of the top dressings, reasons for late sowing, fuel for irrigation, GPS altitude.
 "
 
 	uri <- "hdl:11529/10549036"
@@ -34,121 +57,113 @@ notes <- "
 		carob_effort = NA,
 		design = NA,
 		data_type = "survey",
+		carob_LLM = "Claude Opus 5.6",
 		treatment_vars = "none",
 		response_vars = "yield",
 		carob_contributor = "Cedric Ngakou",
-		carob_completion = 90
+		carob_completion = 95
 	)
 
-	f2 <- ff[basename(ff) == "Nepal_wheat_LDS_datasets_2018_2019_2020_2021_anonymized.csv"]
-	r2 <- read.csv(f2, na = "")
+	f <- ff[basename(ff) == "Nepal_wheat_LDS_datasets_2018_2019_2020_2021_anonymized.csv"]
+	r <- read.csv(f, na.strings=c("", "NA"))
 
-	# Fix Bigha rows where local_to_ha was entered as ha/Bigha (~0.6) instead of Bigha/ha (~1.477)
-	l2ha <- as.numeric(r2$local_to_ha)
-	l2ha[r2$llu == "Bigha" & !is.na(l2ha) & l2ha < 1] <- 1.477
-	cult_ha <- r2$total_crop_cult_area / l2ha
-	cult_ha[!is.na(cult_ha) & cult_ha <= 0] <- NA
-	plot_ha <- r2$surveyed_plot / l2ha
-	plot_ha[!is.na(plot_ha) & plot_ha <= 0] <- NA
-
-	# Total (basal + topdress) fertilizer quantities on the largest plot (kg)
-	nz <- function(x) ifelse(is.na(x), 0, as.numeric(x))
-	urea_kg <- nz(r2$total_urea_applied)
-	dap_kg <- nz(r2$total_dap_applied)
-	mop_kg <- nz(r2$total_mop_applied)
-	ssp_kg <- nz(r2$total_ssp_applied)
-	tsp_kg <- nz(r2$total_tsp_applied)
-	npk_kg <- nz(r2$total_npk_appled)
-	npks_kg <- nz(r2$total_npks_applied)
-	znso4_kg <- nz(r2$total_znso4_applied)
-	boron_kg <- nz(r2$total_boron_applied)
-	gyp_kg <- nz(r2$total_gypsum_applied)
-
-	fert_tot_kg <- urea_kg + dap_kg + mop_kg + ssp_kg + tsp_kg + npk_kg + npks_kg + znso4_kg + boron_kg + gyp_kg
-	has_npk_unk <- npk_kg > 0
-	N_kg <- ifelse(has_npk_unk, NA_real_, urea_kg * 0.46 + dap_kg * 0.18 + npks_kg * 0.08)
-	P_kg <- ifelse(has_npk_unk, NA_real_, dap_kg * 0.201 + ssp_kg * 0.0874 + tsp_kg * 0.201 + npks_kg * 0.21)
-	K_kg <- ifelse(has_npk_unk, NA_real_, mop_kg * 0.498 + npks_kg * 0.07)
-	S_kg <- ifelse(has_npk_unk, NA_real_, ssp_kg * 0.12 + npks_kg * 0.04)
-
-	om_cols <- c("fym_applied_qty", "qty_compost", "qty_cowdung", "green_manure_amount")
-	om_kg <- ifelse(rowSums(!is.na(r2[, om_cols])) == 0, NA_real_, rowSums(r2[, om_cols], na.rm = TRUE))
-
-	irr_raw <- ifelse(grepl("Other", r2$source_of_irrigation), r2$source_irrigation_others, r2$source_of_irrigation)
-	irr_src <- tolower(trimws(as.character(irr_raw)))
-	irr_src[grepl("bore|boring|pump|tubewell|tube well|ground|well", irr_src)] <- "groundwater"
-	irr_src[grepl("canal|project", irr_src)] <- "canal"
-	irr_src[grepl("river|stream", irr_src)] <- "river"
-	irr_src[grepl("pond|stagnant|tank", irr_src)] <- "pond"
-	irr_src[grepl("^lift$", irr_src)] <- "surface water"
-	irr_src[grepl("tap", irr_src)] <- "piped supply"
-	irr_src[grepl("rain", irr_src)] <- "harvested rainwater"
-	irr_src[grepl("no irrigation|none", irr_src)] <- "none"
-	irr_src[irr_src == ""] <- NA
+	# local land units per ha
+	per_ha <- ifelse(r$llu == "Bigha" & r$local_to_ha < 1, 1.5, 30)
+	ha <- r$surveyed_plot / per_ha
 
 	d <- data.frame(
-		hhid = ifelse(!is.na(r2$UID), as.character(r2$UID), as.character(r2$name)),
-		country = r2$country,
-		adm1 = carobiner::fix_name(r2$adm_1, "title"),
-		adm2 = carobiner::fix_name(r2$adm_2, "title"),
-		adm3 = carobiner::fix_name(r2$adm_3, "title"),
-		farmer_gender = tolower(trimws(r2$sex)),
-		age = as.numeric(r2$age),
-		education = trimws(r2$edu),
-		crop = "wheat",
-		crop_cut = grepl("yes", tolower(r2$cropcut_done)),
-		cropland = r2$total_cultivated_land / l2ha,
-		field_size = plot_ha,
-		soil_texture = trimws(r2$soil_texture),
-		previous_crop = ifelse(grepl("Other", r2$previous_crop), tolower(r2$name_of_other_previous_crop), tolower(r2$previous_crop)),
-		previous_crop_residue_perc = as.numeric(r2$prev_crop_residue_perc),
-		variety = ifelse(grepl("Other", r2$variety_name), r2$variety_name_other, r2$variety_name),
-		variety_type = tolower(trimws(r2$variety_type)),
-		land_prep_method = trimws(r2$tillage_method),
-		planting_method = trimws(r2$ce_method),
-		planting_date = gsub(", ", " ", trimws(r2$sowing_date)),
-		seed_rate = r2$seed_amount / plot_ha,
-		seed_price = ifelse(!is.na(r2$seed_cost) & !is.na(r2$seed_amount) & r2$seed_amount > 0, r2$seed_cost / r2$seed_amount, NA_real_),
-		seed_source = ifelse(grepl("Other", r2$seed_source), r2$seed_source_other, r2$seed_source),
-		OM_type = trimws(r2$organic_fert_applied),
-		OM_amount = om_kg / plot_ha,
-		fertilizer_used = grepl("yes", tolower(r2$apply_minfert)),
-		fertilizer_type = gsub(" ", ";", trimws(r2$chem_fert_applied)),
-		fertilizer_amount = ifelse(fert_tot_kg > 0, fert_tot_kg / plot_ha, ifelse(grepl("no", tolower(r2$apply_minfert)), 0, NA_real_)),
-		N_fertilizer = N_kg / plot_ha,
-		P_fertilizer = P_kg / plot_ha,
-		K_fertilizer = K_kg / plot_ha,
-		S_fertilizer = S_kg / plot_ha,
-		Zn_fertilizer = ifelse(znso4_kg > 0, znso4_kg * 0.21 / plot_ha, 0),
-		B_fertilizer = ifelse(boron_kg > 0, boron_kg * 0.11 / plot_ha, 0), # Borax ~11% B
-		gypsum = gyp_kg / plot_ha,
-		irrigated = grepl("yes", tolower(r2$irrigation_done)),
-		irrigation_number = as.integer(r2$irrigation_times),
-		irrigation_source = irr_src,
-		weeding_done = ifelse(is.na(r2$weed_control), NA, grepl("yes", tolower(r2$weed_control))),
-		weeding_method = trimws(r2$weed_control_method),
-		herbicide_times = as.integer(r2$herbicide_times_applied),
-		herbicide_product = r2$herbicide_name,
-		herbicide_cost = as.numeric(r2$herbicide_total_cost) / plot_ha,
-		insecticide_used = grepl("yes", tolower(r2$insecticide_applied)),
-		insecticide_product = r2$insecticide_name,
-		fungicide_used = grepl("yes", tolower(r2$fungicide_applied)),
-		fungicide_product = r2$fungicide_name,
-		harvest_date = gsub(", ", " ", trimws(r2$harvest_date)),
-		previous_crop_burnt = ifelse(is.na(r2$crop_residue_burnt), NA, grepl("yes", tolower(r2$crop_residue_burnt))),
-		latitude = as.numeric(r2$latitude),
-		longitude = as.numeric(r2$longitude),
-		elevation = as.numeric(r2$altitude),
-		yield = r2$total_production_farm / cult_ha,
-		disease_severity = as.character(r2$disease_severity),
-		crop_price = as.numeric(r2$current_crop_market_price) / 100, # NPR/quintal -> NPR/kg
+		record_id = 1:nrow(r),
+		hhid = ifelse(is.na(r$UID), gsub("uuid:", "", r$key), r$UID),
+		country = "Nepal",
+		adm1 = c(State_1="Province_1", State_2="Province_2", State_5="Province_5", State_7="Far_western", province_np_1="Province_1",
+			province_np_2="Province_2", province_np_5="Province_5", Lumbini="Province_5", Far_Western="Far_western")[r$adm_1],
+		adm2 = gsub("Nawalparasi", "Parasi", gsub("Kapilbastu", "Kapilvastu", carobiner::fix_name(r$adm_2, "title"))),
+		adm3 = carobiner::fix_name(gsub("-[0-9]+$| Rural Muncipality", "", r$adm_3), "title"),
+		latitude = r$latitude,
+		longitude = r$longitude,
+		survey_year = r$Year,
 		on_farm = TRUE,
 		is_survey = TRUE,
+		farmer_gender = tolower(r$sex),
+		age = ifelse(r$age < 10 | r$age > 100, NA, r$age),
+		education = tolower(gsub("_", " ", gsub("noSchooling", "no schooling", r$edu))),
+		hh_size = as.integer(gsub("> ", "", r$total_members)),
+		cropland = r$total_cultivated_land / per_ha,
+		field_size = ha,
+		market_distance = r$market_distance,
+		land_type = c(Upland="upland", "Medium-land"="medium land", MediumLand="medium land", LowLand="low land", Lowland="low land",
+			"Very lowland"="very low land", VeryLowLand="very low land")[r$drainage_class],
+		soil_texture = c(Hea="clay", Lig="sand", Med="medium")[substr(r$soil_texture, 1, 3)],
+		season = "rabi",
+		crop = "wheat",
+		variety = trimws(gsub("^Others?(_np)?", "", r$variety_name)),
+		variety_type = c(Improved="improved", "Improved variety"="improved", Local="landrace", "Local variety"="landrace")[r$variety_type],
+		previous_crop = tolower(ifelse(r$previous_crop == "Other", r$name_of_other_previous_crop, r$previous_crop)),
+		previous_crop_residue_perc = r$prev_crop_residue_perc,
+		previous_crop_burnt = tolower(r$prev_crop_residue) == "yes",
+		planting_date = gsub(", ", " ", r$sowing_date),
+		harvest_date = gsub(", ", " ", r$harvest_date),
+		harvest_method = c(Combine="combine harvester", Manual="manual", Reaper="reaper")[r$harvest_method],
+		threshing_method = tolower(r$threshing_method),
+		residue_burnt = tolower(r$crop_residue_burnt) == "yes",
+		land_prep_times = as.integer(ifelse(r$total_tillage_times > 20, NA, r$total_tillage_times)),
+		planting_method = c("Broadcasting"="broadcasting", "SurfaceSeeding"="broadcasting", "Zero tillage"="line sowing", "ZeroTillage"="line sowing",
+			"Minimum Tillage"="line sowing", "Line sowing after tillage"="line sowing", "LineSowingAfterTillage"="line sowing")[r$ce_method],
+		seed_rate = r$seed_amount / ha,
+		seed_price = ifelse(r$seed_cost < 5 | r$seed_cost > 1500, NA, r$seed_cost),
+		seed_source = tolower(gsub("_", " ", ifelse(r$seed_source == "Other", r$seed_source_other, r$seed_source))),
+		fertilizer_used = tolower(r$apply_minfert) == "yes",
+		irrigated = tolower(r$irrigation_done) == "yes",
+		irrigation_number = as.integer(r$irrigation_times),
+		irrigation_lifting = c(Diesel="diesel pump", Electricity="electric pump", BothElectricDiesel="diesel pump;electric pump",
+			"Both electricity and diesel"="diesel pump;electric pump")[r$pump_energy_src],
+		drought_stress = tolower(r$drought_severity),
+		weed_severity = tolower(r$weed_density),
+		pest_severity = tolower(r$insect_severity),
+		disease_severity = tolower(r$disease_severity),
+		stalk_lodging = ifelse(is.na(r$lodging_perc), NA, paste0(r$lodging_perc, "%")),
+		weeding_method = c(Manual="manual", Herbicide="herbicide", "Herbicide Manual"="manual;herbicide", Both_Manual_and_Herbicide="manual;herbicide", None="none")[r$weed_control_method],
+		weeding_times = as.integer(r$manual_weeding_times),
+		herbicide_times = as.integer(r$herbicide_times_applied),
+		herbicide_timing = as.character(r$herbicide_timing_das),
+		herbicide_cost = r$herbicide_total_cost / ha,
+		herbicide_product = tolower(r$herbicide_name),
+		insecticide_used = tolower(r$insecticide_applied) == "yes",
+		insecticide_product = tolower(r$insecticide_name),
+		insecticide_cost = r$insecticide_cost / ha,
+		fungicide_used = tolower(r$fungicide_applied) == "yes",
+		fungicide_product = c(Thionate="thiophanate-methyl", "Dont know"="unknown", "Don't know"="unknown", "Ttt"="unknown")[r$fungicide_name],
+		fungicide_cost = r$cost_of_fungicide / ha,
+		percentage_sold = r$avg_perc_crop_sold,
+		# from NPR/quintal to NPR/kg
+		crop_price = ifelse(r$current_crop_market_price < 1000, NA, r$current_crop_market_price / 100),
+		currency = "NPR",
 		yield_part = "grain",
 		yield_isfresh = TRUE,
-		geo_from_source = TRUE,
-		currency = "NPR"
+		crop_cut = FALSE
 	)
+	d$variety <- ifelse(d$variety == "" | r$variety_name %in% c("Other", "Others_np"), r$variety_name_other, d$variety)
+	d$seed_rate[d$seed_rate > 500] <- NA
+	d$previous_crop <- gsub("^other(?=[a-z])", "", d$previous_crop, perl=TRUE)
+	d$previous_crop <- carobiner::replace_values(d$previous_crop,
+		c("fallow", "grass", "jai grass", "groundnut + urad", "indianmustard", "masuro", "mungbean", "pigeonpea", "vegetables", "potato", "other"),
+		c("none", "unknown", "unknown", "groundnut;black gram", "mustard", "lentil", "mung bean", "pigeon pea", "vegetable", "potato", "unknown"), must_have=FALSE)
+
+	# the second farmer with the same code in the same year
+	i <- which(duplicated(d[, c("hhid", "survey_year")]) & r$UID != 1025103)
+	d$hhid[i] <- paste0(d$hhid[i], "_2")
+	d$trial_id <- paste0(d$hhid, "_", d$survey_year)
+	i <- duplicated(d$trial_id)
+	d$trial_id[i] <- paste0(d$trial_id[i], "_2")
+
+	# yield
+	kg <- ifelse(r$Year < 2020, 100, 1)
+	d$yield <- r$total_production_self_reported * kg / ha
+	farm <- r$total_production_farm / (r$total_crop_cult_area / per_ha)
+	i <- which(d$yield > 0 & d$yield < 100 & r$Year >= 2020 & r$total_production_self_reported < 100)
+	d$yield[i] <- d$yield[i] * 100
+	i <- which(d$yield > 10000)
+	d$yield[i] <- ifelse(farm[i] > 10000, NA, farm[i])
 
 	# Parse mixed planting_date and harvest_date formats
 	parse_mixed_date <- function(x) {
@@ -167,128 +182,129 @@ notes <- "
 	d$harvest_date <- parse_mixed_date(d$harvest_date)
 	d$harvest_date[d$harvest_date == "2032-03-27"] <- "2021-03-27"
 	dur <- as.numeric(as.Date(d$harvest_date) - as.Date(d$planting_date))
-	d$harvest_date[!is.na(dur) & (dur <= 10 | dur >= 366)] <- NA
+	d$harvest_date[which(dur <= 60 | dur >= 250)] <- NA
 
-	# Standardize herbicide_product
-	d$herbicide_product <- ifelse(grepl("gold|nomimee|hold|gokd|nomine|nominogol", d$herbicide_product), "bispyribac-sodium", d$herbicide_product)
-	d$herbicide_product <- ifelse(grepl("2,4 d|24D|24 D|2,4-D|2,4d|2,4 -D|2 4 D|2-4D|2 4  D|2-4-D|2, 4 D|2.4D|2,4,D|2 4D", d$herbicide_product), "2,4-D", d$herbicide_product)
-	unknowns_h <- c(
-		"adora", "^1$", "algo", "all mix", "allmix", "angkush", "ankush", "aspirit", "atlantas", "bayer", "bidmar", "blast", "bomb", "caler", "chief", "chips",
-		"chit", "cholora", "clear", "cobra", "collin", "crimjin", "cross", "crush", "don't know", "donot know name", "dont know", "dont know name",
-		"dont know soil treatment", "dontknowname", "farmer have forgotten", "farmer have forgotten the name", "fighter", "forget", "forgetten",
-		"forgot the name", "forgotten", "goldcyps, rugo", "heera", "ifinity", "image", "indian", "isoguard classic", "kaal", "kaiser mix surfactants", "kamaal", "kesar", "keshar", "keshari", "kingfasher", "kirathin",
-		"klever", "kross", "liqiid", "liquid", "liquid type", "macho", "marker", "milkwhat", "nit known", "no name", "not knoen", "not known",
-		"not specific", "not specific name", "powder", "powder\\(forgotten\\)", "prodetion", "rim jhim", "rimjhim", "rinser", "scrit", "snatch-58",
-		"snatch 58", "spider", "spirit", "sprad", "superphosphate", "suprem", "surya", "surya gold", "suryabisham", "t 40", "takashi", "takila",
-		"target", "tata", "thiaimine", "tiger", "tonic", "^u$", "^unkown$", "unkown from india", "unkown indian"
-	)
-	P <- tolower(carobiner::fix_name(trimws(d$herbicide_product)))
-	P <- gsub("24d|24 d|2 4 d|2 4d|2,4- d|25d|245|w4d|2,4-D, other", "2,4-D", P)
-	P <- gsub("altrazine", "atrazine", P)
-	P <- gsub("glyphot|glyphosate \\(pre\\)|total killer|total", "glyphosate", P)
-	P <- gsub("pendimethaline|pendimathaline|pendimetalin|pednymethylin|pendimethalin 30%ec", "pendimethalin", P)
-	P <- gsub("tilachlor 50% ec", "pretilachlor", P)
-	P <- gsub("refix\\( pretilachlor\\)|pretilachlor \\(refix\\)|pretilachlor \\( refix\\)|pretilachlor 50%ec", "pretilachlor", P)
-	P <- gsub("sulphosulfuran|sulpho-sulfuran|sulpho-sulphuran|sulfo-sulfuron|sulphosulpharan|sulphosulphurin|sulphushulphurin|sulphosulphurampn|sulphoshulphuran|sulphoshulphurun|sulphoshulphrin 24d|sulphosulpharane|sulpho sulfate|sulpho sulfuran|sulpho sulpharan|sulfofuran|sukphosukpharan|sulphosulfant|sulfosulfuran|sulfosulfourine|sulfosulphuran|sulphosulphuran|sulfoxofuran|sulfoxofudan|tata fateh \\(sulfosulphoron\\)|tattafate and leader", "sulfosulfuron", P)
-	P <- gsub("metsulpharan|metsulpharane|metasulphuran", "metsulfuron", P)
-	P <- gsub("isoproturan", "isoproturon", P)
-	P <- gsub("nominee gold|nominee|nominigold|nimoni gold|knonimy gold", "bispyribac-sodium", P)
-	P <- gsub("^2$|^24 d$|^25d$|^2 4 d$|^2,4-d$|^w4d$", "2,4-D", P)
-	P <- gsub("sulfoxpfuran \\+ 24,d|sulphoshulphrin 2,4-D|sulfosulfuron, 2,4-D|2,4-D, sulfosulfuron", "sulfosulfuron;2,4-D", P)
-	P <- gsub("sulfosulfuron \\(leader\\)|sulfosulfuron \\(lehar\\)|sulfosulfuron \\(brentis\\)|^leader$|^lehar$|^brentis$", "sulfosulfuron", P)
-	P <- gsub(paste(unknowns_h, collapse = "|"), "unknown", P)
-	P <- gsub("bispyribac-sodium \\+ unknown|bispyribac-sodium unknown", "bispyribac-sodium", P)
-	P[P %in% c("2,4-D, other", "2,4 d", "2,4-d")] <- "2,4-D"
-	# Exclude insecticide mis-entered in herbicide column
-	P[P == "carbofuran"] <- NA
-	d$herbicide_product <- trimws(P)
+	# Fertilizer; kg on the largest plot
+	k <- r[, c("total_urea_applied", "total_dap_applied", "total_mop_applied", "total_ssp_applied", "total_tsp_applied", "total_znso4_applied",
+		"total_gypsum_applied", "total_boron_applied", "total_npk_appled", "total_npks_applied")]
+	colnames(k) <- c("urea", "DAP", "KCl", "SSP", "TSP", "ZnSO4", "gypsum", "Borax", "NPK", "NPKS")
+	k[is.na(k)] <- 0
+	d$fertilizer_type <- apply(k, 1, \(i) paste(colnames(k)[i > 0], collapse=";"))
+	d$fertilizer_type[d$fertilizer_type == ""] <- "none"
+	d$fertilizer_amount <- rowSums(k) / ha
+	d$N_fertilizer <- (k$urea * 0.46 + k$DAP * 0.18) / ha
+	d$P_fertilizer <- (k$DAP * 0.201 + k$SSP * 0.07 + k$TSP * 0.201) / ha
+	d$K_fertilizer <- k$KCl * 0.498 / ha
+	d$S_fertilizer <- (k$SSP * 0.12 + k$ZnSO4 * 0.11 + k$gypsum * 0.18) / ha
+	d$Zn_fertilizer <- k$ZnSO4 * 0.21 / ha
+	d$B_fertilizer <- k$Borax * 0.11 / ha
+	d$gypsum <- k$gypsum / ha
+	d[(k$NPK + k$NPKS) > 0, c("N_fertilizer", "P_fertilizer", "K_fertilizer")] <- NA
+	d$S_fertilizer[k$NPKS > 0] <- NA
+	urea <- r[, c("amt_urea_basal", "td1_amt_urea", "td2_amt_urea", "td3_amt_urea")] > 0
+	urea[, 1] <- urea[, 1] | (k$DAP > 0)
+	d$N_splits <- as.integer(rowSums(urea, na.rm=TRUE))
 
-	# Standardize insecticide_product and fungicide_product
-	unknowns_i <- c(
-		"anti aphid insecticide", "astra", "astra 4", "^bullet$", "bullet 440", "current", "don't know", "dont know", "dont know name",
-		"farsha", "fauji", "^forgot$", "forgotten", "katar", "ketop", "kitok", "lara 909", "magic", "nomanigold", "not known",
-		"not known \\(got in grant\\)", "rhino", "selcon", "silkon", "superkiller", "^tiger$", "tiger 505"
-	)
-	P <- tolower(carobiner::fix_name(trimws(d$insecticide_product)))
-	P <- gsub("amida chlorobide|amidachlorophide|amidachoropride|imida", "imidacloprid", P)
-	P <- gsub("^chloropyriphos$", "chlorpyrifos", P)
-	P <- gsub("chloropyriphos cypermethrin", "chlorpyrifos;cypermethrin", P)
-	P <- gsub("^cyper$|cypermetgrin|cypermethrine", "cypermethrin", P)
-	P <- gsub("thimade|thymade|thymate|thymax", "phorate", P)
-	P <- gsub("roger|roget|rogor", "dimethoate", P)
-	P <- gsub("feradon|furadan \\(carbofuran\\)", "carbofuran", P)
-	P <- gsub(paste(unknowns_i, collapse = "|"), "unknown", P)
-	P <- gsub("imidaclopridcloprid|metasystox", "unknown", P)
-	P <- gsub("metacil", "lambda-cyhalothrin", P)
-	P <- gsub("monocil", "monocrotophos", P)
-	P[P == "thiram"] <- NA # fungicide
-	d$insecticide_product <- trimws(P)
-	d$fungicide_product <- gsub("Dont know|Don't know|Ttt", "unknown", d$fungicide_product)
-	d$fungicide_product <- gsub("Thionate", "thiophanate-methyl", d$fungicide_product)
+	# organic matter, kg on the largest plot
+	om <- r[, c("fym_applied_qty", "qty_compost", "qty_om", "qty_cowdung", "vermi_amount")]
+	om[is.na(om)] <- 0
+	colnames(om) <- c("farmyard manure", "compost", "farmyard manure", "cattle dung", "vermicompost")
+	d$OM_amount <- rowSums(om) / ha
+	d$OM_used <- d$OM_amount > 0
+	d$OM_type <- apply(om, 1, \(i) paste(unique(colnames(om)[i > 0]), collapse=";"))
+	i <- grepl("Poultry|Broiler", r$type_om)
+	d$OM_type[i] <- ifelse(grepl("Cattle|Pig", r$type_om[i]), "farmyard manure;poultry manure", "poultry manure")
+	d$OM_type[!d$OM_used] <- "none"
 
-	# Standardize fertilizer_type, OM_type, planting_method, land_prep_method, previous_crop, soil_texture
-	d$fertilizer_type <- gsub("Urea", "urea", d$fertilizer_type)
-	d$fertilizer_type <- gsub("MOP", "KCl", d$fertilizer_type)
-	d$fertilizer_type <- gsub("Gypsum", "gypsum", d$fertilizer_type)
-	d$fertilizer_type <- gsub("Boron", "Borax", d$fertilizer_type)
+	src <- tolower(paste(r$source_of_irrigation, r$source_irrigation_others))
+	src <- cbind(ifelse(grepl("canal", src), "canal", ""), ifelse(grepl("river|stream", src), "river", ""), ifelse(grepl("pond", src), "pond", ""),
+		ifelse(grepl("tube|well|bor|pump", src), "groundwater", ""), ifelse(grepl("rain", src), "harvested rainwater", ""))
+	d$irrigation_source <- apply(src, 1, \(i) paste(i[i != ""], collapse=";"))
+	d$irrigation_source[d$irrigation_source == ""] <- "unknown"
+	d$irrigation_source[!d$irrigated] <- "none"
+	d$well_type <- ifelse(grepl("tube", tolower(r$source_of_irrigation)), "tube well", NA)
 
-	d$OM_type <- carobiner::replace_values(
-		d$OM_type,
-		c("Farm_Yard_Manure", "Farm_Yard_Manure Manure", "Manure Farm_Yard_Manure", "Manure",
-		  "Cowdung Manure", "Cowdung", "Manure Cowdung", "Vermicompost", "Green_manure",
-		  "Cowdung Farm_Yard_Manure", "Compost"),
-		c("farmyard manure", "farmyard manure", "farmyard manure", "farmyard manure",
-		  "animal dung", "animal dung", "animal dung", "vermicompost", "green manure",
-		  "farmyard manure", "compost"),
-		must_have = FALSE
-	)
+	# tillage
+	till <- r$tillage_method
+	implement <- cbind(ifelse(grepl("Disc", till), "disc harrow", ""), ifelse(grepl("Tyne", till), "cultivator", ""), ifelse(grepl("rotavator", till), "rotovator", ""),
+		ifelse(grepl("Bullock", till), "animal", ""))
+	d$land_prep_implement <- apply(implement, 1, \(i) paste(i[i != ""], collapse=";"))
+	d$land_prep_implement[d$land_prep_implement == ""] <- NA
+	method <- cbind(ifelse(grepl("Disc|Tyne", till), "harrowing", ""), ifelse(grepl("rotavator", till), "rotovating", ""), ifelse(grepl("plough", till), "ploughing", ""),
+		ifelse(grepl("Strip", till), "strip tillage", ""))
+	d$land_prep_method <- apply(method, 1, \(i) paste(i[i != ""], collapse=";"))
+	d$land_prep_method[d$land_prep_method == ""] <- NA
+	i <- grepl("Zero|Surface", r$ce_method) | (till %in% "No_tillage")
+	d$land_prep_method[i & is.na(d$land_prep_method)] <- "none"
+	d$land_prep_method[r$ce_method == "Minimum Tillage"] <- "minimum tillage"
 
-	d$planting_method <- carobiner::replace_values(
-		d$planting_method,
-		c("Broadcasting", "SurfaceSeeding", "Zero tillage", "Minimum Tillage", "ZeroTillage", "Line sowing after tillage", "LineSowingAfterTillage"),
-		c("broadcasting", "direct seeding", "none", "none", "none", "line sowing", "line sowing"),
-		must_have = FALSE
-	)
-	d$land_prep_method <- ifelse(grepl("rotavator", d$land_prep_method), "rotovating",
-	                      ifelse(grepl("plough", d$land_prep_method), "ploughing", d$land_prep_method))
-	d$land_prep_method <- carobiner::replace_values(
-		d$land_prep_method,
-		c("No_tillage", "Tyne_cultivator", "Disc_harrow", "Disc_harrow Tyne_cultivator", "Tyne_cultivator Disc_harrow"),
-		c("none", "harrowing", "harrowing", "harrowing", "harrowing"),
-		must_have = FALSE
-	)
-	d$previous_crop <- carobiner::replace_values(
-		trimws(d$previous_crop),
-		c("fallow", "grass", "jai grass", "groundnut + urad", "indianmustard", "masuro", "mungbean", "pigeonpea", "vegetables"),
-		c("none", "unknown", "unknown", "groundnut", "mustard", "lentil", "mung bean", "pigeon pea", "vegetable"),
-		must_have = FALSE
-	)
-	d$soil_texture <- carobiner::replace_values(
-		d$soil_texture,
-		c("Medium/ Loamy", "Light/ Sandy", "Heavy/ Clayey", "Heavy", "Light", "Medium"),
-		c("medium", "sand", "clay", "clay", "sand", "medium"),
-		must_have = FALSE
-	)
+	# Herbicides. There can be more than one product
+	h <- d$herbicide_product
+	known <- c("2,4-D"="2[ ,.4-]*4[ ,-]*d|^24|^2$|^2,?45|^25d|w4d|cutter|weedmar", sulfosulfuron="s[uo][lk][a-z]*[ -]*s[uo][lk]?[pf]|sulpho|sulfox|sukpho|leader|lehar|brentis|fateh|fate ", 
+		"bispyribac-sodium"="n[aeiou][a-z]*[ ]?gold|nominee|knonimy|adora", "metsulfuron"="metsul|metasul", pendimethalin="pend[iy]?m|pednym", atrazine="at?l?trazin", 
+		glyphosate="glyph|total", butachlor="butachlor", pretilachlor="tilachlor", isoproturon="isoprot", "chlorimuron-ethyl;metsulfuron"="almix|all ?mix")
+	m <- sapply(names(known), \(i) ifelse(grepl(known[i], h), i, ""))
+	d$herbicide_product <- apply(m, 1, \(i) paste(i[i != ""], collapse=";"))
+	d$herbicide_product[d$herbicide_product == ""] <- "unknown"
+	d$herbicide_product[h %in% "carbofuran"] <- "unknown"
+	d$herbicide_used <- !is.na(h) | (d$herbicide_times > 0) | grepl("herbicide", d$weeding_method)
+	d$herbicide_used[is.na(d$herbicide_used) & r$weed_control %in% "No"] <- FALSE
+	d$herbicide_product[is.na(h)] <- NA
+	d$herbicide_product[d$herbicide_used %in% FALSE] <- "none"
+	d$weeding_done <- d$herbicide_used | (d$weeding_times > 0)
+	i <- is.na(d$weeding_method)
+	d$weeding_method[i] <- paste0(ifelse(d$weeding_times[i] %in% 1:3, "manual;", ""), ifelse(d$herbicide_used[i] %in% TRUE, "herbicide", ""))
+	d$weeding_method <- gsub(";$", "", d$weeding_method)
+	d$weeding_method[d$weeding_method == ""] <- "none"
 
-	# Replace erroneous municipality coordinates with centroids
-	geo <- data.frame(
-		adm3 = c("Adarsha Kotwal", "Gulariya", "Gauriganga", "Ghodaghodi", "Kailari", "Lamkichuha", "Khajura", "Subarna", "Suwarna", "Barbardiya", "Rajapur", "Geruwa", "Bhimdutta", "Bhimdatta", "Belauri", "Shuklaphanta", "Lamahi", "Gadhawa", "Baijanath-5", "Duduwa-6", "Pheta", "Punarbas", "Krishnapur", "Adarshkotwal", "Duduwa", "Janaki", "Joshipur", "Badhaiyatal", "Bardghat", "Bhajani", "Gaidhawa", "Hanumannagar Kankalini", "Kapilvastu", "Kotahimai", "Madhuwan", "Madhuwangeruwa", "Mayadevi", "Pratappur", "Ramgram", "Rohini", "Sarawal", "Shuddhodhan", "Yasodhara"),
-		long = c(85.155, 81.3324, 80.765, 80.962, 80.786, 81.1498, 81.533, 84.712, 85.043, 81.352, 81.130, 81.246, 80.161, 80.178, 80.358, 80.378, 82.570, 82.533, 81.611, 81.643, 84.947, 80.473, 80.464, 85.1477, 81.707, 81.090, 81.0123, 81.491, 83.7954, 80.980, 83.2761, 86.880, 83.0459, 83.352, 83.301, 83.301, 83.4093, 81.079, 83.664, 83.526, 83.7290, 83.373, 83.489),
-		lat = c(26.939, 28.2279, 28.7451, 28.634, 28.606, 28.643, 28.125, 27.235, 26.926, 28.376, 28.421, 28.524, 28.984, 28.984, 28.692, 28.937, 27.881, 27.761, 28.207, 28.008, 27.0052, 28.656, 28.912, 26.963, 28.046, 28.587, 28.572, 28.192, 27.541, 28.497, 27.587, 26.5139, 27.548, 27.441, 27.479, 27.482, 27.6873, 28.608, 27.534, 27.507, 27.502, 27.615, 27.5101)
+	h <- d$insecticide_product
+	known <- c(imidacloprid="imida|amida", chlorpyrifos="chlorop", cypermethrin="cyper", phorate="^th[iy]m|phorate", dimethoate="^rog", carbofuran="feradon|furadan",
+		malathion="malathion", monocrotophos="monocil", "oxydemeton-methyl"="metasystox")
+	m <- sapply(names(known), \(i) ifelse(grepl(known[i], h), i, ""))
+	d$insecticide_product <- apply(m, 1, \(i) paste(i[i != ""], collapse=";"))
+	d$insecticide_product[d$insecticide_product == ""] <- "unknown"
+	d$insecticide_product[is.na(h)] <- NA
+	d$insecticide_product[d$insecticide_used %in% FALSE] <- "none"
+	d$fungicide_product[d$fungicide_used %in% FALSE] <- "none"
+
+	# Coordinates. Missing if zero. Remove if more than about 60 km from the median of the district
+	d$latitude[d$latitude < 26 | d$latitude > 31] <- NA
+	d$longitude[is.na(d$latitude)] <- NA
+	far <- function(x, g, km) abs(x - ave(x, g, FUN=\(i) median(i, na.rm=TRUE))) * km
+	i <- which(sqrt(far(d$latitude, d$adm2, 111)^2 + far(d$longitude, d$adm2, 98)^2) > 60)
+	d$latitude[i] <- NA
+	d$longitude[i] <- NA
+	d$geo_from_source <- !is.na(d$latitude)
+	# two decimals
+	d$geo_uncertainty <- ifelse(d$geo_from_source, 800, 10000)
+	d$geo_source <- ifelse(d$geo_from_source, NA, "median of the fields in the municipality")
+	adm3 <- paste(d$adm2, d$adm3)
+	i <- is.na(d$latitude)
+	d$latitude[i] <- ave(d$latitude, adm3, FUN=\(i) median(i, na.rm=TRUE))[i]
+	d$longitude[i] <- ave(d$longitude, adm3, FUN=\(i) median(i, na.rm=TRUE))[i]
+	i <- is.na(d$latitude)
+	d$latitude[i] <- ave(d$latitude, d$adm2, FUN=\(i) median(i, na.rm=TRUE))[i]
+	d$longitude[i] <- ave(d$longitude, d$adm2, FUN=\(i) median(i, na.rm=TRUE))[i]
+	d$geo_source[i] <- "median of the fields in the district"
+	d$geo_uncertainty[i] <- 30000
+	d$latitude <- round(d$latitude, 3)
+	d$longitude <- round(d$longitude, 3)
+
+	# crop cuts; weight in kg and area in m2
+	dlong <- data.frame(
+		record_id = d$record_id,
+		rep = rep(1:2, each=nrow(r)),
+		plot_area = c(r$area_quad_1, r$area_quad_2),
+		yield = c(r$grain_weight_quad_1, r$grain_weight_quad_2),
+		yield_moisture = c(r$moist_quad_1, r$moist_quad_2),
+		fwy_total = c(r$tagb_quad_1, r$tagb_quad_2),
+		crop_cut = TRUE
 	)
-	d <- merge(d, geo, by = "adm3", all.x = TRUE)
-	rep_geo <- !is.na(d$long)
-	d$longitude[rep_geo] <- d$long[rep_geo]
-	d$latitude[rep_geo] <- d$lat[rep_geo]
-	d$geo_from_source[rep_geo] <- FALSE
-	# Fill NA adm3 coordinates (including 0,0 sentinel)
-	na_adm <- is.na(d$adm3) & (is.na(d$longitude) | d$longitude == 0 | is.na(d$latitude) | d$latitude == 0)
-	d$longitude[na_adm] <- 81.392
-	d$latitude[na_adm] <- 28.413
-	d$geo_from_source[na_adm] <- FALSE
-	d$long <- d$lat <- NULL
+	dlong$yield[which(dlong$yield == 742 | dlong$plot_area > 100)] <- NA
+	dlong$yield <- dlong$yield * 10000 / dlong$plot_area
+	dlong$fwy_total <- dlong$fwy_total * 10000 / dlong$plot_area
+	dlong$fwy_total[which(dlong$fwy_total > 60000)] <- NA
+	dlong <- dlong[!is.na(dlong$yield), ]
 
-	d$trial_id <- paste(d$hhid, seq_len(nrow(d)), sep = "-")
-
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

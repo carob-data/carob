@@ -1,24 +1,59 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## NEW VARIABLES
+# yield_green: harvested fresh (green), before maturity, kg/ha (checked: yield, yield_fresh; that is at maturity)
+# house_distance_min: walking distance from the house to the field in minutes (checked: house_distance has no unit)
+# erosion_control: does the field have permanent erosion control? (checked: management_practices)
+# slope_class: slope of the field in classes (checked: land_slope is in degrees)
+# soil_acidity: does the farmer think that the soil is acid? (checked: soil_constraint, soil_acidity_sat)
+# years_cultivated: number of years out of the last 10 that the field was cultivated (checked: years_fallow)
+# management_practices: soil and residue management practices used on the field (checked: land_prep_method, land_form)
+
+## NEW VALUES
+# season: meher, belg (main and short rainy season in Ethiopia)
+# crop: anchote (Coccinia abyssinica)
+
+## DUPLICATE
+# The three files with crop cuts of 2015 are not used here because they are in other datasets that have the exact coordinates:
+#   Bako: hdl:11529/10548214, CSA: hdl:11529/10548216, EIAR: hdl:11529/10548215
+
 carob_script <- function(path) {
 
 "
-Tamasa APS Ethiopia 2016 Agronomy Panel Survey
+Tamasa APS Ethiopia 2016
 
-Agronomy panel survey and replicated crop-cut data (maize and other crops) collected across Ethiopian maize-growing zones in 2015 (Bako, CSA, EIAR baseline surveys with soil analysis) and 2016 (Meher season plot survey) under the TAMASA project.
+Agronomy Panel Survey
 "
 
 issues <- "
-	Total inorganic fertilizer quantities in Bako/CSA/EIAR are reported without per-product splits when multiple fertilizers (e.g. DAP;urea, NPS;urea) are used; elemental NPK rates are computed only when a single known fertilizer (urea or DAP) is applied.
-	Some CSA inorganic fertilizer values (up to 54,167) and Meher plot yields (maize up to 40 t/ha) are extreme as reported; kept as reported.
+	Yields are from the amount that the farmer reported and the area of the field; they are not measured.
+	Maize field J1-6402 5 has 1500 kg from 0.0375 ha (40 t/ha); expected yield set to NA. Seven other maize yields are between
+	10.7 and 16 t/ha and are probably too high because of errors in the area of small fields; kept.
+	Some yields of other crops are also extreme (e.g. niger 24 t/ha, khat 32 t/ha, tomato 42 t/ha), mostly on small fields; kept.
+	If a field has no intercrops, but the crop area is below 100% (10 fields), it is not clear what is on the rest of the field.
+	The unit of the green harvest is given as kg \"dry equivalent\" and also as fresh kg; assumed to be fresh.
 "
 
 notes <- "
-	16 m2 quadrant stand counts (Bako, CSA) and cob counts (EIAR) are scaled to per-ha (* 10000 / 16 = 625); Bako 4m x 4m crop-cut plot area is recorded as 16 m2, and CSA/EIAR/Meher field areas in ha as field_size.
-	Soil EC values (29-47 uS/cm despite dS/m header) are converted to mS/cm (/ 1000); soil_N converted from % to mg/kg (* 10000).
-	Missing GPS coordinates in Meher 2016 are filled from geocoded kebele centroids or GADM 4.1 woreda centroids (geo_from_source = FALSE).
-	NOT PROCESSED: TAMASA_ET_APS_ALL_PLOTS_Belg_2016.xlsx and TAMASA_ET_APS_FOCAL_PLOT_2016.xlsx.
+	Only the 2016 data are used: all fields of 336 households in the Meher and Belg seasons, and details for the maize field
+	(plot 1) that was selected in each household. See DUPLICATE for the 2015 data that were in this script before.
+	One record per field and crop. The household is hhid and trial_id.
+	Yield is the dry harvest (kg) divided by the area of the field and the fraction of the crop. For intercrops it is per ha of the crop.
+	If the crop was not harvested yet at the time of the survey (November - December 2016) the amount is an estimate by the farmer.
+	That is expected_yield and not yield.
+	For vegetables, roots, fruits and khat the fresh harvest is the yield if there is no dry harvest.
+	For other crops with only a fresh harvest there is no yield, but there is yield_green (e.g. maize sold as green cobs).
+	Records without harvest (e.g. young coffee and khat) are kept because they have the crop, area and management.
+	Months are of the Ethiopian calendar; converted to dates, using the middle of the week (of 1 to 4) in the month.
+	NPS in Ethiopia has 19% N, 38% P2O5 and 7% S. Fertilizer is known for the selected fields only.
+	The files have no coordinates. The names of the kebeles were georeferenced. For four kebeles the coordinates that were used
+	before are 40 to 230 km outside of the study area (latitude 7.64 to 9.18 and longitude 36.91 to 37.36 in the metadata); these and
+	kebeles without coordinates have the centroid of the woreda.
+	Bako Tibe is in West Shewa (one field had East Wollega).
+	NOT PROCESSED: cost and quantity of inputs per household (not by field); costs of hired labour for each activity and the
+	labour by activity (labour is the sum); land disputes and ownership details; amounts of insecticide (liters of unknown product);
+	previous maize production; fertilizer types used from 2004 to 2008 (Ethiopian calendar).
 "
 
 	uri <- "hdl:11529/10548305"
@@ -31,6 +66,7 @@ notes <- "
 		project = "TAMASA",
 		carob_date = "2025-08-05",
 		carob_effort = NA,
+		carob_LLM = "Claude Opus 5.6",
 		design = NA,
 		data_type = "survey",
 		treatment_vars = "none",
@@ -39,280 +75,308 @@ notes <- "
 		carob_completion = 80
 	)
 
-	f1 <- ff[basename(ff) == "ET_BAko agronomy data_2015_02Jun17 (Blurred).xlsx"]
-	f2 <- ff[basename(ff) == "ET_Baseline_CSA_2015_02Jun17 (Blurred).xlsx"]
-	f3 <- ff[basename(ff) == "ET_Baseline_EIAR_2015 (Blurred).xlsx"]
-	f4 <- ff[basename(ff) == "TAMASA_ET_APS_ALL_PLOTS_Meher_2016.xlsx"]
+	f1 <- ff[basename(ff) == "TAMASA_ET_APS_ALL_PLOTS_Meher_2016.xlsx"]
+	f2 <- ff[basename(ff) == "TAMASA_ET_APS_ALL_PLOTS_Belg_2016.xlsx"]
+	f3 <- ff[basename(ff) == "TAMASA_ET_APS_FOCAL_PLOT_2016.xlsx"]
 
-	r1 <- carobiner::read.excel(f1, sheet = "Raw_Data", fix_names = TRUE, na = ".")
-	r2 <- carobiner::read.excel(f2, sheet = "Revised_data", fix_names = TRUE, na = ".")
-	r3 <- carobiner::read.excel(f3, sheet = "Revised_data", fix_names = TRUE, na = c(".", "n/a"))
-	r4 <- carobiner::read.excel(f4, sheet = "Prod&family labor_Meher_2016", col_types = "text")
-	r41 <- carobiner::read.excel(f4, sheet = "Characterstics_all_plots_2016")
+	# all fields
+	r1a <- carobiner::read.excel(f1, sheet="Characterstics_all_plots_2016")
+	# production and family labour by field, Meher and Belg
+	r1b <- carobiner::read.excel(f1, sheet="Prod&family labor_Meher_2016")
+	r1c <- carobiner::read.excel(f1, sheet="Hired services_Meher_2016")
+	r2a <- carobiner::read.excel(f2, sheet="Belg_production_2016 ")
+	r2b <- carobiner::read.excel(f2, sheet="Belg_family labor_2016")
+	r2c <- carobiner::read.excel(f2, sheet="Belg_hired_services_2016")
+	# the selected maize field: management, inputs, practices, planting, crop history
+	r3a <- carobiner::read.excel(f3, sheet="Focal_plot_merged_2016")
+	r3b <- carobiner::read.excel(f3, sheet="Input_focal_2016")
+	r3c <- carobiner::read.excel(f3, sheet="Other_mgt_focal_2016")
+	r3d <- carobiner::read.excel(f3, sheet="Planting_focal_2016")
+	r3e <- carobiner::read.excel(f3, sheet="Agronomic_history_2016")
 
-	# 1. Bako 2015 crop-cuts + soil
-	d1 <- data.frame(
-		hhid = paste0("Bako_", seq_len(nrow(r1))),
-		trial_id = "Bako",
-		plot_id = as.character(r1$plot.ID),
-		location = gsub("\r\n", "", trimws(as.character(r1$Name.of.the.Village))),
-		latitude = as.numeric(r1$Section_D._gps_latitude),
-		longitude = as.numeric(r1$Section_D._gps_longitude),
-		elevation = as.numeric(r1$Section_D._gps_altitude),
-		planting_date = as.character(as.Date(r1$Planting.Date)),
-		variety = gsub("\r\n| ", "", as.character(r1$Type.of.Variety)),
-		variety_type = tolower(trimws(as.character(r1$Seed.type.Local.vs.Improved))),
-		previous_crop = tolower(trimws(as.character(r1$Previous.precursor.crop))),
-		crop = "maize",
-		yield = as.numeric(r1$Average.yield.kg.ha.or.Q1.Q2.2),
-		yield_moisture = rowMeans(r1[, c("Moisture.content.99", "Moisture.content.111")], na.rm = TRUE),
-		farmer_gender = tolower(trimws(as.character(r1$Sex))),
-		land_prep_method = tolower(trimws(as.character(r1$Land.Preparation.Method))),
-		planting_method = gsub("Open_furrow_cover", "direct seeding", as.character(r1$Planting.Method)),
-		fertilizer_used = ifelse(grepl("Yes", r1$Section_D.inorg_fertilizer), TRUE, ifelse(grepl("No", r1$Section_D.inorg_fertilizer), FALSE, NA)),
-		fertilizer_type = as.character(r1$Type.of.Inorganic.Fertilizer),
-		fertilizer_amount = as.numeric(r1$Amount.of.Inorganic.Fertilizer.kg),
-		house_distance = as.numeric(r1$Farm.Distance.to.Home),
-		soil_type = as.character(r1$Soil.type),
-		soil_color = as.character(r1$Soil.colour),
-		intercrops = gsub("Haricot bean", "common bean", as.character(r1$Intercropping.with.legume)),
-		crop_rotation = as.character(r1$Crop.Rotation.with),
-		plant_density = as.numeric(r1$Average.Number.of.crop.stand.16m2) * 10000 / 16, # 16 m2 -> plants/ha
-		previous_crop_residue_perc = rowMeans(r1[, c("pct.crop.residue.cover.Q1", "pct.crop.residue.cover.Q2")], na.rm = TRUE),
-		disease_incidence = as.character(r1$Average.pct.Disease.Q1),
-		weed_cover = as.numeric(r1$Average.pct.weed.cover),
-		plot_area = as.numeric(r1$Harvested.Area.4m.4m), # m2 (16 m2)
-		crop_cut = TRUE,
-		soil_SOC = as.numeric(r1$Carbon.pct),
-		soil_pH = as.numeric(r1$pH),
-		soil_Al = as.numeric(r1$Al.mg.kg.1),
-		soil_Ca = as.numeric(r1$Ca.mg.kg.1),
-		soil_EC = as.numeric(r1$EC.S.dS.m) / 1000, # uS/cm -> mS/cm
-		soil_S = as.numeric(r1$S.mg.kg.1),
-		soil_Mn = as.numeric(r1$Mn.mg.kg.1),
-		soil_P = as.numeric(r1$P.mg.kg.1),
-		soil_Zn = as.numeric(r1$Zn.mg.kg.1),
-		soil_K = as.numeric(r1$K.mg.kg.1),
-		soil_Mg = as.numeric(r1$Mg.mg.kg.1),
-		soil_Na = as.numeric(r1$Na.mg.kg.1),
-		soil_Fe = as.numeric(r1$Fe.mg.kg.1),
-		soil_B = as.numeric(r1$Boron.mg.kg.1),
-		soil_N = as.numeric(r1$Nitrogen.pct) * 10000
-	)
-	d1$yield_moisture[is.nan(d1$yield_moisture)] <- NA
-	d1$previous_crop_residue_perc[is.nan(d1$previous_crop_residue_perc)] <- NA
-
-	# 2. CSA 2015 baseline crop-cuts + soil
-	d2 <- data.frame(
-		hhid = paste0("CSA_", seq_len(nrow(r2))),
-		trial_id = "CSA",
-		farmer_gender = tolower(trimws(as.character(r2$Gender))),
-		latitude = as.numeric(r2$latitude),
-		longitude = as.numeric(r2$longitude),
-		elevation = as.numeric(r2$altitude),
-		variety_type = tolower(trimws(as.character(r2$Type.of.variety))),
-		variety = gsub("\r\n| ", "", as.character(r2$Name.of.variety)),
-		crop = "maize",
-		field_size = as.numeric(r2$Field.area.ha),
-		OM_used = ifelse(grepl("Yes", r2$Fertilizer.type.organic), TRUE, ifelse(grepl("No", r2$Fertilizer.type.organic), FALSE, NA)),
-		fertilizer_used = ifelse(grepl("Yes", r2$Fertilizer.type.inorganic), TRUE, ifelse(grepl("No", r2$Fertilizer.type.inorganic), FALSE, NA)),
-		fertilizer_amount = as.numeric(r2$amount.of.Inorganic.fertilizer),
-		OM_amount = as.numeric(r2$amount.of.organic.fertilizer),
-		plant_density = as.numeric(r2$Number.of.crop.stands.16m2) * 10000 / 16, # 16 m2 -> plants/ha
-		yield = as.numeric(r2$Moisture.adjusted.grain.yield.kg.ha),
-		planting_date = "2015",
-		crop_cut = TRUE,
-		soil_SOC = as.numeric(r2$Carbon.pct),
-		soil_pH = as.numeric(r2$pH),
-		soil_Al = as.numeric(r2$Al.mg.kg),
-		soil_Ca = as.numeric(r2$Ca.mg.kg),
-		soil_EC = as.numeric(r2$EC.S.dS.m) / 1000,
-		soil_S = as.numeric(r2$S.mg.kg),
-		soil_Mn = as.numeric(r2$Mn.mg.kg),
-		soil_P = as.numeric(r2$P.mg.kg),
-		soil_Zn = as.numeric(r2$Zn.mg.kg),
-		soil_Mg = as.numeric(r2$Mg.mg.kg),
-		soil_K = as.numeric(r2$K.mg.kg),
-		soil_Na = as.numeric(r2$Na.mg.kg),
-		soil_Fe = as.numeric(r2$Fe.mg.kg),
-		soil_B = as.numeric(r2$Boron.mg.kg),
-		soil_N = as.numeric(r2$Nitrogen.pct) * 10000
-	)
-
-	# 3. EIAR 2015 baseline crop-cuts + soil
-	d3 <- data.frame(
-		hhid = paste0("EIAR_", seq_len(nrow(r3))),
-		trial_id = "EIAR",
-		farmer_gender = tolower(trimws(as.character(r3$Gender))),
-		latitude = as.numeric(r3$Latitude),
-		longitude = as.numeric(r3$Longitude),
-		elevation = as.numeric(r3$Altitude),
-		variety_type = tolower(trimws(as.character(r3$Type.of.variety))),
-		variety = gsub("\r\n| ", "", as.character(r3$Name.of.variety)),
-		crop = "maize",
-		field_size = as.numeric(r3$Field_area.ha),
-		OM_used = ifelse(grepl("Yes", r3$Fertilizer.type.organic), TRUE, ifelse(grepl("No", r3$Fertilizer.type.organic), FALSE, NA)),
-		fertilizer_used = ifelse(grepl("Yes", r3$Fertilizer.type.inorganic), TRUE, ifelse(grepl("No", r3$Fertilizer.type.inorganic), FALSE, NA)),
-		fertilizer_amount = as.numeric(r3$amount.of.Inorganic.fertilizer),
-		OM_amount = as.numeric(r3$Org_fert_qty),
-		yield = rowMeans(r3[, c("Quadrant.1.Grain.yield.kg.ha", "Quadrant.2.Grain.yield.kg.ha", "Quadrant.3.Grain.yield.kg.ha")], na.rm = TRUE),
-		cob_density = rowMeans(r3[, c("Quadrats.1.num_cobs.16m2", "Quadrats.2.num_cobs.16m2")], na.rm = TRUE) * 10000 / 16, # 16 m2 -> cobs/ha
-		planting_date = "2015",
-		crop_cut = TRUE,
-		soil_SOC = as.numeric(r3$Carbon.pct),
-		soil_pH = as.numeric(r3$pH),
-		soil_Al = as.numeric(r3$Al.mg.kg),
-		soil_Ca = as.numeric(r3$Ca.mg.kg),
-		soil_EC = as.numeric(r3$EC.S.dS.m) / 1000,
-		soil_S = as.numeric(r3$S.mg.kg),
-		soil_Mn = as.numeric(r3$Mn.mg.kg),
-		soil_P = as.numeric(r3$P.mg.kg),
-		soil_Zn = as.numeric(r3$Zn.mg.kg),
-		soil_K = as.numeric(r3$K.mg.kg),
-		soil_Mg = as.numeric(r3$Mg.mg.kg),
-		soil_Na = as.numeric(r3$Na.mg.kg),
-		soil_Fe = as.numeric(r3$Fe.mg.kg),
-		soil_B = as.numeric(r3$Boron.mg.kg),
-		soil_N = as.numeric(r3$Nitrogen.pct) * 10000
-	)
-	d3$yield[is.nan(d3$yield)] <- NA
-	d3$cob_density[is.nan(d3$cob_density)] <- NA
-
-	d <- carobiner::bindr(d1, d2, d3)
-	d$crop_rotation <- ifelse(!is.na(d$crop_rotation), paste("maize", d$crop_rotation, sep = ";"), d$crop_rotation)
-	d$crop_rotation <- tolower(gsub(", ", ";", d$crop_rotation))
-	d$crop_rotation <- gsub("other", "unknown", d$crop_rotation)
-	d$crop_rotation <- gsub("vegetables", "vegetable", d$crop_rotation)
-	d$crop_rotation <- gsub("beans", "common bean", d$crop_rotation)
-
-	# 4. TAMASA Meher 2016 all-plots survey
-	c7a_raw <- trimws(as.character(r4$c7a))
-	c7a_raw[c7a_raw %in% c("", "NA", ".", "missing", "Missing")] <- NA
-	d4 <- data.frame(
-		hhid = as.character(r4$hhid),
-		trial_id = as.character(r4$hhid),
-		adm1 = as.character(r4$region),
-		adm2 = as.character(r4$zone),
-		adm3 = as.character(r4$woreda),
-		location = as.character(r4$kebele),
-		plot_id = as.character(r4$plotid),
-		irrigated = ifelse(grepl("no", tolower(r4$c1)), FALSE, ifelse(grepl("yes", tolower(r4$c1)), TRUE, NA)),
-		crop = ifelse(grepl("Other", r4$c3a) & !is.na(r4$c3a_other), r4$c3a_other, r4$c3a),
-		harv_kg = as.numeric(c7a_raw),
-		previous_crop = as.character(r4$c9),
-		planting_date = "2016",
-		crop_cut = FALSE
-	)
-	d41 <- data.frame(
-		hhid = as.character(r41$hhid),
-		adm1 = as.character(r41$region),
-		adm2 = as.character(r41$zone),
-		adm3 = as.character(r41$woreda),
-		location = as.character(r41$kebele),
-		plot_id = as.character(r41$plotid),
-		field_size = as.numeric(r41$p1),
-		house_distance = as.numeric(r41$p2)
-	)
-	d4 <- merge(d4, d41, by = c("hhid", "adm1", "adm2", "adm3", "location", "plot_id"), all.x = TRUE)
-	d4$yield <- ifelse(!is.na(d4$field_size) & d4$field_size > 0, d4$harv_kg / d4$field_size, NA_real_)
-	d4$harv_kg <- NULL
-
-	d <- carobiner::bindr(d, d4)
-	d <- d[!is.na(d$yield) & d$yield > 0, ]
-
-	# Standardize crop and previous_crop
-	fix_et_crop <- function(x) {
-		p <- carobiner::fix_name(x, "lower")
-		p <- gsub("field peas /ater", "pea", p)
-		p <- gsub("nigerseed / nug", "niger", p)
-		p <- gsub("chat \\(khat/miraa\\)", "khat", p)
-		p <- gsub("sweet potato", "sweetpotato", p)
-		p <- gsub("haricot bean", "common bean", p)
-		p <- gsub("sugar cane", "sugarcane", p)
-		p <- gsub("faba beans", "faba bean", p)
-		p <- gsub("durum wheat|bread wheat", "wheat", p)
-		p <- gsub("other root/veg|vegetables", "vegetable", p)
-		p <- gsub("tarrow|taro\\(godere\\)|tarro|taro/godere", "taro", p)
-		p <- gsub("desi chickpea", "chickpea", p)
-		p <- gsub("enset\\+|enser", "enset", p)
-		p <- gsub("soya bean", "soybean", p)
-		p <- gsub("linseed", "flax", p)
-		p <- gsub("mixed teff|white teff|red teff", "teff", p)
-		p <- gsub("other legume", "legume", p)
-		p <- gsub("other cereal", "cereal", p)
-		p <- gsub("^beans$", "common bean", p)
-		p[p %in% c("other perennial crop", "missing", "")] <- NA
-		p
+	# from the Ethiopian calendar (month and week in the 2015/16 season) to the date in the middle of the week
+	et_date <- function(month, week) {
+		start <- c(Hidar="2015-11-11", Tahasas="2015-12-11", Tir="2016-01-10", Yekatit="2016-02-09", Megabit="2016-03-10",
+			Miyazia="2016-04-09", Ginbot="2016-05-09", Sane="2016-06-08", Hamle="2016-07-08", Nahase="2016-08-07",
+			Nehase="2016-08-07", Meskerem="2016-09-11")
+		week[week > 4] <- NA
+		x <- as.Date(start[month])
+		out <- as.character(x + 7 * week - 4)
+		ifelse(is.na(week), substr(as.character(x), 1, 7), out)
 	}
-	d$crop <- fix_et_crop(d$crop)
-	d$previous_crop <- fix_et_crop(d$previous_crop)
-	d$previous_crop[grepl("other|otherfodder", d$previous_crop)] <- "unknown"
 
-	# Standardize fertilizer_type (compute NPK only for single known fertilizers)
-	ft <- carobiner::fix_name(d$fertilizer_type)
-	ft <- gsub(",|, | ,| & |&|-| and ", ";", ft)
-	ft <- gsub("Urea|UREA|URE", "urea", ft)
-	ft <- gsub("NSP", "NPS", ft)
-	ft <- gsub("SPS", "SSP", ft)
-	ft <- gsub("\\s*\\.\\s*", "", ft)
-	ft <- gsub("\\s*;\\s*|;+", ";", ft)
-	ft <- gsub("^;|;$", "", trimws(ft))
-	ft[ft == ""] <- NA
-	d$fertilizer_type <- ft
-
-	d$N_fertilizer <- ifelse(d$fertilizer_type == "urea", d$fertilizer_amount * 0.46,
-	                  ifelse(d$fertilizer_type == "DAP", d$fertilizer_amount * 0.18,
-	                  ifelse(d$fertilizer_used %in% FALSE, 0, NA_real_)))
-	d$P_fertilizer <- ifelse(d$fertilizer_type == "DAP", d$fertilizer_amount * 0.201,
-	                  ifelse(d$fertilizer_type == "urea" | d$fertilizer_used %in% FALSE, 0, NA_real_))
-	d$K_fertilizer <- ifelse(d$fertilizer_type %in% c("urea", "DAP") | d$fertilizer_used %in% FALSE, 0, NA_real_)
-
-	# Georeference missing Meher 2016 coordinates
-	d$geo_from_source <- !is.na(d$longitude) & !is.na(d$latitude)
-	d$location <- gsub("Tullu Sangota", "Tulu Sangota", d$location)
-	geo <- data.frame(
-		location = c("Gambela Tare", "Ongobo Bakanisa", "Sombo Kejo", "Bari abbo", "Tulu Sangota", "Saden Kite", "cheka dimtu", "Oda Haro", "Babo", "Tikur Balto", "Goro Seden", "Soyoadami", "Waktola", "Kejelo", "Bechera, wayu"),
-		long = c(37.0167, 36.9925, 36.9820, 37.08, 38.6500, 37.14, 37.0333, 35.16667, 37.0158, 37.244861, 37.210083, 37.1940, 37.033, 36.7949, 39.1167),
-		lat = c(9.0667, 9.0992, 9.1700, 9.12, 9.3167, 9.12, 9.0667, 9.56667, 7.7197, 7.669250, 7.67665, 7.7260, 8.2500, 7.7060, 9.0167)
+	d1 <- data.frame(
+		hhid = r1a$hhid,
+		plot_id = as.character(r1a$plotid),
+		field_size = r1a$p1,
+		house_distance_min = r1a$p2,
+		land_use = r1a$p3,
+		land_tenure = r1a$p4,
+		irrigated = r1a$p8 == "yes",
+		erosion_control = r1a$p10 == "yes"
 	)
-	d <- merge(d, geo, by = "location", all.x = TRUE)
-	miss <- is.na(d$longitude) | is.na(d$latitude)
-	d$longitude[miss] <- d$long[miss]
-	d$latitude[miss] <- d$lat[miss]
-	d$geo_source[miss & !is.na(d$long)] <- "Google Maps"
-	d$lat <- d$long <- NULL
+	d1$irrigated[r1a$p8 == "Missing"] <- NA
+	d1$erosion_control[r1a$p10 == "Missing"] <- NA
+	d1$land_tenure <- carobiner::replace_values(d1$land_tenure,
+		c("wned", "borrowed without compensation", "Missing"), c("owned", "borrowed", NA))
 
+	# Labour is in days; -9, 97 and 208 are codes for missing values
+	labour <- function(x) {
+		x <- as.matrix(x)
+		x[x < 0 | x == 97 | x == 208] <- NA
+		out <- rowSums(x, na.rm=TRUE)
+		ifelse(rowSums(!is.na(x)) == 0, NA, out)
+	}
+	
+	# one record for each of up to three crops (a, b, c) in a field
+	d2a <- lapply(c("a", "b", "c"), \(i) data.frame(
+		season = "meher",
+		hhid = r1b$hhid,
+		adm2 = r1b$zone,
+		adm3 = r1b$woreda,
+		location = r1b$kebele,
+		plot_id = as.character(r1b$plotid),
+		crop = r1b[[paste0("c3", i)]],
+		other = r1b[[paste0("c3", i, "_other")]],
+		area = r1b[[paste0("c4", i)]],
+		harvested = r1b[[paste0("c5", i)]],
+		fresh = r1b[[paste0("c6", i)]],
+		dry = r1b[[paste0("c7", i)]],
+		previous_crop = r1b$c9,
+		land_prep_traction = r1b$traction,
+		land_prep_times = r1b$nplough,
+		plot_labour_hh = labour(r1b[, grep("^flab_[lpwh]", names(r1b))])
+	))
+	d2b <- lapply(c("a", "b"), \(i) data.frame(
+		season = "belg",
+		hhid = r2a$hhid,
+		adm2 = r2a$zone,
+		adm3 = r2a$woreda,
+		location = r2a$kebele,
+		plot_id = as.character(r2a$plotid),
+		crop = r2a[[paste0("bc3", i)]],
+		other = r2a[[paste0("bc3", i, "_oth")]],
+		area = r2a[[paste0("bc4", i)]],
+		harvested = r2a[[paste0("bc5", i)]],
+		fresh = r2a[[paste0("bc6", i)]],
+		dry = r2a[[paste0("bc7", i)]],
+		previous_crop = r2a$bc9
+	))
+	d <- do.call(carobiner::bindr, c(d2a, d2b))
+	d <- d[!is.na(d$crop) & (d$crop != "Missing"), ]
+	d$dry[d$dry == -99] <- NA
+
+	i <- grepl("^Other", d$crop) & !(d$other %in% c(NA, "missing", "Missing"))
+	d$crop[i] <- d$other[i]
+	oldcrop <- c("Chat (khat/miraa)", "Hop (Gesho)", "Nigerseed / nug", "Red teff", "White teff", "Mixed teff", "Bread wheat",
+		"Durum wheat", "Field peas /ater", "Faba beans", "Desi chickpea", "Kabuli chickpea", "Haricot bean", "Haricot Bean", "Irish potato",
+		"Soya bean", "Sweet potato", "Sugar cane", "Rapeseed/gomenzer", "Enset+", "Enser", "Taro(Godere)", "Taro/Godere", "Tarro", "Tarrow", "Soya bean ", "Other cereal", "Otherfodder", "Linseed", "Finger millet", "Other root/veg", "Other legume",
+		"Other oil crop", "Other perennial crop", "Unchote", "Onion", "Barley", "Pepper", "Missing")
+	newcrop <- c("khat", "gesho", "niger", "teff", "teff", "teff", "wheat",
+		"durum wheat", "pea", "faba bean", "chickpea", "chickpea", "common bean", "common bean", "potato",
+		"soybean", "sweetpotato", "sugarcane", "rapeseed", "enset", "enset", "taro", "taro", "taro", "taro", "soybean", "unknown", "forage crop", "flax", "finger millet", "vegetable", "legume",
+		"unknown", "unknown", "anchote", "onion", "barley", "pepper", NA)
+	d$variety <- ifelse(d$crop %in% c("Red teff", "White teff", "Mixed teff", "Desi chickpea", "Kabuli chickpea"), tolower(d$crop), NA)
+	d$crop <- tolower(carobiner::replace_values(d$crop, oldcrop, newcrop, must_have=FALSE))
+	d$crop <- gsub("^soya bean$", "soybean", gsub("^enser$", "enset", d$crop))
+	d$previous_crop <- tolower(carobiner::replace_values(d$previous_crop, oldcrop, newcrop, must_have=FALSE))
+
+	# other crops in the same field
+	key <- paste(d$season, d$hhid, d$plot_id)
+	d$intercrops <- sapply(seq_along(key), \(i) paste(unique(d$crop[(key == key[i]) & (d$crop != d$crop[i])]), collapse=";"))
+	d$intercrops[d$intercrops == ""] <- "none"
+	d$intercropped <- d$intercrops != "none"
+
+	d <- merge(d, d1, by=c("hhid", "plot_id"), all.x=TRUE)
+
+	d$intercrop_fraction <- ifelse(d$intercropped, d$area / 100, NA)
+	size <- d$field_size * d$area / 100
+	isfresh <- d$crop %in% c("vegetable", "onion", "tomato", "cabbage", "kale", "potato", "sweetpotato", "taro", "anchote", "enset",
+		"garlic", "pepper", "khat", "banana", "mango", "avocado", "papaya", "sugarcane", "unknown")
+	production <- ifelse(isfresh & !(d$dry %in% 1:1e6 | d$dry > 0), d$fresh, d$dry)
+	production[production == 0] <- NA
+	done <- d$harvested %in% "yes"
+	d$yield <- ifelse(done, production / size, NA)
+	d$expected_yield <- ifelse(!done, production / size, NA)
+	d$expected_yield[d$expected_yield > 39000] <- NA
+	d$yield_green <- ifelse(isfresh | d$fresh == 0, NA, d$fresh / size)
+	d$yield_isfresh <- TRUE
+	d$yield_moisture <- as.numeric(NA)
+	d$other <- d$area <- d$harvested <- d$fresh <- d$dry <- NULL
+
+	d$land_prep_traction <- carobiner::replace_values(d$land_prep_traction,
+		c("oxen", "Hand hoe", "mech", "Other"), c("animal", "manual", "tractor", "unknown"))
+	d$land_prep_times[d$land_prep_times > 16] <- NA
+	d$land_prep_times <- as.integer(d$land_prep_times)
+
+	# hired labour
+	d3 <- data.frame(
+		season = rep(c("meher", "belg"), c(nrow(r1c), nrow(r2c))),
+		hhid = c(r1c$hhid, r2c$hhid),
+		plot_id = as.character(c(r1c$plotid, r2c$plotid)),
+		hired_labour = c(r1c$flaborv, r2c$hlpu) == "yes",
+		labour_cost = c(rowSums(r1c[, c("hire_ll", "hire_pl", "hire_wl", "hire_hl")]), rowSums(r2c[, c("hire_llh", "hire_plh", "hire_wlh", "hire_hlh")]))
+	)
+	d3 <- d3[!is.na(d3$plot_id), ]
+	d <- merge(d, d3, by=c("season", "hhid", "plot_id"), all.x=TRUE)
+	# from the field to 1 ha
+	d$labour_cost <- d$labour_cost / d$field_size
+	d$currency <- "ETB"
+
+	# management of the selected field
+	weeding <- data.frame(
+		w1 = et_date(r3a$wd1mo, r3a$wd1wk),
+		w2 = et_date(r3a$wd2mo, r3a$wd2wk),
+		w3 = et_date(r3a$wd3m0, r3a$wd3wk)
+	)
+	method <- data.frame(r3a$wd1type, r3a$wd2type, r3a$wd3type)
+	d4 <- data.frame(
+		hhid = r3a$hhid,
+		slope_class = carobiner::replace_values(r3a$slpe, "fla", "flat"),
+		landscape_position = tolower(r3a$pos_p),
+		irrigation_method = c("furrow irrigation"="furrow", "watering can"="manual", "treadle pump"="manual")[r3a$irr2],
+		soil_quality = gsub(" \\(.*", "", r3a$fertility),
+		soil_acidity = r3a$acidty,
+		disease_incidence = r3a$disease,
+		striga_infected = r3a$striga == "yes",
+		years_cultivated = ifelse(r3a$cult < 0, NA, r3a$cult),
+		land_prep_date = et_date(r3a$prepsoil, 5),
+		land_prep_method = ifelse(grepl("Minimum", r3a$till1), "minimum tillage", ifelse(grepl("hoe", r3a$till1), "hoeing", "ploughing")),
+		weeding_times = as.integer(r3a$weed),
+		weeding_dates = apply(weeding, 1, \(i) paste(na.omit(i), collapse=";")),
+		weeding_method = apply(method, 1, \(i) paste(unique(i[i %in% c("manual", "chemical")]), collapse=";")),
+		variety = r3a$seed2,
+		variety_type = tolower(r3a$seed1),
+		seed_amount = r3a$seed3,
+		seed_source = tolower(r3a$seed5),
+		fertilizer_used = r3a$chemfert == "yes"
+	)
+	d4$variety[r3a$seed2 %in% "Other"] <- r3a$seed2_oth[r3a$seed2 %in% "Other"]
+	d4$variety[d4$variety %in% "NA"] <- NA
+	d4$landscape_position[d4$landscape_position == "missing"] <- NA
+	d4$soil_quality[d4$soil_quality == "Missing"] <- NA
+	d4$weeding_method[d4$weeding_method == ""] <- NA
+
+	d5 <- data.frame(
+		hhid = r3d$hhid,
+		planting_date = et_date(r3d$month, r3d$week)
+	)[r3d$crop == "Maize", ]
+	d5 <- d5[!duplicated(d5$hhid), ]
+	d4 <- merge(d4, d5, by="hhid", all.x=TRUE)
+
+	# fertilizer: one row per product and household, kg per field
+	i <- r3b$inptype %in% c("NPS", "UREA", "DAP") & (r3b$amd3b != "missing")
+	d6 <- data.frame(
+		hhid = r3b$hhid,
+		type = gsub("UREA", "urea", r3b$inptype),
+		amount = r3b$amd3a,
+		date = et_date(r3b$amd2a, r3b$amd2b)
+	)[i, ]
+	d6 <- d6[order(d6$hhid, d6$date), ]
+	kg <- function(p) tapply(d6$amount * (d6$type == p), d6$hhid, sum)
+	d6 <- data.frame(
+		hhid = sort(unique(d6$hhid)),
+		fertilizer_type = tapply(d6$type, d6$hhid, \(i) paste(unique(i), collapse=";")),
+		fertilizer_date = tapply(d6$date, d6$hhid, \(i) paste(unique(na.omit(i)), collapse=";")),
+		fertilizer_amount = tapply(d6$amount, d6$hhid, sum),
+		N_fertilizer = kg("urea") * 0.46 + kg("NPS") * 0.19 + kg("DAP") * 0.18,
+		P_fertilizer = (kg("NPS") * 0.38 + kg("DAP") * 0.46) / 2.29,
+		K_fertilizer = 0,
+		S_fertilizer = kg("NPS") * 0.07
+	)
+	d4 <- merge(d4, d6, by="hhid", all.x=TRUE)
+
+	om <- r3b$inptype %in% grep("Compost", r3b$inptype, value=TRUE)
+	d7 <- data.frame(
+		hhid = r3b$hhid[om],
+		OM_amount = r3b$amd3a[om],
+		OM_type = "compost"
+	)
+	d4 <- merge(d4, d7, by="hhid", all.x=TRUE)
+	d4$OM_used <- !is.na(d4$OM_amount)
+	pesticide <- \(p) r3b[r3b$inptype %in% p, ]
+	d8 <- data.frame(
+		hhid = pesticide("Insecticide")$hhid,
+		insecticide_used = TRUE,
+		insecticide_dates = et_date(pesticide("Insecticide")$amd2a, pesticide("Insecticide")$amd2b)
+	)
+	d8 <- d8[!duplicated(d8$hhid), ]
+	d4 <- merge(d4, d8, by="hhid", all.x=TRUE)
+	d4$insecticide_used <- d4$insecticide_used %in% TRUE
+	d4$fungicide_used <- d4$hhid %in% pesticide("Fungicide")$hhid
+	d4$lime_used <- d4$hhid %in% pesticide("Lime")$hhid
+
+	practice <- r3c[(r3c$cons1 == "yes") & !(r3c$cons3 %in% "no"), ]
+	practice <- tapply(tolower(gsub("/", " or ", practice$practice)), practice$hhid, \(i) paste(unique(i), collapse=";"))
+	d9 <- data.frame(hhid=names(practice), management_practices=as.vector(practice))
+	d4 <- merge(d4, d9, by="hhid", all.x=TRUE)
+	d4$management_practices[is.na(d4$management_practices)] <- "none"
+
+	# main season crops, from 2004 to 2008 (Ethiopian calendar)
+	r <- r3e[(r3e$hists == "main/Meher") & !is.na(r3e$hist2), ]
+	r <- r[order(r$hhid, r$histy), ]
+	crop <- trimws(gsub("\\?|\\.", "", r$hist2))
+	crop <- carobiner::replace_values(crop, c("Maize (not green)", oldcrop), c("maize", newcrop), must_have=FALSE)
+	crop <- tapply(tolower(crop), r$hhid, \(i) paste(i, collapse=";"))
+	d10 <- data.frame(hhid=names(crop), crop_rotation=as.vector(crop))
+	d4 <- merge(d4, d10, by="hhid", all.x=TRUE)
+
+	# the selected field is plot 1 in the Meher season
+	names(d4)[names(d4) == "variety"] <- "focal_variety"
+	d4$season <- "meher"
+	d4$plot_id <- "1"
+	d4$crop <- "maize"
+	d <- merge(d, d4, by=c("season", "hhid", "plot_id", "crop"), all.x=TRUE)
+	d$variety <- ifelse(is.na(d$focal_variety), d$variety, d$focal_variety)
+	d$focal_variety <- NULL
+
+	# from the field to 1 ha
+	v <- c("fertilizer_amount", "N_fertilizer", "P_fertilizer", "K_fertilizer", "S_fertilizer", "OM_amount")
+	d[v] <- d[v] / d$field_size
+	d[v][d$fertilizer_used %in% FALSE, 1:5] <- 0
+	d$OM_amount[d$OM_used %in% FALSE] <- 0
+	d$seed_rate <- d$seed_amount / d$field_size
+	d$seed_amount <- NULL
+
+	d$trial_id <- d$hhid
+	d$country <- "Ethiopia"
+	d$adm1 <- "Oromia"
+	d$adm2 <- carobiner::replace_values(d$adm2, "West shewa", "West Shewa")
+	d$adm3 <- carobiner::replace_values(d$adm3, "Gobu sayo", "Gobu Sayo")
+	d$adm2[d$adm3 == "Bako Tibe"] <- "West Shewa"
+	d$location <- gsub("Tullu Sangota", "Tulu Sangota", d$location)
+
+	geo <- data.frame(
+		adm3 = c("Gobu Sayo", "Gobu Sayo", "Gobu Sayo", "Bako Tibe", "Bako Tibe", "Bako Tibe", "Kersa", "Kersa", "Omo Nada", "Omo Nada"),
+		location = c("Gambela Tare", "Ongobo Bakanisa", "Sombo Kejo", "Bari abbo", "Saden Kite", "cheka dimtu", "Babo", "Tikur Balto", "Goro Seden", "Soyoadami"),
+		longitude = c(37.0167, 36.9925, 36.9820, 37.08, 37.14, 37.0333, 37.0158, 37.244861, 37.210083, 37.1940),
+		latitude = c(9.0667, 9.0992, 9.1700, 9.12, 9.12, 9.0667, 7.7197, 7.669250, 7.67665, 7.7260),
+		geo_uncertainty = NA,
+		geo_source = "Google Maps"
+	)
 	geo1 <- data.frame(
 		adm3 = c("Kersa", "Omo Nada", "Sekoru", "Tiro Afeta", "Bako Tibe"),
-		lon = c(37.0021, 37.2238, 37.4460, 37.2628, 37.1510),
-		lat = c(7.7676, 7.5385, 8.0053, 7.9720, 9.0841),
+		longitude = c(37.0021, 37.2238, 37.4460, 37.2628, 37.1510),
+		latitude = c(7.7676, 7.5385, 8.0053, 7.9720, 9.0841),
 		geo_uncertainty = c(25576, 29464, 44137, 25579, 18615),
-		geo_s = "GADM 4.1, adm3"
+		geo_source = "GADM 4.1, adm3"
 	)
-	d <- merge(d, geo1, by = "adm3", all.x = TRUE)
-	miss <- is.na(d$longitude) | is.na(d$latitude)
-	d$longitude[miss] <- d$lon[miss]
-	d$latitude[miss] <- d$lat[miss]
-	d$geo_source[miss & !is.na(d$lon)] <- d$geo_s[miss & !is.na(d$lon)]
-	d$lat <- d$lon <- d$geo_s <- NULL
-	d <- d[!is.na(d$latitude) & !is.na(d$longitude), ]
+	kebele <- unique(d[, c("adm3", "location")])
+	kebele <- kebele[!(paste(kebele$adm3, kebele$location) %in% paste(geo$adm3, geo$location)), ]
+	geo <- rbind(geo, merge(kebele, geo1, by="adm3")[, names(geo)])
+	d <- merge(d, geo, by=c("adm3", "location"), all.x=TRUE)
+	d$geo_from_source <- FALSE
 
-	d$yield_part <- NA_character_
-	d$yield_part[d$crop %in% c("maize", "wheat", "barley", "teff", "sorghum", "millet", "oats", "cereal")] <- "grain"
-	d$yield_part[d$crop %in% c("common bean", "faba bean", "chickpea", "pea", "soybean", "flax", "niger", "coffee", "legume", "sesame", "sunflower", "rapeseed", "fenugreek")] <- "seed"
-	d$yield_part[d$crop %in% c("potato")] <- "tubers"
-	d$yield_part[d$crop %in% c("sweetpotato", "taro", "cassava", "carrot", "beetroot")] <- "roots"
-	d$yield_part[d$crop %in% c("onion", "garlic")] <- "bulbs"
-	d$yield_part[d$crop %in% c("cabbage", "kale", "khat", "vegetable")] <- "leaves"
-	d$yield_part[d$crop %in% c("tomato", "pepper", "banana", "avocado", "mango", "orange", "papaya")] <- "fruit"
-	d$yield_part[d$crop %in% c("sugarcane", "enset")] <- "stems"
-	d$yield_part[is.na(d$yield_part)] <- "none"
-
-	d$country <- "Ethiopia"
-	d$on_farm <- TRUE
 	d$is_survey <- TRUE
+	d$on_farm <- TRUE
+	d$planting_date[is.na(d$planting_date)] <- "2016"
 
-	d <- unique(d)
+	part <- c(maize="grain", teff="grain", wheat="grain", "durum wheat"="grain", barley="grain", sorghum="grain", "finger millet"="grain",
+		niger="seed", pea="seed", "faba bean"="seed", chickpea="seed", "common bean"="seed", soybean="seed", rapeseed="seed", flax="seed",
+		lupin="seed", legume="seed", coffee="seed", pepper="fruit", tomato="fruit", mango="fruit", avocado="fruit", banana="fruit", papaya="fruit",
+		potato="tubers", sweetpotato="roots", taro="roots", anchote="roots", onion="bulbs", garlic="bulbs", cabbage="leaves", kale="leaves",
+		khat="leaves", gesho="leaves", sugarcane="stems", enset="stems")
+	d$yield_part <- part[d$crop]
 
-	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

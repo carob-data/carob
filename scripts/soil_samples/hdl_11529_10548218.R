@@ -28,6 +28,7 @@ notes <- "
 	then within 200 m of the 2016 location; with the original codes that was 24 of 84.
 	45 farms have no household code here; most have one in hdl:11529/10548235 (same FarmID), and that code is used.
 	If there is no code at all, hhid is the FarmID, as in hdl:11529/10548235. It is missing for two farms in Rukwa.
+	hhid is also the key to merge with the household survey of 2016 in hdl:11529/10548039: 581 of the 598 households with soil data are in that survey.
 	N03020202 is used for two farms; the one in Ngasini is N03020202_2, as in hdl:11529/10548235.
 	EC is in uS/cm and not in dS/m as reported (values up to 321); converted to mS/cm.
 	C and N are total C and total N. Village and ward were switched.
@@ -48,7 +49,7 @@ notes <- "
 		data_type = "survey",
 		response_vars = "none",
 		treatment_vars = "none",
-		related_to = "survey:hdl_11529_10548235",
+		related_to = "survey:hdl_11529_10548235;survey:hdl_11529_10548039",
 		carob_contributor = "Blessing Dzuda",
 		carob_effort = NA,
 		carob_date = "2025-09-02",

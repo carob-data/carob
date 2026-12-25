@@ -28,6 +28,7 @@ notes <- "
 	The household codes of that script were made the same as here. The 2017 data (hdl:11529/10548236, 10548237, 10548242) also
 	have the same hhid, but not always the same field.
 	The farm with FARMID-FkVBhX8y has no household code; N01010101 is from hdl:11529/10548218.
+	hhid is also the key to merge with the household survey of 2016 in hdl:11529/10548039: 440 of the 453 farms are in that survey (the crop cuts were taken on its focal plot).
 	May to December 2016 is the period of the project activity in the metadata; not used as planting and harvest date.
 	496 quadrats without a crop cut have no data and were removed.
 	MISSING: planting date, variety, fertilizer.
@@ -41,7 +42,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=0,
 		project = "TAMASA",
 		publication = NA,
-		related_to = "soil:hdl_11529_10548218",
+		related_to = "soil:hdl_11529_10548218;survey:hdl_11529_10548039",
 		data_organization = "CIMMYT;IITA",
 		carob_contributor = "Effie Ochieng'",
 		carob_date = "2021-09-17",

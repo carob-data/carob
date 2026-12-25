@@ -37,6 +37,7 @@ This dataset consists of soil data from Baseline Yield Survey conducted in South
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 		data_organization = "CIMMYT",
 		publication = NA,
+		related_to = "overlaps:hdl_11529_2188664",
 		project = "TAMASA",
 		design = NA,
 		data_type = "survey",
