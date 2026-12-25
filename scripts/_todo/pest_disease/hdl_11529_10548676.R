@@ -12,7 +12,7 @@
 # silking_dae: days from emergence to silking (days)
 # flowering_dae: days from emergence to flowering (days)
 # maturity_dae: days from emergence to maturity (days)
-# weed_biomass_dry: oven-dry weed biomass (kg/ha)
+# dmy_weeds: oven-dry weed biomass (kg/ha)
 # phytotoxicity_score: visual score of herbicide damage to the crop
 
 ## NEW VALUES
@@ -197,7 +197,7 @@ notes <- "
 			date = date,
 			weed_species = unname(wsp[x$weed_species]),
 			weed_density = x$count / qarea * 10000,
-			weed_biomass_dry = NA_real_,
+			dmy_weeds = NA_real_,
 			phytotoxicity_score = NA_real_,
 			severity_scale = NA_character_
 		)
@@ -212,7 +212,7 @@ notes <- "
 		weed_species = "all weeds",
 		weed_density = NA_real_,
 		# g per sampled area to kg/ha
-		weed_biomass_dry = as.numeric(c(wd[[2]], wd[[3]], wd[[4]])) / qarea * 10,
+		dmy_weeds = as.numeric(c(wd[[2]], wd[[3]], wd[[4]])) / qarea * 10,
 		phytotoxicity_score = NA_real_,
 		severity_scale = NA_character_
 	)
@@ -224,7 +224,7 @@ notes <- "
 		date = rep(unname(sc), each=nrow(r1)),
 		weed_species = NA_character_,
 		weed_density = NA_real_,
-		weed_biomass_dry = NA_real_,
+		dmy_weeds = NA_real_,
 		phytotoxicity_score = as.numeric(unlist(r1[, names(sc)])),
 		severity_scale = "0-5"
 	)

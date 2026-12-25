@@ -8,7 +8,7 @@
 # heading_dae: days from emergence to heading (days)
 # flowering_dae: days from emergence to flowering (days)
 # maturity_dae: days from emergence to maturity (days)
-# weed_biomass_dry: oven-dry weed biomass (kg/ha)
+# dmy_weeds: oven-dry weed biomass (kg/ha)
 # phytotoxicity_score: visual score of herbicide damage to the crop
 
 ## NEW VALUES
@@ -165,7 +165,7 @@ notes <- "
 		weed_species = rep(c("broadleaf weeds", "grass weeds", "all weeds"), each=nrow(r1)),
 		weed_density = c(as.numeric(r1$H.ACH_30), as.numeric(r1$H.ANGO_30), rep(NA_real_, nrow(r1))) / qarea * 10000,
 		# g per sampled area to kg/ha
-		weed_biomass_dry = c(rep(NA_real_, 2 * nrow(r1)), as.numeric(r1$P_sco_30)) / qarea * 10,
+		dmy_weeds = c(rep(NA_real_, 2 * nrow(r1)), as.numeric(r1$P_sco_30)) / qarea * 10,
 		phytotoxicity_score = NA_real_,
 		severity_scale = NA_character_
 	)
@@ -176,7 +176,7 @@ notes <- "
 		DAP = NA_integer_,
 		weed_species = NA_character_,
 		weed_density = NA_real_,
-		weed_biomass_dry = NA_real_,
+		dmy_weeds = NA_real_,
 		phytotoxicity_score = as.numeric(r1[["Scoring_27/06/16"]]),
 		severity_scale = "1-6"
 	)

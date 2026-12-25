@@ -54,7 +54,8 @@ Trials were also conducted in conjunction with PhilRice at their stations,    Nu
 
 issues <- "
 	1. 24 restricted Dataverse files (11 IRRI 2014 WS raw workbooks, 1 IRRI 2015 DS workbook, 12 ADN 2012 FP/PRI workbooks, and the concept note PDF) were not downloaded; ADN 2012 DS/WS therefore only include the RICE-PRE treatment.
-	2. Yields are missing for: IRRI 2012 DS (blank in Form 1), IRRI 2014 WS (restricted workbooks), PhilRice NE/ADN 2015 WS (\"WS2015 harvest data.gsheet\" is only a Google Sheets link), 3 ADN 2015 DS plots, and 2014 DS ADN (9 files report whole-plot weights of 121-362 kg at 22.33% MC without stating plot area; if the plot were 750 m2 as in the other ADN seasons, adjusted yields would be 1.46-4.36 t/ha).
+	2. Yields are missing for: IRRI 2012 DS (blank in Form 1), IRRI 2014 WS (restricted workbooks), PhilRice NE/ADN 2015 WS (\"WS2015 harvest data.gsheet\" is only a Google Sheets link) and 3 ADN 2015 DS plots.
+	5. The 9 ADN 2014 DS workbooks report a whole-plot weight without a field area; a 750 m2 plot is assumed (see notes).
 	3. Yield / harvest anomalies kept as reported for review:
 	2014 WS PhilRice NE \"Famers practice II_1.xlsx\": 2nd crop-cut value is entered as 53 (vs 5600 and 5800 g/10 m2), likely missing two zeros (5300); included as reported.
 	2015 WS IRRI ODK crop cut: primitive yield rep 4 has 674 kg/ha with three identical crop cuts.
@@ -77,6 +78,7 @@ issues <- "
 "
 
 notes <- "
+	PhilRice ADN 2014 DS: the field area is blank in all 9 workbooks; 750 m2 is assumed, the area stated in every other ADN season (yields 1.46-4.36 t/ha).
 	Multi-season RICE-PRE station experiments (2011 WS - 2015 WS, 9 seasons) at IRRI Los Banos (Laguna) and three PhilRice
 	stations (Central Experiment Station in Nueva Ecija, Agusan del Norte, and Negros Occidental), comparing three management
 	packages: farmers' practice (FP), primitive yield (PRI), and RICE-PRE prescription (RP) in 3-4 replicates.
@@ -375,6 +377,9 @@ ZZ;ZLH;Zigzag;ZLH[2];Others [2]Zigzag;Others [2]ZZ;Others [2] ZZ;Others [2] zz;O
 		area_raw <- cval(s1, "Approximate field area", upto=12)
 		# the area is in ha unless the cell says "sq.m"/"sg.m"
 		area_ha <- ifelse(!is.na(area_raw) & grepl("sq|sg", area_raw, ignore.case=TRUE), cnum(area_raw) / 10000, cnum(area_raw))
+		# nine PhilRice ADN workbooks of 2014 DS leave the field area blank; the other
+		# ADN seasons all state 750 m2, which gives yields in the range of those seasons
+		if (is.na(area_ha) && !is.na(station) && (station == "PhilRice_ADN")) area_ha <- 0.075
 
 		# coordinates: decimal degrees in most workbooks, degrees-minutes-seconds in a few
 		lat_raw <- cval(s1, "Latitude", upto=17)
@@ -506,8 +511,10 @@ ZZ;ZLH;Zigzag;ZLH[2];Others [2]Zigzag;Others [2]ZZ;Others [2] ZZ;Others [2] zz;O
 			w <- cnum(s1[r_yld - 1L, 14L])
 			yld <- ((100 - mc[1]) / 86) * (w / area_ha)
 		} else if (any(grepl("kg", yraw, ignore.case=TRUE))) {
-			# whole-plot weight in kg without a plot area (2014 DS ADN): no yield (ISSUES 2)
-			yld <- NA_real_
+			# whole-plot weight in kg at the reported moisture content (2014 DS ADN), on the
+			# 750 m2 plot assumed above because these workbooks leave the field area blank
+			w <- cnum(sub("[^0-9.]*$", "", grep("kg", yraw, ignore.case=TRUE, value=TRUE)[1]))
+			yld <- ((100 - ifelse(is.na(mc[1]), 14, mc[1])) / 86) * (w / area_ha)
 		} else if (any(ok) && sum(ok) == 1L && ynum[ok][1] > 20 && ynum[ok][1] < 1000 &&
 				!is.na(area_ha) && abs(area_ha - 0.065) < 0.002) {
 			# RICEPRE_DS2014_401_RP.xls (400 kg) and 402_PRI.xls (98 kg) on a 650 m2 plot

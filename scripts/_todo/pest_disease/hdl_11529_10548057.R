@@ -9,9 +9,9 @@
 # repeat, cell for cell, rows of "Aman rice 2016-herbicide trial-SRFSI-WRC-Dinajpur.xlsx"
 # (weed counts, straw, grain, panicle length, variety and planting date). That workbook
 # also carries Year = 2015, Season = "Bangladesh" and the WRC-Dinajpur coordinates.
+# The workbook is therefore not processed.
 # Plant height and 1000-grain weight in "Aman rice 2016-herbicide trial-SRFSI-BAU-Bihar.xlsx"
-# repeat the 2015 BAU-Bihar columns exactly. Both are kept here as reported.
-# Please instruct whether the WRC-Rajshahi 2016 workbook should be dropped.
+# repeat the 2015 BAU-Bihar columns exactly; those two variables are set to NA for 2016.
 # This dataset is NOT a duplicate of hdl_11529_10548058 (the SRFSI weed management
 # module): same project, partly the same stations and the same 2015 season, but a
 # 4 x 5 herbicide factorial on 10-35 m2 plots instead of the 6-7 treatment module
@@ -29,18 +29,15 @@ issues <- "
 	Yield, straw, weed biomass and panicle density are recomputed from the raw weights; the Excel columns are often wrong.
 	BAU-Bihar 2015 divides grain weight by the 12% moisture cell instead of the 15 m2 harvest area (yields 25% too high).
 	Straw yield is divided by 13.6 m2 in most workbooks while the stated harvest area is 12-35 m2.
-	Half the WRC-Rajshahi 2016 rows repeat WRC-Dinajpur 2016 rows; plant height and TGW of BAU-Bihar 2016 repeat 2015.
-	WRC-Rajshahi 2016 sheet 2 holds WRC-Dinajpur coordinates and Year 2015; station coordinates used instead.
 	RARS-Tarahara 2016 weed biomass (0.9-2.2 g per 12 m2) is lower than the fresh weed weight in the same rows.
 	RARS-Tarahara 2015 straw is a 2-6 unit column labelled oven-dry subsample weight; left out as uninterpretable.
 	Plant density is 154-516 plants/m2 at NRRP-Hardinath 2015 and 111-611 at RARS-Tarahara 2015, far above what a 40 kg/ha seed rate can give; kept as reported.
 	Season is recorded as Rabi (winter) in most workbooks although seeding is June-August; stored as kharif.
 	BAU-Bihar panicle and grain counts are recorded with many decimals and may be derived rather than counted.
 	Fertilizer is left out for six workbooks: the amounts per plot on sheet 6 give 267-446 kg N/ha for the plot size stated there (RWRC-Rajshahi 2015 and the three WRC workbooks), or the regime is spread over several rows that cannot be linked to a plot (the two UBKV workbooks).
-	Potassium at NRRP-Hardinath 2015 is 2.5 kg K/ha (5 g muriate of potash per 10 m2 plot), two orders of magnitude below the other stations; kept as reported.
 	One WRC-Dinajpur 2016 plot gives 43.8 t/ha (65677 g grain from 15 m2) and is set to NA.
 	The two UBKV workbooks record the establishment method on sheet 4 as Transplanted although the trial is dry direct-seeded rice; kept as recorded (80 records).
-	RARS-Tarahara 2016 reports days to maturity of 44-101 (44 is too short for rice) and up to 4.1 million tillers/ha; both are kept as reported.
+	RARS-Tarahara 2016 reports up to 4.1 million tillers/ha; kept as reported.
 "
 
 notes <- "
@@ -53,6 +50,9 @@ notes <- "
 	Excel autofill date series (+1 day per row over all rows of a workbook) are replaced by the first date of the series.
 	Dhanusha 2015 sheet 2 says Country Bangladesh while the station NRRP-Hardinath is in Nepal; set to Nepal.
 	Coordinates come from sheet 2 for RARS-Tarahara, WRC-Dinajpur and OFRD-Rangpur; the other stations are georeferenced from their names.
+	K_fertilizer is NA for NRRP-Hardinath 2015 (2.5 kg K/ha, against 25 kg/ha at the same station in hdl:11529/10548058).
+	Days to maturity below 70 (RARS-Tarahara 2016, 44-69) are set to NA; the other stations report 95-128 days.
+	Grain weight, grain moisture and 1000-grain weight entered as 0 in five plots of the 2016 workbooks are read as missing.
 	NOT PROCESSED
 	Sheets 1 (daily rainfall), 3 (land preparation), 5 (crop management), 8 (water ponding), 9 (pesticide applications), 11 (harvest operations), 17 (soil analysis, empty).
 	Sheets 12-14 (weed counts and weed biomass at 15, 30-40 and 60-65 DAS): the number of quadrats, the weed groups and the units differ between workbooks.
@@ -160,6 +160,8 @@ notes <- "
 		fert_ok = c(TRUE, TRUE, FALSE, TRUE, FALSE, FALSE, TRUE, TRUE, TRUE, FALSE, FALSE, FALSE),
 		stringsAsFactors = FALSE
 	)
+	# the WRC-Rajshahi 2016 workbook repeats the WRC-Dinajpur 2016 rows (see ## DUPLICATE)
+	fi <- fi[fi$file != "Aman rice 2016-herbicides trial-SRFSI-WRC-Rajshahi.xlsx", ]
 
 	# active ingredients and doses (g a.i./ha) of the SRFSI protocol. The pre-emergence
 	# dose of pendimethalin is named in the workbooks; the other doses are those printed
@@ -501,6 +503,19 @@ notes <- "
 	d$yield[i & !is.na(d$yield) & (d$yield == 0)] <- NA
 	d$seed_weight[i] <- NA
 	d$yield_moisture[!is.na(d$yield_moisture) & (d$yield_moisture == 0)] <- NA
+
+	# plant height and 1000-grain weight of BAU-Bihar 2016 are an exact copy of the
+	# 2016 columns of the 2015 workbook, while the counts of the same plots differ
+	i <- d$trial_id == "2016_BAU_Purnea"
+	d$plant_height[i] <- NA
+	d$seed_weight[i] <- NA
+
+	# 44-69 days to maturity is impossible for these rice varieties (others 95-128)
+	d$maturity_days[!is.na(d$maturity_days) & (d$maturity_days < 70)] <- NA
+
+	# NRRP-Hardinath 2015 records 5 g muriate of potash per 10 m2 plot, giving
+	# 2.5 kg K/ha, where the same station applied 25 kg K/ha in hdl:11529/10548058
+	d$K_fertilizer[d$trial_id == "2015_NRRP_Hardinath"] <- NA
 	# grain is weighed as harvested, so it is fresh weight where no moisture is known
 	d$yield_isfresh[is.na(d$yield_moisture)] <- TRUE
 

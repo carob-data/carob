@@ -42,7 +42,7 @@ notes <- "
 "
 
 	uri <- "hdl:11529/10549179"
-	group <- "pest_disease"
+	group <- "varieties_wheat"
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,

@@ -5,7 +5,7 @@
 # herbicide_product_dose: dose of the formulated herbicide product (g or mL product/ha); ";"-separated and aligned with herbicide_product; "0" for the checks
 # grain_test_weight: hectoliter (test) weight of the grain (kg/hL)
 # maturity_dae: days from emergence to maturity (days)
-# weed_biomass_dry: oven-dry weed biomass (kg/ha)
+# dmy_weeds: oven-dry weed biomass (kg/ha)
 
 ## NEW VALUES
 # weed_species: "broadleaf weeds" and "grass weeds" are the weed groups counted by the protocol
@@ -175,7 +175,7 @@ notes <- "
 			date = date,
 			weed_species = unname(wsp[x$weed_species]),
 			weed_density = x$count / qarea * 10000,
-			weed_biomass_dry = NA_real_
+			dmy_weeds = NA_real_
 		)
 	}
 	dl1 <- rbind(addw(r2a, "2016-08-01"), addw(r2b, "2016-08-19"))
@@ -188,7 +188,7 @@ notes <- "
 		weed_species = "all weeds",
 		weed_density = NA_real_,
 		# g per sampled area to kg/ha
-		weed_biomass_dry = as.numeric(c(wd[[2]], wd[[3]])) / qarea * 10
+		dmy_weeds = as.numeric(c(wd[[2]], wd[[3]])) / qarea * 10
 	)
 
 	long <- rbind(dl1, dl2)
