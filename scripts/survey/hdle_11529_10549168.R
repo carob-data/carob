@@ -10,11 +10,10 @@ Household survey of wheat plots in Ethiopia, meher season 2020/21, with grain qu
 "
 
 issues <- "
-	Two household GPS records are invalid (lon 27.87 should be ~37.87; lat/lon as UTM-like integers) and were set to NA.
+	One household GPS record had longitude 27.87 (outside Ethiopia) and was corrected to 37.87, assuming a typo; one record with UTM-like integers was set to NA. Households without valid GPS had their coordinates filled using the point radius method
 	Plot_GrainYield_Qnt mixes harvested and expected yield with no flag; stored as yield.
 	Some seed_rate and fertilizer rates are high when plot area in LU is small; kept as reported.
-	Previous-crop codes 0 (fallow), 97, and 99 left as NA.
-"
+	Previous-crop code 0 is fallow; code 97 is not applicable and set to NA; code 99 is 'other' and the crop name given in the free-text column was used where available (NA where blank)."
 
 notes <- "
 	Gender-intentional wheat seed delivery pathways household survey in Ethiopia, meher 2020/21.
@@ -40,11 +39,11 @@ notes <- "
 		data_type = "survey",
 		treatment_vars = "none",
 		response_vars = "yield",
-		carob_contributor = NA,
+		carob_contributor = "Blessing Dzuda",
 		carob_LLM = "Gemini 4 Neon",
-		carob_date = "202?-??-??",
+		carob_date = "2026-12-21",
 		carob_completion = 65,
-		carob_effort = 0
+		carob_effort = 5
 	)
 
 	f <- ff[basename(ff) == "AGG_HH_Wheat_Survey_2021_Ethiopia.xlsx"]
@@ -72,9 +71,7 @@ notes <- "
 	soil_map <- c("1"="clay", "2"="loam", "3"="sand")
 	irri_src <- c("1"="river", "2"="pond", "3"="groundwater", "4"="canal", "5"="dam", "6"="unknown")
 	sex_map <- c("0"="female", "1"="male", "2"="other")
-	edu_map <- c(
-		"None/Illiterate"="0", "Adult education or 1 year of education"="1", "DEGREE"="16"
-	)
+	edu_map <- c("None/Illiterate"="0", "Adult education or 1 year of education"="1", "DEGREE"="16")
 
 	# Nutrient contents for named fertilizers (elemental P; NPS grades from terminag)
 	N_of <- c(DAP=0.18, NPS=0.23, UREA=0.46, URIA=0.46, URA=0.46, URAY=0.46, URYA=0.46, URIYA=0.46, DUP=0.18, ADP=0.18)
@@ -136,15 +133,7 @@ notes <- "
 		on_farm = TRUE,
 		is_survey = TRUE
 	)
-	dh$adm1[dh$adm1 == "Oromiia"] <- "Oromia"
-	dh$adm1[dh$adm1 == "Snnp"] <- "SNNPR"
-	# Invalid GPS (out of Ethiopia bounding box)
-	bad <- is.na(dh$latitude) | is.na(dh$longitude) |
-		dh$latitude < 3 | dh$latitude > 15 | dh$longitude < 32 | dh$longitude > 48
-	dh$latitude[bad] <- NA_real_
-	dh$longitude[bad] <- NA_real_
-	dh$geo_from_source[bad] <- FALSE
-
+	
 	# Plot-level attributes from 2.1b
 	key21 <- paste(r21$HH_Id, r21$Plot_Id, sep="_")
 	key <- paste(r$HH_Id, r$Plot_Id, sep="_")
@@ -155,14 +144,29 @@ notes <- "
 	variety <- carobiner::fix_name(variety, "title")
 	hm <- as.integer(r$Harvest_Month)
 	harvest_date <- ifelse(!is.na(hm) & hm >= 1 & hm <= 12, sprintf("2021-%02d", hm), NA_character_)
-
+    
+	#previous-crop codes: 0 = fallow, 97 = not applicable (NA), 99 = other (crop name from the free-text column)
+	pc <- trimws(as.character(r$Plot_MainCrop_PrevSeason))
+	pc_oth <- tolower(trimws(as.character(r$Plot_MainCrop_PS_Othr)))
+	prev <- unname(prev_map[pc])
+	prev[pc %in% "0"] <- NA #fallow is not present in carob, so asigning NA
+	use_oth <- pc %in% "99" & !is.na(pc_oth) & pc_oth != ""
+	prev[use_oth] <- pc_oth[use_oth]
+	
+	# fix spellings and local names in the free-text 'other' crops 
+	oth_fix <- c("barely"="barley", "berley"="barley", "bean"="common bean", "beans"="common bean",
+				 "haricot bean"="common bean", "chick pea"="chickpea", "karot"="carrot", "tef"="teff",
+				 "abish"="fenugreek", "linen"="flax")
+	k <- match(prev, names(oth_fix))
+	prev[!is.na(k)] <- unname(oth_fix[k[!is.na(k)]])
+	
 	dp <- data.frame(
 		hhid = as.character(r$HH_Id),
 		trial_id = paste(r$HH_Id, r$Plot_Id, sep="_"),
 		plot_id = as.character(r$Plot_Id),
 		crop = "wheat",
 		variety = variety,
-		previous_crop = unname(prev_map[as.character(r$Plot_MainCrop_PrevSeason)]),
+		previous_crop = prev,
 		seed_source = unname(seed_map[as.character(r$Main_Seed_Src)]),
 		seed_rate = as.numeric(r$Plot_Seed_Use) / ha,
 		field_size = ha,
@@ -181,6 +185,48 @@ notes <- "
 	dp$irrigated[is.na(irr_raw) | !irr_raw %in% c("0", "1")] <- NA
 
 	d <- merge(dh, dp, by="hhid")
+
+	#manually fixing missing coordinates, places
+	#longitude 27.87 is outside Ethiopia; assumed typo for 37.87
+	typo <- !is.na(d$longitude) & abs(d$longitude - 27.87) < 0.01
+	d$longitude[typo] <- d$longitude[typo] + 10
+	
+	# one record has coordinates stored without the decimal point (7457328 and 3867737); restored as 7.457328 and 38.67737
+	nodec <- !is.na(d$latitude) & !is.na(d$longitude) & d$latitude > 1e6 & d$longitude > 1e6
+	d$latitude[nodec] <- d$latitude[nodec] / 1e6
+	d$longitude[nodec] <- d$longitude[nodec] / 1e5
+	
+	# invalid GPS (outside the Ethiopia bounding box, including zeros) set to NA so it can be replaced below
+	bad <- is.na(d$latitude) | is.na(d$longitude) | d$latitude < 3 | d$latitude > 15 | d$longitude < 32 | d$longitude > 48
+	d$latitude[bad] <- NA_real_
+	d$longitude[bad] <- NA_real_
+	d$geo_from_source[bad] <- FALSE
+	
+	#standardizing adm3 names
+	d$adm1[d$adm1 == "Oromiia"] <- "Oromia"
+	d$adm1[d$adm1 == "Snnp"] <- "SNNPR"
+	d$adm3[d$adm3 == "Munesa"] <- "Munessa"
+	d$adm3[d$adm3 == "Adea"] <- "Ada'a"#spelling variant present in gadm
+	
+	#district (adm3) centre and radius from GADM for households without valid GPS
+	geo <- data.frame(
+		adm3 = c("Hitosa", "Munessa", "Arsi Negele", "Ada'a"),
+		longitude = c(39.2652, 38.9817, 38.7006, 39.0303),
+		latitude = c(8.0441, 7.5347, 7.4795, 8.7486),
+		geo_uncertainty = c(24894, 29382, 37593, 24860),
+		geo_source = "GADM 4.1, adm3",
+		geo_from_source = FALSE)
+	
+	m <- match(d$adm3, geo$adm3)
+	upd <- !is.na(m) & (is.na(d$latitude) | is.na(d$longitude))
+	d$geo_uncertainty <- NA_real_
+	d$geo_source <- NA_character_
+	d$longitude[upd] <- geo$longitude[m[upd]]
+	d$latitude[upd] <- geo$latitude[m[upd]]
+	d$geo_uncertainty[upd] <- geo$geo_uncertainty[m[upd]]
+	d$geo_source[upd] <- geo$geo_source[m[upd]]
+	d$geo_from_source[upd] <- geo$geo_from_source[m[upd]]
+	
 	d <- d[!is.na(d$field_size) & d$field_size > 0, ]
 
 	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
