@@ -99,6 +99,38 @@ notes <- "
 		plot_area = 16 # m2
 	)
 
+	# correct the spelling and use the accepted names
+	d1$weed_species <- carobiner::replace_values(d1$weed_species, c(
+		"Acmilla branchglossa" = "Acmella brachyglossa", "Acroceras zizaniodes" = "Acroceras zizanioides",
+		"Althernanthera spp" = "Alternanthera sp.", "Amarantus spinosus" = "Amaranthus spinosus", "Aspilla africana" = "Aspilia africana",
+		"Axonopus sp" = "Axonopus sp.", "Bideenpilosa" = "Bidens pilosa", "Brachiaria spp" = "Brachiaria sp.",
+		"Broadleaf 1" = "unidentified broadleaf", "Calapogonium mucunoides" = "Calopogonium mucunoides",
+		"Carsia obtusifolia" = "Cassia obtusifolia", "Chamachrista" = "Chamaecrista sp.", "Chloria pilosa" = "Chloris pilosa",
+		"Corchorus olitorus" = "Corchorus olitorius", "Corchorus tricularia" = "Corchorus trilocularis", "Crotalaria spp" = "Crotalaria sp.",
+		"Cyathula prosrata" = "Cyathula prostrata", "Cyper haspar" = "Cyperus haspan", "Cyper rotundus" = "Cyperus rotundus",
+		"Cyper sedge" = "sedge", "Dioscorea spp" = "Dioscorea sp.", "Eragrostis spp" = "Eragrostis sp.",
+		"Euphorpia heterophylla" = "Euphorbia heterophylla", "Euphorpia hyssopifolia" = "Euphorbia hyssopifolia",
+		"Fimbristylis littoralis/bulbistylis" = "Fimbristylis littoralis", "Fimbryastilia" = "Fimbristylis sp.",
+		"Furbristalia" = "Fimbristylis sp.", "Gomephrena celosiodes" = "Gomphrena celosioides", "Grasses" = "grass",
+		"Heterostis rotundifolia" = "Heterotis rotundifolia", "Hibscus asper" = "Hibiscus asper", "Hydrolea" = "Hydrolea sp.",
+		"Hyptis spp" = "Hyptis sp.", "Ipomea batata" = "Ipomoea batatas", "Ipomea involucrata" = "Ipomoea involucrata",
+		"Ipomea mauritiana" = "Ipomoea mauritiana", "Ipomea triloba" = "Ipomoea triloba", "Ipomea vagans" = "Ipomoea vagans",
+		"Kylinga" = "Kyllinga sp.", "Kylinga erecta" = "Kyllinga erecta", "Leucena cencocepleta" = "Leucaena leucocephala",
+		"Leurya aestuans" = "Fleurya aestuans", "Lycopasicum esculenta" = "Lycopersicon esculentum", "Mariscus" = "Mariscus sp.",
+		"Mariscus alternifolia" = "Mariscus alternifolius", "Mimosa" = "Mimosa sp.", "Mtracarpus" = "Mitracarpus sp.", "NoWeed" = "none",
+		"Oldenladia spp" = "Oldenlandia sp.", "Pasiflora spp" = "Passiflora sp.", "Paspalum" = "Paspalum sp.",
+		"Pasplum scrobiculatum" = "Paspalum scrobiculatum", "Pennisetum polysachion" = "Pennisetum polystachion",
+		"Phyllantus amarus" = "Phyllanthus amarus", "Physalis anguiculata" = "Physalis angulata", "Physalis micratha" = "Physalis micrantha",
+		"Physalis spp" = "Physalis sp.", "Portulace olearcea" = "Portulaca oleracea", "Pouzozia" = "Pouzolzia sp.",
+		"Psophocapus" = "Psophocarpus sp.", "Rottboellia" = "Rottboellia sp.", "Scoparia spp" = "Scoparia sp.", "Sedges" = "sedge",
+		"Serena occidentalis" = "Senna occidentalis", "Seteria barbata" = "Setaria barbata", "Seteria pumula" = "Setaria pumila",
+		"Sida rhmbifolia" = "Sida rhombifolia", "Sidas acuta" = "Sida acuta", "Spermacoce spp" = "Spermacoce sp.",
+		"Spigella anthelmia" = "Spigelia anthelmia", "Tephorsia bracteolata" = "Tephrosia bracteolata", "Tephrosia like" = "Tephrosia sp.",
+		"Tephrosia vogelli" = "Tephrosia vogelii", "Tithonia diversifoilia" = "Tithonia diversifolia", "Tridax pocumbens" = "Tridax procumbens",
+		"Triumphetta sp" = "Triumfetta sp.", "Unidentified spp" = "unknown", "Unknown weed" = "unknown", "Urena spp" = "Urena sp.",
+		"Veronia" = "Vernonia sp.", "ludwajia" = "Ludwigia sp."
+	))
+
 	keys <- c("trial_id", "year", "season", "adm1", "location", "plot_no", "rep", "treatment")
 	cs <- unique(d1[, c(keys, "crop_system")])
 	d <- merge(d, cs, by = keys, all.x = TRUE, sort = FALSE)

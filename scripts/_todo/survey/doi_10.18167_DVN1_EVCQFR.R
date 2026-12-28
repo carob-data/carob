@@ -100,9 +100,13 @@ notes <- "
 	long$code <- NULL
 
 	# spelling, as in the sister datasets
-	typos <- c("Ceiba pentendra"="Ceiba pentandra", "Schwenkia americana"="Schwenckia americana")
+	typos <- c("Ceiba pentendra"="Ceiba pentandra", "Schwenkia americana"="Schwenckia americana",
+		"Alyssicarpus ovalifolius"="Alysicarpus ovalifolius",
+		"Clerodendron sp"="Clerodendrum sp",
+		"Commelina forskalaei"="Commelina forskaolii")
 	i <- long$weed_species %in% names(typos)
 	long$weed_species[i] <- typos[long$weed_species[i]]
+	long$weed_species <- gsub(" sp[0-9]*$", " sp.", long$weed_species)
 
 	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

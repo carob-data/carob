@@ -5,10 +5,8 @@
 # marketable_root_density: number of marketable storage roots at harvest (/ha)
 # emerged_density: number of emerged plants (/ha)
 # weed_control: effectiveness of the weed control as scored in the field (%)
+# weed_code: code of the source for weeds without a name (weed_species is "unknown")
 
-## NEW VALUES
-# weed_species: "all weeds"; "broadleaf", "grass" and "sedge" (classes of weeds); "none";
-#   and "unidentified sedge" and "unknown (code ...)" for weeds that were not identified to species
 
 carob_script <- function(path) {
 
@@ -166,7 +164,7 @@ notes <- "
 			35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 46, 49, 53, 54, 56, 57, 58, 59, 64, 65, 71, 74, 77, 84, 88,
 			89, 94, 95, 96, 106, 110, 121, 137, 146, 178, 185, 187, 189, 194, 197, 204, 223),
 		weed_species = c("none", "Acalypha ciliata", "Ageratum conyzoides", "Amaranthus spinosus", "Amaranthus viridis",
-			"Aspilia africana", "Boerhavia diffusa", "Brachiaria", "Calopogonium mucunoides", "Celosia trigyna",
+			"Aspilia africana", "Boerhavia diffusa", "Brachiaria sp.", "Calopogonium mucunoides", "Celosia trigyna",
 			"Centrosema pubescens", "Chromolaena odorata", "Cleome viscosa", "Commelina benghalensis", "Cynodon dactylon",
 			"Cyperus esculentus", "Desmodium scorpiurus", "Digitaria horizontalis", "Emilia coccinea", "Euphorbia heterophylla",
 			"Euphorbia hyssopifolia", "Euphorbia hirta", "Gomphrena celosioides", "Ipomoea involucrata", "Ipomoea mauritiana",
@@ -174,10 +172,10 @@ notes <- "
 			"Portulaca oleracea", "Rottboellia cochinchinensis", "Scoparia dulcis", "unidentified sedge", "Sida acuta",
 			"Spigelia anthelmia", "Talinum triangulare", "Tridax procumbens", "Urena lobata", "Commelina diffusa",
 			"Croton lobatus", "Setaria barbata", "Acanthospermum hispidum", "Ipomoea triloba", "Boerhavia erecta",
-			"Oldenlandia", "Physalis unguiculata", "Cyperus rotundus", "Heterotis rotundifolia", "Cleome ciliata",
+			"Oldenlandia sp.", "Physalis angulata", "Cyperus rotundus", "Heterotis rotundifolia", "Cleome ciliata",
 			"Mitracarpus villosus", "Commelina erecta", "Oplismenus erecta", "Acmella brachyglossa", "Brachiaria deflexa",
-			"Physalis", "Vernonia", "Tithonia diversifolia", "Physalis micrantha", "Celosia",
-			"Cleome", "Momordica", "Luffa cylindrica", "Solanum nigrum", "Laportea aestuans",
+			"Physalis sp.", "Vernonia sp.", "Tithonia diversifolia", "Physalis micrantha", "Celosia sp.",
+			"Cleome sp.", "Momordica sp.", "Luffa cylindrica", "Solanum nigrum", "Laportea aestuans",
 			"Peperomia pellucida", "Diodia scandens")
 	)
 
@@ -202,14 +200,18 @@ notes <- "
 		r5[, c("Loc", "CropSystem", "PlotNo", "WAP", "HarvestDate")],
 		crop = "cassava",
 		weed_species = species$weed_species[match(r5$SpeciesCode, species$code)],
+		weed_code = "",
 		# from m-2 to ha-1
 		weed_density = 10000 * r5$Denm2
 	)
 	i <- is.na(density$weed_species)
-	density$weed_species[i] <- paste0("unknown (code ", r5$SpeciesCode[i], ")")
+	# keep the code of the weeds without a name, so that they are not combined
+	density$weed_code[i] <- r5$SpeciesCode[i]
+	density$weed_species[i] <- "unknown"
 	# wrong date
 	density$HarvestDate[density$Loc == "Ijaye" & density$WAP == 12] <- "9/30/2020"
 	density <- aggregate(weed_density ~ ., data=density, FUN=sum)
+	density$weed_code[density$weed_code == ""] <- NA
 
 	emerged <- data.frame(
 		r3[, c("Loc", "CropSystem", "PlotNo", "WAP", "HarvestDate")],

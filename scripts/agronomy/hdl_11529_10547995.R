@@ -5,7 +5,16 @@ carob_script <- function(path) {
 
 "Farmer participatory on-farm trials with CA technologies comparing with farmers’ practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory alternative cropping systems trials were conducted comparing to existing systems and to find out suitable and more profitable cropping systems, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers."
 
+issues <- "
+	Potato on raised beds: many plots have three or more of their five samples in common with other plots. The yields may not be real.
+	Mustard in Durgapur: the biomass on raised beds is high for the yield (harvest index of 0.12 to 0.14).
+"
+
 notes <- "
+	The three plots with mustard in Lakkhitari were not used. Their grain samples are those of three plots in Kolkonda and Durgapur.
+	The biomass of potato is the sum of fresh tubers and dry tops, and was not used.
+	Grain and biomass are sun-dried. The biomass is therefore fwy_total.
+	The coordinates of Borodarga are the median of the farms of the same node in hdl:11529/10548008.
 	K.kg.ha in the 2014-15 potato and wheat sheets equals 0.60 * MOP.kg.ha (K2O) and was converted to elemental K by dividing by 1.2051.
 	ZnSO4 product rates (6.25-12.5 kg/ha in maize and 2015-16 wheat) were not converted to elemental Zn_fertilizer because the hydrate form is unstated; ZnSO4 is recorded in fertilizer_type and gypsum product rates are stored in gypsum.
 	land_prep_method and crop_rotation were derived from the treatment codes (FP/CT = conventional, ST = strip tillage, BP = raised beds).
@@ -25,8 +34,9 @@ notes <- "
 		carob_contributor="Mitchelle Njukuya",
 		carob_effort=NA,
 		carob_date="2024-04-30",
+		carob_LLM="Claude Opus 5.6",
 		treatment_vars="land_prep_method;crop_rotation",
-		response_vars="yield;fwy_residue;dmy_total"
+		response_vars="yield;fwy_residue;fwy_total"
 	)
 
 	## process all -Rangpur files
@@ -79,7 +89,7 @@ notes <- "
 			trial_id=paste(r3$Trial.Code, r3$Node, r3$Site.No, sep="_"),
 			yield=r3$Calculation_Grain.yield.t.ha * 1000,
 			fwy_residue=r3$Straw.yield.t.ha * 1000,
-			dmy_total=r3$Biomass.t.ha * 1000
+			fwy_total=r3$Biomass.t.ha * 1000
 		)
 
 		## merge all
@@ -96,6 +106,10 @@ notes <- "
 	d$is_survey <- FALSE
 	d$irrigated <- TRUE
 	d$crop <- gsub("rabi maize", "maize", d$crop)
+	# mustard in Lakkhitari has the grain samples of other plots
+	d <- d[!(d$crop == "mustard" & d$location == "Lakkhitari"), ]
+	# fresh tubers and dry tops
+	d$fwy_total[d$crop == "potato"] <- NA
 	d$yield_part <- "grain"
 	d$yield_part[d$crop == "potato"] <- "tubers"
 	d$yield_part[d$crop == "mustard"] <- "seed"
@@ -138,14 +152,16 @@ notes <- "
 
 	geo <- data.frame(
 		location=c("Borodarga", "Mohanpur", "Kolkonda", "Lakkhitari", "Durgapur"),
-		latitude=c(25.7011, 25.9342, 25.8683, 25.88404, 25.55461),
-		longitude=c(89.3436, 88.6928, 89.2044, 89.25188, 89.29195),
-		geo_from_source=FALSE
+		latitude=c(25.4882, 25.9342, 25.8683, 25.88404, 25.55461),
+		longitude=c(89.2608, 88.6928, 89.2044, 89.25188, 89.29195),
+		geo_from_source=FALSE,
+		geo_source=c("hdl:11529/10548008", NA, NA, NA, NA),
+		geo_uncertainty=c(5000, NA, NA, NA, NA)
 	)
 
 	d <- merge(d, geo, by="location", all.x=TRUE)
 
-	carobiner::write_files(meta, d, path=path, notes=notes)
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }
 
 

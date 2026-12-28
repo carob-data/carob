@@ -119,7 +119,7 @@ notes <- "
 	w13 <- data.frame(
 		r34[rep(1:nrow(r34), length(sp13)), c("trial_id", "position", "rep", "treatment")],
 		DAP = 13L,
-		weed_species = rep(sp13, each=nrow(r34)),
+		weed_species = rep(gsub("^Digitaria$", "Digitaria sp.", sp13), each=nrow(r34)),
 		weed_density = as.numeric(unlist(r34[, sp13])) * 10000
 	)
 
@@ -127,7 +127,7 @@ notes <- "
 	w35 <- data.frame(
 		r56[rep(1:nrow(r56), length(sp35)), c("trial_id", "position", "rep", "treatment")],
 		DAP = 35L,
-		weed_species = rep(sp35, each=nrow(r56)),
+		weed_species = rep(gsub("^Digitaria$", "Digitaria sp.", sp35), each=nrow(r56)),
 		weed_density = as.numeric(unlist(r56[, paste(sp35, "density")])) * 10000,
 		dmy_weeds = as.numeric(unlist(r56[, paste(sp35, "biomass")])) * 10
 	)

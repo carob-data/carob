@@ -14,6 +14,7 @@ issues <- "
 notes <- "
 	Sun-dry biomass and straw yield (Biomass - air-dry grain) are fwy_total and fwy_residue (not oven-dry).
 	Grain is sun-dried. The moisture content is not in the data; 12% is given in the paper of the project (doi:10.1016/j.fcr.2019.04.005). It is not known for maize.
+	N, P and K were computed from the products and amounts of all applications, with standard grades, because the totals in the workbooks leave out some of them.
 	Site coordinates were geocoded (geo_from_source = FALSE). Bidyanandapur, Gaurangapur and Kalinagar have the coordinates of the district, because the ones that were found are not in Malda.
 "
 
@@ -38,6 +39,38 @@ notes <- "
 
 	ff <- grep("xlsx$", ff, value=TRUE)
 
+	# N, P and K in kg/ha for each plot, from the products and amounts (g/plot) of all applications.
+	# The totals in the workbooks leave out applications. Standard grades are used because some grades are missing or
+	# are those of another product. "0.435" is 10:26:26 (NPK) that Excel read as a time
+	get_npk <- function(f) {
+		r <- as.data.frame(carobiner::read.excel(f, sheet="6 - Fertilizer amounts ", col_names=FALSE, col_types="text"))
+		plots <- grep("^20[0-9]{2}", r[[1]])
+		header <- apply(r[1:(plots[1]-1), ], 2, \(x) paste(x[!is.na(x)], collapse="_"))
+		r <- r[plots, ]
+		area <- as.numeric(r[[grep("Plot size", header)[1]]])
+		grades <- list(urea=c(46, 0, 0), DAP=c(18, 46, 0), TSP=c(0, 46, 0), SSP=c(0, 16, 0), KCl=c(0, 0, 60), NPK=c(10, 26, 26))
+		npk <- matrix(0, nrow(r), 3)
+		for (i in grep("Product used", header)) {
+			product <- tolower(trimws(r[[i]]))
+			type <- rep(NA, nrow(r))
+			type[grepl("urea", product)] <- "urea"
+			type[grepl("dap", product)] <- "DAP"
+			type[grepl("tsp", product)] <- "TSP"
+			type[grepl("ssp", product)] <- "SSP"
+			type[grepl("mop|muriate", product)] <- "KCl"
+			type[grepl("^[0-9.]+$|n:p:k|10-26-26", product)] <- "NPK"
+			kgha <- suppressWarnings(as.numeric(r[[i+5]])) * 10 / area
+			# if the amount is missing (NA), the nutrients in that product are not known
+			for (j in which(!is.na(type) & !is.infinite(kgha))) {
+				g <- grades[[type[j]]]
+				npk[j, g > 0] <- npk[j, g > 0] + kgha[j] * g[g > 0] / 100
+			}
+		}
+		# nothing recorded
+		npk[rowSums(npk, na.rm=TRUE) == 0, ] <- NA
+		data.frame(N_fertilizer = npk[, 1], P_fertilizer = npk[, 2] / 2.29, K_fertilizer = npk[, 3] / 1.2051)
+	}
+
 	get_raw_data <- function(f) {
 		if (basename(f) == "Rabi Maize 2016-17-LT-all nodes-Malda.xlsx") {
 			skip1 = 3
@@ -54,8 +87,8 @@ notes <- "
 		nms <- c("Site.No", "Tmnt", "Grain.yield.t.ha", "TGW.g", "Biomass.t.ha", "Straw.yield.t.ha")
 		r2 <- r2[, nms]
 		
-		colnames(r3) <- gsub("Kg.ha_N.kg.ha", "N.kg.ha", colnames(r3))
-		nms <- c("Site.No", "Tmnt", "N.kg.ha", "P2O5.kg.ha", "K2O.kg.ha", "Gypsum.kg.ha", "ZnSO4.kg.ha", "Boric.acid.kg.ha", grep("Product.used", names(r3), value=TRUE))
+		r3 <- cbind(r3, get_npk(f))
+		nms <- c("Site.No", "Tmnt", "N_fertilizer", "P_fertilizer", "K_fertilizer", "Gypsum.kg.ha", "ZnSO4.kg.ha", "Boric.acid.kg.ha", grep("Product.used", names(r3), value=TRUE))
 		r3 <- r3[, nms]
 
 		r <- merge(r1, r2, by=c("Site.No", "Tmnt"))
@@ -90,9 +123,9 @@ notes <- "
 			emergence_days = r$X100pct.emergence.DAS,
 			anthesis_days = r$X50pct.anthesis.DAS,
 			maturity_days = r$X80pct.physiological.maturity.DAS,
-			N_fertilizer = r$N.kg.ha,
-			P_fertilizer = r$P2O5.kg.ha / 2.29,
-			K_fertilizer = r$K2O.kg.ha / 1.2051,
+			N_fertilizer = r$N_fertilizer,
+			P_fertilizer = r$P_fertilizer,
+			K_fertilizer = r$K_fertilizer,
 			B_fertilizer = r$Boric.acid.kg.ha * 0.1748,
 			S_fertilizer = 0,
 			Zn_fertilizer = 0,

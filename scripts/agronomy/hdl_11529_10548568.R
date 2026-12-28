@@ -58,7 +58,7 @@ notes <- "
 	d$weeding_method <- gsub("MEC", "mechanical", d$weeding_method)
 	d$weeding_method <- gsub("POST", "herbicide, post-emergence", d$weeding_method)
 	d$weeding_method <- gsub("PRE", "herbicide, pre-emergence", d$weeding_method)
-	d$weeding_method <- gsub("PRE+POST", "herbicide, pre- and post-emergence", d$weeding_method)
+	d$weeding_method <- gsub("+", ";", d$weeding_method, fixed=TRUE)
 
 	d$trial_id <- "1"
 

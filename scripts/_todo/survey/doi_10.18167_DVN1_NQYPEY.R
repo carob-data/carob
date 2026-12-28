@@ -172,6 +172,7 @@ notes <- "
 	typos <- c("Arachis hypogea"="Arachis hypogaea", "Eragrotis sp1"="Eragrostis sp1")
 	i <- long$weed_species %in% names(typos)
 	long$weed_species[i] <- typos[long$weed_species[i]]
+	long$weed_species <- gsub(" sp[0-9]*$", " sp.", long$weed_species)
 	# copies of MAD-RAK-326 to -337
 	long <- long[!(long$trial_id %in% paste0("MAD-RAK-", 462:473)), ]
 

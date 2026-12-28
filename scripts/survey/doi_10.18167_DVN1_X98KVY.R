@@ -114,6 +114,13 @@ Characterization of weed communities of food crops (groundnut, maize, sweet pota
     weed_species = trimws(r3[[3]][i]),
     weed_family = trimws(r3[[2]][i])
   )
+  # remove the authors of the names, correct the spelling and use the accepted names
+  spp$weed_species <- sub("^(\\S+ \\S+( (var\\.|subsp\\.) \\S+)?).*$", "\\1", spp$weed_species)
+  spp$weed_species <- carobiner::replace_values(spp$weed_species, c(
+    "Bacopa sp1" = "Bacopa sp.", "Boerhaavia erecta" = "Boerhavia erecta", "Crinum sp1" = "Crinum sp.", "Cyperus halpan" = "Cyperus haspan",
+    "Hyptislanceolata Poir." = "Hyptis lanceolata", "Leptochloa caerulescens" = "Leptochloa coerulescens", "Panicum grand" = "Panicum sp.",
+    "Vitex sp1" = "Vitex sp."
+  ))
   spp <- spp[spp$code != "PYLNI", ] # merged into PYLAM in Floristique
   
   ## species level (long) records

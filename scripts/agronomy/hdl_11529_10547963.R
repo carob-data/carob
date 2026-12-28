@@ -15,6 +15,7 @@ issues <- "
 notes <- "
 	Grain and biomass are sun-dried. The moisture content is not in the data; 12% is given in the paper. It is not known for maize.
 	The 1000 grain weight of maize was computed for 500 kernels, but the samples had 100 kernels. It was multiplied with 5 where this was the case.
+	N, P and K were computed from the products and amounts of all applications, with standard grades, because the totals in the workbooks leave out some of them.
 	The sheets are combined by row, because the names of farmers are not always spelled in the same way; parsed Excel serial dates in pesticide/weeding columns.
 	The coordinates are the mean of the farms of the same node in hdl:11529/10548071 (rice in the same trials). They are not given for Bijoy Nagar (Premtoli), which has the mean of the other nodes.
 "
@@ -51,6 +52,38 @@ notes <- "
       x <- norm_keys(x[!(x$location %in% c(NA, "0")) & !(x$treatment %in% c(NA, "0")), ])
       stopifnot(nrow(d) == nrow(x), all(d$location == x$location), all(d$treatment == x$treatment | x$treatment == "CT" | d$treatment == "CT"))
       cbind(d, x[!(names(x) %in% names(d))])
+   }
+
+   # N, P and K in kg/ha for each plot, from the products and amounts (g/plot) of all applications.
+   # The totals in the workbooks leave out applications. Standard grades are used because some grades are missing or
+   # are those of another product. "0.435" is 10:26:26 (NPK) that Excel read as a time
+   get_npk <- function(f) {
+      r <- as.data.frame(carobiner::read.excel(f, sheet="6 - Fertilizer amounts ", col_names=FALSE, col_types="text"))
+      plots <- grep("^20[0-9]{2}", r[[1]])
+      header <- apply(r[1:(plots[1]-1), ], 2, \(x) paste(x[!is.na(x)], collapse="_"))
+      r <- r[plots, ]
+      area <- as.numeric(r[[grep("Plot size", header)[1]]])
+      grades <- list(urea=c(46, 0, 0), DAP=c(18, 46, 0), TSP=c(0, 46, 0), SSP=c(0, 16, 0), KCl=c(0, 0, 60), NPK=c(10, 26, 26))
+      npk <- matrix(0, nrow(r), 3)
+      for (i in grep("Product used", header)) {
+         product <- tolower(trimws(r[[i]]))
+         type <- rep(NA, nrow(r))
+         type[grepl("urea", product)] <- "urea"
+         type[grepl("dap", product)] <- "DAP"
+         type[grepl("tsp", product)] <- "TSP"
+         type[grepl("ssp", product)] <- "SSP"
+         type[grepl("mop|muriate", product)] <- "KCl"
+         type[grepl("^[0-9.]+$|n:p:k|10-26-26", product)] <- "NPK"
+         kgha <- suppressWarnings(as.numeric(r[[i+5]])) * 10 / area
+         # if the amount is missing (NA), the nutrients in that product are not known
+         for (j in which(!is.na(type) & !is.infinite(kgha))) {
+            g <- grades[[type[j]]]
+            npk[j, g > 0] <- npk[j, g > 0] + kgha[j] * g[g > 0] / 100
+         }
+      }
+      # nothing recorded
+      npk[rowSums(npk, na.rm=TRUE) == 0, ] <- NA
+      data.frame(N_fertilizer = npk[, 1], P_fertilizer = npk[, 2] / 2.29, K_fertilizer = npk[, 3] / 1.2051)
    }
 
    process <- function(f){
@@ -174,13 +207,11 @@ notes <- "
          fertilizer_amount= rowSums(r4[,c("Total.TSP.kg.ha", "Total.MOP.kg.ha", "Gypsum.kg.ha")]),
          fertilizer_price = r4$Total.fertiliser.cost.Tk.ha / rowSums(r4[, c("Total.TSP.kg.ha", "Total.MOP.kg.ha", "Gypsum.kg.ha")]), ## BDT/kg
          currency= "BDT",
-         N_fertilizer= r4$N,
-         P_fertilizer= r4$P / 2.29, # P2O5 to P
-         K_fertilizer= r4$K / 1.2051, # K2O to K
          gypsum= r4$Gypsum.kg.ha.1
       )
       
       d <- add_sheet(d, d5)
+      d <- cbind(d, get_npk(f))
 
       ## Pesticide applications
       r5 <- carobiner::read.excel.hdr(f, sheet = "9 - Pesticide applications", skip=4)
@@ -300,6 +331,9 @@ notes <- "
    d$insecticide_product <- gsub("Karata|karate", "lambda-cyhalothrin", d$insecticide_product)
 
 ## Fixing weeding 
+   d$weeding_method <- carobiner::replace_values(d$weeding_method, c(
+      "Herbicide application" = "herbicide", "Roundup" = "herbicide", "Weeding" = "unknown", "weeding" = "unknown"
+   ))
    d$weeding_implement[grepl("Hand|Manual", d$weeding_implement)] <- "manual"
    d$weeding_implement[grepl("Sprayer", d$weeding_implement)] <- "unknown"
    

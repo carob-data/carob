@@ -422,7 +422,7 @@ Datasets from the Area-Based Farm Household Survey in 11 provinces from the Meko
 		ai("quinalphos", "KINALUX", "KINALUX 25EC", "KINANLUX"),
 		ai("indoxacarb", "INDO SUPER", "INDOXACARB", "AMMATE"),
 		ai("fipronil", "REGENT", "GERENT", "REGEN", "CAGENT", "CAGENT 3G"),
-		ai("cartab", "PADAN", "BADAN", "BADANG"),
+		ai("cartap", "PADAN", "BADAN", "BADANG"),
 		ai("chlorantraniliprole", "PREVATHON", "REVATHON", "REVARTHON"),
 		ai("chlorpyrifos;cypermethrin", "TUNGCYDAN"),
 		ai("emamectin benzoate", "ANGUN", "AMAMECTIN", "EMAMECTIN", "EMAPLANT", "EMAK"),

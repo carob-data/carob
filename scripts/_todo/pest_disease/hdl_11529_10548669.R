@@ -8,7 +8,7 @@
 # dmy_weeds: oven-dry weed biomass (kg/ha)
 
 ## NEW VALUES
-# weed_species: "broadleaf weeds" and "grass weeds" are the weed groups counted by the protocol
+# weed_species: "broadleaf" and "grass" are the weed groups counted by the protocol
 # weed_species: "all weeds" is the whole weed community, weighed together
 # weed_species: "elve", "estrellita", "l de paj" are Spanish field-book names that could not be identified
 
@@ -153,11 +153,11 @@ notes <- "
 
 	# field-book names of the weeds; the groups are totals over the species counted
 	wsp <- c(
-		"Verd" = "purslane", "Quint" = "amaranth", "Golon" = "spurge",
-		"Coquillo" = "nutsedge", "Oxalis" = "woodsorrel", "Elve" = "elve",
-		"Alpistillo" = "canarygrass", "Estrellita" = "estrellita",
-		"L de paj" = "l de paj", "Malva" = "mallow", "Tomatillo" = "ground cherry",
-		"H.ANCHA" = "broadleaf weeds", "H.ANGOSTA" = "grass weeds"
+		"Verd" = "Portulaca oleracea", "Quint" = "Amaranthus sp.", "Golon" = "Euphorbia sp.",
+		"Coquillo" = "Cyperus sp.", "Oxalis" = "Oxalis sp.", "Elve" = "elve",
+		"Alpistillo" = "Phalaris sp.", "Estrellita" = "estrellita",
+		"L de paj" = "l de paj", "Malva" = "Malva sp.", "Tomatillo" = "Physalis sp.",
+		"H.ANCHA" = "broadleaf", "H.ANGOSTA" = "grass"
 	)
 
 	# two 0.50 m long quadrats, each as wide as a 0.75 m bed, were sampled per plot

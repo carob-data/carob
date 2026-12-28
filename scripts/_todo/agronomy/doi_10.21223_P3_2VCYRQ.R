@@ -43,7 +43,6 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=2,
 		data_organization = "CIP",
 		publication = "doi:10.3390/agronomy12122921",
-		related_to = "overlaps:doi_10.21223_LNLR9B",
 		project = NA,
 		design = "RCBD",
 		data_type = "experiment",

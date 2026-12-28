@@ -46,7 +46,7 @@ carob_script <- function(path) {
 	  weeding_done =TRUE,
 	  weeding_dates = "2021-11-27;2021-12-03;2022-01-11;2022-03-02",
 	  weeding_times = 4L,
-	  weed_species = "Bouteloua;Pennisetum clandestinum",
+	  weed_species = "Bouteloua sp.;Pennisetum clandestinum",
 
 	  fungicide_used= TRUE,
 	  fungicide_product = "mancozeb;benomyl",

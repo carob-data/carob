@@ -4,6 +4,7 @@
 ## NEW VARIABLES
 # quadrat_id: number of the quadrat (1 to 5) in each half of the field
 # weed_family: botanical family of the weed species
+# weed_code: code of the source for weeds without a name (weed_species is "unknown")
 
 carob_script <- function(path) {
 
@@ -117,7 +118,7 @@ notes <- "
 		"BRALA", "Urochloa lata", "Poaceae", "BULBA", "Bulbostylis barbata", "Cyperaceae",
 		"BULCI", "Bulbostylis cioniana", "Cyperaceae", "CASOB", "Senna obtusifolia", "Fabaceae Caesalpiniaceae",
 		"CEOAR", "Celosia argentea", "Amaranthaceae", "CLEVI", "Cleome viscosa", "Cleomaceae",
-		"COMBE", "Commelina benghalensis", "Commelinaceae", "COMFO", "Commelina forskalaei", "Commelinaceae",
+		"COMBE", "Commelina benghalensis", "Commelinaceae", "COMFO", "Commelina forskaolii", "Commelinaceae",
 		"CRGOL", "Corchorus olitorius", "Malvaceae", "CRGTD", "Corchorus tridens", "Malvaceae",
 		"CUMME", "Cucumis melo", "Cucurbitaceae", "CYPES", "Cyperus esculentus", "Cyperaceae",
 		"CYPRO", "Cyperus rotundus", "Cyperaceae", "DAAOL", "Daniellia oliveri", "Fabaceae",
@@ -141,7 +142,9 @@ notes <- "
 	colnames(spp) <- c("code", "weed_species", "weed_family")
 	long <- merge(long, spp, by="code", all.x=TRUE)
 	i <- is.na(long$weed_species)
-	long$weed_species[i] <- long$code[i]
+	long$weed_species[i] <- "unknown"
+	long$weed_code <- NA_character_
+	long$weed_code[i] <- long$code[i]
 	long$code <- NULL
 
 	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)

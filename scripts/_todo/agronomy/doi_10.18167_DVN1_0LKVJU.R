@@ -237,6 +237,9 @@ notes <- "
 		weed_species = long2$taxo_name,
 		weed_species_cover = long2$value
 	)
+	long2$weed_species <- carobiner::replace_values(long2$weed_species, c(
+		"Amaranthus sp" = "Amaranthus sp.", "Datura inoxia" = "Datura innoxia"
+	))
 	long <- carobiner::bindr(long1, long2)
 	long <- merge(d[d$crop == "sugarcane", c("record_id", "trial_id", "plot_id")], long, by="plot_id")
 

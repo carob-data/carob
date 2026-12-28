@@ -118,7 +118,7 @@ notes <- "
 		"Cajanus scarabeoides"="Cajanus scarabaeoides", "Cassia mimosoïdes"="Cassia mimosoides",
 		"Celosia trygina"="Celosia trigyna", "Chrysantellum americanum"="Chrysanthellum americanum",
 		"Corchorus olitorus"="Corchorus olitorius", "Crassocephalum crepidiodes"="Crassocephalum crepidioides",
-		"Cyperus (gris vert)"="Cyperus sp. (grey-green)", "Digitaria longifloria"="Digitaria longiflora",
+		"Cyperus (gris vert)"="Cyperus sp. (grey-green)", "Cyperus spp."="Cyperus sp.", "Digitaria longifloria"="Digitaria longiflora",
 		"Digitaria umbertii"="Digitaria humbertii", "Echinocloa colona"="Echinochloa colona",
 		"espèce X"="unidentified species X", "Fimbristilis sp."="Fimbristylis sp.", "Ipomea bolusiana"="Ipomoea bolusiana",
 		"Killinga erecta"="Kyllinga erecta", "Melenis repens"="Melinis repens", "Melinis munitiflora"="Melinis minutiflora",

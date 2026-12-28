@@ -114,6 +114,15 @@ Weed survey of food crop (cassava, maize, okra) in the peri-urban area of the Ab
 	)
 	long <- merge(long, species, by="code", all.x=TRUE)
 	long$weed_species[long$code == "HXESC"] <- "unknown"
+	# some names have double or non-breaking spaces
+	long$weed_species <- gsub("[ \u00a0]+", " ", long$weed_species)
+	# remove the authors of the names, correct the spelling and use the accepted names
+	i <- !(long$weed_species %in% c("Clerodendrum splendidum Wall. ex Griff."))
+	long$weed_species[i] <- sub("^(\\S+ \\S+( (var\\.|subsp\\.) \\S+)?).*$", "\\1", long$weed_species[i])
+	long$weed_species <- carobiner::replace_values(long$weed_species, c(
+		"Arachis sp1" = "Arachis sp.", "Cassia hirsutaL." = "Cassia hirsuta", "Leptochloa caerulescens" = "Leptochloa coerulescens",
+		"Rhynchelytrum repens" = "Rhynchelythrum repens", "Schwenkia americana" = "Schwenckia americana"
+	))
 	long$code <- NULL
 	long <- long[order(long$trial_id, long$weed_species), ]
 

@@ -74,6 +74,11 @@ notes <- "
                   width=rr$width,
                   yield=rr$yield)
 
+	# correct the spelling and use the accepted names
+	d$weed_species <- carobiner::replace_values(d$weed_species, c(
+		"Black Jack, Macdonald weed" = "Bidens pilosa;Galinsoga parviflora", "Macdonald weed" = "Galinsoga parviflora"
+	))
+
 	# standardize pest_species and disease to terminag controlled vocabularies
 	clean_list <- function(x, map) {
 		vapply(x, function(s) {

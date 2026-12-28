@@ -77,6 +77,9 @@ carob_script <- function(path) {
 	weeds[weeds == "-"] <- NA
 	weeds <- gsub("wonderingjew|wanderingjew", "wandering jew", weeds)
 	weeds <- gsub(", | and ", ";", weeds)
+	weeds <- gsub("blackjack", "Bidens pilosa", weeds)
+	weeds <- gsub("goat weed", "Ageratum conyzoides", weeds)
+	weeds <- gsub("macdonald eye", "Galinsoga parviflora", weeds)
 
 	d <- data.frame(
 		hhid = r$Farmer_ID,

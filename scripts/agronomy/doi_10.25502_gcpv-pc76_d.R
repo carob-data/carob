@@ -116,6 +116,27 @@ notes <- "
 		weed_species = r2$WeedSpecies
 	)
 
+	# correct the spelling and use the accepted names
+	d2$weed_species <- carobiner::replace_values(d2$weed_species, c(
+		"Acmella branchglossa" = "Acmella brachyglossa", "Allium spp" = "Allium sp.", "Amarantus spinosus" = "Amaranthus spinosus",
+		"Aspilla africana" = "Aspilia africana", "Axonopus spp" = "Axonopus sp.", "Biden pilosa" = "Bidens pilosa",
+		"Borreria spp" = "Borreria sp.", "Calapogonium mucunoides" = "Calopogonium mucunoides", "Carsia obtusifolia" = "Cassia obtusifolia",
+		"Celosia spp" = "Celosia sp.", "Cenchrus spp" = "Cenchrus sp.", "Cochorus spp" = "Corchorus sp.",
+		"Corchorus olitorus" = "Corchorus olitorius", "Crotalaria spp" = "Crotalaria sp.", "Cyper haspar" = "Cyperus haspan",
+		"Dioscorea spp" = "Dioscorea sp.", "Dissotis sp" = "Dissotis sp.", "Eragrostis spp" = "Eragrostis sp.", "Erisema spp" = "Eriosema sp.",
+		"Euphorpia heterophylla" = "Euphorbia heterophylla", "Euphorpia hyssopifolia" = "Euphorbia hyssopifolia", "Gladiolus sp" = "Gladiolus sp.",
+		"Gomephrena celosiodes" = "Gomphrena celosioides", "Heterostis rotundifolia" = "Heterotis rotundifolia", "Hydrolea spp" = "Hydrolea sp.",
+		"Ipomea involucrata" = "Ipomoea involucrata", "Ipomoea batata" = "Ipomoea batatas", "Ipomoea eritrocarpa" = "Ipomoea eriocarpa",
+		"Ipomoea spp" = "Ipomoea sp.", "Ludwigia sp" = "Ludwigia sp.", "Mariscus alternifolia" = "Mariscus alternifolius",
+		"Mitracarpus vilosus" = "Mitracarpus villosus", "Mollugo spp" = "Mollugo sp.", "Oldenlandia spp" = "Oldenlandia sp.",
+		"Pasplum scrobiculatum" = "Paspalum scrobiculatum", "Pennisetum pedunculatum" = "Pennisetum pedicellatum",
+		"Pennisetum spp" = "Pennisetum sp.", "Phyllantus amarus" = "Phyllanthus amarus", "Physalis unguiculata" = "Physalis angulata",
+		"Pteridium spp" = "Pteridium sp.", "Sclerocarpus" = "Sclerocarpus sp.", "Scoparia spp" = "Scoparia sp.",
+		"Sebastian spp" = "Sebastiania sp.", "Sedges" = "sedge", "Spermacoce spp" = "Spermacoce sp.", "Tridax pocumbens" = "Tridax procumbens",
+		"Triumfetta spp" = "Triumfetta sp.", "Unidentified broadleaf" = "unidentified broadleaf", "Veronia spp" = "Vernonia sp.",
+		"Vicoa spp" = "Vicoa sp."
+	))
+
 	d <- merge(d1, d2, by= intersect(names(d1), names(d2)), all = TRUE)
 	
 	d <- d[!duplicated(d$record_id),]

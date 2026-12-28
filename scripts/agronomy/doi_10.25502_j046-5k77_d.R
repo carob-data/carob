@@ -97,6 +97,47 @@ notes <- "
 
 	### aggregate weed species per plot (UniqueID) so yield rows are not duplicated
 	r2w <- r2[!is.na(r2$WeedSpecies) & trimws(r2$WeedSpecies) != "", c("UniqueID", "WeedSpecies")]
+	# correct the spelling and use the accepted names
+	r2w$WeedSpecies <- trimws(r2w$WeedSpecies)
+	r2w$WeedSpecies <- carobiner::replace_values(r2w$WeedSpecies, c(
+		"Acmella" = "Acmella sp.", "Acmilla branchglossa" = "Acmella brachyglossa", "Acroceras zizaniodes" = "Acroceras zizanioides",
+		"Althernanthera spp" = "Alternanthera sp.", "Alysicarpus" = "Alysicarpus sp.", "Amarantus spinosus" = "Amaranthus spinosus",
+		"Aspilla africana" = "Aspilia africana", "Axonopus sp" = "Axonopus sp.", "Bideenpilosa" = "Bidens pilosa", "Borreria spp" = "Borreria sp.",
+		"Brachiaria spp" = "Brachiaria sp.", "Broadleaf 1" = "unidentified broadleaf", "Calapogonium mucunoides" = "Calopogonium mucunoides",
+		"Carsia obtusifolia" = "Cassia obtusifolia", "Celosia iserti" = "Celosia isertii", "Celosia leptostachis" = "Celosia leptostachya",
+		"Chamachrista" = "Chamaecrista sp.", "Cissampelos spp" = "Cissampelos sp.", "Cleome spp" = "Cleome sp.", "Cochorus spp" = "Corchorus sp.",
+		"Corchorus olitorus" = "Corchorus olitorius", "Corchorus tricularia" = "Corchorus trilocularis", "Crotalaria spp" = "Crotalaria sp.",
+		"Cucumis spp" = "Cucumis sp.", "Cyathula prosrata" = "Cyathula prostrata", "Cyper haspar" = "Cyperus haspan",
+		"Cyper rotundus" = "Cyperus rotundus", "Cyper sedge" = "sedge", "Dioda spp" = "Diodia sp.", "Dioscorea spp" = "Dioscorea sp.",
+		"Dissotis" = "Dissotis sp.", "Euphorpia heterophylla" = "Euphorbia heterophylla",
+		"Fimbristylis littoralis/bulbistylis" = "Fimbristylis littoralis", "Fimbryastilia" = "Fimbristylis sp.",
+		"Fleurya astuaris" = "Fleurya aestuans", "Gladiolus" = "Gladiolus sp.", "Glorioza superb" = "Gloriosa superba",
+		"Gomephrena celosiodes" = "Gomphrena celosioides", "Grasses" = "grass", "Haungana madagaseanensis" = "Harungana madagascariensis",
+		"Heterostis rotundifolia" = "Heterotis rotundifolia", "Hibisus spp" = "Hibiscus sp.", "Hibscus asper" = "Hibiscus asper",
+		"Hyptis spp" = "Hyptis sp.", "Icacina" = "Icacina sp.", "Ipomea batata" = "Ipomoea batatas", "Ipomea eritrocarpa" = "Ipomoea eriocarpa",
+		"Ipomea involucrata" = "Ipomoea involucrata", "Ipomea mauritiana" = "Ipomoea mauritiana", "Ipomea spp" = "Ipomoea sp.",
+		"Ipomea triloba" = "Ipomoea triloba", "Kylinga" = "Kyllinga sp.", "Kylinga erecta" = "Kyllinga erecta",
+		"Leurya aestuans" = "Fleurya aestuans", "Linderia" = "Lindernia sp.", "Lufa cylindrical" = "Luffa cylindrica", "Mariscus" = "Mariscus sp.",
+		"Mariscus alternifolia" = "Mariscus alternifolius", "Merremia aequptia" = "Merremia aegyptia", "Millitia spp" = "Millettia sp.",
+		"Mimosa" = "Mimosa sp.", "Mormodica spp" = "Momordica sp.", "Mtracarpus" = "Mitracarpus sp.", "NoWeed" = "none",
+		"Okra" = "Abelmoschus esculentus", "Oldenladia spp" = "Oldenlandia sp.", "Pasiflora spp" = "Passiflora sp.", "Paspalum" = "Paspalum sp.",
+		"Pasplum scrobiculatum" = "Paspalum scrobiculatum", "Pennisetum pendiculatum" = "Pennisetum pedicellatum",
+		"Pennisetum polysachion" = "Pennisetum polystachion", "Pepperomia pellucida" = "Peperomia pellucida",
+		"Phyllantus amarus" = "Phyllanthus amarus", "Physalis anguiculata" = "Physalis angulata", "Physalis micratha" = "Physalis micrantha",
+		"Physalis spp" = "Physalis sp.", "Plastostoma" = "Platostoma sp.", "Platostime african" = "Platostoma africanum",
+		"Portulace olearcea" = "Portulaca oleracea", "Pouzozia" = "Pouzolzia sp.", "Pteridium spp" = "Pteridium sp.",
+		"Rottboellia" = "Rottboellia sp.", "Scoparia spp" = "Scoparia sp.", "Scotalaria retussa" = "Crotalaria retusa", "Sedges" = "sedge",
+		"Senna spp" = "Senna sp.", "Serena occidentalis" = "Senna occidentalis", "Seteria barbata" = "Setaria barbata",
+		"Seteria pumula" = "Setaria pumila", "Sida rhmbifolia" = "Sida rhombifolia", "Sidas acuta" = "Sida acuta",
+		"Solanium nigron" = "Solanum nigrum", "Solanium spp" = "Solanum sp.", "Spermacoce spp" = "Spermacoce sp.",
+		"Spigella anthelmia" = "Spigelia anthelmia", "Spillanthes filicalis" = "Spilanthes filicaulis",
+		"Starchytarpheta cayenensis" = "Stachytarpheta cayennensis", "Stylosathes hamata" = "Stylosanthes hamata",
+		"Tephorsia bracteolata" = "Tephrosia bracteolata", "Tephosia" = "Tephrosia sp.", "Tephrosia like" = "Tephrosia sp.",
+		"Tithonia diversifoilia" = "Tithonia diversifolia", "Tridax pocumbens" = "Tridax procumbens",
+		"Triumphetta cordifolia" = "Triumfetta cordifolia", "Triumphetta sp" = "Triumfetta sp.", "Unidentified spp" = "unknown",
+		"Urena spp" = "Urena sp.", "Venornia ambiqua" = "Vernonia ambigua", "Veronia" = "Vernonia sp.", "Veronmia" = "Vernonia sp.",
+		"Vigna like" = "Vigna sp.", "Wild corchorus" = "Corchorus sp.", "Zonia" = "Zornia sp.", "ludwajia" = "Ludwigia sp."
+	))
 	d2 <- aggregate(WeedSpecies ~ UniqueID, data = r2w, FUN = function(x) paste(sort(unique(trimws(x))), collapse = ";"))
 	names(d2) <- c("uid", "weed_species")
 	d <- merge(d, d2, by = "uid", all.x = TRUE, sort = FALSE)

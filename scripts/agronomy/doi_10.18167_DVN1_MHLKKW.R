@@ -12,6 +12,8 @@ More specificially, the dataset contains weather data, crop yield, soil properti
 "
 
 issues <- "
+	The moisture content of the grain is not reported. It is probably 15% for maize, because the dry matter yields of this trial in doi:10.18167/DVN1/EGJXVL are 0.85 times the yields here.
+	The moisture content of cowpea, groundnut and soybean yield is unknown.
 	Fractionation sheet does not include plot_id/date keys for direct linking to the main plot table.
 	Monthly max/min air temperature sheets are annual/monthly summaries rather than daily series and are not merged into wth.
 "
@@ -122,8 +124,9 @@ notes <- "
 	d$cycle <- NULL
 
 	d$yield_part <- "grain"
-	d$yield_isfresh <- FALSE
-	d$yield_moisture <- 0
+	# not reported; derived from the dry matter yields in doi:10.18167/DVN1/EGJXVL
+	d$yield_isfresh <- TRUE
+	d$yield_moisture <- ifelse(d$crop == "maize", 15, NA)
 
 	carobiner::write_files(path, meta, d, wth = wth, issues=issues, notes=notes)
 }

@@ -9,6 +9,7 @@ issues <- "
 	Rows with missing yield, and three plots without a crop (yield is zero, no planting date), are dropped.
 	The five samples of a plot are nearly always the same fractions of their mean. They were probably computed from the yield of the plot.
 	The biomass of 2016-17 was computed with a fixed harvest index (for example, 0.398 for all maize in Dogachi). It is not used.
+	Urea on one plot in Udaynagar (site 11, 2016-17) is 1050 kg/ha, probably a typing error. N is not given.
 	Maize yields in Katheli for 2015-16 are high (up to 15.3 t/ha).
 "
 
@@ -16,6 +17,9 @@ notes <- "
 	The sheets of a workbook have the same plots in the same order, and are combined by row. Some sheets have no node name, and a site can have the same treatment twice.
 	The coordinates are the mean of the sites of the same node in hdl:11529/10547958 (rice in the same trials).
 	Biomass and straw are sun-dried.
+	N, P and K were computed from the products and amounts of all applications, with standard grades, because the totals in the workbooks leave out some of them.
+	Urea+MOP in Tikapatti (2015-16) is taken as half urea and half MOP, as in the totals of the workbook.
+	Zinc sulphate was used on 45 plots; the zinc content is not known, and Zn_fertilizer is not given.
 	Fixed shifted treatcode/treatname lookup (previously 22 codes vs 21 names, shifting all treatments from UPTR-ZTW onward) and added land_prep_method derived from treatment tillage codes (CT -> conventional, ZT -> none, UP -> not puddled).
 	Fixed day/month swap in Katheli_2 CTM planting_date (2014-04-12 -> 2014-12-04, matching Katheli_2 ZTM and Katheli_321 harvested 2015-05-27) and Excel serial date origin to 1899-12-30.
 "
@@ -36,6 +40,41 @@ notes <- "
 		response_vars = "yield",
 		treatment_vars = "land_prep_method;intercrops"
 	)
+
+	# N, P and K in kg/ha for each plot, from the products and amounts (g/plot) of all applications.
+	# The totals in the workbooks leave out applications. Standard grades are used because some grades are missing or
+	# are those of another product. "0.435" is 10:26:26 (NPK) that Excel read as a time
+	get_npk <- function(f) {
+		r <- as.data.frame(carobiner::read.excel(f, sheet="6 - Fertilizer amounts ", col_names=FALSE, col_types="text"))
+		plots <- grep("^20[0-9]{2}", r[[1]])
+		header <- apply(r[1:(plots[1]-1), ], 2, \(x) paste(x[!is.na(x)], collapse="_"))
+		r <- r[plots, ]
+		area <- as.numeric(r[[grep("Plot size", header)[1]]])
+		grades <- list(urea=c(46, 0, 0), DAP=c(18, 46, 0), TSP=c(0, 46, 0), SSP=c(0, 16, 0), KCl=c(0, 0, 60), NPK=c(10, 26, 26),
+			# the total in the workbook is for half of each
+			mix=c(23, 0, 30))
+		npk <- matrix(0, nrow(r), 3)
+		for (i in grep("Product used", header)) {
+			product <- tolower(trimws(r[[i]]))
+			type <- rep(NA, nrow(r))
+			type[grepl("urea", product)] <- "urea"
+			type[grepl("dap", product)] <- "DAP"
+			type[grepl("tsp", product)] <- "TSP"
+			type[grepl("ssp", product)] <- "SSP"
+			type[grepl("mop|muriate", product)] <- "KCl"
+			type[grepl("^[0-9.]+$|n:p:k|10-26-26", product)] <- "NPK"
+			type[grepl("urea.*mop", product)] <- "mix"
+			kgha <- suppressWarnings(as.numeric(r[[i+5]])) * 10 / area
+			# if the amount is missing (NA), the nutrients in that product are not known
+			for (j in which(!is.na(type) & !is.infinite(kgha))) {
+				g <- grades[[type[j]]]
+				npk[j, g > 0] <- npk[j, g > 0] + kgha[j] * g[g > 0] / 100
+			}
+		}
+		# nothing recorded
+		npk[rowSums(npk, na.rm=TRUE) == 0, ] <- NA
+		data.frame(N_fertilizer = npk[, 1], P_fertilizer = npk[, 2] / 2.29, K_fertilizer = npk[, 3] / 1.2051)
+	}
 
 	## process all Wheat and Maize - Purnea files
 	proc_data <- function(f) {
@@ -60,16 +99,10 @@ notes <- "
 		}
 
 		r2 <- carobiner::read.excel.hdr(f, sheet = "6 - Fertilizer amounts ", skip = 4, hdr = 3)
-		colnames(r2) <- gsub("P.kg.ha|P.2O5.kg.ha", "P2O5.kg.ha", colnames(r2))
-		colnames(r2) <- gsub("K.kg.ha", "K2O.kg.ha", colnames(r2))
-		colnames(r2) <- gsub("Zn.kg.ha", "ZnSO4.kg.ha", colnames(r2))
 
 		r2 <- r2[!is.na(r2$Tmnt), ]
 		d2 <- data.frame(
-			N_fertilizer = r2$N.kg.ha,
-			P_fertilizer = r2$P2O5.kg.ha / 2.29,
-			K_fertilizer = r2$K2O.kg.ha / 1.2051,
-			Zn_fertilizer = r2$ZnSO4.kg.ha
+			get_npk(f)
 		)
 		d2$fertilizer_type <- apply(r2[, grep("Application_Product.used", names(r2))], 1,
 			\(i) paste(unique(i), collapse = ";"))
@@ -176,6 +209,7 @@ notes <- "
 	d <- d[!is.na(d$yield), ]
 	# not planted
 	d <- d[!(d$yield == 0 & is.na(d$planting_date)), ]
+	d$N_fertilizer[which(d$N_fertilizer > 400)] <- NA   # see issues
 	# biomass computed with a fixed harvest index
 	d$fwy_total[d$year == "2016-17"] <- NA
 	d$year <- NULL

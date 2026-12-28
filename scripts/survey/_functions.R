@@ -253,6 +253,16 @@ do_LCAS <- function(r) {
 		d$stalk_lodging <- ifelse(is.na(lodg), as.character(NA), paste0(lodg, "%"))
 	}
 
+	# correct the spelling and use the accepted names
+	weed_names <- c(
+		"Alternenthera philoxeroides" = "Alternanthera philoxeroides", "Alternenthera sessils" = "Alternanthera sessilis",
+		"Ammania sp." = "Ammannia sp.", "Anagalis arvensis" = "Anagallis arvensis", "Cynadon dactylon" = "Cynodon dactylon",
+		"Echinochloa crusgalli" = "Echinochloa crus-galli", "Eclipta prostrate" = "Eclipta prostrata",
+		"Gnaphalium purpurium" = "Gnaphalium purpureum", "Ipomoea aquatic" = "Ipomoea aquatica", "Malwa parviflora" = "Malva parviflora",
+		"Medicago denticulate" = "Medicago denticulata", "Melilotus indica" = "Melilotus indicus", "Other" = "other",
+		"Paspalum distichium" = "Paspalum distichum", "Phylanthus niruri" = "Phyllanthus niruri", "Physallis micrantha" = "Physalis micrantha",
+		"Sphenochlea zeylanica" = "Sphenoclea zeylanica", "Weedy rice" = "weedy rice"
+	)
 	weed_cols <- intersect(c("K.q5702_top1stWeed", "K.q5703_top2ndWeed", "K.q5704_top3rdWeed",
 		"K.q5705_top4thWeed", "K.q5706_top5thWeed"), names(r))
 	if (length(weed_cols) > 0) {
@@ -262,6 +272,9 @@ do_LCAS <- function(r) {
 			if (length(v) == 0) return(as.character(NA))
 			v <- gsub("^(Rc|Wh)_", "", v)
 			v <- gsub("_", " ", v)
+			v <- gsub(" (spp|species)$", " sp.", v)
+			i <- v %in% names(weed_names)
+			v[i] <- weed_names[v[i]]
 			paste(unique(v), collapse="; ")
 		})
 		d$weed_species <- wm
@@ -287,7 +300,7 @@ do_LCAS <- function(r) {
 			c("\\b(ac+[ei]+p[hf]*[ae]t[ae]?|as[ai]?p[hf]*[ae]t[ae]?|es[ph]*at[ae]|is[ph]*at[ae]|asataf|ac[ei]phat)\\b", "acephate"),
 			c("\\b(super\\s*killer|u?staa?d|ostaa?d|usdad|a+rth?r?in[ae]?|artin|cyper?m[aeio][a-z]*|cvpermethrin|cyperthrin|cyermeth[a-z]*|cypromith[a-z]*|cyperhit|cypher\\s*mithilin|simbuk|simca|simka|symca|cimka|cmika|colt|ripcord|repcord)\\b", "cypermethrin"),
 			c("\\b(ch?l?o?r[aeio]?[a-z]*(py|pi|pa|pe|pu|po|pr)[a-z]*(ph|f)[a-z]*|cbloriapairiphos|clopariphous|chloropyipos|ch?l?o?r?a?l?o?ra|ch?al[ao]r[ao]?|ch?l?oro|clora|calora|chalpra|chalro|chalroa|chslora|chalamin[ae]?|chalmine|chlamin|cor[ao]b[ao]n|ranger|l[ei]thal|d[auo]r?s[bw]an|tricel)\\b", "chlorpyrifos"),
-			c("\\b(padan|cart[aeor]?p[a-z]*|car\\s+tap[a-z]*|carap\\s+hydro|varta\\s+hydro|cartof|kart[ao]p|kritap|critap|kantap|k[ae]ld[ao]n|caldan|cartab)\\b", "cartab"),
+			c("\\b(padan|cart[aeor]?p[a-z]*|car\\s+tap[a-z]*|carap\\s+hydro|varta\\s+hydro|cartof|kart[ao]p|kritap|critap|kantap|k[ae]ld[ao]n|caldan|cartab)\\b", "cartap"),
 			c("\\b(confid[ao]r[ae]?|canfidol|admire|tatamida|victor|amida|hilmida|rajmida|gaucho|imid[ae]?c?h?l[a-z]*|emidachlor|prem|premier)\\b", "imidacloprid"),
 			c("\\b(mon[ao]?ch?r[ao]?t[a-z]*|mobochrotophos|momocrotophos|monchrophos|monocootophas|monocotphos|monocrophos|monortopho|mono|mon[ao]s?cil|nuvacron|nukran|nocron|monacrine)\\b", "monocrotophos"),
 			c("\\b(fame|frame|tak[uo]mi[n]?|tacomi|flub?e?nd[a-z]*)\\b", "flubendiamide"),

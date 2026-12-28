@@ -195,7 +195,7 @@ British America Tobacco Nigeria Limited (BATNL) wish to mitigate their former le
 
 	d$herbicide_used <- grepl("chemical", d$weeding_method, ignore.case=TRUE)
 	d$herbicide_used[is.na(d$weeding_method)] <- NA
-	d$weeding_method <- c("manual"="manual", "chemical"="chemical", "both manual and chemical"="manual;chemical")[tolower(d$weeding_method)]
+	d$weeding_method <- c("manual"="manual", "chemical"="herbicide", "both manual and chemical"="manual;herbicide")[tolower(d$weeding_method)]
 
 	threat <- tolower(d$stress)
 	d$stress <- paste0(

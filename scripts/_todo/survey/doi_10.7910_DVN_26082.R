@@ -292,7 +292,7 @@ The objective of the study is to monitor the changes in rice farming in the majo
 		data.frame(brand="malathion", class="insecticide", ai="malathion"),
 		data.frame(brand="bulldock", class="insecticide", ai="beta-cyfluthrin"),
 		data.frame(brand="sumicidine", class="insecticide", ai="fenvalerate"),
-		data.frame(brand=c("padan", "super cartap"), class="insecticide", ai="cartab"),
+		data.frame(brand=c("padan", "super cartap"), class="insecticide", ai="cartap"),
 		data.frame(brand="marshall", class="insecticide", ai="carbosulfan"),
 		data.frame(brand="hostathione", class="insecticide", ai="triazophos"),
 		data.frame(brand=c("machete", "butakil"), class="herbicide", ai="butachlor"),

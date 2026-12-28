@@ -13,14 +13,14 @@ issues <- "
 	The grain samples of 15 plots in 2016 are those of another field in the same village. These plots are not used: sites 642, 645 and 650 in Ghughumari
 	(as 641, 649 and 643) and three plots of site 612 in Durganagar (as 610). There are other pairs of plots with the same grain samples, that were kept
 	(for example sites 47 and 48 in 2014, 627 and 628 in 2015, and 607 in 2016).
-	Reported total N, P2O5, and K2O (kg/ha) columns differ from the sum of split applications 1-8 for some plots (e.g. 2017 split 3 urea has blank grade and split 4 MOP is omitted from the Excel K2O total); totals are kept in d and individual splits in long.
+	The total N, P2O5, and K2O (kg/ha) in the workbooks were not used. They differ from the sum of the applications: they leave out some (urea and MOP in 2017), and include N for SSP (2014).
 "
 
 notes <- "
 	Assigned approximate Cooch Behar district coordinates for the five study nodes (geo_from_source = FALSE); normalized Folimari to Falimari.
 	Fixed 2015 Land Prep treatment spelling typos by joining aligned plot sheets by row order after verifying farmer names match row-by-row.
 	Fertilizer product 0.43502314814814813 in Excel is the time-formatted string 10:26:26 (NPK).
-	Converted Fert.Grade (%) and g/plot amounts to elemental kg/ha in long; kept sheet-calculated total N/P/K in d.
+	Converted g/plot amounts to elemental kg/ha with standard grades, for each application (long) and as the sum for each plot (d).
 	Grain harvest sheet reports sun-dry / air-dry grain yield. The moisture content is not in the data; 12% is given in the paper.
 	MISSING: irrigated is not reported.
 	NOT PROCESSED: sheets 1 (daily rainfall), 7 (irrigation), 8 (water ponding), 10 (weeds/pests/diseases), 12 (biomass samples), 15 (soil analysis), 16 (farm gate price and notes).
@@ -95,6 +95,38 @@ notes <- "
 		x
 	}
 
+	# N, P and K in kg/ha for each plot, from the products and amounts (g/plot) of all applications.
+	# The totals in the workbooks leave out applications. Standard grades are used because some grades are missing or
+	# are those of another product. "0.435" is 10:26:26 (NPK) that Excel read as a time
+	get_npk <- function(f) {
+		r <- as.data.frame(carobiner::read.excel(f, sheet="6 - Fertilizer amounts ", col_names=FALSE, col_types="text"))
+		plots <- grep("^20[0-9]{2}", r[[1]])
+		header <- apply(r[1:(plots[1]-1), ], 2, \(x) paste(x[!is.na(x)], collapse="_"))
+		r <- r[plots, ]
+		area <- as.numeric(r[[grep("Plot size", header)[1]]])
+		grades <- list(urea=c(46, 0, 0), DAP=c(18, 46, 0), TSP=c(0, 46, 0), SSP=c(0, 16, 0), KCl=c(0, 0, 60), NPK=c(10, 26, 26))
+		npk <- matrix(0, nrow(r), 3)
+		for (i in grep("Product used", header)) {
+			product <- tolower(trimws(r[[i]]))
+			type <- rep(NA, nrow(r))
+			type[grepl("urea", product)] <- "urea"
+			type[grepl("dap", product)] <- "DAP"
+			type[grepl("tsp", product)] <- "TSP"
+			type[grepl("ssp", product)] <- "SSP"
+			type[grepl("mop|muriate", product)] <- "KCl"
+			type[grepl("^[0-9.]+$|n:p:k|10-26-26", product)] <- "NPK"
+			kgha <- suppressWarnings(as.numeric(r[[i+5]])) * 10 / area
+			# if the amount is missing (NA), the nutrients in that product are not known
+			for (j in which(!is.na(type) & !is.infinite(kgha))) {
+				g <- grades[[type[j]]]
+				npk[j, g > 0] <- npk[j, g > 0] + kgha[j] * g[g > 0] / 100
+			}
+		}
+		# nothing recorded
+		npk[rowSums(npk, na.rm=TRUE) == 0, ] <- NA
+		data.frame(N_fertilizer = npk[, 1], P_fertilizer = npk[, 2] / 2.29, K_fertilizer = npk[, 3] / 1.2051)
+	}
+
 	proc <- function(f) {
 		is1617 <- grepl("2016-LT-All|2017-LT-All", basename(f))
 
@@ -157,10 +189,9 @@ notes <- "
 			u <- unique(v[!is.na(v)])
 			if (length(u)) paste(u, collapse = "; ") else NA_character_
 		})
-		gncols <- paste0("Fert.Grade.N", c("", paste0(".", 1:7)))
-		nsplits <- rowSums(sapply(gncols, function(col) {
-			x <- as.numeric(r7[[col]])
-			!is.na(x) & x > 0
+		gcols <- paste0("Fertilizer.applied.g.plot", c("", paste0(".", 1:7)))
+		nsplits <- rowSums(sapply(1:8, function(k) {
+			map_fert_prod(r7[[pcols[k]]]) %in% c("urea", "NPK") & as.numeric(r7[[gcols[k]]]) %in% c(NA, 0) == FALSE
 		}))
 
 		d <- data.frame(
@@ -197,10 +228,8 @@ notes <- "
 			weeding_done = grepl("WEEDING", r6$Operation.2.......Name.of.operation),
 			weeding_implement = tolower(as.character(r6$X0peration.3...Implement.used)),
 			labour = as.numeric(r6$Total.labor..no.ha.),
-			N_fertilizer = as.numeric(r7$N....kg.ha.),
-			P_fertilizer = as.numeric(r7$P2O5..kg.ha.) / 2.29,
-			K_fertilizer = as.numeric(r7$K2O..kg.ha.) / 1.2051,
-			N_splits = as.integer(nsplits),
+			get_npk(f),
+			N_splits = as.integer(ifelse(nsplits == 0, NA, nsplits)),
 			fertilizer_date = fdate,
 			fertilizer_cost = as.numeric(r7$Fertilizer.cost..INR.ha.),
 			currency = "INR",
@@ -221,13 +250,14 @@ notes <- "
 		flist <- lapply(1:8, function(k) {
 			suf <- if (k == 1) "" else paste0(".", k - 1)
 			grams <- as.numeric(r7[[paste0("Fertilizer.applied.g.plot", suf)]])
-			gn <- as.numeric(r7[[paste0("Fert.Grade.N", suf)]])
-			gp <- as.numeric(r7[[paste0("Fert.Grade.P2O5", suf)]])
-			gk <- as.numeric(r7[[paste0("Fert.Grade.K2O", suf)]])
 			pr <- as.numeric(r7[[paste0("Farm.gate.price.per.kg", suf)]])
 			amt <- grams * 10 / area # g/plot -> kg/ha
 			dt <- excel_date(r7[[dcols[k]]])
 			ft <- map_fert_prod(r7[[pcols[k]]])
+			# standard grades; some are missing or are those of another product
+			gn <- c(urea=46, NPK=10)[ft]
+			gp <- c(SSP=16, NPK=26)[ft]
+			gk <- c(KCl=60, NPK=26)[ft]
 			rbind(
 				data.frame(plot_idx = seq_len(n), order = as.integer(k), date = dt, fertilizer_type = ft, variable = "fertilizer_amount", value = amt),
 				data.frame(plot_idx = seq_len(n), order = as.integer(k), date = dt, fertilizer_type = ft, variable = "N_fertilizer", value = amt * gn / 100),

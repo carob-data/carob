@@ -12,7 +12,7 @@
 # phytotoxicity_score: visual score of herbicide damage to the crop
 
 ## NEW VALUES
-# weed_species: "broadleaf weeds" and "grass weeds" are the weed groups counted by the protocol
+# weed_species: "broadleaf" and "grass" are the weed groups counted by the protocol
 # weed_species: "all weeds" is the whole weed community, weighed together
 
 carob_script <- function(path) {
@@ -162,7 +162,7 @@ notes <- "
 		plot_id = rep(pid, 3),
 		date = NA_character_,
 		DAP = 30L,
-		weed_species = rep(c("broadleaf weeds", "grass weeds", "all weeds"), each=nrow(r1)),
+		weed_species = rep(c("broadleaf", "grass", "all weeds"), each=nrow(r1)),
 		weed_density = c(as.numeric(r1$H.ACH_30), as.numeric(r1$H.ANGO_30), rep(NA_real_, nrow(r1))) / qarea * 10000,
 		# g per sampled area to kg/ha
 		dmy_weeds = c(rep(NA_real_, 2 * nrow(r1)), as.numeric(r1$P_sco_30)) / qarea * 10,

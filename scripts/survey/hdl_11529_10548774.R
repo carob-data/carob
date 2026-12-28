@@ -195,7 +195,7 @@ notes <- "
 
 	herb <- c("butachlor"="Butachlor|Machete", "pretilachlor"="Pretilachlor|Rifit|Rift", "bispyribac-sodium"="Nominee", "pyrazosulfuron"="Pyrazosulfuron",
 		"pendimethalin"="Pendimethalin|Stump", "glyphosate"="Glyphosate", "thiobencarb"="Thiobencarb", "unknown"="AVTAAR|VALOR|others")
-	insect <- c("pymetrozine"="PYMETROZINE", "chlorantraniliprole"="Fertera|Coragen|Chlorantraniliprole|Ampligo", "cartab"="Cartap|Mortar",
+	insect <- c("pymetrozine"="PYMETROZINE", "chlorantraniliprole"="Fertera|Coragen|Chlorantraniliprole|Ampligo", "cartap"="Cartap|Mortar",
 		"thiamethoxam"="Thiamethoxam", "flubendiamide"="Flubendiamide", "lambda-cyhalothrin"="lambda cyhalothrin|Ampligo", "buprofezin"="Buprofezin",
 		"fipronil"="Fipronil", "acephate"="Acephate", "chlorpyrifos"="Chloropyriphos", "cypermethrin"="cypermethrin", "bifenthrin"="Bifenthrin",
 		"imidacloprid"="Imidacloprid|Imidachloprid", "dinotefuran"="Dinotefuran", "triflumezopyrim"="Triflumezopyrim", "carbofuran"="Furadan|Carbofuran",

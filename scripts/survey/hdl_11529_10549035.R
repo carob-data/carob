@@ -263,7 +263,7 @@ notes <- "
 	P <- gsub("cypermethirin|cypermethene|cypermethin|cypermethrim|cypermethrine|cyper methrin|cypemethrin|alphamethrin|alphamethrine", "cypermethrin", P)
 	P <- gsub("chloropyriphos 50% \\+cypermethrin 5%|chloropyriphos\\+ cypermethrin|chloropyriphos 50%\\+ cypermethrin 5%|chloropyriphos 50ec 50%\\+ cypermethrin 5%|cyber methrin chloro pyrifos|cypermethrin and chloropyriphus|chloropyriphous and cypermethrin|chloropyrifos 50% \\+ cypermethin 5% ec|surya neural|surya neurol|surya neurel|ki-top|keetop|ketop|kitop|kit up|kit  up|kitup|kitoph|kitopth|kicyper|ki cyper", "chlorpyrifos;cypermethrin", P)
 	P <- gsub("imidachloprid|imidachloropid|imidachorpid|imidachlorpid", "imidacloprid", P)
-	P <- gsub("cartap hydrochloride 4% gr|cartap hydrochloride|cartap|kartap|kartop|kirtap", "cartab", P)
+	P <- gsub("cartap hydrochloride 4% gr|cartap hydrochloride|cartap|cartab|kartap|kartop|kirtap", "cartap", P)
 	P <- gsub("thimet|thimate|thiamate|thymate|thyamte|thimet z|phorate", "phorate", P)
 	P <- gsub("furadon|furadan|firadon|feradon|ferrodon|ferradon|feuraden|frradon|phridon|pheradone", "carbofuran", P)
 	P <- gsub("rogor|roger|rogen|rogar|tafgor dimethoate", "dimethoate", P)
@@ -280,7 +280,7 @@ notes <- "
 	P <- gsub("organic jhol|cow urine", "unknown", P)
 	P[grepl("cypermethrin \\@cypermethrin|cypermethrin / cholopryiphus|chlorpyrifos.*cypermethrin|cypermethrin.*chlorpyrifos|cobra|surya|cyber methrin", P)] <- "chlorpyrifos;cypermethrin"
 	P[grepl("cypermethrin\\(cypermethrin\\)|cyper 10|cypermethrin 10|cypermethrin 25|dollar cypermethrin|super cypermethrin|hitler", P)] <- "cypermethrin"
-	P[grepl("^4g$|hydrochloride 4g|cartap hydrochloride|kitap|kitok|kitnasak|kritab|trishul", P)] <- "cartab"
+	P[grepl("^4g$|hydrochloride 4g|cartap hydrochloride|kitap|kitok|kitnasak|kritab|trishul", P)] <- "cartap"
 	P[grepl("hunter|imatin|imidachlor", P)] <- "imidacloprid"
 	P[grepl("kala sona|kalasona|hara sona|harasona|harya sona|kill?dan|kill?don", P)] <- "carbofuran"
 	P[grepl("killer|superk", P)] <- "unknown"
@@ -300,7 +300,7 @@ notes <- "
 	P[grepl("imid|immida|admire", P)] <- "imidacloprid"
 	P[grepl("choragem", P)] <- "chlorantraniliprole"
 	P[grepl("phoret", P)] <- "phorate"
-	P[grepl("kirtab", P)] <- "cartab"
+	P[grepl("kirtab", P)] <- "cartap"
 	P[P == "mancozeb"] <- NA
 	P[grepl("unknown", P) & !grepl(";", P)] <- "unknown"
 	P[P %in% c("0", "alvan", "bjjh", "brast", "carbine", "error", "gsueh", "jagromin", "karmay", "do not know", "same", "tt", "superaka", "meraqualine+ustaj")] <- "unknown"

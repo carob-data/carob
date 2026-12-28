@@ -121,20 +121,21 @@ notes <- "
 	d$week <- d$Site <- NULL
 
 	species <- trimws(r1$WeedSpecies)
-	# correct the spelling; remove spp. for genera
+	# correct the spelling; "sp." for genera
 	species <- carobiner::replace_values(species, c(
 		"Aspilla africana" = "Aspilia africana", "Calapogonium mucunoides" = "Calopogonium mucunoides",
 		"Corchorus olitorus" = "Corchorus olitorius", "Acmella branchglossa" = "Acmella brachyglossa",
-		"Amarantus spinosus" = "Amaranthus spinosus", "Cochorus spp" = "Corchorus",
+		"Amarantus spinosus" = "Amaranthus spinosus", "Cochorus spp" = "Corchorus sp.",
 		"Euphorpia heterophylla" = "Euphorbia heterophylla", "Euphorpia hyssopifolia" = "Euphorbia hyssopifolia",
 		"Heterostis rotundifolia" = "Heterotis rotundifolia", "Ipomea involucrata" = "Ipomoea involucrata",
 		"Lufa cylindrical" = "Luffa cylindrica", "Mariscus alternifolia" = "Mariscus alternifolius",
 		"Merremia aequptia" = "Merremia aegyptia", "Mitracarpus vilosus" = "Mitracarpus villosus",
-		"Mormodica spp" = "Momordica", "Pasplum scrobiculatum" = "Paspalum scrobiculatum",
-		"Phyllantus amarus" = "Phyllanthus amarus", "Similax sp" = "Smilax",
+		"Mormodica spp" = "Momordica sp.", "Pasplum scrobiculatum" = "Paspalum scrobiculatum",
+		"Phyllantus amarus" = "Phyllanthus amarus", "Similax sp" = "Smilax sp.",
+		"Pennisetum pedunculatum" = "Pennisetum pedicellatum", "Physalis unguiculata" = "Physalis angulata",
 		"Tridax pocumbens" = "Tridax procumbens"
 	))
-	species <- gsub(" spp$| sp$", "", species)
+	species <- gsub(" spp?$", " sp.", species)
 	species <- carobiner::replace_values(species, c("Sedges" = "unidentified sedge", "Unidentified broadleaf" = "unidentified broadleaf"))
 
 	dlong <- list()

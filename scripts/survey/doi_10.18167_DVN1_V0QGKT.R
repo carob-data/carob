@@ -132,6 +132,56 @@ Synthesis of the weed inventory of food crops in the humid tropical climate regi
 	long <- rbind(w1, w2, w3, w6, w4, w5)
 	long$weed_species <- trimws(gsub("\\s+", " ", long$weed_species))
 
+	# some names have double or non-breaking spaces
+	long$weed_species <- gsub("[ \u00a0]+", " ", long$weed_species)
+	# remove the authors of the names, correct the spelling and use the accepted names
+	long$weed_species <- sub("^(\\S+ \\S+( (var\\.|subsp\\.) \\S+)?).*$", "\\1", long$weed_species)
+	long$weed_species <- carobiner::replace_values(long$weed_species, c(
+		"Abelmoschus esculanta" = "Abelmoschus esculentus", "Achyranthes aspera" = "Achyranthes aspera var. sicula",
+		"Albizia gyzia" = "Albizia zygia", "Alternantera sessilis" = "Alternanthera sessilis", "Amaranthus hibridus" = "Amaranthus hybridus",
+		"Ammania auriculata" = "Ammannia auriculata", "Ammania baccifera" = "Ammannia baccifera", "Ammania bacilifera" = "Ammannia baccifera",
+		"Ammannia prieureana" = "Ammannia prieuriana", "Arachis hypogea" = "Arachis hypogaea", "Aspilia Africana" = "Aspilia africana",
+		"Aspilia busei" = "Aspilia bussei", "Biden pilosa" = "Bidens pilosa", "Bluema aurita" = "Blumea aurita",
+		"Boerhavia difusa" = "Boerhavia diffusa", "Brachiaria ramose" = "Brachiaria ramosa", "Brachiaria ruzizensis" = "Brachiaria ruziziensis",
+		"Brachiaria vilosa" = "Brachiaria villosa", "Cassia mimosoïdes" = "Cassia mimosoides",
+		"Cephalantus occidentalis" = "Cephalanthus occidentalis", "Chasmantera dependens" = "Chasmanthera dependens",
+		"Cleome coeruleo-rosea" = "Cleome coeruleorosea", "Clerodendron volubile" = "Clerodendrum volubile",
+		"Cnefe ferruginea" = "Cnestis ferruginea", "Cocos nuciflera" = "Cocos nucifera", "Coix lacrima-jobi" = "Coix lacryma-jobi",
+		"Commelina eracta" = "Commelina erecta", "Commelina forskalaei" = "Commelina forskaolii", "Cucumis melo" = "Cucumis melo var. agrestis",
+		"Cyperus denutatus" = "Cyperus denudatus", "Cyperus halpan" = "Cyperus haspan", "Cyperus rotondus" = "Cyperus rotundus",
+		"Dactyloctenium egyptium" = "Dactyloctenium aegyptium", "Dactyloctenuim eagyptium" = "Dactyloctenium aegyptium",
+		"Daniellia olivera" = "Daniellia oliveri", "Desmodium scorpirius(Sw.)" = "Desmodium scorpiurus",
+		"Dicliptera helliotii" = "Dicliptera elliotii", "Diospiros mespidiformis" = "Diospyros mespiliformis",
+		"Echinochloa crus" = "Echinochloa crus-galli", "Echinochlora callopus" = "Echinochloa callopus",
+		"Elaesis guineensis" = "Elaeis guineensis", "Eragrostis asper" = "Eragrostis aspera", "Euphorbia forskalli" = "Euphorbia forskaolii",
+		"Exolabus patens" = "Exolobus patens", "Fimbristyylis hispidula" = "Fimbristylis hispidula",
+		"Heteranthhera callifolia" = "Heteranthera callifolia", "Imperata cylindrical" = "Imperata cylindrica",
+		"Indigofera dendroïdes" = "Indigofera dendroides", "Indigofera polisa" = "Indigofera pilosa", "Ipomoea pes" = "Ipomoea pes-tigridis",
+		"Isachaemum rugosum" = "Ischaemum rugosum", "Jussaea abyssinica" = "Jussiaea abyssinica", "Killinga erecta" = "Kyllinga erecta",
+		"Killinga pumila" = "Kyllinga pumila", "Lepidagathis alopecuroides" = "Lepidagathis alopecuroidea",
+		"Leptochloa caerulescens" = "Leptochloa coerulescens", "Lindernia numulariifolia" = "Lindernia nummulariifolia",
+		"Loportea aestuans" = "Laportea aestuans", "Mallotus opposifolius" = "Mallotus oppositifolius",
+		"Malvatrum coromandelianum" = "Malvastrum coromandelianum", "Marsilea munita" = "Marsilea minuta",
+		"Merremia egyptia" = "Merremia aegyptia", "Mezoneuron benthamiana" = "Mezoneuron benthamianum", "Mimosa invinsa" = "Mimosa invisa",
+		"Mitracapus villosus" = "Mitracarpus villosus", "Mitracarpus scraber" = "Mitracarpus scaber",
+		"Momordica cissoïdes" = "Momordica cissoides", "Mullugo nudicaulis" = "Mollugo nudicaulis", "Newbouldia laevi" = "Newbouldia laevis",
+		"Oldenlandia affinis(R" = "Oldenlandia affinis", "Oplimenus burmannii" = "Oplismenus burmanni",
+		"Oplismenus burmannii" = "Oplismenus burmanni", "Ormocarpum senoïdes" = "Ormocarpum sennoides", "Palisota hursita" = "Palisota hirsuta",
+		"Paspalum scobiculatum" = "Paspalum scrobiculatum", "Paspalum scrobilatum" = "Paspalum scrobiculatum",
+		"Paulinia pinnata" = "Paullinia pinnata", "Pentodron pentandrus" = "Pentodon pentandrus",
+		"Phyllanthus odentadenlus" = "Phyllanthus odontadenius", "Phyllantus reticulates" = "Phyllanthus reticulatus",
+		"Platosoma africanum" = "Platostoma africanum", "Polycarpaea corymbosa(Linnaeus)" = "Polycarpaea corymbosa",
+		"Pterdium aquilinum" = "Pteridium aquilinum", "Schwenkia americana" = "Schwenckia americana", "Setaria chevaleri" = "Setaria chevalieri",
+		"Setaria pumilia" = "Setaria pumila", "Setaria verticillata(Linnaeus)" = "Setaria verticillata",
+		"Shrankia leptocarpa" = "Schrankia leptocarpa", "Sida rhomboïdea" = "Sida rhomboidea",
+		"Solenestemon monostachyus" = "Solenostemon monostachyus", "Sorghum arundinaceaum" = "Sorghum arundinaceum",
+		"Spermacoce ocymoïdes" = "Spermacoce ocymoides", "Spermacoce scraba" = "Spermacoce scabra",
+		"Sphraeranthus senegalensis" = "Sphaeranthus senegalensis", "Spilanthes ulginosa" = "Spilanthes uliginosa",
+		"Spylanthes filicaulisJacq." = "Spilanthes filicaulis", "Struchium sparganophora" = "Struchium sparganophorum",
+		"Trema guineensis" = "Trema guineense", "Tridax procombens" = "Tridax procumbens", "Vernnonia ambigua" = "Vernonia ambigua",
+		"Watheria indica" = "Waltheria indica", "Xanthosoma mafafa" = "Xanthosoma mafaffa"
+	))
+
 	fam <- trimws(gsub("[(),]", "", gsub("Fabaceae.*", "Fabaceae", long$weed_family)))
 	fam <- carobiner::replace_values(fam,
 		c("Acanthantaceae", "Aclepiadaceae", "Amarantaceae", "Anarcadiaceae", "Caesalpinaceae", "Cesalpinaceae",

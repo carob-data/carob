@@ -230,7 +230,7 @@ notes <- "
 	fp$N_fertilizer[i] <- fp$P_fertilizer[i] <- fp$K_fertilizer[i] <- 0
 	fp$fertilizer_type[i] <- "none"
 
-	r_weed$weeding_method <- c("manual", "chemical")[r_weed$weeding_typ]
+	r_weed$weeding_method <- c("manual", "herbicide")[r_weed$weeding_typ]
 	weed <- aggregate(r_weed[, "weeding_method", drop=FALSE], r_weed[, "fp_index", drop=FALSE], function(i) paste(sort(unique(i)), collapse=";"))
 	fp <- merge(fp, weed, by="fp_index", all.x=TRUE)
 

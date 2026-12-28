@@ -126,20 +126,21 @@ notes <- "
 	d$Site <- NULL
 
 	species <- trimws(r1$WeedSpecies)
-	# correct the spelling; remove spp. for genera
+	# correct the spelling; "sp." for genera
 	species <- carobiner::replace_values(species, c(
 		"Aspilla africana" = "Aspilia africana", "Calapogonium mucunoides" = "Calopogonium mucunoides",
 		"Corchorus olitorus" = "Corchorus olitorius", "Acmella branchglossa" = "Acmella brachyglossa",
-		"Amarantus spinosus" = "Amaranthus spinosus", "Dioda spp" = "Diodia",
+		"Amarantus spinosus" = "Amaranthus spinosus", "Dioda spp" = "Diodia sp.",
 		"Euphorpia heterophylla" = "Euphorbia heterophylla", "Gomephrena celosiodes" = "Gomphrena celosioides",
 		"Heterostis rotundifolia" = "Heterotis rotundifolia", "Ipomea involucrata" = "Ipomoea involucrata",
-		"Linderia sp" = "Lindernia", "Lufa cylindrical" = "Luffa cylindrica",
+		"Linderia sp" = "Lindernia sp.", "Lufa cylindrical" = "Luffa cylindrica",
 		"Mariscus alternifolia" = "Mariscus alternifolius", "Mitracarpus vilosus" = "Mitracarpus villosus",
-		"Mormodica spp" = "Momordica", "Pasplum scrobiculatum" = "Paspalum scrobiculatum",
+		"Mormodica spp" = "Momordica sp.", "Pasplum scrobiculatum" = "Paspalum scrobiculatum",
 		"Phyllantus amarus" = "Phyllanthus amarus", "Tridax pocumbens" = "Tridax procumbens",
-		"Veronia spp" = "Vernonia", "Setaria longitudinal" = "Setaria longiseta"
+		"Veronia spp" = "Vernonia sp.", "Setaria longitudinal" = "Setaria longiseta",
+		"Physalis unguiculata" = "Physalis angulata"
 	))
-	species <- gsub(" spp$| sp$", "", species)
+	species <- gsub(" spp?$", " sp.", species)
 	species <- carobiner::replace_values(species, "Sedges", "unidentified sedge")
 
 	dlong <- list()

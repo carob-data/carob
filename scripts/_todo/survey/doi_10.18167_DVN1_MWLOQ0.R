@@ -127,5 +127,10 @@ notes <- "
 	long <- merge(long, spp, by="code", all.x=TRUE)
 	long$code <- NULL
 
+	# use the accepted names
+	long$weed_species <- gsub(" sp[0-9]*$", " sp.", long$weed_species)
+	long$weed_species <- carobiner::replace_values(long$weed_species, c(
+		"Psidium cattleianum" = "Psidium cattleyanum", "Tetragonia tetragonioides" = "Tetragonia tetragonoides"
+	))
 	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

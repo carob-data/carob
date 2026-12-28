@@ -115,6 +115,9 @@ notes <- "
       weeding_dates= as.character(r3$Operation.1.Date.mm.dd.yy),
       weeding_method= r3$Operation.1.Implement.used
     )
+    # use the accepted names
+    d4$weeding_method <- gsub("^Hand( weeding)?$", "manual", d4$weeding_method)
+    d4$weeding_method <- gsub("^Sprayer$", "herbicide", d4$weeding_method)
     
     d <- merge(d, d4, by=c("location", "crop_sys", "treatment", "year", "season", "farmer_name"), all.x = TRUE)
     

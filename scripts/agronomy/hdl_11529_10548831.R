@@ -55,8 +55,8 @@ notes <- "
 	# expand weed species confirmed in abstract and clean spacing
 	d$weed_species <- carobiner::replace_values(
 		d$weed_species,
-		c("B. pilosa", "R.scabra", "C.nlemfuensis"),
-		c("Bidens pilosa", "Richardia scabra", "C. nlemfuensis")
+		c("B. pilosa", "R.scabra", "C.nlemfuensis", "M. repens"),
+		c("Bidens pilosa", "Richardia scabra", "Cynodon nlemfuensis", "Melinis repens")
 	)
 
 	# treatment variables derived from System (in-season only; NA in off-season)

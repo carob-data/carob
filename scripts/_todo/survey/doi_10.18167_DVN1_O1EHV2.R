@@ -3,6 +3,7 @@
 
 ## NEW VARIABLES
 # weed_family: botanical family of the weed species
+# weed_code: code of the source for weeds without a name (weed_species is "unknown")
 # field_age: class of the number of years that the field has been cultivated
 # years_since_fallow: class of the number of years since the last fallow
 # rotation_pattern: type of crop rotation
@@ -197,7 +198,9 @@ notes <- "
 	colnames(spp) <- c("code", "weed_species", "weed_family")
 	long <- merge(long, spp, by="code", all.x=TRUE)
 	i <- is.na(long$weed_species)
-	long$weed_species[i] <- long$code[i]
+	long$weed_species[i] <- "unknown"
+	long$weed_code <- NA_character_
+	long$weed_code[i] <- long$code[i]
 	long$code <- NULL
 
 	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)

@@ -151,7 +151,7 @@ agroxone|herbicide|mcpa
 exceed;advance;rouge;rogue|herbicide|butachlor; propanil
 brodan|insecticide|chlorpyrifos; fenobucarb
 cymbush;cypermethrin|insecticide|cypermethrin
-cartap|insecticide|cartab
+cartap|insecticide|cartap
 virtako|insecticide|chlorantraniliprole; thiamethoxam
 contact insecticide|insecticide|unknown
 armure;amure|fungicide|difenoconazole; propiconazole
@@ -974,6 +974,87 @@ ZZ;ZLH;Zigzag;ZLH[2];Others [2]Zigzag;Others [2]ZZ;Others [2] ZZ;Others [2] zz;O
 	i <- names(wr) %in% names(wn)
 	names(wr)[i] <- wn[names(wr)[i]]
 	hw_all <- merge(fv, carobiner::bindr(hw_xl, merge(wr, spp, by=c("form_id", "subarea"), all=TRUE)), by="form_id")
+
+	# weed names: correct the spelling, write the names in full and use the accepted names. The species codes
+	# (e.g. "LUDLI") are kept, because the source has no key
+	weed_names <- c(
+		"Altermanthera sessilis" = "Alternanthera sessilis", "Ammania multiflora" = "Ammannia multiflora", "paragrass" = "Brachiaria mutica",
+		"C. difformis" = "Cyperus difformis", "C.difformis" = "Cyperus difformis", "C. irai" = "Cyperus iria", "C. iria" = "Cyperus iria",
+		"Cyperus iria L." = "Cyperus iria", "c. iria" = "Cyperus iria", "cyperus iria" = "Cyperus iria", "cyprus iria" = "Cyperus iria",
+		"C. rotundus" = "Cyperus rotundus", "Cyperus" = "Cyperus sp.", "Cyperus sp" = "Cyperus sp.", "Cyperus spp" = "Cyperus sp.",
+		"Cyperus spp." = "Cyperus sp.", "cyperus spp." = "Cyperus sp.", "D. aegptium" = "Dactyloctenium aegyptium",
+		"D. ciliaris" = "Digitaria ciliaris", "D. cilliaris" = "Digitaria ciliaris", "E. coloan" = "Echinochloa colona",
+		"E. colona" = "Echinochloa colona", "E.colona" = "Echinochloa colona", "Echinoclea colona" = "Echinochloa colona",
+		"Echinocloa colona" = "Echinochloa colona", "E. cruas galli" = "Echinochloa crus-galli", "E. cruas-galli" = "Echinochloa crus-galli",
+		"E. crugalli" = "Echinochloa crus-galli", "E. crus galli" = "Echinochloa crus-galli", "E. crus-galli" = "Echinochloa crus-galli",
+		"E. crusgalli" = "Echinochloa crus-galli", "E. crusgallli" = "Echinochloa crus-galli", "E.crus-galli" = "Echinochloa crus-galli",
+		"E.crusgalli" = "Echinochloa crus-galli", "Echenochloa crusgalli" = "Echinochloa crus-galli",
+		"Echenocloa crusgali" = "Echinochloa crus-galli", "Echenocloa crusgalli" = "Echinochloa crus-galli",
+		"Echinichloa crusgalli" = "Echinochloa crus-galli", "Echinochloa crus galli" = "Echinochloa crus-galli",
+		"Echinochloa crusgalli" = "Echinochloa crus-galli", "Echinocla  crusgalli" = "Echinochloa crus-galli",
+		"Echinocloa crusgalli" = "Echinochloa crus-galli", "echinocloa crus-galli" = "Echinochloa crus-galli",
+		"echinocloa cruss -galli" = "Echinochloa crus-galli", "E glab" = "Echinochloa glabrescens", "E. glabrescence" = "Echinochloa glabrescens",
+		"E. glabrescens" = "Echinochloa glabrescens", "E. grlabrescens" = "Echinochloa glabrescens", "E.glabrescens" = "Echinochloa glabrescens",
+		"Echicnochloa glabrescens" = "Echinochloa glabrescens", "Echinocloa glabrescens" = "Echinochloa glabrescens",
+		"Echenocloa sp" = "Echinochloa sp.", "Echenocloa sp." = "Echinochloa sp.", "Echinochloa sp" = "Echinochloa sp.",
+		"Echinochloa spp." = "Echinochloa sp.", "Echinocloa sp" = "Echinochloa sp.", "Echinocloa sp." = "Echinochloa sp.",
+		"Echinocloa spp." = "Echinochloa sp.", "Eclipta prostata" = "Eclipta prostrata", "F. miliacea" = "Fimbristylis miliacea",
+		"F. milicea" = "Fimbristylis miliacea", "F. milliacea" = "Fimbristylis miliacea", "F.miliacea" = "Fimbristylis miliacea",
+		"Fimbristylid miliacea" = "Fimbristylis miliacea", "Fimbristylis maliacae" = "Fimbristylis miliacea",
+		"Fimbristylis maliacea" = "Fimbristylis miliacea", "Fimbristylis meliacea" = "Fimbristylis miliacea",
+		"Fimbristylis mileacea" = "Fimbristylis miliacea", "Fimbristylis milliacea" = "Fimbristylis miliacea",
+		"Fimbristyllis miliacea" = "Fimbristylis miliacea", "Fimbristyllis milliacea" = "Fimbristylis miliacea",
+		"Fimmbristyllis milliacea" = "Fimbristylis miliacea", "fimbristylis miliacea" = "Fimbristylis miliacea",
+		"fimbrystylis milliaceae" = "Fimbristylis miliacea", "Fimbristylis" = "Fimbristylis sp.", "Fimbristylis sp" = "Fimbristylis sp.",
+		"Fimbristylis spp." = "Fimbristylis sp.", "Fimbristyllis spp" = "Fimbristylis sp.", "Fimbristysp." = "Fimbristylis sp.",
+		"Fimbristyylis sp" = "Fimbristylis sp.", "Hydrolea" = "Hydrolea sp.", "Hydrolia" = "Hydrolea sp.", "Hyrdrolea" = "Hydrolea sp.",
+		"H. zeylanica" = "Hydrolea zeylanica", "H.zeylanica" = "Hydrolea zeylanica", "Hydroela zeylanica" = "Hydrolea zeylanica",
+		"Hydrolea seylanica" = "Hydrolea zeylanica", "Hydrolea zylanica" = "Hydrolea zeylanica", "Hydrolia zeylanica" = "Hydrolea zeylanica",
+		"Hydrolla zeylanica" = "Hydrolea zeylanica", "hydrolea zeylanica" = "Hydrolea zeylanica", "I. aquatica" = "Ipomoea aquatica",
+		"Kangkong (Ipomea aquatica)" = "Ipomoea aquatica", "kangkong" = "Ipomoea aquatica", "Ipomea sp." = "Ipomoea sp.",
+		"I. rogosum" = "Ischaemum rugosum", "I. rogusum" = "Ischaemum rugosum", "I. roguzum" = "Ischaemum rugosum",
+		"I. rugosum" = "Ischaemum rugosum", "I. rugozum" = "Ischaemum rugosum", "I.rugosum" = "Ischaemum rugosum",
+		"Iscahemum rogusom" = "Ischaemum rugosum", "Ischaemum rogusom" = "Ischaemum rugosum", "Ischaemum ruygosum" = "Ischaemum rugosum",
+		"Ischamum rugosum" = "Ischaemum rugosum", "Ischeamum rogusom" = "Ischaemum rugosum", "L chinensis" = "Leptochloa chinensis",
+		"L. chinensis" = "Leptochloa chinensis", "L.chinensis" = "Leptochloa chinensis", "Lepthochoa chinensis" = "Leptochloa chinensis",
+		"Leptochoa chinensis" = "Leptochloa chinensis", "leptochloa chinensis" = "Leptochloa chinensis", "Lepthochloa sp." = "Leptochloa sp.",
+		"Leptochloa" = "Leptochloa sp.", "Leptopchloa" = "Leptochloa sp.", "L adscendens" = "Ludwigia adscendens",
+		"L. adscendens" = "Ludwigia adscendens", "Ludwidgia adscedence" = "Ludwigia adscendens", "ludwigia adscendens" = "Ludwigia adscendens",
+		"L. hyssopifilia" = "Ludwigia hyssopifolia", "L. hyssopifolia" = "Ludwigia hyssopifolia", "L octovalvis" = "Ludwigia octovalvis",
+		"L. octavalvis" = "Ludwigia octovalvis", "L. octovalbis" = "Ludwigia octovalvis", "L. octovalvis" = "Ludwigia octovalvis",
+		"L.octovalvis" = "Ludwigia octovalvis", "Ludwigia Octovalvis" = "Ludwigia octovalvis", "L perennis" = "Ludwigia perennis",
+		"L perrenis" = "Ludwigia perennis", "Lidwigia sp." = "Ludwigia sp.", "Ludwidgia sp." = "Ludwigia sp.", "Ludwigia" = "Ludwigia sp.",
+		"Ludwigia sp" = "Ludwigia sp.", "Ludwigia sp.." = "Ludwigia sp.", "Ludwigia spp." = "Ludwigia sp.", "Ludwigiasp" = "Ludwigia sp.",
+		"ludwgigia spp." = "Ludwigia sp.", "ludwigia spp." = "Ludwigia sp.", "M. vaginalis" = "Monochoria vaginalis",
+		"M.vaginalis" = "Monochoria vaginalis", "P. Distium" = "Paspalum distichum", "Pesti stratiotes" = "Pistia stratiotes",
+		"Pestia stratiotes" = "Pistia stratiotes", "Sesbania" = "Sesbania sp.", "Spenoclea" = "Sphenoclea sp.", "Sphenochlea" = "Sphenoclea sp.",
+		"Sphenochlea sp." = "Sphenoclea sp.", "Sphenochloa sp." = "Sphenoclea sp.", "Sphenoclea" = "Sphenoclea sp.",
+		"Sphenoclea sp" = "Sphenoclea sp.", ".S.zeylanica" = "Sphenoclea zeylanica", "S. ceylanica" = "Sphenoclea zeylanica",
+		"S. zeylanica" = "Sphenoclea zeylanica", "S.zeylanica" = "Sphenoclea zeylanica", "Shenoclea zeylanica" = "Sphenoclea zeylanica",
+		"Spenochloa zeylanica" = "Sphenoclea zeylanica", "Sphenochlea zeylanica" = "Sphenoclea zeylanica",
+		"Sphenochloa zeylanica" = "Sphenoclea zeylanica", "Sphenoclea zyalanica" = "Sphenoclea zeylanica",
+		"Sphenoclea zylanica" = "Sphenoclea zeylanica", "Sphrnoclea zeylanica" = "Sphenoclea zeylanica",
+		"sphenoclea zeylanica" = "Sphenoclea zeylanica", "Weedy rice" = "weedy rice", "offtypes (weedy rice)" = "weedy rice",
+		"offtypes/weedy rice" = "weedy rice", "weedy rice/offtypes" = "weedy rice", "weedy rice/offtypes (6%)" = "weedy rice"
+	)
+	weed_lists <- c(
+		"cyperus spp. Hydrolea zeylanica" = "Cyperus sp.;Hydrolea zeylanica", "L. hyssopifolia, ladybird beetle" = "Ludwigia hyssopifolia",
+		"Ludwigia sp. Sphenoclea sp." = "Ludwigia sp.;Sphenoclea sp.",
+		"Sphenoclea zeylanica Fimbristylis sp." = "Sphenoclea zeylanica;Fimbristylis sp."
+	)
+	fix_weeds <- function(x) {
+		x <- trimws(unlist(strsplit(x, ";")))
+		i <- x %in% names(weed_lists)
+		x[i] <- weed_lists[x[i]]
+		i <- x != "grasshopper, fly, wasp"
+		x <- c(x[!i], trimws(unlist(strsplit(x[i], "[;,]"))))
+		x <- x[nzchar(x)]
+		i <- x %in% names(weed_names)
+		x[i] <- weed_names[x[i]]
+		paste(unique(x), collapse="; ")
+	}
+	i <- !is.na(hw_all$weed_species)
+	hw_all$weed_species[i] <- sapply(hw_all$weed_species[i], fix_weeds)
 
 	# insect counts, by hill (tapping or direct count) or by sweep-net sample; only the Excel
 	# Form 2 counts insects, the ODK forms record injuries only

@@ -16,6 +16,7 @@ carob_script <- function(path) {
     data_type = "experiment",
     response_vars = "yield",
     treatment_vars = "N_fertilizer;land_prep_method;residue_prevcrop_used;N_splits",
+    related_to = "overlaps:hdl_11529_10548914",
     carob_contributor="Hope Mazungunye",
     carob_effort = NA,
     carob_date="2023-09-15",

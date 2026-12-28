@@ -471,7 +471,7 @@ notes <- "
 		out[nq == 0] <- NA
 		out
 	}
-	grp <- c("grasses", "broadleaf weeds", "sedges")
+	grp <- c("grass", "broadleaf", "sedge")
 
 	# sheet 12: four quadrats, a count of grasses, broadleaf weeds and sedges in each
 	w12 <- function(i) {

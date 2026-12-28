@@ -16,7 +16,7 @@
 # phytotoxicity_score: visual score of herbicide damage to the crop
 
 ## NEW VALUES
-# weed_species: "broadleaf weeds", "grass weeds" and "sedges" are the three weed groups counted by the protocol
+# weed_species: "broadleaf", "grass" and "sedge" are the three weed groups counted by the protocol
 # weed_species: "all weeds" is the whole weed community, weighed together
 # weed_species: "elve", "hierba del cancer", "pata de gallo" are Spanish field-book names that could not be identified
 
@@ -171,15 +171,15 @@ notes <- "
 
 	# field-book names of the weeds; the groups are totals over the species counted
 	wsp <- c(
-		"Verd" = "purslane", "Quint" = "amaranth", "Golon" = "spurge",
-		"Coquillo" = "nutsedge", "Oxalis" = "woodsorrel", "Elve" = "elve", "Elev" = "elve",
-		"Lech" = "wild lettuce", "Lechu" = "wild lettuce", "Bromos" = "brome", "Bromo" = "brome",
-		"Alpistillo" = "canarygrass", "Malva" = "mallow", "Quesito" = "cheeseweed",
-		"Campanita" = "morning glory", "Trigo" = "volunteer wheat", "Pirul" = "Peruvian peppertree",
-		"Mastuerza" = "pepperweed", "H. Mora" = "black nightshade", "H.Pastor" = "shepherd's purse",
-		"O.Raton" = "mouse-ear chickweed", "P.Gallo" = "pata de gallo",
+		"Verd" = "Portulaca oleracea", "Quint" = "Amaranthus sp.", "Golon" = "Euphorbia sp.",
+		"Coquillo" = "Cyperus sp.", "Oxalis" = "Oxalis sp.", "Elve" = "elve", "Elev" = "elve",
+		"Lech" = "Lactuca sp.", "Lechu" = "Lactuca sp.", "Bromos" = "Bromus sp.", "Bromo" = "Bromus sp.",
+		"Alpistillo" = "Phalaris sp.", "Malva" = "Malva sp.", "Quesito" = "Malva parviflora",
+		"Campanita" = "Ipomoea sp.", "Trigo" = "Triticum aestivum", "Pirul" = "Schinus molle",
+		"Mastuerza" = "Lepidium sp.", "H. Mora" = "Solanum nigrum", "H.Pastor" = "Capsella bursa-pastoris",
+		"O.Raton" = "Cerastium sp.", "P.Gallo" = "pata de gallo",
 		"Hidel C" = "hierba del cancer", "H. Cancer" = "hierba del cancer",
-		"H.ANCHA" = "broadleaf weeds", "H.ANGOSTA" = "grass weeds", "CIPERACEAS" = "sedges"
+		"H.ANCHA" = "broadleaf", "H.ANGOSTA" = "grass", "CIPERACEAS" = "sedge"
 	)
 
 	# two 0.50 m long quadrats, each as wide as a 1.5 m bed, were sampled per plot

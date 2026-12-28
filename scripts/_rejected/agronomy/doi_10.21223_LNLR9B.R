@@ -1,6 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## REJECTED
+# The 15 records are the treatment means of doi:10.21223/P3/Q4KNAN, doi:10.21223/P3/VLLFPK and doi:10.21223/P3/2VCYRQ.
+
 ## NEW VARIABLES
 # irrigation_regime: threshold at which the crop was irrigated ("full irrigation", "gs_max 0.15", "gs_max 0.05", "CWSI 0.4", "CWSI 0.6" or "CWSI 0.7")
 

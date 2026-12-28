@@ -82,6 +82,9 @@ issues <- "
 	d2_d3 <- rbind(d2,d3)
 	d1 <- d1[, names(d2_d3)]
 	d <- rbind(d1,d2_d3)
+	d$weeding_method <- carobiner::replace_values(d$weeding_method, c(
+		"Herbicides" = "herbicide", "Manual" = "manual"
+	))
 
 	d$on_farm <- TRUE 
 	d$is_survey <- FALSE

@@ -148,6 +148,14 @@ notes <- "
 	d4$weeding_cost <- ifelse(is.na(d4$weeding_fuel_cost), 0, d4$weeding_fuel_cost) + d4$weeding_labour_cost
 	d4$currency <- "USD"
 
+	# use the accepted names
+	d3b$weeding_method <- carobiner::replace_values(d3b$weeding_method, c(
+		"hoe" = "hoeing", "plow" = "plough", "rotoweeder" = "rotary weeder", "sprayer" = "herbicide"
+	))
+	d4$weeding_method <- carobiner::replace_values(d4$weeding_method, c(
+		"hoe" = "hoeing", "plow" = "plough", "rotoweeder" = "rotary weeder", "sprayer" = "herbicide"
+	))
+
 	d <- merge(d3b, d4, by=c("adm1", "location", "weeding_method", "weeding_pass"), all.x=TRUE)
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE

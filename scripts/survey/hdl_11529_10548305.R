@@ -256,6 +256,7 @@ notes <- "
 	d4$landscape_position[d4$landscape_position == "missing"] <- NA
 	d4$soil_quality[d4$soil_quality == "Missing"] <- NA
 	d4$weeding_method[d4$weeding_method == ""] <- NA
+	d4$weeding_method <- gsub("chemical", "herbicide", d4$weeding_method)
 
 	d5 <- data.frame(
 		hhid = r3d$hhid,

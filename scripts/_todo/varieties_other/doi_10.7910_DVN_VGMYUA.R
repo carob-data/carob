@@ -14,7 +14,6 @@ Although multi-location testing is rarely used to assess potential donor lines/l
 "
 
 issues <- "
-	IRRI 2019DS set 1 has each plot twice as RS Lowland; the first record is taken as well-watered (see the script).
 	Zero yield and zero biomass in IRRI 2019DS and 2021WS upland trials may be plots that were not harvested.
 	At IRRI, Set 1 has no replicate numbers (only blocks).
 	The paper could not be read; fertilizer, irrigation and exact dates are not known.
@@ -23,6 +22,7 @@ issues <- "
 notes <- "
 	Rice genebank accessions under well-watered conditions and three types of drought, 2014 to 2021.
 	Trials are at IRRI and at 12 sites in India, Bangladesh and Nepal.
+	IRRI 2019DS set 1 has each plot twice as RS Lowland; the first record is taken as well-watered (see the script).
 	Biomass is straw: harvest index in the data is yield / (yield + biomass).
 	The harvest index of BHU Varanasi 2018 is ten times too low in the data and is recalculated.
 	Plant heights of 0 and above 280 cm (8 records) are set to NA.

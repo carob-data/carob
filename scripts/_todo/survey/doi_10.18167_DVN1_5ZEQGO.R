@@ -3,6 +3,7 @@
 
 ## NEW VARIABLES
 # weed_family: botanical family of the weed species
+# weed_code: code of the source for weeds without a name (weed_species is "unknown")
 # field_age: class of the number of years that the field has been cultivated
 # earthing_up: earthing-up (ridging) done before the survey (none, manual, mechanical)
 # bare_soil: class of the percentage of bare soil
@@ -155,7 +156,7 @@ notes <- "
 		"CEOTR", "Celosia trigyna", "Amaranthaceae", "CHRPI", "Chloris pilosa", "Poaceae",
 		"CJLAM", "Chrysanthellum americanum", NA, "CLEVI", "Cleome viscosa", "Cleomaceae",
 		"COMBE", "Commelina benghalensis", "Commelinaceae", "COMDI", "Commelina diffusa", "Commelinaceae",
-		"COMFO", "Commelina forskalaei", "Commelinaceae", "COMSC", "Commelina schweinfurthii", "Commelinaceae",
+		"COMFO", "Commelina forskaolii", "Commelinaceae", "COMSC", "Commelina schweinfurthii", "Commelinaceae",
 		"CRGOL", "Corchorus olitorius", "Malvaceae", "CRGTD", "Corchorus tridens", "Malvaceae",
 		"CUGPI", "Curculigo pilosa", "Hypoxidaceae", "CUMME", "Cucumis melo", "Cucurbitaceae",
 		"CVNLO", "Croton lobatus", NA, "CVTGO", "Crotalaria goreensis", "Fabaceae",
@@ -194,7 +195,9 @@ notes <- "
 	colnames(spp) <- c("code", "weed_species", "weed_family")
 	long <- merge(long, spp, by="code", all.x=TRUE)
 	i <- is.na(long$weed_species)
-	long$weed_species[i] <- long$code[i]
+	long$weed_species[i] <- "unknown"
+	long$weed_code <- NA_character_
+	long$weed_code[i] <- long$code[i]
 	long$code <- NULL
 
 	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)

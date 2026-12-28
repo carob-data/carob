@@ -576,7 +576,7 @@ This is a follow-up survey on Rola & Pingali's 1989/90 pesticide health cost stu
 		data.frame(brand=c("bendix", "vindex"), class="insecticide", product="fenobucarb;phenthoate", ai=0.35),
 		data.frame(brand=c("brodan", "supremo"), class="insecticide", product="chlorpyrifos;fenobucarb", ai=0.315),
 		data.frame(brand="bulldock", class="insecticide", product="beta-cyfluthrin", ai=0.025),
-		data.frame(brand=c("cartap", "padan"), class="insecticide", product="cartab", ai=0.5),
+		data.frame(brand=c("cartap", "padan"), class="insecticide", product="cartap", ai=0.5),
 		data.frame(brand="chix", class="insecticide", product="cypermethrin", ai=0.025),
 		data.frame(brand="decis-r", class="insecticide", product="deltamethrin", ai=0.01),
 		data.frame(brand=c("etrofolan", "hytox"), class="insecticide", product="isoprocarb", ai=0.5),

@@ -219,6 +219,13 @@ notes <- "
 		yield_isfresh = NA, # GrainYld is dry grain; exact moisture not stated
 		geo_from_source = TRUE
 	)
+	d1$weeding_method <- carobiner::replace_values(d1$weeding_method, c(
+		"Chemical" = "herbicide", "Chemical +Mechanical" = "herbicide;mechanical", "Chemical+Hand hoeing" = "herbicide;hoeing",
+		"Chemical/ Mechanical" = "herbicide;mechanical", "Cultural" = "cultural", "Hand hoeing" = "hoeing",
+		"Hand hoeing + pulling" = "hoeing;manual", "Hand hoeing +Chemical" = "herbicide;hoeing", "Manual" = "manual",
+		"Manually + hoeing + hand hoeing" = "hoeing;manual", "Mechanical" = "mechanical", "Mechanical+Chemical" = "herbicide;mechanical",
+		"Mulching" = "mulching", "No weeding" = "none", "Unclear" = "unknown", "Unspecified" = "unknown", "Untreated" = "none", "Yes" = "unknown"
+	))
 	
 	### reshape the data 
 	

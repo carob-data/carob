@@ -351,7 +351,7 @@ The objective of the study is to monitor the changes in rice farming in the majo
 		data.frame(brand="lannate", class="insecticide", ai="methomyl"),
 		data.frame(brand="furadan", class="insecticide", ai="carbofuran"),
 		data.frame(brand="lorsban", class="insecticide", ai="chlorpyrifos"),
-		data.frame(brand="padan", class="insecticide", ai="cartab"),
+		data.frame(brand="padan", class="insecticide", ai="cartap"),
 		data.frame(brand="trebon", class="insecticide", ai="etofenprox"),
 		data.frame(brand="folidol", class="insecticide", ai="methyl parathion"),
 		# insecticide brands without a confident active-ingredient match

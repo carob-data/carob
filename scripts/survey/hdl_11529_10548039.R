@@ -215,6 +215,7 @@ notes <- "
 	ftype <- aggregate(fert[, "fertilizer_type", drop=FALSE], fert[, "pp_index", drop=FALSE], 
 			function(i) paste(sort(unique(unlist(strsplit(i, ";")))), collapse=";"))
 	focal <- merge(focal, merge(fsum, ftype, by="pp_index"), by="pp_index", all.x=TRUE)
+	r_weed$weeding_type <- gsub("chemical", "herbicide", r_weed$weeding_type)
 	weed <- aggregate(r_weed[, "weeding_type", drop=FALSE], r_weed[, "pp_index", drop=FALSE], function(i) paste(sort(unique(i)), collapse=";"))
 	names(weed)[2] <- "weeding_method"
 	focal <- merge(focal, weed, by="pp_index", all.x=TRUE)

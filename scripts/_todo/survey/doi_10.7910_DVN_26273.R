@@ -197,8 +197,8 @@ notes <- "
 			"fungicide", "herbicide", "insecticide", "insecticide", "insecticide", "insecticide", "herbicide", "herbicide", "insecticide", "herbicide",
 			"insecticide", "fungicide", "fungicide", "herbicide"),
 		product = c("diazinon", "hexaconazole", "chlorpyrifos", "chlorpyrifos", "chlorpyrifos", "sulfur", "carbofuran", "unknown", "lambda-cyhalothrin",
-			"sulfur", "butachlor", "carbosulfan", "chlorpyrifos;cypermethrin", "cypermethrin", "cartab", "pretilachlor", "pretilachlor", "cypermethrin",
-			"oxadiazon", "cartab", "sulfur", "thiophanate-methyl", "oxadiargyl")
+			"sulfur", "butachlor", "carbosulfan", "chlorpyrifos;cypermethrin", "cypermethrin", "cartap", "pretilachlor", "pretilachlor", "cypermethrin",
+			"oxadiazon", "cartap", "sulfur", "thiophanate-methyl", "oxadiargyl")
 	)
 	pest <- merge(inp[inp$input %in% c("insecticide", "herbicide", "fungicide"), ], ptab, by="label", all.x=TRUE)
 	pest$product[is.na(pest$product)] <- "unknown"

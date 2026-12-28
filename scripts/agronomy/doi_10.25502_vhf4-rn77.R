@@ -138,6 +138,35 @@ notes <- "
 	}
 	d2$weed_species[grep("^(none|nil|no|n/a|#name.*|not known|unknown)$", trimws(d2$weed_species))] <- NA
 	d2$weed_species <- gsub(" *(,|;|/| and ) *", ";", trimws(d2$weed_species))
+	# correct the spelling and use the accepted names
+	weed_names <- c(
+		"asprilla africana" = "Aspilia africana", "back jack" = "Bidens pilosa", "bidden pilosa" = "Bidens pilosa",
+		"bidens pilosa" = "Bidens pilosa", "black hack" = "Bidens pilosa", "black jack" = "Bidens pilosa", "black jack." = "Bidens pilosa",
+		"black jar" = "Bidens pilosa", "blackjack" = "Bidens pilosa", "broad leaf" = "broadleaf", "broad leaf weeds" = "broadleaf",
+		"broad leave weeds" = "broadleaf", "broad leaved" = "broadleaf", "broad leaved weeds" = "broadleaf", "broad leaves" = "broadleaf",
+		"broad leaves weeds" = "broadleaf", "broad-leaved weeds" = "broadleaf", "broadleaved" = "broadleaf", "broadleaves" = "broadleaf",
+		"broard leaved" = "broadleaf", "comelina  species" = "Commelina sp.", "comelina  spp" = "Commelina sp.", "comelina sp" = "Commelina sp.",
+		"commelina bengalensis" = "Commelina benghalensis", "commelina benghalensis" = "Commelina benghalensis",
+		"commelina benghalisis" = "Commelina benghalensis", "commelina spp" = "Commelina sp.", "commelina spp." = "Commelina sp.",
+		"cynodon dactylon" = "Cynodon dactylon", "cyperus spp" = "Cyperus sp.", "digitalia scalarum" = "Digitaria scalarum",
+		"digitalia spp" = "Digitaria sp.", "galinsoga parviflora" = "Galinsoga parviflora", "galinsoga purviflora" = "Galinsoga parviflora",
+		"ganlinsoga paviflora" = "Galinsoga parviflora", "goat weed" = "Ageratum conyzoides", "goat weeds" = "Ageratum conyzoides",
+		"goats weeds" = "Ageratum conyzoides", "grass weed" = "grass", "grass weeds" = "grass", "grasses" = "grass", "grassy weeds" = "grass",
+		"guizotia spp" = "Guizotia sp.", "imperative cylindrica" = "Imperata cylindrica", "impetata cylindrica" = "Imperata cylindrica",
+		"lantana camara" = "Lantana camara", "macdonald" = "Galinsoga parviflora", "macdonald eye" = "Galinsoga parviflora",
+		"macdonald weed" = "Galinsoga parviflora", "macdonald's eye" = "Galinsoga parviflora", "macdonald's weed" = "Galinsoga parviflora",
+		"macdonald's weed." = "Galinsoga parviflora", "machdonalds weed" = "Galinsoga parviflora", "mackdonald weed" = "Galinsoga parviflora",
+		"mcdonald eye" = "Galinsoga parviflora", "mcdonald weed" = "Galinsoga parviflora", "mcdonald weeds" = "Galinsoga parviflora",
+		"nicandra spp" = "Nicandra sp.", "oxalis latifolia" = "Oxalis latifolia", "penisetum purpureum" = "Pennisetum purpureum",
+		"pidens pilosa" = "Bidens pilosa", "sedges" = "sedge", "sida acuta" = "Sida acuta", "side acute" = "Sida acuta",
+		"tridal procumbens" = "Tridax procumbens", "tridax procumbens" = "Tridax procumbens"
+	)
+	i <- !is.na(d2$weed_species)
+	d2$weed_species[i] <- sapply(strsplit(d2$weed_species[i], ";"), function(w) {
+		j <- w %in% names(weed_names)
+		w[j] <- weed_names[w[j]]
+		paste(unique(w), collapse=";")
+	})
 
 	# fix disease names to match terminag values_disease.csv
 	clean_dis <- function(x) {

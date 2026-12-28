@@ -153,7 +153,7 @@ notes <- "
 	rogor_f3 <- ifelse(tolower(trimws(r$FNGCDE_3)) == "rogor", "rogor", NA_character_)
 	ins_map <- c(
 		"acetamipride" = "acetamiprid",
-		"cartap hydrochlorid" = "cartab",
+		"cartap hydrochlorid" = "cartap",
 		"rogor" = "dimethoate"
 	)
 	d$insecticide_product <- join_chem(cbind(r$INSTCDE_1, r$INSTCDE_2, rogor_f3), ins_map)

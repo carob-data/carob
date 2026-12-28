@@ -347,9 +347,9 @@ The Activity aims to improve smallholder farmers’ livelihoods through increase
 
 	## weeding with a hoe, slasher or machine is called "mechanical" in the questionnaire
 	d$weeding_done <- d$weeded | d$herbicide_used
-	d$weeding_method <- ifelse(d$weeded %in% TRUE, "manual or mechanical", NA)
-	d$weeding_method[d$herbicide_used %in% TRUE] <- "chemical"
-	d$weeding_method[(d$weeded %in% TRUE) & (d$herbicide_used %in% TRUE)] <- "manual or mechanical;chemical"
+	d$weeding_method <- ifelse(d$weeded %in% TRUE, "manual;mechanical", NA)
+	d$weeding_method[d$herbicide_used %in% TRUE] <- "herbicide"
+	d$weeding_method[(d$weeded %in% TRUE) & (d$herbicide_used %in% TRUE)] <- "manual;mechanical;herbicide"
 	d$weeding_method[d$weeding_done %in% FALSE] <- "none"
 	d$weeded <- NULL
 

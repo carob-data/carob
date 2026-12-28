@@ -207,6 +207,27 @@ notes <- "
 	species <- do.call(rbind, species)
 	total <- do.call(rbind, total)
 	control <- do.call(rbind, control)
+	# correct the spelling and use the accepted names
+	species$weed_species <- carobiner::replace_values(species$weed_species, c(
+		"Acmella branchglossa" = "Acmella brachyglossa", "Althernanthera spp" = "Alternanthera sp.", "Amarantus spinosus" = "Amaranthus spinosus",
+		"Aspilla africana" = "Aspilia africana", "Axonopus spp" = "Axonopus sp.", "Biden pilosa" = "Bidens pilosa",
+		"Biophytus sp" = "Biophytum sp.", "Calapogonium mucunoides" = "Calopogonium mucunoides", "Celocia laxa" = "Celosia laxa",
+		"Celosia spp" = "Celosia sp.", "Cenchrus spp" = "Cenchrus sp.", "Cissampelos spp" = "Cissampelos sp.", "Cochorus spp" = "Corchorus sp.",
+		"Corchorus olitorus" = "Corchorus olitorius", "Crotalaria spp" = "Crotalaria sp.", "Cucumis spp" = "Cucumis sp.",
+		"Cyper haspar" = "Cyperus haspan", "Euphorpia heterophylla" = "Euphorbia heterophylla",
+		"Euphorpia hyssopifolia" = "Euphorbia hyssopifolia", "Glorioza superb" = "Gloriosa superba",
+		"Gomephrena celosiodes" = "Gomphrena celosioides", "Heterostis rotundifolia" = "Heterotis rotundifolia", "Icacina sp" = "Icacina sp.",
+		"Ipomea involucrata" = "Ipomoea involucrata", "Ipomoea batata" = "Ipomoea batatas", "Ipomoea spp" = "Ipomoea sp.",
+		"Ludwigia sp" = "Ludwigia sp.", "Lycopasicum esculenta" = "Lycopersicon esculentum", "Mariscus alternifolia" = "Mariscus alternifolius",
+		"Merremia aequptia" = "Merremia aegyptia", "Mitracarpus vilosus" = "Mitracarpus villosus", "Mollugo spp" = "Mollugo sp.",
+		"Mormodica spp" = "Momordica sp.", "Oldenlandia spp" = "Oldenlandia sp.", "Pasplum scrobiculatum" = "Paspalum scrobiculatum",
+		"Pennisetum pedunculatum" = "Pennisetum pedicellatum", "Pennisetum spp" = "Pennisetum sp.", "Phyllantus amarus" = "Phyllanthus amarus",
+		"Physalis unguiculata" = "Physalis angulata", "Sclerocarpus" = "Sclerocarpus sp.", "Scoparia spp" = "Scoparia sp.",
+		"Sebastian spp" = "Sebastiania sp.", "Sedges" = "sedge", "Similax sp" = "Smilax sp.", "Spermacoce spp" = "Spermacoce sp.",
+		"Tridax pocumbens" = "Tridax procumbens", "Triumfetta spp" = "Triumfetta sp.", "Unidentified broadleaf" = "unidentified broadleaf",
+		"Unidentified grass" = "unidentified grass", "Urena spp" = "Urena sp.", "Veronia spp" = "Vernonia sp.", "Vicoa spp" = "Vicoa sp.",
+		"Wild corchorus" = "Corchorus sp."
+	))
 	dd <- carobiner::bindr(
 		species[!is.na(species$weed_density), ],
 		total[!is.na(total$weed_density), ],

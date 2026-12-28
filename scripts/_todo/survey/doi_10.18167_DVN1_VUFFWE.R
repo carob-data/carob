@@ -131,5 +131,7 @@ notes <- "
 	long <- merge(long, spp, by="code", all.x=TRUE)
 	long$code <- NULL
 
+	# use the accepted names
+	long$weed_species <- gsub(" sp[0-9]*$", " sp.", long$weed_species)
 	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

@@ -11,8 +11,9 @@ issues <- "
 
 notes <- "
 	Used biologicalN2fixation_Nsipe.csv, which contains all three sites (54 plots) and matches biologicalN2fixation_ A.csv rounded to integers.
-	Yield, planting dates, management, and soil properties are from the thesis (hdl:10568/125473); yield values are treatment means across reps and pigeonpea yield at Linthipe was not reported.
+	Yield, planting dates, management, and soil properties are from the thesis (hdl:10568/125473); yield values are treatment means across reps.
 	Converted total soil N from % to mg/kg (* 10000).
+	Pigeon pea (36 plots) is not included. The data by plot are in doi:10.7910/DVN/TROBCF.
 	MISSING: N_fertilizer, K_fertilizer, harvest_date, irrigated, and yield_moisture are not reported.
 	NOT PROCESSED: biologicalN2fixation_ A.csv (same 54 plots without Site column), biologicalN2fixation_Golomoti.csv and biologicalN2fixation_Lint.csv (subset files with conflicting values).
 "
@@ -31,6 +32,7 @@ notes <- "
 		response_vars = "yield;N_fixation",
 		treatment_vars = "intercrops;P_fertilizer",
 		carob_contributor = "Cedric Ngakou",
+		carob_LLM = "Claude Opus 5.6",
 		carob_effort = NA,
 		carob_date = "2024-08-17"
 	)
@@ -39,38 +41,17 @@ notes <- "
 	f <- ff[basename(ff) == "biologicalN2fixation_Nsipe.csv"]
 	r <- read.csv(f)
 
-	# pigeon pea
-	r1 <- r[grep("pigeonpea", r$Cropping.system), ]
-	d1 <- data.frame(
-		location = r1$Site,
-		rep = as.integer(r1$Rep),
-		P_fertilizer = ifelse(grepl("P0", r1$P.level), 0, 14),
-		crop = "pigeon pea",
-		variety = "Mwaiwathualimi",
-		insecticide_used = TRUE,
-		insecticide_product = "dimethoate",
-		planting_date = ifelse(r1$Site == "Golomoti", "2013-12-07",
-			ifelse(r1$Site == "Linthipe", "2013-12-16", "2013-12-20")),
-		inoculated = FALSE,
-		weeding_times = as.integer(3),
-		plant_spacing = 60,
-		row_spacing = 90,
-		plant_density = 44.444 * 1000, # thousands per hectare
-		intercrops = ifelse(grepl("intercrop", r1$Cropping.system), "soybean", "none"),
-		N_fixation = as.numeric(r1$BNF.pigeonpea..kgha.1.)
-	)
-
-	# soybean
+	# only soybean; pigeon pea is in doi_10.7910_DVN_TROBCF
 	r2 <- r[grep("soybean", r$Cropping.system), ]
-	d2 <- data.frame(
+	d <- data.frame(
 		location = r2$Site,
 		rep = as.integer(r2$Rep),
 		P_fertilizer = ifelse(grepl("P0", r2$P.level), 0, 14),
 		crop = "soybean",
 		variety = "Nasoko",
 		insecticide_used = FALSE,
-		planting_date = ifelse(r2$Site == "Golomoti", "2013-12-07",
-			ifelse(r2$Site == "Linthipe", "2013-12-16", "2013-12-20")),
+		planting_date = ifelse(r2$Site == "Golomoti", "2013-12-20",
+			ifelse(r2$Site == "Linthipe", "2013-12-07", "2013-12-16")),
 		inoculated = TRUE,
 		inoculant = "rhizobium",
 		weeding_times = as.integer(3),
@@ -81,8 +62,6 @@ notes <- "
 		N_fixation = as.numeric(r2$BNF.soybean..kgha.1.)
 	)
 
-	d <- carobiner::bindr(d1, d2)
-
 	d$country <- "Malawi"
 	d$trial_id <- as.character(as.integer(as.factor(d$location)))
 	d$on_farm <- TRUE
@@ -90,15 +69,13 @@ notes <- "
 	d$yield_part <- "seed"
 	d$geo_from_source <- FALSE
 
-	# grain yield treatment means from publication (not reported per rep; pigeonpea at Linthipe NA)
+	# grain yield treatment means from publication (not reported per rep)
 	yd <- data.frame(
-		location = rep(c(rep("Linthipe", 4), rep("Golomoti", 4), rep("Nsipe", 4)), 2),
-		P_fertilizer = rep(c(0, 0, 14, 14), 6),
-		intercrops = c(rep(c("none", "pigeon pea", "none", "pigeon pea"), 3),
-			rep(c("none", "soybean", "none", "soybean"), 3)),
-		crop = c(rep("soybean", 12), rep("pigeon pea", 12)),
-		yield = c(1522, 1419, 1941, 1721, 820, 641, 876, 779, 1150, 1073, 1372, 1308,
-			NA, NA, NA, NA, rep(c(783, 383, 887, 503), 2))
+		location = c(rep("Linthipe", 4), rep("Golomoti", 4), rep("Nsipe", 4)),
+		P_fertilizer = rep(c(0, 0, 14, 14), 3),
+		intercrops = rep(c("none", "pigeon pea", "none", "pigeon pea"), 3),
+		crop = "soybean",
+		yield = c(1522, 1419, 1941, 1721, 820, 641, 876, 779, 1150, 1073, 1372, 1308)
 	)
 	d <- merge(d, yd, by = c("location", "P_fertilizer", "intercrops", "crop"), all.x = TRUE)
 

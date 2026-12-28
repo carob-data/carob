@@ -1,9 +1,6 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## DUPLICATE
-# doi_10.7910_DVN_WRBXUR has the N fixation of the same pigeon pea plots, and treatment means of their yields
-
 ## NEW VARIABLES
 # dmy_nodules: dry weight of root nodules (kg/ha)
 # nodule_effective: effective (N fixing) nodules (% of nodules)
@@ -20,7 +17,6 @@ This data study contains data on pigeonpea and soybean intensification through p
 
 issues <- "
 	The coordinates of Nsipe in the thesis (14.917 S, 34.083 E) are not in the Nsipe area; approximate coordinates are used.
-	Planting dates in the finished script for doi:10.7910/DVN/WRBXUR are assigned to other sites than in the thesis.
 "
 
 notes <- "
@@ -31,7 +27,7 @@ notes <- "
 	N_fixation is from the modified N difference method with maize as the control, and includes mineral N in the soil.
 	Nodule weight per plant is multiplied by the number of plants in the net plot (30 m2).
 	No grain yield is given for Linthipe.
-	The soybean intercrop is not in these files.
+	The soybean of the same trials is in doi:10.7910/DVN/WRBXUR.
 	NOT PROCESSED: maize control plots, mineral N in the soil, sample weights, the nodule weight that is not labeled as dry.
 "
 
@@ -47,7 +43,6 @@ notes <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "intercrops;P_fertilizer",
 		response_vars = "yield;dmy_total;harvest_index;N_fixation",
-		related_to = "overlaps:doi_10.7910_DVN_WRBXUR",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Claude Opus 5.6",

@@ -391,7 +391,7 @@ The Laguna Loop survey is a farm household level data set collected by the IRRI 
 		data.frame(brand="agroxone", class="herbicide", product="mcpa"),
 		data.frame(brand="almix", class="herbicide", product="metsulfuron;chlorimuron-ethyl"),
 		data.frame(brand="furadan", class="insecticide", product="carbofuran"),
-		data.frame(brand=c("padan", "cartap"), class="insecticide", product="cartab"),
+		data.frame(brand=c("padan", "cartap"), class="insecticide", product="cartap"),
 		data.frame(brand="brodan", class="insecticide", product="chlorpyrifos;fenobucarb"),
 		data.frame(brand=c("cymbush", "chix"), class="insecticide", product="cypermethrin"),
 		data.frame(brand="hytox", class="insecticide", product="isoprocarb"),
