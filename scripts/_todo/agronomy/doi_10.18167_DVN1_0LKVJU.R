@@ -2,7 +2,15 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# observation_zone: spatial zone within the plot where cover was observed (plot, row, inter-row)
+# ratoon_number: crop cycle (0 = plant cane, 1 = first ratoon, ...)
+# ratoon_date: start of the ratoon crop (harvest of the previous crop)
+# herbicide_tfi: herbicide treatment frequency index of the crop cycle
+# weed_cover_row, weed_cover_interrow: ground cover by weeds in the row and in the inter-row, %
+# intercrop_cover, intercrop_cover_row, intercrop_cover_interrow: ground cover by the intercrop in the plot, in the row, and in the inter-row, %
+# weed_species_cover: ground cover by one weed species, %
+
+## NEW VALUES
+# weeding_method: mowing, duckfoot
 
 
 carob_script <- function(path) {
@@ -14,19 +22,24 @@ The AgriecoH (Agro-equipment and low Herbicide innovation) project, an Ecophyto 
 "
 
 issues <- "
-	Individual herbicide applications for P2 and P5 (Tref) are missing in ITK.xlsx despite IFTH_tot_cycle = 5.6; herbicide_product is NA.
+	P2 and P5 (chemical weeding): herbicide frequency index is 5.6, but products and dates are not given.
+	The product applied on 2019-04-03 (P1, P3, P4) is not given.
+	P3: manual weeding on 2019-01-30, but the number of manual weedings is 0.
 "
 
 notes <- "
-	Irrigated ratoon-1 sugarcane trial (P12, 2018-2019, R587) at CIRAD La Mare, Réunion (Projet AgriecoH).
-	Cycle start is 2018-10-02 and harvest is 2019-09-18; plots P1-P6 are 234 m2 and weedy control TE is 121 m2.
-	P3 cowpea intercrop (sown 2018-11-19, 22 kg/ha) has its own row sharing plot_id; P3 cowpea and TE have NA yield (unharvested).
-	NPK 15-10-24 and 15-8-22 P/K columns are P2O5/K2O and converted to elemental P (/ 2.29) and K (/ 1.2051).
-	Herbicide products in ITK.xlsx are mapped to active ingredients; baseline 0-30 cm soil (2017-09-18) is attached to all plots.
-	Long table holds repeated weed, species (EPPO -> scientific name), and cowpea cover; daily weather srad converted MJ/m2 to kJ/m2.
-	Missing: yield_moisture; rep (P2 and P5 are both Tref with no explicit replicate column).
-	Not processed: Observation.xlsx: IFTH_tot_cycle, Weeding_manual_number_tot_cycle (all 0), *_Weeding (sum of Weed + CC), Bordure/Chemins, soil_AWC_mm, soil_CN_dm_ratio.
-	Not processed: ITK.xlsx: commercial herbicide product volumes (no ai concentration); sowing_nb_row_in_IR.
+	One plot per treatment, except for the chemical reference (P2 and P5).
+	The control (TE) was not harvested; it was weeded by hand and got extra N (41.4 kg/ha) on 2019-01-23.
+	The cowpea sown between the rows of P3 is a separate record with the same plot_id; it was not harvested.
+	P and K rates are P2O5 and K2O (N-P-K 120-80-192 and 82.5-44-121 kg/ha); converted to P and K.
+	herbicide_product_dose is in ml/ha of the product, except for metribuzin (g/ha).
+	The dose of 2500 ml/ha of s-metolachlor and of mesotrione on 2018-10-09 is one product with both.
+	The first herbicides were applied on the row; glyphosate (P4) in the inter-row.
+	Soil was sampled once for the trial, a year before the start of this crop.
+	yield is fresh cane weight.
+
+	NOT PROCESSED: Bordure, Chemins (weeds on borders and paths).
+	NOT PROCESSED: ground cover \"Weeding\" (sum of weeds and cover crop); soil C/N and available water.
 "
 
 	uri <- "doi:10.18167/DVN1/0LKVJU"
@@ -37,270 +50,212 @@ notes <- "
 		data_organization = "CIRAD; eRcane",
 		publication = NA,
 		project = "AgriecoH",
-		design = NA,
+		related_to = "overlaps:doi_10.18167_DVN1_RR8FQX",
+		design = "unreplicated strips; two plots of the reference treatment",
 		data_type = "experiment",
-		treatment_vars = "weeding_method;intercrops;herbicide_used",
-		response_vars = "yield;sugar_content;weed_cover;ground_cover",
+		treatment_vars = "weeding_method;intercrops;herbicide_product;herbicide_tfi",
+		response_vars = "yield;sugar_content;weed_cover;weed_species_cover;intercrop_cover",
 		carob_contributor = NA,
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_date = "202?-??-??",
-		carob_completion = 85
+		carob_completion = 95
 	)
 
-	f_acc <- ff[basename(ff) == "Accession.xlsx"]
-	f_des <- ff[basename(ff) == "Experimental_design.xlsx"]
-	f_itk <- ff[basename(ff) == "ITK.xlsx"]
-	f_obs <- ff[basename(ff) == "Observation.xlsx"]
-	f_wth <- ff[basename(ff) == "Weather.xlsx"]
+	f1 <- ff[basename(ff) == "Accession.xlsx"]
+	f2 <- ff[basename(ff) == "Experimental_design.xlsx"]
+	f3 <- ff[basename(ff) == "ITK.xlsx"]
+	f4 <- ff[basename(ff) == "Observation.xlsx"]
+	f5 <- ff[basename(ff) == "Weather.xlsx"]
 
-	r_tax <- carobiner::read.excel(f_acc, sheet="Taxo")
-	r_fu  <- carobiner::read.excel(f_des, sheet="Factor_Unit")
-	r_ft  <- carobiner::read.excel(f_des, sheet="Factor_Trial")
-	r_itk <- carobiner::read.excel(f_itk, sheet="Itk")
-	r_obs <- carobiner::read.excel(f_obs, sheet="PlotPlant_data")
-	r_wth <- carobiner::read.excel(f_wth, sheet="Weather_day")
+	r1 <- carobiner::read.excel(f1, sheet="Taxo")
+	r2d <- carobiner::read.excel(f2, sheet="Design", col_types="text")
+	r2u <- carobiner::read.excel(f2, sheet="Factor_Unit")
+	r2t <- carobiner::read.excel(f2, sheet="Factor_Trial")
+	r3 <- carobiner::read.excel(f3, sheet="Itk", col_types="text")
+	r4 <- carobiner::read.excel(f4, sheet="PlotPlant_data", col_types="text")
+	r5 <- carobiner::read.excel(f5, sheet="Weather_day")
 
-	plots <- c(paste0("P", 1:6), "TE")
+	plots <- c("P1", "P2", "P3", "P4", "P5", "P6", "TE")
 
-	# Treatments from Factor_Unit + Factor_Trial
-	fu <- r_fu[r_fu$unit_code %in% plots, ]
-	desc <- r_ft$description[match(fu$factor_level, r_ft$factor_level)]
-	wm_map <- c(
-		M1 = "mowing",
-		Tref = "chemical",
-		M2 = "cover crop; mechanical; chemical",
-		M3 = "spot spraying",
-		M4 = "mechanical; chemical",
-		TE = "none"
-	)
-	trt <- data.frame(
-		plot_id = fu$unit_code,
-		treatment = trimws(gsub("\\s+", " ", desc)),
-		weeding_method = unname(wm_map[fu$factor_level]),
-		level = fu$factor_level
+	## d1: treatments
+	d1 <- merge(r2u[r2u$unit_code %in% plots, c("unit_code", "factor_level")], r2t[, c("factor_level", "description")], by="factor_level")
+	d1 <- merge(d1, r2d[, c("unit_code", "surface")], by="unit_code")
+	d1 <- data.frame(
+		plot_id = d1$unit_code,
+		plot_area = as.numeric(d1$surface),
+		rep = ifelse(d1$unit_code == "P5", 2L, 1L),
+		treatment = gsub(" +", " ", d1$description)
 	)
 
-	# Plot areas from Experimental_design.xlsx Design sheet (P1-P6 = 234 m2, TE = 121 m2)
-	area_map <- c(P1=234, P2=234, P3=234, P4=234, P5=234, P6=234, TE=121)
-
-	# Mineral fertilizer from ITK.xlsx (NPK 15-10-24 and 15-8-22 -> P2O5/2.29 and K2O/1.2051)
-	fert_vars <- c("ferti_N_app_rate_kg.ha-1", "ferti_P_app_rate_kg.ha-1", "ferti_K_app_rate_kg.ha-1")
-	fv <- r_itk[r_itk$itk_variable %in% fert_vars, ]
-	fv_plot <- sub("_R$", "", fv$unit_code)
-	fv <- fv[fv_plot %in% plots, ]
-	fv_plot <- fv_plot[fv_plot %in% plots]
-	fv_rate <- as.numeric(fv$itk_value)
-	fv_df <- data.frame(plot_id = fv_plot, var = fv$itk_variable, rate = fv_rate, date = as.character(as.Date(fv$itk_date, "%d/%m/%Y")))
-
-	fn <- aggregate(rate ~ plot_id, fv_df[fv_df$var == fert_vars[1], ], sum)
-	fp <- aggregate(rate ~ plot_id, fv_df[fv_df$var == fert_vars[2], ], sum)
-	fk <- aggregate(rate ~ plot_id, fv_df[fv_df$var == fert_vars[3], ], sum)
-	nspl <- aggregate(date ~ plot_id, fv_df[fv_df$var == fert_vars[1], ], function(x) length(unique(x)))
-	fdat <- aggregate(date ~ plot_id, fv_df, function(x) paste(sort(unique(x)), collapse="; "))
-	names(fn)[2] <- "N_fertilizer"
-	names(fp)[2] <- "P_fertilizer"
-	names(fk)[2] <- "K_fertilizer"
-	names(nspl)[2] <- "N_splits"
-	names(fdat)[2] <- "fertilizer_date"
-	fp$P_fertilizer <- fp$P_fertilizer / 2.29
-	fk$K_fertilizer <- fk$K_fertilizer / 1.2051
-
-	# Herbicides from ITK.xlsx
-	hb_map <- c(
-		"herbicide_merlin_L.ha-1" = "isoxaflutole",
-		"herbicide_prowl_L.ha-1" = "pendimethalin",
-		"herbicide_camix_L.ha-1" = "s-metolachlor; mesotrione",
-		"herbicide_roundup_L.ha-1" = "glyphosate",
-		"herbicide_2.4D_L.ha-1" = "2,4-D",
-		"herbicide_sencoral_kg.ha-1" = "metribuzin",
-		"herbicide_callisto_L.ha-1" = "mesotrione"
+	## d2: management. The values that are not in the data (P2 and P5) are NA
+	itk <- data.frame(
+		plot_id = gsub("_.*", "", r3$unit_code),
+		date = as.character(as.Date(r3$itk_date, "%d/%m/%Y")),
+		variable = r3$itk_variable,
+		value = r3$itk_value
 	)
-	hb <- r_itk[grepl("^herbicide_", r_itk$itk_variable), ]
-	hb_plot <- sub("_.*$", "", hb$unit_code)
-	hb_df <- data.frame(
-		plot_id = hb_plot,
-		date = as.character(as.Date(hb$itk_date, "%d/%m/%Y")),
-		ai = unname(hb_map[hb$itk_variable])
-	)
-	hb_df <- hb_df[hb_df$plot_id %in% plots, ]
-	hb_prod <- aggregate(ai ~ plot_id, hb_df[!is.na(hb_df$ai), ], function(x) {
-		paste(unique(trimws(unlist(strsplit(x, ";")))), collapse="; ")
-	})
-	hb_dates <- aggregate(date ~ plot_id, hb_df, function(x) paste(sort(unique(x)), collapse="; "))
-	hb_times <- aggregate(date ~ plot_id, hb_df, function(x) length(unique(x)))
-	names(hb_prod)[2] <- "herbicide_product"
-	names(hb_dates)[2] <- "herbicide_dates"
-	names(hb_times)[2] <- "herbicide_times"
+	itk <- itk[itk$plot_id %in% plots, ]
 
-	# Mechanical / manual weeding events from ITK.xlsx
-	wd <- r_itk[grepl("^Weeding_", r_itk$itk_variable), ]
-	wd_df <- data.frame(
-		plot_id = sub("_.*$", "", wd$unit_code),
-		date = as.character(as.Date(wd$itk_date, "%d/%m/%Y"))
+	fert <- itk[grepl("^ferti_", itk$variable), ]
+	fert$value <- as.numeric(fert$value)
+	fert$variable <- substr(fert$variable, 7, 7)
+	d2 <- reshape(aggregate(value ~ plot_id + variable, data=fert, FUN=sum), direction="wide", idvar="plot_id", timevar="variable")
+	d2 <- data.frame(
+		plot_id = d2$plot_id,
+		N_fertilizer = d2$value.N,
+		P_fertilizer = d2$value.P / 2.29,
+		K_fertilizer = d2$value.K / 1.2051
 	)
-	wd_df <- wd_df[wd_df$plot_id %in% plots, ]
-	wd_dates <- aggregate(date ~ plot_id, wd_df, function(x) paste(sort(unique(x)), collapse="; "))
-	wd_times <- aggregate(date ~ plot_id, wd_df, function(x) length(unique(x)))
-	names(wd_dates)[2] <- "weeding_dates"
-	names(wd_times)[2] <- "weeding_times"
+	fdate <- unique(fert[order(fert$date), c("plot_id", "date")])
+	d2 <- merge(d2, aggregate(cbind(fertilizer_date=date) ~ plot_id, data=fdate, FUN=paste, collapse=";"), by="plot_id")
+	d2$N_splits <- ifelse(d2$plot_id == "TE", 3L, 2L)
 
-	# Yield and sugar content from Observation.xlsx
-	y_obs <- r_obs[r_obs$OBS_VARIABLE == "Yield_CAS_tha", ]
-	s_obs <- r_obs[r_obs$OBS_VARIABLE == "Richness_Sugar_CAS", ]
-	y_df <- data.frame(
-		plot_id = sub("_Cane$", "", y_obs$UNIT_CODE),
-		yield = as.numeric(y_obs$VALEUR_QUANTITATIVE) * 1000
+	products <- data.frame(
+		variable = c("herbicide_merlin_L.ha-1", "herbicide_prowl_L.ha-1", "herbicide_camix_L.ha-1", "herbicide_roundup_L.ha-1", "herbicide_2.4D_L.ha-1", "herbicide_sencoral_kg.ha-1", "herbicide_callisto_L.ha-1", "herbicide_application"),
+		herbicide_product = c("isoxaflutole", "pendimethalin", "s-metolachlor;mesotrione", "glyphosate", "2,4-D", "metribuzin", "mesotrione", "unknown")
 	)
-	s_df <- data.frame(
-		plot_id = sub("_Cane$", "", s_obs$UNIT_CODE),
-		sugar_content = as.numeric(s_obs$VALEUR_QUANTITATIVE)
-	)
+	herb <- merge(itk, products, by="variable")
+	herb$value <- c("0.067"=67, "3"=3000, "2.5"="2500;2500", "5"=5000, "1"=1000, "0.625"=625, "0.75"=750)[herb$value]   # L or kg to ml or g
+	herb <- herb[order(herb$plot_id, herb$date), ]
+	hdate <- unique(herb[, c("plot_id", "date")])
+	d3 <- aggregate(cbind(herbicide_product, herbicide_product_dose=value) ~ plot_id, data=herb, FUN=paste, collapse=";", na.action=na.pass)
+	d3 <- merge(d3, aggregate(cbind(herbicide_dates=date) ~ plot_id, data=hdate, FUN=paste, collapse=";"), by="plot_id")
+	d3 <- merge(d3, aggregate(cbind(herbicide_times=date) ~ plot_id, data=hdate, FUN=length), by="plot_id")
+	d3$herbicide_times <- as.integer(d3$herbicide_times)
 
-	# Baseline trial soil observation (P12_2018_2019_Soil, 0-30 cm, 2017-09-18)
-	so <- r_obs[r_obs$UNIT_CODE == "P12_2018_2019_Soil", ]
-	sval <- function(nm) so$VALEUR_QUANTITATIVE[so$OBS_VARIABLE == nm][1]
-
-	d_cane <- data.frame(
-		rec_key = paste0(plots, "_cane"),
-		trial_id = "P12_2018_2019",
+	weed <- itk[grepl("^Weeding_", itk$variable), ]
+	weed <- weed[order(weed$date), ]
+	d4 <- aggregate(cbind(weeding_dates=date) ~ plot_id, data=weed, FUN=paste, collapse=";")
+	d4 <- merge(d4, data.frame(
 		plot_id = plots,
-		plot_area = unname(area_map[plots]),
-		crop = "sugarcane",
-		variety = "R587",
-		planting_date = "2018-10-02",
-		harvest_date = "2019-09-18",
-		yield_part = "stems",
-		country = "Réunion",
-		location = "La Mare",
-		longitude = 55.53255556,
-		latitude = -20.9036528,
-		elevation = 70,
-		geo_from_source = TRUE,
-		irrigated = TRUE,
-		on_farm = FALSE,
-		is_survey = FALSE,
-		fertilizer_used = TRUE,
-		fertilizer_type = "NPK",
-		soil_sample_date = "2017-09-18",
-		depth_top = 0,
-		depth_bottom = 30,
-		soil_depth = as.numeric(sval("soil_depth_cm")),
-		soil_type = as.character(sval("soil_type_WRB")),
-		soil_pH = as.numeric(sval("soil_pH")),
-		# g/kg -> mg/kg
-		soil_N_total = as.numeric(sval("soil_organic_N_g.kg-1")) * 1000,
-		# g/kg -> %
-		soil_SOC = as.numeric(sval("soil_organic_C_g.kg-1")) / 10,
-		soil_P = as.numeric(sval("soil_P_mg.kg-1")),
-		soil_K_exch = as.numeric(sval("soil_exchange_K_cmol.kg-1")),
-		soil_Ca_exch = as.numeric(sval("soil_exchange_Ca_cmol.kg-1")),
-		soil_Mg_exch = as.numeric(sval("soil_exchange_Mg_cmol.kg-1")),
-		soil_Na_exch = as.numeric(sval("soil_exchange_Na_cmol.kg-1")),
-		soil_CEC = as.numeric(sval("soil_CEC_dm_cmol.kg-1"))
+		weeding_method = c("mowing", "none", "duckfoot;manual", "none", "none", "duckfoot", "manual"),
+		weeding_times = c(1L, 0L, 2L, 0L, 0L, 1L, 1L)
+	), by="plot_id", all=TRUE)
+	d4$weeding_done <- d4$weeding_times > 0
+
+	## d5: yield
+	obs <- data.frame(
+		plot_id = gsub("_.*", "", r4$UNIT_CODE),
+		unit = sub("^[^_]+_?", "", r4$UNIT_CODE),
+		date = as.character(as.Date(r4$OBS_DATE, "%d/%m/%Y")),
+		variable = r4$OBS_VARIABLE,
+		value = r4$VALEUR_QUANTITATIVE
 	)
+	y1 <- obs[obs$variable == "Yield_CAS_tha", ]
+	y2 <- obs[obs$variable == "Richness_Sugar_CAS", ]
+	y3 <- obs[obs$variable == "IFTH_tot_cycle", ]
+	d5 <- merge(
+		data.frame(plot_id=y1$plot_id, yield=as.numeric(y1$value) * 1000),
+		data.frame(plot_id=y2$plot_id, sugar_content=as.numeric(y2$value)), by="plot_id")
+	d5 <- merge(d5, data.frame(plot_id=y3$plot_id, herbicide_tfi=as.numeric(y3$value)), by="plot_id", all=TRUE)
 
-	d_cane <- merge(d_cane, trt, by="plot_id", all.x=TRUE)
-	d_cane <- merge(d_cane, y_df, by="plot_id", all.x=TRUE)
-	d_cane <- merge(d_cane, s_df, by="plot_id", all.x=TRUE)
-	d_cane <- merge(d_cane, fn, by="plot_id", all.x=TRUE)
-	d_cane <- merge(d_cane, fp, by="plot_id", all.x=TRUE)
-	d_cane <- merge(d_cane, fk, by="plot_id", all.x=TRUE)
-	d_cane <- merge(d_cane, nspl, by="plot_id", all.x=TRUE)
-	d_cane <- merge(d_cane, fdat, by="plot_id", all.x=TRUE)
-	d_cane <- merge(d_cane, hb_prod, by="plot_id", all.x=TRUE)
-	d_cane <- merge(d_cane, hb_dates, by="plot_id", all.x=TRUE)
-	d_cane <- merge(d_cane, hb_times, by="plot_id", all.x=TRUE)
-	d_cane <- merge(d_cane, wd_dates, by="plot_id", all.x=TRUE)
-	d_cane <- merge(d_cane, wd_times, by="plot_id", all.x=TRUE)
+	d <- merge(d1, d2, by="plot_id", all.x=TRUE)
+	d <- merge(d, d3, by="plot_id", all.x=TRUE)
+	d <- merge(d, d4, by="plot_id", all.x=TRUE)
+	d <- merge(d, d5, by="plot_id", all.x=TRUE)
 
-	# P2 and P5 are chemical weeding (IFTH_tot_cycle = 5.6); TE had no herbicide
-	d_cane$herbicide_used <- d_cane$level != "TE"
-	d_cane$weeding_done <- d_cane$level != "TE"
-	d_cane$weeding_times[is.na(d_cane$weeding_times)] <- 0L
-	d_cane$intercropped <- d_cane$level == "M2"
-	d_cane$intercrops <- ifelse(d_cane$level == "M2", "cowpea", "none")
-	d_cane$cover_crop_used <- d_cane$level == "M2"
-	d_cane$cover_crop <- ifelse(d_cane$level == "M2", "cowpea", "none")
-	d_cane$seed_rate <- NA_real_
-	d_cane$planting_method <- NA_character_
-	d_cane$level <- NULL
+	d$fertilizer_used <- TRUE
+	d$fertilizer_type <- "NPK"
+	d$herbicide_used <- d$plot_id != "TE"
+	d$herbicide_product[d$plot_id %in% c("P2", "P5")] <- "unknown"
+	d$herbicide_product[d$plot_id == "TE"] <- "none"
+	d$herbicide_times[d$plot_id == "TE"] <- 0L
+	d$herbicide_tfi[d$plot_id == "TE"] <- 0
+	d$intercrops <- ifelse(d$plot_id == "P3", "cowpea", "none")
+	d$crop <- "sugarcane"
+	d$variety <- "R587"
+	d$ratoon_number <- 1L
+	d$ratoon_date <- "2018-10-02"
+	d$harvest_date <- "2019-09-18"
+	d$yield_part <- "stems"
+	d$yield_isfresh <- TRUE
 
-	# Separate row for the cowpea intercrop on P3 (sown 2018-11-19, 22 kg/ha, not harvested)
-	d_cc <- d_cane[d_cane$plot_id == "P3", ]
-	d_cc$rec_key <- "P3_cowpea"
-	d_cc$crop <- "cowpea"
-	d_cc$variety <- NA_character_
-	d_cc$intercrops <- "sugarcane"
-	d_cc$planting_date <- "2018-11-19"
-	d_cc$seed_rate <- 22
-	d_cc$planting_method <- "mechanized"
-	d_cc$yield <- NA_real_
-	d_cc$yield_part <- "aboveground biomass"
-	d_cc$sugar_content <- NA_real_
-	d_cc$N_fertilizer <- 0
-	d_cc$P_fertilizer <- 0
-	d_cc$K_fertilizer <- 0
-	d_cc$N_splits <- 0L
-	d_cc$fertilizer_used <- FALSE
-	d_cc$fertilizer_type <- "none"
-	d_cc$fertilizer_date <- NA_character_
-
-	d <- rbind(d_cane, d_cc)
-	d$record_id <- seq_len(nrow(d))
-
-	# Long table: weed cover (*_Weed), weed species cover (*_<EPPO>), and cowpea cover crop (*_CC)
-	gc <- r_obs[r_obs$OBS_VARIABLE == "plant_ground_cover_%", ]
-	gc_plot <- sub("_.*$", "", gc$UNIT_CODE)
-	gc_suf <- sub("^[^_]+_", "", gc$UNIT_CODE)
-	keep_gc <- gc_plot %in% plots & !grepl("Weeding$", gc_suf)
-	gc <- gc[keep_gc, ]
-	gc_plot <- gc_plot[keep_gc]
-	gc_suf <- gc_suf[keep_gc]
-
-	is_cc <- grepl("CC$", gc_suf)
-	is_tot_weed <- grepl("Weed$", gc_suf)
-	is_sp <- !(is_cc | is_tot_weed)
-
-	zone <- rep("plot", length(gc_suf))
-	zone[grepl("^IR_", gc_suf)] <- "inter-row"
-	zone[grepl("^R_", gc_suf)] <- "row"
-
-	val <- as.numeric(gc$VALEUR_QUANTITATIVE)
-	dt <- as.character(as.Date(gc$OBS_DATE, "%d/%m/%Y"))
-	sp_name <- ifelse(is_sp, r_tax$taxo_name[match(gc_suf, r_tax$taxo_code)], NA_character_)
-	gc_key <- ifelse(is_cc, paste0(gc_plot, "_cowpea"), paste0(gc_plot, "_cane"))
-
-	long <- data.frame(
-		record_id = d$record_id[match(gc_key, d$rec_key)],
-		trial_id = "P12_2018_2019",
-		plot_id = gc_plot,
-		date = dt,
-		observation_zone = zone,
-		ground_cover = ifelse(is_cc, val, NA_real_),
-		weed_cover = ifelse(is_tot_weed, val, NA_real_),
-		weed_species = sp_name,
-		weed_species_cover = ifelse(is_sp, val, NA_real_)
+	## the cowpea in P3
+	cowpea <- d[d$plot_id == "P3", c("plot_id", "plot_area", "rep", "treatment", "herbicide_used", "herbicide_product", "herbicide_product_dose", "herbicide_dates", "herbicide_times", "herbicide_tfi", "weeding_method", "weeding_times", "weeding_dates", "weeding_done")]
+	cowpea <- data.frame(cowpea,
+		crop = "cowpea",
+		variety = "black",
+		intercrops = "sugarcane",
+		planting_date = "2018-11-19",
+		planting_method = "mechanized",
+		seed_rate = 22,
+		fertilizer_used = FALSE,       # fertilizer was applied on the sugarcane rows
+		fertilizer_type = "none",
+		N_fertilizer = 0,
+		P_fertilizer = 0,
+		K_fertilizer = 0,
+		yield_part = "none"
 	)
-	long <- long[!is.na(val), ]
-	d$rec_key <- NULL
+	d <- carobiner::bindr(d, cowpea)
+	d$intercropped <- d$plot_id == "P3"
+	d$intercrop_type <- ifelse(d$intercropped, "row", "none")
 
-	# Daily weather table
+	d$record_id <- 1:nrow(d)
+	d$trial_id <- "P12_2018_2019"
+	d$country <- "Réunion"
+	d$location <- "La Mare, Sainte-Marie"
+	d$longitude <- 55.53255556
+	d$latitude <- -20.9036528
+	d$elevation <- 70
+	d$geo_from_source <- TRUE
+	d$irrigated <- TRUE
+	d$on_farm <- FALSE
+	d$is_survey <- FALSE
+
+	s <- obs[obs$plot_id == "P12" & !is.na(obs$date), ]
+	s <- as.list(setNames(s$value, s$variable))
+	d$soil_type <- s$soil_type_WRB
+	d$soil_sample_date <- "2017-09-18"
+	d$depth_top <- 0
+	d$depth_bottom <- 30
+	d$soil_pH <- as.numeric(s$soil_pH)
+	d$soil_N_total <- as.numeric(s$"soil_organic_N_g.kg-1") * 1000
+	d$soil_SOC <- as.numeric(s$"soil_organic_C_g.kg-1") / 10
+	d$soil_P <- as.numeric(s$"soil_P_mg.kg-1")
+	d$soil_K_exch <- as.numeric(s$"soil_exchange_K_cmol.kg-1")
+	d$soil_Ca_exch <- as.numeric(s$"soil_exchange_Ca_cmol.kg-1")
+	d$soil_Mg_exch <- as.numeric(s$"soil_exchange_Mg_cmol.kg-1")
+	d$soil_Na_exch <- as.numeric(s$"soil_exchange_Na_cmol.kg-1")
+	d$soil_CEC <- as.numeric(s$"soil_CEC_dm_cmol.kg-1")
+
+	## long table: ground cover
+	cover <- obs[obs$variable == "plant_ground_cover_%" & obs$plot_id %in% plots & !grepl("Weeding$", obs$unit) & !is.na(obs$value), ]
+	cover$value <- as.numeric(cover$value)
+
+	total <- data.frame(
+		unit = c("Weed", "R_Weed", "IR_Weed", "CC", "R_CC", "IR_CC"),
+		name = c("weed_cover", "weed_cover_row", "weed_cover_interrow", "intercrop_cover", "intercrop_cover_row", "intercrop_cover_interrow")
+	)
+	long1 <- merge(cover, total, by="unit")
+	long1 <- reshape(long1[, c("plot_id", "date", "name", "value")], direction="wide", idvar=c("plot_id", "date"), timevar="name")
+	names(long1) <- gsub("^value\\.", "", names(long1))
+
+	long2 <- merge(cover, r1[, c("taxo_code", "taxo_name")], by.x="unit", by.y="taxo_code")
+	long2 <- data.frame(
+		plot_id = long2$plot_id,
+		date = long2$date,
+		weed_species = long2$taxo_name,
+		weed_species_cover = long2$value
+	)
+	long <- carobiner::bindr(long1, long2)
+	long <- merge(d[d$crop == "sugarcane", c("record_id", "trial_id", "plot_id")], long, by="plot_id")
+
+	## weather, interpolated
 	wth <- data.frame(
-		station_name = r_wth$nom_station,
+		station_name = r5$nom_station,
 		country = "Réunion",
-		location = "La Mare",
+		location = "La Mare, Sainte-Marie",
 		longitude = 55.53255556,
 		latitude = -20.9036528,
 		elevation = 70,
 		geo_from_source = TRUE,
-		date = as.character(as.Date(r_wth$date, "%d/%m/%Y")),
-		prec = as.numeric(r_wth$rain_day_interpol),
-		# MJ/m2/day -> kJ/m2/day
-		srad = as.numeric(r_wth$global_radiation_interpol) * 1000,
-		tmin = as.numeric(r_wth$air_temp_min_day_interpol),
-		temp = as.numeric(r_wth$air_temp_mean_day_interpol),
-		tmax = as.numeric(r_wth$air_temp_max_day_interpol),
-		ETP = as.numeric(r_wth$etp_interpol)
+		date = as.character(as.Date(r5$date, "%d/%m/%Y")),
+		prec = as.numeric(r5$rain_day_interpol),
+		srad = as.numeric(r5$global_radiation_interpol) * 1000,  # MJ to kJ
+		tmin = as.numeric(r5$air_temp_min_day_interpol),
+		temp = as.numeric(r5$air_temp_mean_day_interpol),
+		tmax = as.numeric(r5$air_temp_max_day_interpol),
+		ETP = as.numeric(r5$etp_interpol)
 	)
 
 	carobiner::write_files(path, meta, d, long=long, wth=wth, issues=issues, notes=notes)

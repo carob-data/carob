@@ -2,112 +2,145 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# filled_grain: filled grains per plant.
-# root_length: root length as recorded (metadata unit string "mm_2").
-# root_volume: root volume (cm3/m2).
-# actinomycetes_log10: rhizosphere actinomycete count (log10 CFU/g soil) at 60 and 120 DAS in long table.
-
+# filled_grains_panicle: filled grains per panicle
+# root_length: root length per area (m/m2)
+# root_volume: root volume per area (cm3/m2)
+# actinomycetes_log10: actinomycetes in the soil (log10 CFU/g soil)
 
 carob_script <- function(path) {
 
 "
 Data on plant growth-promoting traits of Streptomyces with biocontrol potential isolated from herbal vermicompost
 
-This dataset contains the three Streptomyces (CAI-21, CAI-26 and MMA-32) were characterised for their physiological traits (tolerance of salinity, temperature, pH and resistance to antibiotics) and further evaluated in the field for their PGP of rice, grown by a system of rice intensification methods. When evaluated for their PGP activity on seedlings of   The crop was harvested manually and observed for plant height, number of tillers (m_2), panicle length, panicle weight, filled grain number, filled grain weight, 1000 seed weight, grain yield, stover yield and total dry matter. Root samples were collected from the top 15 cm soil profile and analysed for root length density, volume and dry weight. Soil samples were collected from 0 to 15 cm soil profile at 75 DAT and at harvesting. These were analysed for soil chemistry (% organic carbon, available phosphorous and total nitrogen as per the protocols and biological analysis (dehydrogenase activity, microbial biomass nitrogen and microbial biomass carbon. For actinomycete counts, the soil samples (10 g) were serially suspended in 90 ml of physiological saline (0.85% NaCl) in a flask and placed on an orbital shaker (at 100 rpm with 25 mm throw) at room temperature (28 to O28C) for 1 h. At the end of shaking, the soil samples were serially diluted 10-fold up to 106 dilution with physiological saline.         Experiment location on Google Map
+This dataset contains the three Streptomyces (CAI-21, CAI-26 and MMA-32) were characterised for their physiological traits (tolerance of salinity, temperature, pH and resistance to antibiotics) and further evaluated in the field for their PGP of rice, grown by a system of rice intensification methods. When evaluated for their PGP activity on seedlings of   The crop was harvested manually and observed for plant height, number of tillers (m_2), panicle length, panicle weight, filled grain number, filled grain weight, 1000 seed weight, grain yield, stover yield and total dry matter. Root samples were collected from the top 15 cm soil profile and analysed for root length density, volume and dry weight. Soil samples were collected from 0 to 15 cm soil profile at 75 DAT and at harvesting. These were analysed for soil chemistry (% organic carbon, available phosphorous and total nitrogen as per the protocols and biological analysis (dehydrogenase activity, microbial biomass nitrogen and microbial biomass carbon. For actinomycete counts, the soil samples (10 g) were serially suspended in 90 ml of physiological saline (0.85% NaCl) in a flask and placed on an orbital shaker (at 100 rpm with 25 mm throw) at room temperature (28 to O28C) for 1 h. At the end of shaking, the soil samples were serially diluted 10-fold up to 106 dilution with physiological saline.
 "
 
 issues <- "
-	Confirm the 60 DAS Nitrogen/OC column swap against the paper (doi:10.1080/09583157.2012.719151).
-	Root length metadata unit string is \"mm_2\" (ambiguous; kept as recorded under root_length).
+	Soil sampling is at 60 and 120 days in the data, but 75 days after transplanting and at harvest in the paper.
+	The Dataverse dates (November 2011 to April 2012) do not match the paper (January to May 2011, used).
 "
 
 notes <- "
-	SRI rice trial of three Streptomyces strains (CAI-21, CAI-26, MMA-32) and control at ICRISAT Patancheru.
-	Grain, stover, and root dry weight converted from g/m2 to kg/ha (stover mapped to fwy_residue); tillers/m2 x10000 -> stem_density (5.8-6.0M/ha > terminag valid_max, plausible for rice).
-	Rhizosphere soil (0-15 cm) at 60 DAS (\"Vegitative\", N and OC swapped back to match units) and 120 DAS stored in long.
-	Plots with NA grain yield but other measurements are kept as recorded.
-	ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m) assigned.
-	Missing: Variety, year/dates, fertilizer rates, irrigation, yield_moisture, and experimental design are not reported.
-	Not processed: Effect of Streptomyces strains on Rice seed.xlsx: laboratory seed germination assay (10 reps).
-	Not processed: Panicle weight and Filled grain weight (g/plant): plant density is unreported, so cannot convert to kg/ha.
+	Field trial of 3 Streptomyces strains and an untreated control on rice (system of rice intensification) at ICRISAT Patancheru.
+	Variety, design, dates, spacing, irrigation, weeding and soil texture are from the paper.
+	Planting date is the nursery sowing date: transplanting date minus 12 days (seedling age).
+	Nitrogen (120 kg/ha) was applied as compost, vermicompost and organic manure; mineral fertilizer is therefore 0.
+	Stover and grain are dry matter (as in sister trials LYDOZ7 and NWZJVP), therefore yield_moisture = 0.
+	Total nitrogen and organic carbon at 60 days are exchanged in the data; corrected as in Table 5 of the paper.
+	Tillers per m2 are stored as stem_density; the values are above the terminag maximum but normal for rice.
+	Root length has the unit mm_2 in the metadata; it is m m-2, as in NWZJVP.
+	Filled grains are per panicle (the metadata says per plant), as follows from the yield.
+	Coordinates are the center of field B1 as outlined on the Google map linked in the dataset description.
+	NOT PROCESSED: P (60) and K (40 kg/ha) in the organic manure, because it is not clear if these are P2O5 and K2O.
+	NOT PROCESSED: seed germination test, and panicle and filled grain weight.
 "
 
 	uri <- "doi:10.21421/D2/Q0IG17"
 	group <- "agronomy"
-	ff  <- carobiner::get_data(uri, path, group)
+	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 		data_organization = "ICRISAT",
 		publication = "doi:10.1080/09583157.2012.719151",
 		project = NA,
-		design = NA,
+		design = "RCBD",
 		data_type = "experiment",
-		treatment_vars = "inoculant;inoculated",
-		response_vars = "yield;fwy_residue;plant_height;stem_density;dmy_roots",
+		treatment_vars = "inoculant",
+		response_vars = "yield;dmy_residue;plant_height;seed_weight;stem_density;dmy_roots",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85
+		carob_LLM = "Gemini 4 Neon;Claude Opus 5.6",
+		carob_completion = 90
 	)
 
+	f1 <- ff[basename(ff) == "Effect of Streptomyces strains on the morphology.xlsx"]
 	f2 <- ff[basename(ff) == "Effect of Streptomyces strains on soil chemical.xlsx"]
-	f3 <- ff[basename(ff) == "Effect of Streptomyces strains on the morphology.xlsx"]
 
-	r2 <- carobiner::read.excel(f2, na="NA")
-	r3 <- carobiner::read.excel(f3, na="NA")
+	r1 <- carobiner::read.excel(f1, fix_names=TRUE, na="NA")
+	r2 <- carobiner::read.excel(f2, fix_names=TRUE, na="NA")
 
-	trt <- trimws(as.character(r3$Treatment))
+	trt <- trimws(r1$Treatment)
 	d <- data.frame(
-		record_id = seq_len(nrow(r3)),
-		treatment = trt,
-		rep = as.integer(r3[["Replication number"]]),
-		plant_height = as.numeric(r3[["Plant height"]]),
-		stem_density = as.numeric(r3[["No of tillers"]]) * 10000,
-		panicle_length = as.numeric(r3[["Panicle length"]]),
-		filled_grain = as.numeric(r3[["Filled grain"]]),
-		seed_weight = as.numeric(r3[["Thousand seed weight"]]),
-		yield = as.numeric(r3[["Grain yield"]]) * 10,
-		fwy_residue = as.numeric(r3[["Stover yield"]]) * 10,
-		root_length = as.numeric(r3[["Root length"]]),
-		root_volume = as.numeric(r3[["Root volume"]]),
-		dmy_roots = as.numeric(r3[["Root dry weight"]]) * 10,
-		inoculated = trt != "Control",
-		inoculant = ifelse(trt == "Control", "none", trt),
-		crop = "rice",
-		yield_part = "grain",
+		record_id = seq_len(nrow(r1)),
 		country = "India",
 		adm1 = "Telangana",
-		adm2 = "Sangareddy",
+		adm2 = "Medak",
 		location = "Patancheru",
-		latitude = 17.511,
-		longitude = 78.275,
-		geo_from_source = FALSE,
-		geo_uncertainty = 2000,
-		trial_id = "Patancheru_rice",
+		site = "ICRISAT field B1",
+		longitude = 78.2705,
+		latitude = 17.4948,
+		geo_from_source = TRUE,
+		geo_uncertainty = 100,
+		geo_source = NA,
+		trial_id = "Patancheru_2010",
+		plot_id = paste(trt, r1$Replication.number, sep="-"),
+		rep = as.integer(r1$Replication.number),
+		crop = "rice",
+		variety = "Sampada",
+		treatment = trt,
+		inoculant = ifelse(trt == "Control", "none", trt),
+		inoculated = trt != "Control",
+		season = "dry",
+		planting_date = "2010-12-22",
+		transplanting_date = "2011-01-03",
+		transplanting_days = 12,
+		harvest_date = "2011-05-31",
+		planting_method = "transplanting",
+		row_spacing = 25,
+		plant_spacing = 25,
+		plot_area = 75,
+		irrigated = TRUE,
+		irrigation_scheduling = "alternate wetting and drying",
+		N_fertilizer = 0,
+		P_fertilizer = 0,
+		K_fertilizer = 0,
+		OM_used = TRUE,
+		OM_type = "compost;vermicompost;farmyard manure",
+		N_organic = 120,
+		weeding_times = 3L,
+		weeding_dates = "2011-01-13;2011-01-23;2011-02-02",
+		soil_texture = "sandy loam",
+		soil_sand = 55,
+		soil_silt = 17,
+		soil_clay = 28,
+		plant_height = r1$Plant.height,
+		stem_density = r1$No.of.tillers * 10000,
+		panicle_length = r1$Panicle.length,
+		filled_grains_panicle = r1$Filled.grain,
+		seed_weight = r1$Thousand.seed.weight,
+		yield = r1$Grain.yield * 10,
+		dmy_residue = r1$Stover.yield * 10,
+		yield_part = "grain",
+		yield_moisture = 0,
 		on_farm = FALSE,
 		is_survey = FALSE
 	)
 
-	veg <- trimws(as.character(r2$Stage)) == "Vegitative"
-	# 60 DAS Nitrogen and OC columns are transposed relative to the stated units (ppm vs %)
-	oc <- as.numeric(r2$OC)
-	nn <- as.numeric(r2$Nitrogen)
-	oc[veg] <- as.numeric(r2$Nitrogen[veg])
-	nn[veg] <- as.numeric(r2$OC[veg])
-
-	dkey <- paste(d$treatment, d$rep, sep="|")
-	skey <- paste(trimws(as.character(r2$Treatment)), as.integer(r2[["Replication number"]]), sep="|")
-	dlong <- data.frame(
-		record_id = d$record_id[match(skey, dkey)],
-		DAP = as.integer(r2[["Days after sowing"]]),
+	droot <- data.frame(
+		record_id = d$record_id,
+		depth_top = 0,
+		depth_bottom = 15,
+		root_length = r1$Root.length,
+		root_volume = r1$Root.volume,
+		dmy_roots = r1$Root.dry.weight * 10
+	)
+	veg <- r2$Days.after.sowing == 60
+	dsoil <- data.frame(
+		record_id = d$record_id[match(paste(trimws(r2$Treatment), r2$Replication.number, sep="-"), d$plot_id)],
+		DAP = as.integer(r2$Days.after.sowing),
 		growth_stage = ifelse(veg, "vegetative", "harvest"),
 		depth_top = 0,
 		depth_bottom = 15,
-		soil_SOC = oc,
-		soil_N_total = nn,
-		soil_P = as.numeric(r2$Phosphorus),
-		actinomycetes_log10 = as.numeric(r2$Actinomycetes)
+		# the columns are exchanged at 60 days
+		soil_SOC = ifelse(veg, r2$Nitrogen, r2$OC),
+		soil_N_total = ifelse(veg, r2$OC, r2$Nitrogen),
+		soil_P = r2$Phosphorus,
+		actinomycetes_log10 = r2$Actinomycetes
 	)
+	dlong <- carobiner::bindr(droot, dsoil)
+	stopifnot(!anyNA(dlong$record_id))
 
-	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
+	soilmeta <- data.frame(variable="soil_P", method="Olsen")
+
+	carobiner::write_files(path, meta, d, long=dlong, var_meta=soilmeta, issues=issues, notes=notes)
 }

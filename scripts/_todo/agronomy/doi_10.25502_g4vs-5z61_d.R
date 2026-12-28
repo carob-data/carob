@@ -2,20 +2,13 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# pre_herbicide_rate: pre-emergence product rate (L/ha).
-# post_herbicide_rate: post-emergence product rate (L/ha). NA for Paraquat, hoe, and untreated.
-# marketable_root_density: marketable cassava roots per ha.
-# fwy_cobs: fresh maize cob yield (kg/ha), from FrshCobYld_tha.
-# weed_control: total visual control efficacy (%).
-# weed_control_broadleaf: broadleaf control efficacy (%).
-# weed_control_grass: grass control efficacy (%).
-# weed_control_sedge: sedge control efficacy (%).
-# weed_dmy_broadleaf: broadleaf weed dry matter (kg/ha).
-# weed_dmy_grass: grass weed dry matter (kg/ha).
-# weed_dmy_sedge: sedge weed dry matter (kg/ha).
-# sprout_density: cassava sprouts (plants/ha) at that DAP.
-# maize_density: maize plants/ha at that DAP (germination counts).
+# weeding_dap: days after planting of the hoe weedings (";"-separated)
+# marketable_root_density: number of marketable storage roots at harvest (/ha)
+# emerged_density: number of emerged plants (/ha)
+# weed_control: effectiveness of the weed control as scored in the field (%)
 
+## NEW VALUES
+# weed_species: "all weeds"; and "broadleaf", "grass" and "sedge" (classes of weeds)
 
 carob_script <- function(path) {
 
@@ -26,17 +19,23 @@ Monsoon Active [foramsulfuron-sodium + thiecarbazone-methyl + cyprosulfamide ] w
 "
 
 issues <- "
-	Wtstemtha does not state fresh vs dry in the dictionary; mapped to fwy_stems.
+	Yields of untreated intercrop plots at IITA are implausible: 22 to 28 t/ha with 0% weed control.
+	The week of the post-emergence weed control is missing for 9 of the 23 combinations of trial and treatment that had one.
+	The dose of paraquat is not given.
 "
 
 notes <- "
-	2019 on-station RCBD (4 reps) across five Nigerian stations (sole cassava and cassava/maize intercrop; two rows per intercrop plot).
-	RootYldtha -> fresh roots (kg/ha); maize grain at 12% moisture (kg/ha); weed dry matter g/m2 x10 -> kg/ha; density plants/m2 x10000.
-	Herbicides mapped to active ingredients (Lagon, Lifeline, Monsoon Active, Paraquat); product volumes (L/ha) stored in pre_/post_herbicide_rate rather than herbicide_amount (kg ai/ha).
-	PostApplWAT kept only where numeric (converted to days); hoe weeks not expanded to weeding_dates; one plot with plant_density/stem_density 0 kept.
-	GPS from source used as recorded; companion species densities are in doi:10.25502/yk2e-ny35/d.
-	Missing: Crop injury, variety, fertilizer, irrigated, and plot_area are not reported.
-	Not processed: ID, PlotNo (contained in UniqueID), data_dictionary.csv.
+	Missing: variety, fertilizer, irrigated and plot size are not reported; no paper about these trials was found.
+	The intercrop and the monocrop are separate trials, with different treatments.
+	There are two records for each intercrop plot, one for cassava and one for maize.
+	The yield of 0 is kept; no plants survived in this plot without weed control.
+	The pre-emergence herbicide is assumed to be applied at planting (herbicide_timing is 0).
+	herbicide_timing and weeding_dap have the known times only; the week is missing for some trials.
+	The long table has weed control, density and dry weight (for the cassava records) and the number of emerged plants.
+	DAP is the number of weeks after planting times 7.
+	Cyprosulfamide in Monsoon Active is a safener; it is not included in herbicide_product.
+	fwy_stems is fresh weight, as in the dictionary of the 2020 trials (doi:10.25502/drav-rw21).
+	doi:10.25502/yk2e-ny35/d has the weed density by species for the same plots; merge with plot_id.
 "
 
 	uri <- "doi:10.25502/g4vs-5z61/d"
@@ -46,155 +45,148 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
 		data_organization = "IITA",
 		publication = NA,
-		project = "PJ-NA2910",
+		project = "Evaluate Monsoon Active for post-emergency weed control in cassava in 5 locations in Nigeria",
 		design = "RCBD",
 		data_type = "experiment",
-		treatment_vars = "herbicide_product;weeding_times",
-		response_vars = "yield;fwy_stems;plant_density;stem_density",
+		treatment_vars = "herbicide_product;herbicide_product_dose;weeding_times",
+		response_vars = "yield;fwy_stems;fwy_cobs;plant_density;stem_density;marketable_root_density;weed_control;dmy_weeds;weed_density",
+		related_to = "agronomy:doi_10.25502_yk2e-ny35_d",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 76
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5.6",
+		carob_completion = 95
 	)
 
-	f <- ff[basename(ff) == "onstation2019_lagon_all_locations_datafile_rft.csv"]
-	r <- read.csv(f, na.strings = c("", " ", "NA", "na"), check.names = FALSE)
+	f1 <- ff[basename(ff) == "onstation2019_lagon_all_locations_datafile_rft.csv"]
+	r1 <- read.csv(f1, na.strings=c("", " ", "NA"))
 
-	num <- function(x) {
-		if (is.null(x)) return(rep(NA_real_, nrow(r)))
-		x <- trimws(as.character(x))
-		x[x == ""] <- NA
-		as.numeric(x)
-	}
-	ai <- function(x) {
-		x <- trimws(as.character(x))
-		ifelse(is.na(x), NA_character_,
-			ifelse(grepl("^Lagon", x), "isoxaflutole;aclonifene",
-			ifelse(grepl("^Lifeline", x), "glufosinate-ammonium",
-			ifelse(grepl("^Monsoon", x), "foramsulfuron;thiencarbazone-methyl;cyprosulfamide",
-			ifelse(grepl("^Paraquat", x), "paraquat dichloride", "none")))))
-	}
-	combine_ai <- function(a, b) {
-		out <- rep("none", length(a))
-		for (i in seq_along(a)) {
-			parts <- unique(c(a[i], b[i]))
-			parts <- parts[!is.na(parts) & parts != "none"]
-			if (length(parts) > 0) out[i] <- paste(parts, collapse = ";")
-		}
-		out
-	}
-	l_ha <- function(x) {
-		v <- rep(NA_real_, length(x))
-		hit <- !is.na(x) & grepl("L/ha", x)
-		if (!any(hit)) return(v)
-		m <- regexpr("[0-9]+\\.?[0-9]*", x[hit])
-		v[hit] <- as.numeric(regmatches(x[hit], m))
-		v
-	}
-	hoe_n <- function(x) {
-		x <- ifelse(is.na(x), "", x)
-		ifelse(grepl("4_8_12", x), 3L, ifelse(grepl("4_8WAP", x), 2L, ifelse(grepl("HW", x), 1L, 0L)))
-	}
+	# Lagon (1.25 L/ha) is isoxaflutole and aclonifene; Monsoon Active (1.5 or 3 L/ha) is foramsulfuron
+	# and thiencarbazone-methyl. The doses are in ml/ha
+	trts <- data.frame(
+		treatment = c("1HW/MonAct1.5", "1HW/MonAct3.0", "2HW/2HWeed", "3HW/3HWeed", "Lag/1HWeed", "Lag/MonAct1.5", "Lag/Paraqt", "Unt/Untrtd"),
+		herbicide_product = c("foramsulfuron;thiencarbazone-methyl", "foramsulfuron;thiencarbazone-methyl", "none", "none",
+			"isoxaflutole;aclonifene", "isoxaflutole;aclonifene;foramsulfuron;thiencarbazone-methyl",
+			"isoxaflutole;aclonifene;paraquat dichloride", "none"),
+		herbicide_product_dose = c("1500;1500", "3000;3000", "0", "0", "1250;1250", "1250;1250;1500;1500", "1250;1250;unknown", "0"),
+		herbicide_times = c(1L, 1L, 0L, 0L, 1L, 2L, 2L, 0L),
+		weeding_times = c(1L, 1L, 2L, 3L, 1L, 0L, 0L, 0L)
+	)
 
-	pre_ai <- ai(r$Pretreat)
-	post_ai <- ai(r$Posttreat)
-	product <- combine_ai(pre_ai, post_ai)
-	wat <- num(r$PostApplWAT)
-	timing <- ifelse(post_ai != "none" & !is.na(wat) & wat > 0, as.character(as.integer(wat * 7)), NA_character_)
-	site <- r$Site
-	site[site == "AgoOwu"] <- "Ago-Owu"
-	site[site == "Ucha_Makurdi"] <- "Ucha"
-	weed_n <- as.integer(pmax(hoe_n(r$Pretreat), hoe_n(r$Posttreat)))
-	inter <- r$CropSystem == "Intercrop"
+	sites <- data.frame(
+		Site = c("Ucha_Makurdi", "FUNAAB", "AgoOwu", "IITA", "Onne"),
+		location = c("Makurdi", "Abeokuta", "Ago-Owu", "Ibadan", "Onne"),
+		site = c("Ucha", "FUNAAB", "Ago-Owu", "IITA", "Onne")
+	)
 
 	d <- data.frame(
-		trial_id = paste(site, r$Year, sep = "_"),
-		plot_id = r$UniqueID,
-		rep = as.integer(r$Rep),
-		treatment = r$Treatment,
+		plot_id = r1$UniqueID,
 		country = "Nigeria",
-		adm1 = r$Loc,
-		location = site,
-		latitude = as.numeric(r$Lat),
-		longitude = as.numeric(r$Long),
+		adm1 = r1$Loc,
+		Site = r1$Site,
+		latitude = r1$Lat,
+		longitude = r1$Long,
 		geo_from_source = TRUE,
+		rep = as.integer(r1$Rep),
+		treatment = r1$Treatment,
+		# week of the post-emergence weed control
+		week = r1$PostApplWAT,
 		crop = "cassava",
-		intercropped = inter,
-		intercrops = ifelse(inter, "maize", "none"),
-		yield = num(r$RootYldtha) * 1000,
+		intercropped = r1$CropSystem == "Intercrop",
+		intercrops = ifelse(r1$CropSystem == "Intercrop", "maize", "none"),
+		planting_date = as.character(as.Date(r1$Date_Planted_Cas, "%m/%d/%Y")),
+		harvest_date = as.character(as.Date(r1$Date_Harvested_Cas, "%m/%d/%Y")),
+		plant_density = r1$Standha_Cas,
+		stem_density = r1$Stemha_Cas,
+		# from t/ha to kg/ha
+		fwy_stems = r1$Wtstemtha * 1000,
+		yield = r1$RootYldtha * 1000,
 		yield_part = "roots",
 		yield_isfresh = TRUE,
-		yield_moisture = as.numeric(NA),
-		fwy_stems = num(r$Wtstemtha) * 1000,
-		plant_density = num(r$Standha_Cas),
-		stem_density = num(r$Stemha_Cas),
-		marketable_root_density = num(r$NoOkRootsha),
-		fwy_cobs = as.numeric(NA),
-		planting_date = as.character(as.Date(r$Date_Planted_Cas, "%m/%d/%Y")),
-		harvest_date = as.character(as.Date(r$Date_Harvested_Cas, "%m/%d/%Y")),
-		herbicide_product = product,
-		herbicide_used = product != "none",
-		herbicide_times = as.integer((pre_ai != "none") + (post_ai != "none")),
-		herbicide_timing = timing,
-		pre_herbicide_rate = l_ha(r$Pretreat),
-		post_herbicide_rate = l_ha(r$Posttreat),
-		weeding_times = weed_n,
+		marketable_root_density = r1$NoOkRootsha,
+		stress = "weeds",
 		on_farm = FALSE,
 		is_survey = FALSE
 	)
 
-	mz <- d[inter, ]
-	mz$crop <- "maize"
-	mz$intercrops <- "cassava"
-	mz$yield <- num(r$MzGrainYld_tha)[inter] * 1000
-	mz$yield_part <- "grain"
-	mz$yield_isfresh <- FALSE
-	mz$yield_moisture <- 12
-	mz$fwy_stems <- as.numeric(NA)
-	mz$plant_density <- num(r$MzStandCount_ha)[inter]
-	mz$stem_density <- as.numeric(NA)
-	mz$marketable_root_density <- as.numeric(NA)
-	mz$fwy_cobs <- num(r$FrshCobYld_tha)[inter] * 1000
-	mz$planting_date <- as.character(as.Date(r$Date_Planted_Mz, "%m/%d/%Y"))[inter]
-	mz$harvest_date <- as.character(as.Date(r$Date_Harvested_Mz, "%m/%d/%Y"))[inter]
-	d <- rbind(d, mz)
+	m <- data.frame(
+		d[, c("plot_id", "country", "adm1", "Site", "latitude", "longitude", "geo_from_source", "rep", "treatment", "week",
+			"intercropped", "stress", "on_farm", "is_survey")],
+		crop = "maize",
+		intercrops = "cassava",
+		planting_date = as.character(as.Date(r1$Date_Planted_Mz, "%m/%d/%Y")),
+		harvest_date = as.character(as.Date(r1$Date_Harvested_Mz, "%m/%d/%Y")),
+		plant_density = r1$MzStandCount_ha,
+		# from t/ha to kg/ha
+		fwy_cobs = r1$FrshCobYld_tha * 1000,
+		yield = r1$MzGrainYld_tha * 1000,
+		yield_part = "grain",
+		yield_moisture = 12
+	)
+	d <- carobiner::bindr(d, m[m$intercropped, ])
+
+	d <- merge(d, trts, by="treatment")
+	d <- merge(d, sites, by="Site")
+	d$trial_id <- paste0(d$site, "_2019_", ifelse(d$intercropped, "intercrop", "monocrop"))
+	d$record_id <- 1:nrow(d)
+
+	d$herbicide_used <- d$herbicide_product != "none"
+	pre <- grepl("^Lag", d$treatment)
+	post <- grepl("MonAct|Paraqt", d$treatment)
+	d$herbicide_timing <- ifelse(pre, "0", NA)
+	i <- post & !is.na(d$week)
+	d$herbicide_timing[i] <- ifelse(pre[i], paste0("0;", 7 * d$week[i]), 7 * d$week[i])
+	# from the abstract; for the post-emergence herbicides
+	d$herbicide_implement <- ifelse(post, "backpack sprayer", NA)
 
 	d$weeding_done <- d$weeding_times > 0
-	d$weeding_method <- ifelse(d$weeding_done, "hoe", NA_character_)
-	d$weeding_implement <- ifelse(d$weeding_done, "hoe", NA_character_)
-	d$adm1 <- carobiner::fix_name(d$adm1, "title")
-	d$location <- carobiner::fix_name(d$location, "title")
-	d$trial_id <- paste(d$location, "2019", sep = "_")
-	d$record_id <- as.integer(seq_len(nrow(d)))
+	d$weeding_method <- ifelse(d$weeding_done, "manual", "none")
+	d$weeding_implement <- ifelse(d$weeding_done, "hoe", "none")
+	d$weeding_dap <- NA
+	i <- d$treatment == "Lag/1HWeed"
+	d$weeding_dap[i] <- 7 * d$week[i]
+	d$weeding_dap[d$treatment %in% c("1HW/MonAct1.5", "1HW/MonAct3.0")] <- "28"
+	d$weeding_dap[d$weeding_times == 2] <- "28;56"
+	d$weeding_dap[d$weeding_times == 3] <- "28;56;84"
 
-	col <- function(name) {
-		if (!name %in% names(r)) return(rep(NA_real_, nrow(r)))
-		num(r[[name]])
-	}
-	one_wap <- function(w) {
-		tag <- sprintf("%02d", w)
-		data.frame(
-			plot_id = r$UniqueID,
-			DAP = as.integer(w * 7),
-			weed_control = col(paste0("TWControl_", tag, "WAP")),
-			weed_control_broadleaf = col(paste0("Broadleaf_", tag, "WAP")),
-			weed_control_grass = col(paste0("Grass_", tag, "WAP")),
-			weed_control_sedge = col(paste0("Sedge_", tag, "WAP")),
-			weed_dmy_broadleaf = col(paste0("Broadleaf_gm2_", tag, "WAP")) * 10,
-			weed_dmy_grass = col(paste0("Grass_gm2_", tag, "WAP")) * 10,
-			weed_dmy_sedge = col(paste0("Sedge_gm2_", tag, "WAP")) * 10,
-			weed_density = col(paste0("Wddenm2_", tag, "WAP")) * 10000,
-			sprout_density = col(paste0("CasSprt_ha_", tag, "WAP")),
-			maize_density = col(paste0("MzGerm_ha_", tag, "WAP"))
-		)
-	}
-	dlong <- do.call(rbind, lapply(c(2, 4, 6, 8, 10, 12, 15), one_wap))
-	mcols <- c("weed_control", "weed_control_broadleaf", "weed_control_grass", "weed_control_sedge",
-		"weed_dmy_broadleaf", "weed_dmy_grass", "weed_dmy_sedge", "weed_density", "sprout_density", "maize_density")
-	dlong <- dlong[rowSums(!is.na(dlong[, mcols])) > 0, ]
-	cas <- d[d$crop == "cassava", c("plot_id", "record_id")]
-	dlong <- merge(dlong, cas, by = "plot_id")
-	dlong$plot_id <- NULL
+	d$week <- d$Site <- NULL
 
-	carobiner::write_files(path, meta, d, long = dlong, issues = issues, notes = notes)
+	n <- nrow(r1)
+	control <- density <- biomass <- list()
+	# weeks after planting
+	for (w in c(4, 6, 8, 10, 12, 15)) {
+		wap <- sprintf("%02dWAP", w)
+		control[[wap]] <- data.frame(plot_id = rep(r1$UniqueID, 4), DAP = as.integer(7 * w),
+			weed_species = rep(c("all weeds", "broadleaf", "grass", "sedge"), each=n),
+			weed_control = unlist(r1[paste0(c("TWControl_", "Broadleaf_", "Grass_", "Sedge_"), wap)]))
+		# from m-2 to ha-1
+		density[[wap]] <- data.frame(plot_id = r1$UniqueID, DAP = as.integer(7 * w), weed_species = "all weeds",
+			weed_density = 10000 * r1[[paste0("Wddenm2_", wap)]])
+		# from g/m2 to kg/ha
+		biomass[[wap]] <- data.frame(plot_id = rep(r1$UniqueID, 3), DAP = as.integer(7 * w),
+			weed_species = rep(c("broadleaf", "grass", "sedge"), each=n),
+			dmy_weeds = 10 * unlist(r1[paste0(c("Broadleaf_gm2_", "Grass_gm2_", "Sedge_gm2_"), wap)]))
+	}
+
+	control <- do.call(rbind, control)
+	density <- do.call(rbind, density)
+	biomass <- do.call(rbind, biomass)
+	dweeds <- merge(control, density, by=c("plot_id", "DAP", "weed_species"), all=TRUE)
+	dweeds <- merge(dweeds, biomass, by=c("plot_id", "DAP", "weed_species"), all=TRUE)
+
+	dweeds$crop <- "cassava"
+
+	demerged <- data.frame(
+		plot_id = rep(r1$UniqueID, 7),
+		crop = rep(c("cassava", "maize"), c(4 * n, 3 * n)),
+		DAP = rep(as.integer(7 * c(2, 4, 6, 8, 2, 4, 6)), each=n),
+		emerged_density = c(r1$CasSprt_ha_02WAP, r1$CasSprt_ha_04WAP, r1$CasSprt_ha_06WAP, r1$CasSprt_ha_08WAP,
+			r1$MzGerm_ha_02WAP, r1$MzGerm_ha_04WAP, r1$MzGerm_ha_06WAP)
+	)
+
+	dlong <- carobiner::bindr(dweeds, demerged)
+	i <- rowSums(!is.na(dlong[, c("weed_control", "weed_density", "dmy_weeds", "emerged_density")])) > 0
+	dlong <- merge(d[, c("plot_id", "crop", "record_id")], dlong[i, ], by=c("plot_id", "crop"))
+	dlong$plot_id <- dlong$crop <- NULL
+
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

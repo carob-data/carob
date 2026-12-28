@@ -37,23 +37,22 @@ These data were collected as part of the INDICANTS project, which received fundi
 "
 
 issues <- "
-	Consider moving this script from agronomy to pest_disease or survey (banana disease diagnostic survey).
-	Mozambique Jacaranda_farm placed at Fazenda Rio Monapo (Monapo district), though Jacaranda also operates in Erati district.
-	Source date/assay anomalies kept verbatim: LAMP_date precedes Date on MP4 (18 rows) and 4 Indonesian rows; Indonesia qPCR dates in Oct 2025; I15.1 negative Ct = 41 vs 36.
-	LAMP TTR/result conflicts kept verbatim: 4 positive rows with TTR = 31; Indonesia 24.1 negative with TTR = 32; Mozambique Pl4mac2 negative with TTR = 29.25.
-	Cross-row conflicts in raw data: Indonesia I25/25.5 Date (used 2023-10-25), I11/11.7 Tissue (used peduncle); Uganda UP5 records two varieties across samples.
+	The LAMP date is before the sampling date for plant MP4 in Mozambique (18 rows), and four rows from Indonesia.
+	Four positive LAMP results have the time for negative samples (31 minutes), and two negative results have a time below or above it.
+	The sampling date is missing for Comoros and Vietnam.
+	Plant UP5 in Uganda has two varieties.
 "
 
 notes <- "
-	Multi-country banana vascular disease diagnostic survey (INDICANTS project, 2022-2024; Robene et al. 2026); 203 samples in d, 370 assays in long.
-	Assigned subdistrict/canton/parish/campus coordinates (geo_from_source = FALSE) because none are in data or paper.
-	Fixed Hanoi encoding corruption and Rasltonia_solanacearum typo; generic variety descriptors moved to variety_type or crop (plantain).
-	Negative LAMP TTR = 31 and qPCR Ct = 36/41 sentinels kept verbatim per README; Jamaica UWI_Mona controls have on_farm = FALSE.
-	Missing: Collection date for Comoros (8) and Vietnam (8); yield, fertilizer, irrigation, planting_date, harvest_date (diagnostic survey).
+	Each record is a sample of a plant; the long table has the assays of that sample.
+	The plants were selected, by symptoms, to validate the assays; the data are not suitable to estimate disease incidence.
+	Time to result (LAMP) is 31 or 32 minutes, and Ct (qPCR) is 36 or 41, if the result was negative.
+	For samples with different values in repeated rows, the most common date, tissue and suspected disease was used.
+	There are no coordinates in the data or publication; these are approximate, for the district or town.
 "
 
 	uri <- "doi:10.18167/DVN1/SBZSUP"
-	group <- "agronomy"
+	group <- "survey"
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
@@ -66,34 +65,29 @@ notes <- "
 		response_vars = "lamp_result;lamp_ttr;ref_result;qpcr_ct",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 100
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5.6",
+		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "Multi_country_field_data.csv"]
-	r <- read.csv(f, na.strings=c("NA", ""), check.names=FALSE, fileEncoding="UTF-8")
-	names(r) <- trimws(names(r))
+	r <- read.csv(f, na.strings=c("NA", ""))
+	i <- sapply(r, is.character)
+	r[i] <- lapply(r[i], trimws)
 
-	trim_clean <- function(x) {
-		x <- trimws(as.character(x))
-		x[x == ""] <- NA_character_
-		x
-	}
-
-	country <- trim_clean(r$Country)
-	raw_loc <- trim_clean(r$Location)
+	country <- r$Country
+	raw_loc <- r$Location
 	# Fix corrupted UTF-8 replacement character in "Hano\ufffd" (JSON metadata: "Hanoi")
 	raw_loc[grepl("^Hano", raw_loc)] <- "Hanoi"
 
-	plant <- trim_clean(r$Plant)
-	sample_id <- trim_clean(r$Sample_name)
-	plot_id <- trim_clean(r$Plot)
-	date_col <- as.character(as.Date(trim_clean(r$Date), "%d/%m/%Y"))
+	plant <- r$Plant
+	sample_id <- r$Sample_name
+	plot_id <- as.character(r$Plot)
+	date_col <- as.character(as.Date(r$Date, "%d/%m/%Y"))
 	# Indonesia I25 / 25.5 has a single row with 2023-10-29 (after LAMP_date 2023-10-26) vs 2023-10-25 on other rows
 	date_col[plant == "I25" & sample_id == "25.5" & date_col == "2023-10-29"] <- "2023-10-25"
 
 	# Normalize variety names and move generic descriptors to crop / variety_type
-	raw_var <- trim_clean(r$Variety)
+	raw_var <- r$Variety
 	crop <- ifelse(!is.na(raw_var) & raw_var == "Plantain", "plantain", "banana")
 	variety <- gsub("_", " ", raw_var)
 	variety[variety == "Ambon hijau"] <- "Ambon Hijau"
@@ -101,24 +95,24 @@ notes <- "
 
 	variety_type <- rep(NA_character_, nrow(r))
 	variety_type[raw_var == "Cooking_type"] <- "cooking"
-	variety_type[raw_var == "Landrace/cooking_type"] <- "landrace; cooking"
+	variety_type[raw_var == "Landrace/cooking_type"] <- "landrace;cooking"
 	# Remarks column notes Ambon_hijau is "local cavendish"
 	variety_type[raw_var == "Ambon_hijau"] <- "local"
 
 	# Normalize tissue type (case, underscores, and French spelling "peduncule" -> "peduncle")
-	tissue <- tolower(gsub("_", " ", trim_clean(r$Tissue_type)))
+	tissue <- tolower(gsub("_", " ", r$Tissue_type))
 	tissue[tissue == "peduncule"] <- "peduncle"
 	# Indonesia I11 / 11.7 is recorded as "Pseudostem" on 1 row vs "peduncle" on 2 rows (11.5 is already pseudostem)
 	tissue[plant == "I11" & sample_id == "11.7"] <- "peduncle"
 
 	# Normalize suspected disease and suspected pathogen (field symptom-based)
-	sus_dis <- trim_clean(r$Suspected_disease)
+	sus_dis <- r$Suspected_disease
 	sus_dis[tolower(sus_dis) == "control"] <- "control"
 	sus_dis[tolower(sus_dis) == "healthy"] <- "healthy"
 	# Indonesia I32 / 32.1 has "Healthy" on 2 rows and "CONTROL" on 1 row (all Negative_control)
 	sus_dis[plant == "I32" & sample_id == "32.1"] <- "control"
 
-	sus_path <- trim_clean(r$Suspected_pathogen)
+	sus_path <- r$Suspected_pathogen
 	sus_path_map <- c(
 		"Fusarium_oxysporum_f.sp.cubense" = "Fusarium oxysporum f. sp. cubense",
 		"Ralstonia_syzygii_subsp.celebesensis" = "Ralstonia syzygii subsp. celebesensis",
@@ -212,12 +206,6 @@ notes <- "
 			10000, 10000, 20000, 2000,
 			15000, 20000, 20000, 20000,
 			25000, 20000
-		),
-		geo_source = c(
-			"Grande Comore island center", "Valencia canton town center", "Quevedo canton town center", "El Carmen canton town center",
-			"Mande subdistrict center", "Cikalongkulon subdistrict center", "Saint James parish center", "UWI Mona campus",
-			"Metocheria / Fazenda Rio Monapo", "Mukono town center", "Bugahya county center", "Kayunga town center",
-			"Hanoi municipality center", "Hung Yen province center"
 		)
 	)
 
@@ -226,11 +214,12 @@ notes <- "
 	rownames(d) <- NULL
 	d$raw_loc <- NULL
 	d$geo_from_source <- FALSE
+	d$geo_source <- "LLM memory"
 	# One trial_id per country x location sampling mission (14 distinct locations)
-	d$trial_id <- as.character(as.integer(as.factor(paste(d$country, d$location))))
+	d$trial_id <- paste(d$country, d$location)
 
 	# Assay-level long table (all 370 diagnostic records linked to d via record_id)
-	lamp_assay <- trim_clean(r$LAMP_assay)
+	lamp_assay <- r$LAMP_assay
 
 	assay_disease <- c(
 		"BBD_indic" = "banana blood disease",
@@ -269,18 +258,18 @@ notes <- "
 		order = as.integer(ave(seq_len(nrow(r)), skey, FUN = seq_along)),
 		disease = unname(assay_disease[lamp_assay]),
 		pathogen = unname(assay_pathogen[lamp_assay]),
-		lamp_extraction = trim_clean(r$LAMP_extraction),
+		lamp_extraction = r$LAMP_extraction,
 		lamp_assay = lamp_assay,
-		lamp_date = as.character(as.Date(trim_clean(r$LAMP_date), "%d/%m/%Y")),
-		lamp_result = unname(res_map[tolower(trim_clean(r$LAMP_result))]),
+		lamp_date = as.character(as.Date(r$LAMP_date, "%d/%m/%Y")),
+		lamp_result = unname(res_map[tolower(r$LAMP_result)]),
 		lamp_ttr = as.numeric(r$TTR),
-		ref_method_type = trim_clean(r$Method),
-		ref_method = unname(ref_method_map[trim_clean(r$Reference_method)]),
-		ref_extraction = unname(ref_ext_map[trim_clean(r$Extraction_reference_method)]),
-		ref_date = as.character(as.Date(trim_clean(r$Reference_methode_date), "%d/%m/%Y")),
-		ref_result = unname(res_map[tolower(trim_clean(r$Reference_methode_result))]),
+		ref_method_type = r$Method,
+		ref_method = unname(ref_method_map[r$Reference_method]),
+		ref_extraction = unname(ref_ext_map[r$Extraction_reference_method]),
+		ref_date = as.character(as.Date(r$Reference_methode_date, "%d/%m/%Y")),
+		ref_result = unname(res_map[tolower(r$Reference_methode_result)]),
 		qpcr_ct = as.numeric(r$Ct_qPCR),
-		remarks = trim_clean(r$Remarks)
+		remarks = r$Remarks
 	)
 
 	carobiner::write_files(path, meta, d, long = long, issues = issues, notes = notes)

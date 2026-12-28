@@ -2,27 +2,19 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# parkland_type: parkland model ("Faidherbia albida dominated" or "mixed species")
-# tree_species: parkland shade tree species
-# tree_height: height of the sampled parkland tree (m)
-# tree_crown_radius: crown radius of the sampled parkland tree (m)
-# plot_position: radial distance from tree trunk in crown radii ("0.5r", "2.5r", "5r")
-# plot_distance: physical distance from tree trunk (m)
-# boll_density: cotton boll density at harvest (bolls/m2)
-# boll_weight: mean cotton boll weight (g)
-# ginning_outturn: cotton ginning out-turn percentage (%)
-# leaf_area: measured plant leaf area (cm2)
-# leaf_dry_mass: measured plant leaf dry mass (g)
+# tree_species: species of the parkland tree
+# tree_height: height of the parkland tree (m)
+# tree_crown_radius: crown radius of the parkland tree (m)
+# tree_distance: distance between the plot and the trunk of the tree (m)
 # SLA: specific leaf area (cm2/g)
-# fiber_SCI: HVI spinning consistency index
-# fiber_micronaire: HVI cotton micronaire
-# fiber_length: HVI cotton fiber length (mm)
-# fiber_strength: HVI cotton fiber strength (g/tex)
-# fiber_elongation: HVI cotton fiber elongation (%)
-# soil_water_awc: soil water content as percent of available water capacity (% AWC)
-
-## NEW VALUES
-# yield_part: seedcotton (un-ginned seed cotton)
+# boll_density: number of cotton bolls (bolls/ha)
+# boll_weight: mean weight of a cotton boll (g)
+# ginning_outturn: lint as percentage of the seed cotton (%)
+# fiber_SCI: spinning consistency index
+# fiber_micronaire: micronaire
+# fiber_length: fiber length (mm)
+# fiber_strength: fiber strength (g/tex)
+# fiber_elongation: elongation of the fiber at breaking (%)
 
 
 carob_script <- function(path) {
@@ -34,20 +26,23 @@ This dataset describes how different tree species (monospecific vs. mixed) influ
 "
 
 issues <- "
-	In Mixed parkland cotton 2023, some emergence_date values precede sowing_date (e.g. 2023-06-10 vs 2023-06-14); kept as recorded.
-	fertilisation_levels contains site names in Faidherbia maize and uncoded integers in Mixed cotton; N/P/K_fertilizer omitted.
+	The fertilizer is not reported. The variable 'fertilisation_levels' has codes that are not explained (1 and 2; Djidde, Djidde1 and Langui).
+	The sowing and harvest dates of the 2023 maize at Djiddé and Langui are not reported.
+	Total biomass of the 2023 maize (Djiddé, Langui) was not used: values are in t/ha, and the grain is more than 70% of it in many plots.
+	SPAD at 60 and 90 days is from the column names; the data dictionaries in the crop files have these two swapped.
+	The depth of the soil samples for mineral nitrogen is not reported.
 "
 
 notes <- "
-	Agroforestry parkland study (DeSIRA INNOVACC, 2023-2024) on maize and cotton at Langui, Djiddé, and Bamé, northern Cameroon.
-	Coordinates, elevation, soil type/texture, tree density, and maize-cotton rotation are from site_description.csv; plots sampled at 0.5r, 2.5r, 5r.
-	Faidherbia maize 2023 total_biomass_kg_ha is in t/ha (1.46-13.14) and multiplied by 1000; cotton Density_at_harvest converted plants/m2 to plants/ha.
-	Cotton yield is un-ginned seed cotton (ginning_outturn 38-42%), coded yield_part = seedcotton; 3 blank trailing cotton rows dropped, 1 maize NA yield kept.
-	Faidherbia maize 2023 lacks exact dates (planting_date = 2023, harvest_date NA); zero soil_NH4/NO3 readings kept as measured.
-	Long table stores 60/90-DAP plant height and SPAD (column names used over swapped dictionary labels) plus 20/40 cm monthly soil water; microclimate in wth.
-	Missing: N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture; Faidherbia maize 2023 sowing and harvest dates.
-	Not processed: raw_data/ (duplicate of data_raw/ inside tar); data_cotton.xlsx node/branch/leaf counts; secondary fiber_quality.xlsx columns.
-	Not processed: microclimate.xlsx: solar radiation (no unit stated) and rain A/P presence flag.
+	On-farm plots at 0.5, 2.5 and 5 times the crown radius (r) from the trunk of a parkland tree; block_id identifies the tree.
+	Djiddé and Langui had maize in 2023 and cotton in 2024; Bamé had cotton in 2023 and maize in 2024, on the same plots.
+	The emergence date of 21 cotton plots at Bamé is before the sowing date, and was removed.
+	One cotton plot at Bamé had no bolls, and a yield of zero.
+	The fiber quality file of Bamé has other plot numbers than the crop files; it was linked by tree and position.
+	Tree 28 at Bamé has position 5r twice in the fiber quality file; the first one was changed to 0.5r.
+	Weather dates of September 2025 at Langui were changed to 2024, as given in the column 'year'.
+	Sensor data are for two or three days per tree and season, under (0.5r) and outside (5r or 2.5r) the canopy.
+	NOT PROCESSED: numbers of leaves, internodes and fruiting branches, secondary fiber quality variables, presence of rain.
 "
 
 	uri <- "doi:10.18167/DVN1/PD3KQB"
@@ -55,302 +50,271 @@ notes <- "
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
-		data_organization = "CIRAD; CIFOR-ICRAF; UDS",
+		data_organization = "CIRAD;CIFOR-ICRAF;UDS",
 		publication = NA,
 		project = "DeSIRA INNOVACC",
 		design = NA,
 		data_type = "on-farm experiment",
-		treatment_vars = "tree_species;plot_position",
-		response_vars = "yield;dmy_total;plant_height;SPAD;seed_weight",
+		treatment_vars = "tree_species;tree_distance",
+		response_vars = "yield;plant_height;SPAD;fiber_length",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5.6",
 		carob_completion = 85
 	)
 
-	f1 <- ff[basename(ff) == "README.txt"]
+	# the file has extension "tar" but it is a RAR archive, so that untar() may not work
+	# (and carobiner does not include it in ff)
+	f1 <- file.path(dirname(ff[basename(ff) == "README.txt"]), "agroforestry_data.tar")
 	dest <- file.path(tempdir(), "PD3KQB")
-	dir.create(dest, FALSE, TRUE)
-	untar(file.path(dirname(f1), "agroforestry_data.tar"), exdir=dest)
-	root <- file.path(dest, "agroforestry_data", "data_raw")
+	archive::archive_extract(f1, dest)
+	pfa <- file.path(dest, "agroforestry_data", "data_raw", "Faidherbia_albida_dominated_parkland")
+	pmx <- file.path(dest, "agroforestry_data", "data_raw", "Mixed_species_parkland")
 
-	# From metadata/site_description.csv (degrees and minutes)
+	# "fa" is Faidherbia parkland (Djiddé and Langui), "mx" is mixed species parkland (Bamé)
+	fa_maize <- carobiner::read.excel(file.path(pfa, "data_maize.xlsx"), sheet=2)
+	fa_cotton <- carobiner::read.excel(file.path(pfa, "data_cotton.xlsx"), sheet=2)
+	fa_fiber <- carobiner::read.excel(file.path(pfa, "fiber_quality.xlsx"), sheet=2)
+	fa_nitro <- carobiner::read.excel(file.path(pfa, "soil_nutrient.xlsx"), sheet=2)
+	fa_water <- carobiner::read.excel(file.path(pfa, "soil_water.xlsx"), sheet=2)
+	fa_trees <- carobiner::read.excel(file.path(pfa, "trees_characteristics.xlsx"))
+	fa_temp <- carobiner::read.excel(file.path(pfa, "microclimate.xlsx"), sheet="temperature_and_humidity")
+	fa_srad <- carobiner::read.excel(file.path(pfa, "microclimate.xlsx"), sheet="solar_radiation")
+	mx_maize <- carobiner::read.excel(file.path(pmx, "data_maize.xlsx"), sheet=2)
+	mx_cotton <- carobiner::read.excel(file.path(pmx, "data_cotton.xlsx"), sheet=2, na=c("", "na", "NA"))
+	mx_fiber <- carobiner::read.excel(file.path(pmx, "Fiber_quality.xlsx"), sheet=2)
+	mx_nitro <- carobiner::read.excel(file.path(pmx, "soil_nutrient.xlsx"), sheet=2)
+	mx_water <- carobiner::read.excel(file.path(pmx, "soil_water.xlsx"), sheet=2)
+	mx_trees <- carobiner::read.excel(file.path(pmx, "trees_characteristics.xlsx"))
+	mx_temp <- carobiner::read.excel(file.path(pmx, "microclimate.xlsx"), sheet="temperature_and_humidity")
+	mx_srad <- carobiner::read.excel(file.path(pmx, "microclimate.xlsx"), sheet="solor_radiation")
+
+	# the last three rows only have dates
+	fa_cotton <- fa_cotton[!is.na(fa_cotton$plot_number), ]
+
+	mx_cotton$locality <- mx_maize$locality <- mx_fiber$locality <- mx_nitro$locality <- "Bame"
+	mx_water$locality <- mx_trees$locality <- mx_temp$locality <- mx_srad$locality <- "Bame"
+
+	d1 <- data.frame(
+		location = fa_maize$locality,
+		plot_number = fa_maize$plot_number,
+		tree_number = fa_maize$tree_number,
+		position = fa_maize$plot_position,
+		tree_species = "Faidherbia albida",
+		year = 2023,
+		crop = "maize",
+		planting_date = "2023",
+		yield = fa_maize$yield_kg_ha,
+		seed_weight = fa_maize$weight_1000_grains_g,
+		SLA = fa_maize$SLA_cm2_g,
+		height_90 = fa_maize$height_90days_cm,
+		SPAD_60 = fa_maize$SPAD_60,
+		SPAD_90 = fa_maize$SPAD_90
+	)
+
+	d2 <- data.frame(
+		location = fa_cotton$locality,
+		plot_number = fa_cotton$plot_number,
+		tree_number = fa_cotton$tree_number,
+		position = fa_cotton$plot_position,
+		tree_species = "Faidherbia albida",
+		year = 2024,
+		crop = "cotton",
+		previous_crop = "maize",
+		planting_date = as.character(as.Date(fa_cotton$sowing_date)),
+		flowering_date = as.character(as.Date(fa_cotton$flowering_date)),
+		maturity_date = as.character(as.Date(fa_cotton$maturity_date)),
+		yield = fa_cotton$yield_kg_ha,
+		# from plants/m2
+		plant_density = fa_cotton$Density_at_harvest * 10000,
+		# from bolls/m2
+		boll_density = fa_cotton[["Number_of_bolls_boll/m²"]] * 10000,
+		boll_weight = fa_cotton$mean_weight_pod_g,
+		ginning_outturn = fa_cotton[["Ginning_yield_%"]],
+		SLA = fa_cotton$SLA_cm2_g,
+		height_60 = fa_cotton$height_60days_cm,
+		height_90 = fa_cotton$height_cm_90_cotton,
+		SPAD_60 = fa_cotton$SPAD_60,
+		SPAD_90 = fa_cotton$SPAD_90
+	)
+
+	d3 <- data.frame(
+		location = mx_cotton$locality,
+		plot_number = mx_cotton$plot_number,
+		tree_number = mx_cotton$tree_number,
+		position = mx_cotton$plot_position,
+		tree_species = mx_cotton$tree_species,
+		tree_distance = mx_cotton$plot_distance_from_tree_m,
+		year = 2023,
+		crop = "cotton",
+		planting_date = as.character(as.Date(mx_cotton$sowing_date)),
+		emergence_date = as.character(as.Date(mx_cotton$emergence_date)),
+		flowering_date = as.character(as.Date(mx_cotton$flowering_date)),
+		maturity_date = as.character(as.Date(mx_cotton$maturity_date)),
+		yield = mx_cotton$yield_kg_ha,
+		# from bolls/m2
+		boll_density = mx_cotton[["Number_of_bolls_boll/m²"]] * 10000,
+		boll_weight = mx_cotton$mean_weight_pod_g,
+		ginning_outturn = mx_cotton[["Ginning_yield_%"]],
+		SLA = mx_cotton$SLA_cm2_g,
+		height_60 = mx_cotton$height_60days_cm,
+		height_90 = mx_cotton$height_90days_cm,
+		SPAD_60 = mx_cotton$SPAD_60,
+		SPAD_90 = mx_cotton$SPAD_90
+	)
+	d3$emergence_date[d3$emergence_date < d3$planting_date] <- NA
+
+	d4 <- data.frame(
+		location = mx_maize$locality,
+		plot_number = mx_maize$plot_number,
+		tree_number = mx_maize$tree_number,
+		position = mx_maize$plot_position,
+		tree_species = mx_maize$tree_species,
+		tree_distance = mx_cotton$plot_distance_from_tree_m[match(mx_maize$plot_number, mx_cotton$plot_number)],
+		year = 2024,
+		crop = "maize",
+		previous_crop = "cotton",
+		planting_date = as.character(as.Date(mx_maize$sowing_date)),
+		flowering_date = as.character(as.Date(mx_maize$flowering_date)),
+		maturity_date = as.character(as.Date(mx_maize$maturity_date)),
+		yield = mx_maize$yield_kg_ha,
+		dmy_total = mx_maize$total_biomass_kg_ha,
+		seed_weight = mx_maize$weight_1000_grains_g,
+		SLA = mx_maize$SLA_cm2_g,
+		height_60 = mx_maize$height_60days_cm,
+		height_90 = mx_maize$height_90days_cm,
+		SPAD_60 = mx_maize$SPAD_60,
+		SPAD_90 = mx_maize$SPAD_90
+	)
+
+	d <- carobiner::bindr(d1, d2, d3, d4)
+
+	trees <- data.frame(
+		location = c(fa_trees$locality, mx_trees$locality),
+		tree_number = c(fa_trees$tree_number, mx_trees$tree_number),
+		tree_height = c(fa_trees$tree_hight_m, mx_trees$tree_height_m),
+		tree_crown_radius = c(fa_trees$tree_radius_m, mx_trees$tree_radius_m)
+	)
+	d <- merge(d, trees, by=c("location", "tree_number"), all.x=TRUE)
+	# the plots at Djiddé and Langui are at a fixed number of crown radii
+	i <- is.na(d$tree_distance)
+	d$tree_distance[i] <- as.numeric(gsub("r", "", d$position[i])) * d$tree_crown_radius[i]
+
+	nitro <- data.frame(
+		location = c(fa_nitro$locality, mx_nitro$locality),
+		year = c(fa_nitro$year, mx_nitro$year),
+		plot_number = c(fa_nitro$plot_number, mx_nitro$plot_number),
+		soil_NH4 = c(fa_nitro$Ammonium_nitrogen_mg_kg, mx_nitro$ammonium_nitrogen_mg_kg),
+		soil_NO3 = c(fa_nitro$Nitrate_nitrogen_mg_kg, mx_nitro$nitrate_nitrogen_mg_kg)
+	)
+	d <- merge(d, nitro, by=c("location", "year", "plot_number"), all.x=TRUE)
+
+	# the first of the three plots of tree 28 is at 0.5r
+	mx_fiber$Position[mx_fiber$plot_number == 53] <- "0.5r"
+	fiber <- data.frame(
+		location = c(gsub("é", "e", fa_fiber$Locality), mx_fiber$locality),
+		crop = "cotton",
+		tree_number = c(fa_fiber$tree_number, mx_fiber$tree_number),
+		position = c(fa_fiber$plot_position, mx_fiber$Position),
+		fiber_SCI = c(fa_fiber$SCI, mx_fiber$SCI),
+		fiber_micronaire = c(fa_fiber$Micronnaire, mx_fiber$Micronnaire),
+		fiber_length = c(fa_fiber$lenght_mm, mx_fiber$longueur_mm),
+		fiber_strength = c(fa_fiber$SF_g_text, mx_fiber$SF_g_text),
+		fiber_elongation = c(fa_fiber[["elongation_of_the_fiber_%"]], mx_fiber[["elongation_of_the_fiber_%"]])
+	)
+	d <- merge(d, fiber, by=c("location", "crop", "tree_number", "position"), all.x=TRUE)
+
+	# from metadata/site_description.csv
 	site <- data.frame(
-		key = c("langui", "djidde", "bame"),
+		loc = c("Langui", "Djidde", "Bame"),
 		location = c("Langui", "Djiddé", "Bamé"),
-		parkland_type = c("Faidherbia albida dominated", "Faidherbia albida dominated", "mixed species"),
-		tree_density = c(30, 33, 20),
-		latitude = c(9 + 8/60, 9 + 21/60, 9 + 4/60),
 		longitude = c(13 + 6/60, 13 + 39/60, 13 + 35/60),
+		latitude = c(9 + 8/60, 9 + 21/60, 9 + 4/60),
 		elevation = c(190, 190, 252),
+		tree_density = c(30, 33, 20),
 		soil_type = c("Lixisol", "Luvisol", "Lixisol"),
 		soil_texture = c("loamy sand", "sandy loam", "loamy sand")
 	)
 
-	skey <- function(x) chartr("éèê", "eee", tolower(trimws(as.character(x))))
-	to_date <- function(x) {
-		if (is.null(x)) return(NA_character_)
-		if (inherits(x, "POSIXt") || inherits(x, "Date")) return(as.character(as.Date(x)))
-		s <- trimws(as.character(x))
-		s[s %in% c("", "NA", "na")] <- NA_character_
-		out <- rep(NA_character_, length(s))
-		dash <- !is.na(s) & grepl("-", s, fixed=TRUE)
-		slash <- !is.na(s) & grepl("/", s, fixed=TRUE)
-		if (any(dash)) out[dash] <- as.character(as.Date(s[dash]))
-		if (any(slash)) out[slash] <- as.character(as.Date(s[slash], "%d/%m/%Y"))
-		serial <- !is.na(s) & !dash & !slash & grepl("^[0-9]+(\\.[0-9]+)?$", s)
-		if (any(serial)) out[serial] <- as.character(as.Date(as.numeric(s[serial]), origin="1899-12-30"))
-		out
-	}
-	num <- function(x) {
-		s <- trimws(as.character(x))
-		s[tolower(s) %in% c("", "na", "#n/a", "-")] <- NA_character_
-		as.numeric(s)
-	}
+	names(d)[names(d) == "location"] <- "loc"
+	d <- merge(d, site, by="loc", all.x=TRUE)
+	d <- d[order(d$loc, d$year, d$plot_number), ]
 
-	read_crop <- function(f, crop, part) {
-		r <- carobiner::read.excel(f, sheet=2)
-		names(r) <- trimws(names(r))
-		# Drop empty trailing rows (e.g. 3 blank rows in Faidherbia data_cotton.xlsx)
-		if ("plot_number" %in% names(r)) {
-			r <- r[!is.na(r$plot_number), ]
-		}
-		park <- basename(dirname(f))
-		is_mixed <- grepl("Mixed", park, ignore.case=TRUE)
-		loc <- if ("locality" %in% names(r)) trimws(as.character(r$locality)) else rep("Bame", nrow(r))
-		loc[is.na(loc) | !nzchar(loc)] <- if (is_mixed) "Bame" else NA_character_
-		tree <- if ("tree_species" %in% names(r)) trimws(as.character(r$tree_species)) else rep("Faidherbia albida", nrow(r))
-		tnum <- if ("tree_number" %in% names(r)) as.integer(num(r$tree_number)) else rep(NA_integer_, nrow(r))
-		pnum <- if ("plot_number" %in% names(r)) as.integer(num(r$plot_number)) else seq_len(nrow(r))
-		pos  <- if ("plot_position" %in% names(r)) trimws(as.character(r$plot_position)) else rep(NA_character_, nrow(r))
-		pdist <- if ("plot_distance_from_tree_m" %in% names(r)) num(r$plot_distance_from_tree_m) else rep(NA_real_, nrow(r))
-
-		plant   <- if ("sowing_date" %in% names(r)) to_date(r$sowing_date) else rep(NA_character_, nrow(r))
-		emerg   <- if ("emergence_date" %in% names(r)) to_date(r$emergence_date) else rep(NA_character_, nrow(r))
-		flower  <- if ("flowering_date" %in% names(r)) to_date(r$flowering_date) else rep(NA_character_, nrow(r))
-		harvest <- if ("maturity_date" %in% names(r)) to_date(r$maturity_date) else rep(NA_character_, nrow(r))
-
-		# Infer year from sheet name / year column / sowing date
-		yr <- substr(plant, 1, 4)
-		if ("year" %in% names(r)) {
-			yy <- trimws(as.character(r$year))
-			yr[!is.na(yy) & nzchar(yy)] <- yy[!is.na(yy) & nzchar(yy)]
-		}
-		sh_yr <- regmatches(readxl::excel_sheets(f)[2], regexpr("20[0-9]{2}", readxl::excel_sheets(f)[2]))
-		if (length(sh_yr) == 1) yr[is.na(yr) | !nzchar(yr)] <- sh_yr
-		plant[is.na(plant)] <- yr[is.na(plant)]
-
-		# Biomass: Faidherbia maize 2023 is in t/ha (1.5-13.1), Mixed maize 2024 is in kg/ha (1133-5759)
-		biom <- if ("total_biomass_kg_ha" %in% names(r)) num(r$total_biomass_kg_ha) else rep(NA_real_, nrow(r))
-		if (!all(is.na(biom)) && median(biom, na.rm=TRUE) < 50) biom <- biom * 1000
-
-		pdens <- if ("Density_at_harvest" %in% names(r)) num(r$Density_at_harvest) * 10000 else rep(NA_real_, nrow(r))
-		gcol <- names(r)[grepl("Ginning", names(r))]
-		gin  <- if (length(gcol) == 1) num(r[[gcol]]) else rep(NA_real_, nrow(r))
-		seed <- if ("weight_1000_grains_g" %in% names(r)) num(r$weight_1000_grains_g) else rep(NA_real_, nrow(r))
-		bcol <- names(r)[grepl("Number_of_bolls", names(r))]
-		bdens <- if (length(bcol) == 1) num(r[[bcol]]) else rep(NA_real_, nrow(r))
-		bwt  <- if ("mean_weight_pod_g" %in% names(r)) num(r$mean_weight_pod_g) else rep(NA_real_, nrow(r))
-		la   <- if ("leaf_area_cm2" %in% names(r)) num(r$leaf_area_cm2) else rep(NA_real_, nrow(r))
-		ldm  <- if ("leaf_dry_mass_g" %in% names(r)) num(r$leaf_dry_mass_g) else if ("leaf_dry_weight_g" %in% names(r)) num(r$leaf_dry_weight_g) else rep(NA_real_, nrow(r))
-		sla  <- if ("SLA_cm2_g" %in% names(r)) num(r$SLA_cm2_g) else rep(NA_real_, nrow(r))
-
-		h60 <- if ("height_60days_cm" %in% names(r)) num(r$height_60days_cm) else rep(NA_real_, nrow(r))
-		h90col <- if ("height_90days_cm" %in% names(r)) "height_90days_cm" else if ("height_cm_90_cotton" %in% names(r)) "height_cm_90_cotton" else NA
-		h90 <- if (!is.na(h90col)) num(r[[h90col]]) else rep(NA_real_, nrow(r))
-		s60 <- if ("SPAD_60" %in% names(r)) num(r$SPAD_60) else rep(NA_real_, nrow(r))
-		s90 <- if ("SPAD_90" %in% names(r)) num(r$SPAD_90) else rep(NA_real_, nrow(r))
-
-		pid <- paste(crop, skey(loc), yr, pnum, sep="_")
-		dd <- data.frame(
-			plot_id = pid,
-			loc_key = skey(loc),
-			yr = yr,
-			plot_number = pnum,
-			tree_number = tnum,
-			tree_species = tree,
-			plot_position = pos,
-			plot_distance = pdist,
-			crop = crop,
-			yield_part = part,
-			yield = num(r$yield_kg_ha),
-			dmy_total = biom,
-			plant_density = pdens,
-			seed_weight = seed,
-			boll_density = bdens,
-			boll_weight = bwt,
-			ginning_outturn = gin,
-			leaf_area = la,
-			leaf_dry_mass = ldm,
-			SLA = sla,
-			planting_date = plant,
-			emergence_date = emerg,
-			flowering_date = flower,
-			harvest_date = harvest
-		)
-		h1 <- data.frame(plot_id=pid, DAP=60L, plant_height=h60, SPAD=s60)
-		h2 <- data.frame(plot_id=pid, DAP=90L, plant_height=h90, SPAD=s90)
-		h <- rbind(h1, h2)
-		h <- h[!is.na(h$plant_height) | !is.na(h$SPAD), ]
-		list(d=dd, h=h)
-	}
-
-	files_m <- list.files(root, pattern="data_maize\\.xlsx$", recursive=TRUE, full.names=TRUE)
-	files_c <- list.files(root, pattern="data_cotton\\.xlsx$", recursive=TRUE, full.names=TRUE)
-	parts <- c(
-		lapply(files_m, read_crop, crop="maize", part="grain"),
-		lapply(files_c, read_crop, crop="cotton", part="seedcotton")
-	)
-	d <- do.call(rbind, lapply(parts, function(z) z$d))
-	long_crop <- do.call(rbind, lapply(parts, function(z) z$h))
-
-	# Join tree characteristics (height, crown radius)
-	tf_files <- list.files(root, pattern="trees_characteristics\\.xlsx$", recursive=TRUE, full.names=TRUE)
-	trees_df <- do.call(rbind, lapply(tf_files, function(f) {
-		rt <- carobiner::read.excel(f, sheet=1)
-		names(rt) <- trimws(names(rt))
-		is_m <- grepl("Mixed", basename(dirname(f)), ignore.case=TRUE)
-		loc <- if ("locality" %in% names(rt)) skey(rt$locality) else rep("bame", nrow(rt))
-		hcol <- intersect(c("tree_height_m", "tree_hight_m"), names(rt))[1]
-		data.frame(
-			loc_key = loc,
-			tree_number = as.integer(num(rt$tree_number)),
-			tree_height = num(rt[[hcol]]),
-			tree_crown_radius = num(rt$tree_radius_m)
-		)
-	}))
-	trees_df <- trees_df[!is.na(trees_df$tree_number) & !duplicated(trees_df[, c("loc_key", "tree_number")]), ]
-	d <- merge(d, trees_df, by=c("loc_key", "tree_number"), all.x=TRUE)
-
-	# Join soil mineral nitrogen (soil_NH4, soil_NO3, soil_N in mg/kg)
-	sn_files <- list.files(root, pattern="soil_nutrient\\.xlsx$", recursive=TRUE, full.names=TRUE)
-	sn_df <- do.call(rbind, lapply(sn_files, function(f) {
-		rs <- carobiner::read.excel(f, sheet=2)
-		names(rs) <- trimws(names(rs))
-		loc <- if ("locality" %in% names(rs)) skey(rs$locality) else rep("bame", nrow(rs))
-		pcol <- intersect(c("plot_position", "Position"), names(rs))[1]
-		nh4c <- names(rs)[grepl("ammonium", names(rs), ignore.case=TRUE)][1]
-		no3c <- names(rs)[grepl("nitrate", names(rs), ignore.case=TRUE)][1]
-		minc <- names(rs)[grepl("mineral", names(rs), ignore.case=TRUE)][1]
-		data.frame(
-			loc_key = loc,
-			yr = trimws(as.character(rs$year)),
-			plot_number = as.integer(num(rs$plot_number)),
-			plot_position = trimws(as.character(rs[[pcol]])),
-			soil_NH4 = num(rs[[nh4c]]),
-			soil_NO3 = num(rs[[no3c]]),
-			soil_N = num(rs[[minc]])
-		)
-	}))
-	sn_df <- sn_df[!is.na(sn_df$plot_number) & !duplicated(sn_df[, c("loc_key", "yr", "plot_number")]), ]
-	d <- merge(d, sn_df[, c("loc_key", "yr", "plot_number", "soil_NH4", "soil_NO3", "soil_N")],
-		by=c("loc_key", "yr", "plot_number"), all.x=TRUE)
-
-	# Join cotton HVI fiber quality
-	fq_files <- list.files(root, pattern="fiber_quality\\.xlsx$", ignore.case=TRUE, recursive=TRUE, full.names=TRUE)
-	fq_df <- do.call(rbind, lapply(fq_files, function(f) {
-		rf <- carobiner::read.excel(f, sheet=2)
-		names(rf) <- trimws(names(rf))
-		loc <- if ("Locality" %in% names(rf)) skey(rf$Locality) else if ("locality" %in% names(rf)) skey(rf$locality) else rep("bame", nrow(rf))
-		lcol <- names(rf)[grepl("len", names(rf), ignore.case=TRUE)][1]
-		mcol <- names(rf)[grepl("micro", names(rf), ignore.case=TRUE)][1]
-		scol <- names(rf)[grepl("^SF_|strength", names(rf), ignore.case=TRUE)][1]
-		ecol <- names(rf)[grepl("elong", names(rf), ignore.case=TRUE)][1]
-		data.frame(
-			loc_key = loc,
-			crop = "cotton",
-			plot_number = as.integer(num(rf$plot_number)),
-			fiber_SCI = if ("SCI" %in% names(rf)) num(rf$SCI) else rep(NA_real_, nrow(rf)),
-			fiber_micronaire = if (!is.na(mcol)) num(rf[[mcol]]) else rep(NA_real_, nrow(rf)),
-			fiber_length = if (!is.na(lcol)) num(rf[[lcol]]) else rep(NA_real_, nrow(rf)),
-			fiber_strength = if (!is.na(scol)) num(rf[[scol]]) else rep(NA_real_, nrow(rf)),
-			fiber_elongation = if (!is.na(ecol)) num(rf[[ecol]]) else rep(NA_real_, nrow(rf))
-		)
-	}))
-	fq_df <- fq_df[!is.na(fq_df$plot_number) & !duplicated(fq_df[, c("loc_key", "crop", "plot_number")]), ]
-	d <- merge(d, fq_df, by=c("loc_key", "crop", "plot_number"), all.x=TRUE)
-
-	d <- merge(d, site, by.x="loc_key", by.y="key", all.x=TRUE)
-	d <- d[order(d$location, d$yr, d$crop, d$plot_number), ]
-	d$record_id <- seq_len(nrow(d))
 	d$country <- "Cameroon"
-	d$adm1 <- "North"
-	d$trial_id <- paste(d$location, d$crop, d$yr, sep="_")
-	d$treatment <- paste(d$tree_species, d$plot_position, sep="_")
+	d$adm1 <- "Nord"
+	d$adm2 <- "Bénoué"
+	d$geo_from_source <- TRUE
+	# coordinates are in whole minutes
+	d$geo_uncertainty <- 1500
+	d$trial_id <- paste(d$loc, d$year, sep="_")
+	d$block_id <- paste(d$loc, d$tree_number, sep="_")
+	d$plot_id <- paste(d$loc, d$plot_number, sep="_")
+	d$record_id <- 1:nrow(d)
+	d$treatment <- paste(d$tree_species, d$position)
 	d$crop_rotation <- "maize;cotton"
+	d$yield_part <- ifelse(d$crop == "maize", "grain", "bolls")
+	# adjusted to 12% moisture, for maize
+	d$yield_moisture <- ifelse(d$crop == "maize", 12, NA)
+	d$yield_isfresh <- TRUE
 	d$irrigated <- FALSE
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
-	d$geo_from_source <- TRUE
 
-	# Soil water (% AWC at 20 and 40 cm, 2024) into long table
-	sw_files <- list.files(root, pattern="soil_water\\.xlsx$", recursive=TRUE, full.names=TRUE)
-	mon_map <- c(june="06", july="07", jully="07", august="08", september="09", october="10", november="11")
-	long_sw <- do.call(rbind, lapply(sw_files, function(f) {
-		rw <- carobiner::read.excel(f, sheet=2)
-		names(rw) <- trimws(names(rw))
-		loc <- if ("locality" %in% names(rw)) skey(rw$locality) else rep("bame", nrow(rw))
-		dt <- if ("date" %in% names(rw)) to_date(rw$date) else {
-			mm <- unname(mon_map[tolower(trimws(as.character(rw$month)))])
-			ifelse(!is.na(mm), paste0("2024-", mm), "2024")
-		}
-		wcol <- names(rw)[grepl("soil_water", names(rw), ignore.case=TRUE)][1]
-		ly <- num(rw$soil_layer)
-		data.frame(
-			loc_key = loc,
-			yr = "2024",
-			plot_number = as.integer(num(rw$plot_number)),
-			date = dt,
-			depth_top = ly - 20,
-			depth_bottom = ly,
-			soil_water_awc = num(rw[[wcol]])
-		)
-	}))
-	long_sw <- long_sw[!is.na(long_sw$soil_water_awc), ]
-	long_sw <- merge(long_sw, d[, c("record_id", "trial_id", "plot_id", "loc_key", "yr", "plot_number")],
-		by=c("loc_key", "yr", "plot_number"))
-	long_sw <- long_sw[, c("record_id", "trial_id", "plot_id", "date", "depth_top", "depth_bottom", "soil_water_awc")]
+	growth <- data.frame(
+		record_id = rep(d$record_id, 2),
+		DAP = rep(c(60L, 90L), each=nrow(d)),
+		plant_height = c(d$height_60, d$height_90),
+		SPAD = c(d$SPAD_60, d$SPAD_90)
+	)
+	growth <- growth[!(is.na(growth$plant_height) & is.na(growth$SPAD)), ]
 
-	long_crop <- merge(long_crop, d[, c("record_id", "trial_id", "plot_id")], by="plot_id")
-	long_crop <- long_crop[, c("record_id", "trial_id", "plot_id", "DAP", "plant_height", "SPAD")]
-	dlong <- carobiner::bindr(long_crop, long_sw)
+	months <- c("Jully"="2024-07", "august"="2024-08", "september"="2024-09", "october"="2024-10")
+	water <- data.frame(
+		plot_id = paste(c(fa_water$locality, mx_water$locality), c(fa_water$plot_number, mx_water$plot_number), sep="_"),
+		date = c(months[fa_water$month], as.character(as.Date(mx_water$date))),
+		depth_top = c(fa_water$soil_layer, mx_water$soil_layer) - 20,
+		depth_bottom = c(fa_water$soil_layer, mx_water$soil_layer),
+		# percentage of the available water capacity
+		soil_WHC_sat = c(fa_water[["Soil_water_%AWC"]], mx_water[["soil_water_%AWC"]])
+	)
+	water <- merge(water, d[d$year == 2024, c("plot_id", "record_id")], by="plot_id")
+	water$plot_id <- NULL
+	long <- carobiner::bindr(growth, water)
 
-	d$loc_key <- NULL
-	d$yr <- NULL
-	d$plot_number <- NULL
-	d$tree_number <- NULL
+	temp <- data.frame(
+		loc = c(fa_temp$locality, mx_temp$locality),
+		tree_number = c(fa_temp$tree_number, mx_temp$tree_number),
+		position = c(fa_temp$plot_position, mx_temp$plot_position),
+		date = c(as.character(as.Date(fa_temp$date)), as.character(as.Date(mx_temp$date))),
+		tmin = c(fa_temp$t_min, mx_temp$t_min),
+		tmax = c(fa_temp$t_max, mx_temp$t_max),
+		temp = c(fa_temp$t_mean, mx_temp$t_mean),
+		rhmn = c(fa_temp$h_min, mx_temp$h_min),
+		rhmx = c(fa_temp$h_max, mx_temp$h_max),
+		rhum = c(fa_temp$h_mean, mx_temp$h_mean)
+	)
+	temp$date <- gsub("2025", "2024", temp$date)
 
-	# Daily microclimate weather
-	clims <- list.files(root, pattern="microclimate\\.xlsx$", recursive=TRUE, full.names=TRUE)
-	wth <- NULL
-	for (f in clims) {
-		rw <- carobiner::read.excel(f, sheet="temperature_and_humidity")
-		names(rw) <- trimws(names(rw))
-		loc <- if ("locality" %in% names(rw)) trimws(as.character(rw$locality)) else rep("Bame", nrow(rw))
-		station <- skey(loc)
-		for (nm in c("tree_number", "plot_position", "orientation", "repetition")) {
-			if (nm %in% names(rw)) station <- paste(station, trimws(as.character(rw[[nm]])), sep="_")
-		}
-		w <- data.frame(
-			station_id = station,
-			loc_key = skey(loc),
-			date = to_date(rw$date),
-			tmin = num(rw$t_min),
-			tmax = num(rw$t_max),
-			temp = num(rw$t_mean),
-			rhmn = num(rw$h_min),
-			rhmx = num(rw$h_max),
-			rhum = num(rw$h_mean)
-		)
-		wth <- rbind(wth, w)
-	}
-	wth <- merge(wth, site[, c("key", "latitude", "longitude", "elevation")], by.x="loc_key", by.y="key", all.x=TRUE)
+	srad <- data.frame(
+		loc = c(fa_srad$locality, mx_srad$locality),
+		tree_number = c(fa_srad$tree_number, mx_srad$tree_number),
+		position = c(fa_srad$plot_position, mx_srad$plot_position),
+		date = c(as.character(as.Date(fa_srad$date)), as.character(as.Date(mx_srad$date))),
+		# from MJ/m2/day
+		srad = c(fa_srad$srad, mx_srad$srad) * 1000
+	)
+	# tree 18 at Djiddé has two records for the same day
+	srad <- aggregate(srad ~ loc + tree_number + position + date, srad, mean)
+
+	wth <- merge(temp, srad, by=c("loc", "tree_number", "position", "date"), all=TRUE)
+	wth <- merge(wth, site[, c("loc", "location", "longitude", "latitude", "elevation")], by="loc")
+	wth$station_id <- paste(wth$loc, wth$tree_number, wth$position, sep="_")
 	wth$country <- "Cameroon"
-	wth$geo_from_source <- !is.na(wth$latitude)
-	wth$loc_key <- NULL
-	wth <- wth[!is.na(wth$date) & !duplicated(wth[, c("station_id", "date")]), ]
+	wth$geo_from_source <- TRUE
+	wth$loc <- wth$tree_number <- wth$position <- NULL
 
-	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
-	
-	carobiner::write_files(path, meta, d, long=dlong, wth=wth, issues=issues, notes=notes)
+	d$loc <- d$year <- d$plot_number <- d$tree_number <- d$position <- NULL
+	d$height_60 <- d$height_90 <- d$SPAD_60 <- d$SPAD_90 <- NULL
+
+	carobiner::write_files(path, meta, d, long=long, wth=wth, issues=issues, notes=notes)
 }

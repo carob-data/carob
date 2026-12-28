@@ -2,12 +2,11 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# species_number: number of sown cover-crop species in the plot (0 to 4)
-# leaf_mass_fraction: ratio of leaf dry mass to total aboveground dry mass in the harvested sample (0 to 1)
-# specific_leaf_area: specific leaf area of the cover-crop species at harvest (cm2/g)
-# weed_dmy: dry weight aboveground biomass of weeds per plot (kg/ha)
-# cover_crop_cover: total visual ground cover of all cover-crop species combined in a plot (%)
-# soil_N_min_potential: potential annual soil nitrogen mineralization (kg/ha/year)
+# species_number: number of cover crop species sown in the plot (0 to 4)
+# SLA: specific leaf area, cm2/g
+# cover_crop_cover: ground cover of all sown species together, %
+# soil_N_min_potential: potential nitrogen mineralization, kg/ha/year
+
 
 carob_script <- function(path) {
 
@@ -18,17 +17,23 @@ Weed pressure is a main biotic constraint in tropical agriculture. Cover crop mi
 "
 
 issues <- "
-	Winter_itk.xlsx repeats summer Seed_sowing_density_kgha rows (summer species and 2019-11-12 date); winter seed_rate is left NA.
+	Winter: seed rates in the data are those of the summer trial (species and date); not used.
+	Winter: fertilizer date is 2020-06-24 in the data, but the paper says it was applied at sowing (2020-05-20).
+	Winter: SLA of niger (29 to 68 cm2/g) is very low compared to the summer trial (217 to 312).
+	Winter: the soil data are the same as those of the summer trial (sampled 2019-11-12); included once.
 "
 
 notes <- "
-	Two 4-month cover-crop mixture CRD trials (summer 2019-2020, winter 2020) at CIRAD Bassin Plat, Réunion (Négrier et al. 2023).
-	Wide d has one row per component species per plot (8 m2) plus observed bare controls (3 m2); 10 unmeasured summer bare plots omitted.
-	Fixed raw bugs: reassigned 32 mislabeled _GUIAB rows in Summer CNAEN height block, dropped duplicate L6_P5_Cover_crop, scaled Winter GUIAB leaf DM fraction * 100.
-	Bare plots and 5 unharvested summer units have NA yield; high fresh cover-crop biomass and early heights down to 1 cm are legitimate and kept.
-	Long table holds repeated per-species height/cover, plot-level weed/total cover, and identical site-level 0-15/15-30 cm soil chemistry; Meteo.csv RAD J/cm2 -> kJ/m2.
-	Missing: P_fertilizer, K_fertilizer; winter cover-crop seed_rate.
-	Not processed: NEARPLOT.csv (spatial adjacency); C_to_N_ratio, S_cmol_kg_dry_soil (used for soil_BS); Readme.xlsx, *_design.csv.
+	Each record is a species in a plot; the components of a mixture share the plot_id.
+	Unsown control plots have crop \"none\". Only controls with observations are included.
+	Weeds of a mixture are repeated on the record of each component (weed_biomass, dmy_weeds, weed_cover).
+	yield is the fresh aboveground biomass of the species. Samples were dried at 60 C for 48 hours.
+	Fertilizer is from the paper: 300 kg/ha of 15-12-24 (taken as N-P2O5-K2O); the data only have 45 kg N/ha.
+	Summer: 32 plant heights of jack bean are labeled as niger (GUIAB) in the jack bean rows; corrected.
+	Summer: a second series of cover crop cover for plot L6_P5 is a copy of the cover of niger; removed.
+	Winter: leaf dry matter content of niger is a fraction, not a percentage; multiplied by 100.
+
+	NOT PROCESSED: NEARPLOT.csv, Summer_design.csv, Winter_design.csv (plot positions); soil C/N and sum of cations.
 "
 
 	uri <- "doi:10.18167/DVN1/WPGRAM"
@@ -39,316 +44,226 @@ notes <- "
 		data_organization = "CIRAD",
 		publication = "doi:10.25518/1780-4507.20220",
 		project = "Siaam",
-		design = "CRD",
+		design = "completely randomized; 3 repetitions (4 for the 4-species mixture)",
 		data_type = "experiment",
 		treatment_vars = "crop;intercrops;species_number",
-		response_vars = "yield;dmy_total;dmy_leaves;dmy_stems;weed_biomass;ground_cover;weed_cover;plant_height",
-		carob_LLM = "Gemini 4 Neon",
+		response_vars = "yield;dmy_total;dmy_leaves;dmy_stems;dmy_weeds;ground_cover;weed_cover;plant_height",
+		carob_LLM = "Claude Opus 5.6",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_completion = 92
+		carob_completion = 95
 	)
 
-	code_crop <- c(
-		GUIAB = "niger",
-		PHSAU = "mung bean",
-		CNAEN = "jack bean",
-		PESGL = "pearl millet",
-		AVESG = "black oats",
-		BRSCA = "carinata",
-		VICVI = "hairy vetch"
+	f1s <- ff[basename(ff) == "Summer_treatment.csv"]
+	f1w <- ff[basename(ff) == "Winter_treatment.csv"]
+	f2s <- ff[basename(ff) == "Summer_observation.csv"]
+	f2w <- ff[basename(ff) == "Winter_observation.csv"]
+	f3s <- ff[basename(ff) == "Summer_seedlot.csv"]
+	f3w <- ff[basename(ff) == "Winter_seedlot.csv"]
+	f4 <- ff[basename(ff) == "Summer_itk.xlsx"]
+	f5 <- ff[basename(ff) == "Meteo.csv"]
+
+	r1s <- read.csv2(f1s, dec=".")
+	r1w <- read.csv2(f1w, dec=".")
+	r2s <- read.csv2(f2s, dec=".")
+	r2w <- read.csv2(f2w, dec=".")
+	r3s <- read.csv2(f3s, dec=".")
+	r3w <- read.csv2(f3w, dec=".")
+	r4 <- carobiner::read.excel(f4, col_types="text")
+	r5 <- read.csv2(f5, dec=".")
+
+	## corrections
+	# the heights of jack bean are consecutive rows, 22 plots x 5 dates
+	height <- which(r2s$Variable == "Plant_height_cm" & grepl("CNAEN", r2s$UNIT_CODE))
+	height <- min(height):max(height)
+	r2s$UNIT_CODE[height] <- gsub("GUIAB", "CNAEN", r2s$UNIT_CODE[height])
+	i <- r2s$UNIT_CODE == "L6_P5_Cover_crop" & duplicated(r2s[, c("UNIT_CODE", "OBS_DATE", "Variable")])
+	r2s <- r2s[!i, ]
+	i <- r2w$Variable == "Leaves_sample_dry_matter_content_%" & grepl("GUIAB", r2w$UNIT_CODE)
+	r2w$Value[i] <- r2w$Value[i] * 100
+
+	r1 <- rbind(data.frame(trial_id="summer", r1s), data.frame(trial_id="winter", r1w))
+	r2 <- rbind(data.frame(trial_id="summer", r2s), data.frame(trial_id="winter", r2w))
+	r3 <- rbind(data.frame(trial_id="summer", r3s), data.frame(trial_id="winter", r3w))
+	r2$date <- as.character(as.Date(r2$OBS_DATE, "%d/%m/%Y"))
+	r2$plot_id <- gsub("^(L[0-9]+_[PT][0-9]+).*", "\\1", r2$UNIT_CODE)
+
+	species <- data.frame(
+		lot_code = c("GUIAB", "PHSAU", "CNAEN", "PESGL", "AVESG", "BRSCA", "VICVI"),
+		crop = c("niger", "mung bean", "jack bean", "pearl millet", "black oats", "carinata", "hairy vetch")
 	)
 
-	sp_re <- "_(GUIAB|PHSAU|CNAEN|PESGL|AVESG|BRSCA|VICVI)$"
-	as_excel_date <- function(x) as.character(as.Date(as.numeric(x), origin="1899-12-30"))
-
-	build_season <- function(season, season_std, trt_bn, obs_bn, sdl_bn, itk_bn) {
-		r1 <- read.csv(ff[basename(ff) == trt_bn], sep=";", check.names=FALSE)
-		r2 <- read.csv(ff[basename(ff) == obs_bn], sep=";", check.names=FALSE)
-		r3 <- read.csv(ff[basename(ff) == sdl_bn], sep=";", check.names=FALSE)
-		r4 <- carobiner::read.excel(ff[basename(ff) == itk_bn], col_types="text")
-
-		# Fix two raw data-entry errors in Summer_observation.csv
-		if (season == "summer") {
-			# Rows 54-163 are the CNAEN Plant_height_cm block (22 plots x 5 dates); every 3rd row from row 69 was mislabeled _GUIAB
-			idx_cnaen <- seq_len(nrow(r2)) >= 54L & seq_len(nrow(r2)) <= 163L &
-				r2$Variable == "Plant_height_cm" & grepl("_GUIAB$", r2$UNIT_CODE)
-			r2$UNIT_CODE[idx_cnaen] <- sub("_GUIAB$", "_CNAEN", r2$UNIT_CODE[idx_cnaen])
-			# Remove duplicate L6_P5_Cover_crop rows in the P1 monoculture block (copies of L6_P5_GUIAB)
-			dup_cov <- r2$UNIT_CODE == "L6_P5_Cover_crop" & r2$Variable == "Plant_coverage_%" &
-				duplicated(paste(r2$UNIT_CODE, r2$OBS_DATE, r2$Variable))
-			r2 <- r2[!dup_cov, ]
-		}
-		if (season == "winter") {
-			# Winter GUIAB leaf dry matter content was entered as a 0-1 fraction rather than %
-			idx_frac <- r2$Variable == "Leaves_sample_dry_matter_content_%" & as.numeric(r2$Value) < 1
-			r2$Value[idx_frac] <- as.numeric(r2$Value[idx_frac]) * 100
-		}
-
-		# Trial-level management from *_itk.xlsx
-		itk_t <- r4[r4$unit_code == "Trial", ]
-		sow_date <- as_excel_date(itk_t$date[itk_t$Variable == "Seed_sowing_method"][1])
-		har_date <- as_excel_date(itk_t$date[itk_t$Variable == "Harvest_method"][1])
-		fert_date <- as_excel_date(itk_t$date[itk_t$Variable == "Fertilizer_N_amount_kg_ha"][1])
-		n_rate <- as.numeric(itk_t$Value[itk_t$Variable == "Fertilizer_N_amount_kg_ha"][1])
-		irr_int <- as.integer(itk_t$Value[itk_t$Variable == "Irrigation_frequency_days"][1])
-		till_dates <- as_excel_date(itk_t$date[itk_t$Variable == "Soil_tillage_method"])
-		till_date_str <- paste(till_dates, collapse=";")
-		till_times <- length(till_dates)
-
-		# Treatment metadata per plot
-		mix <- r1[r1$factor == "cc_mixture", c("unit_code", "factor_level")]
-		nsp <- r1[r1$factor == "nb_cc_species", c("unit_code", "factor_level")]
-		names(mix) <- c("plot_id", "mixture")
-		names(nsp) <- c("plot_id", "nsp")
-		trt <- merge(nsp, mix, by="plot_id", all=TRUE)
-		trt$species_number <- as.integer(sub("sp", "", trt$nsp))
-		trt$treatment <- ifelse(is.na(trt$mixture), trt$nsp, trt$mixture)
-
-		# Build wide base rows: 1 row per sown component species (from seedlot) + 1 row per observed bare control plot
-		sp_rows <- r3[r3$lot_code %in% names(code_crop), c("unit_code", "lot_code")]
-		sp_df <- data.frame(
-			unit_code = sp_rows$unit_code,
-			plot_id = sub(sp_re, "", sp_rows$unit_code),
-			sp_code = sp_rows$lot_code,
-			crop = unname(code_crop[sp_rows$lot_code])
-		)
-		obs_bare <- sort(unique(r2$UNIT_CODE[grepl("^L[0-9]+_T[0-9]+$", r2$UNIT_CODE)]))
-		bare_df <- data.frame(
-			unit_code = obs_bare,
-			plot_id = obs_bare,
-			sp_code = NA_character_,
-			crop = "none"
-		)
-		base <- rbind(sp_df, bare_df)
-		base <- merge(base, trt[, c("plot_id", "species_number", "treatment")], by="plot_id", all.x=TRUE)
-
-		# Partner crops (intercrops) for mixture plots
-		base$intercrops <- "none"
-		mix_plots <- unique(base$plot_id[base$species_number > 1L])
-		for (pid in mix_plots) {
-			idx <- which(base$plot_id == pid)
-			crops_p <- base$crop[idx]
-			for (k in idx) {
-				other <- crops_p[crops_p != base$crop[k]]
-				base$intercrops[k] <- paste(other, collapse=";")
-			}
-		}
-
-		# Seed rate (kg/ha): only valid in Summer_itk.xlsx (Winter_itk.xlsx repeats Summer rows)
-		base$seed_rate <- ifelse(base$species_number == 0L, 0, NA_real_)
-		if (season == "summer") {
-			sr <- r4[r4$Variable == "Seed_sowing_density_kgha", c("unit_code", "Value")]
-			m_sr <- match(base$unit_code, sr$unit_code)
-			base$seed_rate[!is.na(m_sr)] <- as.numeric(sr$Value[m_sr[!is.na(m_sr)]])
-		}
-
-		# Extract single-date harvest observations by UNIT_CODE
-		get_var <- function(vname) {
-			sub <- r2[r2$Variable == vname, c("UNIT_CODE", "Value")]
-			m <- match(base$unit_code, sub$UNIT_CODE)
-			as.numeric(sub$Value[m])
-		}
-		fm <- get_var("Aboveground_fresh_mass_kg_m2") * 10000
-		dm_pct <- get_var("Aboveground_sample_dry_matter_content_%")
-		ldm_pct <- get_var("Leaves_sample_dry_matter_content_%")
-		sdm_pct <- get_var("Stem_sample_dry_matter_content_%")
-		leaf_frac <- get_var("Leaves_to_aboveground_dry_mass_fraction_sample")
-		sla <- get_var("Specific_leaf_area_cm2_g")
-
-		is_bare <- base$species_number == 0L
-		dmy_tot <- ifelse(is_bare, NA_real_, fm * dm_pct / 100)
-
-		# Plot-level weed biomass (fresh and dry kg/ha) from _weed units on cover-crop plots and L#_T# on bare plots
-		w_fm_raw <- r2[r2$Variable == "Aboveground_fresh_mass_kg_m2" &
-			(grepl("_weed$", r2$UNIT_CODE) | grepl("^L[0-9]+_T[0-9]+$", r2$UNIT_CODE)), c("UNIT_CODE", "Value")]
-		w_dm_raw <- r2[r2$Variable == "Aboveground_sample_dry_matter_content_%" &
-			(grepl("_weed$", r2$UNIT_CODE) | grepl("^L[0-9]+_T[0-9]+$", r2$UNIT_CODE)), c("UNIT_CODE", "Value")]
-		w_bio <- merge(
-			data.frame(plot_id = sub("_weed$", "", w_fm_raw$UNIT_CODE), weed_biomass = as.numeric(w_fm_raw$Value) * 10000),
-			data.frame(plot_id = sub("_weed$", "", w_dm_raw$UNIT_CODE), w_dm_pct = as.numeric(w_dm_raw$Value)),
-			by = "plot_id", all = TRUE
-		)
-		w_bio$weed_dmy <- w_bio$weed_biomass * w_bio$w_dm_pct / 100
-		m_w <- match(base$plot_id, w_bio$plot_id)
-
-		d <- data.frame(
-			trial_id = season,
-			season = season_std,
-			plot_id = base$plot_id,
-			block_id = sub("_.*", "", base$plot_id),
-			unit_code = base$unit_code,
-			# Négrier et al. 2023 Methods: cover-crop plots 2 m x 4 m (8 m2); bare weed-control plots 2 m x 1.5 m (3 m2)
-			plot_area = ifelse(is_bare, 3, 8),
-			plot_length = ifelse(is_bare, 2, 4),
-			plot_width = ifelse(is_bare, 1.5, 2),
-			treatment = base$treatment,
-			species_number = base$species_number,
-			crop = base$crop,
-			intercropped = base$species_number > 1L,
-			intercrops = base$intercrops,
-			intercrop_type = ifelse(base$species_number > 1L, "mixed", ifelse(base$species_number == 1L, "monocrop", "none")),
-			intercrop_fraction = ifelse(is_bare, NA_real_, 1 / base$species_number),
-			planting_date = sow_date,
-			harvest_date = har_date,
-			planting_method = ifelse(is_bare, "none", "broadcasting"),
-			seed_rate = base$seed_rate,
-			land_prep_method = "rotovating",
-			land_prep_times = as.integer(till_times),
-			land_prep_date = till_date_str,
-			fertilizer_used = TRUE,
-			fertilizer_date = fert_date,
-			N_fertilizer = n_rate,
-			irrigated = TRUE,
-			irrigation_interval = irr_int,
-			weeding_done = FALSE,
-			yield = ifelse(is_bare, NA_real_, fm),
-			yield_part = "aboveground biomass",
-			yield_isfresh = TRUE,
-			yield_moisture = ifelse(is_bare, NA_real_, 100 - dm_pct),
-			dmy_total = dmy_tot,
-			dmy_leaves = dmy_tot * leaf_frac,
-			dmy_stems = dmy_tot * (1 - leaf_frac),
-			leaves_moisture = 100 - ldm_pct,
-			stems_moisture = 100 - sdm_pct,
-			leaf_mass_fraction = leaf_frac,
-			specific_leaf_area = sla,
-			# Plot-level weed fresh weight (weed_biomass) and dry weight (weed_dmy) shared across component species in mixtures
-			weed_biomass = w_bio$weed_biomass[m_w],
-			weed_dmy = w_bio$weed_dmy[m_w]
-		)
-		d <- d[order(d$plot_id, d$crop), ]
-
-		# Long table: per-species height and cover, plot-level weed and total cover-crop cover, and site-level soil layers
-		ph <- r2[r2$Variable == "Plant_height_cm", ]
-		l_ph <- data.frame(
-			unit_code = ph$UNIT_CODE,
-			date = as.character(as.Date(ph$OBS_DATE, "%d/%m/%Y")),
-			plant_height = as.numeric(ph$Value)
-		)
-		cv <- r2[r2$Variable == "Plant_coverage_%", ]
-		cv$date <- as.character(as.Date(cv$OBS_DATE, "%d/%m/%Y"))
-		cv$val <- as.numeric(cv$Value)
-
-		# Per-species ground cover
-		cv_sp <- cv[grepl(sp_re, cv$UNIT_CODE), ]
-		l_sp <- data.frame(
-			unit_code = cv_sp$UNIT_CODE,
-			date = cv_sp$date,
-			ground_cover = cv_sp$val
-		)
-		l_crop <- merge(l_ph, l_sp, by=c("unit_code", "date"), all=TRUE)
-
-		# Plot-level weed cover (_weed on cover-crop plots and L#_T# on bare plots) and total cover-crop cover (_Cover_crop)
-		cv_w <- cv[grepl("_weed$", cv$UNIT_CODE) | grepl("^L[0-9]+_T[0-9]+$", cv$UNIT_CODE), ]
-		l_w <- data.frame(
-			plot_id = sub("_weed$", "", cv_w$UNIT_CODE),
-			date = cv_w$date,
-			weed_cover = cv_w$val
-		)
-		cv_cc <- cv[grepl("_Cover_crop$", cv$UNIT_CODE), ]
-		l_cc <- data.frame(
-			plot_id = sub("_Cover_crop$", "", cv_cc$UNIT_CODE),
-			date = cv_cc$date,
-			cover_crop_cover = cv_cc$val
-		)
-		l_plot <- merge(l_w, l_cc, by=c("plot_id", "date"), all=TRUE)
-		# Attach plot-level cover observations to the first unit_code of each plot_id (avoids repeating across mixture rows)
-		first_u <- d[!duplicated(d$plot_id), c("plot_id", "unit_code")]
-		l_plot <- merge(l_plot, first_u, by="plot_id", all.x=TRUE)
-		l_plot$plot_id <- NULL
-
-		l_obs <- merge(l_crop, l_plot, by=c("unit_code", "date"), all=TRUE)
-		l_obs$trial_id <- season
-		l_obs$plot_id <- d$plot_id[match(l_obs$unit_code, d$unit_code)]
-
-		# Site-level soil chemistry (0-15 cm and 15-30 cm)
-		sr2 <- r2[grepl("^Soil_layer_", r2$UNIT_CODE), ]
-		s_date <- as.character(as.Date(sr2$OBS_DATE[1], "%d/%m/%Y"))
-		get_soil <- function(layer, vname) {
-			as.numeric(sr2$Value[sr2$UNIT_CODE == layer & sr2$Variable == vname][1])
-		}
-		layers <- c("Soil_layer_0_15_cm", "Soil_layer_15_30_cm")
-		s_exch <- vapply(layers, get_soil, numeric(1), vname="S_cmol_kg_dry_soil")
-		s_cec <- vapply(layers, get_soil, numeric(1), vname="CEC_cmol_kg_dry_soil")
-		l_soil <- data.frame(
-			trial_id = season,
-			unit_code = d$unit_code[1],
-			plot_id = NA_character_,
-			date = s_date,
-			depth_top = c(0, 15),
-			depth_bottom = c(15, 30),
-			soil_pH = vapply(layers, get_soil, numeric(1), vname="pH_H20"),
-			soil_pH_KCl = vapply(layers, get_soil, numeric(1), vname="pH_HKCL"),
-			# Corg_g_kg_dry_soil -> % (/ 10); Norg_g_kg_dry_soil -> mg/kg (* 1000)
-			soil_SOC = vapply(layers, get_soil, numeric(1), vname="Corg_g_kg_dry_soil") / 10,
-			soil_N_total = vapply(layers, get_soil, numeric(1), vname="Norg_g_kg_dry_soil") * 1000,
-			soil_N_min_potential = vapply(layers, get_soil, numeric(1), vname="Nmin_kg_ha_year"),
-			soil_P = vapply(layers, get_soil, numeric(1), vname="P_mg_kg_dry_soil"),
-			soil_K_exch = vapply(layers, get_soil, numeric(1), vname="K_cmol_kg_dry_soil"),
-			soil_Ca_exch = vapply(layers, get_soil, numeric(1), vname="Ca_cmol_kg_dry_soil"),
-			soil_Mg_exch = vapply(layers, get_soil, numeric(1), vname="Mg_cmol_kg_dry_soil"),
-			soil_Na_exch = vapply(layers, get_soil, numeric(1), vname="Na_cmol_kg_dry_soil"),
-			soil_CEC = s_cec,
-			# S_cmol_kg_dry_soil = Ca + Mg + K + Na (sum of exchangeable bases) -> base saturation (%)
-			soil_BS = 100 * s_exch / s_cec
-		)
-
-		list(d=d, l_obs=l_obs, l_soil=l_soil)
-	}
-
-	s1 <- build_season("summer", "wet", "Summer_treatment.csv", "Summer_observation.csv", "Summer_seedlot.csv", "Summer_itk.xlsx")
-	s2 <- build_season("winter", "dry", "Winter_treatment.csv", "Winter_observation.csv", "Winter_seedlot.csv", "Winter_itk.xlsx")
-
-	d <- rbind(s1$d, s2$d)
-	d$record_id <- seq_len(nrow(d))
-
-	# Map (trial_id, unit_code) to record_id for long table, then drop helper column
-	key <- paste(d$trial_id, d$unit_code)
-	l_obs <- rbind(s1$l_obs, s2$l_obs)
-	l_obs$record_id <- d$record_id[match(paste(l_obs$trial_id, l_obs$unit_code), key)]
-	l_obs$unit_code <- NULL
-
-	l_soil <- rbind(s1$l_soil, s2$l_soil)
-	l_soil$record_id <- d$record_id[match(paste(l_soil$trial_id, l_soil$unit_code), key)]
-	l_soil$unit_code <- NULL
-
-	d$unit_code <- NULL
-	long <- carobiner::bindr(l_obs, l_soil)
-
-	# Daily weather (Meteo.csv) and station coordinates
-	r4 <- read.csv(ff[basename(ff) == "Meteo.csv"], sep=";", check.names=FALSE)
-	pos <- gsub("[()]", "", r4$Position)
-	sp <- strsplit(pos, ",")
-	wth <- data.frame(
-		country = "Réunion",
-		location = "Saint-Pierre",
-		station_name = "Bassin Plat",
-		date = as.character(as.Date(r4$Date, "%d/%m/%Y")),
-		prec = as.numeric(r4$PPT),
-		# RAD is in J/cm2/day -> * 10 for kJ/m2/day
-		srad = as.numeric(r4$RAD) * 10,
-		tmin = as.numeric(r4$Tmin),
-		temp = as.numeric(r4$Tmean),
-		tmax = as.numeric(r4$Tmax),
-		ETP = as.numeric(r4$ETP),
-		longitude = as.numeric(vapply(sp, `[`, character(1), 1)),
-		latitude = as.numeric(vapply(sp, `[`, character(1), 2)),
-		elevation = as.numeric(vapply(sp, `[`, character(1), 3)),
-		geo_from_source = TRUE
+	## d1: plots and treatments
+	d1 <- r1[r1$factor == "nb_cc_species", ]
+	d1 <- data.frame(
+		trial_id = d1$trial_id,
+		plot_id = d1$unit_code,
+		species_number = as.integer(gsub("sp", "", d1$factor_level))
 	)
+	mix <- r1[r1$factor == "cc_mixture", c("trial_id", "unit_code", "factor_level")]
+	names(mix) <- c("trial_id", "plot_id", "treatment")
+	d1 <- merge(d1, mix, by=c("trial_id", "plot_id"), all.x=TRUE)
+	d1$treatment[d1$species_number == 0] <- "control"
+	d1 <- merge(d1, unique(r2[, c("trial_id", "plot_id")]), by=c("trial_id", "plot_id"))
+	d1$row <- as.integer(gsub("^L|_.*", "", d1$plot_id))
+	d1 <- d1[order(d1$trial_id, d1$treatment, d1$row, d1$plot_id), ]
+	d1$rep <- as.integer(ave(d1$row, d1$trial_id, d1$treatment, FUN=seq_along))
+	d1$row <- NULL
 
+	## d2: species in each plot
+	d2 <- merge(r3, species, by="lot_code")
+	d2 <- data.frame(
+		trial_id = d2$trial_id,
+		plot_id = gsub("_[A-Z]*$", "", d2$unit_code),
+		unit = d2$unit_code,
+		crop = d2$crop
+	)
+	partner <- merge(d2, d2, by=c("trial_id", "plot_id"))
+	partner <- partner[partner$crop.x != partner$crop.y, ]
+	partner <- partner[order(partner$crop.y), ]
+	partner <- aggregate(crop.y ~ trial_id + unit.x, data=partner, FUN=paste, collapse=";")
+	names(partner) <- c("trial_id", "unit", "intercrops")
+	d2 <- merge(d2, partner, by=c("trial_id", "unit"), all.x=TRUE)
+
+	d <- merge(d1, d2, by=c("trial_id", "plot_id"), all.x=TRUE)
+	control <- d$species_number == 0
+	d$crop[control] <- "none"
+	d$unit[control] <- d$plot_id[control]
+	d$intercrops[is.na(d$intercrops)] <- "none"
+	d$intercropped <- d$species_number > 1
+	d$intercrop_type <- ifelse(d$intercropped, "mixed", "none")
+	d$intercrop_fraction <- ifelse(control, NA, 1 / d$species_number)
+
+	## d3: biomass
+	v <- c("Aboveground_fresh_mass_kg_m2", "Aboveground_sample_dry_matter_content_%", "Leaves_to_aboveground_dry_mass_fraction_sample", "Leaves_sample_dry_matter_content_%", "Stem_sample_dry_matter_content_%", "Specific_leaf_area_cm2_g")
+	b <- r2[r2$Variable %in% v, c("trial_id", "plot_id", "UNIT_CODE", "Variable", "Value")]
+	b <- reshape(b, direction="wide", idvar=c("trial_id", "plot_id", "UNIT_CODE"), timevar="Variable")
+	names(b) <- c("trial_id", "plot_id", "unit", c("fresh", "dm", "leaf_fraction", "leaf_dm", "stem_dm", "SLA")[match(gsub("^Value\\.", "", names(b)[-c(1:3)]), v)])
+	b$fresh <- b$fresh * 10000    # kg/m2 to kg/ha
+	b$dry <- b$fresh * b$dm / 100
+
+	weeds <- grepl("_weed$|_T[0-9]+$", b$unit)
+	d3 <- data.frame(
+		b[!weeds, c("trial_id", "unit", "SLA")],
+		yield = b$fresh[!weeds],
+		yield_moisture = 100 - b$dm[!weeds],
+		dmy_total = b$dry[!weeds],
+		dmy_leaves = (b$dry * b$leaf_fraction)[!weeds],
+		dmy_stems = (b$dry * (1 - b$leaf_fraction))[!weeds],
+		leaves_moisture = 100 - b$leaf_dm[!weeds],
+		stems_moisture = 100 - b$stem_dm[!weeds]
+	)
+	d4 <- data.frame(
+		b[weeds, c("trial_id", "plot_id")],
+		weed_biomass = b$fresh[weeds],
+		dmy_weeds = b$dry[weeds]
+	)
+	d <- merge(d, d3, by=c("trial_id", "unit"), all.x=TRUE)
+	d <- merge(d, d4, by=c("trial_id", "plot_id"), all.x=TRUE)
+	d$yield_part <- ifelse(d$crop == "none", "none", "aboveground biomass")
+
+	## seed rate, summer only
+	seed <- r4[r4$Variable == "Seed_sowing_density_kgha", ]
+	seed <- data.frame(trial_id="summer", unit=seed$unit_code, seed_rate=as.numeric(seed$Value))
+	d <- merge(d, seed, by=c("trial_id", "unit"), all.x=TRUE)
+
+	## management, from Summer_itk.xlsx, Winter_itk.xlsx, and the paper
+	d <- merge(d, data.frame(
+		trial_id = c("summer", "winter"),
+		season = c("summer", "winter"),
+		planting_date = c("2019-11-12", "2020-05-20"),
+		harvest_date = c("2020-03-03", "2020-09-04"),
+		land_prep_date = c("2019-10-15;2019-11-04", "2020-05-18"),
+		land_prep_times = c(2L, 1L),
+		fertilizer_date = c("2019-11-12", "2020-06-24")
+	), by="trial_id")
+	d$planting_date[d$crop == "none"] <- NA
+	d$planting_method <- ifelse(d$crop == "none", "none", "broadcasting")
+	d$land_prep_method <- "rotovating"
+	d$fertilizer_used <- TRUE
+	d$fertilizer_type <- "NPK"
+	d$fertilizer_amount <- 300
+	d$N_fertilizer <- 300 * 0.15
+	d$P_fertilizer <- 300 * 0.12 / 2.29
+	d$K_fertilizer <- 300 * 0.24 / 1.2051
+	d$irrigated <- TRUE
+	d$irrigation_interval <- 3
+	d$weeding_done <- FALSE
+	d$plot_length <- ifelse(d$crop == "none", 2, 4)
+	d$plot_width <- ifelse(d$crop == "none", 1.5, 2)
+	d$plot_area <- d$plot_length * d$plot_width
+
+	# Position in Meteo.csv
 	d$country <- "Réunion"
-	d$location <- "Saint-Pierre"
-	# Négrier et al. 2023 Methods: Bassin Plat CIRAD experimental station, Andic Cambisol (WRB)
-	d$site <- "Bassin Plat"
-	d$soil_type <- "Andic Cambisol"
-	d$longitude <- wth$longitude[1]
-	d$latitude <- wth$latitude[1]
-	d$elevation <- wth$elevation[1]
+	d$location <- "Bassin Plat"
+	d$longitude <- 55.49091
+	d$latitude <- -21.32292
+	d$elevation <- 152
 	d$geo_from_source <- TRUE
+	d$soil_type <- "Andic Cambisol"
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
+	d$record_id <- 1:nrow(d)
+
+	## long table: height and cover
+	id <- d[, c("record_id", "trial_id", "plot_id", "unit")]
+	h <- r2[r2$Variable == "Plant_height_cm", ]
+	h <- data.frame(trial_id=h$trial_id, unit=h$UNIT_CODE, date=h$date, plant_height=h$Value)
+	cv <- r2[r2$Variable == "Plant_coverage_%", ]
+	s <- cv[!grepl("_weed$|_Cover_crop$|_T[0-9]+$", cv$UNIT_CODE), ]
+	s <- data.frame(trial_id=s$trial_id, unit=s$UNIT_CODE, date=s$date, ground_cover=s$Value)
+	w <- cv[grepl("_weed$|_T[0-9]+$", cv$UNIT_CODE), ]
+	w <- data.frame(trial_id=w$trial_id, plot_id=w$plot_id, date=w$date, weed_cover=w$Value)
+	a <- cv[grepl("_Cover_crop$", cv$UNIT_CODE), ]
+	a <- data.frame(trial_id=a$trial_id, plot_id=a$plot_id, date=a$date, cover_crop_cover=a$Value)
+	w <- merge(w, a, by=c("trial_id", "plot_id", "date"), all=TRUE)
+
+	long1 <- merge(h, s, by=c("trial_id", "unit", "date"), all=TRUE)
+	long1 <- merge(id, long1, by=c("trial_id", "unit"))
+	long2 <- merge(id, w, by=c("trial_id", "plot_id"))
+	long <- merge(long1, long2, by=c("trial_id", "plot_id", "unit", "record_id", "date"), all=TRUE)
+	long$unit <- d$unit <- NULL
+
+	## soil, sampled once for the site
+	soil <- r2[grepl("^Soil_layer", r2$UNIT_CODE) & r2$trial_id == "summer", c("UNIT_CODE", "Variable", "Value")]
+	soil <- reshape(soil, direction="wide", idvar="UNIT_CODE", timevar="Variable")
+	soil <- data.frame(
+		trial_id = "summer",
+		date = "2019-11-12",
+		depth_top = c(Soil_layer_0_15_cm=0, Soil_layer_15_30_cm=15)[soil$UNIT_CODE],
+		depth_bottom = c(Soil_layer_0_15_cm=15, Soil_layer_15_30_cm=30)[soil$UNIT_CODE],
+		soil_pH = soil$Value.pH_H20,
+		soil_pH_KCl = soil$Value.pH_HKCL,
+		soil_SOC = soil$Value.Corg_g_kg_dry_soil / 10,
+		soil_N_total = soil$Value.Norg_g_kg_dry_soil * 1000,
+		soil_N_min_potential = soil$Value.Nmin_kg_ha_year,
+		soil_P = soil$Value.P_mg_kg_dry_soil,
+		soil_K_exch = soil$Value.K_cmol_kg_dry_soil,
+		soil_Ca_exch = soil$Value.Ca_cmol_kg_dry_soil,
+		soil_Mg_exch = soil$Value.Mg_cmol_kg_dry_soil,
+		soil_Na_exch = soil$Value.Na_cmol_kg_dry_soil,
+		soil_CEC = soil$Value.CEC_cmol_kg_dry_soil,
+		soil_BS = 100 * soil$Value.S_cmol_kg_dry_soil / soil$Value.CEC_cmol_kg_dry_soil
+	)
+	long <- carobiner::bindr(long, soil)
+
+	## weather
+	wth <- data.frame(
+		country = "Réunion",
+		location = "Bassin Plat",
+		station_name = "Bassin Plat",
+		longitude = 55.49091,
+		latitude = -21.32292,
+		elevation = 152,
+		geo_from_source = TRUE,
+		date = as.character(as.Date(r5$Date, "%d/%m/%Y")),
+		prec = r5$PPT,
+		srad = r5$RAD * 10,      # J/cm2 to kJ/m2
+		tmin = r5$Tmin,
+		temp = r5$Tmean,
+		tmax = r5$Tmax,
+		ETP = r5$ETP
+	)
 
 	carobiner::write_files(path, meta, d, long=long, wth=wth, issues=issues, notes=notes)
 }

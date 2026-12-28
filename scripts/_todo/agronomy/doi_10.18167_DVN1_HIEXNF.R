@@ -2,33 +2,24 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# plant_role: functional role in the banana cropping system ("cover crop", "spontaneous", or "banana")
-# crown_width1: maximal crown width (cm)
-# crown_width2: crown width perpendicular to crown_width1 (cm)
-# crown_area: crown projected area (m2)
-# dmy_leaf_blade: leaf blade dry weight per ha (kg/ha)
-# dmy_petiole: petiole dry weight per ha (kg/ha)
-# leaf_area: total leaf blade area per plant (m2)
-# LSA: leaf-to-soil area ratio, LA / crown_area (m2/m2)
-# SLA: specific leaf area with petioles (m2/kg)
-# LDMC: leaf dry matter content (mg/g)
-# rooting_depth: maximal rooting depth (cm)
-# rooting_depth_med: median rooting depth (cm)
-# rooting_width: maximal rooting width (cm)
-# nodule_score: categorical root nodule activity code (0, 2, 3)
-# root_diameter: mean root diameter (mm)
-# SRL: specific root length (m/g)
-# RLD: root length density (cm/cm3)
-# RWD: root weight density (g/cm3)
-# root_impact_density: root impact density by soil depth layer (/dm2), in long table with depth_top and depth_bottom
+# crown_width1, crown_width2: largest width of the crown, and the width perpendicular to it, cm
+# crown_area: ground area covered by the crown, m2
+# dmy_leaf_blades, dmy_petioles: dry matter of leaf blades and of petioles, kg/ha
+# leaf_area: total leaf area of the plant, cm2/plant
+# SLA: specific leaf area, with petioles, cm2/g
+# LDMC: leaf dry matter content, mg/g
+# root_depth, root_depth_median: maximum and median rooting depth, cm
+# root_width: maximum rooting width, cm
+# root_diameter: mean root diameter, mm
+# specific_root_length: m/g
+# root_length_density: cm/cm3
+# root_weight_density: g/cm3
+# nodule_score: 0 = no nodules to 3 = large and pink nodules
+# root_impact_density: number of roots on the wall of the soil profile, per dm2
 
 ## NEW VALUES
-# crop: Arachis pintoi (perennial peanut cover crop)
-# crop: Bidens pilosa (blackjack spontaneous weed)
-# crop: Centrosema pascuorum (centurion cover crop)
-# crop: Mucuna deeringiana (velvet bean relative cover crop)
-# crop: Neonotonia wightii (perennial soybean cover crop)
-# crop: Pueraria phaseoloides (tropical kudzu cover crop)
+# crop: Bidens pilosa (wild species, spontaneous in banana fields)
+# crop: Neonotonia wightii (perennial soybean, cover crop)
 
 
 carob_script <- function(path) {
@@ -40,16 +31,19 @@ This dataset describes 21 species of cover crops (17 sp.), wild plant species (2
 "
 
 issues <- "
-	Nodule activity (Nod) uses codes 0, 2, 3 whose scale is undefined in variables.txt; kept as nodule_score.
+	Yields are of single plants, 625 per ha, without competition; they are not comparable to those of a crop stand.
 "
 
 notes <- "
-	Individual-plant RCBD trial of 21 species (1 plant per 16 m2 plot, 625 plants/ha) at CIRAD Neufchâteau, Guadeloupe (2013; Damour et al. 2020).
-	Code P is Momordica charantia (mapped to bitter gourd); g/plant dry weights converted to kg/ha (* 0.625) with BMa in dmy_total and yield.
-	LNC (%) is leaf N concentration (* 10 -> mg/g); 50 g urea/plant = 14.375 kg N/ha, rainfed, 0 P/K; coordinates from Damour et al. (2020).
-	Planting date derived as harvest_date minus DAS; low creeping heights (7-9 cm) and single-plant biomass < 100 kg/ha are legitimate and kept.
-	Not processed: data_CC_indiv_plant.txt: subsample leaf weights (DWb_we, DWp_we, DWleaf_we) and derived ratios (PBR, LMF*, LDMCps, SLA*, LAR*).
-	Not processed: data_CC_indiv_plant_variables.txt (codebook).
+	Single plants in plots of 16 m2, 4 per species, placed at random in 6 blocks (Damour et al. 2020).
+	Coordinates, soil, fertilizer (50 g urea per plant), weeding and nodule scale are from the paper.
+	Leaf N was measured on a pooled sample per species: the 4 plants have the same value.
+	Crown area in the data is pi * W1 * W2, 4 times that of the ellipse; divided by 4.
+	Species P is Momordica charantia (M in the paper).
+	planting_date is the harvest date minus the days after sowing.
+
+	NOT PROCESSED: weights of the well-exposed leaves (DWb_we, DWp_we, DWleaf_we).
+	NOT PROCESSED: ratios that can be computed: PBR, LMF, LAR, LSA, and the other versions of SLA and LDMC.
 "
 
 	uri <- "doi:10.18167/DVN1/HIEXNF"
@@ -60,116 +54,116 @@ notes <- "
 		data_organization = "CIRAD",
 		publication = "doi:10.1016/j.dib.2020.105890",
 		project = NA,
-		design = "RCBD",
+		design = "single-plant plots at random in 6 blocks; 4 plants per species",
 		data_type = "experiment",
 		treatment_vars = "crop;variety",
-		response_vars = "yield;dmy_total;plant_height;leaf_N;rooting_depth",
+		response_vars = "dmy_total;plant_height;leaf_area;SLA;leaf_N;root_depth;specific_root_length",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 95
 	)
 
 	f <- ff[basename(ff) == "data_CC_indiv_plant.txt"]
-	r <- read.delim(f, na.strings=c("NA", "na", ""), check.names=FALSE)
-	names(r) <- make.unique(trimws(names(r)))
-	r$esp <- trimws(r$esp)
-	r <- r[!is.na(r$esp) & nzchar(r$esp), ]
+	r <- read.delim(f, na.strings=c("na", ""))
+	r <- r[!is.na(r$esp), ]     # empty rows
 
-	# Table 1 of Damour et al. (2020), doi:10.1016/j.dib.2020.105890; code P = Momordica charantia (spontaneous Cucurbitaceae)
-	sp <- data.frame(
-		esp = c("AP", "B925", "Bcav", "BD", "BP", "BR", "CCG", "CP", "CS", "CZ", "DL", "GS", "MD", "N", "NW", "P", "PN", "PP", "RC", "SG", "TP"),
-		crop = c("Arachis pintoi", "banana", "banana", "brachiaria", "Bidens pilosa", "brachiaria", "pigeon pea",
-			"Centrosema pascuorum", "crotalaria", "crotalaria", "lablab", "gliricidia", "Mucuna deeringiana",
-			"cowpea", "Neonotonia wightii", "bitter gourd", "bahia grass", "Pueraria phaseoloides", "castor bean",
-			"stylosanthes", "marigold"),
-		variety = c("Arachis pintoi", "Cirad 925", "Cavendish", "Brachiaria decumbens", "Bidens pilosa",
-			"Brachiaria ruziziensis", "Cajanus cajan Guadeloupe", "Centrosema pascuorum", "Crotalaria spectabilis",
-			"Crotalaria zanzibarica", "Dolichos lablab", "Gliricidia sepium", "Mucuna deeringiana",
-			"Vigna unguiculata David", "Neonotonia wightii", "Momordica charantia", "Paspalum notatum",
-			"Pueraria phaseoloides", "Ricinus communis", "Stylosanthes guianensis", "Tagetes patula"),
-		plant_role = c("cover crop", "banana", "banana", "cover crop", "spontaneous", "cover crop", "cover crop",
-			"cover crop", "cover crop", "cover crop", "cover crop", "cover crop", "cover crop",
-			"cover crop", "cover crop", "spontaneous", "cover crop", "cover crop", "cover crop",
-			"cover crop", "cover crop")
-	)
-	r <- merge(r, sp, by="esp", all.x=TRUE)
+	## species, Table 1 in the paper
+	sp <- read.csv(text="
+esp,treatment,crop,variety
+AP,Arachis pintoi,pinto peanut,
+B925,Musa acuminata CIRAD 925,banana,CIRAD 925
+Bcav,Musa acuminata Cavendish,banana,Cavendish
+BD,Brachiaria decumbens,brachiaria,
+BP,Bidens pilosa,Bidens pilosa,
+BR,Brachiaria ruziziensis,brachiaria,
+CCG,Cajanus cajan Guadeloupe,pigeon pea,Guadeloupe
+CP,Centrosema pascuorum,centrosema,
+CS,Crotalaria spectabilis,crotalaria,
+CZ,Crotalaria zanzibarica,crotalaria,
+DL,Lablab purpureus,lablab,
+GS,Gliricidia sepium,gliricidia,
+MD,Mucuna deeringiana,velvet bean,
+N,Vigna unguiculata David,cowpea,David
+NW,Neonotonia wightii,Neonotonia wightii,
+P,Momordica charantia,bitter gourd,
+PN,Paspalum notatum,bahia grass,
+PP,Pueraria phaseoloides,neustanthus,
+RC,Ricinus communis,castor bean,
+SG,Stylosanthes guianensis,stylosanthes,
+TP,Tagetes patula,marigold,
+", na.strings="")
 
-	# 1 plant per 16 m2 plot: g/plant * (10000 / 16) / 1000 -> kg/ha
-	to_ha <- 10000 / 16 / 1000
-	collected <- as.Date(trimws(r$date), "%d/%m/%Y")
-	das <- as.integer(r$DAS)
-	block <- trimws(r$block)
+	harvest <- as.Date(r$date, "%d/%m/%Y")
+	ha <- 625 / 1000    # g/plant to kg/ha, one plant per 16 m2
 
 	d <- data.frame(
-		record_id = seq_len(nrow(r)),
+		record_id = 1:nrow(r),
 		trial_id = "Neufchateau_2013",
-		plot_id = paste(r$esp, block, sep="_"),
-		rep = as.integer(sub("^B", "", block)),
-		country = "Guadeloupe",
-		location = "Neufchateau",
-		# Coordinates from Damour et al. (2020): 16°05'N, 61°35'W
-		latitude = 16 + 5/60,
-		longitude = -(61 + 35/60),
-		geo_from_source = TRUE,
-		plot_area = 16,
-		plant_density = 10000 / 16,
-		crop = r$crop,
-		variety = r$variety,
-		plant_role = r$plant_role,
-		treatment = r$variety,
-		planting_date = as.character(collected - das),
-		harvest_date = as.character(collected),
-		harvest_days = das,
-		plant_height = as.numeric(r$H),
-		crown_width1 = as.numeric(r$W1),
-		crown_width2 = as.numeric(r$W2),
-		crown_area = as.numeric(r$A),
-		dmy_stems = as.numeric(r$DWs) * to_ha,
-		dmy_leaves = as.numeric(r$DWleaf) * to_ha,
-		dmy_leaf_blade = as.numeric(r$DWb) * to_ha,
-		dmy_petiole = as.numeric(r$DWp) * to_ha,
-		dmy_total = as.numeric(r$BMa) * to_ha,
-		yield = as.numeric(r$BMa) * to_ha,
-		yield_part = "aboveground biomass",
-		yield_moisture = 0,
-		# LNC is leaf N concentration (%) -> * 10 for mg/g
-		leaf_N = as.numeric(r$LNC) * 10,
-		leaf_area = as.numeric(r$LA),
-		LSA = as.numeric(r$LSA),
-		SLA = as.numeric(r$SLA),
-		LDMC = as.numeric(r$LDMC),
-		rooting_depth = as.numeric(r$RDmax),
-		rooting_depth_med = as.numeric(r$RDmed),
-		rooting_width = as.numeric(r$RWmax),
-		nodule_score = as.character(r$Nod),
-		root_diameter = as.numeric(r$Diam),
-		SRL = as.numeric(r$SRL),
-		RLD = as.numeric(r$RLD),
-		RWD = as.numeric(r$RWD),
-		# 50 g urea (46% N) per plant on 16 m2 plot; no P or K applied
-		fertilizer_used = TRUE,
-		fertilizer_type = "urea",
-		N_fertilizer = 50 * 0.46 * (10000 / 16) / 1000,
-		P_fertilizer = 0,
-		K_fertilizer = 0,
-		irrigated = FALSE,
-		on_farm = FALSE,
-		is_survey = FALSE
+		plot_id = paste(r$esp, r$block, sep="_"),
+		rep = as.integer(sub("B", "", r$block)),
+		esp = r$esp,
+		planting_date = as.character(harvest - r$DAS),
+		harvest_date = as.character(harvest),
+		plant_height = r$H,
+		crown_width1 = r$W1,
+		crown_width2 = r$W2,
+		crown_area = r$A / 4,
+		dmy_stems = r$DWs * ha,
+		dmy_leaves = r$DWleaf * ha,
+		dmy_leaf_blades = r$DWb * ha,
+		dmy_petioles = r$DWp * ha,
+		dmy_total = r$BMa * ha,
+		yield = r$BMa * ha,
+		leaf_N = r$LNC * 10,           # % to mg/g
+		leaf_area = r$LA * 10000,      # m2 to cm2
+		SLA = r$SLA * 10,              # m2/kg to cm2/g
+		LDMC = r$LDMC,
+		root_depth = r$RDmax,
+		root_depth_median = r$RDmed,
+		root_width = r$RWmax,
+		root_diameter = r$Diam,
+		specific_root_length = r$SRL,
+		root_length_density = r$RLD,
+		root_weight_density = r$RWD,
+		nodule_score = r$Nod
 	)
+	d <- merge(d, sp, by="esp", all.x=TRUE)
+	d$esp <- NULL
 
-	dlong <- data.frame(
-		record_id = rep(d$record_id, 4),
-		depth_top = rep(c(0, 20, 40, 60), each = nrow(r)),
-		depth_bottom = rep(c(20, 40, 60, 80), each = nrow(r)),
-		root_impact_density = c(
-			as.numeric(r[["RID0-20"]]),
-			as.numeric(r[["RID20-40"]]),
-			as.numeric(r[["RID40-60"]]),
-			as.numeric(r[["RID60-80"]])
-		)
+	d$yield_part <- "aboveground biomass"
+	d$yield_moisture <- 0
+	d$plot_area <- 16
+	d$plant_density <- 625
+	d$fertilizer_used <- TRUE
+	d$fertilizer_type <- "urea"
+	d$fertilizer_amount <- 50 * ha
+	d$N_fertilizer <- 50 * ha * 0.46
+	d$P_fertilizer <- 0
+	d$K_fertilizer <- 0
+	d$weeding_done <- TRUE
+	d$irrigated <- FALSE
+
+	d$country <- "Guadeloupe"
+	d$adm1 <- "Basse-Terre"
+	d$adm2 <- "Capesterre-Belle-Eau"
+	d$location <- "Neufchâteau"
+	# 16°05'N, 61°35'W in the paper
+	d$latitude <- 16.0833
+	d$longitude <- -61.5833
+	d$geo_from_source <- TRUE
+	d$soil_type <- "Andosol"
+	d$on_farm <- FALSE
+	d$is_survey <- FALSE
+
+	long <- data.frame(
+		record_id = 1:nrow(r),
+		depth_top = rep(c(0, 20, 40, 60), each=nrow(r)),
+		depth_bottom = rep(c(20, 40, 60, 80), each=nrow(r)),
+		root_impact_density = c(r$RID0.20, r$RID20.40, r$RID40.60, r$RID60.80)
 	)
-	dlong <- dlong[!is.na(dlong$root_impact_density), ]
+	long <- long[!is.na(long$root_impact_density), ]
+	long <- merge(d[, c("record_id", "trial_id", "plot_id")], long, by="record_id")
 
-	carobiner::write_files(path, meta, d, long = dlong, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

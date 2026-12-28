@@ -2,12 +2,10 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# irrigation_timing: water-restriction initiation timing (WRIT6w = 6 weeks after planting, WRIT8w = 8 weeks after planting)
-# irrigation_regime: irrigation treatment (FI = full irrigation, DI50 = 50% deficit, PRD50 = 50% partial root-zone drying, PRD25 = 25% PRD)
-# dat: days after initiation of water-restriction treatment
-# rwc: leaf relative water content (%)
-# osmotic_potential: leaflet osmotic potential (MPa)
-
+# irrigation_regime: "full irrigation", "deficit irrigation 50%", "partial root-zone drying 50%" or "partial root-zone drying 25%" (% of the water of full irrigation)
+# water_restriction_start: when the restriction of irrigation started (weeks after planting)
+# leaf_RWC: relative water content of the leaf (%)
+# leaf_osmotic_potential: osmotic potential of the leaf (MPa)
 
 carob_script <- function(path) {
 
@@ -17,13 +15,22 @@ Replication data for: Effect of partial root-zone drying irrigation timing on po
 Partial root-zone drying (PRD) is an irrigation technique which has shown increased water use efficiency (WUE) without yield reductions in potato and other crops. However, questions remain as to the effect of the water restriction initiation timing and the level of alternate water restriction on the response of the potato crop. In this study, we tested: two PRD treatments with 25% (PRD25) and 50% (PRD50) of total water used in full irrigation (FI, as control), and a deficit irrigation treatment with 50% of water restriction (DI50). Two water restriction initiation timings were tested at: 6 weeks (WRIT6w) and 8 weeks (WRIT8w) after planting. Osmotic potential, osmotic adjustment, relative water content and chlorophyll concentration were assessed in four dates during the growing period. PRD50 initiated at WRIT6w showed the highest WUE without a tuber yield reduction respect to the control. While plants under PRDs and DI50 showed lower   than FI, PRDs treatments promoted higher osmotic adjustment particularly in WRIT6w. Our study suggests that early PRDs with mild water restriction allow drought hardiness (improving water stress response) and water saving avoiding a dramatic yield tuber reduction.
 "
 
+issues <- "
+	Four relative water contents are the same for WRIT8w B5 FI and DI50 as for WRIT6w B4 PRD50 and PRD25; one of the two is wrong.
+	The relative water contents of WRIT8w B7 PRD25 and B8 PRD25 are the same on three of the four dates.
+	Blocks B5 to B8 (relative water content and SPAD of WRIT8w) are taken as B1 to B4 of the other sheets; this is not documented.
+	The variety is not in the dataset.
+"
+
 notes <- "
-	Associated publication (found by search): Yactayo et al. (2013), Agric. Water Manage. 123:65-72 (doi:10.1016/j.agwat.2013.03.009).
-	Assigned CIP La Molina coordinates (-12.0763, -76.9484; geo_from_source = FALSE, geo_uncertainty = 2000 m); planting/harvest month from Dataverse window.
-	TY converted t/ha -> kg/ha, WUE mapped to WP_irrigation, CWD m3/ha / 10 -> irrigation_amount (mm); WRIT6w/8w use abstract/paper definitions (Read me swaps them).
-	Repeated RWC, SPAD, and osmotic potential stored in long with DAP = 42/56 + DAT; daily weather GRad converted MJ/m2 -> kJ/m2.
-	Missing: N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture; exact planting/harvest day.
-	Not processed: Dictionary_OA_Yactayo.xlsx and Read me sheet (codebook).
+	Potato with full, deficit and partial root-zone drying irrigation, starting 6 or 8 weeks after planting; CIP, Lima, 2009.
+	The Read me sheet exchanges the meaning of WRIT6w and WRIT8w; the abstract is used.
+	The irrigation amount (sheet CWD) is the same for all blocks of a treatment.
+	Days after treatment are converted to days after planting with a start at 42 or 56 days.
+	The yield is taken to be fresh weight, as usual for potato (4 to 30 t/ha).
+	The months of planting and harvest are from the metadata of the dataset.
+	The full text of the paper was not available.
+	MISSING: fertilizer, variety, spacing, plot size, days of planting and harvest.
 "
 
 	uri <- "doi:10.21223/P3/MIVGMU"
@@ -36,131 +43,105 @@ notes <- "
 		project = NA,
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "irrigation_timing;irrigation_regime",
-		response_vars = "yield;WP_irrigation;SPAD",
+		treatment_vars = "irrigation_regime;water_restriction_start",
+		response_vars = "yield;WP_irrigation;SPAD;leaf_RWC;leaf_osmotic_potential",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 95
+		carob_LLM = "Gemini 4 Neon;Claude Opus 5.6",
+		carob_completion = 85
 	)
 
 	f <- ff[basename(ff) == "Datos Yactayo et al_2013 (PRD).xlsx"]
 
-	# Physiology sheets repeat the header for the second timing, with different DAT columns.
-	sheet_blocks <- function(sheet) {
-		r1 <- as.data.frame(carobiner::read.excel(f, sheet=sheet, col_names=FALSE))
-		lab <- trimws(as.character(r1[[1]]))
-		heads <- which(lab == "T")
-		if (length(heads) == 0) stop("no header in ", sheet)
-		parts <- list()
-		for (k in seq_along(heads)) {
-			i <- heads[k]
-			end <- if (k < length(heads)) heads[k + 1] - 1 else nrow(r1)
-			hdr <- trimws(as.character(unlist(r1[i, ])))
-			empty <- is.na(hdr) | !nzchar(hdr)
-			hdr[empty] <- paste0("c", which(empty))
-			if (i == end) next
-			y <- r1[(i + 1):end, , drop=FALSE]
-			names(y) <- hdr
-			keep <- !is.na(y$T) & nzchar(trimws(as.character(y$T)))
-			y <- y[keep, ]
-			if (nrow(y) > 0) parts[[length(parts) + 1]] <- y
-		}
-		parts
-	}
+	r1 <- carobiner::read.excel(f, sheet="TY")
+	r2 <- carobiner::read.excel(f, sheet="CWD")
+	r3 <- carobiner::read.excel(f, sheet="WUE", skip=5)
+	r4 <- carobiner::read.excel(f, sheet="Weather data")
 
-	read_block <- function(sheet) {
-		parts <- sheet_blocks(sheet)
-		if (length(parts) == 1) return(parts[[1]])
-		do.call(rbind, parts)
-	}
+	names(r1)[4] <- "yield"
+	names(r2)[4] <- "water"
+	names(r3)[4] <- "wue"
+	x <- merge(r1, r2, by=c("T", "B", "TRT"))
+	x <- merge(x, r3, by=c("T", "B", "TRT"))
 
-	ty <- read_block("TY")
-	wue <- read_block("WUE")
-	cwd <- read_block("CWD")
+	regime <- c(FI="full irrigation", DI50="deficit irrigation 50%",
+		PRD50="partial root-zone drying 50%", PRD25="partial root-zone drying 25%")
 
 	d <- data.frame(
-		record_id = seq_len(nrow(ty)),
-		crop = "potato",
-		irrigation_timing = trimws(as.character(ty$T)),
-		irrigation_regime = trimws(as.character(ty$TRT)),
-		block_id = trimws(as.character(ty$B)),
-		rep = as.integer(sub("^B", "", trimws(as.character(ty$B)))),
-		yield = as.numeric(ty[["TY (t ha-1)"]]) * 1000,
+		record_id = 1:nrow(x),
+		plot_id = paste(x$T, x$TRT, x$B, sep="_"),
+		rep = as.integer(gsub("B", "", x$B)),
+		treatment = paste(x$T, x$TRT, sep="_"),
+		irrigation_regime = regime[x$TRT],
+		water_restriction_start = c(WRIT6w=6, WRIT8w=8)[x$T],
+		yield = x$yield * 1000,
+		# m3/ha to mm
+		irrigation_amount = x$water / 10,
+		WP_irrigation = x$wue,
 		yield_part = "tubers",
 		yield_isfresh = TRUE,
+		trial_id = "CIP_2009",
+		crop = "potato",
 		country = "Peru",
 		adm1 = "Lima",
 		location = "La Molina",
-		# CIP La Molina station coordinates
+		site = "CIP experimental station",
 		latitude = -12.076289,
 		longitude = -76.948417,
 		geo_from_source = FALSE,
 		geo_uncertainty = 2000,
-		trial_id = "LaMolina_2009",
+		geo_source = "LLM memory",
 		planting_date = "2009-06",
 		harvest_date = "2009-11",
+		irrigated = TRUE,
 		on_farm = FALSE,
-		is_survey = FALSE,
-		irrigated = TRUE
+		is_survey = FALSE
 	)
-	d$treatment <- paste(d$irrigation_timing, d$irrigation_regime, sep="_")
-	d$plot_id <- paste(d$treatment, d$block_id, sep="_")
 
-	wue_key <- paste(trimws(as.character(wue$T)), trimws(as.character(wue$B)), trimws(as.character(wue$TRT)))
-	cwd_key <- paste(trimws(as.character(cwd$T)), trimws(as.character(cwd$B)), trimws(as.character(cwd$TRT)))
-	key <- paste(d$irrigation_timing, d$block_id, d$irrigation_regime)
-	d$WP_irrigation <- as.numeric(wue[["WUE (Kg m-3)"]][match(key, wue_key)])
-	# CWD (m3/ha) / 10 = mm cumulative irrigation applied
-	d$irrigation_amount <- as.numeric(cwd[["CWD (m3 ha\u22121)"]][match(key, cwd_key)]) / 10
-
-	phys_long <- function(sheet, value_name) {
-		out <- list()
-		for (r1 in sheet_blocks(sheet)) {
-			id <- c("T", "B", "TRT")
-			dats <- setdiff(names(r1), id)
-			dats <- dats[grepl("DAT$", dats, ignore.case=TRUE)]
-			for (j in dats) {
-				timing <- trimws(as.character(r1$T))
-				dat_val <- as.integer(sub("DAT$", "", j, ignore.case=TRUE))
-				piece <- data.frame(
-					plot_id = paste(timing, trimws(as.character(r1$TRT)), trimws(as.character(r1$B)), sep="_"),
-					DAP = ifelse(timing == "WRIT6w", 42L, 56L) + dat_val,
-					dat = dat_val
-				)
-				piece[[value_name]] <- as.numeric(r1[[j]])
-				out[[length(out) + 1]] <- piece
-			}
+	# These sheets have a table for WRIT6w and one for WRIT8w, each with its own dates
+	v <- NULL
+	for (sheet in c("RWC", "Chl SPAD", "OP")) {
+		r <- carobiner::read.excel(f, sheet=sheet, col_names=FALSE)
+		names(r) <- c("T", "B", "TRT", "m1", "m2", "m3", "m4")
+		days <- r[which(r$T == "T"), ]
+		days$T <- c("WRIT6w", "WRIT8w")
+		r <- r[which(r$T %in% c("WRIT6w", "WRIT8w")), ]
+		block <- as.integer(gsub("B", "", r$B))
+		block <- ifelse(block > 4, block - 4, block)
+		for (m in c("m1", "m2", "m3", "m4")) {
+			dat <- merge(data.frame(T=r$T, TRT=r$TRT, block=block, value=as.numeric(r[[m]])),
+				data.frame(T=days$T, dat=as.integer(gsub("DAT", "", days[[m]]))), by="T")
+			dat$variable <- sheet
+			v <- rbind(v, dat)
 		}
-		do.call(rbind, out)
 	}
+	v$plot_id <- paste0(v$T, "_", v$TRT, "_B", v$block)
+	v$DAP <- ifelse(v$T == "WRIT6w", 42L, 56L) + v$dat
+	v <- merge(v, d[, c("plot_id", "record_id")], by="plot_id")
 
-	rwc <- phys_long("RWC", "rwc")
-	sp <- phys_long("Chl SPAD", "SPAD")
-	op <- phys_long("OP", "osmotic_potential")
-	dlong <- merge(rwc, sp, by=c("plot_id", "DAP", "dat"), all=TRUE)
-	dlong <- merge(dlong, op, by=c("plot_id", "DAP", "dat"), all=TRUE)
-	dlong <- dlong[dlong$plot_id %in% d$plot_id, ]
-	dlong$record_id <- d$record_id[match(dlong$plot_id, d$plot_id)]
-	dlong$plot_id <- NULL
-	dlong <- dlong[order(dlong$record_id, dlong$DAP), ]
-	rownames(dlong) <- NULL
+	rwc <- v[v$variable == "RWC", ]
+	spad <- v[v$variable == "Chl SPAD", ]
+	op <- v[v$variable == "OP", ]
+	rwc <- data.frame(record_id=rwc$record_id, DAP=rwc$DAP, leaf_RWC=rwc$value)
+	spad <- data.frame(record_id=spad$record_id, DAP=spad$DAP, SPAD=spad$value)
+	op <- data.frame(record_id=op$record_id, DAP=op$DAP, leaf_osmotic_potential=op$value)
+	long <- merge(rwc, spad, by=c("record_id", "DAP"), all=TRUE)
+	long <- merge(long, op, by=c("record_id", "DAP"), all=TRUE)
 
-	r2 <- carobiner::read.excel(f, sheet="Weather data")
+	names(r4) <- c("date", "tmax", "tmin", "srad", "prec", "rhum")
 	wth <- data.frame(
-		date = as.character(as.Date(r2$Date)),
-		tmax = as.numeric(r2[["T max(\u00b0C)"]]),
-		tmin = as.numeric(r2[["T min (\u00b0C)"]]),
-		srad = as.numeric(r2[["GRad (MJ*m2)"]]) * 1000,
-		prec = as.numeric(r2[["PP (mm)"]]),
-		rhum = as.numeric(r2[["RH (%)"]]),
 		country = "Peru",
 		location = "La Molina",
 		latitude = -12.076289,
 		longitude = -76.948417,
-		geo_from_source = FALSE,
-		geo_uncertainty = 2000
+		date = as.character(as.Date(r4$date)),
+		tmax = r4$tmax,
+		tmin = r4$tmin,
+		# MJ/m2 to kJ/m2
+		srad = r4$srad * 1000,
+		prec = r4$prec,
+		rhum = r4$rhum
 	)
 
-	carobiner::write_files(path, meta, d, long=dlong, wth=wth, notes=notes)
+	carobiner::write_files(path, meta, d, long=long, wth=wth, issues=issues, notes=notes)
 }

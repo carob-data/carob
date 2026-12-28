@@ -2,30 +2,21 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# plant_id: individual banana mat/plant identifier within the experiment (e.g. OL1-1), character
-# cycle: banana crop cycle (1 = plant crop, 2 = first ratoon, 3 = second ratoon), integer
-# inflorescence_emergence_date: date banana inflorescence first became visible from pseudostem, date (YYYY-MM-DD)
-# bunch_emergence_date: date banana bunch fully emerged from pseudostem, date (YYYY-MM-DD)
-# hands_per_bunch: number of hands per banana bunch at flowering, count (integer)
-# fingers_per_bunch: number of fingers (fruits) per banana bunch at flowering, count (integer)
-# functional_leaves: number of functional leaves at flowering, count (integer)
-# bunch_fwy: fresh harvested banana bunch weight per hectare (directly measured Bunch_FM_g normalized by 1250 plants/ha), kg/ha
-# bunch_dmy: dry harvested banana bunch weight per hectare (Bunch_DM_g normalized by 1250 plants/ha), kg/ha
-# banana_id: individual banana mat/plant identifier on long growth records, character
-# banana_cycle: banana crop cycle (1, 2, or 3) on long growth records, integer
-# pseudostem_circ10: pseudostem circumference measured 10 cm above soil surface (repeated in C10 and at flowering), cm
-# pseudostem_circ100: pseudostem circumference measured 100 cm above soil surface (at flowering), cm
-# leaf_C: carbon concentration in banana leaves (Cycle 3), mg/g
-# cover_part: cover-crop or undergrowth compartment sampled (Arachis repens, Green/Senescent Brachiaria m., Senescent Arachis repens, Weeds, Roots), character
-# cover_biomass: dry biomass of cover_part, kg/ha
-# cover_dm: dry matter content of cover_part, %
-# cover_N: nitrogen concentration of cover_part, mg/g
-# cover_C: carbon concentration of cover_part, mg/g
-# soil_position: soil sampling position relative to banana rows ("banana row" or "inter-row"), character
+# plant_id: identifier of the banana plant (mat)
+# ratoon_number: crop cycle (0 = planted crop, 1 = first ratoon, ...)
+# hands_per_bunch, fingers_per_bunch: number of hands and of fingers (fruits) of the bunch at flowering
+# green_leaf_number: number of functional leaves at flowering
+# inflorescence_date: inflorescence first visible
+# bunch_emergence_date: bunch fully emerged
+# stem_girth_10, stem_girth_100: girth of the pseudostem at 10 and 100 cm above the soil, cm
+# cover_crop_part: sampled part of the cover crop ("green", "senescent", "roots")
+# cover_crop_dmy: dry matter of that part of the cover crop, kg/ha
+# cover_crop_N, cover_crop_C: nitrogen and carbon concentration of that part, mg/g
+# weed_N, weed_C: nitrogen and carbon concentration of the weeds, mg/g
+# soil_position: where the soil was sampled ("banana row", "inter-row")
 
 ## NEW VALUES
-# cover_crop: Arachis repens (perennial peanut cover crop)
-# OM_type: AB'Flor (commercial 7-5-7 organic fertilizer pellets)
+# cover_crop: Arachis repens (perennial legume; terminag has pinto peanut for A. pintoi)
 
 
 carob_script <- function(path) {
@@ -41,20 +32,27 @@ A tropical cyclone occurring in September 2022 affected the experiment, resultin
 "
 
 issues <- "
-	Associated paper (doi:10.1016/j.eja.2025.127670) is paywalled; irrigated is omitted pending verification (likely rainfed).
-	Raw data anomalies kept verbatim: Cycle 1 OL2-8 Inflorescence_Emergence_date 2021-01-06 before planting; ML2 Weeds negative DM (-867.69%) and biomass (-593.5 kg/ha); BS weeding date 2021-01-01.
+	Irrigation is not reported.
+	Five plants were harvested without a bunch weight (1 in the first cycle and 4 in the second).
 "
 
 notes <- "
-	Three-cycle CIRAD 925 banana RCBD (4 blocks, 5 cover-crop x fertilization treatments) on Andosol at CIRAD Neufchâteau, Guadeloupe (2021-2022).
-	Assigned CIRAD Neufchâteau station coordinates (16.0808, -61.6029; geo_from_source = FALSE, geo_uncertainty = 500 m).
-	2.management.xlsx plant population 1250 plant/m2 is a typo for 1250 plants/ha (confirmed by fertilizer math); Bunch_FM_g measured directly and Fruit/DM derived from subsample.
-	Annual NPK 14-4-26 (1500 kg/ha/yr, 323.6 kg K/ha/yr) and AB'Flor 7-5-7 (4500 kg/ha/yr) converted to elemental N/P/K and repeated per overlapping ratoon cycle.
-	NA yields (3 in C1, 99 in C2, all 200 in C3 due to Hurricane Fiona), perennial datespan > 366 d, and zero soil_NH4 are legitimate and kept.
-	Long table holds repeated C10 growth/LAI/leaf N-C, flowering circumference, cover-crop biomass/C/N, and 0-30/30-60 cm soil N; weather srad MJ/m2 -> kJ/m2.
-	Missing: irrigated (not explicitly stated in raw files).
-	Not processed: 2.management.xlsx: non-fertilizer/non-weeding operations; banana C10: modeled BAN_DM_g and WAP; HARVEST: secondary reproductive organ partitions; DM_ratio calibration table.
-	Not processed: 6.cover_crop.xlsx: Biomass_g_m2 and WAP; 7.Soil_N.xlsx: redundant NO3_kg_ha, NH4_kg_ha, and WAP.
+	Each record is a banana plant in a crop cycle; there are 10 plants per plot.
+	yield is the weight of the bunch, the only part that was weighed on all plants, times 1250 plants/ha.
+	Many plants of the second cycle and all of the third were not harvested because of a cyclone in September 2022.
+	Fertilizer and organic fertilizer rates are per year (12 applications), not per crop cycle.
+	Fertilizer and weeding dates run to the last harvest or observation of the cycle; some weedings were before planting.
+	Long table: growth is per plant (plant_id, ratoon_number); cover crop, weeds and soil are per plot.
+	Plant population \"1250 plant/m2\" is per ha (100 g of 14% N, 12 times a year, is 210 kg N/ha).
+	The organic fertilizer is AB'Flor 7-5-7 (N-P2O5-K2O); the mineral fertilizer is NPK 14-4-26.
+	Manual weeding of 2021-01-01 is listed between October and November 2021; read as 2021-11-01.
+	Plant OL2-8: inflorescence date 2021-01-06 is before planting; read as 2022-01-06 (bunch emerged 2022-01-11).
+	Plot ML2, 2022-08-02: negative weed biomass removed.
+	LAI is estimated from the stem girth by the authors. A stem girth of 0 is removed.
+
+	NOT PROCESSED: management: mowing, sucker removal and tarp installation dates.
+	NOT PROCESSED: C10: BAN_DM_g (estimated from stem girth).
+	NOT PROCESSED: HARVEST: fruits, stalks and male flower (estimated from the bunch weight); DM_ratio.
 "
 
 	uri <- "doi:10.18167/DVN1/XWSCXO"
@@ -65,285 +63,220 @@ notes <- "
 		data_organization = "CIRAD",
 		publication = "doi:10.1016/j.eja.2025.127670",
 		project = NA,
-		design = "randomized complete block",
+		design = "randomized complete block; 4 blocks",
 		data_type = "experiment",
-		treatment_vars = "cover_crop;OM_used;N_fertilizer;P_fertilizer;K_fertilizer;N_organic;P_organic;K_organic",
-		response_vars = "yield;plant_height;pseudostem_circ10;leaf_N;cover_biomass;soil_NO3;soil_NH4;soil_N_min_total",
+		treatment_vars = "cover_crop;OM_used;fertilizer_used;N_fertilizer;N_organic",
+		response_vars = "yield;leaf_N;cover_crop_dmy;soil_NO3;soil_NH4;soil_N_min_total",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 88
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 95
 	)
 
-	as_day <- function(x) {
-		if (inherits(x, "POSIXt") || inherits(x, "Date")) return(as.character(as.Date(x)))
-		x <- trimws(as.character(x))
-		x[x %in% c("", "NA")] <- NA_character_
-		out <- rep(NA_character_, length(x))
-		dash <- !is.na(x) & grepl("-", x, fixed=TRUE)
-		slash <- !is.na(x) & grepl("/", x, fixed=TRUE)
-		if (any(dash)) out[dash] <- as.character(as.Date(x[dash]))
-		if (any(slash)) out[slash] <- as.character(as.Date(x[slash], "%d/%m/%Y"))
-		serial <- !is.na(x) & !dash & !slash
-		if (any(serial)) out[serial] <- as.character(as.Date(floor(as.numeric(x[serial])), origin="1899-12-30"))
-		out
-	}
+	f1 <- ff[basename(ff) == "1.Climate.xlsx"]
+	f2 <- ff[basename(ff) == "2.management.xlsx"]
+	f3 <- ff[basename(ff) == "3.banana_cycle_1.xlsx"]
+	f4 <- ff[basename(ff) == "4.banana_cycle_2.xlsx"]
+	f5 <- ff[basename(ff) == "5.banana_cycle_3.xlsx"]
+	f6 <- ff[basename(ff) == "6.cover_crop.xlsx"]
+	f7 <- ff[basename(ff) == "7.Soil_N.xlsx"]
 
-	norm_plot <- function(x) gsub("\\s+", "", trimws(as.character(x)))
-	plant_density <- 1250 # plants/ha (2.management.xlsx "1250 plant/m2" is a unit typo for plants/ha)
-	plant_day0 <- as.Date("2021-05-21")
+	na <- c("", " ", "NA")
+	r1 <- carobiner::read.excel(f1, sheet="NCT_2021_2022", na=na)
+	r2 <- carobiner::read.excel(f2, sheet="farming_practices", na=na, skip=2, col_names=c("date", "OL", "OG", "ML", "MG", "BS"))
+	r3f <- carobiner::read.excel(f3, sheet="FLOWERING", na=na, guess_max=2000)
+	r3h <- carobiner::read.excel(f3, sheet="HARVEST", na=na, guess_max=2000)
+	r3g <- carobiner::read.excel(f3, sheet="C10", na=na, guess_max=3000)
+	r4f <- carobiner::read.excel(f4, sheet="FLOWERING", na=na, guess_max=2000)
+	r4h <- carobiner::read.excel(f4, sheet="HARVEST", na=na, guess_max=2000)
+	r4g <- carobiner::read.excel(f4, sheet="C10", na=na, guess_max=3000)
+	r5f <- carobiner::read.excel(f5, sheet="FLOWERING", na=na, guess_max=2000)
+	r5g <- carobiner::read.excel(f5, sheet="C10", na=na, guess_max=3000)
+	r6 <- carobiner::read.excel(f6, sheet="cover_crop", na=na)
+	r7 <- carobiner::read.excel(f7, sheet="Soil_N", na=na, guess_max=2000)
 
-	## Management practices (2.management.xlsx: farming_practices)
-	fm <- ff[basename(ff) == "2.management.xlsx"]
-	rm_ops <- carobiner::read.excel(fm, sheet="farming_practices", na=c("", "NA"), col_types="text")
-	op_trts <- trimws(as.character(unlist(rm_ops[1, -1])))
-	op_dates <- as_day(rm_ops$Date[-1])
-	op_body <- rm_ops[-1, -1, drop=FALSE]
-	names(op_body) <- op_trts
-
-	fert_dates <- vapply(op_trts, function(tr) {
-		i <- grepl("fertilization", op_body[[tr]], ignore.case=TRUE)
-		paste(op_dates[i], collapse="; ")
-	}, character(1))
-	weed_dates <- vapply(op_trts, function(tr) {
-		i <- grepl("manual weeding", op_body[[tr]], ignore.case=TRUE)
-		if (!any(i)) return(NA_character_)
-		paste(op_dates[i], collapse="; ")
-	}, character(1))
-	weed_times <- vapply(op_trts, function(tr) {
-		sum(grepl("manual weeding", op_body[[tr]], ignore.case=TRUE))
-	}, integer(1))
-	herb_dates <- vapply(op_trts, function(tr) {
-		i <- grepl("glyphosate", op_body[[tr]], ignore.case=TRUE)
-		if (!any(i)) return(NA_character_)
-		paste(op_dates[i], collapse="; ")
-	}, character(1))
-	herb_times <- vapply(op_trts, function(tr) {
-		sum(grepl("glyphosate", op_body[[tr]], ignore.case=TRUE))
-	}, integer(1))
-
-	## Banana cycles 1-3: FLOWERING, HARVEST, and C10 growth/leaf N-C
-	plants <- NULL
-	growth <- NULL
-	for (cy in 1:3) {
-		f <- ff[basename(ff) == paste0(cy + 2, ".banana_cycle_", cy, ".xlsx")]
-		r_fl <- carobiner::read.excel(f, sheet="FLOWERING", na=c("", "NA"), col_types="text")
-		r_c10 <- carobiner::read.excel(f, sheet="C10", na=c("", "NA"), col_types="text")
-		names(r_fl) <- trimws(names(r_fl))
-		names(r_c10) <- trimws(names(r_c10))
-
-		fl <- data.frame(
-			plant_id = trimws(as.character(r_fl$Banana_ID)),
-			plot_id = norm_plot(r_fl$Plot),
-			treatment = trimws(as.character(r_fl$Treatment)),
-			rep = as.integer(r_fl$Block),
-			planting_date = as_day(r_fl$Planting_date),
-			inflorescence_emergence_date = as_day(r_fl$Inflorescence_Emergence_date),
-			bunch_emergence_date = as_day(r_fl$Bunch_Emergence_date),
-			flowering_date = as_day(r_fl$Flowering_date),
-			hands_per_bunch = as.integer(r_fl$NDM),
-			fingers_per_bunch = as.integer(r_fl$NDD),
-			pseudostem_circ100_flowering = as.numeric(r_fl$C100),
-			pseudostem_circ10_flowering = as.numeric(r_fl$C10),
-			# Cycle 3 flowering sheet has no ht column; Cycle 2 ht is all NA
-			plant_height = if ("ht" %in% names(r_fl)) as.numeric(r_fl$ht) else rep(NA_real_, nrow(r_fl)),
-			functional_leaves = as.integer(r_fl$NF)
-		)
-
-		if (cy < 3) {
-			r_hv <- carobiner::read.excel(f, sheet="HARVEST", na=c("", "NA"), col_types="text")
-			names(r_hv) <- trimws(names(r_hv))
-			fruit_fm <- as.numeric(r_hv$Fruit_FM_g)
-			fruit_dm <- as.numeric(r_hv$Fruit_DM_g)
-			bunch_fm <- as.numeric(r_hv$Bunch_FM_g)
-			bunch_dm <- as.numeric(r_hv$Bunch_DM_g)
-			hv <- data.frame(
-				plant_id = trimws(as.character(r_hv$Banana_ID)),
-				harvest_date = as_day(r_hv$Harvest_date),
-				# g/plant -> kg/ha using plant_density = 1250 plants/ha
-				yield = fruit_fm * plant_density / 1000,
-				yield_dry = fruit_dm * plant_density / 1000,
-				yield_moisture = 100 * (1 - fruit_dm / fruit_fm),
-				bunch_fwy = bunch_fm * plant_density / 1000,
-				bunch_dmy = bunch_dm * plant_density / 1000
-			)
-			m <- merge(fl, hv, by="plant_id", all=TRUE)
-		} else {
-			# Cycle 3 has no HARVEST sheet (experiment disrupted by Hurricane Fiona in Sep 2022)
-			m <- fl
-			m$harvest_date <- NA_character_
-			m$yield <- NA_real_
-			m$yield_dry <- NA_real_
-			m$yield_moisture <- NA_real_
-			m$bunch_fwy <- NA_real_
-			m$bunch_dmy <- NA_real_
-		}
-		m$cycle <- as.integer(cy)
-		plants <- rbind(plants, m)
-
-		c10_date <- as_day(r_c10$Date)
-		g <- data.frame(
-			trial_id = "Neufchateau",
-			plot_id = norm_plot(r_c10$Plot),
-			date = c10_date,
-			DAP = as.integer(as.Date(c10_date) - plant_day0),
-			banana_id = trimws(as.character(r_c10$Banana_ID)),
-			banana_cycle = as.integer(cy),
-			pseudostem_circ10 = as.numeric(r_c10$Circ10),
-			# LAI estimated from Circ10 in raw sheet (READ_ME)
-			LAI = as.numeric(r_c10$LAI),
-			# % -> mg/g
-			leaf_N = as.numeric(r_c10$Leaf_N_content) * 10,
-			leaf_C = if ("Leaf_C_content" %in% names(r_c10)) as.numeric(r_c10$Leaf_C_content) * 10 else rep(NA_real_, nrow(r_c10))
-		)
-		growth <- rbind(growth, g)
-	}
-
-	org <- plants$treatment %in% c("OL", "OG")
-	mineral <- plants$treatment %in% c("BS", "ML", "MG")
-	# Annual rates from 2.management.xlsx (TREATMENT): mineral 14-4-26 at 210 kg N/ha/yr (1500 kg/ha/yr);
-	# organic AB'Flor 7-5-7 at 315 kg N/ha/yr (4500 kg/ha/yr). P and K converted from P2O5 and K2O.
-	d <- data.frame(
-		trial_id = "Neufchateau",
-		plot_id = plants$plot_id,
-		plant_id = plants$plant_id,
-		cycle = plants$cycle,
-		rep = plants$rep,
-		country = "Guadeloupe",
-		adm1 = "Basse-Terre",
-		adm2 = "Capesterre-Belle-Eau",
-		location = "Neufchâteau",
-		# CIRAD Neufchâteau research station, Capesterre-Belle-Eau (estimated; not in raw files)
-		longitude = -61.6029,
-		latitude = 16.0808,
-		geo_from_source = FALSE,
-		geo_uncertainty = 500,
-		geo_source = "CIRAD Neufchâteau research station",
-		soil_type = "Andosol",
-		crop = "banana",
-		variety = "CIRAD 925",
-		plant_density = plant_density,
-		treatment = plants$treatment,
-		cover_crop_used = plants$treatment != "BS",
-		cover_crop = ifelse(plants$treatment == "BS", "none",
-			ifelse(plants$treatment %in% c("OL", "ML"), "Arachis repens",
-			ifelse(plants$treatment %in% c("OG", "MG"), "brachiaria", NA_character_))),
-		fertilizer_used = mineral,
-		fertilizer_type = ifelse(mineral, "NPK", "none"),
-		fertilizer_amount = ifelse(mineral, 1500, 0),
-		fertilizer_date = ifelse(mineral, unname(fert_dates[plants$treatment]), NA_character_),
-		N_fertilizer = ifelse(mineral, 210, 0),
-		P_fertilizer = ifelse(mineral, 210 * (4 / 14) / 2.29, 0),
-		K_fertilizer = ifelse(mineral, 210 * (26 / 14) / 1.2051, 0),
-		OM_used = org,
-		OM_type = ifelse(org, "AB'Flor", "none"),
-		OM_amount = ifelse(org, 4500, 0),
-		N_organic = ifelse(org, 315, 0),
-		P_organic = ifelse(org, 315 * (5 / 7) / 2.29, 0),
-		K_organic = ifelse(org, 315 * (7 / 7) / 1.2051, 0),
-		herbicide_used = unname(herb_times[plants$treatment]) > 0L,
-		herbicide_product = ifelse(unname(herb_times[plants$treatment]) > 0L, "glyphosate", "none"),
-		herbicide_times = unname(herb_times[plants$treatment]),
-		herbicide_dates = unname(herb_dates[plants$treatment]),
-		weeding_done = unname(weed_times[plants$treatment]) > 0L,
-		weeding_method = ifelse(unname(weed_times[plants$treatment]) > 0L, "manual", NA_character_),
-		weeding_times = unname(weed_times[plants$treatment]),
-		weeding_dates = unname(weed_dates[plants$treatment]),
-		planting_date = plants$planting_date,
-		inflorescence_emergence_date = plants$inflorescence_emergence_date,
-		bunch_emergence_date = plants$bunch_emergence_date,
-		flowering_date = plants$flowering_date,
-		harvest_date = plants$harvest_date,
-		plant_height = plants$plant_height,
-		hands_per_bunch = plants$hands_per_bunch,
-		fingers_per_bunch = plants$fingers_per_bunch,
-		functional_leaves = plants$functional_leaves,
-		yield_part = "fruit",
-		yield_isfresh = TRUE,
-		yield = plants$yield,
-		yield_dry = plants$yield_dry,
-		yield_moisture = plants$yield_moisture,
-		bunch_fwy = plants$bunch_fwy,
-		bunch_dmy = plants$bunch_dmy,
-		on_farm = FALSE,
-		is_survey = FALSE
+	## d1: plants, flowering
+	r3f$ratoon_number <- 0L
+	r4f$ratoon_number <- 1L
+	r5f$ratoon_number <- 2L
+	r4f$ht <- as.numeric(r4f$ht)   # no data
+	rf <- carobiner::bindr(r3f, r4f, r5f)
+	d1 <- data.frame(
+		treatment = rf$Treatment,
+		rep = as.integer(rf$Block),
+		plot_id = gsub(" ", "", rf$Plot),
+		plant_id = rf$Banana_ID,
+		ratoon_number = rf$ratoon_number,
+		planting_date = as.character(as.Date(rf$Planting_date)),
+		inflorescence_date = as.character(as.Date(rf$Inflorescence_Emergence_date)),
+		bunch_emergence_date = as.character(as.Date(rf$Bunch_Emergence_date)),
+		flowering_date = as.character(as.Date(rf$Flowering_date)),
+		plant_height = rf$ht,
+		hands_per_bunch = rf$NDM,
+		fingers_per_bunch = rf$NDD,
+		green_leaf_number = rf$NF
 	)
+	d1$inflorescence_date[d1$plant_id == "OL2-8" & d1$ratoon_number == 0] <- "2022-01-06"   # 2021-01-06
 
-	## Cover crop biomass and C/N (6.cover_crop.xlsx)
-	r3 <- carobiner::read.excel(ff[basename(ff) == "6.cover_crop.xlsx"], sheet="cover_crop", na=c("", "NA"), col_types="text")
-	names(r3) <- trimws(names(r3))
-	cc_date <- as_day(r3$Date)
-	cover <- data.frame(
-		trial_id = "Neufchateau",
-		plot_id = norm_plot(r3$Plot),
-		date = cc_date,
-		DAP = as.integer(as.Date(cc_date) - plant_day0),
-		cover_part = trimws(as.character(r3$Species_type)),
-		cover_biomass = as.numeric(r3$Biomass_kg_ha),
-		cover_dm = as.numeric(r3$DM_content),
-		# % -> mg/g
-		cover_N = as.numeric(r3$N_content) * 10,
-		cover_C = as.numeric(r3$C_content) * 10
+	## d2: harvest, g per plant
+	r3h$ratoon_number <- 0L
+	r4h$ratoon_number <- 1L
+	rh <- carobiner::bindr(r3h, r4h)
+	d2 <- data.frame(
+		plant_id = rh$Banana_ID,
+		ratoon_number = rh$ratoon_number,
+		harvest_date = as.character(as.Date(rh$Harvest_date)),
+		yield = rh$Bunch_FM_g * 1250 / 1000,
+		yield_moisture = 100 * (1 - rh$Bunch_DM_g / rh$Bunch_FM_g)
 	)
+	d <- merge(d1, d2, by=c("plant_id", "ratoon_number"), all.x=TRUE)
 
-	## Soil mineral N, moisture, and total C/N (7.Soil_N.xlsx)
-	r4 <- carobiner::read.excel(ff[basename(ff) == "7.Soil_N.xlsx"], sheet="Soil_N", na=c("", "NA"), col_types="text")
-	names(r4) <- trimws(names(r4))
-	s_date <- as_day(r4$Date)
-	depth <- as.numeric(r4$Soil_Depth)
-	soil <- data.frame(
-		trial_id = "Neufchateau",
-		plot_id = norm_plot(r4$Plot),
-		date = s_date,
-		DAP = as.integer(as.Date(s_date) - plant_day0),
-		depth_top = ifelse(depth == 30, 0, ifelse(depth == 60, 30, NA_real_)),
-		depth_bottom = depth,
-		soil_position = trimws(as.character(r4$Location)),
-		soil_NO3 = as.numeric(r4$NO3_mg_kg),
-		soil_NH4 = as.numeric(r4$NH4_mg_kg),
-		soil_N = as.numeric(r4$N_mg_kg),
-		soil_N_min_total = as.numeric(r4$N_kg_ha),
-		soil_GWC = as.numeric(r4$Soil_Water_Content),
-		soil_SWC = as.numeric(r4$Soil_Water_Storage_mm),
-		# % dry soil -> mg/kg
-		soil_N_total = as.numeric(r4$Total_N_Content) * 10000,
-		soil_C_total = as.numeric(r4$Total_C_Content)
+	## d3: dates of the operations in each treatment and crop cycle
+	d3 <- data.frame(date = as.character(as.Date(r2$date)), stack(r2[, c("OL", "OG", "ML", "MG", "BS")]))
+	names(d3) <- c("date", "operation", "treatment")
+	d3 <- d3[!is.na(d3$operation), ]
+	d3$date[d3$date == "2021-01-01"] <- "2021-11-01"
+	d3 <- d3[order(d3$date), ]
+	d3 <- merge(d3, data.frame(ratoon_number=0:2, end=c("2022-05-23", "2022-09-15", "2022-09-15")))
+	d3 <- d3[d3$date <= d3$end, ]
+	key <- c("treatment", "ratoon_number")
+	fert <- aggregate(cbind(applied=date) ~ treatment + ratoon_number, FUN=paste, collapse=";",
+		data=d3[grepl("fertilization", d3$operation, ignore.case=TRUE), ])
+	weed <- d3[grepl("manual weeding", d3$operation, ignore.case=TRUE), ]
+	weed <- merge(
+		aggregate(cbind(weeding_dates=date) ~ treatment + ratoon_number, data=weed, FUN=paste, collapse=";"),
+		aggregate(cbind(weeding_times=date) ~ treatment + ratoon_number, data=weed, FUN=length), by=key)
+	d <- merge(d, fert, by=key, all.x=TRUE)
+	d <- merge(d, weed, by=key, all.x=TRUE)
+	d$weeding_times <- as.integer(d$weeding_times)
+	d$weeding_times[is.na(d$weeding_times)] <- 0L
+	d$weeding_done <- d$weeding_times > 0
+	d$weeding_method <- ifelse(d$weeding_done, "manual", "none")
+	d$herbicide_used <- d$treatment == "BS"
+	d$herbicide_product <- ifelse(d$herbicide_used, "glyphosate", "none")
+	d$herbicide_times <- ifelse(d$herbicide_used, 1L, 0L)
+	d$herbicide_dates <- ifelse(d$herbicide_used, "2021-05-17", NA)
+
+	# mineral: 1500 kg/ha/year of 14-4-26; organic: 4500 kg/ha/year of 7-5-7 (12 x 100 or 300 g per plant)
+	organic <- d$treatment %in% c("OL", "OG")
+	d$fertilizer_used <- !organic
+	d$fertilizer_type <- ifelse(organic, "none", "NPK")
+	d$fertilizer_amount <- ifelse(organic, 0, 1500)
+	d$fertilizer_date <- ifelse(organic, NA, d$applied)
+	d$N_fertilizer <- ifelse(organic, 0, 1500 * 0.14)
+	d$P_fertilizer <- ifelse(organic, 0, 1500 * 0.04 / 2.29)
+	d$K_fertilizer <- ifelse(organic, 0, 1500 * 0.26 / 1.2051)
+	d$OM_used <- organic
+	d$OM_type <- ifelse(organic, "unknown", "none")
+	d$OM_amount <- ifelse(organic, 4500, 0)
+	d$OM_date <- ifelse(organic, d$applied, NA)
+	d$N_organic <- ifelse(organic, 4500 * 0.07, 0)
+	d$P_organic <- ifelse(organic, 4500 * 0.05 / 2.29, 0)
+	d$K_organic <- ifelse(organic, 4500 * 0.07 / 1.2051, 0)
+	d$applied <- NULL
+
+	d$cover_crop <- c(BS="none", OL="Arachis repens", ML="Arachis repens", OG="brachiaria", MG="brachiaria")[d$treatment]
+	d$cover_crop_used <- d$cover_crop != "none"
+
+	d$trial_id <- "Neufchateau_2021"
+	d$country <- "Guadeloupe"
+	d$adm1 <- "Basse-Terre"
+	d$adm2 <- "Capesterre-Belle-Eau"
+	d$location <- "Neufchâteau"
+	# CIRAD Neufchâteau research station
+	d$longitude <- -61.6029
+	d$latitude <- 16.0808
+	d$geo_from_source <- FALSE
+	d$geo_source <- "LLM memory"
+	d$geo_uncertainty <- 500
+	d$soil_type <- "Andosol"
+	d$crop <- "banana"
+	d$variety <- "CIRAD 925"
+	d$plant_density <- 1250
+	d$yield_part <- "fruit"
+	d$on_farm <- FALSE
+	d$is_survey <- FALSE
+
+	## long table: banana growth
+	r3g$ratoon_number <- 0L
+	r4g$ratoon_number <- 1L
+	r5g$ratoon_number <- 2L
+	rg <- carobiner::bindr(r3g, r4g, r5g)
+	d4 <- data.frame(
+		plant_id = rg$Banana_ID,
+		ratoon_number = rg$ratoon_number,
+		date = as.character(as.Date(rg$Date)),
+		stem_girth_10 = rg$Circ10,
+		LAI = rg$LAI,
+		leaf_N = rg$Leaf_N_content * 10,
+		leaf_C = rg$Leaf_C_content * 10
 	)
-
-	## Flowering-stage pseudostem circumference observations (moved from wide to long)
-	fl_long <- data.frame(
-		trial_id = "Neufchateau",
-		plot_id = plants$plot_id,
-		date = plants$flowering_date,
-		DAP = as.integer(as.Date(plants$flowering_date) - plant_day0),
+	i <- which(d4$stem_girth_10 == 0)
+	d4$stem_girth_10[i] <- d4$LAI[i] <- NA
+	d5 <- data.frame(
+		plant_id = rf$Banana_ID,
+		ratoon_number = rf$ratoon_number,
+		date = as.character(as.Date(rf$Flowering_date)),
 		growth_stage = "flowering",
-		banana_id = plants$plant_id,
-		banana_cycle = plants$cycle,
-		pseudostem_circ10 = plants$pseudostem_circ10_flowering,
-		pseudostem_circ100 = plants$pseudostem_circ100_flowering
+		stem_girth_10 = rf$C10,
+		stem_girth_100 = rf$C100
 	)
-	fl_long <- fl_long[!is.na(fl_long$pseudostem_circ10) | !is.na(fl_long$pseudostem_circ100), ]
+	d4 <- carobiner::bindr(d4, d5)
+	d4 <- d4[rowSums(!is.na(d4[, c("stem_girth_10", "stem_girth_100", "leaf_N")])) > 0, ]
+	d4 <- merge(d[, c("plot_id", "plant_id", "ratoon_number")], d4, by=c("plant_id", "ratoon_number"))
 
-	dlong <- carobiner::bindr(growth, fl_long, cover, soil)
+	## cover crop and weeds, per plot
+	weeds <- r6$Species_type == "Weeds"
+	d6 <- data.frame(
+		plot_id = gsub(" ", "", r6$Plot),
+		date = as.character(as.Date(r6$Date)),
+		cover_crop_part = ifelse(weeds, NA, ifelse(grepl("Senescent", r6$Species_type), "senescent", ifelse(r6$Species_type == "Roots", "roots", "green"))),
+		cover_crop_dmy = ifelse(weeds, NA, r6$Biomass_kg_ha),
+		cover_crop_N = ifelse(weeds, NA, r6$N_content * 10),
+		cover_crop_C = ifelse(weeds, NA, r6$C_content * 10),
+		dmy_weeds = ifelse(weeds, r6$Biomass_kg_ha, NA),
+		weed_N = ifelse(weeds, r6$N_content * 10, NA),
+		weed_C = ifelse(weeds, r6$C_content * 10, NA)
+	)
+	d6 <- d6[which(r6$Biomass_kg_ha >= 0), ]
 
-	## Daily weather (1.Climate.xlsx: NCT_2021_2022)
-	r5 <- carobiner::read.excel(ff[basename(ff) == "1.Climate.xlsx"], sheet="NCT_2021_2022", na=c("", "NA"), col_types="text")
-	names(r5) <- trimws(names(r5))
+	## soil, per plot
+	d7 <- data.frame(
+		plot_id = gsub(" ", "", r7$Plot),
+		date = as.character(as.Date(r7$Date)),
+		soil_position = r7$Location,
+		depth_top = r7$Soil_Depth - 30,
+		depth_bottom = r7$Soil_Depth,
+		soil_NO3 = r7$NO3_mg_kg,
+		soil_NH4 = r7$NH4_mg_kg,
+		soil_N_min_total = r7$N_kg_ha,
+		soil_GWC = r7$Soil_Water_Content,
+		soil_SWC = r7$Soil_Water_Storage_mm,
+		soil_bd = 0.8,       # NO3_kg_ha / NO3_mg_kg is 2.4 in all rows
+		soil_N_total = r7$Total_N_Content * 10000,
+		soil_C_total = r7$Total_C_Content
+	)
+	long <- carobiner::bindr(d4, d6, d7)
+	long$trial_id <- "Neufchateau_2021"
+
+	## weather
 	wth <- data.frame(
 		station_id = "Neufchateau",
 		station_name = "Neufchâteau",
 		country = "Guadeloupe",
+		location = "Neufchâteau",
 		longitude = -61.6029,
 		latitude = 16.0808,
 		geo_from_source = FALSE,
-		date = as_day(r5$Date),
-		prec = as.numeric(r5$Rain),
-		tmin = as.numeric(r5$Min_Temp),
-		tmax = as.numeric(r5$Max_Temp),
-		wspd = as.numeric(r5$Wind),
-		# READ_ME: MJ/m2 -> kJ/m2
-		srad = as.numeric(r5$Global_Radiation) * 1000
+		date = as.character(as.Date(r1$Date)),
+		prec = r1$Rain,
+		tmin = r1$Min_Temp,
+		tmax = r1$Max_Temp,
+		wspd = as.numeric(r1$Wind),
+		srad = r1$Global_Radiation * 1000   # MJ to kJ
 	)
 
-	carobiner::write_files(path, meta, d, long=dlong, wth=wth, issues=issues, notes=notes)
+	soilmeta <- data.frame(variable=c("soil_N_total", "soil_C_total"), method="dry combustion (Dumas)")
+
+	carobiner::write_files(path, meta, d, long=long, wth=wth, var_meta=soilmeta, issues=issues, notes=notes)
 }

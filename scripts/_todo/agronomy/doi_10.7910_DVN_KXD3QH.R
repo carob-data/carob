@@ -2,8 +2,7 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# Zn_treatment: Zn fertilizer treatment code as recorded
-# genotype_group: genotype group code (ZnT Zn-deficiency tolerant, ZnS susceptible, ZnB biofortified, Check)
+# none
 
 
 carob_script <- function(path) {
@@ -15,19 +14,23 @@ The data sets reveal grain Zn biofortfication performance of Zn-efficient and Zn
 "
 
 issues <- "
-	Zn treatment codes (T1/T2, Z0/Z1, Z0/Z10, Zn0-Zn3) lack documented rates (Zn_fertilizer = 0 only for Z0/Zn0).
-	Bay 2012WS \"14%MC (kg/ha)\" treats g/m2 as g/plot; used \"GRAIN YIELD (g/m2)\" x 10 at measured moisture, verify g/m2 formula.
-	Bay 2013DS grain Zn is in a separate block assumed row-aligned; Bohol 2012WS IR26 T2 rep 1 is duplicated while T1 rep 1 is missing.
+	2012WS: the zinc treatment is 5 kg/ha basal; it is not clear if this is zinc or zinc oxide.
+	2014WS: 10 kg Zn/ha is derived from the treatment code Z10; it is not described.
+	2013DS (Z1) and 2015DS (Zn1, Zn2, Zn3): the zinc rates are not given.
+	Bay 2012WS: yield per m2 is weight / 1.12 m2, but the harvested area is given as 4.8 m2.
+	Bay 2014WS plot 4058 has 120 g (261 kg/ha), probably 1204 g; the yield is set to NA.
 "
 
 notes <- "
-	Zn biofortification trials with 10-14 rice genotypes across IRRI, Bay, Bohol, and Maramag (Bukidnon), Philippines (2012WS-2015DS).
-	Yield t/ha x 1000 -> kg/ha (14% MC except Bay 2012WS measured moisture); grain Zn mg/kg / 1000 -> mg/g; \"-NS-\" set NA.
-	Bay 2012WS NPK (100 N in 3 splits, 20 P2O5/2.29, 20 K2O/1.2051) and coordinates (geo_from_source = TRUE) from General MASTERFILE.xlsx.
-	IRRI (14.1675, 121.2536), Bohol (9.8500, 124.1435), and Maramag (7.7633, 125.0053) georeferenced.
-	Bay/IRRI 2014WS uses re-analysed grain Zn from first raw block (re-sorted second block ignored); genotype spelling variants kept as recorded.
-	Missing: N/P/K fertilizer rates (except Bay 2012WS) and exact planting/harvest dates not reported.
-	Not processed: General MASTERFILE modules (root counts, stage biomass, tissue Zn, soil redox, leaf bronzing, background soil, Schedule sheet).
+	Rice genotypes with and without zinc fertilizer at four sites in the Philippines, 2012WS to 2015DS.
+	Bohol 2012WS: the row IR26, ZnT, T2, rep 1 is IR55179, T1, rep 1, which is the missing plot.
+	Bay 2012WS: the column 14%MC (kg/ha) divides g/m2 by 4.8 again; the yield is calculated from g/m2.
+	Grain Zn of Bay 2013DS is linked by plot order (plots 1 to 60 are 2001 to 2060).
+	Treatment codes T1 (no zinc) and T2 (zinc) are explained in the general master file.
+	Sowing, transplanting, NPK and soil data are given for Bay 2012WS only (general master file).
+	Bohol and Maramag are located by municipality from the paper (Sagbayan and Musuan).
+	Missing: fertilizer rates, planting and harvest dates of the other trials.
+	NOT PROCESSED: soil redox potential, leaf bronzing scores (Bay 2012WS), zinc uptake.
 "
 
 	uri <- "doi:10.7910/DVN/KXD3QH"
@@ -36,116 +39,205 @@ notes <- "
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=3,
 		data_organization = "IRRI",
-		publication = NA,
+		publication = "doi:10.1016/j.fcr.2019.01.011",
 		project = NA,
 		design = "RCBD",
 		data_type = "experiment",
-		treatment_vars = "variety;Zn_treatment",
-		response_vars = "yield;grain_Zn", 
+		treatment_vars = "variety;Zn_fertilizer",
+		response_vars = "yield;grain_Zn",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 62
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 75
 	)
 
-	# some raw sheets have a second (re-sorted, analysis) block below the first; only the first block is used
-	rd <- function(fname, sheet, skip=0) {
-		f <- ff[basename(ff) == fname]
-		r <- carobiner::read.excel(f, sheet=sheet, col_names=FALSE, skip=skip)
-		blank <- which(is.na(r[[2]]))
-		if (length(blank) > 0) r <- r[seq_len(blank[1] - 1), ]
-		r[!duplicated(r), ]
-	}
+	f1 <- ff[basename(ff) == "IRRI Ws2012- agronomic data.xlsx"]
+	f2 <- ff[basename(ff) == "Bohol Ws2012- agronomic data.xlsx"]
+	f3 <- ff[basename(ff) == "Bukidnon Ws2012- agronomic data.xlsx"]
+	f4 <- ff[basename(ff) == "Bay Ws2012- agronomic data.xlsx"]
+	f5 <- ff[basename(ff) == "Bay DS 2013-Agronomic.xlsx"]
+	f6 <- ff[basename(ff) == "Bay WS2014- agronomic data.xlsx"]
+	f7 <- ff[basename(ff) == "IRRI WS2014- agronomic data.xlsx"]
+	f8 <- ff[basename(ff) == "Bohol WS2014- agronomic data.xlsx"]
+	f9 <- ff[basename(ff) == "IRRI DS2015- agronomic data.xlsx"]
 
-	# 2012 WS, yields in t/ha
-	r1 <- rd("IRRI Ws2012- agronomic data.xlsx", "Raw-ImpaAsSource", 1)
-	# grain Zn concentration reported directly; uptake column omitted (redundant with grain_Zn)
-	d1 <- data.frame(location="IRRI", season="wet", year="2012", variety=r1[[1]], genotype_group=r1[[2]],
-		Zn_treatment=r1[[3]], rep=r1[[4]], grain_Zn=r1[[5]], yield=r1[[6]] * 1000)
-	r2 <- rd("Bohol Ws2012- agronomic data.xlsx", "Raw-ImpaAsSource", 1)
-	d2 <- data.frame(location="Bohol", season="wet", year="2012", variety=r2[[1]], genotype_group=r2[[2]],
-		rep=r2[[3]], Zn_treatment=r2[[4]], yield=r2[[5]] * 1000, grain_Zn=r2[[6]])
-	r3 <- rd("Bukidnon Ws2012- agronomic data.xlsx", "Raw-ImpaAsSource", 1)
-	d3 <- data.frame(location="Maramag", season="wet", year="2012", variety=r3[[1]], genotype_group=r3[[2]],
-		rep=r3[[3]], Zn_treatment=r3[[4]], yield=r3[[5]] * 1000, grain_Zn=r3[[6]])
-	# plot numbers are prefixed with the Zn treatment ("T2-1020"); 
-	# the "14%MC (kg/ha)" column treats g/m2 as g/plot, so grain yield g/m2 at measured moisture is used
-	r4 <- rd("Bay Ws2012- agronomic data.xlsx", "1-Raw", 1)
-	d4 <- data.frame(location="Bay", season="wet", year="2012", variety=r4[[2]], rep=r4[[3]],
-		plot_id=r4[[4]], Zn_treatment=substr(r4[[4]], 1, 2), yield=r4[[7]] * 10, 
-		yield_moisture=r4[[8]], grain_Zn=r4[[11]])
+	r1 <- carobiner::read.excel(f1, sheet="Raw-ImpaAsSource")
+	r2 <- carobiner::read.excel(f2, sheet="Raw-ImpaAsSource")
+	r3 <- carobiner::read.excel(f3, sheet="Raw-ImpaAsSource")
+	r4 <- carobiner::read.excel(f4, sheet="1-Raw")
+	r5 <- carobiner::read.excel(f5, sheet="RAw", na=c("", "-NS-"))
+	# the rows below the 60 plots of 2014WS are a sorted copy, used for the analysis
+	r6 <- carobiner::read.excel(f6, sheet="1-Raw", n_max=60, na=c("", "-NS-"))
+	r7 <- carobiner::read.excel(f7, sheet="1-Raw", n_max=60, na=c("", "-NS-"))
+	r8 <- carobiner::read.excel(f8, sheet="1-Raw", n_max=60, na=c("", "-NS-"))
+	r9 <- carobiner::read.excel(f9, sheet="1-Raw", skip=4)
 
-	# 2013 DS Bay, kg/ha
-	r5 <- rd("Bay DS 2013-Agronomic.xlsx", "RAw", 1)
-	r5 <- r5[!is.na(r5[[2]]), ]
-	d5 <- data.frame(location="Bay", season="dry", year="2013", plot_id=as.character(r5[[1]]), rep=r5[[2]],
-		Zn_treatment=r5[[3]], variety=r5[[5]], yield=r5[[6]], grain_Zn=r5[[10]])
+	d1 <- data.frame(
+		trial_id = "IRRI_2012WS",
+		rep = as.integer(r1$REP),
+		original_name = r1$GENOTYPE,
+		treatment = r1$ZnF,
+		yield = r1$GrainYield * 1000,
+		grain_Zn = as.numeric(r1[["GRAIN ZN"]])
+	)
+	d2 <- data.frame(
+		trial_id = "Bohol_2012WS",
+		rep = as.integer(r2$REP),
+		original_name = r2$Genotype,
+		treatment = r2$ZnF,
+		yield = r2[["Grain Yield"]] * 1000,
+		grain_Zn = as.numeric(r2$GrainZn)
+	)
+	# IR26 is ZnS (sensitive); the only IR26 row with ZnT is in the place of IR55179, T1, rep 1
+	i <- r2$Genotype == "IR26" & r2$GENCODE == "ZnT"
+	d2$original_name[i] <- "IR55179"
+	d2$treatment[i] <- "T1"
 
-	# 2014 WS, kg/ha (Bohol t/ha)
-	r6 <- rd("Bay WS2014- agronomic data.xlsx", "1-Raw", 1)
-	r6 <- r6[!is.na(r6[[2]]), ]
-	d6 <- data.frame(location="Bay", season="wet", year="2014", plot_id=as.character(r6[[1]]), rep=r6[[2]],
-		Zn_treatment=r6[[3]], variety=r6[[5]], yield=r6[[11]], grain_Zn=r6[[12]])
-	r7 <- rd("IRRI WS2014- agronomic data.xlsx", "1-Raw", 1)
-	r7 <- r7[!is.na(r7[[2]]), ]
-	d7 <- data.frame(location="IRRI", season="wet", year="2014", plot_id=as.character(r7[[1]]), rep=r7[[2]],
-		Zn_treatment=r7[[3]], variety=r7[[5]], yield=r7[[11]], grain_Zn=r7[[13]])
-	r8 <- rd("Bohol WS2014- agronomic data.xlsx", "1-Raw", 1)
-	r8 <- r8[!is.na(r8[[2]]), ]
-	d8 <- data.frame(location="Bohol", season="wet", year="2014", plot_id=as.character(r8[[1]]), rep=r8[[2]],
-		Zn_treatment=r8[[3]], variety=r8[[5]], yield=r8[[8]] * 1000, grain_Zn=r8[[9]])
+	d3 <- data.frame(
+		trial_id = "Maramag_2012WS",
+		rep = as.integer(r3$REP),
+		original_name = r3$GENOTYPE,
+		treatment = r3$TREATMENT,
+		yield = r3$Yield * 1000,
+		grain_Zn = as.numeric(r3[["Grain Zn"]])
+	)
+	d4 <- data.frame(
+		trial_id = "Bay_2012WS",
+		rep = as.integer(r4$REP),
+		original_name = r4$Genotype,
+		treatment = substr(r4[["PLOT NO"]], 1, 2),
+		plot_id = substr(r4[["PLOT NO"]], 4, 7),
+		# g/m2 at the measured moisture to kg/ha at 14%
+		yield = r4[["GRAIN YIELD (g/m2)"]] * 10 * (100 - r4[["MOISTURE CONTENT (%)"]]) / 86,
+		grain_Zn = as.numeric(r4[["Grain Zn concentration (mg/kg)"]]),
+		planting_date = "2012-06-06",
+		transplanting_date = "2012-07-10",
+		N_fertilizer = 100,
+		N_splits = 3L,
+		# 20 kg/ha P2O5 and K2O
+		P_fertilizer = 20 / 2.29,
+		K_fertilizer = 20 / 1.2051,
+		soil_SOC = 4.65,
+		soil_CEC = 42.75,
+		soil_K_exch = 0.826,
+		soil_P = 25,
+		soil_clay = 35,
+		soil_silt = 47,
+		soil_sand = 18
+	)
+	d5 <- data.frame(
+		trial_id = "Bay_2013DS",
+		rep = as.integer(r5$Replication),
+		original_name = r5[["Genotype name"]],
+		treatment = r5$Treatment,
+		plot_id = as.character(r5[[1]]),
+		yield = as.numeric(r5[["gy (kg/ha)"]])
+	)
+	d5 <- d5[!is.na(d5$plot_id), ]
+	zn5 <- data.frame(
+		plot_id = as.character(2000 + r5[[9]]),
+		grain_Zn = as.numeric(r5$GrainZn)
+	)
+	d5 <- merge(d5, zn5[!is.na(r5[[9]]), ], by="plot_id", all.x=TRUE)
 
-	# 2015 DS IRRI, kg/ha
-	r9 <- rd("IRRI DS2015- agronomic data.xlsx", "1-Raw", 6)
-	r9 <- r9[!is.na(r9[[2]]), ]
-	d9 <- data.frame(location="IRRI", season="dry", year="2015", plot_id=as.character(r9[[1]]), rep=r9[[2]],
-		Zn_treatment=r9[[3]], variety=r9[[5]], yield=r9[[6]], grain_Zn=r9[[8]])
+	d6 <- data.frame(
+		trial_id = "Bay_2014WS",
+		rep = as.integer(r6$REPLICATION),
+		original_name = r6$GENOTYPE,
+		treatment = r6[["ZN TREATMENT"]],
+		plot_id = as.character(r6[["PLOT NUMBER"]]),
+		yield = as.numeric(r6[["14%MC"]]),
+		grain_Zn = as.numeric(r6$GRAINZN)
+	)
+	d6$yield[d6$plot_id == "4058"] <- NA
+
+	d7 <- data.frame(
+		trial_id = "IRRI_2014WS",
+		rep = as.integer(r7$REPLICATION),
+		original_name = r7$GENOTYPE,
+		treatment = r7[["ZN TREATMENT"]],
+		plot_id = as.character(r7[["PLOT NUMBER"]]),
+		yield = as.numeric(r7[["14%MC"]]),
+		grain_Zn = as.numeric(r7[["Grain Zn (mg/kg)"]])
+	)
+	d8 <- data.frame(
+		trial_id = "Bohol_2014WS",
+		rep = as.integer(r8$REPLICATION),
+		original_name = r8$GENOTYPE,
+		treatment = r8[["ZN TREATMENT"]],
+		plot_id = as.character(r8[["PLOT NUMBER"]]),
+		yield = as.numeric(r8[["GYL(t/ha)"]]) * 1000,
+		grain_Zn = as.numeric(r8[["GrainZn conc (mg/kg)"]])
+	)
+	d9 <- data.frame(
+		trial_id = "IRRI_2015DS",
+		rep = as.integer(r9$Replication),
+		original_name = r9[["Genotype name"]],
+		treatment = r9$Treatment,
+		plot_id = as.character(r9[["Plot No."]]),
+		yield = as.numeric(r9[["YLD 14%MC"]]),
+		grain_Zn = as.numeric(r9$GrainZn)
+	)
 
 	d <- carobiner::bindr(d1, d2, d3, d4, d5, d6, d7, d8, d9)
-	d$rep <- as.integer(d$rep)
-	# "-NS-" (no sample)
-	d$grain_Zn[d$grain_Zn == "-NS-"] <- NA
-	d$grain_Zn <- as.numeric(d$grain_Zn) / 1000
-	d$yield <- as.numeric(d$yield)
-	d$variety <- trimws(d$variety)
-	d$Zn_fertilizer <- ifelse(d$Zn_treatment %in% c("Z0", "Zn0"), 0, NA)
-	d$treatment <- paste(d$variety, d$Zn_treatment, sep="_")
-	d$trial_id <- paste(d$location, d$year, d$season, sep="_")
-	d$planting_date <- d$year
-	d$year <- NULL
+	d$grain_Zn <- d$grain_Zn / 1000
 
+	vars <- data.frame(
+		original_name = c("A69-1", "BR7840", "BR7840-54-3-1", "BRRIdhan28", "IR 87839-4-1-1-1-2-BAY B", "IR 87842-5-1-3-1-B",
+			"IR26", "IR55179", "IR64", "IR68144", "IR68144-166", "IR68144-2B-2-2-3-1-166", "IR69428", "IR69428-6-1-1-3-3",
+			"IR74", "IR85800", "IR85800-41-3-2-1-2", "IR87842", "IR91143 AC", "IR91143AC", "IR91143AC-239",
+			"Kinandang Patong", "Kinandong Patong", "KP", "KPatong", "NSIC222"),
+		variety = c("A69-1", "BR7840-54-3-1", "BR7840-54-3-1", "BRRI dhan28", "IR87839-4-1-1-1-2-BAY B", "IR87842-5-1-3-1-B",
+			"IR26", "IR55179", "IR64", "IR68144-2B-2-2-3-1-166", "IR68144-2B-2-2-3-1-166", "IR68144-2B-2-2-3-1-166",
+			"IR69428-6-1-1-3-3", "IR69428-6-1-1-3-3", "IR74", "IR85800-41-3-2-1-2", "IR85800-41-3-2-1-2",
+			"IR87842-5-1-3-1-B", "IR91143AC-239", "IR91143AC-239", "IR91143AC-239",
+			"Kinandang Patong", "Kinandang Patong", "Kinandang Patong", "Kinandang Patong", "NSIC Rc222")
+	)
+	d$original_name <- trimws(d$original_name)
+	d <- merge(d, vars, by="original_name", all.x=TRUE)
+	d$original_name <- NULL
+
+	traits <- data.frame(
+		variety = c("A69-1", "IR55179", "IR87839-4-1-1-1-2-BAY B", "IR87842-5-1-3-1-B", "Kinandang Patong", "IR26", "IR74",
+			"IR69428-6-1-1-3-3", "IR68144-2B-2-2-3-1-166", "IR85800-41-3-2-1-2", "IR91143AC-239"),
+		variety_traits = c("tolerant to zinc deficiency", "tolerant to zinc deficiency", "tolerant to zinc deficiency",
+			"tolerant to zinc deficiency", "susceptible to zinc deficiency", "susceptible to zinc deficiency",
+			"susceptible to zinc deficiency", "high grain zinc", "high grain zinc", "high grain zinc", "high grain zinc")
+	)
+	d <- merge(d, traits, by="variety", all.x=TRUE)
+
+	zinc <- data.frame(
+		treatment = c("T1", "T2", "Z0", "Z1", "Z10", "Zn0", "Zn1", "Zn2", "Zn3"),
+		Zn_fertilizer = c(0, 5, 0, NA, 10, 0, NA, NA, NA)
+	)
+	d <- merge(d, zinc, by="treatment", all.x=TRUE)
+
+	sites <- data.frame(
+		site = c("Bay", "IRRI", "Bohol", "Maramag"),
+		adm1 = c("Laguna", "Laguna", "Bohol", "Bukidnon"),
+		adm2 = c("Bay", "Los Baños", "Sagbayan", "Maramag"),
+		location = c("Bay", "IRRI, Los Banos", "Sagbayan", "Musuan"),
+		latitude = c(14.176907, 14.1675, 9.9139, 7.8767),
+		longitude = c(121.290273, 121.2536, 124.1047, 125.0636),
+		geo_from_source = c(TRUE, FALSE, FALSE, FALSE),
+		geo_uncertainty = c(100, 2000, 5000, 5000),
+		geo_source = c(NA, NA, "LLM memory", "LLM memory")
+	)
+	d$site <- gsub("_.*", "", d$trial_id)
+	d <- merge(d, sites, by="site", all.x=TRUE)
+	d$site <- NULL
+
+	d$season <- ifelse(grepl("WS", d$trial_id), "wet", "dry")
+	d$planting_date[is.na(d$planting_date)] <- substr(gsub(".*_", "", d$trial_id[is.na(d$planting_date)]), 1, 4)
 	d$crop <- "rice"
 	d$yield_part <- "grain"
-	d$yield_moisture <- as.numeric(d$yield_moisture)
-	d$yield_moisture[is.na(d$yield_moisture)] <- 14
+	d$yield_moisture <- 14
 	d$planting_method <- "transplanting"
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 	d$country <- "Philippines"
-	d$adm1 <- ifelse(d$location %in% c("IRRI", "Bay"), "Laguna", d$location)
-	d$adm1[d$location == "Maramag"] <- "Bukidnon"
-	d$adm2 <- ifelse(d$location == "Bay", "Bay", ifelse(d$location == "IRRI", "Los Baños", ifelse(d$location == "Maramag", "Maramag", NA)))
-	d$location[d$location == "IRRI"] <- "IRRI, Los Banos"
 
-	# Bay coordinates from the masterfile Metadata sheet; other sites georeferenced
-	geo <- data.frame(
-		location = c("Bay", "IRRI, Los Banos", "Bohol", "Maramag"),
-		latitude = c(14.176907, 14.1675, 9.8500, 7.7633),
-		longitude = c(121.290273, 121.2536, 124.1435, 125.0053)
-	)
-	gi <- match(d$location, geo$location)
-	d$longitude <- geo$longitude[gi]
-	d$latitude <- geo$latitude[gi]
-	d$geo_from_source <- d$location == "Bay"
-	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 5000)
-	
+	soilmeta <- data.frame(variable="soil_P", method="Olsen")
 
-	# NPK documented for the Bay 2012WS trial only (masterfile "N P K Zn" sheet)
-	i <- d$trial_id == "Bay_2012_wet"
-	d$N_fertilizer <- ifelse(i, 100, NA)
-	d$N_splits <- ifelse(i, 3L, NA)
-	d$P_fertilizer <- ifelse(i, 20 / 2.29, NA)
-	d$K_fertilizer <- ifelse(i, 20 / 1.2051, NA)
-
-	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
+	carobiner::write_files(path, meta, d, var_meta=soilmeta, issues=issues, notes=notes)
 }

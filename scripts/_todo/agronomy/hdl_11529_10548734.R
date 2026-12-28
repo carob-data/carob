@@ -9,13 +9,31 @@ wheat experiment with increasing rates of nitrogen to develop a calibration for 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Guanajuato.
 "
 
+issues <- "
+	'Plants/m2' at harvest (4 to 23 in 2009-2010) is much too low for wheat and was left out.
+	Pénjamo 2009-2010: one yield (14.2 t/ha, with 240 kg N/ha) is more than twice that of the other two replicates.
+	Celaya and Salamanca 2011-2012: yields vary much between replicates (e.g. 1.7 and 11.5 t/ha in Salamanca).
+	Variety, tillage and seed rate are not reported for 2011-2012.
+	It is not reported if P and K were applied, nor if there were more irrigations after the first one.
+	Except for the two trials on the experimental station in Celaya, it is not reported if the trials were on farm.
+"
+
 notes <- "
-	On-farm and station wheat N-rate trials in Guanajuato, Mexico (2009-13); several plots have blank yield in raw sheets.
-	Source coordinates are coarse integer degrees (unsigned longitude stored west); missing sites (e.g. Zempoala) use municipality centroids.
-	Yield is kg/ha (12% moisture in 2009-12, 14% in 2012-13); trailing N stripped (0N -> 0); NDVI stored in long table.
-	Conservation tillage mapped to reduced tillage; direct planting mapped to none.
-	MISSING: P_fertilizer, K_fertilizer, harvest_date (not reported in workbook).
-	NOT PROCESSED: algorithm Wheat-Guanajuato.xlsx, Curated data sheet, undefined phenology codes, planting method, pre-plant irrigation date, Meta data sheet.
+	The coordinates in the source are whole degrees (20, 101) and were not used.
+	Coordinates are for the municipality or its main town; geo_uncertainty is from the borders in GADM 4.1.
+	'Municipality' and 'Locality' are switched in the source for 2009-2010 and for the Celaya station.
+	Pastor Ortiz and Huipana (José Sixto Verduzco) are in Michoacán, not in Guanajuato.
+	The irrigation date is that of the 'preplanting/sowing irrigation'; it is mostly after the planting date.
+	irrigation_method and raised beds are from 'planting method' (basin irrigation, corrugations, bed).
+	sampled_plot_area is 'Plot size/m2', described as the harvested area.
+	Harvest dates that increase by one day per row are a typing error; the first date was used (2 trials).
+	Labor de Reyes: the second NDVI date (2013-02-12 to 2013-03-01) has the same error; 2013-02-12 was used.
+	Celaya 2011-2012: the NDVI date 2016-03-07 is 2012-03-07.
+	Santiaguillo 2012-2013 had frost damage; yields are low.
+	The N product is not reported; it is 'unknown' in fertilizer_type.
+	'Conservation' tillage is coded as minimum tillage and 'direct planting' as none.
+	MISSING: harvest_date (partly), P_fertilizer, K_fertilizer.
+	NOT PROCESSED: algorithm Wheat-Guanajuato.xlsx (derived from these data).
 "
 
 	uri <- "hdl:11529/10548734"
@@ -32,137 +50,166 @@ notes <- "
 		response_vars = "yield;NDVI",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 60
+		carob_LLM = "Gemini 4 Neon;Claude Opus 5.6",
+		carob_completion = 95
 	)
 
-	as_date <- function(x) {
-		if (inherits(x, "POSIXt") || inherits(x, "Date")) return(as.character(as.Date(x)))
-		if (is.numeric(x)) return(as.character(as.Date(x, origin="1899-12-30")))
-		x <- trimws(as.character(x))
-		x[x %in% c("", "-", "NA")] <- NA_character_
-		out <- rep(NA_character_, length(x))
-		dash <- !is.na(x) & grepl("-", x, fixed=TRUE)
-		out[dash] <- substr(x[dash], 1, 10)
-		rest <- !is.na(x) & !dash
-		if (any(rest)) out[rest] <- as.character(as.Date(as.numeric(x[rest]), origin="1899-12-30"))
-		out
-	}
-	clean_num <- function(x) {
-		x <- trimws(as.character(x))
-		x[x %in% c("", "-", "NA")] <- NA_character_
-		x <- sub("N$", "", x)
-		as.numeric(x)
-	}
-	clean_chr <- function(x) {
-		x <- trimws(as.character(x))
-		x[x %in% c("", "-", "NA")] <- NA_character_
-		x
-	}
-
 	f <- ff[basename(ff) == "GreenSeeker Guanajuato2009-2013.xlsx"]
-	sheets <- c("2009-2010", "2010-2011", "2011-2012", "2012-2013")
-	wide <- list()
-	long <- list()
-	for (s in sheets) {
-		r <- carobiner::read.excel(f, sheet=s, col_names=FALSE)
-		h1 <- trimws(as.character(unlist(r[1, ])))
-		h2 <- trimws(as.character(unlist(r[2, ])))
-		h1[is.na(h1)] <- ""
-		h2[is.na(h2)] <- ""
-		body <- r[-(1:2), ]
-		col <- function(label) {
-			j <- which(h1 == label)
-			if (length(j) == 0) return(rep(NA, nrow(body)))
-			body[[j[1]]]
-		}
-		jN <- which(grepl("N at Planting", h1))
-		jY <- which(grepl("^Yield", h1))
-		jP <- which(grepl("^Plot size", h1))
-		jD <- which(h1 == "planting density (Kg/ha.)")
-		jPl <- which(h1 == "Plants/m2")
-		N <- clean_num(body[[jN[1]]])
-		loc <- clean_chr(col("Locality"))
-		muni <- clean_chr(col("Municipality"))
-		keep <- !is.na(N) & !is.na(loc)
-		body <- body[keep, ]
-		N <- N[keep]
-		loc <- loc[keep]
-		muni <- muni[keep]
-		lon <- clean_num(body[[which(h1 == "Longitude")[1]]])
-		# The sheet stores longitude as a positive degree. Guanajuato is west of Greenwich.
-		pos <- !is.na(lon) & lon > 0
-		lon[pos] <- -lon[pos]
-		planted <- as_date(body[[which(h1 == "Planting Date")[1]]])
-		moist <- 12
-		if (grepl("14", h1[jY[1]])) moist <- 14
-		till <- tolower(clean_chr(body[[which(h1 == "Tillage")[1]]]))
-		till[till == "direct planting"] <- "none"
-		till[till == "conservation"] <- "reduced tillage"
-		variety <- clean_chr(body[[which(h1 == "Hibrid")[1]]])
-		seed <- rep(NA_real_, nrow(body))
-		if (length(jD)) seed <- clean_num(body[[jD[1]]])
-		plants <- rep(NA_real_, nrow(body))
-		if (length(jPl)) plants <- clean_num(body[[jPl[1]]])
-		area <- rep(NA_real_, nrow(body))
-		if (length(jP)) area <- clean_num(body[[jP[1]]])
-		irr_date <- as_date(body[[which(grepl("sowing irrigation", h1))[1]]])
-		d1 <- data.frame(
-			country = "Mexico",
-			adm1 = "Guanajuato",
-			location = loc,
-			site = muni,
-			trial_id = paste(s, loc, sep="_"),
-			rep = as.integer(clean_num(body[[which(h1 == "REP")[1]]])),
-			treatment = paste0(N, " kg/ha N"),
-			N_fertilizer = N,
-			crop = "wheat",
-			variety = variety,
-			yield_part = "grain",
-			yield = clean_num(body[[jY[1]]]),
-			yield_moisture = moist,
-			planting_date = planted,
-			harvest_date = as_date(body[[which(grepl("^Harvest date", h1))[1]]]),
-			seed_rate = seed,
-			plant_density = plants * 10000,
-			plot_area = area,
-			land_prep_method = till,
-			latitude = clean_num(body[[which(h1 == "Latitude")[1]]]),
-			longitude = lon,
-			geo_from_source = TRUE,
-			irrigated = !is.na(irr_date),
-			on_farm = !muni %in% c("Campo experimental", "Estación Pénjamo"),
-			is_survey = FALSE
-		)
-		d1$plot_id <- paste(d1$trial_id, d1$rep, d1$N_fertilizer, sep="_")
-		date_cols <- which(h2 == "Date")
-		lng <- lapply(date_cols, function(j) {
-			data.frame(
-				plot_id = d1$plot_id,
-				trial_id = d1$trial_id,
-				date = as_date(body[[j]]),
-				NDVI = clean_num(body[[j + 1]])
-			)
-		})
-		lng <- do.call(rbind, lng)
-		lng <- lng[!is.na(lng$NDVI) | !is.na(lng$date), ]
-		wide[[s]] <- d1
-		long[[s]] <- lng
-	}
-	d <- do.call(rbind, wide)
-	miss <- is.na(d$latitude) | is.na(d$longitude)
-	if (any(miss)) {
-		k <- tolower(paste(d$location, d$site))
-		d$latitude[miss & grepl("zempoala|jaral", k)] <- 20.312
-		d$longitude[miss & grepl("zempoala|jaral", k)] <- -101.076
-		rem <- is.na(d$latitude) | is.na(d$longitude)
-		d$latitude[rem] <- 20.523
-		d$longitude[rem] <- -100.816
-		d$geo_from_source[miss] <- FALSE
-	}
-	lng <- do.call(rbind, long)
+	r1 <- carobiner::read.excel.hdr(f, sheet="2009-2010", hdr=1, skip=2, na=c("", "-"))
+	r2 <- carobiner::read.excel.hdr(f, sheet="2010-2011", hdr=1, skip=2, na=c("", "-"))
+	r3 <- carobiner::read.excel.hdr(f, sheet="2011-2012", hdr=1, skip=2, na=c("", "-"))
+	r4 <- carobiner::read.excel.hdr(f, sheet="2012-2013", hdr=1, skip=2, na=c("", "-"))
 
-	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
-	
-	carobiner::write_files(path, meta, d, long=lng, notes=notes)
+	d1 <- data.frame(
+		record_id = 1:105,
+		season = "2009-2010",
+		# municipality and locality are switched, except for "Pénjamo, Pénjamo"
+		location = r1$Locality,
+		site = r1$Municipality,
+		planting_date = as.character(as.Date(r1$Planting.Date)),
+		harvest_date = as.character(as.Date(r1$Harvest.date)),
+		irrigation_dates = as.character(as.Date(r1$Prepalanting.sowing.irrigation)),
+		tillage = r1$Tillage,
+		variety = r1$Hibrid,
+		planting = r1$planting.method,
+		seed_rate = r1$planting.density.Kg.ha,
+		N_fertilizer = as.numeric(gsub("N", "", r1$N.at.Planting.kg.ha)),
+		rep = r1$REP,
+		yield = r1$Yield.at.12pct.hum.kg.ha,
+		yield_moisture = 12
+	)
+
+	d2 <- data.frame(
+		record_id = 106:249,
+		season = "2010-2011",
+		location = r2$Municipality,
+		site = r2$Locality,
+		planting_date = as.character(as.Date(r2$Planting.Date)),
+		emergence_date = as.character(as.Date(r2$Emerge.date)),
+		harvest_date = as.character(as.Date(r2$Harvest.date)),
+		irrigation_dates = as.character(as.Date(r2$Prepalanting.sowing.irrigation)),
+		tillage = r2$Tillage,
+		variety = r2$Hibrid,
+		planting = r2$planting.method,
+		seed_rate = r2$planting.density.Kg.ha,
+		N_fertilizer = as.numeric(gsub("N", "", r2$N.at.Planting.kg.ha)),
+		rep = r2$REP,
+		sampled_plot_area = r2$Plot.size.m2,
+		yield = r2$Yield.at.12pct.hum,
+		yield_moisture = 12
+	)
+	# the date increases by one day per row
+	d2$harvest_date[d2$site == "Tepetate de Negrete"] <- "2011-04-28"
+	d2$harvest_date[d2$site == "Zempoala"] <- "2011-05-13"
+
+	d3 <- data.frame(
+		record_id = 250:321,
+		season = "2011-2012",
+		location = r3$Municipality,
+		site = r3$Locality,
+		planting_date = as.character(as.Date(r3$Planting.Date)),
+		irrigation_dates = as.character(as.Date(r3$Prepalanting.sowing.irrigation)),
+		N_fertilizer = r3$N.at.Planting.kg.ha,
+		rep = r3$REP,
+		sampled_plot_area = r3$Plot.size.m2,
+		yield = r3$Yield.at.12pct.hum,
+		yield_moisture = 12
+	)
+
+	d4 <- data.frame(
+		record_id = 322:375,
+		season = "2012-2013",
+		location = r4$Municipality,
+		site = r4$Locality,
+		planting_date = as.character(as.Date(r4$Planting.Date)),
+		emergence_date = as.character(as.Date(r4$Emerge.date)),
+		irrigation_dates = as.character(as.Date(r4$Prepalanting.sowing.irrigation)),
+		tillage = r4$Tillage,
+		variety = r4$Hibrid,
+		planting = r4$planting.method,
+		seed_rate = r4$planting.density.Kg.ha,
+		N_fertilizer = r4$N.at.Planting.kg.ha,
+		rep = r4$REP,
+		sampled_plot_area = r4$Plot.size.m2,
+		yield = r4$Yield.at.14pct.hum,
+		yield_moisture = 14,
+		season_constraint = tolower(r4$Comments)
+	)
+
+	d <- carobiner::bindr(d1, d2, d3, d4)
+
+	# the station (INIFAP) in Celaya is under municipality in 2011-2012 and 2012-2013
+	i <- d$location %in% c("Campo experimental", "CEBAJ")
+	d$location[i] <- "Celaya"
+	d$site[i | d$site %in% "Campo experimental"] <- "Campo Experimental Bajío"
+	d$on_farm <- ifelse(d$site %in% "Campo Experimental Bajío", FALSE, NA)
+	d$site[d$site %in% d$location] <- NA
+	d$site <- carobiner::replace_values(d$site, "El Chelin", "El Chelín")
+	d$location <- carobiner::replace_values(d$location,
+		c("Acambaro", "Penjamo", "Jose Sixto Verduzco"),
+		c("Acámbaro", "Pénjamo", "José Sixto Verduzco")
+	)
+
+	loc <- data.frame(
+		location = c("Pastor Ortiz", "José Sixto Verduzco", "Manuel Doblado", "Pénjamo", "Celaya", "Valle de Santiago", "Acámbaro", "Salamanca", "Jaral del Progreso"),
+		adm1 = c("Michoacán", "Michoacán", "Guanajuato", "Guanajuato", "Guanajuato", "Guanajuato", "Guanajuato", "Guanajuato", "Guanajuato"),
+		adm2 = c("José Sixto Verduzco", "José Sixto Verduzco", "Manuel Doblado", "Pénjamo", "Celaya", "Valle de Santiago", "Acámbaro", "Salamanca", "Jaral del Progreso"),
+		longitude = c(-101.595, -101.595, -101.953, -101.722, -100.816, -101.192, -100.722, -101.196, -101.062),
+		latitude = c(20.297, 20.297, 20.729, 20.431, 20.523, 20.393, 20.036, 20.574, 20.373),
+		geo_uncertainty = c(17000, 17000, 29000, 40000, 25000, 31000, 31000, 35000, 12000),
+		geo_from_source = FALSE,
+		geo_source = "LLM memory"
+	)
+	stopifnot(d$location %in% loc$location)
+	d <- merge(d, loc, by="location")
+	d <- d[order(d$record_id), ]
+
+	d$trial_id <- paste0(d$location, ifelse(is.na(d$site), "", paste0(", ", d$site)), " ", d$season)
+	d$season <- NULL
+	d$treatment <- paste0("N", d$N_fertilizer)
+	d$plot_id <- paste(d$rep, d$treatment, sep="-")
+	d$rep <- as.integer(d$rep)
+
+	d$country <- "Mexico"
+	d$crop <- "wheat"
+	d$is_survey <- FALSE
+	d$yield_part <- "grain"
+	d$irrigated <- TRUE
+	d$irrigation_method <- carobiner::replace_values(d$planting,
+		c("Basin irrigation", "Corrugations", "Corrugado", "Bed"),
+		c("basin", "furrow", "furrow", "furrow")
+	)
+	d$land_prep_method <- carobiner::replace_values(d$tillage,
+		c("Conventional", "Conservation", "Direct planting"),
+		c("conventional", "minimum tillage", "none")
+	)
+	i <- d$planting %in% "Bed"
+	d$land_prep_method[i] <- paste0(d$land_prep_method[i], ";raised beds")
+	d$planting <- d$tillage <- NULL
+	d$variety <- carobiner::replace_values(d$variety, "Cortazár", "Cortazar")
+
+	# "N at Planting"
+	d$N_splits <- as.integer(d$N_fertilizer > 0)
+	d$fertilizer_type <- ifelse(d$N_fertilizer > 0, "unknown", NA)
+
+	# NDVI in long format; the date, NDVI and growth stage are in sets of three columns
+	to_long <- function(r, record_id) {
+		n <- length(grep("^NDVI", names(r)))
+		data.frame(
+			record_id = rep(record_id, n),
+			date = as.character(as.Date(do.call(c, as.list(r[, grep("_Date$", names(r))])))),
+			growth_stage = tolower(trimws(unlist(r[, grep("^Phenology", names(r))], use.names=FALSE))),
+			NDVI = unlist(r[, grep("^NDVI", names(r))], use.names=FALSE)
+		)
+	}
+	dlong <- rbind(to_long(r1, d1$record_id), to_long(r2, d2$record_id), to_long(r3, d3$record_id), to_long(r4, d4$record_id))
+	dlong <- dlong[!is.na(dlong$NDVI), ]
+	dlong$date[dlong$date == "2016-03-07"] <- "2012-03-07"
+	# Labor de Reyes: the date of the second reading increases by one day per row
+	i <- dlong$record_id %in% d$record_id[d$site %in% "Labor de Reyes"] & dlong$date > "2013-02-06" & dlong$date < "2013-03-16" & dlong$date != "2013-02-23"
+	dlong$date[i] <- "2013-02-12"
+	dlong$growth_stage <- gsub(" stages", "", dlong$growth_stage)
+	dlong$growth_stage <- gsub(" *- *", " - ", gsub("grano lechozo", "milk development", dlong$growth_stage))
+
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

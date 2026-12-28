@@ -1,6 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## DUPLICATE
+# The yields are the three-year means of the yields by plot and year in hdl_11529_10548753
+
 ## NEW VARIABLES
 # scenario: climate-smart agriculture management portfolio (Sc1-Sc6)
 
@@ -8,6 +11,10 @@ carob_script <- function(path) {
 
 "
 Intensive tillage operations, indiscriminate use of irrigation water, chemical fertilizers, and pesticides and crop biomass burning have made the conventional rice-wheat (RW) system highly energy intensive and inefficient. In the recent past, portfolios of climate-smart agricultural practices (CSAP) have been promoted as a potential alternative to improve the energy efficiency in conventional RW system. Therefore, to evaluate the energy input-output relation, energy flow and economic efficiency in various combinations of crop management options, a 3-year (2014-2017) on-farm study was conducted at Karnal, India. Various portfolio of management practices; Sc1-Business as usual (BAU) or Conventional tillage (CT) without residue, Sc2-CT with residue, Sc3-Reduce tillage (RT) with residue + recommended dose of fertilizer (RDF), Sc4-RT/Zero tillage (ZT) with residue + RDF, Sc5-ZT with residue + RDF + GreenSeeker + Tensiometer, Sc6-Sc5 + Nutrient expert were investigated.
+"
+
+issues <- "
+	DUPLICATE. The 36 yields are the means of the yields of three years in hdl:11529/10548753.
 "
 
 notes <- "
@@ -31,9 +38,10 @@ notes <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "scenario;land_prep_method;residue_prevcrop_used",
 		response_vars = "yield",
+		related_to = "overlaps:hdl_11529_10548753",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 50
 	)
 
@@ -83,5 +91,5 @@ notes <- "
 
 	d <- carobiner::bindr(one("Rice", "rice"), one("Wheat", "wheat"))
 	d$record_id <- as.integer(seq_len(nrow(d)))
-	carobiner::write_files(path, meta, d, notes=notes)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

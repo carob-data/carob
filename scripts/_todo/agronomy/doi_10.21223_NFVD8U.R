@@ -1,6 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## NEW VALUES
+# land_prep_implement: "foot plough" (Andean foot plough, chaquitaclla)
+
 carob_script <- function(path) {
 
 "
@@ -10,18 +13,22 @@ A micronutrient analysis was conducted on iron, zinc, and vitamin C using three 
 "
 
 issues <- "
-	Installation sheets state Two-way Factorial Design (12 reps, 2 treatments), whereas data are a 3-way factorial (3 varieties x 3 tillage x 2 fertilizers x 4 reps).
-	Raw Minerals/VitaminC sheets list Huancavelica/Vilca, conflicting with Minimal/Identification sheets and source coordinates (GADM Acobamba/Paucara for Ccasapata; Huancavelica/Huancavelica for Santa Rosa).
+	The dataset does not explain the tillage treatments, nor give the rates of NPK and guano; Oswald et al. (2009) may have these.
+	The link with Oswald et al. (2009) is inferred (same tillage systems, area, season and institute); the full text was not available.
+	The sheet Installation has 12 repetitions and 2 treatments; the data have 3 varieties x 3 tillage x 2 fertilizers x 4 blocks.
+	The district is Vilca in the sheets with data, but Paucara and Huancavelica in the sheet Minimal (used; they agree with the coordinates).
 "
 
 notes <- "
-	Excel workbooks (.xls) used over lossy .txt exports (which strip '<' below-detection prefixes and drop 11 minerals in Ccasapata).
-	Below-detection ICP-OES strings set to 0 per CIP fieldbook Notes rule_8 (Cr, Se, Pb, Co below detection in all samples).
-	Andean tillage (Barbecho, Chacma, Chiwa) mapped to conventional, reduced tillage, and minimum tillage (originals kept in treatment).
-	DW minerals converted mg/kg -> mg/g; yield_moisture from TMIN subsample DM%; redundant FW minerals and DW ascorbic acid omitted.
-	Missing: yield, irrigated, on_farm; NPK and guano application rates.
-	Not processed: 01_Fieldbook_*.txt through 04_Fieldbook_*.txt (lossy exports); 05_Material_list.txt, 06_Data_Dictionary.txt, summary/duplicate sheets.
-	Not processed: TVIT Percentage Dry matter(%); Breeder Code or Collecting Number, Code laboratory (used for TMIN-TVIT merge).
+	Tuber minerals and vitamin C of 3 potato varieties with 3 tillage systems and guano or NPK; two sites in Huancavelica, 2006-07.
+	The tillage systems are made with the Andean foot plough; barbecho is the most intensive one, and chiwa the least.
+	Minerals are per dry weight (mg/kg to mg/g); vitamin C is per fresh weight.
+	Values below the detection limit are 0, as in the rules of the dataset (sheet Notes, rule_8). This occurs for Na, Ti, Cd, Mo and Ni.
+	The Excel files are used, because the text files do not show which values are below the detection limit.
+	Minerals and vitamin C are merged by site and laboratory code; variety, tillage, fertilizer and block agree.
+	MISSING: yield, fertilizer rates, soil data.
+	NOT PROCESSED: Cr, Se, Pb and Co (below the detection limit in all samples); minerals per fresh weight; vitamin C per dry weight.
+	NOT PROCESSED: text files with the same data; summaries by clone.
 "
 
 	uri <- "doi:10.21223/NFVD8U"
@@ -30,159 +37,103 @@ notes <- "
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=1,
 		data_organization = "CIP",
-		publication = NA,
+		publication = "doi:10.1017/S0021859609008545",
 		project = NA,
-		# Installation sheets report "Two-way Factorial Design" (data are 3 varieties x 3 tillage x 2 fertilizers x 4 reps)
-		design = "Two-way Factorial Design",
+		design = "factorial (variety x tillage x fertilizer), 4 blocks",
 		data_type = "experiment",
 		treatment_vars = "variety;land_prep_method;fertilizer_type;OM_type",
-		response_vars = "yield_moisture;tuber_Fe;tuber_Mn;tuber_B;tuber_Cu;tuber_Zn;tuber_Ca;tuber_Mg;tuber_K;tuber_P;tuber_S;tuber_Na;tuber_Al;tuber_Ti;tuber_Cr;tuber_Se;tuber_Pb;tuber_Cd;tuber_Mo;tuber_Co;tuber_Ni;vitamin_C",
+		response_vars = "tuber_Fe;tuber_Zn;vitamin_C",
 		carob_contributor = NA,
-		carob_LLM = "Gemini 3.1 Pro",
 		carob_date = "202?-??-??",
-		carob_completion = 95
+		carob_LLM = "Gemini 3.1 Pro;Claude Opus 5.6",
+		carob_completion = 90
 	)
 
-	parse_num <- function(x) {
-		z <- trimws(as.character(x))
-		z[!nzchar(z) | z %in% c("NA", "-")] <- NA_character_
-		# Below-detection results (e.g. "< 0.3", "< 5") are set to 0 per CIP fieldbook Notes rule_8
-		z[grepl("^<", z)] <- "0"
-		as.numeric(z)
-	}
-
-	read_cip_sheet <- function(fname, sheet) {
-		f <- ff[basename(ff) == fname]
-		raw <- carobiner::read.excel(f, sheet=sheet, col_names=FALSE, col_types="text")
-		hdr <- which(trimws(as.character(raw[[1]])) == "Numeration")[1]
-		out <- as.data.frame(raw[(hdr + 1L):nrow(raw), , drop=FALSE], stringsAsFactors=FALSE)
-		names(out) <- trimws(as.character(raw[hdr, ]))
-		out[!is.na(out$Numeration) & nzchar(trimws(out$Numeration)), , drop=FALSE]
-	}
-
-	process_site <- function(tmin_file, tvit_file, trial_id, adm2, adm3, location, elevation, latitude, longitude) {
-		rm <- read_cip_sheet(tmin_file, "Minerals")
-		rv <- read_cip_sheet(tvit_file, "VitaminC")
-
-		# Standardize Andean tillage systems to terminag land_prep_method:
-		# Barbecho = full soil-turning conventional tillage; Chacma = intermediate sod-turning reduced tillage;
-		# Chiwa = minimum tillage directly in grassland turf (de Haan / CIP Huancavelica taxonomy)
-		tillage_raw <- trimws(rm$Treatment)
-		tillage_map <- c(
-			"Barbecho" = "conventional",
-			"Chacma" = "reduced tillage",
-			"Chiwa" = "minimum tillage"
-		)
-		fert_raw <- trimws(rm$Treatment2)
-		instn <- trimws(rm$INSTN)
-		variety <- trimws(rm[["Accession name"]])
-
-		dm <- data.frame(
-			trial_id = trial_id,
-			plot_id = paste0(trial_id, "_", trimws(rm$Numeration)),
-			rep = as.integer(rm$REP),
-			crop = "potato",
-			variety = variety,
-			variety_code = ifelse(grepl("^CIP", instn), instn, NA_character_),
-			land_prep_method = unname(tillage_map[tillage_raw]),
-			fertilizer_used = fert_raw == "NPK",
-			fertilizer_type = ifelse(fert_raw == "NPK", "NPK", "none"),
-			# Guano plots receive no inorganic fertilizer; NPK rates are unreported
-			N_fertilizer = ifelse(fert_raw == "Guano", 0, NA_real_),
-			P_fertilizer = ifelse(fert_raw == "Guano", 0, NA_real_),
-			K_fertilizer = ifelse(fert_raw == "Guano", 0, NA_real_),
-			OM_used = fert_raw == "Guano",
-			OM_type = ifelse(fert_raw == "Guano", "guano", "none"),
-			treatment = paste(variety, tillage_raw, fert_raw, sep="; "),
-			country = "Peru",
-			adm1 = "Huancavelica",
-			adm2 = adm2,
-			adm3 = adm3,
-			location = location,
-			elevation = elevation,
-			latitude = latitude,
-			longitude = longitude,
-			geo_from_source = TRUE,
-			# Planting/harvest dates and plot geometry from Installation sheets of all 4 .xls workbooks
-			planting_date = "2006-11-14",
-			harvest_date = "2007-05-08",
-			plot_area = 28.35,
-			plant_spacing = 35,
-			row_spacing = 90,
-			seed_density = round(90 / 28.35 * 10000),
-			yield_part = "tubers",
-			yield_moisture = 100 - parse_num(rm[["Percentage Dry matter(%)"]]),
-			# Tuber dry-weight minerals converted from mg/kg DW to mg/g DW (terminag unit)
-			tuber_Fe = parse_num(rm[["Fe (mg/kg,DW)"]]) / 1000,
-			tuber_Mn = parse_num(rm[["Mn (mg/kg,DW)"]]) / 1000,
-			tuber_B = parse_num(rm[["B (mg/kg,DW)"]]) / 1000,
-			tuber_Cu = parse_num(rm[["Cu (mg/kg,DW)"]]) / 1000,
-			tuber_Zn = parse_num(rm[["Zn (mg/kg,DW)"]]) / 1000,
-			tuber_Ca = parse_num(rm[["Ca (mg/kg,DW)"]]) / 1000,
-			tuber_Mg = parse_num(rm[["Mg (mg/kg,DW)"]]) / 1000,
-			tuber_K = parse_num(rm[["K (mg/kg,DW)"]]) / 1000,
-			tuber_P = parse_num(rm[["P (mg/kg,DW)"]]) / 1000,
-			tuber_S = parse_num(rm[["S (mg/kg,DW)"]]) / 1000,
-			tuber_Na = parse_num(rm[["Na (mg/kg,DW)"]]) / 1000,
-			tuber_Al = parse_num(rm[["Al (mg/kg,DW)"]]) / 1000,
-			tuber_Ti = parse_num(rm[["Ti (mg/kg,DW)"]]) / 1000,
-			tuber_Cr = parse_num(rm[["Cr (mg/kg,DW)"]]) / 1000,
-			tuber_Se = parse_num(rm[["Se (mg/kg,DW)"]]) / 1000,
-			tuber_Pb = parse_num(rm[["Pb (mg/kg,DW)"]]) / 1000,
-			tuber_Cd = parse_num(rm[["Cd (mg/kg,DW)"]]) / 1000,
-			tuber_Mo = parse_num(rm[["Mo (mg/kg,DW)"]]) / 1000,
-			tuber_Co = parse_num(rm[["Co (mg/kg,DW)"]]) / 1000,
-			tuber_Ni = parse_num(rm[["Ni (mg/kg,DW"]]) / 1000,
-			merge_key = paste(
-				as.integer(rm$REP), variety, tillage_raw, fert_raw,
-				sprintf("%.1f", as.numeric(rm[["Code laboratory"]]))
-			),
-			stringsAsFactors = FALSE
-		)
-
-		dv <- data.frame(
-			merge_key = paste(
-				as.integer(rv$REP), trimws(rv[["Accession name"]]),
-				trimws(rv$Treatment), trimws(rv$Treatment2),
-				sprintf("%.1f", as.numeric(rv[["Code laboratory"]]))
-			),
-			# Primary ascorbic acid measurement in mg/100g FW (terminag unit for vitamin_C)
-			vitamin_C = parse_num(rv[["Ascorbic acid (mg/100g,FW)"]]),
-			stringsAsFactors = FALSE
-		)
-
-		d_site <- merge(dm, dv, by="merge_key", all=TRUE, sort=FALSE)
-		d_site$merge_key <- NULL
-		d_site
-	}
-
-	# Coordinates, elevation, and GADM-consistent adm2/adm3 from Minimal & Identification sheets of the .xls files
-	d1 <- process_site(
-		tmin_file = "TMIN200611_CCASAP_Tillaje.xls",
-		tvit_file = "TVIT200611_CCASAP_Tillaje.xls",
-		trial_id = "Ccasapata_2006",
-		adm2 = "Acobamba",
-		adm3 = "Paucara",
-		location = "Ccasapata",
-		elevation = 3766,
-		latitude = -12.7742,
-		longitude = -74.7643
+	sites <- data.frame(
+		file = c("200611_CCASAP_Tillaje.xls", "200611_HUANC_Santa_Rosa_Tillaje.xls"),
+		trial_id = c("Ccasapata_2006", "SantaRosa_2006"),
+		adm2 = c("Acobamba", "Huancavelica"),
+		adm3 = c("Paucara", "Huancavelica"),
+		location = c("Ccasapata", "Santa Rosa"),
+		longitude = c(-74.7643, -74.94753),
+		latitude = c(-12.7742, -12.78186),
+		elevation = c(3766, 3719)
 	)
 
-	d2 <- process_site(
-		tmin_file = "TMIN200611_HUANC_Santa_Rosa_Tillaje.xls",
-		tvit_file = "TVIT200611_HUANC_Santa_Rosa_Tillaje.xls",
-		trial_id = "SantaRosa_2006",
-		adm2 = "Huancavelica",
-		adm3 = "Huancavelica",
-		location = "Santa Rosa",
-		elevation = 3719,
-		latitude = -12.78186,
-		longitude = -74.94753
-	)
+	r <- NULL
+	for (i in 1:nrow(sites)) {
+		f1 <- ff[basename(ff) == paste0("TMIN", sites$file[i])]
+		f2 <- ff[basename(ff) == paste0("TVIT", sites$file[i])]
+		r1 <- carobiner::read.excel(f1, sheet="Minerals", skip=5)
+		r2 <- carobiner::read.excel(f2, sheet="VitaminC", skip=5)
+		r2 <- r2[, c("Code laboratory", "Ascorbic acid (mg/100g,FW)")]
+		names(r2)[2] <- "vitamin_C"
+		x <- merge(r1[!is.na(r1$REP), ], r2[!is.na(r2$vitamin_C), ], by="Code laboratory", all=TRUE)
+		x$trial_id <- sites$trial_id[i]
+		r <- rbind(r, x)
+	}
 
-	d <- rbind(d1, d2)
-	d$is_survey <- FALSE
+	# below the detection limit
+	for (v in grep("DW", names(r), value=TRUE)) {
+		r[[v]] <- as.numeric(ifelse(grepl("<", r[[v]]), 0, r[[v]]))
+	}
+
+	npk <- r$Treatment2 == "NPK"
+	tillage <- c(Barbecho="conventional", Chacma="reduced tillage", Chiwa="minimum tillage")
+
+	d <- data.frame(
+		record_id = 1:nrow(r),
+		trial_id = r$trial_id,
+		plot_id = as.character(r$Numeration),
+		rep = as.integer(r$REP),
+		crop = "potato",
+		variety = r[["Accession name"]],
+		variety_code = ifelse(grepl("^CIP", r$INSTN), r$INSTN, NA),
+		treatment = paste(r[["Accession name"]], r$Treatment, r$Treatment2, sep="; "),
+		land_prep_method = tillage[r$Treatment],
+		land_prep_implement = "foot plough",
+		fertilizer_used = npk,
+		fertilizer_type = ifelse(npk, "NPK", "none"),
+		N_fertilizer = ifelse(npk, NA, 0),
+		P_fertilizer = ifelse(npk, NA, 0),
+		K_fertilizer = ifelse(npk, NA, 0),
+		OM_used = !npk,
+		OM_type = ifelse(npk, "none", "guano"),
+		planting_date = "2006-11-14",
+		harvest_date = "2007-05-08",
+		plot_area = 28.35,
+		plant_spacing = 35,
+		row_spacing = 90,
+		plant_density = 10000 / (0.35 * 0.9),
+		yield_part = "tubers",
+		storage_moisture = 100 - r[["Percentage Dry matter(%)"]],
+		vitamin_C = r$vitamin_C,
+		# mg/kg to mg/g
+		tuber_Fe = r[["Fe (mg/kg,DW)"]] / 1000,
+		tuber_Mn = r[["Mn (mg/kg,DW)"]] / 1000,
+		tuber_B = r[["B (mg/kg,DW)"]] / 1000,
+		tuber_Cu = r[["Cu (mg/kg,DW)"]] / 1000,
+		tuber_Zn = r[["Zn (mg/kg,DW)"]] / 1000,
+		tuber_Ca = r[["Ca (mg/kg,DW)"]] / 1000,
+		tuber_Mg = r[["Mg (mg/kg,DW)"]] / 1000,
+		tuber_K = r[["K (mg/kg,DW)"]] / 1000,
+		tuber_P = r[["P (mg/kg,DW)"]] / 1000,
+		tuber_S = r[["S (mg/kg,DW)"]] / 1000,
+		tuber_Na = r[["Na (mg/kg,DW)"]] / 1000,
+		tuber_Al = r[["Al (mg/kg,DW)"]] / 1000,
+		tuber_Ti = r[["Ti (mg/kg,DW)"]] / 1000,
+		tuber_Cd = r[["Cd (mg/kg,DW)"]] / 1000,
+		tuber_Mo = r[["Mo (mg/kg,DW)"]] / 1000,
+		tuber_Ni = r[["Ni (mg/kg,DW"]] / 1000,
+		country = "Peru",
+		adm1 = "Huancavelica",
+		geo_from_source = TRUE,
+		on_farm = NA,
+		is_survey = FALSE
+	)
+	sites$file <- NULL
+	d <- merge(d, sites, by="trial_id")
+	d <- d[order(d$record_id), ]
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

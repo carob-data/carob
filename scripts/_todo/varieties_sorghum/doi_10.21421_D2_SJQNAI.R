@@ -9,18 +9,26 @@ Enhancing farmer's access to technology  for varietal demonstration trial ATASP-
 The Agricultural Transformation Agenda Support Program Phase 1 (AT ASP-1) of the Federal Government of Nigeria was launched m 2015 as a follow up to the previous. Agricultural  Transformation Agenda (ATA). It is expected to create in 120.000jobs along the value chain of priority commodities and add additional 20 million metric tons of food. Project activities included thematic training, on-farm technology  demonstrations, community seed production and formation of Innovation Platforms for market linkages. The project has made remarkable progress in enhancing access to quality seeds and other inputs to over 34.300 farmers while expanding knowledge of best-bet productron technologies in over 100 communities across three staple crop processing zones (SCPZ).
 "
 
+issues <- "
+	The planting date is not given; only that the data are for the 2016 season
+	Fertilizer use is not reported
+	Yields of 3.6 to 5.6 t/ha in four communities are much higher than elsewhere
+	The varieties 03H, 04H, 21128 and 1201-2N are not explained in the data (possibly hybrids)
+"
+
 notes <- "
-	On-farm sorghum varietal demos under ATASP-1 across three Nigerian SCPZs, 2016 (sister dataset to doi:10.21421/D2/ORJQWZ).
-	Treatment gives sorghum variety (standardized to ICSV 111, ICSV 400, Samsorg 44, local); grain yield in kg/ha (zeros kept).
-	LGA abbreviations expanded to GADM 4.1 (G/Mallam -> Garum Mallam, M/Madori -> Malam Maduri).
-	Community (GeoNames) and LGA fallback (GADM 4.1 adm2) coordinates reused from sister script doi:10.21421/D2/ORJQWZ (geo_from_source = FALSE).
-	Missing: Fertilizer rates, exact planting/harvest dates, irrigation, yield_moisture, and plot_area are not reported.
-	Not processed: Description .docx file: background text, no plot data.
+	Each community has one demonstration with two to four varieties (nearly always four), without replication
+	The three communities in Kware have two demonstrations, each with a local variety
+	The three zero yields are kept as failures of the crop
+	Coordinates are the same as for doi:10.21421/D2/ORJQWZ (fertilizer demonstrations in the same communities)
+	Koaoje (Bagudo) is Kaoje, and has the coordinates of that place
+	MISSING: harvest dates, irrigation, moisture content, plot area
+	NOT PROCESSED: the staple crop processing zone (SCPZ), which is a group of states
 "
 
 	uri <- "doi:10.21421/D2/SJQNAI"
-	group <- "agronomy"
-	ff  <- carobiner::get_data(uri, path, group)
+	group <- "varieties_sorghum"
+	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 		data_organization = "ICRISAT",
@@ -32,40 +40,44 @@ notes <- "
 		response_vars = "yield",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 90
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 100
 	)
 
 	f <- ff[basename(ff) == "Data file of ICRISAT on Varietal demonstration trial ATASP-1.xlsx"]
 	r <- carobiner::read.excel(f)
 
-	var <- trimws(as.character(r$Treatment))
-	var[var %in% c("ICSV111", "ICSV 111")] <- "ICSV 111"
-	var[var %in% c("ICSV400", "ICSV 400")] <- "ICSV 400"
-	var[tolower(var) == "samsorg 44"] <- "Samsorg 44"
-	var[tolower(var) == "local"] <- "local"
-
 	d <- data.frame(
 		country = "Nigeria",
-		site = carobiner::fix_name(r$SCPZ, "title"),
 		adm1 = carobiner::fix_name(r$State, "title"),
 		adm2 = carobiner::fix_name(r$LGA, "title"),
-		location = trimws(as.character(r$Community)),
-		variety = var,
-		treatment = var,
-		yield = as.numeric(r$GHvYld_C_kgha),
+		location = trimws(r$Community),
+		variety = trimws(r$Treatment),
+		yield = r$GHvYld_C_kgha,
 		crop = "sorghum",
 		yield_part = "grain",
+		yield_moisture = as.numeric(NA),
+		yield_isfresh = NA,
 		planting_date = "2016",
 		on_farm = TRUE,
 		is_survey = FALSE
 	)
 
-	## LGA names to GADM 4.1
-	d$adm2[d$adm2 == "G/mallam"] <- "Garum Mallam"
-	d$adm2[d$adm2 == "M/madori"] <- "Malam Maduri"
+	d$variety <- carobiner::replace_values(d$variety,
+		c("ICSV111", "ICSV400", "samsorg 44", "Local"),
+		c("ICSV 111", "ICSV 400", "Samsorg 44", "local")
+	)
 
-	## Community (GeoNames) and LGA (GADM 4.1) coordinates from sister ATASP-1 script doi:10.21421/D2/ORJQWZ
+	# a second demonstration starts after the first four varieties
+	d$record_id <- 1:nrow(d)
+	nr <- ave(d$record_id, d$adm2, d$location, FUN=seq_along)
+	d$trial_id <- paste(d$adm2, d$location, ifelse(nr > 4, 2, 1), sep="_")
+
+	# names in GADM 4.1
+	d$adm2 <- carobiner::replace_values(d$adm2, c("G/mallam", "M/madori"), c("Garum Mallam", "Malam Maduri"))
+	d$location[d$location == "Koaoje"] <- "Kaoje"
+
+	# coordinates of communities (GeoNames), or else of the LGA (GADM 4.1), from the script for doi:10.21421/D2/ORJQWZ
 	geo_loc <- data.frame(
 		adm2 = c("Gbako", "Lavun", "Lavun", "Lavun", "Wushishi", "Wushishi", "Auyo", "Auyo", "Auyo", "Gwaram", "Gwaram", "Gwaram", "Gwaram", "Hadejia", "Hadejia", "Hadejia", "Hadejia", "Kafin Hausa", "Kafin Hausa", "Malam Maduri", "Malam Maduri", "Malam Maduri", "Malam Maduri", "Malam Maduri", "Bebeji", "Bebeji", "Bunkure", "Dawakin Kudu", "Dawakin Kudu", "Kura", "Kura", "Rano", "Rano", "Rano", "Rano", "Dandi", "Dandi", "Dandi", "Dandi", "Dandi", "Ngaski", "Ngaski", "Ngaski", "Ngaski", "Bagudo", "Bagudo", "Bagudo", "Bagudo", "Bagudo", "Shanga", "Shanga", "Shanga", "Kware", "Kware"),
 		location = c("Shabalegbo", "Kutigi", "Lanle", "Rugachibo", "Makusidi", "Tungankawu", "Auyo", "Ayama", "Gamsarka", "Fagam", "Farin Dutse", "Kila", "Zandam", "Atafi 1", "Atafi 2", "Gagulmari", "Rumfa", "Ruba", "Sarawa", "M/Madori", "Mai Rakumi", "Makaddari", "Shayya", "Tonikutara", "Bebeji", "Gwarmai", "Gafan", "Dawakin Kudu", "Unguwar Duniya", "Dalili", "Dan Hassan", "Rurum S/Gari", "Rurum T/Gari", "Yalwa", "Zurgu", "Fana", "Geza", "Gorun Yamma", "Kamba", "Kyangakwai", "Kambuwa", "Libata", "Ngaski", "Utono", "Buya", "Ganten Tudu", "Kaoje", "Karallaje", "Takalafiya", "Duguraha", "Giron Masa", "Shanga", "Durbawa", "Hamma Ali"),
@@ -83,17 +95,16 @@ notes <- "
 		source = "GADM 4.1, adm2"
 	)
 
-	d <- merge(d, geo_loc, by=c("adm2", "location"), all.x=TRUE, sort=FALSE)
-	d <- merge(d, geo_adm2, by=c("adm1", "adm2"), all.x=TRUE, sort=FALSE)
+	d <- merge(d, geo_loc, by=c("adm2", "location"), all.x=TRUE)
+	d <- merge(d, geo_adm2, by=c("adm1", "adm2"), all.x=TRUE)
 	i <- is.na(d$longitude)
 	d$longitude[i] <- d$lon[i]
 	d$latitude[i] <- d$lat[i]
-	d$geo_uncertainty <- NA_real_
+	d$geo_uncertainty <- as.numeric(NA)
 	d$geo_uncertainty[i] <- d$uncertainty[i]
 	d$geo_source[i] <- d$source[i]
 	d$lon <- d$lat <- d$uncertainty <- d$source <- NULL
 	d$geo_from_source <- FALSE
-	d$trial_id <- paste(tolower(d$adm2), tolower(d$location), sep="_")
 
-	carobiner::write_files(path, meta, d, notes=notes)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

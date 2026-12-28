@@ -2,21 +2,14 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# irrigation_regime: water-restriction treatment (full irrigation, gs_max 0.15, gs_max 0.05)
-# tubers_per_plant: harvested tubers per plant (count)
-# tuber_dm_pct: tuber dry biomass concentration (%)
-# cwsi: crop water stress index from thermography
-# wet_surface_temp: wet reference surface temperature from thermography (degrees C)
-# air_temp: air temperature from thermography (degrees C)
-# foliage_air_dt: foliage minus air temperature difference (degrees C)
-# irrigation_event_depth: per-event drip irrigation depth (mm)
-# gs_max: maximum stomatal conductance (mol H2O m-2 s-1)
-# leaf_water_potential: leaf water potential (MPa)
-# leaf_d13C: leaf carbon-13 isotopic composition (per mil)
-# leaf_D13C: leaf carbon-13 isotopic discrimination (per mil)
-# tuber_d13C: tuber carbon-13 isotopic composition (per mil)
-# tuber_D13C: tuber carbon-13 isotopic discrimination (per mil)
-
+# irrigation_regime: threshold at which the crop was irrigated ("full irrigation", "gs_max 0.15" or "gs_max 0.05")
+# irrigation_depth: water applied in one irrigation (mm)
+# stomatal_conductance: light-saturated stomatal conductance of a leaflet (mol H2O m-2 s-1)
+# leaf_water_potential: water potential of the leaf (MPa)
+# cwsi: crop water stress index, from thermal images (0 to 1)
+# canopy_air_temperature_diff: canopy temperature minus air temperature (C)
+# leaf_D13C: discrimination against 13C in leaves (per mil)
+# tuber_D13C: discrimination against 13C in tubers (per mil)
 
 carob_script <- function(path) {
 
@@ -27,16 +20,20 @@ It developed a field experiment, with the aim to analyze Crop Water Stress Index
 "
 
 issues <- "
-	irrigation_amount reflects measured drip irrigation (39 DAP onward) and excludes ~469 mm approximate pre-drip furrow irrigations from the abstract; confirm whether to include.
+	The abstract of the paper has 0.50 as the lower stomatal conductance threshold; the methods and the dataset have 0.05 (used).
+	The paper reports 8% soil organic matter, against 1.4% for the later trials on this station; it is not used.
 "
 
 notes <- "
-	Potato CWSI drip-irrigation trial at CIP La Molina, Lima, Peru (12 plots of 18 m2; 0.3 x 1.0 m -> 33,333.33 plants/ha).
-	Assigned CIP La Molina coordinates (-12.0763, -76.9484; geo_from_source = FALSE, geo_uncertainty = 2000 m).
-	Data_dictionary.xls treatment labels (T1 full, T2 gs_max 0.15, T3 gs_max 0.05) used over abstract's shifted T1/T2 numbering.
-	Plot-level yield, yield_dry, yield_moisture, and tuber_density computed from plot mean PF, nT, and DBC; all 6 workbooks preserved in long.
-	Missing: planting_date, harvest_date, N_fertilizer, P_fertilizer, K_fertilizer.
-	Not processed: Data_dictionary.xls (codebook); ldw and tdw (IRMS analytical sample weights).
+	Potato, drip irrigated at three stomatal conductance thresholds; CIP, La Molina, October 2016 to January 2017.
+	Yield is the mean of 30 plants per plot, converted with 3.33 plants/m2 (1 x 0.3 m).
+	The dry matter content is from a sample of the tubers of the same 30 plants, dried at 60 C.
+	The abstract numbers the two thresholds T1 and T2; the data have T1 (full), T2 (0.15) and T3 (0.05).
+	The irrigation amount has 7 furrow irrigations of about 67 mm (0 to 30 days) and the measured drip irrigation (from 39 days).
+	Dates, variety, design, fertilizer and soil are from the paper.
+	Leaf and canopy measurements, soil moisture (30 cm) and drip irrigation are in the long table.
+	The coordinates are those of the CIP station in the other trials of this series.
+	NOT PROCESSED: 13C composition (the discrimination is used); weight of the isotope samples; wet reference temperature.
 "
 
 	uri <- "doi:10.21223/P3_PNJBH6"
@@ -45,139 +42,126 @@ notes <- "
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
 		data_organization = "CIP",
-		publication = NA,
+		publication = "doi:10.1007/s11540-018-9400-5",
 		project = NA,
-		design = NA,
+		design = "RCBD",
 		data_type = "experiment",
 		treatment_vars = "irrigation_regime",
-		response_vars = "yield;yield_dry;tuber_density;soil_GWC;soil_VWC;canopy_temperature",
+		response_vars = "yield;yield_dry;tuber_density;canopy_temperature;stomatal_conductance",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Gemini 4 Neon;Claude Opus 5.6",
 		carob_completion = 95
 	)
 
-	nas <- c("", "NA")
-	read_clean <- function(fname) {
-		x <- carobiner::read.excel(ff[basename(ff) == fname], na=nas)
-		names(x) <- trimws(names(x))
-		x
-	}
-	r1 <- read_clean("Harvest.xlsx")
-	r2 <- read_clean("CWSI.xlsx")
-	r3 <- read_clean("Dry_biomass.xlsx")
-	r4 <- read_clean("Irrigation.xlsx")
-	r5 <- read_clean("Eco-physiological.xlsx")
-	r6 <- read_clean("Tuber_isotopes.xlsx")
+	f1 <- ff[basename(ff) == "Harvest.xlsx"]
+	f2 <- ff[basename(ff) == "Dry_biomass.xlsx"]
+	f3 <- ff[basename(ff) == "Irrigation.xlsx"]
+	f4 <- ff[basename(ff) == "Eco-physiological.xlsx"]
+	f5 <- ff[basename(ff) == "CWSI.xlsx"]
+	f6 <- ff[basename(ff) == "Tuber_isotopes.xlsx"]
 
-	lab <- c(T1="full irrigation", T2="gs_max 0.15", T3="gs_max 0.05")
-	trat <- trimws(as.character(r1$trat))
-	regime <- unname(lab[trat])
-	regime[is.na(regime)] <- trat[is.na(regime)]
-	plots <- unique(data.frame(plot = as.integer(r1$plot), regime = regime))
-	plots <- plots[order(plots$plot), ]
+	r1 <- carobiner::read.excel(f1, fix_names=TRUE, na="NA")
+	r2 <- carobiner::read.excel(f2, fix_names=TRUE, na="NA")
+	r3 <- carobiner::read.excel(f3, fix_names=TRUE, na="NA")
+	r4 <- carobiner::read.excel(f4, fix_names=TRUE, na="NA")
+	r5 <- carobiner::read.excel(f5, fix_names=TRUE, na="NA")
+	r6 <- carobiner::read.excel(f6, fix_names=TRUE, na="NA")
 
-	# 0.3 m plant spacing x 1.0 m row spacing -> 33333.33 plants/ha (60 plants per 18 m2 plot)
-	pdens <- 10000 / (0.3 * 1.0)
-	pf_mean <- tapply(as.numeric(r1$PF), as.integer(r1$plot), mean, na.rm=TRUE)
-	nt_mean <- tapply(as.numeric(r1$nT), as.integer(r1$plot), mean, na.rm=TRUE)
-	dbc_mean <- tapply(as.numeric(r3$DBC), as.integer(r3$plot), mean, na.rm=TRUE)
-	lr_sum <- tapply(as.numeric(r4$Lr), as.integer(r4$plot), sum, na.rm=TRUE)
-	lr_cnt <- tapply(as.numeric(r4$Lr), as.integer(r4$plot), function(z) sum(!is.na(z) & z > 0))
+	# 1 x 0.3 m
+	density <- 10000 / (1 * 0.3)
 
-	pchar <- as.character(plots$plot)
-	y_fresh <- unname(pf_mean[pchar]) * pdens / 1000
-	dm_pct <- unname(dbc_mean[pchar])
+	tubers <- aggregate(cbind(PF, nT) ~ plot + trat, data=r1, mean)
+	drymatter <- aggregate(cbind(FW, DW) ~ plot, data=r2, sum)
+	r3 <- r3[!is.na(r3$Lr), ]
+	drip <- aggregate(cbind(mm=Lr, n=Lr > 0) ~ plot, data=r3, sum)
+
+	x <- merge(tubers, drymatter, by="plot")
+	x <- merge(x, drip, by="plot")
 
 	d <- data.frame(
-		record_id = seq_len(nrow(plots)),
-		trial_id = "LaMolina_CWSI",
+		record_id = as.integer(x$plot),
+		plot_id = as.character(x$plot),
+		irrigation_regime = c(T1="full irrigation", T2="gs_max 0.15", T3="gs_max 0.05")[x$trat],
+		# g/plant to kg/ha
+		yield = x$PF * density / 1000,
+		yield_dry = x$PF * density / 1000 * x$DW / x$FW,
+		yield_moisture = 100 * (1 - x$DW / x$FW),
+		tuber_density = x$nT * density,
+		irrigation_amount = 7 * 67 + x$mm,
+		irrigation_number = as.integer(7 + x$n),
+		trial_id = "CIP_2016",
 		country = "Peru",
 		adm1 = "Lima",
 		location = "La Molina",
-		# CIP La Molina station coordinates
+		site = "CIP experimental station",
 		latitude = -12.076289,
 		longitude = -76.948417,
+		elevation = 244,
 		geo_from_source = FALSE,
 		geo_uncertainty = 2000,
+		geo_source = "LLM memory",
 		crop = "potato",
-		plot_id = pchar,
-		treatment = plots$regime,
-		irrigation_regime = plots$regime,
-		plot_area = 3.6 * 5,
-		plant_spacing = 30,
-		row_spacing = 100,
-		plant_density = pdens,
-		tuber_density = unname(nt_mean[pchar]) * pdens,
-		yield = y_fresh,
-		yield_dry = y_fresh * dm_pct / 100,
-		yield_moisture = 100 - dm_pct,
-		yield_isfresh = TRUE,
+		variety = "UNICA",
 		yield_part = "tubers",
+		planting_date = "2016-10-03",
+		harvest_date = "2017-01-16",
+		plot_area = 18,
+		row_spacing = 100,
+		plant_spacing = 30,
+		plant_density = density,
 		irrigated = TRUE,
-		irrigation_method = "drip",
-		irrigation_amount = unname(lr_sum[pchar]),
-		irrigation_number = as.integer(unname(lr_cnt[pchar])),
+		irrigation_method = "furrow;drip",
+		# 180:120:160 kg/ha of N, P2O5 and K2O
+		fertilizer_used = TRUE,
+		N_fertilizer = 180,
+		P_fertilizer = 120 * 0.4364,
+		K_fertilizer = 160 * 0.8301,
+		N_splits = 2L,
+		soil_sand = 54,
+		soil_silt = 29,
+		soil_clay = 17,
+		soil_pH = 7.5,
+		soil_EC = 2.8,
 		on_farm = FALSE,
 		is_survey = FALSE
 	)
+	d$treatment <- d$irrigation_regime
+	# order of the plots; each block of 3 plots has the 3 treatments
+	d$rep <- as.integer(ceiling(d$record_id / 3))
 
-	rid <- function(p) d$record_id[match(as.character(p), d$plot_id)]
+	leaf <- data.frame(
+		record_id = as.integer(r4$plot),
+		DAP = as.integer(r4$dap),
+		stomatal_conductance = r4$gs_max,
+		leaf_water_potential = r4$LWP,
+		leaf_D13C = r4$Dleaf
+	)
+	leaf <- leaf[rowSums(!is.na(leaf)) > 2, ]
 
-	hh <- r2$hour
-	if (inherits(hh, "POSIXt")) {
-		hh <- format(hh, "%H:%M:%S", tz="UTC")
-	} else {
-		hh <- trimws(as.character(hh))
-	}
+	water <- data.frame(
+		record_id = as.integer(r3$plot),
+		DAP = as.integer(r3$dds),
+		depth = 30,
+		soil_GWC = r3$Hg / 100,
+		soil_VWC = r3$Hv / 100,
+		irrigation_depth = r3$Lr
+	)
 
-	l_harv <- data.frame(
-		record_id = rid(r1$plot),
-		order = as.integer(r1$plant),
-		fw_tubers = as.numeric(r1$PF),
-		tubers_per_plant = as.numeric(r1$nT)
-	)
-	l_dry <- data.frame(
-		record_id = rid(r3$plot),
-		order = as.integer(r3$plant),
-		subsample_fw_tubers = as.numeric(r3$FW),
-		subsample_dw_tubers = as.numeric(r3$DW),
-		tuber_dm_pct = as.numeric(r3$DBC)
-	)
-	l_cwsi <- data.frame(
-		record_id = rid(r2$pot),
-		DAP = as.integer(r2$dap),
-		time = hh,
-		cwsi = as.numeric(r2$CWSI),
-		canopy_temperature = as.numeric(r2$Tf),
-		wet_surface_temp = as.numeric(r2$Tw),
-		air_temp = as.numeric(r2$Ta),
-		foliage_air_dt = as.numeric(r2$dT)
-	)
-	l_irr <- data.frame(
-		record_id = rid(r4$plot),
-		DAP = as.integer(r4$dds),
-		# Hg (%) -> g/g (soil_GWC); Hv (%) -> cm3/cm3 (soil_VWC)
-		soil_GWC = as.numeric(r4$Hg) / 100,
-		soil_VWC = as.numeric(r4$Hv) / 100,
-		irrigation_event_depth = as.numeric(r4$Lr)
-	)
-	l_eco <- data.frame(
-		record_id = rid(r5$plot),
+	thermal <- data.frame(
+		record_id = as.integer(r5$pot),
 		DAP = as.integer(r5$dap),
-		gs_max = as.numeric(r5$gs_max),
-		leaf_water_potential = as.numeric(r5$LWP),
-		leaf_d13C = as.numeric(r5$dleaf),
-		leaf_D13C = as.numeric(r5$Dleaf)
-	)
-	l_iso <- data.frame(
-		record_id = rid(r6$plot),
-		order = as.integer(r6$plant),
-		tuber_d13C = as.numeric(r6$dtuber),
-		tuber_D13C = as.numeric(r6$Dtuber)
+		time = format(r5$hour, "%H:%M"),
+		canopy_temperature = r5$Tf,
+		canopy_air_temperature_diff = r5$dT,
+		cwsi = r5$CWSI
 	)
 
-	dlong <- carobiner::bindr(l_harv, l_dry, l_cwsi, l_irr, l_eco, l_iso)
+	# at harvest, 105 days after planting
+	iso <- aggregate(list(tuber_D13C=r6$Dtuber), list(record_id=as.integer(r6$plot)), mean)
+	iso$DAP <- 105L
 
-	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
+	long <- carobiner::bindr(leaf, water, thermal, iso)
+
+	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

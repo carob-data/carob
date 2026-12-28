@@ -6,19 +6,24 @@ carob_script <- function(path) {
 "
 5.5-Rabi (winter) crops-all nodes- Inter-cropping trial -Choochbehar-West Bengal
 
-Farmer participatory on-farm trials with CA technologies comparing with farmers' practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory alternative cropping systems trials were conducted comparing to exiting systems and to find out suitable and more profitable cropping systems, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers.
+Farmer participatory on-farm trials with CA technologies comparing with farmers’ practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory alternative cropping systems trials were conducted comparing to exiting systems and to find out suitable and more profitable cropping systems, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers.
 "
 
 issues <- "
-	The 2016-17 workbook repeats Durganagar site 12 treatments twice and labels 13 Maize+Napashak rows as year 2016-18.
+	Most of the data are copies from other trials and were not used. Only the grain samples of maize in 2016-17 are unique.
+	It is not known if these grain samples can be trusted. The dataset could be rejected.
 "
 
 notes <- "
-	On-farm maize and leafy-vegetable intercropping in Cooch Behar, West Bengal (2015-16, 2016-17); 2015 header says Bangladesh/Rangpur.
-	Air-dry grain yield (yield_isfresh = FALSE) and fresh intercrop yield converted from t/ha to kg/ha; plot size is 666.5 or 1333 m2.
-	P2O5 divided by 2.29 to elemental P; K is elemental; Napashak standardized to napa shak; district centroid imputed.
-	MISSING: yield_moisture (not reported in workbooks).
-	NOT PROCESSED: ponding, weeds, pesticides, biomass subsamples, soil analysis, prices, fertilizer product names, empty B/Zn columns, farmer names.
+	Maize with leafy vegetables, and sole maize. Only the grain yield for 2016-17 and the amounts of fertilizer were used.
+	2015-16 was not used: all biomass samples are 4.5 times those of Rangpur (hdl:11529/10548002),
+	grain samples are multiples of each other or of other plots, and most intercrop samples are the same as in Rangpur.
+	2016-17: the dates, varieties, irrigation and pesticides are those of Malda (hdl:11529/10548006), row by row.
+	The biomass and intercrop samples of 2016-17 are those of 2015-16, for other plots and crops.
+	Yield is the mean of three samples of 9 m2, because the formula in the workbook has the mean of several plots.
+	P2O5 and K2O were converted to P and K. The product with 20% boron is assumed to be Solubor.
+	MISSING: coordinates (the centroid of the district is used), planting dates, and moisture.
+	NOT PROCESSED: yields of the intercrops, labour, and all data that were copied.
 "
 
 	uri <- "hdl:11529/10548005"
@@ -27,184 +32,86 @@ notes <- "
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=1,
 		data_organization = "CIMMYT; UBKV",
-		publication = NA,
+		publication = "doi:10.1016/j.fcr.2019.04.005",
 		project = "SRFSI",
-		design = NA,
+		carob_date = "202?-??-??",
+		design = "on-farm, farmers as replicates, unbalanced",
 		data_type = "on-farm experiment",
 		treatment_vars = "intercrops",
 		response_vars = "yield",
+		carob_completion = 60,
 		carob_contributor = NA,
-		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 70
+		carob_LLM = "Claude Opus 5.6"
 	)
 
-	read_irr <- function(f, site_no, tmnt, seq_id, tmnt_no = NULL) {
-		n <- length(site_no)
-		empty <- data.frame(irrigated=rep(NA, n), irrigation_number=rep(NA_integer_, n), irrigation_amount=rep(NA_real_, n))
-		sh <- readxl::excel_sheets(f)
-		ish <- sh[grepl("irrig", sh, ignore.case=TRUE)]
-		if (!length(ish)) return(empty)
-		ri <- tryCatch(as.data.frame(carobiner::read.excel.hdr(f, sheet=ish[1], skip=4, hdr=2, col_types="text")), error=function(e) NULL)
-		if (is.null(ri) || !nrow(ri)) return(empty)
-		if (!"Site.No" %in% names(ri) && "Unique.Farmer.s.code" %in% names(ri)) ri$Site.No <- ri$Unique.Farmer.s.code
-		if (!"Site.No" %in% names(ri)) return(empty)
-		# drop blank rows
-		keep <- !is.na(ri$Site.No) & nzchar(trimws(as.character(ri$Site.No)))
-		ri <- ri[keep, , drop=FALSE]
-		if (!nrow(ri)) return(empty)
-		dcols <- grep("Date\\.of\\.irrigation|Irrigation\\.[0-9]+_Date", names(ri), ignore.case=TRUE)
-		nirr <- if (length(dcols)) apply(ri[, dcols, drop=FALSE], 1, function(z) sum(!is.na(z) & !(trimws(as.character(z)) %in% c("", "0", "-", "NA", "na")))) else rep(NA_integer_, nrow(ri))
-		wcols <- grep("Irrigation\\.water\\.(ha\\.cm|cm\\.ha)", names(ri), ignore.case=TRUE)
-		iamt <- rep(NA_real_, nrow(ri))
-		if (length(wcols)) {
-			wv <- trimws(as.character(ri[[wcols[1]]]))
-			wv[wv %in% c("", "-", "NA", "na", "#DIV/0!", "#VALUE!", "#REF!")] <- NA_character_
-			# ha-cm to mm (x 10)
-			iamt <- as.numeric(wv) * 10
-		}
-		# match on (Site.No, Tmnt, seq) then fallback to (Site.No, Tmnt.No, seq) or (Site.No, seq)
-		idx <- rep(NA_integer_, n)
-		if (!is.null(tmnt) && "Tmnt" %in% names(ri)) {
-			ri_seq <- ave(seq_len(nrow(ri)), trimws(as.character(ri$Site.No)), trimws(as.character(ri$Tmnt)), FUN=seq_along)
-			idx <- match(paste(trimws(as.character(site_no)), trimws(as.character(tmnt)), seq_id), paste(trimws(as.character(ri$Site.No)), trimws(as.character(ri$Tmnt)), ri_seq))
-		}
-		if (all(is.na(idx)) && !is.null(tmnt_no) && "Tmnt.No" %in% names(ri)) {
-			ri_seq <- ave(seq_len(nrow(ri)), trimws(as.character(ri$Site.No)), trimws(as.character(ri$Tmnt.No)), FUN=seq_along)
-			idx <- match(paste(trimws(as.character(site_no)), trimws(as.character(tmnt_no)), seq_id), paste(trimws(as.character(ri$Site.No)), trimws(as.character(ri$Tmnt.No)), ri_seq))
-		}
-		if (all(is.na(idx))) {
-			ri_seq <- ave(seq_len(nrow(ri)), trimws(as.character(ri$Site.No)), FUN=seq_along)
-			idx <- match(paste(trimws(as.character(site_no)), seq_id), paste(trimws(as.character(ri$Site.No)), ri_seq))
-		}
-		m_nirr <- as.integer(nirr[idx])
-		m_iamt <- iamt[idx]
-		m_nirr[!is.na(m_nirr) & m_nirr == 0 & is.na(m_iamt)] <- NA_integer_
-		m_irr <- ifelse((!is.na(m_nirr) & m_nirr > 0) | (!is.na(m_iamt) & m_iamt > 0), TRUE, ifelse(!is.na(m_iamt) & m_iamt == 0, FALSE, NA))
-		data.frame(irrigated=m_irr, irrigation_number=m_nirr, irrigation_amount=m_iamt)
+	# There is one workbook per season and node (or for all nodes together), with one sheet per topic.
+	# In all sheets, the header starts with "Year" and the plots are listed in the same order.
+	# This function returns the rows with plots, with the text of the (one or two) header rows as names.
+	get_sheet <- function(f, topic) {
+		s <- grep(topic, readxl::excel_sheets(f), value=TRUE, ignore.case=TRUE)
+		if (length(s) == 0) return(NULL)
+		r <- as.data.frame(carobiner::read.excel(f, sheet=s[length(s)], col_names=FALSE, col_types="text", na=c("", "NA"), n_max=400))
+		r[] <- lapply(r, \(x) gsub("[[:space:]]+", " ", trimws(x)))
+		first <- which(r[[1]] %in% c("Year"))[1]
+		plots <- grep("^20[0-9][0-9]", r[[1]])
+		header <- apply(r[first:(plots[1]-1), ], 2, \(x) paste(x[!is.na(x)], collapse="_"))
+		r <- r[plots, ]
+		names(r) <- header
+		r
 	}
 
-	as_date <- function(x) {
-		if (inherits(x, "POSIXt") || inherits(x, "Date")) return(as.character(as.Date(x)))
-		if (is.numeric(x)) return(as.character(as.Date(x, origin="1899-12-30")))
-		x <- trimws(as.character(x))
-		x[!nzchar(x)] <- NA_character_
-		out <- rep(NA_character_, length(x))
-		iso <- !is.na(x) & nchar(x) >= 10 & substr(x, 5, 5) == "-"
-		out[iso] <- substr(x[iso], 1, 10)
-		out
-	}
-	num <- function(x) {
-		if (is.null(x)) return(NA_real_)
-		if (is.numeric(x)) return(x)
-		x <- trimws(as.character(x))
-		x[x %in% c("", "-", "NA")] <- NA_character_
-		as.numeric(x)
-	}
-	blank <- function(x) {
-		x <- trimws(as.character(x))
-		x[!nzchar(x) | x == "NA"] <- NA_character_
-		x
-	}
+	f <- ff[grepl("2016-17", basename(ff))]
+	r <- get_sheet(f, "Grain Harvest")
+	ferts <- get_sheet(f, "Fertilizer am")
+	price <- get_sheet(f, "farm gate")
 
-	second <- c(
-		"Maize+Red Amaranth"="red amaranth",
-		"Maize+Spinach"="spinach",
-		"Maize+Napashak"="napa shak",
-		"Maize+Bathua"="bathua",
-		"Maize+Coriander"="coriander"
+	d <- data.frame(
+		location = carobiner::fix_name(r[[6]], "title"),
+		treatment = r[[9]],
+		crop = "maize",
+		intercrops = tolower(gsub("Maize\\+|Sole Maize", "", r[[9]])),
+		plot_area = as.numeric(r[[11]]),
+		row_spacing = as.numeric(r[[15]]) * 100,
+		# three samples (g) of 9 m2
+		yield = rowMeans(sapply(r[17:19], as.numeric)) / 9 * 10,
+		crop_price = as.numeric(price[[12]])
 	)
-	leaf_part <- c(
-		"red amaranth"="leaves",
-		"spinach"="leaves",
-		"napa shak"="leaves",
-		"bathua"="leaves",
-		"coriander"="leaves"
-	)
+	d$intercrops[d$intercrops == ""] <- NA
+	d$intercrops <- gsub("napashak", "napa shak", d$intercrops)
+	d$intercrops <- gsub("coriander", "cilantro", d$intercrops)
 
-	one <- function(f) {
-		r1 <- as.data.frame(carobiner::read.excel.hdr(f, sheet="4- Stand counts & Phenology", skip=4, hdr=2))
-		r2 <- as.data.frame(carobiner::read.excel.hdr(f, sheet="13 - Grain Harvest ", skip=4, hdr=2))
-		r3 <- as.data.frame(carobiner::read.excel.hdr(f, sheet="6 - Fertilizer amounts ", skip=4, hdr=2))
-		r4 <- as.data.frame(carobiner::read.excel.hdr(f, sheet="15-Intercrop", skip=4, hdr=2))
-		r1 <- r1[!is.na(r1$Tmnt) & !is.na(r1$Node), ]
-		r2 <- r2[!is.na(r2$Tmnt), ]
-		r3 <- r3[!is.na(r3$Tmnt), ]
-		r4 <- r4[!is.na(r4$Tmnt), ]
-		add_seq <- function(x) ave(seq_len(nrow(x)), x$Site.No, x$Tmnt, FUN=seq_along)
-		r1$seq <- add_seq(r1)
-		r2$seq <- add_seq(r2)
-		r3$seq <- add_seq(r3)
-		r4$seq <- add_seq(r4)
-		key <- function(x) paste(x$Site.No, x$Tmnt, x$seq)
-		ig <- match(key(r1), key(r2))
-		ifr <- match(key(r1), key(r3))
-		irr <- read_irr(f, r1$Site.No, r1$Tmnt, r1$seq, if ("Tmnt.No" %in% names(r1)) r1$Tmnt.No else NULL)
-		ii <- match(key(r1), key(r4))
+	## fertilizer (g/plot): NPK 10-26-26, boron (20%), urea, KCl, and boron
+	kgha <- sapply(ferts[c(17, 24, 31, 38, 45)], as.numeric) * 10 / d$plot_area
+	d$fertilizer_type <- "NPK;urea;KCl;Solubor"
+	d$N_fertilizer <- kgha[,1] * 0.10 + kgha[,3] * 0.46
+	d$P_fertilizer <- kgha[,1] * 0.26 / 2.29
+	d$K_fertilizer <- (kgha[,1] * 0.26 + kgha[,4] * 0.60) / 1.2051
+	d$B_fertilizer <- (kgha[,2] + kgha[,5]) * 0.20
 
-		hv_name <- intersect(c("Datw.of.harvest.dd.mm.yy", "Date.of.harvest.dd.mm.yy"), names(r1))[1]
-		hd <- as_date(r1[[hv_name]])
-		hd[!is.na(hd) & hd > "2018-06-05"] <- NA_character_
-		sp <- num(r1$Row.spacing.cm)
-		sp[!is.na(sp) & sp == 0] <- NA_real_
-
-		hi <- num(r2$HI[ig])
-		hi <- ifelse(!is.na(hi) & hi <= 1.5, hi * 100, hi)
-		veg <- unname(second[as.character(r1$Tmnt)])
-		base <- data.frame(
-			country = "India",
-			adm1 = "West Bengal",
-			adm2 = "Cooch Behar",
-			location = carobiner::fix_name(trimws(as.character(r1$Node)), "title"),
-			latitude = 26.324,
-			longitude = 89.448,
-			trial_id = paste(carobiner::fix_name(trimws(as.character(r1$Node)), "title"), r1$Year, r1$seq),
-			plot_id = paste(r1$Site.No, r1$Tmnt, r1$seq),
-			season = "rabi",
-			treatment = as.character(r1$Tmnt),
-			variety = blank(r1$Variety),
-			plot_area = num(r1$Plot.size.m2),
-			row_spacing = sp,
-			planting_date = as_date(r1$Date.of.seeding.dd.mm.yy),
-			harvest_date = hd,
-			anthesis_days = num(r1$X50pct.anthesis.DAS),
-			maturity_days = num(r1$X80pct.physiological.maturity.DAS),
-			seed_rate = num(r1$Seedrate.kg.ha),
-			yield = num(r2$Calculation_Grain.yield.t.ha[ig]) * 1000,
-			harvest_index = hi,
-			N_fertilizer = num(r3$N.kg.ha[ifr]),
-			P_fertilizer = num(r3$P2O5.kg.ha[ifr]) / 2.29,
-			K_fertilizer = num(r3$K.kg.ha[ifr]),
-			irrigated = irr$irrigated,
-			irrigation_number = irr$irrigation_number,
-			irrigation_amount = irr$irrigation_amount,
-			on_farm = TRUE,
-			is_survey = FALSE,
-			geo_from_source = FALSE,
-			yield_isfresh = FALSE
-		)
-		base$crop <- "maize"
-		base$intercropped <- !is.na(veg)
-		base$intercrops <- ifelse(is.na(veg), "none", veg)
-		base$yield_part <- "grain"
-		veg_rows <- !is.na(veg)
-		leaf <- base[veg_rows, ]
-		leaf$crop <- veg[veg_rows]
-		leaf$intercropped <- TRUE
-		leaf$intercrops <- "maize"
-		leaf$yield_part <- unname(leaf_part[leaf$crop])
-		leaf$yield <- num(r4$Intercrop.t.ha[ii])[veg_rows] * 1000
-		leaf$yield_isfresh <- TRUE
-		leaf$seed_rate <- num(r4$Seed.rate.of.intercrop.kg.ha[ii])[veg_rows]
-		leaf$variety <- NA_character_
-		leaf$anthesis_days <- NA_real_
-		leaf$harvest_index <- NA_real_
-		rbind(base, leaf)
-	}
-
-	ff <- ff[basename(ff) %in% c("Inter-cropping 2015-15-all nodes-Choochbehar.xlsx", "Inter-cropping 2016-17-all nodes-Choochbehar.xlsx")]
-	d <- do.call(rbind, lapply(ff, one))
-	d$intercrops[is.na(d$intercrops)] <- "none"
+	d$country <- "India"
+	d$adm1 <- "West Bengal"
+	d$adm2 <- "Cooch Behar"
+	d$latitude <- 26.324
+	d$longitude <- 89.448
+	d$geo_from_source <- FALSE
 	d$geo_uncertainty <- 15000
+	d$season <- "rabi"
+	d$planting_date <- "2016"
+	d$crop_rotation <- ifelse(is.na(d$intercrops), "rice;maize", paste0("rice;maize_", d$intercrops))
+
+	## the plots of a farmer start with sole maize (site numbers are not unique)
+	d$field_id <- cumsum(d$treatment == "Sole Maize")
+	d$location <- ave(d$location, d$field_id, FUN=\(x) x[1])
+	d$trial_id <- paste(d$location, "2016-17", sep="_")
+	d$plot_id <- paste(d$trial_id, d$field_id, 1:nrow(d), sep="_")
+	d$field_id <- paste(d$location, d$field_id, sep="_")
+	d$on_farm <- TRUE
+	d$is_survey <- FALSE
+	d$irrigated <- NA
+	d$yield_part <- "grain"
+	d$yield_isfresh <- TRUE
+	d$yield_moisture <- as.numeric(NA)
+	d$currency <- "INR"
+
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

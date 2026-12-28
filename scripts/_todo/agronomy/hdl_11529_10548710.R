@@ -9,13 +9,33 @@ Maize experiment with increasing rates of nitrogen to develop a calibration for 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Edo. México.
 "
 
+issues <- "
+	The trial in Huamantla (2013, 24 plots) is also in hdl_11529_10548715 (Tlaxcala), with the same yields and NDVI.
+	It was left out here because Huamantla is in Tlaxcala; the planting date here (2013-06-19) is after the first NDVI.
+	Rates of TSP and KCl are taken as amounts of product, except in El Batán.
+	hdl_11529_10548723 has 80 kg P2O5 and 70 kg K2O for Juchitepec (174 kg TSP, 117 kg KCl), and it agrees for Temamatla.
+	The P rate of El Batán is 40 kg P2O5/ha in 2014; '40 kg/ha TSP' in 2015 is assumed to be P2O5 as well.
+	El Batán 2014 had its highest yields without N; there is no explanation in the data.
+	P and K are not reported for Chapingo, and K not for El Batán.
+	It is not reported if the trials were on farm or on a station, except for El Batán (CIMMYT).
+"
+
 notes <- "
-	Maize N-rate trials for GreenSeeker calibration in Edo. Mexico (plus Huamantla, Tlaxcala); approximate municipality centroids imputed.
-	Yield is kg/ha at 14% moisture; P2O5, TSP, SSP, DAP, and KCl converted to elemental P and K; daily weather stored in wth.
-	Texcoco 2012 conservation agriculture mapped to reduced tillage; Tejupilgo matched to Tejupilco; 2015 two-day planting range left NA.
-	Non-numeric NDVI cells (one period and two date strings) dropped from long table; 2014 \"41780 after rain fed\" stored as rainfed.
-	MISSING: harvest_date (not reported in workbooks).
-	NOT PROCESSED: map sheets and phenology stage names.
+	Phenology stages are in the long table, with the NDVI on the same date.
+	sampled_plot_area is the harvested area ('Plot size' in the data sheets); plot_area is from the Map sheets.
+	plant_density is the population at harvest.
+	Coordinates are for the municipality; geo_uncertainty is the distance to its farthest border (GADM 4.1).
+	The N product is not reported; it is 'unknown' in fertilizer_type.
+	Chapingo: 4 N rates at planting (0 to 60) by 3 rates later on (0, 60, 120 kg/ha); N_fertilizer is the total.
+	For Chapingo the plant population (e.g. 54.348) is in thousands per ha.
+	Plant counts of Tejupilco, San Miguel and Metepec (27 to 48) were not used; the area they refer to is not clear.
+	Coordinates of El Batán are from the source; the longitude is given without the minus sign.
+	El Batán 2015 was planted on May 28 and 29.
+	NDVI date 2013-03-15 (Tejupilco) is 2012-03-15; planting date '16/06/012' (San Miguel) is 2012-06-16.
+	'INIFAP - CEVAMEX' is given as the hybrid in Chapingo; that is an organization, so variety is missing.
+	'Conservation agriculture' (Chapingo) is coded as minimum tillage.
+	MISSING: harvest_date.
+	NOT PROCESSED: the field maps.
 "
 
 	uri <- "hdl:11529/10548710"
@@ -26,416 +46,365 @@ notes <- "
 		data_organization = "CIMMYT",
 		publication = NA,
 		project = NA,
-		design = NA,
+		design = "RCBD; split plot in Chapingo",
 		data_type = "experiment",
-		treatment_vars = "N_fertilizer",
+		treatment_vars = "N_fertilizer;N_splits",
 		response_vars = "yield;NDVI",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85
+		carob_LLM = "Gemini 4 Neon;Claude Opus 5.6",
+		carob_completion = 95
 	)
 
-	read_gs_wth <- function(files, adm1, default_loc, default_lat, default_lon, coord_fn) {
-		parse_wdate <- function(x) {
-			x <- trimws(as.character(x))
-			out <- rep(NA_character_, length(x))
-			ser <- !is.na(x) & nchar(x) == 5 & !grepl("[^0-9]", x)
-			if (any(ser)) {
-				v <- as.numeric(x[ser])
-				ok <- v > 35000 & v < 50000
-				out[which(ser)[ok]] <- as.character(as.Date(v[ok], origin="1899-12-30"))
-			}
-			iso <- is.na(out) & !is.na(x) & grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}", x)
-			if (any(iso)) out[iso] <- substr(x[iso], 1, 10)
-			dmy <- is.na(out) & !is.na(x) & grepl("^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4}$", x)
-			if (any(dmy)) {
-				parts <- strsplit(x[dmy], "/")
-				a <- vapply(parts, function(p) as.integer(p[1]), 0L)
-				b <- vapply(parts, function(p) as.integer(p[2]), 0L)
-				y <- vapply(parts, function(p) as.integer(p[3]), 0L)
-				y <- ifelse(y < 100L, y + 2000L, y)
-				mdy <- any(b > 12L, na.rm=TRUE) && !any(a > 12L, na.rm=TRUE)
-				mon <- ifelse(mdy, a, b); day <- ifelse(mdy, b, a)
-				ok <- !is.na(mon) & mon >= 1L & mon <= 12L & !is.na(day) & day >= 1L & day <= 31L & y >= 2000L & y <= 2030L
-				dts <- as.Date(sprintf("%04d-%02d-%02d", y[ok], mon[ok], day[ok]), format="%Y-%m-%d")
-				out[which(dmy)[ok]] <- as.character(dts)
-			}
-			out
-		}
-		w_num <- function(x) {
-			x <- trimws(gsub(",", ".", as.character(x)))
-			x[x %in% c("", "-", "NA", "na", "N/A", "SD", "s/d", "#VALUE!", "#DIV/0!")] <- NA_character_
-			bad <- !is.na(x) & grepl("[A-Za-z/]", x)
-			x[bad] <- NA_character_
-			as.numeric(x)
-		}
-		out <- list()
-		for (f in files) {
-			if (!grepl("\\.xlsx$", f)) next
-			sh <- readxl::excel_sheets(f)
-			ws <- sh[grepl("wheather|weather", sh, ignore.case=TRUE)]
-			for (s in ws) {
-				rw <- as.data.frame(carobiner::read.excel(f, sheet=s, col_names=FALSE, col_types="text"))
-				if (nrow(rw) < 5 || ncol(rw) < 3) next
-				# Find header row (contains Date/Dia/Day or Temp/Max) in rows 1..6
-				hrow <- which(apply(rw[1:min(6, nrow(rw)), , drop=FALSE], 1, function(z) any(grepl("^(Date|Dia|Day|Fecha)$", trimws(z), ignore.case=TRUE))))
-				if (!length(hrow)) {
-					# Some sheets have data directly from row 4 with row 3 header
-					hrow <- which(apply(rw[1:min(6, nrow(rw)), , drop=FALSE], 1, function(z) any(grepl("max", z, ignore.case=TRUE))))
-				}
-				if (!length(hrow)) next
-				hrow <- hrow[1]
-				hdr <- trimws(as.character(unlist(rw[hrow, ])))
-				dcols <- which(grepl("^(Date|Dia|Day|Fecha)$", hdr, ignore.case=TRUE))
-				if (!length(dcols)) {
-					# fallback: column immediately before each T.Max column
-					mc <- which(grepl("max", hdr, ignore.case=TRUE))
-					dcols <- mc[mc > 1] - 1L
-				}
-				for (dc in dcols) {
-					if (dc + 2L > ncol(rw)) next
-					# Station name from rows 1..(hrow-1) near column dc..dc+2
-					loc <- default_loc
-					if (hrow > 1L) {
-						cand <- trimws(as.character(unlist(rw[1:(hrow - 1L), max(1L, dc - 1L):min(ncol(rw), dc + 2L)])))
-						cand <- cand[!is.na(cand) & nzchar(cand) & !grepl("^(Municipio|Estaci|JULIO|AGOSTO|JUNIO|MAYO|Date|Dia)", cand, ignore.case=TRUE)]
-						if (length(cand)) loc <- cand[1]
-					}
-					sub <- rw[(hrow + 1L):nrow(rw), , drop=FALSE]
-					dts <- parse_wdate(sub[[dc]])
-					ok <- !is.na(dts)
-					if (!any(ok)) next
-					# Check next 2-3 cols for max/min/rain
-					jend <- min(ncol(rw), dc + 3L)
-					hblk <- tolower(hdr[dc:jend])
-					jmax <- which(grepl("max", hblk))[1]
-					jmin <- which(grepl("min", hblk))[1]
-					jrain <- which(grepl("rain|lluvia|prec", hblk))[1]
-					tmax <- if (!is.na(jmax)) w_num(sub[[dc + jmax - 1L]][ok]) else w_num(sub[[dc + 1L]][ok])
-					tmin <- if (!is.na(jmin)) w_num(sub[[dc + jmin - 1L]][ok]) else w_num(sub[[dc + 2L]][ok])
-					prec <- if (!is.na(jrain)) w_num(sub[[dc + jrain - 1L]][ok]) else rep(NA_real_, sum(ok))
-					cc <- coord_fn(loc, default_lat, default_lon)
-					w <- data.frame(
-						country = "Mexico", adm1 = adm1, location = loc,
-						latitude = cc[1], longitude = cc[2],
-						geo_from_source = FALSE, geo_uncertainty = 10000,
-						date = dts[ok], tmax = tmax, tmin = tmin, prec = prec
-					)
-					w <- w[!(is.na(w$tmax) & is.na(w$tmin) & is.na(w$prec)), ]
-					if (nrow(w)) out[[length(out) + 1L]] <- w
-				}
-			}
-		}
-		if (!length(out)) return(NULL)
-		w <- do.call(rbind, out)
-		if (all(is.na(w$prec))) w$prec <- NULL
-		w[!duplicated(w[, c("location", "date")]), ]
-	}
+	f2011 <- ff[basename(ff) == "GreenSeeker Edo. México 2011-2012.xlsx"]
+	f2012 <- ff[basename(ff) == "GreenSeeker Edo. México 2012.xlsx"]
+	f2013 <- ff[basename(ff) == "GreenSeeker Edo. México 2013.xlsx"]
+	f2014 <- ff[basename(ff) == "GreenSeeker Edo. México 2014.xlsx"]
+	f2015 <- ff[basename(ff) == "GreenSeeker Edo. México 2015.xlsx"]
 
-	num <- function(x) {
-		x <- trimws(as.character(x))
-		x[x %in% c("", "NA", "-", ".")] <- NA_character_
-		bad <- !is.na(x) & (grepl("[A-Za-z]", x) | grepl("/", x))
-		x[bad] <- NA_character_
-		as.numeric(x)
-	}
-	n_rate <- function(x) {
-		x0 <- trimws(as.character(x))
-		trip <- !is.na(x0) & grepl("^[0-9]+(\\s*-\\s*[0-9]+){2}$", x0)
-		x0[trip] <- sub("\\s*-.*", "", x0[trip])
-		num(x0)
-	}
+	r1 <- carobiner::read.excel.hdr(f2011, sheet="Data-Tejupilco ", hdr=1, skip=3)
+	r2 <- carobiner::read.excel.hdr(f2012, sheet="Data-Texcoco (Chapingo)", hdr=1, skip=3, na=c("", "-", "."))
+	r3 <- carobiner::read.excel.hdr(f2012, sheet="Data-San Miguel (Tejupilco)", hdr=1, skip=3)
+	r4 <- carobiner::read.excel.hdr(f2012, sheet="Data-Metepec", hdr=1, skip=3)
+	r5 <- carobiner::read.excel.hdr(f2012, sheet="Data-Cocotitlán (Las Cruces)", hdr=1, skip=3)
+	r6 <- carobiner::read.excel.hdr(f2013, sheet="Data-Juchitepec (Los Cedros)", hdr=1, skip=3)
+	r7 <- carobiner::read.excel.hdr(f2013, sheet="Data-Temantla (Los Reyes)", hdr=1, skip=3)
+	r8 <- carobiner::read.excel.hdr(f2014, sheet="Data-El Batan (Texcoco)", hdr=1, skip=3)
+	r9 <- carobiner::read.excel.hdr(f2015, sheet="Data-El Batan (Texcoco)", hdr=1, skip=3)
 
-	parse_one <- function(v, dmy) {
-		v <- trimws(gsub("[\r\n]", " ", as.character(v)))
-		if (is.na(v) || !nzchar(v) || v %in% c("NA", "-")) return(NA_character_)
-		lead <- substr(v, 1, 5)
-		if (nchar(v) >= 5 && gsub("[^0-9]", "", lead) == lead) {
-			return(as.character(as.Date(as.numeric(lead), origin="1899-12-30")))
-		}
-		if (grepl("[A-Za-z]", v)) {
-			p <- strsplit(v, "-")[[1]]
-			if (length(p) != 3) return(NA_character_)
-			mon <- match(tolower(substr(p[2], 1, 3)), c("jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"))
-			if (is.na(mon)) return(NA_character_)
-			day <- as.numeric(p[1])
-			yr <- as.numeric(p[3])
-			if (is.na(day) || is.na(yr)) return(NA_character_)
-			if (yr < 100) yr <- yr + 2000
-			return(sprintf("%04d-%02d-%02d", yr, mon, day))
-		}
-		p <- strsplit(v, "/")[[1]]
-		if (length(p) != 3) return(NA_character_)
-		a <- as.numeric(p[1])
-		b <- as.numeric(p[2])
-		yr <- as.numeric(p[3])
-		if (any(is.na(c(a, b, yr)))) return(NA_character_)
-		if (yr < 100) yr <- yr + 2000
-		if (yr < 1990 || yr > 2030) return(NA_character_)
-		if (a > 12) {
-			day <- a
-			mon <- b
-		} else if (b > 12) {
-			day <- b
-			mon <- a
-		} else if (isTRUE(dmy)) {
-			day <- a
-			mon <- b
-		} else if (isFALSE(dmy)) {
-			day <- b
-			mon <- a
-		} else {
-			return(NA_character_)
-		}
-		if (mon < 1 || mon > 12 || day < 1 || day > 31) return(NA_character_)
-		sprintf("%04d-%02d-%02d", yr, mon, day)
-	}
+	# daily weather
+	r1w <- carobiner::read.excel(f2011, sheet="Wheather", range="C5:E95", fix_names=TRUE)
+	r2w <- carobiner::read.excel(f2012, sheet="Wheather", range="B5:D128", fix_names=TRUE)
+	r3w <- carobiner::read.excel(f2012, sheet="Wheather", range="H5:J97", fix_names=TRUE)
 
-	parse_date <- function(x, dmy) {
-		vapply(x, parse_one, character(1), dmy=dmy, USE.NAMES=FALSE)
-	}
-
-	day_order <- function(x) {
-		a <- c()
-		b <- c()
-		for (v in x) {
-			p <- strsplit(as.character(v), "/")[[1]]
-			if (length(p) != 3) next
-			a <- c(a, as.numeric(p[1]))
-			b <- c(b, as.numeric(p[2]))
-		}
-		if (length(a) == 0) return(NA)
-		if (any(a > 12, na.rm=TRUE) && !any(b > 12, na.rm=TRUE)) return(TRUE)
-		if (any(b > 12, na.rm=TRUE) && !any(a > 12, na.rm=TRUE)) return(FALSE)
-		NA
-	}
-
-	site_key <- function(x) {
-		x <- tolower(trimws(as.character(x)))
-		x <- chartr("áéíóúñü", "aeiounu", x)
-		x <- sub(" 20[0-9]{2}$", "", x)
-		x <- sub("^data[- ]*", "", x)
-		x <- sub("^el ", "", x)
-		gsub("[^a-z0-9]", "", x)
-	}
-
-	oxide_kg <- function(txt, oxide, div) {
-		txt <- trimws(as.character(txt[1]))
-		if (is.na(txt) || !nzchar(txt)) return(NA_real_)
-		if (txt == "-") return(0)
-		if (grepl("treatment|tratamiento", txt, ignore.case=TRUE)) return(NA_real_)
-		hit <- regexpr("[0-9]+(\\.[0-9]+)?", txt)
-		if (hit < 1) return(NA_real_)
-		val <- as.numeric(substr(txt, hit, hit + attr(hit, "match.length") - 1))
-		if (grepl(oxide, txt, ignore.case=TRUE)) return(val / div)
-		if (oxide == "P2O5") {
-			if (grepl("triple|\\bSCT\\b", txt, ignore.case=TRUE)) return(val * 0.1923)
-			if (grepl("simple|SPFS", txt, ignore.case=TRUE)) return(val * 0.0873)
-			if (grepl("diamon|\\bDAP\\b", txt, ignore.case=TRUE)) return(val * 0.201)
-		}
-		if (oxide == "K2O") {
-			if (grepl("cloruro|\\bKCl\\b", txt, ignore.case=TRUE)) return(val * 0.498)
-		}
-		NA_real_
-	}
-
-	site_info <- function(f) {
-		r1 <- carobiner::read.excel(f, sheet="Variable Description", col_names=FALSE)
-		name_at <- which(!is.na(as.character(unlist(r1[1, ]))))
-		out <- list()
-		for (j in name_at) {
-			site <- trimws(as.character(r1[1, j]))
-			if (!nzchar(site) || site == "NA") next
-			if (j + 2 > ncol(r1)) next
-			labs <- as.character(r1[[j + 1]])
-			vals <- trimws(as.character(r1[[j + 2]]))
-			getv <- function(label) {
-				i <- which(labs == label)
-				if (length(i) == 0) return(NA_character_)
-				paste(vals[i], collapse=" | ")
-			}
-			irr_i <- grep("irrigation", labs, ignore.case=TRUE)
-			k_i <- grep("^potassium", labs, ignore.case=TRUE)
-			out[[site]] <- list(
-				planting = getv("Planting Date"),
-				variety = getv("Hibrid/Company"),
-				tillage = getv("Tillage"),
-				irrigation = if (length(irr_i) == 0) NA_character_ else vals[irr_i],
-				p_txt = getv("Phosphorus fertilizer rate"),
-				k_txt = if (length(k_i) == 0) NA_character_ else paste(vals[k_i], collapse=" | ")
-			)
-		}
-		out
-	}
-
-	lookup_site <- function(loc, info) {
-		keys <- names(info)
-		if (length(keys) == 1) return(info[[keys]])
-		want <- site_key(loc)
-		keyed <- vapply(keys, site_key, character(1))
-		hit <- keys[keyed == want]
-		if (length(hit) == 1) return(info[[hit]])
-		inside <- vapply(keyed, function(k) {
-			nzchar(want) && nzchar(k) && (grepl(want, k, fixed=TRUE) || grepl(k, want, fixed=TRUE))
-		}, logical(1))
-		hit <- keys[inside]
-		if (length(hit) == 1) return(info[[hit]])
-		pref <- substr(want, 1, 7)
-		hit <- keys[substr(keyed, 1, 7) == pref]
-		if (length(hit) == 1) return(info[[hit]])
-		NULL
-	}
-
-	books <- list(
-		"GreenSeeker Edo. México 2011-2012.xlsx" = "Data-Tejupilco ",
-		"GreenSeeker Edo. México 2012.xlsx" = c("Data-Texcoco (Chapingo)", "Data-San Miguel (Tejupilco)", "Data-Metepec", "Data-Cocotitlán (Las Cruces)"),
-		"GreenSeeker Edo. México 2013.xlsx" = c("Data-Huamantla, Tlax", "Data-Juchitepec (Los Cedros)", "Data-Temantla (Los Reyes)"),
-		"GreenSeeker Edo. México 2014.xlsx" = "Data-El Batan (Texcoco)",
-		"GreenSeeker Edo. México 2015.xlsx" = "Data-El Batan (Texcoco)"
+	d1 <- data.frame(
+		record_id = 1:21,
+		trial_id = "Tejupilco 2012",
+		location = "Tejupilco",
+		planting_date = "2011-12-16",
+		irrigated = TRUE,
+		irrigation_number = 18L,
+		irrigation_dates = "2011-12-18;2011-12-26;2012-01-03;2012-01-11;2012-01-19;2012-01-27;2012-02-04;2012-02-12;2012-02-20;2012-02-28;2012-03-09;2012-03-17;2012-03-25;2012-04-03;2012-04-11;2012-04-19;2012-04-27;2012-05-05",
+		variety = "VT-401",
+		land_prep_method = "conventional",
+		plot_id = paste(r1$Rep_, r1$Plot_, sep="-"),
+		rep = r1$Rep_,
+		treatment = paste0("N", r1$N.at.Planting_kg.ha),
+		N_fertilizer = r1$N.at.Planting_kg.ha,
+		P_fertilizer = 200 * 0.46 / 2.29,
+		K_fertilizer = 100 * 0.6 / 1.2051,
+		fertilizer_type = "TSP;KCl",
+		plot_area = 32.0,
+		plot_length = 10,
+		plot_width = 3.2,
+		row_spacing = 80,
+		sampled_plot_area = r1$Plot.size_m.2,
+		yield = r1$Yield.at.14pct.hum_kg.ha
 	)
 
-	d_list <- list()
-	long_list <- list()
-	id0 <- 0L
-	for (bn in names(books)) {
-		f <- ff[basename(ff) == bn]
-		yrs <- regmatches(bn, gregexpr("20[0-9]{2}", bn))[[1]]
-		year <- paste(yrs, collapse="-")
-		r1 <- site_info(f)
-		sheets <- books[[bn]]
-		headers <- unlist(lapply(sheets, function(s) {
-			r <- carobiner::read.excel(f, sheet=s, col_names=FALSE)
-			hdr <- as.character(unlist(r[1, ]))
-			unit <- as.character(unlist(r[2, ]))
-			unit[hdr == "NDVI"]
-		}))
-		dmy <- day_order(headers)
-		for (s in sheets) {
-			r <- carobiner::read.excel(f, sheet=s, col_names=FALSE)
-			hdr <- trimws(as.character(unlist(r[1, ])))
-			unit <- as.character(unlist(r[2, ]))
-			r <- r[-(1:2), ]
-			r <- r[!is.na(r[[1]]), ]
-			if (nrow(r) == 0) next
-			loc <- trimws(sub("^Data[- ]*", "", s))
-			meta_s <- lookup_site(loc, r1)
-			n_col <- if ("Total N" %in% hdr) which(hdr == "Total N")[1] else which(hdr == "N at Planting")[1]
-			y_col <- which(hdr == "Yield at 14% hum")[1]
-			p_col <- which(hdr == "Plot size")
-			h_col <- which(hdr == "Harvest Pop.")
-			if (length(n_col) == 0 || is.na(n_col) || length(y_col) == 0 || is.na(y_col)) next
-			n_fert <- n_rate(r[[n_col]])
-			keep <- !is.na(n_fert)
-			r <- r[keep, ]
-			n_fert <- n_fert[keep]
-			if (nrow(r) == 0) next
-			pop <- if (length(h_col) == 0) rep(NA_real_, nrow(r)) else num(r[[h_col[1]]])
-			if (length(h_col) >= 1 && isTRUE(grepl("m", unit[h_col[1]])) && is.finite(stats::median(pop, na.rm=TRUE)) && stats::median(pop, na.rm=TRUE) < 100) {
-				pop <- pop * 10000
-			}
-			till <- if (is.null(meta_s)) NA_character_ else meta_s$tillage
-			land <- rep(NA_character_, nrow(r))
-			if (!is.na(till) && grepl("conventional", tolower(till))) land[] <- "conventional"
-			if (!is.na(till) && grepl("conservation", tolower(till))) land[] <- "reduced tillage"
-			irr_txt <- if (is.null(meta_s)) NA_character_ else meta_s$irrigation
-			saw_rain <- FALSE
-			dates <- character()
-			if (length(irr_txt) > 0) {
-				for (cell in irr_txt) {
-					if (is.na(cell) || !nzchar(cell) || cell %in% c("-", "NA")) next
-					if (grepl("rain", cell, ignore.case=TRUE)) {
-						saw_rain <- TRUE
-						next
-					}
-					dt <- parse_one(cell, dmy)
-					if (!is.na(dt)) dates <- c(dates, dt)
-				}
-			}
-			irrigated <- NA
-			if (length(dates) > 0) irrigated <- TRUE
-			else if (saw_rain) irrigated <- FALSE
-			irrigation_dates <- if (length(dates) == 0) NA_character_ else paste(unique(dates), collapse="; ")
-			p_rate <- if (is.null(meta_s)) NA_real_ else oxide_kg(meta_s$p_txt, "P2O5", 2.29)
-			k_rate <- if (is.null(meta_s)) NA_real_ else oxide_kg(meta_s$k_txt, "K2O", 1.2051)
-			d <- data.frame(
-				crop = "maize",
-				country = "Mexico",
-				adm1 = if (grepl("huamantla", loc, ignore.case=TRUE)) "Tlaxcala" else "México",
-				location = loc,
-				trial_id = paste(loc, year, sep="_"),
-				plot_id = as.character(r[[which(hdr == "Plot")[1]]]),
-				rep = as.integer(num(r[[which(hdr == "Rep")[1]]])),
-				treatment = as.character(n_fert),
-				N_fertilizer = n_fert,
-				P_fertilizer = p_rate,
-				K_fertilizer = k_rate,
-				plot_area = if (length(p_col) == 0) NA_real_ else num(r[[p_col[1]]]),
-				plant_density = pop,
-				yield = num(r[[y_col]]),
-				yield_moisture = 14,
-				yield_part = "grain",
-				variety = if (is.null(meta_s)) NA_character_ else meta_s$variety,
-				land_prep_method = land,
-				planting_date = if (is.null(meta_s)) NA_character_ else parse_one(meta_s$planting, dmy),
-				irrigated = irrigated,
-				irrigation_dates = irrigation_dates,
-				on_farm = NA,
-				is_survey = FALSE,
-				geo_from_source = FALSE
-			)
-			d$record_id <- id0 + seq_len(nrow(d))
-			id0 <- id0 + nrow(d)
-			ndvi_cols <- which(hdr == "NDVI")
-			ndvi_dates <- parse_date(unit[ndvi_cols], dmy)
-			long <- NULL
-			for (i in seq_along(ndvi_cols)) {
-				x <- data.frame(
-					record_id = d$record_id,
-					date = ndvi_dates[i],
-					NDVI = num(r[[ndvi_cols[i]]])
-				)
-				long <- if (is.null(long)) x else rbind(long, x)
-			}
-			if (!is.null(long)) long <- long[!is.na(long$NDVI) & !is.na(long$date), ]
-			d_list[[length(d_list) + 1]] <- d
-			long_list[[length(long_list) + 1]] <- long
-		}
+	d2 <- data.frame(
+		record_id = 22:57,
+		trial_id = "Chapingo 2012",
+		location = "Chapingo",
+		planting_date = "2012-06-14",
+		irrigated = FALSE,
+		land_prep_method = "minimum tillage",
+		plot_id = paste(r2$Rep_, r2$Plot_, sep="-"),
+		rep = r2$Rep_,
+		treatment = paste0("N", r2$N.at.Planting_kg.ha, "+", r2$Total.N_kg.ha - r2$N.at.Planting_kg.ha),
+		N_fertilizer = r2$Total.N_kg.ha,
+		N_splits = (r2$N.at.Planting_kg.ha > 0) + (r2$Total.N_kg.ha > r2$N.at.Planting_kg.ha),
+		row_spacing = 80,
+		sampled_plot_area = r2$Plot.size_m.2,
+		plant_density = r2$Harvest.Pop._plants.m.2 * 1000,
+		yield = r2$Yield.at.14pct.hum_kg.ha
+	)
+
+	d3 <- data.frame(
+		record_id = 58:78,
+		trial_id = "San Miguel 2012",
+		location = "Tejupilco",
+		site = "San Miguel",
+		planting_date = "2012-06-16",
+		irrigated = FALSE,
+		variety = "VT-401",
+		land_prep_method = "conventional",
+		plot_id = paste(r3$Rep_, r3$Plot_, sep="-"),
+		rep = r3$Rep_,
+		treatment = paste0("N", r3$N.at.Planting_kg.ha),
+		N_fertilizer = r3$N.at.Planting_kg.ha,
+		P_fertilizer = 200 * 0.46 / 2.29,
+		K_fertilizer = 153 * 0.6 / 1.2051,
+		fertilizer_type = "TSP;KCl",
+		plot_area = 32.0,
+		plot_length = 10,
+		plot_width = 3.2,
+		row_spacing = 80,
+		sampled_plot_area = r3$Plot.size_m.2,
+		yield = r3$Yield.at.14pct.hum_kg.ha
+	)
+
+	d4 <- data.frame(
+		record_id = 79:99,
+		trial_id = "Metepec 2012",
+		location = "Metepec",
+		planting_date = "2012-05-28",
+		irrigated = FALSE,
+		variety = "HIT-9",
+		land_prep_method = "conventional",
+		plot_id = paste(r4$Rep_, r4$Plot_, sep="-"),
+		rep = r4$Rep_,
+		treatment = paste0("N", r4$N.at.Planting_kg.ha),
+		N_fertilizer = r4$N.at.Planting_kg.ha,
+		P_fertilizer = 200 * 0.46 / 2.29,
+		K_fertilizer = 100 * 0.6 / 1.2051,
+		fertilizer_type = "TSP;KCl",
+		plot_area = 32.0,
+		plot_length = 10,
+		plot_width = 3.2,
+		row_spacing = 80,
+		sampled_plot_area = r4$Plot.size_m.2,
+		yield = r4$Yield.at.14pct.hum_kg.ha
+	)
+
+	d5 <- data.frame(
+		record_id = 100:120,
+		trial_id = "Cocotitlán 2012",
+		location = "Cocotitlán",
+		site = "Las Cruces",
+		planting_date = "2012-05-25",
+		irrigated = FALSE,
+		variety = "Niebla",
+		land_prep_method = "conventional",
+		plot_id = paste(r5$Rep_, r5$Plot_, sep="-"),
+		rep = r5$Rep_,
+		treatment = paste0("N", r5$N.at.Planting_kg.ha),
+		N_fertilizer = r5$N.at.Planting_kg.ha,
+		P_fertilizer = 163 * 0.46 / 2.29,
+		K_fertilizer = 100 * 0.6 / 1.2051,
+		fertilizer_type = "TSP;KCl",
+		plot_area = 80,
+		plot_length = 10,
+		plot_width = 8,
+		row_spacing = 80,
+		sampled_plot_area = r5$Plot.size_m.2,
+		plant_density = 10000 * r5$Harvest.Pop._plants.m.2 / r5$Plot.size_m.2,
+		yield = r5$Yield.at.14pct.hum_kg.ha
+	)
+
+	d6 <- data.frame(
+		record_id = 121:141,
+		trial_id = "Juchitepec 2013",
+		location = "Juchitepec",
+		site = "Los Cedros",
+		planting_date = "2013-05-08",
+		irrigated = FALSE,
+		variety = "H-58",
+		land_prep_method = "conventional",
+		plot_id = paste(r6$Rep_, r6$Plot_, sep="-"),
+		rep = r6$Rep_,
+		treatment = paste0("N", r6$N.at.Planting_kg.ha),
+		N_fertilizer = r6$N.at.Planting_kg.ha,
+		P_fertilizer = 174 * 0.46 / 2.29,
+		K_fertilizer = 117 * 0.6 / 1.2051,
+		fertilizer_type = "TSP;KCl",
+		plot_area = 81.6,
+		plot_length = 12,
+		row_spacing = 85,
+		sampled_plot_area = r6$Plot.size_m.2,
+		plant_density = r6$Harvest.Pop._plants.m.2 * 10000,
+		yield = r6$Yield.at.14pct.hum_kg.ha
+	)
+
+	d7 <- data.frame(
+		record_id = 142:162,
+		trial_id = "Temamatla 2013",
+		location = "Temamatla",
+		site = "Los Reyes",
+		planting_date = "2013-05-11",
+		irrigated = FALSE,
+		variety = "Insurgente",
+		land_prep_method = "conventional",
+		plot_id = paste(r7$Rep_, r7$Plot_, sep="-"),
+		rep = r7$Rep_,
+		treatment = paste0("N", r7$N.at.Planting_kg.ha),
+		N_fertilizer = r7$N.at.Planting_kg.ha,
+		P_fertilizer = 183 * 0.46 / 2.29,
+		K_fertilizer = 125 * 0.6 / 1.2051,
+		fertilizer_type = "TSP;KCl",
+		plot_area = 68.0,
+		plot_length = 10,
+		plot_width = 6.8,
+		row_spacing = 85,
+		sampled_plot_area = r7$Plot.size_m.2,
+		plant_density = r7$Harvest.Pop._plants.m.2 * 10000,
+		yield = r7$Yield.at.14pct.hum_kg.ha
+	)
+
+	d8 <- data.frame(
+		record_id = 163:177,
+		trial_id = "El Batán 2014",
+		location = "El Batán",
+		on_farm = FALSE,
+		planting_date = "2014-05-20",
+		irrigated = TRUE,
+		irrigation_number = 1L,
+		irrigation_dates = "2014-05-21",
+		variety = "CML457/CML459//CHWE239",
+		land_prep_method = "conventional",
+		plot_id = paste(r8$Rep_, r8$Plot_, sep="-"),
+		rep = r8$Rep_,
+		treatment = paste0("N", r8$N.at.Planting_kg.ha),
+		N_fertilizer = r8$N.at.Planting_kg.ha,
+		P_fertilizer = 40 / 2.29,
+		fertilizer_type = NA,
+		plot_area = 48,
+		plot_length = 8,
+		plot_width = 6,
+		row_spacing = 75,
+		sampled_plot_area = r8$Plot.size_m.2,
+		plant_density = 10000 * r8$Harvest.Pop._plants.m.2 / r8$Plot.size_m.2,
+		yield = r8$Yield.at.14pct.hum_kg.ha
+	)
+
+	d9 <- data.frame(
+		record_id = 178:192,
+		trial_id = "El Batán 2015",
+		location = "El Batán",
+		on_farm = FALSE,
+		planting_date = "2015-05-28",
+		irrigated = FALSE,
+		variety = "HC8",
+		land_prep_method = "conventional",
+		plot_id = paste(r9$Rep_, r9$Plot_, sep="-"),
+		rep = r9$Rep_,
+		treatment = paste0("N", r9$N.at.Planting_kg.ha),
+		N_fertilizer = r9$N.at.Planting_kg.ha,
+		P_fertilizer = 40 / 2.29,
+		fertilizer_type = "TSP",
+		plot_area = 48,
+		plot_length = 8,
+		plot_width = 6,
+		row_spacing = 75,
+		sampled_plot_area = r9$Plot.size_m.2,
+		yield = r9$Yield.at.14pct.hum_kg.ha
+	)
+
+	d <- carobiner::bindr(d1, d2, d3, d4, d5, d6, d7, d8, d9)
+
+	loc <- data.frame(
+		location = c("Tejupilco", "Chapingo", "Metepec", "Cocotitlán", "Juchitepec", "Temamatla", "El Batán"),
+		adm2 = c("Tejupilco", "Texcoco", "Metepec", "Cocotitlán", "Juchitepec", "Temamatla", "Texcoco"),
+		longitude = c(-100.153, -98.884, -99.605, -98.864, -98.88, -98.868, -98.8478),
+		latitude = c(18.906, 19.493, 19.251, 19.234, 19.094, 19.201, 19.53305),
+		elevation = c(NA, NA, NA, NA, NA, NA, 2274),
+		geo_uncertainty = c(41000, 5000, 10000, 4000, 12000, 8000, NA),
+		geo_from_source = c(FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, TRUE),
+		geo_source = c("LLM memory", "LLM memory", "LLM memory", "LLM memory", "LLM memory", "LLM memory", NA)
+	)
+	stopifnot(d$location %in% loc$location)
+	d <- merge(d, loc, by="location")
+	d <- d[order(d$record_id), ]
+	d$rep <- as.integer(d$rep)
+
+	d$country <- "Mexico"
+	d$adm1 <- "México"
+	d$crop <- "maize"
+	d$is_survey <- FALSE
+	d$drought <- FALSE
+	d$yield_part <- "grain"
+	# "Yield at 14% hum"
+	d$yield_moisture <- 14
+
+	# in the other trials all N was applied at planting
+	d$N_splits <- ifelse(is.na(d$N_splits), d$N_fertilizer > 0, d$N_splits)
+	d$N_splits <- as.integer(d$N_splits)
+
+	# the N product is not reported
+	d$fertilizer_type[d$N_fertilizer > 0] <- paste0("unknown;", d$fertilizer_type[d$N_fertilizer > 0])
+	d$fertilizer_type <- gsub(";NA", "", d$fertilizer_type)
+
+	# NDVI in long format, with the date and growth stage of each NDVI column
+	to_long <- function(r, record_id, date, growth_stage) {
+		x <- r[, grep("NDVI", names(r))]
+		stopifnot(ncol(x) == length(date), length(date) == length(growth_stage))
+		data.frame(
+			record_id = rep(record_id, ncol(x)),
+			date = rep(date, each=nrow(x)),
+			growth_stage = rep(growth_stage, each=nrow(x)),
+			NDVI = as.numeric(unlist(x, use.names=FALSE))
+		)
 	}
 
-	d <- do.call(rbind, d_list)
-	# Approximate municipality coordinates (geo_from_source = FALSE).
-	k <- site_key(d$location)
-	d$latitude <- NA_real_
-	d$longitude <- NA_real_
-	d$latitude[grepl("tejupilco", k)] <- 18.906
-	d$longitude[grepl("tejupilco", k)] <- -100.153
-	d$latitude[grepl("chapingo|texcoco", k)] <- 19.493
-	d$longitude[grepl("chapingo|texcoco", k)] <- -98.884
-	d$latitude[grepl("batan", k)] <- 19.530
-	d$longitude[grepl("batan", k)] <- -98.847
-	d$latitude[grepl("metepec", k)] <- 19.251
-	d$longitude[grepl("metepec", k)] <- -99.605
-	d$latitude[grepl("cocotitlan", k)] <- 19.234
-	d$longitude[grepl("cocotitlan", k)] <- -98.864
-	d$latitude[grepl("huamantla", k)] <- 19.314
-	d$longitude[grepl("huamantla", k)] <- -97.923
-	d$latitude[grepl("juchitepec", k)] <- 19.094
-	d$longitude[grepl("juchitepec", k)] <- -98.880
-	d$latitude[grepl("temantla", k)] <- 19.201
-	d$longitude[grepl("temantla", k)] <- -98.868
-	if (all(is.na(d$P_fertilizer))) d$P_fertilizer <- NULL
-	if (all(is.na(d$K_fertilizer))) d$K_fertilizer <- NULL
-	if (all(is.na(d$land_prep_method))) d$land_prep_method <- NULL
-	if (all(is.na(d$irrigation_dates))) d$irrigation_dates <- NULL
-	if (all(is.na(d$planting_date))) d$planting_date <- NULL
-	d$geo_uncertainty <- 10000
-	wth <- read_gs_wth(ff, "México", "Texcoco", 19.493, -98.882, function(loc, dlat, dlon) { k <- tolower(loc); if (grepl("tejupil|san miguel", k)) c(18.906, -100.153) else if (grepl("metepec", k)) c(19.251, -99.605) else if (grepl("batan", k)) c(19.530, -98.848) else c(dlat, dlon) })
-	long <- do.call(rbind, long_list)
-	if (is.null(long) || nrow(long) == 0) {
-		d$record_id <- NULL
-		if (is.null(wth)) carobiner::write_files(path, meta, d, notes=notes) else carobiner::write_files(path, meta, d, wth=wth, notes=notes)
-	} else {
-		if (is.null(wth)) carobiner::write_files(path, meta, d, long=long, notes=notes) else carobiner::write_files(path, meta, d, long=long, wth=wth, notes=notes)
-	}
+	dlong1 <- to_long(r1, d1$record_id,
+		date = c("2012-02-01", "2012-02-08", "2012-02-15", "2012-02-22", "2012-03-05", "2012-03-15", "2012-03-28"),
+		growth_stage = c("V5-V6", "V6", "V6-V7", "V7", "V7-V8", "V8", "V8-V9")
+	)
+	dlong2 <- to_long(r2, d2$record_id,
+		date = c("2012-07-20", "2012-07-27", "2012-08-03", "2012-08-10", "2012-08-17", "2012-08-23", "2012-08-30", "2012-09-06", "2012-10-19"),
+		growth_stage = c("V4", "V5", "V6", "V7", "V8", "V10", "V13", "VT", NA)
+	)
+	dlong3 <- to_long(r3, d3$record_id,
+		date = c("2012-07-23", "2012-08-01", "2012-08-08", "2012-08-15", "2012-08-24", "2012-09-05", "2012-09-20"),
+		growth_stage = c("V4", "V5-V6", "V6", "V6-V7", "V7", "V7-V8", "V9-V10")
+	)
+	dlong4 <- to_long(r4, d4$record_id,
+		date = c("2012-08-01", "2012-08-09", "2012-08-17", "2012-08-24", "2012-08-30", "2012-09-13", "2012-09-19"),
+		growth_stage = c("V4", "V4", "V4-V5", "V5", "V5-V6", "V6", "V7")
+	)
+	dlong5 <- to_long(r5, d5$record_id,
+		date = c("2012-07-10", "2012-07-18", "2012-07-27", "2012-08-03"),
+		growth_stage = c("V6", "V7", "V8", "V9")
+	)
+	dlong6 <- to_long(r6, d6$record_id,
+		date = c("2013-07-11", "2013-07-19", "2013-07-26", "2013-08-05", "2013-08-14"),
+		growth_stage = c("V7", "V8", "V9", "V11", "VT")
+	)
+	dlong7 <- to_long(r7, d7$record_id,
+		date = c("2013-07-11", "2013-07-20", "2013-07-27", "2013-08-06", "2013-08-15"),
+		growth_stage = c("V7", "V8", "V9", "V11", "VT")
+	)
+	dlong8 <- to_long(r8, d8$record_id,
+		date = c("2014-06-14", "2014-06-27", "2014-07-10", "2014-07-16", "2014-07-23"),
+		growth_stage = c("V5", NA, NA, "V7", "V7")
+	)
+	dlong9 <- to_long(r9, d9$record_id,
+		date = c("2015-07-03", "2015-07-10", "2015-08-14", "2015-08-24", "2015-09-04", "2015-09-14", "2015-09-21"),
+		growth_stage = c("V4-V5", "V6-V7", "V7-V8", "V9", "V10", "V11-V12", "V13-V14")
+	)
+
+	dlong <- rbind(dlong1, dlong2, dlong3, dlong4, dlong5, dlong6, dlong7, dlong8, dlong9)
+	dlong <- dlong[!is.na(dlong$NDVI), ]
+
+	wth1 <- data.frame(
+		location = "Tejupilco",
+		station_name = "Temascaltepec",
+		date = as.character(as.Date(r1w$Date)),
+		tmax = r1w$Temp.Max,
+		tmin = r1w$Temp.min
+	)
+
+	wth2 <- data.frame(
+		location = "Tejupilco",
+		station_name = "Temascaltepec",
+		date = as.character(as.Date(r2w$Date)),
+		tmax = r2w$Temp.Max,
+		tmin = r2w$Temp.min
+	)
+
+	wth3 <- data.frame(
+		location = "Metepec",
+		station_name = "Almoloya de Juárez",
+		date = as.character(as.Date(r3w$Date)),
+		tmax = r3w$Temp.Max,
+		tmin = r3w$Temp.min
+	)
+
+	wth <- carobiner::bindr(wth1, wth2, wth3)
+	wth <- wth[!(is.na(wth$tmax) & is.na(wth$tmin)), ]
+	wth <- merge(wth, loc, by="location")
+	wth$country <- "Mexico"
+	wth$adm1 <- "México"
+
+	carobiner::write_files(path, meta, d, long=dlong, wth=wth, issues=issues, notes=notes)
 }

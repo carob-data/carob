@@ -1,24 +1,34 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## NEW VARIABLES
-# cropping_system: field-book or validation cropping-system treatment code
-
 carob_script <- function(path) {
 
 "
-Farmer participatory on-farm trials with CA technologies comparing with farmers' practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory validation trials were conducted comparing to existing practices and to find out suitable and more profitable crop production practices, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners.
+6.2- Rabi (winter) crops-all nodes- Validation trials -Rangpur-Bangladesh
+
+Farmer participatory on-farm trials with CA technologies comparing with farmers’ practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory validation trials were conducted comparing to existing practices and to find out suitable and more profitable crop production practices, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers.
+"
+
+issues <- "
+	Maize 2016-17: the kernel weights, and part of the biomass samples, are copies of 2015-16. Both were removed.
+	Maize 2015-16: the planting, flowering and harvest dates are the same as in Rajshahi (hdl:11529/10548007).
+	Maize 2015-16: the dry biomass is always 76% of the fresh biomass.
+	The yields of the vegetables between maize are not reported.
 "
 
 notes <- "
-	On-farm validation trials in Rangpur, Bangladesh (four 2014-17 field books and one 2016-17 validation workbook).
-	Field-book coordinates imputed at Rangpur district level; validation-sheet swapped Lat/Long headers corrected on mustard, wheat, maize, jute, boro.
-	Node spellings harmonized (Lakkhitari, Mohanpur); tillage codes mapped (CT conventional, ZT none, ST strip tillage, BP raised beds).
-	Field-book K.kg.ha equals 60% of MOP (= K2O) and is divided by 1.2051; P2O5 divided by 2.29; validation N-P-K-S-Zn taken as kg/ha.
-	Grain yield (t/ha) converted to kg/ha; jute dry bast fiber stored with yield_part = \"stems\"; field-book plot size is 400 m2.
-	Harvest index stored as percent; implausible 2007-07-25 jute harvest date set to NA; rotation codes expanded.
-	MISSING: yield_moisture (not reported in workbooks).
-	NOT PROCESSED: Rjshahi note sheet, ponding, weeds, pesticides, prices, rainfall, soil analysis, fertilizer products, ZnSO4, redundant gypsum, Roundup/Affinity, farmer names, unlabeled field-book straw.
+	Field books: CT, conventional tillage; ST, strip tillage; BP, bed planter; three farmers per community.
+	Workbook 2016-17: demonstration plots with (CT) and without tillage (ZT), and maize with vegetables.
+	Grain of the field books is sun-dried (12% moisture for wheat, Islam et al. 2019; not known for maize).
+	The demonstration plots have the moisture at weighing. Yield of jute is the yield of dry fiber.
+	N, P and K were computed from the amounts of each product in each plot, with standard nutrient contents.
+	K in the workbook is K2O. Gypsum is the amount of product.
+	Fertilizer in the 2016-17 workbook is in kg of product (urea, TSP, KCl, gypsum, ZnSO4) per 33 decimal (1335 m2).
+	Those numbers cannot be kg of nutrients: it would be 449 kg of N per ha for maize.
+	Latitude and longitude were switched in most sheets. The field books have the mean coordinates of the community.
+	One yield of maize in Borodargha (650 kg/ha with 9.7 t/ha of straw) must be wrong. It was removed.
+	Jute has harvest dates in 2002 and 2007, that must be 2017.
+	NOT PROCESSED: labour, time, plant counts, ponding, weed and disease scores, pesticide rates, and ZnSO4 (type not known).
 "
 
 	uri <- "hdl:11529/10548008"
@@ -27,326 +37,366 @@ notes <- "
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=1,
 		data_organization = "CIMMYT; RDRS; BARI",
-		publication = NA,
+		publication = "doi:10.1016/j.fcr.2019.04.005",
 		project = "SRFSI",
-		design = NA,
-		data_type = "on-farm experiment",
-		treatment_vars = "cropping_system;variety",
-		response_vars = "yield",
-		carob_contributor = "Fredy Chimire",
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 72
+		design = "on-farm, farmers as replicates, unbalanced",
+		data_type = "on-farm experiment",
+		treatment_vars = "land_prep_method;intercrops",
+		response_vars = "yield",
+		carob_completion = 90,
+		carob_contributor = "Fredy Chimire",
+		carob_LLM = "Claude Opus 5.6"
 	)
 
-	read_irr <- function(f, site_no, tmnt, seq_id, tmnt_no = NULL) {
-		n <- length(site_no)
-		empty <- data.frame(irrigated=rep(NA, n), irrigation_number=rep(NA_integer_, n), irrigation_amount=rep(NA_real_, n))
-		sh <- readxl::excel_sheets(f)
-		ish <- sh[grepl("irrig", sh, ignore.case=TRUE)]
-		if (!length(ish)) return(empty)
-		ri <- tryCatch(as.data.frame(carobiner::read.excel.hdr(f, sheet=ish[1], skip=4, hdr=2, col_types="text")), error=function(e) NULL)
-		if (is.null(ri) || !nrow(ri)) return(empty)
-		if (!"Site.No" %in% names(ri) && "Unique.Farmer.s.code" %in% names(ri)) ri$Site.No <- ri$Unique.Farmer.s.code
-		if (!"Site.No" %in% names(ri)) return(empty)
-		# drop blank rows
-		keep <- !is.na(ri$Site.No) & nzchar(trimws(as.character(ri$Site.No)))
-		ri <- ri[keep, , drop=FALSE]
-		if (!nrow(ri)) return(empty)
-		dcols <- grep("Date\\.of\\.irrigation|Irrigation\\.[0-9]+_Date", names(ri), ignore.case=TRUE)
-		nirr <- if (length(dcols)) apply(ri[, dcols, drop=FALSE], 1, function(z) sum(!is.na(z) & !(trimws(as.character(z)) %in% c("", "0", "-", "NA", "na")))) else rep(NA_integer_, nrow(ri))
-		wcols <- grep("Irrigation\\.water\\.(ha\\.cm|cm\\.ha)", names(ri), ignore.case=TRUE)
-		iamt <- rep(NA_real_, nrow(ri))
-		if (length(wcols)) {
-			wv <- trimws(as.character(ri[[wcols[1]]]))
-			wv[wv %in% c("", "-", "NA", "na", "#DIV/0!", "#VALUE!", "#REF!")] <- NA_character_
-			# ha-cm to mm (x 10)
-			iamt <- as.numeric(wv) * 10
-		}
-		# match on (Site.No, Tmnt, seq) then fallback to (Site.No, Tmnt.No, seq) or (Site.No, seq)
-		idx <- rep(NA_integer_, n)
-		if (!is.null(tmnt) && "Tmnt" %in% names(ri)) {
-			ri_seq <- ave(seq_len(nrow(ri)), trimws(as.character(ri$Site.No)), trimws(as.character(ri$Tmnt)), FUN=seq_along)
-			idx <- match(paste(trimws(as.character(site_no)), trimws(as.character(tmnt)), seq_id), paste(trimws(as.character(ri$Site.No)), trimws(as.character(ri$Tmnt)), ri_seq))
-		}
-		if (all(is.na(idx)) && !is.null(tmnt_no) && "Tmnt.No" %in% names(ri)) {
-			ri_seq <- ave(seq_len(nrow(ri)), trimws(as.character(ri$Site.No)), trimws(as.character(ri$Tmnt.No)), FUN=seq_along)
-			idx <- match(paste(trimws(as.character(site_no)), trimws(as.character(tmnt_no)), seq_id), paste(trimws(as.character(ri$Site.No)), trimws(as.character(ri$Tmnt.No)), ri_seq))
-		}
-		if (all(is.na(idx))) {
-			ri_seq <- ave(seq_len(nrow(ri)), trimws(as.character(ri$Site.No)), FUN=seq_along)
-			idx <- match(paste(trimws(as.character(site_no)), seq_id), paste(trimws(as.character(ri$Site.No)), ri_seq))
-		}
-		m_nirr <- as.integer(nirr[idx])
-		m_iamt <- iamt[idx]
-		m_nirr[!is.na(m_nirr) & m_nirr == 0 & is.na(m_iamt)] <- NA_integer_
-		m_irr <- ifelse((!is.na(m_nirr) & m_nirr > 0) | (!is.na(m_iamt) & m_iamt > 0), TRUE, ifelse(!is.na(m_iamt) & m_iamt == 0, FALSE, NA))
-		data.frame(irrigated=m_irr, irrigation_number=m_nirr, irrigation_amount=m_iamt)
+	# There is one workbook per season and node (or for all nodes together), with one sheet per topic.
+	# In all sheets, the header starts with "Year" and the plots are listed in the same order.
+	# This function returns the rows with plots, with the text of the (one or two) header rows as names.
+	get_sheet <- function(f, topic) {
+		s <- grep(topic, readxl::excel_sheets(f), value=TRUE, ignore.case=TRUE)
+		if (length(s) == 0) return(NULL)
+		r <- as.data.frame(carobiner::read.excel(f, sheet=s[length(s)], col_names=FALSE, col_types="text", na=c("", "NA"), n_max=400))
+		r[] <- lapply(r, \(x) gsub("[[:space:]]+", " ", trimws(x)))
+		first <- which(r[[1]] %in% c("Year"))[1]
+		plots <- grep("^20[0-9][0-9]", r[[1]])
+		header <- apply(r[first:(plots[1]-1), ], 2, \(x) paste(x[!is.na(x)], collapse="_"))
+		r <- r[plots, ]
+		names(r) <- header
+		r
 	}
 
-	as_date <- function(x) {
-		if (inherits(x, "POSIXt") || inherits(x, "Date")) {
-			out <- as.character(as.Date(x))
-		} else if (is.numeric(x)) {
-			out <- as.character(as.Date(x, origin="1899-12-30"))
-		} else {
-			x <- trimws(as.character(x))
-			x[x %in% c("", "0", "NA")] <- NA_character_
-			out <- rep(NA_character_, length(x))
-			iso <- !is.na(x) & grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}", x)
-			out[iso] <- substr(x[iso], 1, 10)
-		}
-		out[!is.na(out) & (out < "2014-01-01" | out > "2018-01-01")] <- NA_character_
+	# text to numbers. Some cells have a remark instead of a number
+	num <- function(x) {
+		x[tolower(x) %in% c("-", "na", "crop failure")] <- NA
+		as.numeric(x)
+	}
+	# most dates are Excel numbers; some are text (day, month, year)
+	dates <- function(x) {
+		out <- rep(NA, length(x))
+		i <- grepl("^[0-9.]+$", x) & x != "0"
+		out[i] <- as.character(as.Date(floor(as.numeric(x[i])), origin="1899-12-30"))
+		txt <- gsub("/(20|1)([0-9][0-9])$", "/\\2", gsub("[-/]+", "/", x[!i]))
+		out[!i] <- as.character(as.Date(txt, format="%d/%m/%y"))
+		# 2105, 2106 and 2107 instead of 2015, 2016 and 2017; other years are not possible
+		out <- gsub("^210([567])", "201\\1", out)
+		out[!grepl("^201[4-7]", out)] <- NA
 		out
 	}
-
-	place <- function(x) {
-		low <- tolower(trimws(as.character(x)))
-		low[low %in% c("lakkhhitari", "lakkhatari", "lakkhiitari", "lakkhitari")] <- "lakkhitari"
-		low[low %in% c("mohonpur", "mohanpur")] <- "mohanpur"
-		carobiner::fix_name(low, "title")
+	days <- function(x, start) as.numeric(as.Date(dates(x)) - as.Date(dates(start)))
+	collapse <- function(x) {
+		x <- unique(unlist(strsplit(x[!is.na(x)], ";")))
+		if (length(x) == 0) NA else paste(x, collapse=";")
+	}
+	# set the values to NA where i is not TRUE
+	keep <- function(x, i) {
+		x[!(i %in% TRUE)] <- NA
+		x
+	}
+	# remove dates that are not between 60 days before planting and the harvest (typing errors)
+	in_season <- function(day, d) {
+		x <- matrix(as.numeric(as.Date(day)), nrow(d)) - as.numeric(as.Date(d$planting_date))
+		keep(day, x > -60 & x <= ifelse(is.na(d$harvest_days), 200, d$harvest_days))
+	}
+	# a column by its header, because some of the calculated columns are not at the same position in all workbooks
+	getcol <- function(r, pattern) {
+		i <- grep(pattern, names(r), ignore.case=TRUE)
+		if (length(i) == 0) rep(NA, nrow(r)) else num(r[[i[1]]])
 	}
 
-	prep_from <- function(x) {
-		x <- toupper(trimws(as.character(x)))
-		out <- rep(NA_character_, length(x))
-		out[x == "CT"] <- "conventional"
-		out[x == "ZT"] <- "none"
-		out[x == "ST"] <- "strip tillage"
-		out[x == "BP"] <- "raised beds"
-		out
-	}
+	pesticides <- data.frame(matrix(c(
+		"glyph|roundup", "glyphosate", "herbicide",
+		"cabutaf", "carbofuran", "insecticide",
+		"aff?inity|hamar|carfent", "carfentrazone-ethyl", "herbicide",
+		"tilt|propiconazole", "propiconazole", "fungicide",
+		"darsban|cloropiriphos", "chlorpyrifos", "insecticide",
+		"nitro", "chlorpyrifos;cypermethrin", "insecticide",
+		"contaf", "hexaconazole", "fungicide"
+	), ncol=3, byrow=TRUE, dimnames=list(NULL, c("pattern", "name", "type"))))
 
-	rotation <- function(x) {
-		x <- trimws(as.character(x))
-		c(
-			"R-M" = "rice;maize",
-			"R-W" = "rice;wheat",
-			"R-W-J" = "rice;wheat;jute",
-			"R-Mu-Boro" = "rice;mustard;rice",
-			"R-Mu-M" = "rice;mustard;maize",
-			"R-P-M" = "rice;potato;maize"
-		)[x]
-	}
+	read_season <- function(f) {
+		pheno <- get_sheet(f, "Stand counts")
+		site  <- get_sheet(f, "Site info")
+		tills <- get_sheet(f, "Land Prep")
+		manag <- get_sheet(f, "Crop Mgmt")
+		ferts <- get_sheet(f, "Fertilizer am")
+		irrig <- get_sheet(f, "Irrigation")
+		pests <- get_sheet(f, "Pesticide")
+		grain <- get_sheet(f, "Grain Harvest")
+		price <- get_sheet(f, "farm gate")
+		n <- sapply(list(pheno, site, tills, manag, ferts, irrig, pests, grain, price), NROW)
+		if (any(!(n %in% c(0, n[1])))) stop(paste("the sheets do not have the same plots:", basename(f)))
 
-	take <- function(df, idx, nms) {
-		n <- nms[nms %in% names(df)]
-		if (length(n) == 0) return(rep(NA_real_, length(idx)))
-		as.numeric(df[[n[1]]][idx])
-	}
-
-	col_like <- function(df, pattern) {
-		n <- grep(pattern, names(df), value=TRUE)
-		if (length(n) == 0) return(rep(NA_real_, nrow(df)))
-		as.numeric(df[[n[1]]])
-	}
-
-	col_date <- function(df, pattern) {
-		n <- grep(pattern, names(df), value=TRUE)
-		if (length(n) == 0) return(rep(NA_character_, nrow(df)))
-		as_date(df[[n[1]]])
-	}
-
-	fieldbook <- function(f) {
-		r1 <- as.data.frame(carobiner::read.excel.hdr(f, sheet="4- Stand counts & Phenology", skip=4, hdr=2))
-		r2 <- as.data.frame(carobiner::read.excel.hdr(f, sheet="14 - Grain Harvest ", skip=4, hdr=2))
-		r3 <- as.data.frame(carobiner::read.excel.hdr(f, sheet="6 - Fertilizer amounts ", skip=4, hdr=2))
-		r4 <- as.data.frame(carobiner::read.excel.hdr(f, sheet="2 - Site information", skip=5, hdr=3))
-		r1 <- r1[!is.na(r1$Tmnt) & !is.na(r1$Crop), ]
-		r2 <- r2[!is.na(r2$Tmnt), ]
-		r3 <- r3[!is.na(r3$Tmnt), ]
-		key <- function(x) paste(x$Site.No, x$Tmnt)
-		ig <- match(key(r1), key(r2))
-		ifr <- match(key(r1), key(r3))
-		irr <- read_irr(f, r1$Site.No, r1$Tmnt, ave(seq_len(nrow(r1)), r1$Site.No, r1$Tmnt, FUN=seq_along), if ("Tmnt.No" %in% names(r1)) r1$Tmnt.No else NULL)
-		sk <- paste(r4$Site.No.Unique.farmer.ID, r4$Tmnt.Short.abbreviation.as.mentioned.in.protocol)
-		isite <- match(key(r1), sk)
-
-		K <- take(r3, ifr, "K2O.kg.ha")
-		k_named <- take(r3, ifr, "K.kg.ha")
-		K <- ifelse(is.na(K), k_named, K) / 1.2051
-		sp <- as.character(r1$Row.spacing.cm)
-		sp[sp %in% c("0")] <- NA
-		hi <- take(r2, ig, "HI")
-		hi <- ifelse(!is.na(hi) & hi <= 1.5, hi * 100, hi)
-		loc <- place(r1$Node)
-		crop <- tolower(trimws(r1$Crop))
-		prep <- prep_from(r1$Tmnt)
-		hd <- rep(NA_character_, nrow(r1))
-		if ("Datw.of.harvest.dd.mm.yy" %in% names(r1)) hd <- as_date(r1$Datw.of.harvest.dd.mm.yy)
-		if ("Date.of.harvest.dd.mm.yy" %in% names(r1)) {
-			alt <- as_date(r1$Date.of.harvest.dd.mm.yy)
-			hd <- ifelse(is.na(hd), alt, hd)
-		}
-
-		data.frame(
-			country = "Bangladesh",
-			adm1 = "Rangpur",
-			adm2 = "Rangpur",
-			location = loc,
-			latitude = 25.746,
-			longitude = 89.252,
-			geo_from_source = FALSE,
-			trial_id = paste(r1$Year, loc, crop),
-			plot_id = paste(r1$Year, loc, r1$Site.No, r1$Tmnt),
-			treatment = prep,
-			land_prep_method = prep,
-			crop = crop,
-			variety = trimws(as.character(r1$Variety)),
-			intercrops = NA_character_,
-			intercropped = FALSE,
-			crop_rotation = unname(rotation(r1$Cropping.System)),
-			season = "rabi",
-			yield_part = "grain",
-			planting_date = as_date(r1$Date.of.seeding.dd.mm.yy),
-			harvest_date = hd,
-			yield = take(r2, ig, c("Calculation_Grain.yield.t.ha", "Grain.yield.t.ha")) * 1000,
-			yield_moisture = NA_real_,
-			seed_weight = take(r2, ig, "TGW.g"),
-			dmy_residue = NA_real_,
-			dmy_total = NA_real_,
-			dmy_stems = NA_real_,
-			y_total = take(r2, ig, "Biomass.t.ha") * 1000,
-			harvest_index = hi,
-			N_fertilizer = take(r3, ifr, "N.kg.ha"),
-			P_fertilizer = take(r3, ifr, "P2O5.kg.ha") / 2.29,
-			K_fertilizer = K,
-			S_fertilizer = take(r3, ifr, "S.kg.ha"),
-			Zn_fertilizer = take(r3, ifr, "Zn.kg.ha"),
-			gypsum = take(r3, ifr, c("Gypsum.Kg.ha", "Gypsum.kg.ha")),
-			row_spacing = as.numeric(sp),
-			seed_rate = take(r1, seq_len(nrow(r1)), c("Seedrate.kg.ha", "Seed.rate")),
-			plot_area = as.numeric(r1$Plot.size.m2),
-			soil_type = as.character(r4$Soil.texture.sand.silt.clay.etc[isite]),
-			irrigated = irr$irrigated,
-			irrigation_number = irr$irrigation_number,
-			irrigation_amount = irr$irrigation_amount,
-			on_farm = TRUE,
-			is_survey = FALSE
+		## crop establishment and phenology (the first 34 columns are the same in all workbooks)
+		d <- data.frame(
+			file = basename(f),
+			row = seq_len(nrow(pheno)),
+			year = pheno[[1]],
+			crop_rotation = pheno[[4]],
+			location = pheno[[6]],
+			field_id = pheno[[7]],
+			treatment = pheno[[9]],
+			treatment_no = pheno[[10]],
+			plot_area = num(pheno[[11]]),
+			crop = tolower(pheno[[12]]),
+			variety = pheno[[13]],
+			stubble_height = num(pheno[[14]]),
+			planting_date = dates(pheno[[15]]),
+			harvest_date = dates(pheno[[34]]),
+			seeded = pheno[[17]],                       # 1 = in rows, 2 = broadcast
+			row_spacing = num(pheno[[18]]),
+			seed_rate = num(pheno[[19]]),
+			seed_price = num(pheno[[20]]),
+			emergence_days = days(pheno[[21]], pheno[[15]]),   # 50%
+			anthesis_days = days(pheno[[31]], pheno[[15]]),    # 50%
+			flowering_days = days(pheno[[32]], pheno[[15]]),   # 50% first flower
+			maturity_days = days(pheno[[33]], pheno[[15]]),    # 80%
+			harvest_days = days(pheno[[34]], pheno[[15]])
 		)
-	}
 
-	# Where S.kg.ha is already stored, the gypsum column is the product and is not kept.
-	drop_gypsum_if_s <- function(d) {
-		d$gypsum[!is.na(d$S_fertilizer)] <- NA_real_
+		## site
+		if (!is.null(site)) {
+			d$landscape_position <- site[[12]]
+			d$soil_texture <- tolower(site[[13]])
+			d$soil_constraint <- tolower(site[[14]])
+		}
+
+		## yield and biomass, of sun-dried samples
+		d$yield <- getcol(grain, "^(Cal[a-z]*_)?(grain ?(yield|\\()|GY)") * 1000
+		d$fwy_total <- getcol(grain, "^(Calculation_)?biomass") * 1000
+		d$fwy_residue <- getcol(grain, "straw ?(yield)? ?\\(") * 1000
+		d$harvest_index <- getcol(grain, "(^|_)HI$") * 100
+		d$seed_weight <- getcol(grain, "TGW")
+		d$crop_price <- getcol(price, "(^|_)grain|fiber")
+
+		## land preparation: date, name, implement, labour, time and cost of up to five operations
+		if (!is.null(tills)) {
+			i <- grep("Name of operation", names(tills))
+			operation <- sapply(tills[i], tolower)
+			tool <- sapply(tills[i+1], tolower)
+			till <- matrix(grepl("till|wheel", operation), nrow(d))
+			implement <- matrix(NA, nrow(till), ncol(till))
+			implement[till & grepl("rot[ao]v", tool)] <- "rotovator"
+			implement[till & grepl("cultiv", tool)] <- "cultivator"
+			implement[till & grepl("power", tool)] <- "2 wheel tractor"
+			d$land_prep_times <- as.integer(rowSums(till))
+			d$land_prep_times[rowSums(!is.na(operation)) == 0] <- NA
+			d$land_prep_implement <- apply(implement, 1, collapse)
+			sowing <- matrix(NA, nrow(till), ncol(till))
+			sowing[grepl("seeding", operation) & grepl("man", tool)] <- "manual"
+			sowing[grepl("seeding", operation) & grepl("machine", tool)] <- "seed drill"
+			d$planting_implement <- apply(sowing, 1, collapse)
+		}
+
+		## weeding
+		i <- grep("Name of operation", names(manag))
+		operation <- sapply(manag[i], tolower)
+		weeding <- matrix(grepl("weeding", operation), nrow(d))
+		day <- in_season(keep(sapply(manag[i-1], dates), weeding), d)
+		d$weeding_times <- as.integer(rowSums(weeding))
+		d$weeding_times[rowSums(!is.na(operation)) == 0] <- NA
+		d$weeding_dates <- apply(day, 1, \(x) collapse(sort(x)))
+
+		## fertilizer: product, % N, P2O5 and K2O, date, g/plot, and price per kg of up to seven applications
+		i <- grep("Product used", names(ferts))
+		product <- sapply(ferts[i], tolower)
+		N <- sapply(ferts[i+1], num)
+		P <- sapply(ferts[i+2], num)
+		K <- sapply(ferts[i+3], num)
+		day <- in_season(sapply(ferts[i+4], dates), d)
+		kgha <- sapply(ferts[i+5], num) * 10 / d$plot_area
+		type <- matrix(NA, nrow(product), ncol(product))
+		type[grepl("urea", product)] <- "urea"
+		type[grepl("dap", product)] <- "DAP"
+		type[grepl("tsp", product)] <- "TSP"
+		type[grepl("mop|muriate", product)] <- "KCl"
+		type[grepl("^n:p:k", product)] <- "NPK"
+		type[grepl("gypsum|gysum", product)] <- "gypsum"
+		type[grepl("^zinc|znso", product)] <- "ZnSO4"
+		type[grepl("boric acid", product)] <- "H3BO3"
+		type[grepl("boron", product)] <- "Solubor"
+		type <- keep(type, kgha > 0)
+		amount <- function(x, grade) rowSums((type %in% x) * kgha * grade / 100, na.rm=TRUE)
+		d$N_fertilizer <- amount("urea", 46) + amount("DAP", 18) + amount("NPK", N)
+		d$P_fertilizer <- (amount(c("DAP", "TSP"), 46) + amount("NPK", P)) / 2.29
+		d$K_fertilizer <- (amount("KCl", 60) + amount("NPK", K)) / 1.2051
+		d$B_fertilizer <- amount("H3BO3", 17.5) + amount("Solubor", 20)
+		d$gypsum <- amount("gypsum", 100)
+		d$fertilizer_cost <- rowSums((!is.na(type)) * kgha * sapply(ferts[i+6], num), na.rm=TRUE)
+		d$fertilizer_type <- apply(type, 1, collapse)
+		d$fertilizer_date <- apply(keep(day, !is.na(type)), 1, \(x) collapse(sort(x)))
+		d$N_splits <- apply(keep(day, type %in% c("urea", "DAP", "NPK")), 1, \(x) length(unique(x[!is.na(x)])))
+		d$N_splits[d$N_splits == 0] <- NA
+		d[is.na(d$fertilizer_type), grep("_fertilizer$|^gypsum|fertilizer_cost", names(d))] <- NA
+
+		## irrigation: date, area, start and end time, and pump discharge of up to five events
+		i <- grep("Date of irrigation", names(irrig))
+		day <- in_season(sapply(irrig[i], dates), d)
+		d$irrigation_number <- as.integer(rowSums(!is.na(sapply(irrig[i], dates))))
+		d$irrigation_dates <- apply(day, 1, \(x) collapse(sort(x)))
+		d$irrigation_amount <- getcol(irrig, "irrigation water") * 10    # cm to mm
+		d$irrigation_cost <- getcol(irrig, "irrigation cost ?\\(.*/ha")
+		d$irrigation_fuel <- getcol(irrig, "total irri-fuel|irrigation \\(l/ha")
+		# amounts of zero are the result of formulas with empty cells
+		v <- c("irrigation_amount", "irrigation_cost", "irrigation_fuel")
+		d[v][d[v] == 0] <- NA
+		d$irrigation_number[d$irrigation_number == 0] <- NA
+
+		## pesticides: date, product, % active ingredient, method, rate, labour, time and price of up to eight applications
+		i <- grep("Product", names(pests))
+		product <- sapply(pests[i], tolower)
+		day <- in_season(sapply(pests[i-1], dates), d)
+		name <- kind <- matrix(NA, nrow(product), ncol(product))
+		for (j in 1:nrow(pesticides)) {
+			k <- grepl(pesticides$pattern[j], product)
+			name[k] <- pesticides$name[j]
+			kind[k] <- pesticides$type[j]
+		}
+		d$herbicide_product <- apply(keep(name, kind == "herbicide"), 1, collapse)
+		d$herbicide_dates <- apply(keep(day, kind == "herbicide"), 1, \(x) collapse(sort(x)))
+		d$insecticide_product <- apply(keep(name, kind == "insecticide"), 1, collapse)
+		d$fungicide_product <- apply(keep(name, kind == "fungicide"), 1, collapse)
+		d$pesticide_cost <- getcol(pests, "pesticide cost")
+		d$pesticide_cost[d$pesticide_cost == 0] <- NA
 		d
 	}
 
-	validation <- function(f) {
-		sheets <- readxl::excel_sheets(f)
-		sheets <- sheets[sheets != "Rjshahi"]
-		one <- function(s) {
-			r <- as.data.frame(carobiner::read.excel(f, sheet=s))
-			r <- r[!is.na(r$Crop) & trimws(as.character(r$Crop)) != "", ]
-			lat <- col_like(r, "^Latitude$")
-			lon <- col_like(r, "^Longitude$")
-			swap <- !is.na(lat) & !is.na(lon) & lat > 40 & lon < 40
-			lat2 <- lat
-			lat2[swap] <- lon[swap]
-			lon[swap] <- lat[swap]
-			lat <- lat2
+	ff <- ff[grepl("\\.xlsx$", basename(ff))]
 
-			crop_raw <- trimws(as.character(r$Crop))
-			crop <- tolower(crop_raw)
-			other <- rep(NA_character_, nrow(r))
-			both <- grepl("&", crop_raw)
-			if (any(both)) {
-				bits <- strsplit(crop_raw[both], "&")
-				crop[both] <- tolower(trimws(vapply(bits, `[`, "", 1)))
-				other[both] <- tolower(trimws(vapply(bits, `[`, "", 2)))
-			}
-			crop[crop == "rice"] <- "rice"
-			# Jute yield is dry bast fiber from stems ("fiber" is not in terminag yield_part)
-			part <- ifelse(crop == "mustard", "seed", ifelse(crop == "jute", "stems", "grain"))
-			prep <- if ("Tillage" %in% names(r)) prep_from(r$Tillage) else rep(NA_character_, nrow(r))
-			seas <- tolower(trimws(as.character(r$Season)))
-			seas[grepl("kharif|khaif", seas)] <- "kharif"
-			seas[seas == "rabi"] <- "rabi"
-			seas[seas == "boro"] <- "boro"
+	## field books
+	demo <- grepl("validation", basename(ff))
+	d <- do.call(carobiner::bindr, lapply(ff[!demo], read_season))
+	d$season <- "rabi"
+	d$land_prep_method <- c(CT="conventional", ST="strip tillage", BP="raised beds")[d$treatment]
+	d$planting_method <- c("1"="line sowing", "2"="broadcasting")[d$seeded]
+	d$yield_moisture <- ifelse(d$crop == "maize", NA, 12)
+	i <- d$crop == "maize" & d$year == "2016-17"
+	d[i, c("seed_weight", "fwy_total", "fwy_residue", "harvest_index")] <- NA
+	## days that are not possible (mostly dates with a wrong year)
+	d$emergence_days[d$emergence_days < 3 | d$emergence_days > 40] <- NA
+	for (v in c("anthesis_days", "flowering_days", "maturity_days")) {
+		d[[v]][d[[v]] < 25 | d[[v]] > d$harvest_days | d[[v]] > 230] <- NA
+	}
+	d$row_spacing[d$row_spacing == 0] <- NA
+	d$seed_weight[d$seed_weight == 0] <- NA
+	zero <- c("P_fertilizer", "K_fertilizer", "B_fertilizer", "gypsum", "fertilizer_cost")
+	d[zero][d[zero] == 0] <- NA
+	## site
+	d$landscape_position <- c(HL="high land", MHL="medium high land", MLL="medium low land", LL="low land")[d$landscape_position]
+	p <- gsub("loamy", "loam", gsub("silty? loamy?", "silty loam", d$soil_texture))
+	d$soil_texture <- ifelse(p %in% c("sandy", "sand"), "coarse", p)
+	p <- d$soil_constraint
+	d$soil_constraint <- NA
+	d$soil_constraint[grepl("acid|low soil ph", p)] <- "acidity"
+	d$soil_constraint[p %in% "no"] <- "none"
 
-			dose <- r[["Dose of fertilizer (N-P-K-S-Zn, kg/ha)/33 deci"]]
-			parts <- strsplit(as.character(dose), "-", fixed=TRUE)
-			grab <- function(i) vapply(parts, function(z) {
-				if (length(z) < i || is.na(z[i]) || !nzchar(z[i])) return(NA_real_)
-				as.numeric(z[i])
-			}, numeric(1))
+	## demonstration plots; one sheet for each crop and season
+	read_demo <- function(sheet) {
+		r <- as.data.frame(carobiner::read.excel(ff[demo], sheet=sheet, col_types="text", na=c("", "0")))
+		names(r) <- gsub("[[:space:]]+", " ", names(r))
+		r <- r[!is.na(r$Crop), ]
+		n <- nrow(r)
+		crop <- tolower(r$Crop)
+		position <- cbind(num(r$Latitude), num(r$Longitude))
+		m2 <- getcol(r, "^Sampling area")
+		dose <- strsplit(paste0(r[[grep("^Dose of fertilizer", names(r))]], "-0-0-0"), "-")
+		dose <- t(sapply(dose, \(x) as.numeric(x[1:5]))) * 10000 / (33 * 40.4686)     # 33 decimal to ha
+		sowing <- dates(r[[grep("^Date of sowing", names(r))]])
+		transplanting <- if (any(grepl("transplanting", names(r)))) dates(r[[grep("transplanting", names(r))]]) else rep(NA, n)
+		harvest <- gsub("^20(02|07)-", "2017-", as.Date(as.numeric(r[["Date of harvesting"]]), origin="1899-12-30"))
+		x <- data.frame(
+			file = basename(ff[demo]),
+			row = paste0(gsub("[^A-Za-z]", "", sheet), seq_len(n)),
+			year = r$Year,
+			season = tolower(r$Season),
+			location = r$"Site/Location/Node",
+			latitude = apply(position, 1, min),
+			longitude = apply(position, 1, max),
+			crop = gsub(" &.*", "", crop),
+			intercrops = ifelse(grepl("&", crop), gsub(".*& ", "", crop), NA),
+			treatment = if (is.null(r$Tillage)) r$Crop else r$Tillage,
+			variety = r$Variety,
+			crop_rotation = r$"Cropping pattern",
+			planting_date = sowing,
+			transplanting_date = transplanting,
+			harvest_date = harvest,
+			harvest_days = as.numeric(as.Date(harvest) - as.Date(sowing)),
+			yield = getcol(r, "yield or ?\\(kg") * 10000 / m2,
+			fwy_residue = getcol(r, "^Sun dry .*\\(kg") * 10000 / m2,
+			yield_moisture = getcol(r, "^Moisture"),
+			N_fertilizer = dose[,1] * 0.46,
+			P_fertilizer = dose[,2] * 0.46 / 2.29,
+			K_fertilizer = dose[,3] * 0.60 / 1.2051,
+			gypsum = dose[,4],
+			fertilizer_type = apply(dose, 1, \(x) paste(c("urea", "TSP", "KCl", "gypsum", "ZnSO4")[x > 0], collapse=";")),
+			irrigation_number = getcol(r, "^Number of irrigation"),
+			weeding_times = as.integer(getcol(r, "hand weeding")),
+			herbicide_used = !is.na(getcol(r, "^Dose of Roundup")) | !is.na(getcol(r, "^Dose of herbicide"))
+		)
+		x$fwy_total <- x$yield + x$fwy_residue
+		x$harvest_index <- 100 * x$yield / x$fwy_total
+		x$herbicide_product <- ifelse(is.na(getcol(r, "^Dose of Roundup")), NA, "glyphosate")
+		x$herbicide_product[!is.na(getcol(r, "^Dose of herbicide"))] <- "glyphosate;carfentrazone-ethyl"
+		## dates between sowing and harvest
+		day <- in_season(sapply(r[grep("basal|top dressed", names(r))], dates), x)
+		x$fertilizer_date <- apply(keep(day, day >= x$planting_date), 1, \(x) collapse(sort(x)))
+		day <- in_season(sapply(r[grep("^Date of.*irrigation", names(r))], dates), x)
+		x$irrigation_dates <- apply(keep(day, day >= x$planting_date), 1, \(x) collapse(sort(x)))
+		x
+	}
+	sheets <- readxl::excel_sheets(ff[demo])
+	e <- do.call(rbind, lapply(sheets[sheets != "Rjshahi"], read_demo))
+	# one of the yields must be a typing error
+	e <- e[e$yield > 1000, ]
+	# each demonstration plot is in another field
+	e$field_id <- e$row
+	e$row <- 1
+	e$irrigation_number <- as.integer(e$irrigation_number)
+	e$season <- c("rabi"="rabi", "boro"="boro", "kharif-i"="early wet", "khaif-i"="spring")[e$season]
+	e$land_prep_method <- c(CT="conventional", ZT="none")[e$treatment]
+	e$planting_method <- ifelse(e$crop == "rice", "transplanting", NA)
+	d <- carobiner::bindr(d, e)
+	## a harvest index above 0.6 is not likely; the biomass must be wrong
+	i <- which(d$harvest_index > 60)
+	d[i, c("fwy_total", "fwy_residue", "harvest_index")] <- NA
 
-			y <- col_like(r, "^(Grain yield|Jute fibre yield) \\(t/ha\\)$")
-			area <- col_like(r, "^Sampling area")
-			kg <- col_like(r, "yield or")
-			y <- ifelse(is.na(y), kg / area * 10, y)
-			hi <- col_like(r, "^HI$")
-			hi <- ifelse(!is.na(hi) & hi <= 1.5, hi * 100, hi)
-			sown <- col_date(r, "Date of sowing")
-			planted <- col_date(r, "transplanting")
-			planted <- ifelse(is.na(planted), sown, planted)
-			loc <- place(r[["Site/Location/Node"]])
-			n_irri <- as.integer(col_like(r, "^Number of irrigation"))
+	d$variety <- gsub("BARI gom", "BARI Gom", d$variety)
+	d$variety <- gsub("Pioneer V-", "Pioneer V", d$variety)
+	d$previous_crop <- ifelse(d$season == "rabi", "rice", NA)
+	d$crop_rotation <- c("R-W"="rice;wheat", "R-M"="rice;maize", "R-Mu-M"="rice;mustard;maize", "R-Mu-Boro"="rice;mustard;rice",
+		"R-W-J"="rice;wheat;jute", "R-P-M"="rice;potato;maize")[d$crop_rotation]
+	i <- !is.na(d$intercrops)
+	d$crop_rotation[i] <- paste0("rice;maize_", d$intercrops[i])
 
-			data.frame(
-				country = "Bangladesh",
-				adm1 = "Rangpur",
-				adm2 = carobiner::fix_name(r$District, "title"),
-				location = loc,
-				latitude = ifelse(is.na(lat) | is.na(lon), 25.746, lat),
-				longitude = ifelse(is.na(lat) | is.na(lon), 89.252, lon),
-				geo_from_source = !is.na(lat) & !is.na(lon),
-				trial_id = paste(r$Year, seas, loc, crop),
-				plot_id = paste(s, loc, seq_len(nrow(r))),
-				treatment = ifelse(is.na(prep), paste(crop, other), prep),
-				land_prep_method = prep,
-				crop = crop,
-				variety = trimws(as.character(r$Variety)),
-				intercrops = other,
-				intercropped = !is.na(other),
-				crop_rotation = unname(rotation(r[["Cropping pattern"]])),
-				season = seas,
-				yield_part = part,
-				planting_date = planted,
-				harvest_date = col_date(r, "^Date of harvesting"),
-				yield = y * 1000,
-				yield_moisture = col_like(r, "^Moisture"),
-				seed_weight = NA_real_,
-				dmy_residue = col_like(r, "^Straw yield \\(t/ha\\)") * 1000,
-				dmy_total = col_like(r, "^Biomass \\(t/ha\\)") * 1000,
-				dmy_stems = col_like(r, "Jute stick yield \\(t/ha\\)") * 1000,
-				y_total = NA_real_,
-				harvest_index = hi,
-				N_fertilizer = grab(1),
-				P_fertilizer = grab(2),
-				K_fertilizer = grab(3),
-				S_fertilizer = grab(4),
-				Zn_fertilizer = grab(5),
-				gypsum = NA_real_,
-				row_spacing = NA_real_,
-				seed_rate = NA_real_,
-				plot_area = NA_real_,
-				soil_type = NA_character_,
-				irrigation_number = n_irri,
-				irrigated = !is.na(n_irri) & n_irri > 0,
-				on_farm = TRUE,
-				is_survey = FALSE
-			)
-		}
-		do.call(rbind, lapply(sheets, one))
+	d$country <- "Bangladesh"
+	d$adm1 <- "Rangpur"
+	p <- gsub("Mohonpur", "Mohanpur", carobiner::fix_name(d$location, "title"))
+	d$location <- gsub("^Lak.*", "Lakkhitari", p)
+	d$adm2 <- ifelse(d$location == "Mohanpur", "Dinajpur", "Rangpur")
+	d$geo_from_source <- !is.na(d$latitude)
+	d$geo_source <- ifelse(d$geo_from_source, NA, "mean of the demonstration plots in the same community")
+	d$geo_uncertainty <- ifelse(d$geo_from_source, 100, 5000)
+	for (v in c("latitude", "longitude")) {
+		m <- tapply(d[[v]], d$location, median, na.rm=TRUE)
+		d[[v]] <- ifelse(is.na(d[[v]]), m[d$location], d[[v]])
 	}
 
-	f1 <- ff[basename(ff) %in% c(
-		"Rabi 2016-17-validation trials-all nodes-Rangpur.xlsx",
-		"Rabi maize 2015-16-DS&BP-all nodes-Rangpur.xlsx",
-		"Rabi maize 2016-17-DS&BP-all nodes-Rangpur.xlsx",
-		"Wheat 2014-15-DS&BP-all nodes Rangpur.xlsx",
-		"Wheat 2015-16-DS&BP-all nodes-Rangpur.xlsx"
-	)]
-	val <- f1[grepl("validation", basename(f1), ignore.case=TRUE)]
-	f1 <- f1[!grepl("validation", basename(f1), ignore.case=TRUE)]
+	d$trial_id <- paste(ifelse(grepl("validation", d$file), "demonstration", "validation"), d$crop, d$location, d$year, sep="_")
+	d$plot_id <- paste(d$trial_id, d$field_id, d$row, sep="_")
+	d$field_id <- paste(d$location, d$field_id, sep="_")
+	d$on_farm <- TRUE
+	d$is_survey <- FALSE
+	d$irrigated <- ifelse(is.na(d$irrigation_number) & is.na(d$irrigation_amount), NA, TRUE)
+	d$herbicide_used[!is.na(d$herbicide_product)] <- TRUE
+	d$insecticide_used <- ifelse(is.na(d$insecticide_product), NA, TRUE)
+	d$fungicide_used <- ifelse(is.na(d$fungicide_product), NA, TRUE)
+	d$yield_part <- c(maize="grain", wheat="grain", rice="grain", mustard="seed", jute="stems")[d$crop]
+	d$yield_isfresh <- TRUE
+	d$currency <- "BDT"
+	d$seed_cost <- d$seed_rate * d$seed_price
+	d$planting_date[is.na(d$planting_date)] <- substr(d$year[is.na(d$planting_date)], 1, 4)
+	d[c("file", "row", "year", "treatment_no", "seeded")] <- NULL
+	# remove the (other) variables that were not recorded
+	d <- d[colSums(!is.na(d)) > 0 | names(d) %in% c("irrigated", "yield_moisture")]
 
-	d <- lapply(f1, fieldbook)
-	d <- lapply(d, drop_gypsum_if_s)
-	d <- do.call(carobiner::bindr, c(d, list(validation(val))))
-	d$record_id <- as.integer(seq_len(nrow(d)))
-	d$cropping_system <- d$treatment
-	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 15000)
-	
-	carobiner::write_files(path, meta, d, notes=notes)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

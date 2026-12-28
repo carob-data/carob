@@ -2,9 +2,10 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# pre_herbicide_rate: pre-emergence product rate (L/ha).
-# post_herbicide_rate: post-emergence product rate (L/ha). NA for Paraquat, hoe, and untreated.
+# weeding_dap: days after planting of the hoe weedings (";"-separated)
 
+## NEW VALUES
+# weed_species: "unidentified sedge", for weeds that were not identified to species
 
 carob_script <- function(path) {
 
@@ -15,16 +16,24 @@ Monsoon Active [foramsulfuron-sodium + thiecarbazone-methyl + cyprosulfamide ] w
 "
 
 issues <- "
-	Header columns PlotNo..Posttreat are shifted by two columns (reconstructed from UniqueID match with doi:10.25502/g4vs-5z61/d; confirm).
+	The dose of paraquat is not given.
+	The sum over the species differs from the total in doi:10.25502/g4vs-5z61/d for two plots at Ucha.
 "
 
 notes <- "
-	Weed-species densities for the 2019 on-station cassava and cassava/maize herbicide trials (companion to doi:10.25502/g4vs-5z61/d).
-	Shifted columns mapped as PlotNo -> Pretreat, Replicate -> Posttreat, Posttreat -> rep (UniqueID used as plot_id).
-	One wide row per plot x species (intercrops kept as cassava with intercrops = \"maize\"); 4-15 WAP densities (plants/m2 x10000) in long.
-	Station coordinates copied from companion doi:10.25502/g4vs-5z61/d (geo_from_source = FALSE, geo_uncertainty = 2000 m).
-	Missing: yield, planting/harvest dates, PostApplWAT/herbicide_timing, crop injury, fertilizer, variety, irrigated, and raw coordinates are not reported.
-	Not processed: Id, SpeciesCode (1:1 with WeedSpecies), data_dictionary.csv.
+	Weed density by species for the 184 plots of doi:10.25502/g4vs-5z61/d, which has yield and weed control; merge with plot_id.
+	Missing: yield, planting_date, harvest_date (see doi:10.25502/g4vs-5z61/d); variety, fertilizer and irrigated are not reported.
+	There is one record per plot; the density of each weed species is in the long table. DAP is weeks after planting times 7.
+	The names of four columns are in the wrong order; PlotNo has the pre-emergence treatment, Replicate the post-emergence
+	treatment, Pretreat the plot number and Posttreat the replicate. This was checked with doi:10.25502/g4vs-5z61/d.
+	Treatment Lag/MonAct is Lag/MonAct1.5 in doi:10.25502/g4vs-5z61/d; the latter name is used.
+	herbicide_timing has the pre-emergence application only (0, assumed); some of the post-emergence weeks are in doi:10.25502/g4vs-5z61/d.
+	The crop is cassava for all records; the intercrop plots also have maize.
+	Coordinates are from doi:10.25502/g4vs-5z61/d.
+	Nine rows without UniqueID are from plot 301 of the monocrop trial at Ago-Owu (OsBy19Mn301).
+	Spelling errors in the names of the weed species were corrected.
+	Cyprosulfamide in Monsoon Active is a safener; it is not included in herbicide_product.
+	A species that is not listed for a plot was not observed.
 "
 
 	uri <- "doi:10.25502/yk2e-ny35/d"
@@ -34,118 +43,115 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
 		data_organization = "IITA",
 		publication = NA,
-		project = "PJ-NA2910",
+		project = "Evaluate Monsoon Active for post-emergency weed control in cassava in 5 locations in Nigeria",
 		design = "RCBD",
 		data_type = "experiment",
-		treatment_vars = "herbicide_product;weeding_times",
+		treatment_vars = "herbicide_product;herbicide_product_dose;weeding_times",
 		response_vars = "weed_density",
+		related_to = "agronomy:doi_10.25502_g4vs-5z61_d",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 62
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5.6",
+		carob_completion = 100
 	)
 
-	f <- ff[basename(ff) == "onstation2019_lagon_all_locs_wdspecies_datafile_rft.csv"]
-	r <- read.csv(f, na.strings = c("", " ", "NA", "na"), check.names = FALSE)
+	f1 <- ff[basename(ff) == "onstation2019_lagon_all_locs_wdspecies_datafile_rft.csv"]
+	r1 <- read.csv(f1, na.strings=c("", " ", "NA"))
+	# nine rows of plot 301 of the monocrop trial at Ago-Owu do not have an identifier
+	r1$UniqueID[is.na(r1$UniqueID)] <- "OsBy19Mn301"
 
-	# Header is shifted; see NOTES. Do not read PlotNo/Replicate/Pretreat/Posttreat by those names.
-	pretreat <- r$PlotNo
-	posttreat <- r$Replicate
-	rep <- as.integer(r$Posttreat)
-
-	num <- function(x) {
-		x <- trimws(as.character(x))
-		x[x == ""] <- NA
-		as.numeric(x)
-	}
-	ai <- function(x) {
-		x <- trimws(as.character(x))
-		ifelse(is.na(x), NA_character_,
-			ifelse(grepl("^Lagon", x), "isoxaflutole;aclonifene",
-			ifelse(grepl("^Monsoon", x), "foramsulfuron;thiencarbazone-methyl;cyprosulfamide",
-			ifelse(grepl("^Paraquat", x), "paraquat dichloride", "none"))))
-	}
-	combine_ai <- function(a, b) {
-		out <- rep("none", length(a))
-		for (i in seq_along(a)) {
-			parts <- unique(c(a[i], b[i]))
-			parts <- parts[!is.na(parts) & parts != "none"]
-			if (length(parts) > 0) out[i] <- paste(parts, collapse = ";")
-		}
-		out
-	}
-	l_ha <- function(x) {
-		v <- rep(NA_real_, length(x))
-		hit <- !is.na(x) & grepl("L/ha", x)
-		if (!any(hit)) return(v)
-		m <- regexpr("[0-9]+\\.?[0-9]*", x[hit])
-		v[hit] <- as.numeric(regmatches(x[hit], m))
-		v
-	}
-	hoe_n <- function(x) {
-		x <- ifelse(is.na(x), "", x)
-		ifelse(grepl("4_8_12", x), 3L, ifelse(grepl("4_8WAP", x), 2L, ifelse(grepl("HW", x), 1L, 0L)))
-	}
-
-	pre_ai <- ai(pretreat)
-	post_ai <- ai(posttreat)
-	product <- combine_ai(pre_ai, post_ai)
-	site <- r$Site
-	site[site == "AgoOwu"] <- "Ago-Owu"
-	site[site == "Ucha_Makurdi"] <- "Ucha"
-	geo <- data.frame(
-		site = c("Ucha", "FUNAAB", "Ago-Owu", "IITA", "Onne"),
-		latitude = c(7.7790, 7.2340, 7.2619, 7.4918, 4.7200),
-		longitude = c(8.6242, 3.4451, 4.2701, 3.9087, 7.1765)
+	# Lagon (1.25 L/ha) is isoxaflutole and aclonifene; Monsoon Active (1.5 or 3 L/ha) is foramsulfuron
+	# and thiencarbazone-methyl. The doses are in ml/ha
+	trts <- data.frame(
+		treatment = c("1HW/MonAct1.5", "1HW/MonAct3.0", "2HW/2HWeed", "3HW/3HWeed", "Lag/1HWeed", "Lag/MonAct1.5", "Lag/Paraqt", "Unt/Untrtd"),
+		herbicide_product = c("foramsulfuron;thiencarbazone-methyl", "foramsulfuron;thiencarbazone-methyl", "none", "none",
+			"isoxaflutole;aclonifene", "isoxaflutole;aclonifene;foramsulfuron;thiencarbazone-methyl",
+			"isoxaflutole;aclonifene;paraquat dichloride", "none"),
+		herbicide_product_dose = c("1500;1500", "3000;3000", "0", "0", "1250;1250", "1250;1250;1500;1500", "1250;1250;unknown", "0"),
+		herbicide_times = c(1L, 1L, 0L, 0L, 1L, 2L, 2L, 0L),
+		weeding_times = c(1L, 1L, 2L, 3L, 1L, 0L, 0L, 0L)
 	)
-	gi <- match(site, geo$site)
-	inter <- r$Cropsystem == "Intercrop"
+
+	# coordinates from doi:10.25502/g4vs-5z61/d
+	sites <- data.frame(
+		Site = c("Ucha_Makurdi", "Ucha_Makurdi", "FUNAAB", "FUNAAB", "AgoOwu", "AgoOwu", "IITA", "IITA", "Onne"),
+		intercropped = c(TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, FALSE),
+		location = c("Makurdi", "Makurdi", "Abeokuta", "Abeokuta", "Ago-Owu", "Ago-Owu", "Ibadan", "Ibadan", "Onne"),
+		site = c("Ucha", "Ucha", "FUNAAB", "FUNAAB", "Ago-Owu", "Ago-Owu", "IITA", "IITA", "Onne"),
+		latitude = c(7.7786, 7.7794, 7.2341, 7.2339, 7.2619, 7.2619, 7.4918, 7.4918, 4.72),
+		longitude = c(8.6244, 8.6239, 3.445, 3.4453, 4.2701, 4.2701, 3.9087, 3.9087, 7.1765)
+	)
 
 	d <- data.frame(
-		plot_id = r$UniqueID,
-		rep = rep,
-		treatment = r$Treatment,
+		plot_id = r1$UniqueID,
 		country = "Nigeria",
-		adm1 = r$Loc,
-		location = site,
-		latitude = geo$latitude[gi],
-		longitude = geo$longitude[gi],
-		crop = "cassava",
-		intercropped = inter,
-		intercrops = ifelse(inter, "maize", "none"),
-		weed_species = trimws(r$WeedSpecies),
-		herbicide_product = product,
-		herbicide_used = product != "none",
-		herbicide_times = as.integer((pre_ai != "none") + (post_ai != "none")),
-		pre_herbicide_rate = l_ha(pretreat),
-		post_herbicide_rate = l_ha(posttreat),
-		weeding_times = as.integer(pmax(hoe_n(pretreat), hoe_n(posttreat))),
-		on_farm = FALSE,
-		is_survey = FALSE,
+		adm1 = r1$Loc,
+		Site = r1$Site,
 		geo_from_source = FALSE,
-		geo_uncertainty = 2000
+		geo_source = "doi:10.25502/g4vs-5z61/d",
+		geo_uncertainty = 500,
+		# the column names are shifted
+		rep = as.integer(r1$Posttreat),
+		treatment = r1$Treatment,
+		crop = "cassava",
+		intercropped = r1$Cropsystem == "Intercrop",
+		intercrops = ifelse(r1$Cropsystem == "Intercrop", "maize", "none"),
+		yield_part = "roots",
+		stress = "weeds",
+		on_farm = FALSE,
+		is_survey = FALSE
 	)
+	# one record per plot
+	d <- unique(d)
+	d$treatment[d$treatment == "Lag/MonAct"] <- "Lag/MonAct1.5"
+
+	d <- merge(d, trts, by="treatment")
+	d <- merge(d, sites, by=c("Site", "intercropped"))
+	d$trial_id <- paste0(d$site, "_2019_", ifelse(d$intercropped, "intercrop", "monocrop"))
+	d$record_id <- 1:nrow(d)
+
+	d$herbicide_used <- d$herbicide_product != "none"
+	d$herbicide_timing <- ifelse(grepl("^Lag", d$treatment), "0", NA)
+	# from the abstract; for the post-emergence herbicides
+	d$herbicide_implement <- ifelse(grepl("MonAct|Paraqt", d$treatment), "backpack sprayer", NA)
+
 	d$weeding_done <- d$weeding_times > 0
-	d$weeding_method <- ifelse(d$weeding_done, "hoe", NA_character_)
-	d$weeding_implement <- ifelse(d$weeding_done, "hoe", NA_character_)
-	d$adm1 <- carobiner::fix_name(d$adm1, "title")
-	d$location <- carobiner::fix_name(d$location, "title")
-	d$trial_id <- paste(d$location, "2019", sep = "_")
-	d$record_id <- as.integer(seq_len(nrow(d)))
+	d$weeding_method <- ifelse(d$weeding_done, "manual", "none")
+	d$weeding_implement <- ifelse(d$weeding_done, "hoe", "none")
+	d$weeding_dap <- NA
+	d$weeding_dap[d$treatment %in% c("1HW/MonAct1.5", "1HW/MonAct3.0")] <- "28"
+	d$weeding_dap[d$weeding_times == 2] <- "28;56"
+	d$weeding_dap[d$weeding_times == 3] <- "28;56;84"
 
-	pieces <- list()
+	d$Site <- NULL
+
+	species <- trimws(r1$WeedSpecies)
+	# correct the spelling; remove spp. for genera
+	species <- carobiner::replace_values(species, c(
+		"Aspilla africana" = "Aspilia africana", "Calapogonium mucunoides" = "Calopogonium mucunoides",
+		"Corchorus olitorus" = "Corchorus olitorius", "Acmella branchglossa" = "Acmella brachyglossa",
+		"Amarantus spinosus" = "Amaranthus spinosus", "Dioda spp" = "Diodia",
+		"Euphorpia heterophylla" = "Euphorbia heterophylla", "Gomephrena celosiodes" = "Gomphrena celosioides",
+		"Heterostis rotundifolia" = "Heterotis rotundifolia", "Ipomea involucrata" = "Ipomoea involucrata",
+		"Linderia sp" = "Lindernia", "Lufa cylindrical" = "Luffa cylindrica",
+		"Mariscus alternifolia" = "Mariscus alternifolius", "Mitracarpus vilosus" = "Mitracarpus villosus",
+		"Mormodica spp" = "Momordica", "Pasplum scrobiculatum" = "Paspalum scrobiculatum",
+		"Phyllantus amarus" = "Phyllanthus amarus", "Tridax pocumbens" = "Tridax procumbens",
+		"Veronia spp" = "Vernonia", "Setaria longitudinal" = "Setaria longiseta"
+	))
+	species <- gsub(" spp$| sp$", "", species)
+	species <- carobiner::replace_values(species, "Sedges", "unidentified sedge")
+
+	dlong <- list()
+	# weeks after planting
 	for (w in c(4, 6, 8, 10, 12, 15)) {
-		tag <- sprintf("Wddenm2_%02dWAP", w)
-		dens <- num(r[[tag]]) * 10000
-		keep <- !is.na(dens)
-		if (!any(keep)) next
-		pieces[[length(pieces) + 1]] <- data.frame(
-			record_id = d$record_id[keep],
-			DAP = as.integer(w * 7),
-			weed_density = dens[keep]
-		)
+		# from m-2 to ha-1
+		dlong[[w]] <- data.frame(plot_id = r1$UniqueID, DAP = as.integer(7 * w), weed_species = species,
+			weed_density = 10000 * r1[[sprintf("Wddenm2_%02dWAP", w)]])
 	}
-	dlong <- do.call(rbind, pieces)
+	dlong <- do.call(rbind, dlong)
+	dlong <- merge(d[, c("plot_id", "record_id")], dlong[!is.na(dlong$weed_density), ], by="plot_id")
+	dlong$plot_id <- NULL
 
-	carobiner::write_files(path, meta, d, long = dlong, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

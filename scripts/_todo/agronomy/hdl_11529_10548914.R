@@ -39,18 +39,22 @@ enhance the system adaptability.
 "
 
 issues <- "
-	Biological yield (y_total) replicate means are 4-6% lower than Table 4 two-year means, and the 2018 Mean column is about half the replicate mean (replicates used).
-	seed_weight of N0-CA+ differs from Table 3b (workbook 19.6 and 19.1 vs paper 18.8 and 19.6 g/100 grains; workbook values used).
-	Methods 2.5 state N0 plots received SSP instead of DAP without restating the P2O5 rate; 60 kg P2O5/ha is assumed for N0.
+	Total biomass by replicate is 4 to 6 percent lower than in Table 4 of the paper. The means for 2018 in the sheet are half of the replicate means.
+	Seed weight of N0-CA+ is 19.6 and 19.1 g per 100 grains in the sheet, but 18.8 and 19.6 in Table 3b.
+	Not clear if N0 plots, which got SSP instead of DAP, had the same P rate (60 kg P2O5 per ha is used).
+	In the finished script for hdl:11529/10548767 the 'Eq' treatments have 23.5 kg N per ha less than here (basal N left out).
 "
 
 notes <- "
-	Maize subsurface drip fertigation and CA trial at BISA-CIMMYT farm, Ladhowal, Punjab, 2018-19 (Patra et al. 2023, Agric. Water Manag.).
-	Coordinates (30.99 N, 75.44 E, 229 m), plot area, sowing dates, seasonal rain, and N_splits (SSD 5, furrow 3, N0 0) come from Methods.
-	harvest_date uses the cropping period end in Results 3.1 (same dates as hdl:11529/10548767); previous_crop = wheat from Table 1.
-	Second N-uptake block (row 207, labeled \"2018 N Uptake\") holds 2019 values matching Table 5 and is assigned to 2019.
-	y_residue and y_total (cobs + stover) are sun-dried with unreported moisture; 25% wheat residue retention has no mass reported.
-	NOT PROCESSED: Sheet1 physiological blocks (SLN, photosynthesis, transpiration, PWUE, PNUE), total water/WP blocks, protein yield, vegetative N uptake/remobilization, economics, paper-only LAI/fIPAR/DMA/soil/NUE/weather.
+	Methods from Patra et al. (2023).
+	The yields of 2019 (24 records) are also in hdl:11529/10548767.
+	N fertilizer is 23.5 kg per ha with DAP at sowing. The rest is urea: 4 splits by fertigation, or 2 by top dressing.
+	harvest_date is the end of the cropping period in the paper.
+	The second block with N uptake is also labeled 2018. It has the values of 2019 in Table 5.
+	Biomass was sun-dried, and includes the cobs. Therefore it is more than grain plus stover.
+	25 percent of the wheat residue was kept; the amount is not given.
+	NOT PROCESSED: leaf area, light interception, dry matter, leaf N, and photosynthesis (means of two years).
+	NOT PROCESSED: water productivity, protein yield, and N remobilization (computed from other variables).
 "
 
 	uri <- "hdl:11529/10548914"
@@ -61,14 +65,14 @@ notes <- "
 		data_organization = "ICAR;IARI;CIMMYT;ICRISAT;IWMI;BISA",
 		publication = "doi:10.1016/j.agwat.2023.108308",
 		project = NA,
-		# Methods 2.3: randomized complete block design with three replications
 		design = "RCBD",
-		data_type = "experiment",
+		data_type = "on-station experiment",
 		treatment_vars = "N_fertilizer;land_prep_method;irrigation_method;residue_prevcrop_used;N_splits",
-		response_vars = "yield;y_residue;y_total;cob_density;seed_weight;grain_N;residue_N;crop_N",
+		response_vars = "yield;fwy_residue;fwy_total;cob_density;seed_weight;grain_N;residue_N;crop_N;net_benefit",
+		related_to = "overlaps:hdl_11529_10548767",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Composer",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 80
 	)
 
@@ -170,26 +174,29 @@ notes <- "
 	gy <- which(m[, 3] == "Grain yield (t/ha)")
 	cb <- which(m[, 3] == "Cobs ('000/ha)")
 	nu <- which(m[, 3] == "Grain uptake (kg/ha)")
-	stopifnot(length(gy) == 2, length(cb) == 2, length(nu) == 2)
+	ec <- which(m[, 11] == "Gross return (INR)")
+	stopifnot(length(gy) == 2, length(cb) == 2, length(nu) == 2, length(ec) == 2)
 	stopifnot(cb[1] > ytitle[1], gy[1] > ytitle[1], gy[1] < ytitle[2], cb[2] > ytitle[2], gy[2] > ytitle[2])
 
 	yrs <- c("2018", "2019")
 	d <- list()
 	for (i in 1:2) {
-		d1 <- read_block(gy[i], c(yield=3, y_residue=7, y_total=11), yrs[i])
+		d1 <- read_block(gy[i], c(yield=3, fwy_residue=7, fwy_total=11), yrs[i])
 		d2 <- read_block(cb[i], c(cob_density=3, cob_length=7, cob_girth=11, kernel_rows=15, grains_per_row=19, grains_per_cob=23, seed_weight=27), yrs[i])
 		d3 <- read_block(nu[i], c(grain_N_uptake=3, residue_N_uptake=7), yrs[i])
+		d4 <- read_block(ec[i], c(crop_value=11, variable_cost=15, net_benefit=19), yrs[i])
 		k <- c("treatment", "rep", "year")
 		d1 <- merge(d1, d2, by=k, all=TRUE)
-		d[[i]] <- merge(d1, d3, by=k, all=TRUE)
+		d1 <- merge(d1, d3, by=k, all=TRUE)
+		d[[i]] <- merge(d1, d4, by=k, all=TRUE)
 	}
 	d <- do.call(rbind, d)
 	stopifnot(nrow(d) == 48, !anyDuplicated(d[, c("treatment", "rep", "year")]))
 
 	# t/ha to kg/ha
 	d$yield <- d$yield * 1000
-	d$y_residue <- d$y_residue * 1000
-	d$y_total <- d$y_total * 1000
+	d$fwy_residue <- d$fwy_residue * 1000
+	d$fwy_total <- d$fwy_total * 1000
 	# '000 cobs/ha to cobs/ha
 	d$cob_density <- d$cob_density * 1000
 	# 100-grain weight (g) to 1000-grain weight (g)
@@ -197,7 +204,7 @@ notes <- "
 	# N uptake (kg/ha) -> content (mg/g); crop_N keeps aboveground uptake (kg/ha)
 	d$crop_N <- d$grain_N_uptake + d$residue_N_uptake
 	d$grain_N <- d$grain_N_uptake / d$yield * 1000
-	d$residue_N <- d$residue_N_uptake / d$y_residue * 1000
+	d$residue_N <- d$residue_N_uptake / d$fwy_residue * 1000
 	d$grain_N_uptake <- NULL
 	d$residue_N_uptake <- NULL
 
@@ -217,7 +224,9 @@ notes <- "
 	d$elevation <- 229
 	d$geo_from_source <- TRUE
 
-	d$trial_id <- as.character(as.integer(as.factor(d$year)))
+	d$currency <- "INR"
+	d$trial_id <- paste0("Ladhowal_", d$year)
+	d$plot_id <- paste(d$trial_id, d$treatment, d$rep, sep="_")
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 	d$irrigated <- TRUE

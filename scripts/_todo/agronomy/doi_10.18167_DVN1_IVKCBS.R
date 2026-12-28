@@ -2,24 +2,12 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# yield_se: standard error of treatment-mean grain yield (kg/ha)
-# grain_N_se: standard error of grain_N (mg/g), from uptake SE / yield * 1000
-# residue_prevcrop_amount: dry/fresh amount of previous crop residue present before sowing (kg/ha)
-# residue_prevcrop_DM: dry matter fraction of previous crop residue (0-1)
-# residue_prevcrop_N: nitrogen concentration of previous crop residue (% DM)
-# residue_prevcrop_C: carbon concentration of previous crop residue (% DM)
-# residue_prevcrop_CN: C/N ratio of previous crop residue
-# vegetative_biomass: treatment-mean rice vegetative biomass on observation date (kg/ha)
-# vegetative_biomass_se: standard error of rice vegetative biomass (kg/ha)
-# crop_N_se: standard error of crop_N (kg/ha) for vegetative N uptake
-# soil_water: treatment-mean soil profile water content on observation date (mm)
-# soil_water_se: standard error of soil profile water content (mm)
-# soil_N_min_se: standard error of soil mineral N (kg N/ha)
-# soil_NH4_stock: soil ammonium-N stock (kg N/ha)
-# soil_NH4_se: standard error of soil ammonium-N stock (kg N/ha)
-# soil_NO3_stock: soil nitrate-N stock (kg N/ha)
-# soil_NO3_se: standard error of soil nitrate-N stock (kg N/ha)
-# soil_moisture: gravimetric/relative soil moisture by depth layer (%), with timing = "before planting" in long table
+# grain_N_sd: standard deviation of grain_N, mg/g
+# dmy_shoots: aboveground vegetative dry matter of rice at the observation date, kg/ha
+# dmy_shoots_sd, crop_N_sd: standard deviations of dmy_shoots and crop_N, kg/ha
+# soil_SWC_sd: standard deviation of soil_SWC, mm
+# soil_NH4_stock, soil_NO3_stock: ammonium-N and nitrate-N in the soil layer or profile, kg/ha
+# soil_N_min_sd, soil_NH4_stock_sd, soil_NO3_stock_sd: standard deviations of the mineral N stocks, kg/ha
 
 
 carob_script <- function(path) {
@@ -31,17 +19,21 @@ This dataset provide data for calibration and evaluation of the model Stics in t
 "
 
 issues <- "
-	Cropping practices notes 7.5 t/ha manure in both seasons, while Fertilization sheet gives 5.0 t DM/ha in 2017-2018; Fertilization values are used.
+	yield_moisture = 0 is inferred: yields are 0.84 to 0.88 of those of the same plots at 14% moisture in XYOHRP.
+	Manure in 2017-2018 is 5 t/ha in the paper and one sheet (used), but 7.5 in another.
+	Not stated if the residue amount is fresh or dry matter.
+	The depth of the seasonal soil water and N measurements is not stated.
 "
 
 notes <- "
-	Rainfed upland rice (Nerica 4) rotation x fertilization trial at Ivory, Madagascar (2016-2018; Ripoche et al. 2021).
-	Records are measured treatment means with standard errors (not simulated outputs); coordinates and elevation are from description.
-	NPK 11-22-16 P2O5/K2O converted to elemental P and K; N/P/K_organic derived from manure DM and nutrient percentages; grain_N from uptake / yield.
-	Sowing spanned two days per season, so planting_date is recorded at year-month precision; pre-sowing residues joined from DataResidues.
-	Long table holds periodic vegetative biomass/crop_N, periodic profile soil water/mineral N, and pre-sowing soil moisture/mineral N profiles.
-	Missing: yield_moisture (grain moisture basis not stated).
-	Not processed: Fertilization: manure Ca, Mg, C, OM, and %DM columns.
+	Records are means of 4 blocks (8 plots for the rice monoculture).
+	The unfertilized treatments (F1) are means of plots that are also in XYOHRP (rotations RR and RVC).
+	\"Standard error\" in the data is the standard deviation between plots (checked with the plot data in XYOHRP).
+	Design, plot size, spacing, tillage and weeding are from Ripoche et al. 2021.
+	Sowing took two days; the first is used.
+	NPK 11-22-16 is N-P2O5-K2O; converted to elemental P and K.
+
+	NOT PROCESSED: Fertilization: OM, C and DM content of the manure.
 "
 
 	uri <- "doi:10.18167/DVN1/IVKCBS"
@@ -51,225 +43,191 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
 		data_organization = "CIRAD; FOFIFA",
 		publication = "doi:10.1016/j.agee.2021.107576",
-		project = NA,
-		design = NA,
+		project = "STRADIV",
+		design = "factorial randomized complete block; 4 blocks",
 		data_type = "experiment",
 		treatment_vars = "crop_rotation;N_fertilizer;P_fertilizer;K_fertilizer",
-		response_vars = "yield;grain_N;vegetative_biomass;crop_N;soil_N_min_total",
+		response_vars = "yield;grain_N;dmy_shoots;crop_N;soil_N_min_total;soil_SWC",
+		related_to = "overlaps:doi_10.18167_DVN1_XYOHRP",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 95
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 100
 	)
 
 	f <- ff[basename(ff) == "DatasetModellingRiceLegume.xlsx"]
-	r_bio  <- carobiner::read.excel(f, sheet = "Rice Biomass & Grains")
-	r_nbio <- carobiner::read.excel(f, sheet = "Rice N Biomass & N Grains")
-	r_fert <- carobiner::read.excel(f, sheet = "Fertilization")
-	r_res  <- carobiner::read.excel(f, sheet = "DataResidues")
-	r_swn  <- carobiner::read.excel(f, sheet = "Soil Water and N content")
-	r_mi   <- carobiner::read.excel(f, sheet = "Moisture initialization")
-	r_ni   <- carobiner::read.excel(f, sheet = "Soil N initialization")
 
-	# Fertilization sheet: mineral NPK + urea and organic farmyard manure nutrients
-	om_col <- grep("fumier", names(r_fert), ignore.case = TRUE, value = TRUE)[1]
-	n_col  <- grep("^N", names(r_fert), value = TRUE)[1]
-	p_col  <- grep("^P", names(r_fert), value = TRUE)[1]
-	k_col  <- grep("^K", names(r_fert), value = TRUE)[1]
-	om_kg  <- as.numeric(r_fert[[om_col]]) * 1000
-	fert_df <- data.frame(
-		Year = trimws(as.character(r_fert$Year)),
-		Fertilization = trimws(as.character(r_fert$Fertilization)),
-		OM_amount = om_kg,
-		N_organic = om_kg * as.numeric(r_fert[[n_col]]) / 100,
-		P_organic = om_kg * as.numeric(r_fert[[p_col]]) / 100,
-		K_organic = om_kg * as.numeric(r_fert[[k_col]]) / 100,
-		fertilizer_used = r_fert$Fertilization == "F2",
-		N_splits = ifelse(r_fert$Fertilization == "F2", 3L, 0L),
-		# F2: 400 kg/ha NPK 11-22-16 + 200 kg/ha urea (46% N)
-		N_fertilizer = ifelse(r_fert$Fertilization == "F1", 0, 400 * 0.11 + 200 * 0.46),
-		P_fertilizer = ifelse(r_fert$Fertilization == "F1", 0, 400 * 0.22 / 2.29),
-		K_fertilizer = ifelse(r_fert$Fertilization == "F1", 0, 400 * 0.16 / 1.2051),
-		fertilizer_type = ifelse(r_fert$Fertilization == "F1", "none", "NPK;urea")
+	r1 <- carobiner::read.excel(f, sheet="Rice Biomass & Grains")
+	r2 <- carobiner::read.excel(f, sheet="Rice N Biomass & N Grains")
+	r3 <- carobiner::read.excel(f, sheet="Fertilization", fix_names=TRUE)
+	r4 <- carobiner::read.excel(f, sheet="DataResidues")
+	r5 <- carobiner::read.excel(f, sheet="Soil Water and N content")
+	r6 <- carobiner::read.excel(f, sheet="Moisture initialization")
+	r7 <- carobiner::read.excel(f, sheet="Soil N initialization")
+	names(r5) <- gsub(" +", " ", names(r5))
+
+	## d1, d2: rice biomass and N uptake
+	d1 <- data.frame(
+		trial_id = r1$Year,
+		treatment = paste(r1$Treatment, r1$Fertilization),
+		date = as.character(as.Date(r1$`Date of Observation`)),
+		type = r1$`Type of biomass`,
+		dm = r1$`Mean amount (t/ha)` * 1000,
+		dm_sd = r1$`Standard error` * 1000
 	)
-
-	# Previous crop residues before sowing
-	res_df <- data.frame(
-		Year = ifelse(as.character(r_res$Year) == "1617", "2016-2017", "2017-2018"),
-		Fertilization = trimws(as.character(r_res$Fertilization)),
-		Treatment = ifelse(grepl("Mucuna", r_res[["Type of residues"]]), "RMC", "RR"),
-		residue_prevcrop_amount = as.numeric(r_res[["Amount before sowing (t/ha)"]]) * 1000,
-		residue_prevcrop_DM = as.numeric(r_res[["% DM"]]),
-		residue_prevcrop_N = as.numeric(r_res[["%Nsec"]]),
-		residue_prevcrop_C = as.numeric(r_res[["%Csec"]]),
-		residue_prevcrop_CN = as.numeric(r_res[["C/N"]])
+	d2 <- data.frame(
+		trial_id = r2$Year,
+		treatment = paste(r2$Treatment, r2$Fertilization),
+		date = as.character(as.Date(r2$`Date of observation`)),
+		type = r2$`Type of biomass`,
+		N = r2$`Mean amount (kg/ha)`,
+		N_sd = r2$`Standard error`
 	)
+	d1 <- merge(d1, d2, by=c("trial_id", "treatment", "date", "type"), all=TRUE)
 
-	# Wide table: grain yield + grain N uptake (converted to grain_N)
-	g_bio <- r_bio[r_bio[["Type of biomass"]] == "Grain", ]
-	g_nbio <- r_nbio[r_nbio[["Type of biomass"]] == "Grain", ]
-	g_nbio <- data.frame(
-		Year = trimws(as.character(g_nbio$Year)),
-		Treatment = trimws(as.character(g_nbio$Treatment)),
-		Fertilization = trimws(as.character(g_nbio$Fertilization)),
-		grain_N_upt = as.numeric(g_nbio[["Mean amount (kg/ha)"]]),
-		grain_N_upt_se = as.numeric(g_nbio[["Standard error"]])
-	)
-	g_bio$Year <- trimws(as.character(g_bio$Year))
-	g_bio$Treatment <- trimws(as.character(g_bio$Treatment))
-	g_bio$Fertilization <- trimws(as.character(g_bio$Fertilization))
-
-	m <- merge(g_bio, fert_df, by = c("Year", "Fertilization"), all.x = TRUE)
-	m <- merge(m, g_nbio, by = c("Year", "Treatment", "Fertilization"), all.x = TRUE)
-	m <- merge(m, res_df, by = c("Year", "Treatment", "Fertilization"), all.x = TRUE)
-	m <- m[order(m$Year, m$Treatment, m$Fertilization), ]
-
-	# Description: 19°33'18.90" S, 46°24'53.83" E, 930 m a.s.l.
-	lat <- -(19 + 33/60 + 18.90/3600)
-	lon <- 46 + 24/60 + 53.83/3600
-	yld_kg <- as.numeric(m[["Mean amount (t/ha)"]]) * 1000
-
-	# Cropping practices dates: urea splits from Excel serials 42744/42772 (2017-01-09, 2017-02-06) and 43095/43131 (2017-12-26, 2018-01-31)
-	f_date <- ifelse(!m$fertilizer_used, NA_character_,
-		ifelse(m$Year == "2016-2017", "2016-11;2017-01-09;2017-02-06", "2017-11;2017-12-26;2018-01-31"))
-
+	grain <- d1[d1$type == "Grain", ]
 	d <- data.frame(
-		record_id = seq_len(nrow(m)),
-		trial_id = m$Year,
-		plot_id = paste(m$Year, m$Treatment, m$Fertilization, sep = "_"),
-		crop = "rice",
-		variety = "Nerica 4",
-		country = "Madagascar",
-		adm1 = "Vakinankaratra",
-		location = "Ivory",
-		latitude = lat,
-		longitude = lon,
-		elevation = 930,
-		geo_from_source = TRUE,
-		land_prep_method = "conventional",
-		land_prep_date = ifelse(m$Year == "2016-2017", "2016-11", "2017-10"),
-		planting_date = ifelse(m$Year == "2016-2017", "2016-11", "2017-11"),
-		harvest_date = as.character(as.Date(m[["Date of Observation"]])),
-		crop_rotation = ifelse(m$Treatment == "RMC", "velvet bean_crotalaria;rice", "rice;rice"),
-		treatment = paste(m$Treatment, m$Fertilization),
-		fertilizer_used = m$fertilizer_used,
-		fertilizer_type = m$fertilizer_type,
-		N_splits = m$N_splits,
-		fertilizer_date = f_date,
-		N_fertilizer = m$N_fertilizer,
-		P_fertilizer = m$P_fertilizer,
-		K_fertilizer = m$K_fertilizer,
-		OM_used = TRUE,
-		OM_type = "farmyard manure",
-		OM_amount = m$OM_amount,
-		N_organic = m$N_organic,
-		P_organic = m$P_organic,
-		K_organic = m$K_organic,
-		residue_prevcrop_amount = m$residue_prevcrop_amount,
-		residue_prevcrop_DM = m$residue_prevcrop_DM,
-		residue_prevcrop_N = m$residue_prevcrop_N,
-		residue_prevcrop_C = m$residue_prevcrop_C,
-		residue_prevcrop_CN = m$residue_prevcrop_CN,
-		yield = yld_kg,
-		yield_se = as.numeric(m[["Standard error"]]) * 1000,
-		yield_part = "grain",
-		# Grain N uptake (kg/ha) / grain yield (kg/ha) * 1000 -> grain_N (mg/g)
-		grain_N = m$grain_N_upt / yld_kg * 1000,
-		grain_N_se = m$grain_N_upt_se / yld_kg * 1000,
-		irrigated = FALSE,
-		on_farm = FALSE,
-		is_survey = FALSE
+		trial_id = grain$trial_id,
+		treatment = grain$treatment,
+		rotation = sub(" .*", "", grain$treatment),
+		fertilization = sub(".* ", "", grain$treatment),
+		harvest_date = grain$date,
+		yield = grain$dm,
+		uncertainty = grain$dm_sd,
+		uncertainty_type = "SD",
+		grain_N = 1000 * grain$N / grain$dm,         # uptake to concentration
+		grain_N_sd = 1000 * grain$N_sd / grain$dm
 	)
 
-	key_d <- data.frame(
-		record_id = d$record_id,
-		trial_id = d$trial_id,
-		plot_id = d$plot_id,
-		Year = m$Year,
-		Treatment = m$Treatment,
-		Fertilization = m$Fertilization
+	## d3: manure, elements are % of the dry matter
+	manure <- r3[[grep("fumier", names(r3))]] * 1000
+	d3 <- data.frame(
+		trial_id = r3$Year,
+		fertilization = r3$Fertilization,
+		OM_amount = manure,
+		N_organic = manure * r3[[grep("^N", names(r3))]] / 100,
+		P_organic = manure * r3[[grep("^P", names(r3))]] / 100,
+		K_organic = manure * r3[[grep("^K", names(r3))]] / 100,
+		Ca_organic = manure * r3[[grep("^Ca", names(r3))]] / 100,
+		Mg_organic = manure * r3[[grep("^Mg", names(r3))]] / 100
+	)
+	d <- merge(d, d3, by=c("trial_id", "fertilization"), all.x=TRUE)
+
+	## d4: residue of the previous crop
+	d4 <- data.frame(
+		trial_id = c("1617"="2016-2017", "1718"="2017-2018")[as.character(r4$Year)],
+		fertilization = r4$Fertilization,
+		rotation = c("Mucuna-Crotalaria"="RMC", "Rice"="RR")[r4$`Type of residues`],
+		residue_prevcrop = r4$`Amount before sowing (t/ha)` * 1000,
+		residue_N = r4$`%Nsec` * 10,
+		residue_C = r4$`%Csec` * 10
+	)
+	d <- merge(d, d4, by=c("trial_id", "fertilization", "rotation"), all.x=TRUE)
+	d <- d[order(d$trial_id, d$treatment), ]
+
+	## dates from the sheet "Cropping practices"
+	first <- d$trial_id == "2016-2017"
+	d$land_prep_date <- ifelse(first, "2016-11-02", "2017-10-09")
+	d$planting_date <- ifelse(first, "2016-11-23", "2017-11-24")
+	d$OM_date <- d$planting_date
+	fert <- d$fertilization == "F2"
+	d$fertilizer_date <- ifelse(first, "2016-11-23;2017-01-09;2017-02-06", "2017-11-24;2017-12-26;2018-01-31")
+	d$fertilizer_date[!fert] <- NA
+
+	# F2: 400 kg/ha of NPK 11-22-16 and 200 kg/ha of urea
+	d$fertilizer_used <- fert
+	d$fertilizer_type <- ifelse(fert, "NPK;urea", "none")
+	d$fertilizer_amount <- ifelse(fert, 600, 0)
+	d$N_fertilizer <- ifelse(fert, 400 * 0.11 + 200 * 0.46, 0)
+	d$P_fertilizer <- ifelse(fert, 400 * 0.22 / 2.29, 0)
+	d$K_fertilizer <- ifelse(fert, 400 * 0.16 / 1.2051, 0)
+	d$N_splits <- ifelse(fert, 3L, 0L)
+	d$OM_used <- TRUE
+	d$OM_type <- "farmyard manure"
+
+	d$crop <- "rice"
+	d$variety <- "NERICA 4"
+	d$crop_rotation <- ifelse(d$rotation == "RMC", "rice;velvet bean;crotalaria", "rice")
+	d$previous_crop <- ifelse(d$rotation == "RMC", "velvet bean;crotalaria", "rice")
+	d$residue_prevcrop_used <- TRUE
+	d$yield_part <- "grain"
+	d$yield_moisture <- 0
+
+	# from Ripoche et al. 2021
+	d$plot_area <- 45.9
+	d$row_spacing <- 30
+	d$plant_spacing <- 20
+	d$land_prep_method <- "hoeing"        # by hand, to 15 cm
+	d$tillage_depth <- 15
+	d$weeding_done <- TRUE
+	d$weeding_method <- "manual"
+	d$soil_type <- "Ferralsol"
+
+	d$country <- "Madagascar"
+	d$adm1 <- "Vakinankaratra"
+	d$adm2 <- "Mandoto"
+	d$location <- "Ivory station"
+	# 19°33'18.90" S, 46°24'53.83" E in the description
+	d$latitude <- -(19 + 33/60 + 18.90/3600)
+	d$longitude <- 46 + 24/60 + 53.83/3600
+	d$elevation <- 930
+	d$geo_from_source <- TRUE
+	d$irrigated <- FALSE
+	d$on_farm <- FALSE
+	d$is_survey <- FALSE
+	d$record_id <- seq_len(nrow(d))
+	d$rotation <- d$fertilization <- NULL
+
+	## long table: crop over time
+	shoots <- d1[d1$type == "Vegetative biomass", ]
+	d5 <- data.frame(
+		trial_id = shoots$trial_id,
+		treatment = shoots$treatment,
+		date = shoots$date,
+		dmy_shoots = shoots$dm,
+		dmy_shoots_sd = shoots$dm_sd,
+		crop_N = shoots$N,
+		crop_N_sd = shoots$N_sd
 	)
 
-	# Long 1: periodic vegetative biomass + crop_N (vegetative N uptake, kg/ha)
-	vb <- r_bio[r_bio[["Type of biomass"]] == "Vegetative biomass", ]
-	vn <- r_nbio[r_nbio[["Type of biomass"]] == "Vegetative biomass", ]
-	vb_df <- data.frame(
-		Year = trimws(as.character(vb$Year)),
-		Treatment = trimws(as.character(vb$Treatment)),
-		Fertilization = trimws(as.character(vb$Fertilization)),
-		date = as.character(as.Date(vb[["Date of Observation"]])),
-		vegetative_biomass = as.numeric(vb[["Mean amount (t/ha)"]]) * 1000,
-		vegetative_biomass_se = as.numeric(vb[["Standard error"]]) * 1000
+	# soil over time
+	d6 <- data.frame(
+		trial_id = r5$Year,
+		treatment = paste(r5$Treatment, r5$Fertilization),
+		date = as.character(as.Date(r5$`Date of observation`)),
+		soil_SWC = r5$`Mean Soil water content (mm)`,
+		soil_SWC_sd = r5$`Standard Error Soil water content`,
+		soil_N_min_total = r5$`Mean Soil N (kgN/ha)`,
+		soil_N_min_sd = r5$`Standard Error Soil N`,
+		soil_NH4_stock = r5$`Mean Soil NH4 (kgN/ha)`,
+		soil_NH4_stock_sd = r5$`Standard Error Soil NH4`,
+		soil_NO3_stock = r5$`Mean Soil NO3 (kgN/ha)`,
+		soil_NO3_stock_sd = r5$`Standard Error Soil NO3`
 	)
-	vn_df <- data.frame(
-		Year = trimws(as.character(vn$Year)),
-		Treatment = trimws(as.character(vn$Treatment)),
-		Fertilization = trimws(as.character(vn$Fertilization)),
-		date = as.character(as.Date(vn[["Date of observation"]])),
-		crop_N = as.numeric(vn[["Mean amount (kg/ha)"]]),
-		crop_N_se = as.numeric(vn[["Standard error"]])
-	)
-	long_veg <- merge(vb_df, vn_df, by = c("Year", "Treatment", "Fertilization", "date"), all = TRUE)
-	long_veg <- merge(long_veg, key_d, by = c("Year", "Treatment", "Fertilization"), all.x = TRUE)
-	long_veg <- long_veg[!is.na(long_veg$record_id),
-		c("record_id", "trial_id", "plot_id", "date", "vegetative_biomass", "vegetative_biomass_se",
-		  "crop_N", "crop_N_se")]
 
-	# Long 2: periodic soil water content and mineral N
-	swn_df <- data.frame(
-		Year = trimws(as.character(r_swn$Year)),
-		Treatment = trimws(as.character(r_swn$Treatment)),
-		Fertilization = trimws(as.character(r_swn$Fertilization)),
-		date = as.character(as.Date(r_swn[["Date of observation"]])),
-		soil_water = as.numeric(r_swn[["Mean Soil water content (mm)"]]),
-		soil_water_se = as.numeric(r_swn[["Standard Error Soil water content"]]),
-		soil_N_min_total = as.numeric(r_swn[["Mean Soil N (kgN/ha)"]]),
-		soil_N_min_se = as.numeric(r_swn[["Standard Error Soil N"]]),
-		soil_NH4_stock = as.numeric(r_swn[["Mean Soil NH4 (kgN/ha)"]]),
-		soil_NH4_se = as.numeric(r_swn[["Standard Error  Soil NH4"]]),
-		soil_NO3_stock = as.numeric(r_swn[["Mean Soil NO3 (kgN/ha)"]]),
-		soil_NO3_se = as.numeric(r_swn[["Standard Error  Soil NO3"]])
+	# soil profile before sowing
+	d7 <- data.frame(
+		trial_id = r6$Year,
+		treatment = paste(r6$Treatment, r6$Fertilization),
+		depth_top = as.numeric(sub("[-_].*", "", r6$Depth)),
+		depth_bottom = as.numeric(sub(".*[-_]", "", r6$Depth)),
+		soil_GWC = r6$`Relative moisture (%)` / 100
 	)
-	swn_df <- merge(swn_df, key_d, by = c("Year", "Treatment", "Fertilization"), all.x = TRUE)
-	long_swn <- swn_df[!is.na(swn_df$record_id),
-		c("record_id", "trial_id", "plot_id", "date", "soil_water", "soil_water_se",
-		  "soil_N_min_total", "soil_N_min_se", "soil_NH4_stock", "soil_NH4_se", "soil_NO3_stock", "soil_NO3_se")]
-
-	# Long 3: initial multi-depth soil moisture and NO3/NH4 profiles
-	parse_depth <- function(x) {
-		p <- strsplit(gsub("-", "_", trimws(as.character(x))), "_")
-		data.frame(
-			depth_top = as.numeric(vapply(p, `[`, character(1), 1)),
-			depth_bottom = as.numeric(vapply(p, `[`, character(1), 2))
-		)
-	}
-	d_mi <- parse_depth(r_mi$Depth)
-	mi_df <- data.frame(
-		Year = trimws(as.character(r_mi$Year)),
-		Treatment = trimws(as.character(r_mi$Treatment)),
-		Fertilization = trimws(as.character(r_mi$Fertilization)),
-		depth_top = d_mi$depth_top,
-		depth_bottom = d_mi$depth_bottom,
-		soil_moisture = as.numeric(r_mi[["Relative moisture (%)"]])
+	d8 <- data.frame(
+		trial_id = r7$Year,
+		treatment = paste(r7$Treatment, r7$Fertilization),
+		depth_top = as.numeric(sub("[-_].*", "", r7$Depth)),
+		depth_bottom = as.numeric(sub(".*[-_]", "", r7$Depth)),
+		soil_NO3_stock = r7$`NO3 kg/ha`,
+		soil_NH4_stock = r7$`NH4 kg/ha`
 	)
-	d_ni <- parse_depth(r_ni$Depth)
-	ni_df <- data.frame(
-		Year = trimws(as.character(r_ni$Year)),
-		Treatment = trimws(as.character(r_ni$Treatment)),
-		Fertilization = trimws(as.character(r_ni$Fertilization)),
-		depth_top = d_ni$depth_top,
-		depth_bottom = d_ni$depth_bottom,
-		soil_NO3_stock = as.numeric(r_ni[["NO3 kg/ha"]]),
-		soil_NH4_stock = as.numeric(r_ni[["NH4 kg/ha"]])
-	)
-	init_df <- merge(mi_df, ni_df, by = c("Year", "Treatment", "Fertilization", "depth_top", "depth_bottom"), all = TRUE)
-	init_df <- merge(init_df, key_d, by = c("Year", "Treatment", "Fertilization"), all.x = TRUE)
-	init_df$timing <- "before planting"
-	long_init <- init_df[!is.na(init_df$record_id),
-		c("record_id", "trial_id", "plot_id", "timing", "depth_top", "depth_bottom",
-		  "soil_moisture", "soil_NO3_stock", "soil_NH4_stock")]
+	d8$soil_N_min_total <- d8$soil_NO3_stock + d8$soil_NH4_stock
+	d7 <- merge(d7, d8, by=c("trial_id", "treatment", "depth_top", "depth_bottom"), all=TRUE)
+	d7$growth_stage <- "before sowing"
 
-	dlong <- carobiner::bindr(long_veg, long_swn, long_init)
+	long <- carobiner::bindr(d5, d6, d7)
+	long <- merge(d[, c("record_id", "trial_id", "treatment")], long, by=c("trial_id", "treatment"), all.y=TRUE)
+	long$treatment <- NULL
 
-	carobiner::write_files(path, meta, d, long = dlong, issues = issues, notes = notes)
+	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

@@ -2,33 +2,24 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# grain_ash: grain ash content (%).
-# grain_starch: grain starch content (%).
-# grain_crude_fibre: grain crude fibre content (%).
-# grain_amylose: grain amylose content (%).
-# grain_carbohydrates: grain total carbohydrates (%).
-# grain_phytic_acid: grain phytic acid content (%).
-# grain_tannin: grain tannin content (mg/g).
-# grain_water_absorption: grain water absorption capacity (%).
-# grain_oil_absorption: grain oil absorption capacity (%).
-# grain_bulk_density: grain flour bulk density (g/mL).
-# grain_swelling_power: grain swelling power (%).
-# grain_solubility_index: grain solubility index (%).
-# grain_energy: grain energy content (kJ).
-# aspergillus_population: grain Aspergillus population (CFU/g).
-# aspergillus_flavus: share of grain Aspergillus flavus isolates (%).
-# aspergillus_parasiticus: share of grain Aspergillus parasiticus isolates (%).
-# aspergillus_s_morphotype: share of grain Aspergillus S-morphotype isolates (%).
-# aflatoxin: grain aflatoxin concentration (ppb; unsorted for groundnut, total for maize).
-# aflatoxin_sorted: sorted groundnut aflatoxin concentration (ppb).
-# aflatoxin_rejects: rejected groundnut aflatoxin concentration (ppb).
-# fumonisin: maize grain fumonisin concentration (ppm).
-# soil_sample_id: laboratory soil sample identifier in long table.
-# soil_aspergillus_population: soil Aspergillus population (CFU/g) in long table.
-# soil_aspergillus_flavus: share of soil Aspergillus flavus isolates (%) in long table.
-# soil_aspergillus_parasiticus: share of soil Aspergillus parasiticus isolates (%) in long table.
-# soil_aspergillus_s_morphotype: share of soil Aspergillus S-morphotype isolates (%) in long table.
-
+# grain_ash: ash content of the grain (%)
+# grain_fibre: crude fibre content of the grain (%)
+# grain_amylose: amylose content of the grain (%)
+# grain_phytic_acid: phytic acid content of the grain (%)
+# grain_tannin: tannin content of the grain (mg/g)
+# grain_water_absorption: water absorption capacity of the flour (%)
+# grain_oil_absorption: oil absorption capacity of the flour (%)
+# grain_bulk_density: bulk density of the flour (g/ml)
+# grain_swelling_power: swelling power of the flour (unit not clear)
+# grain_solubility: solubility index of the flour (%)
+# grain_aflatoxin: total aflatoxin in the grain (ppb); of the unsorted grain for groundnut
+# grain_aflatoxin_sorted: aflatoxin in the good groundnut kernels, after sorting (ppb)
+# grain_aflatoxin_rejects: aflatoxin in the groundnut kernels that were rejected in sorting (ppb)
+# grain_fumonisin: total fumonisin in the grain (ppm)
+# grain_aspergillus, soil_aspergillus: population of Aspergillus (unit not given, probably CFU/g)
+# grain_a_flavus, soil_a_flavus: Aspergillus flavus L-morphotype (% of the isolates)
+# grain_a_parasiticus, soil_a_parasiticus: Aspergillus parasiticus (% of the isolates)
+# grain_s_morphotype, soil_s_morphotype: Aspergillus S-morphotype (% of the isolates)
 
 carob_script <- function(path) {
 
@@ -41,17 +32,25 @@ The main objective of the research is to advise Norad on the relevance of contin
 "
 
 issues <- "
-	T4 and T6 (soybean) treatment definitions and T2 100% mineral fertilizer rate are not stated (N/P/K left NA).
-	Three maize characterization rows (e.g. CMS 42) have blank TRT_CODE and no matching proximate row.
+	The fertilizer rate (T2, 100% of the recommendation) is not given.
+	It is not reported if the legumes (T4 to T7) were fertilized.
+	The treatment of three maize samples (CMS1, CMS 37 and CMS 42) is not given.
+	Starch is higher than the reported total carbohydrates in 53 of the 166 laboratory records, mostly groundnut.
+	The source of the coordinates (district centroids) is not known.
 "
 
 notes <- "
-	Grain proximate composition, mycotoxins, and grain/soil Aspergillus characterization for maize, groundnut, and soybean in Eastern Province, Zambia.
-	Proximate data from all-crops-and-treatment.csv (2 lab reps per Lab_code); Fat_perc (%) x10 -> oil_content (g/kg).
-	Grain Aspergillus/mycotoxins merged onto d by normalized Lab_code; multi-depth soil Aspergillus (0-20, 20-40 cm) stored in long.
-	District centroids assigned for Chasefu, Chipangali, and Lumezi (geo_from_source = FALSE, geo_uncertainty = 30000 m; CKAN x/y are swapped).
-	Missing: Grain yield, irrigated, and planting/harvest dates are not reported in this composition/mycotoxin deposit.
-	Not processed: giliricidia-project-crop-nutrients-results-all-crops-17102020.csv: exact duplicate of all-crops-and-treatment.csv (plus empty Farmers column).
+	Missing: yield and irrigated are not reported. There are no data to compute crop yield or the nutrient balance of the abstract.
+	There is one record per plot (village and treatment); the grain composition is the mean of two laboratory replicates.
+	Treatments T4 and T6 are not described in the data; they are from the CGIAR poster 'Impacts of Agroforestry conservation
+	practices on soil health, crop nutrients and safety in Zambia' (on CGSpace). The other treatments are the same in both.
+	Gliricidia leaves were used as manure in T1, T4 and T5. planting_date is from the poster (the trials started in November 2019).
+	The soil samples (0-20 and 20-40 cm) are in the long table; they were taken in the maize and groundnut plots.
+	Sample CGS1 has no village for one of the two replicates; the other one has Malata.
+	yield_moisture is the moisture content of the grain sample. Fat (%) was changed to oil_content in g/kg.
+	Not processed: Perc_CHO and Energy_KJ; these were computed from the other values (some with and some without the crude fibre;
+	and energy is in kcal/100 g, not KJ).
+	Not processed: giliricidia-project-crop-nutrients-results-all-crops-17102020.csv, which has the same data as all-crops-and-treatment.csv.
 "
 
 	uri <- "doi:10.25502/0fa9-dm27/d"
@@ -62,166 +61,143 @@ notes <- "
 		data_organization = "IITA",
 		publication = NA,
 		project = "Gliricidia Impacts on Soil fertility, Crop yields and Nutrition in Zambia",
-		design = NA,
+		design = "one plot per treatment in each village",
 		data_type = "on-farm experiment",
-		treatment_vars = "intercropped;OM_used",
-		response_vars = "grain_protein;oil_content;sugar_content;aflatoxin;fumonisin",
+		treatment_vars = "intercrops;OM_used;fertilizer_used",
+		response_vars = "grain_protein;oil_content;grain_starch;grain_aflatoxin;grain_fumonisin",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5.6",
 		carob_completion = 95
 	)
 
-	norm_key <- function(x) toupper(gsub("\\s+", "", trimws(as.character(x))))
-	clean_crop <- function(x) {
-		v <- tolower(trimws(as.character(x)))
-		v[v == ""] <- NA_character_
-		v
-	}
+	f1 <- ff[basename(ff) == "all-crops-and-treatment.csv"]
+	f2 <- ff[basename(ff) == "gnuts-samples-characterization.csv"]
+	f3 <- ff[basename(ff) == "maize-samples-characterization.csv"]
+	f4 <- ff[basename(ff) == "soil-samples-characterization.csv"]
 
-	# 1) Grain proximate composition (all-crops-and-treatment.csv)
-	f_all <- ff[basename(ff) == "all-crops-and-treatment.csv"]
-	r <- read.csv(f_all, check.names=FALSE, na.strings=c("", "NA", " "))
-	r <- r[!is.na(r$Crop) & nzchar(trimws(as.character(r$Crop))), ]
+	r1 <- read.csv(f1, na.strings=c("", " ", "NA"))
+	r2 <- read.csv(f2, na.strings=c("", " ", "NA"))
+	r3 <- read.csv(f3, na.strings=c("", " ", "NA"))
+	r4 <- read.csv(f4, na.strings=c("", " ", "NA"))
+	# remove empty rows
+	r1 <- r1[!is.na(r1$Lab_code), ]
+	r2 <- r2[!is.na(r2$CODE), ]
+	r3 <- r3[!is.na(r3$LAB_CODE), ]
+	r4 <- r4[!is.na(r4$SOIL_CODE), ]
 
-	d_prox <- data.frame(
-		sample_key = norm_key(r$Lab_code),
-		sample_id = trimws(as.character(r$Lab_code)),
-		adm2 = carobiner::fix_name(trimws(as.character(r$District)), "title"),
-		location = carobiner::fix_name(trimws(as.character(r$Village)), "title"),
-		crop = clean_crop(r$Crop),
-		treatment = trimws(as.character(r$Trt)),
-		yield_moisture = as.numeric(r$Perc_MC),
-		# Fat % -> g/kg (* 10) for oil_content
-		oil_content = as.numeric(r$Fat_perc) * 10,
-		grain_protein = as.numeric(r$PROTEIN),
-		sugar_content = as.numeric(r$Sugar),
-		grain_ash = as.numeric(r$Ash),
-		grain_starch = as.numeric(r$Starch),
-		grain_crude_fibre = as.numeric(r$Perc_Crude_Fibre),
-		grain_amylose = as.numeric(r$Amylose),
-		grain_carbohydrates = as.numeric(r$Perc_CHO),
-		grain_phytic_acid = as.numeric(r$Perc_Phytic),
-		grain_tannin = as.numeric(r$Tannin_mg_g),
-		grain_water_absorption = as.numeric(r$Perc_WAC),
-		grain_oil_absorption = as.numeric(r$OAC_perc),
-		grain_bulk_density = as.numeric(r$BD_g_ml),
-		grain_swelling_power = as.numeric(r$SP_perc),
-		grain_solubility_index = as.numeric(r$SI_perc),
-		grain_energy = as.numeric(r$Energy_KJ)
+	r1$Village[r1$Lab_code == "CGS1"] <- "MALATA"
+
+	d1 <- data.frame(
+		sample_id = r1$Lab_code,
+		adm2 = r1$District,
+		location = r1$Village,
+		crop = tolower(r1$Crop),
+		treatment = r1$Trt,
+		yield_moisture = r1$Perc_MC,
+		# from % to g/kg
+		oil_content = r1$Fat_perc * 10,
+		grain_protein = r1$PROTEIN,
+		grain_starch = r1$Starch,
+		sugar_content = r1$Sugar,
+		grain_ash = r1$Ash,
+		grain_fibre = r1$Perc_Crude_Fibre,
+		grain_amylose = r1$Amylose,
+		grain_phytic_acid = r1$Perc_Phytic,
+		grain_tannin = r1$Tannin_mg_g,
+		grain_water_absorption = r1$Perc_WAC,
+		grain_oil_absorption = r1$OAC_perc,
+		grain_bulk_density = r1$BD_g_ml,
+		grain_swelling_power = r1$SP_perc,
+		grain_solubility = r1$SI_perc
 	)
-	# Two lab replicates per Lab_code
-	d_prox$rep <- as.integer(ave(seq_len(nrow(d_prox)), d_prox$sample_key, FUN=seq_along))
+	# mean of the laboratory replicates
+	d1 <- aggregate(. ~ sample_id + adm2 + location + crop + treatment, data=d1, FUN=mean, na.rm=TRUE, na.action=na.pass)
+	d1$grain_fibre[is.nan(d1$grain_fibre)] <- NA
 
-	# 2) Groundnut and maize Aspergillus & mycotoxin characterization
-	f_gn <- ff[basename(ff) == "gnuts-samples-characterization.csv"]
-	rg <- read.csv(f_gn, check.names=FALSE, na.strings=c("", "NA", " "))
-	rg <- rg[!is.na(rg$CODE) & nzchar(trimws(as.character(rg$CODE))), ]
-	d_gn <- data.frame(
-		sample_key = norm_key(rg$CODE),
-		sample_id_c = trimws(as.character(rg$CODE)),
-		adm2_c = carobiner::fix_name(trimws(as.character(rg$DISTRICT)), "title"),
-		adm3 = carobiner::fix_name(trimws(as.character(rg$CHIEFDOM)), "title"),
-		location_c = carobiner::fix_name(trimws(as.character(rg$VILLAGE)), "title"),
-		crop_c = clean_crop(rg$CROP),
-		trt_c = trimws(as.character(rg$TRT_CODE)),
-		aspergillus_population = as.numeric(rg$ASPERGILLUS_POPULATION),
-		aspergillus_flavus = as.numeric(rg$ASPERGILLUS_FLAVUS),
-		aspergillus_parasiticus = as.numeric(rg$ASPERGILLUS_PARASTICUS),
-		aspergillus_s_morphotype = as.numeric(rg$S_MORPHOTYPE),
-		aflatoxin = as.numeric(rg$AFLATOXIN_LEVEL_PPB_UNSORTED),
-		aflatoxin_sorted = as.numeric(rg$AFLATOXIN_LEVEL_SORTED),
-		aflatoxin_rejects = as.numeric(rg$AFLATOXIN_LEVEL_REJECTS),
-		fumonisin = NA_real_
+	d2 <- data.frame(
+		sample_id = r2$CODE,
+		adm2 = r2$DISTRICT,
+		location = r2$VILLAGE,
+		crop = tolower(r2$CROP),
+		treatment = r2$TRT_CODE,
+		grain_aspergillus = r2$ASPERGILLUS_POPULATION,
+		grain_a_flavus = r2$ASPERGILLUS_FLAVUS,
+		grain_a_parasiticus = r2$ASPERGILLUS_PARASTICUS,
+		grain_s_morphotype = r2$S_MORPHOTYPE,
+		grain_aflatoxin = r2$AFLATOXIN_LEVEL_PPB_UNSORTED,
+		grain_aflatoxin_sorted = r2$AFLATOXIN_LEVEL_SORTED,
+		grain_aflatoxin_rejects = r2$AFLATOXIN_LEVEL_REJECTS
 	)
 
-	f_mz <- ff[basename(ff) == "maize-samples-characterization.csv"]
-	rmz <- read.csv(f_mz, check.names=FALSE, na.strings=c("", "NA", " "))
-	rmz <- rmz[!is.na(rmz$LAB_CODE) & nzchar(trimws(as.character(rmz$LAB_CODE))), ]
-	af_col <- grep("AFLATOXIN", names(rmz), value=TRUE)[1]
-	fu_col <- grep("FUMONISIN", names(rmz), value=TRUE)[1]
-	d_mz <- data.frame(
-		sample_key = norm_key(rmz$LAB_CODE),
-		sample_id_c = trimws(as.character(rmz$LAB_CODE)),
-		adm2_c = carobiner::fix_name(trimws(as.character(rmz$DISTRICT)), "title"),
-		adm3 = carobiner::fix_name(trimws(as.character(rmz$CHIEFDOM)), "title"),
-		location_c = carobiner::fix_name(trimws(as.character(rmz$VILLAGE)), "title"),
-		crop_c = clean_crop(rmz$CROP),
-		trt_c = trimws(as.character(rmz$TRT_CODE)),
-		aspergillus_population = as.numeric(rmz$ASPERGILLUS_POPULATION),
-		aspergillus_flavus = as.numeric(rmz$ASPERGILLUS_FLAVUS),
-		aspergillus_parasiticus = as.numeric(rmz$ASPERGILLUS_PARASTICUS),
-		aspergillus_s_morphotype = as.numeric(rmz$S_MORPHOTYPE),
-		aflatoxin = as.numeric(rmz[[af_col]]),
-		aflatoxin_sorted = NA_real_,
-		aflatoxin_rejects = NA_real_,
-		fumonisin = as.numeric(rmz[[fu_col]])
+	d3 <- data.frame(
+		sample_id = r3$LAB_CODE,
+		adm2 = r3$DISTRICT,
+		location = r3$VILLAGE,
+		crop = tolower(r3$CROP),
+		treatment = r3$TRT_CODE,
+		grain_aspergillus = r3$ASPERGILLUS_POPULATION,
+		grain_a_flavus = r3$ASPERGILLUS_FLAVUS,
+		grain_a_parasiticus = r3$ASPERGILLUS_PARASTICUS,
+		grain_s_morphotype = r3$S_MORPHOTYPE,
+		grain_aflatoxin = r3$MYCOTOXIN_LEVEL_AFLATOXIN._PPB,
+		grain_fumonisin = r3$MYCOTOXIN_LEVEL_FUMONISIN._PPM
 	)
-	d_char <- rbind(d_gn, d_mz)
-	d_char <- d_char[!duplicated(d_char$sample_key), ]
 
-	d <- merge(d_prox, d_char, by="sample_key", all=TRUE)
-	d$sample_id[is.na(d$sample_id)] <- d$sample_id_c[is.na(d$sample_id)]
-	d$adm2[is.na(d$adm2)] <- d$adm2_c[is.na(d$adm2)]
-	d$location[is.na(d$location)] <- d$location_c[is.na(d$location)]
-	d$crop[is.na(d$crop)] <- d$crop_c[is.na(d$crop)]
-	d$treatment[is.na(d$treatment)] <- d$trt_c[is.na(d$treatment)]
-	d$rep[is.na(d$rep)] <- 1L
-	d$sample_key <- d$sample_id_c <- d$adm2_c <- d$location_c <- d$crop_c <- d$trt_c <- NULL
+	d4 <- carobiner::bindr(d2, d3)
+	d4$sample_id <- gsub(" ", "", d4$sample_id)
+	d <- merge(d1, d4, by=c("sample_id", "adm2", "location", "crop", "treatment"), all=TRUE)
 
-	d$location[d$location %in% c("", " ")] <- NA_character_
-	d$treatment[d$treatment %in% c("", " ")] <- NA_character_
+	trts <- data.frame(
+		treatment = c("T1", "T2", "T3", "T4", "T5", "T6", "T7"),
+		description = c("maize with gliricidia, no mineral fertilizer", "sole maize, recommended fertilizer", "sole maize, no fertilizer",
+			"soybean with gliricidia", "groundnut with gliricidia", "sole soybean", "sole groundnut"),
+		intercropped = c(TRUE, FALSE, FALSE, TRUE, TRUE, FALSE, FALSE),
+		intercrops = c("gliricidia", "none", "none", "gliricidia", "gliricidia", "none", "none"),
+		OM_used = c(TRUE, FALSE, FALSE, TRUE, TRUE, FALSE, FALSE),
+		OM_type = c("Gliricidia sepium leaves", "none", "none", "Gliricidia sepium leaves", "Gliricidia sepium leaves", "none", "none"),
+		fertilizer_used = c(FALSE, TRUE, FALSE, NA, NA, NA, NA),
+		N_fertilizer = c(0, NA, 0, NA, NA, NA, NA),
+		P_fertilizer = c(0, NA, 0, NA, NA, NA, NA),
+		K_fertilizer = c(0, NA, 0, NA, NA, NA, NA)
+	)
+	d <- merge(d, trts, by="treatment", all.x=TRUE)
 
-	# T1/T5 include Gliricidia intercrop; T2/T3 sole maize; T7 sole groundnut; T4/T6 soybean (unknown management)
-	d$intercrops <- ifelse(d$treatment %in% c("T1", "T5"), "gliricidia", "none")
-	d$intercropped <- d$treatment %in% c("T1", "T5")
-	d$OM_used <- d$treatment %in% c("T1", "T5")
-	d$OM_type <- ifelse(d$OM_used, "Gliricidia sepium leaves", "none")
-	n0 <- d$treatment %in% c("T1", "T3")
-	d$N_fertilizer <- ifelse(n0, 0, NA_real_)
-	d$P_fertilizer <- ifelse(n0, 0, NA_real_)
-	d$K_fertilizer <- ifelse(n0, 0, NA_real_)
-	d$yield_part <- ifelse(d$crop == "maize", "grain", ifelse(d$crop == "groundnut", "pod", "seed"))
+	# approximate centers of the districts
+	geo <- data.frame(
+		adm2 = c("CHASEFU", "CHIPANGALI", "LUMEZI"),
+		longitude = c(32.90, 32.75, 32.80),
+		latitude = c(-11.95, -13.40, -12.50)
+	)
+	d <- merge(d, geo, by="adm2")
+	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 30000
 
 	d$country <- "Zambia"
 	d$adm1 <- "Eastern"
-	d$trial_id <- ifelse(is.na(d$location), d$adm2, paste(d$adm2, d$location, sep="_"))
+	d$planting_date <- "2019-11"
+	d$yield_part <- ifelse(d$crop == "maize", "grain", "seed")
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
+	d$record_id <- 1:nrow(d)
 
-	# District centroids, Eastern Province (CKAN coverage_x/y are swapped)
-	geo <- data.frame(
-		adm2 = c("Chasefu", "Chipangali", "Lumezi"),
-		longitude = c(32.90, 32.75, 32.80),
-		latitude = c(-11.95, -13.40, -12.50),
-		geo_uncertainty = c(30000, 30000, 30000)
-	)
-	d <- merge(d, geo, by="adm2", all.x=TRUE)
-	d$geo_from_source <- FALSE
-
-	# 3) Multi-depth soil Aspergillus characterization (soil-samples-characterization.csv) in long
-	f_soil <- ff[basename(ff) == "soil-samples-characterization.csv"]
-	rs <- read.csv(f_soil, check.names=FALSE, na.strings=c("", "NA", " "))
-	rs <- rs[!is.na(rs$SOIL_CODE) & nzchar(trimws(as.character(rs$SOIL_CODE))), ]
-	dep <- gsub("\\s*cm\\s*$", "", tolower(trimws(as.character(rs$DEPTH))))
-	s_adm2 <- carobiner::fix_name(trimws(as.character(rs$DISTRICT)), "title")
-	s_loc <- carobiner::fix_name(trimws(as.character(rs$VILLAGE)), "title")
-	s_tid <- ifelse(is.na(s_loc) | !nzchar(s_loc), s_adm2, paste(s_adm2, s_loc, sep="_"))
-	# Ensure every soil trial_id exists in d (fall back to adm2 match if village absent from grain table)
-	s_tid[!(s_tid %in% d$trial_id)] <- vapply(s_adm2[!(s_tid %in% d$trial_id)], function(a) {
-		cand <- d$trial_id[d$adm2 == a]
-		if (length(cand)) cand[1] else a
-	}, character(1))
+	depth <- gsub(" |CM", "", r4$DEPTH)
 	dlong <- data.frame(
-		trial_id = s_tid,
-		soil_sample_id = trimws(as.character(rs$SOIL_CODE)),
-		depth_top = as.numeric(sub("-.*", "", dep)),
-		depth_bottom = as.numeric(sub(".*-", "", dep)),
-		soil_aspergillus_population = as.numeric(rs$ASPERGILLUS_POPULATION),
-		soil_aspergillus_flavus = as.numeric(rs$ASPERGILLUS_FLAVUS),
-		soil_aspergillus_parasiticus = as.numeric(rs$ASPERGILLUS_PARASTICUS),
-		soil_aspergillus_s_morphotype = as.numeric(rs$S_MORPHOTYPE)
+		record_id = d$record_id[match(paste(r4$DISTRICT, r4$VILLAGE, r4$TRT_CODE), paste(d$adm2, d$location, d$treatment))],
+		depth_top = as.numeric(gsub("-.*", "", depth)),
+		depth_bottom = as.numeric(gsub(".*-", "", depth)),
+		soil_aspergillus = r4$ASPERGILLUS_POPULATION,
+		soil_a_flavus = r4$ASPERGILLUS_FLAVUS,
+		soil_a_parasiticus = r4$ASPERGILLUS_PARASTICUS,
+		soil_s_morphotype = r4$S_MORPHOTYPE
 	)
+	dlong <- dlong[!is.na(dlong$soil_aspergillus), ]
+
+	d$treatment <- ifelse(is.na(d$treatment), NA, paste0(d$treatment, ": ", d$description))
+	d$description <- NULL
+	d$adm2 <- carobiner::fix_name(d$adm2, "title")
+	d$location <- carobiner::fix_name(d$location, "title")
+	d$trial_id <- paste(d$adm2, d$location, sep="_")
 
 	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

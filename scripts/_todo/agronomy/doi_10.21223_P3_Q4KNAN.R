@@ -2,18 +2,18 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# irrigation_regime: water-restriction treatment (full irrigation, gs_max 0.15, gs_max 0.05)
-# total_irrigation_volume: seasonal total irrigation volume per plot (m3)
-# harvest: sequential harvest number (1 to 6)
-# tubers_per_plant: number of tubers per harvested plant (count)
-# irrigation_volume: per-event irrigation volume per plot (m3)
-# photosynthesis: net photosynthetic rate Pn (umol CO2 m-2 s-1)
-# gs_max: maximum stomatal conductance (mol H2O m-2 s-1)
-# fv_fm: light-saturated PSII photochemical efficiency (Fv'/Fm')
+# irrigation_regime: threshold at which the crop was irrigated ("full irrigation", "gs_max 0.15" or "gs_max 0.05")
+# irrigation_depth: water applied in one irrigation (mm)
+# stomatal_conductance: light-saturated stomatal conductance of a leaflet (mol H2O m-2 s-1)
+# photosynthesis: net photosynthesis rate of a leaflet (umol CO2 m-2 s-1)
+# fv_fm: photochemical efficiency of light-adapted leaflets (Fv'/Fm')
 # PRI: photochemical reflectance index
-# sample_material: plant organ sampled for isotope analysis (leaf, tuber)
-# d13C_discrimination: carbon-13 isotopic discrimination D13 (per mil)
+# leaf_D13C: discrimination against 13C in leaves (per mil)
+# tuber_D13C: discrimination against 13C in tubers (per mil)
 
+## NEW VALUES
+# insecticide_product: "cadusafos" (Rugby 10G; also a nematicide)
+# OM_type: "sheep digestate"
 
 carob_script <- function(path) {
 
@@ -24,18 +24,21 @@ Field experiment to compare physiological performance and crop yield among diffe
 "
 
 issues <- "
-	Harvest fw-tuber contains raw typo 20.3.4 (read as NA); Canopy cover CC reaches 112.69% (kept as recorded).
-	Plot area and plant density are absent here (companion doi:10.21223/LNLR9B E1-CIP states 45 m2), so per-plant weights and per-plot volumes are not converted to kg/ha or mm.
+	LNLR9B gives the fertilizer rates as kg of product; Rinza et al. (2022) gives the same numbers as nutrient rates, which are used.
+	The irrigation in weeks 1 to 3 differs from that in LNLR9B for the same plots.
 "
 
 notes <- "
-	UNICA potato water-stress and photosynthesis recovery trial at CIP La Molina (24 plots, 2 irrigation methods x 3 stress thresholds; consolidated v2 workbook).
-	Assigned CIP La Molina coordinates (-12.0763, -76.9484; geo_from_source = FALSE, geo_uncertainty = 2000 m).
-	Exact planting_date (2017-07-05) verified from date - dap in Irrigation Vol; final harvest at 97 DAP gives harvest_date 2017-10-10.
-	All sequential harvests, canopy cover, irrigation events, ecophysiology, PRI, and isotopes stored in long; hourly weather aggregated to daily wth.
-	Missing: N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture, plot_area, plant_density.
-	Not processed: Legacy v1 individual workbooks (superseded by Photosynthesis recovery-2017_v2.xlsx); Data_Dictionary.xlsx, Documentation_v2.xlsx.
-	Not processed: Weather PAR (umol/s/m2); isotope analytical dry weight dw (mg).
+	Potato with drip and furrow irrigation at three stomatal conductance thresholds; CIP, La Molina, July to October 2017.
+	This is trial A of Rinza et al. (2022), and trial E1 of doi:10.21223/LNLR9B, which only has the treatment means.
+	Yield is the last harvest (97 days, 6 plants per plot), converted with 3.7 plants/m2 (0.9 x 0.3 m; paper).
+	The other 5 harvests, canopy cover, irrigation and leaf measurements are plot means in the long table.
+	The replication is the block of 6 adjacent plots; each block has all treatments.
+	Plot size, spacing, design, fertilizer and soil are from the paper; manure, pesticides and soil pH are from LNLR9B.
+	Canopy cover above 100% (5 values) is set to NA; the fresh tuber weight 20.3.4 (one plant of plot 9, second harvest) is NA.
+	The D13C at 50 to 90 days (second isotope sheet) is from one day before to 4 days after an irrigation.
+	The coordinates of the experimental station agree with those in the paper (12.08 S, 76.95 W).
+	NOT PROCESSED: separate Excel files of version 1; PAR in the weather data; weight of the isotope samples.
 "
 
 	uri <- "doi:10.21223/P3/Q4KNAN"
@@ -44,172 +47,196 @@ notes <- "
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=1,
 		data_organization = "CIP",
-		publication = NA,
+		publication = "doi:10.3390/agronomy12122921",
+		related_to = "overlaps:doi_10.21223_LNLR9B",
 		project = NA,
-		design = NA,
+		design = "RCBD",
 		data_type = "experiment",
 		treatment_vars = "irrigation_method;irrigation_regime",
-		response_vars = "fw_tubers;dw_tubers;ground_cover",
+		response_vars = "yield;yield_dry;ground_cover;stomatal_conductance;photosynthesis",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Gemini 4 Neon;Claude Opus 5.6",
 		carob_completion = 95
 	)
 
 	f <- ff[basename(ff) == "Photosynthesis recovery-2017_v2.xlsx"]
-	nas <- c("", "NA", "20.3.4")
-	r_eco <- carobiner::read.excel(f, sheet="Ecophysiology", na=c("", "NA"))
-	r_cc  <- carobiner::read.excel(f, sheet="Canopy cover", na=c("", "NA"))
-	r_iso <- carobiner::read.excel(f, sheet="Isotopes", na=c("", "NA"))
-	r_rec <- carobiner::read.excel(f, sheet="Revovery isotopes", na=c("", "NA"))
-	r_pri <- carobiner::read.excel(f, sheet="PRI", na=c("", "NA"))
-	r_irr <- carobiner::read.excel(f, sheet="Irrigation Vol", na=c("", "NA"))
-	r_har <- carobiner::read.excel(f, sheet="Harvest", na=nas)
-	r_wth <- carobiner::read.excel(f, sheet="Weather", na=c("", "NA"))
 
-	meth_map <- c(DR="drip", FU="furrow")
-	reg_map <- c("1"="full irrigation", "2"="gs_max 0.15", "3"="gs_max 0.05")
+	r_eco <- carobiner::read.excel(f, sheet="Ecophysiology", na="NA")
+	r_cc  <- carobiner::read.excel(f, sheet="Canopy cover", na="NA")
+	r_iso <- carobiner::read.excel(f, sheet="Isotopes", na="NA")
+	r_rec <- carobiner::read.excel(f, sheet="Revovery isotopes", na="NA")
+	r_pri <- carobiner::read.excel(f, sheet="PRI", na="NA")
+	r_irr <- carobiner::read.excel(f, sheet="Irrigation Vol", na="NA")
+	r_har <- carobiner::read.excel(f, sheet="Harvest", na=c("NA", "20.3.4"))
+	r_wth <- carobiner::read.excel(f, sheet="Weather", na="NA")
 
-	plots <- unique(data.frame(
-		plot = as.integer(r_har$plot),
-		irr = trimws(as.character(r_har$irrigation)),
-		trt = trimws(as.character(r_har$treatment))
+	# 0.9 x 0.3 m
+	density <- 10000 / (0.9 * 0.3)
+
+	# mean g/plant to kg/ha
+	har <- aggregate(r_har[, c("fw-leaf", "fw-stem", "fw- root", "fw-tuber", "at", "dw-leaf", "dw-stem", "dw-root", "dw-tuber")],
+		r_har[, c("plot", "dap")], mean, na.rm=TRUE)
+	biomass <- data.frame(
+		plot = har$plot,
+		DAP = har$dap,
+		fwy_leaves = har[["fw-leaf"]] * density / 1000,
+		fwy_stems = har[["fw-stem"]] * density / 1000,
+		fwy_roots = har[["fw- root"]] * density / 1000,
+		fwy_storage = har[["fw-tuber"]] * density / 1000,
+		dmy_leaves = har[["dw-leaf"]] * density / 1000,
+		dmy_stems = har[["dw-stem"]] * density / 1000,
+		dmy_roots = har[["dw-root"]] * density / 1000,
+		dmy_storage = har[["dw-tuber"]] * density / 1000,
+		tuber_density = har$at * density
+	)
+
+	# m3 per plot of 45 m2 to mm
+	irrigation <- data.frame(
+		plot = r_irr$plot,
+		DAP = r_irr$dap,
+		irrigation_depth = r_irr$IV / 45 * 1000
+	)
+	water <- aggregate(cbind(irrigation_amount=irrigation_depth, irrigation_number=1) ~ plot, data=irrigation, sum)
+
+	last <- biomass[biomass$DAP == 97, ]
+	final <- data.frame(
+		plot = last$plot,
+		yield = last$fwy_storage,
+		yield_dry = last$dmy_storage,
+		yield_moisture = 100 * (1 - last$dmy_storage / last$fwy_storage)
+	)
+
+	d <- unique(data.frame(
+		plot = r_har$plot,
+		irrigation_method = c(DR="drip", FU="furrow")[r_har$irrigation],
+		irrigation_regime = c("full irrigation", "gs_max 0.15", "gs_max 0.05")[as.integer(r_har$treatment)]
 	))
-	plots <- plots[order(plots$plot), ]
+	d <- merge(d, water, by="plot")
+	d <- merge(d, final, by="plot")
 
-	iv_sum <- tapply(as.numeric(r_irr$IV), as.integer(r_irr$plot), sum, na.rm=TRUE)
-	iv_cnt <- tapply(as.numeric(r_irr$IV), as.integer(r_irr$plot), function(z) sum(!is.na(z) & z > 0))
-	pchar <- as.character(plots$plot)
+	d$irrigation_number <- as.integer(d$irrigation_number)
+	d$treatment <- paste(d$irrigation_method, d$irrigation_regime, sep="; ")
+	d$record_id <- as.integer(d$plot)
+	d$plot_id <- as.character(d$plot)
+	d$rep <- as.integer(ceiling(d$plot / 6))
+	d$plot <- NULL
 
-	d <- data.frame(
-		record_id = seq_len(nrow(plots)),
-		trial_id = "LaMolina_UNICA_2017",
-		plot_id = pchar,
-		country = "Peru",
-		adm1 = "Lima",
-		location = "La Molina",
-		# CIP La Molina station coordinates
-		latitude = -12.076289,
-		longitude = -76.948417,
-		geo_from_source = FALSE,
-		geo_uncertainty = 2000,
-		crop = "potato",
-		variety = "UNICA",
-		yield_part = "tubers",
-		treatment = paste(plots$irr, plots$trt, sep="_"),
-		irrigation_method = unname(meth_map[plots$irr]),
-		irrigation_regime = unname(reg_map[plots$trt]),
-		irrigated = TRUE,
-		irrigation_number = as.integer(unname(iv_cnt[pchar])),
-		total_irrigation_volume = unname(iv_sum[pchar]),
-		planting_date = "2017-07-05",
-		harvest_date = "2017-10-10",
-		harvest_days = 97L,
-		on_farm = FALSE,
-		is_survey = FALSE
-	)
+	d$trial_id <- "CIP_2017_A"
+	d$country <- "Peru"
+	d$adm1 <- "Lima"
+	d$location <- "La Molina"
+	d$site <- "CIP experimental station"
+	d$latitude <- -12.076289
+	d$longitude <- -76.948417
+	d$elevation <- 244
+	d$geo_from_source <- FALSE
+	d$geo_uncertainty <- 2000
+	d$geo_source <- "LLM memory"
 
-	rid <- function(p) d$record_id[match(as.character(as.integer(p)), d$plot_id)]
+	d$crop <- "potato"
+	d$variety <- "UNICA"
+	d$yield_part <- "tubers"
+	d$planting_date <- "2017-07-05"
+	d$harvest_date <- "2017-10-10"
+	d$plot_area <- 45
+	d$row_spacing <- 90
+	d$plant_spacing <- 30
+	d$plant_density <- density
 
-	l_har <- data.frame(
-		record_id = rid(r_har$plot),
-		DAP = as.integer(r_har$dap),
-		order = as.integer(r_har$plant),
-		harvest = as.integer(r_har$harvest),
-		fw_leaves = as.numeric(r_har[["fw-leaf"]]),
-		fw_stems = as.numeric(r_har[["fw-stem"]]),
-		fw_roots = as.numeric(r_har[["fw- root"]]),
-		fw_tubers = as.numeric(r_har[["fw-tuber"]]),
-		tubers_per_plant = as.numeric(r_har$at),
-		dw_leaves = as.numeric(r_har[["dw-leaf"]]),
-		dw_stems = as.numeric(r_har[["dw-stem"]]),
-		dw_roots = as.numeric(r_har[["dw-root"]]),
-		dw_tubers = as.numeric(r_har[["dw-tuber"]])
-	)
-	l_cc <- data.frame(
-		record_id = rid(r_cc$plot),
-		DAP = as.integer(r_cc$DAP),
-		ground_cover = as.numeric(r_cc$CC)
-	)
-	l_irr <- data.frame(
-		record_id = rid(r_irr$plot),
-		date = format(as.Date(r_irr$date), "%Y-%m-%d"),
-		DAP = as.integer(r_irr$dap),
-		irrigation_volume = as.numeric(r_irr$IV)
-	)
-	l_eco <- data.frame(
-		record_id = rid(r_eco$plot),
-		date = format(as.Date(r_eco$date), "%Y-%m-%d"),
-		DAP = as.integer(r_eco$dap),
-		order = as.integer(r_eco$plant),
-		photosynthesis = as.numeric(r_eco$Pn),
-		gs_max = as.numeric(r_eco$gs_max),
-		fv_fm = as.numeric(r_eco[["Fv'/Fm'"]])
-	)
-	l_pri <- data.frame(
-		record_id = rid(r_pri$plot),
-		DAP = as.integer(r_pri$dap),
-		order = as.integer(r_pri$plant),
-		PRI = as.numeric(r_pri$PRI)
-	)
-	l_iso <- data.frame(
-		record_id = rid(r_iso$plot),
-		DAP = as.integer(r_iso$dap),
-		harvest = as.integer(r_iso$harvest),
-		sample_material = tolower(trimws(as.character(r_iso$tm))),
-		d13C_discrimination = as.numeric(r_iso$D13)
-	)
-	l_rec <- data.frame(
-		record_id = rid(r_rec$plot),
-		DAP = as.integer(r_rec$dap),
-		sample_material = tolower(trimws(as.character(r_rec$tm))),
-		# BI = before irrigation, AI = after irrigation
-		timing = trimws(as.character(r_rec$ms)),
-		d13C_discrimination = as.numeric(r_rec$D13)
-	)
+	d$irrigated <- TRUE
+	d$irrigation_source <- "groundwater"
 
-	dlong <- carobiner::bindr(l_har, l_cc, l_irr, l_eco, l_pri, l_iso, l_rec)
+	# 180:100:160 kg/ha of N, P2O5 and K2O (Rinza et al. 2022)
+	d$fertilizer_used <- TRUE
+	d$fertilizer_type <- "AN;DAP;SOP"
+	d$N_fertilizer <- 180
+	d$P_fertilizer <- 100 * 0.4364
+	d$K_fertilizer <- 160 * 0.8301
+	d$N_splits <- 2L
+	d$OM_used <- TRUE
+	d$OM_type <- "sheep digestate"
+	d$OM_amount <- 2109.7
+	d$N_organic <- 2109.7 * 0.007
 
-	# Aggregate hourly Weather (2352 rows) to daily wth
-	wdate <- sprintf("%04d-%02d-%02d", as.integer(r_wth$Year), as.integer(r_wth$Month), as.integer(r_wth$Day))
-	ud <- sort(unique(wdate))
-	agg_fun <- function(v, fn) {
-		z <- tapply(as.numeric(v), wdate, function(x) if (all(is.na(x))) NA_real_ else fn(x, na.rm=TRUE))
-		unname(z[ud])
-	}
-	# Circular mean for wind direction (degrees)
-	wdir_mean <- tapply(as.numeric(r_wth$Dir), wdate, function(x) {
-		x <- x[!is.na(x)]
-		if (!length(x)) return(NA_real_)
-		rad <- x * pi / 180
-		ang <- atan2(mean(sin(rad)), mean(cos(rad))) * 180 / pi
-		(ang + 360) %% 360
-	})
+	d$seed_treatment <- "Vitavax 300"
+	d$fungicide_used <- TRUE
+	d$fungicide_product <- "benomyl;tebuconazole"
+	d$insecticide_used <- TRUE
+	d$insecticide_product <- "cadusafos;abamectin;imidacloprid;cyromazine"
+
+	d$soil_texture <- "sandy loam"
+	d$soil_sand <- 58
+	d$soil_silt <- 25
+	d$soil_clay <- 17
+	d$soil_SOM <- 1.39
+	d$soil_pH <- 7.63
+
+	d$on_farm <- FALSE
+	d$is_survey <- FALSE
+
+	cover <- data.frame(plot = r_cc$plot, DAP = r_cc$DAP, ground_cover = r_cc$CC)
+	cover$ground_cover[cover$ground_cover > 100] <- NA
+
+	# means of (mostly) 3 plants
+	eco <- aggregate(cbind(photosynthesis=Pn, stomatal_conductance=gs_max) ~ plot + dap, data=r_eco, mean)
+	fv <- aggregate(list(fv_fm=r_eco[["Fv'/Fm'"]]), r_eco[, c("plot", "dap")], mean, na.rm=TRUE)
+	fv <- fv[!is.nan(fv$fv_fm), ]
+	eco <- merge(eco, fv, by=c("plot", "dap"), all=TRUE)
+	pri <- aggregate(PRI ~ plot + dap, data=r_pri, mean)
+	names(eco)[2] <- names(pri)[2] <- "DAP"
+
+	iso <- data.frame(plot = r_iso$plot, DAP = r_iso$dap, part = tolower(r_iso$tm), D13C = r_iso$D13)
+	rec <- data.frame(plot = r_rec$plot, DAP = r_rec$dap, leaf_D13C = r_rec$D13)
+	leaf <- iso[iso$part == "leaf", c("plot", "DAP", "D13C")]
+	names(leaf)[3] <- "leaf_D13C"
+	# at 90 days there are two samples per plot
+	leaf <- aggregate(leaf_D13C ~ plot + DAP, data=rbind(leaf, rec), mean)
+	tuber <- iso[iso$part == "tuber", c("plot", "DAP", "D13C")]
+	names(tuber)[3] <- "tuber_D13C"
+
+	long <- merge(biomass, irrigation, by=c("plot", "DAP"), all=TRUE)
+	long <- merge(long, cover, by=c("plot", "DAP"), all=TRUE)
+	long <- merge(long, eco, by=c("plot", "DAP"), all=TRUE)
+	long <- merge(long, pri, by=c("plot", "DAP"), all=TRUE)
+	long <- merge(long, leaf, by=c("plot", "DAP"), all=TRUE)
+	long <- merge(long, tuber, by=c("plot", "DAP"), all=TRUE)
+	names(long)[names(long) == "plot"] <- "record_id"
+	long$record_id <- as.integer(long$record_id)
+	long$DAP <- as.integer(long$DAP)
+
+	# hourly to daily
+	r_wth$date <- sprintf("%d-%02d-%02d", as.integer(r_wth$Year), as.integer(r_wth$Month), as.integer(r_wth$Day))
+	# mean direction of the wind, from the unit vectors
+	r_wth$east <- sin(r_wth$Dir * pi / 180)
+	r_wth$north <- cos(r_wth$Dir * pi / 180)
+	wmean <- aggregate(r_wth[, c("Ta", "RH", "VPD", "WS", "Pa", "east", "north")], r_wth["date"], mean)
+	wsum <- aggregate(r_wth[, c("SR", "PP", "Eo")], r_wth["date"], sum)
+	wmin <- aggregate(r_wth[, c("Ta", "RH")], r_wth["date"], min)
+	wmax <- aggregate(r_wth[, c("Ta", "RH")], r_wth["date"], max)
+
 	wth <- data.frame(
-		date = ud,
-		temp = agg_fun(r_wth$Ta, mean),
-		tmin = agg_fun(r_wth$Ta, min),
-		tmax = agg_fun(r_wth$Ta, max),
-		rhum = agg_fun(r_wth$RH, mean),
-		rhmn = agg_fun(r_wth$RH, min),
-		rhmx = agg_fun(r_wth$RH, max),
-		# VPD kPa -> hPa (* 10)
-		vpd = agg_fun(r_wth$VPD, mean) * 10,
-		wspd = agg_fun(r_wth$WS, mean),
-		wdir = unname(wdir_mean[ud]),
-		# Hourly SR (W/m2) summed over 24 h * 3600 s / 1000 = kJ/m2/day
-		srad = agg_fun(r_wth$SR, sum) * 3.6,
-		prec = agg_fun(r_wth$PP, sum),
-		# Pa in mbar = hPa
-		pressure = agg_fun(r_wth$Pa, mean),
-		ETo = agg_fun(r_wth$Eo, sum),
 		country = "Peru",
 		location = "La Molina",
 		latitude = -12.076289,
 		longitude = -76.948417,
-		geo_from_source = FALSE,
-		geo_uncertainty = 2000
+		date = wmean$date,
+		temp = wmean$Ta,
+		tmin = wmin$Ta,
+		tmax = wmax$Ta,
+		rhum = wmean$RH,
+		rhmn = wmin$RH,
+		rhmx = wmax$RH,
+		# kPa to hPa
+		vpd = wmean$VPD * 10,
+		wspd = wmean$WS,
+		wdir = (atan2(wmean$east, wmean$north) * 180 / pi) %% 360,
+		pressure = wmean$Pa,
+		# hourly W/m2 to kJ/m2 per day
+		srad = wsum$SR * 3.6,
+		prec = wsum$PP,
+		ETo = wsum$Eo
 	)
 
-	carobiner::write_files(path, meta, d, long=dlong, wth=wth, issues=issues, notes=notes)
+	carobiner::write_files(path, meta, d, long=long, wth=wth, issues=issues, notes=notes)
 }

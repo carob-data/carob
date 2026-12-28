@@ -2,12 +2,12 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# ear_yield: RDEPI, dry maize ear yield (kg/ha)
-# lodged_density: NPVER, density of lodged/broken maize plants at maturity (plants/ha)
-# striga_density: NPSTR, density of maize plants attacked by Striga spp. (plants/ha)
-# soil_fertility_class: Classe fertilité étude, study soil fertility stratum ("degraded", "fertile")
-# years_since_clearing: Age défriche, years since the field was cleared for cultivation (years)
-# replanted: Resemis ?, logical indicating whether gap-filling/replanting was performed
+# ear_yield: weight of the dried maize ears, without husks (kg/ha)
+# lodged_density: density of lodged or broken maize plants (plants/ha)
+# striga_density: density of maize plants attacked by Striga (plants/ha)
+# soil_fertility_class: fertility of the field according to the study ("degraded", "fertile")
+# years_since_clearing: number of years since the field was cleared
+# replanted: was there replanting (gap filling)?
 
 
 carob_script <- function(path) {
@@ -19,19 +19,23 @@ Essais mis en place chez des producteurs dans deux grappes de villages du Nord C
 "
 
 issues <- "
-	ZnSO4 hydration state is unspecified in protocol/paper; Zn (40.5%) and S (19.9%) use terminag anhydrous ZnSO4 defaults.
-	Soil analysis workbooks (analyses sols and saisie_ph_sols) are restricted on Dataverse and unavailable.
+	The formulation of the zinc sulfate is not reported; it was assumed to be anhydrous (40.5% Zn, 19.9% S).
+	The amount of manure in six farmer practice plots at Ngong (NP) is not reported.
+	The herbicide, and the variety and spacing of the farmer practice plots (NP), are not reported.
+	The moisture content of the dried grain is not reported.
+	The soil analyses are restricted on Dataverse.
 "
 
 notes <- "
-	On-farm maize intensification RCBD in Ngong (18 fields) and Gashiga (17 fields), northern Cameroon (2013; Guibert et al. 2016 + protocols).
-	Protocol/paper supply coordinates, plot area (128 m2; 64 m2 harvested), CMS 2019 variety and 80x25 cm spacing (NI1/NI2), NPKSB 22-10-15-5-2, ZnSO4, manure (4 t/ha NI2), and fipronil seed treatment.
-	Standardized typos Ngalaba -> Ngabala and NgF20 -> NgD20; 6 Gashiga NP rows with blank urea and Dose totale == Dose NPK set to 0 urea.
-	Ngong BIOM converted t/ha -> kg/ha and Gashiga NBEPI converted per 64 m2 -> cobs/ha; 4 failed NP plots keep 0 traits with shelling_percentage = NA (1 Gashiga row 90.54%).
-	Long table holds 20/40 DAP plant height, CEB 1-10 weed scores, and emergence/harvest plant density; daily weather from Garoua Bocklé and Bibol (estimated coordinates, geo_from_source = FALSE) in wth.
-	Missing: yield_moisture; harvest_date on 4 failed Ngong NP plots; OM_amount on 6 NP plots with OM_used = TRUE.
-	Not processed: analyses sols and saisie_ph_sols workbooks (restricted on Dataverse); Gashiga 2013 decadal rainfall only.
-	Not processed: operations culturales: derivable delay columns, OM/hilling dates, and redundant Dose totale engrais.
+	NI1 and NI2 are two levels of intensification, NP is the practice of the farmer; two blocks per field.
+	NP plots of fields NgD16 (nothing emerged) and NgF17 (no plants at harvest) failed; yield is zero.
+	Fertilizer composition, CMS 2019 variety, spacing and manure (4 t/ha in NI2) are from the protocols and the publication.
+	Field NgF20 is NgD20 (degraded in all plots), and village Ngalaba is Ngabala.
+	At Gashiga, six NP rows without urea dose have a total dose equal to the NPK dose; urea is zero.
+	At Gashiga, the number of ears is for the harvested 64 m2; at Ngong it is per ha, and the biomass is in t/ha.
+	The weed scores are from 1 to 10 (method of the CEB).
+	Weather: days with less than 23 hourly observations at Garoua were removed.
+	NOT PROCESSED: hilling dates, rainfall at Gashiga (only for periods of ten days).
 "
 
 	uri <- "doi:10.18167/DVN1/TWZLIS"
@@ -44,11 +48,11 @@ notes <- "
 		project = NA,
 		design = "RCBD",
 		data_type = "on-farm experiment",
-		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;S_fertilizer;B_fertilizer;Zn_fertilizer;OM_used;land_prep_method;herbicide_used;seed_treatment",
-		response_vars = "yield;dmy_residue;dmy_total;plant_height;cob_density;plant_density;harvest_index;shelling_percentage",
+		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;S_fertilizer;Zn_fertilizer;OM_used;seed_treatment;herbicide_used",
+		response_vars = "yield;dmy_residue;plant_height;cob_density",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5.6",
 		carob_completion = 85
 	)
 
@@ -56,333 +60,232 @@ notes <- "
 	r1 <- carobiner::read.excel(f, sheet = "donini_Ngong", na = c("", "NA", "Néant"))
 	r2 <- carobiner::read.excel(f, sheet = "donini_gashiga", na = c("", "NA", "Néant"))
 
-	as_day <- function(x) {
-		if (inherits(x, "POSIXt")) return(format(x, "%Y-%m-%d"))
-		if (inherits(x, "Date")) return(as.character(x))
-		if (is.numeric(x)) return(as.character(as.Date(x, origin = "1899-12-30")))
-		as.character(x)
-	}
-
-	# Align column differences between Ngong and Gashiga sheets before combining:
-	# - In Gashiga, "Délais épandage urée" holds Excel dates and "Délais  urée" holds DAP.
-	# - Ngong has "Cotation enherbement 15 JAL" & "COT2"; Gashiga has "COT2" & "COT3".
-	# - Ngong BIOM is in t/ha; Gashiga BIOM is in kg/ha.
-	# - Ngong NBEPI is in cobs/ha; Gashiga NBEPI is raw cobs per 64 m2 harvested subplot.
-	norm_sheet <- function(x, cluster) {
-		is_ga <- cluster == "Gashiga"
-		field_id <- trimws(as.character(x[["code parcelle"]]))
-		# Field 40 in Ngong is degraded (Classe fertilité étude = 1), coded NgD20 on NP and NgF20 on NI1/NI2
-		field_id[field_id == "NgF20"] <- "NgD20"
-		village <- trimws(as.character(x$village))
-		# Typo on all 34 Gashiga NP rows ("Ngalaba" for "Ngabala", cf. Guibert et al. 2016)
-		village[village == "Ngalaba"] <- "Ngabala"
-
-		urea_dap1 <- if (is_ga) as.numeric(x[["Délais  urée"]]) else as.numeric(x[["Délais épandage urée"]])
-		biom_kg <- as.numeric(x$BIOM) * (if (is_ga) 1 else 1000)
-		cob_ha <- as.numeric(x$NBEPI) * (if (is_ga) 10000 / 64 else 1)
-
-		data.frame(
-			cluster = cluster,
-			field_id = field_id,
-			village = village,
-			block = as.integer(x$BLOCS),
-			modalite = trimws(as.character(x[["Modalités"]])),
-			labour = x[["labour ?"]] == "oui",
-			buttage = x[["Buttage ?"]] == "oui",
-			planting_date = as_day(x[["Date semis"]]),
-			harvest_date = as_day(x[["Date récolte"]]),
-			harvest_days = as.numeric(x$cycle),
-			herbicide_used = x[["Herbicidage ?"]] == "oui",
-			herbicide_dap = as.numeric(x[["Délais herbicidage"]]),
-			npk_dap = as.numeric(x[["Délais application NPK"]]),
-			urea_dap1 = urea_dap1,
-			urea_dap2 = as.numeric(x[["Délais urée 2"]]),
-			urea_dap3 = as.numeric(x[["Délais urée 3"]]),
-			seed_treated = x[["Traitement des semences ?"]] == "oui",
-			replanted = x[["Resemis ?"]] == "oui",
-			weeding_times = as.integer(x[["Nombre herbicidage sarclages et buttage"]]),
-			first_weed_date = as_day(x[["Date premier désherbage (mécanique ou chimique)"]]),
-			OM_used = x[["Apports organiques"]] == "oui",
-			npk_kg = as.numeric(x[["Dose NPK"]]),
-			urea_kg = as.numeric(x[["Dose urée"]]),
-			tot_fert_raw = as.numeric(x[["Dose totale engrais"]]),
-			fert_farmer = as.integer(x[["Jugement fertilité producteur"]]),
-			fert_study = as.integer(x[["Classe fertilité étude"]]),
-			age_clear = as.numeric(x[["Age défriche"]]),
-			cot1 = if (is_ga) NA_integer_ else as.integer(x[["Cotation enherbement 15 JAL"]]),
-			cot2 = as.integer(x$COT2),
-			cot3 = if (is_ga) as.integer(x$COT3) else NA_integer_,
-			lodged_ha = as.numeric(x$NPVER),
-			haut1 = as.numeric(x$HAUT1),
-			haut2 = as.numeric(x$HAUT2),
-			denl = as.numeric(x$DENL),
-			denr = as.numeric(x$DENR),
-			striga_ha = as.numeric(x$NPSTR),
-			cob_ha = cob_ha,
-			dmy_residue = biom_kg,
-			ear_yield = as.numeric(x$RDEPI),
-			yield = as.numeric(x$RDGRA),
-			shelling = as.numeric(x$RDEGR),
-			harvest_index = as.numeric(x$PCGBI),
-			stringsAsFactors = FALSE
-		)
-	}
-
-	r <- rbind(norm_sheet(r1, "Ngong"), norm_sheet(r2, "Gashiga"))
-
-	# In Gashiga NP, 6 rows have blank Dose urée, no urea date/DAP, and Dose totale engrais == Dose NPK -> 0 urea
-	urea <- r$urea_kg
-	urea[is.na(urea) & is.na(r$urea_dap1) & !is.na(r$tot_fert_raw) & r$tot_fert_raw == r$npk_kg] <- 0
-	npk <- r$npk_kg
-
-	# Protocol & Guibert et al. (2016): NPKSB (22-10-15-5-2), urea (46% N), and ZnSO4 (2 kg/ha NI1, 6 kg/ha NI2)
-	znso4 <- ifelse(r$modalite == "NI1", 2, ifelse(r$modalite == "NI2", 6, 0))
-
-	ftype <- mapply(function(n_p, u_p, z_p) {
-		prods <- c(if (!is.na(n_p) && n_p > 0) "NPK",
-			if (!is.na(u_p) && u_p > 0) "urea",
-			if (!is.na(z_p) && z_p > 0) "ZnSO4")
-		if (length(prods) == 0) "none" else paste(prods, collapse = ";")
-	}, npk, urea, znso4, USE.NAMES = FALSE)
-
-	# Combine inorganic fertilizer application DAPs (NPK + urea splits)
-	fert_dap <- apply(r[, c("npk_dap", "urea_dap1", "urea_dap2", "urea_dap3")], 1, function(v) {
-		v <- v[!is.na(v)]
-		if (length(v) == 0) NA_character_ else paste(as.integer(v), collapse = ";")
-	})
-
-	n_splits <- as.integer(
-		(!is.na(npk) & npk > 0) +
-		(!is.na(urea) & urea > 0) +
-		!is.na(r$urea_dap2) +
-		!is.na(r$urea_dap3)
-	)
-
-	# Land preparation + post-emergence hilling (buttage)
-	lprep <- ifelse(r$labour & r$buttage, "ploughing; hilling",
-		ifelse(r$labour, "ploughing",
-		ifelse(r$buttage, "hilling", "none")))
-
-	# Seed treatment: Standak Top (fipronil 250 g/L) in NI2 per protocol & paper; unknown product where NP treated
-	streat <- ifelse(!r$seed_treated, "none",
-		ifelse(r$modalite == "NI2", "fipronil", "unknown"))
-
-	# Coordinates from Guibert et al. (2016): Ngong 09d03'N 13d27'E; Gashiga 09d34'N 13d21'E
-	is_ng <- r$cluster == "Ngong"
-
-	d <- data.frame(
-		record_id = seq_len(nrow(r)),
-		trial_id = r$field_id,
-		plot_id = paste(r$field_id, r$block, r$modalite, sep = "_"),
-		block_id = as.character(r$block),
-		rep = r$block,
-		country = "Cameroon",
-		adm1 = "Nord",
-		adm2 = "Bénoué",
-		adm3 = ifelse(is_ng, "Tchéboa", "Demsa"),
-		location = r$cluster,
-		site = r$village,
-		longitude = ifelse(is_ng, 13.45, 13.35),
-		latitude = ifelse(is_ng, 9.05, 9.5667),
-		geo_from_source = TRUE,
-		on_farm = TRUE,
-		is_survey = FALSE,
-		irrigated = FALSE,
-		soil_type = "ferruginous",
-		soil_quality = c("poor", "medium", "good")[r$fert_farmer],
-		soil_fertility_class = c("degraded", "fertile")[r$fert_study],
-		years_since_clearing = r$age_clear,
-		crop = "maize",
-		variety = ifelse(r$modalite %in% c("NI1", "NI2"), "CMS 2019", NA_character_),
-		treatment = r$modalite,
-		plot_area = 128,
-		row_spacing = ifelse(r$modalite %in% c("NI1", "NI2"), 80, NA_real_),
-		plant_spacing = ifelse(r$modalite %in% c("NI1", "NI2"), 25, NA_real_),
-		planting_date = r$planting_date,
-		harvest_date = r$harvest_date,
-		harvest_days = r$harvest_days,
-		land_prep_method = lprep,
-		seed_treatment = streat,
-		replanted = r$replanted,
-		herbicide_used = r$herbicide_used,
-		herbicide_timing = ifelse(is.na(r$herbicide_dap), NA_character_, as.character(as.integer(r$herbicide_dap))),
-		weeding_done = r$weeding_times > 0,
-		weeding_times = r$weeding_times,
-		# Date of first weed-control operation (mechanical or chemical)
-		weeding_dates = r$first_weed_date,
-		fertilizer_used = (npk > 0) | (urea > 0) | (znso4 > 0),
-		fertilizer_type = ftype,
-		fertilizer_amount = npk + urea + znso4,
-		fertilizer_dap = fert_dap,
-		N_splits = n_splits,
-		N_fertilizer = round(npk * 0.22 + urea * 0.46, 2),
-		P_fertilizer = round(npk * 0.10 / 2.29, 2),
-		K_fertilizer = round(npk * 0.15 / 1.2051, 2),
-		# Elemental S from NPKSB (5% S) and ZnSO4 (19.9% S per terminag ZnSO4 table)
-		S_fertilizer = round(npk * 0.05 + znso4 * 0.199, 2),
-		B_fertilizer = round(npk * 0.02, 2),
-		# Elemental Zn from ZnSO4 (40.5% Zn per terminag ZnSO4 table)
-		Zn_fertilizer = round(znso4 * 0.405, 2),
-		OM_used = r$OM_used,
-		OM_type = ifelse(r$OM_used, "farmyard manure", "none"),
-		# Protocol: 4 t/ha manure in NI2; 0 where none applied; rate unknown for 6 NP rows with OM
-		OM_amount = ifelse(r$modalite == "NI2" & r$OM_used, 4000, ifelse(!r$OM_used, 0, NA_real_)),
-		cob_density = r$cob_ha,
-		lodged_density = r$lodged_ha,
-		striga_infected = r$striga_ha > 0,
-		striga_density = r$striga_ha,
-		dmy_residue = r$dmy_residue,
-		ear_yield = r$ear_yield,
-		dmy_total = r$dmy_residue + r$ear_yield,
-		yield = r$yield,
-		yield_part = "grain",
-		yield_isfresh = FALSE,
-		# Shelling percentage is undefined (0/0) on the 4 failed plots where ear_yield == 0
-		shelling_percentage = ifelse(r$ear_yield == 0, NA_real_, round(r$shelling, 2)),
-		harvest_index = round(r$harvest_index, 2),
-		stringsAsFactors = FALSE
-	)
-
-	# Long table: repeated plant height (20 and 40 DAP per protocol) and CEB (1-10) weed scores
-	dl_h1 <- data.frame(
-		record_id = d$record_id,
-		DAP = 20L,
-		order = 1L,
-		timing = "20 DAP",
-		plant_height = r$haut1,
-		weed_severity = NA_character_,
-		severity_scale = NA_character_,
-		stringsAsFactors = FALSE
-	)
-	dl_h2 <- data.frame(
-		record_id = d$record_id,
-		DAP = 40L,
-		order = 2L,
-		timing = "40 DAP",
-		plant_height = r$haut2,
-		weed_severity = NA_character_,
-		severity_scale = NA_character_,
-		stringsAsFactors = FALSE
-	)
-	dl_w1 <- data.frame(
-		record_id = d$record_id[!is.na(r$cot1)],
-		DAP = NA_integer_,
-		order = 1L,
-		timing = "15 DAE",
-		plant_height = NA_real_,
-		weed_severity = as.character(r$cot1[!is.na(r$cot1)]),
-		severity_scale = "1-10",
-		stringsAsFactors = FALSE
-	)
-	dl_w2 <- data.frame(
-		record_id = d$record_id[!is.na(r$cot2)],
-		DAP = NA_integer_,
-		order = 2L,
-		timing = "weed assessment 2",
-		plant_height = NA_real_,
-		weed_severity = as.character(r$cot2[!is.na(r$cot2)]),
-		severity_scale = "1-10",
-		stringsAsFactors = FALSE
-	)
-	dl_w3 <- data.frame(
-		record_id = d$record_id[!is.na(r$cot3)],
-		DAP = NA_integer_,
-		order = 3L,
-		timing = "weed assessment 3",
-		plant_height = NA_real_,
-		weed_severity = as.character(r$cot3[!is.na(r$cot3)]),
-		severity_scale = "1-10",
-		stringsAsFactors = FALSE
-	)
-	dl_den <- data.frame(
-		record_id = rep(d$record_id, 2),
-		growth_stage = rep(c("emergence", "harvest"), each = nrow(d)),
-		plant_density = c(r$denl, r$denr),
-		stringsAsFactors = FALSE
-	)
-	dl_den <- dl_den[!is.na(dl_den$plant_density), ]
-	dlong <- carobiner::bindr(dl_h1, dl_h2, dl_w1, dl_w2, dl_w3, dl_den)
-
-	# Daily weather table:
-	# 1) Hourly synoptic data from Station IRAD de Bocklé (Sanguéré), Garoua -> aggregated to daily
-	f_met <- ff[basename(ff) == "météo_station_synoptique_Garoua_2013.xlsx"]
-	rmet <- carobiner::read.excel(f_met, sheet = 1, skip = 5, col_names = FALSE)
-	names(rmet) <- c("datetime", "irad", "prec", "wspd", "wspdmx", "temp", "tmin", "tmax", "rhum", "dewp", "dewp_min")
-	rmet$date <- format(rmet$datetime, "%Y-%m-%d")
-
-	safe_mean <- function(x) if (all(is.na(x))) NA_real_ else round(mean(x, na.rm = TRUE), 2)
-	safe_min <- function(x) if (all(is.na(x))) NA_real_ else round(min(x, na.rm = TRUE), 2)
-	safe_max <- function(x) if (all(is.na(x))) NA_real_ else round(max(x, na.rm = TRUE), 2)
-	safe_sum <- function(x) if (all(is.na(x))) NA_real_ else round(sum(x, na.rm = TRUE), 2)
-
-	u_dates <- sort(unique(rmet$date))
-	# Coordinates of IRAD Garoua-Bocklé station estimated
-	w1 <- data.frame(
-		station_name = "Station IRAD de Bocklé (Sanguéré), Garoua",
-		country = "Cameroon",
-		adm1 = "Nord",
-		adm2 = "Bénoué",
-		adm3 = NA_character_,
-		location = "Garoua",
-		site = "Bocklé",
-		longitude = 13.4136,
-		latitude = 9.3014,
-		geo_from_source = FALSE,
-		geo_uncertainty = 5000,
-		date = u_dates,
-		prec = as.numeric(tapply(rmet$prec, rmet$date, safe_sum)[u_dates]),
-		temp = as.numeric(tapply(rmet$temp, rmet$date, safe_mean)[u_dates]),
-		tmin = as.numeric(tapply(rmet$tmin, rmet$date, safe_min)[u_dates]),
-		tmax = as.numeric(tapply(rmet$tmax, rmet$date, safe_max)[u_dates]),
-		rhum = as.numeric(tapply(rmet$rhum, rmet$date, safe_mean)[u_dates]),
-		dewp = as.numeric(tapply(rmet$dewp, rmet$date, safe_mean)[u_dates]),
-		irad = as.numeric(tapply(rmet$irad, rmet$date, safe_mean)[u_dates]),
-		wspd = as.numeric(tapply(rmet$wspd, rmet$date, safe_mean)[u_dates]),
-		wspdmx = as.numeric(tapply(rmet$wspdmx, rmet$date, safe_max)[u_dates]),
-		stringsAsFactors = FALSE
-	)
-
-	# 2) Daily rainfall from Ngong 2013 sheet (Village ou CPE: Bibol, total 691 mm)
-	f_plu <- ff[basename(ff) == "pluviometrie_cameroun_2013_gashiga_djalingo.xls"]
-	rplu <- carobiner::read.excel(f_plu, sheet = "Ngong 2013", skip = 6, col_names = FALSE)
-	rplu <- rplu[as.character(rplu[[1]]) %in% as.character(1:31), 1:13]
-	plu_list <- lapply(1:12, function(m) {
-		dday <- as.integer(rplu[[1]])
-		dt <- sprintf("2013-%02d-%02d", m, dday)
-		ok <- !is.na(as.Date(dt, format = "%Y-%m-%d"))
-		val <- as.numeric(rplu[[m + 1]][ok])
-		val[is.na(val)] <- 0
-		data.frame(date = dt[ok], prec = val, stringsAsFactors = FALSE)
-	})
-	p_ng <- do.call(rbind, plu_list)
-
-	# Coordinates of Bibol (Ngong area) estimated
-	w2 <- data.frame(
-		station_name = "Bibol (Ngong)",
-		country = "Cameroon",
-		adm1 = "Nord",
-		adm2 = "Bénoué",
-		adm3 = "Tchéboa",
+	d1 <- data.frame(
 		location = "Ngong",
-		site = "Bibol",
-		longitude = 13.4061,
-		latitude = 9.1541,
-		geo_from_source = FALSE,
-		geo_uncertainty = 5000,
-		date = p_ng$date,
-		prec = p_ng$prec,
-		temp = NA_real_,
-		tmin = NA_real_,
-		tmax = NA_real_,
-		rhum = NA_real_,
-		dewp = NA_real_,
-		irad = NA_real_,
-		wspd = NA_real_,
-		wspdmx = NA_real_,
-		stringsAsFactors = FALSE
+		field = r1[["code parcelle"]],
+		site = r1$village,
+		rep = as.integer(r1$BLOCS),
+		treatment = r1[["Modalités"]],
+		ploughed = r1[["labour ?"]] == "oui",
+		hilled = r1[["Buttage ?"]] == "oui",
+		planting_date = as.character(as.Date(r1[["Date semis"]])),
+		harvest_date = as.character(as.Date(r1[["Date récolte"]])),
+		herbicide_used = r1[["Herbicidage ?"]] == "oui",
+		herbicide_dap = r1[["Délais herbicidage"]],
+		npk_dap = r1[["Délais application NPK"]],
+		urea_dap1 = r1[["Délais épandage urée"]],
+		urea_dap2 = r1[["Délais urée 2"]],
+		urea_dap3 = r1[["Délais urée 3"]],
+		seed_treated = r1[["Traitement des semences ?"]] == "oui",
+		replanted = r1[["Resemis ?"]] == "oui",
+		weeding_times = as.integer(r1[["Nombre herbicidage sarclages et buttage"]]),
+		weeding_dates = as.character(as.Date(r1[["Date premier désherbage (mécanique ou chimique)"]])),
+		OM_used = r1[["Apports organiques"]] == "oui",
+		OM_date = as.character(as.Date(r1[["Date apport organique"]])),
+		npk = r1[["Dose NPK"]],
+		urea = r1[["Dose urée"]],
+		total = r1[["Dose totale engrais"]],
+		fert_farmer = r1[["Jugement fertilité producteur"]],
+		fert_study = r1[["Classe fertilité étude"]],
+		years_since_clearing = r1[["Age défriche"]],
+		weed1 = r1[["Cotation enherbement 15 JAL"]],
+		weed2 = r1$COT2,
+		lodged_density = r1$NPVER,
+		height1 = r1$HAUT1,
+		height2 = r1$HAUT2,
+		density1 = r1$DENL,
+		density2 = r1$DENR,
+		striga_density = r1$NPSTR,
+		cob_density = r1$NBEPI,
+		# from t/ha
+		dmy_residue = r1$BIOM * 1000,
+		ear_yield = r1$RDEPI,
+		yield = r1$RDGRA,
+		shelling_percentage = r1$RDEGR,
+		harvest_index = r1$PCGBI
 	)
 
-	wth <- rbind(w1, w2)
+	# In this sheet, "Délais épandage urée" has dates, and "Délais  urée" has the days after planting
+	d2 <- data.frame(
+		location = "Gashiga",
+		field = r2[["code parcelle"]],
+		site = "Ngabala",
+		rep = as.integer(r2$BLOCS),
+		treatment = r2[["Modalités"]],
+		ploughed = r2[["labour ?"]] == "oui",
+		hilled = r2[["Buttage ?"]] == "oui",
+		planting_date = as.character(as.Date(r2[["Date semis"]])),
+		harvest_date = as.character(as.Date(r2[["Date récolte"]])),
+		herbicide_used = r2[["Herbicidage ?"]] == "oui",
+		herbicide_dap = r2[["Délais herbicidage"]],
+		npk_dap = r2[["Délais application NPK"]],
+		urea_dap1 = r2[["Délais  urée"]],
+		urea_dap2 = r2[["Délais urée 2"]],
+		urea_dap3 = r2[["Délais urée 3"]],
+		seed_treated = r2[["Traitement des semences ?"]] == "oui",
+		replanted = r2[["Resemis ?"]] == "oui",
+		weeding_times = as.integer(r2[["Nombre herbicidage sarclages et buttage"]]),
+		weeding_dates = as.character(as.Date(r2[["Date premier désherbage (mécanique ou chimique)"]])),
+		OM_used = r2[["Apports organiques"]] == "oui",
+		OM_date = as.character(as.Date(r2[["Date apport organique"]])),
+		npk = r2[["Dose NPK"]],
+		urea = r2[["Dose urée"]],
+		total = r2[["Dose totale engrais"]],
+		fert_farmer = r2[["Jugement fertilité producteur"]],
+		fert_study = r2[["Classe fertilité étude"]],
+		years_since_clearing = r2[["Age défriche"]],
+		weed2 = r2$COT2,
+		weed3 = r2$COT3,
+		lodged_density = r2$NPVER,
+		height1 = r2$HAUT1,
+		height2 = r2$HAUT2,
+		density1 = r2$DENL,
+		density2 = r2$DENR,
+		striga_density = r2$NPSTR,
+		# from number per 64 m2
+		cob_density = r2$NBEPI * 10000 / 64,
+		dmy_residue = r2$BIOM,
+		ear_yield = r2$RDEPI,
+		yield = r2$RDGRA,
+		shelling_percentage = r2$RDEGR,
+		harvest_index = r2$PCGBI
+	)
 
-	carobiner::write_files(path, meta, d, long = dlong, wth = wth, issues = issues, notes = notes)
+	d <- carobiner::bindr(d1, d2)
+	d$field[d$field == "NgF20"] <- "NgD20"
+	d$record_id <- 1:nrow(d)
+	d$trial_id <- d$field
+	d$block_id <- paste(d$field, d$rep, sep="_")
+	d$plot_id <- paste(d$field, d$rep, d$treatment, sep="_")
+
+	i <- is.na(d$urea) & (d$total == d$npk)
+	d$urea[i] <- 0
+
+	# from the protocol
+	d$znso4 <- c("NP"=0, "NI1"=2, "NI2"=6)[d$treatment]
+	d$fertilizer_used <- (d$npk + d$urea + d$znso4) > 0
+	d$fertilizer_type <- paste0(ifelse(d$npk > 0, "NPK;", ""), ifelse(d$urea > 0, "urea;", ""), ifelse(d$znso4 > 0, "ZnSO4;", ""))
+	d$fertilizer_type <- ifelse(d$fertilizer_used, gsub(";$", "", d$fertilizer_type), "none")
+	d$fertilizer_amount <- d$npk + d$urea + d$znso4
+	# NPKSB 22-10-15-5-2 (N-P2O5-K2O-S-B), and urea with 46% N
+	d$N_fertilizer <- d$npk * 0.22 + d$urea * 0.46
+	d$P_fertilizer <- d$npk * 0.10 / 2.29
+	d$K_fertilizer <- d$npk * 0.15 / 1.2051
+	d$S_fertilizer <- d$npk * 0.05 + d$znso4 * 0.199
+	d$B_fertilizer <- d$npk * 0.02
+	d$Zn_fertilizer <- d$znso4 * 0.405
+	d$N_splits <- as.integer((d$npk > 0) + (d$urea > 0) + (!is.na(d$urea_dap2)) + (!is.na(d$urea_dap3)))
+	d$fertilizer_dap <- paste(d$npk_dap, d$urea_dap1, d$urea_dap2, d$urea_dap3, sep=";")
+	d$fertilizer_dap <- gsub("^NA;|;NA", "", d$fertilizer_dap)
+	d$fertilizer_dap[d$fertilizer_dap == "NA"] <- NA
+
+	d$OM_type <- ifelse(d$OM_used, "farmyard manure", "none")
+	d$OM_amount <- ifelse(!d$OM_used, 0, ifelse(d$treatment == "NI2", 4000, NA))
+
+	d$land_prep_method <- ifelse(d$ploughed & d$hilled, "ploughing;hilling",
+		ifelse(d$ploughed, "ploughing", ifelse(d$hilled, "hilling", "none")))
+	d$seed_treatment <- ifelse(!d$seed_treated, "none", ifelse(d$treatment == "NI2", "fipronil", "unknown"))
+	d$herbicide_timing <- as.character(d$herbicide_dap)
+	d$weeding_done <- d$weeding_times > 0
+
+	i <- d$treatment %in% c("NI1", "NI2")
+	d$variety[i] <- "CMS 2019"
+	d$row_spacing[i] <- 80
+	d$plant_spacing[i] <- 25
+	d$plot_area <- 128
+
+	d$crop <- "maize"
+	d$yield_part <- "grain"
+	d$yield_isfresh <- TRUE
+	d$striga_infected <- d$striga_density > 0
+	# not defined for plots without a harvest
+	d$shelling_percentage[d$ear_yield == 0] <- NA
+	d$harvest_index[d$ear_yield == 0] <- NA
+	d$soil_type <- "ferruginous"
+	d$soil_quality <- c("poor", "medium", "good")[d$fert_farmer]
+	d$soil_fertility_class <- c("degraded", "fertile")[d$fert_study]
+
+	d$country <- "Cameroon"
+	d$adm1 <- "Nord"
+	d$adm2 <- "Bénoué"
+	i <- d$location == "Ngong"
+	d$adm3 <- ifelse(i, "Tchéboa", "Demsa")
+	d$longitude <- ifelse(i, 13.45, 13.35)
+	d$latitude <- ifelse(i, 9.05, 9.5667)
+	d$geo_from_source <- FALSE
+	d$geo_source <- "doi:10.1051/cagri/2016048"
+	d$geo_uncertainty <- 5000
+	d$irrigated <- FALSE
+	d$on_farm <- TRUE
+	d$is_survey <- FALSE
+
+	n <- nrow(d)
+	height <- data.frame(
+		record_id = rep(d$record_id, 2),
+		DAP = rep(c(20L, 40L), each=n),
+		plant_height = c(d$height1, d$height2)
+	)
+	# plots where nothing emerged
+	height <- height[height$plant_height > 0, ]
+
+	weeds <- data.frame(
+		record_id = rep(d$record_id, 3),
+		order = rep(1:3, each=n),
+		timing = rep(c("15 days after emergence", "second assessment", "third assessment"), each=n),
+		weed_severity = as.character(c(d$weed1, d$weed2, d$weed3)),
+		severity_scale = "1-10"
+	)
+	weeds <- weeds[!is.na(weeds$weed_severity), ]
+
+	density <- data.frame(
+		record_id = rep(d$record_id, 2),
+		growth_stage = rep(c("emergence", "harvest"), each=n),
+		plant_density = c(d$density1, d$density2)
+	)
+	long <- carobiner::bindr(height, weeds, density)
+
+	d[, c("field", "ploughed", "hilled", "herbicide_dap", "npk_dap", "urea_dap1", "urea_dap2", "urea_dap3", "seed_treated",
+		"npk", "urea", "total", "znso4", "fert_farmer", "fert_study", "weed1", "weed2", "weed3", "height1", "height2", 
+		"density1", "density2")] <- NULL
+
+	# hourly data from the station of IRAD
+	f3 <- ff[basename(ff) == "météo_station_synoptique_Garoua_2013.xlsx"]
+	r3 <- carobiner::read.excel(f3, skip=5, col_names=FALSE)
+	names(r3) <- c("time", "irad", "prec", "wspd", "wspdmx", "temp", "tmin", "tmax", "rhum", "dewp", "dewp_min")
+	r3$date <- format(r3$time, "%Y-%m-%d")
+	r3 <- r3[r3$date %in% names(which(table(r3$date) >= 23)), ]
+	w1 <- aggregate(r3[, c("irad", "wspd", "temp", "rhum", "dewp")], r3["date"], mean)
+	w1 <- merge(w1, aggregate(r3["prec"], r3["date"], sum), by="date")
+	w1 <- merge(w1, aggregate(r3["tmin"], r3["date"], min), by="date")
+	w1 <- merge(w1, aggregate(r3[, c("tmax", "wspdmx")], r3["date"], max), by="date")
+	w1$station_name <- "IRAD Bocklé (Sanguéré), Garoua"
+	w1$location <- "Garoua"
+	w1$longitude <- 13.4136
+	w1$latitude <- 9.3014
+
+	# daily rainfall at Bibol (days in rows, months in columns); empty if there was no rain
+	f4 <- ff[basename(ff) == "pluviometrie_cameroun_2013_gashiga_djalingo.xls"]
+	r4 <- carobiner::read.excel(f4, sheet="Ngong 2013", skip=6, col_names=FALSE)
+	r4 <- r4[r4[[1]] %in% 1:31, 1:13]
+	w2 <- data.frame(
+		date = paste("2013", rep(1:12, each=31), 1:31, sep="-"),
+		prec = as.numeric(unlist(r4[, -1]))
+	)
+	w2$date <- as.character(as.Date(w2$date, "%Y-%m-%d"))
+	w2 <- w2[!is.na(w2$date), ]
+	w2$prec[is.na(w2$prec)] <- 0
+	w2$station_name <- "Bibol"
+	w2$location <- "Ngong"
+	w2$longitude <- 13.4061
+	w2$latitude <- 9.1541
+
+	wth <- carobiner::bindr(w1, w2)
+	wth$country <- "Cameroon"
+	wth$adm1 <- "Nord"
+	wth$adm2 <- "Bénoué"
+	wth$geo_from_source <- FALSE
+	wth$geo_source <- "LLM memory"
+	wth$geo_uncertainty <- 5000
+
+	carobiner::write_files(path, meta, d, long=long, wth=wth, issues=issues, notes=notes)
 }

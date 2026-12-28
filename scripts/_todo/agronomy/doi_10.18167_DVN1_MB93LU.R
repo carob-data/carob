@@ -2,15 +2,13 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# tillage_code: original tillage code ("Z" = zaï pits, "Nt" = no-tillage)
-# shrub_density_level: woody shrub density treatment level ("NS", "LSD", "MSD", "HSD")
-# pod_yield: sun-dried cowpea pod yield (kg/ha)
-# coppice_number: sequential shrub coppicing event within the year (1, 2, or 3)
-# coppice_dmy: dry aboveground shrub biomass harvested at each coppicing event (kg/ha)
+# shrub_density_level: shrub density treatment ("none", "low", "medium", "high")
+# pod_yield: sun-dried cowpea pods with grain, kg/ha
+# coppice_number: number of the coppicing event within the year (1, 2 or 3)
+# dmy_coppice: aboveground dry matter of the shrubs at a coppicing event, kg/ha
 
 ## NEW VALUES
-# crop: piliostigma (native evergreen woody shrub, Piliostigma sp.)
-# intercrops: piliostigma (native evergreen woody shrub, Piliostigma sp.)
+# crop: piliostigma (Piliostigma sp., native evergreen shrub; terminag only has "camel's foot tree" for P. thonningii)
 
 
 carob_script <- function(path) {
@@ -21,15 +19,28 @@ Crop-News: Experimenting intercropping Sorghum sp., cowpea and native evergreen 
 Intercropping sorghum sp., cowpea and native evergreen woody shrub was tested during this period, using 2 soil tillage methods : Zai vs No-tillage, and 4 shrub densities (0, low, medium and high).
 "
 
+issues <- "
+	Mineral fertilizer on sorghum is not reported; only that cowpea did not receive any. N, P and K of sorghum are NA.
+	The number of shrubs per ha at the low, medium and high density is not reported.
+	Cowpea occupied one half of each plot; not clear if the sorghum yield is that of the whole plot.
+	Cowpea 2018: pods weigh 1.3 to 3.1 times the grain, against 1.2 to 1.5 in the other years.
+	Sorghum 2022, plot 24: grain yield (846 kg/ha) is 2.6 times that of the next best plot.
+	Date of the second coppicing in 2018 is 8 August in the biomass file and 3-7 September in the operations file.
+	Weather: rain of 299 mm on 2022-08-26 is very high; no temperature and humidity on 284 days.
+	The harvest dates of 2022, and of cowpea in 2018, are missing.
+"
+
 notes <- "
-	Crop-News agroforestry trial (2018-2022) at CREAF/INERA Kamboinsé, Burkina Faso: sorghum, cowpea, and Piliostigma sp. under zaï vs no-till and 4 shrub densities.
-	Assigned CREAF/INERA Kamboinsé station coordinates (12.4467, -1.5625; geo_from_source = FALSE, geo_uncertainty = 2000 m).
-	No mineral fertilizer applied (0 kg/ha); plots received sorghum straw and coppiced shrub mulch (OM_used = TRUE); plot 26 is hors bloc (rep = NA).
-	Rendement-niebe_2018-2022.xlsx swaps column order between 2018-2019 and 2020-2022; columns are matched by row-2 headers.
-	Per-coppicing shrub dry biomass and dates are stored in long linked by record_id; daily Kamboinsé weather passed via wth.
-	Missing: Exact numeric shrub densities (plants/ha); yield_moisture for sorghum and cowpea; cowpea 2018 harvest_date; single harvest_date for multi-coppiced shrub.
-	Not processed: Crop-Shrub-Operations_2018-2022.xlsx (Fertilization sheet): trial-wide mulch averages (plot-specific biomass is in d).
-	Not processed: Climat_Daily_2018-2022.xlsx: calculated Tmoy; French .txt documentation files.
+	The shrubs were coppiced two or three times a year and used as mulch on their own plot.
+	OM_amount is the shrub dry matter of that year; sorghum straw mulch is only reported as a mean over plots (1-1.8 t/ha).
+	Zai pits are \"basins\". Plot 26 is outside the blocks and has no rep.
+	Plots are the same in all years. The dates are the first day of each operation.
+	Weeding dates are not reported for 2022.
+	In the cowpea file the order of the columns changes in 2020; columns are used by name.
+	Sorghum grain yield is after threshing; grain and straw moisture are not reported. Cowpea was sun-dried.
+	No straw yield in 2022.
+
+	NOT PROCESSED: Crop-Shrub-Operations: mean amounts of sorghum straw and shrub mulch over all plots.
 "
 
 	uri <- "doi:10.18167/DVN1/MB93LU"
@@ -40,258 +51,163 @@ notes <- "
 		data_organization = "CIRAD; IRD",
 		publication = NA,
 		project = "Crop-News",
-		design = "RCBD",
+		design = "randomized complete block; 4 blocks of 6 plots",
 		data_type = "experiment",
 		treatment_vars = "land_prep_method;shrub_density_level",
 		response_vars = "yield;y_residue;pod_yield;dmy_total",
-		carob_LLM = "Gemini 4 Neon",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_completion = 90
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 95
 	)
 
-	excel_date <- function(x) {
-		x <- trimws(as.character(x))
-		x[x %in% c("/", "", "NA", "na")] <- NA_character_
-		as.character(as.Date(as.numeric(x), origin="1899-12-30"))
-	}
-	prep <- function(code) {
-		code <- trimws(as.character(code))
-		out <- rep(NA_character_, length(code))
-		out[code == "Nt"] <- "none"
-		# Zaï pits mapped to terminag's "basins" (tillage_code retains original "Z"/"Nt")
-		out[code == "Z"] <- "basins"
-		out
-	}
-	block_id <- function(x) {
-		x <- trimws(as.character(x))
-		x[tolower(x) %in% c("hors bloc", "hors blocs")] <- NA_character_
-		as.integer(x)
-	}
-	read_sheet <- function(f, sheet) {
-		as.data.frame(readxl::read_excel(f, sheet=sheet, col_names=FALSE, .name_repair="minimal"))
-	}
-
-	join_dates <- function(d1, d2, d3) {
-		mapply(function(a, b, c) {
-			v <- c(a, b, c)
-			v <- v[!is.na(v) & nzchar(v)]
-			if (length(v) == 0) NA_character_ else paste(v, collapse=";")
-		}, d1, d2, d3, USE.NAMES=FALSE)
-	}
-
-	# Operations dates (sowing, 3 weedings, harvest)
 	f1 <- ff[basename(ff) == "Crop-Shrub-Operations_2018-2022.xlsx"]
-	sorg_op <- read_sheet(f1, "Sorghum")
-	cow_op  <- read_sheet(f1, "Cowpea")
-	yr_s <- as.character(sorg_op[3:nrow(sorg_op), 1])
-	sow_s  <- setNames(excel_date(sorg_op[3:nrow(sorg_op), 4]), yr_s)
-	harv_s <- setNames(excel_date(sorg_op[3:nrow(sorg_op), 12]), yr_s)
-	weed_s <- setNames(join_dates(
-		excel_date(sorg_op[3:nrow(sorg_op), 6]),
-		excel_date(sorg_op[3:nrow(sorg_op), 8]),
-		excel_date(sorg_op[3:nrow(sorg_op), 10])), yr_s)
-
-	yr_c <- as.character(cow_op[3:nrow(cow_op), 1])
-	sow_c  <- setNames(excel_date(cow_op[3:nrow(cow_op), 4]), yr_c)
-	harv_c <- setNames(excel_date(cow_op[3:nrow(cow_op), 12]), yr_c)
-	weed_c <- setNames(join_dates(
-		excel_date(cow_op[3:nrow(cow_op), 6]),
-		excel_date(cow_op[3:nrow(cow_op), 8]),
-		excel_date(cow_op[3:nrow(cow_op), 10])), yr_c)
-
-	# 1) Sorghum (grain and straw, Mg/ha -> kg/ha)
 	f2 <- ff[basename(ff) == "Rendement-Sorgho_2018-2022.xlsx"]
-	rs <- read_sheet(f2, "yield_2018-2022")
-	id <- rs[3:nrow(rs), 1:4]
-	names(id) <- c("block", "plot", "tillage", "shrub")
-	gy <- apply(rs[3:nrow(rs), 5:9], 2, as.numeric)
-	yrg <- as.integer(as.numeric(unlist(rs[2, 5:9])))
-	st <- apply(rs[3:nrow(rs), 10:13], 2, as.numeric)
-	yrs <- as.integer(as.numeric(unlist(rs[2, 10:13])))
-	ds <- NULL
-	for (i in seq_along(yrg)) {
-		straw <- rep(NA_real_, nrow(id))
-		j <- match(yrg[i], yrs)
-		if (!is.na(j)) straw <- st[, j]
-		sh_code <- trimws(as.character(id$shrub))
-		one <- data.frame(
-			year = yrg[i],
-			trial_id = paste("Kamboinse", yrg[i], sep="_"),
-			rep = block_id(id$block),
-			plot_id = paste(yrg[i], trimws(as.character(id$plot)), sep="_"),
-			plot_num = trimws(as.character(id$plot)),
-			plot_area = NA_real_,
-			crop = "sorghum",
-			variety = "Sariasso-18",
-			intercrops = ifelse(sh_code == "NS", "cowpea", "cowpea;piliostigma"),
-			intercropped = TRUE,
-			land_prep_method = prep(id$tillage),
-			tillage_code = trimws(as.character(id$tillage)),
-			shrub_density_level = sh_code,
-			treatment = paste(trimws(id$tillage), sh_code, sep="-"),
-			yield = gy[, i] * 1000,
-			yield_part = "grain",
-			yield_moisture = NA_real_,
-			y_residue = straw * 1000,
-			dmy_total = NA_real_,
-			pod_yield = NA_real_,
-			planting_date = unname(sow_s[as.character(yrg[i])]),
-			harvest_date = unname(harv_s[as.character(yrg[i])]),
-			weeding_dates = unname(weed_s[as.character(yrg[i])])
-		)
-		ds <- rbind(ds, one)
-	}
-
-	# 2) Cowpea (sun-dried grain and pod yields, kg/ha; match columns by header because 2020-2022 swap column order)
 	f3 <- ff[basename(ff) == "Rendement-niebe_2018-2022.xlsx"]
-	rc <- read_sheet(f3, "2018-22")
-	idc <- rc[3:nrow(rc), 1:4]
-	names(idc) <- c("block", "plot", "tillage", "shrub")
-	hdr2 <- tolower(trimws(as.character(unlist(rc[2, ]))))
-	dc <- NULL
-	for (k in 0:4) {
-		year <- 2018 + k
-		cols_k <- (5 + k * 4):(8 + k * 4)
-		h_k <- hdr2[cols_k]
-		col_gy  <- cols_k[grepl("rdt.*grain", h_k)][1]
-		col_pod <- cols_k[grepl("rdt.*gouss", h_k)][1]
-		sh_code <- trimws(as.character(idc$shrub))
-		one <- data.frame(
-			year = year,
-			trial_id = paste("Kamboinse", year, sep="_"),
-			rep = block_id(idc$block),
-			plot_id = paste(year, trimws(as.character(idc$plot)), sep="_"),
-			plot_num = trimws(as.character(idc$plot)),
-			# Half of elementary plot (13 rows x 17/16 cols = 141.44 m2 per Rendement-Niebe .txt)
-			plot_area = 141.44,
-			crop = "cowpea",
-			variety = "Beng-Raaga",
-			intercrops = ifelse(sh_code == "NS", "sorghum", "sorghum;piliostigma"),
-			intercropped = TRUE,
-			land_prep_method = prep(idc$tillage),
-			tillage_code = trimws(as.character(idc$tillage)),
-			shrub_density_level = sh_code,
-			treatment = paste(trimws(idc$tillage), sh_code, sep="-"),
-			yield = as.numeric(unlist(rc[3:nrow(rc), col_gy])),
-			yield_part = "seed",
-			yield_moisture = NA_real_,
-			y_residue = NA_real_,
-			dmy_total = NA_real_,
-			pod_yield = as.numeric(unlist(rc[3:nrow(rc), col_pod])),
-			planting_date = unname(sow_c[as.character(year)]),
-			harvest_date = unname(harv_c[as.character(year)]),
-			weeding_dates = unname(weed_c[as.character(year)])
-		)
-		dc <- rbind(dc, one)
-	}
-
-	# 3) Piliostigma shrub annual dry aboveground biomass (Mg/ha -> kg/ha)
 	f4 <- ff[basename(ff) == "Shrub-Aboveground-Biomass_2018-2022.xlsx"]
-	rb <- read_sheet(f4, "Annual_Aboveground_Dry-Biomass")
-	idb <- rb[3:nrow(rb), 1:4]
-	names(idb) <- c("block", "plot", "tillage", "shrub")
-	bm <- apply(rb[3:nrow(rb), 5:9], 2, as.numeric)
-	yrb <- as.integer(as.numeric(unlist(rb[2, 5:9])))
-	db <- NULL
-	for (i in seq_along(yrb)) {
-		sh_code <- trimws(as.character(idb$shrub))
-		one <- data.frame(
-			year = yrb[i],
-			trial_id = paste("Kamboinse", yrb[i], sep="_"),
-			rep = block_id(idb$block),
-			plot_id = paste(yrb[i], trimws(as.character(idb$plot)), sep="_"),
-			plot_num = trimws(as.character(idb$plot)),
-			plot_area = NA_real_,
-			crop = "piliostigma",
-			variety = "Piliostigma sp.",
-			intercrops = "sorghum;cowpea",
-			intercropped = TRUE,
-			land_prep_method = prep(idb$tillage),
-			tillage_code = trimws(as.character(idb$tillage)),
-			shrub_density_level = sh_code,
-			treatment = paste(trimws(idb$tillage), sh_code, sep="-"),
-			yield = bm[, i] * 1000,
-			yield_part = "aboveground biomass",
-			yield_moisture = 0,
-			y_residue = NA_real_,
-			dmy_total = bm[, i] * 1000,
-			pod_yield = NA_real_,
-			planting_date = unname(sow_s[as.character(yrb[i])]),
-			harvest_date = NA_character_,
-			weeding_dates = unname(weed_s[as.character(yrb[i])])
-		)
-		db <- rbind(db, one)
-	}
+	f5 <- ff[basename(ff) == "Climat_Daily_2018-2022.xlsx"]
 
-	d <- rbind(ds, dc, db)
+	# the first rows are headers; operations have a start and an end date
+	r1s <- carobiner::read.excel(f1, sheet="Sorghum", skip=2, na="/", col_types="text",
+		col_names=c("year", "prep", "prep_end", "sow", "sow_end", "weed1", "weed1_end", "weed2", "weed2_end", "weed3", "weed3_end", "harvest", "harvest_end", "mulch", "mulch_end"))
+	r1c <- carobiner::read.excel(f1, sheet="Cowpea", skip=2, na="/", col_types="text",
+		col_names=c("year", "prep", "prep_end", "sow", "sow_end", "weed1", "weed1_end", "weed2", "weed2_end", "weed3", "weed3_end", "harvest", "harvest_end"))
+	plot_names <- c("block", "plot", "tillage", "shrub")
+	r2 <- carobiner::read.excel(f2, skip=2, col_names=c(plot_names, paste0("grain", 2018:2022), paste0("straw", 2018:2021)))
+	r3 <- carobiner::read.excel(f3, col_names=FALSE, col_types="text")
+	r4a <- carobiner::read.excel(f4, sheet="Annual_Aboveground_Dry-Biomass", skip=2, col_names=FALSE)[, 1:9]
+	r4b <- carobiner::read.excel(f4, sheet="Aboveground_DB_at_Coppicing", col_names=FALSE, col_types="text")
+	r5 <- carobiner::read.excel(f5, sheet="donn jour", na=c("na", "NA"))
+
+	## d1: dates of the operations
+	r1s$crop <- "sorghum"
+	r1c$crop <- "cowpea"
+	r1 <- carobiner::bindr(r1s, r1c)
+	r1[, -match(c("year", "crop"), names(r1))] <- lapply(r1[, -match(c("year", "crop"), names(r1))], carobiner::parse_dates)
+	d1 <- data.frame(
+		year = as.integer(r1$year),
+		crop = r1$crop,
+		planting_date = r1$sow,
+		harvest_date = r1$harvest,
+		weeding_dates = paste(r1$weed1, r1$weed2, r1$weed3, sep=";")
+	)
+	d1$weeding_dates[is.na(r1$weed1)] <- NA
+	d1$weeding_times <- ifelse(is.na(r1$weed1), NA, 3L)
+	d1$weeding_done <- ifelse(is.na(r1$weed1), NA, TRUE)
+	d1$weeding_method <- ifelse(is.na(r1$weed1), NA, "manual")
+
+	## d2: sorghum, Mg/ha
+	d2 <- reshape(r2, direction="long", idvar="plot", timevar="year", times=2018:2021,
+		varying=list(paste0("grain", 2018:2021), paste0("straw", 2018:2021)), v.names=c("yield", "y_residue"), drop="grain2022")
+	d2 <- carobiner::bindr(d2, data.frame(r2[, plot_names], year=2022, yield=r2$grain2022))
+	d2$yield <- d2$yield * 1000
+	d2$y_residue <- d2$y_residue * 1000
+	d2$crop <- "sorghum"
+	d2$variety <- "Sariasso-18"
+	d2$yield_part <- "grain"
+
+	## d3: cowpea; 4 columns per year, the year is only in the first one
+	head1 <- unlist(r3[1, ])
+	years <- head1[!is.na(head1)][cumsum(!is.na(head1))[-(1:4)]]
+	gcol <- which(grepl("^rdt grain", unlist(r3[2, ])))
+	pcol <- which(grepl("^rdt gousses", unlist(r3[2, ])))
+	r3 <- r3[-(1:2), ]
+	d3 <- lapply(1:5, \(i) data.frame(
+		block = r3[[1]],
+		plot = as.integer(r3[[2]]),
+		tillage = r3[[3]],
+		shrub = r3[[4]],
+		year = as.integer(years[gcol[i] - 4]),
+		yield = as.numeric(r3[[gcol[i]]]),
+		pod_yield = as.numeric(r3[[pcol[i]]])
+	)) |> do.call(rbind, args=_)
+	d3$crop <- "cowpea"
+	d3$variety <- "Beng Raaga"
+	d3$yield_part <- "seed"
+	d3$yield_isfresh <- TRUE      # sun-dried
+	d3$plot_area <- 141.44        # half of the plot
+	d3$fertilizer_used <- FALSE
+	d3$fertilizer_type <- "none"
+	d3$N_fertilizer <- d3$P_fertilizer <- d3$K_fertilizer <- 0
+
+	## d4: shrubs, sum of the coppicings of each year, Mg/ha
+	names(r4a) <- c(plot_names, 2018:2022)
+	d4 <- reshape(r4a, direction="long", idvar="plot", timevar="year", times=2018:2022,
+		varying=list(as.character(2018:2022)), v.names="dmy_total")
+	d4$dmy_total <- d4$dmy_total * 1000
+	mulch <- data.frame(plot=d4$plot, year=d4$year, OM_amount=d4$dmy_total)
+	d4$crop <- "piliostigma"
+	d4$yield_part <- "none"       # not harvested, used as mulch
+
+	d <- carobiner::bindr(d2, d3, d4)
+	d <- merge(d, d1, by=c("year", "crop"), all.x=TRUE)
+	d <- merge(d, mulch, by=c("plot", "year"), all.x=TRUE)
+	d <- d[order(d$year, d$plot, d$crop), ]
+
 	d$record_id <- seq_len(nrow(d))
+	d$trial_id <- paste0("Kamboinse_", d$year)
+	d$plot_id <- as.character(d$plot)
+	d$rep <- as.integer(ifelse(grepl("^[1-4]$", d$block), d$block, NA))
+	d$treatment <- paste(d$tillage, d$shrub, sep="-")
+	d$land_prep_method <- c(Z="basins", Nt="none")[d$tillage]
+	d$shrub_density_level <- c(NS="none", LSD="low", MSD="medium", HSD="high")[d$shrub]
+
+	d$intercropped <- TRUE
+	shrub <- ifelse(d$shrub == "NS", "", ";piliostigma")
+	d$intercrops <- c(sorghum="cowpea", cowpea="sorghum", piliostigma="sorghum;cowpea")[d$crop]
+	d$intercrops <- ifelse(d$crop == "piliostigma", d$intercrops, paste0(d$intercrops, shrub))
+
+	d$OM_used <- TRUE             # all plots kept their sorghum straw
+	d$OM_type <- ifelse(d$shrub == "NS", "straw", "straw;foliage")
+
 	d$country <- "Burkina Faso"
+	d$adm1 <- "Centre"
+	d$adm2 <- "Kadiogo"
 	d$location <- "Kamboinse"
-	# CREAF/INERA Kamboinsé station (12°26'48"N, 1°33'45"W)
+	# CREAF/INERA research station
 	d$latitude <- 12.4467
 	d$longitude <- -1.5625
 	d$geo_from_source <- FALSE
+	d$geo_source <- "LLM memory"
 	d$geo_uncertainty <- 2000
-	d$fertilizer_used <- FALSE
-	d$fertilizer_type <- "none"
-	d$N_fertilizer <- 0
-	d$P_fertilizer <- 0
-	d$K_fertilizer <- 0
-	d$OM_used <- TRUE
-	d$OM_type <- "crop residue"
-	d$weeding_done <- TRUE
-	d$weeding_times <- 3L
 	d$irrigated <- FALSE
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 
-	# Long table: per-coppicing shrub dry biomass linked to piliostigma records via record_id
-	rcop <- read_sheet(f4, "Aboveground_DB_at_Coppicing")
-	cop_plots <- trimws(as.character(rcop[4:nrow(rcop), 2]))
-	cop_lbl <- trimws(as.character(unlist(rcop[2, 5:ncol(rcop)])))
-	cop_dt  <- excel_date(unlist(rcop[3, 5:ncol(rcop)]))
-	cop_val <- apply(rcop[4:nrow(rcop), 5:ncol(rcop)], 2, as.numeric)
-	dlong <- NULL
-	sh_key <- d[d$crop == "piliostigma", c("record_id", "trial_id", "plot_id", "year", "plot_num")]
-	for (j in seq_along(cop_lbl)) {
-		yr_j <- as.integer(substr(cop_dt[j], 1, 4))
-		cnum <- as.integer(sub("^rec_([0-9]+).*", "\\1", cop_lbl[j]))
-		tmp <- data.frame(
-			year = yr_j,
-			plot_num = cop_plots,
-			date = cop_dt[j],
-			coppice_number = cnum,
-			coppice_dmy = cop_val[, j] * 1000
-		)
-		tmp <- merge(tmp, sh_key, by=c("year", "plot_num"), all.x=TRUE)
-		tmp <- tmp[!is.na(tmp$record_id) & !is.na(tmp$coppice_dmy),
-			c("record_id", "trial_id", "plot_id", "date", "coppice_number", "coppice_dmy")]
-		dlong <- rbind(dlong, tmp)
-	}
+	## long: shrub biomass at each coppicing
+	labels <- unlist(r4b[2, ])
+	dates <- unlist(r4b[3, ])
+	cols <- grep("^rec_", labels)
+	r4b <- r4b[-(1:3), ]
+	r4b <- r4b[!is.na(r4b[[2]]), ]
+	long <- lapply(cols, \(i) data.frame(
+		plot_id = r4b[[2]],
+		date = carobiner::parse_dates(dates[i]),
+		coppice_number = as.integer(substr(labels[i], 5, 5)),
+		dmy_coppice = as.numeric(r4b[[i]]) * 1000
+	)) |> do.call(rbind, args=_)
+	long$trial_id <- paste0("Kamboinse_", substr(long$date, 1, 4))
+	long <- merge(d[d$crop == "piliostigma", c("record_id", "trial_id", "plot_id")], long, by=c("trial_id", "plot_id"))
 
-	d$year <- NULL
-	d$plot_num <- NULL
+	d[, c("plot", "year", "block", "tillage", "shrub", "id")] <- NULL
 
-	# Daily weather at Kamboinsé station
-	f5 <- ff[basename(ff) == "Climat_Daily_2018-2022.xlsx"]
-	rw <- carobiner::read.excel(f5, sheet="donn jour", na=c("na", "NA"))
+	## weather
 	wth <- data.frame(
 		station_id = "Kamboinse",
 		station_name = "Kamboinse",
 		country = "Burkina Faso",
+		location = "Kamboinse",
 		latitude = 12.4467,
 		longitude = -1.5625,
 		geo_from_source = FALSE,
-		geo_uncertainty = 2000,
-		date = as.character(as.Date(rw[[1]], tz="UTC")),
-		tmin = as.numeric(rw$TMin),
-		tmax = as.numeric(rw$Tmax),
-		rhmn = as.numeric(rw[["Hum Min"]]),
-		rhmx = as.numeric(rw[["Hum max"]]),
-		prec = as.numeric(rw[["pluie (mm)"]])
+		date = as.character(as.Date(r5[[1]])),
+		tmin = r5$TMin,
+		tmax = r5$Tmax,
+		rhmn = r5$`Hum Min`,
+		rhmx = r5$`Hum max`,
+		prec = r5$`pluie (mm)`
 	)
 	wth <- wth[!is.na(wth$date), ]
 
-	carobiner::write_files(path, meta, d, long=dlong, wth=wth, notes=notes)
+	carobiner::write_files(path, meta, d, long=long, wth=wth, issues=issues, notes=notes)
 }

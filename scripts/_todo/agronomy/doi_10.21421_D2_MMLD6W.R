@@ -2,11 +2,10 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# seed_number_plant: seeds per plant at harvest.
-# leaf_area: leaf area at 60 DAS (cm2/plant).
-# pod_number_plant: pods per plant at 60 DAS.
-# dehydrogenase: soil dehydrogenase activity at harvest (ug TPF/g soil/24 h).
-
+# seed_number_plant: seeds per plant at harvest
+# pod_number_plant: pods per plant
+# leaf_area: leaf area per plant (cm2/plant)
+# dehydrogenase: soil dehydrogenase activity (ug TPF/g soil/24 h)
 
 carob_script <- function(path) {
 
@@ -16,20 +15,24 @@ Effect of Plant growth-promoting Streptomyces sp. on growth promotion and grain 
 This dataset contains, field trials were conducted for two cropping seasons in 2012–13 and 2013–14 at ICRISAT, Patancheru. The experiment was laid out with three replicates and sub-plot sizes of 4 x 3 m rows in ridges in a randomized complete block design (RCBD) under irrigated condition. The Streptomyces strains (CAI-13, CAI-85, CAI-93, CAI-140, CAI-155 and KAI-180) were grown individually on starch casein at 28°C for 4 to 5 days. Seeds of Chickpea variety ICCV 2 (duration 90 days) were treated individually with a Streptomyces strain (108 CFU per ml) for 45 min and hand sown on Oct 2012 in the first year and Nov 2013 in the second year Streptomyces strain was applied once in 15 days, from the sowing day, on the soil close to the plant until the flowering stage. The Chickpea crop was harvested manually. Samplings were done at 30 DAS, 60 DAS and at crop maturity. On the sampling day, plant underground and aerial parts were harvested separately with care to eliminate border effects in each plot. During both the seasons of 2012–13, 2013–14, Chickpea growth performance was measured in terms of nodule number, nodule weight, root weight and shoot weight at 30 DAS; plant height, pod number, pod weight, leaf area, leaf weight and stem weight at 60 DAS; and stover yield, grain yield, total dry matter (TDM), 1000 seed weight, pod weight, seed number and seed weight at crop maturity. Also, at crop maturity, rhizosphere soil samples were collected from top 0 to 15 cm soil and analysed for total nitrogen, available phosphorous, organic carbon, microbial biomass carbon and dehydrogenase activity.
 "
 
+issues <- "
+	Soil samples have no plot numbers; the 2012-13 samples are assumed to be from replications 2 and 3 (see notes).
+"
+
 notes <- "
-	Two irrigated rabi seasons (2012-13, 2013-14) of chickpea ICCV 2 with six Streptomyces strains at ICRISAT Patancheru, RCBD, 3 reps.
-	Sowing months (Oct 2012, Nov 2013) from dataset description; 30 DAS docx typo \"2031-14\" is 2013-14.
-	Grain, stover, and total DM converted from t/ha to kg/ha on a dry basis (Dry matter = Grain + Stover; yield_moisture = 0).
-	Harvest rhizosphere soil (0-15 cm, reps 1-2 only; rep 3 NA) merged onto d; 30 and 60 DAS observations in long.
-	ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m) assigned.
-	Missing: Fertilizer product/rate, harvest date, plant density, and available-P method are not reported.
-	Not processed: 30 DAS and 60 DAS columns that are structurally empty at that sampling date.
-	Not processed: Per-plant weights (pod, seed, nodule, root, shoot, stem, leaf): plant density is unreported, so cannot convert to kg/ha.
+	Field trials of 6 Streptomyces strains and an untreated control on chickpea at ICRISAT Patancheru, 2012-13 and 2013-14.
+	Sowing and harvest month, row spacing, fertilizer, irrigation and soil texture are from the paper.
+	The control plots also occur in the datasets listed in related_to.
+	Soil replications 1 and 2 of 2012-13 are field replications 2 and 3: the controls equal those in VR7CIY, which has plot numbers.
+	The fields are not reported; they are the fields of the same control plots in VR7CIY (2012-13) and GJF2XR (2013-14).
+	Dry matter = stover + grain, therefore yield_moisture = 0.
+	MISSING: K_fertilizer, plot_area (4 m x 3 ridges), plant_density (the paper has a target of 26 plants/m2).
+	NOT PROCESSED: weights per plant, because the harvested plant density is not known.
 "
 
 	uri <- "doi:10.21421/D2/MMLD6W"
 	group <- "agronomy"
-	ff  <- carobiner::get_data(uri, path, group)
+	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=3,
 		data_organization = "ICRISAT",
@@ -37,11 +40,12 @@ notes <- "
 		project = NA,
 		design = "RCBD",
 		data_type = "experiment",
-		treatment_vars = "inoculant;inoculated",
-		response_vars = "yield;dmy_residue;dmy_total;plant_height;nodule_plant",
+		treatment_vars = "seed_treatment",
+		response_vars = "yield;dmy_residue;dmy_total;seed_weight;plant_height;nodule_plant",
+		related_to = "overlaps:doi_10.21421_D2_VR7CIY;overlaps:doi_10.21421_D2_LFIFZF;overlaps:doi_10.21421_D2_GJF2XR;overlaps:doi_10.21421_D2_ZNKSUT;overlaps:doi_10.21421_D2_8RNMPO;overlaps:doi_10.21421_D2_LQWL2I;overlaps:doi_10.21421_D2_AZWTBP",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Gemini 4 Neon;Claude Opus 5.6",
 		carob_completion = 90
 	)
 
@@ -49,80 +53,85 @@ notes <- "
 	f2 <- ff[basename(ff) == "Effect of the six Streptomyces sp microbial total N, P OC.xlsx"]
 	f3 <- ff[basename(ff) == "Effect of the six Streptomyces sp. on agronomic.xlsx"]
 
-	r1 <- carobiner::read.excel(f1, na="NA")
-	r2 <- carobiner::read.excel(f2, na="NA")
-	r3 <- carobiner::read.excel(f3, na="NA")
+	r1 <- carobiner::read.excel(f1, fix_names=TRUE, na="NA")
+	r2 <- carobiner::read.excel(f2, fix_names=TRUE, na="NA")
+	r3 <- carobiner::read.excel(f3, fix_names=TRUE, na="NA")
 
-	trt <- trimws(as.character(r3$Treatment))
-	yr <- trimws(as.character(r3$Year))
+	trt <- trimws(r3$Treatment)
+	first <- r3$Year == "2012/13"
 	d <- data.frame(
 		record_id = seq_len(nrow(r3)),
-		treatment = trt,
-		rep = as.integer(r3[["Replication number"]]),
-		year = yr,
-		variety = "ICCV 2",
-		yield = as.numeric(r3[["Grain yield"]]) * 1000,
-		dmy_residue = as.numeric(r3[["Stover yield"]]) * 1000,
-		dmy_total = as.numeric(r3[["Dry matter"]]) * 1000,
-		seed_weight = as.numeric(r3[["Thousand seed weight"]]),
-		seed_number_plant = as.numeric(r3[["Seed number"]]),
-		inoculated = trt != "Control",
-		inoculant = ifelse(trt == "Control", "none", trt),
-		planting_date = ifelse(yr == "2012/13", "2012-10", "2013-11"),
-		trial_id = ifelse(yr == "2012/13", "Patancheru_2012", "Patancheru_2013"),
-		crop = "chickpea",
-		yield_part = "seed",
 		country = "India",
 		adm1 = "Telangana",
-		adm2 = "Sangareddy",
+		adm2 = "Medak",
 		location = "Patancheru",
-		latitude = 17.511,
-		longitude = 78.275,
+		site = ifelse(first, "ICRISAT field BP-11", "ICRISAT field BP-13B"),
+		longitude = ifelse(first, 78.2678, 78.2685),
+		latitude = ifelse(first, 17.5099, 17.5069),
 		geo_from_source = FALSE,
-		geo_uncertainty = 2000,
+		geo_uncertainty = 250,
+		geo_source = ifelse(first, "doi:10.21421/D2/VR7CIY", "doi:10.21421/D2/GJF2XR"),
+		trial_id = ifelse(first, "Patancheru_2012", "Patancheru_2013"),
+		plot_id = paste(r3$Year, trt, r3$Replication.number, sep="-"),
+		rep = as.integer(r3$Replication.number),
+		crop = "chickpea",
+		variety = "ICCV 2",
+		variety_type = "kabuli",
+		treatment = trt,
+		seed_treatment = ifelse(trt == "Control", "none", trt),
+		inoculant = ifelse(trt == "Control", "none", trt),
+		inoculated = trt != "Control",
 		season = "rabi",
+		planting_date = ifelse(first, "2012-10", "2013-11"),
+		harvest_date = ifelse(first, "2013-01", "2014-02"),
+		row_spacing = 30,
+		N_fertilizer = 18,
+		P_fertilizer = 20,
+		fertilizer_type = "DAP",
 		irrigated = TRUE,
-		on_farm = FALSE,
-		is_survey = FALSE,
+		irrigation_number = 2L,
+		weeding_method = "manual",
+		soil_type = "Vertisol",
+		soil_texture = "clay",
+		soil_sand = 25,
+		soil_silt = 21,
+		soil_clay = 53,
+		yield = r3$Grain.yield * 1000,
+		dmy_residue = r3$Stover.yield * 1000,
+		dmy_total = r3$Dry.matter * 1000,
+		yield_part = "seed",
 		yield_moisture = 0,
-		yield_isfresh = FALSE,
+		seed_weight = r3$Thousand.seed.weight,
+		seed_number_plant = r3$Seed.number,
+		on_farm = FALSE,
+		is_survey = FALSE
+	)
+
+	d1 <- data.frame(
+		record_id = d$record_id[match(paste(r1$Year, trimws(r1$Treatment), r1$Replication.number, sep="-"), d$plot_id)],
+		DAP = as.integer(r1$DAS),
+		plant_height = r1$Plant.height,
+		nodule_plant = r1$Nodule.number,
+		pod_number_plant = r1$Pod.number,
+		leaf_area = r1$Leaf.area
+	)
+
+	soilrep <- r2$Replication.number + ifelse(r2$Year == "2012/13", 1, 0)
+	dsoil <- data.frame(
+		record_id = d$record_id[match(paste(r2$Year, trimws(r2$Treatments), soilrep, sep="-"), d$plot_id)],
+		growth_stage = "harvest",
 		depth_top = 0,
-		depth_bottom = 15
+		depth_bottom = 15,
+		soil_SOC = r2$Organic.carbon,
+		soil_N_total = r2$Nitrogen,
+		soil_P = r2$Phosphorus,
+		soil_MBC = r2$Microbial.biomass.C,
+		dehydrogenase = r2$Dehydrogenase
 	)
 
-	s <- data.frame(
-		treatment = trimws(as.character(r2$Treatments)),
-		rep = as.integer(r2[["Replication number"]]),
-		year = trimws(as.character(r2$Year)),
-		soil_MBC = as.numeric(r2[["Microbial biomass C"]]),
-		dehydrogenase = as.numeric(r2$Dehydrogenase),
-		soil_N_total = as.numeric(r2$Nitrogen),
-		soil_P = as.numeric(r2$Phosphorus),
-		soil_SOC = as.numeric(r2[["Organic carbon"]])
-	)
-	d <- merge(d, s, by=c("treatment", "rep", "year"), all.x=TRUE, sort=FALSE)
-	d <- d[order(d$record_id), ]
+	dlong <- carobiner::bindr(d1, dsoil)
+	stopifnot(!anyNA(dlong$record_id))
+	soilmeta <- data.frame(variable="soil_P", method="Olsen")
 
-	dkey <- paste(d$treatment, d$rep, d$year, sep="|")
-	rid <- function(x) d$record_id[match(paste(trimws(as.character(x$Treatment)), as.integer(x[["Replication number"]]), trimws(as.character(x$Year)), sep="|"), dkey)]
-
-	g30 <- r1[r1$DAS == 30, ]
-	l30 <- data.frame(
-		record_id = rid(g30),
-		DAP = 30L,
-		nodule_plant = as.numeric(g30[["Nodule number"]])
-	)
-	g60 <- r1[r1$DAS == 60, ]
-	l60 <- data.frame(
-		record_id = rid(g60),
-		DAP = 60L,
-		plant_height = as.numeric(g60[["Plant height"]]),
-		leaf_area = as.numeric(g60[["Leaf area"]]),
-		pod_number_plant = as.numeric(g60[["Pod number"]])
-	)
-	dlong <- carobiner::bindr(l30, l60)
-	d$year <- NULL
-	rownames(d) <- NULL
-
-	carobiner::write_files(path, meta, d, long=dlong, notes=notes)
+	carobiner::write_files(path, meta, d, long=dlong, var_meta=soilmeta, issues=issues, notes=notes)
 }

@@ -2,26 +2,22 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# fertilization_level: categorical fertilization treatment code (HF = normal fertilization, LF = 50% reduced fertilization)
-# irrigation_level: fractional irrigation treatment level (0.25, 0.5, 0.75, 1; dimensionless)
-# boll_density: number of bolls per hectare (bolls/ha; converted from bolls/m2)
-# boll_weight: mean boll weight (g/boll)
-# boll_harvest_index: seedcotton weight divided by total boll weight (%)
-# fiber_percentage: fiber (lint) content of seedcotton, ginning outturn (%)
-# fiber_moisture: HVI fiber moisture (%)
-# fiber_micronaire: HVI fiber micronaire
-# fiber_maturity: HVI fiber maturity ratio (0-1)
-# fiber_length: HVI upper-half mean fiber length (mm)
-# fiber_uniformity: HVI fiber length uniformity (%)
-# fiber_short: HVI short fiber (%)
-# fiber_strength: HVI fiber strength (g/tex)
-# fiber_elongation: HVI fiber elongation (%)
-# fiber_reflectance: HVI fiber reflectance Rd (%)
-# fiber_yellowness: HVI fiber yellowness +b (Hunter yellowness index)
-# node_number: main-stem node count (nodes/plant; in long table)
+# boll_density: number of cotton bolls (bolls/ha)
+# boll_weight: mean weight of the seed cotton of one boll (g)
+# boll_harvest_index: seed cotton as percentage of the total weight of the boll (%)
+# ginning_outturn: lint as percentage of the seed cotton (%)
+# fiber_moisture: fiber moisture (%)
+# fiber_micronaire: micronaire
+# fiber_maturity: fiber maturity ratio (0-1)
+# fiber_length: upper half mean length of the fiber (mm)
+# fiber_uniformity: uniformity of the fiber length (%)
+# fiber_short: percentage of short fibers (%)
+# fiber_strength: fiber strength (g/tex)
+# fiber_elongation: elongation of the fiber at breaking (%)
+# fiber_reflectance: reflectance of the fiber (%)
+# fiber_yellowness: yellowness (+b) of the fiber
+# node_number: number of nodes on the main stem; in the long table
 
-## NEW VALUES
-# yield_part: seedcotton (un-ginned seed cotton)
 
 carob_script <- function(path) {
 
@@ -33,16 +29,18 @@ The dataset includes cotton phenology, morphology, physiology, leaf area index, 
 "
 
 issues <- "
-	2019 plot 25 (Assos, HF, 0.5) has biomass_leaf_70 = 0 despite LAI = 2.95 and height = 70.6 cm; kept as reported.
+	The sulfur in the fertilizers is not included: the potassium sulfate was 0-0-30, with an unknown S content.
+	The moisture content of the seed cotton is not reported.
+	The irrigation amount of 100% (400 mm) is for all three years; amounts by year are not reported.
 "
 
 notes <- "
-	Associated publication (found by search): Tsaliki et al. (2024), Sustainability 16(1):347 (doi:10.3390/su16010347, TomorrowS project).
-	Paper supplies coordinates, split-split-plot design, plot size, 0-30 cm soil (Table 1), fertilizers (Table 2), irrigation (400 mm at 100%), pesticides, wheat previous crop, and harvest dates.
-	Biomass (g per 5 plants) converted to kg/ha using 12.5 plants/m2; Metadata sheet swapped reproductive_70/120 labels (column names used).
-	Replicate derived from plot numbering (six 16-plot blocks/year); moisture is HVI fiber moisture and length_uniformity is %.
-	Seedcotton yield reaches 8730 kg/ha (legitimate, 7.0 g/boll x 124.7 bolls/m2); 2020 plot 66 lacks anthesis date/DAP.
-	Missing: yield_moisture; S_fertilizer (Table 2 lists 0-0-30 potassium sulphate without S/Mg content).
+	Not in the data, but in the publication: fertilizers, irrigation, weed control, soil (0-30 cm), harvest dates and coordinates.
+	HF is the normal fertilizer rate and LF is half of it; the treatment also has the fraction of full irrigation.
+	The replicates are not in the data; they were derived from the plot numbers (three blocks of 16 plots for each fertilizer level).
+	Biomass is converted from g per 5 plants with a density of 12.5 plants/m2; it varies a lot between plots.
+	The metadata have the reproductive biomass at 70 and 120 days swapped; the column names were used.
+	Leaf biomass at 70 days is zero for plot 25 in 2019 (Assos, LAI is 2.95), and was removed.
 "
 
 	uri <- "doi:10.18167/DVN1/XQU8ZF"
@@ -57,10 +55,10 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "variety;N_fertilizer;P_fertilizer;K_fertilizer;irrigation_amount",
 		response_vars = "yield;anthesis_days;LAI;SPAD;plant_height;dmy_leaves;dmy_stems;dmy_storage",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5.6",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_completion = 100
+		carob_completion = 95
 	)
 
 	f <- ff[basename(ff) == "Cotton dataset Greece 2018 to 2020"]
@@ -71,17 +69,17 @@ notes <- "
 	# Top-dressing (at squaring stage): granular AN (33.5-0-0).
 	# HF (normal): 2018 & 2020 = 200 MAP, 300 DAS, 350 SOP, 120 AN; 2019 = 200 MAP, 200 DAS, 0 SOP, 250 AN.
 	# LF (low): 50% of HF in all years.
-	ffac <- ifelse(r$ferti == "HF", 1, 0.5)
-	map_rate <- 200 * ffac
-	das_rate <- ifelse(r$year == 2019, 200, 300) * ffac
-	sop_rate <- ifelse(r$year == 2019, 0, 350) * ffac
-	an_rate <- ifelse(r$year == 2019, 250, 120) * ffac
+	fr <- ifelse(r$ferti == "HF", 1, 0.5)
+	map_rate <- 200 * fr
+	das_rate <- ifelse(r$year == 2019, 200, 300) * fr
+	sop_rate <- ifelse(r$year == 2019, 0, 350) * fr
+	an_rate <- ifelse(r$year == 2019, 250, 120) * fr
 
 	yr_idx <- match(r$year, c(2018, 2019, 2020))
 
 	d <- data.frame(
-		trial_id = as.character(as.integer(r$year)),
-		record_id = as.integer(seq_len(nrow(r))),
+		trial_id = paste0("Thermi_", r$year),
+		record_id = 1:nrow(r),
 		plot_id = as.character(as.integer(r$plot)),
 		# Six 16-plot blocks per year: plots 1-48 HF (reps 1-3), plots 49-96 LF (reps 1-3)
 		rep = as.integer(((r$plot - 1) %% 48) %/% 16 + 1),
@@ -94,40 +92,39 @@ notes <- "
 		# Coordinates from Tsaliki et al. (2024): 40°32'08.75" N, 23°00'21.47" E
 		latitude = 40.53576,
 		longitude = 23.00596,
-		geo_from_source = TRUE,
+		geo_from_source = FALSE,
+		geo_source = "doi:10.3390/su16010347",
 		crop = "cotton",
 		previous_crop = "wheat",
 		variety = r$cultivar,
 		treatment = paste(r$cultivar, r$ferti, r$irrig),
-		fertilization_level = r$ferti,
-		irrigation_level = as.numeric(r$irrig),
-		planting_date = as.character(as.Date(r$planting_date, tz="UTC")),
+		planting_date = as.character(as.Date(r$planting_date)),
 		# Harvest dates from Tsaliki et al. (2024): 3 Oct 2018, 30 Sep 2019, 27 Sep 2020
 		harvest_date = c("2018-10-03", "2019-09-30", "2020-09-27")[yr_idx],
-		flowering_date = as.character(as.Date(r$anthesis_date, tz="UTC")),
-		anthesis_days = as.numeric(r$anthesis_DAP),
+		flowering_date = as.character(as.Date(r$anthesis_date)),
+		anthesis_days = r$anthesis_DAP,
 		# Plot geometry from Tsaliki et al. (2024): 6 rows x 0.80 m spacing x 10 m length
 		row_spacing = 80,
 		plot_length = 10,
 		plot_width = 4.8,
 		plot_area = 48,
-		plant_density = as.numeric(r$plant_density_m2) * 10000,
+		plant_density = r$plant_density_m2 * 10000,
 		fertilizer_used = TRUE,
 		fertilizer_type = ifelse(r$year == 2019, "MAP;DAS;AN", "MAP;DAS;SOP;AN"),
 		N_splits = 2L,
-		N_fertilizer = round(map_rate * 0.12 + das_rate * 0.21 + an_rate * 0.335, 2),
-		P_fertilizer = round(map_rate * 0.52 / 2.29, 2),
-		K_fertilizer = round(sop_rate * 0.30 / 1.2051, 2),
+		N_fertilizer = map_rate * 0.12 + das_rate * 0.21 + an_rate * 0.335,
+		P_fertilizer = map_rate * 0.52 / 2.29,
+		K_fertilizer = sop_rate * 0.30 / 1.2051,
 		irrigated = TRUE,
 		# 12 mm establishment sprinkler irrigation + 5 drip irrigations during flowering; 4000 m3/ha (400 mm) at 100%
-		irrigation_method = "drip",
+		irrigation_method = "sprinkler;drip",
 		irrigation_number = 6L,
-		irrigation_amount = as.numeric(r$irrig) * 400,
+		irrigation_amount = r$irrig * 400,
 		# Herbicides from Tsaliki et al. (2024): pendimethalin at planting, fluazifop-P-butyl at 30 DAP; no insecticides
 		herbicide_used = TRUE,
 		herbicide_product = "pendimethalin;fluazifop-p-butyl",
 		herbicide_times = 2L,
-		herbicide_timing = "0, 30",
+		herbicide_timing = "0;30",
 		insecticide_used = FALSE,
 		# Soil properties (0-30 cm) from Tsaliki et al. (2024) Table 1
 		depth_top = 0,
@@ -143,54 +140,47 @@ notes <- "
 		soil_NO3 = c(4.2, 13.5, 12.2)[yr_idx],
 		soil_P = c(2.8, 13.4, 3.1)[yr_idx],
 		soil_K = c(71, 607, 134)[yr_idx],
-		yield = as.numeric(r$seedcotton_yield_kgha),
-		yield_part = "seedcotton",
-		boll_density = as.numeric(r$boll_nb_m2) * 10000,
-		boll_weight = as.numeric(r$boll_weight_g),
-		boll_harvest_index = as.numeric(r$boll_harvest_index),
-		fiber_percentage = as.numeric(r$fiber_percentage),
-		fiber_moisture = as.numeric(r$moisture),
-		fiber_micronaire = as.numeric(r$micronaire),
-		fiber_maturity = as.numeric(r$maturity),
-		fiber_length = as.numeric(r$length),
-		fiber_uniformity = as.numeric(r$length_uniformity),
-		fiber_short = as.numeric(r$short_fiber),
-		fiber_strength = as.numeric(r$strength),
-		fiber_elongation = as.numeric(r$elongation),
-		fiber_reflectance = as.numeric(r$reflectance),
-		fiber_yellowness = as.numeric(r$b),
+		yield = r$seedcotton_yield_kgha,
+		yield_part = "bolls",
+		yield_isfresh = TRUE,
+		boll_density = r$boll_nb_m2 * 10000,
+		boll_weight = r$boll_weight_g,
+		boll_harvest_index = r$boll_harvest_index,
+		ginning_outturn = r$fiber_percentage,
+		fiber_moisture = r$moisture,
+		fiber_micronaire = r$micronaire,
+		fiber_maturity = r$maturity,
+		fiber_length = r$length,
+		fiber_uniformity = r$length_uniformity,
+		fiber_short = r$short_fiber,
+		fiber_strength = r$strength,
+		fiber_elongation = r$elongation,
+		fiber_reflectance = r$reflectance,
+		fiber_yellowness = r$b,
 		on_farm = FALSE,
 		is_survey = FALSE
 	)
 
 	# g per 5 plants to kg/ha using recorded plant density (12.5 plants/m2 -> * 25)
-	per5_to_kgha <- as.numeric(r$plant_density_m2) / 5 * 10
+	per5_to_kgha <- r$plant_density_m2 / 5 * 10
 
-	piece <- function(dap, lai, spad, height, nodes, leaf, stem, repro) {
-		data.frame(
-			record_id = d$record_id,
-			DAP = as.integer(dap),
-			LAI = as.numeric(lai),
-			SPAD = as.numeric(spad),
-			plant_height = as.numeric(height),
-			node_number = as.numeric(nodes),
-			dmy_leaves = as.numeric(leaf) * per5_to_kgha,
-			dmy_stems = as.numeric(stem) * per5_to_kgha,
-			# Reproductive dry biomass (squares, flowers, bolls)
-			dmy_storage = as.numeric(repro) * per5_to_kgha
-		)
-	}
+	r$biomass_leaf_70[r$biomass_leaf_70 == 0] <- NA
 
-	long <- rbind(
-		piece(70, r$lai_70, r$spad_70, r$height_70, r$node_nb_70, r$biomass_leaf_70, r$biomass_stem_70, r$biomass_reproductive_70),
-		piece(80, r$lai_80, NA, NA, NA, NA, NA, NA),
-		piece(100, r$lai_100, NA, NA, NA, NA, NA, NA),
-		piece(110, NA, r$spad_110, NA, NA, NA, NA, NA),
-		piece(120, r$lai_120, NA, r$height_120, r$node_nb_120, r$biomass_leaf_120, r$biomass_stem_120, r$biomass_reproductive_120)
+	n <- nrow(r)
+	long <- data.frame(
+		record_id = rep(d$record_id, 5),
+		DAP = rep(c(70L, 80L, 100L, 110L, 120L), each=n),
+		LAI = c(r$lai_70, r$lai_80, r$lai_100, rep(NA, n), r$lai_120),
+		SPAD = c(r$spad_70, rep(NA, 2*n), r$spad_110, rep(NA, n)),
+		plant_height = c(r$height_70, rep(NA, 3*n), r$height_120),
+		node_number = c(r$node_nb_70, rep(NA, 3*n), r$node_nb_120),
+		dmy_leaves = c(r$biomass_leaf_70 * per5_to_kgha, rep(NA, 3*n), r$biomass_leaf_120 * per5_to_kgha),
+		dmy_stems = c(r$biomass_stem_70 * per5_to_kgha, rep(NA, 3*n), r$biomass_stem_120 * per5_to_kgha),
+		# squares, flowers and bolls
+		dmy_storage = c(r$biomass_reproductive_70 * per5_to_kgha, rep(NA, 3*n), r$biomass_reproductive_120 * per5_to_kgha)
 	)
-	meas_cols <- c("LAI", "SPAD", "plant_height", "node_number", "dmy_leaves", "dmy_stems", "dmy_storage")
-	long <- long[rowSums(!is.na(long[, meas_cols])) > 0, ]
-	rownames(long) <- NULL
+	# LAI was not measured in one of the years
+	long <- long[!((long$DAP %in% c(80, 100)) & is.na(long$LAI)), ]
 
 	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

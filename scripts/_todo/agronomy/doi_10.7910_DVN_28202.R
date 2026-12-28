@@ -2,8 +2,10 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# water_management: flooded or aerobic water management system as described by authors
-
+# water_management: "flooded" or "aerobic" (not flooded, unsaturated soil)
+# spikelet_density: number of spikelets per m2
+# filled_grains_panicle: filled grains per panicle
+# dmy_panicle: dry matter yield of panicles, including the grain (kg/ha)
 
 carob_script <- function(path) {
 
@@ -14,189 +16,233 @@ As the human population continues to grow and competition for natural resources 
 "
 
 issues <- "
-	C11 2011 protocol lists variety \"I 45\" while data list \"SacG7\" (kept as in data); treatments have 1 plot each (sub-reps A/B within plot).
-	UE 2012 KFiGr14 (~26000) divided by 1000 assuming mg; FilledPC_nb is 0.5 in 4 of 6 plots (suspected placeholder, set NA).
+	Yields of C11 2011, UJ, UD3 and UE are from 5 to 15 plants per plot, not from a harvest area, and are not precise.
+	In C11 2012 the yield from 5 plants was 0.6 to 1.4 times the yield of the harvest area of the same plot.
+	The protocols of C11 have variety I 45; the data have SacG7 (used).
+	C11 2011 has one plot per treatment (no replication).
+	UE 2012: 4 of 6 plots have exactly 0.5 as the fraction of filled grains (an assumed value); grain_fill is not used.
+	Leaf N of plot 5 of UE in the first week (0.76%, others 6.1%) is probably wrong and set to NA.
+	The transplanting date of C11 2011 and the rates of fertilizer are not in the dataset or the protocols.
 "
 
 notes <- "
-	Four flooded vs aerobic rice trials at IRRI (2011-2012 DS; protocols in companion dataset doi:10.7910/DVN/QDITFO).
-	Wide table stores plot-mean harvest data (C11 2012 yield from 5.76 m2 Harvest_area); weekly LAI, shoot DM, and tiller density in long.
-	UE 2012 sowing date (2012-01-27) derived from 2012-02-08 at 12 DAS; UD3 flash flooding -> \"flood\"; UJ/UE direct-seeded per abstract.
-	Daily weather from four Meteo_*.csv files included in wth (GR MJ/m2 x 1000 -> srad kJ/m2); georeferenced to IRRI (geo_from_source = FALSE).
-	Missing: C11 2011 sowing/transplanting dates, fertilizer rates, UJ 2011 14% seed weight, HI, and grain_fill not documented.
-	Not processed: Organ-level development, leaf/sheath/internode/tiller, N analysis, tensiometer files, and treatment-means summaries.
+	Rice grown flooded (C11, three varieties) or aerobic (UJ, UD3 and UE); IRRI, Los Banos, dry seasons of 2011 and 2012.
+	Yield is at 14% moisture; for C11 2012 it is from an area of 5.76 m2 per plot.
+	In the other trials it is the mean of the samples at maturity, weighted with the number of plants.
+	Sowing date is the date minus the days after sowing of the weekly samples; C11 2012 was transplanted 13 days after sowing.
+	Drought in C11 2011: no flooding for 2 weeks, starting 10 to 12 days after transplanting (protocol).
+	Irrigation: UD3 has flash flooding, UJ and UE have a center pivot sprinkler (protocols, in doi:10.7910/DVN/QDITFO).
+	Weekly samples, leaf N and soil water tension (15 cm; mean per variety, drought plots) are in the long table.
+	Weather that is constant for 5 or more days is set to NA. Meteo_UJ_DS2011.csv has the same data as Meteo_C11_DS2011.csv.
+	The files Development_, Development_mean_ and Meteo_ (12 files) are also in doi:10.7910/DVN/QDITFO.
+	NOT PROCESSED: organ-level data (leaves, sheaths, internodes, tillers); treatment means.
+	NOT PROCESSED: Harvest_C11_DS2012.csv (older version, with 2014 as year and an area of 5 instead of 5.76 m2).
 "
 
 	uri <- "doi:10.7910/DVN/28202"
 	group <- "agronomy"
-	ff  <- carobiner::get_data(uri, path, group)
+	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
-		data_organization = "IRRI; CIRAD",
-		publication = NA,
+		data_organization = "IRRI;CIRAD",
+		publication = "doi:10.1016/j.fcr.2013.09.013",
 		project = NA,
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "variety;water_management;drought_stress;planting_method",
-		response_vars = "yield;harvest_index", 
+		treatment_vars = "variety;water_management;drought;irrigation_method",
+		response_vars = "yield;dmy_total;harvest_index;seed_weight",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 58
+		carob_LLM = "Gemini 4 Neon;Claude Opus 5.6",
+		carob_completion = 80
 	)
 
-	rd <- function(f) read.csv(ff[basename(ff) == f])
+	r1 <- read.csv(ff[basename(ff) == "Biomasses_C11_DS2011.csv"])
+	r2 <- read.csv(ff[basename(ff) == "Biomasses_C11_DS2012.csv"])
+	r3 <- read.csv(ff[basename(ff) == "Biomasses_UJ_DS2011.csv"])
+	r4 <- read.csv(ff[basename(ff) == "Biomasses_UE_DS2012.csv"])
+	r5 <- read.csv(ff[basename(ff) == "Harvest_area_C11_DS2012.csv"])
+	r6 <- read.csv(ff[basename(ff) == "Nanalysis_C11_DS2012.csv"])
+	r7 <- read.csv(ff[basename(ff) == "Nanalysis_UE_DS2012.csv"])
+	r8 <- read.csv(ff[basename(ff) == "Tensiometer_C11_DS2011.csv"])
 
-	# plot means of the final harvest samples
-	hmean <- function(x, kw) {
-		x <- x[!is.na(x$Grain14_gm2), ]
-		x$kw <- x[[kw]]
-		if (is.null(x$HI)) x$HI <- NA
-		if (is.null(x$FilledPC_nb)) {
-			x$fp <- NA
-		} else {
-			# fraction in 2012, but check in case of %
-			x$fp <- x$FilledPC_nb
-			if (max(x$fp, na.rm=TRUE) <= 1) x$fp <- x$fp * 100
-		}
-		a <- stats::aggregate(x[, c("Grain14_gm2", "Shoot_gm2", "HI", "Tiller_density", "kw", "fp")],
-			x[, "Plot_NO", drop=FALSE], mean, na.rm=TRUE)
-		a$harvest_date <- as.character(as.Date(tapply(x$Date, x$Plot_NO, max)[as.character(a$Plot_NO)], "%m/%d/%Y"))
-		data.frame(plot_id=as.character(a$Plot_NO), harvest_date=a$harvest_date, yield=a$Grain14_gm2 * 10,
-			harvest_index=a$HI * 100, seed_weight=a$kw, grain_fill=a$fp)
-	}
-	# weekly plot means
-	wmean <- function(x, trial) {
-		a <- stats::aggregate(x[, c("LAI", "Shoot_gm2", "Tiller_density")], x[, c("Plot_NO", "DAS")], mean, na.rm=TRUE)
-		data.frame(trial_id=trial, plot_id=as.character(a$Plot_NO), DAP=a$DAS, LAI=a$LAI,
-			dmy_total=a$Shoot_gm2 * 10, stem_density=a$Tiller_density * 10000)
-	}
+	# weight of 1000 grains; the correction for moisture (0.97 / 0.86) is that of the authors
+	r1$seed_weight <- r1$HKFiGr14
+	r2$seed_weight <- r2$KFiGr14
+	r3$seed_weight <- r3$HKFiGr_DW / r3$Actual_HKFiGr * 1000 * 0.97 / 0.86
+	r4$seed_weight <- r4$KFiGr14 / 1000
 
-	## C11 2011
-	b1 <- rd("Biomasses_C11_DS2011.csv")
-	d1 <- hmean(b1, "HKFiGr14")
-	tr <- unique(b1[, c("Plot_NO", "Variety", "Watering")])
-	d1 <- merge(d1, data.frame(plot_id=as.character(tr$Plot_NO), variety=tr$Variety, wat=tr$Watering), by="plot_id")
-	d1$trial_id <- "C11_DS2011"
-	d1$field_id <- "C11"
-	d1$water_management <- "flooded"
-	d1$drought_stress <- ifelse(d1$wat == "Drought", "vegetative stage", "none")
-	d1$planting_method <- "transplanting"
-	d1$irrigation_method <- "continuous flooding"
-	d1$wat <- NULL
-	l1 <- wmean(b1, "C11_DS2011")
+	r1$trial_id <- "C11_DS2011"
+	r2$trial_id <- "C11_DS2012"
+	r3$trial_id <- "UJ_DS2011"
+	r4$trial_id <- "UE_DS2012"
+	r1$variety <- r1$Variety
+	r2$variety <- r2$Variety
+	r3$variety <- r4$variety <- "Rc222"
+	r1$drought <- r1$Watering == "Drought"
+	r2$drought <- r3$drought <- r4$drought <- FALSE
+	r3$HI <- r3$Grain_gm2 / r3$Shoot_gm2
+	# A and B in C11 2011 are samples of the same plot
+	r1$Rep_NO <- NA
+	r4$Rep_NO <- NA
+	r3$FilledPC_nb <- r4$FilledPC_nb <- NA
 
-	## C11 2012
-	b2 <- rd("Biomasses_C11_DS2012.csv")
-	d2 <- hmean(b2, "KFiGr14")
-	h2 <- rd("Harvest_area_C11_DS2012.csv")
-	h2 <- data.frame(plot_id=as.character(h2$Plot_NO), variety=h2$Variety, yield_area=h2$Grain14_gm2 * 10,
-		head_density=h2$Panicle_density * 10000, planting_date=as.character(as.Date(h2$Sowing_date, "%m/%d/%Y")),
-		harvest_date_area=as.character(as.Date(h2$Harvest_date, "%m/%d/%Y")))
-	rp <- unique(b2[, c("Plot_NO", "Rep_NO")])
-	d2 <- merge(d2, h2, by="plot_id")
-	d2 <- merge(d2, data.frame(plot_id=as.character(rp$Plot_NO), rep=rp$Rep_NO), by="plot_id", all.x=TRUE)
-	d2$yield <- d2$yield_area
-	d2$harvest_date <- d2$harvest_date_area
-	d2$yield_area <- d2$harvest_date_area <- NULL
-	d2$transplanting_date <- as.character(as.Date(d2$planting_date) + 15)
-	d2$trial_id <- "C11_DS2012"
-	d2$field_id <- "C11"
-	d2$water_management <- "flooded"
-	d2$drought_stress <- "none"
-	d2$planting_method <- "transplanting"
-	d2$irrigation_method <- "continuous flooding"
-	d2$row_spacing <- 20
-	d2$plant_spacing <- 20
-	l2 <- wmean(b2, "C11_DS2012")
+	v <- c("trial_id", "Plot_NO", "Rep_NO", "variety", "drought", "Date", "DAS", "Sample_plant_count",
+		"LAI", "Shoot_gm2", "Leaf_gm2", "Stem_gm2", "Panicle_gm2", "Tiller_density",
+		"Grain14_gm2", "HI", "seed_weight", "FilledPC_nb")
+	x <- rbind(r1[, v], r2[, v], r3[, v], r4[, v])
+	x$variety[x$variety == "SACG7"] <- "SacG7"
+	x$date <- as.Date(x$Date, "%m/%d/%Y")
 
-	## UJ 2011
-	b3 <- rd("Biomasses_UJ_DS2011.csv")
-	d3 <- hmean(b3, "HKFiGr_DW")
-	pd <- unique(b3[, c("Plot_NO", "Rep_NO", "Sowing_date", "Field")])
-	pd <- pd[!is.na(pd$Sowing_date) & pd$Sowing_date != "", ]
-	d3 <- merge(d3, data.frame(plot_id=pd$Plot_NO, rep=pd$Rep_NO, field_id=ifelse(grepl("^UD", pd$Plot_NO), "UD3", "UJ"),
-		planting_date=as.character(as.Date(pd$Sowing_date, "%m/%d/%Y"))), by="plot_id")
-	d3$trial_id <- "UJ_DS2011"
-	d3$variety <- "Rc222"
-	d3$water_management <- "aerobic"
-	# UD3 "flash flooding", UJ "pivot sprinklers" (protocol)
-	d3$irrigation_method <- ifelse(d3$field_id == "UD3", "flood", "center pivot sprinkler")
-	# "HKFiGr_DW" is the dry weight of a counted grain sample (not at 14%), not used
-	d3$seed_weight <- NA
-	d3$drought_stress <- "none"
-	d3$planting_method <- "direct seeding"
-	l3 <- wmean(b3, "UJ_DS2011")
+	plots <- unique(x[, c("trial_id", "Plot_NO", "Rep_NO", "variety", "drought")])
+	last <- aggregate(cbind(date, sown=date - DAS) ~ trial_id + Plot_NO, data=x, max)
+	d <- merge(plots, last, by=c("trial_id", "Plot_NO"))
 
-	## UE 2012
-	b4 <- rd("Biomasses_UE_DS2012.csv")
-	d4 <- hmean(b4, "KFiGr14")
-	d4$trial_id <- "UE_DS2012"
-	d4$field_id <- "UE"
-	d4$variety <- "Rc222"
-	d4$water_management <- "aerobic"
-	d4$irrigation_method <- "center pivot sprinkler"
-	# KFiGr14 is ~26000 in UE (other files ~26 g); assumed mg
-	d4$seed_weight <- d4$seed_weight / 1000
-	# FilledPC_nb is exactly 0.5 in 4 of 6 plots, apparently a placeholder
-	d4$grain_fill <- NA
-	d4$drought_stress <- "none"
-	d4$planting_method <- "direct seeding"
-	d4$planting_date <- "2012-01-27"
-	l4 <- wmean(b4, "UE_DS2012")
+	# means over the samples of a plot, weighted with the number of plants
+	m <- x[!is.na(x$Grain14_gm2), ]
+	vars <- c("Grain14_gm2", "HI", "seed_weight", "FilledPC_nb")
+	n <- aggregate((!is.na(m[, vars])) * m$Sample_plant_count, m[, c("trial_id", "Plot_NO")], sum)
+	s <- aggregate(m[, vars] * m$Sample_plant_count, m[, c("trial_id", "Plot_NO")], sum, na.rm=TRUE)
+	s[, vars] <- s[, vars] / n[, vars]
+	d <- merge(d, s, by=c("trial_id", "Plot_NO"), all.x=TRUE)
 
-	d <- carobiner::bindr(d1, d2, d3, d4)
-	num <- sapply(d, is.numeric)
-	d[num] <- lapply(d[num], function(i) replace(i, is.nan(i), NA))
-	d$variety[d$variety == "SACG7"] <- "SacG7"
-	d$rep <- as.integer(d$rep)
-	d$treatment <- paste(d$variety, d$water_management, d$drought_stress, sep="_")
-	d$record_id <- seq_len(nrow(d))
-
-	d$crop <- "rice"
-	d$yield_part <- "grain"
-	d$yield_moisture <- 14
-	d$season <- "dry"
-	d$irrigated <- TRUE
-	d$on_farm <- FALSE
-	d$is_survey <- FALSE
-	d$country <- "Philippines"
-	d$adm1 <- "Laguna"
-	d$location <- "IRRI, Los Banos"
-	d$longitude <- 121.2536
-	d$latitude <- 14.1675
-	d$geo_from_source <- FALSE
-	d$geo_uncertainty <- 2000
-
-	dlong <- rbind(l1, l2, l3, l4)
-	num <- sapply(dlong, is.numeric)
-	dlong[num] <- lapply(dlong[num], function(i) replace(i, is.nan(i), NA))
-	dlong <- merge(d[, c("trial_id", "plot_id", "record_id")], dlong, by=c("trial_id", "plot_id"))
-	dlong$trial_id <- dlong$plot_id <- NULL
-
-	rd_wth <- function(fname, stn) {
-		rm <- rd(fname)
-		data.frame(
-			station_name = stn,
-			country = "Philippines",
-			location = "IRRI, Los Banos",
-			longitude = 121.2536,
-			latitude = 14.1675,
-			date = as.character(as.Date(rm$Date, "%m/%d/%Y")),
-			temp = as.numeric(rm$AirT),
-			rhum = if ("RH" %in% names(rm)) as.numeric(rm$RH) else NA_real_,
-			# GR is global radiation in MJ/m2/d -> kJ/m2/d
-			srad = as.numeric(rm$GR) * 1000
-		)
-	}
-	wth <- rbind(
-		rd_wth("Meteo_C11_DS2011.csv", "IRRI_C11"),
-		rd_wth("Meteo_C11_DS2012.csv", "IRRI_C11"),
-		rd_wth("Meteo_UJ_DS2011.csv", "IRRI_UJ"),
-		rd_wth("Meteo_UE_DS2012.csv", "IRRI_UE")
+	area <- data.frame(
+		trial_id = "C11_DS2012",
+		Plot_NO = r5$Plot_NO,
+		harvested = as.Date(r5$Harvest_date, "%m/%d/%Y"),
+		yield_area = r5$Grain14_gm2,
+		weight_area = r5$KFiGr_DW * 0.97 / 0.86,
+		fill_area = r5$Fertility_rate,
+		head_density = r5$Panicle_density * 10000,
+		spikelet_density = r5$Tspikelets_density,
+		filled_grains_panicle = r5$FiGr_per_panicle
 	)
-	wth <- wth[!is.na(wth$date), ]
-	wth <- unique(wth)
+	d <- merge(d, area, by=c("trial_id", "Plot_NO"), all.x=TRUE)
+	i <- d$trial_id == "C11_DS2012"
+	d$date[i] <- d$harvested[i]
+	d$Grain14_gm2[i] <- d$yield_area[i]
+	d$seed_weight[i] <- d$weight_area[i]
+	d$FilledPC_nb[i] <- d$fill_area[i]
+	d$harvested <- d$yield_area <- d$weight_area <- d$fill_area <- NULL
+	# NaN to NA
+	d[is.na(d)] <- NA
 
-	carobiner::write_files(path, meta, d, long=dlong, wth=wth, issues=issues, notes=notes)
+	field <- data.frame(
+		field_id = c("C11", "UD3", "UJ", "UE"),
+		water_management = c("flooded", "aerobic", "aerobic", "aerobic"),
+		irrigation_method = c("continuous flooding", "flood", "center pivot sprinkler", "center pivot sprinkler"),
+		planting_method = c("transplanting", "direct seeding", "direct seeding", "direct seeding")
+	)
+	d$field_id <- ifelse(grepl("^UD3", d$Plot_NO), "UD3", gsub("_.*", "", d$trial_id))
+	d <- merge(d, field, by="field_id")
+	d <- d[order(d$trial_id, d$field_id, d$Plot_NO), ]
+
+	d <- data.frame(
+		record_id = 1:nrow(d),
+		trial_id = d$trial_id,
+		field_id = d$field_id,
+		plot_id = d$Plot_NO,
+		rep = as.integer(d$Rep_NO),
+		crop = "rice",
+		variety = d$variety,
+		treatment = paste(d$variety, d$water_management, ifelse(d$drought, "drought", "no drought"), sep="; "),
+		water_management = d$water_management,
+		irrigated = TRUE,
+		irrigation_method = d$irrigation_method,
+		drought = d$drought,
+		planting_method = d$planting_method,
+		planting_date = as.character(as.Date(d$sown)),
+		harvest_date = as.character(as.Date(d$date)),
+		season = "dry",
+		yield = d$Grain14_gm2 * 10,
+		yield_moisture = 14,
+		yield_part = "grain",
+		harvest_index = d$HI * 100,
+		seed_weight = d$seed_weight,
+		grain_fill = d$FilledPC_nb * 100,
+		head_density = d$head_density,
+		spikelet_density = d$spikelet_density,
+		filled_grains_panicle = d$filled_grains_panicle,
+		country = "Philippines",
+		adm1 = "Laguna",
+		location = "IRRI, Los Banos",
+		longitude = 121.2536,
+		latitude = 14.1675,
+		geo_from_source = FALSE,
+		geo_uncertainty = 2000,
+		geo_source = "LLM memory",
+		on_farm = FALSE,
+		is_survey = FALSE
+	)
+	i <- d$trial_id == "C11_DS2012"
+	d$transplanting_date <- ifelse(i, "2012-01-16", NA)
+	d$row_spacing <- ifelse(i, 20, NA)
+	d$plant_spacing <- ifelse(i, 20, NA)
+	d$plant_density <- ifelse(i, 250000, NA)
+	d$plot_area <- ifelse(d$trial_id == "C11_DS2011", 80, NA)
+
+	ids <- data.frame(trial_id=d$trial_id, Plot_NO=d$plot_id, record_id=d$record_id)
+
+	weekly <- aggregate(x[, c("LAI", "Shoot_gm2", "Leaf_gm2", "Stem_gm2", "Panicle_gm2", "Tiller_density")],
+		x[, c("trial_id", "Plot_NO", "DAS")], mean, na.rm=TRUE)
+	weekly[is.na(weekly)] <- NA
+
+	r6$trial_id <- "C11_DS2012"
+	r7$trial_id <- "UE_DS2012"
+	r7$DAS <- as.integer(as.Date(r7$Date, "%m/%d/%Y") - as.Date("2012-01-27"))
+	r7$N_PC[r7$N_PC == 0.762] <- NA
+	v <- c("trial_id", "Plot_NO", "DAS", "N_PC")
+	weekly <- merge(weekly, rbind(r6[, v], r7[, v]), by=c("trial_id", "Plot_NO", "DAS"), all=TRUE)
+	weekly <- merge(weekly, ids, by=c("trial_id", "Plot_NO"))
+	weekly <- data.frame(
+		record_id = weekly$record_id,
+		DAP = weekly$DAS,
+		LAI = weekly$LAI,
+		# g/m2 to kg/ha
+		dmy_total = weekly$Shoot_gm2 * 10,
+		dmy_leaves = weekly$Leaf_gm2 * 10,
+		dmy_stems = weekly$Stem_gm2 * 10,
+		dmy_panicle = weekly$Panicle_gm2 * 10,
+		stem_density = weekly$Tiller_density * 10000,
+		# % to mg/g
+		leaf_N = weekly$N_PC * 10
+	)
+
+	tension <- aggregate(cbind(soil_water_tension=Water_potential) ~ Variety + DAS, data=r8, mean)
+	names(tension)[1:2] <- c("variety", "DAP")
+	tension$variety[tension$variety == "SACG7"] <- "SacG7"
+	dry <- d[d$drought, c("record_id", "variety")]
+	tension <- merge(dry, tension, by="variety")
+	tension$variety <- NULL
+	tension$depth <- 15
+
+	long <- carobiner::bindr(weekly, tension)
+
+	w1 <- read.csv(ff[basename(ff) == "Meteo_C11_DS2011.csv"])
+	w2 <- read.csv(ff[basename(ff) == "Meteo_C11_DS2012.csv"])
+	w3 <- read.csv(ff[basename(ff) == "Meteo_UE_DS2012.csv"])
+	w1$station_name <- w2$station_name <- "IRRI_C11"
+	w3$station_name <- "IRRI_UE"
+	w3$RH <- NA
+	v <- c("station_name", "Date", "AirT", "RH", "GR")
+	w <- rbind(w1[, v], w2[, v], w3[, v])
+	for (i in c("AirT", "RH", "GR")) {
+		n <- table(w[[i]])
+		w[[i]][w[[i]] %in% as.numeric(names(n)[n >= 5])] <- NA
+	}
+	w <- w[!is.na(w$AirT) | !is.na(w$GR), ]
+	wth <- data.frame(
+		country = "Philippines",
+		location = "IRRI, Los Banos",
+		station_name = w$station_name,
+		longitude = 121.2536,
+		latitude = 14.1675,
+		date = as.character(as.Date(w$Date, "%m/%d/%Y")),
+		temp = w$AirT,
+		rhum = w$RH,
+		# MJ/m2 to kJ/m2
+		srad = w$GR * 1000
+	)
+
+	carobiner::write_files(path, meta, d, long=long, wth=wth, issues=issues, notes=notes)
 }

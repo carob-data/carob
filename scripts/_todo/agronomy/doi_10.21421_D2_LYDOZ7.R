@@ -3,33 +3,36 @@
 
 ## NEW VARIABLES
 # panicles_plant: panicles per plant
-# filled_grain_count: filled grain count (basis not stated)
-# dehydrogenase: soil dehydrogenase activity (ug TPF g-1 soil 24 h-1)
-# root_length: root length per area as recorded (docx writes mm-2; matches m/m2 in sister dataset)
-# root_volume: root volume (cm3/m2)
-
+# filled_grains_panicle: filled grains per panicle
+# dehydrogenase: soil dehydrogenase activity (ug TPF/g soil/24 h)
+# root_length: root length per area (m/m2)
+# root_volume: root volume per area (cm3/m2)
 
 carob_script <- function(path) {
 
 "
 Data on evaluation of Streptomyces spp. for their plant-growth promotion traits in Rice
 
-The dataset contains five strains of Streptomyces (CAI-17, CAI-68, CAI-78, KAI-26, and KAI-27) were previously reported to have potential for charcoal rot control and plant growth promotion (PGP) in sorghum. In this study, those 5 Streptomyces strains were characterized for their enzymatic activities and evaluated for their PGP capabilities on rice. All the Streptomyces strains were able to produce lipase and β-1,3-glucanase; grew in NaCl (up to 8%), at pH 5–13, and at temperatures 20–40 °C; and were resistant to ampicillin, sensitive to nalidixic acid, and highly sensitive to chloramphenicol, kanamycin, streptomycin, and tetracycline. They were highly tolerant to the fungicide bavistin but were highly sensitive to benlate, benomyl, and radonil. When evaluated on Rice in the field, Streptomyces significantly enhanced tiller and panicle numbers, stover and grain yields, dry matter, root length, volume and dry weight, compared with the control. In the rhizosphere at harvest, microbial biomass carbon and nitrogen, dehydrogenase activity, total nitrogen, available phosphorus, and % organic carbon were also found significantly higher in Streptomyces-treated plots than in the control plots.         Experiment location on Google Map
+The dataset contains five strains of Streptomyces (CAI-17, CAI-68, CAI-78, KAI-26, and KAI-27) were previously reported to have potential for charcoal rot control and plant growth promotion (PGP) in sorghum. In this study, those 5 Streptomyces strains were characterized for their enzymatic activities and evaluated for their PGP capabilities on rice. All the Streptomyces strains were able to produce lipase and β-1,3-glucanase; grew in NaCl (up to 8%), at pH 5–13, and at temperatures 20–40 °C; and were resistant to ampicillin, sensitive to nalidixic acid, and highly sensitive to chloramphenicol, kanamycin, streptomycin, and tetracycline. They were highly tolerant to the fungicide bavistin but were highly sensitive to benlate, benomyl, and radonil. When evaluated on Rice in the field, Streptomyces significantly enhanced tiller and panicle numbers, stover and grain yields, dry matter, root length, volume and dry weight, compared with the control. In the rhizosphere at harvest, microbial biomass carbon and nitrogen, dehydrogenase activity, total nitrogen, available phosphorus, and % organic carbon were also found significantly higher in Streptomyces-treated plots than in the control plots.
 "
 
 issues <- "
-	Root length docx unit says mm-2 (ambiguous; range 400-8000 matches m/m2 in sister doi:10.21421/D2/NWZJVP); kept as recorded in root_length.
-	Filled grain count has no stated per-panicle vs per-plant basis in docx; kept in filled_grain_count.
+	Plant height, tillers, stover and grain yield of CAI-78 and KAI-26 are exchanged between the data and the paper; data kept.
 "
 
 notes <- "
-	Rice Streptomyces inoculant trial (5 strains + control) on ICRISAT field B1, Patancheru, India.
-	Assigned ICRISAT Patancheru coordinates (17.511, 78.275; geo_from_source = FALSE, geo_uncertainty = 2000 m).
-	Grain, stover, and total dry matter converted g/m2 * 10 -> kg/ha (dry basis, yield_moisture = 0); Total tillers/m2 * 10000 mapped to stem_density (4.8-6.5M stems/ha, legitimate for dense rice).
-	Harvest 0-15 cm rhizosphere soil kept in d; 0-15 and 15-30 cm root length, volume, and dry weight stored in long.
-	Missing: planting_date, harvest_date, variety, N_fertilizer, P_fertilizer, K_fertilizer, irrigated, design.
-	Not processed: Effect of Streptomyces strains on the morphology-3-4-6.xlsx (duplicate of Field harvest analysis.xlsx); in vitro tolerance assays; metadata docx files.
-	Not processed: Field harvest analysis.xlsx: Filled grain weight (g, basis unstated and no plant/panicle density to convert to kg/ha).
+	Field trial of 5 Streptomyces strains and an untreated control on rice (system of rice intensification) at ICRISAT Patancheru.
+	Variety, design, dates, spacing, irrigation, weeding and soil texture are from the paper.
+	Planting date is the nursery sowing date: transplanting date minus 12 days (seedling age).
+	The control plots are the same as in doi:10.21421/D2/NWZJVP (same values for soil).
+	Dry matter = stover + grain, therefore yield_moisture = 0.
+	Tillers per m2 are stored as stem_density; the values are above the terminag maximum but normal for rice.
+	Root length has the unit mm-2 in the metadata; it is m m-2, as in NWZJVP.
+	Filled grains are per panicle (the unit is not given), as follows from the yield.
+	Coordinates are the center of field B1 as outlined on the Google map linked in the dataset description.
+	MISSING: N_fertilizer, P_fertilizer, K_fertilizer.
+	NOT PROCESSED: Effect of Streptomyces strains on the morphology-3-4-6.xlsx (same as Field harvest analysis.xlsx).
+	NOT PROCESSED: laboratory tolerance tests, and filled grain weight per panicle.
 "
 
 	uri <- "doi:10.21421/D2/LYDOZ7"
@@ -40,73 +43,100 @@ notes <- "
 		data_organization = "ICRISAT",
 		publication = "doi:10.1139/cjm-2013-0287",
 		project = NA,
-		design = NA,
+		design = "RCBD",
 		data_type = "experiment",
-		treatment_vars = "seed_treatment",
-		response_vars = "yield;dmy_residue;dmy_total;plant_height",
+		treatment_vars = "inoculant",
+		response_vars = "yield;dmy_residue;dmy_total;plant_height;stem_density;dmy_roots",
+		related_to = "overlaps:doi_10.21421_D2_NWZJVP",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 85
+		carob_LLM = "Gemini 4 Neon;Claude Opus 5.6",
+		carob_completion = 90
 	)
 
-	f <- ff[basename(ff) == "Field harvest analysis.xlsx"]
-	r <- carobiner::read.excel(f, na="NA")
-	trt <- trimws(as.character(r$Treatment))
+	f1 <- ff[basename(ff) == "Field harvest analysis.xlsx"]
+	f2 <- ff[basename(ff) == "Effect of Streptomyces strains root development of rice.xlsx"]
 
+	r1 <- carobiner::read.excel(f1, fix_names=TRUE, na="NA")
+	r2 <- carobiner::read.excel(f2, fix_names=TRUE, na="NA")
+
+	trt <- trimws(r1$Treatment)
 	d <- data.frame(
-		record_id = seq_len(nrow(r)),
-		trial_id = "Patancheru_B1",
+		record_id = seq_len(nrow(r1)),
 		country = "India",
 		adm1 = "Telangana",
-		adm2 = "Sangareddy",
+		adm2 = "Medak",
 		location = "Patancheru",
 		site = "ICRISAT field B1",
-		latitude = 17.511,
-		longitude = 78.275,
-		geo_from_source = FALSE,
-		geo_uncertainty = 2000,
+		longitude = 78.2707,
+		latitude = 17.4948,
+		geo_from_source = TRUE,
+		geo_uncertainty = 100,
+		geo_source = NA,
+		trial_id = "Patancheru_2011",
+		plot_id = paste(trt, r1$Replication.number, sep="-"),
+		rep = as.integer(r1$Replication.number),
 		crop = "rice",
+		variety = "Sampada",
 		treatment = trt,
-		seed_treatment = trt,
-		inoculant = ifelse(trt == "Control", NA_character_, trt),
+		inoculant = ifelse(trt == "Control", "none", trt),
 		inoculated = trt != "Control",
-		rep = as.integer(r[["Replication  number"]]),
-		plant_height = as.numeric(r[["Plant height"]]),
-		panicles_plant = as.numeric(r[["Total panicle"]]),
-		panicle_length = as.numeric(r[["Panicle length"]]),
-		filled_grain_count = as.numeric(r[["Filled grain count"]]),
-		stem_density = as.numeric(r[["Total tillers"]]) * 10000,
-		yield = as.numeric(r[["Grain yield"]]) * 10,
-		dmy_residue = as.numeric(r[["Stover yield"]]) * 10,
-		dmy_total = as.numeric(r[["Dry matter"]]) * 10,
-		soil_MBC = as.numeric(r$MBC),
-		soil_MBN = as.numeric(r$MBN),
-		dehydrogenase = as.numeric(r$Dehydrogenase),
-		soil_N_total = as.numeric(r$Nitrogen),
-		soil_P = as.numeric(r$Phosphorus),
-		soil_SOC = as.numeric(r[["Organic carbon"]]),
+		season = "dry",
+		planting_date = "2011-12-15",
+		transplanting_date = "2011-12-27",
+		transplanting_days = 12,
+		harvest_date = "2012-05-23",
+		planting_method = "transplanting",
+		row_spacing = 25,
+		plant_spacing = 25,
+		plot_area = 75,
+		irrigated = TRUE,
+		irrigation_scheduling = "alternate wetting and drying",
+		weeding_times = 4L,
+		weeding_dates = "2012-01-06;2012-01-16;2012-01-26;2012-02-05",
+		soil_texture = "sandy loam",
+		soil_sand = 55,
+		soil_silt = 17,
+		soil_clay = 28,
+		plant_height = r1$Plant.height,
+		stem_density = r1$Total.tillers * 10000,
+		panicles_plant = r1$Total.panicle,
+		panicle_length = r1$Panicle.length,
+		filled_grains_panicle = r1$Filled.grain.count,
+		yield = r1$Grain.yield * 10,
+		dmy_residue = r1$Stover.yield * 10,
+		dmy_total = r1$Dry.matter * 10,
 		yield_part = "grain",
-		yield_isfresh = FALSE,
 		yield_moisture = 0,
 		on_farm = FALSE,
 		is_survey = FALSE
 	)
 
-	f1 <- ff[basename(ff) == "Effect of Streptomyces strains root development of rice.xlsx"]
-	r1 <- carobiner::read.excel(f1, na="NA")
-	dkey <- paste(d$seed_treatment, d$rep, sep="|")
-	rkey <- paste(trimws(as.character(r1$Treatment)), as.integer(r1[["Replication number"]]), sep="|")
-	depth <- as.character(r1$Depth)
-	dlong <- data.frame(
-		record_id = d$record_id[match(rkey, dkey)],
-		depth_top = as.numeric(sub("-.*", "", depth)),
-		depth_bottom = as.numeric(sub(".*-", "", depth)),
-		root_length = as.numeric(r1[["Root length"]]),
-		root_volume = as.numeric(r1[["Root volume"]]),
-		# Abstract states root dry weight; g/m2 * 10 -> kg/ha
-		dmy_roots = as.numeric(r1[["Root weight"]]) * 10
+	dsoil <- data.frame(
+		record_id = d$record_id,
+		growth_stage = "harvest",
+		depth_top = 0,
+		depth_bottom = 15,
+		soil_SOC = r1$Organic.carbon,
+		soil_N_total = r1$Nitrogen,
+		soil_P = r1$Phosphorus,
+		soil_MBC = r1$MBC,
+		soil_MBN = r1$MBN,
+		dehydrogenase = r1$Dehydrogenase
 	)
+	droot <- data.frame(
+		record_id = d$record_id[match(paste(trimws(r2$Treatment), r2$Replication.number, sep="-"), d$plot_id)],
+		growth_stage = "harvest",
+		depth_top = as.numeric(sub("-.*", "", r2$Depth)),
+		depth_bottom = as.numeric(sub(".*-", "", r2$Depth)),
+		root_length = r2$Root.length,
+		root_volume = r2$Root.volume,
+		dmy_roots = r2$Root.weight * 10
+	)
+	dlong <- merge(dsoil, droot, by=c("record_id", "growth_stage", "depth_top", "depth_bottom"), all=TRUE)
+	stopifnot(!anyNA(dlong$record_id))
 
-	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
+	soilmeta <- data.frame(variable="soil_P", method="Olsen")
+
+	carobiner::write_files(path, meta, d, long=dlong, var_meta=soilmeta, issues=issues, notes=notes)
 }

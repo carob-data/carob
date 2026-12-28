@@ -1,6 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## DUPLICATE
+# All plots are also in hdl_11529_10547966, that has the complete workbooks (with fertilizer, varieties and dates)
+
 carob_script <- function(path) {
 
 "
@@ -9,9 +12,16 @@ carob_script <- function(path) {
 Farmer participatory on-farm trials with CA technologies comparing with farmers’ practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory validation trials were conducted comparing to existing practices and to find out suitable and more profitable crop production practices, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers.
 "
 
+issues <- "
+	DUPLICATE. The yield and biomass of all 145 plots are also in the workbooks of hdl:11529/10547966.
+	This dataset adds labour, fuel, costs and returns, that were computed from those workbooks.
+"
+
 notes <- "
 	On-farm validation of zero tillage vs farmer practice (CT) in Purnea, Bihar (2015-16, 2016-17); ctry cell lists Bihar.
-	Grain yield (gy) and unlabeled biomass (bm -> y_total) converted from t/ha to kg/ha; irri-cm converted to mm; district centroid imputed.
+	Grain and biomass are sun-dried (Islam et al. 2019).
+	Coordinates are the centroid of the district.
+	Two crop durations (277 and 287 days, for wheat) cannot be right and were removed.
 	Node spellings harmonized across years (Puranigarel, Dogachi, Tikapati); 2015-16 file lacks sowing date.
 	MISSING: N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture, harvest_date (not in summary files).
 	NOT PROCESSED: tillage/irrigation hours, fuel, labor, costs, returns, BCR, energy, diesel/emission columns, farmer names.
@@ -23,15 +33,16 @@ notes <- "
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=1,
 		data_organization = "CIMMYT; BAUB",
-		publication = NA,
+		publication = "doi:10.1016/j.fcr.2019.04.005",
 		project = "SRFSI",
-		design = NA,
+		design = "on-farm, farmers as replicates, unbalanced",
 		data_type = "on-farm experiment",
 		treatment_vars = "land_prep_method",
 		response_vars = "yield",
+		related_to = "overlaps:hdl_11529_10547966",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 55
 	)
 
@@ -44,6 +55,7 @@ notes <- "
 		loc[loc == "tikapatti"] <- "tikapati"
 		loc <- carobiner::fix_name(loc, "title")
 
+		r$trt <- trimws(r$trt)
 		crop <- tolower(trimws(r$crop))
 		crop[crop == "rabi maize"] <- "maize"
 		rot <- ifelse(r$sys == "R-W", "rice;wheat", ifelse(r$sys == "R-M", "rice;maize", NA))
@@ -76,7 +88,7 @@ notes <- "
 			planting_date = sown,
 			yield = as.numeric(r$gy) * 1000,
 			harvest_index = hi,
-			y_total = as.numeric(r$bm) * 1000,
+			fwy_total = as.numeric(r$bm) * 1000,
 			irrigation_amount = water,
 			irrigated = !is.na(water) & water > 0,
 			on_farm = TRUE,
@@ -87,10 +99,13 @@ notes <- "
 
 	d <- lapply(ff, one)
 	d <- do.call(rbind, d)
+	d$maturity_days[d$maturity_days > 200] <- NA
+	d$yield_isfresh <- TRUE
+	d$yield_moisture <- ifelse(d$crop == "wheat", 12, NA)
 	d$seq <- ave(seq_len(nrow(d)), d$plot_id, FUN=seq_along)
 	d$plot_id <- paste(d$plot_id, d$seq)
 	d$seq <- NULL
 	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 15000)
 	
-	carobiner::write_files(path, meta, d, notes=notes)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

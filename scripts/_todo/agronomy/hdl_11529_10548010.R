@@ -9,15 +9,24 @@
 carob_script <- function(path) {
 
 "
+6.4- Rabi (winter) crops-all nodes- Validation trials-Choochbehar-West Bengal
+
 Farmer participatory on-farm trials with CA technologies comparing with farmers’ practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory validation trials were conducted comparing to existing practices and to find out suitable and more profitable crop production practices, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers.
 "
 
+issues <- "
+	HD2733 and HD2967 are given as varieties, but these are wheat varieties. The maize hybrids are not known.
+	The other 14 plots (Durganagar and Mansai) have opposite treatment labels here and in hdl:11529/10547969.
+	One plot in Falimari has a much higher stover yield than the others (11.9 t per ha).
+"
+
 notes <- "
-	Rabi 2014-15 maize validation trial in Cooch Behar, West Bengal (sheet Opp-Maize); approximate district coordinates imputed.
-	Grain, unlabeled stover (y_residue), and biomass (y_total) converted from t/ha to kg/ha; harvest index converted to percent.
-	Tillage mapped as CT conventional and ZT none; harvesting area is 2 m2 on all rows.
-	MISSING: N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture, planting_date, harvest_date (not in workbook).
-	NOT PROCESSED: summary means to right of HI, pv summary sheet, code lookup sheet, raw cob/grain/straw gram weights.
+	Validation trial with maize in Cooch Behar, rabi 2014-15 (sheet Opp-Maize), with (CT) and without tillage (ZT).
+	REMOVED: 12 plots in Durganagar and 2 in Mansai. Their grain yields are in hdl:11529/10547969 (sites 602-608, 661 and 662).
+	Grain and stover are air-dried; the moisture content is not given.
+	Samples of 2 m2 were harvested. rep is the number of the farmer.
+	Coordinates are the centroid of the district.
+	MISSING: fertilizer, irrigation, variety, planting and harvest dates.
 "
 
 	uri <- "hdl:11529/10548010"
@@ -26,57 +35,60 @@ notes <- "
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=2,
 		data_organization = "CIMMYT; UBKV",
-		publication = NA,
+		publication = "doi:10.1016/j.fcr.2019.04.005",
 		project = "SRFSI",
-		design = NA,
+		design = "on-farm, farmers as replicates, unbalanced",
 		data_type = "on-farm experiment",
-		treatment_vars = "variety;land_prep_method",
-		response_vars = "yield;plant_height",
+		treatment_vars = "land_prep_method",
+		response_vars = "yield;fwy_residue;fwy_total;seed_weight;plant_height",
+		related_to = "overlaps:hdl_11529_10547969",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 60
+		carob_LLM = "Claude Opus 5.6",
+		carob_completion = 90
 	)
 
 	f <- ff[basename(ff) == "Rabi 2014-15-validation trials-all nodes-Choochbehar.xlsx"]
 	r <- carobiner::read.excel(f, sheet="Opp-Maize")
 	r <- r[!is.na(r$VAR), ]
-
-	till <- trimws(as.character(r$TILLAGE))
-	prep <- ifelse(till == "CT", "conventional", ifelse(till == "ZT", "none", NA_character_))
+	# the plots in the two other communities are in hdl:11529/10547969
+	r <- r[r$NODE %in% c("FOLIMARI", "GHUGUMARI"), ]
 
 	d <- data.frame(
 		country = "India",
 		adm1 = "West Bengal",
 		adm2 = "Cooch Behar",
-		location = carobiner::fix_name(trimws(as.character(r$NODE)), "title"),
+		location = ifelse(r$NODE == "FOLIMARI", "Falimari", "Ghughumari"),
 		latitude = 26.324,
 		longitude = 89.448,
-		trial_id = paste(carobiner::fix_name(trimws(as.character(r$NODE)), "title"), "2014-15"),
+		geo_from_source = FALSE,
+		geo_uncertainty = 15000,
 		rep = as.integer(r$REP),
 		crop = "maize",
-		variety = trimws(as.character(r$VAR)),
-		treatment = paste(trimws(as.character(r$VAR)), till),
-		land_prep_method = prep,
+		crop_rotation = "rice;maize",
 		season = "rabi",
+		planting_date = "2014",
+		treatment = r$TILLAGE,
+		land_prep_method = ifelse(r$TILLAGE == "CT", "conventional", "none"),
 		yield_part = "grain",
-		yield = as.numeric(r$`Gy(t/ha)`) * 1000,
-		plant_height = as.numeric(r$HEIGHT...5),
-		seed_weight = as.numeric(r$`1000 GR WEIGHT...14`),
-		harvest_index = as.numeric(r$HI) * 100,
-		y_residue = as.numeric(r$`Stover yield (t/ha)`) * 1000,
-		y_total = as.numeric(r$`Biomass (t/ha)`) * 1000,
-		cob_length = as.numeric(r$`LENGTH OF COB...11`),
-		kernel_rows = as.numeric(r$`NO. OF ROWS...10`),
-		grains_per_cob = as.numeric(r$`NO, OF GRAINS...12`),
-		plot_area = as.numeric(r$`Harvesting area`),
+		yield = r$`Gy(t/ha)` * 1000,
+		yield_moisture = as.numeric(NA),
+		yield_isfresh = TRUE,
+		fwy_residue = r$`Stover yield (t/ha)` * 1000,
+		fwy_total = r$`Biomass (t/ha)` * 1000,
+		harvest_index = r$HI * 100,
+		plant_height = r$HEIGHT...5,
+		seed_weight = r$`1000 GR WEIGHT...14`,
+		shelling_percentage = 100 * r$`GRAIN WT...7` / r$`COB+GRAIN...6`,
+		cob_length = r$`LENGTH OF COB...11`,
+		kernel_rows = r$`NO. OF ROWS...10`,
+		grains_per_cob = r$`NO, OF GRAINS...12`,
 		on_farm = TRUE,
-		is_survey = FALSE,
-		geo_from_source = FALSE
+		is_survey = FALSE
 	)
+	d$trial_id <- paste0("validation_maize_", d$location, "_2014")
+	d$plot_id <- paste(d$trial_id, d$rep, d$treatment, sep="_")
+	d$field_id <- paste(d$location, d$rep, sep="_")
 
-	d$record_id <- as.integer(seq_len(nrow(d)))
-	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 15000)
-	
-	carobiner::write_files(path, meta, d, notes=notes)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

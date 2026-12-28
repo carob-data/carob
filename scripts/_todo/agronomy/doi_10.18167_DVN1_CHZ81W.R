@@ -2,13 +2,15 @@
 # license: GPL (>=3)
 
 ## NEW VARIABLES
-# harvest_number: weekly tomato harvest pick code (H1-H5) in the long table
-# harvest_yield: fresh tomato yield of a single weekly harvest pick (kg/ha)
-# harvest_yield_marketable: marketable (Cat1) fresh tomato yield of a single weekly pick (kg/ha)
-# harvest_yield_moisture: fruit moisture content of a single weekly tomato pick (%)
+# bed: number of the 8 m2 cropping bed in the plot (1-6); only for carrot and lettuce
+# harvest_yield: fresh tomato yield of one of the five weekly harvests (kg/ha); in the long table
+# harvest_yield_marketable: as harvest_yield, but only for intact fruits (kg/ha)
+# harvest_yield_moisture: moisture content of the fruits of one harvest (%)
 
 ## NEW VALUES
-# OM_type: digestate (anaerobic digestate organic waste product)
+# OM_type: digestate (cow dung after anaerobic digestion in a biodigester)
+# disease: tomato yellow leaf curl, alternaria disease, bacterial leaf spot, root necrosis
+# pest_species: Tuta absoluta, Nesidiocoris tenuis, Pseudococcus viburni, Liriomyza, Cuscuta
 
 
 carob_script <- function(path) {
@@ -19,17 +21,25 @@ Replication Data for: A dataset of soil properties and crop observations from a 
 Recycling the growing stock of organic waste products (OWP) from cities, factories, and farms is a key challenge for sustainable agriculture. However, it must be done with awareness of potential long-term environmental and health risks. The SOERE PRO observatory was created in this context, including the trial in Sangalkam, Dakar region (Senegal), where these data were collected. Since 2016, four fertiliser types - one mineral (synthetic) and three organic - were applied on three crops a year (tomato, lettuce, carrot). A multi-variable dataset was consistently documented, including soil physico-chemical parameters measured at three depth once a year, OWP characterization, crop parameters, and management activities. All soil, OWP and vegetables samples are stored in a sample bank in Dakar, also described in the dataset, and available for additional analyses. The dataset has been shared in a Dataverse repository for free (re)use in meta-analyses, process modelling and other environmental studies or new projects (the trial is still running), in particular for understanding tropical ecosystem dynamics (nutrients, contaminants, biodiversity), and guiding sustainable land management practices.
 "
 
+issues <- "
+	Sample moisture of failed carrot plots is low (36 to 70%, C3 to C6), probably because of dehydrated roots.
+	It is not clear if the bare soil plots (BS) received the fertilizers in their name; inputs left out.
+	Likely data errors, kept as reported: soil_P_total up to 5070 mg/kg, soil N of 40 mg/kg in one sample.
+"
+
 notes <- "
-	Long-term organic waste trial (SOERE PRO-Senegal, 2016-2025, 10 cycles) at ISRA Sangalkam, Dakar (Vermeire et al. 2026).
-	Coordinates (14.7928, -17.2250, 10 m), RCBD (3 reps), and irrigated = TRUE are from Vermeire et al. (2026) / SOERE PRO site protocol.
-	Carrot and lettuce are per 8 m2 bed (* 10000/8 -> kg/ha); tomato sums 5 weekly picks per 48 m2 plot with picks preserved in long.
-	Empty C1 digestate placeholder rows (D100/D200) omitted; C10 lettuce Year typo (2024 vs 2025) handled by joining on Cycle + Crop.
-	NPK 10-10-20 P2O5/K2O converted to elemental P and K; OWP nutrient inputs joined from batch analyses (absent in C4-C5).
-	Multi-depth annual soil data (including bare-soil BS reference plots and C0 baseline linked to C1) are stored in long.
-	Legitimate extreme values kept: K up to 405 kg/ha, vegetable moisture up to 98.9%, tomato yield 123.3 t/ha, zero plant_density, high OWP soil P/fine sand, zero soil mineral N.
-	Missing: irrigation_method, irrigation_amount; C4-C5 OWP nutrient concentrations.
-	Not processed: Crop observations sheets: per-plant morphology and binary pest/disease scores on 6-8 sampled plants; size-class sub-breakdowns.
-	Not processed: 2_DATA_FERTILIZATION data_CHEM_PROPERTIES: batch pH, C_tot, Ca_tot, Mg_tot, Na_tot, N_Kjeld.
+	Methods from Vermeire et al. (2026): location, design, spacing, sources of the organic products; no pesticides were used.
+	Lettuce and carrot were harvested by bed (8 m2); tomato by plot (6 beds, 48 m2). Yield is the total of all quality classes.
+	For carrot C2, lettuce C2 and lettuce C3 the source divided the harvest of the plot equally over the beds.
+	Carrot failed on many plots from C3 on (no roots, weight of 0): yield is 0.
+	N, P and K of the organic products are from the analysis of each batch; missing for C4, C5, C10 and some other batches.
+	Soil was sampled after the carrot crop and is linked to it; the samples of February 2016 are linked to the first crop (lettuce C1).
+	Pest and disease incidence is the percentage of the observed plants (3 to 8 per plot) with the pest or disease.
+	MISSING
+	Irrigation method; the crops got 45 to 55 L per bed per day.
+	NOT PROCESSED
+	Size of sampled carrots and lettuces, leaves per tomato plant, fruit firmness, and the size classes of the harvest.
+	pH, C, Ca, Mg and Na of the organic products.
 "
 
 	uri <- "doi:10.18167/DVN1/CHZ81W"
@@ -40,300 +50,302 @@ notes <- "
 		data_organization = "CIRAD; IRD",
 		publication = "doi:10.1016/j.dib.2026.112456",
 		project = "SOERE PRO",
-		design = "RCBD",
+		design = "completely randomized, 3 replicates",
 		data_type = "experiment",
 		treatment_vars = "OM_type;OM_amount;N_fertilizer;P_fertilizer;K_fertilizer",
 		response_vars = "yield;yield_marketable;fwy_residue;plant_density",
 		carob_contributor = NA,
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5.6",
 		carob_date = "202?-??-??",
 		carob_completion = 85
 	)
 
-	na_vals <- c("", "NA", "na", "<QL", "no_thinning")
-	as_iso <- function(x) {
-		if (inherits(x, "POSIXt") || inherits(x, "Date")) {
-			return(as.character(as.Date(x)))
-		}
-		x <- trimws(as.character(x))
-		out <- rep(NA_character_, length(x))
-		is_iso <- grepl("^\\d{4}-\\d{2}-\\d{2}", x)
-		out[is_iso] <- substr(x[is_iso], 1, 10)
-		is_num <- !is_iso & !is.na(x) & grepl("^\\d+(\\.\\d+)?$", x)
-		if (any(is_num)) {
-			out[is_num] <- as.character(as.Date(as.numeric(x[is_num]), origin="1899-12-30"))
-		}
-		out
-	}
+	f1 <- ff[basename(ff) == "1_DATA_SOIL_SOERE-PRO_SENEGAL.xlsx"]
+	f2 <- ff[basename(ff) == "2_DATA_FERTILIZATION_SOERE-PRO_SENEGAL.xlsx"]
+	f3 <- ff[basename(ff) == "3_DATA_MANAGEMENT_SOERE-PRO_SENEGAL.xlsx"]
+	f4 <- ff[basename(ff) == "4_DATA_CROP_CARROT_SOERE-PRO_SENEGAL.xlsx"]
+	f5 <- ff[basename(ff) == "5_DATA_CROP_LETTUCE_SOERE-PRO_SENEGAL.xlsx"]
+	f6 <- ff[basename(ff) == "6_DATA_CROP_TOMATO_SOERE-PRO_SENEGAL.xlsx"]
 
-	f_soil <- ff[basename(ff) == "1_DATA_SOIL_SOERE-PRO_SENEGAL.xlsx"]
-	f_fert <- ff[basename(ff) == "2_DATA_FERTILIZATION_SOERE-PRO_SENEGAL.xlsx"]
-	f_mgmt <- ff[basename(ff) == "3_DATA_MANAGEMENT_SOERE-PRO_SENEGAL.xlsx"]
-	f_car  <- ff[basename(ff) == "4_DATA_CROP_CARROT_SOERE-PRO_SENEGAL.xlsx"]
-	f_let  <- ff[basename(ff) == "5_DATA_CROP_LETTUCE_SOERE-PRO_SENEGAL.xlsx"]
-	f_tom  <- ff[basename(ff) == "6_DATA_CROP_TOMATO_SOERE-PRO_SENEGAL.xlsx"]
+	nas <- c("", "NA", "na", "<QL", "no_thinning")
+	r1 <- carobiner::read.excel(f1, sheet="data_SOIL", na=nas)
+	# analysis and amounts of the organic and mineral fertilizers
+	r2a <- carobiner::read.excel(f2, sheet="data_CHEM_PROPERTIES", na=nas)
+	r2b <- carobiner::read.excel(f2, sheet="data_AMOUNT", na=nas)
+	r3 <- carobiner::read.excel(f3, sheet="data_MANAGEMENT", na=nas)
+	# harvest, moisture, and pests and diseases by crop
+	r4a <- carobiner::read.excel(f4, sheet="data_CARROT_harvest", na=nas)
+	r4b <- carobiner::read.excel(f4, sheet="data_CARROT_dry_weight", na=nas)
+	r4c <- carobiner::read.excel(f4, sheet="data_CARROT_observations", na=nas)
+	r5a <- carobiner::read.excel(f5, sheet="data_LETTUCE_harvest ", na=nas)
+	r5b <- carobiner::read.excel(f5, sheet="data_LETTUCE_dry_weight", na=nas)
+	r5c <- carobiner::read.excel(f5, sheet="data_LETTUCE_observations", na=nas)
+	r6a <- carobiner::read.excel(f6, sheet="data_TOMATO_harvest", na=nas)
+	r6b <- carobiner::read.excel(f6, sheet="data_TOMATO_dry_weight", na=nas)
+	r6c <- carobiner::read.excel(f6, sheet="data_TOMATO_observations", na=nas)
 
-	r_amt  <- carobiner::read.excel(f_fert, sheet="data_AMOUNT", na=na_vals)
-	r_chem <- carobiner::read.excel(f_fert, sheet="data_CHEM_PROPERTIES", na=na_vals)
-	r_mgmt <- carobiner::read.excel(f_mgmt, sheet="data_MANAGEMENT", na=na_vals)
-	r_soil <- carobiner::read.excel(f_soil, sheet="data_SOIL", na=na_vals)
-
-	# Fertilization amounts + OWP batch chemical properties
-	om_map <- c(
-		sewage_sludge = "sludge",
-		poultry_litter = "poultry manure",
-		digestate = "digestate",
-		synthetic_fertilizer = "none"
+	# composition of the organic products (mean if there was more than one batch for a crop)
+	d2a <- data.frame(
+		Cycle = r2a$Cycle,
+		crop = tolower(r2a$Crop),
+		product = tolower(r2a$Fertilizer_type),
+		DM = as.numeric(r2a$DM) / 100,
+		# g/kg and mg/kg of dry matter to fractions
+		N = as.numeric(r2a$N_tot) / 1000,
+		P = as.numeric(r2a$P_tot) / 1e6,
+		K = as.numeric(r2a$K_tot) / 1e6
 	)
-	chem_key <- tolower(trimws(as.character(r_chem$Fertilizer_type)))
-	chem_df <- data.frame(
-		Cycle = r_chem$Cycle,
-		Crop = r_chem$Crop,
-		ft_key = chem_key,
-		DM = as.numeric(r_chem$DM),
-		# g/kg DM -> fraction (* 1e-3); mg/kg DM -> fraction (* 1e-6)
-		N_frac = as.numeric(r_chem$N_tot) / 1000,
-		P_frac = as.numeric(r_chem$P_tot) / 1e6,
-		K_frac = as.numeric(r_chem$K_tot) / 1e6
-	)
-	chem_df <- chem_df[chem_df$ft_key %in% c("sewage_sludge", "poultry_litter", "digestate"), ]
-	chem_agg <- aggregate(cbind(DM, N_frac, P_frac, K_frac) ~ Cycle + Crop + ft_key, chem_df,
-		function(x) if (all(is.na(x))) NA_real_ else mean(x, na.rm=TRUE), na.action=na.pass)
-
-	ft_amt_key <- tolower(trimws(as.character(r_amt$Fertilizer_type)))
-	npk <- as.numeric(r_amt$Amount_applied_chem_10_10_20)
-	urea <- as.numeric(r_amt$Amount_applied_chem_urea)
-	sop <- as.numeric(r_amt$Amount_applied_chem_K2SO4)
-	om_t <- unname(om_map[ft_amt_key])
-	om_amt <- ifelse(om_t == "none", 0, as.numeric(r_amt$Amount_applied_OWP) * 1000)
-	om_t[om_amt == 0] <- "none"
-
-	ft_str <- mapply(function(a, b, c) {
-		v <- c(if (!is.na(a) && a > 0) "NPK", if (!is.na(b) && b > 0) "urea", if (!is.na(c) && c > 0) "SOP")
-		if (length(v) == 0) "none" else paste(v, collapse="; ")
-	}, npk, urea, sop, USE.NAMES=FALSE)
-
-	d_fert <- data.frame(
-		Year = as.integer(r_amt$Year),
-		Cycle = as.character(r_amt$Cycle),
-		Crop = as.character(r_amt$Crop),
-		Treatment = as.character(r_amt$Treatment),
-		ft_key = ft_amt_key,
-		OM_type = om_t,
-		OM_amount = om_amt,
-		OM_used = om_amt > 0,
+	d2a <- aggregate(cbind(DM, N, P, K) ~ Cycle + crop + product, d2a, mean, na.rm=TRUE, na.action=na.pass)
+	
+	npk <- r2b$Amount_applied_chem_10_10_20
+	urea <- r2b$Amount_applied_chem_urea
+	sop <- r2b$Amount_applied_chem_K2SO4
+	d2b <- data.frame(
+		Cycle = r2b$Cycle,
+		crop = tolower(r2b$Crop),
+		treatment = r2b$Treatment,
+		product = tolower(r2b$Fertilizer_type),
+		npk = npk,
+		topdressing = urea + sop,
+		fertilizer_used = (npk + urea + sop) > 0,
+		fertilizer_type = paste0(ifelse(npk > 0, "NPK;", ""), ifelse(urea > 0, "urea;", ""), ifelse(sop > 0, "SOP;", "")),
+		fertilizer_amount = npk + urea + sop,
 		N_fertilizer = npk * 0.10 + urea * 0.46,
 		P_fertilizer = npk * 0.10 / 2.29,
-		K_fertilizer = npk * 0.20 / 1.2051 + sop * 0.415,
-		fertilizer_used = (npk + urea + sop) > 0,
-		fertilizer_type = ft_str
+		# the potassium sulfate had 51% K2O (Vermeire et al. 2026)
+		K_fertilizer = (npk * 0.20 + sop * 0.51) / 1.2051,
+		# tonnes of raw matter to kg
+		OM_amount = r2b$Amount_applied_OWP * 1000
 	)
-	d_fert <- merge(d_fert, chem_agg, by=c("Cycle", "Crop", "ft_key"), all.x=TRUE)
-	om_dm_kg <- d_fert$OM_amount * (d_fert$DM / 100)
-	d_fert$N_organic <- ifelse(d_fert$OM_used, om_dm_kg * d_fert$N_frac, 0)
-	d_fert$P_organic <- ifelse(d_fert$OM_used, om_dm_kg * d_fert$P_frac, 0)
-	d_fert$K_organic <- ifelse(d_fert$OM_used, om_dm_kg * d_fert$K_frac, 0)
-	d_fert <- d_fert[, c("Cycle", "Crop", "Treatment", "OM_type", "OM_amount", "OM_used",
-		"N_organic", "P_organic", "K_organic", "N_fertilizer", "P_fertilizer", "K_fertilizer",
-		"fertilizer_used", "fertilizer_type")]
+	d2b$fertilizer_type <- sub(";$", "", d2b$fertilizer_type)
+	d2b$fertilizer_type[d2b$fertilizer_type == ""] <- "none"
+	d2b$OM_used <- d2b$OM_amount > 0
+	d2b$OM_type <- c("sewage sludge (dried, municipal)", "poultry litter", "digestate", "none")[
+		match(d2b$product, c("sewage_sludge", "poultry_litter", "digestate", "synthetic_fertilizer"))]
+	d2 <- merge(d2b, d2a, by=c("Cycle", "crop", "product"), all.x=TRUE)
+	d2$N_organic <- ifelse(d2$OM_used, d2$OM_amount * d2$DM * d2$N, 0)
+	d2$P_organic <- ifelse(d2$OM_used, d2$OM_amount * d2$DM * d2$P, 0)
+	d2$K_organic <- ifelse(d2$OM_used, d2$OM_amount * d2$DM * d2$K, 0)
+	d2$product <- d2$DM <- d2$N <- d2$P <- d2$K <- NULL
 
-	# Management dates and cultivars (3_DATA_MANAGEMENT README)
-	var_map <- c(Tomato = "Mongal", Lettuce = "Eden", Carrot = "Pamela +")
-	d_mgmt <- data.frame(
-		Cycle = as.character(r_mgmt$Cycle),
-		Crop = as.character(r_mgmt$Crop),
-		variety = unname(var_map[as.character(r_mgmt$Crop)]),
-		planting_date = as_iso(r_mgmt$Date_sowing),
-		transplanting_date = ifelse(r_mgmt$Crop == "Carrot", NA_character_, as_iso(r_mgmt$Date_transplanting_or_thinning)),
-		harvest_date = as_iso(r_mgmt$Harvest_date),
-		land_prep_method = "tillage",
-		land_prep_date = as_iso(r_mgmt$Tillage_start_date),
-		fertilizer_date = ifelse(
-			!is.na(as_iso(r_mgmt$SF_application_date)) & !is.na(as_iso(r_mgmt$Date_chemical_complementation)),
-			paste(as_iso(r_mgmt$SF_application_date), as_iso(r_mgmt$Date_chemical_complementation), sep="; "),
-			as_iso(r_mgmt$SF_application_date)
-		)
+	d3 <- data.frame(
+		Cycle = r3$Cycle,
+		crop = tolower(r3$Crop),
+		planting_date = as.character(as.Date(r3$Date_sowing)),
+		transplanting_date = as.character(as.Date(r3$Date_transplanting_or_thinning)),
+		harvest_date = as.character(as.Date(r3$Harvest_date)),
+		land_prep_date = as.character(as.Date(r3$Tillage_start_date)),
+		OM_date = as.character(as.Date(r3$OWP_application_date)),
+		npk_date = as.character(as.Date(r3$SF_application_date)),
+		top_date = as.character(as.Date(r3$Date_chemical_complementation))
 	)
+	# for carrot this is the date of thinning
+	d3$transplanting_date[d3$crop == "carrot"] <- NA
 
-	# 1) Carrot (per 8 m2 cropping bed)
-	r_car <- carobiner::read.excel(f_car, sheet="data_CARROT_harvest", na=na_vals)
-	r_cdw <- carobiner::read.excel(f_car, sheet="data_CARROT_dry_weight", na=na_vals)
-	# Exclude C1 D100/D200 placeholder rows (digestate started in C2; all observations NA)
-	r_car <- r_car[!(r_car$Cycle == "C1" & r_car$Treatment %in% c("D100", "D200")), ]
-	d_car <- data.frame(
-		Year = as.integer(r_car$Year),
-		Cycle = as.character(r_car$Cycle),
-		Crop = "Carrot",
-		Treatment = as.character(r_car$Treatment),
-		Plot = as.character(r_car$Plot),
-		plot_id = paste(r_car$Plot, r_car$Cropping_bed, sep="_"),
-		plot_area = 8,
+	# kg per bed of 8 m2
+	d4 <- data.frame(
+		Cycle = r4a$Cycle,
 		crop = "carrot",
-		yield = as.numeric(r_car$Tot_weight_carrots) / 8 * 10000,
-		yield_part = "roots",
-		yield_marketable = as.numeric(r_car$Weight_diam_sup_2cm) / 8 * 10000,
-		fwy_residue = as.numeric(r_car$Total_weight_leaves) / 8 * 10000,
-		plant_density = as.numeric(r_car$Tot_nb_carrots) / 8 * 10000,
-		harvest_date_obs = NA_character_
-	)
-	d_cdw <- data.frame(
-		Cycle = as.character(r_cdw$Cycle),
-		Plot = as.character(r_cdw$Plot),
-		yield_moisture = as.numeric(r_cdw$Perc_hum_carrot_root)
-	)
-	d_car <- merge(d_car, d_cdw, by=c("Cycle", "Plot"), all.x=TRUE)
-
-	# 2) Lettuce (per 8 m2 cropping bed)
-	r_let <- carobiner::read.excel(f_let, sheet="data_LETTUCE_harvest ", na=na_vals)
-	r_ldw <- carobiner::read.excel(f_let, sheet="data_LETTUCE_dry_weight", na=na_vals)
-	r_let <- r_let[!(r_let$Cycle == "C1" & r_let$Treatment %in% c("D100", "D200")), ]
-	d_let <- data.frame(
-		Year = as.integer(r_let$Year),
-		Cycle = as.character(r_let$Cycle),
-		Crop = "Lettuce",
-		Treatment = as.character(r_let$Treatment),
-		Plot = as.character(r_let$Plot),
-		plot_id = paste(r_let$Plot, r_let$Cropping_bed, sep="_"),
+		treatment = r4a$Treatment,
+		plot_id = r4a$Plot,
+		bed = as.integer(r4a$Cropping_bed),
 		plot_area = 8,
+		yield = r4a$Tot_weight_carrots / 8 * 10000,
+		yield_marketable = r4a$Weight_diam_sup_2cm / 8 * 10000,
+		fwy_residue = r4a$Total_weight_leaves / 8 * 10000,
+		plant_density = r4a$Tot_nb_carrots / 8 * 10000
+	)
+	d4b <- data.frame(
+		Cycle = r4b$Cycle,
+		plot_id = r4b$Plot,
+		yield_moisture = r4b$Perc_hum_carrot_root
+	)
+	d4 <- merge(d4, d4b, by=c("Cycle", "plot_id"), all.x=TRUE)
+
+	d5 <- data.frame(
+		Cycle = r5a$Cycle,
 		crop = "lettuce",
-		yield = as.numeric(r_let$Tot_weight_lettuce) / 8 * 10000,
-		yield_part = "leaves",
-		yield_marketable = as.numeric(r_let$Weight_headed) / 8 * 10000,
-		fwy_residue = NA_real_,
-		plant_density = as.numeric(r_let$Tot_nb_lettuce) / 8 * 10000,
-		harvest_date_obs = NA_character_
+		treatment = r5a$Treatment,
+		plot_id = r5a$Plot,
+		bed = as.integer(r5a$Cropping_bed),
+		plot_area = 8,
+		yield = r5a$Tot_weight_lettuce / 8 * 10000,
+		yield_marketable = r5a$Weight_headed / 8 * 10000,
+		plant_density = r5a$Tot_nb_lettuce / 8 * 10000
 	)
-	d_ldw <- data.frame(
-		Cycle = as.character(r_ldw$Cycle),
-		Plot = as.character(r_ldw$Plot),
-		yield_moisture = as.numeric(r_ldw$Perc_hum_lettuce_leaves)
+	d5b <- data.frame(
+		Cycle = r5b$Cycle,
+		plot_id = r5b$Plot,
+		yield_moisture = r5b$Perc_hum_lettuce_leaves
 	)
-	d_let <- merge(d_let, d_ldw, by=c("Cycle", "Plot"), all.x=TRUE)
+	d5 <- merge(d5, d5b, by=c("Cycle", "plot_id"), all.x=TRUE)
 
-	# 3) Tomato (5 weekly harvests H1-H5 per 48 m2 cropped plot -> seasonal sum in d, weekly picks in long)
-	r_tom <- carobiner::read.excel(f_tom, sheet="data_TOMATO_harvest", na=na_vals)
-	r_tdw <- carobiner::read.excel(f_tom, sheet="data_TOMATO_dry_weight", na=na_vals)
-	tom_tot_kg <- as.numeric(r_tom$Cat1_tot_weight) + as.numeric(r_tom$Cat2_weight) +
-		as.numeric(r_tom$Cat3_weight) + as.numeric(r_tom$Cat4_weight) + as.numeric(r_tom$Cat5_weight)
-	tom_pick <- data.frame(
-		Year = as.integer(r_tom$Year),
-		Cycle = as.character(r_tom$Cycle),
-		Treatment = as.character(r_tom$Treatment),
-		Plot = as.character(r_tom$Plot),
-		harvest_number = as.character(r_tom$Harvest_nb),
-		date = as_iso(r_tom$Date_harvest),
-		yield = tom_tot_kg / 48 * 10000,
-		yield_marketable = as.numeric(r_tom$Cat1_tot_weight) / 48 * 10000,
-		plant_density = as.numeric(r_tom$Nb_plants) / 48 * 10000
+	# tomato: five weekly harvests of the 48 m2 with crops
+	d6a <- data.frame(
+		Cycle = r6a$Cycle,
+		treatment = r6a$Treatment,
+		plot_id = r6a$Plot,
+		Harvest_nb = r6a$Harvest_nb,
+		order = as.integer(sub("H", "", r6a$Harvest_nb)),
+		date = as.character(as.Date(r6a$Date_harvest)),
+		yield = (r6a$Cat1_tot_weight + r6a$Cat2_weight + r6a$Cat3_weight + r6a$Cat4_weight + r6a$Cat5_weight) / 48 * 10000,
+		yield_marketable = r6a$Cat1_tot_weight / 48 * 10000,
+		plant_density = r6a$Nb_plants / 48 * 10000
 	)
-	tom_dw_pick <- data.frame(
-		Year = as.integer(r_tdw$Year),
-		Cycle = as.character(r_tdw$Cycle),
-		Plot = as.character(r_tdw$Plot),
-		harvest_number = as.character(r_tdw$Harvest_nb),
-		yield_moisture = as.numeric(r_tdw$Perc_hum_tomato_fruit)
+	d6b <- data.frame(
+		Cycle = r6b$Cycle,
+		plot_id = r6b$Plot,
+		Harvest_nb = r6b$Harvest_nb,
+		yield_moisture = r6b$Perc_hum_tomato_fruit
 	)
-	tom_dw_plot <- aggregate(yield_moisture ~ Year + Cycle + Plot, tom_dw_pick,
-		function(x) if (all(is.na(x))) NA_real_ else mean(x, na.rm=TRUE), na.action=na.pass)
+	d6 <- aggregate(cbind(yield, yield_marketable) ~ Cycle + treatment + plot_id, d6a, sum)
+	d6 <- merge(d6, aggregate(plant_density ~ Cycle + plot_id, d6a, max), by=c("Cycle", "plot_id"), all.x=TRUE)
+	d6 <- merge(d6, aggregate(yield_moisture ~ Cycle + plot_id, d6b, mean), by=c("Cycle", "plot_id"), all.x=TRUE)
+	d6$crop <- "tomato"
+	d6$plot_area <- 48
 
-	tom_sum <- aggregate(cbind(yield, yield_marketable) ~ Year + Cycle + Treatment + Plot, tom_pick, sum, na.rm=TRUE)
-	tom_pd  <- aggregate(plant_density ~ Year + Cycle + Treatment + Plot, tom_pick,
-		function(x) if (all(is.na(x))) NA_real_ else max(x, na.rm=TRUE), na.action=na.pass)
-	tom_hd  <- aggregate(date ~ Year + Cycle + Treatment + Plot, tom_pick,
-		function(x) if (all(is.na(x))) NA_character_ else max(x, na.rm=TRUE), na.action=na.pass)
-	names(tom_hd)[5] <- "harvest_date_obs"
+	d <- carobiner::bindr(d4, d5, d6)
+	# digestate was not used in the first cycle; these rows have no data
+	d <- d[!(d$Cycle == "C1" & d$treatment %in% c("D100", "D200")), ]
+	d <- merge(d, d2, by=c("Cycle", "crop", "treatment"), all.x=TRUE)
+	d <- merge(d, d3, by=c("Cycle", "crop"), all.x=TRUE)
 
-	d_tom <- merge(tom_sum, tom_pd, by=c("Year", "Cycle", "Treatment", "Plot"), all.x=TRUE)
-	d_tom <- merge(d_tom, tom_hd, by=c("Year", "Cycle", "Treatment", "Plot"), all.x=TRUE)
-	d_tom <- merge(d_tom, tom_dw_plot, by=c("Year", "Cycle", "Plot"), all.x=TRUE)
-	d_tom$Crop <- "Tomato"
-	d_tom$plot_id <- d_tom$Plot
-	d_tom$plot_area <- 48
-	d_tom$crop <- "tomato"
-	d_tom$yield_part <- "fruit"
-	d_tom$fwy_residue <- NA_real_
+	# NPK was given at transplanting or thinning; urea and potassium sulfate halfway through the season
+	d$fertilizer_date <- ifelse(d$npk > 0 & d$topdressing > 0, paste(d$npk_date, d$top_date, sep=";"),
+		ifelse(d$npk > 0, d$npk_date, ifelse(d$topdressing > 0, d$top_date, NA)))
+	d$OM_date[!d$OM_used] <- NA
+	d$npk <- d$topdressing <- d$npk_date <- d$top_date <- NULL
 
-	cols_union <- c("Cycle", "Crop", "Treatment", "Plot", "plot_id", "plot_area", "crop",
-		"yield", "yield_part", "yield_marketable", "yield_moisture", "fwy_residue",
-		"plant_density", "harvest_date_obs")
-	d <- rbind(d_car[, cols_union], d_let[, cols_union], d_tom[, cols_union])
-	d <- merge(d, d_fert, by=c("Cycle", "Crop", "Treatment"), all.x=TRUE)
-	d <- merge(d, d_mgmt, by=c("Cycle", "Crop"), all.x=TRUE)
-	d$harvest_date[!is.na(d$harvest_date_obs)] <- d$harvest_date_obs[!is.na(d$harvest_date_obs)]
-	d$harvest_date_obs <- NULL
-
-	d$trial_id <- paste("Sangalkam", d$Cycle, sep="_")
-	d$treatment <- d$Treatment
-	d$rep <- as.integer(sub(".*_", "", d$Plot))
+	d$variety <- c(tomato="Mongal", lettuce="Eden", carrot="Pamela +")[d$crop]
+	d$yield_part <- c(tomato="fruit", lettuce="leaves", carrot="roots")[d$crop]
 	d$yield_isfresh <- TRUE
-	d$crop_rotation <- "tomato; lettuce; carrot"
+	# Vermeire et al. (2026)
+	d$plant_spacing <- c(tomato=50, lettuce=30, carrot=NA)[d$crop]
+	d$row_spacing <- c(tomato=NA, lettuce=NA, carrot=25)[d$crop]
+	d$land_prep_method <- "tillage"
+	d$land_prep_implement <- "manual"
+	d$weeding_done <- TRUE
+	d$weeding_method <- "manual"
+	d$pesticide_used <- FALSE
+	d$irrigated <- TRUE
+
+	# soil, sampled after carrot. C0 was sampled just before the first crop (lettuce)
+	depth <- do.call(rbind, strsplit(r1$Depth_soil, "_"))
+	long1 <- data.frame(
+		trial_id = ifelse(r1$Cycle == "C0", "Sangalkam_C1_lettuce", paste0("Sangalkam_", r1$Cycle, "_carrot")),
+		plot_id = r1$Plot,
+		date = as.character(as.Date(r1$Date_sampling)),
+		timing = ifelse(r1$Cycle == "C0", "before the experiment", "end of the rotation cycle"),
+		depth_top = as.numeric(depth[,1]),
+		depth_bottom = as.numeric(depth[,2]),
+		soil_clay = r1$Clay,
+		soil_silt_fine = r1$Fine_silt,
+		soil_silt_coarse = r1$Coarse_silt,
+		soil_silt = r1$Fine_silt + r1$Coarse_silt,
+		soil_sand_fine = r1$Fine_sand,
+		soil_sand_coarse = r1$Coarse_sand,
+		soil_sand = r1$Fine_sand + r1$Coarse_sand,
+		soil_pH = r1$pH_H2O,
+		soil_pH_KCl = r1$pH_KCl,
+		soil_NO3 = r1$N_NO3,
+		soil_NH4 = r1$N_NH4,
+		# g/kg to mg/kg
+		soil_N_total = r1$N_tot * 1000,
+		# g/kg to %
+		soil_C_total = r1$C_tot / 10,
+		soil_SOC = r1$C_org / 10,
+		soil_P_total = r1$P_tot,
+		soil_P = r1$P_avail,
+		soil_Ca_exch = r1$Ca_exch,
+		soil_Mg_exch = r1$Mg_exch,
+		soil_Na_exch = r1$Na_exch,
+		soil_K_exch = r1$K_exch,
+		soil_CEC = r1$CEC
+	)
+
+	d$trial_id <- paste("Sangalkam", d$Cycle, d$crop, sep="_")
+	d$Cycle <- NULL
+	d$rep <- as.integer(sub(".*_", "", d$plot_id))
+
+	# plots with bare soil, without crops since 2016, only have soil data
+	bare <- unique(long1[grepl("^BS", long1$plot_id), c("trial_id", "plot_id")])
+	bare$treatment <- bare$plot_id
+	bare$crop <- "none"
+	bare$yield_part <- "none"
+	d <- carobiner::bindr(d, bare)
+	d$record_id <- 1:nrow(d)
+
+	d$crop_rotation <- ifelse(d$crop == "none", NA, "tomato;lettuce;carrot")
 	d$country <- "Senegal"
 	d$adm1 <- "Dakar"
 	d$adm2 <- "Rufisque"
 	d$location <- "Sangalkam"
-	# ISRA Sangalkam SOERE PRO site (14°47'34"N, 17°13'30"W, 10 m; Vermeire et al. 2026)
+	# 14d47'34" N, 17d13'30" W, 10 m (Vermeire et al. 2026)
 	d$longitude <- -17.2250
 	d$latitude <- 14.7928
 	d$elevation <- 10
 	d$geo_from_source <- TRUE
-	# Market gardening plots are irrigated year-round in Sangalkam
-	d$irrigated <- TRUE
+	d$soil_type <- "Arenosol"
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 
-	d$Cycle <- d$Crop <- d$Treatment <- d$Plot <- NULL
+	# the individual tomato harvests
+	long2 <- merge(d6a, d6b, by=c("Cycle", "plot_id", "Harvest_nb"), all.x=TRUE)
+	long2$trial_id <- paste0("Sangalkam_", long2$Cycle, "_tomato")
+	long2$timing <- paste("harvest", long2$order)
+	long2 <- long2[, c("trial_id", "plot_id", "date", "timing", "order", "yield", "yield_marketable", "yield_moisture")]
+	names(long2)[6:8] <- c("harvest_yield", "harvest_yield_marketable", "harvest_yield_moisture")
 
-	# Long table 1: weekly tomato picks (H1-H5)
-	tom_long <- merge(tom_pick, tom_dw_pick[tom_dw_pick$harvest_number != "H1-5", ],
-		by=c("Year", "Cycle", "Plot", "harvest_number"), all.x=TRUE)
-	long_tom <- data.frame(
-		trial_id = paste("Sangalkam", tom_long$Cycle, sep="_"),
-		plot_id = tom_long$Plot,
-		date = tom_long$date,
-		harvest_number = tom_long$harvest_number,
-		harvest_yield = tom_long$yield,
-		harvest_yield_marketable = tom_long$yield_marketable,
-		harvest_yield_moisture = tom_long$yield_moisture
+	# Percentage of the observed plants with a disease or pest (0 = absent, 1 = present, -1 = dead plant)
+	incidence <- function(r, crop, date, v, type, value) {
+		x <- as.numeric(r[[v]])
+		x[x < 0] <- NA
+		a <- aggregate(list(incidence = x * 100), list(trial_id = paste("Sangalkam", r$Cycle, crop, sep="_"), 
+			plot_id = gsub("-", "_", r$Plot), date = date), mean, na.rm=TRUE)
+		a <- a[!is.na(a$incidence), ]
+		if (type == "pest") {
+			a$pest_incidence <- as.integer(round(a$incidence))
+			a$pest_species <- value
+		} else {
+			a$disease_incidence <- as.character(round(a$incidence))
+			a$disease <- value
+		}
+		a$incidence <- NULL
+		a
+	}
+	dat4 <- d3$harvest_date[match(paste(r4c$Cycle, "carrot"), paste(d3$Cycle, d3$crop))]
+	dat5 <- d3$harvest_date[match(paste(r5c$Cycle, "lettuce"), paste(d3$Cycle, d3$crop))]
+	dat6 <- as.character(as.Date(r6c$Observation_date))
+	long3 <- carobiner::bindr(
+		incidence(r4c, "carrot", dat4, "Powdery_mildew_leaves", "disease", "powdery mildew"),
+		incidence(r4c, "carrot", dat4, "Alternaria_disease_leaves", "disease", "alternaria disease"),
+		incidence(r4c, "carrot", dat4, "Nematodes_roots", "pest", "nematode"),
+		incidence(r4c, "carrot", dat4, "Cuscuta_leaves", "pest", "Cuscuta"),
+		incidence(r5c, "lettuce", dat5, "Leaf_miner", "pest", "leafminer"),
+		incidence(r5c, "lettuce", dat5, "Brown_spots_leaves", "disease", "leaf spot"),
+		incidence(r5c, "lettuce", dat5, "Nematodes_roots", "pest", "nematode"),
+		incidence(r5c, "lettuce", dat5, "Root_necrosis", "disease", "root necrosis"),
+		incidence(r6c, "tomato", dat6, "TYLCV", "disease", "tomato yellow leaf curl"),
+		incidence(r6c, "tomato", dat6, "Bacterial_wilt", "disease", "bacterial wilt"),
+		incidence(r6c, "tomato", dat6, "Alternaria_disease", "disease", "alternaria disease"),
+		incidence(r6c, "tomato", dat6, "Bacterial_leaf_spot", "disease", "bacterial leaf spot"),
+		incidence(r6c, "tomato", dat6, "Helicoverpa_armigera", "pest", "Helicoverpa armigera"),
+		incidence(r6c, "tomato", dat6, "Tuta_absoluta", "pest", "Tuta absoluta"),
+		incidence(r6c, "tomato", dat6, "Aleyrodoidea", "pest", "whitefly"),
+		incidence(r6c, "tomato", dat6, "Mites", "pest", "mites"),
+		incidence(r6c, "tomato", dat6, "Mealybug", "pest", "Pseudococcus viburni"),
+		incidence(r6c, "tomato", dat6, "Nesidiocoris_tenuis", "pest", "Nesidiocoris tenuis"),
+		incidence(r6c, "tomato", dat6, "Liriomyza_sp", "pest", "Liriomyza"),
+		incidence(r6c, "tomato", dat6, "Aphids", "pest", "aphid"),
+		incidence(r6c, "tomato", dat6, "Grasshopper", "pest", "grasshopper"),
+		incidence(r6c, "tomato", dat6, "Thrips_sp", "pest", "thrips"),
+		incidence(r6c, "tomato", dat6, "Caterpillars", "pest", "caterpillar"),
+		incidence(r6c, "tomato", dat6, "Spodoptera_sp", "pest", "Spodoptera")
 	)
 
-	# Long table 2: annual multi-depth soil measurements (1_DATA_SOIL_SOERE-PRO_SENEGAL.xlsx)
-	dp <- strsplit(as.character(r_soil$Depth_soil), "_")
-	dtop <- as.numeric(vapply(dp, `[`, character(1), 1))
-	dbot <- as.numeric(vapply(dp, `[`, character(1), 2))
-	# C0 baseline soil (Feb 2016) is linked to Sangalkam_C1 so trial_id matches wide records
-	soil_cyc <- ifelse(as.character(r_soil$Cycle) == "C0", "C1", as.character(r_soil$Cycle))
-	long_soil <- data.frame(
-		trial_id = paste("Sangalkam", soil_cyc, sep="_"),
-		plot_id = as.character(r_soil$Plot),
-		date = as_iso(r_soil$Date_sampling),
-		depth_top = dtop,
-		depth_bottom = dbot,
-		soil_clay = as.numeric(r_soil$Clay),
-		soil_silt_fine = as.numeric(r_soil$Fine_silt),
-		soil_silt_coarse = as.numeric(r_soil$Coarse_silt),
-		soil_silt = as.numeric(r_soil$Fine_silt) + as.numeric(r_soil$Coarse_silt),
-		soil_sand_fine = as.numeric(r_soil$Fine_sand),
-		soil_sand_coarse = as.numeric(r_soil$Coarse_sand),
-		soil_sand = as.numeric(r_soil$Fine_sand) + as.numeric(r_soil$Coarse_sand),
-		soil_pH = as.numeric(r_soil$pH_H2O),
-		soil_pH_KCl = as.numeric(r_soil$pH_KCl),
-		soil_NO3 = as.numeric(r_soil$N_NO3),
-		soil_NH4 = as.numeric(r_soil$N_NH4),
-		# g N/kg -> mg N/kg
-		soil_N_total = as.numeric(r_soil$N_tot) * 1000,
-		# g C/kg -> %
-		soil_C_total = as.numeric(r_soil$C_tot) / 10,
-		soil_SOC = as.numeric(r_soil$C_org) / 10,
-		soil_P_total = as.numeric(r_soil$P_tot),
-		soil_P = as.numeric(r_soil$P_avail),
-		soil_Ca_exch = as.numeric(r_soil$Ca_exch),
-		soil_Mg_exch = as.numeric(r_soil$Mg_exch),
-		soil_Na_exch = as.numeric(r_soil$Na_exch),
-		soil_K_exch = as.numeric(r_soil$K_exch),
-		soil_CEC = as.numeric(r_soil$CEC)
-	)
-	long_soil$soil_P_method <- ifelse(!is.na(long_soil$soil_P), "Olsen", NA_character_)
+	long <- carobiner::bindr(long1, long2, long3)
 
-	long <- carobiner::bindr(long_tom, long_soil)
-	carobiner::write_files(path, meta, d, long=long, notes=notes)
+	soilmeta <- data.frame(variable="soil_P", method="Olsen")
+
+	carobiner::write_files(path, meta, d, long=long, var_meta=soilmeta, issues=issues, notes=notes)
 }

@@ -9,12 +9,22 @@ Maize experiment with increasing rates of nitrogen to develop a calibration for 
 This experiments were established with different rates of nitrogen in order to generate a wide range of values for NDVI and grain yield in order to develop a calibration model for the GreenSeeker in Yucatan.
 "
 
+issues <- "
+	The yields are low (863 to 1564 kg/ha) for an irrigated hybrid, and do not respond to N.
+	The harvest population is the same count (28 plants) for each plot, divided by the plot size.
+	It is not reported if the trial was on farm or on a station.
+"
+
 notes <- "
-	Maize N-rate trial for GreenSeeker calibration at Muna, Yucatan (2012-13); approximate municipality centroid imputed.
-	Yield is kg/ha at 14% moisture; 70 kg/ha P2O5 converted to elemental P; potassium dash stored as 0.
-	Final NDVI column dated 2012-01-06 (following Nov-Dec 2012 readings after 2012-10-27 planting) corrected for year-rollover typo to 2013-01-06.
-	MISSING: harvest_date (not reported in workbook).
-	NOT PROCESSED: map sheet plot layout and phenology stage dates in Variable Description.
+	Phenology stages are in the long table, with the NDVI on the same date.
+	sampled_plot_area is the harvested area ('Plot size' in the data sheets); plot_area is from the Map sheet.
+	The N and P products are not reported; fertilizer_type is 'unknown'.
+	plant_density is the population at harvest.
+	Coordinates are for the municipality; geo_uncertainty is the distance to its farthest border (GADM 4.1).
+	The NDVI date '2012-01-06' is 2013-01-06; its growth stage 'V19-V18' is V18-V19.
+	The first irrigation (2012-10-26) was the day before planting.
+	MISSING: harvest_date.
+	NOT PROCESSED: the field map.
 "
 
 	uri <- "hdl:11529/10548720"
@@ -31,85 +41,86 @@ notes <- "
 		response_vars = "yield;NDVI",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
-		carob_LLM = "Gemini 4 Neon",
-		carob_completion = 80
+		carob_LLM = "Gemini 4 Neon;Claude Opus 5.6",
+		carob_completion = 95
 	)
 
 	f <- ff[basename(ff) == "GreenSeeker Yucatan 2012-2013.xlsx"]
-	r1 <- carobiner::read.excel(f, sheet="Data-Muna", col_names=FALSE)
-	hdr <- as.character(unlist(r1[1, ]))
-	unit <- as.character(unlist(r1[2, ]))
-	r <- r1[-(1:2), ]
-	r <- r[!is.na(r[[1]]), ]
 
-	r2 <- carobiner::read.excel(f, sheet="Variable Description", col_names=FALSE)
-	lab <- trimws(as.character(r2[[2]]))
-	val <- trimws(as.character(r2[[3]]))
-	pick <- function(label) {
-		i <- which(lab == label)
-		if (length(i) == 0) NA_character_ else val[i[1]]
-	}
-	excel_date <- function(x) {
-		as.character(as.Date(as.numeric(x), origin="1899-12-30"))
-	}
+	r1 <- carobiner::read.excel.hdr(f, sheet="Data-Muna", hdr=1, skip=3)
 
-	p_txt <- pick("Phosphorus fertilizer rate")
-	p_num <- as.numeric(strsplit(p_txt, " ")[[1]][1])
-	k_txt <- pick("potassium fertilizer rate")
-	# A dash in the variable description is no potassium applied.
-	k_num <- if (is.na(k_txt) || k_txt %in% c("-", "")) 0 else as.numeric(k_txt)
-
-	d <- data.frame(
-		crop = "maize",
-		country = "Mexico",
-		adm1 = "Yucatán",
+	d1 <- data.frame(
+		record_id = 1:24,
+		trial_id = "Muna 2012-2013",
 		location = "Muna",
-		latitude = 20.486,
-		longitude = -89.713,
-		plot_id = as.character(r[[1]]),
-		rep = as.integer(r[[2]]),
-		treatment = as.character(r[[4]]),
-		N_fertilizer = as.numeric(r[[4]]),
-		plot_area = as.numeric(r[[5]]),
-		plant_density = as.numeric(r[[6]]) * 10000,
-		yield = as.numeric(r[[7]]),
-		yield_moisture = 14,
-		yield_part = "grain",
-		variety = pick("Hibrid/Company"),
+		planting_date = "2012-10-27",
+		irrigated = TRUE,
+		irrigation_number = 16L,
+		irrigation_dates = "2012-10-26;2012-11-03;2012-11-10;2012-11-17;2012-11-23;2012-11-30;2012-12-07;2012-12-14;2012-12-28;2013-01-07;2013-01-11;2013-01-18;2013-01-21;2013-01-25;2013-02-01;2013-02-08",
+		variety = "Dekalb 380",
 		land_prep_method = "conventional",
-		planting_date = excel_date(pick("Planting Date")),
-		P_fertilizer = p_num / 2.29,
-		K_fertilizer = k_num
+		plot_id = paste(r1$Rep_, r1$Plot_, sep="-"),
+		rep = r1$Rep_,
+		treatment = paste0("N", r1$N.at.Planting_kg.ha),
+		N_fertilizer = r1$N.at.Planting_kg.ha,
+		P_fertilizer = 70 / 2.29,
+		fertilizer_type = "unknown",
+		plot_area = 20,
+		plot_length = 4,
+		plot_width = 5,
+		row_spacing = 100,
+		sampled_plot_area = r1$Plot.size_m.2,
+		plant_density = r1$Harvest.Pop._plants.m.2 * 10000,
+		yield = r1$Yield.at.14pct.hum_kg.ha
 	)
 
-	ir <- grep("irrigation", lab, ignore.case=TRUE)
-	ir_dates <- excel_date(val[ir])
-	ir_dates <- ir_dates[!is.na(ir_dates)]
-	d$irrigation_dates <- paste(ir_dates, collapse="; ")
-	d$irrigation_number <- as.integer(length(ir_dates))
-	d$irrigated <- TRUE
-	d$trial_id <- "Muna_2012"
+	d <- d1
+
+	loc <- data.frame(
+		location = "Muna",
+		adm2 = "Muna",
+		longitude = -89.7131,
+		latitude = 20.4849,
+		geo_uncertainty = 23000,
+		geo_from_source = FALSE,
+		geo_source = "GeoNames"
+	)
+	stopifnot(d$location %in% loc$location)
+	d <- merge(d, loc, by="location")
+	d <- d[order(d$record_id), ]
+	d$rep <- as.integer(d$rep)
+
+	d$country <- "Mexico"
+	d$adm1 <- "Yucatán"
+	d$crop <- "maize"
 	d$on_farm <- NA
 	d$is_survey <- FALSE
-	d$geo_from_source <- FALSE
-	d$record_id <- seq_len(nrow(d))
+	d$drought <- FALSE
+	d$yield_part <- "grain"
+	# "Yield at 14% hum"
+	d$yield_moisture <- 14
 
-	ndvi_cols <- which(hdr == "NDVI")
-	ndvi_dates <- excel_date(unit[ndvi_cols])
-	# Last NDVI date after Dec 2012 readings (planting 2012-10-27) has year-rollover typo 2012-01-06 -> 2013-01-06
-	ndvi_dates[ndvi_dates == "2012-01-06"] <- "2013-01-06"
-	long <- NULL
-	for (i in seq_along(ndvi_cols)) {
-		x <- data.frame(
-			record_id = d$record_id,
-			date = ndvi_dates[i],
-			NDVI = as.numeric(r[[ndvi_cols[i]]])
+	# "N at Planting"
+	d$N_splits <- as.integer(d$N_fertilizer > 0)
+
+	# NDVI in long format, with the date and growth stage of each NDVI column
+	to_long <- function(r, record_id, date, growth_stage) {
+		x <- r[, grep("NDVI", names(r))]
+		stopifnot(ncol(x) == length(date), length(date) == length(growth_stage))
+		data.frame(
+			record_id = rep(record_id, ncol(x)),
+			date = rep(date, each=nrow(x)),
+			growth_stage = rep(growth_stage, each=nrow(x)),
+			NDVI = as.numeric(unlist(x, use.names=FALSE))
 		)
-		long <- if (is.null(long)) x else rbind(long, x)
 	}
-	long <- long[!is.na(long$NDVI), ]
 
-	d$geo_uncertainty <- ifelse(d$geo_from_source, NA_real_, 10000)
-	
-	carobiner::write_files(path, meta, d, long=long, notes=notes)
+	dlong1 <- to_long(r1, d1$record_id,
+		date = c("2012-11-08", "2012-11-11", "2012-11-17", "2012-11-29", "2012-12-15", "2012-12-23", "2013-01-06"),
+		growth_stage = c("V1-V2", "V2-V3", "V4-V5", "V8-V9", "V10-V11", "V13-V14", "V18-V19")
+	)
+
+	dlong <- dlong1
+
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }
