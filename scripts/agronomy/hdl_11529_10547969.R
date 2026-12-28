@@ -21,6 +21,7 @@ notes <- "
 	Biomass and grain are sun-dried. The moisture content is not in the data; 12% is given in the paper. It is not known for maize.
 	N, P and K were computed from the products and amounts of all applications, with standard grades, because the totals in the workbooks leave out some of them.
 	The coordinates of the villages are approximate, and the same as in hdl:11529/10547961.
+	duplicate_in: 14 maize plots of 2014-15 are also in hdl:11529/10548010, with the opposite treatment names.
 "
 
 	uri <- "hdl:11529/10547969"
@@ -34,6 +35,7 @@ notes <- "
 		data_type="on-farm experiment",
 		response_vars="yield",
 		treatment_vars="land_prep_method;crop_rotation",
+		related_to = "overlaps:hdl_11529_10548010",
 		carob_contributor="Mitchelle Njukuya",
 		carob_LLM="Claude Opus 5.6",
 		carob_effort=NA,
@@ -205,6 +207,10 @@ notes <- "
 	)
 
 	d <- merge(d, geo, by="location", all.x=TRUE)
+
+	# these plots are also in the validation trials (sites 602-608, 661 and 662 in 2014-15); found by their yields
+	i <- d$crop == "maize" & grepl("2014-15", d$trial_id) & (d$location == "Durganagar" | (grepl("_66[12]$", d$trial_id) & d$land_prep_method == "none"))
+	d$duplicate_in <- ifelse(i, "hdl_11529_10548010", NA)
 
 	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }

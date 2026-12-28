@@ -18,13 +18,14 @@ The dataset contains five strains of Streptomyces (CAI-17, CAI-68, CAI-78, KAI-2
 
 issues <- "
 	Plant height, tillers, stover and grain yield of CAI-78 and KAI-26 are exchanged between the data and the paper; data kept.
+	Control plots: the grain yields are 7800, 7800 and 7850 kg/ha (replicates 1, 2, 3), but 7500, 8200 and 7850 in doi:10.21421/D2/NWZJVP (replicates 1, 2, 4). The stover yield of replicate 3 is 100 kg/ha lower. These are the same plots: the soil data, and the numbers of panicles (35, 36), are the same by replicate, and other values differ in one digit (e.g. 473 and 483 tillers in replicate 1). Thus one of the yields is a data error in the source, not another measurement. It is not known which yields are right.
 "
 
 notes <- "
 	Field trial of 5 Streptomyces strains and an untreated control on rice (system of rice intensification) at ICRISAT Patancheru.
 	Variety, design, dates, spacing, irrigation, weeding and soil texture are from the paper.
 	Planting date is the nursery sowing date: transplanting date minus 12 days (seedling age).
-	The control plots are the same as in doi:10.21421/D2/NWZJVP (same values for soil).
+	duplicate_of: the 3 control plots are also in doi:10.21421/D2/NWZJVP.
 	Dry matter = stover + grain, therefore yield_moisture = 0.
 	Tillers per m2 are stored as stem_density; the values are above the terminag maximum but normal for rice.
 	Root length has the unit mm-2 in the metadata; it is m m-2, as in NWZJVP.
@@ -137,6 +138,11 @@ notes <- "
 	stopifnot(!anyNA(dlong$record_id))
 
 	soilmeta <- data.frame(variable="soil_P", method="Olsen")
+
+	# the control plots 1, 2 and 3 are replicates 1, 2 and 4 of NWZJVP; found by the stover yields (one differs by 100 kg/ha). The grain yields differ, see issues
+	d$duplicate_of <- ifelse(d$treatment == "Control", "doi_10.21421_D2_NWZJVP", NA)
+	# keep these records when compiling, because the experiment has no other control plots
+	d$duplicate_keep <- ifelse(is.na(d$duplicate_of), NA, TRUE)
 
 	carobiner::write_files(path, meta, d, long=dlong, var_meta=soilmeta, issues=issues, notes=notes)
 }

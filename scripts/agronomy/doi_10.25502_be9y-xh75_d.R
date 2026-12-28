@@ -21,6 +21,7 @@ notes <- "
 	Site coordinates are from doi:10.1016/j.fcr.2022.108788.
 	MISSING: planting_date and irrigated are not reported.
 	NOT PROCESSED: coreYield (maize cob core dry weight; included in dmy_total).
+	duplicate_in: the treatment means of the plots with manure (4 t C/ha) or without organic matter in Embu and Machanga (until 2019 and 2011) are also in doi:10.18167/DVN1/EGJXVL.
 "
 
 	uri <- "doi:10.25502/be9y-xh75/d"
@@ -36,7 +37,9 @@ notes <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "OM_amount;OM_type;N_fertilizer",
 		response_vars = "yield;dmy_total;dmy_residue",
+		related_to = "overlaps:doi_10.18167_DVN1_EGJXVL",
 		carob_contributor = "Premrose Masunungure",
+		carob_LLM = "Claude Opus 5.6",
 		carob_date = "2026-10-16",
 		carob_completion = 90,
 		carob_effort = 6
@@ -89,6 +92,13 @@ notes <- "
 	d$fertilizer_type <- ifelse(d$N_fertilizer > 0, "CAN;TSP;KCl", "TSP;KCl")
 	d$yield_part <- "grain"
 	d$crop <- "maize"
+
+	# the treatment means of these plots are in EGJXVL (Embu 2002-2019 and Machanga 2002-2011); found by comparing the mean yields for each season and treatment
+	# the year in trial_id is that of the harvest; the short rains are one year earlier in EGJXVL
+	year <- as.integer(substr(d$harvest_date, 1, 4)) - (d$season == "short rains")
+	i <- (d$location == "Embu" & year <= 2019) | (d$location == "Machanga" & year <= 2011)
+	i <- i & (d$OM_type == "none" | (d$OM_type == "farmyard manure" & d$OM_amount == 4000))
+	d$duplicate_in <- ifelse(i, "doi_10.18167_DVN1_EGJXVL", NA)
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

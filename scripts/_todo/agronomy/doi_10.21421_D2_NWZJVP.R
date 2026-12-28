@@ -17,13 +17,15 @@ This dataset contains, Actinomycetes (CAI-13, CAI-85, CAI-93, CAI-140, CAI-155 a
 
 issues <- "
 	The paper has 3 replications; the yield and tiller data have 4 (kept).
+	Control plots: the grain yields are 7500, 8200 and 7850 kg/ha (replicates 1, 2, 4), but 7800, 7800 and 7850 in doi:10.21421/D2/LYDOZ7 (replicates 1, 2, 3). The stover yield of replicate 4 is 100 kg/ha higher. These are the same plots: the soil data, and the numbers of panicles (35, 36), are the same by replicate, and other values differ in one digit (e.g. 473 and 483 tillers in replicate 1). Thus one of the yields is a data error in the source, not another measurement. It is not known which yields are right.
+	The paper has a mean of 7730 kg/ha for the control; the mean of the data is 7850.
 "
 
 notes <- "
 	Field trial of 6 Streptomyces strains, a consortium of these, and an untreated control on rice at ICRISAT Patancheru.
 	Rice was grown with the system of rice intensification; dates, variety, irrigation and soil texture are from the paper.
 	Planting date is the nursery sowing date: transplanting date minus 12 days (seedling age).
-	The control plots are the same as in doi:10.21421/D2/LYDOZ7 (same values for soil).
+	duplicate_in: 3 of the 4 control plots are also in doi:10.21421/D2/LYDOZ7.
 	Dry matter = shoot + grain, therefore yield_moisture = 0.
 	Tillers per m2 are stored as stem_density; the values are above the terminag maximum but normal for rice.
 	Four plots have no yield in the source; soil and roots were sampled in replications 1 to 3.
@@ -137,6 +139,9 @@ notes <- "
 	stopifnot(!anyNA(dlong$record_id))
 
 	soilmeta <- data.frame(variable="soil_P", method="Olsen")
+
+	# the control plots, except replicate 3 (no data), are also in LYDOZ7; found by the stover yields
+	d$duplicate_in <- ifelse(d$treatment == "Control" & d$rep != 3, "doi_10.21421_D2_LYDOZ7", NA)
 
 	carobiner::write_files(path, meta, d, long=dlong, var_meta=soilmeta, issues=issues, notes=notes)
 }

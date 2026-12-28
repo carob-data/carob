@@ -17,12 +17,14 @@ The experiment was done for two consecutive post-rainy cropping seasons in 2012â
 
 issues <- "
 	Soil samples have no plot numbers; the 2012-13 samples are assumed to be from replications 2 and 3 (see notes).
+	Control plots 2012-13: the grain yields are 1697, 1690 and 1672 kg/ha (replicates 1, 2, 3), but 1707, 1700 and 1662 in doi:10.21421/D2/VR7CIY. Stover yields are the same.
+	Control plots 2013-14: the grain yields are 1665, 1663 and 1646 kg/ha (replicates 1, 2, 3), but 1565, 1553 and 1546 in doi:10.21421/D2/LFIFZF. Stover yields are the same. These are the same plots. In 2012-13, by replicate, the numbers of nodules (9, 15, 13) and pods (38, 46, 44) are the same, and other values differ in one digit (e.g. leaf area 725, 705 and 655 in replicate 1). In 2013-14, by replicate, the numbers of nodules (48, 50, 50) and soil P are the same or nearly the same, and other values differ in one digit (e.g. soil N 758, 748 and 738 in replicate 1). Thus one of the yields is a data error in the source, not another measurement. The means are the same as in the papers, and it is not known which yields are right.
 "
 
 notes <- "
 	Field trials of 3 Streptomyces strains and an untreated control on chickpea at ICRISAT Patancheru, 2012-13 and 2013-14.
 	Design, sowing and harvest dates, row spacing, fertilizer, irrigation, and soil texture are from the paper.
-	The control plots also occur in the datasets listed in related_to.
+	duplicate_of: the 6 control plots are also in doi:10.21421/D2/VR7CIY (2012-13) and doi:10.21421/D2/LFIFZF (2013-14), and in the other datasets listed in related_to.
 	Soil replications 1 and 2 of 2012-13 are field replications 2 and 3: the controls equal those in VR7CIY, which has plot numbers.
 	Leaf area and leaf weight are exchanged in the 2013-14 data; corrected.
 	MBC and dehydrogenase of Control and CAI-21 are exchanged in the 2013-14 data; corrected with the paper and MMLD6W.
@@ -151,6 +153,11 @@ notes <- "
 	dlong <- carobiner::bindr(d30, d60, dsoil)
 	stopifnot(!anyNA(dlong$record_id))
 	soilmeta <- data.frame(variable="soil_P", method="Olsen")
+
+	# the control plots have the same stover yields as in VR7CIY (2012-13) and LFIFZF (2013-14); the grain yields differ, see issues
+	d$duplicate_of <- ifelse(d$treatment == "Control", ifelse(d$trial_id == "Patancheru_2012", "doi_10.21421_D2_VR7CIY", "doi_10.21421_D2_LFIFZF"), NA)
+	# keep these records when compiling, because the experiment has no other control plots
+	d$duplicate_keep <- ifelse(is.na(d$duplicate_of), NA, TRUE)
 
 	carobiner::write_files(path, meta, d, long=dlong, var_meta=soilmeta, issues=issues, notes=notes)
 }

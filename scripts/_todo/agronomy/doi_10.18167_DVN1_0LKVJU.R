@@ -40,6 +40,7 @@ notes <- "
 
 	NOT PROCESSED: Bordure, Chemins (weeds on borders and paths).
 	NOT PROCESSED: ground cover \"Weeding\" (sum of weeds and cover crop); soil C/N and available water.
+	duplicate_in: the yields of plots P2, P3 and P5 are also in the compilation doi:10.18167/DVN1/RR8FQX.
 "
 
 	uri <- "doi:10.18167/DVN1/0LKVJU"
@@ -260,6 +261,9 @@ notes <- "
 		tmax = as.numeric(r5$air_temp_max_day_interpol),
 		ETP = as.numeric(r5$etp_interpol)
 	)
+
+	# the mean of P2 and P5 (chemical) and the yield of P3 (cowpea) are the records of P12 in 2018 in RR8FQX
+	d$duplicate_in <- ifelse(d$plot_id %in% c("P2", "P3", "P5") & d$crop == "sugarcane", "doi_10.18167_DVN1_RR8FQX", NA)
 
 	carobiner::write_files(path, meta, d, long=long, wth=wth, issues=issues, notes=notes)
 }

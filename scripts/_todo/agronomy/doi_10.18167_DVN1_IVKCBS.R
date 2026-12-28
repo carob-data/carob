@@ -27,7 +27,7 @@ issues <- "
 
 notes <- "
 	Records are means of 4 blocks (8 plots for the rice monoculture).
-	The unfertilized treatments (F1) are means of plots that are also in XYOHRP (rotations RR and RVC).
+	duplicate_of: the 4 records of the unfertilized treatments (F1) are means of plots that are in doi:10.18167/DVN1/XYOHRP (rotations RR and RVC).
 	\"Standard error\" in the data is the standard deviation between plots (checked with the plot data in XYOHRP).
 	Design, plot size, spacing, tillage and weeding are from Ripoche et al. 2021.
 	Sowing took two days; the first is used.
@@ -228,6 +228,11 @@ notes <- "
 	long <- carobiner::bindr(d5, d6, d7)
 	long <- merge(d[, c("record_id", "trial_id", "treatment")], long, by=c("trial_id", "treatment"), all.y=TRUE)
 	long$treatment <- NULL
+
+	# the means of the yields in XYOHRP, multiplied with 0.84 to 0.88 (dry matter)
+	d$duplicate_of <- ifelse(grepl("F1$", d$treatment), "doi_10.18167_DVN1_XYOHRP", NA)
+	# keep these records when compiling, because the experiment is not complete without them
+	d$duplicate_keep <- ifelse(is.na(d$duplicate_of), NA, TRUE)
 
 	carobiner::write_files(path, meta, d, long=long, issues=issues, notes=notes)
 }

@@ -3,7 +3,8 @@
 
 ## REJECTED
 # Most data are copies: the 2015-16 samples are those of Rangpur (hdl:11529/10548002), and the dates and management
-# of 2016-17 are those of Malda (hdl:11529/10548006). Only 66 maize yields of 2016-17 may be original.
+# of 2016-17 are those of Malda (hdl:11529/10548006). 66 maize yields of 2016-17 (Cooch Behar) are in no other dataset,
+# but these are not trusted either, because most of the other data are copies from other sites.
 
 carob_script <- function(path) {
 

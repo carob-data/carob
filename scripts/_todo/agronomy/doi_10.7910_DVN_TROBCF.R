@@ -27,7 +27,7 @@ notes <- "
 	N_fixation is from the modified N difference method with maize as the control, and includes mineral N in the soil.
 	Nodule weight per plant is multiplied by the number of plants in the net plot (30 m2).
 	No grain yield is given for Linthipe.
-	The soybean of the same trials is in doi:10.7910/DVN/WRBXUR.
+	duplicate_in: all records are also in doi:10.7910/DVN/WRBXUR, that has the soybean of the same trials as well.
 	NOT PROCESSED: maize control plots, mineral N in the soil, sample weights, the nodule weight that is not labeled as dry.
 "
 
@@ -43,6 +43,7 @@ notes <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "intercrops;P_fertilizer",
 		response_vars = "yield;dmy_total;harvest_index;N_fixation",
+		related_to = "overlaps:doi_10.7910_DVN_WRBXUR",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Claude Opus 5.6",
@@ -160,6 +161,9 @@ notes <- "
 	dlong$location <- dlong$rep <- dlong$trt <- NULL
 
 	soilmeta <- data.frame(variable="soil_P", method="Mehlich3")
+
+	# the same plots; found by location, replicate, treatment and N fixation
+	d$duplicate_in <- "doi_10.7910_DVN_WRBXUR"
 
 	carobiner::write_files(path, meta, d, long=dlong, var_meta=soilmeta, issues=issues, notes=notes)
 }

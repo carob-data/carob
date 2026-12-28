@@ -47,7 +47,7 @@ issues <- "
 
 notes <- "
 	Methods from Patra et al. (2023).
-	The yields of 2019 (24 records) are also in hdl:11529/10548767.
+	duplicate_in: the 24 records of 2019 are also in hdl:11529/10548767, with the same yields.
 	N fertilizer is 23.5 kg per ha with DAP at sowing. The rest is urea: 4 splits by fertigation, or 2 by top dressing.
 	harvest_date is the end of the cropping period in the paper.
 	The second block with N uptake is also labeled 2018. It has the values of 2019 in Table 5.
@@ -255,6 +255,9 @@ notes <- "
 	# same treatment order as Table 1, within each year
 	d <- d[order(d$year, match(d$treatment, facts$treatment), d$rep), ]
 	d$year <- NULL
+
+	# found by treatment, replicate and yield
+	d$duplicate_in <- ifelse(substr(d$planting_date, 1, 4) == "2019", "hdl_11529_10548767", NA)
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

@@ -18,13 +18,14 @@ This data set contain replicated observations on PGP capabilities of five strain
 
 issues <- "
 	Harvest: stover, grain, pods and seed number of CAI-78 and KAI-26 are exchanged between the data and the paper; data kept.
+	Control plots: the grain yields are 1565, 1553 and 1546 kg/ha (replicates 1, 2, 3). For the same plots, they are 100 to 120 kg/ha higher in doi:10.21421/D2/MMLD6W, doi:10.21421/D2/ZNKSUT and doi:10.21421/D2/GJF2XR, and 200 to 220 kg/ha higher in doi:10.21421/D2/AZWTBP. These are the same plots: by replicate, the numbers of nodules (48, 50, 50) and soil P are the same or nearly the same, and other values differ in one digit (e.g. soil N 758, 748 and 738 in replicate 1). Thus one of the yields is a data error in the source, not another measurement. The means are the same as in the papers. It is not known which yields are right, but the yields in this dataset are the lowest, and the effect of the strains may be too large.
 "
 
 notes <- "
 	Field trial of 5 Streptomyces strains and an untreated control on chickpea at ICRISAT Patancheru, 2013-14 post-rainy season.
 	Sowing and harvest dates, row spacing, fertilizer, irrigation, and soil texture are from the paper.
 	The same trial in 2012-13 is doi:10.21421/D2/VR7CIY.
-	The control plots also occur in the datasets listed in related_to.
+	duplicate_in: all records are also in doi:10.21421/D2/8RNMPO, and the 3 control plots are in all datasets listed in related_to.
 	At 60 days the labels Control and KAI-27 are exchanged; corrected with the plot numbers, and as in the paper.
 	Dry matter = stover + grain, therefore yield_moisture = 0.
 	Soil was sampled in replications 1 and 2.
@@ -167,6 +168,9 @@ notes <- "
 	dlong <- carobiner::bindr(d30, d60, dharv, dflow, dsoil)
 	stopifnot(!anyNA(dlong$record_id))
 	soilmeta <- data.frame(variable="soil_P", method="Olsen")
+
+	# the whole trial is also in 8RNMPO (same yields); the control plots are in other datasets as well (found by the stover yields)
+	d$duplicate_in <- ifelse(d$treatment == "Control", "doi_10.21421_D2_8RNMPO;doi_10.21421_D2_MMLD6W;doi_10.21421_D2_ZNKSUT;doi_10.21421_D2_GJF2XR;doi_10.21421_D2_AZWTBP", "doi_10.21421_D2_8RNMPO")
 
 	carobiner::write_files(path, meta, d, long=dlong, var_meta=soilmeta, issues=issues, notes=notes)
 }

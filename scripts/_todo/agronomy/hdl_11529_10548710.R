@@ -10,8 +10,7 @@ This experiments were established with different rates of nitrogen in order to g
 "
 
 issues <- "
-	The trial in Huamantla (2013, 24 plots) is also in hdl_11529_10548715 (Tlaxcala), with the same yields and NDVI.
-	It was left out here because Huamantla is in Tlaxcala; the planting date here (2013-06-19) is after the first NDVI.
+	Huamantla: the planting date in this dataset (2013-06-19) is after the first NDVI; the date in hdl:11529/10548715 (2013-05-19) is used.
 	Rates of TSP and KCl are taken as amounts of product, except in El Batán.
 	hdl_11529_10548723 has 80 kg P2O5 and 70 kg K2O for Juchitepec (174 kg TSP, 117 kg KCl), and it agrees for Temamatla.
 	The P rate of El Batán is 40 kg P2O5/ha in 2014; '40 kg/ha TSP' in 2015 is assumed to be P2O5 as well.
@@ -36,6 +35,7 @@ notes <- "
 	'Conservation agriculture' (Chapingo) is coded as minimum tillage.
 	MISSING: harvest_date.
 	NOT PROCESSED: the field maps.
+	duplicate_of: the 24 plots in Huamantla (Tlaxcala) are also in hdl:11529/10548715, with the same yields and NDVI.
 "
 
 	uri <- "hdl:11529/10548710"
@@ -50,6 +50,7 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "N_fertilizer;N_splits",
 		response_vars = "yield;NDVI",
+		related_to = "overlaps:hdl_11529_10548715",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon;Claude Opus 5.6",
@@ -68,6 +69,7 @@ notes <- "
 	r4 <- carobiner::read.excel.hdr(f2012, sheet="Data-Metepec", hdr=1, skip=3)
 	r5 <- carobiner::read.excel.hdr(f2012, sheet="Data-Cocotitlán (Las Cruces)", hdr=1, skip=3)
 	r6 <- carobiner::read.excel.hdr(f2013, sheet="Data-Juchitepec (Los Cedros)", hdr=1, skip=3)
+	r10 <- carobiner::read.excel.hdr(f2013, sheet="Data-Huamantla, Tlax", hdr=1, skip=3)
 	r7 <- carobiner::read.excel.hdr(f2013, sheet="Data-Temantla (Los Reyes)", hdr=1, skip=3)
 	r8 <- carobiner::read.excel.hdr(f2014, sheet="Data-El Batan (Texcoco)", hdr=1, skip=3)
 	r9 <- carobiner::read.excel.hdr(f2015, sheet="Data-El Batan (Texcoco)", hdr=1, skip=3)
@@ -290,17 +292,44 @@ notes <- "
 		yield = r9$Yield.at.14pct.hum_kg.ha
 	)
 
-	d <- carobiner::bindr(d1, d2, d3, d4, d5, d6, d7, d8, d9)
+	# the same plots, with the same yields and NDVI, are in hdl_11529_10548715
+	d10 <- data.frame(
+		record_id = 193:216,
+		trial_id = "Huamantla 2013",
+		location = "Huamantla",
+		planting_date = "2013-05-19",
+		irrigated = TRUE,
+		irrigation_number = 1L,
+		irrigation_dates = "2013-05-30",
+		variety = "H-40",
+		land_prep_method = "conventional",
+		plot_id = paste(r10$Rep_, r10$Plot_, sep="-"),
+		rep = r10$Rep_,
+		treatment = paste0("N", r10$Total.N_kg.ha),
+		N_fertilizer = r10$Total.N_kg.ha,
+		P_fertilizer = 46 / 2.29,
+		fertilizer_type = "TSP",
+		plot_area = 64,
+		plot_length = 10,
+		plot_width = 6.4,
+		row_spacing = 80,
+		sampled_plot_area = r10$Plot.size_m.2,
+		plant_density = r10$Harvest.Pop._plants.m.2 * 10000,
+		yield = r10$Yield.at.14pct.hum_kg.ha,
+		duplicate_of = "hdl_11529_10548715"
+	)
+
+	d <- carobiner::bindr(d1, d2, d3, d4, d5, d6, d7, d8, d9, d10)
 
 	loc <- data.frame(
-		location = c("Tejupilco", "Chapingo", "Metepec", "Cocotitlán", "Juchitepec", "Temamatla", "El Batán"),
-		adm2 = c("Tejupilco", "Texcoco", "Metepec", "Cocotitlán", "Juchitepec", "Temamatla", "Texcoco"),
-		longitude = c(-100.153, -98.884, -99.605, -98.864, -98.88, -98.868, -98.8478),
-		latitude = c(18.906, 19.493, 19.251, 19.234, 19.094, 19.201, 19.53305),
-		elevation = c(NA, NA, NA, NA, NA, NA, 2274),
-		geo_uncertainty = c(41000, 5000, 10000, 4000, 12000, 8000, NA),
-		geo_from_source = c(FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, TRUE),
-		geo_source = c("LLM memory", "LLM memory", "LLM memory", "LLM memory", "LLM memory", "LLM memory", NA)
+		location = c("Tejupilco", "Chapingo", "Metepec", "Cocotitlán", "Juchitepec", "Temamatla", "El Batán", "Huamantla"),
+		adm2 = c("Tejupilco", "Texcoco", "Metepec", "Cocotitlán", "Juchitepec", "Temamatla", "Texcoco", "Huamantla"),
+		longitude = c(-100.153, -98.884, -99.605, -98.864, -98.88, -98.868, -98.8478, -97.9234),
+		latitude = c(18.906, 19.493, 19.251, 19.234, 19.094, 19.201, 19.53305, 19.3185),
+		elevation = c(NA, NA, NA, NA, NA, NA, 2274, NA),
+		geo_uncertainty = c(41000, 5000, 10000, 4000, 12000, 8000, NA, 16000),
+		geo_from_source = c(FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, TRUE, FALSE),
+		geo_source = c("LLM memory", "LLM memory", "LLM memory", "LLM memory", "LLM memory", "LLM memory", NA, "GeoNames")
 	)
 	stopifnot(d$location %in% loc$location)
 	d <- merge(d, loc, by="location")
@@ -308,10 +337,10 @@ notes <- "
 	d$rep <- as.integer(d$rep)
 
 	d$country <- "Mexico"
-	d$adm1 <- "México"
+	d$adm1 <- ifelse(d$location == "Huamantla", "Tlaxcala", "México")
 	d$crop <- "maize"
 	d$is_survey <- FALSE
-	d$drought <- FALSE
+	d$drought <- d$location == "Huamantla"
 	d$yield_part <- "grain"
 	# "Yield at 14% hum"
 	d$yield_moisture <- 14
@@ -373,7 +402,12 @@ notes <- "
 		growth_stage = c("V4-V5", "V6-V7", "V7-V8", "V9", "V10", "V11-V12", "V13-V14")
 	)
 
-	dlong <- rbind(dlong1, dlong2, dlong3, dlong4, dlong5, dlong6, dlong7, dlong8, dlong9)
+	dlong10 <- to_long(r10, d10$record_id,
+		date = c("2013-06-07", "2013-06-14", "2013-06-23", "2013-07-01", "2013-07-06", "2013-07-13", "2013-07-20", "2013-08-03", "2013-08-31"),
+		growth_stage = c("V4", "V5", "V6", "V7", "V8", "V9", "V10", "V12", NA)
+	)
+
+	dlong <- rbind(dlong1, dlong2, dlong3, dlong4, dlong5, dlong6, dlong7, dlong8, dlong9, dlong10)
 	dlong <- dlong[!is.na(dlong$NDVI), ]
 
 	wth1 <- data.frame(

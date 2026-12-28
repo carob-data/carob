@@ -44,6 +44,7 @@ notes <- "
 	Not processed: Paper Table 1: 10-year mean rainfall and temperature per site.
 	Not processed: Supp. Table S2: herbicide compounds and doses (not linked to trials or treatments).
 	Not processed: Paper: intercrop sowing lines (30 cm apart, Canavalia poquets 20 cm), harvested area 30 m2.
+	duplicate_in: the mean yields of 33 plots (CcWp, CeE and CeL in Saint-Paul and Sainte-Marie) are also in doi:10.18167/DVN1/RR8FQX.
 "
 
 	uri <- "doi:10.18167/DVN1/NVW8ZV"
@@ -58,6 +59,7 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "intercrops;seed_rate;planting_date",
 		response_vars = "yield;bored_stalks;herbicide_tfi;weeding_times;weed_cover;weed_cover_interrow;ground_cover;weed_species_cover",
+		related_to = "overlaps:doi_10.18167_DVN1_RR8FQX",
 		carob_contributor = "Stella Muthoni",
 		carob_LLM = "Claude Opus 5.5 (merged from 2 drafts)",
 		carob_date = "2026-11-23",
@@ -300,5 +302,9 @@ notes <- "
 	dlong$trial_id <- dlong$treatment <- dlong$rep <- NULL
 	dlong$date <- as.character(dlong$date)
 	
+	# the means of these plots are in the compilation RR8FQX; found by the mean yields of each trial and treatment, that are the same
+	i <- d$trial_id %in% c("Saint-Paul_14_15", "Sainte-Marie_14_15", "Sainte-Marie_15_16") & d$treatment %in% c("CcWp", "CeE", "CeL") & d$crop == "sugarcane"
+	d$duplicate_in <- ifelse(i, "doi_10.18167_DVN1_RR8FQX", NA)
+
 	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

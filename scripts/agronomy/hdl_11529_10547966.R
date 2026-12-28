@@ -22,6 +22,7 @@ notes <- "
 	Zinc sulphate was used on 45 plots; the zinc content is not known, and Zn_fertilizer is not given.
 	Fixed shifted treatcode/treatname lookup (previously 22 codes vs 21 names, shifting all treatments from UPTR-ZTW onward) and added land_prep_method derived from treatment tillage codes (CT -> conventional, ZT -> none, UP -> not puddled).
 	Fixed day/month swap in Katheli_2 CTM planting_date (2014-04-12 -> 2014-12-04, matching Katheli_2 ZTM and Katheli_321 harvested 2015-05-27) and Excel serial date origin to 1899-12-30.
+	duplicate_of: the maize of the intercropping trial (25 plots, 2015-16) is also in hdl:11529/10548004, that has the intercrops and more variables.
 "
 
 	uri <- "hdl:11529/10547966"
@@ -38,6 +39,7 @@ notes <- "
 		carob_effort = NA,
 		carob_date = "2024-04-25",
 		response_vars = "yield",
+		related_to = "overlaps:hdl_11529_10548004",
 		treatment_vars = "land_prep_method;intercrops"
 	)
 
@@ -218,6 +220,10 @@ notes <- "
 
 	d$fertilizer_type <- gsub(";NA|NA", "", d$fertilizer_type)
 	d$fertilizer_type[d$fertilizer_type == ""] <- "unknown"
+
+	# the plots of the intercropping trial are also in 10548004, with the same treatment, planting date and yield
+	intercrop <- d$treatment %in% c("Sole maize", "Maize + coriander", "Maize + red amaranth")
+	d$duplicate_of <- ifelse(intercrop, "hdl_11529_10548004", NA)
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

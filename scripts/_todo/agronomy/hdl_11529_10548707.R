@@ -18,7 +18,6 @@ issues <- "
 	Rice yield of 130 kg per ha for one record (SN 890, Singh Y. et al. 2011) may be a typing error (5410 with conventional tillage).
 	Maize yields of 12 to 15 t per ha in Parihar C.M. et al. (2016, 2017) may be maize equivalent yields.
 	Growing year is not given for the on-station records.
-	Only part of the removed SRFSI means could be matched with the plot data in Carob.
 	Some on-station studies may also be in Carob as separate datasets. These were not compared.
 "
 
@@ -26,7 +25,8 @@ notes <- "
 	Compilation of paired yields with conventional tillage (CT) and conservation agriculture (CA).
 	A conventional yield is repeated in the sheet for each CA treatment it is compared with. It is kept once.
 	Each trial_id has one conventional treatment and the CA treatments that are compared with it.
-	REMOVED: 826 on-farm pairs of the SRFSI project (10 districts, 2015-2016). The data by plot are in Carob, in separate datasets.
+	NOT PROCESSED: 826 on-farm pairs of the SRFSI project (8 districts, 2015-2016). Most are means of plots that are in Carob, in 15 other datasets (e.g. hdl:11529/10547966).
+	For 421 of the pairs, the CA yield is the same as a mean of these plots. The others are means that include other plots, or for which there are no plots in Carob.
 	CA1: zero tillage in one of the crops. CA2: zero tillage in both crops, residue kept in at least one. CA3: zero tillage in all crops, residue kept in both.
 	Yields are means of several farmers or replicates.
 	Costs and net returns are in USD per ha.
@@ -56,7 +56,7 @@ notes <- "
 	f <- ff[basename(ff) == "Jat et al-CA based SI in South Asia-Nature Sustainability (2020) data.xlsx"]
 	r1 <- carobiner::read.excel(f, sheet="OF_Data_yld", fix_names=TRUE)
 	r1 <- r1[!is.na(r1$Crop), ]
-	# only the SRFSI records have a treatment code
+	# leave out the SRFSI means, see notes. Only these records have a treatment code
 	r1 <- r1[is.na(r1$trtcode), ]
 
 	r2 <- carobiner::read.excel(f, sheet="OS_Data_YLD", fix_names=TRUE)

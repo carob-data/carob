@@ -15,6 +15,7 @@ notes <- "
 	MISSING: harvest_date, yield_moisture, and irrigated not reported.
 	Not processed: Response of various plant of chickpea 30 DAS, 60 DAS.xlsx: per-plant weights/counts without plant density (Nodule weight, Root weight, Shoot weight, Stem weight, Leaf area, Leaf weight, Pod number, Pod weight, Seed weight, Seed no).
 	Not processed: Response of microbial biomass carbob and dehydrogenase.xlsx: Dehydrogenase activity.
+	duplicate_of: all records are also in doi:10.21421/D2/VR7CIY (2012-13) and doi:10.21421/D2/LFIFZF (2013-14), that have the plot numbers, dates and management.
 "
 
 	uri <- "doi:10.21421/D2/8RNMPO"
@@ -31,7 +32,9 @@ notes <- "
 		data_type = "on-station experiment",
 		treatment_vars = "seed_treatment",
 		response_vars = "yield;dmy_residue;dmy_total",
+		related_to = "overlaps:doi_10.21421_D2_VR7CIY;overlaps:doi_10.21421_D2_LFIFZF",
 		carob_contributor = "Cedric Ngakou",
+		carob_LLM = "Claude Opus 5.6",
 		carob_completion = 100
 	)
 
@@ -113,6 +116,9 @@ notes <- "
 	dlon <- rbind(l30, l60)
 	dlon <- merge(d[, c("record_id", "seed_treatment", "rep", "planting_date")], dlon, by = c("seed_treatment", "rep", "planting_date"))
 	dlon <- dlon[!is.na(dlon$value), c("record_id", "DAP", "variable", "value")]
+
+	# all plots are in these datasets, with the same yields, stover and seed weight
+	d$duplicate_of <- ifelse(d$trial_id == "2012/13", "doi_10.21421_D2_VR7CIY", "doi_10.21421_D2_LFIFZF")
 
 	carobiner::write_files(path, meta, d, long = dlon, notes = notes)
 }

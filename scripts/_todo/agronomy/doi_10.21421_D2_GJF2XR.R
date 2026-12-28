@@ -17,13 +17,14 @@ A total of 89 actinomycetes were screened for their antago-nistic activity again
 issues <- "
 	The Dataverse dates (November 2012 to April 2013) do not match the paper (November 2013 to February 2014, used).
 	Row and plant spacing (60 x 10 cm) differ from the 30 cm rows in papers on the same control plots.
+	Control plots 2013-14: the grain yields are 1685, 1663 and 1646 kg/ha (replicates 1, 2, 3), but 1565, 1553 and 1546 in doi:10.21421/D2/LFIFZF. Stover yields are the same. These are the same plots: by replicate, the numbers of nodules (48, 50, 50) and soil P are the same or nearly the same, and other values differ in one digit (e.g. soil N 758, 748 and 738 in replicate 1). Thus one of the yields is a data error in the source, not another measurement. The means are the same as in the papers, and it is not known which yields are right.
 "
 
 notes <- "
 	Field trial of 4 actinomycetes and an untreated control on chickpea at ICRISAT Patancheru, 2013-14 post-rainy season.
 	Design, sowing and harvest dates, spacing, irrigation, weeding and soil texture are from the paper.
 	Fertilizer (DAP) is from doi:10.1007/s13205-015-0283-8, a paper that uses the same control plots.
-	The control plots also occur in the datasets listed in related_to.
+	duplicate_of: the 3 control plots are also in doi:10.21421/D2/LFIFZF, and in the other datasets listed in related_to.
 	Dry matter = stover + grain, therefore yield_moisture = 0.
 	The metadata gives g/plant for seed weight, but it is 1000-seed weight (as for the same plots in MMLD6W).
 	Nodules, pods, leaf area and plant height are at 60 days after sowing (from the paper).
@@ -133,6 +134,11 @@ notes <- "
 
 	dlong <- carobiner::bindr(d60, dsoil)
 	soilmeta <- data.frame(variable="soil_P", method="Olsen")
+
+	# the control plots have the same stover yields as in LFIFZF; the grain yields differ, see issues
+	d$duplicate_of <- ifelse(d$treatment == "Control", "doi_10.21421_D2_LFIFZF", NA)
+	# keep these records when compiling, because the experiment has no other control plots
+	d$duplicate_keep <- ifelse(is.na(d$duplicate_of), NA, TRUE)
 
 	carobiner::write_files(path, meta, d, long=dlong, var_meta=soilmeta, issues=issues, notes=notes)
 }

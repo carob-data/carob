@@ -28,7 +28,7 @@ notes <- "
 	Francisco Villa: the NDVI date '2013-11-07' (V11) is 2013-07-11.
 	Huamantla: the last NDVI reading has growth stage 'Rx', which is not explained; it was left out.
 	Huamantla: there was a drought of 30 days.
-	The Huamantla trial is also in the workbook of hdl:11529/10548710; it is only processed here.
+	duplicate_in: the Huamantla trial (24 plots) is also in hdl:11529/10548710, with the same yields and NDVI.
 	MISSING: harvest_date.
 	NOT PROCESSED: the field map.
 "
@@ -45,6 +45,7 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "N_fertilizer",
 		response_vars = "yield;NDVI",
+		related_to = "overlaps:hdl_11529_10548710",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Gemini 4 Neon;Claude Opus 5.6",
@@ -162,6 +163,8 @@ notes <- "
 	)
 
 	dlong <- carobiner::bindr(dlong1, dlong2)
+
+	d$duplicate_in <- ifelse(d$location == "Huamantla", "hdl_11529_10548710", NA)
 
 	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

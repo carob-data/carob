@@ -8,7 +8,7 @@
 # Field GPS coordinates are joined from 02. DiagnosticTrials_2009-2012_SSA_Yld.xlsx (same DOI) by unique FieldID;
 #   samples without matching/valid field coordinates (including Ibi, Kasungu, Pampaida, and extra sampled fields)
 #   receive sentinel-site centroids with geo_from_source = FALSE.
-# Preserves FieldID in trial_id and ICRAF SSN in sample_id so Tier 2 collections can join directly to the
+# Preserves FieldID in trial_id and ICRAF SSN in sample_id so Tier 3 collections can join directly to the
 #   matching AfSIS agronomy trials.
 
 ## ISSUES

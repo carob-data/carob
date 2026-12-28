@@ -11,6 +11,8 @@ This dataset shows the seven most promising isolates of Streptomyces (BCA-546,BC
 
 issues <- "
 	Plot size is \"4 m x 3 ridges\" (area in m2 not stated).
+	The field is BP-13 in this dataset, but BP-11 for the same control plots in doi:10.21421/D2/VR7CIY.
+	Control plots: the grain yields are 1700, 1660 and 1662 kg/ha (replicates 1, 2, 3), but 1707, 1700 and 1662 in doi:10.21421/D2/VR7CIY. The stover yields of replicates 1 and 2 are 100 kg/ha lower and higher. These are the same plots: by replicate, the numbers of nodules (9, 15, 13) and pods (38, 46, 44) are the same, and other values differ in one digit (e.g. leaf area 725, 705 and 655 in replicate 1). Thus one of the yields is a data error in the source, not another measurement. It is not known which yields are right.
 "
 
 notes <- "
@@ -26,6 +28,7 @@ notes <- "
 	Not processed: Effect of temperature of seven actinomycetes.xlsx: in vitro temperature/pH/salinity/fungicide/metabolite assays.
 	Not processed: Metadata docx files: unit notes used above.
 	Not processed: Field agronomic sheet: Leaf area (cm2/plant), Pod number (per plant), Seed number (per plant), Seed weight (g/plant), Leaf weight (g/plant), Shoot weight (g/plant), Root weight (g/plant), Pod weight (g/plant) — per-plant measurements without plant density cannot be converted to per-hectare values.
+	duplicate_of: the 3 control plots are also in doi:10.21421/D2/VR7CIY.
 "
 
 	uri <- "doi:10.21421/D2/LQWL2I"
@@ -40,6 +43,7 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "seed_treatment",
 		response_vars = "yield;dmy_residue;dmy_total;nodule_plant",
+		related_to = "overlaps:doi_10.21421_D2_VR7CIY",
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-12-10",
 		carob_LLM = "Gemini 4 Neon",
@@ -114,6 +118,11 @@ notes <- "
 	rownames(dlong) <- NULL
 
 	soilmeta <- data.frame(variable = "soil_P", method = "Olsen")
+
+	# the control plots have nearly the same grain and stover yields as in VR7CIY (differences of 0 to 100 kg/ha), see issues
+	d$duplicate_of <- ifelse(d$treatment == "Control", "doi_10.21421_D2_VR7CIY", NA)
+	# keep these records when compiling, because the experiment has no other control plots
+	d$duplicate_keep <- ifelse(is.na(d$duplicate_of), NA, TRUE)
 
 	carobiner::write_files(path, meta, d, long=dlong, var_meta=soilmeta, issues=issues, notes=notes)
 }

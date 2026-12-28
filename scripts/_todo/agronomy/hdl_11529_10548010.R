@@ -16,13 +16,13 @@ Farmer participatory on-farm trials with CA technologies comparing with farmersâ
 
 issues <- "
 	HD2733 and HD2967 are given as varieties, but these are wheat varieties. The maize hybrids are not known.
-	The other 14 plots (Durganagar and Mansai) have opposite treatment labels here and in hdl:11529/10547969.
+	The 14 plots in Durganagar and Mansai have opposite treatment labels here and in hdl:11529/10547969.
 	One plot in Falimari has a much higher stover yield than the others (11.9 t per ha).
 "
 
 notes <- "
 	Validation trial with maize in Cooch Behar, rabi 2014-15 (sheet Opp-Maize), with (CT) and without tillage (ZT).
-	REMOVED: 12 plots in Durganagar and 2 in Mansai. Their grain yields are in hdl:11529/10547969 (sites 602-608, 661 and 662).
+	duplicate_of: the 12 plots in Durganagar and 2 in Mansai are also in hdl:11529/10547969 (sites 602-608, 661 and 662), with the same grain yields.
 	Grain and stover are air-dried; the moisture content is not given.
 	Samples of 2 m2 were harvested. rep is the number of the farmer.
 	Coordinates are the centroid of the district.
@@ -51,14 +51,12 @@ notes <- "
 	f <- ff[basename(ff) == "Rabi 2014-15-validation trials-all nodes-Choochbehar.xlsx"]
 	r <- carobiner::read.excel(f, sheet="Opp-Maize")
 	r <- r[!is.na(r$VAR), ]
-	# the plots in the two other communities are in hdl:11529/10547969
-	r <- r[r$NODE %in% c("FOLIMARI", "GHUGUMARI"), ]
 
 	d <- data.frame(
 		country = "India",
 		adm1 = "West Bengal",
 		adm2 = "Cooch Behar",
-		location = ifelse(r$NODE == "FOLIMARI", "Falimari", "Ghughumari"),
+		location = c(DURGANAGAR="Durganagar", MANSAI="Mansai", FOLIMARI="Falimari", GHUGUMARI="Ghughumari")[r$NODE],
 		latitude = 26.324,
 		longitude = 89.448,
 		geo_from_source = FALSE,
@@ -89,6 +87,9 @@ notes <- "
 	d$trial_id <- paste0("validation_maize_", d$location, "_2014")
 	d$plot_id <- paste(d$trial_id, d$rep, d$treatment, sep="_")
 	d$field_id <- paste(d$location, d$rep, sep="_")
+
+	# found by their grain yields, that are the same for all plots in these communities
+	d$duplicate_of <- ifelse(d$location %in% c("Durganagar", "Mansai"), "hdl_11529_10547969", NA)
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

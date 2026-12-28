@@ -11,6 +11,7 @@ A bacterium, isolated from nodules of Chickpea grown in alluvial soils of Haryan
 issues <- "
 	The coordinates of Mannepadu and Ramapuram have no source.
 	Not clear if the on-farm yields are dry weight.
+	Control plots on station: the grain yields are 1785, 1763 and 1746 kg/ha (replicates 1, 2, 3), but 1565, 1553 and 1546 in doi:10.21421/D2/LFIFZF. The stover yields of replicates 1 and 2 are 100 kg/ha higher and lower. These are the same plots: by replicate, the numbers of nodules (48, 50, 50) and soil P are the same or nearly the same, and other values differ in one digit (e.g. soil N 758, 748 and 738 in replicate 1). Thus one of the yields is a data error in the source, not another measurement. The means are the same as in the papers, and it is not known which yields are right.
 "
 
 notes <- "
@@ -26,6 +27,7 @@ notes <- "
 	MISSING: N_fertilizer, P_fertilizer, K_fertilizer (the paper mentions DAP, without a rate).
 	NOT PROCESSED: greenhouse workbook.
 	NOT PROCESSED: weights and counts per plant, because plant density is not known.
+	duplicate_of: the 3 control plots on the station are also in doi:10.21421/D2/LFIFZF.
 "
 
 	uri <- "doi:10.21421/D2/AZWTBP"
@@ -40,6 +42,7 @@ notes <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "seed_treatment",
 		response_vars = "yield;dmy_residue;dmy_total;seed_weight;plant_height;nodule_plant",
+		related_to = "overlaps:doi_10.21421_D2_LFIFZF",
 		carob_contributor = NA,
 		carob_date = "202?-??-??",
 		carob_LLM = "Claude Opus 5.6",
@@ -160,5 +163,10 @@ notes <- "
 	dlong <- carobiner::bindr(l1, l2)
 
 	soilmeta <- data.frame(variable = "soil_P", method = "Olsen")
+	# the control plots on the station are those of LFIFZF. One stover yield is the same, and the others differ by 100 kg/ha. The grain yields differ, see issues
+	d$duplicate_of <- ifelse(d$treatment == "Control" & d$location == "Patancheru", "doi_10.21421_D2_LFIFZF", NA)
+	# keep these records when compiling, because the experiment has no other control plots
+	d$duplicate_keep <- ifelse(is.na(d$duplicate_of), NA, TRUE)
+
 	carobiner::write_files(path, meta, d, long = dlong, var_meta = soilmeta, issues = issues, notes = notes)
 }

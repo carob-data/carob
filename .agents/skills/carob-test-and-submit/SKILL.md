@@ -65,7 +65,7 @@ Keep these blocks as **top-of-file `#` comments** (above `carob_script <- functi
 
 - **`## NEW VARIABLES`** *(most important, comment block)*: new column names only (meaning + unit; do not add `(checked ...)` notes).
 - **`## NEW VALUES`** *(most important, comment block)*: unmatched categorical values kept in existing controlled-vocabulary columns (column name, value, and meaning; do not add `(checked ...)` notes).
-- **`## DUPLICATE`** *(if applicable, comment block)*: note when the same or overlapping data were already processed in another dataset (naming the other dataset), and explicitly ask the user for instructions on how to proceed.
+- **`## DUPLICATE`** *(if applicable, comment block)*: name a rejected dataset that has the same data, or an overlap that still needs a decision of the user. Describe marked records in `notes` instead (see `carob-duplicates`).
 
 Formatting rules:
 - Do not refer to `issues` by number in code comments.
@@ -109,8 +109,9 @@ Then verify before handing off:
   - Treatment variables or randomization keys are missing from the data
   - Surveys lack quantitative georeferences
   - Both location and planting date are missing
+  - Practically all records are in other datasets (not if only some are; see `carob-duplicates`)
   Explain why in the PR.
 - **Commits & PRs**:
-  - One dataset per PR on a branch named after the script; push review fixes to the same PR/branch.
+  - One dataset per PR (plus the marks in the other script if there are duplicates) on a branch named after the script; push review fixes to the same PR/branch.
   - Commit message: `<new|edited> <group> script <uri>`.
   - PR message: very succinct — 1 line per `issues` / `## NEW VARIABLES` / `## NEW VALUES` item (or `_rejected` reason) plus remaining `write_files()` messages and why acceptable; no boilerplate.

@@ -30,12 +30,13 @@ issues <- "
 	eRcane: end and duration of the intercrop do not match for many records; removed if they differ by over 31 days.
 	Souza1985: two pairs of records are the same in all variables; they may be from different treatments.
 	SD is missing for 86 sole crop and 88 intercrop means.
+	eRcane: the trial 'Crescence' (2014) is in Sainte-Marie here, but the same yields are for Saint-Paul in doi:10.18167/DVN1/NVW8ZV.
 "
 
 notes <- "
 	Treatment means from a literature review (239 pairs) and from the eRcane network in Réunion (76 pairs).
 	The sole crop is repeated in the data for each legume it is compared with; it is included once.
-	P41 2014 and 2015 are also in doi_10.18167_DVN1_NVW8ZV; P12 2018 is also in doi_10.18167_DVN1_0LKVJU.
+	duplicate_of: 9 records of P41 (2014, 2015) and Crescence (2014) are means of plots in doi:10.18167/DVN1/NVW8ZV, and the 2 records of P12 in 2018 are from doi:10.18167/DVN1/0LKVJU.
 	planting_date is the year, for plant cane only; start_year has the first year of all crop cycles.
 	Row_Arr was changed to time by Excel (\"01:02:00\" is 1:2, sugarcane rows : legume rows).
 	Different spellings of sugarcane variety names were merged.
@@ -207,6 +208,13 @@ notes <- "
 	d <- carobiner::bindr(d1, d2)
 	d$uncertainty_type <- ifelse(is.na(d$uncertainty), NA, "SD")
 	d$record_id <- 1:nrow(d)
+
+	# found by comparing the yields with the mean yields of the plots in the two datasets, that are the same
+	nvw <- c(135333, 104478, 126622, 141933, 128408, 124125, 129162, 134713, 137621)
+	i <- d$trial_id %in% c("eRcane_Crescence_45_2014", "eRcane_P41_40_2014", "eRcane_P41_40_2015") & round(d$yield) %in% nvw
+	d$duplicate_of <- ifelse(i, "doi_10.18167_DVN1_NVW8ZV", ifelse(d$trial_id == "eRcane_P12_47_2018", "doi_10.18167_DVN1_0LKVJU", NA))
+	# keep these records when compiling, because the experiment is not complete without them
+	d$duplicate_keep <- ifelse(i, TRUE, NA)
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

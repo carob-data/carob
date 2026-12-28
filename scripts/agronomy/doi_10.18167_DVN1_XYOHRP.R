@@ -10,6 +10,7 @@ carob_script <- function(path) {
    
 notes <- "
 	not processed nematodes and macrofauna
+	duplicate_in: the means of 24 plots (rotations RR and RVC, 2016-17 and 2017-18) are also in doi:10.18167/DVN1/IVKCBS.
 "
 
 	uri <-  "doi:10.18167/DVN1/XYOHRP"
@@ -21,12 +22,14 @@ notes <- "
 		publication= "doi:10.1016/j.agee.2021.107576",
 		data_organization = "CIRAD;FOFIFA;IRD",
 		carob_contributor="Cedric Ngakou",
+		carob_LLM = "Claude Opus 5.6",
 		carob_effort = NA,
 		carob_date="2023-10-15",
 		data_type="experiment",
 		project=NA,
 		response_vars = "yield",
 		treatment_vars = "crop_rotation;planting_date",
+		related_to = "overlaps:doi_10.18167_DVN1_IVKCBS",
 		carob_completion = 50
 	)
 
@@ -150,6 +153,9 @@ notes <- "
 	d$season <- "wet" #rainy according to publication
 	
 	soilmeta <- data.frame(variable = "soil_P", method = "Olsen")
+
+	# the means of these plots (as dry matter) are the unfertilized treatments in IVKCBS
+	d$duplicate_in <- ifelse(d$trial_id %in% c("1617", "1718") & d$crop_rotation %in% c("rice;rice", "rice;cereal;legume"), "doi_10.18167_DVN1_IVKCBS", NA)
 
 	carobiner::write_files(path, meta, d, wth = dw, var_meta = soilmeta, notes = notes)
    

@@ -24,6 +24,7 @@ notes <- "
 	P2O5 and K2O were converted to P and K. The codes T1 to T4 in Katheli are not explained.
 	MISSING: varieties, tillage, moisture of maize, dates of fertilizer and irrigation.
 	NOT PROCESSED: labour, fuel, returns, energy, emissions, and ZnSO4 (type not known).
+	duplicate_in: the maize (25 records) is also in hdl:11529/10547966.
 "
 
 	uri <- "hdl:11529/10548004"
@@ -39,6 +40,7 @@ notes <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "intercrops",
 		response_vars = "yield",
+		related_to = "overlaps:hdl_11529_10547966",
 		carob_completion = 90,
 		carob_contributor = NA,
 		carob_LLM = "Claude Opus 5.6"
@@ -147,6 +149,9 @@ notes <- "
 	d$yield_isfresh <- TRUE
 	d$yield_moisture <- as.numeric(NA)
 	d$currency <- "INR"
+
+	# found by location, treatment, planting date and yield
+	d$duplicate_in <- ifelse(d$crop == "maize", "hdl_11529_10547966", NA)
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

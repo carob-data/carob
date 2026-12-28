@@ -22,6 +22,7 @@ notes <- "
 	Added soil_SOC (Corg_mg_g / 10 -> %) and soil_exch_bases (Sum_bases_ech_cmole_kg) from the Soil sheet.
 	Converted residue_C from Straw_tC / Straw_DM * 1000 (mg/g, ~430 mg/g) where Straw_DM >= 0.05 t/ha (excluding 2-decimal rounding artifacts on 0.01 t/ha cowpea straw).
 	Removed suppressWarnings() by passing na = 'NA' when reading Yield sheet; omitted unreported P_fertilizer, K_fertilizer, and irrigated.
+	duplicate_in: the treatment means of 672 plots (N rates of 0 and 160, 1971-1983) are also in doi:10.18167/DVN1/EGJXVL.
 "
 
 	uri <- "doi:10.18167/DVN1/MHLKKW"
@@ -36,7 +37,9 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "OM_used;fertilizer_used",
 		response_vars = "yield;soil_SOC",
+		related_to = "overlaps:doi_10.18167_DVN1_EGJXVL",
 		carob_contributor = "Illiana Kwenda",
+		carob_LLM = "Claude Opus 5.6",
 		carob_date = "2026-07-24",
 		carob_completion = 80,
 		carob_effort = 5
@@ -122,6 +125,10 @@ notes <- "
 	d$planting_date <- ifelse(d$cycle == "First", paste0(d$date, "-04"), paste0(d$date, "-08"))
 	d$harvest_date <- ifelse(d$cycle == "First", paste0(d$date, "-08"), paste0(as.numeric(d$date) + 1, "-01"))
 	d$cycle <- NULL
+
+	# the treatment means of these plots are in EGJXVL: 0 and 160 kg N/ha, with and without compost, 1971 to 1983
+	# found by comparing the mean yields; they are multiplied with 0.85 (maize) or 0.875 (soybean) in that dataset
+	d$duplicate_in <- ifelse(d$treatment %in% c(1, 5, 7, 11) & d$date <= 1983 & d$crop != "none", "doi_10.18167_DVN1_EGJXVL", NA)
 
 	d$yield_part <- "grain"
 	# not reported; derived from the dry matter yields in doi:10.18167/DVN1/EGJXVL
