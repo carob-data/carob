@@ -28,6 +28,10 @@ Evaluation of extra-early maize hybrids under optimal conditions at Mokwa and Ba
 Drought Tolerant Maize for Africa for Improved Livelihoods
 "
 
+notes <- "
+	duplicate_in: the 504 records of Mokwa are also in doi:10.25502/m7a3-nv86/d, with the same yields. That dataset has eight checks more.
+"
+
 	uri <- "doi:10.25502/5wxs-8y65/d"
 	group <- "varieties_maize"
 	ff <- carobiner::get_data(uri, path, group)
@@ -35,6 +39,7 @@ Drought Tolerant Maize for Africa for Improved Livelihoods
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
 		data_organization = "IITA",
 		publication = "doi:10.1556/0806.47.2019.25;doi:10.3390/agronomy10081069;doi:10.1007/s10681-016-1823-y",    # several papers: carobiner 0.7.17 check_pubs warns "1:seq_along(publications)" (package bug, harmless)
+		related_to = "overlaps:doi_10.25502_m7a3-nv86_d",
 		project = "Drought Tolerant Maize for Africa (DTMA)",
 		design = "16 x 16 lattice, 2 replicates; single-row plots 3 m x 0.75 m",
 		data_type = "experiment",
@@ -136,5 +141,9 @@ Drought Tolerant Maize for Africa for Improved Livelihoods
 
 	d <- merge(d1, geo, by="location", all.x=TRUE)
 	d <- d[order(d$record_id), ]
-	carobiner::write_files(path, meta, d)
+
+	# the same trial; found by variety, replicate and yield
+	d$duplicate_in <- ifelse(d$trial_id %in% "Mokwa_2014", "doi_10.25502_m7a3-nv86_d", NA)
+
+	carobiner::write_files(path, meta, d, notes=notes)
 }

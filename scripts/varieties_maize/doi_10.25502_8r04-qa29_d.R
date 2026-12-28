@@ -41,6 +41,11 @@ Genetic Gains in Grain Yield of Early-maturing Maize Hybrids under Contrasting E
 Stress Tolerant Maize for Africa for Improved Livelihoods
 "
 
+notes <- "
+	duplicate_in: the seven trials under Striga (1134 records) are also in doi:10.25502/1sat-7451/d, with the same yields.
+	duplicate_in: four trials (648 records) are also in doi:10.25502/3022-7b68, with the same yields.
+"
+
 	uri <- "doi:10.25502/8r04-qa29/d"
 	group <- "varieties_maize"
 	ff <- carobiner::get_data(uri, path, group)
@@ -48,6 +53,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
 		data_organization = "IITA",
 		publication = "doi:10.3390/plants11091208;doi:10.3390/agronomy10081188",
+		related_to = "overlaps:doi_10.25502_1sat-7451_d;overlaps:doi_10.25502_3022-7b68",
 		project = "Stress Tolerant Maize for Africa (STMA)",
 		design = "6 x 9 lattice, 3 replicates",
 		data_type = "experiment",
@@ -265,5 +271,11 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 	d <- merge(d, geo, by="location", all.x=TRUE)
 	d <- d[order(d$record_id), ]
 	long <- d1long
-	carobiner::write_files(path, meta, d, long=long)                  # warning "1:seq_along(publications)" comes from carobiner check_pubs with two publications
+
+	# the trials under Striga are also in 1sat-7451, and four of the other trials in 3022-7b68
+	d$duplicate_in <- NA
+	d$duplicate_in[d$trial_id %in% c("ABSTR_2017", "MOSTR_2017", "IASTR_2017", "NYSTR_2017", "ABSTR_2018", "MOSTR_2018", "MOSTR_2019")] <- "doi_10.25502_1sat-7451_d"
+	d$duplicate_in[d$trial_id %in% c("INAUN_2017", "ABOPT_2018", "MOOPT_2019", "ABOPT_2017")] <- "doi_10.25502_3022-7b68"
+
+	carobiner::write_files(path, meta, d, long=long, notes=notes)                  # warning "1:seq_along(publications)" comes from carobiner check_pubs with two publications
 }

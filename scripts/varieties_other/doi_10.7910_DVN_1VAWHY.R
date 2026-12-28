@@ -4,6 +4,14 @@
 carob_script <- function(path) {
    
 "A new methodology to estimate phenotypic differences in SNF ability. We used 15N natural abundance method to compare SNF ability estimated from shoot tissue sampled at mid-pod filling growth stage vs. grain tissue sampled at harvest. We suggest that the method of estimating Ndfa using grain tissue (Ndfa-G) could be applied in bean breeding programs to improve SNF ability. Using this method of Ndfa-G, we identified four bean lines (RCB 593, SEA 15, NCB 226 and BFS 29) that combine greater SNF ability with greater grain yield under drought stress and these could serve as potential parents to further improve SNF ability of common bean." 
+
+issues <- "
+	The yields differ by up to 1% from those of the same plots in doi:10.7910/DVN/1XOLXY.
+"
+
+notes <- "
+	duplicate_in: all 432 records are also in doi:10.7910/DVN/1XOLXY.
+"
    
    uri <- "doi:10.7910/DVN/1VAWHY"
    group <- "varieties_other"
@@ -12,6 +20,7 @@ carob_script <- function(path) {
    meta <- carobiner::get_metadata(uri, path, group, major=2, minor=4, 
       data_organization ="CIAT;UAB", 
       publication= "doi:10.1016/j.eja.2016.05.014", 
+      related_to = "overlaps:doi_10.7910_DVN_1XOLXY",
       project=NA, 
       data_type= "experiment", 
       response_vars= "yield;fwy_total", 
@@ -67,6 +76,9 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-   carobiner::write_files(path, meta, d)
+   # the same plots; found by variety, treatment and replicate
+   d$duplicate_in <- "doi_10.7910_DVN_1XOLXY"
+
+   carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 

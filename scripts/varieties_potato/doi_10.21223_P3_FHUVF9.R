@@ -7,6 +7,11 @@ carob_script <- function(path) {
    
 "Breeding efforts for enriching potato tubers with more Zn and Fe are in progress at the International Potato Center (CIP). Knowledge of genotype by environment interaction effects on the micronutrient concentrations of different genotypes is needed to identify cultivars that show high and stable concentrations and to inform breeding and selection schemes. Stability analysis for micronutrient content has been applied to biofortification and varietal dissemination strategies. Forty native potato cultivars were evaluated to: assess the magnitude and nature of Genotype (G), Environment (E), and GxE interaction effects for Zn and Fe concentrations in the tropical highlands of Peru and study the contribution of soil fertility to the micronutrient content of potato tubers. Tubers were taken from plots grown in randomized complete block designs with three replications of one hill per plot in each of 6 sites of the central Peruvian Andes in 2010: Ccasapata (3765 m.a.s.l); Sotopampa (3754 m.a.s.l); Ccollpaccasa (4067 m.a.s.l); Conayca (4178 m.a.s.l), la Victoria (3265 m.a.s.l) and Rangra (3323 m.a.s.l). Well-matured tubers were harvested at 150 and 180 days. Samples were prepared and analysed for Fe and Zn by inductively coupled plasma-optical emission spectrophotometry (ICP-OES) using an ARL 3580B ICP (ARL, Switzerland) (Burgos et al., 2007). Statistical analyses were performed using SAS software (SAS. 2003). ANOVA was performed using combined data for all environments. The Additive Main Effects and Multiplicative Interaction model (AMMI) was used for studying Genotype X Enviroment interaction, examining genotypic yield stability and adaptation (Crossa et al., 2002)."
 
+notes <- "
+	The vitamin C content of the tubers of the same plots is in doi:10.21223/P3/NIZ8AG.
+	The mineral content of the tubers of the same plots is in doi:10.21223/P3/SVHUCG.
+"
+
 
 	uri <- "doi:10.21223/P3/FHUVF9"
 	group <- "varieties_potato"
@@ -15,6 +20,7 @@ carob_script <- function(path) {
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=4,
 		publication = NA,
 		data_organization = "CIP;Yanapai",
+		related_to = "agronomy:doi_10.21223_P3_NIZ8AG;agronomy:doi_10.21223_P3_SVHUCG",
 		carob_contributor = "Cedric Ngakou",
 		design = "RCBD",
 		data_type = "experiment",
@@ -64,5 +70,5 @@ carob_script <- function(path) {
 	# fix longitude typo in Minimal sheet (-14.75289 -> -74.75289)
 	d$longitude[d$longitude == -14.75289] <- -74.75289
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }

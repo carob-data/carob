@@ -4,6 +4,15 @@
 carob_script <- function(path) {
   
 "The objective of this study was determinate the phenotypic stability for resistance to late blight of 15 late blight resistant B3 clones during 4 seasons in two locations in Peru. The experiments were performed under a randomized complete block designs (RCBD) with 4 replications of 40 hill-plots. All the plants were exposed to natural infection in the field and disease spread was enhanced by spreader rows planted systematically throughout the field and also by favorable weather conditions."
+
+issues <- "
+	The yields of the 2002 trial in Oxapampa differ from those of the same trial in doi:10.21223/P3/BOXOEZ.
+"
+
+notes <- "
+	duplicate_of: the four trials in Viena (288 records) are also in doi:10.21223/P3/1GET14, with the same yields.
+	duplicate_of: the four trials in Oxapampa (288 records) are also in doi:10.21223/P3/BOXOEZ.
+"
   
   uri <- "doi:10.21223/P3/4FTDO8"
   group <- "varieties_potato"
@@ -12,6 +21,7 @@ carob_script <- function(path) {
   meta <- carobiner::get_metadata(uri, path, group, major=2, minor=1,
       data_organization = "CIP",
       publication = NA,
+      related_to = "overlaps:doi_10.21223_P3_1GET14;overlaps:doi_10.21223_P3_BOXOEZ",
       project = NA,
       data_type = "experiment",
       treatment_vars = "variety",
@@ -32,7 +42,10 @@ carob_script <- function(path) {
   
   d$on_farm <- NA
 
-  carobiner::write_files(path = path, metadata = meta, wide=d)
+  # the same trials (and file names); the trials in Viena are in 1GET14, and those in Oxapampa in BOXOEZ
+  d$duplicate_of <- ifelse(grepl("VIENA", d$trial_id), "doi_10.21223_P3_1GET14", "doi_10.21223_P3_BOXOEZ")
+
+  carobiner::write_files(path = path, metadata = meta, wide=d, issues=issues, notes=notes)
   
 }
 

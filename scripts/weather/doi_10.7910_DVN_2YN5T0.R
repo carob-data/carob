@@ -11,6 +11,10 @@ Daily weather data for Boundiali (Côte d'Ivoire) from 1996 to 2001
 Daily weather data owned or distributed by AfricaRice and available on http://eservices.africarice.org/weatherdata/index.php
 "
 
+issues <- "
+	Two years have the same temperatures as the stations of doi:10.7910/DVN/OWXVVF and doi:10.7910/DVN/S4WQAZ. It is not clear which station they are from.
+"
+
 	uri <- "doi:10.7910/DVN/2YN5T0"
 	group <- "weather"
 	ff <- carobiner::get_data(uri, path, group)
@@ -30,5 +34,5 @@ Daily weather data owned or distributed by AfricaRice and available on http://es
 
 	africewth <- carobiner::get_function("africa_rice_weather", path, group)
 	out <- africewth(ff)
-	carobiner::write_files(path, meta, out$d, wth=out$wth)
+	carobiner::write_files(path, meta, out$d, wth=out$wth, issues=issues)
 }

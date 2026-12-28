@@ -9,6 +9,10 @@ carob_script <- function(path) {
 Replication Data for: Genetic Diversity of improved varieties of intraspecific 
 (O. sativaand O. glaberrima) and interspecific (O. sativa x O. glaberrima) rice
 "
+
+notes <- "
+	duplicate_in: 15 records of 2013 are also in doi:10.7910/DVN/GIOAPK.
+"
  
   uri <- "doi:10.7910/DVN/XNNP1X"
   group <- "varieties_other"
@@ -17,6 +21,7 @@ Replication Data for: Genetic Diversity of improved varieties of intraspecific
   meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
     data_organization = "AfricaRice",
     publication = "doi:10.1007/s10722-017-0573-6",
+    related_to = "overlaps:doi_10.7910_DVN_GIOAPK",
     project = NA,
     design = NA,
     data_type = "experiment",
@@ -60,8 +65,12 @@ Replication Data for: Genetic Diversity of improved varieties of intraspecific
   d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
   d$irrigated <- d$harvest_date <- d$yield <- d$yield_moisture <- d$yield_isfresh  <- NA
   d$yield_part <- "grain"
-  
-  carobiner::write_files(path, meta, d)
+
+  # the plots of five varieties in 2013; found by variety, block and flowering date
+  five <- d$variety %in% c("WAB 5604", "NERICA 2", "NERICA 4", "NERICA 7", "WAB96")
+  d$duplicate_in <- ifelse(five & grepl("2013$", d$trial_id), "doi_10.7910_DVN_GIOAPK", NA)
+
+  carobiner::write_files(path, meta, d, notes=notes)
 }
 
 

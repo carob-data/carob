@@ -20,6 +20,10 @@ carob_script <- function(path) {
 Climatic data reported during the wheat cycle in Obregon (IWYP Hub) in 2015-2016 and 2016-2017. Variables reported: average, maximum and minimum daily temperature (°C), precipitation (mm/day), daily relative humidity (%), evapotranspiration (mm/day) and average solar radiation per day (W/m2 and MJ/m2). The data presented in this study was collected from the meteorological station in the 910 section of the CIMMYT experimental fields in Obregon, Sonora (Mexico). This station is run by the Geographical Information Systems Unit at CIMMYT, lead by Kai Sonder.
 "
 
+notes <- "
+	427 days (2015 to 2017) of Obregon are also in hdl:11529/10548098, but rain or radiation is not the same.
+"
+
 	uri <- "hdl:11529/11107"
 	group <- "weather"
 	ff <- carobiner::get_data(uri, path, group)
@@ -82,5 +86,5 @@ Climatic data reported during the wheat cycle in Obregon (IWYP Hub) in 2015-2016
 		on_farm = FALSE
 	)
 
-	carobiner::write_files(path, meta, d, wth=wth)
+	carobiner::write_files(path, meta, d, wth=wth, notes=notes)
 }

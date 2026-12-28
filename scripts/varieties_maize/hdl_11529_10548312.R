@@ -4,13 +4,16 @@
 ## NOTES
 # Two 2016 trial sets: on-station (dry season, irrigated, 4 sites; Adnan et al. 2019) and on-farm in the Northern Guinea Savanna (Doguwa, Ikara, Lere; Adnan et al. 2020, 2022).
 # On-farm: 10 varieties x 3 densities over 30 farmers' fields, 10 plots per field; trial_id is the field.
-# The Sudan Savanna file (NG_VT_Validation_SS_2016.xlsx) is not processed here; it is already in hdl_11529_221663.
+# On-farm in the Sudan Savanna (Kura, Bunkure, Garun Mallam): 10 varieties x 3 densities over 30 fields; the fields are not identified.
+# duplicate_of: the 268 records of the Sudan Savanna are also in hdl:11529/221663 (the same file).
 
 ## ISSUES
 # On-station: paper says 4 reps, 20 varieties and "120N:60P:60K"; data have 3 reps, 22 varieties. P and K taken as P2O5 and K2O, as in the on-farm papers.
 # S_fertilizer includes the S in SSP (12%), not mentioned in the papers. Keep?
 # "OBASUPER1" in the data vs "OBA SUPER 9" in the paper; which variety?
 # Likely data errors, left as reported: grain yield > cob yield in 20 plots; harvest index differs from grain/tops weight in 123 plots; one 100-seed weight of 99.7 g.
+
+# Sudan Savanna: the title says 2016, but the dates in the metadata sheet are June and November 2015; the dates are used.
 
 ## NEW VARIABLES
 # cob_yield: cob yield after drying (kg/ha)
@@ -39,6 +42,7 @@ Validation Trials Dataset for Nigeria
 		data_organization = "BUK;IITA;KUL",       # files: IITA, CDA BUK; dataset: University of Leuven
 		publication = "doi:10.1371/journal.pone.0200118;doi:10.3389/fagro.2022.773012;doi:10.1017/S001447972000037X",
 		project = "TAMASA",
+		related_to = "overlaps:hdl_11529_221663",
 		design = "on-station: RCBD; on-farm: incomplete blocks (farmers' fields)",
 		data_type = "experiment",
 		treatment_vars = "variety;plant_density",
@@ -136,7 +140,37 @@ Validation Trials Dataset for Nigeria
 	# these 15 plots (4 with Farm ID ".") have no data in any column
 	d2c <- d2c[!is.na(d2c$yield), ]
 
-	d <- carobiner::bindr(d1d, d2c)
+## on-farm trials, Sudan Savanna; the same design as in the Northern Guinea Savanna
+	f3 <- ff[basename(ff) == "NG_VT_Validation_SS_2016.xlsx"]
+	r3 <- carobiner::read.excel(f3, sheet="DATA", na=c("", "."))
+	d3 <- data.frame(
+		adm1 = "Kano",
+		variety = trimws(r3$Variety),
+		plant_density = r3$Density,
+		cob_yield = r3$CY_ha,
+		yield = r3$GY_ha,
+		dmy_total = r3$TW_Ha,
+		harvest_index = r3$HI * 100,
+		trial_id = paste0("ss_", r3$`Plot No`),
+		plot_id = paste0("ss_", seq_len(nrow(r3))),
+		season = "wet",
+		on_farm = TRUE,
+		irrigated = FALSE,
+		planting_date = "2015-06-20",
+		harvest_date = "2015-11-25",
+		row_spacing = 75,
+		plant_spacing = unname(c("26666"=50, "53333"=25, "66666"=20)[as.character(r3$Density)]),
+		plot_area = 30,
+		latitude = 11.73,                        # mean of the points of the three LGAs in the metadata sheet
+		longitude = 8.4,
+		geo_from_source = FALSE,
+		geo_uncertainty = 25000,
+		duplicate_of = "hdl_11529_221663"
+	)
+	# plots without data
+	d3 <- d3[!is.na(d3$yield), ]
+
+	d <- carobiner::bindr(d1d, d2c, d3)
 	d$treatment <- paste0(d$variety, "_", d$plant_density)
 	d$crop <- "maize"
 	d$country <- "Nigeria"

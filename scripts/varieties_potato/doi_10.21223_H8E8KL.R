@@ -6,6 +6,14 @@ carob_script <- function(path) {
 
   During the 2020-2021 season, 8 potato clones selected in the previous 2019-2020 season were evaluated, previously selected for their high levels of resistance to late blight and their excellent quality for french fries tested under high and low-temperature conditions (important conditions for the content of reducing sugars such as glucose and fructose, which cause the dark color in frying) were used together with two control varieties Canchan and Única, widely adopted by farmers and final consumers. The experiments were planted using tuber seeds from in vitro (basic) plants, in 2 locations in the north of Peru using the statistical design of randomized complete blocks with three replications of 150 plants each. The fertilization rate was 200-220-180 NPK per hectare, using as sources ammonium nitrate 33% N; di-ammonium phosphate 46% P2O5, 18% N; and potassium sulfate 50% K2O. Pest and disease control was carried out in a timely and adequate manner. In all experiments, late blight control was carried out on Canchan and Unica varieties planted as susceptible controls. Clone selection was planned to be carried out using the Participatory Varietal Selection (PVS) methodology, at flowering, harvest, and post-harvest stages. At harvest, the number and weight of marketable and unmarketable tubers per plot were recorded, then the tuber yield per hectare in t/ha was calculated, tuber samples were taken to determine the dry matter content using the hydrometer method and the dry weight/fresh weight, The tubers were also stored at room temperature (15-16oC) for frying after three months to see if they maintain their frying quality. The frying quality of the potato chips was evaluated based on the frying color, using the scale in grades from 1 to 5, developed by the Potato chip- 'Snack Food Association' (www.sfa.org), the color grade of the selected clones should be 1 or 2. Three clones were selected as potential varieties with resistance to late blight, quality for french fries and / or baked. These clones were selected based on their high yield, good quality for frying, low content of reducing sugars, high content of dry matter, and information from the PVS methodology.
   "
+
+issues <- "
+	20 of the 60 yields differ from those in doi:10.21223/MXKUIK, and replicates have other numbers.
+"
+
+notes <- "
+	duplicate_of: the trials in Cajamarca and Huamachuco (exp3), 60 records, are also in doi:10.21223/MXKUIK.
+"
   
   uri <- "doi:10.21223/H8E8KL"
   group <- "varieties_potato"
@@ -15,6 +23,7 @@ carob_script <- function(path) {
   meta <- carobiner::get_metadata(uri, path, group, major = 1, minor = 2,
     data_organization = "CIP",
     publication = NA,
+    related_to = "overlaps:doi_10.21223_MXKUIK",
     project = NA,
     design = "RCBD",
     data_type = "experiment",
@@ -94,6 +103,9 @@ carob_script <- function(path) {
   
   ## Merge coordinates
   d <- merge(d, geo, by = "location", all.x = TRUE)
-  
-  carobiner::write_files(path, meta, d)
+
+  # two trials that are also in MXKUIK; found by variety and yield
+  d$duplicate_of <- ifelse(d$trial_id %in% c("H8E8KL_Cajamarca", "H8E8KL_Huamachuco_exp3"), "doi_10.21223_MXKUIK", NA)
+
+  carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

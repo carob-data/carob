@@ -11,6 +11,10 @@ and interspecific (Oryza sativa x Oryza glaberrima) rice under field conditions 
 using agro-morphological markers
 "
 
+notes <- "
+	duplicate_of: the 15 records of 2013 are also in doi:10.7910/DVN/XNNP1X, that has more varieties.
+"
+
   uri <- "doi:10.7910/DVN/GIOAPK"
   group <- "varieties_other"
   ff  <- carobiner::get_data(uri, path, group)
@@ -18,6 +22,7 @@ using agro-morphological markers
   meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
     data_organization = "AfricaRice",
     publication = "doi:10.1007/s10681-017-1872-x",
+    related_to = "overlaps:doi_10.7910_DVN_XNNP1X",
     project = NA,
     design = NA,
     data_type = "experiment",
@@ -60,8 +65,11 @@ using agro-morphological markers
   d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
   d$irrigated <- d$harvest_date <- d$yield <- d$yield_moisture <- d$yield_isfresh  <- NA
   d$yield_part <- "grain"
-  
-  carobiner::write_files(path, meta, d)
+
+  # the plots of 2013; found by variety, block and flowering date
+  d$duplicate_of <- ifelse(d$trial_id %in% "Cotonou-2013", "doi_10.7910_DVN_XNNP1X", NA)
+
+  carobiner::write_files(path, meta, d, notes=notes)
 }
 
 

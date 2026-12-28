@@ -11,6 +11,10 @@ Daily weather data for Mbe-Upland (Côte d'Ivoire) from 2019 to 2023
 Daily weather data owned or distributed by AfricaRice and available on http://www.mlaxmel.com/weatherdata/query.php
 "
 
+notes <- "
+	534 days (July 2019 to 2020) are also in doi:10.7910/DVN/2C7XKY.
+"
+
 	uri <- "doi:10.7910/DVN/3SDMAS"
 	group <- "weather"
 	ff <- carobiner::get_data(uri, path, group)
@@ -30,5 +34,5 @@ Daily weather data owned or distributed by AfricaRice and available on http://ww
 
 	africewth <- carobiner::get_function("africa_rice_weather", path, group)
 	out <- africewth(ff)
-	carobiner::write_files(path, meta, out$d, wth=out$wth)
+	carobiner::write_files(path, meta, out$d, wth=out$wth, notes=notes)
 }

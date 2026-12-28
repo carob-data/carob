@@ -4,6 +4,14 @@
 carob_script <- function(path) {
    
 "Traits related with drought resistance in common beans. A set of 36 bean genotypes belonging to the Middle American gene pool were evaluated under field conditions with two levels of water supply (irrigated and drought) over two seasons. Eight bean lines (NCB 280, NCB 226, SEN 56, SCR 2, SCR 16, SMC 141, RCB 593 and BFS 67) were identified as resistant to drought stress. Resistance to terminal drought stress was positively associated with EUW combined with increased dry matter partitioned to pod and seed production and negatively associated with days to flowering and days to physiological maturity. Based on phenotypic differences in CID, leaf stomatal conductance, canopy biomass and grain yield under drought stress, the lines tested were classified into two groups, water savers and water spenders."
+
+issues <- "
+	The yields differ by up to 1% from those of the same plots in doi:10.7910/DVN/1VAWHY.
+"
+
+notes <- "
+	duplicate_of: all 432 records are also in doi:10.7910/DVN/1VAWHY.
+"
    
    uri <- "doi:10.7910/DVN/1XOLXY"
    group <- "varieties_other"
@@ -12,6 +20,7 @@ carob_script <- function(path) {
    meta <- carobiner::get_metadata(uri, path, group, major=2, minor=3, 
       data_organization ="CIAT;UAB", 
       publication="doi:10.3389/fpls.2016.00660", 
+      related_to = "overlaps:doi_10.7910_DVN_1VAWHY",
       project=NA, 
       data_type= "experiment", 
       response_vars= "yield;fwy_total", 
@@ -64,7 +73,10 @@ carob_script <- function(path) {
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-   carobiner::write_files(path, meta, d)
+   # the same plots; found by variety, treatment and replicate
+   d$duplicate_of <- "doi_10.7910_DVN_1VAWHY"
+
+   carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 
 

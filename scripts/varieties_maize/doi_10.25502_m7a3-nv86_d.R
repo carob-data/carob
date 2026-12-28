@@ -7,6 +7,10 @@ carob_script <- function(path) {
 
 "The GGE biplot tool has potential for determining combining ability effects, identifying distinct heterotic groups and efficient testers in a line × tester study. However, its use for such analysis has not been adequately explored. The objectives of this study were to (i) assess combining ability of extra-early maturing lines (80–85 days to physiological maturity) and testers for grain yield (ii) classify lines into heterotic groups and (iii) identify most efficient testers using GGE biplot. Sixty-three lines crossed to four testers were evaluated under Strga-infested, drought and nonstress environments for 2 years in Nigeria. Results of GGE biplot analyses of combining ability and heterotic patterns of yield of lines, grouping and identification of testers were close to those of the conventional line × tester method. Testers TZEEI 13, TZEEI 21 and TZEEI 29 were highly efficient in grouping lines under stress environments while testers TZEEI 21 and TZEEI 29 were best under nonstress environments. The GGE biplot identified tester TZEEI 13, TZEEI 21 and TZEEI 29 as most efficient across stress environments and TZEEI 21 and TZEEI 29 across nonstress environments."
 
+notes <- "
+	duplicate_of: 504 records of the trial with high N in Mokwa (2014) are also in doi:10.25502/5wxs-8y65/d, with the same yields.
+"
+
 
 	uri <- "doi:10.25502/m7a3-nv86/d"
 	group <- "varieties_maize"
@@ -15,6 +19,7 @@ carob_script <- function(path) {
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
 		data_organization = "IITA",
 		publication = "doi:10.1556/0806.47.2019.25",
+		related_to = "overlaps:doi_10.25502_5wxs-8y65_d",
 		project = NA,
 		data_type = "experiment",
 		treatment_vars = "N_fertilizer",
@@ -130,7 +135,11 @@ carob_script <- function(path) {
 	long <- carobiner::get_function("mz_pd_long", path, group)(d)
 	d[intersect(c("e_rot", "blight", "curv", "gls", "rust", "streak", "borer",
 		"str_co1", "str_co2", "str_co3", "str_rat1", "str_rat2"), names(d))] <- NULL
-	carobiner::write_files(path, meta, d, long=long)
+
+	# the same trial, except for the checks; found by variety, replicate and yield
+	d$duplicate_of <- ifelse((d$trial_id %in% "Mokwa_high_N_2014") & !grepl("^check", d$variety, ignore.case=TRUE), "doi_10.25502_5wxs-8y65_d", NA)
+
+	carobiner::write_files(path, meta, d, long=long, notes=notes)
 }
 
 

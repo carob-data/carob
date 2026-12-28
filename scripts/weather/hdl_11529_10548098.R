@@ -31,6 +31,10 @@ CIMMYT Climate Data: Meteorological Station at CENEB CIMMYT Office
 CIMMYT has Meteorological Records for each station office in Mexico. Many variables of weather are measured per day (rawdata) from which daily, monthly and yearly summaries are generated. These climate variables are measured by meteorological station and some of them are shown daily or hourly. Some of those variables are: Temperature, Rainfall, Solar Radiation, Relative Humidity, Wind Speed, Evapotranspiration. These files include climate data from 1986 to 2017.
 "
 
+notes <- "
+	427 days (2015 to 2017) of Obregon are also in hdl:11529/11107, but rain or radiation is not the same.
+"
+
 	uri <- "hdl:11529/10548098"
 	group <- "weather"
 	ff <- carobiner::get_data(uri, path, group)
@@ -189,5 +193,5 @@ CIMMYT has Meteorological Records for each station office in Mexico. Many variab
 		on_farm = FALSE
 	)
 
-	carobiner::write_files(path, meta, d, wth=wth)
+	carobiner::write_files(path, meta, d, wth=wth, notes=notes)
 }

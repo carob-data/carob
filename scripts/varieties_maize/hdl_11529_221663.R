@@ -7,6 +7,10 @@ carob_script <- function(path) {
 
 "This dataset contains information from on-farm validation trials conducted across 30 farmer fields in Local government areas of the sudan savanna AEZ in Kano. In each farmer field 10 plots (30 meter square each) were planted with a different combination of early maturing maize (10 varieties) under 3 different sowing densitie. Each plot is a different combination of variety and sowing data. Data was collected on tops weight at anthesis, cob yield and stover yield. (2017-12-10)"
 
+notes <- "
+	duplicate_in: all 268 records are also in hdl:11529/10548312, with more variables.
+"
+
 	uri <- "hdl:11529/221663"
 	group <- "varieties_maize"
 
@@ -15,6 +19,7 @@ carob_script <- function(path) {
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=3,
 		data_organization = "CIMMYT",
 		publication = NA,
+		related_to = "overlaps:hdl_11529_10548312",
 		project = "TAMASA",
 		data_type = "experiment",
 		response_vars = "yield",
@@ -60,6 +65,10 @@ carob_script <- function(path) {
 	d$yield_isfresh <- NA
 
 	d <- d[!is.na(d$yield), ]
-	carobiner::write_files(path, meta, d)
+
+	# the same file is in 10548312
+	d$duplicate_in <- "hdl_11529_10548312"
+
+	carobiner::write_files(path, meta, d, notes=notes)
 }
 

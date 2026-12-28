@@ -11,6 +11,10 @@ Dual Purpose hybrids Mieso 2017
 Data on agronomic traits of maturity, plant height, grain yield and plant aspect score collected for 16 experimental dual purpose hybrids evaluated against 4 OPV checks at Mieso (Western Hararghe, Ethiopia) in 2017
 "
 
+issues <- "
+	All 40 yields are the same as in doi:10.7910/DVN/GOFWVK, but the hybrids have other names. It is not clear which names are right.
+"
+
 	uri <- "doi:10.7910/DVN/KKLVAD"
 	group <- "varieties_sorghum"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -72,5 +76,5 @@ Data on agronomic traits of maturity, plant height, grain yield and plant aspect
 	d$yield_isfresh <- NA
 	d <- d[!is.na(d$plot_id), ]
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }

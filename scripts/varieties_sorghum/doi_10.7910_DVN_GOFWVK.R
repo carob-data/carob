@@ -12,6 +12,10 @@ Drought hybrids Mieso 2017
 Data on agronomic traits of maturity, plant height, drought score, grain yield and plant aspect score collected for experimental drought tolerant hybrids evaluated at Mieso (Western Hararghe, Ethiopia) in 2017
 "
 
+issues <- "
+	All 40 yields are the same as in doi:10.7910/DVN/KKLVAD, but the hybrids have other names. It is not clear which names are right.
+"
+
 	uri <- "doi:10.7910/DVN/GOFWVK"
 	group <- "varieties_sorghum"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -84,5 +88,5 @@ Data on agronomic traits of maturity, plant height, drought score, grain yield a
 	d$yield_isfresh <- TRUE
 
 	d$variety_pedigree[d$variety_pedigree == ""] <- NA
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, issues=issues)
 }

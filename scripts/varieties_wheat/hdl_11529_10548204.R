@@ -4,6 +4,10 @@
 carob_script <- function(path) {
 
 "	CIMMYT annually distributes improved germplasm developed by its researchers and partners in international nurseries trials and experiments. The High Rainfall Wheat Yield Trial (HRWYT) contains very top-yielding advance lines of spring bread wheat (Triticum aestivum) germplasm adapted to high rainfall, Wheat Mega-environment 2 (ME2HR). (2003)"
+
+issues <- "
+	73 yields of one site in Syria (2005) are the same as in hdl:11529/10548347, but with other varieties. It is not clear which dataset is right.
+"
 	
 	uri <- "hdl:11529/10548204"
 	group <- "varieties_wheat"
@@ -27,6 +31,6 @@ carob_script <- function(path) {
 
 	proc_wheat <- carobiner::get_function("proc_wheat", path, group)
 	d <- proc_wheat(ff)
-	carobiner::write_files(path, meta, d$wide, d$long)
+	carobiner::write_files(path, meta, d$wide, d$long, issues=issues)
 
 }

@@ -7,6 +7,14 @@ Ten potato clones from the B3C1 and B3C2 populations and two Peruvian varieties
 (UNICA and Canchan) were evaluated in 13 experiments in farmers' fields in Peru
 during 2019-2020 and 2020-2021, using a randomized complete block design with three replications.
 "
+
+issues <- "
+	20 of the 60 yields in La Paccha and Yanac differ from those in doi:10.21223/H8E8KL, and replicates have other numbers.
+"
+
+notes <- "
+	duplicate_in: the trials in La Paccha and Yanac (2020-2021), 60 records, are also in doi:10.21223/H8E8KL.
+"
   
   uri <- "doi:10.21223/MXKUIK"
   group <- "varieties_potato"
@@ -16,6 +24,7 @@ during 2019-2020 and 2020-2021, using a randomized complete block design with th
   meta <- carobiner::get_metadata(uri, path, group, major = 1,  minor = 1,
     data_organization = "CIP; UNALM",
     publication = NA,
+    related_to = "overlaps:doi_10.21223_H8E8KL",
     project = NA,
     design = "randomized complete block design",
     data_type = "experiment",
@@ -89,5 +98,9 @@ during 2019-2020 and 2020-2021, using a randomized complete block design with th
   # Remove rows where all key variables are NA
   #d <- d[!is.na(d$yield), ]
   d$yield_moisture[d$yield_moisture == 100] <- NA
-  carobiner::write_files(path, meta, d)
+
+  # two trials that are also in H8E8KL; found by variety and yield
+  d$duplicate_in <- ifelse(d$trial_id %in% c("MXKUIK_La Paccha_2020-2021", "MXKUIK_Yanac_2020-2021"), "doi_10.21223_H8E8KL", NA)
+
+  carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

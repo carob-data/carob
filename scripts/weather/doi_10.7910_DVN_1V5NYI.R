@@ -11,6 +11,10 @@ Daily weather data for Namulonge (Uganda) from 2013 to 2017
 Daily weather data owned or distributed by AfricaRice and available on http://www.mlaxmel.com/weatherdata/query.php
 "
 
+notes <- "
+	451 days (2013 and 2014) are also in doi:10.7910/DVN/LO8GL5, where the station is named Victoria.
+"
+
 	uri <- "doi:10.7910/DVN/1V5NYI"
 	group <- "weather"
 	ff <- carobiner::get_data(uri, path, group)
@@ -30,5 +34,5 @@ Daily weather data owned or distributed by AfricaRice and available on http://ww
 
 	africewth <- carobiner::get_function("africa_rice_weather", path, group)
 	out <- africewth(ff)
-	carobiner::write_files(path, meta, out$d, wth=out$wth)
+	carobiner::write_files(path, meta, out$d, wth=out$wth, notes=notes)
 }

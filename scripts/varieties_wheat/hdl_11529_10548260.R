@@ -4,6 +4,10 @@
 carob_script <- function(path) {
   
 "CIMMYT annually distributes improved germplasm developed by its researchers and partners in international nurseries trials and experiments. The High Rainfall Wheat Screening Nursery (HRWSN) contains spring bread wheat (Triticum aestivum) germplasm adapted to high rainfall areas (Mega-environment 2). (2012)"
+
+issues <- "
+	About 50 yields of Gonbad, Iran (2012) are the same as in hdl:11529/10445, but with other varieties. It is not clear which dataset is right.
+"
   
   uri <- "hdl:11529/10548260"
   group <- "varieties_wheat"
@@ -24,7 +28,7 @@ carob_script <- function(path) {
   proc_wheat <- carobiner::get_function("proc_wheat", path, group)
   d <- proc_wheat(ff)	
   
-    carobiner::write_files(path, meta, d$wide, d$long)
+    carobiner::write_files(path, meta, d$wide, d$long, issues=issues)
 }
 
 
