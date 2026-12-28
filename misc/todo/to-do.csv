@@ -103,10 +103,10 @@
 "The Impact of AWD on rice productivity and profitability in ZIS, Hubei, China","Moya, Piedad",2014,"IRRI","China","rice","doi:10.7910/DVN/26299","survey","scripts/_todo/survey/doi_10.7910_DVN_26299.R",1,FALSE
 "Tracking Improved Varieties in South Asia (TRIVSA)","Yamano, Takashi and Pandey, Sushil",2014,"IRRI","Bangladesh, India, Nepal, Bhutan","rice","doi:10.7910/DVN/26301","survey","scripts/_todo/survey/doi_10.7910_DVN_26301.R",1,FALSE
 "Varietal tracking and impact assessment (Phase II) under the Stress-tolerant Rice in Africa and South Asia","Yamano, Takashi",2017,"IRRI","India, Bangladesh","rice, sugarcane, pigeon pea","doi:10.7910/DVN/VVGCH7","survey","scripts/_todo/survey/doi_10.7910_DVN_VVGCH7.R",1,FALSE
-"RCI veg seedling trial data.Murange, Kenya season 1 2022","Coyne, Danny",2023,"IITA","Kenya","","doi:10.25502/0f69-g553/d","agronomy","scripts/_todo/agronomy/doi_10.25502_0f69-g553_d.R",2,FALSE
+"RCI veg seedling trial data.Murange, Kenya season 1 2022","Coyne, Danny",2023,"IITA","Kenya","","doi:10.25502/0f69-g553/d","agronomy","scripts/_todo/agronomy/doi_10.25502_0f69-g553_d.R",2,TRUE
 "Cassava Yield Study, Certified seed vs recycled seed performance 2020","Shirima, Rudolph",2021,"IITA","Tanzania","cassava","doi:10.25502/0f9j-vb11/d","agronomy","scripts/_todo/agronomy/doi_10.25502_0f9j-vb11_d.R",1,FALSE
 "N2Africa farm monitoring - Rwanda, 2012, II","Vanlauwe, Bernard",2013,"IITA","Rwanda","","doi:10.25502/0msx-r973","agronomy","scripts/_todo/agronomy/doi_10.25502_0msx-r973.R",2,FALSE
-"RCI veg seedling trial data.Murange, Kenya season 2 2023","Coyne, Danny",2023,"IITA","Kenya","","doi:10.25502/1qa0-sc25/d","agronomy","scripts/_todo/agronomy/doi_10.25502_1qa0-sc25_d.R",2,FALSE
+"RCI veg seedling trial data.Murange, Kenya season 2 2023","Coyne, Danny",2023,"IITA","Kenya","","doi:10.25502/1qa0-sc25/d","agronomy","scripts/_todo/agronomy/doi_10.25502_1qa0-sc25_d.R",2,TRUE
 "N2Africa farm monitoring - Rwanda, 2011","Vanlauwe, Bernard",2012,"IITA","Rwanda","","doi:10.25502/1tnr-jv20","agronomy","scripts/_todo/agronomy/doi_10.25502_1tnr-jv20.R",2,FALSE
 "N2Africa farm monitoring - Nigeria, 2012","Vanlauwe, Bernard",2013,"IITA","Nigeria","","doi:10.25502/1zxn-yy75","agronomy","scripts/_todo/agronomy/doi_10.25502_1zxn-yy75.R",2,FALSE
 "N2Africa farm monitoring - Nigeria, 2011","Vanlauwe, Bernard",2011,"IITA","Nigeria","","doi:10.25502/33jc-bx81","agronomy","scripts/_todo/agronomy/doi_10.25502_33jc-bx81.R",2,FALSE
