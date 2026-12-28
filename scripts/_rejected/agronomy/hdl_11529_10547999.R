@@ -1,5 +1,8 @@
 # R script for "carob"
 
+## REJECTED
+# The raw files are the same as those of hdl:11529/10548383, which is used instead because its script has both seasons.
+
 carob_script <- function(path) {
   
 "

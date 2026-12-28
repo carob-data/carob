@@ -10,12 +10,12 @@ Farmer participatory on-farm trials with CA technologies comparing with farmersâ
 "
 
 issues <- "
-	The raw data are the same as those of hdl:11529/10547999. That dataset should not be used as well.
 	There are no coordinates in the workbooks. The centroid of the district is used for all locations.
 	Mustard on one farm in Kalinagar (2016-17) has 3.4 t/ha, against 0.6 to 1.1 t/ha on other farms.
 "
 
 notes <- "
+	The raw data are the same as those of hdl:11529/10547999, which was rejected.
 	Farmers' fields with different crops after rainy season rice (or black gram), in two seasons (2015-16 and 2016-17).
 	All crops were sown with a zero-tillage machine, or (2016-17) broadcast by hand without tillage and with a mulch.
 	Grain is sun-dried (12% moisture, Islam et al. 2019).

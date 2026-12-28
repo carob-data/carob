@@ -15,11 +15,12 @@ The direct seeded maize in no-till/strip till/permanent beds or tilled soil with
 
 issues <- "
 	The third pre-emergence treatment is called Oxadiazon (Topstar) for replicates 2 and 3 in Rajshahi and Dinajpur,
-	and Atrazine in replicate 1, in the protocol, in the pesticide sheet and at the other stations. Atrazine is used here.
+	and Atrazine in replicate 1, in the protocol, in the pesticide sheet and at the other stations.
+	The names in the data are used (oxadiazon for 48 plots), but it may have been atrazine in all replicates.
 	The weed biomass in Rajshahi for 2016-17 is a copy of 2015-16. It is only used for 2015-16.
 	The weed biomass in Cooch Behar and Bihar for 2016-17 is the same. It is not clear where it was measured; it is not used.
 	The stover, plant height, grain weight and cobs in Bihar for 2016-17 are copies from other workbooks; they are not used.
-	Some yields are very high (up to 19 t/ha in Dinajpur and 17 t/ha in Bihar). The samples in Dinajpur were small
+	Some yields are very high, and doubtful: 12.7 to 18.9 t/ha in Dinajpur for 2016-17 (all 54 plots), and up to 17 t/ha in Bihar. The samples in Dinajpur were small
 	(0.36 m2 in 2015-16, 4.8 m2 in 2016-17), and the yields in Rangpur were computed from single plants.
 "
 
@@ -202,6 +203,9 @@ notes <- "
 
 	d$crop <- "maize"
 	d$pre_herbicide <- pre[d$main]
+	# in the data for replicates 2 and 3 at these stations, see issues
+	i <- d$location %in% c("Rajshahi", "Dinajpur") & d$rep > 1 & d$main == 3
+	d$pre_herbicide[i] <- "oxadiazon"
 	d$post_herbicide <- post[d$sub]
 	d$treatment <- paste0("PH", d$main, "-PO", d$sub)
 	d$herbicide_used <- d$pre_herbicide != "none" | d$post_herbicide != "none"

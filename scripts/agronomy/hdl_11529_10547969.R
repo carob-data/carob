@@ -8,9 +8,18 @@ carob_script <- function(path) {
 2. Develop with farmers more productive and sustainable technologies that are resilient to climate risks and profitable for small holders.
 3. Facilitate widespread adoption of sustainable, resilient, and more profitable farming systems. (2018-02-18)"
 
+issues <- "
+	The lentil data for 2014-15 (24 plots) are not used. The grain samples are those of 2015-16, in most cases multiplied with 0.95, and with other treatment names.
+	Lentil 2015-16: some samples are the same for plots in different fields, for example 1.4 t/ha for one treatment on three farms in Mansai where the other plots have 0.5 to 0.8 t/ha.
+	Maize 2015-16 and wheat 2016-17: 13 pairs of plots have the same grain samples.
+	14 plots in Durganagar and Mansai have the opposite treatment in hdl:11529/10548010. It is not clear which one is right.
+"
+
 notes <- "
 	trial_id combines workbook name, node, and site number; rep numbers repeated plots with the same site and treatment within a workbook (including two farmers sharing Patchara site 692 in 2014-15 wheat).
-	Yield moisture and yield_isfresh are not reported in the dataset.
+	land_prep_method is for the crop in the data; the treatment name also has the tillage for rice and jute.
+	Biomass and grain are sun-dried. The moisture content is not in the data; 12% is given in the paper. It is not known for maize.
+	The coordinates of the villages are approximate, and the same as in hdl:11529/10547961.
 "
 
 	uri <- "hdl:11529/10547969"
@@ -25,6 +34,7 @@ notes <- "
 		response_vars="yield",
 		treatment_vars="land_prep_method;crop_rotation",
 		carob_contributor="Mitchelle Njukuya",
+		carob_LLM="Claude Opus 5.6",
 		carob_effort=NA,
 		carob_date="2024-05-21"
 	)
@@ -78,7 +88,7 @@ notes <- "
 			trial_id=paste(fid, r3$Node, r3$Site.No, sep="_"),
 			yield=r3$Grain.yield.t.ha * 1000,
 			fwy_residue=r3$Straw.yield.t.ha * 1000,
-			dmy_total=r3$Biomass.t.ha * 1000
+			fwy_total=r3$Biomass.t.ha * 1000
 		)
 		d3$rep <- as.integer(stats::ave(seq_len(nrow(d3)), d3$trial_id, d3$code, FUN=seq_along))
 
@@ -88,13 +98,19 @@ notes <- "
 	}
 
 	f0 <- grep("xlsx$", ff, value=TRUE)
+	# a copy of the lentil data for 2015-16
+	f0 <- f0[!grepl("^Lentil 2014-15", basename(f0))]
 	d0 <- lapply(f0, proc_data)
 	d <- do.call(rbind, d0)
 
 	d$country <- "India"
+	d$adm1 <- "West Bengal"
+	d$adm2 <- "Koch Bihar"
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 	d$irrigated <- TRUE
+	d$yield_isfresh <- TRUE
+	d$yield_moisture <- ifelse(d$crop == "maize", NA, 12)
 	d$yield_part <- "grain"
 	d$yield_part[d$crop == "lentil"] <- "seed"
 
@@ -136,9 +152,10 @@ notes <- "
 			"CTTPR-ZTW-ZTJ: conventional tillage transplanted puddled rice; zero-till wheat; zero-till jute",
 			"UPTPR-CTW-ZTJ: unpuddled transplanted rice; conventional wheat; zero-till jute",
 			"UPTPR-ZTW-ZTJ: unpuddled transplanted rice; zero-till wheat; zero-till jute"),
-		land_prep_method = c("puddled", "puddled", "not puddled", "puddled", "puddled", "not puddled",
-			"not puddled", "puddled", "not puddled", "puddled", "not puddled", "puddled", "not puddled",
-			"puddled", "puddled", "not puddled", "not puddled")
+		# relay (RL) and zero tillage (ZT) or conventional tillage (CT) for the second crop
+		land_prep_method = c("none", "none", "none", "conventional", "none", "conventional",
+			"none", "conventional", "none", "none", "conventional", "conventional", "none",
+			"conventional", "none", "conventional", "none")
 	)
 
 	d <- merge(d, trt, by="code")
@@ -151,12 +168,12 @@ notes <- "
 
 	geo <- data.frame(
 		location=c("Durganagar", "Mansai", "Falimari", "Ghughumari", "Patchara"),
-		latitude=c(24.7696, 25.2347, 26.0617, 26.3339, 24.4878),
-		longitude=c(79.0309, 87.6779, 89.4739, 89.3261, 82.0019),
+		latitude=c(26.175, 26.325, 26.190, 26.286, 26.290),
+		longitude=c(89.510, 89.467, 89.390, 89.470, 89.430),
 		geo_from_source=FALSE
 	)
 
 	d <- merge(d, geo, by="location", all.x=TRUE)
 
-	carobiner::write_files(meta, d, path=path, notes=notes)
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }

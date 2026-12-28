@@ -6,11 +6,16 @@ carob_script <- function(path) {
 "Farmer participatory on-farm trials with CA technologies comparing with farmers’ practices (CT), were conducted in several fields in each community. Likewise, farmer-participatory alternative cropping systems trials were conducted comparing to existing systems and to find out suitable and more profitable cropping systems, prioritized to increase visibility and to avoid implementation and management problems that emerge when utilizing small plots with significant edge effects. Most trials were replicated in several fields within each community and were farmer-managed with backstopping from project staff and NARES partners. Project partners and staff coordinated monitoring and data acquisition. Where possible, collaborating farmers were selected by the community, and the project worked with existing farmer groups, with groups of both men and women farmers."
 
 issues <- "
-	Rows with missing yield are dropped.
-	Katheli and Udaynagar are study nodes in Purnea district, Bihar; assigned Purnea district coordinates (25.78, 87.47, geo_from_source = FALSE) until exact village coordinates are verified.
+	Rows with missing yield, and three plots without a crop (yield is zero, no planting date), are dropped.
+	The five samples of a plot are nearly always the same fractions of their mean. They were probably computed from the yield of the plot.
+	The biomass of 2016-17 was computed with a fixed harvest index (for example, 0.398 for all maize in Dogachi). It is not used.
+	Maize yields in Katheli for 2015-16 are high (up to 15.3 t/ha).
 "
 
 notes <- "
+	The sheets of a workbook have the same plots in the same order, and are combined by row. Some sheets have no node name, and a site can have the same treatment twice.
+	The coordinates are the mean of the sites of the same node in hdl:11529/10547958 (rice in the same trials).
+	Biomass and straw are sun-dried.
 	Fixed shifted treatcode/treatname lookup (previously 22 codes vs 21 names, shifting all treatments from UPTR-ZTW onward) and added land_prep_method derived from treatment tillage codes (CT -> conventional, ZT -> none, UP -> not puddled).
 	Fixed day/month swap in Katheli_2 CTM planting_date (2014-04-12 -> 2014-12-04, matching Katheli_2 ZTM and Katheli_321 harvested 2015-05-27) and Excel serial date origin to 1899-12-30.
 "
@@ -25,6 +30,7 @@ notes <- "
 		data_organization = "CIMMYT; BAUB",
 		data_type = "on-farm experiment",
 		carob_contributor = "Mitchelle Njukuya",
+		carob_LLM = "Claude Opus 5.6",
 		carob_effort = NA,
 		carob_date = "2024-04-25",
 		response_vars = "yield",
@@ -37,7 +43,9 @@ notes <- "
 		colnames(r1) <- gsub("Date.of.harvest.dd.mm.yy", "Datw.of.harvest.dd.mm.yy", colnames(r1))
 		colnames(r1) <- gsub("X.6", "Node", colnames(r1))
 
+		r1 <- r1[!is.na(r1$Tmnt), ]
 		d1 <- data.frame(
+			year = gsub("^.*(20[0-9]{2}-[0-9]{2}).*$", "\\1", basename(f)),
 			treatment = r1$Tmnt,
 			trial_id = paste0(r1$Node, "_", r1$Site.No),
 			location = r1$Node,
@@ -56,10 +64,8 @@ notes <- "
 		colnames(r2) <- gsub("K.kg.ha", "K2O.kg.ha", colnames(r2))
 		colnames(r2) <- gsub("Zn.kg.ha", "ZnSO4.kg.ha", colnames(r2))
 
+		r2 <- r2[!is.na(r2$Tmnt), ]
 		d2 <- data.frame(
-			treatment = r2$Tmnt,
-			location = r2$Node,
-			trial_id = paste0(r2$Node, "_", r2$Site.No),
 			N_fertilizer = r2$N.kg.ha,
 			P_fertilizer = r2$P2O5.kg.ha / 2.29,
 			K_fertilizer = r2$K2O.kg.ha / 1.2051,
@@ -75,17 +81,17 @@ notes <- "
 		colnames(r3) <- gsub("Biomass.t.ha", "Biomass", colnames(r3))
 
 		if (is.null(r3$Starw.t.ha)) r3$Starw.t.ha <- NA
+		# remove rows without a plot
+		r3 <- r3[!is.na(r3$Tmnt), ]
 		d3 <- data.frame(
-			treatment = r3$Tmnt,
-			location = r3$Node,
-			trial_id = paste0(r3$Node, "_", r3$Site.No),
 			yield = r3$Grain.yield.t.ha * 1000,
 			fwy_residue = r3$Starw.t.ha * 1000,
-			dmy_total = r3$Biomass * 1000
+			fwy_total = r3$Biomass * 1000
 		)
 
-		dd <- merge(d1, d2, by = c("treatment", "trial_id", "location"), all.x = TRUE)
-		merge(dd, d3, by = c("treatment", "trial_id", "location"), all.x = TRUE)
+		# the plots are in the same order in all sheets
+		stopifnot(nrow(d1) == nrow(d2), nrow(d1) == nrow(d3), all(r1$Tmnt == r2$Tmnt))
+		cbind(d1, d2, d3)
 	}
 
 	fx <- grep("xlsx$", ff, value = TRUE)
@@ -155,22 +161,29 @@ notes <- "
 	d$fertilizer_type <- gsub("\\+", ";", d$fertilizer_type)
 	d$crop <- gsub("rabi maize", "maize", d$crop)
 	d$location <- gsub("^(Takapati|Tikapati)$", "Tikapatti", d$location)
-	d$location <- gsub("Dogachi", "Dogachhi", d$location)
 
-	# All 5 nodes are in Purnea district, Bihar
+	# All 5 nodes are in Purnea district, Bihar. Mean of the sites in hdl:11529/10547958
 	geo <- data.frame(
-		location = c("Puranigarel", "Dogachhi", "Katheli", "Tikapatti", "Udaynagar"),
-		latitude = c(25.7711, 26.2906, 25.78, 26.0946, 25.78),
-		longitude = c(87.4822, 87.7704, 87.47, 86.2765, 87.47)
+		location = c("Puranigarel", "Dogachi", "Katheli", "Tikapatti", "Udaynagar"),
+		latitude = c(25.765, 25.862, 25.956, 25.519, 25.562),
+		longitude = c(87.212, 87.563, 87.551, 87.200, 87.242)
 	)
 	d$geo_from_source <- FALSE
+	d$geo_source <- "hdl:11529/10547958"
+	d$geo_uncertainty <- 3000
 
 	d <- merge(d, geo, by = "location", all.x = TRUE, sort = FALSE)
 	d <- d[!is.na(d$yield), ]
+	# not planted
+	d <- d[!(d$yield == 0 & is.na(d$planting_date)), ]
+	# biomass computed with a fixed harvest index
+	d$fwy_total[d$year == "2016-17"] <- NA
+	d$year <- NULL
+	d$yield_isfresh <- TRUE
+	d$yield_moisture <- ifelse(d$crop %in% "wheat", 12, NA)   # sun-dried
 
 	d$fertilizer_type <- gsub(";NA|NA", "", d$fertilizer_type)
 	d$fertilizer_type[d$fertilizer_type == ""] <- "unknown"
-	d <- unique(d)
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

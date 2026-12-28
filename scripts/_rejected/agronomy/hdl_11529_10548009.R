@@ -1,8 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## DUPLICATE
-# All plots are also in hdl_11529_10547966, that has the complete workbooks (with fertilizer, varieties and dates)
+## REJECTED
+# All 145 plots are also in the workbooks of hdl:11529/10547966, that also have fertilizer, varieties and dates.
 
 carob_script <- function(path) {
 

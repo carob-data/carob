@@ -10,6 +10,9 @@ Farmers' participatory researchers managed long-term trails aimed to improve the
 "
 
 issues <- "
+	The grain samples of 15 plots in 2016 are those of another field in the same village. These plots are not used: sites 642, 645 and 650 in Ghughumari
+	(as 641, 649 and 643) and three plots of site 612 in Durganagar (as 610). There are other pairs of plots with the same grain samples, that were kept
+	(for example sites 47 and 48 in 2014, 627 and 628 in 2015, and 607 in 2016).
 	Reported total N, P2O5, and K2O (kg/ha) columns differ from the sum of split applications 1-8 for some plots (e.g. 2017 split 3 urea has blank grade and split 4 MOP is omitted from the Excel K2O total); totals are kept in d and individual splits in long.
 "
 
@@ -18,8 +21,8 @@ notes <- "
 	Fixed 2015 Land Prep treatment spelling typos by joining aligned plot sheets by row order after verifying farmer names match row-by-row.
 	Fertilizer product 0.43502314814814813 in Excel is the time-formatted string 10:26:26 (NPK).
 	Converted Fert.Grade (%) and g/plot amounts to elemental kg/ha in long; kept sheet-calculated total N/P/K in d.
-	Grain harvest sheet reports sun-dry / air-dry grain yield (yield_isfresh = FALSE).
-	MISSING: irrigated and yield_moisture are not reported.
+	Grain harvest sheet reports sun-dry / air-dry grain yield. The moisture content is not in the data; 12% is given in the paper.
+	MISSING: irrigated is not reported.
 	NOT PROCESSED: sheets 1 (daily rainfall), 7 (irrigation), 8 (water ponding), 10 (weeds/pests/diseases), 12 (biomass samples), 15 (soil analysis), 16 (farm gate price and notes).
 "
 
@@ -38,6 +41,7 @@ notes <- "
 		carob_contributor = "Cedric Ngakou",
 		carob_date = "2026-07-01",
 		carob_completion = 80,
+		carob_LLM = "Claude Opus 5.6",
 		carob_effort = 7
 	)
 
@@ -161,6 +165,7 @@ notes <- "
 
 		d <- data.frame(
 			year = as.character(r14$Year),
+			site = as.character(r14$Site.No),
 			season = tolower(as.character(r14$Season)),
 			trial_id = na0(r14$Trial.code),
 			location = loc,
@@ -298,7 +303,11 @@ notes <- "
 	}
 	d <- do.call(rbind, dlist)
 	fert_long <- do.call(rbind, flist)
-	d$year <- d$farm_nm <- NULL
+	# fields with the grain samples of another field
+	i <- grepl("^2016", d$year) & (d$site %in% c("642", "645", "650") | (d$site == "612" & grepl("L-ZTJ", d$treatment) & !grepl("UPTPR-ZTL", d$treatment)))
+	d <- d[!i, ]
+	fert_long <- fert_long[fert_long$record_id %in% d$record_id, ]
+	d$year <- d$farm_nm <- d$site <- NULL
 
 	# Standardize management terms
 	d$planting_method <- "transplanting"
@@ -330,7 +339,8 @@ notes <- "
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 	d$yield_part <- "grain"
-	d$yield_isfresh <- FALSE
+	d$yield_isfresh <- TRUE
+	d$yield_moisture <- 12   # sun-dried
 
 	stopifnot(!anyDuplicated(d$record_id))
 	stopifnot(!anyDuplicated(fert_long[, c("record_id", "order", "variable")]))

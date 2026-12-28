@@ -1,8 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## DUPLICATE
-# The yields are the three-year means of the yields by plot and year in hdl_11529_10548753
+## REJECTED
+# The 36 yields are the three-year means of the yields by plot and year in hdl:11529/10548753.
 
 ## NEW VARIABLES
 # scenario: climate-smart agriculture management portfolio (Sc1-Sc6)

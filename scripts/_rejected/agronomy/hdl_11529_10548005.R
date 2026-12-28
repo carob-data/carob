@@ -1,6 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## REJECTED
+# Most data are copies: the 2015-16 samples are those of Rangpur (hdl:11529/10548002), and the dates and management
+# of 2016-17 are those of Malda (hdl:11529/10548006). Only 66 maize yields of 2016-17 may be original.
+
 carob_script <- function(path) {
 
 "

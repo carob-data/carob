@@ -18,8 +18,8 @@
 # root_impact_density: number of roots on the wall of the soil profile, per dm2
 
 ## NEW VALUES
-# crop: Bidens pilosa (wild species, spontaneous in banana fields)
-# crop: Neonotonia wightii (perennial soybean, cover crop)
+# crop: blackjack (Bidens pilosa, wild species, spontaneous in banana fields)
+# crop: perennial soybean (Neonotonia wightii, cover crop)
 
 
 carob_script <- function(path) {
@@ -75,7 +75,7 @@ AP,Arachis pintoi,pinto peanut,
 B925,Musa acuminata CIRAD 925,banana,CIRAD 925
 Bcav,Musa acuminata Cavendish,banana,Cavendish
 BD,Brachiaria decumbens,brachiaria,
-BP,Bidens pilosa,Bidens pilosa,
+BP,Bidens pilosa,blackjack,
 BR,Brachiaria ruziziensis,brachiaria,
 CCG,Cajanus cajan Guadeloupe,pigeon pea,Guadeloupe
 CP,Centrosema pascuorum,centrosema,
@@ -85,7 +85,7 @@ DL,Lablab purpureus,lablab,
 GS,Gliricidia sepium,gliricidia,
 MD,Mucuna deeringiana,velvet bean,
 N,Vigna unguiculata David,cowpea,David
-NW,Neonotonia wightii,Neonotonia wightii,
+NW,Neonotonia wightii,perennial soybean,
 P,Momordica charantia,bitter gourd,
 PN,Paspalum notatum,bahia grass,
 PP,Pueraria phaseoloides,neustanthus,

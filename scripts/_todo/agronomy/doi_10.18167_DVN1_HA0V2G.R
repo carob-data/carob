@@ -8,11 +8,11 @@
 # leaf_number: number of leaves per plant
 
 ## NEW VALUES
-# crop: Canavalia gladiata (sword bean, cover crop)
+# crop: sword bean (Canavalia gladiata, cover crop)
 # crop: Lens nigricans (lentil species, cover crop)
-# crop: Lotus corniculatus (bird's-foot trefoil, cover crop)
-# crop: Macrotyloma axillare (perennial horse gram, cover crop)
-# crop: Neonotonia wightii (perennial soybean, cover crop)
+# crop: bird's-foot trefoil (Lotus corniculatus, cover crop)
+# crop: perennial horse gram (Macrotyloma axillare, cover crop)
+# crop: perennial soybean (Neonotonia wightii, cover crop)
 
 
 carob_script <- function(path) {
@@ -129,11 +129,11 @@ Gesse,grass pea,
 Haricot KM,cowpea,Haricot KM
 Lentille,Lens nigricans,Lentille
 Lentille fouragère,Lens nigricans,Lentille fouragère
-Lotus corniculé,Lotus corniculatus,
+Lotus corniculé,bird's-foot trefoil,
 Lupin blanc,white lupin,
 Luzerne,lucerne,
 Luzerne (Magali),lucerne,Magali
-Macrotyloma axillare,Macrotyloma axillare,
+Macrotyloma axillare,perennial horse gram,
 Maïs,maize,
 Mi,pearl millet,
 Millet,pearl millet,
@@ -159,11 +159,11 @@ Pois nacré,lima bean,Pois nacré
 Pois noir,lima bean,Pois noir
 Pois rosé lebreton,lima bean,Pois rosé lebreton
 Pois sabre blanc,jack bean,
-Pois sabre rouge,Canavalia gladiata,
+Pois sabre rouge,sword bean,
 Pueraria phaseoloides,neustanthus,
 Radis,radish,
 Sarrasin,buckwheat,
-Soja fourrager,Neonotonia wightii,
+Soja fourrager,perennial soybean,
 Sorgho,sorghum,
 Sorgho / Moha,sorghum,Sorgho / Moha
 Stylosanthes guyanensis,stylosanthes,

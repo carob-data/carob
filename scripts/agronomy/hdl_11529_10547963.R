@@ -6,14 +6,17 @@ carob_script <- function(path) {
 "Farmers participatory researchers managed long-term trails aimed to improve the productivity, profitability, and sustainability of smallholder agriculture in the EGP by activities carried out to address the objectives: 1. Understand farmer circumstances with respect to cropping systems, natural and economic resources base, livelihood strategies, and capacity to bear risk and undertake technological innovation. 2. Develop with farmers more productive and sustainable technologies that are resilient to climate risks and profitable for small holders. 3. Facilitate widespread adoption of sustainable, resilient, and more profitable farming systems. (2018-02-16) "
    
 issues <- "
+	The grain samples of 71 plots are copies, and these plots are not used. For 2016-17 there are 55 with the samples of 2015-16: 32 in Baduria (all plots),
+	13 in Nabinagar, 6 in Bijoy Nagar and 4 in Laxmipur. The 16 plots with maize in Dharampur for 2015-16 have the samples of Baduria; it is not clear where these were taken.
+	The other 19 plots in Nabinagar for 2016-17 differ little from 2015-16, and have the same kernel weights.
 	ZnSO4 product rate was not stored as Zn_fertilizer because the hydrate, and therefore the Zn fraction, is not given.
 "
 
 notes <- "
-	Sun-dried grain yield is stored as yield (yield_isfresh = FALSE) rather than 0%-moisture dmy_storage.
-	Normalized join keys (trimws) across sheets to preserve variety and phenology matches; parsed Excel serial dates in pesticide/weeding columns.
-	Coordinates for the 5 Rajshahi/Bangladesh nodes are estimated offline (geo_from_source = FALSE).
-	MISSING: yield_moisture is not reported.
+	Grain and biomass are sun-dried. The moisture content is not in the data; 12% is given in the paper. It is not known for maize.
+	The 1000 grain weight of maize was computed for 500 kernels, but the samples had 100 kernels. It was multiplied with 5 where this was the case.
+	The sheets are combined by row, because the names of farmers are not always spelled in the same way; parsed Excel serial dates in pesticide/weeding columns.
+	The coordinates are the mean of the farms of the same node in hdl:11529/10548071 (rice in the same trials). They are not given for Bijoy Nagar (Premtoli), which has the mean of the other nodes.
 "
 
    uri <- "hdl:11529/10547963"
@@ -26,8 +29,9 @@ notes <- "
       project=NA, 
       data_type= "experiment", 
       response_vars= "yield;fwy_total",
-      treatment_vars = "variety;land_prep_method;crop_rotation", 
+      treatment_vars = "land_prep_method;crop_rotation", 
       carob_contributor= "Cedric Ngakou", 
+      carob_LLM = "Claude Opus 5.6",
       carob_effort = NA,
       carob_date="2024-08-26"
    )
@@ -42,6 +46,13 @@ notes <- "
       x
    }
 
+   # the plots are in the same order in all sheets; the names are not always spelled in the same way
+   add_sheet <- function(d, x) {
+      x <- norm_keys(x[!(x$location %in% c(NA, "0")) & !(x$treatment %in% c(NA, "0")), ])
+      stopifnot(nrow(d) == nrow(x), all(d$location == x$location), all(d$treatment == x$treatment | x$treatment == "CT" | d$treatment == "CT"))
+      cbind(d, x[!(names(x) %in% names(d))])
+   }
+
    process <- function(f){
       ## site information  
       r <- carobiner::read.excel.hdr(f, sheet="2 - Site information", skip=5, fix_names = TRUE)
@@ -52,6 +63,7 @@ notes <- "
          crop_sys= r$Systems,
          farmer_name= r$Farmer.s.name,
          location= r$Node,
+         site= r[[grep("^Site.No", names(r))[1]]],
          crop= r$Crop,
          treatment= r$Tmnt.Short.abbreviation.as.mentioned.in.protocol,
          plot_area= r$Plot.size.m2.each.plot,
@@ -80,7 +92,7 @@ notes <- "
          land_prep_implement= r1$X0peration.1.Implement.used
       )
       
-      d <- merge(d1, norm_keys(d2), by=c("location", "crop_sys", "treatment", "year", "season", "farmer_name"), all.x = TRUE)
+      d <- add_sheet(d1, d2)
       
       ## Stand counts & Phenology
       r2 <- carobiner::read.excel.hdr(f,  sheet = "4- Stand counts & Phenology", skip=4)
@@ -117,7 +129,7 @@ notes <- "
       )
       d3$row_spacing[d3$row_spacing == 0] <- NA
 	  
-      d <- merge(d, norm_keys(d3), by=c("location", "crop_sys", "treatment", "year", "season", "farmer_name"), all.x = TRUE)
+      d <- add_sheet(d, d3)
       
       ## Crop Mgmt Operations
       r3 <- carobiner::read.excel.hdr(f,  sheet = "5- Crop Mgmt Operations", skip=4)
@@ -136,7 +148,7 @@ notes <- "
          weeding_implement= r3$X0peration.2.Implement.used
       )
       
-      d <- merge(d, norm_keys(d4), by=c("location", "crop_sys", "treatment", "year", "season", "farmer_name"), all.x = TRUE)
+      d <- add_sheet(d, d4)
       
       ## Fertilizer amounts
       r4 <- carobiner::read.excel.hdr(f,   sheet = "6 - Fertilizer amounts ", skip=4, na=c(".kg.ha.kg.ha",""))
@@ -168,7 +180,7 @@ notes <- "
          gypsum= r4$Gypsum.kg.ha.1
       )
       
-      d <- merge(d, norm_keys(d5), by=c("location", "crop_sys", "treatment", "year", "season", "farmer_name"), all.x = TRUE)
+      d <- add_sheet(d, d5)
 
       ## Pesticide applications
       r5 <- carobiner::read.excel.hdr(f, sheet = "9 - Pesticide applications", skip=4)
@@ -190,7 +202,7 @@ notes <- "
          insecticide_amount= r5$P2/1000 ## kg/ha
       )
       
-      d <- merge(d, norm_keys(d6), by=c("location", "crop_sys", "treatment", "year", "season", "farmer_name"), all.x = TRUE)
+      d <- add_sheet(d, d6)
 
       ## Grain Harvest
       r6 <- carobiner::read.excel.hdr(f, sheet = "14 - Grain Harvest ", skip=4)
@@ -211,13 +223,26 @@ notes <- "
          fwy_total= r6$Biomass.t.ha*1000, ## kg/ha
          harvest_index= r6$HI * 100 # fraction -> %
       )
-      merge(d, norm_keys(d7), by=c("location", "crop_sys", "treatment", "year", "season", "farmer_name", "plot_area"), all.x = TRUE)
+      d <- add_sheet(d, d7)
+      d$row <- 1:nrow(d)
+      d
    }
    
    d <- lapply(ff, process)
    d <- do.call(rbind, d) 
  
-   d$trial_id <- paste(d$farmer_name, d$location, d$season, d$year, sep = "_")
+   # do not use the names of the farmers
+   d$trial_id <- paste(d$location, d$site, d$year, sep = "_")
+   d$site <- NULL
+
+   ## remove plots with grain samples that were copied from the year before, or from another village
+   # (the plots are in the same order in each year)
+   k <- paste(d$location, d$row, round(d$yield, 3))
+   copied <- (d$year == "2016-17" & k %in% k[d$year == "2015-16"]) |
+      (d$year == "2015-16" & d$location == "Dharampur" & grepl("maize", d$crop, ignore.case=TRUE))
+   d <- d[!copied, ]
+   d$row <- NULL
+
    d$planting_date <- as.character(as.Date(d$harvest_date)- d$harvest_days)
    
    d$crop_rotation <- ifelse(grepl("R-M", d$crop_sys), "rice;maize",
@@ -230,7 +255,6 @@ notes <- "
    d$on_farm <- TRUE
    d$inoculated <- FALSE
    d$yield_part <- "grain"
-   d$geo_from_source <- FALSE
    
 ## Fixing crop name 
    p <- carobiner::fix_name(d$crop,"lower")
@@ -284,27 +308,27 @@ notes <- "
    d$variety <- gsub("BARI om-", "BARI Gom-", d$variety)
    geo <- data.frame(
       location = c("Dharampur", "Nabinagar", "Baduria", "Bijoy Nagar", "Laxmipur"),
-      latitude = c(24.8790, 23.8846, 24.3425, 22.2496, 22.9445),
-      longitude = c(89.3533, 90.9699, 88.7201, 91.8252, 90.8276)
+      latitude = c(24.459, 24.542, 24.336, 24.435, 24.404),
+      longitude = c(88.803, 88.465, 88.713, 88.605, 88.439),
+      geo_uncertainty = c(3000, 3000, 3000, 30000, 3000)
    )
    d$geo_from_source <- FALSE
+   d$geo_source <- "hdl:11529/10548071"
+   d$adm1 <- "Rajshahi"
    d <- merge(d, geo, by="location", all.x= TRUE)
 
 ## Fixing treatment and land_prep
-   d$treatment[grepl("CTTPR", d$treatment)] <- "Conventional tillage transplanted puddle rice"
-   d$treatment[grepl("CTW", d$treatment)] <- "Conventional tillage wheat"
-   d$treatment[grepl("STW", d$treatment)] <- "Strip tillage wheat"
-   d$treatment[grepl("DSR", d$treatment)] <- "Direct seeded rice"
-   d$treatment[grepl("STM", d$treatment)] <- "Strip tillage maize"
-   d$treatment[grepl("ZTM", d$treatment)] <- "Zero tillage maize"
-   d$treatment[grepl("ZTW", d$treatment)] <- "Zero tillage wheat"
-   d$treatment[grepl("UPTPR", d$treatment)] <- "Unpuddle transplanted rice"
-   
-   d$land_prep_method[grepl("Strip tillage", d$treatment)] <- "strip tillage"
-   d$land_prep_method[grepl("Conventional tillage", d$treatment)] <- "conventional"
-   d$land_prep_method[grepl("Zero tillage", d$treatment)] <- "none"
-   d$land_prep_method[grepl("Direct seeded", d$treatment)] <- "none"
-   d$land_prep_method[grepl("Unpuddle", d$treatment)] <- "not puddled"
+   ## the first part of the code is for the preceding rice crop, the second part for the crop in the data
+   d$treatment[d$treatment == "CT"] <- "CTTPR-CTW"
+   first <- gsub("-.*$", "", d$treatment)
+   second <- gsub("^[A-Z]+-|-MB$", "", d$treatment)
+   rice <- c(CTTPR="Conventional tillage transplanted puddled rice", UPTPR="Unpuddled transplanted rice", DSR="Direct seeded rice")
+   crop <- c(CTW="conventional tillage wheat", STW="strip tillage wheat", CTM="conventional tillage maize", STM="strip tillage maize",
+      CTTPR="conventional tillage transplanted puddled rice", UPTPR="unpuddled transplanted rice")
+   # one plot with maize was called wheat
+   d$crop[grepl("M$", second)] <- "maize"
+   d$treatment <- paste(rice[first], crop[second], sep=" - ")
+   d$land_prep_method <- c(CTW="conventional", STW="strip tillage", CTM="conventional", STM="strip tillage", CTTPR="puddled", UPTPR="not puddled")[second]
    
    d$land_prep_implement[grepl("Strip till seeder", d$land_prep_implement)] <- "direct seeder"
    d$land_prep_implement[grepl("power tiller|PTOS", d$land_prep_implement)] <- "unknown"
@@ -326,7 +350,10 @@ notes <- "
 	d$harvest_date[i] <- paste0("20", substr(d$season[i], 11, 12))
 	
 	d$season <- "rabi"
-	d$yield_isfresh <- FALSE
+	d$yield_isfresh <- TRUE
+	d$yield_moisture <- ifelse(d$crop == "maize", NA, 12)
+	i <- which(d$crop == "maize" & d$seed_weight < 100)
+	d$seed_weight[i] <- d$seed_weight[i] * 5
 
    carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
