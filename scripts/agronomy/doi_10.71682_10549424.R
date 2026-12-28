@@ -9,9 +9,14 @@ Field-level crop management, weather, and yield data of wheat from eastern India
 The dataset comprises information from 5,689 wheat fields, capturing crop management from sowing to harvesting, including detailed field-level inputs and production practices. Collected over six years (2016–17 to 2021–22) across Bihar and the eastern part of Uttar Pradesh, it includes yield measurements obtained through physical crop-cutting experiments. Complementing this, field-specific weather data such as temperature and solar radiation were accessed from secondary source (global gridded meteorological product AgERA5 v2.0) to align with the wheat-growing season, providing a comprehensive view of yield performance under varying management and weather conditions.
 "
 
+issues <- "
+	Most coordinates differ from those of the same fields in hdl:11529/10548945.
+"
+
 notes <- "
 	Verified CropEstablishment has only CT (conventional) and ZT (none) and GrainYield is in t/ha (1.39-6.96 t/ha, multiplied by 1000).
 	Yield moisture and yield_isfresh are not reported in the dataset.
+	duplicate_in: 1558 records (field ids 3736 to 5545) are also in hdl:11529/10548945, with the same yields.
 "
 
 	uri <- "doi:10.71682/10549424"
@@ -21,6 +26,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 		data_organization = "CIMMYT",
 		publication = NA,
+		related_to = "overlaps:hdl_11529_10548945",
 		project = NA,
 		carob_effort = NA,
 		carob_date = "2026-05-26",
@@ -129,7 +135,10 @@ notes <- "
 	P <- gsub("metsulfuron\\+sulphosulfuron \\(total\\)\\+carfentrazone-ethyl", "metsulfuron;sulfosulfuron;carfentrazone-ethyl", P)
 	d$herbicide_product <- P
 
-	carobiner::write_files(path, meta, d, notes=notes)
+	# the fields of the trials in 10548945; the field id is the row number there, plus 3735
+	d$duplicate_in <- ifelse(d$field_id %in% 3736:5545, "hdl_11529_10548945", NA)
+
+	carobiner::write_files(path, meta, d, notes=notes, issues=issues)
 }
 
 

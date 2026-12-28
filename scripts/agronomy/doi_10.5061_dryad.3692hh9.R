@@ -18,6 +18,7 @@ notes <- "
 	Tanzania stover yield moisture basis is unstated, so stored as y_residue.
 	Missing: yield_moisture, on_farm, irrigated.
 	Not Processed: Tanzania sheet: BootStage (days to booting, Uyole only; no terminag variable).
+	duplicate_in: 85 records from Kenya are also in doi:10.7910/DVN/OTFXKE, a compilation that took 85 records from this dataset.
 "
 
 	uri <- "doi:10.5061/dryad.3692hh9"
@@ -27,6 +28,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=NA,
 		data_organization = "RAB;IITA;TARI;KALRO;ICRAF;NARL;UNL",
 		publication = "doi:10.1007/s10705-018-9912-z",
+		related_to = "overlaps:doi_10.7910_DVN_OTFXKE",
 		project = NA,
 		data_type = "experiment",
 		response_vars = "yield;y_residue",
@@ -197,6 +199,9 @@ notes <- "
 	d$on_farm <- NA
 	d$irrigated <- NA
 	d$is_survey <- FALSE
+
+	# the records from Kenya are also in the compilation OTFXKE, that was partly made from Carob
+	d$duplicate_in <- ifelse(d$country %in% "Kenya", "doi_10.7910_DVN_OTFXKE", NA)
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

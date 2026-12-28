@@ -21,12 +21,14 @@ issues <- "
 	In sheet 'All legumes DTC', 2014 and 2015 intercropped cowpea rows are labeled Tmnt. = 5 (Labels DSMP/MDSS, Plot Nos. 5, 19, 26, 32) whereas the maize-legume intercrop is T6 (Plot Nos. 5, 13, 27, 39) in all years and in 2016 cowpea; these rows are treated as intercropped with maize (not biochar) while retaining raw treatment = '5'.
 	Verify whether 'Biomass yield (kg/ha)' is fresh or dry stover biomass (median Biomass - Grain is -90 kg/ha, indicating stover rather than total above-ground biomass; mapped to fwy_residue).
 	Verify whether groundnut yield is shelled seed or unshelled pods.
+	planting_date is one year later than in hdl:11529/10548832. It is probably the harvest year.
 "
 
 notes <- "
 	Design (RCBD, 4 replications) and plot area (24 m x 18 m = 432 m2) are taken from the bundled Protocol LT Trial at DTC 2015.doc.
 	Treatment factors mapped for all 10 treatments: T1 conventional mouldboard plough (0% residue retained); T2-T10 conservation agriculture (100% residue retained; T3 basins, T4 jab planter/dibbling, T5 biochar, T6 maize intercropped with pigeon pea in 2010-2013 and cowpea in 2014-2016, T7-T8 maize-groundnut rotation, T9-T10 maize-sunflower rotation).
 	Not reported in source: harvest_date, N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture.
+	duplicate_of: the 224 records of maize are also in hdl:11529/10548832, with the same yields. That dataset has more sites.
 "
 
 	uri <- "hdl:11529/10842"
@@ -37,6 +39,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=2,
 		data_organization="CIMMYT",
 		publication=NA,
+		related_to = "overlaps:hdl_11529_10548832",
 		project=NA,
 		design="RCBD",
 		data_type="experiment",
@@ -107,6 +110,9 @@ notes <- "
 	d$OM_type <- ifelse(d$OM_used, "biochar", "none")
 	d$treatment <- as.character(d$tmnt)
 	d$tmnt <- NULL
+
+	# the maize; found by season, treatment, replicate and yield
+	d$duplicate_of <- ifelse(d$crop %in% "maize", "hdl_11529_10548832", NA)
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

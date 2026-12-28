@@ -17,7 +17,7 @@ issues <- "
 "
 
 	uri <- "doi:10.7910/DVN/XCD67U"
-	group <- "genetics"
+	group <- "genotypes"
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,

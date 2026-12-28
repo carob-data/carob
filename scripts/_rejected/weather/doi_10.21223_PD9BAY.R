@@ -1,6 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## REJECTED
+# Duplicate of doi:10.21223/JTYQA6, which is kept because it has all stations. All 10,592 daily records of San Ramon are there, with the same values for all variables.
+
 ## NOTES
 # Daily sheet BaseDeDatos. Same dictionary layout as the La Molina 1975-2001 file: temperature °C, rain mm.
 # Daily radiation values (2.1-33.7, median 19.2) are clearly MJ/m2/day despite the dictionary's "W m^-2" label; stored as srad in kJ/m2 (* 1000).

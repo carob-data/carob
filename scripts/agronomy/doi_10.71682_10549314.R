@@ -13,12 +13,16 @@ Results indicated that conservation agriculture significantly enhanced crop yiel
 issues <- "
 	99 records (including all 6 CA + Maize/Cp rows) have missing maize variety in the source workbook.
 	Blanket fertilizer rates (N=67, P=9.17, S=4) are from the publication protocol; verify whether all sites/years received identical rates.
+	Some treatment and land preparation labels differ from those of the same plots in hdl:11529/10549178.
+	Two locations have another name in hdl:11529/10829: Lemu is Balaka, and Matandika is Machinga.
 "
 
 notes <- "
 	All records measure maize grain and stalk yields (crop = \"maize\", yield_part = \"grain\", yield_moisture = 12.5); intercropped treatments are recorded in intercrops (\"legume\" or \"cowpea\").
 	Village coordinates are estimated offline (geo_from_source = FALSE); fixed district spelling typos (Nkhotakota, Machinga) and variety typo MH3 30 -> MH 30.
 	MISSING: K_fertilizer and exact planting/harvest dates (planting_date estimated as Harvest Year - 1).
+	duplicate_in: 5280 records (harvests of 2014 to 2019) are also in hdl:11529/10549178, with the same yields.
+	duplicate_in: 3222 of the records harvested before 2016 are also in hdl:11529/10829. The others are from Herbert (2009) and Malula (2010).
 "
 
 	uri <- "doi:10.71682/10549314"
@@ -28,6 +32,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 		data_organization = "SLU;CIMMYT",
 		publication = "doi:10.1007/s12571-024-01479-4",
+		related_to = "overlaps:hdl_11529_10549178;overlaps:hdl_11529_10829",
 		project = NA,
 		data_type = "on-farm experiment",
 		treatment_vars = "land_prep_method;variety;intercrops",
@@ -87,6 +92,14 @@ notes <- "
 	d$trial_id <- paste(d$location, d$planting_date, sep = "_")
 	d$land_prep_method <- ifelse(d$treatment == "Check", "conventional",
 		ifelse(d$treatment == "CA+Mz", "none", "minimum tillage"))
+
+	# the harvests up to 2015, except for Herbert in 2009, are also in 10829, and those since 2014, except for two trials of 2013, in 10549178
+	in10829 <- (d$harvest_date <= "2015") & !(d$trial_id %in% "Herbert_2008")
+	in10549178 <- (d$harvest_date >= "2014") & !(d$trial_id %in% c("Champhira_2013", "Kaluluma_2013"))
+	d$duplicate_in <- NA
+	d$duplicate_in[in10829] <- "hdl_11529_10829"
+	d$duplicate_in[in10549178] <- "hdl_11529_10549178"
+	d$duplicate_in[in10829 & in10549178] <- "hdl_11529_10829;hdl_11529_10549178"
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

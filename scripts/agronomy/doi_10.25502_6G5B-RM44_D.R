@@ -11,6 +11,7 @@ notes <- "
 	Mapped soil k (0.11-1.22 cmol(+)/kg) to soil_K_exch; recoded 0 missing-value sentinels in soil_K_exch, soil_C_total, soil_N_total, soil_sand, and soil_clay to NA.
 	Merged soil and general tables with all.x = TRUE to avoid creating an empty unmatched row.
 	Irrigation status, yield moisture, and yield_isfresh are not reported in the dataset.
+	duplicate_in: 1630 records from Kenya are also in doi:10.7910/DVN/OTFXKE, a compilation that took 1576 records from this dataset.
 "
   
 	uri <- "doi:10.25502/6G5B-RM44/D"
@@ -18,6 +19,7 @@ notes <- "
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
+		related_to = "overlaps:doi_10.7910_DVN_OTFXKE",
 		project="N2Africa",
 		publication= NA,
 		data_organization = "IITA;ICRAF;WUR",
@@ -149,6 +151,9 @@ notes <- "
 	d$yield_part <- "seed"
 	d$is_survey <- FALSE
 	d$geo_from_source <- TRUE
+
+	# the records from Kenya are also in the compilation OTFXKE, that was partly made from Carob
+	d$duplicate_in <- ifelse(d$country %in% "Kenya", "doi_10.7910_DVN_OTFXKE", NA)
 
 	carobiner::write_files(meta, d, path=path, notes=notes)
 }

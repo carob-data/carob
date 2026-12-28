@@ -1,8 +1,8 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## ISSUES
-# Despite title "Pune FLD data 2011-12", the raw data file contains the exact same 120 Ahmednagar records as doi:10.21421/D2/OVLMYM; candidate for rejection as duplicate.
+## REJECTED
+# Duplicate of doi:10.21421/D2/OVLMYM, which is kept. The title is "Pune FLD data 2011-12", but the file has the same 120 records of Ahmednagar as OVLMYM.
 
 carob_script <- function(path) {
    

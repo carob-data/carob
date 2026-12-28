@@ -17,6 +17,7 @@ to NPK (no lime treatment at Pampaida)."
   
 issues <- "
 	variety = \"Oba Super 2\" is hard-coded and absent from raw files; verify source.
+	Here the yields are adjusted for the number of plants, and those in doi:10.7910/DVN/C6DIIC are not.
 "
 
 notes <- "
@@ -27,6 +28,7 @@ notes <- "
 	Adj_StoverYld is already in kg/ha despite \"t/ha\" label in metadata; harvest_date unreported.
 
 	Not processed: Cob fresh weight (CobFW/SSCobFW/AdjCobFW.kg.ha.) skipped as overlapping with grain/stover.
+	duplicate_in: 270 records are also in doi:10.7910/DVN/C6DIIC, a compilation of all AfSIS sites, that has 267 plots of this site.
 "
 
   uri <- "doi:10.25502/20180814/1415/HJ"
@@ -188,7 +190,10 @@ notes <- "
   
   d$location[d$location == ""] <- NA
 ##  d <- d[!is.na(d$yield), ]
-  
+
+  # the same plots are in the compilation C6DIIC; found by field, treatment and yield
+  d$duplicate_in <- "doi_10.7910_DVN_C6DIIC"
+
   carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 

@@ -10,6 +10,7 @@ notes <- "
 	Stalk yield is mapped to y_residue because fresh vs dry weight is not stated.
 	P and K fertilizers, irrigation, harvest_date, and yield moisture are not reported in the dataset.
 	Site coordinates were geocoded (geo_from_source = FALSE).
+	duplicate_of: all 288 records are also in doi:10.21421/D2/FATVHT, with the same yields.
 "
 
 	uri <- "doi:10.21421/D2/NRCQKU"
@@ -19,6 +20,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 		data_organization = "ICRISAT",
 		publication = NA,
+		related_to = "overlaps:doi_10.21421_D2_FATVHT",
 		project = NA,
 		data_type = "experiment",
 		treatment_vars = "N_fertilizer;variety",
@@ -64,6 +66,9 @@ notes <- "
 	d$on_farm <- FALSE
 	d$is_survey <- FALSE
 	d$yield_isfresh <- NA
+
+	# the same plots; found by yield, variety and replicate
+	d$duplicate_of <- "doi_10.21421_D2_FATVHT"
 
 	carobiner::write_files(path, meta, d, notes=notes)
 }

@@ -8,6 +8,7 @@ carob_script <- function(path) {
    
 issues <- "
 	Verify whether all 34 Nebraska trials were on_farm = TRUE or included research stations.
+	The yields in doi:10.5061/dryad.j3tx95xhc are dry; they are the same as dmy_storage here.
 "
 
 notes <- "
@@ -15,6 +16,7 @@ notes <- "
 	Mapped Till NT -> none, RT -> ridge tillage, CT -> conventional; mapped Bray P in long table to soil_P.
 	One grain_S value (0.088 mg/g) is slightly below terminag's 0.1 mg/g bound; kept as reported.
 	Missing: harvest_date (not reported in source file).
+	duplicate_in: 1076 of the 1334 records that are not from Mead or Spurgin are also in doi:10.5061/dryad.j3tx95xhc. Which ones cannot be seen from the treatments.
 "
 
    uri <- "doi:10.5061/dryad.p30c6"
@@ -24,6 +26,7 @@ notes <- "
    meta <- carobiner::get_metadata(uri, path, group, major=2, minor=NA,
 		data_organization = "UNL", 
 		publication="doi:10.2134/agronj2008.0103x", 
+		related_to = "overlaps:doi_10.5061_dryad.j3tx95xhc",
 		project=NA, 
 		data_type= "experiment", 
 		treatment_vars= "N_fertilizer;P_fertilizer;K_fertilizer;S_fertilizer;land_prep_method", 
@@ -134,7 +137,10 @@ notes <- "
    x$depth_bottom <- c(rep(c(4, 8, 8, 16), times = 10))[x$step]	
 
    x$variable <- c(rep(c("soil_Fe", "soil_Zn", "soil_Mn", "soil_Cu", "soil_S", "soil_bd", "soil_SOM", "soil_pH", "soil_P", "soil_K"), each= 4))[x$step]
-   x$step <- x$id <- NULL    
+   x$step <- x$id <- NULL
+
+   # the plots in Mead and Spurgin are not in j3tx95xhc; found by location and yield
+   d$duplicate_in <- ifelse(!(d$location %in% c("Mead", "Spurgin")), "doi_10.5061_dryad.j3tx95xhc", NA)
 
    carobiner::write_files(path, meta, d, long = x, issues=issues, notes=notes)
 

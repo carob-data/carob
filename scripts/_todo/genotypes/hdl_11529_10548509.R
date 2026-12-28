@@ -14,7 +14,7 @@ issues <- "
 "
 
 	uri <- "hdl:11529/10548509"
-	group <- "genetics"
+	group <- "genotypes"
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=2,

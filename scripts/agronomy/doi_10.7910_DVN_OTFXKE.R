@@ -12,7 +12,8 @@ issues <- "
 "
 
 notes <- "
-	Dropped 13 Study_Source datasets already processed separately in Carob (keeping 2431 new rows from CT1_Data_Siaya, INM_siaya, KLHHKE, and SOM_mbu_yield_Phenology).
+	duplicate_of: 8573 records are from 13 datasets that are also in Carob; the source is the dataset_id. The other 2431 are only here.
+	For the records from Carob, the area is used as adm1, and lime is in kg/ha.
 	Used raw source coordinates (stripping stray leading-digit typos on 10 KLHHKE longitudes); filled 86 missing KLHHKE coordinates from adm3 centroids (geo_from_source = FALSE).
 	Decoded N rates from treatment labels in SOM_mbu_yield_Phenology (0N -> 0, 120N -> 120) and set missing omitted nutrients to 0 for DAP/NPK/Control.
 	Mapped Manure and Manure_amt (t/ha x1000 to kg/ha) to OM_used, OM_type, and OM_amount; Residue_amount (t/ha x1000) to residue_prevcrop.
@@ -34,6 +35,7 @@ notes <- "
 		carob_contributor = "Blessing Dzuda",
 		carob_effort = NA,
 		carob_date = "2025-05-31",
+		related_to = "overlaps:doi_10.18167_DVN1_DLTQWR;overlaps:doi_10.25502_20180814_1446_HJ;overlaps:doi_10.25502_6G5B-RM44_D;overlaps:doi_10.25502_DGQZ-YP49_D;overlaps:doi_10.25502_VMVB-SN23_D;overlaps:doi_10.25502_s0ra-cz37;overlaps:doi_10.5061_dryad.3692hh9;overlaps:doi_10.5061_dryad.fg15tg2;overlaps:doi_10.5061_dryad.j3tx95xhc;overlaps:doi_10.5061_dryad.rxwdbrvcj;overlaps:doi_10.7910_DVN_8AJQJJ;overlaps:doi_10.7910_DVN_GXUNAZ;overlaps:doi_10.7910_DVN_SOAWL6",
 		design = NA
 	)
 
@@ -41,15 +43,8 @@ notes <- "
 	r <- read.csv(f, sep=";")
 	r[r == ""] <- NA
 
-	# Filter out datasets already processed in Carob first so cleaning targets only new records
-	in_carob <- c(
-		"doi_10.5061_dryad.fg15tg2", "doi_10.18167_DVN1_DLTQWR", "doi_10.25502_20180814_1446_HJ",
-		"doi_10.25502_6G5B-RM44_D", "doi_10.25502_DGQZ-YP49_D", "doi_10.25502_s0ra-cz37",
-		"doi_10.25502_VMVB-SN23_D", "doi_10.5061_dryad.3692hh9", "doi_10.5061_dryad.j3tx95xhc",
-		"doi_10.5061_dryad.rxwdbrvcj", "doi_10.7910_DVN_8AJQJJ", "doi_10.7910_DVN_GXUNAZ",
-		"doi_10.7910_DVN_SOAWL6"
-	)
-	r <- r[!(r$Study_Source %in% in_carob), ]
+	# these records were taken from Carob (13 datasets), and the source is the dataset_id
+	from_carob <- grepl("^doi_", r$Study_Source)
 
 	# Convert European decimal commas to dots in numeric text columns
 	to_num <- function(x) as.numeric(gsub(",", ".", trimws(as.character(x))))
@@ -86,10 +81,43 @@ notes <- "
 		reference = trimws(r$Study_Source),
 		treatment = trimws(r$treatment)
 	)
+
+	# more variables of the records that were taken from Carob
+	d$adm1 <- ifelse(from_carob, d$adm3, NA)
+	d$adm3[from_carob] <- NA
+	i <- grepl("rxwdbrvcj", d$reference)
+	d$yield[i] <- to_num(r$fw_yield)[i]
+	d$crop[d$crop == "vegetables"] <- "vegetable"
+	d$lime[from_carob] <- to_num(r$lime.t.ha.)[from_carob] # kg/ha
+	d$OM_used[from_carob] <- as.logical(r$OM_used)[from_carob]
+	d$source_trial <- ifelse(from_carob, r$trial_id, NA)
+	d$intercrops <- r$intercrops
+	d$previous_crop <- gsub("; ", ";", r$previous_crop)
+	d$crop_rotation <- gsub("; ", ";", r$crop_rotation)
+	d$crop_rotation[d$crop_rotation == "s"] <- NA
+	d$fertilizer_type <- gsub("; ", ";", r$fertilizer_type)
+	d$Zn_fertilizer <- to_num(r$Zn_fertilizer)
+	d$S_fertilizer <- to_num(r$S_fertilizer)
+	d$B_fertilizer <- to_num(r$B_fertilizer)
+	d$Ca_fertilizer <- to_num(r$Ca_fertilizer)
+	d$Mg_fertilizer <- to_num(r$Mg_fertilizer)
+	d$inoculated <- as.logical(r$inoculated)
+	d$irrigated <- as.logical(r$irrigated)
+	d$land_prep_method <- r$land_prep_method
+	d$soil_texture <- r$soil_texture
 	# Keep residue material names in residue_type where Residue names a material rather than management
 	res_raw <- tolower(trimws(r$Residue))
 	d$residue_type <- ifelse(res_raw %in% c("maize stover", "tithonia"), res_raw, NA_character_)
 	d$previous_crop_residue_management <- ifelse(res_raw %in% c("maize stover", "tithonia"), "incorporated", res_raw)
+
+	# the day and month of the records from Carob were swapped if the day is 12 or less
+	swap <- function(x) {
+		i <- from_carob & grepl("^([1-9]|1[0-2])/", x)
+		x[i] <- sub("^([0-9]+)/([0-9]+)/", "\\2/\\1/", x[i])
+		x
+	}
+	d$planting_date <- swap(d$planting_date)
+	d$harvest_date <- swap(d$harvest_date)
 
 	# Parse DD/MM/YYYY dates to ISO
 	i <- grep("/", d$planting_date)
@@ -123,11 +151,16 @@ notes <- "
 	d$geo_source[!miss_geo] <- NA_character_
 	d$lon <- d$lat <- NULL
 
-	d$trial_id <- substr(d$reference, 1, 12)
+	from_carob <- grepl("^doi_", d$reference)
+	d$trial_id <- ifelse(from_carob, d$source_trial, substr(d$reference, 1, 12))
+	i <- is.na(d$trial_id)
+	d$trial_id[i] <- d$reference[i]
+	d$source_trial <- NULL
+	d$duplicate_of <- ifelse(from_carob, d$reference, NA)
 	d$yield_part <- "grain"
 	d$yield_isfresh <- NA
 	d$is_survey <- FALSE
-	d <- unique(d)
+	d <- d[!duplicated(d) | !is.na(d$duplicate_of), ]
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

@@ -1,35 +1,28 @@
 # R script for "carob"
 # license: GPLv3
 
-## NOTES
-# IITA cassava breeding trial (Cassavabase export); processed with the shared process_cassava() function.
-
-## ISSUES
-# out of bounds: fwy_storage (10900, 63800)
-# NA detected: yield
+## REJECTED
+# Duplicate of doi:10.25502/YYRC-CR97, which is kept. The same 386 plots with the same yields (Ubiaja, 1999). The dry yield and harvest index have one decimal less here.
+# The planting date is 1999-04-15 here and 1999-06-14 in YYRC-CR97. 15 plots have another variety name. It is not known which ones are right.
 
 carob_script <- function(path) {
 
-"
-Uniform yield trial using 20 clones in Moniya for 2006 breeding season
-"
-
-	uri <- "doi:10.25502/1y8g-tp80"
+"Assessment of Varieties of Cassava for high yield and disease resistance using improved germplasm lines (384 clones) at Ubiaja 1999/2000 Breeding Season"
+  
+	uri <- "doi:10.25502/YFP2-TF77"
 	group <- "varieties_cassava"
 	ff  <- carobiner::get_data(uri, path, group)
-
+		
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
 		data_organization = "IITA",
 		publication = NA,
 		project = NA,
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield",
+		response_vars = "yield", 
 		carob_contributor = "Robert Hijmans",
-		carob_date = "2026-10-29",
-		carob_LLM = "Cursor Claude Opus 5.5",
-		carob_completion = 90,
 		carob_effort = NA,
+		carob_date = "2024-09-18",
 		notes = NA
 	)
 

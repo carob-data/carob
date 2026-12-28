@@ -18,6 +18,7 @@ notes <- "
 	Not processed: tuchila_s1_plant.csv: repeated plant height and leaf count measurements.
 	Not processed: tuchila_s1_field.csv: historical/administrative fields (DH, Postn, YrsCult, FalTyp, CS, Freq_OR, FType1, FType2, MType1, MType2, FertMet, ThinDa_mac, FNAppln_mac, PKAppln_mac, SNAppln_mac, WdgFda_mac, WdgSDa_mac).
 	Not processed: tuchila_s1_plot.csv: intermediate harvest sub-sample weights and adjusted yields (AdjHarea, TStoverFW, StoverFW, StFWbp, StFWSS, StDWSS, AdjStoverYld, CobNo, CobFW, CobFWbp, TCobFW, SSCobFW, GrainFWSS, GrainDWSS, TGrainYld_adj, GrainFWbp, GrainDWbp, StgPltsinWP, BirdD, TermiteD, Lodged).
+	duplicate_in: 288 records are also in doi:10.7910/DVN/C6DIIC, a compilation of all AfSIS sites, that has 288 plots of this site.
 "
 
 	uri <- "doi:10.25502/20180814/1514/HJ"
@@ -106,6 +107,9 @@ notes <- "
 	d$plant_spacing <- 25
 	d$yield_part <- "grain"
 	d$yield_moisture <- 0
+
+	# the same plots are in the compilation C6DIIC; found by field, treatment and yield
+	d$duplicate_in <- "doi_10.7910_DVN_C6DIIC"
 
 	carobiner::write_files(path, meta, d, notes=notes)
 }

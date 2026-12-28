@@ -7,12 +7,15 @@ carob_script <- function(path) {
 
 issues <- "
 	Hard-coded planting (2015-12-29) and harvest (2016-06-01) dates ignore field PlntDa and likely 4-year Mac-Excel shift (DT2011).
+	Here the yields are adjusted for the number of plants, and those in doi:10.7910/DVN/C6DIIC are not.
 "
 
 notes <- "
 	Mapped raw numeric Season 1 to 'first'.
 	Yield moisture and yield_isfresh are not reported in the dataset.
 	Not processed: kasungu_dt2011_plant.csv (plant-level growth measurements) not processed.
+	duplicate_in: 270 records are also in doi:10.7910/DVN/C6DIIC, a compilation of all AfSIS sites, that has 176 plots of this site.
+	duplicate_in: means of the replicates are in doi:10.7910/DVN/UNLRGC and doi:10.7910/DVN/8AJQJJ.
 "
 
 	uri <- "doi:10.25502/20180814/0923/HJ"
@@ -29,7 +32,7 @@ notes <- "
 		data_type="experiment",
 		response_vars = "yield",
 		treatment_vars = "N_fertilizer;K_fertilizer;P_fertilizer;Zn_fertilizer;S_fertilizer;lime",
-		related_to = "soil:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.7910_DVN_C6DIIC"
+		related_to = "soil:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.7910_DVN_UNLRGC;overlaps:doi_10.7910_DVN_8AJQJJ"
     )
 
 	f1 <- ff[tolower(basename(ff)) == "kasungu_dt2011_field.csv"]
@@ -121,6 +124,9 @@ notes <- "
 	d$yield_part <- "grain"
 	d$geo_from_source <- TRUE
 	d$site <- trimws(d$site)
+
+	# the plots of the omission trial are also in the compilation C6DIIC, and the means of the replicates in UNLRGC and 8AJQJJ
+	d$duplicate_in <- ifelse(grepl("^[0-9]", d$treatment), NA, "doi_10.7910_DVN_C6DIIC;doi_10.7910_DVN_UNLRGC;doi_10.7910_DVN_8AJQJJ")
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

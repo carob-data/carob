@@ -7,7 +7,6 @@
 # Nitrate is the N-NO3 column, in ppm. Electric conductivity is dS/m, equal to mS/cm.
 # Both Bray 1 and Olsen phosphorus are stored in the long table with method.
 # Geographic coverage is empty. Country is Mexico from the state.
-# The rainfed workbook is the Valle de Santiago samples in doi:10.71682/10549439 (all 93 rows, 2022). It is not read. Three of its rows are not in that compilation; they use the same whole-degree coordinate as the rest.
 # Coordinates are reported only in whole degrees and are therefore very imprecise (geo_uncertainty = 111000 m). We are not improving them because approximate locations are not very useful for soil samples.
 
 ## ISSUES
@@ -16,7 +15,6 @@
 ## NOT PROCESSED
 # Carbonates, exchangeable cations in meq/100 g, and saturation percentages.
 # Map images.
-# BD_Suelo_Valle de Santiago temporal.xlsx: the same samples as doi:10.71682/10549439.
 
 
 carob_script <- function(path) {
@@ -27,6 +25,11 @@ Fertility Maps of 'Valle de Santiago, Guanajuato'.
 Soil sampling with 1x1 km grid in the agricultural area of the Valle de Santiago Municipality at at 0 to 30 cm depth.
 "
 
+notes <- "
+	The first file has the irrigated fields, and the second one ('temporal') the rainfed fields.
+	duplicate_of: 93 samples of rainfed fields are also in doi:10.71682/10549439, that has better coordinates.
+"
+
 	uri <- "hdl:11529/10548735"
 	group <- "soil_samples"
 	ff <- carobiner::get_data(uri, path, group)
@@ -35,6 +38,7 @@ Soil sampling with 1x1 km grid in the agricultural area of the Valle de Santiago
 		data_organization = "CIMMYT",
 		publication = NA,
 		project = NA,
+		related_to = "overlaps:doi_10.71682_10549439",
 		design = NA,
 		data_type = "survey",
 		treatment_vars = "none",
@@ -139,10 +143,19 @@ Soil sampling with 1x1 km grid in the agricultural area of the Valle de Santiago
 
 	f <- ff[basename(ff) == "BD_Suelo_Valle de Santiago Riego.xls"]
 	res <- one(f, "Suelos", swap=TRUE)
-	d <- res$d
-	dlong <- res$long
+	# the same function is used for both files; the record_id of the second one continues after the first
+	f <- ff[basename(ff) == "BD_Suelo_Valle de Santiago temporal.xlsx"]
+	res2 <- one(f, "Matriz")
+	res2$d$record_id <- res2$d$record_id + nrow(res$d)
+	res2$long$record_id <- res2$long$record_id + nrow(res$d)
+	d <- rbind(res$d, res2$d)
+	dlong <- rbind(res$long, res2$long)
 	d$is_survey <- TRUE
 	d$on_farm <- TRUE
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	# the rainfed samples, except three, are also in 10549439; found by the values of the soil properties
+	not_there <- c("324", "329", "480")
+	d$duplicate_of <- ifelse((d$record_id > nrow(res$d)) & !(d$sample_id %in% not_there), "doi_10.71682_10549439", NA)
+
+	carobiner::write_files(path, meta, d, long=dlong, notes=notes)
 }

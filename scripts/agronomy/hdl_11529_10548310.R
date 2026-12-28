@@ -41,6 +41,7 @@ notes <- "
 	Not processed: 15 fields in 2016 with soil data but no plot data
 	Not processed: NG_NOT_Yield_2016 \"Yield Data\": same 1039 plots and values as Data_2016 (only the armyworm score is used)
 	Not processed: 2015 NG_NOT_* files (Grain, Stover, Yield) and the second TAMASA file: older copies of Data_2015
+	duplicate_in: the 2091 records with a yield are also in doi:10.7910/DVN/GXUNAZ (TAMASA), that has 2011 records.
 "
 
 	uri <- "hdl:11529/10548310"
@@ -50,6 +51,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=0,
 		data_organization = "KUL;CIMMYT;BUK",
 		publication = "doi:10.3390/agronomy8020018",
+		related_to = "overlaps:doi_10.7910_DVN_GXUNAZ",
 		project = "TAMASA",
 		design = "nutrient omission trial; fields as replicates",   # paper: modified nutrient omission trial design
 		data_type = "on-farm experiment",
@@ -446,6 +448,9 @@ notes <- "
 	d$seed_weight[d$seed_weight > 1000] <- NA
 	
 	soilmeta <- data.frame(variable = "soil_P", method = "Mehlich3")   # sheet "Soil_analysis_methods"
+
+	# the plots with a yield are also in GXUNAZ (TAMASA); found by location, treatment and yield
+	d$duplicate_in <- ifelse(!is.na(d$yield), "doi_10.7910_DVN_GXUNAZ", NA)
 
 	carobiner::write_files(path, meta, d, var_meta=soilmeta, issues=issues, notes=notes)
 }

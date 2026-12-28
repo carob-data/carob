@@ -22,6 +22,7 @@ notes <- "
 	Fixed Malawi site codes (BDF15/BDFS15 -> Bunda, SLS15 -> Salima) and one spurious Malawi 100-kernel weight outlier (34210 -> 342.1 g/1000 seeds).
 	MISSING: yield_moisture; variety in Malawi sheet (144 rows).
 	NOT PROCESSED: Figures sheet (response-curve summary tables), Rainfall sheet (monthly totals for selected Tanzania/Zambia site-years), and per-plot Plant/PlantCount without harvest plot area.
+	duplicate_in: 1026 records from Kenya are also in doi:10.7910/DVN/OTFXKE, a compilation that took 1026 records from this dataset.
 "
 
 	uri <- "doi:10.5061/dryad.fg15tg2"
@@ -29,6 +30,7 @@ notes <- "
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=NA,
+		related_to = "overlaps:doi_10.7910_DVN_OTFXKE",
 		project = "Optimization of Fertilizer Recommendations in Africa",
 		publication = "doi:10.2134/agronj2018.04.0268",
 		data_organization = "UNL;TARI;RAB;ZARI;CARS;LUANAR;IITA;NARL",
@@ -293,6 +295,9 @@ notes <- "
 	d$seed_weight[d$seed_weight == 34210] <- 342.1
 
 	d$yield_isfresh <- NA
+
+	# the records from Kenya are also in the compilation OTFXKE, that was partly made from Carob
+	d$duplicate_in <- ifelse(d$country %in% "Kenya", "doi_10.7910_DVN_OTFXKE", NA)
 
 	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

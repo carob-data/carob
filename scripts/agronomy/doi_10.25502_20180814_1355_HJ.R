@@ -18,6 +18,7 @@ notes <- "
 	Not processed: nkhata-bay_s2_plant.csv: repeated plant height, leaf count, and basal diameter measurements.
 	Not processed: nkhata-bay_s2_field.csv: historical/administrative columns (DH, Postn, YrsCult, FalTyp, CS, P2Crop..P5Crop, FType1, Famt, FertMet, ManYrs, MType1, MAmt1, Yield, Comment).
 	Not processed: nkhata-bay_s2_plot.csv: intermediate harvest sub-sample weights and adjusted yields (AdjHarea, StoverFW, StSSFW, StDWSS, StFW5Plants, AdjTStoverYld, CobNo, CobFW, SSCobFW, GrainFWSS, GrainDWSS, TGrainYld_adj).
+	duplicate_in: 290 records are also in doi:10.7910/DVN/C6DIIC, a compilation of all AfSIS sites, that has 289 plots of this site.
 "
 
 	uri <- "doi:10.25502/20180814/1355/HJ"
@@ -116,6 +117,9 @@ notes <- "
 	d$plant_spacing <- 25
 	d$yield_part <- "grain"
 	d$yield_moisture <- 0
+
+	# the same plots are in the compilation C6DIIC; found by field, treatment and yield
+	d$duplicate_in <- "doi_10.7910_DVN_C6DIIC"
 
 	carobiner::write_files(path, meta, d, notes=notes)
 }

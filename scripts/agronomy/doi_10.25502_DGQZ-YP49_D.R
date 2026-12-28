@@ -8,6 +8,7 @@ carob_script <- function(path){
 notes <- "
 	Zero values in soil_properties.csv (8 trials without soil measurements) are recoded to NA.
 	yield_moisture and irrigated are not reported in the dataset.
+	duplicate_in: 925 records from Kenya are also in doi:10.7910/DVN/OTFXKE, a compilation that took 925 records from this dataset.
 "
   
 	uri <- "doi:10.25502/DGQZ-YP49/D"
@@ -15,6 +16,7 @@ notes <- "
 	ff <- carobiner::get_data(uri,path,group)
 	
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
+		related_to = "overlaps:doi_10.7910_DVN_OTFXKE",
 		project = "N2Africa",
 		publication = NA,
 		carob_contributor = "Effie Ochieng'",
@@ -147,6 +149,9 @@ notes <- "
 	q$planting_date[i] <- "2012-08-23"
 
 	soilmeta <- data.frame(variable = "soil_P", method = "Olsen")
+
+	# the records from Kenya are also in the compilation OTFXKE, that was partly made from Carob
+	q$duplicate_in <- ifelse(q$country %in% "Kenya", "doi_10.7910_DVN_OTFXKE", NA)
 
 	carobiner::write_files(meta, q, path=path, var_meta=soilmeta, notes=notes)
 }  

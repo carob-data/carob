@@ -1,6 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## REJECTED
+# Duplicate of doi:10.21223/JTYQA6, which is kept because it has all stations. All 9,131 daily records of La Victoria are there, with the same values for all variables.
+
 ## NOTES
 # Daily weather at CIP La Victoria (station code CIPHYO), Junin, Peru, January 1976 to December 2000.
 # The description states maximum and minimum temperature in C and rain in mm.

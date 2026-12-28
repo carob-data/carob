@@ -13,6 +13,11 @@ issues <- "
 	Verify is_survey = TRUE for non-demo plots within an on-farm trial dataset.
 	Dropping rows with NA yield after reshape may remove genuine zero yields if stored as missing.
 	Several geocoded village coordinates fall outside Dedza and Mzimba districts.
+	About 15% of the yields of the fields that are marked differ from the means in doi:10.5061/dryad.hmgqnk9kr.
+"
+
+notes <- "
+	duplicate_of: 3260 records are also in doi:10.5061/dryad.hmgqnk9kr, that has all varieties. Here there is one mean for each field and crop.
 "
 
 	uri <- "doi:10.71682/10549345"
@@ -22,6 +27,7 @@ issues <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 		data_organization = "CIMMYT;HEBAU",
 		publication = "doi:10.1007/s12571-025-01556-2",
+		related_to = "overlaps:doi_10.5061_dryad.hmgqnk9kr",
 		project = NA,
 		carob_effort = NA,
 		carob_date = "2026-05-04",
@@ -105,9 +111,19 @@ issues <- "
 	d$latitude[is.na(d$latitude)] <- d$lat[is.na(d$latitude)]
 	d$lat <- d$lon <- NULL 	
 
-	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)  
-	
-	carobiner::write_files(path, meta, d, issues=issues)
+	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
+
+	# the same plots; found by year, district, crop and yield. The yields of most of these fields are not in hmgqnk9kr
+	field <- substr(d$trial_id, 1, 5)
+	year <- substr(d$planting_date, 1, 4)
+	no2018 <- c("f_036", "f_043", "f_045", "f_089", "f_097")
+	no2019 <- c("f_002", "f_005", "f_007", "f_009", "f_010", "f_011", "f_013", "f_014", "f_017", "f_018", "f_019", "f_021", "f_023",
+		"f_025", "f_039", "f_044", "f_047", "f_054", "f_083", "f_085", "f_086", "f_087", "f_101", "f_119", "f_122")
+	same <- (year == "2017") | ((year == "2018") & !(field %in% no2018)) |
+		((year == "2019") & (d$adm2 %in% "Dedza") & !(field %in% no2019))
+	d$duplicate_of <- ifelse(same, "doi_10.5061_dryad.hmgqnk9kr", NA)
+
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 
 

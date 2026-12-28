@@ -8,6 +8,8 @@ carob_script <- function(path) {
 issues <- "
 	Rows with missing yield are dropped.
 	One seed_density (44444) is applied uniformly to all treatments, including legumes.
+	The planting dates are one season later than those of the same yields in hdl:11529/10548832.
+	The legume yields of 2013, and four cowpea yields of 2015, differ from those in doi:10.7910/DVN/Z7M0AV.
 "
 
 notes <- "
@@ -16,6 +18,8 @@ notes <- "
 	Completed land_prep_method, planting_method, intercrops, and crop_rotation for all 10 treatments (replacing NAs on CA and sole-crop treatments with 'none'/'direct seeding').
 	Fertilizer rates and planting/harvest dates taken from the associated publication (doi:10.1016/j.agee.2021.107812).
 	Not reported in source: yield_moisture.
+	duplicate_of: the 160 records of maize are also in hdl:11529/10548832, with the same yields. That dataset has more sites.
+	duplicate_in: 191 records are also in doi:10.7910/DVN/Z7M0AV, that has nine seasons.
 "
 
 	uri <- "hdl:11529/10844"
@@ -25,6 +29,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=1,
 		data_organization="CIMMYT",
 		publication="doi:10.1016/j.agee.2021.107812",
+		related_to = "overlaps:hdl_11529_10548832;overlaps:doi_10.7910_DVN_Z7M0AV",
 		project=NA,
 		data_type="experiment",
 		carob_contributor="Blessing Dzuda",
@@ -126,6 +131,11 @@ notes <- "
 	d$treatment <- unname(trt_map[d$label])
 	d$label <- d$year <- NULL
 	d <- d[!is.na(d$yield), ]
+
+	# the maize is also in 10548832; found by season, treatment, replicate and yield
+	d$duplicate_of <- ifelse(d$crop %in% "maize", "hdl_11529_10548832", NA)
+	# also in Z7M0AV, except for the legumes of 2013, that have other yields there
+	d$duplicate_in <- ifelse((d$crop %in% "maize") | !grepl("2013", d$planting_date), "doi_10.7910_DVN_Z7M0AV", NA)
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

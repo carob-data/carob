@@ -11,11 +11,14 @@ The key objectives of the study included assessing the interactions between geno
 
 issues <- "
 	Nkhotakota and Balaka each have three publication sites, so those coordinates were not merged on district.
+	Some treatment and land preparation labels differ from those of the same plots in doi:10.71682/10549314.
 "
 
 notes <- "
 	High maize stalk dry weights (7 rows with dmy_stems 15,276-23,690 kg/ha alongside 5.3-11.9 t/ha grain yields) are kept as reported.
 	One erroneous negative grain yield (-317.2 kg/ha) is set to NA.
+	duplicate_of: 5280 of the 7110 records are also in doi:10.71682/10549314, with the same yields.
+	duplicate_in: the 1785 records of 2014 and 2015 are also in hdl:11529/10829, with the same yields.
 "
 
 	uri <- "hdl:11529/10549178"
@@ -26,6 +29,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 		data_organization = "MMOA;TLC;CIMMYT",
 		publication = "doi:10.1371/journal.pone.0298009",
+		related_to = "overlaps:doi_10.71682_10549314;overlaps:hdl_11529_10829",
 		project = NA,
 		data_type = "on-farm experiment",
 		treatment_vars = "variety; land_prep_method",
@@ -85,6 +89,13 @@ notes <- "
 	d$N_fertilizer <- 69
 	d$S_fertilizer <- 4
 	d$yield_moisture <- 12.5
-	
+
+	# the same plots; found by yield, location and year. 10549314 ends in 2019, and does not have the plots of Chinguluwe
+	# at longitude 34.24 that were harvested in 2017
+	not_there <- (d$harvest_date > "2019") | ((d$location %in% "Chinguluwe") & (d$harvest_date %in% "2017") & (round(d$longitude, 2) == 34.24))
+	d$duplicate_of <- ifelse(!not_there, "doi_10.71682_10549314", NA)
+	# the harvests of 2014 and 2015 are also in 10829
+	d$duplicate_in <- ifelse(d$harvest_date %in% c("2014", "2015"), "hdl_11529_10829", NA)
+
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

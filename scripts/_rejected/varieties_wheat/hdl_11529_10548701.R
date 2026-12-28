@@ -1,5 +1,9 @@
 # R script for "carob"
 
+## REJECTED
+# Duplicate of hdl:11529/10548584, which is kept. The archive of this dataset (42nd Elite Spring Wheat Yield Trial) has the data files of the 41st Elite Spring Wheat Yield Trial.
+# The raw data files are identical, and so are all records and long records. Reconsider if the publisher adds the right files.
+
 
 carob_script <- function(path) {
 

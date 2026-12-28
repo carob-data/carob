@@ -6,12 +6,17 @@ carob_script <- function(path) {
 
 "A set of 87 bibliographic references was collected in order to compare yields in “CT” (conventional tillage) and in “CA” (conservation agriculture) in a meta-analysis, from experiments in Sub-Saharan Africa. Data were collected from 1974 to 2017. We had 1071 observations in total in our file. Six of the crops in the file were subject of the meta-analysis: cotton, cowpea, maize, rice, sorghum and soybean. (2020-06-12)"
 
+notes <- "
+	duplicate_in: 246 records from Kenya are also in doi:10.7910/DVN/OTFXKE, a compilation that took 246 records from this dataset.
+"
+
 
 	uri <- "doi:10.18167/DVN1/DLTQWR"
 	group <- "agronomy"
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
+	   related_to = "overlaps:doi_10.7910_DVN_OTFXKE",
 	   project=NA,
 	   publication= "doi:10.1038/s43016-020-0114-x",
 	   data_organization = "CIRAD;ICRISAT;GAU",
@@ -159,6 +164,9 @@ carob_script <- function(path) {
 	d <- unique(d)
 	
 	d$yield_isfresh <- NA
-	
-	carobiner::write_files(meta, d, path=path)
+
+	# the records from Kenya are also in the compilation OTFXKE, that was partly made from Carob
+	d$duplicate_in <- ifelse(d$country %in% "Kenya", "doi_10.7910_DVN_OTFXKE", NA)
+
+	carobiner::write_files(meta, d, path=path, notes=notes)
 }

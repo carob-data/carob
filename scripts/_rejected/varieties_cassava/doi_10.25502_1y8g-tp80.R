@@ -1,19 +1,23 @@
 # R script for "carob"
 # license: GPLv3
 
+## REJECTED
+# Duplicate of doi:10.25502/8NK6-3795, which is kept. The same 72 plots with the same values, including the disease scores (Moniya, 2006).
+
 ## NOTES
 # IITA cassava breeding trial (Cassavabase export); processed with the shared process_cassava() function.
 
 ## ISSUES
+# out of bounds: fwy_storage (10900, 63800)
 # NA detected: yield
 
 carob_script <- function(path) {
 
 "
-Uniform yield trial using 25 clones in Moniya for 2006 breeding season
+Uniform yield trial using 20 clones in Moniya for 2006 breeding season
 "
 
-	uri <- "doi:10.25502/zw28-af12"
+	uri <- "doi:10.25502/1y8g-tp80"
 	group <- "varieties_cassava"
 	ff  <- carobiner::get_data(uri, path, group)
 

@@ -10,6 +10,10 @@ issues <- "
 	Tambala has no coordinates in the field file. The previous point (35.577, -14.45) is Dedza, not the Thuchila cluster, and was removed.
 "
 
+notes <- "
+	duplicate_in: 237 records are also in doi:10.7910/DVN/C6DIIC, a compilation of all AfSIS sites, that has 237 plots of this site.
+"
+
 	uri <- "doi:10.25502/20180814/1554/HJ"
 	group <- "agronomy"
 
@@ -106,5 +110,8 @@ issues <- "
 
 	d$yield_isfresh <- NA
 
-	carobiner::write_files(meta, d, path=path, issues=issues)
+	# the same plots are in the compilation C6DIIC; found by field, treatment and yield
+	d$duplicate_in <- "doi_10.7910_DVN_C6DIIC"
+
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }

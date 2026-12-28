@@ -31,6 +31,7 @@ notes <- "
 	Data were collected from 15 October to 30 December 2015.
 	Each record is a different farm; the record number is used as hhid.
 	MISSING: planting date, fertilizer products.
+	duplicate_in: all 230 records are also in hdl:11529/10548305, with rounded coordinates and fewer variables.
 "
 
 	uri <- "hdl:11529/10548215"
@@ -38,6 +39,7 @@ notes <- "
 	ff  <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=1,
+		related_to = "overlaps:hdl_11529_10548305",
 		project = "TAMASA",
 		publication = "doi:10.5897/AJAR2019.14338",
 		data_organization = "CIMMYT;EIAR",
@@ -172,6 +174,9 @@ notes <- "
 		variable = c("soil_P", "soil_K", "soil_Ca", "soil_Mg", "soil_Na", "soil_S", "soil_Al", "soil_B", "soil_Fe", "soil_Mn", "soil_Zn"),
 		method = "Mehlich-3"
 	)
+
+	# the same fields are in 10548305, with rounded coordinates
+	d$duplicate_in <- "hdl_11529_10548305"
 
 	carobiner::write_files(path, meta, d, long=dlong, var_meta=soilmeta, issues=issues, notes=notes)
 }

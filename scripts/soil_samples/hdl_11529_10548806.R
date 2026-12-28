@@ -7,8 +7,6 @@
 # Nitrate is the N-NO3 column, in ppm. Electric conductivity is dS/m, equal to mS/cm.
 # Both Bray 1 and Olsen phosphorus are stored in the long table with method.
 # Geographic coverage is empty. Country is Mexico from the state.
-# The Celaya workbook is the same 288 samples as Guanajuato, Celaya in doi:10.71682/10549439, which has the coordinates. It is not read.
-# 60 of the 104 Huanimaro rows match Huanímaro in that compilation. 41 do not, so the Huanimaro sheet is kept.
 # Coordinates are reported only in whole degrees and are therefore very imprecise (geo_uncertainty = 111000 m). We are not improving them because approximate locations are not very useful for soil samples.
 
 ## ISSUES
@@ -17,7 +15,6 @@
 ## NOT PROCESSED
 # Carbonates, exchangeable cations in meq/100 g, and saturation percentages.
 # Map images.
-# BD_Suelo_Celaya.xls: the same samples as doi:10.71682/10549439.
 
 
 carob_script <- function(path) {
@@ -28,6 +25,10 @@ Data base of soil sample of Huanimaro and Celaya, Guanajuato.
 Soil sampling with 1x1 km grid in the agricultural area of the Huanimaro and Celaya Municipalities at at 0 to 30 cm depth.
 "
 
+notes <- "
+	duplicate_of: the 288 samples of Celaya and 63 of the samples of Huanimaro are also in doi:10.71682/10549439, that has better coordinates.
+"
+
 	uri <- "hdl:11529/10548806"
 	group <- "soil_samples"
 	ff <- carobiner::get_data(uri, path, group)
@@ -36,6 +37,7 @@ Soil sampling with 1x1 km grid in the agricultural area of the Huanimaro and Cel
 		data_organization = "CIMMYT",
 		publication = NA,
 		project = NA,
+		related_to = "overlaps:doi_10.71682_10549439",
 		design = NA,
 		data_type = "survey",
 		treatment_vars = "none",
@@ -140,10 +142,18 @@ Soil sampling with 1x1 km grid in the agricultural area of the Huanimaro and Cel
 
 	f <- ff[basename(ff) == "BD_Suelo_Huanimaro.xlsx"]
 	res <- one(f, "Huanimaro")
-	d <- res$d
-	dlong <- res$long
+	# the same function is used for both files; the record_id of the second one continues after the first
+	f <- ff[basename(ff) == "BD_Suelo_Celaya.xls"]
+	res2 <- one(f, "CELAYA")
+	res2$d$record_id <- res2$d$record_id + nrow(res$d)
+	res2$long$record_id <- res2$long$record_id + nrow(res$d)
+	d <- rbind(res$d, res2$d)
+	dlong <- rbind(res$long, res2$long)
 	d$is_survey <- TRUE
 	d$on_farm <- TRUE
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	# the samples of Celaya, and the first 63 of Huanimaro, are also in 10549439; found by the values of the soil properties
+	d$duplicate_of <- ifelse((d$adm2 == "Celaya") | (d$record_id <= 63), "doi_10.71682_10549439", NA)
+
+	carobiner::write_files(path, meta, d, long=dlong, notes=notes)
 }

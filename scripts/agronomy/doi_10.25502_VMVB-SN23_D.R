@@ -21,6 +21,7 @@ notes <- "
 	Assigned district/action-site gazetteer coordinates (geo_from_source = FALSE); fixed invalid zero dates to NA and harvest year 0 in AT_KE003_LR_2011_INPUT_SB_BUTULA to 2011.
 	MISSING: irrigated, yield_moisture.
 	NOT PROCESSED: rust_score.csv (leaf-level rust ratings without standardized scale), moisture_content (0 on most rows), nodule counts, and biomass subsample weights.
+	duplicate_in: 1648 records from Kenya are also in doi:10.7910/DVN/OTFXKE, a compilation that took 1849 records from this dataset.
 "
 
 	uri <- "doi:10.25502/VMVB-SN23/D"
@@ -28,6 +29,7 @@ notes <- "
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
+		related_to = "overlaps:doi_10.7910_DVN_OTFXKE",
 		project = "N2Africa",
 		publication = "doi:10.21955/gatesopenres.1115299.1",
 		data_organization = "IITA;ICRAF;WUR",
@@ -179,6 +181,9 @@ notes <- "
 	d$is_survey <- FALSE
 	d$yield_part <- "seed"
 	d$yield_isfresh <- NA
+
+	# the records from Kenya are also in the compilation OTFXKE, that was partly made from Carob
+	d$duplicate_in <- ifelse(d$country %in% "Kenya", "doi_10.7910_DVN_OTFXKE", NA)
 
 	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

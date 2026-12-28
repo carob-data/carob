@@ -15,6 +15,7 @@ notes <- "
 	on_farm set to NA across these 21 multi-state long-term trials (mostly university research stations).
 	Crop, yield, planting_date, harvest_date, fertilizer rates, and irrigated are not reported in this soil-health dataset.
 	Not processed: drainage treatment column (r2$drainage), WAS, Min-C, and WEOC.
+	The soil samples (331 records) are the same as in doi:10.5061/dryad.hx3ffbgrk, that has the yields.
 "
 
   uri <- "doi:10.5061/dryad.v9s4mw787"
@@ -24,6 +25,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=5, minor=NA,
 		data_organization = "UAKS; NDSU; UKY; NCSU;UAR; OHSU; MSU; IASU; CLU; UMINN",  
 		publication = "doi:10.1016/j.agee.2025.109950",
+		related_to = "soil:doi_10.5061_dryad.hx3ffbgrk",
 		project = NA,
 		carob_effort = NA,
 		carob_date = "2026-05-12",

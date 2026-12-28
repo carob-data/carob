@@ -23,7 +23,8 @@ issues <- "
 "
 
 notes <- "
-	AFSIS data are omitted because they overlap with doi_10.7910_DVN_C6DIIC.
+	duplicate_of: the 1419 AfSIS records are also in doi:10.7910/DVN/C6DIIC. Here they are the means of the replicates.
+	duplicate_of: the 134 records of Kasungu are also in doi:10.25502/20180814/0923/HJ; some of them are not in C6DIIC.
 	Re-geocoded misplaced Botswana sites (Pelotshetla was in South Africa; Ditlharapa) and 7 Tanzania whole-degree sites; Bokkos and Buba were confirmed correct.
 	Standardized FAO season codes (1ST RAIN/A -> first, 2ND RAIN/B -> second, L/LONG/LRS -> long rains, RAIN/RAINY -> wet).
 	Missing: yield_moisture and K_fertilizer (for unreported trials) are left omitted or NA.
@@ -44,64 +45,51 @@ notes <- "
 		data_organization="CIAT",
 		response_vars = "yield",
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer",
-		related_to = "overlaps:doi_10.7910_DVN_C6DIIC"
+		related_to = "overlaps:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.25502_20180814_0923_HJ"
 	)
 
-	## the AFSIS data is not processed because it is also included elsewhere
-	## ISSUES
-	# not clear what is meant with replicate. See  table(d$Rep) 
-	# not clear what is meant with "season" (1 or 2) needs to be changed into months
-
-	# f <- ff[basename(ff) == "Kihara et al.2015_AFSIS_Data.xlsx"]
-	# d <- as.data.frame(readxl::read_excel(f))
-	# # not clear what is meant with replicate. See  table(d$Rep) 
-	# d <- d[, c('Site', 'Cluster', 'FieldID', 'TrtDesc', 'Rep', 'TCrop', 'FLat', 'FLong', 'TGrainYld_Uncorr')]
-	# colnames(d) <- c('location', 'site', 'field', 'treatment', 'rep', 'crop', 'latitude', 'longitude', 'yield')
-	# d[d=="NA"] <- NA
-	# d$trial_id <- paste0("AFSIS_", d$field)
-
-	# lat <- as.numeric(d$latitude)
-	# lon <- as.numeric(d$longitude)
-	
-	# i <- which(abs(lat) > 90)
-	# lat[i] <- as.numeric(paste0(substr(d$latitude[i], 1, 2), ".", substr(d$latitude[i], 3, 6)))
-	# lon[i] <- -1 * as.numeric(paste0(substr(d$longitude[i], 1, 1), ".", substr(d$longitude[i], 2, 6)))
-	# d$latitude <- round(lat, 5)
-	# d$longitude <- round(lon, 5)
-	# d$crop <- tolower(d$crop)
-	# d$planting_date <- substr(d$field, 5, 8)	
-	# d$planting_date[d$planting_date %in% c('10LR', '10SR')] <- "2010"
-	# # months can be estimated from LR and SR 
-	# d$yield <- round(d$yield*1000)
-	# d$K_fertilizer <- d$P_fertilizer <- d$N_fertilizer <- 0
-	# d$N_fertilizer[grep("N", d$treatment)] <- 100
-	# d$K_fertilizer[grep("K", d$treatment)] <- 60 
-	# d$P_fertilizer[grep("P", d$treatment)] <- 30
-	# #d$fertilizer <- ""
-	# d$country <- NA
-	# d$country[d$location=="Nkhata Bay" | d$location=="Thuchila" | d$location=="Kasungu"] <- "Malawi"
-	# d$country[d$location=="Kiberashi"| d$location=="Mbinga"] <- "Tanzania"
-	# d$country[d$location=="Finkolo"] <- "Mali"
-	# d$country[d$location=="Pampaida"] <- "Nigeria"
-	# d$country[d$location=="Sidindi"] <- "Kenya"
-	# i <- d$country == "Malawi" & d$location == "Thuchila"
-	# d$longitude[i] <- 35.355
-	# d$latitude[i] <- -15.904
-	# i <- d$country == "Kenya" & d$location == "Sidindi"
-	# d$longitude[i] <- 34.389
-	# d$latitude[i] <- 0.154
-
-	# 
-	# d$on_farm <- TRUE
-	# d$is_survey <- FALSE
-	# d$field <- NULL
-	# d$site <- as.character(d$site)
-
-	# # not clear what these mean
-	# d$rep <- NULL
-	
-	# d$yield_part <- "grain"
-	# afsis_data <- d
+	## AfSIS data. A replicate of 1.5 is the mean of two plots
+	f <- ff[basename(ff) == "Kihara et al.2015_AFSIS_Data.xlsx"]
+	r <- carobiner::read.excel(f, col_types="text")
+	r[r == "NA"] <- NA
+	site <- trimws(r$Site)
+	countries <- c(Finkolo="Mali", Kasungu="Malawi", Kiberashi="Tanzania", Mbinga="Tanzania", `Nkhata Bay`="Malawi",
+		Pampaida="Nigeria", Sidindi="Kenya", Thuchila="Malawi")
+	afsis <- data.frame(
+		country = unname(countries[site]),
+		location = site,
+		season = ifelse(r$Season == "1", "first", "second"),
+		trial_id = trimws(r$FieldID),
+		treatment = r$TrtDesc,
+		crop = tolower(r$TCrop),
+		yield = as.numeric(r$TGrainYld_Uncorr) * 1000,
+		N_fertilizer = ifelse(grepl("N", r$TrtDesc), 100, 0),
+		P_fertilizer = ifelse(grepl("P", r$TrtDesc), 30, 0),
+		K_fertilizer = ifelse(grepl("K", r$TrtDesc), 60, 0),
+		latitude = as.numeric(r$FLat),
+		longitude = as.numeric(r$FLong),
+		planting_date = sub("^10.R$", "2010", substr(trimws(r$FieldID), 5, 8)),
+		on_farm = TRUE,
+		is_survey = FALSE,
+		irrigated = FALSE,
+		yield_part = "grain",
+		geo_from_source = TRUE,
+		geo_uncertainty = NA,
+		yield_isfresh = NA,
+		# found by field, treatment and yield
+		duplicate_of = "doi_10.7910_DVN_C6DIIC"
+	)
+	# the coordinates of Finkolo have no decimal point, and some are missing; use the centroid of the site, as in C6DIIC
+	bad <- is.na(afsis$latitude) | (afsis$latitude == 0) | (afsis$location == "Finkolo")
+	geo <- data.frame(
+		location = c("Finkolo", "Nkhata Bay", "Sidindi", "Thuchila", "Kasungu"),
+		lat = c(11.229, -11.608, 0.154, -15.888, -12.813),
+		lon = c(-5.511, 34.230, 34.389, 35.355, 33.347)
+	)
+	i <- match(afsis$location[bad], geo$location)
+	afsis$latitude[bad] <- geo$lat[i]
+	afsis$longitude[bad] <- geo$lon[i]
+	afsis$geo_from_source[bad] <- FALSE
 
 ###############################
 	## FAO data 
@@ -288,9 +276,12 @@ notes <- "
 	
 	zz$yield_isfresh <- NA
 
-	carobiner::write_files(meta, zz, path=path, issues=issues, notes=notes)
-##	affao <- carobiner::bindr(afsis_data, zz)
-##	carobiner::write_files(meta, affao, path=path)
+	# some plots of Kasungu are not in C6DIIC
+	afsis$duplicate_of[afsis$location == "Kasungu"] <- "doi_10.7910_DVN_C6DIIC;doi_10.25502_20180814_0923_HJ"
+
+	d <- carobiner::bindr(zz, afsis)
+
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }
 
 

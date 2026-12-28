@@ -21,6 +21,10 @@ notes <- "
 	MISSING: planting_date, harvest_date, yield moisture, and irrigation status.
 	NOT PROCESSED
 	ISRIC gridded soil columns (*_ISRIC), derived response ratios (NPK_RR, NPK+_RR), BCR/BCR_Class, Abs_Class, and SD.
+	duplicate_of: the 2011 records of TAMASA are also in hdl:11529/10548310. 1941 have the same yield.
+	duplicate_of: the 2279 records of AfSIS are means of the replicates of the plots in doi:10.7910/DVN/C6DIIC.
+	duplicate_of: 693 records of the micronutrient dataset are also in doi:10.7910/DVN/8AJQJJ.
+	duplicate_in: 1121 records from Kenya are also in doi:10.7910/DVN/OTFXKE, a compilation that took 1121 records from this dataset.
 "
 
 	uri <- "doi:10.7910/DVN/GXUNAZ"
@@ -28,6 +32,7 @@ notes <- "
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=2,
+		related_to = "overlaps:hdl_11529_10548310;overlaps:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.7910_DVN_8AJQJJ;overlaps:doi_10.7910_DVN_OTFXKE",
 		project = NA,
 		publication = NA,
 		data_organization = "CIAT; ICIPE",
@@ -184,6 +189,16 @@ notes <- "
 	d$SiteID <- NULL
 	d$is_survey <- FALSE
 	d <- unique(d)
+
+	# AfSIS_DT has the means of the replicates of the plots in C6DIIC; found by site, field, treatment and yield
+	d$duplicate_of <- NA
+	d$duplicate_of[d$reference %in% "AfSIS_DT"] <- "doi_10.7910_DVN_C6DIIC"
+	d$duplicate_of[d$reference %in% "TAMASA"] <- "hdl_11529_10548310"
+	# six locations are not in 8AJQJJ
+	i <- grepl("Micronutrients", d$reference) & !(d$location %in% c("Menengai", "Ilorin", "Dengi", "Kafin-Maiyaki", "Tumu", "Yandev"))
+	d$duplicate_of[i] <- "doi_10.7910_DVN_8AJQJJ"
+	# the records from Kenya are also in the compilation OTFXKE, that was partly made from Carob
+	d$duplicate_in <- ifelse(d$country %in% "Kenya", "doi_10.7910_DVN_OTFXKE", NA)
 
 	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }

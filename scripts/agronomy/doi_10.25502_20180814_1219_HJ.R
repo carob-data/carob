@@ -6,6 +6,11 @@ carob_script <- function(path) {
   
 notes <- "
 	Dry-weight TGrainYld converted to 15% moisture (yield_moisture = 15); adm1 set to Kayes from coordinates.
+	duplicate_in: 169 records are also in doi:10.7910/DVN/C6DIIC, a compilation of all AfSIS sites, that has 169 plots of this site.
+"
+
+issues <- "
+	The yields in doi:10.7910/DVN/C6DIIC are 0.85 times those of the same plots here.
 "
 
 	uri <- "doi:10.25502/20180814/1219/HJ"
@@ -92,7 +97,10 @@ notes <- "
 	d <- d[!is.na(d$yield), ]
 	d$yield_moisture <- 15
 
-	carobiner::write_files(path, meta, d, notes=notes)
+	# the same plots are in the compilation C6DIIC; found by field, treatment and yield
+	d$duplicate_in <- "doi_10.7910_DVN_C6DIIC"
+
+	carobiner::write_files(path, meta, d, notes=notes, issues=issues)
 }
 
 

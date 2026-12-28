@@ -12,11 +12,13 @@ Nutrient Ommission Trials (NOT's) conducted  in two zones (West Showa and Jimma)
 issues <- "
 	P and K rates (40) have no oxide conversion check; Ca, Mg, Zn, and B rates (10, 10, 5, 5) have no cited source.
 	Farm Code 3 reports TN (%) = 1.118 (soil_N_total = 11,180 mg/kg) with OC = 1.4%, likely a 10x decimal error for 0.1118% in Pre_soil sample analysis; kept as reported.
+	Dates, yield moisture and soil values differ from those of the same plots in hdl:11529/10548239.
 "
 
 notes <- "
 	Fixed cob_density to use Cobs (Number of Cobs/18m2) instead of Crop Stand, and used exact 10000/18 scaling factor.
 	Mapped P (ppm) or mg/kg soil in Pre_soil sample analysis to extractable soil_P (range 3.9-189.7 mg/kg) rather than soil_P_total, and standardized borax -> Borax.
+	duplicate_of: all 402 records are also in hdl:11529/10548239, with the same yields. That dataset has more varieties and sites.
 "
 
 	uri <- "hdl:11529/11015"
@@ -27,6 +29,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=2,
 		data_organization = "CIMMYT;EIAR",
 		publication = NA,
+		related_to = "overlaps:hdl_11529_10548239",
 		project = "TAMASA",
 		data_type = "experiment",
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer",
@@ -128,6 +131,9 @@ notes <- "
 	d$trial_id <- as.character(d$code)
 	d$code <- NULL
 	d$geo_from_source <- FALSE
+
+	# the same plots; found by yield, location and year
+	d$duplicate_of <- "hdl_11529_10548239"
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

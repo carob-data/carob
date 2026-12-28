@@ -7,11 +7,14 @@ carob_script <- function(path) {
 
 issues <- "
 	Rows with missing yield are dropped.
+	Two locations have another name in doi:10.71682/10549314: Balaka is Lemu, and Machinga is Matandika.
 "
 
 notes <- "
 	Set treatment_vars = 'treatment;intercrops;crop_rotation' and extracted land_prep_method (ridge tillage for check/control, none for CA/direct seeding) and crop_rotation for rotation treatments.
 	Planting date, fertilizer rates, irrigation status, yield moisture, and yield_isfresh are not reported in the dataset.
+	duplicate_of: all 3222 records of maize are also in doi:10.71682/10549314, with the same yields.
+	duplicate_of: 1785 records of maize (2014 and 2015) are also in hdl:11529/10549178, with the same yields.
 "
 
 	uri <- "hdl:11529/10829"
@@ -19,6 +22,7 @@ notes <- "
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
+		related_to = "overlaps:doi_10.71682_10549314;overlaps:hdl_11529_10549178",
 		project=NA,
 		publication=NA,
 		data_organization = "CIMMYT",
@@ -175,6 +179,13 @@ notes <- "
 
 	d$plant_density[d$plant_density < 1] <- NA
 	d <- d[!is.na(d$yield), ]
+
+	# the same plots; found by yield, treatment and year. All maize is also in 10549314
+	d$duplicate_of <- ifelse(d$crop %in% "maize", "doi_10.71682_10549314", NA)
+	# the harvests of 2014 and 2015, except for four sites, are also in 10549178
+	both <- (d$crop %in% "maize") & (d$harvest_date %in% c("2014", "2015")) &
+		!(d$location %in% c("Champhila", "Chisepo", "Enyezini", "Kaluluma"))
+	d$duplicate_of[both] <- "doi_10.71682_10549314;hdl_11529_10549178"
 
 	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }

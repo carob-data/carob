@@ -5,10 +5,15 @@ carob_script <- function(path) {
   
 "Characterising soils of the maize belt in Nigeria to determine limiting nutrients based on which new fertilizer formulations are developed that are tested on farmer's fields in validation trials in a large number of locations against the commonly used NPK 15-15-15 fertilizer"
   
+issues <- "
+	Here yield is ayld from the file. In doi:10.25502/RGB5-GA15/D it is the same as tyld, that is about half of that.
+"
+
 notes <- "
 	Converted B_fertilizer from B2O3 to elemental B (divided by 3.22).
 	Removed non-standard season = '2017' (year is already recorded in planting_date and harvest_date).
 	Yield moisture and yield_isfresh are not reported in the dataset.
+	duplicate_of: the 1000 records of teams BUK1, BUK2 and BUK3 are also in doi:10.25502/RGB5-GA15/D, that does not have the coordinates of the fields.
 "
 
 	uri <- "doi:10.25502/pakr-y904/d"
@@ -23,6 +28,7 @@ notes <- "
 		carob_date="2023-04-10",
 		data_type="experiment",
 		project=NA ,
+		related_to = "overlaps:doi_10.25502_RGB5-GA15_D",
 		response_vars= "yield",
 		treatment_vars="N_fertilizer;P_fertilizer;K_fertilizer;Zn_fertilizer;S_fertilizer"
 	)
@@ -32,8 +38,8 @@ notes <- "
 	
 	# read the dataset
 	r <- read.csv(f)
-# Team BUK1,BUK2,BUK3 data are already included in doi_10.25502_RGB5_GA15_D.R
-	r <- r[!(r$team %in% c("BUK1", "BUK2", "BUK3")), ] 
+	# the fields of these teams are also in RGB5-GA15
+	buk <- r$team %in% c("BUK1", "BUK2", "BUK3")
 	
 	# process file(s)
 	d <- data.frame(
@@ -101,12 +107,17 @@ notes <- "
 	d$planting_date[i] <- "2017-06"
 	d$harvest_date <- "2017-11-01"
 
-	d$trial_id <- as.character(as.integer(as.factor(paste0(paste(d$longitude, d$latitude)))))
+	field <- paste(d$longitude, d$latitude)
+	d$trial_id[!buk] <- as.character(as.integer(as.factor(field[!buk])))
+	d$trial_id[buk] <- paste0("BUK_", as.integer(as.factor(field[buk])))
 
 	d$yield <- as.numeric(d$yield)
 	d$soil_SOC <- d$soil_SOC / 10
 
-	carobiner::write_files(meta, d, path=path, notes=notes)
+	# found by team, treatment, and total yield (tyld), that is used as yield in RGB5-GA15
+	d$duplicate_of <- ifelse(buk, "doi_10.25502_RGB5-GA15_D", NA)
+
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 	
 }
 

@@ -11,6 +11,14 @@ Fertility Maps of Coroneo, Guanajuato 2019.
   
 Soil sampling with 1x1 km grid in the agricultural area of the Coroneo Municipality at at 0 to 30 cm depth. (2022-04-04)
 "
+
+issues <- "
+	soil_CEC differs from the values for the same samples in doi:10.71682/10549439.
+"
+
+notes <- "
+	duplicate_of: 82 records (all except one of La Viborilla) are also in doi:10.71682/10549439.
+"
  
   uri <- "hdl:11529/10548665"
   group <- "soil_samples"
@@ -18,6 +26,7 @@ Soil sampling with 1x1 km grid in the agricultural area of the Coroneo Municipal
   meta <- carobiner::get_metadata(uri, path, group, major=2, minor=0,
 		data_organization = "CIMMYT",
 		publication=NA,
+		related_to = "overlaps:doi_10.71682_10549439",
 		project=NA,
 		data_type= "survey",
 		response_vars = "none",
@@ -83,6 +92,10 @@ Soil sampling with 1x1 km grid in the agricultural area of the Coroneo Municipal
      variable = c("soil_Al", "soil_B", "soil_Ca", "soil_Fe", "soil_K", "soil_Mg", "soil_Mn", "soil_Na", "soil_S", "soil_Zn", "soil_Cu", "soil_N", "soil_P"),
      method = c("Potassium Chloride", "DTPA+Sorbitol pH 7", "Ammonium Acetate", "DTPA+Sorbitol pH 7", "Ammonium Acetate", "Ammonium Acetate", "DTPA+Sorbitol pH 7", "Ammonium Acetate", "Turbidimetric", "DTPA+Sorbitol pH 7", "DTPA+Sorbitol pH 7", "Salicylic Acid Nitration", "Bray1")
    )
-   
-  carobiner::write_files(path, meta, d, var_meta=soilmeta)
+
+  # the same samples; found by location and by the values of the soil properties
+  # one sample of La Viborilla is not in 10549439
+  d$duplicate_of <- ifelse(!((d$location %in% "la viborilla") & (d$soil_pH < 6)), "doi_10.71682_10549439", NA)
+
+  carobiner::write_files(path, meta, d, var_meta=soilmeta, issues=issues, notes=notes)
 }

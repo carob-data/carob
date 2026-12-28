@@ -1,6 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## REJECTED
+# Duplicate of hdl:11529/10548520, which is kept. The archive of this dataset (10th Harvest Plus Yield Trial) has the data files of the 11th Harvest Plus Advanced Nursery.
+# The raw data files are identical, and so are all records and long records. Reconsider if the publisher adds the right files.
+
 ## NOTES
 # International wheat nursery processed with proc_wheat (RawData, Loc_data, EnvData).
 

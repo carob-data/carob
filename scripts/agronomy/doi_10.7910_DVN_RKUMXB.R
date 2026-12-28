@@ -21,6 +21,7 @@ issues <- "
 	Basal N, P, K, and S fertilizer rates are unreported in a subset of compiled studies (kept as NA).
 	West Wellega longitude (37E, zone-level, geo_uncertainty = 111000 m) appears east of the zone.
 	Seasons are recorded as labels rather than calendar months.
+	Yohannes et al.2013 is Desta et al.2015 in doi:10.7910/DVN/8AJQJJ.
 "
 
 notes <- "
@@ -31,6 +32,7 @@ notes <- "
 	Missing: yield_moisture.
 	NOT PROCESSED
 	01. Dictonary.xls: data dictionary only.
+	duplicate_in: 295 records of five papers are in doi:10.7910/DVN/8AJQJJ, that has 134 records of these papers.
 "
 
 	uri <- "doi:10.7910/DVN/RKUMXB"
@@ -40,6 +42,7 @@ notes <- "
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=2,
 	   publication=NA,
+	   related_to = "overlaps:doi_10.7910_DVN_8AJQJJ",
 	   carob_contributor="Camila Bonilla",
 	   carob_effort = NA,
 	   carob_date="2021-06-01",
@@ -451,6 +454,10 @@ notes <- "
 	d$yield_isfresh <- NA
 
 	d <- unique(d)
+
+	# five papers that are also in the compilation 8AJQJJ; found by paper and yield
+	papers <- c("Habtegebrial and Singh 2009", "Habtegebriel et al.2013", "Admas et al. 2015", "Desta 2015", "Yohannes et al.2013")
+	d$duplicate_in <- ifelse(d$reference %in% papers, "doi_10.7910_DVN_8AJQJJ", NA)
 
 	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }

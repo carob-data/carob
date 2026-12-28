@@ -9,6 +9,7 @@ notes <- "
 	Retained Field_ID as plot_id (resolving false duplicate records across distinct fields sharing coordinates/management), exact planting_date from Year + day-of-year Planting column, and variety_type from System (hybrid/landrace).
 	Not reported in source: harvest_date, yield_moisture.
 	Not processed: Mun_yield (municipal average), Slope (unit % vs degrees unstated), and 10-day DAYMET weather extracts (prcp/srad/tmax/tmin/vp_V1..V30).
+	duplicate_of: all 4585 records are a selection from hdl:11529/10548986. 4164 of them have the same date and yield there.
 "
 
 	uri <- "hdl:11529/10548624"
@@ -18,6 +19,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=3, minor=0,
 		data_organization="CIMMYT;UIUC;CIAT;ICESI",
 		publication=NA,
+		related_to = "overlaps:hdl_11529_10548986",
 		project=NA,
 		data_type="on-farm experiment",
 		treatment_vars="land_prep_method",
@@ -61,6 +63,9 @@ notes <- "
 
 	d$land_prep_method <- gsub("reduced", "reduced tillage", d$land_prep_method)
 	d$land_prep_method <- gsub("no-till", "none", d$land_prep_method)
+
+	# the same fields; found by date, location and yield
+	d$duplicate_of <- "hdl_11529_10548986"
 
 	carobiner::write_files(path, meta, d, notes=notes)
 }

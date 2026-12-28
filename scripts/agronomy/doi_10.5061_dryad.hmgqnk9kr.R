@@ -13,10 +13,12 @@ issues <- "
 	Intercropping experiment only reports cereal grain_yield; rows with missing crop or yield are dropped, removing legume rows without yield.
 	technology column (CA vs CONV) is commented out and omitted from treatment_vars.
 	Abstract mentions cowpea, but cowpea is not present in the data.
+	About 15% of the means by field and crop differ from the yields in doi:10.71682/10549345.
 "
 
 notes <- "
 	Not processed: Basal bokashi and topdress urea rates (given in g/station with undefined station size), experience_crop_farming, crop_type, cropping_systems, and technology.
+	duplicate_in: 4553 records are also in doi:10.71682/10549345, that has one mean for each field and crop instead of the varieties.
 "
 
 	uri <- "doi:10.5061/dryad.hmgqnk9kr"
@@ -26,6 +28,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=4, minor=NA,
 		data_organization = "CIMMYT; UNIMA; ILRI; SFHC", 
 		publication = NA,
+		related_to = "overlaps:doi_10.71682_10549345",
 		project = "InnovAfrica",
 		design = NA,
 		data_type = "experiment",
@@ -119,7 +122,10 @@ notes <- "
 	d$country <- "Malawi" 
 	d$yield_isfresh <- TRUE
 	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
-	
+
+	# the plots are also in 10549345; found by year, district, crop and yield
+	d$duplicate_in <- ifelse((substr(d$planting_date, 1, 4) %in% c("2017", "2018")) | (d$adm2 %in% "Dedza"), "doi_10.71682_10549345", NA)
+
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 

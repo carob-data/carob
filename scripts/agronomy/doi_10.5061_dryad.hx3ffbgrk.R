@@ -20,6 +20,7 @@ notes <- "
 	SR (345,940-395,360 seeds/ha) mapped to seed_density (previously seed_rate).
 	Added soil_POXC (mg C/kg) and soil_protein (ACE-N, g/kg) from the data sheet.
 	harvest_date is not reported in the dataset.
+	The soil samples (331 records) are also in doi:10.5061/dryad.v9s4mw787, that has no yields.
 "
    
    uri <- "doi:10.5061/dryad.hx3ffbgrk"
@@ -29,6 +30,7 @@ notes <- "
    meta <- carobiner::get_metadata(uri, path, group, major=8, minor=NA,
             data_organization = "UWM;NDSU;UKY;NCSU;UAKS;OHSU;IASU;CLU;UMINN;UAR", 
             publication="doi:10.1016/j.fcr.2025.109959", 
+            related_to = "soil:doi_10.5061_dryad.v9s4mw787",
             project=NA, 
             data_type= "experiment", 
             treatment_vars= "P_fertilizer; K_fertilizer; land_prep_method; crop_rotation", 

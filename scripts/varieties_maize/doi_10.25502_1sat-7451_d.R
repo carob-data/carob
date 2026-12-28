@@ -30,6 +30,10 @@ Evaluation of early maize hybrids under Striga infested conditions in West Afric
 Stress Tolerant Maize for Africa for Improved Livelihoods
 "
 
+notes <- "
+	duplicate_of: all 1134 records are also in doi:10.25502/8r04-qa29/d, with the same yields. That dataset has more trials.
+"
+
 	uri <- "doi:10.25502/1sat-7451/d"
 	group <- "varieties_maize"
 	ff <- carobiner::get_data(uri, path, group)
@@ -37,6 +41,7 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
 		data_organization = "IITA;CSIR;INRAB",
 		publication = "doi:10.3390/agronomy10081188",
+		related_to = "overlaps:doi_10.25502_8r04-qa29_d",
 		project = "Stress Tolerant Maize for Africa (STMA)",
 		design = "9 x 6 lattice, 3 replicates; plots 4 m long, rows 0.75 m apart",
 		data_type = "experiment",
@@ -147,5 +152,9 @@ Stress Tolerant Maize for Africa for Improved Livelihoods
 	d <- merge(d1, geo, by="location", all.x=TRUE)
 	d <- d[order(d$record_id), ]
 	long <- d1long
-	carobiner::write_files(path, meta, d, long=long)
+
+	# the same trials; found by location, year, variety, replicate and yield
+	d$duplicate_of <- "doi_10.25502_8r04-qa29_d"
+
+	carobiner::write_files(path, meta, d, long=long, notes=notes)
 }

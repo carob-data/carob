@@ -22,6 +22,7 @@ notes <- "
 	Converted Fakharzadeh et al. 2020 grain Cu uptake (kg/ha) to concentration (mg/g) using grain yield; set negative grain Cd/B readings (Joy 2017) to NA.
 	Assigned country = Pakistan for Farooq et al. 2018 (Faisalabad and Sialkot) and re-geocoded misplaced/whole-degree sites from GeoNames (geo_from_source = FALSE).
 	Missing: harvest_date and yield_moisture are not reported per study in the compilation.
+	duplicate_of: 1255 records of Vandamme et al. 2016 are also in doi:10.7910/DVN/AMAZXA. 1200 have the same yield.
 "
 
 	uri <- "doi:10.7910/DVN/O71ROU"
@@ -31,6 +32,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
 		data_organization = "AfricaRice",
 		publication = NA,
+		related_to = "overlaps:doi_10.7910_DVN_AMAZXA",
 		project = NA,
 		design = NA,
 		data_type = "compilation",
@@ -373,6 +375,9 @@ notes <- "
 	)
 	dlong <- dlong[!is.na(dlong$soil_P), ]
 	d$soil_P <- d$p_method <- NULL
+
+	# the plots of Vandamme et al. are also in their own dataset, that does not have the plots with Fe; found by country and yield
+	d$duplicate_of <- ifelse((d$reference %in% "Vandamme et al. 2016") & is.na(d$Fe_fertilizer), "doi_10.7910_DVN_AMAZXA", NA)
 
 	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

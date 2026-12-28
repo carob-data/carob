@@ -11,12 +11,17 @@ carob_script <- function(path) {
 
 Soil sampling with 1x1 km grid in the agricultural area of the Axochiapan Municipality at at 0 to 30 cm depth. (2022-03-31)"
 
+notes <- "
+	duplicate_of: all 43 records are also in doi:10.71682/10549439.
+"
+
 	uri <- "hdl:11529/10548660"
 	group <- "soil_samples"
 	ff  <- carobiner::get_data(uri, path, group)
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=0,
 		data_organization = "CIMMYT",
 		publication = NA,
+		related_to = "overlaps:doi_10.71682_10549439",
 		project = NA,
 		data_type = "survey",
 		treatment_vars = "none",
@@ -93,5 +98,8 @@ Soil sampling with 1x1 km grid in the agricultural area of the Axochiapan Munici
 	)
 	dlong <- dlong[order(dlong$record_id, dlong$method), ]
 
-	carobiner::write_files(path, meta, d, long=dlong, var_meta=soilmeta)
+	# the same samples; found by location and by the values of the soil properties
+	d$duplicate_of <- "doi_10.71682_10549439"
+
+	carobiner::write_files(path, meta, d, long=dlong, var_meta=soilmeta, notes=notes)
 }

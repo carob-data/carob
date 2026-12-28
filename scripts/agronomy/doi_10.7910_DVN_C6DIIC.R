@@ -14,20 +14,16 @@ issues <- "
 	Total_Nitrogen at Kandara (0.94-4.72%, impossible soil C:N ~1.5 vs Acidified_N 0.35-0.71%) is corrupted
 	  upstream and set to NA.
 	Several m3.P values (> 200 mg/kg) exceed terminag's soft upper bound for soil_P; kept as reported.
-	Raw Flat/Flong are missing or 0 for some Kandara, Sidindi, and Thuchila fields; filled with site centroids
+	The yields of Kasungu, Kontela, Pampaida and Sidindi S1 differ from those of the same plots in the IITA datasets, that are adjusted for plant count or moisture.
+	Raw Flat/Flong are missing or 0 for all Kasungu, and some Kandara, Sidindi, and Thuchila fields; filled with site centroids
 	  (geo_from_source = FALSE).
 "
 
 notes <- "
 	AfSIS Phase 1 multi-location diagnostic (nutrient omission) trials compiled by CIAT (Kihara et al. 2016,
 	  doi:10.1016/j.agee.2016.05.012).
-	To avoid duplicating the richer primary IITA site-season datasets already in scripts/agronomy/
-	  (0923_HJ Kasungu S1, 1135_HJ Kiberashi S1, 1154_HJ Koloko S1, 1219_HJ Kontela S1, 1355_HJ Nkhata Bay S2,
-	  1415_HJ Pampaida S1, 1446_HJ Sidindi S1, 1514_HJ Thuchila S1, 1554_HJ Thuchila S2), this script writes ONLY
-	  the non-overlapping site-seasons:
-	  - Finkolo S1 (Mali), Kandara S2 (Kenya), Nkhata Bay S1 (Malawi) — not published individually;
-	  - Mbinga S1 (Tanzania) and Sidindi S2 (Kenya) — primary IITA DOIs (1239_HJ, 1504_HJ) currently unavailable;
-	  - Thuchila S1 fields Thuc2009062 and Thuc2009151 — absent from 1514_HJ.
+	duplicate_of: nine site-seasons (marked) are also in the individual IITA datasets (20180814_*_HJ), that have more variables.
+	Not in the IITA datasets: Finkolo S1, Kandara S2, Nkhata Bay S1, Mbinga S1, Sidindi S2, and Thuchila S1 fields Thuc2009062 and Thuc2009151.
 	All 635 topsoil and subsoil lab wet-chemistry samples from this DOI are also published in
 	  scripts/soil_samples/doi_10.7910_DVN_C6DIIC.R.
 	Per 01. Dictonary.xls, TGrainYld_Uncorr and TStoverYld are observed dry weights in t/ha (yield_moisture = 0).
@@ -35,8 +31,10 @@ notes <- "
 	Below-detection-limit 0.001 mg/kg values in soil_K (2 samples) and soil_Na (8 samples) are kept as reported.
 	Missing: harvest_date: not reported in this compilation; only trial year is known (planting_date = YYYY).
 
-	Not processed: Overlapping site-seasons already covered by scripts/agronomy/doi_10.25502_20180814_*_HJ.R (Kasungu S1, Kiberashi S1, Koloko S1, Kontela S1, Nkhata Bay S2, Pampaida S1, Sidindi S1, Thuchila S1 [29 fields], Thuchila S2).
 	Not processed: TGrainYld_Adj and TStoverYld_Adj (plant-count-adjusted yields); ExBas (redundant sum of ExNa+ExCa+ExMg+ExK); Acidified_N (retained Acidified_Carbon as soil_SOC); subsoil wetchem rows (in soil_samples/doi_10.7910_DVN_C6DIIC.R).
+	duplicate_in: the means of the replicates of all sites except Finkolo and Thuchila (first season) are in doi:10.7910/DVN/GXUNAZ (AfSIS_DT).
+	duplicate_in: the means of the main treatments at eight sites are in doi:10.7910/DVN/UNLRGC.
+	duplicate_in: the means of three treatments at nine sites are in doi:10.7910/DVN/8AJQJJ.
 "
 
 	uri <- "doi:10.7910/DVN/C6DIIC"
@@ -50,7 +48,7 @@ notes <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;Ca_fertilizer;Mg_fertilizer;S_fertilizer;Zn_fertilizer;lime;OM_amount",
 		response_vars = "yield",
-		related_to = "soil:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.25502_20180814_0923_HJ;overlaps:doi_10.25502_20180814_1135_HJ;overlaps:doi_10.25502_20180814_1154_HJ;overlaps:doi_10.25502_20180814_1219_HJ;overlaps:doi_10.25502_20180814_1355_HJ;overlaps:doi_10.25502_20180814_1415_HJ;overlaps:doi_10.25502_20180814_1446_HJ;overlaps:doi_10.25502_20180814_1514_HJ;overlaps:doi_10.25502_20180814_1554_HJ",
+		related_to = "soil:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.25502_20180814_0923_HJ;overlaps:doi_10.25502_20180814_1135_HJ;overlaps:doi_10.25502_20180814_1154_HJ;overlaps:doi_10.25502_20180814_1219_HJ;overlaps:doi_10.25502_20180814_1355_HJ;overlaps:doi_10.25502_20180814_1415_HJ;overlaps:doi_10.25502_20180814_1446_HJ;overlaps:doi_10.25502_20180814_1514_HJ;overlaps:doi_10.25502_20180814_1554_HJ;overlaps:doi_10.7910_DVN_GXUNAZ;overlaps:doi_10.7910_DVN_UNLRGC;overlaps:doi_10.7910_DVN_8AJQJJ",
 		carob_contributor = "Robert Hijmans",
 		carob_date = "2024-03-02"
 	)
@@ -60,20 +58,13 @@ notes <- "
 	r1 <- carobiner::read.excel(f1, col_types="text")
 	r2 <- read.csv(f2, na.strings=c("", "NA"))
 
-	# Keep only site-seasons not already covered by individual 20180814_*_HJ scripts
-	keep <- (r1$Site == "Finkolo" & r1$Season == "1") |
-	        (r1$Site == "Kandara" & r1$Season == "2") |
-	        (r1$Site == "Nkhata Bay" & r1$Season == "1") |
-	        (r1$Site == "Mbinga" & r1$Season == "1") |
-	        (r1$Site == "Sidindi" & r1$Season == "2") |
-	        (r1$Site == "Thuchila" & r1$Season == "1" & r1$FieldID %in% c("Thuc2009062", "Thuc2009151"))
-	ry <- r1[keep, ]
 	# Remove duplicate PlotIDs (e.g. Sidindi S2 rounded duplicates)
-	ry <- ry[!duplicated(ry$PlotID), ]
+	ry <- r1[!duplicated(r1$PlotID), ]
 
 	# Country & year derived from site and FieldID prefix
 	cmap <- c(Finkolo="Mali", Kandara="Kenya", `Nkhata Bay`="Malawi",
-	          Mbinga="Tanzania", Sidindi="Kenya", Thuchila="Malawi")
+	          Mbinga="Tanzania", Sidindi="Kenya", Thuchila="Malawi",
+	          Kasungu="Malawi", Kiberashi="Tanzania", Koloko="Mali", Kontela="Mali", Pampaida="Nigeria")
 	yr <- substr(ry$FieldID, 5, 8)
 	yr[yr %in% c("10LR", "10SR")] <- "2010"
 
@@ -138,9 +129,9 @@ notes <- "
 
 	# Fix missing / zero / out-of-country GPS coordinates using site centroids
 	geo <- data.frame(
-		location = c("Finkolo", "Kandara", "Mbinga", "Nkhata Bay", "Sidindi", "Thuchila"),
-		lat_c = c(11.229, -0.882, -10.935, -11.608, 0.154, -15.888),
-		lon_c = c(-5.511, 37.025, 34.996, 34.230, 34.389, 35.355)
+		location = c("Finkolo", "Kandara", "Mbinga", "Nkhata Bay", "Sidindi", "Thuchila", "Kasungu"),
+		lat_c = c(11.229, -0.882, -10.935, -11.608, 0.154, -15.888, -12.813),
+		lon_c = c(-5.511, 37.025, 34.996, 34.230, 34.389, 35.355, 33.347)
 	)
 	d <- merge(d, geo, by="location", all.x=TRUE)
 	bad_geo <- is.na(d$latitude) | is.na(d$longitude) | d$latitude == 0 | d$longitude == 0 |
@@ -168,12 +159,33 @@ notes <- "
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 	d$irrigated <- FALSE
-	d$row_spacing <- 75
-	d$plant_spacing <- 25
+	# the spacing of sorghum (Koloko and Kontela) is not known
+	d$row_spacing <- ifelse(d$crop == "maize", 75, NA)
+	d$plant_spacing <- ifelse(d$crop == "maize", 25, NA)
 	d$yield_part <- "grain"
 	d$yield_moisture <- 0
 
+	# site-seasons that have their own dataset; found by site, season, treatment and yield
+	own <- c(Kasungu_first="0923", Kiberashi_first="1135", Koloko_first="1154", Kontela_first="1219", `Nkhata Bay_second`="1355",
+		Pampaida_first="1415", Sidindi_first="1446", Thuchila_first="1514", Thuchila_second="1554")
+	own <- unname(own[paste(d$location, d$season, sep="_")])
+	d$duplicate_of <- ifelse(is.na(own), NA, paste0("doi_10.25502_20180814_", own, "_HJ"))
+	# these two fields are not in 1514_HJ
+	d$duplicate_of[d$trial_id %in% c("Thuc2009062", "Thuc2009151")] <- NA
+
 	soilmeta <- data.frame(variable = "soil_P", method = "Mehlich3")
+
+	# means of the replicates are in three compilations; found by field, treatment and yield
+	trial <- substr(d$trial_id, 1, 8)
+	main <- d$treatment %in% c("Control", "NPK", "NP", "NK", "PK")
+	d$duplicate_in <- paste(
+		ifelse(!(trial %in% c("Fink2012", "Thuc2009")), "doi_10.7910_DVN_GXUNAZ", ""),
+		ifelse(main & !(d$location %in% c("Kandara", "Koloko", "Kontela")), "doi_10.7910_DVN_UNLRGC", ""),
+		ifelse((d$treatment %in% c("Control", "NPK", "NPK+MN")) &
+			(trial %in% c("Kasu2011", "Kibe2010", "Kolo2009", "Kont2009", "Mbin2010", "Nkha2010", "Pamp2010", "Sidi10SR", "Thuc2010")), "doi_10.7910_DVN_8AJQJJ", ""),
+		sep=";")
+	d$duplicate_in <- gsub("^;+|;+$", "", gsub(";+", ";", d$duplicate_in))
+	d$duplicate_in[d$duplicate_in == ""] <- NA
 
 	carobiner::write_files(path, meta, d, var_meta=soilmeta, issues=issues, notes=notes)
 }

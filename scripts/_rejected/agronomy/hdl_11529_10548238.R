@@ -1,6 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## REJECTED
+# Duplicate of hdl:11529/10548310, which is kept. The same plots of 2015 and 2016, with the same 2082 yields and tissue and soil data.
+# 10548310 has more variables, and corrected locations for 2016. It does not have two variables of this script that were not measured:
+# dmy_residue of 2015 (fresh weight x a fixed 0.48) and dmy_total (the sum of grain and stover).
+
 carob_script <- function(path) {
 
 "Nutrient Omission Trials (NOTs) from three states in Nigeria. Six treatments, yield, soil and ear leaf, stover and grain nutrient contents (2016)"

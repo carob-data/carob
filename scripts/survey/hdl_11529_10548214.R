@@ -44,6 +44,7 @@ notes <- "
 	Soil nutrients are taken as Mehlich-3, the method of the TAMASA project; the file does not state it.
 	The yield data were collected 16-30 November 2015.
 	NOT PROCESSED: names of input dealers, unnamed other animals.
+	duplicate_in: all 100 records are also in hdl:11529/10548305, with rounded coordinates and fewer variables.
 "
 
 	uri <- "hdl:11529/10548214"
@@ -53,6 +54,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=1,
 		data_organization = "EIAR;CIMMYT",
 		publication = NA,
+		related_to = "overlaps:hdl_11529_10548305",
 		project = "TAMASA",
 		data_type = "crop-cuts",
 		design = NA,
@@ -264,6 +266,9 @@ notes <- "
 		variable = c("soil_P", "soil_K", "soil_Ca", "soil_Mg", "soil_Na", "soil_S", "soil_Al", "soil_B", "soil_Fe", "soil_Mn", "soil_Zn"),
 		method = "Mehlich-3"
 	)
+
+	# the same fields are in 10548305, with rounded coordinates
+	d$duplicate_in <- "hdl_11529_10548305"
 
 	carobiner::write_files(path, meta, d, long=dlong, var_meta=soilmeta, issues=issues, notes=notes)
 }

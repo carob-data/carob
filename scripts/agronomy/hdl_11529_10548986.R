@@ -28,7 +28,8 @@ notes <- "
 	Local/commercial fertilizer product names not in terminag are mapped to NPK/NP/unknown based on their reported N-P-K content while retaining exact elemental N/P/K amounts.
 	Missing coordinates are filled from municipality means of other source plots or Wikipedia municipality centroids (geo_from_source = FALSE).
 	NOT PROCESSED: file 3 (labor/tillage/harvest operations), file 4 sheets 'Organic Fertilization' and 'Products applied to the seed' and non-fertilizer/liquid applications, file 5 (irrigation details), file 6 (costs and revenues), file 7 (glossary), and additional plot/socioeconomic columns in files 1 and 2.
-	"
+	duplicate_in: 5095 records of rainfed maize in Chiapas (2012 to 2018) were used for hdl:11529/10548624, that has 4585 of them.
+"
 
 	uri <- "hdl:11529/10548986"
 	group <- "agronomy"
@@ -37,6 +38,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=6, minor=0,
 		data_organization = "CIMMYT",
 		publication = NA,
+		related_to = "overlaps:hdl_11529_10548624",
 		project = NA,
 		carob_effort = NA,
 		carob_date = "2025-06-27",
@@ -365,6 +367,11 @@ notes <- "
 
 	d$geo_from_source[miss] <- FALSE
 	d <- unique(d)
+
+	# the rainfed maize in Chiapas, except records with very high yields, that are not in 10548624
+	chiapas <- (d$adm1 %in% "Chiapas") & (d$crop %in% "maize") & (!d$irrigated) & (d$yield <= 9800) &
+		(substr(d$planting_date, 1, 4) %in% 2012:2018)
+	d$duplicate_in <- ifelse(chiapas, "hdl_11529_10548624", NA)
 
 	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

@@ -15,6 +15,7 @@ notes <- "
 	IS_KEN148 had two NA-yield bean rows (Beans and Climbing beans) in e_changes_production_use_2.csv; deduplicated after mapping both to common bean.
 	Missing: planting_date, harvest_date, and yield_moisture are not reported in the dataset.
 	Not processed: c_land_holding_management_2.csv (field-level table with column-shifted entries), e_changes_legume_haulm_process.csv, and household nutrition/input tables.
+	duplicate_in: 1324 records from Kenya are also in doi:10.7910/DVN/OTFXKE, a compilation that took 1262 records from this dataset.
 "
 
   uri <- "doi:10.25502/s0ra-cz37"
@@ -24,6 +25,7 @@ notes <- "
   meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
     publication= NA, 
     data_organization = "IITA;ICRAF;WUR",
+    related_to = "overlaps:doi_10.7910_DVN_OTFXKE",
     carob_contributor="Cedric Ngakou",
     carob_effort = NA,
     carob_date="2023-08-20",
@@ -226,6 +228,9 @@ notes <- "
 
   # IS_KEN148 has both "Beans" and "Climbing beans" with NA yield in r12
   d <- unique(d)
+
+  # the records from Kenya are also in the compilation OTFXKE, that was partly made from Carob
+  d$duplicate_in <- ifelse(d$country %in% "Kenya", "doi_10.7910_DVN_OTFXKE", NA)
 
   carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }

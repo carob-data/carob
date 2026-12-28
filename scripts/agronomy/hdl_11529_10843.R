@@ -24,6 +24,7 @@ notes <- "
 	Henderson Research Station coordinates assigned from gazetteer (geo_from_source = FALSE); blanket fertilizer (150 kg/ha Compound D + 30 kg N/ha AN top-dressing) and glyphosate from publication.
 	MISSING: yield_moisture.
 	NOT PROCESSED: Henderson-2005.2016.xlsx (identical duplicate copy of Henderson 2005.2016.xlsx).
+	duplicate_of: the 285 records of continuous maize are also in hdl:11529/10548832, that has more sites.
 "
 
 	uri <- "hdl:11529/10843"
@@ -31,6 +32,7 @@ notes <- "
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=2, minor=2,
+		related_to = "overlaps:hdl_11529_10548832",
 		project = NA,
 		publication = "doi:10.2135/cropsci2014.11.0796",
 		data_organization = "CIMMYT",
@@ -188,6 +190,9 @@ notes <- "
 	d$code <- NULL
 
 	d$yield_isfresh <- NA
+
+	# the continuous maize; found by year, treatment, replicate and yield
+	d$duplicate_of <- ifelse((d$crop %in% "maize") & (d$crop_rotation %in% "maize"), "hdl_11529_10548832", NA)
 
 	carobiner::write_files(path, meta, d, issues = issues, notes = notes)
 }

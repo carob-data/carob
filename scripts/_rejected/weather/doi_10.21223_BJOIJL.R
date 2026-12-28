@@ -1,21 +1,21 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## REJECTED
+# Duplicate of doi:10.21223/1RALF3, which is kept because it has all stations. All 57,773 hourly records of La Victoria are there, with the same values for all variables.
+
 ## NOTES
 # Hourly Vantage Pro Plus records. Temperature, humidity, dew point, wind speed, rain, solar radiation, and evapotranspiration are the station columns.
 # Wind direction is a 16-point compass label. It is stored as wdir at the center of that wedge (N = 0, NE = 45, E = 90). The text NULL is missing.
-# Solar energy is labeled Wh/m2 in the dictionary, but Solar Energy / Solar Rad = 0.0430 (30-min) and 0.0860 (60-min), which is Langleys (1 ly = 41.84 kJ/m2). Multiplied by 41.84 to kJ/m2.
+# Solar energy is labeled Wh/m2 in the dictionary, but Solar Energy / Solar Rad = 0.0143 (10-min) and 0.0860 (60-min), which is Langleys (1 ly = 41.84 kJ/m2). Multiplied by 41.84 to kJ/m2.
 # ET is the mm recorded for that hour, stored as ETo. Barometric pressure is hPa.
 # Coordinates, admin names, and elevation are columns in the workbook.
 # The description lists vapor pressure deficit. This workbook has dew point, not vapor-pressure deficit.
 
 ## ISSUES
 # Comfort indices, UV, indoor temperature, rain rate, and wind run are not mapped.
-# Two hourly wind-speed readings of 70.2 m/s (sensor spikes) are set to NA.
-# 3,544 hourly leaf_wetness readings > 15 (158-188, outside the 0-15 Davis sensor scale) are set to NA.
-# 3,690 hourly Soil Temp 2 readings < -50 C (-67.8 C = -90 F Davis sensor disconnect flag) are set to NA.
-# Soil Temp 1, 2, 3 are a 3-depth profile (undocumented depths); averaged to soil_temp after filtering sensor disconnects.
-# Soil 1 Moist. is labeled % in the dictionary, but values range 0-200 (Davis Watermark 200SS soil water tension in centibars/kPa, 0 = wet, 200 = dry); stored as soil_water_tension.
+# Soil Temp 1, 2, 3 are a 3-depth profile (undocumented depths); averaged to soil_temp.
+# Soil 1 Moist. is labeled % in the dictionary, but values range 2-200 (Davis Watermark 200SS soil water tension in centibars/kPa, 0 = wet, 200 = dry); stored as soil_water_tension.
 
 ## NOT PROCESSED
 # PAR: column is completely empty (all NULL).
@@ -25,12 +25,12 @@
 carob_script <- function(path) {
 
 "
-Dataset for: Meteorological data at La Molina CIP experimental station from 2004 to 2012
+Dataset for: Meteorological data at La Victoria CIP experimental station from 2004 to 2012
 
-In the present dataset, hourly meteorological data at La Molina CIP Experimental Station from July 2004 to December 2012 is available. The meteorological variables are the following variables: Air temperature (°C), relative humidity (%), vapor pressure deficit (kPa), wind speed (m s^-1), wind direction (cardinals direction of compass rose), solar radiation (W m^-2), atmospheric pressure (hPa), rain (mm) and potential evapotranspiration (mm). Data from an automatic weather station Vantage Pro Plus.
+In the present dataset, hourly meteorological data at La Victoria CIP Experimental Station from July 2004 to May 2012 is available. The meteorological variables are the following variables: Air temperature (°C), relative humidity (%), vapor pressure deficit (kPa), wind speed (m s^-1), wind direction (cardinals direction of compass rose), solar radiation (W m^-2), atmospheric pressure (hPa), rain (mm) and potential evapotranspiration (mm). Data from an automatic weather station Vantage Pro Plus.
 "
 
-	uri <- "doi:10.21223/0X6T54"
+	uri <- "doi:10.21223/BJOIJL"
 	group <- "weather"
 	ff <- carobiner::get_data(uri, path, group)
 
@@ -48,7 +48,7 @@ In the present dataset, hourly meteorological data at La Molina CIP Experimental
 		carob_effort = 1/12
 	)
 
-	f <- ff[basename(ff) == "01_LaMolina_Lima.xlsx"]
+	f <- ff[basename(ff) == "01_LaVictoria_Junin.xlsx"]
 	r <- carobiner::read.excel(f, na=c("NULL", "null", ""))
 
 	num <- function(x) {
@@ -93,15 +93,7 @@ In the present dataset, hourly meteorological data at La Molina CIP Experimental
 	if (inherits(r$Date, "POSIXt") || inherits(r$Date, "Date")) {
 		date <- as.character(as.Date(r$Date))
 	}
-	wspd <- num(r[["Wind Speed"]])
-	wspd[!is.na(wspd) & wspd > 25] <- NA_real_
-	wspdmx <- num(r[["Hi Speed"]])
-	wspdmx[!is.na(wspdmx) & wspdmx > 50] <- NA_real_
-	lw <- num(r[["Leaf Wet 1"]])
-	lw[!is.na(lw) & lw > 15] <- NA_real_
-	st2 <- num(r[["Soil  Temp 2"]])
-	st2[!is.na(st2) & st2 < -50] <- NA_real_
-	soil_temp <- rowMeans(cbind(num(r[["Soil  Temp 1"]]), st2, num(r[["Soil  Temp 3"]])), na.rm=TRUE)
+	soil_temp <- rowMeans(cbind(num(r[["Soil  Temp 1"]]), num(r[["Soil  Temp 2"]]), num(r[["Soil  Temp 3"]])), na.rm=TRUE)
 	soil_temp[is.nan(soil_temp)] <- NA_real_
 
 	wth <- data.frame(
@@ -113,9 +105,9 @@ In the present dataset, hourly meteorological data at La Molina CIP Experimental
 		tmin = num(r[["Low Temp"]]),
 		rhum = num(r[["Out Hum"]]),
 		dewp = num(r[["Dew Pt."]]),
-		wspd = wspd,
+		wspd = num(r[["Wind Speed"]]),
 		wdir = compass_deg(r[["Wind Dir"]]),
-		wspdmx = wspdmx,
+		wspdmx = num(r[["Hi Speed"]]),
 		wind_dir_max = compass_deg(r[["Hi Dir"]]),
 		prec = num(r$Rain),
 		irad = num(r[["Solar Rad."]]),
@@ -124,7 +116,7 @@ In the present dataset, hourly meteorological data at La Molina CIP Experimental
 		pressure = num(r$Bar),
 		soil_water_tension = num(r[["Soil 1 Moist."]]),
 		soil_temp = soil_temp,
-		leaf_wetness = lw
+		leaf_wetness = num(r[["Leaf Wet 1"]])
 	)
 	wth <- wth[!is.na(wth$date) & nzchar(wth$date), ]
 	agg_hourly <- carobiner::get_function("aggregate_hourly", path, group)

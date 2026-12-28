@@ -13,6 +13,10 @@ carob_script <- function(path) {
 Clonal Evaluation of Genomic Selection cycle 1 at Ikenne in 2014/2015 Breeding Season from ungenotyped CE.C1.IB
 "
 
+issues <- "
+	The yields are 6.4 times those of the same plots in doi:10.25502/05kq-3f79. One of the two has a wrong unit or plot size.
+"
+
 	uri <- "doi:10.25502/4ste-yg51"
 	group <- "varieties_cassava"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -34,6 +38,6 @@ Clonal Evaluation of Genomic Selection cycle 1 at Ikenne in 2014/2015 Breeding S
 
 	process_cassava <- carobiner::get_function("process_cassava", path, group)
 	d <- process_cassava(ff)
-	carobiner::write_files(path, meta, d$records, d$timerecs)
+	carobiner::write_files(path, meta, d$records, d$timerecs, issues=issues)
 }
 

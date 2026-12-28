@@ -5,9 +5,14 @@ carob_script <- function(path) {
 
 "Developing efficient and affordable fertilizer products for increased and sustained yields in the maize belt of Nigeria. Maize belt of Nigeria that covers 8 states: Bauchi, Kaduna, Kano, Katsina, Nasarawa, Niger, Plateau and Taraba"
 
+issues <- "
+	Here yield is the variable tyld in doi:10.25502/pakr-y904/d. The yield (ayld) that is used there is about twice as high.
+"
+
 notes <- "
 	Removed non-standard season = '2017' (year is already recorded in planting_date and harvest_date).
 	Yield moisture and yield_isfresh are not reported in the dataset.
+	duplicate_in: all 1000 records are also in doi:10.25502/pakr-y904/d, that has the coordinates of the fields.
 "
 
   uri <- "doi:10.25502/RGB5-GA15/D"
@@ -17,6 +22,7 @@ notes <- "
   meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
     publication=NA,
     data_organization = "IITA",
+    related_to = "overlaps:doi_10.25502_pakr-y904_d",
     carob_contributor="Cedric Ngakou",
     carob_effort = NA,
     carob_date="2023-02-27",
@@ -112,7 +118,10 @@ notes <- "
 #data type
   d$yield <- as.numeric(d$yield)
 
-	carobiner::write_files(meta, d, path=path, notes=notes)
+	# the same fields; found by team, treatment and yield
+	d$duplicate_in <- "doi_10.25502_pakr-y904_d"
+
+	carobiner::write_files(meta, d, path=path, notes=notes, issues=issues)
  
 }
 

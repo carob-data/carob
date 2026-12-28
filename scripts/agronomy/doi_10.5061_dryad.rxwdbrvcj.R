@@ -13,6 +13,7 @@ notes <- "
 	Fixed grain_N and residue_N concentration formula (kg N/ha / (Mg/ha) = g/kg = mg/g; removed erroneous *10 factor).
 	Standardized adm1/adm2 to Siaya/Gem, Tanzania season to long rains, and soil sampling depth to depth_top = 0, depth_bottom = 15.
 	Missing: K_fertilizer, yield_moisture (not reported).
+	duplicate_in: 72 records from Kenya are also in doi:10.7910/DVN/OTFXKE, a compilation that took 72 records from this dataset.
 "
 
 	uri <- "doi:10.5061/dryad.rxwdbrvcj"
@@ -21,6 +22,7 @@ notes <- "
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=6, minor=NA,
+		related_to = "overlaps:doi_10.7910_DVN_OTFXKE",
 		project="Millennium Villages Project",
 		publication= "doi:10.1029/2022JG007128",
 		data_organization = "UMD;GISS;PSU;WHRC;TARI;ILO;IITA;UFL",
@@ -168,6 +170,9 @@ notes <- "
 	
 	
 	d$yield_isfresh <- NA
+
+	# the records from Kenya are also in the compilation OTFXKE, that was partly made from Carob
+	d$duplicate_in <- ifelse(d$country %in% "Kenya", "doi_10.7910_DVN_OTFXKE", NA)
 
 	carobiner::write_files(meta, d, path=path, wth = wth, issues=issues, notes=notes)
 }

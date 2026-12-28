@@ -1,5 +1,9 @@
 # R script for "carob"
 
+## REJECTED
+# All 54 records are also in doi:10.21223/EUXW6Y, doi:10.21223/QVAASL and doi:10.21223/XPF4C8 (18 in each), which are kept.
+# These have all varieties of the same trials; this dataset has only CIP396026.101 and the checks Canchan and Unica.
+
 
 carob_script <- function(path) {
   

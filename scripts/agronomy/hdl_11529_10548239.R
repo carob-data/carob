@@ -8,6 +8,7 @@ carob_script <- function(path) {
 issues <- "
 	Bulbula site has one farm at latitude 7.01568 (all other Bulbula farms are 7.715-7.722); kept as reported.
 	Variables sheet mentions Bray method for soil P, while the raw data header explicitly states Meh.P.ppm (mapped as Mehlich).
+	Dates, yield moisture and soil values differ from those of the same plots in hdl:11529/11015.
 "
 
 notes <- "
@@ -16,6 +17,7 @@ notes <- "
 	Grain yield is adjusted to 12.5% moisture (Variables sheet); set yield_moisture = 12.5 and yield_isfresh = FALSE.
 	Planting dates missing exact day/month (all 2015 and most 2016 rows) are filled with experiment year.
 	MISSING: irrigated is not reported.
+	duplicate_in: 402 records with variety BH661 are also in hdl:11529/11015, with the same yields.
 "
 
 	uri <- "hdl:11529/10548239"
@@ -26,6 +28,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
 		data_organization = "CIMMYT",
 		publication = NA,
+		related_to = "overlaps:hdl_11529_11015",
 		project = "TAMASA",
 		data_type = "on-farm experiment",
 		response_vars = "yield",
@@ -157,6 +160,10 @@ notes <- "
 	d$is_survey <- FALSE
 
 	soilmeta <- data.frame(variable = "soil_P", method = "Mehlich")
+
+	# the plots with variety BH661 in 2015, and in four districts in 2016; found by yield, location and year
+	bh661 <- (d$variety %in% "BH661") & (grepl("2015", d$planting_date) | (d$adm3 %in% c("Kersa", "Omo Nada", "Sekoru", "Tiro Afeta")))
+	d$duplicate_in <- ifelse(bh661, "hdl_11529_11015", NA)
 
 	carobiner::write_files(path, meta, d, var_meta=soilmeta, issues=issues, notes=notes)
 }

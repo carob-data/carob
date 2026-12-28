@@ -20,6 +20,8 @@ notes <- "
 	Deduplicated repeated control rows after wide-to-long reshape using unique().
 	Derived fertilizer_used from N/P/K/Zn/Fe application rates rather than hardcoding TRUE; set on_farm = TRUE for Surveys.
 	Missing: harvest_date, yield_moisture, and coordinates for unlocated studies (not reported in compilation).
+	duplicate_in: 1655 records of 105 papers are also in doi:10.7910/DVN/SOAWL6, an older compilation.
+	duplicate_in: 86 records of Abunyewa et al. and Lisuma et al. are in doi:10.7910/DVN/8AJQJJ, that has 28 records of these papers.
 "
 
 	uri <- "doi:10.25502/w6w2-6p25/d"
@@ -29,6 +31,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
 		data_organization = "IITA; CIAT; IRRI; AfricaRice; ICARDA",
 		publication = "doi:10.1007/s12571-024-01478-5",
+		related_to = "overlaps:doi_10.7910_DVN_SOAWL6;overlaps:doi_10.7910_DVN_8AJQJJ",
 		project = NA,
 		carob_effort = NA,
 		carob_date = "2025-10-01",
@@ -269,6 +272,24 @@ notes <- "
 	dlong_zn <- dlong_zn[!is.na(dlong_zn$soil_Zn), ]
 	dlong <- carobiner::bindr(dlong_p, dlong_zn)
 	d$soil_P <- d$p_method <- d$soil_Zn <- d$zn_method <- NULL
+
+	# the other papers are also in the older compilation SOAWL6; found by paper and yield
+	not_in_SOAWL6 <- c(
+		"Gashu et al. 2021", "Kumssa et al. 2022", "Watts et al. 2019", "Joy et al. 2015", "Udo et al. 2023", "Prasanna et al. 2011",
+		"Chakraborti et al. 2012", "Prasanna et al. 2008", "Chander et al. 2008", "Mladenovic-Drinic et al. 2013", "Djalovic et al. 2024", "Guleria et al. 2013",
+		"Martinez-Martinez et al. 2019", "Chinipardaz et al. 2022", "Wortman et al. (2019)", "Agrawal et al. 2012", "Lim & Yi . 2019", "Langyan et al. 2022",
+		"Rodehutscord et al. 2016", "Kravic et al. 2014", "Joshi et al. 2020", "Wierzbowska et al. 2021", "Ahmadi et al. 1993", "Queiroz et al. 2011",
+		"Khan et al. 2023", "Katsenios et al. 2021", "Menkir 2008", "Omran et al, 2018", "Mut et al. 2022", "Gogoi et al. 2023",
+		"Sharma et al., 2021", "Goredema-Matongera et al. 2023", "Anadi et al. 2020", "Augustine & Kalyanasundaram, 2021", "Banziger & Long. 2000", "Tewolde et al. 2019",
+		"Feil et al. 2005", "Zhang et al. 2017", "Mishra  et al. 2022", "Libron et al. 2021", "Adarsha et al., 2018", "Ullah et al. 2010",
+		"Guo et al. 2019", "Kumar et al. 2024", "Das et al., 2022", "Puga et al., 2013", "Mallikarjuna et al. 2014", "Gandomkar & Rahmani, 2016",
+		"Singh et al. 2024", "Javeed et al. 2019", "Grujcic et al. 2018", "Liu et al., 2020", "Xue et al., 2019", "Zhang et al., 2017",
+		"Losak et al. 2011", "Rastija et al. 2012", "Zhang et al., 2020", "Bevis & Hestrin. 2021"
+	)
+	d$duplicate_in <- ifelse(d$reference %in% not_in_SOAWL6, NA, "doi_10.7910_DVN_SOAWL6")
+	# two papers that are also in 8AJQJJ
+	i <- d$reference %in% c("Abunyewa et al., 2004", "Lisuma et al. 2006")
+	d$duplicate_in[i] <- paste0(d$duplicate_in[i], ";doi_10.7910_DVN_8AJQJJ")
 
 	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 

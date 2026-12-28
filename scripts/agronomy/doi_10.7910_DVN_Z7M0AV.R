@@ -16,9 +16,15 @@ T8:Direct seeding maize (Maize-cowpea rotation) (DS-CM), residue retention on th
 T9:Direct seeding soya (Soybean-maize rotation) (DS-MS), residue retention on the surface
 T10: Direct seeding maize (Maize-soybean rotation) (DS-SM), residue retention on the surface"
 
+issues <- "
+	The legume yields of 2013, and four cowpea yields of 2015, differ from those in hdl:11529/10844.
+"
+
 notes <- "
 	Separated land_prep_method (ploughing, ridge tillage, basins, none) from planting_method (manual, dibbling, direct seeding) and extracted intercrops and crop_rotation from treatment descriptions.
 	Irrigation status, yield moisture, and yield_isfresh are not reported in the dataset.
+	duplicate_of: 192 records of 2012 to 2016 are also in hdl:11529/10844.
+	duplicate_of: the 160 records of maize of 2012 to 2016 are also in hdl:11529/10548832.
 "
   
   uri <- "doi:10.7910/DVN/Z7M0AV"
@@ -26,6 +32,7 @@ notes <- "
   ff <- carobiner::get_data(uri, path, group)
  
   meta <- carobiner::get_metadata(uri, path, group, major=1, minor=2,
+    related_to = "overlaps:hdl_11529_10844;overlaps:hdl_11529_10548832",
     project=NA,
     publication= NA,
     data_organization = "CIMMYT;ZARI",
@@ -91,7 +98,14 @@ notes <- "
 	d$geo_from_source <- FALSE
 	d$trial_id <- d$planting_date
 
-	carobiner::write_files(meta, d, path=path, notes=notes)
+	# the seasons 2012 to 2016 are also in 10844; found by season, treatment, replicate and yield
+	same <- (d$trial_id %in% 2012:2016) & ((d$crop %in% "maize") | ((d$crop %in% "cowpea") & (d$trial_id %in% c(2012, 2015, 2016))) |
+		((d$crop %in% "soybean") & (d$trial_id %in% 2015:2016)))
+	d$duplicate_of <- ifelse(same, "hdl_11529_10844", NA)
+	# the maize is also in 10548832
+	d$duplicate_of[same & (d$crop %in% "maize")] <- "hdl_11529_10844;hdl_11529_10548832"
+
+	carobiner::write_files(meta, d, path=path, notes=notes, issues=issues)
 }
 
 

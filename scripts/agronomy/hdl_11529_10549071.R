@@ -4,6 +4,14 @@ carob_script <- function(path) {
 
 "We investigated the effect of conservation agriculture based cropping systems in the yield and profitability of maize in a semiarid region of central Mexico, under rainfed conditions. The database contains yield data, production cost and profitability for maize (Zea mays L.), bean (Phaseolus vulgaris L.), triticale (× Triticosecale Wittmack) and oats (Avena sativa) in two field experiments and 17 farmer's fields."
 
+issues <- "
+	One yield (San Juan del Río, 2014, replicate 1) is that of the narrow beds in hdl:11529/10548609.
+"
+
+notes <- "
+	duplicate_of: 18 records of treatment 2 are also in hdl:11529/10548609.
+"
+
 	uri <- "hdl:11529/10549071"
 	group <- "agronomy"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -11,6 +19,7 @@ carob_script <- function(path) {
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
 		data_organization = "CIMMYT",
 		publication = NA,
+		related_to = "overlaps:hdl_11529_10548609",
 		project = NA,
 		data_type = "experiment",
 		treatment_vars = "land_prep_method;crop_rotation",
@@ -81,6 +90,9 @@ carob_script <- function(path) {
 	
 	d$yield_isfresh <- NA
 
-	carobiner::write_files(path, meta, d)
+	# treatment 2 in the experiment stations; found by location, year, replicate and yield
+	d$duplicate_of <- ifelse((d$treatment %in% "2") & !d$on_farm, "hdl_11529_10548609", NA)
+
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 

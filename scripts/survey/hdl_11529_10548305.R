@@ -14,10 +14,6 @@
 # season: meher, belg (main and short rainy season in Ethiopia)
 # crop: anchote (Coccinia abyssinica)
 
-## DUPLICATE
-# The three files with crop cuts of 2015 are not used here because they are in other datasets that have the exact coordinates:
-#   Bako: hdl:11529/10548214, CSA: hdl:11529/10548216, EIAR: hdl:11529/10548215
-
 carob_script <- function(path) {
 
 "
@@ -36,8 +32,10 @@ issues <- "
 "
 
 notes <- "
-	Only the 2016 data are used: all fields of 336 households in the Meher and Belg seasons, and details for the maize field
-	(plot 1) that was selected in each household. See DUPLICATE for the 2015 data that were in this script before.
+	The 2016 data have all fields of 336 households in the Meher and Belg seasons, and details for the maize field
+	(plot 1) that was selected in each household.
+	duplicate_of: the 712 crop cuts of 2015 are also in hdl:11529/10548214 (Bako, 100), hdl:11529/10548216 (CSA, 382) and
+	hdl:11529/10548215 (EIAR, 230). These datasets have the exact coordinates and more variables. Only the main variables are used here.
 	One record per field and crop. The household is hhid and trial_id.
 	Yield is the dry harvest (kg) divided by the area of the field and the fraction of the crop. For intercrops it is per ha of the crop.
 	If the crop was not harvested yet at the time of the survey (November - December 2016) the amount is an estimate by the farmer.
@@ -64,6 +62,7 @@ notes <- "
 		data_organization = "CIMMYT",
 		publication = NA,
 		project = "TAMASA",
+		related_to = "overlaps:hdl_11529_10548214;overlaps:hdl_11529_10548215;overlaps:hdl_11529_10548216",
 		carob_date = "2025-08-05",
 		carob_effort = NA,
 		carob_LLM = "Claude Opus 5.6",
@@ -378,6 +377,71 @@ notes <- "
 		potato="tubers", sweetpotato="roots", taro="roots", anchote="roots", onion="bulbs", garlic="bulbs", cabbage="leaves", kale="leaves",
 		khat="leaves", gesho="leaves", sugarcane="stems", enset="stems")
 	d$yield_part <- part[d$crop]
+
+	# crop cuts of 2015; these fields are also in three other datasets
+	f4 <- ff[basename(ff) == "ET_BAko agronomy data_2015_02Jun17 (Blurred).xlsx"]
+	f5 <- ff[basename(ff) == "ET_Baseline_CSA_2015_02Jun17 (Blurred).xlsx"]
+	f6 <- ff[basename(ff) == "ET_Baseline_EIAR_2015 (Blurred).xlsx"]
+	r4 <- carobiner::read.excel(f4, sheet="Raw_Data", na=c("", "n/a", "."))
+	r5 <- carobiner::read.excel(f5, sheet="Revised_data", na=c("", "."))
+	r6 <- carobiner::read.excel(f6, sheet="Revised_data", na=c("", "n/a", "."))
+	names(r6) <- trimws(names(r6))
+	r4 <- r4[!is.na(r4$`plot ID`), ]
+	r5$id <- 1:nrow(r5)
+	r6$id <- 1:nrow(r6)
+	r6 <- r6[r6$`Name of variety` != "No maize in the radius", ]
+
+	cuts <- rbind(
+		data.frame(
+			hhid = paste0("Bako_", r4$`plot ID`),
+			latitude = r4$Latitude,
+			longitude = r4$Longitude,
+			variety = r4$`Type of Variety`,
+			field_size = r4$`Farm size (ha)`,
+			plant_density = r4$`Average Number of crop stand /16m2` * 625,
+			yield = r4$`Average yield kg/ha or (Q1+Q2)/2`,
+			duplicate_of = "hdl_11529_10548214"
+		),
+		data.frame(
+			hhid = paste0("CSA_", r5$id),
+			latitude = r5$latitude,
+			longitude = r5$longitude,
+			variety = r5$`Name of variety`,
+			field_size = r5$`Field area (ha)`,
+			plant_density = r5$`Number of crop stands /16m2` * 625,
+			# from cob to grain weight, as in 10548216
+			yield = r5$`Moisture adjusted grain  yield (kg /ha)` * 0.81,
+			duplicate_of = "hdl_11529_10548216"
+		),
+		data.frame(
+			hhid = paste0("EIAR_", r6$id),
+			latitude = r6$Latitude,
+			longitude = r6$Longitude,
+			variety = r6$`Name of variety`,
+			field_size = r6$`Field_area (ha)`,
+			plant_density = rowMeans(sapply(r6[c("Quadrats[1]-Crop stand count", "Quadrats[2]-crop stand count", "Quadrats[3]/num_stands")], as.numeric), na.rm=TRUE) * 625,
+			yield = rowMeans(sapply(r6[c("Quadrant(1)-Grain yield kg/ha", "Quadrant(2)-Grain yield kg/ha", "Quadrant(3)-Grain yield kg/ha")], as.numeric), na.rm=TRUE),
+			duplicate_of = "hdl_11529_10548215"
+		)
+	)
+	cuts$yield[is.nan(cuts$yield)] <- NA
+	# errors in the sample weights that are corrected in 10548215
+	cuts$yield[cuts$hhid %in% c("EIAR_106", "EIAR_178", "EIAR_184")] <- NA
+	cuts$field_size[cuts$field_size == 0] <- NA
+	cuts$variety <- trimws(cuts$variety)
+	cuts$trial_id <- cuts$hhid
+	cuts$country <- "Ethiopia"
+	cuts$crop <- "maize"
+	cuts$yield_part <- "grain"
+	cuts$yield_isfresh <- TRUE
+	cuts$crop_cut <- TRUE
+	cuts$plot_area <- 16
+	cuts$on_farm <- TRUE
+	cuts$is_survey <- TRUE
+	cuts$harvest_date <- "2015"
+	cuts$geo_from_source <- TRUE
+	cuts$geo_uncertainty <- ifelse(grepl("Bako", cuts$hhid), 78000, 7800) # rounded to 1 or 0.1 degrees
+	d <- carobiner::bindr(d, cuts)
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

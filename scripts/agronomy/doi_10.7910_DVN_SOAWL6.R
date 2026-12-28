@@ -8,12 +8,15 @@ carob_script <- function(path) {
 issues <- "
 	Proteins_Trt values < 2% in Puga et al. (2013; 0.77-0.87) and Galani et al. (2021; 0.10-0.60) are implausible for maize grain protein and set to NA.
 	One Hossain et al. (2008) grain_P row (0.003 vs 0.26-0.29% in other rows) is set to NA.
+	Some papers have repeated records here (Gharibi, Manzeke, Paramasivan) that are not in doi:10.25502/w6w2-6p25/d.
 "
 
 notes <- "
 	Soil_K values < 2 (0.11-1.53 cmol(+)/kg in Wortman et al., Mari et al., Rahman et al., Hirzel & Walter) moved from soil_K (mg/kg) to soil_K_exch (cmol(+)/kg).
 	InorgP values < 1 (21 of 22 studies reported in %, 0.19-0.51%) converted to mg/g (* 10) for grain_P; Verma et al. (2021, 3.92 mg/g) kept as mg/g.
 	harvest_date and yield_moisture are not reported in the dataset.
+	duplicate_of: all 1640 records are also in doi:10.25502/w6w2-6p25/d, a newer compilation with 59 papers more. Yields are rounded there.
+	duplicate_in: 26 records from Kenya are also in doi:10.7910/DVN/OTFXKE, a compilation that took 37 records from this dataset.
 "
 
 	uri <- "doi:10.7910/DVN/SOAWL6"
@@ -22,6 +25,7 @@ notes <- "
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
+		related_to = "overlaps:doi_10.25502_w6w2-6p25_d;overlaps:doi_10.7910_DVN_OTFXKE",
 		project=NA,
 		publication= NA,
 		data_organization = "CIAT",
@@ -225,6 +229,11 @@ notes <- "
 	d$geo_source[miss]      <- geo$geo_source[i[miss]]
 	d$geo_uncertainty[miss] <- geo$geo_uncertainty[i[miss]]
 	d$geo_from_source[miss] <- FALSE
+
+	# the same treatments; found by paper and yield
+	d$duplicate_of <- "doi_10.25502_w6w2-6p25_d"
+	# the records from Kenya are also in the compilation OTFXKE, that was partly made from Carob
+	d$duplicate_in <- ifelse(d$country %in% "Kenya", "doi_10.7910_DVN_OTFXKE", NA)
 
 	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }

@@ -4,6 +4,10 @@ carob_script <- function(path) {
   
 "Sorghum productivity and water use under phosphorus fertilization in the sudan savanna of Nigeria  
 Abstract: Assess the effects of P-fertilization on sorghum growth and productivity, crop evapotranspiration (ETc), water use efficiency (WUE) and agronomic phosphorus use efficiency (APUE) and also establish relationships among crop yield, WUE and ET and determine optimum P-fertilizer rates in the Sudan savanna zone of Nigeria."
+
+notes <- "
+	duplicate_in: all 240 records are also in doi:10.21421/D2/YDFJOB, with the same yields.
+"
   
  
 	uri <- "doi:10.21421/D2/EYFR2F"
@@ -12,6 +16,7 @@ Abstract: Assess the effects of P-fertilization on sorghum growth and productivi
   
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 		publication="https://oar.icrisat.org/10842/",
+		related_to = "overlaps:doi_10.21421_D2_YDFJOB",
 		carob_contributor="Siyabusa Mkuhlani",
 		carob_effort = NA,
 		carob_date="2022-09-12",
@@ -73,7 +78,10 @@ Abstract: Assess the effects of P-fertilization on sorghum growth and productivi
 
 	d$yield_isfresh <- NA
 
-	carobiner::write_files(meta, d, path=path)
+	# the same plots; found by yield, variety and replicate
+	d$duplicate_in <- "doi_10.21421_D2_YDFJOB"
+
+	carobiner::write_files(meta, d, path=path, notes=notes)
 }
 
 

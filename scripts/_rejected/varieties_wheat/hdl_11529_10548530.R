@@ -1,6 +1,10 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## REJECTED
+# Duplicate of hdl:11529/10548525, which is kept. The archive of this dataset (14th Stem Rust Resistance Screening Nursery) has the data files of the 52nd International Bread Wheat Screening Nursery.
+# The raw data files are identical, and so are all records and long records. Reconsider if the publisher adds the right files.
+
 ## NOTES
 # International wheat nursery processed with proc_wheat (RawData, Loc_data, EnvData).
 

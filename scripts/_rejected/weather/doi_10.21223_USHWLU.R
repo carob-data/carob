@@ -1,6 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## REJECTED
+# Duplicate of doi:10.21223/1RALF3, which is kept because it has all stations. All 50,883 hourly records of San Ramon are there, with the same values for all variables.
+
 ## NOTES
 # Hourly Vantage Pro Plus records. Temperature, humidity, dew point, wind speed, rain, solar radiation, and evapotranspiration are the station columns.
 # Wind direction is a 16-point compass label. It is stored as wdir at the center of that wedge (N = 0, NE = 45, E = 90). The text NULL is missing.

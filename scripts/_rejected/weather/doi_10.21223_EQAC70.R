@@ -1,6 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## REJECTED
+# Duplicate of doi:10.21223/JTYQA6, which is kept because it has all stations. All 9,761 daily records of La Molina are there, with the same values for all variables.
+
 ## NOTES
 # Daily sheet BaseDeDatos. Dictionary: max_temp and min_temp are °C, precip is mm.
 # Daily radiation values (1.5-34, median 19.8) are clearly MJ/m2/day despite the dictionary's "W m^-2" label; stored as srad in kJ/m2 (* 1000).

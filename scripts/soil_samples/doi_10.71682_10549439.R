@@ -20,6 +20,19 @@ Georeferenced soil analysis results for farmers fields in Mexico 2016 to 2026
 The file contains the coordinates for 6338 soil samples taken from 2016 to 2026 in farmer fields in Mexico with the corresponding soil analysis data. These soil samples were analyzed at Fertilab (www.fertilab.com.mx).  Coordinates are limited to two digits behind the point. In case that full precision GPS data is needed for research please contact CIMMYT.
 "
 
+issues <- "
+	soil_CEC of the samples of Coroneo differs from the values for the same samples in hdl:11529/10548665.
+"
+
+notes <- "
+	duplicate_in: the 98 samples of Tlaquiltenango (2020) are also in hdl:11529/10548654.
+	duplicate_in: the 43 samples of Axochiapan (2020) are also in hdl:11529/10548660.
+	duplicate_in: 82 samples of Coroneo, Epitacio Huerta and Jerécuaro (2020) are also in hdl:11529/10548665.
+	duplicate_in: the 50 samples of Cadereyta de Montes (2018) are also in hdl:11529/10548745.
+	duplicate_in: the samples of Huanímaro and Abasolo (2020; 63) and Celaya (2019; 288) are also in hdl:11529/10548806.
+	duplicate_in: the 93 samples of Valle de Santiago (2022) are also in hdl:11529/10548735.
+"
+
 	uri <- "doi:10.71682/10549439"
 	group <- "soil_samples"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -27,6 +40,7 @@ The file contains the coordinates for 6338 soil samples taken from 2016 to 2026 
 	meta <- carobiner::get_metadata(uri, path, group, major=3, minor=0,
 		data_organization = "CIMMYT",
 		publication = NA,
+		related_to = "overlaps:hdl_11529_10548654;overlaps:hdl_11529_10548660;overlaps:hdl_11529_10548665;overlaps:hdl_11529_10548745;overlaps:hdl_11529_10548806;overlaps:hdl_11529_10548735",
 		project = NA,
 		design = NA,
 		data_type = "survey",
@@ -211,5 +225,21 @@ The file contains the coordinates for 6338 soil samples taken from 2016 to 2026 
 	)
 	dlong <- dlong[order(dlong$record_id, dlong$method), ]
 
-	carobiner::write_files(path, meta, d, long=dlong)
+	# samples that are also in other datasets; found by location and by the values of the soil properties
+	sample <- paste(d$adm2, substr(d$date, 1, 4))
+	other <- c(
+		"Tlaquiltenango 2020"="hdl_11529_10548654",
+		"Axochiapan 2020"="hdl_11529_10548660",
+		"Coroneo 2020"="hdl_11529_10548665",
+		"Epitacio Huerta 2020"="hdl_11529_10548665",
+		"Jerécuaro 2020"="hdl_11529_10548665",
+		"Cadereyta De Montes 2018"="hdl_11529_10548745",
+		"Huanímaro 2020"="hdl_11529_10548806",
+		"Abasolo 2020"="hdl_11529_10548806",
+		"Celaya 2019"="hdl_11529_10548806",
+		"Valle De Santiago 2022"="hdl_11529_10548735"
+	)
+	d$duplicate_in <- unname(other[sample])
+
+	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 }

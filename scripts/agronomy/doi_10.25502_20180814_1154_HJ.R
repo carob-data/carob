@@ -9,6 +9,7 @@ notes <- "
 	Mapped raw numeric Season 1 to 'first'.
 	Irrigation status, yield moisture, and yield_isfresh are not reported in the dataset.
 	Not processed: koloko_dt2009_plant.csv (plant-level measurements).
+	duplicate_in: 269 records are also in doi:10.7910/DVN/C6DIIC, a compilation of all AfSIS sites, that has 269 plots of this site.
 "
 
 	uri <- "doi:10.25502/20180814/1154/HJ"
@@ -101,6 +102,9 @@ notes <- "
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
 	d$geo_from_source <- TRUE
+
+	# the same plots are in the compilation C6DIIC; found by field, treatment and yield
+	d$duplicate_in <- "doi_10.7910_DVN_C6DIIC"
 
 	carobiner::write_files(meta, d, path=path, notes=notes)
 }

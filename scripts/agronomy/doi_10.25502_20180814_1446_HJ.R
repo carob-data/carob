@@ -9,11 +9,14 @@ issues <- "
 	All date columns in sidindi_lr2010_field.csv (PlntDa, EmDate, FNAppln, PKAppln, HarvDa) suffer from Excel auto-fill drag-down (+1 yr/row) and swapped day/year + Mac-1904 (+1 month, +4 days) corruption for days <= 12.
 	After reversing these Excel corruptions, PKAppln (2010-06-03 to 2010-06-11) is exactly 21 days after FNAppln (2010-05-13 to 2010-05-21) on all 31/31 fields; because sidindi_lr2010_field.csv has no SNAppln column and basal P/K are applied at planting in the AfSIS protocol, PKAppln is treated as the second N top-dressing date (SNAppln) and assigned only to N-fertilized plots. Verify with source authors.
 	HarvDa is missing for 11/31 fields and corrupted on several others (e.g. Sidi2010a011 repeats PKAppln 7/14/2007); harvest_date is omitted.
+	Here the yields are adjusted for the number of plants, and those in doi:10.7910/DVN/C6DIIC and doi:10.7910/DVN/OTFXKE are not.
 "
 
 notes <- "
 	PlntDa, FNAppln, and PKAppln were decoded back to Long Rains 2010 dates (planting_date 2010-04-07 to 2010-04-16, corroborated by an 11-day emergence lag in EmDate on 26/31 fields; fertilizer_date combines basal application at planting with FNAppln and decoded PKAppln for N-fertilized plots, planting_date for PK plots, and NA for Control).
 	FType1 and FType2 record the farmer's prior-5-year fertilizer history rather than the experimental trial fertilizers, so they are not mapped to fertilizer_type.
+	duplicate_in: 214 records are also in doi:10.7910/DVN/C6DIIC, a compilation of all AfSIS sites, that has 227 plots of this site.
+	duplicate_in: all 214 records are also in doi:10.7910/DVN/OTFXKE.
 "
   
 	uri <- "doi:10.25502/20180814/1446/HJ"
@@ -31,7 +34,7 @@ notes <- "
 		carob_date="2024-02-28",
 		response_vars = "yield",
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;lime;Ca_fertilizer;Zn_fertilizer;S_fertilizer;Mg_fertilizer;OM_amount",
-		related_to = "soil:doi_10.7910_DVN_C6DIIC;season:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.7910_DVN_C6DIIC"
+		related_to = "soil:doi_10.7910_DVN_C6DIIC;season:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.7910_DVN_OTFXKE"
 	)
 	
 	ffield <- ff[tolower(basename(ff)) == "sidindi_lr2010_field.csv"]
@@ -145,6 +148,9 @@ notes <- "
 	d$seed_weight[d$seed_weight > 600] <- NA
 
 	d$yield_isfresh <- NA
+
+	# the same plots are in the compilations C6DIIC and OTFXKE; found by field, treatment and yield
+	d$duplicate_in <- "doi_10.7910_DVN_C6DIIC;doi_10.7910_DVN_OTFXKE"
 
 	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }

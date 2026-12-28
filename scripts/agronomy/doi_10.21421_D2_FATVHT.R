@@ -10,12 +10,17 @@ issues <- "
 	Verify adm2 for Bayero University Kano (currently set to Gezawa).
 "
 
+notes <- "
+	duplicate_in: all 288 records are also in doi:10.21421/D2/NRCQKU, with the same yields.
+"
+
 	uri <- "doi:10.21421/D2/FATVHT"
 	group <- "agronomy"
 	ff <- carobiner::get_data(uri, path, group)
 
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 		publication="doi:10.1155/2018/7676058",
+		related_to = "overlaps:doi_10.21421_D2_NRCQKU",
 		carob_contributor="Eduardo Garcia Bendito",
 		carob_effort = NA,
 		carob_date="2021-06-29",
@@ -76,6 +81,9 @@ issues <- "
 	
 	d$yield_isfresh <- NA
 
-	carobiner::write_files(meta, d, path=path, issues=issues)
+	# the same plots; found by yield, variety and replicate
+	d$duplicate_in <- "doi_10.21421_D2_NRCQKU"
+
+	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 
 }

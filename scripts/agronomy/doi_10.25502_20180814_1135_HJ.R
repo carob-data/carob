@@ -5,6 +5,10 @@ carob_script <- function(path) {
 
 "The AFSIS project aimed to establish an Africa Soil Information system. Data was collected in sentinel sites across sub-Saharan Africa using the Land Degradation Surveillance framework and included also multi-location diagnostic trials in selected sentinel sites to determine nutrient limitations and response to improved soil management practices (soil amendments)."
 
+notes <- "
+	duplicate_in: 168 records are also in doi:10.7910/DVN/C6DIIC, a compilation of all AfSIS sites, that has 170 plots of this site.
+"
+
 	uri <- "doi:10.25502/20180814/1135/HJ"
 	group <- "agronomy"
 	ff <- carobiner::get_data(uri, path, group)
@@ -85,5 +89,8 @@ carob_script <- function(path) {
 	
 	d$yield_isfresh <- NA
 
-	carobiner::write_files(meta, d, path=path)
+	# the same plots are in the compilation C6DIIC; found by field, treatment and yield
+	d$duplicate_in <- "doi_10.7910_DVN_C6DIIC"
+
+	carobiner::write_files(meta, d, path=path, notes=notes)
 }

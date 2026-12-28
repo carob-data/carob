@@ -1,6 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## REJECTED
+# Duplicate of hdl:11529/10548390, which is kept. The same 208 plots, with the same yields and soil data (the data file is the same).
+# 10548390 has more variables. The total biomass is there as fwy_total; the dmy_total in this script is that value x 0.875.
+# The coordinates in 10548390 are rounded to 0.1 degree. The estimated coordinates of the villages in this script could be more precise.
+
 carob_script <- function(path) {
 
 "Performance trials (N=52) in two zones (West Shewa and Jimma) in Ethiopia. Trials comprise four nutrient management treatments, namely control with zero fertilizer ; and three fertilizer recommendations to achieve the same  target yield based on regional fertilizer recommendation, a Nutrient Expert (IPNI software) based recommendation and a soil-test NE based recommendation. Trials were conducted on-farm with four plots per farm. Observations  include biomass and grain yields, as well as pre-sowing pH, nitrogen and phosphorus levels. Some N & K data are missing."

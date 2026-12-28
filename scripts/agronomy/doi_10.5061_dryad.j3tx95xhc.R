@@ -9,6 +9,7 @@ issues <- "
 	Many literature compilation records lack N, P, or K fertilizer rates (405-911 NAs); kept as NA.
 	25 records have missing yield (CPY) but carry measured grain_N or residue_N; kept.
 	Some low grain_N (<3 mg/g) and residue_N (<0.5 mg/g) values fall below terminag bounds; kept as reported.
+	The yields are dry, and lower than the fresh yields in doi:10.5061/dryad.djh9w0w4m.
 "
 
 notes <- "
@@ -17,6 +18,9 @@ notes <- "
 	Corrected swapped/sign-flipped coordinates and estimated missing/erroneous coordinates for Tai, Bihar, Chowk Azam, Margues, Begusarai, Bukidnon, and Maslug (geo_from_source = FALSE).
 	MISSING: planting_date and harvest_date are not reported in the compilation.
 	NOT PROCESSED: Ypot (modelled yield potential), Replicate_n, and Number_years_data (summary metadata).
+	duplicate_of: 1076 records of Wortmann et al 2009 (Nebraska) are also in doi:10.5061/dryad.p30c6, that has the treatments.
+	duplicate_of: 1670 records of 86 papers are also in doi:10.5061/dryad.djh9w0w4m, a compilation with more crops and variables.
+	duplicate_in: 25 records from Kenya are also in doi:10.7910/DVN/OTFXKE, a compilation that took 25 records from this dataset.
 "
 
 	uri <- "doi:10.5061/dryad.j3tx95xhc"
@@ -26,6 +30,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=3, minor=NA,
 		publication = "doi:10.1016/j.fcr.2022.108578",
 		data_organization = "WUR;APNI;IFA",
+		related_to = "overlaps:doi_10.5061_dryad.p30c6;overlaps:doi_10.5061_dryad.djh9w0w4m;overlaps:doi_10.7910_DVN_OTFXKE",
 		carob_contributor = "Cedric Ngakou",
 		carob_effort = NA,
 		carob_date = "2023-03-08",
@@ -143,6 +148,16 @@ notes <- "
 	# Keep rows with at least one measured response (yield, HI, grain_N, or residue_N)
 	d <- d[!is.na(d$yield) | !is.na(d$harvest_index) | !is.na(d$grain_N) | !is.na(d$residue_N), ]
 	d <- unique(d)
+
+	# records that are also in other datasets; found by paper and yield. These papers are not in djh9w0w4m
+	not_in_djh9 <- c("Anbessa et al 2021", "Madagoudra et al 2021", "Salvagiotti et al 2017", "Simic et al 2020",
+		"Tamindic et al 2021", "Wortmann et al 2009")
+	d$duplicate_of <- ifelse(is.na(d$reference) | (d$reference %in% not_in_djh9) | grepl("^Unpublished", d$reference), NA, "doi_10.5061_dryad.djh9w0w4m")
+	# the trials in Nebraska, except in Lincoln and Pierce, are in p30c6
+	i <- (d$reference %in% "Wortmann et al 2009") & (d$adm1 %in% "Nebraska") & !(d$location %in% c("Lincoln", "Pierce"))
+	d$duplicate_of[i] <- "doi_10.5061_dryad.p30c6"
+	# the records from Kenya are also in the compilation OTFXKE, that was partly made from Carob
+	d$duplicate_in <- ifelse(d$country %in% "Kenya", "doi_10.7910_DVN_OTFXKE", NA)
 
 	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 }

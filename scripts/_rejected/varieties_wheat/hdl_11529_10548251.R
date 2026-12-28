@@ -1,5 +1,9 @@
 # R script for "carob"
 
+## REJECTED
+# Duplicate of hdl:11529/10548206, which is kept. The archive of this dataset (14th High Rainfall Wheat Screening Nursery) has the data files of the 14th High Rainfall Wheat Yield Trial.
+# The raw data files are identical, and so are all records and long records. Reconsider if the publisher adds the right files.
+
 carob_script <- function(path) {
   
 "CIMMYT annually distributes improved germplasm developed by its researchers and partners in international nurseries trials and experiments. The High Rainfall Wheat Screening Nursery (HRWSN) contains spring bread wheat (Triticum aestivum) germplasm adapted to high rainfall areas (Mega-environment 2). (2017)"

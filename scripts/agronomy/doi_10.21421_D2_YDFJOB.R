@@ -12,12 +12,17 @@ issues <- "
 	Stalk yield is stored in dmy_stems without confirming whether it is dry or fresh weight.
 "
 
+notes <- "
+	duplicate_of: all 240 records are also in doi:10.21421/D2/EYFR2F, with the same yields.
+"
+
 	uri <- "doi:10.21421/D2/YDFJOB"
 	group <- "agronomy"
 	ff	 <- carobiner::get_data(uri, path, group)
   
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 		publication=NA,#"issn-2315-5094", https://oar.icrisat.org/10842/
+		related_to = "overlaps:doi_10.21421_D2_EYFR2F",
 		carob_contributor="Siyabusa Mkuhlani",
 		carob_effort = NA,
 		carob_date="2022-09-12",
@@ -82,6 +87,9 @@ issues <- "
 	
 	e$yield_isfresh <- NA
 
-	carobiner::write_files(meta, e, path=path, issues=issues)
+	# the same plots; found by yield, variety and replicate
+	e$duplicate_of <- "doi_10.21421_D2_EYFR2F"
+
+	carobiner::write_files(meta, e, path=path, issues=issues, notes=notes)
 
 }

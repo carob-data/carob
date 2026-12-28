@@ -9,6 +9,10 @@ Fertility Maps of Tlalquiltenango, Morelos. 2020
 
 Soil sampling with 1x1 km grid in the agricultural area of the Tlalquiltenango Municipality at at 0 to 30 cm depth.
 "
+
+notes <- "
+	duplicate_of: 98 of the 100 records are also in doi:10.71682/10549439. The other two have no values.
+"
   
   uri <- "hdl:11529/10548654"
   group <- "soil_samples"
@@ -16,6 +20,7 @@ Soil sampling with 1x1 km grid in the agricultural area of the Tlalquiltenango M
   meta <- carobiner::get_metadata(uri, path, group, major=2, minor=0,
 		data_organization = "CIMMYT",
 		publication=NA,
+		related_to = "overlaps:doi_10.71682_10549439",
 		project=NA,
 		data_type= "survey",
 		response_vars = "none",
@@ -142,5 +147,9 @@ Soil sampling with 1x1 km grid in the agricultural area of the Tlalquiltenango M
   )
   dlong <- dlong[order(dlong$record_id, dlong$method), ]
 
-  carobiner::write_files(path, meta, d, long=dlong, var_meta=soilmeta)
+  # the same samples; found by location and by the values of the soil properties
+  # two records without values are not in 10549439
+  d$duplicate_of <- ifelse(!is.na(d$soil_pH), "doi_10.71682_10549439", NA)
+
+  carobiner::write_files(path, meta, d, long=dlong, var_meta=soilmeta, notes=notes)
 }

@@ -8,12 +8,14 @@ carob_script <- function(path) {
 issues <- "
 	Mixed organic+mineral rows (~398 rows) have OM_used=TRUE and OM_type set, but the source CSV only reports a single combined nutrient total so *_fertilizer on those mixed rows still includes the organic share.
 	Geographic coordinates (longitude and latitude) are missing for 198 rows because the corresponding location and ADM1 information are also missing.
+	The yields in doi:10.5061/dryad.j3tx95xhc are dry; they are the same as dmy_storage here, or about 0.85 of the yield.
 "
 
 notes <- "
 	Global compilation of ~500 published articles; clearly impossible upstream unit/decimal entry typos in specific articles are set to NA (seed_density > 5e7, soil_bd < 0.1 or > 3, 100x-1000x grain/residue nutrient typos, soil_N_total > 10000 or < 50 mg/kg, Art15/94 soil_P > 1500, Art96 soil_S > 1000, Art11 soil_Ca > 20000, Art468/53 10x yield typos, Art210 Cu/Zn, Art309 zeolite rock totals, Art185 FYM P, Art500 Zero-N control N).
 	Pure organic rows (280 rows across 30 articles) are moved from *_fertilizer into N/P/K/Ca/Fe/Mg_organic with OM_used=TRUE, OM_type, and N/P/K_fertilizer=0.
 	Remaining high rates are published trials kept as reported (e.g. Art534 potato N=1000, Art33/500 Full-N soybean 640-894, Art86 soybean P=490/K=930, Art71/173 elemental S=300-1014, Art488 liming Ca=1214, Art413 peat SOM 49-59%).
+	duplicate_in: 1702 records of maize from 85 papers are also in doi:10.5061/dryad.j3tx95xhc.
 "
 
    uri <- "doi:10.5061/dryad.djh9w0w4m"
@@ -24,6 +26,7 @@ notes <- "
    meta <- carobiner::get_metadata(uri, path, group, major=12, minor=NA, 
       data_organization = "WUR;APNI;IFA",
       publication="doi:10.1007/s10705-024-10381-6", 
+      related_to = "overlaps:doi_10.5061_dryad.j3tx95xhc",
       project=NA, 
       data_type= "compilation", 
       response_vars= "yield", 
@@ -619,6 +622,14 @@ notes <- "
 	)
 	dlong <- dlong[!is.na(dlong$soil_P), ]
 	d$soil_P <- d$p_method <- NULL
+
+	# maize of 85 papers that are also in j3tx95xhc; found by paper and yield. The paper is the first part of trial_id
+	paper <- c(
+		6, 8, 12, 13, 16, 22, 26, 28, 29, 31, 32, 34, 41, 44, 48, 49, 60, 62, 63, 69, 70, 79, 80, 83, 84, 89, 90, 94, 95, 97,
+		98, 99, 103, 104, 105, 106, 108, 109, 117, 118, 128, 132, 133, 134, 135, 137, 138, 139, 140, 142, 146, 190, 192, 197, 198, 200, 201, 204, 205, 206,
+		207, 212, 220, 228, 236, 300, 301, 324, 325, 326, 327, 328, 329, 331, 332, 333, 335, 336, 337, 338, 339, 340, 341, 342, 354
+	)
+	d$duplicate_in <- ifelse((d$crop %in% "maize") & (sub("-.*", "", d$trial_id) %in% paper), "doi_10.5061_dryad.j3tx95xhc", NA)
 
 	carobiner::write_files(path, meta, d, long=dlong, var_meta=soilmeta, issues=issues, notes=notes)
 }

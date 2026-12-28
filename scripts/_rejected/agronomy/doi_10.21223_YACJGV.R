@@ -1,6 +1,11 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## REJECTED
+# Duplicate of doi:10.21223/XMNJQL, which is kept. The same yields and treatments of the AKILIMO potato trials in Rwanda.
+# XMNJQL has 638 records, with the plots, tuber density and planting year. This script has 635, because it removed 3 records that look the same without the plot numbers.
+# The fertilizer rates differ: here they are rounded numbers from the data dictionary, and in XMNJQL they are computed from the bags applied.
+
 carob_script <- function(path) {
 	  
 "Fertilizer response trials to compare the performance of 5 'best-bet' fertilizer recommendations with the current blanket recommendation in multiple locations and farms. The best-bets differ in N:P:K ratios and rates and are designed based on assumptions on how fertilizer responses may vary across locations and fields. The five treatments are compared in each site with only the reference treatment replicated. Tuber yield as well as secondary agronomic data were assessed. Data were collected using the ODK-based digital data collection tool 'Smart Agronomy Data Management System (SAnDMan)'."

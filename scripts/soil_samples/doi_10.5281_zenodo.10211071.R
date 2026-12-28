@@ -5,6 +5,10 @@ carob_script <- function(path) {
 
 
 "Supporting data for von Fromm et al. (2023) Controls on timescales of soil organic carbon persistence across sub-Saharan Africa"
+
+notes <- "
+	473 of the samples are also in doi:10.34725/DVN/66BFOB, that has the wet chemistry.
+"
   
 	uri <- "doi:10.5281/zenodo.10211071"
 	group <- "soil_samples"
@@ -13,6 +17,7 @@ carob_script <- function(path) {
 	meta <- carobiner::get_metadata(uri, path, group, major=6, minor=NA,
 		data_organization = "MONTSU;ETH;UCB;HARAU;UCM;ROTH;BAU;ILRI;UCD;NMBU;Yale;ISRIC",
 		publication = "doi:10.1111/gcb.17089",
+		related_to = "soil:doi_10.34725_DVN_66BFOB",
 		project = NA,
 		data_type = "survey",
 		treatment_vars = "none",
@@ -53,6 +58,6 @@ carob_script <- function(path) {
 	
 	d$geo_from_source <- TRUE
 
-	carobiner::write_files(path, meta, d)
+	carobiner::write_files(path, meta, d, notes=notes)
 }
 

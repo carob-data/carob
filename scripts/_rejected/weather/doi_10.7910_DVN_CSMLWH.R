@@ -1,17 +1,20 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## REJECTED
+# Duplicate of doi:10.7910/DVN/30A84U, which is kept. All 12,784 daily records (Niamey, 1950 to 1984) and the title are the same.
+
 # Notes, issues, and columns not processed are in africa_rice_weather() in scripts/weather/_functions.R.
 
 carob_script <- function(path) {
 
 "
-Daily weather data for Saint-Louis (Senegal) from 1950 to 1983
+Daily weather data for Niamey (Niger) from 1950 to 1984
 
-Daily weather data owned or distributed by AfricaRice and available on http://eservices.africarice.org/weatherdata/index.php
+Daily weather data owned or distributed by AfricaRice and available on http://www.mlaxmel.com/weatherdata/query.php
 "
 
-	uri <- "doi:10.7910/DVN/GWQRE3"
+	uri <- "doi:10.7910/DVN/CSMLWH"
 	group <- "weather"
 	ff <- carobiner::get_data(uri, path, group)
 

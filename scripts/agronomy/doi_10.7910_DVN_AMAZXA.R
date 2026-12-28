@@ -18,6 +18,7 @@ issues <- "
 notes <- "
 	Straw biomass (g/m2 in sheet) converted to kg/ha (* 10) for dmy_residue, matching Grain yield (g/m2 -> kg/ha).
 	harvest_date and yield_moisture are not reported in the supplementary tables.
+	duplicate_in: all 1223 records are also in the compilation doi:10.7910/DVN/O71ROU. 1200 have the same yield.
 "
 
 	uri <- "doi:10.7910/DVN/AMAZXA"
@@ -43,6 +44,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=0,
 		data_organization = "AfricaRice; JIRCAS; SCU; NARI; INERA; UPE; RRDI; IRRI",
 		publication = "doi:10.3389/fpls.2016.01435",
+		related_to = "overlaps:doi_10.7910_DVN_O71ROU",
 		project = NA,
 		carob_effort = NA,
 		carob_date = "2025-07-15",
@@ -144,6 +146,9 @@ notes <- "
 	d$irrigated <- TRUE
 	d$irrigated[d$country %in% c("Gambia", "Burkina Faso")] <- FALSE
 	d$ID <- d$design <- NULL
+
+	# the same plots; found by country and yield
+	d$duplicate_in <- "doi_10.7910_DVN_O71ROU"
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

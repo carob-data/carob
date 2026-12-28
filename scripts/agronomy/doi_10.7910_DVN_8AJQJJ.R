@@ -8,7 +8,13 @@ carob_script <- function(path) {
 "
 
 notes <- "
-	Excluded AfSIS rows (already covered by primary AfSIS datasets) and Haileselassie et al. 2011 (recording errors in source).
+	Excluded Haileselassie et al. 2011 (recording errors in source).
+	duplicate_of: the 681 AfSIS records are also in doi:10.7910/DVN/C6DIIC. Here they are the means of the replicates.
+	duplicate_of: the 84 AfSIS records of Kasungu are also in doi:10.25502/20180814/0923/HJ; some of them are not in C6DIIC.
+	duplicate_of: 134 records of five papers on wheat and barley in Ethiopia are also in doi:10.7910/DVN/RKUMXB.
+	duplicate_of: 28 records of Abunyewa and MercerQuarshie 2004 and Lisuma et al. 2006 are also in doi:10.25502/w6w2-6p25/d.
+	duplicate_in: most of the other records (not from AfSIS) are also in the compilation doi:10.7910/DVN/GXUNAZ.
+	duplicate_in: records from Kenya are also in the compilation doi:10.7910/DVN/OTFXKE.
 	For reshaped Control_Yld (macro_nutrient) rows, micronutrient/S fertilizer rates are set to 0; for Absolute_Ctrl (zero_nutrient) rows, all N/P/K and micronutrient rates are set to 0 and fertilizer_type to none. Repeated shared Control_Yld and Absolute_Ctrl records within a trial are deduplicated with unique().
 	Missing N, P, and K rates on fertilized treatments are kept as NA rather than imputed to 0, and inoculated is omitted because it is unreported across compiled studies.
 	Nesgea et al. 2012 soil_P = 650 mg/kg corrected to 65 mg/kg (missing decimal); Chilimba and Chirwa 2011 Kanyama soil_P = 242.9 mg/kg is kept as reported.
@@ -29,13 +35,11 @@ notes <- "
 		data_type="compilation",
 		response_vars = "yield",
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;S_fertilizer;Zn_fertilizer",
-		related_to = "overlaps:doi_10.7910_DVN_C6DIIC"
+		related_to = "overlaps:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.25502_20180814_0923_HJ;overlaps:doi_10.7910_DVN_RKUMXB;overlaps:doi_10.25502_w6w2-6p25_d;overlaps:doi_10.7910_DVN_GXUNAZ;overlaps:doi_10.7910_DVN_OTFXKE"
 	)
 
 	f <- ff[basename(ff) == "02. Micronutrients_SSA_Publication data.xlsx"]
 	r <- carobiner::read.excel(f)
-	# Exclude AfSIS rows already covered by primary AfSIS trial datasets (20180814_*_HJ and C6DIIC)
-	r <- r[r[["DATA SOURCE"]] != "AfSIS", ]
 	# Remove Haileselassie et al. 2011 (not properly recorded from original source doi:10.1080/00380768.2011.593482)
 	r <- r[r[["DATA SOURCE"]] != "Haileselassie et al. 2011", ]
 
@@ -48,6 +52,9 @@ notes <- "
 		idvar = "observation"
 	)
 	rr <- rr[!is.na(rr$yield), ]
+	# for AfSIS, X has the latitude, and column "Error" has the field id
+	afsis <- rr$`DATA SOURCE` == "AfSIS"
+	rr[afsis, c("X", "Y")] <- rr[afsis, c("Y", "X")]
 
 	is_macro <- rr$treatment_type == "macro_nutrient"
 	is_zero <- rr$treatment_type == "zero_nutrient"
@@ -55,11 +62,11 @@ notes <- "
 	mn_col <- trimws(as.character(rr$Micronutrient))
 
 	d <- data.frame(
-		trial_id = as.character(as.integer(as.factor(paste(rr$`DATA SOURCE`, rr$SITE, rr$YEAR)))),
+		trial_id = NA,
 		irrigated = rr$`Watering Regime` == "Irrigated",
 		is_survey = FALSE,
 		country = ifelse(rr$COUNTRY %in% c("Cote dIvoire", "Cote d'Ivoire"), "Côte d'Ivoire", rr$COUNTRY),
-		location = as.character(rr$SITE),
+		location = trimws(as.character(rr$SITE)),
 		longitude = as.numeric(ifelse(rr$X == "NA", NA, rr$X)),
 		latitude = as.numeric(ifelse(rr$Y == "NA" | grepl(" and ", rr$Y), NA, rr$Y)),
 		crop = tolower(rr$CROPTYPE),
@@ -97,6 +104,9 @@ notes <- "
 				"_P", ifelse(is.na(d$P_fertilizer), "NA", round(d$P_fertilizer)),
 				"_K", ifelse(is.na(d$K_fertilizer), "NA", round(d$K_fertilizer)),
 				"_", mn_col, ifelse(is.na(mn_amt), "", paste0("_", mn_amt)))))
+
+	d$trial_id[!afsis] <- as.character(as.integer(as.factor(paste(rr$`DATA SOURCE`, rr$SITE, rr$YEAR)[!afsis])))
+	d$trial_id[afsis] <- rr$Error[afsis]
 
 	d$variety_type[d$variety_type == "indigenous"] <- "landrace"
 	d$fertilizer_type <- carobiner::replace_values(d$fertilizer_type,
@@ -153,6 +163,17 @@ notes <- "
 	i <- which(d$country == "Ghana" & d$longitude > 0.1)
 	d$longitude[i] <- -d$longitude[i]
 	d$geo_from_source[i] <- FALSE
+
+	# records that are also in other datasets; found by paper (or field) and yield
+	d$duplicate_of <- NA
+	d$duplicate_of[afsis] <- "doi_10.7910_DVN_C6DIIC"
+	d$duplicate_of[afsis & (d$location == "Kasungu")] <- "doi_10.7910_DVN_C6DIIC;doi_10.25502_20180814_0923_HJ"
+	in_RKUMXB <- c("Habtegebrial and singh 2009", "Habtegebrial et al.2013", "Admas et al. 2015", "Desta, 2015", "Desta et al.2015")
+	d$duplicate_of[rr$`DATA SOURCE` %in% in_RKUMXB] <- "doi_10.7910_DVN_RKUMXB"
+	d$duplicate_of[rr$`DATA SOURCE` %in% c("Abunyewa and MercerQuarshie 2004", "Lisuma et al. 2006")] <- "doi_10.25502_w6w2-6p25_d"
+	d$duplicate_in <- ifelse(afsis, NA, "doi_10.7910_DVN_GXUNAZ")
+	i <- d$country == "Kenya"
+	d$duplicate_in[i] <- ifelse(afsis[i], "doi_10.7910_DVN_OTFXKE", "doi_10.7910_DVN_GXUNAZ;doi_10.7910_DVN_OTFXKE")
 
 	# Deduplicate repeated shared Control_Yld and Absolute_Ctrl rows within the same trial
 	d <- unique(d)

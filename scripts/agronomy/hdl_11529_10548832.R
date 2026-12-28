@@ -18,6 +18,7 @@ issues <- "
 	Soil and rain values look partly copied or rescaled: soil N/P/K repeated across sites; OrgC 6-11 labelled \"%\" (taken as g/kg); rainfall in multiples of 100/33 at CRS, HRS, MFTC.
 	Other data issues, left as reported: CRS 2011 plots 15 and 17 used twice; one CRS 2010 plot missing; 4 MFTC 2019 plots with zero yield; two CRS seasons with unusual sowing-to-harvest times.
 	HRS 2017-2019 and CRS DiS-MC from 2010: unknown which split-plot rotation half was sampled; crop_rotation set to NA.
+	The planting dates at Msekera are one season earlier than those of the same yields in hdl:11529/10844.
 "
 
 notes <- "
@@ -28,6 +29,10 @@ notes <- "
 	HRS 2005-2016 matches the continuous-maize sheet of hdl:11529/10843, so crop_rotation is set to \"maize\" there.
 	MISSING: irrigated, yield_moisture.
 	NOT PROCESSED: Variable description sheet (codebook); Table S1 legume/companion crop populations (no yield data for those crops); Table S2 glyphosate 2.5 l/ha product (concentration unknown); biochar rate, fertilizer products, and maize variety names (unreported).
+	duplicate_in: the 290 records of continuous maize at Henderson are also in hdl:11529/10843, that has the rotations; five of them are missing there.
+	duplicate_in: the 224 records of Domboshawa planted from 2009 to 2015 are also in hdl:11529/10842, with the same yields.
+	duplicate_in: the 160 records of Msekera planted from 2011 to 2015 are also in hdl:11529/10844, with the same yields.
+	duplicate_in: the same 160 records of Msekera are also in doi:10.7910/DVN/Z7M0AV.
 "
 
 	uri <- "hdl:11529/10548832"
@@ -37,6 +42,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=1, minor=1,
 		data_organization = "CIMMYT",
 		publication = "doi:10.1016/j.agee.2021.107812",
+		related_to = "overlaps:hdl_11529_10843;overlaps:hdl_11529_10842;overlaps:hdl_11529_10844;overlaps:doi_10.7910_DVN_Z7M0AV",
 		project = NA,
 		design = "RCBD (4 reps; HRS 5 from 2007)",
 		data_type = "experiment",
@@ -174,6 +180,13 @@ notes <- "
 	d$geo_uncertainty <- 1000    # research station extent
 	d$Location <- NULL
 	d$harvest_year <- NULL
+
+	# the seasons at three stations that are also in datasets with one station; found by treatment, replicate and yield
+	year <- substr(d$planting_date, 1, 4)
+	d$duplicate_in <- NA
+	d$duplicate_in[grepl("Henderson", d$location) & (d$crop_rotation %in% "maize")] <- "hdl_11529_10843"
+	d$duplicate_in[grepl("Domboshawa", d$location) & (year %in% 2009:2015)] <- "hdl_11529_10842"
+	d$duplicate_in[grepl("Msekera", d$location) & (year %in% 2011:2015)] <- "hdl_11529_10844;doi_10.7910_DVN_Z7M0AV"
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

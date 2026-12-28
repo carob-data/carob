@@ -1,11 +1,15 @@
 # R script for "carob"
 # license: GPLv3
 
+## REJECTED
+# Duplicate of doi:10.25502/0BFF-0E81, which is kept. The same 80 plots (Ibadan, 1999).
+# The dry yield and the harvest index are swapped in the source file of this dataset, and it has no dry matter content.
+
 carob_script <- function(path) {
 
-"Assessment of Varieties of Cassava for high yield and disease resistance using improved germplasm lines (384 clones) at Ubiaja 1999/2000 Breeding Season"
+"Assessment of Varieties of Cassava for high yield and disease resistance using Uniform Yield Trial (20 clones) in F Paddy, Ibadan 1999/2000 Breeding Season"
   
-	uri <- "doi:10.25502/YFP2-TF77"
+	uri <- "doi:10.25502/QR8G-0554"
 	group <- "varieties_cassava"
 	ff  <- carobiner::get_data(uri, path, group)
 		
