@@ -64,10 +64,11 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "herbicide_product;herbicide_product_dose;weeding_done",
 		response_vars = "yield;yield_dry;cob_density;good_ear_density;bad_ear_density;plant_height;seed_weight;asi;lodging_density;maturity_dae",
-		carob_contributor = NA,
+		carob_contributor = "Stella Muthoni",
 		carob_LLM = "Gemini 4 Neon; Claude Opus 5",
-		carob_date = "202?-??-??",
-		carob_completion = 90
+		carob_date = "2026-12-29",
+		carob_completion = 90,
+		carob_effort = 0.2
 	)
 
 	f1 <- ff[basename(ff) == "DAT-BV101-17-Yield_Maize.xlsx"]
