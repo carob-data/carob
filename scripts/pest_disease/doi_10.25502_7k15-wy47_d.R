@@ -9,6 +9,7 @@
 
 ## NEW VALUES
 # weed_species: broadleaf; grass; sedge (classes of weeds)
+# weed_species: Bracharia longiseta; Croton linctus; Kylinga hyssopifolia; Passiflora nodiflora; Poulzozia cayanensis (as spelled in the data; not in terminag)
 
 carob_script <- function(path) {
 
@@ -28,6 +29,7 @@ issues <- "
 	In 174 plots the post-emergence treatment was not applied (PostApplWAT is 0); the reason is not given.
 	The fertilizer of the intercropped plots is not known.
 	The variety is not in the dataset; the paper on the sole crop trials has TME 419.
+	Cassava stem fresh weight exceeds 21 t/ha in 32 plots (up to 45.7 t/ha); kept as reported.
 "
 
 notes <- "
@@ -43,6 +45,7 @@ notes <- "
 	Post-emergence herbicides and hoe weeding are only included if they were applied.
 	Cyprosulfamide in MaisTer Power is a safener; it is not included in herbicide_product.
 	DAP is the number of weeks after planting times 7.
+	Soil N (%) is mapped to soil_N_total: values of 0.02-0.29% match total, not extractable, N.
 	Not processed: CasSprt_pct and MzGerm_pct, the emergence as percentage of the number of plants per ha.
 	Not processed: SpeciesCode, the code of the weed species.
 "
@@ -59,10 +62,11 @@ notes <- "
 		data_type = "on-farm experiment",
 		treatment_vars = "herbicide_product;weeding_done;intercrops",
 		response_vars = "yield;weed_density;weed_biomass_dry;weed_control",
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Stella Muthoni",
+		carob_date = "2026-12-29",
 		carob_LLM = "Claude Opus 5.6",
-		carob_completion = 90
+		carob_completion = 90,
+		carob_effort = 0.5
 	)
 
 	f1 <- ff[basename(ff) == "onfarm2017_all_locations_datafile_rft.csv"]
@@ -114,7 +118,7 @@ notes <- "
 		soil_pH_KCl = r1$pH_KCl,
 		soil_SOC = r1$OC_pct,
 		# from % to mg/kg
-		soil_N = r1$N_pct * 10000,
+		soil_N_total = r1$N_pct * 10000,
 		soil_P = r1$Meh_P_ppm,
 		soil_Ca_exch = r1$CMOL_perKg,
 		soil_sand = r1$SAND_pct,
