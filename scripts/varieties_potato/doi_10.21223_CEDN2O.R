@@ -12,7 +12,8 @@ carob_script <- function(path) {
 issues <- "
 	Gihonga, plots 1 to 23: the number and weight of the small tubers (< 30 mm) are copies of those of the large tubers (> 60 mm), and are included in the total weight.
 	Gihonga, plot 23: the weight of the large tubers is given as both 9411 and 3411 g.
-	Yields in the source are computed as weight per harvested plant x 44,444 plants/ha. They are thus higher than the yield per plot where plants were missing (up to 60% of the plants in Nyabihu).
+	Yields in the source are computed as weight per harvested plant x 44,444 plants/ha. They are thus higher than the yield per plot where plants were missing (up to 60% of the plants in Nyabihu). In Bugeshi and Gihonga the number of tubers planted was used instead (column obs: Used40NTPnotNPH).
+	Burera plot 15 and Muhoza plot 20: more plants harvested (30, 38) than tubers planted (26, 17). The number planted is assumed to be 40, as in the other plots. Burera plot 11 has 41 plants harvested and 40 planted.
 	The plot sizes in doi:10.21223/B2TD15 (8.4 or 9.6 m2 for 40 plants) do not match the 9 m2 that the source used to compute yield.
 	Bugeshi: the harvest date (2016-03-13) is before the planting date (2016-03-18).
 "
@@ -20,6 +21,8 @@ issues <- "
 notes <- "
 	The same 149 plots are in doi:10.21223/B2TD15, which is the source of the coordinates, elevation, fertilizer type and the planting date for Bugeshi. Coordinates for Bugeshi are the centroid of the sector.
 	yield_marketable is for tubers > 30 mm.
+	yield and yield_marketable are calculated back to the observed yield: the yield in the source x number of plants harvested / number of tubers planted.
+	yield_adj is the yield in the source, for the sites where the number of harvested plants was used (Burera, Muhoza and Nyabihu).
 	Gihonga, plots 1 to 23: yield is set to missing. yield_marketable does not include the small tubers and is kept, except for plot 23.
 	Gihonga, plots 2 and 18: the weight of the large tubers lost a digit (595 and 1602 g); the copied values (5985 and 16202 g) are used in yield_marketable.
 	Gihonga, plot 24: the weight of the small tubers is in kg (0.838) instead of g; corrected in yield.
@@ -54,6 +57,13 @@ notes <- "
 	f <- ff[basename(ff) == "01-9778-Data-varieties.xlsx"]
 	r <- carobiner::read.excel(f, na="*")
 
+	# number of tubers planted; more plants were harvested than planted in two plots
+	ntp <- r$NTP
+	ntp[grepl("Burera", r$Local) & r$Plot == 15] <- 40
+	ntp[grepl("Muhoza", r$Local) & r$Plot == 20] <- 40
+	# yield in the source is weight per harvested plant (g) x 44,444 plants/ha
+	adjusted <- !(r$obs %in% "Used40NTPnotNPH")
+
 	d <- data.frame(
 		location = gsub("_4x|16A.", "", r$Local),
 		planting_date = as.character(as.Date(r$Planting, "%d/%m/%Y")),
@@ -62,21 +72,24 @@ notes <- "
 		rep = as.integer(r$EP),
 		block_id = as.character(r$BLOCK),
 		plot_id = as.character(r$Plot),
-		yield = r$yield * 1000,
-		yield_marketable = r$yield_tons_30 * 1000
+		# observed yield, weight per planted tuber x 44,444
+		yield = r$yield * 1000 * r$NPH / ntp,
+		yield_marketable = r$yield_tons_30 * 1000 * r$NPH / ntp,
+		yield_adj = ifelse(adjusted, r$yield * 1000, NA),
+		seed_density = 44444,
+		plants_lost = ifelse(adjusted & r$NPH <= ntp, 100 * (1 - r$NPH / ntp), NA)
 	)
 
 	d$planting_date[d$location == "Bugeshi"] <- "2016-03-18"
 	d$harvest_date[d$location == "Bugeshi"] <- NA
 	d$harvest_date[d$location == "Burera"] <- "2016-08-12"
 
-	# yield is weight per harvested plant (g) x 44,444 plants/ha
 	# plot 24: 0.838 is in kg
 	i <- which(d$location == "Gihonga" & r$Plot == 24)
-	d$yield[i] <- (r$total_weight_g[i] - 0.838 + 838) / r$NPH[i] * 44.444
+	d$yield[i] <- (r$total_weight_g[i] - 0.838 + 838) / ntp[i] * 44.444
 	# plots 2 and 18: weight of the large tubers lost a digit
 	i <- which(d$location == "Gihonga" & r$Plot %in% c(2, 18))
-	d$yield_marketable[i] <- (r$wt_of_tubers_30_60cm[i] + r$wt_of_tubers_less_30cm[i]) / r$NPH[i] * 44.444
+	d$yield_marketable[i] <- (r$wt_of_tubers_30_60cm[i] + r$wt_of_tubers_less_30cm[i]) / ntp[i] * 44.444
 	# plots 1-23: the weight of the large tubers was also used for the small tubers
 	d$yield[d$location == "Gihonga" & r$Plot <= 23] <- NA
 	d$yield_marketable[d$location == "Gihonga" & r$Plot == 23] <- NA

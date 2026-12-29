@@ -31,6 +31,7 @@ Detailed procedures live in `.agents/skills/`. Read the relevant skill whenever 
 |---|---|
 | `carob-vocabulary` | Looking up terminag variables/values, naming new variables, formatting strings/delimiters |
 | `carob-units-conversions` | Converting yield/moisture, fertilizer, tissue uptake, dates, prices, per-plot/per-plant values, or numeric sentinels |
+| `carob-yield-stand` | Yields adjusted for missing plants (`yield_adj`), numbers of plants planted or harvested (`plants_lost`, densities), and which area was harvested |
 | `carob-georeferencing` | Assigning, verifying, or parsing site coordinates and GADM `adm1`–`adm4` names |
 | `carob-long-format` | Repeated observations over time/stages/DAP, soil profile depths, split applications, or timed irrigation (`long`) |
 | `carob-weather` | Weather-station scripts (`scripts/weather/`) or companion weather time series (`wth`, hourly aggregation) |

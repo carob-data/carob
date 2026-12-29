@@ -4,6 +4,14 @@ carob_script <- function(path) {
   
 "During the 2020-2021 season, 8 potato clones selected in the previous 2019-2020 season were evaluated, previously selected for their high levels of resistance to late blight and their excellent quality for french fries tested under high and low-temperature conditions (important conditions for the content of reducing sugars such as glucose and fructose, which cause the dark color in frying) were used together with two control varieties Canchan and Única, widely adopted by farmers and final consumers. The experiment planted in Majes was under technical drip irrigation and the control of pests and diseases is being carried out in a timely and adequate manner. The experiments were planted using tuber seeds from in vitro (basic) plants, in 1 location in the south of Peru using the statistical design of randomized complete blocks with three replications of 150 plants each. The fertilization rate was 200-220-180 NPK per hectare, using as sources ammonium nitrate 33% N; di-ammonium phosphate 46% P2O5, 18% N; and potassium sulfate 50% K2O. Pest and disease control was carried out in a timely and adequate manner. In all experiments, late blight control was carried out on Canchan and Unica varieties planted as susceptible controls. Clone selection was planned to be carried out using the Participatory Varietal Selection (PVS) methodology, at flowering, harvest, and post-harvest stages. At harvest, the number and weight of marketable and unmarketable tubers per plot were recorded, then the tuber yield per hectare in t/ha was calculated, tuber samples were taken to determine the dry matter content using the hydrometer method and the dry weight/fresh weight, The tubers were also stored at room temperature (15-16 °C) for frying after three months to see if they maintain their frying quality. The frying quality of the potato chips was evaluated based on the frying color, using the scale in grades from 1 to 5, developed by the Potato chip- \"Snack Food Association\" (www.sfa.org), the color grade of the selected clones should be 1 or 2. Three clones were selected as potential varieties with resistance to late blight, quality for french fries and/or baked. These clones were selected based on their high yield, good quality for frying, low content of reducing sugars, high content of dry matter, and information from the PVS methodology.\""
   
+issues <- "
+	The plots are 40.5 m2 in the Installation sheet (used here), but the yields in the source (TTYNA, TTYA) are computed for 45 m2, and are 10% lower. It is not known which one is right.
+"
+
+notes <- "
+	NOT PROCESSED: yield adjusted for missing plants (TTYA, MTYA), because it is for another plot size than yield.
+"
+
   uri <- "doi:10.21223/P1ZLI7"
   group <- "varieties_potato"
   ff  <- carobiner::get_data(uri, path, group)
@@ -17,6 +25,7 @@ carob_script <- function(path) {
       response_vars = "yield;yield_marketable", 
       carob_contributor = "Henry Juarez",
       carob_effort = NA,
+      carob_LLM = "Claude Opus 5.6",
       carob_date = "2024-09-13",
       notes = NA
   )
@@ -44,7 +53,8 @@ carob_script <- function(path) {
       latitude = -16.3766,
       planting_date = as.character(as.Date(n$Planting, format = "%d/%m/%Y")),
       harvest_date = as.character(as.Date(n$Harvest, format = "%d/%m/%Y")),
-      plant_density = as.numeric(n$`Planting_density_(plants/Ha)`),
+      plants_lost = 100 * (1 - as.numeric(r$NPH) / as.numeric(r$NTP)),
+      seed_density = as.numeric(n$`Planting_density_(plants/Ha)`),
       row_spacing = as.numeric(n$`Distance_between_rows_(m)`) * 100,
       plant_spacing = as.numeric(n$`Distance_between_plants_(m)`) * 100,
       trial_id = gsub(".xls|.xlsx", "", basename(f[1]))
@@ -70,6 +80,6 @@ carob_script <- function(path) {
   df$N_fertilizer <- df$P_fertilizer <- df$K_fertilizer <- as.numeric(NA)
   
   
-  carobiner::write_files(path = path, metadata = meta, wide=df)
+  carobiner::write_files(path = path, metadata = meta, wide=df, issues=issues, notes=notes)
   
 }

@@ -7,6 +7,16 @@ carob_script <- function(path) {
 "Dataset for yield and stability advanced trial for late blight and heat tolerant (LBHT) potato population conducted in Huancayo, Peru. 150 advanced clones of the LBHT and heat-tolerant population, with three control varieties Yungay, Kory, and Amarilis, besides with 23 parents were planted in Huancayo, Peru between 2021 and 2022. (16 Rows x 12 Columns)"
 
 
+issues <- "
+	TTYA is described as the adjusted yield, but it is 0.9 x TbYldNAj in all plots but two, whatever the number of plants harvested. It is therefore not used for yield_adj.
+	One plot has 7 tubers planted and 10 plants harvested; plants_lost is missing for this plot.
+"
+
+notes <- "
+	yield and yield_marketable are the observed yields (TbYldNAj, MTYNA).
+	NOT PROCESSED: TTYA and MTYA, see issues.
+"
+
 	uri <- "doi:10.21223/SBHNHD"
 	group <- "pest_disease"
 	ff  <- carobiner::get_data(uri, path, group)
@@ -17,10 +27,11 @@ carob_script <- function(path) {
 		publication = NA,
 		project = NA,
 		data_type = "experiment",
-		response_vars = "yield",
+		response_vars = "yield;yield_marketable",
 		treatment_vars = "variety_code", 
 		carob_contributor = "Mitchelle Njukuya",
 		carob_effort = NA,
+		carob_LLM = "Claude Opus 5.6",
 		carob_date = "2024-07-04"
 	)
 	
@@ -63,13 +74,14 @@ carob_script <- function(path) {
 	  trial_id= "1"         
 	)
 
-	# It does not seem possible to compute yield with the data provided.
-	# We can use this strong assumption, based on other data 
-	approx_plant_density <- 37037
-	
-	d$yield_marketable <- approx_plant_density * r$MTbWg / r$PltHrv
-	d$yield <- approx_plant_density * (r$MTbWg + r$NoMTWg)  / r$PltHrv
-	d$yield[d$yield > 150000] <- NA	
+	# observed yields, t/ha to kg/ha
+	d$yield_marketable <- r$MTYNA * 1000
+	d$yield <- r$TbYldNAj * 1000
+	# plots of 2.7 m2 (10 * TubWg / TbYldNAj)
+	d$seed_density <- r$NTP * 10000 / 2.7
+	d$plants_lost <- 100 * (1 - r$PltHrv / r$NTP)
+	# one plot has more plants harvested than planted
+	d$plants_lost[r$PltHrv > r$NTP] <- NA
 
 	d$dmy_storage <- d$yield * r$`DM %` / 100
 	d$land_prep_method <- "rotovating;ploughing;hilling"
@@ -105,7 +117,7 @@ carob_script <- function(path) {
   x$step <- x$id <- NULL 
   x$disease_severity <- as.character(x$disease_severity)
  
-	carobiner::write_files(path, meta, d, long=x)
+	carobiner::write_files(path, meta, d, long=x, issues=issues, notes=notes)
 }
 
 

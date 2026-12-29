@@ -7,10 +7,13 @@ carob_script <- function(path) {
 
 issues <- "
 	The plot file only codes Control and Rotation, so the exact rice-sweetpotato rotation sequences cannot be assigned to crop_rotation.
+	Yields in the source are weight per harvested plant x 33,333 plants/ha. The size of the plots and the number of plants planted are not reported, so the observed yield is not known.
 	Source root and vine yields are scaled by harvested plant count (NOPH * 0.3 m2) rather than fixed plot area, producing extreme values when NOPH is low (row 58: 111.9 t/ha vines with NOPH = 7) or root weights are anomalously high (row 66: 147.0 t/ha from TRW = 198.5 kg; row 71: 105.8 t/ha); kept as reported.
 "
 
 notes <- "
+	The total root yield in the source is in yield_adj; yield is missing.
+	Not processed: vine yield (Wt Vines) and commercial root yield (RCTHA), because these are also adjusted for the number of plants.
 	Only sweetpotato data are included in the repository; rice data are not available.
 	Georeferenced Agoro Irrigation Scheme (Lamwo District, Uganda) from GeoNames (geo_from_source = FALSE).
 	Missing: harvest_date, yield_moisture, and fertilizer rates (not reported in source file).
@@ -26,10 +29,11 @@ notes <- "
 		publication = "http://www.sweetpotatoknowledge.org/wp-content/uploads/2017/10/SA10-Rice-sp-Rice-rotation-agronomic-benefits-and-profitability-analysis.pdf",
 		project = NA,
 		data_type = "experiment",
-		response_vars = "yield;yield_marketable;fwy_residue",
+		response_vars = "yield_adj",
 		treatment_vars = "variety;treatment",
 		carob_contributor = "Cedric Ngakou",
 		carob_effort = NA,
+		carob_LLM = "Claude Opus 5.6",
 		carob_date = "2024-10-02",
 		design = "RCBD"
 	)
@@ -50,9 +54,9 @@ notes <- "
 		variety = r$Variety,
 		treatment = r$Treatment,
 		rep = as.integer(r$Replication),
-		fwy_residue = r$`Wt Vines (T/ha)` * 1000,
-		yield_marketable = r$RCTHA * 1000,
-		yield = r$`T-Roots-H/ha` * 1000,
+		# weight per harvested plant x 33,333 plants/ha, see issues
+		yield = as.numeric(NA),
+		yield_adj = r$`T-Roots-H/ha` * 1000,
 		disease = "alternaria blight",
 		disease_severity = as.character(r$`ALT1, AS1`),
 		virus_severity = as.character(r$SPVD),

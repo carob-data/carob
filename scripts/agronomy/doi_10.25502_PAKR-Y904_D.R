@@ -6,14 +6,17 @@ carob_script <- function(path) {
 "Characterising soils of the maize belt in Nigeria to determine limiting nutrients based on which new fertilizer formulations are developed that are tested on farmer's fields in validation trials in a large number of locations against the commonly used NPK 15-15-15 fertilizer"
   
 issues <- "
-	Here yield is ayld from the file. In doi:10.25502/RGB5-GA15/D it is the same as tyld, that is about half of that.
+	The yields in the file are cob weight. They are multiplied by 0.8, the mean shelling rate in the project reports, to get grain. The rate of each plot is not used.
 "
 
 notes <- "
 	Converted B_fertilizer from B2O3 to elemental B (divided by 3.22).
 	Removed non-standard season = '2017' (year is already recorded in planting_date and harvest_date).
 	Yield moisture and yield_isfresh are not reported in the dataset.
-	duplicate_of: the 1000 records of teams BUK1, BUK2 and BUK3 are also in doi:10.25502/RGB5-GA15/D, that does not have the coordinates of the fields.
+	yield is from tyld, the weight of the cobs harvested from the plot. yield_adj is from ayld, the mean cob weight times 53,333 cobs per ha (a full stand).
+	plants_lost is not computed, because the adjustment is for the number of cobs, not of plants.
+	The mean grain moisture was 9.4% in the summary report (vt_summary-report.pdf).
+	duplicate_in: the 1000 records of teams BUK1, BUK2 and BUK3 are also in doi:10.25502/RGB5-GA15/D, that does not have the coordinates of the fields.
 "
 
 	uri <- "doi:10.25502/pakr-y904/d"
@@ -49,7 +52,8 @@ notes <- "
 		latitude = r$lat, 
 		longitude = r$lon,
 		treatment = r$trt,
-		yield = r$ayld,
+		yield = r$tyld * 0.8, # cobs to grain
+		yield_adj = r$ayld * 0.8,
 		soil_pH = r$PH,
 		soil_sand = r$SND,
 		soil_SOC = r$SOC
@@ -114,8 +118,8 @@ notes <- "
 	d$yield <- as.numeric(d$yield)
 	d$soil_SOC <- d$soil_SOC / 10
 
-	# found by team, treatment, and total yield (tyld), that is used as yield in RGB5-GA15
-	d$duplicate_of <- ifelse(buk, "doi_10.25502_RGB5-GA15_D", NA)
+	# found by team, treatment, and yield (tyld)
+	d$duplicate_in <- ifelse(buk, "doi_10.25502_RGB5-GA15_D", NA)
 
 	carobiner::write_files(meta, d, path=path, issues=issues, notes=notes)
 	

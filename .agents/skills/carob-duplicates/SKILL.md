@@ -40,7 +40,7 @@ Mark the records in **both** scripts. Leave the variables `NA` for all other rec
 ## Is it really the same trial?
 
 - Compare site, year, crop, variety, treatments, replicates, and several measured variables. A few equal yields can be a coincidence.
-- If the values of the copies differ, find out why (e.g. moisture content, rounding, means of plots, data errors) and whether it is the same trial. Do not change the values to make them agree. If it is the same trial, mark the records and describe the difference in the `issues` of **both** datasets.
+- If the values of the copies differ, find out why (e.g. moisture content, rounding, means of plots, adjustment for missing plants (see `carob-yield-stand`), data errors) and whether it is the same trial. Do not change the values to make them agree. If it is the same trial, mark the records and describe the difference in the `issues` of **both** datasets.
 - **Means of plots that are in another dataset** are duplicates too: mark the means with `duplicate_of` and the plots with `duplicate_in`. If a dataset that compiles other studies has means that also include other plots, **ask the user** whether to mark them or to leave them out.
 
 ## Compiling

@@ -2,16 +2,17 @@
 # license: GPL (>=3)
 
 ## NOTES
-# YIELD equals TWTKG / NPH * 44.444 across all 32 plots (adjusted tuber yield in t/ha assuming 44,444 plants/ha = 0.75 x 0.30 m spacing); multiplied by 1000 for yield (kg/ha).
+# YIELD equals TWTKG / NPH * 44.444 across all 32 plots (adjusted tuber yield in t/ha assuming 44,444 plants/ha = 0.75 x 0.30 m spacing); multiplied by 1000 for yield_adj (kg/ha).
+# yield is calculated back to the observed yield with the number of plants harvested (NPH) and tubers planted (NTP): YIELD * NPH / NTP. It is the weight per plot / 9 m2 (40 plants at 44,444 plants/ha).
 # Planting date ("PD: 22.3.16") is from 05_Map_Mel_4798.xlsx; variety_population is joined from 02_Data_catalogue_Mel_4798.xlsx.
 
 ## ISSUES
 # No fertilizer, irrigation, harvest date, or yield moisture reported; Musanze coordinates from gazetteer (geo_from_source = FALSE).
-# YIELD is the tuber weight per harvested plant times 44,444 plants/ha, so it is high for clones with few surviving plants (CIP398193.511: 1 to 5 of 40 plants harvested).
+# YIELD (yield_adj) is the tuber weight per harvested plant times 44,444 plants/ha, so it is high for clones with few surviving plants (CIP398193.511: 1 to 5 of 40 plants harvested).
 # Planting date 22 March 2016 is in season B in Rwanda, but the description says season 2016A.
 
 ## NOT PROCESSED
-# 01_Data_Mel_4798.xlsx: per-plot tuber counts (NT_I..III, NTT) and per-plot weights (NMT_I..III, TWTKG, TWTG, TWTH), NTP, NPH (no stated plot area to normalize to per-ha).
+# 01_Data_Mel_4798.xlsx: per-plot tuber counts (NT_I..III, NTT) and per-plot weights (NMT_I..III, TWTKG, TWTG, TWTH).
 # 03_Summary_Mel_4798.xlsx (summary table), 04_Data_dictionary_Mel_4798.xlsx, 02_Data_catalogue_Mel_4798.xlsx resistance/processing notes.
 
 
@@ -38,7 +39,7 @@ Evaluation of yield parameters of 6 clones introduced to Rwanda as processing va
 		notes = NA,
 		carob_contributor = "Maryam Yahya",
 		carob_date = "2026-12-19",
-		carob_LLM = "Gemini 4 Neon",
+		carob_LLM = "Gemini 4 Neon; Claude Opus 5.6",
 		carob_completion = 90,
 		carob_effort = 1
 	)
@@ -73,7 +74,11 @@ Evaluation of yield parameters of 6 clones introduced to Rwanda as processing va
 		rep = as.integer(r$REP),
 		block_id = as.character(r$BLOCK),
 		plot_id = as.character(r$PLOT),
-		yield = as.numeric(r$YIELD) * 1000,
+		# observed yield, calculated back (see NOTES)
+		yield = as.numeric(r$YIELD) * 1000 * r$NPH / r$NTP,
+		yield_adj = as.numeric(r$YIELD) * 1000,
+		seed_density = 44444,
+		plants_lost = 100 * (1 - r$NPH / r$NTP),
 		yield_part = "tubers",
 		yield_isfresh = TRUE,
 		on_farm = FALSE,

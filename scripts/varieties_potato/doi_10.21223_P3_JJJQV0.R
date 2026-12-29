@@ -7,6 +7,12 @@ Dataset for: Trait Observation Network (TON) Panel, clones under evaluation for 
 The assessment of late blight resistance in TON panel genotypes was conducted in experimental trials under field conditions with high endemic disease pressure. The percentage of leaf area affected by late blight infection was recorded by plot throughout the season to subsequently compute the area under the disease progress curve (AUDPC). Since AUDPC is subject to variation from factors that are experiment specific it cannot be used to compare values accross trials. AUDPC values were used to compute the relative AUDPC (rAUDPC) and predicted susceptibility scale value (sAUDPC), which are comparable accross trials
 "
   
+notes <- "
+	yield and yield_marketable (Holetta only) are the observed yields (TTYNA, MTYNA).
+	yield_adj is the source's yield adjusted for missing plants (TTYA).
+	NOT PROCESSED: marketable yield adjusted for missing plants (MTYA).
+"
+
   uri <- "doi:10.21223/P3/JJJQV0"
   group <- "varieties_potato"
   
@@ -22,7 +28,7 @@ The assessment of late blight resistance in TON panel genotypes was conducted in
     response_vars = "AUDPC;rAUDPC;disease_severity;yield;yield_marketable",
     notes = NA,
     carob_contributor = "Maryam Yahya",
-    carob_LLM = "Claude Opus 4.5",
+    carob_LLM = "Claude Opus 4.5; Claude Opus 5.6",
     carob_date = "2026-10-16",
     carob_completion = 75,
     carob_effort = 3.0
@@ -44,8 +50,9 @@ The assessment of late blight resistance in TON panel genotypes was conducted in
   r3$trial_id <- "Holetta_2016"
   r4$trial_id <- "Holetta_2017"
   
-  r1$TTYA <- NA; r1$MTYA <- NA
-  r2$TTYA <- NA; r2$MTYA <- NA
+  # no yield data for Kunming
+  r1$TTYNA <- r1$MTYNA <- r1$TTYA <- r1$NPH <- NA
+  r2$TTYNA <- r2$MTYNA <- r2$TTYA <- r2$NPH <- NA
   
   r3$LB5 <- NA; r3$LB6 <- NA; r3$LB7 <- NA; r3$LB8 <- NA
   r4$LB6 <- NA; r4$LB7 <- NA; r4$LB8 <- NA
@@ -80,8 +87,12 @@ The assessment of late blight resistance in TON panel genotypes was conducted in
     is_survey = FALSE,
     irrigated = NA,
     yield_part = "tubers",
-    yield = r$TTYA * 1000,
-    yield_marketable = r$MTYA * 1000,
+    yield = r$TTYNA * 1000,
+    yield_marketable = r$MTYNA * 1000,
+    yield_adj = r$TTYA * 1000,
+    # Holetta: 10 plants in 2.25 m2 (2016) and 16 plants in 3.6 m2 (2017), "Installation" sheet
+    seed_density = ifelse(grepl("Holetta", r$trial_id), 44444, NA),
+    plants_lost = 100 * (1 - r$NPH / r$NTP),
     yield_moisture = NA,
     yield_isfresh = TRUE,
     AUDPC = r$AUDPC / 100,
@@ -123,5 +134,5 @@ The assessment of late blight resistance in TON panel genotypes was conducted in
   d_long$date <- as.character(as.Date(d_long$planting_date) + d_long$DAP)
   d_long$planting_date <- NULL
   
-  carobiner::write_files(path, meta, d, long = d_long)
+  carobiner::write_files(path, meta, d, long = d_long, notes=notes)
 }

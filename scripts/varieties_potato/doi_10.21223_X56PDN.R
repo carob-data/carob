@@ -2,6 +2,10 @@
 # license: GPL (>=3)
 
 ## ISSUES
+# The "Installation" sheet has a plot size of 2.25 m2, but the yields in the source are computed for 1.125 m2 (TTWP / TTYNA), which matches 5 plants of 0.75 x 0.3 m and the reported planting density (44,444 plants/ha).
+
+## NOTES
+# yield and yield_marketable are the observed yields (TTYNA, MTYNA). yield_adj is the yield adjusted for missing plants (TTYA).
 
 
 carob_script <- function(path) {
@@ -21,6 +25,7 @@ Dataset for: Assessment of at least 200 lines from LBHT x LTVR population in two
 		publication =NA,
 		project = NA,
 		carob_effort = NA,
+		carob_LLM = "Claude Opus 5.6",
 		carob_date = "2025-08-13",
 		design ="Augmented block design",
 		data_type = "experiment",
@@ -53,6 +58,8 @@ Dataset for: Assessment of at least 200 lines from LBHT x LTVR population in two
 	  variety= r1$INSTN,
 	  yield= r1$TTYNA*1000,
 	  yield_marketable= r1$MTYNA*1000,
+	  yield_adj= r1$TTYA*1000,
+	  plants_lost= 100 * (1 - r1$NPH / r1$NTP),
 	  plant_height=  r1$PLAHE_AV,
 	  trial_id= rr$Trial_name,
 	  crop= rr$Crop,
@@ -66,10 +73,10 @@ Dataset for: Assessment of at least 200 lines from LBHT x LTVR population in two
 	  elevation= as.numeric(rr$Elevation),
 	  latitude= as.numeric(rr$Latitude),
 	  longitude= as.numeric(rr$Longitude),
-	  plot_area= 2.25/10000, # ha
+	  plot_area= 1.125, # m2, 5 plants of 0.75 x 0.3 m
 	  row_spacing= 75,
 	  plant_spacing= 30,
-	  plant_density= (5/2.25)*10000
+	  seed_density= 44444
 	)
 
 	## location: Melkasa
@@ -81,6 +88,8 @@ Dataset for: Assessment of at least 200 lines from LBHT x LTVR population in two
 	   variety= r2$INSTN,
 	   yield= r2$TTYNA*1000,
 	   yield_marketable= r2$MTYNA*1000,
+	   yield_adj= r2$TTYA*1000,
+	   plants_lost= 100 * (1 - r2$NPH / r2$NTP),
 	   plant_height=  r2$PLAHE_AV,
 	   trial_id= rr$Trial_name,
 	   crop= rr$Crop,
@@ -94,10 +103,10 @@ Dataset for: Assessment of at least 200 lines from LBHT x LTVR population in two
 	   elevation= as.numeric(rr$Elevation),
 	   latitude= as.numeric(rr$Latitude),
 	   longitude= as.numeric(rr$Longitude),
-	   plot_area= 2.25/10000, # ha
+	   plot_area= 1.125, # m2, 5 plants of 0.75 x 0.3 m
 	   row_spacing= 75,
 	   plant_spacing= 30,
-	   plant_density= (5/2.25)*10000
+	   seed_density= 44444
 	)
 	
 	d <- carobiner::bindr(d1, d2)

@@ -17,6 +17,7 @@
 #    Plots of 5 plants in one row, 0.3 m between plants and 0.9 m between rows (1.35 m2).
 #    Irrigated (confirmed by the contributor; not stated in the data).
 # 2. Yield is the non-adjusted total tuber yield (TTWP / plot size); marketable yield is not reported.
+#    yield_adj is the yield adjusted for missing plants (TTYA).
 # 3. plant_density from the number of plants harvested (NPH), seed_density from tubers planted (NTP),
 #    tuber_density from the total number of tubers (TNTP).
 # 4. yield_moisture is 100 - average tuber dry matter (AVDM, %), measured per plot.
@@ -45,7 +46,7 @@ Dataset for: Evaluation of Potato clones in Huancayo, Junin,  2006
 		response_vars = "yield",
 		notes = NA,
 		carob_contributor = "Vilma Hualla",
-		carob_LLM = "Claude Opus 5.5",
+		carob_LLM = "Claude Opus 5.5; Claude Opus 5.6",
 		carob_date = "2026-11-06",
 		carob_completion = 80,
 		carob_effort = 1
@@ -59,10 +60,10 @@ Dataset for: Evaluation of Potato clones in Huancayo, Junin,  2006
 #	d$yield_marketable <- NULL
 #	d$yield_adjusted <- NULL
 
-	# was up to 100 times higher than seed_density
-    d$plant_density <- d$plant_density / 100
-	
 	r <- carobiner::read.excel(f, sheet="Fieldbook")
+	# TTYA, adjusted for missing plants, t/ha
+	d$yield_adj <- as.numeric(r$TTYA) * 1000
+	d$plants_lost <- 100 * (1 - as.numeric(r$NPH) / as.numeric(r$NTP))
 	d$block_id <- as.character(d$rep)  # ISSUES 1
 	d$rep <- NULL
 #	plot_size <- 1.35  # m2, "Installation" sheet

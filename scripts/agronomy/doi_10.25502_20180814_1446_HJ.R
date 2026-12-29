@@ -9,14 +9,16 @@ issues <- "
 	All date columns in sidindi_lr2010_field.csv (PlntDa, EmDate, FNAppln, PKAppln, HarvDa) suffer from Excel auto-fill drag-down (+1 yr/row) and swapped day/year + Mac-1904 (+1 month, +4 days) corruption for days <= 12.
 	After reversing these Excel corruptions, PKAppln (2010-06-03 to 2010-06-11) is exactly 21 days after FNAppln (2010-05-13 to 2010-05-21) on all 31/31 fields; because sidindi_lr2010_field.csv has no SNAppln column and basal P/K are applied at planting in the AfSIS protocol, PKAppln is treated as the second N top-dressing date (SNAppln) and assigned only to N-fertilized plots. Verify with source authors.
 	HarvDa is missing for 11/31 fields and corrupted on several others (e.g. Sidi2010a011 repeats PKAppln 7/14/2007); harvest_date is omitted.
-	Here the yields are adjusted for the number of plants, and those in doi:10.7910/DVN/C6DIIC and doi:10.7910/DVN/OTFXKE are not.
 "
 
 notes <- "
+	yield and fwy_residue are the observed yields (TGrainYld, TStoverYld). yield_adj is the source's grain yield adjusted for the number of plants (Grn_yld_adj).
+	plants_lost is from the adjusted harvest area (AdjHarea), the number of plants in the net plot (PNoNP) / 5.33 plants per m2, that the source used to adjust the yield. PNoHvst is for the whole plot.
+	Not processed: AdjStoverYld, stover yield adjusted for the number of plants.
 	PlntDa, FNAppln, and PKAppln were decoded back to Long Rains 2010 dates (planting_date 2010-04-07 to 2010-04-16, corroborated by an 11-day emergence lag in EmDate on 26/31 fields; fertilizer_date combines basal application at planting with FNAppln and decoded PKAppln for N-fertilized plots, planting_date for PK plots, and NA for Control).
 	FType1 and FType2 record the farmer's prior-5-year fertilizer history rather than the experimental trial fertilizers, so they are not mapped to fertilizer_type.
-	duplicate_in: 214 records are also in doi:10.7910/DVN/C6DIIC, a compilation of all AfSIS sites, that has 227 plots of this site.
-	duplicate_in: all 214 records are also in doi:10.7910/DVN/OTFXKE.
+	duplicate_in: 228 records are also in doi:10.7910/DVN/C6DIIC, a compilation of all AfSIS sites, that has 227 plots of this site.
+	duplicate_in: all records are also in doi:10.7910/DVN/OTFXKE.
 "
   
 	uri <- "doi:10.25502/20180814/1446/HJ"
@@ -31,6 +33,7 @@ notes <- "
 		data_type="on-farm experiment",
 		carob_contributor = "Eduardo Garcia Bendito",
 		carob_effort = NA,
+		carob_LLM = "Claude Opus 5.6",
 		carob_date="2024-02-28",
 		response_vars = "yield",
 		treatment_vars = "N_fertilizer;P_fertilizer;K_fertilizer;lime;Ca_fertilizer;Zn_fertilizer;S_fertilizer;Mg_fertilizer;OM_amount",
@@ -68,7 +71,12 @@ notes <- "
 		trial_id = trimws(r$FieldID),
 		yield_part = "grain",
 		plant_height = r$Plant.height..cm.,
-		yield = r$Grn_yld_adj * 1000 # Grn_yld_adj is already t/ha
+		# t/ha to kg/ha
+		yield = r$TGrainYld * 1000,
+		yield_adj = r$Grn_yld_adj * 1000,
+		# the density at planting is 5.33 plants per m2 (75 x 25 cm)
+		seed_density = 53333,
+		plants_lost = 100 * (1 - r$AdjHarea / r$Harea)
 	)
 
 	##### Fertilizers #####
@@ -144,7 +152,7 @@ notes <- "
 	hasN <- d$N_fertilizer > 0
 	d$fertilizer_date[hasN] <- paste(d$planting_date[hasN], fn_date[hasN], sn_date[hasN], sep=";")
 	
-	d <- d[!is.na(d$yield), ]
+	d <- d[!(is.na(d$yield) & is.na(d$yield_adj)), ]
 	d$seed_weight[d$seed_weight > 600] <- NA
 
 	d$yield_isfresh <- NA

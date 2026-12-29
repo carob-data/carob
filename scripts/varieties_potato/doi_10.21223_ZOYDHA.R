@@ -9,7 +9,7 @@
 ##   were harvested. The "Croquis" sheet gives one 14 m row per entry and rep, 0.35 m between plants
 ##   and 0.75 m between rows ("No. plts/rep: 40"). TTYNA in the source (TTWP / 2.625 m2) therefore
 ##   overestimates yield about three times. Yield is computed as TTWP / (30 x 0.35 m x 0.75 m = 7.875 m2),
-##   not adjusted for missing plants; TTYNA and TTYA are not used (yield_adj_ is computed instead). Plot of 30 plants confirmed by
+##   not adjusted for missing plants; TTYNA is not used. Plot of 30 plants confirmed by
 ##   V. Hualla (CIP).
 ## - Fertilizer (NPK 180-180-160; diammonium phosphate, ammonium nitrate, potassium chloride) comes
 ##   only from a note in the "Croquis" sheet. It is assumed to be kg/ha of N-P2O5-K2O.
@@ -31,8 +31,6 @@
 ## senescence_score_: senescence score (SE), 75 days after planting ("Precoc 75 dias")
 ## tuber_uniformity_: tuber uniformity score at harvest (Tub_Unif)
 ## (days after planting from the column names in the "Original_Elisa" sheet)
-## yield_adj_: total tuber yield adjusted for missing plants (kg/ha), TTWP / NPH x 38095 plants/ha
-##   (30 plants per 7.875 m2); equivalent to TTYA in the source (t/ha) x 1000
 
 carob_script <- function(path) {
 
@@ -53,10 +51,10 @@ An evaluation of 23 clones was conducted in the Poroma area of Nazca during the 
 		design = "randomized complete block design",
 		data_type = "experiment",
 		treatment_vars = "variety",
-		response_vars = "yield;yield_adj_",
+		response_vars = "yield",
 		notes = NA,
 		carob_contributor = "Vilma Hualla",
-		carob_LLM = "Claude Opus 5.5",
+		carob_LLM = "Claude Opus 5.5; Claude Opus 5.6",
 		carob_date = "2026-11-09",
 		carob_completion = 80,
 		carob_effort = 3
@@ -109,8 +107,9 @@ An evaluation of 23 clones was conducted in the Poroma area of Nazca during the 
 		seed_density = 10000 / (0.35 * 0.75),
 		plant_density = as.numeric(r$NPH) * 10000 / plot_area,
 		plot_area = plot_area,
-		# yield adjusted for missing plants: weight per harvested plant x plants planted per ha
-		yield_adj_ = as.numeric(r$TTWP) / as.numeric(r$NPH) * 10000 / (0.35 * 0.75),
+		# yield adjusted for missing plants, as reported: weight per harvested plant x 38,095 plants/ha
+		yield_adj = as.numeric(r$TTYA) * 1000,
+		plants_lost = 100 * (1 - as.numeric(r$NPH) / 30),
 		row_spacing = 75,
 		plant_spacing = 35,
 		plant_uniformity_ = as.integer(r$Plant_Unif),

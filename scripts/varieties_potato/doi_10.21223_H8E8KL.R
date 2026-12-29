@@ -9,10 +9,14 @@ carob_script <- function(path) {
 
 issues <- "
 	20 of the 60 yields differ from those in doi:10.21223/MXKUIK, and replicates have other numbers.
+	Huamachuco, exp2: the adjusted total yield (TTYA) is a copy of the adjusted marketable yield (MTYA). It is lower than the observed yield; yield_adj is missing for this trial.
 "
 
 notes <- "
 	duplicate_of: the trials in Cajamarca and Huamachuco (exp3), 60 records, are also in doi:10.21223/MXKUIK.
+	yield and yield_marketable are the observed yields (TTYNA, MTYNA).
+	yield_adj is the source's yield adjusted for missing plants (TTYA).
+	NOT PROCESSED: marketable yield adjusted for missing plants (MTYA).
 "
   
   uri <- "doi:10.21223/H8E8KL"
@@ -31,6 +35,7 @@ notes <- "
     response_vars = "yield",
     notes = NA,
     carob_contributor = "Maryam Yahya",
+    carob_LLM = "Claude Opus 5.6",
     carob_date = "2026-09-07",
     carob_completion = 85,
     carob_effort = 3.5
@@ -86,8 +91,13 @@ notes <- "
     is_survey = FALSE,
     irrigated = NA,
     yield_part = "tubers",
-    yield = r$TTYA * 1000,
-    yield_marketable = r$MTYA * 1000,
+    yield = r$TTYNA * 1000,
+    yield_marketable = r$MTYNA * 1000,
+    # TTYA has the values of MTYA in exp2
+    yield_adj = ifelse(r$trial_id == "H8E8KL_Huamachuco_exp2", NA, r$TTYA * 1000),
+    # plots of 45 m2 (10 * TTWP / TTYNA)
+    seed_density = r$NTP * 10000 / 45,
+    plants_lost = 100 * (1 - r$NPH / r$NTP),
     yield_moisture = NA,
     yield_isfresh = TRUE,
     planting_date = "2020",

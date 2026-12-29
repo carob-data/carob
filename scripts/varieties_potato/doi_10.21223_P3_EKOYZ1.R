@@ -27,6 +27,16 @@ carob_script <- function(path) {
   was used, with 4 sets and 3 replications of 50 genotypes per progeny.
   "
   
+issues <- "
+	In 50 plots fewer than 50 tubers were planted (26 to 49, column ntp), but yield was computed with the same plot area (13.5 m2). In these plots yield_adj is for a plot with 50 plants.
+"
+
+notes <- "
+	yield and yield_marketable are the observed yields (TTYNA, MTYNA).
+	yield_adj is the source's yield_fresh, that is weight per harvested plant x 37,037 plants/ha (TTYA).
+	NOT PROCESSED: marketable yield adjusted for missing plants (MTYA).
+"
+
   uri <- "doi:10.21223/P3_EKOYZ1"
   group <- "varieties_potato"
   
@@ -42,6 +52,7 @@ carob_script <- function(path) {
     response_vars = "yield",
     notes = NA,
     carob_contributor = "Maryam Yahya",
+    carob_LLM = "Claude Opus 5.6",
     carob_date = "2026-09-15",
     carob_completion = 80,
     carob_effort = 3.5
@@ -82,10 +93,15 @@ carob_script <- function(path) {
     is_survey = FALSE,
     irrigated = NA,
     yield_part = "tubers",
-    ## yield_fresh = TTYA (Total tuber yield adjusted) - t/ha
-    yield = r$yield_fresh * 1000,
-    ## mtya = MTYA (Marketable tuber yield adjusted) - t/ha
-    yield_marketable = r$mtya * 1000,
+    ## observed yields, t/ha
+    yield = r$ttyna * 1000,
+    yield_marketable = r$mtyna * 1000,
+    ## yield_fresh = TTYA (total tuber yield adjusted for missing plants), t/ha
+    yield_adj = r$yield_fresh * 1000,
+    ## all plots are 13.5 m2 (10 * ttwp / ttyna)
+    seed_density = r$ntp * 10000 / 13.5,
+    ## the source uses nph / 50 to adjust the yield, so all plants of the plot were harvested
+    plants_lost = 100 * (1 - r$nph / r$ntp),
     yield_moisture = NA,
     yield_isfresh = TRUE,
     latitude = as.numeric(r$latitude),
@@ -103,5 +119,5 @@ carob_script <- function(path) {
     soil_texture = tolower(r$soil_texture)
   )
   
-  carobiner::write_files(path, meta, d)
+  carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

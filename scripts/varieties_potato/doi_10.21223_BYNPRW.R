@@ -11,6 +11,16 @@ Yield evaluation for 15 advanced clones from LBHT x LTVR population 2018 growing
 "
 
   
+issues <- "
+	The Installation sheet and the description give plots of 8 plants (1.8 m2), but 16 tubers were planted per plot (NTP) and the yields are computed for 3.6 m2 (TTWP / TTYNA). The latter is used.
+"
+
+notes <- "
+	yield and yield_marketable are the observed yields (TTYNA, MTYNA).
+	yield_adj is the source's yield adjusted for missing plants (TTYA).
+	NOT PROCESSED: marketable yield adjusted for missing plants (MTYA).
+"
+
    uri <- "doi:10.21223/BYNPRW"
    group <- "varieties_potato"
    ff <- carobiner::get_data(uri, path, group)
@@ -25,6 +35,7 @@ Yield evaluation for 15 advanced clones from LBHT x LTVR population 2018 growing
          response_vars = "yield;yield_marketable", 
          carob_contributor= "Cedric Ngakou", 
          carob_effort = NA,
+         carob_LLM = "Claude Opus 5.6",
          carob_date="2025-08-01",
          carob_completion=100,
          notes=NA
@@ -48,8 +59,11 @@ Yield evaluation for 15 advanced clones from LBHT x LTVR population 2018 growing
       plot_id= as.character(r1$PLOT),
       rep= as.integer(r1$REP),
       variety= r1$INSTN,
-      yield_marketable= r1$MTYNA,
-      yield= r1$TTYNA,
+      # t/ha to kg/ha
+      yield_marketable= r1$MTYNA * 1000,
+      yield= r1$TTYNA * 1000,
+      yield_adj= r1$TTYA * 1000,
+      plants_lost= 100 * (1 - r1$NPH / r1$NTP),
       crop= rr$Crop,
       trial_id= rr$Trial_name,
       planting_date= as.character(as.Date(rr$Begin_date, format = "%d/%m/%Y")),
@@ -64,8 +78,8 @@ Yield evaluation for 15 advanced clones from LBHT x LTVR population 2018 growing
       longitude= as.numeric(rr$Longitude),
       row_spacing= 75,
       plant_spacing= 30,
-      plot_area= 1.8/10000,
-      plant_density= (8/1.8)*10000
+      plot_area= 3.6,
+      seed_density= 44444
       
    ) 
    
@@ -76,8 +90,10 @@ Yield evaluation for 15 advanced clones from LBHT x LTVR population 2018 growing
       plot_id= as.character(r2$PLOT),
       rep= as.integer(r2$REP),
       variety= r2$INSTN,
-      yield_marketable= r2$MTYNA,
-      yield= r2$TTYNA,
+      yield_marketable= r2$MTYNA * 1000,
+      yield= r2$TTYNA * 1000,
+      yield_adj= r2$TTYA * 1000,
+      plants_lost= 100 * (1 - r2$NPH / r2$NTP),
       crop= rr$Crop,
       trial_id= rr$Trial_name,
       planting_date= as.character(as.Date(rr$Begin_date, format = "%d/%m/%Y")),
@@ -92,8 +108,8 @@ Yield evaluation for 15 advanced clones from LBHT x LTVR population 2018 growing
       longitude= as.numeric(rr$Longitude),
       row_spacing= 75,
       plant_spacing= 30,
-      plot_area= 1.8/10000,
-      plant_density= (8/1.8)*10000
+      plot_area= 3.6,
+      seed_density= 44444
    ) 
    
  d <- rbind(d1, d2)   
@@ -111,7 +127,7 @@ Yield evaluation for 15 advanced clones from LBHT x LTVR population 2018 growing
 	d$yield_isfresh <- as.numeric(NA) #needs to be checked
 	d$yield_moisture <- as.numeric(NA) #needs to be checked
 
-carobiner::write_files(path, meta, d)
+carobiner::write_files(path, meta, d, issues=issues, notes=notes)
    
 }
 

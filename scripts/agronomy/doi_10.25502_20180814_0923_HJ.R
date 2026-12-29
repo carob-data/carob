@@ -7,11 +7,14 @@ carob_script <- function(path) {
 
 issues <- "
 	Hard-coded planting (2015-12-29) and harvest (2016-06-01) dates ignore field PlntDa and likely 4-year Mac-Excel shift (DT2011).
-	Here the yields are adjusted for the number of plants, and those in doi:10.7910/DVN/C6DIIC are not.
+	In 28 plots the adjusted yield (yield_adj) is less than what follows from the number of plants.
 "
 
 notes <- "
 	Mapped raw numeric Season 1 to 'first'.
+	yield and fwy_residue are the observed yields (TGrainYld, TStoverYld). yield_adj is the source's grain yield adjusted for the number of plants (Grn.yld.adj).
+	plants_lost is from the adjusted harvest area (Adj.Harea), the number of plants in the net plot (Pno.) / 5.33 plants per m2, that the source used to adjust the yield.
+	Not processed: Adj.StoverYld, stover yield adjusted for the number of plants.
 	Yield moisture and yield_isfresh are not reported in the dataset.
 	Not processed: kasungu_dt2011_plant.csv (plant-level growth measurements) not processed.
 	duplicate_in: 270 records are also in doi:10.7910/DVN/C6DIIC, a compilation of all AfSIS sites, that has 176 plots of this site.
@@ -28,6 +31,7 @@ notes <- "
 		data_organization = "IITA;ICRISAT;ABC", 
 		carob_contributor="Cedric Ngakou", 
 		carob_effort = NA,
+		carob_LLM = "Claude Opus 5.6",
 		carob_date="2023-04-04",
 		data_type="experiment",
 		response_vars = "yield",
@@ -46,8 +50,12 @@ notes <- "
 	d1 <- r1[, c("FieldID", "Site", "Cluster", "Field", "Flat", "Flong", "Village", "Season", "Soil.texture.class", "TCrop", "PCrop1", "FType1", "MType1")]
 	colnames(d1) <- c("trial_id", "site", "cluster", "field", "latitude", "longitude", "location", "season", "soil_type", "crop", "previous_crop", "fertilizer_type", "OM_type")
 
-	d2 <- r2[, c("Cluster", "Field", 'Rep', 'TrtDesc', 'Adj.StoverYld', 'Grn.yld.adj')]
-	colnames(d2) <- c("cluster", "field", "rep", "treatment", "fwy_residue", "yield")
+	d2 <- r2[, c("Cluster", "Field", 'Rep', 'TrtDesc', 'TStoverYld', 'TGrainYld', 'Grn.yld.adj', 'Harea', 'Adj.Harea')]
+	colnames(d2) <- c("cluster", "field", "rep", "treatment", "fwy_residue", "yield", "yield_adj", "harea", "adj_harea")
+	# plants lost in the net plot; the density at planting is 5.33 plants per m2 (75 x 25 cm)
+	d2$plants_lost <- 100 * (1 - d2$adj_harea / d2$harea)
+	d2$seed_density <- 53333
+	d2$harea <- d2$adj_harea <- NULL
 
 	#merge d1 and d2
 	d2 <- d2[!is.na(d2$yield), ]
@@ -70,6 +78,7 @@ notes <- "
 	d$OM_used <- !is.na(d$OM_type)
 
 	d$yield <- d$yield*1000 # t/ha to kg/ha
+	d$yield_adj <- d$yield_adj*1000
 	d$fwy_residue <- d$fwy_residue*1000 # t/ha, same scale as grain
 
 	# fix name 

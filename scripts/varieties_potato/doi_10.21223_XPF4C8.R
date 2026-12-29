@@ -6,10 +6,12 @@ carob_script <- function(path) {
 
 issues <- "
 	Two yields of CIP395123.6 in the second trial differ from those in doi:10.21223/JKNWBC.
+	The plots are 40.5 m2 in the Installation sheet (used here), but the yields in the source (TTYNA, TTYA) are computed for 45 m2, and are 10% lower. It is not known which one is right.
 "
 
 notes <- "
 	duplicate_in: the plots of CIP395123.6, Canchan and Unica (18 records) are also in doi:10.21223/JKNWBC.
+	NOT PROCESSED: yield adjusted for missing plants (TTYA, MTYA), because it is for another plot size than yield.
 "
     
     uri <- "doi:10.21223/XPF4C8"
@@ -26,6 +28,7 @@ notes <- "
         response_vars = "yield;yield_marketable", 
         carob_contributor = "Henry Juarez",
         carob_effort = NA,
+        carob_LLM = "Claude Opus 5.6",
         carob_date = "2024-09-13",
         notes = NA
     )
@@ -58,7 +61,8 @@ notes <- "
             # each trial has its own dates (dd/mm/yyyy)
             planting_date = as.character(as.Date(trimws(n$Planting), "%d/%m/%Y")),
             harvest_date = as.character(as.Date(trimws(n$Harvest), "%d/%m/%Y")),
-            plant_density = as.numeric(n$`Planting_density_(plants/Ha)`),
+            plants_lost = 100 * (1 - as.numeric(r$NPH) / as.numeric(r$NTP)),
+            seed_density = as.numeric(n$`Planting_density_(plants/Ha)`),
             row_spacing = as.numeric(n$`Distance_between_rows_(m)`) * 100,
             plant_spacing = as.numeric(n$`Distance_between_plants_(m)`) * 100,
             trial_id = gsub(".xls|.xlsx", "", basename(f[file_index_1]))

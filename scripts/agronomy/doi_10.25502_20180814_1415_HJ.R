@@ -17,7 +17,7 @@ to NPK (no lime treatment at Pampaida)."
   
 issues <- "
 	variety = \"Oba Super 2\" is hard-coded and absent from raw files; verify source.
-	Here the yields are adjusted for the number of plants, and those in doi:10.7910/DVN/C6DIIC are not.
+	The method used to adjust the yields is not clear. The adjusted grain yield is 0.4 to 6.4 times the observed yield, and the factor is not the same as for stover. The number of plants is not reported.
 "
 
 notes <- "
@@ -25,7 +25,9 @@ notes <- "
 	Season set to \"first\" from publication; r4$Season (\"d1\"/\"d2\"/\"d3\") is a field code.
 	Planting dates back-calculated from r3$Date_Mac minus r3$Period (period = 14); r3$Date is shifted +4 years.
 	Fertilizer N/P/K/Ca/Mg/S/Zn rates, manure amount, 12.5% yield moisture, spacing, and 25 m2 plot_area taken from Kihara et al. 2016 (Table 2).
-	Adj_StoverYld is already in kg/ha despite \"t/ha\" label in metadata; harvest_date unreported.
+	yield and dmy_residue are the observed yields (TGrainYld, TStoverYld). yield_adj is the source's adjusted grain yield (TGrainYld_adj).
+	Not processed: Adj_StoverYld, adjusted stover yield.
+	harvest_date unreported.
 
 	Not processed: Cob fresh weight (CobFW/SSCobFW/AdjCobFW.kg.ha.) skipped as overlapping with grain/stover.
 	duplicate_in: 270 records are also in doi:10.7910/DVN/C6DIIC, a compilation of all AfSIS sites, that has 267 plots of this site.
@@ -45,6 +47,7 @@ notes <- "
       response_vars = "yield;dmy_residue;dmy_total",
       related_to = "soil:doi_10.7910_DVN_C6DIIC;overlaps:doi_10.7910_DVN_C6DIIC",
       carob_contributor = "Stella Muthoni",
+      carob_LLM = "Claude Opus 5.6",
       carob_date = "2026-06-30",
       carob_completion = 90,
       carob_effort = 5 #most time spent decoding the uniqueID linkage and other definition in publication
@@ -182,9 +185,12 @@ notes <- "
     row_spacing = 75,
     plot_area = 25,
     yield_part = "grain",
-    yield = master$TGrainYld_adj * 1000,
+    yield = master$TGrainYld * 1000,
+    yield_adj = master$TGrainYld_adj * 1000,
+    # 75 x 25 cm
+    seed_density = 53333,
     yield_moisture = 12.5,
-    dmy_residue = master$Adj_StoverYld,
+    dmy_residue = master$TStoverYld * 1000,
     dmy_total = master$TPlntBiom * 1000
   )
   

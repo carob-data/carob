@@ -12,6 +12,16 @@ four replications, aiming to assess the performance of these clones
 under prolonged rainfall.
 "
   
+issues <- "
+	Kisima, plot 6: the number of plants harvested is zero, but the marketable yield is 19 kg. plant_density and plants_lost are missing for this plot.
+"
+
+notes <- "
+	The source only has the weight of marketable tubers, so yield is missing.
+	yield_marketable is the observed yield (MTYNA). It was computed from the weight per plot because MTYNA is not reported for Baraka.
+	NOT PROCESSED: marketable yield adjusted for missing plants (MTYA).
+"
+
   uri <- "doi:10.21223/FBZ6JS"
   group <- "varieties_potato"
   
@@ -24,9 +34,10 @@ under prolonged rainfall.
     design = "randomized complete block design",
     data_type = "experiment",
     treatment_vars = "variety",
-    response_vars = "yield",
+    response_vars = "yield_marketable",
     notes = NA,
     carob_contributor = "Maryam Yahya",
+    carob_LLM = "Claude Opus 5.6",
     carob_date = "2026-08-27",
     carob_completion = 85,
     carob_effort = 0.5
@@ -62,8 +73,6 @@ under prolonged rainfall.
     rr$location <- locations[i]
     rr
   })
-  #Baraka does not have MTYA. Compute from weight per plant, number of plants, and plot size
-  r[[1]]$MTYA <- r[[1]]$MTWPL * r[[1]]$NTP / 1.08
   #Baraka does not have PPE
   r[[1]]$PPH <- 100 * r[[1]]$NPH / r[[1]]$NTP
   r <- do.call(carobiner::bindr, r)
@@ -83,7 +92,10 @@ under prolonged rainfall.
     is_survey = FALSE,
     irrigated = NA,
     yield_part = "tubers",
-    yield = r$MTYA * 1000,
+    # only the marketable yield was reported
+    yield = NA_real_,
+    # observed: weight per plot (kg) / plot size (10.8 m2 in all trials); the same as MTYNA
+    yield_marketable = r$MTWP * 10000 / 10.8,
     yield_moisture = NA_real_,
     yield_isfresh = TRUE,
     latitude = latitude[loc_idx],
@@ -94,15 +106,16 @@ under prolonged rainfall.
     harvest_date = harvest[loc_idx],
 	seed_density = seeddens[loc_idx],
 	plant_density = seeddens[loc_idx] * r$PPH / 100,
-	tuber_density = r$MTYA * 1000000 / r$ATMW
+	plants_lost = 100 - r$PPH,
+	tuber_density_marketable = r$NMTP * 10000 / 10.8
   )
 
-## original computationin xls went wrong because d$plant_density == 0
-  i <- which(is.na(d$yield))
-  d$yield[i] <- r$MTYNA[i] * 1000   
-  d$plant_density[i] <- NA	
-  
-  d$yield_marketable <- d$yield	
-	
-  carobiner::write_files(path, meta, d)
+## one plot in Kisima has a yield but no harvested plants
+  i <- which(d$plant_density == 0 & d$yield_marketable > 0)
+  d$plant_density[i] <- NA
+  d$plants_lost[i] <- NA
+## no tubers counted, but there is a yield
+  d$tuber_density_marketable[d$tuber_density_marketable == 0 & d$yield_marketable > 0] <- NA
+
+  carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

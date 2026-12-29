@@ -213,6 +213,66 @@
 
 
 
+# The area (m2) that was harvested, for a dataset (all plots of a trial have the same design).
+#
+# plotLength x plotWidth is the whole plot. In many trials only a net plot was harvested, without the
+# border plants, e.g. 10 plants (8 m2) of a plot of 22 m2, and the weights per plot are for the net plot.
+#
+# The area is, in this order:
+# 1. weight per plot / reported yield (of the roots, or otherwise of the shoots), if that is the same in at least 90% of the plots;
+# 2. 0.8 m2 per plant, if the plot (at least 16 m2) has more than 1.5 m2 for each plant harvested in the
+#    plot with most harvested plants, and that number is 5, 10 or 20. This is an assumption. But it was the
+#    net area in all 91 trials with such plots that also report a yield;
+# 3. unknown (NA), for other plots with more than 1.5 m2 per harvested plant;
+# 4. the whole plot
+cassava_harvest_area <- function(r, plot_area) {
+
+	num <- function(x) if (is.null(x)) NULL else suppressWarnings(as.numeric(x))
+
+	# area (m2) from weight (kg/plot) and yield (t/ha)
+	implied_area <- function(weight, yield) {
+		if (is.null(weight) || is.null(yield)) return(NA)
+		i <- which(weight > 0 & yield > 0)
+		if (length(i) < 3) return(NA)
+		a <- 10 * weight[i] / yield[i]
+		m <- median(a)
+		# areas below 2 m2 indicate that the yield is not in t/ha
+		if ((m < 2) || (mean(abs(a/m - 1) < 0.05) < 0.9)) return(NA)
+		round(m, 1)
+	}
+
+	area <- implied_area(num(r$fresh.storage.root.weight.per.plot.CO_334.0000012), num(r$fresh.root.yield.CO_334.0000013))
+	if (is.na(area)) {
+		area <- implied_area(num(r$fresh.shoot.weight.measurement.in.kg.per.plot.CO_334.0000016), num(r$top.yield.CO_334.0000017))
+	}
+	if (!is.na(area)) return(area)
+
+	hv <- num(r$plant.stands.harvested.counting.CO_334.0000010)
+	gross <- median(plot_area, na.rm=TRUE)
+	# ignore counts that are not possible
+	hv <- hv[which(hv > 0 & hv <= gross / 0.8)]
+	if ((length(hv) == 0) || ((gross / max(hv)) <= 1.5)) return(plot_area)
+	if ((gross >= 16) && (max(hv) %in% c(5, 10, 20))) return(0.8 * max(hv))
+	NA
+}
+
+
+# TRUE if the reported yield is the weight per harvested plant times a constant number of plants per ha
+# (yield adjusted for missing plants), and not the weight per plot divided by a constant area
+cassava_yield_is_adjusted <- function(r) {
+	num <- function(x) if (is.null(x)) NULL else suppressWarnings(as.numeric(x))
+	weight <- num(r$fresh.storage.root.weight.per.plot.CO_334.0000012)
+	yield <- num(r$fresh.root.yield.CO_334.0000013)
+	hv <- num(r$plant.stands.harvested.counting.CO_334.0000010)
+	if (is.null(weight) || is.null(yield) || is.null(hv)) return(FALSE)
+	i <- which(weight > 0 & yield > 0 & hv > 0)
+	if (length(i) < 3) return(FALSE)
+	same <- function(x) mean(abs(x / median(x) - 1) < 0.05)
+	area <- weight[i] / yield[i]
+	(same(area) < 0.6) && (same(area / hv[i]) >= 0.7)
+}
+
+
 process_cassava <- function(ff, location=NULL, adm1=NULL) {
 
 	f <- grep("\\.csv$", ff, value=TRUE)[!grepl("metadata", ff)]
@@ -241,13 +301,19 @@ process_cassava <- function(ff, location=NULL, adm1=NULL) {
 		on_farm = FALSE
 	)
 	# fresh root yield and dry yield are in t/ha; weights per plot are in kg and plot size is in m2
+	area <- cassava_harvest_area(r, d$plot_length * d$plot_width)
 	if (!is.null(r$fresh.root.yield.CO_334.0000013)) {
 		d$fwy_storage <- d$yield <- 1000 * r$fresh.root.yield.CO_334.0000013
+		if (cassava_yield_is_adjusted(r)) {
+			# the observed yield is not known
+			d$yield_adj <- d$yield
+			d$fwy_storage <- d$yield <- as.numeric(NA)
+		}
 	} else if (!is.null(r$fresh.storage.root.weight.per.plot.CO_334.0000012)) {
-		d$fwy_storage <- d$yield <- 10000 * r$fresh.storage.root.weight.per.plot.CO_334.0000012 / (d$plot_length * d$plot_width)
+		d$fwy_storage <- d$yield <- 10000 * r$fresh.storage.root.weight.per.plot.CO_334.0000012 / area
 	}
 	if (!is.null(r$fresh.shoot.weight.measurement.in.kg.per.plot.CO_334.0000016)) {
-		d$fwy_residue <- 10000 * r$fresh.shoot.weight.measurement.in.kg.per.plot.CO_334.0000016 / (d$plot_length * d$plot_width)	
+		d$fwy_residue <- 10000 * r$fresh.shoot.weight.measurement.in.kg.per.plot.CO_334.0000016 / area
 	}
 	if (!is.null(r$dry.yield.CO_334.0000014)) {
 		d$dmy_storage <- 1000 * r$dry.yield.CO_334.0000014

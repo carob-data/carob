@@ -5,6 +5,16 @@ carob_script <- function(path) {
 
 "During the period 2020-2021, experiments were planted to study the phenotypic stability of tuber yield in thirty advanced clones of the B3C3 population, using the Row-Column statistical design with three replications of ten plants in each experiment. Amarilis, Canchan and Chucmarina var"
     
+issues <- "
+	The Installation sheet has 150 plants per plot and a plot size of 40.5 m2, but 10 tubers were planted per plot (NTP) and the yields in the source are computed for 2.7 m2 (TTWP / TTYNA). The latter is used.
+"
+
+notes <- "
+	yield and yield_marketable are the observed yields; the same as TTYNA and MTYNA.
+	yield_adj is the source's yield adjusted for missing plants (TTYA).
+	NOT PROCESSED: marketable yield adjusted for missing plants (MTYA).
+"
+
     uri <- "doi:10.21223/NZUS1C"
     group <- "varieties_potato"
     ff  <- carobiner::get_data(uri, path, group)
@@ -18,6 +28,7 @@ carob_script <- function(path) {
         response_vars = "yield;yield_marketable",
         carob_contributor = "Henry Juarez",
         carob_effort = NA,
+        carob_LLM = "Claude Opus 5.6",
         carob_date = "2024-09-13",
         notes = NA
     )
@@ -30,7 +41,8 @@ carob_script <- function(path) {
     n <- as.list(installation$Value)
     names(n) <- installation$Factor
     
-    plot_size <- as.numeric(n$`Plot_size_(m2)`)
+    # 10 plants per plot (NTP); the plot size of 150 plants (40.5 m2) in "Installation" is not for this trial
+    plot_size <- 2.7
     plot_adj <- 10000 / plot_size
     
     df <- data.frame(
@@ -38,13 +50,16 @@ carob_script <- function(path) {
         variety = r$INSTN,
         yield = as.numeric(r$TTWP) * plot_adj,
         yield_marketable = as.numeric(r$MTWP) * plot_adj,
+        yield_adj = as.numeric(r$TTYA) * 1000,
+        plants_lost = 100 * (1 - as.numeric(r$NPH) / as.numeric(r$NTP)),
+        plot_area = plot_size,
         country = 'Peru',
         adm1 = 'Huamachuco',
         longitude = -78.042709,
         latitude = -7.834356,
         planting_date = "2020-11-23" ,
         harvest_date = "2021-05-10",
-        plant_density = as.numeric(n$`Planting_density_(plants/Ha)`),
+        seed_density = as.numeric(n$`Planting_density_(plants/Ha)`),
         row_spacing = as.numeric(n$`Distance_between_rows_(m)`) * 100,
         plant_spacing = as.numeric(n$`Distance_between_plants_(m)`) * 100,
         trial_id = gsub(".xls|.xlsx", "", basename(f[1]))
@@ -70,7 +85,7 @@ carob_script <- function(path) {
     df$geo_from_source = FALSE
     df$N_fertilizer <- df$P_fertilizer <- df$K_fertilizer <- as.numeric(NA)
     
-	carobiner::write_files(path = path, metadata = meta, wide=df)
+	carobiner::write_files(path = path, metadata = meta, wide=df, issues=issues, notes=notes)
     
 }
 

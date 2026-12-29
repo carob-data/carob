@@ -13,7 +13,7 @@ Comment all non-obvious conversions and assumptions in code, and include URLs fo
 
 ## Yield & Moisture
 
-- **`yield`**: `kg/ha` fresh weight of `yield_part` (`t/ha * 1000`); compute `production / area` when both are given. Use the yield reported by the authors — do **not** adjust it for plant stand.
+- **`yield`**: `kg/ha` fresh weight of `yield_part` (`t/ha * 1000`); compute `production / area` when both are given. Use the observed yield reported by the authors — do **not** adjust it for plant stand. A yield that the source adjusted for missing plants goes in `yield_adj`, not in `yield`; see `carob-yield-stand`.
 - **Fresh vs. dry weight**: only **oven-dried** weight is dry weight (`dmy_*`, `yield_dry`, 0% moisture). **Air-dried** (or sun-dried) weight still contains moisture and is **fresh weight** (`fwy_*`, `yield_isfresh = TRUE`). This applies to yield, residue, total biomass, and all other plant parts.
 - **Missing yield**: check plant counts to distinguish crop failure (`0`) from unrecorded (`NA`).
 - **`yield_moisture`** (%): check whether the reported yield is adjusted to a standard moisture or is as harvested, and record the moisture of the reported yield. Air-dried is not 0% moisture. For a **fresh** yield with a reported dry-matter %, compute `yield_moisture = 100 - DM%` (do not create a separate DM% variable).
@@ -30,7 +30,7 @@ Comment all non-obvious conversions and assumptions in code, and include URLs fo
 ## Area & Per-Plot / Per-Plant Weights
 
 - **Area**: `ha` (`1 acre = 0.4046863 ha`).
-- **No per-plot / per-plant weights**: normalize weights and counts to per-ha using plot area or `plant_density`, and keep `*_density` so per-plant values remain recoverable.
+- **No per-plot / per-plant weights**: normalize weights and counts to per-ha using plot area or `plant_density`, and keep `*_density` so per-plant values remain recoverable. First check that the plot area is the area that was harvested (see `carob-yield-stand`).
 - If area/density is absent, drop `g/plant` / `mg/plant` weights and raw per-plot counts (e.g. harvested plants/ears or Striga counts per plot) and list them under `NOT PROCESSED` in `notes`. Keep only explicit terminag per-plant variables (e.g. `nodule_plant`, `ears_plant`, `seed_weight`).
 
 ## Fertilizer
