@@ -25,11 +25,11 @@ Effectiveness of 14 herbicides were compared during 2017 in El Batán, México. 
 "
 
 issues <- "
-	Harvest is recorded as 2017-12-09, about three months after maturity (111 days after emergence); kept as reported.
 	Weed counts and biomass: unclear whether a plot value is the sum of the two quadrats or of one quadrat.
 	Weed species are Spanish field-book names; elve and hierba del cancer could not be identified.
 	Weed group totals do not always equal the sum of the species columns.
 	Planting date is not reported; only the year is known.
+	Protocol gives 1.5 m wide beds but also 4 narrow beds per 3 m plot; 1.5 m used for the quadrat area.
 "
 
 notes <- "
@@ -38,11 +38,12 @@ notes <- "
 	Blanket management from the protocol: 30 m2 plots, 1.5 m wide permanent beds, 110 kg/ha seed, 150 kg N/ha as urea, 40 kg P2O5/ha as TSP, 1.5 kg/ha borax (180 g B/ha).
 	No potassium was applied, so K_fertilizer is 0.
 	Grain yield is reported at 12% moisture; the oven-dry grain yield is kept as yield_dry.
-	head_density is the counted number of spikes in 0.375 m2 per plot, converted to per ha.
+	head_density is from CountSpikes, the average of 4 counts in 50 cm per plot (AreaCount 0.375 m2), converted to per ha.
 	Weed counts per species and per weed group and weed dry weights, on three dates each, and the 2017-06-29 phytotoxicity score, are in the long table.
 	Weed counts and dry weights were converted to per ha with two 0.50 m x 1.5 m quadrats (1.5 m2) per plot.
 	Blank weed group totals were read as 0; blank species counts were left out.
 	Plant height is the average of 4 measurements per plot made on 2017-08-16.
+	Harvest date read as 2017-09-12: the Legend stores dates day/month swapped (CountSpikes shows 9 May, before the season).
 	NOT PROCESSED
 	DAT-BV101-17-Yield_Wheat.xlsx (Calculations): Grains/m2, WGrain/spike, DaysGrain, GrainRateA, GrainRateB, KernelRate are derived.
 	DAT-BV101-17-Yield_Wheat.xlsx (Calculations): harvest area, grain and subsample weights are intermediate variables.
@@ -60,10 +61,11 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "herbicide_product;herbicide_product_dose;weeding_done",
 		response_vars = "yield;yield_dry;plant_height;seed_weight;head_density;grains_per_spike;grain_test_weight;maturity_dae",
-		carob_contributor = NA,
+		carob_contributor = "Stella Muthoni",
 		carob_LLM = "Gemini 4 Neon; Claude Opus 5",
-		carob_date = "202?-??-??",
-		carob_completion = 90
+		carob_date = "2026-12-29",
+		carob_completion = 90,
+		carob_effort = 1
 	)
 
 	f1 <- ff[basename(ff) == "DAT-BV101-17-Yield_Wheat.xlsx"]
@@ -125,7 +127,8 @@ notes <- "
 		variety = "BV232-2016-Ent 13",
 		variety_code = "6569899",
 		planting_date = "2017",
-		harvest_date = "2017-12-09",
+		# Legend dates stored by Excel as month/day: "12/9/17" (12 Sep) became 2017-12-09
+		harvest_date = "2017-09-12",
 		yield_part = "grain",
 		yield = as.numeric(r1[[grep("^Yield_12", names(r1), value=TRUE)]]),
 		yield_moisture = 12,
