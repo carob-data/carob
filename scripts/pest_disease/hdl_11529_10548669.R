@@ -17,14 +17,15 @@ carob_script <- function(path) {
 "
 Evaluation of herbicides for weed control in beans in El Batán, México (2016)
 
-Effectiveness of herbicides were compared during 2016 in El Batan, Mexico. The results will be used to make recommendations to farmers for weed control.
+Effectiveness of herbicides were compared during 2016 in El Batán, México. The results will be used to make recommendations to maize farmers for weed control.
 "
 
 issues <- "
 	Weed counts and biomass: unclear whether a plot value is the sum of the two quadrats or of one quadrat.
 	Weed species are Spanish field-book names; elve, estrellita and l de paj could not be identified.
 	Weed group totals do not always equal the sum of the species columns (e.g. plot 103 on 2016-08-19).
-	Planting and harvest dates are not reported; only the year is known.
+	Weed-free plots 102 and 202 have weeds in the weed files but 0 in the Calculations sheet; weed files used.
+	Planting date not reported; weed samples at 30 and 45 DAS (5 and 23 Aug) suggest early July 2016.
 	Phytotoxicity scoring is required by the protocol but is not in any data file.
 "
 
@@ -37,11 +38,12 @@ notes <- "
 	Weed counts per species and per weed group, and weed dry weights, on two dates each, are in the long table.
 	Weed counts and dry weights were converted to per ha with two 0.50 m x 0.75 m quadrats (0.75 m2) per plot.
 	Blank weed group totals were read as 0; blank species counts were left out.
-	Test weight is reported in g/L in the workbook and divided by 10 to give kg/hL.
+	Test weight has no unit in the workbook; values of 786-819 were taken as g/L and divided by 10 to give kg/hL.
 	MISSING
 	Days to flowering and plant height, listed in the legend, were not recorded.
+	Harvest date; only the year (2016) is known.
 	NOT PROCESSED
-	DAT-BV101_BEANS-16.xlsx (Calculations): P_sco_45, H.ACHA45, H.AGOS45 repeat the second date of the weed workbooks.
+	DAT-BV101_BEANS-16.xlsx (Calculations): P_sco_45, H.ACHA45, H.AGOS45 repeat the second date of the weed workbooks, except for the weed-free plots.
 	DAT-BV101_BEANS-16.xlsx (Calculations): Grains/m2, Grains/spike, WStem, WGrain/spike are per-stem values or derived ratios.
 	DAT-BV101_BEANS-16.xlsx (Calculations): harvest area, subsample and 50-stem weights are intermediate variables.
 "
@@ -58,10 +60,11 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "herbicide_product;herbicide_product_dose;weeding_done",
 		response_vars = "yield;yield_dry;dmy_total;dmy_residue;harvest_index;seed_weight;grain_test_weight;stem_density;maturity_dae",
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Stella Muthoni",
+		carob_date = "2026-12-29",
 		carob_LLM = "Gemini 4 Neon; Claude Opus 5",
-		carob_completion = 90
+		carob_completion = 90,
+		carob_effort = 1
 	)
 
 	f1 <- ff[basename(ff) == "DAT-BV101_BEANS-16.xlsx"]
@@ -127,7 +130,7 @@ notes <- "
 		harvest_index = as.numeric(r1$HI),
 		seed_weight = as.numeric(r1$Thou),
 		stem_density = as.numeric(r1[["Spikes/m2"]]) * 10000,
-		# the workbook reports the test weight in g/L
+		# no unit in the workbook; values of 786-819 assumed to be g/L
 		grain_test_weight = as.numeric(r1[["Test weight"]]) / 10,
 		maturity_dae = as.numeric(r1$Maturity),
 		# blanket management from BV101-16-C-Bean.docx
