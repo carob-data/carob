@@ -10,7 +10,9 @@ Innovations in Technology, Institutional and Extension Approaches towards Sustai
 "
 
 issues <- "
-	Intercropping experiment only reports cereal grain_yield; rows with missing crop or yield are dropped, removing legume rows without yield.
+	Rows without crop or yield are dropped.
+	20 rows of sole crops are labelled Legume but have the name of a cereal and no harvested crop. It is not clear what was harvested; they are dropped.
+	In 17 rows of cereals the harvested crop is not the cereal in the name of the cropping system. The cropping system is used.
 	technology column (CA vs CONV) is commented out and omitted from treatment_vars.
 	Abstract mentions cowpea, but cowpea is not present in the data.
 	About 15% of the means by field and crop differ from the yields in doi:10.71682/10549345.
@@ -18,7 +20,7 @@ issues <- "
 
 notes <- "
 	Not processed: Basal bokashi and topdress urea rates (given in g/station with undefined station size), experience_crop_farming, crop_type, cropping_systems, and technology.
-	duplicate_in: 4553 records are also in doi:10.71682/10549345, that has one mean for each field and crop instead of the varieties.
+	duplicate_in: 4533 records are also in doi:10.71682/10549345, that has one mean for each field and crop instead of the varieties.
 "
 
 	uri <- "doi:10.5061/dryad.hmgqnk9kr"
@@ -81,6 +83,11 @@ notes <- "
 		## OM_amount = as.numeric(gsub("500g/station", 500,  r1$`basal fertilizer (bokash)_rate`))/1000, # kg/station
 		##N_fertilizer = as.numeric(gsub("3g/station", 3, r1$`topdress Urea application_rate`))*0.46/1000, # kg/station
 	)
+	# the yield is that of the cereal or of the legume
+	d$legume <- trimws(r1$crop_type) == "Legume"
+	i <- d$legume & !is.na(r1$legume_variety)
+	d$variety[i] <- r1$legume_variety[i]
+	d$variety[d$legume & is.na(r1$legume_variety)] <- NA
 	d <- d[(!is.na(d$crop)) & (!is.na(d$yield)), ]
 	
 	crop <- gsub(" ", "", d$crop)
@@ -97,6 +104,11 @@ notes <- "
 	d$intercropped <- !is.na(crop$X2)
 	d$intercrops <- crop$X2
 	d$intercrops[is.na(d$intercrops)] <- "none"
+	# "crops" is cereal_legume. In the rows of the legumes the crop is the legume, and the cereal is the intercrop
+	i <- d$legume & d$intercropped
+	d[i, c("crop", "intercrops")] <- d[i, c("intercrops", "crop")]
+	# sole crops labelled as legumes, with the name of a cereal
+	d <- d[!(d$legume & !d$intercropped), ]
     d$OM_type[d$OM_type == "bokash manure"] <- "compost" # presumably bokashi comost
 	d$residue_type[d$residue_type == "no"] <- "none"
   
@@ -118,7 +130,8 @@ notes <- "
 	
 	d$is_survey <- FALSE 
 	d$on_farm <- TRUE
-	d$yield_part <- "grain"
+	d$yield_part <- ifelse(d$legume, "seed", "grain")
+	d$legume <- NULL
 	d$country <- "Malawi" 
 	d$yield_isfresh <- TRUE
 	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)

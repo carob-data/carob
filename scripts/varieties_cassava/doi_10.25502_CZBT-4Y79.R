@@ -35,7 +35,7 @@ carob_script <- function(path) {
       variety_code= r$germplasmName,
       dmy_roots= r$dry.yield.CO_334.0000014*1000,
       yield= r$fresh.root.yield.CO_334.0000013*1000,
-      harvest_index= r$harvest.index.variable.CO_334.0000015,
+      harvest_index= 100 * r$harvest.index.variable.CO_334.0000015,
       mc1= r$cassava.mosaic.disease.severity.1.month.evaluation.CO_334.0000191,
       mc3= r$cassava.mosaic.disease.severity.3.month.evaluation.CO_334.0000192,
       mc6= r$cassava.mosaic.disease.severity.6.month.evaluation.CO_334.0000194,

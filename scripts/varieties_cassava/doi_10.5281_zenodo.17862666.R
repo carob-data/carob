@@ -48,7 +48,8 @@ This dataset provides field and environmental data from multi-location cassava t
 	  variety = r1$Cultivar,
 	  LAI = r1$LAI,
 	  plant_height = r1$Height,
-	  yield_moisture = r1$DM,
+	  # DM is dry matter content (%)
+	  yield_moisture = 100 - r1$DM,
 	  yield = r1$Yield*1000,
 	  root_HCN = r1$HCN*1000, # hydrogen cyanide 
 	  soil_pH = r1$pH30cm,

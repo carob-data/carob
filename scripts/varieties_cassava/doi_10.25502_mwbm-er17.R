@@ -6,7 +6,6 @@
 
 ## ISSUES
 # out of bounds: fwy_storage (800, 171200)
-# low yield (tons not kg?): cassava
 # NA detected: yield
 
 carob_script <- function(path) {

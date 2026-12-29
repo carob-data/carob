@@ -8,7 +8,6 @@ carob_script <- function(path) {
 issues <- "
 	Rows with missing yield are dropped.
 	One seed_density (44444) is applied uniformly to all treatments, including legumes.
-	The planting dates are one season later than those of the same yields in hdl:11529/10548832.
 	The legume yields of 2013, and four cowpea yields of 2015, differ from those in doi:10.7910/DVN/Z7M0AV.
 "
 
@@ -17,6 +16,7 @@ notes <- "
 	Set on_farm = FALSE and data_type = 'experiment' (Msekera Research Station).
 	Completed land_prep_method, planting_method, intercrops, and crop_rotation for all 10 treatments (replacing NAs on CA and sole-crop treatments with 'none'/'direct seeding').
 	Fertilizer rates and planting/harvest dates taken from the associated publication (doi:10.1016/j.agee.2021.107812).
+	The variable Year is the harvest year: the data were deposited in December 2016 and have 2016, and the yields are those of the same harvest years in hdl:11529/10548832.
 	Not reported in source: yield_moisture.
 	duplicate_of: the 160 records of maize are also in hdl:11529/10548832, with the same yields. That dataset has more sites.
 	duplicate_in: 191 records are also in doi:10.7910/DVN/Z7M0AV, that has nine seasons.
@@ -109,9 +109,9 @@ notes <- "
 	d$trial_id <- paste0("Msekera_", d$year)
 
 	dates <- data.frame(
-		year=2012:2016,
-		planting_date=c("2012-12-13", "2013-12-24", "2015-01-02", "2015-12-21", "2016-11-30"),
-		harvest_date=c("2013-05-01", "2014-05-09", "2015-06-02", "2016-05-08", "2017-05-08")
+		year=2012:2016, # of harvest
+		planting_date=c("2011-11-30", "2012-12-13", "2013-12-24", "2015-01-02", "2015-12-21"),
+		harvest_date=c("2012-05-23", "2013-05-01", "2014-05-09", "2015-06-02", "2016-05-08")
 	)
 	d <- merge(d, dates, by="year", all.x=TRUE)
 
@@ -135,7 +135,7 @@ notes <- "
 	# the maize is also in 10548832; found by season, treatment, replicate and yield
 	d$duplicate_of <- ifelse(d$crop %in% "maize", "hdl_11529_10548832", NA)
 	# also in Z7M0AV, except for the legumes of 2013, that have other yields there
-	d$duplicate_in <- ifelse((d$crop %in% "maize") | !grepl("2013", d$planting_date), "doi_10.7910_DVN_Z7M0AV", NA)
+	d$duplicate_in <- ifelse((d$crop %in% "maize") | (d$trial_id != "Msekera_2013"), "doi_10.7910_DVN_Z7M0AV", NA)
 
 	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }

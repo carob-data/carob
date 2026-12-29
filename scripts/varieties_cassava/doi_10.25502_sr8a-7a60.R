@@ -4,9 +4,6 @@
 ## NOTES
 # IITA cassava breeding trial (Cassavabase export); processed with the shared process_cassava() function.
 
-## ISSUES
-# low yield (tons not kg?): cassava
-
 carob_script <- function(path) {
 
 "

@@ -55,12 +55,13 @@ notes <- "
             adm3 = 'Majes',
             longitude =  -72.2874,
             latitude = -16.3766,
-            planting_date = "2020-08-20" ,
-            harvest_date = "2021-01-20",
+            # each trial has its own dates (dd/mm/yyyy)
+            planting_date = as.character(as.Date(trimws(n$Planting), "%d/%m/%Y")),
+            harvest_date = as.character(as.Date(trimws(n$Harvest), "%d/%m/%Y")),
             plant_density = as.numeric(n$`Planting_density_(plants/Ha)`),
             row_spacing = as.numeric(n$`Distance_between_rows_(m)`) * 100,
             plant_spacing = as.numeric(n$`Distance_between_plants_(m)`) * 100,
-            trial_id = gsub(".xls|.xlsx", "", basename(f[1]))
+            trial_id = gsub(".xls|.xlsx", "", basename(f[file_index_1]))
         )
         
         if (!is.null(r$AUDPC)) {
@@ -81,8 +82,8 @@ notes <- "
         df$yield_part <- "tubers"
         df$geo_from_source = FALSE
         df$N_fertilizer = 200
-        df$P_fertilizer = 220
-        df$K_fertilizer = 180
+        df$P_fertilizer = 220 / 2.29 # P2O5 and K2O, see the description
+        df$K_fertilizer = 180 / 1.2051
         
         return(df)
         

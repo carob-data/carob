@@ -5,8 +5,6 @@
 # IITA cassava breeding trial (Cassavabase export); processed with the shared process_cassava() function.
 
 ## ISSUES
-# empty character values: dmy_storage
-# bad datatype: dmy_storage (character, not numeric)
 # out of bounds: fwy_storage (400, 53600)
 
 carob_script <- function(path) {

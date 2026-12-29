@@ -18,7 +18,6 @@ issues <- "
 	Soil and rain values look partly copied or rescaled: soil N/P/K repeated across sites; OrgC 6-11 labelled \"%\" (taken as g/kg); rainfall in multiples of 100/33 at CRS, HRS, MFTC.
 	Other data issues, left as reported: CRS 2011 plots 15 and 17 used twice; one CRS 2010 plot missing; 4 MFTC 2019 plots with zero yield; two CRS seasons with unusual sowing-to-harvest times.
 	HRS 2017-2019 and CRS DiS-MC from 2010: unknown which split-plot rotation half was sampled; crop_rotation set to NA.
-	The planting dates at Msekera are one season earlier than those of the same yields in hdl:11529/10844.
 "
 
 notes <- "

@@ -46,7 +46,7 @@ Evaluation of yield benefits of certified cassava seed.
 	  seed_recycle=r1$Num_recycles,#number of cycles the seed was reused
 	  elevation=r1$Altitude,
 	  plot_area=r1$Plot_Size,
-	  harvest_index=r1$HI,
+	  harvest_index=100 * r1$HI,
 	  crop="cassava",
 	  yield=r1$tFRY*1000,
 	  yield_part="roots",

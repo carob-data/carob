@@ -13,7 +13,7 @@ carob_script <- function(path) {
       publication= NA,
       project=NA,
       data_type= "experiment",
-      response_vars = "yield",
+      response_vars = "yield;yield_marketable",
       treatment_vars = "variety",
       carob_contributor= "Cedric Ngakou",
       carob_effort = NA,
@@ -27,7 +27,8 @@ carob_script <- function(path) {
       crop="potato",
       variety= r$CIPN,
       rep= as.integer(r$Rep),
-      yield=r$MTYNA*1000, # to kg/ha
+      yield=r$TbYldNAj*1000, # total, to kg/ha
+      yield_marketable=r$MTYNA*1000,
       nodule_weight= r$`Fresh weight`,
       AUDPC= r$AUDPC /100,
       on_farm= TRUE,

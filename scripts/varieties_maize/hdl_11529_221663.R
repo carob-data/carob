@@ -7,6 +7,10 @@ carob_script <- function(path) {
 
 "This dataset contains information from on-farm validation trials conducted across 30 farmer fields in Local government areas of the sudan savanna AEZ in Kano. In each farmer field 10 plots (30 meter square each) were planted with a different combination of early maturing maize (10 varieties) under 3 different sowing densitie. Each plot is a different combination of variety and sowing data. Data was collected on tops weight at anthesis, cob yield and stover yield. (2017-12-10)"
 
+issues <- "
+	The name and the title in the file have 2016, but the metadata sheet has 20/6/2015 and 25/11/2015 as start and end dates, and the title of the dataset has 2015. 2015 is used.
+"
+
 notes <- "
 	duplicate_in: all 268 records are also in hdl:11529/10548312, with more variables.
 "
@@ -48,8 +52,8 @@ notes <- "
 	d$latitude <- 11.73
 	d$geo_from_source <- FALSE
 
-	d$planting_date <- "2015-06"
-	d$harvest_date  <- "2015-11"
+	d$planting_date <- "2015-06-20"
+	d$harvest_date  <- "2015-11-25"
 	
 	d$on_farm <- TRUE
 	d$is_survey <- FALSE
@@ -69,6 +73,6 @@ notes <- "
 	# the same file is in 10548312
 	d$duplicate_in <- "hdl_11529_10548312"
 
-	carobiner::write_files(path, meta, d, notes=notes)
+	carobiner::write_files(path, meta, d, issues=issues, notes=notes)
 }
 

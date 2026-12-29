@@ -216,7 +216,7 @@
 process_cassava <- function(ff, location=NULL, adm1=NULL) {
 
 	f <- grep("\\.csv$", ff, value=TRUE)[!grepl("metadata", ff)]
-	r <- read.csv(f) |> unique()
+	r <- read.csv(f, na.strings=c("NA", "#VALUE!")) |> unique()
 	fd <- dirname(f)
 	fj <- file.path(fd, paste0(basename(fd), ".json"))
 	m <- jsonlite::fromJSON(fj)$result
@@ -240,15 +240,18 @@ process_cassava <- function(ff, location=NULL, adm1=NULL) {
 		trial_id = r$studyName,
 		on_farm = FALSE
 	)
+	# fresh root yield and dry yield are in t/ha; weights per plot are in kg and plot size is in m2
 	if (!is.null(r$fresh.root.yield.CO_334.0000013)) {
 		d$fwy_storage <- d$yield <- 1000 * r$fresh.root.yield.CO_334.0000013
 	} else if (!is.null(r$fresh.storage.root.weight.per.plot.CO_334.0000012)) {
-		d$fwy_storage <- d$yield <- 1000 * r$fresh.storage.root.weight.per.plot.CO_334.0000012 / (d$plot_length * d$plot_width)
+		d$fwy_storage <- d$yield <- 10000 * r$fresh.storage.root.weight.per.plot.CO_334.0000012 / (d$plot_length * d$plot_width)
 	}
 	if (!is.null(r$fresh.shoot.weight.measurement.in.kg.per.plot.CO_334.0000016)) {
-		d$fwy_residue <- 1000 * r$fresh.shoot.weight.measurement.in.kg.per.plot.CO_334.0000016 / (d$plot_length * d$plot_width)	
+		d$fwy_residue <- 10000 * r$fresh.shoot.weight.measurement.in.kg.per.plot.CO_334.0000016 / (d$plot_length * d$plot_width)	
 	}
-	d$dmy_storage <- r$dry.yield.CO_334.0000014
+	if (!is.null(r$dry.yield.CO_334.0000014)) {
+		d$dmy_storage <- 1000 * r$dry.yield.CO_334.0000014
+	}
 	if (!is.null(r$dry.matter.content.percentage.CO_334.0000092)) {
 		d$yield_moisture <- 100 - r$dry.matter.content.percentage.CO_334.0000092
 	} else if (!is.null(d$dmy_storage)) {
@@ -259,7 +262,10 @@ process_cassava <- function(ff, location=NULL, adm1=NULL) {
 		d$yield_isfresh <- NA
 	}
 	
-	d$harvest_index <- r$harvest.index.variable.CO_334.0000015
+	if (!is.null(r$harvest.index.variable.CO_334.0000015)) {
+		# from ratio to %
+		d$harvest_index <- 100 * r$harvest.index.variable.CO_334.0000015
+	}
 	d$country[grepl("Tanzania|United Republic", d$country, ignore.case=TRUE)] <- "Tanzania"
 	d$country[d$country == "DRC"] <- "Democratic Republic of the Congo"
 	d$variety_alt[d$variety_alt == ""] <- NA

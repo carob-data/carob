@@ -22,6 +22,7 @@ issues <- "
 
 notes <- "
 	Separated land_prep_method (ploughing, ridge tillage, basins, none) from planting_method (manual, dibbling, direct seeding) and extracted intercrops and crop_rotation from treatment descriptions.
+	The variable year is the harvest year, as for the same yields in hdl:11529/10548832 and hdl:11529/10844.
 	Irrigation status, yield moisture, and yield_isfresh are not reported in the dataset.
 	duplicate_of: 192 records of 2012 to 2016 are also in hdl:11529/10844.
 	duplicate_of: the 160 records of maize of 2012 to 2016 are also in hdl:11529/10548832.
@@ -51,7 +52,8 @@ notes <- "
   
   d <- data.frame(
 		country=r$County, 
-		planting_date=as.character(r$year), 
+		planting_date=as.character(r$year - 1), # year is of harvest
+		harvest_date=as.character(r$year),
 		rep=r$Rep, 
 		crop=r$Crop, 
 		treatment=r$Treatdesc, 
@@ -96,7 +98,7 @@ notes <- "
 	d$latitude <- -13.64451
 	d$longitude <- 32.6447
 	d$geo_from_source <- FALSE
-	d$trial_id <- d$planting_date
+	d$trial_id <- d$harvest_date
 
 	# the seasons 2012 to 2016 are also in 10844; found by season, treatment, replicate and yield
 	same <- (d$trial_id %in% 2012:2016) & ((d$crop %in% "maize") | ((d$crop %in% "cowpea") & (d$trial_id %in% c(2012, 2015, 2016))) |

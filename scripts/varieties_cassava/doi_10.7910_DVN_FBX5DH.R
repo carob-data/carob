@@ -77,10 +77,10 @@ Cassava germplasm development at CIAT is centered on the development of improved
 	  variety_pedigree = r8$CROSS,
 	  variety_code = as.character(r8$GID),
 	  rep = r8$REP_NO,
-	  harvest_index = r8$HI,
+	  harvest_index = 100 * r8$HI,
 	  yield = r8$YIELDH,
 	  plant_height = r8$PHEIGH,
-	  yield_moisture = r8$DMATTE
+	  yield_moisture = 100 - r8$DMATTE
 	)
 	
 d1 <- merge(d1a, d1b, by="trial_id", all = TRUE)	
@@ -101,10 +101,10 @@ d1 <- merge(d1a, d1b, by="trial_id", all = TRUE)
 	  variety_pedigree = r9$CROSS,
 	  variety_code = as.character(r9$GID),
 	  rep = r9$REP_NO,
-	  harvest_index = r9$HI,
+	  harvest_index = 100 * r9$HI,
 	  yield = r9$YIELDH,
 	  plant_height = r9$PHEIGH,
-	  yield_moisture = r9$DMATTE
+	  yield_moisture = 100 - r9$DMATTE
 	)
 	
 	d2 <- merge(d2a, d2b, by="trial_id", all = TRUE)
@@ -127,10 +127,10 @@ d1 <- merge(d1a, d1b, by="trial_id", all = TRUE)
 	  variety_pedigree = r10$CROSS,
 	  variety_code = as.character(r10$GID),
 	  rep = r10$REP_NO,
-	  harvest_index = r10$HI,
+	  harvest_index = 100 * r10$HI,
 	  yield = r10$YIELDH,
 	  plant_height = r10$PHEIGH,
-	  yield_moisture = r10$DMATTE
+	  yield_moisture = 100 - r10$DMATTE
 	)
 	
 	d3 <- merge(d3a, d3b, by="trial_id", all = TRUE)
@@ -155,10 +155,10 @@ d1 <- merge(d1a, d1b, by="trial_id", all = TRUE)
 	  variety_pedigree = r11$CROSS,
 	  variety_code = as.character(r11$GI),
 	  rep = r11$REP_NO,
-	  harvest_index = r11$HI,
+	  harvest_index = 100 * r11$HI,
 	  yield = r11$YIELDH,
 	  plant_height = r11$PHEIGH,
-	  yield_moisture = r11$DMATTE
+	  yield_moisture = 100 - r11$DMATTE
 	)
 	
 	d4 <- merge(d4a, d4b, by="trial_id", all = TRUE)
@@ -181,10 +181,10 @@ d1 <- merge(d1a, d1b, by="trial_id", all = TRUE)
 	  variety_pedigree = r12$CROSS,
 	  variety_code = as.character(r12$GID),
 	  rep = r12$REP_NO,
-	  harvest_index = r12$HI,
+	  harvest_index = 100 * r12$HI,
 	  yield = r12$YIELDH,
 	  plant_height = r12$PHEIGH,
-	  yield_moisture = r12$DMATTE
+	  yield_moisture = 100 - r12$DMATTE
 	)
 	
 	d5 <- merge(d5a, d5b, by="trial_id", all = TRUE)
@@ -217,8 +217,9 @@ d1 <- merge(d1a, d1b, by="trial_id", all = TRUE)
 	d$irrigated <- NA
 	d$N_fertilizer <- d$P_fertilizer <- d$K_fertilizer <- as.numeric(NA)
 	
-	## drop two rows with yield_moisture more than 100% 
-	d <- d[which(d$yield_moisture <=100),]
+	## DMATTE is the dry matter content (%), see the traits dictionary
+	## a dry matter content of more than 100% is impossible
+	d$yield_moisture[which(d$yield_moisture < 0)] <- NA
 	
 	## remove duplicate records
 	d <- unique(d)

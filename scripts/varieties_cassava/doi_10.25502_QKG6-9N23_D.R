@@ -38,8 +38,8 @@ carob_script <- function(path) {
          plot_width= r$plotWidth,
          plot_length= r$plotLength,
          plot_area= r$plotWidth*r$plotLength, # m2
-         fwy_residue= 1000 * r$fresh.shoot.weight.measurement.in.kg.per.plot.CO_334.0000016 / plotSize,
-         yield = 1000 * r$fresh.storage.root.weight.per.plot.CO_334.0000012 / plotSize,
+         fwy_residue= 10000 * r$fresh.shoot.weight.measurement.in.kg.per.plot.CO_334.0000016 / plotSize,
+         yield = 10000 * r$fresh.storage.root.weight.per.plot.CO_334.0000012 / plotSize,
          mc1= r$cassava.mosaic.disease.severity.1.month.evaluation.CO_334.0000191,
          mc3= r$cassava.mosaic.disease.severity.3.month.evaluation.CO_334.0000192,
          Bb3= r$cassava.bacterial.blight.severity.3.month.evaluation.CO_334.0000175        

@@ -6,6 +6,7 @@ carob_script <- function(path) {
 "In 2019-2020 season, three clones with high levels of resistance to late blight were evaluated in adaptation and efficiency trials for tuber yield, dry matter content, frying and baking quality throughout Peru in six locations, compared to two varieties planted by farmers. and very well accepted by final consumers, Canchan and Unica, these are currently also used for frying in sticks, but without stability in all crops due to the genotype x environment interaction. The randomized complete block design was used with three replications of 150 plants, the fertilization dose was 200-220-180 Kg of NPK, using potassium sulfate as a source of potassium to improve frying quality. At harvest, samples were taken to determine dry matter, reducing sugar content, traditional and blanched frying color, and baking quality. The clone was equal to or superior to the controls for the yield of tubers, it presented good quality of frying color in all localities compared to the control varieties that did not present good quality of frying color in all localities, It is expected to complete all the documents requested by the Peruvian Seed Authority (SENASA) to be registered as a new potato variety with resistance to late blight and quality for frying and / or baking."
 
 notes <- "
+	The fertilizer rate (200-220-180 NPK) is taken as N, P2O5 and K2O, as for the same rate in the trials of the year before (doi:10.21223/JKNWBC and doi:10.21223/XPF4C8).
 	duplicate_in: the 36 records of Canchan and Unica are also in doi:10.21223/L9WDYD, as checks for CIP395123.6.
 	duplicate_in: the 36 records of Canchan and Unica are also in doi:10.21223/GQUPBQ, as checks for CIP396026.101.
 "
@@ -39,14 +40,12 @@ notes <- "
   d <- data.frame(
       rep = as.integer(r$Rep),
       variety = r$Clone,
-      yield = as.numeric(r$MTYNA) *1000,
-      yield_marketable = as.numeric(r$TTYNA) * 1000,
+      yield = as.numeric(r$TTYNA) * 1000, # total
+      yield_marketable = as.numeric(r$MTYNA) * 1000,
       AUDPC = as.numeric(r$AUDPC) / 100,
       country = 'Peru',
       location = r$Locations,
-      planting_date = "2020-02-17" ,
-      harvest_date = "2020-06-17",
-      trial_id = gsub(".xls", "", basename(f[1]))
+      trial_id = gsub("\\.xlsx$", "", basename(f[1]))
   )
   d <- d[!is.na(d$yield),]
   
@@ -58,16 +57,18 @@ notes <- "
   d$yield_part <- "tubers"
   d$geo_from_source = FALSE
   d$N_fertilizer = 200
-  d$P_fertilizer = 220
-  d$K_fertilizer = 180 
+  d$P_fertilizer = 220 / 2.29
+  d$K_fertilizer = 180 / 1.2051
   
   d <- d[!is.na(d$location),]
   
+  # coordinates and dates of the same six trials in GQUPBQ; the names of the files here have the same months
   geo <- data.frame(
-      location = c("Chinchao", "Jauja", "Licame", "Majes", "Uñigan", "Yanac"),
-      longitude = c(-78.611901,-77.859298, -77.871786, -76.067057, -75.419384, -72.245653),
-      latitude = c(-7.098178,-7.906375, -8.617975, -9.634471, -11.763526,-16.305186)
-      
+      location = c("Uñigan", "Licame", "Yanac", "Chinchao", "Jauja", "Majes"),
+      latitude = c(-6.5516594, -7.7667731, -7.8154676, -9.6146422, -11.7751615, -16.3242988),
+      longitude = c(-78.3891572, -77.834892, -78.0487063, -76.1287916, -75.5000068, -72.2878298),
+      planting_date = c("2020-11-05", "2020-11-18", "2020-11-23", "2020-11-07", "2020-11-20", "2021-02-17"),
+      harvest_date = c("2021-05-10", "2021-05-08", "2021-05-10", "2021-04-14", "2021-05-12", "2021-06-17")
   )
   
   d <- merge(d, geo, by = 'location', all.x=T)

@@ -4,9 +4,6 @@
 ## NOTES
 # IITA cassava breeding trial (Cassavabase export); processed with the shared process_cassava() function.
 
-## ISSUES
-# bad datatype: dmy_storage (character, not numeric)
-
 carob_script <- function(path) {
 
 "

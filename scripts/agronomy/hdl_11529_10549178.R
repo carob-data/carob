@@ -11,6 +11,8 @@ The key objectives of the study included assessing the interactions between geno
 
 issues <- "
 	Nkhotakota and Balaka each have three publication sites, so those coordinates were not merged on district.
+	Chinguluwe has 180 records harvested in 2017, and 90 in the other years. 90 of these have district Dowa, not Salima, and another variety (SC 627, not SC 719). The yields differ, so they are other plots. It is not clear where these were; they get the coordinates of Dowa.
+	All villages have a second set of district and community numbers in 2017, so these do not help to find the location.
 	Some treatment and land preparation labels differ from those of the same plots in doi:10.71682/10549314.
 "
 
