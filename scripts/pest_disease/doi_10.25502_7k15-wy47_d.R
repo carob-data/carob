@@ -7,10 +7,6 @@
 # weed_control: effectiveness of the weed control as scored in the field (%)
 # weed_biomass_dry: dry weight of the weeds (kg/ha)
 
-## NEW VALUES
-# weed_species: broadleaf; grass; sedge (classes of weeds)
-# weed_species: Bracharia longiseta; Croton linctus; Kylinga hyssopifolia; Passiflora nodiflora; Poulzozia cayanensis (as spelled in the data; not in terminag)
-
 carob_script <- function(path) {
 
 "
@@ -30,6 +26,7 @@ issues <- "
 	The fertilizer of the intercropped plots is not known.
 	The variety is not in the dataset; the paper on the sole crop trials has TME 419.
 	Cassava stem fresh weight exceeds 21 t/ha in 32 plots (up to 45.7 t/ha); kept as reported.
+	Five weed names do not exist (Bracharia longiseta, Croton linctus, Kylinga hyssopifolia, Passiflora nodiflora, Poulzozia cayanensis); only the genus was used.
 "
 
 notes <- "
@@ -230,7 +227,10 @@ notes <- "
 		"Sebastian spp" = "Sebastiania sp.", "Sedges" = "sedge", "Similax sp" = "Smilax sp.", "Spermacoce spp" = "Spermacoce sp.",
 		"Tridax pocumbens" = "Tridax procumbens", "Triumfetta spp" = "Triumfetta sp.", "Unidentified broadleaf" = "unidentified broadleaf",
 		"Unidentified grass" = "unidentified grass", "Urena spp" = "Urena sp.", "Veronia spp" = "Vernonia sp.", "Vicoa spp" = "Vicoa sp.",
-		"Wild corchorus" = "Corchorus sp."
+		"Wild corchorus" = "Corchorus sp.",
+		# these species do not exist (World Checklist of Vascular Plants); only the genus is used
+		"Bracharia longiseta" = "Brachiaria sp.", "Croton linctus" = "Croton sp.", "Kylinga hyssopifolia" = "Kyllinga sp.",
+		"Passiflora nodiflora" = "Passiflora sp.", "Poulzozia cayanensis" = "Pouzolzia sp."
 	))
 	dd <- carobiner::bindr(
 		species[!is.na(species$weed_density), ],

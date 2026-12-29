@@ -12,9 +12,7 @@
 # phytotoxicity_score: visual score of herbicide damage to the crop
 
 ## NEW VALUES
-# weed_species: "broadleaf", "grass" and "sedge" are the three weed groups counted by the protocol
-# weed_species: "all weeds" is the whole weed community, weighed together
-# weed_species: "elve", "hierba del cancer" are Spanish field-book names that could not be identified
+# weed_species: "elve" is a Spanish field-book name that could not be identified
 
 carob_script <- function(path) {
 
@@ -26,7 +24,7 @@ Effectiveness of 14 herbicides were compared during 2017 in El Batán, México. 
 
 issues <- "
 	Weed counts and biomass: unclear whether a plot value is the sum of the two quadrats or of one quadrat.
-	Weed species are Spanish field-book names; elve and hierba del cancer could not be identified.
+	Weed species are Spanish field-book names; elve could not be identified.
 	Weed group totals do not always equal the sum of the species columns.
 	Planting date is not reported; only the year is known.
 	Protocol gives 1.5 m wide beds but also 4 narrow beds per 3 m plot; 1.5 m used for the quadrat area.
@@ -127,7 +125,7 @@ notes <- "
 		variety = "BV232-2016-Ent 13",
 		variety_code = "6569899",
 		planting_date = "2017",
-		# Legend dates stored by Excel as month/day: "12/9/17" (12 Sep) became 2017-12-09
+		# Legend dates stored as text using month/day/year: "12/9/17" (12 Sep) became 2017-12-09
 		harvest_date = "2017-09-12",
 		yield_part = "grain",
 		yield = as.numeric(r1[[grep("^Yield_12", names(r1), value=TRUE)]]),
@@ -170,8 +168,8 @@ notes <- "
 		"Lech" = "Lactuca sp.", "Bromos" = "Bromus sp.", "Alpistillo" = "Phalaris sp.",
 		"Malva" = "Malva sp.", "Agrostis" = "Agrostis sp.", "Pasto" = "unidentified grass",
 		"Chayotillo" = "Sicyos angulatus", "H. Mora" = "Solanum nigrum", "H.Mora" = "Solanum nigrum",
-		"H del C" = "hierba del cancer", "H de Cancer" = "hierba del cancer",
-		"H.Cancer" = "hierba del cancer",
+		"H del C" = "Cuphea aequipetala", "H de Cancer" = "Cuphea aequipetala",
+		"H.Cancer" = "Cuphea aequipetala",
 		"H.ANCHA" = "broadleaf", "H.ANGOSTA" = "grass", "CIPERACEAS" = "sedge"
 	)
 

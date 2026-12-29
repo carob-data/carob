@@ -18,7 +18,7 @@
 ## NEW VALUES
 # weed_species: "broadleaf", "grass" and "sedge" are the three weed groups counted by the protocol
 # weed_species: "all weeds" is the whole weed community, weighed together
-# weed_species: "elve", "hierba del cancer", "pata de gallo" are Spanish field-book names that could not be identified
+# weed_species: "elve" is a Spanish field-book name that could not be identified
 
 carob_script <- function(path) {
 
@@ -30,7 +30,7 @@ Effectiveness of 14 herbicides were compared during 2017 in El Batán, México. 
 
 issues <- "
 	Weed counts and biomass: unclear whether a plot value is the sum of the two quadrats or of one quadrat.
-	Weed species are Spanish field-book names; elve, hierba del cancer and pata de gallo could not be identified.
+	Weed species are Spanish field-book names; elve could not be identified.
 	Weed group totals do not always equal the sum of the species columns.
 	The scoring columns are named 2017-07-03, 2017-09-01 and 2017-09-15 but the legend gives 2017-08-31 and 2017-09-15.
 	Planting date is not reported; only the year is known.
@@ -178,8 +178,8 @@ notes <- "
 		"Alpistillo" = "Phalaris sp.", "Malva" = "Malva sp.", "Quesito" = "Malva parviflora",
 		"Campanita" = "Ipomoea sp.", "Trigo" = "Triticum aestivum", "Pirul" = "Schinus molle",
 		"Mastuerza" = "Lepidium sp.", "H. Mora" = "Solanum nigrum", "H.Pastor" = "Capsella bursa-pastoris",
-		"O.Raton" = "Cerastium sp.", "P.Gallo" = "pata de gallo",
-		"Hidel C" = "hierba del cancer", "H. Cancer" = "hierba del cancer",
+		"O.Raton" = "Cerastium sp.", "P.Gallo" = "Chloris submutica",
+		"Hidel C" = "Cuphea aequipetala", "H. Cancer" = "Cuphea aequipetala",
 		"H.ANCHA" = "broadleaf", "H.ANGOSTA" = "grass", "CIPERACEAS" = "sedge"
 	)
 
