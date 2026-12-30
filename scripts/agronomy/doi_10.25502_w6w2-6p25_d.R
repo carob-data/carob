@@ -22,6 +22,7 @@ notes <- "
 	Missing: harvest_date, yield_moisture, and coordinates for unlocated studies (not reported in compilation).
 	duplicate_in: 1655 records of 105 papers are also in doi:10.7910/DVN/SOAWL6, an older compilation.
 	duplicate_in: 86 records of Abunyewa et al. and Lisuma et al. are in doi:10.7910/DVN/8AJQJJ, that has 28 records of these papers.
+	duplicate_in: 29 records of Breure et al. and VanEynde et al. (Kenya) are in doi:10.7910/DVN/OTFXKE, that has 37 records because some controls are repeated.
 "
 
 	uri <- "doi:10.25502/w6w2-6p25/d"
@@ -31,7 +32,7 @@ notes <- "
 	meta <- carobiner::get_metadata(uri, path, group, major=NA, minor=NA,
 		data_organization = "IITA; CIAT; IRRI; AfricaRice; ICARDA",
 		publication = "doi:10.1007/s12571-024-01478-5",
-		related_to = "overlaps:doi_10.7910_DVN_SOAWL6;overlaps:doi_10.7910_DVN_8AJQJJ",
+		related_to = "overlaps:doi_10.7910_DVN_SOAWL6;overlaps:doi_10.7910_DVN_8AJQJJ;overlaps:doi_10.7910_DVN_OTFXKE",
 		project = NA,
 		carob_effort = NA,
 		carob_date = "2025-10-01",
@@ -290,6 +291,9 @@ notes <- "
 	# two papers that are also in 8AJQJJ
 	i <- d$reference %in% c("Abunyewa et al., 2004", "Lisuma et al. 2006")
 	d$duplicate_in[i] <- paste0(d$duplicate_in[i], ";doi_10.7910_DVN_8AJQJJ")
+	# two papers that are also in OTFXKE (Kenya)
+	i <- (d$country == "Kenya") & (d$reference %in% c("Breure et al (2023)", "VanEynde et al (2023)"))
+	d$duplicate_in[i] <- paste0(d$duplicate_in[i], ";doi_10.7910_DVN_OTFXKE")
 
 	carobiner::write_files(path, meta, d, long=dlong, issues=issues, notes=notes)
 

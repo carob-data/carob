@@ -9,7 +9,7 @@
 # Ten municipal fertility-map workbooks that repeat these samples are read below.
 # A map coordinate is copied when it matches this file at 2 decimals and has more than two decimals.
 # Those rows are from Salvatierra (hdl:11529/10548663) and get geo_uncertainty 1.
-# State-level subsets of this dataset are in scripts/_rejected/soil_samples/.
+# State-level subsets of this dataset are in scripts/_duplicates/soil_samples/.
 
 
 carob_script <- function(path) {

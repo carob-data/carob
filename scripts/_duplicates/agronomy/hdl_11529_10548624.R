@@ -1,6 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## DUPLICATE
+# All 4585 records are a selection from hdl:11529/10548986. 4164 of them have the same date and yield there.
+
 carob_script <- function(path) {
 
 "Improvements to local maize production systems need to be developed and validated together with the local farmers in order to generate a lasting impact. Therefore, CIMMYT coordinated, as part of the work in its innovation hub in Chiapas, the installation of side-by-side comparisons of improved practices (innovation modules) as well as field demonstrations of these practices in farmers’ fields (extension areas). In all these fields, agronomic data were captured by the farm advisors and captured into the Bitacora Electronica MasAgro (BEM) electronic logbook. This dataset contains a subset of variables from the BEM database for Chiapas in the years 2012-2018. Agronomic data including yield, cultivar, tillage and fertilization were extracted from BEM. Additionally, slope, texture, soil organic matter concentration, cation exchange capacity and pH were extracted from INEGI. Weather data in 10-day intervals were extracted from DAYMET. The database contains 4585 cropping events collected over seven years in the state of Chiapas, Mexico. (2021-10-26)"

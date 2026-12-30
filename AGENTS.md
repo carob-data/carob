@@ -10,7 +10,7 @@ Read this file fully before starting, plus:
 - **Do NOT guess silently.** If you get stuck on *what* a value should be (not *how* to code it), leave a clear `#` comment in the code and add a line to `issues`. It is better not to "fix" something (and leave a comment about it) than to introduce new errors based on guesswork. Keep **`issues`** strictly for **unresolved** problems in the data or open decisions needing human judgment; explain **what was done** (resolved fixes, georeferencing, conversions, missing unreported variables, and unprocessed files/columns) in **`notes`**.
 - **Record `issues` and `notes` as string variables passed to `write_files()`**: inside `carob_script()`, right after the abstract and before `uri <-`, define `issues <- "\n\t...\n"` and/or `notes <- "\n\t...\n"` (omit whichever is empty) and pass them to `carobiner::write_files(..., issues=issues, notes=notes)`. Put missing unreported variables and `NOT PROCESSED` items inside `notes`. Keep **`## NEW VARIABLES`** (as well as `## NEW VALUES` and `## DUPLICATE`) as top-of-file `#` comment blocks.
 - **Preserve all critical information.** It is of fundamental importance that no critical information is lost to analyze the data as intended. Resist simplifying the data to the point where relevant information may be lost. Do not leave variables/values out because they are not in terminag. Only leave them out if they cannot be standardized (e.g. per plot data if plot size is unknown, or per plant data if plant density is unknown) or are intermediate variables.
-- **Keep records that are also in another dataset**, and mark them; they are dropped when the datasets are compiled. Only a dataset that is practically 100% duplicated is rejected. See `carob-duplicates`.
+- **Keep records that are also in another dataset**, and mark them; they are dropped when the datasets are compiled. Only the script of a dataset that is practically 100% duplicated is moved to `scripts/_duplicates/`. See `carob-duplicates`.
 - **Do not make things look good** — do not leave things out, or fudge. Scripts must cover the data fully; if new variables are needed, or if values do not look good, so be it.
 - **Review each message from `carobiner::write_files()`** — fix real errors, and explain the rest (many are false positives).
 - **Do not delete files in `_todo/`** — when moving to destination folder, rename with `git mv` and `git add` to preserve history.
@@ -37,7 +37,7 @@ Detailed procedures live in `.agents/skills/`. Read the relevant skill whenever 
 | `carob-weather` | Weather-station scripts (`scripts/weather/`) or companion weather time series (`wth`, hourly aggregation) |
 | `carob-intercrops` | Intercrops, crop mixtures, or sequential rotations |
 | `carob-survey` | Household, farm, or field survey scripts (`scripts/survey/`), multi-module merges, ODK codebooks |
-| `carob-duplicates` | Records that are also in another dataset: marking them, rejecting full duplicates, `compile_carob()` messages about duplicates |
+| `carob-duplicates` | Records that are also in another dataset: marking them, moving full duplicates to `_duplicates/`, `compile_carob()` messages about duplicates |
 | `carob-test-and-submit` | Testing in R, triaging `write_files()` messages/warnings, header blocks, rejecting datasets, post-test touch, and PRs |
 
 ---
@@ -57,7 +57,7 @@ Workflow:
 4. Locate and crosscheck the associated publication (even if not in metadata — comment if you found it); read its Methods (Section 3) or note if paywalled and ask for access.
 5. Fill `meta` (Section 2), map columns/units into `d` (+ `long`/`wth`), georeference sites, and set housekeeping variables (`trial_id` per location × season for experiments; for surveys see `carob-survey`; `on_farm`, `is_survey`, geography, `yield_part`).
 6. Test in a clean R session, resolve R warnings, review each `write_files()` message (fix real errors, explain the rest), finalize header comments, and move out of `_draft/` (`carob-test-and-submit`).
-7. **Post-test touch**: after the final test of any modified script in `scripts/<group>/`, update its `mtime` so `build_carob.bat` (`cache=TRUE`) rebuilds it (exempt: `_todo/`, `_draft/`, `_pending/`, `_rejected/`, `_AI/`).
+7. **Post-test touch**: after the final test of any modified script in `scripts/<group>/`, update its `mtime` so `build_carob.bat` (`cache=TRUE`) rebuilds it (exempt: `_todo/`, `_draft/`, `_pending/`, `_rejected/`, `_duplicates/`, `_AI/`).
 
 ---
 

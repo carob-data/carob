@@ -30,7 +30,7 @@ This dataset was generated as part of the Guiding Acid Soil Management Investmen
 notes <- "
 	Two sites, three blocks, seven lime rates.
 	Year-2 records are residual effects: raw lime_tha is 0; lime is the onset rate (kg/ha) parsed from treatment.
-	This file also contains the year-1 records. doi:10.71682/10549433 is in _rejected as a strict subset.
+	This file also contains the year-1 records. doi:10.71682/10549433 is in _duplicates as a strict subset.
 	MISSING: planting_date, harvest day, lime_date, N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture, and soil sample IDs/dates are not reported.
 "
 

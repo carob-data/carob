@@ -1,7 +1,7 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-# replaces the 50 yearly IRRI_LTE datasets (now in scripts/_rejected/agronomy/)
+# replaces the 50 yearly IRRI_LTE datasets (now in scripts/_duplicates/IRRI_LTE/)
 
 carob_script <- function(path) {
 

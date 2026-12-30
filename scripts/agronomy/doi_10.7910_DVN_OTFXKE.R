@@ -13,6 +13,7 @@ issues <- "
 
 notes <- "
 	duplicate_of: 8573 records are from 13 datasets that are also in Carob; the source is the dataset_id. The other 2431 are only here.
+	The 37 records that came from doi:10.7910/DVN/SOAWL6 are marked as duplicate_of doi:10.25502/w6w2-6p25/d, because all records of SOAWL6 are in that newer compilation.
 	For the records from Carob, the area is used as adm1, and lime is in kg/ha.
 	Used raw source coordinates (stripping stray leading-digit typos on 10 KLHHKE longitudes); filled 86 missing KLHHKE coordinates from adm3 centroids (geo_from_source = FALSE).
 	Decoded N rates from treatment labels in SOM_mbu_yield_Phenology (0N -> 0, 120N -> 120) and set missing omitted nutrients to 0 for DAP/NPK/Control.
@@ -35,7 +36,7 @@ notes <- "
 		carob_contributor = "Blessing Dzuda",
 		carob_effort = NA,
 		carob_date = "2025-05-31",
-		related_to = "overlaps:doi_10.18167_DVN1_DLTQWR;overlaps:doi_10.25502_20180814_1446_HJ;overlaps:doi_10.25502_6G5B-RM44_D;overlaps:doi_10.25502_DGQZ-YP49_D;overlaps:doi_10.25502_VMVB-SN23_D;overlaps:doi_10.25502_s0ra-cz37;overlaps:doi_10.5061_dryad.3692hh9;overlaps:doi_10.5061_dryad.fg15tg2;overlaps:doi_10.5061_dryad.j3tx95xhc;overlaps:doi_10.5061_dryad.rxwdbrvcj;overlaps:doi_10.7910_DVN_8AJQJJ;overlaps:doi_10.7910_DVN_GXUNAZ;overlaps:doi_10.7910_DVN_SOAWL6",
+		related_to = "overlaps:doi_10.18167_DVN1_DLTQWR;overlaps:doi_10.25502_20180814_1446_HJ;overlaps:doi_10.25502_6G5B-RM44_D;overlaps:doi_10.25502_DGQZ-YP49_D;overlaps:doi_10.25502_VMVB-SN23_D;overlaps:doi_10.25502_s0ra-cz37;overlaps:doi_10.25502_w6w2-6p25_d;overlaps:doi_10.5061_dryad.3692hh9;overlaps:doi_10.5061_dryad.fg15tg2;overlaps:doi_10.5061_dryad.j3tx95xhc;overlaps:doi_10.5061_dryad.rxwdbrvcj;overlaps:doi_10.7910_DVN_8AJQJJ;overlaps:doi_10.7910_DVN_GXUNAZ;overlaps:doi_10.7910_DVN_SOAWL6",
 		design = NA
 	)
 
@@ -157,6 +158,8 @@ notes <- "
 	d$trial_id[i] <- d$reference[i]
 	d$source_trial <- NULL
 	d$duplicate_of <- ifelse(from_carob, d$reference, NA)
+	# all records of SOAWL6 are in a newer compilation; the preferred copies are there
+	d$duplicate_of[d$duplicate_of %in% "doi_10.7910_DVN_SOAWL6"] <- "doi_10.25502_w6w2-6p25_d"
 	d$yield_part <- "grain"
 	d$yield_isfresh <- NA
 	d$is_survey <- FALSE

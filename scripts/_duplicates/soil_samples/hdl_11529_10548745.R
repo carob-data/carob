@@ -1,6 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## DUPLICATE
+# All 50 records are also in doi:10.71682/10549439.
+
 ## NOTES
 # Coordinates are reported only in whole degrees and are therefore very imprecise (geo_uncertainty = 111000 m). We are not improving them because approximate locations are not very useful for soil samples.
 

@@ -1,5 +1,8 @@
 # R script for "carob"
 
+## DUPLICATE
+# All 486 records are also in doi:10.21223/QEQSQ6, with the same yields. Some variety names differ.
+
 ## NOTES
 # 1. In the late blight fieldbook, the "rAUDPC" column holds the absolute AUDPC
 #    (%.days) computed over all six LB evaluations, and the "AUDPC" column the same

@@ -1,6 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## DUPLICATE
+# All 648 records are also in doi:10.25502/8r04-qa29/d, with the same yields. That dataset has more trials.
+
 ## NOTES
 # Paper: Badu-Apraku et al. 2020, Agronomy 10:1188, doi:10.3390/agronomy10081188; data = its 4 Striga-free environments.
 # Companion of doi:10.25502/1sat-7451/d (Striga-infested trials of the same 54 hybrids); same mapping.

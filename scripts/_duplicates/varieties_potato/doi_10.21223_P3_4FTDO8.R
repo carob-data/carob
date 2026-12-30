@@ -1,5 +1,9 @@
 # R script for "carob"
 
+## DUPLICATE
+# The four trials in Viena (288 records) are also in doi:10.21223/P3/1GET14, with the same yields.
+# The four trials in Oxapampa (288 records) are also in doi:10.21223/P3/BOXOEZ.
+
 
 carob_script <- function(path) {
   

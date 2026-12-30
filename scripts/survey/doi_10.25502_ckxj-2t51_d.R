@@ -13,7 +13,7 @@
 
 ## DUPLICATE
 # doi_10.25502_4NQ1-KV83_D ("Baseline Survey 2 - Liberia") has the same 400 households, with nearly identical data.
-# This script is more complete. The script for 4NQ1-KV83 was moved to _rejected.
+# This script is more complete. The script for 4NQ1-KV83 was moved to _duplicates.
 
 carob_script <- function(path) {
 

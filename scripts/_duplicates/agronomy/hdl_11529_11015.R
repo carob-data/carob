@@ -1,6 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## DUPLICATE
+# All 402 records are also in hdl:11529/10548239, with the same yields. That dataset has more varieties and sites.
+
 carob_script <- function(path) {
 
 "

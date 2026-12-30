@@ -30,7 +30,7 @@ Data from the first year are available in the related dataset: https://doi.org/1
 notes <- "
 	On-farm RCBD, 16 farms, three blocks (some relabelled as r_4..r_7), seven lime rates.
 	Year-2 records are residual effects: raw lime_tha is 0; lime is the onset rate (kg/ha) parsed from treatment.
-	This file also contains the year-1 records. doi:10.71682/10549434 is in _rejected as a strict subset.
+	This file also contains the year-1 records. doi:10.71682/10549434 is in _duplicates as a strict subset.
 	MISSING: planting_date, harvest day, lime_date, N_fertilizer, P_fertilizer, K_fertilizer, yield_moisture, and soil sampling dates/after-harvest IDs are not reported (before-planting sample_id present for 248 year-1 rows).
 "
 

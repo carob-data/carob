@@ -1,6 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## DUPLICATE
+# All 288 records are also in doi:10.21421/D2/FATVHT, with the same yields.
+
 
 carob_script <- function(path) {
 

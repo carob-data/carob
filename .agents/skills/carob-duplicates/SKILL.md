@@ -2,8 +2,8 @@
 name: carob-duplicates
 description: >-
   Handle records that are in more than one Carob dataset: when to keep and mark
-  them (`duplicate_of`, `duplicate_in`, `duplicate_keep`), when to reject a
-  dataset, and what `carobiner::compile_carob()` does with the marks. Use when a
+  them (`duplicate_of`, `duplicate_in`, `duplicate_keep`), when to move a
+  script to `_duplicates`, and what `carobiner::compile_carob()` does with the marks. Use when a
   dataset has some or all of the records of another dataset, when reviewing a
   compilation of other studies, or when `compile_carob()` reports duplicates.
 ---
@@ -12,7 +12,7 @@ description: >-
 
 This is about the same records in **different datasets**, not about copies within a dataset.
 
-**Do not remove records because they are also in another dataset.** A script standardizes its dataset as-is (tier 1). Mark the duplicates; they are dropped when the datasets are compiled (tier 2). Only reject a dataset if practically 100% of its records are in other datasets (see "Rejecting").
+**Do not remove records because they are also in another dataset.** A script standardizes its dataset as-is (tier 1). Mark the duplicates; they are dropped when the datasets are compiled (tier 2). Only move a script to `scripts/_duplicates/` if practically 100% of the records are in other datasets (see "Moving a script to `_duplicates`").
 
 ## Marking
 
@@ -45,11 +45,11 @@ Mark the records in **both** scripts. Leave the variables `NA` for all other rec
 
 ## Compiling
 
-`carobiner::compile_carob()` drops a record with `duplicate_of` only if that dataset has a finished script (not in `_todo/`, `_rejected/`, etc.) and records in `data/clean/`, in any group. Records with `duplicate_keep = TRUE` stay, with their mark. Review its messages (see `?carobiner::compile_carob` for the details):
+`carobiner::compile_carob()` drops a record with `duplicate_of` only if that dataset has a finished script (not in `_todo/`, `_rejected/`, `_duplicates/`, etc.) and records in `data/clean/`, in any group. Records with `duplicate_keep = TRUE` stay, with their mark. Review its messages (see `?carobiner::compile_carob` for the details):
 
 - **not in sync**: only one of the datasets is marked, or the number of marked records or their yields differ. Fix the marks, unless the difference is explained in the scripts (e.g. means and plots).
-- **full duplicates**: all records of a dataset were dropped, so its script can be moved to `_rejected/`. Nothing is moved automatically; ask the user.
+- **full duplicates**: all records of a dataset were dropped, so its script can be moved to `_duplicates/`. Nothing is moved automatically; ask the user.
 
-## Rejecting
+## Moving a script to `_duplicates`
 
-If practically all records are in other datasets, propose to the user to move the script to `_rejected/`, with the other dataset(s) under `## REJECTED` (see `carob-test-and-submit`). First check that no important data (also in `long`) are lost, and that the other datasets are finished; until then, mark the records.
+If practically all records are in other datasets, propose to the user to move the script to `scripts/_duplicates/<group>/`, with the other dataset(s) under `## DUPLICATE` (see `carob-test-and-submit`). First check that no important data (also in `long`) are lost, and that the other datasets are finished; until then, mark the records.

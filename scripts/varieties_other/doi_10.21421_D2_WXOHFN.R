@@ -1,7 +1,7 @@
 # R script for "carob"
 # license: GPL (>=3)
 
-## DUPLICATES — scripts in scripts/_rejected/varieties_other (one dataset per line):
+## DUPLICATES — scripts in scripts/_duplicates/varieties_other (one dataset per line):
 # doi:10.21421/D2/FNJ9RG — title: Junagadh; matching sheet: Banswara (40/40 rows).
 # doi:10.21421/D2/QLXF9U — title: IARI New Delhi; matching sheet: Dharwad RRC (40/40 rows).
 # doi:10.21421/D2/EZMGHX — title: Ludhiana; matching sheet: Durgapura (40/40 rows).

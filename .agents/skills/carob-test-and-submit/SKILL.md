@@ -65,7 +65,7 @@ Keep these blocks as **top-of-file `#` comments** (above `carob_script <- functi
 
 - **`## NEW VARIABLES`** *(most important, comment block)*: new column names only (meaning + unit; do not add `(checked ...)` notes).
 - **`## NEW VALUES`** *(most important, comment block)*: unmatched categorical values kept in existing controlled-vocabulary columns (column name, value, and meaning; do not add `(checked ...)` notes).
-- **`## DUPLICATE`** *(if applicable, comment block)*: name a rejected dataset that has the same data, or an overlap that still needs a decision of the user. Describe marked records in `notes` instead (see `carob-duplicates`).
+- **`## DUPLICATE`** *(if applicable, comment block)*: name a dataset in `_duplicates/` that has the same data, or an overlap that still needs a decision of the user. Describe marked records in `notes` instead (see `carob-duplicates`).
 
 Formatting rules:
 - Do not refer to `issues` by number in code comments.
@@ -88,7 +88,7 @@ Then verify before handing off:
 
 ## 5. Post-Test Touch (`build_carob.bat`)
 
-`build_carob.bat` runs `carobiner::make_carob(..., cache=TRUE)`, skipping scripts whose `data/clean/` output is newer than the `.R` file. After the **final** test run of any modified script in `scripts/<group>/`, touch it so its `mtime` is newer than the test output (exempt: `_todo/`, `_draft/`, `_pending/`, `_rejected/`, `_AI/`):
+`build_carob.bat` runs `carobiner::make_carob(..., cache=TRUE)`, skipping scripts whose `data/clean/` output is newer than the `.R` file. After the **final** test run of any modified script in `scripts/<group>/`, touch it so its `mtime` is newer than the test output (exempt: `_todo/`, `_draft/`, `_pending/`, `_rejected/`, `_duplicates/`, `_AI/`):
 
 ```powershell
 (Get-Item <path-to-script.R>).LastWriteTime = Get-Date   # Windows PowerShell (or `touch` on Unix)
@@ -100,6 +100,7 @@ Then verify before handing off:
   - `scripts/_draft/<group>/` — work in progress
   - `scripts/<group>/<dataset_id>.R` — finished scripts (compiled by `make_carob()`)
   - `scripts/_rejected/<group>/` — rejected datasets
+  - `scripts/_duplicates/<group>/` — datasets of which the records are in other datasets
   - `scripts/_AI/_rejected/` — auto-rejected queue
   - Do **not** add new files to `_pending/` — use `_rejected/` instead.
   - Move finished scripts out of `_draft/`, and always use `git mv` (never delete) when moving files out of `_todo/`.
@@ -109,9 +110,9 @@ Then verify before handing off:
   - Treatment variables or randomization keys are missing from the data
   - Surveys lack quantitative georeferences
   - Both location and planting date are missing
-  - Practically all records are in other datasets (not if only some are; see `carob-duplicates`)
   Explain why in the PR.
+- **Duplicate datasets**: if practically all records are in other datasets (not if only some are), move to `scripts/_duplicates/<group>/` instead, with the other dataset(s) under `## DUPLICATE` in the script header (see `carob-duplicates`).
 - **Commits & PRs**:
   - One dataset per PR (plus the marks in the other script if there are duplicates) on a branch named after the script; push review fixes to the same PR/branch.
   - Commit message: `<new|edited> <group> script <uri>`.
-  - PR message: very succinct — 1 line per `issues` / `## NEW VARIABLES` / `## NEW VALUES` item (or `_rejected` reason) plus remaining `write_files()` messages and why acceptable; no boilerplate.
+  - PR message: very succinct — 1 line per `issues` / `## NEW VARIABLES` / `## NEW VALUES` item (or `_rejected` / `_duplicates` reason) plus remaining `write_files()` messages and why acceptable; no boilerplate.
