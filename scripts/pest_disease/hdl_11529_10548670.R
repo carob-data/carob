@@ -26,9 +26,10 @@ Effectiveness of 14 herbicides were compared during 2016 in El Batán, México. 
 issues <- "
 	Lodging is a plant count in the English legend and a percentage in the Spanish one; values 0-80 kept as a percentage.
 	Weed counts and biomass: unclear whether a plot value is the sum of the two quadrats or of one quadrat.
-	The scale of the phytotoxicity score is not given; the 1-6 scale of the 2017 wheat trial was assumed.
+	Phytotoxicity scale is not given; all 28 plots were scored 1 on 2016-06-27.
 	Likely data errors, kept as reported: test weight 38.4 kg/hL for plot 108, biomass 22785 kg/ha and 12767 kg/ha for plots 214 and 208.
 	Planting and harvest dates are not reported; only the year is known.
+	CountSpikes gives only 60-190 spikes/m2 (17 values have decimals); count area or unit may be wrong.
 "
 
 notes <- "
@@ -40,12 +41,15 @@ notes <- "
 	head_density is the counted number of spikes in 0.375 m2 per plot, converted to per ha.
 	Weed group counts and weed dry weight at 30 days after sowing, and the 2016-06-27 phytotoxicity score, are in the long table.
 	Weed counts and dry weights were converted to per ha with two 0.50 m x 0.75 m quadrats (0.75 m2) per plot.
-	Test weight is reported in g/L in the workbook and divided by 10 to give kg/hL.
+	Test weight has no unit in the workbook; values of 743-790 (one of 384) were taken as g/L and divided by 10 to give kg/hL.
 	NOT PROCESSED
 	DAT-BV101_WHEAT-16.xlsx (Calculations): Spikes/m2 and Grains/spike are derived from the stem weight and disagree with the counted spikes.
 	DAT-BV101_WHEAT-16.xlsx (Calculations): Grains/m2, WStem, WGrain/spike, DaysGrain, BioRate, GrainRateA, GrainRateB, VegRate, KernelRate are derived.
-	DAT-BV101_WHEAT-16.xlsx (Calculations): Plants/m2 is empty.
+	DAT-BV101_WHEAT-16.xlsx (Calculations): Plants/m2 is #REF! (broken formula) in all rows.
 	DAT-BV101_WHEAT-16.xlsx (Calculations): harvest area, subsample and 50-stem weights are intermediate variables.
+	MISSING
+	Weed counts and weed biomass at 45 days after sowing, and sedge counts, listed in the protocol.
+	Emergence date; flowering and maturity are given in days after emergence only.
 "
 
 	uri <- "hdl:11529/10548670"
@@ -60,10 +64,11 @@ notes <- "
 		data_type = "experiment",
 		treatment_vars = "herbicide_product;herbicide_product_dose;weeding_done",
 		response_vars = "yield;yield_dry;dmy_total;dmy_residue;harvest_index;plant_height;seed_weight;head_density;grain_test_weight;lodging;maturity_dae",
-		carob_contributor = NA,
-		carob_date = "202?-??-??",
+		carob_contributor = "Stella Muthoni",
+		carob_date = "2026-12-29",
 		carob_LLM = "Gemini 4 Neon; Claude Opus 5",
-		carob_completion = 90
+		carob_completion = 90,
+		carob_effort = 1
 	)
 
 	f1 <- ff[basename(ff) == "DAT-BV101_WHEAT-16.xlsx"]
@@ -127,7 +132,7 @@ notes <- "
 		seed_weight = as.numeric(r1$Thou),
 		# spikes counted in 0.375 m2 per plot
 		head_density = as.numeric(r1$CountSpikes) / as.numeric(r1$AreaCount) * 10000,
-		# the workbook reports the test weight in g/L
+		# no unit in the workbook; values of 743-790 can only be g/L
 		grain_test_weight = as.numeric(r1[["Test weight"]]) / 10,
 		lodging = as.numeric(r1$Lodging),
 		heading_dae = as.numeric(r1$Tasseling),
@@ -166,10 +171,9 @@ notes <- "
 		weed_density = c(as.numeric(r1$H.ACH_30), as.numeric(r1$H.ANGO_30), rep(NA_real_, nrow(r1))) / qarea * 10000,
 		# g per sampled area to kg/ha
 		dmy_weeds = c(rep(NA_real_, 2 * nrow(r1)), as.numeric(r1$P_sco_30)) / qarea * 10,
-		phytotoxicity_score = NA_real_,
-		severity_scale = NA_character_
+		phytotoxicity_score = NA_real_
 	)
-	# the scale is not given in this workbook; it is 1-6 in the 2017 wheat trial of the same series
+	# the scale is not given in this workbook; all 28 plots were scored 1
 	dl2 <- data.frame(
 		plot_id = pid,
 		date = "2016-06-27",
@@ -177,8 +181,7 @@ notes <- "
 		weed_species = NA_character_,
 		weed_density = NA_real_,
 		dmy_weeds = NA_real_,
-		phytotoxicity_score = as.numeric(r1[["Scoring_27/06/16"]]),
-		severity_scale = "1-6"
+		phytotoxicity_score = as.numeric(r1[["Scoring_27/06/16"]])
 	)
 
 	long <- rbind(dl1, dl2)
