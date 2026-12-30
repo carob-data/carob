@@ -107,7 +107,16 @@ proc_wheat <- function(ff) {
 		geno <- geno[!duplicated(geno[, c("Cid", "Sid")]), , drop=FALSE]
 	}
 
-	vars <- intersect(c('Trait.name', 'Value', 'Trial.name', 'Occ', 'Loc_no', 'Country', 'Loc_desc', 'Cycle', 'Cid', 'Sid', 'Gen_name', 'Rep', 'Sub_block', 'Plot'), colnames(raw))
+	standardize_wheat(raw, loc, env, geno)
+}
+
+
+# raw, loc, env: tables as in the RawData, Loc_data and EnvData files. env can be NULL
+# geno: table with Cid, Sid, selection_history and variety_doi, or NULL
+standardize_wheat <- function(raw, loc, env, geno=NULL) {
+
+	# Entry and selection_history are only in the tables made by read_wheat_means
+	vars <- intersect(c('Trait.name', 'Value', 'Trial.name', 'Occ', 'Loc_no', 'Country', 'Loc_desc', 'Cycle', 'Cid', 'Sid', 'Gen_name', 'Rep', 'Sub_block', 'Plot', 'Entry', 'selection_history'), colnames(raw))
 	raw <- raw[, vars, drop=FALSE]
 
 	raw$Value <- trimws(as.character(raw$Value))
@@ -151,23 +160,27 @@ proc_wheat <- function(ff) {
 		raw <- merge(raw, geno, by = c("Cid", "Sid"), all.x = TRUE)
 	}
 
-	envvars <- intersect(c('Trait.name', 'Value', 'Trial.name', 'Occ', 'Loc_no', 'Country', 'Cycle'), colnames(env))
-	env <- unique(env[, envvars, drop=FALSE])
-	env_idvars <- setdiff(envvars, c("Trait.name", "Value"))
-	for (v in env_idvars) {
-		env[[v]] <- as.character(env[[v]])
-		env[[v]][is.na(env[[v]]) | trimws(env[[v]]) == ""] <- "-99"
-	}
-	# take the first in case of duplicates
-	env <- aggregate(Value ~ ., data=env, \(i) i[1])
-	env <- reshape(env, idvar=env_idvars, timevar = "Trait.name", direction = "wide")
-	colnames(env) <- gsub("^Value\\.", "", colnames(env))
-	for (v in env_idvars) {
-		env[[v]][env[[v]] == "-99"] <- NA_character_
-	}
+	if (is.null(env)) {
+		r <- raw
+	} else {
+		envvars <- intersect(c('Trait.name', 'Value', 'Trial.name', 'Occ', 'Loc_no', 'Country', 'Cycle'), colnames(env))
+		env <- unique(env[, envvars, drop=FALSE])
+		env_idvars <- setdiff(envvars, c("Trait.name", "Value"))
+		for (v in env_idvars) {
+			env[[v]] <- as.character(env[[v]])
+			env[[v]][is.na(env[[v]]) | trimws(env[[v]]) == ""] <- "-99"
+		}
+		# take the first in case of duplicates
+		env <- aggregate(Value ~ ., data=env, \(i) i[1])
+		env <- reshape(env, idvar=env_idvars, timevar = "Trait.name", direction = "wide")
+		colnames(env) <- gsub("^Value\\.", "", colnames(env))
+		for (v in env_idvars) {
+			env[[v]][env[[v]] == "-99"] <- NA_character_
+		}
 
-	by_env <- intersect(c("Country", "Loc_no", "Trial.name", "Occ", "Cycle"), intersect(colnames(raw), colnames(env)))
-	r <- merge(raw, env, by = by_env, all.x = TRUE)
+		by_env <- intersect(c("Country", "Loc_no", "Trial.name", "Occ", "Cycle"), intersect(colnames(raw), colnames(env)))
+		r <- merge(raw, env, by = by_env, all.x = TRUE)
+	}
 	colnames(r) <- tolower(colnames(r))
 	
 	r <- r[!grepl("null", r$country, ignore.case=TRUE), ]
@@ -184,7 +197,7 @@ proc_wheat <- function(ff) {
 		trial_id = if (!is.null(r$occ)) paste(r$trial.name, r$occ, sep="_") else as.character(r$trial.name),
 		country = carobiner::fix_name(r$country, "title"),
 		location = gsub(" - ", ", ", r$loc_desc),
-		rep = as.integer(r$rep),
+		rep = if (is.null(r$rep)) NA_integer_ else as.integer(r$rep),
 		variety = vname,
 		variety_code = vcode,
 		longitude = r$longitude,
@@ -1276,3 +1289,250 @@ fill_missing_geo <- function(d) {
 	d
 }
 
+
+# Location means from the summary workbook (such as "42ND ESWYT.xls"), for datasets of which the RawData file has the
+# data of another nursery. The workbook has a sheet for each trait, with the entries in rows and the trials in columns.
+# Returns a table like RawData, with one value for each trait, trial and entry
+# For four nurseries with a correct RawData file, these values are the means of the replicates, except that they are
+# - yield: the same as in the GrnYld file. In many trials with two replicates these are adjusted means
+# - rust: the highest value of the replicates
+# - scores: rounded or the highest value
+# loc: table like Loc_data
+read_wheat_means <- function(f, cycle, loc) {
+
+	# Rust is severity and reaction, such as "40MS" and "TR-MR" (T is trace; equivalent to 1% in RawData).
+	# As in RawData, use the coefficient of infection: severity times the coefficient of the reaction
+	infection <- function(x) {
+		coef <- c(R=0.2, MR=0.4, M=0.6, MS=0.8, S=1)
+		u <- unique(x[!is.na(x)])
+		ci <- sapply(u, function(v) {
+			if (!grepl("[A-Z]", v)) return(as.numeric(v))
+			sev <- sub("^(T|[0-9.]+).*$", "\\1", v)
+			react <- coef[strsplit(sub("^(T|[0-9.]+)", "", v), "-")[[1]]]
+			ifelse(sev == "T", 1, as.numeric(sev)) * mean(react)
+		})
+		unname(ci[match(x, u)])
+	}
+
+	read_sheet <- function(sheet) {
+		s <- as.data.frame(readxl::read_excel(f, sheet=sheet, col_names=FALSE, col_types="text", .name_repair="minimal"))
+		names(s) <- paste0("X", 1:ncol(s))
+		lab <- trimws(s[[4]])
+		iloc <- which(lab == "Location")
+		header <- grep("^Trait :", lab, value=TRUE)
+		g <- s[grepl("^[0-9]+$", lab), ]
+		# the columns with trials have the number of the location, such as "[22252]"
+		pat <- "^\\[([0-9]+)\\]$"
+		loc_no <- unlist(s[which(apply(s, 1, function(i) any(grepl(pat, i)))), ], use.names=FALSE)
+		j <- grep(pat, loc_no)
+		loc_no <- sub(pat, "\\1", loc_no[j])
+		# number of observations/Occ
+		obs <- unlist(s[iloc+1, j], use.names=FALSE)
+		# Excel changed some of these to a date; for example, "6/59" (month/year) became 21702
+		i <- grepl("^[0-9]+$", obs)
+		obs[i] <- format(as.Date(as.integer(obs[i]), origin="1899-12-30"), "%m/%y")
+		# "ind pachora" is "PACHORA" in Loc_data
+		name <- substring(trimws(unlist(s[iloc, j], use.names=FALSE)), 5)
+		x <- lapply(1:length(j), function(k) data.frame(
+			sheet = sheet,
+			column = k,
+			Trait.name = trimws(sub("\\([^()]*\\)$", "", sub("^Trait :", "", header))),
+			Value = trimws(g[[j[k]]]),
+			Trial.name = trimws(sub("^Trial :", "", grep("^Trial :", lab, value=TRUE))),
+			Occ = as.character(as.integer(sub("^.*/", "", obs[k]))),
+			Loc_no = loc_no[k],
+			Loc_name_no = loc$Loc_no[match(name[k], trimws(tolower(loc$Loc..Description)))],
+			Cycle = cycle,
+			# Not using CID and SID. In some sheets these are one row lower than the names
+			Entry = trimws(g[[4]]),
+			Gen_name = trimws(g[[5]]),
+			selection_history = trimws(g[[6]])
+		))
+		x <- do.call(rbind, x)
+		x$Value[x$Value %in% c("-", "--")] <- NA
+		if (grepl("Coefficient_of_Infection", header)) {
+			x$Value <- infection(x$Value)
+		} else if (grepl("double_digit", header)) {
+			# as in RawData, "75" is 7.5 and "7-" is 7
+			x$Value <- as.numeric(sub("^([0-9])([0-9])$", "\\1.\\2", sub("-$", "", x$Value)))
+		} else {
+			x$Value <- as.numeric(x$Value)
+		}
+		x
+	}
+
+	x <- do.call(rbind, lapply(readxl::excel_sheets(f), read_sheet))
+	x$selection_history[grepl("doesn't exist", x$selection_history)] <- NA
+
+	# In some sheets the names of the locations and the Occ are shifted relative to the numbers of the locations.
+	# The numbers are right: in 14HRWSN the values are the same as in MeanVal if the numbers are used; and in 10HPYT
+	# the trial with 10 observations of agronomic score (22211; "10/62") has 10 values.
+	# For these sheets, get the Occ for each location number from the other sheets
+	same <- !is.na(x$Loc_name_no) & x$Loc_name_no == x$Loc_no
+	shifted <- unique(x$sheet[!same])
+	ref <- unique(x[!(x$sheet %in% shifted), c("Loc_no", "Occ")])
+	ref <- ref[order(as.integer(ref$Occ)), ]
+	for (sh in shifted) {
+		k <- which(x$sheet == sh)
+		cols <- unique(x[k, c("column", "Loc_no", "Occ")])
+		occ <- rep(NA_character_, nrow(cols))
+		for (no in unique(cols$Loc_no)) {
+			i <- which(cols$Loc_no == no)
+			r <- ref$Occ[ref$Loc_no == no]
+			# more trials at this location than columns: use the ones that are in this sheet
+			if (length(r) > length(i)) r <- r[r %in% cols$Occ]
+			if (length(r) != length(i)) stop("cannot match the trials of location ", no, " in sheet ", sh)
+			# trials are in the order of Occ
+			occ[i] <- r
+		}
+		x$Occ[k] <- occ[match(x$column[k], cols$column)]
+	}
+	x$sheet <- x$column <- x$Loc_name_no <- NULL
+	x
+}
+
+
+# Like proc_wheat, but with the location means in the summary workbook.
+# cycle: the year of the nursery; it is not in the workbook
+# use_env: TRUE if the EnvData and Loc_data files are of this nursery, and not of the one in the RawData file
+proc_wheat_means <- function(ff, cycle, use_env=FALSE) {
+
+	f <- grep("_|Empty", basename(ff), invert=TRUE)
+	loc <- wheat_stations()
+	if (use_env) {
+		own <- read.csv(ff[grep("Loc_data.xls", basename(ff))], sep="\t", fileEncoding="latin1")
+		# also use the other table because it has other names (12205 is "HOLETTA" or "HOLETTA - EIAR")
+		# the first record for a location number is used for the name and coordinates
+		loc <- carobiner::bindr(own, loc)
+	}
+
+	raw <- read_wheat_means(ff[f], cycle, loc)
+	i <- match(raw$Loc_no, loc$Loc_no)
+	if (anyNA(i)) stop("unknown location: ", paste(unique(raw$Loc_no[is.na(i)]), collapse="; "))
+	raw$Country <- loc$Country[i]
+	raw$Loc_desc <- trimws(loc$Loc..Description[i])
+
+	env <- NULL
+	if (use_env) {
+		env <- read.csv(ff[grep("EnvData.xls", basename(ff))], sep="\t", fileEncoding="latin1")
+		env$Trial.name <- raw$Trial.name[1]
+	}
+
+	d <- standardize_wheat(raw, loc, env)
+	# not in the Loc_data files, see wheat_stations
+	d$wide$geo_from_source[d$wide$location %in% c("C.D.R.I.", "Gwebi Vtc")] <- FALSE
+	# remove the variables that are not in the workbook
+	keep <- colSums(!is.na(d$wide)) > 0 | names(d$wide) == "yield_moisture" | names(d$wide) == "yield_isfresh"
+	d$wide <- d$wide[, keep]
+	d
+}
+
+
+# Stations in the summary workbooks of 42ESWYT, 10HPYT and 9HPAN, that do not have a Loc_data file of their own.
+# From the Loc_data files of the other nurseries, except for
+# - AICRP on Wheat: latitude and longitude were swapped in Loc_data
+# - Gwebi VTC: not in Loc_data; coordinates from other Carob data
+# - C.D.R.I.: not in Loc_data; the Crop Diseases Research Institute is at NARC, Islamabad, and has a substation in Murree
+#   (https://www.parc.gov.pk). Used the coordinates of NARC, because in 10HPYT days to heading are similar (124; 128 at NARC).
+#   It is not "CDRI Karachi"; that has another number (22615)
+wheat_stations <- function() {
+	m <- matrix(byrow=TRUE, ncol=6, c(
+		"20003", "AFGHANISTAN", "DARUL AMAN RESEARCH STATION", 69.2, 34.55, 1803,
+		"20033", "AFGHANISTAN", "PUZA-I-ESAN AGRI. RESEARCHH FA", 68.65, 36.08333, 673,
+		"22016", "BANGLADESH", "BWMRI HEADQUATER", 88.66667, 25.73333, 40,
+		"22009", "BANGLADESH", "DINAJPUR - WRC - BARI", 88.65, 25.63333, 30,
+		"19129", "EGYPT", "GEMMEIZA  A.R.S.", 30.78333, 31.11667, 9,
+		"19145", "EGYPT", "ISMALIA NILE AGRIC DEV", 32.26667, 30.36667, 14,
+		"19123", "EGYPT", "NEW VALLEY", 30.53333, 25.45, 78,
+		"19119", "EGYPT", "NOBARIA", 30.35, 30.38333, 6,
+		"19103", "EGYPT", "SAKHA", 30.95, 31.0, 6,
+		"19105", "EGYPT", "SHANDAWEEL", 31.66667, 26.6, 57,
+		"19106", "EGYPT", "SIDS", 31.1, 29.06667, 28,
+		"12201", "ETHIOPIA", "ASELA - KULUMSA - EIAR", 39.15, 8.0, 2180,
+		"12205", "ETHIOPIA", "HOLETTA - EIAR", 38.5, 9.05, 2400,
+		"12217", "ETHIOPIA", "SINANA QUARANTINE FIELD", 40.21667, 7.11667, 2400,
+		"22306", "INDIA", "AICRP ON WHEAT", 77.7, 22.06667, 299,
+		"22297", "INDIA", "ANGUTHI KAVERI SEED", 78.0, 27.26667, 170,
+		"22270", "INDIA", "AURANGABAD - GANGAPUR - AJEET SEEDS LTD", 72.38333, 19.88333, 572,
+		"22288", "INDIA", "BHADAWAL - IAS-BHU", 83.06667, 25.13333, 76,
+		"22263", "INDIA", "GOKULWADI JALNA", 75.88333, 19.85, 550,
+		"22231", "INDIA", "GURDASPUR -REST STN -  PUNJAB AGRIC UNIV", 75.4, 32.03333, 265,
+		"22225", "INDIA", "HISSAR - DEPT. PLANT BREEDING - CCS HAU", 75.76667, 29.16667, 215,
+		"22211", "INDIA", "INDORE - RS FARM - IARI", 75.83333, 22.61667, 600,
+		"22303", "INDIA", "INDORE-EAGLE SEEDS & BIOTECH LIMITED", 76.01667, 22.83333, 553,
+		"22276", "INDIA", "JABALPUR - LAKHANWADA - BISA", 79.98333, 23.16667, 412,
+		"22234", "INDIA", "JABALPUR - LIVESTOCK FARM -JNKVV", 79.96667, 23.15, 412,
+		"22223", "INDIA", "KANPUR - AZAD UNIV. OF AGRIC. TECH. K.", 80.4, 26.46667, 123,
+		"22241", "INDIA", "KARNAL - ICAR IIWBR", 76.96667, 29.66667, 227,
+		"22275", "INDIA", "LUDHIANA - LADHOWAL - BISA", 75.88333, 30.95, 246,
+		"22208", "INDIA", "LUDHIANA -PUNJAB AGRICULTURAL UNIVERSITY", 75.86667, 30.93333, 247,
+		"22206", "INDIA", "MPKV ARS - NIPHAD", 74.1, 20.1, 549,
+		"22207", "INDIA", "NEW DELHI -  PUSA FARMS - IARI", 77.2, 28.58333, 228,
+		"22305", "INDIA", "NIDHONA", 75.36667, 20.18333, 502,
+		"22252", "INDIA", "PACHORA", 75.48333, 20.7, 207,
+		"22210", "INDIA", "PANTNAGAR - CROP R.C. -G.B. PUA & T. P", 79.5, 29.0, 243,
+		"22279", "INDIA", "PIDKHIR - IASBHU", 83.1, 25.18333, 76,
+		"22214", "INDIA", "PUSA-IARI", 85.8, 25.86667, 51,
+		"22282", "INDIA", "REG. RES. STATION - PAU", 74.96667, 30.28333, 211,
+		"22277", "INDIA", "SAMASTIPUR - PUSA- BISA", 85.81667, 25.88333, 52,
+		"22256", "INDIA", "SHRIRAM BIOSEEDS", 75.8, 30.9, 247,
+		"22278", "INDIA", "SOTA CHANDAULI - IASBHU", 82.98333, 25.25, 72,
+		"22269", "INDIA", "UAS - MAS DHARWARD", 74.98333, 15.48333, 556,
+		"22213", "INDIA", "VARANASI - AGRIC FARM - BANARAS H. U.", 83.05, 25.3, 128,
+		"22222", "INDIA", "VIJAPUR - CERW - S.D. AGRICULTURAL UNIV", 72.75, 23.58333, 126,
+		"42146", "MEXICO", "CENEB - BED 2IR", -109.95, 27.4, 38,
+		"42149", "MEXICO", "CENEB - BED LATE HEAT", -109.96667, 27.38333, 39,
+		"42133", "MEXICO", "CIANO - DROUGHT", -109.91667, 27.38333, 38,
+		"42140", "MEXICO", "CIANO-BED-5IR", -109.95, 27.41667, 38,
+		"42141", "MEXICO", "CIANO-FLAT-5IR", -109.91667, 27.36667, 38,
+		"22501", "NEPAL", "BHAIRAHWA - NWRP- NARC", 83.45, 27.5, 105,
+		"22518", "NEPAL", "DIPAYAL SILGADHI", 80.91667, 29.25, 546,
+		"22507", "NEPAL", "KABRE AGRIC. FARM", 86.11667, 27.1, 1700,
+		"22504", "NEPAL", "KHUMALTAR A.R.I.", 85.33333, 27.83333, 1369,
+		"22516", "NEPAL", "NAR - DASHARATHPUR", 81.76667, 28.8, 466,
+		"22520", "NEPAL", "NEPAL ARC HILL CROPS", 87.0, 27.63333, 1750,
+		"22629", "PAKISTAN", "ARID ZONE RES. INST.", 71.13333, 31.66667, 100,
+		"22626", "PAKISTAN", "BANNU", 70.93333, 32.85, 285,
+		"22639", "PAKISTAN", "BARANI AGRI. RES. STA. -  FATEHJANG", 72.56667, 33.55, 495,
+		"22650", "PAKISTAN", "BARANI AGRIC. RES. ST.", 72.58333, 33.55, 495,
+		"22652", "PAKISTAN", "BARDC, QUETTA", 66.95, 12.0, 1658,
+		"22605", "PAKISTAN", "C.D.R.I.", 73.1, 33.75, NA,
+		"22643", "PAKISTAN", "DERA GHAZI K. - GU", 70.63333, 30.01667, 129,
+		"22653", "PAKISTAN", "DERA ISMAIL KHAN", 70.63333, 31.88333, 156,
+		"22624", "PAKISTAN", "EXPTL. AREA DEPT. OF PLANT BRE", 72.98333, 31.36667, 200,
+		"22607", "PAKISTAN", "ISLAMABAD - NARC", 73.1, 33.75, 683,
+		"22646", "PAKISTAN", "MULTAN - UNIV. AGRIC. MULTAN", 71.75, 30.26667, 129,
+		"22609", "PAKISTAN", "NIAB FAISALABAD", 73.08333, 31.41667, 117,
+		"22649", "PAKISTAN", "NIFA EXP FARM", 71.7, 34.01667, 306,
+		"22608", "PAKISTAN", "PIRSABAK", 71.98333, 33.98333, 340,
+		"22606", "PAKISTAN", "QUETTA ARI SARIAB", 67.01667, 30.2, 1600,
+		"22627", "PAKISTAN", "REGIONAL AGRIC. RES.", 71.66667, 28.4, 170,
+		"22645", "PAKISTAN", "RESEARCH FARM", 72.46667, 34.11667, 317,
+		"22620", "PAKISTAN", "SAKRAND", 68.05, 26.05, 31,
+		"22604", "PAKISTAN", "TANDOJAM", 68.4, 25.38333, 28,
+		"22648", "PAKISTAN", "TARNAB", 71.66667, 34.01667, 277,
+		"22611", "PAKISTAN", "WHEAT RESEARCH INSTITUTE", 73.11667, 31.41667, 117,
+		"12701", "SUDAN", "WAD MEDANI- GEZIRA RES. STN.-ARC", 33.48333, 14.4, 411,
+		"21241", "TURKEY", "ADANA EAST MEDITERRANIAN AGR. RES. INST.", 35.36667, 36.9, 12,
+		"21202", "TURKEY", "ADAPAZARI - SAKARYA MAIZE RES. INST.", 30.41667, 40.78333, 30,
+		"21236", "TURKEY", "ANKARA UNIVERSTY HAYMANA", 33.0, 40.0, 960,
+		"21234", "TURKEY", "BALCALI - SARICAM - ATLAS", 35.35, 37.05, 20,
+		"21224", "TURKEY", "BATEM - AKSU - ANTALYA", 30.4, 36.93333, 10,
+		"21231", "TURKEY", "GAP AGRIC. RESEARCH INSTITUTE", 38.81667, 37.16667, 400,
+		"21238", "TURKEY", "GAP INTL AGRRES & TRAINING CTR", 40.26667, 37.88333, 861,
+		"21210", "TURKEY", "IZMIR - AEGEAN REGIONAL A.R.I.", 27.08333, 38.58333, 20,
+		"21225", "TURKEY", "KAHRAMANMARAS - ARS", 36.91667, 37.58333, 541,
+		"21243", "TURKEY", "MEYA TOHUM", 40.08333, 38.16667, 680,
+		"11117", "ZIMBABWE", "GWEBI VTC", 30.85, -17.7, NA
+	))
+	x <- data.frame(Loc_no=m[,1], Country=m[,2], Loc..Description=m[,3], Altitude=as.numeric(m[,6]))
+	lon <- as.numeric(m[,4])
+	lat <- as.numeric(m[,5])
+	x$Long_degress <- abs(lon)
+	x$Long_minutes <- 0
+	x$Longitude <- ifelse(lon < 0, "W", "E")
+	x$Lat_degress <- abs(lat)
+	x$Lat_minutes <- 0
+	x$Latitud <- ifelse(lat < 0, "S", "N")
+	x
+}
