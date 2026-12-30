@@ -1,6 +1,9 @@
 # R script for "carob"
 # license: GPL (>=3)
 
+## DUPLICATE
+# All 182 records are also in doi:10.25502/bf6e-0181/d, that has the same two yield files, and also soil, weather and fertilizer cost data.
+
 carob_script <- function(path) {
    
 "The use of mineral fertilizer and organic inputs with an improved and local variety of cassava allow firstly to identify nutrient limitations to cassava production, and secondly to investigate the effects of variety and combined application of mineral and organic inputs on cassava growth and yields in the highland conditions of the Democratic Republic of Congo (DR Congo). Data on growth parameters, yields and yield components of the improved and local varieties of cassava, economic analysis and soil parameters, collected during two growing cycles of cassava are presented. 

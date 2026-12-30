@@ -11,10 +11,15 @@ The use of mineral fertilizer and organic inputs with an improved and local vari
 
 issues <- "
 	The data description is not clear for some variables ( For example, the file 1-varietyfertilizer_effect_data.csv contains r5$FW_StorageRoot.1 and r5$FW_StorageRoot.2, but there is no explanation in the description.)
+	The soil data have farm 1 of Kasheke (LR2014) twice, with the same values, and there are no soil data for farm 1 of Kasheke (LR2015) and farm 10 of Munanira (LR2015). The second row of Kasheke may be for LR2015; it was not used.
 "
 
 notes <- "
 	FW_StorageRoot is cassava fresh storage-root yield (t/ha * 1000 -> kg/ha), mapped to yield and fwy_storage (reaches 53,300 kg/ha, slightly above the 50,000 kg/ha fwy_storage bound); fwy_stems reaches 42,700 kg/ha (retained as reported for 12-MAP cassava).
+	The plots with the improved variety and treatments None and NPK+FYM are in both yield files; the repeated records are removed. The local variety is only in 1-varietyfertilizer_effect_data.csv.
+	Replicates are farms (19 in total); trial_id is by farm and season.
+	The fertilizer rates and costs are given by farm and treatment, and used for both varieties.
+	The data of doi:10.25502/a5yj-b820/d are the same two yield files.
 	Irrigation status and yield_moisture are not reported in the dataset.
 	Not processed: VCR files (less relevant for agronomic reuse).
 "
@@ -31,7 +36,7 @@ notes <- "
 		carob_date = "2025-10-20",
 		design = NA,
 		data_type = "experiment",
-		treatment_vars = "N_fertilizer;K_fertilizer;P_fertilizer;Ca_fertilizer;Mg_fertilizer;S_fertilizer;Zn_fertilizer",
+		treatment_vars = "variety;OM_used;N_fertilizer;K_fertilizer;P_fertilizer;Ca_fertilizer;Mg_fertilizer;S_fertilizer;Zn_fertilizer",
 		response_vars = "yield", 
 		carob_contributor = "Cedric Ngakou",
 		carob_completion = 50
@@ -42,7 +47,7 @@ notes <- "
 	f2 <- ff[basename(ff) == "2-data_soil-characteristic_field-experiment.csv"]
 	f3 <- ff[basename(ff) == "3-price_nutrient-response.csv"]
 	f4 <- ff[basename(ff) == "4-rainfall-_temperature_data.csv"]
-	#f5 <- ff[basename(ff) == "1-varietyfertilizer_effect_data.csv"]
+	f5 <- ff[basename(ff) == "1-varietyfertilizer_effect_data.csv"]
 	#f6 <- ff[basename(ff) == "3-vcr_fertilizer.csv"]
 	#f7 <- ff[basename(ff) == "3-vcr_nutrient-response_2.csv"]
 	#f8 <- ff[basename(ff) == "3-vcr_nutrient_response.csv"]
@@ -53,7 +58,7 @@ notes <- "
 	r2 <- read.csv(f2)
 	r3 <- read.csv(f3)
 	r4 <- read.csv(f4)
-	#r5 <- read.csv(f5)
+	r5 <- read.csv(f5, na= "")
 	#r6 <- read.csv(f6)
 	#r7 <- read.csv(f7)
 	#r8 <- read.csv(f8)
@@ -61,6 +66,10 @@ notes <- "
 	#r10 <- read.csv(f10)
 
 ### process yield data
+	# nutrient response (improved variety), and variety x fertilizer (improved and local variety)
+	v <- c("Site", "Village", "Season", "Replicate", "Fertilizer", "Variety", "H12MAP", "FW_StorageRoot", "Harvest_Index_HI", "FW_Stem")
+	r1 <- rbind(r1[, v], r5[, v])
+
 	d1 <- data.frame(
 		adm2 = r1$Site ,
 		location = r1$Village,
@@ -74,20 +83,24 @@ notes <- "
 		harvest_index = r1$Harvest_Index_HI,
 		fwy_stems = r1$FW_Stem * 1000,
 		OM_used = grepl("FYM", r1$Fertilizer),
+		OM_type = ifelse(grepl("FYM", r1$Fertilizer), "farmyard manure", "none"),
 
 		## from publication
 		land_prep_method = "hoeing",
 		crop = "cassava",
 		country = "Democratic Republic of the Congo",
+		adm1 = "Sud-Kivu",
 		yield_part = "roots",
 		on_farm = TRUE,
 		is_survey = FALSE,
 		yield_isfresh = TRUE, # FW_StorageRoot is fresh weight
-		trial_id = paste(r1$Village, r1$ID, sep = "-")
+		trial_id = paste(r1$Village, r1$Season, r1$Replicate, sep = "_")
 	)
 	
 	## removing empty rows 
   d1 <- d1[!is.na(d1$yield),]
+	## the plots that are in both files
+	d1 <- unique(d1)
 	
 ### process soil data
 
@@ -110,6 +123,7 @@ notes <- "
 		soil_sand = r2$Sand,
 		soil_silt = r2$Silt
 	)
+	d2$location[d2$location == "Muhogoza"] <- "Muhongoza"
 
 	### process fertilizer data 
 	d3 <- data.frame(
@@ -144,7 +158,7 @@ notes <- "
 	
 	d$planting_date <- gsub("LR", "", d$season)
 	
-	d$season <-  NULL
+	d$season <-  "long rains"
 	
 	### process weather data
      ### We used "Kalehe" as location because the data does not have a specific location.
@@ -163,8 +177,8 @@ d4$date <- as.character(as.Date(d4$date, "%Y-%m-%d"))
 	
 	geo <-  data.frame(
 	   location = c("Kasheke", "Muhongoza", "Munanira", "Cibanda", "Cibandja"),
-	   longitude = c(28.855, 28.899, 28.8107, 28.904, 28.904) ,
-	   latitude = c(-2.14528, -2.0693, -2.7903, -2.0969, -2.0969) ,
+	   longitude = c(28.855, 28.899, 28.9202, 28.904, 28.904) ,
+	   latitude = c(-2.14528, -2.0693, -2.1058, -2.0969, -2.0969) ,
 	   geo_from_source = FALSE
 	) 
 	
